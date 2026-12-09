@@ -1,6 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { randomId } from './util.ts';
+import { memoryFile } from './moderator/memory.ts';
 import type { ContentTrackData, DbData, Profile, VipContentTracking } from './types.ts';
 
 /**
@@ -76,6 +77,9 @@ export class Store {
   deleteProfile(id: string) {
     delete this.data.profiles[id];
     if (this.data.contentTracking) delete this.data.contentTracking[id];
+    // what the AI moderator noted about the player goes with the profile
+    const notes = memoryFile(this.dir, id);
+    if (notes) fs.rmSync(notes, { force: true });
     for (const d of Object.values(this.data.devices)) if (d.profileId === id) d.profileId = null;
     for (const [h, s] of Object.entries(this.data.hostSessions)) if (s.profileId === id) delete this.data.hostSessions[h];
     this.save();
