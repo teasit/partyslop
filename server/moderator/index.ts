@@ -48,8 +48,8 @@ export class ModeratorService {
   llm: Llm | null;
   tts: Tts | null;
   usage: ModeratorUsage;
-  /** notes about players (null: MODERATOR_MEMORY=0) */
-  memory: PlayerMemory | null;
+  /** notes about players (written and read only with MODERATOR_MEMORY on; deleted with the profile either way) */
+  memory: PlayerMemory;
   /** profile pictures already asked about ("pid:version") – each is described at most once per run */
   looked = new Set<string>();
   lastLog = 0;
@@ -58,7 +58,7 @@ export class ModeratorService {
     this.cfg = cfg;
     this.store = store;
     this.usage = new ModeratorUsage(cfg, store);
-    this.memory = cfg.memory ? new PlayerMemory(store.dir) : null;
+    this.memory = new PlayerMemory(store.dir);
     this.llm = llm !== undefined ? llm : createLlm(cfg);
     this.tts = tts !== undefined ? tts : createTts(cfg);
     if (this.llm) {
@@ -317,7 +317,15 @@ export class RoomModerator {
   /** The players a moment is about: the ones whose name is in its text or facts. */
   involved(ev: ModEvent, all: ModPlayer[]): ModPlayer[] {
     const hay = `${ev.what}\n${ev.facts ? JSON.stringify(ev.facts) : ''}`.toLocaleLowerCase();
-    return all.filter((p) => p.name && hay.includes(p.name.toLocaleLowerCase())).slice(0, MAX_INVOLVED);
+    // whole names only: "Al" is not in "Alle"
+    const named = (name: string) => {
+      const n = name.toLocaleLowerCase();
+      for (let i = hay.indexOf(n); i >= 0; i = hay.indexOf(n, i + 1)) {
+        if (!/[\p{L}\p{N}]/u.test(hay[i - 1] || '') && !/[\p{L}\p{N}]/u.test(hay[i + n.length] || '')) return true;
+      }
+      return false;
+    };
+    return all.filter((p) => p.name && named(p.name)).slice(0, MAX_INVOLVED);
   }
 
   /** Looks + notes of a player for the prompt. */
@@ -329,7 +337,7 @@ export class RoomModerator {
       gear: p.gear,
       title: p.title,
       picture: svc.cfg.pictures && p.picture && look?.v === p.picture.v ? look.text || null : null,
-      notes: svc.memory && svc.store.data.profiles[p.id] ? svc.memory.notes(p.id).slice(-PROMPT_NOTES) : [],
+      notes: svc.cfg.memory && svc.store.data.profiles[p.id] ? svc.memory.notes(p.id).slice(-PROMPT_NOTES) : [],
     };
   }
 
@@ -346,7 +354,7 @@ export class RoomModerator {
   /** "Merken: Ada: …" → a note in Ada's file (stored profiles only; never anything secret). */
   remember(notes: string[], all: ModPlayer[], secrets: string[]) {
     const { svc } = this;
-    if (!svc.memory || !notes.length) return;
+    if (!svc.cfg.memory || !notes.length) return;
     // the longest matching name wins ("Anna" over "Ann")
     const byName = [...all].sort((a, b) => b.name.length - a.name.length);
     for (const raw of notes.slice(0, 1)) {
@@ -376,7 +384,7 @@ export class RoomModerator {
       this.lookAt(involved, rec);
       const image = ev.image ? await ev.image() : undefined;
       const r = await svc.llm!.comment({
-        system: systemPrompt(prefs, this.host.gameName(), this.host.gameId(), { delivery: !!svc.tts, sfw: this.host.sfw?.() ?? true, memory: !!svc.memory && all.length > 0 }),
+        system: systemPrompt(prefs, this.host.gameName(), this.host.gameId(), { delivery: !!svc.tts, sfw: this.host.sfw?.() ?? true, memory: svc.cfg.memory && all.length > 0 }),
         user: userPrompt(ev, this.history, involved.map((p) => this.context(p))),
         image,
       });

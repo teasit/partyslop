@@ -233,7 +233,7 @@ export function userPrompt(ev: ModEvent, history: string[], players: PlayerConte
  */
 export function splitNotes(raw: string): { text: string; notes: string[] } {
   const notes: string[] = [];
-  const text = String(raw || '').replace(/(^|\n)[ \t]*[(\[]?\*{0,2}Merken\*{0,2}[ \t]*:[ \t]*([^\n]*)/gi, (_m, pre: string, note: string) => {
+  const text = String(raw || '').replace(/(^|\n)[ \t]*[(\[]?\*{0,2}Merken\*{0,2}[ \t]*:\*{0,2}[ \t]*([^\n]*)/gi, (_m, pre: string, note: string) => {
     const n = note.replace(/[)\]]+\s*$/, '').trim();
     if (n) notes.push(n);
     return pre;
