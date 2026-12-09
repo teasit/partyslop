@@ -1,197 +1,154 @@
-# Bombenstimmung – plan
+# Bombenstimmung – design
 
-Game id `blast` · status: **plan, nothing built yet** · general module contract:
+Game id `blast` · [Player docs](../../games/bombenstimmung.md) · general module contract:
 [Writing a game](../../../server/games/README.md)
 
-A grid arena game in the spirit of the bomb-laying genre: everybody runs through a maze of crates,
-drops bombs, blows up crates and each other, and picks up power-ups. Last one standing wins the
-round. Up to **8 players per arena**; with 9–16 players **two arenas run in parallel** on the same
-TV. The game is original in name, art, maps, items and rules. It takes nothing from any existing
-title.
+A grid arena game in the spirit of the bomb-laying genre. The name, art, maps, items and rules are
+our own. Up to **8 players per arena**; with 9–16 players **two arenas run in parallel**, side by
+side on the TV. Server-side simulation at 30 ticks per second; the TV draws it, the phones are
+game pads. `pausable: false`, `beta: true`, `teams: { min: 2, max: 4, minPerTeam: 1, optional: true }`.
 
-`pausable: false`, `beta: true` until tested with 16 phones, `teams: { min: 2, max: 4, optional: true }`.
-
-## What we reuse
-
-| From | What |
-|------|------|
-| Schnappschuss Spektakel (`snapshot`) | server-side sim loop with `ctx.timer` ticks, `PadState` / `cleanPad`, `<pp-joystick>` + `<pp-button>`, compact tick rows, deterministic map from a seed, bot brain fed by tick events |
-| Mühle (`muehle`) | parallel games in one lobby: split the players, one TV `play` view with every board, each phone gets only its own board, end when the last board is decided |
-| Bowling / Snapshot | PixiJS TV stage (`/vendor/pixi.mjs`), low-res canvas scaled up pixelated |
-| `teams.ts` | `balanceTeams` / `shuffleTeams`, the 4 team colours |
-| `RoundGame` | `after()` for intro, round break and final; scores; `rankScores` |
-
-## Files (planned)
+## Files
 
 | File | |
 |------|-|
-| `shared/games/blast.ts` | **the world**: tile codes, `buildArena(seed, layout)`, `step()` (movement with corner sliding), flame spread, power-up table, constants, contract (`BlastTypes`, `TickRow`, views, events) for server, TV, phones and bots |
-| `server/games/blast/index.ts` | `Blast`: arena split, rounds, the scoring across arenas, views, achievements |
-| `server/games/blast/arena.ts` | `Arena`: the simulation of **one** arena (pure state + `tick(dt, now)` that returns events, no timers, no I/O), so it can be unit tested and run twice |
-| `client/games/blast/scene.ts` | TV: PixiJS stage (640×360, ×3 on 1080p), one or two arena viewports + HUD |
-| `client/games/blast/sprites.ts` | pixel sprites: tiles, crates, bombs, flames, power-ups, players drawn from the profile colour + face |
-| `client/games/blast/host.ts` / `player.ts` | screen routers (`intro`, `play`, `break`, `final`) |
-| `client/games/blast/fixtures.ts` | TV preview: 2, 8, 9, 16 players; sudden death; ghost phase |
-| `server/games/blast/i18n/de.json` (+ `en`) | texts |
-| `test/blast.test.ts` | arena rules and the arena split |
+| [`shared/games/blast.ts`](../../../shared/games/blast.ts) | **the world and the contract**: constants, tile codes, items and curses, layouts, `buildArena(seed, layout)`, `spiral()` (sudden death), `cross()` (the flame cross), the wire format (`ArenaTick`, rows, flags), views and events |
+| [`server/games/blast/arena.ts`](../../../server/games/blast/arena.ts) | `Arena`: the simulation of **one** arena – plain state + `step(dt, now) → ArenaEvent[]`, no timers, no I/O |
+| [`server/games/blast/index.ts`](../../../server/games/blast/index.ts) | `Blast`: one or two arenas, the tick loop, rounds, the split (ladder / shuffle / fixed, teams), grand final, scoring, views, achievements |
+| [`server/games/blast/bot.ts`](../../../server/games/blast/bot.ts) | `botPad()`: the bot – danger map + breadth-first search (used by [`botbrain.ts`](../../../server/botbrain.ts)) |
+| [`client/games/blast/sprites.ts`](../../../client/games/blast/sprites.ts) | the pixel art (16 px tiles) drawn into canvases: two themes, crates, item icons, bombs, flames, bombers with the player's face |
+| [`client/games/blast/scene.ts`](../../../client/games/blast/scene.ts) | `BlastStage`: one arena on the TV (PixiJS), players interpolated one tick behind, particles, shake |
+| [`client/games/blast/host.ts`](../../../client/games/blast/host.ts) | TV: intro, the round (one or two stages + rosters, countdown, clock, banners), the break |
+| [`client/games/blast/player.ts`](../../../client/games/blast/player.ts) | phone: the pad (`<pp-joystick>`, bomb + detonator buttons), kit HUD, vibration, ghost pad with a mini map |
+| [`client/games/blast/fixtures.ts`](../../../client/games/blast/fixtures.ts) | TV preview: intro, small / wide / two arenas, waiting for arena B, the break |
 
-## Arenas and the split
+## Arenas
 
-| Players | Arenas | Layout |
-|---------|--------|--------|
-| 2–8 | 1 | **wide**: 31×19 tiles (16 px) – fills the 16:9 TV |
-| 9–16 | 2 | **square**: 19×19 tiles each, side by side (A left, B right), HUD strip in between |
+| Layout | Size | Used for |
+|--------|------|----------|
+| `small` | 19 × 13 | one arena with ≤ 4 players |
+| `wide` | 31 × 19 | one arena with 5–8 players (fills the 16:9 TV) |
+| `square` | 19 × 19 | two arenas side by side |
 
-Setting `arenas: auto | one | two` (default `auto`, switching at 9 players). `two` with fewer than
-4 players falls back to one. Both layouts have 8 spawn corners/edges with the 2 tiles next to each
-spawn kept free of crates. Pillars on every even tile, crates on ~70 % of the remaining tiles from
-the seed. Only the seed and the layout travel over the network; TV, phones and bots build the
-same arena with `buildArena` (integer maths only, as in snapshot).
+Pillars on the border and on every tile with both coordinates even; crates on ~70 % of the rest
+(`buildArena`, seeded `rng` = mulberry32). The 8 spawns (corners first, then the edge middles) keep
+up to 2 free tiles in every direction. Tile index = `y × w + x`; the centre of tile (x, y) is at
+(x, y).
 
-**Who plays where** (setting `mix`):
+The server sends the **tiles themselves**, not the seed: views carry them as a string (one
+character per tile, `48 + code`), ticks carry the changed tiles `d: [index, code][]`, and every
+`FULL_EVERY` (60) ticks the whole string, so a reconnected TV catches up.
 
-- `ladder` (default with 2 arenas): round 1 random. After every round the **top 2 of arena B move
-  up** and the **bottom 2 of arena A move down**. Arena A becomes the "Oberliga", which gives the
-  B arena a reason to fight for every round.
-- `shuffle`: new random split every round, so everybody meets everybody.
-- `fixed`: the split stays (for two friend groups on the couch).
+## The simulation (`Arena.step`)
 
-With **teams**, every team is split evenly over both arenas. A team scores in both, so one TV shows
-two fronts of the same match.
+1. **Moving** – the stick picks one of 4 directions (dominant axis, dead zone 0.35). A diagonal
+   stick tries the other axis when the main one gets nowhere (`canGo`). `move()` goes into the lane
+   first (the row for a horizontal move) and then forward. **Corner sliding**: blocked, but at least
+   0.15 tiles towards a free lane next to it → nudged into it. Speed 3.5 + 0.5 per level (max 6).
+   Ghosts float freely inside the border.
+2. **Bombs** – button A (a rising edge, remembered by `pad()` until the step) drops a bomb on the
+   rounded tile, up to `kit.bombs` at a time, fuse 2.5 s. Players standing on it when it is laid
+   (`inside`) may walk off; nobody walks onto it. Boots: walking against a bomb kicks it. It slides
+   (8 tiles/s) until a wall, crate, bomb or player. Detonator: button B sets off the oldest own
+   bomb.
+3. **Explosions** – due bombs, and bombs in a burning flame, go off in one queue: `cross()` stops at
+   pillars and burns the first crate (all of them with the drill), an item or another bomb (which
+   joins the queue: a chain, counted per starting bomb). Flames burn 0.5 s. A burning crate stays
+   a crate until its flame is out, then it leaves floor or an item (30 %, weighted, rolled on the
+   server).
+4. **Items** – picked up by stepping on them. *Mystery* gives a random curse for 10 s (reversed,
+   short flames, leaky = drops bombs by itself, turbo, slow).
+5. **Hits** – a player whose tile burns is out (`out()`), unless the bubble pops (then 1.5 s of
+   grace). The flame's owner gets the kill (not for themselves or a teammate).
+6. **Sudden death** – from `suddenAt` (60 s before the end) the `spiral()` tiles turn into pillars,
+   all of them within 55 s, crushing players and removing bombs.
+7. **Over** – one side left (a player, or a team: its members who are out win too), or the time is
+   up (the survivors share the win), or everybody went out in the same step (they share it).
+   Places: 1 + everybody who lasted longer; out in the same step = the same place.
 
-Odd numbers: the arenas differ by at most one player (9 = 5 + 4). Late joiners spectate until the
-next round, then join the smaller arena (`onJoin` → true from the next round on).
+## Two arenas
 
-## A round
+`Blast` ticks **all arenas in one `ctx.timer` loop** (33 ms, `dt` from the clock), so they never
+drift apart. Both start together after a 3 s countdown and share `endsAt` / `suddenAt`, so the
+first one never waits long for the other. When all are over → 3 s → the break (9 s, "Weiter" skips
+it) → the next round.
 
-```
-intro (10 s) → countdown 3-2-1 → play (≤ roundTime, default 2:30) → sudden death → round over
-            → break (standings, ladder moves, 8 s, "Weiter" skips) → next round … → final → podium
-```
+- **Split** (`split`): one arena up to 8 players (`auto`: two from 9; `two`: from 4). Random, or
+  with teams round-robin over the teams and then alternating, so every team is in both arenas.
+- **Between rounds** (`nextGroups`): `ladder` – the last 2 of A ↔ the best 2 of B (1 each when an
+  arena has 2 players); `shuffle` (also always with teams); `fixed`.
+- **Grand final** (`final`, two arenas, ≥ 2 rounds): the last round puts the best 4 (by total) of
+  each arena into one wide arena, for double points. The others get the `watch` view.
+- **Scoring**: places 5/3/2/1, +1 per kill, +1 for the top 4 of arena A; ×2 in the final.
+- Late joiners (`onJoin` → true) watch, then join the smaller arena (with the ladder: B).
+- A phone gone for 10 s during a round: out ("fell asleep").
 
-- Both arenas **start together**. An arena ends when ≤ 1 player (or one team) is left. The other
-  keeps playing, and the finished arena shows its winner plus a "waiting for arena B" banner.
-- **Sudden death** starts 60 s before `roundTime`: pillars spiral in from the edges, one tile
-  every 0.25 s, crushing whoever stands there. This caps both arenas at the same length, so neither
-  waits long for the other.
-- Round points: placement in the arena (1st 5, 2nd 3, 3rd 2, 4th 1) + 1 per opponent eliminated.
-  In two-arena mode, arena A placements get a +1 bonus so the ladder means something.
-- `rounds` setting (3–10, default 5). Optional **grand final** (`final: true`, two arenas only): the
-  last round merges the best 4 of each arena into one 8-player wide arena.
-- `ctx.finish` with the summed points; teams → `{ teams }`.
-
-## Rules (one arena)
-
-- **Movement**: continuous position in tile units, speed 3.5 tiles/s (+0.5 per speed item, max 6).
-  The stick is snapped to 4 directions. **Corner sliding**: if the target tile is blocked but the
-  player is within 0.4 tiles of a free lane, they are nudged into it. This matters most for touch
-  sticks.
-- **Bombs**: dropped on the rounded tile under the player (button A). Fuse 2.5 s. Start: 1 bomb,
-  range 2. The owner can walk off their fresh bomb, and nobody can walk onto a bomb.
-- **Flames**: a cross with `range` tiles, stopped by pillars, a crate takes the flame and breaks, burns
-  for 0.5 s. Flames set off other bombs at once (chains). A player whose centre tile burns is out.
-- **Crates** drop a power-up with 30 % probability (seeded per crate, so it's decided at map build
-  but hidden).
-- **Power-ups** (our own set and pixel icons):
-  `+bomb`, `+range`, `speed`, `boots` (walk into a bomb to push it until it hits something),
-  `magnet` (button B: pull your bombs one tile towards you), `fuse` (button B detonates your oldest
-  bomb), `pierce` (flames go through crates), `bubble` (survives one hit, then pops),
-  **mystery** – random for 10 s: reversed stick, tiny range, bombs drop by themselves, super speed.
-  Settings `items: multi` (like snapshot's `pickups`) and `startKit: basic | loaded`.
-- **Ghosts**: eliminated players don't just wait. Their phone becomes a ghost pad: they float
-  over the arena (drawn transparent on the TV) and can **once per round** drop a random power-up or
-  a mystery on a free tile. This keeps them watching and creates chaos without taking the round
-  over.
-- Offline players stand still (`NEUTRAL_PAD`, as in snapshot). After 10 s offline they're eliminated
-  ("fell asleep").
-
-## Simulation & network
+## The wire
 
 ```
-phone ── PadState {x, y, b} ──▶ server: per arena Arena.tick(33 ms) ──▶ { e: 'tick', arena, … }
-         (on change, buttons at once,      movement, bombs, flames,         ├─▶ TV (hostEvent)
-          1/s heartbeat)                   pickups, sudden death            └─▶ the arena's phones (playerEvent)
+phone ── PadState {x, y, b} ──▶ Blast.onPlayer → Arena.pad (stick, A/B edges)
+                                 every 33 ms: Arena.step for every arena
+TV     ◀── { e: 'tick', t: ArenaTick[] }   every tick (all arenas)
+phones ◀── { e: 'tick', …ArenaTick }       every 2nd tick, only their arena (bots, the ghost map)
 ```
 
-- **30 Hz** sim (`TICK_MS = 33`). Bomb dodging is tighter than snapshot's walking, so the TV
-  interpolates one tick behind. No prediction: the TV is the screen everybody watches.
-- One `ctx.timer` loop ticks **both** arenas in the same call, so they never drift apart.
-- Tick payload per arena: `TickRow[]` for players `[x×100, y×100, dir, flags]` + a **diff** of changed
-  tiles `[[i, code], …]` + new/expired bombs and flames. A full snapshot every 2 s and on
-  reconnect. ~300 B per tick per arena → about 20 KB/s to the TV with two arenas, and phones only get
-  their own arena's ticks.
-- Phones get ticks too, but only for **bots** (`botbrain.ts` needs the board) and the ghost pad.
-  The human phone shows a controller, not the map.
-- Events to the TV (`hostEvent`): `boom` (sound + shake, per arena so the volume can pan left/right),
-  `out`, `pickup`, `chain` (≥ 3 bombs, a combo text), `sudden`, `arenaOver`.
+`ArenaTick` = `{ a, p: [x×100, y×100, dir, flags][], b: [id, x×100, y×100, range, ms left÷100][],
+f: [tile, shape][], d, full? }` – flags: alive, moving, bubble, ghost, curse, gift left, grace. TV
+and phones keep separate buffers of changed tiles (`diffHost` / `diffPhone`) because they get
+ticks at different rates. Discrete changes (out, pickups, the end of an arena) go out as views.
+Host events (`boom`, `out`, `pickup`, `pop`, `gift`, `chain`, `sudden`, `over`) drive sounds and
+effects.
 
-**Load check** before beta: 16 bots (`scripts/bots.ts`) + TV + one `/tv` viewer + one Chromecast.
-Measure tick jitter (`ctx.timer` drift) and TV frame time. Fallback if it struggles: 20 Hz and send the
-TV every second tick.
+There is no prediction: everybody watches the TV, which draws the players one tick behind,
+interpolated between the last two ticks.
 
-## TV (`scene.ts`)
+## TV
 
-- 640×360 base, `image-rendering: pixelated`, scale to the screen.
-- One arena: 31×19 × 16 px = 496×304 centred, HUD left/right with the 8 players (face, bombs,
-  range, items, out ✗).
-- Two arenas: 19×19 × 16 px = 304×304 each, at x = 8 and x = 328. A thin centre strip has the
-  clock and round. Under each arena is a row of 8 faces. Arena labels and frame colours: **A** gold,
-  **B** silver.
-- Players: top-down body in the profile colour + the profile face (`faceEl` rendered to a texture),
-  team colour as outline. With 16 people the face is the only way to find yourself quickly.
-- Juice: screen shake per arena viewport, crate debris particles, flame flicker, chiptune music
-  (`audio.playMusic('tension')`, `setIntensity` rising in sudden death).
+One PixiJS `Application` per arena (16 px tiles, scaled up pixelated). The rosters, clock, banners
+and labels are DOM around and over the canvases. Arena A is warm sandstone with a gold frame, arena B
+cool slate with a silver frame. A bomber is a little body in the profile colour with the profile
+face as its head (`faceEl`, painted again once it has loaded); ghosts are transparent and bob. The
+TV previews: `/preview.html?game=blast`, screenshots with `scripts/shoot.sh blast`.
 
-## Phone (`player.ts`)
+## Phone
 
-- Landscape pad: `<pp-joystick>` left (snapped to 4 directions in `cleanPad` + game code) and two buttons
-  right: **💣 A** and **B** (greyed until an item uses it).
-- A header names the player's arena and colour ("Arena A · 🟥 Team Rot"), with lives/bubble, bomb
-  count, range and active mystery with a countdown. **Vibrate** on own death, pickup and nearby
-  explosion (`api.vibrate`). People look at the TV, so the phone should be felt more than seen.
-- Ghost pad after death: stick + "🎁 Drop" (once), and a ghost-eye view of the arena (the ticks are
-  already there) for small TVs.
-- Keyboard on desktop (arrows/WASD, space, shift), as in snapshot.
+A landscape pad (`padSession`): stick left, 💣 right, the detonator button only with the item. The
+HUD shows the arena, the team colour, the kit and an active curse. Vibration on explosions within 3
+tiles, pickups, kills and being out. As a ghost the bomb button becomes 🎁 (once) and a small map of
+the arena is drawn from the ticks.
 
-## Bots (`botbrain.ts`)
+## Bots
 
-Needed early: nobody tests 16 players by hand. Bot brain is built from the tick events:
-danger map (tiles any bomb's flame reaches, with time-to-boom) → BFS to the nearest safe tile; if
-safe and next to a crate or player with an escape route, drop a bomb. Bad but alive. That is enough
-for `scripts/bots.ts` load tests and demo mode.
-
-## Achievements (ideas)
-
-`kettenreaktion` (one bomb sets off 4+), `letzter_mann` (win with the bubble popped), `aufsteiger`
-(ladder: from B to A and win in A), `geisterhand` (a ghost drop kills somebody), `pazifist` (win
-without eliminating anyone), `abrissbirne` (30 crates in one round). Stats: `wins`, `kills`,
-`crates`, `rounds`.
+`botPad()` builds a danger map (burning tiles + every bomb's cross), runs to the nearest safe tile
+when it stands in danger, drops a bomb next to a crate or an opponent only if it still finds a way
+out within 6 steps (planning with range 3), and otherwise walks to items, crates or opponents.
+`botbrain.ts` keeps the arena from the view and the ticks and sends a pad 10 times a second.
 
 ## AI moderator
 
-`ctx.moderate` moments: round start ("Arena A vs B"), `chain`, a comeback in the ladder, the grand
-final line-up. Weight low during play: it shouldn't talk over the explosions.
+`ctx.moderate` moments: `round` (the start, the arenas), `chain` (4+ bombs), `standings` (the
+break). Low weights: it shouldn't talk over the explosions.
 
-## Build order
+## Tests
 
-1. **`shared/games/blast.ts` + `arena.ts` + tests** – map build determinism, movement and corner
-   sliding, bomb/flame/chain rules, sudden death spiral. No UI.
-2. **One arena end to end** – server module with 1 arena, TV scene, phone pad, `beta: true`. Play
-   it with 2–4 people.
-3. **Bots** in `botbrain.ts` → `scripts/bots.ts` with 8 bots in one arena.
-4. **Two arenas** – split, side-by-side scene, `ladder`/`shuffle`/`fixed`, synchronized rounds,
-   waiting banner. 16-bot load test (incl. Chromecast).
-5. Power-ups beyond the basics, ghosts, teams, grand final.
-6. Juice (sound, shake, particles), achievements, AI moderator, i18n `en`, player docs
-   (`docs/games/bombenstimmung.md`), fixtures + `scripts/shoot.sh blast`.
-7. Drop `beta` after a real game night with ≥ 12 people.
+[`test/blast.test.ts`](../../../test/blast.test.ts) – map determinism and spawns, the spiral, the
+flame cross, movement and corner sliding, bombs (walk off, never back on, the cross), crates and
+chains, items (bubble, boots, detonator), ghosts and places, teams and time up, sudden death, the
+bot surviving its own bombs; over the network: one arena with views, ticks and a bomb, and 10 bots
+playing a round in two arenas with the ladder moving them.
+
+## Changes against the plan
+
+- A `small` layout for ≤ 4 players (the wide arena is too big for them).
+- Tiles travel as strings and diffs, not as a seed rebuilt on every client.
+- No *magnet* item: button B belongs to the detonator.
+- One PixiJS application per arena instead of one shared canvas: the DOM lays them out.
 
 ## Open questions
 
-- **Latency through the Chromecast**: the receiver is a weak device. If PixiJS at 30 Hz with two
-  arenas drops frames there, render the arenas into one shared texture or lower the tick rate. Measure
-  this in step 4 before building more.
-- **Two arenas on a small TV**: 16 px tiles at 19×19 are fine at 1080p from a couch. Test at 720p
-  before deciding against a "zoom to the busier arena" option.
-- **Do 9–10 players really want two arenas?** 5 + 4 is quieter than one crowded 9–10 arena. The
-  threshold may want to be 11. Decide after playtests (it's one constant).
+- **Chromecast**: two WebGL stages at 30 ticks per second on a weak receiver – measure frame times
+  with 16 players; fallbacks: 20 Hz, or every second tick to the TV.
+- **Two arenas on a small TV**: 19 × 19 tiles per arena are fine at 1080p from the couch; check
+  720p.
+- **Where to switch to two arenas** (`TWO_FROM` = 9): 5 + 4 may feel quiet compared to one crowded
+  arena. Decide after playtests.

@@ -1,0 +1,160 @@
+{
+  "name": "Blast Party",
+  "tagline": "Drop bombs, blow up crates – last one standing wins!",
+  "label": "{n} points",
+  "settings": {
+    "rounds": "Rounds",
+    "roundTime": "Round time",
+    "arenas": "Arenas",
+    "mix": "Between rounds (two arenas)",
+    "final": "Grand final (two arenas)",
+    "items": "Power-ups in the crates",
+    "startKit": "Start with",
+    "ghosts": "Ghosts (players who are out can still drop one gift)",
+    "how": "Hold your phone sideways: the joystick on the left walks, 💣 on the right drops a bomb, the second button sets off your oldest bomb (with the detonator). Watch the TV!"
+  },
+  "arenas": {
+    "auto": "Automatic",
+    "autoDesc": "Up to 8 players in one arena, from 9 players two arenas side by side.",
+    "one": "One arena",
+    "oneDesc": "Everybody in one arena (up to 8 – more always play in two).",
+    "two": "Two arenas",
+    "twoDesc": "Two arenas side by side on the TV (from 4 players)."
+  },
+  "mix": {
+    "ladder": "Ladder",
+    "ladderDesc": "The best 2 of arena B move up, the last 2 of arena A move down.",
+    "shuffle": "Shuffle",
+    "shuffleDesc": "A new random split every round.",
+    "fixed": "Fixed",
+    "fixedDesc": "Everybody stays in their arena."
+  },
+  "kit": {
+    "basic": "1 bomb, range 2",
+    "loaded": "3 bombs, range 3, speed and boots"
+  },
+  "item": {
+    "bomb": "Extra bomb",
+    "range": "Bigger blast",
+    "speed": "Sneakers",
+    "boots": "Kick boots",
+    "fuse": "Detonator",
+    "pierce": "Drill flame",
+    "bubble": "Bubble",
+    "mystery": "Mystery"
+  },
+  "itemDesc": {
+    "bomb": "One more bomb at a time.",
+    "range": "Your flames reach one tile further.",
+    "speed": "You run faster.",
+    "boots": "Walk into a bomb to kick it away.",
+    "fuse": "The second button sets off your oldest bomb right away.",
+    "pierce": "Your flames burn through whole rows of crates.",
+    "bubble": "Survives one hit.",
+    "mystery": "Something random for 10 seconds – good or bad."
+  },
+  "curse": {
+    "reverse": "Reversed controls!",
+    "short": "Tiny flames!",
+    "leaky": "Bombs drop by themselves!",
+    "turbo": "Super speed!",
+    "slow": "Slow motion!"
+  },
+  "intro": {
+    "rule1": "Everybody runs through a maze of crates at the same time. Drop bombs, blow up the crates and each other – the last one standing wins the round.",
+    "rule2": "Joystick on the left walks, 💣 drops a bomb. Bombs go off after 2.5 seconds in a cross – and set off every bomb they reach.",
+    "rule3": "Crates hide power-ups: more bombs, bigger blasts, sneakers, kick boots, detonator, drill flames, a bubble – and mysteries.",
+    "rule4": "Out? As a ghost you float over the arena and may drop one gift for the others.",
+    "rule5": "The last minute is sudden death: walls close in from the edges.",
+    "rule6": "Points: 5 / 3 / 2 / 1 for the places, +1 for every opponent you blow up.",
+    "two": "Two arenas at the same time! Arena A is the top league: +1 point for the top 4 there.",
+    "ladder": "After every round the best 2 of B move up and the last 2 of A move down.",
+    "final": "The last round is the grand final: the best 4 of each arena, double points.",
+    "rounds": "{n} rounds"
+  },
+  "board": {
+    "round": "Round {n}/{total}",
+    "final": "Grand final",
+    "arena": "Arena {name}",
+    "sudden": "Sudden death!",
+    "wins": "{name} wins!",
+    "teamWins": "Team {name} wins!",
+    "draw": "Draw!",
+    "nobody": "Nobody left!",
+    "waiting": "Waiting for arena {name} …",
+    "go": "GO!",
+    "watching": "Watching",
+    "chain": "{n}× chain!"
+  },
+  "break": {
+    "title": "After round {n}",
+    "up": "Moving up to A",
+    "down": "Moving down to B",
+    "final": "Next: the grand final",
+    "finalists": "In the final",
+    "next": "Next round in a moment …",
+    "end": "That was the last round!",
+    "place": "{n}.",
+    "kills": "{n} 💥"
+  },
+  "player": {
+    "stick": "Walk",
+    "bomb": "Drop bomb",
+    "fuse": "Detonate",
+    "gift": "Drop gift",
+    "rotate": "Turn your phone sideways – then both thumbs are free.",
+    "keys": "Keyboard: WASD/arrows walk, space = bomb, F = detonate",
+    "arena": "Arena {name}",
+    "watchTv": "Watch the TV!",
+    "countdown": "Get ready …",
+    "out": "You're out!",
+    "outBy": "{name} got you!",
+    "outSelf": "Your own bomb …",
+    "outWall": "Crushed by the wall!",
+    "outSleep": "Fell asleep …",
+    "ghost": "👻 You're a ghost: float around and drop one gift.",
+    "ghostUsed": "👻 Gift dropped – now cheer!",
+    "won": "You win the round! 🏆",
+    "place": "Place {n}",
+    "kill": "💥 You got {name}!",
+    "pop": "Your bubble popped!",
+    "watchLate": "You'll join next round – watch the TV!",
+    "watchFinal": "The grand final is on – watch the TV!",
+    "pts": "+{n} points",
+    "total": "{n} points in total · rank {rank}",
+    "up": "⬆ You move up to arena A!",
+    "down": "⬇ You move down to arena B.",
+    "finalist": "🏆 You're in the grand final!",
+    "notFinalist": "Not in the final – watch and cheer!",
+    "end": "That's it – watch the TV!"
+  },
+  "stats": {
+    "played": "Blast Party played",
+    "won": "Blast Party won",
+    "wins": "Rounds won",
+    "kills": "Opponents blown up",
+    "crates": "Crates blown up"
+  },
+  "ach": {
+    "chain": {
+      "name": "Chain reaction",
+      "desc": "One of your bombs set off four or more at once."
+    },
+    "demolition": {
+      "name": "Demolition crew",
+      "desc": "Blew up 25 crates in one round."
+    },
+    "pacifist": {
+      "name": "Pacifist",
+      "desc": "Won a round against at least two others without blowing anybody up."
+    },
+    "climber": {
+      "name": "Climber",
+      "desc": "Moved up from arena B and won a round in arena A."
+    },
+    "bubble_win": {
+      "name": "Close shave",
+      "desc": "Won a round after your bubble popped."
+    }
+  }
+}
