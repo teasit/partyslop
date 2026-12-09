@@ -70,23 +70,23 @@ function outline(g: Grid): Grid {
 // ---------------------------------------------------------------- the icons
 
 const ICONS: Record<string, () => Grid> = {
-  /** Guesstimator: a jar of jelly beans – how many are in there? */
+  /** Guesstimator: a colour scale from way off (red) to spot on (green), pointers on the middle. */
   quiz: () => fromRows([
     '................',
     '................',
-    '....oooooooo....',
-    '....OOOOOOOO....',
-    '.....llllll.....',
-    '...llllllllll...',
-    '..wlllllllllll..',
-    '..wllllllllyyl..',
-    '..wppyyccrryyl..',
-    '..wppyyccrrggl..',
-    '..wlbbggppyybb..',
-    '..wlbbggppyybb..',
-    '..wrryyccbbppl..',
-    '..wrryyccbbppl..',
-    '...llllllllll...',
+    '.....rrrrrR.....',
+    '.....rrrrrR.....',
+    '.....rrrrrR.....',
+    '.w...ooooOO...w.',
+    '.ww..ooooOO..mw.',
+    '.www.ooooOO.mmw.',
+    '.wwm.yyyyyY.mmm.',
+    '.wm..yyyyyY..mm.',
+    '.m...yyyyyY...m.',
+    '.....ggggGG.....',
+    '.....ggggGG.....',
+    '.....ggggGG.....',
+    '................',
     '................',
   ]),
 
@@ -190,22 +190,26 @@ const ICONS: Record<string, () => Grid> = {
     '................',
   ]),
 
-  /** Doodle: a pencil scribbling. */
+  /** Doodle: a fat pencil, diagonal. Across the pencil x + y is constant per stripe, along it x − y. */
   draw: () => {
     const g = blank();
-    const band: Record<number, string> = { 1: 'ppP', 2: 'mmM', 3: 'yyY', 4: 'yyY', 5: 'yyY', 6: 'yyY', 7: 'yyY', 8: 'ssS' };
-    for (const [r, cols] of Object.entries(band)) paste(g, 13 - Number(r), Number(r), [cols]);
-    paste(g, 4, 9, ['sS']);
-    put(g, 4, 10, 'd');
-    paste(g, 0, 12, [
-      '.cc.......cc....',
-      'c..c.....c..c...',
-      '....cc.cc....cc.',
-    ]);
+    for (let y = 1; y <= 14; y++) for (let x = 1; x <= 14; x++) {
+      const t = x + y - 14; // −2…2 across, 0 = centre line
+      const u = x - y; //      along: +12 = top right, −12 = bottom left
+      if (Math.abs(t) > 2 || u > 12 || u < -12) continue;
+      const shade = t >= 2;
+      if (u >= 8) put(g, x, y, shade ? 'P' : 'p'); //          eraser
+      else if (u >= 5) put(g, x, y, shade ? 'M' : t <= -2 ? 'w' : 'm'); // metal band
+      else if (u >= -4) put(g, x, y, shade ? 'Y' : t <= -2 ? 'w' : 'y'); // body
+      else {
+        if (Math.abs(t) > (u + 12) / 3.5) continue; //       sharpened cone
+        put(g, x, y, u <= -9 ? 'd' : shade || t >= 1 ? 'S' : 's');
+      }
+    }
     return g;
   },
 
-  /** Forbidden Words: a speech bubble, crossed out. */
+  /** Forbidden Words: a speech bubble with a red X badge. */
   taboo: () => {
     const g = fromRows([
       '................',
@@ -214,7 +218,7 @@ const ICONS: Record<string, () => Grid> = {
       '.wwwwwwwwwwww...',
       '.wwMMMMMMMMww...',
       '.wwwwwwwwwwww...',
-      '.wwMMMMMwwwww...',
+      '.wwMMMMwwwwww...',
       '.wwwwwwwwwwww...',
       '..wwwwwwwwww....',
       '...ww...........',
@@ -225,13 +229,9 @@ const ICONS: Record<string, () => Grid> = {
       '................',
       '................',
     ]);
-    // a "no" sign: red ring, slash from top left to bottom right
-    const cx = 11.5, cy = 11.5;
-    stamp(g, inDisk(cx, cy, 3.9), (x, y) => {
-      const dx = x + 0.5 - cx, dy = y + 0.5 - cy;
-      const ring = Math.hypot(dx, dy) > 2.7 || Math.abs(dx - dy) < 1.2;
-      return ring ? (dx + dy > 2.5 ? 'R' : 'r') : 'w';
-    });
+    // a red badge with a white X
+    stamp(g, inDisk(10.5, 10.5, 4.6), (x, y) => (x + y >= 23 ? 'R' : 'r'));
+    paste(g, 8, 8, ['w...w', 'ww.ww', '.www.', 'ww.ww', 'w...w']);
     return g;
   },
 
