@@ -487,6 +487,19 @@
     "noVips": "Noch keine VIP-Profile. Lege auf der Admin-Seite (Port 8081, nur im LAN) einen VIP an.",
     "open": "Lobby öffnen"
   },
+  "cast": {
+    "title": "Lobby {code} ist offen",
+    "hint": "Zeig die Lobby per Chromecast auf dem Fernseher. Danach ist dieses Handy deine Fernbedienung: du trittst der Lobby mit diesem VIP-Profil bei.",
+    "stream": "Auf TV streamen",
+    "exit": "Lobby verlassen",
+    "connecting": "Verbinde mit dem TV …",
+    "joining": "Läuft auf dem TV – trete der Lobby bei …",
+    "failed": "Das Streamen hat nicht geklappt. Ist der TV an und im selben Netzwerk? Versuch es nochmal.",
+    "unavailable": "Streamen geht nur mit Chrome auf Android. Alternativ {url} im Browser des Fernsehers öffnen.",
+    "waiting": "Warte auf ein Handy …",
+    "waitingHint": "Öffne auf einem VIP-Handy eine Lobby und tippe auf \"Auf TV streamen\".",
+    "castAgain": "Öffne auf dem VIP-Handy eine neue Lobby und streame sie wieder auf den TV."
+  },
   "discord": {
     "title": "Lobby {code}",
     "host": "Host: {name}",

@@ -39,6 +39,7 @@ listed in the [README](../README.md#environment-variables).
 | `AUTH_LIMIT` | `10` | Wrong lobby codes per minute and IP before the IP has to wait (also: 40 per hour). |
 | `PROFILE_LIMIT` | `30` | New profiles per hour and IP. |
 | `REPORT_URL` | `https://github.com/teasit/partyslop` | GitHub repository for problem reports from VIP phones (🚩). Empty = no report button. |
+| `CAST_APP_ID` | – | Google Cast app id of the partyslop receiver: VIP phones stream the host screen to a Chromecast. Needs HTTPS with a trusted certificate, see [Chromecast](chromecast.md). Empty = no casting. |
 | `DISCORD`, `DISCORD_*` | `0` | The optional [Discord bot](discord-bot.md#environment-variables). |
 | `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `MODERATOR_*` | – | The optional [AI moderator](ai-moderator.md#environment-variables). |
 

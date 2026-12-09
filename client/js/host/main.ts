@@ -41,6 +41,12 @@ const state = {
  */
 const viewer = location.pathname.startsWith('/tv/');
 if (viewer) document.body.classList.add('viewer');
+/**
+ * /host/ABCDE?cast=1: the host screen on a Chromecast (inside the receiver /cast, see
+ * client/js/cast/main.ts). Nobody can click there: no PRESS START, and a new lobby comes from
+ * casting again on the VIP phone.
+ */
+const castMode = !viewer && new URLSearchParams(location.search).has('cast');
 
 // without a lobby in the address: open one on the start page (HOST)
 if (!state.code) location.replace(viewer ? '/' : '/?host');
@@ -65,7 +71,7 @@ const ws = connect<ServerToHost, HostToServer>(onMessage, {
   onFinal: (code) => {
     if (viewer) return showClosed();
     // the host login expired (or the VIP status was removed): log in again on the start page
-    if (code === 4401) return location.replace('/?host');
+    if (code === 4401) return castMode ? showClosed() : location.replace('/?host');
     if (code === 4403) return showForeign();
     showClosed();
   },
@@ -79,7 +85,7 @@ function showForeign() {
   clear(app).append(h('div.screen.center-screen.closed-screen',
     h('div.logo', t('app.name')),
     h('h2', t('lobby.notYours')),
-    h('button.btn.big.yellow', { onclick: () => { location.href = '/?host'; } }, emojiImg('🎉', 28), t('lobby.openNew'))));
+    openNewBtn()));
 }
 
 /** The lobby was closed (here or from a VIP phone): offer a new one. */
@@ -94,7 +100,13 @@ function showClosed() {
     h('h2', t('lobby.closed')),
     viewer
       ? h('a.btn.big.yellow.viewer-exit', { href: '/' }, emojiImg('📱', 28), t('viewer.toStart'))
-      : h('button.btn.big.yellow', { onclick: () => { location.href = '/?host'; } }, emojiImg('🎉', 28), t('lobby.openNew'))));
+      : openNewBtn()));
+}
+
+/** "Open a new lobby" – on a Chromecast that happens on the VIP phone (cast again). */
+function openNewBtn() {
+  if (castMode) return h('div.muted', emojiImg('📡', 28), ` ${t('cast.castAgain')}`);
+  return h('button.btn.big.yellow', { onclick: () => { location.href = '/?host'; } }, emojiImg('🎉', 28), t('lobby.openNew'));
 }
 if (state.closed) showClosed();
 
@@ -282,7 +294,12 @@ function wake() {
 
 // A reload of the same tab, a running game or a lobby that already has players: no start screen.
 try { if (sessionStorage.getItem('pp_started') === '1') state.started = true; } catch { /* ignore */ }
-if (state.started) soundHint.classList.remove('hidden');
+// a Chromecast plays sound without a click (autoplay is allowed there)
+if (castMode) {
+  state.started = true;
+  audio.unlock();
+}
+if (state.started) setTimeout(() => soundHint.classList.toggle('hidden', audio.ready), 300);
 
 function onRemote(cmd: string) {
   wake();
@@ -309,7 +326,7 @@ function onMessage(m: ServerToHost) {
       // the address bar shows the lobby code
       if (m.code && m.code !== state.code) {
         state.code = m.code;
-        history.replaceState(null, '', `/host/${m.code}`);
+        history.replaceState(null, '', `/host/${m.code}${location.search}`);
       }
       state.room = m;
       // somebody changed their look (e.g. new hat mid-game): repaint their avatars in place

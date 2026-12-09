@@ -69,6 +69,8 @@ and enter the PIN – the TV shows the new lobby at `/host/ABCDE`. Click **PRESS
 only allow audio after a click) and let everyone scan the QR code (`/join/ABCDE`). On a TV browser
 without a mouse, a [VIP phone](docs/features.md#vips-hosting-and-remote-control) can run
 everything; press any key on the TV remote once to enable sound.
+With a Chromecast and HTTPS, a VIP can also open the lobby on the phone and stream the host
+screen to the TV: see [Chromecast](docs/chromecast.md).
 
 See [`docker-compose.yml`](docker-compose.yml) for a complete example. To run it without Docker,
 see [Development](docs/development.md#running-without-docker).

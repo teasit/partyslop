@@ -10,6 +10,8 @@ export const COOKIE = 'pp_token';
 /** Host login (a VIP hosting lobbies) – separate from the player login of the same device. */
 export const HOST_COOKIE = 'pp_host';
 const HOST_MAX_AGE = 30 * 86400;
+/** how long a cast token (phone → Chromecast) is valid */
+const CAST_TOKEN_MS = 2 * 60_000;
 
 export function genCode(len = 5) {
   let s = '';
@@ -104,6 +106,33 @@ export class Auth {
     this.store.save();
     const secure = isHttps(req, this.config.trustProxy) ? '; Secure' : '';
     return `${COOKIE}=${tok}; Path=/; Max-Age=${400 * 86400}; HttpOnly; SameSite=Lax${secure}`;
+  }
+
+  // ---------------------------------------------------------------- cast tokens
+
+  /** one-time tokens a VIP phone hands to a Chromecast (hash → VIP + lobby), see castToken() */
+  castTokens = new Map<string, { profileId: string; room: string; exp: number }>();
+
+  /**
+   * A short-lived, one-time token that lets a Chromecast become the host screen of a VIP's lobby
+   * (the receiver has none of the phone's cookies). Exchanged by takeCastToken().
+   */
+  castToken(profileId: string, room: string): string {
+    const now = Date.now();
+    for (const [h, t] of this.castTokens) if (t.exp < now) this.castTokens.delete(h);
+    const tok = randomId(32);
+    this.castTokens.set(sha256(tok), { profileId, room, exp: now + CAST_TOKEN_MS });
+    return tok;
+  }
+
+  /** The VIP and lobby of a cast token (it can be used once); null if unknown or expired. */
+  takeCastToken(tok: unknown): { profileId: string; room: string } | null {
+    if (typeof tok !== 'string' || !tok) return null;
+    const hash = sha256(tok);
+    const t = this.castTokens.get(hash);
+    this.castTokens.delete(hash);
+    if (!t || t.exp < Date.now() || !this.store.profile(t.profileId)?.vip) return null;
+    return { profileId: t.profileId, room: t.room };
   }
 
   // ---------------------------------------------------------------- host sessions

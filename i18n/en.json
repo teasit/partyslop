@@ -487,6 +487,19 @@
     "noVips": "No VIP profiles yet. Create a VIP on the admin page (port 8081, LAN only).",
     "open": "Open lobby"
   },
+  "cast": {
+    "title": "Lobby {code} is open",
+    "hint": "Show the lobby on your TV with a Chromecast. Afterwards this phone is your remote: you join the lobby with this VIP profile.",
+    "stream": "Stream to TV",
+    "exit": "Exit lobby",
+    "connecting": "Connecting to the TV …",
+    "joining": "On the TV now – joining the lobby …",
+    "failed": "Casting didn't work. Is the TV on and in the same network? Try again.",
+    "unavailable": "Casting needs Chrome on Android. Alternatively open {url} in the TV's browser.",
+    "waiting": "Waiting for a phone …",
+    "waitingHint": "Host a lobby on a VIP phone and tap \"Stream to TV\".",
+    "castAgain": "Open a new lobby on the VIP phone and stream it to the TV again."
+  },
   "discord": {
     "title": "Lobby {code}",
     "host": "Host: {name}",
