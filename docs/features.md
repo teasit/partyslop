@@ -135,6 +135,9 @@ picker with a ⭐ but can only be taken with their PIN.
    device) or the content on screen; you only describe the problem. Content reports only work for
    content shipped with partyslop; for own sets the phone says to fix the own file. `REPORT_URL`
    sets the repository (empty = no button).
+5. **Host from the phone (Chromecast):** with `CAST_APP_ID` set, a VIP opens the lobby on the phone
+   and streams the widescreen host screen to a Chromecast. The phone then joins as the remote and
+   the TV runs on its own. See [Chromecast](chromecast.md).
 
 ## AI moderator and Discord bot
 

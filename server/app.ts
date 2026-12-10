@@ -145,6 +145,8 @@ export function createApp(role: 'player' | 'host', deps: Deps) {
       if (req.method === 'GET' || req.method === 'HEAD') {
         if (p === '/' || p === '/index.html' || JOIN_PATH.test(p)) return void serveFile(res, path.join(PUBLIC, 'player.html'));
         if (HOST_PATH.test(p) || TV_PATH.test(p)) return void serveFile(res, path.join(PUBLIC, 'host.html'));
+        // the Google Cast receiver: a Chromecast shows the host screen a VIP phone cast to it
+        if (p === '/cast') return void serveFile(res, path.join(PUBLIC, 'cast.html'));
         const old = p.match(OLD_LOBBY_PATH);
         if (old) {
           res.writeHead(302, { Location: `/join/${old[1].toUpperCase()}` });
@@ -234,11 +236,49 @@ async function hostApi(req: IncomingMessage, res: ServerResponse, p: string, dep
 
   if (p === '/api/host/logout' && m === 'POST') return sendJson(res, 200, { ok: true }, { 'Set-Cookie': auth.endHost(req) });
 
+  // the Chromecast (receiver /cast) trades the one-time token from the VIP phone for its own host
+  // login: from then on it is the lobby's TV and no longer needs the phone
+  if (p === '/api/host/cast/claim' && m === 'POST') {
+    const wait = Math.max(auth.lockedFor(`code-m:${ip}`), auth.lockedFor(`code-h:${ip}`));
+    if (wait) return sendJson(res, 429, { error: 'too_many', retry: Math.ceil(wait / 1000) });
+    const body = await readJson(req);
+    const claim = auth.takeCastToken(body.token);
+    if (!claim) {
+      auth.fail(`code-m:${ip}`, LOCK_RULES.codeMinute);
+      auth.fail(`code-h:${ip}`, LOCK_RULES.codeHour);
+      await failDelay();
+      return sendJson(res, 403, { error: 'bad_token' });
+    }
+    // the lobby may have closed while nobody showed it (HOST_TIMEOUT): open it again with its code
+    const room = rooms.forHost(claim.room, claim.profileId);
+    if (!room) return sendJson(res, 409, { error: 'not_owner' });
+    room.hostSeen = Date.now();
+    return sendJson(res, 200, { code: room.code }, { 'Set-Cookie': auth.issueHost(req, claim.profileId) });
+  }
+
   if (!session) return sendJson(res, 401, { error: 'host_login' });
 
   if (p === '/api/host/lobby' && m === 'POST') {
     const room = rooms.create(session.rec.profileId);
-    return sendJson(res, 200, { code: room.code });
+    return sendJson(res, 200, { code: room.code, castAppId: deps.config.castAppId || null });
+  }
+
+  // a VIP phone casts its lobby: the token for the Chromecast
+  if (p === '/api/host/cast' && m === 'POST') {
+    if (!deps.config.castAppId) return sendJson(res, 404, { error: 'cast_off' });
+    const body = await readJson(req);
+    const room = rooms.forHost(String(body.code || '').toUpperCase(), session.rec.profileId);
+    if (!room) return sendJson(res, 403, { error: 'not_owner' });
+    room.hostSeen = Date.now();
+    return sendJson(res, 200, { token: auth.castToken(session.rec.profileId, room.code), code: room.code });
+  }
+
+  // a VIP phone leaves the lobby it opened before anyone saw it (instead of casting)
+  if (p === '/api/host/lobby/close' && m === 'POST') {
+    const body = await readJson(req);
+    const room = rooms.get(String(body.code || '').toUpperCase());
+    if (room && room.owner === session.rec.profileId) rooms.close(room, 'closed');
+    return sendJson(res, 200, { ok: true });
   }
 
   return sendJson(res, 404, { error: 'not_found' });
@@ -365,6 +405,12 @@ async function playerApi(req: IncomingMessage, res: ServerResponse, p: string, d
     const body = await readJson(req);
     const target = store.profile(String(body.id || ''));
     if (!target?.vip) return sendJson(res, 404, { error: 'not_found' });
+    // the host login of this device is proof enough (a VIP phone that just cast its lobby joins it)
+    if (body.pin === undefined && auth.hostSession(req)?.rec.profileId === target.id) {
+      if (room.isOnline(target.id)) room.disconnectProfile(target.id, 4001, 'vip_login');
+      store.bindDevice(dev.hash, target.id);
+      return sendJson(res, 200, { profile: room.publicProfile(target) });
+    }
     // locked: too many wrong PINs for this profile (from anywhere) or from this IP
     const wait = Math.max(auth.lockedFor(`pin:${target.id}`), auth.lockedFor(`pin-ip:${ip}`));
     if (wait) return sendJson(res, 429, { error: 'locked', retry: Math.ceil(wait / 1000) });

@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PARTY SLOP – Cast</title>
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/pixel.css">
+  <link rel="stylesheet" href="/css/host.css">
+  <style>
+    html, body { margin: 0; height: 100%; overflow: hidden; }
+    #cast-frame { position: fixed; inset: 0; width: 100%; height: 100%; border: 0; display: none; }
+    body.casting #cast-frame { display: block; }
+    body.casting #cast-wait { display: none; }
+    #cast-wait { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 24px; text-align: center; }
+  </style>
+  <!-- Google Cast receiver framework (only loaded by Chromecasts, see docs/chromecast.md) -->
+  <script src="https://www.gstatic.com/cast/sdk/libs/caf_receiver/v3/cast_receiver_framework.js"></script>
+</head>
+<body class="host scanlines">
+  <div id="cast-wait"></div>
+  <!-- the normal host screen (/host/<CODE>) runs in here; same origin, so it uses the host login -->
+  <iframe id="cast-frame" allow="autoplay; fullscreen"></iframe>
+  <script type="module" src="/js/cast/main.js"></script>
+</body>
+</html>

@@ -6,6 +6,7 @@ import { cutoutEditor } from './editor.js';
 import { createRemote } from './remote.js';
 import { createReporter } from './report.js';
 import { createArcade } from './arcade/index.js';
+import { castAvailable, castLobby, leaveCast } from './cast.js';
 import { motionState, onMotionChange, probeMotion, requestMotion } from '../common/motion.js';
 import { keepScreenOn } from '../common/wakelock.js';
 import { createAttention } from '../common/attention.js';
@@ -209,8 +210,70 @@ async function openLobbyAs(p: PublicProfile, pin?: string): Promise<{ ok: boolea
     toast(t('errors.generic'), { cls: 'err' });
     return l;
   }
+  // a phone (touch screen) can't show the widescreen host screen: cast it to the TV instead
+  if (l.castAppId && isPhone()) {
+    showCastMenu(p, l.code, l.castAppId);
+    return l;
+  }
   location.href = `/host/${l.code}`;
   return l;
+}
+
+/** A phone or tablet: a touch screen as the main input, or a touch screen of phone size. */
+const isPhone = () => matchMedia('(pointer: coarse)').matches || (navigator.maxTouchPoints > 0 && Math.min(window.screen.width, window.screen.height) < 820);
+
+/**
+ * The lobby is open, but on a phone: stream the host screen to a Chromecast (the TV gets the
+ * normal widescreen view, see ./cast.ts) – or leave the lobby again. After casting, the phone joins
+ * the lobby with the same VIP profile and is the remote.
+ */
+function showCastMenu(p: PublicProfile, code: string, appId: string) {
+  const status = h('div.muted.center');
+  const err = h('div.err');
+  let busy = false;
+  const stream = h('button.btn.block.big.yellow', { disabled: true, onclick: async () => {
+    if (busy) return;
+    busy = true;
+    stream.disabled = true;
+    err.textContent = '';
+    status.textContent = t('cast.connecting');
+    const r = await castLobby(async () => {
+      const tok = await call('POST', '/api/host/cast', { code });
+      return tok.ok ? tok.token : null;
+    });
+    busy = false;
+    stream.disabled = false;
+    status.textContent = '';
+    if (!r.ok) {
+      if (r.error !== 'cancel') err.textContent = t('cast.failed');
+      return;
+    }
+    status.textContent = t('cast.joining');
+    await joinAsVip(p, r.code);
+  } }, emojiImg('📡', 28), h('span', t('cast.stream')));
+  const exit = h('button.btn.block.ghost', { onclick: async () => {
+    leaveCast();
+    await call('POST', '/api/host/lobby/close', { code });
+    showLanding();
+  } }, t('cast.exit'));
+  screen(h('div.col',
+    h('h2', emojiImg('📺', 22), ` ${t('cast.title', { code })}`),
+    h('div.vip-who', faceEl(p, 56), h('b', p.name)),
+    h('div.muted', t('cast.hint')),
+    stream, status, err, exit));
+  castAvailable(appId).then((ok) => {
+    stream.disabled = !ok;
+    if (!ok) err.textContent = t('cast.unavailable', { url: `${location.origin}/host/${code}` });
+  });
+}
+
+/** After casting: this phone joins the lobby with the VIP profile (its host login is the proof, no PIN). */
+async function joinAsVip(p: PublicProfile, code: string) {
+  const a = await call('POST', '/api/auth', { code });
+  if (a.ok) await call('POST', '/api/profile/vip', { id: p.id });
+  leaveCast();
+  history.replaceState(null, '', `/join/${code}`);
+  return boot();
 }
 
 function showHostPin(p: PublicProfile) {

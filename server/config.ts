@@ -211,6 +211,11 @@ export const config = {
   newProfiles: env.NEW_PROFILES === '1' || env.NEW_PROFILES === 'true',
   /** Gold every new profile starts with (default 0 – gold is won in games, see server/gold.ts). */
   startGold: int(env.START_GOLD, 0),
+  /**
+   * Google Cast app id of the partyslop receiver (/cast, see docs/chromecast.md). Set: a VIP phone
+   * casts the host screen to a Chromecast instead of showing it. Empty = no casting.
+   */
+  castAppId: (env.CAST_APP_ID || '').trim(),
   reportUrl: (env.REPORT_URL ?? 'https://github.com/teasit/partyslop').trim().replace(/\/+$/, ''),
   /** Who may access the admin port: "private" (LAN ranges), "any", or comma separated IPs/CIDRs (may include "private"). */
   hostAllow: list(env.HOST_ALLOW, 'private'),
