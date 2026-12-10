@@ -30,6 +30,10 @@ All features in detail: [docs/features.md](docs/features.md).
 | 📻 | Reimschlacht | [reimschlacht.md](docs/games/reimschlacht.md) |
 | 🕵️ | Wer bin ich? | [wer-bin-ich.md](docs/games/wer-bin-ich.md) |
 | 🃏 | Pärchenjagd | [paerchenjagd.md](docs/games/paerchenjagd.md) |
+| 🎳 | Bowling `BETA` | [bowling.md](docs/games/bowling.md) |
+| 📸 | Schnappschuss Spektakel `BETA` | [schnappschuss-spektakel.md](docs/games/schnappschuss-spektakel.md) |
+| 🎙️ | Karaoke `BETA` | [karaoke.md](docs/games/karaoke.md) |
+| 🏝️ | Besiedeln `BETA` | [besiedeln.md](docs/games/besiedeln.md) |
 
 More games are still being tested (beta): they are only in the `:beta` image (or with
 `BETA_GAMES=1`) and marked **BETA** in the game selection. Their pages are in

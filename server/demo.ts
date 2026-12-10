@@ -26,6 +26,7 @@ export const DEMO_SETTINGS: Record<string, Settings> = Object.fromEntries(
   [...allGames.values()].filter((g) => g.demo).map((g) => [g.id, g.demo!]),
 );
 
+
 const BOTS = [
   { name: 'Bit', color: '#3ee0d0' },
   { name: 'Byte', color: '#ff4f9a' },
@@ -49,7 +50,7 @@ class MemoryStore extends Store {
 }
 
 /** Demo rooms never touch real devices: an auth stand-in that does nothing. */
-const NO_AUTH = { revokeAll() {}, revokeProfile() {}, revokeRoom() {}, renameRoom() {}, forgetRoom() {} } as unknown as Auth;
+const NO_AUTH = { revokeAll() { }, revokeProfile() { }, revokeRoom() { }, renameRoom() { }, forgetRoom() { } } as unknown as Auth;
 
 /** A socket stand-in for a bot inside the demo room (only send and close are used). */
 function botSocket(brainRef: { brain?: BotBrain }): PlayerSocket {
@@ -58,7 +59,7 @@ function botSocket(brainRef: { brain?: BotBrain }): PlayerSocket {
     send(raw: string) {
       brainRef.brain?.onMessage(JSON.parse(raw));
     },
-    close() {},
+    close() { },
   };
   return sock as unknown as PlayerSocket;
 }

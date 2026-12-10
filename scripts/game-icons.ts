@@ -341,6 +341,26 @@ const ICONS: Record<string, () => Grid> = {
     return g;
   },
 
+  /** Besiedeln: an island with a palm and a hut, waves around it. */
+  besiedeln: () => fromRows([
+    '................',
+    '...gg...........',
+    '..gGgg..........',
+    '.gGgggg.........',
+    '..gnGg....rr....',
+    '...n.....rrrr...',
+    '...n....rrrrRR..',
+    '...n.....wwww...',
+    '..yny....wnnw...',
+    '.yyyyyyyyyyyyyy.',
+    'yyyyyyyyyyyyyyYY',
+    'bbYYYYYYYYYYYYbb',
+    'bbbbbbbbbbbbbbbb',
+    'b~~bbbbbbb~~bbbb',
+    'bbbbbBBbbbbbbBBb',
+    'BBBBBBBBBBBBBBBB',
+  ]),
+
   /** Pair Hunt: one card face down, one turned over. */
   memory: () => {
     const g = blank();

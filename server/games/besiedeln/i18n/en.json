@@ -1,0 +1,78 @@
+{
+  "name": "Besiedeln",
+  "tagline": "One island, many settlers – who builds fastest?",
+  "settings": {
+    "rounds": "Rounds",
+    "buildTime": "Build time per round",
+    "costsInfo": "Hut: {huette} · Jetty: {steg} · Town: {stadt}. Everybody builds at once – whoever taps first gets the tile."
+  },
+  "intro": {
+    "rule1": "Every tile has a resource and a number: forest 🪵, rocks 🪨, orchard 🍎, fishing ground 🐟. Everybody starts with a hut on the coast.",
+    "rule2": "Every round two dice are rolled: your huts and jetties on tiles with the sum yield 2, towns 3. Whoever gets nothing gets 1 resource as a consolation.",
+    "rule3": "The weather gives one terrain +1. The storm cloud drifts across the island – nothing grows below it. On a 7 nobody harvests and the storm rages on.",
+    "rule4": "Then everybody builds at once: huts on free land next to yours, jetties on fishing grounds off your coast. A hut can grow into a town.",
+    "rule5": "Missing something? The merchant trades {rate} of a kind for 1 of anything.",
+    "rule6": "Huts and jetties are worth 1 point, a town 2. The most tiles at the end: +{bonus}."
+  },
+  "res": {
+    "holz": "wood",
+    "stein": "stone",
+    "obst": "fruit",
+    "fisch": "fish"
+  },
+  "kind": {
+    "huette": "Hut",
+    "steg": "Jetty",
+    "stadt": "Town"
+  },
+  "weather": {
+    "sonne": "Sun – the orchards yield more",
+    "regen": "Rain – the forests grow",
+    "frost": "Frost – the rocks crack",
+    "flaute": "Calm sea – the fish are biting",
+    "wind": "Wind – the storm moves on quickly"
+  },
+  "round": "Round {n} / {total}",
+  "seven": "7 – storm!",
+  "phase": {
+    "harvest": "Harvest!",
+    "build": "Build!",
+    "end": "The island is settled!"
+  },
+  "points": "{n} pts",
+  "tiles": "{n} tiles",
+  "bonus": "+{n} most tiles",
+  "label": "{n} points · {tiles} tiles",
+  "player": {
+    "you": "Your colour",
+    "build": "Tap a glowing tile to build.",
+    "nothing": "Nothing to build right now – trade with the merchant or wait for the harvest.",
+    "harvest": "Rolling …",
+    "done": "Done",
+    "waiting": "Waiting for the others …",
+    "trade": "Merchant ({rate} : 1)",
+    "doTrade": "Trade",
+    "buildBtn": "Build {kind}",
+    "end": "The end! Look at the TV.",
+    "watch": "The island is already shared out – enjoy the view!",
+    "errors": {
+      "taken": "Somebody owns that tile already.",
+      "storm": "You can't build under the storm.",
+      "not_adjacent": "The tile must border your land.",
+      "cost": "You're missing resources for that.",
+      "maxed": "Nothing more to build here.",
+      "illegal": "That doesn't work."
+    }
+  },
+  "stats": {
+    "played": "Besiedeln played",
+    "won": "Besiedeln won",
+    "buildings": "Buildings built",
+    "towns": "Towns founded"
+  },
+  "ach": {
+    "inselkoenig": { "name": "Island King", "desc": "Owned the most tiles of the island, alone." },
+    "grossgrund": { "name": "Landlord", "desc": "Owned ten tiles in one game." },
+    "fischer": { "name": "Old Fisherman", "desc": "Built four jetties in one game." }
+  }
+}
