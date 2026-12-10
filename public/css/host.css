@@ -11,7 +11,8 @@ body.host {
 
 /* ------------------------------------------------------------ start overlay */
 .start-screen { align-items: center; justify-content: center; text-align: center; cursor: pointer; gap: 4vh; }
-.start-screen .tv-buddy { width: min(30vh, 40vw); height: auto; aspect-ratio: 1; margin-bottom: -2vh; }
+.start-screen .wordmark { gap: .25em; }
+.start-screen .wordmark .tv-buddy { height: min(3em, 26vh); margin-top: -.6em; }
 .start-screen .logo { font-size: 5rem; }
 .start-screen .press { font-family: var(--title); font-size: 1.6rem; color: var(--cyan); }
 .start-screen .avatars-row { display: flex; gap: 2vw; align-items: flex-end; }
