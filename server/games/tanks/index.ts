@@ -36,7 +36,7 @@ interface Tank extends SimTank {
   /** this round: damage dealt to enemies, kills, when it was destroyed (for the places) */
   dmg: number;
   kills: number;
-  diedAt: number;
+  outOrder: number;
 }
 
 /**
@@ -126,7 +126,7 @@ class Tanks extends RoundGame<TanksTypes, TanksSettings> {
       const x = xs[i];
       const t: Tank = {
         pid, x, y: tankY(this.surf, x), hp: MAX_HP, alive: true, team: this.teamOf(pid), ammo: startAmmo(this.s.weapons),
-        angle: x < W / 2 ? 50 : 130, power: 60, weapon: 'shell', ready: false, fuel: FUEL, drive: 0, dmg: 0, kills: 0, diedAt: 0,
+        angle: x < W / 2 ? 50 : 130, power: 60, weapon: 'shell', ready: false, fuel: FUEL, drive: 0, dmg: 0, kills: 0, outOrder: 0,
       };
       return [pid, t];
     }));
@@ -273,7 +273,7 @@ class Tanks extends RoundGame<TanksTypes, TanksSettings> {
       for (const pid of b.kills) {
         by.set(pid, b.pid);
         const victim = this.tanks.get(pid);
-        if (victim) victim.diedAt = this.turn * 100_000 + (volley.events.find((e) => e.e === 'die' && e.pid === pid)?.t ?? 0);
+        if (victim) victim.outOrder = this.turn * 100_000 + (volley.events.find((e) => e.e === 'die' && e.pid === pid)?.t ?? 0);
         if (pid === b.pid) {
           this.ctx.unlock(pid, 'oops');
           continue;
@@ -359,13 +359,13 @@ class Tanks extends RoundGame<TanksTypes, TanksSettings> {
     const n = this.order.length;
     // places: the winners first, then the others by how long they lasted
     const rest = this.order.filter((p) => !win.has(p)).map((p) => this.tanks.get(p)!)
-      .sort((a, b) => Number(b.alive) - Number(a.alive) || (b.alive ? b.hp - a.hp : b.diedAt - a.diedAt));
+      .sort((a, b) => Number(b.alive) - Number(a.alive) || (b.alive ? b.hp - a.hp : b.outOrder - a.outOrder));
     const place = new Map<string, number>();
     for (const p of this.winners) place.set(p, 1);
     let pl = this.winners.length + 1;
     rest.forEach((t, i) => {
       const prev = rest[i - 1];
-      if (prev && (prev.alive ? prev.hp === t.hp && t.alive : !t.alive && prev.diedAt === t.diedAt)) place.set(t.pid, place.get(prev.pid)!);
+      if (prev && (prev.alive ? prev.hp === t.hp && t.alive : !t.alive && prev.outOrder === t.outOrder)) place.set(t.pid, place.get(prev.pid)!);
       else place.set(t.pid, pl);
       pl++;
     });
@@ -541,6 +541,8 @@ const tanks: GameDef<TanksSettings, TanksTypes> = {
   moderator: { talk: 0.35, about: 'Panzerschlacht: Artillerie-Duell auf einem hügeligen Schlachtfeld. Jeden Zug zielen alle gleichzeitig auf dem Handy (Winkel, Kraft, Waffe, ein Stück fahren), dann fliegen alle Schüsse gleichzeitig über den Fernseher – mit Wind, Kratern und Spezialwaffen. Wer zuletzt fährt, gewinnt die Runde.' },
   beta: true,
   icon: '💥',
+  // emotes pop up over the tanks: one every 3 s per player
+  emoteCooldown: 3000,
   minPlayers: 2,
   maxPlayers: 8,
   teams: { min: 2, max: 4, minPerTeam: 1, optional: true },

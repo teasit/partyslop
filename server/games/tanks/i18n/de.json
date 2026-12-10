@@ -43,6 +43,7 @@
     "rule3": "Achte auf den Wind! Explosionen reißen Krater – wer drauf steht, rutscht mit.",
     "rule4": "Punkte für Schaden, Abschüsse und den Rundensieg. Wer zuletzt fährt, gewinnt die Runde.",
     "rule5": "Schieß die Nachschubkisten ab: Extrawaffen oder Reparatur.",
+    "weapons": "Spezialwaffen (einmal oder zweimal pro Runde):",
     "mode": "{rounds} Runden",
     "windOff": "ohne Wind",
     "storm": "Sturm!"
