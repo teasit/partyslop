@@ -19,7 +19,7 @@ game pads. `pausable: false`, `beta: true`, `teams: { min: 2, max: 4, minPerTeam
 | [`client/games/blast/sprites.ts`](../../../client/games/blast/sprites.ts) | the pixel art (16 px tiles) drawn into canvases: two themes, crates, item icons, bombs, flames, bombers with the player's face |
 | [`client/games/blast/scene.ts`](../../../client/games/blast/scene.ts) | `BlastStage`: one arena on the TV (PixiJS), players interpolated one tick behind, particles, shake |
 | [`client/games/blast/host.ts`](../../../client/games/blast/host.ts) | TV: intro, the round (one or two stages + rosters, countdown, clock, banners), the break |
-| [`client/games/blast/player.ts`](../../../client/games/blast/player.ts) | phone: the pad (`<pp-joystick>`, bomb + detonator buttons), kit HUD, vibration, ghost pad with a mini map |
+| [`client/games/blast/player.ts`](../../../client/games/blast/player.ts) | phone: the pad (`<pp-joystick>`, bomb + detonator buttons), kit HUD, ping, ⚙ pad settings, emote strip, vibration, ghost pad |
 | [`client/games/blast/fixtures.ts`](../../../client/games/blast/fixtures.ts) | TV preview: intro, small / wide / two arenas, waiting for arena B, the break |
 
 ## Arenas
@@ -41,11 +41,16 @@ character per tile, `48 + code`), ticks carry the changed tiles `d: [index, code
 
 ## The simulation (`Arena.step`)
 
-1. **Moving** – the stick picks one of 4 directions (dominant axis, dead zone 0.35). A diagonal
-   stick tries the other axis when the main one gets nowhere (`canGo`). `move()` goes into the lane
-   first (the row for a horizontal move) and then forward. **Corner sliding**: blocked, but at least
-   0.15 tiles towards a free lane next to it → nudged into it. Speed 3.5 + 0.5 per level (max 6).
-   Ghosts float freely inside the border.
+1. **Moving – tile by tile** (`walk`). At rest a player stands in the middle of a tile. The stick
+   picks one of 4 directions (dominant axis, dead zone 0.35; a diagonal stick takes the other axis
+   when the main one is blocked). A free neighbour becomes the target (`mdir`) and the player walks
+   into its middle, whatever the stick does meanwhile – except pushing the other way while still
+   less than half way there (turns back), or the target getting blocked (a bomb laid there: back).
+   Holding the stick goes on into the next tile without a stop. `pad()` remembers the last stick
+   outside the dead zone (`nx/ny`) until the next step, so a flick shorter than a tick still
+   moves a tile. Only `mdir` is stored; the from/to tiles follow from the position, so placing a
+   player (spawn, tests) needs nothing else. Speed 3.5 + 0.5 per level (max 6). Ghosts float freely
+   inside the border.
 2. **Bombs** – button A (a rising edge, remembered by `pad()` until the step) drops a bomb on the
    rounded tile, up to `kit.bombs` at a time, fuse 2.5 s. Players standing on it when it is laid
    (`inside`) may walk off; nobody walks onto it. Boots: walking against a bomb kicks it. It slides
@@ -89,7 +94,7 @@ it) → the next round.
 phone ── PadState {x, y, b} ──▶ Blast.onPlayer → Arena.pad (stick, A/B edges)
                                  every 33 ms: Arena.step for every arena
 TV     ◀── { e: 'tick', t: ArenaTick[] }   every tick (all arenas)
-phones ◀── { e: 'tick', …ArenaTick }       every 2nd tick, only their arena (bots, the ghost map)
+phones ◀── { e: 'tick', …ArenaTick }       every 2nd tick, only their arena (for the bots)
 ```
 
 `ArenaTick` = `{ a, p: [x×100, y×100, dir, flags][], b: [id, x×100, y×100, range, ms left÷100][],
@@ -107,15 +112,30 @@ interpolated between the last two ticks.
 One PixiJS `Application` per arena (16 px tiles, scaled up pixelated). The rosters, clock, banners
 and labels are DOM around and over the canvases. Arena A is warm sandstone with a gold frame, arena B
 cool slate with a silver frame. A bomber is a little body in the profile colour with the profile
-face as its head (`faceEl`, painted again once it has loaded); ghosts are transparent and bob. The
-TV previews: `/preview.html?game=blast`, screenshots with `scripts/shoot.sh blast`.
+face as its head (`faceEl`, painted again once it has loaded); ghosts are transparent and bob.
+Every bomber is one sprite sheet (`paintBomber`: front/back × standing, two walking steps, dropping)
+cut into frame textures: walking (`F_MOVING`) swings legs and arms 8 steps a second, a new bomb on
+a bomber's tile shows the dropping pose for 0.3 s.
+
+**Emotes** go over the heads: the TV app asks the game first (`GameScreen.onEmote`, forwarded by
+`screenRouter`); Blast attaches the emote to the bomber or ghost (`BlastStage.attach`, a DOM element
+that follows it in the label layer) and returns true, so nothing flies through the screen.
+`GameDef.emoteCooldown` (5 s here) makes the room drop faster emotes during the game.
+
+The TV previews: `/preview.html?game=blast` (the `wide` fixture shows two emotes), screenshots with
+`scripts/shoot.sh blast`.
 
 ## Phone
 
-A landscape pad (`padSession`): stick left, 💣 right, the detonator button only with the item. The
-HUD shows the arena, the team colour, the kit and an active curse. Vibration on explosions within 3
-tiles, pickups, kills and being out. As a ghost the bomb button becomes 🎁 (once) and a small map of
-the arena is drawn from the ticks.
+A landscape pad (`padSession`): stick left, 💣 right (as big as the corner allows), the detonator
+button only with the item. The HUD shows the arena or round with the team colour, the clock, the
+ping (`pingMeter` from [`ping.ts`](../../../client/js/common/ping.ts): a `{t:'ping'}` every second,
+the average of 5 s shown every 3 s – reusable for any real-time game), the kit and an active curse.
+⚙ opens the pad settings, kept in `localStorage` (`blast.pad`): size S / M / L (`--hud` and `--ctl`
+CSS factors; S is the size of the first version, M the default) and left-handed (stick and buttons
+swap sides). The pad covers the app's emote bar, so it has its own emote strip (`api.emotes()` /
+`api.emote()`) with the 5 s cooldown shown as a shrinking bar. Vibration on explosions within 3
+tiles, pickups, kills and being out. As a ghost the bomb button becomes 🎁 (once).
 
 ## Bots
 
@@ -132,9 +152,10 @@ break). Low weights: it shouldn't talk over the explosions.
 ## Tests
 
 [`test/blast.test.ts`](../../../test/blast.test.ts) – map determinism and spawns, the spiral, the
-flame cross, movement and corner sliding, bombs (walk off, never back on, the cross), crates and
+flame cross, tile-by-tile movement (a flick moves one tile, turning back, holding), bombs (walk off, never back on, the cross), crates and
 chains, items (bubble, boots, detonator), ghosts and places, teams and time up, sudden death, the
-bot surviving its own bombs; over the network: one arena with views, ticks and a bomb, and 10 bots
+bot surviving its own bombs; over the network: one arena with views, ticks, a bomb, ping/pong and the
+emote cooldown, and 10 bots
 playing a round in two arenas with the ladder moving them.
 
 ## Changes against the plan
@@ -143,6 +164,10 @@ playing a round in two arenas with the ladder moving them.
 - Tiles travel as strings and diffs, not as a seed rebuilt on every client.
 - No *magnet* item: button B belongs to the detonator.
 - One PixiJS application per arena instead of one shared canvas: the DOM lays them out.
+- After the first playtest: tile-by-tile movement instead of free movement with corner sliding; no
+  mini map for ghosts; a bigger bomb button, pad sizes and left-handed mode; the ping meter; emotes
+  over the heads; the trophy *veteran* (10 round wins → the arm skin `arms-fusebomb`); a short
+  intro with the items as a table.
 
 ## Open questions
 

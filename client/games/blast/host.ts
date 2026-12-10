@@ -1,15 +1,20 @@
 import { h, clear } from '/js/common/dom.js';
 import { useCss, screenRouter, hostIntro, timerBar } from '/js/common/ui.js';
+import { emoteImg } from '/js/common/pixel.js';
 import { BlastStage, type Look } from './scene.js';
 import { itemCanvas } from './sprites.js';
 import type { ArenaInfo, BlastHostEvent, BlastHostView, BlastTypes, ItemKind, TeamInfo } from '/shared/games/blast.js';
 import type { HostApi } from '/js/common/api.js';
+import type { Emote } from '/shared/protocol.js';
 
 type Api = HostApi<BlastTypes>;
 type View = BlastHostView;
 type V<S extends View['screen']> = Extract<View, { screen: S }>;
 
 useCss('/games/blast/blast.css');
+
+/** how long an emote stays over a head */
+const EMOTE_MS = 2600;
 
 /**
  * TV of Bombenstimmung: one arena (wide) with the players beside it, or two arenas (A and B)
@@ -27,16 +32,15 @@ export function itemIcon(kind: ItemKind, k = 2): HTMLCanvasElement {
 
 function intro(root: HTMLElement, d: V<'intro'>, api: Api) {
   const { t } = api;
-  const rules = [1, 2, 3, ...(d.ghosts ? [4] : []), 5, 6].map((n) => t(`blast.intro.rule${n}`));
-  if (d.arenas > 1) rules.push(t('blast.intro.two'));
-  if (d.arenas > 1 && d.mix === 'ladder' && !d.teams) rules.push(t('blast.intro.ladder'));
-  if (d.final) rules.push(t('blast.intro.final'));
-  return hostIntro(root, api, {
-    game: 'blast', icon: '💣', endsAt: d.endsAt, music: 'tension', rules,
-    info: h('div.bl-intro-info',
-      h('div', t('blast.intro.rounds', { n: d.rounds })),
-      d.items.length ? h('div.bl-intro-items', d.items.map((k) => h('span.bl-intro-item', itemIcon(k, 2), h('span', t(`blast.item.${k}`))))) : null),
-  });
+  // the essentials; the items as a compact table under rule 4
+  const items = d.items.length
+    ? h('div', t('blast.intro.rule4'), h('div.bl-intro-items', d.items.map((k) => h('span.bl-intro-item', itemIcon(k, 2), h('span', t(`blast.itemShort.${k}`))))))
+    : null;
+  const rules = [t('blast.intro.rule1'), t('blast.intro.rule2'), t('blast.intro.rule3'), ...(items ? [items] : []), ...(d.ghosts ? [t('blast.intro.rule5')] : [])];
+  const mode = [t('blast.intro.mode', { rounds: d.rounds })];
+  if (d.arenas > 1) mode.push(t(d.mix === 'ladder' && !d.teams ? 'blast.intro.two' : 'blast.intro.twoFixed'));
+  if (d.final) mode.push(t('blast.intro.final'));
+  return hostIntro(root, api, { game: 'blast', icon: '💣', endsAt: d.endsAt, music: 'tension', rules, info: mode.join(' · ') });
 }
 
 const fmtClock = (ms: number) => {
@@ -172,6 +176,16 @@ function play(root: HTMLElement, d: V<'play'>, api: Api) {
 
   let boomAt = 0;
   return {
+    // emotes pop up over the head of the player (or their ghost) instead of flying through the TV
+    onEmote(pid: string, emote: Emote) {
+      for (const u of ui) {
+        const el = h('div.bl-emote', emoteImg(emote, 48));
+        u.labels.append(el);
+        if (u.stage.attach(pid, el, EMOTE_MS)) return true;
+        el.remove();
+      }
+      return false;
+    },
     update: draw,
     onEvent(e: BlastHostEvent) {
       if (e.e === 'tick') {

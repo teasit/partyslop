@@ -61,16 +61,15 @@
     "slow": "Zeitlupe!"
   },
   "intro": {
-    "rule1": "Alle laufen gleichzeitig durch ein Labyrinth aus Kisten. Legt Bomben, sprengt die Kisten und einander – wer zuletzt steht, gewinnt die Runde.",
-    "rule2": "Links der Joystick zum Laufen, 💣 legt eine Bombe. Bomben explodieren nach 2,5 Sekunden als Kreuz – und zünden jede Bombe, die sie erreichen.",
-    "rule3": "In den Kisten stecken Extras: mehr Bomben, größere Explosionen, Turnschuhe, Kickstiefel, Zünder, Bohrflammen, eine Blase – und Wundertüten.",
-    "rule4": "Raus? Als Geist schwebst du über die Arena und darfst ein Geschenk für die anderen fallen lassen.",
-    "rule5": "In der letzten Minute wird es eng: Von den Rändern rücken Mauern heran.",
-    "rule6": "Punkte: 5 / 3 / 2 / 1 für die Plätze, +1 für jeden Gegner, den du sprengst.",
-    "two": "Zwei Arenen gleichzeitig! Arena A ist die Oberliga: +1 Punkt für die besten 4 dort.",
-    "ladder": "Nach jeder Runde steigen die besten 2 aus B auf und die letzten 2 aus A ab.",
-    "final": "Die letzte Runde ist das große Finale: die besten 4 jeder Arena, doppelte Punkte.",
-    "rounds": "{n} Runden"
+    "rule1": "Linker Joystick = Laufen, rechter Knopf = Bombe.",
+    "rule2": "Berührst du eine Explosion, bist du raus. Wer zuletzt steht, gewinnt die Runde.",
+    "rule3": "Punkte gibt es für jeden Kill – und je länger du überlebst.",
+    "rule4": "In den Kisten findest du Items:",
+    "rule5": "Bist du raus, darfst du als Geist noch ein Geschenk überreichen.",
+    "two": "2 Arenen, Auf- und Abstieg",
+    "final": "Finale mit doppelten Punkten",
+    "mode": "{rounds} Runden",
+    "twoFixed": "2 Arenen"
   },
   "board": {
     "round": "Runde {n}/{total}",
@@ -126,7 +125,16 @@
     "down": "⬇ Du steigst ab in Arena B.",
     "finalist": "🏆 Du bist im großen Finale!",
     "notFinalist": "Nicht im Finale – schau zu und feuer an!",
-    "end": "Das war's – schau auf den Fernseher!"
+    "end": "Das war's – schau auf den Fernseher!",
+    "settings": "Einstellungen",
+    "size": "Größe",
+    "size_s": "S",
+    "size_m": "M",
+    "size_l": "L",
+    "hand": "Joystick",
+    "righty": "Links (Rechtshänder)",
+    "lefty": "Rechts (Linkshänder)",
+    "close": "Fertig"
   },
   "stats": {
     "played": "Bombenstimmung gespielt",
@@ -155,6 +163,20 @@
     "bubble_win": {
       "name": "Knapp vorbei",
       "desc": "Eine Runde gewonnen, nachdem deine Blase geplatzt ist."
+    },
+    "veteran": {
+      "name": "Bombenstimmung",
+      "desc": "10 Runden gewonnen. Belohnung: die brennende Bombe für die Hand."
     }
+  },
+  "itemShort": {
+    "bomb": "+1 Bombe",
+    "range": "+1 Reichweite",
+    "speed": "Schneller laufen",
+    "boots": "Bomben wegkicken",
+    "fuse": "Zünder (2. Knopf)",
+    "pierce": "Flammen durch Kisten",
+    "bubble": "Übersteht einen Treffer",
+    "mystery": "Zufall: gut oder schlecht"
   }
 }

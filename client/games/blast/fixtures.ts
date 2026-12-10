@@ -1,7 +1,7 @@
 /** Sample TV screens for /preview.html?game=blast (see client/js/preview/fixture.ts). */
 import type { Fixtures, PreviewCtx } from '/js/preview/fixture.js';
 import {
-  buildArena, encodeTiles, itemCode, spawns, ARENA_NAMES, CRATE, F_ALIVE, F_BUBBLE, F_GHOST, F_GIFT, FLOOR, ITEMS, LAYOUTS,
+  buildArena, encodeTiles, itemCode, spawns, ARENA_NAMES, CRATE, F_ALIVE, F_BUBBLE, F_GHOST, F_GIFT, F_MOVING, FLOOR, ITEMS, LAYOUTS,
   type ArenaInfo, type ArenaTick, type BlastHostEvent, type BlastHostView, type BlastTypes, type Layout, type PlayerRow,
 } from '/shared/games/blast.js';
 
@@ -39,7 +39,7 @@ function tick(a: ArenaInfo): ArenaTick {
     const [x, y] = sp[i % sp.length];
     const out = a.places[pid] !== undefined && !a.winners.includes(pid);
     const dx = i % 2 ? 0.4 : 0;
-    return [Math.round((x + dx) * 100), y * 100, i % 4, out ? F_GHOST | F_GIFT : F_ALIVE | (i === 1 ? F_BUBBLE : 0)];
+    return [Math.round((x + dx) * 100), y * 100, i % 4, out ? F_GHOST | F_GIFT : F_ALIVE | (i === 1 ? F_BUBBLE : 0) | (i % 3 === 2 ? F_MOVING : 0)];
   });
   const [x0, y0] = sp[0];
   const cx = Math.floor(a.w / 2) | 1, cy = Math.floor(a.h / 2) | 1;
@@ -76,6 +76,11 @@ export const fixtures: Fixtures<BlastTypes> = {
     players: 8, min: 5, max: 8,
     view: (ctx) => play(ctx, [arena(0, 'wide', pids(ctx))]),
     events: (ctx) => ticks(play(ctx, [arena(0, 'wide', pids(ctx))])),
+    // emotes pop up over the heads (and over a ghost)
+    emotes: (ctx) => [
+      { pid: ctx.players[0].id, emote: { id: 'e1', type: 'emoji', value: '😂', emotion: null } },
+      { pid: ctx.players[ctx.players.length - 1].id, emote: { id: 'e2', type: 'emoji', value: '😱', emotion: null } },
+    ],
   },
   two: {
     title: 'Two arenas side by side (9–16 players), sudden death',

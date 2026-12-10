@@ -98,30 +98,47 @@ test('blast: a flame cross stops at pillars, burns the first crate (or all with 
 
 // ------------------------------------------------------------------ moving
 
-test('blast: walking along a lane, stopping at walls, corner sliding into the free lane', () => {
+test('blast: tile by tile – a nudge walks one tile, turning back, holding goes on, walls stop', () => {
   const a = arena([[1, 1]]);
-  a.pad('p0', 1, 0, 0);
-  run(a, 0, 500);
   const p = a.players[0];
-  assert.ok(p.x > 2.5 && p.y === 1, `walked right (${p.x})`);
-  // up: the border – stays in the row
-  a.pad('p0', 0, -1, 0);
-  run(a, 0, 400);
+  // a flick shorter than a tick: still one whole tile
+  a.pad('p0', 1, 0, 0);
+  a.pad('p0', 0, 0, 0);
+  run(a, 0, 1000);
+  assert.equal(p.x, 2, `one tile (${p.x})`);
   assert.equal(p.y, 1);
-  // between two pillars (x even): down is blocked by the pillar at (2,2)/(4,2) – stand at x = 2.3
-  p.x = 2.7;
-  p.y = 1;
-  a.pad('p0', 0, 1, 0);
-  run(a, 0, 600);
-  assert.equal(p.x, 3, 'slid into the free column x = 3');
-  assert.ok(p.y > 1.5, `and went down (${p.y})`);
-  // a diagonal stick in a corridor: the free axis is used
+  // a nudge right, then left while still more on the old tile: back to x = 2
+  a.pad('p0', 1, 0, 0);
+  let { now } = run(a, 0, TICK_MS);
+  assert.ok(p.x > 2 && p.x < 2.5, `on the way (${p.x})`);
+  a.pad('p0', -1, 0, 0);
+  a.pad('p0', 0, 0, 0);
+  ({ now } = run(a, now, 1000));
+  assert.equal(p.x, 2, 'turned back');
+  // past the middle, the other way is ignored: it arrives at x = 3 first
+  a.pad('p0', 1, 0, 0);
+  ({ now } = run(a, now, 200));
+  assert.ok(p.x > 2.5 && p.x < 3, `past the middle (${p.x})`);
+  a.pad('p0', -1, 0, 0);
+  a.pad('p0', 0, 0, 0);
+  ({ now } = run(a, now, 1000));
+  assert.equal(p.x, 3, 'went on to the next tile');
+  // holding: several tiles, always ending in a middle; up is the border
+  a.pad('p0', 1, 0, 0);
+  ({ now } = run(a, now, 700));
+  a.pad('p0', 0, 0, 0);
+  ({ now } = run(a, now, 1000));
+  assert.ok(p.x >= 5 && Number.isInteger(p.x), `walked on (${p.x})`);
+  a.pad('p0', 0, -1, 0);
+  ({ now } = run(a, now, 400));
+  assert.equal(p.y, 1, 'the border');
+  // a diagonal stick in a corridor: right is a pillar, so it goes down the column
   p.x = 1;
   p.y = 2;
   a.pad('p0', 0.8, 0.6, 0);
-  run(a, 0, 200);
+  ({ now } = run(a, now, 200));
   assert.equal(p.x, 1, 'right is a pillar');
-  assert.ok(p.y > 2.5, `went down the column instead (${p.y})`);
+  assert.ok(p.y > 2.3, `went down the column instead (${p.y})`);
 });
 
 test('blast: bombs – walk off the own bomb, never back on, it goes off in a cross', () => {
@@ -327,7 +344,7 @@ describe('blast over the network', () => {
   });
 
   test('blast: one arena – views, ticks, pads, a bomb', { timeout: 30_000 }, async () => {
-    const { host, phones } = await setupTable(srv, ['Ada', 'Bo']);
+    const { host, room, phones } = await setupTable(srv, ['Ada', 'Bo']);
     host.send({ t: 'start', gameId: 'blast', settings: { rounds: 1, roundTime: 90, arenas: 'auto', mix: 'ladder', final: false, items: ['bomb'], startKit: 'basic', ghosts: true } });
     const intro = await host.game('intro');
     assert.equal(intro.arenas, 1);
@@ -349,6 +366,23 @@ describe('blast over the network', () => {
     me.ws.send({ t: 'game', a: 'pad', x: 0, y: 0, p: 0, b: 0 });
     const withBomb = await host.event((e: Msg) => e.e === 'tick' && e.t[0].b.length === 1, 3000, 'a bomb');
     assert.equal(withBomb.t[0].b[0][3], 2, 'range 2');
+    // the ping meter: every ping is answered at once
+    me.ws.send({ t: 'ping', n: 7 });
+    const pong = await me.ws.wait((m: Msg) => m.t === 'pong', 2000, 'pong');
+    assert.equal(pong.n, 7);
+    // emotes over the heads: one every 5 s per player – the second one right after is dropped
+    const emote = room.emotes[0];
+    assert.ok(emote, 'the test server has emotes');
+    me.ws.send({ t: 'emote', id: emote.id });
+    me.ws.send({ t: 'emote', id: emote.id });
+    let emotes = 0;
+    const count = (raw: Buffer) => {
+      if (JSON.parse(String(raw)).t === 'emote') emotes++;
+    };
+    host.ws.on('message', count);
+    await sleep(600);
+    host.ws.off('message', count);
+    assert.ok(emotes <= 1, `at most one emote got through (${emotes})`);
     host.close();
     for (const p of phones) p.ws.close();
   });

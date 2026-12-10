@@ -155,28 +155,80 @@ export function flameCanvas(kind: 'c' | 'h' | 'v', f: number): HTMLCanvasElement
 export const BOMBER_W = 16;
 export const BOMBER_H = 20;
 
+/** The frames of a bomber sheet (columns): standing, the two steps of walking, dropping a bomb. */
+export const POSE_STAND = 0;
+export const POSE_STEP_A = 1;
+export const POSE_STEP_B = 2;
+export const POSE_DROP = 3;
+export const BOMBER_FRAMES = 4;
+
+/** A darker shade of a #rrggbb colour (arms in the shadow of the body). */
+const darker = (c: string, k = 0.72) => {
+  const n = parseInt(c.replace('#', '').slice(0, 6), 16) || 0;
+  const f = (v: number) => Math.round(v * k).toString(16).padStart(2, '0');
+  return `#${f(n >> 16)}${f((n >> 8) & 255)}${f(n & 255)}`;
+};
+
 /**
- * A bomber: the face of the player on a little body in their colour, facing down (front) or up
- * (back of the head = the colour). Drawn again when the face canvas has loaded.
+ * A bomber sheet: the face of the player on a little body in their colour. Columns are the
+ * poses (POSE_*), the first row faces down (front), the second one up (the back of the head =
+ * the colour). Walking swings the legs and the arms against each other; dropping a bomb puts
+ * both hands down in front. Drawn again when the face canvas has loaded.
  */
-export function paintBomber(c: HTMLCanvasElement, color: string, face: HTMLCanvasElement | null, back: boolean) {
-  c.width = BOMBER_W;
-  c.height = BOMBER_H;
+export function paintBomber(c: HTMLCanvasElement, color: string, face: HTMLCanvasElement | null) {
+  c.width = BOMBER_W * BOMBER_FRAMES;
+  c.height = BOMBER_H * 2;
   const g = c.getContext('2d')!;
   g.imageSmoothingEnabled = false;
-  g.clearRect(0, 0, BOMBER_W, BOMBER_H);
-  // body and feet
-  px(g, '#111', 3, 11, 10, 7);
-  px(g, color, 4, 12, 8, 5);
-  px(g, 'rgba(255,255,255,.3)', 4, 12, 8, 1);
-  px(g, '#111', 4, 17, 3, 3);
-  px(g, '#111', 9, 17, 3, 3);
-  // the head
-  if (face && !back) g.drawImage(face, 0, 0, face.width, face.height, 1, 0, 14, 14);
-  else {
-    px(g, '#111', 2, 0, 12, 13);
-    px(g, color, 3, 1, 10, 11);
-    px(g, 'rgba(0,0,0,.25)', 3, 8, 10, 4);
+  g.clearRect(0, 0, c.width, c.height);
+  const arm = darker(color);
+  const hand = '#f2c9a0';
+  for (let row = 0; row < 2; row++) {
+    const back = row === 1;
+    for (let pose = 0; pose < BOMBER_FRAMES; pose++) {
+      const ox = pose * BOMBER_W, oy = row * BOMBER_H;
+      const r = (color2: string, x: number, y: number, w = 1, h = 1) => px(g, color2, ox + x, oy + y, w, h);
+      // walking: one foot forward (up a pixel, a bit out), the body bobs up a pixel
+      const walk = pose === POSE_STEP_A || pose === POSE_STEP_B;
+      const bob = walk ? -1 : 0;
+      const lf = pose === POSE_STEP_A ? -1 : 0;
+      const rf = pose === POSE_STEP_B ? -1 : 0;
+      r('#111', 4 - (lf ? 1 : 0), 17 + lf, 3, 3 - lf);
+      r('#111', 9 + (rf ? 1 : 0), 17 + rf, 3, 3 - rf);
+      if (walk) r('#444', pose === POSE_STEP_A ? 3 : 10, 16, 3, 1);
+      // the body
+      r('#111', 3, 11 + bob, 10, 7);
+      r(color, 4, 12 + bob, 8, 5);
+      r('rgba(255,255,255,.3)', 4, 12 + bob, 8, 1);
+      // the head
+      if (face && !back) g.drawImage(face, 0, 0, face.width, face.height, ox + 1, oy + bob, 14, 14);
+      else {
+        r('#111', 2, bob, 12, 13);
+        r(color, 3, 1 + bob, 10, 11);
+        r('rgba(0,0,0,.25)', 3, 8 + bob, 10, 4);
+      }
+      // the arms, over the edge of the body below the head: hanging, swinging against the legs,
+      // or both hands down in front (dropping a bomb)
+      if (pose === POSE_DROP) {
+        r('#111', 1, 13, 4, 4);
+        r('#111', 11, 13, 4, 4);
+        r(arm, 2, 14, 2, 2);
+        r(arm, 12, 14, 2, 2);
+        r('#111', 4, 16, 3, 3);
+        r('#111', 9, 16, 3, 3);
+        r(hand, 5, 17, 1, 1);
+        r(hand, 10, 17, 1, 1);
+      } else {
+        const la = pose === POSE_STEP_B ? -1 : pose === POSE_STEP_A ? 1 : 0;
+        const ra = -la;
+        r('#111', 0, 13 + bob + la, 3, 5);
+        r('#111', 13, 13 + bob + ra, 3, 5);
+        r(arm, 1, 14 + bob + la, 1, 2);
+        r(arm, 14, 14 + bob + ra, 1, 2);
+        r(hand, 1, 16 + bob + la, 1, 1);
+        r(hand, 14, 16 + bob + ra, 1, 1);
+      }
+    }
   }
 }
 

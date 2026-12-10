@@ -15,6 +15,8 @@ const OVER_MS = 3000;
 const BREAK_MS = 9000;
 /** an explosion this close (tiles) makes the phone buzz */
 const NEAR = 3;
+/** round wins for the 'veteran' trophy (the arm skin with the burning bomb) */
+const VETERAN_WINS = 10;
 
 /**
  * Bombenstimmung: a grid arena with bombs, crates and power-ups. Up to 8 players per arena; with
@@ -276,6 +278,7 @@ class Blast extends RoundGame<BlastTypes, BlastSettings> {
         if (p.crates >= 25) this.ctx.unlock(p.pid, 'demolition');
         if (place === 1 && placed > 1) {
           this.ctx.stat(p.pid, 'wins');
+          if (this.ctx.getStat(p.pid, 'wins') >= VETERAN_WINS) this.ctx.unlock(p.pid, 'veteran');
           if (p.kills === 0 && placed >= 3 && p.alive) this.ctx.unlock(p.pid, 'pacifist');
           if (p.popped && p.alive) this.ctx.unlock(p.pid, 'bubble_win');
           if (two && a.id === 0 && this.climbed.has(p.pid)) this.ctx.unlock(p.pid, 'climber');
@@ -429,6 +432,8 @@ const blast: GameDef<BlastSettings, BlastTypes> = {
   beta: true,
   icon: '💣',
   pausable: false,
+  // emotes appear over the heads in the arena: one every 5 s per player
+  emoteCooldown: 5000,
   minPlayers: 1,
   maxPlayers: ARENA_MAX * 2,
   teams: { min: 2, max: 4, minPerTeam: 1, optional: true },
@@ -438,6 +443,8 @@ const blast: GameDef<BlastSettings, BlastTypes> = {
     { id: 'pacifist', icon: '🕊️' },
     { id: 'climber', icon: '🪜' },
     { id: 'bubble_win', icon: '🫧', secret: true },
+    // 10 rounds won: unlocks the arm skin "arms-fusebomb" (shared/items-fun.ts)
+    { id: 'veteran', icon: '💣' },
   ],
   stats: ['wins', 'kills', 'crates'],
 

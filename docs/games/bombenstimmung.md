@@ -15,13 +15,21 @@ one standing.
   drops a bomb, the small button sets off your oldest bomb at once (only with the *Zünder*). The
   phone buzzes when something explodes next to you, when you pick something up and when you're
   out. Keyboard on a computer: WASD/arrows, space, F.
+- **Walking goes tile by tile**: a short nudge walks exactly one tile, into its middle; holding the
+  stick walks on. Changed your mind? Push the other way while you're still more on the old tile
+  and you turn back.
+- **⚙ on the phone** (top right): the size of the pad (S, M, L – M is the default) and the hand:
+  left-handed puts the joystick on the right and the bomb on the left. The phone remembers it.
+  Next to the clock: your **ping** (the average of the last 5 seconds).
+- **Emotes** (bottom middle of the pad) pop up over your head on the TV – also as a ghost. One
+  every 5 seconds.
 - **The TV** shows the arena from above, with everybody's face on their bomber.
 - **Bombs** go off after 2.5 seconds in a cross. The flames stop at stone pillars and burn the
   first crate they hit. Every bomb a flame reaches goes off at once, so chains are possible. You
   can walk off your own bomb but not back onto it.
 - **Crates** sometimes leave an extra behind (see below).
 - **Out?** With *Geister* on, you float over the arena as a ghost and may drop **one gift** (a
-  random extra, sometimes a mystery) on a free tile. Your phone then shows a small map.
+  random extra, sometimes a mystery) on a free tile.
 - **Sudden death**: in the last 60 seconds walls close in from the edges in a spiral and crush
   whoever stands there. Whoever is still in it when the time runs out shares the win.
 
@@ -61,6 +69,9 @@ Players who join during the game start in the next round.
 | Grand final | everything × 2 |
 
 Players who go out in the same moment share their place.
+
+**Trophy:** win 10 rounds (in total, over all games) for the achievement *Bombenstimmung* – it
+unlocks an arm skin: a bomb with a burning fuse in your hand.
 
 ## Extras
 

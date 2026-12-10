@@ -36,6 +36,11 @@ export interface Bomber {
   sx: number;
   sy: number;
   held: number;
+  /** a nudge of the stick since the last step (so a flick shorter than a tick still moves a tile) */
+  nx: number;
+  ny: number;
+  /** the move to the next tile (DIRS index), -1 at rest */
+  mdir: number;
   wantA: boolean;
   wantB: boolean;
 }
@@ -87,11 +92,8 @@ export interface ArenaOptions {
 }
 
 const near = (a: number, b: number, eps = 1e-6) => Math.abs(a - b) < eps;
-const towards = (v: number, target: number, s: number) => (v < target ? Math.min(target, v + s) : Math.max(target, v - s));
 /** how close (in tiles) a player has to be to a bomb's tile to count as standing on it */
 const OVERLAP = 0.85;
-/** corner sliding: off the lane by at least this much, the player is nudged into the free one next to it */
-const SLIDE_FROM = 0.15;
 
 export class Arena {
   id: number;
@@ -142,7 +144,7 @@ export class Arena {
       const p: Bomber = {
         pid, team: o.teamOf?.(pid) ?? null, x, y, dir: 0, moving: false, alive: true, ghost: false, outTick: -1, by: null, how: null,
         kit: { ...o.kit }, curse: null, curseUntil: 0, graceUntil: 0, gift: true, kills: 0, crates: 0, popped: false,
-        sx: 0, sy: 0, held: 0, wantA: false, wantB: false,
+        sx: 0, sy: 0, held: 0, nx: 0, ny: 0, mdir: -1, wantA: false, wantB: false,
       };
       this.players.push(p);
       this.byPid.set(pid, p);
@@ -161,6 +163,10 @@ export class Arena {
     if (!p) return;
     p.sx = x;
     p.sy = y;
+    if (Math.hypot(x, y) >= DEADZONE) {
+      p.nx = x;
+      p.ny = y;
+    }
     if (b & BTN_A && !(p.held & BTN_A)) p.wantA = true;
     if (b & BTN_B && !(p.held & BTN_B)) p.wantB = true;
     p.held = b;
@@ -249,97 +255,85 @@ export class Arena {
     return v;
   }
 
+  /**
+   * Tile by tile: a player at rest stands in the middle of a tile. A nudge of the stick (even one
+   * shorter than a tick, see pad()) picks the next tile and the player walks to its middle; holding
+   * the stick goes on tile after tile without a stop. Against the move, the player turns back while
+   * still more on the tile they came from. A diagonal stick takes the stronger axis, or the other
+   * one when that is blocked.
+   */
   walk(p: Bomber, dt: number, ev: ArenaEvent[]) {
-    let sx = p.sx, sy = p.sy;
+    let [sx, sy] = Math.hypot(p.sx, p.sy) >= DEADZONE ? [p.sx, p.sy] : [p.nx, p.ny];
+    p.nx = p.ny = 0;
     if (p.curse === 'reverse') {
       sx = -sx;
       sy = -sy;
     }
-    const ax = Math.abs(sx), ay = Math.abs(sy);
+    const want = this.wish(sx, sy);
+    let s = this.speedOf(p) * dt;
     p.moving = false;
-    if (Math.max(ax, ay) < DEADZONE) return;
-    // the dominant axis first; a diagonal stick tries the other axis when that one is blocked
-    const tries: [number, number][] = ax >= ay ? [[Math.sign(sx), 0]] : [[0, Math.sign(sy)]];
-    if (Math.min(ax, ay) >= DEADZONE) tries.push(ax >= ay ? [0, Math.sign(sy)] : [Math.sign(sx), 0]);
-    const s = this.speedOf(p) * dt;
-    // the first direction that gets somewhere (aligning to a lane that leads nowhere is no progress)
-    const [dx, dy] = tries.find(([x, y]) => this.canGo(p, x, y)) ?? tries[0];
-    p.dir = dirOf(dx, dy);
-    if (this.move(p, dx, dy, s)) p.moving = true;
-    // blocked: kick a bomb in front with the boots
-    else if (p.kit.boots) this.kick(p, dx, dy, ev);
-  }
-
-  /** Does a move in (dx, dy) make progress: a free tile ahead, a corner to slide around, or the middle of the own tile still ahead? */
-  canGo(p: Bomber, dx: number, dy: number): boolean {
-    const horiz = dx !== 0;
-    const d = horiz ? dx : dy;
-    const a = horiz ? p.x : p.y, o = horiz ? p.y : p.x;
-    const ca = Math.round(a), co = Math.round(o);
-    const freeAt = (ta: number, to: number) => (horiz ? this.free(ta, to, p) : this.free(to, ta, p));
-    if (freeAt(ca + d, co)) return true;
-    const off = o - co;
-    if (Math.abs(off) >= SLIDE_FROM && freeAt(ca + d, co + Math.sign(off)) && freeAt(ca, co + Math.sign(off))) return true;
-    return d * (ca - a) > 1e-3;
-  }
-
-  /**
-   * Moves p by s tiles in direction (dx, dy) on the grid: first into the lane (the row for a
-   * horizontal move, the column for a vertical one), with corner sliding into a free lane next to
-   * it. Returns whether p moved.
-   */
-  move(p: Bomber, dx: number, dy: number, s: number): boolean {
-    // a = the axis of the move, o = the other one
-    const horiz = dx !== 0;
-    const d = horiz ? dx : dy;
-    let a = horiz ? p.x : p.y;
-    let o = horiz ? p.y : p.x;
-    const ca = Math.round(a), co = Math.round(o);
-    const freeAt = (ta: number, to: number) => (horiz ? this.free(ta, to, p) : this.free(to, ta, p));
-    const ahead = freeAt(ca + d, co);
-    const off = o - co;
-    let moved = false;
-    if (!near(off, 0)) {
-      if (ahead) {
-        // into the lane first, the rest of the step forward
-        const m = Math.min(s, Math.abs(off));
-        o = towards(o, co, m);
-        s -= m;
-        moved = m > 0;
-      } else {
-        const n = co + Math.sign(off);
-        if (Math.abs(off) >= SLIDE_FROM && freeAt(ca + d, n) && freeAt(ca, n)) {
-          // corner sliding: towards the free lane next to it
-          o = towards(o, n, s);
-          s = 0;
-          moved = true;
-        } else {
-          // back into the own lane, then up to the middle of the tile
-          const m = Math.min(s, Math.abs(off));
-          o = towards(o, co, m);
-          s -= m;
-          moved = m > 0;
+    for (let guard = 0; guard < 4 && s > 1e-9; guard++) {
+      const cx = Math.round(p.x), cy = Math.round(p.y);
+      const atRest = near(p.x, cx, 1e-6) && near(p.y, cy, 1e-6);
+      if (atRest) {
+        p.x = cx;
+        p.y = cy;
+        p.mdir = -1;
+        const d = want.find(([dx, dy]) => this.free(cx + dx, cy + dy, p));
+        if (!d) {
+          if (want.length) {
+            p.dir = dirOf(...want[0]);
+            if (p.kit.boots) this.kick(p, want[0][0], want[0][1], ev);
+          }
+          return;
+        }
+        p.mdir = dirOf(d[0], d[1]);
+      } else if (p.mdir < 0 || (DIRS[p.mdir][0] !== 0) !== !near(p.x, cx, 1e-6)) {
+        // between two tiles without a move along that axis (placed there): to the nearer middle
+        const horiz = !near(p.x, cx, 1e-6);
+        const d = horiz ? Math.sign(cx - p.x) : Math.sign(cy - p.y);
+        p.mdir = horiz ? dirOf(d, 0) : dirOf(0, d);
+        if (!near(p.x, cx, 1e-6) && !near(p.y, cy, 1e-6)) p.y = cy;
+      }
+      const [dx, dy] = DIRS[p.mdir];
+      const horiz = dx !== 0;
+      const a = horiz ? p.x : p.y;
+      const d = horiz ? dx : dy;
+      const to = d > 0 ? Math.floor(a + 1e-9) + 1 : Math.ceil(a - 1e-9) - 1;
+      const from = to - d;
+      const back = want[0] && want[0][0] === -dx && want[0][1] === -dy;
+      const tx = horiz ? to : Math.round(p.x), ty = horiz ? Math.round(p.y) : to;
+      // turn back: on request while still more on the old tile, or when the tile ahead got blocked
+      if ((back && Math.abs(a - from) < 0.5) || !this.free(tx, ty, p)) {
+        p.mdir = dirOf(-dx, -dy);
+        continue;
+      }
+      p.dir = p.mdir;
+      const left = Math.abs(to - a);
+      const m = Math.min(s, left);
+      if (horiz) p.x = a + d * m;
+      else p.y = a + d * m;
+      s -= m;
+      p.moving = true;
+      if (m >= left) {
+        // arrived in the middle: snap; go on only while the stick says so
+        if (horiz) p.x = to;
+        else p.y = to;
+        if (!want.length) {
+          p.mdir = -1;
+          return;
         }
       }
     }
-    if (s > 0 && near(o, co, 1e-3)) {
-      o = co;
-      if (ahead) {
-        a += d * s;
-        moved = true;
-      } else if (d * (ca - a) > 0) {
-        a = towards(a, ca, s);
-        moved = true;
-      }
-    }
-    if (horiz) {
-      p.x = a;
-      p.y = o;
-    } else {
-      p.y = a;
-      p.x = o;
-    }
-    return moved;
+  }
+
+  /** The directions a stick asks for, the stronger axis first (empty inside the dead zone). */
+  wish(sx: number, sy: number): [number, number][] {
+    const ax = Math.abs(sx), ay = Math.abs(sy);
+    if (Math.max(ax, ay) < DEADZONE) return [];
+    const tries: [number, number][] = ax >= ay ? [[Math.sign(sx), 0]] : [[0, Math.sign(sy)]];
+    if (Math.min(ax, ay) >= DEADZONE) tries.push(ax >= ay ? [0, Math.sign(sy)] : [Math.sign(sx), 0]);
+    return tries;
   }
 
   /** Ghosts float over everything (inside the border). */

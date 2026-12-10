@@ -1,8 +1,9 @@
 import { h, clear } from '/js/common/dom.js';
 import { useCss, screenRouter, playerIntro } from '/js/common/ui.js';
 import { Controller, joystick, padButton, padSession } from '/js/common/controller/index.js';
-import { decodeTiles, itemOf, CRATE, F_ALIVE, F_GHOST, PILLAR, type BlastPlayerEvent, type BlastPlayerView, type BlastTypes, type Kit, type PlayerRow } from '/shared/games/blast.js';
-import { itemCanvas, THEMES } from './sprites.js';
+import { pingMeter } from '/js/common/ping.js';
+import type { BlastPlayerEvent, BlastPlayerView, BlastTypes, Kit } from '/shared/games/blast.js';
+import { itemCanvas } from './sprites.js';
 import type { PlayerApi } from '/js/common/api.js';
 
 type Api = PlayerApi<BlastTypes>;
@@ -13,8 +14,9 @@ useCss('/games/blast/blast.css');
 
 /**
  * Phone of Bombenstimmung: a game pad (stick, bomb, detonator) – the arena is on the TV. The phone
- * shows the own kit, buzzes on explosions nearby, and turns into the ghost pad (with a little map)
- * once its player is out.
+ * shows the own kit and the ping, buzzes on explosions nearby, sends emotes (shown over the own
+ * head on the TV) and turns into the ghost pad once its player is out. ⚙: the size of the pad
+ * and which hand holds the stick (kept on the phone).
  */
 export function mount(root: HTMLElement, api: Api) {
   return screenRouter<View, Api, BlastPlayerEvent>(root, api, { intro, play, watch, break: breakScreen }, { cls: 'blast-p' });
@@ -22,7 +24,7 @@ export function mount(root: HTMLElement, api: Api) {
 
 function intro(root: HTMLElement, d: V<'intro'>, api: Api) {
   const { t } = api;
-  playerIntro(root, api, { icon: '💣', rules: [2, 3, ...(d.ghosts ? [4] : [])].map((n) => t(`blast.intro.rule${n}`)) });
+  playerIntro(root, api, { icon: '💣', rules: [1, 2, ...(d.ghosts ? [5] : [])].map((n) => t(`blast.intro.rule${n}`)) });
   return {};
 }
 
@@ -42,6 +44,82 @@ function kitChips(kit: Kit): Node[] {
   return out;
 }
 
+// ------------------------------------------------------------------ pad settings
+
+type Size = 's' | 'm' | 'l';
+interface PadPrefs { size: Size; lefty: boolean }
+const PREFS_KEY = 'blast.pad';
+/** the emote cooldown of the game (server/games/blast emoteCooldown) */
+const EMOTE_CD = 5000;
+
+function loadPrefs(): PadPrefs {
+  try {
+    const p = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}');
+    return { size: ['s', 'm', 'l'].includes(p.size) ? p.size : 'm', lefty: !!p.lefty };
+  } catch {
+    return { size: 'm', lefty: false };
+  }
+}
+
+function savePrefs(p: PadPrefs) {
+  try {
+    localStorage.setItem(PREFS_KEY, JSON.stringify(p));
+  } catch { /* private mode */ }
+}
+
+/** The ⚙ panel: three sizes and the hand for the stick. */
+function settingsPanel(api: Api, prefs: PadPrefs, apply: () => void): { gear: HTMLElement; panel: HTMLElement } {
+  const { t } = api;
+  const panel = h('div.bl-settings.hidden');
+  const render = () => {
+    const opt = (on: boolean, label: string, fn: () => void) => h(`button.bl-opt${on ? '.on' : ''}`, {
+      onclick: (e: Event) => {
+        e.stopPropagation();
+        fn();
+        savePrefs(prefs);
+        apply();
+        render();
+      },
+    }, label);
+    clear(panel).append(
+      h('div.bl-set-title', t('blast.player.settings')),
+      h('div.bl-set-label', t('blast.player.size')),
+      h('div.bl-set-row', ...(['s', 'm', 'l'] as const).map((z) => opt(prefs.size === z, t(`blast.player.size_${z}`), () => { prefs.size = z; }))),
+      h('div.bl-set-label', t('blast.player.hand')),
+      h('div.bl-set-row',
+        opt(!prefs.lefty, t('blast.player.righty'), () => { prefs.lefty = false; }),
+        opt(prefs.lefty, t('blast.player.lefty'), () => { prefs.lefty = true; })),
+      h('button.bl-opt.bl-set-close', { onclick: () => panel.classList.add('hidden') }, t('blast.player.close')));
+  };
+  render();
+  const gear = h('button.chip.bl-gear', { 'aria-label': t('blast.player.settings'), onclick: () => panel.classList.toggle('hidden') }, api.emojiImg('⚙️', 22));
+  return { gear, panel };
+}
+
+/** The emotes of the server at the bottom of the pad; after one, all wait out the cooldown. */
+function emoteStrip(api: Api): HTMLElement {
+  const strip = h('div.bl-emotes');
+  const list = api.emotes();
+  if (!list.length) strip.classList.add('hidden');
+  let until = 0;
+  for (const e of list) {
+    strip.append(h('button.bl-emote-btn', {
+      onclick: () => {
+        const now = Date.now();
+        if (now < until) return;
+        until = now + EMOTE_CD;
+        api.emote(e.id);
+        api.vibrate(8);
+        strip.classList.remove('cool');
+        void strip.offsetWidth;
+        strip.classList.add('cool');
+        setTimeout(() => strip.classList.remove('cool'), EMOTE_CD);
+      },
+    }, api.emoteImg(e, 32)));
+  }
+  return strip;
+}
+
 function play(root: HTMLElement, d: V<'play'>, api: Api) {
   const { t, vibrate, faceEl } = api;
   const stick = joystick({ label: t('blast.player.stick') });
@@ -54,15 +132,26 @@ function play(root: HTMLElement, d: V<'play'>, api: Api) {
   const status = h('div.bl-status.hidden');
   const count = h('div.bl-pcount.hidden');
   const toast = h('div.bl-toast');
-  const map = h('canvas.bl-map.hidden') as HTMLCanvasElement;
-  const pad = h('div.bl-pad',
-    h('div.bl-hud', h('div.bl-hud-l', badge, kitBox), h('div.bl-hud-c', clock, curse), h('div.bl-hud-r', faceEl(api.player(d.me), 30))),
-    map, status,
+  const ping = pingMeter(api);
+  const prefs = loadPrefs();
+  const pad = h('div.bl-pad');
+  const applyPrefs = () => {
+    pad.classList.remove('size-s', 'size-m', 'size-l');
+    pad.classList.add(`size-${prefs.size}`);
+    pad.classList.toggle('lefty', prefs.lefty);
+    stick.setAttribute('radius', String({ s: 56, m: 66, l: 78 }[prefs.size]));
+  };
+  const { gear, panel } = settingsPanel(api, prefs, applyPrefs);
+  applyPrefs();
+  pad.append(
+    h('div.bl-hud', h('div.bl-hud-l', badge), h('div.bl-hud-c', h('div.bl-hud-row', clock, ping.el), kitBox, curse), h('div.bl-hud-r', gear, faceEl(api.player(d.me), 30))),
+    status,
     h('div.bl-left', stick),
     h('div.bl-right', fuseBtn, bombBtn),
+    emoteStrip(api),
     h('div.bl-rotate', t('blast.player.rotate')),
-    count, toast,
-    matchMedia('(pointer: fine)').matches ? h('div.bl-keys', t('blast.player.keys')) : null);
+    count, toast, panel,
+    ...(matchMedia('(pointer: fine)').matches ? [h('div.bl-keys', t('blast.player.keys'))] : []));
   root.append(pad);
   const release = padSession(pad);
 
@@ -76,12 +165,8 @@ function play(root: HTMLElement, d: V<'play'>, api: Api) {
   ctl.start();
 
   let cur = d;
-  // the ghost's map: tiles from the view, kept up to date by the ticks
-  let tiles = decodeTiles(d.tiles);
-  let rows: PlayerRow[] = [];
 
   const draw = (x: V<'play'>) => {
-    if (x.key !== cur.key || x.tiles.length !== tiles.length) tiles = decodeTiles(x.tiles);
     cur = x;
     badge.textContent = x.arenas > 1 ? t('blast.player.arena', { name: x.arenaName }) : x.final ? '🏆' : `${x.round}/${x.rounds}`;
     badge.style.setProperty('--tc', x.team?.color || 'transparent');
@@ -95,7 +180,6 @@ function play(root: HTMLElement, d: V<'play'>, api: Api) {
     bombBtn.setAttribute('label', ghostPad ? t('blast.player.gift') : t('blast.player.bomb'));
     pad.classList.toggle('ghost', ghostPad);
     pad.classList.toggle('out', !x.alive);
-    map.classList.toggle('hidden', !ghostPad || x.over);
     let msg = '';
     if (x.over && x.place === 1) msg = t('blast.player.won');
     else if (!x.alive) {
@@ -121,32 +205,6 @@ function play(root: HTMLElement, d: V<'play'>, api: Api) {
     if (cur.curse && cLeft > 0) curse.textContent = `${t(`blast.curse.${cur.curse}`)} ${cLeft}s`;
   }, 200);
 
-  const drawMap = () => {
-    if (map.classList.contains('hidden')) return;
-    const k = 6;
-    const th = THEMES[cur.arenas > 1 ? cur.arena : 0];
-    if (map.width !== cur.w * k) {
-      map.width = cur.w * k;
-      map.height = cur.h * k;
-    }
-    const g = map.getContext('2d')!;
-    for (let i = 0; i < tiles.length; i++) {
-      const x = i % cur.w, y = Math.floor(i / cur.w);
-      const c = tiles[i];
-      g.fillStyle = c === PILLAR ? th.pillar[0] : c === CRATE ? '#b0702e' : itemOf(c) ? '#ff4f9a' : th.floor[(x + y) % 2];
-      g.fillRect(x * k, y * k, k, k);
-    }
-    const mi = cur.order.indexOf(cur.me);
-    rows.forEach((r, j) => {
-      if (!(r[3] & (F_ALIVE | F_GHOST))) return;
-      const p = api.player(cur.order[j]);
-      g.fillStyle = j === mi ? '#ffffff' : p.color || '#ff4f9a';
-      g.globalAlpha = r[3] & F_ALIVE ? 1 : 0.5;
-      g.fillRect(Math.round((r[0] / 100) * k), Math.round((r[1] / 100) * k), k, k);
-      g.globalAlpha = 1;
-    });
-  };
-
   let toastTimer: ReturnType<typeof setTimeout> | null = null;
   const say = (text: string, cls = '') => {
     toast.textContent = text;
@@ -158,12 +216,8 @@ function play(root: HTMLElement, d: V<'play'>, api: Api) {
   return {
     update: draw,
     onEvent(e: BlastPlayerEvent) {
-      if (e.e === 'tick') {
-        if (e.full) tiles = decodeTiles(e.full);
-        else for (const [i, c] of e.d) tiles[i] = c;
-        rows = e.p;
-        drawMap();
-      } else if (e.e === 'near') vibrate(30);
+      // (the ticks are for bots – the arena is on the TV)
+      if (e.e === 'near') vibrate(30);
       else if (e.e === 'out') {
         vibrate([220, 80, 220]);
         say(e.by ? t('blast.player.outBy', { name: api.player(e.by).name }) : e.how === 'wall' ? t('blast.player.outWall') : e.how === 'sleep' ? t('blast.player.outSleep') : t('blast.player.outSelf'), 'bad');
@@ -180,6 +234,7 @@ function play(root: HTMLElement, d: V<'play'>, api: Api) {
     },
     destroy() {
       ctl.stop();
+      ping.stop();
       release();
       clearInterval(loop);
       if (toastTimer) clearTimeout(toastTimer);
