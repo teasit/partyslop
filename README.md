@@ -8,7 +8,7 @@ Self-hosted pixel-art party minigames for game nights, inspired by classic couch
 the **host screen** runs in a browser (TV, beamer or screen share), and every player
 uses their **smartphone as the controller**. Everyone joins by scanning a QR code.
 
-<a href="docs/features.md"><img src="docs/partyslop.svg" alt="PARTY SLOP – phones as game pads, 18 games, pixel avatars, gold and shop, achievements, chiptune, AI moderator, arcade, VIP remote, teams and audience, Discord bot, self-hosted" width="100%"></a>
+<a href="docs/features.md"><img src="docs/partyslop.svg" alt="PARTYSLOP – minigames for the TV: phones as game pads, 19 games, pixel avatars, gold and shop, achievements, chiptune, AI moderator, arcade, VIP remote, teams and audience, Discord bot, self-hosted" width="100%"></a>
 
 All features in detail: [docs/features.md](docs/features.md).
 
@@ -25,18 +25,15 @@ All features in detail: [docs/features.md](docs/features.md).
 | 🤐 | Wortverbot | [wortverbot.md](docs/games/wortverbot.md) |
 | 🗺️ | Kartenraten | [kartenraten.md](docs/games/kartenraten.md) |
 | 🤡 | Dummkopf | [dummkopf.md](docs/games/dummkopf.md) |
-| ⚪ | Mühle `BETA` | [muehle.md](docs/games/muehle.md) |
 | 🎤 | Pointen Duell | [pointen-duell.md](docs/games/pointen-duell.md) |
 | 🥗 | Wortsalat | [wortsalat.md](docs/games/wortsalat.md) |
 | 📻 | Reimschlacht | [reimschlacht.md](docs/games/reimschlacht.md) |
 | 🕵️ | Wer bin ich? | [wer-bin-ich.md](docs/games/wer-bin-ich.md) |
 | 🃏 | Pärchenjagd | [paerchenjagd.md](docs/games/paerchenjagd.md) |
-| 🎳 | Bowling `BETA` | [bowling.md](docs/games/bowling.md) |
-| 📸 | Schnappschuss Spektakel `BETA` | [schnappschuss-spektakel.md](docs/games/schnappschuss-spektakel.md) |
-| 🎙️ | Karaoke `BETA` | [karaoke.md](docs/games/karaoke.md) |
-| 💣 | Bombenstimmung `BETA` | [bombenstimmung.md](docs/games/bombenstimmung.md) |
 
-Games marked `BETA` are still being tested: they are only in the `:beta` image (or with `BETA_GAMES=1`).
+More games are still being tested (beta): they are only in the `:beta` image (or with
+`BETA_GAMES=1`) and marked **BETA** in the game selection. Their pages are in
+[docs/games/](docs/games/); a game gets its row here when it leaves beta.
 All games share the pixel avatars, podium, stats and achievements. Every game page links to a
 developer doc on how the game is built.
 
