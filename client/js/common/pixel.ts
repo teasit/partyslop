@@ -1,6 +1,7 @@
 import { h } from './dom.js';
 import { SLOTS, SLOT_DEFAULTS, BUILTIN_BY_ID, isCustomItem, isAnimated, slotOfCustom, FACE_EMOTIONS, type ArmSpec, type Build, type FaceEmotion, type Facing, type Item, type ItemAnchors, type Pose, type Skin, type Slot } from '/shared/items.js';
 import type { Emote, Title } from '/shared/protocol.js';
+import { splitIcons, uiIconFor } from '/shared/ui-icons.js';
 
 /** What it takes to draw a player: any part of a public profile (missing parts get defaults). */
 export interface Look {
@@ -22,6 +23,8 @@ export interface Look {
 export type LiveEl = HTMLElement & {
   ppSetPlayer?: (p: Look) => void;
   ppPose?: (p: Pose | null) => void;
+  /** changes the resting pose (shown again once an emote reaction is over) */
+  ppBase?: (p: Pose) => void;
 };
 
 export type { Pose };
@@ -1079,6 +1082,11 @@ export function faceEl(player: Look | null | undefined, size = 40, cls = '', pos
     canvas.dataset.pid = player.id;
     canvas.ppPose = (p) => draw(p || pose);
   }
+  canvas.ppBase = (p) => {
+    if (p === pose) return;
+    pose = p;
+    if (!canvas.dataset.reacting) draw(p);
+  };
   return canvas;
 }
 
@@ -1141,22 +1149,65 @@ const CROWN = [
 ];
 const CROWN_COLORS: Record<string, string> = { o: '#fff6b0', y: '#ffd23f', d: '#c8861a', r: '#ff3355', b: '#3ea0ff', g: '#45d06a' };
 
-export function crownEl(scale = 6): HTMLCanvasElement {
-  const c = h('canvas.px.crown');
-  const w = CROWN[0].length + 2;
-  const hh = CROWN.length + 2;
+/** A small piece of pixel art with a 1-pixel outline, `scale` CSS pixels per pixel. */
+function artEl(rows: string[], colors: Record<string, string>, cls: string, scale: number): HTMLCanvasElement {
+  const c = h(`canvas.px.${cls}`);
+  const w = rows[0].length + 2;
+  const hh = rows.length + 2;
   c.width = w;
   c.height = hh;
   const ctx = c.getContext('2d')!;
-  CROWN.forEach((row, y) => [...row].forEach((ch, x) => {
+  rows.forEach((row, y) => [...row].forEach((ch, x) => {
     if (ch === '.') return;
-    ctx.fillStyle = CROWN_COLORS[ch];
+    ctx.fillStyle = colors[ch];
     ctx.fillRect(x + 1, y + 1, 1, 1);
   }));
   outline(ctx, w, hh);
   c.style.width = `${w * scale}px`;
   c.style.height = `${hh * scale}px`;
   return c;
+}
+
+export function crownEl(scale = 6): HTMLCanvasElement {
+  return artEl(CROWN, CROWN_COLORS, 'crown', scale);
+}
+
+// ------------------------------------------------------------------ clown hat
+
+/** The loser's hat (e.g. the Dummkopf): a dotted cone with a pom-pom and a ruff. */
+const CLOWN_HAT = [
+  '......www......',
+  '.....wwwww.....',
+  '......www......',
+  '.......r.......',
+  '......rrr......',
+  '......ryr......',
+  '.....rryrr.....',
+  '.....rrrrr.....',
+  '....rbbrrrr....',
+  '....rbbrrrr....',
+  '...rrrrrrggr...',
+  '...rrrrrrggr...',
+  '..ryyrrrrrrrr..',
+  '..ryyrrrrrrrr..',
+  '.wwpwwpwwpwwpw.',
+  'wpwwpwwpwwpwwpw',
+];
+const CLOWN_COLORS: Record<string, string> = { w: '#fbf8ff', r: '#e8323c', y: '#ffd23f', b: '#3ea0ff', g: '#45d06a', p: '#ff4f9a' };
+/** Height of the clown hat incl. outline (pixels). */
+export const CLOWN_HAT_H = CLOWN_HAT.length + 2;
+
+export function clownHatEl(scale = 6): HTMLCanvasElement {
+  return artEl(CLOWN_HAT, CLOWN_COLORS, 'clown-hat', scale);
+}
+
+/** Puts the clown hat on a full-body avatar (avatarEl) drawn at `scale`. */
+export function wearClownHat(av: HTMLElement, scale: number): HTMLCanvasElement {
+  const hat = clownHatEl(scale);
+  // the ruff overlaps the top of the head by 4 pixels
+  hat.style.top = `${(HEAD_Y - CLOWN_HAT_H + 4) * scale}px`;
+  (av.querySelector('.avatar-body') || av).append(hat);
+  return hat;
 }
 
 // ------------------------------------------------------------------ emoji
@@ -1183,15 +1234,30 @@ export function pixelEmoji(emoji: string, px = 18): string {
   return url;
 }
 
+/** A UI icon's image: public/img/icons/<name>.svg (made by scripts/ui-icons.ts). */
+export const uiIconUrl = (name: string) => `/img/icons/${name}.svg`;
+
+/** An emoji of the interface: its pixel-art UI icon (shared/ui-icons.ts), or the pixelated emoji if it has none. */
 export function emojiImg(emoji: string, size = 32, cls = ''): HTMLImageElement {
+  const icon = uiIconFor(emoji);
+  return h(`img.px.emoji${icon ? '.ui-icon' : ''}${cls ? `.${cls}` : ''}`, { src: icon ? uiIconUrl(icon) : pixelEmoji(emoji), alt: emoji, width: size, height: size, draggable: 'false' });
+}
+
+/** Always the emoji itself, never a UI icon – for content: emotes, memory cards. */
+export function rawEmojiImg(emoji: string, size = 32, cls = ''): HTMLImageElement {
   return h(`img.px.emoji${cls ? `.${cls}` : ''}`, { src: pixelEmoji(emoji), alt: emoji, width: size, height: size, draggable: 'false' });
+}
+
+/** Text with its UI-icon emoji as inline icons ("🏆 Final" → [icon, " Final"]); other emoji stay text. */
+export function iconText(text: string): (string | HTMLImageElement)[] {
+  return splitIcons(String(text)).map((p) => (typeof p === 'string' ? p : emojiImg(p.emoji, 16, 'inline')));
 }
 
 /** A game's pixel-art icon: public/img/games/<id>.svg (made by scripts/game-icons.ts).
  *  `fallback`: an emoji to show instead if there is no icon file for this game. */
 export function gameIcon(id: string, size = 32, fallback = '🎮'): HTMLImageElement {
   const img = h('img.px.emoji.game-icon', { src: `/img/games/${encodeURIComponent(id)}.svg`, alt: '', width: size, height: size, draggable: 'false' }) as HTMLImageElement;
-  img.onerror = () => { img.onerror = null; img.src = pixelEmoji(fallback); };
+  img.onerror = () => { img.onerror = null; const icon = uiIconFor(fallback); img.src = icon ? uiIconUrl(icon) : pixelEmoji(fallback); };
   return img;
 }
 
@@ -1199,7 +1265,7 @@ export function gameIcon(id: string, size = 32, fallback = '🎮'): HTMLImageEle
 export function emoteImg(emote: Emote | null | undefined, size = 32, cls = ''): HTMLElement {
   if (!emote) return h('span');
   if (emote.type === 'img') return h(`img.px.emoji${cls ? `.${cls}` : ''}`, { src: emote.url, alt: emote.name || '', width: size, height: size, draggable: 'false' });
-  return emojiImg(emote.value || '', size, cls);
+  return rawEmojiImg(emote.value || '', size, cls);
 }
 
 // ------------------------------------------------------------------ chips

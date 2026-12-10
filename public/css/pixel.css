@@ -149,6 +149,8 @@ h1, h2, h3, h4 { font-family: var(--title); font-weight: normal; margin: 0 0 .6e
 }
 
 .emoji { display: inline-block; vertical-align: middle; }
+/* a UI icon inside running text (iconText, clocks, titles): as tall as the letters around it */
+img.emoji.inline { width: 1.15em; height: 1.15em; vertical-align: -.2em; }
 
 /* --------------------------------------------------------------- checkbox */
 .check {
@@ -264,6 +266,9 @@ h1, h2, h3, h4 { font-family: var(--title); font-weight: normal; margin: 0 0 .6e
   text-shadow: 4px 4px 0 var(--pink), 8px 8px 0 var(--line);
   letter-spacing: .05em;
 }
+/* PARTY📺SLOP: both words without a space, the TV buddy between them (client/js/common/brand.ts) */
+.wordmark { display: inline-flex; align-items: center; justify-content: center; gap: .12em; white-space: nowrap; }
+.wordmark .tv-buddy { height: 1.35em; width: auto; aspect-ratio: 1; flex: none; margin-top: -.25em; }
 
 .scanlines::after {
   content: '';
@@ -318,3 +323,12 @@ h1, h2, h3, h4 { font-family: var(--title); font-weight: normal; margin: 0 0 .6e
 /* ------------------------------------------------------------------ 3D (client/js/common/3d) */
 /* the canvas renders below the CSS resolution (Stage3D scale): chunky pixels, not blur */
 .pp-3d { position: absolute; inset: 0; width: 100% !important; height: 100% !important; image-rendering: pixelated; image-rendering: crisp-edges; }
+
+/* pixel-style volume slider (TV music popover, phone remote); --fill: the filled part in % */
+.music-slider { flex: 1; min-width: 0; height: calc(var(--px) * 5); margin: 0; background: transparent; cursor: pointer; appearance: none; -webkit-appearance: none; }
+.music-slider::-webkit-slider-runnable-track { height: calc(var(--px) * 2); background: linear-gradient(90deg, var(--cyan) var(--fill, 100%), var(--line) var(--fill, 100%)); box-shadow: 0 0 0 calc(var(--px) * .5) var(--panel3); }
+.music-slider::-moz-range-track { height: calc(var(--px) * 2); background: var(--line); box-shadow: 0 0 0 calc(var(--px) * .5) var(--panel3); }
+.music-slider::-moz-range-progress { height: calc(var(--px) * 2); background: var(--cyan); }
+.music-slider::-webkit-slider-thumb { -webkit-appearance: none; width: calc(var(--px) * 3); height: calc(var(--px) * 5); margin-top: calc(var(--px) * -1.5); background: var(--yellow); border: 0; border-radius: 0; box-shadow: 0 0 0 calc(var(--px) * .5) var(--line); }
+.music-slider::-moz-range-thumb { width: calc(var(--px) * 3); height: calc(var(--px) * 5); background: var(--yellow); border: 0; border-radius: 0; box-shadow: 0 0 0 calc(var(--px) * .5) var(--line); }
+.music-slider:focus-visible { outline: calc(var(--px) * .5) solid var(--yellow); outline-offset: calc(var(--px) * 1); }

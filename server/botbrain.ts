@@ -37,7 +37,7 @@ const LIES = ['Ein rostiger Löffel', 'Linkshänder', 'Gummistiefel', 'Im Jahr 1
 const PUNCHLINES = ['Ein nasser Socken', 'Mein Steuerberater', 'Zu viel Senf', 'Ein Hamster mit Krawatte', 'Omas Geheimrezept', 'Ein singender Kühlschrank', 'Dreißig Gartenzwerge', 'Linkshändige Pinguine'];
 const SENTENCES = ['Ich esse gerne Pizza mit Ananas und Senf.', 'Mein Hamster heißt Kurt und hasst Montage!', 'Ich habe einmal im Zoo einen Pinguin umarmt.', 'Am liebsten tanze ich nachts heimlich im Keller.', 'Meine Oma fährt schneller Auto als ich, ehrlich!', 'Ich sammle Gartenzwerge, weil sie nie widersprechen.', 'Im Urlaub habe ich mich dreimal im Hotel verlaufen.', 'Mein Kühlschrank singt manchmal leise Schlager.'];
 const RAP_WORDS = ['Orange', 'Pinguin', 'Kartoffel', 'Mensch', 'Socke', 'Fenster', 'Hamster', 'Milch'];
-const RAP_BARS = ['Ich bin der Boss, das weiß hier jeder', 'Du rappst so schlecht, ich hör dich nicht mal', 'Mein Flow ist heiß, dein Flow ist kalt', 'Ich komm aus dem Block hinter der Bäckerei', 'Nimm das Mikro, aber gib es mir zurück', 'Bei mir reimt sich alles – fast immer', 'Mama sagt, ich bin der Beste', 'Das war ein Diss, du hast es nur nicht gemerkt'];
+const RAP_BARS = ['Ich bin der Boss, das weiß hier jeder', 'Du rappst so schlecht, ich hör dich nicht mal', 'Mein Flow ist heiß, dein Flow ist kalt', 'Ich komm aus dem Block hinter der Bäckerei', 'Nimm das Mikro, aber gib es mir zurück', 'Bei mir sitzt jede Zeile – fast immer', 'Mama sagt, ich bin der Beste', 'Das war ein Diss, du hast es nur nicht gemerkt'];
 const WORDS = ['Haus', 'Katze', 'Auto', 'Baum', 'Pizza', 'Sonne', 'Hund', 'Rakete', 'Giraffe', 'Banane'];
 
 const pick = <T>(arr: T[]): T => arr[Math.floor(Math.random() * arr.length)];
@@ -199,7 +199,7 @@ export function createBotBrain({ send, speed = 1, texts }: { send: (msg: BotMsg)
     if (d.screen === 'guess' && !d.pin) once(`g${d.key}`, () => send({ a: 'pin', x: 0.2 + Math.random() * 0.6, y: 0.2 + Math.random() * 0.6 }), 2000, 12000);
   }
 
-  // Dummkopf: plays the lowest legal card; the defender takes when it can't beat
+  // Dummkopf: plays the lowest legal card; the defender pushes on (Schieben) or takes when it can't beat
   function durak(d: DurakPlayerView) {
     if (d.screen !== 'table') return;
     const sig = `${d.bout}|${d.table.map((t) => `${t.a}${t.d || ''}`).join()}|${d.taking}|${d.hand.length}`;
@@ -212,6 +212,9 @@ export function createBotBrain({ send, speed = 1, texts }: { send: (msg: BotMsg)
         if (!d.legal.length) return send({ a: 'take' });
         const i = open[0];
         const card = d.legal.find((c) => beats(d.table[i].a, c, d.trump));
+        // "Schieben": push the attack on rather than taking (and sometimes even when it could beat)
+        const push = d.transfer?.find((c) => c.slice(-1) !== d.trump) || d.transfer?.[0];
+        if (push && (!card || Math.random() < 0.4)) return send({ a: 'transfer', card: push });
         return card ? send({ a: 'defend', i, card }) : send({ a: 'take' });
       }, 1200, 3500);
     } else if (d.canAttack && d.legal.length && (!d.table.length || Math.random() < 0.5)) {

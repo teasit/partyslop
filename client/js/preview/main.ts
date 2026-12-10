@@ -2,7 +2,7 @@ import { h, clear } from '../common/dom.js';
 import { loadI18n, t, fmt, points } from '../common/i18n.js';
 import { serverNow } from '../common/ws.js';
 import { audio } from '../common/audio.js';
-import { avatarEl, faceEl, emojiImg, gameIcon, crownEl, chipStack } from '../common/pixel.js';
+import { avatarEl, faceEl, emojiImg, rawEmojiImg, iconText, gameIcon, crownEl, chipStack } from '../common/pixel.js';
 import { unknownPlayer, type HostApi, type HostModule } from '../common/api.js';
 import { fakePlayers, type Fixture, type Fixtures, type PreviewCtx } from './fixture.js';
 import type { RoomPlayer } from '/shared/protocol.js';
@@ -21,8 +21,12 @@ import type { RoomPlayer } from '/shared/protocol.js';
  * (…&nosettle: right away); errors are collected in window.__previewErrors.
  */
 
-/** Games with client/games/<id>/fixtures.ts. */
-export const PREVIEW_GAMES = ['poker', 'rap', 'blast', 'zombie'];
+/** Games with client/games/<id>/fixtures.ts – the server lists them (GET /preview/games.json). */
+async function previewGames(): Promise<string[]> {
+  const res = await fetch('/preview/games.json');
+  if (!res.ok) throw new Error(`/preview/games.json: HTTP ${res.status}`);
+  return (await res.json()).games;
+}
 
 declare global {
   interface Window {
@@ -57,6 +61,8 @@ const api: HostApi = {
   avatarEl,
   faceEl,
   emojiImg,
+  rawEmojiImg,
+  iconText,
   gameIcon,
   crownEl,
   chipStack,
@@ -69,7 +75,7 @@ async function index() {
   const games: NonNullable<Window['__previewGames']> = {};
   const screen = h('div.screen.preview-index', h('h1', 'TV preview'),
     h('div.muted', 'Sample data instead of a running game. Add fixtures in client/games/<id>/fixtures.ts.'));
-  for (const id of PREVIEW_GAMES) {
+  for (const id of await previewGames()) {
     const fx = await loadFixtures(id);
     games[id] = Object.entries(fx).map(([fid, f]) => ({ id: fid, title: f.title, ...range(f) }));
     screen.append(h('h2', t(`${id}.name`)), h('ul', games[id].map((f) => {
@@ -94,7 +100,7 @@ async function show(gameId: string) {
   document.title = `${gameId} · ${fid} · ${n}P – Preview`;
   // the TV's top bar (Weiter / Abbrechen / sound) – game headers leave room for it
   document.body.append(h('div.topbar',
-    h('button.btn.ghost.small', t('game.skip')), h('button.btn.red.small', t('game.abort')),
+    h('button.btn.ghost.small', ...iconText(t('game.skip'))), h('button.btn.red.small', t('game.abort')),
     h('button.btn.ghost.icon.music-btn', emojiImg('🎵', 28)), h('button.btn.ghost.icon', emojiImg('🔊', 28))));
   const mod: HostModule = await import(`/games/${gameId}/host.js`);
   const el = h('div.screen');

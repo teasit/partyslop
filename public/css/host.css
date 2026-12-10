@@ -10,7 +10,9 @@ body.host {
 .screen { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 2.2vh 2.5vw; gap: 1.5vh; }
 
 /* ------------------------------------------------------------ start overlay */
-.start-screen { align-items: center; justify-content: center; text-align: center; cursor: pointer; gap: 5vh; }
+.start-screen { align-items: center; justify-content: center; text-align: center; cursor: pointer; gap: 4vh; }
+.start-screen .wordmark { gap: .25em; }
+.start-screen .wordmark .tv-buddy { height: min(3em, 26vh); margin-top: -.6em; }
 .start-screen .logo { font-size: 5rem; }
 .start-screen .press { font-family: var(--title); font-size: 1.6rem; color: var(--cyan); }
 .start-screen .avatars-row { display: flex; gap: 2vw; align-items: flex-end; }
@@ -43,6 +45,8 @@ body.host {
 .warn { color: var(--orange); font-size: 1rem; }
 
 .lobby .players-panel { flex: 1; min-height: 0; max-height: none; display: flex; flex-direction: column; }
+/* (kick mode) on its own line below the header, so it doesn't push the kick button out of the panel */
+.players-panel .revoke-all { flex: 0 0 auto; align-self: flex-end; margin-top: 1vh; }
 .players-panel .team-tools { flex: 0 0 auto; justify-content: space-between; margin-top: 1vh; }
 /* the right column is narrow: teams are stacked as rows instead of side by side */
 .lobby .players-grid.teams { grid-auto-flow: row; grid-auto-columns: auto; grid-auto-rows: auto; align-content: start; gap: 1vh; }
@@ -165,6 +169,14 @@ body.focus .emote-fly .emote-sway { opacity: .4; }
   75% { transform: translate(-50%, -4vh) rotate(-4deg); }
   100% { transform: translate(-50%, 0) rotate(0); }
 }
+.clown-hat { position: absolute; left: 50%; z-index: 5; transform: translateX(-50%) rotate(-8deg); transform-origin: 50% 100%; animation: clown-hat-drop 1.1s steps(10) both, clown-hat-wobble 1.6s steps(2) 1.1s infinite; }
+@keyframes clown-hat-drop {
+  0% { transform: translate(-50%, -60vh) rotate(30deg); }
+  60% { transform: translate(-50%, 0) rotate(-14deg); }
+  78% { transform: translate(-50%, -3vh) rotate(4deg); }
+  100% { transform: translate(-50%, 0) rotate(-8deg); }
+}
+@keyframes clown-hat-wobble { 50% { transform: translateX(-50%) rotate(6deg); } }
 .sparkle { position: absolute; width: var(--sz, 8px); height: var(--sz, 8px); background: #fff6b0; animation: sparkle 1s steps(4) infinite; pointer-events: none; }
 @keyframes sparkle { 0%, 100% { transform: scale(0); } 50% { transform: scale(1) rotate(45deg); } }
 .confetti { position: fixed; top: -5vh; width: 1vw; height: 1vw; z-index: 250; animation: confetti var(--d, 3s) steps(24) forwards; pointer-events: none; }
@@ -197,6 +209,27 @@ body.focus .emote-fly .emote-sway { opacity: .4; }
 .topbar .music-btn { position: relative; }
 .topbar .music-btn.off img, .topbar .music-btn.off canvas { opacity: .7; }
 .topbar .music-btn.off::after { content: ''; position: absolute; left: 18%; right: 18%; top: 50%; height: calc(var(--px) * .75); margin-top: calc(var(--px) * -.4); background: var(--red); transform: rotate(-45deg); box-shadow: 0 0 0 2px var(--line); }
+/* music popover: opens below the 🎵 button with the track name and a volume slider */
+.music-wrap { position: relative; display: flex; }
+.music-pop {
+  position: absolute;
+  top: calc(100% + var(--px) * 3);
+  right: 0;
+  width: max(14rem, 18vw);
+  padding: calc(var(--px) * 3);
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--px) * 3);
+  font-size: 1.1rem;
+  z-index: 210;
+}
+.music-pop-track { display: flex; align-items: center; gap: .5em; min-width: 0; }
+.music-pop-track > div { min-width: 0; }
+.music-pop-label { font-family: var(--title); font-size: .5rem; color: var(--muted); text-transform: uppercase; }
+.music-track-name { display: block; color: var(--cyan); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.music-pop-row { display: flex; align-items: center; gap: calc(var(--px) * 2); }
+.music-pop-row .btn.icon { min-width: 0; }
+.music-pct { font-family: var(--title); font-size: .5rem; min-width: 3.2em; text-align: right; }
 
 .stat-card .head .gold { display: flex; align-items: center; gap: .3rem; color: var(--yellow); }
 .join-panel .btn.red.icon { font-size: .8rem; line-height: 1; }

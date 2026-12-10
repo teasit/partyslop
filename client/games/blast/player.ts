@@ -2,6 +2,7 @@ import { h, clear } from '/js/common/dom.js';
 import { useCss, screenRouter, playerIntro } from '/js/common/ui.js';
 import { Controller, joystick, padButton, padSession } from '/js/common/controller/index.js';
 import { pingMeter } from '/js/common/ping.js';
+import { landscapeOnly } from '/js/common/landscape.js';
 import type { BlastPlayerEvent, BlastPlayerView, BlastTypes, Kit } from '/shared/games/blast.js';
 import { itemCanvas } from './sprites.js';
 import type { PlayerApi } from '/js/common/api.js';
@@ -24,7 +25,7 @@ export function mount(root: HTMLElement, api: Api) {
 
 function intro(root: HTMLElement, d: V<'intro'>, api: Api) {
   const { t } = api;
-  playerIntro(root, api, { game: 'blast', rules: [1, 2, ...(d.ghosts ? [5] : [])].map((n) => t(`blast.intro.rule${n}`)) });
+  playerIntro(root, api, { game: 'blast', rules: [1, 2, ...(d.ghosts ? [5] : [])].map((n) => t(`blast.intro.rule${n}`)), landscape: true });
   return {};
 }
 
@@ -128,7 +129,8 @@ function play(root: HTMLElement, d: V<'play'>, api: Api) {
   const badge = h('span.chip.bl-badge');
   const kitBox = h('div.bl-kitbox');
   const curse = h('span.chip.bl-curse.hidden');
-  const clock = h('span.chip.bl-pclock');
+  const clockText = h('span');
+  const clock = h('span.chip.bl-pclock', api.emojiImg('⏱', 14, 'inline'), ' ', clockText);
   const status = h('div.bl-status.hidden');
   const count = h('div.bl-pcount.hidden');
   const toast = h('div.bl-toast');
@@ -149,11 +151,11 @@ function play(root: HTMLElement, d: V<'play'>, api: Api) {
     h('div.bl-left', stick),
     h('div.bl-right', fuseBtn, bombBtn),
     emoteStrip(api),
-    h('div.bl-rotate', t('blast.player.rotate')),
     count, toast, panel,
     ...(matchMedia('(pointer: fine)').matches ? [h('div.bl-keys', t('blast.player.keys'))] : []));
   root.append(pad);
   const release = padSession(pad);
+  const gateOff = landscapeOnly(pad);
 
   bombBtn.addEventListener('press', () => vibrate(12));
   fuseBtn.addEventListener('press', () => vibrate(12));
@@ -168,7 +170,7 @@ function play(root: HTMLElement, d: V<'play'>, api: Api) {
 
   const draw = (x: V<'play'>) => {
     cur = x;
-    badge.textContent = x.arenas > 1 ? t('blast.player.arena', { name: x.arenaName }) : x.final ? '🏆' : `${x.round}/${x.rounds}`;
+    clear(badge).append(...api.iconText(x.arenas > 1 ? t('blast.player.arena', { name: x.arenaName }) : x.final ? '🏆' : `${x.round}/${x.rounds}`));
     badge.style.setProperty('--tc', x.team?.color || 'transparent');
     clear(kitBox).append(...(x.alive ? kitChips(x.kit) : []));
     // the bomb button: a gift for a ghost (once), nothing for players who are out
@@ -186,7 +188,7 @@ function play(root: HTMLElement, d: V<'play'>, api: Api) {
       const why = x.by ? t('blast.player.outBy', { name: api.player(x.by).name }) : '';
       msg = [why || t('blast.player.out'), x.place ? t('blast.player.place', { n: x.place }) : '', ghostPad && !x.over ? t(x.gift ? 'blast.player.ghost' : 'blast.player.ghostUsed') : ''].filter(Boolean).join(' · ');
     } else if (x.over) msg = x.place ? t('blast.player.place', { n: x.place }) : '';
-    status.textContent = msg;
+    clear(status).append(...api.iconText(msg));
     status.classList.toggle('hidden', !msg);
     status.classList.toggle('won', x.over && x.place === 1);
   };
@@ -198,7 +200,7 @@ function play(root: HTMLElement, d: V<'play'>, api: Api) {
     count.classList.toggle('hidden', toGo <= 0);
     if (toGo > 0) count.textContent = String(Math.ceil(toGo / 1000));
     const left = Math.max(0, cur.endsAt - now);
-    clock.textContent = `⏱ ${Math.floor(left / 60000)}:${String(Math.ceil(left / 1000) % 60).padStart(2, '0')}`;
+    clockText.textContent = `${Math.floor(left / 60000)}:${String(Math.ceil(left / 1000) % 60).padStart(2, '0')}`;
     clock.classList.toggle('hot', now >= cur.suddenAt);
     const cLeft = Math.ceil((cur.curseUntil - now) / 1000);
     curse.classList.toggle('hidden', !cur.curse || cLeft <= 0 || !cur.alive);
@@ -207,7 +209,7 @@ function play(root: HTMLElement, d: V<'play'>, api: Api) {
 
   let toastTimer: ReturnType<typeof setTimeout> | null = null;
   const say = (text: string, cls = '') => {
-    toast.textContent = text;
+    clear(toast).append(...api.iconText(text));
     toast.className = `bl-toast show ${cls}`;
     if (toastTimer) clearTimeout(toastTimer);
     toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
@@ -236,6 +238,7 @@ function play(root: HTMLElement, d: V<'play'>, api: Api) {
       ctl.stop();
       ping.stop();
       release();
+      gateOff();
       clearInterval(loop);
       if (toastTimer) clearTimeout(toastTimer);
     },
@@ -251,11 +254,11 @@ function watch(root: HTMLElement, d: V<'watch'>, api: Api) {
 function breakScreen(root: HTMLElement, d: V<'break'>, api: Api) {
   const { t } = api;
   const lines: Node[] = [];
-  if (d.place) lines.push(h('div.qp-big', d.place === 1 ? '🏆' : t('blast.player.place', { n: d.place })), h('div.big.bl-ppts', t('blast.player.pts', { n: d.pts })));
+  if (d.place) lines.push(h('div.qp-big', d.place === 1 ? api.emojiImg('🏆', 16, 'inline') : t('blast.player.place', { n: d.place })), h('div.big.bl-ppts', t('blast.player.pts', { n: d.pts })));
   lines.push(h('div.muted', t('blast.player.total', { n: d.total, rank: d.rank })));
   if (d.move === 'up') lines.push(h('div.bl-pmove.up', t('blast.player.up')));
   else if (d.move === 'down') lines.push(h('div.bl-pmove.down', t('blast.player.down')));
-  if (d.next === 'final') lines.push(h('div.bl-pmove', t(d.finalist ? 'blast.player.finalist' : 'blast.player.notFinalist')));
+  if (d.next === 'final') lines.push(h('div.bl-pmove', ...api.iconText(t(d.finalist ? 'blast.player.finalist' : 'blast.player.notFinalist'))));
   if (d.next === 'end') lines.push(h('div.muted', t('blast.player.end')));
   root.append(h('div.p-center.bl-pbreak', ...lines));
   return {};

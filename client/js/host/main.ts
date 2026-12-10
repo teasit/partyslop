@@ -2,13 +2,14 @@ import { h, clear, toast } from '../common/dom.js';
 import { loadI18n, t, fmt, points } from '../common/i18n.js';
 import { connect, serverNow } from '../common/ws.js';
 import { audio } from '../common/audio.js';
-import { avatarEl, faceEl, emojiImg, gameIcon, emoteImg, crownEl, chipStack, reactAvatars, refreshChangedPlayers, type Pose } from '../common/pixel.js';
+import { avatarEl, faceEl, emojiImg, rawEmojiImg, iconText, gameIcon, emoteImg, crownEl, chipStack, reactAvatars, refreshChangedPlayers, type Pose } from '../common/pixel.js';
 import { mountLobby } from './lobby.js';
 import { createModerator } from './moderator.js';
 import { mountPodium, mountStats } from './results.js';
-import { confirmBtn } from '../common/ui.js';
+import { confirmBtn, trackName } from '../common/ui.js';
 import { unknownPlayer, type HostApi, type HostModule } from '../common/api.js';
 import type { AchievementMsg, Emote, HostRoomMsg, HostToServer, HostView, RoomPlayer, SchemaField, ServerToHost, Settings } from '/shared/protocol.js';
+import { tvBuddy, wordmark } from '../common/brand.js';
 
 /** A mounted TV screen: the lobby, a game, the podium … (every hook is optional). */
 export interface HostScreen {
@@ -58,7 +59,7 @@ if (viewer && state.code) {
 const ws = connect<ServerToHost, HostToServer>(onMessage, {
   path: viewer ? '/ws/tv' : '/ws/host',
   query: () => (state.code ? `room=${state.code}` : ''),
-  onOpen: () => { state.connected = true; },
+  onOpen: () => { state.connected = true; musicReported = ''; reportMusic(true); },
   onClose: () => {
     if (state.connected) toast(t('common.reconnecting'), { cls: 'err', ms: 2000 });
     state.connected = false;
@@ -78,7 +79,7 @@ function showForeign() {
   current.inst?.destroy?.();
   current = { key: 'closed', inst: {} };
   clear(app).append(h('div.screen.center-screen.closed-screen',
-    h('div.logo', t('app.name')),
+    wordmark('logo'),
     h('h2', t('lobby.notYours')),
     h('button.btn.big.yellow', { onclick: () => { location.href = '/?host'; } }, emojiImg('🎉', 28), t('lobby.openNew'))));
 }
@@ -91,7 +92,7 @@ function showClosed() {
   audio.fadeOutMusic(0.5);
   try { sessionStorage.removeItem('pp_started'); } catch { /* ignore */ }
   clear(app).append(h('div.screen.center-screen.closed-screen',
-    h('div.logo', t('app.name')),
+    wordmark('logo'),
     h('h2', t('lobby.closed')),
     viewer
       ? h('a.btn.big.yellow.viewer-exit', { href: '/' }, emojiImg('📱', 28), t('viewer.toStart'))
@@ -133,6 +134,8 @@ const api: HostApi = {
   avatarEl,
   faceEl,
   emojiImg,
+  rawEmojiImg,
+  iconText,
   gameIcon,
   crownEl,
   chipStack,
@@ -141,16 +144,77 @@ const api: HostApi = {
 // ------------------------------------------------------------- top bar
 
 const sfxBtn = h('button.btn.ghost.icon', { title: t('lobby.muteSfx'), onclick: () => { audio.unlock(); audio.setSfxMuted(!audio.sfxMuted); updateMute(); } });
-const musicBtn = h('button.btn.ghost.icon.music-btn', { title: t('lobby.muteMusic'), onclick: () => { audio.unlock(); audio.setMusicMuted(!audio.musicMuted); updateMute(); } });
+// the music button opens a small popover: current track, mute switch and volume slider
+const musicBtn = h('button.btn.ghost.icon.music-btn', { 'aria-haspopup': 'true', 'aria-expanded': 'false', onclick: () => { audio.unlock(); toggleMusicPop(); } });
+const musicMuteBtn = h('button.btn.ghost.icon.small', { onclick: () => {
+  audio.unlock();
+  // unmuting with the slider at zero would stay silent: bring the volume back up
+  if (audio.musicMuted && audio.musicLevel === 0) audio.setMusicLevel(0.5);
+  audio.setMusicMuted(!audio.musicMuted);
+  updateMute();
+} });
+const musicSlider = h('input.music-slider', { type: 'range', min: '0', max: '100', step: '1', 'aria-label': t('music.volume'), oninput: () => {
+  audio.unlock();
+  const v = Number(musicSlider.value);
+  audio.setMusicLevel(v / 100);
+  if (audio.musicMuted !== (v === 0)) audio.setMusicMuted(v === 0);
+  updateMute();
+} }) as HTMLInputElement;
+const musicPct = h('span.music-pct');
+const musicTrack = h('span.music-track-name');
+const musicPop = h('div.panel.music-pop.hidden', { role: 'dialog', 'aria-label': t('music.title') },
+  h('div.music-pop-track', emojiImg('🎶', 18), h('div', h('div.music-pop-label', t('music.nowPlaying')), musicTrack)),
+  h('div.music-pop-row', musicMuteBtn, musicSlider, musicPct));
+const musicWrap = h('div.music-wrap', musicBtn, musicPop);
+
+function updateTrack() {
+  musicTrack.textContent = trackName(audio.currentTrack);
+  reportMusic();
+}
+
+// the VIP remotes show the music volume and track: tell the server (debounced – the slider fires often)
+let musicReported = '';
+let musicReportTimer: ReturnType<typeof setTimeout> | null = null;
+function reportMusic(now = false) {
+  if (viewer) return;
+  if (musicReportTimer) clearTimeout(musicReportTimer);
+  musicReportTimer = setTimeout(() => {
+    musicReportTimer = null;
+    const music = { vol: audio.musicMuted ? 0 : Math.round(audio.musicLevel * 100), muted: audio.musicMuted, track: audio.currentTrack };
+    const s = JSON.stringify(music);
+    if (s === musicReported) return;
+    musicReported = s;
+    ws.send({ t: 'audio', music });
+  }, now ? 0 : 150);
+}
+audio.onTrackChange(updateTrack);
+updateTrack();
+
+function toggleMusicPop(open = musicPop.classList.contains('hidden')) {
+  musicPop.classList.toggle('hidden', !open);
+  musicBtn.setAttribute('aria-expanded', String(open));
+  if (open) updateTrack();
+}
+// a click anywhere else or Escape closes it
+document.addEventListener('pointerdown', (e) => { if (!musicWrap.contains(e.target as Node)) toggleMusicPop(false); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') toggleMusicPop(false); });
+
 function updateMute() {
   clear(sfxBtn).append(emojiImg(audio.sfxMuted ? '🔇' : '🔊', 28));
   clear(musicBtn).append(emojiImg('🎵', 28));
   musicBtn.classList.toggle('off', audio.musicMuted);
-  musicBtn.title = t(audio.musicMuted ? 'lobby.musicOff' : 'lobby.muteMusic');
+  musicBtn.title = t(audio.musicMuted ? 'music.titleOff' : 'music.title');
+  clear(musicMuteBtn).append(emojiImg(audio.musicMuted ? '🔇' : '🔊', 18));
+  musicMuteBtn.title = t(audio.musicMuted ? 'music.unmute' : 'music.mute');
+  const pct = audio.musicMuted ? 0 : Math.round(audio.musicLevel * 100);
+  musicSlider.value = String(pct);
+  musicSlider.style.setProperty('--fill', `${pct}%`);
+  musicPct.textContent = `${pct}%`;
+  reportMusic();
   sfxBtn.title = t(audio.sfxMuted ? 'lobby.sfxOff' : 'lobby.muteSfx');
 }
 updateMute();
-const skipBtn = h('button.btn.ghost.small', { onclick: () => ws.send({ t: 'next' }) }, t('game.skip'));
+const skipBtn = h('button.btn.ghost.small', { onclick: () => ws.send({ t: 'next' }) }, ...iconText(t('game.skip')));
 const abortBtn = confirmBtn('btn.red.small', t('game.abort'), () => ws.send({ t: 'abort' }));
 // pause: the game's timers stand still, the phones wait (real-time games can't be paused)
 const pauseBtn = h('button.btn.ghost.small', { onclick: () => ws.send({ t: state.room?.paused ? 'resume' : 'pause' }) });
@@ -158,8 +222,8 @@ skipBtn.classList.add('hidden');
 abortBtn.classList.add('hidden');
 pauseBtn.classList.add('hidden');
 const topbar = viewer
-  ? h('div.topbar', h('span.chip.viewer-chip', emojiImg('📺', 18), t('viewer.badge')), musicBtn, sfxBtn)
-  : h('div.topbar', pauseBtn, skipBtn, abortBtn, musicBtn, sfxBtn);
+  ? h('div.topbar', h('span.chip.viewer-chip', emojiImg('📺', 18), t('viewer.badge')), musicWrap, sfxBtn)
+  : h('div.topbar', pauseBtn, skipBtn, abortBtn, musicWrap, sfxBtn);
 document.body.append(topbar);
 
 // ------------------------------------------------------------- screens
@@ -198,7 +262,7 @@ async function render() {
   skipBtn.classList.toggle('hidden', paused || !(inGame || room.phase === 'podium'));
   abortBtn.classList.toggle('hidden', room.phase === 'lobby');
   pauseBtn.classList.toggle('hidden', !(inGame && room.pausable));
-  clear(pauseBtn).append(t(paused ? 'game.resume' : 'game.pause'));
+  clear(pauseBtn).append(...iconText(t(paused ? 'game.resume' : 'game.pause')));
   pauseBtn.classList.toggle('yellow', paused);
   pauseBtn.classList.toggle('ghost', !paused);
 
@@ -240,8 +304,9 @@ function mountStart(el: HTMLElement): HostScreen {
     { color: '#ff4f9a', pose: 'happy' }, { color: '#3ee0d0', pose: 'proud' },
     { color: '#ffd23f', pose: 'idle' }, { color: '#6fdc4a', pose: 'disappointed' }, { color: '#4a8cff', pose: 'sad' },
   ];
+  const tv = tvBuddy();
   el.append(
-    h('div.logo', t('app.name')),
+    wordmark('logo', tv.el),
     h('div.avatars-row', demo.map((d) => avatarEl(d, { pose: d.pose, scale: 5 }))),
     h('div.press.blink', t('start.press')),
     h('div.muted', t('start.hint')),
@@ -255,7 +320,7 @@ function mountStart(el: HTMLElement): HostScreen {
   };
   el.addEventListener('click', go);
   window.addEventListener('keydown', go);
-  return { destroy: () => window.removeEventListener('keydown', go) };
+  return { destroy: () => { window.removeEventListener('keydown', go); tv.destroy(); } };
 }
 
 function markStarted() {
@@ -286,9 +351,18 @@ function wake() {
 try { if (sessionStorage.getItem('pp_started') === '1') state.started = true; } catch { /* ignore */ }
 if (state.started) soundHint.classList.remove('hidden');
 
+/** The VIP's remote sets the music volume (0–100); zero mutes. */
+function onRemoteVolume(vol: number) {
+  audio.setMusicLevel(vol / 100);
+  if (audio.musicMuted !== (vol === 0)) audio.setMusicMuted(vol === 0);
+  updateMute();
+}
+
 function onRemote(cmd: string) {
   wake();
   if (cmd === 'music') {
+    // unmuting at volume zero would stay silent (as with the TV's own switch)
+    if (audio.musicMuted && audio.musicLevel === 0) audio.setMusicLevel(0.5);
     audio.setMusicMuted(!audio.musicMuted);
     updateMute();
   } else if (cmd === 'sfx') {
@@ -346,7 +420,9 @@ function onMessage(m: ServerToHost) {
       break;
     case 'remote':
       // the VIP's remote controls the TV's sound – a TV view keeps its own settings
-      if (!viewer) onRemote(m.cmd);
+      if (viewer) break;
+      if (m.cmd === 'musicVol') onRemoteVolume(m.vol);
+      else onRemote(m.cmd);
       break;
     case 'mod':
       moderator.say(m);

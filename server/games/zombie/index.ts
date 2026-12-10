@@ -384,6 +384,7 @@ class Zombie extends RoundGame<ZombieTypes, ZombieSettings> {
 
 const zombie: GameDef<ZombieSettings, ZombieTypes> = {
   id: 'zombie',
+  order: 230,
   beta: true,
   icon: '🧟',
   pausable: false,

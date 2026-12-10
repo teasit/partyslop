@@ -12,7 +12,7 @@ the lobby chooses free-for-all or two teams; in free-for-all `ctx.teams()` is `[
 |------|-|
 | [`shared/games/memory.ts`](../../../shared/games/memory.ts) | contract: `MemoryBoard` (cards, turn, scores), `MemoryCard`, `MemoryMode` (`ffa` / `teams`) |
 | [`server/games/memory/index.ts`](../../../server/games/memory/index.ts) | `Memory`, `SYMBOLS`, `makeDeck` |
-| [`client/games/memory/`](../../../client/games/memory/) | `board.ts` (card grid, shared by TV and phone), `host.ts`, `player.ts` |
+| [`client/games/memory/`](../../../client/games/memory/) | `board.ts` (card grid, shared by TV and phone – one aspect, so both show the same columns), `host.ts`, `player.ts` (`landscapeOnly`: the phone is played sideways) |
 
 ## Flow
 
@@ -28,7 +28,8 @@ intro (12 s) → turn → flip → flip ─┬─ pair → same player/team agai
   (`mayFlip`: the player at turn, or any member of the team at turn).
 - `nextTurn()` moves to the next player, or the next team; players/teams without anybody online
   are skipped.
-- `armTimer()` – `turnTime` per card; a timeout passes the turn on. "Weiter" on the TV ends the
+- `armTimer()` – `turnTime` per card; a timeout passes the turn on (host event `timeout`: the TV
+  sounds sad – a wrong pair (`miss`) stays silent, a pair (`match`) plays the coin). "Weiter" on the TV ends the
   intro / the miss display or passes the turn on (`onHost`).
 
 ## Rules in code

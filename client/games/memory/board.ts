@@ -10,11 +10,15 @@ export interface Board {
 }
 
 /**
- * The card grid (TV and phone). Card elements are kept between updates so flips can animate.
- * `aspect` is width/height of the space the board should fill (TV wide, phone tall).
+ * Width/height of the space the board is laid out for. One value for TV and phone: the phone
+ * shows the very same grid (same columns, same card positions) – it is played sideways
+ * (landscapeOnly) so nobody has to translate between two layouts.
  */
-export function memoryBoard(api: BaseApi, n: number, { aspect, size, onFlip = null }: { aspect: number; size: number; onFlip?: ((i: number) => void) | null }): Board {
-  const cols = Math.max(2, Math.min(n, Math.ceil(Math.sqrt(n * aspect))));
+const ASPECT = 2.1;
+
+/** The card grid (TV and phone). Card elements are kept between updates so flips can animate. */
+export function memoryBoard(api: BaseApi, n: number, { size, onFlip = null }: { size: number; onFlip?: ((i: number) => void) | null }): Board {
+  const cols = Math.max(2, Math.min(n, Math.ceil(Math.sqrt(n * ASPECT))));
   const rows = Math.ceil(n / cols);
   const el = h('div.mm-board', { style: { '--cols': String(cols), '--rows': String(rows) } });
   let active = false;
@@ -38,7 +42,7 @@ export function memoryBoard(api: BaseApi, n: number, { aspect, size, onFlip = nu
         shown[i] = sig;
         c.className = `mm-card ${card.state}`;
         const face = clear(c.firstElementChild as HTMLElement);
-        if (card.sym) face.append(api.emojiImg(card.sym, size));
+        if (card.sym) face.append(api.rawEmojiImg(card.sym, size));
         // found pairs carry the color of the finder's team (or the finder)
         const team = card.by ? teams.find((tm) => tm.members.includes(card.by!)) : null;
         c.style.setProperty('--by', team?.color || (card.by ? api.player(card.by).color || '' : ''));

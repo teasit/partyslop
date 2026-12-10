@@ -2,10 +2,16 @@
   "_locale": "de-DE",
   "_language": "Deutsch",
   "app": {
-    "name": "PARTY SLOP",
-    "tagline": "Minispiele für Wohnzimmer-Helden"
+    "name": "PARTYSLOP",
+    "tagline": "Minispiele für den Fernseher"
   },
   "common": {
+    "landscape": {
+      "title": "Handy quer halten!",
+      "text": "Dieses Spiel geht nur im Querformat – dann sieht dein Handy genauso aus wie der Fernseher. Ist die Bildschirmdrehung gesperrt, entsperre sie kurz.",
+      "button": "Vollbild & quer",
+      "soon": "Gespielt wird mit dem Handy quer"
+    },
     "ok": "OK",
     "cancel": "Abbrechen",
     "save": "Speichern",
@@ -68,9 +74,7 @@
     "questions": "{n} Fragen",
     "fileErrors": "{n} fehlerhafte Zeilen",
     "muteSfx": "Soundeffekte an/aus",
-    "muteMusic": "Musik an/aus",
     "sfxOff": "Soundeffekte sind aus – klicken zum Einschalten",
-    "musicOff": "Musik ist aus – klicken zum Einschalten",
     "teamCount": "{n} Teams",
     "modeFfa": "Jeder gegen jeden",
     "modeTeams": "In Teams",
@@ -250,11 +254,11 @@
     "picture": "Gesicht",
     "selfie": "Selfie",
     "uploadPicture": "Bild hochladen",
+    "gallery": "Galerie",
     "noPicture": "Keins",
     "taken": "Dieses Profil ist gerade belegt.",
     "inLobby": "Du bist drin!",
     "waitHost": "Warte, bis der Host ein Spiel startet…",
-    "playersOnline": "{n} Spieler online",
     "spectate": "Das Spiel läuft schon. Du bist beim nächsten Mal dabei!",
     "switchProfile": "Profil wechseln",
     "stats": "Statistiken",
@@ -275,6 +279,14 @@
     "badPin": "PIN falsch.",
     "pinLocked": "Zu viele falsche Versuche – bitte in {min} Min. noch einmal probieren.",
     "vipOnly": "Dieses Profil ist ein VIP-Profil und mit einer PIN geschützt.",
+    "changePin": "PIN ändern",
+    "currentPin": "Aktuelle PIN",
+    "newPin": "Neue PIN",
+    "newPinAgain": "Neue PIN wiederholen",
+    "savePin": "PIN speichern",
+    "pinFormat": "Die PIN muss 4 bis 8 Ziffern haben.",
+    "pinMismatch": "Die neuen PINs stimmen nicht überein.",
+    "pinChanged": "PIN geändert.",
     "pickTeam": "Wähle dein Team",
     "watchOnly": "Nur zuschauen",
     "playAgain": "Doch mitspielen",
@@ -623,11 +635,35 @@
       }
     }
   },
+  "music": {
+    "title": "Musik",
+    "titleOff": "Musik ist aus",
+    "nowPlaying": "Läuft gerade",
+    "nothing": "Gerade keine Musik",
+    "volume": "Musiklautstärke",
+    "mute": "Musik stummschalten",
+    "unmute": "Musik einschalten",
+    "tracks": {
+      "lobby": "Party-Lobby",
+      "sunny": "Sonnenseite",
+      "groove": "Pixel-Groove",
+      "chase": "Die Verfolgung",
+      "dreamy": "Tagtraum",
+      "boogie": "Boogie-Bits",
+      "think": "Denkpause",
+      "ponder": "Grübeln",
+      "tiptoe": "Auf Zehenspitzen",
+      "casino": "Glückschips",
+      "victory": "Ehrenrunde",
+      "tension": "Hochspannung",
+      "beatDusty": "Staubiger Beat",
+      "beatStreet": "Straßen-Beat"
+    }
+  },
   "viewer": {
     "badge": "TV-Ansicht",
     "toStart": "Zur Startseite",
     "open": "Nur zuschauen (TV-Bild)",
-    "hint": "Zeigt das TV-Bild auf diesem Gerät – zum Mitschauen ohne Discord-Stream. Mitspielen geht weiter mit dem Handy.",
-    "link": "TV-Bild auf einem anderen Gerät (PC, Tablet): {url}"
+    "hint": "Zeigt das TV-Bild auf diesem Gerät – zum Mitschauen ohne Discord-Stream. Mitspielen geht weiter mit dem Handy."
   }
 }

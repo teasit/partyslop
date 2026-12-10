@@ -128,7 +128,11 @@ class Memory extends RoundGame<MemoryTypes, MemorySettings> {
   /** Nobody flipped a card in time → the turn passes on. */
   armTimer() {
     this.endsAt = Date.now() + this.s.turnTime * 1000;
-    this.after(this.s.turnTime * 1000, () => this.timeout());
+    this.after(this.s.turnTime * 1000, () => {
+      // the player at turn let the time run out (not: left the game) – the TV sounds sad
+      if (this.phase === 'play') this.ctx.hostEvent({ e: 'timeout' });
+      this.timeout();
+    });
   }
 
   timeout() {
@@ -281,8 +285,7 @@ class Memory extends RoundGame<MemoryTypes, MemorySettings> {
 
 const memory: GameDef<MemorySettings, MemoryTypes> = {
   id: 'memory',
-  /** BETA: only in :beta images (or with BETA_GAMES=1), marked with a badge */
-  beta: true,
+  order: 140,
   icon: '🃏',
   minPlayers: 1,
   maxPlayers: 16,

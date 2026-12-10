@@ -8,6 +8,8 @@ import fs from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
 import { BUILTIN_ITEMS, SLOTS, FACE_EMOTIONS, ITEM_PRICE, RARE_PRICE, TIERS, TIER_PRICE, isAnimated } from '../shared/items.ts';
+import { tvFavicon, tvFrame, tvSvg, TV_FRAMES, TV_PALETTE } from '../shared/tvbuddy.ts';
+import { socialPreviewSvg, SVG_FILE } from '../scripts/social-preview.ts';
 import { parseEmojiEmote, imageEmoteEmotion, imageEmoteName } from '../server/emotes.ts';
 
 let srv;
@@ -85,6 +87,19 @@ test('VIP profiles: hidden, PIN login, remote control', { timeout: 30_000 }, asy
   await host.wait((m) => m.t === 'remote' && m.cmd === 'wake', 3000, 'wake');
   vera.ws.send({ t: 'vip', cmd: { t: 'music' } });
   await host.wait((m) => m.t === 'remote' && m.cmd === 'music', 3000, 'music toggle');
+  // the music volume slider: clamped and forwarded to the TV – only from VIP phones
+  nils.ws.send({ t: 'vip', cmd: { t: 'musicVol', vol: 10 } });
+  vera.ws.send({ t: 'vip', cmd: { t: 'musicVol', vol: 140 } });
+  const mv = await host.wait((m) => m.t === 'remote' && m.cmd === 'musicVol', 3000, 'music volume');
+  assert.equal(mv.vol, 100, 'clamped, and nils\' command was dropped');
+  // the TV reports its music: the VIP remote shows volume and track, normal phones get nothing
+  host.send({ t: 'audio', music: { vol: 40, muted: false, track: 'sunny' } });
+  const vm = await vera.ws.wait((m) => m.t === 'room' && m.vip?.music, 3000, 'music state on the remote');
+  assert.deepEqual(vm.vip.music, { vol: 40, muted: false, track: 'sunny' });
+  // a VIP phone can't fake the TV's report
+  vera.ws.send({ t: 'vip', cmd: { t: 'audio', music: { vol: 1, muted: true, track: 'x' } } });
+  await new Promise((res) => setTimeout(res, 200));
+  assert.ok(!vera.ws.msgs.some((m) => m.t === 'room' && m.vip?.music?.track === 'x'), 'not taken from a phone');
   vera.ws.send({ t: 'vip', cmd: { t: 'settings', gameId: 'quiz' } });
   const s = await vera.ws.wait((m) => m.t === 'settings' && m.gameId === 'quiz', 3000, 'settings on phone');
   const sets = s.schema.find((f) => f.key === 'sets').options.map((o) => o.value);
@@ -153,6 +168,18 @@ test('VIP profiles: hidden, PIN login, remote control', { timeout: 30_000 }, asy
   assert.equal(ok.status, 200);
   assert.equal(ok.json.profile.id, vera.pid);
   assert.equal(ok.json.profile.vip, true);
+  // the VIP changes the own PIN: needs the current one and a valid new one
+  const changePin = (body: unknown, cookie = dev) => req('POST', `${srv.P}/api/profile/pin`, { cookie, body });
+  assert.equal((await changePin({ current: '1111', pin: '8642' })).status, 403, 'wrong current PIN');
+  assert.equal((await changePin({ current: '2468', pin: '12' })).json.error, 'bad_new_pin');
+  assert.equal((await changePin({ current: '2468', pin: '86420' })).status, 200);
+  assert.equal((await changePin({ current: '1', pin: '1234' }, nils.cookie)).status, 403, 'only VIPs');
+  const dev2 = await newDevice(srv, room.code);
+  assert.equal((await req('POST', `${srv.P}/api/profile/vip`, { cookie: dev2, body: { id: vera.pid, pin: '2468' } })).status, 403, 'old PIN gone');
+  assert.equal((await req('POST', `${srv.P}/api/profile/vip`, { cookie: dev2, body: { id: vera.pid, pin: '86420' } })).status, 200, 'new PIN works');
+  // the admin can still reset it
+  assert.equal((await setVip(srv, vera.pid, '2468')).status, 200);
+  assert.equal((await req('POST', `${srv.P}/api/profile/vip`, { cookie: dev, body: { id: vera.pid, pin: '2468' } })).status, 200, 'admin reset');
   // removing VIP makes the profile normal again
   assert.equal((await setVip(srv, vera.pid, null)).status, 200);
   await host.wait((m) => m.t === 'room' && m.players.every((p) => !p.vip), 3000, 'vip removed');
@@ -229,6 +256,20 @@ test('web app manifest: linked from the pages, served, icons exist', async () =>
     if (icon.type !== 'image/png') continue;
     const meta = await sharp(Buffer.from(await img.arrayBuffer())).metadata();
     assert.equal(`${meta.width}x${meta.height}`, icon.sizes, icon.src);
+  }
+});
+
+test('social preview: docs/partyslop.svg is up to date (branding, tagline, game count)', () => {
+  assert.equal(fs.readFileSync(SVG_FILE, 'utf8'), socialPreviewSvg(), 'stale docs/partyslop.svg: run node scripts/social-preview.ts');
+});
+
+test('TV buddy logo: favicon.svg is up to date, every frame uses the palette', () => {
+  const file = path.join(import.meta.dirname, '..', 'public/img/favicon.svg');
+  assert.equal(fs.readFileSync(file, 'utf8'), tvSvg(tvFavicon()), 'stale favicon.svg: run node scripts/app-icons.ts');
+  for (let t = 0; t < TV_FRAMES; t++) {
+    const g = tvFrame(t);
+    assert.equal(g.px.length, 32 * 32);
+    for (const c of g.px) assert.ok(c === '' || c in TV_PALETTE, `frame ${t}: colour ${c}`);
   }
 });
 
