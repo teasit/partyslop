@@ -1,0 +1,133 @@
+{
+  "name": "Panzerschlacht",
+  "tagline": "Zielen, Wind lesen, Feuer frei – alle schießen gleichzeitig!",
+  "label": "{n} Punkte",
+  "settings": {
+    "rounds": "Runden",
+    "aimTime": "Zeit zum Zielen",
+    "maxTurns": "Züge pro Runde",
+    "wind": "Wind",
+    "weapons": "Spezialwaffen",
+    "crates": "Nachschubkisten (abschießen = Extra)",
+    "how": "Jeder Zug: Alle zielen gleichzeitig auf dem Handy – Winkel und Kraft (auf der Karte ziehen oder mit − / +), Waffe wählen, ein Stück fahren, FEUER! Dann fliegen alle Schüsse auf einmal über den Fernseher."
+  },
+  "wind": {
+    "off": "Windstill",
+    "calm": "Leichte Brise",
+    "normal": "Normal",
+    "storm": "Sturm"
+  },
+  "weapon": {
+    "shell": "Granate",
+    "triple": "Dreierpack",
+    "bouncer": "Flummi",
+    "cluster": "Streubombe",
+    "bomblet": "Splitter",
+    "roller": "Walze",
+    "dirt": "Erdklumpen",
+    "nuke": "Großer Knall",
+    "repair": "Reparatur"
+  },
+  "weaponDesc": {
+    "shell": "Die normale Granate – unbegrenzt.",
+    "triple": "Drei Granaten fächerförmig auf einmal.",
+    "bouncer": "Springt dreimal über den Boden, bevor sie explodiert.",
+    "cluster": "Platzt oben im Bogen in fünf kleine Bomben.",
+    "roller": "Rollt nach der Landung bergab weiter, bis sie an einen Hang oder Panzer stößt.",
+    "dirt": "Baut einen Erdhügel – als Deckung oder um jemanden einzubuddeln.",
+    "nuke": "Riesige Explosion. Einmal pro Runde."
+  },
+  "intro": {
+    "rule1": "Jeder Zug: Alle zielen gleichzeitig auf dem Handy – Winkel, Kraft, Waffe.",
+    "rule2": "FEUER! sperrt deinen Schuss. Wenn alle bereit sind (oder die Zeit um ist), fliegen alle Schüsse auf einmal.",
+    "rule3": "Achte auf den Wind! Explosionen reißen Krater – wer drauf steht, rutscht mit.",
+    "rule4": "Punkte für Schaden, Abschüsse und den Rundensieg. Wer zuletzt fährt, gewinnt die Runde.",
+    "rule5": "Schieß die Nachschubkisten ab: Extrawaffen oder Reparatur.",
+    "mode": "{rounds} Runden",
+    "windOff": "ohne Wind",
+    "storm": "Sturm!"
+  },
+  "board": {
+    "round": "Runde {n}/{total}",
+    "turn": "Zug {n}/{total}",
+    "wind": "Wind",
+    "noWind": "Windstill",
+    "aim": "Zielen!",
+    "fire": "FEUER!",
+    "ready": "bereit",
+    "wins": "{name} gewinnt die Runde!",
+    "teamWins": "Team {name} gewinnt die Runde!",
+    "draw": "Unentschieden!",
+    "nobody": "Alle zerstört!",
+    "watching": "Schauen zu",
+    "direct": "VOLLTREFFER!",
+    "crate": "Nachschub!",
+    "lastTurn": "Letzter Zug!"
+  },
+  "break": {
+    "title": "Runde {n} vorbei",
+    "end": "Das war die letzte Runde!",
+    "next": "Gleich geht's weiter – neues Schlachtfeld!",
+    "place": "{n}.",
+    "kills": "{n} Abschüsse",
+    "dmg": "{n} Schaden",
+    "won": "Sieg"
+  },
+  "player": {
+    "angle": "Winkel",
+    "power": "Kraft",
+    "fire": "FEUER!",
+    "locked": "Schuss gesperrt – warte auf die anderen …",
+    "drive": "Fahren",
+    "fuel": "Sprit",
+    "hint": "Auf der Karte ziehen zum Zielen",
+    "watchTv": "Schüsse fliegen – schau auf den Fernseher!",
+    "destroyed": "Dein Panzer ist zerstört.",
+    "destroyedBy": "{name} hat dich erwischt!",
+    "destroyedSelf": "Eigentor! Deine eigene Granate …",
+    "won": "Runde gewonnen! 🏆",
+    "lost": "Runde vorbei.",
+    "dealt": "{n} Schaden ausgeteilt",
+    "taken": "{n} Schaden kassiert",
+    "kill": "Abschuss: {name}!",
+    "miss": "Daneben …",
+    "gift": "Nachschub: {name}",
+    "keys": "Tastatur: ←/→ Winkel, ↑/↓ Kraft, A/D fahren, Q/E Waffe, Leertaste = Feuer",
+    "turn": "Zug {n}/{total}",
+    "watchLate": "Du steigst in der nächsten Runde ein – schau so lange auf den Fernseher!",
+    "place": "{n}. Platz",
+    "pts": "+{n} Punkte",
+    "total": "Gesamt: {n} Punkte (Platz {rank})",
+    "end": "Gleich kommt die Siegerehrung!",
+    "stats": "{dmg} Schaden · {kills} Abschüsse"
+  },
+  "stats": {
+    "played": "Panzerschlacht gespielt",
+    "won": "Panzerschlacht gewonnen",
+    "wins": "Runden gewonnen",
+    "kills": "Panzer abgeschossen",
+    "damage": "Schaden ausgeteilt"
+  },
+  "ach": {
+    "bullseye": {
+      "name": "Volltreffer",
+      "desc": "Einen gegnerischen Panzer direkt getroffen."
+    },
+    "double": {
+      "name": "Zwei auf einen Streich",
+      "desc": "Mit einer Explosion zwei Gegner getroffen."
+    },
+    "longshot": {
+      "name": "Fernschuss",
+      "desc": "Einen Panzer quer über das halbe Schlachtfeld abgeschossen."
+    },
+    "untouched": {
+      "name": "Ohne Kratzer",
+      "desc": "Eine Runde gegen mindestens zwei andere ohne einen einzigen Schaden gewonnen."
+    },
+    "oops": {
+      "name": "Eigentor",
+      "desc": "Den eigenen Panzer abgeschossen."
+    }
+  }
+}
