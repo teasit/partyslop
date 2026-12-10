@@ -16,7 +16,7 @@ import type { AchievementDef } from './achievements.ts';
 import type { DrawOp } from '../shared/draw-core.ts';
 import type { ContentReport } from './report.ts';
 import type { ContentTrack } from './tracking.ts';
-import type { Build, FaceEmotion, Slot } from '../shared/items.ts';
+import type { Build, FaceEmotion, Skin, Slot } from '../shared/items.ts';
 import type { AdminDiscord, GameNeed, GamePart, HostMsg, ModeratorPrefs, PublicProfile, RankingInput, SchemaField, Settings, Team, TeamRule } from '../shared/protocol.ts';
 import type { ModeratorService } from './moderator/index.ts';
 import type { StoredUsage } from './moderator/usage.ts';
@@ -44,6 +44,8 @@ export interface Profile {
   equip?: Partial<Record<Slot, string>>;
   title?: string;
   build?: Build;
+  /** head skin instead of the pixel face (bots: robot) */
+  skin?: Skin;
   /** glasses moved up (−) or down (+) by this many art pixels (GLASSES_Y_MAX) */
   glassesY?: number;
   /** VIP profiles are protected by a PIN */
@@ -57,6 +59,8 @@ export interface Profile {
   arcade?: Partial<Record<string, number>>;
   /** guest profile: only lives in memory for one lobby (Room.guests), gone when the lobby closes */
   guest?: boolean;
+  /** what the AI moderator saw on the profile picture (`v`: the picture version it describes) */
+  moderatorLook?: { v: number; text: string };
   /** VIPs: how the AI moderator of their lobbies behaves (server/moderator/) */
   moderator?: ModeratorPrefs;
   /** VIPs: the admin limited their lobbies to SFW (no 18+ switch, see Room.sfw) */
@@ -311,6 +315,8 @@ export interface GameDef<S = any, G = any> {
   needs?: GameNeed[];
   /** false: the host can't pause it (real-time games: music, physics, live movement) */
   pausable?: boolean;
+  /** ms between two emotes of a player while this game runs (e.g. emotes shown over the players' heads) */
+  emoteCooldown?: number;
   /**
    * Still being tested: only offered in the beta channel (`:beta` image, dev checkouts) or with
    * BETA_GAMES=1, and marked with a BETA badge in the game selection.

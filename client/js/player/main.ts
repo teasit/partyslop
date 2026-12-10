@@ -1,7 +1,7 @@
 import { h, clear, toast } from '../common/dom.js';
 import { loadI18n, t, fmt, points } from '../common/i18n.js';
 import { connect, serverNow } from '../common/ws.js';
-import { avatarEl, faceEl, emojiImg, emoteImg, refreshChangedPlayers } from '../common/pixel.js';
+import { avatarEl, faceEl, emojiImg, gameIcon, emoteImg, refreshChangedPlayers } from '../common/pixel.js';
 import { cutoutEditor } from './editor.js';
 import { createRemote } from './remote.js';
 import { createReporter } from './report.js';
@@ -347,7 +347,7 @@ async function showDemoPicker() {
   const r = await call('GET', '/api/demo');
   const list = h('div.demo-list');
   for (const g of (r.games || []) as DemoGame[]) {
-    list.append(h('button.card.demo-game', { onclick: () => openDemo(g) }, emojiImg(g.icon, 36),
+    list.append(h('button.card.demo-game', { onclick: () => openDemo(g) }, gameIcon(g.id, 36, g.icon),
       h('div.grow', h('div.demo-gname', g.name), h('div.muted.demo-gtag', g.tagline))));
   }
   if (!r.games?.length) list.append(h('div.muted', t('demo.off')));
@@ -637,7 +637,7 @@ async function openProfileSheet() {
   for (const l of d.stats) {
     if (l.game && l.game !== lastGame) {
       lastGame = l.game;
-      statsEl.append(h('div.stat-game', emojiImg(l.icon || '', 18), ` ${l.game}`));
+      statsEl.append(h('div.stat-game', l.gameId ? gameIcon(l.gameId, 18, l.icon) : emojiImg(l.icon || '', 18), ` ${l.game}`));
     }
     statsEl.append(h('div', l.label), h('div.v', fmt(l.value)));
   }
@@ -787,6 +787,12 @@ function onMessage(m: ServerToPlayer) {
     case 'gameEvent':
       current.inst?.onEvent?.(m.data);
       break;
+    case 'pong': {
+      const done = pings.get(m.n);
+      pings.delete(m.n);
+      done?.(0);
+      break;
+    }
     case 'settings':
       remote.onSettings(m);
       break;
@@ -842,10 +848,31 @@ const gameApi: PlayerApi = {
   serverNow,
   vibrate,
   attention: (a) => attention.set(a),
+  ping,
+  emotes: () => state.emotes,
+  emote: (id) => state.ws?.send({ t: 'emote', id }),
+  emoteImg,
   avatarEl,
   faceEl,
   emojiImg,
+  gameIcon,
 };
+
+/** pings waiting for their pong: n → resolve */
+const pings = new Map<number, (ms: number) => void>();
+let pingN = 0;
+function ping(): Promise<number> {
+  const n = ++pingN;
+  const at = performance.now();
+  return new Promise((resolve, reject) => {
+    if (!state.ws) return reject(new Error('offline'));
+    pings.set(n, () => resolve(performance.now() - at));
+    setTimeout(() => {
+      if (pings.delete(n)) reject(new Error('lost'));
+    }, 5000);
+    state.ws.send({ t: 'ping', n });
+  });
+}
 
 function mountView(key: string, factory: (el: HTMLElement) => Screen | void): Screen {
   if (current.key === key && current.inst) return current.inst;

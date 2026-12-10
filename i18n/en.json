@@ -6,6 +6,12 @@
     "tagline": "Minigames for living-room heroes"
   },
   "common": {
+    "landscape": {
+      "title": "Turn your phone sideways!",
+      "text": "This game only works in landscape – then your phone looks just like the TV. If screen rotation is locked, unlock it for now.",
+      "button": "Full screen & sideways",
+      "soon": "This game is played with your phone sideways"
+    },
     "ok": "OK",
     "cancel": "Cancel",
     "save": "Save",
@@ -449,7 +455,7 @@
     "chickens": {
       "name": "Chicken Scare",
       "tagline": "Shoot the chickens out of the night sky – 60 seconds, six shots.",
-      "help": "Tap the chickens. The smaller, the more points! Tap at the bottom to reload.",
+      "help": "Tap the chickens. The smaller, the more points! Red button at the bottom = reload.",
       "start": "Tap to start",
       "reload": "Reload!",
       "reloadShort": "LOAD",

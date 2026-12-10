@@ -5,7 +5,7 @@
  * Game specific data (the `data` of game views and events) is described per game in
  * shared/games/<id>.ts.
  */
-import type { Build, Emotion, FaceEmotion, Item, Pose, Slot } from './items.ts';
+import type { Build, Emotion, FaceEmotion, Item, Pose, Skin, Slot } from './items.ts';
 
 export type Phase = 'lobby' | 'game' | 'podium' | 'stats';
 
@@ -29,6 +29,8 @@ export interface PublicProfile {
   equip: Partial<Record<Slot, string>>;
   title: Title | null;
   build: Build;
+  /** head skin instead of the pixel face (only when set; bots: robot) */
+  skin?: Skin;
   /** glasses moved up (−) or down (+), art pixels (only when not 0) */
   glassesY?: number;
   vip: boolean;
@@ -207,6 +209,8 @@ export interface StatLine {
   label: string;
   value: number;
   game?: string;
+  /** id of the game, for its icon (absent for the arcade) */
+  gameId?: string;
   icon?: string;
 }
 
@@ -526,7 +530,9 @@ export interface PlayerRoomMsg {
   /** the running game is paused by the host */
   paused: boolean;
   /** VIP phones: what the TV lobby shows (remote control) */
-  vip?: { code: string; games: GameInfo[]; canAgain: boolean; canReport: boolean; discord?: { hidden: boolean }; newProfiles: boolean; pausable: boolean; sfw: boolean; sfwLocked: boolean };
+  vip?: { code: string; games: GameInfo[]; canAgain: boolean; canReport: boolean; discord?: { hidden: boolean }; newProfiles: boolean; pausable: boolean; sfw: boolean; sfwLocked: boolean;
+    /** only the lobby owner's phone: the AI moderator settings (same as the TV's 🎙️ modal) */
+    moderator?: ModeratorInfo };
 }
 
 export interface GameEventMsg<D = unknown> {
@@ -585,6 +591,8 @@ export type ServerToPlayer = Stamped<
   | ErrorMsg
   | AchievementMsg
   | GameEventMsg
+  /** the answer to a ping (round trip time, see client/js/common/ping.ts) */
+  | { t: 'pong'; n: number }
 >;
 
 // ------------------------------------------------------------------ messages: clients → server
@@ -620,6 +628,8 @@ export type HostToServer =
 
 export type PlayerToServer =
   | { t: 'hb'; v: boolean }
+  /** measures the round trip: answered at once with { t: 'pong', n } */
+  | { t: 'ping'; n: number }
   | { t: 'emote'; id: string }
   | { t: 'team'; team: number }
   | { t: 'watch'; on: boolean }

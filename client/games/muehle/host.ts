@@ -1,6 +1,6 @@
 import { h, clear, append } from '/js/common/dom.js';
 import { useCss, screenRouter, hostIntro, timerBar, type TimerBar } from '/js/common/ui.js';
-import { boardEl, handEl } from './board.js';
+import { boardEl, handEl, moveClock } from './board.js';
 import { QUIET_LIMIT } from '/shared/games/muehle.js';
 import type { GamePart } from '/shared/protocol.js';
 import type { HostApi, BaseApi } from '/js/common/api.js';
@@ -22,7 +22,7 @@ function intro(root: HTMLElement, d: V<'intro'>, api: Api) {
   const { t, faceEl } = api;
   const rules = [1, 2, 3, 4].map((n) => t(`muehle.intro.rule${n}`));
   if (d.flying) rules.push(t('muehle.intro.flying'));
-  const r = hostIntro(root, api, { game: 'muehle', icon: '⚪', endsAt: d.endsAt, rules, info: null });
+  const r = hostIntro(root, api, { game: 'muehle', endsAt: d.endsAt, rules, info: null });
   const vs = (pid: string, side: Side) => h(`div.mh-vs-p.${side ? 'black' : 'white'}`, faceEl(api.player(pid), 36), h('span', api.player(pid).name));
   root.querySelector('.g-intro .rules')?.after(h('div.mh-pairs',
     d.pairs.map(([w, b]) => h('div.panel.mh-pair.slide-up', vs(w, 0), h('span.mh-vs', 'vs'), vs(b, 1))),
@@ -59,6 +59,7 @@ function play(root: HTMLElement, d: V<'play'>, api: Api) {
   root.append(head, grid);
 
   // one panel per board, rebuilt on every update (cheap: 24 points)
+  const clock = moveClock();
   const panels = d.boards.map(() => {
     const bar = timerBar({ onSecond: (s) => { if (s <= 5 && s > 0) audio.tick(s <= 3); } });
     const left = h('div.mh-side');
@@ -95,7 +96,7 @@ function play(root: HTMLElement, d: V<'play'>, api: Api) {
       P.el.dataset.turn = b.result ? '' : String(b.turn);
       append(clear(P.left), sideEl(b, 0));
       append(clear(P.right), sideEl(b, 1));
-      clear(P.center).append(boardEl(b));
+      clear(P.center).append(boardEl(b, { clock }));
       const res = resultText(api, b);
       clear(P.status);
       if (res) P.status.append(h('div.mh-result.pop-in', res.head), h('div.muted', res.reason));

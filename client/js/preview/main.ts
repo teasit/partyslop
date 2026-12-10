@@ -2,7 +2,7 @@ import { h, clear } from '../common/dom.js';
 import { loadI18n, t, fmt, points } from '../common/i18n.js';
 import { serverNow } from '../common/ws.js';
 import { audio } from '../common/audio.js';
-import { avatarEl, faceEl, emojiImg, crownEl, chipStack } from '../common/pixel.js';
+import { avatarEl, faceEl, emojiImg, gameIcon, crownEl, chipStack } from '../common/pixel.js';
 import { unknownPlayer, type HostApi, type HostModule } from '../common/api.js';
 import { fakePlayers, type Fixture, type Fixtures, type PreviewCtx } from './fixture.js';
 import type { RoomPlayer } from '/shared/protocol.js';
@@ -22,7 +22,7 @@ import type { RoomPlayer } from '/shared/protocol.js';
  */
 
 /** Games with client/games/<id>/fixtures.ts. */
-export const PREVIEW_GAMES = ['poker', 'rap'];
+export const PREVIEW_GAMES = ['poker', 'rap', 'blast'];
 
 declare global {
   interface Window {
@@ -57,6 +57,7 @@ const api: HostApi = {
   avatarEl,
   faceEl,
   emojiImg,
+  gameIcon,
   crownEl,
   chipStack,
 };
@@ -105,6 +106,8 @@ async function show(gameId: string) {
     screen.update(v);
   }
   for (const e of f.events?.(ctx) || []) screen.onEvent?.(e);
+  if (f.emotes) await frames(2);
+  for (const { pid, emote } of f.emotes?.(ctx) || []) screen.onEmote?.(pid, emote);
 }
 
 const frames = (n: number) => new Promise<void>((r) => {

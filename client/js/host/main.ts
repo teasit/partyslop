@@ -2,7 +2,7 @@ import { h, clear, toast } from '../common/dom.js';
 import { loadI18n, t, fmt, points } from '../common/i18n.js';
 import { connect, serverNow } from '../common/ws.js';
 import { audio } from '../common/audio.js';
-import { avatarEl, faceEl, emojiImg, emoteImg, crownEl, chipStack, reactAvatars, refreshChangedPlayers, type Pose } from '../common/pixel.js';
+import { avatarEl, faceEl, emojiImg, gameIcon, emoteImg, crownEl, chipStack, reactAvatars, refreshChangedPlayers, type Pose } from '../common/pixel.js';
 import { mountLobby } from './lobby.js';
 import { createModerator } from './moderator.js';
 import { mountPodium, mountStats } from './results.js';
@@ -16,6 +16,7 @@ export interface HostScreen {
   onEvent?(e: unknown): void;
   destroy?(): void;
   reactions?: boolean;
+  onEmote?(pid: string, emote: Emote): boolean;
   onSettings?(m: { gameId: string; schema: SchemaField[]; values: Settings | null }): void;
   onSettingsChanged?(gameId: string): void;
 }
@@ -144,6 +145,7 @@ const api: HostApi = {
   avatarEl,
   faceEl,
   emojiImg,
+  gameIcon,
   crownEl,
   chipStack,
 };
@@ -378,7 +380,13 @@ function onMessage(m: ServerToHost) {
 const emoteLayer = document.getElementById('emote-layer')!;
 function spawnEmote({ id, pid }: { id: string; pid: string }) {
   const e = state.emotes.get(id);
-  if (!e || emoteLayer.childElementCount > 80) return;
+  if (!e) return;
+  // the game shows it itself (e.g. over the player's head)
+  if (current.inst?.onEmote?.(pid, e)) {
+    if (state.started) audio.pop();
+    return;
+  }
+  if (emoteLayer.childElementCount > 80) return;
   const el = h('div.emote-fly', {
     style: { left: `${3 + Math.random() * 90}vw`, '--dur': `${3 + Math.random() * 1.4}s` },
   }, h('div.emote-sway', { style: { animationDelay: `${-Math.random()}s` } }, emoteImg(e, 64)));

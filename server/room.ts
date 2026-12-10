@@ -9,7 +9,8 @@ import { CORE_ACHIEVEMENTS, missingCoreAchievements } from './achievements.ts';
 import { ARCADE_GAMES } from './arcade.ts';
 import { issueUrl, isReportKind, type ContentReport } from './report.ts';
 import { LobbyBots } from './lobbybots.ts';
-import { RoomModerator, normalizePrefs, DEFAULT_PREFS } from './moderator/index.ts';
+import { RoomModerator, normalizePrefs, DEFAULT_PREFS, type ModPlayer } from './moderator/index.ts';
+import type { Slot } from '../shared/items.ts';
 
 const MOTION_STATES: MotionState[] = ['ok', 'none', 'ask', 'denied', 'insecure', 'unknown'];
 import { ContentTrack } from './tracking.ts';
@@ -20,7 +21,7 @@ import type { LobbySnapshot } from './discord/card.ts';
 import type { Deps, GameCtx, GameDef, GameInstance, ModEvent, PlayerSocket, Profile, Socket } from './types.ts';
 import type {
   AchievementInfo, GameInfo, HostRoomMsg, HostToServer, HostView, Phase, PlayerRoomMsg, PlayerToServer,
-  MotionState, PlayerView, ProfileDetails, PublicProfile, RankEntry, RankingInput, RoomPlayer, SchemaField, ServerToHost, ServerToPlayer,
+  ModeratorInfo, MotionState, PlayerView, ProfileDetails, PublicProfile, RankEntry, RankingInput, RoomPlayer, SchemaField, ServerToHost, ServerToPlayer,
   Settings, StatLine, StatsCard, Team, TeamsInfo,
 } from '../shared/protocol.ts';
 
@@ -33,6 +34,8 @@ const IN_DOCKER = fs.existsSync('/.dockerenv');
 
 /** Host commands a VIP may send from their phone. */
 const VIP_COMMANDS = new Set<string>(['settings', 'select', 'start', 'again', 'next', 'pause', 'resume', 'lobby', 'abort', 'newCode', 'teamCount', 'teamMode', 'shuffleTeams', 'setTeam', 'closeLobby', 'discord', 'newProfiles', 'sfw']);
+/** Remote commands only the lobby owner's phone may send (the AI moderator settings are stored on its profile). */
+const OWNER_COMMANDS = new Set<string>(['moderator', 'moderatorTest']);
 /** Remote commands that only the TV can execute (sound toggles). */
 const REMOTE_ONLY = new Set<string>(['music', 'sfx']);
 
@@ -64,6 +67,9 @@ function lanAddress(): string | null {
  * routes messages between them. Games are plugged in via the game module interface
  * (see server/games/README.md).
  */
+/** Shop slots as the moderator reads them (German, like the rest of its prompt). */
+const SLOT_LABELS: Record<Slot, string> = { hat: 'Hut', hair: 'Frisur', glasses: 'Brille', outfit: 'Outfit', pants: 'Hose', arms: 'Ärmel', cape: 'Umhang', boots: 'Schuhe' };
+
 /** at most this many lobby remarks in a row (reset when a game ends) */
 const LOBBY_TALK_MAX = 20;
 
@@ -96,6 +102,8 @@ export class Room {
   /** the last finished game: ranking and the gold each player won */
   result: { gameId: string; ranking: RankEntry[]; gold: Map<string, number> } | null = null;
   emoteBuckets = new Map<string, { tokens: number; at: number }>();
+  /** the last emote of every player (GameDef.emoteCooldown) */
+  emoteAt = new Map<string, number>();
   teamCount = 2;
   /** pid → team index (lobby choice, kept between games) */
   teamOf = new Map<string, number>();
@@ -212,6 +220,7 @@ export class Room {
           const p = room.d.store.profile(room.owner);
           return p ? { id: p.id, name: p.name } : null;
         },
+        players: () => room.modPlayers(),
       });
     }
     return this.modInst;
@@ -265,6 +274,29 @@ export class Room {
   /** The moderator settings of the VIP hosting this lobby. */
   modPrefs() {
     return normalizePrefs(this.d.store.profile(this.owner)?.moderator, DEFAULT_PREFS);
+  }
+
+  /** The players of the lobby as the moderator sees them: name, worn items, title, profile picture. */
+  modPlayers(): ModPlayer[] {
+    const { store, shop, media } = this.d;
+    const out: ModPlayer[] = [];
+    for (const rp of this.playerList()) {
+      const p = store.profile(rp.id);
+      if (!p) continue;
+      const gear: string[] = [];
+      for (const [slot, id] of Object.entries(shop ? shop.equipOf(p, { sfw: this.sfw }) : {})) {
+        const it = id && shop!.item(id);
+        if (it) gear.push(`${SLOT_LABELS[slot as Slot] || slot}: ${it.name}`);
+      }
+      out.push({
+        id: p.id,
+        name: p.name,
+        gear,
+        title: shop?.titleOf(p)?.text || null,
+        picture: p.image ? { file: media.avatarPath(p.id), v: p.image } : null,
+      });
+    }
+    return out;
   }
 
   /** Offers a moment to the moderator (if there is one). */
@@ -360,6 +392,7 @@ export class Room {
       equip: this.d.shop ? this.d.shop.equipOf(p, { sfw: this.sfw }) : {},
       title: this.d.shop ? this.d.shop.titleOf(p) : null,
       build: p.build || 'normal',
+      ...(p.skin ? { skin: p.skin } : {}),
       ...(p.glassesY ? { glassesY: p.glassesY } : {}),
       vip: !!p.vip,
       ...(p.guest ? { guest: true } : {}),
@@ -486,7 +519,7 @@ export class Room {
       newProfiles: this.newProfiles,
       sfw: this.sfw,
       sfwLocked: this.sfwLocked,
-      moderator: this.mod ? this.d.moderator!.info(this.modPrefs(), (id) => this.d.i18n.t(`moderator.moods.${id}`)) : undefined,
+      moderator: this.moderatorInfo(),
       paused: this.pausedAt !== null,
       pausable: this.canPause(),
     };
@@ -499,8 +532,17 @@ export class Room {
       paused: this.pausedAt !== null,
     };
     // the VIP remote control needs what the TV lobby shows
-    if (this.d.store.profile(pid)?.vip) msg.vip = { code: this.code, games: this.gamesList(), canAgain: !!this.result, canReport: !!this.d.config.reportUrl, discord: this.discordInfo(), newProfiles: this.newProfiles, pausable: this.canPause(), sfw: this.sfw, sfwLocked: this.sfwLocked };
+    if (this.d.store.profile(pid)?.vip) {
+      msg.vip = { code: this.code, games: this.gamesList(), canAgain: !!this.result, canReport: !!this.d.config.reportUrl, discord: this.discordInfo(), newProfiles: this.newProfiles, pausable: this.canPause(), sfw: this.sfw, sfwLocked: this.sfwLocked };
+      // the lobby owner's phone can change the AI moderator (its own stored settings)
+      if (pid === this.owner) msg.vip.moderator = this.moderatorInfo();
+    }
     return msg;
+  }
+
+  /** The AI moderator for the settings (TV modal, owner's remote) – only when the server has one. */
+  moderatorInfo(): ModeratorInfo | undefined {
+    return this.mod ? this.d.moderator!.info(this.modPrefs(), (id) => this.d.i18n.t(`moderator.moods.${id}`)) : undefined;
   }
 
   broadcastRoom() {
@@ -910,7 +952,7 @@ export class Room {
       return;
     }
     if (cmd.t === 'report') return this.sendReport(ws, cmd);
-    if (!VIP_COMMANDS.has(cmd.t)) return;
+    if (OWNER_COMMANDS.has(cmd.t) ? ws.pid !== this.owner : !VIP_COMMANDS.has(cmd.t)) return;
     this.toHosts({ t: 'remote', cmd: 'wake' });
     await this.onHostMessage(ws, cmd as HostToServer);
   }
@@ -963,9 +1005,16 @@ export class Room {
         if (msg.v === false) ws.hiddenSince ??= Date.now();
         else ws.hiddenSince = null;
         break;
+      case 'ping':
+        if (Number.isFinite(msg.n)) this.send(ws, { t: 'pong', n: msg.n });
+        break;
       case 'emote': {
         if (!this.d.media.emotes.some((e) => e.id === msg.id)) return;
         const now = Date.now();
+        // a game may ask for a slower pace (emotes over the players' heads)
+        const cd = this.phase === 'game' ? this.gameDef()?.emoteCooldown ?? 0 : 0;
+        if (cd && now - (this.emoteAt.get(pid) ?? 0) < cd) return;
+        this.emoteAt.set(pid, now);
         const b = this.emoteBuckets.get(pid) || { tokens: EMOTE_BURST, at: now };
         b.tokens = Math.min(EMOTE_BURST, b.tokens + ((now - b.at) / 1000) * EMOTE_RATE);
         b.at = now;
@@ -1402,22 +1451,27 @@ export class Room {
     return [...(this.earned.get(pid) || new Map())].map(([key, e]) => ({ ...this.achInfo(key)!, first: e.first, count: e.count }));
   }
 
-  /** Stat lines for a profile: core stats + stats of each game the player has played. */
-  statLines(p: Profile): StatLine[] {
+  /**
+   * Stat lines for a profile: core stats + stats of each game the player has played.
+   * With `gameId` (the stats screen after a game) only the core stats and that game's stats are listed,
+   * otherwise the list grows with every game the player has ever played.
+   */
+  statLines(p: Profile, gameId?: string): StatLine[] {
     const { t } = this.d.i18n;
     const lines: StatLine[] = [
       { label: t('stats.gamesPlayed'), value: p.stats.gamesPlayed },
       { label: t('stats.gamesWon'), value: p.stats.gamesWon },
     ];
     for (const g of this.d.games.values()) {
+      if (gameId && g.id !== gameId) continue;
       const s = p.stats.games[g.id];
       if (!s) continue;
       for (const key of ['played', 'won', ...(g.stats || [])]) {
-        lines.push({ game: t(`${g.id}.name`), icon: g.icon, label: t(`${g.id}.stats.${key}`), value: s[key] || 0 });
+        lines.push({ game: t(`${g.id}.name`), gameId: g.id, icon: g.icon, label: t(`${g.id}.stats.${key}`), value: s[key] || 0 });
       }
     }
-    // best scores of the arcade minigames
-    for (const g of ARCADE_GAMES) {
+    // best scores of the arcade minigames (full profile only)
+    if (!gameId) for (const g of ARCADE_GAMES) {
       const best = p.arcade?.[g.id];
       if (best) lines.push({ game: t('arcade.name'), icon: '🕹️', label: t('arcade.best', { game: t(`arcade.${g.id}.name`) }), value: best });
     }
@@ -1452,7 +1506,7 @@ export class Room {
       screen: 'stats',
       cards: this.result.ranking.flatMap((r): StatsCard[] => {
         const p = store.profile(r.id);
-        return p ? [{ id: r.id, rank: r.rank, score: r.score, label: r.label, stats: this.statLines(p), earned: this.earnedList(r.id), gold: this.result?.gold.get(r.id) || 0 }] : [];
+        return p ? [{ id: r.id, rank: r.rank, score: r.score, label: r.label, stats: this.statLines(p, this.result!.gameId), earned: this.earnedList(r.id), gold: this.result?.gold.get(r.id) || 0 }] : [];
       }),
     };
     this.broadcastRoom();
