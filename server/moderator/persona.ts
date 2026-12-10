@@ -119,6 +119,7 @@ const GAMES: Record<string, GameProfile> = {
   poker: { talk: 0.3, about: 'Quiz-Poker: Schätzfragen, auf deren Antworten wie beim Poker gesetzt wird.' },
   durak: { talk: 0.25, about: 'Dummkopf (Durak): Russisches Kartenspiel – wer zum Schluss noch Karten auf der Hand hat, ist der Dummkopf.' },
   muehle: { talk: 0.25, about: 'Mühle: Das klassische Brettspiel für zwei.' },
+  ludo: { talk: 0.3, about: 'Rauswurf!: Das klassische Würfel-Laufspiel – mit einer Sechs raus aus dem Haus, einmal ums Brett, fremde Figuren rauswerfen. Bis vier Spieler an einem Brett, ab fünf Spielern zwei Bretter gleichzeitig.' },
   memory: { talk: 0.25, about: 'Pärchenjagd: Karten umdrehen und Paare finden – wer sich am meisten merkt, gewinnt.' },
 };
 

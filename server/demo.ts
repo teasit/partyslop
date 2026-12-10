@@ -35,6 +35,7 @@ export const DEMO_SETTINGS: Record<string, Settings> = {
   salad: { rounds: 1, writeTime: 30, buildTime: 45, voteTime: 10, finalRound: false },
   rap: { rounds: 1, wordTime: 20, writeTime: 45, voteTime: 10, voice: false },
   muehle: { flying: true, moveTime: 10 },
+  ludo: { turnTime: 5, mustCapture: false, until: 'first' },
   memory: { pairs: 8, turnTime: 15 },
   bowling: { frames: 2, throwTime: 20 },
   blast: { rounds: 2, roundTime: 90, arenas: 'auto', mix: 'ladder', final: false, items: ['bomb', 'range', 'speed', 'boots', 'fuse', 'pierce', 'bubble', 'mystery'], startKit: 'loaded', ghosts: true },

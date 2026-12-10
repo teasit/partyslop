@@ -23,6 +23,7 @@ import type { SaladAudienceView, SaladPlayerView } from '../shared/games/salad.t
 import type { RapAudienceView, RapPlayerView } from '../shared/games/rap.ts';
 import type { KaraokePlayerView } from '../shared/games/karaoke.ts';
 import { MILLS_AT, type MuehlePlayerView } from '../shared/games/muehle.ts';
+import { pickMove, type LudoPlayerView } from '../shared/games/ludo.ts';
 import type { MemoryPlayerView } from '../shared/games/memory.ts';
 import type { BowlingPlayerView } from '../shared/games/bowling.ts';
 import { randomThrow } from './games/bowling/sim.ts';
@@ -332,6 +333,20 @@ export function createBotBrain({ send, speed = 1, texts }: { send: (msg: BotMsg)
     }, 900, 3000);
   }
 
+  // Rauswurf!: rolls, then throws out when it can, else into the goal, out of the house, the leader
+  function ludo(d: LudoPlayerView) {
+    if (d.screen !== 'play' || !d.act) return;
+    const act = d.act;
+    const sig = `${d.board.id}|${d.board.rolls}|${act.kind}`;
+    if (sig === lastKey) return;
+    lastKey = sig;
+    later(() => {
+      if (act.kind === 'roll') return send({ a: 'roll' });
+      const m = pickMove(act.moves);
+      if (m) send({ a: 'move', piece: m.piece });
+    }, 600, 1800);
+  }
+
   /** Bowling: hold the ball, swing (the TV shows the arm), let go. Every bot has its own skill. */
   const skill = 0.3 + Math.random() * 0.6;
   function bowling(d: BowlingPlayerView) {
@@ -478,7 +493,7 @@ export function createBotBrain({ send, speed = 1, texts }: { send: (msg: BotMsg)
   }
 
   // the view data is typed by the game it belongs to
-  const GAMES: Record<string, (d: any, audience: boolean) => void> = { poker, songs, whoami, draw, taboo, geo, durak, bluff, quip, salad, rap, karaoke, muehle, memory, bowling, snapshot, blast };
+  const GAMES: Record<string, (d: any, audience: boolean) => void> = { poker, songs, whoami, draw, taboo, geo, durak, bluff, quip, salad, rap, karaoke, muehle, ludo, memory, bowling, snapshot, blast };
   const EVENTS: Record<string, (e: any) => void> = { snapshot: snapshotEvent, blast: blastEvent };
 
   return {

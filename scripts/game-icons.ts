@@ -333,6 +333,26 @@ const ICONS: Record<string, () => Grid> = {
     return g;
   },
 
+  /** Rauswurf!: a red pawn next to a die showing six. */
+  ludo: () => fromRows([
+    '................',
+    '................',
+    '...rrR..........',
+    '..rrrrR.........',
+    '..rrrrR.........',
+    '...rrR..........',
+    '...rrR...wwwwwm.',
+    '..rrrrR..wkwkwm.',
+    '..rrrrR..wwwwwm.',
+    '..rrrrR..wkwkwm.',
+    '.rrrrrrR.wwwwwm.',
+    '.rrrrrrR.wkwkwm.',
+    '.rrrrrrR.wwwwwm.',
+    '..RRRRR..mmmmmm.',
+    '................',
+    '................',
+  ]),
+
   /** Pair Hunt: one card face down, one turned over. */
   memory: () => {
     const g = blank();
