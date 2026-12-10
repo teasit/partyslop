@@ -232,13 +232,20 @@ export interface ProfileAchievement extends AchievementInfo {
   secret?: boolean;
   count: number;
   at: number | null;
+  /** name of the game (null: core achievement) */
   game: string | null;
+  /** id of the game ('arcade' for the minigames, null: core achievement) */
+  gameId: string | null;
+  /** the game's emoji icon (fallback for its pixel icon) */
+  gameIcon?: string;
 }
 
 export interface ProfileDetails {
   profile: PublicProfile;
   stats: StatLine[];
   achievements: ProfileAchievement[];
+  /** the profile's gold (only sent to the profile itself) */
+  gold: number;
 }
 
 // ------------------------------------------------------------------ arcade (minigames on the phone)
@@ -357,7 +364,12 @@ export interface RankingInput {
   rank?: number;
   /** score text, e.g. "1.200 Chips" */
   label?: string;
+  /** a hat the avatar wears on the podium (e.g. the Dummkopf's clown hat) */
+  hat?: PodiumHat;
 }
+
+/** Hats a game can put on a player for the podium. */
+export type PodiumHat = 'clown';
 
 export interface RankEntry {
   id: string;
@@ -365,6 +377,7 @@ export interface RankEntry {
   rank: number;
   pose: Pose;
   label?: string;
+  hat?: PodiumHat;
 }
 
 export interface TeamResult extends TeamRef {
@@ -532,7 +545,18 @@ export interface PlayerRoomMsg {
   /** VIP phones: what the TV lobby shows (remote control) */
   vip?: { code: string; games: GameInfo[]; canAgain: boolean; canReport: boolean; discord?: { hidden: boolean }; newProfiles: boolean; pausable: boolean; sfw: boolean; sfwLocked: boolean;
     /** only the lobby owner's phone: the AI moderator settings (same as the TV's 🎙️ modal) */
-    moderator?: ModeratorInfo };
+    moderator?: ModeratorInfo;
+    /** the TV's background music (once the TV reported it) */
+    music?: MusicState };
+}
+
+/** The TV's background music as the remote shows it. */
+export interface MusicState {
+  /** volume 0–100 (0 when muted) */
+  vol: number;
+  muted: boolean;
+  /** SONGS key of the playing track, null when none plays */
+  track: string | null;
 }
 
 export interface GameEventMsg<D = unknown> {
@@ -552,6 +576,8 @@ export type ServerToHost = Stamped<
   | { t: 'settingsChanged'; gameId: string }
   | { t: 'emote'; id: string; pid: string }
   | { t: 'remote'; cmd: 'music' | 'sfx' | 'wake' }
+  /** the VIP's remote sets the music volume (0–100) */
+  | { t: 'remote'; cmd: 'musicVol'; vol: number }
   /** demo mode (the viewer is a host screen) */
   | { t: 'demo'; gameId: string; endsAt: number }
   | { t: 'demoEnd'; reason: string }
@@ -624,6 +650,8 @@ export type HostToServer =
   | { t: 'setTeam'; pid: string; team: number }
   /** heartbeat of the host screen (every 5 s): without one for HOST_TIMEOUT the lobby is closed */
   | { t: 'hb' }
+  /** the TV's music volume / track changed (shown on the VIP remote) */
+  | { t: 'audio'; music: MusicState }
   | GameMsg;
 
 export type PlayerToServer =
@@ -635,7 +663,7 @@ export type PlayerToServer =
   | { t: 'watch'; on: boolean }
   /** the phone's sensors (sent after connecting and when they change) */
   | { t: 'caps'; motion: MotionState }
-  | { t: 'vip'; cmd: HostToServer | { t: 'music' | 'sfx' } | ReportRequest }
+  | { t: 'vip'; cmd: HostToServer | { t: 'music' | 'sfx' } | { t: 'musicVol'; vol: number } | ReportRequest }
   | GameMsg;
 
 // ------------------------------------------------------------------ shop

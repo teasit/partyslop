@@ -6,7 +6,7 @@ import { avatarEl, faceEl, emojiImg, rawEmojiImg, iconText, gameIcon, emoteImg, 
 import { mountLobby } from './lobby.js';
 import { createModerator } from './moderator.js';
 import { mountPodium, mountStats } from './results.js';
-import { confirmBtn } from '../common/ui.js';
+import { confirmBtn, trackName } from '../common/ui.js';
 import { unknownPlayer, type HostApi, type HostModule } from '../common/api.js';
 import type { AchievementMsg, Emote, HostRoomMsg, HostToServer, HostView, RoomPlayer, SchemaField, ServerToHost, Settings } from '/shared/protocol.js';
 import { tvBuddy, wordmark } from '../common/brand.js';
@@ -65,7 +65,7 @@ if (viewer && state.code) {
 const ws = connect<ServerToHost, HostToServer>(onMessage, {
   path: viewer ? '/ws/tv' : '/ws/host',
   query: () => (state.code ? `room=${state.code}` : ''),
-  onOpen: () => { state.connected = true; },
+  onOpen: () => { state.connected = true; musicReported = ''; reportMusic(true); },
   onClose: () => {
     if (state.connected) toast(t('common.reconnecting'), { cls: 'err', ms: 2000 });
     state.connected = false;
@@ -156,12 +156,73 @@ const api: HostApi = {
 // ------------------------------------------------------------- top bar
 
 const sfxBtn = h('button.btn.ghost.icon', { title: t('lobby.muteSfx'), onclick: () => { audio.unlock(); audio.setSfxMuted(!audio.sfxMuted); updateMute(); } });
-const musicBtn = h('button.btn.ghost.icon.music-btn', { title: t('lobby.muteMusic'), onclick: () => { audio.unlock(); audio.setMusicMuted(!audio.musicMuted); updateMute(); } });
+// the music button opens a small popover: current track, mute switch and volume slider
+const musicBtn = h('button.btn.ghost.icon.music-btn', { 'aria-haspopup': 'true', 'aria-expanded': 'false', onclick: () => { audio.unlock(); toggleMusicPop(); } });
+const musicMuteBtn = h('button.btn.ghost.icon.small', { onclick: () => {
+  audio.unlock();
+  // unmuting with the slider at zero would stay silent: bring the volume back up
+  if (audio.musicMuted && audio.musicLevel === 0) audio.setMusicLevel(0.5);
+  audio.setMusicMuted(!audio.musicMuted);
+  updateMute();
+} });
+const musicSlider = h('input.music-slider', { type: 'range', min: '0', max: '100', step: '1', 'aria-label': t('music.volume'), oninput: () => {
+  audio.unlock();
+  const v = Number(musicSlider.value);
+  audio.setMusicLevel(v / 100);
+  if (audio.musicMuted !== (v === 0)) audio.setMusicMuted(v === 0);
+  updateMute();
+} }) as HTMLInputElement;
+const musicPct = h('span.music-pct');
+const musicTrack = h('span.music-track-name');
+const musicPop = h('div.panel.music-pop.hidden', { role: 'dialog', 'aria-label': t('music.title') },
+  h('div.music-pop-track', emojiImg('🎶', 18), h('div', h('div.music-pop-label', t('music.nowPlaying')), musicTrack)),
+  h('div.music-pop-row', musicMuteBtn, musicSlider, musicPct));
+const musicWrap = h('div.music-wrap', musicBtn, musicPop);
+
+function updateTrack() {
+  musicTrack.textContent = trackName(audio.currentTrack);
+  reportMusic();
+}
+
+// the VIP remotes show the music volume and track: tell the server (debounced – the slider fires often)
+let musicReported = '';
+let musicReportTimer: ReturnType<typeof setTimeout> | null = null;
+function reportMusic(now = false) {
+  if (viewer) return;
+  if (musicReportTimer) clearTimeout(musicReportTimer);
+  musicReportTimer = setTimeout(() => {
+    musicReportTimer = null;
+    const music = { vol: audio.musicMuted ? 0 : Math.round(audio.musicLevel * 100), muted: audio.musicMuted, track: audio.currentTrack };
+    const s = JSON.stringify(music);
+    if (s === musicReported) return;
+    musicReported = s;
+    ws.send({ t: 'audio', music });
+  }, now ? 0 : 150);
+}
+audio.onTrackChange(updateTrack);
+updateTrack();
+
+function toggleMusicPop(open = musicPop.classList.contains('hidden')) {
+  musicPop.classList.toggle('hidden', !open);
+  musicBtn.setAttribute('aria-expanded', String(open));
+  if (open) updateTrack();
+}
+// a click anywhere else or Escape closes it
+document.addEventListener('pointerdown', (e) => { if (!musicWrap.contains(e.target as Node)) toggleMusicPop(false); });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') toggleMusicPop(false); });
+
 function updateMute() {
   clear(sfxBtn).append(emojiImg(audio.sfxMuted ? '🔇' : '🔊', 28));
   clear(musicBtn).append(emojiImg('🎵', 28));
   musicBtn.classList.toggle('off', audio.musicMuted);
-  musicBtn.title = t(audio.musicMuted ? 'lobby.musicOff' : 'lobby.muteMusic');
+  musicBtn.title = t(audio.musicMuted ? 'music.titleOff' : 'music.title');
+  clear(musicMuteBtn).append(emojiImg(audio.musicMuted ? '🔇' : '🔊', 18));
+  musicMuteBtn.title = t(audio.musicMuted ? 'music.unmute' : 'music.mute');
+  const pct = audio.musicMuted ? 0 : Math.round(audio.musicLevel * 100);
+  musicSlider.value = String(pct);
+  musicSlider.style.setProperty('--fill', `${pct}%`);
+  musicPct.textContent = `${pct}%`;
+  reportMusic();
   sfxBtn.title = t(audio.sfxMuted ? 'lobby.sfxOff' : 'lobby.muteSfx');
 }
 updateMute();
@@ -173,8 +234,8 @@ skipBtn.classList.add('hidden');
 abortBtn.classList.add('hidden');
 pauseBtn.classList.add('hidden');
 const topbar = viewer
-  ? h('div.topbar', h('span.chip.viewer-chip', emojiImg('📺', 18), t('viewer.badge')), musicBtn, sfxBtn)
-  : h('div.topbar', pauseBtn, skipBtn, abortBtn, musicBtn, sfxBtn);
+  ? h('div.topbar', h('span.chip.viewer-chip', emojiImg('📺', 18), t('viewer.badge')), musicWrap, sfxBtn)
+  : h('div.topbar', pauseBtn, skipBtn, abortBtn, musicWrap, sfxBtn);
 document.body.append(topbar);
 
 // ------------------------------------------------------------- screens
@@ -307,9 +368,18 @@ if (castMode) {
 }
 if (state.started) setTimeout(() => soundHint.classList.toggle('hidden', audio.ready), 300);
 
+/** The VIP's remote sets the music volume (0–100); zero mutes. */
+function onRemoteVolume(vol: number) {
+  audio.setMusicLevel(vol / 100);
+  if (audio.musicMuted !== (vol === 0)) audio.setMusicMuted(vol === 0);
+  updateMute();
+}
+
 function onRemote(cmd: string) {
   wake();
   if (cmd === 'music') {
+    // unmuting at volume zero would stay silent (as with the TV's own switch)
+    if (audio.musicMuted && audio.musicLevel === 0) audio.setMusicLevel(0.5);
     audio.setMusicMuted(!audio.musicMuted);
     updateMute();
   } else if (cmd === 'sfx') {
@@ -367,7 +437,9 @@ function onMessage(m: ServerToHost) {
       break;
     case 'remote':
       // the VIP's remote controls the TV's sound – a TV view keeps its own settings
-      if (!viewer) onRemote(m.cmd);
+      if (viewer) break;
+      if (m.cmd === 'musicVol') onRemoteVolume(m.vol);
+      else onRemote(m.cmd);
       break;
     case 'mod':
       moderator.say(m);
