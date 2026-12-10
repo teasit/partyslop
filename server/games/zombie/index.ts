@@ -1,6 +1,7 @@
 import { RoundGame } from '../base.ts';
 import { cleanPad } from '../../../shared/controller.ts';
 import { World, type WorldEvent } from './world.ts';
+import { zombieBot } from './bot.ts';
 import {
   COUNTDOWN_MS, DAY_LENGTHS, DIFFICULTY, FULL_EVERY, INV_SLOTS, MAX_PLAYERS, PHONE_EVERY, RECIPES, TICK_MS, ZOMBIE_DEFS,
   type DayLength, type Difficulty, type Phase, type ResultRow, type ZombieMsg, type ZombieSettings, type ZombieTypes,
@@ -385,6 +386,9 @@ class Zombie extends RoundGame<ZombieTypes, ZombieSettings> {
 const zombie: GameDef<ZombieSettings, ZombieTypes> = {
   id: 'zombie',
   order: 230,
+  demo: { nights: 1, dayLength: 'short', difficulty: 'normal', lives: 1 },
+  bot: zombieBot,
+  moderator: { talk: 0.3, about: 'Zombie Überleben: Bis zu vier Spieler überleben gemeinsam in einer offenen Welt voller Zombies, jeder mit seinem eigenen Bildausschnitt auf dem geteilten Fernseher. Sie plündern Häuser und Autowracks nach Essen, Wasser, Waffen und Material, basteln Verbände, Barrikaden und Munition und müssen mehrere Nächte überstehen – nachts kommen mehr und schnellere Zombies. Wer am Boden liegt, kann von den anderen wiederbelebt werden.' },
   beta: true,
   icon: '🧟',
   pausable: false,

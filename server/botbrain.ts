@@ -7,8 +7,13 @@
  *   send(msg)  sends a game message ({ a: … }) for this bot
  *   speed      delay factor (0.3 = three times faster than a human-ish pace)
  * onMessage gets the messages the room sends to a phone ({ t: 'view', view }).
+ *
+ * The bots of newer games live with the game (GameDef.bot, server/games/<id>/bot.ts) and get the
+ * helpers below as a BotKit; the older ones are still functions in here.
  */
 import type { ServerToPlayer } from '../shared/protocol.ts';
+import type { BotKit, BotMsg, GameBot } from './types.ts';
+import { allGames } from './games/index.ts';
 import type { QuizPlayerView } from '../shared/games/quiz.ts';
 import type { PokerPlayerView } from '../shared/games/poker.ts';
 import type { SongPlayerView } from '../shared/games/songs.ts';
@@ -28,8 +33,6 @@ import type { BowlingPlayerView } from '../shared/games/bowling.ts';
 import { randomThrow } from './games/bowling/sim.ts';
 import { decodeTiles, type BlastPlayerEvent, type BlastPlayerView } from '../shared/games/blast.ts';
 import { botPad, type BotState } from './games/blast/bot.ts';
-import { buildWorld, type ZombiePlayerEvent, type ZombiePlayerView } from '../shared/games/zombie.ts';
-import { botAction as zombieAction, botPad as zombiePad, type ZombieBotState } from './games/zombie/bot.ts';
 import { buildMap, statusOf, viewRows, FOV_H, FOV_V, TINY_SCALE, type SnapMap, type SnapPlayerEvent, type SnapPlayerView } from '../shared/games/snapshot.ts';
 
 const FAMOUS = ['Helene Fischer', 'Albert Einstein', 'Homer Simpson', 'Angela Merkel', 'Elvis', 'Napoleon', 'Pippi Langstrumpf', 'Bud Spencer', 'Heidi Klum', 'Michael Jordan', 'Kleopatra', 'Mario'];
@@ -43,8 +46,7 @@ const WORDS = ['Haus', 'Katze', 'Auto', 'Baum', 'Pizza', 'Sonne', 'Hund', 'Raket
 const pick = <T>(arr: T[]): T => arr[Math.floor(Math.random() * arr.length)];
 const beats = (a: string, c: string, trump: string) => (c.slice(-1) === a.slice(-1) ? parseInt(c, 10) > parseInt(a, 10) : c.slice(-1) === trump);
 
-/** A game message of a bot ({ a: 'answer', … }). */
-export type BotMsg = { a: string; [key: string]: unknown };
+export type { BotMsg };
 
 export interface BotBrain {
   onMessage(m: ServerToPlayer): void;
@@ -482,64 +484,25 @@ export function createBotBrain({ send, speed = 1, texts }: { send: (msg: BotMsg)
     s.flames = e.f;
   }
 
-  /**
-   * Zombie Überleben: the bot builds the world from the seed of the view, keeps it up to date with
-   * the ticks and asks zombiePad (games/zombie/bot.ts) for a pad ten times a second; once a
-   * second it may tap the inventory (eat, heal, equip).
-   */
-  const zb = { running: false, seed: -1, state: null as ZombieBotState | null, b: 0, n: 0 };
-  function zombie(d: ZombiePlayerView) {
-    if (d.screen !== 'play') {
-      zb.state = null;
-      return;
-    }
-    if (d.seed !== zb.seed || !zb.state) {
-      const m = buildWorld(d.seed);
-      zb.seed = d.seed;
-      zb.state = { w: m.w, h: m.h, tiles: m.tiles, me: d.slot, rows: [], zombies: [], loot: [], inv: d.inv, hand: d.hand, roam: null };
-    }
-    zb.state.me = d.slot;
-    zb.state.inv = d.inv;
-    zb.state.hand = d.hand;
-    if (zb.running) return;
-    zb.running = true;
-    const h = setInterval(() => {
-      if (stopped || !zb.state) {
-        clearInterval(h);
-        timers.delete(h);
-        zb.running = false;
-        if (!stopped) send({ a: 'pad', x: 0, y: 0, p: 0, b: 0 });
-        return;
-      }
-      const pad = zombiePad(zb.state);
-      // the attack button is held, "use" too (reviving takes a while)
-      send({ a: 'pad', x: pad.x, y: pad.y, p: 0, b: pad.b });
-      if (++zb.n % 10 === 0) {
-        const act = zombieAction(zb.state);
-        if (act) send(act);
-      }
-    }, 100);
-    timers.add(h);
-  }
-  function zombieEvent(e: ZombiePlayerEvent) {
-    const s = zb.state;
-    if (e.e !== 'tick' || !s) return;
-    if (e.full) s.tiles = Uint8Array.from(e.full, (ch) => ch.charCodeAt(0) - 48);
-    else for (const [i, c] of e.d) s.tiles[i] = c;
-    s.rows = e.p;
-    s.zombies = e.z;
-    if (e.l) s.loot = e.l;
-  }
-
   // the view data is typed by the game it belongs to
-  const GAMES: Record<string, (d: any, audience: boolean) => void> = { poker, songs, whoami, draw, taboo, geo, durak, bluff, quip, salad, rap, karaoke, muehle, memory, bowling, snapshot, blast, zombie };
-  const EVENTS: Record<string, (e: any) => void> = { snapshot: snapshotEvent, blast: blastEvent, zombie: zombieEvent };
+  const GAMES: Record<string, (d: any, audience: boolean) => void> = { poker, songs, whoami, draw, taboo, geo, durak, bluff, quip, salad, rap, karaoke, muehle, memory, bowling, snapshot, blast };
+  const EVENTS: Record<string, (e: any) => void> = { snapshot: snapshotEvent, blast: blastEvent };
+
+  // the games that bring their own bot (GameDef.bot): made on first use, one per game and brain
+  const kit: BotKit = { send, later, every, once, pick, list, stopped: () => stopped };
+  const ownBots = new Map<string, GameBot | null>();
+  const ownBot = (game: string) => {
+    if (!ownBots.has(game)) ownBots.set(game, allGames.get(game)?.bot?.(kit) ?? null);
+    return ownBots.get(game);
+  };
 
   return {
     onMessage(m) {
       if (stopped) return;
-      if (m.t === 'gameEvent') return EVENTS[m.game]?.(m.data);
+      if (m.t === 'gameEvent') return (EVENTS[m.game] || ownBot(m.game)?.event)?.(m.data);
       if (m.t !== 'view' || m.view.screen !== 'game') return;
+      const own = GAMES[m.view.game] ? null : ownBot(m.view.game);
+      if (own) return own.view(m.view.data, !!m.view.audience);
       (GAMES[m.view.game] || estimate)(m.view.data, !!m.view.audience);
     },
     stop() {

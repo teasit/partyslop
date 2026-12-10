@@ -5,8 +5,10 @@
  */
 import {
   itemAt, solid, BTN_ATTACK, BTN_USE, ITEM_DEFS, P_ALIVE, P_DOWN,
+  buildWorld, type ZombiePlayerEvent, type ZombiePlayerView,
   type InvSlot, type ItemKind, type LootRow, type PlayerRow, type ZombieRow,
 } from '../../../shared/games/zombie.ts';
+import type { BotKit, GameBot } from '../../types.ts';
 
 export interface ZombieBotState {
   w: number;
@@ -158,4 +160,56 @@ export function botAction(s: ZombieBotState): { a: 'use'; slot: number } | null 
   const curRank = cur ? rank[cur.kind] ?? 0 : 0;
   if (bi >= 0 && bi !== s.hand && br > curRank) return { a: 'use', slot: bi };
   return null;
+}
+
+/**
+ * The bot player (GameDef.bot): builds the world from the seed of the view, keeps it up to date
+ * with the ticks and asks botPad for a pad ten times a second (real time, not scaled by the bot's
+ * speed); once a second it may tap the inventory (eat, heal, equip).
+ */
+export function zombieBot({ send, stopped }: BotKit): GameBot {
+  const zb = { running: false, seed: -1, state: null as ZombieBotState | null, n: 0 };
+  return {
+    view(d: ZombiePlayerView) {
+      if (d.screen !== 'play') {
+        zb.state = null;
+        return;
+      }
+      if (d.seed !== zb.seed || !zb.state) {
+        const m = buildWorld(d.seed);
+        zb.seed = d.seed;
+        zb.state = { w: m.w, h: m.h, tiles: m.tiles, me: d.slot, rows: [], zombies: [], loot: [], inv: d.inv, hand: d.hand, roam: null };
+      }
+      zb.state.me = d.slot;
+      zb.state.inv = d.inv;
+      zb.state.hand = d.hand;
+      if (zb.running) return;
+      zb.running = true;
+      // stops itself on the next tick once the bot is stopped (and never sends after that)
+      const h = setInterval(() => {
+        if (stopped() || !zb.state) {
+          clearInterval(h);
+          zb.running = false;
+          if (!stopped()) send({ a: 'pad', x: 0, y: 0, p: 0, b: 0 });
+          return;
+        }
+        const pad = botPad(zb.state);
+        // the attack button is held, "use" too (reviving takes a while)
+        send({ a: 'pad', x: pad.x, y: pad.y, p: 0, b: pad.b });
+        if (++zb.n % 10 === 0) {
+          const act = botAction(zb.state);
+          if (act) send(act);
+        }
+      }, 100);
+    },
+    event(e: ZombiePlayerEvent) {
+      const s = zb.state;
+      if (e.e !== 'tick' || !s) return;
+      if (e.full) s.tiles = Uint8Array.from(e.full, (ch) => ch.charCodeAt(0) - 48);
+      else for (const [i, c] of e.d) s.tiles[i] = c;
+      s.rows = e.p;
+      s.zombies = e.z;
+      if (e.l) s.loot = e.l;
+    },
+  };
 }
