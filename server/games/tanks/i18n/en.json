@@ -1,0 +1,133 @@
+{
+  "name": "Tank Clash",
+  "tagline": "Aim, read the wind, fire – everybody shoots at once!",
+  "label": "{n} points",
+  "settings": {
+    "rounds": "Rounds",
+    "aimTime": "Time to aim",
+    "maxTurns": "Turns per round",
+    "wind": "Wind",
+    "weapons": "Special weapons",
+    "crates": "Supply crates (shoot one = extra)",
+    "how": "Every turn everybody aims at the same time on their phone – angle and power (drag on the map or use − / +), pick a weapon, drive a bit, FIRE! Then all shots fly at once on the TV."
+  },
+  "wind": {
+    "off": "No wind",
+    "calm": "Light breeze",
+    "normal": "Normal",
+    "storm": "Storm"
+  },
+  "weapon": {
+    "shell": "Shell",
+    "triple": "Triple",
+    "bouncer": "Bouncer",
+    "cluster": "Cluster bomb",
+    "bomblet": "Bomblet",
+    "roller": "Roller",
+    "dirt": "Dirt clod",
+    "nuke": "Big Bang",
+    "repair": "Repair"
+  },
+  "weaponDesc": {
+    "shell": "The normal shell – endless.",
+    "triple": "Three shells fanned out at once.",
+    "bouncer": "Bounces three times before it goes off.",
+    "cluster": "Bursts into five small bombs at the top of its arc.",
+    "roller": "Keeps rolling downhill after landing until it hits a slope or a tank.",
+    "dirt": "Builds a hill – for cover or to bury someone.",
+    "nuke": "A huge explosion. Once per round."
+  },
+  "intro": {
+    "rule1": "Every turn everybody aims at the same time on their phone – angle, power, weapon.",
+    "rule2": "FIRE! locks your shot. When everybody is ready (or time is up) all shots fly at once.",
+    "rule3": "Mind the wind! Explosions blow craters – whoever stands on them slides down.",
+    "rule4": "Points for damage, kills and the round win. The last tank driving wins the round.",
+    "rule5": "Shoot the supply crates: extra weapons or a repair.",
+    "mode": "{rounds} rounds",
+    "windOff": "no wind",
+    "storm": "storm!"
+  },
+  "board": {
+    "round": "Round {n}/{total}",
+    "turn": "Turn {n}/{total}",
+    "wind": "Wind",
+    "noWind": "No wind",
+    "aim": "Aim!",
+    "fire": "FIRE!",
+    "ready": "ready",
+    "wins": "{name} wins the round!",
+    "teamWins": "Team {name} wins the round!",
+    "draw": "Draw!",
+    "nobody": "Everybody destroyed!",
+    "watching": "Watching",
+    "direct": "DIRECT HIT!",
+    "crate": "Supplies!",
+    "lastTurn": "Last turn!"
+  },
+  "break": {
+    "title": "Round {n} over",
+    "end": "That was the last round!",
+    "next": "Next round coming – new battlefield!",
+    "place": "{n}.",
+    "kills": "{n} kills",
+    "dmg": "{n} damage",
+    "won": "Win"
+  },
+  "player": {
+    "angle": "Angle",
+    "power": "Power",
+    "fire": "FIRE!",
+    "locked": "Shot locked – waiting for the others …",
+    "drive": "Drive",
+    "fuel": "Fuel",
+    "hint": "Drag on the map to aim",
+    "watchTv": "Shots in the air – watch the TV!",
+    "destroyed": "Your tank is destroyed.",
+    "destroyedBy": "{name} got you!",
+    "destroyedSelf": "Own goal! Your own shell …",
+    "won": "Round won! 🏆",
+    "lost": "Round over.",
+    "dealt": "{n} damage dealt",
+    "taken": "{n} damage taken",
+    "kill": "Kill: {name}!",
+    "miss": "Missed …",
+    "gift": "Supplies: {name}",
+    "keys": "Keyboard: ←/→ angle, ↑/↓ power, A/D drive, Q/E weapon, space = fire",
+    "turn": "Turn {n}/{total}",
+    "watchLate": "You join in the next round – watch the TV until then!",
+    "place": "{n}. place",
+    "pts": "+{n} points",
+    "total": "Total: {n} points (rank {rank})",
+    "end": "The awards are coming up!",
+    "stats": "{dmg} damage · {kills} kills"
+  },
+  "stats": {
+    "played": "Tank Clash played",
+    "won": "Tank Clash won",
+    "wins": "Rounds won",
+    "kills": "Tanks destroyed",
+    "damage": "Damage dealt"
+  },
+  "ach": {
+    "bullseye": {
+      "name": "Bullseye",
+      "desc": "Hit an enemy tank directly."
+    },
+    "double": {
+      "name": "Two in one",
+      "desc": "Hit two enemies with one explosion."
+    },
+    "longshot": {
+      "name": "Long shot",
+      "desc": "Destroyed a tank from half the battlefield away."
+    },
+    "untouched": {
+      "name": "Not a scratch",
+      "desc": "Won a round against at least two others without taking any damage."
+    },
+    "oops": {
+      "name": "Own goal",
+      "desc": "Destroyed your own tank."
+    }
+  }
+}
