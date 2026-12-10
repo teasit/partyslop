@@ -40,7 +40,7 @@ function intro(root: HTMLElement, d: V<'intro'>, api: Api) {
   const mode = [t('blast.intro.mode', { rounds: d.rounds })];
   if (d.arenas > 1) mode.push(t(d.mix === 'ladder' && !d.teams ? 'blast.intro.two' : 'blast.intro.twoFixed'));
   if (d.final) mode.push(t('blast.intro.final'));
-  return hostIntro(root, api, { game: 'blast', icon: '💣', endsAt: d.endsAt, music: 'tension', rules, info: mode.join(' · ') });
+  return hostIntro(root, api, { game: 'blast', endsAt: d.endsAt, music: 'tension', rules, info: mode.join(' · ') });
 }
 
 const fmtClock = (ms: number) => {

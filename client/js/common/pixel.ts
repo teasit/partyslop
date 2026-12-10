@@ -848,6 +848,8 @@ function paintAvatar(canvas: HTMLCanvasElement, { color = '#ff4f9a', pose = 'idl
   // hair: over the head, under glasses and hats (not on the mystery head)
   const hairImg = frameOf(gear.hair, now);
   if (hairImg && gear.hair && head !== 'mystery') put(ctx, hairImg, hx + Math.floor((40 - hairImg.width) / 2), hy - hairImg.height + (gear.hair.item.sink ?? 12));
+  const glasses = frameOf(gear.glasses, now);
+  if (glasses && gear.glasses && head !== 'mystery') put(ctx, glasses, hx + Math.floor((40 - glasses.width) / 2), hy + (gear.glasses.item.y ?? 14) + glassesY);
   // arm skins: watches, gloves, water wings, the thing in the hand
   if (armImg && segs.length) {
     const centerX = (b: Box) => b[0] + b[2] / 2;
@@ -882,8 +884,6 @@ function paintAvatar(canvas: HTMLCanvasElement, { color = '#ff4f9a', pose = 'idl
       }
     }
   }
-  const glasses = frameOf(gear.glasses, now);
-  if (glasses && gear.glasses && head !== 'mystery') put(ctx, glasses, hx + Math.floor((40 - glasses.width) / 2), hy + (gear.glasses.item.y ?? 14) + glassesY);
   const hat = frameOf(gear.hat, now);
   if (hat && gear.hat) put(ctx, hat, hx + Math.floor((40 - hat.width) / 2), hy - hat.height + (gear.hat.item.sink ?? 4));
   // a 1-art-pixel outline
@@ -1149,6 +1149,14 @@ export function pixelEmoji(emoji: string, px = 18): string {
 
 export function emojiImg(emoji: string, size = 32, cls = ''): HTMLImageElement {
   return h(`img.px.emoji${cls ? `.${cls}` : ''}`, { src: pixelEmoji(emoji), alt: emoji, width: size, height: size, draggable: 'false' });
+}
+
+/** A game's pixel-art icon: public/img/games/<id>.svg (made by scripts/game-icons.ts).
+ *  `fallback`: an emoji to show instead if there is no icon file for this game. */
+export function gameIcon(id: string, size = 32, fallback = '🎮'): HTMLImageElement {
+  const img = h('img.px.emoji.game-icon', { src: `/img/games/${encodeURIComponent(id)}.svg`, alt: '', width: size, height: size, draggable: 'false' }) as HTMLImageElement;
+  img.onerror = () => { img.onerror = null; img.src = pixelEmoji(fallback); };
+  return img;
 }
 
 /** Emote: {type:'emoji', value} or {type:'img', url} */
