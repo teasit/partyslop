@@ -47,8 +47,8 @@ const app = document.getElementById('app')!;
 let players: RoomPlayer[] = [];
 
 const api: HostApi = {
-  send: () => {},
-  game: () => {},
+  send: () => { },
+  game: () => { },
   player: (pid) => players.find((p) => p.id === pid) || unknownPlayer(pid),
   players: () => players,
   room: () => null,

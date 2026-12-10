@@ -1,0 +1,78 @@
+{
+  "name": "Besiedeln",
+  "tagline": "Eine Insel, viele Siedler – wer baut am schnellsten?",
+  "settings": {
+    "rounds": "Runden",
+    "buildTime": "Bauzeit pro Runde",
+    "costsInfo": "Hütte: {huette} · Steg: {steg} · Stadt: {stadt}. Alle bauen gleichzeitig – wer zuerst tippt, bekommt das Feld."
+  },
+  "intro": {
+    "rule1": "Jedes Feld hat einen Rohstoff und eine Zahl: Wald 🪵, Fels 🪨, Obstwiese 🍎, Fischgrund 🐟. Jeder startet mit einer Hütte an der Küste.",
+    "rule2": "Jede Runde wird mit zwei Würfeln gewürfelt: Deine Hütten und Stege auf Feldern mit der Augensumme bringen 2, Städte 3. Wer leer ausgeht, bekommt 1 Trost-Rohstoff.",
+    "rule3": "Das Wetter gibt einem Gelände +1. Die Sturmwolke zieht über die Insel – unter ihr gibt es nichts. Bei einer 7 erntet niemand, der Sturm tobt weiter.",
+    "rule4": "Dann bauen alle gleichzeitig: Hütten auf freies Land neben deinem, Stege auf Fischgründe vor deiner Küste. Eine Hütte kannst du zur Stadt ausbauen.",
+    "rule5": "Fehlt dir etwas? Der Händler tauscht {rate} gleiche gegen 1 beliebigen Rohstoff.",
+    "rule6": "Hütte und Steg bringen 1 Punkt, eine Stadt 2. Wer am Ende die meisten Felder hat, bekommt +{bonus}."
+  },
+  "res": {
+    "holz": "Holz",
+    "stein": "Stein",
+    "obst": "Obst",
+    "fisch": "Fisch"
+  },
+  "kind": {
+    "huette": "Hütte",
+    "steg": "Steg",
+    "stadt": "Stadt"
+  },
+  "weather": {
+    "sonne": "Sonne – die Obstwiesen tragen mehr",
+    "regen": "Regen – die Wälder wachsen",
+    "frost": "Frost – die Felsen bröckeln",
+    "flaute": "Flaute – die Fische beißen",
+    "wind": "Wind – der Sturm zieht schnell weiter"
+  },
+  "round": "Runde {n} / {total}",
+  "seven": "7 – Sturm!",
+  "phase": {
+    "harvest": "Ernte!",
+    "build": "Bauen!",
+    "end": "Die Insel ist besiedelt!"
+  },
+  "points": "{n} P.",
+  "tiles": "{n} Felder",
+  "bonus": "+{n} meiste Felder",
+  "label": "{n} Punkte · {tiles} Felder",
+  "player": {
+    "you": "Deine Farbe",
+    "build": "Tippe ein leuchtendes Feld, um zu bauen.",
+    "nothing": "Gerade kannst du nichts bauen – tausche beim Händler oder warte auf die Ernte.",
+    "harvest": "Würfeln …",
+    "done": "Fertig",
+    "waiting": "Warte auf die anderen …",
+    "trade": "Händler ({rate} : 1)",
+    "doTrade": "Tauschen",
+    "buildBtn": "{kind} bauen",
+    "end": "Ende! Schau auf den Fernseher.",
+    "watch": "Die Insel ist schon verteilt – schau zu!",
+    "errors": {
+      "taken": "Das Feld gehört schon jemandem.",
+      "storm": "Unter dem Sturm kann man nicht bauen.",
+      "not_adjacent": "Das Feld muss an dein Land grenzen.",
+      "cost": "Dafür fehlen dir Rohstoffe.",
+      "maxed": "Hier geht nichts mehr.",
+      "illegal": "Das geht nicht."
+    }
+  },
+  "stats": {
+    "played": "Besiedeln gespielt",
+    "won": "Besiedeln gewonnen",
+    "buildings": "Gebäude gebaut",
+    "towns": "Städte gegründet"
+  },
+  "ach": {
+    "inselkoenig": { "name": "Inselkönig", "desc": "Allein die meisten Felder der Insel besessen." },
+    "grossgrund": { "name": "Großgrundbesitzer", "desc": "Zehn Felder in einer Partie besessen." },
+    "fischer": { "name": "Alter Fischer", "desc": "Vier Stege in einer Partie gebaut." }
+  }
+}

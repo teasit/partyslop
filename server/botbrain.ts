@@ -28,6 +28,8 @@ import type { SaladAudienceView, SaladPlayerView } from '../shared/games/salad.t
 import type { RapAudienceView, RapPlayerView } from '../shared/games/rap.ts';
 import type { KaraokePlayerView } from '../shared/games/karaoke.ts';
 import { MILLS_AT, type MuehlePlayerView } from '../shared/games/muehle.ts';
+import { botTrade } from './games/besiedeln/engine.ts';
+import type { BesiedelnPlayerView } from '../shared/games/besiedeln.ts';
 import type { MemoryPlayerView } from '../shared/games/memory.ts';
 import type { BowlingPlayerView } from '../shared/games/bowling.ts';
 import { randomThrow } from './games/bowling/sim.ts';
@@ -337,6 +339,27 @@ export function createBotBrain({ send, speed = 1, texts }: { send: (msg: BotMsg)
       const m = moves.find((x) => closes(x.to, d.me, x.from)) ?? pick(moves);
       return send({ a: 'move', from: m.from, to: m.to });
     }, 900, 3000);
+  }
+
+  /**
+   * Besiedeln: builds what it can (town > hut > jetty, one thing at a time – the next view brings
+   * the next options), else trades its biggest surplus, else presses "Fertig".
+   */
+  function besiedeln(d: BesiedelnPlayerView) {
+    if (d.screen !== 'play' || d.board.phase !== 'build') return;
+    const me = d.board.seats[d.seat];
+    if (me.done) return;
+    const sig = `${d.board.round}|${JSON.stringify(me.res)}|${d.can.stadt.length},${d.can.huette.length},${d.can.steg.length}`;
+    if (sig === lastKey) return;
+    lastKey = sig;
+    later(() => {
+      if (stopped) return;
+      const tile = d.can.stadt.length ? pick(d.can.stadt) : d.can.huette.length ? pick(d.can.huette) : d.can.steg.length ? pick(d.can.steg) : null;
+      if (tile !== null) return send({ a: 'build', tile });
+      const tr = botTrade(me.res);
+      if (tr) return send(tr);
+      send({ a: 'done' });
+    }, 1200, 4000);
   }
 
   /** Bowling: hold the ball, swing (the TV shows the arm), let go. Every bot has its own skill. */
