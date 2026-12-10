@@ -274,7 +274,7 @@ export interface GameCtx<G = {}> {
   /** The server has a voice (OpenAI TTS of the AI moderator) and this lobby may use it (not in demo rooms). */
   canSpeak(): boolean;
   /** Text → audio (WAV / MP3) with the server's voice (null: no voice or it failed). Shown on the admin usage panel as `kind`. */
-  speak(text: string, opts: { voice: string; instructions: string; kind: string }): Promise<Buffer | null>;
+  speak(text: string, opts: { voice: string; instructions: string; kind: string; banned?: RegExp }): Promise<Buffer | null>;
   /** End the game → podium. `teams`: [{ id, score }] for team games. */
   finish(ranking: RankingInput[], extra?: { teams?: { id: number; score: number }[] }): void;
   dispose(): void;
@@ -304,6 +304,12 @@ export interface GameAchievement {
 /** A game module (server/games/<id>/index.ts). */
 export interface GameDef<S = any, G = any> {
   id: string;
+  /**
+   * Position in the game selection (ascending; games without one come last, by id). The registry
+   * (server/games/index.ts) finds games by their folder, so this is where a game's place in the
+   * list is set. Leave gaps (10, 20, …) so new games fit in between.
+   */
+  order?: number;
   /** emoji, rendered as pixel art */
   icon: string;
   minPlayers: number;

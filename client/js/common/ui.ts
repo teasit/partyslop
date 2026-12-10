@@ -2,6 +2,7 @@ import { h, clear } from './dom.js';
 import { t, points } from './i18n.js';
 import { serverNow } from './ws.js';
 import { emojiImg, faceEl, gameIcon } from './pixel.js';
+import { landscapeHint } from './landscape.js';
 import type { Child } from './dom.js';
 import type { BaseApi, GameScreen, HostApi } from './api.js';
 import type { Standing } from '/shared/games/common.js';
@@ -184,13 +185,17 @@ export function hostIntro(root: HTMLElement, api: HostApi<any>, { game, logo = n
   return { destroy: () => cancelAnimationFrame(raf) };
 }
 
-/** Phone intro: the game's icon, "get ready" and the rules. */
-export function playerIntro(root: HTMLElement, api: unknown, { game, rules, title = t('common.getReady') }: { game: string; rules: Child[]; title?: string }) {
+/**
+ * Phone intro: the game's icon, "get ready" and the rules. `landscape`: the play screens of this
+ * game are landscapeOnly – the intro tells the players beforehand.
+ */
+export function playerIntro(root: HTMLElement, api: unknown, { game, rules, title = t('common.getReady'), landscape = false }: { game: string; rules: Child[]; title?: string; landscape?: boolean }) {
   root.append(h('div.p-center.g-pintro',
     gameIcon(game, 80),
     h('div.qp-big', title),
     h('div.panel', h('ol.qp-rules', rules.map((r) => h('li', r)))),
-    h('div.muted', t('common.watchScreen'))));
+    h('div.muted', t('common.watchScreen')),
+    landscape ? landscapeHint() : null));
   return {};
 }
 
@@ -248,4 +253,11 @@ export function doneFaces(api: BaseApi, pids: string[], done: Set<string>): HTML
     el.append(h(`div.g-face${done.has(pid) ? '.done' : ''}`, faceEl(p, 40), h('div.n', p.name), done.has(pid) ? h('div.tick', '✔') : null));
   }
   return el;
+}
+
+/** Display name of a background music track (SONGS key), e.g. "beatDusty" → "Dusty Beat". */
+export function trackName(key: string | null | undefined): string {
+  if (!key) return t('music.nothing');
+  const name = t(`music.tracks.${key}`);
+  return name === `music.tracks.${key}` ? key.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/^./, (c) => c.toUpperCase()) : name;
 }

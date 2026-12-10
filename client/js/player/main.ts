@@ -1,7 +1,7 @@
-import { h, clear, toast } from '../common/dom.js';
+import { h, clear, toast, type Child } from '../common/dom.js';
 import { loadI18n, t, fmt, points } from '../common/i18n.js';
 import { connect, serverNow } from '../common/ws.js';
-import { avatarEl, faceEl, emojiImg, gameIcon, emoteImg, refreshChangedPlayers } from '../common/pixel.js';
+import { avatarEl, faceEl, emojiImg, rawEmojiImg, iconText, gameIcon, emoteImg, refreshChangedPlayers, reactAvatars } from '../common/pixel.js';
 import { cutoutEditor } from './editor.js';
 import { createRemote } from './remote.js';
 import { createReporter } from './report.js';
@@ -13,7 +13,8 @@ import { emotionFaces, wardrobe } from './wardrobe.js';
 import { BUILDS, type Build } from '/shared/items.js';
 import { unknownPlayer, type ApiCall, type GameScreen, type PlayerApi, type PlayerModule } from '../common/api.js';
 import type { Connection } from '../common/ws.js';
-import type { AchievementInfo, Emote, PlayerRoomMsg, PlayerToServer, PlayerView, ProfileDetails, PublicProfile, ServerToPlayer } from '/shared/protocol.js';
+import type { AchievementInfo, Emote, PlayerRoomMsg, PlayerToServer, PlayerView, ProfileAchievement, ProfileDetails, PublicProfile, ServerToPlayer, StatLine } from '/shared/protocol.js';
+import { wordmark } from '../common/brand.js';
 
 await loadI18n();
 // the phone is the controller: its screen should not go dark during a game
@@ -33,6 +34,8 @@ const state = {
   editing: false,
   /** taken out of the lobby for being idle */
   idle: false,
+  /** gold, stats & achievements for the lobby screen (loaded when the lobby shows up) */
+  details: null as ProfileDetails | null,
 };
 
 const vibrate = (p: number | number[]) => { try { navigator.vibrate?.(p); } catch { /* ignore */ } };
@@ -89,7 +92,7 @@ const reporter = createReporter({
 
 function setHeader(withProfile: boolean) {
   header.classList.remove('hidden');
-  clear(header).append(h('div.p-logo', t('app.name')));
+  clear(header).append(wordmark('p-logo'));
   // signed out, other profile, idle …: the arcade closes with the profile
   if (!withProfile) arcade.close();
   if (withProfile && state.me) {
@@ -163,7 +166,7 @@ function showLanding(room: string | null = null) {
       h('div.muted.landing-hint', hint));
   screen(h('div.p-center.landing-page',
     h('div.landing-head',
-      h('div.big-logo', t('app.name')),
+      wordmark('big-logo'),
       h('div.landing-tagline', t('app.tagline'))),
     h('div.col.landing',
       option('yellow', '📱', t('landing.join'), room ? t('landing.backTo', { code: room }) : t('landing.joinHint'), join),
@@ -211,28 +214,59 @@ async function openLobbyAs(p: PublicProfile, pin?: string): Promise<{ ok: boolea
 }
 
 function showHostPin(p: PublicProfile) {
-  const pin = h('input.input.code-input', { type: 'password', inputmode: 'numeric', maxlength: '8', placeholder: '••••', autocomplete: 'current-password' });
+  const pin = pinInput('current-password');
   const err = h('div.err');
   const submit = async () => {
     err.textContent = '';
     const r = await openLobbyAs(p, pin.value);
     if (!r.ok) {
-      err.textContent = r.error === 'locked' || r.error === 'too_many'
-        ? t('player.pinLocked', { min: Math.max(1, Math.ceil((r.retry || 60) / 60)) })
-        : t('player.badPin');
+      err.textContent = pinError(r);
       pin.value = '';
       vibrate(120);
     }
   };
-  pin.addEventListener('keydown', (e) => { if (e.key === 'Enter') submit(); });
-  screen(h('div.col',
+  screen(pinForm(p.name, submit,
     h('h2', emojiImg('📺', 22), ` ${t('host.title')}`),
     h('div.vip-who', faceEl(p, 56), h('b', p.name)),
     h('label.lbl', t('player.pin')), pin,
     err,
-    h('button.btn.block.yellow', { onclick: submit }, t('host.open')),
-    h('button.btn.block.ghost', { onclick: () => showHostLogin() }, t('common.back'))));
+    h('button.btn.block.yellow', { type: 'submit' }, t('host.open')),
+    h('button.btn.block.ghost', { type: 'button', onclick: () => showHostLogin() }, t('common.back'))));
   setTimeout(() => pin.focus(), 100);
+}
+
+// ================================================================= VIP PINs
+// The PIN screens are real forms with the VIP's name as a hidden username, so the browser offers to
+// save the PIN as this VIP's password (and fills it in next time). The lobby code is never part of
+// such a form and has autocomplete off – it must not end up in the password manager.
+
+/** A PIN field: `current-password` to log in, `new-password` when the VIP picks a new PIN. */
+function pinInput(autocomplete: 'current-password' | 'new-password') {
+  const el = h('input.input.code-input', {
+    type: 'password', name: autocomplete === 'new-password' ? 'new-pin' : 'pin', inputmode: 'numeric',
+    maxlength: '8', placeholder: '••••', autocomplete,
+  });
+  el.addEventListener('input', () => { el.value = el.value.replace(/\D/g, ''); });
+  return el;
+}
+
+/** A form around PIN fields: Enter or the submit button send it, the hidden username names the VIP. */
+function pinForm(name: string, submit: () => void | Promise<void>, ...children: Child[]) {
+  return h('form.col', {
+    onsubmit: (e) => {
+      e.preventDefault();
+      submit();
+    },
+  },
+  h('input', { type: 'text', name: 'username', autocomplete: 'username', value: name, readOnly: true, hidden: true, tabindex: '-1', 'aria-hidden': 'true' }),
+  ...children);
+}
+
+/** The message for a refused PIN: wrong, or locked after too many wrong tries. */
+function pinError(r: { error?: string; retry?: number }) {
+  return r.error === 'locked' || r.error === 'too_many'
+    ? t('player.pinLocked', { min: Math.max(1, Math.ceil((r.retry || 60) / 60)) })
+    : t('player.badPin');
 }
 
 // =============================================================== code entry
@@ -240,8 +274,9 @@ function showHostPin(p: PublicProfile) {
 function showCodeEntry(error: string | null = null, prefill = '') {
   setHeader(false);
   emoteBar.classList.add('hidden');
+  // the lobby code is no password: keep it out of password managers (unlike the VIP PIN forms)
   const input = h('input.input.code-input', {
-    maxlength: '5', autocomplete: 'off', autocapitalize: 'characters', spellcheck: 'false', value: prefill,
+    name: 'lobby-code', maxlength: '5', autocomplete: 'off', 'data-1p-ignore': 'true', 'data-lpignore': 'true', autocapitalize: 'characters', spellcheck: 'false', value: prefill,
     placeholder: '•••••',
   });
   const err = h('div.err', error ? t(error === 'too_many' ? 'player.tooMany' : 'player.badCode') : '');
@@ -263,7 +298,7 @@ function showCodeEntry(error: string | null = null, prefill = '') {
   input.addEventListener('input', () => { input.value = input.value.toUpperCase().replace(/[^A-Z]/g, ''); });
   input.addEventListener('keydown', (e) => { if (e.key === 'Enter') submit(); });
   screen(h('div.p-center',
-    h('div.big-logo', t('app.name')),
+    wordmark('big-logo'),
     h('div.panel.col',
       h('h2', t('player.enterCode')),
       input,
@@ -379,33 +414,69 @@ async function showProfilePicker() {
 
 /** A VIP profile from the list: taken with its PIN. */
 function showVipLogin(p: PublicProfile) {
-  const pin = h('input.input.code-input', { type: 'password', inputmode: 'numeric', maxlength: '8', placeholder: '••••', autocomplete: 'current-password' });
+  const pin = pinInput('current-password');
   const err = h('div.err');
   const submit = async () => {
     err.textContent = '';
     const r = await call('POST', '/api/profile/vip', { id: p.id, pin: pin.value });
     if (!r.ok) {
       // too many wrong PINs lock the login for a while
-      err.textContent = r.error === 'locked' || r.error === 'too_many'
-        ? t('player.pinLocked', { min: Math.max(1, Math.ceil((r.retry || 60) / 60)) })
-        : t('player.badPin');
+      err.textContent = pinError(r);
       pin.value = '';
       vibrate(120);
       return;
     }
+    // the form leaves the page: the browser now offers to save the PIN
     state.me = r.profile;
     startPlaying();
   };
-  pin.addEventListener('keydown', (e) => { if (e.key === 'Enter') submit(); });
-  screen(h('div.col',
+  screen(pinForm(p.name, submit,
     h('h2', emojiImg('⭐', 22), ` ${t('player.vipLogin')}`),
     h('div.vip-who', faceEl(p, 56), h('b', p.name)),
     h('div.muted', t('player.vipHint')),
     h('label.lbl', t('player.pin')), pin,
     err,
-    h('button.btn.block.yellow', { onclick: submit }, t('player.join')),
-    h('button.btn.block.ghost', { onclick: showProfilePicker }, t('common.back'))));
+    h('button.btn.block.yellow', { type: 'submit' }, t('player.join')),
+    h('button.btn.block.ghost', { type: 'button', onclick: showProfilePicker }, t('common.back'))));
   setTimeout(() => pin.focus(), 100);
+}
+
+/** Profile sheet of a VIP: change the own PIN (needs the current one; the admin can still reset it). */
+function changePinSection(name: string, done: () => void) {
+  const current = pinInput('current-password');
+  const next = pinInput('new-password');
+  const again = pinInput('new-password');
+  const err = h('div.err');
+  const submit = async () => {
+    err.textContent = '';
+    if (!/^\d{4,8}$/.test(next.value)) {
+      err.textContent = t('player.pinFormat');
+      return;
+    }
+    if (next.value !== again.value) {
+      err.textContent = t('player.pinMismatch');
+      again.value = '';
+      return;
+    }
+    const r = await call('POST', '/api/profile/pin', { current: current.value, pin: next.value });
+    if (!r.ok) {
+      err.textContent = r.error === 'bad_new_pin' ? t('player.pinFormat') : pinError(r);
+      current.value = '';
+      vibrate(120);
+      return;
+    }
+    toast(t('player.pinChanged'), { icon: emojiImg('🔑', 18) });
+    // closing the sheet removes the form: the browser offers to update the saved PIN
+    done();
+  };
+  return h('details.game-group.pin-change',
+    h('summary', emojiImg('🔑', 20), h('span.grow', t('player.changePin'))),
+    pinForm(name, submit,
+      h('label.lbl', t('player.currentPin')), current,
+      h('label.lbl', t('player.newPin')), next,
+      h('label.lbl', t('player.newPinAgain')), again,
+      err,
+      h('button.btn.block.yellow', { type: 'submit' }, t('player.savePin'))));
 }
 
 // ============================================================ profile editor
@@ -483,18 +554,22 @@ function showProfileEditor(mode: 'create' | 'guest' | 'edit') {
     }
   };
 
-  const fileInput = h('input', { type: 'file', accept: 'image/*', capture: 'user', class: 'hidden' });
-  fileInput.addEventListener('change', async () => {
-    const f = fileInput.files?.[0];
-    fileInput.value = '';
-    if (!f) return;
-    const blob = await cutoutEditor(f);
-    if (!blob) return;
-    draft.image = { kind: 'blob', blob };
-    if (draft.previewUrl?.startsWith('blob:')) URL.revokeObjectURL(draft.previewUrl);
-    draft.previewUrl = URL.createObjectURL(blob);
-    drawPreview();
-  });
+  // two inputs: `capture` opens the front camera straight away, without it the phone offers its photos
+  const cameraInput = h('input', { type: 'file', accept: 'image/*', capture: 'user', class: 'hidden' });
+  const fileInput = h('input', { type: 'file', accept: 'image/*', class: 'hidden' });
+  for (const input of [cameraInput, fileInput]) {
+    input.addEventListener('change', async () => {
+      const f = input.files?.[0];
+      input.value = '';
+      if (!f) return;
+      const blob = await cutoutEditor(f);
+      if (!blob) return;
+      draft.image = { kind: 'blob', blob };
+      if (draft.previewUrl?.startsWith('blob:')) URL.revokeObjectURL(draft.previewUrl);
+      draft.previewUrl = URL.createObjectURL(blob);
+      drawPreview();
+    });
+  }
 
   const err = h('div.err');
   const saveBtn = h('button.btn.block.green', { onclick: save }, t(mode === 'edit' ? 'common.save' : mode === 'guest' ? 'player.playAsGuest' : 'player.createProfile'));
@@ -545,9 +620,11 @@ function showProfileEditor(mode: 'create' | 'guest' | 'edit') {
     h('label.lbl', t('player.build')),
     buildRow,
     h('label.lbl', t('player.picture')),
-    h('div.row.wrap.pic-buttons',
-      h('button.btn.small', { onclick: () => fileInput.click() }, emojiImg('📷', 20), t('player.selfie')),
+    h('div.row.pic-buttons',
+      h('button.btn.small', { onclick: () => cameraInput.click() }, emojiImg('📷', 20), t('player.selfie')),
+      h('button.btn.small', { onclick: () => fileInput.click() }, emojiImg('📁', 20), t('player.gallery')),
       h('button.btn.small.ghost', { onclick: () => { draft.image = { kind: 'none' }; draft.previewUrl = null; drawPreview(); } }, t('player.noPicture'))),
+    cameraInput,
     fileInput,
     err,
     saveBtn,
@@ -569,41 +646,74 @@ async function openProfileSheet() {
     return;
   }
   const d = res as unknown as ProfileDetails;
-  const statsEl = h('div.stat-lines');
-  let lastGame: string | null = null;
-  for (const l of d.stats) {
-    if (l.game && l.game !== lastGame) {
-      lastGame = l.game;
-      statsEl.append(h('div.stat-game', l.gameId ? gameIcon(l.gameId, 18, l.icon) : emojiImg(l.icon || '', 18), ` ${l.game}`));
-    }
-    statsEl.append(h('div', l.label), h('div.v', fmt(l.value)));
+  state.details = d;
+  const close = () => sheet.remove();
+  clear(body).append(
+    h('div.sheet-head',
+      avatarEl(d.profile, { pose: 'proud', scale: 3 }),
+      h('div.sheet-who',
+        h('h2', d.profile.name),
+        d.profile.title ? h('div.sheet-title', emojiImg(d.profile.title.icon, 16, 'inline'), ' ', ...iconText(d.profile.title.text)) : null,
+        h('button.btn.small.block', { onclick: () => { close(); showProfileEditor('edit'); } }, t('player.editProfile')),
+        h('button.btn.small.block.ghost', {
+          onclick: async () => {
+            close();
+            await call('POST', '/api/profile/release');
+            state.me = null;
+            showProfilePicker();
+          },
+        }, t('player.switchProfile')),
+        h('div.shop-gold.sheet-gold', emojiImg('🪙', 22), t('shop.gold', { n: fmt(d.gold) })))),
+    ...(d.profile.vip ? [changePinSection(d.profile.name, close)] : []),
+    h('h3', t('player.stats')),
+    statsSection(d.stats),
+    h('h3', `${t('player.achievements')} (${d.achievements.filter((a) => a.unlocked).length}/${d.achievements.length})`),
+    achievementsSection(d.achievements));
+}
+
+/** Groups items by game, in order of first appearance; items without a game come first as `null`. */
+function byGame<T>(items: T[], key: (x: T) => string | null): [string | null, T[]][] {
+  const groups = new Map<string | null, T[]>([[null, []]]);
+  for (const x of items) {
+    const k = key(x);
+    if (!groups.has(k)) groups.set(k, []);
+    groups.get(k)!.push(x);
   }
-  const achEl = h('div.ach-list');
-  const unlocked = d.achievements.filter((a) => a.unlocked).length;
-  const sorted = [...d.achievements].sort((a, b) => Number(b.unlocked) - Number(a.unlocked));
-  for (const a of sorted) {
-    achEl.append(h(`div.ach${a.unlocked ? '' : '.locked'}`,
+  return [...groups];
+}
+
+/** A collapsible group of a game in the profile sheet (closed until tapped). */
+function gameGroup(head: { gameId?: string | null; icon?: string; name: string }, extra: string, content: HTMLElement): HTMLElement {
+  const icon = head.gameId && head.gameId !== 'arcade' ? gameIcon(head.gameId, 20, head.icon) : emojiImg(head.icon || '🎮', 20);
+  return h('details.game-group', h('summary', icon, h('span.grow', head.name), h('span.muted', extra)), content);
+}
+
+/** Stats: the global ones directly, each game's as a collapsible group. */
+function statsSection(stats: StatLine[]): HTMLElement {
+  const lines = (ls: StatLine[]) => h('div.stat-lines', ls.flatMap((l) => [h('div', l.label), h('div.v', fmt(l.value))]));
+  const box = h('div.col.profile-groups');
+  for (const [game, ls] of byGame(stats, (l) => l.game || null)) {
+    if (!game) box.append(lines(ls));
+    else box.append(gameGroup({ gameId: ls[0].gameId, icon: ls[0].icon, name: game }, '', lines(ls)));
+  }
+  return box;
+}
+
+/** Achievements: the core ones directly, each game's as a collapsible group (unlocked first). */
+function achievementsSection(list: ProfileAchievement[]): HTMLElement {
+  const items = (as: ProfileAchievement[]) => h('div.ach-list',
+    [...as].sort((a, b) => Number(b.unlocked) - Number(a.unlocked)).map((a) => h(`div.ach${a.unlocked ? '' : '.locked'}`,
       emojiImg(a.icon, 36),
       h('div.grow',
         h('div.ach-name', a.name, a.count > 1 ? ` ×${a.count}` : ''),
-        h('div.ach-desc', a.unlocked ? a.desc : `${a.desc}`),
-        a.game ? h('div.ach-game', a.game) : null)));
+        h('div.ach-desc', a.desc)))));
+  const box = h('div.col.profile-groups');
+  for (const [gameId, as] of byGame(list, (a) => a.gameId)) {
+    if (!as.length) continue;
+    if (!gameId) box.append(items(as));
+    else box.append(gameGroup({ gameId, icon: as[0].gameIcon, name: as[0].game || gameId }, `${as.filter((a) => a.unlocked).length}/${as.length}`, items(as)));
   }
-  clear(body).append(
-    h('div.sheet-head', avatarEl(d.profile, { pose: 'proud', scale: 3 }), h('div', h('h2', d.profile.name),
-      h('button.btn.small', { onclick: () => { sheet.remove(); showProfileEditor('edit'); } }, t('player.editProfile')))),
-    h('h3', t('player.stats')),
-    statsEl,
-    h('h3', `${t('player.achievements')} (${unlocked}/${d.achievements.length})`),
-    achEl,
-    h('button.btn.block.ghost', {
-      onclick: async () => {
-        sheet.remove();
-        await call('POST', '/api/profile/release');
-        state.me = null;
-        showProfilePicker();
-      },
-    }, t('player.switchProfile')));
+  return box;
 }
 
 // ================================================================== playing
@@ -792,6 +902,8 @@ const gameApi: PlayerApi = {
   avatarEl,
   faceEl,
   emojiImg,
+  rawEmojiImg,
+  iconText,
   gameIcon,
 };
 
@@ -849,9 +961,10 @@ async function renderView() {
     return;
   }
   if (v.screen === 'lobby') {
+    const entering = current.key !== 'lobby';
     current.inst?.destroy?.();
+    if (entering) loadDetails();
     current = { key: 'lobby', inst: {} };
-    const online = state.room?.players.filter((p) => p.online).length || 1;
     const mine = state.room?.players.find((p) => p.id === state.me?.id);
     const watching = !!mine?.watching;
     const teams = state.room?.teams;
@@ -868,18 +981,18 @@ async function renderView() {
           }, h('span', tm.name), h('span.team-faces', members.map((p) => faceEl(p, 20))));
         })));
     }
-    screen(h('div.p-center.lobby-view',
-      avatarEl(state.me, { pose: watching ? 'disappointed' : 'idle', scale: 6 }),
-      h('h2.title', state.me?.name || ''),
+    const avatarBox = h('div.lobby-avatar');
+    const view = h('div.p-center.lobby-view',
+      avatarBox,
+      lobbyInfo(),
       h('div.big', t(watching ? 'player.watchingLobby' : 'player.inLobby')),
       h('div.muted', game ? t('player.nextGame', { name: game.name }) : t('player.waitHost')),
       teamPicker,
       motionHint(),
-      h('div.chip', t('player.playersOnline', { n: online })),
       h(`button.btn.small${watching ? '.yellow' : '.ghost'}`, { onclick: () => state.ws?.send({ t: 'watch', on: !watching }) },
-        emojiImg('👀', 18), t(watching ? 'player.playAgain' : 'player.watchOnly')),
-      // the TV picture on a second device (PC, tablet) – the phone stays the controller
-      state.code ? h('div.muted.small-hint.tv-link', emojiImg('📺', 16), ' ', t('viewer.link', { url: `${location.host}/tv/${state.code}` })) : null));
+        emojiImg('👀', 18), t(watching ? 'player.playAgain' : 'player.watchOnly')));
+    screen(view);
+    fitLobbyAvatar(avatarBox, watching);
   } else if (v.screen === 'spectate') {
     leaveView();
     current = { key: 'spectate', inst: {} };
@@ -905,6 +1018,53 @@ async function renderView() {
   }
 }
 
+// ------------------------------------------------------------------ lobby
+
+/** Loads gold, stats & achievements for the lobby's info line (then redraws it). */
+async function loadDetails() {
+  const r = await call('GET', '/api/profile/details');
+  if (!r.ok) return;
+  state.details = r as unknown as ProfileDetails;
+  const el = document.querySelector('.lobby-info');
+  if (!el) return;
+  el.replaceWith(lobbyInfo());
+  lobbyFit?.();
+}
+
+/** Gold, games played/won and achievements of the player, under the avatar in the lobby. */
+function lobbyInfo(): HTMLElement {
+  const d = state.details;
+  if (!d || d.profile.id !== state.me?.id) return h('div.lobby-info');
+  const stat = (icon: string, v: string, title: string) => h('span.lobby-stat', { title }, emojiImg(icon, 18), v);
+  const global = d.stats.filter((l) => !l.game);
+  return h('div.lobby-info',
+    stat('🪙', fmt(d.gold), t('shop.gold', { n: fmt(d.gold) })),
+    stat('🎮', fmt(global[0]?.value ?? 0), global[0]?.label ?? ''),
+    stat('🏆', fmt(global[1]?.value ?? 0), global[1]?.label ?? ''),
+    stat('⭐', `${d.achievements.filter((a) => a.unlocked).length}/${d.achievements.length}`, t('player.achievements')));
+}
+
+/**
+ * The lobby avatar as big as fits: the lobby screen never scrolls (the emote bar stays in reach).
+ * Starts at the full size and shrinks until the page fits, also when the window size changes.
+ */
+let lobbyFit: (() => void) | null = null;
+addEventListener('resize', () => lobbyFit?.());
+
+function fitLobbyAvatar(box: HTMLElement, watching: boolean) {
+  const draw = (scale: number) => clear(box).append(avatarEl(state.me, { pose: watching ? 'disappointed' : 'idle', scale, name: true }));
+  lobbyFit = () => {
+    if (!box.isConnected) {
+      lobbyFit = null;
+      return;
+    }
+    let scale = 6;
+    draw(scale);
+    while (scale > 2 && main.scrollHeight > main.clientHeight) draw(--scale);
+  };
+  lobbyFit();
+}
+
 function showResult(v: Extract<PlayerView, { screen: 'result' }>) {
   const won = v.rank === 1 && v.total > 1 && !v.noWinner;
   if (won) vibrate([100, 50, 100, 50, 300]);
@@ -927,6 +1087,9 @@ function showResult(v: Extract<PlayerView, { screen: 'result' }>) {
 
 // ------------------------------------------------------------------ emotes
 
+/** Emotes per page of the emote bar: it scrolls (and snaps) a whole page at a time. */
+const EMOTES_PER_PAGE = 5;
+
 function renderEmoteBar() {
   clear(emoteBar);
   for (const e of state.emotes) {
@@ -934,6 +1097,8 @@ function renderEmoteBar() {
       onclick: (ev) => {
         state.ws?.send({ t: 'emote', id: e.id });
         vibrate(8);
+        // my own avatar (lobby, header) acts the emotion out too – like on the TV
+        if (e.emotion) reactAvatars(state.me?.id, e.emotion, app);
         const b = ev.currentTarget as HTMLElement;
         const r = b.getBoundingClientRect();
         const fly = h('div.emote-local', { style: { left: `${r.left + r.width / 2}px`, top: `${r.top}px` } }, emoteImg(e, 32));
@@ -942,6 +1107,9 @@ function renderEmoteBar() {
       },
     }, emoteImg(e, 34)));
   }
+  // empty places fill the last page, so it can snap like the others
+  const rest = (EMOTES_PER_PAGE - (state.emotes.length % EMOTES_PER_PAGE)) % EMOTES_PER_PAGE;
+  for (let i = 0; i < rest; i++) emoteBar.append(h('div.emote-btn.emote-pad', { 'aria-hidden': 'true' }));
   emoteBar.classList.toggle('hidden', !state.emotes.length);
 }
 

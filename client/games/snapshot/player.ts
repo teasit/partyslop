@@ -1,6 +1,7 @@
 import { h, clear } from '/js/common/dom.js';
 import { useCss, screenRouter, playerIntro } from '/js/common/ui.js';
 import { probeMotion } from '/js/common/motion.js';
+import { landscapeOnly } from '/js/common/landscape.js';
 import { Controller, joystick, padButton, padSession, tilt as tiltEl, type PpTilt } from '/js/common/controller/index.js';
 import { iconCanvas } from './icons.js';
 import { buildMap, DAZZLE_MS, GRENADE_MAX_CHARGE_MS, STUNNED, type Item, type SnapPlayerEvent, type SnapPlayerView, type SnapTypes } from '/shared/games/snapshot.js';
@@ -25,7 +26,7 @@ function tiltOf(api: Api): PpTilt {
 
 function intro(root: HTMLElement, d: V<'intro'>, api: Api) {
   const { t } = api;
-  playerIntro(root, api, { game: 'snapshot', rules: [2, 3, 4, 5].map((n) => t(`snapshot.intro.rule${n}`, { cooldown: d.cooldown })) });
+  playerIntro(root, api, { game: 'snapshot', rules: [2, 3, 4, 5].map((n) => t(`snapshot.intro.rule${n}`, { cooldown: d.cooldown })), landscape: true });
   // try the tilt before the round starts (and allow the sensors on iPhones – that needs a tap)
   root.querySelector('.g-pintro')?.append(h('div.panel.sn-try', h('div.muted', t('snapshot.player.tilt')), tiltOf(api)));
   return {};
@@ -48,17 +49,19 @@ function play(root: HTMLElement, d: V<'play'>, api: Api) {
   const tilt = tiltOf(api);
   const score = h('span.chip.sn-score');
   const kept = h('span.chip');
-  const clock = h('span.chip.sn-clock');
+  const clockText = h('span');
+  const clock = h('span.chip.sn-clock', api.emojiImg('⏱', 14, 'inline'), ' ', clockText);
   const chip = h('span.chip.sn-chip.hidden');
   const album = h('div.sn-palbum');
   const power = h('div.sn-power.hidden', h('div.sn-power-bar'));
   const view = h('div.sn-3d');
   // first person: the photo frame (16:9), dark outside
   const zoomText = h('span.sn-zoom');
+  const zoomIcon = api.emojiImg('🔍', 14, 'inline.hidden');
   const pitchText = h('span.sn-pitch');
   const frame = h('div.sn-frame',
     h('div.sn-corner.tl'), h('div.sn-corner.tr'), h('div.sn-corner.bl'), h('div.sn-corner.br'),
-    h('div.sn-cross'), h('div.sn-rec', '● REC'), h('div.sn-frame-info', pitchText, zoomText));
+    h('div.sn-cross'), h('div.sn-rec', '● REC'), h('div.sn-frame-info', pitchText, zoomIcon, zoomText));
   const fp = h('div.sn-fp.hidden', frame);
   const dazzle = h('div.sn-dazzle.hidden');
   const stunned = h('div.sn-stunned.hidden');
@@ -69,11 +72,11 @@ function play(root: HTMLElement, d: V<'play'>, api: Api) {
     h('div.sn-hud', h('div.sn-hud-l', score, kept), h('div.sn-hud-c', clock), h('div.sn-hud-r', chip, album)),
     h('div.sn-left', stick),
     h('div.sn-right', tilt, h('div.sn-btns', itemBtn, power, shutter)),
-    h('div.sn-rotate', t('snapshot.player.rotate')),
     flash, toast,
     matchMedia('(pointer: fine)').matches ? h('div.sn-keys', t('snapshot.player.keys')) : null);
   root.append(pad);
   const release = padSession(pad);
+  const gateOff = landscapeOnly(pad);
 
   let cur = d;
   /** the shutter is held: first person, zooming while the flash is charged */
@@ -168,7 +171,7 @@ function play(root: HTMLElement, d: V<'play'>, api: Api) {
   const loop = setInterval(() => {
     const now = api.serverNow();
     const left = Math.max(0, Math.ceil((cur.endsAt - now) / 1000));
-    clock.textContent = `⏱ ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+    clockText.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
     const sLeft = Math.ceil((cur.statusUntil - now) / 1000);
     chip.classList.toggle('hidden', !cur.status || sLeft <= 0);
     if (cur.status && sLeft > 0) chip.textContent = `${t(`snapshot.status.${cur.status}`)} ${sLeft}s`;
@@ -189,7 +192,8 @@ function play(root: HTMLElement, d: V<'play'>, api: Api) {
     frame.style.width = `${fw}px`;
     frame.style.height = `${fh}px`;
     const z = stage.me.zoom;
-    zoomText.textContent = z > 1.05 ? `🔍 ${z.toFixed(1)}×` : '';
+    zoomText.textContent = z > 1.05 ? `${z.toFixed(1)}×` : '';
+    zoomIcon.classList.toggle('hidden', z <= 1.05);
     const p = stage.me.pitch;
     pitchText.textContent = `${p > 0 ? '▲' : p < 0 ? '▼' : '•'} ${Math.abs(Math.round(p))}°`;
     frame.classList.toggle('cooling', !shutter.ready);
@@ -198,7 +202,7 @@ function play(root: HTMLElement, d: V<'play'>, api: Api) {
 
   let toastTimer: ReturnType<typeof setTimeout> | null = null;
   const say = (text: string, cls = '') => {
-    toast.textContent = text;
+    clear(toast).append(...api.iconText(text));
     toast.className = `sn-toast show ${cls}`;
     if (toastTimer) clearTimeout(toastTimer);
     toastTimer = setTimeout(() => toast.classList.remove('show'), 2000);
@@ -244,6 +248,7 @@ function play(root: HTMLElement, d: V<'play'>, api: Api) {
     destroy() {
       ctl.stop();
       release();
+      gateOff();
       clearInterval(loop);
       cancelAnimationFrame(raf);
       cancelAnimationFrame(powerRaf);
@@ -275,7 +280,7 @@ function show(root: HTMLElement, d: V<'show'>, api: Api) {
       return;
     }
     const owner = api.player(x.owner);
-    btn.textContent = x.paused ? t('snapshot.player.go') : t('snapshot.player.stop');
+    clear(btn).append(...api.iconText(x.paused ? t('snapshot.player.go') : t('snapshot.player.stop')));
     btn.classList.toggle('paused', !!x.paused);
     clear(box).append(
       h('div.sn-pshow-owner', faceEl(owner, 36), h('span', t('snapshot.player.showOf', { name: owner.name })), h('span.muted', `${x.idx + 1}/${x.count}`)),

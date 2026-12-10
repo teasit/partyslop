@@ -6,7 +6,7 @@ import { fileURLToPath } from 'node:url';
 import QRCode from 'qrcode';
 import { sendJson, readJson, readBody, clientIp, cleanName, PALETTE, type HttpError } from './util.ts';
 import { createAdminApp } from './admin.ts';
-import { verifyPin, LOCK_RULES, failDelay } from './auth.ts';
+import { verifyPin, hashPin, PIN_RE, LOCK_RULES, failDelay } from './auth.ts';
 import { isBuild, isFaceEmotion, glassesYOf } from '../shared/items.ts';
 import type { Deps } from './types.ts';
 import { arcadeBest, arcadeGame, recordArcade } from './arcade.ts';
@@ -60,12 +60,35 @@ function serveFile(res: ServerResponse, file: string, cache = 'no-cache'): boole
   return true;
 }
 
+/**
+ * The games with sample screens for the TV preview (/preview.html): every client/games/<id>/ with a
+ * fixtures.ts, i.e. a compiled dist/web/client/games/<id>/fixtures.js. Read from disk on each
+ * request, so a game opts in by adding the file – no list to keep.
+ */
+function previewGames(): string[] {
+  const dir = path.join(WEB, 'client', 'games');
+  try {
+    return fs.readdirSync(dir, { withFileTypes: true })
+      .filter((e) => e.isDirectory() && fs.existsSync(path.join(dir, e.name, 'fixtures.js')))
+      .map((e) => e.name)
+      .sort();
+  } catch {
+    return [];
+  }
+}
+
 function serveStatic(res: ServerResponse, pathname: string): boolean {
   let rel: string;
   try {
     rel = decodeURIComponent(pathname);
   } catch {
     return false;
+  }
+  if (rel === '/preview/games.json') {
+    const body = JSON.stringify({ games: previewGames() });
+    res.writeHead(200, { 'Content-Type': MIME['.json'], 'Cache-Control': 'no-cache' });
+    res.end(body);
+    return true;
   }
   if (rel.startsWith('/vendor/pixi3d/')) {
     // PixiJS 3D: the core loads its WebGL/WebGPU backend from the same folder
@@ -362,6 +385,26 @@ async function playerApi(req: IncomingMessage, res: ServerResponse, p: string, d
   if (p === '/api/profile/release' && m === 'POST') {
     store.bindDevice(dev.hash, null);
     room.disconnectProfile(prof.id, 4001, 'released');
+    return sendJson(res, 200, { ok: true });
+  }
+
+  // a VIP changes the own PIN (with the current one – a phone left lying around can't change it;
+  // a forgotten PIN is reset on the admin page). Wrong current PINs count like wrong logins.
+  if (p === '/api/profile/pin' && m === 'POST') {
+    if (!prof.vip) return sendJson(res, 403, { error: 'not_vip' });
+    const body = await readJson(req);
+    const wait = Math.max(auth.lockedFor(`pin:${prof.id}`), auth.lockedFor(`pin-ip:${ip}`));
+    if (wait) return sendJson(res, 429, { error: 'locked', retry: Math.ceil(wait / 1000) });
+    if (!verifyPin(body.current, prof.vip)) {
+      auth.fail(`pin:${prof.id}`, LOCK_RULES.pinProfile);
+      auth.fail(`pin-ip:${ip}`, LOCK_RULES.pinIp);
+      await failDelay();
+      return sendJson(res, 403, { error: 'bad_pin' });
+    }
+    auth.clearFailures(`pin:${prof.id}`);
+    if (!PIN_RE.test(String(body.pin ?? ''))) return sendJson(res, 400, { error: 'bad_new_pin' });
+    prof.vip = hashPin(String(body.pin));
+    store.save();
     return sendJson(res, 200, { ok: true });
   }
 

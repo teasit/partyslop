@@ -8,7 +8,7 @@ Self-hosted pixel-art party minigames for game nights, inspired by classic couch
 the **host screen** runs in a browser (TV, beamer or screen share), and every player
 uses their **smartphone as the controller**. Everyone joins by scanning a QR code.
 
-<a href="docs/features.md"><img src="docs/partyslop.svg" alt="PARTY SLOP – phones as game pads, 18 games, pixel avatars, gold and shop, achievements, chiptune, AI moderator, arcade, VIP remote, teams and audience, Discord bot, self-hosted" width="100%"></a>
+<a href="docs/features.md"><img src="docs/partyslop.svg" alt="PARTYSLOP – minigames for the TV: phones as game pads, 19 games, pixel avatars, gold and shop, achievements, chiptune, AI moderator, arcade, VIP remote, teams and audience, Discord bot, self-hosted" width="100%"></a>
 
 All features in detail: [docs/features.md](docs/features.md).
 
@@ -28,9 +28,9 @@ All features in detail: [docs/features.md](docs/features.md).
 | ⚪ | Mühle `BETA` | [muehle.md](docs/games/muehle.md) |
 | 🎤 | Pointen Duell | [pointen-duell.md](docs/games/pointen-duell.md) |
 | 🥗 | Wortsalat | [wortsalat.md](docs/games/wortsalat.md) |
-| 📻 | Reimschlacht `BETA` | [reimschlacht.md](docs/games/reimschlacht.md) |
+| 📻 | Reimschlacht | [reimschlacht.md](docs/games/reimschlacht.md) |
 | 🕵️ | Wer bin ich? | [wer-bin-ich.md](docs/games/wer-bin-ich.md) |
-| 🃏 | Pärchenjagd `BETA` | [paerchenjagd.md](docs/games/paerchenjagd.md) |
+| 🃏 | Pärchenjagd | [paerchenjagd.md](docs/games/paerchenjagd.md) |
 | 🎳 | Bowling `BETA` | [bowling.md](docs/games/bowling.md) |
 | 📸 | Schnappschuss Spektakel `BETA` | [schnappschuss-spektakel.md](docs/games/schnappschuss-spektakel.md) |
 | 🎙️ | Karaoke `BETA` | [karaoke.md](docs/games/karaoke.md) |

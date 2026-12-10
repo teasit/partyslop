@@ -252,6 +252,7 @@ class Ludo extends RoundGame<LudoTypes, LudoSettings> {
 
 const ludo: GameDef<LudoSettings, LudoTypes> = {
   id: 'ludo',
+  order: 210,
   /** BETA: only in :beta images (or with BETA_GAMES=1), marked with a badge */
   beta: true,
   icon: '🎲',
