@@ -43,6 +43,7 @@
     "rule3": "Mind the wind! Explosions blow craters – whoever stands on them slides down.",
     "rule4": "Points for damage, kills and the round win. The last tank driving wins the round.",
     "rule5": "Shoot the supply crates: extra weapons or a repair.",
+    "weapons": "Special weapons (once or twice per round):",
     "mode": "{rounds} rounds",
     "windOff": "no wind",
     "storm": "storm!"
