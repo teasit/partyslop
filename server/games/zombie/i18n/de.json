@@ -1,0 +1,165 @@
+{
+  "name": "Zombie Überleben",
+  "tagline": "Plündern, basteln, verbarrikadieren – übersteht gemeinsam die Nächte!",
+  "label": "{n} Punkte",
+  "settings": {
+    "nights": "Nächte zum Überleben",
+    "dayLength": "Länge von Tag und Nacht",
+    "difficulty": "Schwierigkeit",
+    "lives": "Leben der Gruppe (alle am Boden → alle wachen im Lager auf)",
+    "how": "Handy quer halten: links der Joystick zum Laufen, rechts ✊ greift an (gedrückt halten), ✋ hilft Freunden auf und trinkt am See. Unten das Inventar: antippen zum Essen, Trinken, Heilen, Ausrüsten oder Bauen. Jeder hat seinen eigenen Bildausschnitt auf dem Fernseher."
+  },
+  "dayLength": {
+    "short": "Kurz",
+    "shortDesc": "90 s Tag, 60 s Nacht",
+    "normal": "Normal",
+    "normalDesc": "150 s Tag, 90 s Nacht",
+    "long": "Lang",
+    "longDesc": "4 min Tag, 2 min Nacht"
+  },
+  "difficulty": {
+    "easy": "Gemütlich",
+    "easyDesc": "Weniger Zombies, langsamer Hunger, schwächere Bisse.",
+    "normal": "Normal",
+    "normalDesc": "So ist es gedacht.",
+    "hard": "Albtraum",
+    "hardDesc": "Mehr Zombies, schneller Hunger, härtere Bisse."
+  },
+  "item": {
+    "bat": "Schläger",
+    "axe": "Axt",
+    "pistol": "Pistole",
+    "shotgun": "Schrotflinte",
+    "ammo": "Munition",
+    "can": "Konserve",
+    "apple": "Apfel",
+    "water": "Wasser",
+    "soda": "Limo",
+    "bandage": "Verband",
+    "medkit": "Erste Hilfe",
+    "planks": "Bretter",
+    "cloth": "Stoff",
+    "scrap": "Schrott",
+    "barricade": "Barrikade",
+    "fists": "Fäuste"
+  },
+  "recipe": {
+    "bandage": "2 Stoff → Verband",
+    "barricade": "2 Bretter → Barrikade",
+    "ammo": "2 Schrott → 8 Munition"
+  },
+  "zombieKind": {
+    "walker": "Schlurfer",
+    "runner": "Renner",
+    "brute": "Koloss"
+  },
+  "intro": {
+    "rule1": "Linker Joystick = Laufen, ✊ = Angreifen (gedrückt halten). Jeder hat seinen eigenen Bildausschnitt.",
+    "rule2": "Plündert Häuser, Autowracks und den Hof: Essen, Wasser, Waffen, Munition und Material.",
+    "rule3": "Hunger, Durst und Gesundheit im Blick behalten – am See mit ✋ trinken.",
+    "rule4": "Basteln: Stoff → Verband, Bretter → Barrikade, Schrott → Munition. Mit der Axt fällt ihr Bäume für Bretter.",
+    "rule5": "Nachts kommen mehr und schnellere Zombies. Wer am Boden liegt, kann mit ✋ wiederbelebt werden.",
+    "mode": "{nights} Nächte überleben",
+    "lives": "{n} Leben",
+    "noLives": "Keine zweite Chance"
+  },
+  "board": {
+    "day": "Tag {n}",
+    "night": "Nacht {n}",
+    "of": "von {n}",
+    "duskIn": "Dämmerung in {t}",
+    "dawnIn": "Morgen in {t}",
+    "lives": "Leben: {n}",
+    "go": "LOS!",
+    "down": "AM BODEN",
+    "help": "Hilf mir auf!",
+    "dead": "Gefallen",
+    "respawn": "Zurück im Morgengrauen",
+    "reviving": "Wird wiederbelebt …",
+    "duskBanner": "🌙 Die Nacht bricht an",
+    "dawnBanner": "☀️ Tag {n} – geschafft!",
+    "wipeBanner": "Alle gefallen! Zurück ins Lager – noch {n} Leben",
+    "map": "Karte",
+    "noAmmo": "Keine Munition"
+  },
+  "over": {
+    "won": "Überlebt! 🎉",
+    "lost": "Die Zombies haben gewonnen …",
+    "survived": "{n} von {total} Nächten überlebt",
+    "kills": "Zombies",
+    "revives": "Gerettet",
+    "downs": "Am Boden",
+    "crafted": "Gebastelt",
+    "score": "Punkte"
+  },
+  "player": {
+    "stick": "Laufen",
+    "attack": "Angreifen",
+    "use": "Benutzen",
+    "revive": "Aufhelfen",
+    "drink": "Trinken",
+    "craft": "Basteln",
+    "drop": "Ablegen",
+    "dropHint": "Lange drücken: ablegen",
+    "close": "Fertig",
+    "rotate": "Dreh dein Handy quer – dann hast du beide Daumen frei.",
+    "keys": "Tastatur: WASD/Pfeile laufen, Leertaste = angreifen, E = benutzen, 1–8 = Inventar",
+    "hp": "Gesundheit",
+    "food": "Hunger",
+    "water": "Durst",
+    "down": "Du liegst am Boden! Ein Freund kann dir mit ✋ aufhelfen.",
+    "dead": "Du bist gefallen. Im Morgengrauen bist du wieder dabei.",
+    "revived": "{name} hat dir aufgeholfen!",
+    "respawn": "Du bist zurück!",
+    "kill": "💀 {kind} erledigt",
+    "pickup": "+{n} {item}",
+    "full": "Inventar voll!",
+    "noAmmo": "Keine Munition!",
+    "cant": "Geht gerade nicht",
+    "lowFood": "Du hast Hunger!",
+    "lowWater": "Du hast Durst!",
+    "lowHp": "Du bist schwer verletzt!",
+    "eat": "{item} ✓",
+    "craftDone": "{item} gebastelt",
+    "watch": "Die Gruppe ist schon voll – schau auf den Fernseher!",
+    "won": "Überlebt! 🎉",
+    "lost": "Die Zombies haben gewonnen …",
+    "score": "{n} Punkte · Platz {rank}",
+    "kills": "{n} Zombies erledigt",
+    "hand": "In der Hand"
+  },
+  "stats": {
+    "played": "Zombie Überleben gespielt",
+    "won": "Zombie Überleben gewonnen",
+    "survived": "Spiele überlebt",
+    "nights": "Nächte überlebt",
+    "kills": "Zombies erledigt",
+    "revives": "Freunde gerettet"
+  },
+  "ach": {
+    "untouched": {
+      "name": "Unversehrt",
+      "desc": "Alle Nächte überlebt, ohne ein einziges Mal am Boden zu liegen."
+    },
+    "medic": {
+      "name": "Sanitäter",
+      "desc": "In einem Spiel drei Freunden wieder aufgeholfen."
+    },
+    "lumberjack": {
+      "name": "Holzfäller",
+      "desc": "In einem Spiel zehn Bäume gefällt."
+    },
+    "horde": {
+      "name": "Hordenbrecher",
+      "desc": "In einem Spiel 50 Zombies erledigt."
+    },
+    "crafter": {
+      "name": "Bastler",
+      "desc": "In einem Spiel fünf Dinge gebastelt."
+    },
+    "pacifist": {
+      "name": "Friedliche Seele",
+      "desc": "Alle Nächte überlebt, ohne einen einzigen Zombie zu erledigen."
+    }
+  }
+}

@@ -1,0 +1,165 @@
+{
+  "name": "Zombie Survival",
+  "tagline": "Scavenge, craft, barricade – survive the nights together!",
+  "label": "{n} points",
+  "settings": {
+    "nights": "Nights to survive",
+    "dayLength": "Length of day and night",
+    "difficulty": "Difficulty",
+    "lives": "Group lives (everybody down → everybody wakes up at the camp)",
+    "how": "Hold your phone sideways: the joystick on the left walks, ✊ on the right attacks (hold it), ✋ helps friends up and drinks at the lake. The inventory is at the bottom: tap to eat, drink, heal, equip or build. Everybody has their own part of the TV."
+  },
+  "dayLength": {
+    "short": "Short",
+    "shortDesc": "90 s day, 60 s night",
+    "normal": "Normal",
+    "normalDesc": "150 s day, 90 s night",
+    "long": "Long",
+    "longDesc": "4 min day, 2 min night"
+  },
+  "difficulty": {
+    "easy": "Cosy",
+    "easyDesc": "Fewer zombies, slower hunger, weaker bites.",
+    "normal": "Normal",
+    "normalDesc": "As intended.",
+    "hard": "Nightmare",
+    "hardDesc": "More zombies, faster hunger, harder bites."
+  },
+  "item": {
+    "bat": "Bat",
+    "axe": "Axe",
+    "pistol": "Pistol",
+    "shotgun": "Shotgun",
+    "ammo": "Ammo",
+    "can": "Canned food",
+    "apple": "Apple",
+    "water": "Water",
+    "soda": "Soda",
+    "bandage": "Bandage",
+    "medkit": "First aid kit",
+    "planks": "Planks",
+    "cloth": "Cloth",
+    "scrap": "Scrap",
+    "barricade": "Barricade",
+    "fists": "Fists"
+  },
+  "recipe": {
+    "bandage": "2 cloth → bandage",
+    "barricade": "2 planks → barricade",
+    "ammo": "2 scrap → 8 ammo"
+  },
+  "zombieKind": {
+    "walker": "Shambler",
+    "runner": "Runner",
+    "brute": "Brute"
+  },
+  "intro": {
+    "rule1": "Left stick = walk, ✊ = attack (hold it). Everybody has their own part of the screen.",
+    "rule2": "Scavenge houses, wrecks and the farm: food, water, weapons, ammo and materials.",
+    "rule3": "Watch your hunger, thirst and health – drink at the lake with ✋.",
+    "rule4": "Craft: cloth → bandage, planks → barricade, scrap → ammo. Fell trees with the axe for planks.",
+    "rule5": "Nights bring more and faster zombies. Whoever is down can be revived with ✋.",
+    "mode": "Survive {nights} nights",
+    "lives": "{n} lives",
+    "noLives": "No second chance"
+  },
+  "board": {
+    "day": "Day {n}",
+    "night": "Night {n}",
+    "of": "of {n}",
+    "duskIn": "Dusk in {t}",
+    "dawnIn": "Dawn in {t}",
+    "lives": "Lives: {n}",
+    "go": "GO!",
+    "down": "DOWN",
+    "help": "Help me up!",
+    "dead": "Fallen",
+    "respawn": "Back at dawn",
+    "reviving": "Being revived …",
+    "duskBanner": "🌙 Night is falling",
+    "dawnBanner": "☀️ Day {n} – you made it!",
+    "wipeBanner": "Everybody fell! Back to the camp – {n} lives left",
+    "map": "Map",
+    "noAmmo": "No ammo"
+  },
+  "over": {
+    "won": "Survived! 🎉",
+    "lost": "The zombies won …",
+    "survived": "Survived {n} of {total} nights",
+    "kills": "Zombies",
+    "revives": "Rescues",
+    "downs": "Downed",
+    "crafted": "Crafted",
+    "score": "Points"
+  },
+  "player": {
+    "stick": "Walk",
+    "attack": "Attack",
+    "use": "Use",
+    "revive": "Help up",
+    "drink": "Drink",
+    "craft": "Craft",
+    "drop": "Drop",
+    "dropHint": "Long press: drop",
+    "close": "Done",
+    "rotate": "Turn your phone sideways – both thumbs free.",
+    "keys": "Keyboard: WASD/arrows walk, space = attack, E = use, 1–8 = inventory",
+    "hp": "Health",
+    "food": "Hunger",
+    "water": "Thirst",
+    "down": "You're down! A friend can help you up with ✋.",
+    "dead": "You fell. You'll be back at dawn.",
+    "revived": "{name} helped you up!",
+    "respawn": "You're back!",
+    "kill": "💀 {kind} down",
+    "pickup": "+{n} {item}",
+    "full": "Inventory full!",
+    "noAmmo": "No ammo!",
+    "cant": "Not right now",
+    "lowFood": "You're hungry!",
+    "lowWater": "You're thirsty!",
+    "lowHp": "You're badly hurt!",
+    "eat": "{item} ✓",
+    "craftDone": "Crafted {item}",
+    "watch": "The group is full – watch the TV!",
+    "won": "Survived! 🎉",
+    "lost": "The zombies won …",
+    "score": "{n} points · rank {rank}",
+    "kills": "{n} zombies down",
+    "hand": "In hand"
+  },
+  "stats": {
+    "played": "Zombie Survival played",
+    "won": "Zombie Survival won",
+    "survived": "Games survived",
+    "nights": "Nights survived",
+    "kills": "Zombies down",
+    "revives": "Friends rescued"
+  },
+  "ach": {
+    "untouched": {
+      "name": "Untouched",
+      "desc": "Survived all nights without going down once."
+    },
+    "medic": {
+      "name": "Medic",
+      "desc": "Helped three friends up in one game."
+    },
+    "lumberjack": {
+      "name": "Lumberjack",
+      "desc": "Felled ten trees in one game."
+    },
+    "horde": {
+      "name": "Horde breaker",
+      "desc": "Took down 50 zombies in one game."
+    },
+    "crafter": {
+      "name": "Tinkerer",
+      "desc": "Crafted five things in one game."
+    },
+    "pacifist": {
+      "name": "Gentle soul",
+      "desc": "Survived all nights without taking down a single zombie."
+    }
+  }
+}

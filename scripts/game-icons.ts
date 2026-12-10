@@ -469,6 +469,26 @@ const ICONS: Record<string, () => Grid> = {
     paste(g, 5, 4, ['.mM']);
     return g;
   },
+
+  /** Zombie Überleben: a green zombie head with red eyes, a torn grin and a bandage. */
+  zombie: () => fromRows([
+    '................',
+    '....NNNNNNN.....',
+    '...NNNGNNNNN....',
+    '..NgggGgNNgggN..',
+    '..ggggggggggggg.',
+    '..gwwgggggwwgg..',
+    '..gwrGgggGwrgg..',
+    '..gGGggggGGGgg..',
+    '..gggggGggggg...',
+    '..ggggggggwwgg..',
+    '...gkwkwkwkgg...',
+    '...gGkkkkkkGg...',
+    '....gggRgggg....',
+    '.....GgggggG....',
+    '......GGGGG.....',
+    '................',
+  ]),
 };
 
 // ---------------------------------------------------------------- SVG
