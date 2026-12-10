@@ -7,8 +7,13 @@
  *   send(msg)  sends a game message ({ a: … }) for this bot
  *   speed      delay factor (0.3 = three times faster than a human-ish pace)
  * onMessage gets the messages the room sends to a phone ({ t: 'view', view }).
+ *
+ * The bots of newer games live with the game (GameDef.bot, server/games/<id>/bot.ts) and get the
+ * helpers below as a BotKit; the older ones are still functions in here.
  */
 import type { ServerToPlayer } from '../shared/protocol.ts';
+import type { BotKit, BotMsg, GameBot } from './types.ts';
+import { allGames } from './games/index.ts';
 import type { QuizPlayerView } from '../shared/games/quiz.ts';
 import type { PokerPlayerView } from '../shared/games/poker.ts';
 import type { SongPlayerView } from '../shared/games/songs.ts';
@@ -23,7 +28,6 @@ import type { SaladAudienceView, SaladPlayerView } from '../shared/games/salad.t
 import type { RapAudienceView, RapPlayerView } from '../shared/games/rap.ts';
 import type { KaraokePlayerView } from '../shared/games/karaoke.ts';
 import { MILLS_AT, type MuehlePlayerView } from '../shared/games/muehle.ts';
-import { pickMove, type LudoPlayerView } from '../shared/games/ludo.ts';
 import type { MemoryPlayerView } from '../shared/games/memory.ts';
 import type { BowlingPlayerView } from '../shared/games/bowling.ts';
 import { randomThrow } from './games/bowling/sim.ts';
@@ -42,8 +46,7 @@ const WORDS = ['Haus', 'Katze', 'Auto', 'Baum', 'Pizza', 'Sonne', 'Hund', 'Raket
 const pick = <T>(arr: T[]): T => arr[Math.floor(Math.random() * arr.length)];
 const beats = (a: string, c: string, trump: string) => (c.slice(-1) === a.slice(-1) ? parseInt(c, 10) > parseInt(a, 10) : c.slice(-1) === trump);
 
-/** A game message of a bot ({ a: 'answer', … }). */
-export type BotMsg = { a: string; [key: string]: unknown };
+export type { BotMsg };
 
 export interface BotBrain {
   onMessage(m: ServerToPlayer): void;
@@ -336,20 +339,6 @@ export function createBotBrain({ send, speed = 1, texts }: { send: (msg: BotMsg)
     }, 900, 3000);
   }
 
-  // Rauswurf!: rolls, then throws out when it can, else into the goal, out of the house, the leader
-  function ludo(d: LudoPlayerView) {
-    if (d.screen !== 'play' || !d.act) return;
-    const act = d.act;
-    const sig = `${d.board.id}|${d.board.rolls}|${act.kind}`;
-    if (sig === lastKey) return;
-    lastKey = sig;
-    later(() => {
-      if (act.kind === 'roll') return send({ a: 'roll' });
-      const m = pickMove(act.moves);
-      if (m) send({ a: 'move', piece: m.piece });
-    }, 600, 1800);
-  }
-
   /** Bowling: hold the ball, swing (the TV shows the arm), let go. Every bot has its own skill. */
   const skill = 0.3 + Math.random() * 0.6;
   function bowling(d: BowlingPlayerView) {
@@ -496,14 +485,24 @@ export function createBotBrain({ send, speed = 1, texts }: { send: (msg: BotMsg)
   }
 
   // the view data is typed by the game it belongs to
-  const GAMES: Record<string, (d: any, audience: boolean) => void> = { poker, songs, whoami, draw, taboo, geo, durak, bluff, quip, salad, rap, karaoke, muehle, ludo, memory, bowling, snapshot, blast };
+  const GAMES: Record<string, (d: any, audience: boolean) => void> = { poker, songs, whoami, draw, taboo, geo, durak, bluff, quip, salad, rap, karaoke, muehle, memory, bowling, snapshot, blast };
   const EVENTS: Record<string, (e: any) => void> = { snapshot: snapshotEvent, blast: blastEvent };
+
+  // the games that bring their own bot (GameDef.bot): made on first use, one per game and brain
+  const kit: BotKit = { send, later, every, once, pick, list, stopped: () => stopped };
+  const ownBots = new Map<string, GameBot | null>();
+  const ownBot = (game: string) => {
+    if (!ownBots.has(game)) ownBots.set(game, allGames.get(game)?.bot?.(kit) ?? null);
+    return ownBots.get(game);
+  };
 
   return {
     onMessage(m) {
       if (stopped) return;
-      if (m.t === 'gameEvent') return EVENTS[m.game]?.(m.data);
+      if (m.t === 'gameEvent') return (EVENTS[m.game] || ownBot(m.game)?.event)?.(m.data);
       if (m.t !== 'view' || m.view.screen !== 'game') return;
+      const own = GAMES[m.view.game] ? null : ownBot(m.view.game);
+      if (own) return own.view(m.view.data, !!m.view.audience);
       (GAMES[m.view.game] || estimate)(m.view.data, !!m.view.audience);
     },
     stop() {

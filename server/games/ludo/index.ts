@@ -1,6 +1,7 @@
 import { RoundGame } from '../base.ts';
 import { shuffle } from '../../util.ts';
 import { LudoEngine } from './engine.ts';
+import { ludoBot } from './bot.ts';
 import { MAX_BOARDS, MAX_PER_BOARD, PIECES, inGoal, pickMove, seatsFor, tableSizes } from '../../../shared/games/ludo.ts';
 import type { GameDef } from '../../types.ts';
 import type { LudoAct, LudoBoard, LudoEvent, LudoMsg, LudoSettings, LudoTypes, Seat } from '../../../shared/games/ludo.ts';
@@ -253,6 +254,9 @@ class Ludo extends RoundGame<LudoTypes, LudoSettings> {
 const ludo: GameDef<LudoSettings, LudoTypes> = {
   id: 'ludo',
   order: 210,
+  demo: { turnTime: 5, mustCapture: false, until: 'first' },
+  bot: ludoBot,
+  moderator: { talk: 0.3, about: 'Rauswurf!: Das klassische Würfel-Laufspiel – mit einer Sechs raus aus dem Haus, einmal ums Brett, fremde Figuren rauswerfen. Bis vier Spieler an einem Brett, ab fünf Spielern zwei Bretter gleichzeitig.' },
   /** BETA: only in :beta images (or with BETA_GAMES=1), marked with a badge */
   beta: true,
   icon: '🎲',
