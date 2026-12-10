@@ -357,13 +357,26 @@ export class RoomModerator {
     if (!svc.cfg.memory || !notes.length) return;
     // the longest matching name wins ("Anna" over "Ann")
     const byName = [...all].sort((a, b) => b.name.length - a.name.length);
+    // one log line per note (saved or why not) – the notes are never spoken, so this is the only trace
+    const log = (msg: string) => console.log(`[moderator] ${this.host.lobby()}: ${msg}`);
     for (const raw of notes.slice(0, 1)) {
       const s = raw.replace(/^[<\["„“*]+/, '');
       const p = byName.find((x) => x.name && s.toLocaleLowerCase().startsWith(x.name.toLocaleLowerCase()));
-      if (!p || !svc.store.data.profiles[p.id]) continue;
+      if (!p) {
+        log(`Notiz verworfen (kein Spieler dieses Namens): ${raw.slice(0, 80)}`);
+        continue;
+      }
+      if (!svc.store.data.profiles[p.id]) {
+        log(`Notiz über ${p.name} verworfen (Gast oder Bot – nur gespeicherte Profile bekommen Notizen)`);
+        continue;
+      }
       const note = s.slice(p.name.length).replace(/^[>\]"“”*]*[\s:–—,-]+/, '');
-      if (!note || leaksSecret(note, secrets)) continue;
-      svc.memory.add(p.id, p.name, note, this.host.gameName());
+      if (!note || leaksSecret(note, secrets)) {
+        log(`Notiz über ${p.name} verworfen (${note ? 'verrät die Lösung' : 'leer'})`);
+        continue;
+      }
+      const line = svc.memory.add(p.id, p.name, note, this.host.gameName());
+      log(line ? `Notiz über ${p.name} gespeichert: ${line}` : `Notiz über ${p.name} schon bekannt`);
     }
   }
 
