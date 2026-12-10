@@ -4,6 +4,7 @@ import { confirmBtn, betaBadge } from '../common/ui.js';
 import type { HostApi } from '../common/api.js';
 import type { HostScreen } from './main.js';
 import type { HostRoomMsg, ModeratorPrefs, RoomPlayer, SchemaField, Settings } from '/shared/protocol.js';
+import { wordmark } from '../common/brand.js';
 
 /** keep in sync with MAX_BOTS in server/lobbybots.ts */
 const MAX_BOTS = 8;
@@ -55,8 +56,8 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
   const sfwBtn = h('button.btn.small.icon.sfw-btn.hidden', {
     onclick: () => { audio.click(); if (room && !room.sfwLocked) api.send({ t: 'sfw', on: !room.sfw }); },
   }, emojiImg('🔞', 20));
-  // 🆕 on (cyan): phones may create new profiles – off (crossed out, default): existing profiles and guests only
-  const newProfilesBtn = h('button.btn.small.icon.sfw-btn', {
+  // 🆕 on (cyan): phones may create new profiles – off (ghost, default): existing profiles and guests only
+  const newProfilesBtn = h('button.btn.small.icon', {
     onclick: () => { audio.click(); if (room) api.send({ t: 'newProfiles', on: !room.newProfiles }); },
   }, emojiImg('🆕', 20));
   // closes this lobby: all phones are sent back to the code entry
@@ -64,7 +65,7 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
   closeBtn.title = t('lobby.close');
   closeBtn.setAttribute('aria-label', t('lobby.close'));
 
-  const head = h('div.lobby-head', h('div.logo', t('app.name')), h('div.tagline', t('app.tagline')));
+  const head = h('div.lobby-head', wordmark('logo'), h('div.tagline', t('app.tagline')));
   const left = h('div.left',
     h('div.panel.join-panel',
       h('h2', t('lobby.join')),
@@ -174,7 +175,7 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
     // players whose phone is reconnecting keep their place (greyed out)
     const list = room.players.filter((p) => p.online || p.reconnecting);
     const playing = list.filter((p) => !p.watching);
-    playersCount.textContent = playing.length === list.length ? String(list.length) : `${playing.length} + ${list.length - playing.length} 👀`;
+    clear(playersCount).append(...(playing.length === list.length ? [String(list.length)] : [`${playing.length} + ${list.length - playing.length} `, emojiImg('👀', 16, 'inline')]));
     addBotBtn.disabled = list.filter((p) => p.bot).length >= MAX_BOTS;
     clear(playersGrid);
     clear(teamTools);
@@ -404,7 +405,6 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
       renderPicker();
       newProfilesBtn.classList.toggle('cyan', r.newProfiles);
       newProfilesBtn.classList.toggle('ghost', !r.newProfiles);
-      newProfilesBtn.classList.toggle('off', !r.newProfiles);
       newProfilesBtn.title = t(r.newProfiles ? 'lobby.newProfilesOn' : 'lobby.newProfilesOff');
       newProfilesBtn.setAttribute('aria-label', newProfilesBtn.title);
       newProfilesBtn.setAttribute('aria-pressed', String(r.newProfiles));

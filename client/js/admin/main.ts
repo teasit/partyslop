@@ -4,6 +4,7 @@ import { faceEl, emojiImg } from '../common/pixel.js';
 import { confirmBtn } from '../common/ui.js';
 import { renderModerator } from './moderator.js';
 import type { AdminContent, AdminDiscord, AdminLobby, AdminOverview, AdminProfile } from '/shared/protocol.js';
+import { wordmark } from '../common/brand.js';
 
 /**
  * The admin page (admin port, LAN only): open lobbies and games (end them), profiles (VIP on/off,
@@ -55,7 +56,7 @@ async function createVip() {
 }
 
 app.append(
-  h('header.admin-head', h('div.logo', t('app.name')), h('h1', t('admin.title')), versionEl),
+  h('header.admin-head', wordmark('logo'), h('h1', t('admin.title')), versionEl),
   statusEl,
   h('section.panel', h('h2', emojiImg('📺', 22), ` ${t('admin.lobbies')}`), lobbiesEl),
   h('section.panel', h('h2', emojiImg('📣', 22), ` ${t('discord.admin.title')}`), discordEl),
@@ -87,7 +88,7 @@ function renderLobbies(list: AdminLobby[]) {
         h('div', h('b', t('admin.host')), ` ${l.owner?.name ?? '–'} · `, l.hosts ? t('admin.screens', { n: l.hosts }) : h('span.muted', t('admin.noScreen'))),
         h('div', h('b', t('admin.phase')), ` ${t(`admin.phases.${l.phase}`)}${l.phase === 'lobby' ? '' : ` – ${game}`} · ${since(l.createdAt)}`),
         h('div.admin-players', h('b', `${t('admin.players')} (${l.players.filter((p) => p.online).length})`), ' ',
-          ...l.players.map((p) => h(`span.admin-player${p.online ? '' : '.off'}`, p.name, p.playing ? ' 🎮' : ''))),
+          ...l.players.map((p) => h(`span.admin-player${p.online ? '' : '.off'}`, p.name, p.playing ? [' ', emojiImg('🎮', 14)] : ''))),
         l.discord ? h('div.muted', t('discord.admin.inChannels', { n: l.discord })) : ''),
       confirmBtn('btn.red.small', t('admin.kill'), async () => {
         const r = await call('POST', `/api/admin/lobbies/${l.code}/close`);
