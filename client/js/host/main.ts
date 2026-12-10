@@ -7,6 +7,7 @@ import { mountLobby } from './lobby.js';
 import { createModerator } from './moderator.js';
 import { mountPodium, mountStats } from './results.js';
 import { confirmBtn } from '../common/ui.js';
+import { tvBuddy } from './tvbuddy.js';
 import { unknownPlayer, type HostApi, type HostModule } from '../common/api.js';
 import type { AchievementMsg, Emote, HostRoomMsg, HostToServer, HostView, RoomPlayer, SchemaField, ServerToHost, Settings } from '/shared/protocol.js';
 
@@ -240,7 +241,9 @@ function mountStart(el: HTMLElement): HostScreen {
     { color: '#ff4f9a', pose: 'happy' }, { color: '#3ee0d0', pose: 'proud' },
     { color: '#ffd23f', pose: 'idle' }, { color: '#6fdc4a', pose: 'disappointed' }, { color: '#4a8cff', pose: 'sad' },
   ];
+  const tv = tvBuddy(t('app.name'));
   el.append(
+    tv.el,
     h('div.logo', t('app.name')),
     h('div.avatars-row', demo.map((d) => avatarEl(d, { pose: d.pose, scale: 5 }))),
     h('div.press.blink', t('start.press')),
@@ -255,7 +258,7 @@ function mountStart(el: HTMLElement): HostScreen {
   };
   el.addEventListener('click', go);
   window.addEventListener('keydown', go);
-  return { destroy: () => window.removeEventListener('keydown', go) };
+  return { destroy: () => { window.removeEventListener('keydown', go); tv.destroy(); } };
 }
 
 function markStarted() {
