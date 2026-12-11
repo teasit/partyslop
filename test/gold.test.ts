@@ -54,8 +54,9 @@ test('a finished game pays out gold (from 2 players)', { timeout: 60_000 }, asyn
   await host.game('intro');
   host.send({ t: 'next' });
   const q = await phones[0].ws.game('question');
+  // two guesses no answer lies exactly between (1 and 2 tied on answers like 1.5: 25 gold each)
   phones[0].ws.send({ t: 'game', a: 'answer', value: 1 });
-  phones[1].ws.send({ t: 'game', a: 'answer', value: 2 });
+  phones[1].ws.send({ t: 'game', a: 'answer', value: 2.2345678 });
   // both answers are in (the reveal comes by itself once everybody answered) – only then skip on
   await host.game('reveal', (d) => d.guesses.length === 2, 8000, 'reveal with both answers');
   for (let i = 0; i < 4 && !host.msgs.some((m) => m.view?.screen === 'podium'); i++) {
