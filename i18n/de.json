@@ -498,7 +498,17 @@
     "playAsGuest": "Als Gast spielen",
     "guestTitle": "Gastprofil",
     "guestHint": "Ein Gastprofil gibt es nur in dieser Lobby – es wird gelöscht, wenn die Lobby schließt.",
-    "newProfilesOff": "Neue Profile sind in dieser Lobby gesperrt. Wähle dein Profil oder spiel als Gast."
+    "newProfilesOff": "Neue Profile sind in dieser Lobby gesperrt. Wähle dein Profil oder spiel als Gast.",
+    "emotePanel": {
+      "title": "Emotes",
+      "open": "Alle Emotes zeigen",
+      "close": "Schließen",
+      "hint": "Lange drücken: Favorit",
+      "favs": "Favoriten",
+      "all": "Alle",
+      "faved": "Favorit gemerkt",
+      "unfaved": "Kein Favorit mehr"
+    }
   },
   "editor": {
     "title": "Gesicht ausschneiden",

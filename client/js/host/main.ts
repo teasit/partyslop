@@ -600,6 +600,10 @@ function onMessage(m: ServerToHost) {
 const emoteLayer = document.getElementById('emote-layer')!;
 const EMOTE_POP = 180;
 const EMOTE_FADE = 500;
+/** still emotes (emojis, pictures – not GIFs): drift up into their spot while turning solid */
+const EMOTE_RISE = 900;
+/** …from this far below it (a share of the screen height) */
+const EMOTE_RISE_FROM = 0.1;
 /** animated emotes: the GIF once, a fresh object URL per emote – so it starts at its first frame */
 const gifBlobs = new Map<string, Promise<Blob | null>>();
 function gifBlob(url: string) {
@@ -637,7 +641,9 @@ async function spawnEmote({ id, pid }: { id: string; pid: string }) {
     const blob = await gifBlob(e.url);
     if (blob) shown = { ...e, url: (objectUrl = URL.createObjectURL(blob)) };
   }
-  // pops up right where it stays, holds, fades out
+  // GIFs pop up right where they stay; still emotes rise into their spot from a bit below,
+  // slowly turning solid. Both hold, then fade out.
+  const rise = !e.animated;
   const el = h(
     `div.emote-pop.size-${size}`,
     {
@@ -651,15 +657,24 @@ async function spawnEmote({ id, pid }: { id: string; pid: string }) {
   );
   emoteLayer.append(el);
   const hold = e.hold ?? 2000;
-  const total = EMOTE_POP + hold + EMOTE_FADE;
+  const enter = rise ? EMOTE_RISE : EMOTE_POP;
+  const total = enter + hold + EMOTE_FADE;
+  const from = `translateY(${Math.round(window.innerHeight * EMOTE_RISE_FROM)}px)`;
   const anim = el.animate(
-    [
-      { transform: 'scale(0.3)', opacity: 0, offset: 0, easing: 'cubic-bezier(.2,.9,.3,1)' },
-      { transform: 'scale(1.08)', opacity: 1, offset: (EMOTE_POP * 0.7) / total },
-      { transform: 'scale(1)', opacity: 1, offset: EMOTE_POP / total },
-      { transform: 'scale(1)', opacity: 1, offset: (EMOTE_POP + hold) / total },
-      { transform: 'scale(1)', opacity: 0, offset: 1 },
-    ],
+    rise
+      ? [
+          { transform: from, opacity: 0, offset: 0, easing: 'cubic-bezier(.25,.6,.3,1)' },
+          { transform: 'translateY(0)', opacity: 1, offset: enter / total },
+          { transform: 'translateY(0)', opacity: 1, offset: (enter + hold) / total },
+          { transform: 'translateY(0)', opacity: 0, offset: 1 },
+        ]
+      : [
+          { transform: 'scale(0.3)', opacity: 0, offset: 0, easing: 'cubic-bezier(.2,.9,.3,1)' },
+          { transform: 'scale(1.08)', opacity: 1, offset: (enter * 0.7) / total },
+          { transform: 'scale(1)', opacity: 1, offset: enter / total },
+          { transform: 'scale(1)', opacity: 1, offset: (enter + hold) / total },
+          { transform: 'scale(1)', opacity: 0, offset: 1 },
+        ],
     { duration: total, fill: 'forwards' },
   );
   anim.onfinish = () => {

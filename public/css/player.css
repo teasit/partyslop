@@ -160,26 +160,55 @@ h3 {
   justify-content: center;
 }
 
-/* emote bar: always 5 emotes in view, swiping moves a whole page of 5 (empty .emote-pad places fill the last page) */
+/* emote bar: a grip (tap / pull up: the emote panel) over a row that always shows 5 emotes;
+   swiping moves a whole page of 5 (empty .emote-pad places fill the last page) */
 .emote-bar {
-  --emote-gap: 6px;
   flex: none;
+  display: flex;
+  flex-direction: column;
+  background: var(--line);
+  box-shadow: 0 -4px 0 var(--panel);
+  /* vertical drags are ours (pull up), sideways ones scroll the row */
+  touch-action: pan-x;
+}
+.emote-grip {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 14px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: grab;
+}
+.emote-grip-bar {
+  display: block;
+  width: 44px;
+  height: 4px;
+  background: var(--panel3);
+  box-shadow: 0 0 0 2px var(--panel2);
+}
+.emote-grip:hover .emote-grip-bar {
+  background: var(--yellow);
+}
+.emote-row {
+  --emote-gap: 6px;
   display: flex;
   gap: var(--emote-gap);
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   scroll-padding-inline: 10px;
-  padding: 8px 10px;
+  padding: 0 10px 8px;
   padding-bottom: max(8px, env(safe-area-inset-bottom));
-  background: var(--line);
-  box-shadow: 0 -4px 0 var(--panel);
   scrollbar-width: none;
 }
-.emote-bar::-webkit-scrollbar {
+.emote-row::-webkit-scrollbar {
   display: none;
 }
-.emote-btn {
+.emote-row .emote-btn {
   flex: 0 0 calc((100% - 4 * var(--emote-gap)) / 5);
+}
+.emote-btn {
   display: flex;
   align-items: center;
   justify-content: center;
@@ -189,8 +218,14 @@ h3 {
   cursor: pointer;
   box-shadow: 0 0 0 2px var(--panel2);
   touch-action: manipulation;
+  /* a held finger marks a favorite – no text selection or picture callout */
+  -webkit-touch-callout: none;
+  user-select: none;
 }
-.emote-btn:nth-child(5n + 1) {
+.emote-row .emote-btn {
+  touch-action: pan-x;
+}
+.emote-row .emote-btn:nth-child(5n + 1) {
   scroll-snap-align: start;
   scroll-snap-stop: always;
 }
@@ -203,6 +238,23 @@ h3 {
 }
 .emote-btn {
   position: relative;
+}
+/* favorites: a star in the corner (hold an emote to mark it) */
+.emote-fav {
+  display: none;
+  position: absolute;
+  left: 2px;
+  top: 0;
+  font-size: 11px;
+  line-height: 1;
+  color: var(--yellow);
+  text-shadow: 1px 1px 0 var(--line);
+}
+.emote-btn.fav .emote-fav {
+  display: block;
+}
+.emote-btn.fav {
+  box-shadow: 0 0 0 2px var(--yellow);
 }
 /* M / L emotes: a size mark, and a draining shade while they cool down */
 .emote-size {
@@ -247,6 +299,98 @@ h3 {
     transform: translate(-50%, -140px) scale(1.4);
     opacity: 0;
   }
+}
+
+/* emote panel: pulled up from the bar, 75% of the screen; the free quarter above closes it */
+.emote-panel {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+  visibility: hidden;
+  transition: visibility 0s 0.25s;
+}
+.emote-panel.open {
+  pointer-events: auto;
+  visibility: visible;
+  transition: none;
+}
+.emote-panel-shade {
+  flex: 1;
+  background: rgba(13, 8, 32, 0.6);
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+.emote-panel.open .emote-panel-shade {
+  opacity: 1;
+}
+.emote-sheet {
+  height: 75dvh;
+  width: 100%;
+  max-width: 560px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  background: var(--line);
+  box-shadow: 0 -4px 0 var(--panel);
+  transform: translateY(100%);
+  transition: transform 0.25s cubic-bezier(0.2, 0.9, 0.3, 1);
+}
+.emote-panel.open .emote-sheet {
+  transform: none;
+}
+.emote-sheet-head {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px 8px;
+  touch-action: none;
+  cursor: grab;
+}
+.emote-sheet-title {
+  align-self: stretch;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.emote-sheet-title h2 {
+  margin: 0;
+  font-size: 14px;
+}
+.emote-sheet-hint {
+  flex: 1;
+  min-width: 0;
+  color: var(--muted);
+  font-size: 18px;
+}
+.emote-sheet-x {
+  flex: none;
+  min-width: 40px;
+  justify-content: center;
+}
+.emote-panel-list {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 0 10px max(10px, env(safe-area-inset-bottom));
+}
+.emote-panel-sub {
+  margin: 6px 0 8px;
+  font-size: 11px;
+  color: var(--yellow);
+}
+.emote-panel-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+  gap: 6px;
+  margin-bottom: 10px;
+}
+.emote-panel-grid .emote-btn {
+  aspect-ratio: 1;
 }
 
 /* lobby & result */
@@ -826,22 +970,27 @@ body.pp-landscape #app {
   }
   body.pp-landscape .emote-bar {
     grid-area: 1 / 2 / 3 / 3;
+    min-height: 0;
+    box-shadow: -4px 0 0 var(--panel);
+    touch-action: auto;
+  }
+  body.pp-landscape .emote-row {
+    flex: 1;
+    min-height: 0;
     flex-direction: column;
     overflow: hidden auto;
     gap: 4px;
-    padding: 6px;
+    padding: 0 6px 6px;
     padding-right: max(6px, env(safe-area-inset-right));
-    box-shadow: -4px 0 0 var(--panel);
+    scroll-snap-type: none;
   }
-  body.pp-landscape .emote-btn {
+  body.pp-landscape .emote-row .emote-btn {
     zoom: 0.8;
     flex: none;
+    touch-action: pan-y;
   }
   body.pp-landscape .emote-pad {
     display: none;
-  }
-  body.pp-landscape .emote-bar {
-    scroll-snap-type: none;
   }
 }
 
