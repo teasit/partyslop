@@ -295,81 +295,79 @@
 }
 .dt-pboard {
   touch-action: none;
-  /* the light around the board (not a round mask: the loupe sits in the corner) */
+  border-radius: 50%;
   filter: drop-shadow(0 0 10px rgba(255, 244, 214, 0.15));
+}
+.dt-target {
+  text-align: center;
+  font-family: var(--title);
+  font-size: 15px;
+  color: var(--dt-gold);
 }
 .dt-ptip {
   text-align: center;
   min-height: 2.6em;
   font-size: 15px;
 }
+.dt-ptip.live {
+  color: #ffe14d;
+}
+.dt-ptip.go {
+  color: var(--dt-green);
+  font-weight: bold;
+}
+.dt-ptip.err {
+  color: var(--dt-red);
+}
 
-/* the flick pad: a lane with the dart at the bottom, swipe it up */
-.dt-pad {
-  position: relative;
-  height: 128px;
+/* the grip: press and hold while the phone is still, let go in the throw */
+.dt-grip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  min-height: 120px;
   touch-action: none;
-  border: 3px dashed #3e2d72;
-  border-radius: 10px;
-  background: linear-gradient(to top, rgba(255, 194, 61, 0.12), transparent);
-  overflow: hidden;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  border: 3px solid #3e2d72;
+  border-radius: 14px;
+  background: #241845;
+  color: #fff;
+  font-family: var(--title);
+  font-size: 18px;
 }
-.dt-pad.off {
+.dt-grip-dart {
+  font-size: 34px;
+}
+.dt-grip.settling {
+  border-color: #ffe14d;
+  background: #3a2c12;
+  animation: dt-pulse 0.6s ease-in-out infinite;
+}
+.dt-grip.steady {
+  border-color: var(--dt-green);
+  background: #13401f;
+  box-shadow: 0 0 24px rgba(93, 255, 122, 0.5);
+}
+.dt-grip.moving,
+.dt-grip.gone {
+  border-color: #fff;
+  background: #2a1d4f;
+}
+.dt-grip.off {
   opacity: 0.4;
+  animation: none;
 }
-.dt-pad-lane {
-  position: absolute;
-  left: 50%;
-  top: 8px;
-  bottom: 8px;
-  width: 0;
-  border-left: 2px dotted rgba(255, 255, 255, 0.25);
-}
-.dt-dart {
-  position: absolute;
-  left: 50%;
-  bottom: 10px;
-  width: 26px;
-  height: 104px;
-  margin-left: -13px;
-  pointer-events: none;
-  transition: transform 0.15s;
-}
-.dt-dart.held {
-  transition: none;
-}
-.dt-dart.gone {
-  transition:
-    transform 0.25s ease-in,
-    opacity 0.25s;
-  transform: translateY(-200px) scale(0.5) !important;
-  opacity: 0;
-}
-.dt-dart-tip {
-  position: absolute;
-  top: 0;
-  left: 12px;
-  width: 2px;
-  height: 18px;
-  background: #e8e8f0;
-}
-.dt-dart-barrel {
-  position: absolute;
-  top: 18px;
-  left: 9px;
-  width: 8px;
-  height: 40px;
-  background: repeating-linear-gradient(#c8c8d8 0 4px, #8a8aa0 4px 6px);
-  border-radius: 2px;
-}
-.dt-dart-flight {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  width: 26px;
-  height: 48px;
-  background: var(--player-color, var(--dt-pink));
-  clip-path: polygon(50% 0, 100% 70%, 100% 100%, 50% 80%, 0 100%, 0 70%);
+.dt-sensor {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 14px;
+  text-align: center;
 }
 
 .dt-feedback {
@@ -391,33 +389,18 @@
 .dt-fb-hit.d {
   color: var(--dt-green);
 }
-.dt-fb-pow.perfect {
+.dt-fb-chips {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 6px;
+}
+.dt-fb.ok {
   color: var(--dt-green);
 }
-.dt-fb-pow.weak,
-.dt-fb-pow.strong {
+.dt-fb.bad {
   color: var(--dt-red);
-}
-.dt-meter {
-  position: relative;
-  height: 10px;
-  margin: 6px 12%;
-  background: linear-gradient(to right, #5a1f3c, #2a1d4f 30%, #2a1d4f 70%, #5a1f3c);
-  border: 2px solid #3e2d72;
-}
-.dt-meter-ok {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  background: rgba(93, 255, 122, 0.55);
-}
-.dt-meter-mark {
-  position: absolute;
-  top: -5px;
-  bottom: -5px;
-  width: 3px;
-  margin-left: -1px;
-  background: #fff;
 }
 .dt-fb-effect {
   text-align: center;

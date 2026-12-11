@@ -1,20 +1,20 @@
 import { RoundGame } from '../base.ts';
 import { shuffle } from '../../util.ts';
 import {
-  AIM_MAX,
   BIG,
   MODES,
   R_BOARD,
   REACTION,
-  SWAY,
+  SCATTER,
   checkout,
   fieldCentre,
   hitAt,
   hitLabel,
+  parseHit,
   inABed,
   landing,
   startScore,
-  swayAt,
+  targetAt,
   x01Step,
   MISS,
   type DartThrow,
@@ -26,9 +26,11 @@ import {
   type DartsTurn,
   type DartsTypes,
   type Hit,
-  type Steadiness,
+  type Difficulty,
+  type ThrowInput,
 } from '../../../shared/games/darts.ts';
 import type { GameDef } from '../../types.ts';
+import type { SchemaField } from '../../../shared/protocol.ts';
 import { dartsBot } from './bot.ts';
 
 const INTRO_MS = 12_000;
@@ -41,8 +43,6 @@ const TURN_END_MS = 2400;
 const END_MS = 7_000;
 /** offline players throw (automatically) after this long */
 const OFFLINE_MS = 2_500;
-/** a little scatter on every dart (mm, standard deviation) */
-const NOISE_MM = 1.5;
 
 const gauss = () => {
   const u = Math.random() || 1e-9;
@@ -64,9 +64,10 @@ interface Player {
 }
 
 /**
- * Darts: everybody throws three darts per turn, one after the other. The phone aims and flicks,
- * the server decides where the dart lands (aim + the hand's sway + the flick's error + a little
- * noise) and keeps the score; the TV shows the flight, the crowd and the big moments.
+ * Darts: everybody throws three darts per turn, one after the other. The phone picks a field and is
+ * thrown like a dart (motion sensors); the server decides where the dart lands (target + the
+ * throw's errors + scatter) and keeps the score; the TV shows the flight, the crowd and the big
+ * moments.
  */
 export class Darts extends RoundGame<DartsTypes, DartsSettings> {
   order: string[];
@@ -134,17 +135,16 @@ export class Darts extends RoundGame<DartsTypes, DartsSettings> {
       dart: 0,
       hits: [],
       startScore: p.score,
-      seed: 0,
-      amp: 0,
       startedAt: 0,
       endsAt: 0,
       route: null,
       aim: p.aim,
+      steady: false,
     };
     this.beginDart();
   }
 
-  /** The next dart of the turn: a fresh sway, a clock. */
+  /** The next dart of the turn: a clock; the target from the last dart (or the checkout route). */
   beginDart() {
     const tn = this.turn!;
     const pid = tn.pid;
@@ -152,34 +152,38 @@ export class Darts extends RoundGame<DartsTypes, DartsSettings> {
     this.phase = 'aim';
     const ms = this.ctx.isOnline(pid) ? this.s.throwTime * 1000 : OFFLINE_MS;
     const now = Date.now();
-    tn.seed = Math.round(Math.random() * 6283) / 1000;
-    tn.amp = SWAY[this.s.steadiness] ?? SWAY.normal;
     tn.startedAt = now;
     tn.endsAt = now + ms;
-    tn.aim = p.aim;
+    tn.steady = false;
     tn.route = this.x01 ? checkout(p.score, 3 - tn.dart, this.s.doubleOut) : null;
+    // a finish is on: the route's next field is the target (the player can pick another)
+    if (tn.route) {
+      const h = parseHit(tn.route[0]);
+      p.aim = fieldCentre(h.n, h.m);
+    }
+    tn.aim = p.aim;
     this.turnCancel?.();
     this.turnCancel = this.ctx.timer(ms, () => this.autoThrow(pid));
     this.broadcast();
   }
 
-  /** Time is up (or the player is gone): a hurried dart at where they aimed. */
+  /** Time is up (or the player is gone): a hurried dart at their target. */
   autoThrow(pid: string) {
     this.turnCancel = null;
     const p = this.players.get(pid);
     if (!p) return;
-    this.throwFor(pid, p.aim, 0.75 + Math.random() * 0.5, gauss() * 6, Date.now(), true);
+    const input: ThrowInput = {
+      power: 1 + gauss() * 0.2,
+      timing: gauss() * 50,
+      side: gauss() * 2,
+      shake: 1,
+      swipe: false,
+    };
+    this.throwFor(pid, p.aim, input, true);
   }
 
   /** A dart of the current player: where it lands, what it scores, what happens next. */
-  throwFor(
-    pid: string,
-    aim: [number, number],
-    power: number,
-    angle: number,
-    at: number,
-    auto = false,
-  ) {
+  throwFor(pid: string, aim: [number, number], input: ThrowInput, auto = false) {
     const tn = this.turn;
     if (this.phase !== 'aim' || !tn || pid !== tn.pid) return;
     this.turnCancel?.();
@@ -187,11 +191,7 @@ export class Darts extends RoundGame<DartsTypes, DartsSettings> {
     const { ctx } = this;
     const p = this.players.get(pid)!;
     p.aim = aim;
-    // the sway when the phone flicked (a phone's clock that is far off counts as "now")
-    const now = Date.now();
-    const when = Math.abs(at - now) < 2000 ? at : now;
-    const sway = swayAt(when - tn.startedAt, tn.seed, tn.amp);
-    const pt = landing(aim, sway, power, angle, [gauss() * NOISE_MM, gauss() * NOISE_MM]);
+    const pt = landing(aim, input, this.s.difficulty, [gauss(), gauss()]);
     const offBoard = Math.hypot(pt[0], pt[1]) > R_BOARD;
     const hit: Hit = offBoard ? MISS : hitAt(pt[0], pt[1]);
     p.darts++;
@@ -239,8 +239,7 @@ export class Darts extends RoundGame<DartsTypes, DartsSettings> {
       out,
       effect,
       pose: REACTION[effect ?? 'none'],
-      power: Math.round(power * 100) / 100,
-      angle: Math.round(angle * 10) / 10,
+      input,
       auto,
     };
     tn.hits.push(d);
@@ -404,8 +403,6 @@ export class Darts extends RoundGame<DartsTypes, DartsSettings> {
           row,
           turnScore: tn.hits.some((d) => d.bust) ? 0 : tn.hits.reduce((a, d) => a + d.hit.pts, 0),
           hits: tn.hits,
-          seed: tn.seed,
-          amp: tn.amp,
           startedAt: tn.startedAt,
           endsAt: tn.endsAt,
           route: tn.route,
@@ -431,10 +428,18 @@ export class Darts extends RoundGame<DartsTypes, DartsSettings> {
     if (!msg || typeof msg !== 'object') return;
     const tn = this.turn;
     if (this.phase !== 'aim' || !tn || pid !== tn.pid) return;
+    if (msg.a === 'grip') {
+      const state = msg.state;
+      if (state !== 'hold' && state !== 'steady' && state !== 'cancel') return;
+      tn.steady = state === 'steady';
+      this.ctx.hostEvent({ e: 'grip', pid, state });
+      return;
+    }
     const x = Number(msg.x);
     const y = Number(msg.y);
     if (!Number.isFinite(x) || !Number.isFinite(y)) return;
-    const aim = clampAim(x, y);
+    // the target is always the middle of a field
+    const aim = targetAt(x, y) ?? this.players.get(pid)!.aim;
     if (msg.a === 'aim') {
       const now = Date.now();
       if (now - (this.lastAim.get(pid) || 0) < 40) return;
@@ -442,18 +447,10 @@ export class Darts extends RoundGame<DartsTypes, DartsSettings> {
       tn.aim = aim;
       this.players.get(pid)!.aim = aim;
       this.ctx.hostEvent({ e: 'aim', pid, x: aim[0], y: aim[1] });
+      this.broadcast();
     } else if (msg.a === 'throw') {
-      const power = Number(msg.power);
-      const angle = Number(msg.angle);
-      const at = Number(msg.at);
-      if (!Number.isFinite(power) || !Number.isFinite(angle)) return;
-      this.throwFor(
-        pid,
-        aim,
-        clamp(power, 0, 3),
-        clamp(angle, -60, 60),
-        Number.isFinite(at) ? at : Date.now(),
-      );
+      const input = cleanInput(msg);
+      if (input) this.throwFor(pid, aim, input);
     }
   }
 
@@ -478,11 +475,20 @@ export class Darts extends RoundGame<DartsTypes, DartsSettings> {
   }
 }
 
-/** Keeps an aim point on (or just around) the board, rounded to 0.1 mm. */
-export function clampAim(x: number, y: number): [number, number] {
-  const r = Math.hypot(x, y);
-  const k = r > AIM_MAX ? AIM_MAX / r : 1;
-  return [Math.round(x * k * 10) / 10, Math.round(y * k * 10) / 10];
+/** Checks what a phone measured (every field, clamped to sane ranges). */
+export function cleanInput(raw: unknown): ThrowInput | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const r = raw as Record<string, unknown>;
+  const num = (k: string, lo: number, hi: number) => {
+    const v = Number(r[k]);
+    return Number.isFinite(v) ? clamp(v, lo, hi) : null;
+  };
+  const power = num('power', 0, 4);
+  const timing = num('timing', -500, 500);
+  const side = num('side', -60, 60);
+  const shake = num('shake', 0, 1);
+  if (power === null || timing === null || side === null || shake === null) return null;
+  return { power, timing, side, shake, swipe: r.swipe === true };
 }
 
 /** What a dart did – the biggest thing wins. `sum` = the turn so far incl. this dart. */
@@ -515,7 +521,7 @@ const darts: GameDef<DartsSettings, DartsTypes> = {
   moderator: {
     talk: 0.4,
     about:
-      'Darts: Man zielt auf dem Handy auf die Dartscheibe und wirft den Pfeil mit einem Wisch nach oben. Drei Darts pro Aufnahme.',
+      'Darts: Das Handy ist der Pfeil – man wählt ein Feld, hält das Handy wie einen Dart und wirft es mit einer echten Wurfbewegung (ohne loszulassen). Drei Darts pro Aufnahme.',
   },
   bot: dartsBot,
   /** BETA: only in :beta images (or with BETA_GAMES=1), marked with a badge */
@@ -523,6 +529,7 @@ const darts: GameDef<DartsSettings, DartsTypes> = {
   icon: '🎯',
   minPlayers: 1,
   maxPlayers: 8,
+  needs: ['motion'],
   achievements: [
     { id: 'ton80', icon: '💯' },
     { id: 'bullseye', icon: '🎯' },
@@ -532,9 +539,10 @@ const darts: GameDef<DartsSettings, DartsTypes> = {
   ],
   stats: ['darts', 'triples', 'bulls', 'oneeighties', 'tons'],
 
-  settingsSchema({ i18n }) {
+  settingsSchema({ config, i18n }) {
     const t = i18n.t;
-    return [
+    const secure = config.httpsPort > 0 || config.publicUrl.startsWith('https://');
+    const fields: SchemaField[] = [
       {
         key: 'mode',
         type: 'select',
@@ -544,18 +552,27 @@ const darts: GameDef<DartsSettings, DartsTypes> = {
       { key: 'rounds', type: 'number', min: 1, max: 20, step: 1, default: 8 },
       { key: 'doubleOut', type: 'bool', default: false },
       {
-        key: 'steadiness',
+        key: 'difficulty',
         type: 'select',
         default: 'normal',
-        options: (Object.keys(SWAY) as Steadiness[]).map((v) => ({
+        options: (Object.keys(SCATTER) as Difficulty[]).map((v) => ({
           value: v,
-          label: t(`darts.steadiness.${v}`),
+          label: t(`darts.difficulty.${v}`),
         })),
       },
       { key: 'throwTime', type: 'number', min: 10, max: 60, step: 5, default: 25, unit: 's' },
       { key: 'caller', type: 'bool', default: true },
       { key: 'how', type: 'info', icon: '📱', text: t('darts.settings.how') },
     ];
+    if (!secure)
+      fields.push({
+        key: 'sensors',
+        type: 'info',
+        icon: '⚠️',
+        text: t('darts.noHttps'),
+        warn: true,
+      });
+    return fields;
   },
 
   create(ctx, settings) {

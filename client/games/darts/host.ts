@@ -258,9 +258,8 @@ function board(root: HTMLElement, d: V<'board'>, api: Api) {
           pid: x.turn.pid,
           color: api.player(x.turn.pid).color,
           aim: x.turn.aim,
-          seed: x.turn.seed,
-          amp: x.turn.amp,
           startedAt: x.turn.startedAt,
+          grip: x.turn.steady ? 'steady' : 'idle',
         });
         // "Ada, you require 40"
         const tn = x.turn;
@@ -298,7 +297,9 @@ function board(root: HTMLElement, d: V<'board'>, api: Api) {
   return {
     update: draw,
     onEvent(e: DartsHostEvent) {
-      if (e.e === 'aim' && cur.turn?.pid === e.pid) stage.moveAim(e.x, e.y);
+      if (cur.turn?.pid !== e.pid) return;
+      if (e.e === 'aim') stage.moveAim(e.x, e.y);
+      else stage.setGrip(e.state === 'cancel' ? 'idle' : e.state);
     },
     destroy() {
       bar.stop();
