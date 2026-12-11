@@ -844,3 +844,25 @@ body.pp-landscape #app {
     scroll-snap-type: none;
   }
 }
+
+/* 📳 the "your turn" / "hurry up" nudge on phones that can't vibrate (see attention.ts) */
+.attention-flash {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  box-shadow: inset 0 0 0 10px var(--yellow, #ffd23f);
+  animation: attention-flash 0.4s steps(2) 3;
+  opacity: 0;
+}
+.attention-flash.hurry {
+  box-shadow: inset 0 0 0 10px var(--red, #ff3b4f);
+}
+@keyframes attention-flash {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}

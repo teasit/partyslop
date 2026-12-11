@@ -1,5 +1,6 @@
 import { h, clear, append } from '/js/common/dom.js';
 import { useCss, screenRouter, hostIntro, timerBar } from '/js/common/ui.js';
+import { emoteImg } from '/js/common/pixel.js';
 import { BowlingStage, type Bowler } from './scene.js';
 import {
   type BowlingCard,
@@ -10,12 +11,15 @@ import {
   type RollResult,
 } from '/shared/games/bowling.js';
 import type { HostApi } from '/js/common/api.js';
-import type { PublicProfile } from '/shared/protocol.js';
+import type { Emote, PublicProfile } from '/shared/protocol.js';
 import type { Pose } from '/shared/items.js';
 
 type Api = HostApi<BowlingTypes>;
 type View = BowlingHostView;
 type V<S extends View['screen']> = Extract<View, { screen: S }>;
+
+/** how long an emote floats over the lane (ms) */
+const EMOTE_MS = 2600;
 
 useCss('/games/bowling/bowling.css');
 
@@ -131,7 +135,10 @@ function lane(root: HTMLElement, d: V<'lane'>, api: Api) {
   });
   const statusInfo = h('div.bw-sinfo');
   const status = h('div.bw-sbar', statusInfo, bar.el);
-  stageBox.append(tv, status);
+  // emotes: the alley fills the whole TV (no free room for the usual pop-ups), so they float up
+  // the sides – over the neighbour lanes – with the face of who sent them
+  const emoteBox = h('div.bw-emotes');
+  stageBox.append(tv, status, emoteBox);
   root.append(stageBox);
   const stage = new BowlingStage(stageBox);
 
@@ -258,8 +265,28 @@ function lane(root: HTMLElement, d: V<'lane'>, api: Api) {
       stage.mode = 'after';
     });
 
+  let emoteSide = 0;
   return {
     update: draw,
+    onEmote(pid: string, emote: Emote) {
+      if (emoteBox.childElementCount > 12) return true;
+      // left and right by turns, a bit scattered so a burst doesn't stack up
+      const side = emoteSide++ % 2 ? 'right' : 'left';
+      const el = h(
+        `div.bw-emote.${side}`,
+        {
+          style: {
+            [side]: `${2 + Math.random() * 9}%`,
+            animationDuration: `${EMOTE_MS}ms`,
+          },
+        },
+        emoteImg(emote, 64),
+        faceEl(api.player(pid), 28),
+      );
+      emoteBox.append(el);
+      setTimeout(() => el.remove(), EMOTE_MS);
+      return true;
+    },
     onEvent(e: BowlingHostEvent) {
       if (!cur.turn || e.pid !== cur.turn.pid) return;
       if (e.e === 'arm') stage.setArm(e.ang, e.dir, e.off);
