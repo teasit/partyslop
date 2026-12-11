@@ -114,9 +114,23 @@ function showAchievement(ach: AchievementInfo) {
 
 const header = h('header.p-header');
 const main = h('main.p-main');
-const emoteBar = h('nav.emote-bar.hidden');
+/** the emote bar: a grip (tap or pull up: the emote panel) over the row of emotes */
+const emoteRow = h('div.emote-row');
+const emoteBar = h(
+  'nav.emote-bar.hidden',
+  h(
+    'button.emote-grip',
+    {
+      type: 'button',
+      'aria-label': t('player.emotePanel.open'),
+      onclick: () => openEmotePanel(),
+    },
+    h('span.emote-grip-bar'),
+  ),
+  emoteRow,
+);
 // PCs: the mouse wheel turns the pages of the emote bar
-wheelScrollsX(emoteBar, { page: true });
+wheelScrollsX(emoteRow, { page: true });
 app.append(header, main, emoteBar);
 
 // 🕹️ minigames for waiting times
@@ -1651,7 +1665,8 @@ const emoteCoolUntil: Partial<Record<string, number>> = {};
 
 function coolDown(size: string, ms: number) {
   emoteCoolUntil[size] = Date.now() + ms;
-  for (const b of emoteBar.querySelectorAll<HTMLElement>(`.emote-btn[data-size="${size}"]`)) {
+  // the bar and the panel
+  for (const b of document.querySelectorAll<HTMLElement>(`.emote-btn[data-size="${size}"]`)) {
     b.classList.remove('cool');
     // restart the draining bar
     void b.offsetWidth;
@@ -1660,51 +1675,239 @@ function coolDown(size: string, ms: number) {
   }
   setTimeout(() => {
     if ((emoteCoolUntil[size] ?? 0) <= Date.now())
-      for (const b of emoteBar.querySelectorAll(`.emote-btn[data-size="${size}"]`))
+      for (const b of document.querySelectorAll(`.emote-btn[data-size="${size}"]`))
         b.classList.remove('cool');
   }, ms + 20);
 }
 
-function renderEmoteBar() {
-  clear(emoteBar);
-  for (const e of state.emotes) {
-    const size = e.size ?? 'S';
-    const left = (emoteCoolUntil[size] ?? 0) - Date.now();
-    const btn = h(
-      `button.emote-btn${left > 0 ? '.cool' : ''}`,
-      {
-        'data-size': size,
-        style: left > 0 ? { '--cd': `${left}ms` } : undefined,
-        onclick: (ev) => {
-          if ((emoteCoolUntil[size] ?? 0) > Date.now()) return void vibrate(30);
-          state.ws?.send({ t: 'emote', id: e.id });
-          vibrate(8);
-          if (e.cooldown) coolDown(size, e.cooldown);
-          // my own avatar (lobby, header) acts the emotion out too – like on the TV
-          if (e.emotion) reactAvatars(state.me?.id, e.emotion, app);
-          const b = ev.currentTarget as HTMLElement;
-          const r = b.getBoundingClientRect();
-          const fly = h(
-            'div.emote-local',
-            { style: { left: `${r.left + r.width / 2}px`, top: `${r.top}px` } },
-            emoteImg(e, 32),
-          );
-          document.body.append(fly);
-          setTimeout(() => fly.remove(), 700);
-        },
-      },
-      emoteImg(e, 34),
-      // big emotes are marked (and have a cooldown)
-      size !== 'S' ? h('span.emote-size', size) : null,
-    );
-    emoteBar.append(btn);
+// favorites: held down (phone) or long-pressed (mouse) – they come first; remembered on this device
+const FAV_KEY = 'pp_emote_favs';
+/** how long an emote is held until it becomes (or stops being) a favorite */
+const FAV_HOLD = 450;
+const emoteFavs = new Set<string>(
+  (() => {
+    try {
+      const v: unknown = JSON.parse(localStorage.getItem(FAV_KEY) || '[]');
+      return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [];
+    } catch {
+      // no storage (private mode) or garbage: none
+      return [];
+    }
+  })(),
+);
+
+function toggleFav(e: Emote) {
+  const on = !emoteFavs.has(e.id);
+  if (on) emoteFavs.add(e.id);
+  else emoteFavs.delete(e.id);
+  try {
+    localStorage.setItem(FAV_KEY, JSON.stringify([...emoteFavs]));
+  } catch {
+    // remembered for this page only
   }
-  // empty places fill the last page, so it can snap like the others
-  const rest = (EMOTES_PER_PAGE - (state.emotes.length % EMOTES_PER_PAGE)) % EMOTES_PER_PAGE;
-  for (let i = 0; i < rest; i++)
-    emoteBar.append(h('div.emote-btn.emote-pad', { 'aria-hidden': 'true' }));
-  emoteBar.classList.toggle('hidden', !state.emotes.length);
+  vibrate(on ? [15, 40, 15] : 25);
+  toast(t(on ? 'player.emotePanel.faved' : 'player.emotePanel.unfaved'), {
+    icon: emoteImg(e, 20),
+    ms: 1500,
+  });
 }
+
+/** favorites first (in the admin's order), then the rest */
+const favEmotes = () => state.emotes.filter((e) => emoteFavs.has(e.id));
+const otherEmotes = () => state.emotes.filter((e) => !emoteFavs.has(e.id));
+
+/** A click right after a hold or a pull-up gesture is not a send. */
+let swallowClickUntil = 0;
+let rerenderTimer = 0;
+/** after a hold: sort the favorites in – once the finger is up (so no stray click hits a new button) */
+function rerenderSoon() {
+  clearTimeout(rerenderTimer);
+  rerenderTimer = window.setTimeout(renderEmoteBar, 300);
+}
+
+function sendEmote(e: Emote, b: HTMLElement) {
+  const size = e.size ?? 'S';
+  if ((emoteCoolUntil[size] ?? 0) > Date.now()) return void vibrate(30);
+  state.ws?.send({ t: 'emote', id: e.id });
+  vibrate(8);
+  if (e.cooldown) coolDown(size, e.cooldown);
+  // my own avatar (lobby, header) acts the emotion out too – like on the TV
+  if (e.emotion) reactAvatars(state.me?.id, e.emotion, app);
+  const r = b.getBoundingClientRect();
+  const fly = h(
+    'div.emote-local',
+    { style: { left: `${r.left + r.width / 2}px`, top: `${r.top}px` } },
+    emoteImg(e, 32),
+  );
+  document.body.append(fly);
+  setTimeout(() => fly.remove(), 700);
+}
+
+function emoteButton(e: Emote) {
+  const size = e.size ?? 'S';
+  const left = (emoteCoolUntil[size] ?? 0) - Date.now();
+  let holdTimer = 0;
+  let held = false;
+  let sx = 0;
+  let sy = 0;
+  const btn = h(
+    `button.emote-btn${left > 0 ? '.cool' : ''}${emoteFavs.has(e.id) ? '.fav' : ''}`,
+    {
+      type: 'button',
+      'data-size': size,
+      style: left > 0 ? { '--cd': `${left}ms` } : undefined,
+      onclick: (ev) => {
+        if (held || Date.now() < swallowClickUntil) return void (held = false);
+        sendEmote(e, ev.currentTarget as HTMLElement);
+      },
+      onpointerdown: (ev) => {
+        if (ev.button !== 0) return;
+        held = false;
+        sx = ev.clientX;
+        sy = ev.clientY;
+        clearTimeout(holdTimer);
+        holdTimer = window.setTimeout(() => {
+          held = true;
+          toggleFav(e);
+          btn.classList.toggle('fav', emoteFavs.has(e.id));
+        }, FAV_HOLD);
+      },
+      onpointermove: (ev) => {
+        // swiping through the bar (or pulling it up) is no hold
+        if (Math.hypot(ev.clientX - sx, ev.clientY - sy) > 10) clearTimeout(holdTimer);
+      },
+      // a held finger opens no menu or picture callout
+      oncontextmenu: (ev) => ev.preventDefault(),
+    },
+    emoteImg(e, 34),
+    // big emotes are marked (and have a cooldown)
+    size !== 'S' ? h('span.emote-size', size) : null,
+    h('span.emote-fav', { 'aria-hidden': 'true' }, '★'),
+  );
+  for (const k of ['pointerup', 'pointercancel', 'pointerleave'] as const)
+    btn.addEventListener(k, () => {
+      clearTimeout(holdTimer);
+      if (held) rerenderSoon();
+    });
+  return btn;
+}
+
+function renderEmoteBar() {
+  clear(emoteRow);
+  const list = [...favEmotes(), ...otherEmotes()];
+  for (const e of list) emoteRow.append(emoteButton(e));
+  // empty places fill the last page, so it can snap like the others
+  const rest = (EMOTES_PER_PAGE - (list.length % EMOTES_PER_PAGE)) % EMOTES_PER_PAGE;
+  for (let i = 0; i < rest; i++)
+    emoteRow.append(h('div.emote-btn.emote-pad', { 'aria-hidden': 'true' }));
+  emoteBar.classList.toggle('hidden', !list.length);
+  renderEmotePanel();
+}
+
+// ------------------------------------------------- emote panel (pulled up from the bar)
+
+const emotePanelList = h('div.emote-panel-list');
+const emotePanel = h(
+  'div.emote-panel',
+  { 'aria-hidden': 'true' },
+  // the free quarter above the panel: a tap closes it
+  h('div.emote-panel-shade', { onclick: () => closeEmotePanel() }),
+  h(
+    'section.emote-sheet',
+    { role: 'dialog', 'aria-label': t('player.emotePanel.title') },
+    h(
+      'header.emote-sheet-head',
+      h('span.emote-grip-bar'),
+      h(
+        'div.emote-sheet-title',
+        h('h2', t('player.emotePanel.title')),
+        h('span.emote-sheet-hint', t('player.emotePanel.hint')),
+        h(
+          'button.btn.small.ghost.emote-sheet-x',
+          {
+            type: 'button',
+            'aria-label': t('player.emotePanel.close'),
+            onclick: () => closeEmotePanel(),
+          },
+          '✕',
+        ),
+      ),
+    ),
+    emotePanelList,
+  ),
+);
+document.body.append(emotePanel);
+
+function renderEmotePanel() {
+  const scroll = emotePanelList.scrollTop;
+  clear(emotePanelList);
+  const section = (title: string, list: Emote[]): HTMLElement[] =>
+    list.length
+      ? [
+          ...(title ? [h('h3.emote-panel-sub', title)] : []),
+          h('div.emote-panel-grid', ...list.map((e) => emoteButton(e))),
+        ]
+      : [];
+  const favs = favEmotes();
+  emotePanelList.append(
+    ...section(t('player.emotePanel.favs'), favs),
+    ...section(favs.length ? t('player.emotePanel.all') : '', otherEmotes()),
+  );
+  emotePanelList.scrollTop = scroll;
+}
+
+const emotePanelOpen = () => emotePanel.classList.contains('open');
+function openEmotePanel() {
+  if (!state.emotes.length || emoteBar.classList.contains('hidden')) return;
+  emotePanel.classList.add('open');
+  emotePanel.setAttribute('aria-hidden', 'false');
+  vibrate(8);
+}
+function closeEmotePanel() {
+  emotePanel.classList.remove('open');
+  emotePanel.setAttribute('aria-hidden', 'true');
+}
+// the bar goes away (a screen without emotes): so does the panel
+new MutationObserver(() => {
+  if (emoteBar.classList.contains('hidden')) closeEmotePanel();
+}).observe(emoteBar, { attributes: true, attributeFilter: ['class'] });
+document.addEventListener('keydown', (ev) => {
+  if (ev.key === 'Escape' && emotePanelOpen()) closeEmotePanel();
+});
+
+/** A vertical drag that starts on `el` and goes past PULL px (up: dir -1, down: dir 1) calls `fire`.
+ *  The moves are followed on the window: a mouse leaves the slim bar quickly (no implicit capture). */
+const PULL = 40;
+function onPull(el: HTMLElement, dir: 1 | -1, fire: () => void, when = () => true) {
+  el.addEventListener('pointerdown', (ev) => {
+    if (ev.button !== 0 || !when()) return;
+    const { clientX: x, clientY: y, pointerId } = ev;
+    const move = (m: PointerEvent) => {
+      if (m.pointerId !== pointerId) return;
+      const dy = (m.clientY - y) * dir;
+      if (dy > PULL && dy > Math.abs(m.clientX - x)) {
+        stop();
+        swallowClickUntil = Date.now() + 400;
+        fire();
+      }
+    };
+    const stop = () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', stop);
+      window.removeEventListener('pointercancel', stop);
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', stop);
+    window.addEventListener('pointercancel', stop);
+  });
+  // a mouse dragging an emote picture would start a drag & drop (and cancel the pointer)
+  el.addEventListener('dragstart', (ev) => ev.preventDefault());
+}
+// pull the bar up: the panel (only while the bar is a row – sideways it is a column that scrolls)
+onPull(emoteBar, -1, openEmotePanel, () => getComputedStyle(emoteRow).flexDirection === 'row');
+// pull the panel's head down: closed
+onPull(emotePanel.querySelector<HTMLElement>('.emote-sheet-head')!, 1, closeEmotePanel);
+emotePanelList.addEventListener('dragstart', (ev) => ev.preventDefault());
 
 boot().catch((e) => {
   console.error(e);

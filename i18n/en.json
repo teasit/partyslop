@@ -498,7 +498,17 @@
     "playAsGuest": "Play as guest",
     "guestTitle": "Guest profile",
     "guestHint": "A guest profile only exists in this lobby – it's deleted when the lobby closes.",
-    "newProfilesOff": "New profiles are locked in this lobby. Pick your profile or play as a guest."
+    "newProfilesOff": "New profiles are locked in this lobby. Pick your profile or play as a guest.",
+    "emotePanel": {
+      "title": "Emotes",
+      "open": "Show all emotes",
+      "close": "Close",
+      "hint": "Long-press: favorite",
+      "favs": "Favorites",
+      "all": "All",
+      "faved": "Added to favorites",
+      "unfaved": "Removed from favorites"
+    }
   },
   "editor": {
     "title": "Cut out your face",

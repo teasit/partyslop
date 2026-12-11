@@ -455,7 +455,7 @@ body.host {
 body.focus .emote-pop img {
   opacity: 0.4;
 }
-/* pops up at its spot, holds, fades (placed and animated in client/js/host/main.ts) */
+/* GIFs pop up at their spot, still emotes rise into it; then hold, fade (placed and animated in client/js/host/main.ts) */
 .emote-pop {
   position: absolute;
   opacity: 0;
