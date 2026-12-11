@@ -1,0 +1,521 @@
+/**
+ * The arena of Schlangengrube: snakes, food, crashes. Pure simulation – no timers, no network –
+ * driven by `step(dt, now)` from index.ts (and the tests).
+ *
+ * A body is the path the head took: every step the new head position goes in front, and the tail
+ * is cut off where the path gets longer than the snake (lengthOf(mass)). A head that touches any
+ * point of another body crashes; the dead snake turns into a trail of food along its body.
+ */
+import {
+  arenaRadius,
+  foodTarget,
+  lengthOf,
+  rng,
+  turnOf,
+  widthOf,
+  wrapAngle,
+  BOOST_COST,
+  BOOST_MIN,
+  BOOST_SPEED,
+  DEADZONE,
+  F_ALIVE,
+  F_ASLEEP,
+  F_BOOST,
+  F_SAFE,
+  FOOD_COLORS,
+  FOOD_SNAKE0,
+  NEAR,
+  RESPAWN_MS,
+  SPAWN_SAFE_MS,
+  SPEED,
+  START_MASS,
+  type FoodAmount,
+  type FoodRow,
+  type OutHow,
+  type PhoneTick,
+  type SnakeRow,
+  type SnakeTick,
+} from '../../../shared/games/snake.ts';
+
+/** grid cell for the food lookup */
+const CELL = 64;
+/** a boosting snake drops a pellet this often (s) */
+const DROP_EVERY = 0.25;
+/** a corpse gives back this share of its mass as food */
+const CORPSE_SHARE = 0.75;
+/** natural food that spawns per step at most */
+const SPAWN_PER_STEP = 10;
+
+export interface Snake {
+  pid: string;
+  /** index in the world's order (the tick rows) */
+  idx: number;
+  alive: boolean;
+  asleep: boolean;
+  /** the body: [x, y, x, y, …], head first */
+  pts: number[];
+  angle: number;
+  /** where the stick points (the snake turns towards it) */
+  want: number;
+  boost: boolean;
+  mass: number;
+  peak: number;
+  kills: number;
+  deaths: number;
+  /** pellets eaten (stats) */
+  eaten: number;
+  /** dead: back at this time */
+  backAt: number;
+  /** respawned: can't crash until then */
+  safeUntil: number;
+  dropT: number;
+  /** who got it last (for the phone) */
+  by: string | null;
+}
+
+export interface Food {
+  id: number;
+  x: number;
+  y: number;
+  v: number;
+  c: number;
+  natural: boolean;
+}
+
+export type WorldEvent =
+  | { e: 'out'; pid: string; by: string | null; how: OutHow; mass: number; x: number; y: number }
+  | { e: 'spawn'; pid: string };
+
+export interface WorldOpts {
+  pids: string[];
+  /** players the arena is sized for (late joiners don't make it bigger) */
+  size?: number;
+  food: FoodAmount;
+  seed: number;
+}
+
+export class World {
+  r: number;
+  snakes: Snake[] = [];
+  byPid = new Map<string, Snake>();
+  food = new Map<number, Food>();
+  grid = new Map<number, Set<number>>();
+  natural = 0;
+  target: number;
+  nextFood = 1;
+  rnd: () => number;
+  /** food changes since the last tick() */
+  added: FoodRow[] = [];
+  removed: number[] = [];
+
+  constructor({ pids, size, food, seed }: WorldOpts) {
+    const n = size ?? pids.length;
+    this.r = arenaRadius(n);
+    this.target = foodTarget(food, n);
+    this.rnd = rng(seed);
+    for (let i = 0; i < this.target; i++) this.spawnFood();
+    this.added = [];
+    for (const pid of pids) this.add(pid, 0);
+  }
+
+  get order(): string[] {
+    return this.snakes.map((s) => s.pid);
+  }
+
+  // ------------------------------------------------------------------ snakes
+
+  /** A new snake (late joiners too), placed where there is room. */
+  add(pid: string, now: number): Snake {
+    const old = this.byPid.get(pid);
+    if (old) return old;
+    const s: Snake = {
+      pid,
+      idx: this.snakes.length,
+      alive: false,
+      asleep: false,
+      pts: [],
+      angle: 0,
+      want: 0,
+      boost: false,
+      mass: 0,
+      peak: 0,
+      kills: 0,
+      deaths: 0,
+      eaten: 0,
+      backAt: now,
+      safeUntil: 0,
+      dropT: 0,
+      by: null,
+    };
+    this.snakes.push(s);
+    this.byPid.set(pid, s);
+    this.spawn(s, now);
+    return s;
+  }
+
+  /** Puts a snake back into the arena: the spot furthest from all other bodies of a few tries. */
+  spawn(s: Snake, now: number) {
+    let best: [number, number] = [0, 0];
+    let bestD = -1;
+    for (let k = 0; k < 24; k++) {
+      const a = this.rnd() * Math.PI * 2;
+      const d = Math.sqrt(this.rnd()) * this.r * 0.72;
+      const x = Math.cos(a) * d,
+        y = Math.sin(a) * d;
+      let near = Infinity;
+      for (const o of this.snakes) {
+        if (o === s || !o.alive) continue;
+        for (let i = 0; i < o.pts.length; i += 4) {
+          const dd = Math.hypot(o.pts[i] - x, o.pts[i + 1] - y);
+          if (dd < near) near = dd;
+        }
+      }
+      if (near > bestD) {
+        bestD = near;
+        best = [x, y];
+      }
+      if (near > 260) break;
+    }
+    const [x, y] = best;
+    // head roughly towards the middle, so a fresh snake doesn't start at the wall
+    const angle = Math.atan2(-y, -x) + (this.rnd() - 0.5) * 1.6;
+    s.alive = true;
+    s.asleep = false;
+    s.mass = START_MASS;
+    s.peak = Math.max(s.peak, s.mass);
+    s.angle = s.want = angle;
+    s.boost = false;
+    s.safeUntil = now + SPAWN_SAFE_MS;
+    s.by = null;
+    // a short straight body behind the head
+    s.pts = [];
+    const len = lengthOf(s.mass);
+    for (let d = 0; d <= len; d += 6) s.pts.push(x - Math.cos(angle) * d, y - Math.sin(angle) * d);
+  }
+
+  /** The stick and the boost button of a player. */
+  pad(pid: string, x: number, y: number, boost: boolean) {
+    const s = this.byPid.get(pid);
+    if (!s) return;
+    if (Math.hypot(x, y) >= DEADZONE) s.want = Math.atan2(y, x);
+    s.boost = boost;
+  }
+
+  /** The phone is gone (too long): the snake leaves the arena – as food – until it is back. */
+  sleep(pid: string, ev: WorldEvent[]) {
+    const s = this.byPid.get(pid);
+    if (!s || s.asleep) return;
+    if (s.alive) this.kill(s, null, 'wall', ev, false);
+    s.asleep = true;
+  }
+
+  wake(pid: string, now: number) {
+    const s = this.byPid.get(pid);
+    if (!s || !s.asleep) return;
+    s.asleep = false;
+    // a moment to look at the TV first
+    if (!s.alive) s.backAt = now + 1000;
+  }
+
+  kill(s: Snake, by: Snake | null, how: OutHow, ev: WorldEvent[], count = true) {
+    const x = s.pts[0],
+      y = s.pts[1];
+    const mass = s.mass;
+    this.corpse(s);
+    s.alive = false;
+    s.boost = false;
+    s.pts = [];
+    s.mass = 0;
+    s.backAt = Infinity; // set by the caller's now in step()
+    s.by = by?.pid ?? null;
+    if (count) s.deaths++;
+    if (by) by.kills++;
+    ev.push({ e: 'out', pid: s.pid, by: by?.pid ?? null, how, mass: Math.round(mass), x, y });
+  }
+
+  /** The body falls apart into food: bigger pellets in the snake's colour along the path. */
+  corpse(s: Snake) {
+    const pts = s.pts;
+    const n = pts.length / 2;
+    if (!n) return;
+    const total = Math.max(3, s.mass * CORPSE_SHARE);
+    const count = Math.max(3, Math.min(n, 160, Math.ceil(total / 4)));
+    const v = total / count;
+    for (let k = 0; k < count; k++) {
+      const i = Math.min(n - 1, Math.floor((k / count) * n));
+      const jitter = widthOf(s.mass) * 0.6;
+      this.addFood(
+        pts[i * 2] + (this.rnd() - 0.5) * jitter,
+        pts[i * 2 + 1] + (this.rnd() - 0.5) * jitter,
+        Math.max(1, Math.round(v * 10) / 10),
+        FOOD_SNAKE0 + s.idx,
+        false,
+      );
+    }
+  }
+
+  // ------------------------------------------------------------------ food
+
+  cellOf(x: number, y: number): number {
+    return (Math.floor(y / CELL) + 1000) * 4096 + Math.floor(x / CELL) + 1000;
+  }
+
+  addFood(x: number, y: number, v: number, c: number, natural: boolean): Food | null {
+    // keep it inside the wall
+    const d = Math.hypot(x, y);
+    const max = this.r - 8;
+    if (d > max) {
+      x = (x / d) * max;
+      y = (y / d) * max;
+    }
+    const f: Food = { id: this.nextFood++, x, y, v, c, natural };
+    this.food.set(f.id, f);
+    const cell = this.cellOf(x, y);
+    let set = this.grid.get(cell);
+    if (!set) this.grid.set(cell, (set = new Set()));
+    set.add(f.id);
+    if (natural) this.natural++;
+    this.added.push(foodRow(f));
+    return f;
+  }
+
+  removeFood(f: Food) {
+    this.food.delete(f.id);
+    this.grid.get(this.cellOf(f.x, f.y))?.delete(f.id);
+    if (f.natural) this.natural--;
+    this.removed.push(f.id);
+  }
+
+  spawnFood() {
+    const a = this.rnd() * Math.PI * 2;
+    const d = Math.sqrt(this.rnd()) * (this.r - 14);
+    const roll = this.rnd();
+    const v = roll < 0.7 ? 1 : roll < 0.93 ? 2 : 4;
+    this.addFood(
+      Math.cos(a) * d,
+      Math.sin(a) * d,
+      v,
+      Math.floor(this.rnd() * FOOD_COLORS.length),
+      true,
+    );
+  }
+
+  /** The food within `rad` of (x, y). */
+  foodNear(x: number, y: number, rad: number): Food[] {
+    const out: Food[] = [];
+    const c0 = Math.floor((x - rad) / CELL),
+      c1 = Math.floor((x + rad) / CELL);
+    const r0 = Math.floor((y - rad) / CELL),
+      r1 = Math.floor((y + rad) / CELL);
+    for (let cy = r0; cy <= r1; cy++) {
+      for (let cx = c0; cx <= c1; cx++) {
+        const set = this.grid.get((cy + 1000) * 4096 + cx + 1000);
+        if (!set) continue;
+        for (const id of set) {
+          const f = this.food.get(id)!;
+          if (Math.hypot(f.x - x, f.y - y) <= rad) out.push(f);
+        }
+      }
+    }
+    return out;
+  }
+
+  // ------------------------------------------------------------------ the step
+
+  step(dt: number, now: number): WorldEvent[] {
+    const ev: WorldEvent[] = [];
+    // back from the dead
+    for (const s of this.snakes) {
+      if (!s.alive && !s.asleep && now >= s.backAt) {
+        this.spawn(s, now);
+        ev.push({ e: 'spawn', pid: s.pid });
+      }
+    }
+    // move
+    for (const s of this.snakes) {
+      if (!s.alive) continue;
+      const w = widthOf(s.mass);
+      const turn = turnOf(w) * dt;
+      const d = wrapAngle(s.want - s.angle);
+      s.angle = wrapAngle(s.angle + Math.max(-turn, Math.min(turn, d)));
+      const boosting = s.boost && s.mass >= BOOST_MIN;
+      const v = boosting ? BOOST_SPEED : SPEED;
+      const x = s.pts[0] + Math.cos(s.angle) * v * dt;
+      const y = s.pts[1] + Math.sin(s.angle) * v * dt;
+      s.pts.unshift(x, y);
+      if (boosting) {
+        s.mass = Math.max(BOOST_MIN - 1, s.mass - BOOST_COST * dt);
+        s.dropT += dt;
+        if (s.dropT >= DROP_EVERY) {
+          s.dropT = 0;
+          const n = s.pts.length;
+          this.addFood(s.pts[n - 2], s.pts[n - 1], 1, FOOD_SNAKE0 + s.idx, false);
+        }
+      }
+      trim(s.pts, lengthOf(s.mass));
+    }
+    // eat
+    for (const s of this.snakes) {
+      if (!s.alive) continue;
+      const w = widthOf(s.mass);
+      for (const f of this.foodNear(s.pts[0], s.pts[1], w / 2 + 14)) {
+        this.removeFood(f);
+        s.mass += f.v;
+        s.eaten++;
+      }
+      if (s.mass > s.peak) s.peak = s.mass;
+    }
+    // crash: the wall, other bodies (heads touching: both)
+    const dead = new Map<Snake, { by: Snake | null; how: OutHow }>();
+    for (const s of this.snakes) {
+      if (!s.alive) continue;
+      const hx = s.pts[0],
+        hy = s.pts[1];
+      const hr = widthOf(s.mass) / 2;
+      if (Math.hypot(hx, hy) + hr > this.r) {
+        dead.set(s, { by: null, how: 'wall' });
+        continue;
+      }
+      if (now < s.safeUntil) continue;
+      for (const o of this.snakes) {
+        if (o === s || !o.alive || now < o.safeUntil) continue;
+        const or = widthOf(o.mass) / 2;
+        const reach = (hr + or) * 0.82;
+        // quick reject: the body's bounding circle is roughly its length around the head
+        if (Math.hypot(o.pts[0] - hx, o.pts[1] - hy) > lengthOf(o.mass) + reach + 20) continue;
+        let hit = -1;
+        for (let i = 0; i < o.pts.length; i += 2) {
+          const dx = o.pts[i] - hx,
+            dy = o.pts[i + 1] - hy;
+          if (dx * dx + dy * dy < reach * reach) {
+            hit = i;
+            break;
+          }
+        }
+        if (hit < 0) continue;
+        dead.set(s, { by: o, how: hit === 0 ? 'head' : 'snake' });
+        break;
+      }
+    }
+    for (const [s, { by, how }] of dead) {
+      this.kill(s, by, how, ev);
+      s.backAt = now + RESPAWN_MS;
+    }
+    // new natural food
+    for (let k = 0; k < SPAWN_PER_STEP && this.natural < this.target; k++) this.spawnFood();
+    return ev;
+  }
+
+  // ------------------------------------------------------------------ the wire
+
+  row(s: Snake, now: number): SnakeRow {
+    let f = 0;
+    if (s.alive) f |= F_ALIVE;
+    if (s.alive && s.boost && s.mass >= BOOST_MIN) f |= F_BOOST;
+    if (s.alive && now < s.safeUntil) f |= F_SAFE;
+    if (s.asleep) f |= F_ASLEEP;
+    const x = s.pts[0] ?? 0,
+      y = s.pts[1] ?? 0;
+    return [
+      Math.round(x * 10),
+      Math.round(y * 10),
+      Math.round(s.angle * 100),
+      Math.round(s.mass),
+      f,
+    ];
+  }
+
+  /** The TV's tick: every head, the food changes (and everything with `full`). */
+  tick(now: number, full: boolean): SnakeTick {
+    const t: SnakeTick = {
+      p: this.snakes.map((s) => this.row(s, now)),
+      fa: this.added,
+      fr: this.removed,
+    };
+    this.added = [];
+    this.removed = [];
+    if (full) t.full = { food: this.foodRows(), bodies: this.snakes.map((s) => bodyRow(s.pts)) };
+    return t;
+  }
+
+  foodRows(): FoodRow[] {
+    return [...this.food.values()].map(foodRow);
+  }
+
+  /** place by mass right now: pid → 1, 2, … (dead snakes have no mass) */
+  ranks(): Map<string, number> {
+    const sorted = [...this.snakes].sort((a, b) => b.mass - a.mass);
+    const out = new Map<string, number>();
+    let last = -1,
+      rank = 0;
+    sorted.forEach((s, i) => {
+      const m = Math.round(s.mass);
+      if (m !== last) rank = i + 1;
+      last = m;
+      out.set(s.pid, rank);
+    });
+    return out;
+  }
+
+  /** A phone's tick: its own head, the bodies and food around it. */
+  phoneTick(pid: string, rank: number): PhoneTick {
+    const s = this.byPid.get(pid);
+    const t: PhoneTick = {
+      me: null,
+      mass: Math.round(s?.mass ?? 0),
+      rank,
+      near: [],
+      food: [],
+      r: this.r,
+    };
+    if (!s || !s.alive) return t;
+    const hx = s.pts[0],
+      hy = s.pts[1];
+    t.me = [Math.round(hx), Math.round(hy), Math.round(s.angle * 100) / 100, widthOf(s.mass)];
+    for (const o of this.snakes) {
+      if (o === s || !o.alive) continue;
+      const or = Math.round(widthOf(o.mass) / 2);
+      for (let i = 0; i < o.pts.length && t.near.length < 3 * 160; i += 4) {
+        const x = o.pts[i],
+          y = o.pts[i + 1];
+        if (Math.abs(x - hx) < NEAR && Math.abs(y - hy) < NEAR)
+          t.near.push(Math.round(x), Math.round(y), or);
+      }
+    }
+    const food = this.foodNear(hx, hy, NEAR)
+      .map((f) => ({ f, d: Math.hypot(f.x - hx, f.y - hy) }))
+      .sort((a, b) => a.d - b.d)
+      .slice(0, 14);
+    for (const { f } of food) t.food.push(Math.round(f.x), Math.round(f.y), f.v);
+    return t;
+  }
+}
+
+/** Cuts the path [x, y, …] (head first) to `len` world units. */
+export function trim(pts: number[], len: number) {
+  let acc = 0;
+  for (let i = 2; i < pts.length; i += 2) {
+    const dx = pts[i] - pts[i - 2],
+      dy = pts[i + 1] - pts[i - 1];
+    const seg = Math.hypot(dx, dy);
+    if (acc + seg >= len) {
+      const k = seg > 0 ? (len - acc) / seg : 0;
+      pts[i] = pts[i - 2] + dx * k;
+      pts[i + 1] = pts[i - 1] + dy * k;
+      pts.length = i + 2;
+      return;
+    }
+    acc += seg;
+  }
+}
+
+/** a body for the wire: rounded, every second point (the TV draws a smooth line through them) */
+function bodyRow(pts: number[]): number[] {
+  const out: number[] = [];
+  for (let i = 0; i < pts.length; i += 4) out.push(Math.round(pts[i]), Math.round(pts[i + 1]));
+  const n = pts.length;
+  if (n >= 2 && (n - 2) % 4 !== 0) out.push(Math.round(pts[n - 2]), Math.round(pts[n - 1]));
+  return out;
+}
+
+const foodRow = (f: Food): FoodRow => [f.id, Math.round(f.x), Math.round(f.y), f.v, f.c];

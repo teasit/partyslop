@@ -1,0 +1,435 @@
+/**
+ * The arena of Schlangengrube on the TV (plain Canvas 2D). The TV gets every tick (20 per second):
+ * the heads of all snakes and the food that came and went. The bodies are the paths the heads took
+ * – the TV keeps them itself and swaps in the server's copy with every full tick. Heads are drawn
+ * one tick behind, interpolated between the last two ticks, so the movement stays smooth at 60 fps.
+ */
+import {
+  lengthOf,
+  pelletRadius,
+  widthOf,
+  F_ALIVE,
+  F_BOOST,
+  F_SAFE,
+  FOOD_COLORS,
+  FOOD_SNAKE0,
+  TICK_MS,
+  type FoodRow,
+  type SnakeRow,
+  type SnakeTick,
+} from '/shared/games/snake.js';
+
+export interface Look {
+  pid: string;
+  name: string;
+  color: string;
+  /** the face (pixel.ts faceEl) – it may still be loading */
+  face: HTMLCanvasElement;
+}
+
+interface Body {
+  look: Look;
+  prev: SnakeRow | null;
+  cur: SnakeRow | null;
+  /** the path of the head: [x, y, …], newest first (world units) */
+  trail: number[];
+}
+
+interface Particle {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  life: number;
+  max: number;
+  color: string;
+  size: number;
+}
+
+/** a colour a bit darker / lighter */
+function shade(hex: string, k: number): string {
+  const n = parseInt((hex || '#ffffff').replace('#', '').slice(0, 6), 16) || 0xffffff;
+  const f = (v: number) =>
+    Math.max(0, Math.min(255, Math.round(k < 0 ? v * (1 + k) : v + (255 - v) * k)));
+  const r = f(n >> 16),
+    g = f((n >> 8) & 255),
+    b = f(n & 255);
+  return `rgb(${r},${g},${b})`;
+}
+
+export class SnakeStage {
+  canvas: HTMLCanvasElement;
+  g: CanvasRenderingContext2D;
+  bg: HTMLCanvasElement | null = null;
+  r: number;
+  bodies: Body[] = [];
+  food = new Map<number, FoodRow>();
+  particles: Particle[] = [];
+  tickAt = 0;
+  raf = 0;
+  destroyed = false;
+  /** world → canvas pixels */
+  scale = 1;
+  cx = 0;
+  cy = 0;
+  dpr = 1;
+  ro: ResizeObserver;
+
+  constructor(parent: HTMLElement, r: number, looks: Look[], food: FoodRow[]) {
+    this.r = r;
+    this.canvas = document.createElement('canvas');
+    this.canvas.className = 'sn-canvas';
+    parent.append(this.canvas);
+    this.g = this.canvas.getContext('2d')!;
+    for (const l of looks) this.addSnake(l);
+    for (const f of food) this.food.set(f[0], f);
+    this.ro = new ResizeObserver(() => this.resize());
+    this.ro.observe(parent);
+    this.resize();
+    const frame = () => {
+      if (this.destroyed) return;
+      this.draw();
+      this.raf = requestAnimationFrame(frame);
+    };
+    this.raf = requestAnimationFrame(frame);
+  }
+
+  addSnake(look: Look) {
+    if (this.bodies.some((b) => b.look.pid === look.pid)) return;
+    this.bodies.push({ look, prev: null, cur: null, trail: [] });
+  }
+
+  resize() {
+    const box = this.canvas.parentElement!.getBoundingClientRect();
+    this.dpr = Math.min(2, window.devicePixelRatio || 1);
+    const w = Math.max(1, Math.round(box.width * this.dpr));
+    const h = Math.max(1, Math.round(box.height * this.dpr));
+    this.canvas.width = w;
+    this.canvas.height = h;
+    this.scale = Math.min(w, h) / (this.r * 2 + 24);
+    this.cx = w / 2;
+    this.cy = h / 2;
+    this.bg = this.paintBackground(w, h);
+  }
+
+  /** The floor of the pit (a hex pattern) and the wall, painted once per size. */
+  paintBackground(w: number, h: number): HTMLCanvasElement {
+    const c = document.createElement('canvas');
+    c.width = w;
+    c.height = h;
+    const g = c.getContext('2d')!;
+    const R = this.r * this.scale;
+    g.save();
+    g.beginPath();
+    g.arc(this.cx, this.cy, R, 0, Math.PI * 2);
+    const grad = g.createRadialGradient(this.cx, this.cy, R * 0.1, this.cx, this.cy, R);
+    grad.addColorStop(0, '#2a1d4f');
+    grad.addColorStop(1, '#170f2e');
+    g.fillStyle = grad;
+    g.fill();
+    g.clip();
+    // hexagons
+    const s = 26 * this.scale;
+    const hw = s * Math.sqrt(3);
+    g.strokeStyle = 'rgba(201,191,232,0.07)';
+    g.lineWidth = Math.max(1, 1.5 * this.scale);
+    for (let row = -Math.ceil(R / (s * 1.5)) - 1; row <= Math.ceil(R / (s * 1.5)) + 1; row++) {
+      for (let col = -Math.ceil(R / hw) - 1; col <= Math.ceil(R / hw) + 1; col++) {
+        const x = this.cx + col * hw + (row % 2 ? hw / 2 : 0);
+        const y = this.cy + row * s * 1.5;
+        g.beginPath();
+        for (let k = 0; k < 6; k++) {
+          const a = Math.PI / 6 + (k * Math.PI) / 3;
+          const px = x + Math.cos(a) * s,
+            py = y + Math.sin(a) * s;
+          if (k) g.lineTo(px, py);
+          else g.moveTo(px, py);
+        }
+        g.closePath();
+        g.stroke();
+      }
+    }
+    g.restore();
+    // the wall
+    g.beginPath();
+    g.arc(this.cx, this.cy, R + 3 * this.dpr, 0, Math.PI * 2);
+    g.strokeStyle = '#ff4057';
+    g.lineWidth = 5 * this.dpr;
+    g.shadowColor = '#ff4057';
+    g.shadowBlur = 16 * this.dpr;
+    g.stroke();
+    return c;
+  }
+
+  /** world → canvas */
+  px(x: number): number {
+    return this.cx + x * this.scale;
+  }
+  py(y: number): number {
+    return this.cy + y * this.scale;
+  }
+  /** world → 0…1 of the canvas box (labels in the DOM) */
+  rel(x: number, y: number): [number, number] {
+    return [this.px(x) / this.canvas.width, this.py(y) / this.canvas.height];
+  }
+
+  // ------------------------------------------------------------------ ticks
+
+  push(t: SnakeTick) {
+    this.tickAt = performance.now();
+    if (t.full) {
+      this.food.clear();
+      for (const f of t.full.food) this.food.set(f[0], f);
+    } else {
+      for (const id of t.fr) this.food.delete(id);
+      for (const f of t.fa) this.food.set(f[0], f);
+    }
+    t.p.forEach((row, i) => {
+      const b = this.bodies[i];
+      if (!b) return;
+      const alive = (row[4] & F_ALIVE) !== 0;
+      const was = b.cur ? (b.cur[4] & F_ALIVE) !== 0 : false;
+      const x = row[0] / 10,
+        y = row[1] / 10;
+      if (!alive) {
+        b.trail = [];
+      } else if (!was || !b.trail.length) {
+        // (re)spawned: a short straight body behind the head, as on the server
+        const a = row[2] / 100;
+        b.trail = [];
+        for (let d = 0; d <= lengthOf(row[3]); d += 8)
+          b.trail.push(x - Math.cos(a) * d, y - Math.sin(a) * d);
+      } else {
+        b.trail.unshift(x, y);
+      }
+      const full = t.full?.bodies[i];
+      if (alive && full && full.length >= 4) b.trail = full.slice();
+      if (alive) cut(b.trail, lengthOf(row[3]) + 30);
+      b.prev = b.cur && was && alive ? b.cur : row;
+      b.cur = row;
+    });
+  }
+
+  /** a burst of particles where a snake died, in its colour */
+  burst(x: number, y: number, color: string, n = 40) {
+    for (let k = 0; k < n; k++) {
+      const a = Math.random() * Math.PI * 2;
+      const v = 40 + Math.random() * 160;
+      const life = 0.5 + Math.random() * 0.7;
+      this.particles.push({
+        x,
+        y,
+        vx: Math.cos(a) * v,
+        vy: Math.sin(a) * v,
+        life,
+        max: life,
+        color,
+        size: 2 + Math.random() * 4,
+      });
+    }
+  }
+
+  /** Where the head of `pid` is drawn right now (world units), or null. */
+  headOf(pid: string): [number, number] | null {
+    const b = this.bodies.find((x) => x.look.pid === pid);
+    if (!b?.cur || !(b.cur[4] & F_ALIVE)) return null;
+    return this.lerpHead(b, this.alpha());
+  }
+
+  alpha(): number {
+    return Math.max(0, Math.min(1, (performance.now() - this.tickAt) / TICK_MS));
+  }
+
+  lerpHead(b: Body, a: number): [number, number] {
+    const c = b.cur!,
+      p = b.prev ?? c;
+    return [(p[0] + (c[0] - p[0]) * a) / 10, (p[1] + (c[1] - p[1]) * a) / 10];
+  }
+
+  // ------------------------------------------------------------------ drawing
+
+  last = performance.now();
+
+  draw() {
+    const now = performance.now();
+    const dt = Math.min(0.1, (now - this.last) / 1000);
+    this.last = now;
+    const g = this.g;
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    g.clearRect(0, 0, this.canvas.width, this.canvas.height);
+    if (this.bg) g.drawImage(this.bg, 0, 0);
+    const S = this.scale;
+    const t = now / 1000;
+
+    // food: a soft glow and a bright core, gently pulsing
+    for (const f of this.food.values()) {
+      const color =
+        f[4] >= FOOD_SNAKE0
+          ? this.bodies[f[4] - FOOD_SNAKE0]?.look.color || '#f4f0ff'
+          : FOOD_COLORS[f[4]] || '#f4f0ff';
+      const r = pelletRadius(f[3]) * S * (1 + 0.15 * Math.sin(t * 3 + f[0]));
+      const x = this.px(f[1]),
+        y = this.py(f[2]);
+      g.globalAlpha = 0.25;
+      g.fillStyle = color;
+      g.beginPath();
+      g.arc(x, y, r * 2.2, 0, Math.PI * 2);
+      g.fill();
+      g.globalAlpha = 1;
+      g.beginPath();
+      g.arc(x, y, r, 0, Math.PI * 2);
+      g.fill();
+    }
+
+    const a = this.alpha();
+    // nothing leaves the pit (a snake's last tick at the wall)
+    g.save();
+    g.beginPath();
+    g.arc(this.cx, this.cy, this.r * S + 2 * this.dpr, 0, Math.PI * 2);
+    g.clip();
+    // smaller snakes on top: a big one doesn't hide the little ones
+    const alive = this.bodies
+      .filter((b) => b.cur && b.cur[4] & F_ALIVE && b.trail.length >= 2)
+      .sort((p, q) => q.cur![3] - p.cur![3]);
+    for (const b of alive) this.drawSnake(b, a, t);
+    g.restore();
+
+    // particles
+    for (const p of this.particles) {
+      p.life -= dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.vx *= 0.94;
+      p.vy *= 0.94;
+      g.globalAlpha = Math.max(0, p.life / p.max);
+      g.fillStyle = p.color;
+      const s = p.size * S;
+      g.fillRect(this.px(p.x) - s / 2, this.py(p.y) - s / 2, s, s);
+    }
+    g.globalAlpha = 1;
+    this.particles = this.particles.filter((p) => p.life > 0);
+  }
+
+  drawSnake(b: Body, a: number, t: number) {
+    const g = this.g;
+    const S = this.scale;
+    const c = b.cur!;
+    const mass = c[3];
+    const w = widthOf(mass) * S;
+    const [hx, hy] = this.lerpHead(b, a);
+    // the path: the drawn head, then the trail behind the previous head
+    const path = [hx, hy, ...b.trail.slice(2)];
+    cut(path, lengthOf(mass));
+    const safe = (c[4] & F_SAFE) !== 0;
+    if (safe && Math.floor(t * 8) % 2) g.globalAlpha = 0.45;
+    const trace = () => {
+      g.beginPath();
+      g.moveTo(this.px(path[0]), this.py(path[1]));
+      for (let i = 2; i < path.length; i += 2) g.lineTo(this.px(path[i]), this.py(path[i + 1]));
+    };
+    g.lineCap = 'round';
+    g.lineJoin = 'round';
+    const color = b.look.color || '#3ee0d0';
+    if (c[4] & F_BOOST) {
+      trace();
+      g.strokeStyle = color;
+      const ga = g.globalAlpha;
+      g.globalAlpha = ga * (0.3 + 0.15 * Math.sin(t * 20));
+      g.lineWidth = w * 2;
+      g.stroke();
+      g.globalAlpha = ga;
+    }
+    trace();
+    g.strokeStyle = '#140c1c';
+    g.lineWidth = w + 4 * this.dpr;
+    g.stroke();
+    g.strokeStyle = shade(color, -0.25);
+    g.lineWidth = w;
+    g.stroke();
+    // the pattern: light bands along the body, every one body width
+    g.fillStyle = shade(color, 0.05);
+    const step = Math.max(4, w * 0.9);
+    let acc = 0;
+    for (let i = 2; i < path.length; i += 2) {
+      const x0 = this.px(path[i - 2]),
+        y0 = this.py(path[i - 1]);
+      const x1 = this.px(path[i]),
+        y1 = this.py(path[i + 1]);
+      const seg = Math.hypot(x1 - x0, y1 - y0);
+      while (acc <= seg) {
+        const k = seg ? acc / seg : 0;
+        g.beginPath();
+        g.arc(x0 + (x1 - x0) * k, y0 + (y1 - y0) * k, w * 0.36, 0, Math.PI * 2);
+        g.fill();
+        acc += step;
+      }
+      acc -= seg;
+    }
+    // the head: a bit wider, two eyes looking where it goes
+    const ang = c[2] / 100;
+    const x = this.px(hx),
+      y = this.py(hy);
+    g.fillStyle = '#140c1c';
+    g.beginPath();
+    g.arc(x, y, w * 0.62 + 2 * this.dpr, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = color;
+    g.beginPath();
+    g.arc(x, y, w * 0.62, 0, Math.PI * 2);
+    g.fill();
+    const ex = Math.cos(ang),
+      ey = Math.sin(ang);
+    for (const side of [-1, 1]) {
+      const sx = x + ex * w * 0.18 - ey * w * 0.3 * side;
+      const sy = y + ey * w * 0.18 + ex * w * 0.3 * side;
+      g.fillStyle = '#f4f0ff';
+      g.beginPath();
+      g.arc(sx, sy, w * 0.22, 0, Math.PI * 2);
+      g.fill();
+      g.fillStyle = '#140c1c';
+      g.beginPath();
+      g.arc(sx + ex * w * 0.09, sy + ey * w * 0.09, w * 0.11, 0, Math.PI * 2);
+      g.fill();
+    }
+    g.globalAlpha = 1;
+    // the face and the name next to the head
+    const fs = Math.round(22 * this.dpr);
+    const lx = x + w * 0.7 + 4 * this.dpr,
+      ly = y - w * 0.7 - fs;
+    if (b.look.face.width) {
+      g.imageSmoothingEnabled = false;
+      g.drawImage(b.look.face, lx, ly, fs, fs);
+    }
+    g.font = `${Math.round(18 * this.dpr)}px "VT323", monospace`;
+    g.textBaseline = 'middle';
+    g.lineWidth = 4 * this.dpr;
+    g.strokeStyle = '#140c1c';
+    g.strokeText(b.look.name, lx + fs + 3 * this.dpr, ly + fs / 2);
+    g.fillStyle = '#f4f0ff';
+    g.fillText(b.look.name, lx + fs + 3 * this.dpr, ly + fs / 2);
+  }
+
+  destroy() {
+    this.destroyed = true;
+    cancelAnimationFrame(this.raf);
+    this.ro.disconnect();
+  }
+}
+
+/** Cuts the path [x, y, …] to `len` (world units). */
+function cut(pts: number[], len: number) {
+  let acc = 0;
+  for (let i = 2; i < pts.length; i += 2) {
+    const dx = pts[i] - pts[i - 2],
+      dy = pts[i + 1] - pts[i - 1];
+    const seg = Math.hypot(dx, dy);
+    if (acc + seg >= len) {
+      const k = seg > 0 ? (len - acc) / seg : 0;
+      pts[i] = pts[i - 2] + dx * k;
+      pts[i + 1] = pts[i - 1] + dy * k;
+      pts.length = i + 2;
+      return;
+    }
+    acc += seg;
+  }
+}

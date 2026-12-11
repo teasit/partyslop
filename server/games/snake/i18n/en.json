@@ -1,0 +1,75 @@
+{
+  "name": "Snake Pit",
+  "tagline": "Eat, grow, cut them off – the longest snake wins!",
+  "label": "{n} points",
+  "settings": {
+    "rounds": "Rounds",
+    "roundTime": "Round time",
+    "food": "Food",
+    "how": "Hold your phone sideways: the stick on the left steers your snake, hold ⚡ on the right to boost (costs length). Watch the TV!"
+  },
+  "food": {
+    "few": "Little",
+    "normal": "Normal",
+    "lots": "Lots"
+  },
+  "intro": {
+    "rule1": "Stick = steer, hold ⚡ = boost (costs a bit of length).",
+    "rule2": "Eat the glowing orbs and grow longer.",
+    "rule3": "Head into another snake or the wall: you turn into food and start small again.",
+    "rule4": "At the end of the round the longest snake wins – every kill scores extra.",
+    "mode": "{rounds} rounds"
+  },
+  "board": {
+    "round": "Round {n}/{total}",
+    "go": "GO!",
+    "longest": "Longest",
+    "wall": "hit the wall",
+    "crashed": "crashed"
+  },
+  "break": {
+    "title": "After round {n}",
+    "length": "Length {n}",
+    "kills": "{n} ✖",
+    "total": "Total",
+    "next": "Next round in a moment …",
+    "end": "That was the last round!"
+  },
+  "player": {
+    "stick": "Steer",
+    "boost": "Boost",
+    "keys": "Keyboard: WASD/arrows steer, space = boost",
+    "length": "Length {n}",
+    "rank": "Place {n}",
+    "back": "Back in {n} …",
+    "out": "Crashed!",
+    "outBy": "You ran into {name}!",
+    "outWall": "Into the wall!",
+    "kill": "✖ {name} ran into you!",
+    "place": "Place {n}",
+    "pts": "+{n} points",
+    "total": "{n} points in total · place {rank}",
+    "end": "That's it – watch the TV!"
+  },
+  "stats": {
+    "played": "Snake Pit played",
+    "won": "Snake Pit won",
+    "wins": "Rounds won",
+    "kills": "Snakes cut off",
+    "eaten": "Orbs eaten"
+  },
+  "ach": {
+    "giant": {
+      "name": "Giant Snake",
+      "desc": "Grew to length 400 in one round."
+    },
+    "hunter": {
+      "name": "Snake Catcher",
+      "desc": "Made five snakes run into you in one round."
+    },
+    "untouchable": {
+      "name": "Untouchable",
+      "desc": "Won a round against at least two others without crashing once."
+    }
+  }
+}

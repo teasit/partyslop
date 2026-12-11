@@ -1,0 +1,242 @@
+/**
+ * Schlangengrube (game id `snake`): everybody steers a snake through one round arena at the same
+ * time, eats glowing pellets to grow and tries to make the others run their head into their body.
+ * Whoever crashes turns into a trail of food and is back after a few seconds as a small snake. The
+ * longest snake at the end of the round wins it. Up to 16 players, all on one TV.
+ *
+ * This file is the world maths and the contract – shared by the server, the TV, the phones and the
+ * bots. Coordinates are world units with (0, 0) in the middle of the arena (y down, as on screen).
+ */
+import type { PadMsg } from '../controller.ts';
+
+// ------------------------------------------------------------------ constants
+
+/** one simulation step (20 per second) */
+export const TICK_MS = 50;
+/** the phones get every n-th tick (bots steer with it, the phone shows length and rank) */
+export const PHONE_EVERY = 3;
+/** all food and every body go out with every n-th tick (a reconnected TV catches up) */
+export const FULL_EVERY = 60;
+export const COUNTDOWN_MS = 3000;
+/** dead → back in the arena after this long */
+export const RESPAWN_MS = 3000;
+/** just respawned: can't crash into others (and others not into it) for this long */
+export const SPAWN_SAFE_MS = 1500;
+/** a phone gone this long: its snake is taken out of the arena until it is back */
+export const SLEEP_MS = 8000;
+
+/** world units per second */
+export const SPEED = 120;
+export const BOOST_SPEED = 240;
+/** mass lost per second while boosting (partly dropped behind as food) */
+export const BOOST_COST = 8;
+/** below this mass the boost doesn't work */
+export const BOOST_MIN = 12;
+/** radians per second for a thin snake (fat ones turn slower) */
+export const TURN = 4.6;
+/** the stick has to be pushed this far to steer */
+export const DEADZONE = 0.3;
+/** pad buttons */
+export const BTN_BOOST = 1;
+
+/** the mass of a fresh snake */
+export const START_MASS = 10;
+
+/** round points by place (1st, 2nd, …); plus KILL_PTS per kill */
+export const PLACE_PTS = [10, 7, 5, 4, 3, 2, 1];
+export const KILL_PTS = 2;
+
+export const MAX_PLAYERS = 16;
+
+/** The radius of the arena for n players: roomy for 2, not empty for 16. */
+export const arenaRadius = (n: number) =>
+  Math.round(380 + 26 * Math.max(2, Math.min(MAX_PLAYERS, n)));
+
+/** How long the body of a snake with this mass is (world units along its path). */
+export const lengthOf = (mass: number) => 40 + mass * 3.2;
+
+/** How thick a snake with this mass is (diameter). */
+export const widthOf = (mass: number) => Math.min(34, 12 + Math.sqrt(Math.max(0, mass)) * 0.85);
+
+/** How fast a snake of this width turns. */
+export const turnOf = (width: number) => TURN / (1 + (width - 12) / 22);
+
+/** a pellet this big is drawn with this radius */
+export const pelletRadius = (v: number) => 2.5 + Math.sqrt(v) * 1.6;
+
+/** The colours of the natural food; corpse food uses its snake's colour (`FOOD_SNAKE0 + order index`). */
+export const FOOD_COLORS = [
+  '#ff4f9a',
+  '#ffd23f',
+  '#3ee0d0',
+  '#6fdc4a',
+  '#4a8cff',
+  '#b36bff',
+  '#ff9a3c',
+  '#f4f0ff',
+];
+export const FOOD_SNAKE0 = 16;
+
+export type FoodAmount = 'few' | 'normal' | 'lots';
+/** natural food in the arena for n players */
+export function foodTarget(amount: FoodAmount, n: number): number {
+  const base = 130 + 22 * Math.max(2, Math.min(MAX_PLAYERS, n));
+  return Math.round(base * (amount === 'few' ? 0.55 : amount === 'lots' ? 1.7 : 1));
+}
+
+/** mulberry32: a small seeded random */
+export function rng(seed: number): () => number {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** Angle difference a − b, wrapped to −π … π. */
+export function wrapAngle(d: number): number {
+  const TAU = Math.PI * 2;
+  return ((((d + Math.PI) % TAU) + TAU) % TAU) - Math.PI;
+}
+
+// ------------------------------------------------------------------ the wire
+
+/** [x×10, y×10, angle×100, mass, flags] per snake, in the round's `order` */
+export type SnakeRow = [number, number, number, number, number];
+export const F_ALIVE = 1;
+export const F_BOOST = 2;
+/** just respawned: blinking, can't crash */
+export const F_SAFE = 4;
+/** the phone is gone: the snake is out until it is back */
+export const F_ASLEEP = 8;
+
+/** [id, x, y, value, colour] (colour: index in FOOD_COLORS, or FOOD_SNAKE0 + order index) */
+export type FoodRow = [number, number, number, number, number];
+
+export interface SnakeTick {
+  p: SnakeRow[];
+  /** food that appeared since the last tick */
+  fa: FoodRow[];
+  /** ids of food that was eaten or went away since the last tick */
+  fr: number[];
+  /** every FULL_EVERY ticks: all food, and every body as [x, y, x, y, …] (rounded), head first */
+  full?: { food: FoodRow[]; bodies: number[][] };
+}
+
+/** What a phone gets every PHONE_EVERY ticks: itself and what is around it (bots steer with it). */
+export interface PhoneTick {
+  /** own head: [x, y, angle, width] (null: dead or asleep) */
+  me: [number, number, number, number] | null;
+  mass: number;
+  /** place by mass right now (1 = longest) */
+  rank: number;
+  /** others' body points within NEAR of the head: [x, y, radius, …] */
+  near: number[];
+  /** the closest food: [x, y, value, …] */
+  food: number[];
+  /** the arena radius */
+  r: number;
+}
+/** how far a phone tick looks */
+export const NEAR = 360;
+
+export interface SnakeSettings {
+  rounds: number;
+  /** seconds per round */
+  roundTime: number;
+  food: FoodAmount;
+}
+
+export interface RoundResult {
+  pid: string;
+  place: number;
+  /** mass at the end of the round */
+  mass: number;
+  /** the biggest it got this round */
+  peak: number;
+  kills: number;
+  deaths: number;
+  pts: number;
+}
+
+export type SnakeHostView =
+  | {
+      screen: 'intro';
+      key: string;
+      endsAt: number;
+      rounds: number;
+    }
+  | {
+      screen: 'play';
+      key: string;
+      round: number;
+      rounds: number;
+      goAt: number;
+      endsAt: number;
+      /** arena radius */
+      r: number;
+      /** the snakes of this round: the order of the tick rows */
+      order: string[];
+      /** all food when the view was made */
+      food: FoodRow[];
+      kills: Record<string, number>;
+      scores: Record<string, number>;
+    }
+  | {
+      screen: 'break';
+      key: string;
+      round: number;
+      rounds: number;
+      endsAt: number;
+      results: RoundResult[];
+      totals: Record<string, number>;
+      next: 'round' | 'end';
+    };
+
+export type SnakePlayerView =
+  | { screen: 'intro'; key: string }
+  | {
+      screen: 'play';
+      key: string;
+      me: string;
+      round: number;
+      rounds: number;
+      goAt: number;
+      endsAt: number;
+      color: string;
+    }
+  | {
+      screen: 'break';
+      key: string;
+      place: number | null;
+      pts: number;
+      total: number;
+      rank: number;
+      next: 'round' | 'end';
+    };
+
+export type SnakeMsg = PadMsg;
+
+export type OutHow = 'snake' | 'wall' | 'head';
+
+export type SnakeHostEvent =
+  | ({ e: 'tick' } & SnakeTick)
+  | { e: 'out'; pid: string; by: string | null; how: OutHow; mass: number; x: number; y: number }
+  | { e: 'spawn'; pid: string };
+
+export type SnakePlayerEvent =
+  | ({ e: 'tick' } & PhoneTick)
+  | { e: 'out'; by: string | null; how: OutHow; mass: number; backAt: number }
+  | { e: 'kill'; pid: string; mass: number }
+  | { e: 'spawn' };
+
+export type SnakeTypes = {
+  host: SnakeHostView;
+  player: SnakePlayerView;
+  hostEvent: SnakeHostEvent;
+  playerEvent: SnakePlayerEvent;
+  playerMsg: SnakeMsg;
+};
