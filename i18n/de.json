@@ -690,6 +690,11 @@
       "timeUp": "Zeit um!",
       "hits": "Treffer: {hits}/{shots}"
     },
+    "bat": {
+      "name": "Flattermaus",
+      "tagline": "Tippen zum Flattern – zwischen den Tropfsteinen durch!",
+      "help": "Tippen = flattern. Nirgends anstoßen!"
+    },
     "ach": {
       "hoops_20": {
         "name": "Korbjäger",
@@ -702,6 +707,10 @@
       "chickens_750": {
         "name": "Fuchs im Hühnerstall",
         "desc": "750 Punkte beim Hühnerschreck."
+      },
+      "bat_50": {
+        "name": "Nachtschwärmer",
+        "desc": "50 Tropfsteine geschafft bei der Flattermaus."
       }
     }
   },
