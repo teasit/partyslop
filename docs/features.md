@@ -58,6 +58,9 @@ or while the others take their time.
   smaller and farther, the more points; one shot downs every chicken under the crosshair, and
   every 8–15 seconds a golden one races across the screen for 5 points) with six shells; tap the
   red reload button at the bottom to reload.
+- _Flattermaus_: tap to flap a bat through a cave, between stalactites and stalagmites; each
+  pillar passed is a point. The cave speeds up and the gaps narrow, and from 15 points some gaps
+  drift up and down. Touching rock, floor or ceiling ends the run.
 
 They run on the phone only; the best score per game is kept in the profile, each has a hidden
 achievement. When the party needs the player again (a new game screen), the arcade shows a

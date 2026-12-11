@@ -107,6 +107,7 @@ export const UI_ICONS = {
   basketball: ['🏀'],
   frog: ['🐸'],
   chicken: ['🐔'],
+  bat: ['🦇'],
   // ---------------------------------------------------------------- achievements, game items, modes
   balloon: ['🎈'],
   medal: ['🥇'],

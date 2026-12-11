@@ -690,6 +690,11 @@
       "timeUp": "Time's up!",
       "hits": "Hits: {hits}/{shots}"
     },
+    "bat": {
+      "name": "Flutter Bat",
+      "tagline": "Tap to flap – squeeze between the stalactites!",
+      "help": "Tap to flap. Don't touch the rocks!"
+    },
     "ach": {
       "hoops_20": {
         "name": "Hoop hunter",
@@ -702,6 +707,10 @@
       "chickens_750": {
         "name": "Fox in the henhouse",
         "desc": "750 points in Chicken Scare."
+      },
+      "bat_50": {
+        "name": "Night flyer",
+        "desc": "Made it past 50 stalactites in Flutter Bat."
       }
     }
   },
