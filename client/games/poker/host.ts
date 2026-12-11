@@ -39,6 +39,23 @@ export function mount(root: HTMLElement, api: Api) {
   );
 }
 
+/**
+ * How much is at stake right now (0..1) – drives the suspense music: the pot's share of all chips
+ * at the table, the hints already turned up and the turn clock. Somebody all-in = near the top,
+ * cards running out = the top. clock: how much of the current countdown has run (0..1).
+ */
+function stakes(d: V<'table'>, clock: number): number {
+  if (d.phase === 'runout') return 1;
+  if (d.phase === 'guess') return 0.05 + 0.15 * clock;
+  if (d.phase !== 'bet' && d.phase !== 'reveal') return 0;
+  const chips = d.seats.reduce((a, s) => a + s.chips, 0) + d.pot;
+  const share = chips > 0 ? d.pot / chips : 0;
+  let x = 0.2 + 0.6 * Math.sqrt(share) + 0.06 * d.hints.length;
+  if (d.phase === 'bet') x += 0.1 * clock;
+  if (d.seats.some((s) => s.inHand && !s.folded && s.allIn)) x = Math.max(x, 0.82);
+  return Math.max(0, Math.min(1, x));
+}
+
 // --------------------------------------------------------------------- intro
 
 function intro(root: HTMLElement, data: V<'intro'>, api: Api) {
@@ -333,6 +350,8 @@ function table(root: HTMLElement, first: TableData, api: Api) {
   let lastLogKey: string | null = null;
   let lastPhase: string | null = null;
   let lastHand: number | null = null;
+  /** the music's intensity, gliding towards stakes() */
+  let level = 0;
   const bubbleTimers = new Map<string, ReturnType<typeof setTimeout>>();
   let paidOut = false;
   let holdWinners = new Set();
@@ -509,27 +528,23 @@ function table(root: HTMLElement, first: TableData, api: Api) {
       clear(status).append(...api.iconText(t('poker.noShowdown', { name: api.player(pid).name })));
     } else status.textContent = '';
 
-    // music & sounds on phase changes
+    // music & sounds on phase changes: suspense music that builds up with the stakes (see
+    // stakes()), every hand the next track; it breaks off for the resolution
     if (d.phase !== lastPhase || newHand) {
-      // no background music at the table: poker lives from the silence (and the sound effects)
+      const live = ['guess', 'bet', 'reveal', 'runout'].includes(d.phase);
+      if (live) audio.playMusic('stakes');
       if (d.phase === 'guess') {
-        audio.stopMusic();
-        audio.setIntensity(0);
         if (newHand) audio.flip();
-      } else if (d.phase === 'bet' || d.phase === 'reveal') {
-        audio.stopMusic();
-        audio.setIntensity(0);
       } else if (d.phase === 'showdown') {
-        audio.stopMusic();
+        audio.fadeOutMusic(1.2);
         audio.drumroll(1.2);
         setTimeout(() => audio.fanfare(), 1300);
       } else if (d.phase === 'win') {
-        audio.stopMusic();
+        audio.fadeOutMusic(0.8);
         audio.coin();
       } else if (d.phase === 'runout') {
-        audio.stopMusic();
         audio.alarm();
-      }
+      } else if (!live) audio.fadeOutMusic();
     }
     lastPhase = d.phase;
     lastHand = d.hand;
@@ -542,7 +557,6 @@ function table(root: HTMLElement, first: TableData, api: Api) {
       const left = d.guessEndsAt - api.serverNow();
       const totalMs = Math.max(1, d.guessEndsAt - (d._start ??= api.serverNow()));
       frac = Math.max(0, left / totalMs);
-      audio.setIntensity(1 - frac);
     } else if (d.phase === 'bet' && d.turn) {
       const left = d.turn.endsAt - api.serverNow();
       const totalMs = Math.max(1, d.turn.endsAt - (d._start ??= api.serverNow()));
@@ -556,6 +570,9 @@ function table(root: HTMLElement, first: TableData, api: Api) {
         } else bar.style.width = '0';
       }
     }
+    // the music follows the stakes, gliding (no jumps in tempo)
+    level += (stakes(d, frac === null ? 0 : 1 - frac) - level) * 0.03;
+    audio.setIntensity(level);
     if (frac === null) {
       statusBar.style.width = '0';
       for (const seat of seats) (seat.timer.firstChild as HTMLElement).style.width = '0';

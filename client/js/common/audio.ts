@@ -553,19 +553,302 @@ const beatStreet = boomBap({
   swing: 0.28,
 });
 
+// ------------------------------------------------------- suspense (high stakes)
+// Quiz-show suspense: a held chord pad and a low pulse that stay out of the way at intensity 0,
+// then heartbeat, ticking clock, arpeggio, motif and snare come in as the stakes rise. Near the
+// top the tempo climbs, a fill rolls into every 4th bar and the key moves up a semitone.
+
+interface SuspenseOptions {
+  /** tempo at intensity 0 and at intensity 1 */
+  bpm: [number, number];
+  /** one chord per bar (bass = root an octave down: keep roots around 40..52) */
+  chords: Chord[];
+  /** 16 steps per bar, 0 = rest; long notes – a note lasts until the next one */
+  motif: number[][];
+  bass?: 'pulse' | 'gallop' | 'ostinato' | 'drone';
+  beat?: 'heart' | 'four' | 'half';
+  pad?: 'pulse' | 'triangle';
+  /** the intensity from which the motif plays */
+  motifAt?: number;
+}
+
+/** Steps until the next note of a 16-step bar (how long a motif note is held). */
+function holdSteps(bar: number[], st: number): number {
+  let n = 1;
+  while (st + n < 16 && !bar[st + n] && n < 8) n++;
+  return n;
+}
+
+function suspense({
+  bpm: [slow, fast],
+  chords,
+  motif,
+  bass = 'pulse',
+  beat = 'heart',
+  pad = 'pulse',
+  motifAt = 0.6,
+}: SuspenseOptions): Song {
+  return {
+    // the tempo mostly rises at the top end
+    bpm: (i) => slow + (fast - slow) * i * i,
+    step(a, s, t, i, d) {
+      const bar = Math.floor(s / 16);
+      const st = s % 16;
+      const ch = chords[bar % chords.length];
+      // the last stretch: a semitone higher
+      const tr = i > 0.92 ? 1 : 0;
+      const bus = a.musicBus;
+      const lastBar = bar % 4 === 3;
+
+      // pad: the chord held over the whole bar, swelling in
+      if (st === 0)
+        for (const n of ch.notes)
+          a.tone({
+            freq: midi(n + tr),
+            t,
+            dur: d * 16,
+            attack: d * 4,
+            wave: pad === 'triangle' ? 'triangle' : a.pulse12,
+            vol: (pad === 'triangle' ? 0.06 : 0.016) * (1 + i * 0.5),
+            bus,
+          });
+
+      // bass
+      const root = ch.root - 12 + tr;
+      const b = (n: number, len: number, vol = 0.3) =>
+        a.tone({ freq: midi(n), t, dur: d * len, wave: 'triangle', vol, bus });
+      if (bass === 'drone') {
+        if (st % 8 === 0) b(root, 8, 0.28);
+        if (i >= 0.5 && st % 2 === 1) b(root + 12, 0.9, 0.16);
+      } else if (i < 0.3) {
+        // calm: only on the beat
+        if (st % 4 === 0) b(root, 3, 0.28);
+      } else if (bass === 'pulse') {
+        if (st % 2 === 0) b(root + (i >= 0.75 && st % 4 === 2 ? 12 : 0), 1.5);
+        if (i >= 0.85 && st % 2 === 1) b(root, 0.8, 0.18);
+      } else if (bass === 'gallop') {
+        if (st % 4 !== 1) b(root + (st % 4 === 3 ? 7 : 0), st % 4 === 0 ? 1.6 : 0.9);
+      } else if (bass === 'ostinato') {
+        if (st % 2 === 0) b(root + [0, 7, 12, 7][(st / 2) % 4], 1.6);
+      }
+
+      // beat
+      if (beat === 'heart') {
+        // lub-dub
+        if (i >= 0.12 && (st === 0 || st === 8)) a.kick(t, 0.5);
+        if (i >= 0.12 && (st === 2 || st === 10)) a.kick(t, 0.3);
+        if (i >= 0.7 && (st === 4 || st === 12)) a.kick(t, 0.4);
+      } else if (beat === 'four') {
+        if (i >= 0.2 && st % 4 === 0) a.kick(t, 0.45);
+      } else if (beat === 'half') {
+        if (i >= 0.15 && (st === 0 || st === 8)) a.kick(t, 0.5);
+        if (i >= 0.6 && st === 11) a.kick(t, 0.35);
+      }
+
+      // the clock: tick – tock, later on every 8th
+      if (i >= 0.3 && st % (i >= 0.65 ? 2 : 4) === 0)
+        a.noise({ t, dur: 0.018, vol: 0.035, hp: st % 8 === 0 ? 9000 : 6000, bus });
+
+      // arpeggio
+      if (i >= 0.5)
+        a.tone({
+          freq: midi(ch.notes[st % ch.notes.length] + 12 + tr),
+          t,
+          dur: d * 0.8,
+          wave: a.pulse12,
+          vol: 0.018 + 0.012 * i,
+          bus,
+        });
+
+      // motif
+      const m = motif[bar % motif.length];
+      if (i >= motifAt && m[st])
+        a.tone({
+          freq: midi(m[st] + tr),
+          t,
+          dur: d * holdSteps(m, st) * 0.95,
+          wave: a.pulse25,
+          vol: 0.05,
+          bus,
+          vibrato: true,
+        });
+
+      // snare on 2 and 4
+      if (i >= 0.7 && (st === 4 || st === 12) && !(i >= 0.85 && lastBar && st >= 8))
+        a.noise({ t, dur: 0.08, vol: 0.1, hp: 1600, bus });
+
+      // the top: tremolo, a rising snare roll into every 4th bar, a crash on the downbeat
+      if (i >= 0.85) {
+        a.tone({
+          freq: midi(ch.notes[2] + 24 + tr),
+          t,
+          dur: d * 0.5,
+          wave: a.pulse12,
+          vol: 0.014,
+          bus,
+        });
+        if (lastBar && st >= 8)
+          a.noise({ t, dur: 0.05, vol: 0.04 + 0.012 * (st - 8), hp: 1600, bus });
+        if (st === 0 && bar % 4 === 0) a.noise({ t, dur: 0.7, vol: 0.06, hp: 4000, bus });
+      }
+    },
+  };
+}
+
+// poker: one of these per hand (playlist "stakes")
+const hotSeat = suspense({
+  bpm: [84, 128],
+  chords: [C(45, 57, 60, 64), C(41, 57, 60, 65), C(50, 57, 62, 65), C(40, 56, 59, 64)], // Am F Dm E
+  motif: [
+    [76, 0, 0, 0, 0, 0, 77, 0, 76, 0, 0, 0, 0, 0, 0, 0],
+    [72, 0, 0, 0, 0, 0, 0, 0, 69, 0, 0, 0, 72, 0, 0, 0],
+    [74, 0, 0, 0, 0, 0, 77, 0, 76, 0, 0, 0, 74, 0, 0, 0],
+    [71, 0, 0, 0, 0, 0, 0, 0, 68, 0, 0, 0, 71, 0, 74, 0],
+  ],
+});
+
+const lastCard = suspense({
+  bpm: [80, 124],
+  chords: [C(40, 55, 59, 64), C(48, 55, 60, 64), C(45, 57, 60, 64), C(47, 54, 59, 63)], // Em C Am B
+  motif: [
+    [71, 0, 0, 0, 72, 0, 71, 0, 0, 0, 0, 0, 67, 0, 0, 0],
+    [67, 0, 0, 0, 0, 0, 0, 0, 64, 0, 0, 0, 67, 0, 0, 0],
+    [69, 0, 0, 0, 72, 0, 0, 0, 76, 0, 0, 0, 72, 0, 0, 0],
+    [71, 0, 0, 0, 0, 0, 0, 0, 75, 0, 0, 0, 0, 0, 0, 0],
+  ],
+  bass: 'gallop',
+  beat: 'half',
+});
+
+const straightFace = suspense({
+  bpm: [88, 132],
+  chords: [C(50, 57, 62, 65), C(46, 58, 62, 65), C(43, 55, 58, 62), C(45, 57, 61, 64)], // Dm Bb Gm A
+  motif: [
+    [74, 0, 0, 77, 0, 0, 74, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [74, 0, 0, 77, 0, 0, 82, 0, 0, 0, 81, 0, 0, 0, 0, 0],
+    [79, 0, 0, 0, 77, 0, 0, 0, 74, 0, 0, 0, 0, 0, 0, 0],
+    [73, 0, 0, 0, 0, 0, 0, 0, 76, 0, 0, 0, 73, 0, 0, 0],
+  ],
+  bass: 'ostinato',
+  motifAt: 0.5,
+});
+
+const theVault = suspense({
+  bpm: [76, 120],
+  chords: [C(48, 55, 60, 63), C(44, 56, 60, 63), C(41, 56, 60, 65), C(43, 55, 59, 62)], // Cm Ab Fm G
+  motif: [
+    [72, 0, 0, 0, 0, 0, 0, 0, 75, 0, 0, 0, 0, 0, 0, 0],
+    [72, 0, 0, 0, 0, 0, 0, 0, 68, 0, 0, 0, 0, 0, 0, 0],
+    [68, 0, 0, 0, 0, 0, 72, 0, 77, 0, 0, 0, 0, 0, 0, 0],
+    [74, 0, 0, 0, 0, 0, 0, 0, 71, 0, 0, 0, 0, 0, 0, 0],
+  ],
+  bass: 'drone',
+  pad: 'triangle',
+  motifAt: 0.7,
+});
+
+const allOrNothing = suspense({
+  bpm: [96, 140],
+  chords: [C(42, 57, 61, 66), C(50, 57, 62, 66), C(40, 56, 59, 64), C(49, 56, 61, 65)], // F#m D E C#
+  motif: [
+    [73, 0, 0, 0, 73, 0, 0, 0, 74, 0, 73, 0, 0, 0, 69, 0],
+    [69, 0, 0, 0, 0, 0, 0, 0, 66, 0, 0, 0, 69, 0, 0, 0],
+    [71, 0, 0, 0, 71, 0, 0, 0, 73, 0, 71, 0, 0, 0, 68, 0],
+    [68, 0, 0, 0, 0, 0, 0, 0, 73, 0, 0, 0, 77, 0, 0, 0],
+  ],
+  beat: 'four',
+});
+
+const nightShift = suspense({
+  bpm: [72, 116],
+  chords: [C(43, 55, 58, 62), C(51, 55, 58, 63), C(48, 55, 60, 63), C(50, 54, 57, 62)], // Gm Eb Cm D
+  motif: [
+    [70, 0, 0, 0, 0, 0, 0, 0, 74, 0, 0, 0, 0, 0, 70, 0],
+    [70, 0, 0, 0, 0, 0, 67, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [72, 0, 0, 0, 0, 0, 75, 0, 0, 0, 74, 0, 72, 0, 0, 0],
+    [69, 0, 0, 0, 0, 0, 0, 0, 66, 0, 0, 0, 69, 0, 0, 0],
+  ],
+  bass: 'gallop',
+  pad: 'triangle',
+});
+
+// quiz countdowns: one of these per question (playlist "countdown")
+const clockTicking = suspense({
+  bpm: [90, 140],
+  chords: [C(45, 57, 60, 64), C(45, 57, 60, 64), C(50, 57, 62, 65), C(40, 56, 59, 64)], // Am Am Dm E
+  motif: [
+    [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [76, 0, 0, 0, 0, 0, 0, 0, 75, 0, 0, 0, 76, 0, 0, 0],
+    [77, 0, 0, 0, 0, 0, 0, 0, 74, 0, 0, 0, 0, 0, 0, 0],
+    [76, 0, 0, 0, 0, 0, 0, 0, 80, 0, 0, 0, 0, 0, 0, 0],
+  ],
+  beat: 'four',
+  motifAt: 0.7,
+});
+
+const finalQuestion = suspense({
+  bpm: [86, 134],
+  chords: [C(47, 59, 62, 66), C(43, 59, 62, 67), C(45, 57, 61, 64), C(42, 58, 61, 66)], // Bm G A F#
+  motif: [
+    [74, 0, 0, 0, 73, 0, 74, 0, 0, 0, 0, 0, 71, 0, 0, 0],
+    [71, 0, 0, 0, 0, 0, 0, 0, 67, 0, 0, 0, 0, 0, 0, 0],
+    [69, 0, 0, 0, 73, 0, 0, 0, 76, 0, 0, 0, 0, 0, 0, 0],
+    [73, 0, 0, 0, 0, 0, 0, 0, 70, 0, 0, 0, 73, 0, 0, 0],
+  ],
+  bass: 'ostinato',
+});
+
+const knifeEdge = suspense({
+  bpm: [92, 138],
+  chords: [C(49, 56, 61, 64), C(45, 57, 61, 64), C(47, 59, 63, 66), C(44, 56, 60, 63)], // C#m A B G#
+  motif: [
+    [76, 0, 0, 0, 0, 0, 73, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [76, 0, 0, 0, 0, 0, 73, 0, 0, 0, 69, 0, 0, 0, 0, 0],
+    [75, 0, 0, 0, 0, 0, 71, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [72, 0, 0, 0, 0, 0, 0, 0, 75, 0, 0, 0, 80, 0, 0, 0],
+  ],
+  bass: 'gallop',
+  beat: 'half',
+});
+
+const spotlight = suspense({
+  bpm: [84, 130],
+  chords: [C(43, 55, 58, 62), C(51, 55, 58, 63), C(41, 57, 60, 65), C(50, 54, 57, 62)], // Gm Eb F D
+  motif: [
+    [74, 0, 0, 0, 0, 0, 0, 0, 79, 0, 0, 0, 0, 0, 0, 0],
+    [75, 0, 0, 0, 0, 0, 0, 0, 70, 0, 0, 0, 0, 0, 0, 0],
+    [72, 0, 0, 0, 0, 0, 0, 0, 77, 0, 0, 0, 0, 0, 0, 0],
+    [74, 0, 0, 0, 0, 0, 0, 0, 78, 0, 0, 0, 81, 0, 0, 0],
+  ],
+  bass: 'drone',
+  pad: 'triangle',
+  motifAt: 0.55,
+});
+
 /**
  * Playlists: playMusic(name) shuffles through the tracks and switches every `bars` bars.
- * menu = lobby rotation, thinking = calm background while players answer.
+ * menu = lobby rotation, thinking = calm background while players answer,
+ * stakes = poker (one track per hand), countdown = a quiz question (one track per question).
+ * The rotation goes on where it stopped: playing a playlist again (the next round) starts its
+ * next track.
  */
 export interface Playlist {
   tracks: string[];
-  /** bars per track */
+  /** bars per track, 0 = the track only changes with the round (playMusic again / nextRound) */
   bars: number;
 }
 
 export const PLAYLISTS: Record<string, Playlist> = {
   menu: { tracks: ['lobby', 'sunny', 'groove', 'chase', 'dreamy', 'boogie'], bars: 40 },
   thinking: { tracks: ['think', 'ponder', 'tiptoe'], bars: 24 },
+  stakes: {
+    tracks: ['hotSeat', 'lastCard', 'straightFace', 'theVault', 'allOrNothing', 'nightShift'],
+    bars: 0,
+  },
+  countdown: {
+    tracks: ['tension', 'clockTicking', 'finalQuestion', 'knifeEdge', 'spotlight'],
+    bars: 0,
+  },
 };
 
 export const SONGS: Record<string, Song> = {
@@ -583,6 +866,16 @@ export const SONGS: Record<string, Song> = {
   think: thinking,
   beatDusty,
   beatStreet,
+  hotSeat,
+  lastCard,
+  straightFace,
+  theVault,
+  allOrNothing,
+  nightShift,
+  clockTicking,
+  finalQuestion,
+  knifeEdge,
+  spotlight,
 };
 
 // ---------------------------------------------------------------- engine
@@ -597,6 +890,8 @@ export interface ToneOptions {
   /** start (AudioContext time), default now */
   t?: number;
   dur: number;
+  /** fade-in time in seconds (pads swell in), default a click-free 4 ms */
+  attack?: number;
   wave?: Wave;
   vol?: number;
   /** glide to this frequency */
@@ -619,10 +914,13 @@ interface Music {
   name: string;
   song: Song | null;
   list: Playlist | null;
-  queue: string[];
   track?: string;
   step: number;
   next: number;
+  /** switch to the next track of the playlist at the next step (nextRound) */
+  skip?: boolean;
+  /** fadeOutMusic() is about to stop it */
+  fading?: boolean;
   timer?: ReturnType<typeof setInterval>;
 }
 
@@ -651,6 +949,8 @@ export class Chip {
   externalTrack: string | null = null;
   /** the music to play as soon as audio is unlocked */
   wanted: string | null = null;
+  /** playlist → the tracks still to come in this round of the shuffle, and the last one played */
+  private rotation = new Map<string, { queue: string[]; last?: string }>();
   intensity = 0;
   lastPop = 0;
 
@@ -786,6 +1086,7 @@ export class Chip {
     freq,
     t,
     dur,
+    attack = 0.004,
     wave = 'square',
     vol = 0.2,
     slide = null,
@@ -811,8 +1112,9 @@ export class Chip {
       lfo.stop(t + dur + 0.05);
     }
     g.gain.setValueAtTime(0.0001, t);
-    g.gain.linearRampToValueAtTime(vol, t + 0.004);
-    g.gain.setValueAtTime(vol, t + dur * 0.6);
+    const top = Math.min(attack, dur * 0.5);
+    g.gain.linearRampToValueAtTime(vol, t + top);
+    g.gain.setValueAtTime(vol, t + Math.max(top, dur * 0.6));
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     o.connect(g).connect(bus || this.sfxBus);
     o.start(t);
@@ -849,37 +1151,48 @@ export class Chip {
   playMusic(name: string) {
     this.wanted = name;
     if (!this.ctx) return;
-    if (this.music?.name === name) return;
+    if (this.music?.name === name && !this.music.fading) return;
     this.stopMusic(true);
     const list = PLAYLISTS[name];
     const song = list ? null : SONGS[name];
     if (!list && !song) return;
     this.musicBus.gain.cancelScheduledValues(this.ctx.currentTime);
     this.musicBus.gain.setValueAtTime(this.musicVol, this.ctx.currentTime);
-    const m: Music = { name, song, list, queue: [], step: 0, next: this.ctx.currentTime + 0.06 };
+    const m: Music = { name, song, list, step: 0, next: this.ctx.currentTime + 0.06 };
     if (list) this.nextTrack(m);
     m.timer = setInterval(() => this.schedule(m), 25);
     this.music = m;
     this.emitTrack();
   }
 
-  /** Next track of a playlist: a shuffled round through all tracks, never the same one twice in a row. */
+  /**
+   * Next track of a playlist: a shuffled round through all tracks, never the same one twice in a
+   * row – also across playMusic calls (each round of a game gets the next track).
+   */
   nextTrack(m: Music) {
     if (!m.list) return;
-    if (!m.queue.length) {
-      m.queue = [...m.list.tracks].sort(() => Math.random() - 0.5);
-      if (m.queue[0] === m.track && m.queue.length > 1) m.queue.push(m.queue.shift()!);
+    let r = this.rotation.get(m.name);
+    if (!r) this.rotation.set(m.name, (r = { queue: [] }));
+    if (!r.queue.length) {
+      r.queue = [...m.list.tracks].sort(() => Math.random() - 0.5);
+      if (r.queue[0] === r.last && r.queue.length > 1) r.queue.push(r.queue.shift()!);
     }
-    m.track = m.queue.shift()!;
+    m.track = r.last = r.queue.shift()!;
     m.song = SONGS[m.track];
     m.step = 0;
+  }
+
+  /** A new round: a playing playlist moves on to its next track. */
+  nextRound() {
+    if (this.music?.list) this.music.skip = true;
   }
 
   schedule(m: Music) {
     const c = this.ctx;
     if (this.music !== m || !c) return;
     while (m.next < c.currentTime + 0.12) {
-      if (m.list && m.step >= m.list.bars * 16) {
+      if (m.list && (m.skip || (m.list.bars > 0 && m.step >= m.list.bars * 16))) {
+        m.skip = false;
         // a short breath between two tracks
         m.next += 0.35;
         this.nextTrack(m);
@@ -906,6 +1219,7 @@ export class Chip {
     if (!this.music || !c) return;
     const m = this.music;
     const t = c.currentTime;
+    m.fading = true;
     this.musicBus.gain.setTargetAtTime(0.0001, t, sec / 4);
     setTimeout(() => {
       if (this.music === m) this.stopMusic();

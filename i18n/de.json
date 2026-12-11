@@ -888,7 +888,17 @@
       "victory": "Ehrenrunde",
       "tension": "Hochspannung",
       "beatDusty": "Staubiger Beat",
-      "beatStreet": "Straßen-Beat"
+      "beatStreet": "Straßen-Beat",
+      "hotSeat": "Heißer Stuhl",
+      "lastCard": "Letzte Karte",
+      "straightFace": "Pokergesicht",
+      "theVault": "Der Tresor",
+      "allOrNothing": "Alles oder nichts",
+      "nightShift": "Spätschicht",
+      "clockTicking": "Die Uhr tickt",
+      "finalQuestion": "Die Finalfrage",
+      "knifeEdge": "Auf Messers Schneide",
+      "spotlight": "Im Rampenlicht"
     }
   },
   "viewer": {

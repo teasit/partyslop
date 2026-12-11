@@ -893,7 +893,17 @@
       "victory": "Victory Lap",
       "tension": "Tension",
       "beatDusty": "Dusty Beat",
-      "beatStreet": "Street Beat"
+      "beatStreet": "Street Beat",
+      "hotSeat": "Hot Seat",
+      "lastCard": "Last Card",
+      "straightFace": "Straight Face",
+      "theVault": "The Vault",
+      "allOrNothing": "All or Nothing",
+      "nightShift": "Night Shift",
+      "clockTicking": "Clock's Ticking",
+      "finalQuestion": "Final Question",
+      "knifeEdge": "Knife's Edge",
+      "spotlight": "Spotlight"
     }
   },
   "bots": {

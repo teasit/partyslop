@@ -171,7 +171,8 @@ function question(root: HTMLElement, data: V<'question'>, api: Api) {
   drawFaces(data);
 
   audio.setIntensity(0);
-  audio.playMusic('tension');
+  // the countdown builds up with the clock – every question the next track
+  audio.playMusic('countdown');
   document.body.classList.add('focus');
   const total = data.endsAt - data.startedAt;
   let raf = 0;
