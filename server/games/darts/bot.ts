@@ -1,7 +1,6 @@
 /**
  * The bot of Darts: picks its target like a pub player (the checkout route when it can finish, else
- * treble 20, now and then the bull), moves the crosshair there in a few steps (the TV shows it) and
- * flicks with a slightly shaky hand.
+ * treble 20, now and then the bull), grips the dart, holds still and throws with a pub player's arm.
  */
 import { fieldCentre, parseHit, type DartsPlayerView } from '../../../shared/games/darts.ts';
 import type { BotKit, GameBot } from '../../types.ts';
@@ -30,28 +29,29 @@ export function dartsBot(kit: BotKit): GameBot {
       kit.once(
         `${d.key}/${d.dart}/${d.startedAt}`,
         () => {
-          const target = botTarget(d);
-          let [x, y] = d.aim;
-          // the crosshair glides to the target, then the flick
-          let steps = 5;
+          const [x, y] = botTarget(d);
+          // pick the field, grip the dart, hold still – then the throw (a pub player's arm)
+          const steps: (() => void)[] = [
+            () => kit.send({ a: 'aim', x, y }),
+            () => kit.send({ a: 'grip', state: 'hold' }),
+            () => kit.send({ a: 'grip', state: 'steady' }),
+            () =>
+              kit.send({
+                a: 'throw',
+                x,
+                y,
+                power: 1 + gauss() * 0.08,
+                timing: gauss() * 25,
+                side: gauss() * 1.2,
+                shake: 0.3,
+                swipe: false,
+              }),
+          ];
           kit.every(() => {
             if (kit.stopped()) return false;
-            if (steps-- > 0) {
-              x += (target[0] - x) * 0.5;
-              y += (target[1] - y) * 0.5;
-              kit.send({ a: 'aim', x, y });
-              return true;
-            }
-            kit.send({
-              a: 'throw',
-              x: target[0],
-              y: target[1],
-              power: 1 + gauss() * 0.12,
-              angle: gauss() * 3.5,
-              at: Date.now(),
-            });
-            return false;
-          }, 160);
+            steps.shift()?.();
+            return steps.length > 0;
+          }, 450);
         },
         900,
         2600,

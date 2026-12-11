@@ -1,6 +1,6 @@
 # 🎯 Darts
 
-> Aim, wobble, throw – one hundred and eightyyy!
+> The phone is the dart – one hundred and eightyyy!
 
 | Players | Teams | Audience | Pause |
 | ------- | ----- | -------- | ----- |
@@ -12,13 +12,22 @@ Everybody throws **three darts per turn**, one after the other, at the board on 
 an arena: the board under the spotlights, the thrower at the oche and the crowd in front – the other
 players' avatars among them – cheering, clapping and groaning with every dart.
 
-- **Aim:** drag the crosshair on the board at the top of your phone (it sits a bit above your
-  finger, a magnifier shows where you are). The crosshair **wobbles** like a real hand – the
-  little white dot is where you aim, the ring where the dart would go right now. Throw when the
-  ring passes your target! Hold the dart too long and your arm gets tired: the wobble grows.
-- **Throw:** touch the dart at the bottom and **flick it upwards**. The flick decides the rest:
-  too lame and the dart drops, too wild and it flies high, crooked and it goes sideways. After
-  every dart the phone shows how the flick was (a meter with the green zone).
+- **Pick a target:** tap the field you go for on the board on your phone (treble 20, double 16,
+  the bull …). That's all the aiming there is – where the dart really goes is up to your arm.
+- **Grip:** hold the phone like a dart, screen towards you, top towards the TV. Press and hold the
+  big button and **hold still** until it turns green.
+- **Throw:** throw like a real dart – a short pull back, then the arm forward – and **let go of the
+  button during the throw** (keep hold of the phone!). The motion sensors measure the throw:
+  - letting go **early** sends the dart **high**, **late** sends it **low**,
+  - too **hard** and it rises, too **soft** and it drops,
+  - turning the phone **left or right** pulls the dart wide,
+  - a shaky hand while holding still scatters it more.
+
+  Even a perfect throw scatters a little – on the default difficulty a perfect throw hits the
+  treble 20 about one time in four. After every dart the phone says what went wrong.
+
+- **Without sensors** (no HTTPS, a blocked or missing sensor) the dart is swiped up instead; power
+  and direction count, and it scatters more.
 - **Fields:** the treble ring counts triple, the double ring double, the outer bull 25, the
   bullseye 50. Outside the double ring scores nothing.
 
@@ -39,7 +48,7 @@ over. If nobody checks out within the rounds, the lowest score left wins.
 | Game          | 301, 501 or points hunt                                                       |
 | Rounds        | points hunt: the rounds; 301/501: the most rounds before it ends              |
 | Double out    | 301/501: the last dart must be a double (or the bullseye)                     |
-| Steady hand   | how much the crosshair wobbles: steady, normal, shaky                         |
+| Scatter       | how much even a perfect dart scatters: pub, league, pro                       |
 | Time per dart | after that the dart slips out of your hand                                    |
 | Caller        | the TV calls the scores with the browser's speech ("One hundred and eighty!") |
 
@@ -60,3 +69,8 @@ get the full show: the camera zooms in on the board, then the crowd goes wild �
 | 🧱 Hit the wall (secret) | three darts in one turn without a point |
 
 Design: [docs/dev/games/darts.md](../dev/games/darts.md)
+
+### Motion sensors
+
+Most phones (iPhone, recent Chrome) only offer motion sensors over **HTTPS**: start the server with
+`HTTPS_PORT` (see the main README). iPhones ask for permission once (the phone shows a button).

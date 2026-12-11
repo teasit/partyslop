@@ -1,25 +1,29 @@
-// Darts: the board, x01 scoring with bust and double out, checkout routes, the sway and the flick,
-// what a dart did (effects), and games over the network – a phone throwing, and bots to the end.
+// Darts: the board, x01 scoring with bust and double out, checkout routes, the throw (its errors and
+// the motion sensors), what a dart did (effects), and games over the network – a phone throwing,
+// and bots to the end.
 import { test, describe, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  ANGLE_OK,
   POWER_OK,
   SECTORS,
+  TIMING_OK,
   checkout,
+  feedbackOf,
   fieldCentre,
-  flickError,
   hitAt,
   hitLabel,
   inABed,
   landing,
   parseHit,
-  powerClass,
-  swayAt,
+  targetAt,
+  throwError,
   x01Step,
   type Hit,
+  type ThrowInput,
 } from '../shared/games/darts.ts';
-import { clampAim, effectOf } from '../server/games/darts/index.ts';
+import { DartGrip, IDEAL_SPEED } from '../shared/darts-throw.ts';
+import type { ImuSample } from '../shared/bowling-swing.ts';
+import { cleanInput, effectOf } from '../server/games/darts/index.ts';
 import { createBotBrain, type BotMsg } from '../server/botbrain.ts';
 import { startServer, setupTable, sleep, type Msg, type TestServer } from './helpers.ts';
 
@@ -55,10 +59,12 @@ describe('darts: the board', () => {
     assert.equal(hitLabel({ n: 0, m: 0, pts: 0 }), '');
   });
 
-  test('aim points stay near the board', () => {
-    const [x, y] = clampAim(1000, 0);
-    assert.equal(Math.round(Math.hypot(x, y)), 230);
-    assert.deepEqual(clampAim(12.345, -3.21), [12.3, -3.2]);
+  test('a tap snaps to the middle of its field', () => {
+    assert.deepEqual(targetAt(...fieldCentre(20, 3)), fieldCentre(20, 3));
+    assert.deepEqual(targetAt(3, 104), fieldCentre(20, 3));
+    assert.deepEqual(targetAt(1, 1), [0, 0]);
+    assert.deepEqual(hitAt(...targetAt(0, 12)!), { n: 25, m: 1, pts: 25 });
+    assert.equal(targetAt(0, 228), null);
   });
 });
 
@@ -106,26 +112,122 @@ describe('darts: x01', () => {
   });
 });
 
-describe('darts: the hand and the flick', () => {
-  test('the sway stays within its amplitude (+60 % when tired) and is the same for the same seed', () => {
-    for (let t = 0; t < 40_000; t += 137) {
-      const [x, y] = swayAt(t, 2.1, 6);
-      assert.ok(Math.abs(x) <= 6 * 1.6 + 1e-9 && Math.abs(y) <= 6 * 1.6 + 1e-9);
-    }
-    assert.deepEqual(swayAt(1234, 0.7, 6), swayAt(1234, 0.7, 6));
-    assert.notDeepEqual(swayAt(1234, 0.7, 6), swayAt(1234, 1.7, 6));
+const PERFECT: ThrowInput = { power: 1, timing: 0, side: 0, shake: 0, swipe: false };
+
+describe('darts: the throw', () => {
+  test('a perfect throw only scatters; mistakes send it high, low or wide', () => {
+    assert.deepEqual(throwError(PERFECT), [0, 0]);
+    assert.deepEqual(
+      throwError({ ...PERFECT, power: 1 + POWER_OK * 0.9, timing: TIMING_OK }),
+      [0, 0],
+    );
+    assert.ok(throwError({ ...PERFECT, timing: 80 })[1] < -40, 'late: low');
+    assert.ok(throwError({ ...PERFECT, timing: -80 })[1] > 40, 'early: high');
+    assert.ok(throwError({ ...PERFECT, power: 0.8 })[1] < -10, 'soft: low');
+    assert.ok(throwError({ ...PERFECT, power: 1.25 })[1] > 10, 'hard: high');
+    assert.ok(throwError({ ...PERFECT, side: 3 })[0] > 20, 'twisted right');
+    assert.deepEqual(landing([0, 103], PERFECT, 'normal'), [0, 103]);
+    const [, y] = landing([0, 103], PERFECT, 'normal', [0, 1]);
+    assert.equal(y, 112, 'one standard deviation of scatter (normal: 9 mm)');
+    assert.equal(feedbackOf(PERFECT).power, 'perfect');
+    assert.equal(feedbackOf({ ...PERFECT, timing: 90 }).timing, 'late');
+    assert.equal(feedbackOf({ ...PERFECT, swipe: true }).timing, 'none');
   });
 
-  test('a good flick goes where you aim, a bad one drops, rises or drifts', () => {
-    assert.deepEqual(flickError(1, 0), [0, 0]);
-    assert.deepEqual(flickError(1 + POWER_OK * 0.9, ANGLE_OK * 0.9), [0, 0]);
-    assert.ok(flickError(0.5, 0)[1] < -15, 'too soft: low');
-    assert.ok(flickError(1.6, 0)[1] > 15, 'too hard: high');
-    assert.ok(flickError(1, 12)[0] > 10, 'crooked to the right');
-    assert.deepEqual(landing([0, 103], [1, -1], 1, 0), [1, 102]);
-    assert.equal(powerClass(1), 'perfect');
-    assert.equal(powerClass(0.5), 'weak');
-    assert.equal(powerClass(1.5), 'strong');
+  test('the treble 20 is hard to hit: even good throws hit it only sometimes', () => {
+    let seed = 7;
+    const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const gauss = () => Math.sqrt(-2 * Math.log(rnd() || 1e-9)) * Math.cos(2 * Math.PI * rnd());
+    let t20 = 0;
+    const N = 4000;
+    for (let i = 0; i < N; i++) {
+      // a decent amateur: a bit off in every way
+      const input = {
+        power: 1 + gauss() * 0.07,
+        timing: gauss() * 30,
+        side: gauss() * 1,
+        shake: 0.3,
+        swipe: false,
+      };
+      const [x, y] = landing(fieldCentre(20, 3), input, 'normal', [gauss(), gauss()]);
+      const h = hitAt(x, y);
+      if (h.n === 20 && h.m === 3) t20++;
+    }
+    assert.ok(t20 / N > 0.05 && t20 / N < 0.3, `T20 rate ${t20 / N}`);
+  });
+
+  test('phone data is checked', () => {
+    assert.equal(cleanInput({ power: 'x', timing: 0, side: 0, shake: 0 }), null);
+    assert.deepEqual(cleanInput({ power: 9, timing: -9999, side: 1, shake: 2, swipe: 'yes' }), {
+      power: 4,
+      timing: -500,
+      side: 1,
+      shake: 1,
+      swipe: false,
+    });
+  });
+});
+
+/** A throw as the phone's sensors see it: held still, pulled back, thrown, let go. */
+function simulate(opts: { peak: number; releaseAfterPeak: number; yaw?: number; still?: number }) {
+  const g = new DartGrip(0);
+  const events: string[] = [];
+  const s = (t: number, w: [number, number, number]): ImuSample => ({
+    t,
+    gx: w[0],
+    gy: w[1],
+    gz: w[2],
+    // the phone upright, screen to the player: gravity along +y
+    ax: 0,
+    ay: 9.81,
+    az: 0,
+  });
+  let t = 0;
+  // held still (a tiny tremble)
+  for (; t < 600; t += 16) {
+    const e = g.push(s(t, [opts.still ?? 0.05, 0, 0]));
+    if (e) events.push(e);
+  }
+  // pull back slowly, then the throw: the arm turns about the phone's x axis, peak at 800 ms
+  const peakT = 800;
+  let released: string | null = null;
+  for (; t < 1100; t += 8) {
+    const k = Math.exp(-(((t - peakT) / 70) ** 2));
+    const w = t < 700 ? -1 : opts.peak * k;
+    const e = g.push(s(t, [w, opts.yaw ?? 0, 0]));
+    if (e) events.push(e);
+    if (released === null && t >= peakT + opts.releaseAfterPeak) released = g.release(t);
+  }
+  return { result: g.result(), events, released, complete: g.complete };
+}
+
+describe('darts: the throw from the motion sensors', () => {
+  test('steady, then the throw; the release timing and the power are measured', () => {
+    const r = simulate({ peak: IDEAL_SPEED, releaseAfterPeak: 0 });
+    assert.deepEqual(r.events, ['steady', 'moving']);
+    assert.equal(r.released, 'throw');
+    assert.ok(r.complete);
+    assert.ok(Math.abs(r.result!.power - 1) < 0.05, `power ${r.result!.power}`);
+    assert.ok(Math.abs(r.result!.timing) <= 8, `timing ${r.result!.timing}`);
+    assert.ok(Math.abs(r.result!.side) < 0.5);
+    const late = simulate({ peak: IDEAL_SPEED * 1.3, releaseAfterPeak: 60 }).result!;
+    assert.ok(late.timing >= 55 && late.power > 1.2, JSON.stringify(late));
+  });
+
+  test('turning the phone about the vertical pulls the dart sideways', () => {
+    // + rotation about "up" (y here) = to the left
+    const left = simulate({ peak: IDEAL_SPEED, releaseAfterPeak: 0, yaw: 0.6 }).result!;
+    assert.ok(left.side < -2, `side ${left.side}`);
+  });
+
+  test('letting go before the throw cancels; a shaky hand never gets steady', () => {
+    const g = new DartGrip(0);
+    for (let t = 0; t < 600; t += 16) g.push({ t, gx: 0.02, gy: 0, gz: 0, ax: 0, ay: 9.81, az: 0 });
+    assert.equal(g.state, 'steady');
+    assert.equal(g.release(620), 'cancel');
+    const shaky = simulate({ peak: IDEAL_SPEED, releaseAfterPeak: 0, still: 0.6 });
+    assert.ok(!shaky.events.includes('steady'));
+    assert.equal(shaky.released, 'cancel');
   });
 });
 
@@ -171,7 +273,7 @@ describe('darts over the network', () => {
       host.send({
         t: 'start',
         gameId: 'darts',
-        settings: { mode: 'score', rounds: 1, steadiness: 'easy', throwTime: 30, caller: false },
+        settings: { mode: 'score', rounds: 1, difficulty: 'easy', throwTime: 30, caller: false },
       });
       const intro = await host.game('intro');
       assert.equal(intro.order.length, 2);
@@ -182,25 +284,35 @@ describe('darts over the network', () => {
       const tv = await up.ws.game('throw', (d: Msg) => d.ready);
       assert.equal(tv.dart, 0);
       await other.ws.game('wait', (d: Msg) => d.turn === up.pid);
-      // nonsense is ignored, the aim goes to the TV
-      up.ws.send({ t: 'game', a: 'throw', x: 'x', y: 0, power: 1, angle: 0, at: Date.now() });
-      other.ws.send({ t: 'game', a: 'throw', x: 0, y: 0, power: 1, angle: 0, at: Date.now() });
-      up.ws.send({ t: 'game', a: 'aim', x: 0, y: 0 });
-      await host.event((e: Msg) => e.e === 'aim' && e.pid === up.pid);
-      // a perfect flick at the bull: easy sway (≤ 5.6 mm) + noise stays in the 25 ring at least
-      up.ws.send({ t: 'game', a: 'throw', x: 0, y: 0, power: 1, angle: 0, at: Date.now() });
+      const perfect = { power: 1, timing: 0, side: 0, shake: 0, swipe: false };
+      // nonsense is ignored, the target and the grip go to the TV
+      up.ws.send({ t: 'game', a: 'throw', x: 'x', y: 0, ...perfect });
+      up.ws.send({ t: 'game', a: 'throw', x: 0, y: 0, ...perfect, power: 'hard' });
+      other.ws.send({ t: 'game', a: 'throw', x: 0, y: 0, ...perfect });
+      up.ws.send({ t: 'game', a: 'aim', x: 1, y: 2 });
+      const aim = await host.event((e: Msg) => e.e === 'aim' && e.pid === up.pid);
+      assert.deepEqual([aim.x, aim.y], [0, 0], 'snapped to the bull');
+      up.ws.send({ t: 'game', a: 'grip', state: 'steady' });
+      await host.event((e: Msg) => e.e === 'grip' && e.state === 'steady');
+      // a perfect throw at the bull: only the scatter (easy: 6 mm) – it lands close
+      up.ws.send({ t: 'game', a: 'throw', x: 0, y: 0, ...perfect });
       const fly = await host.game('board', (d: Msg) => d.phase === 'fly' && d.last);
       assert.equal(fly.last.pid, up.pid);
-      assert.equal(fly.last.hit.n, 25, `the bull (${JSON.stringify(fly.last.at)})`);
+      assert.ok(
+        Math.hypot(...(fly.last.at as [number, number])) < 50,
+        `near the bull (${fly.last.at})`,
+      );
       const row = fly.rows.find((r: Msg) => r.pid === up.pid);
       assert.equal(row.score, fly.last.hit.pts);
-      // the next dart: a fresh sway, the dart in the board
+      // the next dart, the first one in the board
       const next = await up.ws.game('throw', (d: Msg) => d.ready && d.dart === 1, 6000);
       assert.equal(next.hits.length, 1);
-      // time's up for the other two darts? throw them quickly, off the board
-      up.ws.send({ t: 'game', a: 'throw', x: 0, y: 229, power: 2.5, angle: 0, at: Date.now() });
-      await up.ws.game('throw', (d: Msg) => d.ready && d.dart === 2, 6000);
-      up.ws.send({ t: 'game', a: 'throw', x: 0, y: 229, power: 2.5, angle: 0, at: Date.now() });
+      // let go far too early: way over the board
+      const wild = { ...perfect, timing: -400, power: 3 };
+      up.ws.send({ t: 'game', a: 'throw', x: 0, y: 0, ...wild });
+      const over = await up.ws.game('throw', (d: Msg) => d.ready && d.dart === 2, 6000);
+      assert.equal(over.hits[1].hit.m, 0, 'off the board');
+      up.ws.send({ t: 'game', a: 'throw', x: 0, y: 0, ...wild });
       const end = await host.game('board', (d: Msg) => d.phase === 'turnEnd', 8000);
       assert.equal(end.board.length, 3);
       // the other player's turn

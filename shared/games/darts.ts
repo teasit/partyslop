@@ -1,11 +1,11 @@
 /**
  * Darts – the board (real sizes in millimetres), scoring (x01 with bust and double out, or a
- * points hunt), checkout routes, the hand's sway and the contract of the game.
+ * points hunt), checkout routes, the throw's errors and the contract of the game.
  *
- * The throw: the phone aims (a crosshair on the board that sways like a real hand) and flicks the
- * dart; the server turns aim + sway + flick into the point where the dart lands and keeps the score;
- * the TV shows the flight. Sway is a deterministic function of the time since the dart was picked up
- * and a seed per dart, so phone, TV and server agree on it.
+ * The throw: the phone is the dart. The player taps the field to go for, holds the phone like a
+ * dart and throws it, letting go of the button at the moment of the throw; the motion sensors
+ * measure the throw (shared/darts-throw.ts). The server turns target + the throw's errors + scatter
+ * into the point where the dart lands and keeps the score; the TV shows the flight.
  */
 import type { Pose } from '../items.ts';
 
@@ -53,7 +53,7 @@ export function sectorAt(x: number, y: number): number {
 
 /** The centre of a field (for bots, the aim helpers and the fixtures). */
 export function fieldCentre(n: number, m: number): [number, number] {
-  if (n === 25) return [0, 0];
+  if (n === 25) return m === 2 ? [0, 0] : [0, (R_BULL50 + R_BULL25) / 2];
   const i = SECTORS.indexOf(n);
   const a = (i * 18 * Math.PI) / 180;
   const r =
@@ -82,68 +82,98 @@ export function parseHit(s: string): Hit {
   return { n, m, pts: n * m };
 }
 
-// ------------------------------------------------------------------ the hand and the flick
-
-/** How much the hand sways (mm) per difficulty. */
-export const SWAY = { easy: 3.5, normal: 6, hard: 9 } as const;
-export type Steadiness = keyof typeof SWAY;
-
-/** After this long with the dart in the hand the arm gets tired: the sway grows (up to +60 %). */
-export const TIRED_MS = 8000;
-const TIRED_FULL_MS = 16000;
+// ------------------------------------------------------------------ the throw
 
 /**
- * The sway of the hand (mm) `elapsed` ms after the dart was picked up: two slow wobbles per axis,
- * different for every dart (seed). Players can time their throw for the moment it passes the middle.
+ * What the phone measured about a throw (shared/darts-throw.ts), or the swipe of a phone without
+ * sensors. A perfect throw is power 1, timing 0, side 0.
  */
-export function swayAt(elapsed: number, seed: number, amp: number): [number, number] {
-  const s = Math.max(0, elapsed) / 1000;
-  const tired = 1 + 0.6 * Math.max(0, Math.min(1, (elapsed - TIRED_MS) / TIRED_FULL_MS));
-  const a = amp * tired;
-  return [
-    a * (0.62 * Math.sin(1.13 * s + seed) + 0.38 * Math.sin(2.71 * s + seed * 1.7)),
-    a * (0.62 * Math.sin(0.91 * s + seed * 2.3 + 1) + 0.38 * Math.sin(2.29 * s + seed * 0.6)),
-  ];
+export interface ThrowInput {
+  /** peak speed of the throwing arm / the ideal speed (1 = just right) */
+  power: number;
+  /** ms between the fastest moment of the throw and letting go (+ = late) */
+  timing: number;
+  /** degrees the phone turned left/right during the throw (+ = right) */
+  side: number;
+  /** how much the hand shook while it was held still before the throw (0 = rock steady, 1 = shaky) */
+  shake: number;
+  /** thrown by swiping (no motion sensors) */
+  swipe: boolean;
 }
 
-/**
- * The flick on the phone: speed in screen px/ms at the end of the swipe; this speed is "just right".
- * `power` = speed / FLICK_IDEAL.
- */
-export const FLICK_IDEAL = 1.8;
-/** ±this much of power is still fine (no error) */
-export const POWER_OK = 0.15;
-/** ±this many degrees off vertical are still fine */
-export const ANGLE_OK = 3;
+/** The scatter of every dart (mm, standard deviation) per difficulty – even a perfect throw is not exact. */
+export const SCATTER = { easy: 6, normal: 9, hard: 12 } as const;
+export type Difficulty = keyof typeof SCATTER;
+
+/** letting go up to this many ms before/after the fastest moment costs nothing */
+export const TIMING_OK = 25;
+/** ±this much power costs nothing */
+export const POWER_OK = 0.06;
+/** ±this many degrees sideways cost nothing */
+export const SIDE_OK = 0.5;
 
 const dead = (v: number, d: number) => Math.sign(v) * Math.max(0, Math.abs(v) - d);
+const lim = (v: number, l: number) => Math.max(-l, Math.min(l, v));
 
-/** How far (mm) the flick moves the dart off the aim: too soft → low, too hard → high, crooked → sideways. */
-export function flickError(power: number, angle: number): [number, number] {
-  const dx = Math.max(-120, Math.min(120, dead(angle, ANGLE_OK) * 1.4));
-  const dy = Math.max(-120, Math.min(120, dead(power - 1, POWER_OK) * 55));
-  return [dx, dy];
+/**
+ * How far (mm) the throw moves the dart off the target, like real darts: letting go late pulls it
+ * down, early sends it up; too much power high, too little low; turning the arm sideways drifts.
+ */
+export function throwError(t: ThrowInput): [number, number] {
+  const dy = -dead(t.timing, TIMING_OK) * 0.9 + dead(t.power - 1, POWER_OK) * 80;
+  const dx = dead(t.side, SIDE_OK) * 9;
+  return [lim(dx, 300), lim(dy, 300)];
 }
 
-export type PowerClass = 'weak' | 'soft' | 'perfect' | 'hard' | 'strong';
-export function powerClass(power: number): PowerClass {
-  const d = power - 1;
-  if (Math.abs(d) <= 0.06) return 'perfect';
-  if (d < -POWER_OK) return 'weak';
-  if (d > POWER_OK) return 'strong';
-  return d < 0 ? 'soft' : 'hard';
-}
+/** The scatter (mm) of this throw: the difficulty, more with a shaky hand or a swipe. */
+export const scatterOf = (d: Difficulty, t: ThrowInput) =>
+  (SCATTER[d] ?? SCATTER.normal) * (1 + Math.min(1, Math.max(0, t.shake)) * 0.6) +
+  (t.swipe ? 3 : 0);
 
-/** Where the dart lands: aim + sway + the error of the flick + a little noise (all mm). */
+/** Where the dart lands: target + the throw's error + scatter (`noise`: two standard normals). */
 export function landing(
-  aim: [number, number],
-  sway: [number, number],
-  power: number,
-  angle: number,
+  target: [number, number],
+  t: ThrowInput,
+  d: Difficulty,
   noise: [number, number] = [0, 0],
 ): [number, number] {
-  const [ex, ey] = flickError(power, angle);
-  return [aim[0] + sway[0] + ex + noise[0], aim[1] + sway[1] + ey + noise[1]];
+  const [ex, ey] = throwError(t);
+  const s = scatterOf(d, t);
+  return [target[0] + ex + noise[0] * s, target[1] + ey + noise[1] * s];
+}
+
+/** What the phone tells the player about the throw. */
+export function feedbackOf(t: ThrowInput) {
+  const d = t.power - 1;
+  return {
+    power: (Math.abs(d) <= POWER_OK
+      ? 'perfect'
+      : d < -0.15
+        ? 'weak'
+        : d > 0.15
+          ? 'strong'
+          : d < 0
+            ? 'soft'
+            : 'hard') as 'perfect' | 'weak' | 'soft' | 'hard' | 'strong',
+    timing: (t.swipe
+      ? 'none'
+      : t.timing < -TIMING_OK
+        ? 'early'
+        : t.timing > TIMING_OK
+          ? 'late'
+          : 'good') as 'none' | 'early' | 'good' | 'late',
+    side: (t.side < -2 ? 'left' : t.side > 2 ? 'right' : 'straight') as
+      | 'left'
+      | 'straight'
+      | 'right',
+    shaky: !t.swipe && t.shake > 0.6,
+  };
+}
+
+/** Snaps a tap on the board to the middle of that field (the target); null off the board. */
+export function targetAt(x: number, y: number): [number, number] | null {
+  const h = hitAt(x, y);
+  return h.m ? fieldCentre(h.n, h.m) : null;
 }
 
 // ------------------------------------------------------------------ scoring
@@ -274,7 +304,7 @@ export interface DartsSettings {
   /** rounds of three darts (points hunt), or the most rounds before x01 ends without a finish */
   rounds: number;
   doubleOut: boolean;
-  steadiness: Steadiness;
+  difficulty: Difficulty;
   /** seconds per dart */
   throwTime: number;
   /** the TV calls the scores (speech) */
@@ -304,7 +334,7 @@ export interface DartThrow {
   pid: string;
   /** 0–2 in the turn */
   dart: number;
-  /** where the player aimed (without sway) and where the dart landed (mm) */
+  /** the target (the middle of a field) and where the dart landed (mm) */
   aim: [number, number];
   at: [number, number];
   hit: Hit;
@@ -316,8 +346,8 @@ export interface DartThrow {
   out: boolean;
   effect: DartsEffect | null;
   pose: Pose;
-  power: number;
-  angle: number;
+  /** what the phone measured */
+  input: ThrowInput;
   /** thrown by the server (time up / offline) */
   auto: boolean;
 }
@@ -332,15 +362,15 @@ export interface DartsTurn {
   hits: DartThrow[];
   /** the row's score at the start of the turn */
   startScore: number;
-  /** the sway of this dart: seed, amplitude (mm), when the dart was picked up */
-  seed: number;
-  amp: number;
+  /** when this dart was picked up */
   startedAt: number;
   endsAt: number;
   /** x01: a checkout route for the darts left (null: no finish possible) */
   route: string[] | null;
-  /** the player's aim right now (mm) */
+  /** the field the player goes for (its middle, mm) */
   aim: [number, number];
+  /** the phone is held still: the throw can start */
+  steady: boolean;
 }
 
 export type DartsPhase = 'aim' | 'fly' | 'turnEnd' | 'done';
@@ -397,8 +427,6 @@ export type DartsPlayerView =
       row: DartsRow;
       turnScore: number;
       hits: DartThrow[];
-      seed: number;
-      amp: number;
       startedAt: number;
       endsAt: number;
       route: string[] | null;
@@ -407,12 +435,16 @@ export type DartsPlayerView =
     };
 
 export type DartsMsg =
-  /** the crosshair moved (mm) */
+  /** the player picked another field to go for (mm, snapped to its middle) */
   | { a: 'aim'; x: number; y: number }
-  /** the flick: aim (mm), power (1 = just right), angle (degrees off vertical, + = right), at = server time of the flick */
-  | { a: 'throw'; x: number; y: number; power: number; angle: number; at: number };
+  /** the button is pressed (hold), the phone is still (steady on/off), let go without a throw (cancel) */
+  | { a: 'grip'; state: 'hold' | 'steady' | 'cancel' }
+  /** the throw: the target (mm) and what the phone measured */
+  | ({ a: 'throw'; x: number; y: number } & ThrowInput);
 
-export type DartsHostEvent = { e: 'aim'; pid: string; x: number; y: number };
+export type DartsHostEvent =
+  | { e: 'aim'; pid: string; x: number; y: number }
+  | { e: 'grip'; pid: string; state: 'hold' | 'steady' | 'cancel' };
 
 export type DartsTypes = {
   host: DartsHostView;

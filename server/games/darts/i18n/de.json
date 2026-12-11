@@ -1,24 +1,24 @@
 {
   "name": "Darts",
-  "tagline": "Zielen, zittern, werfen – one hundred and eightyyy!",
+  "tagline": "Das Handy ist der Pfeil – one hundred and eightyyy!",
   "settings": {
     "mode": "Spielart",
     "rounds": "Runden (je 3 Darts)",
     "doubleOut": "Double Out (mit einem Doppel beenden)",
-    "steadiness": "Ruhige Hand",
     "throwTime": "Zeit pro Dart",
     "caller": "Ansager (Sprachausgabe am Fernseher)",
-    "how": "Auf dem Handy auf der Scheibe zielen – das Fadenkreuz wackelt wie eine echte Hand. Dann den Pfeil unten mit einem schnellen Wisch nach oben werfen: zu langsam fällt er nach unten, zu schnell fliegt er zu hoch, schief geht er zur Seite."
+    "difficulty": "Streuung",
+    "how": "Das Handy ist der Pfeil: Feld auf der Scheibe antippen, Handy wie einen Dart halten, Knopf gedrückt halten und ruhig werden, dann mit einer echten Wurfbewegung werfen – und den Knopf im Wurf loslassen (das Handy natürlich festhalten!). Wurfkraft, Loslass-Moment und Richtung entscheiden, wo der Dart landet."
   },
   "mode": {
     "301": "301",
     "501": "501",
     "score": "Punktejagd"
   },
-  "steadiness": {
-    "easy": "Ruhig",
-    "normal": "Normal",
-    "hard": "Zittrig"
+  "difficulty": {
+    "easy": "Kneipe",
+    "normal": "Liga",
+    "hard": "Profi"
   },
   "label": {
     "points": "{n} Punkte",
@@ -26,9 +26,9 @@
     "rest": "Rest {n}"
   },
   "intro": {
-    "rule1": "Zieh oben auf deinem Handy das Fadenkreuz auf das Feld, das du treffen willst.",
-    "rule2": "Deine Hand zittert: das Fadenkreuz wackelt hin und her. Wirf, wenn es gerade auf dem Ziel ist!",
-    "rule3": "Werfen: den Pfeil unten antippen und mit einem zügigen Wisch nach oben schnippen. Zu lahm = zu tief, zu wild = zu hoch, schief = daneben.",
+    "rule1": "Tipp auf deinem Handy das Feld an, das du treffen willst – z. B. die Triple 20.",
+    "rule2": "Halt das Handy wie einen Pfeil, Bildschirm zu dir. Knopf gedrückt halten und ruhig werden, bis er grün wird.",
+    "rule3": "Dann werfen wie beim echten Darts – und den Knopf im Wurf loslassen (Handy festhalten!). Zu früh los = zu hoch, zu spät = zu tief, zu fest = steigt, zu lahm = fällt, verdreht = daneben.",
     "rule4x01": "Jeder startet mit {n} Punkten und zählt runter. Genau auf 0 kommen gewinnt – wer mehr wirft, als er hat, überwirft sich (Bust).",
     "rule4score": "Drei Darts pro Runde – wer nach {n} Runden die meisten Punkte hat, gewinnt.",
     "rule5": "Triple-Ring zählt dreifach, Doppel-Ring doppelt, das Bullseye 50.",
@@ -73,19 +73,26 @@
     "require": "{name}, du brauchst {n}."
   },
   "power": {
-    "weak": "Zu lahm – der Dart fällt ab",
-    "soft": "Etwas weich, aber gut",
-    "perfect": "Perfekter Wurf!",
-    "hard": "Etwas fest, aber gut",
-    "strong": "Zu wild – der Dart steigt"
+    "weak": "Zu lahm – fällt ab",
+    "soft": "Etwas weich",
+    "perfect": "Kraft perfekt",
+    "hard": "Etwas fest",
+    "strong": "Zu fest – steigt"
+  },
+  "timing": {
+    "early": "Zu früh losgelassen – zu hoch",
+    "good": "Loslassen perfekt",
+    "late": "Zu spät losgelassen – zu tief"
+  },
+  "side": {
+    "left": "Nach links verzogen",
+    "right": "Nach rechts verzogen"
   },
   "player": {
     "yourTurn": "Du bist am Oche!",
     "info": "Runde {round}/{rounds} · Dart {dart}/3",
-    "aim": "Oben zielen ☝️ – das Fadenkreuz wackelt mit deiner Hand.",
-    "flick": "Pfeil antippen und nach oben schnippen!",
     "flying": "Der Dart fliegt …",
-    "tooSlow": "Zu langsam – schnipp den Pfeil zügig nach oben.",
+    "tooSlow": "Zu langsam – wisch den Pfeil zügig nach oben.",
     "rest": "Rest {n}",
     "points": "{n} Punkte",
     "turn": "Diese Aufnahme: {n}",
@@ -95,7 +102,26 @@
     "avg": "Ø {n} pro Aufnahme",
     "auto": "Die Zeit war um – der Dart ist dir aus der Hand gerutscht.",
     "route": "Checkout: {route}",
-    "tired": "Dein Arm wird müde – wirf bald!"
+    "target": "Ziel: {field}",
+    "how": "Feld antippen, Handy wie einen Pfeil halten, Knopf gedrückt halten.",
+    "grip": "Gedrückt halten",
+    "settle": "Ruhig …",
+    "holdStill": "Ganz ruhig halten …",
+    "steady": "WERFEN!",
+    "throwNow": "Jetzt werfen – und im Wurf loslassen!",
+    "wobble": "Zu wackelig – nochmal ruhig werden.",
+    "notSteady": "Erst ruhig halten, bis der Knopf grün ist.",
+    "noThrow": "Kein Wurf erkannt – richtig werfen, dann loslassen.",
+    "shaky": "Zittrige Hand",
+    "swipeGrip": "Pfeil nach oben wischen",
+    "swipe": "Ohne Sensoren: den Pfeil zügig und gerade nach oben wischen.",
+    "sensors": {
+      "ask": "Für Darts braucht das Spiel deine Bewegungssensoren.",
+      "allow": "Sensoren freigeben",
+      "denied": "Die Bewegungssensoren wurden blockiert. Du wirfst mit einem Wisch.",
+      "none": "Dein Gerät hat keine passenden Bewegungssensoren. Du wirfst mit einem Wisch.",
+      "insecure": "Bewegungssensoren gibt es nur über HTTPS. Du wirfst mit einem Wisch."
+    }
   },
   "stats": {
     "played": "Darts gespielt",
@@ -127,5 +153,6 @@
       "name": "Wandtreffer",
       "desc": "Drei Darts in einer Aufnahme und kein einziger Punkt."
     }
-  }
+  },
+  "noHttps": "Bewegungssensoren gibt es auf vielen Handys (iPhone, neuere Chrome-Versionen) nur über HTTPS. Ohne HTTPS werfen diese Spieler mit einem Wisch."
 }

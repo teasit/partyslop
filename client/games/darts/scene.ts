@@ -4,8 +4,8 @@
  * crowd in the foreground – silhouettes and the other players' avatars – that cheers, claps and
  * groans with every dart.
  *
- * - aim:   the player's crosshair on the board, swaying like the hand on the phone (same function,
- *          same seed, same clock)
+ * - aim:   a ring around the field the player goes for; it turns green when the phone is held
+ *          still and ready (the hall goes quiet)
  * - throw: the dart flies from the thrower's hand into the board (or bounces off the wall), sticks
  *          and wobbles; the score pops up
  * - big moments: the camera zooms in on the dart like a TV broadcast, then back out to the crowd
@@ -21,7 +21,6 @@ import {
   R_TRIPLE_IN,
   R_TRIPLE_OUT,
   SECTORS,
-  swayAt,
   BIG,
   type DartThrow,
 } from '/shared/games/darts.js';
@@ -482,9 +481,9 @@ export interface AimState {
   pid: string;
   color: string;
   aim: [number, number];
-  seed: number;
-  amp: number;
   startedAt: number;
+  /** the phone: button held (hold), held still and ready (steady) */
+  grip: 'idle' | 'hold' | 'steady';
 }
 
 export class DartsStage {
@@ -494,7 +493,7 @@ export class DartsStage {
   t = 0;
   now: () => number;
 
-  /** zoomable: arena, board, darts, crosshair */
+  /** zoomable: arena, board, darts, target ring */
   world = new Container();
   arenaG = new Graphics();
   spotsG = new Graphics();
@@ -613,7 +612,7 @@ export class DartsStage {
     this.crowd.build(avatars);
   }
 
-  /** Somebody aims: their crosshair sways on the board. */
+  /** Somebody is at the oche: the ring around their target. */
   setAim(a: AimState | null) {
     if (a && (!this.aim || this.aim.startedAt !== a.startedAt)) this.shownAim = [...a.aim];
     this.aim = a;
@@ -622,6 +621,15 @@ export class DartsStage {
 
   moveAim(x: number, y: number) {
     if (this.aim) this.aim = { ...this.aim, aim: [x, y] };
+  }
+
+  /** The player gripped the dart (hold), is ready to throw (steady) or let go (idle). */
+  setGrip(grip: AimState['grip']) {
+    if (!this.aim || this.aim.grip === grip) return;
+    this.aim = { ...this.aim, grip };
+    // the thrower raises the arm; when the player is ready, the hall goes quiet
+    if (grip === 'steady') this.lean = Math.max(this.lean, 0.35);
+    this.murmurLevel = grip === 'steady' ? 0.002 : 0.008;
   }
 
   /** The darts in the board as the view says (no animation: a TV that joined late, a new turn). */
@@ -934,23 +942,20 @@ export class DartsStage {
     const k = Math.min(1, dt * 14);
     this.shownAim[0] += (a.aim[0] - this.shownAim[0]) * k;
     this.shownAim[1] += (a.aim[1] - this.shownAim[1]) * k;
-    const [sx, sy] = swayAt(this.now() - a.startedAt, a.seed, a.amp);
-    const [x, y] = toStage(this.shownAim[0] + sx, this.shownAim[1] + sy);
-    const col = hexNum(a.color);
-    const pulse = 1 + Math.sin(this.t * 6) * 0.15;
-    const r = 5 * pulse;
-    g.circle(x, y, r + 1).stroke({ width: 1, color: 0x000000, alpha: 0.6 });
-    g.circle(x, y, r).stroke({ width: 1, color: col });
-    for (const [dx, dy] of [
-      [1, 0],
-      [-1, 0],
-      [0, 1],
-      [0, -1],
-    ])
-      g.moveTo(x + dx * (r + 1), y + dy * (r + 1))
-        .lineTo(x + dx * (r + 5), y + dy * (r + 5))
-        .stroke({ width: 1, color: col });
-    g.rect(Math.round(x), Math.round(y), 1, 1).fill(0xffffff);
+    // the target: a ring around the field the player goes for (no crosshair – the arm decides)
+    const [x, y] = toStage(this.shownAim[0], this.shownAim[1]);
+    const col = a.grip === 'steady' ? 0x5cff7a : hexNum(a.color);
+    const pulse =
+      a.grip === 'steady' ? 1 + Math.sin(this.t * 14) * 0.12 : 1 + Math.sin(this.t * 4) * 0.08;
+    const r = 6 * pulse;
+    g.circle(x, y, r + 1).stroke({ width: 1, color: 0x000000, alpha: 0.5 });
+    // dashes turning slowly
+    const n = 8;
+    for (let i = 0; i < n; i++) {
+      const a0 = this.t * 1.2 + (i * Math.PI * 2) / n;
+      g.arc(x, y, r, a0, a0 + Math.PI / n / 1.3).stroke({ width: 1, color: col });
+    }
+    if (a.grip !== 'idle') g.circle(x, y, r + 3).stroke({ width: 1, color: col, alpha: 0.45 });
   }
 
   tickThrower(dt: number) {

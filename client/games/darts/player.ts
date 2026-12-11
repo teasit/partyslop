@@ -2,8 +2,6 @@ import { h, clear } from '/js/common/dom.js';
 import { useCss, screenRouter, playerIntro, timerBar } from '/js/common/ui.js';
 import {
   AIM_MAX,
-  FLICK_IDEAL,
-  POWER_OK,
   R_BOARD,
   R_BULL25,
   R_BULL50,
@@ -12,15 +10,23 @@ import {
   R_TRIPLE_IN,
   R_TRIPLE_OUT,
   SECTORS,
-  TIRED_MS,
+  feedbackOf,
   hitAt,
   hitLabel,
-  powerClass,
-  swayAt,
+  targetAt,
   type DartThrow,
   type DartsPlayerView,
   type DartsTypes,
+  type ThrowInput,
 } from '/shared/games/darts.js';
+import { DartGrip, FOLLOW_MS } from '/shared/darts-throw.js';
+import {
+  motionState,
+  motionStream,
+  onMotionChange,
+  probeMotion,
+  requestMotion,
+} from '/js/common/motion.js';
 import type { PlayerApi } from '/js/common/api.js';
 
 type Api = PlayerApi<DartsTypes>;
@@ -29,12 +35,9 @@ type V<S extends View['screen']> = Extract<View, { screen: S }>;
 
 useCss('/games/darts/darts.css');
 
-/** the crosshair sits this far above the finger (CSS px), so the finger doesn't hide it */
-const FINGER_OFFSET = 56;
-const LOUPE = 3;
-
-/** Phone of Darts: aim on the board, flick the dart. */
+/** Phone of Darts: the phone is the dart. */
 export function mount(root: HTMLElement, api: Api) {
+  probeMotion();
   return screenRouter<View, Api>(
     root,
     api,
@@ -49,6 +52,8 @@ function intro(root: HTMLElement, _d: V<'intro'>, api: Api) {
     game: 'darts',
     rules: [1, 2, 3].map((n) => t(`darts.intro.rule${n}`)),
   });
+  const hint = sensorHint(api);
+  if (hint) root.querySelector('.p-center')?.append(hint);
   return {};
 }
 
@@ -160,7 +165,59 @@ function paintDart(c: CanvasRenderingContext2D, x: number, y: number, col: strin
   c.restore();
 }
 
-// ------------------------------------------------------------------ aiming and throwing
+/** Outlines one field (n = 1…20 or 25, m = multiplier) – the target. */
+function paintField(c: CanvasRenderingContext2D, size: number, ppm: number, n: number, m: number) {
+  c.save();
+  c.translate(size / 2, size / 2);
+  c.beginPath();
+  if (n === 25) {
+    c.arc(0, 0, (m === 2 ? R_BULL50 : R_BULL25) * ppm, 0, Math.PI * 2);
+  } else {
+    const i = SECTORS.indexOf(n);
+    const a0 = ((i * 18 - 9 - 90) * Math.PI) / 180;
+    const a1 = a0 + (18 * Math.PI) / 180;
+    const [r0, r1] =
+      m === 3
+        ? [R_TRIPLE_IN, R_TRIPLE_OUT]
+        : m === 2
+          ? [R_DOUBLE_IN, R_DOUBLE_OUT]
+          : [R_BULL25, R_DOUBLE_IN];
+    c.arc(0, 0, r1 * ppm, a0, a1);
+    c.arc(0, 0, r0 * ppm, a1, a0, true);
+    c.closePath();
+  }
+  c.fillStyle = 'rgba(255, 225, 77, 0.55)';
+  c.fill();
+  c.lineWidth = Math.max(2, size / 140);
+  c.strokeStyle = '#ffe14d';
+  c.stroke();
+  c.restore();
+}
+
+/** A hint (and the iOS "allow" button) when the sensors can't be used. */
+function sensorHint(api: Api, onChange?: () => void): HTMLElement | null {
+  const s = motionState();
+  if (s === 'ok' || s === 'unknown') return null;
+  return h(
+    'div.panel.dt-sensor',
+    h('div', api.t(`darts.player.sensors.${s}`)),
+    s === 'ask'
+      ? h(
+          'button.btn.yellow',
+          {
+            onclick: async () => {
+              api.vibrate(10);
+              await requestMotion();
+              onChange?.();
+            },
+          },
+          api.t('darts.player.sensors.allow'),
+        )
+      : null,
+  );
+}
+
+// ------------------------------------------------------------------ picking the field and throwing
 
 function throwScreen(root: HTMLElement, d: V<'throw'>, api: Api) {
   const { t, vibrate } = api;
@@ -170,35 +227,29 @@ function throwScreen(root: HTMLElement, d: V<'throw'>, api: Api) {
   const head = h('div.dt-head');
   const route = h('div.dt-proute');
   const cv = h('canvas.dt-pboard') as HTMLCanvasElement;
+  const targetLbl = h('div.dt-target');
   const wrap = h('div.dt-pwrap', cv);
-  const tip = h('div.dt-ptip');
-  const dartEl = h(
-    'div.dt-dart',
-    h('div.dt-dart-flight'),
-    h('div.dt-dart-barrel'),
-    h('div.dt-dart-tip'),
-  );
-  dartEl.style.setProperty('--player-color', color);
-  const pad = h('div.dt-pad', h('div.dt-pad-lane'), dartEl);
+  const status = h('div.dt-ptip');
+  const grip = h('button.dt-grip', h('span.dt-grip-dart', '🎯'), h('span.dt-grip-txt'));
+  const gripTxt = grip.querySelector('.dt-grip-txt') as HTMLElement;
   const feedback = h('div.dt-feedback');
-  root.append(h('div.g-col.dt-throw', head, route, bar.el, wrap, tip, pad, feedback));
+  const hintBox = h('div');
+  root.append(
+    h('div.g-col.dt-throw', head, route, bar.el, wrap, targetLbl, status, grip, hintBox, feedback),
+  );
 
   let cur = d;
-  // where the player aims (mm) – kept locally while they drag
-  let aim: [number, number] = [...d.aim];
-  let dragging = false;
-  let fingerAt: [number, number] | null = null;
-  let thrownAt = 0;
-  let lastAimSent = 0;
+  let target: [number, number] = [...d.aim];
+  let thrown = false;
   let lastShown = d.last?.id ?? 0;
-  const ready = () => cur.ready && thrownAt === 0;
+  const ready = () => cur.ready && !thrown;
 
-  // the board canvas, sharp on every screen
+  // ---------------------------------------------------------------- the board: tap a field
   const boardImg = document.createElement('canvas');
   let size = 0;
   let ppm = 1;
   const resize = () => {
-    const css = Math.min(wrap.clientWidth || 320, window.innerHeight * 0.48, 460);
+    const css = Math.min(wrap.clientWidth || 300, window.innerHeight * 0.36, 360);
     const dpr = Math.min(3, window.devicePixelRatio || 1);
     size = Math.round(css * dpr);
     cv.width = cv.height = size;
@@ -206,13 +257,35 @@ function throwScreen(root: HTMLElement, d: V<'throw'>, api: Api) {
     boardImg.width = boardImg.height = size;
     ppm = size / 2 / AIM_MAX;
     paintBoard(boardImg.getContext('2d')!, size, ppm);
-  };
-  const toMm = (px: number, py: number): [number, number] => {
-    const r = cv.getBoundingClientRect();
-    const k = size / r.width;
-    return [((px - r.left) * k - size / 2) / ppm, -((py - r.top) * k - size / 2) / ppm];
+    paint();
   };
   const toPx = (x: number, y: number): [number, number] => [size / 2 + x * ppm, size / 2 - y * ppm];
+  const paint = () => {
+    if (!size) return;
+    const c = cv.getContext('2d')!;
+    c.clearRect(0, 0, size, size);
+    c.drawImage(boardImg, 0, 0);
+    const h0 = hitAt(target[0], target[1]);
+    if (h0.m) paintField(c, size, ppm, h0.n, h0.m);
+    const k = size / 320;
+    for (const dt of cur.hits)
+      if (Math.hypot(dt.at[0], dt.at[1]) <= R_BOARD)
+        paintDart(c, ...toPx(dt.at[0], dt.at[1]), color, k);
+    targetLbl.textContent = t('darts.player.target', { field: hitLabel(h0) || '–' });
+  };
+  cv.addEventListener('pointerdown', (e) => {
+    if (!ready() || gripping()) return;
+    const r = cv.getBoundingClientRect();
+    const k = size / r.width;
+    const x = ((e.clientX - r.left) * k - size / 2) / ppm;
+    const y = -((e.clientY - r.top) * k - size / 2) / ppm;
+    const tg = targetAt(x, y);
+    if (!tg) return;
+    target = tg;
+    vibrate(8);
+    api.send({ a: 'aim', x: tg[0], y: tg[1] });
+    paint();
+  });
 
   const drawHead = () => {
     const x01 = cur.mode !== 'score';
@@ -249,21 +322,25 @@ function throwScreen(root: HTMLElement, d: V<'throw'>, api: Api) {
     );
     route.textContent = cur.route ? t('darts.player.route', { route: cur.route.join(' ') }) : '';
     route.classList.toggle('hidden', !cur.route);
-    tip.textContent = ready()
-      ? dragging
-        ? t('darts.player.aim')
-        : t('darts.player.flick')
-      : t('darts.player.flying');
-    pad.classList.toggle('off', !ready());
+    grip.classList.toggle('off', !ready());
     bar.set(ready() ? cur.endsAt : null);
     api.attention(
-      ready()
+      ready() && !gripping()
         ? { key: `${cur.key}/${cur.startedAt}`, endsAt: cur.endsAt, turn: cur.dart === 0 }
         : null,
     );
   };
 
-  /** Feedback on the last dart: where it went and how the flick was. */
+  const setGrip = (state: 'idle' | 'settling' | 'steady' | 'moving' | 'gone', text: string) => {
+    grip.className = `dt-grip ${state}${ready() ? '' : ' off'}`;
+    gripTxt.textContent = text;
+  };
+  const setStatus = (text: string, cls = '') => {
+    status.className = `dt-ptip ${cls}`;
+    status.textContent = text;
+  };
+
+  /** Feedback on the last dart: where it went and what the throw did wrong (or right). */
   const drawFeedback = (dt: DartThrow | null) => {
     clear(feedback);
     if (!dt) return;
@@ -272,197 +349,200 @@ function throwScreen(root: HTMLElement, d: V<'throw'>, api: Api) {
       feedback.append(h('div.muted', t('darts.player.auto')));
       return;
     }
-    const pc = powerClass(dt.power);
-    // the power meter: the green zone in the middle, the marker where the flick was
-    const pos = Math.max(0, Math.min(1, dt.power / 2));
+    const fb = feedbackOf(dt.input);
+    const chips = [
+      h(
+        `span.chip.dt-fb.${fb.power === 'perfect' ? 'ok' : fb.power === 'weak' || fb.power === 'strong' ? 'bad' : ''}`,
+        t(`darts.power.${fb.power}`),
+      ),
+      fb.timing !== 'none'
+        ? h(
+            `span.chip.dt-fb.${fb.timing === 'good' ? 'ok' : 'bad'}`,
+            t(`darts.timing.${fb.timing}`),
+          )
+        : null,
+      fb.side !== 'straight' ? h('span.chip.dt-fb.bad', t(`darts.side.${fb.side}`)) : null,
+      fb.shaky ? h('span.chip.dt-fb.bad', t('darts.player.shaky')) : null,
+    ];
     feedback.append(
       h(
         'div.dt-fb-line',
         h(`span.dt-fb-hit${dt.hit.m === 3 ? '.t' : dt.hit.m === 2 ? '.d' : ''}`, label),
-        h(`span.dt-fb-pow.${pc}`, t(`darts.power.${pc}`)),
+        dt.effect ? h(`span.dt-fb-effect.e-${dt.effect}`, effectText(api, dt)) : null,
       ),
-      h(
-        'div.dt-meter',
-        h('div.dt-meter-ok', {
-          style: { left: `${((1 - POWER_OK) / 2) * 100}%`, width: `${POWER_OK * 100}%` },
-        }),
-        h('div.dt-meter-mark', { style: { left: `${pos * 100}%` } }),
-      ),
+      h('div.dt-fb-chips', chips),
     );
-    if (dt.effect) feedback.append(h(`div.dt-fb-effect.e-${dt.effect}`, effectText(api, dt)));
   };
 
-  // ---------------------------------------------------------------- the board loop
-  let raf = 0;
-  const frame = () => {
-    raf = requestAnimationFrame(frame);
-    const c = cv.getContext('2d')!;
-    if (!size) return;
-    c.clearRect(0, 0, size, size);
-    c.drawImage(boardImg, 0, 0);
-    const k = size / 320;
-    for (const dt of cur.hits)
-      if (Math.hypot(dt.at[0], dt.at[1]) <= R_BOARD)
-        paintDart(c, ...toPx(dt.at[0], dt.at[1]), color, k);
-    if (!ready()) return;
-    const el = api.serverNow() - cur.startedAt;
-    const [sx, sy] = swayAt(el, cur.seed, cur.amp);
-    const [ax, ay] = toPx(aim[0], aim[1]);
-    const [px, py] = toPx(aim[0] + sx, aim[1] + sy);
-    // the aim (where you want it) and the swaying crosshair (where it would land now)
-    c.fillStyle = 'rgba(255,255,255,0.85)';
-    c.fillRect(ax - 2 * k, ay - 2 * k, 4 * k, 4 * k);
-    c.strokeStyle = color;
-    c.lineWidth = 2.5 * k;
-    c.beginPath();
-    c.arc(px, py, 9 * k, 0, Math.PI * 2);
-    c.stroke();
-    for (const [dx, dy] of [
-      [1, 0],
-      [-1, 0],
-      [0, 1],
-      [0, -1],
-    ]) {
-      c.beginPath();
-      c.moveTo(px + dx * 11 * k, py + dy * 11 * k);
-      c.lineTo(px + dx * 18 * k, py + dy * 18 * k);
-      c.stroke();
-    }
-    // the loupe while dragging: a magnified look at the aim
-    if (dragging && fingerAt) {
-      const r = 46 * k;
-      const lx = ax < size / 2 ? size - r - 6 * k : r + 6 * k;
-      const ly = r + 6 * k;
-      c.save();
-      c.beginPath();
-      c.arc(lx, ly, r, 0, Math.PI * 2);
-      c.clip();
-      c.fillStyle = '#07030f';
-      c.fillRect(lx - r, ly - r, r * 2, r * 2);
-      const src = r / LOUPE;
-      c.imageSmoothingEnabled = false;
-      c.drawImage(boardImg, ax - src, ay - src, src * 2, src * 2, lx - r, ly - r, r * 2, r * 2);
-      c.strokeStyle = color;
-      c.lineWidth = 2 * k;
-      c.beginPath();
-      c.arc(lx + (px - ax) * LOUPE, ly + (py - ay) * LOUPE, 10 * k, 0, Math.PI * 2);
-      c.stroke();
-      c.fillStyle = '#fff';
-      c.fillRect(lx - 2, ly - 2, 4, 4);
-      c.restore();
-      c.strokeStyle = '#f4f0ff';
-      c.lineWidth = 2 * k;
-      c.beginPath();
-      c.arc(lx, ly, r, 0, Math.PI * 2);
-      c.stroke();
-      const h0 = hitAt(aim[0], aim[1]);
-      c.fillStyle = '#ffe14d';
-      c.font = `${Math.round(11 * k)}px PressStart, monospace`;
-      c.textAlign = 'center';
-      c.fillText(hitLabel(h0) || '–', lx, ly + r + 14 * k);
-    }
-    if (el > TIRED_MS && !dragging) tip.textContent = t('darts.player.tired');
-  };
+  // ---------------------------------------------------------------- the throw
+  let gripping = () => false;
+  let cleanup: () => void = () => {};
 
-  // ---------------------------------------------------------------- aiming (drag on the board)
-  const aimFrom = (e: PointerEvent) => {
-    const touch = e.pointerType === 'touch';
-    const [x, y] = toMm(e.clientX, e.clientY - (touch ? FINGER_OFFSET : 0));
-    const r = Math.hypot(x, y);
-    const k = r > AIM_MAX ? AIM_MAX / r : 1;
-    aim = [x * k, y * k];
-    fingerAt = [e.clientX, e.clientY];
-    const now = performance.now();
-    if (now - lastAimSent > 60) {
-      lastAimSent = now;
-      api.send({ a: 'aim', x: aim[0], y: aim[1] });
-    }
-  };
-  cv.addEventListener('pointerdown', (e) => {
-    if (!ready()) return;
-    e.preventDefault();
-    cv.setPointerCapture(e.pointerId);
-    dragging = true;
-    aimFrom(e);
-    drawHead();
-  });
-  cv.addEventListener('pointermove', (e) => {
-    if (!dragging) return;
-    e.preventDefault();
-    aimFrom(e);
-  });
-  const endAim = () => {
-    if (!dragging) return;
-    dragging = false;
-    fingerAt = null;
-    api.send({ a: 'aim', x: aim[0], y: aim[1] });
-    vibrate(8);
+  const throwIt = (input: ThrowInput) => {
+    if (thrown) return;
+    thrown = true;
+    setGrip('gone', t('darts.player.flying'));
+    setStatus('');
+    api.send({ a: 'throw', x: target[0], y: target[1], ...input });
     drawHead();
   };
-  cv.addEventListener('pointerup', endAim);
-  cv.addEventListener('pointercancel', endAim);
 
-  // ---------------------------------------------------------------- the flick (swipe up on the pad)
-  let pts: { x: number; y: number; t: number }[] = [];
-  pad.addEventListener('pointerdown', (e) => {
-    if (!ready()) return;
-    e.preventDefault();
-    pad.setPointerCapture(e.pointerId);
-    pts = [{ x: e.clientX, y: e.clientY, t: performance.now() }];
-    dartEl.classList.add('held');
-    vibrate(5);
-  });
-  pad.addEventListener('pointermove', (e) => {
-    if (!pts.length) return;
-    e.preventDefault();
-    pts.push({ x: e.clientX, y: e.clientY, t: performance.now() });
-    if (pts.length > 60) pts.splice(1, 1);
-    const a = pts[0];
-    dartEl.style.transform = `translate(${e.clientX - a.x}px, ${Math.min(0, e.clientY - a.y) * 0.6}px)`;
-  });
-  const endFlick = (e: PointerEvent) => {
-    if (!pts.length) return;
-    e.preventDefault();
-    const now = performance.now();
-    pts.push({ x: e.clientX, y: e.clientY, t: now });
-    const a = pts[0];
-    const z = pts[pts.length - 1];
-    // the speed at the end of the swipe (last ~80 ms)
-    const r0 = pts.find((p) => p.t >= z.t - 80) || a;
-    const vy = (r0.y - z.y) / Math.max(16, z.t - r0.t);
-    const dist = a.y - z.y;
-    pts = [];
-    dartEl.classList.remove('held');
-    dartEl.style.transform = '';
-    if (!ready()) return;
-    if (dist < 40 || vy < 0.35) {
-      tip.textContent = t('darts.player.tooSlow');
-      vibrate([30, 30, 30]);
-      return;
-    }
-    const angle = (Math.atan2(z.x - a.x, a.y - z.y) * 180) / Math.PI;
-    thrownAt = now;
-    dartEl.classList.add('gone');
-    vibrate(35);
-    api.send({
-      a: 'throw',
-      x: aim[0],
-      y: aim[1],
-      power: Math.round((vy / FLICK_IDEAL) * 100) / 100,
-      angle: Math.round(angle * 10) / 10,
-      at: api.serverNow(),
+  /**
+   * The phone is the dart: hold the button, hold still until it is green, pull back and throw –
+   * and let go of the button in the throw. Letting go before the throw cancels.
+   */
+  function motionMode(): () => void {
+    let ses: DartGrip | null = null;
+    let lastT = 0;
+    gripping = () => !!ses;
+    const idle = () => {
+      setGrip('idle', t('darts.player.grip'));
+      setStatus(t('darts.player.how'));
+    };
+    idle();
+    const stop = motionStream((x) => {
+      lastT = x.t;
+      if (!ses) return;
+      const ev = ses.push(x);
+      if (ev === 'steady') {
+        setGrip('steady', t('darts.player.steady'));
+        setStatus(t('darts.player.throwNow'), 'go');
+        vibrate(30);
+        api.send({ a: 'grip', state: 'steady' });
+      } else if (ev === 'unsteady') {
+        setGrip('settling', t('darts.player.settle'));
+        setStatus(t('darts.player.wobble'), 'err');
+        api.send({ a: 'grip', state: 'hold' });
+      } else if (ev === 'moving') {
+        setGrip('moving', '');
+      }
+      if (ses.complete) finish();
     });
-    drawHead();
+    const down = (e: PointerEvent) => {
+      e.preventDefault();
+      if (!ready() || ses) return;
+      grip.setPointerCapture(e.pointerId);
+      ses = new DartGrip(lastT || e.timeStamp);
+      setGrip('settling', t('darts.player.settle'));
+      setStatus(t('darts.player.holdStill'), 'live');
+      api.send({ a: 'grip', state: 'hold' });
+      drawHead();
+    };
+    const up = (e: PointerEvent) => {
+      e.preventDefault();
+      if (!ses || ses.state === 'released') return;
+      // the touch and the sensors share the clock; if a browser doesn't, take the last sample
+      const at = Math.abs(e.timeStamp - lastT) < 1000 ? e.timeStamp : lastT;
+      const was = ses.state;
+      if (ses.release(at) === 'cancel') {
+        ses = null;
+        api.send({ a: 'grip', state: 'cancel' });
+        idle();
+        setStatus(t(was === 'settling' ? 'darts.player.notSteady' : 'darts.player.noThrow'), 'err');
+        vibrate([30, 30, 30]);
+        drawHead();
+        return;
+      }
+      setGrip('moving', '');
+      // the follow-through comes with the sensor stream; a fallback if it stops
+      setTimeout(() => finish(), FOLLOW_MS + 400);
+    };
+    const finish = () => {
+      if (!ses || ses.state !== 'released' || thrown) return;
+      const r = ses.result();
+      ses = null;
+      if (!r) {
+        idle();
+        setStatus(t('darts.player.noThrow'), 'err');
+        api.send({ a: 'grip', state: 'cancel' });
+        return;
+      }
+      vibrate(40);
+      throwIt(r);
+    };
+    grip.addEventListener('pointerdown', down);
+    grip.addEventListener('pointerup', up);
+    grip.addEventListener('pointercancel', up);
+    return () => {
+      stop();
+      grip.removeEventListener('pointerdown', down);
+      grip.removeEventListener('pointerup', up);
+      grip.removeEventListener('pointercancel', up);
+      gripping = () => false;
+    };
+  }
+
+  /** Without sensors: swipe the dart up – harder than it looks (power and direction count). */
+  function swipeMode(): () => void {
+    setGrip('idle', t('darts.player.swipeGrip'));
+    setStatus(t('darts.player.swipe'));
+    let pts: { x: number; y: number; t: number }[] = [];
+    gripping = () => pts.length > 0;
+    const down = (e: PointerEvent) => {
+      e.preventDefault();
+      if (!ready()) return;
+      grip.setPointerCapture(e.pointerId);
+      pts = [{ x: e.clientX, y: e.clientY, t: e.timeStamp }];
+    };
+    const move = (e: PointerEvent) => {
+      if (!pts.length) return;
+      pts.push({ x: e.clientX, y: e.clientY, t: e.timeStamp });
+      if (pts.length > 60) pts.splice(1, 1);
+    };
+    const up = (e: PointerEvent) => {
+      if (!pts.length) return;
+      const a = pts[0];
+      const z = { x: e.clientX, y: e.clientY, t: e.timeStamp };
+      const r0 = pts.find((p) => p.t >= z.t - 80) || a;
+      const vy = (r0.y - z.y) / Math.max(16, z.t - r0.t);
+      const dist = a.y - z.y;
+      pts = [];
+      if (!ready()) return;
+      if (dist < 40 || vy < 0.35) {
+        setStatus(t('darts.player.tooSlow'), 'err');
+        return;
+      }
+      const angle = (Math.atan2(z.x - a.x, a.y - z.y) * 180) / Math.PI;
+      throwIt({
+        power: Math.round((vy / 1.8) * 100) / 100,
+        timing: 0,
+        side: Math.round(angle * 0.35 * 10) / 10,
+        shake: 0.5,
+        swipe: true,
+      });
+    };
+    grip.addEventListener('pointerdown', down);
+    grip.addEventListener('pointermove', move);
+    grip.addEventListener('pointerup', up);
+    grip.addEventListener('pointercancel', up);
+    return () => {
+      grip.removeEventListener('pointerdown', down);
+      grip.removeEventListener('pointermove', move);
+      grip.removeEventListener('pointerup', up);
+      grip.removeEventListener('pointercancel', up);
+      gripping = () => false;
+    };
+  }
+
+  const setup = () => {
+    cleanup();
+    const st = motionState();
+    clear(hintBox);
+    const hint = sensorHint(api, setup);
+    if (hint) hintBox.append(hint);
+    if (st === 'ok') cleanup = motionMode();
+    else if (st === 'unknown' || st === 'ask') {
+      setGrip('idle', '…');
+      setStatus('');
+      cleanup = () => {};
+    } else cleanup = swipeMode();
   };
-  pad.addEventListener('pointerup', endFlick);
-  pad.addEventListener('pointercancel', endFlick);
+  const offState = onMotionChange(() => setup());
 
   const onResize = () => resize();
   window.addEventListener('resize', onResize);
-  requestAnimationFrame(() => {
-    resize();
-    frame();
-  });
+  requestAnimationFrame(resize);
+  setup();
   drawHead();
   drawFeedback(d.last);
 
@@ -471,8 +551,9 @@ function throwScreen(root: HTMLElement, d: V<'throw'>, api: Api) {
       const newDart = x.startedAt !== cur.startedAt;
       cur = x;
       if (newDart) {
-        thrownAt = 0;
-        dartEl.classList.remove('gone');
+        thrown = false;
+        target = [...x.aim];
+        setup();
       }
       if (x.last && x.last.id !== lastShown) {
         lastShown = x.last.id;
@@ -488,10 +569,12 @@ function throwScreen(root: HTMLElement, d: V<'throw'>, api: Api) {
                 : 25,
         );
       }
+      paint();
       drawHead();
     },
     destroy() {
-      cancelAnimationFrame(raf);
+      offState();
+      cleanup();
       window.removeEventListener('resize', onResize);
       bar.stop();
       api.attention(null);

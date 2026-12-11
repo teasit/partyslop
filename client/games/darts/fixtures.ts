@@ -55,8 +55,7 @@ function dart(
     out: false,
     effect,
     pose: REACTION[effect ?? 'none'],
-    power: 1.04,
-    angle: 1.5,
+    input: { power: 1.04, timing: 12, side: 0.3, shake: 0.2, swipe: false },
     auto: false,
     ...o,
   };
@@ -94,12 +93,11 @@ function turn(ctx: PreviewCtx, hits: DartThrow[], o: Partial<DartsTurn> = {}): D
     dart: hits.length,
     hits,
     startScore: 140,
-    seed: 1.3,
-    amp: 6,
     startedAt: ctx.now - 1500,
     endsAt: ctx.now + 20_000,
     route: ['T20', 'T20', 'D10'],
     aim: fieldCentre(20, 3),
+    steady: false,
     ...o,
   };
 }
@@ -118,7 +116,7 @@ export const fixtures: Fixtures<DartsTypes> = {
     }),
   },
   aim: {
-    title: 'First dart: the crosshair sways on T20',
+    title: 'First dart: the target ring on T20',
     view: (ctx) => {
       const tn = turn(ctx, []);
       return view(ctx, { turn: tn });
