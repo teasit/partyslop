@@ -89,3 +89,13 @@ export function createAttention(
     },
   };
 }
+
+/**
+ * Whether `navigator.vibrate` actually buzzes this phone. Firefox for Android accepts the call
+ * (and returns true) but has not vibrated since version 79, and dropped the API in 129; Safari on
+ * iOS never had it.
+ */
+export function vibrationWorks(nav: { vibrate?: unknown; userAgent: string }): boolean {
+  if (typeof nav.vibrate !== 'function') return false;
+  return !/\bFirefox\/|\bFxiOS\//.test(nav.userAgent);
+}

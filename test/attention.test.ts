@@ -1,7 +1,12 @@
 // 📳 Phone nudges: "your turn" buzz and the "hurry up" buzz before a deadline (client/js/common/attention.ts).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { createAttention, HURRY_BUZZ, TURN_BUZZ } from '../client/js/common/attention.ts';
+import {
+  createAttention,
+  HURRY_BUZZ,
+  TURN_BUZZ,
+  vibrationWorks,
+} from '../client/js/common/attention.ts';
 
 function setup(t: import('node:test').TestContext) {
   t.mock.timers.enable({ apis: ['setTimeout', 'Date'], now: 1_000_000 });
@@ -81,4 +86,13 @@ test('attention: a new deadline for the same key reschedules (before it has buzz
   assert.deepEqual(buzzes, []);
   tick(5_100);
   assert.deepEqual(buzzes, [HURRY_BUZZ]);
+});
+
+test('attention: Firefox and phones without the API get the chime instead of the buzz', () => {
+  const fn = () => true;
+  const chrome = 'Mozilla/5.0 (Linux; Android 10; K) AppleWebKit/537.36 Chrome/158.0.0.0 Mobile';
+  const firefox = 'Mozilla/5.0 (Android 17; Mobile; rv:161.0) Gecko/161.0 Firefox/161.0';
+  assert.equal(vibrationWorks({ vibrate: fn, userAgent: chrome }), true);
+  assert.equal(vibrationWorks({ vibrate: fn, userAgent: firefox }), false);
+  assert.equal(vibrationWorks({ userAgent: 'iPhone Safari' }), false);
 });

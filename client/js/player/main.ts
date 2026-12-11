@@ -20,6 +20,7 @@ import { createArcade } from './arcade/index.js';
 import { motionState, onMotionChange, probeMotion, requestMotion } from '../common/motion.js';
 import { keepScreenOn } from '../common/wakelock.js';
 import { createAttention } from '../common/attention.js';
+import { attentionBuzz } from '../common/attention-fallback.js';
 import { emotionFaces, wardrobe } from './wardrobe.js';
 import { BUILDS, type Build } from '/shared/items.js';
 import {
@@ -1349,7 +1350,8 @@ type Screen = Partial<GameScreen<unknown>>;
 let current: { key: string | null; inst: Screen | null } = { key: null, inst: null };
 
 // 📳 "your turn" / "hurry up" buzzes of the game screens
-const attention = createAttention(vibrate, serverNow);
+// (phones that can't vibrate – Firefox, iPhones – get a chime and a flash instead)
+const attention = createAttention(attentionBuzz(vibrate), serverNow);
 /** screen + key of the last game view: a new one clears the pending attention */
 let attentionScope: string | null = null;
 

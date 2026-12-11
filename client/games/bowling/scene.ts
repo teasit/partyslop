@@ -17,6 +17,7 @@ import {
   GUTTER,
   HEAD_PIN,
   LANE_HALF,
+  PIN_R,
   PINS,
   PIT,
   SIM_BALL,
@@ -56,44 +57,76 @@ function canvasTex(w: number, h: number, draw: (c: CanvasRenderingContext2D) => 
   return Texture.from(c);
 }
 
-/** A pin, 9×24 pixels (anchor bottom centre). */
+/** the pin texture's size in pixels (anchor bottom centre) */
+const PIN_W = 13;
+const PIN_TEX_H = 34;
+
+/**
+ * A pin as a little shaded solid of revolution: for each row its radius (the real pin's profile:
+ * head, neck, belly, base), for each pixel the normal of that round surface, lit from the top
+ * left like the ball – so it reads as a 3D pin, with the two red neck stripes curving around it.
+ */
 function pinTexture(): Texture {
-  return canvasTex(9, 24, (c) => {
-    const px = (x: number, y: number, w: number, h: number, col: string) => {
-      c.fillStyle = col;
-      c.fillRect(x, y, w, h);
-    };
-    const rows: [number, number][] = [
-      [3, 3],
-      [2, 5],
-      [2, 5],
-      [2, 5],
-      [3, 3],
-      [3, 3],
-      [3, 3],
-      [2, 5],
-      [1, 7],
-      [1, 7],
-      [0, 9],
-      [0, 9],
-      [0, 9],
-      [0, 9],
-      [0, 9],
-      [0, 9],
-      [0, 9],
-      [0, 9],
-      [1, 7],
-      [1, 7],
-      [1, 7],
-      [2, 5],
-      [2, 5],
-      [2, 5],
-    ];
-    rows.forEach(([x, w], y) => px(x, y, w, 1, '#f4f1ff'));
-    px(3, 5, 3, 1, '#ff3b4f');
-    px(3, 7, 3, 1, '#ff3b4f');
-    rows.forEach(([x], y) => px(x, y, 1, 1, '#b9b3d6'));
-    px(4, 1, 1, 2, '#ffffff');
+  // the profile from the top (0) to the bottom (1): radius as a share of the belly
+  const profile: [number, number][] = [
+    [0, 0.25],
+    [0.03, 0.42],
+    [0.1, 0.5],
+    [0.17, 0.44],
+    [0.27, 0.3],
+    [0.35, 0.32],
+    [0.48, 0.62],
+    [0.62, 0.95],
+    [0.68, 1],
+    [0.78, 0.94],
+    [0.92, 0.7],
+    [1, 0.56],
+  ];
+  const radius = (f: number) => {
+    for (let i = 1; i < profile.length; i++) {
+      const [f1, r1] = profile[i];
+      const [f0, r0] = profile[i - 1];
+      if (f <= f1) return r0 + ((r1 - r0) * (f - f0)) / (f1 - f0);
+    }
+    return profile[profile.length - 1][1];
+  };
+  return canvasTex(PIN_W, PIN_TEX_H, (c) => {
+    const img = c.createImageData(PIN_W, PIN_TEX_H);
+    const d = img.data;
+    const half = PIN_W / 2;
+    for (let y = 0; y < PIN_TEX_H; y++) {
+      const f = (y + 0.5) / PIN_TEX_H;
+      const r = radius(f) * half;
+      // the slope of the profile tilts the normal up (head) or down (belly → base)
+      const slope = (radius(f + 0.02) - radius(f - 0.02)) / 0.04;
+      for (let x = 0; x < PIN_W; x++) {
+        const u = (x + 0.5 - half) / r;
+        const i = (y * PIN_W + x) * 4;
+        if (Math.abs(u) > 1) continue;
+        const nx = u;
+        const nz = Math.sqrt(1 - u * u);
+        const ny = slope * 0.35 * nz;
+        const l = Math.hypot(nx, ny, nz);
+        // light from the top left, towards the camera
+        const lit = Math.max(0, (-0.5 * nx + 0.45 * ny + 0.74 * nz) / l);
+        let v = 0.42 + 0.58 * lit;
+        // the stripes go round the neck (they bend with the surface)
+        const stripe = [0.255, 0.33].some((s) => Math.abs(f - s - (1 - nz) * 0.012) < 0.022);
+        let rgb: [number, number, number] = stripe ? [255, 59, 79] : [246, 243, 255];
+        // a shiny spot
+        if (lit > 0.97) {
+          v = 1.12;
+          rgb = [255, 255, 255];
+        }
+        // the shadowed side turns cool lavender, the outline darker for a crisp silhouette
+        const edge = Math.abs(u) > 0.82 ? 0.72 : 1;
+        d[i] = Math.min(255, rgb[0] * v * edge * (stripe ? 1 : 0.92 + 0.08 * lit));
+        d[i + 1] = Math.min(255, rgb[1] * v * edge * (stripe ? 1 : 0.88 + 0.12 * lit));
+        d[i + 2] = Math.min(255, rgb[2] * v * edge);
+        d[i + 3] = 255;
+      }
+    }
+    c.putImageData(img, 0, 0);
   });
 }
 
@@ -228,10 +261,13 @@ export class BowlingStage {
   lane = new Container();
   fx = new Container();
   laneG = new Graphics();
+  shadowG = new Graphics();
   aimG = new Graphics();
   objects = new Container();
   pinTex!: Texture;
   pins: Sprite[] = [];
+  /** the neighbour lanes (ambient bowling, see SideLane) */
+  side: SideLane[] = [];
   ballSkin = new BallSkin();
   ball = new Sprite();
   bowlerSprite = new Sprite();
@@ -294,7 +330,7 @@ export class BowlingStage {
   }
 
   build() {
-    this.lane.addChild(this.laneG, this.objects, this.aimG);
+    this.lane.addChild(this.laneG, this.shadowG, this.objects, this.aimG);
     this.objects.sortableChildren = true;
     for (let i = 0; i < 10; i++) {
       const s = new Sprite(this.pinTex);
@@ -307,6 +343,16 @@ export class BowlingStage {
     this.bowlerSprite.anchor.set(0.5, 1);
     this.objects.addChild(this.ball, this.bowlerSprite);
     this.ballSkin.draw(0, 0);
+    // the neighbour lanes: somebody always bowls there
+    for (const k of [-2, -1, 1, 2]) {
+      const l = new SideLane(k * LANE_PITCH, this.t + 1 + Math.random() * 6);
+      for (const s of l.pins) {
+        s.texture = this.pinTex;
+        this.objects.addChild(s);
+      }
+      this.objects.addChild(l.ball);
+      this.side.push(l);
+    }
     this.app.stage.addChild(this.lane, this.fx);
   }
 
@@ -495,8 +541,10 @@ export class BowlingStage {
         ...PINS.flatMap(([x, y], i) => [x, y, this.standing[i] ? 0 : 1, 0]),
       ];
     }
+    for (const l of this.side) l.tick(dt, this.t);
     this.drawLane();
     this.drawPins(f);
+    this.drawSideBalls();
     this.drawBowler();
     this.drawBall(f, ballAt);
     this.drawAim();
@@ -678,25 +726,56 @@ export class BowlingStage {
   }
 
   drawPins(f: number[]) {
+    this.shadowG.clear();
     for (let i = 0; i < 10; i++) {
       const o = SIM_BALL + i * SIM_PIN;
-      const [px, py, tilt, dir] = [f[o], f[o + 1], f[o + 2], f[o + 3]];
-      const s = this.pins[i];
-      if (py > PIT + 0.4 || py - this.cam.y < 0.4) {
-        s.visible = false;
-        continue;
-      }
-      s.visible = true;
-      const [sx, sy, k] = this.proj(px, py, 0);
-      const scale = (0.38 * k) / 24;
-      s.position.set(sx, sy);
-      s.zIndex = -py;
-      // lying pins: turned to the side they fell to, foreshortened when they fell along the lane
-      const side = Math.sin(dir);
-      s.rotation =
-        tilt * (Math.PI / 2) * (side >= 0 ? 1 : -1) * Math.min(1, Math.abs(side) * 1.5 + 0.35);
-      s.scale.set(scale, scale * (1 - tilt * 0.55 * Math.abs(Math.cos(dir))));
-      s.tint = tilt > 0.99 ? 0xb8b0d8 : 0xffffff;
+      this.placePin(this.pins[i], f[o], f[o + 1], f[o + 2], f[o + 3]);
+    }
+    for (const l of this.side) {
+      l.pins.forEach((s, i) => {
+        if (l.gone[i]) s.visible = false;
+        else this.placePin(s, l.ox + PINS[i][0], PINS[i][1], l.tilt[i], l.dir[i], 0xd6cff0);
+      });
+    }
+  }
+
+  /** A pin sprite at x, y on the lane: standing, or lying (tilt 1) towards dir; its shadow. */
+  placePin(s: Sprite, px: number, py: number, tilt: number, dir: number, tint = 0xffffff) {
+    if (py > PIT + 0.4 || py - this.cam.y < 0.4) {
+      s.visible = false;
+      return;
+    }
+    const [sx, sy, k] = this.proj(px, py, 0);
+    // off screen (neighbour lanes)
+    if (sx < -20 || sx > W + 20) {
+      s.visible = false;
+      return;
+    }
+    s.visible = true;
+    const scale = (0.38 * k) / PIN_TEX_H;
+    s.position.set(sx, sy);
+    s.zIndex = -py;
+    // lying pins: turned to the side they fell to, foreshortened when they fell along the lane
+    const side = Math.sin(dir);
+    s.rotation =
+      tilt * (Math.PI / 2) * (side >= 0 ? 1 : -1) * Math.min(1, Math.abs(side) * 1.5 + 0.35);
+    s.scale.set(scale, scale * (1 - tilt * 0.55 * Math.abs(Math.cos(dir))));
+    s.tint = tilt > 0.99 ? 0xb8b0d8 : tint;
+    // the shadow on the deck (light from above, a bit to the right): an ellipse on the floor
+    if (tilt < 0.5 && k > 6) {
+      const R = PIN_R * 1.5;
+      const a = this.proj(px + 0.02 - R, py, 0);
+      const b = this.proj(px + 0.02 + R, py, 0);
+      const c = this.proj(px + 0.02, py - R * 0.6, 0);
+      const e = this.proj(px + 0.02, py + R * 0.6 + 0.04, 0);
+      this.shadowG
+        .ellipse(
+          (a[0] + b[0]) / 2,
+          (c[1] + e[1]) / 2,
+          (b[0] - a[0]) / 2,
+          Math.max(0.6, (c[1] - e[1]) / 2),
+        )
+        .fill({ color: 0x07021a, alpha: 0.45 });
     }
   }
 
@@ -757,6 +836,23 @@ export class BowlingStage {
 
   lastBall: [number, number] | null = null;
 
+  /** The balls on the neighbour lanes. */
+  drawSideBalls() {
+    for (const l of this.side) {
+      const b = l.ball;
+      const at = l.ballAt();
+      if (!at || at[1] - this.cam.y < 0.4) {
+        b.visible = false;
+        continue;
+      }
+      const [sx, sy, k] = this.proj(at[0], at[1], BALL_R + at[2]);
+      b.visible = sx > -20 && sx < W + 20;
+      b.position.set(sx, sy);
+      b.scale.set((BALL_R * 2 * k) / BallSkin.SIZE);
+      b.zIndex = -at[1] + 0.01;
+    }
+  }
+
   /** The aiming line: from the ball to the pins – dotted while aiming, solid red while swinging. */
   drawAim() {
     const g = this.aimG;
@@ -796,6 +892,140 @@ export class BowlingStage {
       s.scale.set(base * Math.min(1, (t - 0.18) / 0.18), base);
       if (t > 0.36) s.y = H - 4 - Math.abs(Math.sin((t - 0.36) * 5)) * 6;
     }
+  }
+}
+
+/**
+ * A neighbour lane with somebody bowling on it (just the ball – it comes from the foul line):
+ * a ball every few seconds, mostly into the pins, sometimes into the gutter; the pins it hits
+ * fall, the second ball goes at what is left, then the pinsetter puts up a new set.
+ */
+export class SideLane {
+  pins: Sprite[] = [];
+  tilt: number[] = Array(10).fill(0);
+  dir: number[] = Array(10).fill(0);
+  /** pins swept off the deck (after the first ball) */
+  gone: boolean[] = Array(10).fill(false);
+  /** when each knocked pin starts to fall, and to which side */
+  fallAt: (number | null)[] = Array(10).fill(null);
+  skin = new BallSkin();
+  ball = new Sprite();
+  roll: {
+    x0: number;
+    hook: number;
+    y: number;
+    speed: number;
+    gutter: number;
+    hit: boolean;
+  } | null = null;
+  ballNo = 0;
+  next: number;
+  sweepAt: number | null = null;
+  angle = 0;
+  now = 0;
+
+  ox: number;
+
+  constructor(ox: number, first: number) {
+    this.ox = ox;
+    this.next = first;
+    for (let i = 0; i < 10; i++) {
+      const s = new Sprite();
+      s.anchor.set(0.5, 1);
+      this.pins.push(s);
+    }
+    this.skin.setColor(
+      ['#3fd0ff', '#7dff6a', '#ffb13b', '#b66bff', '#ff5a5a'][Math.floor(Math.random() * 5)],
+    );
+    this.skin.draw(0, 0);
+    this.ball.texture = this.skin.texture;
+    this.ball.anchor.set(0.5);
+    this.ball.visible = false;
+  }
+
+  /** The ball's position on the lane (x, y, z), null when none rolls. */
+  ballAt(): [number, number, number] | null {
+    const r = this.roll;
+    if (!r || r.y > PIT + 0.2) return null;
+    const k = Math.max(0, r.y) / HEAD_PIN;
+    let x = r.x0 + r.hook * k * k;
+    if (r.gutter) x += (r.gutter * (LANE_HALF + GUTTER / 2) - x) * Math.min(1, k * 2.2);
+    return [this.ox + x, r.y, r.gutter && k > 0.3 ? -0.05 : 0];
+  }
+
+  tick(dt: number, now: number) {
+    this.now = now;
+    // falling pins
+    for (let i = 0; i < 10; i++) {
+      const at = this.fallAt[i];
+      if (at !== null && now >= at) this.tilt[i] = Math.min(1, this.tilt[i] + dt * 4.5);
+    }
+    const r = this.roll;
+    if (r) {
+      r.y += r.speed * dt;
+      this.angle += r.speed * dt * 1.6;
+      this.skin.draw(this.angle, r.hook * 0.6);
+      if (!r.hit && r.y >= HEAD_PIN - 0.1) {
+        r.hit = true;
+        this.knock(r);
+      }
+      if (r.y > PIT + 0.3) {
+        this.roll = null;
+        this.sweepAt = now + 1.6;
+      }
+    } else if (this.sweepAt !== null && now >= this.sweepAt) {
+      this.sweepAt = null;
+      const left = this.tilt.some((t, i) => !this.gone[i] && t === 0);
+      if (this.ballNo === 1 && left) {
+        // the fallen pins are swept away, the second ball goes at the rest
+        for (let i = 0; i < 10; i++) if (this.tilt[i] > 0) this.gone[i] = true;
+        this.next = now + 1.2 + Math.random() * 1.5;
+      } else {
+        this.reset();
+        this.next = now + 3 + Math.random() * 7;
+      }
+    } else if (this.sweepAt === null && now >= this.next) this.launch();
+  }
+
+  launch() {
+    this.ballNo++;
+    const gutter = Math.random() < 0.08 ? (Math.random() < 0.5 ? -1 : 1) : 0;
+    this.roll = {
+      x0: (Math.random() - 0.5) * 0.5,
+      hook: (Math.random() - 0.5) * 0.45,
+      y: -0.2,
+      speed: 6 + Math.random() * 3,
+      gutter,
+      hit: false,
+    };
+    this.next = Infinity;
+  }
+
+  /** The ball reaches the pins: the ones near its line fall, more the straighter it hits. */
+  knock(r: NonNullable<SideLane['roll']>) {
+    if (r.gutter) return;
+    const bx = r.x0 + r.hook;
+    const standing = PINS.map((_, i) => i).filter((i) => !this.gone[i] && this.tilt[i] === 0);
+    // a strike now and then, otherwise the pins closest to the ball's line (with some luck)
+    const strike = this.ballNo === 1 && Math.abs(bx) < 0.12 && Math.random() < 0.45;
+    const score = (i: number) => Math.abs(PINS[i][0] - bx) + Math.random() * 0.35;
+    const order = standing.sort((a, b) => score(a) - score(b));
+    const n = strike
+      ? order.length
+      : Math.min(order.length, Math.round(order.length * (0.35 + Math.random() * 0.6)));
+    for (const i of order.slice(0, n)) {
+      const [px, py] = PINS[i];
+      this.fallAt[i] = this.now + (py - HEAD_PIN) * 0.25 + Math.random() * 0.12;
+      // away from the ball, mostly backwards
+      this.dir[i] = Math.atan2(px - bx + (Math.random() - 0.5) * 0.3, 0.6);
+    }
+  }
+
+  reset() {
+    this.ballNo = 0;
+    this.tilt.fill(0);
+    this.gone.fill(false);
+    this.fallAt.fill(null);
   }
 }
 
