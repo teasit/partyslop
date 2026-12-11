@@ -137,7 +137,11 @@ export function buildTerrain(seed: number): Int16Array {
   const r = rng(seed);
   const surf = new Int16Array(W);
   const base = H * (0.55 + r() * 0.12);
-  const waves = Array.from({ length: 4 }, (_, i) => ({ a: (40 - i * 8) * (0.5 + r()), f: (i + 1) * (0.6 + r() * 0.8), p: r() * Math.PI * 2 }));
+  const waves = Array.from({ length: 4 }, (_, i) => ({
+    a: (40 - i * 8) * (0.5 + r()),
+    f: (i + 1) * (0.6 + r() * 0.8),
+    p: r() * Math.PI * 2,
+  }));
   // a feature in the middle: 0 nothing, 1 mountain, 2 valley
   const feature = Math.floor(r() * 3);
   const fh = 40 + r() * 50;
@@ -165,10 +169,12 @@ export function placeTanks(surf: Int16Array, n: number, seed: number): number[] 
   for (const x of xs) {
     let sum = 0;
     let cnt = 0;
-    for (let k = -TANK_HALF - 2; k <= TANK_HALF + 2; k++) if (x + k >= 0 && x + k < W) (sum += surf[x + k], cnt++);
+    for (let k = -TANK_HALF - 2; k <= TANK_HALF + 2; k++)
+      if (x + k >= 0 && x + k < W) ((sum += surf[x + k]), cnt++);
     const y = sum / cnt;
     // level under the tank, blending into the slope around it (no step to get stuck on)
-    const flatR = TANK_HALF + 2, blend = 18;
+    const flatR = TANK_HALF + 2,
+      blend = 18;
     for (let k = -flatR - blend; k <= flatR + blend; k++) {
       if (x + k < 0 || x + k >= W) continue;
       const f = Math.min(1, Math.max(0, (flatR + blend - Math.abs(k)) / blend));
@@ -179,7 +185,8 @@ export function placeTanks(surf: Int16Array, n: number, seed: number): number[] 
 }
 
 /** The surface under column x (x may be fractional or off the field). */
-export const surfAt = (surf: ArrayLike<number>, x: number) => surf[Math.max(0, Math.min(W - 1, Math.floor(x)))];
+export const surfAt = (surf: ArrayLike<number>, x: number) =>
+  surf[Math.max(0, Math.min(W - 1, Math.floor(x)))];
 
 /** Where a tank at x stands: on the highest ground under its tracks. */
 export function tankY(surf: ArrayLike<number>, x: number): number {
@@ -192,12 +199,20 @@ export function tankY(surf: ArrayLike<number>, x: number): number {
  * An explosion: removes the ground inside the circle; the ground above it sinks in (height map).
  * Returns the first and last column that changed (or null).
  */
-export function carve(surf: Int16Array, cx: number, cy: number, r: number): [number, number] | null {
-  let lo = -1, hi = -1;
-  const x0 = Math.max(0, Math.ceil(cx - r)), x1 = Math.min(W - 1, Math.floor(cx + r));
+export function carve(
+  surf: Int16Array,
+  cx: number,
+  cy: number,
+  r: number,
+): [number, number] | null {
+  let lo = -1,
+    hi = -1;
+  const x0 = Math.max(0, Math.ceil(cx - r)),
+    x1 = Math.min(W - 1, Math.floor(cx + r));
   for (let x = x0; x <= x1; x++) {
     const dy = Math.sqrt(Math.max(0, r * r - (x + 0.5 - cx) ** 2));
-    const top = cy - dy, bot = cy + dy;
+    const top = cy - dy,
+      bot = cy + dy;
     const s = surf[x];
     const removed = Math.min(bot, FLOOR_Y) - Math.max(top, s);
     if (removed <= 0) continue;
@@ -212,12 +227,20 @@ export function carve(surf: Int16Array, cx: number, cy: number, r: number): [num
 }
 
 /** A clod of dirt: the part of the circle above the ground falls onto it and piles up. */
-export function addDirt(surf: Int16Array, cx: number, cy: number, r: number): [number, number] | null {
-  let lo = -1, hi = -1;
-  const x0 = Math.max(0, Math.ceil(cx - r)), x1 = Math.min(W - 1, Math.floor(cx + r));
+export function addDirt(
+  surf: Int16Array,
+  cx: number,
+  cy: number,
+  r: number,
+): [number, number] | null {
+  let lo = -1,
+    hi = -1;
+  const x0 = Math.max(0, Math.ceil(cx - r)),
+    x1 = Math.min(W - 1, Math.floor(cx + r));
   for (let x = x0; x <= x1; x++) {
     const dy = Math.sqrt(Math.max(0, r * r - (x + 0.5 - cx) ** 2));
-    const top = cy - dy, bot = cy + dy;
+    const top = cy - dy,
+      bot = cy + dy;
     const s = surf[x];
     const added = Math.min(bot, s) - top;
     if (added <= 0) continue;
@@ -232,7 +255,8 @@ export function addDirt(surf: Int16Array, cx: number, cy: number, r: number): [n
 }
 
 /** height map ⇄ string (one character per column, 48 + y) */
-export const encodeSurf = (s: ArrayLike<number>) => String.fromCharCode(...Array.from(s, (y) => 48 + Math.max(0, y)));
+export const encodeSurf = (s: ArrayLike<number>) =>
+  String.fromCharCode(...Array.from(s, (y) => 48 + Math.max(0, y)));
 export const decodeSurf = (str: string) => Int16Array.from(str, (ch) => ch.charCodeAt(0) - 48);
 
 // ------------------------------------------------------------------ aiming
@@ -258,7 +282,15 @@ export function launch(angle: number, power: number): [number, number] {
  * The flight of a plain shell: points every FRAME_MS until it hits the ground, leaves the field or
  * `maxMs` is over. `surf` null: no ground (the phone's aiming guide). Tanks are ignored.
  */
-export function trajectory(x: number, y: number, angle: number, power: number, wind: number, surf: ArrayLike<number> | null, maxMs = MAX_VOLLEY_MS): { pts: [number, number][]; end: [number, number]; hit: boolean } {
+export function trajectory(
+  x: number,
+  y: number,
+  angle: number,
+  power: number,
+  wind: number,
+  surf: ArrayLike<number> | null,
+  maxMs = MAX_VOLLEY_MS,
+): { pts: [number, number][]; end: [number, number]; hit: boolean } {
   let [vx, vy] = launch(angle, power);
   [x, y] = muzzle(x, y, angle);
   const pts: [number, number][] = [[x, y]];
@@ -294,7 +326,17 @@ export interface Shot {
 }
 
 export type VolleyEvent =
-  | { t: number; e: 'boom'; shot: number; pid: string; w: WeaponId | 'bomblet'; x: number; y: number; r: number; dirt?: boolean }
+  | {
+      t: number;
+      e: 'boom';
+      shot: number;
+      pid: string;
+      w: WeaponId | 'bomblet';
+      x: number;
+      y: number;
+      r: number;
+      dirt?: boolean;
+    }
   | { t: number; e: 'bounce'; x: number; y: number }
   | { t: number; e: 'hit'; pid: string; by: string; dmg: number; hp: number; direct: boolean }
   | { t: number; e: 'die'; pid: string; by: string }
@@ -368,7 +410,16 @@ export interface RoundResult {
 export type Phase = 'aim' | 'fire' | 'over';
 
 export type TanksHostView =
-  | { screen: 'intro'; key: string; endsAt: number; rounds: number; weapons: Special[]; crates: boolean; teams: boolean; wind: Wind }
+  | {
+      screen: 'intro';
+      key: string;
+      endsAt: number;
+      rounds: number;
+      weapons: Special[];
+      crates: boolean;
+      teams: boolean;
+      wind: Wind;
+    }
   | {
       screen: 'play';
       key: string;
@@ -395,7 +446,17 @@ export type TanksHostView =
       /** players not in this round (joined late) */
       watching: string[];
     }
-  | { screen: 'break'; key: string; round: number; rounds: number; endsAt: number; results: RoundResult[]; totals: Record<string, number>; next: 'round' | 'end'; teams: TeamInfo[] };
+  | {
+      screen: 'break';
+      key: string;
+      round: number;
+      rounds: number;
+      endsAt: number;
+      results: RoundResult[];
+      totals: Record<string, number>;
+      next: 'round' | 'end';
+      teams: TeamInfo[];
+    };
 
 export type TanksPlayerView =
   | { screen: 'intro'; key: string }
@@ -420,7 +481,17 @@ export type TanksPlayerView =
       winners: string[];
     }
   | { screen: 'watch'; key: string; round: number; rounds: number }
-  | { screen: 'break'; key: string; place: number; pts: number; dmg: number; kills: number; total: number; rank: number; next: 'round' | 'end' };
+  | {
+      screen: 'break';
+      key: string;
+      place: number;
+      pts: number;
+      dmg: number;
+      kills: number;
+      total: number;
+      rank: number;
+      next: 'round' | 'end';
+    };
 
 export type TanksMsg =
   | { a: 'aim'; angle: number; power: number }
@@ -436,7 +507,15 @@ export type TanksHostEvent =
 export type TanksPlayerEvent =
   | { e: 'aim'; t: AimRow[] }
   /** after the volley: what my shot did and what I got */
-  | { e: 'result'; dealt: number; taken: number; kills: string[]; died: boolean; by: string | null; gifts: Gift[] };
+  | {
+      e: 'result';
+      dealt: number;
+      taken: number;
+      kills: string[];
+      died: boolean;
+      by: string | null;
+      gifts: Gift[];
+    };
 
 export type TanksTypes = {
   host: TanksHostView;

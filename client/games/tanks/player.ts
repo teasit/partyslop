@@ -2,9 +2,21 @@ import { h, clear } from '/js/common/dom.js';
 import { useCss, screenRouter, playerIntro } from '/js/common/ui.js';
 import { padSession } from '/js/common/controller/index.js';
 import {
-  clampAngle, clampPower, decodeSurf, trajectory, tankY,
-  FUEL, H, MAX_HP, PIVOT_Y, W, WEAPONS,
-  type TanksPlayerEvent, type TanksPlayerView, type TanksTypes, type WeaponId,
+  clampAngle,
+  clampPower,
+  decodeSurf,
+  trajectory,
+  tankY,
+  FUEL,
+  H,
+  MAX_HP,
+  PIVOT_Y,
+  W,
+  WEAPONS,
+  type TanksPlayerEvent,
+  type TanksPlayerView,
+  type TanksTypes,
+  type WeaponId,
 } from '/shared/games/tanks.js';
 import { PALETTES } from './scene.js';
 import { WEAPON_ICON, windEl } from './host.js';
@@ -26,7 +38,12 @@ const DRAG_FULL = 0.42;
  * distance = power), − / + for the fine tuning, the weapons, two buttons to drive and FIRE.
  */
 export function mount(root: HTMLElement, api: Api) {
-  return screenRouter<View, Api, TanksPlayerEvent>(root, api, { intro, play, watch, break: breakScreen }, { cls: 'tanks-p' });
+  return screenRouter<View, Api, TanksPlayerEvent>(
+    root,
+    api,
+    { intro, play, watch, break: breakScreen },
+    { cls: 'tanks-p' },
+  );
 }
 
 function intro(root: HTMLElement, _d: V<'intro'>, api: Api) {
@@ -44,19 +61,23 @@ function holdBtn(label: string | Node, cls: string, fn: () => void): HTMLButtonE
     if (rep) clearInterval(rep);
     delay = rep = null;
   };
-  const b = h(`button.tk-hold${cls ? `.${cls}` : ''}`, {
-    onpointerdown: (e: PointerEvent) => {
-      e.preventDefault();
-      if (b.disabled) return;
-      fn();
-      stop();
-      delay = setTimeout(() => (rep = setInterval(fn, 60)), 350);
+  const b = h(
+    `button.tk-hold${cls ? `.${cls}` : ''}`,
+    {
+      onpointerdown: (e: PointerEvent) => {
+        e.preventDefault();
+        if (b.disabled) return;
+        fn();
+        stop();
+        delay = setTimeout(() => (rep = setInterval(fn, 60)), 350);
+      },
+      onpointerup: stop,
+      onpointercancel: stop,
+      onpointerleave: stop,
+      oncontextmenu: (e: Event) => e.preventDefault(),
     },
-    onpointerup: stop,
-    onpointercancel: stop,
-    onpointerleave: stop,
-    oncontextmenu: (e: Event) => e.preventDefault(),
-  }, label);
+    label,
+  );
   return b;
 }
 
@@ -99,35 +120,57 @@ function play(root: HTMLElement, d: V<'play'>, api: Api) {
   const pMinus = holdBtn('−', '', () => changePower(-1));
   const pPlus = holdBtn('+', '', () => changePower(1));
   const driveBtn = (dir: number, label: string) => {
-    const b = h('button.tk-drive', {
-      onpointerdown: (e: PointerEvent) => {
-        e.preventDefault();
-        if (b.disabled) return;
-        drive(dir);
+    const b = h(
+      'button.tk-drive',
+      {
+        onpointerdown: (e: PointerEvent) => {
+          e.preventDefault();
+          if (b.disabled) return;
+          drive(dir);
+        },
+        onpointerup: () => drive(0),
+        onpointercancel: () => drive(0),
+        onpointerleave: () => driveDir === dir && drive(0),
+        oncontextmenu: (e: Event) => e.preventDefault(),
       },
-      onpointerup: () => drive(0),
-      onpointercancel: () => drive(0),
-      onpointerleave: () => driveDir === dir && drive(0),
-      oncontextmenu: (e: Event) => e.preventDefault(),
-    }, label);
+      label,
+    );
     return b;
   };
   const left = driveBtn(-1, '◀');
   const right = driveBtn(1, '▶');
   const fireBtn = h('button.btn.tk-fire', { onclick: () => fire() }, t('tanks.player.fire'));
 
-  const pad = h('div.tk-pad',
+  const pad = h(
+    'div.tk-pad',
     h('div.tk-phud', turnChip, clock, windBox, hpBox),
-    h('div.tk-pmain',
+    h(
+      'div.tk-pmain',
       h('div.tk-mapbox', map, hint),
-      h('div.tk-controls',
+      h(
+        'div.tk-controls',
         h('div.tk-row', h('span.tk-lbl', t('tanks.player.angle')), aMinus, angleVal, aPlus),
-        h('div.tk-row', h('span.tk-lbl', t('tanks.player.power')), pMinus, h('div.tk-power', powerFill, powerVal), pPlus),
+        h(
+          'div.tk-row',
+          h('span.tk-lbl', t('tanks.player.power')),
+          pMinus,
+          h('div.tk-power', powerFill, powerVal),
+          pPlus,
+        ),
         weaponsBox,
-        h('div.tk-row.tk-drive-row', left, h('div.tk-fuel', h('span.tk-fuel-lbl', `⛽ ${t('tanks.player.fuel')}`), fuelFill), right),
-        fireBtn)),
-    status, toast,
-    ...(matchMedia('(pointer: fine)').matches ? [h('div.tk-keys', t('tanks.player.keys'))] : []));
+        h(
+          'div.tk-row.tk-drive-row',
+          left,
+          h('div.tk-fuel', h('span.tk-fuel-lbl', `⛽ ${t('tanks.player.fuel')}`), fuelFill),
+          right,
+        ),
+        fireBtn,
+      ),
+    ),
+    status,
+    toast,
+    ...(matchMedia('(pointer: fine)').matches ? [h('div.tk-keys', t('tanks.player.keys'))] : []),
+  );
   root.append(pad);
   const release = padSession(pad, { landscape: false });
 
@@ -141,7 +184,8 @@ function play(root: HTMLElement, d: V<'play'>, api: Api) {
   const canAct = () => cur.phase === 'aim' && !!me()?.alive && !me()?.ready;
   function setAim(a: number, p: number) {
     if (!canAct()) return;
-    const na = clampAngle(a), np = clampPower(p);
+    const na = clampAngle(a),
+      np = clampPower(p);
     if (na === angle && np === power) return;
     angle = na;
     power = np;
@@ -178,19 +222,25 @@ function play(root: HTMLElement, d: V<'play'>, api: Api) {
   // ---- drawing
   const drawAim = () => {
     // as elevation and facing: 45° ▶ / ◀ 30°
-    angleVal.textContent = angle === 90 ? '90°' : angle > 90 ? `◀ ${180 - angle}°` : `${angle}° ▶`;
+    angleVal.textContent =
+      angle === 90 ? '90°' : angle > 90 ? `◀ ${180 - angle}°` : `${angle}° ▶`;
     powerVal.textContent = String(power);
     powerFill.style.width = `${power}%`;
   };
 
   const drawWeapons = () => {
-    clear(weaponsBox).append(...WEAPONS.filter((w) => w === 'shell' || cur.ammo[w] !== 0 || weapon === w).map((w) => {
-      const n = cur.ammo[w];
-      return h(`button.tk-weapon${weapon === w ? '.on' : ''}`, { onclick: () => pickWeapon(w), disabled: n === 0 || !canAct() },
-        api.emojiImg(WEAPON_ICON[w], 26),
-        h('span.tk-wname', t(`tanks.weapon.${w}`)),
-        h('span.tk-wcount', n < 0 ? '∞' : `×${n}`));
-    }));
+    clear(weaponsBox).append(
+      ...WEAPONS.filter((w) => w === 'shell' || cur.ammo[w] !== 0 || weapon === w).map((w) => {
+        const n = cur.ammo[w];
+        return h(
+          `button.tk-weapon${weapon === w ? '.on' : ''}`,
+          { onclick: () => pickWeapon(w), disabled: n === 0 || !canAct() },
+          api.emojiImg(WEAPON_ICON[w], 26),
+          h('span.tk-wname', t(`tanks.weapon.${w}`)),
+          h('span.tk-wcount', n < 0 ? '∞' : `×${n}`),
+        );
+      }),
+    );
   };
 
   const drawMap = () => {
@@ -227,7 +277,8 @@ function play(root: HTMLElement, d: V<'play'>, api: Api) {
     }
     for (const tk of cur.tanks) {
       const p = api.player(tk.pid);
-      const x = tk.x * s, y = tk.y * s;
+      const x = tk.x * s,
+        y = tk.y * s;
       const isMe = tk.pid === cur.me;
       if (tk.alive) {
         const a = ((isMe ? angle : tk.angle) * Math.PI) / 180;
@@ -262,13 +313,23 @@ function play(root: HTMLElement, d: V<'play'>, api: Api) {
     turnChip.textContent = t('tanks.player.turn', { n: cur.turn, total: cur.maxTurns });
     clear(windBox).append(windEl(api, cur.wind));
     const hp = mine ? Math.max(0, mine.hp) : 0;
-    clear(hpBox).append(h('span', '❤'), h('span.tk-php-bar', h(`span.tk-php-fill.${hp > 50 ? 'ok' : hp > 25 ? 'mid' : 'low'}`, { style: { width: `${(hp / MAX_HP) * 100}%` } })), h('b', String(hp)));
+    clear(hpBox).append(
+      h('span', '❤'),
+      h(
+        'span.tk-php-bar',
+        h(`span.tk-php-fill.${hp > 50 ? 'ok' : hp > 25 ? 'mid' : 'low'}`, {
+          style: { width: `${(hp / MAX_HP) * 100}%` },
+        }),
+      ),
+      h('b', String(hp)),
+    );
     hpBox.style.setProperty('--tc', cur.team?.color || 'transparent');
     const act = canAct();
     for (const b of [aMinus, aPlus, pMinus, pPlus, left, right, fireBtn]) b.disabled = !act;
     if (fuelLeft() <= 0) left.disabled = right.disabled = true;
     pad.classList.toggle('locked', !act);
-    fireBtn.textContent = ready && cur.phase === 'aim' ? `✔ ${t('tanks.player.locked')}` : t('tanks.player.fire');
+    fireBtn.textContent =
+      ready && cur.phase === 'aim' ? `✔ ${t('tanks.player.locked')}` : t('tanks.player.fire');
     fireBtn.classList.toggle('done', ready && cur.phase === 'aim');
     let msg = '';
     let cls = '';
@@ -319,7 +380,8 @@ function play(root: HTMLElement, d: V<'play'>, api: Api) {
     const r = map.getBoundingClientRect();
     const fx = ((e.clientX - r.left) / r.width) * W;
     const fy = ((e.clientY - r.top) / r.height) * H;
-    const dx = fx - mine.x, dy = mine.y - PIVOT_Y - fy;
+    const dx = fx - mine.x,
+      dy = mine.y - PIVOT_Y - fy;
     let a = (Math.atan2(dy, dx) * 180) / Math.PI;
     if (dy < 0) a = dx >= 0 ? 0 : 180;
     const p = (Math.hypot(dx, Math.max(0, dy)) / (W * DRAG_FULL)) * 100;
@@ -388,7 +450,7 @@ function play(root: HTMLElement, d: V<'play'>, api: Api) {
     onEvent(e: TanksPlayerEvent) {
       if (e.e === 'aim') {
         // everybody's position and barrel (and how far I drove)
-        e.t.forEach(([x10, a, ], i: number) => {
+        e.t.forEach(([x10, a], i: number) => {
           const tk = cur.tanks[i];
           if (!tk || !tk.alive) return;
           const x = x10 / 10;
@@ -407,7 +469,14 @@ function play(root: HTMLElement, d: V<'play'>, api: Api) {
       if (e.dealt) lines.push(t('tanks.player.dealt', { n: e.dealt }));
       if (e.taken) lines.push(t('tanks.player.taken', { n: e.taken }));
       for (const g of e.gifts) lines.push(t('tanks.player.gift', { name: t(`tanks.weapon.${g}`) }));
-      if (e.died) lines.push(e.by === cur.me ? t('tanks.player.destroyedSelf') : e.by ? t('tanks.player.destroyedBy', { name: api.player(e.by).name }) : t('tanks.player.destroyed'));
+      if (e.died)
+        lines.push(
+          e.by === cur.me
+            ? t('tanks.player.destroyedSelf')
+            : e.by
+              ? t('tanks.player.destroyedBy', { name: api.player(e.by).name })
+              : t('tanks.player.destroyed'),
+        );
       if (!lines.length) lines.push(t('tanks.player.miss'));
       if (e.died) vibrate([220, 80, 220]);
       else if (e.kills.length) vibrate([40, 40, 40, 40, 120]);
@@ -428,18 +497,27 @@ function play(root: HTMLElement, d: V<'play'>, api: Api) {
 }
 
 function watch(root: HTMLElement, _d: V<'watch'>, api: Api) {
-  root.append(h('div.p-center.tk-pwatch', api.emojiImg('📺', 72), h('div.qp-big', api.t('tanks.player.watchLate'))));
+  root.append(
+    h(
+      'div.p-center.tk-pwatch',
+      api.emojiImg('📺', 72),
+      h('div.qp-big', api.t('tanks.player.watchLate')),
+    ),
+  );
   return {};
 }
 
 function breakScreen(root: HTMLElement, d: V<'break'>, api: Api) {
   const { t } = api;
-  root.append(h('div.p-center.tk-pbreak',
-    h('div.qp-big', d.place === 1 ? '🏆' : t('tanks.player.place', { n: d.place })),
-    h('div.big.tk-ppts', t('tanks.player.pts', { n: d.pts })),
-    h('div', t('tanks.player.stats', { dmg: d.dmg, kills: d.kills })),
-    h('div.muted', t('tanks.player.total', { n: d.total, rank: d.rank })),
-    d.next === 'end' ? h('div.muted', t('tanks.player.end')) : null));
+  root.append(
+    h(
+      'div.p-center.tk-pbreak',
+      h('div.qp-big', d.place === 1 ? '🏆' : t('tanks.player.place', { n: d.place })),
+      h('div.big.tk-ppts', t('tanks.player.pts', { n: d.pts })),
+      h('div', t('tanks.player.stats', { dmg: d.dmg, kills: d.kills })),
+      h('div.muted', t('tanks.player.total', { n: d.total, rank: d.rank })),
+      d.next === 'end' ? h('div.muted', t('tanks.player.end')) : null,
+    ),
+  );
   return {};
 }
-
