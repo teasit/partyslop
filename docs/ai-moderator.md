@@ -56,7 +56,7 @@ same settings and _Probe-Spruch_ – also while a game runs. Other VIPs in the l
   **[Wer bin ich?](games/wer-bin-ich.md)**, singers and results in **[Karaoke](games/karaoke.md)**,
   showdowns, wins and busted players in **[Quiz Poker](games/quiz-poker.md)**, the Dummkopf in
   **[Dummkopf](games/dummkopf.md)**, mills and the end of a board in **[Mühle](games/muehle.md)**,
-  lucky pairs, streaks and forgotten cards in **[Pärchenjagd](games/paerchenjagd.md)**. Bowling and
+  knock-outs and players coming home in **[Rauswurf!](games/rauswurf.md)**, lucky pairs, streaks and forgotten cards in **[Pärchenjagd](games/paerchenjagd.md)**. Bowling and
   Schnappschuss Spektakel only get the welcome and the podium.
 - Every game gets a welcome and a comment at the podium. How chatty it is depends on the game
   (a lot for Kritzeln and the quizzes, little for card and board games).

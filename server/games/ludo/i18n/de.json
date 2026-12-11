@@ -1,0 +1,77 @@
+{
+  "name": "Rauswurf!",
+  "tagline": "Würfeln, laufen, rauswerfen – das klassische Laufspiel",
+  "settings": {
+    "turnTime": "Zeit zum Würfeln / Ziehen",
+    "mustCapture": "Schlagzwang",
+    "until": "Spielende pro Tisch",
+    "tablesInfo": "Bis zu {n} Spieler an einem Brett. Ab fünf Spielern (bis {max}) laufen zwei Bretter gleichzeitig, die Plätze werden ausgelost."
+  },
+  "until": {
+    "first": "Erster im Ziel gewinnt",
+    "all": "Ausspielen, bis alle Plätze feststehen"
+  },
+  "intro": {
+    "rule1": "Jeder hat 4 Figuren im Haus. Mit einer 6 kommt eine Figur aufs Startfeld – und nach jeder 6 darfst du nochmal würfeln.",
+    "rule2": "Ziehe deine Figuren im Uhrzeigersinn einmal ums Brett und dann in deine Zielfelder.",
+    "rule3": "Landest du auf einer fremden Figur, fliegt sie raus – zurück ins Haus! Eigene Figuren blockieren.",
+    "rule4": "Ins Ziel nur mit passender Augenzahl, ohne eigene Figuren zu überspringen. Ohne Figur auf dem Feld hast du drei Versuche für eine 6.",
+    "mustCapture": "Schlagzwang: Wer rauswerfen kann, muss rauswerfen!",
+    "tables": "Die Tische",
+    "table": "Tisch {n}"
+  },
+  "color": {
+    "0": "Rot",
+    "1": "Blau",
+    "2": "Grün",
+    "3": "Gelb"
+  },
+  "phase": {
+    "roll": "würfelt",
+    "move": "zieht",
+    "wait": "…",
+    "tries": "({n} Versuche)"
+  },
+  "pass": "kann nicht ziehen",
+  "home": "{n}/{max} im Ziel",
+  "place": "{n}. Platz",
+  "running": "{n} von {total} Tischen spielen noch",
+  "allDone": "Alle Tische sind entschieden!",
+  "tableOver": "Tisch entschieden",
+  "label": {
+    "place": "{n}. am Tisch",
+    "pieces": "{n}/{max} Figuren im Ziel"
+  },
+  "player": {
+    "you": "Du spielst {color}",
+    "table": "Tisch {n} von {total}",
+    "roll": "Würfeln!",
+    "tries": "Noch {n} Versuche für eine 6",
+    "choose": "Du hast eine {n} – tippe die Figur an, die ziehen soll.",
+    "auto": "Nur ein Zug möglich – geht gleich von allein.",
+    "wait": "{name} ist dran …",
+    "pass": "Kein Zug möglich.",
+    "done": "Alle Figuren im Ziel! 🎉 {place}. Platz",
+    "over": "Dieser Tisch ist entschieden.",
+    "waitOthers": "Warte, bis der andere Tisch fertig ist.",
+    "errors": {
+      "not_your_turn": "Du bist nicht dran.",
+      "must_move": "Erst ziehen!",
+      "must_roll": "Erst würfeln!",
+      "illegal": "Diese Figur kann nicht ziehen.",
+      "over": "Der Tisch ist schon entschieden."
+    }
+  },
+  "stats": {
+    "played": "Rauswurf gespielt",
+    "won": "Rauswurf gewonnen",
+    "captures": "Figuren rausgeworfen",
+    "sixes": "Sechsen gewürfelt"
+  },
+  "ach": {
+    "triple_six": { "name": "Glückspilz", "desc": "Drei Sechsen hintereinander gewürfelt." },
+    "hunter": { "name": "Rausschmeißer", "desc": "In einer Partie drei Figuren rausgeworfen." },
+    "revenge": { "name": "Rache ist süß", "desc": "Genau den rausgeworfen, der dich zuletzt rausgeworfen hat." },
+    "untouchable": { "name": "Unantastbar", "desc": "Als Erster im Ziel, ohne ein einziges Mal rausgeworfen worden zu sein." }
+  }
+}

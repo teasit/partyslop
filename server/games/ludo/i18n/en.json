@@ -1,0 +1,77 @@
+{
+  "name": "Knock Out!",
+  "tagline": "Roll, run, knock them out – the classic race game",
+  "settings": {
+    "turnTime": "Time to roll / move",
+    "mustCapture": "Capturing is mandatory",
+    "until": "End of a table",
+    "tablesInfo": "Up to {n} players share a board. From five players (up to {max}) two boards run at the same time; seats are drawn."
+  },
+  "until": {
+    "first": "First one home wins",
+    "all": "Play on until every place is decided"
+  },
+  "intro": {
+    "rule1": "Everyone has 4 pieces in their house. A 6 brings one onto your start field – and after every 6 you roll again.",
+    "rule2": "Move your pieces clockwise once around the board and then into your goal fields.",
+    "rule3": "Land on someone else's piece and it's knocked out – back to its house! Your own pieces block.",
+    "rule4": "Into the goal only with the exact count, without jumping over your own pieces. With no piece on the board you get three tries to roll a 6.",
+    "mustCapture": "Mandatory capture: if you can knock someone out, you must!",
+    "tables": "The tables",
+    "table": "Table {n}"
+  },
+  "color": {
+    "0": "Red",
+    "1": "Blue",
+    "2": "Green",
+    "3": "Yellow"
+  },
+  "phase": {
+    "roll": "rolls",
+    "move": "moves",
+    "wait": "…",
+    "tries": "({n} tries)"
+  },
+  "pass": "can't move",
+  "home": "{n}/{max} home",
+  "place": "{n}. place",
+  "running": "{n} of {total} tables still playing",
+  "allDone": "All tables are decided!",
+  "tableOver": "Table decided",
+  "label": {
+    "place": "{n}. at the table",
+    "pieces": "{n}/{max} pieces home"
+  },
+  "player": {
+    "you": "You play {color}",
+    "table": "Table {n} of {total}",
+    "roll": "Roll!",
+    "tries": "{n} tries left for a 6",
+    "choose": "You rolled a {n} – tap the piece that should move.",
+    "auto": "Only one move possible – it happens by itself.",
+    "wait": "{name}'s turn …",
+    "pass": "No move possible.",
+    "done": "All pieces home! 🎉 {place}. place",
+    "over": "This table is decided.",
+    "waitOthers": "Wait until the other table is done.",
+    "errors": {
+      "not_your_turn": "It's not your turn.",
+      "must_move": "Move first!",
+      "must_roll": "Roll first!",
+      "illegal": "This piece can't move.",
+      "over": "This table is already decided."
+    }
+  },
+  "stats": {
+    "played": "Knock Out! played",
+    "won": "Knock Out! won",
+    "captures": "Pieces knocked out",
+    "sixes": "Sixes rolled"
+  },
+  "ach": {
+    "triple_six": { "name": "Lucky Streak", "desc": "Rolled three sixes in a row." },
+    "hunter": { "name": "Bouncer", "desc": "Knocked out three pieces in one game." },
+    "revenge": { "name": "Sweet Revenge", "desc": "Knocked out exactly the player who last knocked you out." },
+    "untouchable": { "name": "Untouchable", "desc": "First one home without being knocked out even once." }
+  }
+}
