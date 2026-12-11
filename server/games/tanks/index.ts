@@ -3,9 +3,43 @@ import { shuffle } from '../../util.ts';
 import { simulate, crateGift, type Fire, type SimCrate, type SimTank } from './sim.ts';
 import { tanksBot } from './bot.ts';
 import {
-  buildTerrain, clampAngle, clampPower, encodeSurf, placeTanks, rng, startAmmo, surfAt, tankY,
-  A_DRIVING, A_READY, DRIVE_SPEED, FUEL, MAX_CLIMB, MAX_HP, PTS_KILL, PTS_WIN, SPECIALS, TANK_HALF, THEMES, W, WEAPONS, WIND_MAX,
-  type AimRow, type CrateInfo, type Gift, type Phase, type RoundResult, type Special, type TankInfo, type TanksMsg, type TanksSettings, type TanksTypes, type TeamInfo, type Theme, type Volley, type WeaponId,
+  buildTerrain,
+  clampAngle,
+  clampPower,
+  encodeSurf,
+  placeTanks,
+  rng,
+  startAmmo,
+  surfAt,
+  tankY,
+  A_DRIVING,
+  A_READY,
+  DRIVE_SPEED,
+  FUEL,
+  MAX_CLIMB,
+  MAX_HP,
+  PTS_KILL,
+  PTS_WIN,
+  SPECIALS,
+  TANK_HALF,
+  THEMES,
+  W,
+  WEAPONS,
+  WIND_MAX,
+  type AimRow,
+  type CrateInfo,
+  type Gift,
+  type Phase,
+  type RoundResult,
+  type Special,
+  type TankInfo,
+  type TanksMsg,
+  type TanksSettings,
+  type TanksTypes,
+  type TeamInfo,
+  type Theme,
+  type Volley,
+  type WeaponId,
 } from '../../../shared/games/tanks.ts';
 import type { GameDef } from '../../types.ts';
 import type { Team } from '../../../shared/protocol.ts';
@@ -88,8 +122,14 @@ class Tanks extends RoundGame<TanksTypes, TanksSettings> {
   override start() {
     this.phase = 'intro';
     this.ctx.host({
-      screen: 'intro', key: 'intro', endsAt: Date.now() + INTRO_MS, rounds: this.s.rounds, weapons: this.s.weapons, crates: this.s.crates,
-      teams: this.teamList.length > 0, wind: this.s.wind,
+      screen: 'intro',
+      key: 'intro',
+      endsAt: Date.now() + INTRO_MS,
+      rounds: this.s.rounds,
+      weapons: this.s.weapons,
+      crates: this.s.crates,
+      teams: this.teamList.length > 0,
+      wind: this.s.wind,
     });
     this.ctx.allPlayers(() => ({ screen: 'intro', key: 'intro' }));
     this.after(INTRO_MS, () => this.startRound());
@@ -104,10 +144,13 @@ class Tanks extends RoundGame<TanksTypes, TanksSettings> {
     const teams = new Set(pids.map((p) => this.ctx.teamOf(p)).filter((t) => t !== null));
     this.teamsOn = teams.size > 1;
     if (!this.teamsOn) return shuffle(pids);
-    const lists = shuffle(this.teamList.map((t) => shuffle(t.members.filter((m) => pids.includes(m)))));
+    const lists = shuffle(
+      this.teamList.map((t) => shuffle(t.members.filter((m) => pids.includes(m)))),
+    );
     const rest = shuffle(pids.filter((p) => !lists.some((l) => l.includes(p))));
     const out: string[] = [];
-    for (let i = 0; lists.some((l) => i < l.length); i++) for (const l of lists) if (i < l.length) out.push(l[i]);
+    for (let i = 0; lists.some((l) => i < l.length); i++)
+      for (const l of lists) if (i < l.length) out.push(l[i]);
     return [...out, ...rest];
   }
 
@@ -122,21 +165,39 @@ class Tanks extends RoundGame<TanksTypes, TanksSettings> {
     this.surf = buildTerrain(seed);
     const xs = placeTanks(this.surf, this.order.length, seed);
     this.theme = THEMES[Math.floor(this.r() * THEMES.length)];
-    this.tanks = new Map(this.order.map((pid, i) => {
-      const x = xs[i];
-      const t: Tank = {
-        pid, x, y: tankY(this.surf, x), hp: MAX_HP, alive: true, team: this.teamOf(pid), ammo: startAmmo(this.s.weapons),
-        angle: x < W / 2 ? 50 : 130, power: 60, weapon: 'shell', ready: false, fuel: FUEL, drive: 0, dmg: 0, kills: 0, outOrder: 0,
-      };
-      return [pid, t];
-    }));
+    this.tanks = new Map(
+      this.order.map((pid, i) => {
+        const x = xs[i];
+        const t: Tank = {
+          pid,
+          x,
+          y: tankY(this.surf, x),
+          hp: MAX_HP,
+          alive: true,
+          team: this.teamOf(pid),
+          ammo: startAmmo(this.s.weapons),
+          angle: x < W / 2 ? 50 : 130,
+          power: 60,
+          weapon: 'shell',
+          ready: false,
+          fuel: FUEL,
+          drive: 0,
+          dmg: 0,
+          kills: 0,
+          outOrder: 0,
+        };
+        return [pid, t];
+      }),
+    );
     const max = WIND_MAX[this.s.wind];
     this.wind = Math.round((this.r() * 2 - 1) * max * 0.6);
     this.crates = [];
     this.turn = 0;
     this.winners = [];
     this.ctx.moderate({
-      kind: 'round', weight: 0.25, stale: () => this.turn > 1 || this.phase !== 'aim',
+      kind: 'round',
+      weight: 0.25,
+      stale: () => this.turn > 1 || this.phase !== 'aim',
       what: `Runde ${this.round} von ${this.s.rounds}: ein neues Schlachtfeld, alle Panzer voll repariert.`,
       facts: { reihenfolge: this.order.map((p) => this.pname(p)) },
     });
@@ -147,7 +208,8 @@ class Tanks extends RoundGame<TanksTypes, TanksSettings> {
     this.turn++;
     // the wind drifts from turn to turn
     const max = WIND_MAX[this.s.wind];
-    if (this.turn > 1 && max) this.wind = Math.max(-max, Math.min(max, this.wind + Math.round((this.r() * 2 - 1) * 3)));
+    if (this.turn > 1 && max)
+      this.wind = Math.max(-max, Math.min(max, this.wind + Math.round((this.r() * 2 - 1) * 3)));
     if (this.s.crates && this.turn % 2 === 0 && this.crates.length < 2) this.dropCrate();
     for (const t of this.tanks.values()) {
       t.ready = false;
@@ -166,7 +228,11 @@ class Tanks extends RoundGame<TanksTypes, TanksSettings> {
   dropCrate() {
     for (let tries = 0; tries < 20; tries++) {
       const x = Math.round(30 + this.r() * (W - 60));
-      if ([...this.tanks.values()].some((t) => Math.abs(t.x - x) < 24) || this.crates.some((c) => Math.abs(c.x - x) < 30)) continue;
+      if (
+        [...this.tanks.values()].some((t) => Math.abs(t.x - x) < 24) ||
+        this.crates.some((c) => Math.abs(c.x - x) < 30)
+      )
+        continue;
       this.crates.push({ id: ++this.crateId, x, y: surfAt(this.surf, x) });
       return;
     }
@@ -208,7 +274,11 @@ class Tanks extends RoundGame<TanksTypes, TanksSettings> {
   aimRows(): AimRow[] {
     return this.order.map((pid) => {
       const t = this.tanks.get(pid)!;
-      return [Math.round(t.x * 10), t.angle, (t.ready ? A_READY : 0) | (t.drive && t.fuel > 0 && !t.ready ? A_DRIVING : 0)];
+      return [
+        Math.round(t.x * 10),
+        t.angle,
+        (t.ready ? A_READY : 0) | (t.drive && t.fuel > 0 && !t.ready ? A_DRIVING : 0),
+      ];
     });
   }
 
@@ -247,7 +317,10 @@ class Tanks extends RoundGame<TanksTypes, TanksSettings> {
     }
     const tanks = [...this.tanks.values()];
     const before = new Map(tanks.map((t) => [t.pid, { hp: t.hp, alive: t.alive }]));
-    const { volley, booms } = simulate(this.surf, tanks, this.crates, this.wind, fires, { id: ++this.volleyId, gift: () => crateGift(this.s.weapons, this.r) });
+    const { volley, booms } = simulate(this.surf, tanks, this.crates, this.wind, fires, {
+      id: ++this.volleyId,
+      gift: () => crateGift(this.s.weapons, this.r),
+    });
     this.volley = volley;
     const now = Date.now();
     this.fireAt = now + FIRE_LEAD_MS;
@@ -273,7 +346,10 @@ class Tanks extends RoundGame<TanksTypes, TanksSettings> {
       for (const pid of b.kills) {
         by.set(pid, b.pid);
         const victim = this.tanks.get(pid);
-        if (victim) victim.outOrder = this.turn * 100_000 + (volley.events.find((e) => e.e === 'die' && e.pid === pid)?.t ?? 0);
+        if (victim)
+          victim.outOrder =
+            this.turn * 100_000 +
+            (volley.events.find((e) => e.e === 'die' && e.pid === pid)?.t ?? 0);
         if (pid === b.pid) {
           this.ctx.unlock(pid, 'oops');
           continue;
@@ -282,17 +358,23 @@ class Tanks extends RoundGame<TanksTypes, TanksSettings> {
         shooter.kills++;
         killed.set(b.pid, [...(killed.get(b.pid) || []), pid]);
         this.ctx.stat(b.pid, 'kills');
-        const far = Math.abs(b.x - (this.preTanks.find((t) => t.pid === b.pid)?.x ?? b.x)) >= LONGSHOT;
+        const far =
+          Math.abs(b.x - (this.preTanks.find((t) => t.pid === b.pid)?.x ?? b.x)) >= LONGSHOT;
         if (far) this.ctx.unlock(b.pid, 'longshot');
         this.ctx.moderate({
-          kind: 'kill', weight: far ? 0.45 : 0.2, stale: () => Date.now() > this.fireAt + volley.dur + 4000,
-          what: far ? 'Ein Panzer wurde quer über das ganze Schlachtfeld abgeschossen.' : 'Ein Panzer wurde zerstört.',
+          kind: 'kill',
+          weight: far ? 0.45 : 0.2,
+          stale: () => Date.now() > this.fireAt + volley.dur + 4000,
+          what: far
+            ? 'Ein Panzer wurde quer über das ganze Schlachtfeld abgeschossen.'
+            : 'Ein Panzer wurde zerstört.',
           facts: { schuetze: this.pname(b.pid), opfer: this.pname(pid) },
         });
       }
     }
     const gifts = new Map<string, Gift[]>();
-    for (const e of volley.events) if (e.e === 'crate') gifts.set(e.pid, [...(gifts.get(e.pid) || []), e.gift]);
+    for (const e of volley.events)
+      if (e.e === 'crate') gifts.set(e.pid, [...(gifts.get(e.pid) || []), e.gift]);
 
     this.broadcast(shownScores);
     this.after(FIRE_LEAD_MS + volley.dur + AFTER_VOLLEY_MS, () => {
@@ -300,8 +382,13 @@ class Tanks extends RoundGame<TanksTypes, TanksSettings> {
         const t = this.tanks.get(pid)!;
         const b = before.get(pid)!;
         this.ctx.playerEvent(pid, {
-          e: 'result', dealt: dealt.get(pid) || 0, taken: taken.get(pid) || 0, kills: killed.get(pid) || [],
-          died: b.alive && !t.alive, by: by.get(pid) ?? null, gifts: gifts.get(pid) || [],
+          e: 'result',
+          dealt: dealt.get(pid) || 0,
+          taken: taken.get(pid) || 0,
+          kills: killed.get(pid) || [],
+          died: b.alive && !t.alive,
+          by: by.get(pid) ?? null,
+          gifts: gifts.get(pid) || [],
         });
       }
       this.afterVolley();
@@ -310,7 +397,8 @@ class Tanks extends RoundGame<TanksTypes, TanksSettings> {
 
   enemies(a: string, b: string): boolean {
     if (a === b) return false;
-    const ta = this.teamOf(a), tb = this.teamOf(b);
+    const ta = this.teamOf(a),
+      tb = this.teamOf(b);
     return ta === null || tb === null || ta !== tb;
   }
 
@@ -346,8 +434,12 @@ class Tanks extends RoundGame<TanksTypes, TanksSettings> {
     this.broadcast();
     const names = this.winners.map((p) => this.pname(p));
     this.ctx.moderate({
-      kind: 'roundOver', weight: 0.35, stale: () => this.phase !== 'over',
-      what: names.length ? `Runde ${this.round} ist entschieden.` : `Runde ${this.round}: Alle Panzer sind gleichzeitig zerstört.`,
+      kind: 'roundOver',
+      weight: 0.35,
+      stale: () => this.phase !== 'over',
+      what: names.length
+        ? `Runde ${this.round} ist entschieden.`
+        : `Runde ${this.round}: Alle Panzer sind gleichzeitig zerstört.`,
       facts: { sieger: names },
     });
     this.after(OVER_MS, () => this.endRound());
@@ -358,43 +450,73 @@ class Tanks extends RoundGame<TanksTypes, TanksSettings> {
     const win = new Set(this.winners);
     const n = this.order.length;
     // places: the winners first, then the others by how long they lasted
-    const rest = this.order.filter((p) => !win.has(p)).map((p) => this.tanks.get(p)!)
-      .sort((a, b) => Number(b.alive) - Number(a.alive) || (b.alive ? b.hp - a.hp : b.outOrder - a.outOrder));
+    const rest = this.order
+      .filter((p) => !win.has(p))
+      .map((p) => this.tanks.get(p)!)
+      .sort(
+        (a, b) =>
+          Number(b.alive) - Number(a.alive) || (b.alive ? b.hp - a.hp : b.outOrder - a.outOrder),
+      );
     const place = new Map<string, number>();
     for (const p of this.winners) place.set(p, 1);
     let pl = this.winners.length + 1;
     rest.forEach((t, i) => {
       const prev = rest[i - 1];
-      if (prev && (prev.alive ? prev.hp === t.hp && t.alive : !t.alive && prev.outOrder === t.outOrder)) place.set(t.pid, place.get(prev.pid)!);
+      if (
+        prev &&
+        (prev.alive ? prev.hp === t.hp && t.alive : !t.alive && prev.outOrder === t.outOrder)
+      )
+        place.set(t.pid, place.get(prev.pid)!);
       else place.set(t.pid, pl);
       pl++;
     });
-    this.results = this.order.map((pid) => {
-      const t = this.tanks.get(pid)!;
-      const won = win.has(pid);
-      const pts = t.dmg + t.kills * PTS_KILL + (won ? PTS_WIN : 0);
-      this.addScore(pid, pts);
-      if (won) {
-        this.ctx.stat(pid, 'wins');
-        if (t.alive && t.hp === MAX_HP && n >= 3) this.ctx.unlock(pid, 'untouched');
-      }
-      return { pid, place: place.get(pid) ?? n, dmg: t.dmg, kills: t.kills, pts, alive: t.alive };
-    }).sort((a, b) => a.place - b.place || b.pts - a.pts);
+    this.results = this.order
+      .map((pid) => {
+        const t = this.tanks.get(pid)!;
+        const won = win.has(pid);
+        const pts = t.dmg + t.kills * PTS_KILL + (won ? PTS_WIN : 0);
+        this.addScore(pid, pts);
+        if (won) {
+          this.ctx.stat(pid, 'wins');
+          if (t.alive && t.hp === MAX_HP && n >= 3) this.ctx.unlock(pid, 'untouched');
+        }
+        return { pid, place: place.get(pid) ?? n, dmg: t.dmg, kills: t.kills, pts, alive: t.alive };
+      })
+      .sort((a, b) => a.place - b.place || b.pts - a.pts);
     const next = this.round >= this.s.rounds ? 'end' : 'round';
     const totals = Object.fromEntries(this.scores);
     const ranks = new Map(this.standings().map((r) => [r.pid, r.rank]));
     this.ctx.host({
-      screen: 'break', key: `b${this.round}`, round: this.round, rounds: this.s.rounds, endsAt: Date.now() + BREAK_MS, results: this.results, totals,
-      next, teams: this.teamInfo(),
+      screen: 'break',
+      key: `b${this.round}`,
+      round: this.round,
+      rounds: this.s.rounds,
+      endsAt: Date.now() + BREAK_MS,
+      results: this.results,
+      totals,
+      next,
+      teams: this.teamInfo(),
     });
     this.ctx.allPlayers((pid) => {
       const r = this.results.find((x) => x.pid === pid);
       return {
-        screen: 'break', key: `b${this.round}`, place: r?.place ?? 0, pts: r?.pts ?? 0, dmg: r?.dmg ?? 0, kills: r?.kills ?? 0,
-        total: totals[pid] || 0, rank: ranks.get(pid) ?? 0, next,
+        screen: 'break',
+        key: `b${this.round}`,
+        place: r?.place ?? 0,
+        pts: r?.pts ?? 0,
+        dmg: r?.dmg ?? 0,
+        kills: r?.kills ?? 0,
+        total: totals[pid] || 0,
+        rank: ranks.get(pid) ?? 0,
+        next,
       };
     });
-    if (next === 'round') this.modStandings(this.round, this.s.rounds, Object.fromEntries(this.results.map((r) => [r.pid, r.pts])));
+    if (next === 'round')
+      this.modStandings(
+        this.round,
+        this.s.rounds,
+        Object.fromEntries(this.results.map((r) => [r.pid, r.pts])),
+      );
     this.after(BREAK_MS, () => (next === 'end' ? this.finishGame() : this.startRound()));
   }
 
@@ -402,7 +524,11 @@ class Tanks extends RoundGame<TanksTypes, TanksSettings> {
     this.phase = 'done';
     const teams = this.teamInfo();
     this.ctx.finish(
-      [...this.scores].map(([pid, score]) => ({ id: pid, score, label: this.ctx.t('tanks.label', { n: score }) })),
+      [...this.scores].map(([pid, score]) => ({
+        id: pid,
+        score,
+        label: this.ctx.t('tanks.label', { n: score }),
+      })),
       teams.length ? { teams: teams.map((t) => ({ id: t.id, score: t.score })) } : undefined,
     );
   }
@@ -412,7 +538,18 @@ class Tanks extends RoundGame<TanksTypes, TanksSettings> {
   tankInfos(): TankInfo[] {
     return this.order.map((pid) => {
       const t = this.tanks.get(pid)!;
-      return { pid, x: Math.round(t.x * 10) / 10, y: t.y, hp: t.hp, alive: t.alive, angle: t.angle, power: t.power, weapon: t.weapon, ready: t.ready, team: t.team };
+      return {
+        pid,
+        x: Math.round(t.x * 10) / 10,
+        y: t.y,
+        hp: t.hp,
+        alive: t.alive,
+        angle: t.angle,
+        power: t.power,
+        weapon: t.weapon,
+        ready: t.ready,
+        team: t.team,
+      };
     });
   }
 
@@ -422,7 +559,10 @@ class Tanks extends RoundGame<TanksTypes, TanksSettings> {
 
   teamInfo(): TeamInfo[] {
     return this.teamList.map((t) => ({
-      id: t.id, name: t.name, color: t.color, members: t.members,
+      id: t.id,
+      name: t.name,
+      color: t.color,
+      members: t.members,
       score: t.members.reduce((a, pid) => a + (this.scores.get(pid) || 0), 0),
     }));
   }
@@ -430,7 +570,8 @@ class Tanks extends RoundGame<TanksTypes, TanksSettings> {
   /** the totals plus what this round brought so far */
   liveScores(): Record<string, number> {
     const out = Object.fromEntries(this.scores);
-    for (const t of this.tanks.values()) out[t.pid] = (out[t.pid] || 0) + t.dmg + t.kills * PTS_KILL;
+    for (const t of this.tanks.values())
+      out[t.pid] = (out[t.pid] || 0) + t.dmg + t.kills * PTS_KILL;
     return out;
   }
 
@@ -443,19 +584,42 @@ class Tanks extends RoundGame<TanksTypes, TanksSettings> {
     const tanks = firing ? this.preTanks : this.tankInfos();
     const crates = firing ? this.preCrates : this.crateInfos();
     const common = {
-      round: this.round, rounds: this.s.rounds, turn: this.turn, maxTurns: this.s.maxTurns, phase, endsAt: this.endsAt, wind: this.wind, theme: this.theme,
-      surf, tanks, crates, winners: this.winners,
+      round: this.round,
+      rounds: this.s.rounds,
+      turn: this.turn,
+      maxTurns: this.s.maxTurns,
+      phase,
+      endsAt: this.endsAt,
+      wind: this.wind,
+      theme: this.theme,
+      surf,
+      tanks,
+      crates,
+      winners: this.winners,
     };
     this.ctx.host({
-      screen: 'play', key, ...common, volley: firing ? this.volley : null, fireAt: this.fireAt, scores, teams: this.teamInfo(), watching: this.watching,
+      screen: 'play',
+      key,
+      ...common,
+      volley: firing ? this.volley : null,
+      fireAt: this.fireAt,
+      scores,
+      teams: this.teamInfo(),
+      watching: this.watching,
     });
     const teams = this.teamInfo();
     this.ctx.allPlayers((pid) => {
       const t = this.tanks.get(pid);
-      if (!t) return { screen: 'watch', key: `w${this.round}`, round: this.round, rounds: this.s.rounds };
+      if (!t)
+        return { screen: 'watch', key: `w${this.round}`, round: this.round, rounds: this.s.rounds };
       const tm = t.team !== null ? teams.find((x) => x.id === t.team) : undefined;
       return {
-        screen: 'play', key, me: pid, ...common, ammo: { ...t.ammo }, fuel: Math.round(t.fuel),
+        screen: 'play',
+        key,
+        me: pid,
+        ...common,
+        ammo: { ...t.ammo },
+        fuel: Math.round(t.fuel),
         team: tm ? { id: tm.id, name: tm.name, color: tm.color } : null,
       };
     });
@@ -469,7 +633,8 @@ class Tanks extends RoundGame<TanksTypes, TanksSettings> {
     if (!t || !t.alive || t.ready) return;
     switch (msg.a) {
       case 'aim': {
-        const angle = Number(msg.angle), power = Number(msg.power);
+        const angle = Number(msg.angle),
+          power = Number(msg.power);
         if (!Number.isFinite(angle) || !Number.isFinite(power)) return;
         t.angle = clampAngle(angle);
         t.power = clampPower(power);
@@ -531,14 +696,32 @@ class Tanks extends RoundGame<TanksTypes, TanksSettings> {
   }
 }
 
-const ICONS: Record<Special, string> = { triple: '🔱', bouncer: '🏀', cluster: '🎆', roller: '🎳', dirt: '⛰️', nuke: '☢️' };
+const ICONS: Record<Special, string> = {
+  triple: '🔱',
+  bouncer: '🏀',
+  cluster: '🎆',
+  roller: '🎳',
+  dirt: '⛰️',
+  nuke: '☢️',
+};
 
 const tanks: GameDef<TanksSettings, TanksTypes> = {
   id: 'tanks',
   order: 220,
-  demo: { rounds: 1, aimTime: 12, maxTurns: 5, wind: 'normal', weapons: ['triple', 'bouncer', 'cluster', 'roller', 'dirt', 'nuke'], crates: true },
+  demo: {
+    rounds: 1,
+    aimTime: 12,
+    maxTurns: 5,
+    wind: 'normal',
+    weapons: ['triple', 'bouncer', 'cluster', 'roller', 'dirt', 'nuke'],
+    crates: true,
+  },
   bot: tanksBot,
-  moderator: { talk: 0.35, about: 'Panzerschlacht: Artillerie-Duell auf einem hügeligen Schlachtfeld. Jeden Zug zielen alle gleichzeitig auf dem Handy (Winkel, Kraft, Waffe, ein Stück fahren), dann fliegen alle Schüsse gleichzeitig über den Fernseher – mit Wind, Kratern und Spezialwaffen. Wer zuletzt fährt, gewinnt die Runde.' },
+  moderator: {
+    talk: 0.35,
+    about:
+      'Panzerschlacht: Artillerie-Duell auf einem hügeligen Schlachtfeld. Jeden Zug zielen alle gleichzeitig auf dem Handy (Winkel, Kraft, Waffe, ein Stück fahren), dann fliegen alle Schüsse gleichzeitig über den Fernseher – mit Wind, Kratern und Spezialwaffen. Wer zuletzt fährt, gewinnt die Runde.',
+  },
   beta: true,
   icon: '💥',
   // emotes pop up over the tanks: one every 3 s per player
@@ -561,8 +744,26 @@ const tanks: GameDef<TanksSettings, TanksTypes> = {
       { key: 'rounds', type: 'number', min: 1, max: 8, step: 1, default: 3 },
       { key: 'aimTime', type: 'number', min: 10, max: 60, step: 5, default: 25, unit: 's' },
       { key: 'maxTurns', type: 'number', min: 4, max: 20, step: 1, default: 10 },
-      { key: 'wind', type: 'select', default: 'normal', options: (['off', 'calm', 'normal', 'storm'] as const).map((v) => ({ value: v, label: t(`tanks.wind.${v}`) })) },
-      { key: 'weapons', type: 'multi', default: [...SPECIALS], options: SPECIALS.map((k) => ({ value: k, label: t(`tanks.weapon.${k}`), icon: ICONS[k], desc: t(`tanks.weaponDesc.${k}`) })) },
+      {
+        key: 'wind',
+        type: 'select',
+        default: 'normal',
+        options: (['off', 'calm', 'normal', 'storm'] as const).map((v) => ({
+          value: v,
+          label: t(`tanks.wind.${v}`),
+        })),
+      },
+      {
+        key: 'weapons',
+        type: 'multi',
+        default: [...SPECIALS],
+        options: SPECIALS.map((k) => ({
+          value: k,
+          label: t(`tanks.weapon.${k}`),
+          icon: ICONS[k],
+          desc: t(`tanks.weaponDesc.${k}`),
+        })),
+      },
       { key: 'crates', type: 'bool', default: true },
       { key: 'how', type: 'info', icon: '📱', text: t('tanks.settings.how') },
     ];
@@ -573,8 +774,12 @@ const tanks: GameDef<TanksSettings, TanksTypes> = {
       rounds: Math.max(1, Math.min(8, Math.round(Number(settings.rounds) || 3))),
       aimTime: Math.max(10, Math.min(60, Math.round(Number(settings.aimTime) || 25))),
       maxTurns: Math.max(4, Math.min(20, Math.round(Number(settings.maxTurns) || 10))),
-      wind: (['off', 'calm', 'normal', 'storm'] as const).includes(settings.wind) ? settings.wind : 'normal',
-      weapons: (Array.isArray(settings.weapons) ? settings.weapons : []).filter((k: string) => (SPECIALS as readonly string[]).includes(k)),
+      wind: (['off', 'calm', 'normal', 'storm'] as const).includes(settings.wind)
+        ? settings.wind
+        : 'normal',
+      weapons: (Array.isArray(settings.weapons) ? settings.weapons : []).filter((k: string) =>
+        (SPECIALS as readonly string[]).includes(k),
+      ),
       crates: settings.crates !== false,
     };
     return new Tanks(ctx, s);

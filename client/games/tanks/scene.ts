@@ -6,9 +6,24 @@
  * `carve`/`addDirt` as the server), tanks sliding into craters, debris and a shaking screen.
  */
 import {
-  addDirt, carve, decodeSurf, tankY,
-  A_DRIVING, A_READY, BARREL, FRAME_MS, H, MAX_HP, PIVOT_Y, W,
-  type AimRow, type CrateInfo, type TankInfo, type Theme, type Volley, type VolleyEvent,
+  addDirt,
+  carve,
+  decodeSurf,
+  tankY,
+  A_DRIVING,
+  A_READY,
+  BARREL,
+  FRAME_MS,
+  H,
+  MAX_HP,
+  PIVOT_Y,
+  W,
+  type AimRow,
+  type CrateInfo,
+  type TankInfo,
+  type Theme,
+  type Volley,
+  type VolleyEvent,
 } from '/shared/games/tanks.js';
 
 export interface Look {
@@ -36,9 +51,30 @@ interface TankSprite {
   flash: number;
 }
 
-interface Particle { x: number; y: number; vx: number; vy: number; life: number; max: number; color: string; size: number; grav: number }
-interface Blast { x: number; y: number; r: number; age: number; dirt: boolean }
-interface Crate { id: number; x: number; y: number; dy: number }
+interface Particle {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  life: number;
+  max: number;
+  color: string;
+  size: number;
+  grav: number;
+}
+interface Blast {
+  x: number;
+  y: number;
+  r: number;
+  age: number;
+  dirt: boolean;
+}
+interface Crate {
+  id: number;
+  x: number;
+  y: number;
+  dy: number;
+}
 
 interface Palette {
   sky: [string, string];
@@ -52,10 +88,43 @@ interface Palette {
 }
 
 export const PALETTES: Record<Theme, Palette> = {
-  meadow: { sky: ['#4a8cff', '#bdeef0'], far: '#7fb0d8', top: '#6fdc4a', top2: '#3f9e2c', body: '#a0663a', body2: '#8a5530', speck: '#6b3f22' },
-  desert: { sky: ['#ff9a3c', '#ffe6a8'], far: '#e8a870', top: '#ffe08a', top2: '#ffc75a', body: '#d9a24a', body2: '#c48e3a', speck: '#a06a28' },
-  snow: { sky: ['#8ab0e0', '#e8f0ff'], far: '#b8c8e8', top: '#f4f0ff', top2: '#c9bfe8', body: '#8a8aa0', body2: '#77778e', speck: '#5a5870' },
-  night: { sky: ['#140c3c', '#3e2d72'], far: '#2a1d4f', top: '#3ee0d0', top2: '#1fa39a', body: '#3e2d72', body2: '#34265f', speck: '#2a1d4f', stars: true },
+  meadow: {
+    sky: ['#4a8cff', '#bdeef0'],
+    far: '#7fb0d8',
+    top: '#6fdc4a',
+    top2: '#3f9e2c',
+    body: '#a0663a',
+    body2: '#8a5530',
+    speck: '#6b3f22',
+  },
+  desert: {
+    sky: ['#ff9a3c', '#ffe6a8'],
+    far: '#e8a870',
+    top: '#ffe08a',
+    top2: '#ffc75a',
+    body: '#d9a24a',
+    body2: '#c48e3a',
+    speck: '#a06a28',
+  },
+  snow: {
+    sky: ['#8ab0e0', '#e8f0ff'],
+    far: '#b8c8e8',
+    top: '#f4f0ff',
+    top2: '#c9bfe8',
+    body: '#8a8aa0',
+    body2: '#77778e',
+    speck: '#5a5870',
+  },
+  night: {
+    sky: ['#140c3c', '#3e2d72'],
+    far: '#2a1d4f',
+    top: '#3ee0d0',
+    top2: '#1fa39a',
+    body: '#3e2d72',
+    body2: '#34265f',
+    speck: '#2a1d4f',
+    stars: true,
+  },
 };
 
 const SHOT_COLOR: Record<string, [string, string, number]> = {
@@ -72,7 +141,7 @@ const SHOT_COLOR: Record<string, [string, string, number]> = {
 /** hex '#rrggbb' → 0xAABBGGRR for ImageData */
 const rgba = (hex: string) => {
   const n = parseInt(hex.slice(1, 7), 16);
-  return (0xff << 24 | (n & 0xff) << 16 | (n & 0xff00) | (n >> 16 & 0xff)) >>> 0;
+  return ((0xff << 24) | ((n & 0xff) << 16) | (n & 0xff00) | ((n >> 16) & 0xff)) >>> 0;
 };
 const hash = (x: number, y: number) => {
   let h = (x * 374761393 + y * 668265263) | 0;
@@ -81,7 +150,8 @@ const hash = (x: number, y: number) => {
 };
 const shade = (hex: string, f: number) => {
   const n = parseInt(hex.replace('#', '').slice(0, 6), 16) || 0xffffff;
-  const c = (v: number) => Math.max(0, Math.min(255, Math.round(f < 0 ? v * (1 + f) : v + (255 - v) * f)));
+  const c = (v: number) =>
+    Math.max(0, Math.min(255, Math.round(f < 0 ? v * (1 + f) : v + (255 - v) * f)));
   return `rgb(${c(n >> 16)},${c((n >> 8) & 255)},${c(n & 255)})`;
 };
 
@@ -121,7 +191,26 @@ export class Battlefield {
   ev: BattleEvents;
   destroyed = false;
 
-  constructor(parent: HTMLElement, { theme, surf, tanks, looks, crates, now, events = {} }: { theme: Theme; surf: string; tanks: TankInfo[]; looks: Look[]; crates: CrateInfo[]; now: () => number; events?: BattleEvents }) {
+  constructor(
+    parent: HTMLElement,
+    {
+      theme,
+      surf,
+      tanks,
+      looks,
+      crates,
+      now,
+      events = {},
+    }: {
+      theme: Theme;
+      surf: string;
+      tanks: TankInfo[];
+      looks: Look[];
+      crates: CrateInfo[];
+      now: () => number;
+      events?: BattleEvents;
+    },
+  ) {
     this.canvas.width = W;
     this.canvas.height = H;
     this.canvas.className = 'tk-canvas';
@@ -152,7 +241,20 @@ export class Battlefield {
   }
 
   makeTank(t: TankInfo, look: Look): TankSprite {
-    return { look, x: t.x, y: t.y, dy: t.y, hp: t.hp, shownHp: t.hp, alive: t.alive, angle: t.angle, ready: t.ready, driving: false, recoil: 0, flash: 0 };
+    return {
+      look,
+      x: t.x,
+      y: t.y,
+      dy: t.y,
+      hp: t.hp,
+      shownHp: t.hp,
+      alive: t.alive,
+      angle: t.angle,
+      ready: t.ready,
+      driving: false,
+      recoil: 0,
+      flash: 0,
+    };
   }
 
   /** where (x, y) of the field is, as fractions of the canvas (for DOM labels over it) */
@@ -190,7 +292,9 @@ export class Battlefield {
       c.fillStyle = 'rgba(255,255,255,.85)';
       for (let i = 0; i < 6; i++) {
         const h = hash(i, 3);
-        const x = h % W, y = 30 + ((h >>> 9) % 90), w = 26 + ((h >>> 4) % 30);
+        const x = h % W,
+          y = 30 + ((h >>> 9) % 90),
+          w = 26 + ((h >>> 4) % 30);
         c.fillRect(x, y, w, 5);
         c.fillRect(x + 5, y - 4, w - 12, 4);
         c.fillRect(x + 10, y - 7, w - 24, 3);
@@ -199,7 +303,8 @@ export class Battlefield {
     // far hills: a silhouette in the back
     c.fillStyle = this.pal.far;
     for (let x = 0; x < W; x++) {
-      const y = H * 0.52 + Math.sin(x / 47) * 16 + Math.sin(x / 19 + 2) * 6 + Math.sin(x / 113 + 1) * 22;
+      const y =
+        H * 0.52 + Math.sin(x / 47) * 16 + Math.sin(x / 19 + 2) * 6 + Math.sin(x / 113 + 1) * 22;
       c.fillRect(x, Math.round(y), 1, H);
     }
   }
@@ -216,7 +321,11 @@ export class Battlefield {
     const d = new Uint32Array(this.groundImg.data.buffer);
     d.fill(0);
     const p = this.pal;
-    const top = rgba(p.top), top2 = rgba(p.top2), body = rgba(p.body), body2 = rgba(p.body2), speck = rgba(p.speck);
+    const top = rgba(p.top),
+      top2 = rgba(p.top2),
+      body = rgba(p.body),
+      body2 = rgba(p.body2),
+      speck = rgba(p.speck);
     for (let x = 0; x < W; x++) {
       const s = Math.max(0, this.surf[x]);
       const wave = Math.round(Math.sin(x / 23) * 3);
@@ -297,7 +406,8 @@ export class Battlefield {
       else t.shownHp = t.hp;
       t.recoil = Math.max(0, t.recoil - dt * 12);
       t.flash = Math.max(0, t.flash - dt);
-      if (!t.alive && Math.random() < dt * 6) this.puff(t.x + (Math.random() - 0.5) * 6, t.dy - 6, '#5a5870', 1, -20);
+      if (!t.alive && Math.random() < dt * 6)
+        this.puff(t.x + (Math.random() - 0.5) * 6, t.dy - 6, '#5a5870', 1, -20);
     }
     for (const c of this.crates) if (c.dy < c.y) c.dy = Math.min(c.y, c.dy + dt * 55);
     for (const p of this.particles) {
@@ -355,12 +465,26 @@ export class Battlefield {
           this.blasts.push({ x: e.x, y: e.y, r: e.r, age: 0, dirt: !!e.dirt });
           const n = Math.min(40, Math.round(e.r * 0.9));
           for (let i = 0; i < n; i++) {
-            const a = Math.random() * Math.PI * 2, sp = 40 + Math.random() * e.r * 4;
+            const a = Math.random() * Math.PI * 2,
+              sp = 40 + Math.random() * e.r * 4;
             const earth = Math.random() < 0.6;
             this.particles.push({
-              x: e.x, y: e.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 60, life: 0.5 + Math.random() * 0.7, max: 1.2,
-              color: e.dirt || earth ? (Math.random() < 0.5 ? this.pal.body : this.pal.top2) : Math.random() < 0.5 ? '#ffd23f' : '#ff9a3c',
-              size: Math.random() < 0.3 ? 2 : 1, grav: 260,
+              x: e.x,
+              y: e.y,
+              vx: Math.cos(a) * sp,
+              vy: Math.sin(a) * sp - 60,
+              life: 0.5 + Math.random() * 0.7,
+              max: 1.2,
+              color:
+                e.dirt || earth
+                  ? Math.random() < 0.5
+                    ? this.pal.body
+                    : this.pal.top2
+                  : Math.random() < 0.5
+                    ? '#ffd23f'
+                    : '#ff9a3c',
+              size: Math.random() < 0.3 ? 2 : 1,
+              grav: 260,
             });
           }
           this.shake = Math.min(10, this.shake + e.r / 6);
@@ -380,13 +504,31 @@ export class Battlefield {
         if (t) {
           t.alive = false;
           t.hp = 0;
-          if (!late) for (let i = 0; i < 24; i++) this.puff(t.x, t.dy - 6, i % 2 ? '#ff4057' : '#ffd23f', 3, -80 - Math.random() * 80, (Math.random() - 0.5) * 140);
+          if (!late)
+            for (let i = 0; i < 24; i++)
+              this.puff(
+                t.x,
+                t.dy - 6,
+                i % 2 ? '#ff4057' : '#ffd23f',
+                3,
+                -80 - Math.random() * 80,
+                (Math.random() - 0.5) * 140,
+              );
         }
         break;
       }
       case 'crate': {
         const c = this.crates.find((x) => x.id === e.id);
-        if (c && !late) for (let i = 0; i < 14; i++) this.puff(c.x, c.dy - 4, i % 2 ? '#ffd23f' : '#f4f0ff', 2, -60 - Math.random() * 60, (Math.random() - 0.5) * 90);
+        if (c && !late)
+          for (let i = 0; i < 14; i++)
+            this.puff(
+              c.x,
+              c.dy - 4,
+              i % 2 ? '#ffd23f' : '#f4f0ff',
+              2,
+              -60 - Math.random() * 60,
+              (Math.random() - 0.5) * 90,
+            );
         this.crates = this.crates.filter((x) => x.id !== e.id);
         break;
       }
@@ -394,7 +536,16 @@ export class Battlefield {
         if (!late) this.puff(e.x, e.y, this.pal.top2, 5, -40);
         break;
       case 'split':
-        if (!late) for (let i = 0; i < 10; i++) this.puff(e.x, e.y, '#ffd23f', 2, (Math.random() - 0.5) * 80, (Math.random() - 0.5) * 80);
+        if (!late)
+          for (let i = 0; i < 10; i++)
+            this.puff(
+              e.x,
+              e.y,
+              '#ffd23f',
+              2,
+              (Math.random() - 0.5) * 80,
+              (Math.random() - 0.5) * 80,
+            );
         break;
     }
     this.ev.onVolley?.(e, late);
@@ -402,7 +553,17 @@ export class Battlefield {
 
   puff(x: number, y: number, color: string, n: number, vy: number, vx = 0) {
     for (let i = 0; i < n; i++) {
-      this.particles.push({ x, y, vx: vx + (Math.random() - 0.5) * 30, vy: vy * (0.6 + Math.random() * 0.6), life: 0.5 + Math.random() * 0.5, max: 1, color, size: 1, grav: 40 });
+      this.particles.push({
+        x,
+        y,
+        vx: vx + (Math.random() - 0.5) * 30,
+        vy: vy * (0.6 + Math.random() * 0.6),
+        life: 0.5 + Math.random() * 0.5,
+        max: 1,
+        color,
+        size: 1,
+        grav: 40,
+      });
     }
   }
 
@@ -410,7 +571,11 @@ export class Battlefield {
     const c = this.ctx;
     c.setTransform(1, 0, 0, 1, 0, 0);
     c.drawImage(this.sky, 0, 0);
-    if (this.shake > 0.3) c.translate(Math.round((Math.random() - 0.5) * this.shake), Math.round((Math.random() - 0.5) * this.shake));
+    if (this.shake > 0.3)
+      c.translate(
+        Math.round((Math.random() - 0.5) * this.shake),
+        Math.round((Math.random() - 0.5) * this.shake),
+      );
     c.drawImage(this.ground, 0, 0);
     for (const cr of this.crates) this.drawCrate(cr);
     for (const t of this.tanks) this.drawTank(t);
@@ -426,7 +591,8 @@ export class Battlefield {
 
   drawTank(t: TankSprite) {
     const c = this.ctx;
-    const x = Math.round(t.x), y = Math.round(t.dy);
+    const x = Math.round(t.x),
+      y = Math.round(t.dy);
     const color = t.alive ? t.look.color || '#ff4f9a' : '#4a4858';
     const flash = t.flash > 0 && Math.floor(t.flash * 20) % 2 === 0;
     const body = flash ? '#ffffff' : color;
@@ -436,9 +602,21 @@ export class Battlefield {
       const a = (t.angle * Math.PI) / 180;
       const len = BARREL - t.recoil;
       c.fillStyle = dark;
-      for (let i = 0; i <= len; i++) c.fillRect(Math.round(x + Math.cos(a) * i) - 1, Math.round(y - PIVOT_Y - Math.sin(a) * i) - 1, 3, 3);
+      for (let i = 0; i <= len; i++)
+        c.fillRect(
+          Math.round(x + Math.cos(a) * i) - 1,
+          Math.round(y - PIVOT_Y - Math.sin(a) * i) - 1,
+          3,
+          3,
+        );
       c.fillStyle = '#c9bfe8';
-      for (let i = 1; i <= len; i++) c.fillRect(Math.round(x + Math.cos(a) * i), Math.round(y - PIVOT_Y - Math.sin(a) * i), 1, 1);
+      for (let i = 1; i <= len; i++)
+        c.fillRect(
+          Math.round(x + Math.cos(a) * i),
+          Math.round(y - PIVOT_Y - Math.sin(a) * i),
+          1,
+          1,
+        );
     }
     // outline, tracks, hull, turret
     c.fillStyle = dark;
@@ -465,7 +643,9 @@ export class Battlefield {
     c.fillRect(x - 7, fy - 1, 14, 14);
     try {
       c.drawImage(t.look.face, x - 6, fy, 12, 12);
-    } catch { /* not loaded yet */ }
+    } catch {
+      /* not loaded yet */
+    }
     const hb = fy - 4;
     c.fillStyle = dark;
     c.fillRect(x - 8, hb - 1, 16, 4);
@@ -476,13 +656,19 @@ export class Battlefield {
     c.fillRect(x - 7, hb, Math.max(0, Math.round(14 * f)), 2);
     if (t.shownHp > t.hp) {
       c.fillStyle = '#f4f0ff';
-      c.fillRect(x - 7 + Math.round(14 * (t.hp / MAX_HP)), hb, Math.round(14 * ((t.shownHp - t.hp) / MAX_HP)), 2);
+      c.fillRect(
+        x - 7 + Math.round(14 * (t.hp / MAX_HP)),
+        hb,
+        Math.round(14 * ((t.shownHp - t.hp) / MAX_HP)),
+        2,
+      );
     }
   }
 
   drawCrate(cr: Crate) {
     const c = this.ctx;
-    const x = Math.round(cr.x), y = Math.round(cr.dy);
+    const x = Math.round(cr.x),
+      y = Math.round(cr.dy);
     if (cr.dy < cr.y - 1) {
       // the parachute
       c.fillStyle = '#140c1c';
@@ -521,8 +707,10 @@ export class Battlefield {
       const i = Math.floor(f);
       if (i >= n - 1) continue;
       const k = f - i;
-      const px = (j: number) => s.pts[j * 2] / 10, py = (j: number) => s.pts[j * 2 + 1] / 10;
-      const x = px(i) + (px(i + 1) - px(i)) * k, y = py(i) + (py(i + 1) - py(i)) * k;
+      const px = (j: number) => s.pts[j * 2] / 10,
+        py = (j: number) => s.pts[j * 2 + 1] / 10;
+      const x = px(i) + (px(i + 1) - px(i)) * k,
+        y = py(i) + (py(i + 1) - py(i)) * k;
       const [core, trail, size] = SHOT_COLOR[s.w] ?? SHOT_COLOR.shell;
       // the trail: the last few frames
       c.fillStyle = trail;

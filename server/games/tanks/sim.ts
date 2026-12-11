@@ -5,9 +5,38 @@
  * timers, no I/O. The TV replays the volley from the paths and events.
  */
 import {
-  addDirt, carve, damageAt, launch, muzzle, surfAt, tankY,
-  BOUNCES, CLUSTER, CRATE_R, FRAME_EVERY, GRAVITY, H, MAX_HP, MAX_VOLLEY_MS, REPAIR_HP, ROLL_MS, ROLL_SPEED, SIM_DT, SPECIALS, TANK_CY, TANK_R, TRIPLE_SPREAD, W, WEAPON, WIND_ACC,
-  type Gift, type Special, type Shot, type Volley, type VolleyEvent, type WeaponId,
+  addDirt,
+  carve,
+  damageAt,
+  launch,
+  muzzle,
+  surfAt,
+  tankY,
+  BOUNCES,
+  CLUSTER,
+  CRATE_R,
+  FRAME_EVERY,
+  GRAVITY,
+  H,
+  MAX_HP,
+  MAX_VOLLEY_MS,
+  REPAIR_HP,
+  ROLL_MS,
+  ROLL_SPEED,
+  SIM_DT,
+  SPECIALS,
+  TANK_CY,
+  TANK_R,
+  TRIPLE_SPREAD,
+  W,
+  WEAPON,
+  WIND_ACC,
+  type Gift,
+  type Special,
+  type Shot,
+  type Volley,
+  type VolleyEvent,
+  type WeaponId,
 } from '../../../shared/games/tanks.ts';
 
 export interface SimTank {
@@ -75,7 +104,11 @@ const ARM_STEPS = 8;
  * (picked up ones are removed); `gifts` decides what a crate holds.
  */
 export function simulate(
-  surf: Int16Array, tanks: SimTank[], crates: SimCrate[], wind: number, fires: Fire[],
+  surf: Int16Array,
+  tanks: SimTank[],
+  crates: SimCrate[],
+  wind: number,
+  fires: Fire[],
   { id = 1, gift = (() => 'repair') as () => Gift } = {},
 ): SimResult {
   const events: VolleyEvent[] = [];
@@ -85,16 +118,45 @@ export function simulate(
   let nextId = 1;
   const byPid = new Map(tanks.map((t) => [t.pid, t]));
 
-  const spawn = (pid: string, w: Proj['w'], x: number, y: number, vx: number, vy: number, step: number) => {
-    const shot: Shot = { id: nextId++, pid, w, t0: Math.round(step * SIM_DT * 1000), pts: [Math.round(x * 10), Math.round(y * 10)] };
+  const spawn = (
+    pid: string,
+    w: Proj['w'],
+    x: number,
+    y: number,
+    vx: number,
+    vy: number,
+    step: number,
+  ) => {
+    const shot: Shot = {
+      id: nextId++,
+      pid,
+      w,
+      t0: Math.round(step * SIM_DT * 1000),
+      pts: [Math.round(x * 10), Math.round(y * 10)],
+    };
     shots.push(shot);
-    projs.push({ id: shot.id, pid, w, x, y, vx, vy, step0: step, shot, bounces: 0, roll: 0, rollUntil: 0, done: false });
+    projs.push({
+      id: shot.id,
+      pid,
+      w,
+      x,
+      y,
+      vx,
+      vy,
+      step0: step,
+      shot,
+      bounces: 0,
+      roll: 0,
+      rollUntil: 0,
+      done: false,
+    });
   };
 
   for (const f of fires) {
     const t = byPid.get(f.pid);
     if (!t || !t.alive) continue;
-    const angles = f.w === 'triple' ? [f.angle - TRIPLE_SPREAD, f.angle, f.angle + TRIPLE_SPREAD] : [f.angle];
+    const angles =
+      f.w === 'triple' ? [f.angle - TRIPLE_SPREAD, f.angle, f.angle + TRIPLE_SPREAD] : [f.angle];
     for (const a of angles) {
       const [mx, my] = muzzle(t.x, t.y, a);
       const [vx, vy] = launch(a, f.power);
@@ -113,7 +175,8 @@ export function simulate(
     p.done = true;
     const def = WEAPON[p.w];
     const t = ms(step);
-    const x = Math.round(p.x * 10) / 10, y = Math.round(p.y * 10) / 10;
+    const x = Math.round(p.x * 10) / 10,
+      y = Math.round(p.y * 10) / 10;
     if (p.w === 'dirt') {
       events.push({ t, e: 'boom', shot: p.id, pid: p.pid, w: p.w, x, y, r: def.r, dirt: true });
       addDirt(surf, p.x, p.y, def.r);
@@ -121,7 +184,15 @@ export function simulate(
       return;
     }
     events.push({ t, e: 'boom', shot: p.id, pid: p.pid, w: p.w, x, y, r: def.r });
-    const info: BoomInfo = { pid: p.pid, shot: p.id, x: p.x, y: p.y, hits: new Map(), kills: [], direct };
+    const info: BoomInfo = {
+      pid: p.pid,
+      shot: p.id,
+      x: p.x,
+      y: p.y,
+      hits: new Map(),
+      kills: [],
+      direct,
+    };
     for (const tk of tanks) {
       if (!tk.alive) continue;
       const d = direct === tk.pid ? 0 : Math.hypot(tk.x - p.x, tk.y - TANK_CY - p.y);
@@ -131,7 +202,15 @@ export function simulate(
       dmg = Math.min(dmg, tk.hp);
       tk.hp -= dmg;
       info.hits.set(tk.pid, dmg);
-      events.push({ t, e: 'hit', pid: tk.pid, by: p.pid, dmg, hp: tk.hp, direct: direct === tk.pid });
+      events.push({
+        t,
+        e: 'hit',
+        pid: tk.pid,
+        by: p.pid,
+        dmg,
+        hp: tk.hp,
+        direct: direct === tk.pid,
+      });
       if (tk.hp <= 0) {
         tk.alive = false;
         info.kills.push(tk.pid);
@@ -208,7 +287,8 @@ export function simulate(
               const xi = Math.floor(p.x);
               const dy = surfAt(surf, xi + 2) - surfAt(surf, xi - 2);
               const len = Math.hypot(4, dy);
-              const nx = dy / len, ny = -4 / len;
+              const nx = dy / len,
+                ny = -4 / len;
               const dot = p.vx * nx + p.vy * ny;
               p.vx = (p.vx - 2 * dot * nx) * 0.7;
               p.vy = (p.vy - 2 * dot * ny) * 0.6;
@@ -231,23 +311,29 @@ export function simulate(
           }
         }
       }
-      if ((step - p.step0) % FRAME_EVERY === 0 || p.done) p.shot.pts.push(Math.round(p.x * 10), Math.round(p.y * 10));
+      if ((step - p.step0) % FRAME_EVERY === 0 || p.done)
+        p.shot.pts.push(Math.round(p.x * 10), Math.round(p.y * 10));
       if (p.done) lastStep = Math.max(lastStep, step);
     }
     if (!active) break;
   }
   // anything still flying when the time is up just vanishes
-  for (const p of projs) if (!p.done) {
-    p.done = true;
-    lastStep = step;
-  }
+  for (const p of projs)
+    if (!p.done) {
+      p.done = true;
+      lastStep = step;
+    }
   events.sort((a, b) => a.t - b.t);
   return { volley: { id, dur: ms(lastStep), shots, events }, booms };
 }
 
 /** What a crate holds: a random enabled special (or a repair). */
 export function crateGift(enabled: readonly Special[], r: () => number): Gift {
-  const pool: Gift[] = [...SPECIALS.filter((k) => enabled.includes(k) && k !== 'nuke'), 'repair', 'repair'];
+  const pool: Gift[] = [
+    ...SPECIALS.filter((k) => enabled.includes(k) && k !== 'nuke'),
+    'repair',
+    'repair',
+  ];
   if (enabled.includes('nuke') && r() < 0.12) return 'nuke';
   return pool[Math.floor(r() * pool.length)];
 }
