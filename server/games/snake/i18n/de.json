@@ -1,0 +1,75 @@
+{
+  "name": "Schlangengrube",
+  "tagline": "Fressen, wachsen, ausbremsen – die längste Schlange gewinnt!",
+  "label": "{n} Punkte",
+  "settings": {
+    "rounds": "Runden",
+    "roundTime": "Rundenzeit",
+    "food": "Futter",
+    "how": "Handy quer halten: Der Stick links lenkt deine Schlange, ⚡ rechts gedrückt halten gibt Gas (kostet Länge). Schau auf den Fernseher!"
+  },
+  "food": {
+    "few": "Wenig",
+    "normal": "Normal",
+    "lots": "Viel"
+  },
+  "intro": {
+    "rule1": "Stick = lenken, ⚡ gedrückt halten = Turbo (kostet etwas Länge).",
+    "rule2": "Friss die leuchtenden Kugeln und werde länger.",
+    "rule3": "Kopf in eine andere Schlange oder in die Wand: Du zerfällst zu Futter und startest klein neu.",
+    "rule4": "Am Ende der Runde gewinnt die längste Schlange – jeder Abschuss gibt Extrapunkte.",
+    "mode": "{rounds} Runden"
+  },
+  "board": {
+    "round": "Runde {n}/{total}",
+    "go": "LOS!",
+    "longest": "Die Längsten",
+    "wall": "ist gegen die Wand geknallt",
+    "crashed": "ist gecrasht"
+  },
+  "break": {
+    "title": "Nach Runde {n}",
+    "length": "Länge {n}",
+    "kills": "{n} ✖",
+    "total": "Gesamt",
+    "next": "Gleich geht's weiter …",
+    "end": "Das war die letzte Runde!"
+  },
+  "player": {
+    "stick": "Lenken",
+    "boost": "Turbo",
+    "keys": "Tastatur: WASD/Pfeile lenken, Leertaste = Turbo",
+    "length": "Länge {n}",
+    "rank": "Platz {n}",
+    "back": "Zurück in {n} …",
+    "out": "Gecrasht!",
+    "outBy": "In {name} gekracht!",
+    "outWall": "Gegen die Wand!",
+    "kill": "✖ {name} ist in dich gekracht!",
+    "place": "Platz {n}",
+    "pts": "+{n} Punkte",
+    "total": "{n} Punkte insgesamt · Platz {rank}",
+    "end": "Das war's – schau auf den Fernseher!"
+  },
+  "stats": {
+    "played": "Schlangengrube gespielt",
+    "won": "Schlangengrube gewonnen",
+    "wins": "Runden gewonnen",
+    "kills": "Schlangen ausgebremst",
+    "eaten": "Kugeln gefressen"
+  },
+  "ach": {
+    "giant": {
+      "name": "Riesenschlange",
+      "desc": "In einer Runde auf Länge 400 gewachsen."
+    },
+    "hunter": {
+      "name": "Schlangenfänger",
+      "desc": "Fünf Schlangen in einer Runde in dich krachen lassen."
+    },
+    "untouchable": {
+      "name": "Unberührbar",
+      "desc": "Eine Runde gegen mindestens zwei andere gewonnen, ohne einmal zu crashen."
+    }
+  }
+}

@@ -1,0 +1,324 @@
+// Schlangengrube: the world (moving, eating, crashing, corpse food, boost, respawn), the bot and
+// a game over the network with bots.
+import { test, describe, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  arenaRadius,
+  lengthOf,
+  BOOST_MIN,
+  F_ALIVE,
+  F_BOOST,
+  FOOD_SNAKE0,
+  RESPAWN_MS,
+  SPAWN_SAFE_MS,
+  START_MASS,
+  TICK_MS,
+  type PhoneTick,
+} from '../shared/games/snake.ts';
+import { World, trim, type WorldEvent } from '../server/games/snake/world.ts';
+import { botSteer } from '../server/games/snake/bot.ts';
+import { createBotBrain, type BotMsg } from '../server/botbrain.ts';
+import {
+  startServer,
+  setupTable,
+  sleep,
+  newDevice,
+  req,
+  Client,
+  type Msg,
+  type TestServer,
+} from './helpers.ts';
+
+const DT = TICK_MS / 1000;
+
+/** A world without food, the snakes placed by hand (head at x/y, heading `angle`). */
+function world(at: [number, number, number][], mass = START_MASS) {
+  const w = new World({ pids: at.map((_, i) => `p${i}`), food: 'few', seed: 1 });
+  for (const f of [...w.food.values()]) w.removeFood(f);
+  w.target = 0;
+  w.added = [];
+  w.removed = [];
+  at.forEach(([x, y, angle], i) => place(w, i, x, y, angle, mass));
+  return w;
+}
+
+function place(w: World, i: number, x: number, y: number, angle: number, mass = START_MASS) {
+  const s = w.snakes[i];
+  s.mass = mass;
+  s.angle = s.want = angle;
+  s.safeUntil = 0;
+  s.pts = [];
+  for (let d = 0; d <= lengthOf(mass); d += 6)
+    s.pts.push(x - Math.cos(angle) * d, y - Math.sin(angle) * d);
+}
+
+function run(w: World, t0: number, ms: number): { now: number; ev: WorldEvent[] } {
+  const ev: WorldEvent[] = [];
+  let now = t0;
+  for (let t = 0; t < ms; t += TICK_MS) {
+    now += TICK_MS;
+    ev.push(...w.step(DT, now));
+  }
+  return { now, ev };
+}
+
+const pathLen = (pts: number[]) => {
+  let l = 0;
+  for (let i = 2; i < pts.length; i += 2)
+    l += Math.hypot(pts[i] - pts[i - 2], pts[i + 1] - pts[i - 1]);
+  return l;
+};
+
+test('snake: the arena grows with the players, everybody spawns inside, apart', () => {
+  assert.ok(arenaRadius(16) > arenaRadius(4));
+  const w = new World({
+    pids: Array.from({ length: 16 }, (_, i) => `p${i}`),
+    food: 'normal',
+    seed: 3,
+  });
+  assert.equal(w.snakes.length, 16);
+  assert.ok(w.food.size >= w.target, 'food is out from the start');
+  for (const s of w.snakes) {
+    assert.ok(s.alive);
+    assert.equal(s.mass, START_MASS);
+    assert.ok(Math.hypot(s.pts[0], s.pts[1]) < w.r * 0.75);
+  }
+  for (const f of w.food.values()) assert.ok(Math.hypot(f.x, f.y) < w.r);
+});
+
+test('snake: trim cuts a path to its length', () => {
+  const pts = [0, 0, 10, 0, 20, 0, 30, 0];
+  trim(pts, 15);
+  assert.deepEqual(pts, [0, 0, 10, 0, 15, 0]);
+});
+
+test('snake: moves, turns towards the stick, keeps its length', () => {
+  const w = world([[0, 0, 0]]);
+  const { now } = run(w, 0, 1000);
+  const s = w.snakes[0];
+  assert.ok(Math.abs(s.pts[0] - 120) < 8, `one second straight on (${s.pts[0]})`);
+  assert.ok(Math.abs(pathLen(s.pts) - lengthOf(s.mass)) < 1);
+  w.pad('p0', 0, 1, false); // down
+  run(w, now, 1000);
+  assert.ok(Math.abs(s.angle - Math.PI / 2) < 0.05, `turned down (${s.angle})`);
+  // a stick in the dead zone changes nothing
+  w.pad('p0', 0.1, 0, false);
+  assert.ok(Math.abs(s.want - Math.PI / 2) < 0.01);
+});
+
+test('snake: eats food and grows', () => {
+  const w = world([[0, 0, 0]]);
+  w.addFood(30, 0, 4, 0, true);
+  w.added = [];
+  run(w, 0, 400);
+  const s = w.snakes[0];
+  assert.equal(s.mass, START_MASS + 4);
+  assert.equal(s.eaten, 1);
+  assert.equal(w.food.size, 0);
+  assert.equal(w.removed.length, 1, 'the TV hears about it');
+});
+
+test('snake: a head in another body crashes – the body turns into food in its colour', () => {
+  // p1 lies across the way of p0 (and moves away from it)
+  const w = world(
+    [
+      [-100, 0, 0],
+      [0, -80, -Math.PI / 2],
+    ],
+    60,
+  );
+  const { now, ev } = run(w, 0, 1000);
+  const out = ev.find((e) => e.e === 'out');
+  assert.ok(out && out.e === 'out');
+  assert.equal(out.pid, 'p0');
+  assert.equal(out.by, 'p1');
+  assert.equal(out.how, 'snake');
+  const [a, b] = w.snakes;
+  assert.ok(!a.alive);
+  assert.ok(b.alive, 'the one it ran into lives on');
+  assert.equal(b.kills, 1);
+  assert.equal(a.deaths, 1);
+  const corpse = [...w.food.values()].filter((f) => f.c === FOOD_SNAKE0 + 0);
+  const total = corpse.reduce((n, f) => n + f.v, 0);
+  assert.ok(corpse.length >= 3 && total >= 60 * 0.6, `corpse food (${corpse.length}, ${total})`);
+  // back after RESPAWN_MS, small, safe for a moment
+  const back = run(w, now, RESPAWN_MS + 200);
+  assert.ok(back.ev.some((e) => e.e === 'spawn' && e.pid === 'p0'));
+  assert.ok(a.alive);
+  assert.equal(a.mass, START_MASS);
+  assert.ok(a.safeUntil > now);
+});
+
+test('snake: heads together – both go; just respawned – nobody', () => {
+  const w = world([
+    [-40, 0, 0],
+    [40, 0, Math.PI],
+  ]);
+  const { ev } = run(w, 0, 500);
+  const outs = ev.filter((e) => e.e === 'out');
+  assert.equal(outs.length, 2);
+  assert.ok(outs.every((e) => e.e === 'out' && e.how === 'head'));
+
+  const v = world([
+    [-40, 0, 0],
+    [40, 0, Math.PI],
+  ]);
+  for (const s of v.snakes) s.safeUntil = 1e9;
+  assert.ok(!run(v, 0, 500).ev.some((e) => e.e === 'out'), 'safe snakes pass through');
+  assert.ok(SPAWN_SAFE_MS > 0);
+});
+
+test('snake: the wall', () => {
+  const w = world([[0, 0, 0]]);
+  const { ev } = run(w, 0, 8000);
+  const out = ev.find((e) => e.e === 'out');
+  assert.ok(out && out.e === 'out' && out.how === 'wall' && out.by === null);
+});
+
+test('snake: boost – faster, costs mass, drops food, not below BOOST_MIN', () => {
+  const w = world([[-200, 0, 0]], 40);
+  const s = w.snakes[0];
+  w.pad('p0', 1, 0, true);
+  run(w, 0, 1000);
+  assert.ok(s.pts[0] > -200 + 200, `twice as fast (${s.pts[0]})`);
+  assert.ok(s.mass < 40 && s.mass > 25, `costs mass (${s.mass})`);
+  assert.ok(w.food.size >= 3, 'drops food behind');
+  assert.ok(w.row(s, 0)[4] & F_BOOST);
+  // no boost for tiny snakes
+  const v = world([[-200, 0, 0]], BOOST_MIN - 2);
+  v.pad('p0', 1, 0, true);
+  run(v, 0, 1000);
+  assert.ok(v.snakes[0].pts[0] < -200 + 140, 'normal speed');
+  assert.equal(v.snakes[0].mass, BOOST_MIN - 2);
+});
+
+test('snake: asleep – out of the arena until the phone is back', () => {
+  const w = world([[0, 0, 0]]);
+  const ev: WorldEvent[] = [];
+  w.sleep('p0', ev);
+  assert.ok(!w.snakes[0].alive && w.snakes[0].asleep);
+  assert.equal(w.snakes[0].deaths, 0, 'not counted as a crash');
+  assert.ok(!run(w, 0, RESPAWN_MS * 3).ev.some((e) => e.e === 'spawn'));
+  w.wake('p0', 10_000);
+  assert.ok(run(w, 10_000, 1500).ev.some((e) => e.e === 'spawn'));
+});
+
+test('snake: the phone tick shows what is around the head', () => {
+  const w = world([
+    [0, 0, 0],
+    [100, 50, Math.PI],
+    [-300, 0, 0],
+  ]);
+  w.addFood(40, 10, 2, 0, true);
+  const t = w.phoneTick('p0', 1);
+  assert.ok(t.me);
+  assert.equal(t.r, w.r);
+  assert.ok(t.near.length >= 3 && t.near.length % 3 === 0);
+  assert.deepEqual(t.food.slice(0, 3), [40, 10, 2]);
+  w.snakes[0].alive = false;
+  assert.equal(w.phoneTick('p0', 1).me, null);
+});
+
+test('snake: the bot steers away from a body in front and towards food', () => {
+  const base: PhoneTick = { me: [0, 0, 0, 14], mass: 20, rank: 1, near: [], food: [], r: 800 };
+  // a wall of body right ahead
+  const near: number[] = [];
+  for (let y = -120; y <= 120; y += 8) near.push(40, y, 8);
+  const p = botSteer({ ...base, near }, () => 0.5);
+  assert.ok(p.x < 0.5, `turns away (${p.x}, ${p.y})`);
+  // food down there
+  const q = botSteer({ ...base, food: [0, 120, 4, 10, 140, 2] }, () => 0.5);
+  assert.ok(q.y > 0.6, `goes for the food (${q.x}, ${q.y})`);
+  assert.deepEqual(botSteer({ ...base, me: null }), { x: 0, y: 0, b: 0 });
+});
+
+// ------------------------------------------------------------------ over the network
+
+describe('snake over the network', () => {
+  let srv: TestServer;
+  before(async () => {
+    srv = await startServer();
+  });
+  after(async () => {
+    await srv?.stop();
+  });
+
+  test('snake: views, ticks, a pad, a late joiner', { timeout: 30_000 }, async () => {
+    const { host, room, phones } = await setupTable(srv, ['Ada', 'Bo']);
+    host.send({
+      t: 'start',
+      gameId: 'snake',
+      settings: { rounds: 1, roundTime: 60, food: 'normal' },
+    });
+    await host.game('intro');
+    host.send({ t: 'next' });
+    const play = await host.game('play');
+    assert.equal(play.order.length, 2);
+    assert.ok(play.food.length > 50);
+    assert.equal(play.r, arenaRadius(2));
+    const me = phones[0];
+    const pv = await me.ws.game('play');
+    assert.equal(pv.me, me.pid);
+    const tick = await host.event((e: Msg) => e.e === 'tick', 3000, 'ticks on the TV');
+    assert.equal(tick.p.length, 2);
+    assert.ok(tick.p.every((r: number[]) => r[4] & F_ALIVE));
+    await sleep(Math.max(0, pv.goAt - Date.now()) + 100);
+    const pt = await me.ws.event((e: Msg) => e.e === 'tick' && e.me, 3000, 'ticks on the phone');
+    assert.equal(pt.mass, START_MASS);
+    me.ws.send({ t: 'game', a: 'pad', x: 'nonsense', y: 1, b: 1 });
+    me.ws.send({ t: 'game', a: 'pad', x: 0, y: 1, p: 0, b: 0 });
+    // a late joiner gets a snake right away
+    const cookie = await newDevice(srv, room.code);
+    await req('POST', `${srv.P}/api/profiles`, { cookie, body: { name: 'Cy' } });
+    const cy = new Client(`ws://127.0.0.1:${srv.PP}/ws`, cookie);
+    await cy.opened;
+    const more = await host.game('play', (v: Msg) => v.order.length === 3, 5000);
+    assert.equal(more.key, play.key, 'the same screen, updated');
+    await cy.game('play');
+    host.close();
+    cy.close();
+    for (const p of phones) p.ws.close();
+  });
+
+  test('snake: 16 bots play a round', { timeout: 120_000 }, async () => {
+    const names = Array.from({ length: 16 }, (_, i) => `Bot${i}`);
+    const { host, phones } = await setupTable(srv, names);
+    const brains = phones.map((p) =>
+      createBotBrain({ send: (m: BotMsg) => p.ws.send({ t: 'game', ...m }), speed: 1 }),
+    );
+    phones.forEach((p, i) =>
+      p.ws.ws.on('message', (d) => brains[i].onMessage(JSON.parse(String(d)))),
+    );
+    const seen = { out: 0, spawn: 0, eaten: 0, bytes: 0, ticks: 0 };
+    host.ws.on('message', (d) => {
+      const s = String(d);
+      const m = JSON.parse(s);
+      if (m.t !== 'gameEvent') return;
+      if (m.data.e === 'tick') {
+        seen.ticks++;
+        seen.bytes += s.length;
+        seen.eaten += m.data.fr.length;
+      } else if (m.data.e in seen) seen[m.data.e as 'out' | 'spawn']++;
+    });
+    host.send({
+      t: 'start',
+      gameId: 'snake',
+      settings: { rounds: 1, roundTime: 60, food: 'lots' },
+    });
+    await host.game('intro');
+    host.send({ t: 'next' });
+    const play = await host.game('play');
+    assert.equal(play.order.length, 16);
+    const brk = await host.game('break', () => true, 90_000);
+    assert.equal(brk.results.length, 16);
+    assert.equal(brk.next, 'end');
+    assert.ok(seen.eaten >= 100, `the bots ate (${seen.eaten})`);
+    assert.ok(brk.results[0].mass > START_MASS, 'somebody grew');
+    // the TV's share of the bandwidth stays small (no full bodies every tick)
+    const avg = seen.bytes / Math.max(1, seen.ticks);
+    assert.ok(avg < 6000, `bytes per tick on average (${Math.round(avg)})`);
+    for (const b of brains) b.stop();
+    host.close();
+    for (const p of phones) p.ws.close();
+  });
+});
