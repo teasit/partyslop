@@ -1,0 +1,131 @@
+{
+  "name": "Darts",
+  "tagline": "Zielen, zittern, werfen – one hundred and eightyyy!",
+  "settings": {
+    "mode": "Spielart",
+    "rounds": "Runden (je 3 Darts)",
+    "doubleOut": "Double Out (mit einem Doppel beenden)",
+    "steadiness": "Ruhige Hand",
+    "throwTime": "Zeit pro Dart",
+    "caller": "Ansager (Sprachausgabe am Fernseher)",
+    "how": "Auf dem Handy auf der Scheibe zielen – das Fadenkreuz wackelt wie eine echte Hand. Dann den Pfeil unten mit einem schnellen Wisch nach oben werfen: zu langsam fällt er nach unten, zu schnell fliegt er zu hoch, schief geht er zur Seite."
+  },
+  "mode": {
+    "301": "301",
+    "501": "501",
+    "score": "Punktejagd"
+  },
+  "steadiness": {
+    "easy": "Ruhig",
+    "normal": "Normal",
+    "hard": "Zittrig"
+  },
+  "label": {
+    "points": "{n} Punkte",
+    "out": "Ausgecheckt in {n} Darts",
+    "rest": "Rest {n}"
+  },
+  "intro": {
+    "rule1": "Zieh oben auf deinem Handy das Fadenkreuz auf das Feld, das du treffen willst.",
+    "rule2": "Deine Hand zittert: das Fadenkreuz wackelt hin und her. Wirf, wenn es gerade auf dem Ziel ist!",
+    "rule3": "Werfen: den Pfeil unten antippen und mit einem zügigen Wisch nach oben schnippen. Zu lahm = zu tief, zu wild = zu hoch, schief = daneben.",
+    "rule4x01": "Jeder startet mit {n} Punkten und zählt runter. Genau auf 0 kommen gewinnt – wer mehr wirft, als er hat, überwirft sich (Bust).",
+    "rule4score": "Drei Darts pro Runde – wer nach {n} Runden die meisten Punkte hat, gewinnt.",
+    "rule5": "Triple-Ring zählt dreifach, Doppel-Ring doppelt, das Bullseye 50.",
+    "doubleOut": "Double Out: Der letzte Dart muss ein Doppel (oder das Bullseye) sein.",
+    "order": "Reihenfolge",
+    "info": "{mode} · {n} Runden"
+  },
+  "board": {
+    "up": "{name} ist am Oche",
+    "round": "Runde {n}/{total}",
+    "dart": "Dart {n}/3",
+    "rest": "Rest",
+    "points": "Punkte",
+    "avg": "Ø",
+    "route": "Checkout: {route}",
+    "noRoute": "Kein Checkout möglich",
+    "turn": "{n}",
+    "done": "Spiel vorbei!",
+    "out": "✔ in {n}",
+    "nobody": "Niemand hat ausgecheckt – der niedrigste Rest gewinnt!"
+  },
+  "effect": {
+    "oneEighty": "ONE HUNDRED AND EIGHTY!",
+    "checkout": "GAME SHOT!",
+    "bigFish": "BIG FISH! 170!",
+    "bust": "BUST!",
+    "bullseye": "BULLSEYE!",
+    "triple20": "TRIPLE 20!",
+    "bed": "THREE IN A BED!",
+    "ton": "TON {n}!",
+    "bull": "BULL!",
+    "triple": "TRIPLE {n}!",
+    "double": "DOPPEL {n}!",
+    "miss": "DANEBEN!"
+  },
+  "call": {
+    "total": "{n}",
+    "zero": "Keine Punkte",
+    "oneEighty": "One hundred and eighty!",
+    "bust": "Bust!",
+    "checkout": "Game shot!",
+    "require": "{name}, du brauchst {n}."
+  },
+  "power": {
+    "weak": "Zu lahm – der Dart fällt ab",
+    "soft": "Etwas weich, aber gut",
+    "perfect": "Perfekter Wurf!",
+    "hard": "Etwas fest, aber gut",
+    "strong": "Zu wild – der Dart steigt"
+  },
+  "player": {
+    "yourTurn": "Du bist am Oche!",
+    "info": "Runde {round}/{rounds} · Dart {dart}/3",
+    "aim": "Oben zielen ☝️ – das Fadenkreuz wackelt mit deiner Hand.",
+    "flick": "Pfeil antippen und nach oben schnippen!",
+    "flying": "Der Dart fliegt …",
+    "tooSlow": "Zu langsam – schnipp den Pfeil zügig nach oben.",
+    "rest": "Rest {n}",
+    "points": "{n} Punkte",
+    "turn": "Diese Aufnahme: {n}",
+    "wait": "{name} wirft – schau auf den Fernseher!",
+    "done": "Spiel vorbei – schau auf den Fernseher!",
+    "rank": "Platz {n}",
+    "avg": "Ø {n} pro Aufnahme",
+    "auto": "Die Zeit war um – der Dart ist dir aus der Hand gerutscht.",
+    "route": "Checkout: {route}",
+    "tired": "Dein Arm wird müde – wirf bald!"
+  },
+  "stats": {
+    "played": "Darts gespielt",
+    "won": "Darts gewonnen",
+    "darts": "Darts geworfen",
+    "triples": "Triples",
+    "bulls": "Bulls",
+    "oneeighties": "180er",
+    "tons": "Aufnahmen mit 100+"
+  },
+  "ach": {
+    "ton80": {
+      "name": "Ton 80",
+      "desc": "180 Punkte mit einer Aufnahme: dreimal Triple 20."
+    },
+    "bullseye": {
+      "name": "Ins Schwarze",
+      "desc": "Das Bullseye getroffen."
+    },
+    "high_finish": {
+      "name": "High Finish",
+      "desc": "Von 100 oder mehr in einer Aufnahme ausgecheckt."
+    },
+    "madhouse": {
+      "name": "Irrenhaus",
+      "desc": "Mit Doppel 1 ausgecheckt – dem gefürchtetsten Finish im Darts."
+    },
+    "wall": {
+      "name": "Wandtreffer",
+      "desc": "Drei Darts in einer Aufnahme und kein einziger Punkt."
+    }
+  }
+}
