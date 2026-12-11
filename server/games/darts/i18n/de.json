@@ -1,0 +1,158 @@
+{
+  "name": "Darts",
+  "tagline": "Das Handy ist der Pfeil – one hundred and eightyyy!",
+  "settings": {
+    "mode": "Spielart",
+    "rounds": "Runden (je 3 Darts)",
+    "doubleOut": "Double Out (mit einem Doppel beenden)",
+    "throwTime": "Zeit pro Dart",
+    "caller": "Ansager (Sprachausgabe am Fernseher)",
+    "difficulty": "Streuung",
+    "how": "Das Handy ist der Pfeil: Feld auf der Scheibe antippen, Handy wie einen Dart halten, Knopf gedrückt halten und ruhig werden, dann mit einer echten Wurfbewegung werfen – und den Knopf im Wurf loslassen (das Handy natürlich festhalten!). Wurfkraft, Loslass-Moment und Richtung entscheiden, wo der Dart landet."
+  },
+  "mode": {
+    "301": "301",
+    "501": "501",
+    "score": "Punktejagd"
+  },
+  "difficulty": {
+    "easy": "Kneipe",
+    "normal": "Liga",
+    "hard": "Profi"
+  },
+  "label": {
+    "points": "{n} Punkte",
+    "out": "Ausgecheckt in {n} Darts",
+    "rest": "Rest {n}"
+  },
+  "intro": {
+    "rule1": "Tipp auf deinem Handy das Feld an, das du treffen willst – z. B. die Triple 20.",
+    "rule2": "Halt das Handy wie einen Pfeil, Bildschirm zu dir. Knopf gedrückt halten und ruhig werden, bis er grün wird.",
+    "rule3": "Dann werfen wie beim echten Darts – und den Knopf im Wurf loslassen (Handy festhalten!). Zu früh los = zu hoch, zu spät = zu tief, zu fest = steigt, zu lahm = fällt, verdreht = daneben.",
+    "rule4x01": "Jeder startet mit {n} Punkten und zählt runter. Genau auf 0 kommen gewinnt – wer mehr wirft, als er hat, überwirft sich (Bust).",
+    "rule4score": "Drei Darts pro Runde – wer nach {n} Runden die meisten Punkte hat, gewinnt.",
+    "rule5": "Triple-Ring zählt dreifach, Doppel-Ring doppelt, das Bullseye 50.",
+    "doubleOut": "Double Out: Der letzte Dart muss ein Doppel (oder das Bullseye) sein.",
+    "order": "Reihenfolge",
+    "info": "{mode} · {n} Runden"
+  },
+  "board": {
+    "up": "{name} ist am Oche",
+    "round": "Runde {n}/{total}",
+    "dart": "Dart {n}/3",
+    "rest": "Rest",
+    "points": "Punkte",
+    "avg": "Ø",
+    "route": "Checkout: {route}",
+    "noRoute": "Kein Checkout möglich",
+    "turn": "{n}",
+    "done": "Spiel vorbei!",
+    "out": "✔ in {n}",
+    "nobody": "Niemand hat ausgecheckt – der niedrigste Rest gewinnt!"
+  },
+  "effect": {
+    "oneEighty": "ONE HUNDRED AND EIGHTY!",
+    "checkout": "GAME SHOT!",
+    "bigFish": "BIG FISH! 170!",
+    "bust": "BUST!",
+    "bullseye": "BULLSEYE!",
+    "triple20": "TRIPLE 20!",
+    "bed": "THREE IN A BED!",
+    "ton": "TON {n}!",
+    "bull": "BULL!",
+    "triple": "TRIPLE {n}!",
+    "double": "DOPPEL {n}!",
+    "miss": "DANEBEN!"
+  },
+  "call": {
+    "total": "{n}",
+    "zero": "Keine Punkte",
+    "oneEighty": "One hundred and eighty!",
+    "bust": "Bust!",
+    "checkout": "Game shot!",
+    "require": "{name}, du brauchst {n}."
+  },
+  "power": {
+    "weak": "Zu lahm – fällt ab",
+    "soft": "Etwas weich",
+    "perfect": "Kraft perfekt",
+    "hard": "Etwas fest",
+    "strong": "Zu fest – steigt"
+  },
+  "timing": {
+    "early": "Zu früh losgelassen – zu hoch",
+    "good": "Loslassen perfekt",
+    "late": "Zu spät losgelassen – zu tief"
+  },
+  "side": {
+    "left": "Nach links verzogen",
+    "right": "Nach rechts verzogen"
+  },
+  "player": {
+    "yourTurn": "Du bist am Oche!",
+    "info": "Runde {round}/{rounds} · Dart {dart}/3",
+    "flying": "Der Dart fliegt …",
+    "tooSlow": "Zu langsam – wisch den Pfeil zügig nach oben.",
+    "rest": "Rest {n}",
+    "points": "{n} Punkte",
+    "turn": "Diese Aufnahme: {n}",
+    "wait": "{name} wirft – schau auf den Fernseher!",
+    "done": "Spiel vorbei – schau auf den Fernseher!",
+    "rank": "Platz {n}",
+    "avg": "Ø {n} pro Aufnahme",
+    "auto": "Die Zeit war um – der Dart ist dir aus der Hand gerutscht.",
+    "route": "Checkout: {route}",
+    "target": "Ziel: {field}",
+    "how": "Feld antippen, Handy wie einen Pfeil halten, Knopf gedrückt halten.",
+    "grip": "Gedrückt halten",
+    "settle": "Ruhig …",
+    "holdStill": "Ganz ruhig halten …",
+    "steady": "WERFEN!",
+    "throwNow": "Jetzt werfen – und im Wurf loslassen!",
+    "wobble": "Zu wackelig – nochmal ruhig werden.",
+    "notSteady": "Erst ruhig halten, bis der Knopf grün ist.",
+    "noThrow": "Kein Wurf erkannt – richtig werfen, dann loslassen.",
+    "shaky": "Zittrige Hand",
+    "swipeGrip": "Pfeil nach oben wischen",
+    "swipe": "Ohne Sensoren: den Pfeil zügig und gerade nach oben wischen.",
+    "sensors": {
+      "ask": "Für Darts braucht das Spiel deine Bewegungssensoren.",
+      "allow": "Sensoren freigeben",
+      "denied": "Die Bewegungssensoren wurden blockiert. Du wirfst mit einem Wisch.",
+      "none": "Dein Gerät hat keine passenden Bewegungssensoren. Du wirfst mit einem Wisch.",
+      "insecure": "Bewegungssensoren gibt es nur über HTTPS. Du wirfst mit einem Wisch."
+    }
+  },
+  "stats": {
+    "played": "Darts gespielt",
+    "won": "Darts gewonnen",
+    "darts": "Darts geworfen",
+    "triples": "Triples",
+    "bulls": "Bulls",
+    "oneeighties": "180er",
+    "tons": "Aufnahmen mit 100+"
+  },
+  "ach": {
+    "ton80": {
+      "name": "Ton 80",
+      "desc": "180 Punkte mit einer Aufnahme: dreimal Triple 20."
+    },
+    "bullseye": {
+      "name": "Ins Schwarze",
+      "desc": "Das Bullseye getroffen."
+    },
+    "high_finish": {
+      "name": "High Finish",
+      "desc": "Von 100 oder mehr in einer Aufnahme ausgecheckt."
+    },
+    "madhouse": {
+      "name": "Irrenhaus",
+      "desc": "Mit Doppel 1 ausgecheckt – dem gefürchtetsten Finish im Darts."
+    },
+    "wall": {
+      "name": "Wandtreffer",
+      "desc": "Drei Darts in einer Aufnahme und kein einziger Punkt."
+    }
+  },
+  "noHttps": "Bewegungssensoren gibt es auf vielen Handys (iPhone, neuere Chrome-Versionen) nur über HTTPS. Ohne HTTPS werfen diese Spieler mit einem Wisch."
+}
