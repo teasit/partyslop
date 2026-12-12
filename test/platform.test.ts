@@ -10,6 +10,7 @@ import {
   schemaOf,
   openHost,
   setVip,
+  adminReq,
 } from './helpers.ts';
 import { balanceTeams, shuffleTeams } from '../server/teams.ts';
 import { hashPin, verifyPin } from '../server/auth.ts';
@@ -583,6 +584,35 @@ test('custom items as files: a JSON next to the picture sets name, price and pla
   assert.match(inCatalog.url!, /\?v=[0-9a-f]{10}$/);
   assert.match(pic.headers.get('cache-control')!, /immutable/);
   phones[0].ws.close();
+});
+
+test('admin: item gallery and prices of common items and tiers', async () => {
+  const before = (await adminReq(srv, 'GET', '/api/admin/items')).json;
+  assert.deepEqual(before.prices, DEFAULT_PRICES);
+  assert.deepEqual(before.defaults, DEFAULT_PRICES);
+  assert.ok(before.items.some((it: Item) => it.id === 'c-glasses-lupe' && !it.builtin));
+  assert.ok(before.items.filter((it: Item) => it.builtin).length >= 100);
+  // whole numbers only; the rest is ignored
+  const set = await adminReq(srv, 'POST', '/api/admin/items/prices', {
+    normal: 40,
+    rare: 'cheap',
+    epic: -5,
+    legendary: 999,
+  });
+  assert.equal(set.status, 200);
+  assert.deepEqual(set.json.prices, { ...DEFAULT_PRICES, normal: 40, legendary: 999 });
+  // the shop sells at the new prices (own prices and rewards stay)
+  const { phones } = await setupTable(srv, ['Preisfan']);
+  const shop = (await req('GET', `${srv.P}/api/shop`, { cookie: phones[0].cookie })).json;
+  const price = (id: string) => shop.items.find((it: Item) => it.id === id).price;
+  assert.equal(price('hat-party'), 40);
+  assert.equal(price('c-hat-goldene-krone'), 40);
+  assert.equal(price('c-glasses-lupe'), DEFAULT_PRICES.epic);
+  assert.equal(price('hat-propeller'), 0, 'a reward');
+  phones[0].ws.close();
+  // back to the defaults for the other tests
+  await adminReq(srv, 'POST', '/api/admin/items/prices', DEFAULT_PRICES);
+  assert.deepEqual((await adminReq(srv, 'GET', '/api/admin/items')).json.prices, DEFAULT_PRICES);
 });
 
 test('custom item settings: what is checked', () => {

@@ -4,6 +4,7 @@ import { faceEl, emojiImg } from '../common/pixel.js';
 import { confirmBtn } from '../common/ui.js';
 import { renderModerator } from './moderator.js';
 import { emotesPanel } from './emotes.js';
+import { itemsPanel } from './items.js';
 import { renderMusic } from './music.js';
 import { keepScroll } from './scroll.js';
 import type {
@@ -18,7 +19,8 @@ import { wordmark } from '../common/brand.js';
 
 /**
  * The admin page (admin port, LAN only): open lobbies and games (end them), profiles (VIP on/off,
- * delete, new VIP), custom emotes (see emotes.ts) and the running version. Polls GET /api/admin/overview every few seconds.
+ * delete, new VIP), custom emotes (see emotes.ts), the shop items and their prices (items.tsx) and
+ * the running version. Polls GET /api/admin/overview every few seconds.
  */
 await loadI18n();
 
@@ -132,6 +134,13 @@ app.append(
     { 'data-anchor': 'panel:emotes' },
     h('h2', emojiImg('😂', 22), ` ${t('admin.emotes.title')}`),
     emotesPanel(call),
+  ),
+  // loads itself: every shop item and the gold prices
+  h(
+    'section.panel',
+    { 'data-anchor': 'panel:items' },
+    h('h2', emojiImg('🎩', 22), ` ${t('admin.items.title')}`),
+    itemsPanel(call),
   ),
   h(
     'section.panel',

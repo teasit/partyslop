@@ -355,6 +355,16 @@
       "cooldown": "Abklingzeit {size}",
       "seconds": "Sekunden pro Spieler (0 = beliebig oft)",
       "settingsSaved": "Einstellungen gespeichert"
+    },
+    "items": {
+      "title": "Shop-Artikel",
+      "all": "Alle",
+      "prices": "Preise in Gold:",
+      "normal": "Normal",
+      "save": "Speichern",
+      "saved": "Gespeichert",
+      "animated": "animiert",
+      "hint": "Gilt für alle Artikel ohne eigenen Preis (price in der JSON-Datei). Belohnungen für Erfolge sind immer kostenlos. Eigene Artikel: siehe docs/shares/shop-items.md."
     }
   },
   "game": {

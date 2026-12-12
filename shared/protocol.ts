@@ -5,7 +5,7 @@
  * Game specific data (the `data` of game views and events) is described per game in
  * shared/games/<id>.ts.
  */
-import type { Emotion, FaceEmotion, Item, Pose, Skin, Slot } from './items.ts';
+import type { Emotion, FaceEmotion, Item, ItemPrices, Pose, Skin, Slot } from './items.ts';
 
 export type Phase = 'lobby' | 'game' | 'podium' | 'stats';
 
@@ -75,6 +75,13 @@ export interface AdminProfile extends PublicProfile {
   content: AdminContent | null;
   /** VIPs: their lobbies are always SFW (no 18+ switch) */
   sfwOnly: boolean;
+}
+
+/** The admin page's item gallery: every shop item (priced) and the prices of the classes. */
+export interface AdminItems {
+  prices: ItemPrices;
+  defaults: ItemPrices;
+  items: Item[];
 }
 
 /** Content tracking of one VIP on the admin page. */
