@@ -27,6 +27,7 @@ import {
   isAnimated,
 } from '../shared/items.ts';
 import { tvFavicon, tvFrame, tvSvg, TV_FRAMES, TV_PALETTE } from '../shared/tvbuddy.ts';
+import { artRgba, itemFileMeta, itemPrice } from '../shared/itemfiles.ts';
 import { socialPreviewSvg, SVG_FILE } from '../scripts/social-preview.ts';
 import { parseEmojiEmote, imageEmoteEmotion, imageEmoteName } from '../server/emotes.ts';
 
@@ -51,6 +52,16 @@ before(async () => {
       await sharp({ create: { width: 36, height: 8, channels: 4, background: '#3366ff' } })
         .png()
         .toFile(path.join(glasses, 'Lupe.png'));
+      // its settings (shared/itemfiles.ts): name, rarity, placement – and a key glasses don't use
+      fs.writeFileSync(
+        path.join(glasses, 'Lupe.json'),
+        JSON.stringify({
+          name: { de: 'Große Lupe', en: 'Big magnifier' },
+          tier: 'epic',
+          y: 10,
+          sink: 3,
+        }),
+      );
     },
   });
 });
@@ -555,6 +566,65 @@ test('built-in items are valid pixel art', () => {
   }
   for (const slot of SLOTS)
     assert.ok(BUILTIN_ITEMS.filter((it) => it.slot === slot).length >= 4, slot);
+});
+
+test('custom items as files: a JSON next to the picture sets name, price and placement', async () => {
+  const { phones } = await setupTable(srv, ['Itemfan']);
+  const shop = (await req('GET', `${srv.P}/api/shop`, { cookie: phones[0].cookie })).json;
+  const lupe = shop.items.find((it) => it.id === 'c-glasses-lupe');
+  assert.equal(lupe.name, 'Große Lupe', 'the name in the server language');
+  assert.equal(lupe.tier, 'epic');
+  assert.equal(lupe.price, TIER_PRICE.epic, 'priced by its rarity');
+  assert.equal(lupe.y, 10);
+  assert.equal(lupe.sink, undefined, 'glasses have no sink – skipped');
+  // the placement for the avatars, revalidated (a changed file shows up after a restart)
+  const r = await fetch(`${srv.P}/media/items/c-glasses-lupe.json`);
+  assert.equal(r.status, 200);
+  assert.deepEqual(await r.json(), { y: 10 });
+  assert.equal(r.headers.get('cache-control'), 'no-cache');
+  const again = await fetch(`${srv.P}/media/items/c-glasses-lupe.json`, {
+    headers: { 'if-modified-since': r.headers.get('last-modified')! },
+  });
+  assert.equal(again.status, 304);
+  // items without a JSON: the defaults, still a placement file (no 404 in the browser)
+  assert.deepEqual(await (await fetch(`${srv.P}/media/items/c-hat-goldene-krone.json`)).json(), {});
+  phones[0].ws.close();
+});
+
+test('custom item settings: what is checked', () => {
+  const ok = itemFileMeta(
+    { name: 'Krone', price: 12, unlock: 'quiz:streak', sink: -2, nsfw: true },
+    'hat',
+    'de',
+  );
+  assert.deepEqual(ok.problems, []);
+  assert.deepEqual(ok.meta, {
+    name: 'Krone',
+    price: 12,
+    unlock: { achievement: 'quiz:streak' },
+    nsfw: true,
+    anchors: { sink: -2 },
+  });
+  assert.equal(itemPrice(ok.meta), 0, 'a reward is not for sale');
+  assert.equal(itemPrice({}), ITEM_PRICE);
+  assert.equal(itemPrice({ tier: 'legendary' }), TIER_PRICE.legendary);
+  const bad = itemFileMeta(
+    { price: -1, tier: 'mythic', unlock: 'nope', arms: 'red', wrap: 99, extra: 1 },
+    'outfit',
+    'de',
+  );
+  assert.deepEqual(bad.meta, { anchors: {} });
+  assert.equal(bad.problems.length, 6);
+  assert.deepEqual(
+    itemFileMeta({ name: { en: 'Crown' } }, 'hat', 'fr').meta.name,
+    'Crown',
+    'falls back to English',
+  );
+  assert.deepEqual(itemFileMeta([], 'hat', 'de').problems, ['not a JSON object']);
+  // built-in art as the client paints it: player colour, edge light
+  const px = artRgba({ rows: ['CC', 'xx'], colors: { x: '#000000' }, flat: true }, '#ff0000');
+  assert.deepEqual([...px.data.subarray(0, 4)], [255, 0, 0, 255]);
+  assert.deepEqual([...px.data.subarray(8, 12)], [0, 0, 0, 255]);
 });
 
 test('emotion selfies, accessory shop, custom items and titles', { timeout: 30_000 }, async () => {

@@ -275,7 +275,7 @@ export function createAdminApp(deps: Deps, { web, notFound }: StaticHelpers) {
           !p.startsWith('/media/songs/') &&
           !p.startsWith('/media/karaoke/')
         ) {
-          if (deps.media.serve(res, p)) return;
+          if (deps.media.serve(res, p, req)) return;
           return notFound(res);
         }
         if (!p.startsWith('/api/') && web.serveStatic(req, res, p, url.search)) return;
