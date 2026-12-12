@@ -18,6 +18,11 @@ import { splitIcons, uiIconFor } from '/shared/ui-icons.js';
 import { points, t } from '../common/i18n.js';
 import { audio } from '../common/audio.js';
 import { landscapeHint } from '../common/landscape.js';
+import {
+  textEntry,
+  type TextEntry as TextEntryWidget,
+  type TextEntryOptions,
+} from '../common/textinput.js';
 import type { BaseApi } from '../common/api.js';
 import type { Standing } from '/shared/games/common.js';
 import { timeColor, useEverySecond, useTimeLeft } from './time.js';
@@ -465,4 +470,32 @@ export function ConfirmButton({
       {sure ? t('common.sure') : label}
     </button>
   );
+}
+
+/**
+ * The phones' text entry (textEntry(): field, counter, send button, auto-send before `deadline`)
+ * – made once per component; give it a `key` to start over (a new prompt). `onReady(w)` gets the
+ * widget (setError, set, setDisabled …).
+ */
+export function TextEntry({
+  focus = false,
+  deadline,
+  onSubmit,
+  onReady,
+  ...opts
+}: TextEntryOptions & { focus?: boolean; onReady?: (w: TextEntryWidget) => void }) {
+  const latest = useRef(onSubmit);
+  latest.current = onSubmit;
+  const w = useWidget(
+    () => textEntry({ ...opts, deadline, onSubmit: (text) => latest.current?.(text) }),
+    (e) => e.setDeadline(null),
+  );
+  useEffect(() => {
+    w.setDeadline(deadline);
+  }, [deadline]);
+  useEffect(() => {
+    onReady?.(w);
+    if (focus) w.focus();
+  }, []);
+  return <Dom node={w.el} />;
 }
