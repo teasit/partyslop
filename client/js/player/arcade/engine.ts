@@ -1,7 +1,7 @@
 /**
  * The tiny engine behind the arcade minigames: a low-res canvas (W×H logical pixels, scaled up
- * pixelated to fit the screen), a frame loop that pauses while the page is hidden, and pointer /
- * keyboard input in logical coordinates.
+ * pixelated to fit the screen), a frame loop that pauses while the page is hidden or the player went
+ * back to the party (Stage.pause), and pointer / keyboard input in logical coordinates.
  */
 import { h } from '../../common/dom.js';
 
@@ -32,6 +32,10 @@ export interface MiniGame {
 
 export interface Stage {
   el: HTMLElement;
+  /** the run stands still (its timers too) until resume(); fingers and keys held down are let go */
+  pause(): void;
+  /** the run goes on where it stopped */
+  resume(): void;
   destroy(): void;
 }
 
@@ -52,26 +56,45 @@ export function runGame(game: MiniGame, onScore: (n: number) => void): Stage {
   const ro = new ResizeObserver(fit);
   ro.observe(el);
 
+  /** paused (stage.pause()): no frames, no input until resume() */
+  let paused = false;
+  /** fingers on the canvas (pointer id → last position) and keys held down: let go at a pause */
+  const fingers = new Map<number, [number, number]>();
+  const keys = new Set<string>();
+
   const pos = (e: PointerEvent): [number, number] => {
     const r = canvas.getBoundingClientRect();
     return [((e.clientX - r.left) / r.width) * W, ((e.clientY - r.top) / r.height) * H];
   };
   canvas.addEventListener('pointerdown', (e) => {
     e.preventDefault();
+    if (paused) return;
     try {
       canvas.setPointerCapture(e.pointerId);
     } catch {
       /* ignore */
     }
-    game.down?.(...pos(e), e.pointerId);
+    const p = pos(e);
+    fingers.set(e.pointerId, p);
+    game.down?.(...p, e.pointerId);
   });
-  canvas.addEventListener('pointermove', (e) => game.move?.(...pos(e), e.pointerId));
-  const up = (e: PointerEvent) => game.up?.(...pos(e), e.pointerId);
+  canvas.addEventListener('pointermove', (e) => {
+    if (paused) return;
+    const p = pos(e);
+    if (fingers.has(e.pointerId)) fingers.set(e.pointerId, p);
+    game.move?.(...p, e.pointerId);
+  });
+  // only fingers that are still down: those held at a pause were already let go
+  const up = (e: PointerEvent) => {
+    if (fingers.delete(e.pointerId)) game.up?.(...pos(e), e.pointerId);
+  };
   canvas.addEventListener('pointerup', up);
   canvas.addEventListener('pointercancel', up);
   canvas.addEventListener('contextmenu', (e) => e.preventDefault());
   const onKey = (e: KeyboardEvent) => {
-    if (!game.key || e.repeat) return;
+    if (!game.key || e.repeat || paused) return;
+    if (e.type === 'keydown') keys.add(e.key);
+    else if (!keys.delete(e.key)) return;
     game.key(e.key, e.type === 'keydown');
   };
   window.addEventListener('keydown', onKey);
@@ -94,12 +117,29 @@ export function runGame(game: MiniGame, onScore: (n: number) => void): Stage {
   const onVis = () => {
     cancelAnimationFrame(raf);
     last = 0;
-    if (document.visibilityState === 'visible') raf = requestAnimationFrame(frame);
+    if (!paused && document.visibilityState === 'visible') raf = requestAnimationFrame(frame);
   };
   document.addEventListener('visibilitychange', onVis);
 
   return {
     el,
+    pause() {
+      if (paused) return;
+      paused = true;
+      cancelAnimationFrame(raf);
+      // nothing stays pressed while the run stands still (as if the touch was cancelled)
+      for (const [id, [x, y]] of fingers) game.up?.(x, y, id);
+      fingers.clear();
+      for (const k of keys) game.key?.(k, false);
+      keys.clear();
+    },
+    resume() {
+      if (!paused) return;
+      paused = false;
+      // the paused time is not played: the first frame starts at dt 0
+      last = 0;
+      if (document.visibilityState === 'visible') raf = requestAnimationFrame(frame);
+    },
     destroy() {
       cancelAnimationFrame(raf);
       ro.disconnect();

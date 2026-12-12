@@ -139,7 +139,13 @@ wheelScrollsX(emoteRow, { page: true });
 app.append(header, main, emoteBar);
 
 // 🕹️ minigames for waiting times
-const arcade = createArcade({ call, onAchievement: showAchievement, vibrate });
+const arcade = createArcade({
+  call,
+  onAchievement: showAchievement,
+  vibrate,
+  // a run paused by "To the game" waits behind 🕹️: the button shows a ⏸
+  onPaused: (on) => header.querySelector('.arcade-btn')?.classList.toggle('paused', on),
+});
 const remote = createRemote({ send: (m) => state.ws?.send(m), room: () => state.room });
 // 🚩 for VIPs: problem reports as prefilled GitHub issues (the screen goes into the report)
 const reporter = createReporter({
@@ -183,13 +189,14 @@ function setHeader(withProfile: boolean) {
             )
           : null,
         h(
-          'button.btn.ghost.nav-btn',
+          `button.btn.ghost.nav-btn.arcade-btn${arcade.isPaused() ? '.paused' : ''}`,
           {
             onclick: () => arcade.open(),
             'aria-label': t('arcade.button'),
             title: t('arcade.button'),
           },
           emojiImg('🕹️', 28),
+          emojiImg('⏸', 16, 'arcade-badge'),
         ),
         h(
           'button.profile-btn',

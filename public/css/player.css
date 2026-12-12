@@ -887,6 +887,7 @@ h3 {
   margin-top: 4px;
 }
 .arcade-stage {
+  position: relative;
   flex: 1;
   min-height: 0;
   display: flex;
@@ -903,6 +904,35 @@ h3 {
 .arcade-nudge {
   flex: none;
   margin: 8px 10px;
+}
+/* a run paused by "To the game": its frozen picture, dimmed, until "Resume" */
+.arcade-paused {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 16px;
+  text-align: center;
+  background: rgba(13, 8, 32, 0.75);
+}
+.arcade-paused h2 {
+  margin: 0;
+}
+/* 🕹️ in the header: a ⏸ while a paused run waits there */
+.arcade-btn {
+  position: relative;
+}
+.arcade-btn .arcade-badge {
+  display: none;
+  position: absolute;
+  top: -5px;
+  right: -5px;
+}
+.arcade-btn.paused .arcade-badge {
+  display: block;
 }
 
 /* 📷 QR scanner on the code entry (client/js/player/qrscan.ts): a square camera picture, dimmed
