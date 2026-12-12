@@ -39,14 +39,30 @@ export function imgUrl(url: string): string {
 export const i18nUrl = () => meta('ps-i18n') || '/i18n.json';
 
 /**
- * Loads a game's code ahead of time (the selected game in the lobby): when the game starts, its
- * module, chunks and stylesheet are already there – which matters on a slow connection.
+ * Loads a game ahead of time (the selected game in the lobby): when the game starts, its code
+ * and stylesheet are already there – which matters on a slow connection. `load` imports the
+ * module (the page's own cache of game modules); a failed preload is forgotten, so the real
+ * start tries again.
  */
-export function prefetchModule(url: string) {
-  const href = asset(url);
-  if (document.querySelector(`link[rel="modulepreload"][href="${href}"]`)) return;
-  const link = document.createElement('link');
-  link.rel = 'modulepreload';
-  link.href = href;
-  document.head.append(link);
+export function preloadGame<M>(
+  id: string,
+  cache: Map<string, Promise<M>>,
+  load: (id: string) => Promise<M>,
+) {
+  if (!cache.has(id)) {
+    const p = load(id);
+    cache.set(id, p);
+    p.catch(() => {
+      if (cache.get(id) === p) cache.delete(id);
+    });
+  }
+  // the game's stylesheet (games/<id>/<id>.css), if it has one
+  const css = map()[`/games/${id}/${id}.css`];
+  if (css && !document.querySelector(`link[href="${css}"]`)) {
+    const link = document.createElement('link');
+    link.rel = 'preload';
+    link.as = 'style';
+    link.href = css;
+    document.head.append(link);
+  }
 }

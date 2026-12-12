@@ -189,7 +189,10 @@ export interface Deps {
 
 /** A websocket plus what the server remembers about it. */
 export type Socket = WebSocket & {
-  isAlive?: boolean;
+  /** when the last ws pong came (server/ws.ts: no answer for 20 s → the connection is dead) */
+  lastPong?: number;
+  /** the last round trips of ws pings (ms) – ctx.latency, server/kit/timing.ts */
+  rtts?: number[];
   /** host sockets: the Host header (for the join URL) */
   hostHeader?: string;
   /** host sockets: the VIP profile that hosts */
@@ -255,6 +258,26 @@ export interface GameCtx<G = {}> {
    * phones all dropped at once (Wi-Fi) must not skip the phase they are about to come back to.
    */
   everyOnline(done: (pid: string) => boolean): boolean;
+  /** The measured round trip to a player's phone (ms; a default until measured). */
+  latency(pid: string): number;
+  /**
+   * When the player's last game message was sent, in server time: the phone's stamp, bounded by
+   * its round trip (server/kit/timing.ts). Use it for "who was first" and deadlines.
+   */
+  actedAt(pid: string): number;
+  /**
+   * How long the player took for their last game message since `since` (when the screen was
+   * sent): measured on the phone, bounded by the round trip. Use it instead of
+   * `Date.now() - startedAt` – a player far away is not slower.
+   */
+  elapsed(pid: string, since: number): number;
+  /** How long a deadline should wait for answers on their way (slowest online round trip + a bit). */
+  grace(): number;
+  /**
+   * How old the picture on the player's screen was when they sent their last game message (ms):
+   * for lag compensation (server/kit/history.ts). 0 for bots.
+   */
+  viewAge(pid: string, renderDelay?: number): number;
   profile(pid: string): PublicProfile | null;
   /** Set the current TV view (re-sent on reconnect). */
   host(data: GamePart<G, 'host'>): void;

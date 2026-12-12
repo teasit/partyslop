@@ -249,7 +249,7 @@ class WhoAmI extends RoundGame<WhoAmITypes, WhoAmISettings> {
     const total = (this.solvedTotal.get(pid) || 0) + 1;
     this.solvedTotal.set(pid, total);
     if (this.step === 1) ctx.unlock(pid, 'mind_reader');
-    if (Date.now() - this.stepAt <= 3_000) ctx.unlock(pid, 'quick');
+    if (ctx.elapsed(pid, this.stepAt) <= 3_000) ctx.unlock(pid, 'quick');
     if (this.step > this.hintCount && this.hidden.size <= 2) ctx.unlock(pid, 'last_second');
     if (total === 3) ctx.unlock(pid, 'detective');
     ctx.hostEvent({ e: 'solved', pid, order });

@@ -45,6 +45,10 @@ import { fly, launch, type Grenade } from './grenade.ts';
 import type { GameDef } from '../../types.ts';
 import type { SchemaField } from '../../../shared/protocol.ts';
 import { RealtimeLoop } from '../../kit/loop.ts';
+import { History, lerp, lerpDeg } from '../../kit/history.ts';
+
+/** lag compensation: a photo looks back at most this far (ms) */
+const REWIND_MS = 250;
 
 const INTRO_MS = 12_000;
 /** "Zeit um!" on the TV before the slideshow */
@@ -92,6 +96,12 @@ class Snapshot extends RoundGame<SnapTypes, SnapSettings> {
   photos: PhotoInfo[] = [];
   photoId = 0;
   tickN = 0;
+  /** where everybody stood in the last second – a photo shows what the photographer saw */
+  poses = new History<{ x: number; y: number; yaw: number }>((a, b, k) => ({
+    x: lerp(a.x, b.x, k),
+    y: lerp(a.y, b.y, k),
+    yaw: lerpDeg(a.yaw, b.yaw, k),
+  }));
   /** the simulation: TICK_MS steps with the time that really passed (timers fire late under load) */
   loop = new RealtimeLoop(this.ctx, TICK_MS, (dt) => this.tick(dt), {
     while: () => this.phase === 'play',
@@ -230,6 +240,8 @@ class Snapshot extends RoundGame<SnapTypes, SnapSettings> {
     }
     changed = this.grenadesStep(dt, now) || changed;
     this.tickN++;
+    for (const r of this.runners.values())
+      this.poses.record(r.pid, { x: r.x, y: r.y, yaw: r.yaw }, now);
     // the phones draw everybody; the TV only shows the map
     this.ctx.broadcastEvent({
       e: 'tick',
@@ -379,7 +391,13 @@ class Snapshot extends RoundGame<SnapTypes, SnapSettings> {
     // taking a photo gives the cloak away
     if (r.status === 'cloak') r.status = null;
     const { ctx } = this;
-    const others = this.visibleTo(r);
+    // lag compensation: the others where the photographer's phone showed them (one tick of
+    // interpolation and half a round trip behind) – at most REWIND_MS back
+    const seen = now - Math.min(REWIND_MS, ctx.viewAge(pid, TICK_MS));
+    const others = this.visibleTo(r).map((t) => {
+      const was = this.poses.at(t.pid, seen);
+      return was ? { ...t, ...was } : t;
+    });
     const { caught, kept } = photo(this.map, r, others, r.album);
     const pts = caught.reduce((a, c) => a + c.pts, 0);
     ctx.stat(pid, 'photos');
