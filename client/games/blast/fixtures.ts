@@ -1,5 +1,5 @@
-/** Sample TV screens for /preview.html?game=blast (see client/js/preview/fixture.ts). */
-import type { Fixtures, PreviewCtx } from '/js/preview/fixture.js';
+/** Sample TV and phone screens for /preview.html?game=blast (see client/js/preview/fixture.ts). */
+import type { Fixtures, PhoneFixtures, PreviewCtx } from '/js/preview/fixture.js';
 import {
   buildArena,
   encodeTiles,
@@ -19,7 +19,9 @@ import {
   type ArenaTick,
   type BlastHostEvent,
   type BlastHostView,
+  type BlastPlayerView,
   type BlastTypes,
+  type Kit,
   type Layout,
   type PlayerRow,
 } from '/shared/games/blast.js';
@@ -142,7 +144,14 @@ export const fixtures: Fixtures<BlastTypes> = {
     min: 2,
     max: 4,
     view: (ctx) => play(ctx, [arena(0, 'small', pids(ctx))]),
-    events: (ctx) => ticks(play(ctx, [arena(0, 'small', pids(ctx))])),
+    // labels rise over the arena: an item, a curse, a chain
+    events: (ctx) => [
+      ...ticks(play(ctx, [arena(0, 'small', pids(ctx))])),
+      { e: 'pickup', a: 0, pid: ctx.players[0].id, kind: 'range', x: 3, y: 1 },
+      { e: 'pickup', a: 0, pid: ctx.players[1].id, kind: 'mystery', x: 9, y: 7, curse: 'slow' },
+      { e: 'chain', a: 0, pid: ctx.players[0].id, n: 3 },
+      { e: 'sudden', a: 0 },
+    ],
   },
   wide: {
     title: 'One wide arena (5–8 players)',
@@ -223,5 +232,114 @@ export const fixtures: Fixtures<BlastTypes> = {
         arenas: 2,
       };
     },
+  },
+};
+
+type Pad = Extract<BlastPlayerView, { screen: 'play' }>;
+
+const KIT: Kit = {
+  bombs: 3,
+  range: 4,
+  speed: 2,
+  boots: true,
+  fuse: true,
+  pierce: false,
+  bubble: true,
+};
+
+/** My pad (I am player 0) in arena A of two. */
+function pad(ctx: PreviewCtx, v: Partial<Pad> = {}): Pad {
+  const a = arena(0, 'square', pids(ctx));
+  return {
+    screen: 'play',
+    key: 'r2',
+    me: ctx.players[0].id,
+    arena: 0,
+    arenaName: a.name,
+    arenas: 2,
+    round: 2,
+    rounds: 5,
+    final: false,
+    layout: a.layout,
+    w: a.w,
+    h: a.h,
+    tiles: a.tiles,
+    order: a.order,
+    goAt: ctx.now - 5000,
+    endsAt: ctx.now + 95_000,
+    suddenAt: ctx.now + 35_000,
+    alive: true,
+    ghost: false,
+    gift: false,
+    kit: KIT,
+    curse: null,
+    curseUntil: 0,
+    team: null,
+    over: false,
+    place: null,
+    by: null,
+    ...v,
+  };
+}
+
+export const phone: PhoneFixtures<BlastTypes> = {
+  intro: { title: 'Intro (ghosts)', view: () => ({ screen: 'intro', key: 'intro', ghosts: true }) },
+  countdown: {
+    title: 'Countdown',
+    view: (ctx) => pad(ctx, { goAt: ctx.now + 2500, kit: { ...KIT, fuse: false } }),
+  },
+  play: {
+    title: 'Playing: a full kit, cursed, sudden death',
+    view: (ctx) =>
+      pad(ctx, { curse: 'reverse', curseUntil: ctx.now + 8000, suddenAt: ctx.now - 1 }),
+    events: () => [{ e: 'pickup', kind: 'speed' }],
+  },
+  ghost: {
+    title: 'Out: the ghost with a gift',
+    view: (ctx) =>
+      pad(ctx, { alive: false, ghost: true, gift: true, place: 4, by: ctx.players[1].id }),
+    events: (ctx) => [{ e: 'out', by: ctx.players[1].id, how: 'flame' }],
+  },
+  out: {
+    title: 'Out (no ghosts), the arena goes on',
+    view: (ctx) => pad(ctx, { alive: false, place: 3 }),
+    events: () => [{ e: 'out', by: null, how: 'sleep' }],
+  },
+  won: {
+    title: 'Arena won',
+    view: (ctx) => pad(ctx, { over: true, place: 1 }),
+    events: (ctx) => [{ e: 'kill', pid: ctx.players[2].id }],
+  },
+  watch: {
+    title: 'The final without me',
+    view: () => ({ screen: 'watch', key: 'w', round: 5, rounds: 5, reason: 'final' }),
+  },
+  break: {
+    title: 'Between the rounds: up into arena A',
+    view: () => ({
+      screen: 'break',
+      key: 'b2',
+      place: 2,
+      pts: 6,
+      total: 21,
+      rank: 3,
+      move: 'up',
+      next: 'round',
+      finalist: false,
+    }),
+  },
+  finalist: {
+    title: 'Won the round, into the final',
+    view: () => ({
+      screen: 'break',
+      key: 'b4',
+      place: 1,
+      pts: 10,
+      total: 40,
+      rank: 1,
+      move: null,
+      next: 'final',
+      finalist: true,
+    }),
   },
 };

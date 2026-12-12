@@ -1,9 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { useSignal } from '@preact/signals';
 import { useCss, screenRouter } from '/js/common/ui.js';
-import { Controller, joystick, padButton, padSession } from '/js/common/controller/index.js';
+import { joystick, padButton } from '/js/common/controller/index.js';
 import { pingMeter } from '/js/common/ping.js';
-import { landscapeOnly } from '/js/common/landscape.js';
+import { useController, useListener, usePadSession } from '/js/ui/pad.js';
 import { screen, useGameEvent, type ScreenProps } from '/js/ui/screen.js';
 import { Emoji, Face, IconText, PlayerIntro, useMount, useWidget } from '/js/ui/components.js';
 import {
@@ -61,24 +61,13 @@ function Play({ data: d, api }: Props<'play'>) {
   const left = useMount<HTMLDivElement>(stick);
   const right = useMount<HTMLDivElement>(boost);
   const hudC = useMount<HTMLDivElement>(ping.el, true);
-  useEffect(() => {
-    const release = padSession(pad.current!);
-    const gateOff = landscapeOnly(pad.current!);
-    const press = () => vibrate(10);
-    boost.addEventListener('press', press);
-    const ctl = new Controller({
-      send: (s) => api.send({ a: 'pad', ...s }),
-      stick,
-      buttons: [{ el: boost, bit: 0, key: ' ' }],
-    });
-    ctl.start();
-    return () => {
-      ctl.stop();
-      release();
-      gateOff();
-      boost.removeEventListener('press', press);
-    };
-  }, []);
+  usePadSession(pad);
+  useListener(boost, 'press', () => vibrate(10));
+  useController(() => ({
+    send: (s) => api.send({ a: 'pad', ...s }),
+    stick,
+    buttons: [{ el: boost, bit: 0, key: ' ' }],
+  }));
 
   const [me, setMe] = useState<{ mass: number; rank: number; alive: boolean } | null>(null);
   useLayoutEffect(() => {
