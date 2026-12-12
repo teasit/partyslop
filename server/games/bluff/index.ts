@@ -41,6 +41,7 @@ export interface BluffOption {
 type BluffMsg = BluffTypes['playerMsg'];
 import { playerText, sameAnswer, norm } from '../../text.ts';
 import { shuffle } from '../../util.ts';
+import { bluffBot } from './bot.ts';
 
 const BUILTIN_DIR = builtinDir('luegenbaron');
 const INTRO_MS = 14_000;
@@ -503,6 +504,7 @@ class Bluff extends RoundGame<BluffTypes, BluffSettings> {
 
 const bluff: GameDef<BluffSettings, BluffTypes> = {
   id: 'bluff',
+  bot: bluffBot,
   order: 50,
   demo: { rounds: 1, writeTime: 20, voteTime: 10, doubleLast: false },
   moderator: {

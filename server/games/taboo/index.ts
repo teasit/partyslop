@@ -25,6 +25,7 @@ import type {
   TabooTypes,
   TeamScore,
 } from '../../../shared/games/taboo.ts';
+import { tabooBot } from './bot.ts';
 
 const BUILTIN_DIR = builtinDir('wortverbot');
 const INTRO_MS = 14_000;
@@ -108,15 +109,13 @@ class Taboo extends RoundGame<TabooTypes, TabooSettings> {
   }
 
   teamInfo(): TeamScore[] {
-    return this.ctx
-      .teams()
-      .map((tm) => ({
-        id: tm.id,
-        name: tm.name,
-        color: tm.color,
-        members: tm.members,
-        score: this.teamScore.get(tm.id) || 0,
-      }));
+    return this.ctx.teams().map((tm) => ({
+      id: tm.id,
+      name: tm.name,
+      color: tm.color,
+      members: tm.members,
+      score: this.teamScore.get(tm.id) || 0,
+    }));
   }
 
   // ------------------------------------------------------------------ turns
@@ -342,6 +341,7 @@ class Taboo extends RoundGame<TabooTypes, TabooSettings> {
 
 const taboo: GameDef<TabooSettings, TabooTypes> = {
   id: 'taboo',
+  bot: tabooBot,
   order: 80,
   demo: { rounds: 1, turnTime: 30, skipPenalty: false },
   moderator: {

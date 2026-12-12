@@ -10,6 +10,7 @@ import type {
   MuehleTypes,
   Side,
 } from '../../../shared/games/muehle.ts';
+import { muehleBot } from './bot.ts';
 
 const INTRO_MS = 12_000;
 const END_MS = 6_000;
@@ -261,6 +262,7 @@ class Muehle extends RoundGame<MuehleTypes, MuehleSettings> {
 
 const muehle: GameDef<MuehleSettings, MuehleTypes> = {
   id: 'muehle',
+  bot: muehleBot,
   order: 130,
   demo: { flying: true, moveTime: 10 },
   moderator: { talk: 0.25, about: 'Mühle: Das klassische Brettspiel für zwei.' },

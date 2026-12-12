@@ -18,6 +18,7 @@ import type {
   PokerTypes,
   SeatView,
 } from '../../../shared/games/poker.ts';
+import { pokerBot } from './bot.ts';
 
 const ACTIONS: readonly string[] = [
   'fold',
@@ -532,6 +533,7 @@ class QuizPoker extends RoundGame<PokerTypes, PokerSettings> {
 
 const poker: GameDef<PokerSettings, PokerTypes> = {
   id: 'poker',
+  bot: pokerBot,
   order: 20,
   demo: { startChips: 1000, bigBlind: 100, blindEvery: 1, guessTime: 10, actionTime: 5 },
   moderator: {

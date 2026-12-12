@@ -37,6 +37,7 @@ import { sanitizeOp, pushOp } from '../../../shared/draw-core.ts';
 import { shuffle } from '../../util.ts';
 import { drawingPng } from '../../moderator/index.ts';
 import { leaksSecret } from '../../moderator/spoiler.ts';
+import { drawBot } from './bot.ts';
 
 const BUILTIN_DIR = builtinDir('kritzeln');
 const INTRO_MS = 12_000;
@@ -589,6 +590,7 @@ class Draw extends RoundGame<DrawTypes, DrawSettings> {
 
 const draw: GameDef<DrawSettings, DrawTypes> = {
   id: 'draw',
+  bot: drawBot,
   order: 70,
   demo: { rounds: 1, drawTime: 30, choices: 3, hints: 2 },
   moderator: {

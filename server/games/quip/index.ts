@@ -42,6 +42,7 @@ export interface DuelScore {
 type QuipMsg = QuipTypes['playerMsg'];
 import { playerText, norm } from '../../text.ts';
 import { shuffle } from '../../util.ts';
+import { quipBot } from './bot.ts';
 
 const BUILTIN_DIR = builtinDir('pointenduell');
 const INTRO_MS = 14_000;
@@ -518,6 +519,7 @@ class Quip extends RoundGame<QuipTypes, QuipSettings> {
 
 const quip: GameDef<QuipSettings, QuipTypes> = {
   id: 'quip',
+  bot: quipBot,
   order: 110,
   demo: { rounds: 1, writeTime: 30, voteTime: 10, finalRound: false },
   moderator: {

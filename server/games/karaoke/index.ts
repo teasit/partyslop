@@ -18,6 +18,7 @@ import type {
   Singer,
   TurnResult,
 } from '../../../shared/games/karaoke.ts';
+import { karaokeBot } from './bot.ts';
 
 const INTRO_MS = 12_000;
 /** time to get the microphone ready */
@@ -582,6 +583,7 @@ class Karaoke extends RoundGame<KaraokeTypes, KaraokeSettings> {
 
 const karaoke: GameDef<KaraokeSettings, KaraokeTypes> = {
   id: 'karaoke',
+  bot: karaokeBot,
   order: 120,
   demo: {
     mode: 'battle',

@@ -143,6 +143,16 @@ const SLOT_LABELS: Record<Slot, string> = {
 /** at most this many lobby remarks in a row (reset when a game ends) */
 const LOBBY_TALK_MAX = 20;
 
+/**
+ * A message as sent: its JSON with the server's clock (`now`, every message has it) – built from
+ * one JSON.stringify, `now` spliced in (the last `now` wins, as with `{ ...obj, now }`).
+ */
+export function frame(obj: object): string {
+  const body = JSON.stringify(obj);
+  const now = Date.now();
+  return body === '{}' ? `{"now":${now}}` : `${body.slice(0, -1)},"now":${now}}`;
+}
+
 export class Room {
   d: Deps;
   /** the lobby code, also the URL (/<code>) */
@@ -466,19 +476,28 @@ export class Room {
   // ---------------------------------------------------------------- helpers
 
   send(ws: Socket, obj: HostOut | PlayerOut) {
-    if (ws.readyState === 1) ws.send(JSON.stringify({ ...obj, now: Date.now() }));
+    if (ws.readyState === 1) ws.send(frame(obj));
+  }
+
+  /** One message to many sockets: serialized once (a tick to 16 phones is one JSON.stringify). */
+  sendAll(sockets: Iterable<Socket>, obj: HostOut | PlayerOut) {
+    let s: string | null = null;
+    for (const ws of sockets) if (ws.readyState === 1) ws.send((s ??= frame(obj)));
   }
 
   toHosts(obj: HostOut) {
-    for (const ws of this.hosts) this.send(ws, obj);
+    this.sendAll(this.hosts, obj);
   }
 
   toPlayer(pid: string, obj: PlayerOut) {
-    for (const ws of this.socks.get(pid) || []) this.send(ws, obj);
+    this.sendAll(this.socks.get(pid) || [], obj);
   }
 
   toPlayers(obj: PlayerOut) {
-    for (const pid of this.socks.keys()) this.toPlayer(pid, obj);
+    const all = function* (socks: Map<string, Set<PlayerSocket>>) {
+      for (const set of socks.values()) yield* set;
+    };
+    this.sendAll(all(this.socks), obj);
   }
 
   isOnline(pid: string): boolean {

@@ -23,6 +23,7 @@ import {
   type VoteOption,
   type Word,
 } from '../../../shared/games/salad.ts';
+import { saladBot } from './bot.ts';
 
 type SaladMsg = SaladTypes['playerMsg'];
 
@@ -755,6 +756,7 @@ class Salad extends RoundGame<SaladTypes, SaladSettings> {
 
 const salad: GameDef<SaladSettings, SaladTypes> = {
   id: 'salad',
+  bot: saladBot,
   order: 170,
   demo: { rounds: 1, writeTime: 30, buildTime: 45, voteTime: 10, finalRound: false },
   moderator: {

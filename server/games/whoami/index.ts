@@ -17,6 +17,7 @@ import type {
   WhoAmISettings,
   WhoAmITypes,
 } from '../../../shared/games/whoami.ts';
+import { whoamiBot } from './bot.ts';
 
 const BUILTIN_DIR = builtinDir('figures');
 const INTRO_MS = 14_000;
@@ -406,6 +407,7 @@ class WhoAmI extends RoundGame<WhoAmITypes, WhoAmISettings> {
 
 const whoami: GameDef<WhoAmISettings, WhoAmITypes> = {
   id: 'whoami',
+  bot: whoamiBot,
   order: 40,
   demo: { figures: 1, hintTime: 5, letterTime: 1 },
   moderator: {

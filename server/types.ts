@@ -400,7 +400,7 @@ export interface GameDef<S = any, G = any> {
   /**
    * Bot player (server/botbrain.ts: demo mode, lobby bots, scripts/bots.ts). Called once per bot
    * with its helpers; returns what to do with the phone views (and events) of this game. Put it in
-   * server/games/<id>/bot.ts. Without one, bots only answer number questions (`estimate`).
+   * server/games/<id>/bot.ts. Without one, bots don't play the game.
    */
   bot?(kit: BotKit): GameBot;
   /**
@@ -428,10 +428,15 @@ export interface BotKit {
   send(msg: BotMsg): void;
   /** runs `fn` after a random human-ish delay between min and max ms (scaled by the bot's speed) */
   later(fn: () => void, min?: number, max?: number): void;
-  /** runs `fn` every `ms` until it returns false */
-  every(fn: () => boolean, ms: number): void;
+  /**
+   * runs `fn` every `ms` (scaled by the bot's speed) until it returns false; `realtime`: not
+   * scaled – for things that keep pace with the game (singing along, a realtime arena)
+   */
+  every(fn: () => boolean, ms: number, opts?: { realtime?: boolean }): void;
   /** `later`, but only once per `key` in a row – views repeat, a bot shouldn't answer twice */
   once(key: string, fn: () => void, min?: number, max?: number): void;
+  /** true when `key` differs from the last one (and remembers it): the check `once` does */
+  fresh(key: string): boolean;
   /** a random element */
   pick<T>(arr: T[]): T;
   /** canned texts in the server's language (i18n list `bots.<name>`), else `fallback` */
