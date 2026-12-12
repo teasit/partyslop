@@ -465,6 +465,38 @@ test('web app manifest: linked from the pages, served, icons exist', async () =>
   }
 });
 
+test('update pending: pages carry their version, every connection starts with the server’s', async () => {
+  const versions = new Set<string>();
+  for (const page of ['/', '/join/ABCDE', '/host/ABCDE', '/tv/ABCDE']) {
+    const html = await (await fetch(`${srv.P}${page}`)).text();
+    const v = html.match(/<meta name="ps-version" content="([^"]+)"/)?.[1];
+    assert.ok(v, `${page}: ps-version`);
+    versions.add(v);
+  }
+  assert.equal(versions.size, 1, 'one version for every page');
+  const [version] = versions;
+  const ws = `ws://127.0.0.1:${srv.PP}`;
+  // also when the server closes the connection right away (no login, a lobby gone with the
+  // restart): the page learns about the update before it shows "closed"
+  for (const [url, code] of [
+    [`${ws}/ws?room=ZZZZZ`, 4002],
+    [`${ws}/ws/tv?room=ZZZZZ`, 4002],
+    [`${ws}/ws/host?room=ZZZZZ`, 4401],
+  ] as const) {
+    const c = new Client(url);
+    assert.deepEqual(
+      { ...(await c.wait(() => true, 5000, url)), now: 0 },
+      { t: 'version', v: version, now: 0 },
+      url,
+    );
+    assert.equal(await c.closed, code, url);
+  }
+  const host = await openHost(srv);
+  assert.equal((await host.wait(() => true)).t, 'version', 'first message of a TV');
+  await host.wait((m) => m.t === 'room');
+  host.close();
+});
+
 test('social preview: docs/partyslop.svg is up to date (branding, tagline, game count)', () => {
   assert.equal(
     fs.readFileSync(SVG_FILE, 'utf8'),

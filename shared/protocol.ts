@@ -752,6 +752,13 @@ export interface GameEventMsg<D = unknown> {
   data: D;
 }
 
+/**
+ * The first message of every connection (TV, TV view, phone): the version of the running server
+ * (build + translations, see WebApp.version in server/web.ts). A page of another version asks for
+ * a refresh (client/js/common/update.ts). Pages of older builds read it: keep its shape.
+ */
+export type VersionMsg = { t: 'version'; v: string };
+
 export type ErrorMsg = { t: 'error'; key: string; params?: Record<string, string | number> };
 export type AchievementMsg = { t: 'achievement'; pid?: string; ach: AchievementInfo };
 
@@ -769,6 +776,7 @@ export type ServerToHost = Stamped<
   | { t: 'demo'; gameId: string; endsAt: number }
   | { t: 'demoEnd'; reason: string }
   | TimeReply
+  | VersionMsg
   | ErrorMsg
   | AchievementMsg
   | GameEventMsg
@@ -813,6 +821,7 @@ export type ServerToPlayer = Stamped<
   /** the answer to a ping (round trip time, see client/js/common/ping.ts) */
   | { t: 'pong'; n: number }
   | TimeReply
+  | VersionMsg
   /** the admin changed the emotes: the new emote bar */
   | { t: 'emotes'; emotes: Emote[] }
 >;

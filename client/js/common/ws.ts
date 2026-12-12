@@ -1,4 +1,5 @@
 import { clock, syncOver } from './clock.js';
+import { checkVersion } from './update.js';
 
 /** Server time (ms) – synced over every connection, see ./clock.ts. */
 export { serverNow } from './clock.js';
@@ -73,6 +74,9 @@ export function connect<In extends { now?: number }, Out = unknown>(
         return;
       }
       if (syncClock(m as { t?: string; c?: number; now?: number })) return;
+      // the server's version (first message of every connection): an update pending? (./update.ts)
+      const v = m as { t?: string; v?: unknown };
+      if (v.t === 'version') return checkVersion(v.v);
       onMsg(m);
     };
     ws.onclose = (e) => {
