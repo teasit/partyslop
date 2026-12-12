@@ -1,0 +1,95 @@
+{
+  "name": "Vollgas",
+  "tagline": "Drift, jump, loop the loop – your phone is the steering wheel!",
+  "label": "{n} points",
+  "settings": {
+    "steer": "Steering",
+    "track": "Track",
+    "races": "Races",
+    "laps": "Laps per race",
+    "items": "Items",
+    "how": "Everybody drives their kart on their own phone (held sideways). Tilt: the phone is the steering wheel. Touch: thumb stick on the left. The kart accelerates by itself."
+  },
+  "steer": {
+    "tilt": "Tilt the phone (wheel)",
+    "touch": "Touch stick"
+  },
+  "track": {
+    "random": "Random",
+    "sonnenring": "Sun Ring",
+    "looping": "Loop Lane"
+  },
+  "intro": {
+    "tilt": "Hold the phone sideways and turn it like a steering wheel. The kart accelerates by itself.",
+    "touch": "Left thumb steers (pull down = brake). The kart accelerates by itself.",
+    "rule2": "Hold DRIFT while steering: the kart slides – the longer, the stronger the mini turbo when you let go (blue, orange, purple).",
+    "rule3": "Arrows on the road boost you. You only make the loop with enough speed!",
+    "rule4": "Drive through the ❓ boxes: boost, rocket, oil slick or shield.",
+    "mode": "{races} races · {laps} laps"
+  },
+  "hud": {
+    "lap": "Lap {n}/{total}",
+    "final": "Final lap!",
+    "place": "{n}.",
+    "drift": "DRIFT",
+    "item": "Item",
+    "brake": "Brake",
+    "steer": "Steer",
+    "go": "GO!",
+    "finish": "Finish! Place {place}",
+    "fell": "Fell off!",
+    "hurtRocket": "Rocket from {name}!",
+    "hurtOil": "Into {name}'s oil!",
+    "blocked": "The shield saved you!",
+    "rocketStart": "Rocket start!",
+    "early": "Too early!",
+    "allow": "Allow sensors",
+    "calibrate": "Hold straight & tap here",
+    "noSensor": "No motion sensors – touch steering on.",
+    "keys": "Keyboard: ←/→ steer, ↓ brake, space = drift, E = item",
+    "watch": "You'll race from the next race on – watch the TV!",
+    "honour": "Lap of honour …"
+  },
+  "board": {
+    "race": "Race {n}/{total}",
+    "lapOf": "Lap {n}/{total}",
+    "home": "finished",
+    "lapDone": "{name}: lap {n}"
+  },
+  "results": {
+    "title": "Race {n} results",
+    "dnf": "did not finish",
+    "best": "Best lap {t}",
+    "total": "Total",
+    "next": "Next race coming up …",
+    "end": "That was the last race!"
+  },
+  "player": {
+    "place": "Place {n}",
+    "pts": "+{n} points",
+    "total": "{n} points in total · place {rank}",
+    "dnf": "Didn't make it home",
+    "end": "That's it – watch the TV!"
+  },
+  "stats": {
+    "played": "Vollgas played",
+    "won": "Vollgas won",
+    "wins": "Races won",
+    "races": "Races driven",
+    "hits": "Rocket & oil hits"
+  },
+  "ach": {
+    "flag_to_flag": {
+      "name": "Flag to flag",
+      "desc": "Led a race against at least two others from start to finish."
+    },
+    "comeback": {
+      "name": "Comeback",
+      "desc": "Won a race against at least three others from the last place on the grid."
+    },
+    "sniper": {
+      "name": "Sharpshooter",
+      "desc": "Got three karts with rockets or oil in one race."
+    }
+  }
+}

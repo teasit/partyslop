@@ -1,0 +1,374 @@
+// Vollgas: the track model, the driving physics, laps, the network rows and a race with bots.
+import { test, describe, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { getTrack, TRACK_IDS } from '../shared/games/kart/tracks.ts';
+import { DS, F_LOOP, newFrame, type Track } from '../shared/games/kart/track.ts';
+import {
+  DT,
+  EV_FALL,
+  EV_LAND,
+  EV_MT,
+  EV_RESPAWN,
+  EV_TAKEOFF,
+  Kart,
+  NO_INPUT,
+  placeKart,
+  speedOf,
+  step,
+  type Input,
+} from '../shared/games/kart/physics.ts';
+import { Driver } from '../shared/games/kart/driver.ts';
+import { Racer } from '../shared/games/kart/racer.ts';
+import { cleanRow, coast, packKart, unpackKart } from '../shared/games/kart/remote.ts';
+import { hazardHits, Laps, rollItem, SECTORS, type Hazard } from '../shared/games/kart.ts';
+import { createBotBrain, type BotMsg } from '../server/botbrain.ts';
+import { startServer, setupTable, sleep, type Msg, type TestServer } from './helpers.ts';
+
+/** Runs the physics for `s` seconds; returns the collected events. */
+function run(t: Track, k: Kart, s: number, input: Input | ((k: Kart) => Input)) {
+  let ev = 0;
+  for (let i = 0; i < s / DT; i++) {
+    step(t, k, typeof input === 'function' ? input(k) : input);
+    ev |= k.ev;
+    k.ev = 0;
+  }
+  return ev;
+}
+
+const GAS: Input = { steer: 0, gas: 1, brake: false, drift: false };
+
+/** the first sample of a looping */
+const loopStart = (t: Track) => {
+  for (let i = 0; i < t.n; i++) if (t.flags[i] & F_LOOP) return i * DS;
+  return -1;
+};
+
+test('kart: every track is a closed, smooth ribbon with orthonormal frames', () => {
+  for (const id of TRACK_IDS) {
+    const t = getTrack(id);
+    assert.ok(t.L > 400, `${id} is a real lap (${t.L} m)`);
+    for (const l of t.lens) assert.ok(l > 5, `${id}: no segment shrank to nothing (${l})`);
+    for (let i = 0; i < t.n; i++) {
+      const j = (i + 1) % t.n;
+      const gap = Math.hypot(t.px[j] - t.px[i], t.py[j] - t.py[i], t.pz[j] - t.pz[i]);
+      assert.ok(gap < DS * 1.3, `${id}: no jump at sample ${i} (${gap})`);
+      const tu = t.tx[i] * t.ux[i] + t.ty[i] * t.uy[i] + t.tz[i] * t.uz[i];
+      assert.ok(Math.abs(tu) < 1e-6, `${id}: T ⟂ U`);
+    }
+    assert.ok(t.boxes.length >= 4 && t.pads.length >= 1, `${id}: boxes and boost pads`);
+  }
+  assert.ok(loopStart(getTrack('looping')) > 0, 'the Looping-Allee has its loop');
+  assert.ok(getTrack('looping').maxY > 18, 'the loop goes up high');
+});
+
+test('kart: the engine pulls to ~100 km/h on the flat, brakes stop it', () => {
+  const t = getTrack('sonnenring');
+  const k = new Kart();
+  placeKart(k, 1, 0);
+  run(t, k, 3, GAS);
+  assert.ok(k.vx > 14, `fast after 3 s (${k.vx.toFixed(1)} m/s)`);
+  assert.ok(Math.abs(k.d) < 0.2 && Math.abs(k.psi) < 0.02, 'straight on');
+  // the theoretical top speed with this power and drag
+  const k2 = new Kart();
+  placeKart(k2, 1, 0);
+  k2.vx = 26;
+  run(t, k2, 0.8, GAS);
+  assert.ok(k2.vx > 25 && k2.vx < 29.5, `top speed ~27 m/s (${k2.vx.toFixed(1)})`);
+  run(t, k2, 0.2, NO_INPUT);
+  const v0 = k2.vx;
+  run(t, k2, 1, { ...NO_INPUT, brake: true });
+  assert.ok(k2.vx < v0 - 9, 'brakes bite');
+});
+
+test('kart: grass is slow, barriers hold the kart on the track', () => {
+  const t = getTrack('sonnenring');
+  const k = new Kart();
+  placeKart(k, 1, t.road + 1);
+  k.vx = 25;
+  run(t, k, 1.5, GAS);
+  const onGrass = k.vx;
+  const k2 = new Kart();
+  placeKart(k2, 1, 0);
+  k2.vx = 25;
+  run(t, k2, 1.5, GAS);
+  assert.ok(onGrass < k2.vx - 0.8, `grass slows (${onGrass.toFixed(1)} vs ${k2.vx.toFixed(1)})`);
+  // full lock into the barrier
+  const k3 = new Kart();
+  placeKart(k3, 1, 0);
+  k3.vx = 20;
+  const ev = run(t, k3, 3, { steer: -1, gas: 1, brake: false, drift: false });
+  assert.ok(Math.abs(k3.d) <= t.wall, 'still inside');
+  assert.ok(ev, 'something happened');
+});
+
+test('kart: fast enough through the loop – too slow and it drops out', () => {
+  const t = getTrack('looping');
+  const s0 = loopStart(t);
+  /** runs on full gas, returns the events and the highest load on the road (g) */
+  const drive = (k: Kart, secs: number) => {
+    let ev = 0,
+      load = 0;
+    for (let i = 0; i < secs / DT; i++) {
+      step(t, k, GAS);
+      ev |= k.ev;
+      k.ev = 0;
+      if (!k.air) load = Math.max(load, k.load);
+    }
+    return { ev, load };
+  };
+  const fast = new Kart();
+  placeKart(fast, t.wrap(s0 - 3), 0);
+  fast.vx = 27;
+  const { ev, load } = drive(fast, 5);
+  assert.equal(ev & (EV_FALL | EV_TAKEOFF), 0, 'a fast kart sticks to the loop');
+  assert.ok(t.delta(s0, fast.s) > 75, 'and comes out at the end');
+  assert.ok(load > 3, `pressed down hard at the bottom (${load.toFixed(1)} g)`);
+
+  const slow = new Kart();
+  placeKart(slow, t.wrap(s0 - 3), 0);
+  slow.vx = 14;
+  const ev2 = drive(slow, 6).ev;
+  assert.ok(ev2 & EV_TAKEOFF, 'too slow: it lets go');
+  assert.ok(ev2 & (EV_FALL | EV_LAND), 'and falls down');
+  if (ev2 & EV_RESPAWN) assert.ok(t.delta(slow.s, s0) > 0, 'put back before the loop');
+});
+
+test('kart: a fast kart flies over the crest and lands', () => {
+  const t = getTrack('sonnenring');
+  const k = new Kart();
+  placeKart(k, 1, 0);
+  const d = new Driver({ skill: 1, line: 0, drifts: false });
+  const ev = run(t, k, 30, (kk) => d.drive(t, kk, DT));
+  assert.ok(ev & EV_TAKEOFF, 'airborne at some point');
+  assert.ok(ev & EV_LAND, 'and back down');
+  assert.equal(ev & EV_FALL, 0, 'never off the track');
+});
+
+test('kart: a long drift charges a mini turbo; letting go boosts', () => {
+  const t = getTrack('sonnenring');
+  // the long left hairpin: find a sample with a steady left curve
+  let s0 = 0;
+  const steady = (i: number) => {
+    for (let j = 0; j < 140; j++) if (t.kg[(i + j) % t.n] < 0.02) return false;
+    return true;
+  };
+  for (let i = 0; i < t.n && !s0; i++) if (steady(i)) s0 = i * DS;
+  assert.ok(s0 > 0, 'the hairpin');
+  const k = new Kart();
+  placeKart(k, s0, 0);
+  k.vx = 18;
+  // press drift and steer left (into the curve) …
+  let ev = run(t, k, 0.1, { steer: -0.8, gas: 1, brake: false, drift: true });
+  assert.equal(k.drift, 1, 'sliding left');
+  ev |= run(t, k, 2.4, { steer: -0.6, gas: 1, brake: false, drift: true });
+  assert.ok(k.driftLvl >= 2, `charged (level ${k.driftLvl})`);
+  assert.ok(k.vx > 10, 'still fast, not spun');
+  ev |= run(t, k, 0.05, GAS);
+  assert.ok(ev & EV_MT, 'mini turbo');
+  assert.ok(k.boostT > 0.5, 'boosting');
+});
+
+test('kart: the AI driver laps both tracks cleanly', () => {
+  for (const id of TRACK_IDS) {
+    const t = getTrack(id);
+    const k = new Kart();
+    const g = t.grid(0);
+    placeKart(k, g.s, g.d);
+    const d = new Driver({ skill: 1, line: 0, drifts: true });
+    const laps = new Laps(t.L);
+    let time = 0;
+    let falls = 0;
+    while (laps.lap < 1 && time < 90) {
+      step(t, k, d.drive(t, k, DT));
+      if (k.ev & EV_FALL) falls++;
+      k.ev = 0;
+      laps.see(k.air ? k.lastS : k.s);
+      time += DT;
+    }
+    assert.equal(laps.lap, 1, `${id}: a lap done`);
+    assert.ok(time < 60, `${id}: in reasonable time (${time.toFixed(1)} s)`);
+    assert.equal(falls, 0, `${id}: no falls`);
+  }
+});
+
+test('kart: laps count only with all checkpoints in order', () => {
+  const L = 800;
+  const l = new Laps(L);
+  // from the grid over the line: lap 0
+  assert.equal(l.see(L - 5), false);
+  assert.equal(l.see(3), true);
+  assert.equal(l.lap, 0);
+  for (let s = 0; s <= L; s += L / SECTORS / 2) l.see(s % L);
+  assert.equal(l.lap, 1, 'one honest lap');
+  // a shortcut from the start to 3/4 of the lap: not believed
+  const c = new Laps(L);
+  c.see(L - 5);
+  c.see(3);
+  c.see(L * 0.75);
+  c.see(L - 2);
+  c.see(4);
+  assert.equal(c.lap, 0, 'cutting earns nothing');
+  // backwards over the line and forwards again: no lap
+  const b = new Laps(L);
+  b.see(L - 5);
+  b.see(3);
+  b.see(L - 4);
+  assert.equal(b.lap, -1, 'back over the line');
+  b.see(2);
+  assert.equal(b.lap, 0);
+  assert.ok(b.dist(2) < 10, 'distance from the line');
+});
+
+test('kart: rows survive the wire; coasting follows the curve', () => {
+  const t = getTrack('sonnenring');
+  const k = new Kart();
+  placeKart(k, 80, 1.5);
+  k.vx = 20;
+  k.psi = 0.1;
+  k.drift = -1;
+  k.driftLvl = 2;
+  const row = packKart(k, 1234);
+  assert.deepEqual(cleanRow(row), row);
+  assert.equal(cleanRow([1, 2, 3]), null);
+  assert.equal(cleanRow('x'), null);
+  const bad = cleanRow([0, 0, 0, 0, 999999, 0, 0, 0, 0, 0])!;
+  assert.ok(bad[4] <= 6000, 'speed clamped');
+  const u = unpackKart(row, new Kart());
+  assert.equal(u.s, 80);
+  assert.equal(u.d, 1.5);
+  assert.equal(u.drift, -1);
+  assert.equal(u.driftLvl, 2);
+  // a kart in a curve coasted for half a second stays on the road
+  let s0 = 0;
+  for (let i = 0; i < t.n; i++)
+    if (Math.abs(t.kg[i]) > 0.025) {
+      s0 = i * DS;
+      break;
+    }
+  const c = new Kart();
+  placeKart(c, s0, 0);
+  c.vx = 18;
+  c.r = 18 * t.frame(s0, newFrame()).kg;
+  coast(t, c, 0.5);
+  assert.ok(Math.abs(c.d) < 1.5, `still in the lane (${c.d.toFixed(2)})`);
+  assert.ok(t.delta(s0, c.s) > 8, 'moved on');
+});
+
+test('kart: items and hazards', () => {
+  const counts: Record<string, number> = {};
+  for (let i = 0; i < 1000; i++) {
+    const it = rollItem(8, 8, i / 1000);
+    counts[it] = (counts[it] || 0) + 1;
+  }
+  assert.ok(!counts.oil, 'the last place gets no oil');
+  assert.ok(counts.boost3 > 200, 'but speed');
+  assert.notEqual(rollItem(1, 8, 0.01), 'boost3', 'the leader gets defence');
+  const t = getTrack('sonnenring');
+  const rocket: Hazard = {
+    id: 1,
+    kind: 'rocket',
+    owner: 'a',
+    s: 10,
+    d: 0,
+    v: 40,
+    t0: 0,
+    life: 4000,
+  };
+  assert.ok(hazardHits(t, rocket, 500, 'b', 30, 0.5), 'the rocket is at 30 m after 0.5 s');
+  assert.ok(!hazardHits(t, rocket, 500, 'a', 30, 0.5), 'never the own rocket');
+  assert.ok(!hazardHits(t, rocket, 500, 'b', 30, 3), 'missed sideways');
+  assert.ok(!hazardHits(t, rocket, 5000, 'b', t.wrap(210), 0), 'gone after its life');
+});
+
+describe('kart over the network', () => {
+  let srv: TestServer;
+  before(async () => {
+    srv = await startServer();
+  });
+  after(async () => {
+    await srv?.stop();
+  });
+
+  test('kart: views, a cheat row, 4 bots race a lap', { timeout: 120_000 }, async () => {
+    const names = ['Bot0', 'Bot1', 'Bot2', 'Bot3'];
+    const { host, phones } = await setupTable(srv, names);
+    const brains = phones.map((p) =>
+      createBotBrain({ send: (m: BotMsg) => p.ws.send({ t: 'game', ...m }), speed: 1 }),
+    );
+    phones.forEach((p, i) =>
+      p.ws.ws.on('message', (d) => brains[i].onMessage(JSON.parse(String(d)))),
+    );
+    const seen = { ticks: 0, bytes: 0, laps: 0, fin: 0, boxes: 0 };
+    host.ws.on('message', (d) => {
+      const s = String(d);
+      const m = JSON.parse(s);
+      if (m.t !== 'gameEvent') return;
+      if (m.data.e === 'tick') {
+        seen.ticks++;
+        seen.bytes += s.length;
+      } else if (m.data.e === 'fin') seen.fin++;
+      else if (m.data.e === 'box') seen.boxes++;
+    });
+    host.send({
+      t: 'start',
+      gameId: 'kart',
+      settings: { races: 1, laps: 1, track: 'looping', steer: 'touch', items: true },
+    });
+    await host.game('intro');
+    host.send({ t: 'next' });
+    const race = await host.game('race');
+    assert.equal(race.order.length, 4);
+    assert.equal(race.track, 'looping');
+    const pv = await phones[0].ws.game('race');
+    assert.equal(pv.me, phones[0].pid);
+    assert.equal(pv.steer, 'touch');
+    // a teleport row from a phone is not believed (the bot overwrites its own row soon anyway)
+    await sleep(Math.max(0, race.goAt - Date.now()) + 600);
+    phones[0].ws.send({ t: 'game', a: 'st', k: [999, 50000, 0, 0, 0, 0, 0, 0, 0, 0] });
+    const res = await host.game('results', () => true, 100_000);
+    assert.equal(res.results.length, 4);
+    assert.equal(res.next, 'end');
+    const home = res.results.filter((r: Msg) => r.time != null);
+    assert.ok(home.length >= 1, 'somebody finished');
+    assert.ok(home[0].time > 20_000 && home[0].time < 90_000, `a lap in time (${home[0].time})`);
+    assert.deepEqual(
+      res.results.map((r: Msg) => r.place),
+      [1, 2, 3, 4],
+    );
+    assert.equal(res.results[0].pts, 15);
+    assert.ok(seen.fin >= 1);
+    assert.ok(seen.ticks > 100, `ticks on the TV (${seen.ticks})`);
+    const avg = seen.bytes / seen.ticks;
+    assert.ok(avg < 3000, `small ticks (${Math.round(avg)} bytes)`);
+    for (const b of brains) b.stop();
+    host.close();
+    for (const p of phones) p.ws.close();
+  });
+});
+
+test('kart: with items off a phone never claims a box', () => {
+  const t = getTrack('sonnenring');
+  const sent: string[] = [];
+  const order = ['a'];
+  const mk = (items: boolean) =>
+    new Racer({
+      track: t,
+      me: 'a',
+      order,
+      laps: 1,
+      items,
+      boxes: {},
+      hazards: [],
+      send: (m) => sent.push(m.a),
+    });
+  for (const items of [false, true]) {
+    sent.length = 0;
+    const r = mk(items);
+    const box = t.boxes[0];
+    placeKart(r.k, box.s - 0.5, box.d);
+    r.k.vx = 10;
+    r.frame(0, 0.2, NO_INPUT);
+    assert.equal(sent.includes('box'), items, `items ${items ? 'on' : 'off'}`);
+    assert.equal(r.rolling, items);
+  }
+});
