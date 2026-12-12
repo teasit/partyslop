@@ -47,7 +47,7 @@ function Intro({ data: d, api }: Props<'intro'>) {
     <HostIntro
       game="snake"
       endsAt={d.endsAt}
-      music="tension"
+      music="rave"
       rules={[1, 2, 3, 4].map((n) => t(`snake.intro.rule${n}`))}
       info={t('snake.intro.mode', { rounds: d.rounds })}
     />
@@ -62,7 +62,7 @@ type FeedLine = { n: number; pid: string; by: string | null; how: string; mass: 
 function Play({ data: d, api }: Props<'play'>) {
   const { t, audio } = api;
   useOnce(() => {
-    audio.playMusic('tension');
+    audio.playMusic('rave');
     audio.setIntensity(0.35);
   });
   const lookOf = (pid: string): Look => {

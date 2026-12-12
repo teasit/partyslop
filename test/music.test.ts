@@ -74,3 +74,132 @@ test('music: each round plays the next track of the rotation, never one twice in
   for (let i = 0; i < played.length; i += list.tracks.length)
     assert.deepEqual(played.slice(i, i + list.tracks.length).sort(), [...list.tracks].sort());
 });
+
+/** What a techno track plays per bar: kicks and everything (a fake engine, no WebAudio). */
+function techno(key: string, intensity: number) {
+  const song = songs[key] as Song & { bars?: number };
+  const kicks: number[] = [];
+  const all: number[] = [];
+  let bar = 0;
+  const count = () => all[bar]++;
+  const fake = {
+    tone: count,
+    noise: count,
+    synth: count,
+    riser: count,
+    kick: count,
+    punch: () => {
+      kicks[bar]++;
+      count();
+    },
+    musicBus: {},
+    driveBus: {},
+    pulse12: {},
+    pulse25: {},
+  };
+  const d = 60 / song.bpm(intensity) / 4;
+  for (let s = 0; s < (song.bars ?? 0) * 16; s++) {
+    bar = Math.floor(s / 16);
+    kicks[bar] ??= 0;
+    all[bar] ??= 0;
+    song.step(fake, s, s * d, intensity, d);
+  }
+  return { kicks, all, total: all.reduce((a, b) => a + b, 0) };
+}
+
+test('music: ten techno tracks for the action games, in the lobby too', () => {
+  const rave = playlists.rave.tracks;
+  assert.equal(rave.length, 10);
+  for (const key of rave) assert.ok(playlists.menu.tracks.includes(key), `menu lacks ${key}`);
+  for (const game of ['blast', 'horde', 'snake', 'tanks']) {
+    const src = fs.readFileSync(
+      new URL(`../client/games/${game}/host.tsx`, import.meta.url),
+      'utf8',
+    );
+    assert.match(src, /playMusic\('rave'\)/, `${game} plays the rave playlist`);
+  }
+});
+
+test('music: the techno tracks drop, build up and get hotter with the intensity', () => {
+  for (const key of playlists.rave.tracks) {
+    const song = songs[key] as Song & { bars?: number };
+    assert.equal(song.bars, 64, `${key}: a full arrangement`);
+    assert.ok(song.bpm(1) > song.bpm(0), `${key}: faster at the top`);
+    const calm = techno(key, 0);
+    const hot = techno(key, 1);
+    // four on the floor, a breakdown without kick before the drop – unless it is hot
+    assert.equal(calm.kicks[0], 4, `${key}: kick from the first bar`);
+    for (const bar of [28, 29, 30, 31])
+      assert.equal(calm.kicks[bar], 0, `${key}: breakdown ${bar}`);
+    for (const bar of [28, 29, 30, 31]) assert.equal(hot.kicks[bar], 4, `${key}: hot ${bar}`);
+    // the drop is fuller than the intro, and the top fuller than calm
+    assert.ok(calm.all[40] > calm.all[0], `${key}: drop ${calm.all[40]} > intro ${calm.all[0]}`);
+    assert.ok(hot.total > calm.total, `${key}: ${hot.total} > ${calm.total}`);
+  }
+});
+
+/** A WebAudio stand-in that is just enough for skipping (nodes that connect and fade). */
+function fakeAudio() {
+  const param = () => ({
+    value: 1,
+    setTargetAtTime() {},
+    setValueAtTime() {},
+    cancelScheduledValues() {},
+  });
+  const node = () => ({
+    gain: param(),
+    curve: null,
+    oversample: 'none',
+    connect: (n: unknown) => n,
+    disconnect() {},
+  });
+  return { ctx: { currentTime: 5, createGain: node, createWaveShaper: node }, node };
+}
+
+test('music: the host skips forward and back through the playlist', () => {
+  const chip = new Chip();
+  const { ctx, node } = fakeAudio();
+  chip.ctx = ctx;
+  // what unlock() sets up
+  chip.musicGain = node();
+  chip.musicBus = node();
+  const m = { name: 'rave', song: null, list: playlists.rave, step: 0, next: 0, track: undefined };
+  chip.music = m;
+  chip.nextTrack(m);
+  let changes = 0;
+  chip.onTrackChange(() => changes++);
+  assert.equal(chip.canSkip, true);
+  // no track before the first one: back starts it over
+  const first = m.track;
+  m.step = 99;
+  chip.skipTrack(-1);
+  assert.equal(m.track, first);
+  assert.equal(m.step, 0);
+  // forward, forward, back, back, forward: through the history and back to where it was
+  chip.skipTrack(1);
+  const second = m.track;
+  chip.skipTrack(1);
+  const third = m.track;
+  assert.notEqual(second, first);
+  assert.notEqual(third, second);
+  chip.skipTrack(-1);
+  assert.equal(m.track, second);
+  chip.skipTrack(-1);
+  assert.equal(m.track, first);
+  chip.skipTrack(1);
+  assert.equal(m.track, second);
+  chip.skipTrack(1);
+  assert.equal(m.track, third);
+  assert.equal(changes, 7);
+  // the next track starts right away, on a fresh output (the old one is faded out)
+  const bus = chip.musicBus;
+  chip.skipTrack(1);
+  assert.notEqual(chip.musicBus, bus);
+  assert.ok(m.next > ctx.currentTime && m.next < ctx.currentTime + 0.1);
+  // a single song or a game's own music (Song Quiz) can't be skipped
+  chip.setExternalTrack('songs');
+  assert.equal(chip.canSkip, false);
+  chip.setExternalTrack(null);
+  chip.music = { ...m, list: null };
+  assert.equal(chip.canSkip, false);
+});

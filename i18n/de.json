@@ -888,6 +888,8 @@
     "volume": "Musiklautstärke",
     "mute": "Musik stummschalten",
     "unmute": "Musik einschalten",
+    "prev": "Vorheriger Titel",
+    "next": "Nächster Titel",
     "tracks": {
       "lobby": "Party-Lobby",
       "sunny": "Sonnenseite",
@@ -912,7 +914,17 @@
       "clockTicking": "Die Uhr tickt",
       "finalQuestion": "Die Finalfrage",
       "knifeEdge": "Auf Messers Schneide",
-      "spotlight": "Im Rampenlicht"
+      "spotlight": "Im Rampenlicht",
+      "bassBunker": "Bass-Bunker",
+      "acidRain": "Säureregen",
+      "plattenbau": "Plattenbau",
+      "leadRain": "Bleiregen",
+      "strobe": "Stroboskop",
+      "codeRed": "Code Rot",
+      "fogMachine": "Nebelmaschine",
+      "blackout": "Blackout",
+      "afterHours": "Afterhour",
+      "crosshair": "Fadenkreuz"
     }
   },
   "viewer": {

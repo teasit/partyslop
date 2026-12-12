@@ -81,13 +81,7 @@ function Intro({ data: d, api }: Props<'intro'>) {
     mode.push(t(d.mix === 'ladder' && !d.teams ? 'blast.intro.two' : 'blast.intro.twoFixed'));
   if (d.final) mode.push(t('blast.intro.final'));
   return (
-    <HostIntro
-      game="blast"
-      endsAt={d.endsAt}
-      music="tension"
-      rules={rules}
-      info={mode.join(' · ')}
-    />
+    <HostIntro game="blast" endsAt={d.endsAt} music="rave" rules={rules} info={mode.join(' · ')} />
   );
 }
 
@@ -106,7 +100,7 @@ interface Label {
 function Play({ data: x, api }: Props<'play'>) {
   const { t, audio } = api;
   useOnce(() => {
-    audio.playMusic('tension');
+    audio.playMusic('rave');
     audio.setIntensity(0.3);
   });
   const two = x.arenas.length > 1;

@@ -75,7 +75,10 @@ is visible on the TV (lobby, podium, game screens) – one reaction at a time.
 
 ## 8-bit everything
 
-Pixel fonts, pixel UI, and chiptune music/SFX synthesized live with WebAudio (no audio files).
+Pixel fonts, pixel UI, and chiptune music/SFX synthesized live with WebAudio (no audio files). The
+action games (Bombenstimmung, Hordenalarm, Schlangengrube, Panzerschlacht) run on ten synthesized
+techno tracks that get harder with the action; they rotate in the lobby too. The 🎵 button on the TV
+shows the track, skips back and forward (⏮ ⏭) and sets the music volume.
 
 ## Teams and audience
 
