@@ -1,0 +1,395 @@
+// Besiedeln: the boards (classic hexagon, 5–6 players, random island), the rules engine (setup,
+// strict turns, the 7, development cards, trading, the paired turns of 5–6 players), whole games
+// to the end, and one game over the network: only the player on turn may act.
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { startServer, setupTable } from './helpers.ts';
+import { Engine, bestRoad, bestSpot } from '../server/games/besiedeln/engine.ts';
+import {
+  COST,
+  RES,
+  affords,
+  bagOf,
+  bagTotal,
+  graphOf,
+  makeBoard,
+  seeded,
+  type BesiedelnMsg,
+  type Board,
+} from '../shared/games/besiedeln.ts';
+
+/** 6 and 8 never touch (the classic rule for laying out the chips). */
+const hotNeighbours = (b: Board) => {
+  const at = new Map(b.hexes.map((h) => [`${h.q},${h.r}`, h]));
+  const DIRS = [
+    [1, 0],
+    [1, -1],
+    [0, -1],
+    [-1, 0],
+    [-1, 1],
+    [0, 1],
+  ];
+  let bad = 0;
+  for (const h of b.hexes)
+    if (h.n === 6 || h.n === 8)
+      for (const [dq, dr] of DIRS) {
+        const o = at.get(`${h.q + dq},${h.r + dr}`);
+        if (o && (o.n === 6 || o.n === 8)) bad++;
+      }
+  return bad;
+};
+
+test('besiedeln: the classic board for 2–4 players', () => {
+  for (let s = 0; s < 30; s++) {
+    const b = makeBoard(4, 'classic', seeded(s));
+    assert.equal(b.hexes.length, 19);
+    // rows 3-4-5-4-3: a hexagon
+    const rows = new Map<number, number>();
+    for (const h of b.hexes) rows.set(h.r, (rows.get(h.r) ?? 0) + 1);
+    assert.deepEqual(
+      [...rows.entries()].sort((a, c) => a[0] - c[0]).map((e) => e[1]),
+      [3, 4, 5, 4, 3],
+    );
+    assert.equal(b.hexes.filter((h) => h.t === 'desert').length, 1);
+    assert.equal(b.hexes.filter((h) => h.n).length, 18);
+    assert.ok(b.hexes.every((h) => (h.t === 'desert') === (h.n === 0)));
+    assert.equal(b.harbors.length, 9);
+    assert.equal(b.harbors.filter((h) => h.res === null).length, 4);
+    assert.equal(hotNeighbours(b), 0, `seed ${s}: 6 and 8 touch`);
+    const g = graphOf(b.hexes);
+    assert.equal(g.vx.length, 54);
+    assert.equal(g.eV.length, 72);
+    // harbours sit on the coast, on different corners
+    const corners = b.harbors.flatMap((h) => g.eV[h.e]);
+    assert.equal(new Set(corners).size, corners.length);
+    for (const h of b.harbors) assert.equal(g.eHex[h.e].length, 1, 'a harbour edge is coast');
+  }
+});
+
+test('besiedeln: 5–6 players get 30 tiles, two deserts, 11 harbours', () => {
+  for (let s = 0; s < 20; s++) {
+    const b = makeBoard(6, 'classic', seeded(s));
+    assert.equal(b.hexes.length, 30);
+    const rows = new Map<number, number>();
+    for (const h of b.hexes) rows.set(h.r, (rows.get(h.r) ?? 0) + 1);
+    assert.deepEqual(
+      [...rows.entries()].sort((a, c) => a[0] - c[0]).map((e) => e[1]),
+      [3, 4, 5, 6, 5, 4, 3],
+    );
+    assert.equal(b.hexes.filter((h) => h.t === 'desert').length, 2);
+    assert.equal(b.hexes.filter((h) => h.n).length, 28);
+    assert.equal(b.harbors.length, 11);
+    assert.equal(hotNeighbours(b), 0);
+  }
+});
+
+test('besiedeln: the random island keeps the tiles and the rules of the board', () => {
+  for (const n of [3, 5]) {
+    const b = makeBoard(n, 'island', seeded(n));
+    const classic = makeBoard(n, 'classic', seeded(n));
+    assert.equal(b.hexes.length, classic.hexes.length);
+    for (const t of ['forest', 'hills', 'pasture', 'fields', 'mountains', 'desert'])
+      assert.equal(
+        b.hexes.filter((h) => h.t === t).length,
+        classic.hexes.filter((h) => h.t === t).length,
+      );
+    assert.equal(b.harbors.length, classic.harbors.length);
+    assert.equal(hotNeighbours(b), 0);
+  }
+});
+
+/** Plays the setup with the best spots (both rounds, snake order). */
+function setupDone(g: Engine) {
+  while (g.phase === 'setup') {
+    const seat = g.actor;
+    const c = g.can(seat);
+    const msg: BesiedelnMsg =
+      g.setupNeed === 'settlement'
+        ? { a: 'build', kind: 'settlement', at: bestSpot(g, c.settlement, seat) }
+        : { a: 'build', kind: 'road', at: bestRoad(g, c.road, seat) };
+    const r = g.act(seat, msg);
+    assert.ok(r.ok, JSON.stringify(r));
+  }
+}
+
+test('besiedeln: setup in snake order, the second settlement yields, the first player rolls', () => {
+  const g = new Engine(3, { rng: seeded(1), first: 1 });
+  assert.deepEqual(g.setupOrder, [1, 2, 0, 0, 2, 1]);
+  assert.equal(g.actor, 1);
+  // out of turn
+  assert.deepEqual(g.act(0, { a: 'build', kind: 'settlement', at: 0 }), {
+    ok: false,
+    error: 'not_your_turn',
+  });
+  // a road first is not allowed
+  const c = g.can(1);
+  assert.equal(c.road.length, 0);
+  const v = bestSpot(g, c.settlement, 1);
+  assert.ok(g.act(1, { a: 'build', kind: 'settlement', at: v }).ok);
+  // the distance rule: no neighbour corner
+  const nb = g.g.vAdj[v][0];
+  assert.ok(!g.can(2).settlement.includes(nb));
+  // the road has to touch the new settlement
+  assert.ok(g.can(1).road.every((e) => g.g.eV[e].includes(v)));
+  assert.equal(bagTotal(g.hands[1]), 0, 'nothing for the first settlement');
+  setupDone(g);
+  for (let s = 0; s < 3; s++) {
+    assert.equal(g.built[s].settlement, 2);
+    assert.equal(g.built[s].road, 2);
+    assert.ok(bagTotal(g.hands[s]) >= 1, 'the second settlement yields');
+  }
+  assert.equal(g.phase, 'roll');
+  assert.equal(g.actor, 1, 'the first player of the setup starts');
+});
+
+test('besiedeln: strictly turn-based – roll first, others wait, then the next player', () => {
+  const g = new Engine(4, { rng: seeded(2), first: 0 });
+  setupDone(g);
+  g.hands[0] = bagOf({ wood: 5, brick: 5, wool: 5, grain: 5, ore: 5 });
+  // before the roll: no building, no trade
+  assert.deepEqual(g.act(0, { a: 'build', kind: 'road', at: g.roadSpots(0)[0] }), {
+    ok: false,
+    error: 'roll_first',
+  });
+  assert.equal(g.act(0, { a: 'bank', give: 'wood', get: 'ore' }).ok, false);
+  assert.equal(g.act(0, { a: 'end' }).ok, false, 'rolling is a must');
+  // nobody else may roll or build
+  for (const s of [1, 2, 3]) {
+    assert.deepEqual(g.act(s, { a: 'roll' }), { ok: false, error: 'not_your_turn' });
+    assert.equal(g.act(s, { a: 'buy' }).ok, false);
+  }
+  assert.ok(g.roll(0, [2, 3]).ok);
+  assert.equal(g.phase, 'main');
+  assert.deepEqual(g.act(0, { a: 'roll' }), { ok: false, error: 'rolled' });
+  const e = g.roadSpots(0)[0];
+  assert.ok(g.act(0, { a: 'build', kind: 'road', at: e }).ok);
+  assert.equal(g.roads[e], 0);
+  assert.deepEqual(g.act(1, { a: 'end' }), { ok: false, error: 'not_your_turn' });
+  assert.ok(g.act(0, { a: 'end' }).ok);
+  assert.equal(g.actor, 1);
+  assert.equal(g.phase, 'roll');
+});
+
+test('besiedeln: production, the robber blocks its tile, a 7 halves big hands', () => {
+  const g = new Engine(3, { rng: seeded(3), first: 0 });
+  setupDone(g);
+  const before = g.hands.map((h) => ({ ...h }));
+  // the number of a tile with a settlement of seat 0 that the robber is not on
+  const hex = g.board.hexes.findIndex(
+    (h, i) => h.n && i !== g.robber && g.g.hV[i].some((v) => g.vb[v] === 0),
+  );
+  const n = g.board.hexes[hex].n;
+  const d: [number, number] = n > 6 ? [6, n - 6] : [1, n - 1];
+  assert.ok(g.roll(0, d).ok);
+  assert.ok(RES.reduce((s, r) => s + g.hands[0][r] - before[0][r], 0) >= 1, 'seat 0 harvests');
+  assert.ok(g.act(0, { a: 'end' }).ok);
+  // the robber on that tile: it yields nothing (other tiles with the number still do)
+  g.robber = hex;
+  g.events.length = 0;
+  assert.ok(g.roll(1, d).ok);
+  const roll = g.events.find((e) => e.e === 'roll');
+  assert.ok(roll && roll.e === 'roll');
+  assert.ok(roll.gains.length === 0 || roll.gains.every((x) => x.hex !== hex));
+  assert.ok(g.act(1, { a: 'end' }).ok);
+  // a 7 with 9 cards: give back 4
+  g.hands[0] = bagOf({ wood: 3, brick: 2, wool: 2, grain: 1, ore: 1 });
+  g.hands[1] = bagOf({ wood: 7 });
+  assert.ok(g.roll(2, [3, 4]).ok);
+  assert.equal(g.phase, 'discard');
+  assert.deepEqual([...g.discards.entries()], [[0, 4]]);
+  assert.deepEqual(g.act(2, { a: 'robber', hex: 0 }), { ok: false, error: 'wrong_phase' });
+  assert.deepEqual(g.act(0, { a: 'discard', res: { wood: 3 } }), {
+    ok: false,
+    error: 'discard_count',
+  });
+  assert.ok(g.act(0, { a: 'discard', res: { wood: 3, ore: 1 } }).ok);
+  assert.equal(bagTotal(g.hands[0]), 5);
+  assert.equal(g.phase, 'robber');
+  assert.deepEqual(g.act(2, { a: 'robber', hex: g.robber }), { ok: false, error: 'robber_stay' });
+});
+
+test('besiedeln: development cards – not in the turn bought, one per turn, knights', () => {
+  const g = new Engine(3, { rng: seeded(4), first: 0 });
+  setupDone(g);
+  assert.ok(g.roll(0, [2, 2]).ok);
+  assert.equal(g.phase, 'main');
+  g.hands[0] = bagOf({ wool: 3, grain: 3, ore: 3 });
+  g.deck = ['knight', 'knight', 'knight', ...g.deck];
+  assert.ok(g.act(0, { a: 'buy' }).ok);
+  assert.deepEqual(g.act(0, { a: 'play', kind: 'knight' }), { ok: false, error: 'fresh_card' });
+  assert.ok(g.act(0, { a: 'end' }).ok);
+  // seat 1, 2 … back to seat 0: before rolling the knight may be played
+  for (const s of [1, 2]) {
+    assert.ok(g.roll(s, [2, 3]).ok);
+    assert.ok(g.act(s, { a: 'end' }).ok);
+  }
+  g.devs[0].push({ kind: 'knight', at: 0 }, { kind: 'monopoly', at: 0 });
+  assert.ok(g.can(0).play.includes('knight'));
+  assert.ok(g.act(0, { a: 'play', kind: 'knight' }).ok);
+  assert.equal(g.phase, 'robber');
+  assert.equal(g.knights[0], 1);
+  const m = g.autoMove()!;
+  assert.ok(g.act(m.seat, m.msg).ok);
+  if (g.phase === 'steal') {
+    const m2 = g.autoMove()!;
+    assert.ok(g.act(m2.seat, m2.msg).ok);
+  }
+  assert.equal(g.phase, 'roll', 'back to rolling after the knight');
+  assert.deepEqual(g.act(0, { a: 'play', kind: 'monopoly', res: ['ore'] }), {
+    ok: false,
+    error: 'one_card',
+  });
+});
+
+test('besiedeln: trading – bank 4:1, offers only by the player on turn, accepted swaps', () => {
+  const g = new Engine(3, { rng: seeded(5), first: 0 });
+  setupDone(g);
+  assert.ok(g.roll(0, [2, 3]).ok);
+  g.hands[0] = bagOf({ wood: 4, wool: 2 });
+  g.hands[1] = bagOf({ ore: 2 });
+  const bank = { ...g.bank };
+  const rate = g.can(0).rates.wood;
+  assert.ok(g.act(0, { a: 'bank', give: 'wood', get: 'ore' }).ok);
+  assert.equal(g.hands[0].wood, 4 - rate);
+  assert.equal(g.bank.ore, bank.ore - 1);
+  // an offer by somebody not on turn
+  assert.equal(g.act(1, { a: 'offer', give: { ore: 1 }, get: { wool: 1 } }).ok, false);
+  assert.deepEqual(g.act(0, { a: 'offer', give: { wool: 1 }, get: { wool: 1 } }), {
+    ok: false,
+    error: 'offer_same',
+  });
+  assert.ok(g.act(0, { a: 'offer', give: { wool: 2 }, get: { ore: 1 } }).ok);
+  assert.ok(g.act(1, { a: 'answer', ok: true }).ok);
+  // a yes needs the cards
+  assert.deepEqual(g.act(2, { a: 'answer', ok: true }), { ok: false, error: 'cost' });
+  g.hands[2] = bagOf({ ore: 1 });
+  assert.ok(g.act(2, { a: 'answer', ok: true }).ok);
+  // … and still has them when it is accepted (a monopoly may have taken them meanwhile)
+  g.hands[2].ore = 0;
+  assert.deepEqual(g.act(0, { a: 'accept', seat: 2 }), { ok: false, error: 'partner_cost' });
+  assert.ok(g.act(0, { a: 'accept', seat: 1 }).ok);
+  assert.equal(g.hands[0].wool, 0);
+  assert.equal(g.hands[1].wool, 2);
+  assert.equal(g.hands[1].ore, 1);
+  assert.equal(g.offer, null);
+});
+
+test('besiedeln: 5–6 players – Stein 2 plays along three seats on, bank trades only', () => {
+  const g = new Engine(6, { rng: seeded(6), first: 2 });
+  assert.equal(g.stone2, 5);
+  setupDone(g);
+  assert.ok(g.roll(2, [2, 3]).ok);
+  assert.deepEqual(g.act(5, { a: 'buy' }), { ok: false, error: 'not_your_turn' });
+  assert.ok(g.act(2, { a: 'end' }).ok);
+  assert.equal(g.part, 2);
+  assert.equal(g.actor, 5, 'Stein 2 is on');
+  assert.equal(g.stone1, 2);
+  g.hands[5] = bagOf({ wood: 4, wool: 1, grain: 1, ore: 1 });
+  assert.deepEqual(g.act(5, { a: 'roll' }), { ok: false, error: 'rolled' });
+  assert.deepEqual(g.act(5, { a: 'offer', give: { wood: 1 }, get: { ore: 1 } }), {
+    ok: false,
+    error: 'bank_only',
+  });
+  assert.ok(g.act(5, { a: 'buy' }).ok);
+  assert.ok(g.act(5, { a: 'bank', give: 'wood', get: 'brick' }).ok);
+  assert.deepEqual(g.act(2, { a: 'end' }), { ok: false, error: 'not_your_turn' });
+  assert.ok(g.act(5, { a: 'end' }).ok);
+  // next turn: Stein 1 moves on by one, Stein 2 too
+  assert.equal(g.part, 1);
+  assert.equal(g.stone1, 3);
+  assert.equal(g.stone2, 0);
+  assert.equal(g.actor, 3);
+});
+
+test('besiedeln: random games reach a winner, the cards always add up', () => {
+  for (let game = 0; game < 40; game++) {
+    const n = 2 + (game % 5);
+    const g = new Engine(n, { rng: seeded(100 + game), map: game % 3 ? 'classic' : 'island' });
+    const total = g.L.bank;
+    let steps = 0;
+    while (!g.over && steps++ < 20000) {
+      for (const [s] of [...g.discards])
+        assert.ok(g.act(s, { a: 'discard', res: g.autoDiscard(s) }).ok);
+      if (g.over) break;
+      const seat = g.actor;
+      const c = g.can(seat);
+      const hand = g.hands[seat];
+      let msg: BesiedelnMsg | null = null;
+      if (g.phase === 'main') {
+        if (c.city.length && affords(hand, COST.city))
+          msg = { a: 'build', kind: 'city', at: c.city[0] };
+        else if (c.settlement.length && affords(hand, COST.settlement))
+          msg = { a: 'build', kind: 'settlement', at: bestSpot(g, c.settlement, seat) };
+        else if (
+          c.road.length &&
+          affords(hand, COST.road) &&
+          g.built[seat].road < 4 + g.built[seat].settlement * 2
+        )
+          msg = { a: 'build', kind: 'road', at: bestRoad(g, c.road, seat) };
+        else if (c.buy && affords(hand, COST.dev)) msg = { a: 'buy' };
+        else if (c.play.includes('knight')) msg = { a: 'play', kind: 'knight' };
+        else {
+          const give = RES.find((r) => hand[r] >= c.rates[r] + 1);
+          const get = RES.filter((r) => r !== give).sort((a, b) => hand[a] - hand[b])[0];
+          if (give && g.bank[get] > 0) msg = { a: 'bank', give, get };
+        }
+      }
+      msg ??= g.autoMove()?.msg ?? null;
+      assert.ok(msg, `stuck in ${g.phase}`);
+      const r = g.act(seat, msg);
+      assert.ok(r.ok, `game ${game}: ${g.phase} ${JSON.stringify(msg)} → ${JSON.stringify(r)}`);
+      g.events.length = 0;
+      for (const res of RES)
+        assert.equal(g.bank[res] + g.hands.reduce((s, h) => s + h[res], 0), total);
+    }
+    assert.ok(g.over, `game ${game} (${n} players) has a winner`);
+    const w = g.winner!;
+    assert.ok(g.vp(w) >= g.goal);
+    g.vb.forEach((b, v) => {
+      if (b >= 0)
+        assert.ok(
+          g.g.vAdj[v].every((u) => g.vb[u] < 0),
+          'distance rule',
+        );
+    });
+  }
+});
+
+// ------------------------------------------------------------------ over the network
+
+let srv: Awaited<ReturnType<typeof startServer>> | null = null;
+before(async () => {
+  srv = await startServer();
+});
+after(() => srv?.stop());
+
+test('besiedeln: over the network only the player on turn may act', async () => {
+  const { host, phones, by } = await setupTable(srv!, ['Ada', 'Ben', 'Cem']);
+  host.send({
+    t: 'start',
+    gameId: 'besiedeln',
+    settings: { vp: 10, turnTime: 120, map: 'classic' },
+  });
+  const intro = await host.game('intro');
+  assert.equal(intro.table.hexes.length, 19, 'a hexagon by default');
+  host.send({ t: 'next' });
+  const v = await host.game('play');
+  const actor = v.table.turn.actor as number;
+  const pidOf = (seat: number) => v.table.seats[seat].pid as string;
+  const turnPhone = by(pidOf(actor));
+  const other = phones.find((p) => p.pid !== pidOf(actor))!;
+  // somebody else has nothing to place – and is refused when trying anyway
+  const mine = await turnPhone.ws.game('play', (d) => d.can.settlement.length > 0);
+  const spot = mine.can.settlement[0] as number;
+  const theirs = await other.ws.game('play');
+  assert.equal(theirs.can.settlement.length, 0, 'nothing to place out of turn');
+  other.ws.send({ t: 'game', a: 'build', kind: 'settlement', at: spot });
+  const err = await other.ws.event((e) => e.e === 'error');
+  assert.equal(err.error, 'not_your_turn');
+  // the player on turn places it
+  turnPhone.ws.send({ t: 'game', a: 'build', kind: 'settlement', at: spot });
+  const v2 = await host.game('play', (d) => d.table.vb[spot] === actor * 2);
+  assert.equal(v2.table.turn.actor, actor, 'the road comes next, same player');
+  assert.equal(v2.table.turn.setup.need, 'road');
+  host.send({ t: 'lobby' });
+});

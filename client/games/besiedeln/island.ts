@@ -1,0 +1,1719 @@
+/**
+ * The island of Besiedeln as an animated pixel-art canvas (plain 2D canvas at a low resolution,
+ * scaled up pixelated – used by the TV and, smaller and zoomable, by the phones):
+ *
+ * - the sea: depth shades, moving wave highlights, surf breaking on the coast, sparkles
+ * - the tiles: forests (pines swaying in gusts that roll across the island), hills (clay mounds,
+ *   brick stacks), pastures (grazing sheep), fields (rows of wheat in the wind), mountains,
+ *   desert (dunes, cacti); a straight seam between the tiles – roads run along it
+ * - settlements (smoking chimney, a villager walking around) and cities (tower with a waving flag)
+ *   on the corners, roads on the edges, harbours (piers, a sign with the rate, a bobbing boat);
+ *   new pieces drop in with a puff of dust
+ * - the robber: a hooded figure under a storm cloud (rain, lightning) on its tile
+ * - seagulls (with shadows), dolphins jumping out of the deep water
+ * - a number chip in the middle of every tile (resource and number, 6 and 8 in red); chips with
+ *   the rolled number flash after the dice, the harvest rises from the buildings
+ * - the phone: corners, edges or tiles to tap glow; the chosen one shows the piece as a ghost;
+ *   pinch / wheel to zoom, drag to pan, + − ⟲ buttons (`zoom: true`)
+ */
+import {
+  RES,
+  YIELD,
+  graphOf,
+  harborsAt,
+  hexKey,
+  vbCity,
+  vbSeat,
+  type Gain,
+  type Graph,
+  type Harbor,
+  type Hex,
+  type Piece,
+  type Res,
+  type Table,
+  type Terrain,
+} from '/shared/games/besiedeln.js';
+
+const SQ3 = Math.sqrt(3);
+/** water animation frames per second (the rest runs at the display rate) */
+const WATER_FPS = 12;
+
+// ------------------------------------------------------------------ helpers
+
+const hash = (x: number, y: number, z = 0) => {
+  let h =
+    (Math.imul(x | 0, 374761393) + Math.imul(y | 0, 668265263) + Math.imul(z | 0, 1442695041)) | 0;
+  h = Math.imul(h ^ (h >>> 13), 1274126177);
+  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
+};
+/** smooth value noise 0…1 */
+function noise(x: number, y: number, z = 0): number {
+  const xi = Math.floor(x);
+  const yi = Math.floor(y);
+  const fx = x - xi;
+  const fy = y - yi;
+  const sx = fx * fx * (3 - 2 * fx);
+  const sy = fy * fy * (3 - 2 * fy);
+  const a = hash(xi, yi, z) + (hash(xi + 1, yi, z) - hash(xi, yi, z)) * sx;
+  const b = hash(xi, yi + 1, z) + (hash(xi + 1, yi + 1, z) - hash(xi, yi + 1, z)) * sx;
+  return a + (b - a) * sy;
+}
+function seeded(seed: number) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+const rgb = (hex: string): [number, number, number] => {
+  const n = parseInt(hex.slice(1), 16);
+  return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+};
+/** packed little-endian RGBA for a Uint32Array view of ImageData */
+const pack = (hex: string, a = 255) => {
+  const [r, g, b] = rgb(hex);
+  return ((a << 24) | (b << 16) | (g << 8) | r) >>> 0;
+};
+const shade = (hex: string, f: number) => {
+  const [r, g, b] = rgb(hex).map((v) => Math.max(0, Math.min(255, Math.round(v * f))));
+  return `#${((r << 16) | (g << 8) | b).toString(16).padStart(6, '0')}`;
+};
+const darker = (col: number, f: number) => {
+  const r = col & 255;
+  const g = (col >> 8) & 255;
+  const b = (col >> 16) & 255;
+  return (
+    ((255 << 24) | (Math.round(b * f) << 16) | (Math.round(g * f) << 8) | Math.round(r * f)) >>> 0
+  );
+};
+
+type Pal = Record<string, string>;
+/** ASCII pixel art → canvas ('.' = transparent). */
+function sprite(rows: string[], pal: Pal): HTMLCanvasElement {
+  const w = Math.max(...rows.map((r) => r.length));
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = rows.length;
+  const g = c.getContext('2d')!;
+  rows.forEach((row, y) => {
+    for (let x = 0; x < row.length; x++) {
+      const col = pal[row[x]];
+      if (!col) continue;
+      g.fillStyle = col;
+      g.fillRect(x, y, 1, 1);
+    }
+  });
+  return c;
+}
+function flipX(src: HTMLCanvasElement): HTMLCanvasElement {
+  const c = document.createElement('canvas');
+  c.width = src.width;
+  c.height = src.height;
+  const g = c.getContext('2d')!;
+  g.scale(-1, 1);
+  g.drawImage(src, -src.width, 0);
+  return c;
+}
+/** Shifts the rows of a sprite sideways (plants leaning in the wind): `shift(y)` px per row. */
+function lean(rows: string[], shift: (y: number) => number): string[] {
+  return rows.map((r, y) => {
+    const s = Math.max(-2, Math.min(2, shift(y)));
+    return '.'.repeat(2 + s) + r + '.'.repeat(2 - s);
+  });
+}
+
+// ------------------------------------------------------------------ art
+
+const PAL: Pal = {
+  t: '#6b3f22',
+  T: '#4a2a16',
+  g: '#2f8f3a',
+  G: '#1d6a2c',
+  h: '#5cc04a',
+  r: '#9a98a8',
+  R: '#6c6a7c',
+  l: '#c6c4d2',
+  s: '#f4f0ff',
+  w: '#f0dcb0',
+  W: '#c9a978',
+  d: '#5a3420',
+  n: '#ffd23f',
+  c: '#7a4a3a',
+  o: '#a0663a',
+  O: '#6b3f22',
+  D: '#5d76ae',
+  e: '#93acdc',
+  b: '#eef2fc',
+  k: '#140c1c',
+  z: '#e8e2f4',
+  Z: '#9a92b0',
+  u: '#f6f2ea',
+  U: '#cfc8bc',
+  q: '#2a2230',
+  y: '#f3d35a',
+  Y: '#c99a2a',
+  j: '#9a7a2a',
+  m: '#c46a3a',
+  M: '#8e4524',
+  x: '#c4523a',
+  X: '#6e2a1c',
+  v: '#4fa54a',
+  V: '#2f7034',
+  a: '#3a2f52',
+  A: '#1e1830',
+  i: '#ffd23f',
+};
+const PINE = [
+  '...g...',
+  '..ghg..',
+  '..ggG..',
+  '.ghggG.',
+  '.gggGG.',
+  'ghgggGG',
+  'gggGGGG',
+  '.GGGGG.',
+];
+const WHEAT = ['y.y.y', 'YyYyY', '.yYy.', '.jYj.', '..j..'];
+const MOUNTAIN = [
+  '......l......',
+  '.....lss.....',
+  '....lssrR....',
+  '...llrrrRR...',
+  '..lrrrrrRRR..',
+  '..rrrrrrRRR..',
+  '.lrrRrrrRRRR.',
+  '.rrrrrrRRRRR.',
+  'rrrRrrrrRRRRR',
+  'RRRRRRRRRRRRR',
+];
+const BOULDER = ['.lr.', 'lrrR', 'RRRR'];
+const MOUND = ['...mmm...', '.mmmmmmM.', 'mmmmmmMMM', 'MMMMMMMMM'];
+const BRICKS = ['xXxxX.', 'XXXXXX', 'xxXxxX', 'XXXXXX'];
+const CACTUS = ['..v..', '..vV.', 'v.vV.', 'vVvV.', '.vvVv', '..vVv', '..vV.', '..vV.'];
+const SHEEP = [
+  ['..uuu..', '.uuuuuq', 'uuuuuqq', '.uUuU..', '.q.q...'],
+  ['..uuu..', '.uuuuuq', 'uuuuuqq', '.uUuU..', '..q.q..'],
+  ['.uuu...', 'uuuuu..', 'uuuuuq.', '.uUuUqq', '.q.q...'],
+];
+const ROBBER = [
+  '..aaa..',
+  '.aaaaa.',
+  '.aiAia.',
+  '.aAAAa.',
+  '..aAa..',
+  '.aaaaa.',
+  'aaaaaaa',
+  'aaaaaaa',
+  '.aaaaa.',
+  '.aaAaa.',
+  '.AA.AA.',
+];
+const HUT = [
+  '......c..',
+  '....p.c..',
+  '...pppP..',
+  '..pppppP.',
+  '.pppppppP',
+  'pppppppPP',
+  '.wwwwwwW.',
+  '.wnwwdwW.',
+  '.wwwwdwW.',
+  '.WWWWdWW.',
+];
+const TOWER = [
+  'r.r.r',
+  'rrrrr',
+  'rlllr',
+  'rlnlr',
+  'rlllr',
+  'rlllr',
+  'rlnlr',
+  'rlllr',
+  'rlllr',
+  'RRRRR',
+];
+const BOAT = ['...P...', '..pP...', '.ppP...', 'ppppP..', '...O...', 'ooooooo', '.oOOOo.'];
+const GULL = [
+  ['z.....z', '.z...z.', '..zZz..'],
+  ['.......', 'zz.Z.zz', '..zZz..'],
+  ['.......', '..zZz..', 'z.....z'],
+];
+const DOLPHIN_FLAT = ['......D....', '..DDDDDDD..', 'DDeeeeeeeDD', 'D..bbbbb...', 'D..........'];
+const DOLPHIN_UP = [
+  '.......DD',
+  '......DeD',
+  '.....Deb.',
+  '....Deb..',
+  '...Deb...',
+  '..DeD....',
+  '.DD......',
+  'DD.......',
+  'D........',
+];
+export const RES_ICON: Record<Res, string[]> = {
+  wood: ['..OOOO.', '.OooooO', 'OotTtoO', 'OotTtoO', 'OooooOO', '.OOOOO.'],
+  brick: ['.xxXxx.', '.XXXXX.', 'xxXxxXx', 'XXXXXXX', 'xXxxXxx', 'XXXXXXX'],
+  wool: ['.u.uu..', 'uuuuuu.', 'uuUuuqq', 'uuuuuqq', '.UuUu..', '.q..q..'],
+  grain: ['.y.y.y.', 'yYyYyYy', '.yYyYy.', '..jjj..', '..jYj..', '.j.j.j.'],
+  ore: ['..lll..', '.llrrR.', 'lrrsrRR', 'rrrRrRR', '.RRRRR.'],
+};
+
+/** 3×5 pixel digits (and a 1 wide colon) */
+const DIGITS: Record<string, string[]> = {
+  0: ['###', '#.#', '#.#', '#.#', '###'],
+  1: ['.#.', '##.', '.#.', '.#.', '###'],
+  2: ['###', '..#', '###', '#..', '###'],
+  3: ['###', '..#', '.##', '..#', '###'],
+  4: ['#.#', '#.#', '###', '..#', '..#'],
+  5: ['###', '#..', '###', '..#', '###'],
+  6: ['###', '#..', '###', '#.#', '###'],
+  7: ['###', '..#', '.#.', '.#.', '.#.'],
+  8: ['###', '#.#', '###', '#.#', '###'],
+  9: ['###', '#.#', '###', '..#', '###'],
+  ':': ['.', '#', '.', '#', '.'],
+};
+const textWidth = (s: string) => [...s].reduce((w, ch) => w + DIGITS[ch][0].length + 1, -1);
+function drawText(g: CanvasRenderingContext2D, s: string, x: number, y: number) {
+  for (const ch of s) {
+    const rows = DIGITS[ch];
+    rows.forEach((row, yy) => {
+      for (let xx = 0; xx < row.length; xx++) if (row[xx] === '#') g.fillRect(x + xx, y + yy, 1, 1);
+    });
+    x += rows[0].length + 1;
+  }
+}
+
+/** A parchment plate with an optional icon and a text (number chips, harbour signs). */
+function plate(icon: HTMLCanvasElement | null, text: string, hot: boolean, red: boolean) {
+  const tw = textWidth(text);
+  const iw = icon ? icon.width + 1 : 0;
+  const w = 2 + iw + tw + 2;
+  const h = 9;
+  const c = document.createElement('canvas');
+  c.width = w;
+  c.height = h;
+  const g = c.getContext('2d')!;
+  g.fillStyle = hot ? '#ffd23f' : '#3b2a1a';
+  g.fillRect(1, 0, w - 2, h);
+  g.fillRect(0, 1, w, h - 2);
+  g.fillStyle = hot ? '#fff6c8' : '#f3e6c4';
+  g.fillRect(1, 1, w - 2, h - 2);
+  g.fillStyle = '#d9c597';
+  g.fillRect(1, h - 2, w - 2, 1);
+  if (icon) g.drawImage(icon, 2, Math.floor((h - icon.height) / 2));
+  g.fillStyle = red ? '#d0303a' : '#3b2a1a';
+  drawText(g, text, 2 + iw, 2);
+  return c;
+}
+const PLATES = new Map<string, HTMLCanvasElement>();
+/** The chip in the middle of a tile: resource and number (6 and 8 in red); `hot`: just rolled. */
+function token(res: Res, n: number, hot: boolean): HTMLCanvasElement {
+  const key = `t|${res}|${n}|${hot}`;
+  let c = PLATES.get(key);
+  if (!c) PLATES.set(key, (c = plate(sprites().icon[res], String(n), hot, n === 6 || n === 8)));
+  return c;
+}
+/** The sign of a harbour: "3:1", or the resource and "2:1". */
+function harborSign(res: Res | null): HTMLCanvasElement {
+  const key = `h|${res}`;
+  let c = PLATES.get(key);
+  if (!c)
+    PLATES.set(
+      key,
+      (c = plate(res ? sprites().icon[res] : null, res ? '2:1' : '3:1', false, false)),
+    );
+  return c;
+}
+
+interface Sprites {
+  pine: HTMLCanvasElement[];
+  wheat: HTMLCanvasElement[];
+  mountain: HTMLCanvasElement;
+  boulder: HTMLCanvasElement;
+  mound: HTMLCanvasElement;
+  bricks: HTMLCanvasElement;
+  cactus: HTMLCanvasElement;
+  sheep: { r: HTMLCanvasElement; l: HTMLCanvasElement }[];
+  robber: HTMLCanvasElement;
+  tower: HTMLCanvasElement;
+  gull: HTMLCanvasElement[];
+  dolphin: { up: HTMLCanvasElement; flat: HTMLCanvasElement; down: HTMLCanvasElement }[];
+  icon: Record<Res, HTMLCanvasElement>;
+  hut: Map<string, HTMLCanvasElement>;
+  boat: Map<string, HTMLCanvasElement>;
+}
+
+let SPRITES: Sprites | null = null;
+function sprites(): Sprites {
+  if (SPRITES) return SPRITES;
+  /** lean frames: -1 … 2 (top rows shifted most) */
+  const frames = (rows: string[], trunk: number) => {
+    const w = rows[0].length + 4;
+    const mid = Math.floor(w / 2);
+    const stem = '.'.repeat(mid) + 't' + '.'.repeat(w - mid - 1);
+    return [-1, 0, 1, 2].map((l) =>
+      sprite(
+        [
+          ...lean(rows, (y) => Math.round(l * (1 - y / rows.length) * 1.2)),
+          ...Array<string>(trunk).fill(stem),
+        ],
+        PAL,
+      ),
+    );
+  };
+  const dUp = sprite(DOLPHIN_UP, PAL);
+  const dFlat = sprite(DOLPHIN_FLAT, PAL);
+  const dDown = sprite([...DOLPHIN_UP].reverse(), PAL);
+  SPRITES = {
+    pine: frames(PINE, 2),
+    wheat: frames(WHEAT, 0),
+    mountain: sprite(MOUNTAIN, PAL),
+    boulder: sprite(BOULDER, PAL),
+    mound: sprite(MOUND, PAL),
+    bricks: sprite(BRICKS, PAL),
+    cactus: sprite(CACTUS, PAL),
+    sheep: SHEEP.map((rows) => {
+      const r = sprite(rows, PAL);
+      return { r, l: flipX(r) };
+    }),
+    robber: sprite(ROBBER, PAL),
+    tower: sprite(TOWER, PAL),
+    gull: GULL.map((r) => sprite(r, PAL)),
+    dolphin: [
+      { up: dUp, flat: dFlat, down: dDown },
+      { up: flipX(dUp), flat: flipX(dFlat), down: flipX(dDown) },
+    ],
+    icon: Object.fromEntries(
+      Object.entries(RES_ICON).map(([k, r]) => [k, sprite(r, { ...PAL, s: '#ffffff' })]),
+    ) as Record<Res, HTMLCanvasElement>,
+    hut: new Map(),
+    boat: new Map(),
+  };
+  return SPRITES;
+}
+const coloured = (cache: Map<string, HTMLCanvasElement>, rows: string[], color: string) => {
+  let c = cache.get(color);
+  if (!c) cache.set(color, (c = sprite(rows, { ...PAL, p: color, P: shade(color, 0.7) })));
+  return c;
+};
+
+const ICON_URLS = new Map<Res, string>();
+/** A resource's pixel icon as an image URL (for the cards on the phones and the TV). */
+export function resIconUrl(res: Res): string {
+  let u = ICON_URLS.get(res);
+  if (!u) {
+    const src = sprites().icon[res];
+    // 1 px of room around it, scaled up 4× so the browser doesn't blur it
+    const c = document.createElement('canvas');
+    c.width = (src.width + 2) * 4;
+    c.height = (src.height + 2) * 4;
+    const g = c.getContext('2d')!;
+    g.imageSmoothingEnabled = false;
+    g.drawImage(src, 4, 4, src.width * 4, src.height * 4);
+    ICON_URLS.set(res, (u = c.toDataURL()));
+  }
+  return u;
+}
+
+// ------------------------------------------------------------------ scene
+
+const WATER = ['#16285e', '#1f3c8c', '#2a5cc0', '#3a86db', '#62b8ee', '#a8e2ff'].map((c) =>
+  pack(c),
+);
+const FOAM = pack('#e8fbff');
+const SPARKLE = pack('#ffffff');
+
+const GROUND: Record<Terrain, number[]> = {
+  forest: ['#3c9a3e', '#2f8436', '#246c2d'].map((c) => pack(c)),
+  hills: ['#c97a44', '#b86a36', '#a0582a'].map((c) => pack(c)),
+  pasture: ['#9ad65a', '#86c84c', '#70b23e'].map((c) => pack(c)),
+  fields: ['#ecc757', '#ddb544', '#c99d33'].map((c) => pack(c)),
+  mountains: ['#a8a090', '#938b7c', '#7c7568'].map((c) => pack(c)),
+  desert: ['#f4e2a4', '#e9d08a', '#d9bc70'].map((c) => pack(c)),
+};
+const SAND = ['#f6dd94', '#e9c877', '#d4ad5c'].map((c) => pack(c));
+const FLOWERS = ['#ffffff', '#ffd23f', '#ff8ac2'].map((c) => pack(c));
+
+type ObjKind = 'pine' | 'wheat' | 'mountain' | 'boulder' | 'mound' | 'bricks' | 'cactus';
+interface Obj {
+  x: number;
+  y: number;
+  kind: ObjKind;
+  ph: number;
+}
+interface Sheep {
+  hx: number;
+  hy: number;
+  r: number;
+  ph: number;
+  hex: number;
+}
+interface Particle {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  life: number;
+  max: number;
+  color: string;
+  size: number;
+  g: number;
+}
+interface Popup {
+  x: number;
+  y: number;
+  res: Res;
+  at: number;
+}
+interface Gull {
+  x: number;
+  y: number;
+  vx: number;
+  ph: number;
+  h: number;
+}
+interface Dolphin {
+  x: number;
+  y: number;
+  dir: 1 | -1;
+  at: number;
+  splashed: number;
+}
+
+/** Something to tap: a corner (v), an edge (e) or a tile (h). */
+export interface Target {
+  k: 'v' | 'e' | 'h';
+  i: number;
+}
+export interface Targets {
+  v?: number[];
+  e?: number[];
+  h?: number[];
+}
+/** The piece to show at the chosen target (half transparent). */
+export type Ghost = { kind: Piece | 'robber'; seat: number } | null;
+
+export interface IslandOptions {
+  width?: number;
+  height?: number;
+  /** water around the island (px) */
+  margin?: number;
+  onTap?: ((t: Target | null) => void) | null;
+  /** pinch/wheel zoom and panning with buttons (phone) */
+  zoom?: boolean;
+}
+
+export class Island {
+  W: number;
+  H: number;
+  canvas: HTMLCanvasElement;
+  ctx: CanvasRenderingContext2D;
+  hexes: Hex[];
+  harbors: Harbor[];
+  g: Graph;
+  s = 10;
+  ox = 0;
+  oy = 0;
+  centers: [number, number][] = [];
+  vpos: [number, number][] = [];
+  hexAt: Int16Array;
+  land: Uint8Array;
+  wdist: Uint8Array;
+  ldist: Uint8Array;
+  foamPh: Float32Array;
+  depth: Uint8Array = new Uint8Array(0);
+  pixels: number[][] = [];
+  border: number[][] = [];
+  ground: ImageData;
+  g32: Uint32Array;
+  /** piers and harbour signs (static, over the water) */
+  deco: HTMLCanvasElement;
+  roadsLayer: HTMLCanvasElement;
+  marks: HTMLCanvasElement;
+  objs: Obj[] = [];
+  sheep: Sheep[] = [];
+  deep: number[] = [];
+  particles: Particle[] = [];
+  popups: Popup[] = [];
+  gulls: Gull[] = [];
+  dolphins: Dolphin[] = [];
+  colors: string[] = [];
+  vb: number[] = [];
+  roads: number[] = [];
+  robber = 0;
+  /** when a piece was built (drop-in) */
+  spawnV = new Map<number, number>();
+  spawnE = new Map<number, number>();
+  stormPos: [number, number] = [0, 0];
+  robberPos: [number, number] = [0, 0];
+  targets = { v: new Set<number>(), e: new Set<number>(), h: new Set<number>() };
+  selected: Target | null = null;
+  ghost: Ghost = null;
+  /** the rolled sum and when it was shown (chips with that number flash) */
+  rolled: number | null = null;
+  rolledAt = -99;
+  /** zoom (phone): the canvas is scaled and moved inside `wrap` */
+  wrap: HTMLElement | null = null;
+  zs = 1;
+  zx = 0;
+  zy = 0;
+  pointers = new Map<number, { x: number; y: number }>();
+  pinch: { d: number; s: number; mx: number; my: number; zx: number; zy: number } | null = null;
+  dragged = false;
+  flash = 0;
+  t = 0;
+  lastWater = -1;
+  nextGull = 1;
+  nextDolphin = 2.5;
+  nextBolt = 4;
+  raf = 0;
+  last = 0;
+  destroyed = false;
+  onTap: ((t: Target | null) => void) | null;
+
+  constructor(
+    parent: HTMLElement,
+    table: Table,
+    { width = 448, height = 336, margin = 10, onTap = null, zoom = false }: IslandOptions = {},
+  ) {
+    this.W = width;
+    this.H = height;
+    this.onTap = onTap;
+    this.canvas = document.createElement('canvas');
+    this.canvas.className = 'bs-island';
+    this.canvas.width = width;
+    this.canvas.height = height;
+    this.ctx = this.canvas.getContext('2d')!;
+    this.ctx.imageSmoothingEnabled = false;
+    this.hexes = table.hexes;
+    this.harbors = table.harbors;
+    this.g = graphOf(table.hexes);
+    const n = width * height;
+    this.hexAt = new Int16Array(n);
+    this.land = new Uint8Array(n);
+    this.wdist = new Uint8Array(n);
+    this.ldist = new Uint8Array(n);
+    this.foamPh = new Float32Array(n);
+    this.ground = this.ctx.createImageData(width, height);
+    this.g32 = new Uint32Array(this.ground.data.buffer);
+    const layer = () => {
+      const c = document.createElement('canvas');
+      c.width = width;
+      c.height = height;
+      return c;
+    };
+    this.deco = layer();
+    this.roadsLayer = layer();
+    this.marks = layer();
+    this.layout(margin);
+    this.rasterize();
+    this.paintLand();
+    this.placeObjects();
+    this.drawHarbors();
+    this.robber = table.robber;
+    this.stormPos = [...this.robberSpot(table.robber, 'cloud')];
+    this.robberPos = [...this.robberSpot(table.robber, 'figure')];
+    this.setTable(table);
+    if (zoom) this.setupZoom(parent);
+    else parent.append(this.canvas);
+    // with zoom the wrapper captures the pointer, so the click arrives there (not on the canvas)
+    if (onTap) (this.wrap ?? this.canvas).addEventListener('click', this.tap);
+    this.last = performance.now();
+    this.raf = requestAnimationFrame(this.frame);
+  }
+
+  // ---------------------------------------------------------------- setup
+
+  layout(margin: number) {
+    const { g } = this;
+    const xs = g.vx.map((x) => (x * SQ3) / 2);
+    const ys = g.vy.map((y) => y / 2);
+    // room for the harbours outside the coast
+    const pad = 0.9;
+    const minX = Math.min(...xs) - pad;
+    const maxX = Math.max(...xs) + pad;
+    const minY = Math.min(...ys) - pad;
+    const maxY = Math.max(...ys) + pad;
+    this.s = Math.min((this.W - 2 * margin) / (maxX - minX), (this.H - 2 * margin) / (maxY - minY));
+    this.ox = this.W / 2 - (this.s * (minX + maxX)) / 2;
+    this.oy = this.H / 2 - (this.s * (minY + maxY)) / 2;
+    this.centers = this.hexes.map((h) => [
+      Math.round(this.ox + this.s * SQ3 * (h.q + h.r / 2)),
+      Math.round(this.oy + this.s * 1.5 * h.r),
+    ]);
+    this.vpos = g.vx.map((x, v) => [
+      Math.round(this.ox + ((x * SQ3) / 2) * this.s),
+      Math.round(this.oy + (g.vy[v] / 2) * this.s),
+    ]);
+  }
+
+  /** pixel → tile; the coast wobbles a little outside the tiles (corners stand on the beach) */
+  rasterize() {
+    const { W, H, s } = this;
+    const idx = new Map(this.hexes.map((t, i) => [hexKey(t.q, t.r), i]));
+    const hexOf = (px: number, py: number) => {
+      const qf = (SQ3 / 3) * px - py / 3;
+      const rf = (2 / 3) * py;
+      let cx = Math.round(qf);
+      let cz = Math.round(rf);
+      const cy = Math.round(-qf - rf);
+      const dx = Math.abs(cx - qf);
+      const dy = Math.abs(cy + qf + rf);
+      const dz = Math.abs(cz - rf);
+      if (dx > dy && dx > dz) cx = -cy - cz;
+      else if (dy <= dz) cz = -cx - cy;
+      return idx.get(hexKey(cx, cz)) ?? -1;
+    };
+    const mid = this.hexes.reduce(
+      (a, h) => [a[0] + SQ3 * (h.q + h.r / 2), a[1] + 1.5 * h.r],
+      [0, 0],
+    );
+    const bcx = mid[0] / this.hexes.length;
+    const bcy = mid[1] / this.hexes.length;
+    this.pixels = this.hexes.map(() => []);
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        const i = y * W + x;
+        const px = (x + 0.5 - this.ox) / s;
+        const py = (y + 0.5 - this.oy) / s;
+        let t = hexOf(px, py);
+        if (t < 0) {
+          const dx = bcx - px;
+          const dy = bcy - py;
+          const dl = Math.hypot(dx, dy) || 1;
+          const jx = (noise(x * 0.12, y * 0.12, 1) - 0.5) * 0.3 + (dx / dl) * 0.17;
+          const jy = (noise(x * 0.12, y * 0.12, 2) - 0.5) * 0.3 + (dy / dl) * 0.17;
+          t = hexOf(px + jx, py + jy);
+        }
+        this.hexAt[i] = t;
+        if (t >= 0) {
+          this.land[i] = 1;
+          this.pixels[t].push(i);
+        }
+      }
+    }
+    // tile borders (pixels next to another tile)
+    this.border = this.hexes.map(() => []);
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        const i = y * W + x;
+        const t = this.hexAt[i];
+        if (t < 0) continue;
+        const diff = (j: number) => this.hexAt[j] !== t;
+        if (
+          (x > 0 && diff(i - 1)) ||
+          (x < W - 1 && diff(i + 1)) ||
+          (y > 0 && diff(i - W)) ||
+          (y < H - 1 && diff(i + W))
+        )
+          this.border[t].push(i);
+      }
+    }
+    // distance to the coast, from both sides (BFS)
+    const bfs = (out: Uint8Array, from: (i: number) => boolean, inside: (i: number) => boolean) => {
+      const q = new Int32Array(W * H);
+      let head = 0;
+      let tail = 0;
+      out.fill(255);
+      for (let i = 0; i < W * H; i++)
+        if (from(i)) {
+          out[i] = 0;
+          q[tail++] = i;
+        }
+      while (head < tail) {
+        const i = q[head++];
+        const x = i % W;
+        const d = out[i] + 1;
+        if (d > 254) continue;
+        for (const j of [x > 0 ? i - 1 : -1, x < W - 1 ? i + 1 : -1, i - W, i + W]) {
+          if (j < 0 || j >= W * H || out[j] <= d || !inside(j)) continue;
+          out[j] = d;
+          q[tail++] = j;
+        }
+      }
+    };
+    bfs(
+      this.wdist,
+      (i) => this.land[i] === 1,
+      (i) => this.land[i] === 0,
+    );
+    bfs(
+      this.ldist,
+      (i) => this.land[i] === 0,
+      (i) => this.land[i] === 1,
+    );
+    this.depth = new Uint8Array(W * H);
+    for (let i = 0; i < W * H; i++) {
+      const x = i % W;
+      const y = Math.floor(i / W);
+      this.foamPh[i] = noise(x * 0.07, y * 0.07, 3) * 9;
+      // depth level 0 (deep) … 4 (shallow): distance to the coast, made wobbly with noise
+      const d =
+        this.wdist[i] + (noise(x * 0.09, y * 0.09, 12) - 0.5) * 9 + (hash(x, y, 13) - 0.5) * 1.5;
+      this.depth[i] = d < 5 ? 4 : d < 10 ? 3 : d < 17 ? 2 : d < 27 ? 1 : 0;
+      if (this.land[i] === 0 && this.wdist[i] >= 9) this.deep.push(i);
+    }
+  }
+
+  /** The land (static): beach at the coast, the ground of every terrain, a seam between tiles. */
+  paintLand() {
+    const { W, H } = this;
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        const i = y * W + x;
+        if (!this.land[i]) continue;
+        const ti = this.hexAt[i];
+        const terr = this.hexes[ti].t;
+        const n = noise(x * 0.25, y * 0.25, 4) * 0.7 + hash(x, y, 5) * 0.3;
+        let k = n < 0.38 ? 0 : n < 0.66 ? 1 : 2;
+        const ld = this.ldist[i];
+        let col: number;
+        if (terr !== 'desert' && (ld <= 2 || (ld === 3 && hash(x, y, 6) < 0.5))) {
+          col = SAND[ld === 1 && hash(x, y, 7) < 0.3 ? 2 : k === 2 ? 1 : 0];
+        } else {
+          if (terr === 'fields') {
+            // rows of wheat
+            const row = Math.floor((y + noise(x * 0.1, y * 0.1, 14) * 3) / 2) % 2;
+            k = row ? Math.min(2, k + 1) : Math.max(0, k - 1);
+          } else if (terr === 'desert') {
+            // dune ripples
+            if (Math.sin(x * 0.32 + y * 0.85 + noise(x * 0.08, y * 0.08, 15) * 6) > 0.75) k = 2;
+          }
+          col = GROUND[terr][k];
+          if (terr === 'pasture' && hash(x, y, 8) < 0.025)
+            col = FLOWERS[Math.floor(hash(x, y, 9) * 3)];
+          if (terr === 'mountains' && hash(x, y, 10) < 0.04) col = pack('#c6c0b0');
+          if (terr === 'hills' && noise(x * 0.3, y * 0.3, 16) > 0.78) col = pack('#8e4524');
+          if (terr === 'forest' && hash(x, y, 17) < 0.02) col = pack('#5cc04a');
+        }
+        // a darker seam between tiles: the roads run along it
+        const right = x < W - 1 ? this.hexAt[i + 1] : -1;
+        const down = y < H - 1 ? this.hexAt[i + W] : -1;
+        if ((right >= 0 && right !== ti) || (down >= 0 && down !== ti)) col = darker(col, 0.8);
+        this.g32[i] = col;
+      }
+    }
+  }
+
+  /** How far a point is from the centre of tile ti (0 centre … 1 its edge). */
+  inner(ti: number, x: number, y: number) {
+    const [cx, cy] = this.centers[ti];
+    const dx = Math.abs(x + 0.5 - cx) / this.s;
+    const dy = Math.abs(y + 0.5 - cy) / this.s;
+    return Math.max(dx / (SQ3 / 2), dx / SQ3 + dy);
+  }
+
+  /** Plants, rocks and animals, away from the chip in the middle and the corners. */
+  placeObjects() {
+    const { W, s } = this;
+    this.hexes.forEach((t, ti) => {
+      const rnd = seeded(ti * 7919 + 17);
+      const [cx, cy] = this.centers[ti];
+      const mine: Obj[] = [];
+      const ok = (x: number, y: number, clear: number, gap: number) => {
+        const i = y * W + x;
+        if (this.hexAt[i] !== ti || this.ldist[i] < 3) return false;
+        if (this.inner(ti, x, y) > 0.74) return false;
+        if (Math.hypot(x - cx, (y - cy) * 1.25) < clear * s) return false;
+        return mine.every((o) => Math.hypot(o.x - x, o.y - y) >= gap);
+      };
+      const spot = (clear: number, gap: number): [number, number] | null => {
+        for (let a = 0; a < 80; a++) {
+          const p = this.pixels[ti][Math.floor(rnd() * this.pixels[ti].length)];
+          const x = p % W;
+          const y = Math.floor(p / W);
+          if (ok(x, y, clear, gap)) return [x, y];
+        }
+        return null;
+      };
+      const scatter = (kind: ObjKind, n: number, clear: number, gap: number) => {
+        for (let k = 0; k < n; k++) {
+          const p = spot(clear, gap);
+          if (p) mine.push({ x: p[0], y: p[1], kind, ph: rnd() * 6.28 });
+        }
+      };
+      if (t.t === 'forest') scatter('pine', Math.max(4, Math.round((s * s) / 26)), 0.4, 5);
+      else if (t.t === 'fields') scatter('wheat', Math.max(6, Math.round((s * s) / 16)), 0.38, 4);
+      else if (t.t === 'hills') {
+        scatter('mound', 2, 0.45, 9);
+        scatter('bricks', 1, 0.42, 7);
+      } else if (t.t === 'mountains') {
+        mine.push({
+          x: Math.round(cx - s * 0.05),
+          y: Math.round(cy - s * 0.32),
+          kind: 'mountain',
+          ph: 0,
+        });
+        scatter('boulder', 2, 0.45, 6);
+      } else if (t.t === 'desert') {
+        scatter('cactus', 2, 0.4, 8);
+        scatter('boulder', 1, 0.4, 6);
+      } else if (t.t === 'pasture') {
+        for (let k = 0; k < 3; k++) {
+          const p = spot(0.42, 8);
+          if (!p) continue;
+          this.sheep.push({ hx: p[0], hy: p[1], r: s * 0.08, ph: rnd() * 6.28, hex: ti });
+          mine.push({ x: p[0], y: p[1], kind: 'boulder', ph: -1 });
+        }
+        mine.splice(0);
+      }
+      this.objs.push(...mine);
+    });
+  }
+
+  /** Where the robber stands (left of the chip) and its cloud floats (above). */
+  robberSpot(hex: number, what: 'figure' | 'cloud'): [number, number] {
+    const [x, y] = this.centers[hex] ?? [this.W / 2, this.H / 2];
+    const desert = this.hexes[hex]?.t === 'desert';
+    if (what === 'cloud') return [x, y - this.s * 0.6];
+    return desert ? [x, y + 3] : [x - this.s * 0.42, y + 3];
+  }
+
+  /** The outward direction of a coastal edge and its two corners. */
+  edgeOut(e: number) {
+    const [a, b] = this.g.eV[e];
+    const A = this.vpos[a];
+    const B = this.vpos[b];
+    const C = this.centers[this.g.eHex[e][0]];
+    const mx = (A[0] + B[0]) / 2;
+    const my = (A[1] + B[1]) / 2;
+    const l = Math.hypot(mx - C[0], my - C[1]) || 1;
+    return { A, B, mx, my, nx: (mx - C[0]) / l, ny: (my - C[1]) / l };
+  }
+
+  /** Harbours: a pier from each of the two corners into the sea, the sign with the rate. */
+  drawHarbors() {
+    const g = this.deco.getContext('2d')!;
+    const { s } = this;
+    for (const h of this.harbors) {
+      const { A, B, mx, my, nx, ny } = this.edgeOut(h.e);
+      for (const P of [A, B]) {
+        const len = Math.round(s * 0.5);
+        for (let k = 0; k <= len; k++) {
+          const px = Math.round(P[0] + nx * k + (mx - P[0]) * 0.12 * (k / len));
+          const py = Math.round(P[1] + ny * k + (my - P[1]) * 0.12 * (k / len));
+          g.fillStyle = '#4a2a16';
+          g.fillRect(px - 1, py - 1, 3, 3);
+          g.fillStyle = k % 3 === 0 ? '#6b3f22' : '#a0663a';
+          g.fillRect(px - 1, py - 1, 2, 2);
+          if (k % 4 === 2 && k > s * 0.2) {
+            g.fillStyle = '#3a2210';
+            g.fillRect(px, py + 1, 1, 2);
+          }
+        }
+      }
+      const sign = harborSign(h.res);
+      const sx = Math.round(mx + nx * s * 0.72 - sign.width / 2);
+      const sy = Math.round(my + ny * s * 0.72 - sign.height / 2);
+      g.drawImage(sign, sx, sy);
+    }
+  }
+
+  // --------------------------------------------------------------- state
+
+  setTable(t: Table) {
+    const changed =
+      t.vb.join() !== this.vb.join() ||
+      t.roads.join() !== this.roads.join() ||
+      t.seats.map((s) => s.color).join() !== this.colors.join();
+    this.colors = t.seats.map((s) => s.color);
+    this.vb = [...t.vb];
+    this.roads = [...t.roads];
+    this.robber = t.robber;
+    if (changed) this.drawRoads();
+  }
+
+  drawRoads() {
+    const g = this.roadsLayer.getContext('2d')!;
+    g.clearRect(0, 0, this.W, this.H);
+    this.roads.forEach((seat, e) => {
+      if (seat >= 0) this.drawRoad(g, e, this.colors[seat] || '#fff');
+    });
+  }
+
+  /** A road along edge e: dark outline, the colour, a light top. */
+  drawRoad(g: CanvasRenderingContext2D, e: number, color: string) {
+    const [a, b] = this.g.eV[e];
+    const [ax, ay] = this.vpos[a];
+    const [bx, by] = this.vpos[b];
+    const x0 = ax + (bx - ax) * 0.2;
+    const y0 = ay + (by - ay) * 0.2;
+    const x1 = ax + (bx - ax) * 0.8;
+    const y1 = ay + (by - ay) * 0.8;
+    const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0)));
+    const pts: [number, number][] = [];
+    for (let k = 0; k <= n; k++)
+      pts.push([Math.round(x0 + ((x1 - x0) * k) / n), Math.round(y0 + ((y1 - y0) * k) / n)]);
+    g.fillStyle = '#140c1c';
+    for (const [x, y] of pts) g.fillRect(x - 2, y - 2, 4, 4);
+    g.fillStyle = color;
+    for (const [x, y] of pts) g.fillRect(x - 1, y - 1, 2, 2);
+    g.fillStyle = 'rgba(255,255,255,0.35)';
+    for (const [x, y] of pts) g.fillRect(x - 1, y - 1, 1, 1);
+  }
+
+  /** What can be tapped (glows), the chosen target and the piece to show there. */
+  setTargets(t: Targets | null, selected: Target | null = null, ghost: Ghost = null) {
+    this.targets = { v: new Set(t?.v ?? []), e: new Set(t?.e ?? []), h: new Set(t?.h ?? []) };
+    this.selected = selected;
+    this.ghost = ghost;
+    const g = this.marks.getContext('2d')!;
+    const { W } = this;
+    g.clearRect(0, 0, this.W, this.H);
+    for (const ti of this.targets.h) {
+      g.fillStyle = 'rgba(255,255,255,0.2)';
+      for (const i of this.pixels[ti] || []) g.fillRect(i % W, Math.floor(i / W), 1, 1);
+      g.fillStyle = '#ffffff';
+      for (const i of this.border[ti] || []) g.fillRect(i % W, Math.floor(i / W), 1, 1);
+    }
+  }
+
+  /** A piece appears (before the new table arrives): drop-in with dust. */
+  built(kind: Piece, at: number, seat: number) {
+    const color = this.colors[seat] || '#fff';
+    let x: number;
+    let y: number;
+    if (kind === 'road') {
+      if (this.roads[at] !== seat) {
+        this.roads[at] = seat;
+        this.drawRoads();
+      }
+      this.spawnE.set(at, this.t);
+      const [a, b] = this.g.eV[at];
+      x = (this.vpos[a][0] + this.vpos[b][0]) / 2;
+      y = (this.vpos[a][1] + this.vpos[b][1]) / 2;
+    } else {
+      this.vb[at] = seat * 2 + (kind === 'city' ? 1 : 0);
+      this.spawnV.set(at, this.t);
+      [x, y] = this.vpos[at];
+    }
+    for (let k = 0; k < 14; k++) {
+      const a = (k / 14) * Math.PI * 2;
+      this.particles.push({
+        x,
+        y: y + 2,
+        vx: Math.cos(a) * 14,
+        vy: Math.sin(a) * 6 - 4,
+        life: 0,
+        max: 0.7,
+        color: '#e9d7a8',
+        size: 2,
+        g: 10,
+      });
+    }
+    for (let k = 0; k < 8; k++) {
+      this.particles.push({
+        x: x + (Math.random() - 0.5) * 10,
+        y: y - 10,
+        vx: (Math.random() - 0.5) * 10,
+        vy: -20 - Math.random() * 15,
+        life: 0,
+        max: 0.9,
+        color,
+        size: 1,
+        g: 30,
+      });
+    }
+  }
+
+  /** The dice fell: chips with the sum flash, the yields rise from the buildings once the dice settled (`delay` s). */
+  harvest(dice: [number, number], gains: Gain[], delay = 1.3) {
+    this.rolled = dice[0] + dice[1];
+    this.rolledAt = this.t + delay;
+    if (this.rolled === 7) this.flash = 0.3;
+    gains.forEach((g, k) => {
+      const [x, y] = this.vpos[g.v] || this.centers[g.hex] || [0, 0];
+      for (let n = 0; n < g.n; n++)
+        this.popups.push({
+          x: x + n * 5 - (g.n - 1) * 2.5,
+          y: y - 9,
+          res: g.res,
+          at: this.t + delay + k * 0.05 + n * 0.18,
+        });
+    });
+  }
+
+  /** The robber moves (dust where it lands). */
+  robberMoved(hex: number) {
+    this.robber = hex;
+    const [x, y] = this.robberSpot(hex, 'figure');
+    for (let k = 0; k < 12; k++) {
+      const a = (k / 12) * Math.PI * 2;
+      this.particles.push({
+        x,
+        y,
+        vx: Math.cos(a) * 12,
+        vy: Math.sin(a) * 5 - 3,
+        life: 0,
+        max: 0.6,
+        color: '#5a5070',
+        size: 2,
+        g: 8,
+      });
+    }
+    this.flash = 0.25;
+  }
+
+  tap = (e: MouseEvent) => {
+    if (this.dragged) return;
+    const r = this.canvas.getBoundingClientRect();
+    const x = ((e.clientX - r.left) / r.width) * this.W;
+    const y = ((e.clientY - r.top) / r.height) * this.H;
+    let best: Target | null = null;
+    let bd = Infinity;
+    const consider = (k: Target['k'], i: number, px: number, py: number, reach: number) => {
+      const d = Math.hypot(px - x, py - y) / reach;
+      if (d < 1 && d < bd) {
+        bd = d;
+        best = { k, i };
+      }
+    };
+    for (const v of this.targets.v) consider('v', v, ...this.vpos[v], this.s * 0.55);
+    for (const e of this.targets.e) {
+      const [a, b] = this.g.eV[e];
+      consider(
+        'e',
+        e,
+        (this.vpos[a][0] + this.vpos[b][0]) / 2,
+        (this.vpos[a][1] + this.vpos[b][1]) / 2,
+        this.s * 0.5,
+      );
+    }
+    for (const h of this.targets.h) consider('h', h, ...this.centers[h], this.s * 0.95);
+    this.onTap?.(best);
+  };
+
+  // ----------------------------------------------------------------- zoom
+
+  /** Wraps the canvas: pinch (two fingers) or wheel zooms, one finger pans while zoomed in. */
+  setupZoom(parent: HTMLElement) {
+    const wrap = document.createElement('div');
+    wrap.className = 'bs-zoomwrap';
+    this.wrap = wrap;
+    this.canvas.style.transformOrigin = '0 0';
+    const btn = (label: string, title: string, fn: () => void) => {
+      const b = document.createElement('button');
+      b.className = 'bs-zbtn';
+      b.textContent = label;
+      b.title = title;
+      b.addEventListener('click', (e) => {
+        e.stopPropagation();
+        fn();
+      });
+      return b;
+    };
+    const ctl = document.createElement('div');
+    ctl.className = 'bs-zctl';
+    const mid = () => {
+      const r = wrap.getBoundingClientRect();
+      return [r.width / 2, r.height / 2] as const;
+    };
+    ctl.append(
+      btn('+', 'Zoom in', () => this.zoomAt(this.zs * 1.6, ...mid())),
+      btn('−', 'Zoom out', () => this.zoomAt(this.zs / 1.6, ...mid())),
+      btn('⟲', 'Reset', () => this.zoomAt(1, 0, 0)),
+    );
+    wrap.append(this.canvas, ctl);
+    parent.append(wrap);
+
+    const local = (e: PointerEvent | WheelEvent) => {
+      const r = wrap.getBoundingClientRect();
+      return { x: e.clientX - r.left, y: e.clientY - r.top };
+    };
+    let downAt: { x: number; y: number } | null = null;
+    wrap.addEventListener('pointerdown', (e) => {
+      if ((e.target as HTMLElement).closest('.bs-zctl')) return;
+      if (this.pointers.size === 0) {
+        this.dragged = false;
+        downAt = local(e);
+      }
+      this.pointers.set(e.pointerId, local(e));
+      wrap.setPointerCapture?.(e.pointerId);
+      if (this.pointers.size === 2) {
+        const [a, b] = [...this.pointers.values()];
+        this.pinch = {
+          d: Math.hypot(a.x - b.x, a.y - b.y) || 1,
+          s: this.zs,
+          mx: (a.x + b.x) / 2,
+          my: (a.y + b.y) / 2,
+          zx: this.zx,
+          zy: this.zy,
+        };
+      }
+    });
+    wrap.addEventListener('pointermove', (e) => {
+      const prev = this.pointers.get(e.pointerId);
+      if (!prev) return;
+      const p = local(e);
+      this.pointers.set(e.pointerId, p);
+      // a drag of more than a few pixels is not a tap
+      if (downAt && Math.hypot(p.x - downAt.x, p.y - downAt.y) > 8) this.dragged = true;
+      if (this.pinch && this.pointers.size >= 2) {
+        const [a, b] = [...this.pointers.values()];
+        const d = Math.hypot(a.x - b.x, a.y - b.y);
+        const mx = (a.x + b.x) / 2;
+        const my = (a.y + b.y) / 2;
+        const s = this.clampScale(this.pinch.s * (d / this.pinch.d));
+        // keep the point under the fingers' first midpoint under their current midpoint
+        const k = s / this.pinch.s;
+        this.zs = s;
+        this.zx = mx - (this.pinch.mx - this.pinch.zx) * k;
+        this.zy = my - (this.pinch.my - this.pinch.zy) * k;
+        this.dragged = true;
+        this.applyZoom();
+      } else if (this.pointers.size === 1 && this.zs > 1) {
+        this.zx += p.x - prev.x;
+        this.zy += p.y - prev.y;
+        this.applyZoom();
+      }
+    });
+    const up = (e: PointerEvent) => {
+      this.pointers.delete(e.pointerId);
+      if (this.pointers.size < 2) this.pinch = null;
+    };
+    wrap.addEventListener('pointerup', up);
+    wrap.addEventListener('pointercancel', up);
+    wrap.addEventListener(
+      'wheel',
+      (e) => {
+        e.preventDefault();
+        const p = local(e);
+        this.zoomAt(this.zs * (e.deltaY < 0 ? 1.15 : 1 / 1.15), p.x, p.y);
+      },
+      { passive: false },
+    );
+  }
+
+  clampScale = (s: number) => Math.max(1, Math.min(4, s));
+
+  /** Zooms to scale `s` keeping the point (x, y) of the wrapper where it is. */
+  zoomAt(s: number, x: number, y: number) {
+    s = this.clampScale(s);
+    const k = s / this.zs;
+    this.zx = x - (x - this.zx) * k;
+    this.zy = y - (y - this.zy) * k;
+    this.zs = s;
+    this.applyZoom();
+  }
+
+  applyZoom() {
+    if (!this.wrap) return;
+    const w = this.wrap.clientWidth;
+    const h = this.wrap.clientHeight;
+    // never show anything outside the map
+    this.zx = Math.min(0, Math.max(w - w * this.zs, this.zx));
+    this.zy = Math.min(0, Math.max(h - h * this.zs, this.zy));
+    this.canvas.style.transform =
+      this.zs === 1 ? '' : `translate(${this.zx}px, ${this.zy}px) scale(${this.zs})`;
+    this.wrap.classList.toggle('zoomed', this.zs > 1);
+  }
+
+  // ---------------------------------------------------------------- frame
+
+  frame = (now: number) => {
+    if (this.destroyed) return;
+    const dt = Math.min(0.1, (now - this.last) / 1000);
+    this.last = now;
+    this.t += dt;
+    this.step(dt);
+    this.draw();
+    this.raf = requestAnimationFrame(this.frame);
+  };
+
+  /** wind strength: gusts roll across the island from the left */
+  gust(x: number): number {
+    return Math.sin(this.t * 1.5 - x * 0.04) * 0.6 + Math.sin(this.t * 0.37 + x * 0.01) * 0.4;
+  }
+
+  step(dt: number) {
+    const { W, H } = this;
+    // the robber walks, its cloud drifts after it
+    const cloud = this.robberSpot(this.robber, 'cloud');
+    const fig = this.robberSpot(this.robber, 'figure');
+    const k = Math.min(1, dt * 1.6);
+    this.stormPos[0] += (cloud[0] - this.stormPos[0]) * k;
+    this.stormPos[1] += (cloud[1] - this.stormPos[1]) * k;
+    const kf = Math.min(1, dt * 3);
+    this.robberPos[0] += (fig[0] - this.robberPos[0]) * kf;
+    this.robberPos[1] += (fig[1] - this.robberPos[1]) * kf;
+    // gulls
+    if ((this.nextGull -= dt) <= 0) {
+      this.nextGull = 3 + Math.random() * 6;
+      const dir = Math.random() < 0.5 ? 1 : -1;
+      const n = 1 + Math.floor(Math.random() * 3);
+      const y0 = 20 + Math.random() * (H - 60);
+      for (let k = 0; k < n; k++) {
+        this.gulls.push({
+          x: dir > 0 ? -10 - k * 9 : W + 10 + k * 9,
+          y: y0 + k * 6 * (k % 2 ? 1 : -1),
+          vx: dir * (22 + Math.random() * 8),
+          ph: Math.random() * 6,
+          h: 10 + Math.random() * 8,
+        });
+      }
+    }
+    for (const g of this.gulls) g.x += g.vx * dt;
+    this.gulls = this.gulls.filter((g) => g.x > -30 && g.x < W + 30);
+    // dolphins
+    if ((this.nextDolphin -= dt) <= 0 && this.deep.length) {
+      this.nextDolphin = 4 + Math.random() * 6;
+      for (let a = 0; a < 20; a++) {
+        const i = this.deep[Math.floor(Math.random() * this.deep.length)];
+        const x = i % W;
+        const y = Math.floor(i / W);
+        const dir = Math.random() < 0.5 ? 1 : -1;
+        const x2 = x + dir * 26;
+        if (x2 < 6 || x2 > W - 6 || y < 16) continue;
+        const j = y * W + x2;
+        if (this.land[j] || this.wdist[j] < 6) continue;
+        this.dolphins.push({ x, y, dir, at: this.t, splashed: 0 });
+        // sometimes a second one right behind
+        if (Math.random() < 0.4)
+          this.dolphins.push({ x: x - dir * 9, y: y + 3, dir, at: this.t + 0.35, splashed: 0 });
+        break;
+      }
+    }
+    this.dolphins = this.dolphins.filter((d) => this.t - d.at < 1.8);
+    for (const d of this.dolphins) {
+      const u = (this.t - d.at) / 1.3;
+      if (u >= 0 && d.splashed === 0) {
+        d.splashed = 1;
+        this.splash(d.x, d.y);
+      }
+      if (u >= 1 && d.splashed === 1) {
+        d.splashed = 2;
+        this.splash(d.x + d.dir * 26, d.y);
+      }
+    }
+    // chimney smoke
+    this.vb.forEach((b, v) => {
+      if (b < 0) return;
+      const city = vbCity(b);
+      if (hash(v, Math.floor(this.t * 1.3), 11) > (city ? 0.05 : 0.025)) return;
+      const [x, y] = this.vpos[v];
+      const ch = city ? [x - 6, y - 10] : [x + 2, y - 9];
+      if (this.particles.length < 400)
+        this.particles.push({
+          x: ch[0],
+          y: ch[1],
+          vx: 4 + this.gust(x) * 4,
+          vy: -6,
+          life: 0,
+          max: 2.2,
+          color: '#d8d4e4',
+          size: 1,
+          g: -1,
+        });
+    });
+    // rain under the robber's cloud, now and then a flash
+    for (let k = 0; k < 2; k++) {
+      this.particles.push({
+        x: this.stormPos[0] + (Math.random() - 0.5) * 22,
+        y: this.stormPos[1] + 4,
+        vx: 10,
+        vy: 70,
+        life: 0,
+        max: 0.22,
+        color: 'rgba(150,180,240,0.7)',
+        size: 1,
+        g: 0,
+      });
+    }
+    if ((this.nextBolt -= dt) <= 0) {
+      this.nextBolt = 3 + Math.random() * 7;
+      this.flash = 0.25;
+    }
+    for (const p of this.particles) {
+      p.life += dt;
+      p.vy += p.g * dt;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+    }
+    this.particles = this.particles.filter((p) => p.life < p.max);
+    this.popups = this.popups.filter((p) => this.t - p.at < 1.6);
+    if (this.flash > 0) this.flash -= dt;
+  }
+
+  splash(x: number, y: number) {
+    for (let k = 0; k < 9; k++) {
+      this.particles.push({
+        x: x + (Math.random() - 0.5) * 4,
+        y,
+        vx: (Math.random() - 0.5) * 22,
+        vy: -18 - Math.random() * 16,
+        life: 0,
+        max: 0.7,
+        color: k % 3 ? '#e8fbff' : '#a8e2ff',
+        size: 1,
+        g: 70,
+      });
+    }
+  }
+
+  /**
+   * The sea: depth bands (wobbly, from the distance to the coast plus noise), short wavy crests
+   * drifting along, surf rolling onto the beach, now and then a sparkle.
+   */
+  water() {
+    const { W, H, t } = this;
+    // per row: how far the crests are bent sideways (makes them wavy instead of straight)
+    const bend = new Float32Array(H);
+    for (let y = 0; y < H; y++) bend[y] = 1.8 * Math.sin(y * 0.09 + t * 0.5) + t * 1.3;
+    const frame = Math.floor(t * 4);
+    const g32 = this.g32;
+    const depth = this.depth;
+    for (let y = 0; y < H; y++) {
+      const by = bend[y];
+      const band = y * 0.55 - t * 0.7;
+      for (let x = 0; x < W; x++) {
+        const i = y * W + x;
+        if (this.land[i]) continue;
+        const d = this.wdist[i];
+        if (d <= 3) {
+          const f = Math.sin(t * 2.2 - d * 1.5 + this.foamPh[i]);
+          if ((d === 1 && f > 0.1) || (d === 2 && f > 0.6) || (d === 3 && f > 0.9)) {
+            g32[i] = FOAM;
+            continue;
+          }
+        }
+        let lv = depth[i];
+        // crests: short bright dashes where two waves meet
+        const c = Math.sin(x * 0.21 + by) * Math.sin(band + x * 0.04);
+        if (c > 0.86) lv++;
+        if (lv <= 2 && hash(x, y, frame) < 0.0007) {
+          g32[i] = SPARKLE;
+          continue;
+        }
+        g32[i] = WATER[Math.min(5, lv)];
+      }
+    }
+  }
+
+  /** drop-in offset of a new piece (px, negative = above) */
+  drop(since: number) {
+    if (since < 0.5) return Math.round(-14 * (1 - since / 0.5) ** 2);
+    if (since < 0.7) return -Math.round(Math.sin(((since - 0.5) / 0.2) * Math.PI) * 2);
+    return 0;
+  }
+
+  draw() {
+    const { ctx, t, s } = this;
+    const sp = sprites();
+    const wf = Math.floor(t * WATER_FPS);
+    if (wf !== this.lastWater) {
+      this.lastWater = wf;
+      this.water();
+    }
+    ctx.putImageData(this.ground, 0, 0);
+    ctx.drawImage(this.deco, 0, 0);
+
+    // tiles to tap (the robber), blinking
+    if (this.targets.h.size) {
+      ctx.globalAlpha = 0.55 + Math.sin(t * 5) * 0.35;
+      ctx.drawImage(this.marks, 0, 0);
+      ctx.globalAlpha = 1;
+    }
+    if (this.selected?.k === 'h' && this.border[this.selected.i]) {
+      ctx.fillStyle = Math.floor(t * 6) % 2 ? '#ffd23f' : '#ffffff';
+      for (const i of this.border[this.selected.i])
+        ctx.fillRect(i % this.W, Math.floor(i / this.W), 1, 1);
+    }
+
+    // roads (a new one flashes white for a moment)
+    ctx.drawImage(this.roadsLayer, 0, 0);
+    for (const [e, at] of this.spawnE) {
+      const u = t - at;
+      if (u > 0.6) {
+        this.spawnE.delete(e);
+        continue;
+      }
+      ctx.globalAlpha = 1 - u / 0.6;
+      this.drawRoad(ctx, e, '#ffffff');
+      ctx.globalAlpha = 1;
+    }
+
+    // harbour boats
+    this.harbors.forEach((h, k) => {
+      const { A, B, mx, my, nx, ny } = this.edgeOut(h.e);
+      const tx = (A[0] - B[0]) / (Math.hypot(A[0] - B[0], A[1] - B[1]) || 1);
+      const ty = (A[1] - B[1]) / (Math.hypot(A[0] - B[0], A[1] - B[1]) || 1);
+      const boat = coloured(sp.boat, BOAT, '#f4f0ff');
+      const bx = Math.round(mx + nx * s * 0.42 + tx * s * 0.62 + Math.cos(t * 0.4 + k) * 1.5);
+      const by = Math.round(my + ny * s * 0.42 + ty * s * 0.62 + Math.sin(t * 2 + k) * 0.8);
+      ctx.drawImage(boat, bx - 3, by - 5);
+      ctx.fillStyle = 'rgba(232,251,255,0.7)';
+      if (Math.floor(t * 3 + k) % 2) ctx.fillRect(bx - 3, by + 2, 1, 1);
+      else ctx.fillRect(bx + 4, by + 2, 1, 1);
+    });
+
+    // gull shadows
+    ctx.fillStyle = 'rgba(10,20,50,0.25)';
+    for (const g of this.gulls) ctx.fillRect(Math.round(g.x - 2), Math.round(g.y + g.h), 5, 1);
+
+    // dolphins (below the objects: they are in the open sea)
+    for (const d of this.dolphins) {
+      const u = (t - d.at) / 1.3;
+      if (u < 0 || u > 1) continue;
+      const x = d.x + d.dir * u * 26;
+      const y = d.y - Math.sin(u * Math.PI) * 13;
+      const set = sp.dolphin[d.dir > 0 ? 0 : 1];
+      const img = u < 0.35 ? set.up : u < 0.65 ? set.flat : set.down;
+      ctx.drawImage(img, Math.round(x - img.width / 2), Math.round(y - img.height / 2));
+    }
+
+    // the chips: resource and number in the middle of every tile; the rolled number flashes
+    const hotNow =
+      this.rolled !== null &&
+      t >= this.rolledAt &&
+      t - this.rolledAt < 4.5 &&
+      Math.floor((t - this.rolledAt) * 4) % 2 === 0;
+    this.hexes.forEach((h, ti) => {
+      const res = YIELD[h.t];
+      if (!h.n || !res) return;
+      const img = token(res, h.n, hotNow && h.n === this.rolled);
+      const [x, y] = this.centers[ti];
+      const tx = x - Math.floor(img.width / 2);
+      const ty = y - 4;
+      ctx.drawImage(img, tx, ty);
+      if (ti === this.robber) {
+        ctx.fillStyle = 'rgba(20,12,28,0.55)';
+        ctx.fillRect(tx, ty, img.width, img.height);
+      }
+    });
+
+    // objects, animals, buildings and the robber, back to front
+    type Draw = { y: number; fn: () => void };
+    const list: Draw[] = [];
+    for (const o of this.objs) {
+      if (o.kind === 'mountain')
+        list.push({ y: o.y, fn: () => ctx.drawImage(sp.mountain, o.x - 6, o.y - 9) });
+      else if (o.kind === 'boulder')
+        list.push({ y: o.y, fn: () => ctx.drawImage(sp.boulder, o.x - 2, o.y - 2) });
+      else if (o.kind === 'mound')
+        list.push({ y: o.y, fn: () => ctx.drawImage(sp.mound, o.x - 4, o.y - 3) });
+      else if (o.kind === 'bricks')
+        list.push({ y: o.y, fn: () => ctx.drawImage(sp.bricks, o.x - 3, o.y - 3) });
+      else if (o.kind === 'cactus')
+        list.push({ y: o.y, fn: () => ctx.drawImage(sp.cactus, o.x - 2, o.y - 7) });
+      else {
+        const frames = o.kind === 'pine' ? sp.pine : sp.wheat;
+        const g = this.gust(o.x) + Math.sin(t * 2.3 + o.ph) * 0.25;
+        const f = g > 0.85 ? 3 : g > 0.35 ? 2 : g < -0.75 ? 0 : 1;
+        const img = frames[f];
+        list.push({
+          y: o.y,
+          fn: () => ctx.drawImage(img, o.x - Math.floor(img.width / 2), o.y - img.height + 1),
+        });
+      }
+    }
+    for (const sh of this.sheep) {
+      // slow loops around a spot; now and then they graze
+      const a = t * 0.18 + sh.ph;
+      const x = Math.round(sh.hx + Math.sin(a) * sh.r * 2);
+      const y = Math.round(sh.hy + Math.sin(a * 0.7) * sh.r);
+      const dir = Math.cos(a) >= 0 ? 'r' : 'l';
+      const graze = Math.sin(t * 0.5 + sh.ph * 3) > 0.55;
+      const f = graze ? 2 : Math.floor(t * 3 + sh.ph) % 2;
+      const img = sp.sheep[f][dir];
+      list.push({ y, fn: () => ctx.drawImage(img, x - 3, y - 4) });
+    }
+    this.vb.forEach((b, v) => {
+      if (b < 0) return;
+      const [x, y] = this.vpos[v];
+      const seat = vbSeat(b);
+      const color = this.colors[seat] || '#fff';
+      const since = this.spawnV.has(v) ? t - this.spawnV.get(v)! : 9;
+      const drop = this.drop(since);
+      list.push({ y: y + 2, fn: () => this.drawHouse(x, y + drop, color, vbCity(b), v) });
+      // a villager walking around the house
+      const a = t * 0.5 + v * 2.1;
+      const vx = Math.round(x + Math.sin(a) * s * 0.3);
+      const vy = Math.round(y + 4 + Math.cos(a) * 1.5);
+      list.push({
+        y: vy,
+        fn: () => this.drawVillager(vx, vy, color, Math.cos(a) > 0 ? 1 : -1),
+      });
+    });
+    const [rx, ry] = this.robberPos;
+    list.push({ y: ry, fn: () => this.drawRobber(rx, ry, 1) });
+    list.sort((a, b) => a.y - b.y);
+    for (const d of list) d.fn();
+
+    this.drawTargets();
+
+    // harvest icons rising from the buildings
+    for (const p of this.popups) {
+      const u = t - p.at;
+      if (u < 0) continue;
+      const img = sp.icon[p.res];
+      const y = p.y - Math.min(1, u / 0.5) * 10 - (u > 1 ? (u - 1) * 10 : 0);
+      ctx.globalAlpha = u > 1.1 ? Math.max(0, 1 - (u - 1.1) / 0.5) : 1;
+      ctx.drawImage(img, Math.round(p.x - img.width / 2), Math.round(y - img.height));
+      ctx.globalAlpha = 1;
+    }
+
+    // particles
+    for (const p of this.particles) {
+      ctx.globalAlpha = p.g === -1 ? Math.max(0, 0.8 - p.life / p.max) : 1;
+      ctx.fillStyle = p.color;
+      const sz = p.g === -1 ? (p.life > p.max * 0.4 ? 2 : 1) : p.size;
+      if (p.vy > 60) ctx.fillRect(Math.round(p.x), Math.round(p.y), 1, 3);
+      else ctx.fillRect(Math.round(p.x), Math.round(p.y), sz, sz);
+    }
+    ctx.globalAlpha = 1;
+
+    this.drawStorm(...this.stormPos);
+
+    // gulls
+    for (const g of this.gulls) {
+      const f = Math.floor(t * 6 + g.ph) % 4;
+      const img = sp.gull[f === 3 ? 1 : f];
+      ctx.drawImage(img, Math.round(g.x - 3), Math.round(g.y + Math.sin(t * 2 + g.ph) * 2));
+    }
+
+    if (this.flash > 0) {
+      ctx.fillStyle = `rgba(255,255,240,${Math.min(0.3, this.flash * 1.2)})`;
+      ctx.fillRect(0, 0, this.W, this.H);
+    }
+  }
+
+  /** Corners and edges to tap: blinking rings and dashes; the chosen one as a ghost piece. */
+  drawTargets() {
+    const { ctx, t } = this;
+    const on = Math.floor(t * 4) % 2 === 0;
+    const sel = this.selected;
+    for (const v of this.targets.v) {
+      if (sel?.k === 'v' && sel.i === v) continue;
+      const [x, y] = this.vpos[v];
+      ctx.fillStyle = '#140c1c';
+      ctx.fillRect(x - 3, y - 2, 7, 5);
+      ctx.fillRect(x - 2, y - 3, 5, 7);
+      ctx.fillStyle = on ? '#ffffff' : '#ffd23f';
+      ctx.fillRect(x - 2, y - 1, 5, 3);
+      ctx.fillRect(x - 1, y - 2, 3, 5);
+      ctx.fillStyle = '#140c1c';
+      ctx.fillRect(x - 1, y - 1, 3, 3);
+    }
+    for (const e of this.targets.e) {
+      if (sel?.k === 'e' && sel.i === e) continue;
+      const [a, b] = this.g.eV[e];
+      const [ax, ay] = this.vpos[a];
+      const [bx, by] = this.vpos[b];
+      const n = Math.ceil(Math.hypot(bx - ax, by - ay));
+      for (let k = Math.round(n * 0.22); k <= n * 0.78; k++) {
+        if ((k + Math.floor(t * 8)) % 4 > 1) continue;
+        const x = Math.round(ax + ((bx - ax) * k) / n);
+        const y = Math.round(ay + ((by - ay) * k) / n);
+        ctx.fillStyle = '#140c1c';
+        ctx.fillRect(x - 1, y - 1, 3, 3);
+        ctx.fillStyle = on ? '#ffffff' : '#ffd23f';
+        ctx.fillRect(x, y, 1, 1);
+      }
+    }
+    if (!sel || !this.ghost) return;
+    const color = this.colors[this.ghost.seat] || '#fff';
+    ctx.globalAlpha = 0.6 + Math.sin(t * 6) * 0.25;
+    if (sel.k === 'e') this.drawRoad(ctx, sel.i, color);
+    else if (sel.k === 'v') {
+      const [x, y] = this.vpos[sel.i];
+      this.drawHouse(x, y, color, this.ghost.kind === 'city', sel.i);
+    } else if (sel.k === 'h') {
+      const [x, y] = this.robberSpot(sel.i, 'figure');
+      this.drawRobber(x, y, 0);
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  /** A settlement (a hut) or a city (a tower with a flag behind two houses) on corner (x, y). */
+  drawHouse(x: number, y: number, color: string, city: boolean, key: number) {
+    const { ctx, t } = this;
+    const sp = sprites();
+    const hut = coloured(sp.hut, HUT, color);
+    ctx.fillStyle = 'rgba(20,12,28,0.35)';
+    ctx.fillRect(x - 5, y + 2, city ? 13 : 10, 1);
+    if (!city) {
+      ctx.drawImage(hut, x - 4, y - 8);
+      return;
+    }
+    const tx = x + 1;
+    const ty = y - 15;
+    ctx.drawImage(sp.tower, tx, ty);
+    ctx.fillStyle = '#6b3f22';
+    ctx.fillRect(tx + 2, ty - 6, 1, 6);
+    ctx.fillStyle = color;
+    for (let c = 0; c < 4; c++) {
+      const off = Math.round(Math.sin(t * 7 - c * 1.3 + key) * 0.8);
+      ctx.fillRect(tx + 3 + c, ty - 6 + off, 1, 2);
+    }
+    ctx.drawImage(hut, x - 8, y - 8);
+    ctx.drawImage(hut, x - 2, y - 6);
+  }
+
+  drawVillager(x: number, y: number, color: string, dir: number) {
+    const { ctx, t } = this;
+    const step = Math.floor(t * 6) % 2;
+    ctx.fillStyle = '#ffc7a0';
+    ctx.fillRect(x, y - 4, 1, 1);
+    ctx.fillStyle = color;
+    ctx.fillRect(x, y - 3, 1, 2);
+    // legs: together, then a step in the walking direction
+    ctx.fillStyle = '#3e2d72';
+    ctx.fillRect(x, y - 1, 1, 1);
+    if (step) ctx.fillRect(x + dir, y - 1, 1, 1);
+  }
+
+  /** The robber: a hooded figure with glowing eyes and a shadow; it bobs a little. */
+  drawRobber(x: number, y: number, bob: number) {
+    const { ctx, t } = this;
+    const img = sprites().robber;
+    const b = bob ? Math.round(Math.sin(t * 2.5)) : 0;
+    ctx.fillStyle = 'rgba(10,6,20,0.4)';
+    ctx.fillRect(Math.round(x) - 4, Math.round(y), 9, 2);
+    ctx.drawImage(img, Math.round(x - 3), Math.round(y - 10 + b));
+  }
+
+  drawStorm(sx: number, sy: number) {
+    const { ctx, t } = this;
+    const x = Math.round(sx + Math.sin(t * 0.8) * 1.5);
+    const y = Math.round(sy);
+    const puffs: [number, number, number, string][] = [
+      [-7, 1, 5, '#4a4660'],
+      [7, 1, 5, '#4a4660'],
+      [0, 2, 6, '#3e3a52'],
+      [-3, -2, 5, '#6a6684'],
+      [4, -3, 5, '#6a6684'],
+      [0, -4, 4, '#86829e'],
+    ];
+    ctx.globalAlpha = 0.92;
+    for (const [dx, dy, r, c] of puffs) {
+      ctx.fillStyle = c;
+      for (let yy = -r; yy <= r; yy++) {
+        const w = Math.round(Math.sqrt(r * r - yy * yy));
+        ctx.fillRect(x + dx - w, y + dy + yy, w * 2 + 1, 1);
+      }
+    }
+    ctx.globalAlpha = 1;
+    // lightning
+    if (this.flash > 0.08) {
+      ctx.fillStyle = '#ffe866';
+      let lx = x;
+      for (let k = 0; k < 5; k++) {
+        ctx.fillRect(lx, y + 7 + k * 2, 1, 2);
+        lx += k % 2 ? 1 : -1;
+      }
+    }
+  }
+
+  destroy() {
+    this.destroyed = true;
+    cancelAnimationFrame(this.raf);
+    (this.wrap ?? this.canvas).removeEventListener('click', this.tap);
+    this.canvas.remove();
+    this.wrap?.remove();
+  }
+}
+
+export { RES };
