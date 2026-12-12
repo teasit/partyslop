@@ -262,8 +262,7 @@ function showLanding(room: string | null = null) {
     }
     showCodeEntry();
   };
-  // three equal options, a short explanation below where it isn't obvious (JOIN: only when still
-  // in a lobby)
+  // three equal options; a line below JOIN only when still in a lobby
   const option = (
     cls: string,
     icon: string,
@@ -294,8 +293,8 @@ function showLanding(room: string | null = null) {
           room ? t('landing.backTo', { code: room }) : null,
           join,
         ),
-        option('cyan', '📺', t('landing.host'), t('landing.hostHint'), () => showHostLogin()),
-        option('pink', '🎬', t('landing.demo'), t('landing.demoHint'), showDemoPicker),
+        option('cyan', '📺', t('landing.host'), null, () => showHostLogin()),
+        option('pink', '🎬', t('landing.demo'), null, showDemoPicker),
       ),
     ),
   );
@@ -456,9 +455,10 @@ function showCodeEntry(error: string | null = null, prefill = '') {
     value: prefill,
     placeholder: '•••••',
   });
+  // only takes room once there is a message: the field sits right above JOIN
   const err = h(
-    'div.err',
-    error ? t(error === 'too_many' ? 'player.tooMany' : 'player.badCode') : '',
+    'div.err.code-err',
+    error ? t(error === 'too_many' ? 'player.tooMany' : 'player.badCode') : null,
   );
   const submit = async () => {
     const code = input.value.trim().toUpperCase();

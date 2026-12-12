@@ -116,6 +116,9 @@ h3 {
   text-transform: uppercase;
   padding-left: 0.35em;
 }
+.code-err:empty {
+  display: none;
+}
 
 .profile-list {
   display: flex;
