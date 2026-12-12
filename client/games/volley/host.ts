@@ -192,8 +192,14 @@ function play(root: HTMLElement, d: V<'play'>, api: Api) {
   );
   root.append(h('div.vb-play', board, h('div.vb-mid', stageBox)));
 
-  const lookOf = (pid: string): Look => ({ pid, color: api.player(pid).color || '#ff4f9a' });
-  const stage = new VolleyStage(stageBox, d.order.map(lookOf));
+  const lookOf = (pid: string, i: number, x: V<'play'>): Look => {
+    const color = api.player(pid).color || '#ff4f9a';
+    return { pid, color, team: x.sides[x.sideOf[i]]?.color ?? color };
+  };
+  const stage = new VolleyStage(
+    stageBox,
+    d.order.map((pid, i) => lookOf(pid, i, d)),
+  );
   const stopSea = seaSound(audio);
   stage.onGull = () => gullCry(audio);
 
@@ -236,7 +242,7 @@ function play(root: HTMLElement, d: V<'play'>, api: Api) {
     const prev = cur;
     cur = x;
     x.order.forEach((pid, i) => {
-      if (!known.has(pid)) stage.addCrab(lookOf(pid));
+      if (!known.has(pid)) stage.addCrab(lookOf(pid, i, x));
       if (!tagOf.has(pid)) makeTag(pid, x.sideOf[i], x.sides[x.sideOf[i]]?.color ?? '#fff');
     });
     known = new Set(x.order);

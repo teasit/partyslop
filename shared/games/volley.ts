@@ -25,7 +25,8 @@ export const NET_HALF = 2;
 export const NET_TOP = 150;
 
 export const CRAB_R = 17;
-export const BALL_R = 8;
+/** a big, light beach ball */
+export const BALL_R = 10;
 
 // ------------------------------------------------------------------ physics (pixels, seconds)
 
@@ -39,17 +40,23 @@ export const JUMP_CUT = 0.45;
 /** a jump pressed this long before landing still happens on landing */
 export const JUMP_BUFFER_MS = 120;
 
-export const BALL_GRAV = 470;
-export const BALL_MAX = 640;
+/** the ball is an inflated beach ball: little gravity, a lot of air drag – it floats */
+export const BALL_GRAV = 240;
+/** the air slows the ball down by this share per second (e^(−BALL_DRAG·t)) */
+export const BALL_DRAG = 0.35;
+export const BALL_MAX = 470;
 /** the ball never flies up faster than this (it would leave the screen for too long) */
-export const BALL_UP_MAX = 480;
+export const BALL_UP_MAX = 395;
 /** the ball leaves a shell at least this fast */
-export const BOUNCE_MIN = 300;
+export const BOUNCE_MIN = 235;
 /** … or with this share of the speed it came in with */
 export const BOUNCE_KEEP = 0.88;
 /** share of the crab's own speed that goes into the ball: sideways (running into it) and up (jumping) */
-export const CARRY_X = 0.8;
-export const CARRY_Y = 0.45;
+export const CARRY_X = 0.6;
+export const CARRY_Y = 0.35;
+/** a jumping hit forwards this hard is a spike */
+export const SPIKE_POWER = 280;
+export const SPIKE_VX = 110;
 /** share of the speed along the shell that is kept */
 export const SLIDE_KEEP = 0.7;
 export const WALL_KEEP = 0.85;
@@ -110,6 +117,9 @@ export function sideRange(side: number): [number, number] {
 export function moveBall(b: Ball, dt: number): 'wall' | 'net' | null {
   const px = b.x;
   b.vy += BALL_GRAV * dt;
+  const drag = Math.exp(-BALL_DRAG * dt);
+  b.vx *= drag;
+  b.vy *= drag;
   b.x += b.vx * dt;
   b.y += b.vy * dt;
   let hit: 'wall' | 'net' | null = null;

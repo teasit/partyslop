@@ -149,8 +149,11 @@ export const EYES: [number, number][] = [
 export type CrabFrame = 'walk0' | 'walk1' | 'jump' | 'cheer';
 export const CRAB_FRAMES: CrabFrame[] = ['walk0', 'walk1', 'jump', 'cheer'];
 
-/** One frame of a crab in a colour (seen from the front, as crabs walk sideways). */
-export function crabCanvas(color: string, frame: CrabFrame): HTMLCanvasElement {
+/**
+ * One frame of a crab (seen from the front, as crabs walk sideways): the body in its team's colour,
+ * the pincers in its player's own colour (so everybody still finds their crab).
+ */
+export function crabCanvas(color: string, frame: CrabFrame, claw = color): HTMLCanvasElement {
   const g = new Grid(CRAB_W, CRAB_H);
   const fx = CRAB_FX,
     fy = CRAB_FY;
@@ -159,6 +162,9 @@ export function crabCanvas(color: string, frame: CrabFrame): HTMLCanvasElement {
   const deep = shade(color, 0.45);
   const light = tint(color, 0.45);
   const belly = tint(color, 0.7);
+  const clawBase = claw;
+  const clawDark = shade(claw, 0.62);
+  const clawLight = tint(claw, 0.45);
   const air = frame === 'jump' || frame === 'cheer';
 
   // legs: three on each side, tucked in the air, stepping on the sand
@@ -179,7 +185,7 @@ export function crabCanvas(color: string, frame: CrabFrame): HTMLCanvasElement {
     g.line(fx + s * 14, fy - 9, fx + s * (out - 2), py + 3, dark);
     g.line(fx + s * 14, fy - 8, fx + s * (out - 2), py + 4, dark);
     g.ellipse(px, py, 4.2, 4.6, (dx, dy) =>
-      dy < -0.3 && dx * s < 0.1 ? light : dx * s > 0.4 ? dark : base,
+      dy < -0.3 && dx * s < 0.1 ? clawLight : dx * s > 0.4 ? clawDark : clawBase,
     );
     // the notch between the two halves of the pincer
     g.set(px - s * 0.5, py - 4, null);
@@ -226,20 +232,21 @@ export function crabCanvas(color: string, frame: CrabFrame): HTMLCanvasElement {
 
 export const BALL_SIZE = BALL_R * 2 + 2;
 
-/** A beach volleyball: white with a yellow and a blue panel. */
+/** An inflated beach ball: six coloured wedges around a white cap, lit from the top left. */
 export function ballCanvas(): HTMLCanvasElement {
   const n = BALL_SIZE;
   const g = new Grid(n, n);
   const c = n / 2;
+  const wedges = ['#ff4057', '#f4f0ff', '#ffd23f', '#f4f0ff', '#4a8cff', '#f4f0ff'];
   g.ellipse(c, c, BALL_R - 0.4, BALL_R - 0.4, (dx, dy) => {
-    const shadeSide = dx + dy > 0.75;
-    // three panels: curved bands
-    const band = Math.sin((dx * 1.4 + dy * dy * 0.9) * 2.6);
-    let col = '#f4f0ff';
-    if (band > 0.45) col = '#ffd23f';
-    else if (band < -0.45) col = '#4a8cff';
-    if (shadeSide) col = col === '#f4f0ff' ? '#c9bfe8' : col === '#ffd23f' ? '#d9a21b' : '#2a5bc0';
-    if (dx < -0.35 && dy < -0.35) col = '#ffffff';
+    // the cap the wedges meet at, a bit off the middle (the ball is seen from the side)
+    const cx = dx + 0.25;
+    const cy = dy + 0.2;
+    if (cx * cx + cy * cy < 0.07) return '#ffffff';
+    const a = (Math.atan2(cy, cx) / (Math.PI * 2) + 1) % 1;
+    const col = wedges[Math.floor(a * wedges.length)];
+    if (dx < -0.35 && dy < -0.35) return col === '#f4f0ff' ? '#ffffff' : tint(col, 0.35);
+    if (dx + dy > 0.75) return shade(col, 0.78);
     return col;
   });
   g.outline();
