@@ -1,0 +1,395 @@
+import { h, clear } from '/js/common/dom.js';
+import { useCss, screenRouter, playerIntro } from '/js/common/ui.js';
+import { probeMotion } from '/js/common/motion.js';
+import { landscapeOnly } from '/js/common/landscape.js';
+import { joystick, padButton, padSession, type PpJoystick } from '/js/common/controller/index.js';
+import { pingMeter } from '/js/common/ping.js';
+import { KartScene, type Driver3D } from './scene.js';
+import { Wheel } from './wheel.js';
+import {
+  ITEM_ICON,
+  ITEMS,
+  type KartPlayerEvent,
+  type KartPlayerView,
+  type KartTypes,
+  type Standing,
+} from '/shared/games/kart.js';
+import { getTrack } from '/shared/games/kart/tracks.js';
+import { newFrame } from '/shared/games/kart/track.js';
+import { Racer, HIT_BOX, HIT_BLOCKED, HIT_HURT } from '/shared/games/kart/racer.js';
+import { Driver } from '/shared/games/kart/driver.js';
+import {
+  EV_BUMP,
+  EV_FALL,
+  EV_LAND,
+  EV_LEVEL,
+  EV_MT,
+  EV_PAD,
+  EV_WALL,
+  speedOf,
+  type Input,
+} from '/shared/games/kart/physics.js';
+import type { PlayerApi } from '/js/common/api.js';
+
+type Api = PlayerApi<KartTypes>;
+type View = KartPlayerView;
+type V<S extends View['screen']> = Extract<View, { screen: S }>;
+
+useCss('/games/kart/kart.css');
+
+/**
+ * Phone of Vollgas: the own kart in 3D from behind, driven right here (no waiting for the
+ * server), with the HUD and the controls on top – the phone as a steering wheel, or a thumb
+ * stick, as the lobby host chose. The kart accelerates by itself.
+ */
+export function mount(root: HTMLElement, api: Api) {
+  probeMotion();
+  return screenRouter<View, Api, KartPlayerEvent>(
+    root,
+    api,
+    { intro, race, watch, results },
+    { cls: 'kart-p' },
+  );
+}
+
+function intro(root: HTMLElement, d: V<'intro'>, api: Api) {
+  const { t } = api;
+  playerIntro(root, api, {
+    game: 'kart',
+    rules: [t(`kart.intro.${d.steer}`), t('kart.intro.rule2'), t('kart.intro.rule4')],
+    landscape: true,
+  });
+  return {};
+}
+
+function watch(root: HTMLElement, _d: V<'watch'>, api: Api) {
+  root.append(h('div.p-center.muted', api.t('kart.hud.watch')));
+  return {};
+}
+
+const fmtTime = (ms: number) => {
+  const s = ms / 1000;
+  return `${Math.floor(s / 60)}:${(s % 60).toFixed(2).padStart(5, '0')}`;
+};
+
+function results(root: HTMLElement, d: V<'results'>, api: Api) {
+  const { t } = api;
+  const lines: Node[] = [];
+  if (d.place)
+    lines.push(
+      h(
+        'div.qp-big',
+        d.place === 1 ? api.emojiImg('🏆', 16, 'inline') : t('kart.player.place', { n: d.place }),
+      ),
+      h('div.muted', d.time != null ? fmtTime(d.time) : t('kart.player.dnf')),
+      h('div.big', t('kart.player.pts', { n: d.pts })),
+    );
+  lines.push(h('div.muted', t('kart.player.total', { n: d.total, rank: d.rank })));
+  if (d.next === 'end') lines.push(h('div.muted', t('kart.player.end')));
+  root.append(h('div.p-center.kt-pres', ...lines));
+  return {};
+}
+
+// ------------------------------------------------------------------ the race
+
+function race(root: HTMLElement, d: V<'race'>, api: Api) {
+  const { t, vibrate } = api;
+  const track = getTrack(d.track);
+  const fine = matchMedia('(pointer: fine)').matches;
+
+  // ---- the layout
+  const view = h('div.kt-3d');
+  const placeEl = h('div.kt-place');
+  const lapEl = h('div.kt-lap');
+  const itemIcon = h('div.kt-item-icon');
+  const itemUses = h('span.kt-uses');
+  const itemSlot = h('div.kt-item', itemIcon, itemUses);
+  const speedEl = h('div.kt-speed');
+  const ping = pingMeter(api);
+  const big = h('div.kt-big');
+  const toast = h('div.kt-toast');
+  const driftBtn = padButton(
+    { label: t('kart.hud.drift'), class: 'kt-drift' },
+    t('kart.hud.drift'),
+  );
+  const itemBtn = padButton({ label: t('kart.hud.item'), class: 'kt-itembtn' }, itemSlot);
+  const brakeBtn = padButton({ label: t('kart.hud.brake'), class: 'kt-brake' }, '◼');
+  const left = h('div.kt-left');
+  const wheelIcon = h('div.kt-wheel', h('div.kt-wheel-rim', h('div.kt-wheel-dot')));
+  const calib = h('button.kt-calib', { type: 'button' }, t('kart.hud.calibrate'));
+  const askBtn = h('button.btn.kt-ask.hidden', { type: 'button' }, t('kart.hud.allow'));
+  const pad = h(
+    'div.kt-pad',
+    { style: { '--c': d.color } },
+    view,
+    h('div.kt-hud', h('div.kt-hud-l', placeEl, lapEl), h('div.kt-hud-r', speedEl, ping.el)),
+    big,
+    toast,
+    left,
+    h('div.kt-right', itemBtn, driftBtn),
+    askBtn,
+    fine ? h('div.kt-keys', t('kart.hud.keys')) : null,
+  );
+  root.append(pad);
+  const release = padSession(pad);
+  const gateOff = landscapeOnly(pad);
+
+  // ---- steering: wheel or stick
+  let mode = d.steer;
+  let stick: PpJoystick | null = null;
+  let wheel: Wheel | null = null;
+  const useTouch = () => {
+    mode = 'touch';
+    wheel?.destroy();
+    wheel = null;
+    stick = joystick({ label: t('kart.hud.steer') });
+    stick.setAttribute('radius', '64');
+    clear(left).append(stick);
+  };
+  if (mode === 'tilt') {
+    wheel = new Wheel((s) => {
+      askBtn.classList.toggle('hidden', s !== 'ask');
+      if (s === 'none' && !fine) {
+        say(t('kart.hud.noSensor'));
+        useTouch();
+      }
+    });
+    clear(left).append(brakeBtn, h('div.kt-wheel-box', wheelIcon, calib));
+    calib.addEventListener('click', () => wheel?.calibrate());
+    askBtn.addEventListener('click', () => wheel?.ask());
+  } else useTouch();
+
+  // ---- buttons and keys
+  let driftHeld = false,
+    brakeHeld = false;
+  driftBtn.addEventListener('hold', (e) => {
+    driftHeld = (e as CustomEvent<boolean>).detail;
+  });
+  brakeBtn.addEventListener('hold', (e) => {
+    brakeHeld = (e as CustomEvent<boolean>).detail;
+  });
+  const keys = new Set<string>();
+  const onKey = (e: KeyboardEvent) => {
+    const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+    const watched = [
+      'ArrowLeft',
+      'ArrowRight',
+      'ArrowDown',
+      'ArrowUp',
+      'a',
+      'd',
+      's',
+      'w',
+      ' ',
+      'e',
+      'f',
+    ];
+    if (!watched.includes(k)) return;
+    e.preventDefault();
+    if (e.type === 'keydown') {
+      if (!e.repeat && (k === 'e' || k === 'f')) useItem();
+      keys.add(k);
+    } else keys.delete(k);
+  };
+  window.addEventListener('keydown', onKey);
+  window.addEventListener('keyup', onKey);
+  const onBlur = () => keys.clear();
+  window.addEventListener('blur', onBlur);
+
+  const input = (): Input => {
+    let steer = 0;
+    if (mode === 'tilt' && wheel) steer = wheel.steer;
+    else if (stick) steer = stick.value.x;
+    const kl = keys.has('ArrowLeft') || keys.has('a'),
+      kr = keys.has('ArrowRight') || keys.has('d');
+    if (kl || kr) steer = (kr ? 1 : 0) - (kl ? 1 : 0);
+    const brake =
+      brakeHeld ||
+      keys.has('ArrowDown') ||
+      keys.has('s') ||
+      (mode === 'touch' && !!stick && stick.value.y > 0.55);
+    return { steer, gas: brake ? 0 : 1, brake, drift: driftHeld || keys.has(' ') };
+  };
+
+  // ---- the racer and the scene
+  const now = () => api.serverNow() - d.goAt;
+  const racer = new Racer({
+    track,
+    me: d.me,
+    order: d.order,
+    laps: d.laps,
+    items: d.items,
+    boxes: d.boxes,
+    hazards: d.hazards,
+    send: (msg) => api.send(msg),
+  });
+  const auto = new Driver({ skill: 0.8, line: 0, drifts: false });
+  const drivers: Driver3D[] = d.order.map((pid) => {
+    const p = api.player(pid);
+    const canvas = (facing: 'front' | 'back') =>
+      api.avatarEl(p, { scale: 1, react: false, facing }).querySelector('canvas')!;
+    return {
+      pid,
+      name: p.name,
+      color: parseInt((p.color || '#ff4f9a').slice(1, 7), 16),
+      front: canvas('front'),
+      back: canvas('back'),
+    };
+  });
+  const scene = new KartScene({ parent: view, track, drivers, me: d.me, items: d.items });
+
+  const useItem = () => {
+    racer.useItem(now());
+    drawItem();
+  };
+  itemBtn.addEventListener('press', useItem);
+
+  let standing: Standing | null = null;
+  const myIdx = d.order.indexOf(d.me);
+  let roll = 0;
+  const drawItem = () => {
+    const it = racer.rolling ? ITEMS[Math.floor(roll) % ITEMS.length] : racer.item;
+    const want = it ? ITEM_ICON[it] : '';
+    if (itemIcon.dataset.e !== want) {
+      itemIcon.dataset.e = want;
+      clear(itemIcon).append(want ? api.emojiImg(want, 40) : '');
+    }
+    itemUses.textContent = racer.item && racer.uses > 1 ? `×${racer.uses}` : '';
+    itemSlot.classList.toggle('rolling', racer.rolling);
+    itemBtn.classList.toggle('empty', !racer.item);
+  };
+  drawItem();
+
+  let toastTimer: ReturnType<typeof setTimeout> | null = null;
+  function say(text: string, cls = '') {
+    clear(toast).append(...api.iconText(text));
+    toast.className = `kt-toast show ${cls}`;
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
+  }
+
+  let lastHud = '';
+  let shownLap = -2;
+  let honour = false;
+  let goShown = false;
+  const hud = (n: number) => {
+    // countdown
+    if (n < 0) {
+      big.textContent = n > -3000 ? String(Math.ceil(-n / 1000)) : '';
+      big.className = 'kt-big count';
+    } else if (!goShown) {
+      goShown = true;
+      big.textContent = t('kart.hud.go');
+      big.className = 'kt-big go';
+      setTimeout(() => (big.textContent = ''), 900);
+      if (racer.startTry === 'good') say(t('kart.hud.rocketStart'), 'good');
+      else if (racer.startTry === 'early') say(t('kart.hud.early'), 'bad');
+    }
+    const lap = Math.max(0, Math.min(d.laps - 1, racer.laps.lap));
+    if (lap !== shownLap) {
+      if (shownLap >= 0 && lap === d.laps - 1 && d.laps > 1) say(t('kart.hud.final'), 'good');
+      shownLap = lap;
+    }
+    const place = standing ? standing[1] : myIdx + 1;
+    const txt = `${place}|${lap}|${Math.round(speedOf(racer.k) * 3.6)}`;
+    if (txt !== lastHud) {
+      lastHud = txt;
+      placeEl.textContent = t('kart.hud.place', { n: place });
+      lapEl.textContent = racer.finished ? '🏁' : t('kart.hud.lap', { n: lap + 1, total: d.laps });
+      speedEl.textContent = `${Math.round(speedOf(racer.k) * 3.6)} km/h`;
+    }
+    pad.dataset.lvl = String(racer.k.drift ? racer.k.driftLvl : -1);
+    if (wheel) wheelIcon.style.setProperty('--a', `${Math.max(-90, Math.min(90, wheel.angle))}deg`);
+    if (racer.rolling) {
+      roll += 0.3;
+      drawItem();
+    }
+  };
+
+  const events = () => {
+    const ev = racer.ev;
+    racer.ev = 0;
+    if (!ev) return;
+    if (ev & EV_MT) vibrate(40);
+    if (ev & EV_LEVEL) vibrate(12);
+    if (ev & EV_PAD) vibrate(25);
+    if (ev & (EV_WALL | EV_BUMP)) vibrate(Math.min(80, 15 + racer.k.hit * 6));
+    if (ev & EV_LAND && racer.k.hit > 4) vibrate(30);
+    if (ev & EV_FALL) {
+      vibrate([120, 60, 120]);
+      say(t('kart.hud.fell'), 'bad');
+    }
+    if (ev & HIT_BOX) vibrate(15);
+    if (ev & HIT_HURT && racer.lastHit) {
+      vibrate([200, 60, 120]);
+      const name = api.player(racer.lastHit.by).name;
+      say(
+        t(racer.lastHit.kind === 'rocket' ? 'kart.hud.hurtRocket' : 'kart.hud.hurtOil', { name }),
+        'bad',
+      );
+    }
+    if (ev & HIT_BLOCKED) say(t('kart.hud.blocked'), 'good');
+    drawItem();
+  };
+
+  let alive = true;
+  scene.ready.then(() => {
+    if (!alive) return;
+    scene.stage.onFrame((dt) => {
+      const n = now();
+      let inp = input();
+      if (racer.finished) {
+        inp = auto.drive(track, racer.k, dt);
+        if (!honour) {
+          honour = true;
+          say(t('kart.hud.honour'));
+        }
+      }
+      racer.frame(n, dt, inp);
+      scene.tick(dt);
+      scene.setKart(d.me, racer.k, dt);
+      for (const [pid, r] of racer.others) scene.setKart(pid, r.has ? r.shown : null, dt);
+      scene.setBoxes(racer.boxes, n, dt);
+      scene.setHazards(racer.hazards.values(), n);
+      const v = speedOf(racer.k);
+      scene.chase(racer.k, dt, { fov: 60 + Math.min(14, v * 0.3) + (racer.k.boostT > 0 ? 6 : 0) });
+      events();
+      hud(n);
+    });
+  });
+
+  return {
+    update(x: V<'race'>) {
+      for (const [id, at] of Object.entries(x.boxes)) racer.boxes[Number(id)] = at;
+    },
+    onEvent(e: KartPlayerEvent) {
+      const n = now();
+      racer.onEvent(e, n);
+      if (e.e === 'tick' && e.st) standing = e.st[myIdx] ?? standing;
+      else if (e.e === 'item') drawItem();
+      else if (e.e === 'gone' && e.victim) {
+        const k = e.victim === d.me ? racer.k : racer.others.get(e.victim)?.shown;
+        if (k) {
+          const p = track.toWorld(k.air ? k.lastS : k.s, k.d, 0.6, newFrame());
+          scene.boom(p.x, p.y, p.z);
+        }
+      } else if (e.e === 'fin' && e.pid === d.me) {
+        vibrate([60, 40, 60, 40, 200]);
+        big.textContent = t('kart.hud.finish', { place: e.place });
+        big.className = 'kt-big fin';
+      }
+    },
+    destroy() {
+      alive = false;
+      scene.destroy();
+      wheel?.destroy();
+      ping.stop();
+      release();
+      gateOff();
+      window.removeEventListener('keydown', onKey);
+      window.removeEventListener('keyup', onKey);
+      window.removeEventListener('blur', onBlur);
+      if (toastTimer) clearTimeout(toastTimer);
+    },
+  };
+}
