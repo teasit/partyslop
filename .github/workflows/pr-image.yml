@@ -60,6 +60,15 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
+      # the current yt-dlp release: the Dockerfile's yt-dlp download stays cached until there is a new one
+      - id: ytdlp
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          v=$(gh api repos/yt-dlp/yt-dlp/releases/latest --jq .tag_name 2>/dev/null) || true
+          case "$v" in [0-9]*.[0-9]*.[0-9]*) ;; *) v=latest ;; esac
+          echo "yt-dlp: $v"
+          echo "version=$v" >> "$GITHUB_OUTPUT"
       - id: meta
         uses: docker/metadata-action@v6
         with:
@@ -77,6 +86,7 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           build-args: |
             RELEASE_CHANNEL=beta
+            YTDLP_VERSION=${{ steps.ytdlp.outputs.version }}
             GIT_SHA=${{ github.event.pull_request.head.sha }}
             IMAGE_TAG=${{ needs.tag.outputs.tag }}
           cache-from: type=gha
@@ -95,14 +105,23 @@ jobs:
           fi
 
   # the PR is closed or merged: delete its image versions (the branch tag and the per-commit tags)
+  # and its build cache (only this PR can use it; it would otherwise fill the repository's 10 GB
+  # Actions cache and push out the cache of main, which every build starts from)
   cleanup:
     needs: tag
     if: github.event.action == 'closed'
     runs-on: ubuntu-latest
     permissions:
       packages: write
+      actions: write
     steps:
-      - env:
+      - name: Delete the PR's build cache
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR: ${{ github.event.pull_request.number }}
+        run: gh cache delete --all --ref "refs/pull/$PR/merge" --repo "$GITHUB_REPOSITORY" --succeed-on-no-caches
+      - name: Delete the PR's image versions
+        env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ needs.tag.outputs.tag }}
           OWNER: ${{ github.repository_owner }}
