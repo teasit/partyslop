@@ -3,6 +3,30 @@
   // VS Code: "Dev Containers: Reopen in Container", then F5 (see .vscode/launch.json).
   "name": "Party Slop",
   "image": "mcr.microsoft.com/devcontainers/javascript-node:24",
+  "features": {
+    // Docker CLI talking to the host's Docker (socket), e.g. "docker build ." for the app image.
+    // moby: false – Docker CE packages (Moby is not available for current Debian releases).
+    "ghcr.io/devcontainers/features/docker-outside-of-docker:1": { "moby": false },
+    "ghcr.io/anthropics/devcontainer-features/claude-code:1": {}
+  },
+  // The project has the same path as on the host: Claude Code files chats by project path
+  // (~/.claude/projects/-home-…), so the host's chats can be continued here, and bind mounts of
+  // "docker run -v …" (host's Docker) resolve to the same files.
+  "workspaceMount": "source=${localWorkspaceFolder},target=${localWorkspaceFolder},type=bind",
+  "workspaceFolder": "${localWorkspaceFolder}",
+  // From the host (both folders must exist there): SSH keys and config (read-only), and Claude
+  // Code's login, settings, plugins and chats – also under the host's path, because plugins are
+  // registered with absolute paths. ~/.claude.json (onboarding, folder trust) stays per container.
+  "mounts": [
+    "source=${localEnv:HOME}/.ssh,target=/home/node/.ssh,type=bind,readonly",
+    "source=${localEnv:HOME}/.claude,target=/home/node/.claude,type=bind",
+    "source=${localEnv:HOME}/.claude,target=${localEnv:HOME}/.claude,type=bind"
+  ],
+  "customizations": {
+    "vscode": {
+      "extensions": ["esbenp.prettier-vscode"]
+    }
+  },
   "postCreateCommand": "npm ci",
   "forwardPorts": [8080, 8081],
   "portsAttributes": {
