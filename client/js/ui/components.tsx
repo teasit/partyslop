@@ -163,7 +163,7 @@ export function GameIcon({ id, size = 32, icon }: { id: string; size?: number; i
 export { timeColor };
 
 /**
- * Countdown bar that empties until `endsAt` (server time), like timerBar(). `onSecond(sec)` once
+ * Countdown bar that empties until `endsAt` (server time). `onSecond(sec)` once
  * per remaining second (ticking sounds), `onEnd` at zero. Bar and seconds change without a
  * re-render (signals, see ./time.ts).
  */
@@ -221,7 +221,7 @@ export function Rules({ title, rules }: { title: ComponentChildren; rules: Compo
   );
 }
 
-/** TV intro like hostIntro(): logo, tagline, rules, info chip, progress bar – and its music. */
+/** TV intro: logo, tagline, rules, info chip, progress bar – and its music. */
 export function HostIntro({
   game,
   logo,
@@ -263,7 +263,7 @@ export function HostIntro({
   );
 }
 
-/** Simple centered phone message, like playerMessage(). */
+/** Simple centered phone message. */
 export function PlayerMessage({
   text,
   icon,
@@ -281,7 +281,7 @@ export function PlayerMessage({
   );
 }
 
-/** Row of player faces that light up once they are done (answered, voted, …), like doneFaces(). */
+/** Row of player faces that light up once they are done (answered, voted, …). */
 export function DoneFaces({
   players,
   done,
@@ -303,7 +303,7 @@ export function DoneFaces({
 }
 
 /**
- * Phone intro like playerIntro(): the game's icon, "get ready" and the rules. `landscape`: the
+ * Phone intro: the game's icon, "get ready" and the rules. `landscape`: the
  * play screens of this game are landscape only – the intro tells the players beforehand.
  */
 export function PlayerIntro({
@@ -343,7 +343,7 @@ export function PlayerIntro({
   );
 }
 
-/** TV standings with bars that grow one after the other, like standingsBoard(). */
+/** TV standings with bars that grow one after the other. */
 export function Standings({
   api,
   standings,
@@ -416,7 +416,7 @@ function StandRow({
   );
 }
 
-/** Team scoreboard for team games, like teamsBar(). */
+/** Team scoreboard for team games. */
 export function TeamsBar({
   api,
   teams,
