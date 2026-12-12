@@ -1,0 +1,95 @@
+{
+  "name": "Vollgas",
+  "tagline": "Driften, springen, Looping – das Handy ist dein Lenkrad!",
+  "label": "{n} Punkte",
+  "settings": {
+    "steer": "Steuerung",
+    "track": "Strecke",
+    "races": "Rennen",
+    "laps": "Runden pro Rennen",
+    "items": "Items",
+    "how": "Jeder fährt sein Kart auf dem eigenen Handy (quer halten). Neigen: das Handy ist das Lenkrad. Touch: Daumen-Stick links. Gas gibt das Kart von selbst."
+  },
+  "steer": {
+    "tilt": "Handy neigen (Lenkrad)",
+    "touch": "Touch-Stick"
+  },
+  "track": {
+    "random": "Zufällig",
+    "sonnenring": "Sonnenring",
+    "looping": "Looping-Allee"
+  },
+  "intro": {
+    "tilt": "Handy quer halten und wie ein Lenkrad drehen. Gas gibt das Kart von selbst.",
+    "touch": "Daumen links lenkt (nach unten ziehen = bremsen). Gas gibt das Kart von selbst.",
+    "rule2": "DRIFT halten und dabei lenken: Das Kart rutscht – je länger, desto stärker der Mini-Turbo beim Loslassen (blau, orange, lila).",
+    "rule3": "Pfeile auf der Straße geben Schub. Den Looping schaffst du nur mit genug Tempo!",
+    "rule4": "Fahr durch die ❓-Boxen: Turbo, Rakete, Ölfleck oder Schild.",
+    "mode": "{races} Rennen · {laps} Runden"
+  },
+  "hud": {
+    "lap": "Runde {n}/{total}",
+    "final": "Letzte Runde!",
+    "place": "{n}.",
+    "drift": "DRIFT",
+    "item": "Item",
+    "brake": "Bremse",
+    "steer": "Lenken",
+    "go": "LOS!",
+    "finish": "Ziel! {place}. Platz",
+    "fell": "Abgestürzt!",
+    "hurtRocket": "Rakete von {name}!",
+    "hurtOil": "Ins Öl von {name}!",
+    "blocked": "Schild hat dich gerettet!",
+    "rocketStart": "Raketenstart!",
+    "early": "Zu früh!",
+    "allow": "Sensoren freigeben",
+    "calibrate": "Gerade halten & hier tippen",
+    "noSensor": "Keine Bewegungssensoren – Touch-Steuerung an.",
+    "keys": "Tastatur: ←/→ lenken, ↓ bremsen, Leertaste = Drift, E = Item",
+    "watch": "Du fährst ab dem nächsten Rennen mit – schau auf den Fernseher!",
+    "honour": "Ehrenrunde …"
+  },
+  "board": {
+    "race": "Rennen {n}/{total}",
+    "lapOf": "Runde {n}/{total}",
+    "home": "im Ziel",
+    "lapDone": "{name}: Runde {n}"
+  },
+  "results": {
+    "title": "Ergebnis Rennen {n}",
+    "dnf": "nicht im Ziel",
+    "best": "Beste Runde {t}",
+    "total": "Gesamt",
+    "next": "Gleich geht's weiter …",
+    "end": "Das war das letzte Rennen!"
+  },
+  "player": {
+    "place": "{n}. Platz",
+    "pts": "+{n} Punkte",
+    "total": "{n} Punkte insgesamt · Platz {rank}",
+    "dnf": "Nicht ins Ziel gekommen",
+    "end": "Das war's – schau auf den Fernseher!"
+  },
+  "stats": {
+    "played": "Vollgas gespielt",
+    "won": "Vollgas gewonnen",
+    "wins": "Rennen gewonnen",
+    "races": "Rennen gefahren",
+    "hits": "Treffer mit Rakete & Öl"
+  },
+  "ach": {
+    "flag_to_flag": {
+      "name": "Start-Ziel-Sieg",
+      "desc": "Ein Rennen gegen mindestens zwei andere von vorne bis hinten angeführt."
+    },
+    "comeback": {
+      "name": "Aufholjagd",
+      "desc": "Ein Rennen gegen mindestens drei andere vom letzten Startplatz aus gewonnen."
+    },
+    "sniper": {
+      "name": "Scharfschütze",
+      "desc": "In einem Rennen drei Karts mit Raketen oder Öl erwischt."
+    }
+  }
+}
