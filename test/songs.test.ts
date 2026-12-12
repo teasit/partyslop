@@ -14,7 +14,10 @@ import {
 import { startServer, adminReq } from './helpers.ts';
 import type { Config } from '../server/config.ts';
 import { matches, norm } from '../server/games/songs/match.ts';
-import { slotCorrect, yearPoints } from '../server/games/songs/index.ts';
+import songsGame, { slotCorrect, yearPoints } from '../server/games/songs/index.ts';
+import type { Song } from '../server/music.ts';
+import type { GameCtx } from '../server/types.ts';
+import type { SongSettings, SongTypes } from '../shared/games/songs.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -90,6 +93,63 @@ test('timeline slots and year points', () => {
   assert.ok(!slotCorrect(tl, 3, 1999));
   assert.ok(slotCorrect([], 0, 1999));
   assert.deepEqual([0, 1, 2, 3, 5, 6].map(yearPoints), [5, 3, 2, 2, 1, 0]);
+});
+
+test('downloaded songs come first, the TV gets the first clip during the intro', () => {
+  const song = (key: string, source: string | null): Song => ({
+    key,
+    artist: key,
+    title: key,
+    year: 2000,
+    source,
+    start: null,
+  });
+  // y* stream from YouTube, f* are files, "none" can't be played at all
+  const songs = [
+    song('y1', 'dQw4w9WgXcQ'),
+    song('f1', 'f1.mp3'),
+    song('none', null),
+    song('y2', 'dQw4w9WgXcQ'),
+    song('f2', 'f2.mp3'),
+    song('f3', 'f3.mp3'),
+  ];
+  const music = {
+    loadLists: () => [{ id: 'l', title: 'L', icon: '🎵', custom: false, songs }],
+    playable: (s: Song) =>
+      s.key.startsWith('f')
+        ? { type: 'file', url: `/media/songs/${s.key}.mp3`, duration: 200 }
+        : s.key.startsWith('y')
+          ? { type: 'youtube', videoId: 'dQw4w9WgXcQ', duration: 200 }
+          : null,
+  };
+  const views: SongTypes['host'][] = [];
+  const ctx = {
+    music,
+    participants: () => ['p1'],
+    content: () => ({ addPool() {}, isUsed: () => false }),
+    timer: () => () => {},
+    host: (v: SongTypes['host']) => views.push(v),
+    player() {},
+  } as unknown as GameCtx<SongTypes>;
+  const settings: SongSettings = {
+    mode: 'year',
+    rounds: 5,
+    target: 8,
+    clipTime: 30,
+    startAt: 'auto',
+    sets: ['l'],
+  };
+  const game = songsGame.create(ctx, settings) as unknown as { deck: Song[]; start(): void };
+  const keys = game.deck.map((s) => s.key);
+  assert.deepEqual(keys.slice(0, 3).sort(), ['f1', 'f2', 'f3']);
+  assert.deepEqual(keys.slice(3).sort(), ['y1', 'y2']);
+  game.start();
+  const intro = views.at(-1)!;
+  assert.equal(intro.screen, 'intro');
+  assert.ok(intro.screen === 'intro' && intro.next?.source.type === 'file');
+  // auto: a third into the song (200 s → 60 s), fixed when the song is drawn
+  assert.equal(intro.next?.startAt, 60);
+  assert.equal(game.deck.length, 4, 'the next song is no longer in the deck');
 });
 
 // ------------------------------------------------------------ admin: YouTube cookies + songs

@@ -48,6 +48,12 @@ export type SongSource =
   | { type: 'file'; url: string; duration: number | null }
   | { type: 'youtube'; videoId: string; duration: number | null };
 
+/** The next clip: the TV loads it during the intro / reveal, so it plays right away. */
+export interface SongCue {
+  source: SongSource;
+  startAt: number | null;
+}
+
 export interface SongPlayerInfo {
   pid: string;
   cards: number;
@@ -67,7 +73,7 @@ interface SongBase {
 }
 
 export type SongHostView =
-  | (SongBase & { screen: 'intro'; key: string; endsAt: number })
+  | (SongBase & { screen: 'intro'; key: string; endsAt: number; next: SongCue | null })
   | (SongBase & {
       screen: 'listen';
       key: string;
@@ -76,7 +82,8 @@ export type SongHostView =
       source: SongSource | null;
       startAt: number | null;
       clip: number;
-      endsAt: number;
+      /** null while the TV starts the clip: the countdown begins once it plays (`playing`) */
+      endsAt: number | null;
     })
   | (SongBase & {
       screen: 'reveal';
@@ -85,6 +92,7 @@ export type SongHostView =
       list: { title: string; icon: string };
       song: SongCard;
       winners: string[];
+      next: SongCue | null;
     });
 
 interface SongPlayerBase extends SongBase {
@@ -126,9 +134,13 @@ export type SongMsg =
   | { a: 'buy' }
   | { a: 'decade' };
 
+/** The TV: the clip of round `round` is audible now (starts the countdown). */
+export type SongHostMsg = { a: 'playing'; round: number };
+
 export type SongTypes = {
   host: SongHostView;
   player: SongPlayerView;
   hostEvent: { e: SongMsg['a']; pid: string };
   playerMsg: SongMsg;
+  hostMsg: SongHostMsg;
 };

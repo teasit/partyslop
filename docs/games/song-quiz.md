@@ -80,6 +80,12 @@ Where the audio comes from is set with `MUSIC_MODE`:
 | `stream`         | the YouTube embed plays in the host browser; only video ids are resolved |
 | `auto` (default) | download, stream if a download fails                                     |
 
+Downloaded songs are played first; streamed ones only when there aren't enough. During the intro
+and each reveal the TV already loads the next clip, and the countdown on the phones starts only
+once the clip plays on the TV (at most 10 s later) – a TV far away from the server doesn't cost
+anybody guessing time. Streamed songs play in the TV's browser: log in to YouTube there (Premium →
+no ads), otherwise an ad can hold up the clip.
+
 `MUSIC_PRELOAD=1` (default) downloads/resolves all songs of all lists in the background, on start
 and whenever the lobby is opened. With `0`, songs are fetched when a Song Quiz starts.
 `YTDLP_UPDATE=1` runs `yt-dlp -U` on every start (recommended, YouTube changes often),
