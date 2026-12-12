@@ -6,7 +6,17 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { chromium, type Browser, type Page } from 'playwright-core';
-import { startServer, hostCookie, sleep, type TestServer } from './helpers.ts';
+import {
+  startServer,
+  hostCookie,
+  openHost,
+  newDevice,
+  req,
+  schemaOf,
+  sleep,
+  type Msg,
+  type TestServer,
+} from './helpers.ts';
 
 const CANDIDATES = [
   process.env.CHROMIUM_PATH,
@@ -174,6 +184,67 @@ test('browser: a demo game (bots) runs on the demo page', { skip }, async () => 
   assert.deepEqual(errors, []);
   await close();
 });
+
+test(
+  'browser: "To the game" pauses an arcade minigame until the player is back',
+  { skip },
+  async () => {
+    const host = await openHost(srv);
+    const room = await host.wait((m) => m.t === 'room');
+    const cookie = await newDevice(srv, room.code);
+    await req('POST', `${srv.P}/api/profiles`, { cookie, body: { name: 'Ari' } });
+    const { page, errors, close } = await open(`/${room.code}`, cookie);
+    await host.wait(
+      (m) => m.t === 'room' && m.players.some((p: Msg) => p.name === 'Ari' && p.online),
+      10_000,
+      'phone online',
+    );
+    // Korbwurf: the basket swings all the time – the picture only stands still while paused
+    const picture = () =>
+      page.evaluate<string>(`document.querySelector('.arcade-canvas').toDataURL()`);
+    const moving = async () => {
+      const a = await picture();
+      await sleep(400);
+      return a !== (await picture());
+    };
+    await page.click('.arcade-btn');
+    await page.click('.arcade-game:has(img[alt="🏀"])');
+    await page.waitForSelector('.arcade-canvas');
+    assert.ok(await moving(), 'the minigame runs');
+
+    // the party goes on: the phone gets a new game screen, the arcade shows the way back
+    const sets = (await schemaOf(host, 'quiz'))
+      .find((f) => f.key === 'sets')
+      .options.filter((o: Msg) => !o.custom)
+      .map((o: Msg) => o.value);
+    host.send({ t: 'start', gameId: 'quiz', settings: { rounds: 1, answerTime: 15, sets } });
+    await page.click('.arcade-nudge:not(.hidden)', { timeout: 10_000 });
+    assert.equal(await page.locator('.arcade').count(), 0, 'back at the party');
+    assert.ok(await page.locator('.arcade-btn.paused .arcade-badge').isVisible(), '⏸ on 🕹️');
+
+    // 🕹️: the run is still there, frozen, until "Resume"
+    await page.click('.arcade-btn');
+    await page.waitForSelector('.arcade-paused');
+    assert.equal(await page.locator('.arcade-btn.paused').count(), 0);
+    assert.ok(await page.locator('.arcade-nudge').isHidden(), 'no nudge any more');
+    assert.equal(await moving(), false, 'paused');
+    await page.click('.arcade-paused button');
+    assert.equal(await page.locator('.arcade-paused').count(), 0);
+    assert.ok(await moving(), 'goes on');
+
+    // ✕ still ends it: 🕹️ opens the menu again
+    await page.click('.arcade-bar button[aria-label]:last-child');
+    assert.equal(await page.locator('.arcade').count(), 0);
+    assert.equal(await page.locator('.arcade-btn.paused').count(), 0);
+    await page.click('.arcade-btn');
+    await page.waitForSelector('.arcade-list');
+    assert.equal(await page.locator('.arcade-canvas').count(), 0);
+
+    assert.deepEqual(errors, []);
+    await close();
+    host.close();
+  },
+);
 
 test('browser: the admin page loads on the admin port', { skip }, async () => {
   const ctx = await browser.newContext();

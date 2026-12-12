@@ -2,10 +2,13 @@
  * Arcade (🕹️ in the header): single-player minigames for waiting times – between games or while
  * the others take their time. They run entirely on the phone; the server keeps the best score per
  * profile (shown in the profile) and hands out the hidden achievements.
+ *
+ * When the party needs the player, a "To the game" bar shows up. It pauses a running minigame
+ * instead of ending it: the run waits behind 🕹️ (a ⏸ on the button) and goes on with "Continue".
  */
 import { h, clear } from '../../common/dom.js';
 import { t, fmt } from '../../common/i18n.js';
-import { emojiImg } from '../../common/pixel.js';
+import { emojiImg, iconText } from '../../common/pixel.js';
 import { runGame, type ArcadeHooks, type MiniGame, type Stage } from './engine.js';
 import { hoops } from './hoops.js';
 import { jump } from './jump.js';
@@ -22,9 +25,14 @@ const GAMES: { id: ArcadeGameId; icon: string; make: (hooks: ArcadeHooks) => Min
 ];
 
 export interface Arcade {
+  /** shows the arcade – with the run that waits paused, if there is one */
   open(): void;
+  /** ends the arcade (a running or paused run is reported as it stands) */
   close(): void;
+  /** the arcade is on the screen */
   isOpen(): boolean;
+  /** a run was paused by "To the game" and waits behind 🕹️ */
+  isPaused(): boolean;
   /** the party needs this player (a new screen in the game): show the way back */
   nudge(): void;
 }
@@ -33,23 +41,70 @@ export function createArcade({
   call,
   onAchievement,
   vibrate,
+  onPaused,
 }: {
   call: ApiCall;
   onAchievement: (ach: AchievementInfo) => void;
   vibrate: (p: number | number[]) => void;
+  /** a run started or stopped waiting behind 🕹️ (see isPaused) */
+  onPaused?: (paused: boolean) => void;
 }): Arcade {
   let root: HTMLElement | null = null;
   let stage: Stage | null = null;
   let best: Partial<Record<ArcadeGameId, number>> = {};
+  /** "To the game" put the arcade away with its run paused: the next open() brings it back */
+  let waiting = false;
+  const setWaiting = (on: boolean) => {
+    if (waiting === on) return;
+    waiting = on;
+    onPaused?.(on);
+  };
 
   function close() {
     stage?.destroy();
     stage = null;
     root?.remove();
     root = null;
+    setWaiting(false);
+  }
+
+  /** "To the game": a running game is paused and kept for later, the menu just closes. */
+  function toGame() {
+    if (!root || !stage) return close();
+    stage.pause();
+    stage.el.append(pausedCard(stage));
+    root.remove();
+    setWaiting(true);
+  }
+
+  /** Over the frozen picture of a paused run: it goes on only when the player is ready. */
+  function pausedCard(paused: Stage) {
+    const card = h(
+      'div.arcade-paused',
+      emojiImg('⏸', 48),
+      h('h2', t('game.paused')),
+      h(
+        'button.btn.yellow',
+        {
+          onclick: () => {
+            card.remove();
+            paused.resume();
+          },
+        },
+        ...iconText(t('game.resume')),
+      ),
+    );
+    return card;
   }
 
   function open() {
+    if (root && waiting) {
+      // back from the party: the paused run as it was left
+      root.querySelector('.arcade-nudge')?.classList.add('hidden');
+      document.body.append(root);
+      setWaiting(false);
+      return;
+    }
     if (root) return;
     root = h('div.arcade');
     document.body.append(root);
@@ -146,7 +201,7 @@ export function createArcade({
   function nudgeBar() {
     return h(
       `button.btn.block.yellow.arcade-nudge${nudged ? '' : '.hidden'}`,
-      { onclick: close },
+      { onclick: toGame },
       emojiImg('🎉', 18),
       ` ${t('arcade.gameWaiting')} ${t('arcade.toGame')} ▶`,
     );
@@ -158,9 +213,10 @@ export function createArcade({
       open();
     },
     close,
-    isOpen: () => !!root,
+    isOpen: () => !!root && !waiting,
+    isPaused: () => waiting,
     nudge() {
-      if (!root || nudged) return;
+      if (!root || waiting || nudged) return;
       nudged = true;
       root.querySelector('.arcade-nudge')?.classList.remove('hidden');
       vibrate([100, 60, 100]);
