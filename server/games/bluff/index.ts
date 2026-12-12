@@ -267,8 +267,7 @@ class Bluff extends RoundGame<BluffTypes, BluffSettings> {
     this.ctx.hostEvent({ e: 'done', pid });
     this.ctx.player(pid, this.playerView(pid));
     this.ctx.host(this.hostView());
-    if (this.ctx.onlineParticipants().every((p) => this.lies.has(p)))
-      this.after(800, () => this.vote());
+    if (this.ctx.everyOnline((p) => this.lies.has(p))) this.after(800, () => this.vote());
   }
 
   // ------------------------------------------------------------------- vote
@@ -306,10 +305,8 @@ class Bluff extends RoundGame<BluffTypes, BluffSettings> {
   }
 
   checkVotes() {
-    const online = this.ctx.onlineParticipants();
     // somebody whose own lie is the only other option cannot vote meaningfully – nobody is in that spot
-    if (online.length && online.every((p) => this.votes.has(p)))
-      this.after(900, () => this.reveal());
+    if (this.ctx.everyOnline((p) => this.votes.has(p))) this.after(900, () => this.reveal());
   }
 
   onAudience(pid: string, msg: BluffMsg) {
@@ -498,7 +495,7 @@ class Bluff extends RoundGame<BluffTypes, BluffSettings> {
   }
 
   onLeave() {
-    if (this.phase === 'write' && this.ctx.onlineParticipants().every((p) => this.lies.has(p)))
+    if (this.phase === 'write' && this.ctx.everyOnline((p) => this.lies.has(p)))
       this.after(800, () => this.vote());
     if (this.phase === 'vote') this.checkVotes();
   }

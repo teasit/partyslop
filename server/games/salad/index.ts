@@ -406,7 +406,7 @@ class Salad extends RoundGame<SaladTypes, SaladSettings> {
     this.ctx.stat(pid, 'sentences');
     if (!this.iceTodo(pid).length) this.ctx.hostEvent({ e: 'done', pid });
     this.broadcastWrite();
-    if (this.ctx.onlineParticipants().every((p) => !this.iceTodo(p).length))
+    if (this.ctx.everyOnline((p) => !this.iceTodo(p).length))
       this.after(900, () => this.startBuild());
   }
 
@@ -484,8 +484,7 @@ class Salad extends RoundGame<SaladTypes, SaladSettings> {
     this.ctx.stat(pid, 'answers');
     if (!this.todo(pid).length) this.ctx.hostEvent({ e: 'done', pid });
     this.broadcastBuild();
-    if (this.ctx.onlineParticipants().every((p) => !this.todo(p).length))
-      this.after(900, () => this.startVotes());
+    if (this.ctx.everyOnline((p) => !this.todo(p).length)) this.after(900, () => this.startVotes());
   }
 
   onPlayer(pid: string, msg: SaladMsg) {
@@ -742,12 +741,9 @@ class Salad extends RoundGame<SaladTypes, SaladSettings> {
   }
 
   onLeave() {
-    if (
-      this.phase === 'write' &&
-      this.ctx.onlineParticipants().every((p) => !this.iceTodo(p).length)
-    )
+    if (this.phase === 'write' && this.ctx.everyOnline((p) => !this.iceTodo(p).length))
       this.after(900, () => this.startBuild());
-    if (this.phase === 'build' && this.ctx.onlineParticipants().every((p) => !this.todo(p).length))
+    if (this.phase === 'build' && this.ctx.everyOnline((p) => !this.todo(p).length))
       this.after(900, () => this.startVotes());
     if (
       this.phase === 'vote' &&

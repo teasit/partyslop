@@ -6,6 +6,7 @@ import { landscapeOnly } from '/js/common/landscape.js';
 import type { BlastPlayerEvent, BlastPlayerView, BlastTypes, Kit } from '/shared/games/blast.js';
 import { itemCanvas } from './sprites.js';
 import type { PlayerApi } from '/js/common/api.js';
+import { fmtClock } from '/shared/clock.js';
 
 type Api = PlayerApi<BlastTypes>;
 type View = BlastPlayerView;
@@ -281,7 +282,7 @@ function play(root: HTMLElement, d: V<'play'>, api: Api) {
     count.classList.toggle('hidden', toGo <= 0);
     if (toGo > 0) count.textContent = String(Math.ceil(toGo / 1000));
     const left = Math.max(0, cur.endsAt - now);
-    clockText.textContent = `${Math.floor(left / 60000)}:${String(Math.ceil(left / 1000) % 60).padStart(2, '0')}`;
+    clockText.textContent = fmtClock(left);
     clock.classList.toggle('hot', now >= cur.suddenAt);
     const cLeft = Math.ceil((cur.curseUntil - now) / 1000);
     curse.classList.toggle('hidden', !cur.curse || cLeft <= 0 || !cur.alive);

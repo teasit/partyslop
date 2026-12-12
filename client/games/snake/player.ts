@@ -10,6 +10,7 @@ import {
   type SnakeTypes,
 } from '/shared/games/snake.js';
 import type { PlayerApi } from '/js/common/api.js';
+import { fmtClock } from '/shared/clock.js';
 
 type Api = PlayerApi<SnakeTypes>;
 type View = SnakePlayerView;
@@ -99,7 +100,7 @@ function play(root: HTMLElement, d: V<'play'>, api: Api) {
     count.classList.toggle('hidden', toGo <= 0);
     if (toGo > 0) count.textContent = String(Math.ceil(toGo / 1000));
     const left = Math.max(0, cur.endsAt - now);
-    clockText.textContent = `${Math.floor(left / 60000)}:${String(Math.ceil(left / 1000) % 60).padStart(2, '0')}`;
+    clockText.textContent = fmtClock(left);
     clock.classList.toggle('hot', left <= 10_000);
     const back = Math.ceil((backAt - Date.now()) / 1000);
     if (backAt && back > 0) {

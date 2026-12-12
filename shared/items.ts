@@ -4,8 +4,9 @@
  *
  * An item: { id, slot, name, art: { rows, colors }, …slot specific anchor, price, unlock }
  *   rows    pixel rows, one character per art pixel ('.' = transparent)
- *   colors  character → color; 'C' is always the player's color, 'D' a darker, 'E' a lighter shade
- *           of it. The client adds a light top edge and a dark bottom edge (unless `flat`).
+ *   colors  character → color; 'C' is the player's color, 'D' a darker, 'E' a lighter shade of it
+ *           (unless the item maps them to a color of its own, e.g. the party hat's cyan highlight).
+ *           The client adds a light top edge and a dark bottom edge (unless `flat`).
  *   price   gold to buy it (default ITEM_PRICE; 0 = free for everybody)
  *   unlock  null, or { achievement: '<game>:<id>' }: not for sale – the item is a reward for that
  *           achievement (hidden as "?" in the shop until then). See server/shop.ts.

@@ -198,8 +198,7 @@ class Geo extends RoundGame<GeoTypes, GeoSettings> {
     this.guesses.set(pid, { xy: [x, y], lat, lon, at: Date.now() - this.startedAt });
     this.ctx.hostEvent({ e: 'done', pid });
     this.broadcast();
-    if (this.ctx.onlineParticipants().every((p) => this.guesses.has(p)))
-      this.after(800, () => this.reveal());
+    if (this.ctx.everyOnline((p) => this.guesses.has(p))) this.after(800, () => this.reveal());
   }
 
   reveal() {
@@ -323,9 +322,7 @@ class Geo extends RoundGame<GeoTypes, GeoSettings> {
 
   onLeave() {
     if (this.phase === 'guess') {
-      const online = this.ctx.onlineParticipants();
-      if (online.length && online.every((p) => this.guesses.has(p)))
-        this.after(800, () => this.reveal());
+      if (this.ctx.everyOnline((p) => this.guesses.has(p))) this.after(800, () => this.reveal());
     }
   }
 }

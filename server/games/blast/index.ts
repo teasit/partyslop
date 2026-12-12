@@ -28,6 +28,7 @@ import {
 } from '../../../shared/games/blast.ts';
 import type { GameDef } from '../../types.ts';
 import type { Team } from '../../../shared/protocol.ts';
+import { RealtimeLoop } from '../../kit/loop.ts';
 
 const INTRO_MS = 15_000;
 /** after the last arena is decided, before the break */
@@ -56,8 +57,10 @@ class Blast extends RoundGame<BlastTypes, BlastSettings> {
   goAt = 0;
   endsAt = 0;
   suddenAt = 0;
-  stopTick: (() => void) | null = null;
-  lastStep = 0;
+  /** the simulation: TICK_MS steps while the round is played */
+  loop = new RealtimeLoop(this.ctx, TICK_MS, (dt, now) => this.step(dt, now), {
+    while: () => this.phase === 'play',
+  });
   tickN = 0;
   /** all arenas decided: waiting for the break */
   allOver = false;
@@ -190,8 +193,7 @@ class Blast extends RoundGame<BlastTypes, BlastSettings> {
     this.offlineSince.clear();
     this.phase = 'play';
     this.broadcast();
-    this.lastStep = now;
-    this.loop();
+    this.loop.start(now);
     const names = groups.map((g) => g.map((p) => this.pname(p)));
     this.ctx.moderate({
       kind: 'round',
@@ -202,16 +204,6 @@ class Blast extends RoundGame<BlastTypes, BlastSettings> {
           ? 'Das große Finale beginnt: die besten Bomber aus beiden Arenen in einer Arena.'
           : `Runde ${this.round} von ${this.s.rounds} beginnt${names.length > 1 ? ' in zwei Arenen gleichzeitig' : ''}.`,
       facts: { arenen: names },
-    });
-  }
-
-  loop() {
-    this.stopTick = this.ctx.timer(TICK_MS, () => {
-      const now = Date.now();
-      const dt = Math.min(0.1, Math.max(0, (now - this.lastStep) / 1000));
-      this.lastStep = now;
-      this.step(dt, now);
-      if (this.phase === 'play') this.loop();
     });
   }
 
@@ -323,8 +315,7 @@ class Blast extends RoundGame<BlastTypes, BlastSettings> {
   }
 
   endRound() {
-    this.stopTick?.();
-    this.stopTick = null;
+    this.loop.stop();
     this.phase = 'break';
     const two = this.arenas.length > 1;
     const final = this.round === this.finalRound;
@@ -583,7 +574,7 @@ class Blast extends RoundGame<BlastTypes, BlastSettings> {
 
   override dispose() {
     super.dispose();
-    this.stopTick?.();
+    this.loop.stop();
   }
 }
 

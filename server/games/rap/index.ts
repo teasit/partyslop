@@ -412,7 +412,7 @@ class Rap extends RoundGame<RapTypes, RapSettings> {
     bt.wordBy[tg.t][i] = pid;
     if (!this.wordsLeft(pid).length) this.ctx.hostEvent({ e: 'done', pid });
     this.broadcastWords();
-    if (this.ctx.onlineParticipants().every((p) => !this.wordsLeft(p).length))
+    if (this.ctx.everyOnline((p) => !this.wordsLeft(p).length))
       this.after(700, () => this.startWrite());
   }
 
@@ -500,7 +500,7 @@ class Rap extends RoundGame<RapTypes, RapSettings> {
     this.ctx.stat(pid, 'bars');
     if (!this.barsLeft(pid).length) this.ctx.hostEvent({ e: 'done', pid });
     this.broadcastWrite();
-    if (this.ctx.onlineParticipants().every((p) => !this.barsLeft(p).length))
+    if (this.ctx.everyOnline((p) => !this.barsLeft(p).length))
       this.after(700, () => this.startBattles());
   }
 
@@ -878,15 +878,9 @@ class Rap extends RoundGame<RapTypes, RapSettings> {
   }
 
   onLeave() {
-    if (
-      this.phase === 'words' &&
-      this.ctx.onlineParticipants().every((p) => !this.wordsLeft(p).length)
-    )
+    if (this.phase === 'words' && this.ctx.everyOnline((p) => !this.wordsLeft(p).length))
       this.after(700, () => this.startWrite());
-    if (
-      this.phase === 'write' &&
-      this.ctx.onlineParticipants().every((p) => !this.barsLeft(p).length)
-    )
+    if (this.phase === 'write' && this.ctx.everyOnline((p) => !this.barsLeft(p).length))
       this.after(700, () => this.startBattles());
     if (
       this.phase === 'vote' &&

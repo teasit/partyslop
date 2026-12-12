@@ -250,6 +250,11 @@ export interface GameCtx<G = {}> {
   participants(): string[];
   isOnline(pid: string): boolean;
   onlineParticipants(): string[];
+  /**
+   * Everybody online is done (answered, voted …) – false while nobody is online: a lobby whose
+   * phones all dropped at once (Wi-Fi) must not skip the phase they are about to come back to.
+   */
+  everyOnline(done: (pid: string) => boolean): boolean;
   profile(pid: string): PublicProfile | null;
   /** Set the current TV view (re-sent on reconnect). */
   host(data: GamePart<G, 'host'>): void;

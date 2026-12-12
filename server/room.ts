@@ -1376,6 +1376,10 @@ export class Room {
       participants: () => [...room.participants],
       isOnline: (pid) => room.isOnline(pid),
       onlineParticipants: () => [...room.participants].filter((pid) => room.isOnline(pid)),
+      everyOnline: (done) => {
+        const online = [...room.participants].filter((pid) => room.isOnline(pid));
+        return online.length > 0 && online.every(done);
+      },
       profile: (pid) => {
         const p = store.profile(pid);
         return p ? room.publicProfile(p) : null;
