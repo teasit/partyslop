@@ -840,6 +840,18 @@ body.focus .emote-pop img {
 .music-pop-track > div {
   min-width: 0;
 }
+.music-pop-text {
+  flex: 1;
+}
+/* ⏮ ⏭ next to the track name */
+.music-pop-skip {
+  display: flex;
+  gap: var(--px);
+  flex-shrink: 0;
+}
+.music-pop-skip .btn.icon {
+  min-width: 0;
+}
 .music-pop-label {
   font-family: var(--title);
   font-size: 0.5rem;

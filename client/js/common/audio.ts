@@ -1,6 +1,7 @@
 /**
  * Tiny procedural chiptune engine (WebAudio). No audio files – everything is synthesized
- * with pulse/triangle oscillators and noise, NES style.
+ * with pulse/triangle oscillators and noise, NES style (the techno tracks add filtered saws and a
+ * distorted kick).
  */
 const midi = (m: number) => 440 * 2 ** ((m - 69) / 12);
 
@@ -11,6 +12,8 @@ export interface Song {
   bpm(intensity: number): number;
   /** a: the engine, s: step number, t: start time, i: intensity, d: length of a 16th */
   step(a: Chip, s: number, t: number, i: number, d: number): void;
+  /** its length in bars when a playlist rotates (instead of the playlist's bars) */
+  bars?: number;
 }
 
 interface Chord {
@@ -825,10 +828,529 @@ const spotlight = suspense({
   motifAt: 0.55,
 });
 
+// ------------------------------------------------------------------ techno (rave)
+// Club techno for the action games (and the lobby): a distorted four-on-the-floor kick, a rolling,
+// off-beat, acid or reese bass (or an industrial rumble after every kick), a riff of stabs, an
+// acid line, plucks, sirens or a hoover, and a lead in the drop. Every track runs 64 bars:
+//   0–7 intro (kick, hats, bass) · 8–27 groove (clap, open hats, the riff's filter opens)
+//   28–31 breakdown and build-up (pad, riser, snare roll, no kick) · 32–55 drop (lead, ride)
+//   56–63 outro – then the playlist moves on.
+// Intensity adds layers: 16th hats from 0.5, the lead in the whole drop from 0.6, and from 0.85
+// the kick never stops (no breakdown) and the lead comes in at bar 16. The tempo climbs a little.
+
+interface TechnoOptions {
+  bpm: number;
+  /** bass bars: 16 steps each, midi notes, 0 = rest (reese notes are held until the next one) */
+  bass?: number[][];
+  bassSound?: 'roll' | 'hard' | 'acid' | 'reese';
+  /** a distorted low note (midi) after every kick: the industrial rumble */
+  rumble?: number;
+  /** riff bars (16 steps, 0 = rest); hoover and siren notes are held until the next one */
+  riff: number[][];
+  riffSound: 'stab' | 'acid' | 'hoover' | 'pluck' | 'siren';
+  /** the chord a stab plays on each riff note (semitones), default a minor triad */
+  stab?: number[];
+  /** lead bars of the drop (notes are held until the next one) */
+  lead?: number[][];
+  leadSound?: 'saw' | 'square' | 'hoover';
+  /** the chord of the breakdown pad */
+  pad: number[];
+  /** transposition per bar in semitones, cycling: moves bass, riff, lead and pad together */
+  prog?: number[];
+  /** steps of a metallic hit (from bar 16 on) */
+  perc?: number[];
+}
+
+const TECHNO_BARS = 64;
+
+/** The rave hoover: three detuned saws swooping up into the note. */
+function hoover(a: Chip, freq: number, t: number, dur: number, open: number, bus: AudioNode) {
+  a.synth({
+    freq,
+    from: freq * 0.75,
+    glide: 0.12,
+    t,
+    dur,
+    detune: 28,
+    voices: 3,
+    cutoff: 900 + 3600 * open,
+    q: 2,
+    vol: 0.1,
+    attack: 0.015,
+    bus,
+  });
+}
+
+function techno({
+  bpm,
+  bass,
+  bassSound = 'roll',
+  rumble,
+  riff,
+  riffSound,
+  stab = [0, 3, 7],
+  lead,
+  leadSound = 'saw',
+  pad,
+  prog = [0],
+  perc = [],
+}: TechnoOptions): Song {
+  return {
+    bars: TECHNO_BARS,
+    bpm: (i) => bpm + 10 * i * i,
+    step(a, s, t, i, d) {
+      const bus = a.musicBus;
+      const bar = Math.floor(s / 16) % TECHNO_BARS;
+      const st = s % 16;
+      const tr = prog[bar % prog.length];
+      const hot = i >= 0.85;
+      const brk = bar >= 28 && bar < 32;
+      // the kick and the bass pause in the breakdown – not at the top, then the kick goes on
+      const quiet = brk && !hot;
+      // the last beat before the drop: silence
+      const gap = quiet && bar === 31 && st >= 12;
+      const drop = bar >= 32 && bar < 56;
+      const hats16 = drop || i >= 0.5;
+      // how far the riff's filter is open: it opens over the groove and again in the build-up
+      const open =
+        bar < 16
+          ? 0.25 + (0.75 * Math.max(0, bar - 8 + st / 16)) / 8
+          : brk
+            ? 0.1 + (0.9 * ((bar - 28) * 16 + st)) / 64
+            : bar >= 60
+              ? 0.6
+              : 1;
+      // acid: a slow sweep over 16 bars, accents on the off-beats
+      const wob = 0.5 - 0.5 * Math.cos(((s % 256) / 256) * Math.PI * 2);
+      const accent = st % 4 === 2 || st % 8 === 7 ? 1 : 0.7;
+
+      // kick, and the rumble after it
+      if (!quiet && st % 4 === 0) a.punch(t, 0.5);
+      if (rumble && !quiet && st % 4)
+        a.synth({
+          freq: midi(rumble + tr),
+          t,
+          dur: d * 0.95,
+          wave: 'triangle',
+          cutoff: 320,
+          vol: [0, 0.18, 0.13, 0.09][st % 4],
+          bus: a.driveBus,
+        });
+
+      // bass
+      const bb = bass?.[bar % bass.length];
+      const bn = bb && !quiet ? bb[st] : 0;
+      if (bb && bn) {
+        const freq = midi(bn + tr);
+        if (bassSound === 'roll')
+          a.synth({ freq, t, dur: d * 0.85, cutoff: 1100, cutoffEnd: 180, q: 4, vol: 0.24, bus });
+        else if (bassSound === 'hard')
+          a.synth({
+            freq,
+            from: freq * 2,
+            glide: 0.03,
+            t,
+            dur: d * 1.8,
+            detune: 12,
+            cutoff: 2600,
+            cutoffEnd: 260,
+            q: 6,
+            vol: 0.23,
+            bus,
+          });
+        else if (bassSound === 'acid')
+          a.synth({
+            freq,
+            t,
+            dur: d * 0.9,
+            cutoff: 250 + 2600 * accent * Math.max(wob, drop ? 0.7 : 0.2),
+            cutoffEnd: 200,
+            q: 14,
+            vol: 0.15,
+            bus,
+          });
+        else
+          a.synth({
+            freq,
+            t,
+            dur: d * holdSteps(bb, st) * 0.95,
+            detune: 22,
+            cutoff: 700,
+            q: 2,
+            vol: 0.23,
+            bus,
+          });
+      }
+
+      // riff
+      const rb = riff[bar % riff.length];
+      const rn = bar >= 8 && !gap ? rb[st] : 0;
+      if (rn) {
+        const freq = midi(rn + tr);
+        const hold = d * holdSteps(rb, st) * 0.95;
+        if (riffSound === 'stab')
+          for (const c of stab)
+            a.synth({
+              freq: midi(rn + tr + c),
+              t,
+              dur: d * 1.5,
+              detune: 9,
+              cutoff: 500 + 4500 * open,
+              cutoffEnd: 350 + 1500 * open,
+              q: 5,
+              vol: 0.075,
+              bus,
+            });
+        else if (riffSound === 'acid')
+          a.synth({
+            freq,
+            t,
+            dur: d * 0.9,
+            cutoff: 300 + 3200 * open * accent * Math.max(wob, 0.4),
+            cutoffEnd: 220,
+            q: 15,
+            vol: 0.13,
+            bus,
+          });
+        else if (riffSound === 'hoover') hoover(a, freq, t, hold, open, bus);
+        else if (riffSound === 'pluck')
+          a.synth({
+            freq,
+            t,
+            dur: d * 1.3,
+            wave: a.pulse25,
+            cutoff: 600 + 5000 * open,
+            cutoffEnd: 500,
+            q: 7,
+            vol: 0.1,
+            bus,
+          });
+        // siren: swoops up an octave into the note
+        else
+          a.synth({
+            freq,
+            from: freq / 2,
+            glide: d * 2,
+            t,
+            dur: hold,
+            wave: 'square',
+            detune: 8,
+            cutoff: 1200 + 3000 * open,
+            q: 3,
+            vol: 0.07,
+            bus,
+          });
+      }
+
+      // lead: in the second half of the drop – earlier when it gets hot
+      const lb = lead?.[bar % lead.length];
+      const leadOn =
+        !gap && bar < 56 && (bar >= 40 || (i >= 0.6 && bar >= 32) || (hot && bar >= 16));
+      const ln = lb && leadOn ? lb[st] : 0;
+      if (lb && ln) {
+        const freq = midi(ln + tr);
+        const dur = d * holdSteps(lb, st) * 0.92;
+        if (leadSound === 'saw')
+          a.synth({
+            freq,
+            t,
+            dur,
+            detune: 16,
+            cutoff: 5000,
+            cutoffEnd: 2200,
+            q: 1,
+            vol: 0.08,
+            attack: 0.01,
+            bus,
+          });
+        else if (leadSound === 'square')
+          a.tone({ freq, t, dur, wave: a.pulse25, vol: 0.075, bus, vibrato: true });
+        else hoover(a, freq, t, dur, 1, bus);
+      }
+
+      // drums: off-beat open hats from bar 4, closed hats in between (16ths in the drop)
+      const openHat = bar >= 4 && !quiet && st % 4 === 2;
+      if (openHat) a.noise({ t, dur: 0.3, vol: 0.1, hp: 6000, bus });
+      if (!quiet && !openHat && (hats16 || (bar < 4 ? st % 4 === 2 : st % 2 === 1)))
+        a.noise({ t, dur: 0.06, vol: st % 2 ? 0.05 : 0.065, hp: 7000, bus });
+      if (bar >= 4 && !quiet && (st === 4 || st === 12)) {
+        // clap: a few hands at once, then the room
+        for (const x of [0, 0.011, 0.022])
+          a.noise({ t: t + x, dur: 0.012, vol: 0.15, hp: 1100, bus });
+        a.noise({ t: t + 0.03, dur: 0.16, vol: 0.17, hp: 1300, bus });
+      }
+      if ((drop || hot) && st % 4 === 0) a.noise({ t, dur: 0.3, vol: 0.04, hp: 5000, bus });
+      if (bar >= 16 && !quiet && perc.includes(st)) {
+        a.tone({ freq: 1220, t, dur: 0.05, wave: a.pulse12, vol: 0.06, bus });
+        a.tone({ freq: 1790, t, dur: 0.04, wave: a.pulse12, vol: 0.04, bus });
+      }
+      if (st === 0 && bar % 16 === 0) a.noise({ t, dur: 1.6, vol: 0.09, hp: 3500, bus });
+
+      // breakdown: a pad swells, a riser climbs, the snare rolls into the drop
+      if (brk && st === 0 && bar % 2 === 0)
+        for (const n of pad)
+          a.synth({
+            freq: midi(n + tr),
+            t,
+            dur: d * 32,
+            attack: d * 6,
+            detune: 14,
+            cutoff: 600 + 900 * (bar - 28),
+            cutoffEnd: 1500 + 1500 * (bar - 28),
+            q: 2,
+            vol: 0.07,
+            bus,
+          });
+      if (brk && st % 4 === 0 && !gap) {
+        const p0 = ((bar - 28) * 16 + st) / 64;
+        const p1 = p0 + 4 / 64;
+        a.riser({
+          t,
+          dur: d * 4,
+          from: 250 * 40 ** p0,
+          to: 250 * 40 ** p1,
+          vol: 0.01 + 0.14 * p0 * p0,
+          volEnd: 0.01 + 0.14 * p1 * p1,
+          bus,
+        });
+      }
+      if (bar >= 30 && bar < 32 && !gap && (bar === 31 || st % 2 === 0)) {
+        const p = ((bar - 30) * 16 + st) / 32;
+        a.noise({ t, dur: 0.07, vol: 0.05 + 0.15 * p, hp: 1400, bus });
+      }
+    },
+  };
+}
+
+// A minor, rolling bass, dark stabs moving A – C – G
+const bassBunker = techno({
+  bpm: 132,
+  bass: [[0, 33, 33, 33, 0, 33, 33, 33, 0, 33, 33, 33, 0, 33, 45, 33]],
+  riff: [
+    [57, 0, 0, 57, 0, 0, 57, 0, 0, 0, 57, 0, 0, 57, 0, 0],
+    [57, 0, 0, 57, 0, 0, 57, 0, 0, 0, 60, 0, 0, 0, 59, 0],
+  ],
+  riffSound: 'stab',
+  lead: [
+    [69, 0, 0, 0, 0, 0, 72, 0, 71, 0, 0, 0, 67, 0, 0, 0],
+    [69, 0, 0, 0, 0, 0, 0, 0, 64, 0, 0, 0, 0, 0, 0, 0],
+    [69, 0, 0, 0, 0, 0, 72, 0, 74, 0, 0, 0, 76, 0, 0, 0],
+    [74, 0, 0, 0, 72, 0, 0, 0, 71, 0, 0, 0, 67, 0, 0, 0],
+  ],
+  pad: [57, 60, 64],
+  prog: [0, 0, 0, 0, 3, 3, -2, -2],
+  perc: [3, 11],
+});
+
+// E minor acid: the 303 line is the bass, a sweep over 16 bars
+const acidRain = techno({
+  bpm: 136,
+  bass: [
+    [40, 40, 52, 40, 0, 40, 50, 40, 40, 0, 52, 43, 40, 47, 40, 52],
+    [40, 40, 52, 40, 0, 40, 55, 40, 40, 0, 52, 43, 45, 43, 40, 38],
+  ],
+  bassSound: 'acid',
+  riff: [
+    [0, 0, 64, 0, 0, 0, 0, 0, 0, 0, 64, 0, 0, 0, 0, 0],
+    [0, 0, 64, 0, 0, 0, 0, 0, 0, 0, 62, 0, 0, 0, 0, 0],
+  ],
+  riffSound: 'stab',
+  stab: [0, 7, 12],
+  lead: [
+    [76, 0, 0, 0, 79, 0, 0, 0, 78, 0, 76, 0, 74, 0, 71, 0],
+    [76, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [72, 0, 0, 0, 74, 0, 0, 0, 76, 0, 0, 0, 79, 0, 0, 0],
+    [78, 0, 0, 0, 0, 0, 74, 0, 71, 0, 0, 0, 0, 0, 0, 0],
+  ],
+  leadSound: 'square',
+  pad: [52, 55, 59],
+  perc: [6, 14],
+});
+
+// F# minor hard bass: bouncing off-beat bass, a pluck melody, hoovers in the drop
+const plattenbau = techno({
+  bpm: 146,
+  bass: [
+    [0, 0, 42, 0, 0, 0, 42, 0, 0, 0, 42, 0, 0, 0, 42, 0],
+    [0, 0, 42, 0, 0, 0, 42, 0, 0, 0, 42, 0, 0, 0, 45, 0],
+    [0, 0, 38, 0, 0, 0, 38, 0, 0, 0, 38, 0, 0, 0, 38, 0],
+    [0, 0, 40, 0, 0, 0, 40, 0, 0, 0, 40, 0, 0, 0, 44, 0],
+  ],
+  bassSound: 'hard',
+  riff: [
+    [66, 0, 0, 69, 0, 0, 73, 0, 0, 69, 0, 0, 66, 0, 69, 0],
+    [66, 0, 0, 69, 0, 0, 73, 0, 0, 76, 0, 0, 73, 0, 69, 0],
+    [62, 0, 0, 66, 0, 0, 69, 0, 0, 66, 0, 0, 62, 0, 66, 0],
+    [64, 0, 0, 68, 0, 0, 71, 0, 0, 68, 0, 0, 64, 0, 68, 0],
+  ],
+  riffSound: 'pluck',
+  lead: [
+    [78, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 76, 0, 0, 0],
+    [73, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [74, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 73, 0, 0, 0],
+    [71, 0, 0, 0, 0, 0, 0, 0, 68, 0, 0, 0, 0, 0, 0, 0],
+  ],
+  leadSound: 'hoover',
+  pad: [54, 57, 61],
+  perc: [7, 15],
+});
+
+// D minor industrial: rumble after every kick, tritone stabs
+const leadRain = techno({
+  bpm: 138,
+  rumble: 38,
+  riff: [
+    [62, 0, 0, 0, 0, 0, 62, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [0, 0, 0, 0, 0, 0, 0, 0, 62, 0, 0, 62, 0, 0, 0, 0],
+  ],
+  riffSound: 'stab',
+  stab: [0, 6, 12],
+  lead: [
+    [74, 0, 0, 74, 0, 0, 72, 0, 0, 0, 69, 0, 0, 0, 0, 0],
+    [74, 0, 0, 74, 0, 0, 77, 0, 0, 0, 76, 0, 0, 0, 0, 0],
+    [74, 0, 0, 74, 0, 0, 72, 0, 0, 0, 69, 0, 0, 0, 67, 0],
+    [69, 0, 0, 0, 0, 0, 0, 0, 73, 0, 0, 0, 0, 0, 0, 0],
+  ],
+  pad: [50, 53, 57],
+  perc: [3, 11],
+});
+
+// G minor: a 16th pluck arpeggio through G – Eb – C – D
+const strobe = techno({
+  bpm: 130,
+  bass: [[0, 0, 43, 43, 0, 0, 43, 43, 0, 0, 43, 43, 0, 0, 43, 46]],
+  riff: [[67, 70, 74, 70, 67, 70, 74, 79, 67, 70, 74, 70, 67, 70, 74, 77]],
+  riffSound: 'pluck',
+  lead: [
+    [79, 0, 0, 0, 0, 0, 77, 0, 0, 0, 74, 0, 0, 0, 0, 0],
+    [72, 0, 0, 0, 0, 0, 74, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+  ],
+  leadSound: 'square',
+  pad: [55, 58, 62],
+  prog: [0, 0, -4, -4, -7, -7, -5, -5],
+});
+
+// C minor alarm: sirens and a bouncing off-beat bass, C – Ab – Bb
+const codeRed = techno({
+  bpm: 140,
+  bass: [[0, 0, 36, 0, 0, 0, 36, 0, 0, 0, 36, 0, 0, 0, 36, 39]],
+  bassSound: 'hard',
+  riff: [
+    [72, 0, 0, 0, 0, 0, 0, 0, 72, 0, 0, 0, 0, 0, 0, 0],
+    [75, 0, 0, 0, 0, 0, 0, 0, 74, 0, 0, 0, 0, 0, 0, 0],
+  ],
+  riffSound: 'siren',
+  lead: [
+    [72, 0, 0, 72, 0, 0, 70, 0, 0, 0, 67, 0, 0, 0, 0, 0],
+    [68, 0, 0, 0, 0, 0, 67, 0, 0, 0, 63, 0, 0, 0, 0, 0],
+    [72, 0, 0, 72, 0, 0, 75, 0, 0, 0, 74, 0, 0, 0, 72, 0],
+    [71, 0, 0, 0, 0, 0, 0, 0, 67, 0, 0, 0, 0, 0, 0, 0],
+  ],
+  pad: [60, 63, 67],
+  prog: [0, 0, 0, 0, -4, -4, -2, -2],
+  perc: [3, 11],
+});
+
+// B minor, hypnotic: rumble, dub chords on the off-beats, a slow hoover
+const fogMachine = techno({
+  bpm: 128,
+  rumble: 35,
+  riff: [
+    [0, 0, 0, 59, 0, 0, 0, 0, 0, 0, 59, 0, 0, 0, 0, 0],
+    [0, 0, 0, 59, 0, 0, 0, 0, 0, 0, 59, 0, 0, 0, 59, 0],
+  ],
+  riffSound: 'stab',
+  stab: [0, 3, 7, 10],
+  lead: [
+    [71, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [74, 0, 0, 0, 0, 0, 0, 0, 73, 0, 0, 0, 0, 0, 0, 0],
+    [71, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [69, 0, 0, 0, 0, 0, 0, 0, 66, 0, 0, 0, 0, 0, 0, 0],
+  ],
+  leadSound: 'hoover',
+  pad: [59, 62, 66, 69],
+  prog: [0, 0, 0, 0, -2, -2, -2, -2],
+  perc: [6, 14],
+});
+
+// C# minor rave: reese bass, a hoover riff, a saw lead
+const blackout = techno({
+  bpm: 142,
+  bass: [
+    [37, 0, 0, 0, 0, 0, 0, 0, 37, 0, 0, 0, 0, 0, 40, 0],
+    [36, 0, 0, 0, 0, 0, 0, 0, 36, 0, 0, 0, 0, 0, 32, 0],
+  ],
+  bassSound: 'reese',
+  riff: [
+    [61, 0, 0, 0, 0, 0, 0, 64, 0, 0, 0, 0, 63, 0, 0, 0],
+    [61, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 56, 0, 59, 0],
+  ],
+  riffSound: 'hoover',
+  lead: [
+    [73, 0, 73, 0, 76, 0, 73, 0, 80, 0, 78, 0, 76, 0, 75, 0],
+    [73, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0],
+    [73, 0, 73, 0, 76, 0, 73, 0, 80, 0, 81, 0, 80, 0, 78, 0],
+    [76, 0, 0, 0, 75, 0, 0, 0, 71, 0, 0, 0, 0, 0, 0, 0],
+  ],
+  pad: [61, 64, 68],
+  perc: [3, 11],
+});
+
+// F minor: a rolling bass under an acid riff
+const afterHours = techno({
+  bpm: 134,
+  bass: [[0, 41, 41, 41, 0, 41, 41, 41, 0, 41, 41, 41, 0, 41, 44, 41]],
+  riff: [
+    [53, 53, 65, 53, 0, 53, 63, 0, 53, 0, 60, 53, 0, 65, 53, 56],
+    [53, 53, 65, 53, 0, 53, 63, 0, 51, 0, 58, 51, 0, 63, 51, 55],
+  ],
+  riffSound: 'acid',
+  lead: [
+    [77, 0, 0, 0, 0, 0, 80, 0, 0, 0, 79, 0, 0, 0, 75, 0],
+    [77, 0, 0, 0, 0, 0, 0, 0, 72, 0, 0, 0, 0, 0, 0, 0],
+  ],
+  leadSound: 'square',
+  pad: [53, 56, 60],
+  perc: [7, 15],
+});
+
+// Bb minor hard techno: fast, rumble, power stabs, hoovers
+const crosshair = techno({
+  bpm: 148,
+  rumble: 34,
+  riff: [
+    [58, 0, 0, 58, 0, 0, 58, 0, 0, 58, 0, 0, 58, 0, 61, 0],
+    [58, 0, 0, 58, 0, 0, 58, 0, 0, 58, 0, 0, 56, 0, 53, 0],
+  ],
+  riffSound: 'stab',
+  stab: [0, 7, 12],
+  lead: [
+    [70, 0, 0, 0, 0, 0, 0, 0, 73, 0, 0, 0, 0, 0, 0, 0],
+    [72, 0, 0, 0, 0, 0, 0, 0, 68, 0, 0, 0, 0, 0, 0, 0],
+  ],
+  leadSound: 'hoover',
+  pad: [58, 61, 65],
+  perc: [3, 7, 11, 15],
+});
+
+const RAVE = [
+  'bassBunker',
+  'acidRain',
+  'plattenbau',
+  'leadRain',
+  'strobe',
+  'codeRed',
+  'fogMachine',
+  'blackout',
+  'afterHours',
+  'crosshair',
+];
+
 /**
  * Playlists: playMusic(name) shuffles through the tracks and switches every `bars` bars.
  * menu = lobby rotation, thinking = calm background while players answer,
- * stakes = poker (one track per hand), countdown = a quiz question (one track per question).
+ * stakes = poker (one track per hand), countdown = a quiz question (one track per question),
+ * rave = techno for the action games (Bombenstimmung, Hordenalarm, Schlangengrube, Panzerschlacht).
  * The rotation goes on where it stopped: playing a playlist again (the next round) starts its
  * next track.
  */
@@ -839,7 +1361,7 @@ export interface Playlist {
 }
 
 export const PLAYLISTS: Record<string, Playlist> = {
-  menu: { tracks: ['lobby', 'sunny', 'groove', 'chase', 'dreamy', 'boogie'], bars: 40 },
+  menu: { tracks: ['lobby', 'sunny', 'groove', 'chase', 'dreamy', 'boogie', ...RAVE], bars: 40 },
   thinking: { tracks: ['think', 'ponder', 'tiptoe'], bars: 24 },
   stakes: {
     tracks: ['hotSeat', 'lastCard', 'straightFace', 'theVault', 'allOrNothing', 'nightShift'],
@@ -849,6 +1371,7 @@ export const PLAYLISTS: Record<string, Playlist> = {
     tracks: ['tension', 'clockTicking', 'finalQuestion', 'knifeEdge', 'spotlight'],
     bars: 0,
   },
+  rave: { tracks: RAVE, bars: TECHNO_BARS },
 };
 
 export const SONGS: Record<string, Song> = {
@@ -876,11 +1399,26 @@ export const SONGS: Record<string, Song> = {
   finalQuestion,
   knifeEdge,
   spotlight,
+  bassBunker,
+  acidRain,
+  plattenbau,
+  leadRain,
+  strobe,
+  codeRed,
+  fogMachine,
+  blackout,
+  afterHours,
+  crosshair,
 };
 
 // ---------------------------------------------------------------- engine
 
 const MUSIC_VOL = 0.55;
+/** how hard the drive bus clips, and its level after the clipper */
+const DRIVE = 3;
+const DRIVE_OUT = 0.5;
+/** tracks remembered per playlist for skipping back */
+const HISTORY = 20;
 /** speech of the AI moderator (straight to the speakers, not through the master bus) */
 const VOICE_VOL = 1;
 const SFX_VOL = 0.9;
@@ -909,6 +1447,46 @@ export interface NoiseOptions {
   bus?: AudioNode | null;
 }
 
+/** A synth voice: oscillators through a resonant lowpass (acid lines, stabs, hoovers, bass). */
+export interface SynthOptions {
+  freq: number;
+  t: number;
+  dur: number;
+  /** default sawtooth */
+  wave?: Wave;
+  vol?: number;
+  bus?: AudioNode | null;
+  /** fade-in time in seconds, default a click-free 4 ms */
+  attack?: number;
+  /** lowpass cutoff at the start of the note (Hz) */
+  cutoff?: number;
+  /** the cutoff glides to this by the end of the note (the filter envelope) */
+  cutoffEnd?: number;
+  /** filter resonance (high = acid squelch) */
+  q?: number;
+  /** two (or `voices`) oscillators detuned by ± this many cents: fat saws */
+  detune?: number;
+  voices?: 2 | 3;
+  /** the pitch starts here and glides to freq within `glide` seconds (hoover swoop, bounce) */
+  from?: number;
+  glide?: number;
+  /** the pitch glides to this over the whole note (sirens) */
+  slide?: number;
+}
+
+/** A filtered noise sweep (the riser of a build-up), played in pieces of a beat or so. */
+export interface RiserOptions {
+  t: number;
+  dur: number;
+  /** filter frequency at the start and the end (Hz) */
+  from: number;
+  to: number;
+  /** volume at the start and the end */
+  vol: number;
+  volEnd: number;
+  bus?: AudioNode | null;
+}
+
 /** The music that is playing: a song, or a playlist moving through its tracks. */
 interface Music {
   name: string;
@@ -928,7 +1506,16 @@ export class Chip {
   ctx: AudioContext | null = null;
   // the nodes below exist once unlock() created the context (every method checks ctx first)
   master!: GainNode;
+  /** all music goes through it: volume, mute, ducking and fades */
+  musicGain!: GainNode;
+  /**
+   * Where the songs play their notes. One per track (see cutTrack): a skipped track is cut off at
+   * once instead of its long notes ringing on into the next one.
+   */
   musicBus!: GainNode;
+  /** the same through a distortion: the kick and rumble of the techno tracks */
+  driveBus!: AudioNode;
+  private driveCurve!: Float32Array<ArrayBuffer>;
   sfxBus!: GainNode;
   pulse25!: PeriodicWave;
   pulse12!: PeriodicWave;
@@ -949,8 +1536,11 @@ export class Chip {
   externalTrack: string | null = null;
   /** the music to play as soon as audio is unlocked */
   wanted: string | null = null;
-  /** playlist → the tracks still to come in this round of the shuffle, and the last one played */
-  private rotation = new Map<string, { queue: string[]; last?: string }>();
+  /**
+   * playlist → the tracks still to come in this round of the shuffle, the last one played and the
+   * ones before it (for skipping back)
+   */
+  private rotation = new Map<string, { queue: string[]; last?: string; history: string[] }>();
   intensity = 0;
   lastPop = 0;
 
@@ -1029,9 +1619,14 @@ export class Chip {
       lp.type = 'lowpass';
       lp.frequency.value = 9000;
       this.master.connect(lp).connect(comp).connect(c.destination);
-      this.musicBus = c.createGain();
-      this.musicBus.gain.value = this.musicVol;
-      this.musicBus.connect(this.master);
+      this.musicGain = c.createGain();
+      this.musicGain.gain.value = this.musicVol;
+      this.musicGain.connect(this.master);
+      // a soft clipper: turns the sine kick into a hard, grainy one that small speakers still play
+      this.driveCurve = new Float32Array(1024);
+      for (let i = 0; i < 1024; i++)
+        this.driveCurve[i] = Math.tanh(((i / 1023) * 2 - 1) * DRIVE) / Math.tanh(DRIVE);
+      this.newTrackBus();
       this.sfxBus = c.createGain();
       this.sfxBus.gain.value = this.sfxMuted ? 0 : SFX_VOL;
       this.sfxBus.connect(this.master);
@@ -1070,8 +1665,8 @@ export class Chip {
   private applyMusicVol() {
     for (const fn of this.volumeListeners) fn();
     if (!this.ctx) return;
-    this.musicBus.gain.cancelScheduledValues(this.ctx.currentTime);
-    this.musicBus.gain.setTargetAtTime(this.musicVol, this.ctx.currentTime, 0.05);
+    this.musicGain.gain.cancelScheduledValues(this.ctx.currentTime);
+    this.musicGain.gain.setTargetAtTime(this.musicVol, this.ctx.currentTime, 0.05);
   }
 
   makePulse(duty: number): PeriodicWave {
@@ -1145,6 +1740,98 @@ export class Chip {
     this.tone({ freq: 150, slide: 40, t, dur: 0.12, wave: 'triangle', vol, bus: this.musicBus });
   }
 
+  /** The techno kick: a sine with a fast pitch drop through the drive, plus a click on top. */
+  punch(t: number, vol = 0.5, tail = 0.3) {
+    const c = this.ctx;
+    if (!c) return;
+    const o = c.createOscillator();
+    const g = c.createGain();
+    o.type = 'sine';
+    o.frequency.setValueAtTime(200, t);
+    o.frequency.exponentialRampToValueAtTime(55, t + 0.06);
+    o.frequency.exponentialRampToValueAtTime(42, t + tail);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.003);
+    g.gain.setValueAtTime(vol, t + 0.05);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + tail);
+    o.connect(g).connect(this.driveBus);
+    o.start(t);
+    o.stop(t + tail + 0.05);
+    this.noise({ t, dur: 0.012, vol: vol * 0.3, hp: 3000, bus: this.musicBus });
+  }
+
+  synth({
+    freq,
+    t,
+    dur,
+    wave = 'sawtooth',
+    vol = 0.1,
+    bus = null,
+    attack = 0.004,
+    cutoff = 2000,
+    cutoffEnd,
+    q = 1,
+    detune = 0,
+    voices = 2,
+    from,
+    glide = 0.04,
+    slide,
+  }: SynthOptions) {
+    const c = this.ctx;
+    if (!c) return;
+    const f = c.createBiquadFilter();
+    f.type = 'lowpass';
+    f.Q.value = q;
+    f.frequency.setValueAtTime(cutoff, t);
+    if (cutoffEnd && cutoffEnd !== cutoff)
+      f.frequency.exponentialRampToValueAtTime(cutoffEnd, t + dur);
+    const g = c.createGain();
+    const spread = !detune ? [0] : voices === 3 ? [-detune, 0, detune] : [-detune, detune];
+    // detuned voices add up: keep the level of one
+    const v = vol / Math.sqrt(spread.length);
+    g.gain.setValueAtTime(0.0001, t);
+    const top = Math.min(attack, dur * 0.5);
+    g.gain.linearRampToValueAtTime(v, t + top);
+    g.gain.setValueAtTime(v, t + Math.max(top, dur * 0.6));
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    f.connect(g).connect(bus || this.sfxBus);
+    for (const cents of spread) {
+      const o = c.createOscillator();
+      if (wave instanceof PeriodicWave) o.setPeriodicWave(wave);
+      else o.type = wave;
+      o.detune.value = cents;
+      o.frequency.setValueAtTime(from ?? freq, t);
+      if (from) o.frequency.exponentialRampToValueAtTime(freq, t + Math.min(glide, dur));
+      if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
+      o.connect(f);
+      o.start(t);
+      o.stop(t + dur + 0.05);
+    }
+  }
+
+  riser({ t, dur, from, to, vol, volEnd, bus = null }: RiserOptions) {
+    const c = this.ctx;
+    if (!c) return;
+    const src = c.createBufferSource();
+    src.buffer = this.noiseBuf;
+    src.loop = true;
+    const f = c.createBiquadFilter();
+    f.type = 'bandpass';
+    f.Q.value = 1.2;
+    f.frequency.setValueAtTime(from, t);
+    f.frequency.exponentialRampToValueAtTime(to, t + dur);
+    const g = c.createGain();
+    g.gain.setValueAtTime(vol, t);
+    g.gain.linearRampToValueAtTime(volEnd, t + dur);
+    g.gain.linearRampToValueAtTime(0, t + dur + 0.01);
+    src
+      .connect(f)
+      .connect(g)
+      .connect(bus || this.sfxBus);
+    src.start(t, Math.random() * 0.5);
+    src.stop(t + dur + 0.02);
+  }
+
   // ------------------------------------------------------------- music
 
   /** Plays a song or a playlist (PLAYLISTS: shuffled tracks that change every few bars). */
@@ -1156,8 +1843,8 @@ export class Chip {
     const list = PLAYLISTS[name];
     const song = list ? null : SONGS[name];
     if (!list && !song) return;
-    this.musicBus.gain.cancelScheduledValues(this.ctx.currentTime);
-    this.musicBus.gain.setValueAtTime(this.musicVol, this.ctx.currentTime);
+    this.musicGain.gain.cancelScheduledValues(this.ctx.currentTime);
+    this.musicGain.gain.setValueAtTime(this.musicVol, this.ctx.currentTime);
     const m: Music = { name, song, list, step: 0, next: this.ctx.currentTime + 0.06 };
     if (list) this.nextTrack(m);
     m.timer = setInterval(() => this.schedule(m), 25);
@@ -1172,7 +1859,10 @@ export class Chip {
   nextTrack(m: Music) {
     if (!m.list) return;
     let r = this.rotation.get(m.name);
-    if (!r) this.rotation.set(m.name, (r = { queue: [] }));
+    if (!r) this.rotation.set(m.name, (r = { queue: [], history: [] }));
+    // the track that played until now (a new round: the one of the last round) – for skipping back
+    const before = m.track ?? r.last;
+    if (before) r.history = [...r.history, before].slice(-HISTORY);
     if (!r.queue.length) {
       r.queue = [...m.list.tracks].sort(() => Math.random() - 0.5);
       if (r.queue[0] === r.last && r.queue.length > 1) r.queue.push(r.queue.shift()!);
@@ -1182,16 +1872,71 @@ export class Chip {
     m.step = 0;
   }
 
+  /** Back to the track before (it comes next again afterwards); none: this one from the start. */
+  prevTrack(m: Music) {
+    const r = this.rotation.get(m.name);
+    const prev = r?.history.pop();
+    if (r && prev) {
+      if (m.track) r.queue.unshift(m.track);
+      m.track = r.last = prev;
+      m.song = SONGS[prev];
+    }
+    m.step = 0;
+  }
+
   /** A new round: a playing playlist moves on to its next track. */
   nextRound() {
     if (this.music?.list) this.music.skip = true;
+  }
+
+  /** Can the host skip tracks right now? Only in a playlist, not in a game's own music. */
+  get canSkip() {
+    const m = this.music;
+    return !!this.ctx && !this.externalTrack && !!m?.list && !m.fading;
+  }
+
+  /** The host skips: 1 = the next track of the playlist, -1 = the one before. */
+  skipTrack(dir: 1 | -1) {
+    const c = this.ctx;
+    const m = this.music;
+    if (!c || !m || !this.canSkip) return;
+    if (dir > 0) this.nextTrack(m);
+    else this.prevTrack(m);
+    m.skip = false;
+    this.cutTrack();
+    m.next = c.currentTime + 0.05;
+    this.emitTrack();
+  }
+
+  /** Fades out what the track played so far (long notes, a riser) and gives the next one a fresh bus. */
+  private cutTrack() {
+    const c = this.ctx;
+    const old = this.musicBus;
+    if (!c || !old) return;
+    old.gain.setTargetAtTime(0, c.currentTime, 0.02);
+    setTimeout(() => old.disconnect(), 300);
+    this.newTrackBus();
+  }
+
+  private newTrackBus() {
+    const c = this.ctx!;
+    this.musicBus = c.createGain();
+    this.musicBus.connect(this.musicGain);
+    const shaper = c.createWaveShaper();
+    shaper.curve = this.driveCurve;
+    shaper.oversample = '2x';
+    const out = c.createGain();
+    out.gain.value = DRIVE_OUT;
+    shaper.connect(out).connect(this.musicBus);
+    this.driveBus = shaper;
   }
 
   schedule(m: Music) {
     const c = this.ctx;
     if (this.music !== m || !c) return;
     while (m.next < c.currentTime + 0.12) {
-      if (m.list && (m.skip || (m.list.bars > 0 && m.step >= m.list.bars * 16))) {
+      const bars = m.song?.bars ?? m.list?.bars ?? 0;
+      if (m.list && (m.skip || (m.list.bars > 0 && m.step >= bars * 16))) {
         m.skip = false;
         // a short breath between two tracks
         m.next += 0.35;
@@ -1220,11 +1965,15 @@ export class Chip {
     const m = this.music;
     const t = c.currentTime;
     m.fading = true;
-    this.musicBus.gain.setTargetAtTime(0.0001, t, sec / 4);
+    this.musicGain.gain.setTargetAtTime(0.0001, t, sec / 4);
     setTimeout(() => {
-      if (this.music === m) this.stopMusic();
-      this.musicBus.gain.cancelScheduledValues(c.currentTime);
-      this.musicBus.gain.setValueAtTime(this.musicVol, c.currentTime);
+      if (this.music === m) {
+        this.stopMusic();
+        // long notes must not come back with the volume
+        this.cutTrack();
+      }
+      this.musicGain.gain.cancelScheduledValues(c.currentTime);
+      this.musicGain.gain.setValueAtTime(this.musicVol, c.currentTime);
     }, sec * 1000);
     this.wanted = null;
   }
@@ -1233,8 +1982,8 @@ export class Chip {
   duck(on: boolean, level = 0.25) {
     const c = this.ctx;
     if (!c || !this.music) return;
-    this.musicBus.gain.cancelScheduledValues(c.currentTime);
-    this.musicBus.gain.setTargetAtTime(
+    this.musicGain.gain.cancelScheduledValues(c.currentTime);
+    this.musicGain.gain.setTargetAtTime(
       on ? this.musicVol * level : this.musicVol,
       c.currentTime,
       0.15,

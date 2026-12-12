@@ -83,7 +83,7 @@ function Intro({ data: d, api }: Props<'intro'>) {
     t(`horde.map.${d.map}`),
     t(`horde.difficulty.${d.difficulty}`),
   ].join(' · ');
-  return <HostIntro game="horde" endsAt={d.endsAt} music="tension" rules={rules} info={info} />;
+  return <HostIntro game="horde" endsAt={d.endsAt} music="rave" rules={rules} info={info} />;
 }
 
 // ------------------------------------------------------------------ the game
@@ -192,7 +192,7 @@ interface Label {
 function Play({ data: x, api }: Props<'play'>) {
   const { t, audio } = api;
   useOnce(() => {
-    audio.playMusic('tension');
+    audio.playMusic('rave');
     audio.setIntensity(0.4);
   });
   const lookOf = (pid: string): Look => {

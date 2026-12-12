@@ -257,13 +257,30 @@ const musicSlider = h('input.music-slider', {
 }) as HTMLInputElement;
 const musicPct = h('span.music-pct');
 const musicTrack = h('span.music-track-name');
+// skip back/forward through the playing playlist (not a single song, not Song Quiz's clips)
+const skipButton = (dir: 1 | -1, emoji: string, label: string) =>
+  h(
+    'button.btn.ghost.icon.small',
+    {
+      title: label,
+      'aria-label': label,
+      onclick: () => {
+        audio.unlock();
+        audio.skipTrack(dir);
+      },
+    },
+    emojiImg(emoji, 18),
+  );
+const musicPrevBtn = skipButton(-1, '⏮', t('music.prev'));
+const musicNextBtn = skipButton(1, '⏭', t('music.next'));
 const musicPop = h(
   'div.panel.music-pop.hidden',
   { role: 'dialog', 'aria-label': t('music.title') },
   h(
     'div.music-pop-track',
     emojiImg('🎶', 18),
-    h('div', h('div.music-pop-label', t('music.nowPlaying')), musicTrack),
+    h('div.music-pop-text', h('div.music-pop-label', t('music.nowPlaying')), musicTrack),
+    h('div.music-pop-skip', musicPrevBtn, musicNextBtn),
   ),
   h('div.music-pop-row', musicMuteBtn, musicSlider, musicPct),
 );
@@ -271,6 +288,7 @@ const musicWrap = h('div.music-wrap', musicBtn, musicPop);
 
 function updateTrack() {
   musicTrack.textContent = trackName(audio.currentTrack);
+  musicPrevBtn.disabled = musicNextBtn.disabled = !audio.canSkip;
   reportMusic();
 }
 
@@ -395,6 +413,8 @@ async function render() {
   if (room.phase === 'lobby' || !state.view) {
     if (room.phase === 'lobby') {
       mountScreen('lobby', (el) => mountLobby(el, api)).update?.(room);
+      // the techno tracks of the menu react to intensity: no leftover "hot" from the last game
+      audio.setIntensity(0);
       audio.playMusic('menu');
     } else {
       mountScreen('loading', (el) => {

@@ -893,6 +893,8 @@
     "volume": "Music volume",
     "mute": "Mute music",
     "unmute": "Unmute music",
+    "prev": "Previous track",
+    "next": "Next track",
     "tracks": {
       "lobby": "Party Lobby",
       "sunny": "Sunny Side",
@@ -917,7 +919,17 @@
       "clockTicking": "Clock's Ticking",
       "finalQuestion": "Final Question",
       "knifeEdge": "Knife's Edge",
-      "spotlight": "Spotlight"
+      "spotlight": "Spotlight",
+      "bassBunker": "Bass Bunker",
+      "acidRain": "Acid Rain",
+      "plattenbau": "Tower Block",
+      "leadRain": "Lead Rain",
+      "strobe": "Strobe",
+      "codeRed": "Code Red",
+      "fogMachine": "Fog Machine",
+      "blackout": "Blackout",
+      "afterHours": "After Hours",
+      "crosshair": "Crosshair"
     }
   },
   "bots": {

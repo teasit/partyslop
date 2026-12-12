@@ -77,13 +77,7 @@ function Intro({ data: d, api }: Props<'intro'>) {
   if (d.wind === 'off') info.push(t('tanks.intro.windOff'));
   if (d.wind === 'storm') info.push(t('tanks.intro.storm'));
   return (
-    <HostIntro
-      game="tanks"
-      endsAt={d.endsAt}
-      music="tension"
-      rules={rules}
-      info={info.join(' · ')}
-    />
+    <HostIntro game="tanks" endsAt={d.endsAt} music="rave" rules={rules} info={info.join(' · ')} />
   );
 }
 
@@ -162,7 +156,7 @@ const Names = memo(function Names({
 function Play({ data: x, api }: Props<'play'>) {
   const { t, audio } = api;
   useOnce(() => {
-    audio.playMusic('tension');
+    audio.playMusic('rave');
     audio.setIntensity(0.25);
   });
   const stage = useRef<HTMLDivElement>(null);

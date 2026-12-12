@@ -269,6 +269,26 @@ export const CHROME: Record<string, string[]> = {
     '................',
   ),
 
+  // skip, mirrored
+  back: ROWS(
+    '................',
+    '................',
+    '................',
+    '..ww.....w....w.',
+    '..ww....ww...ww.',
+    '..ww...www..www.',
+    '..ww..wwww.wwww.',
+    '..ww.wwwwwwwwww.',
+    '..mm.mmmmmmmmmm.',
+    '..mm..mmmm.mmmm.',
+    '..mm...mmm..mmm.',
+    '..mm....mm...mm.',
+    '..mm.....m....m.',
+    '................',
+    '................',
+    '................',
+  ),
+
   stopwatch: draw((g) => {
     rect(g, 6, 1, 4, 1, 'M');
     rect(g, 7, 2, 2, 1, 'M');
