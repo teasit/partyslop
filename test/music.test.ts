@@ -34,6 +34,26 @@ test('music: every playlist track exists and every track has a name', () => {
   }
 });
 
+test('music: every track the client asks for exists', () => {
+  const dir = new URL('../client/', import.meta.url);
+  const files = fs
+    .readdirSync(dir, { recursive: true, encoding: 'utf8' })
+    .filter((f) => /\.tsx?$/.test(f));
+  let found = 0;
+  for (const f of files) {
+    const src = fs.readFileSync(new URL(f, dir), 'utf8');
+    // playMusic('x'), playMusic(c ? 'x' : 'y') and <HostIntro music="x">
+    const calls = [...src.matchAll(/playMusic\(([^)]*)\)/g)].map((m) => m[1]);
+    const names = calls.flatMap((c) => [...c.matchAll(/'(\w+)'/g)].map((m) => m[1]));
+    names.push(...[...src.matchAll(/\bmusic="(\w+)"/g)].map((m) => m[1]));
+    for (const name of names) {
+      found++;
+      assert.ok(songs[name] || playlists[name], `${f}: unknown music ${name}`);
+    }
+  }
+  assert.ok(found > 20, `only ${found} music names found – is the pattern still right?`);
+});
+
 /** Counts what a song plays in some bars at one intensity (a fake engine, no WebAudio). */
 function notes(key: string, intensity: number, bars = 4) {
   let n = 0;

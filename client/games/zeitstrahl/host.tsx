@@ -68,7 +68,7 @@ function Logo({ api }: { api: Api }) {
 function Intro({ data: d, api }: Props<'intro'>) {
   const { t, audio } = api;
   useOnce(() => {
-    audio.playMusic('lobby');
+    audio.playMusic('sunny');
     return () => audio.fadeOutMusic(0.6);
   });
   const rules = [1, 2, 3, 4].map((n) => t(`zeitstrahl.intro.rule${n}`, { target: d.target }));
