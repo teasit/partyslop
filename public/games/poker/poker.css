@@ -100,6 +100,9 @@
   flex: 1;
   min-width: 0;
   margin: 2.5vh 15.5vw 4vh;
+  /* the wood of the rail: one length all round (percentages of width and height made the sides
+     twice as thick as the front and back) */
+  --rail: 4vh;
 }
 .pk-hints {
   position: absolute;
@@ -127,7 +130,7 @@
 }
 .pk-felt {
   position: absolute;
-  inset: 6% 7.5%;
+  inset: calc(1% + var(--rail)) calc(3% + var(--rail));
   background: radial-gradient(
     ellipse at 50% 38%,
     #3bb86a 0%,
@@ -183,26 +186,69 @@
   border: calc(var(--px) * 0.75) dashed rgba(255, 236, 170, 0.32);
   pointer-events: none;
 }
+/* the middle of the felt belongs to the pot; the answer pops up above it once it is revealed */
 .pk-centre {
+  position: relative;
+  z-index: 1;
+}
+.pk-answer {
+  position: absolute;
+  bottom: calc(100% + 1.4vh);
+  left: 50%;
+  /* translate, not transform: pop-in scales with transform */
+  translate: -50% 0;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1vh;
-  z-index: 1;
+  gap: 0.6vh;
+  padding: 0.9vh 1.2vw 1vh;
+  background: var(--yellow);
+  color: var(--line);
+  white-space: nowrap;
+  box-shadow:
+    0 0 0 var(--px) var(--line),
+    4px 4px 0 calc(var(--px) * 1.5) rgba(0, 0, 0, 0.35);
 }
-.pk-cards {
+.pk-answer-label {
+  font-family: var(--title);
+  font-size: 0.6rem;
+  color: #b8233a;
+}
+.pk-answer-num {
+  font-family: var(--title);
+  font-size: 1.4rem;
+}
+.pk-pot {
   display: flex;
-  gap: 1vw;
+  align-items: flex-end;
+  gap: 0.8vw;
+  padding: 0.6vh 1vw;
 }
+.pk-pot > div:last-child {
+  background: rgba(13, 8, 32, 0.55);
+  padding: 0.5vh 0.7vw;
+  box-shadow: 0 0 0 calc(var(--px) * 0.5) rgba(255, 236, 170, 0.25);
+}
+.pk-pot.empty > div:last-child {
+  visibility: hidden;
+}
+.pk-pot-label {
+  font-family: var(--title);
+  font-size: 0.7rem;
+  color: var(--yellow);
+}
+.pk-pot-num {
+  font-family: var(--title);
+  font-size: 1.1rem;
+  color: #fff;
+  text-shadow: 3px 3px 0 var(--line);
+}
+
+/* the hint cards: lying open beside the table, as tall as their text, left-aligned */
 .pk-card {
-  width: 11vw;
-  height: 7.4vw;
-  perspective: 600px;
-  position: relative;
+  width: 100%;
 }
 .pk-card > div {
-  position: absolute;
-  inset: 0;
   display: flex;
   flex-direction: column;
   box-shadow:
@@ -210,13 +256,15 @@
     4px 4px 0 calc(var(--px) * 1.5) rgba(0, 0, 0, 0.35);
 }
 .pk-card-back {
+  min-height: 6vh;
+  padding: 0 0.8vw;
   background: #b8233a;
   background-image: repeating-linear-gradient(45deg, #d0344c 0 6px, #9c1b30 6px 12px);
   border: calc(var(--px) * 1.5) solid #f4f0ff;
-  align-items: center;
+  align-items: flex-start;
   justify-content: center;
 }
-/* "Tipp 1" / "Tipp 2" / "Antwort" on the back */
+/* "Tipp 1" / "Tipp 2" on the back */
 .pk-card-back span {
   font-family: var(--title);
   font-size: 0.85rem;
@@ -231,8 +279,8 @@
 .pk-card-front {
   background: #f4f0ff;
   color: var(--line);
-  padding: 0.6vh 0.5vw;
-  gap: 0.4vh;
+  padding: 0.8vh 0.7vw 1vh;
+  gap: 0.6vh;
   display: none !important;
 }
 .pk-card.up .pk-card-front {
@@ -261,69 +309,13 @@
   color: #b8233a;
 }
 .pk-card-body {
-  font-size: 1.15rem;
-  line-height: 1.05;
-  overflow: hidden;
-  flex: 1;
-  min-height: 0;
-  overflow-wrap: anywhere;
-  hyphens: auto;
-}
-.pk-card.answer .pk-card-front {
-  background: var(--yellow);
-}
-/* hint cards: lying open beside the table, as tall as their text, left-aligned */
-.pk-card.pk-hint {
-  width: 100%;
-  height: auto;
-  perspective: none;
-}
-.pk-card.pk-hint > div {
-  position: relative;
-  inset: auto;
-}
-.pk-hint .pk-card-back {
-  min-height: 6vh;
-  align-items: flex-start;
-  padding: 0 0.8vw;
-}
-.pk-hint .pk-card-front {
-  padding: 0.8vh 0.7vw 1vh;
-  gap: 0.6vh;
-}
-.pk-hint .pk-card-body {
-  flex: none;
   max-height: 24vh;
   font-size: 1.2rem;
   line-height: 1.1;
   text-align: left;
-}
-.pk-card.answer .pk-card-body {
-  font-family: var(--title);
-  font-size: 1rem;
-  line-height: 1.4;
-}
-.pk-pot {
-  display: flex;
-  align-items: flex-end;
-  gap: 0.8vw;
-  padding: 0.6vh 1vw;
-}
-.pk-pot > div:last-child {
-  background: rgba(13, 8, 32, 0.55);
-  padding: 0.5vh 0.7vw;
-  box-shadow: 0 0 0 calc(var(--px) * 0.5) rgba(255, 236, 170, 0.25);
-}
-.pk-pot-label {
-  font-family: var(--title);
-  font-size: 0.7rem;
-  color: var(--yellow);
-}
-.pk-pot-num {
-  font-family: var(--title);
-  font-size: 1.1rem;
-  color: #fff;
-  text-shadow: 3px 3px 0 var(--line);
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  hyphens: auto;
 }
 
 .pk-seat {
