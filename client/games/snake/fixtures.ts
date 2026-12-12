@@ -173,3 +173,4 @@ export const fixtures: Fixtures<SnakeTypes> = {
     }),
   },
 };
+// demo: a snake-only change (throwaway, see #72)
