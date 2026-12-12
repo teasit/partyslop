@@ -1361,7 +1361,7 @@ export interface Playlist {
 }
 
 export const PLAYLISTS: Record<string, Playlist> = {
-  menu: { tracks: ['lobby', 'sunny', 'groove', 'chase', 'dreamy', 'boogie', ...RAVE], bars: 40 },
+  menu: { tracks: ['sunny', 'groove', 'chase', 'dreamy', 'boogie', ...RAVE], bars: 40 },
   thinking: { tracks: ['think', 'ponder', 'tiptoe'], bars: 24 },
   stakes: {
     tracks: ['hotSeat', 'lastCard', 'straightFace', 'theVault', 'allOrNothing', 'nightShift'],
@@ -1383,7 +1383,6 @@ export const SONGS: Record<string, Song> = {
   boogie,
   ponder,
   tiptoe,
-  lobby: lobbyLike(116, LOBBY_MELODY),
   victory: lobbyLike(138, LOBBY_MELODY.slice(4).concat(LOBBY_MELODY.slice(0, 4)), 2),
   tension,
   think: thinking,
