@@ -37,7 +37,7 @@ export function mount(root: HTMLElement, api: Api) {
     root,
     api,
     { intro: screen(Intro), play: screen(Play), break: screen(Break) },
-    { cls: 'snake', keepOut: '.sn-stage, .sn-side' },
+    { cls: 'snake', keepOut: '.sg-stage, .sg-side' },
   );
 }
 
@@ -101,7 +101,7 @@ function Play({ data: d, api }: Props<'play'>) {
   const [, redraw] = useState(0);
 
   // the countdown before the round and the clock (signals: no re-render every 100 ms)
-  const count = useSignal<{ text: string; cls: string }>({ text: '', cls: 'sn-count hidden' });
+  const count = useSignal<{ text: string; cls: string }>({ text: '', cls: 'sg-count hidden' });
   const clock = useSignal('');
   const hot = useSignal(false);
   const cur = useRef(d);
@@ -116,13 +116,13 @@ function Play({ data: d, api }: Props<'play'>) {
       const c = count.value;
       if (toGo > 0) {
         const n = String(Math.ceil(toGo / 1000));
-        if (c.text !== n || c.cls !== 'sn-count') {
+        if (c.text !== n || c.cls !== 'sg-count') {
           if (c.text !== n) audio.tick(true);
-          count.value = { text: n, cls: 'sn-count' };
+          count.value = { text: n, cls: 'sg-count' };
         }
       } else if (toGo > -700) {
         if (!c.cls.includes('go')) {
-          count.value = { text: t('snake.board.go'), cls: 'sn-count go' };
+          count.value = { text: t('snake.board.go'), cls: 'sg-count go' };
           audio.ding();
         }
       } else if (!c.cls.includes('hidden')) count.value = { ...c, cls: `${c.cls} hidden` };
@@ -188,44 +188,44 @@ function Play({ data: d, api }: Props<'play'>) {
     );
   };
   return (
-    <div class="sn-play">
-      <div class="sn-stage-wrap">
-        <div class="sn-stage" ref={box} />
+    <div class="sg-play">
+      <div class="sg-stage-wrap">
+        <div class="sg-stage" ref={box} />
         <div class={count.value.cls}>{count.value.text}</div>
       </div>
-      <div class="sn-side">
-        <div class="sn-top">
-          <div class="sn-round">{t('snake.board.round', { n: d.round, total: d.rounds })}</div>
-          <div class={hot.value ? 'sn-clock hot' : 'sn-clock'}>
+      <div class="sg-side">
+        <div class="sg-top">
+          <div class="sg-round">{t('snake.board.round', { n: d.round, total: d.rounds })}</div>
+          <div class={hot.value ? 'sg-clock hot' : 'sg-clock'}>
             <Emoji e="⏱" size={16} cls="inline" /> <span>{clock}</span>
           </div>
         </div>
-        <div class="sn-board-title">{t('snake.board.longest')}</div>
-        <div class="sn-board">
+        <div class="sg-board-title">{t('snake.board.longest')}</div>
+        <div class="sg-board">
           {board.map(({ pid, row }, i) => {
             const p = api.player(pid);
             const alive = row ? (row[4] & F_ALIVE) !== 0 : true;
-            const cls = `sn-row${alive ? '' : ' dead'}${i === 0 && row?.[3] ? ' first' : ''}`;
+            const cls = `sg-row${alive ? '' : ' dead'}${i === 0 && row?.[3] ? ' first' : ''}`;
             return (
               <div key={pid} class={cls} style={{ '--c': p.color }}>
-                <span class="sn-rank">{`${i + 1}.`}</span>
+                <span class="sg-rank">{`${i + 1}.`}</span>
                 <Face p={p} size={22} />
-                <span class="sn-name">{p.name}</span>
-                {kills[pid] ? <span class="sn-kills">{`${kills[pid]}✖`}</span> : <span />}
-                <span class="sn-len">{alive ? String(row?.[3] ?? 0) : '💀'}</span>
+                <span class="sg-name">{p.name}</span>
+                {kills[pid] ? <span class="sg-kills">{`${kills[pid]}✖`}</span> : <span />}
+                <span class="sg-len">{alive ? String(row?.[3] ?? 0) : '💀'}</span>
               </div>
             );
           })}
         </div>
-        <div class="sn-feed">
+        <div class="sg-feed">
           {feed.map((l) => (
-            <div key={l.n} class="sn-feed-line">
+            <div key={l.n} class="sg-feed-line">
               {l.by ? (
                 <>
                   {name(l.by, 18)}
                   {' ✖ '}
                   {name(l.pid, 18)}
-                  {l.mass >= 50 && <span class="sn-feed-mass">{` (${l.mass})`}</span>}
+                  {l.mass >= 50 && <span class="sg-feed-mass">{` (${l.mass})`}</span>}
                 </>
               ) : (
                 <>
@@ -251,42 +251,42 @@ function Break({ data: d, api }: Props<'break'>) {
   });
   const totals = Object.entries(d.totals).sort((a, b) => b[1] - a[1]);
   return (
-    <div class="sn-break">
-      <h2 class="sn-break-title">{t('snake.break.title', { n: d.round })}</h2>
-      <div class="sn-break-body">
-        <div class="panel sn-results">
+    <div class="sg-break">
+      <h2 class="sg-break-title">{t('snake.break.title', { n: d.round })}</h2>
+      <div class="sg-break-body">
+        <div class="panel sg-results">
           {d.results.map((r) => {
             const p = api.player(r.pid);
             return (
               <div
-                class={r.place === 1 && r.mass > 0 ? 'sn-res first' : 'sn-res'}
+                class={r.place === 1 && r.mass > 0 ? 'sg-res first' : 'sg-res'}
                 style={{ '--c': p.color }}
               >
-                <span class="sn-res-place">{`${r.place}.`}</span>
+                <span class="sg-res-place">{`${r.place}.`}</span>
                 <Face p={p} size={28} />
-                <span class="sn-res-name">{p.name}</span>
-                <span class="sn-res-len">{t('snake.break.length', { n: r.mass })}</span>
-                <span class="sn-res-kills">
+                <span class="sg-res-name">{p.name}</span>
+                <span class="sg-res-len">{t('snake.break.length', { n: r.mass })}</span>
+                <span class="sg-res-kills">
                   {r.kills ? t('snake.break.kills', { n: r.kills }) : ''}
                 </span>
-                <span class="sn-res-pts">{`+${r.pts}`}</span>
+                <span class="sg-res-pts">{`+${r.pts}`}</span>
               </div>
             );
           })}
         </div>
-        <div class="panel sn-totals">
-          <div class="sn-results-title">{t('snake.break.total')}</div>
+        <div class="panel sg-totals">
+          <div class="sg-results-title">{t('snake.break.total')}</div>
           {totals.slice(0, 16).map(([pid, n], i) => (
-            <div class="sn-tot">
-              <span class="sn-tot-rank">{`${i + 1}.`}</span>
+            <div class="sg-tot">
+              <span class="sg-tot-rank">{`${i + 1}.`}</span>
               <Face p={api.player(pid)} size={22} />
-              <span class="sn-tot-name">{api.player(pid).name}</span>
-              <span class="sn-tot-pts">{String(n)}</span>
+              <span class="sg-tot-name">{api.player(pid).name}</span>
+              <span class="sg-tot-pts">{String(n)}</span>
             </div>
           ))}
         </div>
       </div>
-      <div class="sn-next">{t(d.next === 'end' ? 'snake.break.end' : 'snake.break.next')}</div>
+      <div class="sg-next">{t(d.next === 'end' ? 'snake.break.end' : 'snake.break.next')}</div>
       <TimerBar endsAt={d.endsAt} />
     </div>
   );

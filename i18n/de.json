@@ -373,7 +373,7 @@
     }
   },
   "game": {
-    "abort": "Spiel abbrechen",
+    "abort": "Beenden",
     "skip": "Weiter ▶",
     "pause": "⏸ Pause",
     "resume": "▶ Weiterspielen",

@@ -1,5 +1,6 @@
 import { h, clear } from '../common/dom.js';
 import { showEmoteSpace } from '../host/emote-space.js';
+import { publishTopbar } from '../host/topbar.js';
 import { loadI18n, t, fmt, points } from '../common/i18n.js';
 import { serverNow } from '../common/ws.js';
 import { audio } from '../common/audio.js';
@@ -109,11 +110,14 @@ if (phoneMode) {
   for (const l of links) l.remove();
 }
 
-/** Games with client/games/<id>/fixtures.ts – the server lists them (GET /preview/games.json). */
-async function previewGames(): Promise<string[]> {
+/**
+ * Games with client/games/<id>/fixtures.ts – the server lists them (GET /preview/games.json) –
+ * and the ones that can't be paused (no Pause in the TV's top bar).
+ */
+async function previewGames(): Promise<{ games: string[]; unpausable: string[] }> {
   const res = await fetch('/preview/games.json');
   if (!res.ok) throw new Error(`/preview/games.json: HTTP ${res.status}`);
-  return (await res.json()).games;
+  return res.json();
 }
 
 interface PreviewEntry {
@@ -189,7 +193,7 @@ async function index() {
       'Sample data instead of a running game: 📺 TV and 📱 phone screens. Add fixtures in client/games/<id>/fixtures.ts.',
     ),
   );
-  for (const id of await previewGames()) {
+  for (const id of (await previewGames()).games) {
     const mod = await loadFixtures(id);
     games[id] = [
       ...Object.entries(mod.fixtures ?? {}).map(([fid, f]) => ({
@@ -248,16 +252,19 @@ async function show(gameId: string) {
   players = await playersFor(f);
   const ctx: PreviewCtx = { players, now: serverNow() };
   document.title = `${gameId} · ${fid} · ${players.length}P – Preview`;
-  // the TV's top bar (Weiter / Abbrechen / sound) – game headers leave room for it
-  document.body.append(
-    h(
-      'div.topbar',
-      h('button.btn.ghost.small', ...iconText(t('game.skip'))),
-      h('button.btn.red.small', t('game.abort')),
-      h('button.btn.ghost.icon.music-btn', emojiImg('🎵', 28)),
-      h('button.btn.ghost.icon', emojiImg('🔊', 28)),
-    ),
+  // the TV's top bar (Pause / Weiter / Beenden / sound), as client/js/host/main.ts builds it –
+  // game headers leave room for it
+  const { unpausable } = await previewGames();
+  const topbar = h(
+    'div.topbar',
+    !unpausable.includes(gameId) && h('button.btn.ghost.small', ...iconText(t('game.pause'))),
+    h('button.btn.ghost.small', ...iconText(t('game.skip'))),
+    h('button.btn.red.small', t('game.abort')),
+    h('div.music-wrap', h('button.btn.ghost.icon.music-btn', emojiImg('🎵', 28))),
+    h('button.btn.ghost.icon', emojiImg('🔊', 28)),
   );
+  document.body.append(topbar);
+  publishTopbar(topbar);
   const mod: HostModule = await import(`/games/${gameId}/host.js`);
   const el = h('div.screen');
   app.append(el);

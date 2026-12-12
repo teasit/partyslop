@@ -258,7 +258,12 @@ Useful parts of `api` (`client/js/common/api.ts`): `send(msg)` (phone → `onPla
 higher-res head (for real faces) or a question-mark head (see `client/games/whoami`).
 
 Styling: the shared pixel CSS (`.panel`, `.btn`, `.chip`, `.card`, pixel fonts) is always loaded.
-Game CSS lives in `public/games/<id>/` and is loaded with `useCss(…)`.
+Game CSS lives in `public/games/<id>/` and is loaded with `useCss(…)` – and stays in the page
+once loaded, so every class and `@keyframes` name gets the game's own prefix (`.xy-board`);
+`test/game-css.test.ts` fails when two games define the same one. The TV's top bar (Pause /
+Weiter / Beenden / sound) is fixed in the top right corner, over the screen: a header row in its
+reach keeps clear with `padding-right: var(--topbar-room)` (the measured width, which changes with
+Pause and the language; `--topbar-h` is its bottom edge).
 
 ### Emotes on the TV
 

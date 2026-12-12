@@ -230,11 +230,19 @@
   padding: 0.6vh 1.4vw;
 }
 
+/* The TV's top bar (Pause / Weiter / Beenden / sound) is fixed top right, over the screen; its
+   reach is measured (client/js/host/topbar.ts: --topbar-w, --topbar-h). A header in its row keeps
+   clear with padding-right: var(--topbar-room) – the bar's reach minus the screen's own padding on
+   the right (2.5vw, .screen), plus a gap. Without a top bar (demo page) about the old 22vw. */
+:root {
+  --topbar-room: calc(var(--topbar-w, 23.5vw) - 1.5vw);
+}
+
 .g-header {
   display: flex;
   align-items: center;
   gap: 1vw;
-  padding-right: 22vw;
+  padding-right: var(--topbar-room);
   flex: none;
 }
 .g-header .chip {

@@ -81,7 +81,7 @@ export class SnakeStage {
   constructor(parent: HTMLElement, r: number, looks: Look[], food: FoodRow[]) {
     this.r = r;
     this.canvas = document.createElement('canvas');
-    this.canvas.className = 'sn-canvas';
+    this.canvas.className = 'sg-canvas';
     parent.append(this.canvas);
     this.g = this.canvas.getContext('2d')!;
     for (const l of looks) this.addSnake(l);

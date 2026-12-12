@@ -73,7 +73,7 @@ function Header({
     <div class="g-header">
       <div class="chip round">{t('common.round', { n: d.round, total: d.rounds })}</div>
       {d.mult > 1 && (
-        <div class="chip bl-double blink">
+        <div class="chip bf-double blink">
           <Emoji e="✨" size={22} />
           {t('bluff.double')}
         </div>
@@ -111,14 +111,14 @@ function Foot({
 }) {
   const done = new Set(x.done);
   return (
-    <div class="bl-foot">
+    <div class="bf-foot">
       <div>
         <DoneFaces
           players={x.players.map((pid) => api.player(pid))}
           done={(pid) => done.has(pid)}
         />
       </div>
-      <div class="muted bl-count">{count}</div>
+      <div class="muted bf-count">{count}</div>
     </div>
   );
 }
@@ -138,12 +138,12 @@ function Write({ data: x, api }: Props<'write'>) {
     <>
       <Header api={api} d={x} label={t('bluff.writeNow')} />
       <div class="g-center">
-        <div class="panel bl-q">
+        <div class="panel bf-q">
           <div class="g-big-text" style={{ fontSize: qSize(x.q) }}>
             {x.q}
           </div>
         </div>
-        <div class="bl-hint blink">
+        <div class="bf-hint blink">
           <IconText text={`🤥 ${t('bluff.writeNow')}`} />
         </div>
       </div>
@@ -171,20 +171,20 @@ function Vote({ data: x, api }: Props<'vote'>) {
   return (
     <>
       <Header api={api} d={x} label={t('bluff.voteNow')} />
-      <div class="bl-q-small">{x.q}</div>
-      <div class={visible.length > 6 ? 'bl-options many' : 'bl-options'}>
+      <div class="bf-q-small">{x.q}</div>
+      <div class={visible.length > 6 ? 'bf-options many' : 'bf-options'}>
         {x.options.map((o, i) =>
           o.censored ? null : (
             <div
               key={o.id}
-              class="panel bl-option slide-up"
+              class="panel bf-option slide-up"
               style={{ animationDelay: `${i * 0.08}s` }}
             >
-              <div class="bl-letter">{LETTERS[i]}</div>
-              <div class="bl-text">{o.text}</div>
+              <div class="bf-letter">{LETTERS[i]}</div>
+              <div class="bf-text">{o.text}</div>
               {/* the host (not the phones) may censor an inappropriate answer */}
               <button
-                class="btn ghost small bl-censor"
+                class="btn ghost small bf-censor"
                 title={t('bluff.censor')}
                 onClick={() => api.game({ a: 'censor', id: o.id })}
               >
@@ -250,50 +250,50 @@ function Reveal({ data: d, api }: Props<'reveal'>) {
   const o = cur && d.reveal[cur.i];
   return (
     <>
-      <div class="bl-q-small">{d.q}</div>
-      <div class="bl-stage">
+      <div class="bf-q-small">{d.q}</div>
+      <div class="bf-stage">
         {o && cur && (
           <div
             key={cur.i}
-            class={o.truth ? 'panel bl-reveal-card pop-in truth' : 'panel bl-reveal-card pop-in'}
+            class={o.truth ? 'panel bf-reveal-card pop-in truth' : 'panel bf-reveal-card pop-in'}
           >
-            <div class="bl-text big">{o.text}</div>
-            <div class="bl-fell">
+            <div class="bf-text big">{o.text}</div>
+            <div class="bf-fell">
               {o.voters.length || o.audience
                 ? t('bluff.fellFor')
                 : o.truth
                   ? ''
                   : t('bluff.nobodyFell')}
             </div>
-            <div class="bl-voters">
+            <div class="bf-voters">
               {o.voters.slice(0, cur.voters).map((pid) => (
-                <div class="bl-voter pop-in">
+                <div class="bf-voter pop-in">
                   <Face p={api.player(pid)} size={48} />
                   <div class="n">{api.player(pid).name}</div>
                 </div>
               ))}
               {cur.audience && (
-                <div class="bl-voter aud pop-in">
+                <div class="bf-voter aud pop-in">
                   <Emoji e="👀" size={40} />
                   <div class="n">{`${o.audience}× ${t('common.audience')}`}</div>
                 </div>
               )}
             </div>
-            <div class="bl-stamp">
+            <div class="bf-stamp">
               {cur.stamp &&
                 (o.truth ? (
-                  <div class="bl-stamp-truth pop-in">{t('bluff.truth')}</div>
+                  <div class="bf-stamp-truth pop-in">{t('bluff.truth')}</div>
                 ) : (
-                  <div class="bl-stamp-lie pop-in">
+                  <div class="bf-stamp-lie pop-in">
                     {t('bluff.lieOf')}
                     {o.authors.map((pid) => (
-                      <span class="bl-author">
+                      <span class="bf-author">
                         <Face p={api.player(pid)} size={40} />
                         {api.player(pid).name}
                       </span>
                     ))}
                     {o.voters.length > 0 && (
-                      <span class="bl-pts">
+                      <span class="bf-pts">
                         {`+${o.points * o.voters.filter((v) => !o.authors.includes(v)).length}`}
                       </span>
                     )}
@@ -303,9 +303,9 @@ function Reveal({ data: d, api }: Props<'reveal'>) {
           </div>
         )}
       </div>
-      <div class="bl-done">
+      <div class="bf-done">
         {info && (
-          <div class="panel bl-info slide-up">
+          <div class="panel bf-info slide-up">
             <Emoji e="💡" size={28} />
             <span>{d.info}</span>
           </div>

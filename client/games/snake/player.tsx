@@ -51,7 +51,7 @@ function Play({ data: d, api }: Props<'play'>) {
     return s;
   });
   const boost = useWidget(() =>
-    padButton({ label: t('snake.player.boost'), class: 'sn-boost' }, api.emojiImg('⚡', 52)),
+    padButton({ label: t('snake.player.boost'), class: 'sg-boost' }, api.emojiImg('⚡', 52)),
   );
   const ping = useWidget(
     () => pingMeter(api),
@@ -136,31 +136,31 @@ function Play({ data: d, api }: Props<'play'>) {
   });
 
   return (
-    <div class={me && !me.alive ? 'sn-pad dead' : 'sn-pad'} style={{ '--c': d.color }} ref={pad}>
-      <div class="sn-hud">
-        <div class="sn-hud-l">
-          <span class="chip sn-plen">{me ? t('snake.player.length', { n: me.mass }) : ''}</span>
-          <span class={me && !me.alive ? 'chip sn-prank hidden' : 'chip sn-prank'}>
+    <div class={me && !me.alive ? 'sg-pad dead' : 'sg-pad'} style={{ '--c': d.color }} ref={pad}>
+      <div class="sg-hud">
+        <div class="sg-hud-l">
+          <span class="chip sg-plen">{me ? t('snake.player.length', { n: me.mass }) : ''}</span>
+          <span class={me && !me.alive ? 'chip sg-prank hidden' : 'chip sg-prank'}>
             {me?.alive ? t('snake.player.rank', { n: me.rank }) : ''}
           </span>
         </div>
-        <div class="sn-hud-c" ref={hudC}>
-          <span class={hot.value ? 'chip sn-pclock hot' : 'chip sn-pclock'}>
+        <div class="sg-hud-c" ref={hudC}>
+          <span class={hot.value ? 'chip sg-pclock hot' : 'chip sg-pclock'}>
             <Emoji e="⏱" size={14} cls="inline" /> <span>{clock}</span>
           </span>
         </div>
-        <div class="sn-hud-r">
+        <div class="sg-hud-r">
           <Face p={api.player(d.me)} size={30} />
         </div>
       </div>
-      <div class={back.value ? 'sn-status' : 'sn-status hidden'}>{back.value ?? ''}</div>
-      <div class="sn-left" ref={left} />
-      <div class="sn-right" ref={right} />
-      <div class={count.value ? 'sn-pcount' : 'sn-pcount hidden'}>{count.value ?? ''}</div>
-      <div class={toast ? `sn-toast${toast.show ? ' show' : ''} ${toast.cls}` : 'sn-toast'}>
+      <div class={back.value ? 'sg-status' : 'sg-status hidden'}>{back.value ?? ''}</div>
+      <div class="sg-left" ref={left} />
+      <div class="sg-right" ref={right} />
+      <div class={count.value ? 'sg-pcount' : 'sg-pcount hidden'}>{count.value ?? ''}</div>
+      <div class={toast ? `sg-toast${toast.show ? ' show' : ''} ${toast.cls}` : 'sg-toast'}>
         {toast && <IconText text={toast.text} />}
       </div>
-      {matchMedia('(pointer: fine)').matches && <div class="sn-keys">{t('snake.player.keys')}</div>}
+      {matchMedia('(pointer: fine)').matches && <div class="sg-keys">{t('snake.player.keys')}</div>}
     </div>
   );
 }
@@ -168,7 +168,7 @@ function Play({ data: d, api }: Props<'play'>) {
 function Break({ data: d, api }: Props<'break'>) {
   const { t } = api;
   return (
-    <div class="p-center sn-pbreak">
+    <div class="p-center sg-pbreak">
       {d.place != null && d.place > 0 && (
         <>
           <div class="qp-big">
@@ -178,7 +178,7 @@ function Break({ data: d, api }: Props<'break'>) {
               t('snake.player.place', { n: d.place })
             )}
           </div>
-          <div class="big sn-ppts">{t('snake.player.pts', { n: d.pts })}</div>
+          <div class="big sg-ppts">{t('snake.player.pts', { n: d.pts })}</div>
         </>
       )}
       <div class="muted">{t('snake.player.total', { n: d.total, rank: d.rank })}</div>
