@@ -21,17 +21,9 @@ RUN npm run build
 # ---------------------------------------------------------------- runtime
 FROM node:24-slim
 
-# shown on the admin page: the release (CI sets it for releases) or the commit the image was built from
-ARG APP_VERSION=""
-ARG GIT_SHA=""
-# the branch of a pull-request image (its Docker tag, e.g. "feat-xyz"); empty for :beta and releases
-ARG IMAGE_TAG=""
-# "stable" for releases (:latest) – hides the beta games unless BETA_GAMES=1; "beta" for :beta
-ARG RELEASE_CHANNEL=beta
-ENV APP_VERSION=$APP_VERSION \
-    GIT_SHA=$GIT_SHA \
-    IMAGE_TAG=$IMAGE_TAG \
-    RELEASE_CHANNEL=$RELEASE_CHANNEL
+# Layer order matters for the build cache: a step is only reused when every step before it was.
+# Rarely changing steps (system packages, npm ci, yt-dlp) come first, the source code after them,
+# and the build metadata (a new GIT_SHA every commit) at the very end.
 
 ENV NODE_ENV=production \
     PLAYER_PORT=8080 \
@@ -48,19 +40,25 @@ ENV NODE_ENV=production \
     YTDLP_PATH=/opt/yt-dlp/yt-dlp
 
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates && rm -rf /var/lib/apt/lists/*
-
-# yt-dlp standalone binary for the build architecture (owned by "node" so "yt-dlp -U" works at runtime)
-RUN mkdir -p /opt/yt-dlp && node -e "\
-  const name = { x64: 'yt-dlp_linux', arm64: 'yt-dlp_linux_aarch64' }[process.arch]; \
-  if (!name) { console.log('no yt-dlp build for ' + process.arch); process.exit(0); } \
-  fetch('https://github.com/yt-dlp/yt-dlp/releases/latest/download/' + name).then(async (r) => { \
-    if (!r.ok) throw new Error('download failed: ' + r.status); \
-    require('fs').writeFileSync('/opt/yt-dlp/yt-dlp', Buffer.from(await r.arrayBuffer()), { mode: 0o755 }); \
-  });" && chown -R node:node /opt/yt-dlp && (/opt/yt-dlp/yt-dlp --version || true)
+RUN mkdir -p /data /questions /emotes /figures /content /music /songs /config /drawings && chown -R node:node /data /music /drawings /emotes
 
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci --omit=dev --no-audit --no-fund && npm cache clean --force
+
+# yt-dlp standalone binary for the build architecture (owned by "node" so "yt-dlp -U" works at runtime).
+# CI passes the current release tag (e.g. 2026.12.01), so this layer is downloaded again exactly
+# when yt-dlp makes a new release; without it, the latest release is fetched once and then cached.
+ARG YTDLP_VERSION=latest
+RUN mkdir -p /opt/yt-dlp && node -e "\
+  const name = { x64: 'yt-dlp_linux', arm64: 'yt-dlp_linux_aarch64' }[process.arch]; \
+  if (!name) { console.log('no yt-dlp build for ' + process.arch); process.exit(0); } \
+  const v = process.env.YTDLP_VERSION; \
+  const release = !v || v === 'latest' ? 'latest/download/' : 'download/' + v + '/'; \
+  fetch('https://github.com/yt-dlp/yt-dlp/releases/' + release + name).then(async (r) => { \
+    if (!r.ok) throw new Error('download failed: ' + r.status); \
+    require('fs').writeFileSync('/opt/yt-dlp/yt-dlp', Buffer.from(await r.arrayBuffer()), { mode: 0o755 }); \
+  });" && chown -R node:node /opt/yt-dlp && (/opt/yt-dlp/yt-dlp --version || true)
 
 # the server runs its TypeScript directly (Node strips the types); the browser code comes compiled
 COPY server ./server
@@ -71,7 +69,20 @@ COPY i18n ./i18n
 COPY content ./content
 
 COPY docker-entrypoint.sh /usr/local/bin/partyslop-entrypoint
-RUN mkdir -p /data /questions /emotes /figures /content /music /songs /config /drawings && chown -R node:node /data /music /drawings /emotes
+
+# Build metadata, deliberately last: GIT_SHA changes with every commit, and a changed ARG/ENV makes
+# every later step miss the cache. Keep RUN and COPY steps above this block.
+# shown on the admin page: the release (CI sets it for releases) or the commit the image was built from
+ARG APP_VERSION=""
+ARG GIT_SHA=""
+# the branch of a pull-request image (its Docker tag, e.g. "feat-xyz"); empty for :beta and releases
+ARG IMAGE_TAG=""
+# "stable" for releases (:latest) – hides the beta games unless BETA_GAMES=1; "beta" for :beta
+ARG RELEASE_CHANNEL=beta
+ENV APP_VERSION=$APP_VERSION \
+    GIT_SHA=$GIT_SHA \
+    IMAGE_TAG=$IMAGE_TAG \
+    RELEASE_CHANNEL=$RELEASE_CHANNEL
 
 # Starts as root only to fix the owner of /data, /music, /drawings and /emotes (bind mounts created by the host,
 # e.g. Unraid appdata), then runs as PUID:PGID (default 1000 = "node"; Unraid: 99/100).
