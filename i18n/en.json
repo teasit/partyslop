@@ -321,6 +321,7 @@
       "emotion": "Feeling",
       "emotionAuto": "Automatic ({emotion})",
       "noEmotion": "No feeling",
+      "pending": "Still being prepared – reload in a moment",
       "hide": "Hide (not in the emote bar)",
       "file": "File in the emotes folder: {file}",
       "save": "Save",

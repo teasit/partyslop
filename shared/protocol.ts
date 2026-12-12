@@ -464,8 +464,10 @@ export interface AdminEmote {
   /** pictures: size of the original (one frame) */
   width?: number;
   height?: number;
-  /** pictures: the prepared emote (null: the picture couldn't be read) */
+  /** pictures: the prepared emote (null: the picture couldn't be read, or it is still pending) */
   url?: string | null;
+  /** pictures: still being prepared (the library loads in the background after a start) */
+  pending?: boolean;
   /** pictures: the original (for the sticker editor) */
   sourceUrl?: string;
   error?: string;

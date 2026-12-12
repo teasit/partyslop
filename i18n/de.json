@@ -321,6 +321,7 @@
       "emotion": "Gefühl",
       "emotionAuto": "Automatisch ({emotion})",
       "noEmotion": "Kein Gefühl",
+      "pending": "Wird noch vorbereitet – gleich neu laden",
       "hide": "Verstecken (nicht in der Emote-Leiste)",
       "file": "Datei im Emote-Ordner: {file}",
       "save": "Speichern",

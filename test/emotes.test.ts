@@ -131,6 +131,34 @@ test('library: defaults, NAS pictures, GIFs (size M, hold until 2 loops), edits 
   fs.rmSync(d.root, { recursive: true, force: true });
 });
 
+test('library: the emojis are out before the pictures are rendered; pending pictures keep their place', async () => {
+  const d = tmpDirs();
+  fs.writeFileSync(path.join(d.dir, 'a.png'), await png('#ff0000'));
+  fs.writeFileSync(path.join(d.dir, 'laughing', 'b.gif'), await gif(8));
+  const a = lib(d);
+  const seen: { ids: string[]; admin: [string, boolean][] }[] = [];
+  a.onChange = () =>
+    seen.push({
+      ids: a.list.map((e) => e.id),
+      admin: a.admin().emotes.map((e) => [e.id, !!e.pending]),
+    });
+  await a.load();
+  assert.ok(seen.length >= 2, 'published before and after the pictures');
+  assert.equal(seen[0].ids.length, DEFAULT_EMOJIS.length, 'first: the emojis only');
+  assert.deepEqual(
+    seen[0].admin.filter(([id]) => id.startsWith('img-')),
+    [
+      ['img-a', true],
+      ['img-laughing-b', true],
+    ],
+    'the admin page lists pending pictures (in their place)',
+  );
+  const last = seen[seen.length - 1];
+  assert.equal(last.ids.length, DEFAULT_EMOJIS.length + 2, 'then the pictures');
+  assert.ok(last.admin.every(([, pending]) => !pending));
+  fs.rmSync(d.root, { recursive: true, force: true });
+});
+
 test('library: emoji list, uploads into the folder, sticker-editor frames, delete', async () => {
   const d = tmpDirs();
   const a = lib(d, ['🦄=angry', '😂']);
