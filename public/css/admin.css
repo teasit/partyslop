@@ -695,3 +695,85 @@ body.admin {
   padding: calc(var(--px) * 2);
   width: 6em;
 }
+
+/* shop items: prices and the gallery (items.tsx) */
+.admin-items-prices {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  margin-bottom: 12px;
+  padding: 10px;
+  background: var(--panel2);
+}
+.admin-items-prices .admin-hint {
+  flex-basis: 100%;
+}
+.admin-items-price {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.admin-items-price .input {
+  width: 5em;
+}
+.admin-items-price.tier-rare span:first-child {
+  color: #3a8aff;
+}
+.admin-items-price.tier-epic span:first-child {
+  color: #ff4fd0;
+}
+.admin-items-price.tier-legendary span:first-child {
+  color: #ffd23f;
+}
+.admin-items-slots {
+  gap: 4px;
+  margin-bottom: 10px;
+}
+.admin-items-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+  gap: 8px;
+}
+.admin-item {
+  --tier: transparent;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 8px 4px;
+  background: var(--panel2);
+  box-shadow: 0 0 0 2px var(--tier);
+  min-width: 0;
+}
+.admin-item.tier-rare {
+  --tier: #3a8aff;
+}
+.admin-item.tier-epic {
+  --tier: #ff4fd0;
+}
+.admin-item.tier-legendary {
+  --tier: #ffd23f;
+}
+.admin-item-name {
+  max-width: 100%;
+  text-align: center;
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+.admin-item-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+  font-size: 0.75rem;
+}
+.admin-item-meta .chip {
+  padding: 0 4px;
+}
+.admin-item-meta .tier {
+  color: var(--tier);
+}
+.admin-item-meta .nsfw {
+  color: var(--red);
+}

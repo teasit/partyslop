@@ -76,7 +76,7 @@ see [Development](docs/development.md#running-without-docker).
 | Port                       | Purpose                                                                                                                                               | Exposure                                                              |
 | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
 | `8080`                     | The app: start page (HOST / JOIN), phones (`/join/<code>`), host screens of VIPs (`/host/<code>`), read-only TV view (`/tv/<code>`), REST + WebSocket | may be published to the internet (ideally behind a TLS reverse proxy) |
-| `8081`                     | Admin page: profiles (VIP on/off, delete, new VIP), open lobbies & games (end them), Discord bot, AI moderator usage, version                         | **LAN only**                                                          |
+| `8081`                     | Admin page: profiles (VIP on/off, delete, new VIP), open lobbies & games (end them), Discord bot, AI moderator usage, shop items & prices, version    | **LAN only**                                                          |
 | `HTTPS_PORT` (e.g. `8443`) | Optional: the player app over HTTPS, see [HTTPS](#https-microphone--motion-sensors)                                                                   | like `8080`                                                           |
 
 ## HTTPS (microphone & motion sensors)

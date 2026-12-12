@@ -12,7 +12,8 @@ import {
 } from './util.ts';
 import { PIN_RE } from './auth.ts';
 import type { Deps } from './types.ts';
-import type { AdminModerator, AdminOverview } from '../shared/protocol.ts';
+import type { AdminItems, AdminModerator, AdminOverview } from '../shared/protocol.ts';
+import { DEFAULT_PRICES } from '../shared/items.ts';
 import { ModeratorService } from './moderator/index.ts';
 import { EmoteError, MAX_UPLOAD_BYTES } from './emotelib.ts';
 import type { WebApp } from './web.ts';
@@ -47,6 +48,16 @@ export function createAdminApp(deps: Deps, { web, notFound }: StaticHelpers) {
   const { config, i18n, store } = deps;
   const rooms = deps.rooms!;
   const startedAt = Date.now();
+
+  /** The item gallery: every item (shop order, priced) and the prices (AdminItems). */
+  function itemsAdmin(): AdminItems {
+    const shop = deps.shop;
+    return {
+      prices: shop?.prices() ?? DEFAULT_PRICES,
+      defaults: DEFAULT_PRICES,
+      items: shop?.items() ?? [],
+    };
+  }
 
   /** The AI moderator panel (also without key: then it explains how to switch it on). */
   function moderatorAdmin(): AdminModerator {
@@ -125,6 +136,13 @@ export function createAdminApp(deps: Deps, { web, notFound }: StaticHelpers) {
         if (r !== 'ok') return sendJson(res, r === 'not_found' ? 404 : 400, { error: r });
         return sendJson(res, 200, { ok: true });
       }
+    }
+
+    // shop items: the gallery (built-in + own, priced) and the prices of common items and tiers
+    if (p === '/api/admin/items' && m === 'GET') return sendJson(res, 200, itemsAdmin());
+    if (p === '/api/admin/items/prices' && m === 'POST') {
+      deps.shop?.setPrices(await readJson(req));
+      return sendJson(res, 200, itemsAdmin());
     }
 
     // custom emotes (NAS folder + uploads): list, original picture for the crop editor
