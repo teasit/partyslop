@@ -184,7 +184,8 @@ function TableScreen({ data: x, api }: Props<'table'>) {
           : t('durak.player.wait');
   else if (me === x.attacker && !x.table.length) msg = t('durak.player.yourTurnAttack');
   else if (x.canAttack || x.canPass) msg = t('durak.player.throwIn');
-  const status = note && note.on === x ? note : { text: msg, cls: 'dkp-status' };
+  // the hint (dkp-hint) gives way on a phone held sideways, a note (an error) doesn't
+  const status = note && note.on === x ? note : { text: msg, cls: 'dkp-status dkp-hint' };
 
   // 📳 a move only I can make (defend, open the attack): buzz shortly before the time is up
   // (the start of a bout already buzzes via the 'bout' event)
