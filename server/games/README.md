@@ -6,9 +6,9 @@ A game consists of four parts:
 shared/games/<id>.ts              the contract: views, events and messages (types only)
 server/games/<id>/index.ts        game logic (authoritative, runs on the server)
 server/games/<id>/i18n/de.json    texts: name, tagline, settings.*, ach.*, stats.*, …
-client/games/<id>/host.ts         renders the TV screen
-client/games/<id>/player.ts       renders the phone controller
-client/games/<id>/fixtures.ts     sample TV screens for the preview (optional, recommended)
+client/games/<id>/host.tsx        renders the TV screen (Preact)
+client/games/<id>/player.tsx      renders the phone controller (Preact)
+client/games/<id>/fixtures.ts     sample TV and phone screens for the preview (recommended)
 public/games/<id>/<id>.css        styles (optional)
 server/games/<id>/bot.ts          the bot player, GameDef.bot (optional, recommended)
 scripts/game-icons/<id>.ts        the pixel-art icon → public/img/games/<id>.svg
@@ -31,7 +31,7 @@ Several games are often developed in parallel branches. Everything a game needs 
 | bot player (demo mode, lobby bots, `scripts/bots.ts`) | `bot(kit)` in `server/games/<id>/bot.ts` (see `BotKit` in `server/types.ts`) |
 | 60-second demo on the join page                       | `demo: { …short settings }`                                                  |
 | AI moderator: how chatty, what the game is            | `moderator: { talk, about }`                                                 |
-| TV preview                                            | `client/games/<id>/fixtures.ts`                                              |
+| TV and phone preview                                  | `client/games/<id>/fixtures.ts`                                              |
 | pixel-art icon                                        | `scripts/game-icons/<id>.ts`, then `node scripts/game-icons.ts`              |
 | beta                                                  | `beta: true` – new games start in beta                                       |
 
@@ -175,13 +175,16 @@ erased – no `enum`, `namespace` or constructor parameter properties.
 
 ## Frontend modules
 
-Both `host.ts` and `player.ts` export `mount(root, api)` and return `{ update(data), onEvent?(e),
-destroy?() }`; `update` is called with every new view. `screenRouter` (`/js/common/ui.js`) does
-the usual work: one function per screen, rebuilt when the key changes.
+The screens are [Preact](https://preactjs.com) components (bundled with esbuild, nothing from a
+CDN). `host.tsx` and `player.tsx` export `mount(root, api)`; `screenRouter` (`/js/common/ui.js`)
+picks the component for the view's `screen` and wraps it with `screen(…)`: it is rendered when the
+screen starts, re-rendered with every update of the view (same key: state and effects live on)
+and unmounted when the key changes. Example: `client/games/zeitstrahl/host.tsx`.
 
-```ts
-import { h } from '/js/common/dom.js';
+```tsx
 import { useCss, screenRouter } from '/js/common/ui.js';
+import { screen, useGameEvent, useOnce, type ScreenProps } from '/js/ui/screen.js';
+import { Face, HostIntro, TimerBar } from '/js/ui/components.js';
 import type { GamePart } from '/shared/protocol.js';
 import type { HostApi } from '/js/common/api.js';
 import type { DrawingHostView, DrawingTypes } from '/shared/games/drawing.js';
@@ -190,35 +193,18 @@ type Api = HostApi<DrawingTypes>;
 type Ev = GamePart<DrawingTypes, 'hostEvent'>;
 type View = DrawingHostView;
 type V<S extends View['screen']> = Extract<View, { screen: S }>;
+type Props<S extends View['screen']> = ScreenProps<V<S>, Api>;
 
 useCss('/games/drawing/drawing.css');
 
-export function mount(root: HTMLElement, api: Api) {
-  return screenRouter<View, Api, Ev>(root, api, { intro, vote });
+export const mount = (root: HTMLElement, api: Api) =>
+  screenRouter<View, Api, Ev>(root, api, { intro: screen(Intro), vote: screen(Vote) });
+
+function Intro({ data, api }: Props<'intro'>) {
+  return <HostIntro game="drawing" endsAt={data.endsAt} rules={[api.t('drawing.intro.rule1')]} />;
 }
 
-function intro(root: HTMLElement, d: V<'intro'>, api: Api) {
-  root.append(h('h1', api.t('drawing.name')));
-  return {};
-}
-```
-
-Browser imports use the URLs the files are served at (`/js/common/dom.js`, `/shared/items.js`,
-`.js` endings); `client/tsconfig.json` maps them to the TypeScript sources.
-
-### Preact screens (`/js/ui/`)
-
-New screens can be [Preact](https://preactjs.com) components (bundled, nothing from a CDN). Name
-the file `host.tsx` / `player.tsx` and wrap a component with `screen(…)` – it is rendered when the
-screen starts, re-rendered with every update of the view (same key: state and effects live on) and
-unmounted when it ends. Components and the screen functions above mix in one router, so an
-existing game can move one screen at a time. Example: `client/games/zeitstrahl/host.tsx`.
-
-```tsx
-import { screen, useGameEvent, useOnce, type ScreenProps } from '/js/ui/screen.js';
-import { Face, TimerBar } from '/js/ui/components.js';
-
-function Vote({ data, api }: ScreenProps<V<'vote'>, Api>) {
+function Vote({ data, api }: Props<'vote'>) {
   useOnce(() => {
     api.audio.playMusic('tension');
     return () => api.audio.fadeOutMusic(0.4);
@@ -228,30 +214,40 @@ function Vote({ data, api }: ScreenProps<V<'vote'>, Api>) {
     <div class="panel">
       <TimerBar endsAt={data.endsAt} onSecond={(s) => s <= 5 && api.audio.tick(true)} />
       {data.done.map((pid) => (
-        <Face p={api.player(pid)} size={40} />
+        <Face key={pid} p={api.player(pid)} size={40} />
       ))}
     </div>
   );
 }
-
-export const mount = (root: HTMLElement, api: Api) =>
-  screenRouter<View, Api, Ev>(root, api, { intro, vote: screen(Vote) });
 ```
 
-State that changes between updates of the view – a selected card, a draft, an open panel – is a
-signal ([@preact/signals](https://preactjs.com/guide/v10/signals/)): `const pick = useSignal<number
-| null>(null)`, read `pick.value`, set it in a handler. Countdowns are signals too
-([`/js/ui/time.ts`](../../client/js/ui/time.ts)): `const left = useTimeLeft(data.endsAt)`, then
-`<div>{left.seconds}</div>` or `<div class="bar" style={left.bar} />` – the text and the bar change
-on their own, without re-rendering the component, from one animation-frame loop that runs only
-while a countdown is shown. `useEverySecond(left, (s) => …)` for ticking sounds, `useCountdown`
-for a canvas.
+Browser imports use the URLs the files are served at (`/js/common/ui.js`, `/shared/items.js`,
+`.js` endings); `client/tsconfig.json` maps them to the TypeScript sources.
 
-`/js/ui/screen.js`: `screen`, `useGameEvent`, `useCountdown` (bars and numbers that count down
-every frame without re-rendering), `useOnce` (music, sounds), `useScreenRoot`.
-`/js/ui/components.js`: `TimerBar`, `IntroBar`, `Rules`, `HostIntro`, `PlayerMessage`,
-`DoneFaces`, `Face`, `Emoji`, `GameIcon`, and `Dom` for anything made by the DOM helpers (chip
-stacks, canvases). They render the same markup and CSS classes as the helpers in `ui.ts`.
+**State and signals.** State that changes between updates of the view – a selected card, a draft,
+an open panel – is `useState` or a signal ([@preact/signals](https://preactjs.com/guide/v10/signals/)).
+Use signals for what changes often: countdowns ([`/js/ui/time.ts`](../../client/js/ui/time.ts)):
+`const left = useTimeLeft(data.endsAt)`, then `<div>{left.seconds}</div>` or
+`<div class="bar" style={left.bar} />` – the text and the bar change on their own, without
+re-rendering the component, from one animation-frame loop that runs only while a countdown is
+shown; `useEverySecond(left, (s) => …)` for ticking sounds, `useCountdown` for a canvas. A clock
+as text: `useComputed(() => fmtClock(endsAt - serverClock.value))`. Live rows (a scoreboard fed by
+ticks) go into a small component that reads the signal, so only it re-renders.
+
+**Canvases, Pixi/three.js stages, pad widgets** stay imperative: create them in a
+`useLayoutEffect` on a `ref` and destroy them in its cleanup; DOM nodes made elsewhere
+(`api.avatarEl`, a joystick) go in with `useMount(node)` / `useWidget(make, destroy)`. Things that
+change every animation frame (a first-person overlay, a power bar) are updated through refs, not
+state. Preact leaves nodes it didn't render alone, so a stage can append its canvas into a JSX box.
+
+`/js/ui/screen.js`: `screen`, `useGameEvent`, `useEmote` (show a player's emote in the game itself,
+return true), `useCountdown`, `useOnce` (music, sounds), `useScreenRoot`.
+`/js/ui/components.js`: `HostIntro`, `PlayerIntro`, `IntroBar`, `Rules`, `TimerBar`,
+`PlayerMessage`, `DoneFaces`, `Standings`, `TeamsBar`, `ConfirmButton`, `TextEntry`, `NumberPad`,
+`Face`, `Avatar`, `Emoji`, `IconText`, `GameIcon`, `Dom`, `useMount`, `useWidget`.
+`/js/ui/pad.js` (game pads): `usePadSession` (screen on, full screen, sideways only),
+`useController`, `useListener`, `EmoteStrip`. `/js/ui/cards.js`: `PlayingCard`, `Hand`, `Pile`,
+`Suit`. Give list items a `key` (a player id) – `Face` only redraws when its player changes.
 
 Useful parts of `api` (`client/js/common/api.ts`): `send(msg)` (phone → `onPlayer`; host:
 `api.game(msg)` → `onHost`), `player(pid)`, `t`, `fmt`, `points`, `serverNow()` (for timers),
@@ -360,6 +356,6 @@ calls the function it returns in `destroy()`. A touch device held upright then s
 game but a full-screen "turn your phone" gate (with a "full screen & sideways" button where the
 browser can lock the orientation) – **don't build a portrait layout for such a screen**. Desktop
 browsers never see the gate. While it is active the player shell drops its width limit, slims the
-header and moves the emote bar to the right. Pass `landscape: true` to `playerIntro()` so the
-intro tells the players beforehand. Used by Pärchenjagd (board), Bombenstimmung and Schnappschuss
+header and moves the emote bar to the right. Use `<PlayerIntro landscape …>` so the intro tells the players
+beforehand; `usePadSession(ref)` (`/js/ui/pad.js`) does both for a game pad. Used by Pärchenjagd (board), Bombenstimmung and Schnappschuss
 Spektakel (pads).

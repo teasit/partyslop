@@ -118,7 +118,7 @@ cut into frame textures: walking (`F_MOVING`) swings legs and arms 8 steps a sec
 a bomber's tile shows the dropping pose for 0.3 s.
 
 **Emotes** go over the heads: the TV app asks the game first (`GameScreen.onEmote`, forwarded by
-`screenRouter`); Blast attaches the emote to the bomber or ghost (`BlastStage.attach`, a DOM element
+`screenRouter` to the screen's `useEmote`); Blast attaches the emote to the bomber or ghost (`BlastStage.attach`, a DOM element
 that follows it in the label layer) and returns true, so nothing flies through the screen.
 `GameDef.emoteCooldown` (5 s here) makes the room drop faster emotes during the game.
 
