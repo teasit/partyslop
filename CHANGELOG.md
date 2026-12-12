@@ -1,5 +1,30 @@
 # Changelog
 
+## [0.8.0](https://github.com/teasit/partyslop/compare/v0.7.0...v0.8.0) (2026-12-12)
+
+
+### Features
+
+* **admin:** item gallery with the gold prices of common items and tiers ([08603da](https://github.com/teasit/partyslop/commit/08603da0ff89b55c44f9b69fbbd6509e200dda0c))
+* **items:** built-in items as PNG + JSON files; one body width ([811335e](https://github.com/teasit/partyslop/commit/811335e1f34476549ed5e1a5da5ad12957760b41))
+* **items:** own shop items as PNG + JSON; built-in items export as templates ([5f7a86e](https://github.com/teasit/partyslop/commit/5f7a86e814a2ffc4ff5a0994bbd40c6d6ca4f607))
+* **latency:** fair timing for remote players, synced clocks, smooth ticks ([125d423](https://github.com/teasit/partyslop/commit/125d423cd7ca41bc0d4821cd1039ea4ba6643e89))
+* **preview:** phone screens in the preview; countdowns as signals ([4b57480](https://github.com/teasit/partyslop/commit/4b5748097af468c0a7c79aca7ff310e657c57952))
+* **ui:** Face keeps its node when the pose changes; width signal; GameIcon fallback ([21d363d](https://github.com/teasit/partyslop/commit/21d363d397b8672a2570cdad2464b1e8cf35a13e))
+* **ui:** Preact screens for games – kit in client/js/ui, Zeitstrahl's TV as the first ([807f8bf](https://github.com/teasit/partyslop/commit/807f8bf5752b5981319b8085ca1b99c7d49e2013))
+
+
+### Bug fixes
+
+* **bowling:** phone swipe mode when the sensor probe settles before the effect ([a610373](https://github.com/teasit/partyslop/commit/a6103738389aa78f18e4979df8552d93e8d37946))
+* item colors, game clocks, empty lobbies, realtime time steps ([bd480e5](https://github.com/teasit/partyslop/commit/bd480e5d479c5401df9fb428b9ff1cc359987263))
+* **preview:** still mode stops the server clock; game events from the first render ([4595997](https://github.com/teasit/partyslop/commit/4595997b7cf3469b2b14b7c383fe7bf1dc16e98b))
+
+
+### Performance
+
+* **media:** emote pictures load in the background, each one as soon as it is ready ([a01f961](https://github.com/teasit/partyslop/commit/a01f961b6cad7931cd9106bdfcc2d4ab11aabc92))
+
 ## [0.7.0](https://github.com/teasit/partyslop/compare/v0.6.0...v0.7.0) (2026-12-12)
 
 
