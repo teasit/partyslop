@@ -60,7 +60,12 @@ export function mount(root: HTMLElement, api: Api) {
 /** The motion sensors' state, re-rendering when it changes (probe, permission). */
 function useMotionState() {
   const [s, set] = useState(motionState);
-  useEffect(() => onMotionChange(() => set(motionState())), []);
+  useEffect(() => {
+    const off = onMotionChange(() => set(motionState()));
+    // the probe may have settled between the render and this effect
+    set(motionState());
+    return off;
+  }, []);
   return [s, () => set(motionState())] as const;
 }
 
