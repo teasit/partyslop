@@ -744,9 +744,7 @@
     "join": "MITSPIELEN",
     "backTo": "Du bist noch in Lobby {code}.",
     "host": "HOSTEN",
-    "hostHint": "Eine neue Lobby für den Fernseher öffnen (nur VIPs).",
-    "demo": "DEMO",
-    "demoHint": "Ohne Code reinschnuppern: Schau Bots beim Spielen zu."
+    "demo": "DEMO"
   },
   "host": {
     "title": "Lobby hosten",

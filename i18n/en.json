@@ -744,9 +744,7 @@
     "join": "JOIN",
     "backTo": "You're still in lobby {code}.",
     "host": "HOST",
-    "hostHint": "Open a new lobby for the TV (VIPs only).",
-    "demo": "DEMO",
-    "demoHint": "Take a peek without a code: watch bots play."
+    "demo": "DEMO"
   },
   "host": {
     "title": "Host a lobby",
