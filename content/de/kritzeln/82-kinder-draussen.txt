@@ -1,0 +1,57 @@
+# Kritzeln: ein Wort pro Zeile, optional | weitere richtige Antworten (Komma)
+# Für Kinder: einfache Wörter, die leicht zu malen sind – nur in Kinder-Lobbys vorausgewählt.
+@titel: Kinder: Draußen & Fantasie
+@beschreibung: Wetter, Fahrzeuge, Märchen und Fantasie – für Kinder
+@icon: 🌈
+@reihenfolge: 82
+@kinder: ja
+Sonne
+Mond
+Stern
+Wolke
+Regenbogen
+Regen
+Blitz
+Schneemann
+Schneeflocke
+Baum
+Blume
+Blatt
+Pilz
+Berg
+Insel
+Haus
+Zelt
+Brücke
+Ampel
+Auto
+Bus
+Zug | Eisenbahn
+Flugzeug
+Schiff
+Boot
+Rakete
+Fahrrad | Rad
+Traktor
+Feuerwehrauto | Feuerwehr
+Hubschrauber
+Sandburg
+Kürbis
+Herz
+Burg | Schloss
+Krone
+Drache
+Gespenst | Geist
+Pirat
+Schatzkiste | Schatz, Schatztruhe
+Roboter
+Einhorn
+Zauberer
+Zauberstab
+Hexe
+Ritter
+Meerjungfrau | Nixe
+Fee
+Ufo
+Monster
+Weihnachtsmann | Nikolaus

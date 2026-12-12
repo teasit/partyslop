@@ -107,10 +107,19 @@
     "newProfilesOn": "Handys dürfen neue Profile anlegen.",
     "newProfilesOff": "Neue Profile gesperrt: nur vorhandene Profile und Gäste.",
     "guest": "Gast",
-    "sfwOff": "Ab 18: alle Inhalte, Outfits und Wörter erlaubt – antippen für jugendfrei (SFW)",
-    "sfwOn": "Jugendfrei (SFW): keine 18+-Kategorien und -Outfits, Schimpfwörter werden zensiert – antippen für ab 18",
-    "adult": "Ab 18",
-    "nsfwSet": "Ab 18 – in jugendfreien Lobbys ausgeblendet"
+    "rating": {
+      "adult": "Ab 18: alle Inhalte, Outfits und Wörter erlaubt",
+      "sfw": "Jugendfrei (SFW): keine 18+-Kategorien und -Outfits, Schimpfwörter werden zensiert",
+      "kids": "Kinder: jugendfrei, und ausgewählt sind nur die Kinder-Kategorien (einfache Fragen und Wörter)",
+      "tapFor": "antippen: {name}"
+    },
+    "ratingName": {
+      "adult": "Ab 18",
+      "sfw": "Jugendfrei",
+      "kids": "Kinder"
+    },
+    "nsfwSet": "Ab 18 – in jugendfreien Lobbys ausgeblendet",
+    "kidsSet": "Für Kinder – nur in Kinder-Lobbys vorausgewählt"
   },
   "admin": {
     "title": "Admin",
@@ -140,9 +149,12 @@
     "delete": "Löschen",
     "vipMake": "VIP",
     "vipRemove": "VIP entfernen",
-    "sfwOnly": "Nur jugendfrei",
-    "sfwAllowed": "Ab 18 erlaubt",
-    "sfwOnlyHint": "Nur jugendfrei: Die Lobbys dieses VIPs sind immer SFW (keine 18+-Kategorien und -Outfits, Schimpfwörter zensiert) – der 🔞-Schalter fehlt dort. Antippen zum Umschalten.",
+    "rating": {
+      "adult": "Ab 18 erlaubt",
+      "sfw": "Nur jugendfrei",
+      "kids": "Kind"
+    },
+    "ratingHint": "Was die Lobbys dieses VIPs zeigen dürfen – antippen zum Umschalten. 🔞 Ab 18 erlaubt: Der VIP wählt selbst. 🧸 Nur jugendfrei: nie 18+ (keine 18+-Kategorien und -Outfits, Schimpfwörter zensiert), auf Kinder umstellen geht noch. 🧒 Kind: immer eine Kinder-Lobby – jugendfrei, nur Kinder-Kategorien ausgewählt, kein Schalter.",
     "pin": "PIN",
     "badPin": "Die PIN muss aus 4 bis 8 Ziffern bestehen.",
     "vipHint": "Nur VIPs können auf der Startseite eine Lobby hosten (HOST). Auf dem Handy steuern sie das Spiel als Fernbedienung. VIP-Profile sind durch eine PIN geschützt.",

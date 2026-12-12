@@ -75,8 +75,10 @@ export interface Profile {
   moderatorLook?: { v: number; text: string };
   /** VIPs: how the AI moderator of their lobbies behaves (server/moderator/) */
   moderator?: ModeratorPrefs;
-  /** VIPs: the admin limited their lobbies to SFW (no 18+ switch, see Room.sfw) */
+  /** VIPs: the admin limited their lobbies to SFW (no 18+, see Room.ratingFloor) */
   sfwOnly?: boolean;
+  /** VIPs: the admin marked them as a kid – their lobbies are always kids lobbies (Room.ratingFloor) */
+  kid?: boolean;
   /** VIPs: game ids they marked with ♥ – listed first in the game selection (Room.gamesList) */
   favorites?: string[];
 }
@@ -245,8 +247,9 @@ export interface GameCtx<G = {}> {
   t: Translate;
   config: Config;
   /**
-   * The lobby is SFW (family friendly): no 18+ content, offensive words in player texts are
-   * masked (playerText(…, ctx.sfw)). Read it when needed – the host may switch it in the lobby.
+   * The lobby is SFW (family friendly – kids lobbies too): no 18+ content, offensive words in
+   * player texts are masked (playerText(…, ctx.sfw)). Read it when needed – the host may switch
+   * it in the lobby.
    */
   readonly sfw: boolean;
   music?: MusicLibrary;

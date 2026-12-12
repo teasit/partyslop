@@ -13,6 +13,7 @@ import {
 import { PIN_RE } from './auth.ts';
 import type { Deps } from './types.ts';
 import type { AdminItems, AdminModerator, AdminOverview } from '../shared/protocol.ts';
+import { isRating } from '../shared/protocol.ts';
 import { DEFAULT_PRICES } from '../shared/items.ts';
 import { ModeratorService } from './moderator/index.ts';
 import { EmoteError, MAX_UPLOAD_BYTES } from './emotelib.ts';
@@ -225,10 +226,18 @@ export function createAdminApp(deps: Deps, { web, notFound }: StaticHelpers) {
       return sendJson(res, 200, { ok: true });
     }
 
-    // limit a VIP's lobbies to SFW (no 18+ switch in their lobby)
+    // limit a VIP's lobbies: 18+ allowed (adult), SFW only (sfw) or a kid (kids: always kids lobbies)
+    if (p === '/api/admin/rating' && m === 'POST') {
+      const body = await readJson(req);
+      if (!isRating(body.rating)) return sendJson(res, 400, { error: 'bad_rating' });
+      if (!rooms.setRatingFloor(String(body.id || ''), body.rating))
+        return sendJson(res, 404, { error: 'not_found' });
+      return sendJson(res, 200, { ok: true });
+    }
+    // the older switch: SFW only on / off
     if (p === '/api/admin/sfw' && m === 'POST') {
       const body = await readJson(req);
-      if (!rooms.setSfwOnly(String(body.id || ''), !!body.on))
+      if (!rooms.setRatingFloor(String(body.id || ''), body.on ? 'sfw' : 'adult'))
         return sendJson(res, 404, { error: 'not_found' });
       return sendJson(res, 200, { ok: true });
     }

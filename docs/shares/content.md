@@ -41,13 +41,14 @@ Feld 1 | Feld 2 | Feld 3
   and `#` comments are skipped.
 - **Headers** (`@key: value`):
 
-  | Header          |                                                                                                                  |
-  | --------------- | ---------------------------------------------------------------------------------------------------------------- |
-  | `@titel`        | name of the set in the settings (default: the file name)                                                         |
-  | `@beschreibung` | short description                                                                                                |
-  | `@icon`         | emoji shown next to the set                                                                                      |
-  | `@reihenfolge`  | sort order among the sets (default 100; your sets come after the built-in ones)                                  |
-  | `@nsfw: ja`     | an 18+ set: hidden in [SFW lobbies](../features.md#18-and-sfw-lobbies), marked with a red **18+** chip otherwise |
+  | Header          |                                                                                                                                 |
+  | --------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+  | `@titel`        | name of the set in the settings (default: the file name)                                                                        |
+  | `@beschreibung` | short description                                                                                                               |
+  | `@icon`         | emoji shown next to the set                                                                                                     |
+  | `@reihenfolge`  | sort order among the sets (default 100; your sets come after the built-in ones)                                                 |
+  | `@nsfw: ja`     | an 18+ set: hidden in [SFW lobbies](../features.md#18-and-sfw-lobbies), marked with a red **18+** chip otherwise                |
+  | `@kinder: ja`   | a kids set: the only one selected in [kids lobbies](../features.md#kids-lobbies), deselected (yellow **Kinder** chip) otherwise |
 
 - Invalid lines are skipped and marked with a red `!` in the lobby (details in the container log).
 - Content the hosting VIP has already played comes last: a new cycle starts once everything was

@@ -43,6 +43,8 @@ export interface SetMeta {
   order: number;
   /** adult content (`@nsfw: ja`): hidden in SFW lobbies (Room.sfw) */
   nsfw?: boolean;
+  /** made for kids (`@kinder: ja`): selected only in kids lobbies, left out elsewhere (Room.ratedSchema) */
+  kids?: boolean;
   meta: Meta;
 }
 
@@ -104,6 +106,7 @@ export function setMeta(meta: Meta, fallbackTitle: string): SetMeta {
     icon: meta.icon || '❓',
     order: Number(meta.reihenfolge || meta.order) || 100,
     nsfw: isYes(meta.nsfw ?? meta.ab18),
+    kids: isYes(meta.kinder ?? meta.kids),
     meta,
   };
 }
@@ -260,9 +263,12 @@ export function rememberUsed(data: { recent?: string[] }, keys: string[], max = 
   data.recent = [...(data.recent || []).filter((k) => !used.has(k)), ...keys].slice(-max);
 }
 
-/** One set as an option of a "sets" multi-select (adult sets are marked: SFW lobbies drop them, see Room.sfwSchema). */
+/**
+ * One set as an option of a "sets" multi-select. Adult sets are marked (SFW lobbies drop them),
+ * so are kids sets (only selected in kids lobbies) – see Room.ratedSchema.
+ */
 export function setOption(
-  s: Parsed & SetSource & { nsfw?: boolean },
+  s: Parsed & SetSource & { nsfw?: boolean; kids?: boolean },
   count: number,
 ): SettingOption {
   return {
@@ -274,6 +280,7 @@ export function setOption(
     custom: s.custom,
     errors: s.errors.length,
     ...(s.nsfw ? { nsfw: true } : {}),
+    ...(s.kids && !s.nsfw ? { kids: true } : {}),
   };
 }
 

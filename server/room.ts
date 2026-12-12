@@ -26,6 +26,7 @@ import {
   DEFAULT_RTT,
   type Stamps,
 } from './kit/timing.ts';
+import { isRating, stricter, type Rating } from '../shared/protocol.ts';
 import type { RoomManager } from './rooms.ts';
 import type { LobbySnapshot } from './discord/card.ts';
 import type {
@@ -94,6 +95,7 @@ const VIP_COMMANDS = new Set<string>([
   'discord',
   'newProfiles',
   'sfw',
+  'rating',
 ]);
 /** Remote commands only the lobby owner's phone may send (the AI moderator settings are stored on its profile). */
 const OWNER_COMMANDS = new Set<string>(['moderator', 'moderatorTest']);
@@ -172,6 +174,8 @@ export class Room {
   phase: Phase = 'lobby';
   selectedGame: string;
   lastSettings: Record<string, Settings> = {};
+  /** game id → the rating lastSettings were chosen under and which keys are content selections (Room.lastValues) */
+  lastRated: Record<string, { rating: Rating; multi: string[] }> = {};
   /** the running game – game specific messages are checked by the game itself */
   game: GameInstance<any> | null = null;
   gameId: string | null = null;
@@ -216,8 +220,8 @@ export class Room {
   discordHidden = true;
   /** phones may create new profiles here (off by default – config NEW_PROFILES – existing profiles and guests only; the VIP can switch it) */
   newProfiles = false;
-  /** the host switched the lobby to SFW (🔞 in the lobby; 18+ is the default) – see `sfw` */
-  sfwChosen = false;
+  /** what the host chose in the lobby (🔞 / 🧸 / 🧒; 18+ is the default) – see `rating` */
+  ratingChosen: Rating = 'adult';
   /** guest profiles of this lobby (Store.transient, removed when the lobby closes) */
   guests = new Set<string>();
   /** pid → motion sensors of the phone (reported by the phone, see client/js/common/motion.ts) */
@@ -326,6 +330,7 @@ export class Room {
           room.gameId ? room.d.i18n.t(`${room.gameId}.name`) : room.d.i18n.t('moderator.lobby'),
         send: (msg) => room.toHosts({ t: 'mod', id: ++room.modSeq, ...msg }),
         sfw: () => room.sfw,
+        kids: () => room.kids,
         alive: () => room.manager?.rooms.get(room.code) === room,
         lobby: () => room.code,
         vip: () => {
@@ -338,19 +343,57 @@ export class Room {
     return this.modInst;
   }
 
-  // ------------------------------------------------------------------ SFW / 18+
+  // ------------------------------------------------------------------ 18+ / SFW / kids
 
-  /** The admin limited the VIP hosting this lobby to SFW: always SFW, no switch. */
+  /**
+   * The loosest rating this lobby may have: the admin's limit for the VIP hosting it – a kid
+   * (always a kids lobby), SFW only, or none (`adult`).
+   */
+  get ratingFloor(): Rating {
+    const p = this.d.store.profile(this.owner);
+    return p?.kid ? 'kids' : p?.sfwOnly ? 'sfw' : 'adult';
+  }
+
+  /** 18+, SFW or kids: what the host chose, but never looser than the admin's limit. */
+  get rating(): Rating {
+    return stricter(this.ratingChosen, this.ratingFloor);
+  }
+
+  /** The admin limited the VIP hosting this lobby to SFW (or kids): never 18+. */
   get sfwLocked(): boolean {
-    return !!this.d.store.profile(this.owner)?.sfwOnly;
+    return this.ratingFloor !== 'adult';
   }
 
   /**
-   * SFW lobby: adult content sets and shop items are hidden (worn ones are taken off), offensive
-   * words in player texts are masked and the AI moderator keeps it clean.
+   * SFW lobby (also kids lobbies): adult content sets and shop items are hidden (worn ones are
+   * taken off), offensive words in player texts are masked and the AI moderator keeps it clean.
    */
   get sfw(): boolean {
-    return this.sfwChosen || this.sfwLocked;
+    return this.rating !== 'adult';
+  }
+
+  /** Kids lobby: SFW, and the content sets start with only the kids content selected (ratedSchema). */
+  get kids(): boolean {
+    return this.rating === 'kids';
+  }
+
+  /**
+   * The host picks 18+, SFW or kids (below the admin's limit: ignored). Adult items come off,
+   * the TV and the remotes reload the settings: other content sets are selected now.
+   */
+  setRating(rating: Rating) {
+    if (stricter(rating, this.ratingFloor) !== rating) return;
+    const before = this.rating;
+    this.ratingChosen = rating;
+    this.ratingChanged(before);
+  }
+
+  /** After the rating changed (the host's switch or the admin's limit): everybody follows. */
+  ratingChanged(before: Rating) {
+    this.enforceSfw();
+    this.broadcastRoom();
+    // open settings screens reload (18+ sets come and go, kids sets are selected or not)
+    if (this.rating !== before) this.toHosts({ t: 'settingsChanged', gameId: this.selectedGame });
   }
 
   /** SFW: takes the adult items off everybody here (stored – they put them on again themselves). */
@@ -366,27 +409,54 @@ export class Room {
     return changed;
   }
 
-  /** The settings of a game as this lobby offers them: SFW drops the 18+ options (content sets). */
-  sfwSchema(schema: SchemaField[]): SchemaField[] {
-    if (!this.sfw) return schema;
+  /**
+   * The settings of a game as this lobby offers them. SFW and kids lobbies drop the 18+ options
+   * (content sets). Kids content (`kids` options) is only selected in kids lobbies – there it is
+   * the only content selected; the others stay available to tick. A field without any kids
+   * content keeps its usual selection, so every game can still be played. Kids lobbies list the
+   * kids content first.
+   */
+  ratedSchema(schema: SchemaField[]): SchemaField[] {
+    const { sfw, kids } = this;
     return schema.map((f) => {
       if (f.type === 'multi') {
-        const options = f.options.filter((o) => !o.nsfw);
+        let options = sfw ? f.options.filter((o) => !o.nsfw) : f.options;
+        if (kids) options = [...options.filter((o) => o.kids), ...options.filter((o) => !o.kids)];
         const ok = new Set(options.map((o) => o.value));
-        return { ...f, options, default: f.default.filter((v) => ok.has(v)) };
+        const forKids = options.filter((o) => o.kids).map((o) => o.value);
+        const usual = f.default.filter((v) => ok.has(v));
+        const grownUp = usual.filter((v) => !forKids.includes(v));
+        const def = kids && forKids.length ? forKids : grownUp.length ? grownUp : usual;
+        return { ...f, options, default: def };
       }
       if (f.type === 'select') {
-        const options = f.options.filter((o) => !o.nsfw);
+        const options = sfw ? f.options.filter((o) => !o.nsfw) : f.options;
+        const forKids = kids ? options.find((o) => o.kids) : undefined;
         return {
           ...f,
           options,
-          default: options.some((o) => o.value === f.default)
-            ? f.default
-            : (options[0]?.value ?? f.default),
+          default:
+            forKids?.value ??
+            (options.some((o) => o.value === f.default)
+              ? f.default
+              : (options[0]?.value ?? f.default)),
         };
       }
       return f;
     });
+  }
+
+  /**
+   * The last settings of a game. Its content selections only count while the lobby has the
+   * rating they were made under – after a switch the new rating's defaults apply (ratedSchema).
+   */
+  lastValues(gameId: string): Settings | null {
+    const last = this.lastSettings[gameId];
+    const rated = this.lastRated[gameId];
+    if (!last || !rated || rated.rating === this.rating) return last ?? null;
+    const out = { ...last };
+    for (const k of rated.multi) delete out[k];
+    return out;
   }
 
   /** The moderator settings of the VIP hosting this lobby. */
@@ -711,6 +781,8 @@ export class Room {
       newProfiles: this.newProfiles,
       sfw: this.sfw,
       sfwLocked: this.sfwLocked,
+      rating: this.rating,
+      ratingFloor: this.ratingFloor,
       moderator: this.moderatorInfo(),
       paused: this.pausedAt !== null,
       pausable: this.canPause(),
@@ -745,6 +817,8 @@ export class Room {
         pausable: this.canPause(),
         sfw: this.sfw,
         sfwLocked: this.sfwLocked,
+        rating: this.rating,
+        ratingFloor: this.ratingFloor,
       };
       // the lobby owner's phone can change the AI moderator (its own stored settings)
       if (pid === this.owner) msg.vip.moderator = this.moderatorInfo();
@@ -1087,14 +1161,13 @@ export class Room {
       case 'settings': {
         const g = games.get(msg.gameId);
         if (!g) return;
-        const schema = this.sfwSchema(await g.settingsSchema(this.d));
+        const schema = this.ratedSchema(await g.settingsSchema(this.d));
+        const last = this.lastValues(g.id);
         this.send(ws, {
           t: 'settings',
           gameId: g.id,
           schema,
-          values: this.lastSettings[g.id]
-            ? this.normalizeSettings(schema, this.lastSettings[g.id])
-            : null,
+          values: last ? this.normalizeSettings(schema, last) : null,
         });
         break;
       }
@@ -1109,7 +1182,7 @@ export class Room {
         break;
       case 'again':
         if (this.result)
-          await this.startGame(this.result.gameId, this.lastSettings[this.result.gameId] || {}, ws);
+          await this.startGame(this.result.gameId, this.lastValues(this.result.gameId) || {}, ws);
         break;
       case 'next':
         if (this.phase === 'podium') this.showStats();
@@ -1191,13 +1264,10 @@ export class Room {
         this.broadcastRoom();
         break;
       case 'sfw':
-        // a VIP the admin limited to SFW has no switch
-        if (this.sfwLocked) return;
-        this.sfwChosen = !!msg.on;
-        this.enforceSfw();
-        this.broadcastRoom();
-        // open settings screens reload (the 18+ sets come and go)
-        this.toHosts({ t: 'settingsChanged', gameId: this.selectedGame });
+        this.setRating(msg.on ? 'sfw' : 'adult');
+        break;
+      case 'rating':
+        if (isRating(msg.rating)) this.setRating(msg.rating);
         break;
       case 'moderator': {
         const vip = store.profile(this.owner);
@@ -1668,9 +1738,13 @@ export class Room {
       this.send(ws, { t: 'error', key: 'errors.notEnoughPlayers', params: { n: def.minPlayers } });
       return;
     }
-    const schema = this.sfwSchema(await def.settingsSchema(this.d));
+    const schema = this.ratedSchema(await def.settingsSchema(this.d));
     const settings = this.normalizeSettings(schema, raw);
     this.lastSettings[gameId] = settings;
+    this.lastRated[gameId] = {
+      rating: this.rating,
+      multi: schema.filter((f) => f.type === 'multi').map((f) => f.key),
+    };
     this.disposeGame();
     this.participants = new Set(online.slice(0, def.maxPlayers));
     this.dropped = new Set();

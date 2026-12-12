@@ -8,6 +8,7 @@ import type {
   AdminProfile,
   ProfileDetails,
   PublicProfile,
+  Rating,
 } from '../shared/protocol.ts';
 
 export const CODE_RE = /^[A-Z]{5}$/;
@@ -158,7 +159,8 @@ export class RoomManager {
       lobby: this.roomOf(p.id)?.code ?? null,
       hosting: [...this.rooms.values()].filter((r) => r.owner === p.id).map((r) => r.code),
       content: this.adminContent(p.id),
-      sfwOnly: !!p.sfwOnly,
+      sfwOnly: !!(p.sfwOnly || p.kid),
+      kid: !!p.kid,
     }));
   }
 
@@ -244,18 +246,21 @@ export class RoomManager {
     return 'ok';
   }
 
-  /** The admin limits a VIP to SFW lobbies (or lifts it): their open lobbies follow at once. */
-  setSfwOnly(id: string, on: boolean): boolean {
+  /**
+   * The admin limits a VIP's lobbies: `sfw` (never 18+), `kids` (the VIP is a kid: always kids
+   * lobbies) or `adult` (no limit). Their open lobbies follow at once.
+   */
+  setRatingFloor(id: string, floor: Rating): boolean {
     const p = this.deps.store.profile(id);
     if (!p || p.guest) return false;
-    if (on) p.sfwOnly = true;
-    else delete p.sfwOnly;
+    const open = [...this.rooms.values()].filter((r) => r.owner === id);
+    const before = open.map((r) => r.rating);
+    if (floor === 'adult') delete p.sfwOnly;
+    else p.sfwOnly = true;
+    if (floor === 'kids') p.kid = true;
+    else delete p.kid;
     this.deps.store.save();
-    for (const r of this.rooms.values()) {
-      if (r.owner !== id) continue;
-      r.enforceSfw();
-      r.broadcastRoom();
-    }
+    open.forEach((r, i) => r.ratingChanged(before[i]));
     return true;
   }
 

@@ -3,14 +3,17 @@ import { t } from '../common/i18n.js';
 import { emojiImg, gameIcon, iconText } from '../common/pixel.js';
 import { settingsForm, initialValues, settingsValid } from '../common/settings.js';
 import { confirmBtn, betaBadge, favButton, trackName } from '../common/ui.js';
-import type {
-  HostToServer,
-  ModeratorPrefs,
-  PlayerRoomMsg,
-  PlayerToServer,
-  SchemaField,
-  Settings,
-  SettingsMsg,
+import {
+  nextRating,
+  RATING_EMOJI,
+  type HostToServer,
+  type ModeratorPrefs,
+  type PlayerRoomMsg,
+  type PlayerToServer,
+  type Rating,
+  type SchemaField,
+  type Settings,
+  type SettingsMsg,
 } from '/shared/protocol.js';
 
 /** What the remote can send to the TV: host commands plus the sound toggles. */
@@ -45,8 +48,8 @@ export function createRemote({
   let lastPhase: string | null = null;
   let lastGame: string | null = null;
   let lastPaused = false;
-  /** the lobby's SFW mode the cached settings belong to (18+ sets come and go) */
-  let lastSfw: boolean | null = null;
+  /** the lobby's rating the cached settings belong to (18+ sets come and go, kids sets are selected or not) */
+  let lastRating: Rating | null = null;
   /** main panel or the AI moderator submenu */
   let view: 'main' | 'mod' = 'main';
   /** the moderator info the submenu shows (re-rendered only when it changes – keeps the typing) */
@@ -299,18 +302,22 @@ export function createRemote({
         t('lobby.newProfiles'),
         remote.newProfiles ? ' ✓' : ' ✕',
       );
-      // 18+ content (default) or SFW – not for VIPs the admin limited to SFW
-      const adult = remote.sfwLocked
-        ? null
-        : h(
-            `button.btn.small${remote.sfw ? '.ghost' : '.selected'}`,
-            {
-              onclick: () => vip({ t: 'sfw', on: !remote.sfw }),
-            },
-            emojiImg('🔞', 18),
-            t('lobby.adult'),
-            remote.sfw ? ' ✕' : ' ✓',
-          );
+      // 18+ (default) → SFW → kids, like the TV's switch – not for VIPs the admin marked as a kid
+      const next = nextRating(remote.rating, remote.ratingFloor);
+      const rating =
+        remote.ratingFloor === 'kids'
+          ? null
+          : h(
+              `button.btn.small${{ adult: '.selected', sfw: '.ghost', kids: '.yellow' }[remote.rating]}`,
+              {
+                title: `${t(`lobby.rating.${remote.rating}`)} – ${t('lobby.rating.tapFor', {
+                  name: t(`lobby.ratingName.${next}`),
+                })}`,
+                onclick: () => vip({ t: 'rating', rating: next }),
+              },
+              emojiImg(RATING_EMOJI[remote.rating], 18),
+              t(`lobby.ratingName.${remote.rating}`),
+            );
       // append() skips the missing parts (the DOM's own append would print "null")
       append(body, [
         h(
@@ -320,7 +327,7 @@ export function createRemote({
           h('button.btn.small.ghost', { onclick: () => vip({ t: 'newCode' }) }, t('lobby.newCode')),
         ),
         // the switches get their own (wrapping) row – on a phone they don't fit next to the code
-        append(h('div.remote-switches'), [discord, newProfiles, adult]),
+        append(h('div.remote-switches'), [discord, newProfiles, rating]),
         h('h3', t('lobby.chooseGame')),
         games,
         teamMode,
@@ -483,13 +490,13 @@ export function createRemote({
     /** room message arrived */
     onRoom() {
       const r = room();
-      if (r?.vip && lastSfw !== null && r.vip.sfw !== lastSfw) {
-        // the 18+ sets come or go: fetch the settings again
+      if (r?.vip && lastRating !== null && r.vip.rating !== lastRating) {
+        // the 18+ sets come or go, other sets are selected: fetch the settings again
         for (const k of Object.keys(schemas)) delete schemas[k];
         for (const k of Object.keys(values)) delete values[k];
         lastGame = null;
       }
-      if (r?.vip) lastSfw = r.vip.sfw;
+      if (r?.vip) lastRating = r.vip.rating;
       if (!sheet) return;
       if (!r?.vip) return close();
       updateSound();

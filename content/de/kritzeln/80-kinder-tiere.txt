@@ -1,0 +1,57 @@
+# Kritzeln: ein Wort pro Zeile, optional | weitere richtige Antworten (Komma)
+# Für Kinder: einfache Wörter, die leicht zu malen sind – nur in Kinder-Lobbys vorausgewählt.
+@titel: Kinder: Tiere
+@beschreibung: Einfache Tiere zum Malen – für Kinder
+@icon: 🐶
+@reihenfolge: 80
+@kinder: ja
+Hund | Hündchen, Wauwau
+Katze | Kater, Mieze
+Maus
+Fisch
+Vogel
+Pferd | Pony
+Kuh
+Schwein | Ferkel
+Ente
+Hase | Kaninchen
+Schnecke
+Biene
+Schmetterling
+Raupe
+Frosch
+Schlange
+Elefant
+Giraffe
+Löwe
+Affe
+Bär
+Igel
+Eule
+Schildkröte
+Krokodil
+Pinguin
+Wal
+Spinne
+Marienkäfer | Käfer
+Huhn | Henne
+Hahn
+Schaf
+Ziege
+Zebra
+Hai
+Krake | Oktopus, Tintenfisch
+Seestern
+Qualle
+Dinosaurier | Dino
+Eichhörnchen
+Fuchs
+Storch
+Papagei
+Delfin
+Kamel
+Nashorn
+Krebs
+Regenwurm | Wurm
+Flamingo
+Robbe | Seehund

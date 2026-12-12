@@ -33,6 +33,7 @@ Year questions (no unit, a whole number and "Jahr" in the question) are shown as
 | Fragenkategorien | all     | built-in and own question sets |
 
 The built-in _Ab 18_ sets are hidden in [SFW lobbies](../features.md#18-and-sfw-lobbies); mark own 18+ files with `@nsfw: ja`.
+The built-in _Kinderquiz_ sets (simple questions) are only selected in [kids lobbies](../features.md#kids-lobbies); mark own kids files with `@kinder: ja`.
 
 Questions asked recently (by the hosting VIP) are only reused once all others have been played.
 
