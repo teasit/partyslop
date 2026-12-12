@@ -99,8 +99,9 @@ build                       type check, bundle, formatting of the changed files
 - Each job (`.github/workflows/test-file.yml`) is a fresh runner: `npm ci`, the bundle
   (`build-web.ts`) and `node --test <file>` (with `TEST_GAMES` for a limited test over every
   game). The whole output of the file is in the job's log.
-- One runner per file costs ≈ 15 s of setup per job, but the files no longer share 4 cores: a
-  full run takes about as long as the slowest file plus setup (Snake, ≈ 1.5 min).
+- One runner per file costs 15–30 s of setup per job (≈ 8× the runner minutes – free for a public
+  repository), but the files no longer share 4 cores: a full run took 1 min 51 s instead of
+  2 min 38 s, about as long as the slowest file plus its setup (Blast, Snake: ≈ 1.5 min each).
 - `fail-fast` is off: one failing file doesn't cancel the others.
 
 ## The browser test
