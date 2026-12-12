@@ -4,12 +4,7 @@
 ![Docker Build Status](https://img.shields.io/github/actions/workflow/status/teasit/partyslop/docker.yml?logo=docker&label=beta%20build&branch=main)
 ![Tests](https://img.shields.io/github/actions/workflow/status/teasit/partyslop/tests.yml?logo=nodedotjs&label=tests&branch=main)
 
-Self-hosted pixel-art party minigames for game nights, inspired by classic couch party games:
-the **host screen** runs in a browser (TV, beamer or screen share), and every player
-uses their **smartphone as the controller**. Everyone joins by scanning a QR code.
-
 <a href="docs/features.md"><img src="docs/partyslop.svg" alt="PARTYSLOP – minigames for the TV: phones as game pads, 19 games, pixel avatars, gold and shop, achievements, chiptune, AI moderator, arcade, VIP remote, teams and audience, Discord bot, self-hosted" width="100%"></a>
-
 All features in detail: [docs/features.md](docs/features.md).
 
 ## Games
@@ -31,11 +26,10 @@ All features in detail: [docs/features.md](docs/features.md).
 | 🕵️  | Wer bin ich?  | [wer-bin-ich.md](docs/games/wer-bin-ich.md)     |
 | 🃏  | Pärchenjagd   | [paerchenjagd.md](docs/games/paerchenjagd.md)   |
 
-More games are still being tested (beta): they are only in the `:beta` image (or with
-`BETA_GAMES=1`) and marked **BETA** in the game selection. Their pages are in
-[docs/games/](docs/games/); a game gets its row here when it leaves beta.
-All games share the pixel avatars, podium, stats and achievements. Every game page links to a
-developer doc on how the game is built.
+> [!NOTE]
+> Games marked as `beta` are only available in the Docker `:beta` image or by setting `BETA_GAMES=1`.
+>
+> See also the dame specific documentation: [docs/games/](docs/games/)
 
 ## Quick start
 
@@ -43,41 +37,32 @@ developer doc on how the game is built.
 docker run -d --name partyslop \
   -p 8080:8080 \
   -p 192.168.1.10:8081:8081 \
+  -v ./content:/content:ro \
   -v ./data:/data \
-  -v ./questions:/questions:ro \
   -v ./emotes:/emotes \
   -v ./music:/music \
-  -v ./songs:/songs:ro \
-  -v ./figures:/figures:ro \
-  -v ./content:/content:ro \
-  -v ./config:/config:ro \
   ghcr.io/teasit/partyslop:latest
 ```
 
-**Image tags:** `:latest` is the current release (recommended), `:0.1.0` / `:0.1` pin a release.
-`:beta` follows every commit to `main` and also contains the games still in testing (marked
-**BETA** in the game selection) – expect bugs there.
-Every pull request also gets an image named after its branch (`feat/chromecast-host` →
-`:feat-chromecast-host`), updated with every push and deleted when the PR is closed – for
-testing a change before it is merged.
+> [!IMPORTANT]
+> On first run, open the admin page `http://<server-lan-ip>:8081`
+> and create a **VIP** profile. VIP level is required to host a lobby!
 
-First run: open the admin page `http://<server-lan-ip>:8081` and create a **VIP** (name + 4–8
-digit PIN). Then open `http://<server>:8080` on the TV/laptop, choose **HOSTEN**, tap your VIP
-and enter the PIN – the TV shows the new lobby at `/host/ABCDE`. Click **PRESS START** (browsers
-only allow audio after a click) and let everyone scan the QR code (`/join/ABCDE`). On a TV browser
-without a mouse, a [VIP phone](docs/features.md#vips-hosting-and-remote-control) can run
-everything; press any key on the TV remote once to enable sound.
+Once you have a VIP-profile head to `http://<server>:8080` on the TV/laptop,
+choose **HOST**, tap your VIP profile and enter the PIN. The TV shows the new
+lobby at `/host/<lobby-code>`. The rest should be self-explanatory.
+More on hosting: [VIP hosting and Remote Control](docs/features.md#vips-hosting-and-remote-control)
 
 See [`docker-compose.yml`](docker-compose.yml) for a complete example. To run it without Docker,
 see [Development](docs/development.md#running-without-docker).
 
 ## Ports & security
 
-| Port                       | Purpose                                                                                                                                               | Exposure                                                              |
-| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| `8080`                     | The app: start page (HOST / JOIN), phones (`/join/<code>`), host screens of VIPs (`/host/<code>`), read-only TV view (`/tv/<code>`), REST + WebSocket | may be published to the internet (ideally behind a TLS reverse proxy) |
-| `8081`                     | Admin page: profiles (VIP on/off, delete, new VIP), open lobbies & games (end them), Discord bot, AI moderator usage, shop items & prices, version    | **LAN only**                                                          |
-| `HTTPS_PORT` (e.g. `8443`) | Optional: the player app over HTTPS, see [HTTPS](#https-microphone--motion-sensors)                                                                   | like `8080`                                                           |
+| Port                       | Purpose                                                                                                                                   | Exposure                                                                           |
+| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `8080`                     | App, REST + WebSocket                                                                                                                     | Must be published to the internet for Remote Play (ideally behind a reverse proxy) |
+| `8081`                     | Admin page. Profile management, lobby management, Discord bot settings, AI moderator usage overiew, shop management etc.                  | Should be exposed on **LAN only**                                                  |
+| `HTTPS_PORT` (e.g. `8443`) | Optional: App with self-signed certificater. If you don't have/want a reverse proxy. See also: [HTTPS](#https-microphone--motion-sensors) | like `8080`                                                                        |
 
 ## HTTPS (microphone & motion sensors)
 
@@ -123,7 +108,6 @@ optional. The format of each share is described in its own document:
 | `/songs`     | Your own song lists (Song Quiz).                                                                                                                                                                                                 | [Song Quiz → Song lists](docs/games/song-quiz.md#song-lists-songs)                                                                            |
 | `/figures`   | Your own figures for „Wer bin ich?“ (`*.txt` + pictures).                                                                                                                                                                        | [Wer bin ich? → Own figures](docs/games/wer-bin-ich.md#own-figures-figures)                                                                   |
 | `/content`   | Your own content for the other games (one sub folder per game), Karaoke songs and shop items.                                                                                                                                    | [Content files](docs/shares/content.md), [Karaoke songs](docs/games/karaoke.md#songs-contentkaraoke), [Shop items](docs/shares/shop-items.md) |
-| `/config`    | `youtube-cookies.txt` (optional).                                                                                                                                                                                                | [Song Quiz → YouTube cookies](docs/games/song-quiz.md#youtube-cookies-config)                                                                 |
 
 Text content is rescanned whenever the lobby is opened (or shows the game) – no restart needed.
 Images (emotes, shop items) are read on start; emotes are also managed on the admin page (upload, sticker editor, rescan). Examples of every share:
