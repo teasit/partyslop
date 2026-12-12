@@ -123,7 +123,7 @@ node --test test/poker.test.ts   # one test file
 `npm test` picks the tests from what changed against `origin/main`: a change inside one game's
 folders runs that game's tests, shared code runs every test that loads it, docs run nothing –
 [Tests: what runs when](dev/testing.md) has the rules. Pull requests run the same selection in CI,
-`main` runs everything. For TV layouts there is `scripts/shoot.sh <id>`.
+`main` runs everything. For TV and phone layouts there is `scripts/shoot.sh <id> [--phone]`.
 
 Server code uses only TypeScript syntax that can simply be erased (no `enum`, `namespace` or
 constructor parameter properties – `erasableSyntaxOnly` enforces it). Server and test imports end
@@ -148,12 +148,14 @@ Nothing is loaded from a CDN – fonts, PixiJS and everything else come from the
 - Compression: brotli or gzip, whatever the browser accepts – precompressed for the build, cached
   in memory for everything else (SVGs, JSON).
 
-### TV layouts without playing
+### TV and phone layouts without playing
 
-`/preview.html` renders a game's TV screens from sample data (`client/games/<id>/fixtures.ts`) for
-any number of fake players – no lobby, bots or timers. `scripts/shoot.sh poker --players 3,8
---size 16:9,4:3` takes screenshots of all of them into `shots/` (needs Docker: Playwright image,
-`node_modules` cached in a volume per lockfile, ~20 s for 32 shots) and fails on page errors.
+`/preview.html` renders a game's TV and phone screens from sample data
+(`client/games/<id>/fixtures.ts`) for any number of fake players – no lobby, bots or timers.
+`scripts/shoot.sh poker --players 3,8 --size 16:9,4:3` takes screenshots of all TV screens into
+`shots/`, `--phone` of the phone screens (needs Docker: Playwright image, `node_modules` cached in
+a volume per lockfile, ~20 s for 32 shots) and fails on page errors; `--still` makes two runs
+comparable pixel by pixel.
 Details in [Writing a game](../server/games/README.md#tv-preview--screenshots-fixturests).
 
 ### Content
@@ -196,12 +198,12 @@ client/            browser code (bundled to dist/web/assets; imports use the URL
                    ui.ts (screens, timers, intros, standings), api.ts (what game screens get),
                    clock.ts (server clock sync), ticks.ts (smooth realtime ticks),
                    drawing pad, cards (hands, piles, touch drag & drop), text input, settings form
-  js/ui/           Preact screens and shared components (TSX) for game screens
   js/host/         host screen: lobby, podium, stats
   js/player/       start page (HOST / JOIN, host login), phone app: auth, profiles, selfies (common/sticker-editor.ts), emote bar
-  js/admin/        admin page: lobbies, Discord bot, profiles, version
-  js/preview/      TV preview (/preview.html): game screens from fixtures, fake players
-  games/<id>/      host.ts + player.ts of each game (or .tsx; + fixtures.ts: sample TV screens)
+  js/admin/        admin page: lobbies, Discord bot, profiles, emotes, shop items, version
+  js/preview/      preview (/preview.html): TV and phone screens from fixtures, fake players
+  js/ui/           Preact kit: screen() for screenRouter, components, countdown signals (time.ts)
+  games/<id>/      host.ts + player.ts of each game (or .tsx; + fixtures.ts: sample screens)
 public/            static files: HTML, CSS (incl. games/<id>/*.css), images
 types/             declarations for the untyped bits of packages (qrcode)
 content/<lang>/    built-in content per language: questions/, songs/, figures/ and one folder per game

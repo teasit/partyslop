@@ -175,7 +175,7 @@ h3 {
   display: flex;
   justify-content: center;
   align-items: center;
-  height: 14px;
+  height: 12px;
   padding: 0;
   border: 0;
   background: none;
@@ -198,7 +198,8 @@ h3 {
   overflow-x: auto;
   scroll-snap-type: x mandatory;
   scroll-padding-inline: 10px;
-  padding: 0 10px 8px;
+  /* 2px on top: the scrolling row clips, and the buttons' ring (favorites: yellow) is outside */
+  padding: 2px 10px 8px;
   padding-bottom: max(8px, env(safe-area-inset-bottom));
   scrollbar-width: none;
 }

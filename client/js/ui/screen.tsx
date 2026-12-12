@@ -15,7 +15,9 @@
  */
 import { createContext, render, type ComponentType } from 'preact';
 import { useContext, useEffect, useLayoutEffect, useRef } from 'preact/hooks';
+import { effect } from '@preact/signals';
 import type { SubScreen } from '../common/ui.js';
+import { useTimeLeft } from './time.js';
 
 export interface ScreenProps<D, A> {
   data: D;
@@ -81,31 +83,18 @@ export function useScreenRoot(): HTMLElement {
 }
 
 /**
- * Runs `frame(left, fraction)` on every animation frame until `endsAt` (server time) – for bars
- * and numbers that count down without re-rendering. `fraction`: 1 at the start, 0 at the end.
+ * Runs `frame(left, fraction)` on every animation frame until `endsAt` (server time) – for
+ * pictures that count down (a canvas). Text and bars: useTimeLeft (./time.ts) in the JSX.
+ * `fraction`: 1 at the start, 0 at the end.
  */
 export function useCountdown(
   endsAt: number | null | undefined,
-  serverNow: () => number,
   frame: (left: number, fraction: number) => void,
 ) {
   const latest = useRef(frame);
   latest.current = frame;
-  useLayoutEffect(() => {
-    if (!endsAt) {
-      latest.current(0, 0);
-      return;
-    }
-    const total = Math.max(1, endsAt - serverNow());
-    let raf = 0;
-    const loop = () => {
-      const left = Math.max(0, endsAt - serverNow());
-      latest.current(left, left / total);
-      if (left > 0) raf = requestAnimationFrame(loop);
-    };
-    loop();
-    return () => cancelAnimationFrame(raf);
-  }, [endsAt, serverNow]);
+  const left = useTimeLeft(endsAt);
+  useLayoutEffect(() => effect(() => latest.current(left.ms.value, left.fraction.value)), [left]);
 }
 
 /** `effect` once when the screen starts, its cleanup when it ends (music, sounds, timers). */

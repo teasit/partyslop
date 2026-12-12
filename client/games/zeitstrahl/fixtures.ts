@@ -1,6 +1,6 @@
-/** Sample TV screens for /preview.html?game=zeitstrahl (see client/js/preview/fixture.js). */
-import type { Fixtures, PreviewCtx } from '/js/preview/fixture.js';
-import type { ZeitPlayerInfo, ZeitResult, ZeitTypes } from '/shared/games/zeitstrahl.js';
+/** Sample TV and phone screens for /preview.html?game=zeitstrahl (see client/js/preview/fixture.js). */
+import type { Fixtures, PhoneFixtures, PreviewCtx } from '/js/preview/fixture.js';
+import type { ZeitCard, ZeitPlayerInfo, ZeitResult, ZeitTypes } from '/shared/games/zeitstrahl.js';
 
 const base = { round: 6, rounds: 20, target: 8 };
 const set = { title: 'Weltgeschichte', icon: '🌍' };
@@ -104,6 +104,80 @@ export const fixtures: Fixtures<ZeitTypes> = {
       card: { key: 'mauer', text: 'Fall der Berliner Mauer', year: 1989, info: '' },
       players: players(ctx, result).map((p, i) => (i === 0 ? { ...p, cards: 8 } : p)),
       winners: [ctx.players[0].id],
+    }),
+  },
+};
+
+const timeline: ZeitCard[] = [
+  { key: 'rom', text: 'Gründung Roms (der Sage nach)', year: -753 },
+  { key: 'buchdruck', text: 'Gutenberg druckt mit beweglichen Lettern', year: 1450 },
+  { key: 'mond', text: 'Erste Menschen auf dem Mond', year: 1969 },
+  { key: 'euro', text: 'Der Euro wird Bargeld', year: 2002 },
+];
+const phoneBase = { ...base, tokens: 3, timeline };
+const placing = (ctx: PreviewCtx) => ({
+  ...phoneBase,
+  screen: 'place' as const,
+  key: 'place6',
+  event: 'Beginn des Zweiten Weltkriegs',
+  endsAt: ctx.now + 22_000,
+  placed: null,
+  guess: null,
+  bought: false,
+  decade: null,
+  costs: { buy: 3, decade: 1 },
+});
+const ww2 = {
+  key: 'ww2',
+  text: 'Beginn des Zweiten Weltkriegs',
+  year: 1939,
+  info: 'Am 1. September überfällt Deutschland Polen.',
+};
+
+export const phone: PhoneFixtures<ZeitTypes> = {
+  intro: {
+    title: 'Intro with the start card',
+    view: () => ({
+      screen: 'intro',
+      key: 'intro',
+      target: 8,
+      timeline: timeline.slice(2, 3),
+      tokens: 2,
+    }),
+  },
+  place: {
+    title: 'Placing the card',
+    view: placing,
+  },
+  placed: {
+    title: 'Placed, guessed the year',
+    view: (ctx) => ({ ...placing(ctx), placed: 2, guess: 1937, decade: 1930 }),
+  },
+  right: {
+    title: 'Reveal: right',
+    view: () => ({
+      ...phoneBase,
+      screen: 'reveal',
+      key: 'reveal6',
+      card: ww2,
+      result: {
+        correct: true,
+        bought: false,
+        slot: 2,
+        between: [1450, 1969],
+        guess: 1939,
+        token: true,
+      },
+    }),
+  },
+  wrong: {
+    title: 'Reveal: wrong',
+    view: () => ({
+      ...phoneBase,
+      screen: 'reveal',
+      key: 'reveal6',
+      card: ww2,
+      result: { correct: false, bought: false, slot: 3, between: [1969, 2002], token: false },
     }),
   },
 };

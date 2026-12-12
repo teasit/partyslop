@@ -238,6 +238,15 @@ export const mount = (root: HTMLElement, api: Api) =>
   screenRouter<View, Api, Ev>(root, api, { intro, vote: screen(Vote) });
 ```
 
+State that changes between updates of the view – a selected card, a draft, an open panel – is a
+signal ([@preact/signals](https://preactjs.com/guide/v10/signals/)): `const pick = useSignal<number
+| null>(null)`, read `pick.value`, set it in a handler. Countdowns are signals too
+([`/js/ui/time.ts`](../../client/js/ui/time.ts)): `const left = useTimeLeft(data.endsAt)`, then
+`<div>{left.seconds}</div>` or `<div class="bar" style={left.bar} />` – the text and the bar change
+on their own, without re-rendering the component, from one animation-frame loop that runs only
+while a countdown is shown. `useEverySecond(left, (s) => …)` for ticking sounds, `useCountdown`
+for a canvas.
+
 `/js/ui/screen.js`: `screen`, `useGameEvent`, `useCountdown` (bars and numbers that count down
 every frame without re-rendering), `useOnce` (music, sounds), `useScreenRoot`.
 `/js/ui/components.js`: `TimerBar`, `IntroBar`, `Rules`, `HostIntro`, `PlayerMessage`,
@@ -265,17 +274,24 @@ up later) must be named: `screenRouter(…, { keepOut: '.xy-board, .xy-feed' })`
 free, yellow shows where a burst of emotes would land. `onEmote(pid, emote)` returning true shows
 an emote in the game itself instead (Bombenstimmung: over the player).
 
-### TV preview & screenshots (`fixtures.ts`)
+### Preview & screenshots of TV and phone screens (`fixtures.ts`)
 
-Working on a TV layout doesn't need a running game: `client/games/<id>/fixtures.ts` exports
-`fixtures: Fixtures<XTypes>` – named host views built for any number of fake players (typed
-against the contract, so they break the build instead of silently going stale). The preview finds
-the file on its own (the server lists the games that have one at `/preview/games.json`). Then:
+Working on a layout doesn't need a running game: `client/games/<id>/fixtures.ts` exports
+`fixtures: Fixtures<XTypes>` – named host views – and `phone: PhoneFixtures<XTypes>` – named phone
+views (whose phone: `me`, the audience: `audience: true`), built for any number of fake players
+(typed against the contract, so they break the build instead of silently going stale). The
+preview finds the file on its own (the server lists the games that have one at
+`/preview/games.json`). Then:
 
 - `/preview.html` lists every fixture; `/preview.html?game=<id>&fixture=<name>&players=8`
-  renders one, exactly as on the TV (reload after a change – `npm run dev` recompiles).
-- `scripts/shoot.sh <id> --players 3,8 --size 16:9,4:3` screenshots every fixture into
-  `shots/<id>/` and fails on page errors (see `scripts/shoot.ts --help`).
+  renders a TV screen, `…&phone=<name>` a phone screen inside the phone app's frame (header,
+  emote bar with two favourites) – reload after a change, `npm run dev` recompiles.
+- `scripts/shoot.sh <id> --players 3,8 --size 16:9,4:3` screenshots every TV fixture into
+  `shots/<id>/`, `--phone` the phone fixtures (390×844; `--size phone,phone-s` also 360×640); it
+  fails on page errors (see `scripts/shoot.ts --help`).
+- `--still` (`&still` in the URL) freezes what changes from load to load – the clock starts at a
+  fixed time, CSS animations jump to their end, `Math.random` is seeded – so two runs (before and
+  after a change) can be compared pixel by pixel.
 
 A fixture may return several views, applied in order – for screens that animate from the
 previous state (see `showdown` in `client/games/poker/fixtures.ts`), plus `events` to fire.
