@@ -1,0 +1,113 @@
+/**
+ * Vollgas – a driver that turns the track ahead into inputs: the bots on the server, and the
+ * phone's own kart after the finish line (a lap of honour). It sees what a phone sees (the track
+ * and its own kart) and feeds the same physics as a human thumb.
+ *
+ * - line: towards the inside of the curve ahead, plus its own offset
+ * - steering: feed-forward from the curvature (bicycle model) + feedback on heading
+ * - speed: brakes when the curve ahead is faster than the grip allows
+ * - drifts through long curves
+ */
+import { G, LF, LR, MU, steerMax, type Input, type Kart } from './physics.ts';
+import { newFrame, type Track } from './track.ts';
+
+export interface DriverStyle {
+  /** 0.8 … 1: share of the grip it dares to use, and of the throttle */
+  skill: number;
+  /** own lateral offset (m) */
+  line: number;
+  /** drifts at all */
+  drifts: boolean;
+}
+
+const FR = newFrame();
+const clamp = (v: number, lo: number, hi: number) => (v < lo ? lo : v > hi ? hi : v);
+
+export class Driver {
+  style: DriverStyle;
+  mode: 'idle' | 'hop' | 'slide' = 'idle';
+  timer = 0;
+
+  constructor(style: DriverStyle) {
+    this.style = style;
+  }
+
+  drive(t: Track, k: Kart, dt: number): Input {
+    const st = this.style;
+    if (k.air) return { steer: 0, gas: 1, brake: false, drift: false };
+    const v = Math.max(k.vx, 4);
+    // the curve ahead
+    let kgNear = 0,
+      kgFar = 0,
+      worst = 0;
+    t.frame(k.s + 2, FR);
+    kgNear = FR.kg;
+    let n = 0;
+    for (let x = 6; x <= 14 + v * 1.1; x += 4) {
+      t.frame(k.s + x, FR);
+      kgFar += FR.kg;
+      n++;
+      worst = Math.max(worst, Math.abs(FR.kg) * (1 - x / (60 + v * 3)));
+    }
+    kgFar /= n || 1;
+    for (let x = 20; x <= 20 + v * 2.2; x += 5) {
+      t.frame(k.s + x, FR);
+      worst = Math.max(worst, Math.abs(FR.kg));
+    }
+    // the line: inside of the curve, but not on the grass
+    const room = t.road - 1.2;
+    const dWant = clamp(kgFar * 160 + st.line, -room, room);
+    const look = 5 + v * 0.45;
+    const psiWant = Math.atan2(dWant - k.d, look);
+    // feed-forward: the wheel angle that drives the road's curve; feedback: heading
+    const deltaFF = (LF + LR) * kgNear * (1 + (v * v) / 900);
+    const delta = deltaFF + 1.6 * (psiWant - k.psi) - 0.08 * (k.r - kgNear * v);
+    let steer = clamp(-delta / steerMax(k.vx), -1, 1);
+
+    // speed for the sharpest curve ahead
+    const vMax = Math.sqrt((MU * G * 0.92 * st.skill) / Math.max(worst, 1e-4));
+    let gas = st.skill;
+    let brake = false;
+    if (k.vx > vMax + 3) {
+      gas = 0;
+      brake = true;
+    } else if (k.vx > vMax) gas = 0;
+
+    // drifting through long curves: idle → hop (button down, steer in) → slide → let go
+    let drift = false;
+    this.timer -= dt;
+    t.frame(k.s + 6, FR);
+    const long =
+      Math.abs(kgFar) > 0.018 && Math.abs(FR.kg) > 0.015 && Math.sign(kgFar) === Math.sign(FR.kg);
+    const dir = kgFar > 0 ? 1 : -1;
+    if (this.mode === 'idle' && st.drifts && long && k.vx > 14 && this.timer <= 0) {
+      this.mode = 'hop';
+      this.timer = 0.35;
+    }
+    if (this.mode === 'hop') {
+      if (k.drift) this.mode = 'slide';
+      else if (this.timer <= 0) {
+        this.mode = 'idle';
+        this.timer = 0.8;
+      } else {
+        drift = true;
+        steer = -0.8 * dir;
+      }
+    }
+    if (this.mode === 'slide') {
+      if (!k.drift || Math.abs(kgFar) < 0.008 || Math.sign(kgFar) !== k.drift) {
+        this.mode = 'idle';
+        this.timer = 0.4;
+      } else {
+        drift = true;
+        const into = clamp(
+          0.25 + 2.5 * (psiWant - k.psi) * k.drift + (0.5 * k.d * -k.drift) / room,
+          -1,
+          1,
+        );
+        steer = -into * k.drift;
+      }
+    }
+    return { steer, gas, brake, drift };
+  }
+}
