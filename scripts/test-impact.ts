@@ -30,7 +30,7 @@ const EVERYTHING: RegExp[] = [
   /^test\/fixtures\//,
   /^scripts\/test(-impact)?\.ts$/,
   /^scripts\/build-web\.ts$/,
-  /^\.github\/workflows\/tests\.yml$/,
+  /^\.github\/workflows\/(tests|test-file)\.yml$/,
   /^i18n\//,
   /^mounts\//,
   /^types\//,
@@ -362,6 +362,91 @@ export function select(changed: string[], g = new Graph()): Selection {
   for (const f of unlimited) sel.limit.delete(f);
   sel.all = sel.allBecause.length > 0;
   return sel;
+}
+
+export interface Plan {
+  /** every test file */
+  every: string[];
+  /** the test files to run → why (no reasons when every test runs) */
+  run: Map<string, string[]>;
+  /** test file → the games to limit it to (TEST_GAMES) */
+  limit: Map<string, Set<string>>;
+  /** false: every test runs (--all, infrastructure changed, git can't tell …) */
+  selected: boolean;
+  /** what was compared and what runs, in one line */
+  headline: string;
+}
+
+/**
+ * The test files to run: all of them, or those the changes against `base` can affect
+ * (`changed`: these changed files instead of asking git).
+ */
+export function plan(
+  opts: { all?: boolean; base?: string; changed?: string[] } = {},
+  g = new Graph(),
+): Plan {
+  const every = testInfos(g).map((t) => t.file);
+  const everything = (headline: string): Plan => ({
+    every,
+    run: new Map(every.map((f) => [f, []])),
+    limit: new Map(),
+    selected: false,
+    headline,
+  });
+  if (opts.all) return everything(`every test (${every.length} files)`);
+  const changed = opts.changed ?? changedFiles(opts.base);
+  if (!changed)
+    return everything(`git cannot tell what changed → every test (${every.length} files)`);
+  if (!changed.length)
+    return everything(
+      `no changes against ${opts.base || 'origin/main'} → every test (${every.length} files)`,
+    );
+  const sel = select(changed, g);
+  if (sel.all) {
+    const why = sel.allBecause.slice(0, 5).join(', ') + (sel.allBecause.length > 5 ? ' …' : '');
+    return everything(
+      `${changed.length} changed file(s) → every test (${every.length} files), because of ${why}`,
+    );
+  }
+  return {
+    every,
+    run: new Map([...sel.files].sort().map(([f, why]) => [f, [...why]])),
+    limit: sel.limit,
+    selected: true,
+    headline: `${changed.length} changed file(s) → ${sel.files.size} of ${every.length} test files`,
+  };
+}
+
+export interface MatrixEntry {
+  /** the job's name: the test file without test/ and .test.ts */
+  name: string;
+  file: string;
+  /** false: the change cannot affect it – the job shows up as skipped */
+  run: boolean;
+  /** TEST_GAMES ('' = every game) */
+  limit: string;
+  why: string;
+}
+
+/**
+ * The CI jobs (.github/workflows/tests.yml): one per test file, every file listed – the ones a
+ * change cannot affect with run: false, so GitHub shows them as skipped instead of hiding them.
+ * `games` are the tests named after a game (test/snake.test.ts), `platform` all others.
+ */
+export function matrix(p: Plan, g: Graph): { games: MatrixEntry[]; platform: MatrixEntry[] } {
+  const out = { games: [] as MatrixEntry[], platform: [] as MatrixEntry[] };
+  for (const file of [...p.every].sort()) {
+    const name = file.replace(/^test\/|\.test\.ts$/g, '');
+    const why = p.run.get(file) ?? [];
+    out[g.games.includes(name) ? 'games' : 'platform'].push({
+      name,
+      file,
+      run: p.run.has(file),
+      limit: [...(p.limit.get(file) ?? [])].join(','),
+      why: why.slice(0, 3).join(', ') + (why.length > 3 ? ` +${why.length - 3}` : ''),
+    });
+  }
+  return out;
 }
 
 if (process.argv[1] && path.resolve(process.argv[1]) === fileURLToPath(import.meta.url)) {

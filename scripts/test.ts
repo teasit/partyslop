@@ -4,6 +4,7 @@
 //   node scripts/test.ts --all           every test
 //   node scripts/test.ts --base <ref>    changes against <ref> (CI: the pull request's base)
 //   node scripts/test.ts --list          only show the selection and why
+//   node scripts/test.ts --matrix        the selection as CI jobs (.github/workflows/tests.yml)
 //   node scripts/test.ts -j 4            at most 4 test files at once (default: CPU cores)
 //   node scripts/test.ts test/quiz.test.ts …   exactly these files
 //
@@ -16,7 +17,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { changedFiles, Graph, select, testInfos } from './test-impact.ts';
+import { Graph, matrix, plan, type Plan } from './test-impact.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const TIMES = path.join(ROOT, 'node_modules/.cache/partyslop/test-times.json');
@@ -35,12 +36,39 @@ const option = (...names: string[]) => {
 };
 const all = flag('--all');
 const listOnly = flag('--list');
+const ciMatrix = flag('--matrix');
 const base = option('--base') ?? process.env.TEST_BASE;
 const jobs = Math.max(1, Number(option('-j', '--jobs')) || os.availableParallelism());
 const verbose = !!process.env.TEST_VERBOSE;
-
 const graph = new Graph();
-const everyTest = testInfos(graph).map((t) => t.file);
+
+/**
+ * --matrix: the CI jobs, one per test file, as the outputs `games` and `platform` (to
+ * $GITHUB_OUTPUT, or printed), plus a table of what runs and why for the run's summary page.
+ */
+function writeMatrix(p: Plan) {
+  const lines = Object.entries(matrix(p, graph)).map(
+    ([key, jobs]) => `${key}=${JSON.stringify({ include: jobs })}`,
+  );
+  if (process.env.GITHUB_OUTPUT)
+    fs.appendFileSync(process.env.GITHUB_OUTPUT, lines.join('\n') + '\n');
+  else console.log(lines.join('\n'));
+  if (!process.env.GITHUB_STEP_SUMMARY) return;
+  const cell = (s: string) => s.replace(/\|/g, '\\|').replace(/\n/g, ' ');
+  let md = `### ${p.run.size} of ${p.every.length} test files run\n\n${cell(p.headline)}\n\n`;
+  if (p.selected && p.run.size) {
+    md += '| test file | why |\n| --- | --- |\n';
+    for (const [f, why] of p.run) {
+      const lim = p.limit.get(f);
+      md += `| \`${f}\`${lim ? ` (only ${[...lim].join(', ')})` : ''} | ${cell(why.join(', '))} |\n`;
+    }
+  }
+  const skipped = p.every.filter((f) => !p.run.has(f));
+  if (skipped.length)
+    md += `\nNot affected, skipped: ${skipped.map((f) => f.replace(/^test\/|\.test\.ts$/g, '')).join(', ')}\n`;
+  fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, md);
+}
+
 /** test file → TEST_GAMES (only for every-game tests that run for a game change alone) */
 let limits = new Map<string, Set<string>>();
 let files: string[];
@@ -48,41 +76,22 @@ let files: string[];
 if (args.length) {
   files = args.map((a) => path.relative(ROOT, path.resolve(a)).split(path.sep).join('/'));
   console.log(`${files.length} test file(s) as given`);
-} else if (all) {
-  files = everyTest;
-  console.log(`every test (${files.length} files)`);
 } else {
-  const changed = changedFiles(base);
-  if (!changed) {
-    files = everyTest;
-    console.log(`git cannot tell what changed → every test (${files.length} files)`);
-  } else if (!changed.length) {
-    files = everyTest;
-    console.log(`no changes against ${base || 'origin/main'} → every test (${files.length} files)`);
-  } else {
-    const sel = select(changed, graph);
-    if (sel.all) {
-      files = everyTest;
-      const why = sel.allBecause.slice(0, 5).join(', ') + (sel.allBecause.length > 5 ? ' …' : '');
+  const p = plan({ all, base }, graph);
+  files = [...p.run.keys()];
+  limits = p.limit;
+  console.log(p.headline + (p.selected ? ' (npm run test:all runs all of them)' : ''));
+  if (p.selected)
+    for (const [f, why] of p.run) {
+      const lim = limits.get(f);
       console.log(
-        `${changed.length} changed file(s) → every test (${files.length} files), because of ${why}`,
+        `  ${f}${lim ? ` [only ${[...lim].join(', ')}]` : ''} ← ${why.slice(0, 3).join(', ')}` +
+          (why.length > 3 ? ` +${why.length - 3}` : ''),
       );
-    } else {
-      files = [...sel.files.keys()].sort();
-      limits = sel.limit;
-      console.log(
-        `${changed.length} changed file(s) → ${files.length} of ${everyTest.length} test files` +
-          ' (npm run test:all runs all of them)',
-      );
-      for (const f of files) {
-        const lim = limits.get(f);
-        const why = [...sel.files.get(f)!];
-        console.log(
-          `  ${f}${lim ? ` [only ${[...lim].join(', ')}]` : ''} ← ${why.slice(0, 3).join(', ')}` +
-            (why.length > 3 ? ` +${why.length - 3}` : ''),
-        );
-      }
     }
+  if (ciMatrix) {
+    writeMatrix(p);
+    process.exit(0);
   }
 }
 if (listOnly || !files.length) {

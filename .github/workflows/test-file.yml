@@ -1,0 +1,53 @@
+name: Test file
+
+# One test file on its own runner. tests.yml calls this once per test file (a matrix); a file
+# the change cannot affect comes with run: false, so its job shows up as skipped – greyed out in
+# the run graph, without starting a runner.
+
+on:
+  workflow_call:
+    inputs:
+      file:
+        description: The test file, e.g. test/snake.test.ts
+        type: string
+        required: true
+      run:
+        description: false – the change cannot affect the file (the job is skipped)
+        type: boolean
+        default: true
+      limit:
+        description: TEST_GAMES – limits a test over every game to these games ('' = all)
+        type: string
+        default: ''
+      why:
+        description: Why the file runs, for the log
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    if: inputs.run
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      # the bundle the server serves (the type check runs once, in tests.yml's build job)
+      - run: node scripts/build-web.ts
+      - name: node --test ${{ inputs.file }}
+        env:
+          FILE: ${{ inputs.file }}
+          LIMIT: ${{ inputs.limit }}
+          WHY: ${{ inputs.why }}
+        # TEST_GAMES only when there is a limit: set but empty, it means "no game" to the tests
+        run: |
+          if [ -n "$WHY" ]; then echo "runs because of: $WHY"; fi
+          if [ -n "$LIMIT" ]; then echo "only for: $LIMIT"; export TEST_GAMES="$LIMIT"; fi
+          node --test --test-reporter=spec "$FILE"
