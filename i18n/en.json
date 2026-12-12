@@ -430,7 +430,14 @@
   },
   "player": {
     "enterCode": "Enter room code",
-    "codeHint": "The code is on the big screen.",
+    "scan": {
+      "title": "Scan QR code",
+      "hint": "Point the camera at the QR code on the TV.",
+      "wrong": "That's not a lobby's QR code.",
+      "noCamera": "No access to the camera. Take a photo of the QR code instead.",
+      "photo": "Take a photo",
+      "notFound": "No QR code found in the photo."
+    },
     "join": "Join",
     "badCode": "Wrong code. Take another look!",
     "tooMany": "Too many attempts. Wait a minute.",
@@ -730,7 +737,6 @@
   },
   "landing": {
     "join": "JOIN",
-    "joinHint": "Join a lobby with the code from the big screen.",
     "backTo": "You're still in lobby {code}.",
     "host": "HOST",
     "hostHint": "Open a new lobby for the TV (VIPs only).",

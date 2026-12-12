@@ -6,7 +6,8 @@ body.player {
 #app {
   display: flex;
   flex-direction: column;
-  height: 100dvh;
+  /* measured by client/js/common/app-height.ts: 100dvh can be too tall right after loading */
+  height: var(--app-h, 100dvh);
   max-width: 560px;
   margin: 0 auto;
 }
@@ -22,18 +23,29 @@ body.player {
   box-shadow: 0 4px 0 var(--panel);
   z-index: 10;
 }
+/* the TV buddy alone (16×16 pixels at 3×): as tall as the buttons on the right */
 .p-logo {
-  font-family: var(--title);
-  font-size: 13px;
-  color: var(--yellow);
-  text-shadow: 2px 2px 0 var(--pink);
+  display: flex;
 }
+.p-logo .tv-buddy {
+  width: 48px;
+  height: 48px;
+}
+/* the header buttons: all square and as big as the profile button (a 40px face + 4px padding) */
 .profile-btn {
   background: var(--panel2);
   border: 0;
   padding: 4px;
   cursor: pointer;
   box-shadow: 0 0 0 3px var(--panel3);
+}
+.nav-btn {
+  /* the pixel border in the profile button's ring colour (--line would vanish in the header) */
+  --bc: var(--panel3);
+  width: 48px;
+  height: 48px;
+  padding: 0;
+  margin: 0;
 }
 .profile-btn:active {
   transform: translateY(2px);
@@ -789,10 +801,6 @@ h3 {
 }
 
 /* ------------------------------------------------------ arcade (🕹️ minigames) */
-.arcade-btn {
-  padding: 6px 8px;
-  margin: 2px;
-}
 .arcade {
   position: fixed;
   inset: 0;
@@ -894,6 +902,48 @@ h3 {
   margin: 8px 10px;
 }
 
+/* 📷 QR scanner on the code entry (client/js/player/qrscan.ts): a square camera picture, dimmed
+   around the frame to aim with */
+.qr-sheet {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+.qr-sheet h2 {
+  margin: 0;
+  padding: 0 44px;
+}
+.qr-view {
+  position: relative;
+  width: min(100%, 52dvh);
+  aspect-ratio: 1;
+  overflow: hidden;
+  background: #000;
+  box-shadow: 0 0 0 3px var(--panel3);
+}
+.qr-view video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.qr-frame {
+  position: absolute;
+  inset: 14%;
+  outline: 4px solid var(--yellow);
+  box-shadow: 0 0 0 999px rgba(13, 8, 32, 0.45);
+  pointer-events: none;
+}
+.qr-status {
+  min-height: 2.3em;
+  line-height: 1.15;
+}
+.qr-status.err {
+  color: var(--red);
+}
+
 /* start page: HOST / JOIN */
 .landing-page {
   padding-top: env(safe-area-inset-top);
@@ -910,6 +960,7 @@ h3 {
   font-size: 30px;
   margin-bottom: 0;
 }
+/* the same colour as in the TV lobby (.lobby .tagline) */
 .landing-tagline {
   color: var(--cyan);
   font-size: 1.35em;

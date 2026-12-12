@@ -16,7 +16,7 @@ import {
   avatarsLoading,
   emoteImg,
 } from '../common/pixel.js';
-import { wordmark } from '../common/brand.js';
+import { tvIcon } from '../common/brand.js';
 import {
   unknownPlayer,
   type HostApi,
@@ -320,10 +320,10 @@ async function showPhone(gameId: string) {
   };
   const header = h(
     'header.p-header',
-    wordmark('p-logo'),
+    h('div.p-logo', tvIcon()),
     h(
       'div.row',
-      h('button.btn.ghost.small.arcade-btn', emojiImg('🕹️', 22)),
+      h('button.btn.ghost.nav-btn', emojiImg('🕹️', 28)),
       h('button.profile-btn', faceEl(me, 40)),
     ),
   );

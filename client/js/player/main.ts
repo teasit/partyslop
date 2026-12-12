@@ -17,8 +17,10 @@ import { cutoutEditor } from './editor.js';
 import { createRemote } from './remote.js';
 import { createReporter } from './report.js';
 import { createArcade } from './arcade/index.js';
+import { scanQrCode } from './qrscan.js';
 import { motionState, onMotionChange, probeMotion, requestMotion } from '../common/motion.js';
 import { keepScreenOn } from '../common/wakelock.js';
+import { trackAppHeight } from '../common/app-height.js';
 import { createAttention } from '../common/attention.js';
 import { attentionBuzz } from '../common/attention-fallback.js';
 import { emotionFaces, wardrobe } from './wardrobe.js';
@@ -42,12 +44,14 @@ import type {
   ServerToPlayer,
   StatLine,
 } from '/shared/protocol.js';
-import { wordmark } from '../common/brand.js';
+import { tvIcon, wordmark } from '../common/brand.js';
 import { preloadGame } from '../common/assets.js';
 
 await loadI18n();
 // the phone is the controller: its screen should not go dark during a game
 keepScreenOn();
+// header, screen and emote bar exactly fill the window (100dvh alone can be too tall on load)
+trackAppHeight();
 
 const app = document.getElementById('app')!;
 const state = {
@@ -152,7 +156,8 @@ const reporter = createReporter({
 
 function setHeader(withProfile: boolean) {
   header.classList.remove('hidden');
-  clear(header).append(wordmark('p-logo'));
+  // just the TV buddy: the wordmark would crowd the buttons
+  clear(header).append(h('div.p-logo', tvIcon(t('app.name'))));
   // signed out, other profile, idle …: the arcade closes with the profile
   if (!withProfile) arcade.close();
   if (withProfile && state.me) {
@@ -161,30 +166,30 @@ function setHeader(withProfile: boolean) {
         'div.row',
         state.me.vip
           ? h(
-              'button.btn.ghost.small.report-btn',
+              'button.btn.ghost.nav-btn',
               {
                 onclick: () => reporter.open(),
                 'aria-label': t('report.button'),
                 title: t('report.button'),
               },
-              emojiImg('🚩', 22),
+              emojiImg('🚩', 28),
             )
           : null,
         state.me.vip
           ? h(
-              'button.btn.yellow.small.remote-btn',
+              'button.btn.yellow.nav-btn',
               { onclick: () => remote.open(), 'aria-label': t('remote.title') },
-              iconImg('remote', 22),
+              iconImg('remote', 28),
             )
           : null,
         h(
-          'button.btn.ghost.small.arcade-btn',
+          'button.btn.ghost.nav-btn',
           {
             onclick: () => arcade.open(),
             'aria-label': t('arcade.button'),
             title: t('arcade.button'),
           },
-          emojiImg('🕹️', 22),
+          emojiImg('🕹️', 28),
         ),
         h(
           'button.profile-btn',
@@ -257,8 +262,15 @@ function showLanding(room: string | null = null) {
     }
     showCodeEntry();
   };
-  // three equal options, each with a short explanation below
-  const option = (cls: string, icon: string, label: string, hint: string, onclick: () => void) =>
+  // three equal options, a short explanation below where it isn't obvious (JOIN: only when still
+  // in a lobby)
+  const option = (
+    cls: string,
+    icon: string,
+    label: string,
+    hint: string | null,
+    onclick: () => void,
+  ) =>
     h(
       'div.landing-opt',
       h(
@@ -267,7 +279,7 @@ function showLanding(room: string | null = null) {
         emojiImg(icon, 28),
         h('span', label),
       ),
-      h('div.muted.landing-hint', hint),
+      hint ? h('div.muted.landing-hint', hint) : null,
     );
   screen(
     h(
@@ -279,7 +291,7 @@ function showLanding(room: string | null = null) {
           'yellow',
           '📱',
           t('landing.join'),
-          room ? t('landing.backTo', { code: room }) : t('landing.joinHint'),
+          room ? t('landing.backTo', { code: room }) : null,
           join,
         ),
         option('cyan', '📺', t('landing.host'), t('landing.hostHint'), () => showHostLogin()),
@@ -479,7 +491,19 @@ function showCodeEntry(error: string | null = null, prefill = '') {
         input,
         err,
         h('button.btn.block.yellow', { onclick: submit }, t('player.join')),
-        h('div.muted', t('player.codeHint')),
+        // or the QR code on the TV: its code goes in as if typed
+        h(
+          'button.btn.block.cyan',
+          {
+            onclick: () =>
+              scanQrCode((code) => {
+                input.value = code;
+                submit();
+              }),
+          },
+          emojiImg('📷', 20),
+          t('player.scan.title'),
+        ),
       ),
       h('button.btn.block.ghost', { onclick: () => showLanding() }, t('common.back')),
     ),

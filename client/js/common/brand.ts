@@ -31,6 +31,13 @@ export function tvBuddy(label: string | null = null): { el: SVGSVGElement; destr
   return { el, destroy: () => clearInterval(timer) };
 }
 
+/** The TV buddy standing still (the favicon) – on its own, e.g. as the logo in the phone's header. */
+export function tvIcon(label: string | null = null): SVGSVGElement {
+  const el = tvSvg(16, label);
+  el.innerHTML = tvRects(tvFavicon());
+  return el;
+}
+
 /**
  * The PARTY📺SLOP wordmark: both words without a space, the TV between them. `cls` adds classes
  * ('logo', 'big-logo' …). Static TV (the favicon) unless an animated one is passed in.
@@ -40,11 +47,7 @@ export function wordmark(cls: string, tv?: SVGSVGElement): HTMLDivElement {
   el.className = `${cls} wordmark`;
   el.setAttribute('role', 'img');
   el.setAttribute('aria-label', t('app.name'));
-  let icon = tv;
-  if (!icon) {
-    icon = tvSvg(16, null);
-    icon.innerHTML = tvRects(tvFavicon());
-  }
+  const icon = tv ?? tvIcon();
   icon.setAttribute('aria-hidden', 'true');
   icon.removeAttribute('role');
   icon.removeAttribute('aria-label');

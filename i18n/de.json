@@ -430,7 +430,14 @@
   },
   "player": {
     "enterCode": "Raum-Code eingeben",
-    "codeHint": "Der Code steht auf dem großen Bildschirm.",
+    "scan": {
+      "title": "QR scannen",
+      "hint": "Halte die Kamera auf den QR-Code am Fernseher.",
+      "wrong": "Das ist nicht der QR-Code einer Lobby.",
+      "noCamera": "Kein Zugriff auf die Kamera. Mach stattdessen ein Foto vom QR-Code.",
+      "photo": "Foto aufnehmen",
+      "notFound": "Auf dem Foto ist kein QR-Code zu erkennen."
+    },
     "join": "Beitreten",
     "badCode": "Falscher Code. Schau nochmal genau hin!",
     "tooMany": "Zu viele Versuche. Warte eine Minute.",
@@ -730,7 +737,6 @@
   },
   "landing": {
     "join": "MITSPIELEN",
-    "joinHint": "Mit dem Code vom großen Bildschirm einer Lobby beitreten.",
     "backTo": "Du bist noch in Lobby {code}.",
     "host": "HOSTEN",
     "hostHint": "Eine neue Lobby für den Fernseher öffnen (nur VIPs).",
