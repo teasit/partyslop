@@ -1,5 +1,5 @@
-/** Sample TV screens for /preview.html?game=tanks (see client/js/preview/fixture.ts). */
-import type { Fixtures, PreviewCtx } from '/js/preview/fixture.js';
+/** Sample TV and phone screens for /preview.html?game=tanks (see client/js/preview/fixture.ts). */
+import type { Fixtures, PhoneFixtures, PreviewCtx } from '/js/preview/fixture.js';
 import {
   buildTerrain,
   decodeSurf,
@@ -10,7 +10,9 @@ import {
   FRAME_MS,
   SPECIALS,
   W,
+  WEAPONS,
   type TankInfo,
+  type TanksPlayerView,
   type TanksHostView,
   type TanksTypes,
   type Theme,
@@ -229,5 +231,102 @@ export const fixtures: Fixtures<TanksTypes> = {
         teams: [],
       };
     },
+  },
+};
+
+type Pad = Extract<TanksPlayerView, { screen: 'play' }>;
+
+/** My pad (I am player 0) on the 4-tank meadow. */
+function pad(ctx: PreviewCtx, v: Partial<Play> = {}, me: Partial<TankInfo> = {}): Pad {
+  const p = play(ctx, 'meadow', 4, v, { dead: 0 });
+  p.tanks[0] = { ...p.tanks[0], ready: false, weapon: 'triple', angle: 55, power: 72, ...me };
+  const ammo = Object.fromEntries(WEAPONS.map((w) => [w, 0])) as Pad['ammo'];
+  Object.assign(ammo, { shell: -1, triple: 2, bouncer: 1, nuke: 1 });
+  return {
+    screen: 'play',
+    key: p.key,
+    me: ctx.players[0].id,
+    round: p.round,
+    rounds: p.rounds,
+    turn: p.turn,
+    maxTurns: p.maxTurns,
+    phase: p.phase,
+    endsAt: p.endsAt,
+    wind: p.wind,
+    theme: p.theme,
+    surf: p.surf,
+    tanks: p.tanks,
+    crates: p.crates,
+    ammo,
+    fuel: 35,
+    team: null,
+    winners: p.winners,
+  };
+}
+
+const result = (v: Partial<Extract<TanksTypes['playerEvent'], { e: 'result' }>> = {}) => ({
+  e: 'result' as const,
+  dealt: 0,
+  taken: 0,
+  kills: [],
+  died: false,
+  by: null,
+  gifts: [],
+  ...v,
+});
+
+export const phone: PhoneFixtures<TanksTypes> = {
+  intro: { title: 'Intro', view: () => ({ screen: 'intro', key: 'intro' }) },
+  aim: { title: 'Aiming (triple shot)', view: (ctx) => pad(ctx) },
+  locked: { title: 'Fired, waiting for the others', view: (ctx) => pad(ctx, {}, { ready: true }) },
+  fire: {
+    title: 'The volley flies: my shot hit',
+    view: (ctx) => pad(ctx, { phase: 'fire' }),
+    events: (ctx) => [result({ dealt: 38, kills: [ctx.players[2].id], gifts: ['nuke'] })],
+  },
+  hit: {
+    title: 'Hit and destroyed',
+    view: (ctx) => pad(ctx, { phase: 'fire' }, { alive: false, hp: 0 }),
+    events: (ctx) => [result({ taken: 60, died: true, by: ctx.players[1].id })],
+  },
+  dead: {
+    title: 'Destroyed: watching',
+    view: (ctx) => pad(ctx, {}, { alive: false, hp: 0 }),
+  },
+  won: {
+    title: 'Round won',
+    view: (ctx) => pad(ctx, { phase: 'over', winners: [ctx.players[0].id] }),
+  },
+  watch: {
+    title: 'Joined late: watching the TV',
+    view: () => ({ screen: 'watch', key: 'w', round: 2, rounds: 3 }),
+  },
+  break: {
+    title: 'Between the rounds',
+    view: () => ({
+      screen: 'break',
+      key: 'b2',
+      place: 2,
+      pts: 45,
+      dmg: 112,
+      kills: 1,
+      total: 160,
+      rank: 3,
+      next: 'round',
+    }),
+  },
+  winner: {
+    title: 'Won the last round',
+    view: () => ({
+      screen: 'break',
+      key: 'b3',
+      place: 1,
+      pts: 80,
+      dmg: 210,
+      kills: 3,
+      total: 380,
+      rank: 1,
+      next: 'end',
+    }),
   },
 };
