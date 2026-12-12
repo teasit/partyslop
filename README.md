@@ -9,27 +9,29 @@ All features in detail: [docs/features.md](docs/features.md).
 
 ## Games
 
-|     | Game          | Docs                                            |
-| --- | ------------- | ----------------------------------------------- |
-| 🔢  | Schätzomat    | [schaetzomat.md](docs/games/schaetzomat.md)     |
-| 🃏  | Quiz Poker    | [quiz-poker.md](docs/games/quiz-poker.md)       |
-| 🎵  | Song Quiz     | [song-quiz.md](docs/games/song-quiz.md)         |
-| 🤥  | Lügenbaron    | [luegenbaron.md](docs/games/luegenbaron.md)     |
-| 🏷️  | Preisfieber   | [preisfieber.md](docs/games/preisfieber.md)     |
-| 🖍️  | Kritzeln      | [kritzeln.md](docs/games/kritzeln.md)           |
-| 🤐  | Wortverbot    | [wortverbot.md](docs/games/wortverbot.md)       |
-| 🗺️  | Kartenraten   | [kartenraten.md](docs/games/kartenraten.md)     |
-| 🤡  | Dummkopf      | [dummkopf.md](docs/games/dummkopf.md)           |
-| 🎤  | Pointen Duell | [pointen-duell.md](docs/games/pointen-duell.md) |
-| 🥗  | Wortsalat     | [wortsalat.md](docs/games/wortsalat.md)         |
-| 📻  | Reimschlacht  | [reimschlacht.md](docs/games/reimschlacht.md)   |
-| 🕵️  | Wer bin ich?  | [wer-bin-ich.md](docs/games/wer-bin-ich.md)     |
-| 🃏  | Pärchenjagd   | [paerchenjagd.md](docs/games/paerchenjagd.md)   |
+|     | Game                | Docs                                                        |
+| --- | ------------------- | ----------------------------------------------------------- |
+| 🔢  | Schätzomat          | [schaetzomat.md](docs/games/schaetzomat.md)                 |
+| 🃏  | Quiz Poker          | [quiz-poker.md](docs/games/quiz-poker.md)                   |
+| 🎵  | Song Quiz           | [song-quiz.md](docs/games/song-quiz.md)                     |
+| 🤥  | Lügenbaron          | [luegenbaron.md](docs/games/luegenbaron.md)                 |
+| 🏷️  | Preisfieber         | [preisfieber.md](docs/games/preisfieber.md)                 |
+| 🖍️  | Kritzeln            | [kritzeln.md](docs/games/kritzeln.md)                       |
+| 🤐  | Wortverbot          | [wortverbot.md](docs/games/wortverbot.md)                   |
+| 🗺️  | Kartenraten         | [kartenraten.md](docs/games/kartenraten.md)                 |
+| 🤡  | Dummkopf            | [dummkopf.md](docs/games/dummkopf.md)                       |
+| 🎤  | Pointen Duell       | [pointen-duell.md](docs/games/pointen-duell.md)             |
+| 👵  | Deine Mutter Battle | [deine-mutter-battle.md](docs/games/deine-mutter-battle.md) |
+| ⚪  | Mühle               | [muehle.md](docs/games/muehle.md)                           |
+| 🥗  | Wortsalat           | [wortsalat.md](docs/games/wortsalat.md)                     |
+| 📻  | Reimschlacht        | [reimschlacht.md](docs/games/reimschlacht.md)               |
+| 🕵️  | Wer bin ich?        | [wer-bin-ich.md](docs/games/wer-bin-ich.md)                 |
+| 🃏  | Pärchenjagd         | [paerchenjagd.md](docs/games/paerchenjagd.md)               |
 
 > [!NOTE]
 > Games marked as `beta` are only available in the Docker `:beta` image or by setting `BETA_GAMES=1`.
 >
-> See also the dame specific documentation: [docs/games/](docs/games/)
+> See also the game specific documentation: [docs/games/](docs/games/)
 
 ## Quick start
 

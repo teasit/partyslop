@@ -992,8 +992,7 @@ export function mutterSchema(deps: Pick<Deps, 'moderator' | 'i18n' | 'config'>):
 const mutter: GameDef<MutterSettings, MutterTypes> = {
   id: 'mutter',
   bot: mutterBot,
-  beta: true,
-  // right after Pointen Duell
+  beta: false,
   order: 115,
   demo: {
     mode: 'tournament',

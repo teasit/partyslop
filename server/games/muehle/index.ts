@@ -266,8 +266,7 @@ const muehle: GameDef<MuehleSettings, MuehleTypes> = {
   order: 130,
   demo: { flying: true, moveTime: 10 },
   moderator: { talk: 0.25, about: 'Mühle: Das klassische Brettspiel für zwei.' },
-  /** BETA: only in :beta images (or with BETA_GAMES=1), marked with a badge */
-  beta: true,
+  beta: false,
   icon: '⚪',
   minPlayers: 2,
   maxPlayers: MAX_BOARDS * 2,

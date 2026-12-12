@@ -1,4 +1,4 @@
-# 👵 Deine Mutter Battle `BETA`
+# 👵 Deine Mutter Battle
 
 > Roast-Battle eins gegen eins: Wer feuert die gemeinsten „Deine Mutter …“-Witze?
 
