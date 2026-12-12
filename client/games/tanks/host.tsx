@@ -464,16 +464,6 @@ function Play({ data: x, api }: Props<'play'>) {
           );
         })}
       </div>
-      <div class="tk-watching">
-        {x.watching.length > 0 && (
-          <>
-            <span class="muted">{`${t('tanks.board.watching')}: `}</span>
-            {x.watching.map((pid) => (
-              <Face p={api.player(pid)} size={20} />
-            ))}
-          </>
-        )}
-      </div>
     </div>
   );
 }

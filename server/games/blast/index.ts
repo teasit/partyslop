@@ -53,8 +53,6 @@ class Blast extends RoundGame<BlastTypes, BlastSettings> {
   arenas: Arena[] = [];
   /** players not in the current round */
   watching: string[] = [];
-  /** joined during the game: in from the next round */
-  late: string[] = [];
   goAt = 0;
   endsAt = 0;
   suddenAt = 0;
@@ -145,15 +143,6 @@ class Blast extends RoundGame<BlastTypes, BlastSettings> {
 
   startRound() {
     this.round++;
-    // late joiners: into the smaller arena (in the ladder: B)
-    for (const pid of this.late.splice(0)) {
-      if (!this.ctx.participants().includes(pid)) continue;
-      const g =
-        this.groups.length > 1 && this.s.mix === 'ladder'
-          ? this.groups[1]
-          : this.groups.reduce((a, b) => (b.length < a.length ? b : a));
-      if (g.length < ARENA_MAX) g.push(pid);
-    }
     let groups = this.groups
       .map((g) => g.filter((pid) => this.ctx.participants().includes(pid)))
       .filter((g) => g.length);
@@ -556,13 +545,6 @@ class Blast extends RoundGame<BlastTypes, BlastSettings> {
   override onHost(msg: { a?: unknown }) {
     // "Weiter" skips the intro and the break – never a running round
     if (msg?.a === 'next' && this.phase !== 'play') this.skip();
-  }
-
-  onJoin(pid: string) {
-    if (!this.scores.has(pid)) this.scores.set(pid, 0);
-    this.late.push(pid);
-    if (this.phase === 'play') this.broadcast();
-    return true;
   }
 
   onLeave(pid: string) {

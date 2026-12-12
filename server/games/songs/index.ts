@@ -424,12 +424,6 @@ class SongQuiz extends RoundGame<SongTypes, SongSettings> {
     };
   }
 
-  onJoin(pid: string) {
-    this.addPlayer(pid);
-    this.ctx.player(pid, this.playerView(pid));
-    return true;
-  }
-
   onLeave() {
     if (this.phase === 'listen' && !this.cueing) this.checkAllDone();
   }

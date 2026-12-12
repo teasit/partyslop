@@ -546,12 +546,6 @@ class Karaoke extends RoundGame<KaraokeTypes, KaraokeSettings> {
     this.skip();
   }
 
-  onJoin(pid: string) {
-    if (!this.scores.has(pid)) this.scores.set(pid, 0);
-    if (this.turn) this.ctx.player(pid, this.playerView(pid));
-    return true;
-  }
-
   onLeave(pid: string) {
     if (this.phase === 'ready' && this.singers.has(pid)) {
       this.singers.delete(pid);

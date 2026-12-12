@@ -291,16 +291,6 @@ class Snake extends RoundGame<SnakeTypes, SnakeSettings> {
     if (msg?.a === 'next' && this.phase !== 'play') this.skip();
   }
 
-  onJoin(pid: string) {
-    if (!this.scores.has(pid)) this.scores.set(pid, 0);
-    // a snake game is drop-in: a late joiner gets a snake right away
-    if (this.phase === 'play' && this.world && this.world.snakes.length < MAX_PLAYERS) {
-      this.world.add(pid, Math.max(Date.now(), this.goAt));
-      this.broadcast();
-    }
-    return true;
-  }
-
   onLeave(pid: string) {
     this.world?.pad(pid, 0, 0, false);
   }

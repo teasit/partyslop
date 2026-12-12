@@ -177,6 +177,12 @@ export class Room {
   gameId: string | null = null;
   ctx: GameCtx | null = null;
   participants = new Set<string>();
+  /**
+   * Participants of the running game who came back after their grace period (RECONNECT_GRACE): they
+   * keep their place in the game (scores, seats …), but the game sees them offline and their phone
+   * watches – like a late joiner (see addPlayer).
+   */
+  dropped = new Set<string>();
   hostView: HostView | null = null;
   playerViews = new Map<string, PlayerView>();
   /** pid → achievement key → { first, count } (this game) */
@@ -197,7 +203,10 @@ export class Room {
   teamMode: Record<string, boolean> = {};
   /** the running game is played in teams */
   teamsActive = false;
-  /** players who chose to only watch (audience) */
+  /**
+   * players who only watch (audience): they chose it in the lobby, or they came into a running game
+   * – they stay watchers until they switch it off themselves in the lobby
+   */
   watchers = new Set<string>();
   audienceView: PlayerView | null = null;
   settingsTimer?: NodeJS.Timeout;
@@ -465,8 +474,18 @@ export class Room {
     return out;
   }
 
+  /** `pid` plays the running game (a participant that was not dropped). */
+  plays(pid: string): boolean {
+    return this.participants.has(pid) && !this.dropped.has(pid);
+  }
+
+  /** `pid` plays the running game and is connected – what the game counts as online. */
+  playsOnline(pid: string): boolean {
+    return this.plays(pid) && this.isOnline(pid);
+  }
+
   isAudience(pid: string): boolean {
-    return this.phase !== 'lobby' && !this.participants.has(pid) && this.isOnline(pid);
+    return this.phase !== 'lobby' && !this.plays(pid) && this.isOnline(pid);
   }
 
   audienceMembers(): string[] {
@@ -546,7 +565,7 @@ export class Room {
         ...this.publicProfile(p),
         online: this.isOnline(id),
         reconnecting: this.reconnecting.has(id),
-        playing: this.participants.has(id),
+        playing: this.plays(id),
         watching: this.watchers.has(id),
         team: this.teamOf.get(id) ?? null,
         bot: this.bots.has(id),
@@ -770,12 +789,13 @@ export class Room {
     if (this.phase === 'lobby') return { screen: 'lobby' };
     const v = this.playerViews.get(pid);
     if (v) return v;
-    if (this.phase === 'game' && !this.participants.has(pid)) {
+    if (this.phase === 'game' && !this.plays(pid)) {
       return this.audienceView
         ? ({ ...this.audienceView, audience: true } as PlayerView)
         : { screen: 'spectate', audience: true };
     }
-    return { screen: 'spectate' };
+    // podium & co.: watchers stay the audience (the others are in the next game)
+    return this.watchers.has(pid) ? { screen: 'spectate', audience: true } : { screen: 'spectate' };
   }
 
   sendPlayerView(pid: string) {
@@ -831,21 +851,16 @@ export class Room {
     const back = this.endGrace(pid);
     if (!set) this.socks.set(pid, (set = new Set()));
     set.add(ws);
-    const def = this.gameDef();
-    const full = def && this.participants.size >= def.maxPlayers;
-    if (
-      def &&
-      this.game &&
-      !this.participants.has(pid) &&
-      this.phase === 'game' &&
-      !this.watchers.has(pid) &&
-      !full
-    ) {
-      this.participants.add(pid);
-      if (this.teamsActive)
-        this.teamOf = balanceTeams([...this.participants], this.teamOf, this.teamCount);
-      if (this.game.onJoin?.(pid) === false) this.participants.delete(pid);
-    } else if (this.game && fresh) {
+    if (this.game && this.phase === 'game' && fresh && !back) {
+      // came into a running game – or back after the grace period: no jumping in, they watch. Also
+      // the next games, until they switch it off themselves in the lobby.
+      if (this.participants.has(pid)) {
+        this.dropped.add(pid);
+        this.playerViews.delete(pid);
+      }
+      this.watchers.add(pid);
+    } else if (this.game && fresh && this.plays(pid)) {
+      // back within the grace period: plays on
       this.game.onReconnect?.(pid);
     }
     if (fresh && !back) this.toHosts({ t: 'joined', pid });
@@ -1339,7 +1354,7 @@ export class Room {
         this.stamps.set(pid, takeStamps(msg));
         // paused: nobody plays until the host lets the game go on
         if (this.pausedAt !== null) return;
-        if (this.participants.has(pid)) this.game?.onPlayer?.(pid, msg);
+        if (this.plays(pid)) this.game?.onPlayer?.(pid, msg);
         else if (this.isAudience(pid)) this.game?.onAudience?.(pid, msg);
         this.game?.settle?.();
         break;
@@ -1426,8 +1441,9 @@ export class Room {
       music: this.d.music,
       disposed: false,
       participants: () => [...room.participants],
-      isOnline: (pid) => room.isOnline(pid),
-      onlineParticipants: () => [...room.participants].filter((pid) => room.isOnline(pid)),
+      // dropped players (back after the grace period) are offline for the game – they only watch
+      isOnline: (pid) => room.isOnline(pid) && !room.dropped.has(pid),
+      onlineParticipants: () => [...room.participants].filter((pid) => room.playsOnline(pid)),
       latency: (pid) => room.latency(pid),
       actedAt: (pid) => {
         const s = room.stamps.get(pid);
@@ -1443,10 +1459,10 @@ export class Room {
       },
       grace: () =>
         deadlineGrace(
-          [...room.participants].filter((p) => room.isOnline(p)).map((p) => room.latency(p)),
+          [...room.participants].filter((p) => room.playsOnline(p)).map((p) => room.latency(p)),
         ),
       everyOnline: (done) => {
-        const online = [...room.participants].filter((pid) => room.isOnline(pid));
+        const online = [...room.participants].filter((pid) => room.playsOnline(pid));
         return online.length > 0 && online.every(done);
       },
       profile: (pid) => {
@@ -1459,7 +1475,8 @@ export class Room {
         room.sendHostView();
       },
       player(pid, data) {
-        if (ctx.disposed) return;
+        // dropped players see the audience view, not their old player screen
+        if (ctx.disposed || room.dropped.has(pid)) return;
         room.playerViews.set(pid, { screen: 'game', game: gameId, data });
         room.sendPlayerView(pid);
       },
@@ -1472,7 +1489,8 @@ export class Room {
       },
       /** Fire-and-forget event to one phone (e.g. live drawing strokes) */
       playerEvent(pid, data) {
-        if (!ctx.disposed) room.toPlayer(pid, { t: 'gameEvent', game: gameId, data });
+        if (!ctx.disposed && !room.dropped.has(pid))
+          room.toPlayer(pid, { t: 'gameEvent', game: gameId, data });
       },
       /** Fire-and-forget event to every connected phone (players and audience) */
       broadcastEvent(data) {
@@ -1655,6 +1673,7 @@ export class Room {
     this.lastSettings[gameId] = settings;
     this.disposeGame();
     this.participants = new Set(online.slice(0, def.maxPlayers));
+    this.dropped = new Set();
     this.teamsActive = this.isTeamGame(gameId);
     if (def.teams && this.teamsActive) {
       const info = this.teamsInfo();
@@ -1732,6 +1751,7 @@ export class Room {
     this.lobbyTalks = 0;
     this.gameId = null;
     this.participants = new Set();
+    this.dropped = new Set();
     this.bots.prune();
     this.playerViews = new Map();
     this.audienceView = null;

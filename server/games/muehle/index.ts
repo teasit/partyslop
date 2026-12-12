@@ -249,11 +249,6 @@ class Muehle extends RoundGame<MuehleTypes, MuehleSettings> {
     this.play(b, pid, msg);
   }
 
-  onJoin() {
-    // the pairings are fixed – late joiners watch
-    return false;
-  }
-
   override dispose() {
     super.dispose();
     for (const b of this.boards) b.cancel?.();

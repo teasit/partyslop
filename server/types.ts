@@ -340,8 +340,6 @@ export interface GameInstance<G = {}> {
   onPlayer?(pid: string, msg: GamePart<G, 'playerMsg'>): void;
   onHost?(msg: HostMsg<G>): void;
   onAudience?(pid: string, msg: GamePart<G, 'playerMsg'>): void;
-  /** A late joiner; return false → they watch. */
-  onJoin?(pid: string): boolean | void;
   onLeave?(pid: string): void;
   onReconnect?(pid: string): void;
   /**

@@ -1,8 +1,16 @@
-// Lost connections (reconnect grace period), idle detection of phones in the background and the
-// host pausing a running game.
+// Lost connections (reconnect grace period), who comes into a running game (watches), idle
+// detection of phones in the background and the host pausing a running game.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { startServer, Client, setupTable, schemaOf, type TestServer } from './helpers.ts';
+import {
+  startServer,
+  Client,
+  setupTable,
+  schemaOf,
+  newDevice,
+  req,
+  type TestServer,
+} from './helpers.ts';
 
 let srv: TestServer;
 let idleSrv: TestServer;
@@ -86,6 +94,94 @@ test('a phone in the background is not taken out for missing heartbeats', async 
   host.close();
   eva.ws.close();
 });
+
+test(
+  'a running game: late joiners and players back after the grace period only watch – in the lobby too, until they switch it off',
+  { timeout: 30_000 },
+  async () => {
+    const { host, phones, room } = await setupTable(srv, ['Ines', 'Jan', 'Kim']);
+    const [ines, jan] = phones;
+    const sets = (await schemaOf(host, 'draw')).find((f: any) => f.key === 'sets');
+    const start = () =>
+      host.send({
+        t: 'start',
+        gameId: 'draw',
+        settings: {
+          rounds: 1,
+          drawTime: 60,
+          choices: 3,
+          hints: 2,
+          sets: sets.options.map((o: any) => o.value),
+        },
+      });
+    start();
+    await host.wait((m) => m.t === 'room' && m.phase === 'game', 3000, 'game room');
+    const firstView = (c: Client, label: string) => c.wait((m) => m.t === 'view', 3000, label);
+
+    // Lou comes in while the game runs: no jumping in, Lou watches
+    const louCookie = await newDevice(srv, room.code);
+    const lou = (
+      await req('POST', `${srv.P}/api/profiles`, { cookie: louCookie, body: { name: 'Lou' } })
+    ).json.profile;
+    const louWs = phoneWs(srv, louCookie);
+    assert.equal((await firstView(louWs, 'late joiner view')).view.audience, true);
+    const r1 = await host.wait((m) => m.t === 'room' && playerIn(m, lou.id)?.online, 3000, 'lou');
+    assert.equal(playerIn(r1, lou.id).playing, false, 'a late joiner does not play');
+    assert.equal(playerIn(r1, lou.id).watching, true, 'a late joiner watches');
+
+    // Ines' phone drops and is back within the grace period: she plays on
+    ines.ws.close();
+    await host.wait(
+      (m) => m.t === 'room' && playerIn(m, ines.pid)?.reconnecting,
+      3000,
+      'ines reconnecting',
+    );
+    const ines2 = phoneWs(srv, ines.cookie);
+    assert.notEqual((await firstView(ines2, 'ines view')).view.audience, true);
+    const r2 = await host.wait(
+      (m) => m.t === 'room' && playerIn(m, ines.pid)?.online,
+      3000,
+      'ines',
+    );
+    assert.equal(playerIn(r2, ines.pid).playing, true, 'back in time: plays on');
+    assert.equal(playerIn(r2, ines.pid).watching, false);
+
+    // Jan's phone is gone for longer than the grace period: back, Jan only watches
+    jan.ws.close();
+    await host.wait(
+      (m) =>
+        m.t === 'room' &&
+        playerIn(m, jan.pid) &&
+        !playerIn(m, jan.pid).online &&
+        !playerIn(m, jan.pid).reconnecting,
+      5000,
+      'jan: grace period over',
+    );
+    const jan2 = phoneWs(srv, jan.cookie);
+    assert.equal((await firstView(jan2, 'jan view')).view.audience, true);
+    const r3 = await host.wait((m) => m.t === 'room' && playerIn(m, jan.pid)?.online, 3000, 'jan');
+    assert.equal(playerIn(r3, jan.pid).playing, false, 'back too late: does not play');
+    assert.equal(playerIn(r3, jan.pid).watching, true, 'back too late: watches');
+
+    // back in the lobby: Lou and Jan still watch – nothing switches it off for them
+    host.send({ t: 'abort' });
+    const lobby = await host.wait((m) => m.t === 'room' && m.phase === 'lobby', 3000, 'lobby');
+    assert.equal(playerIn(lobby, lou.id).watching, true);
+    assert.equal(playerIn(lobby, jan.pid).watching, true);
+    assert.equal(playerIn(lobby, ines.pid).watching, false);
+    // Lou switches it off: plays the next game, Jan still watches
+    louWs.send({ t: 'watch', on: false });
+    await host.wait((m) => m.t === 'room' && playerIn(m, lou.id)?.watching === false, 3000, 'lou');
+    start();
+    const next = await host.wait((m) => m.t === 'room' && m.phase === 'game', 3000, 'next game');
+    assert.equal(playerIn(next, lou.id).playing, true);
+    assert.equal(playerIn(next, jan.pid).playing, false);
+
+    host.send({ t: 'abort' });
+    for (const c of [louWs, ines2, jan2, phones[2].ws]) c.close();
+    host.close();
+  },
+);
 
 test('the host pauses a game: timers stand still, input is ignored, deadlines move on resume', async () => {
   const { host, phones, room } = await setupTable(srv, ['Gina', 'Hugo']);

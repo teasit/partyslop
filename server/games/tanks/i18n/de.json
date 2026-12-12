@@ -60,7 +60,6 @@
     "teamWins": "Team {name} gewinnt die Runde!",
     "draw": "Unentschieden!",
     "nobody": "Alle zerstört!",
-    "watching": "Schauen zu",
     "direct": "VOLLTREFFER!",
     "crate": "Nachschub!",
     "lastTurn": "Letzter Zug!"
@@ -95,7 +94,6 @@
     "gift": "Nachschub: {name}",
     "keys": "Tastatur: ←/→ Winkel, ↑/↓ Kraft, A/D fahren, Q/E Waffe, Leertaste = Feuer",
     "turn": "Zug {n}/{total}",
-    "watchLate": "Du steigst in der nächsten Runde ein – schau so lange auf den Fernseher!",
     "place": "{n}. Platz",
     "pts": "+{n} Punkte",
     "total": "Gesamt: {n} Punkte (Platz {rank})",

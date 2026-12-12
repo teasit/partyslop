@@ -387,12 +387,6 @@ class QuizPoker extends RoundGame<PokerTypes, PokerSettings> {
     };
   }
 
-  onJoin(pid: string) {
-    // late joiners watch until the next game – the table is fixed
-    this.ctx.player(pid, { screen: 'watch', key: 'watch' });
-    return false;
-  }
-
   override onReconnect(pid: string) {
     if (this.table?.seat(pid)) this.ctx.player(pid, this.playerView(pid));
   }

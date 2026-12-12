@@ -391,15 +391,6 @@ class WhoAmI extends RoundGame<WhoAmITypes, WhoAmISettings> {
     };
   }
 
-  onJoin(pid: string) {
-    if (!this.scores.has(pid)) this.scores.set(pid, 0);
-    if (this.phase === 'hint' || this.phase === 'letters') {
-      this.ctx.player(pid, this.playerView(pid));
-      this.ctx.host(this.hostView());
-    } else this.ctx.player(pid, { screen: 'wait', key: `w${this.n}` });
-    return true;
-  }
-
   onLeave() {
     if (this.phase === 'hint' || this.phase === 'letters') this.checkAllTried();
   }

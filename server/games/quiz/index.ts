@@ -263,13 +263,6 @@ export class Quiz extends RoundGame<QuizTypes, QuizSettings> {
     };
   }
 
-  onJoin(pid: string) {
-    if (!this.scores.has(pid)) this.scores.set(pid, 0);
-    this.ctx.player(pid, this.currentPlayerView(pid));
-    if (this.phase === 'question') this.ctx.host(this.hostQuestion());
-    return true;
-  }
-
   currentPlayerView(pid: string): QuizPlayerView {
     switch (this.phase) {
       case 'question':

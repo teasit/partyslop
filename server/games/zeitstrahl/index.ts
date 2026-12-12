@@ -324,12 +324,6 @@ class Zeitstrahl extends RoundGame<ZeitTypes, ZeitSettings> {
     };
   }
 
-  onJoin(pid: string) {
-    this.addPlayer(pid);
-    this.ctx.player(pid, this.playerView(pid));
-    return true;
-  }
-
   onLeave() {
     if (this.phase === 'place') this.checkAllDone();
   }

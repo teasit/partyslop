@@ -567,16 +567,6 @@ class Draw extends RoundGame<DrawTypes, DrawSettings> {
     };
   }
 
-  onJoin(pid: string) {
-    if (!this.scores.has(pid)) this.scores.set(pid, 0);
-    // late joiners draw in the next round
-    if (this.phase === 'draw' || this.phase === 'choose') {
-      this.ctx.player(pid, this.playerView(pid));
-      this.ctx.host(this.hostView());
-    } else this.ctx.player(pid, { screen: 'wait', key: `w${this.turnNo}` });
-    return true;
-  }
-
   onLeave(pid: string) {
     if (pid === this.drawer && (this.phase === 'draw' || this.phase === 'choose')) this.endTurn();
     else if (this.phase === 'draw') this.checkDone();

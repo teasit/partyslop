@@ -488,15 +488,6 @@ class Bluff extends RoundGame<BluffTypes, BluffSettings> {
       ] as ContentReport['lines'],
     };
   }
-
-  onJoin(pid: string) {
-    if (!this.scores.has(pid)) this.scores.set(pid, 0);
-    if (this.phase === 'write' || this.phase === 'vote') {
-      this.ctx.player(pid, this.playerView(pid));
-      this.ctx.host(this.hostView());
-    } else this.ctx.player(pid, { screen: 'wait', key: `w${this.round}` });
-    return true;
-  }
 }
 
 const bluff: GameDef<BluffSettings, BluffTypes> = {

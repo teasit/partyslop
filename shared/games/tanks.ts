@@ -443,8 +443,6 @@ export type TanksHostView =
       winners: string[];
       scores: Record<string, number>;
       teams: TeamInfo[];
-      /** players not in this round (joined late) */
-      watching: string[];
     }
   | {
       screen: 'break';
@@ -480,7 +478,6 @@ export type TanksPlayerView =
       team: TeamRef | null;
       winners: string[];
     }
-  | { screen: 'watch'; key: string; round: number; rounds: number }
   | {
       screen: 'break';
       key: string;

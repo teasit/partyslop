@@ -323,5 +323,4 @@ export const phone: PhoneFixtures<PokerTypes> = {
     }),
   },
   out: { title: 'Out of chips', view: () => ({ screen: 'out', key: 'out', outHand: 3 }) },
-  watch: { title: 'Watching', view: () => ({ screen: 'watch', key: 'w' }) },
 };

@@ -262,11 +262,6 @@ class Durak extends RoundGame<DurakTypes, DurakSettings> {
     if (this.apply(pid, r)) this.step();
   }
 
-  onJoin() {
-    // no new players in a running card game – they watch
-    return false;
-  }
-
   onLeave() {
     // the action timer keeps the game going (moves are made automatically)
   }

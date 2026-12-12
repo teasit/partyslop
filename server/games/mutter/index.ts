@@ -940,11 +940,6 @@ class MutterBattle extends RoundGame<MutterTypes, MutterSettings> {
     this.skip();
   }
 
-  onJoin() {
-    // the jokes and the schedule are made – late joiners watch and react
-    return false;
-  }
-
   report() {
     return null;
   }

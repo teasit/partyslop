@@ -75,7 +75,6 @@ function play(
     winners: [],
     scores,
     teams: [],
-    watching: [],
     ...v,
   };
 }
@@ -296,10 +295,6 @@ export const phone: PhoneFixtures<TanksTypes> = {
   won: {
     title: 'Round won',
     view: (ctx) => pad(ctx, { phase: 'over', winners: [ctx.players[0].id] }),
-  },
-  watch: {
-    title: 'Joined late: watching the TV',
-    view: () => ({ screen: 'watch', key: 'w', round: 2, rounds: 3 }),
   },
   break: {
     title: 'Between the rounds',

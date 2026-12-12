@@ -243,7 +243,7 @@ describe('snake over the network', () => {
     await srv?.stop();
   });
 
-  test('snake: views, ticks, a pad, a late joiner', { timeout: 30_000 }, async () => {
+  test('snake: views, ticks, a pad, a late joiner watches', { timeout: 30_000 }, async () => {
     const { host, room, phones } = await setupTable(srv, ['Ada', 'Bo']);
     host.send({
       t: 'start',
@@ -267,14 +267,15 @@ describe('snake over the network', () => {
     assert.equal(pt.mass, START_MASS);
     me.ws.send({ t: 'game', a: 'pad', x: 'nonsense', y: 1, b: 1 });
     me.ws.send({ t: 'game', a: 'pad', x: 0, y: 1, p: 0, b: 0 });
-    // a late joiner gets a snake right away
+    // a late joiner doesn't jump in: no snake, the audience view
     const cookie = await newDevice(srv, room.code);
     await req('POST', `${srv.P}/api/profiles`, { cookie, body: { name: 'Cy' } });
     const cy = new Client(`ws://127.0.0.1:${srv.PP}/ws`, cookie);
     await cy.opened;
-    const more = await host.game('play', (v: Msg) => v.order.length === 3, 5000);
-    assert.equal(more.key, play.key, 'the same screen, updated');
-    await cy.game('play');
+    const aud = await cy.wait((m: Msg) => m.t === 'view', 3000, 'late joiner view');
+    assert.equal(aud.view.audience, true, 'a late joiner watches');
+    const grown = await host.game('play', (v: Msg) => v.order.length > 2, 1500).catch(() => null);
+    assert.equal(grown, null, 'no snake for the late joiner');
     host.close();
     cy.close();
     for (const p of phones) p.ws.close();

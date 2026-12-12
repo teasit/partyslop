@@ -394,15 +394,6 @@ class Wimmel extends RoundGame<WimmelTypes, WimmelSettings> {
     };
   }
 
-  onJoin(pid: string) {
-    if (!this.scores.has(pid)) this.scores.set(pid, 0);
-    if (this.phase === 'search') {
-      this.searchers.set(pid, { misses: [], frozenUntil: 0, found: null });
-      this.broadcast();
-    } else this.ctx.player(pid, { screen: 'wait', key: `j${this.round}` });
-    return true;
-  }
-
   onLeave() {
     this.checkAllDone();
   }

@@ -46,7 +46,7 @@ export function mount(root: HTMLElement, api: Api) {
   return screenRouter<View, Api, TanksPlayerEvent>(
     root,
     api,
-    { intro: screen(Intro), play: screen(Play), watch: screen(Watch), break: screen(Break) },
+    { intro: screen(Intro), play: screen(Play), break: screen(Break) },
     { cls: 'tanks-p' },
   );
 }
@@ -539,15 +539,6 @@ function Play({ data: x, api }: Props<'play'>) {
         ))}
       </div>
       {matchMedia('(pointer: fine)').matches && <div class="tk-keys">{t('tanks.player.keys')}</div>}
-    </div>
-  );
-}
-
-function Watch({ api }: Props<'watch'>) {
-  return (
-    <div class="p-center tk-pwatch">
-      <Emoji e="📺" size={72} />
-      <div class="qp-big">{api.t('tanks.player.watchLate')}</div>
     </div>
   );
 }
