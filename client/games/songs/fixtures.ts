@@ -1,6 +1,6 @@
-/** Sample TV screens for /preview.html?game=songs (see client/js/preview/fixture.ts). */
-import type { Fixtures, PreviewCtx } from '/js/preview/fixture.js';
-import type { SongHostView, SongPlayerInfo, SongTypes } from '/shared/games/songs.js';
+/** Sample TV and phone screens for /preview.html?game=songs (see client/js/preview/fixture.ts). */
+import type { Fixtures, PhoneFixtures, PreviewCtx } from '/js/preview/fixture.js';
+import type { SongCard, SongHostView, SongPlayerInfo, SongTypes } from '/shared/games/songs.js';
 
 type Reveal = Extract<SongHostView, { screen: 'reveal' }>;
 
@@ -70,4 +70,102 @@ export const fixtures: Fixtures<SongTypes> = {
     players: 5,
     view: (ctx) => reveal(ctx, true),
   },
+};
+
+const TIMELINE: SongCard[] = [
+  { key: 'a', artist: 'Nena', title: '99 Luftballons', year: 1983 },
+  { key: 'b', artist: 'Haddaway', title: 'What Is Love', year: 1993 },
+  { key: 'c', artist: 'Lady Gaga', title: 'Poker Face', year: 2008 },
+];
+const SONG: SongCard = { key: 'x', artist: 'OutKast', title: 'Hey Ya!', year: 2003 };
+
+/** A phone while the song plays (timeline or year mode). */
+const answer = (ctx: PreviewCtx, o: object = {}) => ({
+  ...base,
+  key: 'listen-4',
+  tokens: 3,
+  timeline: TIMELINE,
+  points: 0,
+  endsAt: ctx.now + 22_000,
+  placed: null,
+  guess: null,
+  bought: false,
+  decade: null,
+  named: false,
+  costs: { buy: 3, decade: 1 },
+  ...o,
+});
+
+export const phone: PhoneFixtures<SongTypes> = {
+  intro: {
+    title: 'Intro with the start card',
+    view: () => ({
+      screen: 'intro',
+      key: 'intro',
+      mode: 'timeline',
+      target: 8,
+      timeline: TIMELINE.slice(0, 1),
+      tokens: 2,
+    }),
+  },
+  place: { title: 'Place the song', view: (ctx) => ({ ...answer(ctx), screen: 'place' }) },
+  placed: {
+    title: 'Placed, decade hint bought, named',
+    view: (ctx) => ({ ...answer(ctx, { placed: 2, decade: 2000, named: true }), screen: 'place' }),
+  },
+  year: {
+    title: 'Year mode: type the year',
+    view: (ctx) => ({ ...answer(ctx, { mode: 'year', points: 1200 }), screen: 'year' }),
+  },
+  yearSent: {
+    title: 'Year mode: guess sent',
+    view: (ctx) => ({
+      ...answer(ctx, { mode: 'year', points: 1200, guess: 2001 }),
+      screen: 'year',
+    }),
+  },
+  reveal: {
+    title: 'Reveal: right, a token',
+    view: () => ({
+      ...base,
+      screen: 'reveal',
+      key: 'reveal-4',
+      tokens: 4,
+      timeline: [...TIMELINE.slice(0, 2), SONG, TIMELINE[2]],
+      points: 0,
+      song: SONG,
+      result: {
+        correct: true,
+        points: 0,
+        token: true,
+        named: null,
+        bought: false,
+        slot: 2,
+        between: [1993, 2008],
+      },
+    }),
+  },
+  revealYear: {
+    title: 'Reveal (year mode)',
+    view: () => ({
+      ...base,
+      mode: 'year',
+      screen: 'reveal',
+      key: 'reveal-4',
+      tokens: 2,
+      timeline: [],
+      points: 1700,
+      song: SONG,
+      result: {
+        correct: false,
+        points: 500,
+        token: false,
+        named: null,
+        bought: false,
+        guess: 2001,
+        diff: 2,
+      },
+    }),
+  },
+  wait: { title: 'Waiting', view: () => ({ screen: 'wait', key: 'w' }) },
 };
