@@ -1,0 +1,293 @@
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useSignal } from '@preact/signals';
+import { useCss, screenRouter } from '/js/common/ui.js';
+import { screen, useGameEvent, useOnce, type ScreenProps } from '/js/ui/screen.js';
+import { Emoji, Face, HostIntro, TimerBar } from '/js/ui/components.js';
+import { SnakeStage, type Look } from './scene.js';
+import {
+  F_ALIVE,
+  type SnakeHostEvent,
+  type SnakeHostView,
+  type SnakeTypes,
+  type SnakeRow,
+  type SnakeTick,
+} from '/shared/games/snake.js';
+import type { HostApi } from '/js/common/api.js';
+import { fmtClock } from '/shared/clock.js';
+import { TickQueue } from '/js/common/ticks.js';
+
+type Api = HostApi<SnakeTypes>;
+type View = SnakeHostView;
+type V<S extends View['screen']> = Extract<View, { screen: S }>;
+type Props<S extends View['screen']> = ScreenProps<V<S>, Api>;
+
+useCss('/games/snake/snake.css');
+
+/** kill feed lines on the TV */
+const FEED_MAX = 5;
+/** how often the ranking is re-drawn (ms) */
+const BOARD_MS = 300;
+
+/**
+ * TV of Schlangengrube: the round pit on the left (as big as the screen is high), the live
+ * ranking by length and the kill feed on the right; between the rounds the results.
+ */
+export function mount(root: HTMLElement, api: Api) {
+  return screenRouter<View, Api, SnakeHostEvent>(
+    root,
+    api,
+    { intro: screen(Intro), play: screen(Play), break: screen(Break) },
+    { cls: 'snake', keepOut: '.sn-stage, .sn-side' },
+  );
+}
+
+function Intro({ data: d, api }: Props<'intro'>) {
+  const { t } = api;
+  return (
+    <HostIntro
+      game="snake"
+      endsAt={d.endsAt}
+      music="tension"
+      rules={[1, 2, 3, 4].map((n) => t(`snake.intro.rule${n}`))}
+      info={t('snake.intro.mode', { rounds: d.rounds })}
+    />
+  );
+}
+
+// ------------------------------------------------------------------ the round
+
+/** A line of the kill feed. */
+type FeedLine = { n: number; pid: string; by: string | null; how: string; mass: number };
+
+function Play({ data: d, api }: Props<'play'>) {
+  const { t, audio } = api;
+  useOnce(() => {
+    audio.playMusic('tension');
+    audio.setIntensity(0.35);
+  });
+  const lookOf = (pid: string): Look => {
+    const p = api.player(pid);
+    return {
+      pid,
+      name: p.name,
+      color: p.color || '#3ee0d0',
+      face: api.faceEl(p, 22, '', 'idle', { react: false }),
+    };
+  };
+  const box = useRef<HTMLDivElement>(null);
+  const stage = useRef<SnakeStage | null>(null);
+  // ticks are played at the pace the server sent them (smooth on a jittery connection)
+  const [ticks] = useState(() => new TickQueue<SnakeTick>(api.serverNow));
+  useLayoutEffect(() => {
+    const s = new SnakeStage(box.current!, d.r, d.order.map(lookOf), d.food);
+    s.feed = () => ticks.due();
+    stage.current = s;
+    return () => s.destroy();
+  }, []);
+  useLayoutEffect(() => {
+    for (const pid of d.order) stage.current!.addSnake(lookOf(pid));
+  }, [d]);
+
+  // the ranking by length: re-drawn a few times a second, not with every tick
+  const rows = useRef<SnakeRow[]>([]);
+  const [kills, setKills] = useState<Record<string, number>>(() => ({ ...d.kills }));
+  useLayoutEffect(() => {
+    setKills((k) => {
+      const out = { ...k };
+      for (const [pid, n] of Object.entries(d.kills)) out[pid] = Math.max(out[pid] || 0, n);
+      return out;
+    });
+  }, [d.kills]);
+  const [, redraw] = useState(0);
+
+  // the countdown before the round and the clock (signals: no re-render every 100 ms)
+  const count = useSignal<{ text: string; cls: string }>({ text: '', cls: 'sn-count hidden' });
+  const clock = useSignal('');
+  const hot = useSignal(false);
+  const cur = useRef(d);
+  cur.current = d;
+  useLayoutEffect(() => {
+    let lastSec = -1;
+    let boardAt = 0;
+    const step = () => {
+      const x = cur.current;
+      const now = api.serverNow();
+      const toGo = x.goAt - now;
+      const c = count.value;
+      if (toGo > 0) {
+        const n = String(Math.ceil(toGo / 1000));
+        if (c.text !== n || c.cls !== 'sn-count') {
+          if (c.text !== n) audio.tick(true);
+          count.value = { text: n, cls: 'sn-count' };
+        }
+      } else if (toGo > -700) {
+        if (!c.cls.includes('go')) {
+          count.value = { text: t('snake.board.go'), cls: 'sn-count go' };
+          audio.ding();
+        }
+      } else if (!c.cls.includes('hidden')) count.value = { ...c, cls: `${c.cls} hidden` };
+      const left = x.endsAt - now;
+      clock.value = fmtClock(Math.min(left, x.endsAt - x.goAt));
+      const s = Math.ceil(left / 1000);
+      if (s !== lastSec && s <= 10 && s > 0 && toGo <= 0) {
+        audio.tick(s <= 3);
+        hot.value = true;
+        audio.setIntensity(1);
+      }
+      lastSec = s;
+      if (now - boardAt > BOARD_MS) {
+        boardAt = now;
+        redraw((n) => n + 1);
+      }
+    };
+    const loop = setInterval(step, 100);
+    return () => clearInterval(loop);
+  }, []);
+
+  const [feed, setFeed] = useState<FeedLine[]>([]);
+  const feedN = useRef(0);
+  const eatAt = useRef(0);
+  useGameEvent<SnakeHostEvent>((e, now) => {
+    if (e.e === 'tick') {
+      rows.current = e.p;
+      ticks.push(e, now);
+      // a soft blip when somebody eats a big piece (not every pellet)
+      if (e.fr.length >= 3 && performance.now() - eatAt.current > 250) {
+        eatAt.current = performance.now();
+        audio.blip();
+      }
+      return;
+    }
+    if (e.e === 'out') {
+      const p = api.player(e.pid);
+      stage.current?.burst(e.x, e.y, p.color || '#ffffff', Math.min(90, 20 + e.mass / 4));
+      const line = { n: ++feedN.current, pid: e.pid, by: e.by, how: e.how, mass: e.mass };
+      setFeed((f) => [line, ...f].slice(0, FEED_MAX));
+      if (e.by) {
+        const by = e.by;
+        setKills((k) => ({ ...k, [by]: (k[by] || 0) + 1 }));
+        audio.knock();
+      } else audio.sad();
+      if (e.mass >= 150) audio.noise({ t: 0, dur: 0.5, vol: 0.2, hp: 80, lp: 1400 });
+    } else if (e.e === 'spawn') {
+      audio.pop();
+    }
+  });
+
+  const board = d.order
+    .map((pid, i) => ({ pid, row: rows.current[i] }))
+    .sort((p, q) => (q.row?.[3] ?? 0) - (p.row?.[3] ?? 0))
+    .slice(0, 16);
+  const name = (pid: string, size: number) => {
+    const p = api.player(pid);
+    return (
+      <>
+        <Face p={p} size={size} />
+        <b style={{ color: p.color }}>{p.name}</b>
+      </>
+    );
+  };
+  return (
+    <div class="sn-play">
+      <div class="sn-stage-wrap">
+        <div class="sn-stage" ref={box} />
+        <div class={count.value.cls}>{count.value.text}</div>
+      </div>
+      <div class="sn-side">
+        <div class="sn-top">
+          <div class="sn-round">{t('snake.board.round', { n: d.round, total: d.rounds })}</div>
+          <div class={hot.value ? 'sn-clock hot' : 'sn-clock'}>
+            <Emoji e="⏱" size={16} cls="inline" /> <span>{clock}</span>
+          </div>
+        </div>
+        <div class="sn-board-title">{t('snake.board.longest')}</div>
+        <div class="sn-board">
+          {board.map(({ pid, row }, i) => {
+            const p = api.player(pid);
+            const alive = row ? (row[4] & F_ALIVE) !== 0 : true;
+            const cls = `sn-row${alive ? '' : ' dead'}${i === 0 && row?.[3] ? ' first' : ''}`;
+            return (
+              <div key={pid} class={cls} style={{ '--c': p.color }}>
+                <span class="sn-rank">{`${i + 1}.`}</span>
+                <Face p={p} size={22} />
+                <span class="sn-name">{p.name}</span>
+                {kills[pid] ? <span class="sn-kills">{`${kills[pid]}✖`}</span> : <span />}
+                <span class="sn-len">{alive ? String(row?.[3] ?? 0) : '💀'}</span>
+              </div>
+            );
+          })}
+        </div>
+        <div class="sn-feed">
+          {feed.map((l) => (
+            <div key={l.n} class="sn-feed-line">
+              {l.by ? (
+                <>
+                  {name(l.by, 18)}
+                  {' ✖ '}
+                  {name(l.pid, 18)}
+                  {l.mass >= 50 && <span class="sn-feed-mass">{` (${l.mass})`}</span>}
+                </>
+              ) : (
+                <>
+                  {name(l.pid, 18)}
+                  {` ${t(l.how === 'wall' ? 'snake.board.wall' : 'snake.board.crashed')}`}
+                </>
+              )}
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+// ------------------------------------------------------------------ between the rounds
+
+function Break({ data: d, api }: Props<'break'>) {
+  const { t, audio } = api;
+  useOnce(() => {
+    audio.setIntensity(0.2);
+    audio.chips(3);
+  });
+  const totals = Object.entries(d.totals).sort((a, b) => b[1] - a[1]);
+  return (
+    <div class="sn-break">
+      <h2 class="sn-break-title">{t('snake.break.title', { n: d.round })}</h2>
+      <div class="sn-break-body">
+        <div class="panel sn-results">
+          {d.results.map((r) => {
+            const p = api.player(r.pid);
+            return (
+              <div
+                class={r.place === 1 && r.mass > 0 ? 'sn-res first' : 'sn-res'}
+                style={{ '--c': p.color }}
+              >
+                <span class="sn-res-place">{`${r.place}.`}</span>
+                <Face p={p} size={28} />
+                <span class="sn-res-name">{p.name}</span>
+                <span class="sn-res-len">{t('snake.break.length', { n: r.mass })}</span>
+                <span class="sn-res-kills">
+                  {r.kills ? t('snake.break.kills', { n: r.kills }) : ''}
+                </span>
+                <span class="sn-res-pts">{`+${r.pts}`}</span>
+              </div>
+            );
+          })}
+        </div>
+        <div class="panel sn-totals">
+          <div class="sn-results-title">{t('snake.break.total')}</div>
+          {totals.slice(0, 16).map(([pid, n], i) => (
+            <div class="sn-tot">
+              <span class="sn-tot-rank">{`${i + 1}.`}</span>
+              <Face p={api.player(pid)} size={22} />
+              <span class="sn-tot-name">{api.player(pid).name}</span>
+              <span class="sn-tot-pts">{String(n)}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+      <div class="sn-next">{t(d.next === 'end' ? 'snake.break.end' : 'snake.break.next')}</div>
+      <TimerBar endsAt={d.endsAt} />
+    </div>
+  );
+}

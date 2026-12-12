@@ -1,5 +1,5 @@
-/** Sample TV screens for /preview.html?game=snake (see client/js/preview/fixture.ts). */
-import type { Fixtures, PreviewCtx } from '/js/preview/fixture.js';
+/** Sample TV and phone screens for /preview.html?game=snake (see client/js/preview/fixture.ts). */
+import type { Fixtures, PhoneFixtures, PreviewCtx } from '/js/preview/fixture.js';
 import {
   arenaRadius,
   foodTarget,
@@ -170,6 +170,85 @@ export const fixtures: Fixtures<SnakeTypes> = {
       })),
       totals: Object.fromEntries(ctx.players.map((p, i) => [p.id, Math.max(0, 40 - i * 3)])),
       next: 'round',
+    }),
+  },
+};
+
+/** The pad during a round (I am player 0). */
+const pad = (ctx: PreviewCtx, goIn = -5000) => ({
+  screen: 'play' as const,
+  key: 'r2',
+  me: ctx.players[0].id,
+  round: 2,
+  rounds: 3,
+  goAt: ctx.now + goIn,
+  endsAt: ctx.now + 95_000,
+  color: ctx.players[0].color,
+});
+
+const phoneTick = (alive: boolean) => ({
+  e: 'tick' as const,
+  me: alive ? ([120, -40, 1.2, 9] as [number, number, number, number]) : null,
+  mass: alive ? 260 : 0,
+  rank: 2,
+  near: [],
+  food: [],
+  r: 400,
+});
+
+export const phone: PhoneFixtures<SnakeTypes> = {
+  intro: { title: 'Intro', view: () => ({ screen: 'intro', key: 'intro' }) },
+  countdown: { title: 'Countdown', view: (ctx) => pad(ctx, 2500), events: () => [phoneTick(true)] },
+  play: {
+    title: 'Steering (2nd longest)',
+    view: (ctx) => pad(ctx),
+    events: () => [phoneTick(true)],
+  },
+  out: {
+    title: 'Crashed into another snake',
+    view: (ctx) => pad(ctx),
+    events: (ctx) => [
+      phoneTick(false),
+      { e: 'out', by: ctx.players[1].id, how: 'snake', mass: 260, backAt: ctx.now + 3000 },
+    ],
+  },
+  kill: {
+    title: 'Got somebody',
+    view: (ctx) => pad(ctx),
+    events: (ctx) => [phoneTick(true), { e: 'kill', pid: ctx.players[2].id, mass: 120 }],
+  },
+  respawn: {
+    title: 'Back after a crash',
+    view: (ctx) => pad(ctx),
+    events: (ctx) => [
+      phoneTick(false),
+      { e: 'out', by: null, how: 'wall', mass: 260, backAt: ctx.now + 3000 },
+      { e: 'spawn' },
+      phoneTick(true),
+    ],
+  },
+  break: {
+    title: 'Between the rounds',
+    view: () => ({
+      screen: 'break',
+      key: 'b1',
+      place: 2,
+      pts: 8,
+      total: 21,
+      rank: 3,
+      next: 'round',
+    }),
+  },
+  winner: {
+    title: 'Won the last round',
+    view: () => ({
+      screen: 'break',
+      key: 'b3',
+      place: 1,
+      pts: 12,
+      total: 40,
+      rank: 1,
+      next: 'end',
     }),
   },
 };
