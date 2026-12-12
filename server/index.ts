@@ -124,3 +124,6 @@ function shutdown() {
 }
 process.on('SIGTERM', shutdown);
 process.on('SIGINT', shutdown);
+// started by another Node process with an IPC channel (the tests, scripts/shoot.ts …): end with
+// it, even when it is killed – no server left behind on its port
+if (process.send) process.on('disconnect', shutdown);

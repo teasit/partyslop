@@ -14,6 +14,7 @@ import type { HostToServer, Settings } from '../shared/protocol.ts';
  * stats and "recently used" content are never touched. The viewer gets the TV views (and
  * events) like a host screen, but cannot send anything (except the drawing sync).
  */
+/** Default length of a demo (DEMO_SECONDS). */
 export const DEMO_MS = 60_000;
 const BOT_SPEED = 0.35;
 const MAX_SESSIONS = 4;
@@ -100,8 +101,12 @@ class DemoSession {
   since = 0;
   podiumAt = 0;
 
+  /** how long this demo runs at most */
+  durationMs: number;
+
   constructor(deps: Deps, gameId: string, ws: Socket, onEnd: (s: DemoSession) => void) {
     this.ws = ws;
+    this.durationMs = (deps.config.demoSeconds ?? DEMO_MS / 1000) * 1000;
     this.gameId = gameId;
     this.onEnd = onEnd;
     const store = new MemoryStore();
@@ -125,11 +130,11 @@ class DemoSession {
     const { room, ws } = this;
     room.addHost(ws);
     for (const b of this.bots) room.addPlayer(b.sock, b.prof.id);
-    this.endsAt = Date.now() + DEMO_MS;
+    this.endsAt = Date.now() + this.durationMs;
     room.send(ws, { t: 'demo', gameId: this.gameId, endsAt: this.endsAt });
     await room.startGame(this.gameId, DEMO_SETTINGS[this.gameId] || {}, ws);
     if (!room.game) return this.end('failed');
-    this.stopTimer = setTimeout(() => this.end('time'), DEMO_MS);
+    this.stopTimer = setTimeout(() => this.end('time'), this.durationMs);
     // the "host" presses "Weiter" on screens that just wait (intros, scores, reveals …)
     this.lastSig = null;
     this.since = Date.now();

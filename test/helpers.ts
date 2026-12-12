@@ -1,8 +1,9 @@
-// Shared end-to-end test harness: boots the real server on random ports and simulates the
+// Shared end-to-end test harness: boots the real server on free ports and simulates the
 // host screen and phones over HTTP + WebSockets.
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import fs from 'node:fs';
+import net from 'node:net';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -29,19 +30,39 @@ export interface TestServer {
 
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
+/** Ports nobody listens on right now (the OS picks them). */
+async function freePorts(n: number): Promise<number[]> {
+  const servers = await Promise.all(
+    Array.from(
+      { length: n },
+      () =>
+        new Promise<net.Server>((resolve, reject) => {
+          const s = net.createServer();
+          s.once('error', reject);
+          s.listen(0, () => resolve(s));
+        }),
+    ),
+  );
+  const ports = servers.map((s) => (s.address() as net.AddressInfo).port);
+  await Promise.all(servers.map((s) => new Promise((r) => s.close(r))));
+  return ports;
+}
+
 /**
  * Starts a server with its own temp dirs. `prepare(tmp)` may create files before the start.
  * Returns { P, H, PP, HP, tmp, logs(), stop() }.
  */
-export async function startServer({
-  env = {},
-  prepare = null,
-}: {
-  env?: Record<string, string>;
-  prepare?: ((tmp: string) => unknown) | null;
-} = {}): Promise<TestServer> {
-  const PP = 20000 + Math.floor(Math.random() * 20000);
-  const HP = PP + 1;
+export async function startServer(
+  {
+    env = {},
+    prepare = null,
+  }: {
+    env?: Record<string, string>;
+    prepare?: ((tmp: string) => unknown) | null;
+  } = {},
+  attempt = 0,
+): Promise<TestServer> {
+  const [PP, HP] = await freePorts(2);
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'pp-e2e-'));
   for (const d of ['data', 'emotes', 'music', 'songs', 'figures', 'content'])
     fs.mkdirSync(path.join(tmp, d));
@@ -92,16 +113,23 @@ export async function startServer({
       MODERATOR_LOBBY_SECONDS: '0',
       ...env,
     },
-    stdio: ['ignore', 'pipe', 'pipe'],
+    // the IPC channel ends the server with this process (server/index.ts), even on a crash
+    stdio: ['ignore', 'pipe', 'pipe', 'ipc'],
   });
-  proc.stdout.on('data', (d) => {
+  proc.stdout!.on('data', (d) => {
     logs += d;
   });
-  proc.stderr.on('data', (d) => {
+  proc.stderr!.on('data', (d) => {
     logs += d;
   });
   const t0 = Date.now();
   while (!(logs.includes(`Port ${PP}`) && logs.includes(`Port ${HP}`))) {
+    // another process took the port between freePorts() and the server's listen(): again
+    if (logs.includes('EADDRINUSE') && attempt < 3) {
+      proc.kill('SIGKILL');
+      fs.rmSync(tmp, { recursive: true, force: true });
+      return startServer({ env, prepare }, attempt + 1);
+    }
     if (Date.now() - t0 > 15000) throw new Error(`server did not start:\n${logs}`);
     await new Promise((r) => setTimeout(r, 50));
   }
@@ -118,7 +146,11 @@ export async function startServer({
       if (proc.exitCode === null && proc.signalCode === null) {
         const exited = new Promise((r) => proc.once('exit', r));
         proc.kill('SIGTERM');
-        await Promise.race([exited, new Promise((r) => setTimeout(r, 5000))]);
+        // the fallback timer must not outlive the exit: a pending 5 s timer kept every test file
+        // alive for 5 s after its last test
+        let timer: NodeJS.Timeout | undefined;
+        await Promise.race([exited, new Promise((r) => (timer = setTimeout(r, 5000)))]);
+        clearTimeout(timer);
       }
       fs.rmSync(tmp, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
     },

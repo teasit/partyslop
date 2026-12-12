@@ -11,7 +11,8 @@
     "typecheck": "tsc -p . && tsc -p test && tsc -p client",
     "start": "node server/index.ts",
     "dev": "node scripts/dev.ts",
-    "test": "npm run build && node --test --test-concurrency=1 test/*.test.ts",
+    "test": "npm run build && node scripts/test.ts",
+    "test:all": "npm run build && node scripts/test.ts --all",
     "format": "prettier --write --ignore-unknown --no-editorconfig",
     "format:check": "prettier --check --ignore-unknown --no-editorconfig"
   },

@@ -1,7 +1,8 @@
 name: Tests
 
 # Runs on every push to main and every pull request. Also reused by docker.yml,
-# which gates the stable release image on these tests.
+# which gates the stable release image on these tests. Pull requests run the tests their
+# changes can affect, everything else runs all of them.
 
 on:
   push:
@@ -45,4 +46,14 @@ jobs:
                 npm run format:check -- "${files[@]}"
               fi
             }
-      - run: npm test
+      - run: npm run build
+      # pull requests: the tests the changes can affect (scripts/test-impact.ts); main and the
+      # release gate (docker.yml): every test – see docs/dev/testing.md
+      - name: Tests affected by the pull request
+        if: github.event_name == 'pull_request'
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: node scripts/test.ts --base "$BASE_SHA"
+      - name: All tests
+        if: github.event_name != 'pull_request'
+        run: node scripts/test.ts --all
