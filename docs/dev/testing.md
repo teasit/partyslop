@@ -79,11 +79,29 @@ types still fails `npm test`.
 
 ## CI
 
-- **Pull requests:** `node scripts/test.ts --base <base commit>` – the tests the pull request can
-  affect.
+- **Pull requests:** the tests the pull request can affect (`--base <base commit>`).
 - **Push to `main` and the release gate** (`docker.yml` reuses `tests.yml`): every test.
 
 So a test that the selection missed shows up on `main` at the latest, before a release.
+
+Every test file is a job of its own, so the run graph shows at a glance which file failed and
+which ones the change could not affect:
+
+```
+select tests ─┬─ games      blast, bowling, … snake, …   (test/<game>.test.ts)
+              └─ platform   browser, demo, e2e, …        (every other test file)
+build                       type check, bundle, formatting of the changed files
+```
+
+- `select tests` runs `node scripts/test.ts --matrix` (same selection as `npm test`): it lists
+  **every** test file as a job and marks the ones to run. The others show up as _skipped_
+  (greyed out, no runner started). The run's summary page has a table of what runs and why.
+- Each job (`.github/workflows/test-file.yml`) is a fresh runner: `npm ci`, the bundle
+  (`build-web.ts`) and `node --test <file>` (with `TEST_GAMES` for a limited test over every
+  game). The whole output of the file is in the job's log.
+- One runner per file costs ≈ 15 s of setup per job, but the files no longer share 4 cores: a
+  full run takes about as long as the slowest file plus setup (Snake, ≈ 1.5 min).
+- `fail-fast` is off: one failing file doesn't cancel the others.
 
 ## The browser test
 
