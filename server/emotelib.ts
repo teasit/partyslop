@@ -33,6 +33,8 @@ export const MAX_EDIT_SIZE = 512;
 const MAX_PROJECT_BYTES = 6 * 1024 * 1024;
 /** Pixels sharp may decode for one emote (all frames together). */
 const PIXEL_LIMIT = 80e6;
+/** while loading: the list goes out at most this often (each time a broadcast to every lobby) */
+const PUBLISH_MS = 500;
 /** Colours of an animated emote (GIF): few colours, no dithering – flat pixel-art areas. */
 const GIF_COLOURS = 64;
 
@@ -122,7 +124,8 @@ interface Img {
   ext: 'png' | 'gif';
   /** its edge length in pixels (32 × the scale of its size) */
   px: number;
-  /** changes with every new rendering (the ?v= of the URL – browsers cache emotes for a day) */
+  /** changes with every new rendering (the ?v= of the URL – browsers cache emotes for a day);
+   *  0: not rendered yet (the library is still loading) */
   rev: number;
   error?: string;
 }
@@ -346,9 +349,14 @@ export class EmoteLibrary {
     if (!this.storage.writable) throw new EmoteError('read_only', 409);
   }
 
-  /** Reads all pictures (startup and "rescan"): new files appear, removed ones go. */
+  /**
+   * Reads all pictures (startup and "rescan"): new files appear, removed ones go. The emojis are
+   * there at once, each picture as soon as it is rendered (in the order of the bar) – a big folder
+   * on a slow NAS takes a while, the lobbies don't wait for it.
+   */
   load(): Promise<void> {
     return this.serial(async () => {
+      const t0 = Date.now();
       this.storage = storageInfo(this.dir);
       fs.rmSync(this.cacheDir, { recursive: true, force: true });
       fs.mkdirSync(this.cacheDir, { recursive: true });
@@ -379,14 +387,23 @@ export class EmoteLibrary {
           this.items.push({ type: 'img', file });
       }
       this.imgs = imgs;
-      for (const it of this.items)
-        if (it.type === 'img' && imgs.has(it.file)) await this.render(it);
+      this.publish();
+      // the open lobbies get the growing list at most every PUBLISH_MS (a broadcast each)
+      let published = Date.now();
+      for (const it of this.items) {
+        if (it.type !== 'img' || !imgs.has(it.file)) continue;
+        await this.render(it);
+        if (Date.now() - published >= PUBLISH_MS) {
+          this.publish();
+          published = Date.now();
+        }
+      }
       this.publish();
       const ok = [...imgs.values()].filter((x) => !x.error);
       const anim = ok.filter((x) => x.ext === 'gif').length;
       console.log(
         `[emotes] ${this.items.filter((i) => i.type === 'emoji').length} Emojis, ` +
-          `${ok.length} Bild-Emotes${anim ? ` (${anim} animiert)` : ''}` +
+          `${ok.length} Bild-Emotes${anim ? ` (${anim} animiert)` : ''} in ${Date.now() - t0} ms` +
           (this.storage.writable ? '' : ' – Ordner schreibgeschützt, Admin-Seite nur lesend') +
           (this.storage.mounted === false
             ? ` – ${this.dir} ist kein Volume: Änderungen gehen beim Neuerstellen des Containers verloren`
@@ -522,7 +539,7 @@ export class EmoteLibrary {
         continue;
       }
       const img = this.imgs.get(it.file);
-      if (!img || img.error) continue;
+      if (!img || img.error || !img.rev) continue;
       list.push({
         id: img.id,
         type: 'img',
@@ -575,9 +592,10 @@ export class EmoteLibrary {
         edited: !!it.edit,
         width: img.width,
         height: img.height,
-        url: img.error ? null : this.url(img),
+        url: img.error || !img.rev ? null : this.url(img),
         sourceUrl: `/api/admin/emotes/${img.id}/source`,
         ...(img.error ? { error: img.error } : {}),
+        ...(!img.error && !img.rev ? { pending: true } : {}),
       });
     }
     return {

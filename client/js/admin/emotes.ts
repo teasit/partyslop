@@ -297,7 +297,11 @@ export function emotesPanel(call: Call): HTMLElement {
       h(
         'button.admin-emote-pic',
         { title: t('admin.emotes.edit'), onclick: () => toggle(e.id) },
-        e.type === 'img' && !e.url ? emojiImg('⚠️', 32) : emoteImg(emoteOf(e), 48),
+        e.pending
+          ? h('span', { title: t('admin.emotes.pending') }, emojiImg('⏳', 32))
+          : e.type === 'img' && !e.url
+            ? emojiImg('⚠️', 32)
+            : emoteImg(emoteOf(e), 48),
       ),
       h('div.admin-emote-name', { title: e.file ?? e.name }, e.name),
       h(

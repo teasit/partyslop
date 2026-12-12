@@ -44,11 +44,21 @@ export class Media {
     return this.emoteLib.list;
   }
 
+  /** the emote pictures are ready (they load in the background, see prepare) */
+  emotesReady: Promise<void> = Promise.resolve();
+
+  /**
+   * On startup: the shop items (quick – the avatars need them), then the emote pictures in the
+   * background. Those can take long (animated GIFs from a NAS): the server is open meanwhile and
+   * each emote joins the bar as soon as it is ready.
+   */
   async prepare() {
     const t0 = Date.now();
     await this.prepareItems();
-    await this.emoteLib.load();
-    console.log(`[media] Bilder vorbereitet (${Date.now() - t0} ms)`);
+    console.log(`[media] Shop-Artikel bereit (${Date.now() - t0} ms), Emotes laden im Hintergrund`);
+    this.emotesReady = this.emoteLib.load().catch((e) => {
+      console.error('[emotes] Laden fehlgeschlagen:', e);
+    });
   }
 
   /** Picture file of a profile: the normal face, or the selfie for an emotion (see FACE_EMOTIONS). */
