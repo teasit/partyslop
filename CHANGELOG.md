@@ -1,5 +1,42 @@
 # Changelog
 
+## [0.7.0](https://github.com/teasit/partyslop/compare/v0.6.0...v0.7.0) (2026-12-12)
+
+
+### Features
+
+* **admin:** custom emotes panel with uploads, cropping and animated GIF emotes ([f4e996f](https://github.com/teasit/partyslop/commit/f4e996f171692d83460e13920927c22af37d667a))
+* **admin:** manage Song Quiz YouTube downloads and Premium cookies ([de1ffd9](https://github.com/teasit/partyslop/commit/de1ffd939bb2f759d6ea5d64472a2db5159bcac0))
+* **admin:** pick your browser for the YouTube cookie command ([ff373ad](https://github.com/teasit/partyslop/commit/ff373ad516ebff49873b6bb91382d9e4dfb81a1f))
+* **admin:** test the YouTube login with an age-restricted song ([33b167a](https://github.com/teasit/partyslop/commit/33b167a2acad79684fd280a2cc1789fcb0cbe07b))
+* **arcade:** Flattermaus – tap to flap a bat through a cave ([606c88d](https://github.com/teasit/partyslop/commit/606c88d4635f8a8237f4cd5554f8369e3d3f5fcb))
+* **emotes:** bigger emotes get more pixels, not bigger pixels ([2d59754](https://github.com/teasit/partyslop/commit/2d59754d1f23a0b51654cd8866cf1805d4ba3a0c))
+* **emotes:** emoji list editor, sticker editor, S/M/L sizes with cooldowns, 18+ and new TV animation ([99df24c](https://github.com/teasit/partyslop/commit/99df24cd2dad2dabb66d1bcd45f1f4c9e0777371))
+* **emotes:** pop up in empty space only, never over the game ([c4d62d0](https://github.com/teasit/partyslop/commit/c4d62d08b182ad405ce24146bc3146a411cfc86e))
+* **emotes:** still emotes rise in, favorites, pull-up emote panel ([79165e9](https://github.com/teasit/partyslop/commit/79165e9ddab13bab9d7bbeaf8d6f474cf9af77de))
+* **game:** Deine Mutter Battle – yo-mama jokes, Pointen Duell style ([183330b](https://github.com/teasit/partyslop/commit/183330beb6c781f615ed46b736956ba12b9b2b9f))
+* **game:** Panzerschlacht server – terrain, volley simulation, rounds, bots ([4952cf6](https://github.com/teasit/partyslop/commit/4952cf650f9f681d29c818e7bb1d7d869bb3c3de))
+* **game:** Panzerschlacht TV, phone pad, preview, icon and docs ([875509b](https://github.com/teasit/partyslop/commit/875509bc57f8db9e14feb1e9f4d417ed0689a8ab))
+* **game:** Schlangengrube – a snake arena for up to 16 players ([fdf28af](https://github.com/teasit/partyslop/commit/fdf28af2af49189662688c3a505cc56a5c015c7a))
+* **music:** 10 suspense tracks that build up with the stakes – poker and quiz ([97acae2](https://github.com/teasit/partyslop/commit/97acae2bd4e1ac7c25a338abd4027f3804f0de56))
+* **mutter:** clearer setting names, "Mischen" for sentence starters ([183330b](https://github.com/teasit/partyslop/commit/183330beb6c781f615ed46b736956ba12b9b2b9f))
+* **mutter:** redesign Deine Mutter Battle as live 1v1 roast battles ([183330b](https://github.com/teasit/partyslop/commit/183330beb6c781f615ed46b736956ba12b9b2b9f))
+* **mutter:** the TV reads the jokes out (optional AI voice) ([183330b](https://github.com/teasit/partyslop/commit/183330beb6c781f615ed46b736956ba12b9b2b9f))
+
+
+### Bug fixes
+
+* **admin:** keep the scroll position when the panels refresh ([ece1b40](https://github.com/teasit/partyslop/commit/ece1b403c0d678b01a685b173182864f2004c8a7))
+* **bowling:** emotes on the TV, 3D pins, busy neighbour lanes, turn nudge without vibration ([334a1da](https://github.com/teasit/partyslop/commit/334a1da2cc8a61325f105c7f17e67afc8d315dc4))
+* **mutter:** a round is one exchange – battles are best of X rounds ([183330b](https://github.com/teasit/partyslop/commit/183330beb6c781f615ed46b736956ba12b9b2b9f))
+* **mutter:** knocked-out players don't write jokes in the top-ups ([183330b](https://github.com/teasit/partyslop/commit/183330beb6c781f615ed46b736956ba12b9b2b9f))
+* **mutter:** restore what the rebase onto main dropped, Prettier format ([183330b](https://github.com/teasit/partyslop/commit/183330beb6c781f615ed46b736956ba12b9b2b9f))
+* **songs:** clips follow the music volume, "Song Quiz" as the track, winner outline ([7b037ad](https://github.com/teasit/partyslop/commit/7b037adfedc248128ef445ec7c423a48727f536f))
+* **songs:** crisper vinyl, smoother fade-out, name form below timeline ([eb6eb40](https://github.com/teasit/partyslop/commit/eb6eb40d21afde80c30c09f8adc7ad869c26cc6d))
+* **songs:** give every yt-dlp run its own copy of the YouTube cookies ([f04c36e](https://github.com/teasit/partyslop/commit/f04c36e650fb92fe09e3f8618f298f42529f8768))
+* **songs:** the "click to play" button could not be clicked with a mouse ([1ad0433](https://github.com/teasit/partyslop/commit/1ad0433f98d4cdbe0f5af1b95998db146f5333ab))
+* **ui:** VIP remote button shows a TV remote instead of a gamepad ([2b5dde5](https://github.com/teasit/partyslop/commit/2b5dde535a9245de9fa6c2bec10737965345f451))
+
 ## [0.6.0](https://github.com/teasit/partyslop/compare/v0.5.0...v0.6.0) (2026-12-11)
 
 
