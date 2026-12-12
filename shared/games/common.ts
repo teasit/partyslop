@@ -7,7 +7,7 @@ export interface Standing {
   rank: number;
 }
 
-/** Intro screen of most games (`hostIntro` / `playerIntro` on the client). */
+/** Intro screen of most games (`HostIntro` / `PlayerIntro` on the client). */
 export interface IntroView {
   screen: 'intro';
   key: string;
