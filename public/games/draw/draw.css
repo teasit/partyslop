@@ -292,6 +292,23 @@
 .drp-wait {
   gap: 10px;
 }
+/* "Let me Paint!" floats over the top of the picture */
+.drp-pad {
+  position: relative;
+}
+.drp-paint {
+  position: absolute;
+  top: calc(var(--px) * 4);
+  left: 0;
+  right: 0;
+  width: max-content;
+  margin: 0 auto;
+  white-space: nowrap;
+  z-index: 1;
+}
+.drp-extra {
+  color: var(--yellow);
+}
 .draw-pad.disabled {
   opacity: 0.5;
   pointer-events: none;

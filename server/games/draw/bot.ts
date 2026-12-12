@@ -1,6 +1,6 @@
 /**
  * The bot of this game (server/botbrain.ts: demo mode, lobby bots, scripts/bots.ts).
- * Kritzeln: draws a few random scribbles, guesses random words.
+ * Kritzeln: draws a few random scribbles, guesses random words, sometimes wants to paint on.
  */
 import type { BotKit, GameBot } from '../../types.ts';
 import type { DrawPlayerView } from '../../../shared/games/draw.ts';
@@ -31,10 +31,17 @@ export function drawBot(kit: BotKit): GameBot {
           4000,
         );
       }
-      if (d.role === 'drawer' && d.phase === 'draw' && kit.fresh(`d${d.key}`)) {
-        let g = 0;
+      // one key per drawing state (kit.fresh remembers only the last one): scribbling, then maybe
+      // "Let me Paint!" once everybody guessed (half the time) and a few more scribbles
+      if (d.role === 'drawer' && d.phase === 'draw' && kit.fresh(`d${d.key}:${d.extra || ''}`)) {
+        if (d.extra === 'offer') {
+          if (Math.random() < 0.5) kit.later(() => kit.send({ a: 'paintOn' }), 800, 2500);
+          return;
+        }
+        let g = d.extra === 'paint' ? 100 : 0;
+        const last = g + 12;
         kit.every(() => {
-          if (g++ > 12) return false;
+          if (g++ > last) return false;
           const p: number[] = [];
           let x = 20 + Math.floor(Math.random() * 150);
           let y = 20 + Math.floor(Math.random() * 100);

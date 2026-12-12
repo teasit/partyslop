@@ -328,6 +328,22 @@ test(
     const sync = await others[1].ws.event((e) => e.e === 'sync' && e.ops.length > 0);
     assert.equal(sync.ops.length, 1, 'late viewers get the drawing so far');
     others[1].ws.send({ t: 'game', a: 'guess', text: 'Giraffe' });
+    // everybody got it: a few seconds for "Let me Paint!" (default: 10 s more)
+    const offer = await host.game('turn', (d) => d.extra === 'offer');
+    assert.ok(offer.endsAt - Date.now() <= 5_000, 'a short offer');
+    const dOffer = await drawer.ws.game('turn', (d) => d.role === 'drawer' && d.extra === 'offer');
+    assert.equal(dOffer.guessedCount, 2);
+    drawer.ws.send({ t: 'game', a: 'paintOn' });
+    const extra = await host.game('turn', (d) => d.extra === 'paint');
+    assert.ok(extra.endsAt - Date.now() > 8_000, 'the extra time');
+    assert.equal(extra.phase, 'draw');
+    drawer.ws.send({
+      t: 'game',
+      a: 'draw',
+      ops: [{ t: 'l', c: 2, s: 2, g: 2, p: [30, 30, 40, 40] }],
+    });
+    await host.event((e) => e.e === 'ops' && e.ops[0].c === 2, 3000, 'painting on');
+    host.send({ t: 'next' });
     const end = await host.game('end', () => true, 5000);
     assert.equal(end.word, 'Giraffe');
     assert.ok(end.deltas[others[0].pid] > end.deltas[others[1].pid], 'faster guess, more points');
@@ -363,6 +379,39 @@ test(
     host.close();
   },
 );
+
+test('kritzeln: extra time off – the turn ends once everybody guessed', async () => {
+  const { host, phones, by } = await setupTable(srv, ['Eli', 'Fay']);
+  const schema = await schemaOf(host, 'draw');
+  const field = schema.find((f) => f.key === 'extraTime');
+  assert.ok(field?.type === 'select');
+  assert.equal(field.default, '10', 'on by default');
+  assert.deepEqual(
+    field.options.map((o) => o.value),
+    ['0', '10', '30', '60'],
+  );
+  host.send({
+    t: 'start',
+    gameId: 'draw',
+    settings: { rounds: 1, choices: 1, extraTime: '0', sets: [setOf(schema, 'Test-Wörter')] },
+  });
+  await host.game('intro');
+  host.send({ t: 'next' });
+  const t1 = await host.game('turn', (d) => d.phase === 'choose');
+  const drawer = by(t1.drawer);
+  const guesser = phones.find((p) => p !== drawer)!;
+  const dv = await drawer.ws.game('turn', (d) => d.role === 'drawer' && d.choices);
+  drawer.ws.send({ t: 'game', a: 'choose', key: dv.choices[0].key });
+  await host.game('turn', (d) => d.phase === 'draw');
+  guesser.ws.send({ t: 'game', a: 'guess', text: dv.choices[0].word });
+  const solved = await host.game('turn', (d) => d.guessed.length === 1);
+  assert.equal(solved.extra, null, 'no "Let me Paint!"');
+  drawer.ws.send({ t: 'game', a: 'paintOn' });
+  await host.game('end', () => true, 3000);
+  host.send({ t: 'abort' });
+  for (const ph of phones) ph.ws.close();
+  host.close();
+});
 
 test(
   'wortverbot: explain, buzz, skip, team scores on the podium',

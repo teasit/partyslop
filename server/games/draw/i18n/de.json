@@ -6,7 +6,15 @@
     "drawTime": "Zeit zum Malen",
     "choices": "Wörter zur Auswahl",
     "hints": "Buchstaben-Hinweise",
+    "extraTime": "Weitermalen",
     "sets": "Wortlisten"
+  },
+  "extraTime": {
+    "0": "Aus",
+    "10": "10 s",
+    "30": "30 s",
+    "60": "1 min",
+    "desc": "Haben alle das Wort erraten, darf der Maler mit „Let me Paint!“ noch so lange weitermalen."
   },
   "intro": {
     "rule1": "Reihum malt einer ein geheimes Wort auf dem Handy – live auf dem Fernseher.",
@@ -17,6 +25,8 @@
   },
   "choosing": "{name} sucht sich ein Wort aus…",
   "drawing": "{name} malt",
+  "allGuessed": "Alle haben es erraten!",
+  "paintsOn": "{name} malt weiter",
   "guessedIt": "hat es erraten!",
   "audienceGuessed": "(Publikum) hat es erraten!",
   "wordWas": "Das Wort war:",
@@ -35,7 +45,9 @@
     "solved": "Richtig! +{n}",
     "isChoosing": "{name} sucht sich ein Wort aus…",
     "turnEnd": "Du hast +{n} bekommen",
-    "audience": "Publikum: Rate mit (ohne Punkte)!"
+    "audience": "Publikum: Rate mit (ohne Punkte)!",
+    "letMePaint": "Let me Paint!",
+    "extra": "Extra-Zeit!"
   },
   "stats": {
     "played": "Kritzeln gespielt",

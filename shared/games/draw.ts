@@ -9,8 +9,20 @@ export interface DrawSettings {
   choices: number;
   /** letters revealed during a turn */
   hints: number;
+  /** "Let me Paint!": seconds the drawer may paint on once everybody guessed ('0' = off) */
+  extraTime: ExtraTime;
   sets: string[];
 }
+
+/** The choices of the extra time setting (seconds; select values are strings). */
+export const EXTRA_TIMES = ['0', '10', '30', '60'] as const;
+export type ExtraTime = (typeof EXTRA_TIMES)[number];
+
+/**
+ * After everybody guessed: `offer` – a few seconds in which the drawer can press "Let me Paint!",
+ * `paint` – they took it and paint on for the extra time.
+ */
+export type ExtraPhase = 'offer' | 'paint';
 
 /** A line in the guess feed. */
 export interface FeedEntry {
@@ -32,6 +44,8 @@ export interface TurnBase {
   /** the word with hidden letters as null (while drawing) */
   mask: (string | null)[] | null;
   feed: FeedEntry[];
+  /** everybody guessed: "Let me Paint!" is offered / taken (while drawing) */
+  extra: ExtraPhase | null;
 }
 
 export interface TurnEnd {
@@ -99,6 +113,7 @@ export type DrawTypes = {
     | { a: 'choose'; key: string }
     | { a: 'draw'; ops: unknown[] }
     | { a: 'guess'; text: string }
+    | { a: 'paintOn' }
     | { a: 'save' };
   hostMsg: { a: 'sync' };
 };
