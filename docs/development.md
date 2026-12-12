@@ -292,6 +292,44 @@ collects every `feat`/`fix` since the last release, with the next version, `CHAN
 `package.json` version. Merging it tags `vX.Y.Z`, publishes the GitHub release and builds
 `:latest`. To force a version, add a `Release-As: 1.0.0` footer to a commit.
 
+### Auto-merge
+
+The `main` ruleset requires three checks: **Tests passed** (every test job of _Tests_), **PR title**
+and **PR image**. Press **Enable auto-merge** on a PR (or `gh pr merge --auto --squash <number>`)
+and GitHub merges it as soon as all three pass; if one fails, the PR stays open. A PR does not have
+to be up to date with `main` before it is merged – otherwise every merge would hold up all other
+auto-merging PRs.
+
+The release PR works the same way: enable auto-merge on it, and once its checks pass it is merged –
+the _Docker_ workflow then tags `vX.Y.Z`, publishes the GitHub release, runs every test and builds
+`:latest`. If more `feat`/`fix` commits land on `main` in the meantime, release-please updates the
+PR, its checks run again and auto-merge stays on.
+
+The job names of those three checks are what the ruleset lists: renaming one means updating the
+ruleset (_Settings → Rules → Rulesets → main_).
+
+### Release app
+
+Workflows on a PR that `GITHUB_TOKEN` pushed (release-please's default) only start after someone
+presses _Approve workflows to run_. So release-please acts as a small GitHub App of its own, whose
+pushes start the checks right away. One-time setup:
+
+1. [Create the app](https://github.com/settings/apps/new?name=partyslop-release&description=release-please%20for%20partyslop&url=https://github.com/teasit/partyslop&public=false&webhook_active=false&contents=write&pull_requests=write&issues=write)
+   – the link fills in the name, no webhook, and the permissions _Contents_, _Pull requests_ and
+   _Issues_: read and write. Press _Create GitHub App_.
+2. On the app's page, copy the **Client ID** and under _Private keys_ generate a key (a `.pem`
+   file is downloaded).
+3. _Install App_ → this account → _Only select repositories_ → `partyslop`.
+4. Store both for the workflow, then delete the `.pem`:
+
+   ```sh
+   gh variable set RELEASE_APP_CLIENT_ID --body <client id>
+   gh secret set RELEASE_APP_PRIVATE_KEY < ~/Downloads/partyslop-release.*.private-key.pem
+   ```
+
+Without them, `docker.yml` falls back to `GITHUB_TOKEN` and the release PR's checks wait for
+approval again.
+
 ## Social preview
 
 [`docs/partyslop.svg`](partyslop.svg) is the feature overview in the README and the repository's

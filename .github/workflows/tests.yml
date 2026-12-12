@@ -106,3 +106,21 @@ jobs:
       run: ${{ matrix.run }}
       limit: ${{ matrix.limit }}
       why: ${{ matrix.why }}
+
+  # The one check the main ruleset requires from this workflow: the jobs above change from PR to
+  # PR (one per test file), so they cannot be listed as required checks themselves. Runs even when
+  # a job above failed, and fails then; a cancelled job counts as failed too, so auto-merge never
+  # merges a cancelled run. Skipped test files (run: false) count as passed.
+  passed:
+    name: Tests passed
+    needs: [build, select, games, platform]
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - env:
+          RESULTS: ${{ join(needs.*.result, ' ') }}
+        run: |
+          echo "job results: $RESULTS"
+          case " $RESULTS " in
+            *" failure "*|*" cancelled "*) echo "::error title=Tests::a test job failed or was cancelled"; exit 1 ;;
+          esac

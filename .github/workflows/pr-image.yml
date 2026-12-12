@@ -41,6 +41,9 @@ jobs:
           echo "image tag: $tag"
 
   build:
+    # a required check in the main ruleset: renaming it means updating the ruleset. Skipped for
+    # pull requests from forks (no tag job), which counts as passed.
+    name: PR image
     needs: tag
     if: github.event.action != 'closed'
     runs-on: ubuntu-latest
