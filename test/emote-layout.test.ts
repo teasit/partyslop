@@ -85,3 +85,47 @@ test('what must stay visible is never covered – emotes get smaller or are left
   assert.equal(placeEmote([screen], 300, { avoid: [screen], minSide: 75, rand }), null);
   assert.equal(placeEmote([screen], 200, { avoid: [board] }), null, 'no smaller size allowed');
 });
+
+/** Content everywhere on the screen but in these holes (like a busy TV screen). */
+function allBut(screen: Rect, holes: Rect[]): Rect[] {
+  // a grid of 10 px content blocks: every one that touches no hole
+  const out: Rect[] = [];
+  for (let x = screen.x; x < screen.x + screen.w; x += 10)
+    for (let y = screen.y; y < screen.y + screen.h; y += 10) {
+      const r = { x, y, w: 10, h: 10 };
+      if (!holes.some((h) => overlaps(r, h))) out.push(r);
+    }
+  return out;
+}
+
+test('a big emote finds the one gap it fits into – it only shrinks when there is none', () => {
+  const screen = { x: 0, y: 0, w: 1000, h: 600 };
+  const hole = { x: 700, y: 400, w: 130, h: 130 };
+  const avoid = allBut(screen, [hole]);
+  const rand = seeded(13);
+  for (let i = 0; i < 30; i++) {
+    const r = placeEmote([screen], 120, { avoid, minSide: 30, rand })!;
+    assert.equal(r.w, 120, 'full size: it fits into the hole');
+    assert.ok(inside(r, hole), JSON.stringify(r));
+  }
+  // too big for the hole: half the size
+  assert.equal(placeEmote([screen], 200, { avoid, minSide: 30, rand })!.w, 100);
+});
+
+test('a new emote takes a free gap rather than covering another one', () => {
+  const screen = { x: 0, y: 0, w: 1000, h: 600 };
+  const holes = [
+    { x: 100, y: 100, w: 130, h: 130 },
+    { x: 700, y: 380, w: 130, h: 130 },
+  ];
+  const avoid = allBut(screen, holes);
+  const rand = seeded(17);
+  for (let i = 0; i < 20; i++) {
+    const first = placeEmote([screen], 120, { avoid, rand })!;
+    const second = placeEmote([screen], 120, { avoid, taken: [first], rand })!;
+    assert.ok(!overlaps(first, second), `${JSON.stringify(first)} ${JSON.stringify(second)}`);
+    // both holes in use: the third covers one of them, at full size
+    const third = placeEmote([screen], 120, { avoid, taken: [first, second], rand })!;
+    assert.equal(third.w, 120);
+  }
+});

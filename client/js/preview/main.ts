@@ -244,6 +244,7 @@ async function playersFor(f: { players?: number; min?: number; max?: number }) {
   return fakePlayers(n, Number(q.get('seed')) || 1, [...(await itemCatalog()).values()]);
 }
 
+/** One TV screen of a game, from a fixture; returns the mounted screen. */
 async function show(gameId: string) {
   const fx = (await loadFixtures(gameId)).fixtures ?? {};
   const fid = q.get('fixture') || Object.keys(fx)[0];
@@ -277,11 +278,7 @@ async function show(gameId: string) {
   for (const e of f.events?.(ctx) || []) screen.onEvent?.(e);
   if (f.emotes) await frames(2);
   for (const { pid, emote } of f.emotes?.(ctx) || []) screen.onEmote?.(pid, emote);
-  // &emotes=1: what emotes keep free on this screen, and where a burst of them would land
-  if (q.get('emotes')) {
-    await frames(2);
-    showEmoteSpace(screen);
-  }
+  return screen;
 }
 
 /** What the phone sent (api.send), for looking at in the console. */
@@ -396,13 +393,17 @@ async function settle(quietMs = 600, maxMs = 6000) {
 
 try {
   const game = q.get('game');
+  let tv: Awaited<ReturnType<typeof show>> | null = null;
   if (game && phoneMode) await showPhone(game);
-  else if (game) await show(game);
+  else if (game) tv = await show(game);
   else await index();
   await document.fonts.ready;
   // layout code that measures (ResizeObserver, fit-to-size loops) has run, chips have landed
   await frames(2);
   if (game && !q.has('nosettle')) await settle();
+  // &emotes=1: what emotes keep free on this screen, and where a burst of them would land – once it
+  // has settled (a 3D world comes in late)
+  if (tv && q.get('emotes')) showEmoteSpace(tv);
   if (q.has('still')) freezeAnimations();
   document.documentElement.dataset.preview = window.__previewErrors.length ? 'error' : 'ready';
 } catch (err) {

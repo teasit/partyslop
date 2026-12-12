@@ -238,14 +238,8 @@ export const fixtures: Fixtures<GolfTypes> = {
     view: (ctx) => course(ctx, { phase: 'flyover', turn: null, endsAt: ctx.now + 6500 }),
   },
   tee: {
-    title: 'On the tee: the golfer addresses the ball (emotes float up the sides)',
+    title: 'On the tee: the golfer addresses the ball',
     view: (ctx) => course(ctx),
-    emotes: (ctx) => [
-      {
-        pid: ctx.players[1 % ctx.players.length].id,
-        emote: { id: 'e1', type: 'emoji', value: '⛳', emotion: null },
-      },
-    ],
   },
   drive: {
     title: 'A drive down the fairway (swing, chase camera, landing)',

@@ -46,6 +46,7 @@ export interface HostScreen {
   reactions?: boolean;
   onEmote?(pid: string, emote: Emote): boolean;
   emoteKeepOut?(): Element[];
+  emoteScenery?(): Element[];
   onSettings?(m: { gameId: string; schema: SchemaField[]; values: Settings | null }): void;
   onSettingsChanged?(gameId: string): void;
 }

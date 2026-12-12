@@ -6,6 +6,9 @@ import type { EmoteSize } from '/shared/protocol.js';
 /** emote height on the TV per size (vh): S, and 2× / 4× – just as many more pixels as they have */
 export const EMOTE_VH: Record<EmoteSize, number> = { S: 7, M: 14, L: 28 };
 
+/** The screen on the TV (a game's GameScreen): what emotes must not cover, what they may. */
+type EmoteScreen = { emoteKeepOut?(): Element[]; emoteScenery?(): Element[] } | null | undefined;
+
 const px = (r: Rect, W: number, H: number): Rect => ({
   x: r.x * W,
   y: r.y * H,
@@ -30,8 +33,12 @@ const CONTENT_TAGS = new Set(['IMG', 'CANVAS', 'SVG', 'VIDEO', 'IFRAME', 'INPUT'
 /**
  * Everything on screen that shows something – texts, pictures, canvases, buttons – as rects: emotes
  * pop up only into the empty space around them (backgrounds, margins, the empty felt of a table).
+ * `scenery`: pictures that are only a backdrop (a 3D world filling the screen) – not content.
  */
-export function contentRects(root: Element = document.body): Rect[] {
+export function contentRects(
+  root: Element = document.body,
+  scenery: ReadonlySet<Element> = new Set(),
+): Rect[] {
   const out: Rect[] = [];
   const add = (r: DOMRect) => {
     if (r.width > 0 && r.height > 0) out.push({ x: r.left, y: r.top, w: r.width, h: r.height });
@@ -40,7 +47,7 @@ export function contentRects(root: Element = document.body): Rect[] {
   const W = window.innerWidth;
   const H = window.innerHeight;
   const walk = (el: Element) => {
-    if (el.id === 'emote-layer' || el.classList.contains('emote-debug')) return;
+    if (el.id === 'emote-layer' || el.classList.contains('emote-debug') || scenery.has(el)) return;
     if (CONTENT_TAGS.has(el.tagName.toUpperCase())) {
       const style = getComputedStyle(el);
       if (style.visibility !== 'hidden' && style.opacity !== '0') add(el.getBoundingClientRect());
@@ -69,9 +76,10 @@ export function contentRects(root: Element = document.body): Rect[] {
 
 /**
  * The free space for emotes: the whole screen between the top and bottom bar, minus what must stay
- * visible – everything showing content (contentRects) and what the screen adds (emoteKeepOut).
+ * visible – everything showing content (contentRects, but for the screen's emoteScenery) and what
+ * the screen adds (emoteKeepOut).
  */
-export function emoteSpace(screen: { emoteKeepOut?(): Element[] } | null | undefined): {
+export function emoteSpace(screen: EmoteScreen): {
   areas: Rect[];
   avoid: Rect[];
 } {
@@ -79,7 +87,7 @@ export function emoteSpace(screen: { emoteKeepOut?(): Element[] } | null | undef
   const H = window.innerHeight;
   const pad = H * 0.01;
   // what shows content, plus what the screen names on top (big drawn things: boards, figures)
-  const rects = contentRects();
+  const rects = contentRects(document.body, new Set(screen?.emoteScenery?.() ?? []));
   for (const el of screen?.emoteKeepOut?.() ?? []) {
     const r = el.getBoundingClientRect();
     rects.push({ x: r.left, y: r.top, w: r.width, h: r.height });
@@ -91,18 +99,14 @@ export function emoteSpace(screen: { emoteKeepOut?(): Element[] } | null | undef
 }
 
 /** A spot for an emote of this size – smaller (down to S) in tight gaps; null: no room. */
-export function emoteSpot(
-  screen: { emoteKeepOut?(): Element[] } | null | undefined,
-  size: EmoteSize,
-  taken: Rect[],
-): Rect | null {
+export function emoteSpot(screen: EmoteScreen, size: EmoteSize, taken: Rect[]): Rect | null {
   const { areas, avoid } = emoteSpace(screen);
   const vh = window.innerHeight / 100;
   return placeEmote(areas, EMOTE_VH[size] * vh, { taken, avoid, minSide: EMOTE_VH.S * vh });
 }
 
 /** Debug view (&emotes=1): what is kept free (red) and where a burst of emotes would land. */
-export function showEmoteSpace(screen: { emoteKeepOut?(): Element[] } | null | undefined) {
+export function showEmoteSpace(screen: EmoteScreen) {
   document.querySelectorAll('.emote-debug').forEach((e) => e.remove());
   const box = (r: Rect, css: string, text = '') => {
     const el = document.createElement('div');

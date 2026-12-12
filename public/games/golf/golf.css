@@ -513,47 +513,14 @@ td.gf-sc.dbl {
   color: #3a6ad9;
 }
 
-/* emotes float up the sides */
-.gf-emotes {
+/* the middle of the picture – the golfer, the ball and its line to the green: emotes pop up over the
+   course left and right of it, never in it (keepOut in host.ts) */
+.gf-playline {
   position: absolute;
-  inset: 0;
-  z-index: 3;
-  pointer-events: none;
-}
-.gf-emote {
-  position: absolute;
-  bottom: 18%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.4vh;
-  animation: gf-emote-up linear forwards;
-}
-.gf-emote img,
-.gf-emote canvas {
-  image-rendering: pixelated;
-}
-.gf-emote > :first-child {
-  width: 7vh;
-  height: auto;
-  filter: drop-shadow(0 0 0.8vh rgba(0, 0, 0, 0.6));
-}
-@keyframes gf-emote-up {
-  0% {
-    transform: translateY(2vh) scale(0.3);
-    opacity: 0;
-  }
-  10% {
-    transform: translateY(0) scale(1.08);
-    opacity: 1;
-  }
-  80% {
-    opacity: 1;
-  }
-  100% {
-    transform: translateY(-40vh) scale(1);
-    opacity: 0;
-  }
+  top: 0;
+  bottom: 0;
+  left: 30%;
+  right: 30%;
 }
 
 /* confetti for birdies and better */

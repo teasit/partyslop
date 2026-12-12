@@ -12,7 +12,7 @@ export interface Rect {
  *  what must stay visible. */
 export const EMOTE_SCREEN: Rect = { x: 0.01, y: 0.1, w: 0.98, h: 0.8 };
 
-/** Random spots tried per size; the best one wins. */
+/** Random spots tried per size; the best one wins (none of them clean: every spot is looked at). */
 const TRIES = 80;
 
 function overlap(a: Rect, b: Rect): number {
@@ -59,35 +59,59 @@ function coord(start: number, len: number, s: number, edges: number[], rand: () 
   return start + rand() * (max - start);
 }
 
-function bestSpot(areas: Rect[], side: number, opts: PlaceOpts): Rect | null {
-  const { taken = [], avoid = [], rand = Math.random } = opts;
-  const usable = areas.filter((a) => a.w >= 1 && a.h >= 1);
-  if (!usable.length || side <= 0) return null;
-  // bigger areas get more of the tries
-  const weights = usable.map((a) => a.w * a.h);
-  const total = weights.reduce((s, w) => s + w, 0);
-  // half the spots snap to an edge of something – narrow gaps (next to a board) are found too
-  const xEdges = [...avoid, ...taken].flatMap((v) => [v.x, v.x + v.w]);
-  const yEdges = [...avoid, ...taken].flatMap((v) => [v.y, v.y + v.h]);
-  let best: { r: Rect; covered: number; shrunk: number; gap: number } | null = null;
-  for (let i = 0; i < TRIES; i++) {
-    let pick = rand() * total;
-    let a = usable[usable.length - 1];
-    for (let j = 0; j < usable.length; j++) {
-      pick -= weights[j];
-      if (pick < 0) {
-        a = usable[j];
-        break;
-      }
+/**
+ * Spots for a square of edge s in area `a` clear of `blockers` – all of them, not just a lucky few:
+ * a square that fits anywhere also fits pushed left (or right) against an edge of the area or of a
+ * blocker, so only those columns need a look; in each, every free stretch between the blockers that
+ * is tall enough gives a spot (at a random height in it).
+ */
+function scanSpots(a: Rect, s: number, blockers: Rect[], rand: () => number): Rect[] {
+  const maxX = a.x + a.w - s;
+  const xs = new Set([a.x, maxX]);
+  for (const b of blockers) {
+    xs.add(b.x + b.w);
+    xs.add(b.x - s);
+  }
+  const bottom = a.y + a.h;
+  const out: Rect[] = [];
+  for (const x of xs) {
+    if (x < a.x || x > maxX) continue;
+    const col = blockers
+      .filter((b) => b.x < x + s && x < b.x + b.w && b.y < bottom && a.y < b.y + b.h)
+      .sort((p, q) => p.y - q.y);
+    let top = a.y;
+    for (const b of [...col, { y: bottom, h: 0 }]) {
+      if (b.y - top >= s) out.push({ x, y: top + rand() * (b.y - top - s), w: s, h: s });
+      top = Math.max(top, b.y + b.h);
     }
-    const s = Math.min(side, a.w, a.h);
-    const r = {
-      x: coord(a.x, a.w, s, xEdges, rand),
-      y: coord(a.y, a.h, s, yEdges, rand),
-      w: s,
-      h: s,
-    };
+  }
+  return out;
+}
+
+interface Scored {
+  r: Rect;
+  /** share of it covered by other emotes */
+  covered: number;
+  /** how much smaller than asked for (a small area) */
+  shrunk: number;
+  /** distance to the nearest other emote */
+  gap: number;
+}
+
+/**
+ * The best of `spots` (or `best` so far): never over `avoid`; the least covered by other emotes,
+ * then full size, then furthest from the others (emotes spread out).
+ */
+function pickBest(
+  spots: Rect[],
+  side: number,
+  avoid: Rect[],
+  taken: Rect[],
+  best: Scored | null,
+): Scored | null {
+  for (const r of spots) {
     if (avoid.some((v) => overlap(r, v) > 0)) continue;
+    const s = r.w;
     // share of the emote covered by others (rounded: tiny touches don't count)
     const covered =
       Math.round((taken.reduce((sum, t) => sum + overlap(r, t), 0) / (s * s)) * 20) / 20;
@@ -105,6 +129,48 @@ function bestSpot(areas: Rect[], side: number, opts: PlaceOpts): Rect | null {
         (shrunk < best.shrunk || (shrunk === best.shrunk && gap > best.gap)))
     )
       best = { r, covered, shrunk, gap };
+  }
+  return best;
+}
+
+function bestSpot(areas: Rect[], side: number, opts: PlaceOpts): Rect | null {
+  const { taken = [], avoid = [], rand = Math.random } = opts;
+  const usable = areas.filter((a) => a.w >= 1 && a.h >= 1);
+  if (!usable.length || side <= 0) return null;
+  // bigger areas get more of the tries
+  const weights = usable.map((a) => a.w * a.h);
+  const total = weights.reduce((s, w) => s + w, 0);
+  // half the spots snap to an edge of something – narrow gaps (next to a board) are found too
+  const xEdges = [...avoid, ...taken].flatMap((v) => [v.x, v.x + v.w]);
+  const yEdges = [...avoid, ...taken].flatMap((v) => [v.y, v.y + v.h]);
+  const tries: Rect[] = [];
+  for (let i = 0; i < TRIES; i++) {
+    let pick = rand() * total;
+    let a = usable[usable.length - 1];
+    for (let j = 0; j < usable.length; j++) {
+      pick -= weights[j];
+      if (pick < 0) {
+        a = usable[j];
+        break;
+      }
+    }
+    const s = Math.min(side, a.w, a.h);
+    tries.push({
+      x: coord(a.x, a.w, s, xEdges, rand),
+      y: coord(a.y, a.h, s, yEdges, rand),
+      w: s,
+      h: s,
+    });
+  }
+  let best = pickBest(tries, side, avoid, taken, null);
+  // no clean full-size spot among the random tries: look everywhere before the emote has to
+  // shrink (an L that fits into one gap only) or cover another one – away from the others first
+  if (!best || best.covered > 0 || best.shrunk > 0) {
+    for (const blockers of taken.length ? [[...avoid, ...taken], avoid] : [avoid]) {
+      const found = usable.flatMap((a) => scanSpots(a, Math.min(side, a.w, a.h), blockers, rand));
+      best = pickBest(found, side, avoid, taken, best);
+      if (best && !best.covered && !best.shrunk) break;
+    }
   }
   return best?.r ?? null;
 }
