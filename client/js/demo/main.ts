@@ -2,6 +2,7 @@ import { h, clear } from '../common/dom.js';
 import { showEmoteSpace } from '../host/emote-space.js';
 import { loadI18n, t, fmt, points } from '../common/i18n.js';
 import { serverNow, syncClock } from '../common/ws.js';
+import { syncOver } from '../common/clock.js';
 import { audio } from '../common/audio.js';
 import {
   avatarEl,
@@ -157,6 +158,11 @@ const ws = new WebSocket(
 );
 let done = false;
 loading();
+// the clock of the demo's countdowns (./common/clock.ts)
+ws.addEventListener('open', () => {
+  const stop = syncOver((m) => ws.readyState === 1 && ws.send(JSON.stringify(m)));
+  ws.addEventListener('close', stop);
+});
 ws.onmessage = async (e) => {
   let m: ServerToHost;
   try {
@@ -164,7 +170,7 @@ ws.onmessage = async (e) => {
   } catch {
     return;
   }
-  syncClock(m.now);
+  if (syncClock(m)) return;
   switch (m.t) {
     case 'room': {
       state.players = new Map(m.players.map((p) => [p.id, p]));
@@ -186,7 +192,7 @@ ws.onmessage = async (e) => {
       break;
     }
     case 'gameEvent':
-      current.inst?.onEvent?.(m.data);
+      current.inst?.onEvent?.(m.data, m.now);
       break;
     case 'demoEnd':
       done = true;

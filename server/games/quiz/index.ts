@@ -181,7 +181,8 @@ export class Quiz extends RoundGame<QuizTypes, QuizSettings> {
     this.endsAt = this.startedAt + this.s.answerTime * 1000;
     this.ctx.host(this.hostQuestion());
     this.ctx.allPlayers((pid) => this.playerQuestion(pid));
-    this.after(this.s.answerTime * 1000 + 250, () => this.reveal());
+    // answers on their way count when they were given in time (fair timing, server/kit/timing.ts)
+    this.after(this.s.answerTime * 1000 + this.ctx.grace(), () => this.reveal());
     const round = this.round;
     // the model never gets the answer here – it can only comment on the question
     this.ctx.moderate({
@@ -234,7 +235,10 @@ export class Quiz extends RoundGame<QuizTypes, QuizSettings> {
     if (msg.a !== 'answer' || this.phase !== 'question' || this.answers.has(pid)) return;
     const value = Number(msg.value);
     if (!Number.isFinite(value) || Math.abs(value) > 1e15) return;
-    this.answers.set(pid, { value, at: Date.now() - this.startedAt });
+    // given after the deadline (it only arrived in the grace time)
+    if (this.ctx.actedAt(pid) > this.endsAt) return;
+    // how long the player took – on their phone, so a player far away is not slower
+    this.answers.set(pid, { value, at: this.ctx.elapsed(pid, this.startedAt) });
     this.ctx.player(pid, this.playerQuestion(pid));
     this.ctx.host(this.hostQuestion());
     this.ctx.hostEvent({ e: 'answered', pid });

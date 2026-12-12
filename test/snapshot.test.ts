@@ -391,6 +391,13 @@ function fakeGame(pids: string[], settings: Record<string, unknown> = {}) {
     participants: () => pids,
     isOnline: () => true,
     onlineParticipants: () => pids,
+    everyOnline: (done: (pid: string) => boolean) => pids.every(done),
+    // fair timing: no network in these tests
+    latency: () => 0,
+    actedAt: () => Date.now(),
+    elapsed: (_pid: string, since: number) => Date.now() - since,
+    viewAge: () => 0,
+    grace: () => 250,
     profile: () => null,
     host: (d: any) => log.host.push(d),
     player: (pid: string, d: any) => log.players.set(pid, d),

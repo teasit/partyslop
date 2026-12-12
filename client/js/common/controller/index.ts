@@ -76,7 +76,7 @@ export interface ControllerOptions {
   keyboard?: boolean;
 }
 
-/** Collects the inputs into one PadState and sends it, throttled. */
+/** Collects the inputs into one PadState and sends it: changes at once, then throttled. */
 export class Controller {
   state: PadState = { ...NEUTRAL_PAD };
   #o: ControllerOptions;
@@ -102,11 +102,13 @@ export class Controller {
         const { x, y } = (e as CustomEvent<{ x: number; y: number }>).detail;
         this.state.x = x;
         this.state.y = y;
+        this.#leading();
       });
     if (tilt) {
       this.state.p = tilt.pitch;
       on(tilt, 'tilt', (e) => {
         this.state.p = (e as CustomEvent<{ pitch: number }>).detail.pitch;
+        this.#leading();
       });
     }
     for (const { el, bit } of buttons)
@@ -139,6 +141,15 @@ export class Controller {
     this.#sent = s;
     this.#sentAt = performance.now();
     this.#o.send(s);
+  }
+
+  /**
+   * Leading edge: the first change after a quiet moment goes out at once (a stick pushed from
+   * rest must not wait up to `rate` ms – that is felt), the following ones are throttled.
+   */
+  #leading() {
+    if (!this.#timer || performance.now() - this.#sentAt < (this.#o.rate ?? 50)) return;
+    if (padChanged(packPad(this.state), this.#sent)) this.flush();
   }
 
   #tick() {

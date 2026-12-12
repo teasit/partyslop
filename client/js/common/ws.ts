@@ -1,11 +1,19 @@
-let offset = 0;
+import { clock, syncOver } from './clock.js';
 
-/** Server time estimate (ms). Every server message carries `now`. */
-export const serverNow = () => Date.now() + offset;
+/** Server time (ms) – synced over every connection, see ./clock.ts. */
+export { serverNow } from './clock.js';
 
-/** Updates the clock offset from a server message's `now` (for sockets not made with connect). */
-export const syncClock = (now: number | undefined) => {
-  if (now) offset = now - Date.now();
+/**
+ * For sockets not made with connect (the demo page): feeds a server message into the clock and
+ * swallows the clock's own answers (true: the message was one of them).
+ */
+export const syncClock = (m: { t?: string; c?: number; now?: number }): boolean => {
+  if (m.t === 'time' && typeof m.c === 'number' && m.now) {
+    clock.sample(m.c, m.now);
+    return true;
+  }
+  clock.hint(m.now);
+  return false;
 };
 
 /**
@@ -40,6 +48,7 @@ export function connect<In extends { now?: number }, Out = unknown>(
   let ws: WebSocket;
   let retry = 0;
   let stopped = false;
+  let stopSync = () => {};
   const queue: string[] = [];
 
   function open() {
@@ -50,6 +59,10 @@ export function connect<In extends { now?: number }, Out = unknown>(
     ws.onopen = () => {
       retry = 0;
       while (queue.length) ws.send(queue.shift()!);
+      // a new connection may take another route: sample the clock afresh
+      clock.reset();
+      stopSync();
+      stopSync = syncOver((m) => ws.readyState === 1 && ws.send(JSON.stringify(m)));
       onOpen?.();
     };
     ws.onmessage = (e) => {
@@ -59,10 +72,11 @@ export function connect<In extends { now?: number }, Out = unknown>(
       } catch {
         return;
       }
-      if (m.now) offset = m.now - Date.now();
+      if (syncClock(m as { t?: string; c?: number; now?: number })) return;
       onMsg(m);
     };
     ws.onclose = (e) => {
+      stopSync();
       if (stopped) return;
       if (FINAL_CODES.includes(e.code)) {
         stopped = true;
@@ -83,6 +97,7 @@ export function connect<In extends { now?: number }, Out = unknown>(
     },
     close() {
       stopped = true;
+      stopSync();
       ws.close();
     },
   };

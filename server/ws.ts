@@ -31,9 +31,13 @@ export function attachWs(server: Server, role: 'player' | 'host', deps: Deps): W
     }
     wss.handleUpgrade(req, socket, head, (client) => {
       const ws: Socket = client;
-      ws.isAlive = true;
-      ws.on('pong', () => {
-        ws.isAlive = true;
+      ws.lastPong = Date.now();
+      ws.on('pong', (data) => {
+        const now = Date.now();
+        ws.lastPong = now;
+        // our ping carries the time it was sent: the round trip of this connection
+        const sent = Number(String(data));
+        if (sent > 0 && sent <= now) ws.rtts = [...(ws.rtts || []), now - sent].slice(-5);
       });
       ws.on('error', () => {});
       if (demo) {
@@ -92,11 +96,12 @@ export function attachWs(server: Server, role: 'player' | 'host', deps: Deps): W
         ws.hostHeader = req.headers.host;
         ws.viewer = true;
         room.addHost(ws);
-        // read-only: only Kritzeln's canvas re-sync (needed to draw the picture so far) gets through
+        // read-only: only Kritzeln's canvas re-sync (needed to draw the picture so far) and the
+        // clock sync get through
         ws.on(
           'message',
           handle((msg: HostToServer) => {
-            if (msg.t === 'game' && (msg as { a?: unknown }).a === 'sync')
+            if (msg.t === 'time' || (msg.t === 'game' && (msg as { a?: unknown }).a === 'sync'))
               return room.onHostMessage(ws, msg);
             return undefined;
           }),
@@ -125,16 +130,19 @@ export function attachWs(server: Server, role: 'player' | 'host', deps: Deps): W
     });
   });
 
+  // A protocol ping every 2 s (browsers answer it by themselves, even in the background): measures
+  // the round trip of every connection (ctx.latency, fair timing – server/kit/timing.ts) and finds
+  // dead ones (no answer for 20 s → closed).
   const iv = setInterval(() => {
+    const now = Date.now();
     for (const ws of wss.clients as Set<Socket>) {
-      if (!ws.isAlive) {
+      if (now - (ws.lastPong ?? now) > 20_000) {
         ws.terminate();
         continue;
       }
-      ws.isAlive = false;
-      ws.ping();
+      ws.ping(String(now));
     }
-  }, 10_000);
+  }, 2000);
   iv.unref();
   return wss;
 }

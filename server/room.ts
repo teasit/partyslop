@@ -16,6 +16,16 @@ const MOTION_STATES: MotionState[] = ['ok', 'none', 'ask', 'denied', 'insecure',
 import { ContentTrack } from './tracking.ts';
 import { isUntranslated } from './content.ts';
 import { balanceTeams, shuffleTeams, TEAM_COLORS, MAX_TEAMS } from './teams.ts';
+import {
+  actedAt,
+  deadlineGrace,
+  elapsed,
+  rttOf,
+  takeStamps,
+  viewAge,
+  DEFAULT_RTT,
+  type Stamps,
+} from './kit/timing.ts';
 import type { RoomManager } from './rooms.ts';
 import type { LobbySnapshot } from './discord/card.ts';
 import type {
@@ -147,6 +157,8 @@ export class Room {
   hosts = new Set<Socket>();
   /** profileId → its sockets (a phone may be connected twice for a moment) */
   socks = new Map<string, Set<PlayerSocket>>();
+  /** the stamps of every player's last game message (fair timing, server/kit/timing.ts) */
+  stamps = new Map<string, Stamps>();
   phase: Phase = 'lobby';
   selectedGame: string;
   lastSettings: Record<string, Settings> = {};
@@ -471,6 +483,16 @@ export class Room {
 
   isOnline(pid: string): boolean {
     return this.socks.has(pid);
+  }
+
+  /** The round trip to a player (the best of their connections; a default until measured). */
+  latency(pid: string): number {
+    let best: number | undefined;
+    for (const ws of this.socks.get(pid) || []) {
+      const r = rttOf(ws.rtts || []);
+      if (r !== undefined && (best === undefined || r < best)) best = r;
+    }
+    return best ?? DEFAULT_RTT;
   }
 
   /** `sfw`: without adult items, family-friendly title (default: this lobby). */
@@ -1004,6 +1026,10 @@ export class Room {
       // heartbeat: counted in ws.ts (Room.hostAlive) – VIP phones can't send it (not in VIP_COMMANDS)
       case 'hb':
         break;
+      // clock sync of the TV (client/js/common/clock.ts)
+      case 'time':
+        if (Number.isFinite(msg.c)) this.send(ws, { t: 'time', c: msg.c });
+        break;
       // the TV's music changed: the VIP remotes show volume and track (VIP phones can't send it)
       case 'audio': {
         const m = msg.music;
@@ -1263,6 +1289,10 @@ export class Room {
       case 'ping':
         if (Number.isFinite(msg.n)) this.send(ws, { t: 'pong', n: msg.n });
         break;
+      // clock sync of the phone (client/js/common/clock.ts)
+      case 'time':
+        if (Number.isFinite(msg.c)) this.send(ws, { t: 'time', c: msg.c });
+        break;
       case 'emote': {
         // 18+ emotes are not part of SFW lobbies
         const emote = this.emotes().find((e) => e.id === msg.id);
@@ -1286,6 +1316,8 @@ export class Room {
         break;
       }
       case 'game':
+        // when the player acted / saw the screen: bounded, then off the message (kit/timing.ts)
+        this.stamps.set(pid, takeStamps(msg));
         // paused: nobody plays until the host lets the game go on
         if (this.pausedAt !== null) return;
         if (this.participants.has(pid)) this.game?.onPlayer?.(pid, msg);
@@ -1376,6 +1408,23 @@ export class Room {
       participants: () => [...room.participants],
       isOnline: (pid) => room.isOnline(pid),
       onlineParticipants: () => [...room.participants].filter((pid) => room.isOnline(pid)),
+      latency: (pid) => room.latency(pid),
+      actedAt: (pid) => {
+        const s = room.stamps.get(pid);
+        return s ? actedAt(s, room.latency(pid)) : Date.now();
+      },
+      elapsed: (pid, since) => {
+        const s = room.stamps.get(pid);
+        return s ? elapsed(s, since, room.latency(pid)) : Math.max(0, Date.now() - since);
+      },
+      viewAge: (pid, renderDelay = 0) => {
+        const s = room.stamps.get(pid);
+        return s ? viewAge(s, room.latency(pid), renderDelay) : 0;
+      },
+      grace: () =>
+        deadlineGrace(
+          [...room.participants].filter((p) => room.isOnline(p)).map((p) => room.latency(p)),
+        ),
       everyOnline: (done) => {
         const online = [...room.participants].filter((pid) => room.isOnline(pid));
         return online.length > 0 && online.every(done);

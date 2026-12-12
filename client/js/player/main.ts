@@ -44,6 +44,7 @@ import type {
   StatLine,
 } from '/shared/protocol.js';
 import { wordmark } from '../common/brand.js';
+import { preloadGame } from '../common/assets.js';
 
 await loadI18n();
 // the phone is the controller: its screen should not go dark during a game
@@ -1301,6 +1302,9 @@ function onMessage(m: ServerToPlayer) {
     case 'room': {
       if (state.room)
         refreshChangedPlayers(new Map(state.room.players.map((p) => [p.id, p])), m.players);
+      // the selected game loads while the lobby fills up
+      if (m.phase === 'lobby' && m.selectedGame)
+        preloadGame(m.selectedGame, gameModules, (id) => import(`/games/${id}/player.js`));
       const pauseChanged = isPaused() !== (m.phase === 'game' && m.paused);
       state.room = m;
       if (pauseChanged) renderView();
@@ -1329,7 +1333,7 @@ function onMessage(m: ServerToPlayer) {
       renderView();
       break;
     case 'gameEvent':
-      current.inst?.onEvent?.(m.data);
+      current.inst?.onEvent?.(m.data, m.now);
       break;
     case 'emotes':
       // the admin changed the emotes
@@ -1368,6 +1372,8 @@ let current: { key: string | null; inst: Screen | null } = { key: null, inst: nu
 const attention = createAttention(attentionBuzz(vibrate), serverNow);
 /** screen + key of the last game view: a new one clears the pending attention */
 let attentionScope: string | null = null;
+/** when the current game screen appeared (server time) – sent with every game message */
+let shownAt = 0;
 
 function leaveView() {
   attention.set(null);
@@ -1386,7 +1392,14 @@ function resumeView() {
 
 const gameModules = new Map<string, Promise<PlayerModule>>();
 const gameApi: PlayerApi = {
-  send: (msg) => state.ws?.send({ t: 'game', ...(msg as object) }),
+  // fair timing (server/kit/timing.ts): when the player acted and when this screen appeared
+  send: (msg) =>
+    state.ws?.send({
+      t: 'game',
+      ...(msg as object),
+      ts: Math.round(serverNow()),
+      shown: Math.round(shownAt),
+    }),
   me: () => state.me,
   player: (pid) => state.room?.players.find((p) => p.id === pid) || unknownPlayer(pid),
   room: () => state.room,
@@ -1552,6 +1565,7 @@ async function renderView() {
     if (scope !== attentionScope) {
       attention.set(null);
       attentionScope = scope;
+      shownAt = serverNow();
     }
     // the audience owes nothing: no buzzes
     mountView(`game:${v.game}${aud ? ':audience' : ''}`, (el) =>

@@ -172,6 +172,9 @@ class DemoSession {
   /** Viewer messages: only the drawing sync of Kritzeln is allowed. */
   onViewerMessage(msg: HostToServer | null) {
     if (msg?.t === 'game' && msg.a === 'sync') this.room.game?.onHost?.({ a: 'sync' });
+    // clock sync of the viewer (client/js/common/clock.ts)
+    if (msg?.t === 'time' && Number.isFinite(msg.c))
+      this.room.send(this.ws, { t: 'time', c: msg.c });
   }
 
   end(reason: string) {

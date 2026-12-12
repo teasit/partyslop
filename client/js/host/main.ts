@@ -35,11 +35,12 @@ import type {
 import { tvBuddy, wordmark } from '../common/brand.js';
 import type { Rect } from '/shared/emote-layout.js';
 import { emoteSpot } from './emote-space.js';
+import { preloadGame } from '../common/assets.js';
 
 /** A mounted TV screen: the lobby, a game, the podium … (every hook is optional). */
 export interface HostScreen {
   update?(data: any): void;
-  onEvent?(e: unknown): void;
+  onEvent?(e: unknown, now?: number): void;
   destroy?(): void;
   reactions?: boolean;
   onEmote?(pid: string, emote: Emote): boolean;
@@ -549,6 +550,9 @@ function onMessage(m: ServerToHost) {
         history.replaceState(null, '', `/host/${m.code}`);
       }
       state.room = m;
+      // the selected game loads while the lobby fills up
+      if (m.phase === 'lobby' && m.selectedGame)
+        preloadGame(m.selectedGame, gameModules, (id) => import(`/games/${id}/host.js`));
       // somebody changed their look (e.g. new hat mid-game): repaint their avatars in place
       refreshChangedPlayers(state.players, m.players);
       state.players = new Map(m.players.map((p) => [p.id, p]));
@@ -577,7 +581,7 @@ function onMessage(m: ServerToHost) {
       showAchievement(m);
       break;
     case 'gameEvent':
-      current.inst?.onEvent?.(m.data);
+      current.inst?.onEvent?.(m.data, m.now);
       break;
     case 'remote':
       // the VIP's remote controls the TV's sound – a TV view keeps its own settings

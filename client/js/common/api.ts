@@ -88,7 +88,8 @@ export interface PlayerApi<G = {}> extends BaseApi {
 /** What mount() returns: the app calls update() with every new view of the game. */
 export interface GameScreen<D, E = unknown> {
   update(data: D): void;
-  onEvent?(e: E): void;
+  /** `now`: the server's clock when the event was sent (smooth realtime pictures: ./ticks.ts) */
+  onEvent?(e: E, now?: number): void;
   destroy?(): void;
   /** false: avatars on these TV screens don't act out the emotions of emotes */
   reactions?: boolean;

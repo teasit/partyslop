@@ -158,7 +158,8 @@ class Geo extends RoundGame<GeoTypes, GeoSettings> {
     this.startedAt = Date.now();
     this.endsAt = this.startedAt + this.s.guessTime * 1000;
     this.broadcast();
-    this.after(this.s.guessTime * 1000 + 300, () => this.reveal());
+    // pins on their way count when they were set in time (fair timing, server/kit/timing.ts)
+    this.after(this.s.guessTime * 1000 + this.ctx.grace(), () => this.reveal());
   }
 
   base() {
@@ -195,7 +196,7 @@ class Geo extends RoundGame<GeoTypes, GeoSettings> {
     const y = Number(msg.y);
     if (!(x >= 0 && x <= 1 && y >= 0 && y <= 1)) return;
     const [lon, lat] = this.proj.toLonLat(x, y);
-    this.guesses.set(pid, { xy: [x, y], lat, lon, at: Date.now() - this.startedAt });
+    this.guesses.set(pid, { xy: [x, y], lat, lon, at: this.ctx.elapsed(pid, this.startedAt) });
     this.ctx.hostEvent({ e: 'done', pid });
     this.broadcast();
     if (this.ctx.everyOnline((p) => this.guesses.has(p))) this.after(800, () => this.reveal());

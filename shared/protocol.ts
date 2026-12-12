@@ -762,6 +762,7 @@ export type ServerToHost = Stamped<
   /** demo mode (the viewer is a host screen) */
   | { t: 'demo'; gameId: string; endsAt: number }
   | { t: 'demoEnd'; reason: string }
+  | TimeReply
   | ErrorMsg
   | AchievementMsg
   | GameEventMsg
@@ -805,14 +806,26 @@ export type ServerToPlayer = Stamped<
   | GameEventMsg
   /** the answer to a ping (round trip time, see client/js/common/ping.ts) */
   | { t: 'pong'; n: number }
+  | TimeReply
   /** the admin changed the emotes: the new emote bar */
   | { t: 'emotes'; emotes: Emote[] }
 >;
 
 // ------------------------------------------------------------------ messages: clients → server
 
-/** Game specific messages carry `t: 'game'` plus whatever the game module expects. */
-export type GameMsg = { t: 'game'; [key: string]: unknown };
+/**
+ * Game specific messages carry `t: 'game'` plus whatever the game module expects. Phones add
+ * `ts` (when the player acted) and `shown` (when the screen appeared), both in server time – the
+ * server bounds them and takes them off before the game sees the message (server/kit/timing.ts).
+ */
+export type GameMsg = { t: 'game'; ts?: number; shown?: number; [key: string]: unknown };
+
+/**
+ * Clock sync (client/js/common/clock.ts): the client sends its own clock `c`, the server answers
+ * at once with `c` and its clock (`now`, as in every message). Phones, TVs and viewers.
+ */
+export type TimeRequest = { t: 'time'; c: number };
+export type TimeReply = { t: 'time'; c: number };
 
 export type HostToServer =
   | { t: 'settings'; gameId: string }
@@ -852,12 +865,14 @@ export type HostToServer =
   | { t: 'hb' }
   /** the TV's music volume / track changed (shown on the VIP remote) */
   | { t: 'audio'; music: MusicState }
+  | TimeRequest
   | GameMsg;
 
 export type PlayerToServer =
   | { t: 'hb'; v: boolean }
   /** measures the round trip: answered at once with { t: 'pong', n } */
   | { t: 'ping'; n: number }
+  | TimeRequest
   | { t: 'emote'; id: string }
   | { t: 'team'; team: number }
   | { t: 'watch'; on: boolean }
