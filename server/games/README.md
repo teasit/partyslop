@@ -206,6 +206,44 @@ function intro(root: HTMLElement, d: V<'intro'>, api: Api) {
 Browser imports use the URLs the files are served at (`/js/common/dom.js`, `/shared/items.js`,
 `.js` endings); `client/tsconfig.json` maps them to the TypeScript sources.
 
+### Preact screens (`/js/ui/`)
+
+New screens can be [Preact](https://preactjs.com) components (bundled, nothing from a CDN). Name
+the file `host.tsx` / `player.tsx` and wrap a component with `screen(…)` – it is rendered when the
+screen starts, re-rendered with every update of the view (same key: state and effects live on) and
+unmounted when it ends. Components and the screen functions above mix in one router, so an
+existing game can move one screen at a time. Example: `client/games/zeitstrahl/host.tsx`.
+
+```tsx
+import { screen, useGameEvent, useOnce, type ScreenProps } from '/js/ui/screen.js';
+import { Face, TimerBar } from '/js/ui/components.js';
+
+function Vote({ data, api }: ScreenProps<V<'vote'>, Api>) {
+  useOnce(() => {
+    api.audio.playMusic('tension');
+    return () => api.audio.fadeOutMusic(0.4);
+  });
+  useGameEvent<Ev>((e) => e.e === 'vote' && api.audio.submit());
+  return (
+    <div class="panel">
+      <TimerBar endsAt={data.endsAt} onSecond={(s) => s <= 5 && api.audio.tick(true)} />
+      {data.done.map((pid) => (
+        <Face p={api.player(pid)} size={40} />
+      ))}
+    </div>
+  );
+}
+
+export const mount = (root: HTMLElement, api: Api) =>
+  screenRouter<View, Api, Ev>(root, api, { intro, vote: screen(Vote) });
+```
+
+`/js/ui/screen.js`: `screen`, `useGameEvent`, `useCountdown` (bars and numbers that count down
+every frame without re-rendering), `useOnce` (music, sounds), `useScreenRoot`.
+`/js/ui/components.js`: `TimerBar`, `IntroBar`, `Rules`, `HostIntro`, `PlayerMessage`,
+`DoneFaces`, `Face`, `Emoji`, `GameIcon`, and `Dom` for anything made by the DOM helpers (chip
+stacks, canvases). They render the same markup and CSS classes as the helpers in `ui.ts`.
+
 Useful parts of `api` (`client/js/common/api.ts`): `send(msg)` (phone → `onPlayer`; host:
 `api.game(msg)` → `onHost`), `player(pid)`, `t`, `fmt`, `points`, `serverNow()` (for timers),
 `audio` (host: chiptune engine with `playMusic('tension')`, `setIntensity(0..1)`, `ding()`,

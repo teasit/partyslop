@@ -83,6 +83,8 @@ try {
   const base = opts.url || srv!.P;
   // WebGL games (Pixi) need a software GL in headless Chromium
   browser = await chromium.launch({
+    // without the Docker wrapper: CHROMIUM_PATH=/usr/bin/chromium-browser node scripts/shoot.ts …
+    executablePath: process.env.CHROMIUM_PATH || undefined,
     args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'],
   });
 
