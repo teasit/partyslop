@@ -1,13 +1,18 @@
-// Screenshots of TV screens from the preview page (/preview.html, sample data instead of a game).
+// Screenshots of TV and phone screens from the preview page (/preview.html, sample data instead of a game).
 // Needs a built client (dist/web, node scripts/build-web.ts) and Chromium – easiest through the wrapper, which brings both:
 //
 //   scripts/shoot.sh poker                                   every poker fixture, 1920x1080
 //   scripts/shoot.sh poker --fixture bet,long-hints --players 3,8 --size 1920x1080,1440x1080
 //   scripts/shoot.sh --all --size 16:9,4:3                   every game with fixtures
 //   scripts/shoot.sh poker --url http://host:8080            an already running server
+//   scripts/shoot.sh poker --phone                           the phone fixtures, 390x844
+//   scripts/shoot.sh --all --phone --size phone,phone-s      … also on a small phone (360x640)
+//   scripts/shoot.sh poker --still --out /tmp/a              frozen clock, no CSS animations:
+//                                                            the same pixels on every run
 //
-// Writes shots/<game>/<fixture>-p<players>-<w>x<h>.png, prints one line per shot and exits with 1
-// if a page threw (errors are printed). Sizes: WxH or 16:9 / 4:3 / 21:9 / 1:1 (1080 px high).
+// Writes shots/<game>/<fixture>-p<players>-<w>x<h>.png (phone: phone-<fixture>-…), prints one line
+// per shot and exits with 1 if a page threw (errors are printed). Sizes: WxH or 16:9 / 4:3 / 21:9 /
+// 1:1 (1080 px high), phone (390x844) / phone-s (360x640).
 import fs from 'node:fs';
 import path from 'node:path';
 import { chromium, type Browser } from 'playwright-core';
@@ -19,6 +24,8 @@ const ASPECTS: Record<string, [number, number]> = {
   '21:9': [2520, 1080],
   '1:1': [1080, 1080],
   '16:10': [1728, 1080],
+  phone: [390, 844],
+  'phone-s': [360, 640],
 };
 
 function parseArgs(argv: string[]) {
@@ -27,7 +34,9 @@ function parseArgs(argv: string[]) {
     all: false,
     fixtures: null as string[] | null,
     players: null as number[] | null,
-    sizes: [[1920, 1080]] as [number, number][],
+    sizes: null as [number, number][] | null,
+    phone: false,
+    still: false,
     out: path.join(ROOT, 'shots'),
     url: null as string | null,
   };
@@ -46,6 +55,8 @@ function parseArgs(argv: string[]) {
         (s) => ASPECTS[s] || (s.split('x').map(Number) as [number, number]),
       );
     else if (a === '--out') o.out = path.resolve(argv[++i]);
+    else if (a === '--phone') o.phone = true;
+    else if (a === '--still') o.still = true;
     else if (a === '--url') o.url = argv[++i].replace(/\/$/, '');
     else if (a === '-h' || a === '--help') {
       console.log(
@@ -60,11 +71,12 @@ function parseArgs(argv: string[]) {
     } else if (a.startsWith('-')) throw new Error(`unknown option ${a}`);
     else o.games.push(a);
   }
-  if (o.sizes.some(([w, h]) => !(w > 0 && h > 0)))
-    throw new Error('--size: WxH or 16:9, 4:3, 21:9, 16:10, 1:1');
+  const sizes = o.sizes ?? [o.phone ? ASPECTS.phone : ASPECTS['16:9']];
+  if (sizes.some(([w, h]) => !(w > 0 && h > 0)))
+    throw new Error('--size: WxH or 16:9, 4:3, 21:9, 16:10, 1:1, phone, phone-s');
   if (!o.all && !o.games.length)
     throw new Error('which game? e.g. "poker", or --all (--help for more)');
-  return o;
+  return { ...o, sizes };
 }
 
 const opts = parseArgs(process.argv.slice(2));
@@ -107,16 +119,25 @@ try {
   const idx = await open('', opts.sizes[0]);
   type GameList = Record<
     string,
-    { id: string; title: string; players: number; min: number; max: number }[]
+    { id: string; side: 'tv' | 'phone'; title: string; players: number; min: number; max: number }[]
   >;
-  const games: GameList =
+  const listed: GameList =
     (await idx.page.evaluate(() => (globalThis as { __previewGames?: GameList }).__previewGames)) ||
     {};
   await idx.page.close();
+  // the TV's or the phone's fixtures
+  const side = opts.phone ? 'phone' : 'tv';
+  const games: GameList = Object.fromEntries(
+    Object.entries(listed)
+      .map(([id, list]) => [id, list.filter((f) => f.side === side)] as const)
+      .filter(([, list]) => list.length),
+  );
   const ids = opts.all ? Object.keys(games) : opts.games;
   for (const id of ids)
     if (!games[id])
-      throw new Error(`no fixtures for "${id}" (have: ${Object.keys(games).join(', ') || 'none'})`);
+      throw new Error(
+        `no ${side} fixtures for "${id}" (have: ${Object.keys(games).join(', ') || 'none'})`,
+      );
 
   const jobs: { url: string; size: [number, number]; file: string }[] = [];
   for (const id of ids) {
@@ -132,9 +153,12 @@ try {
       for (const n of (opts.players || [f.players]).filter((k) => k >= f.min && k <= f.max)) {
         for (const size of opts.sizes)
           jobs.push({
-            url: `?game=${id}&fixture=${f.id}&players=${n}`,
+            url: `?game=${id}&${opts.phone ? 'phone' : 'fixture'}=${f.id}&players=${n}${opts.still ? '&still' : ''}`,
             size,
-            file: path.join(dir, `${f.id}-p${n}-${size[0]}x${size[1]}.png`),
+            file: path.join(
+              dir,
+              `${opts.phone ? 'phone-' : ''}${f.id}-p${n}-${size[0]}x${size[1]}.png`,
+            ),
           });
       }
     }

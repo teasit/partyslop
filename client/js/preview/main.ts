@@ -14,24 +14,84 @@ import {
   chipStack,
   itemCatalog,
   avatarsLoading,
+  emoteImg,
 } from '../common/pixel.js';
-import { unknownPlayer, type HostApi, type HostModule } from '../common/api.js';
-import { fakePlayers, type Fixture, type Fixtures, type PreviewCtx } from './fixture.js';
+import { wordmark } from '../common/brand.js';
+import {
+  unknownPlayer,
+  type HostApi,
+  type HostModule,
+  type PlayerApi,
+  type PlayerModule,
+} from '../common/api.js';
+import {
+  fakePlayers,
+  PREVIEW_EMOTES,
+  PREVIEW_FAVORITES,
+  type FixtureModule,
+  type PreviewCtx,
+} from './fixture.js';
 import type { RoomPlayer } from '/shared/protocol.js';
 
 /**
- * TV preview (/preview.html): a game's host screen rendered from sample data – no lobby, no
- * server game, no bots, no timers to wait for. For working on TV layouts and for screenshots
- * (scripts/shoot.ts).
+ * Preview of TV and phone screens (/preview.html): a game's screen rendered from sample data – no
+ * lobby, no server game, no bots, no timers to wait for. For working on layouts and for
+ * screenshots (scripts/shoot.ts).
  *
  *   /preview.html                                    index: every game and fixture
- *   /preview.html?game=poker&fixture=bet&players=8   one screen
- *   …&seed=3                                         other fake players (outfits, builds)
+ *   /preview.html?game=poker&fixture=bet&players=8   one TV screen
+ *   /preview.html?game=poker&phone=bet               one phone screen (header, emote bar and all)
+ *   …&seed=3                                         other fake players (outfits)
+ *   …&still                                          frozen clock, no CSS animations, fixed
+ *                                                    randomness: the same pixels on every load
  *
  * Fixtures: client/games/<id>/fixtures.ts (see ./fixture.ts). When the screen is ready,
  * <html data-preview="ready"> is set (or "error"), after flying chips & co. have landed
  * (…&nosettle: right away); errors are collected in window.__previewErrors.
  */
+
+const q = new URLSearchParams(location.search);
+
+// &still: what changes from load to load stands still (for comparing screenshots)
+if (q.has('still')) {
+  const t0 = Date.UTC(2026, 0, 1, 12);
+  const start = performance.now();
+  // the clock starts at a fixed time and runs on – timers and tweens still end
+  Date.now = () => t0 + Math.floor(performance.now() - start);
+  let seed = 7;
+  Math.random = () => {
+    seed = (seed + 0x6d2b79f5) >>> 0;
+    let x = seed;
+    x = Math.imul(x ^ (x >>> 15), x | 1);
+    x ^= x + Math.imul(x ^ (x >>> 7), x | 61);
+    return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+  };
+  document.head.append(
+    Object.assign(document.createElement('style'), {
+      textContent:
+        '*,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;' +
+        'animation-iteration-count:1!important;transition:none!important;caret-color:transparent!important}',
+    }),
+  );
+}
+
+// a phone screen: the phone's stylesheets instead of the TV's
+const phoneMode = q.has('phone');
+if (phoneMode) {
+  document.body.className = 'player';
+  const links = [...document.querySelectorAll<HTMLLinkElement>('link[rel=stylesheet]')];
+  await Promise.all(
+    ['/css/pixel.css', '/css/player.css', '/css/shared-player.css'].map(
+      (href) =>
+        new Promise((resolve) => {
+          const l = Object.assign(document.createElement('link'), { rel: 'stylesheet', href });
+          l.onload = l.onerror = resolve;
+          document.head.append(l);
+        }),
+    ),
+  );
+  for (const l of links) l.remove();
+}
 
 /** Games with client/games/<id>/fixtures.ts – the server lists them (GET /preview/games.json). */
 async function previewGames(): Promise<string[]> {
@@ -40,21 +100,30 @@ async function previewGames(): Promise<string[]> {
   return (await res.json()).games;
 }
 
+interface PreviewEntry {
+  id: string;
+  side: 'tv' | 'phone';
+  title: string;
+  players: number;
+  min: number;
+  max: number;
+}
+
 declare global {
   interface Window {
     __previewErrors: string[];
     /** index mode: game → fixture ids with their default and allowed player counts */
-    __previewGames?: Record<
-      string,
-      { id: string; title: string; players: number; min: number; max: number }[]
-    >;
+    __previewGames?: Record<string, PreviewEntry[]>;
     /** the avatar painter, for scripts/avatars.ts (a contact sheet of shop items) */
     __previewPixel?: { avatarEl: typeof avatarEl; itemCatalog: typeof itemCatalog };
+    /** phone mode: what the screen sent (api.send) */
+    __previewSent?: unknown[];
   }
 }
 
 window.__previewErrors = [];
 window.__previewPixel = { avatarEl, itemCatalog };
+window.__previewSent = [];
 window.addEventListener('error', (e) => window.__previewErrors.push(String(e.message)));
 window.addEventListener('unhandledrejection', (e) =>
   window.__previewErrors.push(String(e.reason?.stack || e.reason)),
@@ -62,7 +131,6 @@ window.addEventListener('unhandledrejection', (e) =>
 
 await loadI18n();
 
-const q = new URLSearchParams(location.search);
 const app = document.getElementById('app')!;
 let players: RoomPlayer[] = [];
 
@@ -88,9 +156,8 @@ const api: HostApi = {
   chipStack,
 };
 
-const loadFixtures = async (id: string): Promise<Fixtures<any>> =>
-  (await import(`/games/${id}/fixtures.js`)).fixtures;
-const range = (f: Fixture<unknown>) => ({
+const loadFixtures = (id: string): Promise<FixtureModule> => import(`/games/${id}/fixtures.js`);
+const range = (f: { players?: number; min?: number; max?: number }) => ({
   players: f.players ?? 4,
   min: f.min ?? 1,
   max: f.max ?? 8,
@@ -100,26 +167,41 @@ async function index() {
   const games: NonNullable<Window['__previewGames']> = {};
   const screen = h(
     'div.screen.preview-index',
-    h('h1', 'TV preview'),
+    h('h1', 'Preview'),
     h(
       'div.muted',
-      'Sample data instead of a running game. Add fixtures in client/games/<id>/fixtures.ts.',
+      'Sample data instead of a running game: 📺 TV and 📱 phone screens. Add fixtures in client/games/<id>/fixtures.ts.',
     ),
   );
   for (const id of await previewGames()) {
-    const fx = await loadFixtures(id);
-    games[id] = Object.entries(fx).map(([fid, f]) => ({ id: fid, title: f.title, ...range(f) }));
+    const mod = await loadFixtures(id);
+    games[id] = [
+      ...Object.entries(mod.fixtures ?? {}).map(([fid, f]) => ({
+        id: fid,
+        side: 'tv' as const,
+        title: f.title,
+        ...range(f),
+      })),
+      ...Object.entries(mod.phone ?? {}).map(([fid, f]) => ({
+        id: fid,
+        side: 'phone' as const,
+        title: f.title,
+        ...range(f),
+      })),
+    ];
     screen.append(
       h('h2', t(`${id}.name`)),
       h(
         'ul',
         games[id].map((f) => {
-          const url = (n?: number) => `?game=${id}&fixture=${f.id}${n ? `&players=${n}` : ''}`;
+          const key = f.side === 'tv' ? 'fixture' : 'phone';
+          const url = (n?: number) => `?game=${id}&${key}=${f.id}${n ? `&players=${n}` : ''}`;
           const counts = [...new Set([f.min, 3, 6, f.max])]
             .filter((n) => n >= f.min && n <= f.max && n !== f.players)
             .sort((a, b) => a - b);
           return h(
             'li',
+            f.side === 'tv' ? '📺 ' : '📱 ',
             h('a', { href: url() }, f.id),
             ` – ${f.title}`,
             h(
@@ -135,16 +217,21 @@ async function index() {
   window.__previewGames = games;
 }
 
+/** The fake players of a fixture: `?players=N` within its range, `?seed=N` for other outfits. */
+async function playersFor(f: { players?: number; min?: number; max?: number }) {
+  const r = range(f);
+  const n = Math.min(r.max, Math.max(r.min, Number(q.get('players')) || r.players));
+  return fakePlayers(n, Number(q.get('seed')) || 1, [...(await itemCatalog()).values()]);
+}
+
 async function show(gameId: string) {
-  const fx = await loadFixtures(gameId);
+  const fx = (await loadFixtures(gameId)).fixtures ?? {};
   const fid = q.get('fixture') || Object.keys(fx)[0];
   const f = fx[fid];
   if (!f) throw new Error(`no fixture "${fid}" for ${gameId} (has: ${Object.keys(fx).join(', ')})`);
-  const r = range(f);
-  const n = Math.min(r.max, Math.max(r.min, Number(q.get('players')) || r.players));
-  players = fakePlayers(n, Number(q.get('seed')) || 1, [...(await itemCatalog()).values()]);
+  players = await playersFor(f);
   const ctx: PreviewCtx = { players, now: Date.now() };
-  document.title = `${gameId} · ${fid} · ${n}P – Preview`;
+  document.title = `${gameId} · ${fid} · ${players.length}P – Preview`;
   // the TV's top bar (Weiter / Abbrechen / sound) – game headers leave room for it
   document.body.append(
     h(
@@ -172,6 +259,85 @@ async function show(gameId: string) {
     await frames(2);
     showEmoteSpace(screen);
   }
+}
+
+/** What the phone sent (api.send), for looking at in the console. */
+const sent = window.__previewSent!;
+
+/**
+ * A phone screen inside the phone app's frame – header (logo, 🕹️, the player's face), the game
+ * and the emote bar (two favourites) – like client/js/player/main.ts builds it.
+ */
+async function showPhone(gameId: string) {
+  const fx = (await loadFixtures(gameId)).phone ?? {};
+  const fid = q.get('phone') || Object.keys(fx)[0];
+  const f = fx[fid];
+  if (!f)
+    throw new Error(`no phone fixture "${fid}" for ${gameId} (has: ${Object.keys(fx).join(', ')})`);
+  players = await playersFor(f);
+  const ctx: PreviewCtx = { players, now: Date.now() };
+  const me = players[Math.min(f.me ?? 0, players.length - 1)];
+  document.title = `${gameId} · 📱 ${fid} · ${players.length}P – Preview`;
+  const papi: PlayerApi = {
+    send: (m) => sent.push(m),
+    me: () => me,
+    player: (pid) => players.find((p) => p.id === pid) || unknownPlayer(pid),
+    room: () => null,
+    audience: !!f.audience,
+    t,
+    fmt,
+    points,
+    h,
+    serverNow,
+    vibrate: () => {},
+    attention: () => {},
+    ping: async () => 42,
+    emotes: () => PREVIEW_EMOTES,
+    emote: () => {},
+    emoteImg,
+    avatarEl,
+    faceEl,
+    emojiImg,
+    rawEmojiImg,
+    iconText,
+    gameIcon,
+  };
+  const header = h(
+    'header.p-header',
+    wordmark('p-logo'),
+    h(
+      'div.row',
+      h('button.btn.ghost.small.arcade-btn', emojiImg('🕹️', 22)),
+      h('button.profile-btn', faceEl(me, 40)),
+    ),
+  );
+  const view = h('div.view');
+  const main = h('main.p-main', view);
+  const emoteBar = h(
+    'nav.emote-bar',
+    h('button.emote-grip', { type: 'button' }, h('span.emote-grip-bar')),
+    h(
+      'div.emote-row',
+      PREVIEW_EMOTES.map((e) =>
+        h(
+          `button.emote-btn${PREVIEW_FAVORITES.has(e.id) ? '.fav' : ''}`,
+          { type: 'button', 'data-size': e.size ?? 'S' },
+          emoteImg(e, 34),
+          e.size && e.size !== 'S' ? h('span.emote-size', e.size) : null,
+          h('span.emote-fav', { 'aria-hidden': 'true' }, '★'),
+        ),
+      ),
+    ),
+  );
+  app.append(header, main, emoteBar);
+  const mod: PlayerModule = await import(`/games/${gameId}/player.js`);
+  const screen = mod.mount(view, papi);
+  const views = f.view(ctx);
+  for (const [i, v] of (Array.isArray(views) ? views : [views]).entries()) {
+    if (i) await frames(2);
+    screen.update(v);
+  }
+  for (const e of f.events?.(ctx) || []) screen.onEvent?.(e);
 }
 
 const frames = (n: number) =>
@@ -207,7 +373,8 @@ async function settle(quietMs = 600, maxMs = 6000) {
 
 try {
   const game = q.get('game');
-  if (game) await show(game);
+  if (game && phoneMode) await showPhone(game);
+  else if (game) await show(game);
   else await index();
   await document.fonts.ready;
   // layout code that measures (ResizeObserver, fit-to-size loops) has run, chips have landed

@@ -1,7 +1,7 @@
-import { useRef } from 'preact/hooks';
 import { useCss, screenRouter } from '/js/common/ui.js';
 import { screen, useCountdown, useGameEvent, useOnce, type ScreenProps } from '/js/ui/screen.js';
-import { Emoji, Face, IntroBar, Rules, timeColor } from '/js/ui/components.js';
+import { Emoji, Face, IntroBar, Rules } from '/js/ui/components.js';
+import { useEverySecond, useTimeLeft } from '/js/ui/time.js';
 import type { GamePart } from '/shared/protocol.js';
 import type { HostApi } from '/js/common/api.js';
 import type {
@@ -116,20 +116,10 @@ function Place({ data: d, api }: Props<'place'>) {
     if (e.e === 'place') audio.submit();
     if (e.e === 'buy') audio.coin();
   });
-  // the seconds and the bar count down every frame, without re-rendering
-  const num = useRef<HTMLDivElement>(null);
-  const fill = useRef<HTMLDivElement>(null);
-  const lastSec = useRef<number | null>(null);
-  useCountdown(d.endsAt, api.serverNow, (left, f) => {
-    const sec = Math.ceil(left / 1000);
-    num.current!.textContent = String(sec);
-    fill.current!.style.width = `${f * 100}%`;
-    fill.current!.style.background = timeColor(f);
-    if (sec !== lastSec.current && sec <= 5 && sec > 0 && lastSec.current !== null)
-      audio.tick(true);
-    audio.setIntensity(1 - f);
-    lastSec.current = sec;
-  });
+  // the seconds and the bar count down by themselves (signals); the music gets more intense
+  const left = useTimeLeft(d.endsAt);
+  useEverySecond(left, (sec) => sec <= 5 && sec > 0 && audio.tick(true));
+  useCountdown(d.endsAt, (_left, f) => audio.setIntensity(1 - f));
   return (
     <>
       <Header api={api} d={d} />
@@ -140,9 +130,9 @@ function Place({ data: d, api }: Props<'place'>) {
         </div>
         <div class="sq-side">
           <div class="sq-listen blink">{t('zeitstrahl.when')}</div>
-          <div class="sq-num" ref={num} />
+          <div class="sq-num">{left.seconds}</div>
           <div class="sq-bar">
-            <div class="sq-bar-fill" ref={fill} />
+            <div class="sq-bar-fill" style={left.bar} />
           </div>
         </div>
       </div>

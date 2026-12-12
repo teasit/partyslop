@@ -1,10 +1,11 @@
 /**
- * Sample data for the TV preview (/preview.html, client/js/preview/main.ts).
+ * Sample data for the preview of TV and phone screens (/preview.html, client/js/preview/main.ts).
  *
- * A game opts in with client/games/<id>/fixtures.ts, exporting `fixtures: Fixtures<XTypes>` – the
- * index page finds it on its own (GET /preview/games.json). Each fixture builds one host view of the
- * game (typed against its contract in shared/games/<id>.ts, so a changed view shape breaks the
- * build, not the preview) for a given set of fake players.
+ * A game opts in with client/games/<id>/fixtures.ts, exporting `fixtures: Fixtures<XTypes>` (TV)
+ * and/or `phone: PhoneFixtures<XTypes>` – the index page finds it on its own (GET
+ * /preview/games.json). Each fixture builds one view of the game (typed against its contract in
+ * shared/games/<id>.ts, so a changed view shape breaks the build, not the preview) for a given set
+ * of fake players.
  */
 import { SLOTS, type Item, type Slot } from '/shared/items.js';
 import type { Emote, GamePart, RoomPlayer } from '/shared/protocol.js';
@@ -36,6 +37,48 @@ export interface Fixture<G> {
 }
 
 export type Fixtures<G> = Record<string, Fixture<G>>;
+
+/** A phone screen: what one player – or the audience – sees. */
+export interface PhoneFixture<G> {
+  title: string;
+  /** players when the URL doesn't say (default 4) */
+  players?: number;
+  min?: number;
+  max?: number;
+  /** whose phone it is: an index into ctx.players (default 0, the VIP) */
+  me?: number;
+  /** the audience view (api.audience) */
+  audience?: boolean;
+  /** the phone's view – or several, applied one after the other (a frame apart) */
+  view(
+    ctx: PreviewCtx,
+  ):
+    | GamePart<G, 'player'>
+    | GamePart<G, 'audience'>
+    | (GamePart<G, 'player'> | GamePart<G, 'audience'>)[];
+  /** phone events fired right after the view */
+  events?(ctx: PreviewCtx): GamePart<G, 'playerEvent'>[];
+}
+
+export type PhoneFixtures<G> = Record<string, PhoneFixture<G>>;
+
+/** What client/games/<id>/fixtures.ts exports. */
+export interface FixtureModule {
+  fixtures?: Fixtures<any>;
+  phone?: PhoneFixtures<any>;
+}
+
+/** The emotes of the preview phone's emote bar (the first two are favourites). */
+export const PREVIEW_EMOTES: Emote[] = ['😂', '👍', '🔥', '😱', '🎉', '😡', '❤️', '🤔'].map(
+  (value, i) => ({
+    id: `e${i}`,
+    type: 'emoji',
+    value,
+    emotion: null,
+    size: i === 2 ? 'M' : 'S',
+  }),
+);
+export const PREVIEW_FAVORITES = new Set(['e0', 'e1']);
 
 const NAMES = [
   'Bit',

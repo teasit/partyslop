@@ -92,26 +92,44 @@ test('browser: the TV page of a new lobby loads', { skip }, async () => {
 });
 
 test(
-  'browser: the TV preview of every game with fixtures (lazy game modules)',
+  'browser: every TV and phone preview of every game with fixtures (lazy game modules)',
   { skip },
   async () => {
-    const { games } = (await (await fetch(`${srv.P}/preview/games.json`)).json()) as {
-      games: string[];
-    };
-    assert.ok(games.length >= 5, String(games));
+    const index = await open('/preview.html');
+    await index.page.waitForSelector('html[data-preview]', { timeout: 20_000 });
+    type Entry = { id: string; side: 'tv' | 'phone' };
+    const listed = await index.page.evaluate<Record<string, Entry[]>>(`window.__previewGames`);
+    assert.deepEqual(index.errors, []);
+    await index.close();
+    assert.ok(Object.keys(listed).length >= 5, Object.keys(listed).join());
     const only = process.env.TEST_GAMES?.split(',').filter(Boolean);
+    const urls = Object.entries(listed)
+      .filter(([game]) => !only || only.includes(game))
+      .flatMap(([game, list]) =>
+        list.map(
+          (f) =>
+            `/preview.html?game=${game}&${f.side === 'tv' ? 'fixture' : 'phone'}=${f.id}&nosettle`,
+        ),
+      );
     const failed: string[] = [];
-    for (const game of games.filter((g) => !only || only.includes(g))) {
-      const { page, errors, close } = await open(`/preview.html?game=${game}&nosettle`);
-      const state = await page
-        .waitForSelector('html[data-preview]', { timeout: 20_000 })
-        .then(() => page.evaluate<string>(`document.documentElement.dataset.preview`))
-        .catch(() => 'timeout');
-      const own = await page.evaluate<string[]>(`window.__previewErrors`).catch(() => []);
-      if (state !== 'ready' || errors.length || own.length)
-        failed.push(`${game}: ${state} ${[...errors, ...own].join(' | ')}`);
-      await close();
-    }
+    // a few pages at once
+    let next = 0;
+    await Promise.all(
+      Array.from({ length: 4 }, async () => {
+        while (next < urls.length) {
+          const url = urls[next++];
+          const { page, errors, close } = await open(url);
+          const state = await page
+            .waitForSelector('html[data-preview]', { timeout: 20_000 })
+            .then(() => page.evaluate<string>(`document.documentElement.dataset.preview`))
+            .catch(() => 'timeout');
+          const own = await page.evaluate<string[]>(`window.__previewErrors`).catch(() => []);
+          if (state !== 'ready' || errors.length || own.length)
+            failed.push(`${url}: ${state} ${[...errors, ...own].join(' | ')}`);
+          await close();
+        }
+      }),
+    );
     assert.deepEqual(failed, []);
   },
 );

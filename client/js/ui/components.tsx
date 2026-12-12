@@ -6,8 +6,7 @@ import { useLayoutEffect, useMemo, useRef } from 'preact/hooks';
 import type { ComponentChildren, HTMLAttributes } from 'preact';
 import { emojiImg, faceEl, gameIcon } from '../common/pixel.js';
 import { t } from '../common/i18n.js';
-import { serverNow } from '../common/ws.js';
-import { useCountdown } from './screen.js';
+import { timeColor, useEverySecond, useTimeLeft } from './time.js';
 import type { PublicProfile } from '/shared/protocol.js';
 
 /**
@@ -51,13 +50,12 @@ export function GameIcon({ id, size = 32 }: { id: string; size?: number }) {
   return <Dom node={node} />;
 }
 
-/** The colour of a countdown: cyan, yellow below half, red in the last fifth. */
-export const timeColor = (fraction: number) =>
-  fraction < 0.2 ? 'var(--red)' : fraction < 0.5 ? 'var(--yellow)' : 'var(--cyan)';
+export { timeColor };
 
 /**
  * Countdown bar that empties until `endsAt` (server time), like timerBar(). `onSecond(sec)` once
- * per remaining second (ticking sounds), `onEnd` at zero. No re-render per frame.
+ * per remaining second (ticking sounds), `onEnd` at zero. Bar and seconds change without a
+ * re-render (signals, see ./time.ts).
  */
 export function TimerBar({
   endsAt,
@@ -72,43 +70,27 @@ export function TimerBar({
   onSecond?: (sec: number) => void;
   onEnd?: () => void;
 }) {
-  const fill = useRef<HTMLDivElement>(null);
-  const text = useRef<HTMLDivElement>(null);
-  const last = useRef<number | null>(null);
-  useLayoutEffect(() => {
-    last.current = null;
-  }, [endsAt]);
-  useCountdown(endsAt, serverNow, (left, f) => {
-    const el = fill.current!;
-    el.style.width = `${f * 100}%`;
-    el.style.background = timeColor(f);
-    const sec = Math.ceil(left / 1000);
-    if (text.current) text.current.textContent = String(sec);
-    if (sec !== last.current) {
-      if (last.current !== null) onSecond?.(sec);
-      last.current = sec;
-      if (sec === 0 && endsAt) onEnd?.();
-    }
+  const left = useTimeLeft(endsAt);
+  useEverySecond(left, (sec) => {
+    onSecond?.(sec);
+    if (sec === 0) onEnd?.();
   });
   return (
     <div class={cls}>
       <div class="tbar-track">
-        <div class="tbar-fill" ref={fill} />
+        <div class="tbar-fill" style={left.bar} />
       </div>
-      {label && <div class="tbar-label" ref={text} />}
+      {label && <div class="tbar-label">{left.seconds}</div>}
     </div>
   );
 }
 
 /** The bar under an intro that fills up until `endsAt`. */
 export function IntroBar({ endsAt }: { endsAt: number }) {
-  const fill = useRef<HTMLDivElement>(null);
-  useCountdown(endsAt, serverNow, (_left, f) => {
-    fill.current!.style.width = `${100 - f * 100}%`;
-  });
+  const left = useTimeLeft(endsAt);
   return (
     <div class="intro-bar">
-      <div class="intro-bar-fill" ref={fill} />
+      <div class="intro-bar-fill" style={left.fill} />
     </div>
   );
 }
