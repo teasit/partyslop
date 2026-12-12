@@ -47,7 +47,10 @@ export const VIEW_H = H;
 
 export interface Look {
   pid: string;
+  /** the player's own colour: the pincers */
   color: string;
+  /** the team's colour: the body */
+  team: string;
 }
 
 interface CrabSprite {
@@ -206,7 +209,9 @@ export class VolleyStage {
       return;
     }
     if (this.crabs.some((c) => c.look.pid === look.pid)) return;
-    const tex = new Map(CRAB_FRAMES.map((f) => [f, Texture.from(crabCanvas(look.color, f))]));
+    const tex = new Map(
+      CRAB_FRAMES.map((f) => [f, Texture.from(crabCanvas(look.team, f, look.color))]),
+    );
     this.owned.push(...tex.values());
     const sprite = new Sprite(tex.get('walk0')!);
     sprite.anchor.set(CRAB_FX / sprite.texture.width, CRAB_FY / sprite.texture.height);

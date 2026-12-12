@@ -14,6 +14,8 @@ import {
   sideOf,
   sideRange,
   BALL_R,
+  SPIKE_POWER,
+  SPIKE_VX,
   CRAB_ACCEL,
   CRAB_GRAV,
   CRAB_R,
@@ -301,7 +303,7 @@ export class World {
       c.hitUntil = now + 180;
       if (same) return;
       const dir = c.side === 0 ? 1 : -1;
-      const spike = !c.grounded && b.vy > 80 && b.vx * dir > 150 && power > 380;
+      const spike = !c.grounded && b.vy > 60 && b.vx * dir > SPIKE_VX && power > SPIKE_POWER;
       const counted = !this.dead;
       ev.push({ e: 'touch', i, x: b.x, y: b.y, power: Math.max(power, before), spike, counted });
       if (!counted) return;
