@@ -4,7 +4,7 @@ import { signal, type Signal } from '@preact/signals';
 import { useCss, screenRouter } from '/js/common/ui.js';
 import { screen, useGameEvent, type ScreenProps } from '/js/ui/screen.js';
 import { Dom, Emoji, Face, IconText, IntroBar } from '/js/ui/components.js';
-import { useEverySecond, useTimeLeft } from '/js/ui/time.js';
+import { timeColor, useEverySecond, useTimeLeft } from '/js/ui/time.js';
 import { SongPlayer } from './song-player.js';
 import type { SongPlayerInfo, SongResult } from '/shared/games/songs.js';
 import type { GamePart } from '/shared/protocol.js';
@@ -20,6 +20,8 @@ type V<S extends View['screen']> = Extract<View, { screen: S }>;
 type Props<S extends View['screen']> = ScreenProps<V<S>, Api> & { player: SongPlayer };
 
 useCss('/games/songs/songs.css');
+
+const FULL_BAR = `width:100%;background:${timeColor(1)}`;
 
 const LABEL_COLORS = ['#ff4f9a', '#ffd23f', '#3ee0d0', '#6fdc4a', '#4a8cff', '#ff9a3c', '#b36bff'];
 
@@ -132,6 +134,11 @@ export function mount(root: HTMLElement, api: Api) {
   });
   player.onStart = () => (blocked.value = null);
   player.onBlocked = (resume) => (blocked.value = resume);
+  // the countdown on the phones starts once the clip is audible here (read-only TV views can't
+  // send – the server goes on after a while anyway)
+  player.onPlaying = () => {
+    if (current?.screen === 'listen') api.game({ a: 'playing', round: current.round });
+  };
 
   // the screens share the song player
   const router = screenRouter<View, Api, Ev>(
@@ -150,6 +157,9 @@ export function mount(root: HTMLElement, api: Api) {
       const fresh = data.key !== current?.key || data.screen !== current?.screen;
       current = data;
       if (fresh && data.screen === 'listen') audio.setExternalTrack('songQuiz');
+      // load the next clip while the intro / reveal is on
+      if (data.screen !== 'listen' && data.next)
+        player.prefetch(data.next.source, data.next.startAt);
       router.update(data);
       if (fresh) checkMuted();
     },
@@ -286,9 +296,10 @@ function Listen({ data: d, api, player }: Props<'listen'>) {
         </div>
         <div class="sq-side">
           <div class="sq-listen blink">{d.source ? t('songs.listen') : t('songs.noSource')}</div>
-          <div class="sq-num">{left.seconds}</div>
+          {/* until the clip plays (endsAt null) the countdown stands still */}
+          <div class="sq-num">{d.endsAt ? left.seconds : d.clip}</div>
           <div class="sq-bar">
-            <div class="sq-bar-fill" style={left.bar} />
+            <div class="sq-bar-fill" style={d.endsAt ? left.bar : FULL_BAR} />
           </div>
           <div class="sq-eq">
             {Array.from({ length: 18 }, (_, i) => (

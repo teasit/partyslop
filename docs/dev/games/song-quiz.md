@@ -23,14 +23,23 @@ whenever the lobby opens; the settings' `library` info field shows `ready/total`
 to host screens only.
 
 Starting the game kicks off downloads for the selected lists, so the next attempt works even if
-few songs were ready. Songs the VIP has not heard yet come first (content tracking).
+few songs were ready. Downloaded songs come first, streamed (YouTube) songs only after them; within
+both, songs the VIP has not heard yet come first (content tracking).
 
 ## Flow
 
 ```
-intro (14 s) → listen (clipTime) ─(all done)→ reveal (9 s) → listen … → finish
+intro (14 s) → listen: cue (≤ 10 s) → clip (clipTime) ─(all done)→ reveal (9 s) → listen … → finish
 ```
 
+- **Prefetch:** the next round's song is drawn when the intro / reveal starts (`queueNext()`),
+  together with its start offset, and named in that host view as `next`. The TV loads the file
+  into a hidden `<audio>`, already at the clip's start (`SongPlayer.prefetch`), so a TV on a slow
+  line far from the server still plays right away. For YouTube only the IFrame API is loaded ahead.
+- **Cue:** `listen` begins with `endsAt: null`. The phones stay on their last screen until the host
+  screen sends `{ a: 'playing', round }` (the clip is audible); then the countdown starts and the
+  phones get the answer screen. `CUE_MAX_MS` (10 s) caps the wait (autoplay blocked, YouTube ad,
+  only read-only `/tv/` views, which can't send); "Weiter" skips it.
 - Starting cards and round songs are drawn from the same deck (`draw()`), so a song never comes
   up twice in a game.
 - `startOffset()`: the song file's start, or `auto` ≈ a third into the song (usually the chorus),

@@ -29,6 +29,7 @@ function reveal(ctx: PreviewCtx, winners = false): Reveal {
     list: LIST,
     song: { key: 'x', artist: 'OutKast', title: 'Hey Ya!', year: 2003 },
     winners: winners ? [ctx.players[0].id] : [],
+    next: null,
     players: players(ctx, () => true).map((p, i) => ({
       ...p,
       cards: winners && i === 0 ? base.target : p.cards,
@@ -48,7 +49,14 @@ function reveal(ctx: PreviewCtx, winners = false): Reveal {
 export const fixtures: Fixtures<SongTypes> = {
   intro: {
     title: 'Rules (timeline mode)',
-    view: (ctx) => ({ ...base, round: 0, screen: 'intro', key: 'intro', endsAt: ctx.now + 14_000 }),
+    view: (ctx) => ({
+      ...base,
+      round: 0,
+      screen: 'intro',
+      key: 'intro',
+      endsAt: ctx.now + 14_000,
+      next: null,
+    }),
   },
   listen: {
     title: 'A song plays (no source in the preview), two have placed it',
@@ -62,6 +70,20 @@ export const fixtures: Fixtures<SongTypes> = {
       clip: 30,
       endsAt: ctx.now + 22_000,
       players: players(ctx, (i) => i < 2),
+    }),
+  },
+  cueing: {
+    title: 'The TV starts the clip: the countdown waits',
+    view: (ctx) => ({
+      ...base,
+      screen: 'listen',
+      key: 'listen-4',
+      list: LIST,
+      source: null,
+      startAt: null,
+      clip: 30,
+      endsAt: null,
+      players: players(ctx, () => false),
     }),
   },
   reveal: { title: 'Reveal: who was right', players: 3, view: (ctx) => reveal(ctx) },

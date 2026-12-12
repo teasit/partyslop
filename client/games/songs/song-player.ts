@@ -2,6 +2,9 @@
  * Plays a song clip on the host: either a downloaded file (<audio>) or a YouTube video via the
  * official IFrame API. The YouTube player is kept inside a covered box so the video title does
  * not spoil the answer. YouTube Premium works through the browser's own YouTube login.
+ *
+ * `prefetch()` loads the next file during the intro / reveal (already at the clip's start), so a
+ * TV on a slow line far from the server still starts the clip right away.
  */
 import type { SongSource } from '/shared/games/songs.js';
 
@@ -47,6 +50,43 @@ function loadYouTubeApi(): Promise<YTApi> {
   return ytReady;
 }
 
+/** A clip file in a hidden <audio>: loads, then jumps to the clip's start (`ready`). */
+interface Clip {
+  url: string;
+  startAt: number | null;
+  audio: HTMLAudioElement;
+  ready: Promise<void>;
+}
+
+function loadClip(url: string, startAt: number | null, duration: number | null): Clip {
+  const a = new Audio(url);
+  a.volume = 0;
+  a.preload = 'auto';
+  // keep the element in the document: Chrome sometimes aborts play() of detached media
+  a.hidden = true;
+  document.body.append(a);
+  const ready = new Promise<void>((resolve) => {
+    a.addEventListener(
+      'loadedmetadata',
+      () => {
+        const dur = a.duration || duration || 0;
+        a.currentTime = startAt ?? (dur > 60 ? Math.min(Math.max(dur * 0.3, 20), 75) : 0);
+        resolve();
+      },
+      { once: true },
+    );
+    a.addEventListener('error', () => resolve(), { once: true });
+  });
+  return { url, startAt, audio: a, ready };
+}
+
+function dropAudio(a: HTMLAudioElement) {
+  a.pause();
+  a.removeAttribute('src');
+  a.load();
+  a.remove();
+}
+
 export class SongPlayer {
   /** element that can host the (covered) YouTube iframe */
   box: HTMLElement;
@@ -61,6 +101,10 @@ export class SongPlayer {
   /** autoplay was blocked: retry(…) plays after a click */
   onBlocked: ((retry: () => void) => void) | null = null;
   onStart: (() => void) | null = null;
+  /** the clip is audible now */
+  onPlaying: (() => void) | null = null;
+  /** the next clip, loading in the background */
+  next: Clip | null = null;
   playing = false;
   /** counts play() calls (a newer one cancels an older one) */
   gen = 0;
@@ -69,32 +113,47 @@ export class SongPlayer {
     this.box = box;
   }
 
+  /**
+   * Starts loading a clip that play() will be asked for soon. Files load into a hidden <audio>;
+   * for YouTube only the IFrame API is fetched (the video itself can't be loaded ahead).
+   */
+  prefetch(source: SongSource | null, startAt: number | null) {
+    if (source?.type === 'youtube') void loadYouTubeApi();
+    if (source?.type !== 'file') return;
+    const n = this.next;
+    if (n && n.url === source.url && n.startAt === startAt && !n.audio.error) return;
+    if (n) dropAudio(n.audio);
+    this.next = loadClip(source.url, startAt, source.duration);
+  }
+
   async play(source: SongSource | null, startAt: number | null, duration: number | null = null) {
     this.stop(0);
     this.gen++;
     const gen = this.gen;
     this.onStart?.();
     this.box.classList.toggle('active', source?.type === 'youtube');
+    const n = this.next;
+    this.next = null;
+    const prefetched =
+      n &&
+      source?.type === 'file' &&
+      n.url === source.url &&
+      n.startAt === startAt &&
+      !n.audio.error;
+    if (n && !prefetched) dropAudio(n.audio);
     if (!source) return;
     if (source.type === 'file') {
-      const a = new Audio(source.url);
+      const clip = prefetched ? n : loadClip(source.url, startAt, duration ?? source.duration);
+      const a = clip.audio;
       this.audio = a;
       a.volume = 0;
       this.level = 0;
-      a.preload = 'auto';
-      // keep the element in the document: Chrome sometimes aborts play() of detached media
-      a.hidden = true;
-      document.body.append(a);
-      await new Promise<unknown>((res) => {
-        a.addEventListener('loadedmetadata', res, { once: true });
-        a.addEventListener('error', res, { once: true });
-      });
+      await clip.ready;
       if (this.audio !== a) return;
-      const dur = a.duration || duration || 0;
-      a.currentTime = startAt ?? (dur > 60 ? Math.min(Math.max(dur * 0.3, 20), 75) : 0);
       const playClip = () =>
         a.play().then(() => {
           this.playing = true;
+          this.onPlaying?.();
           this.fade(1, 1200);
         });
       for (let attempt = 0; attempt < 3; attempt++) {
@@ -133,7 +192,9 @@ export class SongPlayer {
           events: {
             onReady: () => resolve(p),
             onStateChange: (e) => {
-              if (e.data === YT.PlayerState.PLAYING) this.playing = true;
+              if (e.data !== YT.PlayerState.PLAYING) return;
+              this.playing = true;
+              this.onPlaying?.();
             },
           },
         });
@@ -213,10 +274,7 @@ export class SongPlayer {
     const end = () => {
       if (gen !== this.gen) return; // a new song started meanwhile
       if (a) {
-        a.pause();
-        a.removeAttribute('src');
-        a.load();
-        a.remove();
+        dropAudio(a);
         if (this.audio === a) this.audio = null;
       }
       if (yt && !this.audio) yt.pauseVideo?.();
@@ -230,6 +288,8 @@ export class SongPlayer {
 
   destroy() {
     this.stop(0);
+    if (this.next) dropAudio(this.next.audio);
+    this.next = null;
     this.yt?.destroy?.();
     this.yt = null;
   }

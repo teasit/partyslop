@@ -608,6 +608,10 @@ test('song quiz: timeline mode with local files, tokens, buying', { timeout: 90_
   assert.notEqual(first.t, 'error', JSON.stringify(first));
   const intro = first;
   assert.equal(intro.view.data.mode, 'timeline');
+  // the TV loads the first clip during the intro
+  let next = intro.view.data.next;
+  assert.equal(next?.source.type, 'file');
+  assert.equal(next.startAt, 0);
   const pi = await phones[0].ws.view('intro');
   assert.equal(pi.view.data.timeline.length, 1, 'starting card');
   host.send({ t: 'next' });
@@ -622,6 +626,25 @@ test('song quiz: timeline mode with local files, tokens, buying', { timeout: 90_
     const d = l.view.data;
     assert.equal(d.source.type, 'file');
     assert.equal(d.startAt, 0);
+    assert.deepEqual(d.source, next.source, 'the clip the TV loaded ahead');
+    // the countdown waits until the clip plays on the TV
+    assert.equal(d.endsAt, null);
+    assert.ok(
+      !phones[0].ws.msgs.some(
+        (m) => m.view?.data?.screen === 'place' && m.view.data.round === round,
+      ),
+      'phones wait for the clip',
+    );
+    // the TV reports the clip playing (stale rounds are ignored); in round 2 the host skips ahead
+    host.send({ t: 'game', a: 'playing', round: round - 1 });
+    if (round === 2) host.send({ t: 'next' });
+    else host.send({ t: 'game', a: 'playing', round });
+    const running = await host.wait(
+      (m) => m.t === 'view' && m.view?.data?.screen === 'listen' && m.view.data.endsAt,
+      3000,
+      `countdown ${round}`,
+    );
+    assert.equal(running.view.data.round, round);
     const song = byFile.get(decodeURIComponent(d.source.url.split('/').pop()));
     if (round === 1) {
       // songs only for host screens (a VIP's host login)
@@ -688,6 +711,7 @@ test('song quiz: timeline mode with local files, tokens, buying', { timeout: 90_
     );
     const res = r.view.data;
     assert.equal(res.song.year, song!.year);
+    next = res.next;
     const lia = res.players.find((p) => p.pid === phones[0].pid);
     const max = res.players.find((p) => p.pid === phones[1].pid);
     assert.equal(lia.result.correct, true);
@@ -701,6 +725,7 @@ test('song quiz: timeline mode with local files, tokens, buying', { timeout: 90_
           .sort()
           .filter((pid) => res.players.find((p) => p.pid === pid).cards >= 3),
       );
+      assert.equal(res.next, null, 'game over: nothing to load');
       break;
     }
     host.send({ t: 'next' });

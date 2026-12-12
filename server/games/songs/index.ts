@@ -2,12 +2,13 @@ import { matches } from './match.ts';
 import { RoundGame } from '../base.ts';
 import { builtinDir, gameError, freshFirst } from '../../content.ts';
 import type { MusicLibrary, Song } from '../../music.ts';
-import type { GameDef } from '../../types.ts';
+import type { GameDef, HostMsg } from '../../types.ts';
 import type { ContentReport } from '../../report.ts';
 import type { SchemaField, SettingOption } from '../../../shared/protocol.ts';
 import type {
   Named,
   SongCard,
+  SongCue,
   SongHostView,
   SongPlayerView,
   SongResult,
@@ -35,6 +36,11 @@ interface SongPlayer {
 
 const INTRO_MS = 14_000;
 const REVEAL_MS = 9_000;
+/**
+ * The countdown starts when the TV says the clip plays – at the latest after this long (autoplay
+ * blocked, YouTube ad, a slow line, no host screen …).
+ */
+export const CUE_MAX_MS = 10_000;
 const MAX_TOKENS = 5;
 const START_TOKENS = 2;
 const BUY_COST = 3;
@@ -55,6 +61,11 @@ export function yearPoints(diff: number): number {
   return 0;
 }
 
+const sameSource = (a: SongSource, b: SongSource) =>
+  a.type === 'file'
+    ? b.type === 'file' && a.url === b.url
+    : b.type === 'youtube' && a.videoId === b.videoId;
+
 const card = (s: SongCard): SongCard => ({
   key: s.key,
   artist: s.artist,
@@ -71,6 +82,11 @@ class SongQuiz extends RoundGame<SongTypes, SongSettings> {
   players = new Map<string, SongPlayer>();
   song!: DeckSong;
   source: SongSource | null = null;
+  startAt: number | null = null;
+  /** the song of the next round, drawn early so the TV can load it during the intro / reveal */
+  next: { song: DeckSong; source: SongSource | null; startAt: number | null } | null = null;
+  /** listen: the TV is starting the clip, the countdown has not begun */
+  cueing = false;
   introEndsAt = 0;
   startedAt = 0;
   endsAt = 0;
@@ -80,17 +96,25 @@ class SongQuiz extends RoundGame<SongTypes, SongSettings> {
     this.music = music;
     const lists = music.loadLists().filter((l) => s.sets.includes(l.id));
     const seen = new Set<string>();
-    const pool: DeckSong[] = [];
+    // downloaded songs first: streaming depends on the TV's line and on YouTube (ads without Premium)
+    const files: DeckSong[] = [];
+    const streams: DeckSong[] = [];
     for (const l of lists) {
       for (const song of l.songs) {
-        if (seen.has(song.key) || !music.playable(song)) continue;
+        const source = seen.has(song.key) ? null : music.playable(song);
+        if (!source) continue;
         seen.add(song.key);
-        pool.push({ ...song, listTitle: l.title, listIcon: l.icon, listCustom: l.custom });
+        (source.type === 'file' ? files : streams).push({
+          ...song,
+          listTitle: l.title,
+          listIcon: l.icon,
+          listCustom: l.custom,
+        });
       }
     }
     const players = ctx.participants().length;
     const needed = s.mode === 'timeline' ? players + 3 : 3;
-    if (pool.length < needed) {
+    if (files.length + streams.length < needed) {
       // kick off downloads for the selected lists so the next attempt works
       const missing = lists.flatMap((l) => l.songs);
       if (music.version) music.ensure(missing);
@@ -101,8 +125,8 @@ class SongQuiz extends RoundGame<SongTypes, SongSettings> {
         'not enough songs',
       );
     }
-    // songs this VIP has not heard yet first
-    this.deck = freshFirst(pool, ctx.content());
+    // within both, songs this VIP has not heard yet first
+    this.deck = [...freshFirst(files, ctx.content()), ...freshFirst(streams, ctx.content())];
   }
 
   draw(): DeckSong | null {
@@ -132,12 +156,36 @@ class SongQuiz extends RoundGame<SongTypes, SongSettings> {
     for (const pid of this.ctx.participants()) this.addPlayer(pid);
     this.phase = 'intro';
     this.introEndsAt = Date.now() + INTRO_MS;
+    this.queueNext();
     this.pushViews();
     this.after(INTRO_MS, () => this.nextRound());
   }
 
   rounds(): number {
-    return Math.min(this.s.rounds, this.round + this.deck.length);
+    return Math.min(this.s.rounds, this.round + this.deck.length + (this.next ? 1 : 0));
+  }
+
+  /** Is the game over after this round? */
+  over(): boolean {
+    return this.round >= this.s.rounds || this.winners().length > 0;
+  }
+
+  /**
+   * Draws the next round's song now (late joiners' starting cards can't take it any more): the
+   * host view of the intro / reveal names it, so the TV loads it in the background.
+   */
+  queueNext() {
+    this.next = null;
+    if (this.over()) return;
+    const song = this.draw();
+    if (!song) return;
+    const source = this.music.playable(song);
+    this.next = { song, source, startAt: this.startOffset(song, source) };
+  }
+
+  cue(): SongCue | null {
+    const n = this.next;
+    return n?.source ? { source: n.source, startAt: n.startAt } : null;
   }
 
   winners(): string[] {
@@ -148,26 +196,48 @@ class SongQuiz extends RoundGame<SongTypes, SongSettings> {
   }
 
   nextRound(): void {
-    if (this.round >= this.s.rounds || this.winners().length || !this.deck.length)
-      return this.finish();
-    this.song = this.draw()!;
+    const next = this.next;
+    if (this.over() || !next) return this.finish();
+    this.next = null;
+    this.song = next.song;
     this.round++;
     this.played.push(this.song.key);
+    // the source again: a download may have finished since
     this.source = this.music.playable(this.song);
+    this.startAt =
+      next.source && this.source && sameSource(next.source, this.source)
+        ? next.startAt
+        : this.startOffset(this.song, this.source);
     this.phase = 'listen';
-    this.startedAt = Date.now();
-    this.endsAt = this.startedAt + this.s.clipTime * 1000;
     for (const st of this.players.values())
       Object.assign(st, { answer: null, named: null, decade: null, bought: false, result: null });
+    // the TV starts the clip; the phones stay on the last screen until it plays
+    this.cueing = true;
+    this.ctx.host(this.hostView());
+    if (!this.source) return this.startClock();
+    this.after(CUE_MAX_MS, () => this.startClock());
+  }
+
+  /** The clip plays on the TV (or we waited long enough): the countdown starts. */
+  startClock() {
+    if (this.phase !== 'listen' || !this.cueing) return;
+    this.cueing = false;
+    this.startedAt = Date.now();
+    this.endsAt = this.startedAt + this.s.clipTime * 1000;
     this.pushViews();
     this.after(this.s.clipTime * 1000 + 300, () => this.reveal());
   }
 
-  startOffset(): number | null {
-    const s = this.song;
+  override onHost(msg: HostMsg<SongTypes>) {
+    if (msg.a === 'playing') {
+      if (Number(msg.round) === this.round) this.startClock();
+    } else super.onHost(msg);
+  }
+
+  startOffset(s: Song, source: SongSource | null): number | null {
     if (s.start != null) return s.start;
     if (this.s.startAt === 'start') return 0;
-    const dur = this.source?.duration;
+    const dur = source?.duration;
     if (this.s.startAt === 'random' && dur)
       return Math.floor(15 + Math.random() * Math.max(0, dur - this.s.clipTime - 30));
     // auto: roughly a third into the song – usually the chorus is there
@@ -183,7 +253,7 @@ class SongQuiz extends RoundGame<SongTypes, SongSettings> {
 
   onPlayer(pid: string, msg: SongTypes['playerMsg']) {
     const st = this.players.get(pid);
-    if (!st || this.phase !== 'listen') return;
+    if (!st || this.phase !== 'listen' || this.cueing) return;
     if (msg.a === 'place' && this.s.mode === 'timeline' && st.answer == null) {
       const slot = Math.floor(Number(msg.slot));
       if (!(slot >= 0 && slot <= st.timeline.length)) return;
@@ -281,6 +351,7 @@ class SongQuiz extends RoundGame<SongTypes, SongSettings> {
       }
       st.result = r;
     }
+    this.queueNext();
     this.pushViews();
     this.after(REVEAL_MS + (this.winners().length ? 2000 : 0), () => this.nextRound());
     // only at the reveal – while the clip plays everybody listens
@@ -360,7 +431,7 @@ class SongQuiz extends RoundGame<SongTypes, SongSettings> {
   }
 
   onLeave() {
-    if (this.phase === 'listen') this.checkAllDone();
+    if (this.phase === 'listen' && !this.cueing) this.checkAllDone();
   }
 
   // ------------------------------------------------------------------ views
@@ -378,7 +449,13 @@ class SongQuiz extends RoundGame<SongTypes, SongSettings> {
       target: this.s.target,
     };
     if (this.phase === 'intro')
-      return { ...base, screen: 'intro', key: 'intro', endsAt: this.introEndsAt };
+      return {
+        ...base,
+        screen: 'intro',
+        key: 'intro',
+        endsAt: this.introEndsAt,
+        next: this.cue(),
+      };
     const players = [...this.players].map(([pid, st]) => ({
       pid,
       cards: st.timeline.length,
@@ -400,12 +477,18 @@ class SongQuiz extends RoundGame<SongTypes, SongSettings> {
         ...shared,
         screen: 'listen',
         source: this.source,
-        startAt: this.startOffset(),
+        startAt: this.startAt,
         clip: this.s.clipTime,
-        endsAt: this.endsAt,
+        endsAt: this.cueing ? null : this.endsAt,
       };
     }
-    return { ...shared, screen: 'reveal', song: card(this.song), winners: this.winners() };
+    return {
+      ...shared,
+      screen: 'reveal',
+      song: card(this.song),
+      winners: this.winners(),
+      next: this.cue(),
+    };
   }
 
   playerView(pid: string): SongPlayerView {
@@ -429,6 +512,8 @@ class SongQuiz extends RoundGame<SongTypes, SongSettings> {
       target: this.s.target,
       mode: this.s.mode,
     };
+    // a late joiner while the TV starts the clip
+    if (this.phase === 'listen' && this.cueing) return { screen: 'wait', key: 'wait' };
     if (this.phase === 'listen') {
       return {
         ...base,
