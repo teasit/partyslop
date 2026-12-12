@@ -47,6 +47,8 @@ export interface TimeLeft {
   seconds: ReadonlySignal<number>;
   /** the style of a bar that empties: width and colour (see timeColor) */
   bar: ReadonlySignal<string>;
+  /** the style of a bar that empties, its width only (the colour from CSS) */
+  width: ReadonlySignal<string>;
   /** the style of a bar that fills up until the end */
   fill: ReadonlySignal<string>;
 }
@@ -67,6 +69,7 @@ export function timeLeft(endsAt: number | null | undefined): TimeLeft {
     fraction,
     seconds: computed(() => Math.ceil(ms.value / 1000)),
     bar: computed(() => `width:${fraction.value * 100}%;background:${timeColor(fraction.value)}`),
+    width: computed(() => `width:${fraction.value * 100}%`),
     fill: computed(() => `width:${100 - fraction.value * 100}%`),
   };
 }
