@@ -15,6 +15,7 @@ import type {
   SongSource,
   SongTypes,
 } from '../../../shared/games/songs.ts';
+import { songsBot } from './bot.ts';
 
 type DeckSong = Song & { listTitle: string; listIcon: string; listCustom: boolean };
 
@@ -454,6 +455,7 @@ class SongQuiz extends RoundGame<SongTypes, SongSettings> {
 
 const songs: GameDef<SongSettings, SongTypes> = {
   id: 'songs',
+  bot: songsBot,
   order: 30,
   moderator: {
     talk: 0.4,

@@ -3,6 +3,7 @@ import { loadSets } from '../quiz/questions.ts';
 import { builtinDir, setsField } from '../../content.ts';
 import type { GameDef } from '../../types.ts';
 import type { QuizTypes } from '../../../shared/games/quiz.ts';
+import { quizBot } from '../quiz/bot.ts';
 
 const BUILTIN_DIR = builtinDir('preisfieber');
 
@@ -19,6 +20,7 @@ const VARIANT: QuizVariant = {
 
 const price: GameDef<QuizSettings, QuizTypes> = {
   id: 'price',
+  bot: quizBot,
   order: 60,
   demo: { rounds: 3, answerTime: 10 },
   moderator: {

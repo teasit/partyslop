@@ -35,6 +35,7 @@ import {
 } from '../../../shared/games/rap.ts';
 import type { GameDef, HostMsg } from '../../types.ts';
 import type { ContentReport } from '../../report.ts';
+import { rapBot } from './bot.ts';
 
 const BUILTIN_DIR = builtinDir('reimschlacht');
 const INTRO_MS = 16_000;
@@ -892,6 +893,7 @@ class Rap extends RoundGame<RapTypes, RapSettings> {
 
 const rap: GameDef<RapSettings, RapTypes> = {
   id: 'rap',
+  bot: rapBot,
   order: 180,
   demo: { rounds: 1, wordTime: 20, writeTime: 45, voteTime: 10, voice: false },
   moderator: {

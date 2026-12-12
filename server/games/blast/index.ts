@@ -29,6 +29,7 @@ import {
 import type { GameDef } from '../../types.ts';
 import type { Team } from '../../../shared/protocol.ts';
 import { RealtimeLoop } from '../../kit/loop.ts';
+import { blastBot } from './bot.ts';
 
 const INTRO_MS = 15_000;
 /** after the last arena is decided, before the break */
@@ -580,6 +581,7 @@ class Blast extends RoundGame<BlastTypes, BlastSettings> {
 
 const blast: GameDef<BlastSettings, BlastTypes> = {
   id: 'blast',
+  bot: blastBot,
   order: 190,
   demo: {
     rounds: 2,

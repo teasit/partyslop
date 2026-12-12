@@ -11,6 +11,7 @@ import type {
   PlayerScore,
   TeamScore,
 } from '../../../shared/games/memory.ts';
+import { memoryBot } from './bot.ts';
 
 const INTRO_MS = 12_000;
 /** how long a missed pair stays face up */
@@ -387,6 +388,7 @@ class Memory extends RoundGame<MemoryTypes, MemorySettings> {
 
 const memory: GameDef<MemorySettings, MemoryTypes> = {
   id: 'memory',
+  bot: memoryBot,
   order: 140,
   demo: { pairs: 8, turnTime: 15 },
   moderator: {

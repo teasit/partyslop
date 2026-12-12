@@ -4,8 +4,10 @@
  * bomb will reach – runs to the nearest safe tile when it stands in danger, and only drops a bomb
  * next to a crate or an opponent when it still finds a way out afterwards.
  */
+import type { BotKit, GameBot } from '../../types.ts';
 import {
   cross,
+  decodeTiles,
   walkable,
   BTN_A,
   CRATE,
@@ -18,6 +20,8 @@ import {
   type FlameRow,
   type FlameStop,
   type PlayerRow,
+  type BlastPlayerEvent,
+  type BlastPlayerView,
 } from '../../../shared/games/blast.ts';
 
 export interface BotState {
@@ -174,4 +178,64 @@ function shuffled<T>(a: T[], rnd: () => number): T[] {
     [out[i], out[j]] = [out[j], out[i]];
   }
   return out;
+}
+
+/**
+ * The bot player: keeps the arena from the view and the ticks (tiles, players, bombs, flames) and
+ * asks botPad for its stick and buttons ten times a second – at a fixed pace, the arena doesn't
+ * wait (not scaled by the bot's speed).
+ */
+export function blastBot(kit: BotKit): GameBot {
+  let running = false;
+  let key = '';
+  let me = -1;
+  let state: BotState | null = null;
+  let b = 0;
+  return {
+    view(d: BlastPlayerView) {
+      if (d.screen !== 'play') {
+        state = null;
+        return;
+      }
+      if (d.key !== key || !state) {
+        key = d.key;
+        state = {
+          w: d.w,
+          h: d.h,
+          tiles: decodeTiles(d.tiles),
+          order: d.order,
+          rows: [],
+          bombs: [],
+          flames: [],
+        };
+      }
+      me = d.order.indexOf(d.me);
+      if (running) return;
+      running = true;
+      kit.every(
+        () => {
+          if (kit.stopped() || !state) {
+            running = false;
+            if (!kit.stopped()) kit.send({ a: 'pad', x: 0, y: 0, p: 0, b: 0 });
+            return false;
+          }
+          const pad = botPad(state, me);
+          // a button is a press: down now, up with the next message
+          b = b ? 0 : pad.b;
+          kit.send({ a: 'pad', x: pad.x, y: pad.y, p: 0, b });
+          return true;
+        },
+        100,
+        { realtime: true },
+      );
+    },
+    event(e: BlastPlayerEvent) {
+      if (e.e !== 'tick' || !state) return;
+      if (e.full) state.tiles = decodeTiles(e.full);
+      else for (const [i, c] of e.d) (state.tiles as Uint8Array)[i] = c;
+      state.rows = e.p;
+      state.bombs = e.b;
+      state.flames = e.f;
+    },
+  };
 }

@@ -46,6 +46,7 @@ import type { GameDef } from '../../types.ts';
 import type { SchemaField } from '../../../shared/protocol.ts';
 import { RealtimeLoop } from '../../kit/loop.ts';
 import { History, lerp, lerpDeg } from '../../kit/history.ts';
+import { snapshotBot } from './bot.ts';
 
 /** lag compensation: a photo looks back at most this far (ms) */
 const REWIND_MS = 250;
@@ -692,6 +693,7 @@ class Snapshot extends RoundGame<SnapTypes, SnapSettings> {
 
 const snapshot: GameDef<SnapSettings, SnapTypes> = {
   id: 'snapshot',
+  bot: snapshotBot,
   order: 160,
   demo: {
     duration: 45,

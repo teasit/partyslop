@@ -18,6 +18,7 @@ import type { Config } from '../../config.ts';
 import type { GameDef } from '../../types.ts';
 import type { ContentReport } from '../../report.ts';
 import type { GeoSettings, GeoTypes, MapInfo, RegionId, XY } from '../../../shared/games/geo.ts';
+import { geoBot } from './bot.ts';
 
 export interface Place {
   name: string;
@@ -330,6 +331,7 @@ class Geo extends RoundGame<GeoTypes, GeoSettings> {
 
 const geo: GameDef<GeoSettings, GeoTypes> = {
   id: 'geo',
+  bot: geoBot,
   order: 90,
   demo: { rounds: 3, guessTime: 10, mode: 'name' },
   moderator: {

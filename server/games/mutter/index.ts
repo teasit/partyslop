@@ -41,6 +41,7 @@ import {
   seedPairs,
   stageBestOf,
 } from './rules.ts';
+import { mutterBot } from './bot.ts';
 
 const BUILTIN_DIR = builtinDir('deinemutter');
 const INTRO_MS = 16_000;
@@ -990,6 +991,7 @@ export function mutterSchema(deps: Pick<Deps, 'moderator' | 'i18n' | 'config'>):
 
 const mutter: GameDef<MutterSettings, MutterTypes> = {
   id: 'mutter',
+  bot: mutterBot,
   beta: true,
   // right after Pointen Duell
   order: 115,

@@ -5,6 +5,7 @@ import type { Config } from '../../config.ts';
 import type { GameDef } from '../../types.ts';
 import type { ContentReport } from '../../report.ts';
 import type { QuizHostView, QuizPlayerView, QuizTypes } from '../../../shared/games/quiz.ts';
+import { quizBot } from './bot.ts';
 
 export interface QuizSettings {
   rounds: number;
@@ -462,6 +463,7 @@ export class Quiz extends RoundGame<QuizTypes, QuizSettings> {
 
 const quiz: GameDef<QuizSettings, QuizTypes> = {
   id: 'quiz',
+  bot: quizBot,
   order: 10,
   demo: { rounds: 3, answerTime: 10 },
   moderator: {
