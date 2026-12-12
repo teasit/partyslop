@@ -1,5 +1,18 @@
 # Changelog
 
+## [0.9.0](https://github.com/teasit/partyslop/compare/v0.8.0...v0.9.0) (2026-12-12)
+
+
+### ⚠ BREAKING CHANGES
+
+* **songs:** YTDLP_COOKIES and the /config mount are gone. If your cookies live in /config/youtube-cookies.txt, upload that file once on the admin page (Song Quiz – YouTube cookies), then remove the mount.
+
+### Features
+
+* **game:** make "Mühle" and "Deine Mutter Battle" released ([e479fcf](https://github.com/teasit/partyslop/commit/e479fcf3ecf0defdef260d62cef5f4f37de03dc5))
+* **music:** techno for the action games, skip tracks on the TV ([#79](https://github.com/teasit/partyslop/issues/79)) ([5addb9d](https://github.com/teasit/partyslop/commit/5addb9dbb939d91fd16d0f7875bc996549c2f635))
+* **songs:** YouTube cookies only via the admin page, drop the /config mount ([2ab0384](https://github.com/teasit/partyslop/commit/2ab0384e508a936b35f7103468fdd3549b390add))
+
 ## [0.8.0](https://github.com/teasit/partyslop/compare/v0.7.0...v0.8.0) (2026-12-12)
 
 
