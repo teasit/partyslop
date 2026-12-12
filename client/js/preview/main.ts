@@ -42,7 +42,7 @@ import type { RoomPlayer } from '/shared/protocol.js';
  *   /preview.html?game=poker&fixture=bet&players=8   one TV screen
  *   /preview.html?game=poker&phone=bet               one phone screen (header, emote bar and all)
  *   …&seed=3                                         other fake players (outfits)
- *   …&still                                          frozen clock, no CSS animations, fixed
+ *   …&still                                          clock stands still, no CSS animations, fixed
  *                                                    randomness: the same pixels on every load
  *
  * Fixtures: client/games/<id>/fixtures.ts (see ./fixture.ts). When the screen is ready,
@@ -54,10 +54,9 @@ const q = new URLSearchParams(location.search);
 
 // &still: what changes from load to load stands still (for comparing screenshots)
 if (q.has('still')) {
+  // the clock stands still: countdowns stay full, animated items show their first frame
   const t0 = Date.UTC(2026, 0, 1, 12);
-  const start = performance.now();
-  // the clock starts at a fixed time and runs on – timers and tweens still end
-  Date.now = () => t0 + Math.floor(performance.now() - start);
+  Date.now = () => t0;
   let seed = 7;
   Math.random = () => {
     seed = (seed + 0x6d2b79f5) >>> 0;

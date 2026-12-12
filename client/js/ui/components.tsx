@@ -2,10 +2,24 @@
  * Shared Preact components for game screens (see ./screen.tsx). They render the same markup and
  * CSS classes as the DOM helpers in ../common/ui.ts, so they look the same and can be mixed.
  */
-import { useLayoutEffect, useMemo, useRef } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren, HTMLAttributes } from 'preact';
-import { emojiImg, faceEl, gameIcon } from '../common/pixel.js';
-import { t } from '../common/i18n.js';
+import {
+  avatarEl,
+  faceEl,
+  gameIcon,
+  pixelEmoji,
+  uiIconUrl,
+  type AvatarOptions,
+  type Look,
+} from '../common/pixel.js';
+import type { Pose } from '/shared/items.js';
+import { splitIcons, uiIconFor } from '/shared/ui-icons.js';
+import { points, t } from '../common/i18n.js';
+import { audio } from '../common/audio.js';
+import { landscapeHint } from '../common/landscape.js';
+import type { BaseApi } from '../common/api.js';
+import type { Standing } from '/shared/games/common.js';
 import { timeColor, useEverySecond, useTimeLeft } from './time.js';
 import type { PublicProfile } from '/shared/protocol.js';
 
@@ -24,24 +38,78 @@ export function Dom({
   return <span ref={ref} style={{ display: 'contents' }} {...props} />;
 }
 
+/**
+ * An imperative widget (number pad, text entry, drawing pad …) made once for the component's
+ * life – show its element with <Dom node={w.el} />; `destroy(w)` when the component goes.
+ */
+export function useWidget<T>(make: () => T, destroy?: (w: T) => void): T {
+  const w = useMemo(make, []);
+  const end = useRef(destroy);
+  end.current = destroy;
+  useEffect(() => () => end.current?.(w), [w]);
+  return w;
+}
+
 /** A player's pixel face (re-drawn when the player's look changes). */
 export function Face({
   p,
   size = 40,
   cls = '',
+  pose = 'idle',
 }: {
-  p: PublicProfile;
+  p: Look;
   size?: number;
   cls?: string;
+  pose?: Pose;
 }) {
-  const node = useMemo(() => faceEl(p, size, cls), [p, size, cls]);
+  const node = useMemo(() => faceEl(p, size, cls, pose), [p, size, cls, pose]);
   return <Dom node={node} />;
 }
 
-/** An emoji of the interface as its pixel-art icon. */
-export function Emoji({ e, size = 32, cls = '' }: { e: string; size?: number; cls?: string }) {
-  const node = useMemo(() => emojiImg(e, size, cls), [e, size, cls]);
+/** A player's full pixel avatar, like avatarEl() (re-drawn when the look or an option changes). */
+export function Avatar({ p, ...opts }: { p: Look } & AvatarOptions) {
+  const key = JSON.stringify(opts);
+  const node = useMemo(() => avatarEl(p, opts), [p, key]);
   return <Dom node={node} />;
+}
+
+/**
+ * An emoji of the interface as its pixel-art icon, like emojiImg() – `raw`: always the emoji
+ * itself, never a UI icon (content: emotes, memory cards), like rawEmojiImg().
+ */
+export function Emoji({
+  e,
+  size = 32,
+  cls = '',
+  raw = false,
+}: {
+  e: string;
+  size?: number;
+  cls?: string;
+  raw?: boolean;
+}) {
+  const icon = raw ? null : uiIconFor(e);
+  return (
+    <img
+      class={`px emoji${icon ? ' ui-icon' : ''}${cls ? ` ${cls}` : ''}`}
+      src={icon ? uiIconUrl(icon) : pixelEmoji(e)}
+      alt={e}
+      width={size}
+      height={size}
+      draggable={false}
+    />
+  );
+}
+
+/** Text whose UI-icon emoji become inline icons, like iconText(). */
+export function IconText({ text }: { text: string }) {
+  return (
+    <>
+      {splitIcons(String(text)).map((p) =>
+        typeof p === 'string' ? p : <Emoji e={p.emoji} size={16} cls="inline" />,
+      )}
+    </>
+  );
 }
 
 /** A game's icon. */
@@ -111,20 +179,29 @@ export function Rules({ title, rules }: { title: ComponentChildren; rules: Compo
   );
 }
 
-/** TV intro like hostIntro(): logo, tagline, rules, info chip, progress bar. */
+/** TV intro like hostIntro(): logo, tagline, rules, info chip, progress bar – and its music. */
 export function HostIntro({
   game,
   logo,
   rules,
   info,
   endsAt,
+  music = 'thinking',
+  children,
 }: {
   game: string;
   logo?: ComponentChildren;
   rules: ComponentChildren[];
   info?: ComponentChildren;
   endsAt: number;
+  /** null: no music of its own */
+  music?: string | null;
+  /** more at the end (a teams bar …) */
+  children?: ComponentChildren;
 }) {
+  useEffect(() => {
+    if (music) audio.playMusic(music);
+  }, []);
   return (
     <div class="intro center-screen g-intro">
       <div class="g-logo">
@@ -135,6 +212,7 @@ export function HostIntro({
       <Rules title={t('common.howTo')} rules={rules} />
       {info && <div class="chip info">{info}</div>}
       <IntroBar endsAt={endsAt} />
+      {children}
     </div>
   );
 }
@@ -175,5 +253,187 @@ export function DoneFaces({
         </div>
       ))}
     </div>
+  );
+}
+
+/**
+ * Phone intro like playerIntro(): the game's icon, "get ready" and the rules. `landscape`: the
+ * play screens of this game are landscape only – the intro tells the players beforehand.
+ */
+export function PlayerIntro({
+  game,
+  rules,
+  title = t('common.getReady'),
+  landscape = false,
+  before,
+  children,
+}: {
+  game: string;
+  rules: ComponentChildren[];
+  title?: ComponentChildren;
+  landscape?: boolean;
+  /** above the icon (a team chip …) */
+  before?: ComponentChildren;
+  /** more at the end */
+  children?: ComponentChildren;
+}) {
+  const hint = useMemo(() => (landscape ? landscapeHint() : null), [landscape]);
+  return (
+    <div class="p-center g-pintro">
+      {before}
+      <GameIcon id={game} size={80} />
+      <div class="qp-big">{title}</div>
+      <div class="panel">
+        <ol class="qp-rules">
+          {rules.map((r) => (
+            <li>{r}</li>
+          ))}
+        </ol>
+      </div>
+      <div class="muted">{t('common.watchScreen')}</div>
+      {hint && <Dom node={hint} />}
+      {children}
+    </div>
+  );
+}
+
+/** TV standings with bars that grow one after the other, like standingsBoard(). */
+export function Standings({
+  api,
+  standings,
+  title = t('common.standings'),
+  label = (s: number) => points(s),
+}: {
+  api: Pick<BaseApi, 'player'>;
+  standings: (Standing & { delta?: number })[];
+  title?: ComponentChildren;
+  label?: (score: number) => string;
+}) {
+  const max = Math.max(1, ...standings.map((s) => s.score));
+  const compact = standings.length > 8;
+  return (
+    <div class="g-standings-wrap">
+      <h2 class="g-standings-title">{title}</h2>
+      <div class={standings.length > 12 ? 'g-standings cols2' : 'g-standings'}>
+        {standings.map((s, i) => (
+          <StandRow
+            key={s.pid}
+            api={api}
+            s={s}
+            i={i}
+            compact={compact}
+            width={(Math.max(0, s.score) / max) * 100}
+            label={label}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+function StandRow({
+  api,
+  s,
+  i,
+  compact,
+  width,
+  label,
+}: {
+  api: Pick<BaseApi, 'player'>;
+  s: Standing & { delta?: number };
+  i: number;
+  compact: boolean;
+  width: number;
+  label: (score: number) => string;
+}) {
+  const p = api.player(s.pid);
+  // the bar grows in after the row slid in
+  const [grown, setGrown] = useState(false);
+  useEffect(() => {
+    const h = setTimeout(() => setGrown(true), 200 + i * 80);
+    return () => clearTimeout(h);
+  }, []);
+  return (
+    <div
+      class={compact ? 'g-stand-row slide-up compact' : 'g-stand-row slide-up'}
+      style={{ animationDelay: `${i * 0.08}s` }}
+    >
+      <div class="place">{s.rank}.</div>
+      <Face p={p} size={compact ? 28 : 40} />
+      <div class="sname">{p.name}</div>
+      <div class="bar">
+        <div class="bar-fill" style={{ width: `${grown ? width : 0}%`, background: p.color }} />
+      </div>
+      <div class="sc">{label(s.score)}</div>
+      <div class="delta">{s.delta ? `+${s.delta}` : ''}</div>
+    </div>
+  );
+}
+
+/** Team scoreboard for team games, like teamsBar(). */
+export function TeamsBar({
+  api,
+  teams,
+  active = null,
+  faces = true,
+}: {
+  api: Pick<BaseApi, 'player'>;
+  teams: { id: number; name: string; color: string; members: string[]; score: number }[];
+  active?: number | null;
+  faces?: boolean;
+}) {
+  return (
+    <div class="g-teams">
+      {teams.map((tm) => (
+        <div
+          key={tm.id}
+          class={tm.id === active ? 'g-team active' : 'g-team'}
+          style={{ '--team': tm.color }}
+        >
+          <div>
+            <div class="tname">{tm.name}</div>
+            {faces && (
+              <div class="row">
+                {tm.members.map((pid) => (
+                  <Face key={pid} p={api.player(pid)} size={22} />
+                ))}
+              </div>
+            )}
+          </div>
+          <div class="tscore">{tm.score}</div>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+/** A button that asks "Sicher?" before doing something destructive, like confirmBtn(). */
+export function ConfirmButton({
+  cls,
+  label,
+  onConfirm,
+}: {
+  /** classes, space-separated ("btn red small") */
+  cls: string;
+  label: ComponentChildren;
+  onConfirm: () => void;
+}) {
+  const [sure, setSure] = useState(false);
+  useEffect(() => {
+    if (!sure) return;
+    const h = setTimeout(() => setSure(false), 3000);
+    return () => clearTimeout(h);
+  }, [sure]);
+  return (
+    <button
+      class={cls}
+      data-sure={sure ? '1' : undefined}
+      onClick={() => {
+        if (sure) onConfirm();
+        setSure(!sure);
+      }}
+    >
+      {sure ? t('common.sure') : label}
+    </button>
   );
 }
