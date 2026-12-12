@@ -1,0 +1,105 @@
+{
+  "name": "Kanu-Cup",
+  "tagline": "Paddelt im Takt – und trefft das enge Tor!",
+  "settings": {
+    "races": "Rennen",
+    "length": "Streckenlänge",
+    "timeLimit": "Zeitlimit pro Rennen",
+    "how": "Jedes Handy ist ein Paddel: quer vor die Brust halten, zum Paddeln nach links oder rechts kippen. Ein Schlag links dreht das Boot nach rechts – abwechseln fährt geradeaus. Die Teams legt ihr in der Lobby fest: ein Team = ein Boot (bis zu 8 Leute, auch allein)."
+  },
+  "noHttps": "Bewegungssensoren gibt es auf vielen Handys nur über HTTPS. Ohne HTTPS paddeln diese Spieler mit zwei Tasten.",
+  "intro": {
+    "rule1": "Jedes Team sitzt in einem Kanu – jedes Handy ist ein Paddel.",
+    "rule2": "Halte dein Handy quer vor die Brust wie den Schaft eines Paddels. Kipp es nach links oder rechts für einen Paddelschlag.",
+    "rule3": "Ein Schlag links dreht das Boot nach rechts und umgekehrt. Allein musst du abwechseln – im Team müsst ihr euch absprechen!",
+    "rule4": "Bleibt in eurer Bahn zwischen den Bojen. Am Ende sperrt ein Baumstamm den Fluss: Nur durch das enge Tor (3 m) kommt ihr ins Ziel.",
+    "rule5": "Je schneller ihr durchs Tor seid, desto mehr Punkte bekommt euer Team.",
+    "info": "{n} Rennen · {m} m"
+  },
+  "calib": {
+    "title": "Paddel einstellen",
+    "mid": "Handy quer vor die Brust halten – still halten",
+    "left": "Paddelschlag links: Handy nach links kippen und halten",
+    "right": "Paddelschlag rechts: Handy nach rechts kippen und halten",
+    "hint": "Jeder stellt sein Handy ein. Ohne Bewegungssensoren paddelt man mit zwei Tasten (🔘)."
+  },
+  "race": {
+    "n": "Rennen {n}/{total}",
+    "go": "LOS!",
+    "togo": "{n} m",
+    "speed": "{n} km/h",
+    "boom": "BONK! Daneben!",
+    "finished": "{place}. Platz – {time}",
+    "finishedSolo": "Im Ziel – {time}",
+    "overview": "Die Strecke"
+  },
+  "result": {
+    "title": "Rennen {n} von {total}",
+    "final": "Das letzte Rennen",
+    "short": "{n} m vor dem Tor",
+    "boom": "{n}× Baumstamm",
+    "buoys": "{n}× Boje"
+  },
+  "label": "{n} Punkte",
+  "player": {
+    "rule1": "Dein Handy ist dein Paddel.",
+    "rule2": "Gleich stellst du es ein: quer vor der Brust, dann links und rechts kippen.",
+    "rule3": "Schlag links → das Boot dreht nach rechts. Abwechseln fährt geradeaus.",
+    "useButtons": "Mit Tasten paddeln",
+    "calib": {
+      "midTitle": "Ausgangshaltung",
+      "mid": "Halte das Handy quer vor die Brust – wie den Schaft eines Paddels – und halte still.",
+      "leftTitle": "Schlag links",
+      "left": "Kipp das Handy nach links, als würdest du links ins Wasser stechen, und halte still.",
+      "rightTitle": "Schlag rechts",
+      "right": "Jetzt nach rechts kippen und still halten.",
+      "further": "Noch weiter kippen!"
+    },
+    "allowText": "Für das Paddel braucht das Spiel die Bewegungssensoren deines Handys.",
+    "allow": "Sensoren erlauben",
+    "noSensors": "Dein Gerät liefert keine Bewegungsdaten – du paddelst mit zwei Tasten (am Computer: A/D oder ←/→).",
+    "denied": "Ohne Erlaubnis gibt es keine Sensoren – du paddelst mit zwei Tasten.",
+    "insecure": "Bewegungssensoren gibt es nur über HTTPS – du paddelst mit zwei Tasten.",
+    "ready": "Bereit!",
+    "readyMotion": "Kipp das Handy nach links und rechts zum Paddeln.",
+    "readyButtons": "Du paddelst mit den Tasten links und rechts.",
+    "again": "Neu einstellen",
+    "left": "Links",
+    "right": "Rechts",
+    "strokes": "Schläge:",
+    "go": "LOS!",
+    "through": "Im Ziel! {time}",
+    "togo": "{n} m",
+    "place": "{n}.",
+    "speed": "{n} km/h",
+    "steerRight": "Ziel liegt rechts → links paddeln",
+    "steerLeft": "Ziel liegt links → rechts paddeln",
+    "straight": "Geradeaus – abwechseln!",
+    "gate": "Das Tor! Genau zielen!",
+    "boom": "BONK! Neben das Tor!",
+    "short": "{n} m vor dem Tor",
+    "boomHits": "{n}× gegen den Baumstamm",
+    "nextRace": "Gleich geht’s weiter – schau auf den Fernseher.",
+    "lastRace": "Das war das letzte Rennen!"
+  },
+  "stats": {
+    "played": "Kanu-Cup gespielt",
+    "won": "Kanu-Cup gewonnen",
+    "strokes": "Paddelschläge",
+    "gates": "Durchs Tor"
+  },
+  "ach": {
+    "solo": {
+      "name": "Einzelkämpfer",
+      "desc": "Allein im Boot ein Rennen gegen ein Team gewonnen."
+    },
+    "clean": {
+      "name": "Saubere Linie",
+      "desc": "Durchs Tor, ohne eine Boje oder den Baumstamm zu berühren."
+    },
+    "bonk": {
+      "name": "Holzkopf",
+      "desc": "Fünfmal in einem Rennen gegen den Baumstamm gefahren."
+    }
+  }
+}
