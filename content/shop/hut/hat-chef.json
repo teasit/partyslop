@@ -1,0 +1,9 @@
+{
+  "name": {
+    "de": "Kochmütze",
+    "en": "Chef's hat"
+  },
+  "order": 70,
+  "sink": 6,
+  "bevel": true
+}

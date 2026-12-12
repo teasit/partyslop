@@ -1,0 +1,12 @@
+{
+  "name": {
+    "de": "Dramatisch wehender Umhang",
+    "en": "Dramatically billowing cape"
+  },
+  "tier": "rare",
+  "order": 1250,
+  "y": -2,
+  "frames": 4,
+  "frameMs": 150,
+  "bevel": true
+}

@@ -1,0 +1,10 @@
+{
+  "name": {
+    "de": "Sonnenbrille",
+    "en": "Sunglasses"
+  },
+  "order": 110,
+  "y": 14,
+  "back": false,
+  "bevel": true
+}

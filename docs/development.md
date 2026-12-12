@@ -176,6 +176,7 @@ server/            Node.js server (no framework): HTTP, WebSockets (ws), JSON st
   cards.ts         decks, hands and cheat tracking for card games
   geo.ts           pixel maps (Natural Earth) and distances for Kartenraten
   wikiimg.ts       cached Wikipedia pictures (faces, photos)
+  items.ts         the item catalog: built-in (content/shop/) and own items, pictures → cache
   botbrain.ts      bot players (scripts/bots.ts, demo mode): every game brings its own (GameDef.bot)
   discord/         optional Discord bot, see docs/discord-bot.md
   moderator/       optional AI moderator, see docs/ai-moderator.md
@@ -187,8 +188,8 @@ server/            Node.js server (no framework): HTTP, WebSockets (ws), JSON st
 shared/            code and types for server and browser
   protocol.ts      every websocket message, view and profile (types only)
   games/<id>.ts    the views, events and messages of each game (+ small rule helpers the phone shares)
-  items.ts         shop items and avatar constants
-  itemfiles.ts     own items as files (the JSON next to a PNG), built-in art → RGBA
+  items.ts         shop item types, slots, prices and avatar constants
+  itemfiles.ts     the item JSON (name, price, placement …): what is valid
   draw-core.ts     drawing operations (Kritzeln)
 client/            browser code (bundled to dist/web/assets; imports use the URLs /js/…, /games/…)
   js/common/       pixel renderer (avatars, crown, emoji), chiptune engine, websocket, i18n,
@@ -204,13 +205,13 @@ client/            browser code (bundled to dist/web/assets; imports use the URL
 public/            static files: HTML, CSS (incl. games/<id>/*.css), images
 types/             declarations for the untyped bits of packages (qrcode)
 content/<lang>/    built-in content per language: questions/, songs/, figures/ and one folder per game
+content/shop/      the built-in shop items: <id>.png (+ .back.png, .pattern.png) + <id>.json per item
 mounts/            examples of every share (also the local defaults, see above)
 i18n/              core translations
 test/              node:test unit + e2e tests
 scripts/           bots.ts (simulated players), dev.ts (npm run dev), shoot.ts/.sh (TV screenshots),
                    check-content.ts (content checks), avatars.ts (contact sheet of avatars wearing items),
-                   build-web.ts (bundles), test.ts + test-impact.ts (test runner, docs/dev/testing.md),
-                   export-items.ts (built-in items as PNG + JSON templates)
+                   build-web.ts (bundles), test.ts + test-impact.ts (test runner, docs/dev/testing.md)
 docs/              this documentation
 ```
 

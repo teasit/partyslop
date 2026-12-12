@@ -1,0 +1,9 @@
+{
+  "name": {
+    "de": "Punk-Stacheln",
+    "en": "Punk spikes"
+  },
+  "order": 280,
+  "sink": 18,
+  "bevel": true
+}

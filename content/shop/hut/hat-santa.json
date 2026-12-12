@@ -1,0 +1,9 @@
+{
+  "name": {
+    "de": "Weihnachtsmütze",
+    "en": "Santa hat"
+  },
+  "order": 100,
+  "sink": 6,
+  "bevel": true
+}

@@ -1,0 +1,9 @@
+{
+  "name": {
+    "de": "Ich-will-den-Chef-sprechen-Bob",
+    "en": "Let-me-speak-to-the-manager bob"
+  },
+  "order": 630,
+  "sink": 36,
+  "bevel": true
+}

@@ -1,0 +1,12 @@
+{
+  "name": {
+    "de": "Boxhandschuhe",
+    "en": "Boxing gloves"
+  },
+  "order": 1100,
+  "arm": {
+    "place": "hand",
+    "sides": "both"
+  },
+  "bevel": true
+}

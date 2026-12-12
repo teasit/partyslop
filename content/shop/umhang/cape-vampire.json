@@ -1,0 +1,9 @@
+{
+  "name": {
+    "de": "Vampirumhang",
+    "en": "Vampire cape"
+  },
+  "order": 360,
+  "y": -4,
+  "bevel": true
+}

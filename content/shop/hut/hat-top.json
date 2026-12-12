@@ -1,0 +1,9 @@
+{
+  "name": {
+    "de": "Zylinder",
+    "en": "Top hat"
+  },
+  "order": 20,
+  "sink": 5,
+  "bevel": true
+}

@@ -1,0 +1,12 @@
+{
+  "name": {
+    "de": "Häschen-Hausschuhe",
+    "en": "Bunny slippers"
+  },
+  "tier": "rare",
+  "order": 1330,
+  "dx": -6,
+  "frames": 2,
+  "frameMs": 320,
+  "bevel": true
+}

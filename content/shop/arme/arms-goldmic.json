@@ -1,0 +1,16 @@
+{
+  "name": {
+    "de": "Goldenes Mikro",
+    "en": "Golden mic"
+  },
+  "tier": "legendary",
+  "order": 1400,
+  "arm": {
+    "place": "gadget",
+    "hold": "high",
+    "grip": [12, 24]
+  },
+  "frames": 4,
+  "frameMs": 200,
+  "bevel": true
+}

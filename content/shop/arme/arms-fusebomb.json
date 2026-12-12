@@ -1,0 +1,17 @@
+{
+  "name": {
+    "de": "Bombenstimmung",
+    "en": "Blast party"
+  },
+  "tier": "rare",
+  "unlock": "blast:veteran",
+  "order": 1180,
+  "arm": {
+    "place": "gadget",
+    "hold": "high",
+    "grip": [10, 27]
+  },
+  "frames": 6,
+  "frameMs": 140,
+  "bevel": true
+}

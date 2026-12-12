@@ -1,66 +1,137 @@
 /**
- * Items as files – what a human can edit without touching code (docs/shares/shop-items.md):
- *
- *   content/shop/hut/Goldene Krone.png        the picture (transparent background)
- *   content/shop/hut/Goldene Krone.back.png   optional: seen from behind
- *   content/shop/hut/Goldene Krone.json       optional: name, price, reward, placement
- *
- * The JSON (every key optional; unknown keys and bad values are skipped with a warning):
+ * The JSON of an item file – what a human can set without touching code (docs/shares/shop-items.md,
+ * file layout in shared/items.ts). Every key is optional; unknown keys and bad values are skipped
+ * with a warning:
  *
  *   {
  *     "name": { "de": "Goldene Krone", "en": "Golden crown" },   or just "Goldene Krone"
- *     "price": 50,                    gold (0 = free for everybody)
+ *     "price": 50,                    gold (0 = free for everybody; default: by tier)
  *     "tier": "epic",                 rare | epic | legendary – border colour and price
  *     "unlock": "quiz:streak",        not for sale: the reward for this achievement
  *     "nsfw": true,                   18+ (like the ab18/ folder)
+ *     "order": 120,                   position in the shop (lower first)
+ *     "frames": 4, "frameMs": 150     animated: 4 pictures side by side, 150 ms each
+ *     "bevel": true,                  light top and dark bottom edges (the built-in look)
+ *     "back": false,                  not visible from behind (no "<name>.back.png" needed)
  *     "sink": 6,                      hat, hair: rows that overlap the head (negative: floats)
  *     "y": 12,                        glasses, cape, pants: top row relative to head / torso
  *     "dx": 1,                        boots: moves the left boot (the toe sticks out)
  *     "arms": "#223344", "legs": "#334455",   outfit: colour of sleeves / trousers
  *     "noArms": true, "wrap": 2       outfit: draws the arms itself, 2 pixels wider each side
+ *     "pants": { "legs": "#3a5aa8", "shorts": 9, "stripe": "#ffffff", "skin": "#f2c79b" }
+ *     "arm": { "place": "gadget", "grip": [7, 9], "over": true, "sleeve": "#…", "hand": "#…",
+ *              "sides": "one", "hold": "high", "puff": 2, "stretch": 10, "muscle": 1.35 }
+ *     "patternBevel": true            arms, pants: edges on the tiles of "<name>.pattern.png"
  *   }
  *
- * No DOM in here: the server reads the files, the export script (scripts/export-items.ts) writes
- * built-in items as such files – templates to start from.
+ * No DOM and no files in here: the server reads the files (server/items.ts).
  */
 import {
   TIERS,
-  TIER_PRICE,
-  ITEM_PRICE,
+  type ArmSpec,
   type ItemAnchors,
-  type PixelArt,
+  type ItemPrices,
+  type PantsSpec,
   type Slot,
   type Tier,
 } from './items.ts';
 
-/** What a custom item's JSON may set. */
+/** What an item's JSON may set. */
 export interface ItemFileMeta {
   name?: string;
   price?: number;
   tier?: Tier;
   unlock?: { achievement: string } | null;
   nsfw?: boolean;
+  order?: number;
+  /** false: not visible from behind */
+  back?: false;
   anchors: ItemAnchors;
 }
 
+const EVERY: (keyof ItemAnchors)[] = ['frames', 'frameMs', 'bevel'];
 /** Which placement keys make sense for which slot. */
 export const ANCHOR_KEYS: Record<Slot, (keyof ItemAnchors)[]> = {
-  hat: ['sink'],
-  hair: ['sink'],
-  glasses: ['y'],
-  outfit: ['arms', 'legs', 'noArms', 'wrap'],
-  pants: ['y'],
-  arms: [],
-  cape: ['y'],
-  boots: ['dx'],
+  hat: ['sink', ...EVERY],
+  hair: ['sink', ...EVERY],
+  glasses: ['y', ...EVERY],
+  outfit: ['arms', 'legs', 'noArms', 'wrap', ...EVERY],
+  pants: ['y', 'pants', 'patternBevel', ...EVERY],
+  arms: ['arm', 'patternBevel', ...EVERY],
+  cape: ['y', ...EVERY],
+  boots: ['dx', ...EVERY],
 };
 
-const COLOR = /^#[0-9a-f]{6}$/i;
+const COLOR = /^#([0-9a-f]{3}|[0-9a-f]{6}|[0-9a-f]{8})$/i;
 const ACHIEVEMENT = /^[\w-]+:[\w-]+$/;
+const isObj = (v: unknown): v is Record<string, unknown> =>
+  !!v && typeof v === 'object' && !Array.isArray(v);
+const isInt = (v: unknown, min: number, max: number): v is number =>
+  Number.isInteger(v) && (v as number) >= min && (v as number) <= max;
+
+/** Checks the keys of a nested object ("pants", "arm"); returns the valid ones. */
+function nested<T>(
+  key: string,
+  raw: unknown,
+  rules: Record<string, [check: (v: unknown) => boolean, hint: string]>,
+  problems: string[],
+): T | null {
+  if (!isObj(raw)) {
+    problems.push(`${key}: an object { … }`);
+    return null;
+  }
+  const out: Record<string, unknown> = {};
+  for (const [k, v] of Object.entries(raw)) {
+    const rule = rules[k];
+    if (!rule) problems.push(`${key}.${k}: unknown`);
+    else if (rule[0](v)) out[k] = v;
+    else problems.push(`${key}.${k}: ${rule[1]}`);
+  }
+  return out as T;
+}
+const colorRule: [(v: unknown) => boolean, string] = [
+  (v) => typeof v === 'string' && COLOR.test(v),
+  'a colour like "#223344"',
+];
+const intRule = (min: number, max: number): [(v: unknown) => boolean, string] => [
+  (v) => isInt(v, min, max),
+  `a whole number from ${min} to ${max}`,
+];
+const oneOfRule = (list: string[]): [(v: unknown) => boolean, string] => [
+  (v) => list.includes(v as string),
+  `one of ${list.join(', ')}`,
+];
+const PANTS_RULES = {
+  legs: colorRule,
+  shorts: intRule(0, 30),
+  stripe: colorRule,
+  skin: colorRule,
+};
+const ARM_RULES = {
+  place: oneOfRule(['wrist', 'hand', 'upper', 'gadget']),
+  sides: oneOfRule(['both', 'one']),
+  sleeve: colorRule,
+  hand: colorRule,
+  puff: intRule(-4, 8),
+  grip: [
+    (v: unknown) => Array.isArray(v) && v.length === 2 && v.every((n) => isInt(n, 0, 99)),
+    'two whole numbers [x, y]',
+  ] as [(v: unknown) => boolean, string],
+  over: [(v: unknown) => typeof v === 'boolean', 'true or false'] as [
+    (v: unknown) => boolean,
+    string,
+  ],
+  hold: oneOfRule(['low', 'high']),
+  stretch: intRule(0, 30),
+  muscle: [(v: unknown) => typeof v === 'number' && v > 0 && v <= 4, 'a number from 0 to 4'] as [
+    (v: unknown) => boolean,
+    string,
+  ],
+};
 
 /**
- * The settings of a custom item from its JSON (already parsed). `lang`: the server's language,
- * for `name: { de, en, … }`. Returns the valid settings and what was skipped.
+ * The settings of an item from its JSON (already parsed). `lang`: the server's language, for
+ * `name: { de, en, … }`. Returns the valid settings and what was skipped.
  */
 export function itemFileMeta(
   raw: unknown,
@@ -69,22 +140,29 @@ export function itemFileMeta(
 ): { meta: ItemFileMeta; problems: string[] } {
   const problems: string[] = [];
   const meta: ItemFileMeta = { anchors: {} };
-  if (!raw || typeof raw !== 'object' || Array.isArray(raw))
-    return { meta, problems: ['not a JSON object'] };
-  const o = raw as Record<string, unknown>;
+  if (!isObj(raw)) return { meta, problems: ['not a JSON object'] };
+  const o = raw;
   const int = (k: string, min: number, max: number) => {
     const v = o[k];
-    if (Number.isInteger(v) && (v as number) >= min && (v as number) <= max) return v as number;
+    if (isInt(v, min, max)) return v;
     problems.push(`${k}: a whole number from ${min} to ${max}`);
     return undefined;
+  };
+  const bool = (k: string) => {
+    if (typeof o[k] === 'boolean') return o[k] as boolean;
+    problems.push(`${k}: true or false`);
+    return undefined;
+  };
+  const slotOnly = (k: string) => {
+    if (ANCHOR_KEYS[slot].includes(k as keyof ItemAnchors)) return true;
+    problems.push(`${k}: not used for ${slot} items`);
+    return false;
   };
   for (const k of Object.keys(o)) {
     switch (k) {
       case 'name': {
         const v = o.name;
-        const byLang =
-          v && typeof v === 'object' && !Array.isArray(v) ? (v as Record<string, unknown>) : null;
-        const name = byLang ? (byLang[lang] ?? byLang.en ?? Object.values(byLang)[0]) : v;
+        const name = isObj(v) ? (v[lang] ?? v.en ?? Object.values(v)[0]) : v;
         if (typeof name === 'string' && name.trim()) meta.name = name.trim().slice(0, 60);
         else problems.push('name: a text, or { "de": "…", "en": "…" }');
         break;
@@ -92,6 +170,11 @@ export function itemFileMeta(
       case 'price': {
         const v = int('price', 0, 100_000);
         if (v !== undefined) meta.price = v;
+        break;
+      }
+      case 'order': {
+        const v = int('order', 0, 1_000_000);
+        if (v !== undefined) meta.order = v;
         break;
       }
       case 'tier':
@@ -104,31 +187,55 @@ export function itemFileMeta(
           meta.unlock = { achievement: o.unlock };
         else problems.push('unlock: "<game>:<achievement>", e.g. "quiz:streak"');
         break;
-      case 'nsfw':
-        if (typeof o.nsfw === 'boolean') meta.nsfw = o.nsfw;
-        else problems.push('nsfw: true or false');
+      case 'nsfw': {
+        const v = bool('nsfw');
+        if (v !== undefined) meta.nsfw = v;
+        break;
+      }
+      case 'back':
+        if (o.back === false) meta.back = false;
+        else problems.push('back: false (a picture from behind is "<name>.back.png")');
         break;
       case 'sink':
       case 'y':
       case 'dx':
-      case 'wrap':
+      case 'wrap': {
+        if (!slotOnly(k)) break;
+        const v = k === 'wrap' ? int(k, 0, 8) : int(k, -60, 60);
+        if (v !== undefined) meta.anchors[k] = v;
+        break;
+      }
+      case 'frames':
+      case 'frameMs': {
+        const v = k === 'frames' ? int(k, 1, 32) : int(k, 20, 10_000);
+        if (v !== undefined) meta.anchors[k] = v;
+        break;
+      }
       case 'arms':
       case 'legs':
-      case 'noArms': {
-        if (!ANCHOR_KEYS[slot].includes(k)) {
-          problems.push(`${k}: not used for ${slot} items`);
-          break;
-        }
-        if (k === 'arms' || k === 'legs') {
-          if (typeof o[k] === 'string' && COLOR.test(o[k] as string)) meta.anchors[k] = o[k];
-          else problems.push(`${k}: a colour like "#223344"`);
-        } else if (k === 'noArms') {
-          if (typeof o.noArms === 'boolean') meta.anchors.noArms = o.noArms;
-          else problems.push('noArms: true or false');
-        } else {
-          const v = int(k, k === 'wrap' ? 0 : -40, k === 'wrap' ? 8 : 40);
-          if (v !== undefined) meta.anchors[k] = v;
-        }
+        if (!slotOnly(k)) break;
+        if (typeof o[k] === 'string' && COLOR.test(o[k])) meta.anchors[k] = o[k];
+        else problems.push(`${k}: a colour like "#223344"`);
+        break;
+      case 'noArms':
+      case 'bevel':
+      case 'patternBevel': {
+        if (!slotOnly(k)) break;
+        const v = bool(k);
+        if (v !== undefined) meta.anchors[k] = v;
+        break;
+      }
+      case 'pants': {
+        if (!slotOnly(k)) break;
+        const v = nested<PantsSpec>('pants', o.pants, PANTS_RULES, problems);
+        if (v && !v.legs) problems.push('pants.legs: the colour of the trousers is needed');
+        else if (v) meta.anchors.pants = v;
+        break;
+      }
+      case 'arm': {
+        if (!slotOnly(k)) break;
+        const v = nested<ArmSpec>('arm', o.arm, ARM_RULES, problems);
+        if (v) meta.anchors.arm = v;
         break;
       }
       default:
@@ -138,76 +245,11 @@ export function itemFileMeta(
   return { meta, problems };
 }
 
-/** Price and lock of an item, by the same rules as the built-in ones (shared/items.ts). */
-export function itemPrice(meta: Pick<ItemFileMeta, 'price' | 'tier' | 'unlock'>): number {
+/** What an item costs: free as a reward, its own price, else the price of its tier. */
+export function itemPrice(
+  meta: { price?: number; tier?: Tier; unlock?: { achievement?: string } | null },
+  prices: ItemPrices,
+): number {
   if (meta.unlock) return 0;
-  return meta.price ?? (meta.tier ? TIER_PRICE[meta.tier] : ITEM_PRICE);
-}
-
-// ------------------------------------------------------------------ pixel art → RGBA
-
-type Rgb = [number, number, number];
-
-function rgbOf(c: string): Rgb | null {
-  let m = c.match(/^#([0-9a-f]{3})$/i);
-  if (m) return [...m[1]].map((x) => parseInt(x + x, 16)) as Rgb;
-  m = c.match(/^#([0-9a-f]{6})(?:[0-9a-f]{2})?$/i);
-  if (m) return [0, 2, 4].map((i) => parseInt(m![1].slice(i, i + 2), 16)) as Rgb;
-  m = c.match(/^rgba?\((\d+),\s*(\d+),\s*(\d+)/);
-  if (m) return [Number(m[1]), Number(m[2]), Number(m[3])];
-  return null;
-}
-
-/** Lighter (f > 0) or darker (f < 0), like shade() in client/js/common/pixel.ts. */
-const shade = ([r, g, b]: Rgb, f: number): Rgb =>
-  [r, g, b].map((c) => Math.round(f >= 0 ? c + (255 - c) * f : c * (1 + f))) as Rgb;
-
-/**
- * Pixel art as RGBA pixels, as the client paints it (client/js/common/pixel.ts artCanvas): 'C',
- * 'D', 'E' in the given player colour, light top and dark bottom edges unless `flat`.
- */
-export function artRgba(
-  art: PixelArt,
-  color = '#ff4f9a',
-  frame = 0,
-): { width: number; height: number; data: Uint8ClampedArray } {
-  const rows = (frame && art.frames?.[frame - 1]) || art.rows || [];
-  const width = Math.max(1, ...rows.map((r) => r.length));
-  const height = Math.max(1, rows.length);
-  const data = new Uint8ClampedArray(width * height * 4);
-  const player = rgbOf(color) || [255, 79, 154];
-  const own: Record<string, Rgb> = { C: player, D: shade(player, -0.35), E: shade(player, 0.3) };
-  rows.forEach((row, y) =>
-    [...row].forEach((ch, x) => {
-      if (ch === '.') return;
-      const v = art.colors[ch] ?? (ch in own ? ch : undefined);
-      const rgb = v === undefined ? null : (own[v] ?? rgbOf(v));
-      if (!rgb) return;
-      data.set([...rgb, 255], (y * width + x) * 4);
-    }),
-  );
-  if (!art.flat && !art.torso) bevel(data, width, height, 0.22, 0.25);
-  return { width, height, data };
-}
-
-/** The edge light of client/js/common/pixel.ts bevel() (s = 1), on raw pixels. */
-function bevel(d: Uint8ClampedArray, w: number, h: number, hi: number, lo: number) {
-  const src = new Uint8ClampedArray(d);
-  const a = (x: number, y: number) =>
-    x < 0 || y < 0 || x >= w || y >= h ? 0 : src[(y * w + x) * 4 + 3];
-  for (let y = 0; y < h; y++)
-    for (let x = 0; x < w; x++) {
-      const i = (y * w + x) * 4;
-      if (src[i + 3] < 128) continue;
-      let f = 0;
-      if (a(x, y - 1) < 128) f += hi;
-      else if (a(x, y - 2) < 128) f += hi / 2.5;
-      if (a(x, y + 1) < 128) f -= lo;
-      else if (a(x, y + 2) < 128) f -= lo / 2.5;
-      if (a(x - 1, y) < 128) f += hi / 2.5;
-      if (a(x + 1, y) < 128) f -= lo / 2;
-      if (!f) continue;
-      for (let c = 0; c < 3; c++)
-        d[i + c] = f > 0 ? src[i + c] + (255 - src[i + c]) * f : src[i + c] * (1 + f);
-    }
+  return meta.price ?? prices[meta.tier ?? 'normal'];
 }

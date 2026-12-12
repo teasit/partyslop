@@ -6,7 +6,7 @@
  * game (typed against its contract in shared/games/<id>.ts, so a changed view shape breaks the
  * build, not the preview) for a given set of fake players.
  */
-import { BUILTIN_ITEMS, SLOTS, BUILDS, type Slot } from '/shared/items.js';
+import { SLOTS, type Item, type Slot } from '/shared/items.js';
 import type { Emote, GamePart, RoomPlayer } from '/shared/protocol.js';
 
 export interface PreviewCtx {
@@ -78,13 +78,20 @@ function rng(seed: number) {
   };
 }
 
-/** n fake players with names, colours and an outfit from the shop (seeded: stable screenshots). */
-export function fakePlayers(n: number, seed = 1): RoomPlayer[] {
+/**
+ * n fake players with names, colours and an outfit from the shop's built-in items (the item
+ * catalog, in shop order; seeded: stable screenshots).
+ */
+export function fakePlayers(
+  n: number,
+  seed = 1,
+  catalog: Pick<Item, 'id' | 'slot' | 'builtin' | 'unlock'>[] = [],
+): RoomPlayer[] {
   const rand = rng(seed);
   return Array.from({ length: n }, (_, i) => {
     const equip: Partial<Record<Slot, string>> = {};
     for (const slot of SLOTS) {
-      const items = BUILTIN_ITEMS.filter((it) => it.slot === slot && !it.unlock);
+      const items = catalog.filter((it) => it.slot === slot && it.builtin && !it.unlock);
       if (items.length && rand() < 0.6) equip[slot] = items[Math.floor(rand() * items.length)].id;
     }
     return {
@@ -96,7 +103,6 @@ export function fakePlayers(n: number, seed = 1): RoomPlayer[] {
       faces: {},
       equip,
       title: null,
-      build: BUILDS[Math.floor(rand() * BUILDS.length)],
       vip: i === 0,
       online: true,
       reconnecting: false,

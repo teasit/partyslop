@@ -1,0 +1,9 @@
+{
+  "name": {
+    "de": "Lampenschirm (Partylöwe)",
+    "en": "Lampshade (party animal)"
+  },
+  "order": 550,
+  "sink": 12,
+  "bevel": true
+}

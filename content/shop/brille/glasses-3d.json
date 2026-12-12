@@ -1,0 +1,10 @@
+{
+  "name": {
+    "de": "3D-Brille",
+    "en": "3D glasses"
+  },
+  "order": 150,
+  "y": 14,
+  "back": false,
+  "bevel": true
+}

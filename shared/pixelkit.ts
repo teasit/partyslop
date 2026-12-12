@@ -1,12 +1,7 @@
 /**
- * Pixel-art drawing toolkit for the built-in shop items (shared/items.ts, shared/items-fun.ts).
- * Items are painted on character grids ('.' = transparent); every character is one art pixel.
+ * Pixel-art drawing toolkit: character grids ('.' = transparent, every character one art pixel).
+ * Used by the UI icon generator (scripts/ui-icons/); shop items are pictures (content/shop/).
  */
-import type { PixelArt } from './items.ts';
-
-/** Pixel rows mirrored left ↔ right (a front view seen from behind). */
-export const mirrorRows = (rows: string[]): string[] => rows.map((r) => [...r].reverse().join(''));
-
 export type Grid = string[][];
 export type Pt = [number, number];
 export const grid = (w: number, h: number, ch = '.'): Grid =>
@@ -133,68 +128,3 @@ export const symmetric = (g: Grid) => {
 /** Pixels of `ch` whose neighbour (dx, dy) is not one of `fam` become `to`. */
 export const rim = (g: Grid, ch: string, fam: string, dx: number, dy: number, to: string) =>
   map(g, (c, x, y) => c === ch && !fam.includes(at(g, x + dx, y + dy)) && to);
-export const P = (
-  rows: string[],
-  colors: Record<string, string>,
-  more: Partial<PixelArt> = {},
-): PixelArt => ({ rows, colors, ...more });
-
-export interface Head {
-  x: number;
-  y: number;
-}
-/**
- * Hair item art: the painter runs twice – front (`back` false, the face stays free) and back (the
- * hair covers the back of the head; mirrored afterwards, so both are painted as seen from the
- * front). `h` is the head's top-left corner in the grid.
- */
-export const hair = (
-  w: number,
-  above: number,
-  rows: number,
-  paint: (g: Grid, back: boolean, h: Head) => void,
-) => {
-  const h: Head = { x: (w - 40) / 2, y: above };
-  const front = grid(w, above + rows);
-  paint(front, false, h);
-  const back = grid(w, above + rows);
-  paint(back, true, h);
-  return { rows: toRows(front), back: mirrorRows(toRows(back)), sink: rows };
-};
-/** Clears the face from head row `top` down, `inset` pixels in from the sides, rounded on top. */
-export const faceWindow = (g: Grid, h: Head, top: number, inset: number, bottom = 99) => {
-  for (let y = h.y + top; y < Math.min(g.length, h.y + bottom); y++) {
-    const r = y - h.y - top;
-    const extra = r === 0 ? 4 : r === 1 ? 2 : r === 2 ? 1 : 0;
-    hline(g, h.x + inset + extra, h.x + 39 - inset - extra, y, '.');
-  }
-};
-/** Wavy dark strand lines in the hair (every `period` columns). */
-export const strands = (g: Grid, base: string, dark: string, period: number, wave = 5, from = 0) =>
-  map(
-    g,
-    (c, x, y) =>
-      c === base &&
-      y >= from &&
-      (((x + Math.round(Math.sin(y / wave) * 1.6)) % period) + period) % period === 0 &&
-      dark,
-  );
-/** A light shine arc: between two ellipses round (cx, cy), upper half only. */
-export const shine = (
-  g: Grid,
-  base: string,
-  light: string,
-  cx: number,
-  cy: number,
-  rx: number,
-  ry: number,
-  thick = 2,
-  x0 = -99,
-  x1 = 999,
-) =>
-  map(g, (c, x, y) => {
-    if (c !== base || y > cy || x < x0 || x > x1) return null;
-    const d = ((x + 0.5 - cx) / rx) ** 2 + ((y + 0.5 - cy) / ry) ** 2;
-    const d2 = ((x + 0.5 - cx) / (rx - thick)) ** 2 + ((y + 0.5 - cy) / (ry - thick)) ** 2;
-    return d <= 1 && d2 > 1 && light;
-  });

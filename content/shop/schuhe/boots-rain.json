@@ -1,0 +1,9 @@
+{
+  "name": {
+    "de": "Gummistiefel",
+    "en": "Rubber boots"
+  },
+  "order": 450,
+  "dx": -2,
+  "bevel": true
+}

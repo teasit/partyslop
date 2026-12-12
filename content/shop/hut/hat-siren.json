@@ -1,0 +1,11 @@
+{
+  "name": {
+    "de": "Blaulicht",
+    "en": "Police light"
+  },
+  "tier": "rare",
+  "order": 560,
+  "sink": 4,
+  "frames": 4,
+  "frameMs": 220
+}

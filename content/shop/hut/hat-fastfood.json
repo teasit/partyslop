@@ -1,0 +1,9 @@
+{
+  "name": {
+    "de": "Burgerbuden-Kappe",
+    "en": "Burger joint cap"
+  },
+  "order": 90,
+  "sink": 8,
+  "bevel": true
+}

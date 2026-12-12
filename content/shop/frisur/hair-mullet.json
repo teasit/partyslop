@@ -1,0 +1,9 @@
+{
+  "name": {
+    "de": "Vokuhila",
+    "en": "Mullet"
+  },
+  "order": 300,
+  "sink": 50,
+  "bevel": true
+}

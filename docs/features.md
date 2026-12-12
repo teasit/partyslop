@@ -15,7 +15,6 @@ the current game needs: a keypad, a drawing pad, cards, a joystick, a microphone
   disappointed, sad) with arm/body motion and a matching pixel face, a crown animation for the
   winner. Optionally an **own selfie per emotion**; without it the normal selfie is used, and
   without any selfie the pixel face.
-- **Body builds** (slim, normal, fat) – torso, arms, legs and all gear (boots too) adapt.
 - **Guests and new profiles:** by default a lobby doesn't let phones create new profiles – players
   pick an existing one or play as a **guest**. The VIP switches new profiles on per lobby with 🆕 on
   the TV (`NEW_PROFILES=1` makes that the default).
@@ -32,9 +31,9 @@ hidden in [SFW lobbies](#18-and-sfw-lobbies).
 ## Gold
 
 Every finished game with 2+ players pays out a prize pool of 25 gold per player, split by final
-place (4 players: 36 / 29 / 21 / 14 – the last place always gets something, ties share). Items cost
-30 gold each (`ITEM_PRICE` in `shared/items.ts`): one win ≈ one item. `START_GOLD` gives new
-profiles a head start.
+place (4 players: 36 / 29 / 21 / 14 – the last place always gets something, ties share). Common items
+cost 30 gold, rare 100, epic 250 and legendary 500 – changeable in the admin panel (**Items**, which
+also shows every item). One win ≈ one common item. `START_GOLD` gives new profiles a head start.
 
 The shop shows 🪙 prices, ✔ bought items and 🏆 achievement rewards; rewards stay a secret „?“
 until unlocked (the propeller hat: play your first game). Achievements that follow from the stats

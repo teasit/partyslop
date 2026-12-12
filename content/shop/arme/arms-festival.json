@@ -1,0 +1,12 @@
+{
+  "name": {
+    "de": "Festival-Bändchen (nie abgeschnitten)",
+    "en": "Festival wristbands (never cut off)"
+  },
+  "order": 1080,
+  "arm": {
+    "place": "wrist",
+    "sides": "both"
+  },
+  "bevel": true
+}

@@ -481,12 +481,6 @@
     "emotionsHint": "Optional: ein eigenes Selfie oder Bild pro Gefühl. Ohne wird dein normales Gesicht benutzt – und ohne Selfie ein Pixelgesicht.",
     "moreAfterCreate": "Gesichter für Gefühle, Hüte, Umhänge & Titel gibt's im Profil, sobald es erstellt ist.",
     "backToGame": "Zurück zum Spiel",
-    "build": "Figur",
-    "builds": {
-      "slim": "Schlank",
-      "normal": "Normal",
-      "fat": "Kräftig"
-    },
     "lobbyClosed": "Die Lobby wurde geschlossen.",
     "idleTitle": "Du warst eine Weile weg",
     "idleText": "Damit nur echte Mitspieler in der Lobby stehen, wurdest du kurz rausgenommen.",

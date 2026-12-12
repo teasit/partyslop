@@ -5,7 +5,7 @@
  * Game specific data (the `data` of game views and events) is described per game in
  * shared/games/<id>.ts.
  */
-import type { Build, Emotion, FaceEmotion, Item, Pose, Skin, Slot } from './items.ts';
+import type { Emotion, FaceEmotion, Item, Pose, Skin, Slot } from './items.ts';
 
 export type Phase = 'lobby' | 'game' | 'podium' | 'stats';
 
@@ -28,7 +28,6 @@ export interface PublicProfile {
   faces: Partial<Record<FaceEmotion, string>>;
   equip: Partial<Record<Slot, string>>;
   title: Title | null;
-  build: Build;
   /** head skin instead of the pixel face (only when set; bots: robot) */
   skin?: Skin;
   /** glasses moved up (−) or down (+), art pixels (only when not 0) */
@@ -896,7 +895,7 @@ export interface ItemLock {
 export interface ShopListing {
   slots: readonly Slot[];
   gold: number;
-  items: (Omit<Item, 'art' | 'arm' | 'pants'> & {
+  items: (Item & {
     lock: ItemLock | null;
     /** how it is obtained: an achievement reward, bought with gold, or free */
     kind: 'achievement' | 'gold' | 'free';

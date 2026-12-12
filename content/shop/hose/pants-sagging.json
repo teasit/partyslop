@@ -1,0 +1,11 @@
+{
+  "name": {
+    "de": "Baggy-Jeans auf halb acht",
+    "en": "Sagging baggy jeans"
+  },
+  "order": 990,
+  "y": 23,
+  "pants": {
+    "legs": "#3a5aa8"
+  }
+}

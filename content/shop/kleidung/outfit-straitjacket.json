@@ -1,0 +1,10 @@
+{
+  "name": {
+    "de": "Zwangsjacke",
+    "en": "Straitjacket"
+  },
+  "order": 420,
+  "legs": "#5a5a66",
+  "noArms": true,
+  "wrap": 6
+}

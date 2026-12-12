@@ -2,13 +2,9 @@ import { h } from './dom.js';
 import {
   SLOTS,
   SLOT_DEFAULTS,
-  BUILTIN_BY_ID,
-  isCustomItem,
-  isAnimated,
-  slotOfCustom,
+  PLAYER_MARKS,
   FACE_EMOTIONS,
   type ArmSpec,
-  type Build,
   type FaceEmotion,
   type Facing,
   type Item,
@@ -30,7 +26,6 @@ export interface Look {
   faces?: Partial<Record<FaceEmotion, string>>;
   equip?: Partial<Record<Slot, string>>;
   title?: Title | null;
-  build?: Build;
   /** glasses moved up (−) or down (+), art pixels */
   glassesY?: number;
   /** head skin instead of the pixel face (bots: robot) */
@@ -70,17 +65,85 @@ export function loadImg(src: string | null | undefined): Promise<HTMLImageElemen
   return imgCache.get(src)!;
 }
 
-/** Where a custom item sits (its "<name>.json", see shared/itemfiles.ts) – loaded once per item. */
-const placeCache = new Map<string, Promise<ItemAnchors>>();
-function customPlacement(id: string): Promise<ItemAnchors> {
-  if (!placeCache.has(id))
-    placeCache.set(
-      id,
-      fetch(`/media/items/${id}.json`)
-        .then((r) => (r.ok ? r.json() : {}))
-        .catch(() => ({})),
+/** An item as the avatars know it: the catalog without prices (shared/items.ts). */
+export type CatalogItem = Omit<Item, 'price'>;
+let catalog: Promise<Map<string, CatalogItem>> | null = null;
+/**
+ * The item catalog (/media/items.json: built-in and custom items, see server/items.ts) – loaded
+ * once per page; a reload picks up changed items.
+ */
+export function itemCatalog(): Promise<Map<string, CatalogItem>> {
+  catalog ??= fetch('/media/items.json')
+    .then((r) => (r.ok ? (r.json() as Promise<CatalogItem[]>) : []))
+    .catch(() => [] as CatalogItem[])
+    .then((list) => new Map(list.map((it) => [it.id, it])));
+  return catalog;
+}
+
+/** Pixels in the marker colours (PLAYER_MARKS) → the player's colour and its shades. */
+const MARKS = Object.entries(PLAYER_MARKS).map(([k, hex]) => ({ k, rgb: hexToRgb(hex) }));
+function recolor(ctx: CanvasRenderingContext2D, w: number, h: number, color: string) {
+  const img = ctx.getImageData(0, 0, w, h);
+  const d = img.data;
+  const rgb = hexToRgb(color);
+  const mix = (f: number) =>
+    rgb.map((c) => Math.round(f >= 0 ? c + (255 - c) * f : c * (1 + f))) as [
+      number,
+      number,
+      number,
+    ];
+  // the same shades as shade(color, -0.35) / shade(color, 0.3)
+  const to: Record<string, [number, number, number]> = { C: rgb, D: mix(-0.35), E: mix(0.3) };
+  let changed = false;
+  for (let i = 0; i < d.length; i += 4) {
+    if (!d[i + 3]) continue;
+    const m = MARKS.find(
+      ({ rgb }) => d[i] === rgb[0] && d[i + 1] === rgb[1] && d[i + 2] === rgb[2],
     );
-  return placeCache.get(id)!;
+    if (!m) continue;
+    [d[i], d[i + 1], d[i + 2]] = to[m.k];
+    changed = true;
+  }
+  if (changed) ctx.putImageData(img, 0, 0);
+}
+
+const pictureCache = new Map<string, Promise<HTMLCanvasElement[] | null>>();
+/**
+ * An item picture in a player's colour, as its frames (1 canvas pixel per art pixel): `frames`
+ * pictures side by side, mirrored for the back side of items without one, edges added (`bevel`).
+ */
+function itemPicture(
+  url: string,
+  color: string,
+  { frames = 1, bevel: edges = false, mirror = false } = {},
+): Promise<HTMLCanvasElement[] | null> {
+  const key = `${url}|${color}|${frames}|${edges}|${mirror}`;
+  let hit = pictureCache.get(key);
+  if (!hit) {
+    hit = loadImg(url).then((img) => {
+      if (!img || !img.width) return null;
+      const n = Math.max(1, Math.min(frames, img.width));
+      const fw = Math.floor(img.width / n);
+      return Array.from({ length: n }, (_, i) => {
+        const c = document.createElement('canvas');
+        c.width = fw;
+        c.height = img.height;
+        const cx = c.getContext('2d', { willReadFrequently: true })!;
+        cx.imageSmoothingEnabled = false;
+        if (mirror) {
+          cx.translate(fw, 0);
+          cx.scale(-1, 1);
+        }
+        cx.drawImage(img, i * fw, 0, fw, img.height, 0, 0, fw, img.height);
+        cx.setTransform(1, 0, 0, 1, 0, 0);
+        recolor(cx, fw, img.height, color);
+        if (edges) bevel(cx, fw, img.height, 1, 0.22, 0.25);
+        return c;
+      });
+    });
+    pictureCache.set(key, hit);
+  }
+  return hit;
 }
 
 function hexToRgb(hex: string): [number, number, number] {
@@ -634,73 +697,22 @@ function drawHead(
  * Body builds (art pixels): `side` widens/narrows the torso on each side (arms move along), `leg`
  * the legs. normal = torso 24 wide, slim = 16, fat = 36.
  */
-const BUILD: Record<Build, { side: number; leg: number }> = {
-  slim: { side: -4, leg: -2 },
-  normal: { side: 0, leg: 0 },
-  fat: { side: 6, leg: 2 },
+
+/** An equipped item and its picture (null: arm skins of colours only); animated: all frames. */
+type GearPiece = {
+  item: ItemAnchors & Partial<CatalogItem>;
+  img: Img | null;
+  frames?: Img[];
+  /** tiled over arms / trousers */
+  pattern?: Img | null;
 };
-
-const artCache = new Map<string, HTMLCanvasElement>();
-/** Renders item art (1 canvas pixel per art pixel), with the player color for 'C'/'D'/'E'. */
-function artCanvas(
-  item: Pick<Item, 'id' | 'art' | 'back'>,
-  color: string,
-  width: number | null = null,
-  facing: Facing = 'front',
-  frame = 0,
-): HTMLCanvasElement | null {
-  const key = `${item.id}|${color}|${width}|${facing}|${frame}`;
-  if (artCache.has(key)) return artCache.get(key)!;
-  // seen from behind: the item's back art (null: not visible from behind)
-  const art = facing === 'back' ? item.back : item.art;
-  if (!art) return null;
-  // outfits are generated for the torso width of the body build; animated items have frames
-  const rows =
-    (width && art.torso
-      ? art.torso(width)
-      : frame && art.frames?.[frame - 1]
-        ? art.frames[frame - 1]
-        : art.rows) || [];
-  const c = document.createElement('canvas');
-  c.width = Math.max(1, ...rows.map((r) => r.length));
-  c.height = Math.max(1, rows.length);
-  const ctx = c.getContext('2d')!;
-  const resolve = (v: string | undefined) =>
-    v === 'C' ? color : v === 'D' ? shade(color, -0.35) : v === 'E' ? shade(color, 0.3) : v;
-  rows.forEach((row, y) =>
-    [...row].forEach((ch, x) => {
-      if (ch === '.') return;
-      // 'C'/'D'/'E' are the player's colors – unless the item gives them its own color
-      const col = resolve(
-        art.colors[ch] ?? (ch === 'C' || ch === 'D' || ch === 'E' ? ch : undefined),
-      );
-      if (!col) return;
-      ctx.fillStyle = col;
-      ctx.fillRect(x, y, 1, 1);
-    }),
-  );
-  // outfits are shaded together with the body
-  if (!art.flat && !art.torso) bevel(ctx, c.width, c.height, 1, 0.22, 0.25);
-  artCache.set(key, c);
-  return c;
-}
-
-/** An equipped item and its picture (null for outfits: drawn in paintAvatar); animated: all frames. */
-type GearPiece = { item: ItemAnchors & Partial<Item>; img: Img | null; frames?: Img[] };
 /** The picture of a piece right now (animated items flip through their frames). */
 const frameOf = (g: GearPiece | undefined, now = Date.now()): Img | null => {
   if (!g?.frames?.length) return g?.img ?? null;
   return g.frames[Math.floor(now / (g.item.frameMs || 200)) % g.frames.length];
 };
 /** A tiled pattern (art pixels scaled to s canvas pixels each). */
-function patternOf(
-  ctx: CanvasRenderingContext2D,
-  art: NonNullable<ArmSpec['pattern']>,
-  s: number,
-  color: string,
-): CanvasPattern | null {
-  const src = artCanvas({ id: `pattern|${JSON.stringify(art.rows)}`, art }, color);
-  if (!src) return null;
+function patternOf(ctx: CanvasRenderingContext2D, src: Img, s: number): CanvasPattern | null {
   const c = document.createElement('canvas');
   c.width = Math.max(1, Math.round(src.width * s));
   c.height = Math.max(1, Math.round(src.height * s));
@@ -712,40 +724,40 @@ function patternOf(
 type Gear = Partial<Record<Slot, GearPiece>>;
 
 /**
- * The pictures of a player's equipped items: { slot: { item, img } } (custom items load async).
- * From behind every item shows its back side; items without one (most glasses) are left out.
+ * The pictures of a player's equipped items: { slot: { item, img } } (from the catalog, loaded
+ * once). From behind every item shows its back side (or its mirrored front); items that can't be
+ * seen from behind (most glasses) are left out.
  */
 async function gearOf(player: Look | null | undefined, facing: Facing = 'front'): Promise<Gear> {
   const out: Gear = {};
-  for (const slot of SLOTS) {
-    const id = player?.equip?.[slot];
-    if (!id) continue;
-    const item = BUILTIN_BY_ID.get(id);
-    if (item) {
-      // (arm skins without art – colors and patterns only – are seen from behind as well)
-      if (facing === 'back' && !item.back && item.art) continue;
-      // outfits and pants are rendered in paintAvatar (their width depends on the body build)
-      const art = facing === 'back' ? item.back : item.art;
-      const color = player?.color || '#ff4f9a';
-      const img = art?.torso ? null : artCanvas(item, color, null, facing);
-      const frames =
-        !art?.torso && isAnimated(item) && art?.frames
-          ? [img, ...art.frames.map((_, i) => artCanvas(item, color, null, facing, i + 1))].filter(
-              (x): x is HTMLCanvasElement => !!x,
-            )
-          : undefined;
-      // arm skins without art (only colors / patterns) still count
-      if (img || art?.torso || slot === 'arms') out[slot] = { item, img, frames };
-    } else if (isCustomItem(id) && slotOfCustom(id) === slot) {
-      // the server prepares a back side for every custom item (own picture or mirrored)
-      const [img, place] = await Promise.all([
-        loadImg(`/media/items/${id}${facing === 'back' ? '--back' : ''}.png`),
-        customPlacement(id),
+  const equip = player?.equip;
+  const slots = SLOTS.filter((s) => equip?.[s]);
+  if (!slots.length) return out;
+  const items = await itemCatalog();
+  const color = player?.color || '#ff4f9a';
+  const back = facing === 'back';
+  await Promise.all(
+    slots.map(async (slot) => {
+      const it = items.get(equip![slot]!);
+      if (!it || it.slot !== slot || (back && it.back === false)) return;
+      const own = back && typeof it.back === 'string';
+      const src = own ? (it.back as string) : it.url;
+      const [frames, pattern] = await Promise.all([
+        src
+          ? itemPicture(src, color, { frames: it.frames, bevel: it.bevel, mirror: back && !own })
+          : null,
+        it.pattern ? itemPicture(it.pattern, color, { bevel: it.patternBevel }) : null,
       ]);
-      if (img && img.width > 1)
-        out[slot] = { item: { id, slot, ...SLOT_DEFAULTS[slot], ...place }, img };
-    }
-  }
+      // arm skins without a picture (only colours / patterns) still count
+      if (src && !frames) return;
+      out[slot] = {
+        item: { ...SLOT_DEFAULTS[slot], ...it },
+        img: frames?.[0] ?? null,
+        frames: frames && frames.length > 1 ? frames : undefined,
+        pattern: pattern?.[0] ?? null,
+      };
+    }),
+  );
   return out;
 }
 const hasGear = (player: Look | null | undefined) => {
@@ -753,50 +765,17 @@ const hasGear = (player: Look | null | undefined) => {
   return !!equip && SLOTS.some((s) => equip[s]);
 };
 /** Does the player wear something animated? */
-const animatedGear = (player: Look | null | undefined) =>
-  SLOTS.some((s) => {
-    const it = player?.equip?.[s] ? BUILTIN_BY_ID.get(player.equip[s]!) : null;
-    return !!it && isAnimated(it);
-  });
+const animatedGear = (gear: Gear) => SLOTS.some((s) => !!gear[s]?.frames);
 
 interface PaintOptions {
   color?: string;
   pose?: Pose;
   k?: number;
   head?: HeadKind;
-  build?: Build;
   /** 'back': seen from behind (back of the head, back sides of the items, cape over the body) */
   facing?: Facing;
   /** the player's glasses offset (Look.glassesY) */
   glassesY?: number;
-}
-
-const scaledCache = new WeakMap<Img, Map<number, HTMLCanvasElement>>();
-/** A picture squeezed or stretched to width w by repeating or dropping whole pixel columns (stays crisp). */
-function scaledWidth(img: Img, w: number): HTMLCanvasElement {
-  let byW = scaledCache.get(img);
-  if (!byW) scaledCache.set(img, (byW = new Map()));
-  const hit = byW.get(w);
-  if (hit) return hit;
-  const c = document.createElement('canvas');
-  c.width = w;
-  c.height = img.height;
-  const cx = c.getContext('2d')!;
-  cx.imageSmoothingEnabled = false;
-  for (let x = 0; x < w; x++)
-    cx.drawImage(
-      img,
-      Math.floor(((x + 0.5) * img.width) / w),
-      0,
-      1,
-      img.height,
-      x,
-      0,
-      1,
-      img.height,
-    );
-  byW.set(w, c);
-  return c;
 }
 
 type Limb = { b: Box; left: boolean };
@@ -925,7 +904,6 @@ function paintAvatar(
     pose = 'idle',
     k = K,
     head = 'face',
-    build = 'normal',
     facing = 'front',
     glassesY = 0,
   }: PaintOptions,
@@ -952,13 +930,9 @@ function paintAvatar(
       c2.fillRect((x + FOX) * s, (y + FOY) * s, w * s, hh * s);
     };
   const r = rectOn(bctx);
-  const B = BUILD[build] || BUILD.normal;
   const leftSide = (x: number, w: number) => x + w / 2 < FW / 2;
-  // arms move out (fat) or in (slim) with the torso, legs get wider or thinner
-  const back = facing === 'back';
   // (from behind left and right swap – only the arms differ between the sides, see placeX below)
-  const rLeg: Rect = (x, y, w, hh, c) =>
-    leftSide(x, w) ? r(x - B.leg, y, w + B.leg, hh, c) : r(x, y, w + B.leg, hh, c);
+  const back = facing === 'back';
   const put = (c2: CanvasRenderingContext2D, img: Img, x: number, y: number, flip = false) => {
     const w = img.width;
     const hh = img.height;
@@ -973,9 +947,8 @@ function paintAvatar(
     c2.restore();
   };
   const [hx, hy] = P.head;
-  const [tx0, ty] = P.torso;
-  const tw = 24 + 2 * B.side;
-  const tx = tx0 - B.side;
+  const [tx, ty] = P.torso;
+  const tw = 24;
   const outfit = gear.outfit?.item;
   const cape = () => {
     const img = frameOf(gear.cape);
@@ -997,8 +970,8 @@ function paintAvatar(
     x.imageSmoothingEnabled = false;
     return x;
   };
-  const tilePattern = (lctx: CanvasRenderingContext2D, art: NonNullable<ArmSpec['pattern']>) => {
-    const pat = patternOf(lctx, art, s, color);
+  const tilePattern = (lctx: CanvasRenderingContext2D, src: Img) => {
+    const pat = patternOf(lctx, src, s);
     if (!pat) return;
     lctx.save();
     lctx.globalCompositeOperation = 'source-atop';
@@ -1012,16 +985,14 @@ function paintAvatar(
   if (pspec) {
     const lctx = newLayer();
     const rl = rectOn(lctx);
-    const leg: Rect = (x, y, w, hh, c) =>
-      leftSide(x, w) ? rl(x - B.leg, y, w + B.leg, hh, c) : rl(x, y, w + B.leg, hh, c);
-    P.legs(leg, pspec.legs);
-    if (pspec.pattern) tilePattern(lctx, pspec.pattern);
+    P.legs(rl, pspec.legs);
+    if (gear.pants?.pattern) tilePattern(lctx, gear.pants.pattern);
     const cut = pspec.shorts ? ty + 28 + pspec.shorts : 999;
     if (pspec.stripe) {
       P.legs((x, y, w, hh) => {
         const y1 = Math.min(y + hh, cut);
         if (y1 <= y) return;
-        const outer = leftSide(x, w) ? x - B.leg : x + w + B.leg - 3;
+        const outer = leftSide(x, w) ? x : x + w - 3;
         rl(outer, y, 1, y1 - y, pspec.stripe!);
         rl(outer + 2, y, 1, y1 - y, pspec.stripe!);
       }, '');
@@ -1030,30 +1001,25 @@ function paintAvatar(
     if (pspec.shorts)
       P.legs((x, y, w, hh) => {
         const y0 = Math.max(y, cut);
-        if (y0 < y + hh) leg(x, y0, w, y + hh - y0, pspec.skin || hand);
+        if (y0 < y + hh) rl(x, y0, w, y + hh - y0, pspec.skin || hand);
       }, '');
     bctx.drawImage(lctx.canvas, 0, 0);
-  } else P.legs(rLeg, outfit?.legs || dark);
+  } else P.legs(r, outfit?.legs || dark);
   // plain shoes (boots are drawn over the shaded body)
   if (!gear.boots?.img) {
     const shoe = shade(color, -0.62);
     const [[lx, ly], [rx, ry]] = P.feet;
-    r(lx - B.leg - 1, ly - 4, 9 + B.leg, 4, shoe);
-    r(rx, ry - 4, 9 + B.leg, 4, shoe);
+    r(lx - 1, ly - 4, 9, 4, shoe);
+    r(rx, ry - 4, 9, 4, shoe);
   }
   // the torso with rounded shoulders
   r(tx + 2, ty, tw - 4, 1, color);
   r(tx + 1, ty + 1, tw - 2, 1, color);
   r(tx, ty + 2, tw, 26, color);
-  const torsoArt = outfit && (back ? outfit.back : outfit.art)?.torso;
+  // the outfit over the torso (centred: wider ones draw the arms themselves, see noArms)
+  const outfitImg = frameOf(gear.outfit, now);
   if (outfit) {
-    if (torsoArt) {
-      // built-in outfit: generated for this torso width (+ wrap columns when it replaces the arms)
-      const wrap = outfit.wrap || 0;
-      const img = artCanvas(outfit as Item, color, tw + 2 * wrap, facing);
-      if (img) put(bctx, img, tx - wrap, ty);
-    } else if (gear.outfit?.img)
-      put(bctx, gear.outfit.img, tx + Math.floor((tw - gear.outfit.img.width) / 2), ty);
+    if (outfitImg) put(bctx, outfitImg, tx + Math.floor((tw - outfitImg.width) / 2), ty);
   } else if (back) {
     // the spine
     r(tx + Math.floor(tw / 2), ty + 6, 1, 18, shade(color, -0.12));
@@ -1067,22 +1033,16 @@ function paintAvatar(
   // trousers: waistband & co. over the bottom of the torso (over the shirt, like suspenders)
   if (pants) {
     const py = ty + (pants.y ?? 20);
-    if ((back ? pants.back : pants.art)?.torso) {
-      const img = artCanvas(pants as Item, color, tw, facing);
-      if (img) put(bctx, img, tx, py);
-    } else if (gear.pants?.img)
-      put(bctx, gear.pants.img, tx + Math.floor((tw - gear.pants.img.width) / 2), py);
+    const img = frameOf(gear.pants, now);
+    if (img) put(bctx, img, tx + Math.floor((tw - img.width) / 2), py);
   }
   // --- arms: the pose's arms, or (gadget) one arm holds something and only the other one acts
   const spec: ArmSpec = gear.arms?.item.arm || {};
   const hold = spec.place === 'gadget' ? HOLD[spec.hold || 'low'] : null;
   const dy = ty - 40;
   const keep = (x: number, w: number) => !hold || leftSide(x, w);
-  /** pose coordinates → avatar coordinates (build, mirrored from behind) */
-  const placeX = (x: number, w: number) => {
-    const mx = back ? mirror(x, w) : x;
-    return mx + (leftSide(mx, w) ? -B.side : B.side);
-  };
+  /** pose coordinates → avatar coordinates (mirrored from behind) */
+  const placeX = (x: number, w: number) => (back ? mirror(x, w) : x);
   const place = ([x, y, w, hh]: Box): Box => [placeX(x, w), y, w, hh];
   const segs: Limb[] = [];
   const hands: HandBox[] = [];
@@ -1150,7 +1110,7 @@ function paintAvatar(
       over,
     } of hands)
       if (!over && !glove) ra(x, y, w, hh, handColor);
-    if (spec.pattern) tilePattern(actx, spec.pattern);
+    if (gear.arms?.pattern) tilePattern(actx, gear.arms.pattern);
     bctx.drawImage(actx.canvas, 0, 0);
   }
   bevel(bctx, layer.width, layer.height, Math.max(1, Math.round(s)));
@@ -1158,16 +1118,13 @@ function paintAvatar(
   const bootsImg = frameOf(gear.boots, now);
   if (bootsImg && gear.boots) {
     const { item } = gear.boots;
-    // boots are drawn for an 8 wide leg: as wide as the leg of this build (slim 6, fat 10), so
+    // boots are drawn for an 8 wide leg (dx: how far the left one moves; default: centred)
     // the trousers don't stick out beside them and slim feet don't run into each other
-    const f = (8 + B.leg) / 8;
-    const boots =
-      f === 1 ? bootsImg : scaledWidth(bootsImg, Math.max(1, Math.round(bootsImg.width * f)));
-    const dx =
-      item.dx != null ? Math.round(item.dx * f) : -Math.floor((boots.width - 8 - B.leg) / 2);
+    const boots = bootsImg;
+    const dx = item.dx != null ? item.dx : -Math.floor((boots.width - 8) / 2);
     const [[lx, ly], [rx]] = P.feet;
-    put(ctx, boots, lx - B.leg + dx, ly - boots.height);
-    put(ctx, boots, rx + 8 + B.leg - boots.width - dx, ly - boots.height, true);
+    put(ctx, boots, lx + dx, ly - boots.height);
+    put(ctx, boots, rx + 8 - boots.width - dx, ly - boots.height, true);
   }
   if (back) cape();
   ctx.drawImage(
@@ -1300,6 +1257,11 @@ function animate(canvas: HTMLCanvasElement, gear: Gear, paint: () => void) {
   if (!ticker) ticker = window.setInterval(tick, 40);
 }
 
+/** avatars still loading their selfie or items */
+let loading = 0;
+/** How many avatars wait for pictures (the preview's settle() waits for 0). */
+export const avatarsLoading = () => loading;
+
 export interface AvatarOptions {
   pose?: Pose;
   /** CSS pixels per logical pixel */
@@ -1345,7 +1307,6 @@ export function avatarEl(
       pose: p,
       k,
       head: headOf(player, head),
-      build: player?.build,
       facing,
       glassesY: player?.glassesY || 0,
     };
@@ -1353,14 +1314,17 @@ export function avatarEl(
     const src = head === 'mystery' || facing === 'back' ? null : faceFor(player, p);
     paintAvatar(canvas, opts, null);
     if (src || (gear && hasGear(player))) {
-      Promise.all([loadImg(src), gear ? gearOf(player, facing) : ({} as Gear)]).then(([img, g]) => {
-        if (current !== p) return;
-        paintAvatar(canvas, opts, img, g);
-        // animated items: repaint whenever one of them shows its next frame
-        if (gear && animatedGear(player))
-          animate(canvas, g, () => current === p && paintAvatar(canvas, opts, img, g));
-        else animated.delete(canvas);
-      });
+      loading++;
+      Promise.all([loadImg(src), gear ? gearOf(player, facing) : ({} as Gear)])
+        .then(([img, g]) => {
+          if (current !== p) return;
+          paintAvatar(canvas, opts, img, g);
+          // animated items: repaint whenever one of them shows its next frame
+          if (gear && animatedGear(g))
+            animate(canvas, g, () => current === p && paintAvatar(canvas, opts, img, g));
+          else animated.delete(canvas);
+        })
+        .finally(() => loading--);
     } else animated.delete(canvas);
   };
   draw(pose);
@@ -1465,16 +1429,7 @@ export function faceEl(
 
 /** Everything that changes how a player looks. */
 export const looksOf = (p: Look | null | undefined) =>
-  JSON.stringify([
-    p?.name,
-    p?.avatar,
-    p?.color,
-    p?.build,
-    p?.faces,
-    p?.equip,
-    p?.title,
-    p?.glassesY,
-  ]);
+  JSON.stringify([p?.name, p?.avatar, p?.color, p?.faces, p?.equip, p?.title, p?.glassesY]);
 
 /** Repaints every avatar and face of a player that is on screen (after a profile change). */
 export function refreshPlayer(player: Look & { id: string }, root: ParentNode = document) {

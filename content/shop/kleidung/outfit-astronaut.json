@@ -1,0 +1,10 @@
+{
+  "name": {
+    "de": "Raumanzug",
+    "en": "Space suit"
+  },
+  "tier": "epic",
+  "order": 1370,
+  "arms": "#e8e8f2",
+  "legs": "#e8e8f2"
+}

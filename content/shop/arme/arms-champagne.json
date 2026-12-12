@@ -1,0 +1,16 @@
+{
+  "name": {
+    "de": "Champagner-Dusche",
+    "en": "Champagne shower"
+  },
+  "tier": "epic",
+  "order": 1390,
+  "arm": {
+    "place": "gadget",
+    "hold": "high",
+    "grip": [11, 36]
+  },
+  "frames": 4,
+  "frameMs": 130,
+  "bevel": true
+}

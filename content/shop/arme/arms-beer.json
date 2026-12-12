@@ -1,0 +1,13 @@
+{
+  "name": {
+    "de": "Feierabendbier",
+    "en": "After-work beer"
+  },
+  "order": 1120,
+  "arm": {
+    "place": "gadget",
+    "hold": "high",
+    "grip": [3, 12]
+  },
+  "bevel": true
+}

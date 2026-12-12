@@ -17,7 +17,7 @@ import type { AchievementDef } from './achievements.ts';
 import type { DrawOp } from '../shared/draw-core.ts';
 import type { ContentReport } from './report.ts';
 import type { ContentTrack } from './tracking.ts';
-import type { Build, FaceEmotion, Skin, Slot } from '../shared/items.ts';
+import type { FaceEmotion, ItemPrices, Skin, Slot } from '../shared/items.ts';
 import type {
   AdminDiscord,
   GameNeed,
@@ -56,7 +56,6 @@ export interface Profile {
   faces?: Partial<Record<FaceEmotion, number>>;
   equip?: Partial<Record<Slot, string>>;
   title?: string;
-  build?: Build;
   /** head skin instead of the pixel face (bots: robot) */
   skin?: Skin;
   /** glasses moved up (−) or down (+) by this many art pixels (GLASSES_Y_MAX) */
@@ -112,6 +111,8 @@ export interface DbData {
   discord?: DiscordState;
   /** AI moderator: the limit (MODERATOR_MAX_PER_HOUR/_DAY) and usage counters (server/moderator/usage.ts) */
   moderatorUsage?: StoredUsage;
+  /** item prices set in the admin panel (over DEFAULT_PRICES, shared/items.ts) */
+  shopPrices?: Partial<ItemPrices>;
 }
 
 /** A Discord channel the bot posts lobbies to (/join there). */

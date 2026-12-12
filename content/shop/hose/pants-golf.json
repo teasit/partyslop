@@ -1,0 +1,11 @@
+{
+  "name": {
+    "de": "Karierte Golfhose",
+    "en": "Plaid golf pants"
+  },
+  "order": 1030,
+  "y": 24,
+  "pants": {
+    "legs": "#e8d8a0"
+  }
+}

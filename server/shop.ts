@@ -1,10 +1,19 @@
-import { BUILTIN_ITEMS, SLOTS, isSlot, type Item, type Slot } from '../shared/items.ts';
+import {
+  DEFAULT_PRICES,
+  PRICE_CLASSES,
+  SLOTS,
+  isSlot,
+  type Item,
+  type ItemPrices,
+  type Slot,
+} from '../shared/items.ts';
+import { itemPrice } from '../shared/itemfiles.ts';
 import type { ItemLock, ShopListing, Title } from '../shared/protocol.ts';
 import { achText } from './achievements.ts';
 import type { Deps, Profile } from './types.ts';
 
-/** An item as the shop lists it (built-in pixel art and drawing details stay on the client). */
-export type ShopItem = Omit<Item, 'art' | 'arm' | 'pants'>;
+/** An item as the shop lists it: from the catalog (server/items.ts), priced. */
+export type ShopItem = Item;
 
 /** How an item is obtained. */
 export type ItemKind = 'achievement' | 'gold' | 'free';
@@ -12,48 +21,74 @@ export const kindOf = (it: Pick<Item, 'unlock' | 'price'>): ItemKind =>
   it.unlock?.achievement ? 'achievement' : it.price > 0 ? 'gold' : 'free';
 
 /**
- * The accessory shop: hats, hair, glasses, outfits, pants, arm skins, capes, boots (built-in pixel art + custom images from
- * <content>/shop/) and titles (unlocked achievements).
+ * The accessory shop: hats, hair, glasses, outfits, pants, arm skins, capes, boots (the item
+ * catalog: built-in items from content/shop/, custom ones from <content>/shop/) and titles
+ * (unlocked achievements).
  *
  *   - gold items (item.price > 0): bought once with profile.gold (server/gold.ts), then owned
  *     (profile.owned)
  *   - achievement items (item.unlock = { achievement: '<game>:<id>' }): never for sale – the reward
  *     for that achievement; hidden ("?") in the shop until it is unlocked
- * The rules live in lockOf(); the listing, buy() and equip() use it.
+ * The rules live in lockOf(); the listing, buy() and equip() use it. Prices: an item's own (its
+ * JSON), else the price of its tier – set in the admin panel (prices()).
  */
 export class Shop {
   media: Deps['media'];
   achievements: Deps['achievements'];
-  /** names of the built-in items in the server's language (`items.<id>`, the German name otherwise) */
-  itemName: (id: string, name: string) => string;
+  store: Deps['store'] | null;
+  #priced: { from: unknown[]; key: string; items: ShopItem[]; byId: Map<string, ShopItem> } | null =
+    null;
 
   constructor({
     media,
     achievements,
-    i18n,
-  }: Pick<Deps, 'media' | 'achievements'> & Partial<Pick<Deps, 'i18n'>>) {
-    this.itemName = (id, name) => {
-      const s = i18n?.t(`items.${id}`);
-      return s && s !== `items.${id}` ? s : name;
-    };
+    store,
+  }: Pick<Deps, 'media' | 'achievements'> & Partial<Pick<Deps, 'store'>>) {
     this.media = media;
     this.achievements = achievements;
+    this.store = store ?? null;
   }
 
-  /** All items: built-in ones first, then custom ones. */
+  /** Gold prices of common items and of each tier: the admin's settings over the defaults. */
+  prices(): ItemPrices {
+    return { ...DEFAULT_PRICES, ...this.store?.data.shopPrices };
+  }
+
+  /** Changes prices (admin): whole numbers from 0 to 100000; the rest is ignored. */
+  setPrices(body: unknown): ItemPrices {
+    const next: Partial<ItemPrices> = { ...this.store?.data.shopPrices };
+    const o = body && typeof body === 'object' ? (body as Record<string, unknown>) : {};
+    for (const k of PRICE_CLASSES) {
+      const v = o[k];
+      if (Number.isInteger(v) && (v as number) >= 0 && (v as number) <= 100_000)
+        next[k] = v as number;
+    }
+    if (this.store) {
+      this.store.data.shopPrices = next;
+      this.store.save();
+    }
+    return this.prices();
+  }
+
+  /** All items in shop order (the catalog, priced). */
   items(): ShopItem[] {
-    return [
-      ...BUILTIN_ITEMS.map(({ art, arm, pants, ...rest }) => ({
-        ...rest,
-        name: this.itemName(rest.id, rest.name),
-        builtin: true,
-      })),
-      ...(this.media.items || []),
-    ];
+    return this.#catalog().items;
   }
 
   item(id: string): ShopItem | null {
-    return this.items().find((it) => it.id === id) || null;
+    return this.#catalog().byId.get(id) || null;
+  }
+
+  /** The priced catalog, made again when the catalog or the prices change. */
+  #catalog() {
+    const from = this.media.items || [];
+    const prices = this.prices();
+    const key = JSON.stringify(prices);
+    if (this.#priced?.from !== from || this.#priced.key !== key) {
+      const items = from.map((it) => ({ ...it, price: itemPrice(it, prices) }));
+      this.#priced = { from, key, items, byId: new Map(items.map((it) => [it.id, it])) };
+    }
+    return this.#priced;
   }
 
   /** Why an item can't be used (null = usable): { reason: 'achievement', key } | { reason: 'price', price } */

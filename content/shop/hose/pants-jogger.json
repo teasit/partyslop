@@ -1,0 +1,12 @@
+{
+  "name": {
+    "de": "Kontrollverlust-Jogginghose",
+    "en": "Gave-up sweatpants"
+  },
+  "order": 960,
+  "y": 24,
+  "pants": {
+    "legs": "#7a7a88",
+    "stripe": "#ffffff"
+  }
+}

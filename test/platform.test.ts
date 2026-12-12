@@ -14,20 +14,13 @@ import {
 import { balanceTeams, shuffleTeams } from '../server/teams.ts';
 import { hashPin, verifyPin } from '../server/auth.ts';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import sharp from 'sharp';
-import {
-  BUILTIN_ITEMS,
-  SLOTS,
-  FACE_EMOTIONS,
-  ITEM_PRICE,
-  RARE_PRICE,
-  TIERS,
-  TIER_PRICE,
-  isAnimated,
-} from '../shared/items.ts';
+import { SLOTS, SLOT_FOLDERS, FACE_EMOTIONS, DEFAULT_PRICES, type Item } from '../shared/items.ts';
+import { BUILTIN_SHOP, prepareItems } from '../server/items.ts';
 import { tvFavicon, tvFrame, tvSvg, TV_FRAMES, TV_PALETTE } from '../shared/tvbuddy.ts';
-import { artRgba, itemFileMeta, itemPrice } from '../shared/itemfiles.ts';
+import { itemFileMeta, itemPrice } from '../shared/itemfiles.ts';
 import { socialPreviewSvg, SVG_FILE } from '../scripts/social-preview.ts';
 import { parseEmojiEmote, imageEmoteEmotion, imageEmoteName } from '../server/emotes.ts';
 
@@ -493,107 +486,108 @@ test('TV buddy logo: favicon.svg is up to date, every frame uses the palette', (
   }
 });
 
-test('built-in items are valid pixel art', () => {
-  const ids = new Set();
-  for (const it of BUILTIN_ITEMS) {
-    assert.ok(SLOTS.includes(it.slot), it.id);
-    assert.ok(!ids.has(it.id), `duplicate ${it.id}`);
-    ids.add(it.id);
-    // achievement rewards are never for sale, rare/epic/legendary items cost their tier's price, the rest the same
-    assert.equal(it.price, it.unlock ? 0 : it.tier ? TIER_PRICE[it.tier] : ITEM_PRICE, it.id);
-    if (it.tier) assert.ok(TIERS.includes(it.tier), `${it.id}: tier`);
-    if (isAnimated(it)) assert.ok(it.tier, `${it.id}: animated items are at least rare`);
-    if (it.frameMs) assert.ok(it.art?.frames?.length, `${it.id}: frameMs without frames`);
-    // arm skins may come without art: then they recolor or pattern the arms
-    if (!it.art) {
-      assert.equal(it.slot, 'arms', `${it.id}: art missing`);
-      assert.ok(
-        it.arm?.sleeve || it.arm?.pattern,
-        `${it.id}: an arm skin without art needs a sleeve or pattern`,
-      );
-      continue;
-    }
+test('built-in items: valid pictures and settings (content/shop/)', async () => {
+  // every JSON is valid, every picture fits its slot
+  const problems: string[] = [];
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'items-'));
+  const items = await prepareItems({
+    customDir: null,
+    dest: tmp,
+    lang: 'de',
+    log: (m) => problems.push(m),
+  });
+  assert.deepEqual(problems, []);
+  const size = async (url: string | undefined) => {
+    const file = path.join(tmp, url!.replace(/^\/media\/items\//, '').replace(/\?.*$/, ''));
+    const { info, data } = await sharp(file)
+      .ensureAlpha()
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    return { w: info.width, h: info.height, data };
+  };
+  const files = SLOTS.flatMap((s) =>
+    fs.readdirSync(path.join(BUILTIN_SHOP, SLOT_FOLDERS[s])).filter((f) => f.endsWith('.json')),
+  );
+  assert.equal(items.length, files.length, 'one item per JSON');
+  const en = new Set<string>();
+  for (const it of items) {
+    const raw = JSON.parse(
+      fs.readFileSync(path.join(BUILTIN_SHOP, SLOT_FOLDERS[it.slot], `${it.id}.json`), 'utf8'),
+    );
+    if (raw.name?.en) en.add(it.id);
+    assert.ok(it.builtin && typeof it.order === 'number', `${it.id}: built-in, ordered`);
+    // animated: frames side by side, at least rare
+    const n = it.frames || 1;
+    assert.equal(!!it.frameMs, n > 1, `${it.id}: frameMs ⇔ frames`);
+    if (n > 1) assert.ok(it.tier, `${it.id}: animated items are at least rare`);
     if (it.slot === 'pants') assert.ok(it.pants?.legs, `${it.id}: trousers need a leg color`);
     if (it.arm?.place === 'gadget') assert.ok(it.arm.grip, `${it.id}: where is it held?`);
-    // outfits are generated for every torso width (slim 16, normal 24, fat 36 + wrap columns)
-    const variants = it.art.torso
-      ? [16, 24, 36].map((w) => it.art!.torso!(w + 2 * (it.wrap || 0)))
-      : [it.art.rows, ...(it.art.frames || [])];
-    for (const rows of variants) {
-      if (it.art.torso && it.slot === 'outfit') assert.equal(rows!.length, 28, `${it.id}: 28 rows`);
-      for (const row of rows!) {
-        for (const ch of row)
-          if (ch !== '.' && ch !== 'C' && ch !== 'D' && ch !== 'E')
-            assert.ok(it.art.colors[ch], `${it.id}: color for "${ch}"`);
-      }
+    // arm skins may come without a picture: then they recolor or pattern the arms
+    if (!it.url) {
+      assert.equal(it.slot, 'arms', `${it.id}: picture missing`);
+      assert.ok(it.arm?.sleeve || it.pattern, `${it.id}: needs a sleeve colour or a pattern`);
+      continue;
     }
-    // all frames of an animation have the same size
-    for (const f of it.art.frames || [])
-      assert.deepEqual(
-        [f.length, f[0].length],
-        [it.art.rows!.length, it.art.rows![0].length],
-        `${it.id}: frame size`,
-      );
+    const front = await size(it.url);
+    assert.equal(front.w % n, 0, `${it.id}: ${n} frames of equal width`);
+    const fw = front.w / n;
+    // outfits cover the 24 × 28 torso (+ wrap columns), trousers its width
+    if (it.slot === 'outfit') assert.deepEqual([fw, front.h], [24 + 2 * (it.wrap || 0), 28], it.id);
+    if (it.slot === 'pants') assert.equal(fw, 24, it.id);
     // hats must fit into the 16 art rows above the head
-    if (it.slot === 'hat') assert.ok(it.art!.rows!.length - it.sink! <= 16, `${it.id} too tall`);
-    // every item has a back side (null: can't be seen from behind – only glasses)
-    assert.ok(it.back !== undefined, `${it.id}: back side missing`);
-    if (it.back === null)
+    if (it.slot === 'hat') assert.ok(front.h - it.sink! <= 16, `${it.id} too tall`);
+    // every item has a back side – only glasses may be invisible from behind
+    if (it.back === false) {
       assert.equal(it.slot, 'glasses', `${it.id}: only glasses may be invisible from behind`);
-    else {
-      const backs = it.back.torso
-        ? [16, 24, 36].map((w) => it.back!.torso!(w + 2 * (it.wrap || 0)))
-        : [it.back.rows];
-      for (const rows of [...backs, ...(it.back.frames || [])]) {
-        assert.ok(rows && rows.length, `${it.id}: back rows`);
-        if (it.back.torso && it.slot === 'outfit')
-          assert.equal(rows!.length, 28, `${it.id}: back 28 rows`);
-        for (const row of rows!)
-          for (const ch of row)
-            if (ch !== '.' && ch !== 'C' && ch !== 'D' && ch !== 'E')
-              assert.ok(it.back.colors[ch], `${it.id}: back color for "${ch}"`);
-      }
-      // hair and hats keep their anchor: same height, so the back sits where the front does
-      if ((it.slot === 'hair' || it.slot === 'hat') && it.art!.rows)
-        assert.equal(it.back.rows!.length, it.art!.rows.length, `${it.id}: back as tall as front`);
-      if (it.slot === 'hair')
-        assert.notDeepEqual(
-          it.back.rows,
-          it.art!.rows,
-          `${it.id}: hair looks different from behind`,
-        );
+      continue;
     }
+    assert.ok(it.back, `${it.id}: back side missing`);
+    const back = await size(it.back);
+    // hair and hats keep their anchor: same height, so the back sits where the front does
+    if (it.slot === 'hair' || it.slot === 'hat')
+      assert.equal(back.h, front.h, `${it.id}: back as tall as front`);
+    if (it.slot === 'hair')
+      assert.ok(!back.data.equals(front.data), `${it.id}: hair looks different from behind`);
   }
-  for (const slot of SLOTS)
-    assert.ok(BUILTIN_ITEMS.filter((it) => it.slot === slot).length >= 4, slot);
+  assert.equal(en.size, items.length, 'English names');
+  for (const slot of SLOTS) assert.ok(items.filter((it) => it.slot === slot).length >= 4, slot);
+  fs.rmSync(tmp, { recursive: true, force: true });
 });
 
 test('custom items as files: a JSON next to the picture sets name, price and placement', async () => {
   const { phones } = await setupTable(srv, ['Itemfan']);
   const shop = (await req('GET', `${srv.P}/api/shop`, { cookie: phones[0].cookie })).json;
-  const lupe = shop.items.find((it) => it.id === 'c-glasses-lupe');
+  const lupe = shop.items.find((it: Item) => it.id === 'c-glasses-lupe');
   assert.equal(lupe.name, 'Große Lupe', 'the name in the server language');
   assert.equal(lupe.tier, 'epic');
-  assert.equal(lupe.price, TIER_PRICE.epic, 'priced by its rarity');
+  assert.equal(lupe.price, DEFAULT_PRICES.epic, 'priced by its rarity');
   assert.equal(lupe.y, 10);
   assert.equal(lupe.sink, undefined, 'glasses have no sink – skipped');
-  // the placement for the avatars, revalidated (a changed file shows up after a restart)
-  const r = await fetch(`${srv.P}/media/items/c-glasses-lupe.json`);
+  // the catalog for the avatars: built-in and custom items, revalidated (changes after a restart)
+  const r = await fetch(`${srv.P}/media/items.json`);
   assert.equal(r.status, 200);
-  assert.deepEqual(await r.json(), { y: 10 });
   assert.equal(r.headers.get('cache-control'), 'no-cache');
-  const again = await fetch(`${srv.P}/media/items/c-glasses-lupe.json`, {
+  const catalog = (await r.json()) as Item[];
+  const inCatalog = catalog.find((it) => it.id === 'c-glasses-lupe')!;
+  assert.equal(inCatalog.y, 10);
+  assert.equal(inCatalog.back, false, 'glasses without a back picture: invisible from behind');
+  assert.equal(inCatalog.price, undefined, 'prices are the shop’s business');
+  assert.ok(catalog.find((it) => it.id === 'hat-party')?.builtin);
+  const again = await fetch(`${srv.P}/media/items.json`, {
     headers: { 'if-modified-since': r.headers.get('last-modified')! },
   });
   assert.equal(again.status, 304);
-  // items without a JSON: the defaults, still a placement file (no 404 in the browser)
-  assert.deepEqual(await (await fetch(`${srv.P}/media/items/c-hat-goldene-krone.json`)).json(), {});
+  // pictures carry a content hash: cached for good
+  const pic = await fetch(`${srv.P}${inCatalog.url}`);
+  assert.equal(pic.status, 200);
+  assert.match(inCatalog.url!, /\?v=[0-9a-f]{10}$/);
+  assert.match(pic.headers.get('cache-control')!, /immutable/);
   phones[0].ws.close();
 });
 
 test('custom item settings: what is checked', () => {
   const ok = itemFileMeta(
-    { name: 'Krone', price: 12, unlock: 'quiz:streak', sink: -2, nsfw: true },
+    { name: 'Krone', price: 12, unlock: 'quiz:streak', sink: -2, nsfw: true, order: 5 },
     'hat',
     'de',
   );
@@ -603,11 +597,17 @@ test('custom item settings: what is checked', () => {
     price: 12,
     unlock: { achievement: 'quiz:streak' },
     nsfw: true,
+    order: 5,
     anchors: { sink: -2 },
   });
-  assert.equal(itemPrice(ok.meta), 0, 'a reward is not for sale');
-  assert.equal(itemPrice({}), ITEM_PRICE);
-  assert.equal(itemPrice({ tier: 'legendary' }), TIER_PRICE.legendary);
+  assert.equal(itemPrice(ok.meta, DEFAULT_PRICES), 0, 'a reward is not for sale');
+  assert.equal(itemPrice({}, DEFAULT_PRICES), DEFAULT_PRICES.normal);
+  assert.equal(itemPrice({ tier: 'legendary' }, DEFAULT_PRICES), DEFAULT_PRICES.legendary);
+  assert.equal(
+    itemPrice({ tier: 'rare' }, { ...DEFAULT_PRICES, rare: 7 }),
+    7,
+    'the admin’s prices',
+  );
   const bad = itemFileMeta(
     { price: -1, tier: 'mythic', unlock: 'nope', arms: 'red', wrap: 99, extra: 1 },
     'outfit',
@@ -621,10 +621,36 @@ test('custom item settings: what is checked', () => {
     'falls back to English',
   );
   assert.deepEqual(itemFileMeta([], 'hat', 'de').problems, ['not a JSON object']);
-  // built-in art as the client paints it: player colour, edge light
-  const px = artRgba({ rows: ['CC', 'xx'], colors: { x: '#000000' }, flat: true }, '#ff0000');
-  assert.deepEqual([...px.data.subarray(0, 4)], [255, 0, 0, 255]);
-  assert.deepEqual([...px.data.subarray(8, 12)], [0, 0, 0, 255]);
+  // animation, back side and the nested specs of arm skins and trousers
+  const arm = itemFileMeta(
+    {
+      frames: 4,
+      frameMs: 150,
+      bevel: true,
+      back: false,
+      arm: { place: 'gadget', grip: [7, 9], over: true, wobble: 1, hold: 'up' },
+      patternBevel: true,
+    },
+    'arms',
+    'de',
+  );
+  assert.deepEqual(arm.meta, {
+    back: false,
+    anchors: {
+      frames: 4,
+      frameMs: 150,
+      bevel: true,
+      arm: { place: 'gadget', grip: [7, 9], over: true },
+      patternBevel: true,
+    },
+  });
+  assert.deepEqual(arm.problems, ['arm.wobble: unknown', 'arm.hold: one of low, high']);
+  assert.deepEqual(itemFileMeta({ pants: { shorts: 2 } }, 'pants', 'de').problems, [
+    'pants.legs: the colour of the trousers is needed',
+  ]);
+  assert.deepEqual(itemFileMeta({ arm: {} }, 'hat', 'de').problems, [
+    'arm: not used for hat items',
+  ]);
 });
 
 test('emotion selfies, accessory shop, custom items and titles', { timeout: 30_000 }, async () => {
@@ -686,18 +712,13 @@ test('emotion selfies, accessory shop, custom items and titles', { timeout: 30_0
       .every(
         (it) =>
           it.kind === 'gold' &&
-          it.price === (it.tier ? TIER_PRICE[it.tier] : ITEM_PRICE) &&
+          it.price === DEFAULT_PRICES[(it.tier as 'rare') || 'normal'] &&
           !it.owned,
       ),
   );
   assert.ok(
-    shop.items.some((it) => it.tier === 'rare' && it.price === RARE_PRICE),
+    shop.items.some((it) => it.tier === 'rare' && it.price === DEFAULT_PRICES.rare),
     'animated items are rare',
-  );
-  assert.equal(
-    shop.items.find((it) => it.id === 'arms-cat').arm,
-    undefined,
-    'drawing details stay on the client',
   );
   assert.equal(
     (
@@ -717,11 +738,11 @@ test('emotion selfies, accessory shop, custom items and titles', { timeout: 30_0
     ).status,
     403,
   );
-  const custom = shop.items.find((it) => it.custom && it.slot === 'hat');
+  const custom = shop.items.find((it) => !it.builtin && it.slot === 'hat');
   assert.equal(custom.id, 'c-hat-goldene-krone');
   assert.deepEqual(
     shop.items
-      .filter((it) => it.custom)
+      .filter((it) => !it.builtin)
       .map((it) => it.id)
       .sort(),
     ['c-glasses-lupe', 'c-hat-goldene-krone'],
@@ -730,17 +751,15 @@ test('emotion selfies, accessory shop, custom items and titles', { timeout: 30_0
   const img = await fetch(`${srv.P}${custom.url}`);
   const meta = await sharp(Buffer.from(await img.arrayBuffer())).metadata();
   assert.ok(meta.width <= 48 && meta.height <= 20, `pixel size ${meta.width}x${meta.height}`);
-  // back sides: the own picture for the crown, nothing (1×1 transparent) for the glasses
-  const back = await fetch(`${srv.P}/media/items/c-hat-goldene-krone--back.png`);
+  // back sides: the own picture for the crown, none for the glasses (invisible from behind)
+  assert.match(custom.back, /^\/media\/items\/c-hat-goldene-krone--back\.png\?v=/);
+  const back = await fetch(`${srv.P}${custom.back}`);
   assert.equal(back.status, 200);
   const px = await sharp(Buffer.from(await back.arrayBuffer()))
     .raw()
     .toBuffer({ resolveWithObject: true });
   assert.deepEqual([...px.data.subarray(0, 3)], [255, 0, 0], 'the red back picture');
-  const gBack = await sharp(
-    Buffer.from(await (await fetch(`${srv.P}/media/items/c-glasses-lupe--back.png`)).arrayBuffer()),
-  ).metadata();
-  assert.equal(gBack.width, 1);
+  assert.equal(shop.items.find((it) => it.id === 'c-glasses-lupe').back, false);
   // equip
   assert.equal(
     (
@@ -761,7 +780,7 @@ test('emotion selfies, accessory shop, custom items and titles', { timeout: 30_0
     ).status,
     400,
   );
-  // not bought yet → can't wear it; buying costs ITEM_PRICE once
+  // not bought yet → can't wear it; buying costs the price of a common item once
   assert.equal(
     (
       await req('POST', `${srv.P}/api/profile/equip`, {
@@ -776,7 +795,7 @@ test('emotion selfies, accessory shop, custom items and titles', { timeout: 30_0
     body: { id: custom.id },
   });
   assert.equal(bought.status, 200);
-  assert.equal(bought.json.shop.gold, 100 - ITEM_PRICE);
+  assert.equal(bought.json.shop.gold, 100 - DEFAULT_PRICES.normal);
   assert.equal(bought.json.shop.items.find((it) => it.id === custom.id).owned, true);
   assert.equal(
     (await req('POST', `${srv.P}/api/shop/buy`, { cookie: ph.cookie, body: { id: custom.id } }))

@@ -12,7 +12,7 @@ import {
 } from './util.ts';
 import { createAdminApp } from './admin.ts';
 import { verifyPin, hashPin, PIN_RE, LOCK_RULES, failDelay } from './auth.ts';
-import { isBuild, isFaceEmotion, glassesYOf } from '../shared/items.ts';
+import { isFaceEmotion, glassesYOf } from '../shared/items.ts';
 import type { Deps } from './types.ts';
 import { arcadeBest, arcadeGame, recordArcade } from './arcade.ts';
 import { WebApp } from './web.ts';
@@ -283,7 +283,6 @@ async function playerApi(
       if (!lobby) return sendJson(res, 409, { error: 'no_lobby' });
       const guest = lobby.addGuest(name, color);
       if (!guest) return sendJson(res, 429, { error: 'too_many_guests' });
-      if (isBuild(body.build)) guest.build = body.build;
       if (deps.config.startGold > 0) guest.gold = deps.config.startGold;
       store.bindDevice(dev.hash, guest.id);
       return sendJson(res, 200, { profile: room.publicProfile(guest, !!lobby?.sfw) });
@@ -294,7 +293,6 @@ async function playerApi(
     if (wait) return sendJson(res, 429, { error: 'too_many', retry: Math.ceil(wait / 1000) });
     auth.fail(`profiles:${ip}`, LOCK_RULES.profiles);
     const created = store.createProfile({ name, color });
-    if (isBuild(body.build)) created.build = body.build;
     if (deps.config.startGold > 0) created.gold = deps.config.startGold;
     store.bindDevice(dev.hash, created.id);
     return sendJson(res, 200, { profile: room.publicProfile(created, !!lobby?.sfw) });
@@ -369,8 +367,6 @@ async function playerApi(
       prof.name = name;
     }
     if (body.color !== undefined && PALETTE.includes(body.color)) prof.color = body.color;
-    // body build: slim, normal or fat
-    if (isBuild(body.build)) prof.build = body.build;
     // glasses higher or lower on the face (wardrobe slider)
     const gy = glassesYOf(body.glassesY);
     if (gy !== null) prof.glassesY = gy || undefined;
