@@ -1,8 +1,10 @@
 import type { Server } from 'node:http';
 import { WebSocketServer, type RawData } from 'ws';
 import { clientIp } from './util.ts';
+import { web } from './app.ts';
+import { frame } from './room.ts';
 import type { Deps, Socket } from './types.ts';
-import type { HostToServer, PlayerToServer } from '../shared/protocol.ts';
+import type { HostToServer, PlayerToServer, VersionMsg } from '../shared/protocol.ts';
 
 export function attachWs(server: Server, role: 'player' | 'host', deps: Deps): WebSocketServer {
   const { config, auth, store } = deps;
@@ -48,6 +50,9 @@ export function attachWs(server: Server, role: 'player' | 'host', deps: Deps): W
         );
         return;
       }
+      // the version of this server, first and before any close below (a lobby gone with the
+      // restart): a page loaded before an update asks for a refresh (client/js/common/update.ts)
+      ws.send(frame({ t: 'version', v: web.version() } satisfies VersionMsg));
       // messages are untrusted JSON: parsed here, every handler checks the fields it uses
       const handle =
         <M>(fn: (msg: M) => unknown) =>

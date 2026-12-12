@@ -38,8 +38,8 @@ after(async () => {
   await srv?.stop();
 });
 
-/** A page that records its errors and failed requests. */
-async function open(url: string, cookie?: string) {
+/** A page that records its errors and failed requests (`prepare`: before it is loaded). */
+async function open(url: string, cookie?: string, prepare?: (page: Page) => Promise<unknown>) {
   const ctx = await browser.newContext({ viewport: { width: 1280, height: 720 } });
   if (cookie) {
     const [name, value] = cookie.split('=');
@@ -59,6 +59,7 @@ async function open(url: string, cookie?: string) {
     const f = r.failure()?.errorText || '';
     if (!/ERR_ABORTED/.test(f)) errors.push(`failed ${new URL(r.url()).pathname}: ${f}`);
   });
+  await prepare?.(page);
   await page.goto(srv.P + url);
   return { page, errors, close: () => ctx.close() };
 }
@@ -87,6 +88,38 @@ test('browser: the TV page of a new lobby loads', { skip }, async () => {
   const { page, errors, close } = await open('/host/ABCDE', cookie);
   await page.waitForFunction(APP_READY, null, { timeout: 10_000 });
   await sleep(500);
+  assert.deepEqual(errors, []);
+  await close();
+});
+
+/**
+ * The page as loaded before an update: its version (ps-version) becomes another than the server's
+ * while it is parsed, before its code runs – on the first load only, the refresh keeps the real one.
+ * (Not with page.route: Chromium blocks the websocket of a page that did not come from the server.)
+ */
+const OLDER_PAGE = `if (!sessionStorage.getItem('older')) {
+  sessionStorage.setItem('older', '1');
+  new MutationObserver((_, obs) => {
+    const m = document.querySelector('meta[name="ps-version"]');
+    if (m) {
+      m.content = 'before-update';
+      obs.disconnect();
+    }
+  }).observe(document, { childList: true, subtree: true });
+}`;
+
+test('browser: a page older than the running server asks for a refresh', { skip }, async () => {
+  const { cookie } = await hostCookie(srv);
+  const { page, errors, close } = await open('/host/ABCDE', cookie, (p) =>
+    p.addInitScript(OLDER_PAGE),
+  );
+  await page.waitForSelector('.update-pending', { timeout: 10_000 });
+  assert.match((await page.textContent('.update-pending')) || '', /UPDATE/);
+  // the refresh loads the page of the running server: no prompt any more
+  await Promise.all([page.waitForEvent('load'), page.click('.update-pending button')]);
+  await page.waitForFunction(APP_READY, null, { timeout: 10_000 });
+  await sleep(500);
+  assert.equal(await page.locator('.update-pending').count(), 0);
   assert.deepEqual(errors, []);
   await close();
 });

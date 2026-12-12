@@ -29,6 +29,9 @@ export function asset(url: string): string {
 /** The build id ('' outside a built page). */
 export const buildId = () => meta('ps-build');
 
+/** The version of this page: build + translations ('' outside a built page), see ./update.ts. */
+export const pageVersion = () => meta('ps-version');
+
 /** A picture of public/img with the build id: cached by the browser until the next build. */
 export function imgUrl(url: string): string {
   const b = buildId();

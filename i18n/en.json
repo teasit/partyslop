@@ -44,7 +44,12 @@
     "round": "Round {n}/{total}",
     "audience": "Audience",
     "censored": "censored",
-    "censor": "Censor"
+    "censor": "Censor",
+    "update": {
+      "title": "UPDATE PENDING",
+      "text": "Please refresh your window to update your device.",
+      "refresh": "Refresh"
+    }
   },
   "start": {
     "press": "PRESS START",

@@ -144,6 +144,11 @@ Nothing is loaded from a CDN – fonts, PixiJS and everything else come from the
 - Caching: `/assets/…` is `immutable` (a new build has new names); pages and the logical URLs are
   revalidated (`ETag` → `304`), so a reload picks up a new build at once and loads only what
   changed. Pictures in `public/img` carry the build id (`?v=`), the translations a hash.
+- Update pending: every page carries the version it was made from (`ps-version`: build +
+  translations), and every websocket connection starts with the running server's (`version`).
+  When the server was updated and restarted while a TV or phone stayed open, the two differ and
+  the page shows _UPDATE PENDING_ with a refresh button (`client/js/common/update.ts`). Nothing
+  asks the registry: an image that is only available changes nothing until the server runs it.
 - Compression: brotli or gzip, whatever the browser accepts – precompressed for the build, cached
   in memory for everything else (SVGs, JSON).
 

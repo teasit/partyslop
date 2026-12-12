@@ -7,6 +7,9 @@
  * - The pages (host.html, player.html …) get the import map of the build (logical URL → hashed
  *   file), hashed stylesheets and <link rel="modulepreload"> for their chunks. They are
  *   revalidated on every load (ETag → 304), so a refresh picks up a new build at once.
+ * - Every page carries the version it was made from (`ps-version`: build + translations); every
+ *   websocket connection tells the server's (server/ws.ts). A page of an older build than the
+ *   running server asks for a refresh (client/js/common/update.ts).
  * - Everything else (public/img, the logical URLs of old pages) is served with an ETag and
  *   `no-cache`, compressed on the fly (memoized) when the browser accepts it. /img/… with the
  *   build's `?v=` is cached for good.
@@ -275,6 +278,16 @@ export class WebApp {
     return this.#manifest;
   }
 
+  /**
+   * What a page load delivers right now: the build (code, stylesheets, pictures) and the
+   * translations. Written into every page (`ps-version`) and told on every websocket connection –
+   * a page whose own differs was loaded before the server was updated (and restarted), see
+   * client/js/common/update.ts. '' without a build.
+   */
+  version(m = this.manifest()): string {
+    return m ? `${m.build}.${this.#i18n?.etag.slice(1, -1) ?? ''}` : '';
+  }
+
   /** The import map of the pages: logical URLs (and vendor prefixes) → hashed files. */
   importMap(m: Manifest) {
     return { imports: { ...m.files, ...m.prefixes } };
@@ -297,6 +310,7 @@ export class WebApp {
       );
       const head = [
         `<meta name="ps-build" content="${m.build}" />`,
+        `<meta name="ps-version" content="${this.version(m)}" />`,
         `<meta name="ps-i18n" content="${this.#i18nUrl}" />`,
         `<script type="importmap">${JSON.stringify(this.importMap(m))}</script>`,
         `<link rel="preload" href="${this.#i18nUrl}" as="fetch" crossorigin />`,
