@@ -35,6 +35,7 @@ import type {
 import { tvBuddy, wordmark } from '../common/brand.js';
 import type { Rect } from '/shared/emote-layout.js';
 import { emoteSpot } from './emote-space.js';
+import { publishTopbar } from './topbar.js';
 import { preloadGame } from '../common/assets.js';
 
 /** A mounted TV screen: the lobby, a game, the podium … (every hook is optional). */
@@ -369,6 +370,7 @@ const topbar = viewer
     )
   : h('div.topbar', pauseBtn, skipBtn, abortBtn, musicWrap, sfxBtn);
 document.body.append(topbar);
+publishTopbar(topbar);
 
 // ------------------------------------------------------------- screens
 

@@ -20,6 +20,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
+import { allGames } from './games/index.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const PUBLIC = path.join(ROOT, 'public');
@@ -366,7 +367,14 @@ export class WebApp {
     }
     if (rel.includes('\0')) return false;
     if (rel === '/preview/games.json') {
-      new Body(JSON.stringify({ games: this.previews() }), MIME['.json']).send(req, res);
+      // unpausable: real-time games – the preview's top bar has no Pause there, like the TV's
+      const unpausable = [...allGames.values()]
+        .filter((g) => g.pausable === false)
+        .map((g) => g.id);
+      new Body(JSON.stringify({ games: this.previews(), unpausable }), MIME['.json']).send(
+        req,
+        res,
+      );
       return true;
     }
     if (rel.startsWith('/assets/')) {

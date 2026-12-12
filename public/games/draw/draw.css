@@ -27,9 +27,8 @@
 .dr-head {
   display: flex;
   align-items: center;
-  justify-content: center;
   gap: 0.8vw;
-  padding: 0 18vw;
+  padding-right: var(--topbar-room);
   min-height: 4.5vh;
   flex: none;
 }
@@ -39,6 +38,10 @@
   background: var(--pink);
 }
 .dr-who {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
   font-family: var(--title);
   font-size: 0.8rem;
   color: var(--cyan);

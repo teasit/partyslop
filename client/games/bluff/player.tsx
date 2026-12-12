@@ -67,10 +67,10 @@ function Top({
   children?: ComponentChildren;
 }) {
   return (
-    <div class="g-col bl-p">
+    <div class="g-col bf-p">
       <div class="g-top">
         <span>{api.t('common.round', { n: d.round, total: d.rounds })}</span>
-        {d.mult > 1 && <span class="bl-x2">x2</span>}
+        {d.mult > 1 && <span class="bf-x2">x2</span>}
       </div>
       <TimerBar endsAt={d.endsAt} />
       <div class="g-prompt">{d.q}</div>
@@ -184,7 +184,7 @@ function Reveal({ data: d, api }: Props<'reveal'>) {
     if (mine && mine.points > 0) vibrate([50, 30, 50]);
   });
   return (
-    <div class="p-center bl-p">
+    <div class="p-center bf-p">
       {mine && (
         <>
           <div
@@ -195,7 +195,7 @@ function Reveal({ data: d, api }: Props<'reveal'>) {
             <div class="qp-big">{t('bluff.player.foundTruth')}</div>
           ) : (
             mine.votedFor && (
-              <div class="bl-fell-p">
+              <div class="bf-fell-p">
                 {t('bluff.player.fellFor', { names: names(mine.votedFor.authors) })}
               </div>
             )

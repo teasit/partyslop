@@ -385,7 +385,7 @@
     }
   },
   "game": {
-    "abort": "Quit game",
+    "abort": "Quit",
     "skip": "Skip ▶",
     "pause": "⏸ Pause",
     "resume": "▶ Resume",
