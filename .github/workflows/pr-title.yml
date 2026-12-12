@@ -2,32 +2,29 @@ name: PR title
 
 # PRs are squash-merged, so the PR title becomes the commit on main that release-please reads:
 # it must follow Conventional Commits (feat(bowling): …, fix(lobby): …), see docs/development.md.
+#
+# A plain `pull_request` workflow without a token or third-party action: it only reads the title
+# from the event (passed through an environment variable, never pasted into the script). The old
+# `pull_request_target` version never started (startup_failure on every PR).
 
 on:
-  pull_request_target:
+  pull_request:
     types: [opened, edited, synchronize, reopened]
 
-permissions:
-  pull-requests: read
+permissions: {}
 
 jobs:
   conventional:
     runs-on: ubuntu-latest
     steps:
-      - uses: amannn/action-semantic-pull-request@v6
+      - name: Conventional Commits title
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          types: |
-            feat
-            fix
-            perf
-            revert
-            docs
-            refactor
-            test
-            build
-            ci
-            chore
-            style
-          requireScope: false
+          TITLE: ${{ github.event.pull_request.title }}
+        run: |
+          types='feat|fix|perf|revert|docs|refactor|test|build|ci|chore|style'
+          if printf '%s' "$TITLE" | grep -Eq "^($types)(\([A-Za-z0-9._/,+-]+\))?!?: [^ ].*"; then
+            echo "ok: $TITLE"
+          else
+            echo "::error title=PR title::Use Conventional Commits, e.g. 'feat(bowling): …' or 'fix: …' (types: ${types//|/, }) – got: $TITLE"
+            exit 1
+          fi
