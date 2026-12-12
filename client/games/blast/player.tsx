@@ -1,12 +1,11 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { useSignal } from '@preact/signals';
-import { wheelScrollsX } from '/js/common/dom.js';
 import { useCss, screenRouter } from '/js/common/ui.js';
 import { joystick, padButton } from '/js/common/controller/index.js';
 import { pingMeter } from '/js/common/ping.js';
 import { screen, useGameEvent, type ScreenProps } from '/js/ui/screen.js';
 import { Emoji, Face, IconText, PlayerIntro, useMount, useWidget } from '/js/ui/components.js';
-import { useController, useListener, usePadSession } from '/js/ui/pad.js';
+import { EmoteStrip, useController, useListener, usePadSession } from '/js/ui/pad.js';
 import type { BlastPlayerEvent, BlastPlayerView, BlastTypes, Kit } from '/shared/games/blast.js';
 import { ItemIcon } from './host.js';
 import { itemCanvas } from './sprites.js';
@@ -147,47 +146,6 @@ function Settings({
       <button class="bl-opt bl-set-close" onClick={close}>
         {t('blast.player.close')}
       </button>
-    </div>
-  );
-}
-
-function EmoteBtn({ node, onClick }: { node: HTMLElement; onClick: () => void }) {
-  const [el] = useState(node);
-  return <button class="bl-emote-btn" onClick={onClick} ref={useMount<HTMLButtonElement>(el)} />;
-}
-
-/** The emotes of the server at the bottom of the pad; after one, all wait out the cooldown. */
-function EmoteStrip({ api }: { api: Api }) {
-  const list = api.emotes();
-  const strip = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => wheelScrollsX(strip.current!), []);
-  const until = useRef(0);
-  // a new number restarts the cooldown animation (a new element)
-  const [cool, setCool] = useState(0);
-  useEffect(() => {
-    if (!cool) return;
-    const id = setTimeout(() => setCool(0), EMOTE_CD);
-    return () => clearTimeout(id);
-  }, [cool]);
-  return (
-    <div
-      key={cool}
-      class={`bl-emotes${list.length ? '' : ' hidden'}${cool ? ' cool' : ''}`}
-      ref={strip}
-    >
-      {list.map((e) => (
-        <EmoteBtn
-          node={api.emoteImg(e, 32)}
-          onClick={() => {
-            const now = Date.now();
-            if (now < until.current) return;
-            until.current = now + EMOTE_CD;
-            api.emote(e.id);
-            api.vibrate(8);
-            setCool((n) => n + 1);
-          }}
-        />
-      ))}
     </div>
   );
 }
@@ -358,7 +316,7 @@ function Play({ data: x, api }: Props<'play'>) {
       </div>
       <div class="bl-left" ref={left} />
       <div class="bl-right" ref={right} />
-      <EmoteStrip api={api} />
+      <EmoteStrip api={api} prefix="bl" size={32} cooldown={EMOTE_CD} scroll />
       <div class={count.value ? 'bl-pcount' : 'bl-pcount hidden'}>{count.value ?? ''}</div>
       <div class={toast ? `bl-toast${toast.on ? ' show' : ''} ${toast.cls}` : 'bl-toast'}>
         {toast && <IconText text={toast.text} />}

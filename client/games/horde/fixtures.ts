@@ -1,5 +1,5 @@
-/** Sample TV screens for /preview.html?game=horde (see client/js/preview/fixture.ts). */
-import type { Fixtures, PreviewCtx } from '/js/preview/fixture.js';
+/** Sample TV and phone screens for /preview.html?game=horde (see client/js/preview/fixture.ts). */
+import type { Fixtures, PhoneFixtures, PreviewCtx } from '/js/preview/fixture.js';
 import {
   buildMap,
   encodeTiles,
@@ -17,6 +17,8 @@ import {
   type HordeHostEvent,
   type HordeHostView,
   type HordeTick,
+  type HordePlayerEvent,
+  type HordePlayerView,
   type HordeTypes,
   type MapId,
   type Phase,
@@ -191,5 +193,77 @@ export const fixtures: Fixtures<HordeTypes> = {
     max: 8,
     view: (ctx) => play(ctx, 'kreuzung', { phase: 'over', result: 'lost', wave: 7 }),
     events: (ctx) => ticks(ctx, 'kreuzung'),
+  },
+};
+
+type Pad = Extract<HordePlayerView, { screen: 'play' }>;
+
+/** My pad (I am player 0, level 4: pistol, SMG, shotgun). */
+function pad(ctx: PreviewCtx, v: Partial<Pad> = {}): Pad {
+  const p = play(ctx, 'kreuzung');
+  return {
+    screen: 'play',
+    key: p.key,
+    me: ctx.players[0].id,
+    map: p.map,
+    w: p.w,
+    h: p.h,
+    tiles: p.tiles,
+    order: p.order,
+    wave: p.wave,
+    waves: p.waves,
+    phase: p.phase,
+    phaseEndsAt: p.phaseEndsAt,
+    alive: true,
+    down: false,
+    level: 4,
+    weapons: weaponsAt(4),
+    weapon: 'shotgun',
+    result: null,
+    ...v,
+  };
+}
+
+/** A tick with my numbers: [hp, max, weapon, ammo, level, xp, xp to the next level]. */
+const meTick = (ctx: PreviewCtx, me: [number, number, number, number, number, number, number]) =>
+  ({ e: 'tick', me, ...tick(ctx, 'kreuzung') }) as HordePlayerEvent;
+const SHOTGUN = WEAPONS.indexOf('shotgun');
+
+export const phone: PhoneFixtures<HordeTypes> = {
+  intro: { title: 'Intro', view: () => ({ screen: 'intro', key: 'intro' }) },
+  countdown: {
+    title: 'Countdown before the first wave',
+    view: (ctx) => pad(ctx, { phase: 'countdown', phaseEndsAt: ctx.now + 2500, wave: 0 }),
+  },
+  fight: {
+    title: 'Fighting: hurt, shotgun with 6 shells, level up',
+    view: (ctx) => pad(ctx),
+    events: (ctx) => [
+      meTick(ctx, [38, 140, SHOTGUN, 6, 4, 90, 160]),
+      { e: 'level', level: 4, unlock: 'shotgun' },
+    ],
+  },
+  empty: {
+    title: 'Out of ammo, almost dead',
+    view: (ctx) => pad(ctx),
+    events: (ctx) => [meTick(ctx, [12, 140, SHOTGUN, 0, 4, 10, 160]), { e: 'pickup', kind: 'med' }],
+  },
+  down: {
+    title: 'Down: waiting for help',
+    view: (ctx) => pad(ctx, { down: true }),
+    events: (ctx) => [meTick(ctx, [0, 140, SHOTGUN, 4, 4, 10, 160]), { e: 'down' }],
+  },
+  break: {
+    title: 'Between two waves',
+    view: (ctx) => pad(ctx, { phase: 'break', phaseEndsAt: ctx.now + 5000 }),
+    events: (ctx) => [meTick(ctx, [140, 140, SHOTGUN, 12, 4, 120, 160])],
+  },
+  won: {
+    title: 'All waves survived',
+    view: (ctx) => pad(ctx, { phase: 'over', result: 'won', wave: 10 }),
+  },
+  lost: {
+    title: 'Overrun',
+    view: (ctx) => pad(ctx, { phase: 'over', result: 'lost', wave: 7, down: true }),
   },
 };
