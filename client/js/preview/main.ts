@@ -177,21 +177,22 @@ const frames = (n: number) =>
 
 /**
  * Waits until the screen has settled: no scripted animation (flying chips …) has run for
- * `quietMs` – they often start after a delay. CSS animations (pop-ins, banners, idle bobbing)
- * don't count. Gives up after `maxMs`.
+ * `quietMs` – they often start after a delay – and the CSS animations that end (rows sliding in
+ * one after the other, pop-ins) are over. Endless ones (idle bobbing, blinking) don't count.
+ * Gives up after `maxMs`.
  */
 async function settle(quietMs = 600, maxMs = 6000) {
   const start = performance.now();
   let busyAt = start;
+  const ends = (a: Animation) => a.effect?.getComputedTiming().endTime !== Infinity;
   while (performance.now() - start < maxMs) {
     await new Promise((r) => setTimeout(r, 100));
     const busy = document
       .getAnimations()
       .some(
         (a) =>
-          !(a instanceof CSSAnimation) &&
-          !(a instanceof CSSTransition) &&
-          a.playState === 'running',
+          a.playState === 'running' &&
+          (!(a instanceof CSSAnimation || a instanceof CSSTransition) || ends(a)),
       );
     if (busy) busyAt = performance.now();
     else if (performance.now() - busyAt >= quietMs) return;

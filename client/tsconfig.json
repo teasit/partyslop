@@ -18,7 +18,7 @@
     "noEmit": true,
     // shared/*.ts import each other with .ts extensions (Node runs them directly)
     "allowImportingTsExtensions": true,
-    // Preact components (TSX) – see client/js/common/kit/
+    // Preact components (TSX) – see client/js/ui/
     "jsx": "react-jsx",
     "jsxImportSource": "preact"
   },

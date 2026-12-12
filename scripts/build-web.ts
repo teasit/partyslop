@@ -89,8 +89,11 @@ function entries() {
   const previews: string[] = [];
   for (const id of fs.readdirSync(path.join(CLIENT, 'games')).sort()) {
     for (const part of GAME_PARTS) {
-      const f = path.join(CLIENT, 'games', id, `${part}.ts`);
-      if (!fs.existsSync(f)) continue;
+      // TypeScript or TSX (Preact components, see client/js/ui/)
+      const f = ['.ts', '.tsx']
+        .map((ext) => path.join(CLIENT, 'games', id, part + ext))
+        .find((x) => fs.existsSync(x));
+      if (!f) continue;
       js[`games/${id}/${part}`] = f;
       if (part === 'fixtures') previews.push(id);
     }
