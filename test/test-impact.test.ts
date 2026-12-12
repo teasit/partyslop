@@ -2,7 +2,7 @@
 // tests, shared code runs everything that loads it, docs run nothing.
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { Graph, select } from '../scripts/test-impact.ts';
+import { Graph, matrix, plan, select } from '../scripts/test-impact.ts';
 
 const g = new Graph();
 const pick = (...changed: string[]) => select(changed, g);
@@ -51,4 +51,18 @@ test('test impact: docs run nothing, infrastructure runs everything', () => {
   assert.equal(pick('test/helpers.ts').all, true);
   assert.equal(pick('some/new/thing.txt').all, true, 'unknown files: better safe');
   assert.equal(pick('docs/partyslop.svg').files.has('test/platform.test.ts'), true);
+});
+
+test('test impact: CI has a job per test file – the unaffected ones skipped, not left out', () => {
+  const p = plan({ changed: ['server/games/snake/index.ts'] }, g);
+  const m = matrix(p, g);
+  const jobs = [...m.games, ...m.platform];
+  assert.deepEqual(jobs.map((j) => j.file).sort(), [...p.every].sort());
+  const job = (name: string) => jobs.find((j) => j.name === name)!;
+  assert.ok(m.games.includes(job('snake')) && m.platform.includes(job('e2e')));
+  assert.equal(job('snake').run, true);
+  assert.equal(job('e2e').run, false);
+  assert.equal(job('demo').limit, 'snake');
+  assert.equal(job('snake').limit, '');
+  assert.ok(matrix(plan({ changed: ['package.json'] }, g), g).platform.every((j) => j.run));
 });
