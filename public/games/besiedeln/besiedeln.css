@@ -479,7 +479,8 @@
   touch-action: none;
   box-shadow: 0 0 0 var(--px) var(--line);
 }
-.bs-zoomwrap .bs-island {
+.bs-zoomwrap.zoomed .bs-island {
+  /* its own layer only while zoomed in (moved around with a transform) */
   will-change: transform;
 }
 .bs-zctl {

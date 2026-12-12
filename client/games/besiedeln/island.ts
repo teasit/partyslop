@@ -90,6 +90,15 @@ const darker = (col: number, f: number) => {
   );
 };
 
+/**
+ * The 2D context of one of the island's canvases, drawn on the CPU (`willReadFrequently`). They
+ * are all tiny pixel art, copied around many times per frame; on some phones (Pixel 7, Chrome)
+ * the GPU canvas showed half-drawn frames (only the ground, or some of the pieces), flickering.
+ */
+function ctx2d(c: HTMLCanvasElement, opts: CanvasRenderingContext2DSettings = {}) {
+  return c.getContext('2d', { ...opts, willReadFrequently: true })!;
+}
+
 type Pal = Record<string, string>;
 /** ASCII pixel art → canvas ('.' = transparent). */
 function sprite(rows: string[], pal: Pal): HTMLCanvasElement {
@@ -97,7 +106,7 @@ function sprite(rows: string[], pal: Pal): HTMLCanvasElement {
   const c = document.createElement('canvas');
   c.width = w;
   c.height = rows.length;
-  const g = c.getContext('2d')!;
+  const g = ctx2d(c);
   rows.forEach((row, y) => {
     for (let x = 0; x < row.length; x++) {
       const col = pal[row[x]];
@@ -112,7 +121,7 @@ function flipX(src: HTMLCanvasElement): HTMLCanvasElement {
   const c = document.createElement('canvas');
   c.width = src.width;
   c.height = src.height;
-  const g = c.getContext('2d')!;
+  const g = ctx2d(c);
   g.scale(-1, 1);
   g.drawImage(src, -src.width, 0);
   return c;
@@ -295,7 +304,7 @@ function plate(icon: HTMLCanvasElement | null, text: string, hot: boolean, red: 
   const c = document.createElement('canvas');
   c.width = w;
   c.height = h;
-  const g = c.getContext('2d')!;
+  const g = ctx2d(c);
   g.fillStyle = hot ? '#ffd23f' : '#3b2a1a';
   g.fillRect(1, 0, w - 2, h);
   g.fillRect(0, 1, w, h - 2);
@@ -410,7 +419,7 @@ export function resIconUrl(res: Res): string {
     const c = document.createElement('canvas');
     c.width = (src.width + 2) * 4;
     c.height = (src.height + 2) * 4;
-    const g = c.getContext('2d')!;
+    const g = ctx2d(c);
     g.imageSmoothingEnabled = false;
     g.drawImage(src, 4, 4, src.width * 4, src.height * 4);
     ICON_URLS.set(res, (u = c.toDataURL()));
@@ -509,7 +518,11 @@ export interface IslandOptions {
 export class Island {
   W: number;
   H: number;
+  /** what is shown: gets the finished frame in one copy */
   canvas: HTMLCanvasElement;
+  screen: CanvasRenderingContext2D;
+  /** the frame is drawn here (off screen) */
+  back: HTMLCanvasElement;
   ctx: CanvasRenderingContext2D;
   hexes: Hex[];
   harbors: Harbor[];
@@ -528,6 +541,9 @@ export class Island {
   pixels: number[][] = [];
   border: number[][] = [];
   ground: ImageData;
+  /** the sea and the land (`ground`), put here only when the water moves (12 times a second) */
+  groundLayer: HTMLCanvasElement;
+  groundCtx: CanvasRenderingContext2D;
   g32: Uint32Array;
   /** piers and harbour signs (static, over the water) */
   deco: HTMLCanvasElement;
@@ -586,8 +602,8 @@ export class Island {
     this.canvas.className = 'bs-island';
     this.canvas.width = width;
     this.canvas.height = height;
-    this.ctx = this.canvas.getContext('2d')!;
-    this.ctx.imageSmoothingEnabled = false;
+    // opaque: the sea covers everything anyway (cheaper to composite)
+    this.screen = ctx2d(this.canvas, { alpha: false });
     this.hexes = table.hexes;
     this.harbors = table.harbors;
     this.g = graphOf(table.hexes);
@@ -597,14 +613,19 @@ export class Island {
     this.wdist = new Uint8Array(n);
     this.ldist = new Uint8Array(n);
     this.foamPh = new Float32Array(n);
-    this.ground = this.ctx.createImageData(width, height);
-    this.g32 = new Uint32Array(this.ground.data.buffer);
     const layer = () => {
       const c = document.createElement('canvas');
       c.width = width;
       c.height = height;
       return c;
     };
+    this.back = layer();
+    this.ctx = ctx2d(this.back);
+    this.ctx.imageSmoothingEnabled = false;
+    this.groundLayer = layer();
+    this.groundCtx = ctx2d(this.groundLayer);
+    this.ground = this.groundCtx.createImageData(width, height);
+    this.g32 = new Uint32Array(this.ground.data.buffer);
     this.deco = layer();
     this.roadsLayer = layer();
     this.marks = layer();
@@ -886,7 +907,7 @@ export class Island {
 
   /** Harbours: a pier from each of the two corners into the sea, the sign with the rate. */
   drawHarbors() {
-    const g = this.deco.getContext('2d')!;
+    const g = ctx2d(this.deco);
     const { s } = this;
     for (const h of this.harbors) {
       const { A, B, mx, my, nx, ny } = this.edgeOut(h.e);
@@ -927,7 +948,7 @@ export class Island {
   }
 
   drawRoads() {
-    const g = this.roadsLayer.getContext('2d')!;
+    const g = ctx2d(this.roadsLayer);
     g.clearRect(0, 0, this.W, this.H);
     this.roads.forEach((seat, e) => {
       if (seat >= 0) this.drawRoad(g, e, this.colors[seat] || '#fff');
@@ -960,7 +981,7 @@ export class Island {
     this.targets = { v: new Set(t?.v ?? []), e: new Set(t?.e ?? []), h: new Set(t?.h ?? []) };
     this.selected = selected;
     this.ghost = ghost;
-    const g = this.marks.getContext('2d')!;
+    const g = ctx2d(this.marks);
     const { W } = this;
     g.clearRect(0, 0, this.W, this.H);
     for (const ti of this.targets.h) {
@@ -1071,7 +1092,8 @@ export class Island {
         best = { k, i };
       }
     };
-    for (const v of this.targets.v) consider('v', v, ...this.vpos[v], this.s * 0.55);
+    // generous for fingers: only legal spots can be tapped, and the nearest one wins
+    for (const v of this.targets.v) consider('v', v, ...this.vpos[v], this.s * 0.95);
     for (const e of this.targets.e) {
       const [a, b] = this.g.eV[e];
       consider(
@@ -1079,7 +1101,7 @@ export class Island {
         e,
         (this.vpos[a][0] + this.vpos[b][0]) / 2,
         (this.vpos[a][1] + this.vpos[b][1]) / 2,
-        this.s * 0.5,
+        this.s * 0.8,
       );
     }
     for (const h of this.targets.h) consider('h', h, ...this.centers[h], this.s * 0.95);
@@ -1215,12 +1237,15 @@ export class Island {
 
   frame = (now: number) => {
     if (this.destroyed) return;
-    const dt = Math.min(0.1, (now - this.last) / 1000);
-    this.last = now;
+    // the next frame first: a frame that fails is skipped (the screen keeps the last whole one)
+    this.raf = requestAnimationFrame(this.frame);
+    // the first frame's time can be from before the constructor ran: never run backwards
+    // (a negative time made the sprite frames negative – sheep[-1] – and stopped the island)
+    const dt = Math.max(0, Math.min(0.1, (now - this.last) / 1000));
+    this.last = Math.max(this.last, now);
     this.t += dt;
     this.step(dt);
     this.draw();
-    this.raf = requestAnimationFrame(this.frame);
   };
 
   /** wind strength: gusts roll across the island from the left */
@@ -1406,8 +1431,9 @@ export class Island {
     if (wf !== this.lastWater) {
       this.lastWater = wf;
       this.water();
+      this.groundCtx.putImageData(this.ground, 0, 0);
     }
-    ctx.putImageData(this.ground, 0, 0);
+    ctx.drawImage(this.groundLayer, 0, 0);
     ctx.drawImage(this.deco, 0, 0);
 
     // tiles to tap (the robber), blinking
@@ -1578,6 +1604,8 @@ export class Island {
       ctx.fillStyle = `rgba(255,255,240,${Math.min(0.3, this.flash * 1.2)})`;
       ctx.fillRect(0, 0, this.W, this.H);
     }
+    // the finished frame in one go (never a half-drawn one)
+    this.screen.drawImage(this.back, 0, 0);
   }
 
   /** Corners and edges to tap: blinking rings and dashes; the chosen one as a ghost piece. */

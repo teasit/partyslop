@@ -74,6 +74,12 @@ The phone has select-then-confirm taps on the island (a ghost piece shows on the
 edge or tile; tapping it again builds), zoom (pinch, wheel, buttons) and `api.attention` for its
 turn and discards.
 
+`island.ts` draws every frame into an off-screen canvas and copies the finished frame to the
+visible one in one go; all its canvases are CPU canvases (`ctx2d`: `willReadFrequently`). On a
+Pixel 7 (Chrome) the GPU canvas showed half-drawn frames – only the ground, or some of the pieces –
+flickering every frame. The sea is written with `putImageData` only when it moves (12 fps), into
+its own layer.
+
 ## AI moderator
 
 `ctx.moderate` moments: `seven`, `city`, `monopoly` and `over`.
