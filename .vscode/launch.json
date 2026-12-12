@@ -2,7 +2,7 @@
   // Debugging (works locally with Node 24 and in the dev container):
   //   "Server"           – Node runs the TypeScript directly; breakpoints in server/ and shared/.
   //                        Restarts on changes; the browser code is compiled in the background.
-  //   "TV" / "Phone"     – Chrome with breakpoints in client/ (source maps from dist/web).
+  //   "TV" / "Phone"     – Chrome with breakpoints in client/ (source maps from dist/web/assets).
   //   "Server + TV"      – both at once.
   //   "Bots"             – simulated players for a lobby (asks for the code in the TV's address).
   //   "Tests: …"         – the test suite or the open test file.

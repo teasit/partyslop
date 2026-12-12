@@ -4,6 +4,7 @@
  * Browsers only allow the microphone on secure pages (HTTPS or localhost).
  */
 import { detectPitch, hzToMidi, MIN_CLARITY, type PitchFrame } from '/shared/pitch.js';
+import { asset } from './assets.js';
 
 export type MicStatus = 'off' | 'starting' | 'on' | 'denied' | 'insecure' | 'unsupported';
 
@@ -40,7 +41,7 @@ class Mic {
       this.stream = await navigator.mediaDevices.getUserMedia({
         audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
       });
-      await ctx.audioWorklet.addModule('/js/common/mic-worklet.js');
+      await ctx.audioWorklet.addModule(asset('/js/common/mic-worklet.js'));
       const src = ctx.createMediaStreamSource(this.stream);
       const node = new AudioWorkletNode(ctx, 'pp-mic');
       const windowMs = (2048 / ctx.sampleRate) * 1000;

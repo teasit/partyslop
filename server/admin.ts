@@ -1,7 +1,5 @@
 import fs from 'node:fs';
-import path from 'node:path';
 import { exportTraining, listTraining } from './games/bowling/training.ts';
-import { fileURLToPath } from 'node:url';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import {
   sendJson,
@@ -17,12 +15,10 @@ import type { Deps } from './types.ts';
 import type { AdminModerator, AdminOverview } from '../shared/protocol.ts';
 import { ModeratorService } from './moderator/index.ts';
 import { EmoteError, MAX_UPLOAD_BYTES } from './emotelib.ts';
-
-const PUBLIC = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', 'public');
+import type { WebApp } from './web.ts';
 
 interface StaticHelpers {
-  serveFile(res: ServerResponse, file: string): boolean;
-  serveStatic(res: ServerResponse, pathname: string): boolean;
+  web: WebApp;
   notFound(res: ServerResponse): void;
 }
 
@@ -47,7 +43,7 @@ function sameOrigin(req: IncomingMessage): boolean {
  * running version. Hosting itself happens
  * on the start page of the player port (HOST → VIP login).
  */
-export function createAdminApp(deps: Deps, { serveFile, serveStatic, notFound }: StaticHelpers) {
+export function createAdminApp(deps: Deps, { web, notFound }: StaticHelpers) {
   const { config, i18n, store } = deps;
   const rooms = deps.rooms!;
   const startedAt = Date.now();
@@ -270,9 +266,8 @@ export function createAdminApp(deps: Deps, { serveFile, serveStatic, notFound }:
       }
       if (p.startsWith('/api/admin/')) return await api(req, res, p);
       if (req.method === 'GET' || req.method === 'HEAD') {
-        if (p === '/' || p === '/index.html')
-          return void serveFile(res, path.join(PUBLIC, 'admin.html'));
-        if (p === '/i18n.json') return sendJson(res, 200, i18n.bundle());
+        if (p === '/' || p === '/index.html') return web.sendPage(req, res, 'admin');
+        if (p === '/i18n.json') return void web.sendI18n(req, res, url.searchParams.has('v'));
         if (p === '/healthz') return sendJson(res, 200, { ok: true });
         // avatars etc. for the profile list
         if (
@@ -283,7 +278,7 @@ export function createAdminApp(deps: Deps, { serveFile, serveStatic, notFound }:
           if (deps.media.serve(res, p)) return;
           return notFound(res);
         }
-        if (!p.startsWith('/api/') && serveStatic(res, p)) return;
+        if (!p.startsWith('/api/') && web.serveStatic(req, res, p, url.search)) return;
       }
       notFound(res);
     } catch (e) {

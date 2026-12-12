@@ -1,3 +1,5 @@
+import { i18nUrl } from './assets.js';
+
 /** A nested translation dictionary (from /i18n.json). */
 interface Dict {
   [key: string]: string | Dict;
@@ -8,7 +10,7 @@ let dict: Dict = {};
 let nf = new Intl.NumberFormat('de-DE', { maximumFractionDigits: 3 });
 
 export async function loadI18n() {
-  dict = await (await fetch('/i18n.json')).json();
+  dict = await (await fetch(i18nUrl())).json();
   nf = new Intl.NumberFormat(locale(), { maximumFractionDigits: 3 });
   document.documentElement.lang = locale().slice(0, 2);
 }

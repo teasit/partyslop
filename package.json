@@ -7,8 +7,8 @@
   "type": "module",
   "main": "server/index.ts",
   "scripts": {
-    "build": "tsc -p . && tsc -p test && tsc -p client",
-    "typecheck": "tsc -p . && tsc -p test && tsc -p client --noEmit",
+    "build": "npm run typecheck && node scripts/build-web.ts",
+    "typecheck": "tsc -p . && tsc -p test && tsc -p client",
     "start": "node server/index.ts",
     "dev": "node scripts/dev.ts",
     "test": "npm run build && node --test --test-concurrency=1 test/*.test.ts",
@@ -31,9 +31,12 @@
     "ws": "^8.18.0"
   },
   "devDependencies": {
+    "@preact/signals": "2.11.4",
     "@types/node": "^24.19.4",
     "@types/ws": "^8.18.2",
+    "esbuild": "0.28.2",
     "playwright-core": "1.49.1",
+    "preact": "11.2.0",
     "prettier": "3.6.2",
     "typescript": "^7.0.2"
   }

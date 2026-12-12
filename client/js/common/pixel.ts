@@ -19,6 +19,7 @@ import {
 } from '/shared/items.js';
 import { EMOTE_SCALE, type Emote, type Title } from '/shared/protocol.js';
 import { splitIcons, uiIconFor, type UiIcon } from '/shared/ui-icons.js';
+import { imgUrl } from './assets.js';
 
 /** What it takes to draw a player: any part of a public profile (missing parts get defaults). */
 export interface Look {
@@ -1623,7 +1624,7 @@ export function pixelEmoji(emoji: string, px = 18): string {
 }
 
 /** A UI icon's image: public/img/icons/<name>.svg (made by scripts/ui-icons.ts). */
-export const uiIconUrl = (name: string) => `/img/icons/${name}.svg`;
+export const uiIconUrl = (name: string) => imgUrl(`/img/icons/${name}.svg`);
 
 /** An emoji of the interface: its pixel-art UI icon (shared/ui-icons.ts), or the pixelated emoji if it has none. */
 export function emojiImg(emoji: string, size = 32, cls = ''): HTMLImageElement {
@@ -1670,7 +1671,7 @@ export function iconText(text: string): (string | HTMLImageElement)[] {
  *  `fallback`: an emoji to show instead if there is no icon file for this game. */
 export function gameIcon(id: string, size = 32, fallback = '🎮'): HTMLImageElement {
   const img = h('img.px.emoji.game-icon', {
-    src: `/img/games/${encodeURIComponent(id)}.svg`,
+    src: imgUrl(`/img/games/${encodeURIComponent(id)}.svg`),
     alt: '',
     width: size,
     height: size,
