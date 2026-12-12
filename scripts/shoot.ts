@@ -164,11 +164,12 @@ try {
     }
   }
 
-  // a few pages at once: most of a shot is waiting for the screen to settle (chips landing)
+  // a few pages at once: most of a shot is waiting for the screen to settle (chips landing) –
+  // --still: one after the other (pages rendering side by side now and then differ by a pixel)
   const results: string[] = new Array(jobs.length);
   let next = 0;
   await Promise.all(
-    Array.from({ length: Math.min(4, jobs.length) }, async () => {
+    Array.from({ length: Math.min(opts.still ? 1 : 4, jobs.length) }, async () => {
       while (next < jobs.length) {
         const i = next++;
         const { url, size, file } = jobs[i];
