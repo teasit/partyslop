@@ -1,0 +1,750 @@
+/* Kanu-Cup – canoes on a mountain river. TV: one 3D view per boat (split screen up to 2×2) with a
+   HUD per team; phone: the calibration, then a paddle gauge (or two big buttons). */
+
+/* ------------------------------------------------------------------ shared: team chip, pose pictogram */
+
+.kn-faces {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4vh;
+  align-items: center;
+}
+.kn-face {
+  position: relative;
+  display: inline-flex;
+  border-radius: 4px;
+}
+.kn-mark {
+  position: absolute;
+  right: -0.4em;
+  bottom: -0.4em;
+  min-width: 1.4em;
+  height: 1.4em;
+  padding: 0 0.2em;
+  border-radius: 0.7em;
+  background: var(--panel3, #3a2a6a);
+  color: var(--muted);
+  font-size: 0.75em;
+  line-height: 1.4em;
+  text-align: center;
+}
+.kn-mark.ok {
+  background: var(--green);
+  color: #08200a;
+}
+
+/* a phone held like the shaft of a paddle: across, tilted for the strokes */
+.kn-pose {
+  position: relative;
+  width: 8em;
+  height: 5em;
+  margin: 0 auto;
+}
+.kn-pose::before {
+  /* the phone */
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 5.6em;
+  height: 2.6em;
+  margin: -1.3em 0 0 -2.8em;
+  border: 0.3em solid #f4f0ff;
+  border-radius: 0.5em;
+  background: linear-gradient(90deg, #2f86b8 0 50%, #3a9ad0 50%);
+  transition: transform 0.4s;
+}
+.kn-pose::after {
+  /* the paddle blade below the phone (the side of the stroke) */
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 0.5em;
+  height: 2.4em;
+  margin: 1.1em 0 0 -0.25em;
+  background: var(--yellow);
+  border-radius: 0 0 0.3em 0.3em;
+  opacity: 0;
+  transition:
+    transform 0.4s,
+    opacity 0.4s;
+}
+.kn-pose.left::before {
+  transform: rotate(-35deg);
+}
+.kn-pose.right::before {
+  transform: rotate(35deg);
+}
+.kn-pose.left::after {
+  opacity: 1;
+  transform: translate(-2.6em, -0.6em) rotate(20deg);
+}
+.kn-pose.right::after {
+  opacity: 1;
+  transform: translate(2.6em, -0.6em) rotate(-20deg);
+}
+
+/* ------------------------------------------------------------------ TV */
+
+.screen.kanu {
+  background: radial-gradient(ellipse at 50% 0%, #2b5d86 0%, #14284a 60%, #0b1630 100%);
+}
+
+.kanu .kn-boats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.6vh 1.6vw;
+  max-width: 92vw;
+}
+.kanu .kn-boat {
+  min-width: 16vw;
+  max-width: 44vw;
+  padding: 1.2vh 1.2vw;
+  border-left: 0.8vh solid var(--team);
+  text-align: left;
+}
+.kanu .kn-boat-name {
+  font-family: var(--title);
+  font-size: 1.6vh;
+  color: var(--team);
+  margin-bottom: 1vh;
+}
+.kanu .kn-boat .kn-faces {
+  gap: 0.8vh;
+}
+
+/* calibration */
+.kn-calib-tv,
+.kn-result {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2.4vh;
+}
+.kn-calib-tv h1 {
+  font-size: 3.4vh;
+}
+.kn-steps {
+  display: flex;
+  gap: 2vw;
+  justify-content: center;
+  font-size: 2.4vh;
+}
+.kn-step {
+  position: relative;
+  width: 22vw;
+  padding: 2vh 1.5vw;
+}
+.kn-step .kn-pose {
+  font-size: 1.6vh;
+  margin-bottom: 1.5vh;
+}
+.kn-step-n {
+  position: absolute;
+  left: 1vw;
+  top: 1vh;
+  font-family: var(--title);
+  color: var(--yellow);
+}
+.kn-calib-tv .tbar {
+  width: 50vw;
+}
+
+/* the race: split screen */
+.kanu .kn-race-tv {
+  position: absolute;
+  inset: 0;
+}
+.kn-split {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  gap: 0.5vh;
+  background: #0b1630;
+}
+.kn-split.one {
+  grid-template: 1fr / 1fr;
+}
+.kn-split.two {
+  grid-template: 1fr / 1fr 1fr;
+}
+.kn-split.four {
+  grid-template: 1fr 1fr / 1fr 1fr;
+}
+.kn-cell {
+  position: relative;
+  overflow: hidden;
+  min-width: 0;
+  min-height: 0;
+  outline: 0.5vh solid var(--team);
+  outline-offset: -0.5vh;
+}
+.kn-cell.done {
+  outline-color: var(--yellow);
+  box-shadow: inset 0 0 4vh rgba(255, 210, 63, 0.5);
+}
+.kn-cell.bump .kn-stage {
+  animation: kn-shake 0.25s steps(4);
+}
+@keyframes kn-shake {
+  25% {
+    transform: translateX(-0.6vh);
+  }
+  75% {
+    transform: translateX(0.6vh);
+  }
+}
+.kn-stage {
+  position: absolute;
+  inset: 0;
+}
+
+.kn-cell .kn-hud {
+  /* at the bottom: the host's buttons sit in the top right corner of the TV */
+  position: absolute;
+  left: 1vh;
+  right: 1vh;
+  bottom: 1vh;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 0.8vh;
+  pointer-events: none;
+}
+.kn-hud-team {
+  display: flex;
+  align-items: center;
+  gap: 1vh;
+  padding: 0.6vh 1vh;
+  background: rgba(13, 8, 32, 0.72);
+  border-left: 0.6vh solid var(--team);
+  border-radius: 0.4vh;
+}
+.kn-hud-name {
+  font-family: var(--title);
+  font-size: 1.5vh;
+  color: var(--team);
+  white-space: nowrap;
+}
+.kn-hud-team .kn-face {
+  transition: transform 0.1s;
+}
+/* a stroke: the face hops to its side */
+.kn-hud-team .kn-face.l {
+  animation: kn-hop-l 0.35s steps(3);
+}
+.kn-hud-team .kn-face.r {
+  animation: kn-hop-r 0.35s steps(3);
+}
+@keyframes kn-hop-l {
+  40% {
+    transform: translate(-0.4vh, -0.5vh);
+    filter: drop-shadow(0 0 0.5vh #fff);
+  }
+}
+@keyframes kn-hop-r {
+  40% {
+    transform: translate(0.4vh, -0.5vh);
+    filter: drop-shadow(0 0 0.5vh #fff);
+  }
+}
+.kn-hud-stats {
+  display: flex;
+  gap: 1.2vh;
+  padding: 0.6vh 1.2vh;
+  background: rgba(13, 8, 32, 0.72);
+  border-radius: 0.4vh;
+  font-size: 2.6vh;
+  line-height: 1;
+}
+.kn-hud-place {
+  font-family: var(--title);
+  font-size: 2vh;
+  color: var(--yellow);
+  align-self: center;
+}
+.kn-hud-place:empty {
+  display: none;
+}
+.kn-hud-bar {
+  order: -1;
+  flex-basis: 100%;
+  height: 0.9vh;
+  background: rgba(13, 8, 32, 0.6);
+  border-radius: 0.45vh;
+  overflow: hidden;
+}
+.kn-hud-fill {
+  height: 100%;
+  width: 0;
+  background: var(--team);
+  transition: width 0.2s linear;
+}
+
+.kn-banner {
+  position: absolute;
+  left: 50%;
+  top: 38%;
+  transform: translate(-50%, -50%);
+  padding: 1.4vh 2.4vh;
+  font-family: var(--title);
+  font-size: 2.6vh;
+  white-space: nowrap;
+  border-radius: 0.6vh;
+  pointer-events: none;
+  animation: pop-in 0.35s steps(5);
+}
+.kn-banner.hidden {
+  display: none;
+}
+.kn-banner.fin {
+  background: rgba(13, 8, 32, 0.82);
+  color: var(--yellow);
+  box-shadow: 0 0 0 0.4vh var(--yellow);
+}
+.kn-banner.boom {
+  background: var(--red);
+  color: #fff;
+}
+.kn-split.one .kn-banner {
+  font-size: 4vh;
+}
+
+.kn-top {
+  position: absolute;
+  left: 50%;
+  top: 1vh;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 1vh;
+  pointer-events: none;
+}
+.kn-clock,
+.kn-racechip {
+  font-size: 2.8vh;
+  background: rgba(13, 8, 32, 0.82);
+}
+.kn-clock.urgent {
+  color: var(--red);
+}
+.kn-split.four ~ .kn-top {
+  top: 50%;
+  transform: translate(-50%, -50%);
+}
+
+.kn-countdown {
+  display: none;
+}
+.kn-countdown.on {
+  display: block;
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  font-family: var(--title);
+  font-size: 16vh;
+  color: #fff;
+  text-shadow:
+    0 0.8vh 0 #0d0820,
+    0 0 3vh rgba(0, 0, 0, 0.6);
+  pointer-events: none;
+  animation: pop-in 0.35s steps(5);
+}
+.kn-countdown.go {
+  color: var(--yellow);
+}
+
+/* the fourth corner with three boats: the course from above */
+.kn-overview {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 2vh;
+  padding: 4vh 4vw;
+  outline: none;
+  background:
+    repeating-linear-gradient(90deg, transparent 0 9.5%, rgba(255, 255, 255, 0.08) 9.5% 10%),
+    linear-gradient(180deg, #2f86b8, #24709e);
+}
+.kn-mini-title {
+  font-family: var(--title);
+  font-size: 1.8vh;
+  text-align: center;
+}
+.kn-mini {
+  display: flex;
+  flex-direction: column;
+  gap: 3vh;
+}
+.kn-mini-lane {
+  position: relative;
+  height: 3vh;
+  border-bottom: 0.3vh dashed rgba(255, 255, 255, 0.5);
+  border-right: 0.6vh solid #7a4e2c;
+}
+.kn-mini-dot {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  transform: translateX(-50%);
+  padding: 0.3vh 0.8vh;
+  background: var(--team);
+  color: #0d0820;
+  font-family: var(--title);
+  font-size: 1.1vh;
+  white-space: nowrap;
+  border-radius: 0.4vh;
+  transition: left 0.2s linear;
+}
+
+/* result */
+.kn-result h1 {
+  font-size: 3.6vh;
+}
+.kn-results {
+  display: flex;
+  flex-direction: column;
+  gap: 1.2vh;
+  width: min(80vw, 120vh);
+}
+.kn-res-row {
+  display: grid;
+  grid-template-columns: 7vh 1fr auto auto 7vh;
+  align-items: center;
+  gap: 2vw;
+  padding: 1.2vh 1.6vw;
+  border-left: 0.8vh solid var(--team);
+  text-align: left;
+}
+.kn-res-row.dnf {
+  opacity: 0.75;
+}
+.kn-res-place {
+  font-family: var(--title);
+  font-size: 3.2vh;
+  color: var(--yellow);
+}
+.kn-res-name {
+  font-family: var(--title);
+  font-size: 1.7vh;
+  color: var(--team);
+  margin-bottom: 0.6vh;
+}
+.kn-res-time {
+  font-size: 4vh;
+}
+.kn-res-hits {
+  font-size: 2.2vh;
+}
+.kn-res-pts {
+  font-family: var(--title);
+  font-size: 2.2vh;
+  color: var(--green);
+  text-align: right;
+}
+.kn-result .tbar {
+  width: 50vw;
+}
+
+/* ------------------------------------------------------------------ phone */
+
+.kanu-p .kn-p {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 100%;
+  padding: 8px 0 16px;
+}
+.kanu-p .kn-team {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 6px 10px;
+  border-left: 6px solid var(--team);
+  background: var(--panel);
+  border-radius: 4px;
+}
+.kanu-p .kn-team-name {
+  font-family: var(--title);
+  font-size: 11px;
+  color: var(--team);
+}
+.kanu-p .kn-team-crew {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 3px;
+  justify-content: flex-end;
+}
+.kanu-p .g-pintro .kn-team {
+  margin-bottom: 8px;
+}
+
+/* calibration */
+.kn-calib-wrap {
+  width: 100%;
+}
+.kn-calib {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+}
+.kn-calib .kn-pose {
+  font-size: 18px;
+  margin: 8px 0;
+}
+.kn-calib-step {
+  font-family: var(--title);
+  font-size: 13px;
+  color: var(--yellow);
+}
+.kn-calib-text {
+  font-size: 22px;
+  line-height: 1.15;
+  margin: 0;
+}
+.kn-calib-warn {
+  min-height: 1.2em;
+  font-size: 20px;
+  color: var(--orange);
+}
+.kn-calib-msg {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  font-size: 22px;
+}
+.kn-dots {
+  display: flex;
+  gap: 8px;
+}
+.kn-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--panel3, #3a2a6a);
+}
+.kn-dot.on {
+  background: var(--yellow);
+}
+/* fills while the phone is held still */
+.kn-ring {
+  --p: 0;
+  width: 84px;
+  height: 84px;
+  border-radius: 50%;
+  background: conic-gradient(var(--green) calc(var(--p) * 360deg), var(--panel3, #3a2a6a) 0);
+  display: grid;
+  place-items: center;
+}
+.kn-ring-in {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--bg);
+}
+.kn-tobuttons {
+  margin-top: 8px;
+}
+.kn-ready {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  font-size: 20px;
+}
+.kn-ready p {
+  margin: 0;
+}
+
+/* the race */
+.kn-race {
+  position: relative;
+  flex: 1;
+  touch-action: none;
+  user-select: none;
+}
+.kn-race .kn-hud {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+.kn-race .kn-hud-row {
+  display: flex;
+  gap: 6px;
+  justify-content: center;
+  font-size: 20px;
+}
+.kn-race .kn-place:empty {
+  display: none;
+}
+.kn-big {
+  font-family: var(--title);
+  font-size: 54px;
+  text-align: center;
+  min-height: 64px;
+}
+.kn-big.go {
+  color: var(--yellow);
+}
+.kn-big.done {
+  font-size: 20px;
+  color: var(--yellow);
+  line-height: 1.4;
+}
+.kn-big.hidden {
+  visibility: hidden;
+  min-height: 0;
+  height: 0;
+}
+.kn-hint {
+  min-height: 1.3em;
+  font-size: 24px;
+  text-align: center;
+}
+.kn-hint.l {
+  color: var(--cyan);
+}
+.kn-hint.r {
+  color: var(--cyan);
+}
+.kn-hint.gate {
+  font-weight: bold;
+}
+.kn-hint.boom {
+  color: var(--red);
+}
+.kn-gauge {
+  position: relative;
+  width: 100%;
+  height: 46px;
+  border: 3px solid var(--line);
+  border-radius: 6px;
+  background: var(--panel);
+  overflow: hidden;
+}
+.kn-gauge-zone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 27%;
+  background: rgba(62, 224, 208, 0.18);
+}
+.kn-gauge-zone.l {
+  left: 0;
+}
+.kn-gauge-zone.r {
+  right: 0;
+}
+.kn-gauge-zone.hit {
+  animation: kn-zone 0.35s steps(3);
+}
+@keyframes kn-zone {
+  0% {
+    background: var(--team);
+  }
+}
+.kn-gauge-mid {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--muted);
+}
+.kn-marker {
+  position: absolute;
+  left: 50%;
+  top: 4px;
+  bottom: 4px;
+  width: 14px;
+  margin-left: -7px;
+  background: var(--yellow);
+  border-radius: 3px;
+}
+.kn-strokes {
+  font-size: 20px;
+  color: var(--muted);
+}
+.kn-count {
+  color: var(--text);
+}
+/* the buttons only without sensors */
+.kn-pads {
+  display: none;
+  width: 100%;
+  flex: 1;
+  min-height: 180px;
+  gap: 10px;
+}
+.kn-race.buttons .kn-pads {
+  display: flex;
+}
+.kn-race.buttons .kn-gauge {
+  display: none;
+}
+.kn-side {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 4px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  color: var(--text);
+  font-family: var(--title);
+  font-size: 14px;
+  touch-action: none;
+}
+.kn-side span {
+  font-size: 28px;
+}
+.kn-side.hit {
+  animation: kn-press 0.25s steps(3);
+}
+@keyframes kn-press {
+  0% {
+    background: var(--team);
+    transform: scale(0.96);
+  }
+}
+.kn-recal {
+  margin-top: auto;
+}
+.kn-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  padding: 16px 8px;
+  background: var(--bg);
+  overflow: auto;
+}
+.kn-overlay.hidden {
+  display: none;
+}
+
+/* result */
+.kn-res {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+}
+.kn-res-place {
+  font-family: var(--title);
+  font-size: 48px;
+  color: var(--yellow);
+}
