@@ -480,15 +480,20 @@ export function ConfirmButton({
 /**
  * The phones' text entry (textEntry(): field, counter, send button, auto-send before `deadline`)
  * – made once per component; give it a `key` to start over (a new prompt). `onReady(w)` gets the
- * widget (setError, set, setDisabled …).
+ * widget (setError, set, setDisabled …). `hidden` keeps it (and what is typed) but hides it.
  */
 export function TextEntry({
   focus = false,
+  hidden = false,
   deadline,
   onSubmit,
   onReady,
   ...opts
-}: TextEntryOptions & { focus?: boolean; onReady?: (w: TextEntryWidget) => void }) {
+}: TextEntryOptions & {
+  focus?: boolean;
+  hidden?: boolean;
+  onReady?: (w: TextEntryWidget) => void;
+}) {
   const latest = useRef(onSubmit);
   latest.current = onSubmit;
   const w = useWidget(
@@ -498,6 +503,9 @@ export function TextEntry({
   useEffect(() => {
     w.setDeadline(deadline);
   }, [deadline]);
+  useLayoutEffect(() => {
+    w.el.classList.toggle('hidden', hidden);
+  }, [hidden]);
   useEffect(() => {
     onReady?.(w);
     if (focus) w.focus();

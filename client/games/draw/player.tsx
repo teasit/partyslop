@@ -1,0 +1,263 @@
+import { useEffect, useLayoutEffect, useState } from 'preact/hooks';
+import { useCss, screenRouter } from '/js/common/ui.js';
+import { screen, useGameEvent, useOnce, type ScreenProps } from '/js/ui/screen.js';
+import {
+  Dom,
+  Emoji,
+  Face,
+  PlayerIntro,
+  PlayerMessage,
+  TextEntry,
+  TimerBar,
+  useWidget,
+} from '/js/ui/components.js';
+import { DrawBoard, drawPad } from '/js/common/draw.js';
+import type { DrawOp } from '/shared/draw-core.js';
+import type { GamePart } from '/shared/protocol.js';
+import type { PlayerApi } from '/js/common/api.js';
+import type { DrawAudienceView, DrawPlayerView, DrawTypes } from '/shared/games/draw.js';
+
+type Api = PlayerApi<DrawTypes>;
+/** Fire-and-forget events of the game. */
+type Ev = GamePart<DrawTypes, 'playerEvent'>;
+type View = DrawPlayerView | DrawAudienceView;
+/** The view data of one screen. */
+type V<S extends View['screen']> = Extract<View, { screen: S }>;
+type Props<S extends View['screen']> = ScreenProps<V<S>, Api>;
+type Turn = V<'turn'>;
+type DrawerTurn = Extract<Turn, { role: 'drawer' }>;
+/** guessers and the audience watch the same screen */
+type WatcherTurn = Exclude<Turn, { role: 'drawer' }>;
+
+useCss('/games/draw/draw.css');
+
+/** Phone of "Kritzeln": drawing pad for the drawer, live view + guessing for everybody else. */
+export function mount(root: HTMLElement, api: Api) {
+  return screenRouter<View, Api, Ev>(
+    root,
+    api,
+    { intro: screen(Intro), turn: screen(TurnScreen), end: screen(End) },
+    { fallback: screen(Wait) },
+  );
+}
+
+function Wait({ api }: ScreenProps<View, Api>) {
+  return <PlayerMessage text={api.t('common.wait')} />;
+}
+
+function Intro({ api }: Props<'intro'>) {
+  return <PlayerIntro game="draw" rules={[1, 2, 3].map((n) => api.t(`draw.intro.rule${n}`))} />;
+}
+
+function MiniMask({ mask }: { mask: (string | null)[] }) {
+  return (
+    <div class="drp-mask">
+      {mask.map((ch) => (
+        <span class={ch === ' ' ? 'sp' : ch === null ? 'hid' : undefined}>
+          {ch === null ? '_' : ch}
+        </span>
+      ))}
+    </div>
+  );
+}
+
+function TurnScreen({ data, api }: Props<'turn'>) {
+  // the drawer and the others get different screens; a new turn is a new screen (view key)
+  return data.role === 'drawer' ? (
+    <DrawerTurn x={data} api={api} />
+  ) : (
+    <GuesserTurn x={data} api={api} />
+  );
+}
+
+// ------------------------------------------------------------------ drawer
+
+/** The drawing pad – made when the drawing starts, strokes go out in chunks every 50 ms. */
+function Pad({ api }: { api: Api }) {
+  const { t, emojiImg, vibrate } = api;
+  const queue = useWidget(() => [] as DrawOp[]);
+  const pad = useWidget(
+    () => drawPad({ onOp: (op) => queue.push(op), t, emojiImg, vibrate }),
+    (p) => p.destroy(),
+  );
+  useEffect(() => {
+    const flush = setInterval(() => {
+      if (queue.length) api.send({ a: 'draw', ops: queue.splice(0, 40) });
+    }, 50);
+    return () => clearInterval(flush);
+  }, []);
+  return <Dom node={pad.el} />;
+}
+
+function DrawerTurn({ x, api }: { x: DrawerTurn; api: Api }) {
+  const { t, vibrate } = api;
+  const choose = x.phase === 'choose';
+  // 📳 buzz when it's your turn to draw (choosing the word) and again shortly before the time is up
+  useEffect(() => {
+    api.attention(
+      choose
+        ? { key: `${x.key}:choose`, endsAt: x.endsAt, turn: true }
+        : { key: `${x.key}:draw`, endsAt: x.endsAt },
+    );
+  }, [choose, x.key, x.endsAt]);
+  return (
+    <div class="g-col drp">
+      <div class="g-top">
+        <span>{t('common.round', { n: x.round, total: x.rounds })}</span>
+      </div>
+      <TimerBar endsAt={x.endsAt} />
+      <div class="g-col">
+        {choose ? (
+          <>
+            <div class="qp-big">{t('draw.player.chooseWord')}</div>
+            <div class="choices">
+              {(x.choices || []).map((c) => (
+                <button
+                  class="card choice drp-choice"
+                  onClick={() => {
+                    vibrate(20);
+                    api.send({ a: 'choose', key: c.key });
+                  }}
+                >
+                  <Emoji e="🖍️" size={20} />
+                  <span class="grow">{c.word}</span>
+                </button>
+              ))}
+            </div>
+          </>
+        ) : (
+          <>
+            <div class="drp-head">
+              <span class="muted">{t('draw.player.yourWord')}</span>
+              <div class="drp-word">{x.word || ''}</div>
+            </div>
+            <Pad api={api} />
+            <div class="muted">
+              {x.guessedCount ? t('draw.player.guessedBy', { n: x.guessedCount }) : ''}
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+// ----------------------------------------------------------------- guesser
+
+function GuesserTurn({ x, api }: { x: WatcherTurn; api: Api }) {
+  const { t, vibrate } = api;
+  const board = useWidget(() => new DrawBoard({ cls: 'draw-canvas.drp-view' }));
+  const [close, setClose] = useState<string | null>(null);
+  useOnce(() => {
+    api.send({ a: 'sync' });
+  });
+  useGameEvent<Ev>((e) => {
+    if (e.e === 'ops') for (const op of e.ops) board.apply(op);
+    else if (e.e === 'sync') board.replay(e.ops);
+    else if (e.e === 'close') {
+      vibrate([30, 30, 30]);
+      setClose(e.text);
+    }
+  });
+  const drawer = api.player(x.drawer);
+  // the audience view has no own result
+  const solved = 'solved' in x ? x.solved : null;
+  const word = 'word' in x ? x.word : null;
+  const choosing = x.phase === 'choose';
+  // 📳 not guessed yet: buzz shortly before the time is up
+  const owes = !choosing && !solved;
+  useEffect(() => {
+    api.attention(owes ? { key: `${x.key}:guess`, endsAt: x.endsAt } : null);
+  }, [owes, x.key, x.endsAt]);
+  useLayoutEffect(() => {
+    board.canvas.classList.toggle('hidden', choosing);
+  }, [choosing]);
+  // the status line: solved, else "close!" (until the next one), else the audience hint
+  const status = solved
+    ? { cls: 'drp-status ok', text: t('draw.player.solved', { n: solved.points }) }
+    : close != null
+      ? { cls: 'drp-status close', text: t('draw.player.close', { text: close }) }
+      : api.audience && !choosing
+        ? { cls: 'drp-status', text: t('draw.player.audience') }
+        : { cls: 'drp-status', text: '' };
+  return (
+    <div class="g-col drp">
+      <div class="g-top">
+        <span>{t('common.round', { n: x.round, total: x.rounds })}</span>
+        <span>
+          {api.audience ? t('common.audience') : t('draw.drawing', { name: drawer.name })}
+        </span>
+      </div>
+      <TimerBar endsAt={x.endsAt} />
+      <div>{x.mask && <MiniMask mask={solved && word ? [...word] : x.mask} />}</div>
+      <Dom node={board.canvas} />
+      <div class="p-center drp-wait">
+        {choosing && (
+          <>
+            <Face p={drawer} size={64} />
+            <div class="blink">{t('draw.player.isChoosing', { name: drawer.name })}</div>
+          </>
+        )}
+      </div>
+      <div class={status.cls}>{status.text}</div>
+      <TextEntry
+        hidden={choosing || !!solved}
+        placeholder={t('draw.player.placeholder')}
+        max={40}
+        sendLabel={t('draw.player.send')}
+        vibrate={vibrate}
+        autocapitalize="words"
+        onSubmit={(text) => api.send({ a: 'guess', text })}
+      />
+      <div class="drp-feed">
+        {x.feed.slice(-5).map((f) => {
+          const p = api.player(f.pid);
+          return (
+            <div class={f.ok ? 'ok' : undefined}>
+              {f.audience ? <Emoji e="👀" size={16} /> : <Face p={p} size={16} />}
+              <b>{` ${p.name}: `}</b>
+              {f.ok ? t('draw.guessedIt') : f.text}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function End({ data: d, api }: Props<'end'>) {
+  const { t, vibrate } = api;
+  const [save, setSave] = useState<{ busy: boolean; text: string }>({ busy: false, text: '' });
+  useGameEvent<Ev>((e) => {
+    if (e.e === 'saved') setSave({ busy: true, text: t('draw.player.saved', { file: e.file }) });
+    else if (e.e === 'saveFailed') setSave({ busy: false, text: t('draw.player.saveFailed') });
+  });
+  // VIPs can keep the picture (saved as PNG on the server, e.g. on the NAS)
+  const canSave = !!(api.me()?.vip && d.word);
+  return (
+    <div class="p-center">
+      <div class="muted">{t('draw.wordWas')}</div>
+      <div class="qp-big">{d.word || '–'}</div>
+      {'mine' in d && (
+        <div class={d.mine ? 'qp-points pop-in' : 'qp-points pop-in zero'}>{`+${d.mine || 0}`}</div>
+      )}
+      {canSave && (
+        <>
+          <button
+            class="btn cyan drp-save"
+            disabled={save.busy}
+            onClick={() => {
+              vibrate(15);
+              setSave({ busy: true, text: t('common.loading') });
+              api.send({ a: 'save' });
+            }}
+          >
+            <Emoji e="🖼️" size={18} />
+            {t('draw.player.save')}
+          </button>
+          <div class="muted drp-saved">{save.text}</div>
+        </>
+      )}
+    </div>
+  );
+}
