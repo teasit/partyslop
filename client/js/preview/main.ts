@@ -52,11 +52,17 @@ import type { RoomPlayer } from '/shared/protocol.js';
 
 const q = new URLSearchParams(location.search);
 
+/** The real clock – the preview's own waiting (settle) needs it, &still stops performance.now. */
+const realNow = performance.now.bind(performance);
+
 // &still: what changes from load to load stands still (for comparing screenshots)
 if (q.has('still')) {
-  // the clock stands still: countdowns stay full, animated items show their first frame
+  // the clocks stand still: countdowns stay where the fixture puts them (the server's clock,
+  // client/js/common/clock.ts, counts from performance.now), animated items show their first frame
   const t0 = Date.UTC(2026, 0, 1, 12);
   Date.now = () => t0;
+  const p0 = realNow();
+  performance.now = () => p0;
   let seed = 7;
   Math.random = () => {
     seed = (seed + 0x6d2b79f5) >>> 0;
@@ -240,7 +246,7 @@ async function show(gameId: string) {
   const f = fx[fid];
   if (!f) throw new Error(`no fixture "${fid}" for ${gameId} (has: ${Object.keys(fx).join(', ')})`);
   players = await playersFor(f);
-  const ctx: PreviewCtx = { players, now: Date.now() };
+  const ctx: PreviewCtx = { players, now: serverNow() };
   document.title = `${gameId} · ${fid} · ${players.length}P – Preview`;
   // the TV's top bar (Weiter / Abbrechen / sound) – game headers leave room for it
   document.body.append(
@@ -285,7 +291,7 @@ async function showPhone(gameId: string) {
   if (!f)
     throw new Error(`no phone fixture "${fid}" for ${gameId} (has: ${Object.keys(fx).join(', ')})`);
   players = await playersFor(f);
-  const ctx: PreviewCtx = { players, now: Date.now() };
+  const ctx: PreviewCtx = { players, now: serverNow() };
   const me = players[Math.min(f.me ?? 0, players.length - 1)];
   document.title = `${gameId} · 📱 ${fid} · ${players.length}P – Preview`;
   const papi: PlayerApi = {
@@ -364,10 +370,10 @@ const frames = (n: number) =>
  * Gives up after `maxMs`.
  */
 async function settle(quietMs = 600, maxMs = 6000) {
-  const start = performance.now();
+  const start = realNow();
   let busyAt = start;
   const ends = (a: Animation) => a.effect?.getComputedTiming().endTime !== Infinity;
-  while (performance.now() - start < maxMs) {
+  while (realNow() - start < maxMs) {
     await new Promise((r) => setTimeout(r, 100));
     const busy = document
       .getAnimations()
@@ -376,8 +382,8 @@ async function settle(quietMs = 600, maxMs = 6000) {
           a.playState === 'running' &&
           (!(a instanceof CSSAnimation || a instanceof CSSTransition) || ends(a)),
       );
-    if (busy || avatarsLoading()) busyAt = performance.now();
-    else if (performance.now() - busyAt >= quietMs) return;
+    if (busy || avatarsLoading()) busyAt = realNow();
+    else if (realNow() - busyAt >= quietMs) return;
   }
 }
 

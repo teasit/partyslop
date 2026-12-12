@@ -13,7 +13,7 @@ import type { Emote, GamePart, RoomPlayer } from '/shared/protocol.js';
 export interface PreviewCtx {
   /** the fake players (`?players=N`, else the fixture's default) */
   players: RoomPlayer[];
-  /** Date.now() when the preview was built – for countdowns (`endsAt: now + 8000`) */
+  /** the server's time (serverNow()) when the preview was built – for countdowns (`endsAt: now + 8000`) */
   now: number;
 }
 

@@ -63,12 +63,16 @@ function useScreen(): ScreenCtx {
   return c;
 }
 
-/** The game's events while this screen is shown (`now`: the server's clock when it was sent). */
+/**
+ * The game's events while this screen is shown (`now`: the server's clock when it was sent).
+ * Listens from the first render on (a layout effect: plain effects only run after the next
+ * frame, and an event right after the view – a quick reply – would be lost).
+ */
 export function useGameEvent<E>(fn: (e: E, now?: number) => void) {
   const { listeners } = useScreen();
   const latest = useRef(fn);
   latest.current = fn;
-  useEffect(() => {
+  useLayoutEffect(() => {
     const f: Listener = (e, now) => latest.current(e as E, now);
     listeners.add(f);
     return () => {
