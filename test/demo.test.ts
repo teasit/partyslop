@@ -1,16 +1,21 @@
 // Demo mode: isolated bot games that anybody can watch without a room code.
+// test-impact: every-game (TEST_GAMES=quiz,poker limits the per-game run to those games)
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { startServer, Client, req, openHost } from './helpers.ts';
-import { DEMO_SETTINGS, DEMO_MS } from '../server/demo.ts';
+import { startServer, Client, req, openHost, type TestServer } from './helpers.ts';
+import { DEMO_SETTINGS } from '../server/demo.ts';
 
-let srv;
+let srv: TestServer;
 before(async () => {
   srv = await startServer({ env: { DEMO_STARTS: '40' } });
 });
 after(() => srv?.stop());
 
-const demo = (game) => new Client(`ws://127.0.0.1:${srv.PP}/ws/demo?game=${game}`);
+const demo = (game: string, s = srv) => new Client(`ws://127.0.0.1:${s.PP}/ws/demo?game=${game}`);
+
+/** The games to play: all, or the ones in TEST_GAMES (scripts/test.ts sets it for changed games). */
+const only = process.env.TEST_GAMES?.split(',').filter(Boolean);
+const GAMES = Object.keys(DEMO_SETTINGS).filter((g) => !only || only.includes(g));
 
 test('demo games are listed without a room code', async () => {
   const r = await req('GET', `${srv.P}/api/demo`);
@@ -29,44 +34,62 @@ test('unknown games are refused', async () => {
 });
 
 test('every demo game starts and is played by four bots', { timeout: 120_000 }, async () => {
-  for (const game of Object.keys(DEMO_SETTINGS)) {
-    const c = demo(game);
-    await c.opened;
-    const info = await c.wait((m) => m.t === 'demo', 5000, `${game} demo`);
-    assert.ok(info.endsAt - Date.now() <= DEMO_MS + 1000);
-    const room = await c.wait(
-      (m) => m.t === 'room' && m.players.length === 4,
-      5000,
-      `${game} bots`,
+  // one demo per IP and server: the games are spread over a few servers that play side by side
+  const lanes = Math.min(6, GAMES.length);
+  const servers = await Promise.all(
+    Array.from({ length: lanes }, () => startServer({ env: { DEMO_STARTS: '40' } })),
+  );
+  try {
+    await Promise.all(
+      servers.map(async (s, lane) => {
+        for (const game of GAMES.filter((_, i) => i % lanes === lane)) {
+          const c = demo(game, s);
+          await c.opened;
+          const info = await c.wait((m) => m.t === 'demo', 5000, `${game} demo`);
+          assert.ok(info.endsAt - Date.now() <= 61_000);
+          const room = await c.wait(
+            (m) => m.t === 'room' && m.players.length === 4,
+            5000,
+            `${game} bots`,
+          );
+          assert.ok(room.players.every((p) => p.id.startsWith('demo-bot-')));
+          // the intro is skipped automatically and the game goes on
+          await c.wait(
+            (m) => m.t === 'view' && m.view?.screen === 'game' && m.view.data.screen !== 'intro',
+            12_000,
+            `${game} past the intro`,
+          );
+          c.close();
+          await c.closed;
+        }
+        // the real room never saw any of it
+        const host = await openHost(s);
+        const real = await host.wait((m) => m.t === 'room');
+        assert.equal(real.players.length, 0);
+        assert.equal(real.phase, 'lobby');
+        host.close();
+      }),
     );
-    assert.ok(room.players.every((p) => p.id.startsWith('demo-bot-')));
-    // the intro is skipped automatically and the game goes on
-    await c.wait(
-      (m) => m.t === 'view' && m.view?.screen === 'game' && m.view.data.screen !== 'intro',
-      12_000,
-      `${game} past the intro`,
-    );
-    c.close();
-    await c.closed;
-    await new Promise((r) => setTimeout(r, 200));
+  } finally {
+    await Promise.all(servers.map((s) => s.stop()));
   }
-  // the real room never saw any of it
-  const host = await openHost(srv);
-  await host.opened;
-  const real = await host.wait((m) => m.t === 'room');
-  assert.equal(real.players.length, 0);
-  assert.equal(real.phase, 'lobby');
-  host.close();
 });
 
-test('a demo ends on its own within the time limit', { timeout: DEMO_MS + 20_000 }, async () => {
-  const c = demo('quiz');
-  await c.opened;
-  const t0 = Date.now();
-  const end = await c.wait((m) => m.t === 'demoEnd', DEMO_MS + 10_000, 'demo end');
-  assert.ok(['done', 'time'].includes(end.reason), end.reason);
-  assert.ok(Date.now() - t0 <= DEMO_MS + 8_000);
-  await c.closed.catch(() => {});
+test('a demo ends on its own within the time limit', { timeout: 30_000 }, async () => {
+  const short = await startServer({ env: { DEMO_SECONDS: '5' } });
+  try {
+    const c = demo('quiz', short);
+    await c.opened;
+    const t0 = Date.now();
+    const info = await c.wait((m) => m.t === 'demo', 5000, 'demo');
+    assert.ok(info.endsAt - Date.now() <= 6000);
+    const end = await c.wait((m) => m.t === 'demoEnd', 15_000, 'demo end');
+    assert.ok(['done', 'time'].includes(end.reason), end.reason);
+    assert.ok(Date.now() - t0 <= 5000 + 3000);
+    await c.closed.catch(() => {});
+  } finally {
+    await short.stop();
+  }
 });
 
 test('demo starts are rate limited per IP', async () => {

@@ -1,9 +1,10 @@
 # Development
 
 Everything is TypeScript (strict). Node ≥ 24 runs the server's `.ts` files directly (type
-stripping – no compile step for the server); the browser code is compiled with plain `tsc` (no
-bundler) to ES modules in `dist/web`. The only additions for TypeScript are three dev
-dependencies: `typescript`, `@types/node`, `@types/ws`.
+stripping – no compile step for the server); the browser code is bundled with
+[esbuild](https://esbuild.github.io/) into hashed, precompressed files in `dist/web/assets`
+([`scripts/build-web.ts`](../scripts/build-web.ts)) and type-checked with `tsc`. See
+[Delivery](#delivery-bundles-caching-compression) below.
 
 ## Running without Docker
 
@@ -24,8 +25,9 @@ npm install
 npm run dev
 ```
 
-`npm run dev` ([`scripts/dev.ts`](../scripts/dev.ts)) compiles the browser code on every change
-(`tsc --watch` → `dist/web`) and runs the server with `node --watch` (restarts on changes).
+`npm run dev` ([`scripts/dev.ts`](../scripts/dev.ts)) bundles the browser code on every change
+(esbuild watch → `dist/web`, a reload in the browser picks it up), type-checks it (`tsc --watch`)
+and runs the server with `node --watch` (restarts on changes). A new game folder needs a restart.
 `npm run dev -- --inspect` adds the Node debugger on port 9229.
 
 Then:
@@ -111,20 +113,40 @@ Generated files, runtime data, and mounts are ignored by Prettier.
 ## Build, type check, tests
 
 ```bash
-npm run build        # type-check everything, compile the browser code
+npm run build        # type-check everything, bundle the browser code (dist/web)
 npm run typecheck    # type-check only
-npm test             # build + unit tests + end-to-end tests (real server, simulated phones)
+npm test             # build + the tests your changes can affect, in parallel
+npm run test:all     # build + every test (~70 s on 16 cores)
 node --test test/poker.test.ts   # one test file
 ```
 
-**Which checks for which change:** the full `npm test` takes ~5 min (e2e, one after another).
-While iterating, run what the change can break – `npm run typecheck`, the game's own tests, and for
-TV layouts `scripts/shoot.sh <id>` – and the full suite once before pushing.
+`npm test` picks the tests from what changed against `origin/main`: a change inside one game's
+folders runs that game's tests, shared code runs every test that loads it, docs run nothing –
+[Tests: what runs when](dev/testing.md) has the rules. Pull requests run the same selection in CI,
+`main` runs everything. For TV layouts there is `scripts/shoot.sh <id>`.
 
 Server code uses only TypeScript syntax that can simply be erased (no `enum`, `namespace` or
 constructor parameter properties – `erasableSyntaxOnly` enforces it). Server and test imports end
-in `.ts`; browser imports use the URLs they are served at (`/js/common/dom.js`,
-`/shared/items.js`), which `client/tsconfig.json` maps to the sources.
+in `.ts`; browser imports use logical URLs (`/js/common/dom.js`, `/shared/items.js`), which
+`client/tsconfig.json` and the bundler map to the sources.
+
+### Delivery: bundles, caching, compression
+
+Nothing is loaded from a CDN – fonts, PixiJS and everything else come from the server.
+
+- `npm run build` bundles every page (`client/js/<page>/main.ts`) and every game part
+  (`client/games/<id>/host|player|fixtures.ts`) with esbuild; code they share goes into common
+  chunks. File names carry a content hash (`/assets/js/host/main-AB12CD34.js`), every file is
+  stored next to a `.br` and a `.gz` copy.
+- `dist/web/manifest.json` maps the logical URLs to the hashed files. The server
+  ([`server/web.ts`](../server/web.ts)) writes it into every page as an import map, so
+  `import(`/games/${id}/host.js`)` keeps working; stylesheets and worklets go through `asset()`
+  (`client/js/common/assets.ts`). PixiJS stays a separate vendor file (`pixi.js` in the import map).
+- Caching: `/assets/…` is `immutable` (a new build has new names); pages and the logical URLs are
+  revalidated (`ETag` → `304`), so a reload picks up a new build at once and loads only what
+  changed. Pictures in `public/img` carry the build id (`?v=`), the translations a hash.
+- Compression: brotli or gzip, whatever the browser accepts – precompressed for the build, cached
+  in memory for everything else (SVGs, JSON).
 
 ### TV layouts without playing
 
@@ -164,7 +186,7 @@ shared/            code and types for server and browser
   games/<id>.ts    the views, events and messages of each game (+ small rule helpers the phone shares)
   items.ts         shop items and avatar constants
   draw-core.ts     drawing operations (Kritzeln)
-client/            browser code (compiled to dist/web, served as /js/… and /games/…)
+client/            browser code (bundled to dist/web/assets; imports use the URLs /js/…, /games/…)
   js/common/       pixel renderer (avatars, crown, emoji), chiptune engine, websocket, i18n,
                    ui.ts (screens, timers, intros, standings), api.ts (what game screens get),
                    drawing pad, cards (hands, piles, touch drag & drop), text input, settings form
