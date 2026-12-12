@@ -118,7 +118,33 @@ A game instance (`GameInstance` in `server/types.ts`) has `start()` and optional
 `onPlayer(pid, msg)`, `onHost(msg)` (`{ a: 'next' }` when the host presses "Weiter"),
 `onAudience(pid, msg)`, `onJoin(pid)` (late joiner; return false → spectator), `onLeave(pid)`,
 `onReconnect(pid)` and `dispose()`. `RoundGame` (`games/base.ts`) adds one pending step at a time
-(`after(ms, fn)`, skipped by "Weiter"), scores and tie-aware standings.
+(`after(ms, fn)`, skipped by "Weiter"), scores and tie-aware standings, and "go on when everybody
+is done":
+
+```ts
+this.phase = 'write';
+this.after(this.s.writeTime * 1000, () => this.vote()); // the deadline
+this.waitFor(
+  (p) => this.lies.has(p),
+  800,
+  () => this.vote(),
+); // or earlier, when all wrote
+```
+
+`waitFor` is checked after every game message and when somebody drops out (an `onLeave` for it is
+not needed); with nobody online it waits. A last argument `() => pids` waits for those players
+only (e.g. the voters of a duel).
+
+### Shared mechanics (`server/kit/`)
+
+|                                |                                                                                                                                                                                                                |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `RealtimeLoop` (`kit/loop.ts`) | Fixed-rate simulation with the measured `dt` (timers fire late under load), stops by itself when `while()` is false                                                                                            |
+| `ctx.elapsed(pid, since)`      | How long a player took (reaction times, "fastest answer"): measured on their phone, bounded by what the server saw – the same reaction counts the same, 20 ms or 400 ms away. Use it, not `Date.now() - since` |
+| `ctx.actedAt(pid)`             | When the player acted (server clock) – e.g. reject answers given after the deadline: `if (ctx.actedAt(pid) > this.endsAt) return`                                                                              |
+| `ctx.grace()`                  | How long a deadline should wait for answers still on their way: `this.after(answerMs + ctx.grace(), …)`                                                                                                        |
+| `ctx.latency(pid)`             | The player's round trip (ms)                                                                                                                                                                                   |
+| `History` (`kit/history.ts`)   | Lag compensation for realtime games: poses of the last second, `ctx.viewAge(pid)` says how far to look back (see Schnappschuss)                                                                                |
 
 The server runs its TypeScript directly (Node type stripping): only syntax that can simply be
 erased – no `enum`, `namespace` or constructor parameter properties.
@@ -133,6 +159,7 @@ erased – no `enum`, `namespace` or constructor parameter properties.
 | `ctx.hostEvent(data)`                                                             | Fire-and-forget event to the host (sounds etc.)                                                                                                                                                                                                                                                                                                         |
 | `ctx.playerEvent(pid, data)` / `ctx.broadcastEvent(data)`                         | Fire-and-forget events to phones                                                                                                                                                                                                                                                                                                                        |
 | `ctx.timer(ms, fn)`                                                               | Timer that is cleared automatically when the game ends; returns a cancel function                                                                                                                                                                                                                                                                       |
+| `ctx.everyOnline(done)`                                                           | Every online player is `done` (false when nobody is online) – `RoundGame.waitFor` does this for you                                                                                                                                                                                                                                                     |
 | `ctx.participants()` / `ctx.onlineParticipants()` / `ctx.isOnline(pid)`           | Players                                                                                                                                                                                                                                                                                                                                                 |
 | `ctx.teams()` / `ctx.teamOf(pid)`                                                 | Teams (`teams: { min, max }` in the game definition; with `optional: true` the lobby chooses free-for-all or teams, and in free-for-all `teams()` is `[]` / `teamOf()` is `null`)                                                                                                                                                                       |
 | `ctx.profile(pid)`                                                                | The public profile (name, color, avatar …)                                                                                                                                                                                                                                                                                                              |

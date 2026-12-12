@@ -871,6 +871,7 @@ export class Room {
       // while. A running game goes on without them (onLeave) – they are back in it when they reconnect.
       if (!ws.final && !ws.bot) this.startGrace(ws.pid);
       this.game?.onLeave?.(ws.pid);
+      this.game?.settle?.();
       this.broadcastRoom();
     }
   }
@@ -1341,6 +1342,7 @@ export class Room {
         if (this.pausedAt !== null) return;
         if (this.participants.has(pid)) this.game?.onPlayer?.(pid, msg);
         else if (this.isAudience(pid)) this.game?.onAudience?.(pid, msg);
+        this.game?.settle?.();
         break;
       case 'team': {
         // lobby: pick a team for the selected team game

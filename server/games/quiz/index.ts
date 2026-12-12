@@ -184,6 +184,11 @@ export class Quiz extends RoundGame<QuizTypes, QuizSettings> {
     this.ctx.allPlayers((pid) => this.playerQuestion(pid));
     // answers on their way count when they were given in time (fair timing, server/kit/timing.ts)
     this.after(this.s.answerTime * 1000 + this.ctx.grace(), () => this.reveal());
+    this.waitFor(
+      (p) => this.answers.has(p),
+      900,
+      () => this.reveal(),
+    );
     const round = this.round;
     // the model never gets the answer here – it can only comment on the question
     this.ctx.moderate({
@@ -243,8 +248,6 @@ export class Quiz extends RoundGame<QuizTypes, QuizSettings> {
     this.ctx.player(pid, this.playerQuestion(pid));
     this.ctx.host(this.hostQuestion());
     this.ctx.hostEvent({ e: 'answered', pid });
-    const waitingFor = this.ctx.onlineParticipants().filter((p) => !this.answers.has(p));
-    if (waitingFor.length === 0) this.after(900, () => this.reveal());
   }
 
   report() {
@@ -265,11 +268,6 @@ export class Quiz extends RoundGame<QuizTypes, QuizSettings> {
     this.ctx.player(pid, this.currentPlayerView(pid));
     if (this.phase === 'question') this.ctx.host(this.hostQuestion());
     return true;
-  }
-
-  onLeave() {
-    if (this.phase !== 'question') return;
-    if (this.ctx.everyOnline((p) => this.answers.has(p))) this.after(900, () => this.reveal());
   }
 
   currentPlayerView(pid: string): QuizPlayerView {

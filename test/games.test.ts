@@ -681,3 +681,28 @@ test('pointen duell: when every phone drops at once, the write phase waits for t
   assert.equal(moved?.view.data.screen, undefined, 'an empty lobby is not "everybody wrote"');
   host.close();
 });
+
+test('preisfieber: the last one without an answer drops out – the others do not wait for them', async () => {
+  const { host, phones } = await setupTable(srv, ['Ga', 'Gb', 'Gc']);
+  const schema = await schemaOf(host, 'price');
+  host.send({
+    t: 'start',
+    gameId: 'price',
+    settings: { rounds: 1, answerTime: 60, sets: [setOf(schema, 'Test-Preise')] },
+  });
+  await host.game('intro');
+  host.send({ t: 'next' });
+  await host.game('question');
+  phones[0].ws.send({ t: 'game', a: 'answer', value: 4 });
+  phones[1].ws.send({ t: 'game', a: 'answer', value: 5 });
+  // two answered, the third is still thinking …
+  const early = await host.game('reveal', () => true, 1500).catch(() => null);
+  assert.equal(early, null, 'waits for the third');
+  // … and loses the connection: the round goes on (well before the 60 s)
+  phones[2].ws.close();
+  const rv = await host.game('reveal', () => true, 5000);
+  assert.equal(rv.guesses.length, 2);
+  host.send({ t: 'abort' });
+  for (const ph of phones.slice(0, 2)) ph.ws.close();
+  host.close();
+});

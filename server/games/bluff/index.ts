@@ -172,6 +172,11 @@ class Bluff extends RoundGame<BluffTypes, BluffSettings> {
     this.endsAt = Date.now() + this.s.writeTime * 1000;
     this.broadcast();
     this.after(this.s.writeTime * 1000 + 300, () => this.vote());
+    this.waitFor(
+      (p) => this.lies.has(p),
+      800,
+      () => this.vote(),
+    );
     const round = this.round;
     this.ctx.moderate({
       kind: 'question',
@@ -268,7 +273,6 @@ class Bluff extends RoundGame<BluffTypes, BluffSettings> {
     this.ctx.hostEvent({ e: 'done', pid });
     this.ctx.player(pid, this.playerView(pid));
     this.ctx.host(this.hostView());
-    if (this.ctx.everyOnline((p) => this.lies.has(p))) this.after(800, () => this.vote());
   }
 
   // ------------------------------------------------------------------- vote
@@ -288,6 +292,11 @@ class Bluff extends RoundGame<BluffTypes, BluffSettings> {
     this.endsAt = Date.now() + this.s.voteTime * 1000;
     this.broadcast();
     this.after(this.s.voteTime * 1000 + 300, () => this.reveal());
+    this.waitFor(
+      (p) => this.votes.has(p),
+      900,
+      () => this.reveal(),
+    );
   }
 
   validVote(pid: string, id: number): boolean {
@@ -302,12 +311,6 @@ class Bluff extends RoundGame<BluffTypes, BluffSettings> {
     this.ctx.hostEvent({ e: 'done', pid });
     this.ctx.player(pid, this.playerView(pid));
     this.ctx.host(this.hostView());
-    this.checkVotes();
-  }
-
-  checkVotes() {
-    // somebody whose own lie is the only other option cannot vote meaningfully – nobody is in that spot
-    if (this.ctx.everyOnline((p) => this.votes.has(p))) this.after(900, () => this.reveal());
   }
 
   onAudience(pid: string, msg: BluffMsg) {
@@ -493,12 +496,6 @@ class Bluff extends RoundGame<BluffTypes, BluffSettings> {
       this.ctx.host(this.hostView());
     } else this.ctx.player(pid, { screen: 'wait', key: `w${this.round}` });
     return true;
-  }
-
-  onLeave() {
-    if (this.phase === 'write' && this.ctx.everyOnline((p) => this.lies.has(p)))
-      this.after(800, () => this.vote());
-    if (this.phase === 'vote') this.checkVotes();
   }
 }
 

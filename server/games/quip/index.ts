@@ -182,6 +182,11 @@ class Quip extends RoundGame<QuipTypes, QuipSettings> {
     this.endsAt = Date.now() + this.s.writeTime * 1000;
     this.broadcastWrite();
     this.after(this.s.writeTime * 1000 + 300, () => this.startVotes());
+    this.waitFor(
+      (p) => !this.todo(p).length,
+      900,
+      () => this.startVotes(),
+    );
   }
 
   /** The prompts a player still has to answer: [{ i, prompt }] */
@@ -243,7 +248,6 @@ class Quip extends RoundGame<QuipTypes, QuipSettings> {
     this.ctx.stat(pid, 'answers');
     if (!this.todo(pid).length) this.ctx.hostEvent({ e: 'done', pid });
     this.broadcastWrite();
-    if (this.ctx.everyOnline((p) => !this.todo(p).length)) this.after(900, () => this.startVotes());
   }
 
   // ------------------------------------------------------------------- vote
@@ -273,6 +277,12 @@ class Quip extends RoundGame<QuipTypes, QuipSettings> {
     if (this.isFinal && answered < 2) return this.result();
     this.broadcastVote();
     this.after(this.s.voteTime * 1000 + 300, () => this.result());
+    this.waitFor(
+      (p) => this.votes.has(p),
+      800,
+      () => this.result(),
+      () => this.voters(),
+    );
     const duel = this.duelNo;
     this.ctx.moderate({
       kind: 'duel',
@@ -358,8 +368,6 @@ class Quip extends RoundGame<QuipTypes, QuipSettings> {
     this.votes.set(pid, id);
     this.ctx.hostEvent({ e: 'vote', pid });
     this.broadcastVote();
-    const open = this.voters().filter((p) => this.ctx.isOnline(p) && !this.votes.has(p));
-    if (!open.length) this.after(800, () => this.result());
   }
 
   onAudience(pid: string, msg: QuipMsg) {
@@ -504,16 +512,6 @@ class Quip extends RoundGame<QuipTypes, QuipSettings> {
   onJoin() {
     // the prompts are already handed out – late joiners vote along as audience
     return false;
-  }
-
-  onLeave() {
-    if (this.phase === 'write' && this.ctx.everyOnline((p) => !this.todo(p).length))
-      this.after(900, () => this.startVotes());
-    if (
-      this.phase === 'vote' &&
-      this.voters().every((p) => !this.ctx.isOnline(p) || this.votes.has(p))
-    )
-      this.after(800, () => this.result());
   }
 }
 

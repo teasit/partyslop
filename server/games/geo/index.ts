@@ -161,6 +161,11 @@ class Geo extends RoundGame<GeoTypes, GeoSettings> {
     this.broadcast();
     // pins on their way count when they were set in time (fair timing, server/kit/timing.ts)
     this.after(this.s.guessTime * 1000 + this.ctx.grace(), () => this.reveal());
+    this.waitFor(
+      (p) => this.guesses.has(p),
+      800,
+      () => this.reveal(),
+    );
   }
 
   base() {
@@ -200,7 +205,6 @@ class Geo extends RoundGame<GeoTypes, GeoSettings> {
     this.guesses.set(pid, { xy: [x, y], lat, lon, at: this.ctx.elapsed(pid, this.startedAt) });
     this.ctx.hostEvent({ e: 'done', pid });
     this.broadcast();
-    if (this.ctx.everyOnline((p) => this.guesses.has(p))) this.after(800, () => this.reveal());
   }
 
   reveal() {
@@ -320,12 +324,6 @@ class Geo extends RoundGame<GeoTypes, GeoSettings> {
     if (this.phase === 'guess') this.broadcast();
     else this.ctx.player(pid, { screen: 'wait', key: `w${this.round}` });
     return true;
-  }
-
-  onLeave() {
-    if (this.phase === 'guess') {
-      if (this.ctx.everyOnline((p) => this.guesses.has(p))) this.after(800, () => this.reveal());
-    }
   }
 }
 
