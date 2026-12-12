@@ -1877,17 +1877,23 @@ document.addEventListener('keydown', (ev) => {
   if (ev.key === 'Escape' && emotePanelOpen()) closeEmotePanel();
 });
 
-/** A vertical drag that starts on `el` and goes past PULL px (up: dir -1, down: dir 1) calls `fire`.
- *  The moves are followed on the window: a mouse leaves the slim bar quickly (no implicit capture). */
+/** A drag that starts on `el` and goes past PULL px in direction `dir` (more along it than across)
+ *  calls `fire`. The moves are followed on the window: a mouse leaves the slim bar quickly (no
+ *  implicit capture). */
 const PULL = 40;
-function onPull(el: HTMLElement, dir: 1 | -1, fire: () => void, when = () => true) {
+const PULL_DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] } as const;
+function onPull(el: HTMLElement, dir: keyof typeof PULL_DIRS, fire: () => void, when = () => true) {
+  const [ux, uy] = PULL_DIRS[dir];
   el.addEventListener('pointerdown', (ev) => {
     if (ev.button !== 0 || !when()) return;
     const { clientX: x, clientY: y, pointerId } = ev;
     const move = (m: PointerEvent) => {
       if (m.pointerId !== pointerId) return;
-      const dy = (m.clientY - y) * dir;
-      if (dy > PULL && dy > Math.abs(m.clientX - x)) {
+      const dx = m.clientX - x;
+      const dy = m.clientY - y;
+      const along = dx * ux + dy * uy;
+      const across = dx * uy - dy * ux;
+      if (along > PULL && along > Math.abs(across)) {
         stop();
         swallowClickUntil = Date.now() + 400;
         fire();
@@ -1905,10 +1911,26 @@ function onPull(el: HTMLElement, dir: 1 | -1, fire: () => void, when = () => tru
   // a mouse dragging an emote picture would start a drag & drop (and cancel the pointer)
   el.addEventListener('dragstart', (ev) => ev.preventDefault());
 }
-// pull the bar up: the panel (only while the bar is a row – sideways it is a column that scrolls)
-onPull(emoteBar, -1, openEmotePanel, () => getComputedStyle(emoteRow).flexDirection === 'row');
-// pull the panel's head down: closed
-onPull(emotePanel.querySelector<HTMLElement>('.emote-sheet-head')!, 1, closeEmotePanel);
+/** A phone held sideways (player.css): the emote bar is a column on the right that scrolls up and
+ *  down, and the panel comes in from the right. */
+const emoteColumn = () => getComputedStyle(emoteRow).flexDirection === 'column';
+const notColumn = () => !emoteColumn();
+// pull the bar up – the column to the left: the panel
+onPull(emoteBar, 'up', openEmotePanel, notColumn);
+onPull(emoteBar, 'left', openEmotePanel, emoteColumn);
+// pull the panel's head down – from the right, the whole panel back to the right: closed
+onPull(
+  emotePanel.querySelector<HTMLElement>('.emote-sheet-head')!,
+  'down',
+  closeEmotePanel,
+  notColumn,
+);
+onPull(
+  emotePanel.querySelector<HTMLElement>('.emote-sheet')!,
+  'right',
+  closeEmotePanel,
+  emoteColumn,
+);
 emotePanelList.addEventListener('dragstart', (ev) => ev.preventDefault());
 
 boot().catch((e) => {
