@@ -82,7 +82,7 @@ export function createApp(role: 'player' | 'host', deps: Deps) {
           return notFound(res);
         }
         if (p.startsWith('/media/')) {
-          if (media.serve(res, p)) return;
+          if (media.serve(res, p, req)) return;
           return notFound(res);
         }
         if (p === '/api/host/qr.svg') {

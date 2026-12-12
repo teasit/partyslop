@@ -70,6 +70,19 @@ export function loadImg(src: string | null | undefined): Promise<HTMLImageElemen
   return imgCache.get(src)!;
 }
 
+/** Where a custom item sits (its "<name>.json", see shared/itemfiles.ts) – loaded once per item. */
+const placeCache = new Map<string, Promise<ItemAnchors>>();
+function customPlacement(id: string): Promise<ItemAnchors> {
+  if (!placeCache.has(id))
+    placeCache.set(
+      id,
+      fetch(`/media/items/${id}.json`)
+        .then((r) => (r.ok ? r.json() : {}))
+        .catch(() => ({})),
+    );
+  return placeCache.get(id)!;
+}
+
 function hexToRgb(hex: string): [number, number, number] {
   const n = parseInt(hex.replace('#', ''), 16);
   return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
@@ -725,8 +738,12 @@ async function gearOf(player: Look | null | undefined, facing: Facing = 'front')
       if (img || art?.torso || slot === 'arms') out[slot] = { item, img, frames };
     } else if (isCustomItem(id) && slotOfCustom(id) === slot) {
       // the server prepares a back side for every custom item (own picture or mirrored)
-      const img = await loadImg(`/media/items/${id}${facing === 'back' ? '--back' : ''}.png`);
-      if (img && img.width > 1) out[slot] = { item: { id, slot, ...SLOT_DEFAULTS[slot] }, img };
+      const [img, place] = await Promise.all([
+        loadImg(`/media/items/${id}${facing === 'back' ? '--back' : ''}.png`),
+        customPlacement(id),
+      ]);
+      if (img && img.width > 1)
+        out[slot] = { item: { id, slot, ...SLOT_DEFAULTS[slot], ...place }, img };
     }
   }
   return out;
