@@ -10,6 +10,7 @@ import type {
   DurakTable,
   DurakTypes,
 } from '../../../shared/games/durak.ts';
+import { durakBot } from './bot.ts';
 
 const INTRO_MS = 14_000;
 const CLOSE_MS = 1_400;
@@ -317,6 +318,7 @@ class Durak extends RoundGame<DurakTypes, DurakSettings> {
 
 const durak: GameDef<DurakSettings, DurakTypes> = {
   id: 'durak',
+  bot: durakBot,
   order: 100,
   demo: { cheating: true, schieben: true, actionTime: 10 },
   moderator: {

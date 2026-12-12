@@ -17,6 +17,7 @@ import type {
   WhoAmISettings,
   WhoAmITypes,
 } from '../../../shared/games/whoami.ts';
+import { whoamiBot } from './bot.ts';
 
 const BUILTIN_DIR = builtinDir('figures');
 const INTRO_MS = 14_000;
@@ -249,7 +250,7 @@ class WhoAmI extends RoundGame<WhoAmITypes, WhoAmISettings> {
     const total = (this.solvedTotal.get(pid) || 0) + 1;
     this.solvedTotal.set(pid, total);
     if (this.step === 1) ctx.unlock(pid, 'mind_reader');
-    if (Date.now() - this.stepAt <= 3_000) ctx.unlock(pid, 'quick');
+    if (ctx.elapsed(pid, this.stepAt) <= 3_000) ctx.unlock(pid, 'quick');
     if (this.step > this.hintCount && this.hidden.size <= 2) ctx.unlock(pid, 'last_second');
     if (total === 3) ctx.unlock(pid, 'detective');
     ctx.hostEvent({ e: 'solved', pid, order });
@@ -406,6 +407,7 @@ class WhoAmI extends RoundGame<WhoAmITypes, WhoAmISettings> {
 
 const whoami: GameDef<WhoAmISettings, WhoAmITypes> = {
   id: 'whoami',
+  bot: whoamiBot,
   order: 40,
   demo: { figures: 1, hintTime: 5, letterTime: 1 },
   moderator: {

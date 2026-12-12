@@ -7,12 +7,12 @@ import {
   SLOTS,
   SLOT_FOLDERS,
   SLOT_MAX,
-  ITEM_PRICE,
   customItemId,
   type FaceEmotion,
   type Item,
 } from '../shared/items.ts';
-import type { ServerResponse } from 'node:http';
+import { itemFileMeta, itemPrice } from '../shared/itemfiles.ts';
+import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { Config } from './config.ts';
 import type { Store } from './store.ts';
 import type { Profile } from './types.ts';
@@ -131,7 +131,9 @@ export class Media {
    * Custom shop items: PNG/JPG files in <content>/shop/<hut|brille|umhang|schuhe>/ are scaled
    * down (nearest neighbour, pixel look) to the slot's maximum size and cached in cache/items.
    * Files in a sub folder "ab18" (or "nsfw") are adult items: hidden in SFW lobbies.
-   * Returns [{ id, slot, name, url, price, unlock }].
+   * An optional "<name>.json" next to the picture sets name, price, reward and placement
+   * (shared/itemfiles.ts); the placement is served as /media/items/<id>.json for the avatars.
+   * Returns [{ id, slot, name, url, price, unlock, … }].
    */
   async prepareItems() {
     const dest = path.join(this.cacheDir, 'items');
@@ -181,18 +183,28 @@ export class Media {
               .toFile(backPath);
           else await scaled(file).flop().png().toFile(backPath);
           // a sub folder "ab18" / "nsfw" marks adult items (hidden in SFW lobbies)
-          const nsfw = path
+          const adultFolder = path
             .relative(dir, path.dirname(file))
             .split(path.sep)
             .some((d) => /^(ab ?18|nsfw|18\+?)$/i.test(d));
+          const { meta, problems } = this.itemMeta(file, slot);
+          if (problems.length)
+            console.warn(
+              `[media] ${path.basename(file, path.extname(file))}.json: ${problems.join('; ')}`,
+            );
+          const nsfw = meta.nsfw ?? adultFolder;
+          // the placement for the avatars (always written: no 404 for items without a JSON)
+          fs.writeFileSync(path.join(dest, `${id}.json`), JSON.stringify(meta.anchors));
           items.push({
+            ...meta.anchors,
             id,
             slot,
-            name: name.replace(/[_-]+/g, ' '),
+            name: meta.name ?? name.replace(/[_-]+/g, ' '),
             url: `/media/items/${id}.png`,
-            price: ITEM_PRICE,
-            unlock: null,
+            price: itemPrice(meta),
+            unlock: meta.unlock ?? null,
             custom: true,
+            ...(meta.tier ? { tier: meta.tier } : {}),
             ...(nsfw ? { nsfw: true } : {}),
           });
         } catch (e) {
@@ -205,8 +217,33 @@ export class Media {
     return items;
   }
 
+  /** The settings of a custom item: "<name>.json" next to its picture (shared/itemfiles.ts). */
+  private itemMeta(file: string, slot: (typeof SLOTS)[number]) {
+    const json = file.replace(/\.[^.]+$/, '.json');
+    let raw: unknown = {};
+    if (fs.existsSync(json))
+      try {
+        raw = JSON.parse(fs.readFileSync(json, 'utf8'));
+      } catch (e) {
+        return {
+          meta: { anchors: {} },
+          problems: [`not valid JSON (${(e as Error).message})`],
+        };
+      }
+    return itemFileMeta(raw, slot, this.config.lang);
+  }
+
   /** Serves /media/{avatars|emotes|faces|…}/<id>.png (faces: "Wer bin ich?"; emotes: also .gif) */
-  serve(res: ServerResponse, pathname: string): boolean {
+  serve(res: ServerResponse, pathname: string, req?: IncomingMessage): boolean {
+    // custom items: picture and placement may change with the files – revalidated on every use
+    const item = pathname.match(/^\/media\/items\/([\w-]+)\.(png|json)$/);
+    if (item && SAFE_ID.test(item[1]))
+      return this.sendFresh(
+        res,
+        path.join(this.cacheDir, 'items', `${item[1]}.${item[2]}`),
+        item[2] === 'png' ? 'image/png' : 'application/json',
+        req,
+      );
     const gif = pathname.match(/^\/media\/emotes\/([\w-]+)\.gif$/);
     if (gif)
       return (
@@ -223,6 +260,35 @@ export class Media {
           ? this.emoteLib.cached(m[2], 'png')
           : path.join(this.cacheDir, m[1], `${m[2]}.png`);
     return this.send(res, file, 'image/png');
+  }
+
+  /** no-cache + Last-Modified: the browser keeps it, but asks (304) whether it changed. */
+  private sendFresh(
+    res: ServerResponse,
+    file: string,
+    type: string,
+    req?: IncomingMessage,
+  ): boolean {
+    let mtime: Date;
+    try {
+      mtime = fs.statSync(file).mtime;
+    } catch {
+      return false;
+    }
+    const modified = mtime.toUTCString();
+    const since = req?.headers['if-modified-since'];
+    if (since && Date.parse(since) >= Math.floor(mtime.getTime() / 1000) * 1000) {
+      res.writeHead(304, { 'Cache-Control': 'no-cache', 'Last-Modified': modified });
+      res.end();
+      return true;
+    }
+    res.writeHead(200, {
+      'Content-Type': type,
+      'Cache-Control': 'no-cache',
+      'Last-Modified': modified,
+    });
+    fs.createReadStream(file).pipe(res);
+    return true;
   }
 
   private send(res: ServerResponse, file: string | null, type: string): boolean {

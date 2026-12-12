@@ -24,6 +24,7 @@ import { GOOD_DEG, type SwingThrow } from '../../../shared/bowling-swing.ts';
 import type { GameDef } from '../../types.ts';
 import { cleanRecording, labelTraining, saveTraining } from './training.ts';
 import type { SchemaField } from '../../../shared/protocol.ts';
+import { bowlingBot } from './bot.ts';
 
 const INTRO_MS = 10_000;
 /** run-up and swing on the TV before the ball rolls */
@@ -507,6 +508,7 @@ export function cleanThrow(raw: unknown): SwingThrow | null {
 
 const bowling: GameDef<BowlingSettings, BowlingTypes> = {
   id: 'bowling',
+  bot: bowlingBot,
   order: 150,
   demo: { frames: 2, throwTime: 20 },
   moderator: {

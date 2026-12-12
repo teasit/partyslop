@@ -37,6 +37,7 @@ import { sanitizeOp, pushOp } from '../../../shared/draw-core.ts';
 import { shuffle } from '../../util.ts';
 import { drawingPng } from '../../moderator/index.ts';
 import { leaksSecret } from '../../moderator/spoiler.ts';
+import { drawBot } from './bot.ts';
 
 const BUILTIN_DIR = builtinDir('kritzeln');
 const INTRO_MS = 12_000;
@@ -427,9 +428,11 @@ class Draw extends RoundGame<DrawTypes, DrawSettings> {
   solve(pid: string) {
     const { ctx } = this;
     const order = this.guessed.size;
-    const left = this.endsAt - Date.now();
+    // how long the guess took – on the phone, so a player far away is not slower
+    const took = ctx.elapsed(pid, this.startedAt);
+    const left = this.endsAt - this.startedAt - took;
     const points = guessPoints(left, this.total, order);
-    this.guessed.set(pid, { points, order, at: Date.now() - this.startedAt });
+    this.guessed.set(pid, { points, order, at: took });
     this.addScore(pid, points);
     this.feed.push({ pid, ok: true, points });
     ctx.stat(pid, 'guessed');
@@ -437,13 +440,13 @@ class Draw extends RoundGame<DrawTypes, DrawSettings> {
       const turn = this.turnNo;
       ctx.moderate({
         kind: 'firstGuess',
-        what: `${this.nameOf(pid)} hat das Wort als Erste(r) erraten – nach ${Math.round((Date.now() - this.startedAt) / 1000)} Sekunden. Die anderen raten noch.`,
+        what: `${this.nameOf(pid)} hat das Wort als Erste(r) erraten – nach ${Math.round(took / 1000)} Sekunden. Die anderen raten noch.`,
         secrets: this.secrets(),
         weight: 0.3,
         stale: () => this.phase !== 'draw' || this.turnNo !== turn,
       });
     }
-    if (Date.now() - this.startedAt <= 10_000) ctx.unlock(pid, 'eagle_eye');
+    if (took <= 10_000) ctx.unlock(pid, 'eagle_eye');
     if (order === 0) {
       const st = this.stats.get(pid) || { firsts: 0 };
       st.firsts++;
@@ -587,6 +590,7 @@ class Draw extends RoundGame<DrawTypes, DrawSettings> {
 
 const draw: GameDef<DrawSettings, DrawTypes> = {
   id: 'draw',
+  bot: drawBot,
   order: 70,
   demo: { rounds: 1, drawTime: 30, choices: 3, hints: 2 },
   moderator: {

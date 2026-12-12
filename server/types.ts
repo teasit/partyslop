@@ -189,7 +189,10 @@ export interface Deps {
 
 /** A websocket plus what the server remembers about it. */
 export type Socket = WebSocket & {
-  isAlive?: boolean;
+  /** when the last ws pong came (server/ws.ts: no answer for 20 s → the connection is dead) */
+  lastPong?: number;
+  /** the last round trips of ws pings (ms) – ctx.latency, server/kit/timing.ts */
+  rtts?: number[];
   /** host sockets: the Host header (for the join URL) */
   hostHeader?: string;
   /** host sockets: the VIP profile that hosts */
@@ -250,6 +253,31 @@ export interface GameCtx<G = {}> {
   participants(): string[];
   isOnline(pid: string): boolean;
   onlineParticipants(): string[];
+  /**
+   * Everybody online is done (answered, voted …) – false while nobody is online: a lobby whose
+   * phones all dropped at once (Wi-Fi) must not skip the phase they are about to come back to.
+   */
+  everyOnline(done: (pid: string) => boolean): boolean;
+  /** The measured round trip to a player's phone (ms; a default until measured). */
+  latency(pid: string): number;
+  /**
+   * When the player's last game message was sent, in server time: the phone's stamp, bounded by
+   * its round trip (server/kit/timing.ts). Use it for "who was first" and deadlines.
+   */
+  actedAt(pid: string): number;
+  /**
+   * How long the player took for their last game message since `since` (when the screen was
+   * sent): measured on the phone, bounded by the round trip. Use it instead of
+   * `Date.now() - startedAt` – a player far away is not slower.
+   */
+  elapsed(pid: string, since: number): number;
+  /** How long a deadline should wait for answers on their way (slowest online round trip + a bit). */
+  grace(): number;
+  /**
+   * How old the picture on the player's screen was when they sent their last game message (ms):
+   * for lag compensation (server/kit/history.ts). 0 for bots.
+   */
+  viewAge(pid: string, renderDelay?: number): number;
   profile(pid: string): PublicProfile | null;
   /** Set the current TV view (re-sent on reconnect). */
   host(data: GamePart<G, 'host'>): void;
@@ -315,6 +343,11 @@ export interface GameInstance<G = {}> {
   onJoin?(pid: string): boolean | void;
   onLeave?(pid: string): void;
   onReconnect?(pid: string): void;
+  /**
+   * Called by the room after every game message and when a player drops out – the moment to
+   * check "is everybody done?" (RoundGame: waitFor).
+   */
+  settle?(): void;
   dispose?(): void;
   /** What is on screen right now (question, figure …) – for content reports from the VIP remote. */
   report?(): ContentReport | null;
@@ -372,7 +405,7 @@ export interface GameDef<S = any, G = any> {
   /**
    * Bot player (server/botbrain.ts: demo mode, lobby bots, scripts/bots.ts). Called once per bot
    * with its helpers; returns what to do with the phone views (and events) of this game. Put it in
-   * server/games/<id>/bot.ts. Without one, bots only answer number questions (`estimate`).
+   * server/games/<id>/bot.ts. Without one, bots don't play the game.
    */
   bot?(kit: BotKit): GameBot;
   /**
@@ -400,10 +433,15 @@ export interface BotKit {
   send(msg: BotMsg): void;
   /** runs `fn` after a random human-ish delay between min and max ms (scaled by the bot's speed) */
   later(fn: () => void, min?: number, max?: number): void;
-  /** runs `fn` every `ms` until it returns false */
-  every(fn: () => boolean, ms: number): void;
+  /**
+   * runs `fn` every `ms` (scaled by the bot's speed) until it returns false; `realtime`: not
+   * scaled – for things that keep pace with the game (singing along, a realtime arena)
+   */
+  every(fn: () => boolean, ms: number, opts?: { realtime?: boolean }): void;
   /** `later`, but only once per `key` in a row – views repeat, a bot shouldn't answer twice */
   once(key: string, fn: () => void, min?: number, max?: number): void;
+  /** true when `key` differs from the last one (and remembers it): the check `once` does */
+  fresh(key: string): boolean;
   /** a random element */
   pick<T>(arr: T[]): T;
   /** canned texts in the server's language (i18n list `bots.<name>`), else `fallback` */

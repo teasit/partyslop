@@ -2,7 +2,8 @@
  * The arena of Schlangengrube on the TV (plain Canvas 2D). The TV gets every tick (20 per second):
  * the heads of all snakes and the food that came and went. The bodies are the paths the heads took
  * – the TV keeps them itself and swaps in the server's copy with every full tick. Heads are drawn
- * one tick behind, interpolated between the last two ticks, so the movement stays smooth at 60 fps.
+ * one tick behind, interpolated between the last two ticks, so the movement stays smooth at 60 fps;
+ * the ticks come in at the pace the server sent them (`feed`, a TickQueue), not as they arrive.
  */
 import {
   lengthOf,
@@ -67,6 +68,8 @@ export class SnakeStage {
   particles: Particle[] = [];
   tickAt = 0;
   raf = 0;
+  /** the ticks that are due (TickQueue, client/js/common/ticks.ts) – pulled every frame */
+  feed: (() => SnakeTick[]) | null = null;
   destroyed = false;
   /** world → canvas pixels */
   scale = 1;
@@ -88,6 +91,7 @@ export class SnakeStage {
     this.resize();
     const frame = () => {
       if (this.destroyed) return;
+      if (this.feed) for (const t of this.feed()) this.push(t);
       this.draw();
       this.raf = requestAnimationFrame(frame);
     };

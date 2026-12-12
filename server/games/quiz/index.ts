@@ -5,6 +5,7 @@ import type { Config } from '../../config.ts';
 import type { GameDef } from '../../types.ts';
 import type { ContentReport } from '../../report.ts';
 import type { QuizHostView, QuizPlayerView, QuizTypes } from '../../../shared/games/quiz.ts';
+import { quizBot } from './bot.ts';
 
 export interface QuizSettings {
   rounds: number;
@@ -181,7 +182,13 @@ export class Quiz extends RoundGame<QuizTypes, QuizSettings> {
     this.endsAt = this.startedAt + this.s.answerTime * 1000;
     this.ctx.host(this.hostQuestion());
     this.ctx.allPlayers((pid) => this.playerQuestion(pid));
-    this.after(this.s.answerTime * 1000 + 250, () => this.reveal());
+    // answers on their way count when they were given in time (fair timing, server/kit/timing.ts)
+    this.after(this.s.answerTime * 1000 + this.ctx.grace(), () => this.reveal());
+    this.waitFor(
+      (p) => this.answers.has(p),
+      900,
+      () => this.reveal(),
+    );
     const round = this.round;
     // the model never gets the answer here – it can only comment on the question
     this.ctx.moderate({
@@ -234,12 +241,13 @@ export class Quiz extends RoundGame<QuizTypes, QuizSettings> {
     if (msg.a !== 'answer' || this.phase !== 'question' || this.answers.has(pid)) return;
     const value = Number(msg.value);
     if (!Number.isFinite(value) || Math.abs(value) > 1e15) return;
-    this.answers.set(pid, { value, at: Date.now() - this.startedAt });
+    // given after the deadline (it only arrived in the grace time)
+    if (this.ctx.actedAt(pid) > this.endsAt) return;
+    // how long the player took – on their phone, so a player far away is not slower
+    this.answers.set(pid, { value, at: this.ctx.elapsed(pid, this.startedAt) });
     this.ctx.player(pid, this.playerQuestion(pid));
     this.ctx.host(this.hostQuestion());
     this.ctx.hostEvent({ e: 'answered', pid });
-    const waitingFor = this.ctx.onlineParticipants().filter((p) => !this.answers.has(p));
-    if (waitingFor.length === 0) this.after(900, () => this.reveal());
   }
 
   report() {
@@ -260,13 +268,6 @@ export class Quiz extends RoundGame<QuizTypes, QuizSettings> {
     this.ctx.player(pid, this.currentPlayerView(pid));
     if (this.phase === 'question') this.ctx.host(this.hostQuestion());
     return true;
-  }
-
-  onLeave() {
-    if (this.phase !== 'question') return;
-    const online = this.ctx.onlineParticipants();
-    if (online.length && online.every((p) => this.answers.has(p)))
-      this.after(900, () => this.reveal());
   }
 
   currentPlayerView(pid: string): QuizPlayerView {
@@ -460,6 +461,7 @@ export class Quiz extends RoundGame<QuizTypes, QuizSettings> {
 
 const quiz: GameDef<QuizSettings, QuizTypes> = {
   id: 'quiz',
+  bot: quizBot,
   order: 10,
   demo: { rounds: 3, answerTime: 10 },
   moderator: {

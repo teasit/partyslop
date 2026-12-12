@@ -252,6 +252,8 @@ export const config = {
   demo: env.DEMO !== '0' && env.DEMO !== 'false',
   /** Demo starts per minute and IP. */
   demoStarts: int(env.DEMO_STARTS, 8),
+  /** Length of a demo in seconds (it ends earlier when the game is over). */
+  demoSeconds: int(env.DEMO_SECONDS, 60),
   /** GitHub repository for content reports from the VIP remote (empty = no report button). */
   /** Kritzeln: VIPs can save drawings here as PNG (e.g. a NAS share). */
   drawingsDir: path.resolve(env.DRAWINGS_DIR || 'mounts/drawings'),

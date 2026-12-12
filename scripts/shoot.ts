@@ -1,5 +1,5 @@
 // Screenshots of TV screens from the preview page (/preview.html, sample data instead of a game).
-// Needs a built client (dist/web) and Chromium – easiest through the wrapper, which brings both:
+// Needs a built client (dist/web, node scripts/build-web.ts) and Chromium – easiest through the wrapper, which brings both:
 //
 //   scripts/shoot.sh poker                                   every poker fixture, 1920x1080
 //   scripts/shoot.sh poker --fixture bet,long-hints --players 3,8 --size 1920x1080,1440x1080
@@ -68,9 +68,9 @@ function parseArgs(argv: string[]) {
 }
 
 const opts = parseArgs(process.argv.slice(2));
-if (!opts.url && !fs.existsSync(path.join(ROOT, 'dist/web/client/js/preview/main.js'))) {
+if (!opts.url && !fs.existsSync(path.join(ROOT, 'dist/web/manifest.json'))) {
   console.error(
-    'dist/web is missing or old – build the client first (npx tsc -p client), or use scripts/shoot.sh',
+    'dist/web is missing – build the client first (node scripts/build-web.ts --dev), or use scripts/shoot.sh',
   );
   process.exit(2);
 }
@@ -83,6 +83,8 @@ try {
   const base = opts.url || srv!.P;
   // WebGL games (Pixi) need a software GL in headless Chromium
   browser = await chromium.launch({
+    // without the Docker wrapper: CHROMIUM_PATH=/usr/bin/chromium-browser node scripts/shoot.ts …
+    executablePath: process.env.CHROMIUM_PATH || undefined,
     args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'],
   });
 

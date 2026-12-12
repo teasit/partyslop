@@ -1,8 +1,5 @@
-import fs from 'node:fs';
 import { serveKaraokeAudio } from './games/karaoke/library.ts';
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import path from 'node:path';
-import { fileURLToPath } from 'node:url';
 import QRCode from 'qrcode';
 import {
   sendJson,
@@ -18,112 +15,10 @@ import { verifyPin, hashPin, PIN_RE, LOCK_RULES, failDelay } from './auth.ts';
 import { isBuild, isFaceEmotion, glassesYOf } from '../shared/items.ts';
 import type { Deps } from './types.ts';
 import { arcadeBest, arcadeGame, recordArcade } from './arcade.ts';
+import { WebApp } from './web.ts';
 
-const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const PUBLIC = path.join(ROOT, 'public');
-/** Compiled browser code (tsc → dist/web): /js/… and /games/…/*.js from client/, /shared/… from shared/. */
-const WEB = path.join(ROOT, 'dist', 'web');
-const STATIC_ROOTS = [path.join(WEB, 'client'), WEB, PUBLIC];
-/** Third-party browser modules (only what games import, e.g. PixiJS for Bowling): /vendor/<name> → file. */
-const VENDOR: Record<string, string> = {
-  'pixi.mjs': path.join(ROOT, 'node_modules/pixi.js/dist/pixi.min.mjs'),
-};
-/** PixiJS 3D (Schnappschuss): its browser builds import `pixi.js`, mapped to /vendor/pixi.mjs by the import map of the pages. */
-const PIXI3D = path.join(ROOT, 'node_modules/@pixi/3d/dist');
-const FONT_DIRS = [
-  path.join(ROOT, 'node_modules/@fontsource/press-start-2p/files'),
-  path.join(ROOT, 'node_modules/@fontsource/vt323/files'),
-];
-
-const MIME: Record<string, string> = {
-  '.html': 'text/html; charset=utf-8',
-  '.js': 'text/javascript; charset=utf-8',
-  '.mjs': 'text/javascript; charset=utf-8',
-  '.map': 'application/json; charset=utf-8',
-  '.css': 'text/css; charset=utf-8',
-  '.json': 'application/json; charset=utf-8',
-  '.svg': 'image/svg+xml',
-  '.png': 'image/png',
-  '.ico': 'image/x-icon',
-  '.woff2': 'font/woff2',
-  '.woff': 'font/woff',
-  '.webmanifest': 'application/manifest+json',
-};
-
-function serveFile(res: ServerResponse, file: string, cache = 'no-cache'): boolean {
-  let st;
-  try {
-    st = fs.statSync(file);
-  } catch {
-    return false;
-  }
-  if (!st.isFile()) return false;
-  res.writeHead(200, {
-    'Content-Type': MIME[path.extname(file)] || 'application/octet-stream',
-    'Content-Length': st.size,
-    'Cache-Control': cache,
-    'X-Content-Type-Options': 'nosniff',
-  });
-  fs.createReadStream(file).pipe(res);
-  return true;
-}
-
-/**
- * The games with sample screens for the TV preview (/preview.html): every client/games/<id>/ with a
- * fixtures.ts, i.e. a compiled dist/web/client/games/<id>/fixtures.js. Read from disk on each
- * request, so a game opts in by adding the file – no list to keep.
- */
-function previewGames(): string[] {
-  const dir = path.join(WEB, 'client', 'games');
-  try {
-    return fs
-      .readdirSync(dir, { withFileTypes: true })
-      .filter((e) => e.isDirectory() && fs.existsSync(path.join(dir, e.name, 'fixtures.js')))
-      .map((e) => e.name)
-      .sort();
-  } catch {
-    return [];
-  }
-}
-
-function serveStatic(res: ServerResponse, pathname: string): boolean {
-  let rel: string;
-  try {
-    rel = decodeURIComponent(pathname);
-  } catch {
-    return false;
-  }
-  if (rel === '/preview/games.json') {
-    const body = JSON.stringify({ games: previewGames() });
-    res.writeHead(200, { 'Content-Type': MIME['.json'], 'Cache-Control': 'no-cache' });
-    res.end(body);
-    return true;
-  }
-  if (rel.startsWith('/vendor/pixi3d/')) {
-    // PixiJS 3D: the core loads its WebGL/WebGPU backend from the same folder
-    const name = rel.slice('/vendor/pixi3d/'.length);
-    return (
-      /^pixijs-3d(-[a-z]+)?\.min\.mjs$/.test(name) &&
-      serveFile(res, path.join(PIXI3D, name), 'public, max-age=604800')
-    );
-  }
-  if (rel.startsWith('/vendor/')) {
-    const file = VENDOR[rel.slice('/vendor/'.length)];
-    return !!file && serveFile(res, file, 'public, max-age=604800');
-  }
-  if (rel.startsWith('/fonts/')) {
-    const name = path.basename(rel);
-    if (!/^[\w.-]+\.woff2?$/.test(name)) return false;
-    for (const dir of FONT_DIRS)
-      if (serveFile(res, path.join(dir, name), 'public, max-age=604800')) return true;
-    return false;
-  }
-  for (const root of STATIC_ROOTS) {
-    const file = path.normalize(path.join(root, rel));
-    if (file.startsWith(root + path.sep) && serveFile(res, file)) return true;
-  }
-  return false;
-}
+/** The pages, the bundled code and public/ – compressed and cached (see server/web.ts). */
+export const web = new WebApp();
 
 function notFound(res: ServerResponse) {
   res.writeHead(404, { 'Content-Type': 'text/plain; charset=utf-8' });
@@ -143,8 +38,9 @@ const OLD_LOBBY_PATH = /^\/([A-Za-z]{5})$/;
  * screens of VIPs), "host" the LAN-only admin page (see server/admin.ts).
  */
 export function createApp(role: 'player' | 'host', deps: Deps) {
-  if (role === 'host') return createAdminApp(deps, { serveFile, serveStatic, notFound });
-  const { config, media, i18n, auth } = deps;
+  web.setI18n(deps.i18n.bundle());
+  if (role === 'host') return createAdminApp(deps, { web, notFound });
+  const { config, media, auth } = deps;
   /** the device entered the code of a lobby that is still open */
   const inOpenLobby = (req: IncomingMessage) => {
     const room = auth.device(req)?.rec.room;
@@ -157,16 +53,17 @@ export function createApp(role: 'player' | 'host', deps: Deps) {
       const ip = clientIp(req, config.trustProxy);
       if (req.method === 'GET' || req.method === 'HEAD') {
         if (p === '/' || p === '/index.html' || JOIN_PATH.test(p))
-          return void serveFile(res, path.join(PUBLIC, 'player.html'));
-        if (HOST_PATH.test(p) || TV_PATH.test(p))
-          return void serveFile(res, path.join(PUBLIC, 'host.html'));
+          return web.sendPage(req, res, 'player');
+        if (HOST_PATH.test(p) || TV_PATH.test(p)) return web.sendPage(req, res, 'host');
+        if (p === '/demo.html') return web.sendPage(req, res, 'demo');
+        if (p === '/preview.html') return web.sendPage(req, res, 'preview');
         const old = p.match(OLD_LOBBY_PATH);
         if (old) {
           res.writeHead(302, { Location: `/join/${old[1].toUpperCase()}` });
           res.end();
           return;
         }
-        if (p === '/i18n.json') return sendJson(res, 200, i18n.bundle());
+        if (p === '/i18n.json') return void web.sendI18n(req, res, url.searchParams.has('v'));
         if (p === '/healthz') return sendJson(res, 200, { ok: true });
         // songs, karaoke audio and the QR code only for host screens (a VIP's host login) and the
         // TV views of devices that joined an open lobby (/tv/<CODE>)
@@ -185,7 +82,7 @@ export function createApp(role: 'player' | 'host', deps: Deps) {
           return notFound(res);
         }
         if (p.startsWith('/media/')) {
-          if (media.serve(res, p)) return;
+          if (media.serve(res, p, req)) return;
           return notFound(res);
         }
         if (p === '/api/host/qr.svg') {
@@ -201,8 +98,10 @@ export function createApp(role: 'player' | 'host', deps: Deps) {
           return;
         }
         // the admin page only lives on the admin port
-        const adminOnly = p === '/admin.html' || p.startsWith('/js/admin/');
-        if (!p.startsWith('/api/') && !adminOnly && serveStatic(res, p)) return;
+        const adminOnly =
+          p === '/admin.html' || p.startsWith('/js/admin/') || p.startsWith('/assets/js/admin/');
+        if (!p.startsWith('/api/') && !adminOnly && web.serveStatic(req, res, p, url.search))
+          return;
       }
       if (p.startsWith('/api/host/')) return await hostApi(req, res, p, deps, ip);
       if (p.startsWith('/api/')) return await playerApi(req, res, p, deps, ip, url.searchParams);

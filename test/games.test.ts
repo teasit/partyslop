@@ -647,3 +647,62 @@ test('pointen duell: write, duels, final round, audience', { timeout: 60_000 }, 
   for (const ph of phones) ph.ws.close();
   host.close();
 });
+
+test('pointen duell: when every phone drops at once, the write phase waits for them', async () => {
+  const { host, phones } = await setupTable(srv, ['Wa', 'Wb', 'Wc']);
+  const schema = await schemaOf(host, 'quip');
+  host.send({
+    t: 'start',
+    gameId: 'quip',
+    settings: {
+      rounds: 1,
+      writeTime: 60,
+      voteTime: 60,
+      finalRound: false,
+      sets: schema.find((f) => f.key === 'sets').options.map((o) => o.value),
+    },
+  });
+  await host.game('intro');
+  host.send({ t: 'next' });
+  await host.game('write');
+  // the Wi-Fi of the room goes down: nobody is online any more
+  for (const p of phones) p.ws.close();
+  await host.wait(
+    (m) => m.t === 'room' && phones.every((p) => !m.players.find((x) => x.id === p.pid)?.online),
+    5000,
+    'all offline',
+  );
+  const moved = await host
+    .wait(
+      (m) => m.t === 'view' && m.view?.screen === 'game' && m.view.data?.screen !== 'write',
+      2000,
+    )
+    .catch(() => null);
+  assert.equal(moved?.view.data.screen, undefined, 'an empty lobby is not "everybody wrote"');
+  host.close();
+});
+
+test('preisfieber: the last one without an answer drops out – the others do not wait for them', async () => {
+  const { host, phones } = await setupTable(srv, ['Ga', 'Gb', 'Gc']);
+  const schema = await schemaOf(host, 'price');
+  host.send({
+    t: 'start',
+    gameId: 'price',
+    settings: { rounds: 1, answerTime: 60, sets: [setOf(schema, 'Test-Preise')] },
+  });
+  await host.game('intro');
+  host.send({ t: 'next' });
+  await host.game('question');
+  phones[0].ws.send({ t: 'game', a: 'answer', value: 4 });
+  phones[1].ws.send({ t: 'game', a: 'answer', value: 5 });
+  // two answered, the third is still thinking …
+  const early = await host.game('reveal', () => true, 1500).catch(() => null);
+  assert.equal(early, null, 'waits for the third');
+  // … and loses the connection: the round goes on (well before the 60 s)
+  phones[2].ws.close();
+  const rv = await host.game('reveal', () => true, 5000);
+  assert.equal(rv.guesses.length, 2);
+  host.send({ t: 'abort' });
+  for (const ph of phones.slice(0, 2)) ph.ws.close();
+  host.close();
+});

@@ -11,3 +11,4 @@ mounts/drawings/
 .claude/*
 !.claude/skills/
 shots/
+item-templates/

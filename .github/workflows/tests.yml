@@ -1,7 +1,16 @@
 name: Tests
 
-# Runs on every push to main and every pull request. Also reused by docker.yml,
-# which gates the stable release image on these tests.
+# Runs on every push to main and every pull request. Also reused by docker.yml, which gates the
+# stable release image on these tests. Pull requests run the tests their changes can affect,
+# everything else runs all of them – see docs/dev/testing.md.
+#
+#   select ─┬─ games      one job per game's test file (test/snake.test.ts …)
+#           └─ platform   one job per other test file (e2e, browser, demo …)
+#   build                 type check, bundle, formatting of the changed files
+#
+# Every test file is its own job (test-file.yml), so the run graph shows which file failed; the
+# files a change cannot affect are listed too, as skipped. The run's summary page says why each
+# file runs.
 
 on:
   push:
@@ -17,7 +26,7 @@ concurrency:
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
-  test:
+  build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -45,4 +54,55 @@ jobs:
                 npm run format:check -- "${files[@]}"
               fi
             }
-      - run: npm test
+      - run: npm run build
+
+  # pull requests: the tests the changes can affect (scripts/test-impact.ts); main and the
+  # release gate (docker.yml): every test
+  select:
+    name: select tests
+    runs-on: ubuntu-latest
+    outputs:
+      games: ${{ steps.plan.outputs.games }}
+      platform: ${{ steps.plan.outputs.platform }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - id: plan
+        env:
+          EVENT: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+        run: |
+          if [ "$EVENT" = pull_request ]; then
+            git fetch --no-tags --depth=1 origin "$BASE_SHA"
+            node scripts/test.ts --matrix --base "$BASE_SHA"
+          else
+            node scripts/test.ts --matrix --all
+          fi
+
+  games:
+    name: ${{ matrix.name }}
+    needs: select
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.select.outputs.games) }}
+    uses: ./.github/workflows/test-file.yml
+    with:
+      file: ${{ matrix.file }}
+      run: ${{ matrix.run }}
+      limit: ${{ matrix.limit }}
+      why: ${{ matrix.why }}
+
+  platform:
+    name: ${{ matrix.name }}
+    needs: select
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.select.outputs.platform) }}
+    uses: ./.github/workflows/test-file.yml
+    with:
+      file: ${{ matrix.file }}
+      run: ${{ matrix.run }}
+      limit: ${{ matrix.limit }}
+      why: ${{ matrix.why }}

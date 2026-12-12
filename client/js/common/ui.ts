@@ -1,4 +1,5 @@
 import { h, clear } from './dom.js';
+import { asset } from './assets.js';
 import { t, points } from './i18n.js';
 import { serverNow } from './ws.js';
 import { emojiImg, faceEl, gameIcon } from './pixel.js';
@@ -17,7 +18,8 @@ export interface View {
 /** What a screen factory may return (all optional). */
 export interface SubScreen<D, E> {
   update?(data: D): void;
-  onEvent?(e: E): void;
+  /** `now`: the server's clock when the event was sent (see ./ticks.ts) */
+  onEvent?(e: E, now?: number): void;
   destroy?(): void;
   /** TV: an emote of a player – true when this screen shows it itself (see GameScreen.onEmote) */
   onEmote?(pid: string, emote: Emote): boolean;
@@ -45,8 +47,8 @@ export interface RouterOptions<D, A, E> {
 
 /** Loads a game stylesheet once. */
 export function useCss(href: string) {
-  if (!document.querySelector(`link[href="${href}"]`))
-    document.head.append(h('link', { rel: 'stylesheet', href }));
+  if (!document.querySelector(`link[data-css="${href}"]`))
+    document.head.append(h('link', { rel: 'stylesheet', href: asset(href), 'data-css': href }));
 }
 
 /**
@@ -86,8 +88,8 @@ export function screenRouter<D extends View, A, E = unknown>(
       }
       sub = { key: data.key, screen: data.screen, ...(f(root, data, api) || {}) };
     },
-    onEvent(e) {
-      sub?.onEvent?.(e);
+    onEvent(e, now) {
+      sub?.onEvent?.(e, now);
     },
     onEmote(pid, emote) {
       return sub?.onEmote?.(pid, emote) ?? false;

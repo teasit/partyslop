@@ -18,6 +18,7 @@ import {
   type SnakeTypes,
 } from '../../../shared/games/snake.ts';
 import type { GameDef } from '../../types.ts';
+import { RealtimeLoop } from '../../kit/loop.ts';
 
 const INTRO_MS = 12_000;
 const BREAK_MS = 9000;
@@ -37,8 +38,10 @@ class Snake extends RoundGame<SnakeTypes, SnakeSettings> {
   world: World | null = null;
   goAt = 0;
   endsAt = 0;
-  stopTick: (() => void) | null = null;
-  lastStep = 0;
+  /** the simulation: TICK_MS steps while the round is played */
+  loop = new RealtimeLoop(this.ctx, TICK_MS, (dt, now) => this.step(dt, now), {
+    while: () => this.phase === 'play',
+  });
   tickN = 0;
   offlineSince = new Map<string, number>();
   results: RoundResult[] = [];
@@ -77,23 +80,12 @@ class Snake extends RoundGame<SnakeTypes, SnakeSettings> {
     this.tickN = 0;
     this.phase = 'play';
     this.broadcast();
-    this.lastStep = now;
-    this.loop();
+    this.loop.start(now);
     this.ctx.moderate({
       kind: 'round',
       weight: 0.25,
       stale: () => Date.now() > this.goAt + 2000,
       what: `Runde ${this.round} von ${this.s.rounds} beginnt: ${pids.length} Schlangen in der Grube.`,
-    });
-  }
-
-  loop() {
-    this.stopTick = this.ctx.timer(TICK_MS, () => {
-      const now = Date.now();
-      const dt = Math.min(0.1, Math.max(0, (now - this.lastStep) / 1000));
-      this.lastStep = now;
-      this.step(dt, now);
-      if (this.phase === 'play') this.loop();
     });
   }
 
@@ -165,8 +157,7 @@ class Snake extends RoundGame<SnakeTypes, SnakeSettings> {
 
   endRound() {
     if (this.phase !== 'play' || !this.world) return;
-    this.stopTick?.();
-    this.stopTick = null;
+    this.loop.stop();
     this.phase = 'break';
     const w = this.world;
     const players = w.snakes.filter((s) => this.ctx.participants().includes(s.pid));
@@ -320,7 +311,7 @@ class Snake extends RoundGame<SnakeTypes, SnakeSettings> {
 
   override dispose() {
     super.dispose();
-    this.stopTick?.();
+    this.loop.stop();
   }
 }
 

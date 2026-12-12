@@ -48,7 +48,7 @@ Each 3D game can provide `client/games/<game>/dev3d.ts` (see the snapshot one) w
 
 ```sh
 docker run --rm -v "$PWD":/app -w /app -e NODE_OPTIONS=--experimental-strip-types mcr.microsoft.com/playwright:v1.49.1-noble \
-  sh -c "npm i --no-save playwright-core@1.49.1 && npx tsc -p client && node scripts/scene3d.ts snapshot [pose …]"
+  sh -c "npm i --no-save playwright-core@1.49.1 && node scripts/build-web.ts --dev && node scripts/scene3d.ts snapshot [pose …]"
 ```
 
 This writes `shots/<game>-<pose>.png` in about 10 s and prints the frame interval and render

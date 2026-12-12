@@ -15,6 +15,7 @@ import type {
   SongSource,
   SongTypes,
 } from '../../../shared/games/songs.ts';
+import { songsBot } from './bot.ts';
 
 type DeckSong = Song & { listTitle: string; listIcon: string; listCustom: boolean };
 
@@ -186,11 +187,11 @@ class SongQuiz extends RoundGame<SongTypes, SongSettings> {
     if (msg.a === 'place' && this.s.mode === 'timeline' && st.answer == null) {
       const slot = Math.floor(Number(msg.slot));
       if (!(slot >= 0 && slot <= st.timeline.length)) return;
-      st.answer = { slot, at: Date.now() - this.startedAt };
+      st.answer = { slot, at: this.ctx.elapsed(pid, this.startedAt) };
     } else if (msg.a === 'year' && this.s.mode === 'year' && st.answer == null) {
       const y = Math.round(Number(msg.value));
       if (!(y >= 1000 && y <= 2100)) return;
-      st.answer = { year: y, at: Date.now() - this.startedAt };
+      st.answer = { year: y, at: this.ctx.elapsed(pid, this.startedAt) };
     } else if (msg.a === 'name' && st.named == null) {
       const title = matches(msg.title, this.song.title);
       const artist = matches(msg.artist, this.song.artist, true);
@@ -211,7 +212,7 @@ class SongQuiz extends RoundGame<SongTypes, SongSettings> {
       const slot = st.timeline.findIndex((c) => c.year > this.song.year);
       st.answer = {
         slot: slot < 0 ? st.timeline.length : slot,
-        at: Date.now() - this.startedAt,
+        at: this.ctx.elapsed(pid, this.startedAt),
         bought: true,
       };
       this.ctx.unlock(pid, 'buyer');
@@ -454,6 +455,7 @@ class SongQuiz extends RoundGame<SongTypes, SongSettings> {
 
 const songs: GameDef<SongSettings, SongTypes> = {
   id: 'songs',
+  bot: songsBot,
   order: 30,
   moderator: {
     talk: 0.4,

@@ -7,8 +7,11 @@ import {
   type SnakeHostView,
   type SnakeTypes,
   type SnakeRow,
+  type SnakeTick,
 } from '/shared/games/snake.js';
 import type { HostApi } from '/js/common/api.js';
+import { fmtClock } from '/shared/clock.js';
+import { TickQueue } from '/js/common/ticks.js';
 
 type Api = HostApi<SnakeTypes>;
 type View = SnakeHostView;
@@ -42,11 +45,6 @@ function intro(root: HTMLElement, d: V<'intro'>, api: Api) {
     info: t('snake.intro.mode', { rounds: d.rounds }),
   });
 }
-
-const fmtClock = (ms: number) => {
-  const s = Math.max(0, Math.ceil(ms / 1000));
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-};
 
 // ------------------------------------------------------------------ the round
 
@@ -85,6 +83,9 @@ function play(root: HTMLElement, d: V<'play'>, api: Api) {
     };
   };
   const stage = new SnakeStage(stageBox, d.r, d.order.map(lookOf), d.food);
+  // ticks are played at the pace the server sent them (smooth on a jittery connection)
+  const ticks = new TickQueue<SnakeTick>(api.serverNow);
+  stage.feed = () => ticks.due();
 
   let cur = d;
   let rows: SnakeRow[] = [];
@@ -163,10 +164,10 @@ function play(root: HTMLElement, d: V<'play'>, api: Api) {
   let eatAt = 0;
   return {
     update: draw,
-    onEvent(e: SnakeHostEvent) {
+    onEvent(e: SnakeHostEvent, now?: number) {
       if (e.e === 'tick') {
         rows = e.p;
-        stage.push(e);
+        ticks.push(e, now);
         // a soft blip when somebody eats a big piece (not every pellet)
         if (e.fr.length >= 3 && performance.now() - eatAt > 250) {
           eatAt = performance.now();

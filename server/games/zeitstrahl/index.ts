@@ -184,7 +184,8 @@ class Zeitstrahl extends RoundGame<ZeitTypes, ZeitSettings> {
     for (const st of this.players.values())
       Object.assign(st, { answer: null, guess: null, decade: null, bought: false, result: null });
     this.pushViews();
-    this.after(this.s.answerTime * 1000 + 300, () => this.reveal());
+    // answers on their way count (fair timing, server/kit/timing.ts)
+    this.after(this.s.answerTime * 1000 + this.ctx.grace(), () => this.reveal());
   }
 
   checkAllDone() {
@@ -201,7 +202,7 @@ class Zeitstrahl extends RoundGame<ZeitTypes, ZeitSettings> {
     if (msg.a === 'place' && st.answer == null) {
       const slot = Math.floor(Number(msg.slot));
       if (!(slot >= 0 && slot <= st.timeline.length)) return;
-      st.answer = { slot, at: Date.now() - this.startedAt };
+      st.answer = { slot, at: this.ctx.elapsed(pid, this.startedAt) };
     } else if (msg.a === 'guess' && st.guess == null && !st.bought) {
       const y = Math.round(Number(msg.year));
       if (!(y >= MIN_YEAR && y <= MAX_YEAR)) return;
@@ -210,7 +211,10 @@ class Zeitstrahl extends RoundGame<ZeitTypes, ZeitSettings> {
       st.tokens -= BUY_COST;
       st.bought = true;
       const slot = st.timeline.findIndex((c) => c.year > year);
-      st.answer = { slot: slot < 0 ? st.timeline.length : slot, at: Date.now() - this.startedAt };
+      st.answer = {
+        slot: slot < 0 ? st.timeline.length : slot,
+        at: this.ctx.elapsed(pid, this.startedAt),
+      };
       this.ctx.unlock(pid, 'buyer');
     } else if (
       msg.a === 'decade' &&

@@ -1,0 +1,130 @@
+# Tests: what runs when
+
+```bash
+npm test                         # build + the tests your changes can affect (vs. origin/main)
+npm run test:all                 # build + every test
+node scripts/test.ts --list      # only show which tests would run, and why
+node scripts/test.ts test/quiz.test.ts test/e2e.test.ts   # exactly these files
+node --test test/poker.test.ts   # one file, plain node:test (filters: --test-name-pattern)
+```
+
+## Parallel
+
+`scripts/test.ts` runs every test file in its own `node --test` process, as many side by side as
+the machine has cores (`-j 4` for fewer). That works because the tests share nothing: every file
+starts its own server (`test/helpers.ts` → `startServer`) on ports the OS hands out, with its own
+temp folders, and that server ends with its test process (IPC channel), even when it is killed.
+The slowest files start first (durations of the last run, kept in
+`node_modules/.cache/partyslop/test-times.json`). A file's output is shown only when it fails
+(`TEST_VERBOSE=1` shows everything).
+
+|                                   | before | now        |
+| --------------------------------- | ------ | ---------- |
+| every test, one after another     | 761 s  | ≈ 430 s    |
+| every test, 16 cores              | –      | **≈ 70 s** |
+| one game changed (e.g. Snake)     | 761 s  | ≈ 70 s     |
+| one game changed (e.g. Wortsalat) | 761 s  | ≈ 10 s     |
+
+Three things made the files themselves faster:
+
+- `startServer().stop()` left a 5 s timer behind – every file waited 5 s after its last test.
+- The demo test played ~25 demos one after another (3.5 s intro each) and waited a full 60 s
+  demo; now it plays them on six servers side by side and the time limit is checked with a 5 s
+  demo (`DEMO_SECONDS`).
+- Ports were random in 20000–40000, which collides with Linux's ephemeral ports (and with servers
+  of killed test runs); now the OS picks free ports.
+
+The floor is the longest single test: a full Snake round with 16 bots (60 s – the shortest round
+the game allows). See _Ideas_ below.
+
+## Only what a change can affect
+
+`npm test` asks git what changed against `origin/main` (merge base; committed, staged, unstaged
+and new files – `--base <ref>` for another reference) and `scripts/test-impact.ts` picks the
+test files. Each changed file goes through these rules, the first that matches wins:
+
+| changed file                                                                                                                                       | tests                                                |
+| -------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| `package.json`, lockfile, `tsconfig*.json`, `test/helpers.ts`, `test/fixtures/`, `i18n/`, `mounts/`, `types/`, the test scripts, the CI workflow   | **all**                                              |
+| a test file                                                                                                                                        | that file                                            |
+| a game: `server/games/<id>/…`, `client/games/<id>/…`, `public/games/<id>/…`, `shared/games/<id>.ts`, its content folder `content/<lang>/<folder>/` | the game's tests (below)                             |
+| docs (`*.md`, `docs/`), `.vscode/`, `.github/` (except the test workflow), Docker files, `scripts/*.sh`                                            | none                                                 |
+| other code in `server/`, `shared/`, `client/`, `scripts/`                                                                                          | every test that **loads** it (below)                 |
+| other files in `public/` (CSS, pictures, pages), `docs/partyslop.svg`                                                                              | the delivery tests: browser, e2e, platform, ui-icons |
+| anything else                                                                                                                                      | **all** (better safe)                                |
+
+**A test loads a file** when the file is in its import graph – static imports, plus the server it
+starts: `test/helpers.ts` counts as importing `server/index.ts`, and the game registry
+(`server/games/index.ts`) as importing every game. So a change to `server/room.ts`,
+`server/games/base.ts` or `shared/items.ts` – shared library code – runs nearly everything, while a
+change inside a game folder does not run the other games' tests.
+
+**The tests of a game** are
+
+- `test/<id>.test.ts`,
+- tests that import the game's modules (directly – not through shared code like
+  `server/botbrain.ts`, which wires up every game's bot),
+- tests that name it on a line about games (`gameId: 'quiz'`, `'/games/quiz/'`),
+- tests with `// test-impact: games=quiz,poker` (for what the rules above can't see),
+- the games that import this game's modules (Quiz Poker uses the quiz questions → a quiz change
+  also runs the poker tests),
+- and the tests over every game (`// test-impact: every-game`: `demo`, `browser`) – limited to the
+  changed games through the `TEST_GAMES` environment variable.
+
+A content folder belongs to the games whose server code names it (`content/de/wortverbot/` →
+`server/games/taboo/…` mentions `'wortverbot'`).
+
+The type check (`npm run build`) always covers everything, so a change that breaks another game's
+types still fails `npm test`.
+
+## CI
+
+- **Pull requests:** the tests the pull request can affect (`--base <base commit>`).
+- **Push to `main` and the release gate** (`docker.yml` reuses `tests.yml`): every test.
+
+So a test that the selection missed shows up on `main` at the latest, before a release.
+
+Every test file is a job of its own, so the run graph shows at a glance which file failed and
+which ones the change could not affect:
+
+```
+select tests ─┬─ games      blast, bowling, … snake, …   (test/<game>.test.ts)
+              └─ platform   browser, demo, e2e, …        (every other test file)
+build                       type check, bundle, formatting of the changed files
+```
+
+- `select tests` runs `node scripts/test.ts --matrix` (same selection as `npm test`): it lists
+  **every** test file as a job and marks the ones to run. The others show up as _skipped_
+  (greyed out, no runner started). The run's summary page has a table of what runs and why.
+- Each job (`.github/workflows/test-file.yml`) is a fresh runner: `npm ci`, the bundle
+  (`build-web.ts`) and `node --test <file>` (with `TEST_GAMES` for a limited test over every
+  game). The whole output of the file is in the job's log.
+- One runner per file costs 15–30 s of setup per job (≈ 8× the runner minutes – free for a public
+  repository), but the files no longer share 4 cores: a full run took 1 min 51 s instead of
+  2 min 38 s, about as long as the slowest file plus its setup (Blast, Snake: ≈ 1.5 min each).
+- `fail-fast` is off: one failing file doesn't cancel the others.
+
+## The browser test
+
+`test/browser.test.ts` loads the built pages in headless Chromium (phone, TV, admin, demo and the
+TV preview of every game with fixtures) and fails on page errors and failed requests – it guards the
+bundle, the import map and the lazily loaded game modules. It is skipped when no Chromium is found
+(`CHROMIUM_PATH`, `/usr/bin/chromium(-browser)`, `/usr/bin/google-chrome`; GitHub's runners have
+Chrome).
+
+## Writing tests
+
+- A test file must not depend on another one (they run side by side, in any order).
+- Long games: use the shortest settings the game allows; a test that plays a whole round in real
+  time sets the floor for the whole suite.
+- A test over every game should honour `TEST_GAMES` and carry `// test-impact: every-game`.
+- If a test reads files the import graph can't see, add `// test-impact: games=<ids>` or a rule
+  in `scripts/test-impact.ts` (`test/test-impact.test.ts` shows the expected selections).
+
+## Ideas (not done)
+
+- A time scale for the server's game clocks (`TIME_SCALE=4` in tests) would cut the bot rounds
+  (Snake, Blast, Tanks, Horde: 30–60 s each) to a quarter. It touches every realtime game's loop,
+  so it belongs to the realtime kit (`RealtimeLoop`, see the architecture plan).
+- Splitting `e2e.test.ts` (54 s, many unrelated games in one file) by game would make it part of
+  the per-game selection.

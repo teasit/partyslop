@@ -11,6 +11,8 @@ import {
 import quiz, { scoreRound } from '../server/games/quiz/index.ts';
 import { builtinDir, isUntranslated } from '../server/content.ts';
 import { isPrivateIp, hostAllowed, cleanName, parseCookies } from '../server/util.ts';
+import { fmtClock } from '../shared/clock.ts';
+import { frame } from '../server/room.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -238,4 +240,22 @@ test('pickFresh remembers whether an entry comes from a custom set (also when pi
   const again = pickFresh<{ q: string }>([{ title: '', icon: '', items: picked }], 10);
   assert.equal(again.find((p) => p.q === 'b')!.setCustom, true);
   assert.equal(again.find((p) => p.q === 'b')!.setTitle, 'Eigenes');
+});
+
+test('fmtClock: rounds up, minutes and seconds agree', () => {
+  assert.equal(fmtClock(125_000), '2:05');
+  assert.equal(fmtClock(119_500), '2:00', 'not "1:00" (minutes floored, seconds rounded up)');
+  assert.equal(fmtClock(59_200), '1:00');
+  assert.equal(fmtClock(800), '0:01');
+  assert.equal(fmtClock(0), '0:00');
+  assert.equal(fmtClock(-5000), '0:00');
+});
+
+test('frame: one JSON per message, the server clock spliced in (as { ...obj, now })', () => {
+  const t0 = Date.now();
+  const m = JSON.parse(frame({ t: 'gameEvent', data: { e: 'tick', p: [[1, 2]] } }));
+  assert.deepEqual({ ...m, now: 0 }, { t: 'gameEvent', data: { e: 'tick', p: [[1, 2]] }, now: 0 });
+  assert.ok(m.now >= t0 && m.now <= Date.now());
+  assert.ok(JSON.parse(frame({})).now >= t0);
+  assert.ok(JSON.parse(frame({ t: 'x', now: 5 })).now >= t0, 'the server clock wins');
 });

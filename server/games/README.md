@@ -118,7 +118,33 @@ A game instance (`GameInstance` in `server/types.ts`) has `start()` and optional
 `onPlayer(pid, msg)`, `onHost(msg)` (`{ a: 'next' }` when the host presses "Weiter"),
 `onAudience(pid, msg)`, `onJoin(pid)` (late joiner; return false → spectator), `onLeave(pid)`,
 `onReconnect(pid)` and `dispose()`. `RoundGame` (`games/base.ts`) adds one pending step at a time
-(`after(ms, fn)`, skipped by "Weiter"), scores and tie-aware standings.
+(`after(ms, fn)`, skipped by "Weiter"), scores and tie-aware standings, and "go on when everybody
+is done":
+
+```ts
+this.phase = 'write';
+this.after(this.s.writeTime * 1000, () => this.vote()); // the deadline
+this.waitFor(
+  (p) => this.lies.has(p),
+  800,
+  () => this.vote(),
+); // or earlier, when all wrote
+```
+
+`waitFor` is checked after every game message and when somebody drops out (an `onLeave` for it is
+not needed); with nobody online it waits. A last argument `() => pids` waits for those players
+only (e.g. the voters of a duel).
+
+### Shared mechanics (`server/kit/`)
+
+|                                |                                                                                                                                                                                                                |
+| ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `RealtimeLoop` (`kit/loop.ts`) | Fixed-rate simulation with the measured `dt` (timers fire late under load), stops by itself when `while()` is false                                                                                            |
+| `ctx.elapsed(pid, since)`      | How long a player took (reaction times, "fastest answer"): measured on their phone, bounded by what the server saw – the same reaction counts the same, 20 ms or 400 ms away. Use it, not `Date.now() - since` |
+| `ctx.actedAt(pid)`             | When the player acted (server clock) – e.g. reject answers given after the deadline: `if (ctx.actedAt(pid) > this.endsAt) return`                                                                              |
+| `ctx.grace()`                  | How long a deadline should wait for answers still on their way: `this.after(answerMs + ctx.grace(), …)`                                                                                                        |
+| `ctx.latency(pid)`             | The player's round trip (ms)                                                                                                                                                                                   |
+| `History` (`kit/history.ts`)   | Lag compensation for realtime games: poses of the last second, `ctx.viewAge(pid)` says how far to look back (see Schnappschuss)                                                                                |
 
 The server runs its TypeScript directly (Node type stripping): only syntax that can simply be
 erased – no `enum`, `namespace` or constructor parameter properties.
@@ -133,6 +159,7 @@ erased – no `enum`, `namespace` or constructor parameter properties.
 | `ctx.hostEvent(data)`                                                             | Fire-and-forget event to the host (sounds etc.)                                                                                                                                                                                                                                                                                                         |
 | `ctx.playerEvent(pid, data)` / `ctx.broadcastEvent(data)`                         | Fire-and-forget events to phones                                                                                                                                                                                                                                                                                                                        |
 | `ctx.timer(ms, fn)`                                                               | Timer that is cleared automatically when the game ends; returns a cancel function                                                                                                                                                                                                                                                                       |
+| `ctx.everyOnline(done)`                                                           | Every online player is `done` (false when nobody is online) – `RoundGame.waitFor` does this for you                                                                                                                                                                                                                                                     |
 | `ctx.participants()` / `ctx.onlineParticipants()` / `ctx.isOnline(pid)`           | Players                                                                                                                                                                                                                                                                                                                                                 |
 | `ctx.teams()` / `ctx.teamOf(pid)`                                                 | Teams (`teams: { min, max }` in the game definition; with `optional: true` the lobby chooses free-for-all or teams, and in free-for-all `teams()` is `[]` / `teamOf()` is `null`)                                                                                                                                                                       |
 | `ctx.profile(pid)`                                                                | The public profile (name, color, avatar …)                                                                                                                                                                                                                                                                                                              |
@@ -178,6 +205,44 @@ function intro(root: HTMLElement, d: V<'intro'>, api: Api) {
 
 Browser imports use the URLs the files are served at (`/js/common/dom.js`, `/shared/items.js`,
 `.js` endings); `client/tsconfig.json` maps them to the TypeScript sources.
+
+### Preact screens (`/js/ui/`)
+
+New screens can be [Preact](https://preactjs.com) components (bundled, nothing from a CDN). Name
+the file `host.tsx` / `player.tsx` and wrap a component with `screen(…)` – it is rendered when the
+screen starts, re-rendered with every update of the view (same key: state and effects live on) and
+unmounted when it ends. Components and the screen functions above mix in one router, so an
+existing game can move one screen at a time. Example: `client/games/zeitstrahl/host.tsx`.
+
+```tsx
+import { screen, useGameEvent, useOnce, type ScreenProps } from '/js/ui/screen.js';
+import { Face, TimerBar } from '/js/ui/components.js';
+
+function Vote({ data, api }: ScreenProps<V<'vote'>, Api>) {
+  useOnce(() => {
+    api.audio.playMusic('tension');
+    return () => api.audio.fadeOutMusic(0.4);
+  });
+  useGameEvent<Ev>((e) => e.e === 'vote' && api.audio.submit());
+  return (
+    <div class="panel">
+      <TimerBar endsAt={data.endsAt} onSecond={(s) => s <= 5 && api.audio.tick(true)} />
+      {data.done.map((pid) => (
+        <Face p={api.player(pid)} size={40} />
+      ))}
+    </div>
+  );
+}
+
+export const mount = (root: HTMLElement, api: Api) =>
+  screenRouter<View, Api, Ev>(root, api, { intro, vote: screen(Vote) });
+```
+
+`/js/ui/screen.js`: `screen`, `useGameEvent`, `useCountdown` (bars and numbers that count down
+every frame without re-rendering), `useOnce` (music, sounds), `useScreenRoot`.
+`/js/ui/components.js`: `TimerBar`, `IntroBar`, `Rules`, `HostIntro`, `PlayerMessage`,
+`DoneFaces`, `Face`, `Emoji`, `GameIcon`, and `Dom` for anything made by the DOM helpers (chip
+stacks, canvases). They render the same markup and CSS classes as the helpers in `ui.ts`.
 
 Useful parts of `api` (`client/js/common/api.ts`): `send(msg)` (phone → `onPlayer`; host:
 `api.game(msg)` → `onHost`), `player(pid)`, `t`, `fmt`, `points`, `serverNow()` (for timers),
