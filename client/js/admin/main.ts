@@ -7,13 +7,16 @@ import { emotesPanel } from './emotes.js';
 import { itemsPanel } from './items.js';
 import { renderMusic } from './music.js';
 import { keepScroll } from './scroll.js';
-import type {
-  AdminContent,
-  AdminDiscord,
-  AdminLobby,
-  AdminMusic,
-  AdminOverview,
-  AdminProfile,
+import {
+  nextRating,
+  RATING_EMOJI,
+  type AdminContent,
+  type AdminDiscord,
+  type AdminLobby,
+  type AdminMusic,
+  type AdminOverview,
+  type AdminProfile,
+  type Rating,
 } from '/shared/protocol.js';
 import { wordmark } from '../common/brand.js';
 
@@ -276,15 +279,17 @@ function renderDiscord(d: AdminDiscord | null) {
 /** VIP: a PIN protects the profile; VIPs host lobbies and remote-control the game from their phone. */
 function vipControls(p: AdminProfile) {
   if (p.vip) {
-    // SFW only: the VIP's lobbies are always family friendly (no 🔞 switch in their lobby)
+    // what the VIP's lobbies may show, tap for the next: 🔞 18+ allowed (the host picks) →
+    // 🧸 SFW only (never 18+) → 🧒 a kid (always kids lobbies, no switch there)
+    const floor: Rating = p.kid ? 'kids' : p.sfwOnly ? 'sfw' : 'adult';
     const sfw = h(
-      `button.btn.small${p.sfwOnly ? '.cyan' : '.ghost'}`,
+      `button.btn.small${{ adult: '.ghost', sfw: '.cyan', kids: '.yellow' }[floor]}`,
       {
-        title: t('admin.sfwOnlyHint'),
-        onclick: () => setSfwOnly(p.id, !p.sfwOnly),
+        title: t('admin.ratingHint'),
+        onclick: () => setRatingFloor(p.id, nextRating(floor)),
       },
-      emojiImg(p.sfwOnly ? '🧸' : '🔞', 14),
-      ` ${t(p.sfwOnly ? 'admin.sfwOnly' : 'admin.sfwAllowed')}`,
+      emojiImg(RATING_EMOJI[floor], 14),
+      ` ${t(`admin.rating.${floor}`)}`,
     );
     return h(
       'div.row.vip-ctl',
@@ -336,8 +341,8 @@ async function setVip(id: string, pin: string | null) {
   refresh();
 }
 
-async function setSfwOnly(id: string, on: boolean) {
-  const r = await call('POST', '/api/admin/sfw', { id, on });
+async function setRatingFloor(id: string, rating: Rating) {
+  const r = await call('POST', '/api/admin/rating', { id, rating });
   if (!r.ok) toast(t('admin.error'), { cls: 'err' });
   refresh();
 }

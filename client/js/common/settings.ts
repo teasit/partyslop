@@ -105,6 +105,9 @@ export function settingsForm<E extends HTMLElement>(
               o.icon ? emojiImg(o.icon, 28) : null,
               h('div.set-title', o.label, h('small', o.desc || '')),
               o.nsfw ? h('span.chip.nsfw', { title: t('lobby.nsfwSet') }, '18+') : null,
+              o.kids
+                ? h('span.chip.kids', { title: t('lobby.kidsSet') }, t('lobby.ratingName.kids'))
+                : null,
               o.custom ? h('span.chip.custom', t('lobby.custom')) : null,
               o.errors
                 ? h('span.chip.error', { title: t('lobby.fileErrors', { n: o.errors }) }, '!')

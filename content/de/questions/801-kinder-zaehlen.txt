@@ -1,0 +1,35 @@
+# Eingebaute Fragen – Format: Frage | Antwort | Einheit | Info | Hinweis 1 | Hinweis 2
+# Für Kinder: nur in Kinder-Lobbys vorausgewählt, in allen anderen Lobbys abgewählt.
+@titel: Kinderquiz: Zählen & Alltag
+@beschreibung: Uhr, Kalender, Schule und Zahlen aus dem Alltag – für Kinder
+@icon: 🔢
+@reihenfolge: 801
+@kinder: ja
+
+Wie viele Tage hat eine Woche? | 7 | Tage | Montag, Dienstag, Mittwoch, Donnerstag, Freitag, Samstag und Sonntag. | Einstellig. | Mehr als sechs.
+Wie viele Monate hat ein Jahr? | 12 | Monate | Von Januar bis Dezember. | Zweistellig. | Mehr als elf.
+Wie viele Stunden hat ein Tag? | 24 | Stunden | Der kleine Zeiger der Uhr läuft dabei zweimal ganz herum. | Tag und Nacht zusammen. | Mehr als 20.
+Wie viele Minuten hat eine Stunde? | 60 | Minuten | Und jede Minute hat noch einmal 60 Sekunden. | Eine runde Zahl. | Mehr als 50.
+Wie viele Zahlen stehen auf dem Zifferblatt einer normalen Uhr? | 12 | Zahlen | Ganz oben steht die Zwölf. | Zweistellig. | Ein Dutzend.
+Wie viele Finger hast du an beiden Händen zusammen? | 10 | Finger | Deshalb zählen wir so gern in Zehnerschritten. | An einer Hand sind es fünf. | Mehr als neun.
+Wie viele Zehen hast du an einem Fuß? | 5 | Zehen | Der große Zeh hilft dir, das Gleichgewicht zu halten. | Genauso viele wie Finger an einer Hand. | Weniger als sechs.
+Wie viele Jahreszeiten gibt es bei uns? | 4 | Jahreszeiten | Frühling, Sommer, Herbst und Winter. | Eine gerade Zahl. | Weniger als fünf.
+Wie viele Cent sind ein Euro? | 100 | Cent | Die kleinste Münze ist das 1-Cent-Stück. | Eine runde Zahl. | Dreistellig.
+Wie viele Tage hat der Februar, wenn kein Schaltjahr ist? | 28 | Tage | Im Schaltjahr kommt ein Tag dazu. | Der kürzeste Monat. | Weniger als 30.
+Wie viele Tage hat der Dezember? | 31 | Tage | Am letzten Tag ist Silvester. | Mehr als 30. | Einer der langen Monate.
+Wie viele Monate im Jahr haben 31 Tage? | 7 | Monate | Januar, März, Mai, Juli, August, Oktober und Dezember. | Mehr als die Hälfte der Monate. | Weniger als acht.
+Wie viele Kerzen stecken auf einem Adventskranz? | 4 | Kerzen | An jedem Adventssonntag wird eine mehr angezündet. | Für jeden Adventssonntag eine. | Weniger als fünf.
+Wie viele Tage sind es vom Nikolaustag bis Heiligabend? | 18 | Tage | Vom 6. bis zum 24. Dezember. | Mehr als zwei Wochen. | Weniger als 20.
+Wie viele Räder hat ein Dreirad? | 3 | Räder | Damit lernen viele Kinder das Fahren. | Die Antwort steckt schon im Namen. | Mehr als ein Fahrrad.
+Wie viele Räder hat ein normales Auto, wenn man das Ersatzrad nicht mitzählt? | 4 | Räder | Manche Autos haben noch ein Ersatzrad im Kofferraum. | Mehr als ein Dreirad. | Eine gerade Zahl.
+Wie viele Beine haben ein Mensch, ein Hund und ein Vogel zusammen? | 8 | Beine | 2 + 4 + 2 = 8. | Zähl einfach alle zusammen. | Mehr als sieben.
+Wie viele Ecken hat ein Dreieck? | 3 | Ecken | Und genauso viele Seiten. | Die Antwort steckt schon im Namen. | Weniger als ein Quadrat.
+Wie viele Ecken hat ein Quadrat? | 4 | Ecken | Alle vier Seiten sind gleich lang. | Mehr als ein Dreieck. | Weniger als fünf.
+Wie viele Seiten hat ein Spielwürfel? | 6 | Seiten | Gegenüberliegende Seiten ergeben zusammen immer sieben Augen. | Mehr als vier. | Weniger als sieben.
+Wie viele Spieler einer Fußballmannschaft stehen gleichzeitig auf dem Platz? | 11 | Spieler | Einer davon ist der Torwart. | Zweistellig. | Mehr als zehn.
+Mit wie vielen Jahren kommen die meisten Kinder in Deutschland in die Schule? | 6 | Jahre | Manche sind bei der Einschulung auch schon sieben. | Nach dem Kindergarten. | Mehr als fünf.
+Wie viele Minuten dauert eine Schulstunde? | 45 | Minuten | Danach gibt es oft eine kurze Pause. | Weniger als eine Stunde. | Eine Dreiviertelstunde.
+Wie viele Kinder gehen ungefähr in eine Grundschulklasse? | 21 | Kinder | So viele sind es in Deutschland im Durchschnitt. | Mehr als 20. | Weniger als 25.
+Wie viele Stunden sollte ein Grundschulkind ungefähr pro Nacht schlafen? | 10 | Stunden | Kinder brauchen mehr Schlaf als Erwachsene. | Mehr als Erwachsene (etwa acht). | Zweistellig.
+Wie viele Zacken hat ein Stern, wie man ihn meistens malt? | 5 | Zacken | Den kannst du in einem Zug malen, ohne den Stift abzusetzen. | So viele wie Finger an einer Hand. | Weniger als sechs.
+Wie viel Grad Celsius sind es ungefähr in einem Kühlschrank? | 5 | °C | Kalt genug, damit Milch und Wurst frisch bleiben. | Kalt, aber nicht unter null. | Einstellig.

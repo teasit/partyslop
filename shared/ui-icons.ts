@@ -35,6 +35,8 @@ export const UI_ICONS = {
   new: ['🆕'],
   adult: ['🔞'],
   teddy: ['🧸'],
+  // kids lobbies (the third state of the 🔞 / 🧸 switch) and VIPs the admin marked as a kid
+  child: ['🧒'],
   clipboard: ['📋'],
   megaphone: ['📣'],
   robot: ['🤖'],

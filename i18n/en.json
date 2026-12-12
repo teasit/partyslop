@@ -107,10 +107,19 @@
     "newProfilesOn": "Phones may create new profiles.",
     "newProfilesOff": "New profiles locked: existing profiles and guests only.",
     "guest": "Guest",
-    "sfwOff": "18+: all content, outfits and words allowed – tap for family-friendly (SFW)",
-    "sfwOn": "Family-friendly (SFW): no 18+ categories and outfits, swear words are censored – tap for 18+",
-    "adult": "18+",
-    "nsfwSet": "18+ – hidden in family-friendly lobbies"
+    "rating": {
+      "adult": "18+: all content, outfits and words allowed",
+      "sfw": "Family-friendly (SFW): no 18+ categories and outfits, swear words are censored",
+      "kids": "Kids: family-friendly, and only the kids categories (simple questions and words) are selected",
+      "tapFor": "tap for: {name}"
+    },
+    "ratingName": {
+      "adult": "18+",
+      "sfw": "Family-friendly",
+      "kids": "Kids"
+    },
+    "nsfwSet": "18+ – hidden in family-friendly lobbies",
+    "kidsSet": "For kids – only preselected in kids lobbies"
   },
   "admin": {
     "title": "Admin",
@@ -140,9 +149,12 @@
     "delete": "Delete",
     "vipMake": "VIP",
     "vipRemove": "Remove VIP",
-    "sfwOnly": "Family-friendly only",
-    "sfwAllowed": "18+ allowed",
-    "sfwOnlyHint": "Family-friendly only: this VIP's lobbies are always SFW (no 18+ categories and outfits, swear words censored) – the 🔞 switch is hidden there. Tap to toggle.",
+    "rating": {
+      "adult": "18+ allowed",
+      "sfw": "Family-friendly only",
+      "kids": "Kid"
+    },
+    "ratingHint": "What this VIP's lobbies may show – tap to switch. 🔞 18+ allowed: the VIP picks. 🧸 Family-friendly only: never 18+ (no 18+ categories and outfits, swear words censored), kids can still be chosen. 🧒 Kid: always a kids lobby – family-friendly, only the kids categories selected, no switch.",
     "pin": "PIN",
     "badPin": "The PIN must be 4 to 8 digits.",
     "vipHint": "Only VIPs can host a lobby from the start page (HOST). On their phone they control the game like a remote. VIP profiles are protected by a PIN.",

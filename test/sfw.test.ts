@@ -1,5 +1,7 @@
 // SFW lobbies: 18+ content sets and shop items disappear, worn 18+ items come off, player texts are
 // only censored in SFW lobbies, the moderator keeps it clean, and the admin can lock a VIP to SFW.
+// Kids lobbies are SFW too, and their content sets start with only the kids content selected (it
+// is left out everywhere else); the admin can mark a VIP as a kid.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import {
@@ -21,6 +23,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { BUILTIN_SHOP } from '../server/items.ts';
 import { loadPromptSets } from '../server/games/quip/index.ts';
+import { loadSets } from '../server/games/quiz/questions.ts';
+import { loadWordSets } from '../server/games/draw/index.ts';
+import { builtinDir } from '../server/content.ts';
+import { nextRating } from '../shared/protocol.ts';
 
 let srv: TestServer;
 before(async () => {
@@ -32,6 +38,10 @@ after(async () => {
 
 const NSFW_ITEM = 'glasses-mustache';
 const sfwOf = (m: Msg) => m.t === 'room' && typeof m.sfw === 'boolean';
+const ratingOf = (rating: string) => (m: Msg) => m.t === 'room' && m.rating === rating;
+const setsOf = async (host: Client, gameId: string) =>
+  (await schemaOf(host, gameId)).find((f: Msg) => f.key === 'sets');
+const values = (opts: Msg[]) => opts.map((o: Msg) => o.value).sort();
 
 test('player texts: censored only when asked to (SFW lobbies)', () => {
   assert.match(playerText('so ein Wichser!'), /★/, 'censored by default');
@@ -288,6 +298,166 @@ test('admin: a VIP limited to SFW has no switch', async () => {
   assert.equal(free.sfw, false);
   assert.equal(
     (await adminReq(srv, 'POST', '/api/admin/sfw', { id: 'nope', on: true })).status,
+    404,
+  );
+  host2.send({ t: 'closeLobby' });
+});
+
+test('the three-state switch: 18+ → SFW → kids → 18+, never below the admin limit', () => {
+  assert.equal(nextRating('adult'), 'sfw');
+  assert.equal(nextRating('sfw'), 'kids');
+  assert.equal(nextRating('kids'), 'adult');
+  // limited to SFW: SFW ↔ kids
+  assert.equal(nextRating('sfw', 'sfw'), 'kids');
+  assert.equal(nextRating('kids', 'sfw'), 'sfw');
+  // a kid: always kids
+  assert.equal(nextRating('kids', 'kids'), 'kids');
+});
+
+test('built-in kids content: quiz questions and drawing words, never 18+', () => {
+  const quiz = loadSets(builtinDir('questions'), null).filter((s) => s.kids);
+  const draw = loadWordSets(null).filter((s) => s.kids);
+  assert.ok(quiz.length >= 3, 'kids question sets');
+  assert.ok(draw.length >= 3, 'kids word sets');
+  for (const s of [...quiz, ...draw]) assert.ok(!s.nsfw, `${s.title} is not 18+`);
+  for (const s of quiz) for (const q of s.questions) assert.equal(q.hints?.length, 2, q.q);
+});
+
+test('moderator: child friendly in kids lobbies', () => {
+  const kids = systemPrompt(DEFAULT_PREFS, 'Kritzeln', 'draw', { sfw: true, kids: true });
+  assert.match(kids, /keine Schimpfwörter/);
+  assert.match(kids, /Hier spielen Kinder/);
+  assert.doesNotMatch(kids, /ab 18/);
+  assert.doesNotMatch(systemPrompt(DEFAULT_PREFS, 'Kritzeln', 'draw', { sfw: true }), /Kinder:/);
+});
+
+test(
+  'kids lobby: only the kids sets are selected, 18+ ones are gone; elsewhere kids sets are left out',
+  { timeout: 30_000 },
+  async () => {
+    const { host, room } = await setupTable(srv, ['Ki']);
+    assert.equal(room.rating, 'adult', '18+ is the default');
+    assert.equal(room.ratingFloor, 'adult');
+
+    // 18+ and SFW: kids sets are offered, but not selected
+    for (const rating of ['adult', 'sfw']) {
+      if (rating !== 'adult') {
+        host.send({ t: 'rating', rating });
+        await host.wait(ratingOf(rating), 3000, rating);
+      }
+      for (const gameId of ['quiz', 'draw']) {
+        const sets = await setsOf(host, gameId);
+        const kids = sets.options.filter((o: Msg) => o.kids);
+        assert.ok(kids.length, `${gameId}: kids sets offered (${rating})`);
+        assert.ok(
+          !kids.some((o: Msg) => sets.default.includes(o.value)),
+          `${gameId}: kids sets not selected (${rating})`,
+        );
+        assert.ok(sets.default.length, `${gameId}: something is selected (${rating})`);
+      }
+    }
+
+    // kids: SFW, only the kids sets selected and listed first, the others can still be ticked
+    host.send({ t: 'rating', rating: 'kids' });
+    const r = await host.wait(ratingOf('kids'), 3000, 'kids');
+    assert.equal(r.sfw, true, 'kids lobbies are SFW');
+    await host.wait((m) => m.t === 'settingsChanged', 3000, 'settings reload');
+    for (const gameId of ['quiz', 'draw']) {
+      const sets = await setsOf(host, gameId);
+      const kids = sets.options.filter((o: Msg) => o.kids);
+      assert.deepEqual(
+        [...sets.default].sort(),
+        values(kids),
+        `${gameId}: only kids sets selected`,
+      );
+      assert.ok(!sets.options.some((o: Msg) => o.nsfw), `${gameId}: no 18+ sets`);
+      assert.ok(
+        sets.options.some((o: Msg) => !o.kids),
+        `${gameId}: the others stay available`,
+      );
+      assert.ok(
+        sets.options.slice(0, kids.length).every((o: Msg) => o.kids),
+        'kids sets first',
+      );
+    }
+    // a game without kids content keeps its (SFW) selection
+    const quip = await setsOf(host, 'quip');
+    assert.ok(quip.default.length && !quip.options.some((o: Msg) => o.nsfw));
+
+    // started without a choice: the kids sets
+    host.send({ t: 'start', gameId: 'quiz', settings: { rounds: 1 } });
+    await host.game('intro');
+    host.send({ t: 'abort' });
+    await host.wait((m) => m.t === 'room' && m.phase === 'lobby');
+    host.send({ t: 'settings', gameId: 'quiz' });
+    let s = await host.wait((m) => m.t === 'settings' && m.gameId === 'quiz');
+    const kidsQuiz = values(
+      s.schema.find((f: Msg) => f.key === 'sets').options.filter((o: Msg) => o.kids),
+    );
+    assert.deepEqual([...s.values.sets].sort(), kidsQuiz);
+    assert.equal(s.values.rounds, 1);
+
+    // back to 18+: the kids choice doesn't carry over, the other settings do
+    host.send({ t: 'rating', rating: 'adult' });
+    await host.wait(ratingOf('adult'), 3000, 'adult');
+    host.send({ t: 'settings', gameId: 'quiz' });
+    s = await host.wait((m) => m.t === 'settings' && m.gameId === 'quiz');
+    assert.ok(!s.values.sets.some((v: string) => kidsQuiz.includes(v)), 'kids sets left out again');
+    assert.equal(s.values.rounds, 1, 'rounds kept');
+    host.send({ t: 'closeLobby' });
+  },
+);
+
+test('admin: a VIP marked as a kid always hosts kids lobbies', async () => {
+  const vip = await newHost(srv, 'Kinderzimmer');
+  const host = await openHost(srv, null, vip.cookie);
+  let room = await host.wait((m) => m.t === 'room');
+  assert.equal(room.rating, 'adult');
+
+  assert.equal(
+    (await adminReq(srv, 'POST', '/api/admin/rating', { id: vip.id, rating: 'kids' })).status,
+    200,
+  );
+  room = await host.wait(ratingOf('kids'), 3000, 'kids at once');
+  assert.equal(room.ratingFloor, 'kids');
+  assert.equal(room.sfw, true);
+  assert.equal(room.sfwLocked, true);
+  const prof = (await adminReq(srv, 'GET', '/api/admin/overview')).json.profiles.find(
+    (p: Msg) => p.id === vip.id,
+  );
+  assert.equal(prof.kid, true);
+  assert.equal(prof.sfwOnly, true);
+
+  // no way out of kids
+  host.send({ t: 'rating', rating: 'adult' });
+  host.send({ t: 'sfw', on: false });
+  host.send({ t: 'rating', rating: 'sfw' });
+  const sets = await setsOf(host, 'quiz');
+  assert.deepEqual(values(sets.options.filter((o: Msg) => o.kids)), [...sets.default].sort());
+  host.send({ t: 'closeLobby' });
+
+  // limited to SFW instead: kids may still be chosen, 18+ not
+  await adminReq(srv, 'POST', '/api/admin/rating', { id: vip.id, rating: 'sfw' });
+  const host2 = await openHost(srv, null, vip.cookie);
+  room = await host2.wait((m) => m.t === 'room');
+  assert.equal(room.rating, 'sfw');
+  assert.equal(room.ratingFloor, 'sfw');
+  host2.send({ t: 'rating', rating: 'kids' });
+  await host2.wait(ratingOf('kids'), 3000, 'kids chosen');
+  host2.send({ t: 'rating', rating: 'adult' });
+  host2.send({ t: 'rating', rating: 'sfw' });
+  await host2.wait(ratingOf('sfw'), 3000, 'back to SFW, not 18+');
+
+  // lifted: the lobby is what the host chose
+  await adminReq(srv, 'POST', '/api/admin/rating', { id: vip.id, rating: 'adult' });
+  room = await host2.wait((m) => m.t === 'room' && m.ratingFloor === 'adult', 3000, 'lifted');
+  assert.equal(room.rating, 'sfw');
+  assert.equal(
+    (await adminReq(srv, 'POST', '/api/admin/rating', { id: vip.id, rating: 'teen' })).status,
+    400,
+  );
+  assert.equal(
+    (await adminReq(srv, 'POST', '/api/admin/rating', { id: 'nope', rating: 'kids' })).status,
     404,
   );
   host2.send({ t: 'closeLobby' });

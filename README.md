@@ -117,15 +117,15 @@ Images (emotes, shop items) are read on start; emotes are also managed on the ad
 
 ## Documentation
 
-|                                          |                                                                                                                           |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------- |
-| [Configuration](docs/configuration.md)   | all environment variables                                                                                                 |
-| [Features](docs/features.md)             | profiles, avatars, shop, gold, achievements, arcade, emotes, teams, audience, TV view, VIPs, 18+/SFW, demo mode, security |
-| [AI moderator](docs/ai-moderator.md)     | a voice that comments on the games (Claude / OpenAI): setup, cost, privacy                                                |
-| [Discord bot](docs/discord-bot.md)       | posts open lobbies to Discord channels                                                                                    |
-| [Content files](docs/shares/content.md)  | the common format of all text content                                                                                     |
-| [Development](docs/development.md)       | running without Docker, debugging, tests, project layout, translations, CI                                                |
-| [Writing a game](server/games/README.md) | the game module contract                                                                                                  |
+|                                          |                                                                                                                                |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| [Configuration](docs/configuration.md)   | all environment variables                                                                                                      |
+| [Features](docs/features.md)             | profiles, avatars, shop, gold, achievements, arcade, emotes, teams, audience, TV view, VIPs, 18+/SFW/kids, demo mode, security |
+| [AI moderator](docs/ai-moderator.md)     | a voice that comments on the games (Claude / OpenAI): setup, cost, privacy                                                     |
+| [Discord bot](docs/discord-bot.md)       | posts open lobbies to Discord channels                                                                                         |
+| [Content files](docs/shares/content.md)  | the common format of all text content                                                                                          |
+| [Development](docs/development.md)       | running without Docker, debugging, tests, project layout, translations, CI                                                     |
+| [Writing a game](server/games/README.md) | the game module contract                                                                                                       |
 
 ## License & legal
 

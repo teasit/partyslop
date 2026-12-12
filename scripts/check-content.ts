@@ -1,6 +1,7 @@
 /**
  * Checks the built-in content of all games: parse errors, number of entries per game and set,
- * and duplicates (same question / word / figure / song in several places).
+ * and duplicates (same question / word / figure / song in several places – kids sets only among
+ * themselves).
  *
  *   node scripts/check-content.ts          → summary, exit code 1 on errors or duplicates
  *   node scripts/check-content.ts -v       → also every set
@@ -34,6 +35,8 @@ interface Check {
   }[];
   field: string;
   label: (it: any) => string;
+  /** no repeats at all, not even in kids sets (test/unit.test.ts: every question text once) */
+  strict?: boolean;
 }
 
 const norm = (s: string) =>
@@ -48,6 +51,7 @@ const checks: Check[] = [
     sets: loadSets(builtinDir('questions'), null),
     field: 'questions',
     label: (q) => q.q,
+    strict: true,
   },
   {
     game: 'Preisfieber',
@@ -234,8 +238,14 @@ for (const c of checks) {
       bad++;
       console.log(`  ✗ ${path.relative(ROOT, s.file)}:${e.line} ${e.msg}`);
     }
+    if (s.kids && s.nsfw) {
+      bad++;
+      console.log(`  ✗ ${path.relative(ROOT, s.file)}: für Kinder und ab 18 zugleich`);
+    }
     for (const it of items) {
-      const k = norm(c.label(it));
+      // kids sets may repeat simple entries of the other sets (they are hardly ever selected
+      // together: kids lobbies select only the kids sets, the others leave them out)
+      const k = `${s.kids && !c.strict ? 'kinder:' : ''}${norm(c.label(it))}`;
       const where = `${path.basename(s.file)}`;
       if (seen.has(k)) dups.push(`"${c.label(it)}" (${seen.get(k)} + ${where})`);
       else seen.set(k, where);

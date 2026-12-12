@@ -3,12 +3,14 @@ import { settingsForm, initialValues, settingsValid } from '../common/settings.j
 import { confirmBtn, betaBadge, favButton } from '../common/ui.js';
 import type { HostApi } from '../common/api.js';
 import type { HostScreen } from './main.js';
-import type {
-  HostRoomMsg,
-  ModeratorPrefs,
-  RoomPlayer,
-  SchemaField,
-  Settings,
+import {
+  nextRating,
+  RATING_EMOJI,
+  type HostRoomMsg,
+  type ModeratorPrefs,
+  type RoomPlayer,
+  type SchemaField,
+  type Settings,
 } from '/shared/protocol.js';
 import { wordmark } from '../common/brand.js';
 
@@ -85,18 +87,16 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
     { title: t('moderator.title'), 'aria-label': t('moderator.title'), onclick: () => openMod() },
     emojiImg('🎙️', 20),
   );
-  // 🔞 on (cyan): 18+ content allowed (default) – off (ghost): SFW lobby. Like 🆕 it shows its
-  // state by its background alone. Hidden for VIPs the admin limited to SFW.
-  const sfwBtn = h(
-    'button.btn.small.icon.hidden',
-    {
-      onclick: () => {
-        audio.click();
-        if (room && !room.sfwLocked) api.send({ t: 'sfw', on: !room.sfw });
-      },
+  // three states, tap for the next: 🔞 18+ (cyan, the default) → 🧸 SFW (ghost) → 🧒 kids
+  // (yellow). A VIP the admin limited to SFW only switches between 🧸 and 🧒; for a VIP marked as
+  // a kid it is hidden (always kids).
+  const ratingBtn = h('button.btn.small.icon.hidden', {
+    onclick: () => {
+      audio.click();
+      if (room && room.ratingFloor !== 'kids')
+        api.send({ t: 'rating', rating: nextRating(room.rating, room.ratingFloor) });
     },
-    emojiImg('🔞', 20),
-  );
+  });
   // 🆕 on (cyan): phones may create new profiles – off (ghost, default): existing profiles and guests only
   const newProfilesBtn = h(
     'button.btn.small.icon',
@@ -124,7 +124,16 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
       h('div.code-label', t('lobby.code')),
       codeEl,
       warnEl,
-      h('div.row.wrap', newCodeBtn, copyBtn, discordBtn, modBtn, sfwBtn, newProfilesBtn, closeBtn),
+      h(
+        'div.row.wrap',
+        newCodeBtn,
+        copyBtn,
+        discordBtn,
+        modBtn,
+        ratingBtn,
+        newProfilesBtn,
+        closeBtn,
+      ),
     ),
   );
 
@@ -648,7 +657,16 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
     update(r: HostRoomMsg) {
       const first = !room;
       const prevGame = room?.selectedGame;
+      const prevRating = room?.rating;
       room = r;
+      // another rating: other content sets are offered and selected – the chosen ones start over
+      // from the new defaults (the server sends settingsChanged, the selected game reloads)
+      if (prevRating && prevRating !== r.rating) {
+        for (const [gid, schema] of Object.entries(schemas)) {
+          for (const f of schema) if (f.type === 'multi' && values[gid]) delete values[gid][f.key];
+          if (gid !== r.selectedGame) delete schemas[gid];
+        }
+      }
       if (r.joinUrl !== lastQrUrl) {
         lastQrUrl = `${r.joinUrl}`;
       }
@@ -666,12 +684,18 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
       discordBtn.classList.toggle('cyan', !!r.discord && !r.discord.hidden);
       discordBtn.title = t(r.discord?.hidden ? 'lobby.discordOff' : 'lobby.discordOn');
       discordBtn.setAttribute('aria-label', discordBtn.title);
-      sfwBtn.classList.toggle('hidden', r.sfwLocked);
-      sfwBtn.classList.toggle('cyan', !r.sfw);
-      sfwBtn.classList.toggle('ghost', r.sfw);
-      sfwBtn.title = t(r.sfw ? 'lobby.sfwOn' : 'lobby.sfwOff');
-      sfwBtn.setAttribute('aria-label', sfwBtn.title);
-      sfwBtn.setAttribute('aria-pressed', String(!r.sfw));
+      ratingBtn.classList.toggle('hidden', r.ratingFloor === 'kids');
+      ratingBtn.classList.toggle('cyan', r.rating === 'adult');
+      ratingBtn.classList.toggle('ghost', r.rating === 'sfw');
+      ratingBtn.classList.toggle('yellow', r.rating === 'kids');
+      if (ratingBtn.dataset.rating !== r.rating) {
+        ratingBtn.dataset.rating = r.rating;
+        clear(ratingBtn).append(emojiImg(RATING_EMOJI[r.rating], 20));
+      }
+      ratingBtn.title = `${t(`lobby.rating.${r.rating}`)} – ${t('lobby.rating.tapFor', {
+        name: t(`lobby.ratingName.${nextRating(r.rating, r.ratingFloor)}`),
+      })}`;
+      ratingBtn.setAttribute('aria-label', ratingBtn.title);
       modBtn.classList.toggle('hidden', !r.moderator);
       modBtn.classList.toggle('cyan', !!r.moderator?.prefs.on);
       modBtn.classList.toggle('ghost', !r.moderator?.prefs.on);
@@ -703,7 +727,7 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
         const v = values[m.gameId];
         for (const f of m.schema) {
           if (v[f.key] === undefined && f.type !== 'info') v[f.key] = f.default;
-          // options can disappear (SFW lobby: no 18+ sets)
+          // options can disappear (SFW and kids lobbies: no 18+ sets)
           if (f.type === 'multi' && Array.isArray(v[f.key])) {
             const kept = (v[f.key] as string[]).filter((x) => f.options.some((o) => o.value === x));
             v[f.key] = kept.length ? kept : f.default;

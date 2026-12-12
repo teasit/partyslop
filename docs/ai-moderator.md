@@ -62,8 +62,10 @@ same settings and _Probe-Spruch_ – also while a game runs. Other VIPs in the l
   (a lot for Kritzeln and the quizzes, little for card and board games).
 - **Lobby small talk:** while no game runs, it makes a remark about the players or the wait every
   `MODERATOR_LOBBY_SECONDS` (default 60) – at most 20 in a row.
-- **18+ / SFW:** in an [SFW lobby](features.md#18-and-sfw-lobbies) it keeps it clean (no swear words,
-  nothing suggestive); in 18+ lobbies (the default) it may swear.
+- **18+ / SFW / kids:** in an [SFW lobby](features.md#18-and-sfw-lobbies) it keeps it clean (no swear
+  words, nothing suggestive); in 18+ lobbies (the default) it may swear; in a
+  [kids lobby](features.md#kids-lobbies) it also talks child friendly (short sentences, simple
+  words, encouraging).
 - **[Reimschlacht](games/reimschlacht.md)**: the same voice raps the verses (one speech call per
   verse, counted on the usage panel as `rap`).
 - **[Deine Mutter Battle](games/deine-mutter-battle.md)**: the voice reads the jokes out (one speech

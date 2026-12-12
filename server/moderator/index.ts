@@ -371,6 +371,8 @@ export interface ModeratorHost {
   vip(): { id: string; name: string } | null;
   /** SFW lobby: no swearing, nothing suggestive (default: SFW) */
   sfw?(): boolean;
+  /** kids lobby: SFW, and simple, kind words for children */
+  kids?(): boolean;
   /** the players of the lobby: their looks go into the prompt, "Merken" notes are matched by name */
   players?(): ModPlayer[];
 }
@@ -569,6 +571,7 @@ export class RoomModerator {
         system: systemPrompt(prefs, this.host.gameName(), this.host.gameId(), {
           delivery: !!svc.tts,
           sfw: this.host.sfw?.() ?? true,
+          kids: this.host.kids?.() ?? false,
           memory: svc.cfg.memory && all.length > 0,
           profile: this.host.gameProfile?.(),
         }),

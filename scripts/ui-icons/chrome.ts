@@ -425,6 +425,26 @@ export const CHROME: Record<string, string[]> = {
     put(g, 10, 7, 'k');
   }),
 
+  // a kid in a propeller cap: kids lobbies
+  child: ROWS(
+    '................',
+    '...yyyyMMrrrr...',
+    '.......MM.......',
+    '.....bbyyrr.....',
+    '....bbbyyrrr....',
+    '...bbbbyyrrrr...',
+    '..BBBBBBBBBBBB..',
+    '...ssssssssss...',
+    '...sskssssksS...',
+    '..ssskssssksSS..',
+    '...spsssssspS...',
+    '...sssksskssS...',
+    '....ssskksSS....',
+    '.....SSSSSS.....',
+    '................',
+    '................',
+  ),
+
   clipboard: ROWS(
     '................',
     '......MMMM......',

@@ -38,6 +38,7 @@ The audience guesses along without points.
 | Wortlisten          | all     | built-in and own lists |
 
 The built-in _Ab 18_ sets are hidden in [SFW lobbies](../features.md#18-and-sfw-lobbies); mark own 18+ files with `@nsfw: ja`.
+The built-in _Kinder_ lists (easy words) are only selected in [kids lobbies](../features.md#kids-lobbies); mark own kids files with `@kinder: ja`.
 
 The [AI moderator](../ai-moderator.md) comments most on Kritzeln: it looks at the picture twice
 per turn (never giving the word away) and judges the finished picture.

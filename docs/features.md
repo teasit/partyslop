@@ -104,8 +104,9 @@ guesses stay manual.
 ## 18+ and SFW lobbies
 
 Lobbies are **18+ by default**: every category, every shop item, uncensored player texts and an
-[AI moderator](ai-moderator.md) that may swear. The 🔞 button in the TV lobby (or _Ab 18_ on the VIP
-remote) switches a lobby to **SFW** (crossed-out 🔞):
+[AI moderator](ai-moderator.md) that may swear. The rating button in the TV lobby (and on the VIP
+remote) has three states – tap for the next: **🔞 18+** (cyan) → **🧸 SFW** (grey) →
+**🧒 [Kids](#kids-lobbies)** (yellow) → 🔞 again. In an **SFW** lobby (kids lobbies included):
 
 - categories marked `@nsfw: ja` (built-in _Ab 18_ sets of Schätzomat/Quiz Poker, Pointen Duell,
   Deine Mutter Battle, Wortverbot, Kritzeln, Wortsalat – and your own files with that header, see
@@ -118,9 +119,25 @@ remote) switches a lobby to **SFW** (crossed-out 🔞):
   (_Mutter★★★★★_) – in toasts, on the podium, in the profile and as a title under the name,
 - the AI moderator keeps it clean (no swear words, nothing suggestive).
 
-On the admin page, **Ab 18 erlaubt / Nur jugendfrei** next to a VIP limits that VIP's lobbies to
-SFW – they don't get the 🔞 switch. Own shop items become 18+ in a sub folder `ab18/`, see
-[Own shop items](shares/shop-items.md).
+### Kids lobbies
+
+A kids lobby is SFW – everything above applies – and picks simpler content:
+
+- categories marked `@kinder: ja` (simple questions and easy words: the built-in _Kinderquiz_ sets
+  of Schätzomat/Quiz Poker, the _Kinder_ word lists of Kritzeln, and your own files with that
+  header) are the **only ones selected** and listed first; the other categories (not the 18+ ones)
+  can still be ticked by hand,
+- a game without any kids category keeps its usual SFW selection, so every game stays playable,
+- the AI moderator talks to children: short sentences, simple words, encouraging.
+
+In 18+ and SFW lobbies the kids categories are offered but always **deselected** by default (with a
+yellow **Kinder** chip). Switching the rating starts the selected categories over from the new
+defaults; the other settings (rounds, times) stay.
+
+On the admin page, the button next to a VIP limits that VIP's lobbies – tap for the next:
+**🔞 Ab 18 erlaubt** (no limit) → **🧸 Nur jugendfrei** (never 18+: the switch only toggles SFW and
+kids) → **🧒 Kind** (the VIP is a kid: always a kids lobby, no switch). Own shop items become 18+ in a
+sub folder `ab18/`, see [Own shop items](shares/shop-items.md).
 
 ## VIPs: hosting and remote control
 

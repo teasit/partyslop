@@ -9,6 +9,25 @@ import type { Emotion, FaceEmotion, Item, ItemPrices, Pose, Skin, Slot } from '.
 
 export type Phase = 'lobby' | 'game' | 'podium' | 'stats';
 
+/**
+ * How grown-up a lobby is, from loose to strict: `adult` (18+, everything – the default), `sfw`
+ * (family friendly: no 18+ content, masked swear words, a tame moderator) and `kids` (SFW, and the
+ * content sets start with only the kids content selected – see Room.ratedSchema).
+ */
+export const RATINGS = ['adult', 'sfw', 'kids'] as const;
+export type Rating = (typeof RATINGS)[number];
+export const isRating = (v: unknown): v is Rating => RATINGS.includes(v as Rating);
+/** The stricter of two ratings (a VIP's admin limit is a floor the lobby can't go below). */
+export const stricter = (a: Rating, b: Rating): Rating =>
+  RATINGS.indexOf(a) >= RATINGS.indexOf(b) ? a : b;
+/** The next state of the three-state switch (18+ → SFW → kids → 18+), skipping what the floor forbids. */
+export function nextRating(rating: Rating, floor: Rating = 'adult'): Rating {
+  const allowed = RATINGS.slice(RATINGS.indexOf(floor));
+  return allowed[(allowed.indexOf(rating) + 1) % allowed.length];
+}
+/** The emoji of each rating (UI icons: adult, teddy, child). */
+export const RATING_EMOJI: Record<Rating, string> = { adult: '🔞', sfw: '🧸', kids: '🧒' };
+
 // ------------------------------------------------------------------ profiles
 
 export interface Title {
@@ -73,8 +92,10 @@ export interface AdminProfile extends PublicProfile {
   hosting: string[];
   /** content tracking of the lobbies this VIP hosted (null: nothing tracked yet) */
   content: AdminContent | null;
-  /** VIPs: their lobbies are always SFW (no 18+ switch) */
+  /** VIPs: their lobbies are always SFW (no 18+) – also true for kids */
   sfwOnly: boolean;
+  /** VIPs: the admin marked them as a kid – their lobbies are always kids lobbies */
+  kid: boolean;
 }
 
 /** The admin page's item gallery: every shop item (priced) and the prices of the classes. */
@@ -505,6 +526,8 @@ export interface SettingOption {
   badgeTitle?: string;
   /** adult content: not offered in SFW lobbies (shown with an 18+ mark otherwise) */
   nsfw?: boolean;
+  /** made for kids (`@kinder: ja`): the only content selected in kids lobbies, left out elsewhere */
+  kids?: boolean;
 }
 
 export type SchemaField =
@@ -658,8 +681,12 @@ export interface HostRoomMsg {
   newProfiles: boolean;
   /** SFW lobby: no 18+ content (sets, shop items), masked swear words, a tame moderator */
   sfw: boolean;
-  /** the admin limited the VIP to SFW: no 18+ switch */
+  /** the admin limited the VIP to SFW (or kids): no 18+ */
   sfwLocked: boolean;
+  /** 18+, SFW or kids (`sfw` is true for the last two) */
+  rating: Rating;
+  /** the loosest rating this lobby may have: the admin's limit for the VIP (`adult`: no limit) */
+  ratingFloor: Rating;
   /** the AI moderator (only when the server has an API key, see server/moderator/) */
   moderator?: ModeratorInfo;
   /** the running game is paused by the host / can be paused at all */
@@ -730,6 +757,8 @@ export interface PlayerRoomMsg {
     pausable: boolean;
     sfw: boolean;
     sfwLocked: boolean;
+    rating: Rating;
+    ratingFloor: Rating;
     /** only the lobby owner's phone: the AI moderator settings (same as the TV's 🎙️ modal) */
     moderator?: ModeratorInfo;
     /** the TV's background music (once the TV reported it) */
@@ -868,8 +897,10 @@ export type HostToServer =
   | { t: 'discord'; hidden: boolean }
   /** allow or forbid creating new profiles in this lobby (guests are always possible) */
   | { t: 'newProfiles'; on: boolean }
-  /** SFW lobby on/off (ignored when the VIP is limited to SFW) */
+  /** SFW lobby on/off – short for `rating` sfw / adult */
   | { t: 'sfw'; on: boolean }
+  /** 18+, SFW or kids lobby (never looser than the limit the admin set for the VIP) */
+  | { t: 'rating'; rating: Rating }
   /** AI moderator: change the settings of the VIP (stored) / say something to try it out */
   | { t: 'moderator'; prefs: Partial<ModeratorPrefs> }
   | { t: 'moderatorTest' }

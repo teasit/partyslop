@@ -41,6 +41,7 @@ question are respected (percentages stay ≤ 100, "Stunden pro Tag" ≤ 24 …).
 | Fragenkategorien                     | all     | built-in and own question sets |
 
 The built-in _Ab 18_ sets are hidden in [SFW lobbies](../features.md#18-and-sfw-lobbies); mark own 18+ files with `@nsfw: ja`.
+The built-in _Kinderquiz_ sets (simple questions) are only selected in [kids lobbies](../features.md#kids-lobbies); mark own kids files with `@kinder: ja`.
 
 ## Own questions
 

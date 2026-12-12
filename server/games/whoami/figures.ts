@@ -30,6 +30,8 @@ export interface FigureFile {
   order: number;
   /** adult set (`@nsfw: ja`): hidden in SFW lobbies */
   nsfw?: boolean;
+  /** kids set (`@kinder: ja`): selected only in kids lobbies */
+  kids?: boolean;
   figures: Figure[];
   errors: ParseError[];
 }
@@ -145,6 +147,7 @@ export function parseFigureFile(text: string, fallbackTitle = 'Figuren'): Figure
     icon: meta.icon || '❓',
     order: Number(meta.reihenfolge || meta.order) || 100,
     nsfw: isYes(meta.nsfw ?? meta.ab18),
+    kids: isYes(meta.kinder ?? meta.kids),
     figures,
     errors,
   };

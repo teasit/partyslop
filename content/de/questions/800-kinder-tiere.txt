@@ -1,0 +1,29 @@
+# Eingebaute Fragen – Format: Frage | Antwort | Einheit | Info | Hinweis 1 | Hinweis 2
+# Für Kinder: nur in Kinder-Lobbys vorausgewählt, in allen anderen Lobbys abgewählt.
+@titel: Kinderquiz: Tiere
+@beschreibung: Einfache Fragen über Tiere – für Kinder
+@icon: 🐶
+@reihenfolge: 800
+@kinder: ja
+
+Wie viele Beine hat ein Marienkäfer? | 6 | Beine | Alle Insekten haben sechs Beine. | Mehr Beine als eine Katze. | Weniger als acht.
+Wie viele Zähne hat ein Huhn? | 0 | Zähne | Vögel haben keine Zähne – das Futter zermahlt ein kräftiger Muskelmagen. | Pick, pick – es frisst mit dem Schnabel. | Weniger als 1.
+Auf wie vielen Beinen läuft ein Huhn? | 2 | Beine | Alle Vögel laufen auf zwei Beinen – genau wie wir. | Genauso viele wie du. | Weniger als ein Hund.
+Wie viele Arme hat ein Krake? | 8 | Arme | Kraken heißen auch Oktopus – das bedeutet „Achtfuß“. | Mehr als sechs. | Eine gerade Zahl unter zehn.
+Wie viele Ecken hat eine Bienenwabe? | 6 | Ecken | Sechsecke passen lückenlos aneinander – so passt viel Honig hinein. | Mehr als ein Quadrat. | Weniger als sieben.
+Wie viele Flügel hat ein Schmetterling? | 4 | Flügel | Zwei Vorderflügel und zwei Hinterflügel. | Mehr als zwei. | Eine gerade Zahl unter sechs.
+Wie viele Beine hat ein Pferd? | 4 | Beine | Pferde können sogar im Stehen schlafen. | Mehr als ein Huhn. | Genauso viele wie ein Hund.
+Wie viele Beine hat ein Frosch? | 4 | Beine | Die langen Hinterbeine sind zum Springen und Schwimmen da. | Genauso viele wie eine Katze. | Eine gerade Zahl.
+Wie viele Beine hat eine Schlange? | 0 | Beine | Schlangen schlängeln sich mit ihren Muskeln und Schuppen voran. | Sie kriecht auf dem Bauch. | Weniger als ein Huhn.
+Auf wie vielen Füßen kriecht eine Schnecke? | 1 | Fuß | Ihr breiter Kriechfuß macht Schleim, damit sie gut rutscht. | Weniger als ein Huhn. | Weniger als zwei.
+Wie viele Hörner hat ein Nashorn aus Afrika? | 2 | Hörner | Das Panzernashorn aus Indien hat nur ein Horn. | Mehr als ein Einhorn. | Weniger als drei.
+Wie viele Babys bekommt eine Elefantenmama normalerweise auf einmal? | 1 | Baby | Zwillinge sind bei Elefanten sehr, sehr selten. | Zwillinge gibt es bei ihnen fast nie. | Weniger als zwei.
+Wie viele Kilogramm wiegt ein neugeborenes Elefantenbaby ungefähr? | 100 | kg | Schon kurz nach der Geburt kann es laufen. | Schwerer als deine Mama oder dein Papa. | Eine runde Zahl.
+Wie viele Tage dauert es ungefähr, bis ein Küken aus dem Hühnerei schlüpft? | 21 | Tage | Die Henne wärmt das Ei drei Wochen lang. | Ungefähr drei Wochen. | Mehr als 20.
+Wie viele Eier legt ein Kaiserpinguin pro Jahr? | 1 | Ei | Der Papa wärmt es wochenlang auf seinen Füßen. | Der Papa wärmt es auf seinen Füßen. | Weniger als zwei.
+Wie viele Höcker hat ein Trampeltier? | 2 | Höcker | Sein Verwandter, das Dromedar, hat nur einen Höcker. | Mehr als ein Dromedar. | Weniger als drei.
+Wie viele Zehen hat eine Katze an einer Vorderpfote? | 5 | Zehen | An den Hinterpfoten sind es nur vier. | Mehr als an den Hinterpfoten. | Weniger als sechs.
+Wie viele Monate dauert es, bis eine Kuh ihr Kälbchen bekommt? | 9 | Monate | Genauso lange wie bei uns Menschen. | Ungefähr so lange wie bei Menschen. | Mehr als acht.
+Wie schnell kann ein Feldhase ungefähr rennen? | 70 | km/h | Auf der Flucht schlägt er blitzschnelle Haken. | Schneller als ein Auto in der Stadt (50 km/h). | Weniger als 80.
+Wie viele Monate verschläft ein Siebenschläfer ungefähr im Winterschlaf? | 7 | Monate | Daher hat er seinen Namen: Er schläft etwa von Oktober bis Mai. | Die Antwort steckt schon im Namen. | Mehr als sechs.
+Wie viele Meter weit kann ein Riesenkänguru mit einem Sprung ungefähr hüpfen? | 8 | Meter | Besonders kräftige Kängurus schaffen sogar noch mehr. | Weiter als ein Auto lang ist. | Weniger als zehn.

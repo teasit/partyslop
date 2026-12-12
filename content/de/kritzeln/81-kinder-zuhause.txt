@@ -1,0 +1,57 @@
+# Kritzeln: ein Wort pro Zeile, optional | weitere richtige Antworten (Komma)
+# Für Kinder: einfache Wörter, die leicht zu malen sind – nur in Kinder-Lobbys vorausgewählt.
+@titel: Kinder: Zuhause, Spielzeug & Essen
+@beschreibung: Dinge aus dem Kinderzimmer, der Küche und vom Esstisch – für Kinder
+@icon: 🧸
+@reihenfolge: 81
+@kinder: ja
+Ball
+Teddy | Teddybär
+Puppe
+Bauklotz | Klotz, Bauklötze
+Roller
+Schaukel
+Rutsche
+Kreisel
+Würfel
+Trommel
+Luftballon | Ballon
+Geschenk | Paket
+Buch
+Stift | Buntstift
+Schere
+Rucksack
+Bett
+Lampe
+Tür
+Fenster
+Stuhl
+Tisch
+Uhr | Wecker
+Schlüssel
+Kerze
+Badewanne
+Zahnbürste
+Kamm
+Tasse
+Teller
+Löffel
+Gabel
+Topf
+Schuh
+Socke
+Mütze
+Hose
+Brille
+Kuchen | Torte
+Eis | Eiscreme
+Lolli | Lutscher
+Apfel
+Banane
+Erdbeere
+Kirsche
+Birne
+Karotte | Möhre
+Brot
+Ei
+Pizza

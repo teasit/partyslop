@@ -1,0 +1,26 @@
+# Eingebaute Fragen – Format: Frage | Antwort | Einheit | Info | Hinweis 1 | Hinweis 2
+# Für Kinder: nur in Kinder-Lobbys vorausgewählt, in allen anderen Lobbys abgewählt.
+@titel: Kinderquiz: Märchen, Spiele & Feste
+@beschreibung: Märchen, Spielzeug, Spiele und Feiertage – für Kinder
+@icon: 🧚
+@reihenfolge: 803
+@kinder: ja
+
+Hinter wie vielen Bergen wohnen die Zwerge von Schneewittchen? | 7 | Berge | „Hinter den sieben Bergen bei den sieben Zwergen.“ | Genauso viele, wie es Zwerge sind. | Mehr als sechs.
+Wie viele Geißlein frisst der Wolf im Märchen „Der Wolf und die sieben jungen Geißlein“? | 6 | Geißlein | Das jüngste versteckt sich im Uhrkasten. | Eins weniger, als im Titel steht. | Mehr als fünf.
+Wie viele kleine Schweinchen bauen sich im Märchen ein Haus gegen den Wolf? | 3 | Schweinchen | Nur das Haus aus Steinen hält dem Pusten des Wolfs stand. | Jedes baut ein eigenes Haus: aus Stroh, aus Holz und aus Stein. | Weniger als vier.
+Wie viele Tiere sind die Bremer Stadtmusikanten? | 4 | Tiere | Esel, Hund, Katze und Hahn. | Sie stellen sich übereinander, um die Räuber zu erschrecken. | Weniger als fünf.
+Wie viele Stiefschwestern hat Aschenputtel? | 2 | Stiefschwestern | Beide wollen unbedingt in den goldenen Schuh passen. | Eine gerade Zahl. | Weniger als drei.
+Wie viele Räuber hat Ali Baba in der Geschichte aus „Tausendundeine Nacht“? | 40 | Räuber | Ihre Schatzhöhle öffnet sich mit „Sesam, öffne dich!“. | Eine runde Zahl. | Mehr als 30.
+Wie viele Wünsche hat Aladdin im Disney-Film beim Dschinni frei? | 3 | Wünsche | Den letzten Wunsch nutzt er, um den Dschinni zu befreien. | Mehr als zwei. | Weniger als vier.
+Wie alt ist Pippi Langstrumpf im Buch? | 9 | Jahre | Sie wohnt mit ihrem Pferd und dem Affen Herrn Nilsson in der Villa Kunterbunt. | Einstellig. | Mehr als acht.
+Wie viele Rentiere ziehen den Schlitten vom Weihnachtsmann, wenn Rudolph mitfliegt? | 9 | Rentiere | Rudolph mit der roten Nase fliegt ganz vorne. | Einstellig. | Mehr als acht.
+Wie viele Tage sind es von Heiligabend bis Silvester? | 7 | Tage | Vom 24. bis zum 31. Dezember. | Genau eine Woche. | Weniger als acht.
+Du wirst heute acht Jahre alt und bekommst eine Kerze extra fürs Glück. Wie viele Kerzen stehen auf deinem Kuchen? | 9 | Kerzen | Die Extra-Kerze heißt auch Lebenslicht. | Eins mehr als dein Alter. | Einstellig.
+Wie viele Karten liegen bei einem Memory mit zwölf Paaren auf dem Tisch? | 24 | Karten | Jedes Bild gibt es genau zweimal. | Jedes Paar sind zwei Karten. | Mehr als 20.
+Wie viele Karten hat ein normales Quartett-Spiel? | 32 | Karten | Acht Quartette mit je vier Karten. | Mehr als 30. | Weniger als 35.
+Wie viele Leute braucht man mindestens für „Mensch ärgere Dich nicht“? | 2 | Spieler | Gespielt wird mit bis zu vier Leuten. | Allein macht es keinen Spaß. | Weniger als drei.
+Bei der „Reise nach Jerusalem“ stehen noch drei Stühle. Wie viele Kinder laufen um sie herum? | 4 | Kinder | Wenn die Musik stoppt, bleibt ein Kind ohne Stuhl. | Ein Kind mehr, als Stühle da sind. | Weniger als fünf.
+Wie viele verschiedene Farben hat ein Zauberwürfel? | 6 | Farben | Weiß, Gelb, Rot, Orange, Blau und Grün. | Eine Farbe für jede Seite. | Weniger als sieben.
+Wie viele Bahnen hat eine normale Minigolfanlage? | 18 | Bahnen | Auf jeder Bahn versuchst du, mit möglichst wenig Schlägen einzulochen. | Zweistellig. | Mehr als 15.
+Wie viele Spieler stehen bei einem Tischtennis-Doppel an der Platte? | 4 | Spieler | Im Doppel schlagen die Partner immer abwechselnd. | Zwei auf jeder Seite. | Weniger als fünf.

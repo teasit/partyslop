@@ -361,6 +361,10 @@ body.host {
 .chip.nsfw {
   background: var(--red);
 }
+.chip.kids {
+  background: var(--yellow);
+  color: var(--line);
+}
 .chip.error {
   background: var(--red);
 }
