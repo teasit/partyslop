@@ -343,6 +343,11 @@ export interface GameInstance<G = {}> {
   onJoin?(pid: string): boolean | void;
   onLeave?(pid: string): void;
   onReconnect?(pid: string): void;
+  /**
+   * Called by the room after every game message and when a player drops out – the moment to
+   * check "is everybody done?" (RoundGame: waitFor).
+   */
+  settle?(): void;
   dispose?(): void;
   /** What is on screen right now (question, figure …) – for content reports from the VIP remote. */
   report?(): ContentReport | null;

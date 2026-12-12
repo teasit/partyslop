@@ -5,7 +5,8 @@ export type { Standing };
 
 /**
  * Small base class for round based games: one pending step at a time (`after`), which the host
- * can skip with "Weiter" (`skip`), plus score keeping with tie-aware standings.
+ * can skip with "Weiter" (`skip`), "go on when everybody is done" (`waitFor`), plus score keeping
+ * with tie-aware standings.
  */
 export class RoundGame<G = {}, S = Settings> implements GameInstance<G> {
   ctx: GameCtx<G>;
@@ -16,6 +17,13 @@ export class RoundGame<G = {}, S = Settings> implements GameInstance<G> {
   cancel: (() => void) | null = null;
   pending: (() => void) | null = null;
   phase: string = 'init';
+  #gate: {
+    phase: string;
+    done: (pid: string) => boolean;
+    ms: number;
+    then: () => void;
+    who?: () => Iterable<string>;
+  } | null = null;
 
   constructor(ctx: GameCtx<G>, settings: S) {
     this.ctx = ctx;
@@ -33,6 +41,39 @@ export class RoundGame<G = {}, S = Settings> implements GameInstance<G> {
       this.cancel = null;
       fn();
     });
+  }
+
+  /**
+   * Goes on (`then` after `ms`) as soon as every online player is `done` – checked after each game
+   * message and when somebody drops out (the room calls `settle`), once, while this phase lasts.
+   * Nobody online: it waits (for the phase's own timer, or for them to come back). `who`: not all
+   * players but these (e.g. the voters of a duel). Call it when the phase starts.
+   *
+   *   this.phase = 'write';
+   *   this.after(this.s.writeTime * 1000, () => this.vote());   // the deadline
+   *   this.waitFor((p) => this.lies.has(p), 800, () => this.vote());
+   */
+  waitFor(
+    done: (pid: string) => boolean,
+    ms: number,
+    then: () => void,
+    who?: () => Iterable<string>,
+  ) {
+    this.#gate = { phase: this.phase, done, ms, then, who };
+  }
+
+  settle() {
+    const g = this.#gate;
+    if (!g) return;
+    if (g.phase !== this.phase) {
+      this.#gate = null;
+      return;
+    }
+    const online = g.who ? [...g.who()].filter((p) => this.ctx.isOnline(p)) : null;
+    if (online ? online.length > 0 && online.every(g.done) : this.ctx.everyOnline(g.done)) {
+      this.#gate = null;
+      this.after(g.ms, g.then);
+    }
   }
 
   /** Runs the pending step now (host pressed "Weiter"). */

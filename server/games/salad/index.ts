@@ -359,6 +359,11 @@ class Salad extends RoundGame<SaladTypes, SaladSettings> {
     this.endsAt = Date.now() + this.s.writeTime * 1000;
     this.broadcastWrite();
     this.after(this.s.writeTime * 1000 + 300, () => this.startBuild());
+    this.waitFor(
+      (p) => !this.iceTodo(p).length,
+      900,
+      () => this.startBuild(),
+    );
   }
 
   iceTodo(pid: string) {
@@ -407,8 +412,6 @@ class Salad extends RoundGame<SaladTypes, SaladSettings> {
     this.ctx.stat(pid, 'sentences');
     if (!this.iceTodo(pid).length) this.ctx.hostEvent({ e: 'done', pid });
     this.broadcastWrite();
-    if (this.ctx.everyOnline((p) => !this.iceTodo(p).length))
-      this.after(900, () => this.startBuild());
   }
 
   // ------------------------------------------------------------------ build
@@ -436,6 +439,11 @@ class Salad extends RoundGame<SaladTypes, SaladSettings> {
     this.endsAt = Date.now() + this.s.buildTime * 1000;
     this.broadcastBuild();
     this.after(this.s.buildTime * 1000 + 300, () => this.startVotes());
+    this.waitFor(
+      (p) => !this.todo(p).length,
+      900,
+      () => this.startVotes(),
+    );
   }
 
   todo(pid: string) {
@@ -485,7 +493,6 @@ class Salad extends RoundGame<SaladTypes, SaladSettings> {
     this.ctx.stat(pid, 'answers');
     if (!this.todo(pid).length) this.ctx.hostEvent({ e: 'done', pid });
     this.broadcastBuild();
-    if (this.ctx.everyOnline((p) => !this.todo(p).length)) this.after(900, () => this.startVotes());
   }
 
   onPlayer(pid: string, msg: SaladMsg) {
@@ -518,6 +525,12 @@ class Salad extends RoundGame<SaladTypes, SaladSettings> {
     if (answered < 2 || (!this.isFinal && !this.voters().length)) return this.result();
     this.broadcastVote();
     this.after(this.s.voteTime * 1000 + 300, () => this.result());
+    this.waitFor(
+      (p) => this.votes.has(p),
+      800,
+      () => this.result(),
+      () => this.voters(),
+    );
   }
 
   voters(): string[] {
@@ -584,8 +597,6 @@ class Salad extends RoundGame<SaladTypes, SaladSettings> {
     this.votes.set(pid, id);
     this.ctx.hostEvent({ e: 'vote', pid });
     this.broadcastVote();
-    if (this.voters().every((p) => !this.ctx.isOnline(p) || this.votes.has(p)))
-      this.after(800, () => this.result());
   }
 
   onAudience(pid: string, msg: SaladMsg) {
@@ -739,18 +750,6 @@ class Salad extends RoundGame<SaladTypes, SaladSettings> {
   onJoin() {
     // the words are already dealt – late joiners vote along as audience
     return false;
-  }
-
-  onLeave() {
-    if (this.phase === 'write' && this.ctx.everyOnline((p) => !this.iceTodo(p).length))
-      this.after(900, () => this.startBuild());
-    if (this.phase === 'build' && this.ctx.everyOnline((p) => !this.todo(p).length))
-      this.after(900, () => this.startVotes());
-    if (
-      this.phase === 'vote' &&
-      this.voters().every((p) => !this.ctx.isOnline(p) || this.votes.has(p))
-    )
-      this.after(800, () => this.result());
   }
 }
 
