@@ -68,12 +68,22 @@ export class PpJoystick extends HTMLElement {
     return { ...this.#value };
   }
 
-  connectedCallback() {
-    this.setAttribute('role', 'slider');
-    this.setAttribute('aria-label', this.getAttribute('label') || 'Joystick');
+  // a new radius (the pad size setting) resizes the base right away
+  static observedAttributes = ['radius'];
+  attributeChangedCallback() {
+    this.#size();
+  }
+
+  #size() {
     const d = `${this.radius * 2}px`;
     this.#base.style.width = d;
     this.#base.style.height = d;
+  }
+
+  connectedCallback() {
+    this.setAttribute('role', 'slider');
+    this.setAttribute('aria-label', this.getAttribute('label') || 'Joystick');
+    this.#size();
     this.addEventListener('pointerdown', this.#down);
     this.addEventListener('pointermove', this.#move);
     this.addEventListener('pointerup', this.#up);
