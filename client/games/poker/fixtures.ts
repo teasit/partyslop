@@ -1,5 +1,5 @@
-/** Sample TV screens for /preview.html?game=poker (see client/js/preview/fixture.ts). */
-import type { Fixtures, PreviewCtx } from '/js/preview/fixture.js';
+/** Sample TV and phone screens for /preview.html?game=poker (see client/js/preview/fixture.ts). */
+import type { Fixtures, PhoneFixtures, PreviewCtx } from '/js/preview/fixture.js';
 import type { PokerHostView, PokerTypes, SeatView } from '/shared/games/poker.js';
 
 type Table = Extract<PokerHostView, { screen: 'table' }>;
@@ -218,4 +218,110 @@ export const fixtures: Fixtures<PokerTypes> = {
     },
     events: (ctx) => [{ e: 'busted', pid: ctx.players[2].id }],
   },
+};
+
+/** What every phone of the hand shows. */
+const hand = {
+  hand: 3,
+  chips: 900,
+  bet: 100,
+  pot: 450,
+  question: QUESTION.text,
+  unit: QUESTION.unit,
+  hints: HINTS.slice(0, 1),
+  guess: 15,
+  folded: false,
+  allIn: false,
+};
+
+const betView = (ctx: PreviewCtx, o: object = {}) => ({
+  screen: 'bet' as const,
+  key: 'h3',
+  ...hand,
+  myTurn: true,
+  turnPid: ctx.players[0].id,
+  endsAt: ctx.now + 12_000,
+  options: {
+    toCall: 200,
+    canCheck: false,
+    canRaise: true,
+    minTarget: 500,
+    maxTarget: 1000,
+    highest: 300,
+    bet: 100,
+    chips: 900,
+  },
+  bb: 100,
+  error: null,
+  seq: 's1',
+  ...o,
+});
+
+export const phone: PhoneFixtures<PokerTypes> = {
+  intro: { title: 'Intro', view: () => ({ screen: 'intro', key: 'intro', startChips: 1000 }) },
+  guess: {
+    title: 'Secret guess',
+    view: (ctx) => ({ screen: 'guess', key: 'h3', ...hand, guess: null, endsAt: ctx.now + 25_000 }),
+  },
+  guessSent: {
+    title: 'Guess sent',
+    view: (ctx) => ({ screen: 'guess', key: 'h3', ...hand, endsAt: ctx.now + 25_000 }),
+  },
+  bet: { title: 'My turn: call / raise', view: (ctx) => betView(ctx) },
+  check: {
+    title: 'My turn: check, an error',
+    view: (ctx) =>
+      betView(ctx, {
+        options: {
+          toCall: 0,
+          canCheck: true,
+          canRaise: false,
+          minTarget: 0,
+          maxTarget: 0,
+          highest: 100,
+          bet: 100,
+          chips: 900,
+        },
+        error: 'raise_too_small',
+      }),
+  },
+  waitFor: {
+    title: 'Waiting for another player',
+    view: (ctx) =>
+      betView(ctx, { myTurn: false, turnPid: ctx.players[1].id, endsAt: null, options: null }),
+  },
+  folded: {
+    title: 'Folded',
+    view: (ctx) => betView(ctx, { myTurn: false, folded: true, options: null }),
+  },
+  allIn: {
+    title: 'All-in',
+    view: (ctx) => betView(ctx, { myTurn: false, allIn: true, options: null }),
+  },
+  won: {
+    title: 'Result: won',
+    view: () => ({
+      screen: 'result',
+      key: 'r3',
+      ...hand,
+      answer: 20,
+      won: 450,
+      showdown: true,
+      chips: 1350,
+    }),
+  },
+  lost: {
+    title: 'Result: lost',
+    view: () => ({
+      screen: 'result',
+      key: 'r3',
+      ...hand,
+      answer: 20,
+      won: 0,
+      showdown: true,
+      guess: null,
+    }),
+  },
+  out: { title: 'Out of chips', view: () => ({ screen: 'out', key: 'out', outHand: 3 }) },
+  watch: { title: 'Watching', view: () => ({ screen: 'watch', key: 'w' }) },
 };
