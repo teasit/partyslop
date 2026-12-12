@@ -1,5 +1,5 @@
-/** Sample TV screens for /preview.html?game=rap (see client/js/preview/fixture.ts). */
-import type { Fixtures, PreviewCtx } from '/js/preview/fixture.js';
+/** Sample TV and phone screens for /preview.html?game=rap (see client/js/preview/fixture.ts). */
+import type { Fixtures, PhoneFixtures, PreviewCtx } from '/js/preview/fixture.js';
 import { BAR_MS, type Bar, type RapHostView, type RapTypes } from '/shared/games/rap.js';
 
 type Battle = Extract<RapHostView, { screen: 'battle' }>;
@@ -222,5 +222,116 @@ export const fixtures: Fixtures<RapTypes> = {
     players: 5,
     min: 3,
     view: (ctx) => result(ctx, 3, false),
+  },
+};
+
+const phoneBattle = (ctx: PreviewCtx, active: string | null, canReact: boolean) => ({
+  screen: 'battle' as const,
+  key: 'b1',
+  round: 1,
+  rounds: 2,
+  topic: TOPIC,
+  rappers: ctx.players.slice(0, 2).map((p) => p.id),
+  active,
+  canReact,
+});
+
+export const phone: PhoneFixtures<RapTypes> = {
+  intro: {
+    title: 'Intro',
+    view: () => ({
+      screen: 'intro',
+      key: 'intro',
+      rounds: 2,
+      points: { vote: 100, win: 250, sweep: 500, rhyme: 50 },
+      voice: true,
+      words: 'opponent',
+    }),
+  },
+  words: {
+    title: 'A word for the opponent (gendered line)',
+    view: (ctx) => ({
+      screen: 'words',
+      key: 'w1',
+      round: 1,
+      rounds: 2,
+      endsAt: ctx.now + 40_000,
+      topic: 'Battle auf der Hochzeit',
+      opponent: ctx.players[1].id,
+      current: {
+        i: 0,
+        question: 'Etwas auf einer Hochzeit',
+        examples: ['die Torte', 'der Brautstrauß', 'der Ring'],
+        pre: 'Ich fang heut alles, sogar {den|die|das|die} ',
+        post: '',
+        gendered: true,
+        target: ctx.players[1].id,
+      },
+      count: 2,
+      answered: 0,
+      max: 24,
+    }),
+  },
+  write: {
+    title: 'A punchline for a bar',
+    view: (ctx) => ({
+      screen: 'write',
+      key: 'b1',
+      round: 1,
+      rounds: 2,
+      endsAt: ctx.now + 60_000,
+      topic: TOPIC,
+      current: {
+        i: 1,
+        pre: 'Und du stehst da rum wie eine kaputte ',
+        word: 'Feile',
+        post: '',
+        wordBy: ctx.players[1].id,
+      },
+      count: 2,
+      answered: 1,
+      max: 60,
+    }),
+  },
+  prep: { title: 'Mic check', view: () => ({ screen: 'prep', key: 'p1', round: 1, rounds: 2 }) },
+  upNext: { title: 'Battle: up next', me: 3, view: (ctx) => phoneBattle(ctx, null, false) },
+  react: {
+    title: 'Battle: react with fire / tomatoes',
+    me: 3,
+    view: (ctx) => phoneBattle(ctx, ctx.players[0].id, true),
+  },
+  myTurn: {
+    title: 'Battle: my verse',
+    me: 0,
+    view: (ctx) => phoneBattle(ctx, ctx.players[0].id, false),
+  },
+  vote: {
+    title: 'Voting',
+    me: 3,
+    view: (ctx) => ({
+      screen: 'vote',
+      key: 'v1',
+      round: 1,
+      rounds: 2,
+      battle: 1,
+      battles: 2,
+      topic: TOPIC,
+      endsAt: ctx.now + 20_000,
+      options: ctx.players
+        .slice(0, 2)
+        .map((p, id) => ({ id, pid: p.id, bars: bars(ctx, id, 2), censored: false })),
+      mine: -1,
+      canVote: true,
+      vote: null,
+    }),
+  },
+  result: {
+    title: 'Result: MIC DROP',
+    me: 0,
+    view: (ctx) => ({ ...result(ctx, 2, true), mine: 600 }),
+  },
+  scores: {
+    title: 'Standings',
+    view: () => ({ screen: 'scores', key: 's1', score: 1400, rank: 1, players: 4 }),
   },
 };
