@@ -179,22 +179,28 @@ server/            Node.js server (no framework): HTTP, WebSockets (ws), JSON st
   botbrain.ts      bot players (scripts/bots.ts, demo mode): every game brings its own (GameDef.bot)
   discord/         optional Discord bot, see docs/discord-bot.md
   moderator/       optional AI moderator, see docs/ai-moderator.md
-  games/base.ts    base class for round based games (timers, scores)
-  games/<id>/      server side of each game (+ i18n/<lang>.json)
+  web.ts           delivery of the pages and bundles: import map, compression, caching
+  kit/             shared mechanics: timing.ts (fair timing for remote players), loop.ts
+                   (realtime simulation), history.ts (lag compensation)
+  games/base.ts    base class for round based games (timers, scores, waitFor)
+  games/<id>/      server side of each game (+ bot.ts, i18n/<lang>.json)
 shared/            code and types for server and browser
   protocol.ts      every websocket message, view and profile (types only)
   games/<id>.ts    the views, events and messages of each game (+ small rule helpers the phone shares)
   items.ts         shop items and avatar constants
+  itemfiles.ts     own items as files (the JSON next to a PNG), built-in art → RGBA
   draw-core.ts     drawing operations (Kritzeln)
 client/            browser code (bundled to dist/web/assets; imports use the URLs /js/…, /games/…)
   js/common/       pixel renderer (avatars, crown, emoji), chiptune engine, websocket, i18n,
                    ui.ts (screens, timers, intros, standings), api.ts (what game screens get),
+                   clock.ts (server clock sync), ticks.ts (smooth realtime ticks),
                    drawing pad, cards (hands, piles, touch drag & drop), text input, settings form
+  js/ui/           Preact screens and shared components (TSX) for game screens
   js/host/         host screen: lobby, podium, stats
   js/player/       start page (HOST / JOIN, host login), phone app: auth, profiles, selfies (common/sticker-editor.ts), emote bar
   js/admin/        admin page: lobbies, Discord bot, profiles, version
   js/preview/      TV preview (/preview.html): game screens from fixtures, fake players
-  games/<id>/      host.ts + player.ts of each game (+ fixtures.ts: sample TV screens)
+  games/<id>/      host.ts + player.ts of each game (or .tsx; + fixtures.ts: sample TV screens)
 public/            static files: HTML, CSS (incl. games/<id>/*.css), images
 types/             declarations for the untyped bits of packages (qrcode)
 content/<lang>/    built-in content per language: questions/, songs/, figures/ and one folder per game
@@ -202,7 +208,9 @@ mounts/            examples of every share (also the local defaults, see above)
 i18n/              core translations
 test/              node:test unit + e2e tests
 scripts/           bots.ts (simulated players), dev.ts (npm run dev), shoot.ts/.sh (TV screenshots),
-                   check-content.ts (content checks), avatars.ts (contact sheet of avatars wearing items)
+                   check-content.ts (content checks), avatars.ts (contact sheet of avatars wearing items),
+                   build-web.ts (bundles), test.ts + test-impact.ts (test runner, docs/dev/testing.md),
+                   export-items.ts (built-in items as PNG + JSON templates)
 docs/              this documentation
 ```
 
