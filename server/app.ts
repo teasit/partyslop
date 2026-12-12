@@ -1,6 +1,5 @@
 import { serveKaraokeAudio } from './games/karaoke/library.ts';
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import QRCode from 'qrcode';
 import {
   sendJson,
   readJson,
@@ -16,6 +15,7 @@ import { isFaceEmotion, glassesYOf } from '../shared/items.ts';
 import type { Deps } from './types.ts';
 import { arcadeBest, arcadeGame, recordArcade } from './arcade.ts';
 import { WebApp } from './web.ts';
+import { qrSvg } from './qr.ts';
 
 /** The pages, the bundled code and public/ – compressed and cached (see server/web.ts). */
 export const web = new WebApp();
@@ -87,12 +87,7 @@ export function createApp(role: 'player' | 'host', deps: Deps) {
         }
         if (p === '/api/host/qr.svg') {
           const target = String(url.searchParams.get('url') || '').slice(0, 500);
-          const svg = await QRCode.toString(target, {
-            type: 'svg',
-            margin: 1,
-            errorCorrectionLevel: 'M',
-            color: { dark: '#140c1c', light: '#ffffff' },
-          });
+          const svg = qrSvg(target);
           res.writeHead(200, { 'Content-Type': 'image/svg+xml', 'Cache-Control': 'no-store' });
           res.end(svg);
           return;

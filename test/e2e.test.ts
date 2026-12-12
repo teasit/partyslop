@@ -139,6 +139,7 @@ test('static files & i18n are served', async () => {
     { cookie },
   );
   assert.match(qr.text, /<svg/);
+  assert.match(qr.text, /fill="#3ee0d0"/, 'the TV (its screen) sits in the middle');
 });
 
 test('full game flow', { timeout: 60_000 }, async () => {

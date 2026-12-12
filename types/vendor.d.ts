@@ -3,13 +3,17 @@
  */
 declare module 'qrcode' {
   interface QRCodeOptions {
-    type?: 'svg' | 'utf8' | 'terminal';
-    margin?: number;
     errorCorrectionLevel?: 'L' | 'M' | 'Q' | 'H';
-    color?: { dark?: string; light?: string };
+    /** 1–40; the smallest that fits when left out, an error when too small. */
+    version?: number;
+  }
+  /** The symbol: `size`×`size` modules row by row, 1 = dark. */
+  interface QRCodeSymbol {
+    version: number;
+    modules: { size: number; data: Uint8Array };
   }
   const QRCode: {
-    toString(text: string, options?: QRCodeOptions): Promise<string>;
+    create(text: string, options?: QRCodeOptions): QRCodeSymbol;
   };
   export default QRCode;
 }
