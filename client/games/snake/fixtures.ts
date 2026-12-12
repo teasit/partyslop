@@ -111,7 +111,23 @@ function tick(ctx: PreviewCtx, deadEvery = 0): SnakeHostEvent {
 export const fixtures: Fixtures<SnakeTypes> = {
   intro: {
     title: 'Intro',
-    view: (ctx) => ({ screen: 'intro', key: 'intro', endsAt: ctx.now + 12_000, rounds: 3 }),
+    view: (ctx) => ({
+      screen: 'intro',
+      key: 'intro',
+      endsAt: ctx.now + 12_000,
+      rounds: 3,
+      passthrough: true,
+    }),
+  },
+  introSelf: {
+    title: 'Intro (own body is deadly)',
+    view: (ctx) => ({
+      screen: 'intro',
+      key: 'intro',
+      endsAt: ctx.now + 12_000,
+      rounds: 3,
+      passthrough: false,
+    }),
   },
   countdown: {
     title: 'Countdown before a round',
@@ -137,6 +153,19 @@ export const fixtures: Fixtures<SnakeTypes> = {
               mass: 180,
               x: 0,
               y: 0,
+            },
+          ]
+        : []),
+      ...(ctx.players.length > 2
+        ? [
+            {
+              e: 'out' as const,
+              pid: ctx.players[2].id,
+              by: null,
+              how: 'self' as const,
+              mass: 90,
+              x: 120,
+              y: -60,
             },
           ]
         : []),
@@ -210,6 +239,14 @@ export const phone: PhoneFixtures<SnakeTypes> = {
     events: (ctx) => [
       phoneTick(false),
       { e: 'out', by: ctx.players[1].id, how: 'snake', mass: 260, backAt: ctx.now + 3000 },
+    ],
+  },
+  outSelf: {
+    title: 'Bit itself (passthrough off)',
+    view: (ctx) => pad(ctx),
+    events: (ctx) => [
+      phoneTick(false),
+      { e: 'out', by: null, how: 'self', mass: 140, backAt: ctx.now + 3000 },
     ],
   },
   kill: {

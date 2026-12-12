@@ -13,6 +13,7 @@ import {
   SPAWN_SAFE_MS,
   START_MASS,
   TICK_MS,
+  widthOf,
   type PhoneTick,
 } from '../shared/games/snake.ts';
 import { World, trim, type WorldEvent } from '../server/games/snake/world.ts';
@@ -56,6 +57,19 @@ function run(w: World, t0: number, ms: number): { now: number; ev: WorldEvent[] 
   const ev: WorldEvent[] = [];
   let now = t0;
   for (let t = 0; t < ms; t += TICK_MS) {
+    now += TICK_MS;
+    ev.push(...w.step(DT, now));
+  }
+  return { now, ev };
+}
+
+/** Like run(), with the stick at full lock to the right: the snake goes round its tightest circle. */
+function circle(w: World, t0: number, ms: number): { now: number; ev: WorldEvent[] } {
+  const s = w.snakes[0];
+  const ev: WorldEvent[] = [];
+  let now = t0;
+  for (let t = 0; t < ms; t += TICK_MS) {
+    s.want = s.angle + Math.PI / 2;
     now += TICK_MS;
     ev.push(...w.step(DT, now));
   }
@@ -175,6 +189,62 @@ test('snake: the wall', () => {
   assert.ok(out && out.e === 'out' && out.how === 'wall' && out.by === null);
 });
 
+test('snake: own body – passed through by default, a crash with passthrough off', () => {
+  // mass 100: longer than its tightest circle, so going round it meets its own body
+  const w = world([[0, 0, 0]], 100);
+  assert.equal(w.passthrough, true);
+  assert.ok(!circle(w, 0, 4000).ev.some((e) => e.e === 'out'), 'round and round, no crash');
+
+  const v = world([[0, 0, 0]], 100);
+  v.passthrough = false;
+  const { ev } = circle(v, 0, 4000);
+  const outs = ev.filter((e) => e.e === 'out');
+  assert.equal(outs.length, 1);
+  const out = outs[0];
+  assert.ok(out.e === 'out');
+  assert.equal(out.pid, 'p0');
+  assert.equal(out.how, 'self');
+  assert.equal(out.by, null, 'nobody gets the kill');
+  const s = v.snakes[0];
+  assert.ok(!s.alive);
+  assert.equal(s.deaths, 1);
+  assert.equal(s.kills, 0);
+  assert.ok(
+    [...v.food.values()].some((f) => f.c === FOOD_SNAKE0),
+    'falls apart into food like any crash',
+  );
+});
+
+test('snake: passthrough off – a U-turn is safe, so is a small snake going round', () => {
+  for (const mass of [100, 700]) {
+    const w = world([[0, 0, 0]], mass);
+    w.passthrough = false;
+    w.pad('p0', -1, 0, false); // straight back: the tightest turn, then along its own body
+    const { ev } = run(w, 0, 2500);
+    assert.ok(!ev.some((e) => e.e === 'out'), `U-turn at mass ${mass}`);
+    assert.ok(Math.abs(Math.abs(w.snakes[0].angle) - Math.PI) < 0.05, 'turned around');
+  }
+  // a fresh snake is shorter than its tightest circle
+  const v = world([[0, 0, 0]]);
+  v.passthrough = false;
+  assert.ok(!circle(v, 0, 5000).ev.some((e) => e.e === 'out'), 'fresh snake circles');
+  // still safe right after spawning
+  const u = world([[0, 0, 0]], 100);
+  u.passthrough = false;
+  u.snakes[0].safeUntil = 1e9;
+  assert.ok(!circle(u, 0, 4000).ev.some((e) => e.e === 'out'), 'blinking: no crash');
+});
+
+test('snake: with passthrough off the phone tick shows its own body (not the neck)', () => {
+  const w = world([[0, 0, 0]], 100);
+  assert.deepEqual(w.phoneTick('p0', 1).near, [], 'harmless: not shown');
+  w.passthrough = false;
+  const near = w.phoneTick('p0', 1).near;
+  assert.ok(near.length >= 3 * 20, `its body (${near.length / 3} points)`);
+  for (let i = 0; i < near.length; i += 3)
+    assert.ok(-near[i] > 2 * widthOf(100) - 1, `past the neck (${near[i]})`);
+});
+
 test('snake: boost – faster, costs mass, drops food, not below BOOST_MIN', () => {
   const w = world([[-200, 0, 0]], 40);
   const s = w.snakes[0];
@@ -250,7 +320,8 @@ describe('snake over the network', () => {
       gameId: 'snake',
       settings: { rounds: 1, roundTime: 60, food: 'normal' },
     });
-    await host.game('intro');
+    const intro = await host.game('intro');
+    assert.equal(intro.passthrough, true, 'passthrough by default');
     host.send({ t: 'next' });
     const play = await host.game('play');
     assert.equal(play.order.length, 2);

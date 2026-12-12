@@ -148,6 +148,8 @@ export interface SnakeSettings {
   /** seconds per round */
   roundTime: number;
   food: FoodAmount;
+  /** a head slides over its own body; off: running into yourself is a crash too */
+  passthrough: boolean;
 }
 
 export interface RoundResult {
@@ -168,6 +170,8 @@ export type SnakeHostView =
       key: string;
       endsAt: number;
       rounds: number;
+      /** the setting: off, the rules say that your own body is deadly too */
+      passthrough: boolean;
     }
   | {
       screen: 'play';
@@ -220,7 +224,8 @@ export type SnakePlayerView =
 
 export type SnakeMsg = PadMsg;
 
-export type OutHow = 'snake' | 'wall' | 'head';
+/** into another body, the wall, head to head, or (passthrough off) into its own body */
+export type OutHow = 'snake' | 'wall' | 'head' | 'self';
 
 export type SnakeHostEvent =
   | ({ e: 'tick' } & SnakeTick)

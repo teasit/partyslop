@@ -6,6 +6,7 @@
     "rounds": "Rounds",
     "roundTime": "Round time",
     "food": "Food",
+    "passthrough": "Snakes pass through their own body",
     "how": "Hold your phone sideways: the stick on the left steers your snake, hold ⚡ on the right to boost (costs length). Watch the TV!"
   },
   "food": {
@@ -17,6 +18,7 @@
     "rule1": "Stick = steer, hold ⚡ = boost (costs a bit of length).",
     "rule2": "Eat the glowing orbs and grow longer.",
     "rule3": "Head into another snake or the wall: you turn into food and start small again.",
+    "rule3self": "Head into another snake, your own body or the wall: you turn into food and start small again.",
     "rule4": "At the end of the round the longest snake wins – every kill scores extra.",
     "mode": "{rounds} rounds"
   },
@@ -25,7 +27,8 @@
     "go": "GO!",
     "longest": "Longest",
     "wall": "hit the wall",
-    "crashed": "crashed"
+    "crashed": "crashed",
+    "self": "bit itself"
   },
   "break": {
     "title": "After round {n}",
@@ -45,6 +48,7 @@
     "out": "Crashed!",
     "outBy": "You ran into {name}!",
     "outWall": "Into the wall!",
+    "outSelf": "You bit yourself!",
     "kill": "✖ {name} ran into you!",
     "place": "Place {n}",
     "pts": "+{n} points",

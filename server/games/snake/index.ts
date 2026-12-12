@@ -60,6 +60,7 @@ class Snake extends RoundGame<SnakeTypes, SnakeSettings> {
       key: 'intro',
       endsAt: Date.now() + INTRO_MS,
       rounds: this.s.rounds,
+      passthrough: this.s.passthrough,
     });
     this.ctx.allPlayers(() => ({ screen: 'intro', key: 'intro' }));
     this.after(INTRO_MS, () => this.startRound());
@@ -75,6 +76,7 @@ class Snake extends RoundGame<SnakeTypes, SnakeSettings> {
       pids,
       food: this.s.food,
       seed: Math.floor(Math.random() * 2 ** 31),
+      passthrough: this.s.passthrough,
     });
     this.offlineSince.clear();
     this.tickN = 0;
@@ -85,7 +87,9 @@ class Snake extends RoundGame<SnakeTypes, SnakeSettings> {
       kind: 'round',
       weight: 0.25,
       stale: () => Date.now() > this.goAt + 2000,
-      what: `Runde ${this.round} von ${this.s.rounds} beginnt: ${pids.length} Schlangen in der Grube.`,
+      what:
+        `Runde ${this.round} von ${this.s.rounds} beginnt: ${pids.length} Schlangen in der Grube.` +
+        (this.s.passthrough ? '' : ' Wer in den eigenen Körper fährt, crasht diesmal auch.'),
     });
   }
 
@@ -341,13 +345,14 @@ const snake: GameDef<SnakeSettings, SnakeTypes> = {
           label: t(`snake.food.${v}`),
         })),
       },
+      { key: 'passthrough', type: 'bool', default: true },
       { key: 'how', type: 'info', icon: '📱', text: t('snake.settings.how') },
     ];
   },
 
   create(ctx, settings) {
     const food = ['few', 'normal', 'lots'].includes(settings.food) ? settings.food : 'normal';
-    return new Snake(ctx, { ...settings, food });
+    return new Snake(ctx, { ...settings, food, passthrough: settings.passthrough !== false });
   },
 };
 export default snake;

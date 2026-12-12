@@ -122,7 +122,13 @@ function Play({ data: d, api }: Props<'play'>) {
       say(
         e.by
           ? t('snake.player.outBy', { name: api.player(e.by).name })
-          : t(e.how === 'wall' ? 'snake.player.outWall' : 'snake.player.out'),
+          : t(
+              e.how === 'wall'
+                ? 'snake.player.outWall'
+                : e.how === 'self'
+                  ? 'snake.player.outSelf'
+                  : 'snake.player.out',
+            ),
         'bad',
       );
     } else if (e.e === 'kill') {

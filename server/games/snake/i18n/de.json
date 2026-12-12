@@ -6,6 +6,7 @@
     "rounds": "Runden",
     "roundTime": "Rundenzeit",
     "food": "Futter",
+    "passthrough": "Schlangen gleiten durch den eigenen Körper",
     "how": "Handy quer halten: Der Stick links lenkt deine Schlange, ⚡ rechts gedrückt halten gibt Gas (kostet Länge). Schau auf den Fernseher!"
   },
   "food": {
@@ -17,6 +18,7 @@
     "rule1": "Stick = lenken, ⚡ gedrückt halten = Turbo (kostet etwas Länge).",
     "rule2": "Friss die leuchtenden Kugeln und werde länger.",
     "rule3": "Kopf in eine andere Schlange oder in die Wand: Du zerfällst zu Futter und startest klein neu.",
+    "rule3self": "Kopf in eine andere Schlange, in deinen eigenen Körper oder in die Wand: Du zerfällst zu Futter und startest klein neu.",
     "rule4": "Am Ende der Runde gewinnt die längste Schlange – jeder Abschuss gibt Extrapunkte.",
     "mode": "{rounds} Runden"
   },
@@ -25,7 +27,8 @@
     "go": "LOS!",
     "longest": "Die Längsten",
     "wall": "ist gegen die Wand geknallt",
-    "crashed": "ist gecrasht"
+    "crashed": "ist gecrasht",
+    "self": "hat sich selbst gebissen"
   },
   "break": {
     "title": "Nach Runde {n}",
@@ -45,6 +48,7 @@
     "out": "Gecrasht!",
     "outBy": "In {name} gekracht!",
     "outWall": "Gegen die Wand!",
+    "outSelf": "Selbst gebissen!",
     "kill": "✖ {name} ist in dich gekracht!",
     "place": "Platz {n}",
     "pts": "+{n} Punkte",

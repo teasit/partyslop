@@ -4,7 +4,9 @@
  *
  * A body is the path the head took: every step the new head position goes in front, and the tail
  * is cut off where the path gets longer than the snake (lengthOf(mass)). A head that touches any
- * point of another body crashes; the dead snake turns into a trail of food along its body.
+ * point of another body crashes; the dead snake turns into a trail of food along its body. Its own
+ * body is harmless – unless `passthrough` is off: then a head that touches its own body past the
+ * neck crashes too.
  */
 import {
   arenaRadius,
@@ -45,6 +47,14 @@ const DROP_EVERY = 0.25;
 const CORPSE_SHARE = 0.75;
 /** natural food that spawns per step at most */
 const SPAWN_PER_STEP = 10;
+/** a head crashes into a body closer than this share of their half widths added up */
+const HIT = 0.82;
+/**
+ * The neck: this many widths of the body behind the head never count as running into yourself.
+ * Even the tightest turn (a U-turn at full lock) keeps the head further away from everything past
+ * it, so only a real loop into your own body crashes.
+ */
+const NECK = 2;
 
 export interface Snake {
   pid: string;
@@ -92,6 +102,8 @@ export interface WorldOpts {
   size?: number;
   food: FoodAmount;
   seed: number;
+  /** heads slide over their own body (default); false: that is a crash too */
+  passthrough?: boolean;
 }
 
 export class World {
@@ -107,9 +119,11 @@ export class World {
   /** food changes since the last tick() */
   added: FoodRow[] = [];
   removed: number[] = [];
+  passthrough: boolean;
 
-  constructor({ pids, size, food, seed }: WorldOpts) {
+  constructor({ pids, size, food, seed, passthrough = true }: WorldOpts) {
     const n = size ?? pids.length;
+    this.passthrough = passthrough;
     this.r = arenaRadius(n);
     this.target = foodTarget(food, n);
     this.rnd = rng(seed);
@@ -380,7 +394,7 @@ export class World {
       for (const o of this.snakes) {
         if (o === s || !o.alive || now < o.safeUntil) continue;
         const or = widthOf(o.mass) / 2;
-        const reach = (hr + or) * 0.82;
+        const reach = (hr + or) * HIT;
         // quick reject: the body's bounding circle is roughly its length around the head
         if (Math.hypot(o.pts[0] - hx, o.pts[1] - hy) > lengthOf(o.mass) + reach + 20) continue;
         let hit = -1;
@@ -396,6 +410,8 @@ export class World {
         dead.set(s, { by: o, how: hit === 0 ? 'head' : 'snake' });
         break;
       }
+      if (!this.passthrough && !dead.has(s) && this.bitesItself(s))
+        dead.set(s, { by: null, how: 'self' });
     }
     for (const [s, { by, how }] of dead) {
       this.kill(s, by, how, ev);
@@ -404,6 +420,21 @@ export class World {
     // new natural food
     for (let k = 0; k < SPAWN_PER_STEP && this.natural < this.target; k++) this.spawnFood();
     return ev;
+  }
+
+  /** The head touches its own body past the neck (only counts with `passthrough` off). */
+  bitesItself(s: Snake): boolean {
+    const pts = s.pts;
+    const hx = pts[0],
+      hy = pts[1];
+    const w = widthOf(s.mass);
+    const reach = w * HIT;
+    for (let i = along(pts, w * NECK); i < pts.length; i += 2) {
+      const dx = pts[i] - hx,
+        dy = pts[i + 1] - hy;
+      if (dx * dx + dy * dy < reach * reach) return true;
+    }
+    return false;
   }
 
   // ------------------------------------------------------------------ the wire
@@ -457,7 +488,10 @@ export class World {
     return out;
   }
 
-  /** A phone's tick: its own head, the bodies and food around it. */
+  /**
+   * A phone's tick: its own head, the bodies and food around it – with `passthrough` off its own
+   * body (past the neck) too, so a bot steers clear of it.
+   */
   phoneTick(pid: string, rank: number): PhoneTick {
     const s = this.byPid.get(pid);
     const t: PhoneTick = {
@@ -480,6 +514,16 @@ export class World {
           y = o.pts[i + 1];
         if (Math.abs(x - hx) < NEAR && Math.abs(y - hy) < NEAR)
           t.near.push(Math.round(x), Math.round(y), or);
+      }
+    }
+    if (!this.passthrough) {
+      const w = widthOf(s.mass);
+      const sr = Math.round(w / 2);
+      for (let i = along(s.pts, w * NECK); i < s.pts.length && t.near.length < 3 * 160; i += 4) {
+        const x = s.pts[i],
+          y = s.pts[i + 1];
+        if (Math.abs(x - hx) < NEAR && Math.abs(y - hy) < NEAR)
+          t.near.push(Math.round(x), Math.round(y), sr);
       }
     }
     const food = this.foodNear(hx, hy, NEAR)
@@ -507,6 +551,16 @@ export function trim(pts: number[], len: number) {
     }
     acc += seg;
   }
+}
+
+/** The index (into [x, y, …], head first) of the first point more than `len` along the path. */
+export function along(pts: number[], len: number): number {
+  let acc = 0;
+  for (let i = 2; i < pts.length; i += 2) {
+    acc += Math.hypot(pts[i] - pts[i - 2], pts[i + 1] - pts[i - 1]);
+    if (acc > len) return i;
+  }
+  return pts.length;
 }
 
 /** a body for the wire: rounded, every second point (the TV draws a smooth line through them) */

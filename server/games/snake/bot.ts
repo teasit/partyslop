@@ -1,8 +1,9 @@
 /**
  * The bot of Schlangengrube (demo mode, lobby bots, scripts/bots.ts). It only knows what a phone
- * gets (the phone tick: its head, the bodies and food around it, the arena radius) and steers ten
- * times a second: of 24 directions it takes the one with the best food ahead and no body or wall in
- * the way, and boosts now and then when the way is clear.
+ * gets (the phone tick: its head, the bodies and food around it – its own body too when that is
+ * deadly – and the arena radius) and steers ten times a second: of 24 directions it takes the one
+ * with the best food ahead and no body or wall in the way, and boosts now and then when the way is
+ * clear.
  */
 import type { BotKit, GameBot } from '../../types.ts';
 import {
