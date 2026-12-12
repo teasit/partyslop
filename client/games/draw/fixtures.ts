@@ -1,6 +1,6 @@
 /** Sample TV and phone screens for /preview.html?game=draw (see client/js/preview/fixture.js). */
 import type { Fixtures, PhoneFixtures, PreviewCtx } from '/js/preview/fixture.js';
-import type { DrawTypes, FeedEntry, TurnBase } from '/shared/games/draw.js';
+import type { DrawTypes, ExtraPhase, FeedEntry, TurnBase } from '/shared/games/draw.js';
 import type { PaintOp } from '/shared/draw-core.js';
 
 /** A little house in the sun (192×144 pixels, colours from PALETTE). */
@@ -15,15 +15,21 @@ const house: PaintOp[] = [
 ];
 const word = 'Haus am See';
 const mask = [...word].map((c, i) => (c === ' ' ? ' ' : i === 0 || i === 5 ? c : null));
-const turn = (ctx: PreviewCtx, phase: 'choose' | 'draw'): TurnBase => ({
+const turn = (
+  ctx: PreviewCtx,
+  phase: 'choose' | 'draw',
+  extra: ExtraPhase | null = null,
+): TurnBase => ({
   key: 't4',
   phase,
   round: 2,
   rounds: 3,
   drawer: ctx.players[0].id,
-  endsAt: ctx.now + (phase === 'choose' ? 15_000 : 55_000),
+  endsAt:
+    ctx.now + (phase === 'choose' ? 15_000 : extra === 'offer' ? 5_000 : extra ? 10_000 : 55_000),
   mask: phase === 'choose' ? null : mask,
   feed: feed(ctx),
+  extra,
 });
 const feed = (ctx: PreviewCtx): FeedEntry[] => [
   { pid: ctx.players[1].id, text: 'Hütte' },
@@ -64,6 +70,17 @@ export const fixtures: Fixtures<DrawTypes> = {
       screen: 'turn',
       scores: scores(ctx),
       guessed: [ctx.players[1].id],
+      players: ctx.players.map((p) => p.id),
+    }),
+    events: () => [{ e: 'sync', ops: house }],
+  },
+  paintOn: {
+    title: 'Everybody guessed: "Let me Paint!" taken',
+    view: (ctx) => ({
+      ...turn(ctx, 'draw', 'paint'),
+      screen: 'turn',
+      scores: scores(ctx),
+      guessed: ctx.players.slice(1).map((p) => p.id),
       players: ctx.players.map((p) => p.id),
     }),
     events: () => [{ e: 'sync', ops: house }],
@@ -132,6 +149,30 @@ export const phone: PhoneFixtures<DrawTypes> = {
       choices: null,
       word,
       guessedCount: 1,
+    }),
+  },
+  offer: {
+    title: 'Drawer: everybody guessed, "Let me Paint!"',
+    me: 0,
+    view: (ctx) => ({
+      ...turn(ctx, 'draw', 'offer'),
+      screen: 'turn',
+      role: 'drawer',
+      choices: null,
+      word,
+      guessedCount: ctx.players.length - 1,
+    }),
+  },
+  paintOn: {
+    title: 'Drawer: painting on in the extra time',
+    me: 0,
+    view: (ctx) => ({
+      ...turn(ctx, 'draw', 'paint'),
+      screen: 'turn',
+      role: 'drawer',
+      choices: null,
+      word,
+      guessedCount: ctx.players.length - 1,
     }),
   },
   guess: {

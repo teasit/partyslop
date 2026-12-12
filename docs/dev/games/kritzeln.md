@@ -26,6 +26,7 @@ picture is never part of a view. All screens render the same ops with `draw-core
 
 ```
 intro → turn: choose word (15 s) → draw (drawTime) ─(time up / all guessed)→ end (7 s) → next drawer …
+                                          └─ all guessed, extraTime > 0: offer (5 s) ─("Let me Paint!")→ paint (extraTime) → end
 ```
 
 - `nextTurn()` rotates the drawer; every player draws once per round. `choices` fresh words are
@@ -36,6 +37,10 @@ intro → turn: choose word (15 s) → draw (drawTime) ─(time up / all guessed
 - `onGuess`: correct guesses (`sameAnswer` with the alternatives) score and are hidden in the feed;
   near misses return "knapp daneben!" to the guesser only. The audience guesses along without
   points (`onAudience`).
+- `checkDone()`: everybody guessed → with `extraTime` (select `'0'`/`'10'`/`'30'`/`'60'`, default
+  10 s) the turn stays in `draw` with `extra: 'offer'` for 5 s; the drawer's `{ a: 'paintOn' }`
+  (`paintOn()`) switches to `extra: 'paint'` and moves `endsAt` by the extra time. Hints and the
+  moderator's looks stop. Guess points use the drawing time (`total`), never the moved `endsAt`.
 - `save(pid)`: VIPs can save the finished picture (`server/drawings.ts`, 768×576 PNG).
 
 ## Rules in code

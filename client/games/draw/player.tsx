@@ -92,18 +92,22 @@ function Pad({ api }: { api: Api }) {
 function DrawerTurn({ x, api }: { x: DrawerTurn; api: Api }) {
   const { t, vibrate } = api;
   const choose = x.phase === 'choose';
-  // 📳 buzz when it's your turn to draw (choosing the word) and again shortly before the time is up
+  // 📳 buzz when it's your turn to draw (choosing the word), when "Let me Paint!" shows up and
+  // shortly before the time is up
   useEffect(() => {
     api.attention(
       choose
         ? { key: `${x.key}:choose`, endsAt: x.endsAt, turn: true }
-        : { key: `${x.key}:draw`, endsAt: x.endsAt },
+        : x.extra === 'offer'
+          ? { key: `${x.key}:offer`, endsAt: x.endsAt, turn: true }
+          : { key: `${x.key}:${x.extra || 'draw'}`, endsAt: x.endsAt },
     );
-  }, [choose, x.key, x.endsAt]);
+  }, [choose, x.extra, x.key, x.endsAt]);
   return (
     <div class="g-col drp">
       <div class="g-top">
         <span>{t('common.round', { n: x.round, total: x.rounds })}</span>
+        {x.extra === 'paint' && <span class="drp-extra">{t('draw.player.extra')}</span>}
       </div>
       <TimerBar endsAt={x.endsAt} />
       <div class="g-col">
@@ -131,7 +135,23 @@ function DrawerTurn({ x, api }: { x: DrawerTurn; api: Api }) {
               <span class="muted">{t('draw.player.yourWord')}</span>
               <div class="drp-word">{x.word || ''}</div>
             </div>
-            <Pad api={api} />
+            <div class="drp-pad">
+              <Pad api={api} />
+              {/* everybody guessed: a few seconds to ask for the extra time (over the picture,
+                  so it is in view on small phones and nothing moves under the finger) */}
+              {x.extra === 'offer' && (
+                <button
+                  class="btn yellow drp-paint pop-in"
+                  onClick={() => {
+                    vibrate(20);
+                    api.send({ a: 'paintOn' });
+                  }}
+                >
+                  <Emoji e="🎨" size={18} />
+                  {t('draw.player.letMePaint')}
+                </button>
+              )}
+            </div>
             <div class="muted">
               {x.guessedCount ? t('draw.player.guessedBy', { n: x.guessedCount }) : ''}
             </div>
@@ -185,7 +205,9 @@ function GuesserTurn({ x, api }: { x: WatcherTurn; api: Api }) {
       <div class="g-top">
         <span>{t('common.round', { n: x.round, total: x.rounds })}</span>
         <span>
-          {api.audience ? t('common.audience') : t('draw.drawing', { name: drawer.name })}
+          {api.audience
+            ? t('common.audience')
+            : t(x.extra === 'paint' ? 'draw.paintsOn' : 'draw.drawing', { name: drawer.name })}
         </span>
       </div>
       <TimerBar endsAt={x.endsAt} />

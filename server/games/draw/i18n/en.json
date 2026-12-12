@@ -6,7 +6,15 @@
     "drawTime": "Drawing time",
     "choices": "Words to choose from",
     "hints": "Letter hints",
+    "extraTime": "Keep drawing",
     "sets": "Word lists"
+  },
+  "extraTime": {
+    "0": "Off",
+    "10": "10 s",
+    "30": "30 s",
+    "60": "1 min",
+    "desc": "Once everyone guessed the word, the artist can press “Let me Paint!” and keep drawing for this long."
   },
   "intro": {
     "rule1": "Taking turns, one player draws a secret word on their phone – live on the TV.",
@@ -17,6 +25,8 @@
   },
   "choosing": "{name} is picking a word…",
   "drawing": "{name} is drawing",
+  "allGuessed": "Everyone got it!",
+  "paintsOn": "{name} keeps drawing",
   "guessedIt": "got it!",
   "audienceGuessed": "(audience) got it!",
   "wordWas": "The word was:",
@@ -35,7 +45,9 @@
     "solved": "Correct! +{n}",
     "isChoosing": "{name} is picking a word…",
     "turnEnd": "You got +{n}",
-    "audience": "Audience: guess along (no points)!"
+    "audience": "Audience: guess along (no points)!",
+    "letMePaint": "Let me Paint!",
+    "extra": "Extra time!"
   },
   "stats": {
     "played": "Doodle played",

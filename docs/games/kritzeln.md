@@ -13,6 +13,8 @@
 2. Everybody else types guesses. Letters of the word are revealed over time (_Buchstaben-Hinweise_,
    never all of them). A guess that is almost right shows "knapp daneben!" – only to the guesser.
 3. The turn ends when the time is up or everybody guessed it. Everyone draws once per round.
+4. Once everybody guessed it, the drawer has 5 seconds to press **Let me Paint!** and keep drawing
+   for the _Weitermalen_ time before the next player draws (_Aus_ switches it off).
 
 The audience guesses along without points.
 
@@ -32,6 +34,7 @@ The audience guesses along without points.
 | Zeit zum Malen      | 80 s    | 30–180 s               |
 | Wörter zur Auswahl  | 3       | 1–4                    |
 | Buchstaben-Hinweise | 2       | 0–5                    |
+| Weitermalen         | 10 s    | Aus, 10 s, 30 s, 1 min |
 | Wortlisten          | all     | built-in and own lists |
 
 The built-in _Ab 18_ sets are hidden in [SFW lobbies](../features.md#18-and-sfw-lobbies); mark own 18+ files with `@nsfw: ja`.

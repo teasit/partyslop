@@ -13,15 +13,17 @@ import {
 } from '../../content.ts';
 import type { GameDef, HostMsg } from '../../types.ts';
 import type { ContentReport } from '../../report.ts';
-import type {
-  DrawAudienceView,
-  DrawHostView,
-  DrawPlayerView,
-  DrawSettings,
-  DrawTypes,
-  FeedEntry,
-  TurnBase,
-  TurnEnd,
+import {
+  EXTRA_TIMES,
+  type DrawAudienceView,
+  type DrawHostView,
+  type DrawPlayerView,
+  type DrawSettings,
+  type DrawTypes,
+  type ExtraPhase,
+  type FeedEntry,
+  type TurnBase,
+  type TurnEnd,
 } from '../../../shared/games/draw.ts';
 import type { PaintOp } from '../../../shared/draw-core.ts';
 
@@ -43,6 +45,10 @@ const BUILTIN_DIR = builtinDir('kritzeln');
 const INTRO_MS = 12_000;
 const CHOOSE_MS = 15_000;
 const TURN_END_MS = 7_000;
+/** everybody guessed: the turn ends after this pause (no "Let me Paint!") */
+const ALL_GUESSED_MS = 1_200;
+/** everybody guessed: how long the drawer has to press "Let me Paint!" */
+const OFFER_MS = 5_000;
 const MAX_GUESS = 40;
 const MAX_FEED = 40;
 const OPS_PER_MSG = 40;
@@ -122,6 +128,8 @@ class Draw extends RoundGame<DrawTypes, DrawSettings> {
   order: number[] = [];
   shown = new Set<number>();
   hintTimers: (() => void)[] = [];
+  /** everybody guessed: "Let me Paint!" offered / taken */
+  extra: ExtraPhase | null = null;
   /** turn → saved file (VIP "save picture") */
   savedFile: Map<number, Promise<string>> | null = null;
 
@@ -167,6 +175,7 @@ class Draw extends RoundGame<DrawTypes, DrawSettings> {
     this.guessed = new Map();
     this.audGuessed = new Set();
     this.closeCount = new Map();
+    this.extra = null;
     this.endsAt = Date.now() + CHOOSE_MS;
     this.broadcast();
     this.after(CHOOSE_MS, () =>
@@ -285,6 +294,7 @@ class Draw extends RoundGame<DrawTypes, DrawSettings> {
       endsAt: this.endsAt,
       mask: this.phase === 'draw' ? this.mask() : null,
       feed: this.feed.slice(-12),
+      extra: this.phase === 'draw' ? this.extra : null,
     };
   }
 
@@ -339,6 +349,7 @@ class Draw extends RoundGame<DrawTypes, DrawSettings> {
       if (msg.a === 'choose') return this.choose(String(msg.key));
       if (msg.a === 'draw' && this.phase === 'draw' && Array.isArray(msg.ops))
         return this.onOps(msg.ops);
+      if (msg.a === 'paintOn') return this.paintOn();
       return undefined;
     }
     if (msg.a === 'guess') return this.onGuess(pid, msg.text, false);
@@ -404,8 +415,7 @@ class Draw extends RoundGame<DrawTypes, DrawSettings> {
       } else this.solve(pid);
       this.ctx.hostEvent({ e: 'solved', pid, audience });
       this.trimFeed();
-      this.broadcast();
-      this.checkDone();
+      if (!this.checkDone()) this.broadcast();
       return;
     }
     if ([w.word, ...w.alt].some((a) => closeAnswer(text, a))) {
@@ -430,7 +440,8 @@ class Draw extends RoundGame<DrawTypes, DrawSettings> {
     const order = this.guessed.size;
     // how long the guess took – on the phone, so a player far away is not slower
     const took = ctx.elapsed(pid, this.startedAt);
-    const left = this.endsAt - this.startedAt - took;
+    // the drawing time, not endsAt: that moves once everybody guessed ("Let me Paint!")
+    const left = this.total - took;
     const points = guessPoints(left, this.total, order);
     this.guessed.set(pid, { points, order, at: took });
     this.addScore(pid, points);
@@ -459,9 +470,41 @@ class Draw extends RoundGame<DrawTypes, DrawSettings> {
     return this.ctx.onlineParticipants().filter((p) => p !== this.drawer);
   }
 
-  checkDone() {
+  /**
+   * Everybody guessed: the turn ends – or, with an extra time set, the drawer gets a few seconds
+   * to press "Let me Paint!" (`paintOn`). True when it sent the new views.
+   */
+  checkDone(): boolean {
+    if (this.phase !== 'draw' || this.extra) return false;
     const open = this.guessers().filter((p) => !this.guessed.has(p));
-    if (!open.length && this.guessed.size) this.after(1_200, () => this.endTurn());
+    if (open.length || !this.guessed.size) return false;
+    if (!this.extraMs() || !this.ctx.isOnline(this.drawer)) {
+      this.after(ALL_GUESSED_MS, () => this.endTurn());
+      return false;
+    }
+    this.extra = 'offer';
+    // no more hints or looks at the picture: everybody knows the word
+    for (const c of this.hintTimers) c();
+    this.hintTimers = [];
+    this.endsAt = Date.now() + OFFER_MS;
+    this.broadcast();
+    this.after(OFFER_MS, () => this.endTurn());
+    return true;
+  }
+
+  /** the "Let me Paint!" time (0: off) */
+  extraMs(): number {
+    return (Number(this.s.extraTime) || 0) * 1000;
+  }
+
+  /** "Let me Paint!": the drawer paints on for the extra time, then the next one draws. */
+  paintOn() {
+    if (this.phase !== 'draw' || this.extra !== 'offer') return;
+    const ms = this.extraMs();
+    this.extra = 'paint';
+    this.endsAt = Date.now() + ms;
+    this.broadcast();
+    this.after(ms, () => this.endTurn());
   }
 
   // ---------------------------------------------------------------- turn end
@@ -602,13 +645,23 @@ const draw: GameDef<DrawSettings, DrawTypes> = {
   ],
   stats: ['guessed', 'drawn'],
 
-  async settingsSchema({ config }) {
+  async settingsSchema({ config, i18n }) {
     const sets = loadWordSets(config.wordsDir);
     return [
       { key: 'rounds', type: 'number', min: 1, max: 6, step: 1, default: 2 },
       { key: 'drawTime', type: 'number', min: 30, max: 180, step: 10, default: 80, unit: 's' },
       { key: 'choices', type: 'number', min: 1, max: 4, step: 1, default: 3 },
       { key: 'hints', type: 'number', min: 0, max: 5, step: 1, default: 2 },
+      {
+        key: 'extraTime',
+        type: 'select',
+        default: '10',
+        options: EXTRA_TIMES.map((v) => ({
+          value: v,
+          label: i18n.t(`draw.extraTime.${v}`),
+          desc: i18n.t('draw.extraTime.desc'),
+        })),
+      },
       setsField(sets, { field: 'words' }),
     ];
   },

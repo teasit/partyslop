@@ -142,7 +142,9 @@ function Turn({ data: x, api }: Props<'turn'>) {
         <div class="dr-who">
           {choosing
             ? t('draw.choosing', { name: drawer.name })
-            : t('draw.drawing', { name: drawer.name })}
+            : x.extra === 'offer'
+              ? t('draw.allGuessed')
+              : t(x.extra === 'paint' ? 'draw.paintsOn' : 'draw.drawing', { name: drawer.name })}
         </div>
       </div>
       <div class="dr-layout">
