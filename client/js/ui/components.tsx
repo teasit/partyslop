@@ -11,6 +11,7 @@ import {
   pixelEmoji,
   uiIconUrl,
   type AvatarOptions,
+  type LiveEl,
   type Look,
 } from '../common/pixel.js';
 import type { Pose } from '/shared/items.js';
@@ -85,7 +86,10 @@ export function useWidget<T>(make: () => T, destroy?: (w: T) => void): T {
   return w;
 }
 
-/** A player's pixel face (re-drawn when the player's look changes). */
+/**
+ * A player's pixel face (re-drawn when the player's look changes). A new `pose` is its resting
+ * face from then on – the face stays, so emote reactions (reactAvatars) play on.
+ */
 export function Face({
   p,
   size = 40,
@@ -97,7 +101,10 @@ export function Face({
   cls?: string;
   pose?: Pose;
 }) {
-  const node = useMemo(() => faceEl(p, size, cls, pose), [p, size, cls, pose]);
+  const node = useMemo(() => faceEl(p, size, cls, pose), [p, size, cls]);
+  useLayoutEffect(() => {
+    (node as LiveEl).ppBase?.(pose);
+  }, [node, pose]);
   return <Dom node={node} />;
 }
 
@@ -147,9 +154,9 @@ export function IconText({ text }: { text: string }) {
   );
 }
 
-/** A game's icon. */
-export function GameIcon({ id, size = 32 }: { id: string; size?: number }) {
-  const node = useMemo(() => gameIcon(id, size), [id, size]);
+/** A game's icon (`icon`: the emoji when it has no pixel icon). */
+export function GameIcon({ id, size = 32, icon }: { id: string; size?: number; icon?: string }) {
+  const node = useMemo(() => gameIcon(id, size, icon), [id, size, icon]);
   return <Dom node={node} />;
 }
 
