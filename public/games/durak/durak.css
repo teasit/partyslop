@@ -353,7 +353,9 @@
 .dkp-status.err {
   color: var(--red);
 }
+/* flex: none – a scroll container may shrink to nothing: on a short screen the cards were cut off */
 .dkp-hand {
+  flex: none;
   margin-top: auto;
   overflow-x: auto;
   overflow-y: visible;
@@ -379,8 +381,35 @@
 .dkp-btns .btn .pcard {
   margin: 0 0 0 4px;
 }
-.dkp-accuse {
-  flex-basis: 100% !important;
+.dkp-btns .btn.dkp-accuse {
+  flex-basis: 100%;
+}
+/* a phone held sideways (the header and the emotes are columns, player.css): the height is short –
+   no hint (an error still shows), the table takes what is left, the buttons are one low row */
+@media (orientation: landscape) and (max-height: 500px) {
+  .dkp {
+    gap: 4px;
+  }
+  .dkp-seat {
+    padding: 2px 6px;
+  }
+  .dkp-hint {
+    display: none;
+  }
+  .dkp-table {
+    flex: 1;
+    min-height: auto;
+  }
+  .dkp-btns {
+    flex-wrap: nowrap;
+  }
+  .dkp-btns .btn {
+    min-width: 0;
+    padding: 9px 6px;
+  }
+  .dkp-btns .btn.dkp-accuse {
+    flex-basis: 0;
+  }
 }
 .dk-trump img,
 .dkp-trump img,
