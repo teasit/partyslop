@@ -25,7 +25,9 @@ import type { PublicProfile } from '/shared/protocol.js';
 
 /**
  * An element made by the DOM helpers (pixel art faces, chip stacks, canvases …) inside a
- * component. The node is put in again only when it changes – make it with useMemo.
+ * component. The node is put in again only when it changes – make it with useMemo. It sits in a
+ * `display: contents` span: fine for faces and icons, but a widget that measures its parent or is
+ * styled with `parent > child` belongs straight into its container – see useMount.
  */
 export function Dom({
   node,
@@ -39,8 +41,31 @@ export function Dom({
 }
 
 /**
+ * Puts `node` straight into the element the returned ref is attached to – as its first child
+ * (`last`: its last), before (after) what the JSX renders there. For widgets that measure their
+ * parent or are styled as its children (a map, a board, a drawing pad):
+ *
+ *   const box = useMount<HTMLDivElement>(map.el);
+ *   <div class="geo-map-wrap" ref={box}><div class="geo-zoom">…</div></div>
+ */
+export function useMount<E extends HTMLElement>(node: Node | null | undefined, last = false) {
+  const ref = useRef<E>(null);
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el || !node) return;
+    if (last) el.append(node);
+    else el.prepend(node);
+    return () => {
+      if (node.parentNode === el) el.removeChild(node);
+    };
+  }, [node, last]);
+  return ref;
+}
+
+/**
  * An imperative widget (number pad, text entry, drawing pad …) made once for the component's
- * life – show its element with <Dom node={w.el} />; `destroy(w)` when the component goes.
+ * life – show its element with useMount (or <Dom node={w.el} />); `destroy(w)` when the component
+ * goes.
  */
 export function useWidget<T>(make: () => T, destroy?: (w: T) => void): T {
   const w = useMemo(make, []);
