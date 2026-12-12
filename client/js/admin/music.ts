@@ -405,13 +405,9 @@ function cookiesBox(m: AdminMusic, call: Call, refresh: () => void): HTMLElement
   );
   // what is there
   const facts: string[] = [];
-  if (c.source) {
+  if (c.present) {
     facts.push(t('admin.music.cookies.count', { n: c.youtube }));
-    facts.push(
-      c.source === 'admin'
-        ? t('admin.music.cookies.fromAdmin', { at: c.updatedAt ? ago(c.updatedAt) : '?' })
-        : t('admin.music.cookies.fromFile', { path: c.configPath }),
-    );
+    facts.push(t('admin.music.cookies.fromAdmin', { at: c.updatedAt ? ago(c.updatedAt) : '?' }));
     if (c.expiresAt) facts.push(inDays(c.expiresAt));
   }
   const expiresSoon = c.expiresAt != null && c.expiresAt - Date.now() < 14 * 86_400_000;
@@ -424,7 +420,7 @@ function cookiesBox(m: AdminMusic, call: Call, refresh: () => void): HTMLElement
         h(
           'b',
           t(
-            !c.source
+            !c.present
               ? 'admin.music.cookies.none'
               : c.loggedIn
                 ? 'admin.music.cookies.loggedIn'
@@ -451,7 +447,7 @@ function cookiesBox(m: AdminMusic, call: Call, refresh: () => void): HTMLElement
             ` ${t(state.testing ? 'admin.music.cookies.testing' : 'admin.music.cookies.test')}`,
           )
         : '',
-      c.source === 'admin'
+      c.present
         ? confirmBtn('btn.red.small', t('admin.music.cookies.remove'), async () => {
             const r = await call('DELETE', '/api/admin/music/cookies');
             if (!r.ok) toast(t('admin.error'), { cls: 'err' });
@@ -460,7 +456,7 @@ function cookiesBox(m: AdminMusic, call: Call, refresh: () => void): HTMLElement
         : '',
     ),
   );
-  if (c.source && !c.loggedIn) box.append(h('div.err', t('admin.music.cookies.noLogin')));
+  if (c.present && !c.loggedIn) box.append(h('div.err', t('admin.music.cookies.noLogin')));
   if (m.mode === 'stream') box.append(h('div.muted', t('admin.music.cookies.streamHint')));
 
   // the last test
@@ -528,7 +524,7 @@ function cookiesBox(m: AdminMusic, call: Call, refresh: () => void): HTMLElement
     h(
       'summary',
       emojiImg('📤', 14),
-      ` ${t(c.source ? 'admin.music.cookies.replace' : 'admin.music.cookies.upload')}`,
+      ` ${t(c.present ? 'admin.music.cookies.replace' : 'admin.music.cookies.upload')}`,
     ),
     h('div.muted', t('admin.music.cookies.how')),
     cookieCommandBox(),
@@ -554,7 +550,7 @@ function cookiesBox(m: AdminMusic, call: Call, refresh: () => void): HTMLElement
   );
   // the panel is rebuilt every few seconds: keep it as the admin left it (open by default while
   // there are no cookies, and always while something is typed or an error is shown)
-  upload.open = state.cookieText || state.cookieErr ? true : (state.uploadOpen ?? !c.source);
+  upload.open = state.cookieText || state.cookieErr ? true : (state.uploadOpen ?? !c.present);
   upload.addEventListener('toggle', () => {
     state.uploadOpen = upload.open;
   });

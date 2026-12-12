@@ -85,25 +85,24 @@ and whenever the lobby is opened. With `0`, songs are fetched when a Song Quiz s
 `YTDLP_UPDATE=1` runs `yt-dlp -U` on every start (recommended, YouTube changes often),
 `YTDLP_ARGS` passes extra arguments (e.g. `--extractor-args youtube:player_client=web`).
 
-## YouTube cookies (`/config`)
+## YouTube cookies
 
 Not required. If downloads fail with _"Sign in to confirm you're not a bot"_, or you want
 age-restricted songs and the higher-bitrate Premium audio formats, export the cookies of a
-(Premium) YouTube account in Netscape format to `/config/youtube-cookies.txt` (path:
-`YTDLP_COOKIES`):
+(Premium) YouTube account in Netscape format:
 
 ```bash
 # on a computer where you are logged in to YouTube in Firefox:
 yt-dlp --cookies-from-browser firefox --cookies youtube-cookies.txt --skip-download "https://www.youtube.com/watch?v=dQw4w9WgXcQ"
 ```
 
-Or upload/paste the file on the **admin page** (section _Song Quiz – YouTube downloads_): it is
-stored as `DATA_DIR/youtube-cookies.txt` and takes precedence over `YTDLP_COOKIES`. There you can
-also test the cookies (does YouTube offer the Premium audio formats?), see when they expire,
-update yt-dlp, and retry, re-search or pick another video for single songs.
+Then upload or paste the file on the **admin page** (section _Song Quiz – YouTube downloads_);
+it is stored as `DATA_DIR/youtube-cookies.txt`. There you can also test the cookies (does YouTube
+offer the Premium audio formats?), see when they expire, update yt-dlp, and retry, re-search or
+pick another video for single songs.
 
-The file is copied before use, so the mount can be read-only. Cookies expire from time to time;
-re-export them when downloads start failing again. In **stream** mode no cookies are needed on
+Cookies expire from time to time; re-export and upload them again when downloads start failing.
+In **stream** mode no cookies are needed on
 the server: the YouTube player runs in the host's browser, so whoever is logged in there (e.g.
 with Premium → no ads) is used.
 

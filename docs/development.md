@@ -46,17 +46,16 @@ For a production-like run without the watchers: `npm run build && npm start`.
 Outside Docker the server uses folders in the repository instead of the container mounts – the
 [`mounts/`](../mounts/) examples work out of the box:
 
-| Container mount               | Local default                       | Variable        |
-| ----------------------------- | ----------------------------------- | --------------- |
-| `/data`                       | `data/`                             | `DATA_DIR`      |
-| `/questions`                  | `mounts/questions/`                 | `QUESTIONS_DIR` |
-| `/emotes`                     | `mounts/emotes/`                    | `EMOTES_DIR`    |
-| `/music`                      | `mounts/music/`                     | `MUSIC_DIR`     |
-| `/drawings`                   | `mounts/drawings/`                  | `DRAWINGS_DIR`  |
-| `/songs`                      | `mounts/songs/`                     | `SONGS_DIR`     |
-| `/figures`                    | `mounts/figures/`                   | `FIGURES_DIR`   |
-| `/content`                    | `mounts/content/`                   | `CONTENT_DIR`   |
-| `/config/youtube-cookies.txt` | `mounts/config/youtube-cookies.txt` | `YTDLP_COOKIES` |
+| Container mount | Local default       | Variable        |
+| --------------- | ------------------- | --------------- |
+| `/data`         | `data/`             | `DATA_DIR`      |
+| `/questions`    | `mounts/questions/` | `QUESTIONS_DIR` |
+| `/emotes`       | `mounts/emotes/`    | `EMOTES_DIR`    |
+| `/music`        | `mounts/music/`     | `MUSIC_DIR`     |
+| `/drawings`     | `mounts/drawings/`  | `DRAWINGS_DIR`  |
+| `/songs`        | `mounts/songs/`     | `SONGS_DIR`     |
+| `/figures`      | `mounts/figures/`   | `FIGURES_DIR`   |
+| `/content`      | `mounts/content/`   | `CONTENT_DIR`   |
 
 Paths are relative to the working directory (start the server from the repository root).
 `data/`, `dist/`, `mounts/music/` and `mounts/drawings/` are gitignored.

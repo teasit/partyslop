@@ -226,8 +226,6 @@ export const config = {
   /** Download all songs of all lists in the background on start. */
   musicPreload: env.MUSIC_PRELOAD !== '0' && env.MUSIC_PRELOAD !== 'false',
   ytdlp: env.YTDLP_PATH || 'yt-dlp',
-  /** Netscape cookies.txt of a (Premium) YouTube account – optional. */
-  ytdlpCookies: path.resolve(env.YTDLP_COOKIES || 'mounts/config/youtube-cookies.txt'),
   /** Extra yt-dlp arguments, space separated. */
   ytdlpArgs: env.YTDLP_ARGS || '',
   /** Run "yt-dlp -U" on start (YouTube changes often). */

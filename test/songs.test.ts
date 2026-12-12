@@ -130,37 +130,35 @@ function tmpLibrary(mode: 'auto' | 'stream' = 'auto') {
     songsDir,
     musicMode: mode,
     ytdlp: '/nonexistent/yt-dlp',
-    ytdlpCookies: path.join(tmp, 'config', 'youtube-cookies.txt'),
   } as unknown as Config);
   return { lib, tmp };
 }
 
-test('admin: uploaded cookies are validated, stored and win over YTDLP_COOKIES', () => {
+test('admin: uploaded cookies are validated and stored', () => {
   const { lib, tmp } = tmpLibrary();
-  assert.equal(lib.cookieInfo().source, null);
+  assert.equal(lib.cookieInfo().present, false);
+  assert.equal(lib.cookiesFile(), null);
   assert.equal(lib.setCookies('  '), 'empty');
   assert.equal(lib.setCookies('hello world'), 'format');
   assert.equal(lib.setCookies('.example.org\tTRUE\t/\tFALSE\t0\tx\ty'), 'no_youtube');
 
-  // the mounted file
-  fs.mkdirSync(path.join(tmp, 'config'));
-  fs.writeFileSync(path.join(tmp, 'config', 'youtube-cookies.txt'), COOKIES);
-  assert.equal(lib.cookieInfo().source, 'config');
-
-  // uploaded ones take precedence
   assert.equal(lib.setCookies('.youtube.com\tTRUE\t/\tFALSE\t0\tPREF\tx'), 'ok');
-  const info = lib.cookieInfo();
-  assert.equal(info.source, 'admin');
+  let info = lib.cookieInfo();
+  assert.equal(info.present, true);
   assert.equal(info.loggedIn, false);
   assert.equal(lib.cookiesFile(), path.join(tmp, 'data', 'youtube-cookies.txt'));
   assert.equal(fs.statSync(lib.cookiesFile()!).mode & 0o777, 0o600);
   assert.ok(fs.readFileSync(lib.cookiesFile()!, 'utf8').startsWith('# Netscape'));
 
-  // removing falls back to the mounted file, which is never touched
+  // replacing them
+  assert.equal(lib.setCookies(COOKIES), 'ok');
+  info = lib.cookieInfo();
+  assert.equal(info.loggedIn, true);
+
   assert.equal(lib.removeCookies(), true);
   assert.equal(lib.removeCookies(), false);
-  assert.equal(lib.cookieInfo().source, 'config');
-  assert.equal(lib.cookieInfo().loggedIn, true);
+  assert.equal(lib.cookieInfo().present, false);
+  assert.equal(lib.cookiesFile(), null);
 });
 
 test('admin: songs list their state, a picked video replaces the found one', () => {
@@ -198,14 +196,14 @@ test('admin API: music panel data and cookie upload', async () => {
     assert.equal(m.status, 200);
     assert.equal(m.json.version, null, 'no yt-dlp in the tests');
     assert.ok(m.json.songs.length > 0);
-    assert.equal(m.json.cookies.source, null);
+    assert.equal(m.json.cookies.present, false);
 
     const bad = await adminReq(srv, 'POST', '/api/admin/music/cookies', { text: 'nope' });
     assert.equal(bad.status, 400);
     assert.equal(bad.json.error, 'format');
     const ok = await adminReq(srv, 'POST', '/api/admin/music/cookies', { text: COOKIES });
     assert.equal(ok.status, 200);
-    assert.equal(ok.json.cookies.source, 'admin');
+    assert.equal(ok.json.cookies.present, true);
     assert.equal(ok.json.cookies.loggedIn, true);
 
     // changing requests need JSON (no cross-site forms)
@@ -216,7 +214,7 @@ test('admin API: music panel data and cookie upload', async () => {
     assert.equal(form.status, 403);
     const del = await adminReq(srv, 'DELETE', '/api/admin/music/cookies');
     assert.equal(del.status, 200);
-    assert.equal((await adminReq(srv, 'GET', '/api/admin/music')).json.cookies.source, null);
+    assert.equal((await adminReq(srv, 'GET', '/api/admin/music')).json.cookies.present, false);
 
     const song = m.json.songs[0];
     const r = await adminReq(srv, 'POST', '/api/admin/music/song', {
@@ -275,9 +273,9 @@ test('every yt-dlp run gets its own private copy of the cookies', () => {
   );
   const lib = new MusicLibrary({
     musicDir: path.join(tmp, 'music'),
+    dataDir: tmp,
     songsDir: null,
     musicMode: 'auto',
-    ytdlpCookies: cookies,
   } as unknown as Config);
   const copyOf = (args: string[]) => args[args.indexOf('--cookies') + 1];
   const a = copyOf(lib.baseArgs());

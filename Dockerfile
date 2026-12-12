@@ -36,11 +36,10 @@ ENV NODE_ENV=production \
     SONGS_DIR=/songs \
     FIGURES_DIR=/figures \
     CONTENT_DIR=/content \
-    YTDLP_COOKIES=/config/youtube-cookies.txt \
     YTDLP_PATH=/opt/yt-dlp/yt-dlp
 
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates && rm -rf /var/lib/apt/lists/*
-RUN mkdir -p /data /questions /emotes /figures /content /music /songs /config /drawings && chown -R node:node /data /music /drawings /emotes
+RUN mkdir -p /data /questions /emotes /figures /content /music /songs /drawings && chown -R node:node /data /music /drawings /emotes
 
 WORKDIR /app
 COPY package.json package-lock.json ./
