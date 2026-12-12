@@ -1,0 +1,105 @@
+{
+  "name": "Canoe Cup",
+  "tagline": "Paddle in rhythm – and hit the narrow gate!",
+  "settings": {
+    "races": "Races",
+    "length": "Course length",
+    "timeLimit": "Time limit per race",
+    "how": "Every phone is a paddle: hold it across in front of your chest, tilt it left or right to paddle. A stroke on the left turns the boat to the right – alternate to go straight. Pick the teams in the lobby: one team = one boat (up to 8 people, or alone)."
+  },
+  "noHttps": "Many phones only deliver motion sensors over HTTPS. Without HTTPS these players paddle with two buttons.",
+  "intro": {
+    "rule1": "Every team sits in one canoe – every phone is a paddle.",
+    "rule2": "Hold your phone across in front of your chest like the shaft of a paddle. Tilt it left or right for a stroke.",
+    "rule3": "A stroke on the left turns the boat to the right and vice versa. Alone you have to alternate – as a team you have to agree!",
+    "rule4": "Stay in your lane between the buoys. At the end a log blocks the river: only the narrow gate (3 m) gets you to the finish.",
+    "rule5": "The faster you are through the gate, the more points for your team.",
+    "info": "{n} races · {m} m"
+  },
+  "calib": {
+    "title": "Set up your paddle",
+    "mid": "Hold the phone across in front of your chest – hold still",
+    "left": "Stroke left: tilt the phone to the left and hold",
+    "right": "Stroke right: tilt the phone to the right and hold",
+    "hint": "Everybody sets up their phone. Without motion sensors you paddle with two buttons (🔘)."
+  },
+  "race": {
+    "n": "Race {n}/{total}",
+    "go": "GO!",
+    "togo": "{n} m",
+    "speed": "{n} km/h",
+    "boom": "BONK! Missed!",
+    "finished": "Place {place} – {time}",
+    "finishedSolo": "Finished – {time}",
+    "overview": "The course"
+  },
+  "result": {
+    "title": "Race {n} of {total}",
+    "final": "The last race",
+    "short": "{n} m short of the gate",
+    "boom": "{n}× log",
+    "buoys": "{n}× buoy"
+  },
+  "label": "{n} points",
+  "player": {
+    "rule1": "Your phone is your paddle.",
+    "rule2": "You'll set it up in a moment: across in front of your chest, then tilt left and right.",
+    "rule3": "Stroke left → the boat turns right. Alternate to go straight.",
+    "useButtons": "Paddle with buttons",
+    "calib": {
+      "midTitle": "Starting pose",
+      "mid": "Hold the phone across in front of your chest – like the shaft of a paddle – and hold still.",
+      "leftTitle": "Stroke left",
+      "left": "Tilt the phone to the left as if dipping into the water on the left, and hold still.",
+      "rightTitle": "Stroke right",
+      "right": "Now tilt it to the right and hold still.",
+      "further": "Tilt further!"
+    },
+    "allowText": "The paddle needs your phone's motion sensors.",
+    "allow": "Allow sensors",
+    "noSensors": "Your device sends no motion data – you paddle with two buttons (on a computer: A/D or ←/→).",
+    "denied": "Without permission there are no sensors – you paddle with two buttons.",
+    "insecure": "Motion sensors only work over HTTPS – you paddle with two buttons.",
+    "ready": "Ready!",
+    "readyMotion": "Tilt the phone left and right to paddle.",
+    "readyButtons": "You paddle with the left and right buttons.",
+    "again": "Set up again",
+    "left": "Left",
+    "right": "Right",
+    "strokes": "Strokes:",
+    "go": "GO!",
+    "through": "Finished! {time}",
+    "togo": "{n} m",
+    "place": "#{n}",
+    "speed": "{n} km/h",
+    "steerRight": "Target on the right → paddle left",
+    "steerLeft": "Target on the left → paddle right",
+    "straight": "Straight on – alternate!",
+    "gate": "The gate! Aim well!",
+    "boom": "BONK! Missed the gate!",
+    "short": "{n} m short of the gate",
+    "boomHits": "{n}× into the log",
+    "nextRace": "The next race starts soon – watch the TV.",
+    "lastRace": "That was the last race!"
+  },
+  "stats": {
+    "played": "Canoe Cup played",
+    "won": "Canoe Cup won",
+    "strokes": "Paddle strokes",
+    "gates": "Through the gate"
+  },
+  "ach": {
+    "solo": {
+      "name": "Lone paddler",
+      "desc": "Won a race alone in a boat against a team."
+    },
+    "clean": {
+      "name": "Clean line",
+      "desc": "Through the gate without touching a buoy or the log."
+    },
+    "bonk": {
+      "name": "Blockhead",
+      "desc": "Ran into the log five times in one race."
+    }
+  }
+}
