@@ -1000,52 +1000,122 @@ h3 {
   text-decoration: none;
 }
 
-/* a landscape-only game screen (client/js/common/landscape.ts): the whole width; on a phone held
-   sideways a slim header and the emote bar as a column on the right – the height is for the game */
+/* a landscape-only game screen (client/js/common/landscape.ts): the whole width */
 body.pp-landscape #app {
   max-width: none;
 }
+/* a phone held sideways: the height is for the screen. The header becomes a column on the left
+   (the profile button at the top, the TV buddy at the bottom), the emote bar a column on the right
+   that scrolls up and down – pulled to the left (or its grip tapped) the emote panel comes in from
+   the right. client/js/player/main.ts tells the two apart by the row's flex-direction. */
 @media (orientation: landscape) and (max-height: 500px) {
-  body.pp-landscape #app {
+  #app {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-rows: auto minmax(0, 1fr);
+    grid-template: 'nav main emotes' minmax(0, 1fr) / auto minmax(0, 1fr) auto;
+    max-width: none;
   }
-  body.pp-landscape .p-header {
-    grid-area: 1 / 1;
-    padding: 2px max(10px, env(safe-area-inset-left));
-    box-shadow: none;
+  .p-header {
+    grid-area: nav;
+    flex-direction: column-reverse;
+    gap: 8px;
+    padding: max(8px, env(safe-area-inset-top)) 8px max(8px, env(safe-area-inset-bottom))
+      max(8px, env(safe-area-inset-left));
+    box-shadow: 4px 0 0 var(--panel);
+    /* a very low screen: the buttons scroll rather than squeeze */
+    overflow-y: auto;
+    scrollbar-width: none;
   }
-  body.pp-landscape .p-header > * {
-    zoom: 0.7;
+  .p-header::-webkit-scrollbar {
+    display: none;
   }
-  body.pp-landscape .p-main {
-    grid-area: 2 / 1;
-    padding: 6px 10px 6px max(10px, env(safe-area-inset-left));
+  .p-header > .row {
+    flex-direction: column-reverse;
+    gap: 8px;
   }
-  body.pp-landscape .emote-bar {
-    grid-area: 1 / 2 / 3 / 3;
+  /* the columns take the notch and the home bar; without them (the start page) the screen does */
+  .p-main {
+    grid-area: main;
+    padding: 8px max(12px, env(safe-area-inset-right)) max(8px, env(safe-area-inset-bottom))
+      max(12px, env(safe-area-inset-left));
+  }
+  .p-header:not(.hidden) + .p-main {
+    padding-left: 12px;
+  }
+  .p-main:has(+ .emote-bar:not(.hidden)) {
+    padding-right: 12px;
+  }
+  .emote-bar {
+    grid-area: emotes;
+    flex-direction: row;
     min-height: 0;
     box-shadow: -4px 0 0 var(--panel);
-    touch-action: auto;
-  }
-  body.pp-landscape .emote-row {
-    flex: 1;
-    min-height: 0;
-    flex-direction: column;
-    overflow: hidden auto;
-    gap: 4px;
-    padding: 0 6px 6px;
-    padding-right: max(6px, env(safe-area-inset-right));
-    scroll-snap-type: none;
-  }
-  body.pp-landscape .emote-row .emote-btn {
-    zoom: 0.8;
-    flex: none;
+    /* sideways drags are ours (pull left), up and down scrolls the column */
     touch-action: pan-y;
   }
-  body.pp-landscape .emote-pad {
+  .emote-grip {
+    width: 14px;
+    height: auto;
+  }
+  .emote-grip-bar {
+    width: 4px;
+    height: 44px;
+  }
+  .emote-row {
+    flex-direction: column;
+    overflow: hidden auto;
+    scroll-snap-type: none;
+    /* 2px on the left: the buttons' ring is outside (the grip is the rest of the gap) */
+    padding: max(8px, env(safe-area-inset-top)) max(8px, env(safe-area-inset-right))
+      max(8px, env(safe-area-inset-bottom)) 2px;
+  }
+  /* as big as the header's buttons */
+  .emote-row .emote-btn {
+    flex: none;
+    width: 48px;
+    height: 48px;
+    padding: 4px;
+    touch-action: pan-y;
+  }
+  .emote-pad {
     display: none;
+  }
+
+  /* the emote panel: from the right, 75% of the width; the free part on the left closes it.
+     The grip is a strip down its left edge, and the whole sheet can be pulled back to the right. */
+  .emote-panel {
+    flex-direction: row;
+  }
+  .emote-sheet {
+    width: min(75vw, 560px + env(safe-area-inset-right));
+    height: auto;
+    max-width: none;
+    margin: 0;
+    display: grid;
+    grid-template: 'grip title' auto 'grip list' minmax(0, 1fr) / auto minmax(0, 1fr);
+    box-shadow: -4px 0 0 var(--panel);
+    transform: translateX(100%);
+    touch-action: pan-y;
+    cursor: grab;
+  }
+  .emote-sheet-head {
+    display: contents;
+  }
+  .emote-sheet-head > .emote-grip-bar {
+    grid-area: grip;
+    align-self: center;
+    width: 4px;
+    height: 44px;
+    margin: 0 8px;
+  }
+  .emote-sheet-title {
+    grid-area: title;
+    padding: max(8px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) 8px 0;
+  }
+  .emote-panel-list {
+    grid-area: list;
+    padding: 0 max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) 0;
+    touch-action: pan-y;
+    cursor: auto;
   }
 }
 
