@@ -140,7 +140,8 @@
     "auto": "automatic"
   },
   "player": {
-    "wait": "{name} is up – watch the TV!",
+    "wait": "{name} is up",
+    "lastShot": "Your last shot",
     "score": "Hole {n}: {strokes} strokes",
     "done": "Round over – watch the TV!",
     "sensors": {

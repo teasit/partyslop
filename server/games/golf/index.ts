@@ -30,6 +30,7 @@ import {
   type PracticeLite,
   type RangeProgress,
   type PracticeShot,
+  type ShotLite,
   type ShotResult,
   type Wind,
 } from '../../../shared/games/golf.ts';
@@ -70,6 +71,8 @@ class Golf extends RoundGame<GolfTypes, GolfSettings> {
   pars: number[];
   wind: Wind = { speed: 0, dir: 0 };
   balls = new Map<string, BallState>();
+  /** each player's last shot, without the flight: shown on the phone while waiting */
+  lastShot = new Map<string, ShotLite>();
   /** strokes per hole per player */
   scores2 = new Map<string, (number | null)[]>();
   calibrated = new Set<string>();
@@ -332,6 +335,10 @@ class Golf extends RoundGame<GolfTypes, GolfSettings> {
             holed: res.holed,
           }),
     };
+    {
+      const { frames: _f, events: _e, trace: _t, ...lite } = this.shot;
+      this.lastShot.set(pid, lite);
+    }
     this.moderateShot(this.shot);
     this.turn = null;
     this.phase = 'flight';
@@ -466,8 +473,13 @@ class Golf extends RoundGame<GolfTypes, GolfSettings> {
           compass,
         };
       if (this.phase === 'flight' && this.shot?.pid === pid) {
-        const { frames: _f, events: _e, trace: _t, ...lite } = this.shot;
-        return { screen: 'shot', key: `shot-${this.shot.id}`, shot: lite, par, card };
+        return {
+          screen: 'shot',
+          key: `shot-${this.shot.id}`,
+          shot: this.lastShot.get(pid)!,
+          par,
+          card,
+        };
       }
       return {
         screen: 'wait',
@@ -480,6 +492,7 @@ class Golf extends RoundGame<GolfTypes, GolfSettings> {
         card,
         done: this.phase === 'done',
         compass,
+        last: this.lastShot.get(pid) ?? null,
       };
     });
   }

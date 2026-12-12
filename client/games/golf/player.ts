@@ -664,10 +664,22 @@ function wait(root: HTMLElement, d: V<'wait'>, api: Api) {
     if (x.done) box.append(api.emojiImg('🏁', 64), h('div.big', t('golf.player.done')));
     else if (x.turn) {
       const p = api.player(x.turn);
-      box.append(faceEl(p, 64), h('div.big', t('golf.player.wait', { name: p.name })));
+      // with a shot to read, who is up is only a line
+      if (x.last)
+        box.append(h('div.gf-waitline', faceEl(p, 28), t('golf.player.wait', { name: p.name })));
+      else box.append(faceEl(p, 64), h('div.big', t('golf.player.wait', { name: p.name })));
     } else box.append(api.emojiImg('⛳', 64));
     box.append(h('div.muted', t('golf.turn.hole', { n: x.hole + 1, par: x.par })));
-    if (x.ball && !x.done)
+    // the own last shot stays readable until the next turn: what went wrong is the point
+    if (x.last)
+      box.append(
+        h(
+          'div.gf-lastshot',
+          h('div.gf-lastshot-k', t('golf.player.lastShot')),
+          shotEl(api, x.last),
+        ),
+      );
+    if (x.ball && !x.done && !x.last)
       box.append(
         h(
           'div.gf-facts',
@@ -1052,9 +1064,9 @@ function turn(root: HTMLElement, d: V<'turn'>, api: Api) {
   };
 }
 
-function shot(root: HTMLElement, d: V<'shot'>, api: Api) {
+/** A shot, judged: the result, what went wrong and why, the measured swing. */
+function shotEl(api: Api, s: ShotLite): HTMLElement[] {
   const { t } = api;
-  const s: ShotLite = d.shot;
   const big = s.outcome
     ? t(`golf.score.${s.outcome}`)
     : s.penalty
@@ -1079,27 +1091,28 @@ function shot(root: HTMLElement, d: V<'shot'>, api: Api) {
         ),
       );
   }
-  root.append(
+  return [
+    h(`div.gf-big${s.outcome ? `.o-${s.outcome}` : s.penalty ? '.pen' : ''}`, big),
+    s.gimme ? h('div.chip.gf-gimme', t('golf.shot.gimme')) : null,
+    // why the ball went there – the most useful part
+    whyEl(api, s.why, !!CLUBS[s.club].putter),
+    s.auto ? h('div.muted', t('golf.shot.auto')) : null,
     h(
-      'div.p-center.gf-shot',
-      h(`div.gf-big${s.outcome ? `.o-${s.outcome}` : s.penalty ? '.pen' : ''}`, big),
-      s.gimme ? h('div.chip.gf-gimme', t('golf.shot.gimme')) : null,
-      // why the ball went there – the most useful part
-      whyEl(api, s.why, !!CLUBS[s.club].putter),
-      s.auto ? h('div.muted', t('golf.shot.auto')) : null,
-      h(
-        'div.gf-facts',
-        chips.filter((c): c is string => !!c).map((c) => h('span.chip', c)),
-      ),
-      !s.outcome
-        ? h(
-            'div.muted',
-            `${t('golf.shot.lies', { lie: t(`golf.lie.${s.penalty === 'water' ? 'water' : s.lie}`) })} · ${t('golf.shot.strokes', { n: s.strokes })}`,
-          )
-        : null,
-      cardEl(api, d.card),
+      'div.gf-facts',
+      chips.filter((c): c is string => !!c).map((c) => h('span.chip', c)),
     ),
-  );
+    !s.outcome
+      ? h(
+          'div.muted',
+          `${t('golf.shot.lies', { lie: t(`golf.lie.${s.penalty === 'water' ? 'water' : s.lie}`) })} · ${t('golf.shot.strokes', { n: s.strokes })}`,
+        )
+      : null,
+  ].filter((e): e is HTMLElement => !!e);
+}
+
+function shot(root: HTMLElement, d: V<'shot'>, api: Api) {
+  const s: ShotLite = d.shot;
+  root.append(h('div.p-center.gf-shot', shotEl(api, s), cardEl(api, d.card)));
   api.vibrate(
     s.outcome === 'holeInOne' || s.outcome === 'eagle' || s.outcome === 'birdie'
       ? [80, 50, 80, 50, 200]

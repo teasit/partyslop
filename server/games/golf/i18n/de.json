@@ -140,7 +140,8 @@
     "auto": "automatisch"
   },
   "player": {
-    "wait": "{name} ist dran – schau auf den Fernseher!",
+    "wait": "{name} ist dran",
+    "lastShot": "Dein letzter Schlag",
     "score": "Loch {n}: {strokes} Schläge",
     "done": "Runde vorbei – schau auf den Fernseher!",
     "sensors": {
