@@ -38,7 +38,7 @@ function Intro({ data: d, api }: Props<'intro'>) {
   if (d.cheating) rules.push(t('durak.intro.cheat'));
   const suit = d.trumpCard.slice(-1);
   return (
-    <HostIntro game="durak" endsAt={d.endsAt} rules={rules}>
+    <HostIntro game="durak" endsAt={d.endsAt} rules={rules} music="casino">
       <div class="chip info dk-trump-info">
         {t('durak.intro.info', { n: d.players })}
         <PlayingCard card={d.trumpCard} w="3.2vw" />
@@ -47,6 +47,17 @@ function Intro({ data: d, api }: Props<'intro'>) {
       </div>
     </HostIntro>
   );
+}
+
+/**
+ * How much is at stake (0..1) – drives the suspense music: low while the deck is full, rising as
+ * it runs out, the top once only two players are left with an empty deck.
+ */
+function stakes(x: V<'table'>, deckStart: number): number {
+  const left = x.seats.filter((s) => !s.out).length;
+  if (!x.deck) return left <= 2 ? 1 : 0.8;
+  const used = deckStart > 0 ? 1 - x.deck / deckStart : 1;
+  return 0.15 + 0.55 * used;
 }
 
 /** The resting face of a seat: relieved when out, pondering while defending, sad while taking. */
@@ -132,9 +143,18 @@ function TableScreen({ data: x, api }: Props<'table'>) {
   const [flash, setFlash] = useState<{ text: string; cls: string; n: number } | null>(null);
   const flashTimer = useRef(0);
   useOnce(() => {
-    audio.stopMusic(); // card games: sound effects only
+    // the music of Quiz Poker: suspense that builds up as the deck runs out
+    audio.playMusic('stakes');
     return () => clearTimeout(flashTimer.current);
   });
+  const deckStart = useRef(x.deck);
+  const lastBout = useRef(x.bout);
+  useEffect(() => {
+    audio.setIntensity(stakes(x, deckStart.current));
+    // every bout the next track, like every hand in Quiz Poker
+    if (x.bout !== lastBout.current) audio.nextRound();
+    lastBout.current = x.bout;
+  }, [x.deck, x.bout, x.seats]);
   const showFlash = (text: string | null, cls: string, ms: number) => {
     if (!text) return;
     clearTimeout(flashTimer.current);
@@ -218,6 +238,7 @@ function TableScreen({ data: x, api }: Props<'table'>) {
 function End({ data: d, api }: Props<'end'>) {
   const { t, avatarEl, audio } = api;
   useOnce(() => {
+    audio.fadeOutMusic(0.8);
     audio.sad();
   });
   const p = d.durak ? api.player(d.durak) : null;

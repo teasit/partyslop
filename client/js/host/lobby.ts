@@ -85,9 +85,10 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
     { title: t('moderator.title'), 'aria-label': t('moderator.title'), onclick: () => openMod() },
     emojiImg('🎙️', 20),
   );
-  // 🔞 on (cyan): 18+ content allowed (default) – off (crossed out): SFW lobby. Hidden for VIPs the admin limited to SFW.
+  // 🔞 on (cyan): 18+ content allowed (default) – off (ghost): SFW lobby. Like 🆕 it shows its
+  // state by its background alone. Hidden for VIPs the admin limited to SFW.
   const sfwBtn = h(
-    'button.btn.small.icon.sfw-btn.hidden',
+    'button.btn.small.icon.hidden',
     {
       onclick: () => {
         audio.click();
@@ -668,7 +669,6 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
       sfwBtn.classList.toggle('hidden', r.sfwLocked);
       sfwBtn.classList.toggle('cyan', !r.sfw);
       sfwBtn.classList.toggle('ghost', r.sfw);
-      sfwBtn.classList.toggle('off', r.sfw);
       sfwBtn.title = t(r.sfw ? 'lobby.sfwOn' : 'lobby.sfwOff');
       sfwBtn.setAttribute('aria-label', sfwBtn.title);
       sfwBtn.setAttribute('aria-pressed', String(!r.sfw));

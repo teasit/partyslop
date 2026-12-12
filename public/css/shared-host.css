@@ -452,21 +452,6 @@
   animation: blink 1.6s steps(2) infinite;
 }
 
-/* 🔞 switch in the lobby: crossed out while off (🆕 shows its state by its background alone) */
-.sfw-btn {
-  position: relative;
-}
-.sfw-btn.off::after {
-  content: '';
-  position: absolute;
-  left: 18%;
-  right: 18%;
-  top: 50%;
-  border-top: calc(var(--px) * 1.5) solid var(--red);
-  transform: rotate(-45deg);
-  pointer-events: none;
-}
-
 /* ♥ favorite (top right of a game card): grey until marked, favorites are listed first */
 .game-card {
   position: relative;

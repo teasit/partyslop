@@ -12,6 +12,7 @@ import quiz, { scoreRound } from '../server/games/quiz/index.ts';
 import { builtinDir, isUntranslated } from '../server/content.ts';
 import { isPrivateIp, hostAllowed, cleanName, parseCookies } from '../server/util.ts';
 import { fmtClock } from '../shared/clock.ts';
+import { lobbyCodeOf } from '../shared/join.ts';
 import { frame } from '../server/room.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -258,4 +259,22 @@ test('frame: one JSON per message, the server clock spliced in (as { ...obj, now
   assert.ok(m.now >= t0 && m.now <= Date.now());
   assert.ok(JSON.parse(frame({})).now >= t0);
   assert.ok(JSON.parse(frame({ t: 'x', now: 5 })).now >= t0, 'the server clock wins');
+});
+
+test('the QR scanner finds the lobby code in join links', () => {
+  // the TV's QR code: <joinUrl>/join/<code>, on whatever address the TV uses
+  assert.equal(lobbyCodeOf('http://192.168.1.20:8080/join/ABCDE'), 'ABCDE');
+  assert.equal(lobbyCodeOf('https://party.example.com/join/xyzab/'), 'XYZAB');
+  assert.equal(lobbyCodeOf('https://example.com/party/join/QWERT'), 'QWERT', 'behind a path');
+  assert.equal(lobbyCodeOf('https://party.example.com/QWERT'), 'QWERT', 'old address');
+  assert.equal(lobbyCodeOf('https://party.example.com/?k=qwert'), 'QWERT');
+  assert.equal(lobbyCodeOf('  qwert '), 'QWERT', 'the bare code');
+  // not a lobby to join
+  assert.equal(lobbyCodeOf('https://party.example.com/host/ABCDE'), null, 'host screen');
+  assert.equal(lobbyCodeOf('https://party.example.com/tv/ABCDE'), null, 'TV view');
+  assert.equal(lobbyCodeOf('https://example.com/join/ABCD'), null, 'too short');
+  assert.equal(lobbyCodeOf('https://example.com/'), null);
+  assert.equal(lobbyCodeOf('WIFI:S:party;T:WPA;P:secret;;'), null, 'another QR code');
+  assert.equal(lobbyCodeOf('javascript:alert(1)'), null);
+  assert.equal(lobbyCodeOf('hello world'), null);
 });

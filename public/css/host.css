@@ -92,8 +92,9 @@ body.host {
   margin: 0.5vh 0 0.5vh;
   white-space: nowrap;
 }
+/* the same colour as on the phone's start page (.landing-tagline) */
 .lobby .tagline {
-  color: var(--muted);
+  color: var(--cyan);
   margin-top: -0.5vh;
 }
 .join-panel {

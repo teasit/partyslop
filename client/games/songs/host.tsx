@@ -194,7 +194,7 @@ function Header({ api, d }: { api: Api; d: V<'listen'> | V<'reveal'> | V<'intro'
 function Intro({ data: d, api }: ScreenProps<V<'intro'>, Api>) {
   const { t, audio } = api;
   useEffect(() => {
-    audio.playMusic('lobby');
+    audio.playMusic('boogie');
     return () => audio.fadeOutMusic(0.6);
   }, []);
   const rules =
