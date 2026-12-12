@@ -212,11 +212,14 @@ export function HostIntro({
   info,
   endsAt,
   music = 'thinking',
+  afterRules,
   children,
 }: {
   game: string;
   logo?: ComponentChildren;
   rules: ComponentChildren[];
+  /** right under the rules (the pairings …) */
+  afterRules?: ComponentChildren;
   info?: ComponentChildren;
   endsAt: number;
   /** null: no music of its own */
@@ -235,6 +238,7 @@ export function HostIntro({
       </div>
       <div class="muted tagline">{t(`${game}.tagline`)}</div>
       <Rules title={t('common.howTo')} rules={rules} />
+      {afterRules}
       {info && <div class="chip info">{info}</div>}
       <IntroBar endsAt={endsAt} />
       {children}
