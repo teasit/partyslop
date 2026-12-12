@@ -379,7 +379,7 @@ export type BlastHostView =
       suddenAt: number;
       scores: Record<string, number>;
       teams: TeamInfo[];
-      /** players not in this round (late joiners, not in the final) */
+      /** players not in this round (not in the final) */
       watching: string[];
     }
   | {

@@ -364,16 +364,6 @@ class Memory extends RoundGame<MemoryTypes, MemorySettings> {
     );
   }
 
-  onJoin(pid: string) {
-    if (!this.scores.has(pid)) this.scores.set(pid, 0);
-    if (!this.order.includes(pid)) this.order.push(pid);
-    if (this.phase === 'play' || this.phase === 'over') {
-      this.ctx.player(pid, this.playerView(pid));
-      this.ctx.host(this.board());
-    } else this.ctx.player(pid, { screen: 'wait', key: 'wait' });
-    return true;
-  }
-
   onLeave(pid: string) {
     if (this.phase !== 'play' || this.locked) return;
     const gone =

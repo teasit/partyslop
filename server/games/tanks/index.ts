@@ -99,8 +99,6 @@ class Tanks extends RoundGame<TanksTypes, TanksSettings> {
   preTanks: TankInfo[] = [];
   preCrates: CrateInfo[] = [];
   winners: string[] = [];
-  late: string[] = [];
-  watching: string[] = [];
   results: RoundResult[] = [];
   teamList: Team[] = [];
   /** teams count in this round (at least two of them are in it) */
@@ -156,10 +154,8 @@ class Tanks extends RoundGame<TanksTypes, TanksSettings> {
 
   startRound() {
     this.round++;
-    this.late = [];
     const pids = this.ctx.participants();
     this.order = this.lineUp(pids);
-    this.watching = [];
     const seed = Math.floor(Math.random() * 2 ** 31);
     this.r = rng(seed ^ 0x1234);
     this.surf = buildTerrain(seed);
@@ -605,15 +601,12 @@ class Tanks extends RoundGame<TanksTypes, TanksSettings> {
       fireAt: this.fireAt,
       scores,
       teams: this.teamInfo(),
-      watching: this.watching,
     });
     const teams = this.teamInfo();
-    this.ctx.allPlayers((pid) => {
-      const t = this.tanks.get(pid);
-      if (!t)
-        return { screen: 'watch', key: `w${this.round}`, round: this.round, rounds: this.s.rounds };
+    // every player has a tank (the participants of the round)
+    for (const [pid, t] of this.tanks) {
       const tm = t.team !== null ? teams.find((x) => x.id === t.team) : undefined;
-      return {
+      this.ctx.player(pid, {
         screen: 'play',
         key,
         me: pid,
@@ -621,8 +614,8 @@ class Tanks extends RoundGame<TanksTypes, TanksSettings> {
         ammo: { ...t.ammo },
         fuel: Math.round(t.fuel),
         team: tm ? { id: tm.id, name: tm.name, color: tm.color } : null,
-      };
-    });
+      });
+    }
   }
 
   // ------------------------------------------------------------------ input
@@ -667,16 +660,6 @@ class Tanks extends RoundGame<TanksTypes, TanksSettings> {
   override onHost(msg: { a?: unknown }) {
     // "Weiter" skips the intro, the winner banner and the break – never a turn or a volley
     if (msg?.a === 'next' && this.phase !== 'aim' && this.phase !== 'fire') this.skip();
-  }
-
-  onJoin(pid: string) {
-    if (!this.scores.has(pid)) this.scores.set(pid, 0);
-    // in from the next round
-    this.late.push(pid);
-    this.watching.push(pid);
-    if (this.phase === 'aim' || this.phase === 'fire' || this.phase === 'over') this.broadcast();
-    else if (this.phase !== 'break') this.ctx.player(pid, { screen: 'intro', key: 'intro' });
-    return true;
   }
 
   onLeave(pid: string) {

@@ -219,6 +219,7 @@ export class RoomManager {
     this.deps.moderator?.memory.remove(id);
     for (const r of this.rooms.values()) {
       r.participants.delete(id);
+      r.dropped.delete(id);
       r.teamOf.delete(id);
       r.watchers.delete(id);
       r.broadcastRoom();
@@ -283,7 +284,7 @@ export class RoomManager {
       }
       for (const [pid, set] of room.socks) {
         // players of a running game may lock their phone while waiting – leave them alone
-        if (room.phase === 'game' && room.participants.has(pid)) continue;
+        if (room.phase === 'game' && room.plays(pid)) continue;
         for (const ws of set) {
           if (ws.bot) continue;
           // a phone in the background sends no heartbeats (Android freezes the tab): only AWAY_TIMEOUT counts

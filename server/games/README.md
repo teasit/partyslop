@@ -116,10 +116,11 @@ export default drawing;
 
 A game instance (`GameInstance` in `server/types.ts`) has `start()` and optionally
 `onPlayer(pid, msg)`, `onHost(msg)` (`{ a: 'next' }` when the host presses "Weiter"),
-`onAudience(pid, msg)`, `onJoin(pid)` (late joiner; return false → spectator), `onLeave(pid)`,
-`onReconnect(pid)` and `dispose()`. `RoundGame` (`games/base.ts`) adds one pending step at a time
-(`after(ms, fn)`, skipped by "Weiter"), scores and tie-aware standings, and "go on when everybody
-is done":
+`onAudience(pid, msg)`, `onLeave(pid)`, `onReconnect(pid)` (back within the grace period) and
+`dispose()`. Nobody joins a running game: who comes in later (or comes back after the grace
+period) watches as audience – also the next games, until they switch it off in the lobby.
+`RoundGame` (`games/base.ts`) adds one pending step at a time (`after(ms, fn)`, skipped by
+"Weiter"), scores and tie-aware standings, and "go on when everybody is done":
 
 ```ts
 this.phase = 'write';

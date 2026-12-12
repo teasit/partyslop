@@ -508,11 +508,6 @@ class Quip extends RoundGame<QuipTypes, QuipSettings> {
       ]) as ContentReport['lines'],
     };
   }
-
-  onJoin() {
-    // the prompts are already handed out – late joiners vote along as audience
-    return false;
-  }
 }
 
 const quip: GameDef<QuipSettings, QuipTypes> = {

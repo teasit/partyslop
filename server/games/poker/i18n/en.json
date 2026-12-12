@@ -82,7 +82,6 @@
     "lost": "This hand went to someone else.",
     "answer": "Answer: {n}",
     "out": "You're broke! Watch the final.",
-    "watch": "The game is already running – you'll be in next time.",
     "wait": "Waiting for the next hand…",
     "errors": {
       "raise_too_small": "Raise too small.",

@@ -60,7 +60,6 @@
     "teamWins": "Team {name} wins the round!",
     "draw": "Draw!",
     "nobody": "Everybody destroyed!",
-    "watching": "Watching",
     "direct": "DIRECT HIT!",
     "crate": "Supplies!",
     "lastTurn": "Last turn!"
@@ -95,7 +94,6 @@
     "gift": "Supplies: {name}",
     "keys": "Keyboard: ←/→ angle, ↑/↓ power, A/D drive, Q/E weapon, space = fire",
     "turn": "Turn {n}/{total}",
-    "watchLate": "You join in the next round – watch the TV until then!",
     "place": "{n}. place",
     "pts": "+{n} points",
     "total": "Total: {n} points (rank {rank})",

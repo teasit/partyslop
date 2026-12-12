@@ -125,7 +125,6 @@ export interface PokerHandInfo {
 
 export type PokerPlayerView =
   | { screen: 'intro'; key: string; startChips: number }
-  | { screen: 'watch'; key: string }
   | { screen: 'out'; key: string; outHand: number | null }
   | { screen: 'wait'; key: string }
   | (PokerHandInfo & { screen: 'guess'; key: string; endsAt: number })

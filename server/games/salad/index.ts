@@ -746,11 +746,6 @@ class Salad extends RoundGame<SaladTypes, SaladSettings> {
       ]) as ContentReport['lines'],
     };
   }
-
-  onJoin() {
-    // the words are already dealt – late joiners vote along as audience
-    return false;
-  }
 }
 
 const salad: GameDef<SaladSettings, SaladTypes> = {

@@ -882,11 +882,6 @@ class Rap extends RoundGame<RapTypes, RapSettings> {
       ]) as ContentReport['lines'],
     };
   }
-
-  onJoin() {
-    // the battles are already paired up – late joiners watch and vote along as audience
-    return false;
-  }
 }
 
 const rap: GameDef<RapSettings, RapTypes> = {

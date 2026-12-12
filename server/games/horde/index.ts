@@ -348,15 +348,6 @@ class Horde extends RoundGame<HordeTypes, HordeSettings> {
       this.skip();
   }
 
-  onJoin(pid: string) {
-    if (!this.scores.has(pid)) this.scores.set(pid, 0);
-    // drop in at the spawn, right away
-    this.world.add(pid);
-    if (this.phase === 'play') this.broadcast();
-    else this.ctx.player(pid, { screen: 'intro', key: 'intro' });
-    return true;
-  }
-
   onLeave(pid: string) {
     this.world.release(pid);
   }

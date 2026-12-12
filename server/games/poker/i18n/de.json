@@ -83,7 +83,6 @@
     "lost": "Diese Hand ging an jemand anderen.",
     "answer": "Antwort: {n}",
     "out": "Du bist pleite! Schau dir das Finale an.",
-    "watch": "Das Spiel läuft schon – du bist beim nächsten Mal dabei.",
     "wait": "Warte auf die nächste Hand…",
     "errors": {
       "raise_too_small": "Erhöhung zu klein.",

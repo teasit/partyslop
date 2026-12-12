@@ -327,13 +327,6 @@ class Taboo extends RoundGame<TabooTypes, TabooSettings> {
     };
   }
 
-  onJoin(pid: string) {
-    if (!this.scores.has(pid)) this.scores.set(pid, 0);
-    if (this.phase === 'ready' || this.phase === 'play') this.ctx.player(pid, this.playerView(pid));
-    else this.ctx.player(pid, { screen: 'wait', key: `w${this.turnNo}` });
-    return true;
-  }
-
   onLeave(pid: string) {
     if (pid === this.explainer && this.phase === 'play') this.endTurn();
   }

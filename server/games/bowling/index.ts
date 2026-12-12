@@ -444,11 +444,6 @@ class Bowling extends RoundGame<BowlingTypes, BowlingSettings> {
     if (this.phase === 'roll' && this.last?.id === id) this.broadcast();
   }
 
-  onJoin() {
-    // the order is fixed – late joiners watch
-    return false;
-  }
-
   onLeave(pid: string) {
     // the player at turn left: throw for them soon
     if (this.phase === 'aim' && pid === this.current && this.turn) {

@@ -670,11 +670,6 @@ class Snapshot extends RoundGame<SnapTypes, SnapSettings> {
     else if (msg.a === 'stop') this.togglePause(pid);
   }
 
-  onJoin() {
-    // the forest is full – late joiners watch
-    return false;
-  }
-
   onLeave(pid: string) {
     const r = this.runners.get(pid);
     if (r) r.pad = { ...NEUTRAL_PAD, p: r.pad.p };

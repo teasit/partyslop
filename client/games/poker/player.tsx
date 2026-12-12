@@ -34,9 +34,6 @@ export function mount(root: HTMLElement, api: Api) {
       bet: screen(Bet),
       result: screen(Result),
       out: screen(Out),
-      watch: screen(({ api }: ScreenProps<View, Api>) => (
-        <Msg text={api.t('poker.player.watch')} />
-      )),
       wait: screen(Wait),
     },
     { fallback: screen(Wait) },

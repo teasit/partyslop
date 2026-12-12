@@ -216,7 +216,7 @@ export class World {
     return this.survivors.map((s) => s.pid);
   }
 
-  /** A new survivor at a spawn tile (also late joiners). */
+  /** A new survivor at a spawn tile. */
   add(pid: string): Survivor {
     const old = this.byPid.get(pid);
     if (old) return old;
