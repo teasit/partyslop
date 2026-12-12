@@ -1,0 +1,9 @@
+{
+  "name": {
+    "de": "Partyhut",
+    "en": "Party hat"
+  },
+  "order": 10,
+  "sink": 6,
+  "bevel": true
+}

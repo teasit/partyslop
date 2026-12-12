@@ -1,0 +1,11 @@
+{
+  "name": {
+    "de": "Galaxy-Leggings",
+    "en": "Galaxy leggings"
+  },
+  "order": 1020,
+  "y": 24,
+  "pants": {
+    "legs": "#1a1030"
+  }
+}

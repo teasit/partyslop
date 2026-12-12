@@ -1,0 +1,9 @@
+{
+  "name": {
+    "de": "Wikingerhelm",
+    "en": "Viking helmet"
+  },
+  "order": 40,
+  "sink": 8,
+  "bevel": true
+}

@@ -1,0 +1,12 @@
+{
+  "name": {
+    "de": "Blink-Sneaker",
+    "en": "Light-up sneakers"
+  },
+  "tier": "rare",
+  "order": 1320,
+  "dx": -4,
+  "frames": 3,
+  "frameMs": 120,
+  "bevel": true
+}

@@ -1,0 +1,16 @@
+{
+  "name": {
+    "de": "Fidget Spinner",
+    "en": "Fidget spinner"
+  },
+  "tier": "rare",
+  "order": 1200,
+  "arm": {
+    "place": "gadget",
+    "grip": [7, 7],
+    "over": true
+  },
+  "frames": 3,
+  "frameMs": 70,
+  "bevel": true
+}

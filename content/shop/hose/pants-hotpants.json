@@ -1,0 +1,12 @@
+{
+  "name": {
+    "de": "Hotpants",
+    "en": "Hot pants"
+  },
+  "order": 1000,
+  "y": 20,
+  "pants": {
+    "legs": "#5a8ad8",
+    "shorts": 2
+  }
+}

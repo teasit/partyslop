@@ -1,0 +1,13 @@
+{
+  "name": {
+    "de": "Propellermütze",
+    "en": "Propeller cap"
+  },
+  "tier": "rare",
+  "unlock": "core:first_game",
+  "order": 60,
+  "sink": 6,
+  "frames": 4,
+  "frameMs": 90,
+  "bevel": true
+}

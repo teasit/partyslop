@@ -1,0 +1,9 @@
+{
+  "name": {
+    "de": "Zauberhut",
+    "en": "Wizard hat"
+  },
+  "order": 50,
+  "sink": 6,
+  "bevel": true
+}

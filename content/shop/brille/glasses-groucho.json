@@ -1,0 +1,10 @@
+{
+  "name": {
+    "de": "Nasenbrille mit Schnauzer",
+    "en": "Groucho glasses"
+  },
+  "order": 700,
+  "y": 8,
+  "back": false,
+  "bevel": true
+}

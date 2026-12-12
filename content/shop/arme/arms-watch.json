@@ -1,0 +1,12 @@
+{
+  "name": {
+    "de": "Protzuhr",
+    "en": "Flashy watch"
+  },
+  "order": 1040,
+  "arm": {
+    "place": "wrist",
+    "sides": "one"
+  },
+  "bevel": true
+}

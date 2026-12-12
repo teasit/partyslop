@@ -1,0 +1,11 @@
+{
+  "name": {
+    "de": "Tribal-Tattoo von 2003",
+    "en": "Tribal tattoo from 2003"
+  },
+  "order": 1060,
+  "arm": {
+    "sleeve": "#f2c79b",
+    "hand": "#f2c79b"
+  }
+}

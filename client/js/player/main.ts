@@ -22,7 +22,6 @@ import { keepScreenOn } from '../common/wakelock.js';
 import { createAttention } from '../common/attention.js';
 import { attentionBuzz } from '../common/attention-fallback.js';
 import { emotionFaces, wardrobe } from './wardrobe.js';
-import { BUILDS, type Build } from '/shared/items.js';
 import {
   unknownPlayer,
   type ApiCall,
@@ -777,7 +776,6 @@ function showProfileEditor(mode: 'create' | 'guest' | 'edit') {
     name: base?.name || '',
     color:
       base?.color || state.palette[Math.floor(Math.random() * state.palette.length)] || '#ff4f9a',
-    build: (base?.build || 'normal') as Build,
     image: { kind: 'keep' } as DraftImage,
     previewUrl: base?.avatar || null,
   };
@@ -791,7 +789,6 @@ function showProfileEditor(mode: 'create' | 'guest' | 'edit') {
         {
           name: draft.name,
           color: draft.color,
-          build: draft.build,
           avatar: draft.previewUrl,
           equip: live?.equip,
           title: live?.title,
@@ -811,13 +808,13 @@ function showProfileEditor(mode: 'create' | 'guest' | 'edit') {
           h('h3', t('player.emotions')),
           emotionFaces({
             call,
-            me: () => ({ ...state.me!, color: draft.color, build: draft.build }),
+            me: () => ({ ...state.me!, color: draft.color }),
             onProfile,
           }),
           h('h3', t('shop.title')),
           wardrobe({
             call,
-            me: () => ({ ...state.me!, color: draft.color, build: draft.build }),
+            me: () => ({ ...state.me!, color: draft.color }),
             onProfile,
           }),
         ]
@@ -833,27 +830,6 @@ function showProfileEditor(mode: 'create' | 'guest' | 'edit') {
     draft.name = nameInput.value;
   });
 
-  // body build: slim, normal or fat
-  const buildRow = h('div.row.wrap.build-row');
-  const drawBuilds = () => {
-    clear(buildRow);
-    for (const b of BUILDS) {
-      buildRow.append(
-        h(
-          `button.btn.small${draft.build === b ? '.selected' : '.ghost'}`,
-          {
-            onclick: () => {
-              draft.build = b;
-              drawBuilds();
-              drawPreview();
-            },
-          },
-          t(`player.builds.${b}`),
-        ),
-      );
-    }
-  };
-  drawBuilds();
   const swatches = h('div.swatches');
   const drawSwatches = () => {
     clear(swatches);
@@ -920,11 +896,9 @@ function showProfileEditor(mode: 'create' | 'guest' | 'edit') {
         r = await call('POST', '/api/profiles', {
           name,
           color: draft.color,
-          build: draft.build,
           guest: mode === 'guest',
         });
-      else
-        r = await call('PATCH', '/api/profile', { name, color: draft.color, build: draft.build });
+      else r = await call('PATCH', '/api/profile', { name, color: draft.color });
       if (!r.ok) {
         err.textContent = t(
           r.error === 'name_taken'
@@ -978,8 +952,6 @@ function showProfileEditor(mode: 'create' | 'guest' | 'edit') {
       nameInput,
       h('label.lbl', t('player.color')),
       swatches,
-      h('label.lbl', t('player.build')),
-      buildRow,
       h('label.lbl', t('player.picture')),
       h(
         'div.row.pic-buttons',
@@ -1280,17 +1252,7 @@ function showIdle() {
 }
 
 const looks = (p: PublicProfile | null) =>
-  JSON.stringify([
-    p?.name,
-    p?.avatar,
-    p?.color,
-    p?.build,
-    p?.vip,
-    p?.faces,
-    p?.equip,
-    p?.title,
-    p?.glassesY,
-  ]);
+  JSON.stringify([p?.name, p?.avatar, p?.color, p?.vip, p?.faces, p?.equip, p?.title, p?.glassesY]);
 
 const viewKey = (v: PlayerView | null) =>
   v

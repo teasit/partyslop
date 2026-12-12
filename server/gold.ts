@@ -7,7 +7,8 @@
  *   weight(place) = players − place + 2
  *   4 players (100 gold): 36 / 29 / 21 / 14
  *
- * Items cost ITEM_PRICE (shared/items.ts, 30): one win ≈ one item, losing every time takes a few games.
+ * Common items cost 30 gold (DEFAULT_PRICES in shared/items.ts, changeable in the admin panel): one
+ * win ≈ one item, losing every time takes a few games.
  */
 export const GOLD_PER_PLAYER = 25;
 export const MIN_PLAYERS_FOR_GOLD = 2;

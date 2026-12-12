@@ -1,5 +1,5 @@
 import { createBotBrain, type BotBrain } from './botbrain.ts';
-import { BUILTIN_ITEMS, SLOTS, type Slot } from '../shared/items.ts';
+import { SLOTS, type Item, type Slot } from '../shared/items.ts';
 import { randomId } from './util.ts';
 import type { Room } from './room.ts';
 import type { PlayerSocket, Profile } from './types.ts';
@@ -19,10 +19,12 @@ const COLORS = [
 ];
 
 /** A random outfit from the built-in shop items (bots and demo players show off the shop). */
-export function randomOutfit(): Partial<Record<Slot, string>> {
+export function randomOutfit(
+  catalog: Pick<Item, 'id' | 'slot' | 'builtin'>[],
+): Partial<Record<Slot, string>> {
   const equip: Partial<Record<Slot, string>> = {};
   for (const slot of SLOTS) {
-    const items = BUILTIN_ITEMS.filter((it) => it.slot === slot);
+    const items = catalog.filter((it) => it.slot === slot && it.builtin);
     if (items.length && Math.random() < 0.6)
       equip[slot] = items[Math.floor(Math.random() * items.length)].id;
   }
@@ -61,7 +63,7 @@ export class LobbyBots {
 
   add(): string | null {
     if (this.bots.size >= MAX_BOTS) return null;
-    const { store } = this.room.d;
+    const { store, media } = this.room.d;
     const used = new Set([...this.bots.keys()].map((id) => store.profile(id)?.name));
     const i = NAMES.findIndex((n) => !used.has(`🤖 ${n}`));
     const id = `bot-${randomId(6)}`;
@@ -71,7 +73,7 @@ export class LobbyBots {
       color: COLORS[(i < 0 ? this.bots.size : i) % COLORS.length],
       image: 0,
       skin: 'robot',
-      equip: randomOutfit(),
+      equip: randomOutfit(media.items),
       createdAt: Date.now(),
       stats: { gamesPlayed: 0, gamesWon: 0, games: {} },
       achievements: {},

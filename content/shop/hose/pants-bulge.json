@@ -1,0 +1,12 @@
+{
+  "name": {
+    "de": "Hose mit Ansage",
+    "en": "Pants with a statement"
+  },
+  "nsfw": true,
+  "order": 950,
+  "y": 20,
+  "pants": {
+    "legs": "#f4f2ee"
+  }
+}

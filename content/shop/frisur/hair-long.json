@@ -1,0 +1,9 @@
+{
+  "name": {
+    "de": "Lange Mähne",
+    "en": "Long mane"
+  },
+  "order": 210,
+  "sink": 48,
+  "bevel": true
+}

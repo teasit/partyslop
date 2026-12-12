@@ -17,7 +17,9 @@ import {
 } from './helpers.ts';
 import { playerText } from '../server/text.ts';
 import { systemPrompt, DEFAULT_PREFS } from '../server/moderator/persona.ts';
-import { BUILTIN_ITEMS } from '../shared/items.ts';
+import fs from 'node:fs';
+import path from 'node:path';
+import { BUILTIN_SHOP } from '../server/items.ts';
 import { loadPromptSets } from '../server/games/quip/index.ts';
 
 let srv: TestServer;
@@ -52,8 +54,10 @@ test('moderator: clean in SFW lobbies, may swear in 18+ lobbies', () => {
 });
 
 test('built-in 18+ content and items are marked', () => {
-  assert.ok(BUILTIN_ITEMS.find((it) => it.id === NSFW_ITEM)?.nsfw);
-  assert.ok(!BUILTIN_ITEMS.find((it) => it.id === 'hat-party')?.nsfw);
+  const meta = (file: string) =>
+    JSON.parse(fs.readFileSync(path.join(BUILTIN_SHOP, file), 'utf8')) as { nsfw?: boolean };
+  assert.ok(meta(`brille/${NSFW_ITEM}.json`).nsfw);
+  assert.ok(!meta('hut/hat-party.json').nsfw);
   assert.ok(
     loadPromptSets(null).some((s) => s.nsfw),
     'Pointen Duell has an 18+ set',

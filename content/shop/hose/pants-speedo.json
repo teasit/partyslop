@@ -1,0 +1,12 @@
+{
+  "name": {
+    "de": "Knappe Badehose",
+    "en": "Tiny swim briefs"
+  },
+  "order": 1010,
+  "y": 22,
+  "pants": {
+    "legs": "#2a5ad8",
+    "shorts": 1
+  }
+}

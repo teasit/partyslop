@@ -1,0 +1,10 @@
+{
+  "name": {
+    "de": "Herzbrille",
+    "en": "Heart glasses"
+  },
+  "order": 130,
+  "y": 12,
+  "back": false,
+  "bevel": true
+}

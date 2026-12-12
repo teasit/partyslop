@@ -142,7 +142,6 @@ export function unknownPlayer(id: string): PublicProfile {
     faces: {},
     equip: {},
     title: null,
-    build: 'normal',
     vip: false,
   };
 }

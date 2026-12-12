@@ -1,0 +1,9 @@
+{
+  "name": {
+    "de": "Teufelshörner",
+    "en": "Devil horns"
+  },
+  "order": 320,
+  "sink": 4,
+  "bevel": true
+}

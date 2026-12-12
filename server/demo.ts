@@ -40,9 +40,13 @@ class MemoryStore extends Store {
     super(null);
   }
 
-  addBot(i: number, { name, color }: { name: string; color: string }): Profile {
+  addBot(
+    i: number,
+    { name, color }: { name: string; color: string },
+    catalog: Parameters<typeof randomOutfit>[0],
+  ): Profile {
     // every bot gets a random outfit – the demo shows off the shop too
-    const equip = randomOutfit();
+    const equip = randomOutfit(catalog);
     const p: Profile = {
       id: `demo-bot-${i}`,
       name,
@@ -114,7 +118,7 @@ class DemoSession {
     this.room = new Room({ ...deps, store, auth: NO_AUTH });
     this.room.selectedGame = gameId;
     this.bots = BOTS.map((b, i) => {
-      const prof = store.addBot(i, b);
+      const prof = store.addBot(i, b, deps.media.items);
       const ref: Bot['ref'] = {};
       const sock = botSocket(ref);
       ref.brain = createBotBrain({

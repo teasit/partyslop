@@ -12,6 +12,8 @@ import {
   gameIcon,
   crownEl,
   chipStack,
+  itemCatalog,
+  avatarsLoading,
 } from '../common/pixel.js';
 import { unknownPlayer, type HostApi, type HostModule } from '../common/api.js';
 import { fakePlayers, type Fixture, type Fixtures, type PreviewCtx } from './fixture.js';
@@ -46,10 +48,13 @@ declare global {
       string,
       { id: string; title: string; players: number; min: number; max: number }[]
     >;
+    /** the avatar painter, for scripts/avatars.ts (a contact sheet of shop items) */
+    __previewPixel?: { avatarEl: typeof avatarEl; itemCatalog: typeof itemCatalog };
   }
 }
 
 window.__previewErrors = [];
+window.__previewPixel = { avatarEl, itemCatalog };
 window.addEventListener('error', (e) => window.__previewErrors.push(String(e.message)));
 window.addEventListener('unhandledrejection', (e) =>
   window.__previewErrors.push(String(e.reason?.stack || e.reason)),
@@ -137,7 +142,7 @@ async function show(gameId: string) {
   if (!f) throw new Error(`no fixture "${fid}" for ${gameId} (has: ${Object.keys(fx).join(', ')})`);
   const r = range(f);
   const n = Math.min(r.max, Math.max(r.min, Number(q.get('players')) || r.players));
-  players = fakePlayers(n, Number(q.get('seed')) || 1);
+  players = fakePlayers(n, Number(q.get('seed')) || 1, [...(await itemCatalog()).values()]);
   const ctx: PreviewCtx = { players, now: Date.now() };
   document.title = `${gameId} · ${fid} · ${n}P – Preview`;
   // the TV's top bar (Weiter / Abbrechen / sound) – game headers leave room for it
@@ -178,7 +183,8 @@ const frames = (n: number) =>
 /**
  * Waits until the screen has settled: no scripted animation (flying chips …) has run for
  * `quietMs` – they often start after a delay – and the CSS animations that end (rows sliding in
- * one after the other, pop-ins) are over. Endless ones (idle bobbing, blinking) don't count.
+ * one after the other, pop-ins) are over, and avatars have their items. Endless animations (idle
+ * bobbing, blinking) don't count.
  * Gives up after `maxMs`.
  */
 async function settle(quietMs = 600, maxMs = 6000) {
@@ -194,7 +200,7 @@ async function settle(quietMs = 600, maxMs = 6000) {
           a.playState === 'running' &&
           (!(a instanceof CSSAnimation || a instanceof CSSTransition) || ends(a)),
       );
-    if (busy) busyAt = performance.now();
+    if (busy || avatarsLoading()) busyAt = performance.now();
     else if (performance.now() - busyAt >= quietMs) return;
   }
 }

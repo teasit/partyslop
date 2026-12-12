@@ -1,0 +1,12 @@
+{
+  "name": {
+    "de": "Lederhose",
+    "en": "Lederhosen"
+  },
+  "order": 970,
+  "y": 0,
+  "pants": {
+    "legs": "#7a4a22",
+    "shorts": 9
+  }
+}

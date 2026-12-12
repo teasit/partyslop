@@ -1,0 +1,9 @@
+{
+  "name": {
+    "de": "Cowboystiefel",
+    "en": "Cowboy boots"
+  },
+  "order": 440,
+  "dx": -4,
+  "bevel": true
+}

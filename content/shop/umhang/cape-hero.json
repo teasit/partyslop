@@ -1,0 +1,9 @@
+{
+  "name": {
+    "de": "Heldenumhang",
+    "en": "Hero cape"
+  },
+  "order": 340,
+  "y": -2,
+  "bevel": true
+}

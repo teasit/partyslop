@@ -1,0 +1,9 @@
+{
+  "name": {
+    "de": "Topfhelm",
+    "en": "Great helm"
+  },
+  "order": 80,
+  "sink": 42,
+  "bevel": true
+}

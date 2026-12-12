@@ -307,7 +307,7 @@ export function wardrobe({ call, me, onProfile }: SectionOptions): HTMLElement {
               : it.name,
           ),
           tag,
-          it.custom ? h('span.chip.custom', t('lobby.custom')) : null,
+          !it.builtin ? h('span.chip.custom', t('lobby.custom')) : null,
         ),
       );
     }

@@ -1,0 +1,9 @@
+{
+  "name": {
+    "de": "Verkehrshütchen",
+    "en": "Traffic cone"
+  },
+  "order": 500,
+  "sink": 8,
+  "bevel": true
+}

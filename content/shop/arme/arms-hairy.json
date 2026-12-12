@@ -1,0 +1,11 @@
+{
+  "name": {
+    "de": "Affenarme",
+    "en": "Monkey arms"
+  },
+  "order": 1070,
+  "arm": {
+    "sleeve": "#f2c79b",
+    "hand": "#f2c79b"
+  }
+}

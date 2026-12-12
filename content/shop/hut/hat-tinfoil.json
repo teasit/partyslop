@@ -1,0 +1,9 @@
+{
+  "name": {
+    "de": "Aluhut (gegen 5G)",
+    "en": "Tinfoil hat (blocks 5G)"
+  },
+  "order": 490,
+  "sink": 6,
+  "bevel": true
+}
