@@ -50,19 +50,6 @@ export function describe(look: Look): string[] {
   return lines;
 }
 
-/** The wanted poster: title, the person and (phones) what to look for. */
-export function poster(
-  look: Look,
-  { scale = 8, cls = '', text = true }: { scale?: number; cls?: string; text?: boolean } = {},
-): HTMLElement {
-  return h(
-    `div.wm-poster${cls ? `.${cls.trim().split(/\s+/).join('.')}` : ''}`,
-    h('div.wm-poster-title', t('wimmel.wanted')),
-    h('div.wm-poster-frame', spriteEl(look, scale)),
-    text ? h('ul.wm-poster-list', ...describe(look).map((l) => h('li', l))) : null,
-  );
-}
-
 export interface SceneView {
   el: HTMLElement;
   zoom(f: number): void;

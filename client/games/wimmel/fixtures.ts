@@ -1,5 +1,5 @@
-/** Sample TV screens for /preview.html?game=wimmel (see client/js/preview/fixture.js). */
-import type { Fixtures, PreviewCtx } from '/js/preview/fixture.js';
+/** Sample TV and phone screens for /preview.html?game=wimmel (see client/js/preview/fixture.js). */
+import type { Fixtures, PhoneFixtures, PreviewCtx } from '/js/preview/fixture.js';
 import { generateScene, SCENE_W, SCENE_H, type Scene } from '/shared/wimmel/scene.js';
 import type { MapId } from '/shared/wimmel/maps.js';
 import type { FBox, SceneInfo, WimmelTypes } from '/shared/games/wimmel.js';
@@ -145,5 +145,124 @@ export const fixtures: Fixtures<WimmelTypes> = {
         delta: 900 - i * 150,
       })),
     }),
+  },
+};
+
+/** The phone while searching the beach (no misses, nothing found yet). */
+function searching(ctx: PreviewCtx, o: object = {}) {
+  const p = picture('beach');
+  return {
+    screen: 'search' as const,
+    key: 'q2',
+    ...round,
+    scene: p.info,
+    look: p.scene.wanted.look,
+    endsAt: ctx.now + 41_000,
+    hint: null,
+    misses: [] as [number, number][],
+    frozenUntil: 0,
+    found: null,
+    out: false,
+    ...o,
+  };
+}
+
+export const phone: PhoneFixtures<WimmelTypes> = {
+  intro: {
+    title: 'Intro',
+    view: () => ({ screen: 'intro', key: 'intro', rounds: 5, time: 60, difficulty: 'medium' }),
+  },
+  wait: { title: 'Waiting', view: () => ({ screen: 'wait', key: 'w' }) },
+  wanted: {
+    title: 'Wanted poster',
+    view: (ctx) => ({
+      screen: 'wanted',
+      key: 'w2',
+      ...round,
+      look: picture('village').scene.wanted.look,
+      map: 'village',
+      endsAt: ctx.now + 6000,
+    }),
+  },
+  search: { title: 'Searching', view: (ctx) => searching(ctx) },
+  miss: {
+    title: 'Two misses, frozen for a moment, with a hint',
+    view: (ctx) => {
+      const t = picture('beach').target;
+      return searching(ctx, {
+        misses: [
+          [0.3, 0.4],
+          [0.6, 0.7],
+        ],
+        frozenUntil: ctx.now + 2500,
+        hint: { x: t.x + t.w / 2 + 0.05, y: t.y + t.h / 2 - 0.04, r: 0.1 },
+      });
+    },
+  },
+  found: {
+    title: 'Found it',
+    view: (ctx) => {
+      const t = picture('beach').target;
+      return searching(ctx, {
+        misses: [[0.3, 0.4]],
+        found: { ms: 12_400, points: 880, place: 2, at: [t.x + t.w / 2, t.y + t.h / 2] },
+      });
+    },
+  },
+  out: {
+    title: 'Out (three misses)',
+    view: (ctx) =>
+      searching(ctx, {
+        misses: [
+          [0.3, 0.4],
+          [0.6, 0.7],
+          [0.5, 0.2],
+        ],
+        out: true,
+      }),
+  },
+  reveal: {
+    title: 'Reveal (found)',
+    view: (ctx) => {
+      const p = picture('winter');
+      const c: [number, number] = [p.target.x + p.target.w / 2, p.target.y + p.target.h / 2];
+      return {
+        screen: 'reveal',
+        key: 'r2',
+        ...round,
+        scene: p.info,
+        look: p.scene.wanted.look,
+        target: p.target,
+        mine: { pid: ctx.players[0].id, ms: 9400, points: 910, misses: 0, pins: [c] },
+      };
+    },
+  },
+  revealMissed: {
+    title: 'Reveal (not found)',
+    view: (ctx) => {
+      const p = picture('winter');
+      return {
+        screen: 'reveal',
+        key: 'r2',
+        ...round,
+        scene: p.info,
+        look: p.scene.wanted.look,
+        target: p.target,
+        mine: {
+          pid: ctx.players[0].id,
+          ms: null,
+          points: 0,
+          misses: 3,
+          pins: [
+            [0.2, 0.5],
+            [0.3, 0.55],
+          ],
+        },
+      };
+    },
+  },
+  scores: {
+    title: 'Standings',
+    view: () => ({ screen: 'scores', key: 's2', score: 3400, rank: 2, delta: 760, players: 5 }),
   },
 };
