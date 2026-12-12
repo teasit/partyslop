@@ -2,16 +2,24 @@
   "version": "2.0.0",
   "tasks": [
     {
-      // compiles the browser code (client/ → dist/web) on every change
+      // bundles the browser code (client/ → dist/web/assets, esbuild) and type-checks it on every change
       "label": "tsc: watch client",
       "type": "shell",
-      "command": "node node_modules/typescript/bin/tsc -p client --watch --preserveWatchOutput",
+      "command": "node scripts/build-web.ts --dev --watch",
       "isBackground": true,
-      "problemMatcher": "$tsc-watch",
+      "problemMatcher": {
+        "owner": "esbuild",
+        "pattern": { "regexp": "^✘ \\[ERROR\\] (.*)$", "message": 1 },
+        "background": {
+          "activatesForPattern": true,
+          "beginsPattern": "^\\[build-web\\] watching",
+          "endsPattern": "^\\[build-web\\] (build|errors)"
+        }
+      },
       "presentation": { "reveal": "silent", "panel": "dedicated" }
     },
     {
-      // type-checks server, tests and scripts and compiles the browser code once
+      // type-checks server, tests, scripts and the browser code, then bundles it once
       "label": "build",
       "type": "npm",
       "script": "build",

@@ -1,6 +1,7 @@
 {
-  // Browser side: compiled to plain ES modules in dist/web (no bundler), served as /js/…, /games/…, /shared/….
-  // Imports use the browser URLs; "paths" tells tsc which source file each URL belongs to.
+  // Browser side: tsc only type-checks; esbuild bundles it (scripts/build-web.ts → dist/web/assets).
+  // Imports use the logical browser URLs (/js/…, /games/…, /shared/…); "paths" tells tsc which source
+  // file each URL belongs to, and the build resolves them the same way.
   "extends": "../tsconfig.base.json",
   "compilerOptions": {
     "module": "esnext",
@@ -14,12 +15,12 @@
       "/vendor/pixi.mjs": ["../node_modules/pixi.js"],
       "/vendor/pixi3d/pixijs-3d.min.mjs": ["../node_modules/@pixi/3d"]
     },
-    "rootDir": "..",
-    "outDir": "../dist/web",
-    "sourceMap": true,
-    "inlineSources": true,
+    "noEmit": true,
     // shared/*.ts import each other with .ts extensions (Node runs them directly)
-    "rewriteRelativeImportExtensions": true
+    "allowImportingTsExtensions": true,
+    // Preact components (TSX) – see client/js/common/kit/
+    "jsx": "react-jsx",
+    "jsxImportSource": "preact"
   },
   "include": [".", "../shared", "../types"]
 }

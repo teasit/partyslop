@@ -5,6 +5,7 @@
  * processing stays on – it helps speech recognition.
  * Browsers only allow the microphone on secure pages (HTTPS or localhost).
  */
+import { asset } from './assets.js';
 export type StreamStatus = 'on' | 'denied' | 'insecure' | 'unsupported';
 
 export interface MicStream {
@@ -53,7 +54,7 @@ export async function startMicStream(
     stream = await navigator.mediaDevices.getUserMedia({
       audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
     });
-    await ctx.audioWorklet.addModule('/js/common/pcm-worklet.js');
+    await ctx.audioWorklet.addModule(asset('/js/common/pcm-worklet.js'));
     const src = ctx.createMediaStreamSource(stream);
     const node = new AudioWorkletNode(ctx, 'pp-pcm');
     const from = ctx.sampleRate;

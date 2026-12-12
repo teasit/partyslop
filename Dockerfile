@@ -1,8 +1,9 @@
 # syntax=docker/dockerfile:1
 
 # ------------------------------------------------------------------ build
-# Type-checks everything and compiles the browser code (TypeScript → dist/web). The output is
-# plain JavaScript, so this stage runs on the build machine's platform (no emulation for arm64).
+# Type-checks everything and bundles the browser code (esbuild → dist/web/assets, hashed and
+# precompressed .br/.gz). The output is plain JavaScript, so this stage runs on the build
+# machine's platform (no emulation for arm64).
 FROM --platform=$BUILDPLATFORM node:24-slim AS build
 WORKDIR /app
 COPY package.json package-lock.json ./
@@ -12,6 +13,7 @@ COPY types ./types
 COPY shared ./shared
 COPY server ./server
 COPY client ./client
+COPY public ./public
 COPY scripts ./scripts
 COPY test ./test
 RUN npm run build
