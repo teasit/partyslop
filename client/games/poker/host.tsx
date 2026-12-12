@@ -105,9 +105,8 @@ function Chips({ n, unit }: { n: number; unit: number }) {
   return <Dom node={node} />;
 }
 
-/** A community "card": hint 1, hint 2 (left of the table) or the answer (on the felt). */
-function Card({ i, text, label }: { i: number; text: string | null; label: string }) {
-  const base = i < 2 ? 'pk-card pk-hint' : 'pk-card';
+/** A hint "card" (left of the table): face down until it is turned up. */
+function Card({ text, label }: { text: string | null; label: string }) {
   const body = useRef<HTMLDivElement>(null);
   // hand-written hints can be a full sentence – shrink the text until it fits the card
   useLayoutEffect(() => {
@@ -118,8 +117,8 @@ function Card({ i, text, label }: { i: number; text: string | null; label: strin
       b.style.fontSize = `${parseFloat(getComputedStyle(b).fontSize) * 0.88}px`;
   }, [text]);
   return (
-    <div class={text != null ? `${base} up flip${i === 2 ? ' answer' : ''}` : `${base} down`}>
-      {/* the backs say what is coming: "Tipp 1", "Tipp 2", "Antwort" */}
+    <div class={text != null ? 'pk-card up flip' : 'pk-card down'}>
+      {/* the backs say what is coming: "Tipp 1", "Tipp 2" */}
       <div class="pk-card-back">
         <span>{label}</span>
       </div>
@@ -538,18 +537,21 @@ function Table({ data: d, api }: { data: V<'table'>; api: Api }) {
       <div class="pk-main" ref={main}>
         {/* the hints lie open on the left, below the question; the table keeps the middle for the pot */}
         <div class="pk-hints" ref={hints}>
-          <Card i={0} text={texts[0]} label={labels[0]} />
-          <Card i={1} text={texts[1]} label={labels[1]} />
+          <Card text={texts[0]} label={labels[0]} />
+          <Card text={texts[1]} label={labels[1]} />
         </div>
         <div class="pk-table" ref={table}>
           <div class="pk-rail" ref={rail} />
           <div class="pk-felt">
             <div class="pk-felt-line" />
+            {/* the pot has the middle of the felt; the answer pops up above it once revealed */}
             <div class="pk-centre">
-              <div class="pk-cards">
-                <Card i={2} text={texts[2]} label={labels[2]} />
+              <div class={texts[2] != null ? 'pk-answer pop-in' : 'pk-answer hidden'}>
+                <div class="pk-answer-label">{labels[2]}</div>
+                <div class="pk-answer-num">{texts[2] ?? ''}</div>
               </div>
-              <div class="pk-pot" ref={potEl}>
+              {/* paid out: the plaque goes, its room stays (chips still fly from here, the answer stays put) */}
+              <div class={pot ? 'pk-pot' : 'pk-pot empty'} ref={potEl}>
                 <div class="pk-pot-chips">{pot ? <Chips n={pot} unit={chipUnit} /> : null}</div>
                 <div>
                   <div class="pk-pot-label">{t('poker.pot')}</div>
