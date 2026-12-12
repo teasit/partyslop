@@ -102,6 +102,11 @@ export interface GameScreen<D, E = unknown> {
    * right now, e.g. `[...root.querySelectorAll('.xy-board')]` (asked for each emote).
    */
   emoteKeepOut?(): Element[];
+  /**
+   * TV: the opposite – pictures that are only a backdrop (a 3D world filling the whole screen), so
+   * emotes may pop up over them; what on them matters goes into emoteKeepOut.
+   */
+  emoteScenery?(): Element[];
 }
 
 /** client/games/<id>/host.ts */

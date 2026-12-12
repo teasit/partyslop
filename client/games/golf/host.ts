@@ -1,7 +1,6 @@
 import { h, clear, append } from '/js/common/dom.js';
 import { useCss, screenRouter } from '/js/common/ui.js';
 import { timerBar } from './timer.js';
-import { emoteImg } from '/js/common/pixel.js';
 import { GolfStage, paintGround } from './scene.js';
 import { missText, rangeScreen } from './range.js';
 import {
@@ -18,25 +17,28 @@ import {
   type ShotResult,
 } from '/shared/games/golf.js';
 import type { HostApi } from '/js/common/api.js';
-import type { Emote, PublicProfile } from '/shared/protocol.js';
+import type { PublicProfile } from '/shared/protocol.js';
 import type { Pose } from '/shared/items.js';
 
 type Api = HostApi<GolfTypes>;
 type View = GolfHostView;
 type V<S extends View['screen']> = Extract<View, { screen: S }>;
 
-const EMOTE_MS = 2600;
 const FLYOVER_MS = 6000;
 
 useCss('/games/golf/golf.css');
 
-/** TV of Golf: a 3D pixel golf course, the avatar swings the club the phone swings. */
+/**
+ * TV of Golf: a 3D pixel golf course, the avatar swings the club the phone swings. Emotes pop up as
+ * everywhere: the course is only a backdrop for them – but for the middle of the picture (the
+ * golfer, the ball and its line to the green) and the HUD.
+ */
 export function mount(root: HTMLElement, api: Api) {
   return screenRouter<View, Api, GolfHostEvent>(
     root,
     api,
     { calib: rangeScreen, course },
-    { cls: 'gf', reactions: false },
+    { cls: 'gf', reactions: false, scenery: '.gf-stage > canvas', keepOut: '.gf-playline' },
   );
 }
 
@@ -197,15 +199,14 @@ function course(root: HTMLElement, d: V<'course'>, api: Api) {
   const upBar = h('div.gf-upbar', upInfo, bar.el);
   const banner = h('div.gf-banner');
   const overlay = h('div.gf-overlay');
-  const emoteBox = h('div.gf-emotes');
   const hud = h(
     'div.gf-hud',
+    h('div.gf-playline'),
     h('div.gf-hud-top', holeInfo, windEl),
     map.el,
     upBar,
     banner,
     overlay,
-    emoteBox,
   );
   stageBox.append(hud);
   root.append(stageBox);
@@ -521,7 +522,6 @@ function course(root: HTMLElement, d: V<'course'>, api: Api) {
   mapLoop();
 
   draw(d);
-  let emoteSide = 0;
   return {
     update: draw,
     onEvent(e: GolfHostEvent) {
@@ -548,19 +548,6 @@ function course(root: HTMLElement, d: V<'course'>, api: Api) {
         drawUp();
         drawMap();
       }
-    },
-    onEmote(pid: string, emote: Emote) {
-      if (emoteBox.childElementCount > 12) return true;
-      const side = emoteSide++ % 2 ? 'right' : 'left';
-      const el = h(
-        `div.gf-emote.${side}`,
-        { style: { [side]: `${2 + Math.random() * 9}%`, animationDuration: `${EMOTE_MS}ms` } },
-        emoteImg(emote, 64),
-        faceEl(api.player(pid), 28),
-      );
-      emoteBox.append(el);
-      setTimeout(() => el.remove(), EMOTE_MS);
-      return true;
     },
     destroy() {
       clearTimeout(mapRaf);
