@@ -48,7 +48,9 @@ function Intro({ data: d, api }: Props<'intro'>) {
       game="snake"
       endsAt={d.endsAt}
       music="rave"
-      rules={[1, 2, 3, 4].map((n) => t(`snake.intro.rule${n}`))}
+      rules={[1, 2, 3, 4].map((n) =>
+        t(n === 3 && !d.passthrough ? 'snake.intro.rule3self' : `snake.intro.rule${n}`),
+      )}
       info={t('snake.intro.mode', { rounds: d.rounds })}
     />
   );
@@ -230,7 +232,13 @@ function Play({ data: d, api }: Props<'play'>) {
               ) : (
                 <>
                   {name(l.pid, 18)}
-                  {` ${t(l.how === 'wall' ? 'snake.board.wall' : 'snake.board.crashed')}`}
+                  {` ${t(
+                    l.how === 'wall'
+                      ? 'snake.board.wall'
+                      : l.how === 'self'
+                        ? 'snake.board.self'
+                        : 'snake.board.crashed',
+                  )}`}
                 </>
               )}
             </div>
