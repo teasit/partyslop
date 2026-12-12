@@ -1,6 +1,7 @@
-/** Sample TV screens for /preview.html?game=mutter (see client/js/preview/fixture.ts). */
-import type { Fixtures, PreviewCtx } from '/js/preview/fixture.js';
+/** Sample TV and phone screens for /preview.html?game=mutter (see client/js/preview/fixture.ts). */
+import type { Fixtures, PhoneFixtures, PreviewCtx } from '/js/preview/fixture.js';
 import type {
+  FighterPhone,
   Fighter,
   MatchView,
   MutterHostView,
@@ -201,6 +202,143 @@ export const fixtures: Fixtures<MutterTypes> = {
         freestyle: true,
         net: -3,
       },
+    }),
+  },
+};
+
+const JOKES = [
+  { id: 1, text: JOKE },
+  { id: 2, text: 'Deine Mutter ist so langsam, sie bekommt Strafzettel fürs Parken – beim Gehen.' },
+  {
+    id: 3,
+    text: 'Deine Mutter ist so vergesslich, sie hat sich selbst beim Versteckspielen verloren.',
+  },
+];
+
+/** A battler's phone in match m1 (I am player 0, against player 1). */
+const fight = (ctx: PreviewCtx, o: Partial<FighterPhone>) => ({
+  screen: 'battle' as const,
+  key: 'm1',
+  mode: 'tournament' as const,
+  round: 3,
+  bestOf: 5,
+  role: 'fighter' as const,
+  opponent: ctx.players[1].id,
+  myTurn: true,
+  state: 'pick' as const,
+  endsAt: ctx.now + 20_000,
+  jokes: JOKES,
+  transcribe: false,
+  forced: false,
+  text: null,
+  canVote: false,
+  turnN: 3,
+  ...o,
+});
+
+export const phone: PhoneFixtures<MutterTypes> = {
+  intro: {
+    title: 'Intro',
+    view: () => ({ screen: 'intro', key: 'intro', mode: 'tournament', bestOf: 5 }),
+  },
+  write: {
+    title: 'Writing jokes (2 of 5)',
+    view: (ctx) => ({
+      screen: 'write',
+      key: 'w',
+      mode: 'tournament',
+      topUp: false,
+      endsAt: ctx.now + 120_000,
+      jokes: JOKES.slice(0, 2),
+      starters: [
+        'Deine Mutter ist so alt,',
+        'Deine Mutter ist so faul,',
+        'Deine Mutter ist so arm,',
+      ],
+      target: 5,
+      max: 140,
+    }),
+  },
+  pick: { title: 'My turn: pick a joke', view: (ctx) => fight(ctx, {}) },
+  countdown: {
+    title: 'No jokes left: freestyle in …',
+    view: (ctx) =>
+      fight(ctx, { state: 'countdown', jokes: [], forced: true, endsAt: ctx.now + 4_000 }),
+  },
+  freestyle: {
+    title: 'Freestyle (without transcription)',
+    view: (ctx) => fight(ctx, { state: 'freestyle', text: 'Deine Mutter ist so …' }),
+  },
+  deliver: { title: 'My joke is read out', view: (ctx) => fight(ctx, { state: 'deliver' }) },
+  opponent: {
+    title: "The opponent's turn",
+    view: (ctx) => fight(ctx, { myTurn: false, state: 'deliver' }),
+  },
+  rate: {
+    title: "Rating the opponent's joke (a fighter, nobody else votes)",
+    view: (ctx) => fight(ctx, { myTurn: false, state: 'vote', canVote: true }),
+  },
+  vote: {
+    title: 'Audience: rating (one 🔥 given)',
+    me: 3,
+    view: (ctx) => ({
+      screen: 'battle',
+      key: 'm1',
+      mode: 'tournament',
+      round: 3,
+      bestOf: 5,
+      role: 'voter',
+      a: ctx.players[0].id,
+      b: ctx.players[1].id,
+      voteOpen: true,
+      turnN: 3,
+      attacker: ctx.players[0].id,
+      endsAt: ctx.now + 8_000,
+    }),
+    events: () => [{ e: 'reacted', fire: 1, boo: 0, n: 3 }],
+  },
+  watch: {
+    title: 'Audience: watching',
+    me: 3,
+    view: (ctx) => ({
+      screen: 'battle',
+      key: 'm1',
+      mode: 'tournament',
+      round: 3,
+      bestOf: 5,
+      role: 'voter',
+      a: ctx.players[0].id,
+      b: ctx.players[1].id,
+      voteOpen: false,
+      turnN: 3,
+      attacker: null,
+      endsAt: 0,
+    }),
+  },
+  next: {
+    title: 'Waiting: next match',
+    me: 3,
+    view: (ctx) => ({
+      screen: 'wait',
+      key: 'n',
+      mode: 'tournament',
+      next: { a: ctx.players[0].id, b: ctx.players[1].id },
+    }),
+  },
+  out: {
+    title: 'Knocked out',
+    me: 3,
+    view: () => ({ screen: 'wait', key: 'o', mode: 'tournament', next: null, out: true }),
+  },
+  standings: {
+    title: 'Standings',
+    view: () => ({
+      screen: 'standings',
+      key: 's',
+      mode: 'tournament',
+      rank: 2,
+      score: 21,
+      players: 6,
     }),
   },
 };
