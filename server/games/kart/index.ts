@@ -1,0 +1,556 @@
+import { RoundGame, rankScores } from '../base.ts';
+import { kartBot } from './bot.ts';
+import {
+  BOX_RESPAWN_MS,
+  COUNTDOWN_MS,
+  FINISH_GRACE_MS,
+  ITEM_USES,
+  Laps,
+  MAX_PLAYERS,
+  OIL_LIFE,
+  PLACE_PTS,
+  ROCKET_LIFE,
+  ROCKET_V,
+  TICK_MS,
+  rollItem,
+  type Hazard,
+  type Item,
+  type KartMsg,
+  type KartRow,
+  type KartSettings,
+  type KartTypes,
+  type RaceResult,
+  type Standing,
+} from '../../../shared/games/kart.ts';
+import { cleanRow } from '../../../shared/games/kart/remote.ts';
+import { getTrack, TRACK_IDS } from '../../../shared/games/kart/tracks.ts';
+import type { Track } from '../../../shared/games/kart/track.ts';
+import type { GameDef } from '../../types.ts';
+
+const INTRO_MS = 12_000;
+const RESULTS_MS = 12_000;
+/** the fastest a kart can go (m/s) – faster rows are not believed */
+const MAX_V = 45;
+/** a race ends at the latest after this many seconds per lap */
+const LAP_CAP_S = 150;
+/** achievements */
+const SNIPER_HITS = 3;
+
+interface Racer {
+  pid: string;
+  laps: Laps;
+  row: KartRow | null;
+  /** server ms since the start of the last row (its own stamp) */
+  rowT: number;
+  /** s of the last believed row */
+  s: number;
+  lapStart: number;
+  best: number | null;
+  /** ms from the start, when home */
+  time: number | null;
+  place: number | null;
+  item: Item | null;
+  uses: number;
+  hits: number;
+  grid: number;
+  /** led at every standings check so far */
+  ledAll: boolean;
+}
+
+/**
+ * Vollgas: kart races on the phones. The server is the referee – it counts laps from the rows the
+ * phones send (checkpoints in order), keeps the places, decides what is in an item box and who
+ * got it first, launches rockets and drops oil, and passes everything on 20 times a second. It
+ * does no physics: every phone drives its own kart (see shared/games/kart.ts for why).
+ */
+class KartGame extends RoundGame<KartTypes, KartSettings> {
+  race = 0;
+  track: Track = getTrack(TRACK_IDS[0]);
+  trackId = TRACK_IDS[0];
+  goAt = 0;
+  order: string[] = [];
+  racers = new Map<string, Racer>();
+  boxes: Record<number, number> = {};
+  hazards: Hazard[] = [];
+  nextId = 1;
+  firstHomeAt = 0;
+  stopTick: (() => void) | null = null;
+  tickN = 0;
+  results: RaceResult[] = [];
+  lastTracks: string[] = [];
+
+  constructor(ctx: KartGame['ctx'], s: KartSettings) {
+    super(ctx, s);
+    this.initScores();
+  }
+
+  // ------------------------------------------------------------------ flow
+
+  override start() {
+    this.phase = 'intro';
+    this.ctx.host({
+      screen: 'intro',
+      key: 'intro',
+      endsAt: Date.now() + INTRO_MS,
+      races: this.s.races,
+      laps: this.s.laps,
+      steer: this.s.steer,
+    });
+    this.ctx.allPlayers(() => ({ screen: 'intro', key: 'intro', steer: this.s.steer }));
+    this.after(INTRO_MS, () => this.startRace());
+  }
+
+  pickTrack(): string {
+    if (TRACK_IDS.includes(this.s.track)) return this.s.track;
+    // random: not the same one twice in a row
+    const fresh = TRACK_IDS.filter((id) => id !== this.lastTracks.at(-1));
+    return fresh[Math.floor(Math.random() * fresh.length)];
+  }
+
+  startRace() {
+    this.race++;
+    this.trackId = this.pickTrack();
+    this.lastTracks.push(this.trackId);
+    this.track = getTrack(this.trackId);
+    const pids = this.ctx.participants().slice(0, MAX_PLAYERS);
+    // first race random; then the leaders start at the back
+    if (this.race === 1) pids.sort(() => Math.random() - 0.5);
+    else pids.sort((a, b) => (this.scores.get(a) || 0) - (this.scores.get(b) || 0));
+    this.order = pids;
+    this.racers.clear();
+    pids.forEach((pid, i) =>
+      this.racers.set(pid, {
+        pid,
+        laps: new Laps(this.track.L),
+        row: null,
+        rowT: -Infinity,
+        s: this.track.grid(i).s,
+        lapStart: 0,
+        best: null,
+        time: null,
+        place: null,
+        item: null,
+        uses: 0,
+        hits: 0,
+        grid: i,
+        ledAll: true,
+      }),
+    );
+    this.boxes = {};
+    this.hazards = [];
+    this.firstHomeAt = 0;
+    this.goAt = Date.now() + COUNTDOWN_MS;
+    this.tickN = 0;
+    this.phase = 'race';
+    this.broadcast();
+    this.loop();
+    this.ctx.moderate({
+      kind: 'race',
+      weight: 0.3,
+      stale: () => Date.now() > this.goAt,
+      what: `Rennen ${this.race} von ${this.s.races} auf der Strecke "${this.ctx.t(`kart.track.${this.trackId}`)}": ${pids.length} Karts in der Startaufstellung, ${this.s.laps} Runden.`,
+    });
+  }
+
+  /** ms since the start signal */
+  now() {
+    return Date.now() - this.goAt;
+  }
+
+  loop() {
+    this.stopTick = this.ctx.timer(TICK_MS, () => {
+      this.tick();
+      if (this.phase === 'race') this.loop();
+    });
+  }
+
+  tick() {
+    const t = this.now();
+    this.tickN++;
+    this.hazards = this.hazards.filter((h) => t - h.t0 <= h.life);
+    const k = this.order.map((pid) => this.racers.get(pid)?.row ?? null);
+    const tick: { e: 'tick'; t: number; k: (KartRow | null)[]; st?: Standing[] } = {
+      e: 'tick',
+      t,
+      k,
+    };
+    if (this.tickN % 5 === 0) {
+      const places = this.places();
+      tick.st = this.order.map((pid) => {
+        const r = this.racers.get(pid)!;
+        return [Math.max(0, r.laps.lap), places.get(pid) ?? 0, r.time != null ? 1 : 0];
+      });
+      if (t > 5000)
+        for (const [pid, place] of places)
+          if (place !== 1) {
+            const r = this.racers.get(pid);
+            if (r) r.ledAll = false;
+          }
+    }
+    this.ctx.hostEvent(tick);
+    this.ctx.broadcastEvent(tick);
+    this.checkEnd();
+  }
+
+  /** The places right now: home first (by time), then by the distance driven. */
+  places(): Map<string, number> {
+    const list = [...this.racers.values()].sort((a, b) => {
+      if (a.place != null || b.place != null) return (a.place ?? Infinity) - (b.place ?? Infinity);
+      return b.laps.dist(b.s) - a.laps.dist(a.s);
+    });
+    return new Map(list.map((r, i) => [r.pid, i + 1]));
+  }
+
+  checkEnd() {
+    const now = Date.now();
+    const racing = [...this.racers.values()].filter(
+      (r) => r.time == null && this.ctx.isOnline(r.pid),
+    );
+    const allHome = racing.length === 0;
+    const grace = this.firstHomeAt && now > this.firstHomeAt + FINISH_GRACE_MS;
+    const cap = now > this.goAt + this.s.laps * LAP_CAP_S * 1000;
+    if (allHome || grace || cap) this.endRace();
+  }
+
+  endRace() {
+    if (this.phase !== 'race') return;
+    this.stopTick?.();
+    this.stopTick = null;
+    this.phase = 'results';
+    const places = this.places();
+    const list = [...this.racers.values()].sort(
+      (a, b) => (places.get(a.pid) ?? 99) - (places.get(b.pid) ?? 99),
+    );
+    const n = list.length;
+    this.results = list.map((r, i) => ({
+      pid: r.pid,
+      place: i + 1,
+      time: r.time,
+      best: r.best,
+      pts: n > 1 ? (PLACE_PTS[i] ?? 0) : 0,
+    }));
+    for (const res of this.results) {
+      this.addScore(res.pid, res.pts);
+      this.ctx.stat(res.pid, 'races');
+      const r = this.racers.get(res.pid)!;
+      if (res.place === 1 && n > 1) {
+        this.ctx.stat(res.pid, 'wins');
+        if (n >= 3 && r.ledAll) this.ctx.unlock(res.pid, 'flag_to_flag');
+        if (n >= 4 && r.grid === n - 1) this.ctx.unlock(res.pid, 'comeback');
+      }
+    }
+    const next = this.race >= this.s.races ? 'end' : 'race';
+    const totals = Object.fromEntries([...this.scores]);
+    const ranks = new Map(this.standings().map((r) => [r.pid, r.rank]));
+    const key = `res${this.race}`;
+    this.ctx.host({
+      screen: 'results',
+      key,
+      race: this.race,
+      races: this.s.races,
+      track: this.trackId,
+      results: this.results,
+      totals,
+      endsAt: Date.now() + RESULTS_MS,
+      next,
+    });
+    this.ctx.allPlayers((pid) => {
+      const res = this.results.find((x) => x.pid === pid);
+      return {
+        screen: 'results',
+        key,
+        place: res?.place ?? null,
+        time: res?.time ?? null,
+        pts: res?.pts ?? 0,
+        total: totals[pid] || 0,
+        rank: ranks.get(pid) ?? 0,
+        next,
+      };
+    });
+    const win = this.results[0];
+    if (win && n > 1)
+      this.ctx.moderate({
+        kind: 'race_end',
+        weight: 0.45,
+        stale: () => this.phase !== 'results',
+        what: `Rennen ${this.race} ist vorbei.`,
+        facts: {
+          sieger: this.pname(win.pid),
+          zeit: win.time != null ? `${(win.time / 1000).toFixed(1)} s` : null,
+          zweiter: this.pname(this.results[1]?.pid),
+        },
+      });
+    this.modStandings(this.race, this.s.races);
+    this.after(RESULTS_MS, () => (next === 'end' ? this.finishGame() : this.startRace()));
+  }
+
+  finishGame() {
+    this.phase = 'done';
+    this.ctx.finish(
+      [...this.scores].map(([pid, score]) => ({
+        id: pid,
+        score,
+        label: this.ctx.t('kart.label', { n: score }),
+      })),
+    );
+  }
+
+  // ------------------------------------------------------------------ views
+
+  base(key: string) {
+    return {
+      key,
+      race: this.race,
+      races: this.s.races,
+      track: this.trackId,
+      laps: this.s.laps,
+      goAt: this.goAt,
+      order: this.order,
+      steer: this.s.steer,
+      items: this.s.items,
+      boxes: { ...this.boxes },
+      hazards: this.hazards,
+    };
+  }
+
+  broadcast() {
+    if (this.phase !== 'race') return;
+    const key = `race${this.race}`;
+    this.ctx.host({
+      screen: 'race',
+      ...this.base(key),
+      scores: Object.fromEntries([...this.scores]),
+    });
+    this.ctx.allPlayers((pid) =>
+      this.racers.has(pid)
+        ? {
+            screen: 'race',
+            ...this.base(key),
+            me: pid,
+            color: this.ctx.profile(pid)?.color || '#ff4f9a',
+          }
+        : { screen: 'watch', key: `watch${this.race}` },
+    );
+  }
+
+  // ------------------------------------------------------------------ input
+
+  onPlayer(pid: string, msg: KartMsg) {
+    if (!msg || typeof msg !== 'object' || this.phase !== 'race') return;
+    const r = this.racers.get(pid);
+    if (!r) return;
+    if (msg.a === 'st') this.onRow(r, msg.k);
+    else if (msg.a === 'box') this.onBox(r, msg.id);
+    else if (msg.a === 'use') this.onUse(r, msg);
+    else if (msg.a === 'hit') this.onHit(r, msg.id);
+  }
+
+  onRow(r: Racer, raw: unknown) {
+    const row = cleanRow(raw);
+    if (!row) return;
+    const now = this.now();
+    // the stamp: not from the future, not older than 2 s (then it is "now")
+    if (row[0] > now + 100 || row[0] < now - 2000) row[0] = now;
+    if (row[0] <= r.rowT) return;
+    const s = row[1] / 100;
+    if (s < 0 || s >= this.track.L) return;
+    const dtS = Math.max(0.02, (row[0] - r.rowT) / 1000);
+    const moved = Math.abs(this.track.delta(r.s, s));
+    // faster than any kart: not believed (respawns go back, which is fine: backwards is slow)
+    if (r.row && moved > MAX_V * dtS + 12 && this.track.delta(r.s, s) > 0) return;
+    r.row = row;
+    r.rowT = row[0];
+    if (row[0] < 0 || r.time != null) return;
+    r.s = s;
+    if (!r.laps.see(s)) return;
+    const lap = r.laps.lap;
+    if (lap >= 1) {
+      const lt = row[0] - r.lapStart;
+      if (r.best == null || lt < r.best) r.best = lt;
+    }
+    r.lapStart = row[0];
+    if (lap >= this.s.laps) this.home(r, row[0]);
+    else if (lap >= 1) {
+      this.ctx.hostEvent({ e: 'lap', pid: r.pid, lap });
+      this.ctx.broadcastEvent({ e: 'lap', pid: r.pid, lap });
+    }
+  }
+
+  home(r: Racer, t: number) {
+    const done = [...this.racers.values()].filter((x) => x.place != null).length;
+    r.place = done + 1;
+    r.time = Math.max(0, t);
+    if (!this.firstHomeAt) this.firstHomeAt = Date.now();
+    const e = { e: 'fin' as const, pid: r.pid, place: r.place, time: r.time };
+    this.ctx.hostEvent(e);
+    this.ctx.broadcastEvent(e);
+    if (r.place === 1)
+      this.ctx.moderate({
+        kind: 'finish',
+        weight: 0.5,
+        stale: () => this.phase !== 'race',
+        what: `Der erste Kart ist im Ziel!`,
+        facts: { sieger: this.pname(r.pid), zeit: `${(r.time / 1000).toFixed(1)} s` },
+      });
+  }
+
+  onBox(r: Racer, id: unknown) {
+    const now = this.now();
+    const box = this.track.boxes.find((b) => b.id === id);
+    if (!box) return;
+    // somebody else was first, items are off, or not racing: the phone learns it got nothing new
+    const there = (this.boxes[box.id] ?? -Infinity) <= now;
+    const near = Math.abs(this.track.delta(box.s, r.s)) < 30;
+    if (this.s.items && r.time == null && now >= 0 && there && near) {
+      this.boxes[box.id] = now + BOX_RESPAWN_MS;
+      const e = { e: 'box' as const, id: box.id, at: this.boxes[box.id] };
+      this.ctx.hostEvent(e);
+      this.ctx.broadcastEvent(e);
+      if (!r.item) {
+        const place = this.places().get(r.pid) ?? 1;
+        r.item = rollItem(place, this.racers.size, Math.random());
+        r.uses = ITEM_USES[r.item];
+      }
+    }
+    this.ctx.playerEvent(r.pid, { e: 'item', item: r.item, uses: r.uses });
+  }
+
+  onUse(r: Racer, msg: Extract<KartMsg, { a: 'use' }>) {
+    if (!r.item || r.uses <= 0) return;
+    const it = r.item;
+    r.uses--;
+    if (r.uses <= 0) r.item = null;
+    this.ctx.playerEvent(r.pid, { e: 'item', item: r.item, uses: r.uses });
+    if (it !== 'rocket' && it !== 'oil') return;
+    const now = this.now();
+    const tr = this.track;
+    const num = (v: unknown, d: number) => (Number.isFinite(Number(v)) ? Number(v) : d);
+    // where the phone says it was – but not far from its last row
+    let s = tr.wrap(num(msg.s, r.s));
+    if (Math.abs(tr.delta(r.s, s)) > 30) s = r.s;
+    const d = Math.max(-tr.wall, Math.min(tr.wall, num(msg.d, 0)));
+    const t0 = Math.max(now - 1000, Math.min(now, num(msg.t, now)));
+    const v = Math.max(0, Math.min(MAX_V, num(msg.v, 0)));
+    const h: Hazard =
+      it === 'rocket'
+        ? {
+            id: this.nextId++,
+            kind: 'rocket',
+            owner: r.pid,
+            s: tr.wrap(s + 2.5),
+            d,
+            v: v + ROCKET_V,
+            t0,
+            life: ROCKET_LIFE,
+          }
+        : {
+            id: this.nextId++,
+            kind: 'oil',
+            owner: r.pid,
+            s: tr.wrap(s - 2.5),
+            d,
+            v: 0,
+            t0,
+            life: OIL_LIFE,
+          };
+    this.hazards.push(h);
+    this.ctx.hostEvent({ e: 'shot', h });
+    this.ctx.broadcastEvent({ e: 'shot', h });
+  }
+
+  onHit(r: Racer, id: unknown) {
+    const i = this.hazards.findIndex((h) => h.id === id);
+    if (i < 0) return;
+    const h = this.hazards[i];
+    // the victim must be near it
+    const at = this.track.wrap(h.s + (h.v * Math.max(0, this.now() - h.t0)) / 1000);
+    if (Math.abs(this.track.delta(at, r.s)) > 40) return;
+    this.hazards.splice(i, 1);
+    const e = { e: 'gone' as const, id: h.id, victim: r.pid };
+    this.ctx.hostEvent(e);
+    this.ctx.broadcastEvent(e);
+    if (h.owner === r.pid) return;
+    this.ctx.stat(h.owner, 'hits');
+    const owner = this.racers.get(h.owner);
+    if (owner && ++owner.hits >= SNIPER_HITS) this.ctx.unlock(h.owner, 'sniper');
+  }
+
+  override onHost(msg: { a?: unknown }) {
+    // "Weiter" skips the intro and the results – never a running race
+    if (msg?.a === 'next' && this.phase !== 'race') this.skip();
+  }
+
+  onJoin(pid: string) {
+    if (!this.scores.has(pid)) this.scores.set(pid, 0);
+    // a running race has its grid: watch, drive in the next one
+    if (this.phase === 'race') this.ctx.player(pid, { screen: 'watch', key: `watch${this.race}` });
+    return true;
+  }
+
+  override onReconnect() {
+    if (this.phase === 'race') this.broadcast();
+  }
+
+  override dispose() {
+    super.dispose();
+    this.stopTick?.();
+  }
+}
+
+/** for the tests */
+export { KartGame, rankScores };
+
+const kart: GameDef<KartSettings, KartTypes> = {
+  id: 'kart',
+  order: 197,
+  demo: { races: 1, laps: 1, track: 'looping', steer: 'touch', items: true },
+  moderator: {
+    talk: 0.35,
+    about:
+      'Vollgas: ein Kart-Rennen. Jeder fährt sein eigenes Kart auf dem Handy (geneigt wie ein Lenkrad oder mit dem Daumen), der Fernseher zeigt das Rennen. Driften lädt einen Mini-Turbo, Boost-Felder geben Schub, es gibt Sprünge und einen Looping. In Itemboxen stecken Turbos, Raketen, Ölflecken und Schutzschilde.',
+  },
+  beta: true,
+  icon: '🏎️',
+  pausable: false,
+  minPlayers: 1,
+  maxPlayers: MAX_PLAYERS,
+  achievements: [
+    { id: 'flag_to_flag', icon: '🏁' },
+    { id: 'comeback', icon: '📈' },
+    { id: 'sniper', icon: '🚀' },
+  ],
+  stats: ['wins', 'races', 'hits'],
+  bot: kartBot,
+
+  settingsSchema({ i18n }) {
+    const t = i18n.t;
+    return [
+      {
+        key: 'steer',
+        type: 'select',
+        default: 'tilt',
+        options: (['tilt', 'touch'] as const).map((v) => ({
+          value: v,
+          label: t(`kart.steer.${v}`),
+        })),
+      },
+      {
+        key: 'track',
+        type: 'select',
+        default: 'random',
+        options: ['random', ...TRACK_IDS].map((v) => ({ value: v, label: t(`kart.track.${v}`) })),
+      },
+      { key: 'races', type: 'number', min: 1, max: 6, step: 1, default: 2 },
+      { key: 'laps', type: 'number', min: 1, max: 5, step: 1, default: 3 },
+      { key: 'items', type: 'bool', default: true },
+      { key: 'how', type: 'info', icon: '📱', text: t('kart.settings.how') },
+    ];
+  },
+
+  create(ctx, settings) {
+    const steer = settings.steer === 'touch' ? 'touch' : 'tilt';
+    const track = [...TRACK_IDS, 'random'].includes(settings.track) ? settings.track : 'random';
+    return new KartGame(ctx, { ...settings, steer, track, items: settings.items !== false });
+  },
+};
+export default kart;

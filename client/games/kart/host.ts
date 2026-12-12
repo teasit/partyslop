@@ -1,0 +1,301 @@
+import { h, clear } from '/js/common/dom.js';
+import { useCss, screenRouter, hostIntro } from '/js/common/ui.js';
+import { KartScene, type Driver3D } from './scene.js';
+import {
+  type Hazard,
+  type KartEvent,
+  type KartHostView,
+  type KartTypes,
+  type Standing,
+} from '/shared/games/kart.js';
+import { getTrack } from '/shared/games/kart/tracks.js';
+import { newFrame, type Track } from '/shared/games/kart/track.js';
+import { RemoteKart } from '/shared/games/kart/remote.js';
+import type { HostApi } from '/js/common/api.js';
+
+type Api = HostApi<KartTypes>;
+type View = KartHostView;
+type V<S extends View['screen']> = Extract<View, { screen: S }>;
+
+useCss('/games/kart/kart.css');
+
+const FEED_MAX = 4;
+/** the TV camera stays on a kart at least this long */
+const FOCUS_MIN_MS = 4000;
+
+/**
+ * TV of Vollgas: the race seen from behind the leading kart (the players look at their phones –
+ * the TV is for everybody else and for a glance), the live order on the right, the track map
+ * bottom left; between the races the results.
+ */
+export function mount(root: HTMLElement, api: Api) {
+  return screenRouter<View, Api, KartEvent>(
+    root,
+    api,
+    { intro, race, results },
+    { cls: 'kart', keepOut: '.kt-tv, .kt-side, .kt-map' },
+  );
+}
+
+function intro(root: HTMLElement, d: V<'intro'>, api: Api) {
+  const { t } = api;
+  return hostIntro(root, api, {
+    game: 'kart',
+    endsAt: d.endsAt,
+    music: 'tension',
+    rules: [
+      t(`kart.intro.${d.steer}`),
+      t('kart.intro.rule2'),
+      t('kart.intro.rule3'),
+      t('kart.intro.rule4'),
+    ],
+    info: t('kart.intro.mode', { races: d.races, laps: d.laps }),
+  });
+}
+
+const fmtTime = (ms: number) => {
+  const s = ms / 1000;
+  return `${Math.floor(s / 60)}:${(s % 60).toFixed(2).padStart(5, '0')}`;
+};
+
+/** The track from above, scaled into a canvas. */
+function drawMap(c: HTMLCanvasElement, t: Track) {
+  const g = c.getContext('2d')!;
+  const b = t.box;
+  const pad = 10;
+  const k = Math.min((c.width - 2 * pad) / (b.x1 - b.x0), (c.height - 2 * pad) / (b.z1 - b.z0));
+  const ox = pad + (c.width - 2 * pad - (b.x1 - b.x0) * k) / 2,
+    oz = pad + (c.height - 2 * pad - (b.z1 - b.z0) * k) / 2;
+  const at = (x: number, z: number): [number, number] => [ox + (x - b.x0) * k, oz + (z - b.z0) * k];
+  g.clearRect(0, 0, c.width, c.height);
+  g.lineCap = g.lineJoin = 'round';
+  for (const [w, col] of [
+    [9, 'rgba(20,12,28,.75)'],
+    [5, '#c9bfe8'],
+  ] as const) {
+    g.beginPath();
+    for (let i = 0; i <= t.n; i += 4) {
+      const j = i % t.n;
+      const [x, y] = at(t.px[j], t.pz[j]);
+      if (i === 0) g.moveTo(x, y);
+      else g.lineTo(x, y);
+    }
+    g.closePath();
+    g.lineWidth = w;
+    g.strokeStyle = col;
+    g.stroke();
+  }
+  // start line
+  const [sx, sy] = at(t.px[0], t.pz[0]);
+  g.fillStyle = '#f4f0ff';
+  g.fillRect(sx - 3, sy - 3, 6, 6);
+  return at;
+}
+
+function race(root: HTMLElement, d: V<'race'>, api: Api) {
+  const { t, audio, faceEl } = api;
+  audio.playMusic('tension');
+  audio.setIntensity(0.5);
+  const track = getTrack(d.track);
+  const stageBox = h('div.kt-tv');
+  const big = h('div.kt-big');
+  const board = h('div.kt-board');
+  const feed = h('div.kt-feed');
+  const raceChip = h('div.kt-chip', t('kart.board.race', { n: d.race, total: d.races }));
+  const trackChip = h('div.kt-chip', t(`kart.track.${d.track}`));
+  const mapC = h('canvas.kt-map', { width: 260, height: 200 }) as HTMLCanvasElement;
+  const dots = h('canvas.kt-map.kt-dots', { width: 260, height: 200 }) as HTMLCanvasElement;
+  root.append(
+    h(
+      'div.kt-play',
+      stageBox,
+      big,
+      h('div.kt-mapbox', mapC, dots),
+      h('div.kt-side', h('div.kt-top', raceChip, trackChip), board, feed),
+    ),
+  );
+  const at = drawMap(mapC, track);
+  const dg = dots.getContext('2d')!;
+
+  const drivers: Driver3D[] = d.order.map((pid) => {
+    const p = api.player(pid);
+    const canvas = (facing: 'front' | 'back') =>
+      api.avatarEl(p, { scale: 1, react: false, facing }).querySelector('canvas')!;
+    return {
+      pid,
+      name: p.name,
+      color: parseInt((p.color || '#ff4f9a').slice(1, 7), 16),
+      front: canvas('front'),
+      back: canvas('back'),
+    };
+  });
+  const scene = new KartScene({ parent: stageBox, track, drivers, items: d.items, scale: 'auto' });
+  const karts = new Map(d.order.map((pid) => [pid, new RemoteKart(track)]));
+  const boxes: Record<number, number> = { ...d.boxes };
+  const hazards = new Map<number, Hazard>(d.hazards.map((x) => [x.id, x]));
+  let standings: Standing[] = [];
+  let focus = d.order[0];
+  let focusAt = 0;
+  const now = () => api.serverNow() - d.goAt;
+
+  const drawBoard = () => {
+    const rows = d.order
+      .map((pid, i) => ({ pid, st: standings[i] }))
+      .sort((a, b) => (a.st?.[1] ?? 99) - (b.st?.[1] ?? 99));
+    clear(board).append(
+      ...rows.map(({ pid, st }, i) => {
+        const p = api.player(pid);
+        return h(
+          `div.kt-row${st?.[2] ? '.home' : ''}${pid === focus ? '.focus' : ''}`,
+          { style: { '--c': p.color } },
+          h('span.kt-rank', `${i + 1}.`),
+          faceEl(p, 24),
+          h('span.kt-name', p.name),
+          h(
+            'span.kt-laps',
+            st?.[2]
+              ? '🏁'
+              : t('kart.board.lapOf', { n: Math.min(d.laps, (st?.[0] ?? 0) + 1), total: d.laps }),
+          ),
+        );
+      }),
+    );
+  };
+  drawBoard();
+
+  const addFeed = (text: string) => {
+    feed.prepend(h('div.kt-feed-line', ...api.iconText(text)));
+    while (feed.children.length > FEED_MAX) feed.lastElementChild?.remove();
+  };
+
+  let goShown = false;
+  let alive = true;
+  scene.ready.then(() => {
+    if (!alive) return;
+    scene.stage.onFrame((dt) => {
+      const n = now();
+      scene.tick(dt);
+      for (const [pid, r] of karts) {
+        r.update(dt);
+        scene.setKart(pid, r.has ? r.shown : null, dt);
+      }
+      scene.setBoxes(boxes, n, dt);
+      for (const x of hazards.values()) if (n - x.t0 > x.life) hazards.delete(x.id);
+      scene.setHazards(hazards.values(), n);
+      // follow the leader (not too nervously)
+      const lead = d.order[standings.findIndex((s) => s[1] === 1)] ?? focus;
+      if (lead !== focus && performance.now() - focusAt > FOCUS_MIN_MS) {
+        focus = lead;
+        focusAt = performance.now();
+        drawBoard();
+      }
+      const fk = karts.get(focus);
+      if (fk?.has) scene.chase(fk.shown, dt, { back: 7, high: 2.6, fov: 64 });
+      else {
+        // before the first rows: the grid from behind
+        const f = newFrame();
+        const g = track.grid(0);
+        const p = track.toWorld(g.s - 14, 0, 6, f);
+        const cam = scene.stage.view.camera;
+        cam.position.set(p.x, p.y, p.z);
+        const q = track.toWorld(g.s + 6, 0, 0, f);
+        cam.lookAt(q);
+      }
+      // countdown
+      if (n < 0) {
+        big.textContent = n > -3000 ? String(Math.ceil(-n / 1000)) : '';
+        big.className = 'kt-big count';
+      } else if (!goShown) {
+        goShown = true;
+        big.textContent = t('kart.hud.go');
+        big.className = 'kt-big go';
+        setTimeout(() => (big.textContent = ''), 1000);
+      }
+      // the map
+      dg.clearRect(0, 0, dots.width, dots.height);
+      for (const [pid, r] of karts) {
+        if (!r.has) continue;
+        const k = r.shown;
+        const f = newFrame();
+        const p = k.air ? { x: k.p[0], z: k.p[2] } : track.toWorld(k.s, k.d, 0, f);
+        const [x, y] = at(p.x, p.z);
+        dg.beginPath();
+        dg.arc(x, y, pid === focus ? 7 : 5, 0, Math.PI * 2);
+        dg.fillStyle = api.player(pid).color || '#fff';
+        dg.fill();
+        dg.lineWidth = 2;
+        dg.strokeStyle = '#140c1c';
+        dg.stroke();
+      }
+    });
+  });
+
+  return {
+    onEvent(e: KartEvent) {
+      const n = now();
+      if (e.e === 'tick') {
+        e.k.forEach((row, i) => {
+          if (row) karts.get(d.order[i])?.push(row, n);
+        });
+        if (e.st) {
+          standings = e.st;
+          drawBoard();
+        }
+      } else if (e.e === 'box') boxes[e.id] = e.at;
+      else if (e.e === 'shot') {
+        hazards.set(e.h.id, e.h);
+        if (e.h.kind === 'rocket') audio.ding?.();
+      } else if (e.e === 'gone') {
+        hazards.delete(e.id);
+        const k = e.victim ? karts.get(e.victim)?.shown : null;
+        if (k) {
+          const p = k.air
+            ? { x: k.p[0], y: k.p[1], z: k.p[2] }
+            : track.toWorld(k.s, k.d, 0.6, newFrame());
+          scene.boom(p.x, p.y, p.z, true);
+        }
+      } else if (e.e === 'lap')
+        addFeed(t('kart.board.lapDone', { name: api.player(e.pid).name, n: e.lap + 1 }));
+      else if (e.e === 'fin') {
+        addFeed(`🏁 ${e.place}. ${api.player(e.pid).name} · ${fmtTime(e.time)}`);
+        if (e.place === 1) audio.fanfare?.();
+      }
+    },
+    destroy() {
+      alive = false;
+      scene.destroy();
+    },
+  };
+}
+
+function results(root: HTMLElement, d: V<'results'>, api: Api) {
+  const { t, faceEl } = api;
+  root.append(
+    h(
+      'div.kt-results.panel',
+      h('h2', t('kart.results.title', { n: d.race })),
+      h(
+        'div.kt-res-list',
+        ...d.results.map((r) => {
+          const p = api.player(r.pid);
+          return h(
+            `div.kt-res${r.place === 1 ? '.first' : ''}`,
+            { style: { '--c': p.color } },
+            h('span.kt-rank', `${r.place}.`),
+            faceEl(p, 32),
+            h('span.kt-name', p.name),
+            h('span.kt-time', r.time != null ? fmtTime(r.time) : t('kart.results.dnf')),
+            h(
+              'span.kt-best.muted',
+              r.best != null ? t('kart.results.best', { t: fmtTime(r.best) }) : '',
+            ),
+            h('span.kt-pts', `+${r.pts}`),
+            h('span.kt-total', String(d.totals[r.pid] ?? 0)),
+          );
+        }),
+      ),
+      h('div.muted', t(d.next === 'end' ? 'kart.results.end' : 'kart.results.next')),
+    ),
+  );
+  return {};
+}
