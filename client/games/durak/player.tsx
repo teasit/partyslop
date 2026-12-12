@@ -170,22 +170,15 @@ function TableScreen({ data: x, api }: Props<'table'>) {
     setPicked(new Set());
   }
 
-  // what to do?
+  // no hint what to do (the buttons and the drop zones tell): only a note (an error) – or, once out,
+  // the place (no hand, no buttons: the line costs nothing)
   const mineSeat = x.seats.find((s) => s.pid === me);
-  let msg = '';
-  if (mineSeat?.out) msg = t('durak.player.out', { n: mineSeat.out });
-  else if (isDef)
-    msg = x.taking
-      ? t('durak.player.taking')
-      : x.transfer.length
-        ? t('durak.player.defendOrPush')
-        : x.table.length
-          ? t('durak.player.defend')
-          : t('durak.player.wait');
-  else if (me === x.attacker && !x.table.length) msg = t('durak.player.yourTurnAttack');
-  else if (x.canAttack || x.canPass) msg = t('durak.player.throwIn');
-  // the hint (dkp-hint) gives way on a phone held sideways, a note (an error) doesn't
-  const status = note && note.on === x ? note : { text: msg, cls: 'dkp-status dkp-hint' };
+  const status =
+    note && note.on === x
+      ? note
+      : mineSeat?.out
+        ? { text: t('durak.player.out', { n: mineSeat.out }), cls: 'dkp-status' }
+        : null;
 
   // 📳 a move only I can make (defend, open the attack): buzz shortly before the time is up
   // (the start of a bout already buzzes via the 'bout' event)
@@ -224,11 +217,12 @@ function TableScreen({ data: x, api }: Props<'table'>) {
         </div>
       </div>
       <TimerBar endsAt={x.closing ? null : x.endsAt} />
-      {/* the whole table takes attacks; the open attack cards in it (pair:<i>) take defenses */}
+      {/* the whole table – down to the hand – takes attacks; the open attack cards in it (pair:<i>)
+          take defenses. The note sits at its bottom: the zone stays as big, nothing jumps */}
       <div class="dkp-table" data-drop="table">
         <Table d={x} onTarget={isDef && !x.taking ? defendAt : null} cw="44px" />
+        {status && <div class={status.cls}>{status.text}</div>}
       </div>
-      <div class={status.cls}>{status.text}</div>
       <div class="dkp-hand">
         <Hand
           cards={x.hand}

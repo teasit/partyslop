@@ -339,16 +339,22 @@
   font-family: var(--title);
   font-size: 10px;
 }
+/* the drop zone for attacks: all the height down to the hand, the cards at its top – 3 pairs to a
+   row (3 × 1.35 cw + 2 gaps × 0.25 cw = 4.55 cw fit in 5 cw, 4 pairs need 6.15 cw) */
 .dkp-table {
-  min-height: 150px;
+  flex: 1;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  justify-content: center;
 }
+.dkp-table .dk-table {
+  max-width: calc(var(--cw) * 5);
+}
+/* an error, "pick a card" or the place once out: at the bottom of the table, under its cards */
 .dkp-status {
+  margin-top: auto;
   text-align: center;
   color: var(--cyan);
-  min-height: 1.2em;
 }
 .dkp-status.err {
   color: var(--red);
@@ -356,7 +362,6 @@
 /* flex: none – a scroll container may shrink to nothing: on a short screen the cards were cut off */
 .dkp-hand {
   flex: none;
-  margin-top: auto;
   overflow-x: auto;
   overflow-y: visible;
   padding-bottom: 4px;
@@ -385,7 +390,7 @@
   flex-basis: 100%;
 }
 /* a phone held sideways (the header and the emotes are columns, player.css): the height is short –
-   no hint (an error still shows), the table takes what is left, the buttons are one low row */
+   the table is one row, the buttons are one low row */
 @media (orientation: landscape) and (max-height: 500px) {
   .dkp {
     gap: 4px;
@@ -393,12 +398,8 @@
   .dkp-seat {
     padding: 2px 6px;
   }
-  .dkp-hint {
-    display: none;
-  }
-  .dkp-table {
-    flex: 1;
-    min-height: auto;
+  .dkp-table .dk-table {
+    max-width: none;
   }
   .dkp-btns {
     flex-wrap: nowrap;

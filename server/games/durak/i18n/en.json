@@ -44,12 +44,6 @@
   },
   "player": {
     "transfer": "Push on",
-    "defendOrPush": "Defend – or push it on with a card of the same rank (drag it onto the free table).",
-    "yourTurnAttack": "You attack! Drag a card onto the table.",
-    "throwIn": "Throw in (drag a card onto the table) or press “Done”.",
-    "defend": "Defend: drag a card onto the card on the table.",
-    "taking": "You take the cards.",
-    "wait": "Wait…",
     "play": "Play",
     "cheatPlay": "🤫 Cheat",
     "take": "Take",
