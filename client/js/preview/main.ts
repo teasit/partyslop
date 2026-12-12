@@ -67,11 +67,22 @@ if (q.has('still')) {
   };
   document.head.append(
     Object.assign(document.createElement('style'), {
-      textContent:
-        '*,*::before,*::after{animation-duration:0s!important;animation-delay:0s!important;' +
-        'animation-iteration-count:1!important;transition:none!important;caret-color:transparent!important}',
+      textContent: '*{caret-color:transparent!important}',
     }),
   );
+}
+
+/**
+ * &still, once the screen has settled: animations that end jump to their end, endless ones
+ * (blinking, bobbing) stand at their start.
+ */
+function freezeAnimations() {
+  for (const a of document.getAnimations()) {
+    if (a.effect?.getComputedTiming().endTime === Infinity) {
+      a.pause();
+      a.currentTime = 0;
+    } else a.finish();
+  }
 }
 
 // a phone screen: the phone's stylesheets instead of the TV's
@@ -379,6 +390,7 @@ try {
   // layout code that measures (ResizeObserver, fit-to-size loops) has run, chips have landed
   await frames(2);
   if (game && !q.has('nosettle')) await settle();
+  if (q.has('still')) freezeAnimations();
   document.documentElement.dataset.preview = window.__previewErrors.length ? 'error' : 'ready';
 } catch (err) {
   const msg = String((err as Error)?.stack || err);

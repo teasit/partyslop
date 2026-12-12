@@ -290,9 +290,9 @@ preview finds the file on its own (the server lists the games that have one at
   `shots/<id>/`, `--phone` the phone fixtures (390×844; `--size phone,phone-s` also 360×640); it
   fails on page errors (see `scripts/shoot.ts --help`).
 - `--still` (`&still` in the URL) freezes what changes from load to load – the clock stands
-  still (countdowns stay full, animated items show their first frame), CSS animations jump to
-  their end, `Math.random` is seeded – so two runs (before and after a change) can be compared
-  pixel by pixel.
+  still (countdowns stay full, animated items show their first frame), `Math.random` is seeded,
+  and once the screen has settled, animations jump to their end (endless ones stand at their
+  start) – so two runs (before and after a change) can be compared pixel by pixel.
 
 A fixture may return several views, applied in order – for screens that animate from the
 previous state (see `showdown` in `client/games/poker/fixtures.ts`), plus `events` to fire.
