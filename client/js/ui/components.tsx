@@ -23,6 +23,11 @@ import {
   type TextEntry as TextEntryWidget,
   type TextEntryOptions,
 } from '../common/textinput.js';
+import {
+  numberPad,
+  type NumberPad as NumberPadWidget,
+  type NumberPadOptions,
+} from '../common/keypad.js';
 import type { BaseApi } from '../common/api.js';
 import type { Standing } from '/shared/games/common.js';
 import { timeColor, useEverySecond, useTimeLeft } from './time.js';
@@ -496,6 +501,24 @@ export function TextEntry({
   useEffect(() => {
     onReady?.(w);
     if (focus) w.focus();
+  }, []);
+  return <Dom node={w.el} />;
+}
+
+/**
+ * The phones' number keypad (numberPad()) – made once per component (give it a `key` to start
+ * over). `onReady(w)` gets the widget (value, set).
+ */
+export function NumberPad({
+  onSubmit,
+  onReady,
+  ...opts
+}: NumberPadOptions & { onReady?: (w: NumberPadWidget) => void }) {
+  const latest = useRef(onSubmit);
+  latest.current = onSubmit;
+  const w = useWidget(() => numberPad({ ...opts, onSubmit: (v) => latest.current(v) }));
+  useEffect(() => {
+    onReady?.(w);
   }, []);
   return <Dom node={w.el} />;
 }
