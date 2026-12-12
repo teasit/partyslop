@@ -23,6 +23,7 @@ import {
 } from '/shared/games/snapshot.js';
 import { PhoneStage, frameSize, type PhoneRunner } from './phone3d.js';
 import type { PlayerApi } from '/js/common/api.js';
+import { fmtClock } from '/shared/clock.js';
 
 type Api = PlayerApi<SnapTypes>;
 type View = SnapPlayerView;
@@ -244,8 +245,7 @@ function play(root: HTMLElement, d: V<'play'>, api: Api) {
   let dazzledUntil = 0;
   const loop = setInterval(() => {
     const now = api.serverNow();
-    const left = Math.max(0, Math.ceil((cur.endsAt - now) / 1000));
-    clockText.textContent = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+    clockText.textContent = fmtClock(cur.endsAt - now);
     const sLeft = Math.ceil((cur.statusUntil - now) / 1000);
     chip.classList.toggle('hidden', !cur.status || sLeft <= 0);
     if (cur.status && sLeft > 0)

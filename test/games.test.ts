@@ -647,3 +647,37 @@ test('pointen duell: write, duels, final round, audience', { timeout: 60_000 }, 
   for (const ph of phones) ph.ws.close();
   host.close();
 });
+
+test('pointen duell: when every phone drops at once, the write phase waits for them', async () => {
+  const { host, phones } = await setupTable(srv, ['Wa', 'Wb', 'Wc']);
+  const schema = await schemaOf(host, 'quip');
+  host.send({
+    t: 'start',
+    gameId: 'quip',
+    settings: {
+      rounds: 1,
+      writeTime: 60,
+      voteTime: 60,
+      finalRound: false,
+      sets: schema.find((f) => f.key === 'sets').options.map((o) => o.value),
+    },
+  });
+  await host.game('intro');
+  host.send({ t: 'next' });
+  await host.game('write');
+  // the Wi-Fi of the room goes down: nobody is online any more
+  for (const p of phones) p.ws.close();
+  await host.wait(
+    (m) => m.t === 'room' && phones.every((p) => !m.players.find((x) => x.id === p.pid)?.online),
+    5000,
+    'all offline',
+  );
+  const moved = await host
+    .wait(
+      (m) => m.t === 'view' && m.view?.screen === 'game' && m.view.data?.screen !== 'write',
+      2000,
+    )
+    .catch(() => null);
+  assert.equal(moved?.view.data.screen, undefined, 'an empty lobby is not "everybody wrote"');
+  host.close();
+});

@@ -20,6 +20,7 @@ import {
   type Phase,
 } from '../../../shared/games/horde.ts';
 import type { GameDef } from '../../types.ts';
+import { RealtimeLoop } from '../../kit/loop.ts';
 
 const INTRO_MS = 12_000;
 /** won or lost: this long on the TV before the podium */
@@ -47,8 +48,10 @@ class Horde extends RoundGame<HordeTypes, HordeSettings> {
   gamePhase: Phase = 'countdown';
   phaseEndsAt = 0;
   result: 'won' | 'lost' | null = null;
-  stopTick: (() => void) | null = null;
-  lastStep = 0;
+  /** the simulation: TICK_MS steps while the round is played */
+  loop = new RealtimeLoop(this.ctx, TICK_MS, (dt, now) => this.step(dt, now), {
+    while: () => this.phase === 'play',
+  });
   tickN = 0;
   heroesDirty = false;
   heroesAt = 0;
@@ -84,8 +87,7 @@ class Horde extends RoundGame<HordeTypes, HordeSettings> {
     this.gamePhase = 'countdown';
     this.phaseEndsAt = Date.now() + COUNTDOWN_MS;
     this.broadcast();
-    this.lastStep = Date.now();
-    this.loop();
+    this.loop.start();
     this.after(COUNTDOWN_MS, () => this.nextWave());
   }
 
@@ -105,16 +107,6 @@ class Horde extends RoundGame<HordeTypes, HordeSettings> {
         facts: { spieler: this.world.order.map((p) => this.pname(p)) },
       });
     }
-  }
-
-  loop() {
-    this.stopTick = this.ctx.timer(TICK_MS, () => {
-      const now = Date.now();
-      const dt = Math.min(0.1, Math.max(0, (now - this.lastStep) / 1000));
-      this.lastStep = now;
-      this.step(dt, now);
-      if (this.phase === 'play') this.loop();
-    });
   }
 
   step(dt: number, now: number) {
@@ -261,8 +253,7 @@ class Horde extends RoundGame<HordeTypes, HordeSettings> {
 
   finishGame() {
     this.phase = 'done';
-    this.stopTick?.();
-    this.stopTick = null;
+    this.loop.stop();
     this.ctx.finish(
       [...this.scores].map(([pid, score]) => ({
         id: pid,
@@ -376,7 +367,7 @@ class Horde extends RoundGame<HordeTypes, HordeSettings> {
 
   override dispose() {
     super.dispose();
-    this.stopTick?.();
+    this.loop.stop();
   }
 }
 

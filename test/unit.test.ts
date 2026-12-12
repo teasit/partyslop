@@ -11,6 +11,7 @@ import {
 import quiz, { scoreRound } from '../server/games/quiz/index.ts';
 import { builtinDir, isUntranslated } from '../server/content.ts';
 import { isPrivateIp, hostAllowed, cleanName, parseCookies } from '../server/util.ts';
+import { fmtClock } from '../shared/clock.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -238,4 +239,13 @@ test('pickFresh remembers whether an entry comes from a custom set (also when pi
   const again = pickFresh<{ q: string }>([{ title: '', icon: '', items: picked }], 10);
   assert.equal(again.find((p) => p.q === 'b')!.setCustom, true);
   assert.equal(again.find((p) => p.q === 'b')!.setTitle, 'Eigenes');
+});
+
+test('fmtClock: rounds up, minutes and seconds agree', () => {
+  assert.equal(fmtClock(125_000), '2:05');
+  assert.equal(fmtClock(119_500), '2:00', 'not "1:00" (minutes floored, seconds rounded up)');
+  assert.equal(fmtClock(59_200), '1:00');
+  assert.equal(fmtClock(800), '0:01');
+  assert.equal(fmtClock(0), '0:00');
+  assert.equal(fmtClock(-5000), '0:00');
 });

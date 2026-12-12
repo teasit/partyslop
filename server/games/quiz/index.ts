@@ -264,9 +264,7 @@ export class Quiz extends RoundGame<QuizTypes, QuizSettings> {
 
   onLeave() {
     if (this.phase !== 'question') return;
-    const online = this.ctx.onlineParticipants();
-    if (online.length && online.every((p) => this.answers.has(p)))
-      this.after(900, () => this.reveal());
+    if (this.ctx.everyOnline((p) => this.answers.has(p))) this.after(900, () => this.reveal());
   }
 
   currentPlayerView(pid: string): QuizPlayerView {

@@ -657,7 +657,10 @@ function artCanvas(
   rows.forEach((row, y) =>
     [...row].forEach((ch, x) => {
       if (ch === '.') return;
-      const col = ch === 'C' || ch === 'D' || ch === 'E' ? resolve(ch) : resolve(art.colors[ch]);
+      // 'C'/'D'/'E' are the player's colors – unless the item gives them its own color
+      const col = resolve(
+        art.colors[ch] ?? (ch === 'C' || ch === 'D' || ch === 'E' ? ch : undefined),
+      );
       if (!col) return;
       ctx.fillStyle = col;
       ctx.fillRect(x, y, 1, 1);

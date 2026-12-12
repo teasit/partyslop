@@ -9,6 +9,7 @@ import {
   type SnakeRow,
 } from '/shared/games/snake.js';
 import type { HostApi } from '/js/common/api.js';
+import { fmtClock } from '/shared/clock.js';
 
 type Api = HostApi<SnakeTypes>;
 type View = SnakeHostView;
@@ -42,11 +43,6 @@ function intro(root: HTMLElement, d: V<'intro'>, api: Api) {
     info: t('snake.intro.mode', { rounds: d.rounds }),
   });
 }
-
-const fmtClock = (ms: number) => {
-  const s = Math.max(0, Math.ceil(ms / 1000));
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-};
 
 // ------------------------------------------------------------------ the round
 

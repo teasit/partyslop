@@ -13,6 +13,7 @@ import type {
 } from '/shared/games/blast.js';
 import type { HostApi } from '/js/common/api.js';
 import type { Emote } from '/shared/protocol.js';
+import { fmtClock } from '/shared/clock.js';
 
 type Api = HostApi<BlastTypes>;
 type View = BlastHostView;
@@ -76,11 +77,6 @@ function intro(root: HTMLElement, d: V<'intro'>, api: Api) {
     info: mode.join(' · '),
   });
 }
-
-const fmtClock = (ms: number) => {
-  const s = Math.max(0, Math.ceil(ms / 1000));
-  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
-};
 
 // ------------------------------------------------------------------ the round
 

@@ -14,6 +14,7 @@ import {
   type SnapTypes,
 } from '/shared/games/snapshot.js';
 import type { HostApi } from '/js/common/api.js';
+import { fmtClock } from '/shared/clock.js';
 
 type Api = HostApi<SnapTypes>;
 type View = SnapHostView;
@@ -220,12 +221,9 @@ function field(root: HTMLElement, d: V<'field'>, api: Api) {
 
   // the clock as text (the timer bar is the big picture)
   const clockLoop = setInterval(() => {
-    const left = Math.max(0, Math.ceil((cur.endsAt - api.serverNow()) / 1000));
     clock.textContent = cur.done
       ? t('snapshot.board.over')
-      : t('snapshot.board.left', {
-          t: `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`,
-        });
+      : t('snapshot.board.left', { t: fmtClock(cur.endsAt - api.serverNow()) });
   }, 250);
 
   return {
@@ -315,45 +313,58 @@ function show(root: HTMLElement, d: V<'show'>, api: Api) {
     );
   };
 
-  /** one row per player on the photo: base + distance stars + aim stars = points */
+  /**
+   * One row per player on the photo: base + distance stars + aim stars = points. The rows are
+   * built once per photo (the faces are canvases); the animation only updates stars and points.
+   */
+  let rated: { caught: Caught[]; update: (progress: number) => void } | null = null;
   const rateRows = (caught: Caught[], progress: number) => {
-    const n = caught.filter((c) => c.counted).length || 1;
-    let k = 0;
-    clear(rows).append(
-      ...caught.map((c) => {
-        const p = api.player(c.pid);
-        if (!c.counted)
+    if (rated?.caught !== caught) {
+      const n = caught.filter((c) => c.counted).length || 1;
+      let k = 0;
+      const updates: ((progress: number) => void)[] = [];
+      clear(rows).append(
+        ...caught.map((c) => {
+          const p = api.player(c.pid);
+          if (!c.counted)
+            return h(
+              'div.sn-rate-row.old',
+              faceEl(p, 30),
+              h('span.sn-rate-name', p.name),
+              h('span.muted', t('snapshot.show.already')),
+              h('b', '+0'),
+            );
+          // each counted player gets an equal slice of the animation: 5 + 5 stars
+          const slot = k++;
+          const distBox = h('span.sn-rate-part', h('small', t('snapshot.show.dist')));
+          const aimBox = h('span.sn-rate-part', h('small', t('snapshot.show.aim')));
+          const ptsEl = h('b');
+          let last = -1;
+          updates.push((progress) => {
+            const local = Math.max(0, Math.min(1, progress * n - slot));
+            const shownStars = Math.floor(local * 10.999);
+            const key = local > 0 ? shownStars : -1;
+            if (key === last) return;
+            last = key;
+            const dist = Math.min(c.dist, shownStars);
+            const aim = Math.min(c.aim, Math.max(0, shownStars - 5));
+            ptsEl.textContent = `+${local > 0 ? POINTS.base + POINTS.level * (dist + aim) : 0}`;
+            distBox.replaceChildren(distBox.firstChild!, stars(c.dist, Math.min(5, shownStars)));
+            aimBox.replaceChildren(aimBox.firstChild!, stars(c.aim, Math.max(0, shownStars - 5)));
+          });
           return h(
-            'div.sn-rate-row.old',
+            'div.sn-rate-row',
             faceEl(p, 30),
-            h('span.sn-rate-name', p.name),
-            h('span.muted', t('snapshot.show.already')),
-            h('b', '+0'),
+            h('span.sn-rate-name', p.name, c.front ? [' ', api.emojiImg('👀', 16, 'inline')] : ''),
+            distBox,
+            aimBox,
+            ptsEl,
           );
-        // each counted player gets an equal slice of the animation: 5 + 5 stars
-        const local = Math.max(0, Math.min(1, progress * n - k++));
-        const shownStars = Math.floor(local * 10.999);
-        const dist = Math.min(c.dist, shownStars);
-        const aim = Math.min(c.aim, Math.max(0, shownStars - 5));
-        const pts = local > 0 ? POINTS.base + POINTS.level * (dist + aim) : 0;
-        return h(
-          'div.sn-rate-row',
-          faceEl(p, 30),
-          h('span.sn-rate-name', p.name, c.front ? [' ', api.emojiImg('👀', 16, 'inline')] : ''),
-          h(
-            'span.sn-rate-part',
-            h('small', t('snapshot.show.dist')),
-            stars(c.dist, Math.min(5, shownStars)),
-          ),
-          h(
-            'span.sn-rate-part',
-            h('small', t('snapshot.show.aim')),
-            stars(c.aim, Math.max(0, shownStars - 5)),
-          ),
-          h('b', `+${pts}`),
-        );
-      }),
-    );
+        }),
+      );
+      rated = { caught, update: (progress) => updates.forEach((u) => u(progress)) };
+    }
+    rated.update(progress);
   };
 
   const animate = (p: PhotoInfo) => {

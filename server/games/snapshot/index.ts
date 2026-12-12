@@ -44,6 +44,7 @@ import {
 import { fly, launch, type Grenade } from './grenade.ts';
 import type { GameDef } from '../../types.ts';
 import type { SchemaField } from '../../../shared/protocol.ts';
+import { RealtimeLoop } from '../../kit/loop.ts';
 
 const INTRO_MS = 12_000;
 /** "Zeit um!" on the TV before the slideshow */
@@ -91,7 +92,10 @@ class Snapshot extends RoundGame<SnapTypes, SnapSettings> {
   photos: PhotoInfo[] = [];
   photoId = 0;
   tickN = 0;
-  stopTick: (() => void) | null = null;
+  /** the simulation: TICK_MS steps with the time that really passed (timers fire late under load) */
+  loop = new RealtimeLoop(this.ctx, TICK_MS, (dt) => this.tick(dt), {
+    while: () => this.phase === 'play',
+  });
   stopRound: (() => void) | null = null;
   /** pickup spots: what lies there (null: taken – back at respawnAt) */
   spots: { kind: PickupKind | null; respawnAt: number }[] = [];
@@ -175,14 +179,7 @@ class Snapshot extends RoundGame<SnapTypes, SnapSettings> {
     // the round is not a pending step: "Weiter" on the TV must not end it
     this.stopRound = this.ctx.timer(this.s.duration * 1000, () => this.timeUp());
     this.broadcast();
-    this.loop();
-  }
-
-  loop() {
-    this.stopTick = this.ctx.timer(TICK_MS, () => {
-      this.tick(TICK_MS / 1000);
-      if (this.phase === 'play') this.loop();
-    });
+    this.loop.start();
   }
 
   // ------------------------------------------------------------------ the simulation
@@ -474,7 +471,7 @@ class Snapshot extends RoundGame<SnapTypes, SnapSettings> {
   timeUp() {
     if (this.phase !== 'play') return;
     this.phase = 'done';
-    this.stopTick?.();
+    this.loop.stop();
     this.grenades = [];
     for (const r of this.runners.values()) {
       r.moving = false;
@@ -670,7 +667,7 @@ class Snapshot extends RoundGame<SnapTypes, SnapSettings> {
 
   override dispose() {
     super.dispose();
-    this.stopTick?.();
+    this.loop.stop();
     this.stopRound?.();
   }
 }
