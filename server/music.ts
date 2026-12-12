@@ -369,28 +369,21 @@ export class MusicLibrary {
 
   // ------------------------------------------------------------- yt-dlp
 
-  /** Cookies uploaded on the admin page – they win over the YTDLP_COOKIES file. */
+  /** Where the cookies uploaded on the admin page are stored (null: no DATA_DIR). */
   uploadedCookiesFile(): string | null {
     return this.config.dataDir ? path.join(this.config.dataDir, 'youtube-cookies.txt') : null;
   }
 
-  cookieSource(): 'admin' | 'config' | null {
-    const up = this.uploadedCookiesFile();
-    if (up && fs.existsSync(up)) return 'admin';
-    const f = this.config.ytdlpCookies;
-    return f && fs.existsSync(f) ? 'config' : null;
-  }
-
+  /** The uploaded cookies, if there are any. */
   cookiesFile(): string | null {
-    const src = this.cookieSource();
-    return src === 'admin' ? this.uploadedCookiesFile() : src ? this.config.ytdlpCookies : null;
+    const file = this.uploadedCookiesFile();
+    return file && fs.existsSync(file) ? file : null;
   }
 
   cookieInfo(): AdminMusicCookies {
     const file = this.cookiesFile();
     const base = {
-      source: this.cookieSource(),
-      configPath: this.config.ytdlpCookies,
+      present: !!file,
       updatedAt: null,
       count: 0,
       youtube: 0,
@@ -427,7 +420,7 @@ export class MusicLibrary {
     return 'ok';
   }
 
-  /** Removes the uploaded cookies (the YTDLP_COOKIES file is never touched). */
+  /** Removes the uploaded cookies. */
   removeCookies(): boolean {
     const file = this.uploadedCookiesFile();
     if (!file || !fs.existsSync(file)) return false;

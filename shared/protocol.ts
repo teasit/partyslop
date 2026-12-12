@@ -215,10 +215,8 @@ export interface AdminModerator {
 
 /** YouTube cookies (Netscape cookies.txt) yt-dlp downloads with. */
 export interface AdminMusicCookies {
-  /** admin: uploaded on the admin page (wins) · config: the YTDLP_COOKIES file · null: none */
-  source: 'admin' | 'config' | null;
-  /** the YTDLP_COOKIES path (shown as an alternative to uploading) */
-  configPath: string;
+  /** cookies were uploaded on the admin page (stored as DATA_DIR/youtube-cookies.txt) */
+  present: boolean;
   updatedAt: number | null;
   count: number;
   /** cookies of youtube.com / google.com */
