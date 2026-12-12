@@ -924,6 +924,8 @@ export type GolfPlayerView =
       card: GolfCard;
       done: boolean;
       compass: boolean;
+      /** this player's last shot: its feedback stays on the phone until the next turn */
+      last: ShotLite | null;
     }
   | {
       screen: 'turn';
