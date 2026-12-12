@@ -17,6 +17,7 @@ import { createContext, render, type ComponentType } from 'preact';
 import { useContext, useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { effect } from '@preact/signals';
 import type { SubScreen } from '../common/ui.js';
+import type { Emote } from '/shared/protocol.js';
 import { useTimeLeft } from './time.js';
 
 export interface ScreenProps<D, A> {
@@ -25,10 +26,12 @@ export interface ScreenProps<D, A> {
 }
 
 type Listener = (e: unknown, now?: number) => void;
+type EmoteFn = (pid: string, emote: Emote) => boolean;
 
 interface ScreenCtx {
   root: HTMLElement;
   listeners: Set<Listener>;
+  emote: EmoteFn | null;
 }
 
 const Ctx = createContext<ScreenCtx | null>(null);
@@ -36,7 +39,7 @@ const Ctx = createContext<ScreenCtx | null>(null);
 /** A component → a screen factory for screenRouter. */
 export function screen<D, A, E = unknown>(Component: ComponentType<ScreenProps<D, A>>) {
   return (root: HTMLElement, data: D, api: A): SubScreen<D, E> => {
-    const ctx: ScreenCtx = { root, listeners: new Set() };
+    const ctx: ScreenCtx = { root, listeners: new Set(), emote: null };
     const draw = (d: D) =>
       render(
         <Ctx.Provider value={ctx}>
@@ -50,6 +53,7 @@ export function screen<D, A, E = unknown>(Component: ComponentType<ScreenProps<D
       onEvent(e, now) {
         for (const f of ctx.listeners) f(e, now);
       },
+      onEmote: (pid, emote) => ctx.emote?.(pid, emote) ?? false,
       destroy() {
         render(null, root);
       },
@@ -79,6 +83,22 @@ export function useGameEvent<E>(fn: (e: E, now?: number) => void) {
       listeners.delete(f);
     };
   }, [listeners]);
+}
+
+/**
+ * TV: the players' emotes while this screen is shown – return true when the screen shows one
+ * itself (over the player's tank …); false lets it fly across the screen as usual.
+ */
+export function useEmote(fn: EmoteFn) {
+  const ctx = useScreen();
+  const latest = useRef(fn);
+  latest.current = fn;
+  useLayoutEffect(() => {
+    ctx.emote = (pid, emote) => latest.current(pid, emote);
+    return () => {
+      ctx.emote = null;
+    };
+  }, [ctx]);
 }
 
 /** The screen's root element (for helpers that work on it, e.g. landscapeOnly). */
