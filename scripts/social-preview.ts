@@ -19,7 +19,7 @@ import { enabledGames } from '../server/games/index.ts';
 /** The games a release (:latest) offers: beta games don't count until they ship. */
 const STABLE_GAMES = enabledGames(false).size;
 
-const ROOT = path.resolve(import.meta.dirname, '..');
+export const ROOT = path.resolve(import.meta.dirname, '..');
 export const SVG_FILE = path.join(ROOT, 'docs/partyslop.svg');
 const PNG_FILE = path.join(ROOT, 'docs/partyslop.png');
 
@@ -27,7 +27,7 @@ const W = 1280,
   H = 640;
 
 /** The colours of public/css/pixel.css. */
-const C = {
+export const C = {
   bg: '#1a1033',
   line: '#0d0820',
   panel: '#2e2157',
@@ -42,8 +42,17 @@ const C = {
   red: '#ff4057',
   blue: '#4a8cff',
 };
-const ACCENTS = ['cyan', 'yellow', 'pink', 'orange', 'green', 'purple', 'red', 'blue'] as const;
-type Accent = (typeof ACCENTS)[number];
+export const ACCENTS = [
+  'cyan',
+  'yellow',
+  'pink',
+  'orange',
+  'green',
+  'purple',
+  'red',
+  'blue',
+] as const;
+export type Accent = (typeof ACCENTS)[number];
 
 /** Feature tiles, row by row on a 4×3 grid. Titles fit ~16 characters, subtitles ~20. */
 const TILES: { icon: string; title: string; sub: string; accent: Accent }[] = [
@@ -61,7 +70,7 @@ const TILES: { icon: string; title: string; sub: string; accent: Accent }[] = [
   { icon: '🐳', title: 'Self-hosted', sub: 'Docker, arm64 too', accent: 'green' },
 ];
 /** Second half of the tagline, after app.tagline, in cyan. */
-const TAGLINE_HL = 'phones are the controllers';
+export const TAGLINE_HL = 'phones are the controllers';
 
 // Grid: 4 tiles of 278×92 with 18px gaps, centred → x = 59 + col × 296, y = 300 + row × 108.
 const TILE_X0 = 59,
@@ -71,18 +80,19 @@ const TILE_X0 = 59,
 
 // Wordmark: like .logo/.wordmark in pixel.css – PressStart (every glyph 1em wide) with
 // letter-spacing .05em, text-shadow 4px pink + 8px line, the 16×16 favicon TV between the words.
-const FONT = 96;
-const SPACING = Math.round(FONT * 0.05);
-const TV_SCALE = 8; // 16 art pixels × 8 = 128px ≈ 1.35em, whole pixels stay sharp
-const TV = 16 * TV_SCALE;
-const GAP = Math.round(FONT * 0.12);
+export const FONT = 96;
+export const SPACING = Math.round(FONT * 0.05);
+export const TV_SCALE = 8; // 16 art pixels × 8 = 128px ≈ 1.35em, whole pixels stay sharp
+export const TV = 16 * TV_SCALE;
+export const GAP = Math.round(FONT * 0.12);
 /** Width of a word: every glyph 1em plus letter-spacing, minus the trailing spacing. */
-const wordW = (s: string) => s.length * (FONT + SPACING) - SPACING;
+export const wordW = (s: string) => s.length * (FONT + SPACING) - SPACING;
 const BASELINE = 196;
 
-const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+export const esc = (s: string) =>
+  s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-function fontFace(family: string, pkg: string, file: string): string {
+export function fontFace(family: string, pkg: string, file: string): string {
   const b64 = fs
     .readFileSync(path.join(ROOT, 'node_modules/@fontsource', pkg, 'files', file))
     .toString('base64');

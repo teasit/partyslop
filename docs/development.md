@@ -218,7 +218,8 @@ i18n/              core translations
 test/              node:test unit + e2e tests
 scripts/           bots.ts (simulated players), dev.ts (npm run dev), shoot.ts/.sh (TV screenshots),
                    check-content.ts (content checks), avatars.ts (contact sheet of avatars wearing items),
-                   build-web.ts (bundles), test.ts + test-impact.ts (test runner, docs/dev/testing.md)
+                   build-web.ts (bundles), test.ts + test-impact.ts (test runner, docs/dev/testing.md),
+                   social-preview.ts + demo-reel.ts (README image, promo clip – see below)
 docs/              this documentation
 ```
 
@@ -453,3 +454,25 @@ node scripts/social-preview.ts            # SVG + PNG (set CHROMIUM=… if it is
 node scripts/social-preview.ts --no-png   # SVG only
 node scripts/social-preview.ts --check    # fails if the SVG is out of date
 ```
+
+### Promo reel
+
+[`scripts/demo-reel.ts`](../scripts/demo-reel.ts) cuts a looping promo animation for
+social media from the demo mode: bots play each game on a throwaway server, headless Chromium
+records the TV screen, and the liveliest stretch of every recording (no intro, waiting or podium
+screens) becomes a 3.6-second clip with the game's name below it. The last 4 seconds are the
+PARTY📺SLOP wordmark with the slogan (22 s with the five default games). Out come a GIF (800 px,
+loops forever), on request an MP4 for YouTube & co., and the animated SVG they are rendered from.
+Everything lands in the gitignored `shots/reel/`; recordings are cached there.
+
+```bash
+node scripts/demo-reel.ts                         # default games → shots/reel/partyslop-reel.gif + .svg + sheet.png
+node scripts/demo-reel.ts poker draw geo memory   # these games, 3.6 s each
+node scripts/demo-reel.ts --at draw=40 --speed poker=1.5   # pick the moment / play faster
+node scripts/demo-reel.ts --mp4                   # also partyslop-reel.mp4 (1280×720, H.264)
+node scripts/demo-reel.ts --record-only --all     # record every demo, a contact sheet each
+```
+
+Needs Chromium and ffmpeg. Built-in content is German only, so the reel is German by default
+(`--lang en` runs only games without content). Claude Code has a skill for the whole loop:
+`.claude/skills/demo-reel/SKILL.md`.
