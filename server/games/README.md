@@ -39,6 +39,35 @@ Don't add the game to shared lists: the README's games table and the "N games" i
 `docs/partyslop.svg` only count released games, and `STABLE` in `test/channels.test.ts` only
 changes when a game leaves beta – those edits belong in that later change.
 
+### Kit at a glance
+
+Before you build something for a game, look here. If it's close but not quite right, add an option
+to the kit part instead of writing your own; if a second game needs something one game has, move
+it into the kit ([AGENTS.md](../../AGENTS.md), house rules 2 and 3) and add its row here.
+
+| You need …                                                   | Use                                                                                                                                                          |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| rounds, deadlines, scores, "go on when everybody is done"    | `RoundGame` (`server/games/base.ts`) – `after`, `waitFor`, standings                                                                                         |
+| fair reaction times and deadlines for remote players         | `ctx.elapsed`, `ctx.actedAt`, `ctx.grace`, `ctx.latency` (`server/kit/timing.ts`)                                                                            |
+| a realtime simulation                                        | `RealtimeLoop` (`server/kit/loop.ts`); lag compensation: `History` (`server/kit/history.ts`)                                                                 |
+| smooth realtime pictures on the TV                           | `TickQueue` (`/js/common/ticks.js`)                                                                                                                          |
+| screens per view, game events, emotes in the game            | `screenRouter` (`/js/common/ui.js`), `screen`, `useGameEvent`, `useEmote`, `useOnce` (`/js/ui/screen.js`)                                                    |
+| intro, rules, countdown bar, standings, teams, waiting faces | `HostIntro`, `PlayerIntro`, `Rules`, `TimerBar`, `Standings`, `TeamsBar`, `DoneFaces` (`/js/ui/components.js`)                                               |
+| countdowns that don't re-render, clock text                  | `useTimeLeft`, `useEverySecond` (`/js/ui/time.js`), `fmtClock` (`/shared/clock.js`)                                                                          |
+| typed answers, numbers, confirm buttons on the phone         | `TextEntry`, `NumberPad`, `ConfirmButton` (`/js/ui/components.js`); cleaning and matching on the server: `server/text.ts`                                    |
+| a player's face, avatar, mood                                | `Face`, `Avatar`, `Bust` (`/js/ui/components.js`), `MoodBust` (`/js/common/bust.js`)                                                                         |
+| playing cards                                                | `PlayingCard`, `Hand`, `Pile`, `Suit` (`/js/ui/cards.js`); decks and hands on the server: `server/cards.ts`                                                  |
+| drawing                                                      | `DrawBoard`, `drawPad` (`/js/common/draw.js`), operations and checks: `shared/draw-core.ts`                                                                  |
+| the phone as a game pad                                      | `usePadSession`, `useController`, `EmoteStrip` (`/js/ui/pad.js`), `<pp-joystick>` … (`/js/common/controller/`), `cleanPad` on the server                     |
+| landscape-only phone screens                                 | `landscapeOnly` (`/js/common/landscape.js`), `<PlayerIntro landscape>`                                                                                       |
+| motion sensors, microphone                                   | `needs: ['motion']` + `/js/common/motion.js`; `mic` (`/js/common/mic.js`), pitch: `shared/pitch.ts`                                                          |
+| "your turn" and "hurry" buzzes                               | `/js/common/attention.js`                                                                                                                                    |
+| music and sounds                                             | `api.audio` (`playMusic`, `setIntensity`, `ding`, `fanfare` …); calm thinking music: `/js/common/music-puzzle.js`                                            |
+| many moving sprites, particles (2D)                          | PixiJS from `/vendor/pixi.mjs` ([Using a rendering engine](#using-a-rendering-engine-eg-pixijs))                                                             |
+| a 3D scene                                                   | the 3D kit `/js/common/3d/index.js` (PixiJS 3D: `Stage3D`, `Geo`, `Props`, `Billboard`, `ChaseCam` …), see its [README](../../client/js/common/3d/README.md) |
+| questions, words, songs, pictures, maps                      | `server/content.ts` (`content/<lang>/`), `ctx.music`, `WikiImageCache` (`server/wikiimg.ts`), `server/geo.ts`                                                |
+| a bot player                                                 | `bot(kit)` in `server/games/<id>/bot.ts` (`BotKit` in `server/types.ts`)                                                                                     |
+
 ## The contract
 
 Everything the server sends to the screens and back is described once, in
@@ -314,14 +343,17 @@ Cover the states that stress the layout: min/max players, long texts, everybody 
 ### Using a rendering engine (e.g. PixiJS)
 
 The core deliberately uses plain DOM + small canvases: most party-game screens are text and UI.
-For action-heavy games (many moving sprites, particles, physics), a game module can bring its
-own engine: add it as a dependency, serve it as a static file and `import` it only inside that
-game's `host.ts`. The rest of the app stays dependency-free.
+For action-heavy games (many moving sprites, particles, physics) the engine is **PixiJS**, and
+for 3D its `@pixi/3d` through the [3D kit](../../client/js/common/3d/README.md). Use those; don't
+add another engine (house rule 1 in [AGENTS.md](../../AGENTS.md)). Import them only inside the
+game's own scene files, so the rest of the app stays free of them.
 
-Bowling does this with PixiJS: `pixi.js` is a dependency, `server/app.ts` serves its ESM bundle at
-`/vendor/pixi.mjs` (the `VENDOR` map – only listed files, nothing else from `node_modules`), and
-`client/tsconfig.json` maps that URL to the package's types. `client/games/bowling/scene.ts` renders
-at 480×270 and scales up pixelated (`image-rendering: pixelated`), which keeps the pixel look.
+`pixi.js` and `@pixi/3d` are dependencies; `copyVendor()` in `scripts/build-web.ts` copies their
+browser builds (only those files, nothing else from `node_modules`) into the bundle, the import
+map serves them at `/vendor/pixi.mjs` and `/vendor/pixi3d/…`, and `client/tsconfig.json` maps
+those URLs to the packages' types. Bowling, Bombenstimmung and Hordenalarm use PixiJS in 2D;
+`client/games/bowling/scene.ts` renders at 480×270 and scales up pixelated
+(`image-rendering: pixelated`), which keeps the pixel look.
 
 ### What a game needs from the phones
 
