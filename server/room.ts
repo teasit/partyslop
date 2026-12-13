@@ -1341,7 +1341,8 @@ export class Room {
   /**
    * Problem report (🚩 on VIP phones): a link to a prefilled GitHub issue. Display and function
    * reports get the context (screen, game, device); content reports what the game shows right now
-   * – only if it is shipped with partyslop (own sets are fixed in their own files).
+   * – only if it is shipped with partyslop (own sets are fixed in their own files). Every report
+   * names the running version.
    */
   sendReport(
     ws: PlayerSocket,
@@ -1357,7 +1358,11 @@ export class Room {
       if (!r || !gameName) return this.send(ws, { t: 'report', kind, problem: 'nothing' });
       if (r.custom)
         return this.send(ws, { t: 'report', kind, problem: 'custom', set: r.set || '' });
-      return this.send(ws, { t: 'report', kind, url: issueUrl(repo, kind, gameName, r) });
+      return this.send(ws, {
+        t: 'report',
+        kind,
+        url: issueUrl(repo, kind, gameName, r, this.d.config.version),
+      });
     }
     const where = gameName || t(`report.phase.${this.phase}`);
     const c = cmd.client || {};
@@ -1371,7 +1376,11 @@ export class Room {
         ['Spieler online', this.socks.size],
       ],
     };
-    this.send(ws, { t: 'report', kind, url: issueUrl(repo, kind, where, r) });
+    this.send(ws, {
+      t: 'report',
+      kind,
+      url: issueUrl(repo, kind, where, r, this.d.config.version),
+    });
   }
 
   /** Tell host screens that the settings schema of a game changed (e.g. download progress). */

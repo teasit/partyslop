@@ -161,7 +161,7 @@ picker with a ⭐ but can only be taken with their PIN.
 5. **Report problems:** VIP phones have a 🚩 button in the header. Pick a category –
    _Darstellung_ (something looks wrong), _Fehler im Ablauf_ (something does not work) or _Inhalt_
    (question, figure, prompt …) – and a prefilled GitHub issue opens with the context (screen, game,
-   device) or the content on screen; you only describe the problem. Content reports only work for
+   device) or the content on screen, plus the running version; you only describe the problem. Content reports only work for
    content shipped with partyslop; for own sets the phone says to fix the own file. `REPORT_URL`
    sets the repository (empty = no button).
 6. **Favorite games:** the ♥ in the top right of a game card marks it as a favorite; favorites come
