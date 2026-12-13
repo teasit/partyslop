@@ -5,6 +5,7 @@
  * With two arenas there are two stages side by side.
  */
 import type { AvatarSprite } from '/js/common/pixel.js';
+import { Shake } from '/js/common/shake.js';
 
 /** the avatars at a quarter of their canvas: about one tile wide (the stage renders at 4×) */
 const AVATAR_SCALE = 0.25;
@@ -36,6 +37,9 @@ import {
   T,
   THEMES,
 } from './sprites.js';
+
+/** how far the arena moves at full shake (pixels) */
+const SHAKE_PX = 6;
 
 export interface Look {
   pid: string;
@@ -102,7 +106,8 @@ export class BlastStage {
     flame: Record<'c' | 'h' | 'v', Texture[]>;
   };
   tickAt = 0;
-  shake = 0;
+  /** screen shake (the kit's trauma shake): bombs add a little, chain reactions a lot */
+  shake = new Shake(2.2);
   clock = 0;
   pending: ArenaTick[] = [];
   /** DOM elements that follow a bomber (emotes over the head) */
@@ -339,7 +344,7 @@ export class BlastStage {
   }
 
   boom(x: number, y: number) {
-    this.shake = Math.min(6, this.shake + 2.5);
+    this.shake.add(0.6);
     this.burst(x, y, 14, [0xffd23f, 0xff8a3d, 0xff5a1c, 0xffffff], 90);
   }
 
@@ -458,14 +463,9 @@ export class BlastStage {
         .fill({ color: p.color, alpha: Math.min(1, (p.life / p.max) * 1.5) });
       return true;
     });
-    // shake
-    if (this.shake > 0) {
-      this.world.position.set(
-        Math.round((Math.random() - 0.5) * this.shake),
-        Math.round((Math.random() - 0.5) * this.shake),
-      );
-      this.shake = Math.max(0, this.shake - dt * 18);
-    } else this.world.position.set(0, 0);
+    // shake (whole pixels: the arena stays crisp)
+    const o = this.shake.update(dt);
+    this.world.position.set(Math.round(o.x * SHAKE_PX), Math.round(o.y * SHAKE_PX));
   }
 
   destroy() {

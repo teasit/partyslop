@@ -259,7 +259,7 @@ function Play({ data: x, api }: Props<'play'>) {
     } else if (e.e === 'chain') {
       const a = cur.current.arenas[e.a];
       if (a) label(e.a, a.w / 2, a.h / 2, t('blast.board.chain', { n: e.n }), 'chain');
-      s.shake = 8;
+      s.shake.add(1);
     } else if (e.e === 'sudden') {
       const a = e.a;
       setSuddenArenas((l) => (l.includes(a) ? l : [...l, a]));
