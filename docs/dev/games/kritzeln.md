@@ -5,14 +5,17 @@ Game id `draw` · [Player docs](../../games/kritzeln.md) · general module contr
 
 ## Files
 
-| File                                                                |                                                                                                           |
-| ------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
-| [`shared/games/draw.ts`](../../../shared/games/draw.ts)             | contract: `DrawHostView`, `DrawPlayerView` (roles `drawer` / `guesser`), `DrawAudienceView`, `DrawStream` |
-| [`shared/draw-core.ts`](../../../shared/draw-core.ts)               | drawing operations (`DrawOp`, `PaintOp`), shared by phone, TV and server                                  |
-| [`server/games/draw/index.ts`](../../../server/games/draw/index.ts) | `Draw`, word lists, `guessPoints`, `drawerPoints`, letter hints                                           |
-| [`server/drawings.ts`](../../../server/drawings.ts)                 | saving a turn's picture as PNG to `/drawings`                                                             |
-| [`client/js/common/draw.ts`](../../../client/js/common/draw.ts)     | the drawing pad                                                                                           |
-| [`client/games/draw/`](../../../client/games/draw/)                 | `host.ts`, `player.ts`                                                                                    |
+| File                                                                      |                                                                                                                        |
+| ------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
+| [`shared/games/draw.ts`](../../../shared/games/draw.ts)                   | contract: `DrawHostView`, `DrawPlayerView` (roles `drawer` / `guesser`), `DrawAudienceView`, `DrawStream`              |
+| [`shared/draw-core.ts`](../../../shared/draw-core.ts)                     | drawing operations (`DrawOp`, `PaintOp`), shared by phone, TV and server                                               |
+| [`server/games/draw/index.ts`](../../../server/games/draw/index.ts)       | `Draw`, `guessPoints`, `drawerPoints`, letter hints                                                                    |
+| [`server/games/draw/words.ts`](../../../server/games/draw/words.ts)       | word lists: `parseWordFile`, `loadWordSets`, `ANSWER_MATCH` (shared with the bot)                                      |
+| [`server/games/draw/bot.ts`](../../../server/games/draw/bot.ts)           | the bot (used by [`botbrain.ts`](../../../server/botbrain.ts)): draws from the sketchbook, guesses from the word lists |
+| [`server/games/draw/sketches.ts`](../../../server/games/draw/sketches.ts) | the bot's sketchbook: about 100 words as strokes and fills, `place()` puts one on the canvas                           |
+| [`server/drawings.ts`](../../../server/drawings.ts)                       | saving a turn's picture as PNG to `/drawings`                                                                          |
+| [`client/js/common/draw.ts`](../../../client/js/common/draw.ts)           | the drawing pad                                                                                                        |
+| [`client/games/draw/`](../../../client/games/draw/)                       | `host.ts`, `player.ts`                                                                                                 |
 
 ## Live drawing
 
@@ -50,6 +53,31 @@ intro → turn: choose word (15 s) → draw (drawTime) ─(time up / all guessed
 - `drawerPoints(guesserPoints, possible)` = average of the guessers' points × (0.5 + 0.5 × share of
   players who got it).
 
+## Bots
+
+No AI model, no tokens: a bot only sees the phone views (and `close` events), like a player.
+
+- **Drawing.** Of the words on offer it takes one that is in its sketchbook (`sketches.ts`: lines
+  and fills in a 192×144 frame, looked up by any of its `names`, case-insensitive). `place()` scales
+  it to 80–100 % of the canvas, moves and maybe mirrors it; the bot sends it op by op over about
+  half the drawing time, a short pause after every stroke. A fill that would leak (checked on its
+  own copy of the picture) is left out. None of the words is in there: random scribbles. Everybody
+  guessed before it was done: it takes "Let me Paint!" and finishes.
+- **Guessing.** It knows the word lists: those of the chosen sets (the phones' intro view carries
+  `sets`, only for this), else every set but 18+. It keeps the words that fit the mask, crosses out
+  every wrong guess in the feed (the game's own `sameAnswer` check) and the words drawn before in
+  this game, and guesses among the rest – the fewer are left, the likelier (`odds()`), hardly at
+  all in the first third of the time (there's no picture yet), more after a new letter or when
+  others got it.
+- **Like a human.** Every bot has its own skill (how soon it dares, how many words it doesn't think
+  of at first, how many guesses per turn) and its own typo rate (`typo()`: always "knapp
+  daneben!"); after "knapp daneben!" it types the word again right away. In the audience it stops
+  once only one word is left: it never hears whether it was right.
+
+Adding a sketch: a `sk([names…], steps)` entry in `sketches.ts`, outlines before the fills next to
+them. `test/draw-bot.test.ts` places every sketch at the extremes of `randomPlacement()` and fails
+on ops the server would change and on fills that leak.
+
 ## AI moderator
 
 Kritzeln is the moderator's main game: `turnStart`, two looks at the picture per turn
@@ -60,4 +88,6 @@ from every comment.
 ## Tests
 
 [`test/games.test.ts`](../../../test/games.test.ts) (scoring, hints, parser),
-[`test/moderator.test.ts`](../../../test/moderator.test.ts) (secrets never spoken).
+[`test/draw-bot.test.ts`](../../../test/draw-bot.test.ts) (sketchbook, word-list solver, bot as
+drawer and guesser), [`test/moderator.test.ts`](../../../test/moderator.test.ts) (secrets never
+spoken).
