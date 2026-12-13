@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { useSignal } from '@preact/signals';
 import type { ComponentChildren } from 'preact';
 import { useCss, screenRouter } from '/js/common/ui.js';
-import { emoteImg } from '/js/common/pixel.js';
+import { emoteImg, reactAvatars } from '/js/common/pixel.js';
 import { screen, useEmote, useGameEvent, useOnce, type ScreenProps } from '/js/ui/screen.js';
 import { Emoji, Face, HostIntro, TimerBar, useMount } from '/js/ui/components.js';
 import { Battlefield, type Look } from './scene.js';
@@ -52,7 +52,7 @@ export function mount(root: HTMLElement, api: Api) {
     root,
     api,
     { intro: screen(Intro), play: screen(Play), break: screen(Break) },
-    { cls: 'tanks', reactions: false },
+    { cls: 'tanks' },
   );
 }
 
@@ -397,11 +397,13 @@ function Play({ data: x, api }: Props<'play'>) {
       redraw();
     }
   });
-  // emotes pop up over the tank instead of flying through the screen
+  // emotes pop up over the tank instead of flying through the screen – and the player in the
+  // tank acts the emotion out (the TV skips that when a game shows the emote itself)
   useEmote((pid, emote) => {
     const s = tankAt(pid);
     if (!s) return false;
     label(s.dx, s.dy - 58, emoteImg(emote, 48), 'emote', 2600);
+    reactAvatars(pid, emote.emotion);
     return true;
   });
 
