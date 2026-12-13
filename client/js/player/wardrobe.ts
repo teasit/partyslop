@@ -5,7 +5,14 @@ import { cutoutEditor } from './editor.js';
 import type { ApiCall } from '../common/api.js';
 import type { Look } from '../common/pixel.js';
 import type { PublicProfile, ShopListing } from '/shared/protocol.js';
-import { GLASSES_Y_MAX, type Slot } from '/shared/items.js';
+import {
+  GLASSES_Y_MAX,
+  SELFIE_VIEWS,
+  VIEWS,
+  type SelfieView,
+  type Slot,
+  type View,
+} from '/shared/items.js';
 
 interface SectionOptions {
   call: ApiCall;
@@ -18,6 +25,7 @@ interface SectionOptions {
  * Profile editor sections (only for existing profiles – the endpoints need one):
  *  - emotionFaces: an optional selfie or uploaded picture per emotion (happy, laughing, …); without one the avatar
  *    uses the normal selfie, and without any selfie a pixel face for the emotion
+ *  - angleFaces: optional selfies from the side and from behind (the other views of the avatar)
  *  - wardrobe: the accessory shop (hats, glasses, capes, boots) and titles. Changes apply at once.
  * `call(method, url, body, raw)` is the player app's fetch helper; onProfile(profile) gets the
  * updated public profile after every change.
@@ -122,6 +130,176 @@ export function emotionFaces({ call, me, onProfile }: SectionOptions): HTMLEleme
   );
 }
 
+/** A little head outline: from the side with the nose (and an arrow) pointing right, or from behind. */
+function angleGuide(view: 'side' | 'back'): HTMLCanvasElement {
+  const c = h('canvas', { width: 48, height: 32, class: 'angle-guide' }) as HTMLCanvasElement;
+  const g = c.getContext('2d')!;
+  g.strokeStyle = '#ffffff';
+  g.fillStyle = '#ffe14d';
+  g.lineWidth = 2;
+  g.beginPath();
+  if (view === 'side') {
+    // the head in profile, the nose to the right
+    g.arc(16, 16, 11, 0, Math.PI * 2);
+    g.moveTo(26, 13);
+    g.lineTo(31, 18);
+    g.lineTo(26, 19);
+    g.stroke();
+    g.fillRect(14, 12, 3, 3);
+    // the arrow: look this way
+    g.beginPath();
+    g.moveTo(34, 16);
+    g.lineTo(46, 16);
+    g.moveTo(41, 11);
+    g.lineTo(46, 16);
+    g.lineTo(41, 21);
+    g.strokeStyle = '#ffe14d';
+    g.stroke();
+  } else {
+    // the back of the head (hair) and the shoulders
+    g.arc(24, 13, 10, 0, Math.PI * 2);
+    g.moveTo(10, 31);
+    g.quadraticCurveTo(24, 20, 38, 31);
+    g.stroke();
+    g.fillRect(20, 4, 8, 3);
+  }
+  return c;
+}
+
+/** Turns a picture around (left ↔ right) as a PNG blob. */
+async function mirrored(url: string): Promise<Blob | null> {
+  const img = new Image();
+  img.src = url;
+  await img.decode().catch(() => null);
+  if (!img.naturalWidth) return null;
+  const c = document.createElement('canvas');
+  c.width = img.naturalWidth;
+  c.height = img.naturalHeight;
+  const g = c.getContext('2d')!;
+  g.translate(c.width, 0);
+  g.scale(-1, 1);
+  g.drawImage(img, 0, 0);
+  return new Promise((r) => c.toBlob((b) => r(b), 'image/png'));
+}
+
+/**
+ * The selfies for the other views of the avatar: from the side (the head turned so that the nose
+ * points to the right of the picture – the arrow shows it; ⇋ mirrors a picture taken the other way
+ * round) and from behind (somebody else takes it: the back camera). Without them the avatar shows
+ * its pixel head from the side / the back of the head in the player's colour.
+ */
+export function angleFaces({ call, me, onProfile }: SectionOptions): HTMLElement {
+  const grid = h('div.emo-grid');
+  const inputs = {
+    side: h('input', { type: 'file', accept: 'image/*', capture: 'user', class: 'hidden' }),
+    back: h('input', { type: 'file', accept: 'image/*', capture: 'environment', class: 'hidden' }),
+    file: h('input', { type: 'file', accept: 'image/*', class: 'hidden' }),
+  };
+  let target: SelfieView = 'side';
+  let profile = me();
+
+  const upload = async (blob: Blob, view: SelfieView) => {
+    const r = await call('POST', `/api/profile/image?view=${view}`, blob, true);
+    if (!r.ok) {
+      toast(t('player.uploadFailed'), { cls: 'err' });
+      return;
+    }
+    profile = r.profile;
+    onProfile(profile);
+    draw();
+  };
+  for (const input of Object.values(inputs)) {
+    input.addEventListener('change', async () => {
+      const f = input.files?.[0];
+      input.value = '';
+      if (!f) return;
+      const view = target;
+      const blob = await cutoutEditor(f);
+      if (blob) upload(blob, view);
+    });
+  }
+
+  function draw() {
+    clear(grid);
+    for (const view of SELFIE_VIEWS) {
+      const own = profile.views?.[view];
+      grid.append(
+        h(
+          `div.card.emo-cell${own ? '.own' : ''}`,
+          avatarEl(profile, { view, scale: 2, react: false }),
+          h('div.emo-name', angleGuide(view), t(`player.view.${view}`)),
+          h('div.muted.small-hint', t(`player.view.${view}Hint`)),
+          h(
+            'div.row.emo-btns',
+            h(
+              'button.btn.small',
+              {
+                onclick: () => {
+                  target = view;
+                  inputs[view].click();
+                },
+                title: t('player.selfie'),
+                'aria-label': t('player.selfie'),
+              },
+              emojiImg('📷', 16),
+            ),
+            h(
+              'button.btn.small',
+              {
+                onclick: () => {
+                  target = view;
+                  inputs.file.click();
+                },
+                title: t('player.uploadPicture'),
+                'aria-label': t('player.uploadPicture'),
+              },
+              emojiImg('📁', 16),
+            ),
+            own && view === 'side'
+              ? h(
+                  'button.btn.small',
+                  {
+                    title: t('player.view.mirror'),
+                    'aria-label': t('player.view.mirror'),
+                    onclick: async () => {
+                      const blob = await mirrored(own);
+                      if (blob) upload(blob, view);
+                    },
+                  },
+                  '⇋',
+                )
+              : null,
+            own
+              ? h(
+                  'button.btn.small.ghost',
+                  {
+                    title: t('player.noPicture'),
+                    onclick: async () => {
+                      const r = await call('DELETE', `/api/profile/image?view=${view}`);
+                      if (r.ok) {
+                        profile = r.profile;
+                        onProfile(profile);
+                        draw();
+                      }
+                    },
+                  },
+                  '✕',
+                )
+              : null,
+          ),
+        ),
+      );
+    }
+  }
+  draw();
+  return h(
+    'div.col',
+    h('div.muted.small-hint', t('player.view.hint')),
+    grid,
+    ...Object.values(inputs),
+  );
+}
+
 const SLOT_ICON: Record<Slot, string> = {
   hat: '🎩',
   hair: '💇',
@@ -220,11 +398,45 @@ export function wardrobe({ call, me, onProfile }: SectionOptions): HTMLElement {
     draw();
   }
 
+  /** the view of the preview tiles (front / side / back / top) and whether they walk */
+  let view: View = 'front';
+  let walk = false;
+
   /** The player wearing the item (preview tile). */
   const tryOn = (id: string | null) => {
     const look: Look = { ...me(), equip: { ...shop?.equip, [slot]: id || undefined } };
-    return avatarEl(look, { pose: 'idle', scale: 2 });
+    return avatarEl(look, { pose: 'idle', scale: 2, view, clip: walk ? 'walk' : undefined });
   };
+
+  /** Buttons that turn the preview tiles around, and one that lets them walk. */
+  const viewBar = () =>
+    h(
+      'div.row.wrap.shop-views',
+      VIEWS.map((v) =>
+        h(
+          `button.btn.small${v === view ? '.selected' : '.ghost'}`,
+          {
+            onclick: () => {
+              view = v;
+              draw();
+            },
+          },
+          t(`player.view.${v}`),
+        ),
+      ),
+      h(
+        `button.btn.small${walk ? '.selected' : '.ghost'}`,
+        {
+          title: t('player.view.walk'),
+          'aria-label': t('player.view.walk'),
+          onclick: () => {
+            walk = !walk;
+            draw();
+          },
+        },
+        walk ? '⏸' : '▶',
+      ),
+    );
 
   function draw() {
     if (!shop) return;
@@ -331,6 +543,7 @@ export function wardrobe({ call, me, onProfile }: SectionOptions): HTMLElement {
       h('div.shop-gold', emojiImg('🪙', 20), h('b', t('shop.gold', { n: s.gold }))),
       h('div.muted.small-hint', ...iconText(t('shop.legend'))),
       tabs,
+      viewBar(),
     );
     const slider = glassesSlider();
     if (slider) box.append(slider);

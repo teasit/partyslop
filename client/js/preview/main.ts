@@ -404,7 +404,8 @@ async function settle(quietMs = 600, maxMs = 6000) {
 try {
   const game = q.get('game');
   let tv: Awaited<ReturnType<typeof show>> | null = null;
-  if (game && phoneMode) await showPhone(game);
+  if (q.has('lab')) await (await import('./lab.js')).lab(app);
+  else if (game && phoneMode) await showPhone(game);
   else if (game) tv = await show(game);
   else await index();
   await document.fonts.ready;

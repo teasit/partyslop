@@ -9,7 +9,15 @@ import { useSignal, type Signal } from '@preact/signals';
 import { avatarEl } from '../common/pixel.js';
 import { t } from '../common/i18n.js';
 import { Dom, Emoji } from '../ui/components.js';
-import { PRICE_CLASSES, SLOTS, type Item, type PriceClass, type Slot } from '/shared/items.js';
+import {
+  PRICE_CLASSES,
+  SLOTS,
+  VIEWS,
+  type Item,
+  type PriceClass,
+  type Slot,
+  type View,
+} from '/shared/items.js';
 import type { AdminItems } from '/shared/protocol.js';
 
 type Call = (
@@ -42,6 +50,7 @@ function ItemsPanel({ call }: { call: Call }) {
   const data = useSignal<AdminItems | null>(null);
   const error = useSignal('');
   const slot = useSignal<Slot | 'all'>('all');
+  const view = useSignal<View>('front');
   useEffect(() => {
     call('GET', '/api/admin/items').then((r) => {
       if (r.ok) data.value = r as unknown as AdminItems;
@@ -67,9 +76,21 @@ function ItemsPanel({ call }: { call: Call }) {
           />
         ))}
       </div>
+      <div class="row wrap admin-items-slots">
+        {VIEWS.map((v) => (
+          <button
+            key={v}
+            class={`btn small${view.value === v ? ' selected' : ' ghost'}`}
+            onClick={() => (view.value = v)}
+          >
+            {t(`player.view.${v}`)}
+          </button>
+        ))}
+        <span class="muted admin-hint">{t('admin.items.viewHint')}</span>
+      </div>
       <div class="admin-items-grid">
         {shown.map((it) => (
-          <ItemCard key={it.id} it={it} />
+          <ItemCard key={`${it.id}-${view.value}`} it={it} view={view.value} />
         ))}
       </div>
     </div>
@@ -149,16 +170,18 @@ function Prices({ call, data }: { call: Call; data: Signal<AdminItems | null> })
   );
 }
 
-function ItemCard({ it }: { it: Item }) {
+function ItemCard({ it, view }: { it: Item; view: View }) {
   const avatar = useMemo(
     () =>
       avatarEl(
         { color: COLOR, equip: { [it.slot]: it.id } },
-        { scale: 2, react: false, gear: true },
+        { scale: 2, react: false, gear: true, view },
       ),
-    [it.id, it.slot],
+    [it.id, it.slot, view],
   );
   const animated = (it.frames || 1) > 1;
+  // side / top: an own picture, or one made from the front picture (fallback)
+  const own = view === 'front' || it[view] !== undefined;
   return (
     <div class={`admin-item${it.tier ? ` tier-${it.tier}` : ''}`} title={it.id}>
       <Dom node={avatar} />
@@ -175,6 +198,7 @@ function ItemCard({ it }: { it: Item }) {
         )}
         {it.tier && <span class="chip tier">{t(`shop.tiers.${it.tier}`)}</span>}
         {animated && <span class="chip">{t('admin.items.animated')}</span>}
+        {!own && <span class="chip">{t('admin.items.fallback')}</span>}
         {it.nsfw && <span class="chip nsfw">18+</span>}
         {!it.builtin && <span class="chip custom">{t('lobby.custom')}</span>}
       </div>

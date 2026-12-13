@@ -67,6 +67,10 @@ export const FACE_EMOTIONS = [
   'sad',
 ] as const;
 export type FaceEmotion = (typeof FACE_EMOTIONS)[number];
+/** Extra selfies for the other views of the avatar: the side (stored facing right) and the back. */
+export const SELFIE_VIEWS = ['side', 'back'] as const;
+export type SelfieView = (typeof SELFIE_VIEWS)[number];
+export const isSelfieView = (x: unknown): x is SelfieView => SELFIE_VIEWS.includes(x as SelfieView);
 /** Emotions an emote can trigger on the sender's avatar (every pose except idle). */
 export const EMOTE_EMOTIONS = [...FACE_EMOTIONS, 'disappointed'] as const;
 export type Emotion = (typeof EMOTE_EMOTIONS)[number];
