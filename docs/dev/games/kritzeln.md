@@ -12,7 +12,7 @@ Game id `draw` · [Player docs](../../games/kritzeln.md) · general module contr
 | [`server/games/draw/index.ts`](../../../server/games/draw/index.ts)       | `Draw`, `guessPoints`, `drawerPoints`, letter hints                                                                    |
 | [`server/games/draw/words.ts`](../../../server/games/draw/words.ts)       | word lists: `parseWordFile`, `loadWordSets`, `ANSWER_MATCH` (shared with the bot)                                      |
 | [`server/games/draw/bot.ts`](../../../server/games/draw/bot.ts)           | the bot (used by [`botbrain.ts`](../../../server/botbrain.ts)): draws from the sketchbook, guesses from the word lists |
-| [`server/games/draw/sketches.ts`](../../../server/games/draw/sketches.ts) | the bot's sketchbook: about 100 words as strokes and fills, `place()` puts one on the canvas                           |
+| [`server/games/draw/sketches.ts`](../../../server/games/draw/sketches.ts) | the bot's sketchbook: about 240 sketches of lines and fills, `place()` puts one on the canvas                          |
 | [`server/drawings.ts`](../../../server/drawings.ts)                       | saving a turn's picture as PNG to `/drawings`                                                                          |
 | [`client/js/common/draw.ts`](../../../client/js/common/draw.ts)           | the drawing pad                                                                                                        |
 | [`client/games/draw/`](../../../client/games/draw/)                       | `host.ts`, `player.ts`                                                                                                 |
