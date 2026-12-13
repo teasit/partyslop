@@ -65,10 +65,18 @@ remaining time is paused and resumed afterwards. Deadlines live on the game obje
 ## Views
 
 Everybody gets the same `Table` (tiles, buildings, roads, robber, dice, bank, deck, seats with
-public counts, turn, open offer); the TV adds the last 7 log lines, each phone its hand, its
-development cards (`fresh` until the next turn) and `can` – every legal spot for each piece, robber
-tiles, steal victims, playable cards, harbour rates. The phone checks costs itself. Private events:
+public counts, turn, open offer, the kraken) and the last 7 log lines; each phone adds its hand,
+its development cards (`fresh` until the next turn) and `can` – every legal spot for each piece,
+robber tiles, steal victims, playable cards, harbour rates. The phone checks costs itself. Private events:
 `stolen` (both sides), `drew`, `error`.
+
+On a big screen (`useWide`: at least 900 × 600 CSS px – a PC, a tablet) the phone page lays out
+like the TV: the island (448 × 336, as on the TV) on the left, sticky; on the right the hand,
+the moves and the development cards above the seats, bank, offer and log that `board.tsx` shares
+with the TV (`SeatRow`, `Bank`, `OfferBox`, `Log`). `#app:has(.bsp.wide)` lifts the player app's
+560 px limit. The build buttons are `pieceIconUrl` icons – the island's own `drawHouse` and road
+drawing in the seat's colour – in one row; only the big screen shows their costs, the TV has the
+`CostLegend`.
 
 The phone has select-then-confirm taps on the island (a ghost piece shows on the chosen corner,
 edge or tile; tapping it again builds), zoom (pinch, wheel, buttons) and `api.attention` for its
@@ -80,13 +88,30 @@ Pixel 7 (Chrome) the GPU canvas showed half-drawn frames – only the ground, or
 flickering every frame. The sea is written with `putImageData` only when it moves (12 fps), into
 its own layer.
 
+## The kraken
+
+A rare surprise: about every five minutes (`KRAKEN_EVERY_MS` ± 45 s, planned when play starts)
+`raiseKraken` puts `table.kraken = {id, edge, dead: null}` on a random coastal edge without a
+harbour for `KRAKEN_SHOW_MS` (5 s). The island draws it off that coast in open water
+(`krakenSpot`): rising, its tentacles waving, flinching on a hit, sinking in a cloud of ink when
+slain, diving when not. The phone counts the taps on it (`onKraken`, before corners and edges);
+the third sends `{a: 'kraken', id}` – not a move, anybody may at any time. The first to arrive
+slays it: the hidden achievement `krakenslayer`, a log line and a moderator moment; it sinks for
+2.5 s, then the next one is planned. A won game cancels it.
+
+Big ships pass by on their own (client only): `findLanes` keeps the rows where a ship's whole
+height is open water from edge to edge, one ship at a time every 25–60 s.
+
 ## AI moderator
 
-`ctx.moderate` moments: `seven`, `city`, `monopoly` and `over`.
+`ctx.moderate` moments: `seven`, `city`, `monopoly`, `kraken` and `over`.
 
 ## Tests
 
 [`test/besiedeln.test.ts`](../../../test/besiedeln.test.ts) – board shapes, chips and harbours,
 setup in snake order, turn order (out-of-turn moves are refused), production and the robber, the 7,
 development cards, trading, the paired turns of 5–6 players, 40 random games to a winner with the
-cards always adding up, and one game over the network.
+cards always adding up, one game over the network, and the kraken on a fake context (planned,
+rising off a coast without a harbour, slain once, diving, cancelled with the game).
+[`test/browser.test.ts`](../../../test/browser.test.ts): the TV dice land on the number just
+rolled, and three taps on the kraken (found by its colour on the canvas) send the kill once.

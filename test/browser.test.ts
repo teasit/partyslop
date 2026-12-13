@@ -221,6 +221,51 @@ test('browser: Besiedeln – the TV dice land on the number just rolled', { skip
   await close();
 });
 
+test('browser: Besiedeln – three taps on the kraken slay it', { skip }, async () => {
+  // (1280×720: the big-screen layout of the phone page)
+  const { page, errors, close } = await open('/preview.html?game=besiedeln&phone=kraken&nosettle');
+  await page.waitForSelector('html[data-preview="ready"]', { timeout: 30_000 });
+  // the kraken's colour on the island canvas: where it is, in the page
+  const where = () =>
+    page.evaluate<{ x: number; y: number } | null>(`(() => {
+      const c = document.querySelector('.bs-island');
+      const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+      let sx = 0, sy = 0, n = 0;
+      for (let i = 0; i < d.length; i += 4)
+        if (d[i] === 0xc0 && d[i + 1] === 0x45 && d[i + 2] === 0x7e) {
+          sx += (i / 4) % c.width;
+          sy += Math.floor(i / 4 / c.width);
+          n++;
+        }
+      if (n < 30) return null;
+      const r = c.getBoundingClientRect();
+      return { x: r.left + ((sx / n) * r.width) / c.width, y: r.top + ((sy / n) * r.height) / c.height };
+    })()`);
+  let at: { x: number; y: number } | null = null;
+  for (let k = 0; k < 40 && !at; k++) {
+    await sleep(100);
+    at = await where();
+  }
+  assert.ok(at, 'the kraken rose');
+  await sleep(500); // all the way up
+  const sent = () =>
+    page.evaluate<{ a: string; id?: number }[]>(
+      `window.__previewSent.filter((m) => m.a === 'kraken')`,
+    );
+  for (let k = 0; k < 2; k++) {
+    await page.mouse.click(at.x, at.y);
+    await sleep(120);
+  }
+  assert.deepEqual(await sent(), [], 'two hits are not enough');
+  await page.mouse.click(at.x, at.y);
+  await sleep(120);
+  assert.deepEqual(await sent(), [{ a: 'kraken', id: 1 }]);
+  await page.mouse.click(at.x, at.y);
+  assert.equal((await sent()).length, 1, 'sent once');
+  assert.deepEqual(errors, []);
+  await close();
+});
+
 test(
   'browser: "To the game" pauses an arcade minigame until the player is back',
   { skip },

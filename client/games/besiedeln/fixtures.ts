@@ -127,6 +127,7 @@ function table(ctx: PreviewCtx, s: Setup = {}): Table {
     offer: s.offer ?? null,
     goal: 10,
     winner: s.winner ?? null,
+    kraken: null,
   };
 }
 
@@ -217,6 +218,17 @@ const log = (n: number): LogEntry[] => {
   return l;
 };
 
+/** The kraken up off the coast furthest east (a stretch without a harbour). */
+const withKraken = (t: Table, dead: number | null = null): Table => {
+  const g = graphOf(t.hexes);
+  const harbors = new Set(t.harbors.map((h) => h.e));
+  const east = (e: number) => g.eV[e].reduce((x, v) => x + g.vx[v], 0);
+  const edge = g.eHex
+    .flatMap((hs, e) => (hs.length === 1 && !harbors.has(e) ? [e] : []))
+    .sort((a, b) => east(b) - east(a))[0];
+  return { ...t, kraken: { id: 1, edge, dead } };
+};
+
 const hand = (p: Partial<Bag>) => bagOf(p);
 const devs: DevCard[] = [
   { kind: 'knight', fresh: false },
@@ -286,6 +298,21 @@ export const fixtures: Fixtures<BesiedelnTypes> = {
       return { screen: 'play', key: 'play', table: t, log: log(t.seats.length) };
     },
   },
+  kraken: {
+    title: 'The kraken rises (tap it three times on a phone)',
+    min: 2,
+    max: 6,
+    view: (ctx) => {
+      const t = withKraken(table(ctx, { per: 2, cities: 1, roads: 2 }));
+      const l = log(t.seats.length);
+      return {
+        screen: 'play',
+        key: 'play',
+        table: t,
+        log: [...l.slice(1), { id: 8, k: 'kraken', seat: 1 }],
+      };
+    },
+  },
   island: {
     title: 'Random island map',
     min: 2,
@@ -353,6 +380,7 @@ export const phone: PhoneFixtures<BesiedelnTypes> = {
         hand: hand({}),
         devs: [],
         can: can(t, me, { settlement: spots }),
+        log: log(t.seats.length),
       };
     },
   },
@@ -370,6 +398,7 @@ export const phone: PhoneFixtures<BesiedelnTypes> = {
         hand: hand({ wood: 1, grain: 2, ore: 1 }),
         devs,
         can: can(t, 0, { roll: true, play: ['knight'] }),
+        log: log(t.seats.length),
       };
     },
   },
@@ -387,6 +416,26 @@ export const phone: PhoneFixtures<BesiedelnTypes> = {
         hand: hand({ wood: 2, brick: 1, wool: 1, grain: 3, ore: 3 }),
         devs,
         can: can(t, 0, { play: ['knight'] }),
+        log: log(t.seats.length),
+      };
+    },
+  },
+  kraken: {
+    title: 'The kraken rises: tap it three times',
+    min: 2,
+    max: 6,
+    me: 1,
+    view: (ctx) => {
+      const t = withKraken(table(ctx, { per: 2, cities: 1, roads: 2 }));
+      return {
+        screen: 'play',
+        key: 'play',
+        seat: 1,
+        table: t,
+        hand: hand({ wood: 1, wool: 2, grain: 1 }),
+        devs: [],
+        can: can(t, 1),
+        log: log(t.seats.length),
       };
     },
   },
@@ -406,6 +455,7 @@ export const phone: PhoneFixtures<BesiedelnTypes> = {
         hand: hand({ brick: 1, ore: 2, grain: 1 }),
         devs: [],
         can: can(t, 1),
+        log: log(t.seats.length),
       };
     },
   },
@@ -426,6 +476,7 @@ export const phone: PhoneFixtures<BesiedelnTypes> = {
         hand: hand({ wood: 3, brick: 2, wool: 1, grain: 2, ore: 1 }),
         devs: [],
         can: can(t, 1, { discard: 4 }),
+        log: log(t.seats.length),
       };
     },
   },
@@ -444,6 +495,7 @@ export const phone: PhoneFixtures<BesiedelnTypes> = {
         hand: hand({ grain: 2 }),
         devs: [],
         can: can(t, 0, { robber: t.hexes.flatMap((_, i) => (i === t.robber ? [] : [i])) }),
+        log: log(t.seats.length),
       };
     },
   },
@@ -461,6 +513,7 @@ export const phone: PhoneFixtures<BesiedelnTypes> = {
         hand: hand({ grain: 2 }),
         devs: [],
         can: can(t, 0, { steal: [1, 2] }),
+        log: log(t.seats.length),
       };
     },
   },
@@ -479,6 +532,7 @@ export const phone: PhoneFixtures<BesiedelnTypes> = {
         hand: hand({ wood: 1, wool: 2 }),
         devs: [{ kind: 'point', fresh: false }],
         can: can(t, 1),
+        log: log(t.seats.length),
       };
     },
   },
@@ -496,6 +550,7 @@ export const phone: PhoneFixtures<BesiedelnTypes> = {
         hand: hand({ ore: 1 }),
         devs: [{ kind: 'point', fresh: false }],
         can: can(t, 0, { end: false, buy: false, bank: false, offer: false }),
+        log: log(t.seats.length),
       };
     },
   },

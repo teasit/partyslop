@@ -10,10 +10,12 @@ import {
   RES,
   SEAT_COLORS,
   bagTotal,
+  graphOf,
   type BesiedelnEvent,
   type BesiedelnMsg,
   type BesiedelnSettings,
   type BesiedelnTypes,
+  type KrakenInfo,
   type LogEntry,
   type Table,
 } from '../../../shared/games/besiedeln.ts';
@@ -29,6 +31,12 @@ const SETUP_MS = 60_000;
 /** after the time ran out mid-turn (a 7 …) the rest of the turn is shown this long at least */
 const MIN_LEFT_MS = 2_500;
 const LOG_MAX = 7;
+/** the kraken rises about every five minutes (± KRAKEN_JITTER) … */
+export const KRAKEN_EVERY_MS = 5 * 60_000;
+const KRAKEN_JITTER_MS = 45_000;
+/** … for this long, then dives again; killed, it sinks for this long */
+export const KRAKEN_SHOW_MS = 5_000;
+const KRAKEN_SINK_MS = 2_500;
 
 /** a log line before it gets its id */
 type NewLog = LogEntry extends infer T ? (T extends unknown ? Omit<T, 'id'> : never) : never;
@@ -57,6 +65,10 @@ class Besiedeln extends RoundGame<BesiedelnTypes, BesiedelnSettings> {
   /** harbour and bank trades per seat (achievement "Hafenmeister") */
   harborTrades: number[];
   trades: number[];
+  /** the kraken while it is up (or sinking) */
+  kraken: KrakenInfo | null = null;
+  krakenId = 0;
+  cancelKraken: (() => void) | null = null;
 
   constructor(ctx: Besiedeln['ctx'], s: BesiedelnSettings) {
     super(ctx, s);
@@ -81,7 +93,58 @@ class Besiedeln extends RoundGame<BesiedelnTypes, BesiedelnSettings> {
     this.after(INTRO_MS, () => {
       this.phase = 'play';
       this.update();
+      this.planKraken();
     });
+  }
+
+  // ------------------------------------------------------------------ the kraken
+
+  /** The next kraken in about five minutes. */
+  planKraken() {
+    this.cancelKraken?.();
+    const ms = KRAKEN_EVERY_MS + (Math.random() * 2 - 1) * KRAKEN_JITTER_MS;
+    this.cancelKraken = this.ctx.timer(ms, () => this.raiseKraken());
+  }
+
+  /** The kraken rises off a stretch of coast without a harbour, and dives again unless killed. */
+  raiseKraken() {
+    this.cancelKraken = null;
+    if (this.phase !== 'play' || this.g.over) return;
+    const graph = graphOf(this.g.board.hexes);
+    const harbors = new Set(this.g.board.harbors.map((h) => h.e));
+    const coast = graph.eHex.flatMap((hs, e) => (hs.length === 1 && !harbors.has(e) ? [e] : []));
+    const edge = coast[Math.floor(Math.random() * coast.length)] ?? 0;
+    const id = ++this.krakenId;
+    this.kraken = { id, edge, dead: null };
+    this.broadcast();
+    this.cancelKraken = this.ctx.timer(KRAKEN_SHOW_MS, () => this.krakenGone(id));
+  }
+
+  krakenGone(id: number) {
+    this.cancelKraken = null;
+    if (this.kraken?.id === id) {
+      this.kraken = null;
+      this.broadcast();
+    }
+    if (this.phase === 'play' && !this.g.over) this.planKraken();
+  }
+
+  /** The third tap on the kraken: the first to get there kills it (a hidden achievement). */
+  hitKraken(seat: number, id: number) {
+    const k = this.kraken;
+    if (!k || k.id !== id || k.dead !== null) return;
+    k.dead = seat;
+    const pid = this.seats[seat];
+    this.ctx.unlock(pid, 'krakenslayer');
+    this.addLog({ k: 'kraken', seat });
+    this.ctx.moderate({
+      kind: 'kraken',
+      what: `Ein Kraken taucht vor der Insel auf – und ${this.pname(pid)} erlegt ihn mit drei Hieben.`,
+      weight: 0.5,
+    });
+    this.broadcast();
+    this.cancelKraken?.();
+    this.cancelKraken = this.ctx.timer(KRAKEN_SINK_MS, () => this.krakenGone(id));
   }
 
   // ------------------------------------------------------------------ the clock
@@ -164,6 +227,10 @@ class Besiedeln extends RoundGame<BesiedelnTypes, BesiedelnSettings> {
       this.cancelTurn?.();
       this.cancelDiscard?.();
       this.cancelTurn = this.cancelDiscard = null;
+      // the game is won: the kraken leaves the island in peace
+      this.cancelKraken?.();
+      this.cancelKraken = null;
+      this.kraken = null;
       if (this.phase !== 'done') this.gameOver();
       return this.broadcast();
     }
@@ -395,13 +462,15 @@ class Besiedeln extends RoundGame<BesiedelnTypes, BesiedelnSettings> {
       offer: g.offer ? { ...g.offer, answers: [...g.offer.answers] } : null,
       goal: g.goal,
       winner: g.winner,
+      kraken: this.kraken && { ...this.kraken },
     };
   }
 
   broadcast() {
     const g = this.g;
     const table = this.table();
-    this.ctx.host({ screen: 'play', key: 'play', table, log: this.log.map((l) => ({ ...l })) });
+    const log = this.log.map((l) => ({ ...l }));
+    this.ctx.host({ screen: 'play', key: 'play', table, log });
     this.ctx.allPlayers((pid) => {
       const seat = this.seatOf.get(pid) ?? 0;
       return {
@@ -412,6 +481,7 @@ class Besiedeln extends RoundGame<BesiedelnTypes, BesiedelnSettings> {
         hand: { ...g.hands[seat] },
         devs: g.devs[seat].map((c) => ({ kind: c.kind, fresh: c.at >= g.no })),
         can: g.can(seat),
+        log,
       };
     });
   }
@@ -422,6 +492,7 @@ class Besiedeln extends RoundGame<BesiedelnTypes, BesiedelnSettings> {
     if (this.phase !== 'play' || !msg || typeof msg !== 'object') return;
     const seat = this.seatOf.get(pid);
     if (seat === undefined) return;
+    if (msg.a === 'kraken') return this.hitKraken(seat, Number(msg.id));
     const r = this.g.act(seat, msg);
     if (!r.ok) {
       this.ctx.playerEvent(pid, { e: 'error', error: r.error });
@@ -462,6 +533,7 @@ class Besiedeln extends RoundGame<BesiedelnTypes, BesiedelnSettings> {
     super.dispose();
     this.cancelTurn?.();
     this.cancelDiscard?.();
+    this.cancelKraken?.();
   }
 }
 
@@ -485,6 +557,7 @@ const besiedeln: GameDef<BesiedelnSettings, BesiedelnTypes> = {
     { id: 'feldherr', icon: '⚔️' },
     { id: 'monopolist', icon: '💰' },
     { id: 'hafenmeister', icon: '⚓' },
+    { id: 'krakenslayer', icon: '🦑', secret: true },
   ],
   stats: ['settlements', 'cities', 'knights', 'trades'],
 

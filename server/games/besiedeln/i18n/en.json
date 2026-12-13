@@ -109,7 +109,8 @@
     },
     "short": "The bank is short of {res} – nobody gets any",
     "auto": "Time's up – {name}'s turn ends",
-    "win": "{name} wins!"
+    "win": "{name} wins!",
+    "kraken": "{name} slays the kraken! 🦑"
   },
   "player": {
     "you": "Your colour",
@@ -214,6 +215,11 @@
     "hafenmeister": {
       "name": "Harbour master",
       "desc": "Traded at a harbour five times in one game."
+    },
+    "krakenslayer": {
+      "name": "Krakenslayer",
+      "desc": "Sank the kraken off the island with three blows."
     }
-  }
+  },
+  "costs": "Building costs"
 }
