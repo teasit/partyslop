@@ -1,0 +1,32 @@
+# Dependency updates, once a week. Patch and minor updates merge on their own once the tests pass;
+# major ones wait for a maintainer (.github/workflows/dependabot-auto-merge.yml,
+# docs/development.md → Dependabot). The commit prefixes keep the PR titles Conventional Commits:
+# fix(deps) for what ships in the image (a patch release), chore(deps-dev) / ci(deps) for the rest.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: fix
+      prefix-development: chore
+      include: scope
+    groups:
+      # one PR for all patch and minor updates; every major update gets its own
+      minor-and-patch:
+        update-types: [minor, patch]
+        # below 1.0 a minor step waits for a maintainer – alone, so it doesn't hold up the rest
+        exclude-patterns: ['@pixi/3d']
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: ci
+      include: scope
