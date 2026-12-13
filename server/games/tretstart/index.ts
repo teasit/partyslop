@@ -1,5 +1,5 @@
 import { RoundGame } from '../base.ts';
-import { builtinDir, gameError } from '../../content.ts';
+import { gameError } from '../../content.ts';
 import { locale } from '../../i18n.ts';
 import { tsBot } from './bot.ts';
 import { dealProducts, deckOf, loadProducts, type TsProduct } from './products.ts';
@@ -18,7 +18,6 @@ import {
   type TsTypes,
 } from '../../../shared/games/tretstart.ts';
 
-const BUILTIN_DIR = builtinDir('tretstart');
 const INTRO_MS = 16_000;
 const RAISED_MS = 6_000;
 const REVEAL_MS = 16_000;
@@ -527,7 +526,7 @@ const tretstart: GameDef<TsSettings, TsTypes> = {
     about:
       'Tretstart: Jeder pitcht reihum ein ausgedachtes Produkt mit festen Folien, die anderen investieren geheim Spielgeld. Erst am Ende kommt heraus, was aus dem echten Vorbild wurde – und wie viel die Investitionen wert sind. Während eines Pitches nicht reden.',
   },
-  contentDirs: () => [BUILTIN_DIR],
+  // no contentDirs: products are JSON (hasContent counts .txt); without products start() fails with errors.notEnough
   icon: '🚀',
   minPlayers: 2,
   maxPlayers: 10,
