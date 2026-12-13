@@ -132,6 +132,10 @@ jobs:
                files in .github/. If you cannot fix it with confidence, leave the working tree as it
                is and explain in the comment what is wrong.
 
+            Read, search and change files with your Read, Grep, Glob and Edit tools; the shell only
+            runs git (read-only), the tests, typecheck and format. If a tool call you need is
+            denied, try once with another of your tools, then name it in `blocked`.
+
             Answer with:
             - verdict
             - comment: your reply on the issue, in German, to the reporter (du, friendly, short):
@@ -142,12 +146,32 @@ jobs:
               area as scope, e.g. "fix(bowling): pins no longer fall through the lane"
             - pr_body (only if you changed files): in English – cause, fix, how you tested it. The
               workflow adds "Closes #N".
+            - blocked (only if something you needed was denied): in English, which tool call and
+              why you needed it – it goes to the workflow log, not to the reporter.
           claude_args: |
+            --model opus
             --max-turns 80
             --permission-mode acceptEdits
             --add-dir ${{ runner.temp }}/triage
-            --allowedTools "Bash(git log:*),Bash(git show:*),Bash(git diff:*),Bash(git status:*),Bash(git tag:*),Bash(git describe:*),Bash(git grep:*),Bash(git blame:*),Bash(git branch:*),Bash(git merge-base:*),Bash(git rev-parse:*),Bash(git ls-files:*),Bash(npm run typecheck),Bash(npm run build),Bash(npm test),Bash(npm run format:*),Bash(node scripts/test.ts:*),Bash(node scripts/build-web.ts),Bash(node --test:*),Bash(jq:*),Bash(ls:*)"
-            --json-schema '{"type":"object","properties":{"verdict":{"type":"string","enum":["confirmed","fixed_released","fixed_unreleased","fix_in_pr","duplicate","not_a_bug","needs_info"]},"comment":{"type":"string"},"pr_title":{"type":"string"},"pr_body":{"type":"string"}},"required":["verdict","comment"]}'
+            --allowedTools "Edit(./**),Bash(git log:*),Bash(git show:*),Bash(git diff:*),Bash(git status:*),Bash(git tag:*),Bash(git describe:*),Bash(git grep:*),Bash(git blame:*),Bash(git branch:*),Bash(git merge-base:*),Bash(git rev-parse:*),Bash(git ls-files:*),Bash(npm run typecheck),Bash(npm run build),Bash(npm test),Bash(npm run format:*),Bash(node scripts/test.ts:*),Bash(node scripts/build-web.ts),Bash(node --test:*),Bash(jq:*),Bash(ls:*),Bash(cat:*),Bash(head:*),Bash(tail:*),Bash(wc:*),Bash(grep:*)"
+            --json-schema '{"type":"object","properties":{"verdict":{"type":"string","enum":["confirmed","fixed_released","fixed_unreleased","fix_in_pr","duplicate","not_a_bug","needs_info"]},"comment":{"type":"string"},"pr_title":{"type":"string"},"pr_body":{"type":"string"},"blocked":{"type":"string"}},"required":["verdict","comment"]}'
+
+      # What Claude tried but was not allowed – to fix the allow list above. The action hides the
+      # session log; this prints only the denied calls (tool and file or command).
+      - name: Show denied tool calls
+        if: always() && steps.claude.outputs.execution_file != ''
+        env:
+          LOG: ${{ steps.claude.outputs.execution_file }}
+          RESULT: ${{ steps.claude.outputs.structured_output }}
+        run: |
+          denied=$(jq -r '.[] | select(.type == "result") | .permission_denials[]?
+            | "\(.tool_name): \(.tool_input.file_path // .tool_input.command // .tool_input.pattern // (.tool_input | tostring))"
+            | gsub("\n"; " ⏎ ") | .[0:300]' "$LOG")
+          blocked=$(jq -r '.blocked // ""' <<<"${RESULT:-null}")
+          if [ -z "$denied$blocked" ]; then echo "no denied tool calls"; exit 0; fi
+          echo "::warning title=Claude::$(grep -c . <<<"$denied") tool call(s) denied, see this step's log"
+          sed 's/^/denied: /' <<<"$denied"
+          [ -z "$blocked" ] || printf 'Claude says: %s\n' "$blocked"
 
       - name: Release app token
         id: app
