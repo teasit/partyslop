@@ -949,7 +949,12 @@
       "fogMachine": "Fog Machine",
       "blackout": "Blackout",
       "afterHours": "After Hours",
-      "crosshair": "Crosshair"
+      "crosshair": "Crosshair",
+      "fjordMist": "Fjord Mist",
+      "hornCall": "Horn Call",
+      "longhouse": "Longhouse Embers",
+      "northernLights": "Northern Lights",
+      "stormCoast": "Storm Coast"
     }
   },
   "bots": {
