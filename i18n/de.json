@@ -975,7 +975,22 @@
       "seaward": "Seewärts",
       "frozenLake": "Eissee",
       "harvestDance": "Erntetanz",
-      "homecoming": "Heimkehr"
+      "homecoming": "Heimkehr",
+      "lateLamp": "Spätes Lämpchen",
+      "blueHour": "Blaue Stunde",
+      "cafeBossa": "Café-Bossa",
+      "rainyWaltz": "Regenwalzer",
+      "sleepyDetective": "Müder Detektiv",
+      "rainyNotebook": "Notizbuch im Regen",
+      "teaSteam": "Teedampf",
+      "nightBus": "Nachtbus",
+      "sundayCrossword": "Sonntagsrätsel",
+      "dustMotes": "Sonnenstaub",
+      "riddleLane": "Rätselgasse",
+      "clockmaker": "Der Uhrmacher",
+      "lanternStreet": "Laternengasse",
+      "hiddenPassage": "Geheimgang",
+      "puzzleParlour": "Rätselsalon"
     }
   },
   "viewer": {
