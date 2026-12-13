@@ -151,7 +151,8 @@ export function createAdminApp(deps: Deps, { web, notFound }: StaticHelpers) {
     if (p === '/api/admin/emotes' && m === 'GET') return sendJson(res, 200, emotes.admin());
     const src = p.match(/^\/api\/admin\/emotes\/([\w-]+)\/source$/);
     if (src && m === 'GET') {
-      const f = emotes.source(src[1]);
+      // downscaled for the editor (see EmoteLibrary.editorSource)
+      const f = await emotes.editorSource(src[1]);
       if (!f) return sendJson(res, 404, { error: 'not_found' });
       res.writeHead(200, { 'Content-Type': f.type, 'Cache-Control': 'no-store' });
       fs.createReadStream(f.file).pipe(res);
@@ -177,7 +178,11 @@ export function createAdminApp(deps: Deps, { web, notFound }: StaticHelpers) {
           return sendJson(res, 200, { emote });
         }
         if (p === '/api/admin/emotes/rescan' && m === 'POST') {
-          await emotes.load();
+          // answers once the folder is read: the pictures are rendered in the background, the
+          // admin page shows them as they get ready
+          await new Promise<void>((resolve, reject) => {
+            emotes.load(resolve).then(resolve, reject);
+          });
           return sendJson(res, 200, emotes.admin());
         }
         if (p === '/api/admin/emotes/settings' && m === 'POST')

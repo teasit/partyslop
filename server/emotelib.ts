@@ -1,6 +1,9 @@
+import crypto from 'node:crypto';
 import fs from 'node:fs';
+import os from 'node:os';
 import path from 'node:path';
 import sharp, { type Metadata } from 'sharp';
+import { ffmpegGif, hasFfmpeg } from './ffmpeg.ts';
 import {
   DEFAULT_EMOJIS,
   defaultEmojiEmotion,
@@ -37,6 +40,15 @@ const PIXEL_LIMIT = 80e6;
 const PUBLISH_MS = 500;
 /** Colours of an animated emote (GIF): few colours, no dithering – flat pixel-art areas. */
 const GIF_COLOURS = 64;
+/** Change it when the rendering changes: every emote is rendered again (it is in the cache key). */
+const RENDER_VERSION = 2;
+/** pictures rendered at the same time (sharp and ffmpeg use several cores each anyway) */
+const RENDER_JOBS = Math.min(4, Math.max(1, os.availableParallelism()));
+/** The sticker editor gets the picture this big at most (it works at that size anyway). */
+const EDITOR_SRC = 1024;
+const EDITOR_SRC_ANIM = 384;
+/** smaller originals go to the editor as they are */
+const EDITOR_SRC_KEEP_BYTES = 512 * 1024;
 
 const SETTINGS = 'emotes.json';
 const EDITS = '.edits';
@@ -124,10 +136,57 @@ interface Img {
   ext: 'png' | 'gif';
   /** its edge length in pixels (32 × the scale of its size) */
   px: number;
-  /** changes with every new rendering (the ?v= of the URL – browsers cache emotes for a day);
-   *  0: not rendered yet (the library is still loading) */
-  rev: number;
+  /** the cache key of the rendering (the ?v= of the URL – browsers cache emotes for a day);
+   *  '': not rendered yet (the library is still loading) */
+  rev: string;
+  /** file name of the rendering in the cache */
+  cache: string;
+  /** file name of the picture prepared for the sticker editor ('' none yet) */
+  editorCache: string;
   error?: string;
+}
+
+/** What the cache keeps next to a rendering (so a restart needn't read the picture again). */
+interface CacheMeta {
+  width: number;
+  height: number;
+  frames: number;
+  duration: number;
+  ext: 'png' | 'gif';
+  px: number;
+}
+
+const hash = (v: unknown) =>
+  crypto.createHash('sha1').update(JSON.stringify(v)).digest('hex').slice(0, 12);
+
+const newImg = (
+  id: string,
+  abs: string,
+  defaultName: string,
+  defaultEmotion: Emotion | null,
+): Img => ({
+  id,
+  abs,
+  defaultName,
+  defaultEmotion,
+  width: 0,
+  height: 0,
+  frames: 1,
+  duration: 0,
+  ext: 'png',
+  px: 0,
+  rev: '',
+  cache: '',
+  editorCache: '',
+});
+
+function readMeta(file: string): CacheMeta | null {
+  try {
+    const m = JSON.parse(fs.readFileSync(file, 'utf8')) as CacheMeta;
+    return m && (m.ext === 'png' || m.ext === 'gif') && m.px > 0 ? m : null;
+  } catch {
+    return null;
+  }
 }
 
 export class EmoteError extends Error {
@@ -245,6 +304,8 @@ export function storageInfo(dir: string): EmoteStorage {
  * Everything is stored in the folder itself (emotes.json, .edits/) – so it needs to be writable
  * and, in Docker, mounted. Each picture is rendered once into <dataDir>/cache/emotes: a 32×32
  * PNG, or a 32×32 GIF for animated pictures (GIF / animated WebP) – the pixel look of the game.
+ * The cache survives restarts: a rendering is named after what it was made from (file size and
+ * time, size, edit), so only new or changed pictures are rendered again.
  */
 export class EmoteLibrary {
   dir: string;
@@ -354,11 +415,10 @@ export class EmoteLibrary {
    * there at once, each picture as soon as it is rendered (in the order of the bar) – a big folder
    * on a slow NAS takes a while, the lobbies don't wait for it.
    */
-  load(): Promise<void> {
+  load(onScanned?: () => void): Promise<void> {
     return this.serial(async () => {
       const t0 = Date.now();
       this.storage = storageInfo(this.dir);
-      fs.rmSync(this.cacheDir, { recursive: true, force: true });
       fs.mkdirSync(this.cacheDir, { recursive: true });
       this.items = this.readSettings();
       const imgs = new Map<string, Img>();
@@ -369,41 +429,38 @@ export class EmoteLibrary {
         let id = slug(rel);
         while (used.has(id)) id += '_';
         used.add(id);
-        imgs.set(file, {
-          id: `img-${id}`,
-          abs,
-          defaultName: imageEmoteName(rel),
-          defaultEmotion: imageEmoteEmotion(rel),
-          width: 0,
-          height: 0,
-          frames: 1,
-          duration: 0,
-          ext: 'png',
-          px: 0,
-          rev: 0,
-        });
+        imgs.set(file, newImg(`img-${id}`, abs, imageEmoteName(rel), imageEmoteEmotion(rel)));
         // new pictures go to the end of the bar
         if (!this.items.some((it) => it.type === 'img' && it.file === file))
           this.items.push({ type: 'img', file });
       }
       this.imgs = imgs;
       this.publish();
-      // the open lobbies get the growing list at most every PUBLISH_MS (a broadcast each)
+      onScanned?.();
+      // the open lobbies get the growing list at most every PUBLISH_MS (a broadcast each);
+      // a few pictures at once, in the order of the bar
       let published = Date.now();
-      for (const it of this.items) {
-        if (it.type !== 'img' || !imgs.has(it.file)) continue;
-        await this.render(it);
-        if (Date.now() - published >= PUBLISH_MS) {
-          this.publish();
-          published = Date.now();
+      const todo = this.items.filter((it): it is ImgItem => it.type === 'img' && imgs.has(it.file));
+      let next = 0;
+      let rendered = 0;
+      const worker = async () => {
+        while (next < todo.length) {
+          if (await this.render(todo[next++])) rendered++;
+          if (Date.now() - published >= PUBLISH_MS) {
+            this.publish();
+            published = Date.now();
+          }
         }
-      }
+      };
+      await Promise.all(Array.from({ length: RENDER_JOBS }, worker));
       this.publish();
+      this.pruneCache();
       const ok = [...imgs.values()].filter((x) => !x.error);
       const anim = ok.filter((x) => x.ext === 'gif').length;
       console.log(
         `[emotes] ${this.items.filter((i) => i.type === 'emoji').length} Emojis, ` +
-          `${ok.length} Bild-Emotes${anim ? ` (${anim} animiert)` : ''} in ${Date.now() - t0} ms` +
+          `${ok.length} Bild-Emotes${anim ? ` (${anim} animiert)` : ''}, ` +
+          `${rendered} neu gerechnet (${(await hasFfmpeg()) ? 'ffmpeg' : 'sharp'}) in ${Date.now() - t0} ms` +
           (this.storage.writable ? '' : ' – Ordner schreibgeschützt, Admin-Seite nur lesend') +
           (this.storage.mounted === false
             ? ` – ${this.dir} ist kein Volume: Änderungen gehen beim Neuerstellen des Containers verloren`
@@ -416,12 +473,37 @@ export class EmoteLibrary {
     return path.join(this.editDir, `${img.id}.${ext}`);
   }
 
-  /** Renders the emote picture: the edit (sticker editor) or the whole picture, PNG or GIF, as
-   *  many pixels as its size needs (S 32×32, M 64×64, L 128×128 – same pixel size on the TV). */
-  private async render(it: ImgItem) {
+  /**
+   * Renders the emote picture: the edit (sticker editor) or the whole picture, PNG or GIF, as many
+   * pixels as its size needs (S 32×32, M 64×64, L 128×128 – same pixel size on the TV). A rendering
+   * made from the same file, size and edit is taken from the cache. true: it was rendered anew.
+   */
+  private async render(it: ImgItem): Promise<boolean> {
     const img = this.imgs.get(it.file)!;
     delete img.error;
     try {
+      const strip = this.editFile(img, 'png');
+      const edit = it.edit && fs.existsSync(strip) ? it.edit : null;
+      const src = await fs.promises.stat(img.abs);
+      const est = edit ? await fs.promises.stat(strip) : null;
+      const ff = await hasFfmpeg();
+      const key = hash([
+        RENDER_VERSION,
+        src.size,
+        src.mtimeMs,
+        it.size ?? 'auto',
+        edit && est ? [est.size, est.mtimeMs, edit.delays] : null,
+        ff,
+      ]);
+      if (key === img.rev) return false;
+      const base = `${img.id}-${key}`;
+      const meta = readMeta(path.join(this.cacheDir, `${base}.json`));
+      if (meta && fs.existsSync(path.join(this.cacheDir, `${base}.${meta.ext}`))) {
+        this.dropCache(img);
+        Object.assign(img, meta, { rev: key, cache: `${base}.${meta.ext}` });
+        return false;
+      }
+
       const info = await sharp(img.abs, { limitInputPixels: PIXEL_LIMIT }).metadata();
       img.frames = Math.max(1, info.pages ?? 1);
       img.width = info.width ?? 0;
@@ -429,15 +511,12 @@ export class EmoteLibrary {
       img.height = info.pageHeight ?? info.height ?? 0;
       if (!img.width || !img.height) throw new Error('no size');
       if ((info.orientation ?? 1) >= 5) [img.width, img.height] = [img.height, img.width];
-      for (const ext of ['png', 'gif'])
-        fs.rmSync(path.join(this.cacheDir, `${img.id}.${ext}`), { force: true });
 
-      const strip = this.editFile(img, 'png');
-      const edit = it.edit && fs.existsSync(strip) ? it.edit : null;
       const anim = edit ? edit.frames > 1 : img.frames > 1;
       img.ext = anim ? 'gif' : 'png';
       const px = (img.px = this.pxOf(it));
-      if (edit) await this.renderEdit(img, edit, strip, px);
+      const out = path.join(this.cacheDir, `${base}.${img.ext}`);
+      if (edit) await this.renderEdit(img, edit, strip, px, out);
       else {
         // big animations lose their last frames rather than failing the pixel limit
         const fit = Math.max(1, Math.floor(PIXEL_LIMIT / (img.width * img.height)));
@@ -447,22 +526,79 @@ export class EmoteLibrary {
           ? (info.delay ?? []).slice(0, pages).reduce((a, d) => a + (d > 10 ? d : 100), 0) ||
             pages * 100
           : 0;
-        let s = sharp(img.abs, { pages, limitInputPixels: PIXEL_LIMIT });
-        if (!anim) s = s.rotate();
-        s = s.resize(px, px, { fit: 'contain', background: TRANSPARENT });
-        await (
-          anim ? s.gif({ colours: GIF_COLOURS, dither: 0, loop: 0, effort: 7 }) : s.png()
-        ).toFile(path.join(this.cacheDir, `${img.id}.${img.ext}`));
+        let done = false;
+        if (anim && ff && info.format === 'gif') {
+          try {
+            await ffmpegGif(img.abs, out, {
+              fit: 'contain',
+              px,
+              frames: pages,
+              colours: GIF_COLOURS,
+              dither: false,
+            });
+            done = true;
+          } catch (e) {
+            console.warn(`[emotes] ${img.abs}: ${(e as Error).message} – nehme sharp`);
+          }
+        }
+        if (!done) {
+          let s = sharp(img.abs, { pages, limitInputPixels: PIXEL_LIMIT });
+          if (!anim) s = s.rotate();
+          s = s.resize(px, px, { fit: 'contain', background: TRANSPARENT });
+          await (
+            anim ? s.gif({ colours: GIF_COLOURS, dither: 0, loop: 0, effort: 7 }) : s.png()
+          ).toFile(out);
+        }
       }
-      img.rev = Math.max(Date.now(), img.rev + 1);
+      this.dropCache(img);
+      const m: CacheMeta = {
+        width: img.width,
+        height: img.height,
+        frames: img.frames,
+        duration: img.duration,
+        ext: img.ext,
+        px,
+      };
+      fs.writeFileSync(path.join(this.cacheDir, `${base}.json`), JSON.stringify(m));
+      img.cache = `${base}.${img.ext}`;
+      img.rev = key;
+      return true;
     } catch (err) {
       img.error = (err as Error).message;
+      img.rev = '';
       console.warn(`[emotes] Bild übersprungen: ${img.abs} (${img.error})`);
+      return false;
+    }
+  }
+
+  /** Removes the rendering of a picture (before a new one, or when the picture goes). */
+  private dropCache(img: Img) {
+    if (!img.cache) return;
+    const base = img.cache.replace(/\.[^.]+$/, '');
+    for (const f of [img.cache, `${base}.json`])
+      fs.rmSync(path.join(this.cacheDir, f), { force: true });
+    img.cache = '';
+  }
+
+  /** After loading: renderings of pictures that are gone or changed (also from older versions). */
+  private pruneCache() {
+    const keep = new Set<string>();
+    for (const img of this.imgs.values()) {
+      if (img.cache) keep.add(img.cache.replace(/\.[^.]+$/, ''));
+      if (img.editorCache) keep.add(img.editorCache.replace(/\.[^.]+$/, ''));
+    }
+    try {
+      for (const f of fs.readdirSync(this.cacheDir)) {
+        if (f.endsWith('.tmp') || keep.has(f.replace(/\.[^.]+$/, ''))) continue;
+        fs.rmSync(path.join(this.cacheDir, f), { force: true });
+      }
+    } catch {
+      /* no cache yet */
     }
   }
 
   /** The sticker editor's frames → px×px PNG, or a GIF with the frame delays. */
-  private async renderEdit(img: Img, edit: EditInfo, strip: string, px: number) {
+  private async renderEdit(img: Img, edit: EditInfo, strip: string, px: number, out: string) {
     const frame = (i: number) =>
       sharp(strip, { limitInputPixels: PIXEL_LIMIT })
         .extract({ left: 0, top: i * edit.size, width: edit.size, height: edit.size })
@@ -470,9 +606,7 @@ export class EmoteLibrary {
         .ensureAlpha();
     img.duration = edit.frames > 1 ? edit.delays.reduce((a, d) => a + d, 0) : 0;
     if (edit.frames <= 1) {
-      await frame(0)
-        .png()
-        .toFile(path.join(this.cacheDir, `${img.id}.png`));
+      await frame(0).png().toFile(out);
       return;
     }
     const frames: Buffer[] = [];
@@ -481,7 +615,7 @@ export class EmoteLibrary {
       raw: { width: px, height: px * edit.frames, channels: 4, pageHeight: px },
     })
       .gif({ colours: GIF_COLOURS, dither: 0, loop: 0, effort: 7, delay: edit.delays })
-      .toFile(path.join(this.cacheDir, `${img.id}.gif`));
+      .toFile(out);
   }
 
   private itemId(it: Item): string | null {
@@ -622,6 +756,98 @@ export class EmoteLibrary {
     return { file: img.abs, type: MIME[ext] || 'application/octet-stream' };
   }
 
+  /** pictures for the sticker editor being prepared (two clicks on "edit" wait for the same) */
+  private editorJobs = new Map<string, Promise<{ file: string; type: string } | null>>();
+
+  /**
+   * The picture for the sticker editor: no bigger than the editor works with (animations
+   * 384 px, stills 1024 px), prepared once into the cache. A big GIF from a NAS is then a small,
+   * quick download, and the browser decodes far fewer pixels. Small pictures go as they are.
+   */
+  editorSource(id: string): Promise<{ file: string; type: string } | null> {
+    const orig = this.source(id);
+    const img = [...this.imgs.values()].find((x) => x.id === id);
+    if (!orig || !img) return Promise.resolve(orig);
+    let job = this.editorJobs.get(id);
+    if (!job) {
+      job = this.prepareEditorSource(img, orig).finally(() => this.editorJobs.delete(id));
+      this.editorJobs.set(id, job);
+    }
+    return job;
+  }
+
+  private async prepareEditorSource(img: Img, orig: { file: string; type: string }) {
+    try {
+      const st = await fs.promises.stat(img.abs);
+      const ff = await hasFfmpeg();
+      const base = `src-${img.id}-${hash([RENDER_VERSION, st.size, st.mtimeMs, ff])}`;
+      const types = { gif: 'image/gif', webp: 'image/webp', png: 'image/png', jpg: 'image/jpeg' };
+      for (const [ext, type] of Object.entries(types)) {
+        const f = path.join(this.cacheDir, `${base}.${ext}`);
+        if (!fs.existsSync(f)) continue;
+        img.editorCache = `${base}.${ext}`;
+        return { file: f, type };
+      }
+      const info = await sharp(img.abs, { limitInputPixels: PIXEL_LIMIT }).metadata();
+      const w = info.width ?? 0;
+      const hh = info.pageHeight ?? info.height ?? 0;
+      const anim = (info.pages ?? 1) > 1;
+      const max = anim ? EDITOR_SRC_ANIM : EDITOR_SRC;
+      if (!w || !hh || (Math.max(w, hh) <= max && st.size <= EDITOR_SRC_KEEP_BYTES)) return orig;
+      const ext: keyof typeof types = anim
+        ? info.format === 'gif'
+          ? 'gif'
+          : 'webp'
+        : info.hasAlpha
+          ? 'png'
+          : 'jpg';
+      const out = path.join(this.cacheDir, `${base}.${ext}`);
+      const pages = Math.min(info.pages ?? 1, MAX_FRAMES);
+      let done = false;
+      if (ext === 'gif' && ff) {
+        try {
+          await ffmpegGif(img.abs, out, {
+            fit: 'inside',
+            px: max,
+            frames: pages,
+            colours: 256,
+            dither: true,
+          });
+          done = true;
+        } catch (e) {
+          console.warn(`[emotes] ${img.abs}: ${(e as Error).message} – nehme sharp`);
+        }
+      }
+      if (!done) {
+        let s = sharp(img.abs, { pages: anim ? pages : 1, limitInputPixels: PIXEL_LIMIT });
+        if (!anim) s = s.rotate();
+        s = s.resize(max, max, { fit: 'inside', withoutEnlargement: true });
+        const tmp = `${out}.${process.pid}.tmp`;
+        await (
+          ext === 'gif'
+            ? s.gif({ loop: 0, effort: 3 })
+            : ext === 'webp'
+              ? s.webp({ quality: 90, loop: 0 })
+              : ext === 'png'
+                ? s.png()
+                : s.jpeg({ quality: 90 })
+        ).toFile(tmp);
+        fs.renameSync(tmp, out);
+      }
+      this.dropEditorCache(img);
+      img.editorCache = `${base}.${ext}`;
+      return { file: out, type: types[ext] };
+    } catch (e) {
+      console.warn(`[emotes] Editor-Bild ${img.abs}: ${(e as Error).message}`);
+      return orig;
+    }
+  }
+
+  private dropEditorCache(img: Img) {
+    if (img.editorCache) fs.rmSync(path.join(this.cacheDir, img.editorCache), { force: true });
+    img.editorCache = '';
+  }
+
   /** The sticker editor's project of an edited picture (to edit it again). */
   project(id: string): string | null {
     const img = [...this.imgs.values()].find((x) => x.id === id);
@@ -633,8 +859,8 @@ export class EmoteLibrary {
   /** The prepared emote file (/media/emotes/<id>.<png|gif>). */
   cached(id: string, ext: string): string | null {
     const img = [...this.imgs.values()].find((x) => x.id === id);
-    if (!img || img.error || img.ext !== ext) return null;
-    const file = path.join(this.cacheDir, `${img.id}.${ext}`);
+    if (!img || img.error || img.ext !== ext || !img.cache) return null;
+    const file = path.join(this.cacheDir, img.cache);
     return fs.existsSync(file) ? file : null;
   }
 
@@ -684,19 +910,7 @@ export class EmoteLibrary {
       let id = `img-${slug(file.replace(/\.[^.]+$/, ''))}`;
       while ([...this.imgs.values()].some((x) => x.id === id)) id += '_';
       const name = file.replace(/\.[^.]+$/, '');
-      this.imgs.set(file, {
-        id,
-        abs,
-        defaultName: name,
-        defaultEmotion: null,
-        width: 0,
-        height: 0,
-        frames: 1,
-        duration: 0,
-        ext: 'png',
-        px: 0,
-        rev: 0,
-      });
+      this.imgs.set(file, newImg(id, abs, name, null));
       const it: ImgItem = { type: 'img', file };
       this.items.push(it);
       await this.render(it);
@@ -741,8 +955,8 @@ export class EmoteLibrary {
       else delete it.name;
     }
     if (!('edit' in body)) {
-      // a new size needs a new resolution
-      if (!img.error && img.px !== this.pxOf(it)) await this.render(it);
+      // a new size needs a new resolution (render() knows when nothing changed)
+      if (!img.error) await this.render(it);
       return;
     }
     const strip = this.editFile(img, 'png');
@@ -812,8 +1026,8 @@ export class EmoteLibrary {
           fs.rmSync(img.abs, { force: true });
           for (const ext of ['png', 'json'] as const)
             fs.rmSync(this.editFile(img, ext), { force: true });
-          for (const ext of ['png', 'gif'])
-            fs.rmSync(path.join(this.cacheDir, `${img.id}.${ext}`), { force: true });
+          this.dropCache(img);
+          this.dropEditorCache(img);
           this.imgs.delete(it.file);
         }
       }

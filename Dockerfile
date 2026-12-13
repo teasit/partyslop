@@ -38,7 +38,8 @@ ENV NODE_ENV=production \
     CONTENT_DIR=/content \
     YTDLP_PATH=/opt/yt-dlp/yt-dlp
 
-RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates && rm -rf /var/lib/apt/lists/*
+# ffmpeg: scales animated emote GIFs (server/ffmpeg.ts) – about twice as fast as sharp, better colours
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates ffmpeg && rm -rf /var/lib/apt/lists/*
 RUN mkdir -p /data /questions /emotes /figures /content /music /songs /drawings && chown -R node:node /data /music /drawings /emotes
 
 WORKDIR /app

@@ -10,11 +10,12 @@ stripping – no compile step for the server); the browser code is bundled with
 
 ### Prerequisites
 
-|                                            |                                                                                                                                              |
-| ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Node.js ≥ 24** (with npm)                | required – the server relies on Node's TypeScript type stripping                                                                             |
-| [yt-dlp](https://github.com/yt-dlp/yt-dlp) | optional, for [Song Quiz](games/song-quiz.md) downloads (on the `PATH`, or `YTDLP_PATH=/path/to/yt-dlp`); without it use `MUSIC_MODE=stream` |
-| Chrome / Chromium                          | optional, for debugging the browser code from VS Code                                                                                        |
+|                                            |                                                                                                                                                                                   |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Node.js ≥ 24** (with npm)                | required – the server relies on Node's TypeScript type stripping                                                                                                                  |
+| [yt-dlp](https://github.com/yt-dlp/yt-dlp) | optional, for [Song Quiz](games/song-quiz.md) downloads (on the `PATH`, or `YTDLP_PATH=/path/to/yt-dlp`); without it use `MUSIC_MODE=stream`                                      |
+| [ffmpeg](https://ffmpeg.org)               | optional, scales animated emote GIFs faster and with better colours (on the `PATH`, or `FFMPEG_PATH=/path/to/ffmpeg`; `FFMPEG_PATH=off` uses sharp only). The Docker image has it |
+| Chrome / Chromium                          | optional, for debugging the browser code from VS Code                                                                                                                             |
 
 ### Start
 
