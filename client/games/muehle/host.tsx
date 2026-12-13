@@ -38,6 +38,7 @@ function Intro({ data: d, api }: Props<'intro'>) {
   return (
     <HostIntro
       game="muehle"
+      music="puzzle"
       endsAt={d.endsAt}
       rules={rules}
       afterRules={
@@ -131,7 +132,7 @@ function Panel({ api, b, n }: { api: Api; b: MuehleBoard; n: number }) {
 function Play({ data: x, api }: Props<'play'>) {
   const { t, audio } = api;
   useOnce(() => {
-    audio.playMusic('thinking');
+    audio.playMusic('puzzle');
   });
   useGameEvent<Ev>((e) => {
     if (e.e === 'place') audio.knock();

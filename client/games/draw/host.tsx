@@ -46,6 +46,7 @@ function Intro({ data: d, api }: Props<'intro'>) {
   return (
     <HostIntro
       game="draw"
+      music="puzzle"
       endsAt={d.endsAt}
       rules={[1, 2, 3, 4].map((n) => t(`draw.intro.rule${n}`))}
       info={t('draw.intro.info', { rounds: d.rounds, time: d.drawTime })}
@@ -116,7 +117,7 @@ function Turn({ data: x, api }: Props<'turn'>) {
     return new DrawBoard({ cls: 'draw-canvas.dr-board' });
   });
   useOnce(() => {
-    audio.playMusic('thinking');
+    audio.playMusic('puzzle');
     api.game({ a: 'sync' });
   });
   useGameEvent<Ev>((e) => {

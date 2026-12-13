@@ -3,6 +3,8 @@
  * with pulse/triangle oscillators and noise, NES style (the techno tracks add filtered saws and a
  * distorted kick, the Nordic ambience of Besiedeln a long hall).
  */
+import { PUZZLE_CAFE, PUZZLE_JAZZ, PUZZLE_LOFI, PUZZLE_SONGS } from './music-puzzle.ts';
+
 const midi = (m: number) => 440 * 2 ** ((m - 69) / 12);
 
 type Wave = OscillatorType | PeriodicWave;
@@ -2261,7 +2263,9 @@ const RAVE = [
  * menu = lobby rotation, thinking = calm background while players answer,
  * stakes = poker (one track per hand), countdown = a quiz question (one track per question),
  * rave = techno for the action games (Bombenstimmung, Hordenalarm, Schlangengrube, Panzerschlacht),
- * nordic = slow Nordic ambience for Besiedeln (ten tracks).
+ * nordic = slow Nordic ambience for Besiedeln (ten tracks),
+ * puzzle = smooth thinking music for the calm board and puzzle games (Mühle, Pärchenjagd, Kritzeln):
+ * jazz, lofi and puzzle café, five tracks each (see music-puzzle.ts).
  * The rotation goes on where it stopped: playing a playlist again (the next round) starts its
  * next track.
  */
@@ -2285,6 +2289,8 @@ export const PLAYLISTS: Record<string, Playlist> = {
   rave: { tracks: RAVE, bars: TECHNO_BARS },
   // every Nordic track has its own length (Song.bars)
   nordic: { tracks: NORDIC, bars: 44 },
+  // every track plays to its end (Song.bars)
+  puzzle: { tracks: [...PUZZLE_JAZZ, ...PUZZLE_LOFI, ...PUZZLE_CAFE], bars: 64 },
 };
 
 export const SONGS: Record<string, Song> = {
@@ -2331,6 +2337,7 @@ export const SONGS: Record<string, Song> = {
   frozenLake,
   harvestDance,
   homecoming,
+  ...PUZZLE_SONGS,
 };
 
 // ---------------------------------------------------------------- engine
@@ -2347,6 +2354,9 @@ const SFX_VOL = 0.9;
 /** the hall of the Nordic tracks: reverb time (seconds) and the level of its tail */
 const HALL_SEC = 3.4;
 const HALL_WET = 0.55;
+/** the small room of the jazz, lofi and puzzle tracks */
+const ROOM_SEC = 1.2;
+const ROOM_WET = 0.3;
 
 /** A stereo impulse response: noise that dies away over `sec` and gets darker as it does. */
 function hallImpulse(c: BaseAudioContext, sec = HALL_SEC): AudioBuffer {
@@ -2463,10 +2473,9 @@ export class Chip {
   /** the same through a distortion: the kick and rumble of the techno tracks */
   driveBus!: AudioNode;
   private driveCurve!: Float32Array<ArrayBuffer>;
-  /** the hall in front of a track bus (see hall), and the bus it belongs to */
-  private hallIn: GainNode | null = null;
-  private hallOf: GainNode | null = null;
-  private hallIR: AudioBuffer | null = null;
+  /** the reverbs in front of a track bus (see hall and room), and the bus each belongs to */
+  private verbs: Partial<Record<'hall' | 'room', { input: GainNode; of: GainNode }>> = {};
+  private irs: Partial<Record<'hall' | 'room', AudioBuffer>> = {};
   sfxBus!: GainNode;
   pulse25!: PeriodicWave;
   pulse12!: PeriodicWave;
@@ -2901,20 +2910,27 @@ export class Chip {
    * and with a reverb tail. Made on first use, one per track bus, so a skip cuts the tail as well.
    */
   get hall(): AudioNode {
+    return this.reverb('hall', HALL_SEC, HALL_WET);
+  }
+
+  /** The same with a small room (the jazz, lofi and puzzle tracks): a short, soft tail. */
+  get room(): AudioNode {
+    return this.reverb('room', ROOM_SEC, ROOM_WET);
+  }
+
+  private reverb(kind: 'hall' | 'room', sec: number, level: number): AudioNode {
     const c = this.ctx!;
-    if (!this.hallIn || this.hallOf !== this.musicBus) {
-      this.hallIR ??= hallImpulse(c);
-      const input = c.createGain();
-      const verb = c.createConvolver();
-      verb.buffer = this.hallIR;
-      const wet = c.createGain();
-      wet.gain.value = HALL_WET;
-      input.connect(this.musicBus);
-      input.connect(verb).connect(wet).connect(this.musicBus);
-      this.hallIn = input;
-      this.hallOf = this.musicBus;
-    }
-    return this.hallIn;
+    const have = this.verbs[kind];
+    if (have && have.of === this.musicBus) return have.input;
+    const input = c.createGain();
+    const verb = c.createConvolver();
+    verb.buffer = this.irs[kind] ??= hallImpulse(c, sec);
+    const wet = c.createGain();
+    wet.gain.value = level;
+    input.connect(this.musicBus);
+    input.connect(verb).connect(wet).connect(this.musicBus);
+    this.verbs[kind] = { input, of: this.musicBus };
+    return input;
   }
 
   schedule(m: Music) {

@@ -331,3 +331,102 @@ test('music: the hall belongs to the track bus – made once, a new one after a 
   assert.notEqual(chip.hall, hall);
   assert.equal(verbs, 2);
 });
+
+/** What a puzzle track plays per 16-step bar, and through which bus (a fake engine, no WebAudio). */
+function puzzle(key: string, intensity = 0) {
+  const song = songs[key] as Song & { bars?: number };
+  const perBar: number[] = [];
+  let bar = 0;
+  let total = 0;
+  let inRoom = 0;
+  const fake = {
+    musicBus: {},
+    room: {},
+    hall: {},
+    driveBus: {},
+    pulse12: {},
+    pulse25: {},
+    tone: (o: { bus?: unknown }) => count(o),
+    noise: (o: { bus?: unknown }) => count(o),
+    synth: (o: { bus?: unknown; freq: number; vol?: number }) => {
+      assert.ok(Number.isFinite(o.freq) && o.freq > 20 && o.freq < 12000, `${key}: ${o.freq} Hz`);
+      assert.ok((o.vol ?? 0) > 0 && (o.vol ?? 0) < 1, `${key}: level ${o.vol}`);
+      count(o);
+    },
+    riser: (o: { bus?: unknown }) => count(o),
+    kick: () => count({}),
+    punch: () => count({}),
+  };
+  function count(o: { bus?: unknown }) {
+    perBar[bar] = (perBar[bar] ?? 0) + 1;
+    total++;
+    if (o.bus === fake.room) inRoom++;
+  }
+  const d = 60 / song.bpm(intensity) / 4;
+  const steps = Math.round((song.bars ?? 0) * 16);
+  for (let s = 0; s < steps; s++) {
+    bar = Math.floor(s / 16);
+    perBar[bar] ??= 0;
+    song.step(fake, s, s * d, intensity, d);
+  }
+  return { perBar, total, inRoom, seconds: steps * d };
+}
+
+test('music: fifteen smooth thinking tracks for the puzzle games – jazz, lofi and puzzle café', async () => {
+  const mod = await import('../client/js/common/music-puzzle.ts');
+  for (const genre of [mod.PUZZLE_JAZZ, mod.PUZZLE_LOFI, mod.PUZZLE_CAFE])
+    assert.equal(genre.length, 5);
+  const list = playlists.puzzle.tracks;
+  assert.equal(list.length, 15);
+  assert.equal(new Set(list).size, 15, 'no track twice');
+  for (const game of ['muehle', 'memory', 'draw']) {
+    const src = fs.readFileSync(
+      new URL(`../client/games/${game}/host.tsx`, import.meta.url),
+      'utf8',
+    );
+    assert.match(src, /playMusic\('puzzle'\)/, `${game} plays the puzzle playlist`);
+    assert.match(src, /music="puzzle"/, `${game}: its intro too`);
+    assert.doesNotMatch(src, /playMusic\('thinking'\)/, `${game}: no other thinking music`);
+  }
+  for (const key of list) {
+    const song = songs[key] as Song & { bars?: number };
+    assert.ok(song.bars, `${key}: a written-out arrangement`);
+    assert.equal(song.bpm(0), song.bpm(1), `${key}: one tempo`);
+    assert.ok(song.bpm(0) >= 60 && song.bpm(0) <= 160, `${key}: ${song.bpm(0)} bpm`);
+    assert.equal(puzzle(key, 1).total, puzzle(key, 0).total, `${key}: calm at any intensity`);
+  }
+});
+
+test('music: the puzzle tracks last a while, never fall silent and play in a room', () => {
+  for (const key of playlists.puzzle.tracks) {
+    const { perBar, total, inRoom, seconds } = puzzle(key);
+    assert.ok(seconds > 90 && seconds < 240, `${key}: ${Math.round(seconds)} s`);
+    // the last bar may only ring out
+    for (let b = 0; b < perBar.length - 1; b++)
+      assert.ok(perBar[b] > 0, `${key}: silent in bar ${b}`);
+    assert.ok(inRoom > total * 0.4, `${key}: ${inRoom} of ${total} notes in the room`);
+  }
+});
+
+test('music: chord symbols, voicings and melodies of the puzzle tracks', async () => {
+  const { parseChord, parseChart, voicing, phrase } = await import(
+    '../client/js/common/music-puzzle.ts'
+  );
+  assert.deepEqual(parseChord('E7/G#'), { root: 4, bass: 8, intervals: [0, 4, 7, 10] });
+  assert.equal(parseChord('Bbm6').root, 10);
+  assert.throws(() => parseChord('H7'));
+  assert.throws(() => parseChord('Cxyz'));
+  // two chords share a bar
+  assert.deepEqual(
+    parseChart('Fmaj7 | Am7 D7').map((bar) => bar.length),
+    [1, 2],
+  );
+  // Dm9 without its root: F A C E from E3 up
+  assert.deepEqual(voicing(parseChord('Dm9'), 52), [52, 53, 57, 60]);
+  // a triad keeps its root
+  assert.deepEqual(voicing(parseChord('C'), 55), [55, 60, 64]);
+  assert.deepEqual(phrase('C5 - . E5').notes, [
+    [0, 72, 2],
+    [3, 76, 1],
+  ]);
+});

@@ -980,7 +980,22 @@
       "seaward": "Seaward",
       "frozenLake": "Frozen Lake",
       "harvestDance": "Harvest Dance",
-      "homecoming": "Homecoming"
+      "homecoming": "Homecoming",
+      "lateLamp": "Late Lamp",
+      "blueHour": "Blue Hour",
+      "cafeBossa": "Café Bossa",
+      "rainyWaltz": "Rainy Window Waltz",
+      "sleepyDetective": "Sleepy Detective",
+      "rainyNotebook": "Rainy Notebook",
+      "teaSteam": "Tea Steam",
+      "nightBus": "Night Bus",
+      "sundayCrossword": "Sunday Crossword",
+      "dustMotes": "Dust Motes",
+      "riddleLane": "Riddle Lane",
+      "clockmaker": "The Clockmaker",
+      "lanternStreet": "Lantern Street",
+      "hiddenPassage": "Hidden Passage",
+      "puzzleParlour": "Puzzle Parlour"
     }
   },
   "bots": {
