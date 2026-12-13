@@ -7,7 +7,8 @@
  *   content  "Inhalt"            a question/figure/prompt is wrong – only for content shipped with
  *                                partyslop; own (mounted) sets are fixed by their owner
  *
- * The context (screen, game, device …) is filled in automatically.
+ * The context (screen, game, device …) and the running version are filled in automatically – the
+ * version tells whether a problem is already fixed in a later release or only on main.
  */
 
 import type { ReportKind } from '../shared/protocol.ts';
@@ -68,8 +69,15 @@ const md = (s: unknown) =>
 /**
  * URL of a prefilled GitHub issue (repo = https://github.com/<owner>/<repo>). `where` is the
  * game or screen the report is about; the title gets the first content line for content reports.
+ * `version` is the running version (config.version: "0.9.0", "beta-abc1234" …).
  */
-export function issueUrl(repo: string, kind: ReportKind, where: string, r: ContentReport): string {
+export function issueUrl(
+  repo: string,
+  kind: ReportKind,
+  where: string,
+  r: ContentReport,
+  version?: string,
+): string {
   const tpl = TEMPLATES[kind];
   const first = kind === 'content' ? r.lines.find(([, v]) => v != null && v !== '')?.[1] : null;
   const title = `[${tpl.tag}] ${where}${first != null ? `: ${String(first).replace(/\s+/g, ' ').slice(0, 70)}` : ''}`;
@@ -77,6 +85,7 @@ export function issueUrl(repo: string, kind: ReportKind, where: string, r: Conte
     `**Bereich:** ${md(where)}`,
     r.set ? `**Set:** ${md(r.set)}` : null,
     ...r.lines.filter(([, v]) => v != null && v !== '').map(([k, v]) => `**${k}:** ${md(v)}`),
+    version ? `**Version:** ${md(version)}` : null,
     '',
     ...tpl.ask,
     '',
