@@ -1,0 +1,210 @@
+{
+  "name": "Partykiste",
+  "tagline": "Die Kühlbox, die alles kann.",
+  "pitchDate": "2014-07",
+  "origin": "crowd",
+  "tier": {
+    "multiplier": 0,
+    "label": "Pleite"
+  },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „Coolest Cooler“ (Version 1372428816)",
+      "url": "https://en.wikipedia.org/w/index.php?oldid=1372428816"
+    }
+  },
+  "facts": [
+    {
+      "value": "Mixer, Lautsprecher, USB, Licht",
+      "claim": "eingebaute Extras der Kühlbox",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "ca. $200",
+      "claim": "Preis für Unterstützer",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Feb 2015",
+      "claim": "versprochene Lieferung",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$13,29 Mio.",
+      "claim": "Crowdfunding-Ergebnis von 62.642 Unterstützern",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "März 2016",
+      "claim": "Produktion gestoppt",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Dez 2019",
+      "claim": "Firma aufgelöst",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "> 20.000",
+      "claim": "Unterstützer bekamen nie eine Kühlbox",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$2 Mio.",
+      "claim": "Rechenbeispiel: 10.000 Boxen × $200",
+      "source": "calc",
+      "via": "Preis für Unterstützer"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Partykiste",
+      "text": "Die Kühlbox, die alles kann.",
+      "kicker": "Unterstützt uns beim Crowdfunding!",
+      "art": ["cooler"],
+      "notes": ["Begrüßen, Namen sagen", "Ein Satz: Was ist das Produkt?"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Picknick ist Schlepperei",
+      "bullets": [
+        "Kühlbox, Lautsprecher, Mixer – alles einzeln",
+        "Handy-Akku leer",
+        "Im Dunkeln findet man nichts"
+      ],
+      "art": ["common/crowd"],
+      "notes": ["Wer schleppt zum Grillen immer alles?"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "bullets": [
+        "Eine Kühlbox mit Mixer",
+        "Bluetooth-Lautsprecher",
+        "USB-Ladebuchse und Licht",
+        "Schneidebrett im Deckel"
+      ],
+      "art": ["cooler"],
+      "notes": ["Alles in einer Kiste!"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        {
+          "art": "cooler",
+          "text": "Getränke rein"
+        },
+        {
+          "art": "blender",
+          "text": "Cocktail mixen"
+        },
+        {
+          "art": "speaker",
+          "text": "Musik an"
+        }
+      ],
+      "notes": ["Party überall"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Warum jetzt?",
+      "bullets": [
+        "Jeder hat Musik auf dem Handy",
+        "Grillen und Festivals boomen",
+        "Keine andere Kühlbox kann das"
+      ],
+      "notes": ["Großer Markt"]
+    },
+    {
+      "layout": "model",
+      "title": "Angebot",
+      "cards": [
+        {
+          "value": "ca. $200",
+          "label": "Kühlbox für Unterstützer"
+        },
+        {
+          "value": "Feb 2015",
+          "label": "Lieferung"
+        }
+      ],
+      "text": "Unterstützer bekommen die Kiste zuerst – günstiger als später im Laden.",
+      "notes": ["Lieferdatum laut sagen"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Nächste Schritte",
+      "items": [
+        {
+          "date": "Juli 2014",
+          "text": "Crowdfunding startet"
+        },
+        {
+          "date": "Danach",
+          "text": "Produktion in Fabrik"
+        },
+        {
+          "date": "Feb 2015",
+          "text": "Lieferung an alle"
+        }
+      ],
+      "notes": ["Wofür ist das Geld?"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz",
+      "bars": [
+        {
+          "label": "1.000 Boxen",
+          "value": 200000,
+          "text": "$0,2 Mio."
+        },
+        {
+          "label": "10.000 Boxen",
+          "value": 2000000,
+          "text": "$2 Mio."
+        },
+        {
+          "label": "100.000 Boxen",
+          "value": 20000000,
+          "text": "$20 Mio."
+        }
+      ],
+      "footnote": "Annahme: $200 pro Kühlbox. Rechenbeispiel, keine Prognose.",
+      "notes": ["Groß denken!"]
+    }
+  ],
+  "reveal": {
+    "basis": "Coolest Cooler (USA)",
+    "headline": "Rekord beim Crowdfunding – doch die Kisten kosteten mehr, als sie einbrachten.",
+    "timeline": [
+      {
+        "date": "Aug 2014",
+        "text": "$13,29 Mio. von 62.642 Unterstützern."
+      },
+      {
+        "date": "Feb 2015",
+        "text": "Versprochene Lieferung – viele warten weiter."
+      },
+      {
+        "date": "März 2016",
+        "text": "Produktion gestoppt."
+      },
+      {
+        "date": "Dez 2019",
+        "text": "Firma aufgelöst. Über 20.000 Unterstützer bekamen nie eine Kühlbox."
+      }
+    ],
+    "summary": "Zu viele Extras für zu wenig Geld: Am Ende blieb nichts übrig.",
+    "art": "cooler"
+  }
+}

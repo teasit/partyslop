@@ -37,6 +37,8 @@ export interface Kit {
 export function kit(w: number, h: number): Kit {
   const g: Grid = Array.from({ length: h }, () => Array<string>(w).fill('.'));
   const put = (x: number, y: number, ch: string) => {
+    x = Math.floor(x);
+    y = Math.floor(y);
     if (x >= 0 && y >= 0 && x < w && y < h) g[y][x] = ch;
   };
   const rect = (x: number, y: number, rw: number, rh: number, ch: string) => {
@@ -108,7 +110,8 @@ function rgba(g: Grid): Buffer {
 
 async function main() {
   const force = process.argv.includes('--force');
-  for (const file of fs.readdirSync(SRC).filter((f) => f.endsWith('.ts'))) {
+  // files starting with _ are shared drawing helpers, not products
+  for (const file of fs.readdirSync(SRC).filter((f) => f.endsWith('.ts') && !f.startsWith('_'))) {
     const product = file.replace(/\.ts$/, '');
     const sprites: Sprites = (await import(path.join(SRC, file))).default;
     const dir = path.join(OUT, product);

@@ -1,0 +1,211 @@
+{
+  "name": "Pixeluhr",
+  "tagline": "Die Uhr, die mit deinem Handy spricht.",
+  "pitchDate": "2012-04",
+  "origin": "crowd",
+  "tier": {
+    "multiplier": 0,
+    "label": "Pleite"
+  },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „Pebble (watch)“ (Version 1386181420)",
+      "url": "https://en.wikipedia.org/w/index.php?oldid=1386181420"
+    }
+  },
+  "facts": [
+    {
+      "value": "Apr 2012",
+      "claim": "Start der Crowdfunding-Kampagne",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$99 / $115",
+      "claim": "Preis für Unterstützer",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "E-Paper",
+      "claim": "Display aus elektronischem Papier",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "7 Tage",
+      "claim": "Akkulaufzeit",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$10,27 Mio.",
+      "claim": "Crowdfunding-Ergebnis von 68.929 Unterstützern",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "1 Mio.",
+      "claim": "verkaufte Uhren bis Ende 2014",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$740 Mio.",
+      "claim": "angeblich abgelehntes Kaufangebot 2015",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Dez 2016",
+      "claim": "Insolvenz, Verkauf für $23 Mio.",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$11,5 Mio.",
+      "claim": "Rechenbeispiel: 100.000 Uhren × $115",
+      "source": "calc",
+      "via": "Preis für Unterstützer"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Pixeluhr",
+      "text": "Die Uhr, die mit deinem Handy spricht.",
+      "kicker": "Unterstützt uns beim Crowdfunding!",
+      "art": ["watch"],
+      "notes": ["Begrüßen, Namen sagen", "Ein Satz: Was ist das Produkt?"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Das Handy nervt",
+      "bullets": ["Ständig aus der Tasche holen", "Nachrichten verpasst", "Akku leer am Abend"],
+      "art": ["common/team"],
+      "notes": ["Wie oft schaut ihr am Tag aufs Handy?"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "bullets": [
+        "Eine Uhr zeigt Nachrichten an",
+        "Display aus elektronischem Papier",
+        "Akku hält 7 Tage"
+      ],
+      "art": ["watch"],
+      "notes": ["Gut lesbar auch in der Sonne"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        {
+          "art": "watch",
+          "text": "Uhr mit dem Handy verbinden"
+        },
+        {
+          "art": "apps",
+          "text": "Apps auf die Uhr laden"
+        },
+        {
+          "art": "common/team",
+          "text": "Nachrichten am Handgelenk"
+        }
+      ],
+      "notes": ["Einfach erklären"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Apps",
+      "bullets": [
+        "Jeder kann Apps für die Uhr schreiben",
+        "Fitness, Fahrrad, Golf",
+        "Eigene Ziffernblätter"
+      ],
+      "notes": ["Offen für alle Entwickler"]
+    },
+    {
+      "layout": "model",
+      "title": "Angebot",
+      "cards": [
+        {
+          "value": "$99 / $115",
+          "label": "Uhr für Unterstützer"
+        },
+        {
+          "value": "7 Tage",
+          "label": "Akkulaufzeit"
+        }
+      ],
+      "text": "Wer jetzt unterstützt, bekommt die Uhr als Erster.",
+      "notes": ["Günstiger als später im Laden"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Nächste Schritte",
+      "items": [
+        {
+          "date": "Apr 2012",
+          "text": "Crowdfunding startet"
+        },
+        {
+          "date": "Danach",
+          "text": "Produktion"
+        },
+        {
+          "date": "Später",
+          "text": "Im Handel weltweit"
+        }
+      ],
+      "notes": ["Wofür ist das Geld?"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz",
+      "bars": [
+        {
+          "label": "10.000 Uhren",
+          "value": 1150000,
+          "text": "$1,15 Mio."
+        },
+        {
+          "label": "100.000 Uhren",
+          "value": 11500000,
+          "text": "$11,5 Mio."
+        },
+        {
+          "label": "1 Mio. Uhren",
+          "value": 115000000,
+          "text": "$115 Mio."
+        }
+      ],
+      "footnote": "Annahme: $115 pro Uhr. Rechenbeispiel, keine Prognose.",
+      "notes": ["Smartwatches sind die Zukunft"]
+    }
+  ],
+  "reveal": {
+    "basis": "Pebble (USA)",
+    "headline": "Riesiger Start – dann zogen die großen Konzerne vorbei.",
+    "timeline": [
+      {
+        "date": "Mai 2012",
+        "text": "$10,27 Mio. von 68.929 Unterstützern."
+      },
+      {
+        "date": "Ende 2014",
+        "text": "1 Mio. Uhren verkauft."
+      },
+      {
+        "date": "2015",
+        "text": "Angeblich ein Kaufangebot über $740 Mio. abgelehnt."
+      },
+      {
+        "date": "Dez 2016",
+        "text": "Insolvenz. Teile werden für $23 Mio. verkauft – weniger als die Schulden."
+      }
+    ],
+    "summary": "Für Anteilseigner blieb nach der Insolvenz nichts übrig.",
+    "art": "watch"
+  }
+}

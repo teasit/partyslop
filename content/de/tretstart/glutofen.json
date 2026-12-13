@@ -1,0 +1,201 @@
+{
+  "name": "Glutofen",
+  "tagline": "Holzofenpizza im eigenen Garten.",
+  "pitchDate": "2012",
+  "origin": "crowd",
+  "tier": {
+    "multiplier": 8,
+    "label": "Riesenerfolg"
+  },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „Ooni“ (Version 1390760801)",
+      "url": "https://en.wikipedia.org/w/index.php?oldid=1390760801"
+    },
+    "ent": {
+      "title": "Entrepreneur, April 2025",
+      "url": "https://www.entrepreneur.com/starting-a-business/ooni-pizza-oven-from-backyard-side-hustle-to-200-million/488828"
+    }
+  },
+  "facts": [
+    {
+      "value": "2012",
+      "claim": "Crowdfunding-Kampagne für den ersten Ofen",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Holzpellets",
+      "claim": "erster tragbarer Pizzaofen, der mit Holzpellets heizt",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Aug 2019",
+      "claim": "neue Crowdfunding-Kampagne für ein Nachfolgemodell",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "£14 Mio.",
+      "claim": "Umsatz 2019",
+      "source": "ent",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "£157 Mio.",
+      "claim": "Umsatz pro Jahr (2025), ohne Private Equity",
+      "source": "ent",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "£1,5 Mio.",
+      "claim": "Rechenbeispiel: 5.000 Öfen × £300",
+      "source": "calc",
+      "via": "Annahme £300 pro Ofen"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Glutofen",
+      "text": "Holzofenpizza im eigenen Garten.",
+      "kicker": "Unterstützt uns beim Crowdfunding!",
+      "art": ["oven"],
+      "notes": ["Begrüßen, Namen sagen", "Ein Satz: Was ist das Produkt?"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Pizza zu Hause ist enttäuschend",
+      "bullets": [
+        "Der Küchenofen wird nicht heiß genug",
+        "Ein echter Steinofen ist riesig und teuer",
+        "Ohne Hitze kein knuspriger Rand"
+      ],
+      "art": ["common/pizza"],
+      "notes": ["Wer hat schon mal Pizza selbst gemacht?"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "bullets": [
+        "Ein kleiner Ofen für Garten und Balkon",
+        "Heizt mit Holzpellets",
+        "Tragbar – auch zum Camping"
+      ],
+      "art": ["oven"],
+      "notes": ["Klein, aber richtig heiß", "Holzgeschmack wie in Italien"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        {
+          "art": "pellets",
+          "text": "Pellets einfüllen"
+        },
+        {
+          "art": "flame",
+          "text": "Anzünden, kurz aufheizen"
+        },
+        {
+          "art": "common/pizza",
+          "text": "Pizza rein, kurz warten, fertig"
+        }
+      ],
+      "notes": ["Einfach wie ein Grill"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Warum Pellets?",
+      "bullets": [
+        "Billig und überall zu kaufen",
+        "Brennen sauber und gleichmäßig",
+        "Kein Gas, kein Strom nötig"
+      ],
+      "notes": ["Erste Idee dieser Art am Markt"]
+    },
+    {
+      "layout": "model",
+      "title": "Geschäftsmodell",
+      "cards": [
+        {
+          "value": "Ofen",
+          "label": "einmal kaufen"
+        },
+        {
+          "value": "Pellets & Zubehör",
+          "label": "immer wieder"
+        }
+      ],
+      "text": "Wir verkaufen direkt an Pizza-Fans – erst per Crowdfunding, dann im eigenen Shop.",
+      "notes": ["Crowdfunding zeigt, ob Leute ihn wollen"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Nächste Schritte",
+      "items": [
+        {
+          "date": "2012",
+          "text": "Crowdfunding starten"
+        },
+        {
+          "date": "Danach",
+          "text": "Erste Öfen ausliefern"
+        },
+        {
+          "date": "Später",
+          "text": "Größere Öfen, mehr Länder"
+        }
+      ],
+      "notes": ["Wofür ist das Geld?"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz",
+      "bars": [
+        {
+          "label": "500 Öfen",
+          "value": 150000,
+          "text": "£0,15 Mio."
+        },
+        {
+          "label": "5.000 Öfen",
+          "value": 1500000,
+          "text": "£1,5 Mio."
+        },
+        {
+          "label": "50.000 Öfen",
+          "value": 15000000,
+          "text": "£15 Mio."
+        }
+      ],
+      "footnote": "Annahme: £300 pro Ofen. Rechenbeispiel, keine Prognose.",
+      "notes": ["Groß denken!"]
+    }
+  ],
+  "reveal": {
+    "basis": "Ooni (Großbritannien)",
+    "headline": "Aus einem Crowdfunding-Ofen wurde eine weltweite Marke – ohne Private Equity.",
+    "timeline": [
+      {
+        "date": "2012",
+        "text": "Crowdfunding für den ersten Pellet-Pizzaofen."
+      },
+      {
+        "date": "Aug 2019",
+        "text": "Neue Crowdfunding-Kampagne für ein Nachfolgemodell."
+      },
+      {
+        "date": "2019",
+        "text": "£14 Mio. Umsatz."
+      },
+      {
+        "date": "2025",
+        "text": "Rund £157 Mio. Umsatz pro Jahr."
+      }
+    ],
+    "summary": "Der Umsatz wuchs von 2019 bis 2025 auf mehr als das Zehnfache.",
+    "art": "oven"
+  }
+}

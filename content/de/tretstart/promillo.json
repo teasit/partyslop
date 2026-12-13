@@ -1,0 +1,202 @@
+{
+  "name": "Promillo",
+  "tagline": "Der Alkoholtester fürs Handy.",
+  "pitchDate": "2013-09",
+  "origin": "tv",
+  "tier": {
+    "multiplier": 0,
+    "label": "Pleite"
+  },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „Breathometer“ (Version 1384822762)",
+      "url": "https://en.wikipedia.org/w/index.php?oldid=1384822762"
+    }
+  },
+  "facts": [
+    {
+      "value": "> $138.000",
+      "claim": "Crowdfunding 2013 (Ziel: $25.000)",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Kopfhörerbuchse",
+      "claim": "Atemtester wird in die Kopfhörerbuchse gesteckt",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "1 Klick",
+      "claim": "Taxi direkt aus der App rufen",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$250.000 für 10 %",
+      "claim": "Angebot in der Gründershow, Sep 2013",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$1 Mio. für 30 %",
+      "claim": "Deal mit allen Investoren der Show",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Jan 2017",
+      "claim": "Behörde: Gerät zeigte zu niedrige Werte, volle Erstattung",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$5,1 Mio.",
+      "claim": "Umsatz mit den Geräten",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$2,5 Mio.",
+      "claim": "Rechenbeispiel: 100.000 Geräte × $25",
+      "source": "calc",
+      "via": "Annahme $25 pro Gerät"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Promillo",
+      "text": "Der Alkoholtester fürs Handy.",
+      "kicker": "Wir suchen Investoren.",
+      "art": ["sensor"],
+      "notes": ["Begrüßen, Namen sagen", "Ein Satz: Was ist das Produkt?"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Noch fahren?",
+      "bullets": [
+        "Nach zwei Bier weiß man es nicht genau",
+        "Profi-Tester sind teuer",
+        "Keiner hat einen dabei"
+      ],
+      "art": ["beer"],
+      "notes": ["Ernstes Thema, locker erzählen"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "bullets": [
+        "Kleiner Tester für die Kopfhörerbuchse",
+        "Reinpusten, Wert in der App",
+        "Kostet weniger als ein Taxi"
+      ],
+      "art": ["sensor"],
+      "notes": ["Das Handy hat jeder dabei"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        {
+          "art": "sensor",
+          "text": "Tester einstecken"
+        },
+        {
+          "art": "beer",
+          "text": "Reinpusten"
+        },
+        {
+          "art": "taxi",
+          "text": "Zu viel? Taxi mit 1 Klick"
+        }
+      ],
+      "notes": ["Das Taxi ist der Clou!"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Unser Vorsprung",
+      "bullets": ["Erster Tester fürs Handy", "Die App merkt sich alle Werte", "Partner für Taxis"],
+      "notes": ["Daten = Zukunft"]
+    },
+    {
+      "layout": "model",
+      "title": "Bisher",
+      "cards": [
+        {
+          "value": "> $138.000",
+          "label": "per Crowdfunding"
+        },
+        {
+          "value": "$25.000",
+          "label": "war unser Ziel"
+        }
+      ],
+      "text": "Fünfmal mehr als geplant – die Leute wollen das.",
+      "notes": ["Zahlen stolz nennen"]
+    },
+    {
+      "layout": "model",
+      "title": "Unser Angebot",
+      "cards": [
+        {
+          "value": "$250.000",
+          "label": "suchen wir"
+        },
+        {
+          "value": "10 %",
+          "label": "der Firma bekommt ihr dafür"
+        }
+      ],
+      "text": "Mit eurem Geld wachsen wir schneller als jeder Nachahmer.",
+      "notes": ["Klar sagen, wie viel ihr wollt", "Warum ist das ein gutes Angebot?"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz",
+      "bars": [
+        {
+          "label": "10.000 Geräte",
+          "value": 250000,
+          "text": "$0,25 Mio."
+        },
+        {
+          "label": "100.000 Geräte",
+          "value": 2500000,
+          "text": "$2,5 Mio."
+        },
+        {
+          "label": "1 Mio. Geräte",
+          "value": 25000000,
+          "text": "$25 Mio."
+        }
+      ],
+      "footnote": "Annahme: $25 pro Gerät. Rechenbeispiel, keine Prognose.",
+      "notes": ["Jedes Handy ist ein Kunde"]
+    }
+  ],
+  "reveal": {
+    "basis": "Breathometer (USA)",
+    "headline": "Die Messwerte waren zu niedrig – die Behörde schritt ein.",
+    "timeline": [
+      {
+        "date": "Sep 2013",
+        "text": "Alle Investoren der Show steigen ein: $1 Mio. für 30 %."
+      },
+      {
+        "date": "insgesamt",
+        "text": "Rund $5,1 Mio. Umsatz mit den Geräten."
+      },
+      {
+        "date": "Jan 2017",
+        "text": "Behörde: Die Firma wusste von zu niedrigen Werten. Volle Erstattung für Kunden."
+      },
+      {
+        "date": "2017",
+        "text": "Die App wird abgeschaltet."
+      }
+    ],
+    "summary": "Ein Messgerät, dem man nicht trauen konnte, ist nichts wert.",
+    "art": "sensor"
+  }
+}

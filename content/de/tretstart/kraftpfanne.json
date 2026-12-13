@@ -1,0 +1,201 @@
+{
+  "name": "Kraftpfanne",
+  "tagline": "Pfannkuchen mit Muskeln.",
+  "pitchDate": "2014",
+  "origin": "tv",
+  "tier": {
+    "multiplier": 5,
+    "label": "Starker Erfolg"
+  },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „Kodiak Cakes“ (Version 1384832243)",
+      "url": "https://en.wikipedia.org/w/index.php?oldid=1384832243"
+    }
+  },
+  "facts": [
+    {
+      "value": "1982",
+      "claim": "Familienmarke gegründet",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Vollkorn + Eiweiß",
+      "claim": "Pfannkuchenmischung aus Vollkorn mit viel Eiweiß",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$3,6 Mio.",
+      "claim": "Umsatz 2013",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$6,7 Mio.",
+      "claim": "Umsatz 2014",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "2014",
+      "claim": "Auftritt in einer Gründershow – ohne Deal",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$100 Mio.",
+      "claim": "Geschäft laut Entrepreneur-Schlagzeile 2018",
+      "source": "wiki",
+      "via": "Entrepreneur, 2018"
+    },
+    {
+      "value": "Mai 2021",
+      "claim": "Finanzinvestor übernimmt die Mehrheit",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$7,2 Mio.",
+      "claim": "Rechenbeispiel: Umsatz verdoppelt sich",
+      "source": "calc",
+      "via": "2 × $3,6 Mio."
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Kraftpfanne",
+      "text": "Pfannkuchen mit Muskeln.",
+      "kicker": "Wir suchen Investoren für mehr Regale.",
+      "art": ["pancakes"],
+      "notes": ["Begrüßen, Namen sagen", "Ein Satz: Was ist das Produkt?"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Frühstück ohne Kraft",
+      "bullets": [
+        "Fertige Pfannkuchen sind Weißmehl und Zucker",
+        "Sportler essen lieber Eiweiß",
+        "Gesund schmeckt oft langweilig"
+      ],
+      "art": ["mix"],
+      "notes": ["Wer frühstückt Pfannkuchen?"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "bullets": ["Vollkorn-Mischung mit viel Eiweiß", "Nur Wasser dazu", "Schmeckt wie bei Oma"],
+      "art": ["mix"],
+      "notes": ["Familienrezept seit 1982"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        {
+          "art": "mix",
+          "text": "Mischung mit Wasser verrühren"
+        },
+        {
+          "art": "pancakes",
+          "text": "Ab in die Pfanne"
+        },
+        {
+          "art": "muscle",
+          "text": "Satt und stark in den Tag"
+        }
+      ],
+      "notes": ["Einfacher geht's nicht"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Für wen?",
+      "bullets": ["Sportler", "Familien", "Camper und Wanderer"],
+      "notes": ["Große Zielgruppe"]
+    },
+    {
+      "layout": "model",
+      "title": "Bisher",
+      "cards": [
+        {
+          "value": "$3,6 Mio.",
+          "label": "Umsatz 2013"
+        },
+        {
+          "value": "Seit 1982",
+          "label": "Familienmarke"
+        }
+      ],
+      "text": "Wir sind schon in Läden – jetzt wollen wir in jedes Regal.",
+      "notes": ["Echte Zahlen, kein Traum"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Nächste Schritte",
+      "items": [
+        {
+          "date": "1982",
+          "text": "Familienrezept"
+        },
+        {
+          "date": "2013",
+          "text": "$3,6 Mio. Umsatz"
+        },
+        {
+          "date": "Als Nächstes",
+          "text": "Große Supermarktketten"
+        }
+      ],
+      "notes": ["Wofür ist das Geld?"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz",
+      "bars": [
+        {
+          "label": "2013",
+          "value": 3600000,
+          "text": "$3,6 Mio."
+        },
+        {
+          "label": "doppelt",
+          "value": 7200000,
+          "text": "$7,2 Mio."
+        },
+        {
+          "label": "vierfach",
+          "value": 14400000,
+          "text": "$14,4 Mio."
+        }
+      ],
+      "footnote": "Ausgangswert: Umsatz 2013. Rechenbeispiel, keine Prognose.",
+      "notes": ["Wachstum zeigen"]
+    }
+  ],
+  "reveal": {
+    "basis": "Kodiak Cakes (USA)",
+    "headline": "Kein Deal in der Show – und trotzdem zum Millionengeschäft.",
+    "timeline": [
+      {
+        "date": "2014",
+        "text": "Auftritt in einer Gründershow, kein Deal."
+      },
+      {
+        "date": "2014",
+        "text": "Umsatz steigt auf $6,7 Mio."
+      },
+      {
+        "date": "2018",
+        "text": "Schlagzeile: ein $100-Mio.-Geschäft."
+      },
+      {
+        "date": "Mai 2021",
+        "text": "Ein Finanzinvestor übernimmt die Mehrheit."
+      }
+    ],
+    "summary": "Wer früh eingestiegen wäre, hätte beim Verkauf gut verdient.",
+    "art": "pancakes"
+  }
+}
