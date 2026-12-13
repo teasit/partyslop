@@ -7,6 +7,7 @@
  * picture really was in the middle of the frame. The fog is thinner than on the phones: a photo
  * is a clear day, not the haze that hides who is far away.
  */
+import type { Look as AvatarLook } from '/js/common/pixel.js';
 import { Stage3D } from '/js/common/3d/index.js';
 import { Forest3D, forestStage } from './world3d.js';
 import { groundCanvas } from './ground.js';
@@ -19,7 +20,7 @@ export interface PhotoKit {
   map: SnapMap;
   /** the ground texture (of the TV map, when there is one) */
   ground?: HTMLCanvasElement;
-  avatars: { pid: string; front: HTMLCanvasElement; back: HTMLCanvasElement }[];
+  avatars: { pid: string; look: AvatarLook }[];
 }
 
 /** One offscreen camera; photos are rendered one after the other. */
@@ -37,7 +38,7 @@ export class PhotoCam {
       this.forest = new Forest3D(kit.map, this.stage.view, {
         ground: kit.ground ?? groundCanvas(kit.map),
       });
-      for (const a of kit.avatars) this.forest.addPlayer(a.pid, a.front, a.back);
+      for (const a of kit.avatars) this.forest.addPlayer(a.pid, a.look);
     });
   }
 

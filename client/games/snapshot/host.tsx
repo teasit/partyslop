@@ -89,15 +89,7 @@ function Intro({ data: d, api }: Props<'intro'>) {
 function runnersOf(api: Api, order: string[]): Runner[] {
   return order.map((pid) => {
     const p = api.player(pid);
-    const canvas = (facing: 'front' | 'back') =>
-      api.avatarEl(p, { scale: 1, react: false, facing }).querySelector('canvas')!;
-    return {
-      pid,
-      color: colorOf(p.color || '#ff4f9a'),
-      name: p.name,
-      front: canvas('front'),
-      back: canvas('back'),
-    };
+    return { pid, color: colorOf(p.color || '#ff4f9a'), name: p.name, look: p };
   });
 }
 

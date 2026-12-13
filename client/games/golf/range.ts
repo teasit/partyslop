@@ -75,8 +75,7 @@ class Lane {
 
   constructor(api: Api, pid: string) {
     const p = api.player(pid);
-    const avatar = api.avatarEl(p, { scale: 1, react: false }).querySelector('canvas')!;
-    this.golfer = new Golfer(avatar, { color: p.color || '#ff4f9a' });
+    this.golfer = new Golfer(p);
     this.canvas.width = W;
     this.canvas.height = H;
     this.ctx = this.canvas.getContext('2d')!;
@@ -221,8 +220,7 @@ class StepsDemo {
 
   constructor(api: Api) {
     const { t } = api;
-    const avatar = api.avatarEl(null, { scale: 1, react: false }).querySelector('canvas')!;
-    this.golfer = new Golfer(avatar, { color: '#4a8cff' });
+    this.golfer = new Golfer(null, { color: '#4a8cff' });
     this.canvas.width = GOLFER_W;
     this.canvas.height = GOLFER_H;
     this.steps = [1, 2, 3].map((n) =>

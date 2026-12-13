@@ -14,6 +14,7 @@
  *
  * Built from the 3D kit (client/js/common/3d): Stage3D, Props, Billboard, Bursts, heightGrid.
  */
+import type { Look as AvatarLook } from '/js/common/pixel.js';
 import { Texture } from '/vendor/pixi.mjs';
 import {
   Billboard,
@@ -536,10 +537,10 @@ export class Forest3D {
     return false;
   };
 
-  /** A player: the avatar canvases are painted asynchronously (see refreshAvatars). */
-  addPlayer(pid: string, front: HTMLCanvasElement, back: HTMLCanvasElement) {
+  /** A player: the avatar is painted asynchronously (see refreshAvatars). */
+  addPlayer(pid: string, look: AvatarLook) {
     if (this.bodies.has(pid)) return;
-    const fig = new Billboard(front, back, AVATAR_H);
+    const fig = new Billboard(look, AVATAR_H);
     const cam = new Container3D();
     const lens = new Mesh3D({ geometry: this.lensGeo, material: this.camMat });
     lens.position.set(0, 0, 0.18);

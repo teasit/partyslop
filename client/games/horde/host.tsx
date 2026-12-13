@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { useSignal, type Signal } from '@preact/signals';
 import { useCss, screenRouter } from '/js/common/ui.js';
-import { emoteImg } from '/js/common/pixel.js';
+import { AvatarSprite, emoteImg } from '/js/common/pixel.js';
 import { screen, useEmote, useGameEvent, useOnce, type ScreenProps } from '/js/ui/screen.js';
 import { Face, HostIntro, IconText } from '/js/ui/components.js';
 import { HordeStage, VIEW_H, VIEW_W, type Look } from './scene.js';
@@ -197,11 +197,7 @@ function Play({ data: x, api }: Props<'play'>) {
   });
   const lookOf = (pid: string): Look => {
     const p = api.player(pid);
-    const canvasOf = (facing: 'front' | 'back') =>
-      api
-        .avatarEl(p, { scale: 1, react: false, facing })
-        .querySelector('canvas') as HTMLCanvasElement;
-    return { pid, color: p.color || '#ff4f9a', front: canvasOf('front'), back: canvasOf('back') };
+    return { pid, color: p.color || '#ff4f9a', sprite: new AvatarSprite(p) };
   };
   const box = useRef<HTMLDivElement>(null);
   const labelsEl = useRef<HTMLDivElement>(null);

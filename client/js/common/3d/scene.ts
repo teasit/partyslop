@@ -9,6 +9,9 @@
  * - `chaseCamera` / `firstPerson`: the two cameras of a third-person game
  */
 import { Texture } from '/vendor/pixi.mjs';
+import { AvatarSprite, type Look } from '../pixel.js';
+import { viewFor } from '/shared/avatar/rig.js';
+import type { View } from '/shared/items.js';
 import {
   BatchedMesh3D,
   Container3D,
@@ -129,33 +132,33 @@ export interface BillboardPose {
 }
 
 /**
- * A figure from a front and a back canvas (the pixel avatars of the platform), always facing the
- * camera around its vertical axis. `node` turns with the yaw: attachments look along local +z.
+ * A player's avatar (an AvatarSprite of the platform) always facing the camera around its vertical
+ * axis, seen from the side it shows the camera: front, back or the side (facing left or right),
+ * walking while it moves. `node` turns with the yaw: attachments look along local +z.
  */
 export class Billboard {
   node = new Container3D();
   sprite: Sprite3D;
   /** turns with the figure; put 3D attachments here */
   gear = new Container3D();
-  front: Texture;
-  back: Texture;
+  avatar: AvatarSprite;
+  tex: Texture;
   lying: Texture;
   lyingCanvas = document.createElement('canvas');
   walk = 0;
   height: number;
-  frontCanvas: HTMLCanvasElement;
-  backCanvas: HTMLCanvasElement;
+  view: { view: View; mirror: boolean } | undefined;
+  private seen = -1;
 
-  constructor(frontCanvas: HTMLCanvasElement, backCanvas: HTMLCanvasElement, height: number) {
-    this.frontCanvas = frontCanvas;
-    this.backCanvas = backCanvas;
+  constructor(look: Look, height: number) {
+    this.avatar = new AvatarSprite(look);
     this.height = height;
-    turnInto(frontCanvas, this.lyingCanvas);
-    this.front = nearest(Texture.from(frontCanvas));
-    this.back = nearest(Texture.from(backCanvas));
+    this.avatar.set({ view: 'front' });
+    turnInto(this.avatar.canvas, this.lyingCanvas);
+    this.tex = nearest(Texture.from(this.avatar.canvas));
     this.lying = nearest(Texture.from(this.lyingCanvas));
     this.sprite = new Sprite3D({
-      texture: this.front,
+      texture: this.tex,
       billboardMode: 'cylindrical',
       anchor: { x: 0.5, y: 1 },
       alphaMode: 'mask',
@@ -165,27 +168,46 @@ export class Billboard {
     this.node.addChild(this.sprite, this.gear);
   }
 
-  /** The avatars are painted asynchronously (selfies, gear): call now and then. */
+  /** The avatar paints itself when its pictures arrive: upload it again (call now and then). */
   refresh() {
-    turnInto(this.frontCanvas, this.lyingCanvas);
-    this.front.source.update();
-    this.back.source.update();
-    this.lying.source.update();
+    this.tex.source.update();
+    this.seen = this.avatar.version;
   }
 
   set(p: BillboardPose | null) {
     this.node.visible = !!p;
     if (!p) return;
     const s = p.scale ?? 1;
-    this.walk = p.moving ? this.walk + (p.dt ?? 0) * (p.pace ?? 11) : 0;
-    const bob = p.moving ? Math.abs(Math.sin(this.walk)) * 0.04 * this.height * s : 0;
-    this.node.position.set(p.x, p.y + bob, p.z);
+    this.walk = p.moving ? this.walk + (p.dt ?? 0) : 0;
+    this.node.position.set(p.x, p.y, p.z);
     this.node.scale.set(s);
     const rad = p.yaw * D2R;
-    this.node.lookAt({ x: p.x + Math.cos(rad), y: p.y + bob, z: p.z + Math.sin(rad) });
+    this.node.lookAt({ x: p.x + Math.cos(rad), y: p.y, z: p.z + Math.sin(rad) });
     let rel = rad - Math.atan2(p.eye.z - p.z, p.eye.x - p.x);
     rel = Math.atan2(Math.sin(rel), Math.cos(rel));
-    const tex = p.lying ? this.lying : Math.abs(rel) < Math.PI / 2 ? this.front : this.back;
+    // rel 0: the camera is in front; the figure faces the camera's right when sin(rel) < 0
+    this.view = viewFor(-rel, this.view);
+    if (p.lying) {
+      this.avatar.set({ view: 'front', mirror: false, clip: null });
+      if (this.avatar.version !== this.seen) {
+        turnInto(this.avatar.canvas, this.lyingCanvas);
+        this.lying.source.update();
+        this.seen = this.avatar.version;
+      }
+    } else {
+      this.avatar.set({
+        view: this.view.view,
+        mirror: this.view.mirror,
+        clip: p.moving ? 'walk' : null,
+        t: this.walk,
+        speed: (p.pace ?? 11) / 11,
+      });
+      if (this.avatar.version !== this.seen) {
+        this.tex.source.update();
+        this.seen = this.avatar.version;
+      }
+    }
+    const tex = p.lying ? this.lying : this.tex;
     if (this.sprite.texture !== tex) this.sprite.texture = tex;
     const h = this.height;
     this.sprite.setSize(

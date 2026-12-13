@@ -200,7 +200,7 @@ function swingYZ(p: V3, pivot: V3, deg: number): V3 {
   return [p[0], pivot[1] + dy * Math.cos(a) - dz * Math.sin(a), pivot[2] + dy * Math.sin(a) + dz * Math.cos(a)];
 }
 /** Swings a whole arm / leg around its root (elbow / knee bend added on top, `bend` degrees). */
-function swingArm(a: Arm, deg: number, bend = 0): Arm {
+export function swingArm(a: Arm, deg: number, bend = 0): Arm {
   const elbow = swingYZ(a.elbow, a.shoulder, deg);
   const hand = swingYZ(swingYZ(a.hand, a.shoulder, deg), elbow, bend);
   return { ...a, elbow, hand };
@@ -269,20 +269,17 @@ export function holdArm(rest: 'low' | 'high', torso: V3, side: Side = 'L'): Arm 
     : arm(at(45, 45, 0), at(45, 51, 3), at(35, 51, 8));
 }
 
-/** Golf: where the gripping hands are for a club angle (degrees: 0 address, + backswing). */
-export function swingHands(deg: number): Record<Side, V3> {
-  const a = (deg * Math.PI) / 180;
-  const r = 21;
-  const tilt = 0.5;
-  const c: V3 = [MID, 45, 2];
-  // the swing plane leans: down in front at address, up behind the head at the top
-  const grip = (rr: number): V3 => [
-    c[0] - Math.sin(a) * rr,
-    c[1] + Math.cos(a) * rr * Math.cos(tilt),
-    c[2] + Math.cos(a) * rr * Math.sin(tilt) + 4,
-  ];
-  return { L: grip(r), R: grip(r + 3) };
+/**
+ * Golf: where the hands are on the grip for a club angle (degrees: 0 address, + backswing,
+ * − follow-through) – in body space. The hands lag the club (the wrist hinge sets on the way back
+ * and releases through the ball): at the top of the backswing they are high behind the head.
+ */
+export function swingGrip3(deg: number): V3 {
+  const handA = (deg >= 0 ? Math.min(140, deg * 0.72) : Math.max(-150, deg * 0.82)) * (Math.PI / 180);
+  return [MID - Math.sin(handA) * 25, 46 + Math.cos(handA) * 23, 2 + Math.cos(handA) * 10];
 }
+/** The grip of swingGrip3 seen in a view (body grid art pixels). */
+export const swingGrip = (view: View, deg: number): V2 => project(view, swingGrip3(deg)).p;
 
 /**
  * The body of a clip at a time. Hand targets (IK) are applied by the caller in view space, see
@@ -304,10 +301,13 @@ export function bodyAt(state: ClipState = {}): Body {
       b = walkBody(t + phase, Math.max(2, speed));
       break;
     case 'swing': {
+      // both hands on the grip: the arms reach for it (IK, face-on), the knees flex a little
       b = clone(REST);
-      const hands = swingHands(t);
-      for (const s of SIDES) b.arms[s].hand = hands[s];
-      // knees flex a little, the body turns with the club
+      const grip = swingGrip3(t);
+      for (const side of SIDES) {
+        const a = reach('front', b.arms[side], [grip[0], grip[1]], side);
+        b.arms[side] = { ...a, hand: grip, elbow: [a.elbow[0], a.elbow[1], grip[2] / 2] };
+      }
       b.legs = bothLegs(leg(v(21, 72), v(21, 78, 1), v(19, 84)));
       break;
     }

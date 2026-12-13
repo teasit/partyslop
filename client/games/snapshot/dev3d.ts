@@ -24,26 +24,6 @@ export const POSES: Record<string, Pose> = {
   'first-forest-up': { mode: 'first', x: 24, y: 40, yaw: 20, pitch: 15, zoom: 3 },
 };
 
-/** A simple figure (the real avatars need the platform). */
-function fig(color: string, back: boolean) {
-  const c = document.createElement('canvas');
-  c.width = 32;
-  c.height = 48;
-  const g = c.getContext('2d')!;
-  g.fillStyle = color;
-  g.fillRect(8, 14, 16, 22);
-  g.fillRect(10, 36, 5, 12);
-  g.fillRect(17, 36, 5, 12);
-  g.fillStyle = '#f2d7a6';
-  g.fillRect(9, 0, 14, 14);
-  if (!back) {
-    g.fillStyle = '#000';
-    g.fillRect(12, 5, 2, 2);
-    g.fillRect(18, 5, 2, 2);
-  }
-  return c;
-}
-
 export async function setup(parent: HTMLElement) {
   const map = buildMap(5);
   const stage = new Stage3D(forestStage({ parent, scale: 1 }));
@@ -51,7 +31,7 @@ export async function setup(parent: HTMLElement) {
   const forest = new Forest3D(map, stage.view, { ground: groundCanvas(map) });
   const chase = new ChaseCam({ ground: (x, z) => forest.ground(x, z), blocked: forest.blocked });
   ['#ff4f9a', '#3ef2ff', '#ffd23f'].forEach((c, i) => {
-    forest.addPlayer(`p${i}`, fig(c, false), fig(c, true));
+    forest.addPlayer(`p${i}`, { id: `p${i}`, color: c });
     if (i) stage.tags.add(`p${i}`, ['', 'Chip', 'Bit'][i], { color: parseInt(c.slice(1), 16) });
   });
   forest.setPickups([

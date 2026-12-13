@@ -23,6 +23,9 @@ import {
   Texture,
   TextureSource,
 } from '/vendor/pixi.mjs';
+import type { AvatarSprite } from '/js/common/pixel.js';
+import { viewFor } from '/shared/avatar/rig.js';
+import type { View } from '/shared/items.js';
 import {
   decodeTiles,
   unpackAngle,
@@ -80,15 +83,15 @@ const CAM_ZOOM = 2;
 export interface Look {
   pid: string;
   color: string;
-  /** the avatar canvases (pixel.ts avatarEl, 2 canvas pixels per unit): front and back – they may still be loading */
-  front: HTMLCanvasElement;
-  back: HTMLCanvasElement;
+  /** the avatar (2 canvas pixels per unit): walks and turns with the hero, repaints when its pictures load */
+  sprite: AvatarSprite;
 }
 
 interface Hero {
   look: Look;
-  texFront: Texture;
-  texBack: Texture;
+  tex: Texture;
+  /** the view shown (kept near borders so the sprite doesn't flicker) */
+  view: { view: View; mirror: boolean };
   sprite: Sprite;
   gun: Sprite;
   guns: Map<WeaponId, Texture>;
@@ -340,10 +343,9 @@ export class HordeStage {
       return;
     }
     if (this.heroes.some((h) => h.look.pid === look.pid)) return;
-    const texFront = Texture.from(look.front);
-    const texBack = Texture.from(look.back);
-    this.owned.push(texFront, texBack);
-    const sprite = new Sprite(texFront);
+    const tex = Texture.from(look.sprite.canvas);
+    this.owned.push(tex);
+    const sprite = new Sprite(tex);
     sprite.anchor.set(0.5, 1);
     sprite.scale.set(0.5);
     const guns = new Map(WEAPONS.map((w) => [w, Texture.from(gunCanvas(w))]));
@@ -353,8 +355,8 @@ export class HordeStage {
     this.objL.addChild(sprite, gun);
     this.heroes.push({
       look,
-      texFront,
-      texBack,
+      tex,
+      view: { view: 'front', mirror: false },
       sprite,
       gun,
       guns,
@@ -375,10 +377,7 @@ export class HordeStage {
   /** The avatars load their faces and items asynchronously: upload the canvases again. */
   repaint() {
     if (this.destroyed) return;
-    for (const h of this.heroes) {
-      h.texFront.source.update();
-      h.texBack.source.update();
-    }
+    for (const h of this.heroes) h.tex.source.update();
   }
 
   /** A tick from the server. */
@@ -767,10 +766,21 @@ export class HordeStage {
       if (!h.sprite.visible) continue;
       const fx = x * T,
         feet = (y + 0.28) * T;
-      const back = Math.sin(h.aim) < -0.4;
-      h.sprite.texture = back ? h.texBack : h.texFront;
       const walking = alive && !!(h.flags & P_MOVING);
-      const step = Math.floor(this.clock * 8 + h.look.pid.length) % 2;
+      // the hero turns where they aim: away from the camera (back), to the side, towards it
+      // (front); 0 = aiming right, π/2 = down the screen (towards the camera)
+      h.view = viewFor(Math.PI / 2 - h.aim, h.view);
+      const back = h.view.view === 'back';
+      const seen = h.look.sprite.version;
+      h.look.sprite.set({
+        view: h.view.view,
+        // the side view faces right; aiming left: mirrored
+        mirror: h.view.mirror,
+        clip: down ? 'idle' : walking ? 'walk' : 'aim',
+        t: this.clock,
+        speed: 1.2,
+      });
+      if (h.look.sprite.version !== seen) h.tex.source.update();
       if (down) {
         // lying on the floor
         h.sprite.rotation = -Math.PI / 2;
@@ -778,8 +788,8 @@ export class HordeStage {
         h.sprite.tint = 0x9090a0;
         h.sprite.zIndex = feet - 10;
       } else {
-        h.sprite.rotation = walking ? (step ? 0.06 : -0.06) : 0;
-        h.sprite.position.set(fx, feet - (walking && step ? 1 : 0));
+        h.sprite.rotation = 0;
+        h.sprite.position.set(fx, feet);
         h.sprite.tint = h.flags & P_HURT && Math.floor(this.clock * 20) % 2 ? 0xff7070 : 0xffffff;
         h.sprite.zIndex = feet;
       }

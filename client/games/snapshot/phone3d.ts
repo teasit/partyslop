@@ -6,6 +6,7 @@
  * every frame, so walking and turning answer at once; the server's position only corrects drift
  * (and snaps after a respawn). The others are drawn one tick behind, interpolated.
  */
+import type { Look as AvatarLook } from '/js/common/pixel.js';
 import { ChaseCam, Stage3D } from '/js/common/3d/index.js';
 import { Forest3D, forestStage, AVATAR_H, type Look } from './world3d.js';
 import { groundCanvas } from './ground.js';
@@ -33,8 +34,7 @@ export interface PhoneRunner {
   pid: string;
   name: string;
   color: number;
-  front: HTMLCanvasElement;
-  back: HTMLCanvasElement;
+  look: AvatarLook;
 }
 
 export interface PhoneStageOptions {
@@ -95,7 +95,7 @@ export class PhoneStage {
         blocked: this.forest.blocked,
       });
       for (const r of o.runners) {
-        this.forest.addPlayer(r.pid, r.front, r.back);
+        this.forest.addPlayer(r.pid, r.look);
         if (r.pid !== o.me) this.stage.tags.add(r.pid, r.name, { color: r.color });
       }
       this.stage.onFrame((dt) => this.frame(dt));

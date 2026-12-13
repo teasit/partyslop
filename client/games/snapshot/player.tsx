@@ -205,14 +205,11 @@ function Pad({ data: x, api }: Props<'play'>) {
   useEffect(() => {
     const runners: PhoneRunner[] = x.order.map((pid) => {
       const p = api.player(pid);
-      const canvas = (facing: 'front' | 'back') =>
-        api.avatarEl(p, { scale: 1, react: false, facing }).querySelector('canvas')!;
       return {
         pid,
         name: p.name,
         color: parseInt((p.color || '#ff4f9a').slice(1, 7), 16),
-        front: canvas('front'),
-        back: canvas('back'),
+        look: p,
       };
     });
     const s = new PhoneStage(view.current!, {
