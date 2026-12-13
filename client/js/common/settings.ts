@@ -52,7 +52,8 @@ export function settingsForm<E extends HTMLElement>(
               { value: false, label: t('common.no') },
             ]
           : f.options;
-      const row = h('div.stepper.wrap');
+      const iconOnly = f.type === 'select' && !!f.iconOnly;
+      const row = h(`div.stepper.wrap${iconOnly ? '.icon-only' : ''}`);
       const draw = () => {
         clear(row);
         for (const o of options) {
@@ -60,15 +61,17 @@ export function settingsForm<E extends HTMLElement>(
             h(
               `button.btn.small${values[f.key] === o.value ? '.selected' : '.ghost'}`,
               {
-                title: o.desc || '',
+                title:
+                  iconOnly && o.icon ? [o.label, o.desc].filter(Boolean).join(' – ') : o.desc || '',
+                ...(iconOnly && o.icon ? { 'aria-label': o.label } : {}),
                 onclick: () => {
                   values[f.key] = o.value;
                   draw();
                   changed();
                 },
               },
-              o.icon ? emojiImg(o.icon, 20) : null,
-              o.label,
+              o.icon ? emojiImg(o.icon, iconOnly ? 28 : 20) : null,
+              iconOnly && o.icon ? null : o.label,
             ),
           );
         }

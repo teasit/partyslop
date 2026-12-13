@@ -102,7 +102,9 @@ const drawing: GameDef<DrawingSettings, DrawingTypes> = {
   stats: ['likes'], // keys of profile.stats.games.<id> shown in the profile (i18n: stats.<key>)
 
   // Settings shown in the lobby. Types: number {min,max,step,default,unit}, multi {options,default},
-  // select {options,default}, bool {default}, info {text,warn} (display only).
+  // select {options,default,iconOnly}, bool {default}, info {text,warn} (display only).
+  // An option's `icon` is an emoji (pixel icon if shared/ui-icons.ts has one – flags too: 🇩🇪 via
+  // flagEmoji('de')); `iconOnly: true` shows only the icons, the label becomes the tooltip.
   async settingsSchema({ config }) {
     return [{ key: 'rounds', type: 'number', min: 1, max: 10, step: 1, default: 3 }];
   },

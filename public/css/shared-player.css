@@ -135,6 +135,16 @@
   align-items: center;
   gap: 6px;
 }
+.stepper.wrap {
+  flex-wrap: wrap;
+}
+/* options shown as icons only (flags …): tight, the name is the tooltip */
+.stepper.icon-only {
+  gap: 4px;
+}
+.stepper.icon-only .btn {
+  padding: 4px 6px;
+}
 .stepper .val {
   font-family: var(--title);
   font-size: 12px;

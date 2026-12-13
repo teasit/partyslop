@@ -1,0 +1,125 @@
+{
+  "name": "Schrabbelen",
+  "tagline": "Lay letters, doubt words!",
+  "settings": {
+    "letters": "Letter language",
+    "tiles": "{n} tiles",
+    "rounds": "Length",
+    "roundsN": "{n} rounds",
+    "roundsAll": "Until the bag is empty",
+    "turnTime": "Time per turn",
+    "reviewTime": "Time to doubt",
+    "aiCheck": "AI checks doubted words",
+    "aiOverrule": "Players can overrule the AI",
+    "aiInfo": "AI check",
+    "noAi": "Without an AI key on the server, the vote alone decides whether a word counts."
+  },
+  "intro": {
+    "rule1": "Take turns laying letters on the board – in one row or column, joined to the tiles already there. The first word goes across the middle ★.",
+    "rule2": "Every new word scores. Coloured squares double or triple a letter (L) or the word (W). All seven tiles at once: +50!",
+    "rule3": "There is no dictionary: the others can doubt words. If the majority votes against one, the play doesn't count – try again, your clock keeps running.",
+    "rule4": "Instead of laying you may swap tiles or pass. At the end, tiles left on your rack count against you.",
+    "ai": "🤖 When a word is doubted, the AI decides.",
+    "aiOverrule": "🤖 When a word is doubted, the AI suggests a verdict – you vote and can overrule it.",
+    "letters": "Letters: {lang} ({n} tiles)",
+    "rounds": "{n} rounds",
+    "roundsAll": "Until the bag is empty"
+  },
+  "premium": { "l": "2L", "L": "3L", "w": "2W", "W": "3W" },
+  "bag": "{n} in the bag",
+  "round": "Round {n}/{total}",
+  "roundOnly": "Round {n}",
+  "turn": "{name}'s turn",
+  "stage": {
+    "doubt": "Real words?",
+    "ai": "The AI is checking …",
+    "vote": "Vote: does it count?",
+    "accepted": "It counts!",
+    "rejected": "Doesn't count!"
+  },
+  "review": {
+    "flags": "doubted {n}×",
+    "aiValid": "AI: valid",
+    "aiInvalid": "AI: invalid",
+    "aiNone": "AI: no answer",
+    "kept": "counts",
+    "out": "out",
+    "done": "{n}/{total} decided",
+    "again": "{name} tries again"
+  },
+  "log": {
+    "swap": "swaps {n}",
+    "pass": "passes",
+    "timeout": "time's up",
+    "bingo": "all seven!"
+  },
+  "final": {
+    "title": "Final count",
+    "left": "−{n} left on rack",
+    "bonus": "+{n} for going out"
+  },
+  "label": "{n} points",
+  "points": "{n} pts",
+  "player": {
+    "yourTurn": "Your turn!",
+    "wait": "{name}'s turn …",
+    "hint": "Tap a tile, then a square.",
+    "play": "Play",
+    "recall": "Recall",
+    "shuffle": "Shuffle",
+    "swap": "Swap",
+    "swapPick": "Tap the tiles you want to swap.",
+    "swapGo": "Swap {n}",
+    "cancel": "Cancel",
+    "pass": "Pass",
+    "passSure": "Really pass?",
+    "zoom": "Zoom",
+    "score": "{n} points",
+    "blank": "Which letter is the blank?",
+    "doubtTitle": "Real words?",
+    "doubtHint": "Tap the words you doubt.",
+    "allGood": "All real 👍",
+    "doubtGo": "Doubt ({n})",
+    "voteTitle": "Does it count?",
+    "voteHint": "The AI's verdict is pre-selected – tap a word to vote differently.",
+    "voteGo": "Vote",
+    "valid": "counts",
+    "invalid": "out",
+    "sent": "Sent – waiting for the others …",
+    "reviewing": "The others are checking your words …",
+    "aiChecking": "The AI is checking the words …",
+    "rejected": "Doesn't count: {words}. Try again – your clock keeps running!",
+    "rejectedAi": "The AI rejects {words}. Try again – your clock keeps running!",
+    "over": "Game over!",
+    "errors": {
+      "empty": "Put some tiles on the board first.",
+      "occupied": "There's already a tile there.",
+      "line": "All tiles in one row or column.",
+      "gap": "No gaps between the tiles.",
+      "center": "The first word must cover the middle ★.",
+      "detached": "Join the tiles already on the board.",
+      "short": "A word needs at least two letters.",
+      "not_yours": "That's not your tile.",
+      "blank": "Pick a letter for the blank.",
+      "swap": "No more swapping – not enough tiles in the bag.",
+      "not_your_turn": "It's not your turn."
+    }
+  },
+  "stats": {
+    "played": "Schrabbelen played",
+    "won": "Schrabbelen won",
+    "words": "Words laid",
+    "bingos": "All seven laid",
+    "rejected": "Words rejected",
+    "doubts": "Times doubted"
+  },
+  "ach": {
+    "bingo": { "name": "All Seven", "desc": "Laid all seven tiles in one turn." },
+    "big": { "name": "Wordsmith", "desc": "60 points or more in one turn." },
+    "survivor": { "name": "Told you so", "desc": "A doubted word passed the check." },
+    "overruled": {
+      "name": "Human beats machine",
+      "desc": "The AI said no, but the players let your word count."
+    }
+  }
+}

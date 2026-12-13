@@ -10,11 +10,12 @@ import { UI_ICONS } from '../shared/ui-icons.ts';
 import { CHROME } from './ui-icons/chrome.ts';
 import { PLAY } from './ui-icons/play.ts';
 import { AWARDS } from './ui-icons/awards.ts';
+import { FLAGS } from './ui-icons/flags.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const OUT = path.join(ROOT, 'public/img/icons');
 
-const ART: Record<string, string[]> = { ...CHROME, ...PLAY, ...AWARDS };
+const ART: Record<string, string[]> = { ...CHROME, ...PLAY, ...AWARDS, ...FLAGS };
 
 function grid(name: string, rows: string[]): Grid {
   const bad =

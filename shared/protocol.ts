@@ -541,7 +541,14 @@ export type SchemaField =
       unit?: string;
     }
   | { key: string; type: 'multi'; options: SettingOption[]; default: string[] }
-  | { key: string; type: 'select'; options: SettingOption[]; default: string }
+  | {
+      key: string;
+      type: 'select';
+      options: SettingOption[];
+      default: string;
+      /** show the options as their icons only (the label becomes the tooltip): flags, symbols */
+      iconOnly?: boolean;
+    }
   | { key: string; type: 'bool'; default: boolean }
   | { key: string; type: 'info'; text: string; icon?: string; warn?: boolean };
 
