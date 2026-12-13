@@ -5,7 +5,7 @@
 @reihenfolge: 76
 
 Wie viele Sterne hat die Flagge der USA? | 50 | Sterne | Einer für jeden Bundesstaat. | Zweistellig. | Eine runde Zahl.
-Wie viele Streifen hat die Flagge der USA? | 13 | Streifen | Für die 13 Gründungskolonien. | Zweistellig. | Eine Unglückszahl.
+Wie viele Streifen hat die Flagge der USA? | 13 | Streifen | Für die 13 Gründungskolonien. | Zweistellig. | Weniger als 15.
 Wie viele Sterne hat die Flagge Brasiliens? | 27 | Sterne | Einer für jeden Bundesstaat und den Hauptstadtdistrikt. | Zweistellig. | Mehr als 25.
 Wie viele Sterne sind auf der Flagge Chinas? | 5 | Sterne | Ein großer und vier kleine. | Einstellig. | Weniger als sechs.
 Wie viele Sterne hat die Flagge Australiens? | 6 | Sterne | Fünf für das Kreuz des Südens und ein großer „Commonwealth-Stern“. | Einstellig. | Mehr als fünf.

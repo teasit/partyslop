@@ -6,13 +6,13 @@
 
 Wie viele Länder gibt es auf der Welt (UN-Mitgliedstaaten)? | 193 | Länder | Dazu kommen zwei Beobachterstaaten: der Vatikan und Palästina. | Der jüngste Mitgliedstaat ist der Südsudan (2011). | Knapp unter 200.
 Wie viele Länder gehören zur Europäischen Union (Stand 2025)? | 27 | Länder | Seit dem Brexit 2020 sind es 27. | Bis Anfang 2020 waren es 28. | Mehr als 25, weniger als 30.
-Wie viele Länder haben den Euro als offizielle Währung (Stand 2025)? | 20 | Länder | Zuletzt kam 2023 Kroatien dazu, Bulgarien folgt 2026. | Nicht alle EU-Länder – Dänemark, Schweden und Polen zum Beispiel nicht. | Eine runde Zahl.
+Wie viele Länder haben den Euro als offizielle Währung (Stand 2025)? | 20 | Länder | Zuletzt kam 2023 Kroatien dazu, Anfang 2026 folgte Bulgarien. | Nicht alle EU-Länder – Dänemark, Schweden und Polen zum Beispiel nicht. | Eine runde Zahl.
 Wie viele Zeitzonen hat Russland? | 11 | Zeitzonen | Von Kaliningrad bis Kamtschatka. | Russland hat mehr Zeitzonen als jedes andere zusammenhängende Land. | Zweistellig.
 Wie viele Zeitzonen nutzt China offiziell? | 1 | Zeitzone | Ganz China läuft nach Pekinger Zeit – obwohl das Land fünf geografische Zeitzonen überspannt. | Die Antwort ist überraschend niedrig. | Weniger als drei.
 Wie hoch ist der Kilimandscharo ungefähr? | 5895 | m | Der höchste Berg Afrikas. | Der höchste freistehende Berg der Welt. | Knapp unter 6.000 Meter.
-Wie hoch ist der Mont Blanc ungefähr? | 4806 | m | Die Höhe schwankt je nach Schneeauflage um ein paar Meter. | Der höchste Berg der Alpen. | Etwas mehr als doppelt so hoch wie die Zugspitze (2.962 m).
+Wie hoch ist der Mont Blanc ungefähr? | 4806 | m | Die Höhe schwankt je nach Schneeauflage um ein paar Meter. | Der höchste Berg der Alpen. | Gut 1.800 Meter höher als die Zugspitze (2.962 m).
 Wie hoch ist der Aconcagua in Argentinien ungefähr? | 6961 | m | Der höchste Berg außerhalb Asiens. | Der höchste Berg Amerikas. | Knapp unter 7.000 Meter.
-Wie viele Achttausender gibt es auf der Erde? | 14 | Berge | Alle liegen im Himalaya oder im Karakorum. | Reinhold Messner bestieg 1986 als Erster alle. | Zweistellig, weniger als 20.
+Wie viele Achttausender gibt es auf der Erde? | 14 | Berge | Alle liegen im Himalaya oder im Karakorum. | Reinhold Messner bestieg als Erster alle. | Zweistellig, weniger als 20.
 Wie lang ist der Amazonas ungefähr? | 6400 | km | Ob er länger ist als der Nil, ist unter Forschern umstritten. | Er führt mehr Wasser als die nächsten sieben größten Flüsse zusammen. | Mehr als 6.000 km.
 Wie lang ist die Donau ungefähr? | 2850 | km | Sie fließt durch zehn Länder – mehr als jeder andere Fluss. | Sie entspringt im Schwarzwald und mündet ins Schwarze Meer. | Mehr als doppelt so lang wie der Rhein.
 Wie lang ist die Elbe ungefähr? | 1094 | km | Sie entspringt im Riesengebirge in Tschechien. | Sie mündet bei Cuxhaven in die Nordsee. | Etwas mehr als 1.000 km.
@@ -27,7 +27,7 @@ Wie viele Seen gibt es in Finnland ungefähr? | 188000 | Seen | Gezählt werden 
 Wie viele Kilometer Küste hat Norwegen ungefähr (mit allen Fjorden und Inseln)? | 100000 | km | Ohne Fjorde und Inseln wären es nur etwa 2.500 km. | Die Fjorde machen die Küste sehr lang. | Sechsstellig – mehr als zweimal um die Erde.
 Wie viele Einwohner hat Indien ungefähr (Stand 2025, in Milliarden)? | 1,46 | Milliarden | Seit 2023 hat Indien China als bevölkerungsreichstes Land überholt. | Mehr Menschen als in China. | Knapp unter 1,5 Milliarden.
 Wie viele Einwohner hat Deutschland ungefähr (in Millionen, Stand 2024)? | 83,6 | Millionen | Das bevölkerungsreichste Land der EU. | Mehr als 80 Millionen. | Weniger als 85 Millionen.
-Wie viele Einwohner hat Island ungefähr? | 390000 | Einwohner | Rund zwei Drittel davon leben im Großraum Reykjavík. | Weniger Einwohner als Bochum. | Knapp unter 400.000.
+Wie viele Einwohner hat Island ungefähr? | 390000 | Einwohner | Rund zwei Drittel davon leben im Großraum Reykjavík. | Etwas mehr Einwohner als Bochum. | Knapp unter 400.000.
 Wie viele Einwohner hat Tokio im Großraum ungefähr (in Millionen)? | 37 | Millionen | Der Großraum Tokio-Yokohama gilt als größte Metropolregion der Welt. | Fast halb so viele Menschen wie in ganz Deutschland. | Mehr als 30 Millionen.
 Wie viele Kilometer lang ist die Transsibirische Eisenbahn von Moskau nach Wladiwostok ungefähr? | 9288 | km | Die Fahrt dauert ohne Unterbrechung rund sieben Tage. | Die längste Eisenbahnstrecke der Welt. | Knapp unter 10.000 km.
 Wie viele Meter liegt das Ufer des Toten Meeres ungefähr unter dem Meeresspiegel? | 430 | m | Der tiefste Punkt an Land – und er sinkt jedes Jahr um etwa einen Meter. | Mehr als 400 Meter unter Null. | Ungefähr so tief wie der Fernsehturm in Berlin hoch ist, plus 60 Meter.

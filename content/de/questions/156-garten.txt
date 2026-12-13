@@ -5,7 +5,7 @@
 @reihenfolge: 156
 
 Wie viele Quadratmeter groß darf ein Kleingarten laut Bundeskleingartengesetz höchstens sein? | 400 | m² | Ein Drittel davon soll für Obst und Gemüse genutzt werden. | Dreistellig. | Eine runde Zahl.
-Wie viele Quadratmeter darf eine Gartenlaube im Kleingarten höchstens groß sein (mit Veranda)? | 24 | m² | Wohnen darf man darin nicht dauerhaft. | Zweistellig. | Zwei Dutzend.
+Wie viele Quadratmeter darf eine Gartenlaube im Kleingarten höchstens groß sein (mit Veranda)? | 24 | m² | Wohnen darf man darin nicht dauerhaft. | Zweistellig. | Weniger als 30.
 Wie viele Monate dauert es ungefähr, bis aus Gartenabfällen fertiger Kompost wird? | 9 | Monate | Regenwürmer und Mikroorganismen machen die Arbeit. | Einstellig. | Weniger als ein Jahr.
 Wie viele Regenwürmer leben ungefähr in einem Quadratmeter gesunder Gartenerde? | 100 | Würmer | In Wiesen sind es oft noch mehr. | Dreistellig. | Eine runde Zahl.
 Wie viele Tulpenzwiebeln exportieren die Niederlande ungefähr pro Jahr (in Milliarden)? | 2 | Milliarden | Die Tulpe stammt ursprünglich aus Zentralasien. | Einstellig. | Weniger als drei.

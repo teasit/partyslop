@@ -12,17 +12,16 @@ Wie viele Gemeinden gibt es in Deutschland ungefähr? | 10750 | Gemeinden | Durc
 Wie viele Kilometer misst Deutschland ungefähr von Nord nach Süd (Luftlinie, List auf Sylt bis Oberstdorf)? | 876 | km | Von Ost nach West sind es etwa 640 km. | Weniger als 1.000 km. | Mehr als 850 km.
 Wie viele Quadratkilometer ist Rügen ungefähr groß? | 926 | km² | Deutschlands größte Insel. | Kleiner als 1.000 km². | Mehr als 900 km².
 Wie viele Meter lang ist die Seebrücke Heringsdorf auf Usedom? | 508 | m | Die längste Seebrücke Deutschlands. | Weniger als ein Kilometer. | Ungefähr ein halber Kilometer.
-Wie viele Jahre alt ist das Oktoberfest ungefähr (2025)? | 215 | Jahre | Es begann 1810 mit der Hochzeit von Kronprinz Ludwig und Therese. | Seit einer königlichen Hochzeit 1810. | Mehr als 200 Jahre.
+Wie viele Jahre alt ist das Oktoberfest ungefähr (2025)? | 215 | Jahre | Es begann 1810 mit der Hochzeit von Kronprinz Ludwig und Therese. | Seit einer königlichen Hochzeit Anfang des 19. Jahrhunderts. | Mehr als 200 Jahre.
 Wie viele Besucher hatte das Oktoberfest 2025 ungefähr (in Millionen)? | 6,5 | Millionen | Das größte Volksfest der Welt. | Mehr als sechs Millionen. | Weniger als sieben Millionen.
 Wie viele Liter Bier wurden auf dem Oktoberfest 2024 ungefähr ausgeschenkt (in Millionen)? | 7 | Millionen Liter | Eine Maß kostete 2024 bis zu 15,30 €. | Etwa so viel wie Besucher. | Einstellig, in Millionen.
 Wie viel kostete eine Maß Bier auf dem Oktoberfest 2025 höchstens ungefähr? | 15,80 | € | 1950 kostete die Maß umgerechnet rund 0,87 €. | Mehr als 15 Euro. | Weniger als 16 Euro.
-Wie viele Weihnachtsmärkte gibt es in Deutschland ungefähr? | 3000 | Märkte | Der älteste ist wohl der Dresdner Striezelmarkt von 1434. | Vierstellig. | Eine runde Zahl.
+Wie viele Weihnachtsmärkte gibt es in Deutschland ungefähr? | 3000 | Märkte | Einer der ältesten ist der Dresdner Striezelmarkt von 1434. | Vierstellig. | Eine runde Zahl.
 Seit welchem Jahr gibt es den Dresdner Striezelmarkt? | 1434 | | Einer der ältesten Weihnachtsmärkte Deutschlands. | Im 15. Jahrhundert. | Weniger als 20 Jahre vor der Eroberung Konstantinopels.
 Wie viele Sorten Wurst gibt es in Deutschland ungefähr? | 1500 | Sorten | Je nach Zählweise auch mehr. | Vierstellig. | Mehr als 1.000.
-Wie viele Currywürste werden in Deutschland ungefähr pro Jahr gegessen (in Millionen)? | 800 | Millionen | Die Erfindung wird Herta Heuwer 1949 in Berlin zugeschrieben. | Etwa zehn pro Einwohner. | Dreistellig.
 Wie viele Kleingärten gibt es in Deutschland ungefähr? | 900000 | Gärten | Organisiert in rund 13.000 Vereinen. | Sechsstellig. | Knapp unter einer Million.
 Wie viele Vereine gibt es in Deutschland ungefähr? | 600000 | Vereine | Die Deutschen lieben ihre Vereine. | Sechsstellig. | Mehr als eine halbe Million.
-Wie viele Mitglieder hat der Deutsche Fußball-Bund ungefähr (in Millionen)? | 7,7 | Millionen | Der größte Sportfachverband der Welt. | Mehr als sieben Millionen. | Weniger als acht Millionen.
+Wie viele Mitglieder hat der Deutsche Fußball-Bund ungefähr (in Millionen)? | 8,2 | Millionen | Der größte Sportfachverband der Welt. | Mehr als acht Millionen. | Weniger als neun Millionen.
 Wie viele Schlösser und Burgen gibt es in Deutschland ungefähr? | 25000 | Bauten | Viele davon sind nur noch Ruinen. | Fünfstellig. | Zwischen 20.000 und 30.000.
 Wie viele UNESCO-Welterbestätten hat Deutschland ungefähr (Stand 2025)? | 55 | Stätten | Zuletzt kamen 2025 die Schlösser König Ludwigs II. dazu. | Mehr als 50. | Weniger als 60.
 Wie viele Brücken hat Berlin ungefähr? | 1700 | Brücken | Mehr als Venedig (rund 400). | Vierstellig. | Weniger als Hamburg (ca. 2.500).
@@ -38,7 +37,7 @@ Wie viele Jahre gibt es das Ampelmännchen der DDR schon (Stand 2025)? | 64 | Ja
 Wie viele Postfilialen und Partnerfilialen gibt es in Deutschland ungefähr? | 12500 | Filialen | Die Post ist gesetzlich verpflichtet, ein dichtes Netz zu betreiben. | Fünfstellig. | Mehr als 12.000.
 Wie viele Bahnhöfe und Haltepunkte hat die Deutsche Bahn ungefähr? | 5400 | Stationen | Der größte ist der Hamburger Hauptbahnhof (nach Fahrgästen). | Vierstellig. | Mehr als 5.000.
 Wie viele Fahrgäste nutzen den Hamburger Hauptbahnhof ungefähr pro Tag? | 550000 | Reisende | Der meistfrequentierte Bahnhof Deutschlands. | Sechsstellig. | Mehr als eine halbe Million.
-Wie viele Minuten Verspätung darf ein Fernzug haben, um bei der DB noch als pünktlich zu gelten? | 5 | Minuten | Genau genommen: weniger als sechs Minuten. | Einstellig. | Weniger als sechs Minuten.
+Wie viele Minuten Verspätung darf ein Fernzug haben, um bei der DB noch als pünktlich zu gelten? | 5 | Minuten | Genau genommen: weniger als sechs Minuten. | Einstellig. | Weniger als zehn Minuten.
 Wie viel Prozent der Fernzüge der Deutschen Bahn waren 2024 ungefähr pünktlich? | 62 | % | Ein Tiefstwert der letzten Jahrzehnte. | Knapp zwei Drittel. | Zwischen 60 und 65 Prozent.
 Wie viele verschiedene Biersorten gibt es in Deutschland ungefähr? | 6000 | Sorten | Gebraut von rund 1.500 Brauereien. | Vierstellig. | Mehr als 5.000.
 In welchem Jahr wurde das Bayerische Reinheitsgebot erlassen? | 1516 | | Erlaubt waren nur Gerste, Hopfen und Wasser – Hefe kannte man noch nicht. | Anfang des 16. Jahrhunderts. | Ein Jahr vor Luthers Thesen.

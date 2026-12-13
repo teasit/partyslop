@@ -16,10 +16,10 @@ Wie viele Käferarten sind ungefähr bekannt? | 400000 | Arten | Jedes vierte be
 Wie viele Vogelarten gibt es auf der Welt ungefähr? | 11000 | Arten | In Deutschland brüten rund 300 Arten. | Fünfstellig. | Mehr als 10.000.
 Wie viele Säugetierarten gibt es ungefähr? | 6500 | Arten | Etwa jede fünfte ist eine Fledermausart. | Vierstellig. | Mehr als 6.000.
 Wie viele Kilometer pro Stunde erreicht ein Orkan mindestens (Windstärke 12)? | 118 | km/h | Ab 118 km/h spricht man von Orkan. | Mehr als 100 km/h. | Weniger als 120 km/h.
-Wie viele Stufen hat die Beaufort-Skala für Windstärken? | 13 | Stufen | Von 0 (Windstille) bis 12 (Orkan). | Von 0 bis 12. | Zweistellig.
+Wie viele Stufen hat die Beaufort-Skala für Windstärken? | 13 | Stufen | Von 0 (Windstille) bis 12 (Orkan). | Die höchste Stufe heißt Orkan. | Zweistellig.
 Wie viele Blitze schlagen ungefähr pro Sekunde auf der Erde ein (inklusive Wolkenblitze)? | 45 | Blitze | Das sind rund 1,4 Milliarden pro Jahr. | Zweistellig. | Weniger als 50.
 Wie heiß kann ein Blitzkanal ungefähr werden? | 30000 | °C | Das ist rund fünfmal so heiß wie die Oberfläche der Sonne. | Viel heißer als die Sonnenoberfläche (5.500 °C). | Fünfstellig.
-Wie viele Kilometer lang war der längste je gemessene Blitz (2020, USA)? | 768 | km | Er zog sich über Texas, Louisiana und Mississippi. | Mehr als 700 km. | Weniger als 800 km.
+Wie viele Kilometer lang war der längste je gemessene Blitz (laut WMO, Stand 2025)? | 829 | km | Am 22. Oktober 2017 von Osttexas bis nahe Kansas City – erst 2025 bestätigt; der alte Rekord (2020) lag bei 768 km. | Mehr als 800 km. | Weniger als 900 km.
 Wie viele Ecken (Strahlen) hat eine Schneeflocke normalerweise? | 6 | Strahlen | Wegen der Struktur der Wassermoleküle. | Einstellig. | Mehr als fünf.
 Wie viele Liter Regen fallen in Deutschland im Jahr durchschnittlich pro Quadratmeter ungefähr? | 790 | Liter | Am meisten regnet es in den Alpen, am wenigsten in Sachsen-Anhalt. | Dreistellig. | Weniger als 800 Liter.
 Wie viele Sonnenstunden hat Deutschland pro Jahr ungefähr (Durchschnitt)? | 1600 | Stunden | In den letzten Jahren waren es oft deutlich mehr. | Vierstellig. | Zwischen 1.500 und 2.000.
@@ -37,8 +37,7 @@ Wie viele Kilometer lang ist der Aletschgletscher ungefähr? | 20 | km | Der lä
 Wie viele Kilometer hoch kann eine Gewitterwolke (Cumulonimbus) ungefähr werden? | 15 | km | Oben breitet sie sich zu einem Amboss aus. | Höher als Verkehrsflugzeuge fliegen. | Zweistellig.
 Wie viele Jahre dauert es ungefähr, bis eine Plastikflasche im Meer zerfällt? | 450 | Jahre | Sie zerfällt in Mikroplastik, verschwindet aber nicht. | Dreistellig. | Weniger als 500 Jahre.
 Wie viele Tonnen Plastik gelangen ungefähr pro Jahr in die Ozeane (in Millionen)? | 10 | Millionen Tonnen | Je nach Studie 5 bis 12 Millionen Tonnen. | Zweistellig, in Millionen Tonnen. | Eine runde Zahl.
-Wie viele Jahre braucht eine Zigarettenkippe ungefähr, um sich zu zersetzen? | 10 | Jahre | Eine Kippe kann 40 Liter Grundwasser verunreinigen. | Zweistellig, rund. | Ein Jahrzehnt.
-Wie viele Nationalparks gibt es in Deutschland (Stand 2025)? | 16 | Nationalparks | Der jüngste ist der Nationalpark Hunsrück-Hochwald (2015). | Genauso viele wie Bundesländer. | Zweistellig.
+Wie viele Jahre braucht eine Zigarettenkippe ungefähr, um sich zu zersetzen? | 10 | Jahre | Eine Kippe kann 40 Liter Grundwasser verunreinigen. | Zweistellig, rund. | Weniger als 20 Jahre.
+Wie viele Nationalparks gibt es in Deutschland (Stand 2025)? | 16 | Nationalparks | Der jüngste ist der Nationalpark Hunsrück-Hochwald (2015). | Zweistellig. | Weniger als 20.
 Wie viele Wölfe leben ungefähr in Deutschland (Stand 2024)? | 1600 | Wölfe | In rund 200 Rudeln – vor allem in Brandenburg, Sachsen und Niedersachsen. | Vierstellig. | Weniger als 2.000.
-Wie viele Störche brüten ungefähr in Deutschland (Paare)? | 11000 | Brutpaare | Vor 30 Jahren waren es nur rund 3.000. | Fünfstellig. | Mehr als 10.000.
 Wie viele Honigbienenvölker gibt es ungefähr in Deutschland (in Millionen)? | 1 | Million | Gepflegt von rund 150.000 Imkerinnen und Imkern. | Einstellig, in Millionen. | Eine runde Zahl.

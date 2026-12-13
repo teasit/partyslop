@@ -5,9 +5,9 @@
 @reihenfolge: 74
 
 Wie viele Schritte pro Tag werden oft als Ziel empfohlen? | 10000 | Schritte | Studien zeigen: Schon 7.000 Schritte bringen viel. | Fünfstellig. | Eine runde Zahl.
-Wie viele Minuten Bewegung pro Woche empfiehlt die WHO Erwachsenen mindestens (moderate Intensität)? | 150 | Minuten | Also etwa eine halbe Stunde an fünf Tagen. | Dreistellig. | Zweieinhalb Stunden.
+Wie viele Minuten Bewegung pro Woche empfiehlt die WHO Erwachsenen mindestens (moderate Intensität)? | 150 | Minuten | Also etwa eine halbe Stunde an fünf Tagen. | Dreistellig. | Mehr als zwei Stunden.
 Wie viele Kilokalorien verbrennt ein 75 kg schwerer Mensch ungefähr bei einer Stunde Joggen? | 600 | kcal | Je nach Tempo auch deutlich mehr. | Dreistellig. | Eine runde Zahl.
-Wie viele Kilokalorien verbrennt man ungefähr bei einer Stunde Spazierengehen? | 250 | kcal | Etwa so viel, wie ein Schokoriegel hat. | Dreistellig. | Ein Viertel von 1.000.
+Wie viele Kilokalorien verbrennt man ungefähr bei einer Stunde Spazierengehen? | 250 | kcal | Etwa so viel, wie ein Schokoriegel hat. | Dreistellig. | Weniger als 300.
 Wie viele Kilokalorien hat ein Kilogramm Körperfett ungefähr? | 7000 | kcal | Deshalb dauert Abnehmen so lange. | Vierstellig. | Eine runde Zahl.
 Wie viele Kilometer müsste man ungefähr joggen, um ein Kilogramm Fett zu verbrennen? | 100 | km | Grob gerechnet etwa 70 kcal pro Kilometer. | Dreistellig. | Eine runde Zahl.
 Wie viele Kilokalorien braucht eine erwachsene Frau ungefähr pro Tag (bei wenig Bewegung)? | 2000 | kcal | Männer brauchen im Schnitt etwa 2.400 kcal. | Vierstellig. | Eine runde Zahl.
@@ -15,7 +15,7 @@ Wie viele Gramm Eiweiß pro Kilogramm Körpergewicht empfiehlt die DGE Erwachsen
 Wie viele Portionen Obst und Gemüse pro Tag werden empfohlen? | 5 | Portionen | „5 am Tag“ – drei Gemüse und zwei Obst. | Einstellig. | Eine Handvoll pro Portion.
 Wie viele Gramm Ballaststoffe sollte ein Erwachsener laut DGE ungefähr pro Tag essen? | 30 | g | Die meisten Deutschen essen deutlich weniger. | Zweistellig. | Eine runde Zahl.
 Wie viele Gramm Zucker (zugesetzt) empfiehlt die WHO höchstens pro Tag? | 50 | g | Besser sogar nur 25 Gramm. | Zweistellig. | Eine runde Zahl.
-Wie viele Mitglieder haben Fitnessstudios in Deutschland ungefähr (in Millionen)? | 11,7 | Millionen | So viele wie nie zuvor. | Mehr als zehn Millionen. | Weniger als zwölf Millionen.
+Wie viele Mitglieder hatten Fitnessstudios in Deutschland 2025 ungefähr (in Millionen)? | 12,4 | Millionen | So viele wie nie zuvor. | Mehr als zehn Millionen. | Weniger als 13 Millionen.
 Wie viele Mitglieder haben Sportvereine in Deutschland ungefähr (in Millionen, DOSB)? | 28 | Millionen | Mehrfachmitgliedschaften mitgezählt. | Zweistellig. | Mehr als 25 Millionen.
 Wie viele Sportvereine gibt es in Deutschland ungefähr? | 86000 | Vereine | Der größte ist der FC Bayern München. | Fünfstellig. | Mehr als 80.000.
 Wie viele Kilometer läuft ein Mensch ungefähr in seinem Leben (zu Fuß)? | 150000 | km | Das sind fast vier Erdumrundungen. | Sechsstellig. | Mehr als 100.000 km.
@@ -25,4 +25,4 @@ Wie viele Schläge pro Minute hat ein trainierter Ausdauersportler in Ruhe ungef
 Wie viele Stunden Schlaf brauchen Jugendliche laut Empfehlungen ungefähr pro Nacht? | 9 | Stunden | Zwischen acht und zehn Stunden. | Einstellig. | Mehr als acht.
 Wie viele Jahre leben Menschen ungefähr länger, wenn sie regelmäßig Sport treiben (laut Studien)? | 3 | Jahre | Je nach Studie zwei bis sieben Jahre. | Einstellig. | Weniger als fünf.
 Wie viele Kilogramm wiegt eine olympische Langhantelstange der Männer (ohne Gewichte)? | 20 | kg | Bei den Frauen sind es 15 Kilogramm. | Zweistellig. | Eine runde Zahl.
-Wie viele Kilogramm wiegt die schwerste olympische Hantelscheibe (rot)? | 25 | kg | Die blaue wiegt 20, die gelbe 15 Kilogramm. | Zweistellig. | Ein Vierteljahrhundert.
+Wie viele Kilogramm wiegt die schwerste olympische Hantelscheibe (rot)? | 25 | kg | Die blaue wiegt 20, die gelbe 15 Kilogramm. | Zweistellig. | Mehr als 20.
