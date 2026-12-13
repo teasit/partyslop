@@ -1,6 +1,6 @@
 import { h } from './dom.js';
 import { avatarEl, outline, REACT_MS, type LiveEl, type Look, type Pose } from './pixel.js';
-import { AVATAR_W, HEAD_Y, OX } from '../avatar/paint.js';
+import { AVATAR_H, AVATAR_W, HEAD_Y, OX } from '../avatar/paint.js';
 import { bodyAt, isClip } from '/shared/avatar/rig.js';
 
 /**
@@ -45,6 +45,13 @@ export const moodPose = (m: Mood): Pose =>
 /** Height of the bust in avatar pixels (like AVATAR_W): down to just above the hips. */
 export const BUST_H = HEAD_Y + 35;
 export const BUST_W = AVATAR_W;
+
+/**
+ * A scale for a bust about `vh` (0…1) of the window height tall – whole CSS pixels per avatar pixel,
+ * so the pixels stay crisp (TV screens are laid out in vh, busts in pixels).
+ */
+export const bustScale = (vh: number) =>
+  Math.max(1, Math.floor((window.innerHeight * vh) / BUST_H));
 
 // little pixel signs above the head: w = white, r = red, Y = yellow
 const MARKS: Partial<Record<Pose, { rows: string[]; color: string }>> = {
@@ -172,6 +179,9 @@ export class MoodBust {
         repaint(p);
       };
     av.classList.add('bust-avatar');
+    // cut the avatar itself at the waist, so a jump (happy) lifts the bust, not the legs into view
+    const canvas = av.querySelector('canvas');
+    if (canvas) canvas.style.clipPath = `inset(0 0 ${(AVATAR_H - BUST_H) * scale}px 0)`;
     this.el.className = this.el.className.replace(/\s*\bmood-\S+/g, '') + ` mood-${pose}`;
     this.el.replaceChildren(...[av, markEl(pose, scale)].filter((x) => !!x));
   }

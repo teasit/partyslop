@@ -682,11 +682,13 @@ img.emoji.inline {
 }
 
 /* --------------------------------------------- bust (client/js/common/bust.ts) */
-/* the avatar cut off above the hips: only the bottom is clipped, a jump or a sign may go above */
+/* the avatar cut off above the hips (its canvas is clipped at the waist, see bust.ts): the box is
+   the size of the bust, a jump or a sign may go above it */
 .bust {
   position: relative;
   display: inline-block;
   flex: none;
+  /* and nothing below it: the cut-off legs must not cover (or catch clicks on) what is below */
   clip-path: inset(-60% -40% 0 -40%);
 }
 .bust > .bust-avatar {

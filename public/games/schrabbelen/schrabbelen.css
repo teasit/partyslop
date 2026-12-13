@@ -205,6 +205,13 @@
   min-height: 0;
   font-size: clamp(16px, 2.3vh, 28px);
 }
+/* the bust of the player in the spotlight stands on top of the players' list */
+.sb-bust {
+  display: flex;
+  justify-content: center;
+  flex: none;
+  margin-bottom: -1.4vh;
+}
 .sb-players {
   display: flex;
   flex-direction: column;
