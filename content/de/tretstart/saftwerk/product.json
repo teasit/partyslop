@@ -1,0 +1,215 @@
+{
+  "id": "saftwerk",
+  "name": "Saftwerk",
+  "tagline": "Frischer Saft auf Knopfdruck. Per WLAN.",
+  "pitchDate": "2016-03",
+  "origin": "vc",
+  "tier": { "multiplier": 0, "label": "Pleite" },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „Juicero“ (Version vom 9. Dezember 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Juicero&oldid=1390496337"
+    }
+  },
+  "facts": [
+    { "value": "2013", "claim": "Gründungsjahr", "source": "wiki", "via": "BBC News, 21.04.2017" },
+    {
+      "value": "März 2016",
+      "claim": "Marktstart der Presse",
+      "source": "wiki",
+      "via": "Business Insider, 20.04.2017"
+    },
+    {
+      "value": "$699",
+      "claim": "Startpreis der Presse",
+      "source": "wiki",
+      "via": "Business Insider, 20.04.2017"
+    },
+    {
+      "value": "$5–7",
+      "claim": "Preis pro Saft-Pack",
+      "source": "wiki",
+      "via": "Fortune, 17.01.2017"
+    },
+    {
+      "value": "ca. 8 Tage",
+      "claim": "Haltbarkeit eines Packs",
+      "source": "wiki",
+      "via": "Gizmodo, 20.04.2017"
+    },
+    {
+      "value": "QR + WLAN",
+      "claim": "Presse prüft jeden Pack online vor dem Pressen",
+      "source": "wiki",
+      "via": "Business Insider, 20.04.2017"
+    },
+    {
+      "value": "$1.825–2.555",
+      "claim": "Pack-Umsatz pro Haushalt und Jahr bei 1 Pack am Tag",
+      "source": "calc",
+      "via": "365 × $5–7"
+    },
+    {
+      "value": "$399",
+      "claim": "Preissenkung im Januar 2017 wegen schwacher Verkäufe",
+      "source": "wiki",
+      "via": "Fortune, 17.01.2017"
+    },
+    {
+      "value": "19.04.2017",
+      "claim": "Bericht: Packs lassen sich von Hand fast genauso gut auspressen",
+      "source": "wiki",
+      "via": "Bloomberg, 19.04.2017"
+    },
+    {
+      "value": "01.09.2017",
+      "claim": "Verkaufsstopp, Rückkauf der Pressen",
+      "source": "wiki",
+      "via": "TechCrunch, 01.09.2017"
+    },
+    { "value": "232", "claim": "Mitarbeitende im Juni 2017", "source": "wiki", "via": "Infobox" },
+    {
+      "value": "$120 Mio.",
+      "claim": "Risikokapital 2014–2017",
+      "source": "wiki",
+      "via": "BBC News, 21.04.2017"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Saftwerk",
+      "text": "Frischer Saft auf Knopfdruck. Per WLAN.",
+      "kicker": "Wir suchen Investoren für den Marktstart.",
+      "art": ["press"],
+      "notes": [
+        "Begrüßen, Namen sagen",
+        "Ein Satz: Was ist Saftwerk?",
+        "Neugierig machen: Wer hat heute schon frischen Saft getrunken?"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Frischer Saft macht Arbeit",
+      "bullets": [
+        "Obst kaufen, waschen, schneiden",
+        "Pressen – und danach alles putzen",
+        "Saft aus dem Supermarkt ist nicht frisch"
+      ],
+      "art": ["mess"],
+      "notes": ["Das Problem kennt jeder", "Morgens hat niemand Zeit dafür"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Eine Presse für die Küche und fertig geschnittenes Obst und Gemüse in versiegelten Packs.",
+      "bullets": ["Kein Schneiden", "Kein Putzen", "Jeden Morgen frisch"],
+      "art": ["press", "pack"],
+      "notes": ["Gerät + Packs = ein System", "Betonen: kein Abwasch"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        { "art": "pack", "text": "Pack einlegen" },
+        { "art": "phone", "text": "Presse prüft den Pack per WLAN" },
+        { "art": "glass", "text": "Glas voll – in Sekunden" }
+      ],
+      "notes": [
+        "Drei Schritte, langsam erklären",
+        "Die Presse drückt den Pack aus – wie eine Kaffeekapsel, nur für Saft"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Die Packs",
+      "bullets": [
+        "Frisch geschnittenes Obst und Gemüse",
+        "Ca. 8 Tage haltbar",
+        "$5–7 pro Pack",
+        "Lieferung im Abo"
+      ],
+      "art": ["pack"],
+      "notes": ["Hier steckt das eigentliche Geschäft", "Kunden bestellen jede Woche nach"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Die Presse denkt mit",
+      "bullets": [
+        "Jeder Pack hat einen QR-Code",
+        "Die Presse prüft ihn online",
+        "Abgelaufene Packs werden nicht gepresst",
+        "Rückrufe in Echtzeit möglich"
+      ],
+      "art": ["phone"],
+      "notes": ["Sicherheit als Verkaufsargument", "Nur Original-Packs passen ins System"]
+    },
+    {
+      "layout": "model",
+      "title": "Geschäftsmodell",
+      "cards": [
+        { "value": "$699", "label": "Presse, einmalig" },
+        { "value": "$5–7", "label": "pro Pack, im Abo" }
+      ],
+      "text": "Ein Pack am Tag: $1.825–2.555 Umsatz pro Haushalt und Jahr – nur mit den Packs.",
+      "notes": [
+        "Wie bei Kapselmaschinen: das Gerät einmal, die Packs jeden Tag",
+        "Die Zahl pro Haushalt laut sagen"
+      ]
+    },
+    {
+      "layout": "bullets",
+      "title": "Unser Vorsprung",
+      "bullets": [
+        "Presse arbeitet nur mit unseren Packs",
+        "Design von einem bekannten Industriedesign-Studio",
+        "Eigene Lieferkette für frisches Obst",
+        "Daten aus jeder Presse: Wir wissen, was Kunden trinken"
+      ],
+      "notes": ["Warum kann uns niemand kopieren?", "Daten = Wert für spätere Produkte"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Team & nächste Schritte",
+      "items": [
+        { "date": "2013", "text": "Gründung" },
+        { "date": "März 2016", "text": "Marktstart der Presse" },
+        {
+          "date": "Als Nächstes",
+          "text": "Produktion hochfahren, mehr Städte beliefern, Gerät günstiger machen"
+        }
+      ],
+      "notes": ["Wofür ist das Geld?", "Mehr Städte = mehr Abos"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Pack-Umsatz pro Jahr",
+      "bars": [
+        { "label": "1.000 Haushalte", "value": 1825000, "text": "$1,8 Mio." },
+        { "label": "10.000 Haushalte", "value": 18250000, "text": "$18 Mio." },
+        { "label": "100.000 Haushalte", "value": 182500000, "text": "$183 Mio." }
+      ],
+      "footnote": "Ein Pack ($5) pro Tag und Haushalt. Rechenbeispiel, keine Prognose.",
+      "notes": ["Groß denken!", "Jeder Haushalt bringt jedes Jahr wieder Geld"]
+    }
+  ],
+  "reveal": {
+    "basis": "Juicero (USA)",
+    "headline": "Die Packs ließen sich auch mit der Hand auspressen.",
+    "timeline": [
+      { "date": "März 2016", "text": "Marktstart der Presse für $699." },
+      { "date": "Jan 2017", "text": "Wegen schwacher Verkäufe sinkt der Preis auf $399." },
+      {
+        "date": "19. Apr 2017",
+        "text": "Reporter zeigen: Von Hand gepresst kommt fast gleich viel Saft heraus."
+      },
+      { "date": "Apr 2017", "text": "Die Firma bietet allen Kunden ihr Geld zurück." },
+      {
+        "date": "1. Sep 2017",
+        "text": "Verkaufsstopp. Die Firma kauft die Pressen zurück und sucht einen Käufer."
+      }
+    ],
+    "summary": "Insgesamt rund $120 Mio. Risikokapital (2014–2017) – Ende 2017 wurde die Firma aufgelöst.",
+    "art": "hands"
+  }
+}
