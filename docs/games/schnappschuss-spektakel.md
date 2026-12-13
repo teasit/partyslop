@@ -13,16 +13,20 @@ Uses the accelerometer (tilt) – browsers only deliver it on secure pages, see
 
 Everybody runs through a Black Forest at the same time and photographs the others.
 
-- **The phone is a game pad** (held sideways): the joystick on the left walks (a light push only
-  turns the camera), the shutter on the right takes the photo – holding it zooms in, letting go
-  snaps. **Tilting the phone** points the camera up or down: the forest is hilly, so a player on
-  the slope above you needs the camera tilted up. The small button uses your item.
+- **The phone is a game pad** (held sideways): the joystick on the left walks forward and back
+  (up/down) and turns you (left/right) – the camera is always behind your shoulder, so up is
+  always "where I look". **Swiping** on the picture looks around (sideways turns, up and down tilts
+  the camera). The shutter on the right takes the photo – holding it zooms in, letting go snaps.
+  **Tilting the phone** also points the camera up or down: the forest is hilly, so a player on the
+  slope above you needs the camera tilted up. The small button uses your item.
+- **Settings** (⚙️ top right): size of the controls, joystick left or right, and walking
+  (forward/back) and turning (left/right) inverted, each on its own. The phone remembers them.
 - **The phone** shows the forest in 3D from behind your avatar – first person while you hold the
   shutter – and marks on the tilt gauge where the others are.
-- **The TV** (PixiJS) shows the whole map from above – hill-shaded terrain, firs, a timber-framed
-  manor on its plateau with rose garden, kitchen garden and hedge maze, shacks with gardens, creek
-  and pond. It doesn't show where the players are (that would give everybody away); it shows what
-  happens: photos, explosions, traps, pickups.
+- **The TV** shows every player's view side by side (split screen) – what their phone shows,
+  through their camera while they zoom – with points, time and the latest photos next to it. The
+  intro shows the map from above: a timber-framed manor on its plateau with rose garden, kitchen
+  garden and hedge maze, shacks with gardens, creek and pond, and where the extras lie.
 - A photo flashes; whoever is in the frame and not hidden behind trees, hedges, buildings or the
   hill is caught – and dazzled: 3 seconds without moving or taking photos. Then your flash charges
   (_Blitz lädt_).
@@ -47,14 +51,14 @@ So one player is worth 14–30 points.
 Extras lie on the map and come back after _Extras kommen wieder nach_ seconds. Boosts work at
 once, items are held (one at a time) and used with the item button.
 
-| Extra         |                                                                                                     |
-| ------------- | --------------------------------------------------------------------------------------------------- |
-| Turbo         | 10 seconds much faster – ideal to get away                                                          |
-| Tarnumhang    | 10 seconds invisible to cameras – or until you take a photo yourself                                |
-| Mini-Pilz     | 30 seconds tiny: hard to hit, but slower                                                            |
-| Granate       | thrown like in Worms (hold the button = throw further): bounces, explodes – whoever is hit respawns |
-| Bananenschale | dropped behind you: whoever steps on it lies on their back                                          |
-| Falle         | placed on the ground: whoever runs into it is stuck for 5 seconds and can't take photos             |
+| Extra         |                                                                                                                                               |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Turbo         | 10 seconds much faster – ideal to get away                                                                                                    |
+| Tarnumhang    | 10 seconds invisible to cameras – or until you take a photo yourself                                                                          |
+| Mini-Pilz     | 30 seconds tiny: hard to hit, but slower                                                                                                      |
+| Granate       | thrown like in Worms (hold the button = throw further): bounces, explodes – whoever is hit is knocked out for 3 seconds, then back at a spawn |
+| Bananenschale | dropped behind you: whoever steps on it lies on their back                                                                                    |
+| Falle         | placed on the ground: whoever runs into it is stuck for 5 seconds and can't take photos                                                       |
 
 ## Settings
 

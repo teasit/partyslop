@@ -28,6 +28,7 @@ import {
   shade,
   type Geometry3D,
   type RGB,
+  trees,
 } from '/js/common/3d/index.js';
 import {
   CLUBS,
@@ -156,24 +157,19 @@ export function paintGround(h: Hole, ppm = PPM): HTMLCanvasElement {
 const LEAF = [0x2f8a3a, 0x3d9c3c, 0x27703a].map(rgbOf);
 const TRUNK = rgbOf(0x6a4428);
 
-/** the three trees, 10 m tall (scaled per tree) */
+/**
+ * The trees of the 3D kit, 10 m tall (scaled per tree): by the hole's kind (round, fir, poplar),
+ * each in two variants so a forest band doesn't repeat itself (the second poplar is a birch).
+ */
 function treeShapes(): Geometry3D[] {
-  const round = new Geo();
-  round.cone(0, -0.5, 0, 0.45, 0.35, 4.5, 5, TRUNK);
-  round.cone(0, 3.2, 0, 3.4, 0, 2.6, 7, shade(LEAF[1], 0.85), 0.3);
-  round.cone(0, 3.2, 0, 3.4, 0, -2.2, 7, shade(LEAF[1], 0.7), 0.3);
-  round.cone(0, 5.6, 0, 2.6, 0, 3.4, 7, LEAF[1], 0.9);
-  round.cone(0, 5.6, 0, 2.6, 0, -1.4, 7, shade(LEAF[1], 0.8), 0.9);
-  const fir = new Geo();
-  fir.cone(0, -0.5, 0, 0.35, 0.25, 2.5, 5, TRUNK);
-  fir.cone(0, 1.5, 0, 3, 0, 4.2, 7, shade(LEAF[2], 0.9), 0, true);
-  fir.cone(0, 3.8, 0, 2.3, 0, 3.8, 7, LEAF[2], 0.5, true);
-  fir.cone(0, 6.2, 0, 1.5, 0, 3.8, 6, shade(LEAF[2], 1.15), 1, true);
-  const poplar = new Geo();
-  poplar.cone(0, -0.5, 0, 0.35, 0.25, 3, 5, TRUNK);
-  poplar.cone(0, 2, 0, 1.7, 0, 8, 6, LEAF[0], 0.2, true);
-  poplar.cone(0, 2, 0, 1.7, 0, -1.2, 6, shade(LEAF[0], 0.7), 0.2);
-  return [round, fir, poplar].map((g) => g.build());
+  return trees.treeShapes([
+    { kind: 'leafy', height: 10, radius: 3.4, seed: 11, leaf: LEAF[1], trunk: TRUNK },
+    { kind: 'fir', height: 10, radius: 3, seed: 12, leaf: LEAF[2], trunk: TRUNK },
+    { kind: 'poplar', height: 10, radius: 1.8, seed: 13, leaf: LEAF[0], trunk: TRUNK },
+    { kind: 'leafy', height: 10, radius: 3.2, seed: 21, leaf: shade(LEAF[1], 0.9), trunk: TRUNK },
+    { kind: 'fir', height: 10, radius: 2.8, seed: 22, leaf: shade(LEAF[2], 1.08), trunk: TRUNK },
+    { kind: 'birch', height: 10, radius: 2.6, seed: 23 },
+  ]);
 }
 
 function disc(g: Geo, cx: number, cy: number, cz: number, r: number, sides: number, c: RGB) {
@@ -420,19 +416,19 @@ export class GolfStage {
     }
     node.addChild(new Mesh3D({ geometry: far.build(), material: this.lowPoly }));
     // trees
-    const trees = new Props(
+    const forest = new Props(
       treeShapes(),
       this.lowPoly,
       h.trees.map((t) => ({
         x: t.x,
         y: heightAt(h, t.x, t.y),
         z: -t.y,
-        shape: t.kind,
+        shape: t.kind + 3 * (Math.floor(Math.abs(t.x * 7 + t.y * 3)) % 2),
         scale: t.h / 10,
         turn: t.x * 0.37,
       })),
     );
-    node.addChild(trees.mesh);
+    node.addChild(forest.mesh);
     // tee markers, the cup, the flag
     const g = new Geo();
     const tz = heightAt(h, 0, 0);

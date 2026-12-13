@@ -460,33 +460,14 @@
 }
 
 /* ---------------------------------------------------------------- phone */
-/* sizes (⚙): --hud scales the bar at the top, --ctl the controls; S is the old size, M the default */
+/* the pad layout, sizes (⚙), settings and toast: shared-player.css (.pp-pad …) */
 .bl-pad {
-  --hud: 2;
-  --ctl: 1.15;
-  position: fixed;
-  inset: 0;
-  z-index: 40;
-  background: radial-gradient(circle at 50% 40%, #3a2a1a, #140c06);
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
-  overflow: hidden;
-}
-.bl-pad.size-s {
-  --hud: 1;
-  --ctl: 1;
-}
-.bl-pad.size-m {
-  --hud: 2;
-  --ctl: 1.15;
-}
-.bl-pad.size-l {
-  --hud: 2.5;
-  --ctl: 1.3;
+  --pp-accent: #ffd23f;
+  --pp-panel: #1e1410;
+  --pp-pad-bg: radial-gradient(circle at 50% 40%, #3a2a1a, #140c06);
 }
 .bl-pad.ghost {
-  background: radial-gradient(circle at 50% 40%, #2a2a4a, #0c0c1a);
+  --pp-pad-bg: radial-gradient(circle at 50% 40%, #2a2a4a, #0c0c1a);
 }
 .bl-hud {
   position: absolute;
@@ -568,43 +549,11 @@
 .bl-pclock.hot {
   color: #ff5a3a;
 }
-.bl-gear {
-  pointer-events: auto;
-  border: 0;
-  cursor: pointer;
-  padding: 3px 5px;
-  display: inline-flex;
-  align-items: center;
-}
-.bl-gear:active {
-  transform: scale(0.9);
-}
 
-.bl-left {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  top: 18%;
-  width: 40%;
-  display: flex;
-  z-index: 2;
-  padding: 0 0 max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
-}
 .bl-left pp-joystick {
   flex: 1;
   background: transparent;
   --pp-stick-glow: rgba(255, 176, 44, 0.6);
-}
-.bl-right {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  top: 18%;
-  display: flex;
-  align-items: flex-end;
-  gap: 14px;
-  z-index: 2;
-  padding: 0 max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) 0;
 }
 /* the bomb button: as big as the corner allows (the top right is the HUD) */
 .bl-right pp-button.bl-bomb {
@@ -620,18 +569,6 @@
 .bl-fuse .bl-icon {
   width: 48px;
   height: 48px;
-}
-/* left-handed: the stick on the right, the buttons on the left */
-.bl-pad.lefty .bl-left {
-  left: auto;
-  right: 0;
-  padding: 0 max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) 0;
-}
-.bl-pad.lefty .bl-right {
-  right: auto;
-  left: 0;
-  flex-direction: row-reverse;
-  padding: 0 0 max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
 }
 
 /* emotes: bottom middle, between stick and button; after one, all wait out the cooldown */
@@ -691,58 +628,6 @@
   }
 }
 
-/* ⚙ settings */
-.bl-settings {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%);
-  z-index: 10;
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  min-width: 260px;
-  padding: 14px 16px;
-  background: #1e1410;
-  border: 3px solid #ffd23f;
-  box-shadow: 0 10px 0 rgba(0, 0, 0, 0.5);
-  font-size: 15px;
-}
-.bl-settings.hidden {
-  display: none;
-}
-.bl-set-title {
-  font-size: 18px;
-  color: #ffd23f;
-  text-align: center;
-}
-.bl-set-label {
-  color: rgba(255, 255, 255, 0.6);
-  font-size: 13px;
-}
-.bl-set-row {
-  display: flex;
-  gap: 6px;
-}
-.bl-opt {
-  flex: 1;
-  padding: 9px 10px;
-  border: 0;
-  background: rgba(255, 255, 255, 0.1);
-  color: #fff;
-  font: inherit;
-  cursor: pointer;
-  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.35);
-}
-.bl-opt.on {
-  background: #ffd23f;
-  color: #1e1410;
-}
-.bl-set-close {
-  margin-top: 4px;
-  background: #3a2a1a;
-}
-
 .bl-status {
   position: absolute;
   left: 50%;
@@ -773,42 +658,6 @@
   text-shadow: 0 6px 0 #000;
   z-index: 4;
   pointer-events: none;
-}
-.bl-toast {
-  position: absolute;
-  left: 50%;
-  bottom: 24%;
-  transform: translateX(-50%);
-  padding: 8px 14px;
-  background: rgba(0, 0, 0, 0.8);
-  border: 2px solid #ffd23f;
-  font-size: calc(15px * var(--ctl));
-  z-index: 4;
-  opacity: 0;
-  transition: opacity 0.2s;
-  pointer-events: none;
-  white-space: nowrap;
-}
-.bl-toast.show {
-  opacity: 1;
-}
-.bl-toast.bad {
-  border-color: #ff5a3a;
-  color: #ffb0a0;
-}
-.bl-toast.good {
-  border-color: #5dff7a;
-}
-.bl-keys {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 2px;
-  text-align: center;
-  font-size: 11px;
-  color: rgba(255, 255, 255, 0.4);
-  pointer-events: none;
-  z-index: 2;
 }
 /* (no portrait layout: the pad is landscapeOnly) */
 

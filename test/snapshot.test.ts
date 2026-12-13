@@ -25,6 +25,8 @@ import {
   photo,
   sight,
   step,
+  turnRate,
+  TURN,
   wrap180,
   BODY,
   EYE,
@@ -64,6 +66,14 @@ test('controller: pad messages are clamped, rounded and compared', () => {
   assert.ok(padChanged(a, { ...a, x: 0.1 }));
   assert.ok(padChanged(a, { ...a, p: 2 }));
   assert.ok(padChanged(a, { ...a, b: 1 }));
+  // the heading (3D games): wrapped, rounded to half degrees, compared across ±180
+  assert.equal(cleanPad({ x: 0, y: 0, p: 0, b: 0, h: 370 })!.h, 10);
+  assert.equal(cleanPad({ x: 0, y: 0, p: 0, b: 0, h: 'north' })!.h, undefined);
+  assert.equal(packPad({ ...a, h: 12.34 }).h, 12.5);
+  assert.ok(!('h' in packPad(a)), 'no heading, none on the wire');
+  assert.ok(!padChanged({ ...a, h: 179.9 }, { ...a, h: -179.9 }), 'across ±180 is close');
+  assert.ok(padChanged({ ...a, h: 10 }, { ...a, h: 12 }));
+  assert.ok(padChanged(a, { ...a, h: 0 }), 'a heading appears');
 });
 
 test('controller: the lean of the phone from gravity, in portrait and landscape', () => {
@@ -182,23 +192,38 @@ const mover = (x: number, y: number, yaw: number, pitch = 0): Mover => ({
   moving: false,
 });
 
-test('snapshot: walking, turning on the spot, walls stop you', () => {
+test('snapshot: walking forward and back, turning on the spot, the heading, walls stop you', () => {
   const m = buildMap(5);
-  // north of the mansion on the plateau: walk east for a second
+  // north of the mansion on the plateau, facing east: the stick up walks forward for a second
   const a = mover(52, 31, 0);
-  for (let i = 0; i < 20; i++) step(m, a, { x: 1, y: 0, p: 5 }, 0.05);
+  for (let i = 0; i < 20; i++) step(m, a, { x: 0, y: -1, p: 5 }, 0.05);
   assert.ok(a.x > 55 && a.x < 58, `walked ${a.x}`);
+  assert.ok(Math.abs(a.y - 31) < 0.01, 'straight ahead');
   assert.equal(a.pitch, 5);
   assert.ok(a.moving);
-  // a light push only turns the camera
+  // the stick down walks backwards, slower, still facing east
+  const back = mover(52, 31, 0);
+  for (let i = 0; i < 20; i++) step(m, back, { x: 0, y: 1, p: 0 }, 0.05);
+  assert.ok(back.x < 52 && 52 - back.x < a.x - 52, `backed up to ${back.x}`);
+  assert.equal(back.yaw, 0);
+  // sideways only turns (right = clockwise on the map: towards +y), slowly when pushed lightly
   const b = mover(52, 31, 0);
-  for (let i = 0; i < 20; i++) step(m, b, { x: 0, y: 0.25, p: 0 }, 0.05);
+  for (let i = 0; i < 10; i++) step(m, b, { x: 1, y: 0, p: 0 }, 0.05);
   assert.equal(b.x, 52);
   assert.equal(b.y, 31);
-  assert.ok(Math.abs(b.yaw - 90) < 1, `turned to ${b.yaw}`);
+  assert.ok(Math.abs(b.yaw - TURN * 0.5) < 1, `turned to ${b.yaw}`);
+  const slow = mover(52, 31, 0);
+  for (let i = 0; i < 10; i++) step(m, slow, { x: 0.4, y: 0, p: 0 }, 0.05);
+  assert.ok(slow.yaw > 0 && slow.yaw < b.yaw / 4, `a light push turns slowly: ${slow.yaw}`);
+  assert.equal(turnRate(0.1), 0, 'dead zone');
+  // a phone sends its heading: it wins over the stick, and the walk follows it
+  const h = mover(52, 31, 0);
+  for (let i = 0; i < 10; i++) step(m, h, { x: 1, y: -1, p: 0, h: 90 }, 0.05);
+  assert.equal(h.yaw, 90);
+  assert.ok(h.y > 32 && Math.abs(h.x - 52) < 0.01, `walked south to ${h.y}`);
   // straight into the mansion: stopped at its wall
   const c = mover(60, 31, 90);
-  for (let i = 0; i < 60; i++) step(m, c, { x: 0, y: 1, p: 0 }, 0.05);
+  for (let i = 0; i < 60; i++) step(m, c, { x: 0, y: -1, p: 0 }, 0.05);
   const wall = MANSION.y - MANSION.h / 2;
   assert.ok(Math.abs(c.y - (wall - PLAYER_R)) < 0.01, `stands at ${c.y}`);
   assert.equal(wrap180(370), 10);
@@ -532,7 +557,7 @@ test('snapshot rules: bananas make you slip, claymores trap you – no photo whi
   assert.equal(r('B').status, 'trap');
   assert.ok(r('B').statusUntil - Date.now() > STATUS_MS.trap - 200);
   const x = r('B').x;
-  r('B').pad = { x: 1, y: 0, p: 0, b: 0 };
+  r('B').pad = { x: 0, y: -1, p: 0, b: 0, h: 45 };
   g.tick(0.05);
   assert.equal(r('B').x, x, 'trapped players do not move');
   r('B').readyAt = 0;
@@ -540,7 +565,7 @@ test('snapshot rules: bananas make you slip, claymores trap you – no photo whi
   assert.equal(g.photos.length, n, 'no photo in the trap');
 });
 
-test('snapshot rules: grenades fly, bounce off walls, roofs and the ground, and blow players back to a spawn', () => {
+test('snapshot rules: grenades fly, bounce off walls, roofs and the ground, knock players out and send them back to a spawn', () => {
   const m = buildMap(5);
   const house = m.rects
     .filter((b) => b.kind === 'mansion')
@@ -632,15 +657,40 @@ test('snapshot rules: grenades fly, bounce off walls, roofs and the ground, and 
   assert.equal(g.grenades.length, 0);
   const boom = log.hostEvents.find((e) => e.e === 'boom');
   assert.deepEqual([...boom.hits].sort(), ['B', 'C']);
-  for (const pid of ['B', 'C'])
+  assert.equal(boom.respawn, undefined, 'nobody jumps away at once');
+  // down for a while: lying where they were, no walking, no photos, not on photos
+  for (const pid of ['B', 'C']) {
+    assert.equal(r(pid).status, 'down', 'the blast ends any other status');
+    assert.ok(Math.abs(r(pid).statusUntil - Date.now() - STATUS_MS.down) < 200);
+  }
+  assert.equal(STATUS_MS.down, 3000);
+  const bx = r('B').x;
+  r('B').pad = { x: 0, y: -1, p: 0, b: 0, h: 0 };
+  g.tick(0.05);
+  assert.equal(r('B').x, bx, 'down players do not move');
+  assert.ok(
+    g.visibleTo(r('A')).every((t: { pid: string }) => t.pid !== 'B' && t.pid !== 'C'),
+    'down players are not on photos',
+  );
+  assert.ok(log.playerEvents.some(([pid, e]) => pid === 'B' && e.e === 'hit' && e.by === 'A'));
+  assert.ok(log.unlocked.some(([pid, id]) => pid === 'A' && id === 'bombardier'));
+  assert.equal(r('A').x, 20, 'the thrower was far away');
+  // a second blast on somebody already down changes nothing
+  g.explode({ ...gr, owner: 'A' });
+  assert.equal(log.hostEvents.filter((e) => e.e === 'boom').at(-1).hits.length, 0);
+  // after the time: back at a spawn, facing the middle
+  r('B').pad = { x: 0, y: 0, p: 0, b: 0 };
+  for (const pid of ['B', 'C']) r(pid).statusUntil = Date.now() - 1;
+  g.tick(0.05);
+  for (const pid of ['B', 'C']) {
+    assert.equal(r(pid).status, null);
     assert.ok(
       g.map.spawns.some(([x, y]: number[]) => x === r(pid).x && y === r(pid).y),
       `${pid} respawned at a spawn`,
     );
-  assert.equal(r('B').status, null, 'the blast also ends the status');
-  assert.ok(log.playerEvents.some(([pid, e]) => pid === 'B' && e.e === 'hit' && e.by === 'A'));
-  assert.ok(log.unlocked.some(([pid, id]) => pid === 'A' && id === 'bombardier'));
-  assert.equal(r('A').x, 20, 'the thrower was far away');
+    assert.ok(log.hostEvents.some((e) => e.e === 'respawn' && e.pid === pid));
+    assert.ok(log.playerEvents.some(([p, e]) => p === pid && e.e === 'respawn'));
+  }
 });
 
 test('snapshot rules: live points, the flash dazzles, discarded repeats, and the slideshow with stop', () => {
@@ -753,17 +803,16 @@ describe('snapshot over the network', () => {
       me.ws.send({ t: 'game', a: 'pad', x: 'left', p: 1e9 });
       me.ws.send({ t: 'game', a: 'nonsense' });
       const dx = Math.sign(MAP_W / 2 - start[0]) || 1;
-      me.ws.send({ t: 'game', a: 'pad', x: dx, y: 0, p: 12, b: 0 });
+      me.ws.send({ t: 'game', a: 'pad', x: 0, y: -1, p: 12, b: 0, h: dx > 0 ? 0 : 180 });
       const moved = await me.ws.event(
         (e) => e.e === 'tick' && e.s[i][3] === 12 && Math.abs(e.s[i][0] - start[0]) > 1,
         4000,
         'moved',
       );
       assert.equal(moved.s[i][4], 1, 'walking');
-      assert.ok(
-        !host.msgs.some((m) => m.t === 'gameEvent' && m.data.e === 'tick'),
-        'the TV gets no positions',
-      );
+      assert.equal(Math.abs(moved.s[i][2]), dx > 0 ? 0 : 180, 'facing the heading the phone sent');
+      const tv = await host.event((e) => e.e === 'tick', 2000, 'ticks on the TV');
+      assert.equal(tv.s.length, field.order.length, "the TV shows everybody's view");
 
       // the shutter: a photo event on the TV, the result on the phone, the flash charges
       me.ws.send({ t: 'game', a: 'shoot' });

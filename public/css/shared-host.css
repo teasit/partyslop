@@ -225,6 +225,28 @@
   flex-direction: column;
   gap: 0.8vh;
 }
+.g-intro-body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 2vw;
+  max-width: 94vw;
+}
+.g-intro-body .rules {
+  flex: 1 1 0;
+  min-width: 0;
+}
+/* two columns: less width per line, so a bit smaller */
+.g-intro-body .rules ol {
+  font-size: 1.5rem;
+}
+.g-intro-aside {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1vh;
+}
 .g-intro .info {
   font-size: 1.5rem;
   padding: 0.6vh 1.4vw;

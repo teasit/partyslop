@@ -56,7 +56,7 @@ The TV replays the frames (30 fps) – the server alone keeps the score.
 
 The hole is generated from the seed on server and TV alike (`makeHole`). The ground is a painted
 canvas (mowing stripes, checkered green, dithered rough, sand, waves, slope shading) on a height
-grid; trees are batched low-poly props. Cameras: flyover at the start of a hole, down the target line
+grid; trees are batched low-poly props (firs, leafy trees, poplars and birches of the 3D kit's `trees.ts`, six variants). Cameras: flyover at the start of a hole, down the target line
 while aiming (landing zone ring, cross and marker pole), face-on at the golfer from the address on, chase cam in flight, a watching camera after the landing, a low
 camera behind putts, an orbit over the green for the scorecard.
 

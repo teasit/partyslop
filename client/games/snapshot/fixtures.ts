@@ -3,7 +3,9 @@ import type { Fixtures, PhoneFixtures, PreviewCtx } from '/js/preview/fixture.js
 import {
   buildMap,
   photo,
+  statusCode,
   type PhotoInfo,
+  type TickRow,
   type SnapHostView,
   type SnapPlayerView,
   type SnapTypes,
@@ -83,6 +85,28 @@ const side = (ctx: PreviewCtx, id = 1) =>
     [],
   );
 
+/**
+ * Where everybody stands for the TV's views (a tick): around the north gate – the first one zooms
+ * at the group, one runs, one is down after a grenade, one is dazzled, the rest spread out.
+ */
+function tick(ctx: PreviewCtx): TickRow[] {
+  const spots: [number, number, number, number, number, number][] = [
+    // x, y, yaw, zoom×10, status, dazzled
+    [60, 5, 90, 22, 0, 0],
+    [60, 12, -90, 10, 0, 0],
+    [62.5, 14, -100, 10, 0, 1],
+    [57, 18, 90, 10, statusCode('down'), 0],
+    [30, 40, 20, 10, 0, 0],
+    [90, 30, 200, 10, statusCode('speed'), 0],
+    [45, 65, -60, 10, 0, 0],
+    [100, 60, 160, 10, statusCode('tiny'), 0],
+  ];
+  return pids(ctx).map((_, i) => {
+    const [x, y, yaw, zoom, st, dz] = spots[i % spots.length];
+    return [x + Math.floor(i / 8) * 2, y, yaw, 0, i === 4 ? 1 : 0, 1, zoom, st, 0, dz];
+  });
+}
+
 const scores = (ctx: PreviewCtx) =>
   Object.fromEntries(pids(ctx).map((p, i) => [p, [70, 20, 45, 0, 28, 12, 33, 9][i % 8]]));
 
@@ -130,6 +154,7 @@ export const fixtures: Fixtures<SnapTypes> = {
     view: (ctx) => ({
       screen: 'intro',
       key: 'intro',
+      seed: SEED,
       endsAt: ctx.now + 20_000,
       duration: 180,
       cooldown: 3,
@@ -137,9 +162,20 @@ export const fixtures: Fixtures<SnapTypes> = {
     }),
   },
   field: {
-    title: 'The round: map, board, a new photo comes in',
+    title: "The round: everybody's view, the board, a new photo comes in",
     view: (ctx) => field(ctx),
-    events: (ctx) => [{ e: 'photo', ...group(ctx) }],
+    events: (ctx) => [
+      { e: 'tick', s: tick(ctx), g: [] },
+      { e: 'photo', ...group(ctx) },
+    ],
+  },
+  boom: {
+    title: 'A grenade goes off next to somebody',
+    view: (ctx) => field(ctx),
+    events: (ctx) => [
+      { e: 'tick', s: tick(ctx), g: [] },
+      { e: 'boom', x: 58, y: 16, hits: [pid(ctx, 3)] },
+    ],
   },
   over: {
     title: 'Time is up',
@@ -187,6 +223,13 @@ function play(ctx: PreviewCtx, v: Partial<Play> = {}): Play {
   };
 }
 
+/** where everybody stands; the phone's player south of the group, looking at it */
+const at = (ctx: PreviewCtx) => {
+  const s = tick(ctx);
+  s[0] = [60, 24, -90, 0, 0, 1, 10, 0, 0, 0];
+  return { e: 'tick' as const, s, g: [] };
+};
+
 function pshow(ctx: PreviewCtx, v: Partial<PShow> = {}): PShow {
   const g = group(ctx);
   return {
@@ -209,10 +252,20 @@ export const phone: PhoneFixtures<SnapTypes> = {
     title: 'Intro (try the tilt)',
     view: () => ({ screen: 'intro', key: 'intro', cooldown: 3 }),
   },
-  play: { title: 'In the forest, a grenade in hand', view: (ctx) => play(ctx) },
+  play: {
+    title: 'In the forest, a grenade in hand',
+    view: (ctx) => play(ctx),
+    events: (ctx) => [at(ctx)],
+  },
   trapped: {
     title: 'Caught in a trap, no item',
     view: (ctx) => play(ctx, { status: 'trap', statusUntil: ctx.now + 4_000, item: null }),
+    events: (ctx) => [at(ctx)],
+  },
+  down: {
+    title: 'Blown up: back in a moment',
+    view: (ctx) => play(ctx, { status: 'down', statusUntil: ctx.now + 2_400 }),
+    events: (ctx) => [at(ctx)],
   },
   done: { title: 'Time is up', view: (ctx) => play(ctx, { done: true }) },
   snapped: {

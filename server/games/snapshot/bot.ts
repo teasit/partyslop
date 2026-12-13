@@ -64,7 +64,7 @@ export function snapshotBot(kit: BotKit): GameBot {
           snap.dir += hx * (FOV_H / 2) * 0.6;
           snap.pitch = Math.max(-40, Math.min(40, snap.pitch + vy * (FOV_V / 2) * 0.7));
           // close to the middle: stop walking and take the photo
-          if (Math.abs(hx) < 0.35) push = 0.25;
+          if (Math.abs(hx) < 0.35) push = 0;
           if (
             Math.abs(hx) < aim &&
             Math.abs(vy) < aim &&
@@ -86,13 +86,15 @@ export function snapshotBot(kit: BotKit): GameBot {
           kit.send({ a: 'use', power: Math.round(Math.random() * 100) / 100 });
           snap.item = null;
         }
-        const r = (snap.dir * Math.PI) / 180;
+        // like a phone: the heading it wants, the stick forward
+        snap.dir = ((((snap.dir + 180) % 360) + 360) % 360) - 180;
         kit.send({
           a: 'pad',
-          x: Math.round(Math.cos(r) * push * 100) / 100,
-          y: Math.round(Math.sin(r) * push * 100) / 100,
+          x: 0,
+          y: -Math.round(push * 100) / 100,
           p: Math.round(snap.pitch),
           b: 0,
+          h: Math.round(snap.dir),
         });
         return true;
       }, 250);
@@ -112,7 +114,8 @@ export function snapshotBot(kit: BotKit): GameBot {
       };
       const others = snap.order.flatMap((pid, j) => {
         const r = e.s[j];
-        if (j === i || !r || statusOf(r[7]) === 'cloak') return [];
+        const st = statusOf(r?.[7] ?? 0);
+        if (j === i || !r || st === 'cloak' || st === 'down') return [];
         return [
           {
             pid,

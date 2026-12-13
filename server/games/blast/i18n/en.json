@@ -124,16 +124,7 @@
     "down": "⬇ You move down to arena B.",
     "finalist": "🏆 You're in the grand final!",
     "notFinalist": "Not in the final – watch and cheer!",
-    "end": "That's it – watch the TV!",
-    "settings": "Settings",
-    "size": "Size",
-    "size_s": "S",
-    "size_m": "M",
-    "size_l": "L",
-    "hand": "Stick",
-    "righty": "Left (right-handed)",
-    "lefty": "Right (left-handed)",
-    "close": "Done"
+    "end": "That's it – watch the TV!"
   },
   "stats": {
     "played": "Blast Party played",

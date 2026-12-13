@@ -39,6 +39,7 @@ import {
   type SnapTypes,
   type Status,
   type Target,
+  type GrenadeRow,
   type TickRow,
 } from '../../../shared/games/snapshot.ts';
 import { fly, launch, type Grenade } from './grenade.ts';
@@ -175,6 +176,7 @@ class Snapshot extends RoundGame<SnapTypes, SnapSettings> {
     this.ctx.host({
       screen: 'intro',
       key: 'intro',
+      seed: this.seed,
       endsAt: Date.now() + INTRO_MS,
       duration: this.s.duration,
       cooldown: this.s.cooldown,
@@ -213,6 +215,7 @@ class Snapshot extends RoundGame<SnapTypes, SnapSettings> {
     let changed = false;
     for (const r of this.runners.values()) {
       if (r.status && now >= r.statusUntil) {
+        if (r.status === 'down') this.respawn(r);
         r.status = null;
         changed = true;
       }
@@ -243,17 +246,16 @@ class Snapshot extends RoundGame<SnapTypes, SnapSettings> {
     this.tickN++;
     for (const r of this.runners.values())
       this.poses.record(r.pid, { x: r.x, y: r.y, yaw: r.yaw }, now);
-    // the phones draw everybody; the TV only shows the map
-    this.ctx.broadcastEvent({
-      e: 'tick',
+    // the phones draw everybody, the TV every player's view
+    const tick = {
+      e: 'tick' as const,
       s: this.rows(),
-      g: this.grenades.map((g) => [
-        g.id,
-        r2(g.x),
-        r2(g.y),
-        r2(g.z - heightAt(g.x, g.y, this.seed)),
-      ]),
-    });
+      g: this.grenades.map(
+        (g): GrenadeRow => [g.id, r2(g.x), r2(g.y), r2(g.z - heightAt(g.x, g.y, this.seed))],
+      ),
+    };
+    this.ctx.broadcastEvent(tick);
+    this.ctx.hostEvent(tick);
     if (changed) this.broadcast();
   }
 
@@ -320,26 +322,39 @@ class Snapshot extends RoundGame<SnapTypes, SnapSettings> {
     return changed;
   }
 
-  /** Everybody near the blast respawns at a spawn: the spots are fixed, which one is random. */
-  explode(g: Grenade) {
+  /**
+   * Everybody near the blast goes down (any other status ends): STATUS_MS.down lying there,
+   * then back at a spawn (`respawn`, from tick).
+   */
+  explode(g: Grenade, now = Date.now()) {
     const hits: string[] = [];
-    const respawn: [string, number, number][] = [];
     for (const r of this.runners.values()) {
       const dz = Math.abs(heightAt(r.x, r.y, this.seed) + 1 - g.z);
       if (Math.hypot(r.x - g.x, r.y - g.y) > GRENADE_BLAST || dz > 3) continue;
+      if (r.status === 'down') continue;
       hits.push(r.pid);
-      const [x, y] = this.freeSpawn();
-      r.x = x;
-      r.y = y;
       r.zoom = 1;
-      r.status = null;
-      r.yaw = (Math.atan2(MAP_H / 2 - y, MAP_W / 2 - x) * 180) / Math.PI;
-      respawn.push([r.pid, x, y]);
+      r.moving = false;
+      r.status = 'down';
+      r.statusUntil = now + STATUS_MS.down;
       this.ctx.playerEvent(r.pid, { e: 'hit', by: g.owner });
     }
     if (hits.filter((p) => p !== g.owner).length >= 2) this.ctx.unlock(g.owner, 'bombardier');
-    this.ctx.hostEvent({ e: 'boom', x: r2(g.x), y: r2(g.y), hits, respawn });
+    this.ctx.hostEvent({ e: 'boom', x: r2(g.x), y: r2(g.y), hits });
     this.ctx.broadcastEvent({ e: 'boom', x: r2(g.x), y: r2(g.y) });
+  }
+
+  /** Back in the game after being blown up: at a spawn (fixed spots, a random one), facing the middle. */
+  respawn(r: Runner) {
+    const [x, y] = this.freeSpawn();
+    r.x = x;
+    r.y = y;
+    r.zoom = 1;
+    r.yaw = (Math.atan2(MAP_H / 2 - y, MAP_W / 2 - x) * 180) / Math.PI;
+    // a photo must not look back to where the player went down
+    this.poses.delete(r.pid);
+    this.ctx.hostEvent({ e: 'respawn', pid: r.pid, x, y });
+    this.ctx.playerEvent(r.pid, { e: 'respawn', x, y });
   }
 
   /** A random spawn, preferring one nobody stands at. */
@@ -377,7 +392,7 @@ class Snapshot extends RoundGame<SnapTypes, SnapSettings> {
   /** The others as they can be seen (the cloaked ones can't). */
   visibleTo(r: Runner): Target[] {
     return [...this.runners.values()]
-      .filter((t) => t !== r && t.status !== 'cloak')
+      .filter((t) => t !== r && t.status !== 'cloak' && t.status !== 'down')
       .map((t) => this.targetOf(t));
   }
 

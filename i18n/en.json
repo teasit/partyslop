@@ -6,6 +6,19 @@
     "tagline": "Minigames for the TV"
   },
   "common": {
+    "pad": {
+      "settings": "Settings",
+      "size": "Size",
+      "hand": "Stick",
+      "righty": "Left (right-handed)",
+      "lefty": "Right (left-handed)",
+      "invertX": "Left / right",
+      "invertY": "Forward / backward",
+      "normal": "Normal",
+      "inverted": "Inverted",
+      "done": "Done",
+      "look": "Swipe here to look around"
+    },
     "landscape": {
       "title": "Turn your phone sideways!",
       "text": "This game only works in landscape – then your phone looks just like the TV. If screen rotation is locked, unlock it for now.",
