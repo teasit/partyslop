@@ -1,0 +1,202 @@
+{
+  "name": "Leinteig",
+  "tagline": "Pizzateig ohne Mehl.",
+  "pitchDate": "2016-09",
+  "origin": "tv",
+  "tier": {
+    "multiplier": 0,
+    "label": "Pleite"
+  },
+  "sources": {
+    "dhdl": {
+      "title": "Wikipedia (de): Gründershow, Staffelliste (Version 272944802)",
+      "url": "https://de.wikipedia.org/w/index.php?title=Die_H%C3%B6hle_der_L%C3%B6wen&oldid=272944802"
+    },
+    "gruender": {
+      "title": "gruender.de, 12.04.2023",
+      "url": "https://www.gruender.de/startups/lizza-dhdl-startup-insolvenz/"
+    }
+  },
+  "facts": [
+    {
+      "value": "2015",
+      "claim": "Gründung",
+      "source": "gruender",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Leinsamen",
+      "claim": "Pizzaboden aus Leinsamen: wenig Kohlenhydrate, glutenfrei",
+      "source": "gruender",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "€150.000 für 25 %",
+      "claim": "Deal in einer Gründershow",
+      "source": "gruender",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Sep 2016",
+      "claim": "Auftritt in einer Gründershow, mit Deal",
+      "source": "dhdl",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "seit 2018",
+      "claim": "Verluste",
+      "source": "gruender",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "ca. 70 %",
+      "claim": "Anteil, den eine Hamburger Familienfirma 2020 übernimmt",
+      "source": "gruender",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "2023",
+      "claim": "Insolvenzverfahren, 29 Mitarbeitende",
+      "source": "gruender",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "€1,2 Mio.",
+      "claim": "Rechenbeispiel: 300.000 Böden × €4",
+      "source": "calc",
+      "via": "Annahme €4 pro Boden"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Leinteig",
+      "text": "Pizzateig ohne Mehl.",
+      "kicker": "Wir suchen Investoren.",
+      "art": ["base"],
+      "notes": ["Begrüßen, Namen sagen", "Ein Satz: Was ist das Produkt?"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Pizza macht dick",
+      "bullets": [
+        "Weißmehl ist voller Kohlenhydrate",
+        "Viele vertragen kein Gluten",
+        "Diät heißt: keine Pizza"
+      ],
+      "art": ["common/pizza"],
+      "notes": ["Wer verzichtet auf Pizza?"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "bullets": ["Pizzaboden aus Leinsamen", "Wenig Kohlenhydrate", "Glutenfrei"],
+      "art": ["seeds"],
+      "notes": ["Gesund und lecker"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        {
+          "art": "base",
+          "text": "Boden aus der Packung"
+        },
+        {
+          "art": "common/pizza",
+          "text": "Belegen wie immer"
+        },
+        {
+          "art": "scale",
+          "text": "Genießen ohne Reue"
+        }
+      ],
+      "notes": ["Einfach!"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Für wen?",
+      "bullets": ["Leute, die abnehmen wollen", "Menschen mit Glutenunverträglichkeit", "Sportler"],
+      "notes": ["Großer Markt"]
+    },
+    {
+      "layout": "model",
+      "title": "Geschäftsmodell",
+      "cards": [
+        {
+          "value": "Online",
+          "label": "eigener Shop"
+        },
+        {
+          "value": "Handel",
+          "label": "Supermärkte"
+        }
+      ],
+      "text": "Wir verkaufen Böden und bald auch Nudeln und Brot.",
+      "notes": ["Mehr Produkte folgen"]
+    },
+    {
+      "layout": "model",
+      "title": "Unser Angebot",
+      "cards": [
+        {
+          "value": "€150.000",
+          "label": "suchen wir"
+        },
+        {
+          "value": "25 %",
+          "label": "der Firma bekommt ihr dafür"
+        }
+      ],
+      "text": "Mit eurem Geld wachsen wir schneller als jeder Nachahmer.",
+      "notes": ["Klar sagen, wie viel ihr wollt", "Warum ist das ein gutes Angebot?"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz",
+      "bars": [
+        {
+          "label": "30.000 Böden",
+          "value": 120000,
+          "text": "€0,12 Mio."
+        },
+        {
+          "label": "300.000 Böden",
+          "value": 1200000,
+          "text": "€1,2 Mio."
+        },
+        {
+          "label": "3 Mio. Böden",
+          "value": 12000000,
+          "text": "€12 Mio."
+        }
+      ],
+      "footnote": "Annahme: €4 pro Boden. Rechenbeispiel, keine Prognose.",
+      "notes": ["Low-Carb ist im Trend"]
+    }
+  ],
+  "reveal": {
+    "basis": "Lizza (Deutschland)",
+    "headline": "Ein großer Deal in der Show – doch Gewinn kam nie.",
+    "timeline": [
+      {
+        "date": "Sep 2016",
+        "text": "Auftritt in einer Gründershow: €150.000 für 25 %."
+      },
+      {
+        "date": "seit 2018",
+        "text": "Jedes Jahr Verluste."
+      },
+      {
+        "date": "2020",
+        "text": "Eine Hamburger Familienfirma übernimmt rund 70 %."
+      },
+      {
+        "date": "2023",
+        "text": "Insolvenzverfahren mit 29 Mitarbeitenden."
+      }
+    ],
+    "summary": "Ein beliebtes Produkt ist noch kein rentables Geschäft.",
+    "art": "base"
+  }
+}

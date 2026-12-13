@@ -1,0 +1,221 @@
+{
+  "name": "Gute Socke",
+  "tagline": "Kauf ein Paar, spende ein Paar.",
+  "pitchDate": "2014-09",
+  "origin": "tv",
+  "tier": {
+    "multiplier": 8,
+    "label": "Riesenerfolg"
+  },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „Bombas“ (Version 1390957853)",
+      "url": "https://en.wikipedia.org/w/index.php?oldid=1390957853"
+    }
+  },
+  "facts": [
+    {
+      "value": "2013",
+      "claim": "Gründungsjahr",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Nr. 1",
+      "claim": "Socken sind das meistgewünschte Kleidungsstück in Obdachlosenunterkünften",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "1 zu 1",
+      "claim": "für jedes verkaufte Paar wird ein Paar gespendet",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "ca. $145.000",
+      "claim": "Crowdfunding 2013",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$1 Mio.",
+      "claim": "Startkapital",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Sep 2014",
+      "claim": "Auftritt in einer Gründershow",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "> $100 Mio.",
+      "claim": "Umsatz 2018",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "> 150 Mio.",
+      "claim": "gespendete Artikel bis 2025",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Okt 2025",
+      "claim": "erster eigener Laden",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$1,2 Mio.",
+      "claim": "Rechenbeispiel: 100.000 Paar × $12",
+      "source": "calc",
+      "via": "Annahme $12 pro Paar"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Gute Socke",
+      "text": "Kauf ein Paar, spende ein Paar.",
+      "kicker": "Wir suchen Investoren.",
+      "art": ["sock"],
+      "notes": ["Begrüßen, Namen sagen", "Ein Satz: Was ist das Produkt?"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Ein Problem, das keiner sieht",
+      "bullets": [
+        "Socken sind in Obdachlosenunterkünften das meistgewünschte Kleidungsstück",
+        "Gespendet werden sie fast nie",
+        "Gebrauchte Socken nimmt niemand"
+      ],
+      "art": ["common/heart"],
+      "notes": ["Ernst und ruhig erzählen"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "bullets": [
+        "Richtig gute Socken",
+        "Für jedes verkaufte Paar spenden wir ein Paar",
+        "Kunden tun Gutes ohne Aufwand"
+      ],
+      "art": ["pair"],
+      "notes": ["Gute Tat ist im Preis drin"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        {
+          "art": "sock",
+          "text": "Kunde kauft ein Paar"
+        },
+        {
+          "art": "common/box",
+          "text": "Wir verschicken es"
+        },
+        {
+          "art": "common/heart",
+          "text": "Ein zweites Paar geht an eine Unterkunft"
+        }
+      ],
+      "notes": ["Einfach erklären"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Die Socke",
+      "bullets": ["Weich, stabil, hält lange", "Verstärkte Ferse", "Kein Rutschen im Schuh"],
+      "notes": ["Qualität zuerst – sonst kauft keiner nach"]
+    },
+    {
+      "layout": "model",
+      "title": "Bisher",
+      "cards": [
+        {
+          "value": "ca. $145.000",
+          "label": "per Crowdfunding"
+        },
+        {
+          "value": "$1 Mio.",
+          "label": "Startkapital"
+        }
+      ],
+      "text": "Online-Verkauf direkt an Kunden – ohne Zwischenhändler.",
+      "notes": ["Zeigt: Leute wollen das"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Nächste Schritte",
+      "items": [
+        {
+          "date": "2013",
+          "text": "Gründung"
+        },
+        {
+          "date": "2014",
+          "text": "Online-Shop wächst"
+        },
+        {
+          "date": "Als Nächstes",
+          "text": "Mehr Produkte, mehr Spenden"
+        }
+      ],
+      "notes": ["Wofür ist das Geld?"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz",
+      "bars": [
+        {
+          "label": "10.000 Paar",
+          "value": 120000,
+          "text": "$0,12 Mio."
+        },
+        {
+          "label": "100.000 Paar",
+          "value": 1200000,
+          "text": "$1,2 Mio."
+        },
+        {
+          "label": "1 Mio. Paar",
+          "value": 12000000,
+          "text": "$12 Mio."
+        }
+      ],
+      "footnote": "Annahme: $12 pro Paar. Rechenbeispiel, keine Prognose.",
+      "notes": ["Jedes Paar hilft doppelt"]
+    }
+  ],
+  "reveal": {
+    "basis": "Bombas (USA)",
+    "headline": "Aus Spendensocken wurde ein Unternehmen mit über $100 Mio. Umsatz.",
+    "timeline": [
+      {
+        "date": "2013",
+        "text": "Gründung und Crowdfunding."
+      },
+      {
+        "date": "Sep 2014",
+        "text": "Auftritt in einer Gründershow."
+      },
+      {
+        "date": "2018",
+        "text": "Über $100 Mio. Umsatz."
+      },
+      {
+        "date": "2025",
+        "text": "Über 150 Mio. Artikel gespendet."
+      },
+      {
+        "date": "Okt 2025",
+        "text": "Erster eigener Laden."
+      }
+    ],
+    "summary": "Die Idee „kaufen und spenden“ trug das Wachstum über ein Jahrzehnt.",
+    "art": "pair"
+  }
+}

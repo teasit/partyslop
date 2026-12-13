@@ -1,0 +1,215 @@
+{
+  "name": "Ofenlaster",
+  "tagline": "Die Pizza backt auf dem Weg zu dir.",
+  "pitchDate": "2016",
+  "origin": "vc",
+  "tier": {
+    "multiplier": 0,
+    "label": "Pleite"
+  },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „Zume“ (Version 1390948833)",
+      "url": "https://en.wikipedia.org/w/index.php?oldid=1390948833"
+    }
+  },
+  "facts": [
+    {
+      "value": "2015",
+      "claim": "Gründung",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "56 Öfen",
+      "claim": "Lieferwagen mit eingebauten Öfen",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Roboter",
+      "claim": "Roboter schneiden und belegen die Pizza",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$6 Mio.",
+      "claim": "erste Finanzierungsrunde 2016",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$48 Mio.",
+      "claim": "Finanzierungsrunde 2017",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$375 Mio.",
+      "claim": "Investition Nov 2018 bei $2,25 Mrd. Bewertung",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "> 500",
+      "claim": "Entlassungen 2020",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Juni 2023",
+      "claim": "Firma geschlossen",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$3,65 Mio.",
+      "claim": "Rechenbeispiel: 1.000 Pizzen am Tag × $10 × 365",
+      "source": "calc",
+      "via": "Annahme $10 pro Pizza"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Ofenlaster",
+      "text": "Die Pizza backt auf dem Weg zu dir.",
+      "kicker": "Wir suchen Investoren.",
+      "art": ["van"],
+      "notes": ["Begrüßen, Namen sagen", "Ein Satz: Was ist das Produkt?"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Lieferpizza ist lauwarm",
+      "bullets": [
+        "Gebacken, eingepackt, dann lange gefahren",
+        "Der Rand wird weich",
+        "Lieferung dauert"
+      ],
+      "art": ["common/pizza"],
+      "notes": ["Wer bestellt Pizza?", "Und wie warm kommt sie an?"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "bullets": [
+        "Ein Lieferwagen mit 56 Öfen",
+        "Die Pizza backt während der Fahrt",
+        "Frisch aus dem Ofen an der Tür"
+      ],
+      "art": ["van"],
+      "notes": ["Das Herzstück!"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        {
+          "art": "robot",
+          "text": "Roboter belegen die Pizza"
+        },
+        {
+          "art": "van",
+          "text": "Sie backt im Wagen"
+        },
+        {
+          "art": "gps",
+          "text": "Ankunft: frisch und heiß"
+        }
+      ],
+      "notes": ["Technik betonen"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Unser Vorsprung",
+      "bullets": [
+        "Roboter sparen Personal",
+        "Software plant die Routen",
+        "Wir wissen, was ihr bestellt, bevor ihr bestellt"
+      ],
+      "notes": ["Wir sind Tech, kein Pizzaladen"]
+    },
+    {
+      "layout": "model",
+      "title": "Geschäftsmodell",
+      "cards": [
+        {
+          "value": "Pizza",
+          "label": "per App bestellt"
+        },
+        {
+          "value": "Daten",
+          "label": "wir backen, was gebraucht wird"
+        }
+      ],
+      "text": "Weniger Personal, weniger Läden – mehr Pizza pro Euro.",
+      "notes": ["Kostenvorteil betonen"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Nächste Schritte",
+      "items": [
+        {
+          "date": "2015",
+          "text": "Gründung"
+        },
+        {
+          "date": "2016",
+          "text": "$6 Mio. erste Runde"
+        },
+        {
+          "date": "Als Nächstes",
+          "text": "Mehr Wagen, mehr Städte"
+        }
+      ],
+      "notes": ["Wofür ist das Geld?"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz pro Jahr",
+      "bars": [
+        {
+          "label": "100 Pizzen/Tag",
+          "value": 365000,
+          "text": "$0,37 Mio."
+        },
+        {
+          "label": "1.000 Pizzen/Tag",
+          "value": 3650000,
+          "text": "$3,65 Mio."
+        },
+        {
+          "label": "10.000 Pizzen/Tag",
+          "value": 36500000,
+          "text": "$36,5 Mio."
+        }
+      ],
+      "footnote": "Annahme: $10 pro Pizza. Rechenbeispiel, keine Prognose.",
+      "notes": ["Groß denken!"]
+    }
+  ],
+  "reveal": {
+    "basis": "Zume (USA)",
+    "headline": "Milliardenbewertung – aber die Pizza-Roboter rechneten sich nie.",
+    "timeline": [
+      {
+        "date": "2017",
+        "text": "$48 Mio. Finanzierung."
+      },
+      {
+        "date": "Nov 2018",
+        "text": "$375 Mio. Investition bei $2,25 Mrd. Bewertung."
+      },
+      {
+        "date": "2020",
+        "text": "Über 500 Entlassungen, Abschied von der Pizza."
+      },
+      {
+        "date": "Juni 2023",
+        "text": "Die Firma schließt."
+      }
+    ],
+    "summary": "Hunderte Millionen Risikokapital – am Ende geschlossen.",
+    "art": "van"
+  }
+}
