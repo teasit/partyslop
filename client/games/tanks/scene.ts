@@ -2,8 +2,8 @@
  * The battlefield of Panzerschlacht on the TV: a 640 × 360 field (plain Canvas 2D) on a canvas
  * three times as big (S), so that the avatars keep every art pixel; scaled up pixelated. It draws
  * the sky and the ground of the round's theme, the tanks (player colour, a health bar, the
- * player looking out of the hatch – a BustSprite: towards the screen while standing, a profile
- * while driving, moods when hit, hitting or locked in), crates on parachutes, and replays a
+ * player sitting in it – a BustSprite: towards the screen while standing, a profile while
+ * driving, moods when hit, hitting or locked in), crates on parachutes, and replays a
  * volley from its paths and timed events: shells with trails, explosions that carve the ground
  * (the same `carve`/`addDirt` as the server), tanks sliding into craters, debris and a shaking
  * screen.
@@ -19,8 +19,9 @@ import {
   FRAME_MS,
   H,
   MAX_HP,
-  PIVOT_Y,
   W,
+  gunSide,
+  pivot,
   type AimRow,
   type CrateInfo,
   type TankInfo,
@@ -28,20 +29,25 @@ import {
   type Volley,
   type VolleyEvent,
 } from '/shared/games/tanks.js';
-import { BustSprite, HATCH_H, type Mood } from '/js/common/bust.js';
+import { BustSprite, type Mood } from '/js/common/bust.js';
+import { Sky2D } from '/js/common/sky.js';
 import type { Look as AvatarLook } from '/js/common/pixel.js';
 
 export interface Look {
   pid: string;
   color: string;
-  /** the player (their avatar looks out of the hatch) */
+  /** the player (their avatar sits in the tank) */
   player: AvatarLook | null | undefined;
 }
 
 /** canvas pixels per field pixel: one art pixel of the avatars is one canvas pixel */
 const S = 3;
-/** y of the hatch above the tank's foot point (field pixels): where the bust is cut */
-const HATCH_Y = 9;
+/** where the player sits: the cut of the bust above the tank's foot point, and how far behind
+ * the middle (the gun is on the front) – field pixels */
+const SEAT_Y = 12;
+const SEAT_BACK = 3;
+/** the top of the hull above the foot point */
+const HULL_TOP = 12;
 /** a tank that moved this recently still shows its profile (s; aim updates come in steps) */
 const TURN_BACK = 0.4;
 /** health at or below this: the driver is sad */
@@ -188,7 +194,12 @@ export interface BattleEvents {
 export class Battlefield {
   canvas = document.createElement('canvas');
   ctx: CanvasRenderingContext2D;
+  /** the far hills (in front of the animated sky) */
   sky = document.createElement('canvas');
+  skyAnim!: Sky2D;
+  wind = 0;
+  /** turns mode: whose shot it is */
+  active: string | null = null;
   ground = document.createElement('canvas');
   groundCtx: CanvasRenderingContext2D;
   groundImg: ImageData;
@@ -221,6 +232,7 @@ export class Battlefield {
       looks,
       crates,
       now,
+      wind = 0,
       events = {},
     }: {
       theme: Theme;
@@ -229,6 +241,7 @@ export class Battlefield {
       looks: Look[];
       crates: CrateInfo[];
       now: () => number;
+      wind?: number;
       events?: BattleEvents;
     },
   ) {
@@ -245,6 +258,7 @@ export class Battlefield {
     this.pal = PALETTES[theme] ?? PALETTES.meadow;
     this.now = now;
     this.ev = events;
+    this.wind = wind;
     parent.append(this.canvas);
     this.paintSky();
     this.setSurf(surf);
@@ -275,7 +289,7 @@ export class Battlefield {
       driving: false,
       recoil: 0,
       flash: 0,
-      bust: new BustSprite(look.player, { cut: HATCH_H }),
+      bust: new BustSprite(look.player),
       dir: t.angle > 90 ? -1 : 1,
       movedAt: -1,
       won: false,
@@ -285,6 +299,11 @@ export class Battlefield {
   /** a mood flash of a tank's driver (not while catching up) */
   mood(pid: string, mood: Mood, ms?: number) {
     this.tanks.find((x) => x.look.pid === pid)?.bust.flash(mood, ms);
+  }
+
+  /** Turns mode: whose shot it is (null: everybody aims at once). */
+  setActive(pid: string | null) {
+    this.active = pid;
   }
 
   /** The drivers of these tanks cheer (the round is won); [] stops it. */
@@ -299,49 +318,38 @@ export class Battlefield {
 
   // ------------------------------------------------------------------ painting the world
 
+  /** the sky (animated: Sky2D) and the far hills in front of it (painted once) */
   paintSky() {
+    const p = this.pal;
+    this.skyAnim = new Sky2D({
+      w: W,
+      h: H,
+      colors: p.sky,
+      body: p.stars ? 'moon' : 'sun',
+      bodyAt: p.stars ? [540, 52] : [560, 50],
+      bodyColor: p.stars ? '#fff4c8' : this.theme === 'desert' ? '#fff4c8' : '#fffbe0',
+      stars: p.stars ? 90 : 0,
+      clouds: p.stars ? 3 : 7,
+      cloudBand: [0.08, 0.36],
+      snap: 1 / S,
+      seed: this.theme.length * 7919,
+    });
+    this.skyAnim.wind = this.wind;
     this.sky.width = W;
     this.sky.height = H;
     const c = this.sky.getContext('2d')!;
-    const [a, b] = this.pal.sky;
-    // a banded gradient (pixel look): 12 bands, dithered at the seams
-    const bands = 12;
-    for (let i = 0; i < bands; i++) {
-      c.fillStyle = mix(a, b, i / (bands - 1));
-      c.fillRect(0, Math.floor((i * H) / bands), W, Math.ceil(H / bands) + 1);
-    }
-    if (this.pal.stars) {
-      for (let i = 0; i < 90; i++) {
-        const h = hash(i, 7);
-        c.fillStyle = i % 7 ? '#c9bfe8' : '#ffffff';
-        c.fillRect(h % W, (h >>> 10) % (H * 0.6), 1, 1);
-      }
-      c.fillStyle = '#fff4c8';
-      disk(c, 540, 52, 14);
-      c.fillStyle = this.pal.sky[0];
-      disk(c, 546, 47, 12);
-    } else {
-      // a sun and some clouds
-      c.fillStyle = this.theme === 'desert' ? '#fff4c8' : '#fffbe0';
-      disk(c, 560, 50, 16);
-      c.fillStyle = 'rgba(255,255,255,.85)';
-      for (let i = 0; i < 6; i++) {
-        const h = hash(i, 3);
-        const x = h % W,
-          y = 30 + ((h >>> 9) % 90),
-          w = 26 + ((h >>> 4) % 30);
-        c.fillRect(x, y, w, 5);
-        c.fillRect(x + 5, y - 4, w - 12, 4);
-        c.fillRect(x + 10, y - 7, w - 24, 3);
-      }
-    }
-    // far hills: a silhouette in the back
-    c.fillStyle = this.pal.far;
+    c.fillStyle = p.far;
     for (let x = 0; x < W; x++) {
       const y =
         H * 0.52 + Math.sin(x / 47) * 16 + Math.sin(x / 19 + 2) * 6 + Math.sin(x / 113 + 1) * 22;
       c.fillRect(x, Math.round(y), 1, H);
     }
+  }
+
+  /** the wind of the turn: the clouds drift with it */
+  setWind(wind: number) {
+    this.wind = wind;
+    this.skyAnim.wind = wind;
   }
 
   setSurf(str: string) {
@@ -451,9 +459,17 @@ export class Battlefield {
       // the driver: a profile in the direction it drives, otherwise towards the screen
       const moving = t.alive && (t.driving || this.time - t.movedAt < TURN_BACK);
       t.bust.face(moving ? (t.dir < 0 ? 'left' : 'right') : 'front');
-      t.bust.set(t.won ? 'scored' : t.hp <= LOW_HP ? 'lost' : 'waiting');
+      t.bust.set(
+        t.won
+          ? 'scored'
+          : this.active === t.look.pid
+            ? 'turn'
+            : t.hp <= LOW_HP
+              ? 'lost'
+              : 'waiting',
+      );
       if (!t.alive && Math.random() < dt * 6)
-        this.puff(t.x + (Math.random() - 0.5) * 6, t.dy - 6, '#5a5870', 1, -20);
+        this.puff(t.x + (Math.random() - 0.5) * 16, t.dy - 12, '#5a5870', 1, -20);
     }
     for (const c of this.crates) if (c.dy < c.y) c.dy = Math.min(c.y, c.dy + dt * 55);
     for (const p of this.particles) {
@@ -466,7 +482,7 @@ export class Battlefield {
     for (const b of this.blasts) b.age += dt;
     this.blasts = this.blasts.filter((b) => b.age < 0.55);
     this.shake = Math.max(0, this.shake - dt * 18);
-    this.draw();
+    this.draw(dt);
   }
 
   runVolley() {
@@ -557,7 +573,7 @@ export class Battlefield {
             for (let i = 0; i < 24; i++)
               this.puff(
                 t.x,
-                t.dy - 6,
+                t.dy - 10,
                 i % 2 ? '#ff4057' : '#ffd23f',
                 3,
                 -80 - Math.random() * 80,
@@ -617,9 +633,10 @@ export class Battlefield {
     }
   }
 
-  draw() {
+  draw(dt = 0) {
     const c = this.ctx;
     c.setTransform(S, 0, 0, S, 0, 0);
+    this.skyAnim.draw(c, dt);
     c.drawImage(this.sky, 0, 0);
     if (this.shake > 0.3)
       c.translate(
@@ -645,73 +662,80 @@ export class Battlefield {
       y = Math.round(t.dy);
     const color = t.alive ? t.look.color || '#ff4f9a' : '#4a4858';
     const flash = t.flash > 0 && Math.floor(t.flash * 20) % 2 === 0;
-    const body = flash ? '#ffffff' : color;
+    const tone = (f: number) => (flash ? '#ffffff' : f ? shade(color, f) : color);
     const dark = '#140c1c';
-    // the driver looks out of the hatch, which sits behind the barrel (4 px towards the back,
-    // so the barrel mostly passes the face); the turret cuts them off; bumping while driving
+    // the tank faces the way its gun points (the gun sits on the front of the hull)
+    const f = gunSide(t.angle);
+    /** a rect dx … dx + w (from the middle, facing right), mirrored when the tank faces left */
+    const rect = (dx: number, dy: number, w: number, h: number, fill: string) => {
+      c.fillStyle = fill;
+      c.fillRect(f > 0 ? x + dx : x - dx - w, y + dy, w, h);
+    };
+    const seat = -SEAT_BACK;
+    // the cockpit's back rim (the player sits in front of it)
+    rect(seat - 8, -HULL_TOP - 3, 15, 3, dark);
+    rect(seat - 7, -HULL_TOP - 2, 13, 2, tone(-0.45));
     if (t.alive) {
-      const back = Math.cos((t.angle * Math.PI) / 180);
-      const off = -4 * (Math.abs(back) > 0.05 ? Math.sign(back) : t.dir);
+      // the player, cut off at the belly by the hull; bumping while driving
       c.save();
       c.scale(1 / S, 1 / S);
       const bump = t.driving ? (Math.floor(this.time * 10) % 2) * 2 : 0;
-      t.bust.draw(c, (x + off) * S, (y - HATCH_Y) * S + bump, this.time);
+      t.bust.draw(c, (x + f * seat) * S, (y - SEAT_Y) * S + bump, this.time);
       c.restore();
     }
-    // the barrel (in front of the driver, under the turret): 2 px thick, pulled back a little
-    // after a shot
-    if (t.alive) {
-      const a = (t.angle * Math.PI) / 180;
-      const len = BARREL - t.recoil;
-      c.fillStyle = dark;
-      for (let i = 0; i <= len; i++)
-        c.fillRect(
-          Math.round(x + Math.cos(a) * i) - 1,
-          Math.round(y - PIVOT_Y - Math.sin(a) * i) - 1,
-          3,
-          3,
-        );
-      c.fillStyle = '#c9bfe8';
-      for (let i = 1; i <= len; i++)
-        c.fillRect(
-          Math.round(x + Math.cos(a) * i),
-          Math.round(y - PIVOT_Y - Math.sin(a) * i),
-          1,
-          1,
-        );
-    }
-    // outline, tracks, hull, turret
-    c.fillStyle = dark;
-    c.fillRect(x - 8, y - 4, 16, 5);
-    c.fillRect(x - 7, y - 8, 14, 5);
-    c.fillRect(x - 4, y - 11, 8, 4);
-    c.fillStyle = '#2a2838';
-    c.fillRect(x - 7, y - 3, 14, 3);
+    // tracks: outline, belt, wheels (rolling while driving)
+    rect(-14, -6, 28, 7, dark);
+    rect(-13, -5, 26, 5, '#2a2838');
     c.fillStyle = '#5a5870';
     const roll = t.driving ? Math.floor(this.time * 12) % 3 : 0;
-    for (let i = -6 + roll; i < 7; i += 3) c.fillRect(x + i, y - 2, 1, 1);
-    c.fillStyle = body;
-    c.fillRect(x - 6, y - 7, 12, 4);
-    c.fillStyle = flash ? '#ffffff' : shade(color, 0.35);
-    c.fillRect(x - 6, y - 7, 12, 1);
-    c.fillStyle = flash ? '#ffffff' : shade(color, -0.3);
-    c.fillRect(x - 6, y - 4, 12, 1);
-    c.fillStyle = flash ? '#ffffff' : shade(color, -0.12);
-    c.fillRect(x - 3, y - 10, 6, 3);
+    for (let i = -11 + roll; i < 12; i += 3) c.fillRect(x + i, y - 3, 1, 1);
+    // the hull: a sloped front (the gun side), outlined
+    for (let r = 0; r < 7; r++) {
+      const front = 9 + Math.min(r, 3);
+      rect(-13, -HULL_TOP - 1 + r, front + 14, 1, dark);
+    }
+    for (let r = 0; r < 6; r++) {
+      const front = 8 + Math.min(r, 3);
+      const fill = r === 0 ? tone(0.35) : r === 5 ? tone(-0.3) : r === 3 ? tone(-0.12) : tone(0);
+      rect(-12, -HULL_TOP + r, front + 12, 1, fill);
+    }
+    // the cockpit's front rim, over the player's belly
+    rect(seat - 7, -HULL_TOP - 1, 13, 1, tone(-0.45));
+    rect(seat - 6, -HULL_TOP, 11, 1, tone(0.15));
+    // rivets on the side
+    c.fillStyle = flash ? '#ffffff' : shade(color, -0.4);
+    for (let i = -10; i <= 6; i += 4) c.fillRect(f > 0 ? x + i : x - i - 1, y - HULL_TOP + 4, 1, 1);
     if (!t.alive) return;
-    // the health bar above the driver's head (and hat)
-    const hb = y - HATCH_Y - Math.ceil(t.bust.height / S) - 2;
+    // the gun: the barrel turns on a mount on the front of the hull, pulled back after a shot
+    const a = (t.angle * Math.PI) / 180;
+    const [px, py] = pivot(x, y, f);
+    const len = BARREL - t.recoil;
     c.fillStyle = dark;
-    c.fillRect(x - 8, hb - 1, 16, 4);
+    for (let i = 0; i <= len; i++)
+      c.fillRect(Math.round(px + Math.cos(a) * i) - 1, Math.round(py - Math.sin(a) * i) - 1, 3, 3);
+    c.fillStyle = '#c9bfe8';
+    for (let i = 2; i <= len; i++)
+      c.fillRect(Math.round(px + Math.cos(a) * i), Math.round(py - Math.sin(a) * i), 1, 1);
+    c.fillStyle = dark;
+    c.fillRect(px - 3, py - 3, 7, 6);
+    c.fillStyle = tone(-0.12);
+    c.fillRect(px - 2, py - 2, 5, 4);
+    c.fillStyle = tone(0.35);
+    c.fillRect(px - 2, py - 2, 5, 1);
+    // the health bar above the player's head (and hat)
+    const hb = y - SEAT_Y - Math.ceil(t.bust.height / S) - 2;
+    const bx = x + f * seat;
+    c.fillStyle = dark;
+    c.fillRect(bx - 8, hb - 1, 16, 4);
     c.fillStyle = '#3a2a1a';
-    c.fillRect(x - 7, hb, 14, 2);
-    const f = Math.max(0, t.shownHp) / MAX_HP;
-    c.fillStyle = f > 0.5 ? '#6fdc4a' : f > 0.25 ? '#ffd23f' : '#ff4057';
-    c.fillRect(x - 7, hb, Math.max(0, Math.round(14 * f)), 2);
+    c.fillRect(bx - 7, hb, 14, 2);
+    const fr = Math.max(0, t.shownHp) / MAX_HP;
+    c.fillStyle = fr > 0.5 ? '#6fdc4a' : fr > 0.25 ? '#ffd23f' : '#ff4057';
+    c.fillRect(bx - 7, hb, Math.max(0, Math.round(14 * fr)), 2);
     if (t.shownHp > t.hp) {
       c.fillStyle = '#f4f0ff';
       c.fillRect(
-        x - 7 + Math.round(14 * (t.hp / MAX_HP)),
+        bx - 7 + Math.round(14 * (t.hp / MAX_HP)),
         hb,
         Math.round(14 * ((t.shownHp - t.hp) / MAX_HP)),
         2,
@@ -835,10 +859,4 @@ function ring(c: CanvasRenderingContext2D, cx: number, cy: number, r: number, th
       c.fillRect(Math.round(cx) + wi + 1, Math.round(cy) + dy, w - wi, 1);
     }
   }
-}
-
-function mix(a: string, b: string, f: number): string {
-  const p = (h: string) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
-  const [x, y] = [p(a), p(b)];
-  return `rgb(${x.map((v, i) => Math.round(v + (y[i] - v) * f)).join(',')})`;
 }

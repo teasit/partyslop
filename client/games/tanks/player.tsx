@@ -1,20 +1,22 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { useSignal } from '@preact/signals';
 import type { ComponentChildren } from 'preact';
 import { useCss, screenRouter } from '/js/common/ui.js';
 import { padSession } from '/js/common/controller/index.js';
 import { screen, useGameEvent, type ScreenProps } from '/js/ui/screen.js';
-import { Emoji, PlayerIntro } from '/js/ui/components.js';
+import { Emoji, Face, PlayerIntro, TimerBar } from '/js/ui/components.js';
+import { ZoomView } from '/js/common/zoom.js';
 import {
   clampAngle,
   clampPower,
   decodeSurf,
   trajectory,
   tankY,
+  gunSide,
+  pivot,
+  BARREL,
   FUEL,
   H,
   MAX_HP,
-  PIVOT_Y,
   W,
   WEAPONS,
   type TanksPlayerEvent,
@@ -35,12 +37,12 @@ useCss('/games/tanks/tanks.css');
 
 /** the aiming guide shows this part of the flight (gravity only – the wind is up to you) */
 const GUIDE = 0.4;
-/** drag this far from the tank (fraction of the field width) for full power */
-const DRAG_FULL = 0.42;
 
 /**
- * Phone of Panzerschlacht: the battlefield as a small map (drag on it to aim: direction = angle,
- * distance = power), − / + for the fine tuning, the weapons, two buttons to drive and FIRE.
+ * Phone of Panzerschlacht (laid out like Besiedeln's: the others' faces on top, the timer, the
+ * map, the controls; the emote bar stays below): the battlefield as a map to zoom into
+ * (ZoomView), angle and power as bars to drag along (or ◀ ▶ / − +), the weapons, two buttons to
+ * drive and FIRE. One after another: the controls wake up when it is my shot.
  */
 export function mount(root: HTMLElement, api: Api) {
   return screenRouter<View, Api, TanksPlayerEvent>(
@@ -51,18 +53,26 @@ export function mount(root: HTMLElement, api: Api) {
   );
 }
 
-function Intro({ api }: Props<'intro'>) {
+function Intro({ data: d, api }: Props<'intro'>) {
   const { t } = api;
-  return <PlayerIntro game="tanks" rules={[1, 2, 3].map((n) => t(`tanks.intro.rule${n}`))} />;
+  const turns = d.mode === 'turns';
+  const rules = [
+    t(turns ? 'tanks.intro.rule1Turns' : 'tanks.intro.rule1'),
+    t(turns ? 'tanks.intro.rule2Turns' : 'tanks.intro.rule2'),
+    t('tanks.intro.rule3'),
+  ];
+  return <PlayerIntro game="tanks" rules={rules} />;
 }
 
 /** A button that repeats while it is held (first after 350 ms, then every 60 ms). */
 function HoldBtn({
   label,
+  title,
   disabled,
   fn,
 }: {
   label: ComponentChildren;
+  title: string;
   disabled: boolean;
   fn: () => void;
 }) {
@@ -81,6 +91,8 @@ function HoldBtn({
   return (
     <button
       class="tk-hold"
+      title={title}
+      aria-label={title}
       disabled={disabled}
       onPointerDown={(e) => {
         e.preventDefault();
@@ -102,12 +114,108 @@ function HoldBtn({
   );
 }
 
+/**
+ * A bar with an icon and the value in the middle (no words: the same in every language). `fill`
+ * (0 … 1) fills it from the left, `thumb` (0 … 1) marks a spot; with `onSet` a finger dragged
+ * along it sets the value (0 … 1 from left to right).
+ */
+function Bar({
+  icon,
+  value,
+  title,
+  cls,
+  fill,
+  thumb,
+  disabled = false,
+  onSet,
+  onEnd,
+}: {
+  icon: string;
+  value: ComponentChildren;
+  title: string;
+  cls: string;
+  fill?: number;
+  thumb?: number;
+  disabled?: boolean;
+  onSet?: (f: number) => void;
+  onEnd?: () => void;
+}) {
+  const el = useRef<HTMLDivElement>(null);
+  const drag = useRef(false);
+  const at = (e: PointerEvent) => {
+    const r = el.current!.getBoundingClientRect();
+    onSet?.(Math.max(0, Math.min(1, (e.clientX - r.left) / r.width)));
+  };
+  const end = () => {
+    if (!drag.current) return;
+    drag.current = false;
+    onEnd?.();
+  };
+  return (
+    <div
+      ref={el}
+      class={`tk-bar ${cls}${onSet ? ' touch' : ''}${disabled ? ' off' : ''}`}
+      role={onSet ? 'slider' : 'meter'}
+      aria-label={title}
+      title={title}
+      onPointerDown={(e) => {
+        if (!onSet || disabled) return;
+        e.preventDefault();
+        drag.current = true;
+        el.current!.setPointerCapture(e.pointerId);
+        at(e);
+      }}
+      onPointerMove={(e) => drag.current && at(e)}
+      onPointerUp={end}
+      onPointerCancel={end}
+    >
+      {fill !== undefined && <div class="tk-bar-fill" style={{ width: `${fill * 100}%` }} />}
+      {thumb !== undefined && <div class="tk-bar-thumb" style={{ left: `${thumb * 100}%` }} />}
+      <span class="tk-bar-label">
+        <Emoji e={icon} size={22} />
+        <span class="tk-val">{value}</span>
+      </span>
+    </div>
+  );
+}
+
+/** A little tank with a thick arrow: drive (not a slider's − / +). */
+function DriveIcon({ dir }: { dir: number }) {
+  return (
+    <svg
+      class="tk-drive-icon"
+      viewBox="0 0 26 14"
+      width="39"
+      height="21"
+      shape-rendering="crispEdges"
+      aria-hidden="true"
+      style={dir < 0 ? { transform: 'scaleX(-1)' } : undefined}
+    >
+      <g fill="currentColor">
+        {/* the tank (facing the way it drives) */}
+        <rect x="1" y="10" width="13" height="3" opacity="0.6" />
+        <rect x="2" y="6" width="11" height="4" />
+        <rect x="4" y="3" width="4" height="3" />
+        <rect x="9" y="5" width="5" height="1" />
+        {/* the arrow */}
+        <rect x="16" y="6" width="5" height="3" />
+        <rect x="20" y="3" width="1" height="9" />
+        <rect x="21" y="4" width="1" height="7" />
+        <rect x="22" y="5" width="1" height="5" />
+        <rect x="23" y="6" width="1" height="3" />
+        <rect x="24" y="7" width="1" height="1" />
+      </g>
+    </svg>
+  );
+}
+
 /** What I am aiming – kept on the phone while I fiddle, taken from the server at a new turn. */
 interface Aim {
   angle: number;
   power: number;
   weapon: WeaponId;
-  turn: number;
+  /** the turn (and, one after another, the shot) it belongs to */
+  turn: string;
   fuelStart: number;
   driven: number;
   driveDir: number;
@@ -122,24 +230,22 @@ function Play({ data: x, api }: Props<'play'>) {
   const cur = useRef(x);
   cur.current = x;
   const me = () => cur.current.tanks.find((tk) => tk.pid === cur.current.me);
+  const myGo = () => !cur.current.active || cur.current.active === cur.current.me;
 
-  // ---- the state of my pad: new turn → from the server
+  // ---- the state of my pad: new turn (or my next shot) → from the server
   const aim = useRef<Aim | null>(null);
   const seen = useRef<V<'play'> | null>(null);
   /** fired, until the server confirms (the next view) */
   const firing = useRef(false);
-  /** the hint on the map is gone once it was dragged on (until the next view) */
-  const dragged = useRef(false);
   if (seen.current !== x) {
     seen.current = x;
     firing.current = false;
-    dragged.current = false;
     const mine = x.tanks.find((tk) => tk.pid === x.me);
     const a: Aim = (aim.current ??= {
       angle: mine?.angle ?? 45,
       power: mine?.power ?? 60,
       weapon: mine?.weapon ?? 'shell',
-      turn: -1,
+      turn: '',
       fuelStart: x.fuel,
       driven: 0,
       driveDir: 0,
@@ -150,8 +256,9 @@ function Play({ data: x, api }: Props<'play'>) {
       a.surfStr = x.surf;
       a.surf = decodeSurf(x.surf);
     }
-    if (x.turn !== a.turn) {
-      a.turn = x.turn;
+    const turn = `${x.turn}|${x.active ?? ''}`;
+    if (turn !== a.turn) {
+      a.turn = turn;
       if (mine) {
         a.angle = mine.angle;
         a.power = mine.power;
@@ -165,7 +272,7 @@ function Play({ data: x, api }: Props<'play'>) {
   }
   const a = aim.current!;
   const fuelLeft = () => Math.max(0, a.fuelStart - a.driven);
-  const canAct = () => cur.current.phase === 'aim' && !!me()?.alive && !me()?.ready;
+  const canAct = () => cur.current.phase === 'aim' && !!me()?.alive && !me()?.ready && myGo();
 
   // ---- sending
   const aimTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -211,7 +318,8 @@ function Play({ data: x, api }: Props<'play'>) {
   };
 
   const pad = useRef<HTMLDivElement>(null);
-  const map = useRef<HTMLCanvasElement>(null);
+  const mapBox = useRef<HTMLDivElement>(null);
+  const map = useRef<HTMLCanvasElement | null>(null);
   useEffect(() => {
     const release = padSession(pad.current!, { landscape: false });
     return () => {
@@ -221,107 +329,112 @@ function Play({ data: x, api }: Props<'play'>) {
     };
   }, []);
 
-  // ---- the map (after every render)
+  // ---- the map: pinch / wheel / + − ⟲ to zoom, drag to look around (the shared ZoomView)
   useLayoutEffect(() => {
-    const c = map.current!;
+    const c = document.createElement('canvas');
+    c.className = 'tk-map';
+    c.width = W;
+    c.height = H;
+    map.current = c;
+    const zoom = new ZoomView(c, { cls: 'tk-zoom' });
+    mapBox.current!.prepend(zoom.wrap);
+    return () => zoom.wrap.remove();
+  }, []);
+  // everybody's face over their tank (loads once per player)
+  const faces = useRef(new Map<string, HTMLCanvasElement>()).current;
+  const faceOf = (pid: string) => {
+    let f = faces.get(pid);
+    if (!f) faces.set(pid, (f = api.faceEl(api.player(pid), 24, '', 'idle', { react: false })));
+    return f;
+  };
+
+  // ---- drawing the map (after every render)
+  useLayoutEffect(() => {
+    const c = map.current;
+    if (!c) return;
     const mc = c.getContext('2d')!;
     const pal = PALETTES[x.theme] ?? PALETTES.meadow;
-    const s = 0.5;
     mc.imageSmoothingEnabled = false;
     // a dark sky on every theme, so the ground always stands out
     mc.fillStyle = '#0d0820';
-    mc.fillRect(0, 0, c.width, c.height);
+    mc.fillRect(0, 0, W, H);
     mc.fillStyle = '#1a1033';
-    mc.fillRect(0, c.height * 0.4, c.width, c.height * 0.6);
+    mc.fillRect(0, H * 0.4, W, H * 0.6);
     const surf = a.surf;
-    for (let px = 0; px < W; px += 2) {
-      const y = Math.min(surf[px], surf[px + 1] ?? surf[px]);
+    for (let px = 0; px < W; px++) {
       mc.fillStyle = pal.top;
-      mc.fillRect(px * s, Math.floor(y * s), 1, 1);
+      mc.fillRect(px, surf[px], 1, 2);
       mc.fillStyle = pal.body;
-      mc.fillRect(px * s, Math.floor(y * s) + 1, 1, c.height);
+      mc.fillRect(px, surf[px] + 2, 1, H);
     }
     for (const cr of x.crates) {
+      mc.fillStyle = '#140c1c';
+      mc.fillRect(cr.x - 5, cr.y - 9, 11, 10);
       mc.fillStyle = '#c8965a';
-      mc.fillRect(cr.x * s - 2, cr.y * s - 4, 4, 4);
+      mc.fillRect(cr.x - 4, cr.y - 8, 9, 8);
     }
     const mine = me();
-    // the aiming guide (no wind, only the first part of the flight)
-    if (mine?.alive && x.phase === 'aim') {
+    // the aiming guide (no wind, only the first part of the flight): a line that fades out
+    if (mine?.alive && x.phase === 'aim' && myGo()) {
       const { pts } = trajectory(mine.x, mine.y, a.angle, a.power, 0, null);
-      const n = Math.max(4, Math.floor(pts.length * GUIDE));
-      mc.fillStyle = '#ffffff';
-      for (let i = 1; i < Math.min(n, pts.length); i += 2) {
-        mc.globalAlpha = 1 - i / n;
-        mc.fillRect(Math.round(pts[i][0] * s), Math.round(pts[i][1] * s), 2, 2);
+      const n = Math.min(pts.length, Math.max(4, Math.floor(pts.length * GUIDE)));
+      mc.strokeStyle = '#ffffff';
+      mc.lineWidth = 3;
+      mc.lineCap = 'round';
+      for (let i = 1; i < n; i++) {
+        mc.globalAlpha = Math.max(0, 1 - i / n);
+        mc.beginPath();
+        mc.moveTo(pts[i - 1][0], pts[i - 1][1]);
+        mc.lineTo(pts[i][0], pts[i][1]);
+        mc.stroke();
       }
       mc.globalAlpha = 1;
     }
     for (const tk of x.tanks) {
       const p = api.player(tk.pid);
-      const tx = tk.x * s,
-        ty = tk.y * s;
       const isMe = tk.pid === x.me;
+      const angle = isMe ? a.angle : tk.angle;
+      const side = gunSide(angle);
+      const tx = Math.round(tk.x),
+        ty = Math.round(tk.y);
       if (tk.alive) {
-        const ang = ((isMe ? a.angle : tk.angle) * Math.PI) / 180;
-        mc.strokeStyle = '#140c1c';
-        mc.lineWidth = 2;
+        const ang = (angle * Math.PI) / 180;
+        const [px, py] = pivot(tx, ty, side);
+        mc.strokeStyle = '#c9bfe8';
+        mc.lineWidth = 3;
+        mc.lineCap = 'butt';
         mc.beginPath();
-        mc.moveTo(tx, ty - PIVOT_Y * s);
-        mc.lineTo(tx + Math.cos(ang) * 6, ty - PIVOT_Y * s - Math.sin(ang) * 6);
+        mc.moveTo(px, py);
+        mc.lineTo(px + Math.cos(ang) * BARREL, py - Math.sin(ang) * BARREL);
         mc.stroke();
       }
       mc.fillStyle = '#140c1c';
-      mc.fillRect(tx - 5, ty - 5, 10, 6);
+      mc.fillRect(tx - 14, ty - 13, 28, 14);
       mc.fillStyle = tk.alive ? p.color || '#ff4f9a' : '#4a4858';
-      mc.fillRect(tx - 4, ty - 4, 8, 4);
-      if (isMe && tk.alive) {
-        mc.strokeStyle = '#ffffff';
-        mc.lineWidth = 1;
-        mc.strokeRect(tx - 7.5, ty - 7.5, 15, 10);
-        // a little arrow above
-        mc.fillStyle = '#ffffff';
-        mc.fillRect(tx - 2, ty - 14, 5, 1);
-        mc.fillRect(tx - 1, ty - 13, 3, 1);
-        mc.fillRect(tx, ty - 12, 1, 1);
+      mc.fillRect(tx - 12, ty - 12, 24, 7);
+      mc.fillStyle = '#2a2838';
+      mc.fillRect(tx - 13, ty - 4, 26, 4);
+      if (!tk.alive) continue;
+      // the player in it: their face
+      const fx = tx - side * 3 - 9;
+      mc.fillStyle = '#140c1c';
+      mc.fillRect(fx - 1, ty - 32, 20, 20);
+      try {
+        mc.drawImage(faceOf(tk.pid), fx, ty - 31, 18, 18);
+      } catch {
+        /* not loaded yet */
+      }
+      const active = x.active === tk.pid;
+      if (isMe || active) {
+        // a box around it, an arrow above (mine: white, whose shot it is: yellow)
+        mc.strokeStyle = isMe ? '#ffffff' : '#ffd23f';
+        mc.lineWidth = 2;
+        mc.strokeRect(tx - 17, ty - 36, 34, 38);
+        mc.fillStyle = mc.strokeStyle;
+        for (let i = 0; i < 4; i++) mc.fillRect(tx - 4 + i, ty - 46 + i, 9 - i * 2, 1);
       }
     }
   });
-
-  // ---- aiming on the map: direction from the tank = angle, distance = power
-  const dragging = useRef(false);
-  const aimFrom = (e: PointerEvent) => {
-    const mine = me();
-    if (!mine || !canAct()) return;
-    const r = map.current!.getBoundingClientRect();
-    const fx = ((e.clientX - r.left) / r.width) * W;
-    const fy = ((e.clientY - r.top) / r.height) * H;
-    const dx = fx - mine.x,
-      dy = mine.y - PIVOT_Y - fy;
-    let ang = (Math.atan2(dy, dx) * 180) / Math.PI;
-    if (dy < 0) ang = dx >= 0 ? 0 : 180;
-    const p = (Math.hypot(dx, Math.max(0, dy)) / (W * DRAG_FULL)) * 100;
-    setAim(ang, p);
-  };
-  const endDrag = () => {
-    if (!dragging.current) return;
-    dragging.current = false;
-    flushAim();
-  };
-
-  // ---- the clock
-  const clock = useSignal('');
-  const hot = useSignal(false);
-  useLayoutEffect(() => {
-    const step = () => {
-      const c = cur.current;
-      const left = Math.max(0, c.endsAt - api.serverNow());
-      clock.value = c.phase === 'aim' ? `⏱ ${Math.ceil(left / 1000)}` : '⏱ –';
-      hot.value = c.phase === 'aim' && left < 5000;
-    };
-    const loop = setInterval(step, 200);
-    return () => clearInterval(loop);
-  }, []);
 
   // ---- keyboard (computers)
   const keys = (e: KeyboardEvent) => {
@@ -392,6 +505,8 @@ function Play({ data: x, api }: Props<'play'>) {
             ? t('tanks.player.destroyedBy', { name: api.player(e.by).name })
             : t('tanks.player.destroyed'),
       );
+    // one after another: the others' shots only matter when they hit me
+    if (!lines.length && c.active && c.active !== c.me) return;
     if (!lines.length) lines.push(t('tanks.player.miss'));
     if (e.died) vibrate([220, 80, 220]);
     else if (e.kills.length) vibrate([40, 40, 40, 40, 120]);
@@ -410,6 +525,15 @@ function Play({ data: x, api }: Props<'play'>) {
   const act = canAct();
   const hp = mine ? Math.max(0, mine.hp) : 0;
   const noFuel = fuelLeft() <= 0;
+  // 📳 my shot: buzz now (one after another) and shortly before the time is up
+  const owes = x.phase === 'aim' && alive && !ready && myGo();
+  useEffect(() => {
+    api.attention(
+      owes
+        ? { key: `${x.key}:${x.turn}:${x.active ?? ''}`, endsAt: x.endsAt, turn: !!x.active }
+        : null,
+    );
+  }, [owes, x.key, x.turn, x.active, x.endsAt]);
   let msg = '';
   let msgCls = '';
   if (x.phase === 'over') {
@@ -418,9 +542,17 @@ function Play({ data: x, api }: Props<'play'>) {
     msgCls = won ? 'won' : '';
   } else if (!alive) msg = t('tanks.player.destroyed');
   else if (x.phase === 'fire') msg = t('tanks.player.watchTv');
-  const driveBtn = (dir: number, label: string) => (
+  else if (x.active && x.active !== x.me)
+    msg = t('tanks.player.waitFor', { name: api.player(x.active).name });
+  else if (x.active === x.me && !ready) {
+    msg = t('tanks.player.yourTurn');
+    msgCls = 'mine';
+  }
+  const driveBtn = (dir: number) => (
     <button
       class={a.driveDir === dir ? 'tk-drive on' : 'tk-drive'}
+      title={t('tanks.player.drive')}
+      aria-label={`${t('tanks.player.drive')} ${dir < 0 ? '←' : '→'}`}
       disabled={!act || noFuel}
       onPointerDown={(e) => {
         e.preventDefault();
@@ -432,22 +564,19 @@ function Play({ data: x, api }: Props<'play'>) {
       onPointerLeave={() => a.driveDir === dir && drive(0)}
       onContextMenu={(e) => e.preventDefault()}
     >
-      {label}
+      <DriveIcon dir={dir} />
     </button>
   );
   const done = ready && x.phase === 'aim';
+  // the angle bar: the barrel points left at the left end, right at the right end
+  const angleText =
+    a.angle === 90 ? '90°' : a.angle > 90 ? `◀ ${180 - a.angle}°` : `${a.angle}° ▶`;
+  const others = x.tanks.filter((tk) => tk.pid !== x.me);
   return (
-    <div class={act ? 'tk-pad' : 'tk-pad locked'} ref={pad}>
-      <div class="tk-phud">
-        <span class="chip tk-pturn">
-          {t('tanks.player.turn', { n: x.turn, total: x.maxTurns })}
-        </span>
-        <span class={hot.value ? 'chip tk-pclock hot' : 'chip tk-pclock'}>{clock}</span>
-        <span class="tk-pwind">
-          <Wind api={api} wind={x.wind} />
-        </span>
-        <span class="chip tk-php" style={{ '--tc': x.team?.color || 'transparent' }}>
-          <span>❤</span>
+    <div class={act ? 'g-col tk-pad' : 'g-col tk-pad locked'} ref={pad}>
+      <div class="tk-head">
+        <span class="tk-me" style={{ '--tc': x.team?.color || 'transparent' }}>
+          <Face p={api.player(x.me)} size={26} />
           <span class="tk-php-bar">
             <span
               class={`tk-php-fill ${hp > 50 ? 'ok' : hp > 25 ? 'mid' : 'low'}`}
@@ -456,48 +585,81 @@ function Play({ data: x, api }: Props<'play'>) {
           </span>
           <b>{String(hp)}</b>
         </span>
+        <div class="tk-others">
+          {others.map((tk) => (
+            <span
+              class={`tk-other${x.active === tk.pid ? ' turn' : ''}${tk.alive ? '' : ' dead'}`}
+              style={{ '--c': api.player(tk.pid).color || '#ff4f9a' }}
+            >
+              <Face p={api.player(tk.pid)} size={20} />
+              <span
+                class="tk-other-hp"
+                style={{ width: `${(Math.max(0, tk.hp) / MAX_HP) * 100}%` }}
+              />
+            </span>
+          ))}
+        </div>
+        <span class="tk-pwind">
+          <Wind api={api} wind={x.wind} />
+        </span>
+        <span class="chip tk-pturn">
+          {t('tanks.player.turn', { n: x.turn, total: x.maxTurns })}
+        </span>
       </div>
+      <TimerBar endsAt={x.phase === 'aim' ? x.endsAt : null} />
       <div class="tk-pmain">
-        <div class="tk-mapbox">
-          <canvas
-            class="tk-map"
-            width={W / 2}
-            height={H / 2}
-            ref={map}
-            onPointerDown={(e) => {
-              if (!canAct()) return;
-              dragging.current = true;
-              map.current!.setPointerCapture(e.pointerId);
-              aimFrom(e);
-              dragged.current = true;
-              redraw();
-            }}
-            onPointerMove={(e) => dragging.current && aimFrom(e)}
-            onPointerUp={endDrag}
-            onPointerCancel={endDrag}
-          />
-          <div class={!act || dragged.current ? 'tk-hint hidden' : 'tk-hint'}>
-            {t('tanks.player.hint')}
-          </div>
+        <div class="tk-mapbox" ref={mapBox}>
+          <div class={`tk-status${msg ? '' : ' hidden'}${msgCls ? ` ${msgCls}` : ''}`}>{msg}</div>
         </div>
         <div class="tk-controls">
+          {/* the barrel turns left (angle up) or right (angle down) */}
           <div class="tk-row">
-            <span class="tk-lbl">{t('tanks.player.angle')}</span>
-            {/* the barrel turns left (angle up) or right (angle down) */}
-            <HoldBtn label="◀" disabled={!act} fn={() => changeAngle(1)} />
-            <span class="tk-val">
-              {a.angle === 90 ? '90°' : a.angle > 90 ? `◀ ${180 - a.angle}°` : `${a.angle}° ▶`}
-            </span>
-            <HoldBtn label="▶" disabled={!act} fn={() => changeAngle(-1)} />
+            <HoldBtn
+              label="◀"
+              title={t('tanks.player.angle')}
+              disabled={!act}
+              fn={() => changeAngle(1)}
+            />
+            <Bar
+              icon="📐"
+              cls="tk-angle"
+              title={t('tanks.player.angle')}
+              value={angleText}
+              thumb={1 - a.angle / 180}
+              disabled={!act}
+              onSet={(f) => setAim(Math.round(180 - f * 180), a.power)}
+              onEnd={flushAim}
+            />
+            <HoldBtn
+              label="▶"
+              title={t('tanks.player.angle')}
+              disabled={!act}
+              fn={() => changeAngle(-1)}
+            />
           </div>
           <div class="tk-row">
-            <span class="tk-lbl">{t('tanks.player.power')}</span>
-            <HoldBtn label="−" disabled={!act} fn={() => changePower(-1)} />
-            <div class="tk-power">
-              <div class="tk-power-fill" style={{ width: `${a.power}%` }} />
-              <span class="tk-val">{String(a.power)}</span>
-            </div>
-            <HoldBtn label="+" disabled={!act} fn={() => changePower(1)} />
+            <HoldBtn
+              label="−"
+              title={t('tanks.player.power')}
+              disabled={!act}
+              fn={() => changePower(-1)}
+            />
+            <Bar
+              icon="💪"
+              cls="tk-power"
+              title={t('tanks.player.power')}
+              value={String(a.power)}
+              fill={a.power / 100}
+              disabled={!act}
+              onSet={(f) => setAim(a.angle, Math.round(f * 100))}
+              onEnd={flushAim}
+            />
+            <HoldBtn
+              label="+"
+              title={t('tanks.player.power')}
+              disabled={!act}
+              fn={() => changePower(1)}
+            />
           </div>
           <div class="tk-weapons">
             {WEAPONS.filter((w) => w === 'shell' || x.ammo[w] !== 0 || a.weapon === w).map((w) => {
@@ -515,13 +677,17 @@ function Play({ data: x, api }: Props<'play'>) {
               );
             })}
           </div>
-          <div class="tk-row tk-drive-row">
-            {driveBtn(-1, '◀')}
-            <div class="tk-fuel">
-              <span class="tk-fuel-lbl">{`⛽ ${t('tanks.player.fuel')}`}</span>
-              <div class="tk-fuel-fill" style={{ width: `${(fuelLeft() / FUEL) * 100}%` }} />
-            </div>
-            {driveBtn(1, '▶')}
+          <div class="tk-row">
+            {driveBtn(-1)}
+            <Bar
+              icon="⛽"
+              cls="tk-fuel"
+              title={t('tanks.player.fuel')}
+              value={String(Math.round(fuelLeft()))}
+              fill={fuelLeft() / FUEL}
+              disabled={!act || noFuel}
+            />
+            {driveBtn(1)}
           </div>
           <button
             class={done ? 'btn tk-fire done' : 'btn tk-fire'}
@@ -532,7 +698,6 @@ function Play({ data: x, api }: Props<'play'>) {
           </button>
         </div>
       </div>
-      <div class={`tk-status${msg ? '' : ' hidden'}${msgCls ? ` ${msgCls}` : ''}`}>{msg}</div>
       <div class={toast ? `tk-toast${toast.on ? ' show' : ''} ${toast.cls}` : 'tk-toast'}>
         {toast?.lines.map((l) => (
           <div>{l}</div>

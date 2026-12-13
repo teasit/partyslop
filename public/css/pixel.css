@@ -681,6 +681,39 @@ img.emoji.inline {
   background: var(--panel3);
 }
 
+/* --------------------------------------------- zoom (client/js/common/zoom.ts) */
+.zoomwrap {
+  position: relative;
+  overflow: hidden;
+  touch-action: none;
+}
+.zoomwrap.zoomed > :first-child {
+  /* its own layer only while zoomed in (moved around with a transform) */
+  will-change: transform;
+}
+.zoom-ctl {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.zoom-btn {
+  width: 34px;
+  height: 34px;
+  font-family: var(--title);
+  font-size: 0.8rem;
+  color: var(--text);
+  background: rgba(46, 33, 87, 0.85);
+  border: none;
+  box-shadow: 0 0 0 2px var(--line);
+  cursor: pointer;
+}
+.zoom-btn:active {
+  background: #4a3a80;
+}
+
 /* --------------------------------------------- bust (client/js/common/bust.ts) */
 /* the avatar cut off above the hips (its canvas is clipped at the waist, see bust.ts): the box is
    the size of the bust, a jump or a sign may go above it */

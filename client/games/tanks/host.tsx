@@ -52,9 +52,10 @@ export function mount(root: HTMLElement, api: Api) {
 
 function Intro({ data: d, api }: Props<'intro'>) {
   const { t } = api;
+  const turns = d.mode === 'turns';
   const rules: ComponentChildren[] = [
-    t('tanks.intro.rule1'),
-    t('tanks.intro.rule2'),
+    t(turns ? 'tanks.intro.rule1Turns' : 'tanks.intro.rule1'),
+    t(turns ? 'tanks.intro.rule2Turns' : 'tanks.intro.rule2'),
     t('tanks.intro.rule3'),
     t('tanks.intro.rule4'),
   ];
@@ -74,6 +75,7 @@ function Intro({ data: d, api }: Props<'intro'>) {
     );
   if (d.crates) rules.push(t('tanks.intro.rule5'));
   const info = [t('tanks.intro.mode', { rounds: d.rounds })];
+  if (turns) info.push(t('tanks.intro.turns'));
   if (d.wind === 'off') info.push(t('tanks.intro.windOff'));
   if (d.wind === 'storm') info.push(t('tanks.intro.storm'));
   return (
@@ -268,6 +270,7 @@ function Play({ data: x, api }: Props<'play'>) {
       tanks: first.tanks,
       looks,
       crates: first.crates,
+      wind: first.wind,
       now: () => api.serverNow(),
       events: {
         onVolley: (e, late) => volleyFn.current(e, late),
@@ -285,6 +288,7 @@ function Play({ data: x, api }: Props<'play'>) {
         el.style.left = `${rx * 100}%`;
         el.style.top = `${ry * 100}%`;
         el.classList.toggle('dead', !s.alive);
+        el.classList.toggle('active', f.active === s.look.pid);
       }
       raf = requestAnimationFrame(moveNames);
     };
@@ -299,10 +303,13 @@ function Play({ data: x, api }: Props<'play'>) {
     x.teams.find((tm) => tm.members.includes(pid));
 
   // a new view: the field follows (a volley starts, a turn begins, the round is over)
-  const last = useRef({ phase: '', turn: 0, surf: x.surf });
+  const last = useRef({ phase: '', turn: 0, surf: x.surf, active: null as string | null });
   useLayoutEffect(() => {
     const f = field.current!;
-    const { phase: prevPhase, turn: lastTurn } = last.current;
+    const { phase: prevPhase, turn: lastTurn, active: lastActive } = last.current;
+    // turns mode: whose shot it is (they think about it, their name lights up)
+    f.setActive(x.active);
+    f.setWind(x.wind);
     if (x.surf !== last.current.surf) {
       last.current.surf = x.surf;
       f.setSurf(x.surf);
@@ -323,13 +330,18 @@ function Play({ data: x, api }: Props<'play'>) {
     } else {
       f.volley = null;
       // a turn begins: positions and health from the server (the volley is over)
-      f.setTanks(x.tanks, prevPhase !== 'aim' || x.turn !== lastTurn);
+      const fresh = prevPhase !== 'aim' || x.turn !== lastTurn || x.active !== lastActive;
+      f.setTanks(x.tanks, fresh);
       f.setCrates(x.crates);
-      if (x.phase === 'aim' && (prevPhase !== 'aim' || x.turn !== lastTurn)) {
+      if (x.phase === 'aim' && fresh) {
         audio.ding();
         audio.setIntensity(0.25 + 0.5 * (x.turn / x.maxTurns));
         shout(
-          x.turn === x.maxTurns ? t('tanks.board.lastTurn') : t('tanks.board.aim'),
+          x.active
+            ? t('tanks.board.turnOf', { name: api.player(x.active).name })
+            : x.turn === x.maxTurns
+              ? t('tanks.board.lastTurn')
+              : t('tanks.board.aim'),
           'aim',
           1400,
         );
@@ -339,6 +351,7 @@ function Play({ data: x, api }: Props<'play'>) {
     if (x.phase === 'over' && prevPhase !== 'over') audio.fanfare();
     last.current.phase = x.phase;
     last.current.turn = x.turn;
+    last.current.active = x.active;
     redraw();
   }, [x]);
 

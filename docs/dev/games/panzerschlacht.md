@@ -4,7 +4,8 @@ Game id `tanks` · [Player docs](../../games/panzerschlacht.md) · general modul
 [Writing a game](../../../server/games/README.md)
 
 Artillery in the spirit of the turn-based tank genre, with **simultaneous turns**: everybody aims at
-the same time on the phone, then every shot flies at once. The name, art, weapons and rules are our
+the same time on the phone, then every shot flies at once – or, with the setting `mode: 'turns'`,
+one tank after the other. The name, art, weapons and rules are our
 own. 2–8 players, `beta: true`, `teams: { min: 2, max: 4, minPerTeam: 1, optional: true }`,
 pausable (only the aiming and the replay are timed, both with `…At` timestamps).
 
@@ -16,10 +17,10 @@ pausable (only the aiming and the replay are timed, both with `…At` timestamps
 | [`server/games/tanks/sim.ts`](../../../server/games/tanks/sim.ts) | `simulate()`: one volley – all projectiles at 60 steps per second, explosions, damage, kills, crates. Plain state in, `Volley` + `BoomInfo[]` out; no timers, no I/O |
 | [`server/games/tanks/index.ts`](../../../server/games/tanks/index.ts) | `Tanks`: rounds, turns (aim → fire → next), driving, wind, crates, scoring, achievements, views |
 | [`server/games/tanks/bot.ts`](../../../server/games/tanks/bot.ts) | `botAim()`: nearest enemy, a grid search over angle × power with the real flight, then human-like error (used by [`botbrain.ts`](../../../server/botbrain.ts)) |
-| [`client/games/tanks/scene.ts`](../../../client/games/tanks/scene.ts) | `Battlefield`: the TV canvas (Canvas 2D, 640 × 360, scaled up pixelated) – themes, ground, tanks, crates, the volley replay, particles, shake |
+| [`client/games/tanks/scene.ts`](../../../client/games/tanks/scene.ts) | `Battlefield`: the TV canvas (Canvas 2D, a 640 × 360 field painted 3× as big, scaled up pixelated) – the animated sky (`Sky2D`), ground, tanks with their players (`BustSprite`), crates, the volley replay, particles, shake |
 | [`client/games/tanks/host.ts`](../../../client/games/tanks/host.ts) | TV: intro, the battle (wind, clock, roster, names, labels, banners, sounds), the break |
-| [`client/games/tanks/player.ts`](../../../client/games/tanks/player.ts) | phone: mini map with drag-to-aim and the guide, ◀ ▶ − + (hold to repeat), weapons, driving, FEUER!, result toasts, keyboard |
-| [`client/games/tanks/fixtures.ts`](../../../client/games/tanks/fixtures.ts) | TV preview: intro, aiming (4 / 8 tanks), a volley in the air, teams, the winner banner, the break |
+| [`client/games/tanks/player.ts`](../../../client/games/tanks/player.ts) | phone: the others' faces, the timer, a zoomable map (`ZoomView`) with the guide, angle / power bars to drag along plus ◀ ▶ − + (hold to repeat), weapons, driving, FEUER!, result toasts, keyboard |
+| [`client/games/tanks/fixtures.ts`](../../../client/games/tanks/fixtures.ts) | TV and phone previews: intro (both modes), aiming (4 / 8 tanks), one after another, a volley in the air, teams, the winner banner, the break |
 
 ## The world
 
@@ -60,6 +61,11 @@ fireAt + dur + 1.6 s ── { e: 'result' } to every phone, then: round over? �
   by up to ±3 per turn; it accelerates every projectile sideways by `WIND_ACC` × wind.
 - **Crates** drop every other turn (at most two at a time) where no tank stands. An explosion near
   one opens it for the shooter: a random enabled special, or a repair (+30).
+- **One after another** (`mode: 'turns'`): a turn is a queue of the living tanks in the line-up's
+  order. `active` (in every play view) is the one whose shot it is: only it may aim, drive and
+  fire (`onPlayer` ignores the others), it gets the full `aimTime`, and only its shot is in the
+  volley; then `afterVolley` takes the next from the queue (offline tanks are skipped). When the
+  queue is empty the turn is over (wind drift, crates, `maxTurns` as above).
 
 ## The volley (`simulate`)
 
@@ -87,11 +93,15 @@ score in the TV roster is the total plus this round so far.
 
 ## TV
 
-`Battlefield` draws into one 640 × 360 canvas, scaled up with `image-rendering: pixelated`: a banded
-sky with sun/moon, clouds or stars, far hills, the ground as an `ImageData` (top layer, dithered
-earth bands, specks; repainted after every crater), tanks from `fillRect`s in the player colour with
-the barrel at its angle and the player's face (`faceEl`) with a health bar floating above, crates on
-parachutes, shots with trails, explosions as pixel disks and rings, debris and a screen shake. The
+`Battlefield` draws the 640 × 360 field into a canvas three times as big (so the avatars keep every
+art pixel), scaled up with `image-rendering: pixelated`: the animated sky (`Sky2D` from
+`/js/common/sky.js`: banded gradient, sun/moon, twinkling stars, clouds drifting with the turn's
+wind, birds now and then), far hills, the ground as an `ImageData` (top layer, dithered earth
+bands, specks; repainted after every crater), tanks from `fillRect`s in the player colour – the
+gun on the front (the side the barrel points to, `gunSide`), the player sitting in an open hull
+behind it (`BustSprite`: front while standing, a profile while driving, moods: thinking when it's
+their shot, surprised when hit, laughing after a kill, sad at ≤ 25, cheering when the round is
+won) and a health bar above, crates on parachutes, shots with trails, explosions as pixel disks and rings, debris and a screen shake. The
 replay runs on the server clock (`serverNow() − fireAt`); events that are more than 1.2 s old (a
 reconnected TV) are applied without effects. Names, damage numbers, ✔, emotes and the banners are
 DOM over the canvas.
@@ -102,9 +112,13 @@ The TV previews: `/preview.html?game=tanks`, screenshots with `scripts/shoot.sh 
 
 ## Phone
 
-A portrait pad (landscape: map left, controls right). The **map** is the battlefield at half size;
-dragging on it sets angle and power from the own tank (direction / distance, full power at 42 % of
-the width). The **guide** is the first 40 % of a windless flight. The phone keeps its own angle and
+A portrait pad in the page, laid out like Besiedeln's (landscape: map left, controls right; the
+emote bar stays below): the own face and armour, the others' faces (whose shot it is glows), the
+wind, the `TimerBar`. The **map** is the battlefield (everybody's face over their tank), zoomable
+with the shared `ZoomView` (pinch, wheel, + − ⟲). **Angle**, **power** and **fuel** are bars of the
+same size with an icon and the value in the middle; dragging along the angle / power bar sets it
+(the angle bar's left end points the barrel left). The **guide** is the first 40 % of a windless
+flight, a line that fades out. The phone keeps its own angle and
 power while the player fiddles (sends at most every 80 ms), and takes the server's at a new turn.
 Fuel is counted on the phone from the own tank's movement in the aim rows. After a volley a toast
 says what happened (kills, damage dealt / taken, gifts) and the phone buzzes.
@@ -115,7 +129,7 @@ says what happened (kills, damage dealt / taken, gifts) and the phone buzzes.
 `trajectory()` (gravity, wind, the ground), refines ±3 around the best, then adds error: full at the
 first shot at a target, less with every further shot at the same one (30 % per shot, at least 15 %),
 like a player correcting. 40 % of the time a special (never the dirt). `botbrain.ts` aims once per
-turn after a moment and locks in.
+turn (one after another: when its shot comes) after a moment and locks in.
 
 ## AI moderator
 
@@ -128,8 +142,8 @@ turn after a moment and locks in.
 levelled start places, craters / bedrock / dirt, the parabola and the wind, direct hits and kill
 credit, own goals, shots landing in order, every special weapon, tanks sliding into craters,
 crates, the bot hitting with and without wind and ignoring teammates; over the network: aim and
-drive on the TV, locking in, the volley, the result and the next turn; four bots playing a whole
-game to the podium.
+drive on the TV, locking in, the volley, the result and the next turn; one after another (only the
+active tank aims and fires, then the next one); four bots playing a whole game to the podium.
 
 ## Open questions
 
@@ -137,4 +151,5 @@ game to the podium.
   early because everybody locked in.
 - **Chromecast**: one 640 × 360 canvas with a full `ImageData` repaint per crater should be cheap,
   but measure a volley with the big bang and eight tanks.
-- **Readability of eight tanks** on small TVs: the faces float 12 px above each tank; check 720p.
+- **Readability of eight tanks** on small TVs: the players sit 24 px tall in their tanks; check
+  720p.

@@ -28,7 +28,7 @@ import { bodyAt, isClip, project } from '/shared/avatar/rig.js';
  *
  * Games that paint their own canvas use BustSprite (below): the same moods, drawn with
  * `draw(ctx, x, y)` every frame, turned towards the screen or sideways (`face('left')`), and cut
- * anywhere – HATCH_H shows the head and shoulders (a driver looking out of a tank, see tanks).
+ * anywhere (a player sitting in their tank, see tanks: the hull covers the cut at the waist).
  *
  * The bust is the normal avatar (avatarEl) cut off above the hips, so it keeps everything an
  * avatar does: gear and selfies, live repaints when the player changes their look, emote
@@ -59,8 +59,6 @@ export const moodPose = (m: Mood): Pose =>
 /** Height of the bust in avatar pixels (like AVATAR_W): down to just above the hips. */
 export const BUST_H = HEAD_Y + 35;
 export const BUST_W = AVATAR_W;
-/** … down to the shoulders: the head and the collar, for someone looking out of a hatch. */
-export const HATCH_H = HEAD_Y + 24;
 
 /**
  * A scale for a bust about `vh` (0…1) of the window height tall – whole CSS pixels per avatar pixel,
@@ -268,7 +266,7 @@ export interface BustSpriteOptions {
   mood?: Mood;
   /** the start facing (default: front) */
   facing?: Facing;
-  /** avatar pixels from the top of the avatar canvas to the cut (default BUST_H; HATCH_H) */
+  /** avatar pixels from the top of the avatar canvas to the cut (default BUST_H: the waist) */
   cut?: number;
   /** acts out emotes (default: on) */
   react?: boolean;
@@ -285,9 +283,9 @@ export interface BustSpriteOptions {
  * or right (the side view: a profile) or away. Emote reactions and look changes reach it like
  * they reach avatar elements.
  *
- *   const bust = new BustSprite(player, { cut: HATCH_H });
+ *   const bust = new BustSprite(player);
  *   bust.face(driving ? (dx < 0 ? 'left' : 'right') : 'front');
- *   bust.draw(ctx, x, hatchY);   // every frame: bottom centre of the cut at (x, hatchY)
+ *   bust.draw(ctx, x, seatY);    // every frame: bottom centre of the cut at (x, seatY)
  *   bust.flash('surprised');     // hit!
  *   bust.destroy();              // when it leaves the screen
  *

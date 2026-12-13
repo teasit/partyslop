@@ -268,14 +268,23 @@ game decides where the bust goes (e.g. above the row of the player whose turn it
 emote reactions and look changes. All moods side by side: the avatar lab
 (`/preview.html?lab`).
 
-Games that paint their own canvas (a game loop) use `new BustSprite(p, { cut: HATCH_H })` from
-the same module: the same `set` / `flash` moods, `face('front' | 'left' | 'right' | 'back')` to
-turn it (left / right: the profile of the side view), and `draw(ctx, x, y)` every frame with
-the bottom centre of the cut at (x, y). The cut is free: `BUST_H` (the waist) or `HATCH_H` (head
-and shoulders: someone looking out of a hatch, see `client/games/tanks/scene.ts`). One art
+Games that paint their own canvas (a game loop) use `new BustSprite(p)` from the same module:
+the same `set` / `flash` moods, `face('front' | 'left' | 'right' | 'back')` to turn it (left /
+right: the profile of the side view), and `draw(ctx, x, y)` every frame with the bottom centre
+of the cut at (x, y). The cut is the waist (`BUST_H`) or any `cut` height; draw something over
+it to seat the player in it (a tank's hull, see `client/games/tanks/scene.ts`). One art
 pixel is one canvas pixel, so draw it on a canvas big enough for that (tanks paints its field
 three times as big). Emote reactions and look changes reach it, too; `destroy()` it when it
 leaves the screen.
+
+**A sky for 2D scenes**: `new Sky2D({ w, h, colors, body: 'sun' | 'moon', stars, clouds })`
+(`/js/common/sky.js`) paints an animated pixel sky – banded gradient, sun or moon, twinkling
+stars, clouds in two layers drifting with `sky.wind`, birds now and then – with `draw(ctx, dt)`
+first thing every frame (see tanks).
+
+**Zoom on the phone**: `new ZoomView(canvas)` (`/js/common/zoom.js`) wraps a picture so it can be
+pinched, wheeled and dragged, with + − ⟲ buttons; append `zoom.wrap`, and `zoom.dragged` tells a
+tap from a pan (Besiedeln's island, the Panzerschlacht map).
 
 Styling: the shared pixel CSS (`.panel`, `.btn`, `.chip`, `.card`, pixel fonts) is always loaded.
 Game CSS lives in `public/games/<id>/` and is loaded with `useCss(…)` – and stays in the page

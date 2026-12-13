@@ -369,11 +369,11 @@ test(
   { skip },
   async () => {
     const { page, errors, close } = await open('/preview.html?lab');
-    await page.waitForSelector('.lab-hatches canvas.lab-hatch', { timeout: 10_000 });
+    await page.waitForSelector('.lab-sprites canvas.lab-sprite', { timeout: 10_000 });
     // wait until the game loop painted every facing
     await page.waitForFunction(
       () =>
-        [...document.querySelectorAll<HTMLCanvasElement>('.lab-hatches canvas')].every((c) =>
+        [...document.querySelectorAll<HTMLCanvasElement>('.lab-sprites canvas')].every((c) =>
           c
             .getContext('2d')!
             .getImageData(0, 0, c.width, c.height)
@@ -382,7 +382,7 @@ test(
       undefined,
       { timeout: 10_000 },
     );
-    const shots = await page.$$eval('.lab-hatches canvas', (els) =>
+    const shots = await page.$$eval('.lab-sprites canvas', (els) =>
       (els as HTMLCanvasElement[]).map((c) => {
         const d = c.getContext('2d')!.getImageData(0, 0, c.width, c.height);
         return {
@@ -398,9 +398,8 @@ test(
       shots.map((s) => s.facing),
       ['front', 'left', 'right', 'back'],
     );
-    // cut at the hatch (HATCH_H = 32 → 64 canvas px, the lab adds 12 above for the sign): shorter
-    // than the bust down to the waist (BUST_H = 43 → 86 canvas px)
-    assert.ok(shots.every((s) => s.h === 76 && s.px > 200));
+    // cut at the waist (BUST_H = 43 avatar px → 86 canvas px; the lab adds 12 above for the sign)
+    assert.ok(shots.every((s) => s.h === 98 && s.px > 200));
     const [front, left, right] = shots;
     assert.notEqual(left.data, front.data);
     assert.notEqual(right.data, front.data);

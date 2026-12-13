@@ -248,9 +248,9 @@ test('tanks: tanks slide into craters; an explosion opens a crate for the shoote
   const surf = flat();
   const a = tank('a', 100, surf),
     b = tank('b', 400, surf, { hp: 100 });
-  // a near miss next to b: b sinks into the crater
+  // the big bang next to b (its crater reaches under all of b's tracks): b sinks into it
   const { volley } = simulate(surf, [a, b], [], 0, [
-    { pid: 'a', w: 'shell', ...aimAt(surf, a, { ...b, x: b.x + 14 } as SimTank) },
+    { pid: 'a', w: 'nuke', ...aimAt(surf, a, { ...b, x: b.x + 30 } as SimTank) },
   ]);
   assert.ok(
     volley.events.some((e) => e.e === 'hit' && e.pid === 'b'),
@@ -387,6 +387,51 @@ describe('tanks over the network', () => {
     host.close();
     for (const p of phones) p.ws.close();
   });
+
+  test(
+    'tanks: one after another – only the active tank aims and fires alone',
+    {
+      timeout: 40_000,
+    },
+    async () => {
+      const { host, phones } = await setupTable(srv, ['Cleo', 'Dan']);
+      host.send({ t: 'start', gameId: 'tanks', settings: { ...SETTINGS, mode: 'turns' } });
+      const intro = await host.game('intro');
+      assert.equal(intro.mode, 'turns');
+      host.send({ t: 'next' });
+      const play = await host.game('play');
+      assert.equal(play.phase, 'aim');
+      // the first in the line-up shoots first
+      const first = play.tanks[0].pid;
+      assert.equal(play.active, first);
+      const a = phones.find((p) => p.pid === first)!;
+      const b = phones.find((p) => p.pid !== first)!;
+      const pv = await b.ws.game('play');
+      assert.equal(pv.active, first, 'the phones know whose shot it is');
+      // the other one can't lock in or aim
+      b.ws.send({ t: 'game', a: 'aim', angle: 33, power: 40 });
+      b.ws.send({ t: 'game', a: 'fire' });
+      await sleep(300);
+      a.ws.send({ t: 'game', a: 'fire' });
+      const fire = await host.game('play', (d: Msg) => d.phase === 'fire', 5000);
+      assert.deepEqual(
+        [...new Set(fire.volley.shots.map((s: Msg) => s.pid))],
+        [first],
+        'only the active tank fires',
+      );
+      assert.notEqual(fire.tanks[1].angle, 33, "the other one's aim was ignored");
+      // then the other one's shot – still turn 1
+      const next = await host.game('play', (d: Msg) => d.phase !== 'fire', 20_000);
+      if (next.phase === 'aim') {
+        assert.equal(next.active, b.pid);
+        assert.equal(next.turn, 1);
+      }
+      host.send({ t: 'abort' });
+      await sleep(200);
+      host.close();
+      for (const p of phones) p.ws.close();
+    },
+  );
 
   test('tanks: four bots play a whole game', { timeout: 120_000 }, async () => {
     const names = ['Bot0', 'Bot1', 'Bot2', 'Bot3'];

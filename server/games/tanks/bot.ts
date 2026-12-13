@@ -76,14 +76,17 @@ export function botAim({ me, surf, tanks, wind, ammo, error, r = Math.random }: 
 }
 
 /**
- * The bot player (GameDef.bot): once per turn it aims at the nearest enemy (botAim) – a bit off at
- * first, better with every shot at the same target – then locks in.
+ * The bot player (GameDef.bot): once per turn (turns mode: when its shot comes) it aims at the
+ * nearest enemy (botAim) – a bit off at first, better with every shot at the same target – then
+ * locks in.
  */
 export function tanksBot({ send, later }: BotKit): GameBot {
   const tk = { key: '', round: '', shots: new Map<string, number>() };
   return {
     view(d: TanksPlayerView) {
       if (d.screen !== 'play' || d.phase !== 'aim') return;
+      // turns mode: only when it is my shot
+      if (d.active && d.active !== d.me) return;
       const me = d.tanks.find((t) => t.pid === d.me);
       if (!me || !me.alive || me.ready) return;
       const key = `${d.key}|${d.turn}`;
