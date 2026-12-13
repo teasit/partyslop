@@ -110,7 +110,7 @@ test('every sketch is named after a word of the built-in lists', () => {
       `${sk.names[0]}: no word list has it`,
     );
   assert.equal(sketchFor('  sONNE ')?.names[0], 'Sonne');
-  assert.equal(sketchFor('Zahnbürste'), null);
+  assert.equal(sketchFor('Bauchschmerzen'), null);
 });
 
 test('every sketch draws cleanly wherever it lands: valid ops, no fill leaks', () => {
@@ -228,9 +228,9 @@ test('drawer: picks a word it can draw, draws it and finishes after everybody gu
   const bot = drawBot(kit);
   bot.view(intro([ALLTAG]), false);
   const choices = [
-    { key: 'a', word: 'Zahnbürste' },
+    { key: 'a', word: 'Bauchschmerzen' },
     { key: 'b', word: 'Sonne' },
-    { key: 'c', word: 'Fernseher' },
+    { key: 'c', word: 'Lampenfieber' },
   ];
   const drawer = { role: 'drawer', choices, word: null, guessedCount: 0 };
   bot.view(turn({ ...drawer, phase: 'choose' }), false);
@@ -265,14 +265,14 @@ test('drawer: without a drawable word it scribbles, and stops when the turn ends
   const { kit, sent, run, running } = fakeKit();
   const bot = drawBot(kit);
   bot.view(intro([ALLTAG]), false);
-  const choices = [{ key: 'a', word: 'Zahnbürste' }];
+  const choices = [{ key: 'a', word: 'Bauchschmerzen' }];
   bot.view(turn({ role: 'drawer', phase: 'choose', choices, word: null }), false);
   run();
   assert.deepEqual(sent.at(-1), { a: 'choose', key: 'a' });
-  bot.view(turn({ role: 'drawer', choices: null, word: 'Zahnbürste' }), false);
+  bot.view(turn({ role: 'drawer', choices: null, word: 'Bauchschmerzen' }), false);
   run(3);
   assert.ok(sent.some((m) => m.a === 'draw'));
-  bot.view({ screen: 'end', key: 't1', word: 'Zahnbürste' }, false);
+  bot.view({ screen: 'end', key: 't1', word: 'Bauchschmerzen' }, false);
   const before = sent.length;
   run(50);
   assert.equal(sent.length, before, 'nothing after the turn');
