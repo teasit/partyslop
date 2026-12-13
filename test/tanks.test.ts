@@ -344,6 +344,19 @@ test('tanks: the bombs land on the mark (no wind), from either side; the laser s
       const run = bomberRun(tx, GROUND - 1, dir, wd.w);
       assert.ok(run.drop > 0 && run.dur > run.drop);
     }
+  // the air strike: three bunker busters in a row, the middle one on the mark
+  for (const dir of [1, -1]) {
+    const wd = flat();
+    const a = tank(wd, 'a', 100);
+    const r = simulate(wd, [a], [], 0, [fire('a', 'airstrike', { tx: 400, ty: GROUND - 1, dir })]);
+    const xs = r.volley.events
+      .filter((e) => e.e === 'boom' && e.w === 'bunker')
+      .map((e) => (e.e === 'boom' ? e.x : 0))
+      .sort((p, q) => p - q);
+    assert.equal(xs.length, 3, `dir ${dir}: three bombs`);
+    assert.ok(Math.abs(xs[1] - 400) < 2.5, `dir ${dir}: the middle one on the mark (${xs[1]})`);
+    assert.ok(Math.abs(xs[2] - xs[0] - 52) < 4, `dir ${dir}: spread ${xs}`);
+  }
   // a roof over the tank: the laser burns the roof, not the tank
   const wd = flat();
   const a = tank(wd, 'a', 100),

@@ -92,7 +92,7 @@ Chosen in the settings as cards (*Karte*); **Zufall** plays a different one ever
 | Erdklumpen | 2 | builds a hill – cover, or bury someone a bit deeper |
 | 🪝 Enterhaken | 2 | shoots a rope with a hook (wind and power count) and pulls your tank to where it sticks |
 | 🌀 Teleporter | 1 | beams your tank to the marked spot (instead of a shot) |
-| ✈️ Luftangriff | 1 | a flying-wing bomber drops a bunker buster exactly on the mark (without wind): it drills in and leaves a tall crater |
+| ✈️ Luftangriff | 1 | a flying-wing bomber drops three bunker busters in a row, the middle one exactly on the mark (without wind): they drill in and leave tall craters |
 | 🫧 Glaskuppel | 1 | a glass dome as wide as half the map floats down on parachutes (the wind carries it) and becomes solid ground – a shield for everything under it |
 | 🔆 Sonnenauge | 1 | three thin lasers close in on the mark, then a big beam strikes exactly there – but not through the ground. Crates only |
 | ☢️ Dicker Brocken | 1 | a four-engine bomber drops a huge bomb on the mark. Crates only |

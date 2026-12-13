@@ -20,6 +20,7 @@ import {
   AIR,
   BARREL,
   BOMBERS,
+  BOMB_GAP,
   DIRT,
   FLUID,
   FUEL,
@@ -514,6 +515,13 @@ function Play({ data: x, api }: Props<'play'>) {
         fade(pts.reverse(), '#ffd23f');
         mc.fillStyle = '#ffd23f';
         mc.fillRect(Math.round(run.dropX) - 6, 14, 13, 3);
+        // the air strike's other two bombs land before and after the mark
+        if (a.weapon === 'airstrike')
+          for (const k of [-1, 1]) {
+            const bx = Math.round(tx + k * BOMB_GAP);
+            mc.fillStyle = '#ff4057';
+            mc.fillRect(bx - 4, groundAt(wd, bx) - 1, 9, 4);
+          }
       } else if (a.weapon === 'sunEye') {
         mc.fillStyle = 'rgba(255,210,63,0.5)';
         mc.fillRect(tx - 1, 0, 3, ty);

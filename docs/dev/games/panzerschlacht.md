@@ -124,7 +124,9 @@ Other weapons are scheduled `Action`s at a step:
 - **airstrike / fatman**: `bomberRun(tx, ty, dir, w)` computes when and where the plane (at
   `PLANE_Y`, 150 px/s, from the chosen side) releases the bomb so that its fall – simulated with
   the same steps, without wind – ends on the mark; the bomb then flies as a projectile (`bunker` /
-  `fatman`), so the wind and the ground in the way count. The TV gets `plane`.
+  `fatman`), so the wind and the ground in the way count. The air strike drops `BOMBS` (3)
+  bunker busters `BOMB_GAP` (26 px) apart along the flight, the middle one on the mark. The TV
+  gets `plane`.
 - **sunEye**: `beam` at once; after `BEAM_MS` the column under the mark is searched from the top:
   the first tank or ground there takes the strike (medium damage, not through the ground).
 - **dome**: R = a quarter of the map's width (half the map wide), drifting with the wind
