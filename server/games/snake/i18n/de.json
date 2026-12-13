@@ -7,12 +7,27 @@
     "roundTime": "Rundenzeit",
     "food": "Futter",
     "passthrough": "Schlangen gleiten durch den eigenen Körper",
-    "how": "Handy quer halten: Der Stick links lenkt deine Schlange, ⚡ rechts gedrückt halten gibt Gas (kostet Länge). Schau auf den Fernseher!"
+    "how": "Handy quer halten: Der Stick links lenkt deine Schlange, ⚡ rechts gedrückt halten gibt Gas (kostet Länge). Schau auf den Fernseher!",
+    "shape": "Arena",
+    "walls": "Rand der Arena",
+    "boost": "Turbo-Dauer"
   },
   "food": {
     "few": "Wenig",
     "normal": "Normal",
     "lots": "Viel"
+  },
+  "shape": {
+    "round": "Rund",
+    "rect": "Rechteckig"
+  },
+  "walls": {
+    "death": "Tödliche Wand",
+    "wrap": "Offen: raus auf einer Seite, rein auf der anderen"
+  },
+  "boost": {
+    "s": "{n} s (lädt dann nach)",
+    "inf": "Unbegrenzt"
   },
   "intro": {
     "rule1": "Stick = lenken, ⚡ gedrückt halten = Turbo (kostet etwas Länge).",
@@ -20,7 +35,10 @@
     "rule3": "Kopf in eine andere Schlange oder in die Wand: Du zerfällst zu Futter und startest klein neu.",
     "rule3self": "Kopf in eine andere Schlange, in deinen eigenen Körper oder in die Wand: Du zerfällst zu Futter und startest klein neu.",
     "rule4": "Am Ende der Runde gewinnt die längste Schlange – jeder Abschuss gibt Extrapunkte.",
-    "mode": "{rounds} Runden"
+    "mode": "{rounds} Runden",
+    "rule1timed": "Stick = lenken, ⚡ gedrückt halten = Turbo für bis zu {n} s (kostet etwas Länge, lädt nach, wenn du loslässt).",
+    "rule3wrap": "Kopf in eine andere Schlange: Du zerfällst zu Futter und startest klein neu. Keine Wand – raus auf einer Seite, rein auf der anderen!",
+    "rule3selfwrap": "Kopf in eine andere Schlange oder in deinen eigenen Körper: Du zerfällst zu Futter und startest klein neu. Keine Wand – raus auf einer Seite, rein auf der anderen!"
   },
   "board": {
     "round": "Runde {n}/{total}",
@@ -53,7 +71,8 @@
     "place": "Platz {n}",
     "pts": "+{n} Punkte",
     "total": "{n} Punkte insgesamt · Platz {rank}",
-    "end": "Das war's – schau auf den Fernseher!"
+    "end": "Das war's – schau auf den Fernseher!",
+    "empty": "Turbo lädt …"
   },
   "stats": {
     "played": "Schlangengrube gespielt",

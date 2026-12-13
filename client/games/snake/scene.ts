@@ -4,10 +4,14 @@
  * – the TV keeps them itself and swaps in the server's copy with every full tick. Heads are drawn
  * one tick behind, interpolated between the last two ticks, so the movement stays smooth at 60 fps;
  * the ticks come in at the pace the server sent them (`feed`, a TickQueue), not as they arrive.
+ * The pit is round or a rectangle; with an open edge (wrap) a path jumps to the other side – a
+ * segment longer than JUMP is never drawn.
  */
 import {
   lengthOf,
   pelletRadius,
+  segLen,
+  JUMP,
   widthOf,
   F_ALIVE,
   F_BOOST,
@@ -15,6 +19,7 @@ import {
   FOOD_COLORS,
   FOOD_SNAKE0,
   TICK_MS,
+  type Arena,
   type FoodRow,
   type SnakeRow,
   type SnakeTick,
@@ -62,7 +67,7 @@ export class SnakeStage {
   canvas: HTMLCanvasElement;
   g: CanvasRenderingContext2D;
   bg: HTMLCanvasElement | null = null;
-  r: number;
+  arena: Arena;
   bodies: Body[] = [];
   food = new Map<number, FoodRow>();
   particles: Particle[] = [];
@@ -78,8 +83,8 @@ export class SnakeStage {
   dpr = 1;
   ro: ResizeObserver;
 
-  constructor(parent: HTMLElement, r: number, looks: Look[], food: FoodRow[]) {
-    this.r = r;
+  constructor(parent: HTMLElement, arena: Arena, looks: Look[], food: FoodRow[]) {
+    this.arena = arena;
     this.canvas = document.createElement('canvas');
     this.canvas.className = 'sg-canvas';
     parent.append(this.canvas);
@@ -110,7 +115,7 @@ export class SnakeStage {
     const h = Math.max(1, Math.round(box.height * this.dpr));
     this.canvas.width = w;
     this.canvas.height = h;
-    this.scale = Math.min(w, h) / (this.r * 2 + 24);
+    this.scale = Math.min(w / (this.arena.w * 2 + 24), h / (this.arena.h * 2 + 24));
     this.cx = w / 2;
     this.cy = h / 2;
     this.bg = this.paintBackground(w, h);
@@ -122,10 +127,9 @@ export class SnakeStage {
     c.width = w;
     c.height = h;
     const g = c.getContext('2d')!;
-    const R = this.r * this.scale;
+    const R = Math.max(this.arena.w, this.arena.h) * this.scale;
     g.save();
-    g.beginPath();
-    g.arc(this.cx, this.cy, R, 0, Math.PI * 2);
+    this.outline(g, 0);
     const grad = g.createRadialGradient(this.cx, this.cy, R * 0.1, this.cx, this.cy, R);
     grad.addColorStop(0, '#2a1d4f');
     grad.addColorStop(1, '#170f2e');
@@ -154,15 +158,29 @@ export class SnakeStage {
       }
     }
     g.restore();
-    // the wall
-    g.beginPath();
-    g.arc(this.cx, this.cy, R + 3 * this.dpr, 0, Math.PI * 2);
-    g.strokeStyle = '#ff4057';
+    // the wall: red and solid, or (open edge) a cyan dashed portal line
+    this.outline(g, 3 * this.dpr);
+    const wall = this.arena.wrap ? '#3ee0d0' : '#ff4057';
+    if (this.arena.wrap) g.setLineDash([14 * this.dpr, 10 * this.dpr]);
+    g.strokeStyle = wall;
     g.lineWidth = 5 * this.dpr;
-    g.shadowColor = '#ff4057';
+    g.shadowColor = wall;
     g.shadowBlur = 16 * this.dpr;
     g.stroke();
     return c;
+  }
+
+  /** The edge of the pit as the current path, `pad` canvas pixels further out. */
+  outline(g: CanvasRenderingContext2D, pad: number) {
+    const S = this.scale;
+    g.beginPath();
+    if (this.arena.shape === 'round')
+      g.arc(this.cx, this.cy, this.arena.w * S + pad, 0, Math.PI * 2);
+    else {
+      const w = this.arena.w * S + pad,
+        h = this.arena.h * S + pad;
+      g.rect(this.cx - w, this.cy - h, w * 2, h * 2);
+    }
   }
 
   /** world → canvas */
@@ -245,8 +263,10 @@ export class SnakeStage {
   }
 
   lerpHead(b: Body, a: number): [number, number] {
-    const c = b.cur!,
-      p = b.prev ?? c;
+    const c = b.cur!;
+    let p = b.prev ?? c;
+    // through the open edge: no sliding across the pit
+    if (Math.hypot(c[0] - p[0], c[1] - p[1]) > JUMP * 10) p = c;
     return [(p[0] + (c[0] - p[0]) * a) / 10, (p[1] + (c[1] - p[1]) * a) / 10];
   }
 
@@ -288,8 +308,7 @@ export class SnakeStage {
     const a = this.alpha();
     // nothing leaves the pit (a snake's last tick at the wall)
     g.save();
-    g.beginPath();
-    g.arc(this.cx, this.cy, this.r * S + 2 * this.dpr, 0, Math.PI * 2);
+    this.outline(g, 2 * this.dpr);
     g.clip();
     // smaller snakes on top: a big one doesn't hide the little ones
     const alive = this.bodies
@@ -329,7 +348,12 @@ export class SnakeStage {
     const trace = () => {
       g.beginPath();
       g.moveTo(this.px(path[0]), this.py(path[1]));
-      for (let i = 2; i < path.length; i += 2) g.lineTo(this.px(path[i]), this.py(path[i + 1]));
+      for (let i = 2; i < path.length; i += 2) {
+        const x = this.px(path[i]),
+          y = this.py(path[i + 1]);
+        if (segLen(path[i] - path[i - 2], path[i + 1] - path[i - 1])) g.lineTo(x, y);
+        else g.moveTo(x, y);
+      }
     };
     g.lineCap = 'round';
     g.lineJoin = 'round';
@@ -359,7 +383,10 @@ export class SnakeStage {
         y0 = this.py(path[i - 1]);
       const x1 = this.px(path[i]),
         y1 = this.py(path[i + 1]);
-      const seg = Math.hypot(x1 - x0, y1 - y0);
+      const seg = segLen(path[i] - path[i - 2], path[i + 1] - path[i - 1])
+        ? Math.hypot(x1 - x0, y1 - y0)
+        : 0;
+      if (!seg) continue;
       while (acc <= seg) {
         const k = seg ? acc / seg : 0;
         g.beginPath();
@@ -426,7 +453,7 @@ function cut(pts: number[], len: number) {
   for (let i = 2; i < pts.length; i += 2) {
     const dx = pts[i] - pts[i - 2],
       dy = pts[i + 1] - pts[i - 1];
-    const seg = Math.hypot(dx, dy);
+    const seg = segLen(dx, dy);
     if (acc + seg >= len) {
       const k = seg > 0 ? (len - acc) / seg : 0;
       pts[i] = pts[i - 2] + dx * k;

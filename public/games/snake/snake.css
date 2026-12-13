@@ -319,6 +319,39 @@
 .sg-right pp-button.sg-boost.low {
   opacity: 0.45;
 }
+/* how much boost is left (with a limited boost), above the button */
+.sg-fuel {
+  position: absolute;
+  z-index: 3;
+  right: max(14px, env(safe-area-inset-right));
+  bottom: calc(max(14px, env(safe-area-inset-bottom)) + min(40vw, 58vh) + 10px);
+  width: min(40vw, 58vh);
+  height: 10px;
+  border-radius: 5px;
+  background: rgba(20, 12, 28, 0.7);
+  box-shadow: 0 0 0 2px rgba(244, 240, 255, 0.25);
+  pointer-events: none;
+}
+.sg-fuel i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #ffd23f;
+  box-shadow: 0 0 10px #ffd23f;
+  transition: width 0.15s linear;
+}
+.sg-fuel.cool i {
+  background: #ff4057;
+  box-shadow: none;
+}
+.sg-fuel span {
+  position: absolute;
+  right: 0;
+  bottom: 14px;
+  font-size: 15px;
+  white-space: nowrap;
+  color: #ff8a9a;
+}
 .sg-status {
   position: absolute;
   left: 50%;

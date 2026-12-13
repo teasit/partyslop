@@ -3,6 +3,8 @@ import { cleanPad } from '../../../shared/controller.ts';
 import { World, type WorldEvent } from './world.ts';
 import { snakeBot } from './bot.ts';
 import {
+  boostSeconds,
+  BOOST_TIMES,
   BTN_BOOST,
   COUNTDOWN_MS,
   FULL_EVERY,
@@ -61,8 +63,16 @@ class Snake extends RoundGame<SnakeTypes, SnakeSettings> {
       endsAt: Date.now() + INTRO_MS,
       rounds: this.s.rounds,
       passthrough: this.s.passthrough,
+      walls: this.s.walls,
+      boost: boostSeconds(this.s.boost),
     });
-    this.ctx.allPlayers(() => ({ screen: 'intro', key: 'intro' }));
+    this.ctx.allPlayers(() => ({
+      screen: 'intro',
+      key: 'intro',
+      passthrough: this.s.passthrough,
+      walls: this.s.walls,
+      boost: boostSeconds(this.s.boost),
+    }));
     this.after(INTRO_MS, () => this.startRound());
   }
 
@@ -77,6 +87,9 @@ class Snake extends RoundGame<SnakeTypes, SnakeSettings> {
       food: this.s.food,
       seed: Math.floor(Math.random() * 2 ** 31),
       passthrough: this.s.passthrough,
+      shape: this.s.shape,
+      walls: this.s.walls,
+      boost: boostSeconds(this.s.boost),
     });
     this.offlineSince.clear();
     this.tickN = 0;
@@ -89,7 +102,10 @@ class Snake extends RoundGame<SnakeTypes, SnakeSettings> {
       stale: () => Date.now() > this.goAt + 2000,
       what:
         `Runde ${this.round} von ${this.s.rounds} beginnt: ${pids.length} Schlangen in der Grube.` +
-        (this.s.passthrough ? '' : ' Wer in den eigenen Körper fährt, crasht diesmal auch.'),
+        (this.s.passthrough ? '' : ' Wer in den eigenen Körper fährt, crasht diesmal auch.') +
+        (this.s.walls === 'wrap'
+          ? ' Der Rand ist offen: Wer hinausfährt, kommt auf der anderen Seite wieder herein.'
+          : ''),
     });
   }
 
@@ -235,7 +251,7 @@ class Snake extends RoundGame<SnakeTypes, SnakeSettings> {
       rounds: this.s.rounds,
       goAt: this.goAt,
       endsAt: this.endsAt,
-      r: w.r,
+      arena: w.arena,
       order: w.order,
       food: w.foodRows(),
       kills: Object.fromEntries(w.snakes.map((s) => [s.pid, s.kills])),
@@ -346,13 +362,47 @@ const snake: GameDef<SnakeSettings, SnakeTypes> = {
         })),
       },
       { key: 'passthrough', type: 'bool', default: true },
+      {
+        key: 'shape',
+        type: 'select',
+        default: 'round',
+        options: (['round', 'rect'] as const).map((v) => ({
+          value: v,
+          label: t(`snake.shape.${v}`),
+        })),
+      },
+      {
+        key: 'walls',
+        type: 'select',
+        default: 'death',
+        options: (['death', 'wrap'] as const).map((v) => ({
+          value: v,
+          label: t(`snake.walls.${v}`),
+        })),
+      },
+      {
+        key: 'boost',
+        type: 'select',
+        default: '3',
+        options: BOOST_TIMES.map((v) => ({
+          value: v,
+          label: v === 'inf' ? t('snake.boost.inf') : t('snake.boost.s', { n: v }),
+        })),
+      },
       { key: 'how', type: 'info', icon: '📱', text: t('snake.settings.how') },
     ];
   },
 
   create(ctx, settings) {
     const food = ['few', 'normal', 'lots'].includes(settings.food) ? settings.food : 'normal';
-    return new Snake(ctx, { ...settings, food, passthrough: settings.passthrough !== false });
+    return new Snake(ctx, {
+      ...settings,
+      food,
+      passthrough: settings.passthrough !== false,
+      shape: settings.shape === 'rect' ? 'rect' : 'round',
+      walls: settings.walls === 'wrap' ? 'wrap' : 'death',
+      boost: BOOST_TIMES.includes(settings.boost) ? settings.boost : '3',
+    });
   },
 };
 export default snake;
