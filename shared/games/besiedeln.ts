@@ -602,6 +602,16 @@ export interface Offer {
   answers: (boolean | null)[];
 }
 
+/**
+ * The kraken (a rare surprise, about every five minutes): it rises off the coast at edge `edge` for
+ * a few seconds; tapping it three times on a phone kills it (`dead`: who did).
+ */
+export interface KrakenInfo {
+  id: number;
+  edge: number;
+  dead: number | null;
+}
+
 /** The whole board as everybody sees it. */
 export interface Table {
   hexes: Hex[];
@@ -623,6 +633,7 @@ export interface Table {
   /** victory points to win */
   goal: number;
   winner: number | null;
+  kraken: KrakenInfo | null;
 }
 
 export const vbSeat = (b: number) => (b < 0 ? -1 : b >> 1);
@@ -672,6 +683,7 @@ export type LogEntry = { id: number } & (
   | { k: 'short'; res: Res[] }
   | { k: 'auto'; seat: number }
   | { k: 'win'; seat: number }
+  | { k: 'kraken'; seat: number }
 );
 
 /** What a roll produced: per tile and building (v: its corner). */
@@ -716,6 +728,8 @@ export type BesiedelnPlayerView =
       hand: Bag;
       devs: DevCard[];
       can: Can;
+      /** the TV's log (a big screen shows it next to the island) */
+      log: LogEntry[];
     };
 
 export type BesiedelnMsg =
@@ -731,7 +745,9 @@ export type BesiedelnMsg =
   | { a: 'answer'; ok: boolean }
   | { a: 'accept'; seat: number }
   | { a: 'cancel' }
-  | { a: 'end' };
+  | { a: 'end' }
+  /** the third tap on the kraken (not a move: any time, by anybody) */
+  | { a: 'kraken'; id: number };
 
 export type BesiedelnTypes = {
   host: BesiedelnHostView;

@@ -4,11 +4,16 @@ import { useCss, screenRouter } from '/js/common/ui.js';
 import { screen, useGameEvent, type ScreenProps } from '/js/ui/screen.js';
 import { Emoji, Face, PlayerIntro, PlayerMessage, TimerBar } from '/js/ui/components.js';
 import {
+  Bank,
   Cost,
   Dice,
   IslandView,
+  Log,
+  OfferBox,
+  PieceImg,
   ResIcon,
   ResRow,
+  SeatRow,
   Swatch,
   phaseText,
   rulesOf,
@@ -26,7 +31,7 @@ import {
   type Piece,
   type Res,
 } from '/shared/games/besiedeln.js';
-import type { Ghost, Island, Target, Targets } from './island.js';
+import type { Ghost, Island, PieceIcon, Target, Targets } from './island.js';
 import type { GamePart } from '/shared/protocol.js';
 import type { PlayerApi } from '/js/common/api.js';
 import type { BesiedelnPlayerView, BesiedelnTypes } from '/shared/games/besiedeln.js';
@@ -68,6 +73,57 @@ function Intro({ data: d, api }: Props<'intro'>) {
 
 /** what the player is placing on the island (main phase) */
 type Mode = Piece | null;
+
+/** a big screen (a PC, a tablet): the island big on the left, the rest on the right like the TV */
+const WIDE = '(min-width: 900px) and (min-height: 600px)';
+function useWide() {
+  const [wide, setWide] = useState(() => matchMedia(WIDE).matches);
+  useEffect(() => {
+    const m = matchMedia(WIDE);
+    const on = () => setWide(m.matches);
+    m.addEventListener('change', on);
+    return () => m.removeEventListener('change', on);
+  }, []);
+  return wide;
+}
+
+/** A build button: the piece as on the island, how many are left; on a big screen its cost too. */
+function PieceBtn({
+  kind,
+  color,
+  left,
+  label,
+  on = false,
+  disabled,
+  wide,
+  onClick,
+}: {
+  kind: PieceIcon;
+  color: string;
+  left: number;
+  label: string;
+  on?: boolean;
+  disabled: boolean;
+  wide: boolean;
+  onClick: () => void;
+}) {
+  const cost = COST[kind];
+  return (
+    <button
+      class={on ? 'bsp-piece on' : 'bsp-piece'}
+      disabled={disabled}
+      title={label}
+      aria-label={label}
+      onClick={onClick}
+    >
+      <span class="bsp-piece-img">
+        <PieceImg kind={kind} color={color} px={wide ? 2.5 : 2} />
+      </span>
+      <span class="bsp-left">{left}</span>
+      {wide && <Cost cost={cost} size={20} />}
+    </button>
+  );
+}
 
 /** A row of resources to count up (tap) and down (−): trades, giving back. */
 function Picker({
@@ -342,6 +398,20 @@ function PlayScreen({ data: x, api }: Props<'play'>) {
   const [drop, setDrop] = useState<Bag>(emptyBag());
   const [note, setNote] = useState<{ text: string; err: boolean; id: number } | null>(null);
   const [roll, setRoll] = useState(0);
+  const wide = useWide();
+
+  // the kraken: a buzz when it rises; three hits on it (counted here) slay it
+  const kraken = tb.kraken;
+  const hits = useRef({ id: 0, n: 0 });
+  useEffect(() => {
+    if (kraken && kraken.dead === null) vibrate([60, 40, 60]);
+  }, [kraken?.id]);
+  const onKraken = (id: number) => {
+    if (hits.current.id !== id) hits.current = { id, n: 0 };
+    const n = ++hits.current.n;
+    vibrate(n >= 3 ? [40, 30, 120] : 25);
+    if (n === 3) api.send({ a: 'kraken', id });
+  };
 
   // a note (an error, what was stolen, the card drawn) stays a few seconds
   useEffect(() => {
@@ -608,34 +678,30 @@ function PlayScreen({ data: x, api }: Props<'play'>) {
         </div>
         {tab === 'build' ? (
           <div class="bsp-build">
-            {pieces.map((k) => {
-              const ok = affords(x.hand, COST[k]) && mySeat.left[k] > 0 && spots[k].length > 0;
-              return (
-                <button
-                  class={mode === k ? 'bsp-piece on' : 'bsp-piece'}
-                  disabled={!ok}
-                  onClick={() => {
-                    setSel(null);
-                    setMode(mode === k ? null : k);
-                  }}
-                >
-                  <span class="bsp-piece-name">
-                    {t(`besiedeln.piece.${k}`)} <span class="muted">{mySeat.left[k]}</span>
-                  </span>
-                  <Cost cost={COST[k]} />
-                </button>
-              );
-            })}
-            <button
-              class="bsp-piece"
+            {pieces.map((k) => (
+              <PieceBtn
+                kind={k}
+                color={mySeat.color}
+                left={mySeat.left[k]}
+                label={t(`besiedeln.piece.${k}`)}
+                on={mode === k}
+                disabled={!(affords(x.hand, COST[k]) && mySeat.left[k] > 0 && spots[k].length > 0)}
+                wide={wide}
+                onClick={() => {
+                  setSel(null);
+                  setMode(mode === k ? null : k);
+                }}
+              />
+            ))}
+            <PieceBtn
+              kind="dev"
+              color={mySeat.color}
+              left={tb.deck}
+              label={t('besiedeln.player.buyDev')}
               disabled={!c.buy || !affords(x.hand, COST.dev)}
+              wide={wide}
               onClick={() => send({ a: 'buy' })}
-            >
-              <span class="bsp-piece-name">
-                {t('besiedeln.player.buyDev')} <span class="muted">{tb.deck}</span>
-              </span>
-              <Cost cost={COST.dev} />
-            </button>
+            />
           </div>
         ) : (
           <Trade x={x} api={api} send={send} />
@@ -651,13 +717,15 @@ function PlayScreen({ data: x, api }: Props<'play'>) {
   }
 
   const confirm = selected && ghost ? confirmMsg(selected) : null;
-  return (
-    <div class="g-col bsp">
-      <div class="bsp-head">
-        <span class="bsp-me">
-          <Swatch color={mySeat.color} />
-          <span class="bsp-pts">{t('besiedeln.points', { n: mySeat.vp })}</span>
-        </span>
+  const head = (
+    <div class="bsp-head">
+      <span class="bsp-me">
+        <Swatch color={mySeat.color} />
+        <span class="bsp-pts">{t('besiedeln.points', { n: mySeat.vp })}</span>
+      </span>
+      {wide ? (
+        <span class="bsp-phase">{phaseText(api, tb)}</span>
+      ) : (
         <div class="bsp-others">
           {tb.seats.map((s, i) =>
             i === me ? null : (
@@ -671,21 +739,31 @@ function PlayScreen({ data: x, api }: Props<'play'>) {
             ),
           )}
         </div>
-        <Dice dice={tb.dice} rollKey={roll || null} seven="7!" />
-      </div>
-      <TimerBar endsAt={over ? null : owes ? dueAt : turn.endsAt} />
-      <IslandView
-        table={tb}
-        cls="bsp-sea"
-        opts={{ width: 320, height: 300, margin: 6, zoom: true }}
-        targets={targets}
-        selected={selected}
-        ghost={ghost}
-        onTap={onTap}
-        onIsland={(i) => (island.current = i)}
-      />
+      )}
+      <Dice dice={tb.dice} rollKey={roll || null} seven="7!" />
+    </div>
+  );
+  const sea = (
+    <IslandView
+      table={tb}
+      cls="bsp-sea"
+      opts={
+        wide
+          ? { width: 448, height: 336, margin: 8, zoom: true }
+          : { width: 320, height: 300, margin: 6, zoom: true }
+      }
+      targets={targets}
+      selected={selected}
+      ghost={ghost}
+      onTap={onTap}
+      onKraken={onKraken}
+      onIsland={(i) => (island.current = i)}
+    />
+  );
+  const controls = (
+    <>
       <div class="bsp-hand" title={t('besiedeln.player.cards')}>
-        <ResRow bag={x.hand} size={26} cls="big" />
+        <ResRow bag={x.hand} size={wide ? 34 : 26} cls="big" />
       </div>
       {confirm && ghost && (
         <button class="btn big bsp-confirm pop-in" onClick={() => send(confirm)}>
@@ -697,6 +775,37 @@ function PlayScreen({ data: x, api }: Props<'play'>) {
       {note && <div class={note.err ? 'bsp-note err' : 'bsp-note'}>{note.text}</div>}
       {action}
       <DevCards x={x} api={api} send={send} />
+    </>
+  );
+  const timer = <TimerBar endsAt={over ? null : owes ? dueAt : turn.endsAt} />;
+  if (!wide)
+    return (
+      <div class="g-col bsp">
+        {head}
+        {timer}
+        {sea}
+        {controls}
+      </div>
+    );
+  // a big screen: the island like on the TV, your cards and moves next to everybody's seat
+  return (
+    <div class="bsp wide">
+      <div class="bsp-left">
+        {head}
+        {timer}
+        {sea}
+      </div>
+      <div class="bsp-right">
+        <div class="bsp-mine panel">{controls}</div>
+        <div class="bsp-table panel">
+          {tb.seats.map((s, i) => (
+            <SeatRow key={s.pid} api={api} t={tb} i={i} s={s} />
+          ))}
+          <Bank api={api} t={tb} />
+          <OfferBox api={api} t={tb} />
+          <Log api={api} t={tb} log={x.log} />
+        </div>
+      </div>
     </div>
   );
 }

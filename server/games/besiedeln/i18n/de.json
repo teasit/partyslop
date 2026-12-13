@@ -109,7 +109,8 @@
     },
     "short": "Die Bank hat zu wenig {res} – niemand bekommt welches",
     "auto": "Zeit um – der Zug von {name} wird beendet",
-    "win": "{name} gewinnt!"
+    "win": "{name} gewinnt!",
+    "kraken": "{name} erlegt den Kraken! 🦑"
   },
   "player": {
     "you": "Deine Farbe",
@@ -214,6 +215,11 @@
     "hafenmeister": {
       "name": "Hafenmeister",
       "desc": "Fünfmal in einer Partie am Hafen getauscht."
+    },
+    "krakenslayer": {
+      "name": "Krakenschlächter",
+      "desc": "Den Kraken vor der Insel mit drei Hieben versenkt."
     }
-  }
+  },
+  "costs": "Baukosten"
 }

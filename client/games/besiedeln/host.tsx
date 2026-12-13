@@ -1,19 +1,20 @@
-import { useRef, useState } from 'preact/hooks';
+import { useEffect, useRef, useState } from 'preact/hooks';
 import { useCss, screenRouter } from '/js/common/ui.js';
 import { screen, useGameEvent, useOnce, type ScreenProps } from '/js/ui/screen.js';
-import { Emoji, Face, HostIntro, TimerBar } from '/js/ui/components.js';
+import { Face, HostIntro, TimerBar } from '/js/ui/components.js';
 import {
+  Bank,
+  CostLegend,
   Dice,
   IslandView,
-  ResRow,
+  Log,
+  OfferBox,
+  SeatRow,
   Swatch,
-  logText,
   phaseText,
   rulesOf,
   seatName,
-  tradeOf,
 } from './board.js';
-import { AWARD_VP, type SeatInfo, type Table } from '/shared/games/besiedeln.js';
 import type { Island } from './island.js';
 import type { GamePart } from '/shared/protocol.js';
 import type { HostApi } from '/js/common/api.js';
@@ -61,96 +62,6 @@ function Intro({ data: d, api }: Props<'intro'>) {
   );
 }
 
-function SeatRow({ api, t, i, s }: { api: Api; t: Table; i: number; s: SeatInfo }) {
-  const tr = t.turn;
-  const over = t.winner !== null;
-  const on = !over && (tr.stone1 === i || tr.stone2 === i);
-  const actor = !over && tr.actor === i && tr.phase !== 'discard';
-  const owes = !over && !!tr.discard?.seats.includes(i);
-  const cls = ['bs-seat', actor && 'actor', on && 'on', t.winner === i && 'won']
-    .filter(Boolean)
-    .join(' ');
-  return (
-    <div class={cls} style={{ '--seat': s.color }}>
-      <div class="bs-seat-face">
-        <Face p={api.player(s.pid)} size={40} />
-        {t.winner === i && (
-          <div class="bs-crown">
-            <Emoji e="👑" size={24} />
-          </div>
-        )}
-      </div>
-      <div class="bs-seat-mid">
-        <div class="bs-name">
-          {api.player(s.pid).name}
-          {tr.stone2 === i && !over && <span class="bs-tag">{api.t('besiedeln.plays')}</span>}
-          {owes && <span class="bs-tag warn">−{Math.floor(s.cards / 2)}</span>}
-        </div>
-        <div class="bs-stats">
-          <span title="cards">
-            <Emoji e="🃏" size={16} />
-            {s.cards}
-          </span>
-          <span title="development">
-            <Emoji e="📜" size={16} />
-            {s.devs}
-          </span>
-          <span class={t.army === i ? 'award' : ''} title="knights">
-            <Emoji e="⚔️" size={16} />
-            {s.knights}
-          </span>
-          <span class={t.longest === i ? 'award' : ''} title="road">
-            <Emoji e="🛣️" size={16} />
-            {s.road}
-          </span>
-        </div>
-      </div>
-      <div class="bs-score">
-        <div class="bs-points">{over && s.final !== undefined ? s.final : s.vp}</div>
-        {over && s.points ? (
-          <div class="bs-bonus">+{s.points} 📜</div>
-        ) : (
-          <div class="bs-awards">
-            {t.longest === i && <span title={api.t('besiedeln.award.longest')}>🛣️+{AWARD_VP}</span>}
-            {t.army === i && <span title={api.t('besiedeln.award.army')}>⚔️+{AWARD_VP}</span>}
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
-
-function OfferBox({ api, t }: { api: Api; t: Table }) {
-  const o = t.offer;
-  if (!o) return null;
-  return (
-    <div class="bs-offer pop-in">
-      <div class="bs-offer-head">
-        <Swatch color={t.seats[o.from].color} />
-        {seatName(api, t, o.from)}
-      </div>
-      <div class="bs-offer-row">
-        <ResRow bag={o.give} zeros={false} size={20} />
-        <span class="bs-arrow">⇄</span>
-        <ResRow bag={o.get} zeros={false} size={20} />
-      </div>
-      <div class="bs-answers">
-        {o.answers.map((a, i) =>
-          i === o.from ? null : (
-            <span
-              class={a === true ? 'yes' : a === false ? 'no' : 'open'}
-              style={{ '--seat': t.seats[i].color }}
-            >
-              <Face p={api.player(t.seats[i].pid)} size={22} />
-              {a === true ? '✔' : a === false ? '✖' : '…'}
-            </span>
-          ),
-        )}
-      </div>
-    </div>
-  );
-}
-
 function Play({ data: x, api }: Props<'play'>) {
   const { t: tr, audio } = api;
   const t = x.table;
@@ -183,6 +94,20 @@ function Play({ data: x, api }: Props<'play'>) {
     else if (e.e === 'turn') audio.click();
     else if (e.e === 'win') audio.fanfare();
   });
+  // the kraken: a rumble when it rises, a fanfare when it is slain
+  const kraken = t.kraken;
+  const seen = useRef({ id: 0, dead: false });
+  useEffect(() => {
+    if (!kraken) return;
+    if (kraken.id !== seen.current.id) {
+      seen.current = { id: kraken.id, dead: false };
+      audio.alarm();
+    }
+    if (kraken.dead !== null && !seen.current.dead) {
+      seen.current.dead = true;
+      audio.achievement();
+    }
+  }, [kraken?.id, kraken?.dead]);
   const turn = t.turn;
   const over = t.winner !== null;
   const endsAt = over ? null : (turn.discard?.endsAt ?? turn.endsAt);
@@ -229,40 +154,10 @@ function Play({ data: x, api }: Props<'play'>) {
         {t.seats.map((s, i) => (
           <SeatRow key={s.pid} api={api} t={t} i={i} s={s} />
         ))}
-        <div class="bs-bank">
-          <span class="muted">{tr('besiedeln.bank')}</span>
-          <ResRow bag={t.bank} size={16} />
-          <span class="bs-deck">
-            <Emoji e="📜" size={16} />
-            {t.deck}
-          </span>
-        </div>
+        <Bank api={api} t={t} />
         <OfferBox api={api} t={t} />
-        <div class="bs-log">
-          {x.log
-            .slice()
-            .reverse()
-            .map((e) => {
-              const seat = 'seat' in e && typeof e.seat === 'number' ? e.seat : null;
-              const trade = tradeOf(e);
-              return (
-                <div
-                  class="bs-logline"
-                  key={e.id}
-                  style={{ '--seat': seat !== null ? t.seats[seat]?.color : '#888' }}
-                >
-                  <span>{logText(api, t, e)}</span>
-                  {trade && (
-                    <span class="bs-logtrade">
-                      <ResRow bag={trade.give} zeros={false} size={14} />
-                      {'⇄'}
-                      <ResRow bag={trade.get} zeros={false} size={14} />
-                    </span>
-                  )}
-                </div>
-              );
-            })}
-        </div>
+        <Log api={api} t={t} log={x.log} />
+        <CostLegend api={api} />
       </div>
     </div>
   );

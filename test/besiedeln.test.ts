@@ -5,6 +5,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { startServer, setupTable } from './helpers.ts';
 import { Engine, bestRoad, bestSpot } from '../server/games/besiedeln/engine.ts';
+import besiedeln, { KRAKEN_EVERY_MS, KRAKEN_SHOW_MS } from '../server/games/besiedeln/index.ts';
 import {
   COST,
   RES,
@@ -392,4 +393,102 @@ test('besiedeln: over the network only the player on turn may act', async () => 
   assert.equal(v2.table.turn.actor, actor, 'the road comes next, same player');
   assert.equal(v2.table.turn.setup.need, 'road');
   host.send({ t: 'lobby' });
+});
+
+/** The game on a fake context: its timers are recorded (the test runs them), its views kept. */
+function fakeGame(pids: string[]) {
+  const timers: { ms: number; fn: () => void; off: boolean }[] = [];
+  const log = { host: null as any, unlocked: [] as [string, string][], said: [] as any[] };
+  const ctx: any = {
+    gameId: 'besiedeln',
+    t: (k: string) => k,
+    disposed: false,
+    participants: () => pids,
+    isOnline: () => true,
+    onlineParticipants: () => pids,
+    everyOnline: () => true,
+    profile: (pid: string) => ({ name: `name-${pid}` }),
+    host: (d: any) => (log.host = d),
+    player() {},
+    allPlayers: (fn: (pid: string) => any) => pids.forEach(fn),
+    hostEvent() {},
+    playerEvent() {},
+    broadcastEvent() {},
+    audienceMembers: () => [],
+    isAudience: () => false,
+    audience() {},
+    teams: () => [],
+    teamOf: () => null,
+    timer(ms: number, fn: () => void) {
+      const t = { ms, fn, off: false };
+      timers.push(t);
+      return () => (t.off = true);
+    },
+    unlock: (pid: string, id: string) => log.unlocked.push([pid, id]),
+    stat() {},
+    getStat: () => 0,
+    moderate: (m: any) => log.said.push(m),
+    canSpeak: () => false,
+    speak: async () => null,
+    finish() {},
+    dispose() {},
+  };
+  const g: any = besiedeln.create(ctx, { vp: 10, turnTime: 60, map: 'classic' });
+  /** runs the pending timer that `pick` finds (and says which it was) */
+  const fire = (pick: (ms: number) => boolean) => {
+    const t = timers.find((x) => !x.off && pick(x.ms));
+    assert.ok(t, 'a timer to run');
+    t.off = true;
+    t.fn();
+    return t;
+  };
+  const pending = (pick: (ms: number) => boolean) => timers.filter((x) => !x.off && pick(x.ms));
+  return { g, log, fire, pending };
+}
+
+test('besiedeln: the kraken rises now and then, three taps slay it – once (hidden achievement)', () => {
+  const { g, log, fire, pending } = fakeGame(['A', 'B', 'C']);
+  const isKraken = (ms: number) => Math.abs(ms - KRAKEN_EVERY_MS) <= 45_000;
+  g.start();
+  assert.equal(pending(isKraken).length, 0, 'not during the intro');
+  fire((ms) => ms > 0 && !isKraken(ms)); // the intro is over
+  assert.equal(pending(isKraken).length, 1, 'planned about five minutes ahead');
+  assert.equal(log.host.table.kraken, null);
+
+  fire(isKraken);
+  const k = log.host.table.kraken;
+  assert.ok(k && k.dead === null, 'up');
+  const graph = graphOf(log.host.table.hexes);
+  assert.equal(graph.eHex[k.edge].length, 1, 'off the coast');
+  assert.ok(!log.host.table.harbors.some((h: any) => h.e === k.edge), 'not at a harbour');
+  assert.equal(pending((ms) => ms === KRAKEN_SHOW_MS).length, 1, 'dives again unless slain');
+
+  // a tap on an old kraken does nothing; the first to tap it three times slays it
+  const b = g.seats.indexOf('B');
+  g.onPlayer('A', { a: 'kraken', id: k.id + 1 });
+  assert.equal(log.unlocked.length, 0);
+  g.onPlayer('B', { a: 'kraken', id: k.id });
+  g.onPlayer('A', { a: 'kraken', id: k.id });
+  assert.deepEqual(log.unlocked, [['B', 'krakenslayer']]);
+  assert.equal(log.host.table.kraken.dead, b, 'sinking');
+  assert.deepEqual(log.host.log.at(-1), { id: log.host.log.at(-1).id, k: 'kraken', seat: b });
+  assert.match(log.said.at(-1).what, /name-B/);
+  assert.equal(pending((ms) => ms === KRAKEN_SHOW_MS).length, 0, 'it does not dive: it sinks');
+
+  fire((ms) => ms < KRAKEN_SHOW_MS && ms > 0); // sunk
+  assert.equal(log.host.table.kraken, null);
+  assert.equal(pending(isKraken).length, 1, 'the next one');
+
+  // not slain: it dives after five seconds, and comes back later
+  fire(isKraken);
+  assert.ok(log.host.table.kraken);
+  fire((ms) => ms === KRAKEN_SHOW_MS);
+  assert.equal(log.host.table.kraken, null);
+  assert.equal(log.unlocked.length, 1);
+  assert.equal(pending(isKraken).length, 1);
+
+  // the game ends: no more krakens
+  g.dispose();
+  assert.equal(pending(isKraken).length, 0);
+  assert.ok(besiedeln.achievements!.some((a) => a.id === 'krakenslayer' && a.secret));
 });

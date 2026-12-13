@@ -36,6 +36,10 @@ resource of each tile around it. No settlement may stand right next to another o
 | City (4)         | 2 grain + 3 ore             | replaces your settlement, yields 2      |
 | Development card | wool + grain + ore          | a surprise from the deck                |
 
+The TV keeps these costs in a legend at the bottom right. On the phone the four build buttons are
+the pieces themselves – a road, a settlement and a city in your colour as they stand on the
+island, and a card – with how many you have left.
+
 **A 7.** Nobody harvests. Whoever holds more than 7 resource cards gives half of them back. Then
 the player on turn moves the **robber** to another tile – it yields nothing while the robber
 stands there – and steals a random card from a player with a building next to it.
@@ -51,6 +55,13 @@ army** 2, point cards 1 each. The first to reach the goal (10) **on their own tu
 **Five or six players** (paired turns): in every turn a second player – three seats on – plays
 along after the first one: they may trade with the bank, build and play one card, but neither roll
 nor trade with the others. Then both move on by one seat.
+
+**On a computer or tablet** the phone page uses the big screen like the TV: the island large on
+the left; your cards and moves, everybody's seat and the log on the right (the build buttons show
+their costs there). A game can be played without a TV.
+
+Keep an eye on the sea: big ships pass by now and then – and about every five minutes something
+else comes up for a few seconds. Be quick.
 
 Every turn has a time limit. When it runs out (or an offline player is on turn) the turn is played
 to the end for them: a roll if still due, the robber moved and a card stolen if needed, then the

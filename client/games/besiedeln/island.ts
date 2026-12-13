@@ -28,6 +28,7 @@ import {
   type Graph,
   type Harbor,
   type Hex,
+  type KrakenInfo,
   type Piece,
   type Res,
   type Table,
@@ -133,6 +134,20 @@ function lean(rows: string[], shift: (y: number) => number): string[] {
     return '.'.repeat(2 + s) + r + '.'.repeat(2 - s);
   });
 }
+/** A 1 px dark frame around a sprite (like the roads'): one pixel wider on every side. */
+function outlined(rows: string[]): string[] {
+  const w = Math.max(...rows.map((r) => r.length)) + 2;
+  const at = (x: number, y: number) => (rows[y - 1]?.[x - 1] ?? '.') !== '.';
+  return Array.from({ length: rows.length + 2 }, (_, y) =>
+    Array.from({ length: w }, (_, x) =>
+      at(x, y)
+        ? rows[y - 1][x - 1]
+        : at(x - 1, y) || at(x + 1, y) || at(x, y - 1) || at(x, y + 1)
+          ? 'k'
+          : '.',
+    ).join(''),
+  );
+}
 
 // ------------------------------------------------------------------ art
 
@@ -220,31 +235,91 @@ const ROBBER = [
   '.aaAaa.',
   '.AA.AA.',
 ];
-const HUT = [
-  '......c..',
-  '....p.c..',
-  '...pppP..',
-  '..pppppP.',
-  '.pppppppP',
-  'pppppppPP',
-  '.wwwwwwW.',
-  '.wnwwdwW.',
-  '.wwwwdwW.',
-  '.WWWWdWW.',
-];
-const TOWER = [
-  'r.r.r',
-  'rrrrr',
-  'rlllr',
-  'rlnlr',
-  'rlllr',
-  'rlllr',
-  'rlnlr',
-  'rlllr',
-  'rlllr',
-  'RRRRR',
-];
+/** a settlement: the roof in the seat's colour, a chimney, a lit window and a door (framed: 13×13) */
+const HUT = outlined([
+  '.......cc..',
+  '.....p.cc..',
+  '....pppcc..',
+  '...pppppP..',
+  '..pppppppP.',
+  '.pppppppppP',
+  'pppppppppPP',
+  '.wwwwwwwwW.',
+  '.wnnwwwddW.',
+  '.wnnwwwddW.',
+  '.WWWWWWddW.',
+]);
+/** the tower of a city (framed: 9×14), the flag flies from its top */
+const TOWER = outlined([
+  'r.r.r.r',
+  'rrrrrrR',
+  'rllllRR',
+  'rllnlRR',
+  'rllnlRR',
+  'rllllRR',
+  'rllllRR',
+  'rllnlRR',
+  'rllnlRR',
+  'rllllRR',
+  'rllllRR',
+  'RRRRRRR',
+]);
 const BOAT = ['...P...', '..pP...', '.ppP...', 'ppppP..', '...O...', 'ooooooo', '.oOOOo.'];
+/** a two-master passing by on the open sea, bow to the right (framed: 23×20) */
+const SHIP = outlined([
+  '.......Txx...........',
+  '.......Txxx..........',
+  '.......T......T......',
+  '....uuuuuu..uuuuu....',
+  '....uuuuuU..uuuuU....',
+  '...uuuuuuuU.uuuuuU...',
+  '...uuuuuuuU.uuuuuU...',
+  '....uuuuuU..uuuuU....',
+  '.......T......T......',
+  '..uuuuuuuuU.uuuuuuU..',
+  '..uuuuuuuuU.uuuuuuU..',
+  '..uuuuuuuuU.uuuuuuU..',
+  '...uuuuuuU...uuuuU...',
+  '.......T......T....TT',
+  'oo.....T......T...oo.',
+  'ooooooooooooooooooo..',
+  '.ononnonnonnonnonoO..',
+  '..OOOOOOOOOOOOOOOOO..',
+]);
+/** the kraken's head (framed: 17×18); its tentacles are drawn around it */
+const KRAKEN_ROWS = [
+  '.......N.......',
+  '......NmM......',
+  '.....NmmmM.....',
+  '....NmmmmmM....',
+  '....NmmmmmM....',
+  '...NmmsmmmmM...',
+  '...NmmmmmsmM...',
+  '..NmmmmmmmmmM..',
+  '..NmsmmmmmmmM..',
+  '.NMMmmmmmmmMMM.',
+  '.NmmMMmmmMMmmM.',
+  '.mmeeeMmMeeemM.',
+  '.mmeqqemeqqemM.',
+  '.mmmeeemeeemmM.',
+  '..mmmmmmmmmMM..',
+  '..MmMmMmMmMmM..',
+];
+const KRAKEN = outlined(KRAKEN_ROWS);
+/** killed: crosses for eyes */
+const KRAKEN_DEAD = outlined(
+  KRAKEN_ROWS.map((r, y) =>
+    y === 11 ? '.mmqmqMmMqmqmM.' : y === 12 ? '.mmmqmmmmmqmmM.' : y === 13 ? '.mmqmqmmmqmqmM.' : r,
+  ),
+);
+const KRAKEN_PAL: Pal = {
+  m: '#c0457e',
+  M: '#7e2856',
+  N: '#ef86b4',
+  e: '#ffe866',
+  q: '#140c1c',
+  s: '#f6d2e2',
+};
 const GULL = [
   ['z.....z', '.z...z.', '..zZz..'],
   ['.......', 'zz.Z.zz', '..zZz..'],
@@ -265,7 +340,8 @@ const DOLPHIN_UP = [
 export const RES_ICON: Record<Res, string[]> = {
   wood: ['..OOOO.', '.OooooO', 'OotTtoO', 'OotTtoO', 'OooooOO', '.OOOOO.'],
   brick: ['.xxXxx.', '.XXXXX.', 'xxXxxXx', 'XXXXXXX', 'xXxxXxx', 'XXXXXXX'],
-  wool: ['.u.uu..', 'uuuuuu.', 'uuUuuqq', 'uuuuuqq', '.UuUu..', '.q..q..'],
+  // the sheep of the pastures, framed: white on the parchment chips
+  wool: outlined(SHEEP[0]),
   grain: ['.y.y.y.', 'yYyYyYy', '.yYyYy.', '..jjj..', '..jYj..', '.j.j.j.'],
   ore: ['..lll..', '.llrrR.', 'lrrsrRR', 'rrrRrRR', '.RRRRR.'],
 };
@@ -353,6 +429,8 @@ interface Sprites {
   icon: Record<Res, HTMLCanvasElement>;
   hut: Map<string, HTMLCanvasElement>;
   boat: Map<string, HTMLCanvasElement>;
+  ship: { r: HTMLCanvasElement; l: HTMLCanvasElement };
+  kraken: { live: HTMLCanvasElement; dead: HTMLCanvasElement; hit: HTMLCanvasElement };
 }
 
 let SPRITES: Sprites | null = null;
@@ -400,6 +478,19 @@ function sprites(): Sprites {
     ) as Record<Res, HTMLCanvasElement>,
     hut: new Map(),
     boat: new Map(),
+    ship: (() => {
+      const r = sprite(SHIP, PAL);
+      return { r, l: flipX(r) };
+    })(),
+    kraken: {
+      live: sprite(KRAKEN, { ...PAL, ...KRAKEN_PAL }),
+      dead: sprite(KRAKEN_DEAD, { ...PAL, ...KRAKEN_PAL }),
+      // a hit: the whole head flashes white for a moment
+      hit: sprite(
+        KRAKEN.map((r) => r.replace(/[^.]/g, 'b')),
+        PAL,
+      ),
+    },
   };
   return SPRITES;
 }
@@ -409,22 +500,135 @@ const coloured = (cache: Map<string, HTMLCanvasElement>, rows: string[], color: 
   return c;
 };
 
-const ICON_URLS = new Map<Res, string>();
+/**
+ * A settlement (a hut) or a city (a tower with a flag behind two houses) on corner (x, y) of `g`:
+ * on the island, and as the icons of the build buttons. `t`, `wave`: the flag in the wind.
+ */
+function drawHouse(
+  g: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  color: string,
+  city: boolean,
+  t = 0,
+  wave = 0,
+) {
+  const sp = sprites();
+  const hut = coloured(sp.hut, HUT, color);
+  g.fillStyle = 'rgba(20,12,28,0.35)';
+  if (!city) {
+    g.fillRect(x - 5, y + 3, 13, 1);
+    g.drawImage(hut, x - 6, y - 10);
+    return;
+  }
+  g.fillRect(x - 9, y + 5, 21, 1);
+  const tx = x - 1;
+  const ty = y - 17;
+  g.drawImage(sp.tower, tx, ty);
+  // the flag on the tower's top: a pole, the cloth waving in the seat's colour
+  g.fillStyle = '#140c1c';
+  g.fillRect(tx + 3, ty - 7, 3, 7);
+  g.fillStyle = '#6b3f22';
+  g.fillRect(tx + 4, ty - 6, 1, 6);
+  for (let c = 0; c < 5; c++) {
+    const off = Math.round(Math.sin(t * 7 - c * 1.3 + wave) * 0.8);
+    g.fillStyle = '#140c1c';
+    g.fillRect(tx + 5 + c, ty - 7 + off, 1, 4);
+    g.fillStyle = c ? color : shade(color, 0.7);
+    g.fillRect(tx + 5 + c, ty - 6 + off, 1, 2);
+  }
+  g.drawImage(hut, x - 10, y - 10);
+  g.drawImage(hut, x - 2, y - 8);
+}
+
+/**
+ * A pixel sprite as an image URL: square (shown as a square <img> without stretching it), `pad` px
+ * of room around it, scaled up 4× so the browser doesn't blur it.
+ */
+function iconUrl(src: HTMLCanvasElement, pad = 1): string {
+  const n = Math.max(src.width, src.height) + 2 * pad;
+  const c = document.createElement('canvas');
+  c.width = c.height = n * 4;
+  const g = ctx2d(c);
+  g.imageSmoothingEnabled = false;
+  const x = Math.floor((n - src.width) / 2);
+  const y = Math.floor((n - src.height) / 2);
+  g.drawImage(src, x * 4, y * 4, src.width * 4, src.height * 4);
+  return c.toDataURL();
+}
+
+const ICON_URLS = new Map<string, string>();
 /** A resource's pixel icon as an image URL (for the cards on the phones and the TV). */
 export function resIconUrl(res: Res): string {
   let u = ICON_URLS.get(res);
-  if (!u) {
-    const src = sprites().icon[res];
-    // 1 px of room around it, scaled up 4× so the browser doesn't blur it
-    const c = document.createElement('canvas');
-    c.width = (src.width + 2) * 4;
-    c.height = (src.height + 2) * 4;
-    const g = ctx2d(c);
-    g.imageSmoothingEnabled = false;
-    g.drawImage(src, 4, 4, src.width * 4, src.height * 4);
-    ICON_URLS.set(res, (u = c.toDataURL()));
-  }
+  // the sheep has its frame for room already
+  if (!u) ICON_URLS.set(res, (u = iconUrl(sprites().icon[res], res === 'wool' ? 0 : 1)));
   return u;
+}
+
+/** a development card: two parchment cards, a "?" on the front one */
+const DEV_CARD = outlined([
+  '...wwwwwwwww',
+  '...wWWWWWWWW',
+  '...wW......W',
+  'wwwwwwwwwW.W',
+  'wwwqqqqwwW.W',
+  'wwqqwwqqwW.W',
+  'wwwwwwqqwW.W',
+  'wwwwwqqwwW.W',
+  'wwwwqqwwwW.W',
+  'wwwwqqwwwWWW',
+  'wwwwwwwwwW..',
+  'wwwwqqwwwW..',
+  'wwwwqqwwwW..',
+  'wWWWWWWWWW..',
+]);
+
+export type PieceIcon = Piece | 'dev';
+/** A piece's icon: its image URL and its size in pixels of the island. */
+export interface PieceIconImg {
+  url: string;
+  w: number;
+  h: number;
+}
+const PIECE_ICONS = new Map<string, PieceIconImg>();
+/**
+ * The icon of a build button and the legend of costs: a road, a settlement and a city as they stand
+ * on the island (in `color`), a development card. Scaled up 4×, `w` × `h` pixels of the island.
+ */
+export function pieceIconUrl(kind: PieceIcon, color: string): PieceIconImg {
+  const key = `${kind}:${color}`;
+  let icon = PIECE_ICONS.get(key);
+  if (icon) return icon;
+  // the piece's box: where drawHouse draws around (x, y)
+  const [w, h, x, y] =
+    kind === 'city' ? [23, 31, 11, 25] : kind === 'settlement' ? [15, 15, 7, 11] : [19, 13, 0, 0];
+  const src = document.createElement('canvas');
+  const dev = kind === 'dev' ? sprite(DEV_CARD, PAL) : null;
+  src.width = dev?.width ?? w;
+  src.height = dev?.height ?? h;
+  const g = ctx2d(src);
+  if (dev) g.drawImage(dev, 0, 0);
+  else if (kind === 'road') {
+    // like an edge of a tile: 30° up, outline, colour and a light top as on the island
+    const pts: [number, number][] = [];
+    for (let k = 0; k <= 14; k++) pts.push([2 + k, Math.round(10 - (k * 8) / 14)]);
+    g.fillStyle = '#140c1c';
+    for (const [px, py] of pts) g.fillRect(px - 2, py - 2, 5, 5);
+    g.fillStyle = color;
+    for (const [px, py] of pts) g.fillRect(px - 1, py - 1, 3, 3);
+    g.fillStyle = 'rgba(255,255,255,0.35)';
+    for (const [px, py] of pts) g.fillRect(px - 1, py - 1, 1, 1);
+  } else drawHouse(g, x, y, color, kind === 'city');
+  const big = document.createElement('canvas');
+  big.width = src.width * 4;
+  big.height = src.height * 4;
+  const bg = ctx2d(big);
+  bg.imageSmoothingEnabled = false;
+  bg.drawImage(src, 0, 0, big.width, big.height);
+  icon = { url: big.toDataURL(), w: src.width, h: src.height };
+  PIECE_ICONS.set(key, icon);
+  return icon;
 }
 
 // ------------------------------------------------------------------ scene
@@ -492,6 +696,26 @@ interface Dolphin {
   splashed: number;
 }
 
+/** A ship passing by on the open sea (x: its middle, y: its keel; v px/s, dir: sailing right / left). */
+interface Ship {
+  x: number;
+  y: number;
+  dir: 1 | -1;
+  v: number;
+  wake: number;
+}
+/** The kraken on the island: where it rose (x, y: its middle at the waterline) and what it went through. */
+interface Kraken {
+  id: number;
+  x: number;
+  y: number;
+  /** when it rose, dived again (not killed), was killed; the last hit */
+  at: number;
+  gone: number | null;
+  dead: number | null;
+  hitAt: number;
+}
+
 /** Something to tap: a corner (v), an edge (e) or a tile (h). */
 export interface Target {
   k: 'v' | 'e' | 'h';
@@ -511,6 +735,8 @@ export interface IslandOptions {
   /** water around the island (px) */
   margin?: number;
   onTap?: ((t: Target | null) => void) | null;
+  /** a tap on the kraken (it then takes the tap, no corner or edge) */
+  onKraken?: ((id: number) => void) | null;
   /** pinch/wheel zoom and panning with buttons (phone) */
   zoom?: boolean;
 }
@@ -547,6 +773,10 @@ export class Island {
   g32: Uint32Array;
   /** piers and harbour signs (static, over the water) */
   deco: HTMLCanvasElement;
+  /** 1 where the piers and signs are */
+  decoAt: Uint8Array;
+  /** where each harbour's boat lies */
+  boatSpots: [number, number][] = [];
   roadsLayer: HTMLCanvasElement;
   marks: HTMLCanvasElement;
   objs: Obj[] = [];
@@ -556,6 +786,13 @@ export class Island {
   popups: Popup[] = [];
   gulls: Gull[] = [];
   dolphins: Dolphin[] = [];
+  ships: Ship[] = [];
+  /** keel rows where a ship can cross the whole picture on open water */
+  lanes: number[] = [];
+  nextShip = 12 + Math.random() * 18;
+  kraken: Kraken | null = null;
+  /** the last kraken seen (one that sank stays gone while the table still has it) */
+  krakenSeen = 0;
   colors: string[] = [];
   vb: number[] = [];
   roads: number[] = [];
@@ -589,15 +826,24 @@ export class Island {
   last = 0;
   destroyed = false;
   onTap: ((t: Target | null) => void) | null;
+  onKraken: ((id: number) => void) | null;
 
   constructor(
     parent: HTMLElement,
     table: Table,
-    { width = 448, height = 336, margin = 10, onTap = null, zoom = false }: IslandOptions = {},
+    {
+      width = 448,
+      height = 336,
+      margin = 10,
+      onTap = null,
+      onKraken = null,
+      zoom = false,
+    }: IslandOptions = {},
   ) {
     this.W = width;
     this.H = height;
     this.onTap = onTap;
+    this.onKraken = onKraken;
     this.canvas = document.createElement('canvas');
     this.canvas.className = 'bs-island';
     this.canvas.width = width;
@@ -613,6 +859,7 @@ export class Island {
     this.wdist = new Uint8Array(n);
     this.ldist = new Uint8Array(n);
     this.foamPh = new Float32Array(n);
+    this.decoAt = new Uint8Array(n);
     const layer = () => {
       const c = document.createElement('canvas');
       c.width = width;
@@ -634,6 +881,7 @@ export class Island {
     this.paintLand();
     this.placeObjects();
     this.drawHarbors();
+    this.findLanes();
     this.robber = table.robber;
     this.stormPos = [...this.robberSpot(table.robber, 'cloud')];
     this.robberPos = [...this.robberSpot(table.robber, 'figure')];
@@ -641,7 +889,7 @@ export class Island {
     if (zoom) this.setupZoom(parent);
     else parent.append(this.canvas);
     // with zoom the wrapper captures the pointer, so the click arrives there (not on the canvas)
-    if (onTap) (this.wrap ?? this.canvas).addEventListener('click', this.tap);
+    if (onTap || onKraken) (this.wrap ?? this.canvas).addEventListener('click', this.tap);
     this.last = performance.now();
     this.raf = requestAnimationFrame(this.frame);
   }
@@ -908,7 +1156,7 @@ export class Island {
   /** Harbours: a pier from each of the two corners into the sea, the sign with the rate. */
   drawHarbors() {
     const g = ctx2d(this.deco);
-    const { s } = this;
+    const { s, W, H } = this;
     for (const h of this.harbors) {
       const { A, B, mx, my, nx, ny } = this.edgeOut(h.e);
       for (const P of [A, B]) {
@@ -931,6 +1179,129 @@ export class Island {
       const sy = Math.round(my + ny * s * 0.72 - sign.height / 2);
       g.drawImage(sign, sx, sy);
     }
+    // what the piers and signs cover: boats, ships and the kraken stay off it
+    const px = g.getImageData(0, 0, W, H).data;
+    for (let i = 0; i < W * H; i++) if (px[i * 4 + 3]) this.decoAt[i] = 1;
+    this.boatSpots = this.harbors.map((h) => this.mooring(h.e));
+  }
+
+  /**
+   * Is the box (x0, y0)–(x1, y1) open water: no land, `coast` px or more from it, nothing of a
+   * harbour on it? Rows above the top of the island picture count as water (a ship's masts).
+   */
+  free(x0: number, y0: number, x1: number, y1: number, coast: number): boolean {
+    const { W, H } = this;
+    if (x0 < 0 || x1 >= W || y1 >= H) return false;
+    for (let y = Math.max(0, y0); y <= y1; y++)
+      for (let x = x0; x <= x1; x++) {
+        const i = y * W + x;
+        if (this.land[i] || this.wdist[i] < coast || this.decoAt[i]) return false;
+      }
+    return true;
+  }
+
+  /**
+   * Where the boat of a harbour lies: next to a pier, between the two, next to the other – the
+   * first spot that is water (the coast bulges at some corners), else further out to sea.
+   */
+  mooring(e: number): [number, number] {
+    const { A, B, mx, my, nx, ny } = this.edgeOut(e);
+    const l = Math.hypot(A[0] - B[0], A[1] - B[1]) || 1;
+    const tx = (A[0] - B[0]) / l;
+    const ty = (A[1] - B[1]) / l;
+    const { s } = this;
+    // the boat (7×7, drawn from x-3, y-5) plus the room it bobs about in
+    const fits = (x: number, y: number) => this.free(x - 5, y - 6, x + 5, y + 2, 2);
+    for (const out of [0.42, 0.6, 0.8, 1, 1.25, 1.5])
+      for (const along of [0.72, 0, -0.72]) {
+        const x = Math.round(mx + nx * s * out + tx * s * along);
+        const y = Math.round(my + ny * s * out + ty * s * along);
+        if (fits(x, y)) return [x, y];
+      }
+    return [Math.round(mx + nx * s * 0.42), Math.round(my + ny * s * 0.42)];
+  }
+
+  /**
+   * Where ships pass: keel rows from which a whole ship is open water all the way across (above
+   * or below the island, clear of piers and signs); the tops of its masts may stand above the picture.
+   */
+  findLanes() {
+    const { W, H } = this;
+    const h = sprites().ship.r.height;
+    const rowFree = new Uint8Array(H);
+    for (let y = 0; y < H; y++) rowFree[y] = this.free(0, y, W - 1, y, 4) ? 1 : 0;
+    for (let y = h - 7; y < H - 1; y++) {
+      let ok = true;
+      for (let r = Math.max(0, y - h + 1); r <= y + 1 && ok; r++) ok = rowFree[r] === 1;
+      if (ok) this.lanes.push(y);
+    }
+  }
+
+  /** Where the kraken rises off coastal edge e: open water as near that coast as it fits. */
+  krakenSpot(e: number): [number, number] | null {
+    const { mx, my, nx, ny } = this.edgeOut(e);
+    const { s, W } = this;
+    // its head and four tentacles, from the waterline (x, y) up
+    const fits = (x: number, y: number) => this.free(x - 20, y - 18, x + 20, y + 3, 3);
+    for (const out of [1.1, 1.35, 1.6, 1.9, 2.2, 2.6, 3])
+      for (const along of [0, 0.4, -0.4, 0.8, -0.8]) {
+        const x = Math.round(mx + nx * s * out - ny * s * along);
+        const y = Math.round(my + ny * s * out + nx * s * along);
+        if (fits(x, y)) return [x, y];
+      }
+    // else the nearest spot in the deep water that fits
+    let best: [number, number] | null = null;
+    let bd = Infinity;
+    for (let k = 0; k < this.deep.length; k += 5) {
+      const x = this.deep[k] % W;
+      const y = Math.floor(this.deep[k] / W);
+      const d = Math.hypot(x - mx, y - my);
+      if (d < bd && fits(x, y)) {
+        bd = d;
+        best = [x, y];
+      }
+    }
+    return best;
+  }
+
+  /** The kraken of the table: rises (new), dives again (gone), sinks (killed). */
+  setKraken(k: KrakenInfo | null) {
+    if (k && k.id !== this.krakenSeen) {
+      this.krakenSeen = k.id;
+      const at = this.krakenSpot(k.edge);
+      this.kraken = at && {
+        id: k.id,
+        x: at[0],
+        y: at[1],
+        at: this.t,
+        gone: null,
+        dead: null,
+        hitAt: -9,
+      };
+      if (at) for (const dx of [-14, 0, 14]) this.splash(at[0] + dx, at[1]);
+    }
+    const kr = this.kraken;
+    if (!kr) return;
+    if (k?.id === kr.id && k.dead !== null && kr.dead === null) {
+      kr.dead = this.t;
+      // a cloud of ink where it goes down
+      for (let n = 0; n < 26; n++) {
+        const a = Math.random() * Math.PI * 2;
+        const v = 4 + Math.random() * 10;
+        this.particles.push({
+          x: kr.x + Math.cos(a) * 4,
+          y: kr.y - 6 + Math.sin(a) * 3,
+          vx: Math.cos(a) * v,
+          vy: Math.sin(a) * v * 0.5,
+          life: 0,
+          max: 1.6 + Math.random(),
+          color: n % 3 ? '#2a1838' : '#4a2a5a',
+          size: 2,
+          g: 0,
+        });
+      }
+    }
+    if (!k && kr.dead === null && kr.gone === null) kr.gone = this.t;
   }
 
   // --------------------------------------------------------------- state
@@ -945,35 +1316,42 @@ export class Island {
     this.roads = [...t.roads];
     this.robber = t.robber;
     if (changed) this.drawRoads();
+    this.setKraken(t.kraken ?? null);
   }
 
+  /**
+   * All roads: corner to corner, so a road runs under the house at its end and roads that meet
+   * join – every outline first, then every colour (no dark seam where two roads meet).
+   */
   drawRoads() {
     const g = ctx2d(this.roadsLayer);
     g.clearRect(0, 0, this.W, this.H);
-    this.roads.forEach((seat, e) => {
-      if (seat >= 0) this.drawRoad(g, e, this.colors[seat] || '#fff');
-    });
+    const built = this.roads.flatMap((seat, e) => (seat >= 0 ? [e] : []));
+    for (const pass of [0, 1, 2] as const)
+      for (const e of built) this.drawRoad(g, e, this.colors[this.roads[e]] || '#fff', pass);
   }
 
-  /** A road along edge e: dark outline, the colour, a light top. */
-  drawRoad(g: CanvasRenderingContext2D, e: number, color: string) {
+  /** A road along edge e: dark outline (pass 0), the colour (1), a light top (2); all: -1. */
+  drawRoad(g: CanvasRenderingContext2D, e: number, color: string, pass: -1 | 0 | 1 | 2 = -1) {
     const [a, b] = this.g.eV[e];
-    const [ax, ay] = this.vpos[a];
-    const [bx, by] = this.vpos[b];
-    const x0 = ax + (bx - ax) * 0.2;
-    const y0 = ay + (by - ay) * 0.2;
-    const x1 = ax + (bx - ax) * 0.8;
-    const y1 = ay + (by - ay) * 0.8;
+    const [x0, y0] = this.vpos[a];
+    const [x1, y1] = this.vpos[b];
     const n = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0)));
     const pts: [number, number][] = [];
     for (let k = 0; k <= n; k++)
       pts.push([Math.round(x0 + ((x1 - x0) * k) / n), Math.round(y0 + ((y1 - y0) * k) / n)]);
-    g.fillStyle = '#140c1c';
-    for (const [x, y] of pts) g.fillRect(x - 2, y - 2, 4, 4);
-    g.fillStyle = color;
-    for (const [x, y] of pts) g.fillRect(x - 1, y - 1, 2, 2);
-    g.fillStyle = 'rgba(255,255,255,0.35)';
-    for (const [x, y] of pts) g.fillRect(x - 1, y - 1, 1, 1);
+    if (pass <= 0) {
+      g.fillStyle = '#140c1c';
+      for (const [x, y] of pts) g.fillRect(x - 2, y - 2, 5, 5);
+    }
+    if (pass === -1 || pass === 1) {
+      g.fillStyle = color;
+      for (const [x, y] of pts) g.fillRect(x - 1, y - 1, 3, 3);
+    }
+    if (pass === -1 || pass === 2) {
+      g.fillStyle = 'rgba(255,255,255,0.35)';
+      for (const [x, y] of pts) g.fillRect(x - 1, y - 1, 1, 1);
+    }
   }
 
   /** What can be tapped (glows), the chosen target and the piece to show there. */
@@ -1027,8 +1405,8 @@ export class Island {
     }
     for (let k = 0; k < 8; k++) {
       this.particles.push({
-        x: x + (Math.random() - 0.5) * 10,
-        y: y - 10,
+        x: x + (Math.random() - 0.5) * 12,
+        y: y - 14,
         vx: (Math.random() - 0.5) * 10,
         vy: -20 - Math.random() * 15,
         life: 0,
@@ -1050,7 +1428,7 @@ export class Island {
       for (let n = 0; n < g.n; n++)
         this.popups.push({
           x: x + n * 5 - (g.n - 1) * 2.5,
-          y: y - 9,
+          y: y - 13,
           res: g.res,
           at: this.t + delay + k * 0.05 + n * 0.18,
         });
@@ -1083,6 +1461,22 @@ export class Island {
     const r = this.canvas.getBoundingClientRect();
     const x = ((e.clientX - r.left) / r.width) * this.W;
     const y = ((e.clientY - r.top) / r.height) * this.H;
+    // the kraken first: a hit makes it flinch (the phone counts them)
+    const k = this.kraken;
+    if (
+      k &&
+      this.onKraken &&
+      k.gone === null &&
+      k.dead === null &&
+      this.t - k.at > 0.3 &&
+      Math.hypot(x - k.x, (y - (k.y - 7)) * 1.2) < Math.max(20, this.s * 0.7)
+    ) {
+      k.hitAt = this.t;
+      this.splash(k.x + (Math.random() - 0.5) * 24, k.y);
+      this.onKraken(k.id);
+      return;
+    }
+    if (!this.onTap) return;
     let best: Target | null = null;
     let bd = Infinity;
     const consider = (k: Target['k'], i: number, px: number, py: number, reach: number) => {
@@ -1313,13 +1707,65 @@ export class Island {
         this.splash(d.x + d.dir * 26, d.y);
       }
     }
+    // now and then a big ship passes by on the open sea (one at a time)
+    if (this.lanes.length && !this.ships.length && (this.nextShip -= dt) <= 0) {
+      const dir = Math.random() < 0.5 ? 1 : -1;
+      const w = sprites().ship.r.width;
+      this.ships.push({
+        x: dir > 0 ? -w : W + w,
+        y: this.lanes[Math.floor(Math.random() * this.lanes.length)],
+        dir,
+        v: 8 + Math.random() * 5,
+        wake: 0,
+      });
+      this.nextShip = 25 + Math.random() * 35;
+    }
+    for (const sh of this.ships) {
+      sh.x += sh.dir * sh.v * dt;
+      if ((sh.wake -= dt) > 0) continue;
+      sh.wake = 0.1;
+      // foam trailing behind the stern
+      this.particles.push({
+        x: sh.x - sh.dir * (9 + Math.random() * 3),
+        y: sh.y - Math.random() * 2,
+        vx: -sh.dir * (2 + Math.random() * 3),
+        vy: 0,
+        life: 0,
+        max: 1 + Math.random() * 0.6,
+        color: Math.random() < 0.5 ? '#e8fbff' : '#a8e2ff',
+        size: 1,
+        g: 0,
+      });
+    }
+    this.ships = this.ships.filter((sh) => sh.x > -40 && sh.x < W + 40);
+    // the kraken: bubbles while it sinks; gone once it is under
+    const kr = this.kraken;
+    if (kr) {
+      if (kr.dead !== null && this.t - kr.dead < 1.8 && Math.random() < dt * 30)
+        this.particles.push({
+          x: kr.x + (Math.random() - 0.5) * 22,
+          y: kr.y,
+          vx: 0,
+          vy: -10 - Math.random() * 8,
+          life: 0,
+          max: 0.5,
+          color: '#a8e2ff',
+          size: 1,
+          g: 0,
+        });
+      if (
+        (kr.gone !== null && this.t - kr.gone > 0.7) ||
+        (kr.dead !== null && this.t - kr.dead > 2.2)
+      )
+        this.kraken = null;
+    }
     // chimney smoke
     this.vb.forEach((b, v) => {
       if (b < 0) return;
       const city = vbCity(b);
       if (hash(v, Math.floor(this.t * 1.3), 11) > (city ? 0.05 : 0.025)) return;
       const [x, y] = this.vpos[v];
-      const ch = city ? [x - 6, y - 10] : [x + 2, y - 9];
+      const ch = city ? [x + 6, y - 9] : [x + 2, y - 11];
       if (this.particles.length < 400)
         this.particles.push({
           x: ch[0],
@@ -1461,14 +1907,11 @@ export class Island {
       ctx.globalAlpha = 1;
     }
 
-    // harbour boats
-    this.harbors.forEach((h, k) => {
-      const { A, B, mx, my, nx, ny } = this.edgeOut(h.e);
-      const tx = (A[0] - B[0]) / (Math.hypot(A[0] - B[0], A[1] - B[1]) || 1);
-      const ty = (A[1] - B[1]) / (Math.hypot(A[0] - B[0], A[1] - B[1]) || 1);
+    // harbour boats (on the water next to their piers: see mooring())
+    this.boatSpots.forEach(([x, y], k) => {
       const boat = coloured(sp.boat, BOAT, '#f4f0ff');
-      const bx = Math.round(mx + nx * s * 0.42 + tx * s * 0.62 + Math.cos(t * 0.4 + k) * 1.5);
-      const by = Math.round(my + ny * s * 0.42 + ty * s * 0.62 + Math.sin(t * 2 + k) * 0.8);
+      const bx = Math.round(x + Math.cos(t * 0.4 + k) * 1.5);
+      const by = Math.round(y + Math.sin(t * 2 + k) * 0.8);
       ctx.drawImage(boat, bx - 3, by - 5);
       ctx.fillStyle = 'rgba(232,251,255,0.7)';
       if (Math.floor(t * 3 + k) % 2) ctx.fillRect(bx - 3, by + 2, 1, 1);
@@ -1489,6 +1932,15 @@ export class Island {
       const img = u < 0.35 ? set.up : u < 0.65 ? set.flat : set.down;
       ctx.drawImage(img, Math.round(x - img.width / 2), Math.round(y - img.height / 2));
     }
+
+    // ships passing by, rocking a little
+    for (const sh of this.ships) {
+      const img = sh.dir > 0 ? sp.ship.r : sp.ship.l;
+      const bob = Math.round(Math.sin(t * 1.4 + sh.v) * 0.6);
+      ctx.drawImage(img, Math.round(sh.x - img.width / 2), sh.y - img.height + 1 + bob);
+    }
+
+    this.drawKraken();
 
     // the chips: resource and number in the middle of every tile; the rolled number flashes
     const hotNow =
@@ -1556,8 +2008,8 @@ export class Island {
       list.push({ y: y + 2, fn: () => this.drawHouse(x, y + drop, color, vbCity(b), v) });
       // a villager walking around the house
       const a = t * 0.5 + v * 2.1;
-      const vx = Math.round(x + Math.sin(a) * s * 0.3);
-      const vy = Math.round(y + 4 + Math.cos(a) * 1.5);
+      const vx = Math.round(x + Math.sin(a) * s * 0.36);
+      const vy = Math.round(y + 6 + Math.cos(a) * 1.5);
       list.push({
         y: vy,
         fn: () => this.drawVillager(vx, vy, color, Math.cos(a) > 0 ? 1 : -1),
@@ -1655,29 +2107,12 @@ export class Island {
     ctx.globalAlpha = 1;
   }
 
-  /** A settlement (a hut) or a city (a tower with a flag behind two houses) on corner (x, y). */
-  drawHouse(x: number, y: number, color: string, city: boolean, key: number) {
-    const { ctx, t } = this;
-    const sp = sprites();
-    const hut = coloured(sp.hut, HUT, color);
-    ctx.fillStyle = 'rgba(20,12,28,0.35)';
-    ctx.fillRect(x - 5, y + 2, city ? 13 : 10, 1);
-    if (!city) {
-      ctx.drawImage(hut, x - 4, y - 8);
-      return;
-    }
-    const tx = x + 1;
-    const ty = y - 15;
-    ctx.drawImage(sp.tower, tx, ty);
-    ctx.fillStyle = '#6b3f22';
-    ctx.fillRect(tx + 2, ty - 6, 1, 6);
-    ctx.fillStyle = color;
-    for (let c = 0; c < 4; c++) {
-      const off = Math.round(Math.sin(t * 7 - c * 1.3 + key) * 0.8);
-      ctx.fillRect(tx + 3 + c, ty - 6 + off, 1, 2);
-    }
-    ctx.drawImage(hut, x - 8, y - 8);
-    ctx.drawImage(hut, x - 2, y - 6);
+  /**
+   * A settlement (a hut) or a city (a tower with a flag behind two houses) standing on corner
+   * (x, y) – over the ends of the roads that meet there. `wave`: the flag's phase.
+   */
+  drawHouse(x: number, y: number, color: string, city: boolean, wave: number) {
+    drawHouse(this.ctx, x, y, color, city, this.t, wave);
   }
 
   drawVillager(x: number, y: number, color: string, dir: number) {
@@ -1701,6 +2136,73 @@ export class Island {
     ctx.fillStyle = 'rgba(10,6,20,0.4)';
     ctx.fillRect(Math.round(x) - 4, Math.round(y), 9, 2);
     ctx.drawImage(img, Math.round(x - 3), Math.round(y - 10 + b));
+  }
+
+  /**
+   * The kraken: its head and four waving tentacles out of the water (only what is above the
+   * waterline), rising in 0.6 s; a hit flashes and shakes it; killed, it goes limp and sinks.
+   */
+  drawKraken() {
+    const k = this.kraken;
+    if (!k) return;
+    const { ctx, t } = this;
+    const sp = sprites().kraken;
+    let up = Math.min(1, (t - k.at) / 0.6);
+    if (k.gone !== null) up = Math.min(up, 1 - (t - k.gone) / 0.6);
+    if (k.dead !== null) up = Math.min(up, 1 - (t - k.dead) / 1.8);
+    if (up <= 0) return;
+    const e = up * up * (3 - 2 * up);
+    const sink = Math.round((1 - e) * 24);
+    const dead = k.dead !== null;
+    const flash = t - k.hitAt < 0.12;
+    const x = k.x + (t - k.hitAt < 0.3 ? Math.round(Math.sin(t * 80) * 1.5) : 0);
+    const wl = k.y;
+    const bob = dead ? 0 : Math.round(Math.sin(t * 2.2));
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, this.W, wl + 1);
+    ctx.clip();
+    // tentacles: [offset, length, phase]; the outlines first, then the colour and the suckers
+    const arms: [number, number, number][] = [
+      [-17, 15, 0],
+      [-11, 11, 1.9],
+      [11, 12, 3.3],
+      [17, 16, 4.6],
+    ];
+    const sway = dead ? 0.6 : 3;
+    for (const pass of [0, 1])
+      for (const [dx, h, ph] of arms) {
+        const side = Math.sign(dx);
+        for (let j = 0; j <= h; j++) {
+          const f = j / h;
+          const px = Math.round(
+            x + dx + Math.sin(t * 3 + ph + j * 0.4) * sway * f + side * f * f * (dead ? 1 : 4),
+          );
+          const py = wl + 2 + sink + bob - j;
+          const w = f < 0.45 ? 3 : f < 0.8 ? 2 : 1;
+          const lx = px - (w >> 1);
+          if (pass === 0) {
+            ctx.fillStyle = '#140c1c';
+            ctx.fillRect(lx - 1, py - 1, w + 2, 3);
+            continue;
+          }
+          ctx.fillStyle = flash ? '#eef2fc' : '#c0457e';
+          ctx.fillRect(lx, py, w, 1);
+          if (!flash && w > 1 && j % 3 === 1) {
+            ctx.fillStyle = '#f6d2e2';
+            ctx.fillRect(side > 0 ? lx : lx + w - 1, py, 1, 1);
+          }
+        }
+      }
+    const img = flash ? sp.hit : dead ? sp.dead : sp.live;
+    ctx.drawImage(img, x - Math.floor(img.width / 2), wl - 13 + sink + bob);
+    ctx.restore();
+    // foam where it breaks the surface
+    ctx.fillStyle = 'rgba(232,251,255,0.85)';
+    const frame = Math.floor(t * 8);
+    for (let dx = -21; dx <= 21; dx++)
+      if (hash(dx, frame, 21) < 0.5 * e)
+        ctx.fillRect(x + dx, wl + (hash(dx, frame, 22) < 0.5 ? 0 : 1), 1, 1);
   }
 
   drawStorm(sx: number, sy: number) {
