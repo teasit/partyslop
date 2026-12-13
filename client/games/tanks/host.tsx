@@ -259,7 +259,7 @@ function Play({ data: x, api }: Props<'play'>) {
       return {
         pid: tk.pid,
         color: p.color || '#ff4f9a',
-        face: api.faceEl(p, 24, '', 'idle', { react: false }),
+        player: p,
       };
     });
     const f = new Battlefield(stage.current!, {
@@ -335,6 +335,7 @@ function Play({ data: x, api }: Props<'play'>) {
         );
       }
     }
+    f.cheer(x.phase === 'over' ? x.winners : []);
     if (x.phase === 'over' && prevPhase !== 'over') audio.fanfare();
     last.current.phase = x.phase;
     last.current.turn = x.turn;

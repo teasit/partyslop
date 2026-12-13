@@ -29,7 +29,9 @@ at the end of the round wins it.
   weapon or a repair (+30 armour).
 - The round ends when only one tank (or team) is left – its destroyed members win with it – or
   after the last turn: then the side with the most armour left wins.
-- **The TV** shows the battlefield with everybody's face over their tank, a health bar, the
+- **The TV** shows the battlefield with every player's avatar looking out of their tank's hatch
+  (towards the screen while standing, in profile while driving; surprised when hit, laughing
+  after a kill, sad when nearly destroyed, cheering when the round is won), a health bar, the
   damage flying off every hit; your phone shows what your shot did after every volley and buzzes.
 - Keyboard on a computer: ←/→ angle, ↑/↓ power (Shift = 5 at a time), A/D drive, Q/E weapon,
   Space fire.

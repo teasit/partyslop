@@ -364,6 +364,52 @@ test(
   },
 );
 
+test(
+  'browser: canvas busts – painted in every facing, the profiles turned the other way',
+  { skip },
+  async () => {
+    const { page, errors, close } = await open('/preview.html?lab');
+    await page.waitForSelector('.lab-hatches canvas.lab-hatch', { timeout: 10_000 });
+    // wait until the game loop painted every facing
+    await page.waitForFunction(
+      () =>
+        [...document.querySelectorAll<HTMLCanvasElement>('.lab-hatches canvas')].every((c) =>
+          c
+            .getContext('2d')!
+            .getImageData(0, 0, c.width, c.height)
+            .data.some((v, i) => i % 4 === 3 && v > 0),
+        ),
+      undefined,
+      { timeout: 10_000 },
+    );
+    const shots = await page.$$eval('.lab-hatches canvas', (els) =>
+      (els as HTMLCanvasElement[]).map((c) => {
+        const d = c.getContext('2d')!.getImageData(0, 0, c.width, c.height);
+        return {
+          facing: c.dataset.facing,
+          w: c.width,
+          h: c.height,
+          px: [...d.data].filter((v, i) => i % 4 === 3 && v > 0).length,
+          data: c.toDataURL(),
+        };
+      }),
+    );
+    assert.deepEqual(
+      shots.map((s) => s.facing),
+      ['front', 'left', 'right', 'back'],
+    );
+    // cut at the hatch (HATCH_H = 32 → 64 canvas px, the lab adds 12 above for the sign): shorter
+    // than the bust down to the waist (BUST_H = 43 → 86 canvas px)
+    assert.ok(shots.every((s) => s.h === 76 && s.px > 200));
+    const [front, left, right] = shots;
+    assert.notEqual(left.data, front.data);
+    assert.notEqual(right.data, front.data);
+    assert.notEqual(left.data, right.data);
+    assert.deepEqual(errors, []);
+    await close();
+  },
+);
+
 test('browser: the admin page loads on the admin port', { skip }, async () => {
   const ctx = await browser.newContext();
   const page = await ctx.newPage();
