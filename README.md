@@ -39,7 +39,7 @@ All features in detail: [docs/features.md](docs/features.md).
 ```bash
 docker run -d --name partyslop \
   -p 8080:8080 \
-  -p 192.168.1.10:8081:8081 \
+  -p 127.0.0.1:8081:8081 \
   -v ./content:/content:ro \
   -v ./data:/data \
   -v ./emotes:/emotes \
@@ -48,8 +48,10 @@ docker run -d --name partyslop \
 ```
 
 > [!IMPORTANT]
-> On first run, open the admin page `http://<server-lan-ip>:8081`
+> On first run, open the admin page `http://localhost:8081` on the server
 > and create a **VIP** profile. VIP level is required to host a lobby!
+> From another computer, tunnel to it (`ssh -L 8081:localhost:8081 <server>`),
+> or bind the port to the server's LAN IP instead of `127.0.0.1`.
 
 Once you have a VIP-profile head to `http://<server>:8080` on the TV/laptop,
 choose **HOST**, tap your VIP profile and enter the PIN. The TV shows the new
@@ -64,7 +66,7 @@ see [Development](docs/development.md#running-without-docker).
 | Port                       | Purpose                                                                                                                                   | Exposure                                                                           |
 | -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
 | `8080`                     | App, REST + WebSocket                                                                                                                     | Must be published to the internet for Remote Play (ideally behind a reverse proxy) |
-| `8081`                     | Admin page. Profile management, lobby management, Discord bot settings, AI moderator usage overiew, shop management etc.                  | Should be exposed on **LAN only**                                                  |
+| `8081`                     | Admin page. Profile management, lobby management, Discord bot settings, AI moderator usage overiew, shop management etc.                  | **Never** to the internet: `localhost` only (as in the example) or LAN only        |
 | `HTTPS_PORT` (e.g. `8443`) | Optional: App with self-signed certificater. If you don't have/want a reverse proxy. See also: [HTTPS](#https-microphone--motion-sensors) | like `8080`                                                                        |
 
 ## HTTPS (microphone & motion sensors)
