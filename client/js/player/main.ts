@@ -1289,7 +1289,17 @@ function showIdle() {
 }
 
 const looks = (p: PublicProfile | null) =>
-  JSON.stringify([p?.name, p?.avatar, p?.color, p?.vip, p?.faces, p?.views, p?.equip, p?.title, p?.glassesY]);
+  JSON.stringify([
+    p?.name,
+    p?.avatar,
+    p?.color,
+    p?.vip,
+    p?.faces,
+    p?.views,
+    p?.equip,
+    p?.title,
+    p?.glassesY,
+  ]);
 
 const viewKey = (v: PlayerView | null) =>
   v

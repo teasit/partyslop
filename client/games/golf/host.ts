@@ -224,7 +224,6 @@ function course(root: HTMLElement, d: V<'course'>, api: Api) {
   const timers: number[] = [];
   const later = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, ms));
 
-
   const drawHoleInfo = (x: V<'course'>, hole: Hole) => {
     append(clear(holeInfo), [
       h('div.gf-holeno', t('golf.board.hole', { n: x.hole + 1, total: x.holes })),

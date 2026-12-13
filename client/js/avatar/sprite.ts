@@ -10,7 +10,16 @@
  *   av.info?.hands.R   where the right hand is (body grid art pixels of the view)
  */
 import type { Pose, View } from '/shared/items.js';
-import { bodyAt, isClip, swingArm, SIDES, type Body, type Clip, type Side, type V2 } from '/shared/avatar/rig.js';
+import {
+  bodyAt,
+  isClip,
+  swingArm,
+  SIDES,
+  type Body,
+  type Clip,
+  type Side,
+  type V2,
+} from '/shared/avatar/rig.js';
 import { loadImg, type Img, type Look } from './core.js';
 import { animatedGear, frameOf, gearOf, hasGear, type Gear } from './gear.js';
 import { headOf, selfieFor, type HeadKind } from './head.js';
@@ -101,7 +110,12 @@ export class AvatarSprite {
 
   constructor(
     look: Look | null | undefined,
-    { k = K, head = 'face', gear = true, canvas }: { k?: number; head?: HeadKind; gear?: boolean; canvas?: HTMLCanvasElement } = {},
+    {
+      k = K,
+      head = 'face',
+      gear = true,
+      canvas,
+    }: { k?: number; head?: HeadKind; gear?: boolean; canvas?: HTMLCanvasElement } = {},
   ) {
     this.look = look;
     this.k = k;

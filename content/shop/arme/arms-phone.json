@@ -9,8 +9,5 @@
   "frames": 3,
   "frameMs": 160,
   "attach": "grip",
-  "pivot": [
-    4,
-    10
-  ]
+  "pivot": [4, 10]
 }

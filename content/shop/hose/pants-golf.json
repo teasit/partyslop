@@ -5,10 +5,7 @@
     "en": "Plaid golf pants"
   },
   "order": 1030,
-  "offset": [
-    0,
-    24
-  ],
+  "offset": [0, 24],
   "limb": {
     "legs": "#e8d8a0"
   }

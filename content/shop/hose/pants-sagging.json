@@ -5,10 +5,7 @@
     "en": "Sagging baggy jeans"
   },
   "order": 990,
-  "offset": [
-    0,
-    23
-  ],
+  "offset": [0, 23],
   "limb": {
     "legs": "#3a5aa8"
   }

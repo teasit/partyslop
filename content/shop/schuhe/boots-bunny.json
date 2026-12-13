@@ -9,8 +9,5 @@
   "frames": 2,
   "frameMs": 320,
   "bevel": true,
-  "pivot": [
-    6,
-    15
-  ]
+  "pivot": [6, 15]
 }

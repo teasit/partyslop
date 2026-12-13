@@ -9,8 +9,5 @@
   "frames": 3,
   "frameMs": 160,
   "bevel": true,
-  "offset": [
-    0,
-    6
-  ]
+  "offset": [0, 6]
 }

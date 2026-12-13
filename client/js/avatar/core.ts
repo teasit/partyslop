@@ -202,7 +202,11 @@ export function bevel(
 }
 
 /** A tiled pattern (art pixels scaled to s canvas pixels each). */
-export function patternOf(ctx: CanvasRenderingContext2D, src: Img, s: number): CanvasPattern | null {
+export function patternOf(
+  ctx: CanvasRenderingContext2D,
+  src: Img,
+  s: number,
+): CanvasPattern | null {
   const c = document.createElement('canvas');
   c.width = Math.max(1, Math.round(src.width * s));
   c.height = Math.max(1, Math.round(src.height * s));

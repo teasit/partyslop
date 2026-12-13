@@ -10,9 +10,6 @@
   "frameMs": 70,
   "bevel": true,
   "attach": "grip",
-  "pivot": [
-    7,
-    7
-  ],
+  "pivot": [7, 7],
   "depth": "front"
 }

@@ -277,12 +277,7 @@ function top(slot: string, p: Pic): Pic | null {
     case 'outfit':
       return disc(Math.max(p.w, 40), 14, dominant(p, 0, Math.ceil(p.h / 3)) ?? main, out);
     case 'cape':
-      return disc(
-        Math.max(12, Math.round(p.w * 0.8)),
-        Math.max(6, Math.round(p.h / 3)),
-        main,
-        out,
-      );
+      return disc(Math.max(12, Math.round(p.w * 0.8)), Math.max(6, Math.round(p.h / 3)), main, out);
     case 'boots':
       return disc(8, 10, main, out);
     default:
@@ -291,7 +286,10 @@ function top(slot: string, p: Pic): Pic | null {
 }
 
 async function load(file: string): Promise<Pic> {
-  const { data, info } = await sharp(file).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+  const { data, info } = await sharp(file)
+    .ensureAlpha()
+    .raw()
+    .toBuffer({ resolveWithObject: true });
   return { w: info.width, h: info.height, d: new Uint8ClampedArray(data) };
 }
 

@@ -184,13 +184,18 @@ export function faceEl(
     const ctx = canvas.getContext('2d')!;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     const headC = drawHead(player?.color || '#ff4f9a', img, K, headOf(player, 'face'), p, view);
-    ctx.drawImage(headC, Math.round((canvas.width - headC.width) / 2), Math.round((canvas.height - headC.height) / 2));
+    ctx.drawImage(
+      headC,
+      Math.round((canvas.width - headC.width) / 2),
+      Math.round((canvas.height - headC.height) / 2),
+    );
     outline(ctx, canvas.width, canvas.height);
   };
   const draw = (p: Pose) => {
     current = p;
     paint(null, p);
-    const src = view === 'front' ? faceFor(player, p) : view === 'top' ? null : player?.views?.[view] || null;
+    const src =
+      view === 'front' ? faceFor(player, p) : view === 'top' ? null : player?.views?.[view] || null;
     if (src) loadImg(src).then((img) => img && current === p && paint(img, p));
   };
   draw(pose);
@@ -215,7 +220,16 @@ export function faceEl(
 
 /** Everything that changes how a player looks. */
 export const looksOf = (p: Look | null | undefined) =>
-  JSON.stringify([p?.name, p?.avatar, p?.color, p?.faces, p?.views, p?.equip, p?.title, p?.glassesY]);
+  JSON.stringify([
+    p?.name,
+    p?.avatar,
+    p?.color,
+    p?.faces,
+    p?.views,
+    p?.equip,
+    p?.title,
+    p?.glassesY,
+  ]);
 
 /** Repaints every avatar and face of a player that is on screen (after a profile change). */
 export function refreshPlayer(player: Look & { id: string }, root: ParentNode = document) {
@@ -246,7 +260,13 @@ export function reactAvatars(
   emotion: string | null | undefined,
   root: ParentNode = document,
 ): number {
-  if (!pid || !emotion || emotion === 'idle' || !isClip(emotion) || !POSE_NAMES.includes(emotion as Pose))
+  if (
+    !pid ||
+    !emotion ||
+    emotion === 'idle' ||
+    !isClip(emotion) ||
+    !POSE_NAMES.includes(emotion as Pose)
+  )
     return 0;
   let n = 0;
   for (const el of root.querySelectorAll<LiveEl>(`[data-pid="${CSS.escape(pid)}"]`)) {

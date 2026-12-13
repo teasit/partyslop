@@ -21,9 +21,13 @@ background in one sub folder per slot of `/content/shop/`. The file name is the 
 - **18+ items:** put them into a sub folder `ab18/` of the slot (e.g. `/content/shop/kleidung/ab18/`).
   They are hidden in [SFW lobbies](../features.md#18-and-sfw-lobbies) and taken off there.
 - **Boots** are drawn for the left foot (toe pointing left) and mirrored for the right one.
-- **Back sides:** avatars can be seen from behind (the bowler in [Bowling](../games/bowling.md)).
-  Put a `<name>.back.png` next to `<name>.png` (seen from behind, left/right as on screen); without
-  one the front is mirrored and glasses disappear (`"back": false` hides other items too).
+- **Views:** avatars are seen from the front, from behind (the bowler in
+  [Bowling](../games/bowling.md)), from the side (Golf, Horde, Snapshot) and from above (future
+  top-down games). Put `<name>.back.png`, `<name>.side.png` (facing right) and `<name>.top.png`
+  next to `<name>.png`. Without them the avatar makes one from the front picture: mirrored from
+  behind, squeezed from the side, a disc in the item's colours from above (glasses disappear from
+  behind). `"views": { "back": false }` hides an item in a view. A start for your own:
+  `node scripts/item-views.ts <name>` draws the side and top pictures of an item, to touch up.
 - **Animated items:** the frames side by side in one picture, `"frames"` and `"frameMs"` in the
   settings.
 - **Patterns** (arms, pants): a `<name>.pattern.png` is tiled over the arms or trousers (tattoos,
@@ -38,37 +42,45 @@ Every key is optional; what is wrong is skipped (the server log says why).
 
 ```json
 {
+  "version": 2,
   "name": { "de": "Goldene Krone", "en": "Golden crown" },
   "tier": "epic",
-  "sink": 6
+  "offset": [0, 6]
 }
 ```
 
-| Key                 | For                  | Meaning                                                                     |
-| ------------------- | -------------------- | --------------------------------------------------------------------------- |
-| `name`              | all                  | shop name – a text, or one per language (`de`, `en`, …)                     |
-| `price`             | all                  | gold (0 = free for everybody); default: the price of its tier (admin panel) |
-| `tier`              | all                  | `rare`, `epic` or `legendary`: coloured border and the tier's price         |
-| `unlock`            | all                  | `"<game>:<achievement>"` – not for sale, the reward for that achievement    |
-| `nsfw`              | all                  | `true`: an 18+ item (like the `ab18/` folder)                               |
-| `order`             | all                  | position in the shop (lower first; items without come last, by name)        |
-| `frames`, `frameMs` | all                  | animated: that many frames side by side, shown `frameMs` each               |
-| `bevel`             | all                  | `true`: light top and dark bottom edges (the look of the built-in items)    |
-| `back`              | all                  | `false`: not visible from behind                                            |
-| `sink`              | hat, hair            | rows that overlap the head (default 4 / 12; negative: floats above it)      |
-| `y`                 | glasses, cape, pants | top row relative to the head (glasses) or the torso (default 14 / −2 / 20)  |
-| `dx`                | boots                | moves the left boot sideways (the toe sticks out)                           |
-| `arms`, `legs`      | outfit               | colour of sleeves / trousers, e.g. `"#223344"`                              |
-| `noArms`, `wrap`    | outfit               | the outfit draws the arms itself and is `wrap` pixels wider on each side    |
-| `pants`             | pants                | `{ "legs": "#3a5aa8", "shorts": 9, "stripe": "#fff", "skin": "#f2c79b" }`   |
-| `arm`               | arms                 | `{ "place": "wrist" \| "hand" \| "upper" \| "gadget", "grip": [7, 9], … }`  |
-| `patternBevel`      | arms, pants          | edges on the tiles of the pattern                                           |
+| Key                 | For    | Meaning                                                                       |
+| ------------------- | ------ | ----------------------------------------------------------------------------- |
+| `version`           | all    | `2` – this format (without it: format 1, see below)                           |
+| `name`              | all    | shop name – a text, or one per language (`de`, `en`, …)                       |
+| `price`             | all    | gold (0 = free for everybody); default: the price of its tier (admin panel)   |
+| `tier`              | all    | `rare`, `epic` or `legendary`: coloured border and the tier's price           |
+| `unlock`            | all    | `"<game>:<achievement>"` – not for sale, the reward for that achievement      |
+| `nsfw`              | all    | `true`: an 18+ item (like the `ab18/` folder)                                 |
+| `order`             | all    | position in the shop (lower first; items without come last, by name)          |
+| `frames`, `frameMs` | all    | animated: that many frames side by side, shown `frameMs` each                 |
+| `bevel`             | all    | `true`: light top and dark bottom edges (the look of the built-in items)      |
+| `views`             | all    | `{ "back": false, "side": false, "top": false }`: not visible in that view    |
+| `attach`            | all    | where it sits: `head`, `face`, `chest`, `back`, `hip`, `upperArm`, `forearm`, |
+|                     |        | `hand`, `grip` (held), `foot` – the slot's default fits most items            |
+| `pivot`             | all    | the pixel of the picture that sits on that point, e.g. `[7, 9]` (the grip)    |
+| `offset`            | all    | moves it, art pixels, `[x, y]` (y down) – e.g. a hat's rows over the head     |
+| `viewOffset`        | all    | the same for one view only: `{ "side": [1, 0] }`                              |
+| `sides`             | arms   | `"one"`: on one arm only                                                      |
+| `depth`, `rest`     | arms   | held things: `"front"` = drawn over the hand; `"high"` = the hand is raised   |
+| `limb`              | arms,  | colours and shape of the limbs: `sleeve`, `hand`, `radius` (wider), `stretch` |
+|                     | outfit | (longer forearms), `muscle`; trousers: `legs`, `shorts`, `stripe`, `skin`     |
+| `hidesArms`, `wrap` | outfit | the outfit draws the arms itself and is `wrap` pixels wider on each side      |
+| `patternBevel`      | arms,  | edges on the tiles of the pattern                                             |
+|                     | pants  |                                                                               |
 
-`arm` in detail (see `ArmSpec` in [`shared/items.ts`](../../shared/items.ts)): `place` – at the
-wrists, over the hands (gloves), on the upper arms, or held in one hand (`gadget`, `grip` = the
-pixel in the middle of the hand, `over` = drawn over the hand, `hold: "high"` = raised); `sides:
-"one"` – one hand only; `sleeve` / `hand` – colours; `puff` – wider arms; `stretch` – longer
-forearms; `muscle` – muscle arms of that size.
+Slot defaults (see `SLOT_DEFAULTS` in [`shared/items.ts`](../../shared/items.ts)): hats sit on the
+head 4 rows deep (`offset [0, 4]`), hair 12, glasses on the face at row 14, outfits on the chest,
+trousers at the hip, capes on the back, boots on the feet, arm items on the forearms.
+
+**Format 1** (no `"version"`, the keys `sink`, `y`, `dx`, `back`, `arms`, `legs`, `noArms`,
+`pants`, `arm`) is still read and translated when the server starts. The built-in items were
+rewritten once with `node scripts/items-v2.ts` (`--check` lists what it would change).
 
 The server reads the files when it starts; phones and TVs pick up changed pictures and settings on
 their next load (no stale cache).

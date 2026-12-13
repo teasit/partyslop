@@ -10,8 +10,5 @@
   "frameMs": 200,
   "bevel": true,
   "attach": "grip",
-  "pivot": [
-    4,
-    13
-  ]
+  "pivot": [4, 13]
 }

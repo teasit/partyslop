@@ -20,6 +20,7 @@ import path from 'node:path';
 import sharp from 'sharp';
 import { SLOTS, SLOT_FOLDERS, FACE_EMOTIONS, DEFAULT_PRICES, type Item } from '../shared/items.ts';
 import { BUILTIN_SHOP, prepareItems } from '../server/items.ts';
+import { withDefaults } from '../shared/itemfiles.ts';
 import { tvFavicon, tvFrame, tvSvg, TV_FRAMES, TV_PALETTE } from '../shared/tvbuddy.ts';
 import { itemFileMeta, itemPrice } from '../shared/itemfiles.ts';
 import { socialPreviewSvg, SVG_FILE } from '../scripts/social-preview.ts';
@@ -553,12 +554,14 @@ test('built-in items: valid pictures and settings (content/shop/)', async () => 
     const n = it.frames || 1;
     assert.equal(!!it.frameMs, n > 1, `${it.id}: frameMs ⇔ frames`);
     if (n > 1) assert.ok(it.tier, `${it.id}: animated items are at least rare`);
-    if (it.slot === 'pants') assert.ok(it.pants?.legs, `${it.id}: trousers need a leg color`);
-    if (it.arm?.place === 'gadget') assert.ok(it.arm.grip, `${it.id}: where is it held?`);
+    // item format 2 (scripts/items-v2.ts rewrote the built-in JSONs)
+    assert.equal(raw.version, 2, `${it.id}: item format 2`);
+    if (it.slot === 'pants') assert.ok(it.limb?.legs, `${it.id}: trousers need a leg color`);
+    if (it.attach === 'grip') assert.ok(it.pivot, `${it.id}: where is it held?`);
     // arm skins may come without a picture: then they recolor or pattern the arms
     if (!it.url) {
       assert.equal(it.slot, 'arms', `${it.id}: picture missing`);
-      assert.ok(it.arm?.sleeve || it.pattern, `${it.id}: needs a sleeve colour or a pattern`);
+      assert.ok(it.limb?.sleeve || it.pattern, `${it.id}: needs a sleeve colour or a pattern`);
       continue;
     }
     const front = await size(it.url);
@@ -568,7 +571,20 @@ test('built-in items: valid pictures and settings (content/shop/)', async () => 
     if (it.slot === 'outfit') assert.deepEqual([fw, front.h], [24 + 2 * (it.wrap || 0), 28], it.id);
     if (it.slot === 'pants') assert.equal(fw, 24, it.id);
     // hats must fit into the 16 art rows above the head
-    if (it.slot === 'hat') assert.ok(front.h - it.sink! <= 16, `${it.id} too tall`);
+    if (it.slot === 'hat')
+      assert.ok(front.h - withDefaults('hat', it).offset![1] <= 16, `${it.id} too tall`);
+    // side and top pictures (scripts/item-views.ts): every frame, the anchors stay comparable
+    if (it.slot !== 'arms') {
+      for (const view of ['side', 'top'] as const) {
+        if (it.slot === 'pants' && view === 'top') continue;
+        if (it.slot === 'boots' && view === 'side') continue;
+        assert.ok(typeof it[view] === 'string', `${it.id}: ${view} picture missing`);
+        const pic = await size(it[view] as string);
+        assert.equal(pic.w % n, 0, `${it.id}: ${view} picture has ${n} frames`);
+        if (view === 'side' && (it.slot === 'hair' || it.slot === 'hat'))
+          assert.equal(pic.h, front.h, `${it.id}: side as tall as front`);
+      }
+    }
     // every item has a back side – only glasses may be invisible from behind
     if (it.back === false) {
       assert.equal(it.slot, 'glasses', `${it.id}: only glasses may be invisible from behind`);
@@ -594,15 +610,15 @@ test('custom items as files: a JSON next to the picture sets name, price and pla
   assert.equal(lupe.name, 'Große Lupe', 'the name in the server language');
   assert.equal(lupe.tier, 'epic');
   assert.equal(lupe.price, DEFAULT_PRICES.epic, 'priced by its rarity');
-  assert.equal(lupe.y, 10);
-  assert.equal(lupe.sink, undefined, 'glasses have no sink – skipped');
+  // a format-1 JSON ("y": 10) is translated to format 2
+  assert.deepEqual(lupe.offset, [0, 10]);
   // the catalog for the avatars: built-in and custom items, revalidated (changes after a restart)
   const r = await fetch(`${srv.P}/media/items.json`);
   assert.equal(r.status, 200);
   assert.equal(r.headers.get('cache-control'), 'no-cache');
   const catalog = (await r.json()) as Item[];
   const inCatalog = catalog.find((it) => it.id === 'c-glasses-lupe')!;
-  assert.equal(inCatalog.y, 10);
+  assert.deepEqual(inCatalog.offset, [0, 10]);
   assert.equal(inCatalog.back, false, 'glasses without a back picture: invisible from behind');
   assert.equal(inCatalog.price, undefined, 'prices are the shop’s business');
   assert.ok(catalog.find((it) => it.id === 'hat-party')?.builtin);
@@ -660,7 +676,8 @@ test('custom item settings: what is checked', () => {
     unlock: { achievement: 'quiz:streak' },
     nsfw: true,
     order: 5,
-    anchors: { sink: -2 },
+    // format 1 ("sink") is read as format 2
+    anchors: { offset: [0, -2] },
   });
   assert.equal(itemPrice(ok.meta, DEFAULT_PRICES), 0, 'a reward is not for sale');
   assert.equal(itemPrice({}, DEFAULT_PRICES), DEFAULT_PRICES.normal);
@@ -697,13 +714,16 @@ test('custom item settings: what is checked', () => {
     'de',
   );
   assert.deepEqual(arm.meta, {
-    back: false,
+    hidden: { back: true },
     anchors: {
       frames: 4,
       frameMs: 150,
       bevel: true,
-      arm: { place: 'gadget', grip: [7, 9], over: true },
       patternBevel: true,
+      // the gadget is held at its grip point, in front of the hand
+      attach: 'grip',
+      pivot: [7, 9],
+      depth: 'front',
     },
   });
   assert.deepEqual(arm.problems, ['arm.wobble: unknown', 'arm.hold: one of low, high']);
@@ -759,6 +779,33 @@ test('emotion selfies, accessory shop, custom items and titles', { timeout: 30_0
     'no cached URL reused after removal',
   );
   await req('DELETE', `${srv.P}/api/profile/image?face=laughing`, { cookie: ph.cookie });
+
+  // selfies for the other views: from the side and from behind
+  assert.equal(
+    (
+      await req('POST', `${srv.P}/api/profile/image?view=top`, {
+        cookie: ph.cookie,
+        raw: true,
+        body: png,
+      })
+    ).status,
+    400,
+    'only side and back',
+  );
+  const side = await req('POST', `${srv.P}/api/profile/image?view=side`, {
+    cookie: ph.cookie,
+    raw: true,
+    body: png,
+  });
+  assert.equal(side.status, 200);
+  assert.match(side.json.profile.views.side, /\/media\/avatars\/.+-side\.png\?v=\d+$/);
+  assert.equal(side.json.profile.views.back, undefined);
+  assert.equal(side.json.profile.avatar, null, 'the normal face is untouched');
+  assert.equal((await fetch(`${srv.P}${side.json.profile.views.side}`)).status, 200);
+  const noSide = await req('DELETE', `${srv.P}/api/profile/image?view=side`, {
+    cookie: ph.cookie,
+  });
+  assert.equal(noSide.json.profile.views, undefined, 'no views without pictures');
 
   // the shop: built-in + custom items for gold, the propeller hat is a secret achievement reward
   const shop = (await req('GET', `${srv.P}/api/shop`, { cookie: ph.cookie })).json;

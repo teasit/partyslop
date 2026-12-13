@@ -263,7 +263,13 @@ const PROFILE: Record<Pose, FaceArt> = {
 };
 
 /** Rounds the corners of a w×h head picture (art pixels, s canvas pixels each). */
-function roundCorners(ctx: CanvasRenderingContext2D, w: number, hh: number, s: number, round = HEAD_ROUND) {
+function roundCorners(
+  ctx: CanvasRenderingContext2D,
+  w: number,
+  hh: number,
+  s: number,
+  round = HEAD_ROUND,
+) {
   round.forEach((n, y) => {
     for (const yy of [y, hh - 1 - y]) {
       ctx.clearRect(0, Math.round(yy * s), Math.round(n * s), Math.max(1, Math.round(s)));
@@ -362,7 +368,13 @@ export function drawHead(
       f(14, 19, 2, 4, shade(color, 0.3));
       f(0, 33, 14, 7, shade(color, 0.42));
       f(36, 21, 2, 5, skin);
-      (PROFILE[emotion] || PROFILE.idle)(f, shade(color, -0.75), shade(color, 0.2), '#ff7aa8', '#ffffff');
+      (PROFILE[emotion] || PROFILE.idle)(
+        f,
+        shade(color, -0.75),
+        shade(color, 0.2),
+        '#ff7aa8',
+        '#ffffff',
+      );
     }
     // round the head (not the nose)
     const nose = ctx.getImageData(Math.round(36 * s), 0, Math.max(1, Math.round(2 * s)), c.height);
@@ -448,7 +460,9 @@ const FACE_OF_POSE: Partial<Record<Pose, string>> = { disappointed: 'sad' };
 export function faceFor(player: Look | null | undefined, pose: Pose = 'idle'): string | null {
   const emo = (FACE_OF_POSE[pose] || pose) as keyof NonNullable<Look['faces']>;
   return (
-    (emo !== ('idle' as string) && emo !== ('disappointed' as string) ? player?.faces?.[emo] : null) ||
+    (emo !== ('idle' as string) && emo !== ('disappointed' as string)
+      ? player?.faces?.[emo]
+      : null) ||
     player?.avatar ||
     null
   );

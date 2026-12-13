@@ -5,10 +5,7 @@
     "en": "Hot pants"
   },
   "order": 1000,
-  "offset": [
-    0,
-    20
-  ],
+  "offset": [0, 20],
   "limb": {
     "legs": "#5a8ad8",
     "shorts": 2
