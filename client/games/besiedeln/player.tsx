@@ -1,0 +1,702 @@
+import { useEffect, useRef, useState } from 'preact/hooks';
+import type { ComponentChildren } from 'preact';
+import { useCss, screenRouter } from '/js/common/ui.js';
+import { screen, useGameEvent, type ScreenProps } from '/js/ui/screen.js';
+import { Emoji, Face, PlayerIntro, PlayerMessage, TimerBar } from '/js/ui/components.js';
+import {
+  Cost,
+  Dice,
+  IslandView,
+  ResIcon,
+  ResRow,
+  Swatch,
+  phaseText,
+  rulesOf,
+  seatName,
+} from './board.js';
+import {
+  COST,
+  RES,
+  affords,
+  bagTotal,
+  emptyBag,
+  type Bag,
+  type BesiedelnMsg,
+  type DevKind,
+  type Piece,
+  type Res,
+} from '/shared/games/besiedeln.js';
+import type { Ghost, Island, Target, Targets } from './island.js';
+import type { GamePart } from '/shared/protocol.js';
+import type { PlayerApi } from '/js/common/api.js';
+import type { BesiedelnPlayerView, BesiedelnTypes } from '/shared/games/besiedeln.js';
+
+type Api = PlayerApi<BesiedelnTypes>;
+type Ev = GamePart<BesiedelnTypes, 'playerEvent'>;
+type View = BesiedelnPlayerView;
+type V<S extends View['screen']> = Extract<View, { screen: S }>;
+type Props<S extends View['screen']> = ScreenProps<V<S>, Api>;
+type Play = V<'play'>;
+
+useCss('/games/besiedeln/besiedeln.css');
+
+/** Phone of Besiedeln: the island to tap on, your cards, and what you can do right now. */
+export function mount(root: HTMLElement, api: Api) {
+  return screenRouter<View, Api, Ev>(
+    root,
+    api,
+    { intro: screen(Intro), play: screen(PlayScreen) },
+    { fallback: screen(Wait) },
+  );
+}
+
+function Wait({ api }: ScreenProps<View, Api>) {
+  return <PlayerMessage text={api.t('common.wait')} />;
+}
+
+function Intro({ data: d, api }: Props<'intro'>) {
+  const s = d.table.seats[d.seat];
+  return (
+    <PlayerIntro
+      game="besiedeln"
+      rules={rulesOf(api, d.table)}
+      title={api.t('besiedeln.player.you')}
+      before={<Swatch color={s?.color ?? '#fff'} big />}
+    />
+  );
+}
+
+/** what the player is placing on the island (main phase) */
+type Mode = Piece | null;
+
+/** A row of resources to count up (tap) and down (−): trades, giving back. */
+function Picker({
+  bag,
+  max,
+  onChange,
+  disabled,
+}: {
+  bag: Bag;
+  max?: Partial<Bag>;
+  onChange: (b: Bag) => void;
+  disabled?: (r: Res) => boolean;
+}) {
+  return (
+    <div class="bsp-picker">
+      {RES.map((r) => {
+        const off = disabled?.(r) || (max !== undefined && (max[r] ?? 0) <= bag[r]);
+        return (
+          <div class={bag[r] ? 'bsp-pick on' : 'bsp-pick'}>
+            <button
+              class="bsp-rbtn"
+              disabled={off}
+              onClick={() => onChange({ ...bag, [r]: bag[r] + 1 })}
+            >
+              <ResIcon res={r} size={26} />
+              <b>{bag[r]}</b>
+            </button>
+            <button
+              class="bsp-minus"
+              disabled={!bag[r]}
+              onClick={() => onChange({ ...bag, [r]: Math.max(0, bag[r] - 1) })}
+            >
+              −
+            </button>
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/** Pick one resource (bank trade, monopoly, cornucopia). */
+function OneOf({
+  value,
+  onPick,
+  disabled,
+  label,
+}: {
+  value: Res | null;
+  onPick: (r: Res) => void;
+  disabled?: (r: Res) => boolean;
+  label?: (r: Res) => string;
+}) {
+  return (
+    <div class="bsp-oneof">
+      {RES.map((r) => (
+        <button
+          class={value === r ? 'bsp-rbtn on' : 'bsp-rbtn'}
+          disabled={disabled?.(r)}
+          onClick={() => onPick(r)}
+        >
+          <ResIcon res={r} size={26} />
+          {label && <b>{label(r)}</b>}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+const DEV_ICON: Record<DevKind, string> = {
+  knight: '⚔️',
+  roads: '🛣️',
+  plenty: '🌾',
+  monopoly: '💰',
+  point: '⭐',
+};
+
+/** The development cards in hand: play one (picking resources for cornucopia / monopoly). */
+function DevCards({ x, api, send }: { x: Play; api: Api; send: (m: BesiedelnMsg) => void }) {
+  const { t } = api;
+  const [open, setOpen] = useState<DevKind | null>(null);
+  const [pick, setPick] = useState<Res[]>([]);
+  if (!x.devs.length) return null;
+  const kinds = [...new Set(x.devs.map((d) => d.kind))];
+  const need = open === 'plenty' ? 2 : open === 'monopoly' ? 1 : 0;
+  return (
+    <div class="bsp-devs">
+      <div class="bsp-label">{t('besiedeln.player.devs')}</div>
+      {kinds.map((k) => {
+        const cards = x.devs.filter((d) => d.kind === k);
+        const fresh = cards.filter((d) => d.fresh).length;
+        const can = x.can.play.includes(k);
+        return (
+          <div class={can ? 'bsp-dev can' : 'bsp-dev'}>
+            <Emoji e={DEV_ICON[k]} size={22} />
+            <div class="bsp-dev-mid">
+              <div>
+                {t(`besiedeln.dev.${k}`)}
+                {cards.length > 1 && <b> ×{cards.length}</b>}
+                {fresh > 0 && <span class="bs-tag">{t('besiedeln.player.fresh')}</span>}
+              </div>
+              <div class="muted small">{t(`besiedeln.dev.desc.${k}`)}</div>
+            </div>
+            {can && (
+              <button
+                class="btn small"
+                onClick={() => {
+                  if (k === 'plenty' || k === 'monopoly') {
+                    setOpen(open === k ? null : k);
+                    setPick([]);
+                  } else send({ a: 'play', kind: k });
+                }}
+              >
+                {t('besiedeln.player.play')}
+              </button>
+            )}
+          </div>
+        );
+      })}
+      {open && need > 0 && (
+        <div class="bsp-devpick">
+          <div>{t('besiedeln.player.pickRes', { n: need })}</div>
+          <div class="bsp-oneof">
+            {RES.map((r) => (
+              <button
+                class="bsp-rbtn"
+                disabled={
+                  open === 'plenty' && x.table.bank[r] <= pick.filter((p) => p === r).length
+                }
+                onClick={() => {
+                  const next = [...pick, r];
+                  if (next.length < need) return setPick(next);
+                  setOpen(null);
+                  setPick([]);
+                  send({ a: 'play', kind: open, res: next });
+                }}
+              >
+                <ResIcon res={r} size={26} />
+              </button>
+            ))}
+          </div>
+          {pick.length > 0 && (
+            <ResRow
+              bag={pick.reduce((b, r) => ({ ...b, [r]: (b[r] || 0) + 1 }), {} as Partial<Bag>)}
+              zeros={false}
+            />
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+/** Trading: with the bank (and harbours), and – Stein 1 only – an offer to everybody. */
+function Trade({ x, api, send }: { x: Play; api: Api; send: (m: BesiedelnMsg) => void }) {
+  const { t } = api;
+  const c = x.can;
+  const me = x.seat;
+  const [give, setGive] = useState<Res | null>(null);
+  const [get, setGet] = useState<Res | null>(null);
+  const [oGive, setOGive] = useState<Bag>(emptyBag());
+  const [oGet, setOGet] = useState<Bag>(emptyBag());
+  const o = x.table.offer;
+  const mine = o && o.from === me;
+  return (
+    <div class="bsp-trade">
+      {c.bank && (
+        <div class="bsp-box">
+          <div class="bsp-label">{t('besiedeln.player.bank')}</div>
+          <div class="bsp-sub">{t('besiedeln.player.give')}</div>
+          <OneOf
+            value={give}
+            onPick={(r) => setGive(r)}
+            disabled={(r) => x.hand[r] < c.rates[r]}
+            label={(r) => t('besiedeln.player.rate', { n: c.rates[r] })}
+          />
+          <div class="bsp-sub">{t('besiedeln.player.get')}</div>
+          <OneOf
+            value={get}
+            onPick={(r) => setGet(r)}
+            disabled={(r) => r === give || x.table.bank[r] <= 0}
+          />
+          <button
+            class="btn"
+            disabled={!give || !get || give === get || x.hand[give] < c.rates[give]}
+            onClick={() => {
+              send({ a: 'bank', give: give!, get: get! });
+              setGive(null);
+              setGet(null);
+            }}
+          >
+            {give && get ? (
+              <span class="bsp-swap">
+                <Cost cost={{ [give]: c.rates[give] }} /> → <ResIcon res={get} size={16} />
+              </span>
+            ) : (
+              t('besiedeln.player.trade')
+            )}
+          </button>
+        </div>
+      )}
+      {mine ? (
+        <div class="bsp-box">
+          <div class="bsp-label">{t('besiedeln.player.offer')}</div>
+          <div class="bsp-offer-row">
+            <ResRow bag={o.give} zeros={false} />
+            <span>⇄</span>
+            <ResRow bag={o.get} zeros={false} />
+          </div>
+          <div class="bsp-answers">
+            {o.answers.map((a, i) =>
+              i === me ? null : (
+                <div class="bsp-answer">
+                  <Face p={api.player(x.table.seats[i].pid)} size={24} />
+                  <span>{seatName(api, x.table, i)}</span>
+                  {a === true ? (
+                    <button class="btn small" onClick={() => send({ a: 'accept', seat: i })}>
+                      {t('besiedeln.player.accept')}
+                    </button>
+                  ) : (
+                    <span class="muted">{a === false ? '✖' : '…'}</span>
+                  )}
+                </div>
+              ),
+            )}
+          </div>
+          {o.answers.every((a, i) => i === me || a === false) && (
+            <div class="muted">{t('besiedeln.player.nobody')}</div>
+          )}
+          <button class="btn ghost" onClick={() => send({ a: 'cancel' })}>
+            {t('besiedeln.player.cancel')}
+          </button>
+        </div>
+      ) : (
+        c.offer && (
+          <div class="bsp-box">
+            <div class="bsp-label">{t('besiedeln.player.offer')}</div>
+            <div class="bsp-sub">{t('besiedeln.player.give')}</div>
+            <Picker bag={oGive} max={x.hand} onChange={setOGive} disabled={(r) => oGet[r] > 0} />
+            <div class="bsp-sub">{t('besiedeln.player.get')}</div>
+            <Picker bag={oGet} onChange={setOGet} disabled={(r) => oGive[r] > 0 || oGet[r] >= 9} />
+            <button
+              class="btn"
+              disabled={!bagTotal(oGive) || !bagTotal(oGet)}
+              onClick={() => {
+                send({ a: 'offer', give: oGive, get: oGet });
+                setOGive(emptyBag());
+                setOGet(emptyBag());
+              }}
+            >
+              {t('besiedeln.player.send')}
+            </button>
+          </div>
+        )
+      )}
+    </div>
+  );
+}
+
+function PlayScreen({ data: x, api }: Props<'play'>) {
+  const { t, vibrate } = api;
+  const tb = x.table;
+  const turn = tb.turn;
+  const c = x.can;
+  const me = x.seat;
+  const mySeat = tb.seats[me];
+  const over = tb.winner !== null;
+  const island = useRef<Island | null>(null);
+  const [mode, setMode] = useState<Mode>(null);
+  const [sel, setSel] = useState<Target | null>(null);
+  const [tab, setTab] = useState<'build' | 'trade'>('build');
+  const [drop, setDrop] = useState<Bag>(emptyBag());
+  const [note, setNote] = useState<{ text: string; err: boolean; id: number } | null>(null);
+  const [roll, setRoll] = useState(0);
+
+  // a note (an error, what was stolen, the card drawn) stays a few seconds
+  useEffect(() => {
+    if (!note) return;
+    const id = setTimeout(() => setNote(null), note.err ? 3500 : 5000);
+    return () => clearTimeout(id);
+  }, [note?.id]);
+  const say = (text: string, err = false) => setNote({ text, err, id: Math.random() });
+
+  // a new step of the game: forget what was half chosen
+  const stamp = `${turn.no}.${turn.part}.${turn.phase}.${turn.actor}`;
+  useEffect(() => {
+    setSel(null);
+    setMode(null);
+    setDrop(emptyBag());
+  }, [stamp]);
+
+  useGameEvent<Ev>((e) => {
+    const i = island.current;
+    if (e.e === 'error') {
+      vibrate([40, 30, 40]);
+      const key = `besiedeln.player.errors.${e.error}`;
+      say(t(key) === key ? e.error : t(key), true);
+    } else if (e.e === 'roll') {
+      setRoll((r) => r + 1);
+      i?.harvest(e.dice, e.gains);
+      if (e.gains.some((g) => g.seat === me)) setTimeout(() => vibrate(30), 1300);
+    } else if (e.e === 'build') i?.built(e.kind, e.at, e.seat);
+    else if (e.e === 'robber') i?.robberMoved(e.hex);
+    else if (e.e === 'stolen') {
+      if (e.from === me) {
+        vibrate([80, 40, 80]);
+        say(
+          t('besiedeln.player.stolenFrom', {
+            name: seatName(api, tb, e.to),
+            res: t(`besiedeln.res.${e.res}`),
+          }),
+          true,
+        );
+      } else
+        say(
+          t('besiedeln.player.stoleFrom', {
+            name: seatName(api, tb, e.from),
+            res: t(`besiedeln.res.${e.res}`),
+          }),
+        );
+    } else if (e.e === 'drew')
+      say(t('besiedeln.player.drew', { kind: t(`besiedeln.dev.${e.kind}`) }));
+    else if (e.e === 'offer' && e.seat !== me) vibrate(25);
+    else if (e.e === 'win') vibrate(e.seat === me ? [60, 40, 60, 40, 200] : 300);
+  });
+
+  const send = (msg: BesiedelnMsg) => {
+    vibrate(15);
+    setSel(null);
+    setMode(null);
+    api.send(msg);
+  };
+
+  const myTurn = !over && turn.actor === me && turn.phase !== 'discard';
+  const phase = turn.phase;
+  const answering = !!tb.offer && c.answer && tb.offer.answers[me] === null;
+
+  // 📳 a decision of mine is due
+  const owes = !over && (myTurn || c.discard > 0);
+  const dueAt = c.discard > 0 ? (turn.discard?.endsAt ?? turn.endsAt) : turn.endsAt;
+  useEffect(() => {
+    api.attention(owes ? { key: `${stamp}:${c.discard}`, endsAt: dueAt, turn: true } : null);
+  }, [owes, stamp, dueAt, c.discard]);
+
+  // what can be tapped on the island
+  let targets: Targets | null = null;
+  let ghost: Ghost = null;
+  if (myTurn) {
+    if (phase === 'setup') {
+      if (turn.setup?.need === 'road') targets = { e: c.road };
+      else targets = { v: c.settlement };
+      ghost = { kind: turn.setup?.need === 'road' ? 'road' : 'settlement', seat: me };
+    } else if (phase === 'robber') {
+      targets = { h: c.robber };
+      ghost = { kind: 'robber', seat: me };
+    } else if (phase === 'roads') {
+      targets = { e: c.road };
+      ghost = { kind: 'road', seat: me };
+    } else if (phase === 'main' && mode) {
+      targets =
+        mode === 'road'
+          ? { e: c.road }
+          : mode === 'settlement'
+            ? { v: c.settlement }
+            : { v: c.city };
+      ghost = { kind: mode, seat: me };
+    }
+  }
+  const has = (tg: Target | null) =>
+    !!tg &&
+    !!targets &&
+    (tg.k === 'v' ? targets.v : tg.k === 'e' ? targets.e : targets.h)?.includes(tg.i) === true;
+  const selected = has(sel) ? sel : null;
+
+  /** the message for building / moving to the chosen target */
+  const confirmMsg = (tg: Target): BesiedelnMsg | null => {
+    if (phase === 'robber' && tg.k === 'h') return { a: 'robber', hex: tg.i };
+    if (tg.k === 'e') return { a: 'build', kind: 'road', at: tg.i };
+    if (tg.k === 'v')
+      return {
+        a: 'build',
+        kind: phase === 'main' && mode === 'city' ? 'city' : 'settlement',
+        at: tg.i,
+      };
+    return null;
+  };
+  const onTap = (tg: Target | null) => {
+    if (!tg || !has(tg)) {
+      setSel(null);
+      return;
+    }
+    // tapping the chosen spot again builds there
+    if (selected && selected.k === tg.k && selected.i === tg.i) {
+      const m = confirmMsg(tg);
+      if (m) send(m);
+      return;
+    }
+    vibrate(8);
+    setSel(tg);
+  };
+
+  const pieceLabel = (k: Piece | 'robber') =>
+    k === 'robber' ? t('besiedeln.phase.robber', { name: '' }).trim() : t(`besiedeln.piece.${k}`);
+
+  // --- the action area
+  let action: ComponentChildren = null;
+  if (over) {
+    action = (
+      <div class="bsp-status big">
+        {tb.winner === me
+          ? t('besiedeln.player.won')
+          : t('besiedeln.player.lost', { name: seatName(api, tb, tb.winner) })}
+      </div>
+    );
+  } else if (c.discard > 0) {
+    const n = bagTotal(drop);
+    action = (
+      <div class="bsp-box">
+        <div class="bsp-label">{t('besiedeln.player.discard', { n: c.discard })}</div>
+        <Picker bag={drop} max={x.hand} onChange={setDrop} disabled={() => n >= c.discard} />
+        <button
+          class="btn"
+          disabled={n !== c.discard}
+          onClick={() => {
+            send({ a: 'discard', res: drop });
+            setDrop(emptyBag());
+          }}
+        >
+          {t('besiedeln.player.discardBtn', { k: n, n: c.discard })}
+        </button>
+      </div>
+    );
+  } else if (answering && tb.offer) {
+    const o = tb.offer;
+    action = (
+      <div class="bsp-box hot">
+        <div class="bsp-label">
+          {t('besiedeln.player.offerFrom', { name: seatName(api, tb, o.from) })}
+        </div>
+        <div class="bsp-offer-row">
+          <span class="bsp-sub">{t('besiedeln.player.youGive')}</span>
+          <ResRow bag={o.get} zeros={false} size={22} />
+        </div>
+        <div class="bsp-offer-row">
+          <span class="bsp-sub">{t('besiedeln.player.youGet')}</span>
+          <ResRow bag={o.give} zeros={false} size={22} />
+        </div>
+        <div class="bsp-btns">
+          <button
+            class="btn"
+            disabled={!affords(x.hand, o.get)}
+            onClick={() => send({ a: 'answer', ok: true })}
+          >
+            {t('besiedeln.player.accept')}
+          </button>
+          <button class="btn ghost" onClick={() => send({ a: 'answer', ok: false })}>
+            {t('besiedeln.player.decline')}
+          </button>
+        </div>
+      </div>
+    );
+  } else if (!myTurn) {
+    action = (
+      <div class="bsp-status">
+        <div>
+          {turn.phase === 'discard' ? t('besiedeln.player.waitDiscard') : phaseText(api, tb)}
+        </div>
+        {tb.offer && tb.offer.from !== me && tb.offer.answers[me] !== null && (
+          <div class="muted">{t('besiedeln.player.answered')}</div>
+        )}
+      </div>
+    );
+  } else if (phase === 'setup') {
+    action = (
+      <div class="bsp-status mine">
+        {turn.setup?.need === 'road'
+          ? t('besiedeln.player.setupRoad')
+          : t('besiedeln.player.setupSettlement', { n: turn.setup?.round ?? 1 })}
+        {turn.setup?.round === 2 && turn.setup.need === 'settlement' && (
+          <div class="muted small">{t('besiedeln.player.setupGain')}</div>
+        )}
+      </div>
+    );
+  } else if (phase === 'roll') {
+    action = (
+      <div class="bsp-col">
+        <div class="bsp-status mine">{t('besiedeln.player.rollFirst')}</div>
+        <button class="btn big bsp-roll" onClick={() => send({ a: 'roll' })}>
+          🎲 {t('besiedeln.player.roll')}
+        </button>
+      </div>
+    );
+  } else if (phase === 'robber') {
+    action = <div class="bsp-status mine">{t('besiedeln.player.robber')}</div>;
+  } else if (phase === 'steal') {
+    action = (
+      <div class="bsp-box">
+        <div class="bsp-label">{t('besiedeln.player.steal')}</div>
+        <div class="bsp-victims">
+          {c.steal.map((s) => (
+            <button
+              class="btn bsp-victim"
+              style={{ '--seat': tb.seats[s].color }}
+              onClick={() => send({ a: 'steal', seat: s })}
+            >
+              <Face p={api.player(tb.seats[s].pid)} size={28} />
+              <span>{seatName(api, tb, s)}</span>
+              <span class="muted">🃏 {tb.seats[s].cards}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+    );
+  } else if (phase === 'roads') {
+    action = (
+      <div class="bsp-col">
+        <div class="bsp-status mine">{t('besiedeln.player.roads', { n: turn.roadsLeft })}</div>
+        {c.end && (
+          <button class="btn ghost" onClick={() => send({ a: 'end' })}>
+            {t('besiedeln.player.roadsDone')}
+          </button>
+        )}
+      </div>
+    );
+  } else if (phase === 'main') {
+    const pieces: Piece[] = ['road', 'settlement', 'city'];
+    const spots = { road: c.road, settlement: c.settlement, city: c.city };
+    action = (
+      <div class="bsp-col">
+        {turn.part === 2 && <div class="bsp-status mine small">{t('besiedeln.player.part2')}</div>}
+        <div class="bsp-tabs">
+          <button class={tab === 'build' ? 'on' : ''} onClick={() => setTab('build')}>
+            🔨 {t('besiedeln.player.build')}
+          </button>
+          <button class={tab === 'trade' ? 'on' : ''} onClick={() => setTab('trade')}>
+            ⇄ {t('besiedeln.player.trade')}
+          </button>
+        </div>
+        {tab === 'build' ? (
+          <div class="bsp-build">
+            {pieces.map((k) => {
+              const ok = affords(x.hand, COST[k]) && mySeat.left[k] > 0 && spots[k].length > 0;
+              return (
+                <button
+                  class={mode === k ? 'bsp-piece on' : 'bsp-piece'}
+                  disabled={!ok}
+                  onClick={() => {
+                    setSel(null);
+                    setMode(mode === k ? null : k);
+                  }}
+                >
+                  <span class="bsp-piece-name">
+                    {t(`besiedeln.piece.${k}`)} <span class="muted">{mySeat.left[k]}</span>
+                  </span>
+                  <Cost cost={COST[k]} />
+                </button>
+              );
+            })}
+            <button
+              class="bsp-piece"
+              disabled={!c.buy || !affords(x.hand, COST.dev)}
+              onClick={() => send({ a: 'buy' })}
+            >
+              <span class="bsp-piece-name">
+                {t('besiedeln.player.buyDev')} <span class="muted">{tb.deck}</span>
+              </span>
+              <Cost cost={COST.dev} />
+            </button>
+          </div>
+        ) : (
+          <Trade x={x} api={api} send={send} />
+        )}
+        {mode && !selected && <div class="muted">{t('besiedeln.player.pickSpot')}</div>}
+        {c.end && (
+          <button class="btn ghost bsp-end" onClick={() => send({ a: 'end' })}>
+            {t('besiedeln.player.end')}
+          </button>
+        )}
+      </div>
+    );
+  }
+
+  const confirm = selected && ghost ? confirmMsg(selected) : null;
+  return (
+    <div class="g-col bsp">
+      <div class="bsp-head">
+        <span class="bsp-me">
+          <Swatch color={mySeat.color} />
+          <span class="bsp-pts">{t('besiedeln.points', { n: mySeat.vp })}</span>
+        </span>
+        <div class="bsp-others">
+          {tb.seats.map((s, i) =>
+            i === me ? null : (
+              <span
+                class={turn.actor === i && !over ? 'bsp-other turn' : 'bsp-other'}
+                style={{ '--seat': s.color }}
+              >
+                <Face p={api.player(s.pid)} size={20} />
+                <b>{s.vp}</b>
+              </span>
+            ),
+          )}
+        </div>
+        <Dice dice={tb.dice} rollKey={roll || null} seven="7!" />
+      </div>
+      <TimerBar endsAt={over ? null : owes ? dueAt : turn.endsAt} />
+      <IslandView
+        table={tb}
+        cls="bsp-sea"
+        opts={{ width: 320, height: 300, margin: 6, zoom: true }}
+        targets={targets}
+        selected={selected}
+        ghost={ghost}
+        onTap={onTap}
+        onIsland={(i) => (island.current = i)}
+      />
+      <div class="bsp-hand" title={t('besiedeln.player.cards')}>
+        <ResRow bag={x.hand} size={26} cls="big" />
+      </div>
+      {confirm && ghost && (
+        <button class="btn big bsp-confirm pop-in" onClick={() => send(confirm)}>
+          {ghost.kind === 'robber'
+            ? t('besiedeln.player.robberHere')
+            : t('besiedeln.player.buildHere', { kind: pieceLabel(ghost.kind) })}
+        </button>
+      )}
+      {note && <div class={note.err ? 'bsp-note err' : 'bsp-note'}>{note.text}</div>}
+      {action}
+      <DevCards x={x} api={api} send={send} />
+    </div>
+  );
+}

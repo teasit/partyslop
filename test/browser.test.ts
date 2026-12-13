@@ -185,6 +185,42 @@ test('browser: a demo game (bots) runs on the demo page', { skip }, async () => 
   await close();
 });
 
+test('browser: Besiedeln – the TV dice land on the number just rolled', { skip }, async () => {
+  // the server sends the roll event before the table with the new dice: the tumble must land on
+  // those, not on the last roll's (bots play on the demo page)
+  const rolls: string[] = [];
+  const { page, errors, close } = await open('/demo.html?game=besiedeln', undefined, async (p) =>
+    p.on('websocket', (ws) =>
+      ws.on('framereceived', (f) => {
+        const m = JSON.parse(String(f.payload));
+        if (m.t === 'gameEvent' && m.data?.e === 'roll') rolls.push(String(m.data.dice));
+      }),
+    ),
+  );
+  const landed = () =>
+    page.evaluate<string | null>(`(() => {
+      const d = document.querySelector('.bs-dice.landed');
+      return d && [...d.querySelectorAll('.bs-die')].map((x) => x.querySelectorAll('.pip').length).join();
+    })()`);
+  const seen: string[] = [];
+  let last: string | null = null;
+  const until = Date.now() + 60_000;
+  while (seen.length < 3 && Date.now() < until) {
+    const n = rolls.length;
+    const face = await landed();
+    // a face that just landed, and no new roll on the way meanwhile
+    if (n && face && face !== last && rolls.length === n) {
+      seen.push(`${face} (rolled ${rolls[n - 1]})`);
+      assert.equal(face, rolls[n - 1], `the dice show the roll before: ${seen.join(', ')}`);
+    }
+    last = face;
+    await sleep(100);
+  }
+  assert.equal(seen.length, 3, `three rolls landed within a minute: ${seen.join(', ')}`);
+  assert.deepEqual(errors, []);
+  await close();
+});
+
 test(
   'browser: "To the game" pauses an arcade minigame until the player is back',
   { skip },
