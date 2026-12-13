@@ -954,7 +954,12 @@
       "hornCall": "Horn Call",
       "longhouse": "Longhouse Embers",
       "northernLights": "Northern Lights",
-      "stormCoast": "Storm Coast"
+      "stormCoast": "Storm Coast",
+      "runestone": "Runestone",
+      "seaward": "Seaward",
+      "frozenLake": "Frozen Lake",
+      "harvestDance": "Harvest Dance",
+      "homecoming": "Homecoming"
     }
   },
   "bots": {

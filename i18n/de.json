@@ -949,7 +949,12 @@
       "hornCall": "Hornruf",
       "longhouse": "Glut im Langhaus",
       "northernLights": "Nordlicht",
-      "stormCoast": "Sturmküste"
+      "stormCoast": "Sturmküste",
+      "runestone": "Runenstein",
+      "seaward": "Seewärts",
+      "frozenLake": "Eissee",
+      "harvestDance": "Erntetanz",
+      "homecoming": "Heimkehr"
     }
   },
   "viewer": {
