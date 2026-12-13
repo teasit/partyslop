@@ -678,6 +678,10 @@
 .sn-right pp-tilt {
   align-self: stretch;
 }
+/* aiming by touch (pad setting): the phone's tilt is not used */
+.sn-pad.aim-touch .sn-right pp-tilt {
+  display: none;
+}
 .sn-btns {
   display: flex;
   flex-direction: column;

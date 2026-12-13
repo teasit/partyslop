@@ -20,7 +20,10 @@
       "look": "Swipe here to look around",
       "start": "Start",
       "startHint": "Hold your phone the way you want to play – tapping Start makes that straight ahead.",
-      "recal": "Looking far up or down for a while – tap ⟲ to level the camera again."
+      "recal": "Looking far up or down for a while – tap ⟲ to level the camera again.",
+      "aim": "Camera up / down",
+      "aimTilt": "Tilt the phone",
+      "aimTouch": "Drag on the shutter"
     },
     "landscape": {
       "title": "Turn your phone sideways!",

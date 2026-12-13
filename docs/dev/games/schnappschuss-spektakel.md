@@ -14,6 +14,7 @@ is only a preview (the intro; later the choice of a map). `pausable: false`, `ne
 | --------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [`shared/games/snapshot.ts`](../../../shared/games/snapshot.ts)                                                                   | **the world**: sizes, `buildMap(seed)`, `heightAt`, movement `step()`, line of sight, `photo()`, scoring, pickups, contract (`TickRow`, `PhotoInfo` …) – shared by server, TV and phones |
 | [`server/games/snapshot/index.ts`](../../../server/games/snapshot/index.ts)                                                       | `Snapshot`: the simulation loop, pickups, items, photos, slideshow                                                                                                                       |
+| [`server/games/snapshot/bot.ts`](../../../server/games/snapshot/bot.ts) + [`route.ts`](../../../server/games/snapshot/route.ts)   | the bots: laps on a loop round the manor (walk grid + breadth-first paths), photos of whoever is new within 135° ahead                                                                   |
 | [`server/games/snapshot/grenade.ts`](../../../server/games/snapshot/grenade.ts)                                                   | grenade ballistics (Worms-like arcs, bounces off ground, walls, roofs, trunks)                                                                                                           |
 | [`shared/controller.ts`](../../../shared/controller.ts) + [`client/js/common/controller/`](../../../client/js/common/controller/) | the game pad: `<pp-joystick>`, `<pp-button>`, `<pp-tilt>`, `PadState`                                                                                                                    |
 | [`client/games/snapshot/map.ts`](../../../client/games/snapshot/map.ts)                                                           | `MapView`: the map of a seed from above (PixiJS, 960×640 = 8 px/m, scaled up pixelated) – a preview (intro, `MapPreview` in host.tsx)                                                    |
@@ -49,6 +50,8 @@ phones ── PadState { x, y, p, b } ──▶ server tick (50 ms) ──▶ { 
   (`<pp-look>`) – and sends it as `h`; the server takes `h` when there is one, otherwise turns from
   the stick (bots, tests). Inverting the axes is a phone setting (`Controller.setInvert`), the server
   never sees it.
+- Players walk **through the trees** (`collide` skips them); rocks, the pond, buildings, hedges and
+  fences still stop them. Trees still hide players from photos and stop grenades.
 - `TickRow` = `[x, y, yaw, pitch, moving, flash ready, aiming, status, item, dazzled]` – compact
   arrays instead of objects, 20 times a second.
 - The phone runs the same `step()` as the server on its own pad (**prediction**), so walking feels
@@ -67,6 +70,20 @@ facing the middle (`respawn()`, events `respawn` to the TV and the phone). The e
 kit's `Effects.explode` (flash, fireball, smoke, sparks, dirt, shock ring, scorch mark); every view
 within 22 m shakes (`Shake` – more the closer it was), a phone close by also vibrates.
 
+## Bots
+
+`botRoute(map)` puts 16 waypoints on an ellipse round the manor, each pushed out of obstacles with
+`collide`. `RouteWalker` heads for the next one along a path over `walkGrid(map)` (1 m cells where
+`collide` leaves a player alone; `findPath` = breadth-first search, 8 directions, no cut corners) and
+aims at the furthest of the next path cells in a straight free line. It plans again when it makes no
+progress and gives a waypoint up after two tries – so a bot that spawned in a fenced garden finds the
+gate. The test walks two laps from every spawn, both ways round, on 24 maps.
+
+While walking a bot looks within `PERIPHERAL` = 135° of the way ahead (`sight` with a wider
+`maxH`) for somebody not yet in its album, in range and not hidden; it stops, turns and tilts
+towards them with a small error of its own, holds the shutter (the TV shows its camera) for 450 ms
+and snaps, then walks on.
+
 ## The tilt and the start
 
 `<pp-tilt>` reads gravity (`devicemotion`) through a One Euro filter (`OneEuro` in
@@ -75,6 +92,13 @@ moves the pitch past a 0.6° hold band; the phone camera also eases its pitch (~
 starts behind `PadStart` (client/js/ui/pad.tsx): the pad is locked (`Controller.lock`) until _Start_
 is tapped, which calibrates the tilt and asks for the sensors on iOS. Held more than 60° off level
 for 5 s, `<pp-tilt>` sets `warn` (⟲ pulses) and fires `tiltwarn` (the phone shows a hint).
+
+**Aiming by touch** (pad setting _Kamera hoch / runter → Auf dem Auslöser wischen_, not the default):
+the tilt is not used (`Controller.setTiltInput(false)`, the gauge is hidden, no start screen). The
+held shutter is a touchpad (`<pp-button>` fires `drag`, fed to `Controller.addLook`): sideways turns,
+up/down moves the camera. The pitch follows the terrain – parallel to the slope 3 m ahead and behind
+(`heightAt`), eased – plus the dragged offset, which springs back once the shutter is let go; the
+phone sends it as `p`.
 
 ## Photos
 

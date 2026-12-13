@@ -12,7 +12,9 @@
  * Desktop browsers can play with the keyboard (WASD/arrows, Space, Q/E or PageUp/PageDown).
  * `setInvert()` flips the stick axes (the player's pad settings, see /js/ui/pad.tsx); a game that
  * computes part of the state itself (the heading of a 3D game) puts it in with `set()`. `lock()`
- * holds everything neutral (a start screen – PadStart in /js/ui/pad.tsx).
+ * holds everything neutral (a start screen – PadStart in /js/ui/pad.tsx). `addLook()` takes look
+ * movements from other sources (a `<pp-button>`'s `drag`), `setTiltInput(false)` lets the game set
+ * the pitch itself.
  *
  * `padSession()` asks for the things a game pad wants from the browser: full screen, landscape
  * (Screen Orientation API) and a screen that stays on (Wake Lock API) – all optional, all native.
@@ -105,6 +107,7 @@ export class Controller {
   #raw = { x: 0, y: 0 };
   #look: LookDelta = { dx: 0, dy: 0 };
   #locked = false;
+  #tiltInput = true;
 
   constructor(o: ControllerOptions) {
     this.#o = o;
@@ -124,15 +127,13 @@ export class Controller {
       });
     if (look)
       on(look, 'look', (e) => {
-        if (this.#locked) return;
         const { dx, dy } = (e as CustomEvent<LookDelta>).detail;
-        this.#look.dx += this.#invert.x ? -dx : dx;
-        this.#look.dy += dy;
+        this.addLook(dx, dy);
       });
     if (tilt) {
       this.state.p = tilt.pitch;
       on(tilt, 'tilt', (e) => {
-        if (this.#locked) return;
+        if (this.#locked || !this.#tiltInput) return;
         this.state.p = (e as CustomEvent<{ pitch: number }>).detail.pitch;
         this.#leading();
       });
@@ -190,6 +191,22 @@ export class Controller {
 
   get locked(): boolean {
     return this.#locked;
+  }
+
+  /** A look movement from somewhere else than the look zone (a button used as touchpad). */
+  addLook(dx: number, dy: number) {
+    if (this.#locked) return;
+    this.#look.dx += this.#invert.x ? -dx : dx;
+    this.#look.dy += dy;
+  }
+
+  /**
+   * Whether the tilt element sets the pitch (default). Off: the game computes the pitch itself and
+   * puts it in with `set({ p })` (aiming by touch instead of tilting the phone).
+   */
+  setTiltInput(on: boolean) {
+    this.#tiltInput = on;
+    if (on && this.#o.tilt && !this.#locked) this.set({ p: this.#o.tilt.pitch });
   }
 
   /** The drag-to-look moves (CSS px) since the last call. */

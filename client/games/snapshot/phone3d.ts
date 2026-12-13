@@ -15,6 +15,7 @@ import { Forest3D, forestStage, AVATAR_H, SHAKE_RANGE } from './world3d.js';
 import { RunnerTicks } from './runners.js';
 import { groundCanvas } from './ground.js';
 import {
+  heightAt,
   photo,
   statusOf,
   step,
@@ -36,7 +37,7 @@ import {
   type Target,
   type TickRow,
 } from '/shared/games/snapshot.js';
-import type { PadState } from '/shared/controller.js';
+import { TILT_MAX, type PadState } from '/shared/controller.js';
 
 export interface PhoneRunner {
   pid: string;
@@ -58,7 +59,18 @@ export interface PhoneStageOptions {
   look?(): number;
   /** the heading the phone chose this frame (sent with the pad) */
   heading?(yaw: number): void;
+  /**
+   * Aiming by touch instead of the tilt: the pitch follows the slope ahead, plus what was dragged
+   * up or down (degrees since the last frame, + = up). Not given / null: the pad's pitch (tilt).
+   */
+  touchPitch?(): number | null;
+  /** the pitch computed in touch aiming (sent with the pad) */
+  pitch?(p: number): void;
 }
+
+/** touch aiming: metres ahead and behind for the slope, how far the drag may move off it */
+const SLOPE_D = 3;
+const AIM_OFF_MAX = 40;
 
 /** the photo frame takes this share of the screen height in first person (or 92 % of the width) */
 export const FRAME_H = 0.8;
@@ -85,6 +97,9 @@ export class PhoneStage {
   me: Mover = { x: 0, y: 0, yaw: 0, pitch: 0, moving: false };
   /** the pitch the camera shows: eased towards the pad's (the tilt moves in small steps) */
   viewPitch = 0;
+  /** touch aiming: the slope of the terrain ahead (eased) and the dragged offset (degrees) */
+  slope = 0;
+  aimOff = 0;
   /** the server knows where we are */
   synced = false;
   idx: number;
@@ -201,13 +216,25 @@ export class PhoneStage {
       this.me.yaw = wrap180(this.me.yaw + (turnRate(pad.x) * dt + lookDeg) * fine);
     }
     const speed = status === 'speed' ? SPEED_BOOST : status === 'tiny' ? TINY_SPEED : 1;
-    step(
-      this.o.map,
-      this.me,
-      { x: 0, y: stunned ? 0 : pad.y, p: pad.p, h: this.me.yaw },
-      dt,
-      speed,
-    );
+    let p = pad.p;
+    const drag = this.o.touchPitch?.() ?? null;
+    if (drag !== null) {
+      // touch aiming: parallel to the slope ahead; the dragged offset springs back after the photo
+      const r = (this.me.yaw * Math.PI) / 180;
+      const dx = Math.cos(r) * SLOPE_D,
+        dy = Math.sin(r) * SLOPE_D;
+      const seed = this.o.map.seed;
+      const rise =
+        heightAt(this.me.x + dx, this.me.y + dy, seed) -
+        heightAt(this.me.x - dx, this.me.y - dy, seed);
+      const slope = (Math.atan2(rise, 2 * SLOPE_D) * 180) / Math.PI;
+      this.slope += (slope - this.slope) * (1 - Math.exp(-dt * 4));
+      if (!stunned) this.aimOff = Math.max(-AIM_OFF_MAX, Math.min(AIM_OFF_MAX, this.aimOff + drag));
+      if (!aiming) this.aimOff *= Math.exp(-dt * 2.5);
+      p = Math.round(Math.max(-TILT_MAX, Math.min(TILT_MAX, this.slope + this.aimOff)) * 2) / 2;
+      this.o.pitch?.(p);
+    }
+    step(this.o.map, this.me, { x: 0, y: stunned ? 0 : pad.y, p, h: this.me.yaw }, dt, speed);
     this.o.heading?.(this.me.yaw);
     // ~80 ms to follow: the steps of the tilt glide, a real movement is there at once
     this.viewPitch += (this.me.pitch - this.viewPitch) * (1 - Math.exp(-dt * 12));

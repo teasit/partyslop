@@ -26,8 +26,13 @@ Everybody runs through a Black Forest at the same time and photographs the other
   the way you want to play and tap it: that becomes "straight ahead" (on iPhones it also allows the
   motion sensors). Nothing moves before. ⟲ under the tilt gauge levels the camera again during the
   round; it lights up when you have been looking steeply (over 60°) up or down for 5 seconds.
-- **Settings** (⚙️ top right): size of the controls, joystick left or right, and walking
-  (forward/back) and turning (left/right) inverted, each on its own. The phone remembers them.
+- **Settings** (⚙️ top right): size of the controls, joystick left or right, walking
+  (forward/back) and turning (left/right) inverted, each on its own, and how the camera goes up and
+  down: _tilt the phone_ (default) or _drag on the shutter_ – then the held shutter is a touchpad
+  (sideways turns, up/down points the camera) and the camera otherwise follows the slope of the
+  ground. The phone remembers them.
+- Trees don't stop you – run right through the forest (rocks, hedges, fences and houses do).
+- **Bots** run laps round the manor and snap whoever new they see ahead of them.
 - **The phone** shows the forest in 3D from behind your avatar – first person while you hold the
   shutter – and marks on the tilt gauge where the others are.
 - **The TV** shows every player's view side by side (split screen) – what their phone shows,
