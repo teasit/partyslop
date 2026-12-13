@@ -140,9 +140,19 @@ export function mapView(
     el.style.width = `${width}px`;
     el.style.height = `${width / map.aspect}px`;
   };
+  // a new size of the box → fit again, a frame later: fit() resizes the map, which is observed
+  // itself (and maybe its box with it) – a size changed inside the callback that cannot be
+  // measured again in the same frame is a page error, "ResizeObserver loop completed with
+  // undelivered notifications" (seen now and then in the TV previews on a slow machine)
+  let refit = 0;
   const ro = new ResizeObserver(() => {
-    fit();
     apply();
+    if (!refit && !interactive)
+      refit = requestAnimationFrame(() => {
+        refit = 0;
+        fit();
+        apply();
+      });
   });
   ro.observe(el);
   requestAnimationFrame(() => {
@@ -191,6 +201,9 @@ export function mapView(
       while (svg.firstChild) svg.firstChild.remove();
       pinEl = null;
     },
-    destroy: () => ro.disconnect(),
+    destroy() {
+      ro.disconnect();
+      cancelAnimationFrame(refit);
+    },
   };
 }
