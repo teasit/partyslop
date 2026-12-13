@@ -223,3 +223,105 @@ test('music: the host skips forward and back through the playlist', () => {
   chip.music = { ...m, list: null };
   assert.equal(chip.canSkip, false);
 });
+
+/** What a Nordic track plays per 16-step bar, and through which bus (a fake engine, no WebAudio). */
+function nordic(key: string, intensity = 0) {
+  const song = songs[key] as Song & { bars?: number };
+  const perBar: number[] = [];
+  let bar = 0;
+  let total = 0;
+  let inHall = 0;
+  const fake = {
+    musicBus: {},
+    hall: {},
+    driveBus: {},
+    pulse12: {},
+    pulse25: {},
+    tone: (o: { bus?: unknown }) => count(o),
+    noise: (o: { bus?: unknown }) => count(o),
+    synth: (o: { bus?: unknown }) => count(o),
+    riser: (o: { bus?: unknown }) => count(o),
+    kick: () => count({}),
+    punch: () => count({}),
+  };
+  function count(o: { bus?: unknown }) {
+    perBar[bar] = (perBar[bar] ?? 0) + 1;
+    total++;
+    if (o.bus === fake.hall) inHall++;
+  }
+  const d = 60 / song.bpm(intensity) / 4;
+  const steps = (song.bars ?? 0) * 16;
+  for (let s = 0; s < steps; s++) {
+    bar = Math.floor(s / 16);
+    perBar[bar] ??= 0;
+    song.step(fake, s, s * d, intensity, d);
+  }
+  return { perBar, total, inHall, seconds: steps * d };
+}
+
+test('music: five Nordic ambience tracks for Besiedeln, calm whatever the intensity', () => {
+  const list = playlists.nordic.tracks;
+  assert.equal(list.length, 5);
+  for (const key of list) {
+    const song = songs[key] as Song & { bars?: number };
+    assert.ok(song.bars, `${key}: a written-out arrangement`);
+    assert.equal(song.bpm(0), song.bpm(1), `${key}: one tempo`);
+    assert.ok(song.bpm(0) <= 90, `${key}: slow`);
+    assert.equal(
+      nordic(key, 1).total,
+      nordic(key, 0).total,
+      `${key}: the intensity changes nothing`,
+    );
+  }
+});
+
+test('music: the Nordic tracks swell in, never fall silent, fade out, in a hall', () => {
+  for (const key of playlists.nordic.tracks) {
+    const { perBar, total, inHall, seconds } = nordic(key);
+    assert.ok(seconds > 120 && seconds < 240, `${key}: ${Math.round(seconds)} s`);
+    const busiest = Math.max(...perBar);
+    const n = perBar.length;
+    assert.ok(perBar[0] < busiest / 2, `${key}: a quiet start (${perBar[0]} of ${busiest})`);
+    assert.ok(perBar[n - 1] < busiest / 2, `${key}: a quiet end (${perBar[n - 1]} of ${busiest})`);
+    // something new at least every other bar (long notes ring on in between)
+    for (let b = 0; b + 1 < n - 2; b++)
+      assert.ok(perBar[b] + perBar[b + 1] > 0, `${key}: silent in bars ${b} and ${b + 1}`);
+    assert.ok(inHall > total * 0.6, `${key}: ${inHall} of ${total} notes in the hall`);
+  }
+});
+
+test('music: the hall belongs to the track bus – made once, a new one after a skip', () => {
+  const chip = new Chip();
+  const { ctx, node } = fakeAudio();
+  let verbs = 0;
+  Object.assign(ctx, {
+    sampleRate: 8000,
+    createConvolver: () => {
+      verbs++;
+      return node();
+    },
+    createBuffer: (channels: number, len: number) => {
+      const data = Array.from({ length: channels }, () => new Float32Array(len));
+      return { getChannelData: (i: number) => data[i] };
+    },
+  });
+  chip.ctx = ctx;
+  chip.musicGain = node();
+  chip.musicBus = node();
+  const hall = chip.hall;
+  assert.equal(chip.hall, hall);
+  assert.equal(verbs, 1);
+  const m = {
+    name: 'nordic',
+    song: null,
+    list: playlists.nordic,
+    step: 0,
+    next: 0,
+    track: undefined,
+  };
+  chip.music = m;
+  chip.nextTrack(m);
+  chip.skipTrack(1);
+  assert.notEqual(chip.hall, hall);
+  assert.equal(verbs, 2);
+});

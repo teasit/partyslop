@@ -1,7 +1,7 @@
 /**
  * Tiny procedural chiptune engine (WebAudio). No audio files – everything is synthesized
  * with pulse/triangle oscillators and noise, NES style (the techno tracks add filtered saws and a
- * distorted kick).
+ * distorted kick, the Nordic ambience of Besiedeln a long hall).
  */
 const midi = (m: number) => 440 * 2 ** ((m - 69) / 12);
 
@@ -1333,6 +1333,601 @@ const crosshair = techno({
   perc: [3, 7, 11, 15],
 });
 
+// ------------------------------------------------- Nordic ambience (Besiedeln)
+// Slow and cold: a drone under it all, pads that swell into each other, a flute, a fiddle or a
+// horn far away, wind, now and then a frame drum – all of it in a long hall (Chip.hall). Each track
+// is written out (intro, sections, outro) instead of looping a pattern, and fades in and out by
+// itself. The intensity changes nothing: this is the background of a long, calm game.
+
+/** One note of an instrument: n = MIDI note, t = start, dur = length in seconds, v = level. */
+type Voice = (a: Chip, n: number, t: number, dur: number, v: number) => void;
+
+const NORDIC_VOICES = {
+  /** a wooden flute: a triangle with vibrato and a breath at the start */
+  flute(a, n, t, dur, v) {
+    a.tone({
+      freq: midi(n),
+      t,
+      dur: dur + 0.2,
+      attack: 0.08,
+      wave: 'triangle',
+      vol: 0.16 * v,
+      bus: a.hall,
+      vibrato: dur > 0.6,
+    });
+    a.noise({ t, dur: 0.16, vol: 0.025 * v, hp: 1800, bus: a.hall });
+  },
+  /** a bowed folk fiddle: two saws a little apart, a resonant body, vibrato */
+  fiddle(a, n, t, dur, v) {
+    a.synth({
+      freq: midi(n),
+      t,
+      dur: dur + 0.15,
+      attack: 0.14,
+      hold: 0.75,
+      detune: 6,
+      cutoff: 1400,
+      cutoffEnd: 2000,
+      q: 2.5,
+      vibrato: 14,
+      vol: 0.105 * v,
+      bus: a.hall,
+    });
+  },
+  /** a horn far away: scoops into the note and opens up as it is blown */
+  horn(a, n, t, dur, v) {
+    const freq = midi(n);
+    a.synth({
+      freq,
+      from: freq * 0.97,
+      glide: 0.18,
+      t,
+      dur: dur + 0.3,
+      attack: 0.3,
+      hold: 0.65,
+      detune: 5,
+      cutoff: 500,
+      cutoffEnd: 1700,
+      q: 1.2,
+      vol: 0.17 * v,
+      bus: a.hall,
+    });
+  },
+  /** a plucked lyre: bright at first, quickly darker */
+  pluck(a, n, t, _dur, v) {
+    a.synth({
+      freq: midi(n),
+      t,
+      dur: 1.8,
+      attack: 0.002,
+      hold: 0,
+      cutoff: 2600,
+      cutoffEnd: 280,
+      q: 1.5,
+      vol: 0.085 * v,
+      bus: a.hall,
+    });
+  },
+  /** a short low string: the rowing figure */
+  cello(a, n, t, dur, v) {
+    a.synth({
+      freq: midi(n),
+      t,
+      dur: Math.max(dur, 0.3) + 0.1,
+      attack: 0.025,
+      hold: 0.3,
+      detune: 6,
+      cutoff: 950,
+      cutoffEnd: 300,
+      q: 2,
+      vol: 0.085 * v,
+      bus: a.hall,
+    });
+  },
+  /** a bell: a sine and two inharmonic partials that die away sooner */
+  bell(a, n, t, _dur, v) {
+    for (const [mul, lvl, len] of [
+      [1, 1, 3.5],
+      [2.76, 0.3, 1.6],
+      [5.4, 0.1, 0.7],
+    ])
+      a.synth({
+        freq: midi(n) * mul,
+        t,
+        dur: len,
+        attack: 0.003,
+        hold: 0,
+        wave: 'sine',
+        cutoff: 12000,
+        vol: 0.07 * lvl * v,
+        bus: a.hall,
+      });
+  },
+  /** a frame drum: a sine that drops (dry, so it stays round), the skin in the hall */
+  drum(a, _n, t, _dur, v) {
+    a.synth({
+      freq: 50,
+      from: 120,
+      glide: 0.08,
+      t,
+      dur: 1,
+      attack: 0.003,
+      hold: 0,
+      wave: 'sine',
+      cutoff: 2000,
+      vol: 0.4 * v,
+      bus: a.musicBus,
+    });
+    a.noise({ t, dur: 0.12, vol: 0.12 * v, lp: 1000, bus: a.hall });
+  },
+} satisfies Record<string, Voice>;
+type NordicVoice = keyof typeof NORDIC_VOICES;
+
+/** A held chord tone: the drone (dark saws), strings (soft saws) or a choir ("ah" on triangles). */
+function nordicPad(
+  a: Chip,
+  kind: 'drone' | 'strings' | 'choir',
+  n: number,
+  t: number,
+  dur: number,
+  attack: number,
+  hold: number,
+  v: number,
+) {
+  const freq = midi(n);
+  const bus = a.hall;
+  // the drone has the bass: low chord tones stay soft, or it all turns to mud
+  if (kind !== 'drone' && n < 48) v *= 0.6;
+  if (kind === 'drone')
+    a.synth({ freq, t, dur, attack, hold, detune: 5, voices: 3, cutoff: 330, vol: 0.09 * v, bus });
+  else if (kind === 'strings')
+    a.synth({
+      freq,
+      t,
+      dur,
+      attack,
+      hold,
+      detune: 12,
+      voices: 3,
+      cutoff: 800,
+      cutoffEnd: 1400,
+      q: 0.7,
+      vol: 0.04 * v,
+      bus,
+    });
+  else {
+    a.synth({
+      freq,
+      t,
+      dur,
+      attack,
+      hold,
+      wave: 'triangle',
+      detune: 10,
+      voices: 3,
+      cutoff: 2400,
+      vol: 0.062 * v,
+      bus,
+    });
+    a.synth({ freq, t, dur, attack, hold, detune: 7, cutoff: 850, q: 5, vol: 0.018 * v, bus });
+  }
+}
+
+const PITCH: Record<string, number> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 };
+
+/** 'F#4' → 66, 'Bb2' → 46 (C4 = 60) */
+function note(name: string): number {
+  const m = /^([A-G])([#b]?)(\d)$/.exec(name);
+  if (!m) throw new Error(`not a note: ${name}`);
+  return 12 * (Number(m[3]) + 1) + PITCH[m[1]] + (m[2] === '#' ? 1 : m[2] === 'b' ? -1 : 0);
+}
+
+/** 'D3 A3 D4 F4' → MIDI notes */
+const chord = (s: string) => s.trim().split(/\s+/).map(note);
+
+/**
+ * A melody as text, one token per few steps: a note ('D5', 'F#4', 'Bb3'), '-' holds the note
+ * before, '.' rests; '|' is a bar line for the eye. Notes come back as [token, note, tokens long].
+ */
+function phrase(text: string) {
+  const notes: [number, number, number][] = [];
+  const tokens = text.split(/\s+/).filter((x) => x && x !== '|');
+  let open: [number, number, number] | null = null;
+  tokens.forEach((tok, i) => {
+    if (tok === '.') open = null;
+    else if (tok === '-') {
+      if (!open) throw new Error(`nothing to hold at token ${i}`);
+      open[2]++;
+    } else notes.push((open = [i, note(tok), 1]));
+  });
+  return { notes, tokens: tokens.length };
+}
+
+/** A small seeded random generator: the "random" wind, bells and embers are the same every time. */
+function seeded(seed: number) {
+  return () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let x = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    x = (x + Math.imul(x ^ (x >>> 7), 61 | x)) ^ x;
+    return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** Plays at one step of a track: t = start, d = length of a 16th. */
+type Cue = (a: Chip, t: number, d: number) => void;
+
+/** Writes a Nordic track bar by bar (bars count from 0). */
+interface Arranger {
+  /** a held drone from `bar` for `bars` bars, swelling in over `fade` bars, out over the last 2 */
+  drone(bar: number, bars: number, notes: number[], v?: number, fade?: number): void;
+  /** chords one after another, `each` bars long, each swelling into the next */
+  pads(bar: number, chords: number[][], each: number, kind: 'strings' | 'choir', v?: number): void;
+  /** a melody (see phrase): `unit` steps per token (default 2, an 8th), `shift` semitones */
+  play(
+    bar: number,
+    voice: NordicVoice,
+    text: string,
+    o?: { v?: number; unit?: number; shift?: number },
+  ): void;
+  /** chord tones by pattern (index into the chord per token, -1 = rest), a chord per `each` bars */
+  arp(
+    bar: number,
+    chords: number[][],
+    each: number,
+    pattern: number[],
+    o?: { voice?: NordicVoice; v?: number; shift?: number },
+  ): void;
+  /** frame drum hits in every bar: [step, level] */
+  drums(bar: number, bars: number, hits: [number, number][]): void;
+  /** wind in overlapping gusts, a band of noise between `lo` and `hi` Hz */
+  wind(bar: number, bars: number, v?: number, lo?: number, hi?: number): void;
+  /** bells now and then on the 8ths (chance per 8th), from `notes` */
+  bells(bar: number, bars: number, notes: number[], chance: number, v?: number): void;
+  /** a fire crackling */
+  embers(bar: number, bars: number): void;
+  /** anything at one step (counted from the start of the track) */
+  at(step: number, cue: Cue): void;
+}
+
+function nordic(
+  { bpm, bars, meter = 16, seed }: { bpm: number; bars: number; meter?: number; seed: number },
+  write: (b: Arranger) => void,
+): Song {
+  const S = meter;
+  const total = bars * S;
+  const cues: Cue[][] = Array.from({ length: total }, () => []);
+  const rnd = seeded(seed);
+  const at = (step: number, cue: Cue) => {
+    const s = Math.round(step);
+    if (!(s >= 0 && s < total)) throw new Error(`nordic: step ${s} is outside the track`);
+    cues[s].push(cue);
+  };
+  const voice = (name: NordicVoice) => NORDIC_VOICES[name] as Voice;
+  write({
+    at,
+    drone(bar, len, notes, v = 1, fade = 3) {
+      at(bar * S, (a, t, d) => {
+        for (const n of notes)
+          nordicPad(a, 'drone', n, t, len * S * d, fade * S * d, 1 - 2 / len, v);
+      });
+    },
+    pads(bar, chords, each, kind, v = 1) {
+      chords.forEach((c, k) =>
+        at((bar + k * each) * S, (a, t, d) => {
+          const attack = Math.min(each * 0.45 * S * d, 3);
+          for (const n of c)
+            nordicPad(a, kind, n, t, (each + 1) * S * d, attack, each / (each + 1), v);
+        }),
+      );
+    },
+    play(bar, name, text, { v = 1, unit = 2, shift = 0 } = {}) {
+      const { notes, tokens } = phrase(text);
+      if ((tokens * unit) % S) throw new Error(`nordic: a melody of ${tokens} tokens ends mid-bar`);
+      const fn = voice(name);
+      for (const [tok, n, len] of notes)
+        at(bar * S + tok * unit, (a, t, d) => fn(a, n + shift, t, len * unit * d, v));
+    },
+    arp(bar, chords, each, pattern, { voice: name = 'pluck', v = 1, shift = 12 } = {}) {
+      const unit = S / pattern.length;
+      const fn = voice(name);
+      chords.forEach((c, k) => {
+        for (let r = 0; r < each; r++)
+          pattern.forEach((idx, j) => {
+            if (idx < 0) return;
+            const n = c[idx % c.length] + shift;
+            at((bar + k * each + r) * S + j * unit, (a, t, d) => fn(a, n, t, unit * d, v));
+          });
+      });
+    },
+    drums(bar, len, hits) {
+      for (let r = 0; r < len; r++)
+        for (const [st, lvl] of hits)
+          at((bar + r) * S + st, (a, t) => NORDIC_VOICES.drum(a, 0, t, 0, lvl));
+    },
+    wind(bar, len, v = 1, lo = 300, hi = 900) {
+      const end = bar + len;
+      for (let x = bar; x < end - 1; ) {
+        const g = Math.min(1.5 + 1.5 * rnd(), end - x);
+        const from = lo * (0.8 + 0.4 * rnd());
+        const to = hi * (0.8 + 0.5 * rnd());
+        const peak = 0.045 * v * (0.6 + 0.4 * rnd());
+        // a swell up and back down
+        at(x * S, (a, t, d) => {
+          const half = (g * S * d) / 2;
+          a.riser({ t, dur: half, from, to, vol: 0, volEnd: peak, bus: a.musicBus });
+          a.riser({
+            t: t + half,
+            dur: half,
+            from: to,
+            to: from,
+            vol: peak,
+            volEnd: 0,
+            bus: a.musicBus,
+          });
+        });
+        x += g * (0.5 + 0.3 * rnd());
+      }
+    },
+    bells(bar, len, notes, chance, v = 1) {
+      for (let s = bar * S; s < (bar + len) * S; s += 2)
+        if (rnd() < chance) {
+          const n = notes[Math.floor(rnd() * notes.length)];
+          const lvl = v * (0.5 + 0.5 * rnd());
+          at(s, (a, t) => NORDIC_VOICES.bell(a, n, t, 0, lvl));
+        }
+    },
+    embers(bar, len) {
+      for (let s = bar * S; s < (bar + len) * S; s++)
+        if (rnd() < 0.2) {
+          const off = rnd();
+          const vol = 0.008 + 0.03 * rnd() ** 2;
+          const hp = 2500 + 4000 * rnd();
+          at(s, (a, t, d) =>
+            a.noise({ t: t + off * d, dur: 0.006 + 0.02 * off, vol, hp, bus: a.musicBus }),
+          );
+        }
+    },
+  });
+  return {
+    bars: total / 16,
+    bpm: () => bpm,
+    step(a, s, t, _i, d) {
+      for (const cue of cues[s % total]) cue(a, t, d);
+    },
+  };
+}
+
+// D minor, Dorian in the middle: a flute over a drone and strings, a lyre joins, the fiddle takes
+// the tune over
+const FJORD_A = [
+  chord('D3 A3 D4 F4'),
+  chord('C3 G3 D4 E4'),
+  chord('Bb2 F3 A3 D4'),
+  chord('C3 G3 C4 E4'),
+];
+const FJORD_B = [
+  chord('D3 A3 D4 F4'),
+  chord('D3 G3 B3 D4'),
+  chord('D3 A3 D4 F4'),
+  chord('C3 A3 C4 E4'),
+];
+const FJORD_TUNE = `
+  A4 - - - D5 - E5 - | F5 - - - - - E5 - | D5 - - - C5 - D5 - | E5 - - - - - - - |
+  F5 - - - E5 - D5 - | D5 - - - A4 - - - | C5 - - - E5 - - - | D5 - - - - - - . `;
+const UP_DOWN = [0, 1, 2, 3, 2, 1, -1, -1];
+const fjordMist = nordic({ bpm: 62, bars: 44, seed: 1 }, (b) => {
+  b.wind(0, 44);
+  b.drone(0, 44, chord('D2 A2'), 1, 4);
+  for (const bar of [4, 12, 28]) b.pads(bar, FJORD_A, 2, 'strings');
+  b.pads(20, FJORD_B, 2, 'strings');
+  b.pads(36, [chord('D3 A3 D4 F4')], 4, 'strings');
+  b.pads(40, [chord('D3 A3 D4 E4')], 3, 'strings', 0.8);
+  b.play(12, 'flute', FJORD_TUNE);
+  b.play(
+    20,
+    'flute',
+    `A5 - - - - - G5 - | F5 - - - E5 - D5 - | D5 - - - B4 - - - | G4 - - - - - A4 - |
+     D5 - - - F5 - - - | A5 - - - G5 - F5 - | E5 - - - C5 - D5 - | E5 - - - - - - . `,
+  );
+  b.arp(20, FJORD_B, 2, UP_DOWN, { v: 0.8 });
+  b.arp(28, FJORD_A, 2, UP_DOWN, { v: 0.8 });
+  b.play(28, 'fiddle', FJORD_TUNE, { shift: -12 });
+  b.play(
+    36,
+    'flute',
+    `A4 - - - D5 - E5 - | F5 - - - - - - - | E5 - - - - - - - | D5 - - - - - - . `,
+    { v: 0.7 },
+  );
+});
+
+// A minor: horn calls from far away, a choir, war drums coming closer, a fiddle in between
+const HORN_A = [
+  chord('A2 E3 A3 C4'),
+  chord('F2 C3 A3 C4'),
+  chord('C3 G3 C4 E4'),
+  chord('G2 D3 B3 D4'),
+];
+const HORN_B = [
+  chord('D3 A3 D4 F4'),
+  chord('A2 E3 A3 C4'),
+  chord('F2 C3 A3 C4'),
+  chord('E3 B3 E4 G4'),
+];
+const HORN_CALL = `A2 - - - - - E3 - | E3 - - - - - - - | G3 - - - F3 - E3 - | E3 - - - - - - . `;
+const hornCall = nordic({ bpm: 58, bars: 40, seed: 2 }, (b) => {
+  b.wind(0, 40, 1.2);
+  b.drone(0, 40, chord('E2 A2'), 1, 4);
+  b.play(2, 'horn', HORN_CALL);
+  b.pads(6, HORN_A, 2, 'choir', 0.8);
+  b.drums(10, 4, [[0, 0.5]]);
+  b.pads(14, HORN_A, 2, 'choir');
+  b.drums(14, 8, [
+    [0, 0.8],
+    [8, 0.5],
+  ]);
+  b.play(
+    14,
+    'fiddle',
+    `A4 - - - C5 - E5 - | E5 - - - D5 C5 D5 - | C5 - - - A4 - - - | F4 - - - G4 - A4 - |
+     G4 - - - C5 - E5 - | G5 - - - - - E5 - | D5 - - - B4 - G4 - | A4 - - - - - - . `,
+  );
+  b.pads(22, HORN_B, 2, 'choir');
+  b.drums(22, 8, [
+    [0, 0.9],
+    [6, 0.35],
+    [8, 0.6],
+    [14, 0.3],
+  ]);
+  b.play(
+    22,
+    'horn',
+    `D3 - - - - - A3 - | A3 - - - - - - - | C4 - - - B3 - A3 - | A3 - - - - - - . |
+     F3 - - - - - C4 - | C4 - - - - - - - | B3 - - - G3 - E3 - | E3 - - - - - - . `,
+  );
+  b.pads(30, HORN_A.slice(0, 3), 2, 'choir');
+  b.drums(30, 4, [[0, 0.6]]);
+  b.play(30, 'horn', HORN_CALL, { v: 0.8 });
+  b.pads(36, [chord('A2 E3 A3 C4')], 3, 'choir', 0.8);
+});
+
+// E Dorian in 3/4: a lyre by the fire, a fiddle tune, a flute later on, a soft frame drum
+const HEARTH_A = [
+  chord('E3 B3 E4 G4'),
+  chord('D3 A3 D4 F#4'),
+  chord('A2 A3 C#4 E4'),
+  chord('E3 B3 E4 G4'),
+];
+const HEARTH_B = [
+  chord('B2 F#3 D4 F#4'),
+  chord('G2 G3 D4 G4'),
+  chord('D3 A3 D4 F#4'),
+  chord('A2 E3 C#4 E4'),
+];
+const HEARTH_TUNE_A = `
+  B4 - - - E5 - | G5 - F#5 - E5 - | D5 - - - F#5 - | A5 - G5 - F#5 - |
+  E5 - - - C#5 - | E5 - - - A4 - | G4 - A4 - B4 - | E4 - - - - . `;
+const HEARTH_TUNE_B = `
+  F#5 - - - D5 - | B4 - - - - - | B4 - D5 - G5 - | F#5 - - - D5 - |
+  A5 - - - F#5 - | D5 - - - E5 - | C#5 - - - - - | E5 - - - - . `;
+const longhouse = nordic({ bpm: 84, bars: 72, meter: 12, seed: 3 }, (b) => {
+  const lyre = [0, 1, 2, 3, 2, 1];
+  const drum: [number, number][] = [
+    [0, 0.45],
+    [8, 0.18],
+  ];
+  // eight 8-bar sections (A or B chords), then the outro
+  const plan = 'AABABABA';
+  const chords = (bar: number) => (plan[bar / 8] === 'B' ? HEARTH_B : HEARTH_A);
+  b.embers(0, 72);
+  b.drone(0, 72, chord('E2 B2'), 0.7, 6);
+  for (let bar = 0; bar < 64; bar += 8) b.arp(bar, chords(bar), 2, lyre);
+  for (let bar = 24; bar < 56; bar += 8) b.pads(bar, chords(bar), 2, 'strings', 0.7);
+  b.arp(64, [chord('E3 B3 E4 G4')], 6, [0, -1, 2, -1, 3, -1], { v: 0.7 });
+  b.play(8, 'fiddle', HEARTH_TUNE_A);
+  b.play(16, 'fiddle', HEARTH_TUNE_B);
+  b.play(24, 'flute', HEARTH_TUNE_A);
+  b.play(32, 'fiddle', HEARTH_TUNE_B);
+  b.drums(32, 24, drum);
+  b.play(40, 'fiddle', HEARTH_TUNE_A, { shift: -12, v: 0.8 });
+  b.play(40, 'flute', HEARTH_TUNE_A, { v: 0.8 });
+  b.play(48, 'flute', HEARTH_TUNE_B);
+  b.play(56, 'fiddle', HEARTH_TUNE_A, { v: 0.7 });
+  b.pads(64, [chord('E3 B3 E4 G4')], 6, 'strings', 0.6);
+});
+
+// B minor, nearly still: a choir and bells under the northern lights, a flute high above
+const AURORA = [
+  chord('B2 F#3 C#4 D4'),
+  chord('G2 F#3 B3 C#4'),
+  chord('D3 A3 C#4 E4'),
+  chord('A2 E3 B3 E4'),
+];
+const northernLights = nordic({ bpm: 54, bars: 40, seed: 4 }, (b) => {
+  b.wind(0, 40, 0.7, 700, 1900);
+  b.drone(0, 40, chord('F#2 B2'), 0.9, 6);
+  b.pads(2, AURORA, 4, 'choir');
+  b.pads(18, AURORA, 4, 'choir');
+  b.pads(34, [chord('B2 F#3 C#4 D4')], 5, 'choir', 0.8);
+  b.bells(4, 34, chord('B4 D5 E5 F#5 A5 B5 D6 E6'), 0.18);
+  b.play(
+    18,
+    'flute',
+    `F#5 - - - | - - E5 - | D5 - - - | C#5 - - . |
+     B4 - - - | - - - - | C#5 - D5 - | E5 - - . |
+     F#5 - - - | E5 - - - | A5 - - - | - - - . |
+     E5 - - - | - - D5 - | B4 - - - | - - - . `,
+    { unit: 4, v: 0.9 },
+  );
+});
+
+// C minor with a Phrygian turn: rowing strings, war drums, a horn against the storm, thunder
+const STORM_A = [
+  chord('C3 G3 C4 Eb4'),
+  chord('Ab2 Eb3 C4 Eb4'),
+  chord('Eb3 Bb3 Eb4 G4'),
+  chord('Bb2 F3 Bb3 D4'),
+];
+const STORM_B = [
+  chord('C3 G3 C4 Eb4'),
+  chord('Db3 Ab3 Db4 F4'),
+  chord('C3 G3 C4 Eb4'),
+  chord('Bb2 F3 Bb3 D4'),
+];
+/** root, fifth, octave: the rowing figure */
+const row = (chords: number[][]) => chords.map((c) => [c[0], c[1], c[0] + 12]);
+const stormCoast = nordic({ bpm: 70, bars: 40, seed: 5 }, (b) => {
+  const rowing = [0, 1, 2, 1, 0, 1, 2, 1];
+  const cello = { voice: 'cello', shift: 0 } as const;
+  const thunder = (bar: number) =>
+    b.at(bar * 16, (a, t) => a.noise({ t, dur: 5, vol: 0.18, lp: 140, bus: a.hall }));
+  b.wind(0, 40, 1.5, 250, 1100);
+  b.wind(0, 40, 1.2, 110, 380);
+  b.drone(0, 40, chord('C2 G2'), 1, 3);
+  b.drums(0, 1, [[0, 0.6]]);
+  b.drums(2, 1, [[0, 0.6]]);
+  b.arp(4, row(STORM_A), 2, rowing, { ...cello, v: 0.8 });
+  b.drums(4, 8, [[0, 0.7]]);
+  b.arp(12, row(STORM_A), 2, rowing, cello);
+  b.pads(12, STORM_A, 2, 'choir', 0.8);
+  b.drums(12, 8, [
+    [0, 0.8],
+    [8, 0.5],
+  ]);
+  b.play(
+    12,
+    'horn',
+    `C3 - - - - - G3 - | G3 - - - - - - - | Ab3 - - - G3 - F3 - | Eb3 - - - - - - - |
+     G3 - - - - - Bb3 - | Bb3 - - - - - G3 - | F3 - - - Eb3 - - - | D3 - - - - - - . `,
+  );
+  thunder(20);
+  b.arp(20, row(STORM_B), 2, rowing, cello);
+  b.pads(20, STORM_B, 2, 'choir');
+  b.drums(20, 8, [
+    [0, 0.9],
+    [6, 0.35],
+    [8, 0.6],
+    [14, 0.3],
+  ]);
+  thunder(28);
+  b.arp(28, row(STORM_A), 2, rowing, cello);
+  b.pads(28, STORM_A, 2, 'strings');
+  b.drums(28, 8, [
+    [0, 0.8],
+    [8, 0.5],
+  ]);
+  b.play(
+    28,
+    'fiddle',
+    `G5 - - - - - F5 Eb5 | D5 - - - C5 - - - | C5 - - - Eb5 - Ab5 - | G5 - - - - - - - |
+     Bb5 - - - - - G5 - | Eb5 - - - F5 - G5 - | F5 - - - D5 - Bb4 - | D5 - - - - - - . `,
+  );
+  b.arp(36, [[48, 55, 60]], 4, [0, -1, -1, -1, 0, -1, -1, -1], { ...cello, v: 0.6 });
+  b.pads(36, [chord('C3 G3 C4 Eb4')], 3, 'choir', 0.7);
+});
+
+/** Besiedeln: five slow Nordic tracks, each with its own length */
+const NORDIC = ['fjordMist', 'hornCall', 'longhouse', 'northernLights', 'stormCoast'];
+
 const RAVE = [
   'bassBunker',
   'acidRain',
@@ -1350,7 +1945,8 @@ const RAVE = [
  * Playlists: playMusic(name) shuffles through the tracks and switches every `bars` bars.
  * menu = lobby rotation, thinking = calm background while players answer,
  * stakes = poker (one track per hand), countdown = a quiz question (one track per question),
- * rave = techno for the action games (Bombenstimmung, Hordenalarm, Schlangengrube, Panzerschlacht).
+ * rave = techno for the action games (Bombenstimmung, Hordenalarm, Schlangengrube, Panzerschlacht),
+ * nordic = slow Nordic ambience for Besiedeln.
  * The rotation goes on where it stopped: playing a playlist again (the next round) starts its
  * next track.
  */
@@ -1372,6 +1968,8 @@ export const PLAYLISTS: Record<string, Playlist> = {
     bars: 0,
   },
   rave: { tracks: RAVE, bars: TECHNO_BARS },
+  // every Nordic track has its own length (Song.bars)
+  nordic: { tracks: NORDIC, bars: 44 },
 };
 
 export const SONGS: Record<string, Song> = {
@@ -1408,6 +2006,11 @@ export const SONGS: Record<string, Song> = {
   blackout,
   afterHours,
   crosshair,
+  fjordMist,
+  hornCall,
+  longhouse,
+  northernLights,
+  stormCoast,
 };
 
 // ---------------------------------------------------------------- engine
@@ -1421,6 +2024,27 @@ const HISTORY = 20;
 /** speech of the AI moderator (straight to the speakers, not through the master bus) */
 const VOICE_VOL = 1;
 const SFX_VOL = 0.9;
+/** the hall of the Nordic tracks: reverb time (seconds) and the level of its tail */
+const HALL_SEC = 3.4;
+const HALL_WET = 0.55;
+
+/** A stereo impulse response: noise that dies away over `sec` and gets darker as it does. */
+function hallImpulse(c: BaseAudioContext, sec = HALL_SEC): AudioBuffer {
+  const rate = c.sampleRate;
+  const len = Math.floor(rate * sec);
+  const buf = c.createBuffer(2, len, rate);
+  for (let ch = 0; ch < 2; ch++) {
+    const data = buf.getChannelData(ch);
+    let lp = 0;
+    for (let i = 0; i < len; i++) {
+      const x = i / len;
+      // a lowpass that closes over the tail (7 kHz → 400 Hz), -60 dB at the end, a soft onset
+      lp += (0.6 - 0.55 * x) * (Math.random() * 2 - 1 - lp);
+      data[i] = lp * Math.exp(-6.9 * x) * Math.min(1, i / (rate * 0.012));
+    }
+  }
+  return buf;
+}
 
 export interface ToneOptions {
   freq: number;
@@ -1471,6 +2095,10 @@ export interface SynthOptions {
   glide?: number;
   /** the pitch glides to this over the whole note (sirens) */
   slide?: number;
+  /** the part of the note held at full level before it fades out, default 0.6 (0: a pluck) */
+  hold?: number;
+  /** vibrato depth in cents: a 5 Hz wobble that comes in after the attack (bowed strings) */
+  vibrato?: number;
 }
 
 /** A filtered noise sweep (the riser of a build-up), played in pieces of a beat or so. */
@@ -1515,6 +2143,10 @@ export class Chip {
   /** the same through a distortion: the kick and rumble of the techno tracks */
   driveBus!: AudioNode;
   private driveCurve!: Float32Array<ArrayBuffer>;
+  /** the hall in front of a track bus (see hall), and the bus it belongs to */
+  private hallIn: GainNode | null = null;
+  private hallOf: GainNode | null = null;
+  private hallIR: AudioBuffer | null = null;
   sfxBus!: GainNode;
   pulse25!: PeriodicWave;
   pulse12!: PeriodicWave;
@@ -1775,6 +2407,8 @@ export class Chip {
     from,
     glide = 0.04,
     slide,
+    hold = 0.6,
+    vibrato = 0,
   }: SynthOptions) {
     const c = this.ctx;
     if (!c) return;
@@ -1791,14 +2425,26 @@ export class Chip {
     g.gain.setValueAtTime(0.0001, t);
     const top = Math.min(attack, dur * 0.5);
     g.gain.linearRampToValueAtTime(v, t + top);
-    g.gain.setValueAtTime(v, t + Math.max(top, dur * 0.6));
+    g.gain.setValueAtTime(v, t + Math.max(top, dur * hold));
     g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
     f.connect(g).connect(bus || this.sfxBus);
+    let wobble: GainNode | null = null;
+    if (vibrato && dur > 0.2) {
+      const lfo = c.createOscillator();
+      lfo.frequency.value = 5;
+      wobble = c.createGain();
+      wobble.gain.setValueAtTime(0, t);
+      wobble.gain.linearRampToValueAtTime(vibrato, t + Math.min(0.4, dur * 0.5));
+      lfo.connect(wobble);
+      lfo.start(t);
+      lfo.stop(t + dur + 0.05);
+    }
     for (const cents of spread) {
       const o = c.createOscillator();
       if (wave instanceof PeriodicWave) o.setPeriodicWave(wave);
       else o.type = wave;
       o.detune.value = cents;
+      wobble?.connect(o.detune);
       o.frequency.setValueAtTime(from ?? freq, t);
       if (from) o.frequency.exponentialRampToValueAtTime(freq, t + Math.min(glide, dur));
       if (slide) o.frequency.exponentialRampToValueAtTime(slide, t + dur);
@@ -1928,6 +2574,27 @@ export class Chip {
     out.gain.value = DRIVE_OUT;
     shaper.connect(out).connect(this.musicBus);
     this.driveBus = shaper;
+  }
+
+  /**
+   * The track bus with a long, dark hall behind it (the Nordic tracks): what plays here sounds dry
+   * and with a reverb tail. Made on first use, one per track bus, so a skip cuts the tail as well.
+   */
+  get hall(): AudioNode {
+    const c = this.ctx!;
+    if (!this.hallIn || this.hallOf !== this.musicBus) {
+      this.hallIR ??= hallImpulse(c);
+      const input = c.createGain();
+      const verb = c.createConvolver();
+      verb.buffer = this.hallIR;
+      const wet = c.createGain();
+      wet.gain.value = HALL_WET;
+      input.connect(this.musicBus);
+      input.connect(verb).connect(wet).connect(this.musicBus);
+      this.hallIn = input;
+      this.hallOf = this.musicBus;
+    }
+    return this.hallIn;
   }
 
   schedule(m: Music) {
