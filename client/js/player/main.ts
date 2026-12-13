@@ -23,7 +23,7 @@ import { keepScreenOn } from '../common/wakelock.js';
 import { trackAppHeight } from '../common/app-height.js';
 import { createAttention } from '../common/attention.js';
 import { attentionBuzz } from '../common/attention-fallback.js';
-import { emotionFaces, wardrobe } from './wardrobe.js';
+import { angleFaces, emotionFaces, wardrobe } from './wardrobe.js';
 import {
   unknownPlayer,
   type ApiCall,
@@ -842,6 +842,12 @@ function showProfileEditor(mode: 'create' | 'guest' | 'edit') {
             me: () => ({ ...state.me!, color: draft.color }),
             onProfile,
           }),
+          h('h3', t('player.view.title')),
+          angleFaces({
+            call,
+            me: () => ({ ...state.me!, color: draft.color }),
+            onProfile,
+          }),
           h('h3', t('shop.title')),
           wardrobe({
             call,
@@ -1283,7 +1289,7 @@ function showIdle() {
 }
 
 const looks = (p: PublicProfile | null) =>
-  JSON.stringify([p?.name, p?.avatar, p?.color, p?.vip, p?.faces, p?.equip, p?.title, p?.glassesY]);
+  JSON.stringify([p?.name, p?.avatar, p?.color, p?.vip, p?.faces, p?.views, p?.equip, p?.title, p?.glassesY]);
 
 const viewKey = (v: PlayerView | null) =>
   v

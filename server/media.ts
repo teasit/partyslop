@@ -2,7 +2,13 @@ import fs from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
 import { EmoteLibrary } from './emotelib.ts';
-import { FACE_EMOTIONS, type FaceEmotion } from '../shared/items.ts';
+import {
+  FACE_EMOTIONS,
+  isSelfieView,
+  SELFIE_VIEWS,
+  type FaceEmotion,
+  type SelfieView,
+} from '../shared/items.ts';
 import { prepareItems, type ItemDef } from './items.ts';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { Config } from './config.ts';
@@ -61,8 +67,11 @@ export class Media {
     });
   }
 
-  /** Picture file of a profile: the normal face, or the selfie for an emotion (see FACE_EMOTIONS). */
-  avatarPath(profileId: string, emotion: FaceEmotion | null = null): string {
+  /**
+   * Picture file of a profile: the normal face, the selfie for an emotion (see FACE_EMOTIONS) or
+   * for a view (side / back, see SELFIE_VIEWS).
+   */
+  avatarPath(profileId: string, emotion: FaceEmotion | SelfieView | null = null): string {
     return path.join(this.avatarDir, `${profileId}${emotion ? `-${emotion}` : ''}.png`);
   }
 
@@ -71,16 +80,23 @@ export class Media {
    * the counter to 0, so a plain +1 would hand out ?v=1 again and browsers (max-age, plus the
    * client's in-memory image cache) would keep showing the old picture.
    */
-  bump(profile: Profile, emotion: FaceEmotion | null) {
+  bump(profile: Profile, emotion: FaceEmotion | SelfieView | null) {
     const next = (prev = 0) => Math.max(Date.now(), prev + 1);
-    if (emotion) {
+    if (isSelfieView(emotion)) {
+      profile.views ??= {};
+      profile.views[emotion] = next(profile.views[emotion]);
+    } else if (emotion) {
       profile.faces ??= {};
       profile.faces[emotion] = next(profile.faces[emotion]);
     } else profile.image = next(profile.image);
     this.store.save();
   }
 
-  async saveAvatar(profile: Profile, buffer: Buffer, emotion: FaceEmotion | null = null) {
+  async saveAvatar(
+    profile: Profile,
+    buffer: Buffer,
+    emotion: FaceEmotion | SelfieView | null = null,
+  ) {
     await sharp(buffer, { limitInputPixels: 40e6 })
       .rotate()
       .resize(128, 128, { fit: 'contain', background: TRANSPARENT })
@@ -89,16 +105,28 @@ export class Media {
     this.bump(profile, emotion || null);
   }
 
-  /** Removes one picture (emotion) or – with all = true – every picture of the profile. */
-  removeAvatar(profile: Profile, emotion: FaceEmotion | null = null, { all = false } = {}) {
+  /** Removes one picture (emotion / view) or – with all = true – every picture of the profile. */
+  removeAvatar(
+    profile: Profile,
+    emotion: FaceEmotion | SelfieView | null = null,
+    { all = false } = {},
+  ) {
+    if (isSelfieView(emotion) && !all) {
+      fs.rmSync(this.avatarPath(profile.id, emotion), { force: true });
+      if (profile.views) delete profile.views[emotion];
+      this.store.save();
+      return;
+    }
     if (all || !emotion) {
       fs.rmSync(this.avatarPath(profile.id), { force: true });
       profile.image = 0;
     }
     if (all) {
-      for (const e of FACE_EMOTIONS) fs.rmSync(this.avatarPath(profile.id, e), { force: true });
+      for (const e of [...FACE_EMOTIONS, ...SELFIE_VIEWS])
+        fs.rmSync(this.avatarPath(profile.id, e), { force: true });
       profile.faces = {};
-    } else if (emotion) {
+      profile.views = {};
+    } else if (emotion && !isSelfieView(emotion)) {
       fs.rmSync(this.avatarPath(profile.id, emotion), { force: true });
       if (profile.faces) delete profile.faces[emotion];
     }

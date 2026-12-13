@@ -381,7 +381,9 @@
       "save": "Save",
       "saved": "Saved",
       "animated": "animated",
-      "hint": "For every item without a price of its own (price in its JSON file). Achievement rewards are always free. Own items: see docs/shares/shop-items.md."
+      "hint": "For every item without a price of its own (price in its JSON file). Achievement rewards are always free. Own items: see docs/shares/shop-items.md.",
+      "fallback": "made from front",
+      "viewHint": "Without an own side / top picture the avatar makes one from the front picture."
     }
   },
   "game": {
@@ -513,6 +515,18 @@
     "audience": "You're in the audience. Sit back and relax!",
     "emotions": "Faces for feelings",
     "emotionsHint": "Optional: your own selfie or picture for each feeling. Without one your normal face is used – and without a selfie a pixel face.",
+    "view": {
+      "title": "From the side & from behind",
+      "hint": "Optional: in games that show you from the side or from behind, your avatar uses these pictures. Without them it shows a pixel head.",
+      "side": "Side",
+      "sideHint": "Turn your head so your nose points to the right (→). The other way round? Tap ⇋.",
+      "back": "Back",
+      "backHint": "The back of your head – best taken by someone else.",
+      "mirror": "Mirror",
+      "front": "Front",
+      "top": "Top",
+      "walk": "Walk"
+    },
     "moreAfterCreate": "Faces for feelings, hats, capes & titles are in your profile once it's created.",
     "backToGame": "Back to the game",
     "lobbyClosed": "The lobby has been closed.",

@@ -381,7 +381,9 @@
       "save": "Speichern",
       "saved": "Gespeichert",
       "animated": "animiert",
-      "hint": "Gilt für alle Artikel ohne eigenen Preis (price in der JSON-Datei). Belohnungen für Erfolge sind immer kostenlos. Eigene Artikel: siehe docs/shares/shop-items.md."
+      "hint": "Gilt für alle Artikel ohne eigenen Preis (price in der JSON-Datei). Belohnungen für Erfolge sind immer kostenlos. Eigene Artikel: siehe docs/shares/shop-items.md.",
+      "fallback": "aus Vorderbild",
+      "viewHint": "Ohne eigenes Seiten-/Draufsicht-Bild baut der Avatar eins aus dem Vorderbild."
     }
   },
   "game": {
@@ -513,6 +515,18 @@
     "audience": "Du bist im Publikum. Lehn dich zurück!",
     "emotions": "Gesichter für Gefühle",
     "emotionsHint": "Optional: ein eigenes Selfie oder Bild pro Gefühl. Ohne wird dein normales Gesicht benutzt – und ohne Selfie ein Pixelgesicht.",
+    "view": {
+      "title": "Von der Seite & von hinten",
+      "hint": "Optional: In Spielen, die dich von der Seite oder von hinten zeigen, nutzt dein Avatar diese Bilder. Ohne sie gibt's einen Pixelkopf.",
+      "side": "Seite",
+      "sideHint": "Dreh den Kopf so, dass die Nase nach rechts zeigt (→). Andersrum? Tipp auf ⇋.",
+      "back": "Hinten",
+      "backHint": "Dein Hinterkopf – am besten fotografiert dich jemand anderes.",
+      "mirror": "Spiegeln",
+      "front": "Vorne",
+      "top": "Oben",
+      "walk": "Laufen"
+    },
     "moreAfterCreate": "Gesichter für Gefühle, Hüte, Umhänge & Titel gibt's im Profil, sobald es erstellt ist.",
     "backToGame": "Zurück zum Spiel",
     "lobbyClosed": "Die Lobby wurde geschlossen.",

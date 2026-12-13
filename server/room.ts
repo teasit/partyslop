@@ -616,6 +616,16 @@ export class Room {
           .filter(([, v]) => v)
           .map(([e, v]) => [e, `/media/avatars/${p.id}-${e}.png?v=${v}`]),
       ),
+      // selfies from the side and from behind (optional, see SELFIE_VIEWS)
+      ...(Object.values(p.views || {}).some(Boolean)
+        ? {
+            views: Object.fromEntries(
+              Object.entries(p.views || {})
+                .filter(([, v]) => v)
+                .map(([e, v]) => [e, `/media/avatars/${p.id}-${e}.png?v=${v}`]),
+            ),
+          }
+        : {}),
       equip: this.d.shop ? this.d.shop.equipOf(p, { sfw }) : {},
       title: this.d.shop ? this.d.shop.titleOf(p, { sfw }) : null,
       ...(p.skin ? { skin: p.skin } : {}),
@@ -1114,7 +1124,7 @@ export class Room {
     const { store, media } = this.d;
     for (const id of this.guests) {
       const p = store.profile(id);
-      if (p?.image || Object.keys(p?.faces || {}).length) {
+      if (p?.image || Object.keys(p?.faces || {}).length || Object.keys(p?.views || {}).length) {
         try {
           media.removeAvatar(p!, null, { all: true });
         } catch (e) {

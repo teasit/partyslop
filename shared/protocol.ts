@@ -5,7 +5,16 @@
  * Game specific data (the `data` of game views and events) is described per game in
  * shared/games/<id>.ts.
  */
-import type { Emotion, FaceEmotion, Item, ItemPrices, Pose, Skin, Slot } from './items.ts';
+import type {
+  Emotion,
+  FaceEmotion,
+  Item,
+  ItemPrices,
+  Pose,
+  SelfieView,
+  Skin,
+  Slot,
+} from './items.ts';
 
 export type Phase = 'lobby' | 'game' | 'podium' | 'stats';
 
@@ -45,6 +54,8 @@ export interface PublicProfile {
   avatar: string | null;
   /** selfies per emotion (optional, fall back to `avatar`) */
   faces: Partial<Record<FaceEmotion, string>>;
+  /** selfies from the side (facing right) and from behind (optional: the pixel head) */
+  views?: Partial<Record<SelfieView, string>>;
   equip: Partial<Record<Slot, string>>;
   title: Title | null;
   /** head skin instead of the pixel face (only when set; bots: robot) */

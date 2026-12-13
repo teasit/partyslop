@@ -17,7 +17,7 @@ import type { AchievementDef } from './achievements.ts';
 import type { DrawOp } from '../shared/draw-core.ts';
 import type { ContentReport } from './report.ts';
 import type { ContentTrack } from './tracking.ts';
-import type { FaceEmotion, ItemPrices, Skin, Slot } from '../shared/items.ts';
+import type { FaceEmotion, ItemPrices, SelfieView, Skin, Slot } from '../shared/items.ts';
 import type {
   AdminDiscord,
   GameNeed,
@@ -54,6 +54,8 @@ export interface Profile {
   image: number;
   /** versions of the emotion selfies */
   faces?: Partial<Record<FaceEmotion, number>>;
+  /** selfies from the side (facing right) and from behind: version per view, see Media.bump */
+  views?: Partial<Record<SelfieView, number>>;
   equip?: Partial<Record<Slot, string>>;
   title?: string;
   /** head skin instead of the pixel face (bots: robot) */
