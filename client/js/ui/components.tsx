@@ -2,7 +2,7 @@
  * Shared Preact components for game screens (see ./screen.tsx). They render the same markup and
  * CSS classes as the DOM helpers in ../common/ui.ts, so they look the same and can be mixed.
  */
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren, HTMLAttributes } from 'preact';
 import {
   avatarEl,
@@ -10,6 +10,7 @@ import {
   gameIcon,
   looksOf,
   pixelEmoji,
+  REACT_MS,
   uiIconUrl,
   type AvatarOptions,
   type LiveEl,
@@ -156,6 +157,26 @@ export function Bust({
   }, [bust, flash, flashKey]);
   useEffect(() => () => bust.destroy(), [bust]);
   return <Dom node={bust.el} />;
+}
+
+/**
+ * A value that holds for a moment (default REACT_MS), then is null again – for a bust that shows
+ * the player something just happened to (`show({ pid, mood: 'timeout' })`) before it goes back to
+ * whoever's turn it is.
+ */
+export function useMoment<T>(ms = REACT_MS): [T | null, (v: T) => void] {
+  const [value, setValue] = useState<T | null>(null);
+  const timer = useRef(0);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const show = useCallback(
+    (v: T) => {
+      clearTimeout(timer.current);
+      setValue(v);
+      timer.current = window.setTimeout(() => setValue(null), ms);
+    },
+    [ms],
+  );
+  return [value, show];
 }
 
 /**

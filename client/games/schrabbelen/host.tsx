@@ -1,7 +1,8 @@
-import { useState } from 'preact/hooks';
+import { useMemo, useState } from 'preact/hooks';
 import { useCss, screenRouter } from '/js/common/ui.js';
 import { screen, useGameEvent, useOnce, type ScreenProps } from '/js/ui/screen.js';
-import { Emoji, Face, HostIntro, TimerBar } from '/js/ui/components.js';
+import { Bust, Emoji, Face, HostIntro, TimerBar, useMoment } from '/js/ui/components.js';
+import { bustScale, type Mood } from '/js/common/bust.js';
 import { LANG_FLAG, setSize } from '/shared/games/schrabbelen.js';
 import { flagEmoji } from '/shared/ui-icons.js';
 import { Board, ReviewWords, clock, langLabel, reviewGhosts, type Ghost } from './board.js';
@@ -188,16 +189,45 @@ function Final({ x, api }: { x: V<'play'>; api: Api }) {
   );
 }
 
+type Spot = { pid: string; mood: Mood };
+
+/**
+ * Whose bust stands above the players, and how they feel: something that just happened to a player
+ * (a word that scored or fell, a turn that ran out) for a moment, then the word under review, then
+ * whoever's turn it is – thinking. At the end, the winner.
+ */
+function spotlight(x: V<'play'>, moment: Spot | null): Spot {
+  if (x.final) {
+    const best = [...x.final].sort((a, b) => b.score - a.score)[0];
+    if (best) return { pid: best.pid, mood: 'proud' };
+  }
+  if (moment) return moment;
+  const r = x.review;
+  if (r) {
+    if (r.stage === 'result') return { pid: r.pid, mood: r.accepted ? 'scored' : 'lost' };
+    // a word was doubted: the table (or the AI) decides
+    return { pid: r.pid, mood: r.stage === 'doubt' ? 'waiting' : 'surprised' };
+  }
+  return { pid: x.turn, mood: 'turn' };
+}
+
 function Play({ data: x, api }: Props<'play'>) {
   const { t, audio } = api;
   const [draft, setDraft] = useState<{
     pid: string;
     tiles: { x: number; y: number; l: string }[];
   } | null>(null);
+  const [moment, showMoment] = useMoment<Spot>();
+  const scale = useMemo(() => bustScale(0.17), []);
   useOnce(() => {
     audio.playMusic('thinking');
   });
   useGameEvent<Ev>((e) => {
+    if (e.e === 'played') showMoment({ pid: e.pid, mood: 'scored' });
+    else if (e.e === 'rejected') showMoment({ pid: e.pid, mood: 'lost' });
+    else if (e.e === 'pass')
+      showMoment({ pid: e.pid, mood: e.timeout ? 'timeout' : 'disappointed' });
+
     if (e.e === 'draft') {
       if (e.tiles.length > (draft?.tiles.length ?? 0)) audio.click();
       setDraft({ pid: e.pid, tiles: e.tiles });
@@ -220,12 +250,16 @@ function Play({ data: x, api }: Props<'play'>) {
   if (!x.review && draft && draft.pid === x.turn) {
     ghosts = new Map(draft.tiles.map((d) => [d.y * 15 + d.x, { l: d.l, cls: 'draft' }]));
   }
+  const spot = spotlight(x, moment);
   return (
     <div class="sb-tv">
       <div class="sb-boardbox">
         <Board api={api} board={x.board} last={x.review ? [] : x.last} ghosts={ghosts} />
       </div>
       <div class="sb-side">
+        <div class="sb-bust">
+          <Bust key={spot.pid} p={api.player(spot.pid)} mood={spot.mood} scale={scale} />
+        </div>
         <Players x={x} api={api} />
         {x.final ? (
           <Final x={x} api={api} />

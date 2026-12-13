@@ -83,18 +83,11 @@
     0 0 0 0.7vh var(--bc),
     0 0 0 calc(0.7vh + 3px) var(--line);
 }
-.dk-head canvas.face {
-  display: block;
-  width: 100% !important;
-  height: 100% !important;
-}
-.dk-head canvas.face.reacting {
-  animation: dk-bounce 0.45s steps(2) infinite;
-}
-@keyframes dk-bounce {
-  50% {
-    transform: translateY(-0.8vh);
-  }
+/* the bust stands in the frame (its sign or a jump may rise above it) */
+.dk-head {
+  display: flex;
+  justify-content: center;
+  align-items: flex-end;
 }
 .dk-seat.attacker .dk-head,
 .dk-seat.defender .dk-head {
