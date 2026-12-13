@@ -1,0 +1,104 @@
+#TITLE:Winter ade
+#ARTIST:Hoffmann von Fallersleben
+#LANGUAGE:Deutsch
+#BPM:104
+#GAP:2000
+: 0 2 11 Win
+: 2 2 11 ter,
+: 4 2 9  a
+: 6 5 7 de!
+: 12 2 11  Schei
+: 14 2 11 den
+: 16 2 9  tut
+* 18 5 7  weh.
+- 23
+: 24 2 11 A
+: 26 2 12 ber
+: 28 2 14  dein
+: 30 2 14  Schei
+: 32 1 12 den
+: 33 1 11 ~
+: 34 2 12  macht,
+: 36 2 9  dass
+: 38 2 11  jetzt
+: 40 2 12  mein
+: 42 2 12  Her
+: 44 1 11 ze
+: 45 1 9 ~
+: 46 2 11  lacht.
+- 48
+: 48 2 11 Win
+: 50 2 11 ter,
+: 52 2 12  a
+: 54 5 14 de!
+: 60 2 11  Schei
+: 62 2 11 den
+: 64 2 9  tut
+* 66 5 7  weh.
+- 71
+: 78 2 11 Win
+: 80 2 11 ter,
+: 82 2 9  a
+: 84 5 7 de!
+: 90 2 11  Schei
+: 92 2 11 den
+: 94 2 9  tut
+* 96 5 7  weh.
+- 101
+: 102 2 11 Ger
+: 104 2 12 ne
+: 106 2 14  ver
+: 108 2 14 gess
+: 110 1 12  ich
+: 111 1 11 ~
+: 112 2 12  dein,
+: 114 2 9  kannst
+: 116 2 11  im
+: 118 2 12 mer
+: 120 2 12  fer
+: 122 1 11 ne
+: 123 1 9 ~
+: 124 2 11  sein.
+- 126
+: 126 2 11 Win
+: 128 2 11 ter,
+: 130 2 12  a
+: 132 5 14 de!
+: 138 2 11  Schei
+: 140 2 11 den
+: 142 2 9  tut
+* 144 5 7  weh.
+- 149
+: 156 2 11 Win
+: 158 2 11 ter,
+: 160 2 9  a
+: 162 5 7 de!
+: 168 2 11  Schei
+: 170 2 11 den
+: 172 2 9  tut
+* 174 5 7  weh.
+- 179
+: 180 2 11 Gehst
+: 182 2 12  du
+: 184 2 14  nicht
+: 186 2 14  bald
+: 188 1 12  nach
+: 189 1 11 ~
+: 190 2 12  Haus,
+: 192 2 9  lacht
+: 194 2 11  dich
+: 196 2 12  der
+: 198 2 12  Ku
+: 200 1 11 ckuck
+: 201 1 9 ~
+: 202 2 11  aus!
+- 204
+: 204 2 11 Win
+: 206 2 11 ter,
+: 208 2 12  a
+: 210 5 14 de!
+: 216 2 11  Schei
+: 218 2 11 den
+: 220 2 9  tut
+* 222 5 7  weh.
+E

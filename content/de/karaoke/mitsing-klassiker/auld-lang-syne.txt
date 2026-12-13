@@ -1,0 +1,125 @@
+#TITLE:Auld Lang Syne
+#ARTIST:Robert Burns
+#LANGUAGE:Englisch
+#BPM:84
+#GAP:2000
+: 0 3 0 Should
+: 4 5 5  auld
+: 10 2 5  ac
+: 12 3 5 quain
+: 16 3 9 tance
+: 20 5 7  be
+: 26 2 5  for
+: 28 3 7 got
+: 32 3 9  and
+: 36 5 5  nev
+: 42 2 5 er
+: 44 3 9  brought
+: 48 3 12  to
+* 52 11 14  mind?
+- 63
+: 64 3 14 Should
+: 68 5 12  auld
+: 74 2 9  ac
+: 76 3 9 quain
+: 80 3 5 tance
+: 84 5 7  be
+: 90 2 5  for
+: 92 3 7 got
+: 96 3 9  and
+: 100 5 5  auld
+: 106 2 2 ~
+: 108 3 2  lang
+: 112 3 0 ~
+* 116 11 5  syne?
+- 127
+: 128 3 14 For
+: 132 5 12  auld
+: 138 2 9 ~
+: 140 3 9  lang
+: 144 3 5 ~
+: 148 5 7  syne,
+: 154 2 5  my
+: 156 3 7  dear,
+: 160 3 14  for
+: 164 5 12  auld
+: 170 2 9 ~
+: 172 3 9  lang
+: 176 3 12 ~
+* 180 11 14  syne,
+- 191
+: 192 3 14 we’ll
+: 196 5 12  take
+: 202 2 9  a
+: 204 3 9  cup
+: 208 3 5  o’
+: 212 5 7  kind
+: 218 2 5 ness
+: 220 3 7  yet
+: 224 3 9  for
+: 228 5 5  auld
+: 234 2 2 ~
+: 236 3 2  lang
+: 240 3 0 ~
+* 244 11 5  syne.
+- 255
+: 264 3 0 And
+: 268 5 5  there’s
+: 274 2 5  a
+: 276 3 5  hand,
+: 280 3 9  my
+: 284 5 7  trus
+: 290 2 5 ty
+: 292 3 7  friend,
+: 296 3 9  and
+: 300 5 5  give’s
+: 306 2 5  a
+: 308 3 9  hand
+: 312 3 12  o’
+* 316 11 14  thine!
+- 327
+: 328 3 14 And we’ll
+: 332 5 12  take
+: 338 2 9  a
+: 340 3 9  right
+: 344 3 5  good
+: 348 5 7 wil
+: 354 2 5 lie
+: 356 3 7  waught
+: 360 3 9  for
+: 364 5 5  auld
+: 370 2 2 ~
+: 372 3 2  lang
+: 376 3 0 ~
+* 380 11 5  syne.
+- 391
+: 392 3 14 For
+: 396 5 12  auld
+: 402 2 9 ~
+: 404 3 9  lang
+: 408 3 5 ~
+: 412 5 7  syne,
+: 418 2 5  my
+: 420 3 7  dear,
+: 424 3 14  for
+: 428 5 12  auld
+: 434 2 9 ~
+: 436 3 9  lang
+: 440 3 12 ~
+* 444 11 14  syne,
+- 455
+: 456 3 14 we’ll
+: 460 5 12  take
+: 466 2 9  a
+: 468 3 9  cup
+: 472 3 5  o’
+: 476 5 7  kind
+: 482 2 5 ness
+: 484 3 7  yet
+: 488 3 9  for
+: 492 5 5  auld
+: 498 2 2 ~
+: 500 3 2  lang
+: 504 3 0 ~
+* 508 11 5  syne.
+E

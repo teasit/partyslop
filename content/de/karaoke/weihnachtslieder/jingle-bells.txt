@@ -1,0 +1,165 @@
+#TITLE:Jingle Bells
+#ARTIST:James Lord Pierpont
+#LANGUAGE:Englisch
+#BPM:152
+#GAP:2000
+: 0 3 -5 Dash
+: 4 3 4 ing
+: 8 3 2  through
+: 12 3 0  the
+: 16 11 -5  snow
+: 28 2 -5  in
+: 30 2 -5  a
+: 32 3 -5  one
+: 36 3 4 horse
+: 40 3 2  o
+: 44 3 0 pen
+* 48 11 -3  sleigh,
+- 59
+: 64 3 -3 o’er
+: 68 3 5  the
+: 72 3 4  fields
+: 76 3 2  we
+: 80 11 -1  go,
+: 96 3 7  laugh
+: 100 3 7 ing
+: 104 3 5  all
+: 108 3 2  the
+* 112 11 4  way.
+- 123
+: 128 3 -5 Bells
+: 132 3 4  on
+: 136 3 2  bob
+: 140 3 0 tail
+: 144 11 -5  ring,
+: 160 3 -5  mak
+: 164 3 4 ing
+: 168 3 2  spi
+: 172 3 0 rits
+* 176 11 -3  bright,
+- 187
+: 188 3 -3 what
+: 192 3 -3  fun
+: 196 3 5  it
+: 200 3 4  is
+: 204 3 2  to
+: 208 3 7  ride
+: 212 3 7  and
+: 216 3 7  sing
+: 220 3 7  a
+: 224 3 9  sleigh
+: 228 3 7 ing
+: 232 3 5  song
+: 236 3 2  to
+* 240 11 0 night!
+- 251
+: 256 3 4 Jin
+: 260 3 4 gle
+: 264 7 4  bells,
+: 272 3 4  jin
+: 276 3 4 gle
+: 280 7 4  bells,
+: 288 3 4  jin
+: 292 3 7 gle
+: 296 5 0  all
+: 302 2 2  the
+* 304 15 4  way!
+- 319
+: 320 3 5 Oh,
+: 324 3 5  what
+: 328 5 5  fun
+: 334 2 5  it
+: 336 3 5  is
+: 340 3 4  to
+: 344 3 4  ride
+: 348 2 4  in
+: 350 2 4  a
+: 352 3 4  one
+: 356 3 2 horse
+: 360 3 2  o
+: 364 3 4 pen
+: 368 7 2  sleigh,
+* 376 7 7  hey!
+- 383
+: 384 3 4 Jin
+: 388 3 4 gle
+: 392 7 4  bells,
+: 400 3 4  jin
+: 404 3 4 gle
+: 408 7 4  bells,
+: 416 3 4  jin
+: 420 3 7 gle
+: 424 5 0  all
+: 430 2 2  the
+* 432 15 4  way!
+- 447
+: 448 3 5 Oh,
+: 452 3 5  what
+: 456 5 5  fun
+: 462 2 5  it
+: 464 3 5  is
+: 468 3 4  to
+: 472 3 4  ride
+: 476 2 4  in
+: 478 2 4  a
+: 480 3 7  one
+: 484 3 7 horse
+: 488 3 5  o
+: 492 3 2 pen
+* 496 15 0  sleigh!
+- 511
+: 528 3 4 Jin
+: 532 3 4 gle
+: 536 7 4  bells,
+: 544 3 4  jin
+: 548 3 4 gle
+: 552 7 4  bells,
+: 560 3 4  jin
+: 564 3 7 gle
+: 568 5 0  all
+: 574 2 2  the
+* 576 15 4  way!
+- 591
+: 592 3 5 Oh,
+: 596 3 5  what
+: 600 5 5  fun
+: 606 2 5  it
+: 608 3 5  is
+: 612 3 4  to
+: 616 3 4  ride
+: 620 2 4  in
+: 622 2 4  a
+: 624 3 4  one
+: 628 3 2 horse
+: 632 3 2  o
+: 636 3 4 pen
+: 640 7 2  sleigh,
+* 648 7 7  hey!
+- 655
+: 656 3 4 Jin
+: 660 3 4 gle
+: 664 7 4  bells,
+: 672 3 4  jin
+: 676 3 4 gle
+: 680 7 4  bells,
+: 688 3 4  jin
+: 692 3 7 gle
+: 696 5 0  all
+: 702 2 2  the
+* 704 15 4  way!
+- 719
+: 720 3 5 Oh,
+: 724 3 5  what
+: 728 5 5  fun
+: 734 2 5  it
+: 736 3 5  is
+: 740 3 4  to
+: 744 3 4  ride
+: 748 2 4  in
+: 750 2 4  a
+: 752 3 7  one
+: 756 3 7 horse
+: 760 3 5  o
+: 764 3 2 pen
+* 768 15 0  sleigh!
+E

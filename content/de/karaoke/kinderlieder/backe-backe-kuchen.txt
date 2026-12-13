@@ -1,0 +1,62 @@
+#TITLE:Backe, backe Kuchen
+#ARTIST:Volkslied
+#LANGUAGE:Deutsch
+#BPM:132
+#GAP:2000
+: 0 3 9 Ba
+: 4 3 9 cke,
+: 8 3 11  ba
+: 12 3 11 cke
+: 16 7 9  Ku
+: 24 3 6 chen,
+: 28 3 2  der
+: 32 3 9  Bä
+: 36 3 9 cker
+: 40 3 11  hat
+: 44 3 11  ge
+: 48 7 9 ru
+* 56 7 6 fen.
+- 63
+: 64 3 9 Wer
+: 68 3 9  will
+: 72 3 11  gu
+: 76 3 11 ten
+: 80 3 9  Ku
+: 84 3 9 chen
+: 88 3 6  ba
+: 92 3 2 cken,
+: 96 3 9  der
+: 100 3 9  muss
+: 104 3 11  ha
+: 108 3 11 ben
+: 112 3 9  sie
+: 116 3 9 ben
+: 120 3 6  Sa
+* 124 3 6 chen:
+- 127
+: 128 2 9 Ei
+: 130 2 9 er
+: 132 3 9  und
+: 136 7 6  Schmalz,
+: 144 2 9  Zu
+: 146 2 9 cker
+: 148 3 9  und
+: 152 7 6  Salz,
+: 160 3 9  Milch
+: 164 3 9  und
+* 168 7 6  Mehl,
+- 175
+: 176 3 9 Sa
+: 180 3 9 fran
+: 184 3 11  macht
+: 188 3 11  den
+: 192 3 9  Ku
+: 196 3 9 chen
+: 200 7 6  gehl!
+: 208 7 14  Schieb,
+: 216 3 9  schieb
+: 220 3 7  in’n
+: 224 3 6  O
+: 228 3 4 fen
+* 232 7 2  ’nein!
+E

@@ -26,6 +26,14 @@ Game id `karaoke` · [Player docs](../../games/karaoke.md) · general module con
 `#RELATIVE`, and decodes UTF-8 or Windows-1252. `pickWindow` cuts the ~75 s excerpt: the medley
 (chorus) markers if present, otherwise whole lines from ~25 % into the song.
 
+Built-in lists are the folders of `content/de/karaoke/`; `BUILTIN` in `library.ts` gives them their
+title, icon, order and the `kids` flag (Kinderlieder: only selected in kids lobbies). They are
+public domain songs without audio (UltraStar files written from published scores where possible, no golden
+notes on short notes, at most ~100 s so a turn sings them completely), sorted by title; own
+songs are sorted by artist. `test/karaoke.test.ts` checks every built-in file (no parse errors,
+no overlapping notes, a singable range, golden notes, sung completely), and
+`scripts/check-content.ts` counts them and finds duplicates.
+
 ## Flow
 
 ```

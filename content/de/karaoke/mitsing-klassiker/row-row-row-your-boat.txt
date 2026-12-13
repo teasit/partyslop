@@ -1,0 +1,182 @@
+#TITLE:Row, Row, Row Your Boat (Kanon)
+#ARTIST:Eliphalet Oram Lyte
+#LANGUAGE:Englisch
+#BPM:112
+#GAP:2000
+#P1:Stimme 1
+#P2:Stimme 2
+P1
+: 0 5 0 Row,
+: 6 5 0  row,
+: 12 3 0  row
+: 16 2 2  your
+: 18 5 4  boat
+: 24 3 4  gent
+: 28 2 2 ly
+: 30 3 4  down
+: 34 2 5  the
+* 36 11 7  stream;
+- 47
+: 48 2 12 mer
+: 50 2 12 ri
+: 52 2 12 ly,
+: 54 2 7  mer
+: 56 2 7 ri
+: 58 2 7 ly,
+: 60 2 4  mer
+: 62 2 4 ri
+: 64 2 4 ly,
+: 66 2 0  mer
+: 68 2 0 ri
+: 70 2 0 ly,
+: 72 3 7  life
+: 76 2 5  is
+: 78 3 4  but
+: 82 2 2  a
+* 84 11 0  dream!
+- 95
+: 96 5 0 Row,
+: 102 5 0  row,
+: 108 3 0  row
+: 112 2 2  your
+: 114 5 4  boat
+: 120 3 4  gent
+: 124 2 2 ly
+: 126 3 4  down
+: 130 2 5  the
+* 132 11 7  stream;
+- 143
+: 144 2 12 mer
+: 146 2 12 ri
+: 148 2 12 ly,
+: 150 2 7  mer
+: 152 2 7 ri
+: 154 2 7 ly,
+: 156 2 4  mer
+: 158 2 4 ri
+: 160 2 4 ly,
+: 162 2 0  mer
+: 164 2 0 ri
+: 166 2 0 ly,
+: 168 3 7  life
+: 172 2 5  is
+: 174 3 4  but
+: 178 2 2  a
+* 180 11 0  dream!
+- 191
+: 192 5 0 Row,
+: 198 5 0  row,
+: 204 3 0  row
+: 208 2 2  your
+: 210 5 4  boat
+: 216 3 4  gent
+: 220 2 2 ly
+: 222 3 4  down
+: 226 2 5  the
+* 228 11 7  stream;
+- 239
+: 240 2 12 mer
+: 242 2 12 ri
+: 244 2 12 ly,
+: 246 2 7  mer
+: 248 2 7 ri
+: 250 2 7 ly,
+: 252 2 4  mer
+: 254 2 4 ri
+: 256 2 4 ly,
+: 258 2 0  mer
+: 260 2 0 ri
+: 262 2 0 ly,
+: 264 3 7  life
+: 268 2 5  is
+: 270 3 4  but
+: 274 2 2  a
+* 276 11 0  dream!
+P2
+: 24 5 0 Row,
+: 30 5 0  row,
+: 36 3 0  row
+: 40 2 2  your
+: 42 5 4  boat
+: 48 3 4  gent
+: 52 2 2 ly
+: 54 3 4  down
+: 58 2 5  the
+* 60 11 7  stream;
+- 71
+: 72 2 12 mer
+: 74 2 12 ri
+: 76 2 12 ly,
+: 78 2 7  mer
+: 80 2 7 ri
+: 82 2 7 ly,
+: 84 2 4  mer
+: 86 2 4 ri
+: 88 2 4 ly,
+: 90 2 0  mer
+: 92 2 0 ri
+: 94 2 0 ly,
+: 96 3 7  life
+: 100 2 5  is
+: 102 3 4  but
+: 106 2 2  a
+* 108 11 0  dream!
+- 119
+: 120 5 0 Row,
+: 126 5 0  row,
+: 132 3 0  row
+: 136 2 2  your
+: 138 5 4  boat
+: 144 3 4  gent
+: 148 2 2 ly
+: 150 3 4  down
+: 154 2 5  the
+* 156 11 7  stream;
+- 167
+: 168 2 12 mer
+: 170 2 12 ri
+: 172 2 12 ly,
+: 174 2 7  mer
+: 176 2 7 ri
+: 178 2 7 ly,
+: 180 2 4  mer
+: 182 2 4 ri
+: 184 2 4 ly,
+: 186 2 0  mer
+: 188 2 0 ri
+: 190 2 0 ly,
+: 192 3 7  life
+: 196 2 5  is
+: 198 3 4  but
+: 202 2 2  a
+* 204 11 0  dream!
+- 215
+: 216 5 0 Row,
+: 222 5 0  row,
+: 228 3 0  row
+: 232 2 2  your
+: 234 5 4  boat
+: 240 3 4  gent
+: 244 2 2 ly
+: 246 3 4  down
+: 250 2 5  the
+* 252 11 7  stream;
+- 263
+: 264 2 12 mer
+: 266 2 12 ri
+: 268 2 12 ly,
+: 270 2 7  mer
+: 272 2 7 ri
+: 274 2 7 ly,
+: 276 2 4  mer
+: 278 2 4 ri
+: 280 2 4 ly,
+: 282 2 0  mer
+: 284 2 0 ri
+: 286 2 0 ly,
+: 288 3 7  life
+: 292 2 5  is
+: 294 3 4  but
+: 298 2 2  a
+* 300 11 0  dream!
+E

@@ -1,0 +1,92 @@
+#TITLE:Kuckuck, Kuckuck, ruft’s aus dem Wald
+#ARTIST:Hoffmann von Fallersleben
+#LANGUAGE:Deutsch
+#BPM:132
+#GAP:2000
+: 0 3 14 Ku
+: 4 3 11 ckuck,
+: 12 3 14  Ku
+: 16 3 11 ckuck,
+: 24 3 9  ruft’s
+: 28 3 7  aus
+: 32 3 9  dem
+* 36 11 7  Wald.
+- 47
+: 48 3 9 Las
+: 52 3 9 set
+: 56 3 11  uns
+: 60 7 12  sin
+: 68 3 9 gen,
+: 72 3 11  tan
+: 76 3 11 zen
+: 80 3 12  und
+: 84 7 14  sprin
+* 92 3 11 gen,
+- 95
+: 96 7 14 Früh
+: 104 3 11 ling,
+: 108 7 14  Früh
+: 116 3 11 ling
+: 120 3 12  wird
+: 124 3 11  es
+: 128 3 9  nun
+* 132 11 7  bald.
+- 143
+: 164 3 14 Ku
+: 168 3 11 ckuck,
+: 176 3 14  Ku
+: 180 3 11 ckuck
+: 188 3 9  lässt
+: 192 3 7  nicht
+: 196 3 9  sein
+* 200 11 7  Schrei’n:
+- 211
+: 212 3 9 „Komm
+: 216 3 9  in
+: 220 3 11  die
+: 224 7 12  Fel
+: 232 3 9 der,
+: 236 3 11  Wie
+: 240 3 11 sen
+: 244 3 12  und
+: 248 7 14  Wäl
+* 256 3 11 der!
+- 259
+: 260 7 14 Früh
+: 268 3 11 ling,
+: 272 7 14  Früh
+: 280 3 11 ling,
+: 284 3 12  stel
+: 288 3 11 le
+: 292 3 9  dich
+* 296 11 7  ein!“
+- 307
+: 328 3 14 Ku
+: 332 3 11 ckuck,
+: 340 3 14  Ku
+: 344 3 11 ckuck,
+: 352 3 9  treff
+: 356 3 7 li
+: 360 3 9 cher
+* 364 11 7  Held!
+- 375
+: 376 3 9 Was
+: 380 3 9  du
+: 384 3 11  ge
+: 388 7 12 sun
+: 396 3 9 gen,
+: 400 3 11  ist
+: 404 3 11  dir
+: 408 3 12  ge
+: 412 7 14 lun
+: 420 3 11 gen:
+- 423
+: 424 7 14 Win
+: 432 3 11 ter,
+: 436 7 14  Win
+: 444 3 11 ter
+: 448 3 12  räu
+: 452 3 11 met
+: 456 3 9  das
+* 460 11 7  Feld.
+E

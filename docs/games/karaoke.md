@@ -48,15 +48,31 @@ vocals.
 
 ## Settings
 
-| Setting               | Default            | Range                                                          |
-| --------------------- | ------------------ | -------------------------------------------------------------- |
-| Modus                 | Bühne frei         | Bühne frei / Duett / Battle                                    |
-| Bewertung             | Töne + Publikum    | Töne + Publikum / Nur Töne (Mikro) / Nur Publikum (ohne Mikro) |
-| Schwierigkeit         | Mittel             | Leicht / Mittel / Schwer                                       |
-| Länge                 | Ausschnitt (~75 s) | Ausschnitt / Ganzer Song                                       |
-| Runden                | 1                  | 1–5                                                            |
-| Originalgesang leiser | 80 %               | 0–100 %                                                        |
-| Songs                 | all                | song lists                                                     |
+| Setting               | Default              | Range                                                          |
+| --------------------- | -------------------- | -------------------------------------------------------------- |
+| Modus                 | Bühne frei           | Bühne frei / Duett / Battle                                    |
+| Bewertung             | Töne + Publikum      | Töne + Publikum / Nur Töne (Mikro) / Nur Publikum (ohne Mikro) |
+| Schwierigkeit         | Mittel               | Leicht / Mittel / Schwer                                       |
+| Länge                 | Ausschnitt (~75 s)   | Ausschnitt / Ganzer Song                                       |
+| Runden                | 1                    | 1–5                                                            |
+| Originalgesang leiser | 80 %                 | 0–100 %                                                        |
+| Songs                 | all but Kinderlieder | song lists                                                     |
+
+## Built-in songs
+
+51 public domain songs come with the game. They have no recordings, so the TV plays a chiptune
+version of the melody (with a bass line), and the lyrics run as usual:
+
+| List                     | Songs                                                                                                                                                                                                                                                                       |
+| ------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 🐥 **Kinderlieder**      | 17 – Alle meine Entchen, Alle Vögel sind schon da, Auf der Mauer auf der Lauer, Bruder Jakob (canon for two), Fuchs du hast die Gans gestohlen, Hänschen klein, Ich geh mit meiner Laterne, Summ summ summ, Weißt du wie viel Sternlein stehen, Zum Geburtstag viel Glück … |
+| 🌳 **Volkslieder**       | 10 – Die Gedanken sind frei, Der Mond ist aufgegangen, Kein schöner Land, Heidenröslein, Ein Jäger aus Kurpfalz, Ode an die Freude …                                                                                                                                        |
+| 🎄 **Weihnachtslieder**  | 14 – Stille Nacht, O Tannenbaum, O du fröhliche, Kling Glöckchen, Leise rieselt der Schnee, Jingle Bells, Deck the Halls, We Wish You a Merry Christmas …                                                                                                                   |
+| 🌍 **Mitsing-Klassiker** | 10 in English, Italian, French and Spanish – Auld Lang Syne, Drunken Sailor, When the Saints Go Marching In, Bella ciao, Amazing Grace, La Cucaracha, Row Row Row Your Boat (canon) …                                                                                       |
+
+All of them fit a turn completely (no excerpt). _Kinderlieder_ is only selected in
+[kids lobbies](../features.md#kids-lobbies) – there it is the only list selected. Commercial songs
+are not shipped (copyright): add your own UltraStar files as below.
 
 ## Songs (`/content/karaoke/`)
 
@@ -77,8 +93,8 @@ Supported: normal (`:`), golden (`*`, double points), freestyle (`F`), rap (`R`)
 names), the chorus markers `#MEDLEYSTARTBEAT`/`#MEDLEYENDBEAT` (used for the ~75 s excerpts;
 without them the excerpt starts about 25 % into the song), UTF-8 and old Windows-1252 files.
 
-Without an audio file the TV plays a chiptune version of the melody – the three built-in demo
-songs (folk songs, public domain) work that way. No songs are shipped otherwise (copyright).
+Without an audio file the TV plays a chiptune version of the melody, like it does for the
+built-in songs.
 
 ---
 

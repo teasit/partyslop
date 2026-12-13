@@ -1,0 +1,164 @@
+#TITLE:Hänschen klein
+#ARTIST:Volkslied
+#LANGUAGE:Deutsch
+#BPM:116
+#GAP:2000
+: 0 2 12 Häns
+: 2 2 9 chen
+: 4 3 9  klein
+: 8 2 10  ging
+: 10 2 7  al
+: 12 3 7 lein
+: 16 2 5  in
+: 18 2 7  die
+: 20 2 9  wei
+: 22 2 10 te
+: 24 2 12  Welt
+: 26 2 12  hi
+* 28 3 12 nein.
+- 31
+: 32 2 12 Stock
+: 34 2 9  und
+: 36 3 9  Hut
+: 40 2 10  steht
+: 42 2 7  ihm
+: 44 3 7  gut,
+: 48 2 5  ist
+: 50 2 9  gar
+: 52 2 12  wohl
+: 54 2 12 ge
+* 56 3 5 mut.
+- 59
+: 64 2 7 A
+: 66 2 7 ber
+: 68 2 7  Mut
+: 70 2 7 ter
+: 72 2 7  wei
+: 74 2 9 net
+: 76 3 10  sehr,
+: 80 2 9  hat
+: 82 2 9  ja
+: 84 2 9  nun
+: 86 2 9  kein
+: 88 2 9  Häns
+: 90 2 10 chen
+* 92 3 12  mehr!
+- 95
+: 96 2 12 „Wünsch
+: 98 2 9  dir
+: 100 3 9  Glück!“,
+: 104 2 10  sagt
+: 106 2 7  ihr
+: 108 3 7  Blick,
+: 112 2 5  „kehr
+: 114 2 9  nur
+: 116 2 12  bald
+: 118 2 12  zu
+* 120 7 5 rück!“
+- 127
+: 136 2 12 Sie
+: 138 2 9 ben
+: 140 3 9  Jahr
+: 144 2 10  trüb
+: 146 2 7  und
+: 148 3 7  klar
+: 152 2 5  Häns
+: 154 2 7 chen
+: 156 2 9  in
+: 158 2 10  der
+: 160 2 12  Frem
+: 162 2 12 de
+* 164 3 12  war.
+- 167
+: 168 2 12 Da
+: 170 2 9  be
+: 172 3 9 sinnt
+: 176 2 10  sich
+: 178 2 7  das
+: 180 3 7  Kind,
+: 184 2 5  eilt
+: 186 2 9  nach
+: 188 2 12  Haus
+: 190 2 12  ge
+* 192 3 5 schwind.
+- 195
+: 200 2 7 Doch
+: 202 2 7  nun
+: 204 2 7  ist’s
+: 206 2 7  kein
+: 208 2 7  Häns
+: 210 2 9 chen
+: 212 3 10  mehr,
+: 216 2 9  nein,
+: 218 2 9  ein
+: 220 2 9  gro
+: 222 2 9 ßer
+: 224 2 9  Hans
+: 226 2 10  ist
+* 228 3 12  er.
+- 231
+: 232 2 12 Braun
+: 234 2 9  ge
+: 236 3 9 brannt
+: 240 2 10  Stirn
+: 242 2 7  und
+: 244 3 7  Hand,
+: 248 2 5  wird
+: 250 2 9  er
+: 252 2 12  wohl
+: 254 2 12  er
+* 256 7 5 kannt?
+- 263
+: 272 2 12 Eins,
+: 274 2 9  zwei,
+: 276 3 9  drei
+: 280 2 10  gehn
+: 282 2 7  vor
+: 284 3 7 bei,
+: 288 2 5  wis
+: 290 2 7 sen
+: 292 2 9  nicht,
+: 294 2 10  wer
+: 296 2 12  das
+: 298 2 12  wohl
+* 300 3 12  sei.
+- 303
+: 304 2 12 Schwes
+: 306 2 9 ter
+: 308 3 9  spricht:
+: 312 2 10  „Welch
+: 314 2 7  Ge
+: 316 3 7 sicht?“,
+: 320 2 5  kennt
+: 322 2 9  den
+: 324 2 12  Bru
+: 326 2 12 der
+* 328 3 5  nicht.
+- 331
+: 336 2 7 Kommt
+: 338 2 7  da
+: 340 2 7 her
+: 342 2 7  die
+: 344 2 7  Mut
+: 346 2 9 ter
+: 348 3 10  sein,
+: 352 2 9  schaut
+: 354 2 9  ihm
+: 356 2 9  kaum
+: 358 2 9  ins
+: 360 2 9  Aug
+: 362 2 10  hi
+* 364 3 12 nein,
+- 367
+: 368 2 12 ruft
+: 370 2 9  sie
+: 372 3 9  schon:
+: 376 2 10  „Hans,
+: 378 2 7  mein
+: 380 3 7  Sohn!
+: 384 2 5  Grüß
+: 386 2 9  dich
+: 388 2 12  Gott,
+: 390 2 12  mein
+* 392 7 5  Sohn!“
+E
