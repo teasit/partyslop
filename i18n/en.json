@@ -319,14 +319,10 @@
       "rescan": "Rescan folder",
       "rescanHint": "Pick up new pictures in the emotes folder and drop deleted ones (no restart needed)",
       "rescanned": "Emotes folder rescanned",
-      "emoji": "Emoji",
-      "picture": "Picture",
-      "edited": "edited",
       "hidden": "hidden",
       "broken": "Picture can't be read",
       "edit": "Edit",
-      "left": "Move forward",
-      "right": "Move back",
+      "drag": "Drag to reorder",
       "editTitle": "Emote: {name}",
       "stickerTitle": "Design emote",
       "openEditor": "Edit picture",
@@ -337,7 +333,7 @@
       "emotion": "Feeling",
       "emotionAuto": "Automatic ({emotion})",
       "noEmotion": "No feeling",
-      "pending": "Still being prepared – reload in a moment",
+      "pending": "Still being prepared – appears by itself in a moment",
       "hide": "Hide (not in the emote bar)",
       "file": "File in the emotes folder: {file}",
       "save": "Save",
@@ -573,7 +569,8 @@
       "restore": "Restore",
       "draw": "Draw",
       "text": "Text",
-      "emoji": "Sticker"
+      "emoji": "Sticker",
+      "key": "Greenscreen"
     },
     "hints": {
       "move": "Drag the picture, zoom with the mouse wheel or two fingers (Shift + wheel: rotate). Tap stickers and texts to edit them.",
@@ -583,8 +580,18 @@
       "restore": "Paint over what should come back.",
       "draw": "Draw freely.",
       "text": "Type a text, then move it in the picture.",
-      "emoji": "Tap a sticker, then move and size it in the picture."
-    }
+      "emoji": "Tap a sticker, then move and size it in the picture.",
+      "key": "Removes a background colour (green or blue screen) from every frame – GIFs too. Tap the picture to pick the colour."
+    },
+    "keyOn": "Remove background",
+    "keyOff": "Greenscreen off",
+    "keyAuto": "Detect colour",
+    "keyColor": "Colour",
+    "keyTolerance": "Tolerance",
+    "keySoftness": "Soft edge",
+    "keySpill": "Remove colour fringe",
+    "keyGreen": "Green",
+    "keyBlue": "Blue"
   },
   "errors": {
     "notEnoughPlayers": "At least {n} players needed!",

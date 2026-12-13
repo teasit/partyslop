@@ -608,18 +608,42 @@ body.admin {
   font-size: 0.75rem;
   padding: 0 4px;
 }
-.admin-emote-src.emoji {
-  color: var(--cyan);
+/* drag and drop: the grip (touch), the card in the air, its place in the grid */
+.admin-emote {
+  position: relative;
+  touch-action: pan-y;
 }
-.admin-emote-src.img {
+.admin-emote-grip {
+  position: absolute;
+  top: 2px;
+  left: 4px;
+  padding: 2px 4px;
+  color: var(--muted);
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.admin-emote-grip:hover {
   color: var(--yellow);
 }
-.admin-emote-gif,
-.admin-emote-edited {
-  color: var(--pink);
+.admin-emote.is-dragging {
+  opacity: 0.25;
+  outline: 2px dashed var(--yellow);
 }
-.admin-emote-actions {
-  gap: 4px;
+.admin-emote-ghost {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: 1000;
+  pointer-events: none;
+  outline: 3px solid var(--yellow);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+  opacity: 0.9;
+}
+body.admin-sorting,
+body.admin-sorting * {
+  cursor: grabbing !important;
+  user-select: none;
 }
 
 /* the selected emote: name, feeling, hide, sticker editor */

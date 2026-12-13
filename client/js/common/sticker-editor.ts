@@ -6,8 +6,8 @@ import { useCss } from './ui.js';
 /**
  * The sticker editor (think WhatsApp stickers), shared by profile selfies and custom emotes:
  * a square frame; the picture under it can be moved, zoomed and turned; cut out with an oval or a
- * lasso, rubbed out and brought back with a brush; on top: drawings, text and emoji stickers; a
- * white sticker outline. Animated pictures (GIF, animated WebP) keep playing – every frame gets
+ * lasso, rubbed out and brought back with a brush, or a green / blue screen keyed out (no AI, a
+ * colour key on every frame); on top: drawings, text and emoji stickers; a white sticker outline. Animated pictures (GIF, animated WebP) keep playing – every frame gets
  * the same edit. A live preview shows the pixelated result at its real size.
  *
  * Everything is described in frame units (0…F); the cut-out mask lives in picture space, so it
@@ -102,6 +102,18 @@ export interface StickerItem {
   rot: number;
 }
 
+/** The greenscreen: a background colour taken out of every frame. Sliders 0…100. */
+export interface ChromaKey {
+  /** the colour to remove (RGB) */
+  color: [number, number, number];
+  /** how far from it a colour still goes */
+  tol: number;
+  /** the soft edge beyond that */
+  soft: number;
+  /** how much of the colour's cast is taken off what stays (green fringe on hair) */
+  spill: number;
+}
+
 export interface StickerProject {
   v: 1;
   /** the picture: centre and width in frame units, rotation in radians */
@@ -114,6 +126,8 @@ export interface StickerProject {
   outline: boolean;
   /** animated picture as a still (its first frame) */
   still: boolean;
+  /** greenscreen (missing in older projects) */
+  key?: ChromaKey | null;
 }
 
 export interface StickerOptions {
@@ -145,7 +159,7 @@ export interface StickerResult {
   changed: boolean;
 }
 
-type Tool = 'move' | 'oval' | 'lasso' | 'erase' | 'restore' | 'draw' | 'text' | 'emoji';
+type Tool = 'move' | 'oval' | 'lasso' | 'erase' | 'restore' | 'key' | 'draw' | 'text' | 'emoji';
 type Pt = { x: number; y: number };
 type Src = HTMLCanvasElement | ImageBitmap;
 
@@ -215,6 +229,86 @@ async function decode(blob: Blob, animated: boolean): Promise<Frames> {
   return { list: [c], delays: [100], W: c.width, H: c.height };
 }
 
+const GREEN: ChromaKey['color'] = [0, 190, 70];
+const BLUE: ChromaKey['color'] = [20, 70, 230];
+const KEY_DEFAULTS = { tol: 35, soft: 25, spill: 60 };
+
+/** Cb / Cr of a colour (YCbCr without the brightness): a screen in sun and shade is one colour. */
+const chroma = (r: number, g: number, b: number): [number, number] => [
+  -0.168736 * r - 0.331264 * g + 0.5 * b,
+  0.5 * r - 0.418688 * g - 0.081312 * b,
+];
+
+/**
+ * Keys a colour out of a frame: alpha by the distance from the key colour – in chroma for a
+ * coloured screen (the shading of the cloth doesn't matter), in RGB for a grey/white/black
+ * background (there chroma can't tell it from grey parts of the subject). Spill: what stays near
+ * the key colour loses its cast (the key's strongest channel is pulled down to the others).
+ */
+export function chromaKey(
+  src: CanvasImageSource & { width: number; height: number },
+  k: ChromaKey,
+) {
+  const c = canvas(src.width, src.height);
+  const ctx = c.getContext('2d', { willReadFrequently: true })!;
+  ctx.drawImage(src, 0, 0);
+  const img = ctx.getImageData(0, 0, c.width, c.height);
+  const d = img.data;
+  const [kr, kg, kb] = k.color;
+  const [kcb, kcr] = chroma(kr, kg, kb);
+  const grey = Math.hypot(kcb, kcr) < 40;
+  const tol = k.tol * 1.2;
+  const soft = 1 + k.soft * 0.8;
+  const spill = k.spill / 100;
+  // the key's strongest channel (green screen: green)
+  const dom = kg >= kr && kg >= kb ? 1 : kb >= kr ? 2 : 0;
+  const reach = tol + soft + 60;
+  for (let i = 0; i < d.length; i += 4) {
+    if (!d[i + 3]) continue;
+    const r = d[i];
+    const g = d[i + 1];
+    const b = d[i + 2];
+    const dist = grey
+      ? Math.hypot(r - kr, g - kg, b - kb) * 0.6
+      : Math.hypot(
+          -0.168736 * r - 0.331264 * g + 0.5 * b - kcb,
+          0.5 * r - 0.418688 * g - 0.081312 * b - kcr,
+        );
+    if (dist < tol + soft)
+      d[i + 3] = dist <= tol ? 0 : Math.round(d[i + 3] * ((dist - tol) / soft));
+    if (spill && !grey && dist < reach && d[i + 3]) {
+      const v = d[i + dom];
+      const lim = Math.max(d[i + ((dom + 1) % 3)], d[i + ((dom + 2) % 3)]);
+      if (v > lim) {
+        const w = dist <= tol + soft ? 1 : 1 - (dist - tol - soft) / (reach - tol - soft);
+        d[i + dom] = Math.round(v - (v - lim) * spill * w);
+      }
+    }
+  }
+  ctx.putImageData(img, 0, 0);
+  return c;
+}
+
+/** The colour of the border of a picture (median per channel) – usually the screen. */
+function borderColor(src: HTMLCanvasElement): ChromaKey['color'] {
+  const ctx = src.getContext('2d', { willReadFrequently: true })!;
+  const { width: w, height: hh } = src;
+  const px: number[][] = [[], [], []];
+  const take = (x: number, y: number, cw: number, ch: number) => {
+    const d = ctx.getImageData(x, y, cw, ch).data;
+    for (let i = 0; i < d.length; i += 16)
+      if (d[i + 3] > 200) for (let c = 0; c < 3; c++) px[c].push(d[i + c]);
+  };
+  const b = Math.max(1, Math.round(Math.min(w, hh) * 0.03));
+  take(0, 0, w, b);
+  take(0, hh - b, w, b);
+  take(0, 0, b, hh);
+  take(w - b, 0, b, hh);
+  if (!px[0].length) return GREEN;
+  const median = (a: number[]) => a.sort((x, y) => x - y)[a.length >> 1];
+  return [median(px[0]), median(px[1]), median(px[2])];
+}
+
 function loadInto(url: string | null, c: HTMLCanvasElement): Promise<boolean> {
   if (!url) return Promise.resolve(false);
   return new Promise((res) => {
@@ -260,6 +354,7 @@ export async function stickerEditor(opts: StickerOptions): Promise<StickerResult
     items: [] as StickerItem[],
     outline: false,
     still: !opts.animated,
+    key: null as ChromaKey | null,
   };
   const mk = Math.min(1, MASK_RES / Math.max(W, H));
   let mask: HTMLCanvasElement | null = null;
@@ -271,6 +366,7 @@ export async function stickerEditor(opts: StickerOptions): Promise<StickerResult
     st.items = (p.items || []).map((x) => ({ ...x }));
     st.outline = !!p.outline;
     st.still = !opts.animated || !!p.still;
+    st.key = p.key ? { ...p.key, color: [...p.key.color] as ChromaKey['color'] } : null;
     if (p.mask) {
       mask = canvas(W * mk, H * mk);
       if (!(await loadInto(p.mask, mask))) mask = null;
@@ -473,6 +569,7 @@ export async function stickerEditor(opts: StickerOptions): Promise<StickerResult
     ['lasso', '✂️'],
     ['erase', '🧽'],
     ['restore', '🩹'],
+    ['key', '🟩'],
     ['draw', '✏️'],
     ['text', '🔤'],
     ['emoji', '😀'],
@@ -543,6 +640,7 @@ export async function stickerEditor(opts: StickerOptions): Promise<StickerResult
                 st.img = fit();
                 st.items = [];
                 st.outline = false;
+                st.key = null;
                 mask = null;
                 drawC.getContext('2d')!.clearRect(0, 0, DRAW_RES, DRAW_RES);
                 drawn = false;
@@ -764,6 +862,72 @@ export async function stickerEditor(opts: StickerOptions): Promise<StickerResult
             t('sticker.restoreAll'),
           ),
         );
+    } else if (tool === 'key') {
+      const k = st.key;
+      const preset = (color: ChromaKey['color'], label: string) =>
+        h(
+          'button.btn.small.ghost.sticker-key-preset',
+          { onclick: () => setKey({ ...KEY_DEFAULTS, ...k, color }) },
+          h('span.sticker-key-swatch', { style: { background: `rgb(${color.join(',')})` } }),
+          ` ${label}`,
+        );
+      if (!k) {
+        el.append(
+          h(
+            'button.btn.small.yellow',
+            {
+              onclick: () =>
+                setKey({ ...KEY_DEFAULTS, color: borderColor(fr.list[0] as HTMLCanvasElement) }),
+            },
+            emojiImg('🟩', 14),
+            ` ${t('sticker.keyOn')}`,
+          ),
+          h(
+            'div.row.wrap',
+            preset(GREEN, t('sticker.keyGreen')),
+            preset(BLUE, t('sticker.keyBlue')),
+          ),
+        );
+        return;
+      }
+      el.append(
+        h(
+          'div.row.wrap.sticker-key-color',
+          h('span', t('sticker.keyColor')),
+          h('span.sticker-key-swatch.big', { style: { background: `rgb(${k.color.join(',')})` } }),
+          h(
+            'button.btn.small.ghost',
+            {
+              onclick: () => setKey({ ...k, color: borderColor(fr.list[0] as HTMLCanvasElement) }),
+            },
+            t('sticker.keyAuto'),
+          ),
+          preset(GREEN, t('sticker.keyGreen')),
+          preset(BLUE, t('sticker.keyBlue')),
+        ),
+        slider(
+          t('sticker.keyTolerance'),
+          0,
+          100,
+          () => k.tol,
+          (v) => (k.tol = v),
+        ),
+        slider(
+          t('sticker.keySoftness'),
+          0,
+          100,
+          () => k.soft,
+          (v) => (k.soft = v),
+        ),
+        slider(
+          t('sticker.keySpill'),
+          0,
+          100,
+          () => k.spill,
+          (v) => (k.spill = v),
+        ),
+        h('button.btn.small.ghost', { onclick: () => setKey(null) }, t('sticker.keyOff')),
+      );
     } else if (tool === 'draw') {
       el.append(
         swatches(
@@ -865,6 +1029,7 @@ export async function stickerEditor(opts: StickerOptions): Promise<StickerResult
 
   function setTool(id: Tool) {
     tool = id;
+    stageCv.classList.toggle('picking', id === 'key');
     if (id !== 'move') selected = null;
     lasso = [];
     syncControls();
@@ -916,8 +1081,49 @@ export async function stickerEditor(opts: StickerOptions): Promise<StickerResult
   const stageMatrix = () => new DOMMatrix().scale(view.k).translate(M * F, M * F);
 
   let frameIdx = 0;
+  /** the frames with the greenscreen taken out – each made when first needed, for the current key */
+  let keyed: HTMLCanvasElement[] = [];
+  let keyedFor = '';
+  function frameSrc(i: number): Src {
+    if (!st.key) return fr.list[i];
+    const sig = JSON.stringify(st.key);
+    if (sig !== keyedFor) {
+      keyedFor = sig;
+      keyed = [];
+    }
+    return (keyed[i] ??= chromaKey(fr.list[i], st.key));
+  }
   function currentSrc(): Src {
-    return st.still || !anim ? fr.list[0] : fr.list[frameIdx];
+    return frameSrc(st.still || !anim ? 0 : frameIdx);
+  }
+
+  /** The original pixels around a point of the picture (5×5 average) – the colour to key. */
+  function pickColor(pt: Pt): ChromaKey['color'] | null {
+    const q = imgMatrix().inverse().transformPoint(new DOMPoint(pt.x, pt.y));
+    if (q.x < 0 || q.y < 0 || q.x >= W || q.y >= H) return null;
+    const c = canvas(5, 5);
+    const ctx = c.getContext('2d', { willReadFrequently: true })!;
+    ctx.drawImage(
+      fr.list[st.still || !anim ? 0 : frameIdx],
+      -Math.round(q.x) + 2,
+      -Math.round(q.y) + 2,
+    );
+    const d = ctx.getImageData(0, 0, 5, 5).data;
+    const sum = [0, 0, 0];
+    let n = 0;
+    for (let i = 0; i < d.length; i += 4)
+      if (d[i + 3] > 0) {
+        for (let k = 0; k < 3; k++) sum[k] += d[i + k];
+        n++;
+      }
+    return n ? (sum.map((v) => Math.round(v / n)) as ChromaKey['color']) : null;
+  }
+
+  function setKey(k: ChromaKey | null) {
+    snapshot();
+    st.key = k;
+    renderOptions();
+    dirty();
   }
 
   function drawStage() {
@@ -1123,6 +1329,12 @@ export async function stickerEditor(opts: StickerOptions): Promise<StickerResult
       return;
     }
     if (pointers.size > 2) return;
+    if (tool === 'key') {
+      // tap: this colour is the screen
+      const color = pickColor(pt);
+      if (color) setKey({ ...KEY_DEFAULTS, ...st.key, color });
+      return;
+    }
     if (tool === 'lasso') {
       snapshot();
       lasso = [pt];
@@ -1311,7 +1523,7 @@ export async function stickerEditor(opts: StickerOptions): Promise<StickerResult
     const strip = canvas(size, size * n);
     const sctx = strip.getContext('2d')!;
     for (let i = 0; i < n; i++) {
-      let c = compose(size, fr.list[i]);
+      let c = compose(size, frameSrc(i));
       if (opts.trim && n === 1) c = trimmed(c, size);
       sctx.drawImage(c, 0, i * size);
     }
@@ -1323,6 +1535,7 @@ export async function stickerEditor(opts: StickerOptions): Promise<StickerResult
       items: st.items.map((x) => ({ ...x })),
       outline: st.outline,
       still: st.still,
+      key: st.key,
     };
     try {
       done({
