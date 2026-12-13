@@ -1,0 +1,152 @@
+#TITLE:Fuchs, du hast die Gans gestohlen
+#ARTIST:Ernst Anschütz
+#LANGUAGE:Deutsch
+#BPM:144
+#GAP:2000
+: 0 3 2 Fuchs,
+: 4 3 4  du
+: 8 3 6  hast
+: 12 3 7  die
+: 16 3 9  Gans
+: 20 3 9  ge
+: 24 3 9 stoh
+: 28 3 9 len,
+: 32 3 11  gib
+: 36 3 7  sie
+: 40 3 14  wie
+: 44 3 11 der
+: 48 15 9  her,
+: 64 3 11  gib
+: 68 3 7  sie
+: 72 3 14  wie
+: 76 3 11 der
+* 80 15 9  her!
+- 95
+: 96 3 9 Sonst
+: 100 3 7  wird
+: 104 3 7  dich
+: 108 3 7  der
+: 112 3 7  Jä
+: 116 3 6 ger
+: 120 3 6  ho
+: 124 3 6 len
+: 128 3 6  mit
+: 132 3 4  dem
+: 136 3 6  Schieß
+: 140 3 4 ge
+* 144 3 2 wehr,
+* 148 3 6 ~
+* 152 7 9 ~
+- 159
+: 160 3 9 sonst
+: 164 3 7  wird
+: 168 3 7  dich
+: 172 3 7  der
+: 176 3 7  Jä
+: 180 3 6 ger
+: 184 3 6  ho
+: 188 3 6 len
+: 192 3 6  mit
+: 196 3 4  dem
+: 200 3 6  Schieß
+: 204 3 4 ge
+* 208 15 2 wehr.
+- 223
+: 248 3 2 Sei
+: 252 3 4 ne
+: 256 3 6  gro
+: 260 3 7 ße,
+: 264 3 9  lan
+: 268 3 9 ge
+: 272 3 9  Flin
+: 276 3 9 te
+: 280 3 11  schießt
+: 284 3 7  auf
+: 288 3 14  dich
+: 292 3 11  den
+: 296 15 9  Schrot,
+: 312 3 11  schießt
+: 316 3 7  auf
+: 320 3 14  dich
+: 324 3 11  den
+* 328 15 9  Schrot,
+- 343
+: 344 3 9 dass
+: 348 3 7  dich
+: 352 3 7  färbt
+: 356 3 7  die
+: 360 3 7  ro
+: 364 3 6 te
+: 368 3 6  Tin
+: 372 3 6 te
+: 376 3 6  und
+: 380 3 4  dann
+: 384 3 6  bist
+: 388 3 4  du
+* 392 3 2  tot,
+* 396 3 6 ~
+* 400 7 9 ~
+- 407
+: 408 3 9 dass
+: 412 3 7  dich
+: 416 3 7  färbt
+: 420 3 7  die
+: 424 3 7  ro
+: 428 3 6 te
+: 432 3 6  Tin
+: 436 3 6 te
+: 440 3 6  und
+: 444 3 4  dann
+: 448 3 6  bist
+: 452 3 4  du
+* 456 15 2  tot.
+- 471
+: 496 3 2 Lie
+: 500 3 4 bes
+: 504 3 6  Füchs
+: 508 3 7 lein,
+: 512 3 9  lass
+: 516 3 9  dir
+: 520 3 9  ra
+: 524 3 9 ten,
+: 528 3 11  sei
+: 532 3 7  doch
+: 536 3 14  nur
+: 540 3 11  kein
+: 544 15 9  Dieb,
+: 560 3 11  sei
+: 564 3 7  doch
+: 568 3 14  nur
+: 572 3 11  kein
+* 576 15 9  Dieb!
+- 591
+: 592 3 9 Nimm,
+: 596 3 7  du
+: 600 3 7  brauchst
+: 604 3 7  nicht
+: 608 3 7  Gän
+: 612 3 6 se
+: 616 3 6 bra
+: 620 3 6 ten,
+: 624 3 6  mit
+: 628 3 4  der
+: 632 3 6  Maus
+: 636 3 4  vor
+: 640 3 2 lieb,
+: 644 3 6 ~
+: 648 7 9 ~
+- 655
+: 656 3 9 nimm,
+: 660 3 7  du
+: 664 3 7  brauchst
+: 668 3 7  nicht
+: 672 3 7  Gän
+: 676 3 6 se
+: 680 3 6 bra
+: 684 3 6 ten,
+: 688 3 6  mit
+: 692 3 4  der
+: 696 3 6  Maus
+: 700 3 4  vor
+* 704 15 2 lieb.
+E

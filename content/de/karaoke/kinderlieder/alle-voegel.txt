@@ -1,0 +1,146 @@
+#TITLE:Alle Vögel sind schon da
+#ARTIST:Hoffmann von Fallersleben
+#LANGUAGE:Deutsch
+#BPM:132
+#GAP:2000
+: 0 5 2 Al
+: 6 2 6 le
+: 8 3 9  Vö
+: 12 3 14 gel
+: 16 3 11  sind
+: 20 2 14  schon
+: 22 2 11 ~
+: 24 7 9  da,
+: 32 5 7  al
+: 38 2 9 le
+: 40 3 6  Vö
+: 44 3 2 gel,
+: 48 7 4  al
+* 56 3 2 le.
+- 59
+: 64 3 9 Welch
+: 68 3 9  ein
+: 72 3 7  Sin
+: 76 3 7 gen,
+: 80 3 6  Mu
+: 84 2 9 si
+: 86 2 6 ~
+: 88 7 4 ziern,
+: 96 7 9  Pfei
+: 104 7 9 fen,
+: 112 7 7  Zwit
+: 120 7 7 schern,
+: 128 7 6  Ti
+: 136 2 9 ri
+: 138 2 6 ~
+* 140 7 4 liern!
+- 147
+: 148 5 2 Früh
+: 154 2 6 ling
+: 156 3 9  will
+: 160 3 14  nun
+: 164 3 11  ein
+: 168 2 14 mar
+: 170 2 11 ~
+: 172 7 9 schiern,
+: 180 5 7  kommt
+: 186 2 9  mit
+: 188 3 6  Sang
+: 192 3 2  und
+: 196 7 4  Schal
+* 204 3 2 le.
+- 207
+: 220 5 2 Wie
+: 226 2 6  sie
+: 228 3 9  al
+: 232 3 14 le
+: 236 3 11  lus
+: 240 2 14 tig
+: 242 2 11 ~
+: 244 7 9  sind,
+: 252 5 7  flink
+: 258 2 9  und
+: 260 3 6  froh
+: 264 3 2  sich
+: 268 7 4  re
+* 276 3 2 gen!
+- 279
+: 284 3 9 Am
+: 288 3 9 sel,
+: 292 3 7  Dros
+: 296 3 7 sel,
+: 300 3 6  Fink
+: 304 2 9  und
+: 306 2 6 ~
+: 308 7 4  Star
+: 316 7 9  und
+: 324 7 9  die
+: 332 7 7  gan
+: 340 7 7 ze
+: 348 7 6  Vo
+: 356 2 9 gel
+: 358 2 6 ~
+* 360 7 4 schar
+- 367
+: 368 5 2 wün
+: 374 2 6 schen
+: 376 3 9  dir
+: 380 3 14  ein
+: 384 3 11  fro
+: 388 2 14 hes
+: 390 2 11 ~
+: 392 7 9  Jahr,
+: 400 5 7  lau
+: 406 2 9 ter
+: 408 3 6  Heil
+: 412 3 2  und
+: 416 7 4  Se
+* 424 3 2 gen.
+- 427
+: 440 5 2 Was
+: 446 2 6  sie
+: 448 3 9  uns
+: 452 3 14  ver
+: 456 3 11 kün
+: 460 2 14 den
+: 462 2 11 ~
+: 464 7 9  nun,
+: 472 5 7  neh
+: 478 2 9 men
+: 480 3 6  wir
+: 484 3 2  zu
+: 488 7 4  Her
+* 496 3 2 zen:
+- 499
+: 504 3 9 Wir
+: 508 3 9  auch
+: 512 3 7  wol
+: 516 3 7 len
+: 520 3 6  lus
+: 524 2 9 tig
+: 526 2 6 ~
+: 528 7 4  sein,
+: 536 7 9  lus
+: 544 7 9 tig
+: 552 7 7  wie
+: 560 7 7  die
+: 568 7 6  Vö
+: 576 2 9 ge
+: 578 2 6 ~
+* 580 7 4 lein,
+- 587
+: 588 5 2 hier
+: 594 2 6  und
+: 596 3 9  dort,
+: 600 3 14  feld
+: 604 3 11 aus,
+: 608 2 14  feld
+: 610 2 11 ~
+: 612 7 9 ein,
+: 620 5 7  sin
+: 626 2 9 gen,
+: 628 3 6  sprin
+: 632 3 2 gen,
+: 636 7 4  scher
+* 644 3 2 zen.
+E

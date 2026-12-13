@@ -1,0 +1,145 @@
+#TITLE:When the Saints Go Marching In
+#ARTIST:Spiritual
+#LANGUAGE:Englisch
+#BPM:132
+#GAP:2000
+: 2 2 0 Oh,
+: 4 2 4  when
+: 6 2 5  the
+: 8 7 7  saints
+: 18 2 0  go
+: 20 2 4  march
+: 22 2 5 ing
+* 24 7 7  in,
+- 31
+: 34 2 0 oh,
+: 36 2 4  when
+: 38 2 5  the
+: 40 3 7  saints
+: 44 3 4  go
+: 48 3 0  march
+: 52 3 4 ing
+* 56 7 2  in,
+- 63
+: 66 2 4 I
+: 68 2 4  want
+: 70 2 2  to
+: 72 7 0  be
+: 80 3 4  in
+: 84 3 7  that
+: 88 2 7  num
+: 90 5 5 ber
+- 95
+: 100 2 4 when
+: 102 2 5  the
+: 104 3 7  saints
+: 108 3 4  go
+: 112 3 0  march
+: 116 3 2 ing
+* 120 7 0  in!
+- 127
+: 130 2 0 Oh,
+: 132 2 4  when
+: 134 2 5  the
+: 136 7 7  sun
+: 146 2 0  be
+: 148 2 4 gins
+: 150 2 5  to
+* 152 7 7  shine,
+- 159
+: 162 2 0 oh,
+: 164 2 4  when
+: 166 2 5  the
+: 168 3 7  sun
+: 172 3 4  be
+: 176 3 0 gins
+: 180 3 4  to
+* 184 7 2  shine,
+- 191
+: 194 2 4 I
+: 196 2 4  want
+: 198 2 2  to
+: 200 7 0  be
+: 208 3 4  in
+: 212 3 7  that
+: 216 2 7  num
+: 218 5 5 ber
+- 223
+: 228 2 4 when
+: 230 2 5  the
+: 232 3 7  sun
+: 236 3 4  be
+: 240 3 0 gins
+: 244 3 2  to
+* 248 7 0  shine!
+- 255
+: 258 2 0 Oh,
+: 260 2 4  when
+: 262 2 5  the
+: 264 7 7  trum
+: 274 2 0 pet
+: 276 2 4  sounds
+: 278 2 5  its
+* 280 7 7  call,
+- 287
+: 290 2 0 oh,
+: 292 2 4  when
+: 294 2 5  the
+: 296 3 7  trum
+: 300 3 4 pet
+: 304 3 0  sounds
+: 308 3 4  its
+* 312 7 2  call,
+- 319
+: 322 2 4 I
+: 324 2 4  want
+: 326 2 2  to
+: 328 7 0  be
+: 336 3 4  in
+: 340 3 7  that
+: 344 2 7  num
+: 346 5 5 ber
+- 351
+: 356 2 4 when
+: 358 2 5  the
+: 360 3 7  trum
+: 364 3 4 pet
+: 368 3 0  sounds
+: 372 3 2  its
+* 376 7 0  call!
+- 383
+: 386 2 0 Oh,
+: 388 2 4  when
+: 390 2 5  the
+: 392 7 7  saints
+: 402 2 0  go
+: 404 2 4  march
+: 406 2 5 ing
+* 408 7 7  in,
+- 415
+: 418 2 0 oh,
+: 420 2 4  when
+: 422 2 5  the
+: 424 3 7  saints
+: 428 3 4  go
+: 432 3 0  march
+: 436 3 4 ing
+* 440 7 2  in,
+- 447
+: 450 2 4 I
+: 452 2 4  want
+: 454 2 2  to
+: 456 7 0  be
+: 464 3 4  in
+: 468 3 7  that
+: 472 2 7  num
+: 474 5 5 ber
+- 479
+: 484 2 4 when
+: 486 2 5  the
+: 488 3 7  saints
+: 492 3 4  go
+: 496 3 0  march
+: 500 3 2 ing
+* 504 7 0  in!
+E

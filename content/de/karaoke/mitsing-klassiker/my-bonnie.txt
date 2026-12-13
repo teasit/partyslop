@@ -1,0 +1,133 @@
+#TITLE:My Bonnie Lies over the Ocean
+#ARTIST:Volkslied (Schottland)
+#LANGUAGE:Englisch
+#BPM:132
+#GAP:2000
+: 0 3 2 My
+: 4 3 11  Bon
+: 8 3 9 nie
+: 12 3 7  lies
+: 16 3 9  o
+: 20 3 7 ver
+: 24 3 4  the
+: 28 3 2  o
+* 32 15 -1 cean,
+- 47
+: 48 3 2 my
+: 52 3 11  Bon
+: 56 3 9 nie
+: 60 3 7  lies
+: 64 3 7  o
+: 68 3 6 ver
+: 72 3 7  the
+* 76 19 9  sea,
+- 95
+: 96 3 2 my
+: 100 3 11  Bon
+: 104 3 9 nie
+: 108 3 7  lies
+: 112 3 9  o
+: 116 3 7 ver
+: 120 3 4  the
+: 124 3 2  o
+* 128 15 -1 cean,
+- 143
+: 144 3 2 oh,
+: 148 3 4  bring
+: 152 3 9  back
+: 156 3 7  my
+: 160 3 6  Bon
+: 164 3 4 nie
+: 168 3 6  to
+* 172 19 7  me!
+- 191
+: 196 11 2 Bring
+: 208 11 7  back,
+: 220 11 4  bring
+: 232 11 9  back,
+: 244 3 6  bring
+: 248 3 6  back
+: 252 3 6  my
+: 256 3 6  Bon
+: 260 3 4 nie
+: 264 3 6  to
+: 268 7 7  me,
+: 276 3 9  to
+* 280 11 11  me!
+- 291
+: 292 11 2 Bring
+: 304 11 7  back,
+: 316 11 4  bring
+: 328 11 9  back,
+: 340 3 6  bring
+: 344 3 6  back
+: 348 3 6  my
+: 352 3 6  Bon
+: 356 3 4 nie
+: 360 3 6  to
+* 364 23 7  me!
+- 387
+: 388 3 2 The
+: 392 3 11  winds
+: 396 3 9  have
+: 400 3 7  blown
+: 404 3 9  o
+: 408 3 7 ver
+: 412 3 4  the
+: 416 3 2  o
+* 420 15 -1 cean,
+- 435
+: 436 3 2 the
+: 440 3 11  winds
+: 444 3 9  have
+: 448 3 7  blown
+: 452 3 7  o
+: 456 3 6 ver
+: 460 3 7  the
+* 464 19 9  sea,
+- 483
+: 484 3 2 the
+: 488 3 11  winds
+: 492 3 9  have
+: 496 3 7  blown
+: 500 3 9  o
+: 504 3 7 ver
+: 508 3 4  the
+: 512 3 2  o
+* 516 15 -1 cean
+- 531
+: 532 3 2 and
+: 536 3 4  brought
+: 540 3 9  back
+: 544 3 7  my
+: 548 3 6  Bon
+: 552 3 4 nie
+: 556 3 6  to
+* 560 19 7  me!
+- 579
+: 584 11 2 Bring
+: 596 11 7  back,
+: 608 11 4  bring
+: 620 11 9  back,
+: 632 3 6  bring
+: 636 3 6  back
+: 640 3 6  my
+: 644 3 6  Bon
+: 648 3 4 nie
+: 652 3 6  to
+: 656 7 7  me,
+: 664 3 9  to
+* 668 11 11  me!
+- 679
+: 680 11 2 Bring
+: 692 11 7  back,
+: 704 11 4  bring
+: 716 11 9  back,
+: 728 3 6  bring
+: 732 3 6  back
+: 736 3 6  my
+: 740 3 6  Bon
+: 744 3 4 nie
+: 748 3 6  to
+* 752 23 7  me!
+E

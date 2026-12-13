@@ -1,0 +1,221 @@
+#TITLE:Ein Jäger aus Kurpfalz
+#ARTIST:Volkslied
+#LANGUAGE:Deutsch
+#BPM:116
+#GAP:2000
+: 0 2 0 Ein
+: 2 2 5  Jä
+: 4 2 9 ger
+: 6 2 9  aus
+: 8 2 9  Kur
+: 10 5 9 pfalz,
+: 16 2 12  der
+: 18 2 12  rei
+: 20 2 10 tet
+: 22 2 10  durch
+: 24 2 9  den
+: 26 2 9  grü
+: 28 2 7 nen
+: 30 2 7  Wald,
+- 32
+: 32 2 5 er
+: 34 2 4  schießt
+: 36 2 7  das
+: 38 2 7  Wild
+: 40 2 7  da
+: 42 3 7 her,
+: 46 3 12  gleich
+: 50 2 9  wie
+: 52 2 9  es
+: 54 2 7  ihm
+: 56 2 7  ge
+* 58 5 5 fällt.
+- 63
+: 64 2 9 Ju
+: 66 5 12 ja,
+: 72 2 10  ju
+: 74 5 9 ja,
+: 80 2 12  gar
+: 82 2 17  lus
+: 84 2 12 tig
+: 86 2 12  ist
+: 88 2 9  die
+: 90 2 9  Jä
+: 92 2 7 ge
+: 94 2 7 rei
+- 96
+: 96 2 5 all
+: 98 2 4 hier
+: 100 2 7  auf
+: 102 2 7  grü
+: 104 2 7 ner
+: 106 3 7  Heid,
+: 110 3 12  all
+: 114 2 9 hier
+: 116 2 9  auf
+: 118 2 7  grü
+: 120 2 7 ner
+* 122 3 5  Heid!
+- 125
+: 132 2 0 Auf,
+: 134 2 5  sat
+: 136 2 9 telt
+: 138 2 9  mir
+: 140 2 9  mein
+: 142 5 9  Pferd
+: 148 2 12  und
+: 150 2 12  legt
+: 152 2 10  da
+: 154 2 10 rauf
+: 156 2 9  den
+: 158 2 9  Man
+: 160 2 7 tel
+: 162 2 7 sack,
+- 164
+: 164 2 5 so
+: 166 2 4  reit
+: 168 2 7  ich
+: 170 2 7  hin
+: 172 2 7  und
+: 174 3 7  her
+: 178 3 12  als
+: 182 2 9  Jä
+: 184 2 9 ger
+: 186 2 7  aus
+: 188 2 7  Kur
+* 190 5 5 pfalz.
+- 195
+: 196 2 9 Ju
+: 198 5 12 ja,
+: 204 2 10  ju
+: 206 5 9 ja,
+: 212 2 12  gar
+: 214 2 17  lus
+: 216 2 12 tig
+: 218 2 12  ist
+: 220 2 9  die
+: 222 2 9  Jä
+: 224 2 7 ge
+: 226 2 7 rei
+- 228
+: 228 2 5 all
+: 230 2 4 hier
+: 232 2 7  auf
+: 234 2 7  grü
+: 236 2 7 ner
+: 238 3 7  Heid,
+: 242 3 12  all
+: 246 2 9 hier
+: 248 2 9  auf
+: 250 2 7  grü
+: 252 2 7 ner
+* 254 3 5  Heid!
+- 257
+: 264 2 0 Hu
+: 266 2 5 ber
+: 268 2 9 tus
+: 270 2 9  auf
+: 272 2 9  der
+: 274 5 9  Jagd,
+: 280 2 12  der
+: 282 2 12  schoss
+: 284 2 10  ein’n
+: 286 2 10  Hirsch
+: 288 2 9  und
+: 290 2 9  ei
+: 292 2 7 nen
+: 294 2 7  Has,
+- 296
+: 296 2 5 er
+: 298 2 4  traf
+: 300 2 7  ein
+: 302 2 7  Mägd
+: 304 2 7 lein
+: 306 3 7  an,
+: 310 3 12  und
+: 314 2 9  das
+: 316 2 9  war
+: 318 2 7  acht
+: 320 2 7 zehn
+* 322 5 5  Jahr.
+- 327
+: 328 2 9 Ju
+: 330 5 12 ja,
+: 336 2 10  ju
+: 338 5 9 ja,
+: 344 2 12  gar
+: 346 2 17  lus
+: 348 2 12 tig
+: 350 2 12  ist
+: 352 2 9  die
+: 354 2 9  Jä
+: 356 2 7 ge
+: 358 2 7 rei
+- 360
+: 360 2 5 all
+: 362 2 4 hier
+: 364 2 7  auf
+: 366 2 7  grü
+: 368 2 7 ner
+: 370 3 7  Heid,
+: 374 3 12  all
+: 378 2 9 hier
+: 380 2 9  auf
+: 382 2 7  grü
+: 384 2 7 ner
+* 386 3 5  Heid!
+- 389
+: 396 2 0 Jetzt
+: 398 2 5  reit
+: 400 2 9  ich
+: 402 2 9  nim
+: 404 2 9 mer
+: 406 5 9  heim,
+: 412 2 12  bis
+: 414 2 12  dass
+: 416 2 10  der
+: 418 2 10  Ku
+: 420 2 9 ckuck
+: 422 2 9  „Ku
+: 424 2 7 ckuck“
+: 426 2 7  schreit,
+- 428
+: 428 2 5 er
+: 430 2 4  schreit
+: 432 2 7  die
+: 434 2 7  gan
+: 436 2 7 ze
+: 438 3 7  Nacht
+: 442 3 12  all
+: 446 2 9 hier
+: 448 2 9  auf
+: 450 2 7  grü
+: 452 2 7 ner
+* 454 5 5  Heid.
+- 459
+: 460 2 9 Ju
+: 462 5 12 ja,
+: 468 2 10  ju
+: 470 5 9 ja,
+: 476 2 12  gar
+: 478 2 17  lus
+: 480 2 12 tig
+: 482 2 12  ist
+: 484 2 9  die
+: 486 2 9  Jä
+: 488 2 7 ge
+: 490 2 7 rei
+- 492
+: 492 2 5 all
+: 494 2 4 hier
+: 496 2 7  auf
+: 498 2 7  grü
+: 500 2 7 ner
+: 502 3 7  Heid,
+: 506 3 12  all
+: 510 2 9 hier
+: 512 2 9  auf
+: 514 2 7  grü
+: 516 2 7 ner
+* 518 3 5  Heid!
+E

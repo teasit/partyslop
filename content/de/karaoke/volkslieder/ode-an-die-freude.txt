@@ -1,0 +1,137 @@
+#TITLE:Ode an die Freude
+#ARTIST:Friedrich Schiller / Ludwig van Beethoven
+#LANGUAGE:Deutsch
+#BPM:120
+#GAP:2000
+: 0 3 6 Freu
+: 4 3 6 de,
+: 8 3 7  schö
+: 12 3 9 ner
+: 16 3 9  Göt
+: 20 3 7 ter
+: 24 3 6 fun
+: 28 3 4 ken,
+: 32 3 2  Toch
+: 36 3 2 ter
+: 40 3 4  aus
+: 44 3 6  E
+: 48 5 6 ly
+: 54 2 4 si
+* 56 7 4 um,
+- 63
+: 64 3 6 wir
+: 68 3 6  be
+: 72 3 7 tre
+: 76 3 9 ten
+: 80 3 9  feu
+: 84 3 7 er
+: 88 3 6 trun
+: 92 3 4 ken,
+: 96 3 2  Himm
+: 100 3 2 li
+: 104 3 4 sche,
+: 108 3 6  dein
+: 112 5 4  Hei
+: 118 2 2 lig
+* 120 7 2 tum!
+- 127
+: 128 3 4 Dei
+: 132 3 4 ne
+: 136 3 6  Zau
+: 140 3 2 ber
+: 144 3 4  bin
+: 148 2 6 den
+: 150 2 7 ~
+: 152 3 6  wie
+: 156 3 2 der,
+: 160 3 4  was
+: 164 2 6  die
+: 166 2 7 ~
+: 168 3 6  Mo
+: 172 3 4 de
+: 176 3 2  streng
+: 180 3 4  ge
+* 184 7 -3 teilt;
+- 191
+: 192 3 6 al
+: 196 3 6 le
+: 200 3 7  Men
+: 204 3 9 schen
+: 208 3 9  wer
+: 212 3 7 den
+: 216 3 6  Brü
+: 220 3 4 der,
+: 224 3 2  wo
+: 228 3 2  dein
+: 232 3 4  sanf
+: 236 3 6 ter
+: 240 5 4  Flü
+: 246 2 2 gel
+* 248 7 2  weilt.
+- 255
+: 264 3 6 Wem
+: 268 3 6  der
+: 272 3 7  gro
+: 276 3 9 ße
+: 280 3 9  Wurf
+: 284 3 7  ge
+: 288 3 6 lun
+: 292 3 4 gen,
+: 296 3 2  ei
+: 300 3 2 nes
+: 304 3 4  Freun
+: 308 3 6 des
+: 312 5 6  Freund
+: 318 2 4  zu
+* 320 7 4  sein,
+- 327
+: 328 3 6 wer
+: 332 3 6  ein
+: 336 3 7  hol
+: 340 3 9 des
+: 344 3 9  Weib
+: 348 3 7  er
+: 352 3 6 run
+: 356 3 4 gen,
+: 360 3 2  mi
+: 364 3 2 sche
+: 368 3 4  sei
+: 372 3 6 nen
+: 376 5 4  Ju
+: 382 2 2 bel
+* 384 7 2  ein!
+- 391
+: 392 3 4 Ja,
+: 396 3 4  wer
+: 400 3 6  auch
+: 404 3 2  nur
+: 408 3 4  ei
+: 412 2 6 ne
+: 414 2 7 ~
+: 416 3 6  See
+: 420 3 2 le
+: 424 3 4  sein
+: 428 2 6  nennt
+: 430 2 7 ~
+: 432 3 6  auf
+: 436 3 4  dem
+: 440 3 2  Er
+: 444 3 4 den
+* 448 7 -3 rund!
+- 455
+: 456 3 6 Und
+: 460 3 6  wer’s
+: 464 3 7  nie
+: 468 3 9  ge
+: 472 3 9 konnt,
+: 476 3 7  der
+: 480 3 6  steh
+: 484 3 4 le
+: 488 3 2  wei
+: 492 3 2 nend
+: 496 3 4  sich
+: 500 3 6  aus
+: 504 5 4  die
+: 510 2 2 sem
+* 512 7 2  Bund!
+E

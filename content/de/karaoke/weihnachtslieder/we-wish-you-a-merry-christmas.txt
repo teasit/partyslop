@@ -1,0 +1,149 @@
+#TITLE:We Wish You a Merry Christmas
+#ARTIST:Volkslied (England)
+#LANGUAGE:Englisch
+#BPM:152
+#GAP:2000
+: 0 3 2 We
+: 4 3 7  wish
+: 8 2 7  you
+: 10 2 9  a
+: 12 2 7  mer
+: 14 2 6 ry
+: 16 3 4  Christ
+: 20 3 4 mas,
+: 24 3 4  we
+: 28 3 9  wish
+: 32 2 9  you
+: 34 2 11  a
+: 36 2 9  mer
+: 38 2 7 ry
+: 40 3 6  Christ
+* 44 3 2 mas,
+- 47
+: 48 3 2 we
+: 52 3 11  wish
+: 56 2 11  you
+: 58 2 12  a
+: 60 2 11  mer
+: 62 2 9 ry
+: 64 3 7  Christ
+: 68 3 4 mas
+: 72 2 2  and
+: 74 2 2  a
+: 76 3 4  hap
+: 80 3 9 py
+: 84 3 6  New
+* 88 7 7  Year!
+- 95
+: 96 3 2 Good
+: 100 3 7  tid
+: 104 3 7 ings
+: 108 3 7  we
+: 112 7 6  bring
+: 120 3 6  to
+: 124 3 7  you
+: 128 3 6  and
+: 132 3 4  your
+* 136 7 2  kin,
+- 143
+: 144 3 9 good
+: 148 3 11  tid
+: 152 3 9 ings
+: 156 3 7  for
+: 160 3 14  Christ
+: 164 3 2 mas
+: 168 2 2  and
+: 170 2 2  a
+: 172 3 4  hap
+: 176 3 9 py
+: 180 3 6  New
+* 184 7 7  Year!
+- 191
+: 192 3 2 Now
+: 196 3 7  bring
+: 200 2 7  us
+: 202 2 9  some
+: 204 2 7  fig
+: 206 2 6 gy
+: 208 3 4  pud
+: 212 3 4 ding,
+: 216 3 4  now
+: 220 3 9  bring
+: 224 2 9  us
+: 226 2 11  some
+: 228 2 9  fig
+: 230 2 7 gy
+: 232 3 6  pud
+* 236 3 2 ding,
+- 239
+: 240 3 2 now
+: 244 3 11  bring
+: 248 2 11  us
+: 250 2 12  some
+: 252 2 11  fig
+: 254 2 9 gy
+: 256 3 7  pud
+: 260 3 4 ding
+: 264 2 2  and
+: 266 2 2  a
+: 268 3 4  cup
+: 272 3 9  of
+: 276 3 6  good
+* 280 7 7  cheer!
+- 287
+: 288 3 2 Good
+: 292 3 7  tid
+: 296 3 7 ings
+: 300 3 7  we
+: 304 7 6  bring
+: 312 3 6  to
+: 316 3 7  you
+: 320 3 6  and
+: 324 3 4  your
+* 328 7 2  kin,
+- 335
+: 336 3 9 good
+: 340 3 11  tid
+: 344 3 9 ings
+: 348 3 7  for
+: 352 3 14  Christ
+: 356 3 2 mas
+: 360 2 2  and
+: 362 2 2  a
+: 364 3 4  hap
+: 368 3 9 py
+: 372 3 6  New
+* 376 7 7  Year!
+- 383
+: 384 3 2 We
+: 388 3 7  wish
+: 392 2 7  you
+: 394 2 9  a
+: 396 2 7  mer
+: 398 2 6 ry
+: 400 3 4  Christ
+: 404 3 4 mas,
+: 408 3 4  we
+: 412 3 9  wish
+: 416 2 9  you
+: 418 2 11  a
+: 420 2 9  mer
+: 422 2 7 ry
+: 424 3 6  Christ
+* 428 3 2 mas,
+- 431
+: 432 3 2 we
+: 436 3 11  wish
+: 440 2 11  you
+: 442 2 12  a
+: 444 2 11  mer
+: 446 2 9 ry
+: 448 3 7  Christ
+: 452 3 4 mas
+: 456 2 2  and
+: 458 2 2  a
+: 460 3 4  hap
+: 464 3 9 py
+: 468 3 6  New
+* 472 11 7  Year!
+E

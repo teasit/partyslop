@@ -1,0 +1,86 @@
+#TITLE:Alle Jahre wieder
+#ARTIST:Wilhelm Hey / Friedrich Silcher
+#LANGUAGE:Deutsch
+#BPM:100
+#GAP:2000
+: 0 5 9 Al
+: 6 2 11 le
+: 8 3 9  Jah
+: 12 3 7 re
+: 16 7 6  wie
+: 24 7 4 der
+: 32 3 2  kommt
+: 36 2 4  das
+: 38 2 6 ~
+: 40 3 7  Chris
+: 44 3 6 tus
+* 48 11 4 kind
+- 59
+: 64 3 6 auf
+: 68 3 9  die
+: 72 3 11  Er
+: 76 3 9 de
+: 80 7 14  nie
+: 88 3 13 der,
+: 92 3 11 ~
+: 96 3 9  wo
+: 100 2 7  wir
+: 102 2 6 ~
+: 104 3 7  Men
+: 108 3 9 schen
+* 112 11 6  sind.
+- 123
+: 136 5 9 Kehrt
+: 142 2 11  mit
+: 144 3 9  sei
+: 148 3 7 nem
+: 152 7 6  Se
+: 160 7 4 gen
+: 168 3 2  ein
+: 172 2 4  in
+: 174 2 6 ~
+: 176 3 7  je
+: 180 3 6 des
+* 184 11 4  Haus,
+- 195
+: 200 3 6 geht
+: 204 3 9  auf
+: 208 3 11  al
+: 212 3 9 len
+: 216 7 14  We
+: 224 3 13 gen
+: 228 3 11 ~
+: 232 3 9  mit
+: 236 2 7  uns
+: 238 2 6 ~
+: 240 3 7  ein
+: 244 3 9  und
+* 248 11 6  aus.
+- 259
+: 272 5 9 Ist
+: 278 2 11  auch
+: 280 3 9  mir
+: 284 3 7  zur
+: 288 7 6  Sei
+: 296 7 4 te
+: 304 3 2  still
+: 308 2 4  und
+: 310 2 6 ~
+: 312 3 7  un
+: 316 3 6 er
+* 320 11 4 kannt,
+- 331
+: 336 3 6 dass
+: 340 3 9  es
+: 344 3 11  treu
+: 348 3 9  mich
+: 352 7 14  lei
+: 360 3 13 te
+: 364 3 11 ~
+: 368 3 9  an
+: 372 2 7  der
+: 374 2 6 ~
+: 376 3 7  lie
+: 380 3 9 ben
+* 384 11 6  Hand.
+E

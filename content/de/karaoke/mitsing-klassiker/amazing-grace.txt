@@ -1,0 +1,116 @@
+#TITLE:Amazing Grace
+#ARTIST:John Newton
+#LANGUAGE:Englisch
+#BPM:88
+#GAP:2000
+: 0 3 2 A
+: 4 7 7 ma
+: 12 2 11 zing
+: 14 2 7 ~
+: 16 7 11  grace,
+: 24 3 9  how
+: 28 7 7  sweet
+: 36 3 4  the
+* 40 7 2  sound
+- 47
+: 48 3 2 that
+: 52 7 7  saved
+: 60 2 11  a
+: 62 2 7 ~
+: 64 7 11  wretch
+: 72 2 11  like
+: 74 2 14 ~
+* 76 7 14  me!
+- 83
+: 84 3 11 I
+: 88 7 14  once
+: 96 2 11  was
+: 98 2 7 ~
+: 100 7 11  lost,
+: 108 3 9  but
+: 112 7 7  now
+: 120 3 4  am
+* 124 7 2  found,
+- 131
+: 132 3 2 was
+: 136 7 7  blind,
+: 144 2 11  but
+: 146 2 7 ~
+: 148 7 11  now
+: 156 3 9  I
+* 160 7 7  see.
+- 167
+: 172 3 2 ’Twas
+: 176 7 7  grace
+: 184 2 11  that
+: 186 2 7 ~
+: 188 7 11  taught
+: 196 3 9  my
+: 200 7 7  heart
+: 208 3 4  to
+* 212 7 2  fear,
+- 219
+: 220 3 2 and
+: 224 7 7  grace
+: 232 2 11  my
+: 234 2 7 ~
+: 236 7 11  fears
+: 244 2 11  re
+: 246 2 14 ~
+* 248 7 14 lieved;
+- 255
+: 256 3 11 how
+: 260 7 14  pre
+: 268 2 11 cious
+: 270 2 7 ~
+: 272 7 11  did
+: 280 3 9  that
+: 284 7 7  grace
+: 292 3 4  ap
+* 296 7 2 pear
+- 303
+: 304 3 2 the
+: 308 7 7  hour
+: 316 2 11  I
+: 318 2 7 ~
+: 320 7 11  first
+: 328 3 9  be
+* 332 7 7 lieved.
+- 339
+: 344 3 2 Through
+: 348 7 7  ma
+: 356 2 11 ny
+: 358 2 7 ~
+: 360 7 11  dan
+: 368 3 9 gers,
+: 372 7 7  toils
+: 380 3 4  and
+* 384 7 2  snares
+- 391
+: 392 3 2 I
+: 396 7 7  have
+: 404 2 11  al
+: 406 2 7 ~
+: 408 7 11 rea
+: 416 2 11 dy
+: 418 2 14 ~
+: 420 7 14  come;
+- 427
+: 428 3 11 ’tis
+: 432 7 14  grace
+: 440 2 11  hath
+: 442 2 7 ~
+: 444 7 11  brought
+: 452 3 9  me
+: 456 7 7  safe
+: 464 3 4  thus
+: 468 7 2  far,
+- 475
+: 476 3 2 and
+: 480 7 7  grace
+: 488 2 11  will
+: 490 2 7 ~
+: 492 7 11  lead
+: 500 3 9  me
+* 504 7 7  home.
+E
