@@ -6,23 +6,32 @@ import { screen, useGameEvent, type ScreenProps } from '/js/ui/screen.js';
 import { Emoji, Face, PlayerIntro, TimerBar } from '/js/ui/components.js';
 import { ZoomView } from '/js/common/zoom.js';
 import {
+  bomberRun,
   clampAngle,
   clampPower,
-  decodeSurf,
-  trajectory,
-  tankY,
+  dropAt,
+  flight,
+  fromView,
   gunSide,
+  isTargeted,
   pivot,
+  shotFrom,
+  worldAngle,
+  AIR,
   BARREL,
+  BOMBERS,
+  DIRT,
+  FLUID,
   FUEL,
-  H,
-  MAX_HP,
-  W,
+  GLASS,
+  ROCK,
+  STONE,
   WEAPONS,
   type TanksPlayerEvent,
   type TanksPlayerView,
   type TanksTypes,
   type WeaponId,
+  type World,
 } from '/shared/games/tanks.js';
 import { PALETTES } from './scene.js';
 import { WEAPON_ICON, Wind } from './host.js';
@@ -209,6 +218,52 @@ function DriveIcon({ dir }: { dir: number }) {
   );
 }
 
+/** the top of the ground at column x (where a strike lands), a bit above it */
+function groundAt(w: World, x: number): number {
+  return (dropAt(w, x) ?? w.h) - 2;
+}
+
+/** the map's ground: one pixel per cell in the theme's colours */
+function paintMap(w: World): HTMLCanvasElement {
+  const cv = document.createElement('canvas');
+  cv.width = w.w;
+  cv.height = w.h;
+  const c = cv.getContext('2d')!;
+  const img = c.createImageData(w.w, w.h);
+  const d = new Uint32Array(img.data.buffer);
+  const pal = PALETTES[w.theme] ?? PALETTES.meadow;
+  const col = (hex: string, a = 255) => {
+    const n = parseInt(hex.slice(1, 7), 16);
+    return ((a << 24) | ((n & 0xff) << 16) | (n & 0xff00) | ((n >> 16) & 0xff)) >>> 0;
+  };
+  const top = col(pal.top),
+    body = col(pal.body),
+    rock = col(pal.rock),
+    stone = col(pal.stone),
+    glass = col('#bdeef0', 150),
+    fluid = col((pal.fluid ?? ['#bdf4ff', '#2f9ae0', '#1a5aa8'])[1]);
+  for (let i = 0; i < w.cells.length; i++) {
+    const k = w.cells[i];
+    if (k === AIR) continue;
+    d[i] =
+      k === DIRT
+        ? i >= w.w && w.cells[i - w.w] === AIR
+          ? top
+          : body
+        : k === ROCK
+          ? rock
+          : k === STONE
+            ? stone
+            : k === GLASS
+              ? glass
+              : k === FLUID
+                ? fluid
+                : body;
+  }
+  c.putImageData(img, 0, 0);
+  return cv;
+}
+
 /** What I am aiming – kept on the phone while I fiddle, taken from the server at a new turn. */
 interface Aim {
   angle: number;
@@ -219,8 +274,12 @@ interface Aim {
   fuelStart: number;
   driven: number;
   driveDir: number;
-  surf: ReturnType<typeof decodeSurf>;
-  surfStr: string;
+  /** the marked spot for strikes from above and the teleport, the bomber's direction */
+  tx: number;
+  ty: number;
+  dir: number;
+  world: World;
+  cells: string;
 }
 
 function Play({ data: x, api }: Props<'play'>) {
@@ -249,13 +308,17 @@ function Play({ data: x, api }: Props<'play'>) {
       fuelStart: x.fuel,
       driven: 0,
       driveDir: 0,
-      surf: decodeSurf(x.surf),
-      surfStr: x.surf,
+      tx: Math.round(x.world.w - (mine?.x ?? 0)),
+      ty: 0,
+      dir: (mine?.x ?? 0) < x.world.w / 2 ? 1 : -1,
+      world: fromView(x.world),
+      cells: x.world.cells,
     });
-    if (x.surf !== a.surfStr) {
-      a.surfStr = x.surf;
-      a.surf = decodeSurf(x.surf);
+    if (x.world.cells !== a.cells) {
+      a.cells = x.world.cells;
+      a.world = fromView(x.world);
     }
+    if (!a.ty) a.ty = groundAt(a.world, a.tx);
     const turn = `${x.turn}|${x.active ?? ''}`;
     if (turn !== a.turn) {
       a.turn = turn;
@@ -291,6 +354,22 @@ function Play({ data: x, api }: Props<'play'>) {
     redraw();
     if (!aimTimer.current) aimTimer.current = setTimeout(flushAim, 80);
   };
+  // the marked spot (strikes from above, teleport)
+  const targetTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const flushTarget = () => {
+    if (targetTimer.current) clearTimeout(targetTimer.current);
+    targetTimer.current = null;
+    api.send({ a: 'target', x: a.tx, y: a.ty, dir: a.dir });
+  };
+  const setTarget = (tx: number, ty?: number, dir = a.dir) => {
+    if (!canAct()) return;
+    const w = a.world;
+    a.tx = Math.max(0, Math.min(w.w - 1, Math.round(tx)));
+    a.ty = ty === undefined ? groundAt(w, a.tx) : Math.max(0, Math.min(w.h - 1, Math.round(ty)));
+    a.dir = dir;
+    redraw();
+    if (!targetTimer.current) targetTimer.current = setTimeout(flushTarget, 80);
+  };
   const changeAngle = (n: number) => setAim(a.angle + n, a.power);
   const changePower = (n: number) => setAim(a.angle, a.power + n);
   const drive = (dir: number) => {
@@ -304,13 +383,15 @@ function Play({ data: x, api }: Props<'play'>) {
     if (!canAct() || cur.current.ammo[w] === 0) return;
     a.weapon = w;
     api.send({ a: 'weapon', w });
+    if (isTargeted(w)) flushTarget();
     vibrate(8);
     redraw();
   };
   const fire = () => {
     if (!canAct()) return;
     drive(0);
-    flushAim();
+    if (isTargeted(a.weapon)) flushTarget();
+    else flushAim();
     api.send({ a: 'fire' });
     vibrate([30, 30, 60]);
     firing.current = true;
@@ -325,21 +406,36 @@ function Play({ data: x, api }: Props<'play'>) {
     return () => {
       if (aim.current?.driveDir) api.send({ a: 'drive', dir: 0 });
       if (aimTimer.current) clearTimeout(aimTimer.current);
+      if (targetTimer.current) clearTimeout(targetTimer.current);
       release();
     };
   }, []);
 
   // ---- the map: pinch / wheel / + − ⟲ to zoom, drag to look around (the shared ZoomView)
+  // – a tap marks the spot for a strike from above (or where to teleport to)
   useLayoutEffect(() => {
     const c = document.createElement('canvas');
     c.className = 'tk-map';
-    c.width = W;
-    c.height = H;
+    c.width = a.world.w;
+    c.height = a.world.h;
     map.current = c;
     const zoom = new ZoomView(c, { cls: 'tk-zoom' });
     mapBox.current!.prepend(zoom.wrap);
+    zoom.wrap.addEventListener('click', (e) => {
+      if (zoom.dragged || !isTargeted(aim.current!.weapon)) return;
+      if ((e.target as HTMLElement).closest('.zoom-ctl')) return;
+      const r = c.getBoundingClientRect();
+      const w = aim.current!.world;
+      const fx = ((e.clientX - r.left) / r.width) * w.w,
+        fy = ((e.clientY - r.top) / r.height) * w.h;
+      setTargetFn.current(fx, aim.current!.weapon === 'teleport' ? fy : undefined);
+    });
     return () => zoom.wrap.remove();
   }, []);
+  const setTargetFn = useRef(setTarget);
+  setTargetFn.current = setTarget;
+  // the ground of the map, painted when it changes
+  const groundImg = useRef<{ cells: string; cv: HTMLCanvasElement } | null>(null);
   // everybody's face over their tank (loads once per player)
   const faces = useRef(new Map<string, HTMLCanvasElement>()).current;
   const faceOf = (pid: string) => {
@@ -353,20 +449,22 @@ function Play({ data: x, api }: Props<'play'>) {
     const c = map.current;
     if (!c) return;
     const mc = c.getContext('2d')!;
-    const pal = PALETTES[x.theme] ?? PALETTES.meadow;
+    const wd = a.world;
+    const W = wd.w,
+      H = wd.h;
+    if (c.width !== W || c.height !== H) {
+      c.width = W;
+      c.height = H;
+    }
+    if (groundImg.current?.cells !== a.cells)
+      groundImg.current = { cells: a.cells, cv: paintMap(wd) };
     mc.imageSmoothingEnabled = false;
     // a dark sky on every theme, so the ground always stands out
     mc.fillStyle = '#0d0820';
     mc.fillRect(0, 0, W, H);
     mc.fillStyle = '#1a1033';
     mc.fillRect(0, H * 0.4, W, H * 0.6);
-    const surf = a.surf;
-    for (let px = 0; px < W; px++) {
-      mc.fillStyle = pal.top;
-      mc.fillRect(px, surf[px], 1, 2);
-      mc.fillStyle = pal.body;
-      mc.fillRect(px, surf[px] + 2, 1, H);
-    }
+    mc.drawImage(groundImg.current.cv, 0, 0);
     for (const cr of x.crates) {
       mc.fillStyle = '#140c1c';
       mc.fillRect(cr.x - 5, cr.y - 9, 11, 10);
@@ -374,32 +472,82 @@ function Play({ data: x, api }: Props<'play'>) {
       mc.fillRect(cr.x - 4, cr.y - 8, 9, 8);
     }
     const mine = me();
-    // the aiming guide (no wind, only the first part of the flight): a line that fades out
-    if (mine?.alive && x.phase === 'aim' && myGo()) {
-      const { pts } = trajectory(mine.x, mine.y, a.angle, a.power, 0, null);
-      const n = Math.min(pts.length, Math.max(4, Math.floor(pts.length * GUIDE)));
-      mc.strokeStyle = '#ffffff';
+    const radial = wd.planets.length > 0;
+    const mineAims = !!mine?.alive && x.phase === 'aim' && myGo();
+    /** a line that fades out along points */
+    const fade = (pts: [number, number][], color: string) => {
+      mc.strokeStyle = color;
       mc.lineWidth = 3;
       mc.lineCap = 'round';
-      for (let i = 1; i < n; i++) {
-        mc.globalAlpha = Math.max(0, 1 - i / n);
+      for (let i = 1; i < pts.length; i++) {
+        mc.globalAlpha = Math.max(0, 1 - i / pts.length);
         mc.beginPath();
         mc.moveTo(pts[i - 1][0], pts[i - 1][1]);
         mc.lineTo(pts[i][0], pts[i][1]);
         mc.stroke();
       }
       mc.globalAlpha = 1;
+    };
+    if (mineAims && !isTargeted(a.weapon)) {
+      // the aiming guide (no wind, only the first part of the flight)
+      const st = shotFrom(mine!, a.angle, a.power, radial);
+      const { pts } = flight(null, W, H, st.x, st.y, st.vx, st.vy, 0);
+      fade(
+        pts.slice(0, Math.min(pts.length, Math.max(4, Math.floor(pts.length * GUIDE)))),
+        '#ffffff',
+      );
+    }
+    if (mineAims && isTargeted(a.weapon)) {
+      // the mark – and what comes: the bomb's fall, the laser, the dome, the tank's ghost
+      const tx = a.tx,
+        ty = a.ty;
+      mc.fillStyle = 'rgba(255,64,87,0.9)';
+      if (BOMBERS.includes(a.weapon)) {
+        const run = bomberRun(tx, ty, a.dir, W);
+        const pts: [number, number][] = [];
+        for (let k = 0; k <= 24; k++) {
+          const f = k / 24;
+          const sx = run.dropX + (tx - run.dropX) * f;
+          const t = f * f;
+          pts.push([sx, 19 + (ty - 19) * t]);
+        }
+        fade(pts.reverse(), '#ffd23f');
+        mc.fillStyle = '#ffd23f';
+        mc.fillRect(Math.round(run.dropX) - 6, 14, 13, 3);
+      } else if (a.weapon === 'sunEye') {
+        mc.fillStyle = 'rgba(255,210,63,0.5)';
+        mc.fillRect(tx - 1, 0, 3, ty);
+      } else if (a.weapon === 'dome') {
+        mc.strokeStyle = 'rgba(189,238,240,0.8)';
+        mc.lineWidth = 2;
+        mc.beginPath();
+        mc.arc(tx, ty, W / 4, Math.PI, 0);
+        mc.stroke();
+      } else if (a.weapon === 'teleport') {
+        mc.strokeStyle = 'rgba(62,224,208,0.9)';
+        mc.lineWidth = 2;
+        mc.strokeRect(tx - 13, ty - 14, 26, 14);
+      }
+      mc.strokeStyle = '#ff4057';
+      mc.lineWidth = 2;
+      mc.beginPath();
+      mc.arc(tx, ty, 8, 0, Math.PI * 2);
+      mc.moveTo(tx - 13, ty);
+      mc.lineTo(tx + 13, ty);
+      mc.moveTo(tx, ty - 13);
+      mc.lineTo(tx, ty + 13);
+      mc.stroke();
     }
     for (const tk of x.tanks) {
       const p = api.player(tk.pid);
       const isMe = tk.pid === x.me;
       const angle = isMe ? a.angle : tk.angle;
       const side = gunSide(angle);
-      const tx = Math.round(tk.x),
-        ty = Math.round(tk.y);
+      const fx = tk.x,
+        fy = tk.y;
       if (tk.alive) {
-        const ang = (angle * Math.PI) / 180;
-        const [px, py] = pivot(tx, ty, side);
+        const ang = (worldAngle(angle, tk.rot, radial) * Math.PI) / 180;
+        const [px, py] = pivot(fx, fy, tk.rot, side);
         mc.strokeStyle = '#c9bfe8';
         mc.lineWidth = 3;
         mc.lineCap = 'butt';
@@ -408,31 +556,36 @@ function Play({ data: x, api }: Props<'play'>) {
         mc.lineTo(px + Math.cos(ang) * BARREL, py - Math.sin(ang) * BARREL);
         mc.stroke();
       }
+      // the tank, turned with the ground
+      mc.save();
+      mc.translate(fx, fy);
+      mc.rotate((tk.rot * Math.PI) / 180);
       mc.fillStyle = '#140c1c';
-      mc.fillRect(tx - 14, ty - 13, 28, 14);
+      mc.fillRect(-14, -13, 28, 14);
       mc.fillStyle = tk.alive ? p.color || '#ff4f9a' : '#4a4858';
-      mc.fillRect(tx - 12, ty - 12, 24, 7);
+      mc.fillRect(-12, -12, 24, 7);
       mc.fillStyle = '#2a2838';
-      mc.fillRect(tx - 13, ty - 4, 26, 4);
-      if (!tk.alive) continue;
-      // the player in it: their face
-      const fx = tx - side * 3 - 9;
-      mc.fillStyle = '#140c1c';
-      mc.fillRect(fx - 1, ty - 32, 20, 20);
-      try {
-        mc.drawImage(faceOf(tk.pid), fx, ty - 31, 18, 18);
-      } catch {
-        /* not loaded yet */
+      mc.fillRect(-13, -4, 26, 4);
+      if (tk.alive) {
+        // the player in it: their face
+        const hx = -side * 3 - 9;
+        mc.fillStyle = '#140c1c';
+        mc.fillRect(hx - 1, -32, 20, 20);
+        try {
+          mc.drawImage(faceOf(tk.pid), hx, -31, 18, 18);
+        } catch {
+          /* not loaded yet */
+        }
+        if (isMe || x.active === tk.pid) {
+          // a box around it, an arrow above (mine: white, whose shot it is: yellow)
+          mc.strokeStyle = isMe ? '#ffffff' : '#ffd23f';
+          mc.lineWidth = 2;
+          mc.strokeRect(-17, -36, 34, 38);
+          mc.fillStyle = mc.strokeStyle;
+          for (let i = 0; i < 4; i++) mc.fillRect(-4 + i, -46 + i, 9 - i * 2, 1);
+        }
       }
-      const active = x.active === tk.pid;
-      if (isMe || active) {
-        // a box around it, an arrow above (mine: white, whose shot it is: yellow)
-        mc.strokeStyle = isMe ? '#ffffff' : '#ffd23f';
-        mc.lineWidth = 2;
-        mc.strokeRect(tx - 17, ty - 36, 34, 38);
-        mc.fillStyle = mc.strokeStyle;
-        for (let i = 0; i < 4; i++) mc.fillRect(tx - 4 + i, ty - 46 + i, 9 - i * 2, 1);
-      }
+      mc.restore();
     }
   });
 
@@ -479,14 +632,16 @@ function Play({ data: x, api }: Props<'play'>) {
     const c = cur.current;
     if (e.e === 'aim') {
       // everybody's position and barrel (and how far I drove)
-      e.t.forEach(([x10, ang], i: number) => {
+      e.t.forEach(([x10, y10, rot, ang], i: number) => {
         const tk = c.tanks[i];
         if (!tk || !tk.alive) return;
-        const nx = x10 / 10;
-        if (tk.pid === c.me) a.driven += Math.abs(nx - tk.x);
+        const nx = x10 / 10,
+          ny = y10 / 10;
+        if (tk.pid === c.me) a.driven += Math.hypot(nx - tk.x, ny - tk.y);
         else tk.angle = ang;
         tk.x = nx;
-        tk.y = tankY(a.surf, nx);
+        tk.y = ny;
+        tk.rot = rot;
       });
       if (fuelLeft() <= 0 && a.driveDir) drive(0);
       redraw();
@@ -568,6 +723,7 @@ function Play({ data: x, api }: Props<'play'>) {
     </button>
   );
   const done = ready && x.phase === 'aim';
+  const targeted = isTargeted(a.weapon);
   // the angle bar: the barrel points left at the left end, right at the right end
   const angleText =
     a.angle === 90 ? '90°' : a.angle > 90 ? `◀ ${180 - a.angle}°` : `${a.angle}° ▶`;
@@ -579,8 +735,8 @@ function Play({ data: x, api }: Props<'play'>) {
           <Face p={api.player(x.me)} size={26} />
           <span class="tk-php-bar">
             <span
-              class={`tk-php-fill ${hp > 50 ? 'ok' : hp > 25 ? 'mid' : 'low'}`}
-              style={{ width: `${(hp / MAX_HP) * 100}%` }}
+              class={`tk-php-fill ${hp > x.maxHp / 2 ? 'ok' : hp > x.maxHp / 4 ? 'mid' : 'low'}`}
+              style={{ width: `${Math.min(100, (hp / x.maxHp) * 100)}%` }}
             />
           </span>
           <b>{String(hp)}</b>
@@ -594,7 +750,7 @@ function Play({ data: x, api }: Props<'play'>) {
               <Face p={api.player(tk.pid)} size={20} />
               <span
                 class="tk-other-hp"
-                style={{ width: `${(Math.max(0, tk.hp) / MAX_HP) * 100}%` }}
+                style={{ width: `${Math.min(100, (Math.max(0, tk.hp) / x.maxHp) * 100)}%` }}
               />
             </span>
           ))}
@@ -612,55 +768,109 @@ function Play({ data: x, api }: Props<'play'>) {
           <div class={`tk-status${msg ? '' : ' hidden'}${msgCls ? ` ${msgCls}` : ''}`}>{msg}</div>
         </div>
         <div class="tk-controls">
-          {/* the barrel turns left (angle up) or right (angle down) */}
-          <div class="tk-row">
-            <HoldBtn
-              label="◀"
-              title={t('tanks.player.angle')}
-              disabled={!act}
-              fn={() => changeAngle(1)}
-            />
-            <Bar
-              icon="📐"
-              cls="tk-angle"
-              title={t('tanks.player.angle')}
-              value={angleText}
-              thumb={1 - a.angle / 180}
-              disabled={!act}
-              onSet={(f) => setAim(Math.round(180 - f * 180), a.power)}
-              onEnd={flushAim}
-            />
-            <HoldBtn
-              label="▶"
-              title={t('tanks.player.angle')}
-              disabled={!act}
-              fn={() => changeAngle(-1)}
-            />
-          </div>
-          <div class="tk-row">
-            <HoldBtn
-              label="−"
-              title={t('tanks.player.power')}
-              disabled={!act}
-              fn={() => changePower(-1)}
-            />
-            <Bar
-              icon="💪"
-              cls="tk-power"
-              title={t('tanks.player.power')}
-              value={String(a.power)}
-              fill={a.power / 100}
-              disabled={!act}
-              onSet={(f) => setAim(a.angle, Math.round(f * 100))}
-              onEnd={flushAim}
-            />
-            <HoldBtn
-              label="+"
-              title={t('tanks.player.power')}
-              disabled={!act}
-              fn={() => changePower(1)}
-            />
-          </div>
+          {targeted ? (
+            <>
+              {/* the marked spot: tap the map, drag along the bar, or ◀ ▶ */}
+              <div class="tk-row">
+                <HoldBtn
+                  label="◀"
+                  title={t('tanks.player.target')}
+                  disabled={!act}
+                  fn={() => setTarget(a.tx - 2, a.weapon === 'teleport' ? a.ty : undefined)}
+                />
+                <Bar
+                  icon="🎯"
+                  cls="tk-target"
+                  title={t('tanks.player.target')}
+                  value={<Emoji e={WEAPON_ICON[a.weapon]} size={22} />}
+                  thumb={a.tx / a.world.w}
+                  disabled={!act}
+                  onSet={(f) => setTarget(f * a.world.w)}
+                  onEnd={flushTarget}
+                />
+                <HoldBtn
+                  label="▶"
+                  title={t('tanks.player.target')}
+                  disabled={!act}
+                  fn={() => setTarget(a.tx + 2, a.weapon === 'teleport' ? a.ty : undefined)}
+                />
+              </div>
+              {BOMBERS.includes(a.weapon) && (
+                <div class="tk-row tk-dirs">
+                  {[1, -1].map((d) => (
+                    <button
+                      class={a.dir === d ? 'tk-dir on' : 'tk-dir'}
+                      aria-label={t(d > 0 ? 'tanks.player.fromLeft' : 'tanks.player.fromRight')}
+                      title={t(d > 0 ? 'tanks.player.fromLeft' : 'tanks.player.fromRight')}
+                      disabled={!act}
+                      onClick={() => {
+                        setTarget(a.tx, a.ty, d);
+                        flushTarget();
+                      }}
+                    >
+                      {d < 0 && <b>◀</b>}
+                      <span style={d < 0 ? { transform: 'scaleX(-1)' } : undefined}>
+                        <Emoji e="✈️" size={26} />
+                      </span>
+                      {d > 0 && <b>▶</b>}
+                    </button>
+                  ))}
+                </div>
+              )}
+            </>
+          ) : (
+            <>
+              {/* the barrel turns left (angle up) or right (angle down) */}
+              <div class="tk-row">
+                <HoldBtn
+                  label="◀"
+                  title={t('tanks.player.angle')}
+                  disabled={!act}
+                  fn={() => changeAngle(1)}
+                />
+                <Bar
+                  icon="📐"
+                  cls="tk-angle"
+                  title={t('tanks.player.angle')}
+                  value={angleText}
+                  thumb={1 - a.angle / 180}
+                  disabled={!act}
+                  onSet={(f) => setAim(Math.round(180 - f * 180), a.power)}
+                  onEnd={flushAim}
+                />
+                <HoldBtn
+                  label="▶"
+                  title={t('tanks.player.angle')}
+                  disabled={!act}
+                  fn={() => changeAngle(-1)}
+                />
+              </div>
+              <div class="tk-row">
+                <HoldBtn
+                  label="−"
+                  title={t('tanks.player.power')}
+                  disabled={!act}
+                  fn={() => changePower(-1)}
+                />
+                <Bar
+                  icon="💪"
+                  cls="tk-power"
+                  title={t('tanks.player.power')}
+                  value={String(a.power)}
+                  fill={a.power / 100}
+                  disabled={!act}
+                  onSet={(f) => setAim(a.angle, Math.round(f * 100))}
+                  onEnd={flushAim}
+                />
+                <HoldBtn
+                  label="+"
+                  title={t('tanks.player.power')}
+                  disabled={!act}
+                  fn={() => changePower(1)}
+                />
+              </div>
+            </>
+          )}
           <div class="tk-weapons">
             {WEAPONS.filter((w) => w === 'shell' || x.ammo[w] !== 0 || a.weapon === w).map((w) => {
               const n = x.ammo[w];

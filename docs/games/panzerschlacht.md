@@ -8,8 +8,8 @@
 
 ## How to play
 
-Artillery on a hilly battlefield. Every tank stands somewhere on the hills; whoever is still driving
-at the end of the round wins it.
+Artillery on a battlefield of your choice (see *Maps*). Every tank stands somewhere on it; whoever
+is still driving at the end of the round wins it.
 
 - **Everybody aims at the same time** (setting *Schießen: Zusammen*) – or **one after another**
   (*Nacheinander*): then the tanks take turns in the line-up's order, the one whose shot it is
@@ -22,17 +22,27 @@ at the end of the round wins it.
   is up to you.
 - **Weapons:** pick one in the row under the controls (see below). The shell is endless, the
   specials come once or twice per round.
+- **Strikes from above** (Luftangriff, Dicker Brocken, Sonnenauge, Glaskuppel) and the
+  **Teleporter** aim at a spot instead: **tap the map** (or drag along the 🎯 bar, ◀ / ▶) to put
+  the red mark there. For the bombers choose whether they come **from the left or the right**;
+  the map shows where the bomb is released and its fall onto the mark.
 - **Driving:** hold the **tank buttons** next to the fuel bar (⛽) to roll left or right – a
-  little each turn (the fuel refills every turn). Steep slopes stop you.
+  little each turn (the fuel refills every turn). The tank tilts with the ground (in 15° steps)
+  and rolls over small bumps and spikes; walls and very steep slopes stop you. In space you can
+  drive all the way around your planet.
 - **FEUER!** locks your shot. When everybody is locked in – or the time is up – **all shots fly at
   once** on the TV (one after another: your shot flies right away). If time runs out, your tank
   fires whatever you aimed.
 - **The wind** (top of the TV and the phone, ◀◀ 6 = blowing left with strength 6) pushes every
   shot and changes a little from turn to turn.
-- **Explosions dig craters**: the ground above them sinks in, and so does every tank standing on
-  it. You can hit yourself, too.
-- **Supply crates** float down on parachutes every other turn: blow one up to get an extra special
-  weapon or a repair (+30 armour).
+- **Explosions dig craters**: tanks standing above fall into them. You can hit yourself, too.
+- **Water and lava** flow into new craters (never more of it, never less). A tank that touches it
+  sinks and is destroyed – the kill counts for whoever blew the ground away. Without the
+  *Felsboden* setting there is no indestructible floor: dig deep enough and tanks fall out of the
+  map.
+- **Supply crates** float down on parachutes (how often: setting *Nachschubkisten*): blow one up
+  to get an extra special weapon or a repair (+30 armour). The strongest weapons (Sonnenauge,
+  Dicker Brocken) only come from crates by default.
 - The round ends when only one tank (or team) is left – its destroyed members win with it – or
   after the last turn: then the side with the most armour left wins.
 - **The TV** shows the battlefield under a moving sky (clouds drifting with the wind) with every
@@ -54,8 +64,21 @@ Players who join during the game start in the next round.
 | Every opponent destroyed | +50 |
 | Winning the round | +100 |
 
-Every round is played on a new battlefield (meadow, desert, snow or night) with all tanks fully
-repaired.
+Every round is played on a new battlefield with all tanks fully repaired.
+
+## Maps
+
+Chosen in the settings as cards (*Karte*); **Zufall** plays a different one every round. The size
+(*Kartengröße*) fits the number of players unless you pick one.
+
+| Map | |
+|-----|-|
+| 🌿 Wiese, 🏜️ Wüste, ❄️ Schnee, 🌙 Nacht | rolling hills |
+| 🌋 Lava | black rock over lakes of lava |
+| 🏝️ Insel | an island in the sea |
+| 🪖 Kriegsgebiet | barren land with towers, hangars and bunkers (solid, they can be shot apart) and wrecked tanks, planes and ships |
+| 🪐 Weltraum | everybody on their own planet – drive around it; shots still fall down the screen |
+| 🏙️ Stadt | everybody starts on a different high-rise |
 
 ## Weapons
 
@@ -67,7 +90,12 @@ repaired.
 | Streubombe | 1 | bursts into five small bombs at the top of its arc |
 | Walze | 2 | keeps rolling downhill after landing until it hits a slope or a tank |
 | Erdklumpen | 2 | builds a hill – cover, or bury someone a bit deeper |
-| Großer Knall | 1 | a huge explosion |
+| 🪝 Enterhaken | 2 | shoots a rope with a hook (wind and power count) and pulls your tank to where it sticks |
+| 🌀 Teleporter | 1 | beams your tank to the marked spot (instead of a shot) |
+| ✈️ Luftangriff | 1 | a flying-wing bomber drops a bunker buster exactly on the mark (without wind): it drills in and leaves a tall crater |
+| 🫧 Glaskuppel | 1 | a glass dome as wide as half the map floats down on parachutes (the wind carries it) and becomes solid ground – a shield for everything under it |
+| 🔆 Sonnenauge | 1 | three thin lasers close in on the mark, then a big beam strikes exactly there – but not through the ground. Crates only |
+| ☢️ Dicker Brocken | 1 | a four-engine bomber drops a huge bomb on the mark. Crates only |
 
 ## Achievements
 
@@ -88,8 +116,13 @@ repaired.
 | Zeit zum Zielen | 25 s | 10–60 s (Nacheinander: per shot) |
 | Züge pro Runde | 10 | 4–20 |
 | Wind | Normal | Windstill / Leichte Brise / Normal / Sturm |
-| Spezialwaffen | all | any of the six above |
-| Nachschubkisten | on | |
+| Karte | Zufall | Zufall or one of the maps |
+| Kartengröße | Passend zur Spielerzahl | Klein / Mittel / Groß / Riesig |
+| Panzerung | 100 | 50–300 |
+| Nachschubkisten | Normal | Keine / Selten / Normal / Viele |
+| Felsboden | on | off: tanks can fall out of the map |
+| Startwaffen | all but Sonnenauge and Dicker Brocken | any of the specials |
+| In den Kisten | all | any of the specials |
 
 ---
 

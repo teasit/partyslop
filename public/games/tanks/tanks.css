@@ -644,6 +644,33 @@
   touch-action: none;
   cursor: ew-resize;
 }
+.tk-target .tk-bar-thumb {
+  background: #ff4057;
+}
+/* the bomber: from the left or from the right */
+.tk-dir {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 44px;
+  color: #fff;
+  font-family: var(--body);
+  font-size: 20px;
+  background: rgba(0, 0, 0, 0.35);
+  border: 3px solid var(--line);
+}
+.tk-dir.on {
+  background: var(--panel3);
+  border-color: var(--tk-gold);
+}
+.tk-dir:disabled {
+  opacity: 0.4;
+}
+.tk-dir span {
+  display: inline-flex;
+}
 .tk-bar.off {
   opacity: 0.55;
 }

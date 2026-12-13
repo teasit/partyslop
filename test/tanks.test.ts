@@ -1,43 +1,67 @@
-// Panzerschlacht: the ground (terrain, craters, dirt), the flight of a shell, the volley
-// simulation (hits, kills, every special weapon, crates), the bot's aim and games over the network.
+// Panzerschlacht: the world (maps, craters, dirt, fluids, the dome), how tanks crawl over it, the
+// flight of a shell, the volley simulation (hits, kills, every weapon, crates, sinking), the bot's
+// aim and games over the network.
 import { test, describe, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   addDirt,
-  buildTerrain,
+  bomberRun,
+  buildWorld,
   carve,
-  decodeSurf,
-  encodeSurf,
-  placeTanks,
+  cellAt,
+  decodeCells,
+  driveTank,
+  emptyWorld,
+  encodeCells,
+  flight,
+  inFluid,
+  placeDome,
+  settleFluids,
+  settleTank,
+  shotFrom,
+  stand,
   startAmmo,
-  tankY,
-  trajectory,
-  CEIL_Y,
-  FLOOR_Y,
+  AIR,
+  DIMS,
+  DIRT,
+  FLUID,
+  GLASS,
   GRAVITY,
   MAX_HP,
-  MAX_SPEED,
   MIN_GAP,
+  ROCK,
+  ROT_STEP,
+  SIZES,
   SPECIALS,
-  TANK_HALF,
-  W,
+  THEMES,
   WEAPON,
+  WEAPONS,
   type TankInfo,
   type WeaponId,
+  type World,
 } from '../shared/games/tanks.ts';
-import { simulate, type SimCrate, type SimTank } from '../server/games/tanks/sim.ts';
+import { crateGift, simulate, type Fire, type SimTank } from '../server/games/tanks/sim.ts';
 import { botAim } from '../server/games/tanks/bot.ts';
 import { createBotBrain, type BotMsg } from '../server/botbrain.ts';
 import { startServer, setupTable, sleep, type Msg, type TestServer } from './helpers.ts';
 
 const GROUND = 300;
-const flat = (y = GROUND) => new Int16Array(W).fill(y);
+/** a flat field: dirt from GROUND down, bedrock at the bottom */
+function flat(w = 640, h = 360, ground = GROUND): World {
+  const wd = emptyWorld(w, h);
+  for (let y = ground; y < h; y++)
+    for (let x = 0; x < w; x++) wd.cells[y * w + x] = y >= h - 8 ? ROCK : DIRT;
+  return wd;
+}
+const count = (wd: World, k: number) => wd.cells.reduce((a, c) => a + (c === k ? 1 : 0), 0);
 
-function tank(pid: string, x: number, surf: Int16Array, extra: Partial<SimTank> = {}): SimTank {
+function tank(wd: World, pid: string, x: number, extra: Partial<SimTank> = {}): SimTank {
+  const s = settleTank(wd, { x, y: 10, rot: 0 });
   return {
     pid,
-    x,
-    y: tankY(surf, x),
+    x: s.x,
+    y: s.y,
+    rot: s.rot,
     hp: MAX_HP,
     alive: true,
     team: null,
@@ -46,28 +70,25 @@ function tank(pid: string, x: number, surf: Int16Array, extra: Partial<SimTank> 
   };
 }
 
-/** angle and power that land a plain shell from tank a on tank b (flat ground, no wind) */
-function aimAt(
-  surf: Int16Array,
-  a: SimTank,
-  b: SimTank,
-  wind = 0,
-): { angle: number; power: number } {
-  const info = (t: SimTank): TankInfo => ({
-    pid: t.pid,
-    x: t.x,
-    y: t.y,
-    hp: t.hp,
-    alive: t.alive,
-    angle: 45,
-    power: 50,
-    weapon: 'shell',
-    ready: false,
-    team: t.team,
-  });
+const info = (t: SimTank): TankInfo => ({
+  pid: t.pid,
+  x: t.x,
+  y: t.y,
+  rot: t.rot,
+  hp: t.hp,
+  alive: t.alive,
+  angle: 45,
+  power: 50,
+  weapon: 'shell',
+  ready: false,
+  team: t.team,
+});
+
+/** angle and power that land a plain shell from tank a on tank b */
+function aimAt(wd: World, a: SimTank, b: SimTank, wind = 0) {
   const r = botAim({
     me: a.pid,
-    surf,
+    world: wd,
     tanks: [info(a), info(b)],
     wind,
     ammo: { shell: -1 } as Record<WeaponId, number>,
@@ -76,232 +97,310 @@ function aimAt(
   return { angle: r.angle, power: r.power };
 }
 
-// ------------------------------------------------------------------ the ground
-
-test('tanks: terrain is the same for the same seed and stays inside its bounds', () => {
-  for (const seed of [1, 2, 42, 999]) {
-    const a = buildTerrain(seed);
-    assert.deepEqual(a, buildTerrain(seed));
-    assert.equal(a.length, W);
-    for (const y of a) assert.ok(y >= CEIL_Y && y <= FLOOR_Y, `in bounds (${y})`);
-  }
-  assert.notDeepEqual(buildTerrain(1), buildTerrain(2));
-  const s = buildTerrain(7);
-  assert.deepEqual(decodeSurf(encodeSurf(s)), s);
+const fire = (pid: string, w: WeaponId, extra: Partial<Fire> = {}): Fire => ({
+  pid,
+  w,
+  angle: 60,
+  power: 62,
+  ...extra,
 });
 
-test('tanks: start places are spread out and the ground under them is level', () => {
-  for (const n of [2, 4, 8]) {
-    const surf = buildTerrain(n * 11);
-    const xs = placeTanks(surf, n, 5);
-    assert.equal(xs.length, n);
-    for (let i = 1; i < n; i++) assert.ok(xs[i] - xs[i - 1] >= MIN_GAP, `gap ${xs[i] - xs[i - 1]}`);
-    for (const x of xs)
-      for (let k = -TANK_HALF; k <= TANK_HALF; k++) assert.equal(surf[x + k], surf[x], 'level');
-  }
+// ------------------------------------------------------------------ the world
+
+test('tanks: every map is the same for the same seed; everybody starts on solid ground', () => {
+  for (const theme of THEMES)
+    for (const n of [2, 8]) {
+      const size = n > 5 ? 'xl' : 's';
+      const a = buildWorld(theme, size, n, 7);
+      const b = buildWorld(theme, size, n, 7);
+      assert.deepEqual(a.spawns, b.spawns, theme);
+      assert.equal(encodeCells(a.world), encodeCells(b.world), theme);
+      const [w, h] = DIMS[size];
+      assert.equal(a.world.w, w);
+      assert.equal(a.world.h, h);
+      assert.equal(a.spawns.length, n, `${theme}: a place for everybody`);
+      for (const p of a.spawns) {
+        assert.ok(stand(a.world, p.x, p.y, p.rot).ok, `${theme} ${n}: standing at ${p.x}`);
+        assert.ok(!inFluid(a.world, p.x, p.y), `${theme} ${n}: not in the ${a.world.fluid}`);
+        assert.equal(Math.abs(p.rot % ROT_STEP), 0, 'turned in steps');
+      }
+      if (theme !== 'space') {
+        const xs = a.spawns.map((p) => p.x).sort((p, q) => p - q);
+        for (let i = 1; i < xs.length; i++) assert.ok(xs[i] - xs[i - 1] >= MIN_GAP * 0.6, theme);
+      }
+    }
+  assert.equal(buildWorld('lava', 'm', 4, 1).world.fluid, 'lava');
+  assert.equal(buildWorld('island', 'm', 4, 1).world.fluid, 'water');
+  assert.ok(buildWorld('space', 'm', 4, 1).world.planets.length >= 5);
+  assert.ok(buildWorld('warzone', 'm', 4, 1).world.deco.length >= 3);
+  // the cells travel as a short string
+  const { world } = buildWorld('city', 'l', 6, 3);
+  const enc = encodeCells(world);
+  assert.deepEqual(decodeCells(enc, world.w, world.h), world.cells);
+  assert.ok(enc.length < world.cells.length / 20, `short: ${enc.length}`);
+  for (const sz of SIZES) assert.ok(DIMS[sz][0] > 0);
 });
 
-test('tanks: a crater lets the ground sink in, never below the bedrock; dirt piles up', () => {
-  const s = flat();
-  const changed = carve(s, 100, GROUND, 20);
-  assert.deepEqual(changed, [80, 119]);
-  assert.equal(s[100], GROUND + 20, 'the middle sinks by the radius');
-  assert.ok(s[85] > GROUND && s[85] < GROUND + 20, 'the edge a little');
-  assert.equal(s[70], GROUND, 'outside untouched');
-  // an explosion in the air above the ground does nothing
-  assert.equal(carve(s, 300, GROUND - 50, 20), null);
-  // deep below: the column above sinks by what was removed, down to the bedrock at most
-  carve(s, 400, FLOOR_Y, 60);
-  assert.equal(s[400], FLOOR_Y);
-  // dirt: the part of the clod above the ground falls down and piles up
+test('tanks: craters leave the bedrock, dirt piles up, the dome becomes ground', () => {
+  const wd = flat();
+  carve(wd, 100, 350, 30);
+  assert.equal(cellAt(wd, 100, 340), AIR, 'dirt blown away');
+  assert.equal(cellAt(wd, 100, 355), ROCK, 'bedrock stays');
+  const dirt = count(wd, DIRT);
+  addDirt(wd, 300, 280, 16);
+  assert.ok(count(wd, DIRT) > dirt + 300, 'a pile');
+  assert.equal(cellAt(wd, 300, 290), DIRT);
+  // the dome: glass over the spot, down to the ground on both ends, the tank inside stays free
   const d = flat();
-  addDirt(d, 200, GROUND - 40, 20);
-  assert.equal(d[200], GROUND - 40, 'a full clod in the air: 40 px high pile');
-  const d2 = flat();
-  addDirt(d2, 200, GROUND, 20);
-  assert.equal(d2[200], GROUND - 20, 'half buried: only the upper half piles up');
+  placeDome(d, 320, 299, 80, [[320, 290, 11]]);
+  assert.equal(cellAt(d, 320, 299 - 79), GLASS, 'the top');
+  assert.equal(cellAt(d, 241, 298), GLASS, 'the left end reaches the ground');
+  assert.equal(cellAt(d, 320, 290), AIR, 'the tank inside is not walled in');
+  assert.ok(count(d, GLASS) > 300);
+  // it's ground: a shell from outside stops on it
+  const s = shotFrom({ x: 100, y: 300, rot: 0 }, 50, 60, false);
+  const f = flight(d, d.w, d.h, s.x, s.y, s.vx, s.vy, 0);
+  assert.ok(f.hit && Math.hypot(f.end[0] - 320, f.end[1] - 299) >= 76, 'stopped by the glass');
 });
+
+test('tanks: fluids keep their volume when they flow into a crater or merge', () => {
+  const { world } = buildWorld('island', 'm', 2, 5);
+  const v0 = count(world, FLUID);
+  assert.ok(v0 > 1000);
+  // cut a channel from the sea into the island
+  let x = 0;
+  while (cellAt(world, x, world.h * 0.64 + 2) === FLUID) x++;
+  const sea = world.h * 0.64;
+  for (let i = 0; i < 8; i++) carve(world, x + 10 + i * 14, sea + 12, 14);
+  assert.ok(settleFluids(world), 'the sea flows in');
+  assert.equal(count(world, FLUID), v0, 'the same amount of water');
+  assert.equal(settleFluids(world), false, 'settled');
+  // two pools merge, nothing flows out of the field
+  const wd = flat(200, 120, 60);
+  wd.fluid = 'lava';
+  carve(wd, 50, 70, 20);
+  carve(wd, 150, 90, 20);
+  for (let y = 70; y < 90; y++)
+    for (let x = 40; x < 60; x++) if (!cellAt(wd, x, y)) wd.cells[y * 200 + x] = FLUID;
+  settleFluids(wd);
+  const v = count(wd, FLUID);
+  carve(wd, 100, 72, 8, 6);
+  for (let x = 60; x < 140; x += 6) carve(wd, x, 80, 6);
+  settleFluids(wd);
+  assert.equal(count(wd, FLUID), v, 'merged, same volume');
+});
+
+test('tanks: tanks turn with the ground in 15° steps, roll over spikes and around planets', () => {
+  // a slope with thin spikes on it
+  const wd = emptyWorld(400, 200);
+  for (let x = 0; x < 400; x++)
+    for (let y = 150 - Math.floor(x * 0.4); y < 200; y++) wd.cells[y * 400 + x] = DIRT;
+  for (const sx of [100, 140, 180])
+    for (let y = 0; y < 6; y++)
+      for (let k = 0; k < 2; k++)
+        wd.cells[(150 - Math.floor(sx * 0.4) - 1 - y) * 400 + sx + k] = DIRT;
+  let p = settleTank(wd, { x: 40, y: 100, rot: 0 });
+  const rots = new Set<number>();
+  for (let i = 0; i < 100; i++) {
+    const d = driveTank(wd, p, 1, 3);
+    p = { ...d, dead: null };
+    rots.add(d.rot);
+    if (!d.moved) break;
+  }
+  assert.ok(p.x > 300, `up the hill, over the spikes (${p.x})`);
+  for (const r of rots) assert.equal(Math.abs(r % ROT_STEP), 0);
+  assert.ok(rots.has(-15) || rots.has(-30), 'leaning back uphill');
+  // too steep: a wall stops it
+  const wall = flat(200, 120, 100);
+  for (let y = 40; y < 100; y++) for (let x = 120; x < 140; x++) wall.cells[y * 200 + x] = DIRT;
+  const w0 = settleTank(wall, { x: 60, y: 90, rot: 0 });
+  const w1 = driveTank(wall, w0, 1, 200);
+  assert.ok(w1.x < 120, 'stopped at the wall');
+  // a planet: all the way around
+  const sp = emptyWorld(400, 300, 'space');
+  sp.planets = [{ x: 200, y: 150, r: 50 }];
+  for (let y = 0; y < 300; y++)
+    for (let x = 0; x < 400; x++)
+      if (Math.hypot(x + 0.5 - 200, y + 0.5 - 150) <= 50) sp.cells[y * 400 + x] = DIRT;
+  let q = settleTank(sp, { x: 200, y: 90, rot: 0 });
+  const seen = new Set<number>();
+  let total = 0;
+  for (let i = 0; i < 200; i++) {
+    const d = driveTank(sp, q, 1, 3);
+    total += d.moved;
+    q = { ...d, dead: null };
+    seen.add(d.rot);
+  }
+  assert.ok(total > 2 * Math.PI * 50, `around the planet (${total})`);
+  assert.ok(seen.size >= 20, 'every way up');
+});
+
+test('tanks: a tank in the water sinks, without bedrock it falls out of the field', () => {
+  const wd = flat(200, 120, 80);
+  wd.fluid = 'water';
+  carve(wd, 100, 100, 30);
+  for (let y = 95; y < 120; y++)
+    for (let x = 0; x < 200; x++) if (!cellAt(wd, x, y)) wd.cells[y * 200 + x] = FLUID;
+  settleFluids(wd);
+  assert.equal(settleTank(wd, { x: 100, y: 40, rot: 0 }).dead, 'sink');
+  const open = emptyWorld(200, 120);
+  for (let y = 80; y < 120; y++) for (let x = 0; x < 80; x++) open.cells[y * 200 + x] = DIRT;
+  assert.equal(settleTank(open, { x: 150, y: 40, rot: 0 }).dead, 'fall');
+  assert.equal(settleTank(open, { x: 40, y: 40, rot: 0 }).dead, null);
+});
+
+// ------------------------------------------------------------------ shots
 
 test('tanks: a shell flies a parabola; wind pushes it', () => {
-  const v = MAX_SPEED * 0.7;
-  const { pts, hit } = trajectory(20, 200, 45, 70, 0, null);
-  assert.equal(hit, false);
-  // without ground it falls off the bottom; at the height of the muzzle it has flown about v²/g
-  const range = (v * v) / GRAVITY;
-  const back = pts.find((p, i) => i > 3 && p[1] >= pts[0][1]);
-  assert.ok(back && Math.abs(back[0] - pts[0][0] - range) < 15, `range ${back?.[0]} ≈ ${range}`);
-  const surf = flat();
-  const calm = trajectory(100, GROUND, 45, 60, 0, surf).end[0];
-  const tail = trajectory(100, GROUND, 45, 60, 8, surf).end[0];
-  const head = trajectory(100, GROUND, 45, 60, -8, surf).end[0];
-  assert.ok(tail > calm + 20 && head < calm - 20, `wind: ${head} < ${calm} < ${tail}`);
+  const s = shotFrom({ x: 100, y: GROUND, rot: 0 }, 45, 60, false);
+  const calm = flight(null, 640, 360, s.x, s.y, s.vx, s.vy, 0);
+  const windy = flight(null, 640, 360, s.x, s.y, s.vx, s.vy, 8);
+  const top = Math.min(...calm.pts.map(([, y]) => y));
+  const expected = s.y - (s.vy * s.vy) / (2 * GRAVITY);
+  assert.ok(Math.abs(top - expected) < 4, `apex ${top} ≈ ${expected}`);
+  assert.ok(windy.pts.at(-1)![0] > calm.pts.at(-1)![0] + 20, 'blown along');
 });
 
-// ------------------------------------------------------------------ the volley
-
-test('tanks: a direct hit hurts, a kill is credited, the shooter is safe at the muzzle', () => {
-  const surf = flat();
-  const a = tank('a', 100, surf),
-    b = tank('b', 400, surf, { hp: 30 });
-  const aim = aimAt(surf, a, b);
-  const { volley, booms } = simulate(surf, [a, b], [], 0, [{ pid: 'a', w: 'shell', ...aim }]);
-  assert.equal(volley.shots.length, 1);
-  assert.ok(volley.dur > 500, `it flew (${volley.dur} ms)`);
-  assert.equal(b.alive, false, 'b is destroyed');
-  assert.equal(b.hp, 0);
-  assert.equal(a.hp, MAX_HP, 'a untouched');
-  const die = volley.events.find((e) => e.e === 'die');
-  assert.ok(die && die.e === 'die' && die.pid === 'b' && die.by === 'a');
+test('tanks: a direct hit hurts, a kill is credited; shots fly at once', () => {
+  const wd = flat();
+  const a = tank(wd, 'a', 100),
+    b = tank(wd, 'b', 400, { hp: 20 });
+  const { volley, booms } = simulate(wd, [a, b], [], 0, [fire('a', 'shell', aimAt(wd, a, b))]);
+  assert.ok(volley.events.some((e) => e.e === 'hit' && e.pid === 'b'));
+  assert.ok(volley.events.some((e) => e.e === 'die' && e.pid === 'b' && e.by === 'a'));
+  assert.equal(b.alive, false);
   assert.deepEqual(booms[0].kills, ['b']);
-  // the ground has a crater where it landed – and b's wreck… b is gone, a still stands on flat ground
-  assert.equal(a.y, GROUND);
-  // straight up: the shell comes back down on the own tank (it can hit itself, just not when leaving the barrel)
-  const s2 = flat();
-  const c = tank('c', 300, s2);
-  const r2 = simulate(s2, [c], [], 0, [{ pid: 'c', w: 'shell', angle: 90, power: 40 }]);
-  const hit = r2.volley.events.find((e) => e.e === 'hit');
-  assert.ok(hit && hit.e === 'hit' && hit.pid === 'c' && hit.by === 'c', 'own goal');
+  assert.equal(a.hp, MAX_HP, 'the shooter is safe');
+  // both at once
+  const w2 = flat();
+  const c = tank(w2, 'c', 100),
+    d = tank(w2, 'd', 500);
+  const r = simulate(w2, [c, d], [], 0, [
+    fire('c', 'shell', aimAt(w2, c, d)),
+    fire('d', 'shell', aimAt(w2, d, c)),
+  ]);
+  assert.equal(r.volley.shots.length, 2);
+  assert.ok(c.hp < MAX_HP && d.hp < MAX_HP, 'both hit');
 });
 
-test('tanks: all shots fly at once and explode in the order they land', () => {
-  const surf = flat();
-  const a = tank('a', 100, surf),
-    b = tank('b', 540, surf),
-    c = tank('c', 320, surf);
-  const { volley } = simulate(surf, [a, b, c], [], 0, [
-    { pid: 'a', w: 'shell', angle: 60, power: 30 },
-    { pid: 'b', w: 'shell', angle: 120, power: 70 },
-  ]);
-  assert.equal(volley.shots.length, 2);
-  assert.ok(
-    volley.shots.every((s) => s.t0 === 0),
-    'same start',
-  );
-  const booms = volley.events.filter((e) => e.e === 'boom');
-  assert.equal(booms.length, 2);
-  assert.equal(booms[0].e === 'boom' && booms[0].pid, 'a', 'the short shot lands first');
-  for (let i = 1; i < volley.events.length; i++)
-    assert.ok(volley.events[i].t >= volley.events[i - 1].t, 'events in time order');
+test('tanks: every weapon does its thing', () => {
+  const run = (w: WeaponId, extra: Partial<Fire> = {}) => {
+    const wd = flat();
+    const a = tank(wd, 'a', 100),
+      b = tank(wd, 'b', 400);
+    const r = simulate(wd, [a, b], [], 0, [
+      fire('a', w, { tx: 400, ty: GROUND - 1, dir: 1, ...extra }),
+    ]);
+    return { wd, a, b, r, ev: r.volley.events.map((e) => e.e) };
+  };
+  const shell = run('shell');
+  assert.ok(shell.b.hp < MAX_HP, 'shell');
+  assert.equal(run('triple').r.volley.shots.length, 3);
+  const cl = run('cluster');
+  assert.ok(cl.ev.includes('split') && cl.r.volley.shots.length === 6, 'cluster');
+  assert.ok(run('bouncer').b.hp < MAX_HP, 'bouncer');
+  assert.ok(run('roller').b.hp < MAX_HP, 'roller');
+  const dirt = run('dirt');
+  assert.ok(count(dirt.wd, DIRT) > count(flat(), DIRT), 'dirt builds');
+  // the hook pulls me over to the other side
+  const hook = run('hook');
+  assert.ok(hook.ev.includes('pull'));
+  assert.ok(hook.a.x > 300, `pulled to ${hook.a.x}`);
+  // teleport: to the mark, no shot
+  const tele = run('teleport');
+  assert.ok(tele.ev.includes('tele'));
+  assert.ok(Math.abs(tele.a.x - 400) < 20);
+  assert.equal(tele.r.volley.shots.length, 0);
+  // from above
+  for (const w of ['airstrike', 'fatman', 'sunEye'] as const) {
+    const s = run(w);
+    assert.ok(s.b.hp < MAX_HP, `${w} hits the tank on the mark`);
+    assert.equal(s.a.hp, MAX_HP, `${w} spares me`);
+  }
+  assert.ok(run('fatman').b.hp < run('airstrike').b.hp, 'Fat Man is the bigger one');
+  assert.ok(run('airstrike').ev.includes('plane'));
+  assert.ok(run('sunEye').ev.includes('beam'));
+  // the bunker buster digs a tall crater
+  const bunker = run('airstrike', { tx: 250 });
+  let depth = 0;
+  while (cellAt(bunker.wd, 250, GROUND + depth) === AIR) depth++;
+  assert.ok(depth > WEAPON.bunker.r, `deeper than wide (${depth})`);
+  // the dome lands and becomes glass
+  const dome = run('dome', { tx: 320 });
+  assert.ok(dome.ev.includes('domeLand'));
+  assert.ok(count(dome.wd, GLASS) > 300);
+  for (const w of WEAPONS) assert.ok(WEAPON[w], w);
 });
 
-test('tanks: triple, cluster, bouncer, roller, dirt and the big bang', () => {
-  const surf = flat();
-  const t = tank('a', 100, surf);
-  // triple: three shells, three craters
-  let r = simulate(flat(), [tank('a', 100, flat())], [], 0, [
-    { pid: 'a', w: 'triple', angle: 50, power: 60 },
-  ]);
-  assert.equal(r.volley.shots.length, 3);
-  assert.equal(r.volley.events.filter((e) => e.e === 'boom').length, 3);
-  // cluster: splits at the top into 5 bomblets
-  r = simulate(flat(), [tank('a', 100, flat())], [], 0, [
-    { pid: 'a', w: 'cluster', angle: 60, power: 70 },
-  ]);
-  assert.equal(r.volley.events.filter((e) => e.e === 'split').length, 1);
-  assert.equal(r.volley.shots.filter((s) => s.w === 'bomblet').length, 5);
-  assert.equal(r.volley.events.filter((e) => e.e === 'boom').length, 5);
-  const split = r.volley.events.find((e) => e.e === 'split')!;
-  assert.ok(
-    r.volley.shots.filter((s) => s.w === 'bomblet').every((s) => s.t0 === split.t),
-    'the bomblets start at the split',
-  );
-  // bouncer: three bounces, then the bang
-  r = simulate(flat(), [tank('a', 100, flat())], [], 0, [
-    { pid: 'a', w: 'bouncer', angle: 45, power: 55 },
-  ]);
-  assert.equal(r.volley.events.filter((e) => e.e === 'bounce').length, 3);
-  assert.equal(r.volley.events.filter((e) => e.e === 'boom').length, 1);
-  // roller: lands on a slope and rolls down it before it goes off
-  const slope = new Int16Array(W);
-  for (let x = 0; x < W; x++) slope[x] = 150 + Math.round(x * 0.3);
-  const rt = tank('a', 40, slope);
-  r = simulate(slope, [rt], [], 0, [{ pid: 'a', w: 'roller', angle: 45, power: 45 }]);
-  const landed = trajectory(
-    rt.x,
-    rt.y,
-    45,
-    45,
-    0,
-    buildTerrain(1)
-      .fill(0)
-      .map((_, x) => 150 + Math.round(x * 0.3)),
-  ).end[0];
-  const boom = r.volley.events.find((e) => e.e === 'boom')!;
-  assert.ok(
-    boom.e === 'boom' && boom.x > landed + 50,
-    `rolled on (${landed} → ${boom.e === 'boom' && boom.x})`,
-  );
-  // dirt: a hill, no damage
-  const ds = flat();
-  const da = tank('a', 100, ds),
-    db = tank('b', 400, ds);
-  const aim = aimAt(ds, da, db);
-  r = simulate(ds, [da, db], [], 0, [{ pid: 'a', w: 'dirt', ...aim }]);
-  assert.equal(db.hp, MAX_HP, 'dirt does no damage');
-  assert.ok(db.y < GROUND, `b stands on the new hill (${db.y})`);
-  // the big bang is bigger than a shell
-  assert.ok(WEAPON.nuke.r > WEAPON.shell.r * 2 && WEAPON.nuke.dmg > WEAPON.shell.dmg);
-  assert.ok(t.ammo.nuke === 1 && t.ammo.shell === -1);
+test('tanks: the bombs land on the mark (no wind), from either side; the laser stops at the ground', () => {
+  for (const dir of [1, -1])
+    for (const tx of [60, 250, 600]) {
+      const wd = flat();
+      const a = tank(wd, 'a', 400);
+      const r = simulate(wd, [a], [], 0, [fire('a', 'fatman', { tx, ty: GROUND - 1, dir })]);
+      const boom = r.volley.events.find((e) => e.e === 'boom');
+      assert.ok(boom && boom.e === 'boom');
+      assert.ok(Math.abs(boom.x - tx) < 2.5, `dir ${dir} mark ${tx}: ${boom.x}`);
+      const run = bomberRun(tx, GROUND - 1, dir, wd.w);
+      assert.ok(run.drop > 0 && run.dur > run.drop);
+    }
+  // a roof over the tank: the laser burns the roof, not the tank
+  const wd = flat();
+  const a = tank(wd, 'a', 100),
+    b = tank(wd, 'b', 400);
+  for (let y = 240; y < 250; y++) for (let x = 380; x < 420; x++) wd.cells[y * wd.w + x] = ROCK;
+  simulate(wd, [a, b], [], 0, [fire('a', 'sunEye', { tx: 400, ty: GROUND - 1 })]);
+  assert.equal(b.hp, MAX_HP, 'not through the ground');
 });
 
-test('tanks: tanks slide into craters; an explosion opens a crate for the shooter', () => {
-  const surf = flat();
-  const a = tank('a', 100, surf),
-    b = tank('b', 400, surf, { hp: 100 });
-  // the big bang next to b (its crater reaches under all of b's tracks): b sinks into it
-  const { volley } = simulate(surf, [a, b], [], 0, [
-    { pid: 'a', w: 'nuke', ...aimAt(surf, a, { ...b, x: b.x + 30 } as SimTank) },
-  ]);
-  assert.ok(
-    volley.events.some((e) => e.e === 'hit' && e.pid === 'b'),
-    'b got hurt',
-  );
-  assert.ok(b.y > GROUND, `b slid down (${b.y})`);
-  // a crate: the shooter gets the gift
-  const s2 = flat();
-  const c = tank('c', 100, s2, { ammo: startAmmo([]) });
-  const crates: SimCrate[] = [{ id: 7, x: 400, y: GROUND }];
-  const aim = aimAt(s2, c, tank('x', 400, s2));
-  const r = simulate(s2, [c], crates, 0, [{ pid: 'c', w: 'shell', ...aim }], {
-    gift: () => 'nuke',
+test('tanks: blown into the lava, the tank sinks and the shooter gets the kill', () => {
+  // a dirt bridge over a lava lake
+  const wd = flat(400, 200, 150);
+  wd.fluid = 'lava';
+  for (let y = 150; y < 192; y++)
+    for (let x = 120; x < 400; x++) wd.cells[y * 400 + x] = y >= 170 ? FLUID : AIR;
+  for (let y = 120; y < 128; y++) for (let x = 120; x < 400; x++) wd.cells[y * 400 + x] = DIRT;
+  settleFluids(wd);
+  const a = tank(wd, 'a', 60),
+    b = tank(wd, 'b', 260, { hp: 500 });
+  assert.ok(b.y < 125, 'on the bridge');
+  const r = simulate(wd, [a, b], [], 0, [fire('a', 'fatman', { tx: 260, ty: b.y, dir: 1 })], {
+    maxHp: 500,
   });
-  assert.equal(crates.length, 0, 'picked up');
-  const ev = r.volley.events.find((e) => e.e === 'crate');
-  assert.ok(ev && ev.e === 'crate' && ev.pid === 'c' && ev.gift === 'nuke');
-  assert.equal(c.ammo.nuke, 1);
+  assert.equal(b.alive, false);
+  assert.ok(r.volley.events.some((e) => e.e === 'die' && e.pid === 'b' && e.how === 'sink'));
+  assert.equal(r.lost.get('b'), 'a', 'the kill counts for the bomber');
+});
+
+test('tanks: crates hold what is enabled', () => {
+  const r = (() => {
+    let s = 1;
+    return () => (s = (s * 16807) % 2147483647) / 2147483647;
+  })();
+  const seen = new Set<string>();
+  for (let i = 0; i < 400; i++) seen.add(crateGift(['triple', 'fatman'], r));
+  assert.deepEqual([...seen].sort(), ['fatman', 'repair', 'triple']);
 });
 
 test('tanks: the bot aims well with and without wind and never at a teammate', () => {
   for (const wind of [0, 6, -6]) {
-    const surf = buildTerrain(3);
-    const xs = placeTanks(surf, 2, 3);
-    const a = tank('a', xs[0], surf),
-      b = tank('b', xs[1], surf);
-    const { volley } = simulate(surf, [a, b], [], wind, [
-      { pid: 'a', w: 'shell', ...aimAt(surf, a, b, wind) },
+    const { world, spawns } = buildWorld('meadow', 's', 2, 3);
+    const a = tank(world, 'a', spawns[0].x),
+      b = tank(world, 'b', spawns[1].x);
+    const { volley } = simulate(world, [a, b], [], wind, [
+      fire('a', 'shell', aimAt(world, a, b, wind)),
     ]);
     assert.ok(
       volley.events.some((e) => e.e === 'hit' && e.pid === 'b'),
       `wind ${wind}: hit`,
     );
   }
-  const surf = flat();
-  const info = (pid: string, x: number, team: number | null): TankInfo => ({
-    pid,
-    x,
-    y: GROUND,
-    hp: 100,
-    alive: true,
-    angle: 45,
-    power: 50,
-    weapon: 'shell',
-    ready: false,
-    team,
-  });
+  const wd = flat();
+  const t = (pid: string, x: number, team: number) => info(tank(wd, pid, x, { team }));
   const r = botAim({
     me: 'a',
-    surf,
-    tanks: [info('a', 100, 1), info('b', 160, 1), info('c', 500, 2)],
+    world: wd,
+    tanks: [t('a', 100, 1), t('b', 160, 1), t('c', 500, 2)],
     wind: 0,
     ammo: { shell: -1 } as Record<WeaponId, number>,
     error: 0,
@@ -317,7 +416,7 @@ const SETTINGS = {
   maxTurns: 3,
   wind: 'off',
   weapons: ['triple'],
-  crates: false,
+  drops: 'none',
 };
 
 describe('tanks over the network', () => {
@@ -338,26 +437,29 @@ describe('tanks over the network', () => {
     assert.equal(play.phase, 'aim');
     assert.equal(play.turn, 1);
     assert.equal(play.tanks.length, 2);
-    assert.equal(decodeSurf(play.surf).length, W);
+    assert.equal(
+      decodeCells(play.world.cells, play.world.w, play.world.h).length,
+      play.world.w * play.world.h,
+    );
+    assert.equal(play.maxHp, 100);
     const [ada, bo] = phones;
     const pv = await ada.ws.game('play');
     assert.equal(pv.me, ada.pid);
     assert.equal(pv.ammo.triple, 2);
-    assert.equal(pv.ammo.nuke, 0, 'not enabled');
+    assert.equal(pv.ammo.fatman, 0, 'not enabled');
     // nonsense is ignored
     ada.ws.send({ t: 'game', a: 'aim', angle: 'x', power: null });
-    ada.ws.send({ t: 'game', a: 'weapon', w: 'nuke' });
+    ada.ws.send({ t: 'game', a: 'weapon', w: 'fatman' });
+    ada.ws.send({ t: 'game', a: 'target', x: 'x', y: null, dir: 7 });
     // aim and drive: the TV sees the barrel and the tank move
     const me = play.tanks.findIndex((t: Msg) => t.pid === ada.pid);
     const x0 = play.tanks[me].x;
-    // downhill (random ground could be too steep the other way)
-    const surf = decodeSurf(play.surf);
-    const dir =
-      surf[Math.min(W - 1, Math.round(x0) + 12)] >= surf[Math.max(0, Math.round(x0) - 12)] ? 1 : -1;
+    // towards the middle (there is room)
+    const dir = x0 < play.world.w / 2 ? 1 : -1;
     ada.ws.send({ t: 'game', a: 'aim', angle: 77, power: 64 });
     ada.ws.send({ t: 'game', a: 'drive', dir });
     const moved = await host.event(
-      (e: Msg) => e.e === 'aim' && e.t[me][1] === 77 && Math.abs(e.t[me][0] / 10 - x0) >= 5,
+      (e: Msg) => e.e === 'aim' && e.t[me][3] === 77 && Math.abs(e.t[me][0] / 10 - x0) >= 5,
       5000,
       'aim + drive on the TV',
     );
@@ -452,7 +554,14 @@ describe('tanks over the network', () => {
     host.send({
       t: 'start',
       gameId: 'tanks',
-      settings: { ...SETTINGS, maxTurns: 4, wind: 'normal', weapons: [...SPECIALS], crates: true },
+      settings: {
+        ...SETTINGS,
+        maxTurns: 4,
+        wind: 'normal',
+        weapons: [...SPECIALS],
+        drops: 'lots',
+        map: 'random',
+      },
     });
     await host.game('intro');
     host.send({ t: 'next' });

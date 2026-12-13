@@ -1,16 +1,16 @@
 /** Sample TV and phone screens for /preview.html?game=tanks (see client/js/preview/fixture.ts). */
 import type { Fixtures, PhoneFixtures, PreviewCtx } from '/js/preview/fixture.js';
 import {
-  buildTerrain,
-  decodeSurf,
-  encodeSurf,
-  placeTanks,
-  tankY,
-  trajectory,
+  bomberRun,
+  buildWorld,
+  flight,
+  fromView,
+  shotFrom,
+  toView,
   FRAME_MS,
-  SPECIALS,
-  W,
+  START_WEAPONS,
   WEAPONS,
+  type Size,
   type TankInfo,
   type TanksPlayerView,
   type TanksHostView,
@@ -23,17 +23,24 @@ import {
 
 type Play = Extract<TanksHostView, { screen: 'play' }>;
 
+const sizeFor = (n: number): Size => (n <= 3 ? 's' : n <= 5 ? 'm' : n <= 7 ? 'l' : 'xl');
+
 /** A battlefield from a fixed seed with everybody on it; a few tanks hurt, one destroyed. */
-function field(ctx: PreviewCtx, seed: number, { hurt = true, dead = 1 } = {}) {
-  const surf = buildTerrain(seed);
-  const xs = placeTanks(surf, ctx.players.length, seed);
+function field(ctx: PreviewCtx, theme: Theme, seed: number, { hurt = true, dead = 1 } = {}) {
+  const { world, spawns } = buildWorld(
+    theme,
+    sizeFor(ctx.players.length),
+    ctx.players.length,
+    seed,
+  );
   const tanks: TankInfo[] = ctx.players.map((p, i) => ({
     pid: p.id,
-    x: xs[i],
-    y: tankY(surf, xs[i]),
+    x: spawns[i].x,
+    y: spawns[i].y,
+    rot: spawns[i].rot,
     hp: hurt ? [100, 72, 40, 18, 100, 55, 90, 10][i % 8] : 100,
     alive: true,
-    angle: xs[i] < W / 2 ? 50 + i * 3 : 130 - i * 3,
+    angle: spawns[i].x < world.w / 2 ? 50 + i * 3 : 130 - i * 3,
     power: 60,
     weapon: 'shell',
     ready: i % 3 === 0,
@@ -44,7 +51,7 @@ function field(ctx: PreviewCtx, seed: number, { hurt = true, dead = 1 } = {}) {
     t.alive = false;
     t.hp = 0;
   }
-  return { surf, tanks };
+  return { world, tanks };
 }
 
 function play(
@@ -54,8 +61,23 @@ function play(
   v: Partial<Play> = {},
   opts: { hurt?: boolean; dead?: number } = {},
 ): Play {
-  const { surf, tanks } = field(ctx, seed, opts);
+  const { world, tanks } = field(ctx, theme, seed, opts);
   const scores = Object.fromEntries(ctx.players.map((p, i) => [p.id, (i * 37) % 160]));
+  // a crate in the middle (where there is ground)
+  let cx = Math.round(world.w * 0.5) + 7;
+  let cy = -1;
+  for (let k = 0; k < 120 && cy < 0; k++) {
+    const x = cx + (k % 2 ? k : -k);
+    for (let y = 0; y < world.h; y++) {
+      const c = world.cells[y * world.w + x];
+      if (c === 5) break;
+      if (c) {
+        cx = x;
+        cy = y;
+        break;
+      }
+    }
+  }
   return {
     screen: 'play',
     key: 'r2',
@@ -67,10 +89,10 @@ function play(
     endsAt: ctx.now + 18_000,
     active: null,
     wind: -6,
-    theme,
-    surf: encodeSurf(surf),
+    world: toView(world),
+    maxHp: 100,
     tanks,
-    crates: [{ id: 1, x: Math.round(W * 0.5) + 7, y: surf[Math.round(W * 0.5) + 7] }],
+    crates: cy >= 0 ? [{ id: 1, x: cx, y: cy }] : [],
     volley: null,
     fireAt: 0,
     winners: [],
@@ -82,7 +104,8 @@ function play(
 
 /** Every living tank shoots at its neighbour; the volley started 0.9 s ago (shells in the air). */
 function volley(p: Play): Volley {
-  const surf = decodeSurf(p.surf);
+  const world = fromView(p.world);
+  const radial = world.planets.length > 0;
   const shots: Volley['shots'] = [];
   const events: VolleyEvent[] = [];
   const alive = p.tanks.filter((t) => t.alive);
@@ -91,8 +114,11 @@ function volley(p: Play): Volley {
     if (!target || target === t) return;
     const right = target.x > t.x;
     const angle = right ? 55 : 125;
-    const w: WeaponId = (['shell', 'triple', 'shell', 'bouncer', 'shell', 'nuke'] as const)[i % 6];
-    const tr = trajectory(t.x, t.y, angle, 45 + ((i * 13) % 40), p.wind, surf);
+    const w: WeaponId = (['shell', 'triple', 'shell', 'bouncer', 'shell', 'roller'] as const)[
+      i % 6
+    ];
+    const s = shotFrom(t, angle, 45 + ((i * 13) % 40), radial);
+    const tr = flight(world, world.w, world.h, s.x, s.y, s.vx, s.vy, p.wind);
     const pts = tr.pts.flatMap(([x, y]) => [Math.round(x * 10), Math.round(y * 10)]);
     shots.push({ id: i + 1, pid: t.pid, w, t0: 0, pts });
     if (tr.hit)
@@ -111,6 +137,36 @@ function volley(p: Play): Volley {
   return { id: 1, dur: Math.max(0, ...events.map((e) => e.t)) + 200, shots, events };
 }
 
+/** The strikes from above: a bomber over the field, the laser closing in, the dome floating down. */
+function strikes(p: Play): Volley {
+  const world = fromView(p.world);
+  const [a, b, c] = p.tanks;
+  const run = bomberRun(b.x, b.y, 1, world.w);
+  const events: VolleyEvent[] = [
+    {
+      t: 0,
+      e: 'plane',
+      pid: a.pid,
+      kind: 'fatman',
+      x0: Math.round(run.x0),
+      x1: Math.round(run.x1),
+      drop: Math.round(run.drop),
+      dur: Math.round(run.dur),
+    },
+    { t: 1200, e: 'beam', pid: b.pid, x: Math.round(c.x), y: Math.round(c.y - 10) },
+    {
+      t: 0,
+      e: 'dome',
+      pid: c.pid,
+      x0: Math.round(a.x) + 30,
+      x: Math.round(a.x) + 20,
+      y: Math.round(a.y),
+      r: Math.round(world.w / 4),
+    },
+  ];
+  return { id: 2, dur: 6000, shots: [], events };
+}
+
 export const fixtures: Fixtures<TanksTypes> = {
   intro: {
     title: 'Intro (all weapons, crates)',
@@ -122,11 +178,12 @@ export const fixtures: Fixtures<TanksTypes> = {
       key: 'intro',
       endsAt: ctx.now + 14_000,
       rounds: 3,
-      weapons: [...SPECIALS],
+      weapons: [...START_WEAPONS],
       crates: true,
       teams: false,
       wind: 'normal',
       mode: 'together',
+      map: 'random',
     }),
   },
   introTurns: {
@@ -144,6 +201,7 @@ export const fixtures: Fixtures<TanksTypes> = {
       teams: false,
       wind: 'storm',
       mode: 'turns',
+      map: 'space',
     }),
   },
   aim: {
@@ -155,7 +213,16 @@ export const fixtures: Fixtures<TanksTypes> = {
     events: (ctx) => {
       const p = play(ctx, 'meadow', 4, {}, { dead: 0 });
       return [
-        { e: 'aim', t: p.tanks.map((t, i) => [Math.round(t.x * 10), t.angle, i % 2 ? 1 : 2]) },
+        {
+          e: 'aim',
+          t: p.tanks.map((t, i) => [
+            Math.round(t.x * 10),
+            Math.round(t.y * 10),
+            t.rot,
+            t.angle,
+            i % 2 ? 1 : 2,
+          ]),
+        },
       ];
     },
     emotes: (ctx) => [
@@ -187,6 +254,51 @@ export const fixtures: Fixtures<TanksTypes> = {
     view: (ctx) => {
       const p = play(ctx, 'desert', 6, { phase: 'fire' });
       return { ...p, volley: volley(p), fireAt: ctx.now - 900 };
+    },
+  },
+  lava: {
+    title: 'Lava (6 tanks)',
+    players: 6,
+    min: 2,
+    max: 8,
+    view: (ctx) => play(ctx, 'lava', 21),
+  },
+  island: {
+    title: 'Island in the sea (4 tanks)',
+    players: 4,
+    min: 2,
+    max: 8,
+    view: (ctx) => play(ctx, 'island', 7, {}, { dead: 0 }),
+  },
+  warzone: {
+    title: 'Warzone: towers, hangars, bunkers, wrecks',
+    players: 5,
+    min: 2,
+    max: 8,
+    view: (ctx) => play(ctx, 'warzone', 33),
+  },
+  space: {
+    title: 'Space: everybody on a planet',
+    players: 5,
+    min: 2,
+    max: 8,
+    view: (ctx) => play(ctx, 'space', 12, { wind: 0 }, { dead: 0 }),
+  },
+  city: {
+    title: 'City: on the roofs',
+    players: 6,
+    min: 2,
+    max: 8,
+    view: (ctx) => play(ctx, 'city', 5, {}, { dead: 0 }),
+  },
+  strikes: {
+    title: 'Strikes from above: bomber, Sonnenauge, glass dome',
+    players: 4,
+    min: 3,
+    max: 8,
+    view: (ctx) => {
+      const p = play(ctx, 'meadow', 4, { phase: 'fire', wind: 2 }, { dead: 0 });
+      return { ...p, volley: strikes(p), fireAt: ctx.now - 1100 };
     },
   },
   snow: {
@@ -265,11 +377,16 @@ export const fixtures: Fixtures<TanksTypes> = {
 type Pad = Extract<TanksPlayerView, { screen: 'play' }>;
 
 /** My pad (I am player 0) on the 4-tank meadow. */
-function pad(ctx: PreviewCtx, v: Partial<Play> = {}, me: Partial<TankInfo> = {}): Pad {
-  const p = play(ctx, 'meadow', 4, v, { dead: 0 });
+function pad(
+  ctx: PreviewCtx,
+  v: Partial<Play> = {},
+  me: Partial<TankInfo> = {},
+  theme: Theme = 'meadow',
+): Pad {
+  const p = play(ctx, theme, theme === 'meadow' ? 4 : 12, v, { dead: 0 });
   p.tanks[0] = { ...p.tanks[0], ready: false, weapon: 'triple', angle: 55, power: 72, ...me };
   const ammo = Object.fromEntries(WEAPONS.map((w) => [w, 0])) as Pad['ammo'];
-  Object.assign(ammo, { shell: -1, triple: 2, bouncer: 1, nuke: 1 });
+  Object.assign(ammo, { shell: -1, triple: 2, bouncer: 1, airstrike: 1, teleport: 1, fatman: 1 });
   return {
     screen: 'play',
     key: p.key,
@@ -282,8 +399,8 @@ function pad(ctx: PreviewCtx, v: Partial<Play> = {}, me: Partial<TankInfo> = {})
     endsAt: p.endsAt,
     active: p.active,
     wind: p.wind,
-    theme: p.theme,
-    surf: p.surf,
+    world: p.world,
+    maxHp: p.maxHp,
     tanks: p.tanks,
     crates: p.crates,
     ammo,
@@ -311,6 +428,14 @@ export const phone: PhoneFixtures<TanksTypes> = {
     view: () => ({ screen: 'intro', key: 'intro', mode: 'turns' }),
   },
   aim: { title: 'Aiming (triple shot)', view: (ctx) => pad(ctx) },
+  strike: {
+    title: 'Air strike: mark the spot, the bomber comes from the left',
+    view: (ctx) => pad(ctx, {}, { weapon: 'airstrike' }),
+  },
+  space: {
+    title: 'Space: on a planet',
+    view: (ctx) => pad(ctx, { wind: 0 }, {}, 'space'),
+  },
   locked: { title: 'Fired, waiting for the others', view: (ctx) => pad(ctx, {}, { ready: true }) },
   myTurn: {
     title: 'One after another: my shot',
@@ -323,7 +448,7 @@ export const phone: PhoneFixtures<TanksTypes> = {
   fire: {
     title: 'The volley flies: my shot hit',
     view: (ctx) => pad(ctx, { phase: 'fire' }),
-    events: (ctx) => [result({ dealt: 38, kills: [ctx.players[2].id], gifts: ['nuke'] })],
+    events: (ctx) => [result({ dealt: 38, kills: [ctx.players[2].id], gifts: ['fatman'] })],
   },
   hit: {
     title: 'Hit and destroyed',

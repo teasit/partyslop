@@ -105,7 +105,10 @@ export class Sky2D {
       drift: 3,
       snap: 1,
       seed: 7,
-      ...opts,
+      // options left undefined keep their default
+      ...(Object.fromEntries(
+        Object.entries(opts).filter(([, v]) => v !== undefined),
+      ) as SkyOptions),
       bodyAt: opts.bodyAt ?? [opts.w * 0.86, opts.h * 0.14],
     };
     this.r = rng(this.o.seed);
