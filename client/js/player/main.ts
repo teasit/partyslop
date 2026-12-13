@@ -515,7 +515,9 @@ function showCodeEntry(error: string | null = null, prefill = '') {
       h('button.btn.block.ghost', { onclick: () => showLanding() }, t('common.back')),
     ),
   );
-  setTimeout(() => input.focus(), 100);
+  // on a touch screen focusing would pop up the keyboard and hide the QR scan button: the player
+  // picks typing or scanning themselves. With a mouse and keyboard the code can be typed right away.
+  if (!matchMedia('(pointer: coarse)').matches) setTimeout(() => input.focus(), 100);
 }
 
 // ================================================================= demo mode
