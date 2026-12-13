@@ -431,3 +431,44 @@ test(
     }
   },
 );
+
+test('admin status: only lobbies with a connected phone are busy (for update scripts)', async () => {
+  // own server: the other tests leave lobbies open
+  const s = await startServer();
+  try {
+    const status = async () => (await adminReq(s, 'GET', '/api/admin/status')).json;
+    assert.deepEqual(await status(), { lobbies: 0, busy: 0, players: 0 });
+    // not on the public port
+    assert.notEqual((await req('GET', `${s.P}/api/admin/status`)).status, 200);
+
+    // a TV alone – or with bots – doesn't make a lobby busy
+    const tv = await hostWs(s);
+    const { code } = await tv.wait((m) => m.t === 'room');
+    tv.send({ t: 'addBot' });
+    await tv.wait((m) => m.t === 'room' && m.players.some((p) => p.bot), 3000, 'a bot');
+    assert.deepEqual(await status(), { lobbies: 1, busy: 0, players: 0 });
+
+    // a phone does
+    const a = await player(s, code, 'StatusAnna');
+    const pa = phoneWs(s, a.cookie);
+    await pa.opened;
+    await tv.wait(
+      (m) => m.t === 'room' && m.players.some((p) => p.id === a.prof.id && p.online),
+      3000,
+      'anna online',
+    );
+    assert.deepEqual(await status(), { lobbies: 1, busy: 1, players: 1 });
+
+    // gone again: not busy any more
+    pa.close();
+    await tv.wait(
+      (m) => m.t === 'room' && m.players.some((p) => p.id === a.prof.id && !p.online),
+      3000,
+      'anna offline',
+    );
+    assert.deepEqual(await status(), { lobbies: 1, busy: 0, players: 0 });
+    tv.close();
+  } finally {
+    await s.stop();
+  }
+});
