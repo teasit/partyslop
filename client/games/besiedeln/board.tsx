@@ -99,7 +99,8 @@ const rnd = () => 1 + Math.floor(Math.random() * 6);
 
 /**
  * Two pixel dice and their sum. `rollKey` changes with every roll: then they tumble for `ms`
- * before they show `dice` (a 7 in red).
+ * before they show `dice` (a 7 in red) – the `dice` of when they land: the roll event comes
+ * before the table with the new numbers, so the ones of when the tumble starts are the last roll's.
  */
 export function Dice({
   dice,
@@ -115,6 +116,8 @@ export function Dice({
   const [face, setFace] = useState<[number, number] | null>(dice);
   const [rolling, setRolling] = useState(false);
   const first = useRef(true);
+  const latest = useRef(dice);
+  latest.current = dice;
   useEffect(() => {
     if (first.current || rollKey === null) {
       first.current = false;
@@ -127,7 +130,7 @@ export function Dice({
       if (performance.now() >= until) {
         clearInterval(id);
         setRolling(false);
-        setFace(dice);
+        setFace(latest.current);
         return;
       }
       setFace([rnd(), rnd()]);
