@@ -9,13 +9,18 @@
     "wind": "Wind",
     "weapons": "Spezialwaffen",
     "crates": "Nachschubkisten (abschießen = Extra)",
-    "how": "Jeder Zug: Alle zielen gleichzeitig auf dem Handy – Winkel und Kraft (auf der Karte ziehen oder mit − / +), Waffe wählen, ein Stück fahren, FEUER! Dann fliegen alle Schüsse auf einmal über den Fernseher."
+    "how": "Auf dem Handy: Winkel und Kraft einstellen (am Balken ziehen oder mit den Knöpfen), Waffe wählen, ein Stück fahren, FEUER! Zusammen: Alle zielen gleichzeitig, dann fliegen alle Schüsse auf einmal über den Fernseher. Nacheinander: Einer nach dem anderen zielt und schießt, die anderen schauen zu.",
+    "mode": "Schießen"
   },
   "wind": {
     "off": "Windstill",
     "calm": "Leichte Brise",
     "normal": "Normal",
     "storm": "Sturm"
+  },
+  "mode": {
+    "together": "Zusammen",
+    "turns": "Nacheinander"
   },
   "weapon": {
     "shell": "Granate",
@@ -46,7 +51,10 @@
     "weapons": "Spezialwaffen (einmal oder zweimal pro Runde):",
     "mode": "{rounds} Runden",
     "windOff": "ohne Wind",
-    "storm": "Sturm!"
+    "storm": "Sturm!",
+    "rule1Turns": "Nacheinander: Wer dran ist, zielt auf dem Handy – Winkel, Kraft, Waffe. Die anderen schauen zu.",
+    "rule2Turns": "FEUER! schießt sofort (oder wenn die Zeit um ist). Dann ist der Nächste dran.",
+    "turns": "nacheinander"
   },
   "board": {
     "round": "Runde {n}/{total}",
@@ -62,7 +70,8 @@
     "nobody": "Alle zerstört!",
     "direct": "VOLLTREFFER!",
     "crate": "Nachschub!",
-    "lastTurn": "Letzter Zug!"
+    "lastTurn": "Letzter Zug!",
+    "turnOf": "{name} ist dran!"
   },
   "break": {
     "title": "Runde {n} vorbei",
@@ -80,7 +89,6 @@
     "locked": "Schuss gesperrt – warte auf die anderen …",
     "drive": "Fahren",
     "fuel": "Sprit",
-    "hint": "Auf der Karte ziehen zum Zielen",
     "watchTv": "Schüsse fliegen – schau auf den Fernseher!",
     "destroyed": "Dein Panzer ist zerstört.",
     "destroyedBy": "{name} hat dich erwischt!",
@@ -98,7 +106,9 @@
     "pts": "+{n} Punkte",
     "total": "Gesamt: {n} Punkte (Platz {rank})",
     "end": "Gleich kommt die Siegerehrung!",
-    "stats": "{dmg} Schaden · {kills} Abschüsse"
+    "stats": "{dmg} Schaden · {kills} Abschüsse",
+    "yourTurn": "Du bist dran!",
+    "waitFor": "{name} ist dran …"
   },
   "stats": {
     "played": "Panzerschlacht gespielt",

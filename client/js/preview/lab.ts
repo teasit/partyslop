@@ -7,14 +7,7 @@
 import { h, clear } from '../common/dom.js';
 import { itemCatalog } from '../avatar/core.js';
 import { AvatarSprite, animateSprite } from '../avatar/sprite.js';
-import {
-  BustSprite,
-  HATCH_H,
-  MoodBust,
-  TURN_MOODS,
-  type Facing,
-  type Mood,
-} from '../common/bust.js';
+import { BustSprite, MoodBust, TURN_MOODS, type Facing, type Mood } from '../common/bust.js';
 import { Golfer } from '/games/golf/golfer.js';
 import { CLIPS, GRID_W, type Clip, type Side, type V2 } from '/shared/avatar/rig.js';
 import { SLOTS, VIEWS, type Slot } from '/shared/items.js';
@@ -74,12 +67,12 @@ export async function lab(root: HTMLElement) {
     ),
   );
 
-  // canvas busts for game loops (BustSprite): every facing, cut at the hatch (tanks); a canvas
+  // canvas busts for game loops (BustSprite): every facing (tanks seats them in the hull); a canvas
   // per facing, painted every frame like a game does
   const facings: Facing[] = ['front', 'left', 'right', 'back'];
-  const hatch = facings.map((facing) => {
-    const bust = new BustSprite(look, { cut: HATCH_H, facing, mood: 'turn' });
-    const c = h('canvas.px.lab-hatch', { 'data-facing': facing });
+  const seats = facings.map((facing) => {
+    const bust = new BustSprite(look, { facing, mood: 'turn' });
+    const c = h('canvas.px.lab-sprite', { 'data-facing': facing });
     c.width = bust.width;
     // room above for the sign of the mood (it bobs up)
     c.height = bust.height + 12;
@@ -87,22 +80,22 @@ export async function lab(root: HTMLElement) {
     c.style.height = `${(c.height * SCALE) / 2}px`;
     return { facing, bust, c };
   });
-  const hatchRow = h(
-    'div.lab-stage.lab-hatches',
-    hatch.map(({ facing, c }) => h('div.lab-view', c, h('div.lab-label', facing))),
+  const seatRow = h(
+    'div.lab-stage.lab-sprites',
+    seats.map(({ facing, c }) => h('div.lab-view', c, h('div.lab-label', facing))),
     h(
       'div.row',
       (['surprised', 'scored', 'lost', 'timeout'] as Mood[]).map((m) =>
         h(
           'button.btn.small.ghost',
-          { onclick: () => hatch.forEach(({ bust }) => bust.flash(m)) },
+          { onclick: () => seats.forEach(({ bust }) => bust.flash(m)) },
           m,
         ),
       ),
     ),
   );
-  const paintHatches = (t: number) => {
-    for (const { bust, c } of hatch) {
+  const paintSeats = (t: number) => {
+    for (const { bust, c } of seats) {
       const ctx = c.getContext('2d')!;
       ctx.clearRect(0, 0, c.width, c.height);
       bust.draw(ctx, c.width / 2, c.height, t);
@@ -163,7 +156,7 @@ export async function lab(root: HTMLElement) {
     golfer.sprite.setLook({ ...look });
     for (const { bust } of busts) bust.setPlayer({ ...look });
     flashBust.setPlayer({ ...look });
-    for (const { bust } of hatch) bust.setPlayer({ ...look });
+    for (const { bust } of seats) bust.setPlayer({ ...look });
   };
   colorIn.addEventListener('input', () => {
     look.color = colorIn.value;
@@ -214,8 +207,8 @@ export async function lab(root: HTMLElement) {
       stage,
       h('h3', 'Busts (MoodBust)'),
       bustRow,
-      h('h3', 'Busts on a game canvas (BustSprite, cut at the hatch)'),
-      hatchRow,
+      h('h3', 'Busts on a game canvas (BustSprite, every facing)'),
+      seatRow,
       fallbacks,
     ),
   );
@@ -234,7 +227,7 @@ export async function lab(root: HTMLElement) {
     for (const { view, sp } of sprites)
       sp.set({ view, clip, t: ct, speed, hands: { ...hands }, breathe: clip === 'idle' });
     golfer.paint(215 - (t / 4) * 425);
-    paintHatches(now / 1000);
+    paintSeats(now / 1000);
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);

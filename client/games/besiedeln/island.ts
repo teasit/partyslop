@@ -16,6 +16,7 @@
  * - the phone: corners, edges or tiles to tap glow; the chosen one shows the piece as a ghost;
  *   pinch / wheel to zoom, drag to pan, + − ⟲ buttons (`zoom: true`)
  */
+import { ZoomView } from '/js/common/zoom.js';
 import {
   RES,
   YIELD,
@@ -808,14 +809,9 @@ export class Island {
   /** the rolled sum and when it was shown (chips with that number flash) */
   rolled: number | null = null;
   rolledAt = -99;
-  /** zoom (phone): the canvas is scaled and moved inside `wrap` */
+  /** zoom (phone): the canvas is scaled and moved inside `wrap` (ZoomView) */
+  zoom: ZoomView | null = null;
   wrap: HTMLElement | null = null;
-  zs = 1;
-  zx = 0;
-  zy = 0;
-  pointers = new Map<number, { x: number; y: number }>();
-  pinch: { d: number; s: number; mx: number; my: number; zx: number; zy: number } | null = null;
-  dragged = false;
   flash = 0;
   t = 0;
   lastWater = -1;
@@ -886,8 +882,11 @@ export class Island {
     this.stormPos = [...this.robberSpot(table.robber, 'cloud')];
     this.robberPos = [...this.robberSpot(table.robber, 'figure')];
     this.setTable(table);
-    if (zoom) this.setupZoom(parent);
-    else parent.append(this.canvas);
+    if (zoom) {
+      this.zoom = new ZoomView(this.canvas, { cls: 'bs-zoomwrap' });
+      this.wrap = this.zoom.wrap;
+      parent.append(this.wrap);
+    } else parent.append(this.canvas);
     // with zoom the wrapper captures the pointer, so the click arrives there (not on the canvas)
     if (onTap || onKraken) (this.wrap ?? this.canvas).addEventListener('click', this.tap);
     this.last = performance.now();
@@ -1457,7 +1456,7 @@ export class Island {
   }
 
   tap = (e: MouseEvent) => {
-    if (this.dragged) return;
+    if (this.zoom?.dragged) return;
     const r = this.canvas.getBoundingClientRect();
     const x = ((e.clientX - r.left) / r.width) * this.W;
     const y = ((e.clientY - r.top) / r.height) * this.H;
@@ -1501,131 +1500,6 @@ export class Island {
     for (const h of this.targets.h) consider('h', h, ...this.centers[h], this.s * 0.95);
     this.onTap?.(best);
   };
-
-  // ----------------------------------------------------------------- zoom
-
-  /** Wraps the canvas: pinch (two fingers) or wheel zooms, one finger pans while zoomed in. */
-  setupZoom(parent: HTMLElement) {
-    const wrap = document.createElement('div');
-    wrap.className = 'bs-zoomwrap';
-    this.wrap = wrap;
-    this.canvas.style.transformOrigin = '0 0';
-    const btn = (label: string, title: string, fn: () => void) => {
-      const b = document.createElement('button');
-      b.className = 'bs-zbtn';
-      b.textContent = label;
-      b.title = title;
-      b.addEventListener('click', (e) => {
-        e.stopPropagation();
-        fn();
-      });
-      return b;
-    };
-    const ctl = document.createElement('div');
-    ctl.className = 'bs-zctl';
-    const mid = () => {
-      const r = wrap.getBoundingClientRect();
-      return [r.width / 2, r.height / 2] as const;
-    };
-    ctl.append(
-      btn('+', 'Zoom in', () => this.zoomAt(this.zs * 1.6, ...mid())),
-      btn('−', 'Zoom out', () => this.zoomAt(this.zs / 1.6, ...mid())),
-      btn('⟲', 'Reset', () => this.zoomAt(1, 0, 0)),
-    );
-    wrap.append(this.canvas, ctl);
-    parent.append(wrap);
-
-    const local = (e: PointerEvent | WheelEvent) => {
-      const r = wrap.getBoundingClientRect();
-      return { x: e.clientX - r.left, y: e.clientY - r.top };
-    };
-    let downAt: { x: number; y: number } | null = null;
-    wrap.addEventListener('pointerdown', (e) => {
-      if ((e.target as HTMLElement).closest('.bs-zctl')) return;
-      if (this.pointers.size === 0) {
-        this.dragged = false;
-        downAt = local(e);
-      }
-      this.pointers.set(e.pointerId, local(e));
-      wrap.setPointerCapture?.(e.pointerId);
-      if (this.pointers.size === 2) {
-        const [a, b] = [...this.pointers.values()];
-        this.pinch = {
-          d: Math.hypot(a.x - b.x, a.y - b.y) || 1,
-          s: this.zs,
-          mx: (a.x + b.x) / 2,
-          my: (a.y + b.y) / 2,
-          zx: this.zx,
-          zy: this.zy,
-        };
-      }
-    });
-    wrap.addEventListener('pointermove', (e) => {
-      const prev = this.pointers.get(e.pointerId);
-      if (!prev) return;
-      const p = local(e);
-      this.pointers.set(e.pointerId, p);
-      // a drag of more than a few pixels is not a tap
-      if (downAt && Math.hypot(p.x - downAt.x, p.y - downAt.y) > 8) this.dragged = true;
-      if (this.pinch && this.pointers.size >= 2) {
-        const [a, b] = [...this.pointers.values()];
-        const d = Math.hypot(a.x - b.x, a.y - b.y);
-        const mx = (a.x + b.x) / 2;
-        const my = (a.y + b.y) / 2;
-        const s = this.clampScale(this.pinch.s * (d / this.pinch.d));
-        // keep the point under the fingers' first midpoint under their current midpoint
-        const k = s / this.pinch.s;
-        this.zs = s;
-        this.zx = mx - (this.pinch.mx - this.pinch.zx) * k;
-        this.zy = my - (this.pinch.my - this.pinch.zy) * k;
-        this.dragged = true;
-        this.applyZoom();
-      } else if (this.pointers.size === 1 && this.zs > 1) {
-        this.zx += p.x - prev.x;
-        this.zy += p.y - prev.y;
-        this.applyZoom();
-      }
-    });
-    const up = (e: PointerEvent) => {
-      this.pointers.delete(e.pointerId);
-      if (this.pointers.size < 2) this.pinch = null;
-    };
-    wrap.addEventListener('pointerup', up);
-    wrap.addEventListener('pointercancel', up);
-    wrap.addEventListener(
-      'wheel',
-      (e) => {
-        e.preventDefault();
-        const p = local(e);
-        this.zoomAt(this.zs * (e.deltaY < 0 ? 1.15 : 1 / 1.15), p.x, p.y);
-      },
-      { passive: false },
-    );
-  }
-
-  clampScale = (s: number) => Math.max(1, Math.min(4, s));
-
-  /** Zooms to scale `s` keeping the point (x, y) of the wrapper where it is. */
-  zoomAt(s: number, x: number, y: number) {
-    s = this.clampScale(s);
-    const k = s / this.zs;
-    this.zx = x - (x - this.zx) * k;
-    this.zy = y - (y - this.zy) * k;
-    this.zs = s;
-    this.applyZoom();
-  }
-
-  applyZoom() {
-    if (!this.wrap) return;
-    const w = this.wrap.clientWidth;
-    const h = this.wrap.clientHeight;
-    // never show anything outside the map
-    this.zx = Math.min(0, Math.max(w - w * this.zs, this.zx));
-    this.zy = Math.min(0, Math.max(h - h * this.zs, this.zy));
-    this.canvas.style.transform =
-      this.zs === 1 ? '' : `translate(${this.zx}px, ${this.zy}px) scale(${this.zs})`;
-    this.wrap.classList.toggle('zoomed', this.zs > 1);
-  }
 
   // ---------------------------------------------------------------- frame
 

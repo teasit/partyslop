@@ -9,6 +9,7 @@ import {
   carve,
   damageAt,
   launch,
+  gunSide,
   muzzle,
   surfAt,
   tankY,
@@ -157,8 +158,10 @@ export function simulate(
     if (!t || !t.alive) continue;
     const angles =
       f.w === 'triple' ? [f.angle - TRIPLE_SPREAD, f.angle, f.angle + TRIPLE_SPREAD] : [f.angle];
+    // the fanned shells of a triple leave the same barrel (the side of the aimed angle)
+    const side = gunSide(f.angle);
     for (const a of angles) {
-      const [mx, my] = muzzle(t.x, t.y, a);
+      const [mx, my] = muzzle(t.x, t.y, a, side);
       const [vx, vy] = launch(a, f.power);
       spawn(f.pid, f.w, mx, my, vx, vy, 0);
     }

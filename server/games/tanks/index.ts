@@ -18,6 +18,7 @@ import {
   FUEL,
   MAX_CLIMB,
   MAX_HP,
+  MODES,
   PTS_KILL,
   PTS_WIN,
   SPECIALS,
@@ -76,8 +77,9 @@ interface Tank extends SimTank {
 /**
  * Panzerschlacht: artillery with simultaneous turns. Each turn everybody aims at once on the
  * phone (and may drive a little); when all are locked in or the time is up, every tank fires and
- * the volley (sim.ts) plays on the TV. Rounds on a new battlefield, points for damage, kills and
- * the round win.
+ * the volley (sim.ts) plays on the TV. In the `turns` mode a turn is one shot after the other:
+ * the `active` tank aims and drives, fires alone, then the next one in the line-up. Rounds on a
+ * new battlefield, points for damage, kills and the round win.
  */
 class Tanks extends RoundGame<TanksTypes, TanksSettings> {
   round = 0;
@@ -87,6 +89,9 @@ class Tanks extends RoundGame<TanksTypes, TanksSettings> {
   wind = 0;
   /** the tanks of this round, in the order of the aim rows */
   order: string[] = [];
+  /** turns mode: whose shot it is, and who still shoots in this turn */
+  active: string | null = null;
+  queue: string[] = [];
   tanks = new Map<string, Tank>();
   crates: SimCrate[] = [];
   crateId = 0;
@@ -128,8 +133,9 @@ class Tanks extends RoundGame<TanksTypes, TanksSettings> {
       crates: this.s.crates,
       teams: this.teamList.length > 0,
       wind: this.s.wind,
+      mode: this.s.mode,
     });
-    this.ctx.allPlayers(() => ({ screen: 'intro', key: 'intro' }));
+    this.ctx.allPlayers(() => ({ screen: 'intro', key: 'intro', mode: this.s.mode }));
     this.after(INTRO_MS, () => this.startRound());
   }
 
@@ -213,6 +219,37 @@ class Tanks extends RoundGame<TanksTypes, TanksSettings> {
       t.drive = 0;
       if (t.ammo[t.weapon] === 0) t.weapon = 'shell';
     }
+    if (this.s.mode === 'turns') {
+      // one after the other, in the line-up's order
+      this.queue = this.order.filter((pid) => this.tanks.get(pid)!.alive);
+      if (!this.nextShooter()) this.afterVolley();
+      return;
+    }
+    this.startAim();
+  }
+
+  /**
+   * Turns mode: the next tank of this turn aims (the ones gone or offline are skipped). False when
+   * nobody is left in this turn.
+   */
+  nextShooter(): boolean {
+    while (this.queue.length) {
+      const pid = this.queue.shift()!;
+      const t = this.tanks.get(pid);
+      if (!t?.alive || !this.ctx.isOnline(pid)) continue;
+      this.active = pid;
+      t.ready = false;
+      t.fuel = FUEL;
+      t.drive = 0;
+      if (t.ammo[t.weapon] === 0) t.weapon = 'shell';
+      this.startAim();
+      return true;
+    }
+    this.active = null;
+    return false;
+  }
+
+  startAim() {
     this.volley = null;
     this.phase = 'aim';
     this.endsAt = Date.now() + this.s.aimTime * 1000;
@@ -286,8 +323,12 @@ class Tanks extends RoundGame<TanksTypes, TanksSettings> {
     for (const pid of this.order) this.ctx.playerEvent(pid, { e: 'aim', t: rows });
   }
 
-  /** Everybody who can still shoot (alive and online) locked in? */
+  /** Everybody who can still shoot (alive and online) locked in? (turns: the active tank) */
   allReady(): boolean {
+    if (this.active) {
+      const t = this.tanks.get(this.active);
+      return !t?.alive || t.ready || !this.ctx.isOnline(t.pid);
+    }
     const shooters = [...this.tanks.values()].filter((t) => t.alive && this.ctx.isOnline(t.pid));
     return shooters.length > 0 && shooters.every((t) => t.ready);
   }
@@ -307,6 +348,8 @@ class Tanks extends RoundGame<TanksTypes, TanksSettings> {
     const fires: Fire[] = [];
     for (const t of this.tanks.values()) {
       if (!t.alive || (!t.ready && !this.ctx.isOnline(t.pid))) continue;
+      // turns mode: only the tank whose shot it is
+      if (this.active && t.pid !== this.active) continue;
       const w = t.ammo[t.weapon] !== 0 ? t.weapon : 'shell';
       if (t.ammo[w] > 0) t.ammo[w]--;
       fires.push({ pid: t.pid, w, angle: t.angle, power: t.power });
@@ -412,6 +455,8 @@ class Tanks extends RoundGame<TanksTypes, TanksSettings> {
       this.winners = side ? this.order.filter((p) => this.side(p) === side) : [];
       return this.roundOver();
     }
+    // turns mode: the next tank of this turn
+    if (this.s.mode === 'turns' && this.nextShooter()) return;
     if (this.turn >= this.s.maxTurns) {
       // out of turns: the side with the most armour left wins
       const hp = new Map<string, number>();
@@ -427,6 +472,8 @@ class Tanks extends RoundGame<TanksTypes, TanksSettings> {
   roundOver() {
     this.phase = 'over';
     this.volley = null;
+    this.active = null;
+    this.queue = [];
     this.broadcast();
     const names = this.winners.map((p) => this.pname(p));
     this.ctx.moderate({
@@ -586,6 +633,7 @@ class Tanks extends RoundGame<TanksTypes, TanksSettings> {
       maxTurns: this.s.maxTurns,
       phase,
       endsAt: this.endsAt,
+      active: this.active,
       wind: this.wind,
       theme: this.theme,
       surf,
@@ -624,6 +672,8 @@ class Tanks extends RoundGame<TanksTypes, TanksSettings> {
     if (!msg || typeof msg !== 'object' || this.phase !== 'aim') return;
     const t = this.tanks.get(pid);
     if (!t || !t.alive || t.ready) return;
+    // turns mode: only the tank whose shot it is
+    if (this.active && this.active !== pid) return;
     switch (msg.a) {
       case 'aim': {
         const angle = Number(msg.angle),
@@ -693,6 +743,7 @@ const tanks: GameDef<TanksSettings, TanksTypes> = {
   order: 220,
   demo: {
     rounds: 1,
+    mode: 'together',
     aimTime: 12,
     maxTurns: 5,
     wind: 'normal',
@@ -703,7 +754,7 @@ const tanks: GameDef<TanksSettings, TanksTypes> = {
   moderator: {
     talk: 0.35,
     about:
-      'Panzerschlacht: Artillerie-Duell auf einem hügeligen Schlachtfeld. Jeden Zug zielen alle gleichzeitig auf dem Handy (Winkel, Kraft, Waffe, ein Stück fahren), dann fliegen alle Schüsse gleichzeitig über den Fernseher – mit Wind, Kratern und Spezialwaffen. Wer zuletzt fährt, gewinnt die Runde.',
+      'Panzerschlacht: Artillerie-Duell auf einem hügeligen Schlachtfeld. Jeden Zug zielen alle gleichzeitig auf dem Handy (Winkel, Kraft, Waffe, ein Stück fahren), dann fliegen alle Schüsse gleichzeitig über den Fernseher – oder, je nach Einstellung, schießt einer nach dem anderen. Mit Wind, Kratern und Spezialwaffen. Wer zuletzt fährt, gewinnt die Runde.',
   },
   beta: true,
   icon: '💥',
@@ -725,6 +776,12 @@ const tanks: GameDef<TanksSettings, TanksTypes> = {
     const t = i18n.t;
     return [
       { key: 'rounds', type: 'number', min: 1, max: 8, step: 1, default: 3 },
+      {
+        key: 'mode',
+        type: 'select',
+        default: 'together',
+        options: MODES.map((v) => ({ value: v, label: t(`tanks.mode.${v}`) })),
+      },
       { key: 'aimTime', type: 'number', min: 10, max: 60, step: 5, default: 25, unit: 's' },
       { key: 'maxTurns', type: 'number', min: 4, max: 20, step: 1, default: 10 },
       {
@@ -755,6 +812,7 @@ const tanks: GameDef<TanksSettings, TanksTypes> = {
   create(ctx, settings) {
     const s: TanksSettings = {
       rounds: Math.max(1, Math.min(8, Math.round(Number(settings.rounds) || 3))),
+      mode: MODES.includes(settings.mode) ? settings.mode : 'together',
       aimTime: Math.max(10, Math.min(60, Math.round(Number(settings.aimTime) || 25))),
       maxTurns: Math.max(4, Math.min(20, Math.round(Number(settings.maxTurns) || 10))),
       wind: (['off', 'calm', 'normal', 'storm'] as const).includes(settings.wind)

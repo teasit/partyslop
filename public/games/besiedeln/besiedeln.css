@@ -505,36 +505,7 @@
   max-width: min(460px, 46vh);
 }
 .bs-zoomwrap {
-  position: relative;
-  overflow: hidden;
-  touch-action: none;
   box-shadow: 0 0 0 var(--px) var(--line);
-}
-.bs-zoomwrap.zoomed .bs-island {
-  /* its own layer only while zoomed in (moved around with a transform) */
-  will-change: transform;
-}
-.bs-zctl {
-  position: absolute;
-  right: 6px;
-  bottom: 6px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.bs-zbtn {
-  width: 34px;
-  height: 34px;
-  font-family: var(--title);
-  font-size: 0.8rem;
-  color: var(--text);
-  background: rgba(46, 33, 87, 0.85);
-  border: none;
-  box-shadow: 0 0 0 2px var(--line);
-  cursor: pointer;
-}
-.bs-zbtn:active {
-  background: #4a3a80;
 }
 .bsp-confirm {
   width: 100%;

@@ -65,6 +65,7 @@ function play(
     maxTurns: 10,
     phase: 'aim',
     endsAt: ctx.now + 18_000,
+    active: null,
     wind: -6,
     theme,
     surf: encodeSurf(surf),
@@ -125,6 +126,24 @@ export const fixtures: Fixtures<TanksTypes> = {
       crates: true,
       teams: false,
       wind: 'normal',
+      mode: 'together',
+    }),
+  },
+  introTurns: {
+    title: 'Intro (one after another, no specials)',
+    players: 4,
+    min: 2,
+    max: 8,
+    view: (ctx) => ({
+      screen: 'intro',
+      key: 'intro',
+      endsAt: ctx.now + 14_000,
+      rounds: 2,
+      weapons: [],
+      crates: false,
+      teams: false,
+      wind: 'storm',
+      mode: 'turns',
     }),
   },
   aim: {
@@ -142,6 +161,16 @@ export const fixtures: Fixtures<TanksTypes> = {
     emotes: (ctx) => [
       { pid: ctx.players[1].id, emote: { id: 'e1', type: 'emoji', value: '😂', emotion: null } },
     ],
+  },
+  turns: {
+    title: 'One after another: player 2 aims (snow)',
+    players: 5,
+    min: 2,
+    max: 8,
+    view: (ctx) => {
+      const p = play(ctx, 'snow', 9, { active: ctx.players[1].id }, { dead: 1 });
+      return { ...p, tanks: p.tanks.map((t) => ({ ...t, ready: false })) };
+    },
   },
   full: {
     title: 'Aiming, 8 tanks, night, last turn, storm',
@@ -251,6 +280,7 @@ function pad(ctx: PreviewCtx, v: Partial<Play> = {}, me: Partial<TankInfo> = {})
     maxTurns: p.maxTurns,
     phase: p.phase,
     endsAt: p.endsAt,
+    active: p.active,
     wind: p.wind,
     theme: p.theme,
     surf: p.surf,
@@ -275,9 +305,21 @@ const result = (v: Partial<Extract<TanksTypes['playerEvent'], { e: 'result' }>> 
 });
 
 export const phone: PhoneFixtures<TanksTypes> = {
-  intro: { title: 'Intro', view: () => ({ screen: 'intro', key: 'intro' }) },
+  intro: { title: 'Intro', view: () => ({ screen: 'intro', key: 'intro', mode: 'together' }) },
+  introTurns: {
+    title: 'Intro (one after another)',
+    view: () => ({ screen: 'intro', key: 'intro', mode: 'turns' }),
+  },
   aim: { title: 'Aiming (triple shot)', view: (ctx) => pad(ctx) },
   locked: { title: 'Fired, waiting for the others', view: (ctx) => pad(ctx, {}, { ready: true }) },
+  myTurn: {
+    title: 'One after another: my shot',
+    view: (ctx) => pad(ctx, { active: ctx.players[0].id }),
+  },
+  waitTurn: {
+    title: 'One after another: somebody else aims',
+    view: (ctx) => pad(ctx, { active: ctx.players[1].id }),
+  },
   fire: {
     title: 'The volley flies: my shot hit',
     view: (ctx) => pad(ctx, { phase: 'fire' }),

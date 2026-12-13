@@ -9,13 +9,18 @@
     "wind": "Wind",
     "weapons": "Special weapons",
     "crates": "Supply crates (shoot one = extra)",
-    "how": "Every turn everybody aims at the same time on their phone – angle and power (drag on the map or use − / +), pick a weapon, drive a bit, FIRE! Then all shots fly at once on the TV."
+    "how": "On the phone: set angle and power (drag along the bar or use the buttons), pick a weapon, drive a bit, FIRE! Together: everybody aims at the same time, then all shots fly at once on the TV. One after another: one tank aims and fires while the others watch.",
+    "mode": "Shooting"
   },
   "wind": {
     "off": "No wind",
     "calm": "Light breeze",
     "normal": "Normal",
     "storm": "Storm"
+  },
+  "mode": {
+    "together": "Together",
+    "turns": "One after another"
   },
   "weapon": {
     "shell": "Shell",
@@ -46,7 +51,10 @@
     "weapons": "Special weapons (once or twice per round):",
     "mode": "{rounds} rounds",
     "windOff": "no wind",
-    "storm": "storm!"
+    "storm": "storm!",
+    "rule1Turns": "One after another: whoever's turn it is aims on their phone – angle, power, weapon. The others watch.",
+    "rule2Turns": "FIRE! shoots right away (or when time is up). Then it's the next one's turn.",
+    "turns": "one after another"
   },
   "board": {
     "round": "Round {n}/{total}",
@@ -62,7 +70,8 @@
     "nobody": "Everybody destroyed!",
     "direct": "DIRECT HIT!",
     "crate": "Supplies!",
-    "lastTurn": "Last turn!"
+    "lastTurn": "Last turn!",
+    "turnOf": "{name}'s turn!"
   },
   "break": {
     "title": "Round {n} over",
@@ -80,7 +89,6 @@
     "locked": "Shot locked – waiting for the others …",
     "drive": "Drive",
     "fuel": "Fuel",
-    "hint": "Drag on the map to aim",
     "watchTv": "Shots in the air – watch the TV!",
     "destroyed": "Your tank is destroyed.",
     "destroyedBy": "{name} got you!",
@@ -98,7 +106,9 @@
     "pts": "+{n} points",
     "total": "Total: {n} points (rank {rank})",
     "end": "The awards are coming up!",
-    "stats": "{dmg} damage · {kills} kills"
+    "stats": "{dmg} damage · {kills} kills",
+    "yourTurn": "Your turn!",
+    "waitFor": "{name}'s turn …"
   },
   "stats": {
     "played": "Tank Clash played",

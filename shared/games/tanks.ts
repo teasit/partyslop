@@ -1,7 +1,8 @@
 /**
  * Panzerschlacht (game id `tanks`): artillery on a hilly, destructible battlefield. Every turn all
  * tanks aim at the same time on the phones (angle, power, weapon, a little driving); then every
- * shot flies at once on the TV, through wind, and blows craters into the ground. Last tank (or
+ * shot flies at once on the TV, through wind, and blows craters into the ground – or, in the
+ * `turns` mode, one tank after the other aims and fires while the others watch. Last tank (or
  * team) standing wins the round. This file is the world and the contract – shared by the server,
  * the TV, the phones and the bots.
  *
@@ -33,13 +34,20 @@ export const FRAME_MS = 1000 * SIM_DT * FRAME_EVERY;
 /** a volley never lasts longer than this */
 export const MAX_VOLLEY_MS = 14_000;
 
-/** tank size: the hit box is a circle around (x, y − TANK_CY) */
-export const TANK_R = 8;
-export const TANK_CY = 5;
-export const TANK_HALF = 6;
-/** where the barrel turns, above the tank's (x, y) */
-export const PIVOT_Y = 9;
-export const BARREL = 10;
+/**
+ * tank size: the hit box is a circle around (x, y − TANK_CY) – the hull and the player sitting in
+ * it; the tracks are 2 × TANK_HALF wide
+ */
+export const TANK_R = 13;
+export const TANK_CY = 10;
+export const TANK_HALF = 11;
+/**
+ * where the barrel turns: on the front of the hull (the side the barrel points to, see gunSide),
+ * PIVOT_X beside and PIVOT_Y above the tank's (x, y); the player sits behind it
+ */
+export const PIVOT_X = 7;
+export const PIVOT_Y = 12;
+export const BARREL = 12;
 export const MAX_HP = 100;
 /** px a tank may drive per turn */
 export const FUEL = 60;
@@ -47,7 +55,7 @@ export const DRIVE_SPEED = 32;
 /** steepest climb a tank can drive up (px up per px sideways) */
 export const MAX_CLIMB = 1.6;
 /** the smallest spread between two tanks at the start */
-export const MIN_GAP = 40;
+export const MIN_GAP = 50;
 
 /** points: per damage point dealt, per kill, for the round winners */
 export const PTS_KILL = 50;
@@ -265,10 +273,24 @@ export const decodeSurf = (str: string) => Int16Array.from(str, (ch) => ch.charC
 export const MIN_ANGLE = 0;
 export const MAX_ANGLE = 180;
 
+/** Which way the tank faces for an angle: the gun is on the front (1 = right, −1 = left). */
+export const gunSide = (angle: number) => (angle > 90 ? -1 : 1);
+
+/** Where the barrel of a tank standing at (x, y) turns (`side`: gunSide of the aimed angle). */
+export function pivot(x: number, y: number, side: number): [number, number] {
+  return [x + side * PIVOT_X, y - PIVOT_Y];
+}
+
 /** The tip of the barrel of a tank standing at (x, y). */
-export function muzzle(x: number, y: number, angle: number): [number, number] {
+export function muzzle(
+  x: number,
+  y: number,
+  angle: number,
+  side = gunSide(angle),
+): [number, number] {
   const a = (angle * Math.PI) / 180;
-  return [x + Math.cos(a) * BARREL, y - PIVOT_Y - Math.sin(a) * BARREL];
+  const [px, py] = pivot(x, y, side);
+  return [px + Math.cos(a) * BARREL, py - Math.sin(a) * BARREL];
 }
 
 /** Launch velocity for angle (degrees) and power (0 … 100). */
@@ -379,13 +401,17 @@ export const A_READY = 1;
 export const A_DRIVING = 2;
 
 export type Wind = 'off' | 'calm' | 'normal' | 'storm';
+/** together: everybody aims at once, all shots fly together; turns: one tank after the other */
+export type Mode = 'together' | 'turns';
+export const MODES: readonly Mode[] = ['together', 'turns'];
 export const WIND_MAX: Record<Wind, number> = { off: 0, calm: 4, normal: 8, storm: 10 };
 
 export interface TanksSettings {
   rounds: number;
-  /** seconds to aim per turn */
+  mode: Mode;
+  /** seconds to aim per turn (turns: per shot) */
   aimTime: number;
-  /** turns per round; then the healthiest wins */
+  /** turns per round (turns: every tank had its shot); then the healthiest wins */
   maxTurns: number;
   wind: Wind;
   weapons: Special[];
@@ -419,6 +445,7 @@ export type TanksHostView =
       crates: boolean;
       teams: boolean;
       wind: Wind;
+      mode: Mode;
     }
   | {
       screen: 'play';
@@ -430,6 +457,8 @@ export type TanksHostView =
       phase: Phase;
       /** aim: the end of the aiming time */
       endsAt: number;
+      /** turns mode: the tank whose shot it is (null: everybody aims at once) */
+      active: string | null;
       wind: number;
       theme: Theme;
       /** the ground at the start of this phase (encodeSurf) */
@@ -457,7 +486,7 @@ export type TanksHostView =
     };
 
 export type TanksPlayerView =
-  | { screen: 'intro'; key: string }
+  | { screen: 'intro'; key: string; mode: Mode }
   | {
       screen: 'play';
       key: string;
@@ -468,6 +497,8 @@ export type TanksPlayerView =
       maxTurns: number;
       phase: Phase;
       endsAt: number;
+      /** turns mode: the tank whose shot it is (null: everybody aims at once) */
+      active: string | null;
       wind: number;
       theme: Theme;
       surf: string;
