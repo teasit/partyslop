@@ -1,0 +1,224 @@
+{
+  "name": "Kuschelkutte",
+  "tagline": "Eine riesige Decke, die man anziehen kann.",
+  "pitchDate": "2017",
+  "origin": "tv",
+  "tier": {
+    "multiplier": 8,
+    "label": "Riesenerfolg"
+  },
+  "sources": {
+    "cnbc": {
+      "title": "CNBC, 3. Juli 2023",
+      "url": "https://www.cnbc.com/2023/07/03/barbara-corcoran-on-the-shark-tank-deal-that-made-her-468-million.html"
+    }
+  },
+  "facts": [
+    {
+      "value": "2017",
+      "claim": "Auftritt der zwei Gründer-Brüder in einer Gründershow (9. Staffel)",
+      "source": "cnbc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$50.000 für 20 %",
+      "claim": "Angebot der Gründer in der Show",
+      "source": "cnbc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$250.000",
+      "claim": "Bewertung laut Angebot",
+      "source": "calc",
+      "via": "$50.000 / 20 %"
+    },
+    {
+      "value": "$0,4 / 4 / 40 Mio.",
+      "claim": "Umsatz bei 10.000 / 100.000 / 1 Mio. verkauften Decken",
+      "source": "calc",
+      "via": "Stück × $40 (Annahme)"
+    },
+    {
+      "value": "ca. ein Drittel für $50.000",
+      "claim": "Deal mit einer Investorin der Show",
+      "source": "cnbc",
+      "via": "Artikeltext (Zitat der Investorin)"
+    },
+    {
+      "value": "$1 Mio.",
+      "claim": "Umsatz in den ersten fünf Wochen nach der Sendung",
+      "source": "cnbc",
+      "via": "Artikeltext (Update in Staffel 10)"
+    },
+    {
+      "value": "$15 Mio.",
+      "claim": "Umsatz in weniger als einem Jahr",
+      "source": "cnbc",
+      "via": "Artikeltext (Update in Staffel 10)"
+    },
+    {
+      "value": "$468 Mio.",
+      "claim": "Laut Investorin hat ihr der Deal in drei Jahren so viel gebracht (Berechnung nicht erklärt)",
+      "source": "cnbc",
+      "via": "Artikeltext (Zitat, 2023)"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Kuschelkutte",
+      "text": "Eine riesige Decke, die man anziehen kann.",
+      "kicker": "Wir suchen $50.000 für 20 % unserer Firma.",
+      "art": ["kutte"],
+      "notes": [
+        "Begrüßen, Namen sagen",
+        "Am besten die Kutte selbst tragen",
+        "Wir sind zwei Brüder mit einer kuscheligen Idee"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Decken rutschen immer weg",
+      "bullets": [
+        "Auf dem Sofa: Arme frieren, Füße auch",
+        "Handy halten? Decke rutscht",
+        "Aufstehen? Decke liegt am Boden"
+      ],
+      "art": ["couch"],
+      "notes": [
+        "Jeder kennt den Kampf mit der Decke",
+        "Kurz vorspielen, wie die Decke runterrutscht"
+      ]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Ein riesiger Pullover aus Kuscheldecke: Man zieht ihn an, und die Decke bleibt, wo sie hingehört.",
+      "bullets": [
+        "Arme frei und trotzdem warm",
+        "Nichts rutscht mehr weg",
+        "Riesig – passt über alles"
+      ],
+      "art": ["kutte"],
+      "notes": [
+        "Das ist keine Decke mit Ärmeln – das ist eine Kutte!",
+        "Riesig ist das Verkaufsargument"
+      ]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        {
+          "art": "kutte",
+          "text": "Überziehen"
+        },
+        {
+          "art": "couch",
+          "text": "Aufs Sofa fallen lassen"
+        },
+        {
+          "art": "cocoa",
+          "text": "Warm bleiben – auch beim Aufstehen"
+        }
+      ],
+      "notes": ["Einfacher geht's nicht", "Publikum fragen: Wer friert abends auf dem Sofa?"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Für wen?",
+      "bullets": [
+        "Alle, die abends auf dem Sofa frieren",
+        "Studenten im kalten Wohnheim",
+        "Fans im Stadion und beim Camping",
+        "Das perfekte Geschenk zu Weihnachten"
+      ],
+      "notes": ["Jeder kennt jemanden, der immer friert", "Geschenk-Argument betonen"]
+    },
+    {
+      "layout": "model",
+      "title": "Unser Angebot",
+      "cards": [
+        {
+          "value": "$50.000",
+          "label": "für 20 % der Firma"
+        },
+        {
+          "value": "$250.000",
+          "label": "Bewertung"
+        }
+      ],
+      "text": "Mit dem Geld: Ware einkaufen, online verkaufen, in die Läden kommen.",
+      "notes": [
+        "Kleiner Betrag, großes Potenzial",
+        "Wir brauchen einen Partner mit Erfahrung im Handel"
+      ]
+    },
+    {
+      "layout": "timeline",
+      "title": "Nächste Schritte",
+      "items": [
+        {
+          "date": "Heute",
+          "text": "Zwei Brüder mit einer kuscheligen Idee"
+        },
+        {
+          "date": "Nach der Show",
+          "text": "Online-Shop für alle, die uns im Fernsehen sehen"
+        },
+        {
+          "date": "Winter",
+          "text": "Rechtzeitig zur Weihnachtszeit genug Ware auf Lager"
+        }
+      ],
+      "notes": ["Wofür ist das Geld?", "Die Kältesaison ist unsere Saison"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz",
+      "bars": [
+        {
+          "label": "10.000 Stück",
+          "value": 400000,
+          "text": "$0,4 Mio."
+        },
+        {
+          "label": "100.000 Stück",
+          "value": 4000000,
+          "text": "$4 Mio."
+        },
+        {
+          "label": "1 Mio. Stück",
+          "value": 40000000,
+          "text": "$40 Mio."
+        }
+      ],
+      "footnote": "Annahme: $40 pro Kutte. Rechenbeispiel, keine Prognose.",
+      "notes": ["Groß denken!", "Jeder Haushalt hat ein Sofa"]
+    }
+  ],
+  "reveal": {
+    "basis": "The Comfy (USA)",
+    "headline": "$1 Mio. Umsatz in fünf Wochen – und $15 Mio. in weniger als einem Jahr.",
+    "timeline": [
+      {
+        "date": "2017",
+        "text": "Eine Investorin der Show nimmt den Deal allein: etwa ein Drittel der Firma für $50.000."
+      },
+      {
+        "date": "5 Wochen später",
+        "text": "$1 Mio. Umsatz."
+      },
+      {
+        "date": "Nach knapp 1 Jahr",
+        "text": "$15 Mio. Umsatz."
+      },
+      {
+        "date": "2023",
+        "text": "Die Investorin sagt, der Deal habe ihr in drei Jahren $468 Mio. gebracht. Wie sie das rechnet, sagt sie nicht."
+      }
+    ],
+    "summary": "Aus einer Bewertung von $250.000 wurde in weniger als einem Jahr eine Marke mit $15 Mio. Umsatz.",
+    "art": "stack"
+  }
+}

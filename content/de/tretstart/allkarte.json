@@ -1,0 +1,221 @@
+{
+  "name": "Allkarte",
+  "tagline": "Eine Karte statt einer dicken Geldbörse.",
+  "pitchDate": "2013-11",
+  "origin": "crowd",
+  "tier": { "multiplier": 0, "label": "Pleite" },
+  "sources": {
+    "tc1": {
+      "title": "TechCrunch: „Coin, The Electronic Credit Card, Reaches Its Pre-Order Goal In 40 Minutes“, 14.11.2013",
+      "url": "https://techcrunch.com/?p=915226"
+    },
+    "tc2": {
+      "title": "TechCrunch: „Coin, Kicking Credit Cards To The Curb, Answers A Few Questions“, 20.11.2013",
+      "url": "https://techcrunch.com/?p=917614"
+    },
+    "fortune": {
+      "title": "Fortune: „Coin, the universal credit card, finally ships“, 17.04.2015",
+      "url": "https://fortune.com/2015/04/17/coin-credit-card"
+    },
+    "ac": {
+      "title": "Android Central: „Fitbit acquires Coin's payment platform; no more Coin smart cards coming“, 18.05.2016",
+      "url": "https://www.androidcentral.com/fitbit-acquires-coins-payment-platform-no-more-coin-smart-cards"
+    }
+  },
+  "facts": [
+    {
+      "value": "bis zu 8",
+      "claim": "Karten in einem Gerät",
+      "source": "tc1",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$50.000",
+      "claim": "Ziel der Vorbestell-Aktion",
+      "source": "tc1",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Knopf + Bluetooth",
+      "claim": "Karte per Knopf wählen, Verbindung zum Handy per Bluetooth, Karten mit einem Lesegerät einlesen",
+      "source": "tc1",
+      "via": "Artikeltext"
+    },
+    { "value": "Sommer 2014", "claim": "geplanter Versand", "source": "tc1", "via": "Artikeltext" },
+    {
+      "value": "Warnung",
+      "claim": "Handy warnt, wenn man die Karte liegen lässt; verschlüsselte Speicherung",
+      "source": "tc2",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "40 Minuten",
+      "claim": "bis das Vorbestell-Ziel erreicht war",
+      "source": "tc1",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "350.000",
+      "claim": "Vorbestellungen in den ersten zwei Monaten",
+      "source": "fortune",
+      "via": "Artikeltext"
+    },
+    { "value": "$55–100", "claim": "Vorbestellpreis", "source": "fortune", "via": "Artikeltext" },
+    {
+      "value": "$19,25–35 Mio.",
+      "claim": "Vorbestell-Umsatz bei 350.000 Karten",
+      "source": "calc",
+      "via": "350.000 × $55–100"
+    },
+    {
+      "value": "April 2015",
+      "claim": "Versandstart nach Verzögerung wegen Hardware-Problemen",
+      "source": "fortune",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "kein Chip",
+      "claim": "Karte nutzt nur den Magnetstreifen",
+      "source": "fortune",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$15,5 Mio.",
+      "claim": "Risikokapital bis April 2015",
+      "source": "fortune",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "12. Mai 2016",
+      "claim": "Fitness-Tracker-Hersteller übernimmt Personal und Bezahl-Technik, Preis nicht genannt",
+      "source": "ac",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Verkaufsstopp",
+      "claim": "Keine eigenen Karten mehr; alte Karten laufen weiter",
+      "source": "ac",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$5,5–10 Mio.",
+      "claim": "Vorbestell-Umsatz bei 100.000 Karten",
+      "source": "calc",
+      "via": "100.000 × $55–100"
+    },
+    {
+      "value": "$550.000–1 Mio.",
+      "claim": "Vorbestell-Umsatz bei 10.000 Karten",
+      "source": "calc",
+      "via": "10.000 × $55–100"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Allkarte",
+      "text": "Eine Karte statt einer dicken Geldbörse.",
+      "kicker": "Jetzt vorbestellen – und die Geldbörse wird dünn.",
+      "art": ["card"],
+      "notes": [
+        "Begrüßen, Namen sagen",
+        "Frage ans Publikum: Wie viele Karten habt ihr gerade dabei?"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Die Geldbörse platzt",
+      "bullets": [
+        "Kreditkarte, Bankkarte, Gutscheine, Kundenkarten",
+        "Alles muss mit",
+        "Und an der Kasse sucht man ewig"
+      ],
+      "art": ["wallet"],
+      "notes": ["Eine dicke Geldbörse hochhalten, wenn möglich", "Kurz halten"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Eine elektronische Karte, so flach wie eine normale – sie kann bis zu 8 Karten nachahmen.",
+      "bullets": [
+        "Per Knopf die Karte wählen",
+        "Ganz normal durch das Lesegerät ziehen",
+        "Mit dem Handy verbunden"
+      ],
+      "art": ["card", "common/money"],
+      "notes": [
+        "Betonen: Die Kasse merkt keinen Unterschied",
+        "Funktioniert überall, wo man Karten zieht"
+      ]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        { "art": "reader", "text": "Karten mit dem Lesegerät am Handy einlesen" },
+        { "art": "card", "text": "Per Knopf die richtige Karte wählen" },
+        { "art": "phone", "text": "Bezahlen – das Handy passt auf" }
+      ],
+      "notes": ["Drei Schritte, langsam erklären", "Das Lesegerät gibt es dazu"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Sicher wie ein Tresor",
+      "bullets": [
+        "Daten verschlüsselt gespeichert",
+        "Handy warnt, wenn die Karte liegen bleibt",
+        "Einzelne Karten lassen sich sperren"
+      ],
+      "art": ["phone"],
+      "notes": ["Die erste Frage ist immer: Ist das sicher?", "Ruhig und überzeugt antworten"]
+    },
+    {
+      "layout": "model",
+      "title": "Der Start",
+      "cards": [
+        { "value": "$50.000", "label": "Ziel der Vorbestellung" },
+        { "value": "40 Minuten", "label": "bis das Ziel erreicht war" }
+      ],
+      "text": "Die Vorbestellung läuft weiter – ohne Obergrenze.",
+      "notes": ["Das ist die stärkste Zahl: 40 Minuten!", "Die Leute wollen das wirklich"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Nächste Schritte",
+      "items": [
+        { "date": "Nov 2013", "text": "Vorbestellung startet" },
+        { "date": "Sommer 2014", "text": "Versand an alle Vorbesteller" },
+        { "date": "Danach", "text": "In die Läden, mehr Länder, mehr Kartenarten" }
+      ],
+      "notes": ["Wofür ist das Geld? Produktion!", "Hardware ist teuer, aber die Nachfrage ist da"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Vorbestellungen",
+      "bars": [
+        { "label": "10.000 Karten", "value": 550000, "text": "$0,55 Mio." },
+        { "label": "100.000 Karten", "value": 5500000, "text": "$5,5 Mio." }
+      ],
+      "footnote": "Annahme: $55 pro Karte. Rechenbeispiel, keine Prognose.",
+      "notes": ["Groß denken!", "Jede Karte ist schon bezahlt, bevor sie gebaut wird"]
+    }
+  ],
+  "reveal": {
+    "basis": "Coin (USA)",
+    "headline": "Riesige Nachfrage – aber die Karte kam spät und hatte keinen Chip.",
+    "timeline": [
+      { "date": "Nov/Dez 2013", "text": "350.000 Vorbestellungen in zwei Monaten." },
+      { "date": "Sommer 2014", "text": "Versand verschiebt sich wegen Hardware-Problemen." },
+      {
+        "date": "April 2015",
+        "text": "Endlich Versand – nur mit Magnetstreifen, ohne Chip. $15,5 Mio. Risikokapital eingesammelt."
+      },
+      {
+        "date": "Mai 2016",
+        "text": "Ein Fitness-Tracker-Hersteller übernimmt Personal und Technik, Preis nicht genannt. Keine neuen Karten mehr."
+      }
+    ],
+    "summary": "Die Firma verkaufte nur noch ihre Bezahl-Technik – die Karte selbst wurde eingestellt.",
+    "art": "stopped"
+  }
+}

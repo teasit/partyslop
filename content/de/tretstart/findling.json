@@ -1,0 +1,197 @@
+{
+  "name": "Findling",
+  "tagline": "Nie wieder Schlüssel suchen.",
+  "pitchDate": "2013-06",
+  "origin": "crowd",
+  "tier": { "multiplier": 2, "label": "Verdoppelt" },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „Tile (company)“ (Version vom 7. November 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Tile_(company)&oldid=1384351896"
+    },
+    "techcrunch": {
+      "title": "TechCrunch: „Tile Grabs $2.6M Via Selfstarter For Its Lost Property-Finding Bluetooth Tags Plus App“ (24.07.2013)",
+      "url": "https://techcrunch.com/2013/07/24/tile-grabs-2-6m-via-selfstarter-for-its-lost-property-finding-bluetooth-tags-plus-app/"
+    },
+    "reuters": {
+      "title": "Reuters via Tech Newsday: „Tile Inc, Apple Critic, Acquired by Life360 For $205 Mln“ (23.11.2021)",
+      "url": "https://technewsday.com/tile-inc-apple-critic-acquired-by-life360-for-205-mln/"
+    }
+  },
+  "facts": [
+    {
+      "value": "$20.000",
+      "claim": "Ziel der Vorbestell-Kampagne",
+      "source": "techcrunch",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$200.000",
+      "claim": "Startkapital aus einem Gründerprogramm",
+      "source": "techcrunch",
+      "via": "Artikeltext"
+    },
+    { "value": "$25", "claim": "Preis pro Anhänger", "source": "techcrunch", "via": "Artikeltext" },
+    { "value": "30 m", "claim": "Bluetooth-Reichweite", "source": "wiki", "via": "Artikeltext" },
+    {
+      "value": "ca. 1 Jahr",
+      "claim": "Akkulaufzeit der ersten Generation",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Lautsprecher + Suche über alle Nutzer",
+      "claim": "Anhänger piept auf Knopfdruck; jede App meldet fremde Anhänger in der Nähe anonym",
+      "source": "techcrunch",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Winter 2013/14",
+      "claim": "geplanter Versandstart",
+      "source": "techcrunch",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$250.000 / $2,5 Mio. / $25 Mio.",
+      "claim": "Rechenbeispiel Umsatz",
+      "source": "calc",
+      "via": "10.000 / 100.000 / 1 Mio. Anhänger × $25"
+    },
+    {
+      "value": "$2,6 Mio., ca. 50.000 Unterstützer",
+      "claim": "Ergebnis der Kampagne nach 34 Tagen, 130-mal das Ziel",
+      "source": "techcrunch",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$13 Mio.",
+      "claim": "Finanzierungsrunde 2014",
+      "source": "wiki",
+      "via": "VentureBeat, 01.10.2014"
+    },
+    {
+      "value": "Sep 2015",
+      "claim": "neue Generation, findet auch das Handy",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Mai 2020",
+      "claim": "Streit mit einem großen Smartphone-Hersteller wegen dessen eigener Suchfunktion",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$205 Mio.",
+      "claim": "Verkauf an einen Anbieter von Familien-Ortungs-Apps, Nov 2021",
+      "source": "reuters",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$141 Mio. / 1,45-fach",
+      "claim": "eingesammeltes Risikokapital seit 2012; Verkaufspreis als Vielfaches davon",
+      "source": "reuters",
+      "via": "Artikeltext"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Findling",
+      "text": "Nie wieder Schlüssel suchen.",
+      "kicker": "Bestellt jetzt vor – und helft uns beim Start!",
+      "art": ["tag"],
+      "notes": ["Begrüßen, Namen sagen", "Fragen: Wer hat heute schon etwas gesucht?"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Wo ist bloß …?",
+      "bullets": [
+        "Schlüssel weg, wieder zu spät",
+        "Rucksack im Zug vergessen",
+        "Geldbeutel irgendwo in der Wohnung"
+      ],
+      "art": ["keys"],
+      "notes": ["Das Problem kennt wirklich jeder", "Eine kurze Suchgeschichte erzählen"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Ein kleiner Anhänger für alles, was man verliert – gefunden wird er mit dem Handy.",
+      "bullets": ["Bluetooth, bis 30 m Reichweite", "Piept auf Knopfdruck", "Akku hält ca. 1 Jahr"],
+      "art": ["tag", "phone"],
+      "notes": ["Kein Aufladen nötig", "So klein wie ein Streichholzbriefchen"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        { "art": "keys", "text": "Anhänger an den Schlüssel" },
+        { "art": "phone", "text": "App zeigt, wo er zuletzt war" },
+        { "art": "tag", "text": "In der Nähe: Er piept" }
+      ],
+      "notes": ["Drei Schritte, ganz einfach", "Die App erinnert sich an den letzten Ort"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Unser Trick: alle suchen mit",
+      "bullets": [
+        "Jede App erkennt jeden Anhänger in der Nähe",
+        "Der Besitzer bekommt den Ort anonym gemeldet",
+        "Je mehr Nutzer, desto besser findet man",
+        "Ein Fundbüro, das mit jedem Kunden wächst"
+      ],
+      "notes": ["Das ist der Netzwerkeffekt!", "Jeder neue Kunde hilft allen anderen"]
+    },
+    {
+      "layout": "model",
+      "title": "Geschäftsmodell",
+      "cards": [
+        { "value": "$25", "label": "pro Anhänger" },
+        { "value": "ca. 1 Jahr", "label": "dann neuer Anhänger" }
+      ],
+      "text": "Wer einmal Findling hat, kauft jedes Jahr neue – für Schlüssel, Tasche, Fahrrad.",
+      "notes": ["Wiederkauf ist eingebaut", "Jeder hat mehr als eine Sache, die er verliert"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Nächste Schritte",
+      "items": [
+        { "date": "Bisher", "text": "$200.000 Startkapital aus einem Gründerprogramm" },
+        { "date": "Jetzt", "text": "Vorbestellungen, Ziel: $20.000" },
+        { "date": "Winter 2013/14", "text": "Versand an alle Vorbesteller" }
+      ],
+      "notes": ["Das Ziel ist bescheiden", "Mit den Vorbestellungen bezahlen wir die Produktion"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz",
+      "bars": [
+        { "label": "10.000 Anhänger", "value": 250000, "text": "$250.000" },
+        { "label": "100.000 Anhänger", "value": 2500000, "text": "$2,5 Mio." },
+        { "label": "1 Mio. Anhänger", "value": 25000000, "text": "$25 Mio." }
+      ],
+      "footnote": "Annahme: $25 pro Anhänger. Rechenbeispiel, keine Prognose.",
+      "notes": ["Und jedes Jahr kommen Ersatzkäufe dazu", "Groß denken!"]
+    }
+  ],
+  "reveal": {
+    "basis": "Tile (USA)",
+    "headline": "Gesucht waren $20.000 – es kamen $2,6 Mio. Später kam Konkurrenz von einem Smartphone-Riesen.",
+    "timeline": [
+      { "date": "Juli 2013", "text": "$2,6 Mio. von ca. 50.000 Vorbestellern, 130-mal das Ziel." },
+      { "date": "2014", "text": "Finanzierungsrunde über $13 Mio." },
+      { "date": "Sep 2015", "text": "Neue Generation: Der Anhänger findet auch das Handy." },
+      {
+        "date": "Mai 2020",
+        "text": "Streit mit einem großen Smartphone-Hersteller wegen dessen eigener Suchfunktion."
+      },
+      {
+        "date": "Nov 2021",
+        "text": "Verkauf für $205 Mio. an einen Anbieter von Familien-Ortungs-Apps."
+      }
+    ],
+    "summary": "$141 Mio. Risikokapital, verkauft für $205 Mio.: laut Presse das 1,45-Fache des eingesetzten Geldes.",
+    "art": "tag"
+  }
+}

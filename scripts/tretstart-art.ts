@@ -9,6 +9,7 @@
 //
 //   node scripts/tretstart-art.ts            writes missing public/games/tretstart/art/<product>/<name>.png
 //   node scripts/tretstart-art.ts --force    redraws all of them from the grids (drops hand edits)
+//   node scripts/tretstart-art.ts ouya zano  only these products (with or without --force)
 import fs from 'node:fs';
 import path from 'node:path';
 import sharp from 'sharp';
@@ -110,8 +111,13 @@ function rgba(g: Grid): Buffer {
 
 async function main() {
   const force = process.argv.includes('--force');
+  const only = process.argv.slice(2).filter((a) => !a.startsWith('--'));
   // files starting with _ are shared drawing helpers, not products
-  for (const file of fs.readdirSync(SRC).filter((f) => f.endsWith('.ts') && !f.startsWith('_'))) {
+  const files = fs
+    .readdirSync(SRC)
+    .filter((f) => f.endsWith('.ts') && !f.startsWith('_'))
+    .filter((f) => !only.length || only.includes(f.replace(/\.ts$/, '')));
+  for (const file of files) {
     const product = file.replace(/\.ts$/, '');
     const sprites: Sprites = (await import(path.join(SRC, file))).default;
     const dir = path.join(OUT, product);

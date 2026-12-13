@@ -1,0 +1,203 @@
+{
+  "name": "Klingenpost",
+  "tagline": "Scharfe Klingen. Jeden Monat. Im Briefkasten.",
+  "pitchDate": "2012-03",
+  "origin": "vc",
+  "tier": { "multiplier": 10, "label": "Jackpot" },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „Dollar Shave Club“ (Version vom 11. Dezember 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Dollar_Shave_Club&oldid=1390903720"
+    }
+  },
+  "facts": [
+    {
+      "value": "Jan 2011",
+      "claim": "Start des Geschäftsbetriebs",
+      "source": "wiki",
+      "via": "Wall Street Journal, 12.04.2012"
+    },
+    {
+      "value": "Apr 2011",
+      "claim": "Website online",
+      "source": "wiki",
+      "via": "Wall Street Journal, 12.04.2012"
+    },
+    {
+      "value": "monatlich",
+      "claim": "Klingen kommen jeden Monat per Post",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$1 Mio.",
+      "claim": "Seed-Finanzierung im März 2012",
+      "source": "wiki",
+      "via": "VentureBeat, 06.03.2012"
+    },
+    {
+      "value": "$60",
+      "claim": "Umsatz pro Abo und Jahr bei angenommenen $5 im Monat",
+      "source": "calc",
+      "via": "12 × $5 (Annahme)"
+    },
+    {
+      "value": "$0,6 / 6 / 60 Mio.",
+      "claim": "Jahresumsatz bei 10.000 / 100.000 / 1 Mio. Abos",
+      "source": "calc",
+      "via": "Abos × $60"
+    },
+    {
+      "value": "06.03.2012",
+      "claim": "Start des Abos mit einem Video, das sich rasend verbreitet",
+      "source": "wiki",
+      "via": "Palm Beach Daily News"
+    },
+    {
+      "value": "12.000",
+      "claim": "Bestellungen in den ersten 48 Stunden nach dem Video",
+      "source": "wiki",
+      "via": "Los Angeles Times, 16.08.2013"
+    },
+    {
+      "value": "$9,8 Mio.",
+      "claim": "Series-A-Finanzierung im Oktober 2012",
+      "source": "wiki",
+      "via": "Dow Jones"
+    },
+    {
+      "value": "Ende 2012",
+      "claim": "Start in Kanada und Australien",
+      "source": "wiki",
+      "via": "Wired, 02.11.2012"
+    },
+    {
+      "value": "3,2 Mio.",
+      "claim": "Abonnenten im Jahr 2016",
+      "source": "wiki",
+      "via": "Fortune, 21.07.2016"
+    },
+    {
+      "value": "19.07.2016",
+      "claim": "Übernahme durch einen großen Konsumgüterkonzern",
+      "source": "wiki",
+      "via": "Fortune, 19.07.2016"
+    },
+    {
+      "value": "$1 Mrd.",
+      "claim": "Kaufpreis in bar (berichtet)",
+      "source": "wiki",
+      "via": "Fortune, 19.07.2016"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Klingenpost",
+      "text": "Scharfe Klingen. Jeden Monat. Im Briefkasten.",
+      "kicker": "Wir suchen $1 Mio. für den Start.",
+      "art": ["razor"],
+      "notes": [
+        "Begrüßen, Namen sagen",
+        "Frage ans Publikum: Wer rasiert sich?",
+        "Locker bleiben – wir sind die frechen Neuen"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Rasierklingen sind zu teuer",
+      "bullets": [
+        "Markenklingen kosten ein Vermögen",
+        "Man zahlt für Werbung, nicht für die Klinge",
+        "Und immer fehlen sie, wenn man sie braucht"
+      ],
+      "art": ["tag"],
+      "notes": ["Das Problem kennt jeder im Bad", "Ruhig übertreiben, es ist ein Pitch"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Ein Abo für Rasierklingen: günstig, einfach und automatisch jeden Monat per Post.",
+      "bullets": ["Kein Ladenbesuch", "Kein Vergessen", "Faire Preise"],
+      "art": ["mailbox", "razor"],
+      "notes": ["Ein Satz reicht: Klingen kommen von selbst", "Betonen: Abo jederzeit änderbar"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        { "art": "razor", "text": "Griff und Klingen online wählen" },
+        { "art": "mailbox", "text": "Jeden Monat neue Klingen per Post" },
+        { "art": "common/heart", "text": "Glatt rasiert, ohne Ladenbesuch" }
+      ],
+      "notes": ["Drei Schritte, kurz und lustig", "Ab Schritt zwei passiert alles von allein"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Unser Vorsprung",
+      "bullets": [
+        "Wir verkaufen direkt – kein Laden verdient mit",
+        "Freche Marke, die man weitererzählt",
+        "Jeder Kunde ist ein Abo: planbare Einnahmen",
+        "Später: mehr Produkte fürs Badezimmer"
+      ],
+      "notes": ["Marke statt Werbemillionen", "Abo = Kunden bleiben jahrelang"]
+    },
+    {
+      "layout": "model",
+      "title": "Geschäftsmodell",
+      "cards": [
+        { "value": "Abo", "label": "Klingen jeden Monat" },
+        { "value": "Online", "label": "direkt an die Haustür" }
+      ],
+      "text": "Rechenbeispiel: $5 im Monat sind $60 Umsatz pro Abo und Jahr.",
+      "notes": ["Kleiner Betrag, aber jeden Monat", "Die $5 sind nur ein Beispiel"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Team & nächste Schritte",
+      "items": [
+        { "date": "Jan 2011", "text": "Start mit eigenem Geld und einem Startup-Studio" },
+        { "date": "Apr 2011", "text": "Website online" },
+        {
+          "date": "Als Nächstes",
+          "text": "Großer Start mit einem lustigen Video, Versand ausbauen"
+        }
+      ],
+      "notes": ["Wofür ist das Geld?", "Das Video wird unsere Werbung"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz pro Jahr",
+      "bars": [
+        { "label": "10.000 Abos", "value": 600000, "text": "$0,6 Mio." },
+        { "label": "100.000 Abos", "value": 6000000, "text": "$6 Mio." },
+        { "label": "1 Mio. Abos", "value": 60000000, "text": "$60 Mio." }
+      ],
+      "footnote": "Annahme: $5 pro Monat und Abo. Rechenbeispiel, keine Prognose.",
+      "notes": ["Groß denken!", "Jedes Abo zahlt jeden Monat wieder"]
+    }
+  ],
+  "reveal": {
+    "basis": "Dollar Shave Club (USA)",
+    "headline": "Ein einziges Startvideo brachte 12.000 Bestellungen in 48 Stunden.",
+    "timeline": [
+      {
+        "date": "6. März 2012",
+        "text": "Start des Abos mit einem frechen Video, das sich rasend verbreitet."
+      },
+      { "date": "März 2012", "text": "12.000 Bestellungen in den ersten 48 Stunden." },
+      {
+        "date": "Okt 2012",
+        "text": "$9,8 Mio. Series-A-Finanzierung, Ende 2012 Start in Kanada und Australien."
+      },
+      { "date": "2016", "text": "3,2 Mio. Abonnenten." },
+      {
+        "date": "19. Juli 2016",
+        "text": "Ein großer Konsumgüterkonzern kauft die Firma für berichtete $1 Mrd. in bar."
+      }
+    ],
+    "summary": "Aus $1 Mio. Startkapital wurde gut vier Jahre später ein Verkauf für rund $1 Mrd.",
+    "art": "video"
+  }
+}

@@ -1,0 +1,270 @@
+{
+  "name": "Faltgruß",
+  "tagline": "Grußkarten, die aufklappen und lebendig werden.",
+  "pitchDate": "2015",
+  "origin": "tv",
+  "tier": {
+    "multiplier": 5,
+    "label": "Starker Erfolg"
+  },
+  "sources": {
+    "success": {
+      "title": "SUCCESS, 4. März 2016",
+      "url": "https://www.success.com/how-lovepop-survived-the-shark-tank"
+    },
+    "cnbc": {
+      "title": "CNBC, 23. Mai 2018",
+      "url": "https://www.cnbc.com/2018/05/23/shark-tank-backed-lovepop-raised-12m-to-sell-3d-wedding-invites.html"
+    }
+  },
+  "facts": [
+    {
+      "value": "2013",
+      "claim": "Die beiden Gründer treffen sich an einer Business School wieder",
+      "source": "success",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "2014",
+      "claim": "Gründung, noch während des Studiums",
+      "source": "cnbc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Kirigami",
+      "claim": "Karten sind von der asiatischen Papierschnitt-Kunst inspiriert, handgefertigt in Vietnam",
+      "source": "success",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$8–12",
+      "claim": "Preis pro Karte",
+      "source": "success",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$5",
+      "claim": "Aufpreis für einen handgeschriebenen Gruß",
+      "source": "success",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$300.000",
+      "claim": "Umsatz in den 18 Monaten vor der Show",
+      "source": "success",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "ca. $200.000",
+      "claim": "Umsatz pro Jahr vor der Show",
+      "source": "calc",
+      "via": "$300.000 / 18 × 12"
+    },
+    {
+      "value": "$300.000 für 15 %",
+      "claim": "Deal mit einem Investor der Show (2015)",
+      "source": "cnbc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$2 Mio.",
+      "claim": "Bewertung beim Deal",
+      "source": "calc",
+      "via": "$300.000 / 15 %"
+    },
+    {
+      "value": "$500.000",
+      "claim": "Umsatz allein im Dezember 2015 nach der Ausstrahlung",
+      "source": "success",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "über 100.000",
+      "claim": "Verkaufte Karten vor Weihnachten 2015",
+      "source": "success",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$2,6 Mio.",
+      "claim": "Wagniskapital Ende 2015",
+      "source": "success",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "5×",
+      "claim": "Umsatz bleibt beim Fünffachen des Niveaus vor der Show (Frühjahr 2016)",
+      "source": "success",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "über $18 Mio.",
+      "claim": "Umsatz 2017",
+      "source": "cnbc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$12,5 Mio.",
+      "claim": "Finanzierungsrunde unter Führung eines Wagniskapitalgebers (Januar 2018)",
+      "source": "cnbc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "ca. 90×",
+      "claim": "Umsatz 2017 im Verhältnis zum Jahresumsatz vor der Show",
+      "source": "calc",
+      "via": "$18 Mio. / $200.000"
+    },
+    {
+      "value": "$2 Mio.",
+      "claim": "Umsatz bei 200.000 Karten",
+      "source": "calc",
+      "via": "200.000 × $10"
+    },
+    {
+      "value": "$10 Mio.",
+      "claim": "Umsatz bei 1 Mio. Karten",
+      "source": "calc",
+      "via": "1.000.000 × $10"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Faltgruß",
+      "text": "Grußkarten, die aufklappen und lebendig werden.",
+      "kicker": "Wir suchen einen Partner, der mit uns wächst.",
+      "art": ["card"],
+      "notes": ["Begrüßen, Namen sagen", "Eine Karte langsam aufklappen – Effekt wirken lassen"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Grußkarten sind langweilig",
+      "bullets": [
+        "Alle sehen gleich aus",
+        "Gelesen, kurz gelächelt, weggeworfen",
+        "Niemand erinnert sich an eine Karte"
+      ],
+      "art": ["flat"],
+      "notes": ["Frage: Welche Karte hast du aufgehoben?"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Pop-up-Karten aus fein geschnittenem Papier: Beim Aufklappen entsteht ein kleines Kunstwerk.",
+      "bullets": ["Inspiriert vom Kirigami", "Von Hand gefertigt", "Für jeden Anlass"],
+      "art": ["card", "flower"],
+      "notes": ["Kirigami = Papierschnitt-Kunst aus Asien", "Karte herumgeben lassen"]
+    },
+    {
+      "layout": "steps",
+      "title": "So entsteht eine Karte",
+      "steps": [
+        {
+          "art": "flower",
+          "text": "Wir entwerfen das Motiv"
+        },
+        {
+          "art": "card",
+          "text": "Kunsthandwerker schneiden und falten es von Hand"
+        },
+        {
+          "art": "common/box",
+          "text": "Die Karte kommt per Post – auf Wunsch mit handgeschriebenem Gruß"
+        }
+      ],
+      "notes": ["Handarbeit betonen", "Kein Drucker kann das"]
+    },
+    {
+      "layout": "model",
+      "title": "Geschäftsmodell",
+      "cards": [
+        {
+          "value": "$8–12",
+          "label": "pro Karte"
+        },
+        {
+          "value": "+$5",
+          "label": "für einen handgeschriebenen Gruß"
+        }
+      ],
+      "text": "Verkauf über unsere Website, direkt an die Kunden.",
+      "notes": ["Höherer Preis als normale Karten – und trotzdem gekauft"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Was wir schon geschafft haben",
+      "bullets": [
+        "$300.000 Umsatz in 18 Monaten",
+        "Gegründet 2014, noch während des Studiums",
+        "Von Hand gefertigt in Vietnam",
+        "Jeder Feiertag ist ein neuer Anlass"
+      ],
+      "notes": ["Zahlen ruhig und klar sagen", "Wir sind schon im Markt"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Team & nächste Schritte",
+      "items": [
+        {
+          "date": "2013",
+          "text": "Die Gründer treffen sich an der Business School wieder"
+        },
+        {
+          "date": "2014",
+          "text": "Gründung und erste Karten"
+        },
+        {
+          "date": "Als Nächstes",
+          "text": "Mehr Motive, mehr Anlässe, mehr Kunden"
+        }
+      ],
+      "notes": ["Wofür ist das Geld?", "Weihnachten ist unsere große Saison"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz pro Jahr",
+      "bars": [
+        {
+          "label": "200.000 Karten",
+          "value": 2000000,
+          "text": "$2 Mio."
+        },
+        {
+          "label": "1 Mio. Karten",
+          "value": 10000000,
+          "text": "$10 Mio."
+        }
+      ],
+      "footnote": "Annahme: $10 pro Karte. Rechenbeispiel, keine Prognose.",
+      "notes": ["Jeder schickt Karten", "Groß denken!"]
+    }
+  ],
+  "reveal": {
+    "basis": "Lovepop (USA)",
+    "headline": "Aus Papier wurde ein Millionengeschäft.",
+    "timeline": [
+      {
+        "date": "2015",
+        "text": "Ein Investor der Show steigt ein: $300.000 für 15 %."
+      },
+      {
+        "date": "Dez. 2015",
+        "text": "$500.000 Umsatz in einem einzigen Monat, über 100.000 Karten bis Weihnachten."
+      },
+      {
+        "date": "Ende 2015",
+        "text": "$2,6 Mio. Wagniskapital."
+      },
+      {
+        "date": "2017",
+        "text": "Über $18 Mio. Umsatz."
+      },
+      {
+        "date": "Jan. 2018",
+        "text": "Neue Finanzierungsrunde über $12,5 Mio."
+      }
+    ],
+    "summary": "Der Jahresumsatz 2017 war rund 90-mal so hoch wie vor der Show.",
+    "art": "card"
+  }
+}

@@ -1,0 +1,281 @@
+{
+  "name": "Schwebeblick",
+  "tagline": "Hochwerfen. Loslaufen. Die Kamera folgt dir.",
+  "pitchDate": "2015-11",
+  "origin": "vc",
+  "tier": {
+    "multiplier": 0,
+    "label": "Pleite"
+  },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „Lily Robotics“ (Version vom 9. Dezember 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Lily_Robotics&oldid=1390364404"
+    }
+  },
+  "facts": [
+    {
+      "value": "2013",
+      "claim": "Gründungsjahr",
+      "source": "wiki",
+      "via": "Forbes, 2015"
+    },
+    {
+      "value": "Mai 2015",
+      "claim": "Vorstellung der fliegenden Kamera",
+      "source": "wiki",
+      "via": "Forbes, 2015"
+    },
+    {
+      "value": "$499",
+      "claim": "Preis der Kamera-Drohne",
+      "source": "wiki",
+      "via": "International Business Times"
+    },
+    {
+      "value": "IP67",
+      "claim": "Wasserdicht (Kamera und Tracker)",
+      "source": "wiki",
+      "via": "CNBC"
+    },
+    {
+      "value": "1080p, 60 fps",
+      "claim": "Videoauflösung und Bildrate",
+      "source": "wiki",
+      "via": "Business Insider"
+    },
+    {
+      "value": "7",
+      "claim": "Arten von Sensoren in der Kamera",
+      "source": "wiki",
+      "via": "CNBC"
+    },
+    {
+      "value": "ca. 1,3 kg",
+      "claim": "Gewicht",
+      "source": "wiki",
+      "via": "CNBC"
+    },
+    {
+      "value": "Feb 2016",
+      "claim": "Ursprünglich geplante Auslieferung",
+      "source": "wiki",
+      "via": "TechCrunch; New York Times"
+    },
+    {
+      "value": "$5 / 25 / 50 Mio.",
+      "claim": "Umsatz bei 10.000 / 50.000 / 100.000 Vorbestellungen",
+      "source": "calc",
+      "via": "Vorbestellungen × $499, gerundet"
+    },
+    {
+      "value": "$14 Mio.",
+      "claim": "Series-A-Finanzierung im Dezember 2015",
+      "source": "wiki",
+      "via": "TechCrunch; Silicon Valley Business Journal"
+    },
+    {
+      "value": "Sommer 2016",
+      "claim": "Auslieferung verschoben",
+      "source": "wiki",
+      "via": "TechCrunch; New York Times"
+    },
+    {
+      "value": "ca. 60.000",
+      "claim": "Vorbestellungen",
+      "source": "wiki",
+      "via": "TechCrunch"
+    },
+    {
+      "value": "über $34 Mio.",
+      "claim": "Vorbestell-Umsatz in den ersten acht Monaten",
+      "source": "wiki",
+      "via": "Fortune; Recode"
+    },
+    {
+      "value": "12.01.2017",
+      "claim": "E-Mail an alle Kunden: Kamera kann nicht gebaut werden, Geld zurück",
+      "source": "wiki",
+      "via": "BBC News"
+    },
+    {
+      "value": "$34 Mio.",
+      "claim": "Schulden bei der Schließung",
+      "source": "wiki",
+      "via": "BBC News"
+    },
+    {
+      "value": "12.01.2017",
+      "claim": "Klage der Staatsanwaltschaft San Francisco wegen Täuschung der Kunden",
+      "source": "wiki",
+      "via": "Recode; San Francisco Business Times"
+    },
+    {
+      "value": "27.02.2017",
+      "claim": "Insolvenzantrag (Chapter 11)",
+      "source": "wiki",
+      "via": "sUAS News"
+    },
+    {
+      "value": "30.05.2017",
+      "claim": "Eine andere Drohnenfirma kauft Marke und Reste",
+      "source": "wiki",
+      "via": "Digital Trends"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Schwebeblick",
+      "text": "Hochwerfen. Loslaufen. Die Kamera folgt dir.",
+      "kicker": "Wir suchen Investoren für die Serienfertigung.",
+      "art": ["drone"],
+      "notes": [
+        "Begrüßen, Namen sagen",
+        "Mit der Hand eine Wurfbewegung machen",
+        "Ein Satz: Eine Kamera, die von selbst fliegt"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Wer fotografiert, fehlt auf dem Foto",
+      "bullets": [
+        "Urlaubsfotos: Einer steht immer hinter der Kamera",
+        "Selfie-Sticks sind wackelig und kurz",
+        "Drohnen steuern ist schwer"
+      ],
+      "art": ["photo"],
+      "notes": [
+        "Die Idee kam nach einem Familienurlaub",
+        "Frage: Wer ist auf euren Urlaubsfotos nie drauf?"
+      ]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Eine Kamera-Drohne ohne Fernbedienung. Sie folgt einem kleinen Tracker, den du am Handgelenk trägst.",
+      "bullets": ["Kein Steuern", "Kein Selfie-Stick", "Du bist immer im Bild"],
+      "art": ["drone", "tracker"],
+      "notes": ["GPS und Bilderkennung finden dich", "Betonen: Jeder kann das bedienen"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        {
+          "art": "drone",
+          "text": "In die Luft werfen"
+        },
+        {
+          "art": "tracker",
+          "text": "Sie folgt deinem Tracker"
+        },
+        {
+          "art": "photo",
+          "text": "Video in HD – mit dir drauf"
+        }
+      ],
+      "notes": ["Drei Schritte, mit den Händen zeigen", "Wie ein Kameramann, der immer dabei ist"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Technik",
+      "bullets": [
+        "Wasserdicht nach IP67 – auch der Tracker",
+        "Video in 1080p mit 60 Bildern pro Sekunde",
+        "7 Arten von Sensoren, GPS und zwei Kameras",
+        "Gewicht ca. 1,3 kg"
+      ],
+      "notes": [
+        "Wasserdicht: Surfen, Skifahren, Radfahren",
+        "Kein Spielzeug, echte Robotik aus der Uni"
+      ]
+    },
+    {
+      "layout": "model",
+      "title": "Geschäftsmodell",
+      "cards": [
+        {
+          "value": "$499",
+          "label": "pro Kamera"
+        },
+        {
+          "value": "Feb 2016",
+          "label": "Auslieferung geplant"
+        }
+      ],
+      "text": "Kunden bestellen schon heute vor und zahlen im Voraus.",
+      "notes": ["Vorbestellungen zeigen: Die Leute wollen das", "Geld kommt vor der Produktion"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Team & nächste Schritte",
+      "items": [
+        {
+          "date": "2013",
+          "text": "Gründung durch zwei Robotiker aus einem Uni-Labor"
+        },
+        {
+          "date": "Mai 2015",
+          "text": "Vorstellung, Start der Vorbestellungen"
+        },
+        {
+          "date": "Feb 2016",
+          "text": "Auslieferung an die ersten Kunden"
+        }
+      ],
+      "notes": ["Wofür ist das Geld?", "Fertigung hochfahren, pünktlich liefern"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz aus Vorbestellungen",
+      "bars": [
+        {
+          "label": "10.000 Kameras",
+          "value": 5000000,
+          "text": "$5 Mio."
+        },
+        {
+          "label": "50.000 Kameras",
+          "value": 25000000,
+          "text": "$25 Mio."
+        },
+        {
+          "label": "100.000 Kameras",
+          "value": 50000000,
+          "text": "$50 Mio."
+        }
+      ],
+      "footnote": "Annahme: $499 pro Kamera, gerundet. Rechenbeispiel, keine Prognose.",
+      "notes": ["Groß denken!", "Jeder Urlauber ist ein Kunde"]
+    }
+  ],
+  "reveal": {
+    "basis": "Lily Robotics (USA)",
+    "headline": "Über $34 Mio. Vorbestellungen – aber keine einzige Kamera wurde ausgeliefert.",
+    "timeline": [
+      {
+        "date": "Dez 2015",
+        "text": "$14 Mio. Series-A-Finanzierung. Die Auslieferung wird auf Sommer 2016 verschoben."
+      },
+      {
+        "date": "Nach 8 Monaten",
+        "text": "Rund 60.000 Vorbestellungen, über $34 Mio. Vorbestell-Umsatz."
+      },
+      {
+        "date": "12. Jan 2017",
+        "text": "E-Mail an alle Kunden: Die Kamera kann nicht gebaut werden, das Geld kommt zurück. Am selben Tag klagt die Staatsanwaltschaft wegen Täuschung der Kunden."
+      },
+      {
+        "date": "27. Feb 2017",
+        "text": "Insolvenzantrag."
+      },
+      {
+        "date": "30. Mai 2017",
+        "text": "Eine andere Drohnenfirma kauft Marke und Reste."
+      }
+    ],
+    "summary": "Die Firma schloss mit rund $34 Mio. Schulden; die Kunden warteten im Insolvenzverfahren auf ihr Geld.",
+    "art": "refund"
+  }
+}

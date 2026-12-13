@@ -1,0 +1,238 @@
+{
+  "name": "Neigeroller",
+  "tagline": "Lehn dich nach vorn – und los geht's.",
+  "pitchDate": "2001-12",
+  "origin": "vc",
+  "tier": {
+    "multiplier": 0.1,
+    "label": "Fast alles weg"
+  },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „Segway Inc.“ (Version vom 11. Dezember 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Segway_Inc.&oldid=1390874978"
+    }
+  },
+  "facts": [
+    {
+      "value": "1993",
+      "claim": "Erstes Patent des Erfinders für ein selbstbalancierendes Fahrzeug angemeldet (erteilt 1997)",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Juli 1999",
+      "claim": "Gründung der Firma",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Dez 2001",
+      "claim": "Vorstellung des Rollers, erste Auslieferungen Anfang 2002",
+      "source": "wiki",
+      "via": "ExtremeTech, 03.12.2001"
+    },
+    {
+      "value": "40.000",
+      "claim": "Verkaufsziel pro Jahr zum Marktstart",
+      "source": "wiki",
+      "via": "CNN / FSB, 01.04.2004"
+    },
+    {
+      "value": "50.000–100.000",
+      "claim": "Erwartete Verkäufe in den ersten 13 Monaten",
+      "source": "wiki",
+      "via": "ZDNet, 29.09.2003"
+    },
+    {
+      "value": "6.000",
+      "claim": "Verkaufte Geräte bis 2003",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "ca. 23.500",
+      "claim": "Alle bis Sep 2006 verkauften Geräte zurückgerufen (Softwarefehler)",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "ca. $100 Mio.",
+      "claim": "Ausgaben für die Entwicklung des Rollers",
+      "source": "wiki",
+      "via": "USA Today, 30.05.2006"
+    },
+    {
+      "value": "Dez 2009",
+      "claim": "Verkauf an eine Investorengruppe",
+      "source": "wiki",
+      "via": "PC Magazine, 18.01.2010"
+    },
+    {
+      "value": "$9 Mio.",
+      "claim": "Kaufpreis bei der Übernahme im Februar 2013",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "mehr als $75 Mio.",
+      "claim": "Verkauf an ein Robotik-Startup aus Peking am 01.04.2015",
+      "source": "wiki",
+      "via": "CNN, 30.10.2018"
+    },
+    {
+      "value": "15.07.2020",
+      "claim": "Produktion des Rollers eingestellt, 21 Beschäftigte im Werk entlassen",
+      "source": "wiki",
+      "via": "CNN, 23.06.2020"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Neigeroller",
+      "text": "Lehn dich nach vorn – und los geht's.",
+      "kicker": "Die Erfindung, die unsere Städte verändern wird.",
+      "art": ["scooter"],
+      "notes": ["Begrüßen, Namen sagen", "Spannung aufbauen: So etwas habt ihr noch nie gesehen"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Die Stadt steht still",
+      "bullets": [
+        "Autos stehen im Stau",
+        "Für kurze Wege ist das Auto zu groß",
+        "Zu Fuß dauert es zu lange"
+      ],
+      "art": ["jam"],
+      "notes": [
+        "Wer stand heute schon im Stau?",
+        "Die meisten Wege sind nur ein paar Kilometer lang"
+      ]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Ein Roller mit zwei Rädern nebeneinander, der sich selbst im Gleichgewicht hält.",
+      "bullets": ["Kein Gas, keine Bremse", "Lenken durch Lehnen", "Elektrisch, ohne Abgase"],
+      "art": ["scooter"],
+      "notes": ["Sensoren und Motoren halten ihn aufrecht", "Man kann nicht umfallen – das betonen"]
+    },
+    {
+      "layout": "steps",
+      "title": "So fährt man",
+      "steps": [
+        {
+          "art": "scooter",
+          "text": "Aufsteigen – er balanciert von selbst"
+        },
+        {
+          "art": "rider",
+          "text": "Nach vorn lehnen: losfahren"
+        },
+        {
+          "art": "stop",
+          "text": "Zurücklehnen: anhalten"
+        }
+      ],
+      "notes": ["Vormachen! Ein bisschen nach vorn lehnen", "Man lernt es in Minuten"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Unser Vorsprung",
+      "bullets": [
+        "Erstes Patent für die Balance-Technik schon 1993",
+        "Ein bekannter Erfinder steckt dahinter",
+        "Niemand sonst baut so etwas",
+        "Für Pendler, Polizei, Lagerhallen und Firmengelände"
+      ],
+      "notes": ["Jahre an Entwicklung, die keiner kopieren kann", "Viele Märkte auf einmal"]
+    },
+    {
+      "layout": "model",
+      "title": "Unsere Ziele",
+      "cards": [
+        {
+          "value": "40.000",
+          "label": "Roller pro Jahr"
+        },
+        {
+          "value": "50.000–100.000",
+          "label": "verkaufte Roller in den ersten 13 Monaten"
+        }
+      ],
+      "text": "Wir verkaufen die Roller an Privatleute und an Firmen und Behörden mit großen Geländen.",
+      "notes": ["Die Zahlen laut und selbstbewusst sagen", "Firmenkunden kaufen gleich mehrere"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Team & nächste Schritte",
+      "items": [
+        {
+          "date": "1993",
+          "text": "Erstes Patent"
+        },
+        {
+          "date": "Juli 1999",
+          "text": "Gründung der Firma"
+        },
+        {
+          "date": "Anfang 2002",
+          "text": "Erste Auslieferungen, dann Produktion hochfahren"
+        }
+      ],
+      "notes": ["Wofür ist das Geld?", "Eine eigene Fabrik für viele tausend Roller"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: verkaufte Roller",
+      "bars": [
+        {
+          "label": "Jahresziel",
+          "value": 40000,
+          "text": "40.000"
+        },
+        {
+          "label": "13 Monate, vorsichtig",
+          "value": 50000,
+          "text": "50.000"
+        },
+        {
+          "label": "13 Monate, mutig",
+          "value": 100000,
+          "text": "100.000"
+        }
+      ],
+      "footnote": "Annahme: unsere Erwartungen zum Marktstart. Rechenbeispiel, keine Prognose.",
+      "notes": ["Und das ist nur der Anfang", "Jede Stadt der Welt ist ein Markt"]
+    }
+  ],
+  "reveal": {
+    "basis": "Segway (USA)",
+    "headline": "Statt 50.000 Rollern im ersten Jahr waren bis 2003 rund 6.000 verkauft.",
+    "timeline": [
+      {
+        "date": "2003",
+        "text": "Rund 6.000 Roller sind verkauft."
+      },
+      {
+        "date": "Sep 2006",
+        "text": "Rückruf aller rund 23.500 bis dahin verkauften Roller wegen eines Softwarefehlers."
+      },
+      {
+        "date": "Dez 2009",
+        "text": "Die Firma wird an eine Investorengruppe verkauft."
+      },
+      {
+        "date": "Feb 2013",
+        "text": "Ein neuer Käufer übernimmt die Firma für $9 Mio."
+      },
+      {
+        "date": "Apr 2015",
+        "text": "Verkauf für mehr als $75 Mio. an ein Robotik-Startup aus Peking; 2020 endet die Produktion des Rollers."
+      }
+    ],
+    "summary": "Rund $100 Mio. kostete die Entwicklung – 2013 wechselte die ganze Firma für $9 Mio. den Besitzer.",
+    "art": "scooter"
+  }
+}

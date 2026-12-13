@@ -1,0 +1,207 @@
+{
+  "name": "Klingelauge",
+  "tagline": "Die Türklingel, die dir aufs Handy zeigt, wer davorsteht.",
+  "pitchDate": "2013",
+  "origin": "tv",
+  "tier": { "multiplier": 10, "label": "Jackpot" },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „Ring (company)“ (Version vom 11. Dezember 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Ring_(company)&oldid=1390911311"
+    }
+  },
+  "facts": [
+    {
+      "value": "Dez. 2012",
+      "claim": "Erste Berichte: Türklingel mit Kamera, Bild und Gegensprechen auf dem Smartphone",
+      "source": "wiki",
+      "via": "Complex Networks, 07.12.2012"
+    },
+    {
+      "value": "$364.000",
+      "claim": "Ergebnis der Crowdfunding-Kampagne vor der Show",
+      "source": "wiki",
+      "via": "Bloomberg / Apartment Therapy"
+    },
+    {
+      "value": "$250.000",
+      "claim": "Ziel der Crowdfunding-Kampagne",
+      "source": "wiki",
+      "via": "Bloomberg / Apartment Therapy"
+    },
+    {
+      "value": "$700.000",
+      "claim": "Geforderte Investition in der Gründershow 2013",
+      "source": "wiki",
+      "via": "Inc., 19.08.2015"
+    },
+    {
+      "value": "$7 Mio.",
+      "claim": "Vom Gründer genannte Firmenbewertung in der Show",
+      "source": "wiki",
+      "via": "Inc., 19.08.2015"
+    },
+    {
+      "value": "10 %",
+      "claim": "Angebotener Anteil",
+      "source": "calc",
+      "via": "$700.000 / $7 Mio."
+    },
+    {
+      "value": "1 Angebot",
+      "claim": "Ein Investor der Show machte ein Angebot, der Gründer lehnte ab",
+      "source": "wiki",
+      "via": "Business Insider, 2017"
+    },
+    {
+      "value": "$5 Mio.",
+      "claim": "Zusätzlicher Umsatz durch den Auftritt (Schätzung des Gründers)",
+      "source": "wiki",
+      "via": "Business Insider, 2017"
+    },
+    {
+      "value": "26.09.2014",
+      "claim": "Neuer Name und zweite Gerätegeneration, jetzt als Sicherheitsprodukt",
+      "source": "wiki",
+      "via": "TechCrunch, 29.09.2014"
+    },
+    {
+      "value": "über $200 Mio.",
+      "claim": "Eingesammeltes Wagniskapital bis 2017",
+      "source": "wiki",
+      "via": "Forbes, 22.02.2017"
+    },
+    {
+      "value": "12.04.2018",
+      "claim": "Übernahme durch einen großen Online-Händler",
+      "source": "wiki",
+      "via": "Amazon 10-K 2018 / Recode, 27.02.2018"
+    },
+    {
+      "value": "ca. $839 Mio.",
+      "claim": "Kaufpreis laut Artikeltext (Einleitung nennt ca. $1,15 Mrd.)",
+      "source": "wiki",
+      "via": "Amazon 10-K 2018 / Recode, 27.02.2018"
+    },
+    {
+      "value": "1.300",
+      "claim": "Mitarbeitende 2018",
+      "source": "wiki",
+      "via": "Infobox (MarketWatch)"
+    },
+    {
+      "value": "über 100×",
+      "claim": "Kaufpreis im Verhältnis zur Bewertung in der Show",
+      "source": "calc",
+      "via": "$839 Mio. / $7 Mio. ≈ 120"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Klingelauge",
+      "text": "Die Türklingel, die dir aufs Handy zeigt, wer davorsteht.",
+      "kicker": "Wir suchen $700.000 für 10 % unserer Firma.",
+      "art": ["bell"],
+      "notes": [
+        "Begrüßen, Namen sagen",
+        "Frage ans Publikum: Wer hat schon mal ein Paket verpasst?"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Wer steht da?",
+      "bullets": [
+        "Es klingelt – und du bist im Keller, im Garten oder im Büro",
+        "Paketbote weg, Paket auch",
+        "Fremden die Tür öffnen? Lieber nicht"
+      ],
+      "art": ["door"],
+      "notes": ["Das Problem kennt jeder", "Kurz eine eigene Geschichte erzählen"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Eine Klingel mit Kamera, Mikrofon und Lautsprecher, die mit dem WLAN verbunden ist.",
+      "bullets": ["Sehen, wer klingelt", "Mit dem Besuch sprechen", "Von überall auf der Welt"],
+      "art": ["bell", "phone"],
+      "notes": ["Gerät hochhalten", "Betonen: Du musst nicht zu Hause sein"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        { "art": "bell", "text": "Besuch drückt die Klingel" },
+        { "art": "phone", "text": "Dein Handy zeigt das Video" },
+        { "art": "common/team", "text": "Du sprichst mit ihm – von überall" }
+      ],
+      "notes": ["Drei Schritte, langsam erklären", "Live vorführen, wenn möglich"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Für wen?",
+      "bullets": [
+        "Alle, die Pakete bekommen",
+        "Familien, die wissen wollen, wer vor der Tür steht",
+        "Menschen, die viel unterwegs sind",
+        "Alle mit einer ganz normalen Klingel"
+      ],
+      "notes": ["Jedes Haus hat eine Tür", "Der Markt ist riesig"]
+    },
+    {
+      "layout": "model",
+      "title": "Die Leute wollen es",
+      "cards": [
+        { "value": "$364.000", "label": "per Crowdfunding eingesammelt" },
+        { "value": "$250.000", "label": "war unser Ziel" }
+      ],
+      "text": "Unsere Unterstützer haben mehr gegeben, als wir verlangt haben.",
+      "notes": ["Beweis: Es gibt Nachfrage", "Das Geld kam von Kunden, nicht von Investoren"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Nächste Schritte",
+      "items": [
+        { "date": "Dez. 2012", "text": "Erste Klingel vorgestellt" },
+        { "date": "2013", "text": "Crowdfunding geschafft, erste Kunden" },
+        {
+          "date": "Als Nächstes",
+          "text": "Mehr Geräte bauen, Läden gewinnen, mehr Sicherheit fürs Haus"
+        }
+      ],
+      "notes": ["Wofür ist das Geld?", "Klingel heute, ganzes Haus morgen"]
+    },
+    {
+      "layout": "chart",
+      "title": "Unser Angebot",
+      "bars": [
+        { "label": "Bewertung", "value": 7000000, "text": "$7 Mio." },
+        { "label": "Investition", "value": 700000, "text": "$700.000" }
+      ],
+      "footnote": "$700.000 für 10 % der Firma. Rechenbeispiel, keine Prognose.",
+      "notes": ["Selbstbewusst bleiben", "Wer steigt ein?"]
+    }
+  ],
+  "reveal": {
+    "basis": "Ring (USA)",
+    "headline": "Abgelehnt in der Show – fünf Jahre später für Hunderte Millionen verkauft.",
+    "timeline": [
+      { "date": "2013", "text": "In der Gründershow kommt nur ein Angebot, der Gründer lehnt ab." },
+      {
+        "date": "Danach",
+        "text": "Laut Gründer bringt der Auftritt rund $5 Mio. zusätzlichen Umsatz."
+      },
+      { "date": "Sep. 2014", "text": "Neuer Name, neue Klingel – jetzt als Sicherheitsprodukt." },
+      {
+        "date": "bis 2017",
+        "text": "Über $200 Mio. Wagniskapital, unter anderem von einer Großbank."
+      },
+      {
+        "date": "12. Apr. 2018",
+        "text": "Ein großer Online-Händler kauft die Firma für rund $839 Mio."
+      }
+    ],
+    "summary": "Kaufpreis über 100-mal so hoch wie die Bewertung in der Show; 2018 hatte die Firma rund 1.300 Mitarbeitende.",
+    "art": "bell"
+  }
+}

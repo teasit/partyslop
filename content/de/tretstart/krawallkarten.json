@@ -1,0 +1,213 @@
+{
+  "name": "Krawallkarten",
+  "tagline": "Das Kartenspiel, bei dem die Katze explodiert.",
+  "pitchDate": "2015-01",
+  "origin": "crowd",
+  "tier": { "multiplier": 8, "label": "Riesenerfolg" },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „Exploding Kittens“ (Version vom 4. Dezember 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Exploding_Kittens&oldid=1389585941"
+    },
+    "cnbc": {
+      "title": "CNBC: „How 'Exploding Kittens' blew up into a fortune“ (28.09.2016)",
+      "url": "https://www.cnbc.com/2016/09/28/how-exploding-kittens-blew-up-into-a-fortune.html"
+    }
+  },
+  "facts": [
+    {
+      "value": "$10.000",
+      "claim": "Ziel der Crowdfunding-Kampagne",
+      "source": "wiki",
+      "via": "CNET"
+    },
+    {
+      "value": "Jan 2015",
+      "claim": "Start der Crowdfunding-Kampagne",
+      "source": "cnbc",
+      "via": "Artikeltext"
+    },
+    { "value": "$20", "claim": "Preis pro Kartenspiel", "source": "cnbc", "via": "Artikeltext" },
+    {
+      "value": "4 Karten + Entschärfung",
+      "claim": "Jede Person zieht vier Karten und bekommt eine Entschärfungskarte; wer eine Explosionskarte ohne Entschärfung zieht, scheidet aus",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Spielerzahl − 1",
+      "claim": "So viele Explosionskarten liegen im Stapel",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "5",
+      "claim": "Höchstzahl der Spielenden im Grundspiel",
+      "source": "wiki",
+      "via": "Artikeltext (Erweiterung Okt 2016: von fünf auf sechs)"
+    },
+    {
+      "value": "8 Minuten",
+      "claim": "bis das Kampagnenziel erreicht war",
+      "source": "wiki",
+      "via": "CNET"
+    },
+    {
+      "value": "$1.333.586",
+      "claim": "Stand nach dem ersten Kampagnentag",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$8.782.571 von 219.382 Unterstützern",
+      "claim": "Ergebnis am 19.02.2015, Rekord bei der Zahl der Unterstützer",
+      "source": "wiki",
+      "via": "MarketWatch, 20.02.2015"
+    },
+    {
+      "value": "Juli–Sep 2015",
+      "claim": "Auslieferung an alle Unterstützer",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "2,5 Mio. Spiele, ca. $50 Mio.",
+      "claim": "In einem Jahr bestellte Kartenspiele zu je $20, geschätzter Umsatz",
+      "source": "cnbc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "30.07.2017",
+      "claim": "Partyausgabe exklusiv bei einer großen Handelskette",
+      "source": "wiki",
+      "via": "Forbes, 28.07.2017"
+    },
+    {
+      "value": "12.07.2024",
+      "claim": "Start einer Zeichentrickserie bei einem Streamingdienst",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$200.000 / $2 Mio. / $20 Mio.",
+      "claim": "Rechenbeispiel Umsatz",
+      "source": "calc",
+      "via": "10.000 / 100.000 / 1 Mio. Spiele × $20"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Krawallkarten",
+      "text": "Das Kartenspiel, bei dem die Katze explodiert.",
+      "kicker": "Unterstützt uns beim Crowdfunding!",
+      "art": ["deck"],
+      "notes": ["Begrüßen, Namen sagen", "Mit Spannung sagen: Hier fliegt gleich etwas in die Luft"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Spieleabende sind zäh",
+      "bullets": [
+        "Regeln lesen dauert ewig",
+        "Ein Spiel geht stundenlang",
+        "Wer früh verliert, langweilt sich"
+      ],
+      "art": ["common/team"],
+      "notes": ["Wer hat schon mal eine Stunde Regeln vorgelesen?", "Das Publikum fragen"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Ein schnelles Kartenspiel mit lustigen Katzenbildern. Wer die explodierende Katze zieht, fliegt raus.",
+      "bullets": ["Einfache Regeln", "Spannung bei jedem Zug", "Bis zu 5 Spieler"],
+      "art": ["deck", "bomb"],
+      "notes": ["Kurz und knackig erklären", "Die Bilder zeichnet ein bekannter Webcomic-Zeichner"]
+    },
+    {
+      "layout": "steps",
+      "title": "So wird gespielt",
+      "steps": [
+        { "art": "cards", "text": "Vier Karten und eine Entschärfung ziehen" },
+        { "art": "bomb", "text": "Reihum ziehen – im Stapel lauern Explosionskatzen" },
+        { "art": "cat", "text": "Wer zuletzt übrig ist, gewinnt" }
+      ],
+      "notes": [
+        "Im Stapel liegt immer eine Explosionskatze weniger als Spieler",
+        "Spannung bei jeder Karte!"
+      ]
+    },
+    {
+      "layout": "bullets",
+      "title": "Warum es klappt",
+      "bullets": [
+        "Die Webcomic-Fans kennen den Zeichenstil schon",
+        "Drei Erfinder, einer zeichnet einen bekannten Webcomic",
+        "Witzige Bilder, die man teilen will",
+        "Für Familien und Freundesgruppen"
+      ],
+      "notes": ["Die Fans warten schon", "Jeder Spieleabend macht neue Fans"]
+    },
+    {
+      "layout": "model",
+      "title": "Geschäftsmodell",
+      "cards": [
+        { "value": "$20", "label": "pro Kartenspiel" },
+        { "value": "$10.000", "label": "Ziel der Kampagne" }
+      ],
+      "text": "Wir drucken, sobald das Ziel erreicht ist. Danach: Läden, Erweiterungen, eine App.",
+      "notes": [
+        "Das Ziel ist klein – wir wollen erst mal drucken",
+        "Wer jetzt einsteigt, ist ganz früh dabei"
+      ]
+    },
+    {
+      "layout": "timeline",
+      "title": "Nächste Schritte",
+      "items": [
+        { "date": "Jan 2015", "text": "Start der Kampagne" },
+        { "date": "Danach", "text": "Druck und Versand an alle Unterstützer" },
+        { "date": "Als Nächstes", "text": "Erweiterungen und ein Spiel fürs Handy" }
+      ],
+      "notes": ["Wofür ist das Geld?", "Erst drucken, dann wachsen"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz",
+      "bars": [
+        { "label": "10.000 Spiele", "value": 200000, "text": "$200.000" },
+        { "label": "100.000 Spiele", "value": 2000000, "text": "$2 Mio." },
+        { "label": "1 Mio. Spiele", "value": 20000000, "text": "$20 Mio." }
+      ],
+      "footnote": "Annahme: $20 pro Kartenspiel. Rechenbeispiel, keine Prognose.",
+      "notes": ["Groß denken!", "Ein Kartenspiel ist billig zu drucken"]
+    }
+  ],
+  "reveal": {
+    "basis": "Exploding Kittens (USA)",
+    "headline": "Gesucht waren $10.000 – nach acht Minuten war das Ziel erreicht.",
+    "timeline": [
+      {
+        "date": "Jan 2015",
+        "text": "Kampagnenziel nach 8 Minuten erreicht, $1.333.586 am ersten Tag."
+      },
+      {
+        "date": "19. Feb 2015",
+        "text": "$8.782.571 von 219.382 Unterstützern – Rekord bei der Zahl der Unterstützer."
+      },
+      {
+        "date": "Sep 2016",
+        "text": "Laut Presse 2,5 Mio. Spiele in einem Jahr bestellt, geschätzt ca. $50 Mio. Umsatz."
+      },
+      {
+        "date": "Juli 2017",
+        "text": "Eine Partyausgabe kommt exklusiv in eine große Handelskette."
+      },
+      {
+        "date": "Juli 2024",
+        "text": "Eine Zeichentrickserie zum Spiel startet bei einem Streamingdienst."
+      }
+    ],
+    "summary": "Aus einem Kampagnenziel von $10.000 wurde eine Spielemarke mit geschätzt ca. $50 Mio. Umsatz im ersten Jahr.",
+    "art": "deck"
+  }
+}

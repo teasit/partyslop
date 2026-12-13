@@ -12,7 +12,7 @@ import { DEAL_CAP, FOUNDER_CUT, START_CASH, maxStake } from '../shared/games/tre
 
 test('tretstart: every built-in product is valid and sourced', () => {
   const all = loadProducts('de');
-  assert.ok(all.length >= 15, 'at least 15 products');
+  assert.ok(all.length >= 50, 'at least 50 products');
   for (const p of all) {
     assert.deepEqual(p.errors, [], p.id);
     for (const f of p.facts)
@@ -21,6 +21,12 @@ test('tretstart: every built-in product is valid and sourced', () => {
   assert.ok(all.some(isWinner) && all.some(isLoser), 'winners and losers');
   const names = all.map((p) => p.name);
   assert.equal(new Set(names).size, names.length, 'fictional names are unique');
+  // no show names anywhere in the text players see (source titles included; URLs may)
+  for (const p of all) {
+    const { sources, ...rest } = p;
+    const text = JSON.stringify([rest, Object.values(sources).map((s) => s.title)]);
+    assert.ok(!/shark tank|höhle der löwen|dragons' den/i.test(text), `${p.id}: no show name`);
+  }
   // the deck itself never names the real company
   for (const p of all) {
     const basis = p.reveal.basis.replace(/ \(.*\)$/, '').toLowerCase();
