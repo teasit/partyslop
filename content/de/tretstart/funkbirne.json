@@ -1,0 +1,279 @@
+{
+  "name": "Funkbirne",
+  "tagline": "Jede Farbe, jede Stimmung. Per Handy.",
+  "pitchDate": "2012-09",
+  "origin": "crowd",
+  "tier": {
+    "multiplier": 1,
+    "label": "Plus minus null"
+  },
+  "sources": {
+    "tnw": {
+      "title": "The Next Web: „The amazing LIFX hits Kickstarter to completely reimagine the lightbulb“ (17. September 2012)",
+      "url": "https://thenextweb.com/news/the-amazing-lifx-hits-kickstarter-completely-reimagine-lightbulb"
+    },
+    "buildings": {
+      "title": "Buildings: „Smart bulb pioneer LIFX acquired by IoT services specialist (UPDATED)“ (12. Februar 2019)",
+      "url": "https://www.buildings.com/building-systems-om/lighting/article/55257902/smart-bulb-pioneer-lifx-acquired-by-iot-services-specialist-updated"
+    },
+    "stockhead": {
+      "title": "Stockhead: „Buddy Platform eyes a bright future, picking up a smart-lighting company for $70m“ (7. Februar 2019)",
+      "url": "https://stockhead.com.au/tech/buddy-platform-eyes-a-bright-future-picking-up-a-smart-lighting-company-for-70m"
+    },
+    "il": {
+      "title": "Inside Lighting: „Feit Acquires Australian Smart Lighting Brand“ (4. August 2022)",
+      "url": "https://inside.lighting/news/22-08/feit-acquires-australian-smart-lighting-brand"
+    },
+    "9to5": {
+      "title": "9to5Mac: „LIFX lives on, as smart home brand is acquired; new products promised“ (8. August 2022)",
+      "url": "https://9to5mac.com/2022/08/08/lifx-lives/"
+    }
+  },
+  "facts": [
+    {
+      "value": "WLAN + LED + Farbe",
+      "claim": "Energiesparende LED-Birne mit WLAN, in vielen Farben, gesteuert per iPhone oder Android",
+      "source": "tnw",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Musik, Benachrichtigungen",
+      "claim": "Apps dimmen eine Birne oder das ganze Haus, wechseln die Farbe, blinken bei Nachrichten und tanzen zur Musik",
+      "source": "tnw",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "bis zu 25 Jahre",
+      "claim": "Lebensdauer der Birne",
+      "source": "tnw",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "110–260 V / 95 %",
+      "claim": "Läuft mit 110 bis 260 Volt, passend für 95 % der Stromnetze der Welt",
+      "source": "tnw",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$69",
+      "claim": "Preis für eine Birne in der Kampagne",
+      "source": "tnw",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$100.000",
+      "claim": "Ziel der Crowdfunding-Kampagne",
+      "source": "tnw",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "7 / sechs Monate",
+      "claim": "Sieben Leute im Team, sechs Monate Entwicklung und Tests",
+      "source": "tnw",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "März 2013",
+      "claim": "Geplante Auslieferung",
+      "source": "tnw",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$1,3 Mio.",
+      "claim": "Ergebnis der Crowdfunding-Kampagne 2012, in wenigen Tagen",
+      "source": "buildings",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "fast 2 Mio. / über 100",
+      "claim": "Verkaufte Lampen seit 2015 und Zahl der Länder (Angabe der Firma)",
+      "source": "buildings",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "AU$4 Mio. / AU$3,3 Mio. / AU$4,7 Mio.",
+      "claim": "Verlust 2016 / 2017 / 2018",
+      "source": "buildings",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "AU$38,5 Mio.",
+      "claim": "Umsatz im Kalenderjahr 2018",
+      "source": "stockhead",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$51 Mio. ($26,5 Mio. bar + $24,5 Mio. in Aktien)",
+      "claim": "Verkauf an eine börsennotierte IoT-Firma im Februar 2019",
+      "source": "buildings",
+      "via": "Artikeltext; Stockhead, 07.02.2019"
+    },
+    {
+      "value": "April 2022",
+      "claim": "Die Käuferfirma geht pleite",
+      "source": "9to5",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "August 2022",
+      "claim": "Ein Lampenhersteller kauft die Marke und Technik (nur die Vermögenswerte), Preis nicht veröffentlicht",
+      "source": "il",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$690.000 / $6,9 Mio. / $69 Mio.",
+      "claim": "Umsatz bei 10.000 / 100.000 / 1 Mio. Birnen",
+      "source": "calc",
+      "via": "$69 × Stückzahl"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Funkbirne",
+      "text": "Jede Farbe, jede Stimmung. Per Handy.",
+      "kicker": "Unterstützt uns und leuchtet als Erste!",
+      "art": ["bulb"],
+      "notes": [
+        "Begrüßen, Namen sagen",
+        "Licht im Raum dimmen, wenn möglich",
+        "Ein Satz: die Glühbirne, neu erfunden"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Licht ist von gestern",
+      "bullets": [
+        "An oder aus – mehr kann der Schalter nicht",
+        "Immer dieselbe Farbe",
+        "Aufstehen, um das Licht zu löschen"
+      ],
+      "art": ["switch"],
+      "notes": ["Publikum fragen: Wer ist heute schon aufgestanden, nur um das Licht auszumachen?"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Eine LED-Birne mit WLAN. Einfach in die normale Fassung drehen und per Handy steuern.",
+      "bullets": ["Jede Farbe", "Dimmen per App", "Spart Strom – hält bis zu 25 Jahre"],
+      "art": ["bulb", "phone"],
+      "notes": ["Kein Umbau, kein Elektriker", "Funktioniert mit iPhone und Android"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        {
+          "art": "bulb",
+          "text": "Birne einschrauben"
+        },
+        {
+          "art": "phone",
+          "text": "App öffnen, Farbe wählen"
+        },
+        {
+          "art": "room",
+          "text": "Das ganze Haus leuchtet, wie du willst"
+        }
+      ],
+      "notes": ["Drei Schritte, langsam erklären"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Mehr als Licht",
+      "bullets": [
+        "Blinkt, wenn eine Nachricht kommt",
+        "Tanzt im Takt der Musik",
+        "Läuft mit 110 bis 260 Volt – in 95 % der Stromnetze der Welt",
+        "Birnen vernetzen sich untereinander"
+      ],
+      "notes": ["Party-Modus vorführen!", "Weltweit verkaufbar"]
+    },
+    {
+      "layout": "model",
+      "title": "Unser Angebot",
+      "cards": [
+        {
+          "value": "$69",
+          "label": "eine Birne für Unterstützer"
+        },
+        {
+          "value": "$100.000",
+          "label": "Ziel der Kampagne"
+        }
+      ],
+      "text": "Mit dem Geld gehen wir in die Serienproduktion.",
+      "notes": ["Frühe Unterstützer bekommen den besten Preis"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Team & nächste Schritte",
+      "items": [
+        {
+          "date": "Bisher",
+          "text": "7 Leute, sechs Monate Entwicklung und Tests"
+        },
+        {
+          "date": "Heute",
+          "text": "Start der Crowdfunding-Kampagne"
+        },
+        {
+          "date": "März 2013",
+          "text": "Auslieferung an alle Unterstützer"
+        }
+      ],
+      "notes": ["Kleines Team, großer Plan", "Wofür ist das Geld? Produktion!"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz mit Birnen",
+      "bars": [
+        {
+          "label": "10.000 Birnen",
+          "value": 690000,
+          "text": "$690.000"
+        },
+        {
+          "label": "100.000 Birnen",
+          "value": 6900000,
+          "text": "$6,9 Mio."
+        },
+        {
+          "label": "1 Mio. Birnen",
+          "value": 69000000,
+          "text": "$69 Mio."
+        }
+      ],
+      "footnote": "Annahme: $69 pro Birne. Rechenbeispiel, keine Prognose.",
+      "notes": ["Jede Fassung der Welt ist ein Kunde", "Groß denken!"]
+    }
+  ],
+  "reveal": {
+    "basis": "LIFX (Australien)",
+    "headline": "Viele Kunden, aber jedes Jahr Verlust – verkauft für $51 Mio., zur Hälfte in Aktien.",
+    "timeline": [
+      {
+        "date": "2012",
+        "text": "Die Kampagne bringt in wenigen Tagen $1,3 Mio. statt $100.000."
+      },
+      {
+        "date": "2016–2018",
+        "text": "Jedes Jahr Verlust: AU$4 Mio., AU$3,3 Mio., AU$4,7 Mio. Umsatz 2018: AU$38,5 Mio."
+      },
+      {
+        "date": "Feb 2019",
+        "text": "Verkauf an eine börsennotierte IoT-Firma für $51 Mio.: $26,5 Mio. bar, $24,5 Mio. in deren Aktien."
+      },
+      {
+        "date": "April 2022",
+        "text": "Die Käuferfirma geht pleite."
+      },
+      {
+        "date": "Aug 2022",
+        "text": "Ein Lampenhersteller kauft Marke und Technik. Preis nicht veröffentlicht."
+      }
+    ],
+    "summary": "Laut Firma fast 2 Mio. verkaufte Lampen in über 100 Ländern – doch der Verkauf brachte nur $51 Mio., davon die Hälfte in Aktien einer Firma, die später pleiteging.",
+    "art": "bulb"
+  }
+}

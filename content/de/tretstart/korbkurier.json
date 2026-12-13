@@ -1,0 +1,298 @@
+{
+  "name": "Korbkurier",
+  "tagline": "Der Supermarkt kommt zu dir. Auf die halbe Stunde genau.",
+  "pitchDate": "1999-11",
+  "origin": "ipo",
+  "tier": {
+    "multiplier": 0,
+    "label": "Pleite"
+  },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „Webvan“ (Version vom 9. Dezember 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Webvan&oldid=1390427738"
+    }
+  },
+  "facts": [
+    {
+      "value": "1996",
+      "claim": "Gründungsjahr",
+      "source": "wiki",
+      "via": "Business Insider, 18.04.2014"
+    },
+    {
+      "value": "1971",
+      "claim": "Der Gründer hatte 1971 eine große Buchhandelskette mitgegründet",
+      "source": "wiki",
+      "via": "Business Insider, 18.04.2014"
+    },
+    {
+      "value": "Juni 1999",
+      "claim": "Erste Bestellungen in der San Francisco Bay Area",
+      "source": "wiki",
+      "via": "Weinzimmer: The Wisdom of Failure"
+    },
+    {
+      "value": "30 Minuten",
+      "claim": "Kunden wählen ein Lieferfenster von 30 Minuten",
+      "source": "wiki",
+      "via": "CNN, 30.11.1999"
+    },
+    {
+      "value": "1997",
+      "claim": "Erste Finanzierungsrunde mit bekannten Risikokapitalgebern",
+      "source": "wiki",
+      "via": "San Francisco Chronicle, 15.07.2001"
+    },
+    {
+      "value": "Chef einer großen Unternehmensberatung",
+      "claim": "Der CEO kam von der Spitze einer großen Beratungsfirma",
+      "source": "wiki",
+      "via": "New York Times, 06.11.1999"
+    },
+    {
+      "value": "eigene Lagerhäuser + Lieferwagen",
+      "claim": "Bau eigener Lagerhäuser und Kauf einer Lieferwagenflotte",
+      "source": "wiki",
+      "via": "CNET, 30.10.2001"
+    },
+    {
+      "value": "$375 Mio.",
+      "claim": "Erlös des Börsengangs im November 1999",
+      "source": "wiki",
+      "via": "New York Times, 06.11.1999"
+    },
+    {
+      "value": "über $4,8 Mrd.",
+      "claim": "Bewertung beim Börsengang",
+      "source": "wiki",
+      "via": "New York Times, 06.11.1999"
+    },
+    {
+      "value": "$395.000",
+      "claim": "Gesamter Umsatz bis zum Börsengang",
+      "source": "wiki",
+      "via": "SEC Form 424(B)(1), 05.11.1999"
+    },
+    {
+      "value": "über $50 Mio.",
+      "claim": "Gesamter Verlust bis zum Börsengang",
+      "source": "wiki",
+      "via": "SEC Form 424(B)(1), 05.11.1999"
+    },
+    {
+      "value": "$1,2 Mrd.",
+      "claim": "Kauf eines ebenfalls verlustreichen Konkurrenten in Aktien, Juni 2000",
+      "source": "wiki",
+      "via": "CNN, 26.06.2000; New York Times, 27.06.2000"
+    },
+    {
+      "value": "$178,5 Mio. / $525,4 Mio.",
+      "claim": "Umsatz und Ausgaben im Jahr 2000",
+      "source": "wiki",
+      "via": "CNN, 09.07.2001"
+    },
+    {
+      "value": "10",
+      "claim": "Regionen mit Lieferdienst auf dem Höhepunkt",
+      "source": "wiki",
+      "via": "CNN, 26.04.2001"
+    },
+    {
+      "value": "April 2001",
+      "claim": "Rücktritt des CEO",
+      "source": "wiki",
+      "via": "CNN, 26.04.2001"
+    },
+    {
+      "value": "Juli 2001",
+      "claim": "Betrieb eingestellt, Insolvenz, 2.000 Entlassungen",
+      "source": "wiki",
+      "via": "San Francisco Chronicle, 09.07.2001; CNN, 09.07.2001"
+    },
+    {
+      "value": "über $800 Mio.",
+      "claim": "Gesamtverlust",
+      "source": "wiki",
+      "via": "San Francisco Chronicle, 09.07.2001"
+    },
+    {
+      "value": "über $396 Mio.",
+      "claim": "Risikokapital insgesamt",
+      "source": "wiki",
+      "via": "San Francisco Chronicle, 15.07.2001"
+    },
+    {
+      "value": "52×",
+      "claim": "Ein Wocheneinkauf pro Haushalt ergibt 52 Einkäufe im Jahr",
+      "source": "calc",
+      "via": "Annahme: 1 Einkauf pro Woche × 52 Wochen"
+    },
+    {
+      "value": "$5,2 Mio. / $52 Mio. / $520 Mio.",
+      "claim": "Umsatz pro Jahr bei 1.000 / 10.000 / 100.000 Haushalten",
+      "source": "calc",
+      "via": "Annahme: $100 pro Einkauf × 52 Wochen × Haushalte"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Korbkurier",
+      "text": "Der Supermarkt kommt zu dir. Auf die halbe Stunde genau.",
+      "kicker": "Börsengang: Werden Sie Aktionär!",
+      "art": ["van"],
+      "notes": [
+        "Begrüßen, Namen sagen",
+        "Ein Satz: Lebensmittel online bestellen, wir liefern",
+        "Fragen: Wer war diese Woche schon im Supermarkt?"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Einkaufen kostet Zeit",
+      "bullets": [
+        "Parkplatz suchen, Wagen schieben",
+        "Schlange an der Kasse",
+        "Schwere Tüten nach Hause schleppen",
+        "Jede Woche wieder"
+      ],
+      "art": ["queue"],
+      "notes": ["Das Problem kennt jeder", "Stunden pro Woche – für nichts"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Lebensmittel im Internet bestellen. Wir bringen alles bis an die Haustür.",
+      "bullets": [
+        "Frisches und Vorräte",
+        "Du wählst ein Lieferfenster von 30 Minuten",
+        "Kein Schleppen mehr"
+      ],
+      "art": ["van", "tub"],
+      "notes": [
+        "Das Internet verändert alles – auch den Wocheneinkauf",
+        "30 Minuten betonen: pünktlich!"
+      ]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        {
+          "art": "screen",
+          "text": "Online bestellen"
+        },
+        {
+          "art": "tub",
+          "text": "Unser Lager packt in Kisten"
+        },
+        {
+          "art": "van",
+          "text": "Lieferung im gewählten 30-Minuten-Fenster"
+        }
+      ],
+      "notes": ["Drei Schritte, langsam erklären", "Alles aus einer Hand – vom Lager bis zur Tür"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Unser Vorsprung",
+      "bullets": [
+        "Eigene, vollautomatische Lagerhäuser",
+        "Eigene Flotte von Lieferwagen",
+        "Der Gründer hat schon eine große Buchhandelskette aufgebaut",
+        "Unser Chef leitete eine der größten Beratungsfirmen"
+      ],
+      "notes": [
+        "Wir bauen alles selbst – das kann keiner so schnell nachmachen",
+        "Erfahrene Leute an der Spitze"
+      ]
+    },
+    {
+      "layout": "model",
+      "title": "Geschäftsmodell",
+      "cards": [
+        {
+          "value": "52×",
+          "label": "Einkäufe pro Haushalt und Jahr"
+        },
+        {
+          "value": "30 Min.",
+          "label": "Lieferfenster"
+        }
+      ],
+      "text": "Lebensmittel kauft jeder, jede Woche. Wer einmal bestellt, bestellt wieder.",
+      "notes": ["Kein Modeartikel: Essen braucht jeder", "Treue Stammkunden"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Bisher & nächste Schritte",
+      "items": [
+        {
+          "date": "1996",
+          "text": "Gründung"
+        },
+        {
+          "date": "Juni 1999",
+          "text": "Start in der Bucht von San Francisco"
+        },
+        {
+          "date": "Als Nächstes",
+          "text": "Neue Lagerhäuser und Lieferdienst in vielen weiteren Städten"
+        }
+      ],
+      "notes": ["Wofür ist das Geld? Wachstum!", "Wer zuerst da ist, gewinnt den Markt"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz pro Jahr",
+      "bars": [
+        {
+          "label": "1.000 Haushalte",
+          "value": 5200000,
+          "text": "$5,2 Mio."
+        },
+        {
+          "label": "10.000 Haushalte",
+          "value": 52000000,
+          "text": "$52 Mio."
+        },
+        {
+          "label": "100.000 Haushalte",
+          "value": 520000000,
+          "text": "$520 Mio."
+        }
+      ],
+      "footnote": "Annahme: ein Einkauf für $100 pro Woche und Haushalt. Rechenbeispiel, keine Prognose.",
+      "notes": ["Groß denken!", "Jede Stadt hat Hunderttausende Haushalte"]
+    }
+  ],
+  "reveal": {
+    "basis": "Webvan (USA)",
+    "headline": "Beim Börsengang über $4,8 Mrd. wert – bei bis dahin $395.000 Umsatz.",
+    "timeline": [
+      {
+        "date": "Nov 1999",
+        "text": "Der Börsengang bringt $375 Mio. Bisheriger Verlust: über $50 Mio."
+      },
+      {
+        "date": "Juni 2000",
+        "text": "Kauf eines ebenfalls verlustreichen Konkurrenten für $1,2 Mrd. in Aktien."
+      },
+      {
+        "date": "2000",
+        "text": "$178,5 Mio. Umsatz, aber $525,4 Mio. Ausgaben. Lieferdienst in 10 Regionen."
+      },
+      {
+        "date": "April 2001",
+        "text": "Der CEO tritt zurück."
+      },
+      {
+        "date": "Juli 2001",
+        "text": "Betrieb eingestellt, Insolvenz. 2.000 Beschäftigte verlieren ihre Stelle."
+      }
+    ],
+    "summary": "Über $396 Mio. Risikokapital und $375 Mio. von der Börse – am Ende über $800 Mio. Verlust und Insolvenz.",
+    "art": "tubs"
+  }
+}

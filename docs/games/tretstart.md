@@ -40,7 +40,7 @@ With _Echte Vorbilder nennen_ off, the reveal hides the real company's name and 
 
 ## Products and sources
 
-The 15 built-in products are in [`content/de/tretstart/`](../../content/de/tretstart/), one JSON
+The built-in products are in [`content/de/tretstart/`](../../content/de/tretstart/), one JSON
 file each. Every number on a slide or in a reveal is a `fact` with a source: a Wikipedia
 permalink or a named press article. Forecast slides are marked as sample calculations
 (_Rechenbeispiel_). The slides only use what was known at the time of the pitch.
@@ -52,3 +52,9 @@ wording, and can be switched off.
 The art is generated as editable pixel PNGs: `node scripts/tretstart-art.ts` (`--force` redraws)
 draws [`scripts/tretstart-art/`](../../scripts/tretstart-art/) into
 [`public/games/tretstart/art/`](../../public/games/tretstart/art/).
+
+To add a product, follow the agent skill
+[`.claude/skills/tretstart-product/SKILL.md`](../../.claude/skills/tretstart-product/SKILL.md). It
+covers picking a company, pinning Wikipedia (`node scripts/tretstart-wiki.ts "<title>"`), the
+tier rules, the JSON schema and the art. `node scripts/tretstart-check.ts <id>` validates a
+product and draws a contact sheet of its art.

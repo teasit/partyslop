@@ -1,0 +1,240 @@
+{
+  "name": "Garstab",
+  "tagline": "Kochen wie im Sternerestaurant. Gesteuert vom Handy.",
+  "pitchDate": "2014-05",
+  "origin": "crowd",
+  "tier": {
+    "multiplier": 5,
+    "label": "Starker Erfolg"
+  },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „Anova Culinary“ (Version vom 11. Dezember 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Anova_Culinary&oldid=1390956196"
+    }
+  },
+  "facts": [
+    {
+      "value": "2010",
+      "claim": "Erster Prototyp eines günstigen Sous-vide-Geräts für zu Hause",
+      "source": "wiki",
+      "via": "TechCrunch, 10.09.2013"
+    },
+    {
+      "value": "2013",
+      "claim": "Gründung; die Firma baute vorher Temperaturtechnik für Labore",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "2013",
+      "claim": "Erstes Gerät zum Anklemmen an einen Topf kommt auf den Markt",
+      "source": "wiki",
+      "via": "WIRED, 2013"
+    },
+    {
+      "value": "$199",
+      "claim": "Preis des ersten Geräts",
+      "source": "wiki",
+      "via": "Serious Eats, 2013 (Testbericht „We Test the $199 Sous Vide Circulator“)"
+    },
+    {
+      "value": "2014",
+      "claim": "Neues Gerät: erstes vernetztes Sous-vide-Gerät, Steuerung per App über Bluetooth",
+      "source": "wiki",
+      "via": "The Verge, 06.02.2017"
+    },
+    {
+      "value": "$1,3 Mio.",
+      "claim": "Crowdfunding-Ergebnis",
+      "source": "wiki",
+      "via": "Crowdfund Insider, 27.05.2014"
+    },
+    {
+      "value": "2015",
+      "claim": "Version mit WLAN",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$9,2 Mio.",
+      "claim": "Kauf einer Marketing-Agentur",
+      "source": "wiki",
+      "via": "TechCrunch, 18.08.2015"
+    },
+    {
+      "value": "06.02.2017",
+      "claim": "Verkauf an einen Haushaltsgerätekonzern für $250 Mio.: $115 Mio. sofort, $135 Mio. je nach Zielen",
+      "source": "wiki",
+      "via": "Electrolux-Pressemitteilung, 06.02.2017; Reuters"
+    },
+    {
+      "value": "28",
+      "claim": "Mitarbeitende 2017",
+      "source": "wiki",
+      "via": "Infobox"
+    },
+    {
+      "value": "$0,2 / 2 / 10 Mio.",
+      "claim": "Geräteumsatz bei 1.000 / 10.000 / 50.000 Geräten",
+      "source": "calc",
+      "via": "Stückzahl × $199"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Garstab",
+      "text": "Kochen wie im Sternerestaurant. Gesteuert vom Handy.",
+      "kicker": "Jetzt unterstützen und als Erste kochen.",
+      "art": ["stick"],
+      "notes": [
+        "Begrüßen, Namen sagen",
+        "Frage ans Publikum: Wer hat schon mal ein Steak ruiniert?"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Das perfekte Steak ist Glückssache",
+      "bullets": [
+        "Außen verbrannt, innen roh",
+        "Man muss ständig daneben stehen",
+        "Profiküchen garen mit teuren Spezialgeräten"
+      ],
+      "art": ["pan"],
+      "notes": ["Jeder kennt das graue, zähe Steak", "Die Profis haben einen Trick"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Ein Stab, den du an jeden Kochtopf klemmst. Er hält das Wasser aufs Grad genau warm – das Essen gart im Beutel, ganz langsam.",
+      "bullets": ["Passt an jeden Topf", "Nichts brennt an", "Jedes Mal gleich gut"],
+      "art": ["stick"],
+      "notes": ["Das Wasser ist nie heißer als das Ziel", "Darum kann nichts übergaren"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        {
+          "art": "bag",
+          "text": "Fleisch oder Gemüse in einen Beutel"
+        },
+        {
+          "art": "stick",
+          "text": "Stab in den Topf, Temperatur wählen"
+        },
+        {
+          "art": "app",
+          "text": "Das Handy meldet: fertig"
+        }
+      ],
+      "notes": ["Drei Schritte, langsam erklären", "Danach nur noch kurz anbraten"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Neu: mit App",
+      "bullets": [
+        "Temperatur und Zeit am Handy einstellen",
+        "Verbindung über Bluetooth",
+        "Rezepte direkt in der App",
+        "Das erste vernetzte Gerät dieser Art"
+      ],
+      "art": ["app"],
+      "notes": ["Kochen, während man auf dem Sofa sitzt", "Das hat noch niemand"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Warum wir?",
+      "bullets": [
+        "Wir bauen seit Jahren Temperaturtechnik für Labore",
+        "Unser erstes Gerät ist schon im Handel",
+        "Erster Prototyp schon 2010",
+        "Klein, günstig, passt in jede Schublade"
+      ],
+      "notes": ["Wir sind keine Anfänger", "Labor-Genauigkeit für die Küche"]
+    },
+    {
+      "layout": "model",
+      "title": "Geschäftsmodell",
+      "cards": [
+        {
+          "value": "$199",
+          "label": "unser erstes Gerät (2013)"
+        },
+        {
+          "value": "2013",
+          "label": "Gründung und Marktstart"
+        }
+      ],
+      "text": "Wir verkaufen das Gerät. Die App hält Kundinnen und Kunden mit neuen Rezepten bei der Stange.",
+      "notes": ["Ein Gerät statt einer Profiküche", "Der Preis ist ein Bruchteil von Profigeräten"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Team & nächste Schritte",
+      "items": [
+        {
+          "date": "2010",
+          "text": "Erster Prototyp für zu Hause"
+        },
+        {
+          "date": "2013",
+          "text": "Gründung, erstes Gerät im Handel"
+        },
+        {
+          "date": "Als Nächstes",
+          "text": "Das neue Gerät mit App an alle Unterstützer ausliefern, dann in den Handel"
+        }
+      ],
+      "notes": ["Wofür ist das Geld?", "Produktion für viele tausend Stäbe"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Geräteumsatz",
+      "bars": [
+        {
+          "label": "1.000 Geräte",
+          "value": 199000,
+          "text": "$0,2 Mio."
+        },
+        {
+          "label": "10.000 Geräte",
+          "value": 1990000,
+          "text": "$2 Mio."
+        },
+        {
+          "label": "50.000 Geräte",
+          "value": 9950000,
+          "text": "$10 Mio."
+        }
+      ],
+      "footnote": "Annahme: $199 pro Gerät, wie unser erstes Modell. Rechenbeispiel, keine Prognose.",
+      "notes": ["Jede Küche ist ein Kunde", "Groß denken!"]
+    }
+  ],
+  "reveal": {
+    "basis": "Anova Culinary (USA)",
+    "headline": "Ein großer Haushaltsgerätekonzern kaufte die Firma für bis zu $250 Mio.",
+    "timeline": [
+      {
+        "date": "Mai 2014",
+        "text": "Das Crowdfunding bringt $1,3 Mio."
+      },
+      {
+        "date": "2015",
+        "text": "Eine Version mit WLAN kommt dazu."
+      },
+      {
+        "date": "Aug 2015",
+        "text": "Die Firma kauft eine Marketing-Agentur für $9,2 Mio."
+      },
+      {
+        "date": "6. Feb 2017",
+        "text": "Verkauf an einen Haushaltsgerätekonzern: $115 Mio. sofort, bis zu $135 Mio. mehr je nach erreichten Zielen."
+      }
+    ],
+    "summary": "Die Marke und der Chef blieben nach dem Verkauf; 2017 hatte die Firma 28 Mitarbeitende.",
+    "art": "stick"
+  }
+}

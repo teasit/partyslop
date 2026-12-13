@@ -1,0 +1,293 @@
+{
+  "name": "Rastgurt",
+  "tagline": "Der Gürtel ohne Löcher. Passt immer.",
+  "pitchDate": "2012-10",
+  "origin": "tv",
+  "tier": {
+    "multiplier": 3,
+    "label": "Solide"
+  },
+  "sources": {
+    "sltrib": {
+      "title": "The Salt Lake Tribune: „Mission Belt“-Artikel (Dawn House, 5. Juni 2013)",
+      "url": "https://archive.sltrib.com/article.php?id=56404844&itype=CMSID"
+    },
+    "herald": {
+      "title": "Daily Herald, 5. Mai 2016",
+      "url": "https://www.heraldextra.com/news/2016/may/05/beyond-the-tank-mission-belt-evolves-from-early-shark-tank-company-to-thriving-biz"
+    },
+    "utahbiz": {
+      "title": "Utah Business: „Mission Belt Holds up Pants and Small Businesses“ (Lisa Christensen, 27. Mai 2016)",
+      "url": "https://www.utahbusiness.com/mission-belt-holds-up-pants-and-small-businesses"
+    }
+  },
+  "facts": [
+    {
+      "value": "Juni 2012",
+      "claim": "Gründung",
+      "source": "sltrib",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Okt. 2012",
+      "claim": "Aufzeichnung der Gründershow",
+      "source": "herald",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "ohne Löcher",
+      "claim": "Ledergürtel mit Ratschenschnalle, verstellbar in Vierteln eines Zolls",
+      "source": "utahbiz",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "ca. 6 mm",
+      "claim": "Ein Viertelzoll in Millimetern",
+      "source": "calc",
+      "via": "0,25 × 25,4 mm = 6,35 mm"
+    },
+    {
+      "value": "$35–40",
+      "claim": "Preis pro Gürtel",
+      "source": "sltrib",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "über ein Dutzend",
+      "claim": "Farbkombinationen aus Gürtel und Schnalle",
+      "source": "sltrib",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$1",
+      "claim": "Pro verkauftem Gürtel für Mikrokredite an Kleinunternehmer",
+      "source": "sltrib",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "ca. $40.000",
+      "claim": "Umsatz bis zur Aufzeichnung der Show",
+      "source": "utahbiz",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$50.000 für 37,5 %",
+      "claim": "Deal mit einem Investor der Show, ausgestrahlt Ende April 2013",
+      "source": "sltrib",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "ca. $133.000",
+      "claim": "Bewertung beim Deal",
+      "source": "calc",
+      "via": "$50.000 / 37,5 %"
+    },
+    {
+      "value": "19.000",
+      "claim": "Gürtel im Lager zur Ausstrahlung, in der ersten Woche ausverkauft",
+      "source": "herald",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "über $1 Mio.",
+      "claim": "Umsatz seit der Gründung (Stand Juni 2013)",
+      "source": "sltrib",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "12",
+      "claim": "Mitarbeitende im Juni 2013",
+      "source": "sltrib",
+      "via": "Infokasten"
+    },
+    {
+      "value": "12 → 1.200",
+      "claim": "Läden mit den Gürteln: zur Ausstrahlung 2013 und im Mai 2016",
+      "source": "herald",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Feb. 2015",
+      "claim": "Dreh einer Nachfolge-Folge der Show über die Firma",
+      "source": "herald",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "über 36.000",
+      "claim": "Finanzierte Mikrokredite in 72 Ländern, zusammen knapp $1 Mio. (Mai 2016)",
+      "source": "herald",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$350.000",
+      "claim": "Umsatz bei 10.000 Gürteln",
+      "source": "calc",
+      "via": "10.000 × $35"
+    },
+    {
+      "value": "$3,5 Mio.",
+      "claim": "Umsatz bei 100.000 Gürteln",
+      "source": "calc",
+      "via": "100.000 × $35"
+    },
+    {
+      "value": "$100.000",
+      "claim": "Mikrokredite bei 100.000 Gürteln",
+      "source": "calc",
+      "via": "100.000 × $1"
+    },
+    {
+      "value": "100×",
+      "claim": "Läden 2016 im Verhältnis zu 2013",
+      "source": "calc",
+      "via": "1.200 / 12"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Rastgurt",
+      "text": "Der Gürtel ohne Löcher. Passt immer.",
+      "kicker": "Wir suchen einen Partner für den großen Handel.",
+      "art": ["belt"],
+      "notes": ["Begrüßen, Namen sagen", "Gürtel in die Höhe halten – keine Löcher!"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Das Loch passt nie",
+      "bullets": [
+        "Ein Loch zu eng, das nächste zu weit",
+        "Nach dem Essen drückt's",
+        "Ausgeleierte Löcher sehen schäbig aus"
+      ],
+      "art": ["holes"],
+      "notes": ["Jeder kennt das", "Kurz ans Publikum: Wer trägt gerade einen Gürtel?"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Ein Ledergürtel ohne Löcher: Die Schnalle rastet wie eine Ratsche ein.",
+      "bullets": [
+        "Verstellbar in Schritten von ca. 6 mm",
+        "Über ein Dutzend Farbkombinationen",
+        "Echtes Leder"
+      ],
+      "art": ["belt", "buckle"],
+      "notes": ["Vorführen: Klick, klick, klick", "Ein Handgriff zum Lösen"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        {
+          "art": "buckle",
+          "text": "Gürtel in die Schnalle schieben"
+        },
+        {
+          "art": "belt",
+          "text": "Festziehen – die Schnalle rastet ein"
+        },
+        {
+          "art": "common/heart",
+          "text": "$1 pro Gürtel geht als Mikrokredit an Kleinunternehmer"
+        }
+      ],
+      "notes": [
+        "Gutes tun beim Anziehen",
+        "Die Kredite gehen an Menschen, die ein kleines Geschäft starten"
+      ]
+    },
+    {
+      "layout": "model",
+      "title": "Geschäftsmodell",
+      "cards": [
+        {
+          "value": "$35–40",
+          "label": "pro Gürtel"
+        },
+        {
+          "value": "$1",
+          "label": "pro Gürtel für Mikrokredite"
+        }
+      ],
+      "text": "Verkauf im Internet und in ersten Läden.",
+      "notes": ["Kunden kaufen gern, wenn sie dabei helfen können"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Was wir schon geschafft haben",
+      "bullets": [
+        "Gegründet im Juni 2012",
+        "Rund $40.000 Umsatz in den ersten Monaten",
+        "Für Frauen und Männer",
+        "Jeder Gürtel finanziert Mikrokredite"
+      ],
+      "notes": ["Wir sind jung, aber es läuft", "Mit Geld und Kontakten geht's in die Läden"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Nächste Schritte",
+      "items": [
+        {
+          "date": "Juni 2012",
+          "text": "Gründung"
+        },
+        {
+          "date": "Bis heute",
+          "text": "Rund $40.000 Umsatz"
+        },
+        {
+          "date": "Als Nächstes",
+          "text": "Großes Lager, Läden im ganzen Land, mehr Farben"
+        }
+      ],
+      "notes": ["Wofür ist das Geld? Lager und Handel"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz",
+      "bars": [
+        {
+          "label": "10.000 Gürtel",
+          "value": 350000,
+          "text": "$350.000"
+        },
+        {
+          "label": "100.000 Gürtel",
+          "value": 3500000,
+          "text": "$3,5 Mio."
+        }
+      ],
+      "footnote": "Annahme: $35 pro Gürtel. Bei 100.000 Gürteln wären das $100.000 für Mikrokredite. Rechenbeispiel, keine Prognose.",
+      "notes": ["Jeder braucht einen Gürtel", "Und jeder Verkauf hilft jemandem"]
+    }
+  ],
+  "reveal": {
+    "basis": "Mission Belt (USA)",
+    "headline": "Ein kleiner Deal, ein ausverkauftes Lager – und eine Firma, die blieb.",
+    "timeline": [
+      {
+        "date": "April 2013",
+        "text": "Ausstrahlung: Ein Investor der Show steigt ein, $50.000 für 37,5 %."
+      },
+      {
+        "date": "Erste Woche",
+        "text": "Alle 19.000 Gürtel im Lager sind ausverkauft."
+      },
+      {
+        "date": "Juni 2013",
+        "text": "Über $1 Mio. Umsatz seit der Gründung, 12 Mitarbeitende."
+      },
+      {
+        "date": "Feb. 2015",
+        "text": "Die Show dreht eine Nachfolge-Folge über die Firma."
+      },
+      {
+        "date": "Mai 2016",
+        "text": "Die Gürtel liegen in 1.200 Läden statt 12, über 36.000 Mikrokredite in 72 Ländern."
+      }
+    ],
+    "summary": "Die Firma bestand weiter: 2016 lagen die Gürtel in hundertmal so vielen Läden wie zur Ausstrahlung.",
+    "art": "belt"
+  }
+}

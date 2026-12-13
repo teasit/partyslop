@@ -1,0 +1,258 @@
+{
+  "name": "Schrittband",
+  "tagline": "Das Armband, das dich besser kennt als du selbst.",
+  "pitchDate": "2011",
+  "origin": "vc",
+  "tier": {
+    "multiplier": 0,
+    "label": "Pleite"
+  },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „Jawbone (company)“ (Version vom 13. Dezember 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Jawbone_(company)&oldid=1391269523"
+    },
+    "fortune": {
+      "title": "Fortune: „Jawbone: The trials of a 16-year-old can't-miss startup“ (22. Januar 2015)",
+      "url": "https://fortune.com/2015/01/22/jawbone/"
+    },
+    "tc": {
+      "title": "TechCrunch: „Jawbone is being liquidated as its CEO launches a related health startup“ (6. Juli 2017)",
+      "url": "https://techcrunch.com/2017/07/06/jawbone-is-being-liquidated-as-its-ceo-launches-a-related-health-startup/"
+    }
+  },
+  "facts": [
+    {
+      "value": "1999",
+      "claim": "Gründungsjahr",
+      "source": "wiki",
+      "via": "MIT Technology Review, 16.05.2014"
+    },
+    {
+      "value": "2002",
+      "claim": "Forschung zur Geräuschunterdrückung mit Fördergeld von Marine und Militärforschung",
+      "source": "wiki",
+      "via": "Fortune, 22.01.2015"
+    },
+    {
+      "value": "2004",
+      "claim": "Erstes Headset mit Geräuschunterdrückung aus Militärtechnik",
+      "source": "wiki",
+      "via": "Wired, 09.09.2004"
+    },
+    {
+      "value": "2006",
+      "claim": "Bluetooth-Headset kommt auf den Markt",
+      "source": "wiki",
+      "via": "VentureBeat, 18.01.2010"
+    },
+    {
+      "value": "neue Produktkategorie",
+      "claim": "Der kabellose Lautsprecher der Firma schuf eine ganz neue Produktkategorie",
+      "source": "fortune",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "2011",
+      "claim": "Das Fitness-Armband kommt auf den Markt, von Kritikern gelobt",
+      "source": "fortune",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "2012",
+      "claim": "Praktisch raus aus dem Markt für Fitness-Armbänder, um die Produkte zu überarbeiten",
+      "source": "fortune",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$250 Mio.",
+      "claim": "Investition, vereinbart Anfang 2014",
+      "source": "fortune",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "über $3 Mrd.",
+      "claim": "Bewertung bei der Finanzierung 2014",
+      "source": "fortune",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "450",
+      "claim": "Beschäftigte, Anfang 2015 – noch ohne Gewinn",
+      "source": "fortune",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$300 Mio.",
+      "claim": "Weitere Finanzierung durch Fonds eines großen Vermögensverwalters, ein Jahr vor einer Stellungnahme des CEO im Juni 2016 (also 2015)",
+      "source": "tc",
+      "via": "Artikeltext; Jahr aus „a year after“ abgeleitet"
+    },
+    {
+      "value": "Restbestand verkauft",
+      "claim": "Produktion der Fitness-Armbänder gestoppt, Restbestand abverkauft",
+      "source": "wiki",
+      "via": "Forbes, 05.02.2019"
+    },
+    {
+      "value": "Juli 2017",
+      "claim": "Die Firma wird liquidiert",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "ca. $951 Mio.",
+      "claim": "Insgesamt eingesammeltes Kapital",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$10 Mio. / $100 Mio. / $1 Mrd.",
+      "claim": "Umsatz bei 100.000 / 1 Mio. / 10 Mio. verkauften Armbändern",
+      "source": "calc",
+      "via": "Annahme: $100 pro Armband × Stückzahl"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Schrittband",
+      "text": "Das Armband, das dich besser kennt als du selbst.",
+      "kicker": "Wir suchen Wagniskapital für die nächste Generation.",
+      "art": ["band"],
+      "notes": ["Begrüßen, Armband am Handgelenk zeigen", "Ein Satz: Was misst Schrittband?"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Wir wissen nicht, wie wir leben",
+      "bullets": [
+        "Wie viel habe ich mich heute bewegt?",
+        "Wie gut habe ich geschlafen?",
+        "Gute Vorsätze halten keine Woche"
+      ],
+      "art": ["couch"],
+      "notes": ["Publikum fragen: Wie viele Schritte waren es heute?", "Niemand weiß es"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Ein schlichtes Armband, das Tag und Nacht mitzählt. Die App zeigt dir, was es bedeutet.",
+      "bullets": ["Schritte und Bewegung", "Schlaf", "Tipps für jeden Tag"],
+      "art": ["band", "phone"],
+      "notes": ["Armband + App = ein System", "Man vergisst, dass man es trägt"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        {
+          "art": "band",
+          "text": "Armband anlegen – auch nachts"
+        },
+        {
+          "art": "phone",
+          "text": "Daten in die App übertragen"
+        },
+        {
+          "art": "common/chart",
+          "text": "Fortschritt sehen und dranbleiben"
+        }
+      ],
+      "notes": ["Drei Schritte, langsam erklären", "Die App macht aus Zahlen Gewohnheiten"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Wer wir sind",
+      "bullets": [
+        "Seit 1999 im Geschäft",
+        "Geräuschunterdrückung aus der Militärforschung",
+        "Headsets seit 2006",
+        "Unser kabelloser Lautsprecher hat eine neue Produktkategorie geschaffen"
+      ],
+      "art": ["speaker"],
+      "notes": ["Wir können Hardware – das haben wir bewiesen", "Design ist unsere Stärke"]
+    },
+    {
+      "layout": "model",
+      "title": "Geschäftsmodell",
+      "cards": [
+        {
+          "value": "Armband",
+          "label": "einmal kaufen"
+        },
+        {
+          "value": "App",
+          "label": "motiviert jeden Tag"
+        }
+      ],
+      "text": "Wer sein Armband jeden Tag trägt, bleibt bei uns – und kauft das nächste Modell.",
+      "notes": ["Kundenbindung über die App", "Daten über Bewegung und Schlaf sind Gold wert"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Bisher & nächste Schritte",
+      "items": [
+        {
+          "date": "2006",
+          "text": "Bluetooth-Headset"
+        },
+        {
+          "date": "2011",
+          "text": "Start des Fitness-Armbands, Kritiker sind begeistert"
+        },
+        {
+          "date": "Als Nächstes",
+          "text": "Mehr Länder, mehr Händler, neue Modelle"
+        }
+      ],
+      "notes": ["Wofür ist das Geld?", "Der Markt für Fitness-Armbänder fängt gerade erst an"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz",
+      "bars": [
+        {
+          "label": "100.000 Armbänder",
+          "value": 10000000,
+          "text": "$10 Mio."
+        },
+        {
+          "label": "1 Mio. Armbänder",
+          "value": 100000000,
+          "text": "$100 Mio."
+        },
+        {
+          "label": "10 Mio. Armbänder",
+          "value": 1000000000,
+          "text": "$1 Mrd."
+        }
+      ],
+      "footnote": "Annahme: $100 pro Armband. Rechenbeispiel, keine Prognose.",
+      "notes": ["Groß denken!", "Bald trägt jeder so ein Armband"]
+    }
+  ],
+  "reveal": {
+    "basis": "Jawbone (USA)",
+    "headline": "2014 über $3 Mrd. wert – 2017 liquidiert.",
+    "timeline": [
+      {
+        "date": "2012",
+        "text": "Die Firma ist praktisch raus aus dem Markt für Fitness-Armbänder und überarbeitet ihre Produkte."
+      },
+      {
+        "date": "2014",
+        "text": "Neue Finanzierung über $250 Mio., Bewertung über $3 Mrd."
+      },
+      {
+        "date": "2015",
+        "text": "450 Beschäftigte, noch immer kein Gewinn. Weitere $300 Mio. kommen von Fonds eines großen Vermögensverwalters."
+      },
+      {
+        "date": "Juli 2017",
+        "text": "Die Produktion der Armbänder ist gestoppt, der Restbestand verkauft: Die Firma wird liquidiert."
+      }
+    ],
+    "summary": "Rund $951 Mio. eingesammelt – am Ende wurde die Firma liquidiert.",
+    "art": "sale"
+  }
+}

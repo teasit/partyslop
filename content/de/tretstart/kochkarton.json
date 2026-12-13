@@ -1,0 +1,209 @@
+{
+  "name": "Kochkarton",
+  "tagline": "Jede Woche frisch gekocht – alles drin, nichts übrig.",
+  "pitchDate": "2017-06",
+  "origin": "ipo",
+  "tier": { "multiplier": 0.1, "label": "Fast alles weg" },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „Blue Apron“ (Version vom 7. Dezember 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Blue_Apron&oldid=1390075879"
+    },
+    "techcrunch": {
+      "title": "TechCrunch: „Blue Apron whiffs on first day of trading“ (29.06.2017)",
+      "url": "https://techcrunch.com/2017/06/29/blue-apron-whiffs-on-first-day-of-trading/"
+    },
+    "retailtouchpoints": {
+      "title": "Retail TouchPoints: „Blue Apron Acquired by Marc Lore's Wonder Group for $103 Million“ (02.10.2023)",
+      "url": "https://www.retailtouchpoints.com/news/blue-apron-wonder-acquisition/137610/"
+    }
+  },
+  "facts": [
+    {
+      "value": "Aug 2012",
+      "claim": "erste Kochboxen, die ersten 30 Bestellungen von den Gründern selbst gepackt",
+      "source": "wiki",
+      "via": "Forbes"
+    },
+    {
+      "value": "8 Mio.",
+      "claim": "verschickte Portionen bis September 2016",
+      "source": "wiki",
+      "via": "The Times Herald, 05.09.2018"
+    },
+    {
+      "value": "fast $800 Mio.",
+      "claim": "Umsatz 2016",
+      "source": "techcrunch",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "3 + 1",
+      "claim": "Versandzentren bis Juni 2015, ein weiteres angekündigt im Februar 2017",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Sep 2015",
+      "claim": "Start eines Wein-Abos",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$10",
+      "claim": "Ausgabepreis je Aktie, 30 Mio. Aktien",
+      "source": "wiki",
+      "via": "Reuters, 28.06.2017"
+    },
+    {
+      "value": "$15–17",
+      "claim": "ursprünglich angepeilter Preis je Aktie",
+      "source": "techcrunch",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$300 Mio.",
+      "claim": "Erlös des Börsengangs",
+      "source": "calc",
+      "via": "30 Mio. Aktien × $10"
+    },
+    {
+      "value": "knapp $2 Mrd.",
+      "claim": "Börsenwert am ersten Handelstag",
+      "source": "techcrunch",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$10 / $20 / $40",
+      "claim": "Rechenbeispiel Aktienkurs bei gleichem, doppeltem, vierfachem Firmenwert",
+      "source": "calc",
+      "via": "$10 × 1 / 2 / 4"
+    },
+    {
+      "value": "$10,01",
+      "claim": "Schlusskurs am ersten Handelstag (29.06.2017)",
+      "source": "techcrunch",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "81,4 %",
+      "claim": "Verlust an Börsenwert seit dem Börsengang, Stand 26.03.2018",
+      "source": "wiki",
+      "via": "Schaeffer's Investment Research, 26.03.2018"
+    },
+    {
+      "value": "−24 %",
+      "claim": "zahlende Kunden im 2. Quartal 2018 gegenüber dem Vorquartal",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$103 Mio.",
+      "claim": "Kaufpreis (Eigenkapitalwert) bei der Übernahme durch ein Lieferdienst-Startup, Sep 2023",
+      "source": "retailtouchpoints",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "ca. 5 %",
+      "claim": "Kaufpreis im Verhältnis zum Börsenwert beim Börsengang",
+      "source": "calc",
+      "via": "$103 Mio. / knapp $2 Mrd."
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Kochkarton",
+      "text": "Jede Woche frisch gekocht – alles drin, nichts übrig.",
+      "kicker": "Wir gehen an die Börse. Kauft unsere Aktie!",
+      "art": ["kit"],
+      "notes": ["Begrüßen, Namen sagen", "Den Karton in die Kamera halten"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Kochen ist stressig",
+      "bullets": [
+        "Was koche ich heute?",
+        "Einkaufen nach der Arbeit",
+        "Halbe Packungen landen im Müll"
+      ],
+      "art": ["common/store"],
+      "notes": ["Wer weiß heute schon, was er heute Abend kocht?"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Ein Karton pro Woche mit Rezepten und genau den Zutaten, die man dafür braucht.",
+      "bullets": ["Fertig portioniert", "Schritt-für-Schritt-Rezept", "Direkt an die Haustür"],
+      "art": ["kit", "recipe"],
+      "notes": ["Man kocht selbst – aber ohne Planen und Einkaufen"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        { "art": "kit", "text": "Rezepte wählen, Karton kommt" },
+        { "art": "bags", "text": "Alles ist schon abgewogen" },
+        { "art": "recipe", "text": "Nach Anleitung kochen" }
+      ],
+      "notes": ["Im Abo: jede Woche neu"]
+    },
+    {
+      "layout": "model",
+      "title": "Wir sind schon groß",
+      "cards": [
+        { "value": "8 Mio.", "label": "Portionen verschickt (bis Sep 2016)" },
+        { "value": "fast $800 Mio.", "label": "Umsatz 2016" }
+      ],
+      "text": "Angefangen 2012 mit 30 Bestellungen, selbst gepackt.",
+      "notes": ["In nur fünf Jahren!", "Die Zahl beim Umsatz betonen"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Unser Vorsprung",
+      "bullets": [
+        "Erste Kochbox-Firma des Landes an der Börse",
+        "Eigene Versandzentren, ein weiteres im Bau",
+        "Eigener Wein im Abo",
+        "Eigener Laden für Küchenwerkzeug"
+      ],
+      "notes": ["Wir kontrollieren alles selbst", "Mehr Produkte für dieselben Kunden"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Der Börsengang",
+      "items": [
+        { "date": "Aug 2012", "text": "Erste Kochboxen" },
+        { "date": "2016", "text": "Fast $800 Mio. Umsatz" },
+        { "date": "Juni 2017", "text": "Börsengang: 30 Mio. Aktien zu je $10" }
+      ],
+      "notes": [
+        "Ursprünglich wollten wir $15–17 pro Aktie – jetzt ist sie günstig zu haben!",
+        "Wer kauft?"
+      ]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Was wird aus $10?",
+      "bars": [
+        { "label": "Firmenwert gleich", "value": 10, "text": "$10" },
+        { "label": "Firmenwert ×2", "value": 20, "text": "$20" },
+        { "label": "Firmenwert ×4", "value": 40, "text": "$40" }
+      ],
+      "footnote": "Annahme: Aktienkurs wächst mit dem Firmenwert. Rechenbeispiel, keine Prognose.",
+      "notes": ["Der Markt für Abendessen ist riesig", "Groß denken!"]
+    }
+  ],
+  "reveal": {
+    "basis": "Blue Apron (USA)",
+    "headline": "Schon am ersten Börsentag stieg die Aktie kaum – danach ging es lange bergab.",
+    "timeline": [
+      { "date": "29. Juni 2017", "text": "Börsengang zu $10, Schlusskurs am ersten Tag: $10,01." },
+      { "date": "März 2018", "text": "81,4 % des Börsenwerts sind weg." },
+      { "date": "Aug 2018", "text": "24 % weniger zahlende Kunden als im Vorquartal." },
+      { "date": "Sep 2023", "text": "Ein Lieferdienst-Startup kauft die Firma für $103 Mio." }
+    ],
+    "summary": "Beim Börsengang knapp $2 Mrd. wert, verkauft für $103 Mio. – rund 5 % davon.",
+    "art": "down"
+  }
+}

@@ -1,0 +1,279 @@
+{
+  "name": "Raumbrille",
+  "tagline": "Setz sie auf – und du stehst mitten im Spiel.",
+  "pitchDate": "2012-08",
+  "origin": "crowd",
+  "tier": {
+    "multiplier": 10,
+    "label": "Jackpot"
+  },
+  "sources": {
+    "rift": {
+      "title": "Wikipedia: „Oculus Rift“ (Version vom 10. Dezember 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Oculus_Rift&oldid=1390686833"
+    },
+    "labs": {
+      "title": "Wikipedia: „Reality Labs“ (Version vom 11. Dezember 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Reality_Labs&oldid=1390921475"
+    }
+  },
+  "facts": [
+    {
+      "value": "2009",
+      "claim": "Der Gründer baut seit 2009 eigene VR-Brillen",
+      "source": "rift",
+      "via": "Wired, 20.05.2014"
+    },
+    {
+      "value": "2011",
+      "claim": "Erster Prototyp in der Garage der Eltern",
+      "source": "rift",
+      "via": "Wired, 20.05.2014"
+    },
+    {
+      "value": "2012",
+      "claim": "Gründung der Firma, zwei Monate vor der Kampagne",
+      "source": "labs",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Juni 2012",
+      "claim": "Prototyp auf der Spielemesse E3 gezeigt; ein bekanntes Spielestudio kündigt ein kompatibles Spiel an",
+      "source": "rift",
+      "via": "IGN, 06.06.2012"
+    },
+    {
+      "value": "90° × 110°",
+      "claim": "Sichtfeld des Prototyps (horizontal × vertikal)",
+      "source": "rift",
+      "via": "Eurogamer, 07.06.2012; G4TV, 14.06.2012"
+    },
+    {
+      "value": "1. Aug 2012",
+      "claim": "Start der Crowdfunding-Kampagne",
+      "source": "rift",
+      "via": "TechCrunch, 26.03.2014"
+    },
+    {
+      "value": "$250.000",
+      "claim": "Ziel der Kampagne",
+      "source": "labs",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$300",
+      "claim": "Entwickler-Kit als Belohnung ab $300",
+      "source": "labs",
+      "via": "Oculus VR, 28.11.2012"
+    },
+    {
+      "value": "Dezember 2012",
+      "claim": "geplanter Versand der Entwickler-Kits",
+      "source": "labs",
+      "via": "Oculus VR, 28.11.2012"
+    },
+    {
+      "value": "$2.437.429",
+      "claim": "Ergebnis der Kampagne",
+      "source": "labs",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "fast das Zehnfache",
+      "claim": "Kampagnenergebnis im Verhältnis zum Ziel",
+      "source": "calc",
+      "via": "$2.437.429 / $250.000 ≈ 9,7"
+    },
+    {
+      "value": "März 2013",
+      "claim": "Entwickler-Kits werden ausgeliefert",
+      "source": "labs",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$75 Mio.",
+      "claim": "Finanzierungsrunde Dezember 2013",
+      "source": "labs",
+      "via": "VentureBeat, 12.12.2013"
+    },
+    {
+      "value": "$91 Mio.",
+      "claim": "insgesamt eingesammelt, davon $2,4 Mio. per Crowdfunding",
+      "source": "labs",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$2 Mrd.",
+      "claim": "Kaufpreis, angekündigt am 25.03.2014 ($400 Mio. bar, Aktien für $1,6 Mrd.)",
+      "source": "labs",
+      "via": "Facebook Newsroom, 25.03.2014; Kotaku, 25.03.2014"
+    },
+    {
+      "value": "$599",
+      "claim": "Startpreis der Verbraucherversion, März 2016",
+      "source": "labs",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$300.000 / $1,5 Mio. / $3 Mio.",
+      "claim": "Rechenbeispiel 1.000 / 5.000 / 10.000 Kits",
+      "source": "calc",
+      "via": "$300 × Anzahl Kits"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Raumbrille",
+      "text": "Setz sie auf – und du stehst mitten im Spiel.",
+      "kicker": "Unterstützt uns und holt euch das Entwickler-Kit.",
+      "art": ["brille"],
+      "notes": [
+        "Begrüßen, Namen sagen",
+        "Ein Satz: eine Brille, die dich ins Spiel bringt",
+        "Fragen: Wer wollte schon mal in ein Spiel hineinspringen?"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Spiele bleiben hinter Glas",
+      "bullets": [
+        "Der Bildschirm ist ein Fenster, keine Welt",
+        "Bisherige VR-Brillen: teuer und enttäuschend",
+        "Für normale Spieler unerreichbar"
+      ],
+      "art": ["common/tv"],
+      "notes": [
+        "Das Problem: Wir schauen Spiele nur an",
+        "Alte VR-Versuche kennt jeder – und keiner hat einen"
+      ]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Eine leichte Brille mit großem Sichtfeld, die jede Kopfbewegung sofort ins Spiel überträgt.",
+      "bullets": ["Sichtfeld 90° × 110°", "Echtes 3D für jedes Auge", "Günstig genug für Spieler"],
+      "art": ["brille", "kopf"],
+      "notes": ["Das Sichtfeld ist der Knackpunkt", "Ihr seht nicht auf die Welt, ihr steht drin"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        {
+          "art": "brille",
+          "text": "Brille aufsetzen"
+        },
+        {
+          "art": "kopf",
+          "text": "Kopf drehen"
+        },
+        {
+          "art": "welt",
+          "text": "Die Spielwelt dreht mit"
+        }
+      ],
+      "notes": ["Ganz einfach erklären", "Kein Controller nötig, um sich umzusehen"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Warum wir?",
+      "bullets": [
+        "Unser Gründer baut seit 2009 VR-Brillen",
+        "Erster Prototyp 2011 – in einer Garage",
+        "Im Juni 2012 auf der größten Spielemesse gezeigt",
+        "Ein bekanntes Spielestudio macht sein neues Spiel kompatibel"
+      ],
+      "notes": ["Die Messe-Geschichte erzählen", "Profis aus der Spielebranche sind begeistert"]
+    },
+    {
+      "layout": "model",
+      "title": "Der Plan",
+      "cards": [
+        {
+          "value": "$300",
+          "label": "Entwickler-Kit"
+        },
+        {
+          "value": "$250.000",
+          "label": "Ziel der Kampagne"
+        }
+      ],
+      "text": "Erst bekommen die Entwickler die Brille, dann bauen sie Spiele – dann kommt die Brille zu allen Spielern.",
+      "notes": [
+        "Erst Entwickler, dann alle",
+        "Ohne Spiele keine Brille – darum fangen wir bei den Machern an"
+      ]
+    },
+    {
+      "layout": "timeline",
+      "title": "Team & nächste Schritte",
+      "items": [
+        {
+          "date": "2011",
+          "text": "Erster Prototyp"
+        },
+        {
+          "date": "Juni 2012",
+          "text": "Vorführung auf der Spielemesse"
+        },
+        {
+          "date": "Dezember 2012",
+          "text": "Geplant: Versand der Entwickler-Kits"
+        }
+      ],
+      "notes": ["Wofür ist das Geld?", "Kits bauen und verschicken"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Entwickler-Kits",
+      "bars": [
+        {
+          "label": "1.000 Kits",
+          "value": 300000,
+          "text": "$300.000"
+        },
+        {
+          "label": "5.000 Kits",
+          "value": 1500000,
+          "text": "$1,5 Mio."
+        },
+        {
+          "label": "10.000 Kits",
+          "value": 3000000,
+          "text": "$3 Mio."
+        }
+      ],
+      "footnote": "Annahme: $300 pro Kit. Rechenbeispiel, keine Prognose.",
+      "notes": ["Und das sind nur die Entwickler!", "Danach kommen die Spieler"]
+    }
+  ],
+  "reveal": {
+    "basis": "Oculus VR (USA)",
+    "headline": "Keine zwei Jahre nach der Kampagne für $2 Mrd. verkauft.",
+    "timeline": [
+      {
+        "date": "2012",
+        "text": "Die Kampagne bringt $2.437.429 – fast das Zehnfache des Ziels."
+      },
+      {
+        "date": "März 2013",
+        "text": "Die ersten Entwickler-Kits werden ausgeliefert."
+      },
+      {
+        "date": "Dez 2013",
+        "text": "Finanzierungsrunde über $75 Mio."
+      },
+      {
+        "date": "25. Mär 2014",
+        "text": "Ein großer Social-Media-Konzern kündigt den Kauf für $2 Mrd. an."
+      },
+      {
+        "date": "März 2016",
+        "text": "Die Verbraucherversion kommt für $599 in den Handel."
+      }
+    ],
+    "summary": "Mit insgesamt $91 Mio. Kapital gestartet, für $2 Mrd. verkauft – der Käufer baute daraus eine ganze VR-Sparte.",
+    "art": "common/money"
+  }
+}

@@ -1,0 +1,213 @@
+{
+  "name": "Spaltwächter",
+  "tagline": "Nie wieder fällt dein Handy zwischen die Autositze.",
+  "pitchDate": "2013-03",
+  "origin": "tv",
+  "tier": { "multiplier": 3, "label": "Solide" },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „Drop Stop“ (Version vom 26. November 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Drop_Stop&oldid=1388119962"
+    }
+  },
+  "facts": [
+    {
+      "value": "Handy im Spalt",
+      "claim": "Idee: Ein Gründer ließ beim Fahren sein Handy in den Spalt fallen und baute beim Herausfischen fast einen Unfall",
+      "source": "wiki",
+      "via": "About.com; AAA Home and Away, 2009"
+    },
+    {
+      "value": "2009",
+      "claim": "Produkt bereits in der Presse (Miami Herald, Car and Driver, KABC)",
+      "source": "wiki",
+      "via": "Miami Herald, 16.04.2009; KABC, 03.12.2009"
+    },
+    {
+      "value": "ca. 43 cm",
+      "claim": "Länge (17 Zoll)",
+      "source": "wiki",
+      "via": "Product Review, 05.01.2012; 17 × 2,54 cm"
+    },
+    {
+      "value": "Neopren",
+      "claim": "Material: schwarzes Neopren mit Polyesterfüllung",
+      "source": "wiki",
+      "via": "Miami Herald, 16.04.2009"
+    },
+    {
+      "value": "Gurtschlitz",
+      "claim": "Schlitz für das Gurtschloss hält das Polster fest, der Sitz bleibt verschiebbar",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "ab ca. 9 cm",
+      "claim": "Passt bei einem Spalt von mindestens 3,5 Zoll",
+      "source": "wiki",
+      "via": "Artikeltext; 3,5 × 2,54 cm"
+    },
+    {
+      "value": "$0,2 / 2 / 20 Mio.",
+      "claim": "Umsatz bei 10.000 / 100.000 / 1 Mio. verkauften Polstern",
+      "source": "calc",
+      "via": "Stück × $20 (Annahme)"
+    },
+    {
+      "value": "29.03.2013",
+      "claim": "Ausstrahlung der Folge, Deal: 20 % für $300.000",
+      "source": "wiki",
+      "via": "ABC, Episode 419"
+    },
+    {
+      "value": "$1,5 Mio.",
+      "claim": "Bewertung laut Deal",
+      "source": "calc",
+      "via": "$300.000 / 20 %"
+    },
+    {
+      "value": "$2 Mio.",
+      "claim": "Bestellung einer großen Handelskette, verkündet am 22.11.2013",
+      "source": "wiki",
+      "via": "Recap Staffel 5, Folge 10"
+    },
+    {
+      "value": "Dez 2014",
+      "claim": "Im Regal einer großen Haushaltswaren-Kette",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Feb 2015",
+      "claim": "Unter den neun erfolgreichsten Firmen der Show",
+      "source": "wiki",
+      "via": "Huffington Post, 19.02.2015"
+    },
+    {
+      "value": "2,4 Mio.",
+      "claim": "Verkaufte Exemplare bis Dezember 2017",
+      "source": "wiki",
+      "via": "CNBC, 20.12.2017"
+    },
+    {
+      "value": "$24 Mio.",
+      "claim": "Umsatz insgesamt bis Dezember 2017",
+      "source": "wiki",
+      "via": "CNBC, 20.12.2017"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Spaltwächter",
+      "text": "Nie wieder fällt dein Handy zwischen die Autositze.",
+      "kicker": "Wir suchen Kapital und Zugang zum großen Handel.",
+      "art": ["wedge"],
+      "notes": [
+        "Begrüßen, Namen sagen",
+        "Frage: Wem ist schon mal was zwischen die Sitze gefallen?",
+        "Alle Hände gehen hoch – darauf warten"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Das schwarze Loch im Auto",
+      "bullets": [
+        "Handy, Pommes, Kleingeld: alles fällt in den Spalt",
+        "Wer beim Fahren danach fischt, schaut nicht auf die Straße",
+        "Unser Gründer hätte so fast einen Unfall gebaut"
+      ],
+      "art": ["gap"],
+      "notes": [
+        "Die echte Geschichte erzählen",
+        "Es geht nicht nur um Ärger, sondern um Sicherheit"
+      ]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Ein weiches Polster, das den Spalt zwischen Sitz und Mittelkonsole schließt.",
+      "bullets": [
+        "Schwarzes Neopren – fällt nicht auf",
+        "Ca. 43 cm lang",
+        "Passt ab ca. 9 cm Spaltbreite"
+      ],
+      "art": ["wedge", "phone"],
+      "notes": [
+        "Ein Polster, kein Werkzeug nötig",
+        "Schwarz passt in jedes Auto, der Spalt liegt immer im Schatten"
+      ]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        { "art": "wedge", "text": "Gurtschloss durch den Schlitz stecken" },
+        { "art": "gap", "text": "Polster in den Spalt drücken" },
+        { "art": "phone", "text": "Alles bleibt oben – der Sitz lässt sich weiter verschieben" }
+      ],
+      "notes": ["Dauert zehn Sekunden", "Vorführen, wenn ihr ein Polster dabeihabt"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Unser Vorsprung",
+      "bullets": [
+        "Schon in Zeitungen und im Fernsehen vorgestellt",
+        "Schwarz passt in jedes Auto",
+        "Sitz bleibt verschiebbar",
+        "Ein Geschenk, das jeder brauchen kann"
+      ],
+      "notes": ["Presse gibt es seit 2009", "Einfach, aber durchdacht"]
+    },
+    {
+      "layout": "model",
+      "title": "Geschäftsmodell",
+      "cards": [
+        { "value": "Neopren", "label": "weich, schwarz, robust" },
+        { "value": "Handel", "label": "Läden und online" }
+      ],
+      "text": "Einfaches Produkt, günstig herzustellen, passt in jedes Regal.",
+      "notes": ["Jeder Autofahrer ist ein Kunde", "Wir brauchen Zugang zu den großen Ketten"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Team & nächste Schritte",
+      "items": [
+        { "date": "Idee", "text": "Handy beim Fahren in den Spalt gefallen – fast ein Unfall" },
+        { "date": "2009", "text": "Erste Berichte in Zeitung und Fernsehen" },
+        { "date": "Als Nächstes", "text": "Große Handelsketten, mehr Werbung im Fernsehen" }
+      ],
+      "notes": ["Wofür ist das Geld?", "Ware für die großen Ketten vorfinanzieren"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz",
+      "bars": [
+        { "label": "10.000 Stück", "value": 200000, "text": "$0,2 Mio." },
+        { "label": "100.000 Stück", "value": 2000000, "text": "$2 Mio." },
+        { "label": "1 Mio. Stück", "value": 20000000, "text": "$20 Mio." }
+      ],
+      "footnote": "Annahme: $20 pro Stück. Rechenbeispiel, keine Prognose.",
+      "notes": ["Groß denken!", "Es gibt viele Millionen Autos"]
+    }
+  ],
+  "reveal": {
+    "basis": "Drop Stop (USA)",
+    "headline": "Bis Ende 2017 waren 2,4 Mio. Polster verkauft – $24 Mio. Umsatz.",
+    "timeline": [
+      {
+        "date": "29. März 2013",
+        "text": "Deal in einer Gründershow: 20 % für $300.000, also eine Bewertung von $1,5 Mio."
+      },
+      { "date": "22. Nov 2013", "text": "Bestellung über $2 Mio. von einer großen Handelskette." },
+      { "date": "Dez 2014", "text": "Im Regal einer großen Haushaltswaren-Kette." },
+      {
+        "date": "Feb 2015",
+        "text": "Eine Zeitung zählt die Firma zu den neun erfolgreichsten der Show."
+      },
+      { "date": "Dez 2017", "text": "2,4 Mio. verkaufte Exemplare, $24 Mio. Umsatz insgesamt." }
+    ],
+    "summary": "Kein Verkauf der Firma bekannt; bis Ende 2017 kamen insgesamt $24 Mio. Umsatz zusammen.",
+    "art": "pile"
+  }
+}

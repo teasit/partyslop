@@ -1,0 +1,191 @@
+{
+  "name": "Hummerbude",
+  "tagline": "Hummer von der Ostküste – aus dem Imbisswagen.",
+  "pitchDate": "2012",
+  "origin": "tv",
+  "tier": { "multiplier": 5, "label": "Starker Erfolg" },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „Cousins Maine Lobster“ (Version vom 11. Dezember 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Cousins_Maine_Lobster&oldid=1390957876"
+    }
+  },
+  "facts": [
+    {
+      "value": "2011",
+      "claim": "Idee: zwei Cousins aus Maine wollen Maine-Hummer in Los Angeles verkaufen",
+      "source": "wiki",
+      "via": "Entrepreneur, 26.03.2015"
+    },
+    {
+      "value": "2012",
+      "claim": "Erster Imbisswagen eröffnet",
+      "source": "wiki",
+      "via": "Entrepreneur, 26.03.2015"
+    },
+    {
+      "value": "2012",
+      "claim": "Auftritt in einer Gründershow, Investition von $55.000",
+      "source": "wiki",
+      "via": "Entrepreneur, 26.03.2015"
+    },
+    {
+      "value": "$55.000",
+      "claim": "Investition eines Investors aus der Show",
+      "source": "wiki",
+      "via": "Entrepreneur, 26.03.2015"
+    },
+    {
+      "value": "4 Wagen, 10 Franchisenehmer",
+      "claim": "Stand 2014: vier Wagen in Südkalifornien, zehn Franchisenehmer in den USA",
+      "source": "wiki",
+      "via": "Entrepreneur, 26.03.2015"
+    },
+    {
+      "value": "2015",
+      "claim": "Erstes Restaurant in West Hollywood",
+      "source": "wiki",
+      "via": "Los Angeles Times, 30.06.2015"
+    },
+    {
+      "value": "15 Wagen in 11 Städten",
+      "claim": "Stand Juni 2015",
+      "source": "wiki",
+      "via": "Los Angeles Times, 30.06.2015"
+    },
+    {
+      "value": "26 Wagen in 13 Bundesstaaten",
+      "claim": "Stand 2017",
+      "source": "wiki",
+      "via": "Business Insider, 21.06.2017"
+    },
+    {
+      "value": "60 Standorte",
+      "claim": "Stand Februar 2024, Pläne für Chicago",
+      "source": "wiki",
+      "via": "FastCasual.com, 25.02.2024"
+    },
+    {
+      "value": "April 2021",
+      "claim": "Die Gründer bekommen eine eigene Sendung bei einem Kochsender",
+      "source": "wiki",
+      "via": "Boston Globe, 13.04.2021"
+    },
+    {
+      "value": "$1,35 Mio.",
+      "claim": "Rechenbeispiel Umsatz pro Wagen und Jahr",
+      "source": "calc",
+      "via": "Annahme: 300 Brötchen × $15 × 300 Tage"
+    },
+    {
+      "value": "$6,75 Mio. / $27 Mio.",
+      "claim": "Rechenbeispiel für 5 und 20 Wagen",
+      "source": "calc",
+      "via": "5 × bzw. 20 × $1,35 Mio."
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Hummerbude",
+      "text": "Hummer von der Ostküste – aus dem Imbisswagen.",
+      "kicker": "Wir suchen einen Partner für die nächsten Wagen.",
+      "art": ["laster"],
+      "notes": [
+        "Begrüßen, Namen sagen",
+        "Ihr seid zwei Cousins – das gleich erzählen",
+        "Fragen: Wer hat schon mal Hummer gegessen?"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Hummer ist was für feine Restaurants",
+      "bullets": [
+        "Teuer, steif, mit Tischdecke",
+        "Weit weg vom Meer kaum frisch zu bekommen",
+        "In der Mittagspause? Undenkbar."
+      ],
+      "art": ["hummer"],
+      "notes": ["Das Problem: Hummer ist kein Alltagsessen", "Wo habt ihr zuletzt Hummer gesehen?"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Ein Imbisswagen, der Hummer aus unserer Heimat Maine auf die Straßen von Los Angeles bringt.",
+      "bullets": ["Hummer im Brötchen", "Zum Mitnehmen", "Dort, wo die Leute sind"],
+      "art": ["laster", "roll"],
+      "notes": [
+        "Feines Essen, lockerer Rahmen",
+        "Die Heimat Maine betonen: Da kommt der Hummer her"
+      ]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        { "art": "hummer", "text": "Hummer aus Maine" },
+        { "art": "laster", "text": "Unser Wagen parkt, wo Hunger ist" },
+        { "art": "roll", "text": "Hummerbrötchen auf die Hand" }
+      ],
+      "notes": ["Einfach halten: drei Schritte", "Der Wagen fährt zu den Kunden, nicht umgekehrt"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Warum wir?",
+      "bullets": [
+        "Wir sind in Maine mit Hummer aufgewachsen",
+        "Wir wissen, wie Hummer in Maine schmeckt",
+        "Imbisswagen sind in Los Angeles gerade gefragt",
+        "Zwei Cousins, die sich blind verstehen"
+      ],
+      "notes": ["Leidenschaft zeigen", "Familie + Herkunft = Geschichte, die man sich merkt"]
+    },
+    {
+      "layout": "model",
+      "title": "Geschäftsmodell",
+      "cards": [
+        { "value": "Wagen", "label": "statt teurer Ladenmiete" },
+        { "value": "Hummer", "label": "Premium-Preis pro Brötchen" }
+      ],
+      "text": "Wenig Fixkosten, hoher Preis pro Portion – und jeder neue Wagen ist ein neuer Standort.",
+      "notes": ["Ein Wagen = ein kleines Restaurant auf Rädern", "Wachstum: einfach mehr Wagen"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Team & nächste Schritte",
+      "items": [
+        { "date": "2011", "text": "Die Idee: Maine-Hummer für Los Angeles" },
+        { "date": "2012", "text": "Der erste Wagen fährt" },
+        { "date": "Als Nächstes", "text": "Mehr Wagen, mehr Städte" }
+      ],
+      "notes": ["Wofür ist das Geld?", "Wir wollen nicht bei einem Wagen bleiben"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz pro Jahr",
+      "bars": [
+        { "label": "1 Wagen", "value": 1350000, "text": "$1,35 Mio." },
+        { "label": "5 Wagen", "value": 6750000, "text": "$6,75 Mio." },
+        { "label": "20 Wagen", "value": 27000000, "text": "$27 Mio." }
+      ],
+      "footnote": "Annahme: 300 Brötchen à $15 an 300 Tagen pro Wagen. Rechenbeispiel, keine Prognose.",
+      "notes": ["Groß denken!", "Jeder Wagen rechnet sich für sich allein"]
+    }
+  ],
+  "reveal": {
+    "basis": "Cousins Maine Lobster (USA)",
+    "headline": "Aus einem Imbisswagen wurde eine Kette mit 60 Standorten.",
+    "timeline": [
+      { "date": "2012", "text": "Ein Investor aus der Gründershow steigt mit $55.000 ein." },
+      {
+        "date": "2014",
+        "text": "Vier Wagen in Südkalifornien und zehn Franchisenehmer in den USA."
+      },
+      { "date": "2015", "text": "Erstes Restaurant; 15 Wagen in 11 Städten." },
+      { "date": "2017", "text": "26 Wagen in 13 Bundesstaaten." },
+      { "date": "Feb 2024", "text": "60 Standorte, als Nächstes ist Chicago geplant." }
+    ],
+    "summary": "Die Firma wuchs per Franchise von einem Wagen auf 60 Standorte – die Gründer bekamen 2021 sogar eine eigene Sendung bei einem Kochsender.",
+    "art": "flotte"
+  }
+}

@@ -1,0 +1,263 @@
+{
+  "name": "Glastörtchen",
+  "tagline": "Cupcakes im Glas. Verschickt, aber nie zerdrückt.",
+  "pitchDate": "2013",
+  "origin": "tv",
+  "tier": {
+    "multiplier": 3,
+    "label": "Solide"
+  },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „Wicked Good Cupcakes“ (Version vom 11. Dezember 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Wicked_Good_Cupcakes&oldid=1390960380"
+    },
+    "globe": {
+      "title": "Boston Globe: „Family finds a wicked good way to make money and stay together“ (16. Mai 2015)",
+      "url": "https://www.bostonglobe.com/metro/regionals/south/2015/05/16/family-finds-wicked-good-way-make-money-and-stay-together/WF0H43hq5N4jgC0Dk1Wt8J/story.html"
+    },
+    "fortune": {
+      "title": "Fortune, 12. September 2017",
+      "url": "https://fortune.com/2017/09/12/successful-shark-tank-products/"
+    },
+    "fbn": {
+      "title": "Food Business News: „Hickory Farms acquires Wicked Good Cupcakes“ (30. Juni 2021)",
+      "url": "https://www.foodbusinessnews.net/articles/18995-hickory-farms-acquires-wicked-good-cupcakes"
+    }
+  },
+  "facts": [
+    {
+      "value": "2010",
+      "claim": "Mutter und Tochter beginnen zusammen zu backen",
+      "source": "globe",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Ende 2011",
+      "claim": "Eigene Backstube und Laden in einem Einkaufszentrum",
+      "source": "globe",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Flughafenkontrolle",
+      "claim": "Ein Glas wird bei der Sicherheitskontrolle beschlagnahmt, weil der Guss als Flüssigkeit gilt; die Geschichte bringt Presse und Umsatz",
+      "source": "wiki",
+      "via": "Fox News, 12.01.2012"
+    },
+    {
+      "value": "bis zu 10 Tage",
+      "claim": "Haltbarkeit der Gläser ohne Kühlung",
+      "source": "fbn",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "ca. $7.000",
+      "claim": "Umsatz pro Monat vor dem Auftritt in der Show",
+      "source": "fortune",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "2013",
+      "claim": "Auftritt in einer Gründershow",
+      "source": "fbn",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$75.000 für 20 %",
+      "claim": "Angebot der Gründerinnen an die Investoren",
+      "source": "globe",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$1 / $0,45",
+      "claim": "Deal: $75.000 gegen $1 pro verkauftem Cupcake bis zur Rückzahlung, danach $0,45 pro Glas – ohne Firmenanteile",
+      "source": "wiki",
+      "via": "Business Insider, 15.12.2015; Boston Globe, 16.05.2015"
+    },
+    {
+      "value": "sechs Wochen",
+      "claim": "Die $75.000 sind nach sechs Wochen zurückgezahlt",
+      "source": "globe",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$2,5 Mio. (+40 %)",
+      "claim": "Umsatz 2014, 40 % mehr als im Vorjahr",
+      "source": "globe",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$400.000 / ca. $4,8 Mio.",
+      "claim": "Umsatz pro Monat bzw. pro Jahr (Stand 2017)",
+      "source": "fortune",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Juni 2021",
+      "claim": "Übernahme durch einen Händler für Geschenk-Lebensmittel, Preis nicht veröffentlicht",
+      "source": "fbn",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$84.000",
+      "claim": "Umsatz pro Jahr beim Umsatz vor der Show",
+      "source": "calc",
+      "via": "12 × $7.000"
+    },
+    {
+      "value": "$168.000 / $840.000",
+      "claim": "Umsatz pro Jahr bei doppelt bzw. zehnmal so vielen Gläsern",
+      "source": "calc",
+      "via": "2 × bzw. 10 × $84.000"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Glastörtchen",
+      "text": "Cupcakes im Glas. Verschickt, aber nie zerdrückt.",
+      "kicker": "Mutter und Tochter suchen Investoren.",
+      "art": ["jar"],
+      "notes": [
+        "Lächeln, ihr seid zu zweit",
+        "Ein Glas hochhalten und aufschrauben",
+        "Fragen: Wer hat schon mal Kuchen verschickt?"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Kuchen hält keine Post aus",
+      "bullets": ["Guss verschmiert", "Cupcakes zerdrückt im Karton", "Nach zwei Tagen trocken"],
+      "art": ["squashed"],
+      "notes": ["Das Problem kennt jeder, der Oma zum Geburtstag Kuchen schicken wollte"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Wir schichten Kuchen, Guss und Füllung in ein Schraubglas.",
+      "bullets": [
+        "Nichts verrutscht",
+        "Bis zu 10 Tage haltbar – ohne Kühlschrank",
+        "Direkt aus dem Glas löffeln"
+      ],
+      "art": ["jar", "cupcake"],
+      "notes": ["Glas zeigen, Deckel ab", "Haltbarkeit betonen"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        {
+          "art": "cupcake",
+          "text": "Frisch backen"
+        },
+        {
+          "art": "jar",
+          "text": "Ins Glas schichten und zuschrauben"
+        },
+        {
+          "art": "common/box",
+          "text": "Per Post verschicken"
+        }
+      ],
+      "notes": ["Alles aus unserer eigenen Backstube"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Warum wir?",
+      "bullets": [
+        "Seit 2010 backen wir zusammen",
+        "Seit Ende 2011 eigene Backstube und Laden",
+        "Ein Glas wurde am Flughafen als „Flüssigkeit“ beschlagnahmt – die Presse liebte es",
+        "Bestellen im Laden oder online – wir verschicken"
+      ],
+      "notes": ["Die Flughafen-Geschichte mit einem Augenzwinkern erzählen", "Kostenlose Werbung!"]
+    },
+    {
+      "layout": "model",
+      "title": "Unser Angebot",
+      "cards": [
+        {
+          "value": "ca. $7.000",
+          "label": "Umsatz pro Monat"
+        },
+        {
+          "value": "$75.000",
+          "label": "für 20 % der Firma"
+        }
+      ],
+      "text": "Mit dem Geld wollen wir mehr backen und mehr verschicken.",
+      "notes": ["Die Zahlen ruhig und selbstbewusst sagen", "Wer will ein Stück vom Kuchen?"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Bisher & nächste Schritte",
+      "items": [
+        {
+          "date": "2010",
+          "text": "Erste Cupcakes in der Küche zu Hause"
+        },
+        {
+          "date": "Ende 2011",
+          "text": "Eigene Backstube mit Laden"
+        },
+        {
+          "date": "Als Nächstes",
+          "text": "Größere Backstube, mehr Versand, mehr Sorten"
+        }
+      ],
+      "notes": ["Vom Küchentisch zur Backstube", "Wofür ist das Geld?"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz pro Jahr",
+      "bars": [
+        {
+          "label": "Heute",
+          "value": 84000,
+          "text": "$84.000"
+        },
+        {
+          "label": "Doppelt so viele Gläser",
+          "value": 168000,
+          "text": "$168.000"
+        },
+        {
+          "label": "Zehnmal so viele Gläser",
+          "value": 840000,
+          "text": "$840.000"
+        }
+      ],
+      "footnote": "Annahme: heutiger Monatsumsatz × 12, mehr Gläser zum gleichen Preis. Rechenbeispiel, keine Prognose.",
+      "notes": ["Jeder Geburtstag ist ein Anlass", "Groß denken!"]
+    }
+  ],
+  "reveal": {
+    "basis": "Wicked Good Cupcakes (USA)",
+    "headline": "Statt Firmenanteilen bekam der Investor einen Dollar pro Glas.",
+    "timeline": [
+      {
+        "date": "2013",
+        "text": "Deal in einer Gründershow: $75.000, zurückgezahlt mit $1 pro Cupcake, danach $0,45 pro Glas – ohne Firmenanteile."
+      },
+      {
+        "date": "2013",
+        "text": "Die $75.000 sind nach sechs Wochen zurückgezahlt."
+      },
+      {
+        "date": "2014",
+        "text": "$2,5 Mio. Umsatz, 40 % mehr als im Vorjahr."
+      },
+      {
+        "date": "2017",
+        "text": "Rund $400.000 Umsatz pro Monat – ca. $4,8 Mio. im Jahr."
+      },
+      {
+        "date": "Juni 2021",
+        "text": "Ein Händler für Geschenk-Lebensmittel kauft die Firma. Preis nicht veröffentlicht."
+      }
+    ],
+    "summary": "Von ca. $7.000 auf rund $400.000 Umsatz pro Monat – 2021 verkauft, Preis unbekannt.",
+    "art": "royalty"
+  }
+}
