@@ -587,7 +587,7 @@
       "key": "Greenscreen"
     },
     "hints": {
-      "move": "Drag the picture, zoom with the mouse wheel or two fingers (Shift + wheel: rotate). Tap stickers and texts to edit them.",
+      "move": "Drag the picture (in every tool: middle mouse button), zoom with the mouse wheel or two fingers (Shift + wheel: rotate). Tap stickers and texts to edit them.",
       "oval": "Move and size the oval – everything outside is cut away.",
       "lasso": "Draw around the subject – everything outside is cut away.",
       "erase": "Paint over what should go.",
@@ -605,7 +605,12 @@
     "keySoftness": "Soft edge",
     "keySpill": "Remove colour fringe",
     "keyGreen": "Green",
-    "keyBlue": "Blue"
+    "keyBlue": "Blue",
+    "cutTitle": "Trim GIF",
+    "cutStart": "Start",
+    "cutEnd": "End",
+    "cutInfo": "{from}s – {to}s ({length}s)",
+    "cutAll": "Whole GIF"
   },
   "errors": {
     "notEnoughPlayers": "At least {n} players needed!",

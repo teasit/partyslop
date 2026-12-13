@@ -128,6 +128,8 @@ export interface StickerProject {
   still: boolean;
   /** greenscreen (missing in older projects) */
   key?: ChromaKey | null;
+  /** animations: the first and last frame kept (missing: all) */
+  cut?: [number, number] | null;
 }
 
 export interface StickerOptions {
@@ -355,6 +357,8 @@ export async function stickerEditor(opts: StickerOptions): Promise<StickerResult
     outline: false,
     still: !opts.animated,
     key: null as ChromaKey | null,
+    /** animations: first and last frame kept (null: all) */
+    cut: null as [number, number] | null,
   };
   const mk = Math.min(1, MASK_RES / Math.max(W, H));
   let mask: HTMLCanvasElement | null = null;
@@ -367,6 +371,12 @@ export async function stickerEditor(opts: StickerOptions): Promise<StickerResult
     st.outline = !!p.outline;
     st.still = !opts.animated || !!p.still;
     st.key = p.key ? { ...p.key, color: [...p.key.color] as ChromaKey['color'] } : null;
+    const last = fr.list.length - 1;
+    if (Array.isArray(p.cut) && anim) {
+      const a = Math.max(0, Math.min(last, Math.round(Number(p.cut[0]) || 0)));
+      const b = Math.max(a, Math.min(last, Math.round(Number(p.cut[1]) || last)));
+      st.cut = a === 0 && b === last ? null : [a, b];
+    }
     if (p.mask) {
       mask = canvas(W * mk, H * mk);
       if (!(await loadInto(p.mask, mask))) mask = null;
@@ -611,6 +621,87 @@ export async function stickerEditor(opts: StickerOptions): Promise<StickerResult
         },
       })
     : null;
+  /** animations: start and end of the GIF (two sliders; dragging one shows that frame) */
+  const cutBox = h('div.sticker-cut');
+  /** a frame shown instead of the animation while a cut slider is dragged */
+  let scrub: number | null = null;
+  const cutRange = (): [number, number] => st.cut ?? [0, fr.list.length - 1];
+  const secs = (from: number, to: number) =>
+    (fr.delays.slice(from, to).reduce((a, b) => a + b, 0) / 1000).toFixed(2);
+  function renderCut() {
+    clear(cutBox);
+    cutBox.classList.toggle('hidden', !anim || st.still);
+    if (!anim || st.still) return;
+    const last = fr.list.length - 1;
+    const info = h('span.muted');
+    const allBtn = h(
+      'button.btn.small.ghost',
+      {
+        onclick: () => {
+          snapshot();
+          st.cut = null;
+          renderCut();
+          dirty();
+        },
+      },
+      t('sticker.cutAll'),
+    );
+    const sliders: HTMLInputElement[] = [];
+    // the sliders stay while one is dragged: only their values and the text change
+    const sync = () => {
+      const [a, b] = cutRange();
+      sliders[0].value = String(a);
+      sliders[1].value = String(b);
+      info.textContent = t('sticker.cutInfo', {
+        from: secs(0, a),
+        to: secs(0, b + 1),
+        length: secs(a, b + 1),
+      });
+      allBtn.classList.toggle('hidden', !st.cut);
+    };
+    const range = (which: 0 | 1) => {
+      const s = h('input.sticker-slider', {
+        type: 'range',
+        min: '0',
+        max: String(last),
+        step: '1',
+      });
+      let snapped = false;
+      s.addEventListener('input', () => {
+        if (!snapped) {
+          snapshot();
+          snapped = true;
+        }
+        const r = cutRange();
+        const v = Number(s.value);
+        // the other end moves along: at least one frame stays
+        r[which] = v;
+        if (which === 0 && r[1] < v) r[1] = v;
+        if (which === 1 && r[0] > v) r[0] = v;
+        st.cut = r[0] === 0 && r[1] === last ? null : [r[0], r[1]];
+        scrub = v;
+        sync();
+        dirty();
+      });
+      const release = () => {
+        snapped = false;
+        scrub = null;
+        t0 = performance.now();
+        dirty();
+      };
+      s.addEventListener('change', release);
+      s.addEventListener('pointerup', release);
+      sliders.push(s);
+      return s;
+    };
+    cutBox.append(
+      h('b', emojiImg('✂️', 14), ` ${t('sticker.cutTitle')}`),
+      h('label.sticker-field', h('span', t('sticker.cutStart')), range(0)),
+      h('label.sticker-field', h('span', t('sticker.cutEnd')), range(1)),
+      h('div.row.wrap.sticker-cut-info', info, allBtn),
+    );
+    sync();
+  }
   const doneBtn = h('button.btn.green', { onclick: finish }, t('sticker.done'));
   const overlay = h(
     'div.sticker',
@@ -627,6 +718,7 @@ export async function stickerEditor(opts: StickerOptions): Promise<StickerResult
         'div.sticker-side',
         toolbar,
         optsRow,
+        cutBox,
         h(
           'div.row.wrap.sticker-global',
           outlineBtn,
@@ -641,6 +733,7 @@ export async function stickerEditor(opts: StickerOptions): Promise<StickerResult
                 st.items = [];
                 st.outline = false;
                 st.key = null;
+                st.cut = null;
                 mask = null;
                 drawC.getContext('2d')!.clearRect(0, 0, DRAW_RES, DRAW_RES);
                 drawn = false;
@@ -1024,6 +1117,7 @@ export async function stickerEditor(opts: StickerOptions): Promise<StickerResult
       animBtn.classList.toggle('selected', !st.still);
       clear(animBtn).append(emojiImg('🎞️', 14), ` ${t('sticker.animated')}`);
     }
+    renderCut();
     renderOptions();
   }
 
@@ -1207,13 +1301,20 @@ export async function stickerEditor(opts: StickerOptions): Promise<StickerResult
   };
   let raf = 0;
   let t0 = performance.now();
-  const total = fr.delays.reduce((a, b) => a + b, 0);
   function loop(now: number) {
     raf = requestAnimationFrame(loop);
     if (anim && !st.still) {
-      let ms = (now - t0) % total;
-      let i = 0;
-      while (ms >= fr.delays[i]) ms -= fr.delays[i++];
+      // only the part between the cut points plays (while a cut slider moves: its frame)
+      const [a, b] = cutRange();
+      let i = a;
+      if (scrub !== null) i = scrub;
+      else {
+        const delays = fr.delays.slice(a, b + 1);
+        let ms = (now - t0) % delays.reduce((x, y) => x + y, 0);
+        let k = 0;
+        while (ms >= delays[k]) ms -= delays[k++];
+        i = a + k;
+      }
       if (i !== frameIdx) {
         frameIdx = i;
         needs = true;
@@ -1313,6 +1414,15 @@ export async function stickerEditor(opts: StickerOptions): Promise<StickerResult
     e.preventDefault();
     stageCv.setPointerCapture(e.pointerId);
     const pt = toFrame(e);
+    // middle mouse button: moves the picture, whatever tool is chosen
+    if (e.pointerType === 'mouse' && e.button === 1) {
+      pointers.set(e.pointerId, pt);
+      snapshot();
+      grab = { kind: 'img', start: pt, at: { x: st.img.x, y: st.img.y } };
+      lasso = [];
+      dirty();
+      return;
+    }
     pointers.set(e.pointerId, pt);
     if (pointers.size === 2) {
       // two fingers: zoom and turn (picture, sticker or oval)
@@ -1421,6 +1531,11 @@ export async function stickerEditor(opts: StickerOptions): Promise<StickerResult
     } else if (grab?.kind === 'pinch' && pointers.size < 2) grab = null;
     dirty();
   };
+  // no autoscroll / paste on a middle click (it moves the picture)
+  for (const type of ['mousedown', 'auxclick'] as const)
+    stageCv.addEventListener(type, (e) => {
+      if (e.button === 1) e.preventDefault();
+    });
   stageCv.addEventListener('pointerup', up);
   stageCv.addEventListener('pointercancel', up);
   stageCv.addEventListener('pointerleave', () => {
@@ -1519,11 +1634,12 @@ export async function stickerEditor(opts: StickerOptions): Promise<StickerResult
     doneBtn.disabled = true;
     const size = opts.outSize;
     const animOut = anim && !st.still;
-    const n = animOut ? fr.list.length : 1;
+    const [from, to] = animOut ? cutRange() : [0, 0];
+    const n = to - from + 1;
     const strip = canvas(size, size * n);
     const sctx = strip.getContext('2d')!;
     for (let i = 0; i < n; i++) {
-      let c = compose(size, frameSrc(i));
+      let c = compose(size, frameSrc(from + i));
       if (opts.trim && n === 1) c = trimmed(c, size);
       sctx.drawImage(c, 0, i * size);
     }
@@ -1536,12 +1652,13 @@ export async function stickerEditor(opts: StickerOptions): Promise<StickerResult
       outline: st.outline,
       still: st.still,
       key: st.key,
+      cut: st.cut,
     };
     try {
       done({
         blob: await toBlob(strip),
         frames: n,
-        delays: animOut ? fr.delays.slice() : [fr.delays[0] ?? 100],
+        delays: animOut ? fr.delays.slice(from, to + 1) : [fr.delays[0] ?? 100],
         project,
         changed: edits > 0 || !!opts.project,
       });
