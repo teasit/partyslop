@@ -17,22 +17,22 @@ import {
   SIZE,
   type Placed,
   type Tile as RackTile,
-} from '/shared/games/schrabbelen.js';
+} from '/shared/games/schrabbeln.js';
 import { Board, ReviewWords, Tile, clock, langLabel, reviewGhosts, type Ghost } from './board.js';
 import { flagEmoji } from '/shared/ui-icons.js';
 import type { GamePart } from '/shared/protocol.js';
 import type { PlayerApi } from '/js/common/api.js';
-import type { SchrabbelenPlayerView, SchrabbelenTypes } from '/shared/games/schrabbelen.js';
+import type { SchrabbelnPlayerView, SchrabbelnTypes } from '/shared/games/schrabbeln.js';
 
-type Api = PlayerApi<SchrabbelenTypes>;
-type Ev = GamePart<SchrabbelenTypes, 'playerEvent'>;
-type View = SchrabbelenPlayerView;
+type Api = PlayerApi<SchrabbelnTypes>;
+type Ev = GamePart<SchrabbelnTypes, 'playerEvent'>;
+type View = SchrabbelnPlayerView;
 type V<S extends View['screen']> = Extract<View, { screen: S }>;
 type Props<S extends View['screen']> = ScreenProps<V<S>, Api>;
 
-useCss('/games/schrabbelen/schrabbelen.css');
+useCss('/games/schrabbeln/schrabbeln.css');
 
-/** Phone of Schrabbelen: the board, your rack, laying words, doubting the others' words. */
+/** Phone of Schrabbeln: the board, your rack, laying words, doubting the others' words. */
 export function mount(root: HTMLElement, api: Api) {
   return screenRouter<View, Api, Ev>(
     root,
@@ -48,17 +48,17 @@ function Wait({ api }: ScreenProps<View, Api>) {
 
 function Intro({ data: d, api }: Props<'intro'>) {
   const { t } = api;
-  const rules = [1, 2, 3, 4].map((n) => t(`schrabbelen.intro.rule${n}`));
+  const rules = [1, 2, 3, 4].map((n) => t(`schrabbeln.intro.rule${n}`));
   if (d.ai.check)
-    rules.push(t(d.ai.overrule ? 'schrabbelen.intro.aiOverrule' : 'schrabbelen.intro.ai'));
+    rules.push(t(d.ai.overrule ? 'schrabbeln.intro.aiOverrule' : 'schrabbeln.intro.ai'));
   return (
     <PlayerIntro
-      game="schrabbelen"
+      game="schrabbeln"
       rules={rules}
       before={
         <div class="chip">
           <Emoji e={flagEmoji(LANG_FLAG[d.letters])} size={24} />{' '}
-          {t('schrabbelen.intro.letters', {
+          {t('schrabbeln.intro.letters', {
             lang: langLabel(api, d.letters),
             n: setSize(d.letters),
           })}
@@ -96,11 +96,11 @@ function Verdict({ x, api }: { x: V<'play'>; api: Api }) {
     <div class="sb-verdictbox">
       <div class="sb-vhead">
         <Face p={api.player(r.pid)} size={24} />
-        <b>{t(vote ? 'schrabbelen.player.voteTitle' : 'schrabbelen.player.doubtTitle')}</b>
+        <b>{t(vote ? 'schrabbeln.player.voteTitle' : 'schrabbeln.player.doubtTitle')}</b>
         <span class="sb-review-score">+{r.score}</span>
       </div>
       <div class="muted small">
-        {t(vote ? 'schrabbelen.player.voteHint' : 'schrabbelen.player.doubtHint')}
+        {t(vote ? 'schrabbeln.player.voteHint' : 'schrabbeln.player.doubtHint')}
       </div>
       <div class="sb-vwords">
         {list.map((i) => {
@@ -111,15 +111,15 @@ function Verdict({ x, api }: { x: V<'play'>; api: Api }) {
               <span class="sb-word-w">{w.w}</span>
               {vote && w.ai && (
                 <span class={`sb-ai ${w.ai.valid ? 'yes' : 'no'}`}>
-                  {t(w.ai.valid ? 'schrabbelen.review.aiValid' : 'schrabbelen.review.aiInvalid')}
+                  {t(w.ai.valid ? 'schrabbeln.review.aiValid' : 'schrabbeln.review.aiInvalid')}
                   {w.ai.note ? ` – ${w.ai.note}` : ''}
                 </span>
               )}
               {vote && (
                 <span class="sb-vstate">
                   {bad
-                    ? `✘ ${t('schrabbelen.player.invalid')}`
-                    : `✔ ${t('schrabbelen.player.valid')}`}
+                    ? `✘ ${t('schrabbeln.player.invalid')}`
+                    : `✔ ${t('schrabbeln.player.valid')}`}
                 </span>
               )}
               {!vote && bad && <span class="sb-vstate">🤨</span>}
@@ -130,15 +130,15 @@ function Verdict({ x, api }: { x: V<'play'>; api: Api }) {
       <TimerBar endsAt={r.endsAt} />
       {vote ? (
         <button class="btn" onClick={() => api.send({ a: 'vote', invalid: [...sel] })}>
-          {t('schrabbelen.player.voteGo')}
+          {t('schrabbeln.player.voteGo')}
         </button>
       ) : sel.size ? (
         <button class="btn red" onClick={() => api.send({ a: 'doubt', words: [...sel] })}>
-          {t('schrabbelen.player.doubtGo', { n: sel.size })}
+          {t('schrabbeln.player.doubtGo', { n: sel.size })}
         </button>
       ) : (
         <button class="btn green" onClick={() => api.send({ a: 'doubt', words: [] })}>
-          {t('schrabbelen.player.allGood')}
+          {t('schrabbeln.player.allGood')}
         </button>
       )}
     </div>
@@ -191,12 +191,12 @@ function Play({ data: x, api }: Props<'play'>) {
   useGameEvent<Ev>((e) => {
     if (e.e === 'error') {
       vibrate([40, 30, 40]);
-      const key = `schrabbelen.player.errors.${e.error}`;
+      const key = `schrabbeln.player.errors.${e.error}`;
       setMsg({ text: t(key) === key ? e.error : t(key), bad: true, on: x });
     } else if (e.e === 'rejected' && e.pid === x.me) {
       vibrate([200, 80, 200]);
       setMsg({
-        text: t(e.by === 'ai' ? 'schrabbelen.player.rejectedAi' : 'schrabbelen.player.rejected', {
+        text: t(e.by === 'ai' ? 'schrabbeln.player.rejectedAi' : 'schrabbeln.player.rejected', {
           words: e.words.join(', '),
         }),
         bad: true,
@@ -326,16 +326,16 @@ function Play({ data: x, api }: Props<'play'>) {
 
   const status = () => {
     if (msg?.on === x) return <div class={`sb-status${msg.bad ? ' err' : ''}`}>{msg.text}</div>;
-    if (x.final) return <div class="sb-status">{t('schrabbelen.player.over')}</div>;
+    if (x.final) return <div class="sb-status">{t('schrabbeln.player.over')}</div>;
     if (r) {
       if (voter && !x.voted) return null;
-      if (voter) return <div class="sb-status blink">{t('schrabbelen.player.sent')}</div>;
+      if (voter) return <div class="sb-status blink">{t('schrabbeln.player.sent')}</div>;
       return (
         <div class="sb-status">
           {r.stage === 'ai'
-            ? t('schrabbelen.player.aiChecking')
+            ? t('schrabbeln.player.aiChecking')
             : r.pid === x.me && r.stage !== 'result'
-              ? t('schrabbelen.player.reviewing')
+              ? t('schrabbeln.player.reviewing')
               : ''}
           {(r.stage === 'result' || r.stage === 'vote' || r.pid === x.me) && (
             <ReviewWords r={r} api={api} />
@@ -346,32 +346,32 @@ function Play({ data: x, api }: Props<'play'>) {
     if (!mine)
       return (
         <div class="sb-status">
-          {t('schrabbelen.player.wait', { name: api.player(x.turn).name })}
+          {t('schrabbeln.player.wait', { name: api.player(x.turn).name })}
         </div>
       );
-    if (swapping) return <div class="sb-status mine">{t('schrabbelen.player.swapPick')}</div>;
+    if (swapping) return <div class="sb-status mine">{t('schrabbeln.player.swapPick')}</div>;
     if (preview && !preview.ok)
-      return <div class="sb-status err">{t(`schrabbelen.player.errors.${preview.error}`)}</div>;
+      return <div class="sb-status err">{t(`schrabbeln.player.errors.${preview.error}`)}</div>;
     if (preview?.ok)
       return (
         <div class="sb-status mine">
-          <b>{t('schrabbelen.player.score', { n: preview.score })}</b>{' '}
+          <b>{t('schrabbeln.player.score', { n: preview.score })}</b>{' '}
           <span class="muted">{preview.words.map((w) => w.w).join(', ')}</span>
         </div>
       );
-    return <div class="sb-status mine">{t('schrabbelen.player.hint')}</div>;
+    return <div class="sb-status mine">{t('schrabbeln.player.hint')}</div>;
   };
 
   return (
     <div class="g-col sbp">
       <div class="sbp-top">
         <span class={mine ? 'sbp-turn mine' : 'sbp-turn'}>
-          {mine ? t('schrabbelen.player.yourTurn') : api.player(x.turn).name}
+          {mine ? t('schrabbeln.player.yourTurn') : api.player(x.turn).name}
         </span>
         <span class="sbp-clock">
           {x.turnEndsAt ? null : !x.final ? `⏸ ${clock(x.turnLeft)}` : ''}
         </span>
-        <span class="sbp-me">{t('schrabbelen.player.score', { n: x.scores[x.me] ?? 0 })}</span>
+        <span class="sbp-me">{t('schrabbeln.player.score', { n: x.scores[x.me] ?? 0 })}</span>
         <button class={`btn small sbp-zoom${zoom ? ' on' : ''}`} onClick={() => setZoom(!zoom)}>
           🔍
         </button>
@@ -411,28 +411,28 @@ function Play({ data: x, api }: Props<'play'>) {
             (swapping ? (
               <div class="sbp-btns">
                 <button class="btn small" onClick={() => setSwapping(null)}>
-                  {t('schrabbelen.player.cancel')}
+                  {t('schrabbeln.player.cancel')}
                 </button>
                 <button
                   class="btn small yellow"
                   disabled={!swapping.size}
                   onClick={() => api.send({ a: 'swap', ids: [...swapping] })}
                 >
-                  {t('schrabbelen.player.swapGo', { n: swapping.size })}
+                  {t('schrabbeln.player.swapGo', { n: swapping.size })}
                 </button>
               </div>
             ) : (
               <div class="sbp-btns">
                 <button class="btn green sbp-play" disabled={!preview?.ok} onClick={send}>
-                  {t('schrabbelen.player.play')}
+                  {t('schrabbeln.player.play')}
                 </button>
                 {laid.size ? (
                   <button class="btn small" onClick={() => setLaid(new Map())}>
-                    {t('schrabbelen.player.recall')}
+                    {t('schrabbeln.player.recall')}
                   </button>
                 ) : (
                   <button class="btn small" onClick={shuffle}>
-                    {t('schrabbelen.player.shuffle')}
+                    {t('schrabbeln.player.shuffle')}
                   </button>
                 )}
                 {x.canSwap && (
@@ -444,12 +444,12 @@ function Play({ data: x, api }: Props<'play'>) {
                       setSwapping(new Set());
                     }}
                   >
-                    {t('schrabbelen.player.swap')}
+                    {t('schrabbeln.player.swap')}
                   </button>
                 )}
                 <ConfirmButton
                   cls="btn small red"
-                  label={t('schrabbelen.player.pass')}
+                  label={t('schrabbeln.player.pass')}
                   onConfirm={() => api.send({ a: 'pass' })}
                 />
               </div>
@@ -459,7 +459,7 @@ function Play({ data: x, api }: Props<'play'>) {
       {blankAt && (
         <div class="sbp-blank" onClick={() => setBlankAt(null)}>
           <div class="panel" onClick={(e) => e.stopPropagation()}>
-            <div>{t('schrabbelen.player.blank')}</div>
+            <div>{t('schrabbeln.player.blank')}</div>
             <div class="sbp-letters">
               {letters(x.letters).map((l) => (
                 <button class="sb-tile blank" onClick={() => pickBlank(l)}>

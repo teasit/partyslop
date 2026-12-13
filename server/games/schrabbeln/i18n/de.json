@@ -1,5 +1,5 @@
 {
-  "name": "Schrabbelen",
+  "name": "Schrabbeln",
   "tagline": "Buchstaben legen, Wörter anzweifeln!",
   "settings": {
     "letters": "Sprache der Buchstaben",
@@ -106,8 +106,8 @@
     }
   },
   "stats": {
-    "played": "Schrabbelen gespielt",
-    "won": "Schrabbelen gewonnen",
+    "played": "Schrabbeln gespielt",
+    "won": "Schrabbeln gewonnen",
     "words": "Wörter gelegt",
     "bingos": "Alle sieben gelegt",
     "rejected": "Wörter abgelehnt bekommen",

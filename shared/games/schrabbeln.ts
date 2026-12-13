@@ -1,5 +1,5 @@
 /**
- * Schrabbelen – a word tile game: the board, the letter sets, placing rules and scoring (used by
+ * Schrabbeln – a word tile game: the board, the letter sets, placing rules and scoring (used by
  * server, TV, phones and bots) and the contract of the game.
  *
  * Words are not checked against a dictionary: the other players vote (and, if the host allows it,
@@ -316,7 +316,7 @@ export const rackValue = (rack: Tile[]) => rack.reduce((a, t) => a + t.v, 0);
 
 // ------------------------------------------------------------------ contract
 
-export interface SchrabbelenSettings {
+export interface SchrabbelnSettings {
   /** letter set (language code, see LETTER_SETS) */
   letters: string;
   /** rounds to play (0 = until the bag is empty and somebody is out; a select: '8') */
@@ -425,11 +425,11 @@ export interface Intro {
   ai: { check: boolean; overrule: boolean };
 }
 
-export type SchrabbelenHostView =
+export type SchrabbelnHostView =
   | ({ screen: 'intro' } & Intro)
   | ({ screen: 'play'; key: string } & Table);
 
-export type SchrabbelenPlayerView =
+export type SchrabbelnPlayerView =
   | ({ screen: 'intro' } & Intro)
   | ({
       screen: 'play';
@@ -442,7 +442,7 @@ export type SchrabbelenPlayerView =
       voted: boolean;
     } & Table);
 
-export type SchrabbelenEvent =
+export type SchrabbelnEvent =
   | { e: 'played'; pid: string; score: number; bingo: boolean; words: string[] }
   | { e: 'review'; pid: string }
   | { e: 'doubt'; pid: string }
@@ -453,7 +453,7 @@ export type SchrabbelenEvent =
   | { e: 'draft'; pid: string; tiles: { x: number; y: number; l: string }[] }
   | { e: 'over' };
 
-export type SchrabbelenMsg =
+export type SchrabbelnMsg =
   /** lay tiles (`l`: the letter a blank stands for) */
   | { a: 'play'; tiles: { id: number; x: number; y: number; l?: string }[] }
   | { a: 'swap'; ids: number[] }
@@ -465,10 +465,10 @@ export type SchrabbelenMsg =
   /** vote stage: the doubted words (indexes) I think are not real */
   | { a: 'vote'; invalid: number[] };
 
-export type SchrabbelenTypes = {
-  host: SchrabbelenHostView;
-  player: SchrabbelenPlayerView;
-  hostEvent: SchrabbelenEvent;
-  playerEvent: SchrabbelenEvent | { e: 'error'; error: string };
-  playerMsg: SchrabbelenMsg;
+export type SchrabbelnTypes = {
+  host: SchrabbelnHostView;
+  player: SchrabbelnPlayerView;
+  hostEvent: SchrabbelnEvent;
+  playerEvent: SchrabbelnEvent | { e: 'error'; error: string };
+  playerMsg: SchrabbelnMsg;
 };

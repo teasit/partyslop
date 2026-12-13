@@ -1,6 +1,6 @@
 import type { IconKit } from '../game-icons.ts';
 
-/** Schrabbelen: four wooden letter tiles, S L / O P. */
+/** Schrabbeln: four wooden letter tiles, S L / O P. */
 export default ({ fromRows }: IconKit) =>
   fromRows([
     'yyyyyyY..yyyyyyY',

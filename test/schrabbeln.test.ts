@@ -1,11 +1,11 @@
-// Schrabbelen: board and letter sets, placing and scoring, the engine, the bot, and the review of
+// Schrabbeln: board and letter sets, placing and scoring, the engine, the bot, and the review of
 // words over the network (vote, AI decides, players overrule the AI).
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { startServer, setupTable, schemaOf, sleep, type Msg } from './helpers.ts';
-import { SchrabbelenEngine } from '../server/games/schrabbelen/engine.ts';
-import { parseVerdicts } from '../server/games/schrabbelen/index.ts';
-import { botWords, findPlays } from '../server/games/schrabbelen/bot.ts';
+import { SchrabbelnEngine } from '../server/games/schrabbeln/engine.ts';
+import { parseVerdicts } from '../server/games/schrabbeln/index.ts';
+import { botWords, findPlays } from '../server/games/schrabbeln/bot.ts';
 import {
   analyze,
   BINGO,
@@ -18,7 +18,7 @@ import {
   setSize,
   type Cell,
   type Placed,
-} from '../shared/games/schrabbelen.ts';
+} from '../shared/games/schrabbeln.ts';
 
 const empty = (): (Cell | null)[] => Array(SIZE * SIZE).fill(null);
 const row = (w: string, x: number, y: number, v = 1): Placed[] =>
@@ -30,7 +30,7 @@ const lay = (b: (Cell | null)[], ps: Placed[]) => {
   return b;
 };
 
-test('schrabbelen: the board is symmetric, the start is in the middle', () => {
+test('schrabbeln: the board is symmetric, the start is in the middle', () => {
   assert.equal(PREMIUM.length, SIZE * SIZE);
   assert.equal(PREMIUM[idx(CENTER, CENTER)], '*');
   for (let y = 0; y < SIZE; y++)
@@ -45,7 +45,7 @@ test('schrabbelen: the board is symmetric, the start is in the middle', () => {
   assert.ok(count('w') >= 12 && count('l') >= 12 && count('L') >= 8);
 });
 
-test('schrabbelen: the letter sets add up to Wikipedia’s totals', () => {
+test('schrabbeln: the letter sets add up to Wikipedia’s totals', () => {
   const totals: Record<string, number> = {
     de: 102,
     en: 100,
@@ -76,7 +76,7 @@ test('schrabbelen: the letter sets add up to Wikipedia’s totals', () => {
   assert.equal(LETTER_SETS.pt.blanks, 3);
 });
 
-test('schrabbelen: placing rules', () => {
+test('schrabbeln: placing rules', () => {
   assert.deepEqual(analyze(empty(), []), { ok: false, error: 'empty' });
   assert.deepEqual(analyze(empty(), row('AB', 0, 0)), { ok: false, error: 'center' });
   assert.deepEqual(analyze(empty(), row('A', 7, 7)), { ok: false, error: 'short' });
@@ -103,7 +103,7 @@ test('schrabbelen: placing rules', () => {
   );
 });
 
-test('schrabbelen: scoring – premiums only for new tiles, cross words, bingo', () => {
+test('schrabbeln: scoring – premiums only for new tiles, cross words, bingo', () => {
   // first play over the start (double word): H A U S at 5..8 → (2+1+1+1) × 2
   const first = analyze(empty(), [
     { x: 5, y: 7, l: 'H', v: 2 },
@@ -141,8 +141,8 @@ test('schrabbelen: scoring – premiums only for new tiles, cross words, bingo',
   assert.ok(seven.ok && seven.bingo && seven.score === 7 * 2 + BINGO);
 });
 
-test('schrabbelen: engine – racks, blanks, swapping', () => {
-  const g = new SchrabbelenEngine('de', ['a', 'b']);
+test('schrabbeln: engine – racks, blanks, swapping', () => {
+  const g = new SchrabbelnEngine('de', ['a', 'b']);
   assert.equal(g.rack('a').length, 7);
   assert.equal(g.bag.length, 102 - 14);
   const r = g.rack('a');
@@ -186,7 +186,7 @@ test('schrabbelen: engine – racks, blanks, swapping', () => {
   assert.equal(g.swap('b', [g.rack('b')[0].id]), 0);
 });
 
-test('schrabbelen: reading the AI’s verdicts', () => {
+test('schrabbeln: reading the AI’s verdicts', () => {
   assert.equal(parseVerdicts(null, ['A']), null);
   assert.equal(parseVerdicts('no idea', ['A']), null);
   const m = parseVerdicts(
@@ -202,7 +202,7 @@ test('schrabbelen: reading the AI’s verdicts', () => {
   );
 });
 
-test('schrabbelen: the bot finds plays with its own words', () => {
+test('schrabbeln: the bot finds plays with its own words', () => {
   assert.ok(botWords('de').length > 200 && botWords('en').length > 400);
   assert.deepEqual(botWords('tr'), []);
   const rack = [...'HAUSXYZ'].map((l, id) => ({ id, l, v: 1 }));
@@ -258,11 +258,11 @@ function firstPlay(view: Msg) {
 const SETTINGS = { letters: 'de', rounds: '5', turnTime: 120, reviewTime: 30 };
 
 test(
-  'schrabbelen: the majority throws a word out, the clock goes on, the next try counts',
+  'schrabbeln: the majority throws a word out, the clock goes on, the next try counts',
   { timeout: 60_000 },
   async () => {
     const { host, phones, by } = await setupTable(srv, ['Ada', 'Ben', 'Cem']);
-    const schema = await schemaOf(host, 'schrabbelen');
+    const schema = await schemaOf(host, 'schrabbeln');
     assert.ok(
       schema.some((f: Msg) => f.key === 'aiInfo'),
       'no AI: only the note',
@@ -277,7 +277,7 @@ test(
     assert.equal(def('turnTime'), 60);
     assert.equal(def('reviewTime'), 5);
     assert.equal(def('rounds'), '0', 'until the bag is empty');
-    host.send({ t: 'start', gameId: 'schrabbelen', settings: SETTINGS });
+    host.send({ t: 'start', gameId: 'schrabbeln', settings: SETTINGS });
     const intro = await host.game('intro');
     assert.equal(intro.order.length, 3);
     host.send({ t: 'next' });
@@ -365,13 +365,13 @@ async function aiGame(reply: string, settings: object, play: (r: Msg, voter: Msg
     env: { BETA_GAMES: '1', MODERATOR_PROVIDER: 'mock', MODERATOR_MOCK_REPLY: reply },
   });
   const { host, phones, by } = await setupTable(ai, ['Fa', 'Fb']);
-  const schema = await schemaOf(host, 'schrabbelen');
+  const schema = await schemaOf(host, 'schrabbeln');
   assert.ok(
     schema.some((f: Msg) => f.key === 'aiCheck'),
     'AI offered',
   );
   assert.ok(schema.some((f: Msg) => f.key === 'aiOverrule'));
-  host.send({ t: 'start', gameId: 'schrabbelen', settings: { ...SETTINGS, ...settings } });
+  host.send({ t: 'start', gameId: 'schrabbeln', settings: { ...SETTINGS, ...settings } });
   const intro = await host.game('intro');
   host.send({ t: 'next' });
   const t = intro.order[0];
@@ -384,7 +384,7 @@ async function aiGame(reply: string, settings: object, play: (r: Msg, voter: Msg
   return { ai, host, phones, me, voter, t };
 }
 
-test('schrabbelen: the AI decides on a doubted word', { timeout: 60_000 }, async () => {
+test('schrabbeln: the AI decides on a doubted word', { timeout: 60_000 }, async () => {
   const { ai, host, me, voter } = await aiGame(
     '{"words":[{"word":"QQ","valid":false,"note":"kein Wort"}]}',
     { aiCheck: true },
@@ -404,7 +404,7 @@ test('schrabbelen: the AI decides on a doubted word', { timeout: 60_000 }, async
   }
 });
 
-test('schrabbelen: the players overrule the AI', { timeout: 60_000 }, async () => {
+test('schrabbeln: the players overrule the AI', { timeout: 60_000 }, async () => {
   const { ai, host, me, voter, t } = await aiGame(
     '{"words":[{"word":"QQ","valid":false,"note":"kein Wort"}]}',
     { aiCheck: true, aiOverrule: true },
@@ -430,7 +430,7 @@ test('schrabbelen: the players overrule the AI', { timeout: 60_000 }, async () =
 });
 
 test(
-  'schrabbelen: a whole game with automatic players reaches the podium',
+  'schrabbeln: a whole game with automatic players reaches the podium',
   { timeout: 90_000 },
   async () => {
     const { host, phones } = await setupTable(srv, ['Ida', 'Jan', 'Kim']);
@@ -448,7 +448,7 @@ test(
         else if (d.canSwap) ph.ws.send({ t: 'game', a: 'swap', ids: [d.rack[0].id] });
         else ph.ws.send({ t: 'game', a: 'pass' });
       });
-    host.send({ t: 'start', gameId: 'schrabbelen', settings: { ...SETTINGS, rounds: '5' } });
+    host.send({ t: 'start', gameId: 'schrabbeln', settings: { ...SETTINGS, rounds: '5' } });
     await host.game('intro');
     host.send({ t: 'next' });
     const end = await host.game('play', (d) => !!d.final, 60_000, 'final count');

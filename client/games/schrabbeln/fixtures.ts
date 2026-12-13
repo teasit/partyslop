@@ -1,14 +1,14 @@
-/** Sample TV and phone screens for /preview.html?game=schrabbelen (see client/js/preview/fixture.js). */
+/** Sample TV and phone screens for /preview.html?game=schrabbeln (see client/js/preview/fixture.js). */
 import type { Fixtures, PhoneFixtures, PreviewCtx } from '/js/preview/fixture.js';
-import { points, SIZE } from '/shared/games/schrabbelen.js';
+import { points, SIZE } from '/shared/games/schrabbeln.js';
 import type {
   Cell,
   LogEntry,
   Review,
-  SchrabbelenTypes,
+  SchrabbelnTypes,
   Table,
   Tile,
-} from '/shared/games/schrabbelen.js';
+} from '/shared/games/schrabbeln.js';
 
 const at = (x: number, y: number) => y * SIZE + x;
 
@@ -128,7 +128,7 @@ const aiSaid = (ctx: PreviewCtx, over: Partial<Review>) =>
 
 const frozen = { turnEndsAt: 0, turnLeft: 61_000 };
 
-export const fixtures: Fixtures<SchrabbelenTypes> = {
+export const fixtures: Fixtures<SchrabbelnTypes> = {
   intro: {
     title: 'Intro (AI with overrule)',
     view: (ctx) => ({
@@ -247,7 +247,7 @@ const phoneView = (ctx: PreviewCtx, me: number, over: Partial<Table> = {}, voted
   voted,
 });
 
-export const phone: PhoneFixtures<SchrabbelenTypes> = {
+export const phone: PhoneFixtures<SchrabbelnTypes> = {
   intro: {
     title: 'Intro',
     view: (ctx) => ({

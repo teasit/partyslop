@@ -1,4 +1,4 @@
-# Wörter für die Bots von Schrabbelen (die Spieler brauchen keine Liste – sie stimmen ab).
+# Wörter für die Bots von Schrabbeln (die Spieler brauchen keine Liste – sie stimmen ab).
 AB AN AM DA DU ER ES IM IN JA JE OB OH SO UM ZU AU EI NU
 AAL ALT AST AUS BAD BAU BEI BIS BOT DAS DEN DER DIE DIR EHE EIN EIS ELF EMU ENG ERZ ESEL ESS
 FAN FEE FIX GAS GEH GUT HAI HAT HEU HIN HUT IHR IST JET KAI KUH LOS MAL MAN MIT MUT NAH NEU NIE NUN

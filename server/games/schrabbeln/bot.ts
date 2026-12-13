@@ -1,6 +1,6 @@
 /**
  * The bot of this game (server/botbrain.ts: demo mode, lobby bots, scripts/bots.ts).
- * Schrabbelen: lays the best play it finds with the words of its small list (words/<lang>.txt),
+ * Schrabbeln: lays the best play it finds with the words of its small list (words/<lang>.txt),
  * otherwise swaps or passes. It rarely doubts a word it doesn't know and votes with the AI.
  */
 import fs from 'node:fs';
@@ -14,9 +14,9 @@ import {
   inside,
   type Cell,
   type Placed,
-  type SchrabbelenPlayerView,
+  type SchrabbelnPlayerView,
   type Tile,
-} from '../../../shared/games/schrabbelen.ts';
+} from '../../../shared/games/schrabbeln.ts';
 
 const DIR = path.join(import.meta.dirname, 'words');
 const lists = new Map<string, string[]>();
@@ -126,12 +126,12 @@ export function findPlays(
   return out.sort((a, b) => b.score - a.score);
 }
 
-export function schrabbelenBot(kit: BotKit): GameBot {
+export function schrabbelnBot(kit: BotKit): GameBot {
   /** words thrown out in the current turn (don't try them again) */
   let avoid = new Set<string>();
   let turnKey = '';
   return {
-    view(d: SchrabbelenPlayerView) {
+    view(d: SchrabbelnPlayerView) {
       if (d.screen !== 'play' || d.final) return;
       const list = botWords(d.letters);
       const r = d.review;
