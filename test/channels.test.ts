@@ -24,6 +24,7 @@ const STABLE = [
   'rap',
   'muehle',
   'mutter',
+  'besiedeln',
 ];
 const BETA = [...allGames.keys()].filter((id) => !STABLE.includes(id));
 

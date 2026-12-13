@@ -539,8 +539,6 @@ class Besiedeln extends RoundGame<BesiedelnTypes, BesiedelnSettings> {
 
 const besiedeln: GameDef<BesiedelnSettings, BesiedelnTypes> = {
   id: 'besiedeln',
-  /** BETA: only in :beta images (or with BETA_GAMES=1), marked with a badge */
-  beta: true,
   order: 135,
   bot: besiedelnBot,
   demo: { vp: 5, turnTime: 30 },
