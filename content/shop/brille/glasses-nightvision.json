@@ -1,9 +1,13 @@
 {
+  "version": 2,
   "name": {
     "de": "Nachtsichtbrille",
     "en": "Night-vision goggles"
   },
   "order": 160,
-  "y": 13,
-  "bevel": true
+  "bevel": true,
+  "offset": [
+    0,
+    13
+  ]
 }

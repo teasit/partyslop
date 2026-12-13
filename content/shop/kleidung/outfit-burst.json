@@ -1,8 +1,11 @@
 {
+  "version": 2,
   "name": {
     "de": "Geplatztes Muskelshirt",
     "en": "Burst muscle shirt"
   },
   "order": 940,
-  "arms": "#f2c79b"
+  "limb": {
+    "sleeve": "#f2c79b"
+  }
 }

@@ -1,9 +1,13 @@
 {
+  "version": 2,
   "name": {
     "de": "Clownsschuhe",
     "en": "Clown shoes"
   },
   "order": 460,
-  "dx": -9,
-  "bevel": true
+  "bevel": true,
+  "pivot": [
+    9,
+    8
+  ]
 }

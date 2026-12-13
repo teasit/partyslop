@@ -1,9 +1,13 @@
 {
+  "version": 2,
   "name": {
     "de": "Handtuch-Superheld",
     "en": "Towel superhero"
   },
   "order": 1240,
-  "y": -2,
-  "bevel": true
+  "bevel": true,
+  "offset": [
+    0,
+    -2
+  ]
 }

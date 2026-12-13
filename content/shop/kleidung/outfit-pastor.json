@@ -1,9 +1,12 @@
 {
+  "version": 2,
   "name": {
     "de": "Pfarrer-Gewand",
     "en": "Priest's robe"
   },
   "order": 410,
-  "arms": "#151320",
-  "legs": "#151320"
+  "limb": {
+    "sleeve": "#151320",
+    "legs": "#151320"
+  }
 }

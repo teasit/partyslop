@@ -1,15 +1,17 @@
 {
+  "version": 2,
   "name": {
     "de": "Hafermilch-Latte to go",
     "en": "Oat milk latte to go"
   },
   "tier": "rare",
   "order": 1170,
-  "arm": {
-    "place": "gadget",
-    "grip": [4, 13]
-  },
   "frames": 3,
   "frameMs": 200,
-  "bevel": true
+  "bevel": true,
+  "attach": "grip",
+  "pivot": [
+    4,
+    13
+  ]
 }

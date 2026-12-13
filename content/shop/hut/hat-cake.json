@@ -1,12 +1,16 @@
 {
+  "version": 2,
   "name": {
     "de": "Geburtstagstorte",
     "en": "Birthday cake"
   },
   "tier": "rare",
   "order": 570,
-  "sink": 6,
   "frames": 3,
   "frameMs": 160,
-  "bevel": true
+  "bevel": true,
+  "offset": [
+    0,
+    6
+  ]
 }

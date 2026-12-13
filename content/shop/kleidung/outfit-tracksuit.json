@@ -1,9 +1,12 @@
 {
+  "version": 2,
   "name": {
     "de": "Ballonseide-Trainingsanzug",
     "en": "Shell suit"
   },
   "order": 840,
-  "arms": "#7a3ab8",
-  "legs": "#2fb8a8"
+  "limb": {
+    "sleeve": "#7a3ab8",
+    "legs": "#2fb8a8"
+  }
 }

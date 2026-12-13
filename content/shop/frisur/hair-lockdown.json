@@ -1,9 +1,13 @@
 {
+  "version": 2,
   "name": {
     "de": "Lockdown-Matte",
     "en": "Lockdown hair"
   },
   "order": 650,
-  "sink": 38,
-  "bevel": true
+  "bevel": true,
+  "offset": [
+    0,
+    38
+  ]
 }

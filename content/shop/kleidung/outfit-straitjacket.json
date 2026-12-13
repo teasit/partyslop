@@ -1,10 +1,13 @@
 {
+  "version": 2,
   "name": {
     "de": "Zwangsjacke",
     "en": "Straitjacket"
   },
   "order": 420,
-  "legs": "#5a5a66",
-  "noArms": true,
-  "wrap": 6
+  "hidesArms": true,
+  "wrap": 6,
+  "limb": {
+    "legs": "#5a5a66"
+  }
 }

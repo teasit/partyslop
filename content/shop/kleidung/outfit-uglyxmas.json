@@ -1,8 +1,11 @@
 {
+  "version": 2,
   "name": {
     "de": "Hässlicher Weihnachtspulli",
     "en": "Ugly Christmas sweater"
   },
   "order": 770,
-  "arms": "#c8283a"
+  "limb": {
+    "sleeve": "#c8283a"
+  }
 }

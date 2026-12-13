@@ -1,9 +1,13 @@
 {
+  "version": 2,
   "name": {
     "de": "Kamm-drüber-Glatze",
     "en": "Comb-over"
   },
   "order": 620,
-  "sink": 30,
-  "bevel": true
+  "bevel": true,
+  "offset": [
+    0,
+    30
+  ]
 }

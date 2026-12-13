@@ -1,13 +1,19 @@
 {
+  "version": 2,
   "name": {
     "de": "Wackelaugen",
     "en": "Googly eyes"
   },
   "tier": "rare",
   "order": 760,
-  "y": 11,
   "frames": 4,
   "frameMs": 170,
-  "back": false,
-  "bevel": true
+  "bevel": true,
+  "views": {
+    "back": false
+  },
+  "offset": [
+    0,
+    11
+  ]
 }

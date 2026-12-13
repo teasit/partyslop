@@ -1,9 +1,13 @@
 {
+  "version": 2,
   "name": {
     "de": "Seitenscheitel",
     "en": "Side part"
   },
   "order": 200,
-  "sink": 30,
-  "bevel": true
+  "bevel": true,
+  "offset": [
+    0,
+    30
+  ]
 }

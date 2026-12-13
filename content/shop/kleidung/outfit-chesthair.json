@@ -1,8 +1,11 @@
 {
+  "version": 2,
   "name": {
     "de": "Brusthaar & Goldkettchen",
     "en": "Chest hair & gold chain"
   },
   "order": 820,
-  "arms": "#f2c79b"
+  "limb": {
+    "sleeve": "#f2c79b"
+  }
 }

@@ -1,9 +1,13 @@
 {
+  "version": 2,
   "name": {
     "de": "Haarkranz",
     "en": "Monk's ring"
   },
   "order": 230,
-  "sink": 28,
-  "bevel": true
+  "bevel": true,
+  "offset": [
+    0,
+    28
+  ]
 }

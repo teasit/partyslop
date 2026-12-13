@@ -1,9 +1,13 @@
 {
+  "version": 2,
   "name": {
     "de": "Pilzkopf",
     "en": "Bowl cut"
   },
   "order": 240,
-  "sink": 26,
-  "bevel": true
+  "bevel": true,
+  "offset": [
+    0,
+    26
+  ]
 }

@@ -1,12 +1,18 @@
 {
+  "version": 2,
   "name": {
     "de": "Laseraugen",
     "en": "Laser eyes"
   },
   "tier": "rare",
   "order": 750,
-  "y": 11,
   "frames": 3,
   "frameMs": 90,
-  "back": false
+  "views": {
+    "back": false
+  },
+  "offset": [
+    0,
+    11
+  ]
 }

@@ -1,12 +1,18 @@
 {
+  "version": 2,
   "name": {
     "de": "Deal-With-It-Brille",
     "en": "Deal-with-it glasses"
   },
   "tier": "rare",
   "order": 740,
-  "y": -8,
   "frames": 24,
   "frameMs": 130,
-  "back": false
+  "views": {
+    "back": false
+  },
+  "offset": [
+    0,
+    -8
+  ]
 }

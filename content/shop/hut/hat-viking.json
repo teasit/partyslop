@@ -1,9 +1,13 @@
 {
+  "version": 2,
   "name": {
     "de": "Wikingerhelm",
     "en": "Viking helmet"
   },
   "order": 40,
-  "sink": 8,
-  "bevel": true
+  "bevel": true,
+  "offset": [
+    0,
+    8
+  ]
 }

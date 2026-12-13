@@ -1,9 +1,12 @@
 {
+  "version": 2,
   "name": {
     "de": "Feinripp mit Ketchupfleck",
     "en": "Undershirt with ketchup stain"
   },
   "order": 810,
-  "arms": "#f2c79b",
-  "legs": "#5a5a68"
+  "limb": {
+    "sleeve": "#f2c79b",
+    "legs": "#5a5a68"
+  }
 }

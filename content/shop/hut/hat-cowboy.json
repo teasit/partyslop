@@ -1,9 +1,13 @@
 {
+  "version": 2,
   "name": {
     "de": "Cowboyhut",
     "en": "Cowboy hat"
   },
   "order": 30,
-  "sink": 6,
-  "bevel": true
+  "bevel": true,
+  "offset": [
+    0,
+    6
+  ]
 }

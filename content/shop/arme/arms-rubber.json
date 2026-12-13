@@ -1,13 +1,14 @@
 {
+  "version": 2,
   "name": {
     "de": "Putz-Gummihandschuhe",
     "en": "Rubber cleaning gloves"
   },
   "order": 1110,
-  "arm": {
-    "place": "wrist",
-    "sides": "both",
+  "bevel": true,
+  "attach": "forearm",
+  "sides": "both",
+  "limb": {
     "hand": "#ffd23f"
-  },
-  "bevel": true
+  }
 }
