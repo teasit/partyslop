@@ -66,6 +66,8 @@ interface Intro {
   key: string;
   rounds: number;
   drawTime: number;
+  /** phones only: the chosen word sets (bots guess from them, server/games/draw/bot.ts) */
+  sets?: string[];
 }
 
 export type DrawHostView =
