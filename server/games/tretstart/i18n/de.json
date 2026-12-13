@@ -1,0 +1,112 @@
+{
+  "name": "Tretstart",
+  "tagline": "Pitche ein Produkt, das es wirklich gab – und investiere in die der anderen.",
+  "settings": {
+    "pitchTime": "Zeit pro Pitch",
+    "investTime": "Zeit zum Investieren",
+    "prepTime": "Vorbereitungszeit",
+    "realNames": "Echte Vorbilder nennen"
+  },
+  "intro": {
+    "rule1": "Jeder bekommt ein Produkt, das es so ähnlich wirklich gab – mit fertigen Folien.",
+    "rule2": "Reihum pitcht jeder sein Produkt. Das Handy ist die Fernbedienung, die Zeit läuft!",
+    "rule3": "Nach jedem Pitch investieren die anderen geheim (höchstens {cap} pro Produkt). Wer nichts gibt, behält sein Geld.",
+    "rule4": "Erst am Ende kommt raus, was aus dem echten Vorbild wurde. Der Gründer bekommt {cut} % vom eingesammelten Geld."
+  },
+  "order": "Reihenfolge",
+  "pitch": "Pitch {n}/{total}",
+  "prep": {
+    "title": "Alle lesen ihre Folien",
+    "ready": "{n}/{total} sind bereit",
+    "hint": "Auf dem Handy: dein Produkt und deine Folien. Gleich pitchst du!"
+  },
+  "pitching": "{name} pitcht",
+  "slideOf": "Folie {n}/{total}",
+  "invest": {
+    "title": "Wie viel investiert ihr in {name}?",
+    "secret": "Alle entscheiden gleichzeitig und geheim.",
+    "shown": "Gezeigt: {n} von {total} Folien",
+    "missed": "Nie gezeigt: {titles}",
+    "done": "{n}/{total} haben entschieden"
+  },
+  "raised": {
+    "title": "{name} hat eingesammelt",
+    "investors": "von {n} Investoren",
+    "none": "Niemand wollte investieren.",
+    "later": "Was daraus wird, zeigt sich erst am Ende."
+  },
+  "reveal": {
+    "title": "Was wirklich geschah",
+    "of": "Auflösung {n}/{total}",
+    "basis": "Vorbild: {name}",
+    "sources": "Quellen: {list}",
+    "pitchedBy": "gepitcht von {name}",
+    "noStakes": "Niemand hat investiert.",
+    "bonus": "Gründer-Bonus: {n}"
+  },
+  "final": {
+    "title": "Endabrechnung",
+    "cash": "Behalten",
+    "returns": "Rendite",
+    "bonus": "Bonus",
+    "total": "Gesamt"
+  },
+  "taler": "{n} Taler",
+  "talerLabel": "{n} Taler",
+  "player": {
+    "yourProduct": "Dein Produkt",
+    "yourTurn": "Du bist {n}. von {total} – lies dir deine Folien durch!",
+    "ready": "Bin bereit",
+    "isReady": "Bereit! Warte auf die anderen…",
+    "notes": "Sprechhilfe",
+    "next": "Weiter",
+    "prev": "Zurück",
+    "end": "Pitch beenden",
+    "watch": "{name} pitcht",
+    "cash": "Kontostand",
+    "max": "höchstens {n}",
+    "investNow": "Investieren",
+    "skip": "Nicht investieren",
+    "noReturn": "Wer jetzt nicht investiert, kann es später nicht mehr.",
+    "sent": "Du hast {n} investiert.",
+    "sentNone": "Du investierst nicht.",
+    "waitOthers": "Warte auf die anderen…",
+    "pitched": "Gut gemacht! Die anderen entscheiden jetzt.",
+    "raisedYou": "Du hast {n} eingesammelt.",
+    "bonusLater": "Dein Bonus ({pct} %) kommt am Spielende.",
+    "mine": "Dein Einsatz",
+    "back": "Zurück",
+    "notInvested": "Hier hast du nicht investiert.",
+    "yourBonus": "Gründer-Bonus",
+    "rank": "Platz {n}",
+    "wait": "Gleich geht's weiter…"
+  },
+  "stats": {
+    "played": "Tretstart gespielt",
+    "won": "Tretstart gewonnen",
+    "pitched": "Produkte gepitcht",
+    "invested": "Investitionen",
+    "jackpots": "Treffer mit ×10"
+  },
+  "ach": {
+    "jackpot": {
+      "name": "Riecher",
+      "desc": "In ein Produkt investiert, das sich verzehnfacht hat."
+    },
+    "holdout": {
+      "name": "Eiserne Reserve",
+      "desc": "Gewonnen, ohne einen einzigen Taler zu investieren."
+    },
+    "salesman": {
+      "name": "Verkaufstalent",
+      "desc": "Mit mindestens 2 Gegnern am meisten Geld eingesammelt."
+    },
+    "lemon": {
+      "name": "Zitronenhändler",
+      "desc": "Eine halbe Million für ein Produkt eingesammelt, das pleiteging."
+    }
+  },
+  "errors": {
+    "notEnough": "Zu wenige Produkte für so viele Spieler."
+  }
+}
