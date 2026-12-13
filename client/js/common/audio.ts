@@ -1393,6 +1393,37 @@ const NORDIC_VOICES = {
       bus: a.hall,
     });
   },
+  /** low voices chanting "oh": saws through a vowel-like resonance, a slow vibrato, a soft body */
+  chant(a, n, t, dur, v) {
+    const freq = midi(n);
+    a.synth({
+      freq,
+      t,
+      dur: dur + 0.3,
+      attack: 0.2,
+      hold: 0.7,
+      detune: 9,
+      voices: 3,
+      cutoff: 620,
+      cutoffEnd: 780,
+      q: 3.5,
+      vibrato: 10,
+      vol: 0.11 * v,
+      bus: a.hall,
+    });
+    a.synth({
+      freq,
+      t,
+      dur: dur + 0.3,
+      attack: 0.2,
+      hold: 0.7,
+      wave: 'triangle',
+      detune: 6,
+      cutoff: 1400,
+      vol: 0.07 * v,
+      bus: a.hall,
+    });
+  },
   /** a plucked lyre: bright at first, quickly darker */
   pluck(a, n, t, _dur, v) {
     a.synth({
@@ -1925,8 +1956,292 @@ const stormCoast = nordic({ bpm: 70, bars: 40, seed: 5 }, (b) => {
   b.pads(36, [chord('C3 G3 C4 Eb4')], 3, 'choir', 0.7);
 });
 
-/** Besiedeln: five slow Nordic tracks, each with its own length */
-const NORDIC = ['fjordMist', 'hornCall', 'longhouse', 'northernLights', 'stormCoast'];
+// D minor with a Phrygian Eb: low voices chant by the runestone, a heartbeat drum, a choir, a horn
+// answers
+const RUNE_A = [
+  chord('D3 A3 D4 F4'),
+  chord('Bb2 F3 Bb3 D4'),
+  chord('C3 G3 C4 E4'),
+  chord('A2 E3 A3 C4'),
+];
+const RUNE_B = [
+  chord('D3 A3 D4 F4'),
+  chord('Eb3 Bb3 Eb4 G4'),
+  chord('D3 A3 D4 F4'),
+  chord('C3 G3 C4 E4'),
+];
+const RUNE_CHANT = `D3 - - F3 | E3 - D3 - | D3 - - - | Bb2 - - . |
+                    C3 - E3 G3 | G3 - - - | E3 - C3 - | A2 - - . `;
+const runestone = nordic({ bpm: 60, bars: 40, seed: 6 }, (b) => {
+  const heartbeat: [number, number][] = [
+    [0, 0.45],
+    [3, 0.25],
+  ];
+  b.wind(0, 40, 0.9, 180, 650);
+  b.drone(0, 40, chord('D2 A2'), 1, 4);
+  b.drums(2, 10, heartbeat);
+  b.play(4, 'chant', RUNE_CHANT, { unit: 4, v: 0.8 });
+  b.pads(4, RUNE_A, 2, 'choir', 0.5);
+  b.play(12, 'chant', RUNE_CHANT, { unit: 4 });
+  b.pads(12, RUNE_A, 2, 'choir', 0.9);
+  b.drums(12, 16, [...heartbeat, [8, 0.35]]);
+  b.bells(12, 16, chord('D5 F5 A5'), 0.05, 0.6);
+  b.pads(20, RUNE_B, 2, 'choir');
+  b.play(
+    20,
+    'horn',
+    `A3 - - - | D4 - - - | Eb4 - - D4 | Bb3 - - . |
+     A3 - - F3 | D3 - - . | E3 - G3 - | C4 - - . `,
+    { unit: 4 },
+  );
+  // the voices again, now in octaves, over strings
+  b.play(28, 'chant', RUNE_CHANT, { unit: 4 });
+  b.play(28, 'chant', RUNE_CHANT, { unit: 4, shift: 12, v: 0.45 });
+  b.pads(28, RUNE_A, 2, 'strings', 0.8);
+  b.drums(28, 10, heartbeat);
+  b.pads(36, [chord('D3 A3 D4 F4')], 3, 'choir', 0.6);
+  b.play(36, 'chant', `D3 - - - | A2 - - - | D3 - - - | - - - . `, { unit: 4, v: 0.6 });
+});
+
+// E minor, swaying in 6/8: setting sail – a cello rocks like a boat, waves, gulls, the fiddle and
+// the flute sing out over the sea
+const SEA_A = [
+  chord('E3 B3 E4 G4'),
+  chord('C3 G3 C4 E4'),
+  chord('G2 D3 G3 B3'),
+  chord('D3 A3 D4 F#4'),
+];
+const SEA_B = [
+  chord('C3 G3 C4 E4'),
+  chord('G2 D3 G3 B3'),
+  chord('A2 E3 A3 C4'),
+  chord('B2 F#3 B3 D4'),
+];
+const SEA_TUNE_A = `
+  B4 - - E5 - F#5 | G5 - - - - . | E5 - - G5 - E5 | C5 - - - - . |
+  D5 - - G5 - B5 | A5 - G5 - D5 - | F#5 - - E5 - D5 | E5 - - - - . `;
+const SEA_TUNE_B = `
+  G5 - - - E5 - | C5 - D5 - E5 - | D5 - - - B4 - | G4 - - - - . |
+  A4 - - C5 - E5 | A5 - - G5 - E5 | F#5 - - - D5 - | B4 - - - - . `;
+const seaward = nordic({ bpm: 78, bars: 64, meter: 12, seed: 7 }, (b) => {
+  // root, fifth, octave, fifth, octave, fifth: the boat rocking
+  const sway = [0, 1, 2, 1, 2, 1];
+  const cello = { voice: 'cello', shift: 0 } as const;
+  const gull = (bar: number) =>
+    b.at(bar * 12 + 3, (a, t) => {
+      for (const [dt, f] of [
+        [0, 1900],
+        [0.32, 1750],
+      ])
+        a.tone({
+          freq: f,
+          slide: f * 0.72,
+          t: t + dt,
+          dur: 0.24,
+          wave: 'triangle',
+          vol: 0.018,
+          bus: a.hall,
+        });
+    });
+  b.wind(0, 64, 1.1, 90, 320);
+  b.wind(0, 64, 0.45, 600, 1500);
+  b.drone(0, 64, chord('E2 B2'), 0.8, 6);
+  b.arp(0, row(SEA_A), 2, [0, -1, -1, 1, -1, -1], { ...cello, v: 0.5 });
+  b.arp(8, row(SEA_A), 2, sway, { ...cello, v: 0.8 });
+  b.pads(8, SEA_A, 2, 'choir', 0.5);
+  b.arp(16, row(SEA_A), 2, sway, cello);
+  b.pads(16, SEA_A, 2, 'choir', 0.7);
+  b.play(16, 'fiddle', SEA_TUNE_A);
+  b.arp(24, row(SEA_B), 2, sway, cello);
+  b.pads(24, SEA_B, 2, 'strings');
+  b.play(24, 'flute', SEA_TUNE_B);
+  b.arp(32, row(SEA_A), 2, sway, cello);
+  b.arp(32, SEA_A, 2, [-1, 2, -1, 3, -1, 2], { v: 0.5 });
+  b.pads(32, SEA_A, 2, 'strings', 0.7);
+  b.play(32, 'fiddle', SEA_TUNE_A);
+  b.drums(32, 24, [
+    [0, 0.35],
+    [6, 0.2],
+  ]);
+  b.arp(40, row(SEA_B), 2, sway, cello);
+  b.pads(40, SEA_B, 2, 'choir');
+  b.play(40, 'fiddle', SEA_TUNE_B);
+  b.play(40, 'flute', SEA_TUNE_B, { shift: -12, v: 0.6 });
+  b.arp(48, row(SEA_A), 2, sway, { ...cello, v: 0.7 });
+  b.pads(48, SEA_A, 2, 'strings', 0.6);
+  b.play(48, 'flute', SEA_TUNE_A, { v: 0.7 });
+  b.arp(56, [row(SEA_A)[0]], 6, [0, -1, -1, 1, -1, -1], { ...cello, v: 0.5 });
+  b.pads(56, [chord('E3 B3 E4 G4')], 6, 'strings', 0.5);
+  for (const bar of [6, 21, 37, 52]) gull(bar);
+});
+
+// A Lydian, nearly still: a lake frozen over – glassy lyre, the raised fourth shimmering over the
+// A, bells, a flute, now and then the ice cracks
+const ICE_A = [
+  chord('A2 E3 A3 C#4'),
+  chord('A2 F#3 B3 D#4'),
+  chord('A2 E3 A3 C#4'),
+  chord('A2 F#3 B3 D#4'),
+];
+const ICE_B = [
+  chord('F#2 C#3 F#3 A3'),
+  chord('C#3 G#3 C#4 E4'),
+  chord('B2 F#3 B3 D#4'),
+  chord('E3 B3 E4 G#4'),
+];
+const ICE_TUNE = `E5 - - - | C#5 - E5 - | D#5 - - - | B4 - - . |
+                  C#5 - E5 - | A5 - - G#5 | F#5 - E5 - | D#5 - - . `;
+const frozenLake = nordic({ bpm: 52, bars: 38, seed: 8 }, (b) => {
+  const glass = [0, 2, 3, -1, 1, 3, -1, -1];
+  const ice = chord('A5 B5 C#6 E6 F#6 G#6');
+  const crack = (bar: number) =>
+    b.at(bar * 16 + 6, (a, t) => {
+      a.noise({ t, dur: 0.7, vol: 0.05, lp: 160, bus: a.hall });
+      a.noise({ t, dur: 0.025, vol: 0.025, hp: 3500, bus: a.hall });
+    });
+  b.wind(0, 38, 0.75, 900, 2400);
+  b.drone(0, 38, chord('A2 E3'), 0.9, 5);
+  b.arp(2, ICE_A, 2, glass, { v: 0.7 });
+  b.bells(4, 6, ice, 0.06, 0.6);
+  b.arp(10, ICE_A, 2, glass, { v: 0.75 });
+  b.pads(10, ICE_A, 2, 'strings', 0.8);
+  b.play(10, 'flute', ICE_TUNE, { unit: 4 });
+  b.arp(18, ICE_B, 2, glass, { v: 0.75 });
+  b.pads(18, ICE_B, 2, 'choir', 0.8);
+  b.play(
+    18,
+    'flute',
+    `C#5 - - - | A4 - F#4 - | G#4 - - - | E4 - - . |
+     F#4 - B4 - | D#5 - - - | E5 - - - | G#4 - - . `,
+    { unit: 4 },
+  );
+  b.bells(18, 8, ice, 0.1, 0.6);
+  b.arp(26, ICE_A, 2, glass, { v: 0.75 });
+  b.pads(26, ICE_A, 2, 'strings', 0.9);
+  b.play(26, 'fiddle', ICE_TUNE, { unit: 4, v: 0.75 });
+  b.bells(26, 8, ice, 0.12, 0.6);
+  b.arp(34, [ICE_A[0]], 3, [0, -1, -1, -1, 3, -1, -1, -1], { v: 0.5 });
+  b.pads(34, [ICE_A[0]], 3, 'strings', 0.5);
+  b.bells(34, 3, ice, 0.08, 0.5);
+  for (const bar of [7, 15, 23, 31]) crack(bar);
+});
+
+// G Mixolydian: the harvest is in – a village dance with the fiddle and the flute, a lyre, a
+// frame drum and a cello stepping along, a drone like a bagpipe under it
+const DANCE_A = [
+  chord('G2 D3 G3 B3'),
+  chord('F2 C3 F3 A3'),
+  chord('C3 G3 C4 E4'),
+  chord('G2 D3 G3 B3'),
+];
+const DANCE_B = [
+  chord('E3 B3 E4 G4'),
+  chord('C3 G3 C4 E4'),
+  chord('D3 A3 D4 F4'),
+  chord('G2 D3 G3 B3'),
+];
+const DANCE_TUNE_A = `
+  G4 - B4 D5 G5 - D5 B4 | A4 - B4 C5 D5 - B4 G4 | F5 - E5 D5 C5 - A4 C5 | F5 - - - E5 D5 C5 A4 |
+  G4 - C5 E5 G5 - E5 C5 | D5 - E5 F5 E5 D5 C5 E5 | D5 - B4 G4 A4 - F4 A4 | G4 - - - - - . . `;
+const DANCE_TUNE_B = `
+  E5 - G5 - B5 - G5 E5 | D5 - E5 - G5 - E5 D5 | C5 - E5 - G5 - E5 C5 | E5 - D5 - C5 - - - |
+  D5 - F5 - A5 - F5 D5 | C5 - D5 F5 E5 - D5 C5 | B4 - D5 - G5 - F5 D5 | G5 - - - - - . . `;
+const harvestDance = nordic({ bpm: 88, bars: 48, seed: 9 }, (b) => {
+  const strum = [0, 2, 1, 2, 3, 2, 1, 2];
+  const step = { voice: 'cello', shift: 0 } as const;
+  const dance: [number, number][] = [
+    [0, 0.55],
+    [6, 0.25],
+    [8, 0.4],
+    [12, 0.2],
+  ];
+  b.drone(0, 48, chord('G2 D3'), 0.6, 3);
+  b.arp(0, [DANCE_A[0]], 4, [0, -1, 2, -1, 1, -1, 2, -1], { v: 0.6 });
+  b.drums(2, 2, [
+    [0, 0.4],
+    [8, 0.25],
+  ]);
+  b.arp(4, DANCE_A, 2, strum, { v: 0.7 });
+  b.play(4, 'fiddle', DANCE_TUNE_A);
+  b.drums(4, 40, dance);
+  b.arp(12, DANCE_B, 2, strum, { v: 0.7 });
+  b.pads(12, DANCE_B, 2, 'strings', 0.5);
+  b.play(12, 'flute', DANCE_TUNE_B);
+  b.arp(20, DANCE_A, 2, strum, { v: 0.7 });
+  b.play(20, 'fiddle', DANCE_TUNE_A, { shift: -12, v: 0.8 });
+  b.play(20, 'flute', DANCE_TUNE_A);
+  b.arp(28, DANCE_B, 2, strum, { v: 0.7 });
+  b.arp(28, DANCE_B, 2, [0, -1, -1, -1, 1, -1, -1, -1], step);
+  b.pads(28, DANCE_B, 2, 'strings', 0.6);
+  b.play(28, 'fiddle', DANCE_TUNE_B);
+  b.arp(36, DANCE_A, 2, strum, { v: 0.7 });
+  b.arp(36, DANCE_A, 2, [0, -1, -1, -1, 1, -1, -1, -1], step);
+  b.play(36, 'fiddle', DANCE_TUNE_A, { shift: -12, v: 0.8 });
+  b.play(36, 'flute', DANCE_TUNE_A);
+  b.arp(44, [DANCE_A[0]], 4, [0, -1, 2, -1, 1, -1, -1, -1], { v: 0.5 });
+  b.pads(44, [DANCE_A[0]], 4, 'strings', 0.5);
+  b.play(44, 'fiddle', `D5 - B4 G4 A4 - F4 A4 | G4 - - - - - - . `, { v: 0.7 });
+});
+
+// F major: home at last – a chorale of strings, a warm horn, the lyre, a choir at the top; it ends
+// in the light with the village bells
+const HOME_A = [
+  chord('F2 C3 F3 A3'),
+  chord('C3 G3 C4 E4'),
+  chord('D3 A3 D4 F4'),
+  chord('Bb2 F3 Bb3 D4'),
+];
+const HOME_B = [
+  chord('Bb2 F3 Bb3 D4'),
+  chord('F2 C3 F3 A3'),
+  chord('G2 D3 Bb3 D4'),
+  chord('C3 G3 C4 E4'),
+];
+const HOME_TUNE_B = `D5 - F5 - | Bb5 - A5 - | A5 - - - | F5 - - . |
+                     G5 - Bb5 - | D5 - - - | E5 - G5 - | C5 - - . `;
+const homecoming = nordic({ bpm: 64, bars: 40, seed: 10 }, (b) => {
+  const lyre = [0, 1, 2, 3, 2, 1, -1, -1];
+  b.wind(0, 12, 0.6, 400, 1200);
+  b.drone(0, 40, chord('F2 C3'), 0.8, 4);
+  b.arp(2, [HOME_A[0]], 2, [0, -1, -1, -1, 2, -1, -1, -1], { v: 0.5 });
+  b.pads(4, HOME_A, 2, 'strings', 0.6);
+  b.arp(4, HOME_A, 2, lyre, { v: 0.6 });
+  b.pads(12, HOME_A, 2, 'strings', 0.8);
+  b.arp(12, HOME_A, 2, lyre, { v: 0.6 });
+  b.play(
+    12,
+    'horn',
+    `C4 - - A3 | F3 - G3 A3 | G3 - - - | E3 - - . |
+     F3 - A3 - | D4 - - C4 | Bb3 - - A3 | F3 - - . `,
+    { unit: 4 },
+  );
+  b.pads(20, HOME_B, 2, 'choir', 0.7);
+  b.arp(20, HOME_B, 2, lyre, { v: 0.6 });
+  b.play(20, 'flute', HOME_TUNE_B, { unit: 4 });
+  b.drums(20, 16, [[0, 0.35]]);
+  b.pads(28, HOME_B, 2, 'choir');
+  b.arp(28, HOME_B, 2, lyre, { v: 0.6 });
+  b.play(28, 'fiddle', HOME_TUNE_B, { unit: 4, v: 0.9 });
+  b.play(28, 'horn', HOME_TUNE_B, { unit: 4, shift: -24, v: 0.7 });
+  b.pads(36, [HOME_A[0]], 3, 'strings', 0.6);
+  b.play(36, 'pluck', `F3 A3 C4 F4 A4 C5 F5 - | - - - - - - - . `, { v: 0.7 });
+  b.play(36, 'horn', `F3 - - - | - - - . `, { unit: 4, v: 0.6 });
+  b.bells(36, 3, chord('F4 A4 C5 F5'), 0.12, 0.7);
+});
+
+/** Besiedeln: ten slow Nordic tracks, each with its own length */
+const NORDIC = [
+  'fjordMist',
+  'hornCall',
+  'longhouse',
+  'northernLights',
+  'stormCoast',
+  'runestone',
+  'seaward',
+  'frozenLake',
+  'harvestDance',
+  'homecoming',
+];
 
 const RAVE = [
   'bassBunker',
@@ -1946,7 +2261,7 @@ const RAVE = [
  * menu = lobby rotation, thinking = calm background while players answer,
  * stakes = poker (one track per hand), countdown = a quiz question (one track per question),
  * rave = techno for the action games (Bombenstimmung, Hordenalarm, Schlangengrube, Panzerschlacht),
- * nordic = slow Nordic ambience for Besiedeln.
+ * nordic = slow Nordic ambience for Besiedeln (ten tracks).
  * The rotation goes on where it stopped: playing a playlist again (the next round) starts its
  * next track.
  */
@@ -2011,6 +2326,11 @@ export const SONGS: Record<string, Song> = {
   longhouse,
   northernLights,
   stormCoast,
+  runestone,
+  seaward,
+  frozenLake,
+  harvestDance,
+  homecoming,
 };
 
 // ---------------------------------------------------------------- engine

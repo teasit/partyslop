@@ -79,8 +79,9 @@ is visible on the TV (lobby, podium, game screens) – one reaction at a time.
 
 Pixel fonts, pixel UI, and chiptune music/SFX synthesized live with WebAudio (no audio files). The
 action games (Bombenstimmung, Hordenalarm, Schlangengrube, Panzerschlacht) run on ten synthesized
-techno tracks that get harder with the action; they rotate in the lobby too. Besiedeln gets five
-slow Nordic ambience tracks instead: drones, choir, flute, fiddle, horn and wind in a long hall. The
+techno tracks that get harder with the action; they rotate in the lobby too. Besiedeln gets ten
+slow Nordic ambience tracks instead: drones, choir, chanting voices, flute, fiddle, horn, lyre,
+waves and wind in a long hall – from a ritual by the runestone to a harvest dance. The
 🎵 button on the TV shows the track, skips back and forward (⏮ ⏭) and sets the music volume.
 
 ## Teams and audience

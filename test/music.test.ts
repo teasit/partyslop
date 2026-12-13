@@ -259,9 +259,10 @@ function nordic(key: string, intensity = 0) {
   return { perBar, total, inHall, seconds: steps * d };
 }
 
-test('music: five Nordic ambience tracks for Besiedeln, calm whatever the intensity', () => {
+test('music: ten Nordic ambience tracks for Besiedeln, calm whatever the intensity', () => {
   const list = playlists.nordic.tracks;
-  assert.equal(list.length, 5);
+  assert.equal(list.length, 10);
+  assert.equal(new Set(list).size, 10, 'no track twice');
   const host = fs.readFileSync(
     new URL('../client/games/besiedeln/host.tsx', import.meta.url),
     'utf8',
