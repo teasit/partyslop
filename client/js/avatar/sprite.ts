@@ -10,7 +10,7 @@
  *   av.info?.hands.R   where the right hand is (body grid art pixels of the view)
  */
 import type { Pose, View } from '/shared/items.js';
-import { bodyAt, isClip, type Body, type Clip, type Side, type V2 } from '/shared/avatar/rig.js';
+import { bodyAt, isClip, swingArm, SIDES, type Body, type Clip, type Side, type V2 } from '/shared/avatar/rig.js';
 import { loadImg, type Img, type Look } from './core.js';
 import { animatedGear, frameOf, gearOf, hasGear, type Gear } from './gear.js';
 import { headOf, selfieFor, type HeadKind } from './head.js';
@@ -32,8 +32,12 @@ export interface SpriteState {
   /** hand targets (body grid art pixels of the view) */
   hands: Partial<Record<Side, V2>> | null;
   prop: PaintOptions['prop'] | null;
-  /** an emote acted out over the clip (upper body), see react() */
+  /** an emote acted out over the clip (upper body) */
   emote: Pose | null;
+  /** a held gadget put away (both hands busy) */
+  stow: boolean;
+  /** arms swung forward (+) or back (−) from the shoulder, degrees (bowling) */
+  swing: Partial<Record<Side, number>> | null;
 }
 
 /** avatars still loading their selfie or items */
@@ -44,9 +48,18 @@ export const avatarsLoading = () => loading;
 const LOCOMOTION = new Set<string>(['walk', 'run']);
 
 /** The body of a clip with an emote acted out by the upper body (the legs keep walking). */
-export function bodyWithEmote(state: Pick<SpriteState, 'clip' | 't' | 'speed' | 'breathe' | 'emote' | 'pose'>, phase = 0): Body {
+export function bodyWithEmote(
+  state: Pick<SpriteState, 'clip' | 't' | 'speed' | 'breathe' | 'emote' | 'pose'> &
+    Partial<Pick<SpriteState, 'swing'>>,
+  phase = 0,
+): Body {
   const clip: Clip = state.clip ?? (isClip(state.pose) ? state.pose : 'idle');
   const base = bodyAt({ clip, t: state.t, speed: state.speed, breathe: state.breathe, phase });
+  if (state.swing)
+    for (const side of SIDES) {
+      const deg = state.swing[side];
+      if (deg !== undefined) base.arms[side] = swingArm(base.arms[side], deg, deg > 20 ? 15 : 0);
+    }
   if (!state.emote || state.emote === 'idle') return base;
   const emo = bodyAt({ clip: state.emote, breathe: false });
   if (!LOCOMOTION.has(clip)) return emo;
@@ -70,6 +83,8 @@ export class AvatarSprite {
     hands: null,
     prop: null,
     emote: null,
+    stow: false,
+    swing: null,
   };
   look: Look | null | undefined;
   readonly k: number;
@@ -197,6 +212,7 @@ export class AvatarSprite {
       color,
       look?.glassesY,
       head,
+      st.stow,
     ]);
     if (key === this.lastKey && !st.prop) return;
     this.lastKey = key;
@@ -226,6 +242,7 @@ export class AvatarSprite {
         hands: st.hands ?? undefined,
         prop: st.prop ?? undefined,
         now,
+        stow: st.stow,
       },
       faceImg,
       gear,

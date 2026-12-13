@@ -85,6 +85,8 @@ export interface PaintOptions {
   prop?: (ctx: CanvasRenderingContext2D, info: PaintInfo) => void;
   /** time for animated items */
   now?: number;
+  /** put a held gadget away (both hands are busy: a golf club) */
+  stow?: boolean;
 }
 
 /** Where things ended up (for games: the hands, in body grid art pixels of the view). */
@@ -228,6 +230,7 @@ export function paintAvatar(
     hands: targets,
     prop,
     now = Date.now(),
+    stow = false,
   }: PaintOptions,
   faceImg: Img | null,
   gear: Gear = {},
@@ -290,6 +293,11 @@ export function paintAvatar(
   const face: Pose = EMOTIONS.has(pose) ? pose : 'idle';
   const body = given ? structuredClone(given) : bodyAt(motion ?? { clip: face, breathe: false });
   const outfit = gear.outfit?.item;
+  // a stowed gadget is not drawn at all (sleeves, gloves & co. stay)
+  if (stow && gear.arms?.item.attach === 'grip') {
+    gear = { ...gear };
+    delete gear.arms;
+  }
   const armsItem = gear.arms?.item;
   const limb = { ...outfit?.limb, ...gear.pants?.item.limb, ...armsItem?.limb };
   const gadget = armsItem?.attach === 'grip';

@@ -33,6 +33,9 @@ import {
   type PreviewCtx,
 } from './fixture.js';
 import type { RoomPlayer } from '/shared/protocol.js';
+import { AvatarSprite } from '../avatar/sprite.js';
+import { Golfer } from '/games/golf/golfer.js';
+import { paintBomber } from '/games/blast/sprites.js';
 
 /**
  * Preview of TV and phone screens (/preview.html): a game's screen rendered from sample data – no
@@ -139,6 +142,9 @@ declare global {
       avatarEl: typeof avatarEl;
       itemCatalog: typeof itemCatalog;
       avatarsLoading: typeof avatarsLoading;
+      AvatarSprite: typeof AvatarSprite;
+      Golfer: typeof Golfer;
+      paintBomber: typeof paintBomber;
     };
     /** phone mode: what the screen sent (api.send) */
     __previewSent?: unknown[];
@@ -146,7 +152,7 @@ declare global {
 }
 
 window.__previewErrors = [];
-window.__previewPixel = { avatarEl, itemCatalog, avatarsLoading };
+window.__previewPixel = { avatarEl, itemCatalog, avatarsLoading, AvatarSprite, Golfer, paintBomber };
 window.__previewSent = [];
 window.addEventListener('error', (e) => window.__previewErrors.push(String(e.message)));
 window.addEventListener('unhandledrejection', (e) =>

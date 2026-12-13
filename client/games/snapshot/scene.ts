@@ -5,6 +5,7 @@
  * its foot point. The players are not shown – the TV only tells what happens (photos, explosions,
  * traps, pickups); everybody plays on their phone.
  */
+import type { Look as AvatarLook } from '/js/common/pixel.js';
 import {
   Application,
   Container,
@@ -283,8 +284,8 @@ export interface Runner {
   pid: string;
   color: number;
   name: string;
-  front: HTMLCanvasElement;
-  back: HTMLCanvasElement;
+  /** the player's look (the avatar is painted from it, in the view the camera sees) */
+  look: AvatarLook;
 }
 
 interface Fx {

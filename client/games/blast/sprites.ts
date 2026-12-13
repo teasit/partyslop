@@ -4,6 +4,9 @@
  * and the bombers (a body in the player's colour with their face on top). Used by the TV stage
  * (as PixiJS textures) and by the phone (HUD icons, the ghost's mini map).
  */
+import { paintTiny, TINY_H, TINY_W } from '/js/avatar/tiny.js';
+import { bodyAt, type Body } from '/shared/avatar/rig.js';
+import type { View } from '/shared/items.js';
 import { FLOOR, PILLAR, CRATE, type ItemKind } from '/shared/games/blast.js';
 
 export const T = 16;
@@ -204,8 +207,8 @@ export function flameCanvas(kind: 'c' | 'h' | 'v', f: number): HTMLCanvasElement
   });
 }
 
-export const BOMBER_W = 16;
-export const BOMBER_H = 20;
+export const BOMBER_W = TINY_W;
+export const BOMBER_H = TINY_H;
 
 /** The frames of a bomber sheet (columns): standing, the two steps of walking, dropping a bomb. */
 export const POSE_STAND = 0;
@@ -214,79 +217,38 @@ export const POSE_STEP_B = 2;
 export const POSE_DROP = 3;
 export const BOMBER_FRAMES = 4;
 
-/** A darker shade of a #rrggbb colour (arms in the shadow of the body). */
-const darker = (c: string, k = 0.72) => {
-  const n = parseInt(c.replace('#', '').slice(0, 6), 16) || 0;
-  const f = (v: number) =>
-    Math.round(v * k)
-      .toString(16)
-      .padStart(2, '0');
-  return `#${f(n >> 16)}${f((n >> 8) & 255)}${f(n & 255)}`;
-};
+/** the rows of a bomber sheet: walking down (front), up (back), sideways (side, faces right) */
+export const BOMBER_ROWS: View[] = ['front', 'back', 'side'];
+
+/** The rig body of a sheet frame (POSE_*). */
+function bomberBody(pose: number): Body {
+  if (pose === POSE_STEP_A) return bodyAt({ clip: 'walk', t: 0 });
+  if (pose === POSE_STEP_B) return bodyAt({ clip: 'walk', t: 0.32 });
+  const b = bodyAt({ clip: 'idle', breathe: false });
+  if (pose === POSE_DROP) {
+    // both hands down in front (putting a bomb on the floor)
+    b.arms.R = { ...b.arms.R, hand: [20, 66, 12] };
+    b.arms.L = { ...b.arms.L, hand: [36, 66, 12] };
+  }
+  return b;
+}
 
 /**
- * A bomber sheet: the face of the player on a little body in their colour. Columns are the
- * poses (POSE_*), the first row faces down (front), the second one up (the back of the head =
- * the colour). Walking swings the legs and the arms against each other; dropping a bomb puts
- * both hands down in front. Drawn again when the face canvas has loaded.
+ * A bomber sheet: the player's avatar rig at low detail (avatar/tiny.ts) – the face of the player
+ * on a little body in their colour. Columns are the poses (POSE_*), rows the views (BOMBER_ROWS).
+ * Walking swings the legs and the arms against each other; dropping a bomb puts both hands down
+ * in front. Drawn again when the face canvas has loaded.
  */
 export function paintBomber(c: HTMLCanvasElement, color: string, face: HTMLCanvasElement | null) {
   c.width = BOMBER_W * BOMBER_FRAMES;
-  c.height = BOMBER_H * 2;
+  c.height = BOMBER_H * BOMBER_ROWS.length;
   const g = c.getContext('2d')!;
   g.imageSmoothingEnabled = false;
   g.clearRect(0, 0, c.width, c.height);
-  const arm = darker(color);
-  const hand = '#f2c9a0';
-  for (let row = 0; row < 2; row++) {
-    const back = row === 1;
-    for (let pose = 0; pose < BOMBER_FRAMES; pose++) {
-      const ox = pose * BOMBER_W,
-        oy = row * BOMBER_H;
-      const r = (color2: string, x: number, y: number, w = 1, h = 1) =>
-        px(g, color2, ox + x, oy + y, w, h);
-      // walking: one foot forward (up a pixel, a bit out), the body bobs up a pixel
-      const walk = pose === POSE_STEP_A || pose === POSE_STEP_B;
-      const bob = walk ? -1 : 0;
-      const lf = pose === POSE_STEP_A ? -1 : 0;
-      const rf = pose === POSE_STEP_B ? -1 : 0;
-      r('#111', 4 - (lf ? 1 : 0), 17 + lf, 3, 3 - lf);
-      r('#111', 9 + (rf ? 1 : 0), 17 + rf, 3, 3 - rf);
-      if (walk) r('#444', pose === POSE_STEP_A ? 3 : 10, 16, 3, 1);
-      // the body
-      r('#111', 3, 11 + bob, 10, 7);
-      r(color, 4, 12 + bob, 8, 5);
-      r('rgba(255,255,255,.3)', 4, 12 + bob, 8, 1);
-      // the head
-      if (face && !back) g.drawImage(face, 0, 0, face.width, face.height, ox + 1, oy + bob, 14, 14);
-      else {
-        r('#111', 2, bob, 12, 13);
-        r(color, 3, 1 + bob, 10, 11);
-        r('rgba(0,0,0,.25)', 3, 8 + bob, 10, 4);
-      }
-      // the arms, over the edge of the body below the head: hanging, swinging against the legs,
-      // or both hands down in front (dropping a bomb)
-      if (pose === POSE_DROP) {
-        r('#111', 1, 13, 4, 4);
-        r('#111', 11, 13, 4, 4);
-        r(arm, 2, 14, 2, 2);
-        r(arm, 12, 14, 2, 2);
-        r('#111', 4, 16, 3, 3);
-        r('#111', 9, 16, 3, 3);
-        r(hand, 5, 17, 1, 1);
-        r(hand, 10, 17, 1, 1);
-      } else {
-        const la = pose === POSE_STEP_B ? -1 : pose === POSE_STEP_A ? 1 : 0;
-        const ra = -la;
-        r('#111', 0, 13 + bob + la, 3, 5);
-        r('#111', 13, 13 + bob + ra, 3, 5);
-        r(arm, 1, 14 + bob + la, 1, 2);
-        r(arm, 14, 14 + bob + ra, 1, 2);
-        r(hand, 1, 16 + bob + la, 1, 1);
-        r(hand, 14, 16 + bob + ra, 1, 1);
-      }
-    }
-  }
+  BOMBER_ROWS.forEach((view, row) => {
+    for (let pose = 0; pose < BOMBER_FRAMES; pose++)
+      paintTiny(g, pose * BOMBER_W, row * BOMBER_H, bomberBody(pose), view, color, face);
+  });
 }
 
 export { FLOOR, PILLAR, CRATE };

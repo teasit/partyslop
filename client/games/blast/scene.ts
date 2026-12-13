@@ -39,6 +39,7 @@ import {
   paintBomber,
   pillarCanvas,
   BOMBER_FRAMES,
+  BOMBER_ROWS,
   BOMBER_H,
   BOMBER_W,
   POSE_DROP,
@@ -59,7 +60,7 @@ export interface Look {
 interface Bomber {
   look: Look;
   sprite: Sprite;
-  /** the pose sheet (sprites.ts paintBomber): [front, back] × POSE_* */
+  /** the pose sheet (sprites.ts paintBomber): BOMBER_ROWS × POSE_* */
   sheet: HTMLCanvasElement;
   base: Texture;
   frames: Texture[][];
@@ -211,7 +212,7 @@ export class BlastStage {
     const sheet = document.createElement('canvas');
     paintBomber(sheet, look.color, look.face);
     const base = Texture.from(sheet);
-    const frames = [0, 1].map((row) =>
+    const frames = BOMBER_ROWS.map((_, row) =>
       Array.from(
         { length: BOMBER_FRAMES },
         (_, pose) =>
@@ -431,7 +432,9 @@ export class BlastStage {
           : walking
             ? [POSE_STEP_A, POSE_STAND, POSE_STEP_B, POSE_STAND][step]
             : POSE_STAND;
-      b.sprite.texture = b.frames[b.dir === 2 ? 1 : 0][pose];
+      // directions: 0 down (front), 1 left, 2 up (back), 3 right – the side row faces right
+      b.sprite.texture = b.frames[b.dir === 2 ? 1 : b.dir === 0 ? 0 : 2][pose];
+      b.sprite.scale.x = b.dir === 1 ? -1 : 1;
       b.sprite.alpha = ghost ? 0.45 : 1;
       b.sprite.tint = b.flags & F_CURSE && blink ? 0xff80ff : 0xffffff;
       b.ring.position.set(sx, y * T + T / 2 + 6);

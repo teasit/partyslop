@@ -224,17 +224,6 @@ function course(root: HTMLElement, d: V<'course'>, api: Api) {
   const timers: number[] = [];
   const later = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, ms));
 
-  const avatarCache = new Map<string, HTMLCanvasElement>();
-  const avatarOf = (pid: string) => {
-    let c = avatarCache.get(pid);
-    if (!c) {
-      c = api
-        .avatarEl(api.player(pid), { scale: 1, react: false, facing: 'front' })
-        .querySelector('canvas')!;
-      avatarCache.set(pid, c);
-    }
-    return c;
-  };
 
   const drawHoleInfo = (x: V<'course'>, hole: Hole) => {
     append(clear(holeInfo), [
@@ -506,7 +495,7 @@ function course(root: HTMLElement, d: V<'course'>, api: Api) {
     playingShot = null;
     hideBanner();
     const p = api.player(tn.pid);
-    stage.setGolfer(avatarOf(tn.pid), { color: p.color || '#ff4f9a' }, tn.lefty);
+    stage.setGolfer(p, tn.lefty);
     stage.aim({ x: b.x, y: b.y }, tn.aimBase + tn.aim, tn.club);
     audio.blip();
     // selfies and gear arrive late: paint the golfer again a few times

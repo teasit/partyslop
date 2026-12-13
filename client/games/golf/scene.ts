@@ -47,6 +47,9 @@ import {
 } from '/shared/games/golf.js';
 import { TRACE_MS } from '/shared/golf-swing.js';
 import { Golfer, GOLFER_H, standardTrace } from './golfer.js';
+import { viewFor } from '/shared/avatar/rig.js';
+import type { View } from '/shared/items.js';
+import type { Look } from '/js/common/pixel.js';
 
 const SKY = 0x9fd4f5;
 const D2R = Math.PI / 180;
@@ -245,6 +248,7 @@ export class GolfStage {
   });
   holeNodes: Container3D | null = null;
   golfer: Golfer | null = null;
+  golferView: { view: View; mirror: boolean } | undefined;
   golferSprite: Sprite3D | null = null;
   golferTex: Texture | null = null;
 
@@ -492,10 +496,10 @@ export class GolfStage {
 
   // ------------------------------------------------------------------ the golfer
 
-  /** The golfer at turn (their avatar canvas paints itself late: call again to refresh). */
-  setGolfer(avatar: HTMLCanvasElement, look: { color: string }, lefty: boolean) {
-    if (!this.golfer || this.golfer.avatar !== avatar) {
-      this.golfer = new Golfer(avatar, look);
+  /** The golfer at turn (their avatar paints itself late: call refreshGolfer to update). */
+  setGolfer(look: Look, lefty: boolean) {
+    if (!this.golfer || this.golfer.look?.id !== look.id) {
+      this.golfer = new Golfer(look);
       this.golferTex?.destroy(true);
       this.golferTex = nearest(Texture.from(this.golfer.canvas));
       if (this.golferSprite) this.golferSprite.texture = this.golferTex;
@@ -836,6 +840,20 @@ export class GolfStage {
     } else {
       this.liveTheta += (this.liveGoal - this.liveTheta) * Math.min(1, dt * 14);
       theta = this.liveTheta;
+    }
+    if (this.golfer && this.golferSprite) {
+      // face-on the golfer is seen from the front, down the target line from the side
+      const c0 = this.stage.view.camera.position;
+      const g = this.golferSprite.position;
+      const { right } = this.dirs();
+      const s = this.lefty ? -1 : 1;
+      // the golfer faces the ball: +right (−right for a left-hander) on the course
+      const face = { x: right.x * s, y: right.y * s };
+      const to = { x: c0.x - g.x, y: -(c0.z - g.z) };
+      const rel = Math.atan2(face.x * to.y - face.y * to.x, face.x * to.x + face.y * to.y);
+      const v = viewFor(rel, this.golferView);
+      this.golferView = v;
+      this.golfer.view = v.view === 'side' ? 'side' : 'front';
     }
     if (this.golfer && this.golferTex && this.golfer.paint(theta)) this.golferTex.source.update();
     // the ball is always a few pixels big
