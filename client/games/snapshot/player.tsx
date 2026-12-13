@@ -15,6 +15,8 @@ import { Emoji, Face, IconText, PlayerIntro, useMount, useWidget } from '/js/ui/
 import {
   PadGear,
   PadKeys,
+  PadStart,
+  padStartShown,
   PadSettings,
   PadToast,
   padClass,
@@ -31,6 +33,8 @@ import {
   DAZZLE_MS,
   GRENADE_MAX_CHARGE_MS,
   STUNNED,
+  qualityStep,
+  shotQuality,
   type Item,
   type SnapPlayerEvent,
   type SnapPlayerView,
@@ -174,7 +178,7 @@ function Pad({ data: x, api }: Props<'play'>) {
   }, []);
   usePadSession(pad);
 
-  /** the shutter is held: first person, zooming while the flash is charged */
+  /** the shutter is held: first person, through the camera */
   const aiming = useRef(false);
   const charge = useRef({ at: 0, raf: 0 });
   const dazzledUntil = useSignal(0);
@@ -248,6 +252,26 @@ function Pad({ data: x, api }: Props<'play'>) {
     ctl.current?.setInvert({ x: prefs.invertX, y: prefs.invertY });
   }, [prefs.invertX, prefs.invertY]);
 
+  // the start screen: nothing moves until Start – that tap calibrates the tilt (and asks for the
+  // sensors on iPhones); ⟲ on the gauge calibrates again during the round
+  const [started, setStarted] = useState(() => !padStartShown());
+  useLayoutEffect(() => {
+    ctl.current?.lock(!started);
+  }, [started]);
+  const start = () => {
+    void tilt.enable();
+    tilt.calibrate();
+    setStarted(true);
+    vibrate(20);
+  };
+  // held steeply up or down for a while: probably calibrated in a strange position
+  useListener(tilt, 'tiltwarn', (e) => {
+    if ((e as CustomEvent<{ warn: boolean }>).detail.warn) {
+      say(t('common.pad.recal'), 'miss');
+      vibrate([30, 60, 30]);
+    }
+  });
+
   // the forest (after the controller: the stage reads its state)
   const stage = useRef<PhoneStage | null>(null);
   useLayoutEffect(() => {
@@ -289,8 +313,8 @@ function Pad({ data: x, api }: Props<'play'>) {
     // the overlay of the first person view follows the stage every frame
     let raf = 0;
     const p = pad.current!;
-    const zoomIcon = info.current!.querySelector('img')!;
-    const zoomText = info.current!.querySelector<HTMLElement>('.sn-zoom')!;
+    const quality = info.current!.querySelector<HTMLElement>('.sn-quality')!;
+    let n = 0;
     const pitchText = info.current!.querySelector<HTMLElement>('.sn-pitch')!;
     const overlay = () => {
       raf = requestAnimationFrame(overlay);
@@ -301,9 +325,12 @@ function Pad({ data: x, api }: Props<'play'>) {
       const { fw, fh } = frameSize(p.clientWidth, p.clientHeight);
       frame.current!.style.width = `${fw}px`;
       frame.current!.style.height = `${fh}px`;
-      const z = s.me.zoom;
-      zoomText.textContent = z > 1.05 ? `${z.toFixed(1)}×` : '';
-      zoomIcon.classList.toggle('hidden', z <= 1.05);
+      // how good the photo would be right now (a few times a second is enough)
+      if (n++ % 4 === 0) {
+        const q = shotQuality(s.shotPoints(new Set(cur.current.album)));
+        quality.style.setProperty('--q', q.toFixed(3));
+        quality.dataset.q = String(qualityStep(q));
+      }
       const pitch = s.me.pitch;
       pitchText.textContent = `${pitch > 0 ? '▲' : pitch < 0 ? '▼' : '•'} ${Math.abs(Math.round(pitch))}°`;
       frame.current!.classList.toggle('cooling', !shutter.ready);
@@ -402,8 +429,9 @@ function Pad({ data: x, api }: Props<'play'>) {
           <div class="sn-rec">● REC</div>
           <div class="sn-frame-info" ref={info}>
             <span class="sn-pitch" />
-            <Emoji e="🔍" size={14} cls="inline hidden" />
-            <span class="sn-zoom" />
+            <span class="sn-quality" data-q="0" title={t('snapshot.player.quality')}>
+              <i />
+            </span>
           </div>
         </div>
       </div>
@@ -456,6 +484,9 @@ function Pad({ data: x, api }: Props<'play'>) {
         options={{ size: true, hand: true, invert: true }}
       />
       <PadKeys text={t('snapshot.player.keys')} />
+      {!started && !x.done && (
+        <PadStart api={api} hint={t('common.pad.startHint')} onStart={start} />
+      )}
     </div>
   );
 }

@@ -3,7 +3,7 @@
  * 3D forest the phones show (an offscreen Stage3D, 448×252, copied into a 2D canvas).
  *
  * The camera stands at the photographer's eye, looks along yaw and pitch, and its vertical field
- * of view is the one of the lens rules (`lens(zoom).fovV`), so somebody in the middle of the
+ * of view is the one of the rules (`FOV_V`), so somebody in the middle of the
  * picture really was in the middle of the frame. The fog is thinner than on the phones: a photo
  * is a clear day, not the haze that hides who is far away.
  */
@@ -11,7 +11,7 @@ import type { Look as AvatarLook } from '/js/common/pixel.js';
 import { Stage3D } from '/js/common/3d/index.js';
 import { Forest3D, forestStage } from './world3d.js';
 import { groundCanvas } from './ground.js';
-import { lens, TINY_SCALE, type PhotoInfo, type SnapMap } from '/shared/games/snapshot.js';
+import { FOV_V, TINY_SCALE, type PhotoInfo, type SnapMap } from '/shared/games/snapshot.js';
 
 export const PW = 448;
 export const PH = 252;
@@ -66,7 +66,7 @@ export class PhotoCam {
                   y: r[2],
                   yaw: r[3],
                   pitch: 0,
-                  zoom: 1,
+                  aiming: false,
                   moving: false,
                   ready: true,
                   status: r[4] < 1 && r[4] <= TINY_SCALE + 0.01 ? 'tiny' : null,
@@ -75,7 +75,7 @@ export class PhotoCam {
             eye,
           );
         }
-        f.firstPerson(p.x, p.y, p.yaw, p.pitch, lens(p.zoom).fovV);
+        f.firstPerson(p.x, p.y, p.yaw, p.pitch, FOV_V);
         f.update(0);
         this.stage.capture(cv);
       });

@@ -13,15 +13,14 @@ type Pose = {
   y: number;
   yaw: number;
   pitch: number;
-  zoom?: number;
 };
 export const POSES: Record<string, Pose> = {
   'chase-mansion': { mode: 'chase', x: 60, y: 60, yaw: -90, pitch: 0 },
   'chase-forest': { mode: 'chase', x: 24, y: 40, yaw: 20, pitch: 0 },
   'chase-shack': { mode: 'chase', x: 22, y: 20, yaw: -110, pitch: 0 },
   'first-mansion': { mode: 'first', x: 60, y: 58, yaw: -90, pitch: 8 },
-  'first-zoom': { mode: 'first', x: 52, y: 31, yaw: 0, pitch: 0, zoom: 2.5 },
-  'first-forest-up': { mode: 'first', x: 24, y: 40, yaw: 20, pitch: 15, zoom: 3 },
+  'first-plateau': { mode: 'first', x: 52, y: 31, yaw: 0, pitch: 0 },
+  'first-forest-up': { mode: 'first', x: 24, y: 40, yaw: 20, pitch: 15 },
 };
 
 export async function setup(parent: HTMLElement) {
@@ -50,7 +49,7 @@ export async function setup(parent: HTMLElement) {
         y,
         yaw,
         pitch: 0,
-        zoom: 1,
+        aiming: false,
         moving: false,
         ready: true,
         status,
@@ -60,13 +59,9 @@ export async function setup(parent: HTMLElement) {
       if (p.mode === 'chase') {
         const at = chase.update(stage.view.camera, p.x, p.y, p.yaw, p.pitch);
         forest.firs.hideNear(at, { x: p.x, z: p.y });
-      } else forest.firstPerson(p.x, p.y, p.yaw, p.pitch, 32 / (p.zoom ?? 1));
+      } else forest.firstPerson(p.x, p.y, p.yaw, p.pitch, 32);
       const eye = { x: stage.view.camera.position.x, y: stage.view.camera.position.z };
-      forest.setPlayer(
-        'p0',
-        p.mode === 'chase' ? { ...look(p.x, p.y, p.yaw), zoom: p.zoom ?? 1 } : null,
-        eye,
-      );
+      forest.setPlayer('p0', p.mode === 'chase' ? look(p.x, p.y, p.yaw) : null, eye);
       const others: [number, number, number, 'tiny' | null][] = [
         [p.x + Math.cos(rad) * 7, p.y + Math.sin(rad) * 7, p.yaw + 180, null],
         [p.x + Math.cos(rad + 0.25) * 12, p.y + Math.sin(rad + 0.25) * 12, p.yaw + 60, 'tiny'],

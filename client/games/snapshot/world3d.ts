@@ -1,6 +1,6 @@
 /**
  * The forest of Schnappschuss Spektakel in 3D (PixiJS 3D). Used by the phones (the view behind the
- * own avatar, first person while zooming) and by the TV to develop the photos.
+ * own avatar, first person while aiming) and by the TV to develop the photos.
  *
  * World axes: map x → x, map y → z, height → y (right-handed, y up). A yaw of 0° looks along +x,
  * 90° along +z – as on the map, where y points down.
@@ -354,7 +354,8 @@ export interface Look {
   y: number;
   yaw: number;
   pitch: number;
-  zoom: number;
+  /** looking through the camera (the shutter is held) */
+  aiming: boolean;
   moving: boolean;
   ready: boolean;
   status: Status | null;
@@ -611,9 +612,8 @@ export class Forest3D {
             ? 0xffb0b0
             : 0xffffff,
     });
-    // the camera tilts with the pitch, the lens grows with the zoom
+    // the camera tilts with the pitch
     b.cam.rotation.x = -l.pitch * D2R;
-    b.lens.scale.set(1, 1, 0.25 + (l.zoom - 1) * 0.35);
   }
 
   setPickups(list: Pickup[]) {

@@ -183,7 +183,6 @@ function Polaroid({ api, f }: { api: Api; f: FeedPhoto }) {
       <div class="sn-cap">
         <Face p={by} size={16} />
         <span>{by.name}</span>
-        {p.zoom > 1.2 && <b>{`${p.zoom.toFixed(1)}×`}</b>}
       </div>
     </div>
   );
@@ -246,7 +245,6 @@ function ViewCell({
         <div class="sn-corner bl" />
         <div class="sn-corner br" />
         <div class="sn-cross" />
-        <div class="sn-cell-zoom" />
       </div>
       <div class="sn-cell-flash" />
       <div class="sn-cell-down">
@@ -322,14 +320,11 @@ function Field({ data: x, api }: Props<'field'>) {
       stage.looks.forEach((l, i) => {
         const el = cells.current[i];
         if (!el || !l) return;
-        const aim = l.zoom > 1.02 && l.status !== 'down';
+        const aim = l.aiming && l.status !== 'down';
         el.classList.toggle('aim', aim);
         el.classList.toggle('dazzled', l.dazzled);
         el.classList.toggle('down', l.status === 'down');
         el.dataset.status = l.status ?? '';
-        const zoom = el.querySelector<HTMLElement>('.sn-cell-zoom')!;
-        const zt = aim && l.zoom > 1.05 ? `${l.zoom.toFixed(1)}×` : '';
-        if (zoom.textContent !== zt) zoom.textContent = zt;
         const st = el.querySelector<HTMLElement>('.sn-cell-status')!;
         const stt = l.status && l.status !== 'down' ? t(`snapshot.status.${l.status}`) : '';
         if (st.textContent !== stt) st.textContent = stt;
@@ -617,11 +612,7 @@ function Show({ data: x, api }: Props<'show'>) {
                 <Face p={by} size={30} />
                 <span>{t('snapshot.show.by', { name: by.name })}</span>
                 <span class="chip">
-                  {p.zoom > 1.2 ? (
-                    t('snapshot.show.zoom', { z: p.zoom.toFixed(1) })
-                  ) : (
-                    <Emoji e="📷" size={16} cls="inline" />
-                  )}
+                  <Emoji e="📷" size={16} cls="inline" />
                 </span>
                 <span class="muted">
                   {t('snapshot.show.of', { n: x.idx + 1, total: x.photos.length })}

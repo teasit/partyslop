@@ -58,7 +58,7 @@ export class RunnerTicks {
       pitch: b[3],
       moving: b[4] === 1,
       ready: b[5] === 1,
-      zoom: b[6] / 10,
+      aiming: b[6] === 1,
       status: statusOf(b[7]),
       dazzled: b[9] === 1,
       downT: since == null ? undefined : (now - since) / 1000,

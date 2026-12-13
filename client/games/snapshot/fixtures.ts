@@ -29,7 +29,7 @@ function shot(
   ctx: PreviewCtx,
   id: number,
   by: number,
-  cam: { x: number; y: number; yaw: number; zoom?: number },
+  cam: { x: number; y: number; yaw: number },
   at: [number, number, number][],
   album: string[] = [],
 ): PhotoInfo {
@@ -41,7 +41,7 @@ function shot(
     pitch: 0,
     moving: false,
   }));
-  const m = { ...cam, pitch: 0, moving: false, zoom: cam.zoom ?? 1 };
+  const m = { ...cam, pitch: 0, moving: false };
   const { caught, kept } = photo(buildMap(SEED), m, others, new Set(album));
   return {
     id,
@@ -50,7 +50,6 @@ function shot(
     y: cam.y,
     yaw: cam.yaw,
     pitch: 0,
-    zoom: m.zoom,
     caught,
     pts: caught.reduce((a, c) => a + c.pts, 0),
     kept,
@@ -65,9 +64,9 @@ const group = (ctx: PreviewCtx, id = 3) =>
     [62.5, 14, -100],
     [57, 18, 90],
   ]);
-/** A zoomed shot into the empty forest: discarded. */
+/** A shot past the others into the forest: discarded. */
 const miss = (ctx: PreviewCtx, id = 2) =>
-  shot(ctx, id, 1, { x: 60, y: 6, yaw: 90, zoom: 2.2 }, [
+  shot(ctx, id, 1, { x: 60, y: 6, yaw: 90 }, [
     [60, 22, -90],
     [64, 20, 0],
   ]);
@@ -86,24 +85,24 @@ const side = (ctx: PreviewCtx, id = 1) =>
   );
 
 /**
- * Where everybody stands for the TV's views (a tick): around the north gate – the first one zooms
+ * Where everybody stands for the TV's views (a tick): around the north gate – the first one aims
  * at the group, one runs, one is down after a grenade, one is dazzled, the rest spread out.
  */
 function tick(ctx: PreviewCtx): TickRow[] {
   const spots: [number, number, number, number, number, number][] = [
-    // x, y, yaw, zoom×10, status, dazzled
-    [60, 5, 90, 22, 0, 0],
-    [60, 12, -90, 10, 0, 0],
-    [62.5, 14, -100, 10, 0, 1],
-    [57, 18, 90, 10, statusCode('down'), 0],
-    [30, 40, 20, 10, 0, 0],
-    [90, 30, 200, 10, statusCode('speed'), 0],
-    [45, 65, -60, 10, 0, 0],
-    [100, 60, 160, 10, statusCode('tiny'), 0],
+    // x, y, yaw, aiming, status, dazzled
+    [60, 5, 90, 1, 0, 0],
+    [60, 12, -90, 0, 0, 0],
+    [62.5, 14, -100, 0, 0, 1],
+    [57, 18, 90, 0, statusCode('down'), 0],
+    [30, 40, 20, 0, 0, 0],
+    [90, 30, 200, 0, statusCode('speed'), 0],
+    [45, 65, -60, 0, 0, 0],
+    [100, 60, 160, 0, statusCode('tiny'), 0],
   ];
   return pids(ctx).map((_, i) => {
-    const [x, y, yaw, zoom, st, dz] = spots[i % spots.length];
-    return [x + Math.floor(i / 8) * 2, y, yaw, 0, i === 4 ? 1 : 0, 1, zoom, st, 0, dz];
+    const [x, y, yaw, aim, st, dz] = spots[i % spots.length];
+    return [x + Math.floor(i / 8) * 2, y, yaw, 0, i === 4 ? 1 : 0, 1, aim, st, 0, dz];
   });
 }
 
@@ -208,7 +207,7 @@ function play(ctx: PreviewCtx, v: Partial<Play> = {}): Play {
     score: 70,
     readyAt: 0,
     cooldown: 3,
-    album: ids.slice(1, 3),
+    album: ids.slice(2, 4),
     others: ids.slice(1),
     item: 'grenade',
     status: null,
@@ -226,7 +225,7 @@ function play(ctx: PreviewCtx, v: Partial<Play> = {}): Play {
 /** where everybody stands; the phone's player south of the group, looking at it */
 const at = (ctx: PreviewCtx) => {
   const s = tick(ctx);
-  s[0] = [60, 24, -90, 0, 0, 1, 10, 0, 0, 0];
+  s[0] = [60, 24, -90, 0, 0, 1, 0, 0, 0, 0];
   return { e: 'tick' as const, s, g: [] };
 };
 
@@ -251,6 +250,11 @@ export const phone: PhoneFixtures<SnapTypes> = {
   intro: {
     title: 'Intro (try the tilt)',
     view: () => ({ screen: 'intro', key: 'intro', cooldown: 3 }),
+  },
+  start: {
+    title: 'The round begins: Start calibrates the tilt',
+    view: (ctx) => play(ctx),
+    events: (ctx) => [at(ctx)],
   },
   play: {
     title: 'In the forest, a grenade in hand',

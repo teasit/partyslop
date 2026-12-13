@@ -17,7 +17,10 @@
       "normal": "Normal",
       "inverted": "Umgekehrt",
       "done": "Fertig",
-      "look": "Hier wischen zum Umsehen"
+      "look": "Hier wischen zum Umsehen",
+      "start": "Start",
+      "startHint": "Halte das Handy so, wie du spielen willst – mit Start ist das geradeaus.",
+      "recal": "Du schaust schon länger steil nach oben oder unten – tipp auf ⟲, um die Kamera neu auszurichten."
     },
     "landscape": {
       "title": "Handy quer halten!",

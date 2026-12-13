@@ -952,3 +952,48 @@
   pointer-events: none;
   z-index: 2;
 }
+
+/* the start screen of a pad (PadStart): everything behind is locked */
+.pp-pad-start {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 0 12%;
+  background: rgba(0, 0, 0, 0.55);
+  touch-action: none;
+}
+.pp-pad-start-btn {
+  min-width: 46%;
+  padding: 0.5em 1.4em;
+  font-family: var(--title);
+  font-size: clamp(28px, 9vh, 56px);
+  color: #111;
+  background: var(--pp-accent, #ffe14d);
+  border: 0;
+  border-radius: 18px;
+  box-shadow:
+    0 6px 0 rgba(0, 0, 0, 0.45),
+    0 0 30px var(--pp-accent, #ffe14d);
+  cursor: pointer;
+  animation: pp-start-pulse 1.4s ease-in-out infinite alternate;
+}
+.pp-pad-start-btn:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
+}
+.pp-pad-start-hint {
+  max-width: 32em;
+  text-align: center;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.85);
+}
+@keyframes pp-start-pulse {
+  to {
+    transform: scale(1.05);
+  }
+}

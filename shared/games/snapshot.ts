@@ -18,7 +18,7 @@ export const PLAYER_R = 0.45;
 export const EYE = 1.6;
 export const BODY = 1.1;
 /** m/s at full stick */
-export const SPEED = 5.2;
+export const SPEED = 6.2;
 /** walking backwards is slower */
 export const BACK_SPEED = 0.55;
 /** degrees per second the stick turns at full push sideways (see stickAxis for the curve) */
@@ -28,10 +28,6 @@ export const FOV_H = 56;
 /** the photo is 16:9: the vertical field of view follows */
 export const FOV_V = 32;
 export const RANGE = 24;
-/** zoom: holding the shutter charges it up to MAX_ZOOM in ZOOM_MS (narrower view, longer range) */
-export const MAX_ZOOM = 3;
-export const ZOOM_MS = 1200;
-export const MAX_RANGE = 60;
 export const TICK_MS = 50;
 /** the dead zone of the stick (each axis) */
 export const STICK_DEAD = 0.15;
@@ -524,8 +520,6 @@ export interface Mover {
   /** camera pitch (degrees, + = up) */
   pitch: number;
   moving: boolean;
-  /** camera zoom (1 … MAX_ZOOM) */
-  zoom?: number;
 }
 
 /** Someone who can be on a photo (scale: tiny players are smaller). */
@@ -678,15 +672,11 @@ export interface Sighting {
   clear: boolean;
 }
 
-/** The field of view (full angles, degrees) and range of a camera with this zoom. */
-export function lens(zoom = 1): { fovH: number; fovV: number; range: number } {
-  const z = clamp(zoom, 1, MAX_ZOOM);
-  return { fovH: FOV_H / z, fovV: FOV_V / z, range: Math.min(MAX_RANGE, RANGE * z) };
-}
-
 /** Where `t` is seen from the camera of `m` (null: behind or too far). */
 export function sight(map: SnapMap, m: Mover, t: Target, maxH = 1.6): Sighting | null {
-  const { fovH, fovV, range } = lens(m.zoom);
+  const fovH = FOV_H,
+    fovV = FOV_V,
+    range = RANGE;
   const dx = t.x - m.x;
   const dy = t.y - m.y;
   const dist = Math.hypot(dx, dy);
@@ -706,9 +696,9 @@ export function sight(map: SnapMap, m: Mover, t: Target, maxH = 1.6): Sighting |
 /** Points per player on a photo: a fixed part, plus 2 per level of distance and of aim (1 … 5 each). */
 export const POINTS = { base: 10, level: 2 } as const;
 
-/** Apparent distance (m) → level 1 … 5 (zoom brings them closer, tiny players look further away). */
-export function distLevel(dist: number, zoom = 1, scale = 1): number {
-  const d = dist / zoom / scale;
+/** Apparent distance (m) → level 1 … 5 (tiny players look further away). */
+export function distLevel(dist: number, scale = 1): number {
+  const d = dist / scale;
   return d <= 5 ? 5 : d <= 9 ? 4 : d <= 13 ? 3 : d <= 18 ? 2 : 1;
 }
 
@@ -744,7 +734,7 @@ export function photo(
     const s = sight(map, m, t, 1);
     if (!s || !s.clear || Math.abs(s.vy) > 1) continue;
     const counted = !album.has(t.pid);
-    const dist = distLevel(s.dist, m.zoom ?? 1, t.scale ?? 1);
+    const dist = distLevel(s.dist, t.scale ?? 1);
     const aim = aimLevel(s.hx, s.vy);
     caught.push({
       pid: t.pid,
@@ -756,6 +746,23 @@ export function photo(
     });
   }
   return { caught, kept: caught.some((c) => c.counted) };
+}
+
+/**
+ * How good a photo with these points is, 0 … 1 – for the quality bar in the viewfinder. Nobody new
+ * on it = 0; one new player from 14 points (far, at the edge, just above 0) to 30 (close, dead
+ * center = 1); more players fill it up too.
+ */
+export function shotQuality(pts: number): number {
+  if (pts <= 0) return 0;
+  const lo = POINTS.base + POINTS.level * 2;
+  const hi = POINTS.base + POINTS.level * 10;
+  return Math.min(1, 0.12 + (0.88 * (pts - lo)) / (hi - lo));
+}
+
+/** The colour step of a quality (0 none, 1 red, 2 orange, 3 yellow, 4 green). */
+export function qualityStep(q: number): 0 | 1 | 2 | 3 | 4 {
+  return q <= 0 ? 0 : q < 0.35 ? 1 : q < 0.6 ? 2 : q < 0.85 ? 3 : 4;
 }
 
 // ------------------------------------------------------------------ contract
@@ -773,7 +780,7 @@ export interface SnapSettings {
 
 /**
  * A player on the field (tick), in `order`: [x, y, yaw, pitch, moving 0/1, flash ready 0/1,
- * zoom ×10, status code, item code, dazzled 0/1].
+ * aiming 0/1 (looking through the camera: the shutter is held), status code, item code, dazzled 0/1].
  */
 export type TickRow = [
   number,
@@ -801,7 +808,6 @@ export interface PhotoInfo {
   y: number;
   yaw: number;
   pitch: number;
-  zoom: number;
   caught: Caught[];
   /** the points of this photo – revealed at the end (0 on the TV while the round runs) */
   pts: number;

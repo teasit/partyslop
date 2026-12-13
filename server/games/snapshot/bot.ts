@@ -110,7 +110,6 @@ export function snapshotBot(kit: BotKit): GameBot {
         yaw: row[2],
         pitch: row[3],
         moving: false,
-        zoom: row[6] / 10,
       };
       const others = snap.order.flatMap((pid, j) => {
         const r = e.s[j];

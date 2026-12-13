@@ -11,7 +11,8 @@
  * every `rate` ms when something changed, at once when a button changes, and as a heartbeat.
  * Desktop browsers can play with the keyboard (WASD/arrows, Space, Q/E or PageUp/PageDown).
  * `setInvert()` flips the stick axes (the player's pad settings, see /js/ui/pad.tsx); a game that
- * computes part of the state itself (the heading of a 3D game) puts it in with `set()`.
+ * computes part of the state itself (the heading of a 3D game) puts it in with `set()`. `lock()`
+ * holds everything neutral (a start screen – PadStart in /js/ui/pad.tsx).
  *
  * `padSession()` asks for the things a game pad wants from the browser: full screen, landscape
  * (Screen Orientation API) and a screen that stays on (Wake Lock API) – all optional, all native.
@@ -103,6 +104,7 @@ export class Controller {
   /** the stick as the element reports it (before the inversion) */
   #raw = { x: 0, y: 0 };
   #look: LookDelta = { dx: 0, dy: 0 };
+  #locked = false;
 
   constructor(o: ControllerOptions) {
     this.#o = o;
@@ -122,6 +124,7 @@ export class Controller {
       });
     if (look)
       on(look, 'look', (e) => {
+        if (this.#locked) return;
         const { dx, dy } = (e as CustomEvent<LookDelta>).detail;
         this.#look.dx += this.#invert.x ? -dx : dx;
         this.#look.dy += dy;
@@ -129,6 +132,7 @@ export class Controller {
     if (tilt) {
       this.state.p = tilt.pitch;
       on(tilt, 'tilt', (e) => {
+        if (this.#locked) return;
         this.state.p = (e as CustomEvent<{ pitch: number }>).detail.pitch;
         this.#leading();
       });
@@ -136,6 +140,7 @@ export class Controller {
     for (const { el, bit } of buttons)
       on(el, 'hold', (e) => {
         const held = (e as CustomEvent<boolean>).detail;
+        if (this.#locked && held) return;
         this.state.b = held ? this.state.b | (1 << bit) : this.state.b & ~(1 << bit);
         this.flush();
       });
@@ -166,6 +171,27 @@ export class Controller {
     this.#stick(this.#raw.x, this.#raw.y);
   }
 
+  /**
+   * While locked (a start screen, calibrating) nothing gets through: the state is neutral, the
+   * stick, the look zone, the tilt, the buttons and the keys are ignored. Unlocking takes the stick
+   * and the tilt as they are then.
+   */
+  lock(on: boolean) {
+    if (on === this.#locked) return;
+    this.#locked = on;
+    this.#look = { dx: 0, dy: 0 };
+    if (on) Object.assign(this.state, { x: 0, y: 0, p: 0, b: 0 });
+    else {
+      if (this.#o.tilt) this.state.p = this.#o.tilt.pitch;
+      this.#stick(this.#raw.x, this.#raw.y);
+    }
+    if (this.#timer) this.flush();
+  }
+
+  get locked(): boolean {
+    return this.#locked;
+  }
+
   /** The drag-to-look moves (CSS px) since the last call. */
   takeLook(): LookDelta {
     const d = this.#look;
@@ -181,6 +207,7 @@ export class Controller {
 
   #stick(x: number, y: number) {
     this.#raw = { x, y };
+    if (this.#locked) return;
     this.state.x = this.#invert.x ? -x : x;
     this.state.y = this.#invert.y ? -y : y;
     this.#leading();
@@ -210,6 +237,7 @@ export class Controller {
   }
 
   #key(e: KeyboardEvent, down: boolean) {
+    if (this.#locked) return;
     const t = e.target as HTMLElement | null;
     if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA')) return;
     const k = e.key.length === 1 ? e.key.toLowerCase() : e.key;
