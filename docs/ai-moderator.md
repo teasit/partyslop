@@ -58,7 +58,7 @@ same settings and _Probe-Spruch_ – also while a game runs. Other VIPs in the l
   **[Dummkopf](games/dummkopf.md)**, mills and the end of a board in **[Mühle](games/muehle.md)**,
   lucky pairs, streaks and forgotten cards in **[Pärchenjagd](games/paerchenjagd.md)**, sevens,
   cities, monopolies, a slain kraken and the winner in **[Besiedeln](games/besiedeln.md)**, big plays
-  and rejected words in **[Schrabbelen](games/schrabbelen.md)**. Bowling and
+  and rejected words in **[Schrabbeln](games/schrabbeln.md)**. Bowling and
   Schnappschuss Spektakel only get the welcome and the podium.
 - Every game gets a welcome and a comment at the podium. How chatty it is depends on the game
   (a lot for Kritzeln and the quizzes, little for card and board games).
@@ -75,7 +75,7 @@ same settings and _Probe-Spruch_ – also while a game runs. Other VIPs in the l
   model judges each joke 1–10 (usage `judge`), and with an OpenAI key freestyles are transcribed live
   (Realtime API, `MODERATOR_STT_MODEL`, default `gpt-4o-transcribe`). At the end it sums up the best
   and the worst joke.
-- **[Schrabbelen](games/schrabbelen.md)**: if the host allows it, the model checks words a player
+- **[Schrabbeln](games/schrabbeln.md)**: if the host allows it, the model checks words a player
   doubts (usage `words`) – and decides, or only suggests while the players vote.
 
 The music ducks while it talks. Demo games stay silent.

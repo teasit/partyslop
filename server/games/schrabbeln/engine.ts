@@ -1,5 +1,5 @@
 /**
- * Schrabbelen – the tiles: board, bag and racks, checking and applying plays and swaps. The turn
+ * Schrabbeln – the tiles: board, bag and racks, checking and applying plays and swaps. The turn
  * order, the review of words and the clocks live in index.ts.
  */
 import { shuffle } from '../../util.ts';
@@ -14,13 +14,13 @@ import {
   type Cell,
   type Placed,
   type Tile,
-} from '../../../shared/games/schrabbelen.ts';
+} from '../../../shared/games/schrabbeln.ts';
 
 export type CheckResult =
   | { ok: true; placed: Placed[]; ids: number[]; a: Extract<Analysis, { ok: true }> }
   | { ok: false; error: string };
 
-export class SchrabbelenEngine {
+export class SchrabbelnEngine {
   board: (Cell | null)[] = Array(SIZE * SIZE).fill(null);
   bag: Tile[] = [];
   racks = new Map<string, Tile[]>();

@@ -1,4 +1,4 @@
-# 🔤 Schrabbelen
+# 🔤 Schrabbeln
 
 > Lay letters, doubt words! A word tile game without a dictionary – the table decides.
 
@@ -73,4 +73,4 @@ Norwegian (100), Finnish (101), Czech (100) and Turkish (100).
 
 ---
 
-Developers: [how Schrabbelen is built](../dev/games/schrabbelen.md).
+Developers: [how Schrabbeln is built](../dev/games/schrabbeln.md).

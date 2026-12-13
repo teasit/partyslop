@@ -1,4 +1,4 @@
-import { PREMIUM, type Cell, type Premium, type Review } from '/shared/games/schrabbelen.js';
+import { PREMIUM, type Cell, type Premium, type Review } from '/shared/games/schrabbeln.js';
 import type { BaseApi } from '/js/common/api.js';
 
 const PCLS: Record<Premium, string> = { '.': '', l: 'dl', L: 'tl', w: 'dw', W: 'tw', '*': 'st' };
@@ -78,7 +78,7 @@ export function Board({
             ) : g ? (
               <Tile l={g.l} v={g.v} b={g.b} cls={`ghost ${g.cls || ''}`} />
             ) : pr !== '.' ? (
-              <span class="sb-prem">{pr === '*' ? '★' : api.t(`schrabbelen.premium.${pr}`)}</span>
+              <span class="sb-prem">{pr === '*' ? '★' : api.t(`schrabbeln.premium.${pr}`)}</span>
             ) : null}
           </div>
         );
@@ -127,19 +127,19 @@ export function ReviewWords({ r, api }: { r: Review; api: BaseApi }) {
       {r.words.map((w) => (
         <div class={`sb-word${w.ok === false ? ' out' : w.ok ? ' ok' : ''}`}>
           <span class="sb-word-w">{w.w}</span>
-          <span class="sb-word-pts">{t('schrabbelen.points', { n: w.score })}</span>
+          <span class="sb-word-pts">{t('schrabbeln.points', { n: w.score })}</span>
           {w.flags > 0 && (
-            <span class="sb-flag">{t('schrabbelen.review.flags', { n: w.flags })}</span>
+            <span class="sb-flag">{t('schrabbeln.review.flags', { n: w.flags })}</span>
           )}
           {w.ai && (
             <span class={`sb-ai ${w.ai.valid ? 'yes' : 'no'}`}>
-              {t(w.ai.valid ? 'schrabbelen.review.aiValid' : 'schrabbelen.review.aiInvalid')}
+              {t(w.ai.valid ? 'schrabbeln.review.aiValid' : 'schrabbeln.review.aiInvalid')}
               {w.ai.note ? ` – ${w.ai.note}` : ''}
             </span>
           )}
           {w.ok !== null && (
             <span class="sb-verdict">
-              {w.ok ? `✔ ${t('schrabbelen.review.kept')}` : `✘ ${t('schrabbelen.review.out')}`}
+              {w.ok ? `✔ ${t('schrabbeln.review.kept')}` : `✘ ${t('schrabbeln.review.out')}`}
             </span>
           )}
         </div>

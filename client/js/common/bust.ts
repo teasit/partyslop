@@ -7,7 +7,7 @@ import { bodyAt, isClip } from '/shared/avatar/rig.js';
  * 🧑 A player's avatar from the waist up, showing how they feel. Made for turn-based games: the
  * player whose turn it is thinks (a question mark above their head), the others wait, and a lost
  * turn plays a short sad or angry moment. Where the bust goes is up to the game; it fits above a
- * player's row (see Schrabbelen).
+ * player's row (see Schrabbeln).
  *
  *   const bust = new MoodBust(player, { mood: 'waiting', scale: 4 });
  *   box.append(bust.el);

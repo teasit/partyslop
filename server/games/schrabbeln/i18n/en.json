@@ -1,5 +1,5 @@
 {
-  "name": "Schrabbelen",
+  "name": "Schrabbeln",
   "tagline": "Lay letters, doubt words!",
   "settings": {
     "letters": "Letter language",
@@ -106,8 +106,8 @@
     }
   },
   "stats": {
-    "played": "Schrabbelen played",
-    "won": "Schrabbelen won",
+    "played": "Schrabbeln played",
+    "won": "Schrabbeln won",
     "words": "Words laid",
     "bingos": "All seven laid",
     "rejected": "Words rejected",

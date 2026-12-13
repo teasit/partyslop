@@ -3,7 +3,7 @@ import { useCss, screenRouter } from '/js/common/ui.js';
 import { screen, useGameEvent, useOnce, type ScreenProps } from '/js/ui/screen.js';
 import { Bust, Emoji, Face, HostIntro, TimerBar, useMoment } from '/js/ui/components.js';
 import { bustScale, type Mood } from '/js/common/bust.js';
-import { LANG_FLAG, setSize } from '/shared/games/schrabbelen.js';
+import { LANG_FLAG, setSize } from '/shared/games/schrabbeln.js';
 import { flagEmoji } from '/shared/ui-icons.js';
 import { Board, ReviewWords, clock, langLabel, reviewGhosts, type Ghost } from './board.js';
 import type { GamePart } from '/shared/protocol.js';
@@ -11,51 +11,51 @@ import type { HostApi } from '/js/common/api.js';
 import type {
   LogEntry,
   Review,
-  SchrabbelenHostView,
-  SchrabbelenTypes,
-} from '/shared/games/schrabbelen.js';
+  SchrabbelnHostView,
+  SchrabbelnTypes,
+} from '/shared/games/schrabbeln.js';
 
-type Api = HostApi<SchrabbelenTypes>;
-type Ev = GamePart<SchrabbelenTypes, 'hostEvent'>;
-type View = SchrabbelenHostView;
+type Api = HostApi<SchrabbelnTypes>;
+type Ev = GamePart<SchrabbelnTypes, 'hostEvent'>;
+type View = SchrabbelnHostView;
 type V<S extends View['screen']> = Extract<View, { screen: S }>;
 type Props<S extends View['screen']> = ScreenProps<V<S>, Api>;
 
-useCss('/games/schrabbelen/schrabbelen.css');
+useCss('/games/schrabbeln/schrabbeln.css');
 
-/** TV of Schrabbelen: the board, the players, the review of a play, the log. */
+/** TV of Schrabbeln: the board, the players, the review of a play, the log. */
 export function mount(root: HTMLElement, api: Api) {
   return screenRouter<View, Api, Ev>(
     root,
     api,
     { intro: screen(Intro), play: screen(Play) },
-    { cls: 'schrabbelen', keepOut: '.sb-board, .sb-side' },
+    { cls: 'schrabbeln', keepOut: '.sb-board, .sb-side' },
   );
 }
 
 function Intro({ data: d, api }: Props<'intro'>) {
   const { t } = api;
-  const rules = [1, 2, 3, 4].map((n) => t(`schrabbelen.intro.rule${n}`));
+  const rules = [1, 2, 3, 4].map((n) => t(`schrabbeln.intro.rule${n}`));
   if (d.ai.check)
-    rules.push(t(d.ai.overrule ? 'schrabbelen.intro.aiOverrule' : 'schrabbelen.intro.ai'));
+    rules.push(t(d.ai.overrule ? 'schrabbeln.intro.aiOverrule' : 'schrabbeln.intro.ai'));
   return (
     <HostIntro
-      game="schrabbelen"
+      game="schrabbeln"
       endsAt={d.endsAt}
       rules={rules}
       afterRules={
         <div class="sb-intro-info">
           <span class="chip">
             <Emoji e={flagEmoji(LANG_FLAG[d.letters])} size={24} />{' '}
-            {t('schrabbelen.intro.letters', {
+            {t('schrabbeln.intro.letters', {
               lang: langLabel(api, d.letters),
               n: setSize(d.letters),
             })}
           </span>
           <span class="chip">
             {d.rounds
-              ? t('schrabbelen.intro.rounds', { n: d.rounds })
-              : t('schrabbelen.intro.roundsAll')}
+              ? t('schrabbeln.intro.rounds', { n: d.rounds })
+              : t('schrabbeln.intro.roundsAll')}
           </span>
           <div class="sb-order">
             {d.order.map((pid, i) => (
@@ -106,11 +106,11 @@ function Players({ x, api }: { x: V<'play'>; api: Api }) {
         );
       })}
       <div class="sb-meta muted">
-        <span>{t('schrabbelen.bag', { n: x.bag })}</span>
+        <span>{t('schrabbeln.bag', { n: x.bag })}</span>
         <span>
           {x.rounds
-            ? t('schrabbelen.round', { n: x.round, total: x.rounds })
-            : t('schrabbelen.roundOnly', { n: x.round })}
+            ? t('schrabbeln.round', { n: x.round, total: x.rounds })
+            : t('schrabbeln.roundOnly', { n: x.round })}
         </span>
       </div>
     </div>
@@ -122,8 +122,8 @@ function ReviewPanel({ r, api }: { r: Review; api: Api }) {
   const p = api.player(r.pid);
   const title =
     r.stage === 'result'
-      ? t(r.accepted ? 'schrabbelen.stage.accepted' : 'schrabbelen.stage.rejected')
-      : t(`schrabbelen.stage.${r.stage}`);
+      ? t(r.accepted ? 'schrabbeln.stage.accepted' : 'schrabbeln.stage.rejected')
+      : t(`schrabbeln.stage.${r.stage}`);
   return (
     <div class={`panel sb-review ${r.stage}${r.accepted === false ? ' bad' : ''}`}>
       <div class="sb-review-head">
@@ -136,12 +136,12 @@ function ReviewPanel({ r, api }: { r: Review; api: Api }) {
         <>
           <TimerBar endsAt={r.endsAt} onSecond={(s) => s <= 3 && s > 0 && audio.tick(false)} />
           <div class="muted">
-            {t('schrabbelen.review.done', { n: r.done.length, total: r.voters.length })}
+            {t('schrabbeln.review.done', { n: r.done.length, total: r.voters.length })}
           </div>
         </>
       )}
       {r.stage === 'result' && r.accepted === false && (
-        <div class="muted">{t('schrabbelen.review.again', { name: p.name })}</div>
+        <div class="muted">{t('schrabbeln.review.again', { name: p.name })}</div>
       )}
     </div>
   );
@@ -152,10 +152,10 @@ function LogRow({ e, api }: { e: LogEntry; api: Api }) {
   const p = api.player(e.pid);
   const what =
     e.kind === 'play'
-      ? `${e.words.join(', ')}${e.bingo ? ` · ${t('schrabbelen.log.bingo')}` : ''}`
+      ? `${e.words.join(', ')}${e.bingo ? ` · ${t('schrabbeln.log.bingo')}` : ''}`
       : e.kind === 'swap'
-        ? t('schrabbelen.log.swap', { n: e.swapped ?? 0 })
-        : t(`schrabbelen.log.${e.kind}`);
+        ? t('schrabbeln.log.swap', { n: e.swapped ?? 0 })
+        : t(`schrabbeln.log.${e.kind}`);
   return (
     <div class={`sb-log-row ${e.kind}`}>
       <Face p={p} size={20} />
@@ -173,14 +173,14 @@ function Final({ x, api }: { x: V<'play'>; api: Api }) {
   const rows = [...(x.final ?? [])].sort((a, b) => b.score - a.score);
   return (
     <div class="panel sb-final pop-in">
-      <div class="sb-review-head">{t('schrabbelen.final.title')}</div>
+      <div class="sb-review-head">{t('schrabbeln.final.title')}</div>
       {rows.map((r) => (
         <div class="sb-final-row" key={r.pid}>
           <Face p={api.player(r.pid)} size={28} />
           <span class="sb-final-name">{api.player(r.pid).name}</span>
           <span class="muted">
-            {r.bonus ? t('schrabbelen.final.bonus', { n: r.bonus }) : ''}
-            {r.left ? t('schrabbelen.final.left', { n: r.left }) : ''}
+            {r.bonus ? t('schrabbeln.final.bonus', { n: r.bonus }) : ''}
+            {r.left ? t('schrabbeln.final.left', { n: r.left }) : ''}
           </span>
           <b>{r.score}</b>
         </div>
@@ -266,7 +266,7 @@ function Play({ data: x, api }: Props<'play'>) {
         ) : x.review ? (
           <ReviewPanel r={x.review} api={api} />
         ) : (
-          <div class="sb-turnline">{t('schrabbelen.turn', { name: api.player(x.turn).name })}</div>
+          <div class="sb-turnline">{t('schrabbeln.turn', { name: api.player(x.turn).name })}</div>
         )}
         <div class="sb-log">
           {x.log.map((e) => (

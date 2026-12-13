@@ -1,8 +1,8 @@
 import { RoundGame } from '../base.ts';
 import { shuffle } from '../../util.ts';
 import { flagEmoji } from '../../../shared/ui-icons.ts';
-import { SchrabbelenEngine, type CheckResult } from './engine.ts';
-import { schrabbelenBot } from './bot.ts';
+import { SchrabbelnEngine, type CheckResult } from './engine.ts';
+import { schrabbelnBot } from './bot.ts';
 import type { GameDef } from '../../types.ts';
 import {
   idx,
@@ -16,11 +16,11 @@ import {
   type FinalRow,
   type LogEntry,
   type Review,
-  type SchrabbelenMsg,
-  type SchrabbelenSettings,
-  type SchrabbelenTypes,
+  type SchrabbelnMsg,
+  type SchrabbelnSettings,
+  type SchrabbelnTypes,
   type Table,
-} from '../../../shared/games/schrabbelen.ts';
+} from '../../../shared/games/schrabbeln.ts';
 
 const INTRO_MS = 15_000;
 /** the decision on doubted words stays on screen this long */
@@ -86,14 +86,14 @@ export function parseVerdicts(
 }
 
 /**
- * Schrabbelen: a word tile game, one player after the other. There is no dictionary: after every
+ * Schrabbeln: a word tile game, one player after the other. There is no dictionary: after every
  * play the others may doubt words – a majority throws them out and the player tries again on
  * the clock that is left. With an AI the host may let it check doubted words (and the players
  * may overrule it).
  */
-class Schrabbelen extends RoundGame<SchrabbelenTypes, SchrabbelenSettings> {
+class Schrabbeln extends RoundGame<SchrabbelnTypes, SchrabbelnSettings> {
   order: string[];
-  g: SchrabbelenEngine;
+  g: SchrabbelnEngine;
   turnI = 0;
   round = 1;
   rounds: number;
@@ -117,11 +117,11 @@ class Schrabbelen extends RoundGame<SchrabbelenTypes, SchrabbelenSettings> {
   final: FinalRow[] | null = null;
   ai: { check: boolean; overrule: boolean };
 
-  constructor(ctx: Schrabbelen['ctx'], s: SchrabbelenSettings) {
+  constructor(ctx: Schrabbeln['ctx'], s: SchrabbelnSettings) {
     super(ctx, s);
     this.order = shuffle(ctx.participants());
     const code = LETTER_SETS[s.letters] ? s.letters : 'de';
-    this.g = new SchrabbelenEngine(code, this.order);
+    this.g = new SchrabbelnEngine(code, this.order);
     this.rounds = Math.max(0, Math.round(Number(s.rounds) || 0));
     const check = !!s.aiCheck && ctx.canAsk();
     this.ai = { check, overrule: check && !!s.aiOverrule };
@@ -432,7 +432,7 @@ class Schrabbelen extends RoundGame<SchrabbelenTypes, SchrabbelenSettings> {
   ranking() {
     return this.order.map((pid) => {
       const score = this.scores.get(pid) ?? 0;
-      return { id: pid, score, label: this.ctx.t('schrabbelen.label', { n: score }) };
+      return { id: pid, score, label: this.ctx.t('schrabbeln.label', { n: score }) };
     });
   }
 
@@ -477,7 +477,7 @@ class Schrabbelen extends RoundGame<SchrabbelenTypes, SchrabbelenSettings> {
 
   // --------------------------------------------------------------- messages
 
-  onPlayer(pid: string, msg: SchrabbelenMsg) {
+  onPlayer(pid: string, msg: SchrabbelnMsg) {
     if (!msg || typeof msg !== 'object') return;
     const err = (error: string) => this.ctx.playerEvent(pid, { e: 'error', error });
     if (msg.a === 'doubt' || msg.a === 'vote') return this.verdict(pid, msg);
@@ -500,7 +500,7 @@ class Schrabbelen extends RoundGame<SchrabbelenTypes, SchrabbelenSettings> {
     }
   }
 
-  verdict(pid: string, msg: Extract<SchrabbelenMsg, { a: 'doubt' | 'vote' }>) {
+  verdict(pid: string, msg: Extract<SchrabbelnMsg, { a: 'doubt' | 'vote' }>) {
     const r = this.review;
     if (!r || r.stage !== (msg.a === 'doubt' ? 'doubt' : 'vote') || !r.voters.includes(pid)) return;
     if (this.verdicts.has(pid)) return;
@@ -548,16 +548,16 @@ class Schrabbelen extends RoundGame<SchrabbelenTypes, SchrabbelenSettings> {
   }
 }
 
-const schrabbelen: GameDef<SchrabbelenSettings, SchrabbelenTypes> = {
-  id: 'schrabbelen',
-  bot: schrabbelenBot,
+const schrabbeln: GameDef<SchrabbelnSettings, SchrabbelnTypes> = {
+  id: 'schrabbeln',
+  bot: schrabbelnBot,
   order: 135,
   beta: true,
   demo: { rounds: '5', turnTime: 30, reviewTime: 5 },
   moderator: {
     talk: 0.3,
     about:
-      'Schrabbelen: Ein Wortlegespiel mit Buchstabensteinen auf einem Brett, reihum. Es gibt kein Wörterbuch – die Mitspieler stimmen ab, ob ein Wort echt ist; wird es abgelehnt, muss der Spieler es nochmal versuchen.',
+      'Schrabbeln: Ein Wortlegespiel mit Buchstabensteinen auf einem Brett, reihum. Es gibt kein Wörterbuch – die Mitspieler stimmen ab, ob ein Wort echt ist; wird es abgelehnt, muss der Spieler es nochmal versuchen.',
   },
   icon: '🔤',
   minPlayers: 2,
@@ -591,7 +591,7 @@ const schrabbelen: GameDef<SchrabbelenSettings, SchrabbelenTypes> = {
           value: c,
           label: name(c),
           icon: flagEmoji(LANG_FLAG[c]),
-          desc: t('schrabbelen.settings.tiles', { n: setSize(c) }),
+          desc: t('schrabbeln.settings.tiles', { n: setSize(c) }),
         })),
       },
       {
@@ -602,8 +602,8 @@ const schrabbelen: GameDef<SchrabbelenSettings, SchrabbelenTypes> = {
           value: v,
           label:
             v === '0'
-              ? t('schrabbelen.settings.roundsAll')
-              : t('schrabbelen.settings.roundsN', { n: v }),
+              ? t('schrabbeln.settings.roundsAll')
+              : t('schrabbeln.settings.roundsN', { n: v }),
         })),
       },
       { key: 'turnTime', type: 'number', min: 30, max: 300, step: 15, default: 60, unit: 's' },
@@ -618,14 +618,14 @@ const schrabbelen: GameDef<SchrabbelenSettings, SchrabbelenTypes> = {
               key: 'aiInfo',
               type: 'info' as const,
               icon: '🤖',
-              text: t('schrabbelen.settings.noAi'),
+              text: t('schrabbeln.settings.noAi'),
             },
           ]),
     ];
   },
 
   create(ctx, settings) {
-    return new Schrabbelen(ctx, settings);
+    return new Schrabbeln(ctx, settings);
   },
 };
-export default schrabbelen;
+export default schrabbeln;

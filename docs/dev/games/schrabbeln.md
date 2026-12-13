@@ -1,17 +1,17 @@
-# Schrabbelen – design
+# Schrabbeln – design
 
-Game id `schrabbelen` · [Player docs](../../games/schrabbelen.md) · general module contract:
+Game id `schrabbeln` · [Player docs](../../games/schrabbeln.md) · general module contract:
 [Writing a game](../../../server/games/README.md)
 
 ## Files
 
-| File                                                                                |                                                                                                  |
-| ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
-| [`shared/games/schrabbelen.ts`](../../../shared/games/schrabbelen.ts)               | board and premium squares, the letter sets, `analyze()` (placing rules + scoring), the contract  |
-| [`server/games/schrabbelen/engine.ts`](../../../server/games/schrabbelen/engine.ts) | `SchrabbelenEngine`: board, bag, racks – checking, applying and swapping                         |
-| [`server/games/schrabbelen/index.ts`](../../../server/games/schrabbelen/index.ts)   | turns, clocks, the review of words (votes, AI), the end, views                                   |
-| [`server/games/schrabbelen/bot.ts`](../../../server/games/schrabbelen/bot.ts)       | the bot and `findPlays()`; its words in `words/<lang>.txt`                                       |
-| [`client/games/schrabbelen/`](../../../client/games/schrabbelen/)                   | `board.tsx` (board, tiles, review words – TV and phone), `host.tsx`, `player.tsx`, `fixtures.ts` |
+| File                                                                              |                                                                                                  |
+| --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------ |
+| [`shared/games/schrabbeln.ts`](../../../shared/games/schrabbeln.ts)               | board and premium squares, the letter sets, `analyze()` (placing rules + scoring), the contract  |
+| [`server/games/schrabbeln/engine.ts`](../../../server/games/schrabbeln/engine.ts) | `SchrabbelnEngine`: board, bag, racks – checking, applying and swapping                          |
+| [`server/games/schrabbeln/index.ts`](../../../server/games/schrabbeln/index.ts)   | turns, clocks, the review of words (votes, AI), the end, views                                   |
+| [`server/games/schrabbeln/bot.ts`](../../../server/games/schrabbeln/bot.ts)       | the bot and `findPlays()`; its words in `words/<lang>.txt`                                       |
+| [`client/games/schrabbeln/`](../../../client/games/schrabbeln/)                   | `board.tsx` (board, tiles, review words – TV and phone), `host.tsx`, `player.tsx`, `fixtures.ts` |
 
 ## Board and letters
 
@@ -78,6 +78,6 @@ without a list it swaps/passes (and still reviews).
 
 ## Tests
 
-[`test/schrabbelen.test.ts`](../../../test/schrabbelen.test.ts) – board symmetry, set totals,
+[`test/schrabbeln.test.ts`](../../../test/schrabbeln.test.ts) – board symmetry, set totals,
 placing rules and scoring, engine (blanks, swapping), AI answers, the bot, and over the network:
 rejection by majority with the clock carried over, the AI deciding, the players overruling it.
