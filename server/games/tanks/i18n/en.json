@@ -4,13 +4,18 @@
   "label": "{n} points",
   "settings": {
     "rounds": "Rounds",
+    "mode": "Shooting",
     "aimTime": "Time to aim",
     "maxTurns": "Turns per round",
     "wind": "Wind",
-    "weapons": "Special weapons",
-    "crates": "Supply crates (shoot one = extra)",
-    "how": "On the phone: set angle and power (drag along the bar or use the buttons), pick a weapon, drive a bit, FIRE! Together: everybody aims at the same time, then all shots fly at once on the TV. One after another: one tank aims and fires while the others watch.",
-    "mode": "Shooting"
+    "map": "Map",
+    "size": "Map size",
+    "hp": "Armour",
+    "drops": "Supply crates",
+    "bedrock": "Bedrock (otherwise you can fall out of the map)",
+    "weapons": "Starting weapons",
+    "crateWeapons": "In the crates",
+    "how": "On the phone: set angle and power (drag along the bar or use the buttons), pick a weapon, drive a little, FIRE! Air strikes, dome, teleporter and Sun Eye: tap the map to mark the spot. Together: everybody aims at once, then all shots fly at the same time on the TV. One after another: one tank after the other aims and fires while the others watch."
   },
   "wind": {
     "off": "No wind",
@@ -22,6 +27,43 @@
     "together": "Together",
     "turns": "One after another"
   },
+  "map": {
+    "random": "Random (new every round)",
+    "meadow": "Meadow",
+    "desert": "Desert",
+    "snow": "Snow",
+    "night": "Night",
+    "lava": "Lava",
+    "island": "Island",
+    "warzone": "Warzone",
+    "space": "Space",
+    "city": "City"
+  },
+  "mapDesc": {
+    "random": "A different map every round.",
+    "meadow": "Green hills.",
+    "desert": "Sand dunes in the evening sun.",
+    "snow": "Snowy hills.",
+    "night": "Hills under the stars.",
+    "lava": "Black rock over lakes of lava. Touch the lava and you sink – it flows into new craters.",
+    "island": "An island in the sea. Fall into the water and you go under.",
+    "warzone": "Barren land with towers, hangars and bunkers (they act as ground) and wrecks.",
+    "space": "Everybody on their own planet – drive all the way around it. Shots still fall down.",
+    "city": "Everybody starts on a different high-rise."
+  },
+  "size": {
+    "auto": "To fit the players",
+    "s": "Small",
+    "m": "Medium",
+    "l": "Large",
+    "xl": "Huge"
+  },
+  "drops": {
+    "none": "None",
+    "rare": "Rare",
+    "normal": "Normal",
+    "lots": "Lots"
+  },
   "weapon": {
     "shell": "Shell",
     "triple": "Triple",
@@ -30,7 +72,13 @@
     "bomblet": "Bomblet",
     "roller": "Roller",
     "dirt": "Dirt clod",
-    "nuke": "Big Bang",
+    "hook": "Grappling hook",
+    "teleport": "Teleporter",
+    "airstrike": "Air strike",
+    "bunker": "Bunker buster",
+    "dome": "Glass dome",
+    "sunEye": "Sun Eye",
+    "fatman": "Fat Man",
     "repair": "Repair"
   },
   "weaponDesc": {
@@ -40,7 +88,12 @@
     "cluster": "Bursts into five small bombs at the top of its arc.",
     "roller": "Keeps rolling downhill after landing until it hits a slope or a tank.",
     "dirt": "Builds a hill – for cover or to bury someone.",
-    "nuke": "A huge explosion. Once per round."
+    "hook": "Shoots a rope with a hook (wind and power count) and pulls your tank to where it sticks.",
+    "teleport": "Beams your tank to the marked spot – instead of a shot.",
+    "airstrike": "A flying-wing bomber comes in from the left or the right and drops a bunker buster right onto the mark (without wind). It digs in deep: a tall crater.",
+    "dome": "A huge glass dome floats down on parachutes onto the mark (the wind carries it along) and becomes solid ground there – a shield for everything under it.",
+    "sunEye": "A laser from space: three thin beams take aim, then the big beam strikes exactly on the mark – but not through the ground. Usually only from crates.",
+    "fatman": "A heavy four-engine bomber drops a huge bomb onto the mark. Usually only from crates."
   },
   "intro": {
     "rule1": "Every turn everybody aims at the same time on their phone – angle, power, weapon.",
@@ -48,13 +101,14 @@
     "rule3": "Mind the wind! Explosions blow craters – whoever stands on them slides down.",
     "rule4": "Points for damage, kills and the round win. The last tank driving wins the round.",
     "rule5": "Shoot the supply crates: extra weapons or a repair.",
-    "weapons": "Special weapons (once or twice per round):",
+    "weapons": "Special weapons – air strike, dome, teleporter and Sun Eye aim at a spot on the map:",
     "mode": "{rounds} rounds",
     "windOff": "no wind",
     "storm": "storm!",
     "rule1Turns": "One after another: whoever's turn it is aims on their phone – angle, power, weapon. The others watch.",
     "rule2Turns": "FIRE! shoots right away (or when time is up). Then it's the next one's turn.",
-    "turns": "one after another"
+    "turns": "one after another",
+    "map": "Map: {map}"
   },
   "board": {
     "round": "Round {n}/{total}",
@@ -108,7 +162,10 @@
     "end": "The awards are coming up!",
     "stats": "{dmg} damage · {kills} kills",
     "yourTurn": "Your turn!",
-    "waitFor": "{name}'s turn …"
+    "waitFor": "{name}'s turn …",
+    "target": "Target (tap the map)",
+    "fromLeft": "Fly in from the left",
+    "fromRight": "Fly in from the right"
   },
   "stats": {
     "played": "Tank Clash played",

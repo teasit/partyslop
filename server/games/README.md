@@ -280,7 +280,7 @@ leaves the screen.
 **A sky for 2D scenes**: `new Sky2D({ w, h, colors, body: 'sun' | 'moon', stars, clouds })`
 (`/js/common/sky.js`) paints an animated pixel sky – banded gradient, sun or moon, twinkling
 stars, clouds in two layers drifting with `sky.wind`, birds now and then – with `draw(ctx, dt)`
-first thing every frame (see tanks).
+first thing every frame (see tanks). Options passed as `undefined` keep their defaults.
 
 **Zoom on the phone**: `new ZoomView(canvas)` (`/js/common/zoom.js`) wraps a picture so it can be
 pinched, wheeled and dragged, with + − ⟲ buttons; append `zoom.wrap`, and `zoom.dragged` tells a

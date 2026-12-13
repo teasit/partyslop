@@ -8,7 +8,7 @@ import { screen, useEmote, useGameEvent, useOnce, type ScreenProps } from '/js/u
 import { Emoji, Face, HostIntro, TimerBar, useMount } from '/js/ui/components.js';
 import { Battlefield, type Look } from './scene.js';
 import {
-  MAX_HP,
+  rotUp,
   type TankInfo,
   type TanksHostEvent,
   type TanksHostView,
@@ -33,7 +33,13 @@ export const WEAPON_ICON: Record<string, string> = {
   bomblet: '🎆',
   roller: '🎳',
   dirt: '⛰️',
-  nuke: '☢️',
+  hook: '🪝',
+  teleport: '🌀',
+  airstrike: '✈️',
+  bunker: '✈️',
+  dome: '🫧',
+  sunEye: '🔆',
+  fatman: '☢️',
   repair: '🔧',
 };
 
@@ -74,7 +80,10 @@ function Intro({ data: d, api }: Props<'intro'>) {
       </div>,
     );
   if (d.crates) rules.push(t('tanks.intro.rule5'));
-  const info = [t('tanks.intro.mode', { rounds: d.rounds })];
+  const info = [
+    t('tanks.intro.mode', { rounds: d.rounds }),
+    t('tanks.intro.map', { map: t(`tanks.map.${d.map}`) }),
+  ];
   if (turns) info.push(t('tanks.intro.turns'));
   if (d.wind === 'off') info.push(t('tanks.intro.windOff'));
   if (d.wind === 'storm') info.push(t('tanks.intro.storm'));
@@ -224,19 +233,19 @@ function Play({ data: x, api }: Props<'play'>) {
     } else if (e.e === 'hit') {
       const tk = tankAt(e.pid);
       if (tk) {
-        label(tk.x, tk.dy - 50, `-${e.dmg}`, 'dmg');
+        label(tk.dx, tk.dy - 50, `-${e.dmg}`, 'dmg');
         if (e.direct && e.by !== e.pid)
-          label(tk.x, tk.dy - 64, t('tanks.board.direct'), 'direct', 1800);
+          label(tk.dx, tk.dy - 64, t('tanks.board.direct'), 'direct', 1800);
       }
     } else if (e.e === 'die') {
       const tk = tankAt(e.pid);
-      if (tk) label(tk.x, tk.dy - 20, '💀', 'skull', 2200);
+      if (tk) label(tk.dx, tk.dy - 20, e.how === 'sink' ? '🫧' : '💀', 'skull', 2200);
       audio.sad();
     } else if (e.e === 'crate') {
       const tk = tankAt(e.pid);
       if (tk)
         label(
-          tk.x,
+          tk.dx,
           tk.dy - 64,
           <span>
             <Emoji e={WEAPON_ICON[e.gift]} size={22} />
@@ -248,6 +257,10 @@ function Play({ data: x, api }: Props<'play'>) {
       audio.coin();
     } else if (e.e === 'bounce') audio.blip();
     else if (e.e === 'split') audio.pop();
+    else if (e.e === 'plane') audio.whoosh();
+    else if (e.e === 'tele') audio.blip();
+    else if (e.e === 'domeLand') audio.knock();
+    else if (e.e === 'beam') audio.blip();
   };
   const volleyFn = useRef(onVolley);
   volleyFn.current = onVolley;
@@ -265,8 +278,8 @@ function Play({ data: x, api }: Props<'play'>) {
       };
     });
     const f = new Battlefield(stage.current!, {
-      theme: first.theme,
-      surf: first.surf,
+      world: first.world,
+      maxHp: first.maxHp,
       tanks: first.tanks,
       looks,
       crates: first.crates,
@@ -284,7 +297,9 @@ function Play({ data: x, api }: Props<'play'>) {
       for (const s of f.tanks) {
         const el = nameEls.get(s.look.pid);
         if (!el) continue;
-        const [rx, ry] = f.rel(s.x, s.dy + 3);
+        // under the tracks (on a planet: on the tank's own "down")
+        const [ux, uy] = rotUp(s.rot);
+        const [rx, ry] = f.rel(s.dx - ux * 4, s.dy - uy * 4);
         el.style.left = `${rx * 100}%`;
         el.style.top = `${ry * 100}%`;
         el.classList.toggle('dead', !s.alive);
@@ -303,16 +318,16 @@ function Play({ data: x, api }: Props<'play'>) {
     x.teams.find((tm) => tm.members.includes(pid));
 
   // a new view: the field follows (a volley starts, a turn begins, the round is over)
-  const last = useRef({ phase: '', turn: 0, surf: x.surf, active: null as string | null });
+  const last = useRef({ phase: '', turn: 0, cells: x.world.cells, active: null as string | null });
   useLayoutEffect(() => {
     const f = field.current!;
     const { phase: prevPhase, turn: lastTurn, active: lastActive } = last.current;
     // turns mode: whose shot it is (they think about it, their name lights up)
     f.setActive(x.active);
     f.setWind(x.wind);
-    if (x.surf !== last.current.surf) {
-      last.current.surf = x.surf;
-      f.setSurf(x.surf);
+    if (x.world.cells !== last.current.cells) {
+      last.current.cells = x.world.cells;
+      f.setWorld(x.world);
     }
     if (x.phase === 'fire' && x.volley) {
       const fresh = f.volley?.id !== x.volley.id;
@@ -377,7 +392,7 @@ function Play({ data: x, api }: Props<'play'>) {
       const s = tankAt(e.pid);
       if (s) {
         s.ready = true;
-        label(s.x, s.dy - 50, '✔', 'ready', 1000);
+        label(s.dx, s.dy - 50, '✔', 'ready', 1000);
       }
       redraw();
     }
@@ -386,7 +401,7 @@ function Play({ data: x, api }: Props<'play'>) {
   useEmote((pid, emote) => {
     const s = tankAt(pid);
     if (!s) return false;
-    label(s.x, s.dy - 58, emoteImg(emote, 48), 'emote', 2600);
+    label(s.dx, s.dy - 58, emoteImg(emote, 48), 'emote', 2600);
     return true;
   });
 
@@ -464,7 +479,7 @@ function Play({ data: x, api }: Props<'play'>) {
                 <div class="tk-hp">
                   <div
                     class={`tk-hp-fill ${hp > 50 ? 'ok' : hp > 25 ? 'mid' : 'low'}`}
-                    style={{ width: `${(hp / MAX_HP) * 100}%` }}
+                    style={{ width: `${Math.min(100, (hp / x.maxHp) * 100)}%` }}
                   />
                 </div>
               </div>
