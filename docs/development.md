@@ -405,11 +405,15 @@ label **`review-core-ok`**, which passes the check. Only the owner's label count
 removed again), and a new push removes it: the approval was for the code as it was.
 
 How it is built: the workflow runs on `pull_request_target`, so it and `scripts/pr-policy.ts` come
-from `main` – a PR can't change how it is judged. Claude reads the PR's code and diff with
-read-only tools (no editing, no web, no write token) and judges it by `AGENTS.md` as it is on
-`main`; nothing of the PR is run. It uses the same `CLAUDE_CODE_OAUTH_TOKEN` and
-`CLAUDE_TRUSTED_USERS` as the [issue triage](#issue-triage), at most 30 turns per review. Other
-labels don't start a review.
+from `main` – a PR can't change how it is judged. Claude Code starts in a checkout of `main`, so
+it loads `main`'s settings and hooks, never a PR's; the PR's code lies next to it as plain files
+(without `.git`, `.claude/` and `.mcp.json`), and Claude reads it and the diff with Read, Grep and
+Glob only – no shell, no editing, no web, no write token – and judges it by `AGENTS.md` as it is
+on `main`. Nothing of the PR is run. GitHub blocks `pull_request_target` on public repositories
+unless an Actions policy allows it: this repository's policy (_Settings → Actions → Policies_)
+allows it for `core-review.yml` and `dependabot-auto-merge.yml` only. It uses the same
+`CLAUDE_CODE_OAUTH_TOKEN` and `CLAUDE_TRUSTED_USERS` as the [issue triage](#issue-triage), at most
+30 turns per review. Other labels don't start a review.
 
 To see what it would say about any PR, old ones included, without touching the PR: _Actions → Core
 review → Run workflow_ with the PR number (`dry_run` on: the verdict lands in the run's summary
