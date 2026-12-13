@@ -299,19 +299,19 @@ collects every `feat`/`fix` since the last release, with the next version, `CHAN
 
 ### Auto-merge
 
-The `main` ruleset requires three checks: **Tests passed** (every test job of _Tests_), **PR title**
-and **PR image**. Press **Enable auto-merge** on a PR (or `gh pr merge --auto --squash <number>`)
-and GitHub merges it as soon as all three pass; if one fails, the PR stays open. A PR does not have
-to be up to date with `main` before it is merged – otherwise every merge would hold up all other
-auto-merging PRs.
+The `main` ruleset requires four checks: **Tests passed** (every test job of _Tests_), **PR title**,
+**PR image** and **Core review** (see [below](#core-review)). Press **Enable auto-merge** on a PR
+(or `gh pr merge --auto --squash <number>`) and GitHub merges it as soon as all four pass; if one
+fails, the PR stays open. A PR does not have to be up to date with `main` before it is merged –
+otherwise every merge would hold up all other auto-merging PRs.
 
 The release PR works the same way: enable auto-merge on it, and once its checks pass it is merged –
 the _Docker_ workflow then tags `vX.Y.Z`, publishes the GitHub release, runs every test and builds
 `:latest`. If more `feat`/`fix` commits land on `main` in the meantime, release-please updates the
 PR, its checks run again and auto-merge stays on.
 
-The job names of those three checks are what the ruleset lists: renaming one means updating the
-ruleset (_Settings → Rules → Rulesets → main_).
+The job names of the first three checks and the status name **Core review** are what the ruleset
+lists: renaming one means updating the ruleset (_Settings → Rules → Rulesets → main_).
 
 ### Release app
 
@@ -376,6 +376,60 @@ gh secret set CLAUDE_CODE_OAUTH_TOKEN
 ```
 
 Every run counts towards the subscription's usage limits (at most 80 turns per run).
+
+### Core review
+
+Tests show that code does what its tests say – not whether the tests were bent to make a change
+pass, or whether a game rebuilt what the kit already has. So pull requests that change code shared
+by all games are checked against the house rules in [`AGENTS.md`](../AGENTS.md#house-rules) by
+Claude: [`core-review.yml`](../.github/workflows/core-review.yml) sets the commit status
+**Core review**, a required check, so auto-merge waits for it.
+
+| The PR changes …                                                                   | Core review                                       |
+| ---------------------------------------------------------------------------------- | ------------------------------------------------- |
+| only games' own files (`server/games/<id>/`, `client/games/<id>/`, a new test …)   | passes at once                                    |
+| only version and changelog, from release-please                                    | passes at once                                    |
+| only `package*.json` / workflow versions, from Dependabot                          | passes at once ([Dependabot](#dependabot) merges) |
+| shared code or an existing test – a draft                                          | waits until the PR is ready for review            |
+| shared code or an existing test – from the owner, a collaborator or a trusted user | Claude reviews it: passes or **needs owner**      |
+| shared code or an existing test – from anyone else                                 | **needs owner** (Claude isn't asked)              |
+
+Which case applies is decided by [`scripts/pr-policy.ts`](../scripts/pr-policy.ts) (tested in
+`test/pr-policy.test.ts`). The release and Dependabot cases also require that every commit is the
+bot's own, signed one and that no other file changed. A changed or deleted test always counts as
+shared: house rule 6.
+
+**Needs owner**: Claude's findings are in a comment on the PR (one, updated with every review).
+Fix them and push – that reviews again – or, if the change is fine as it is, the owner adds the
+label **`review-core-ok`**, which passes the check. Only the owner's label counts (anyone else's is
+removed again), and a new push removes it: the approval was for the code as it was.
+
+How it is built: the workflow runs on `pull_request_target`, so it and `scripts/pr-policy.ts` come
+from `main` – a PR can't change how it is judged. Claude reads the PR's code and diff with
+read-only tools (no editing, no web, no write token) and judges it by `AGENTS.md` as it is on
+`main`; nothing of the PR is run. It uses the same `CLAUDE_CODE_OAUTH_TOKEN` and
+`CLAUDE_TRUSTED_USERS` as the [issue triage](#issue-triage), at most 30 turns per review. Other
+labels don't start a review.
+
+To see what it would say about any PR, old ones included, without touching the PR: _Actions → Core
+review → Run workflow_ with the PR number (`dry_run` on: the verdict lands in the run's summary
+only), or `gh workflow run core-review.yml -f pr=112`.
+
+### Dependabot
+
+[`.github/dependabot.yml`](../.github/dependabot.yml) looks for updates every Monday: npm packages
+(all patch and minor updates in one grouped PR, each major update on its own) and the GitHub
+Actions. Its PR titles are Conventional Commits: `fix(deps): …` for what ships in the image (a
+patch release), `chore(deps-dev): …` and `ci(deps): …` for the rest.
+
+[`dependabot-auto-merge.yml`](../.github/workflows/dependabot-auto-merge.yml) turns on auto-merge
+for **patch and minor** updates: they merge once the required checks pass (Core review passes
+Dependabot updates by itself). **Major** updates – and minor ones below 1.0, like `@pixi/3d`
+0.1 → 0.2 – get the label **major update** and wait: a maintainer reads the changelog and merges
+by hand. The decision is `dependabotMerge()` in `scripts/pr-policy.ts`. Auto-merge is turned on with
+the [release app](#release-app)'s token, so the merge starts the workflows on `main` like any other.
+The app can't merge changes to `.github/workflows/`, so updates of the GitHub Actions are merged
+by hand – they are major updates anyway (`@v7` → `@v8`).
 
 ## Social preview
 

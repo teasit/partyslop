@@ -40,6 +40,10 @@ reformat unrelated files.
 8. **Docs follow code.** A new or changed kit part gets its row in
    [Writing a game](server/games/README.md); a new game gets its page in `docs/games/`.
 
+A pull request that changes shared code or an existing test is checked against these rules by
+Claude (the required check **Core review**, see
+[docs/development.md](docs/development.md#core-review)). Only the owner can overrule it.
+
 ## Before you open a PR
 
 - Did you search the kit for what you built? Could another game use what you built?
