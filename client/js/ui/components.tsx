@@ -8,12 +8,14 @@ import {
   avatarEl,
   faceEl,
   gameIcon,
+  looksOf,
   pixelEmoji,
   uiIconUrl,
   type AvatarOptions,
   type LiveEl,
   type Look,
 } from '../common/pixel.js';
+import { MoodBust, type Mood } from '../common/bust.js';
 import type { Pose } from '/shared/items.js';
 import { splitIcons, uiIconFor } from '/shared/ui-icons.js';
 import { points, t } from '../common/i18n.js';
@@ -113,6 +115,47 @@ export function Avatar({ p, ...opts }: { p: Look } & AvatarOptions) {
   const key = JSON.stringify(opts);
   const node = useMemo(() => avatarEl(p, opts), [p, key]);
   return <Dom node={node} />;
+}
+
+/**
+ * A player's avatar from the waist up, showing a mood (MoodBust, ../common/bust.ts): `turn`
+ * thinks, `waiting` stands by, `lost` / `timeout` are sad / angry, or any pose. `flash` plays a
+ * mood for a moment, every time `flashKey` changes (a turn number, a timestamp), then `mood` again:
+ *
+ *   <Bust p={p} mood={pid === turn ? 'turn' : 'waiting'} flash={last?.pid === pid ? last.mood : null} flashKey={last?.at} />
+ */
+export function Bust({
+  p,
+  mood = 'waiting',
+  flash = null,
+  flashKey,
+  flashMs,
+  scale = 4,
+  cls = '',
+}: {
+  p: Look;
+  mood?: Mood;
+  flash?: Mood | null;
+  flashKey?: unknown;
+  flashMs?: number;
+  scale?: number;
+  cls?: string;
+}) {
+  const bust = useMemo(() => new MoodBust(p, { mood, scale, cls }), [p.id, scale, cls]);
+  const look = looksOf(p);
+  const seen = useRef(look);
+  useLayoutEffect(() => {
+    if (seen.current !== look) bust.setPlayer(p);
+    seen.current = look;
+  }, [bust, look]);
+  useLayoutEffect(() => {
+    bust.set(mood);
+  }, [bust, mood]);
+  useLayoutEffect(() => {
+    if (flash) bust.flash(flash, flashMs);
+  }, [bust, flash, flashKey]);
+  useEffect(() => () => bust.destroy(), [bust]);
+  return <Dom node={bust.el} />;
 }
 
 /**

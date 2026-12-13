@@ -681,6 +681,51 @@ img.emoji.inline {
   background: var(--panel3);
 }
 
+/* --------------------------------------------- bust (client/js/common/bust.ts) */
+/* the avatar cut off above the hips: only the bottom is clipped, a jump or a sign may go above */
+.bust {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  clip-path: inset(-60% -40% 0 -40%);
+}
+.bust > .bust-avatar {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.bust-mark {
+  position: absolute;
+  z-index: 3;
+}
+.bust-mark-thinking {
+  animation: bust-wonder 1.6s steps(2) infinite;
+}
+.bust-mark-angry {
+  animation: bust-throb 0.5s steps(2) infinite;
+}
+.bust-mark-surprised {
+  animation: pop-in 0.35s steps(5);
+}
+@keyframes bust-wonder {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(calc(var(--s) * -2));
+  }
+}
+@keyframes bust-throb {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.25);
+  }
+}
+
 /* emote reactions: faces hop, avatars play their pose animation */
 .face.reacting {
   animation: pop-in 0.35s steps(5);
