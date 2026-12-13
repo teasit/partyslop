@@ -230,6 +230,8 @@
       "queue": "{running} laden, {queued} warten",
       "preload": "Fehlende laden",
       "preloadHint": "Alle Songs aller Listen im Hintergrund herunterladen (bzw. im Stream-Modus die Videos suchen).",
+      "stop": "Stoppen",
+      "stopHint": "Laufende Downloads abbrechen und die Warteschlange leeren. Die Songs fehlen dann, bis \"Fehlende laden\" oder das nächste Song-Quiz sie holt.",
       "retryFailed": "{n} Fehler erneut versuchen",
       "update": "yt-dlp aktualisieren",
       "updating": "Aktualisiere …",
