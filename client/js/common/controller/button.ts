@@ -4,6 +4,8 @@
  * It fires `press` on pointer down (no click delay – a camera shutter must feel instant), and on
  * Enter/Space through the native button. `held` is true while a finger is on it. A cooldown shows
  * as a ring that fills up again (`cooldown(ms)`); presses during the cooldown fire `denied`.
+ * While held, moving the finger fires `drag` ({ detail: { dx, dy } }, CSS px) – the button doubles
+ * as a small touchpad (aiming with the shutter held).
  *
  * Content: the slotted children (an icon). Styling: `--pp-btn-bg`, `--pp-btn-ring`, `--pp-btn-size`.
  */
@@ -29,6 +31,7 @@ export class PpButton extends HTMLElement {
   #btn: HTMLButtonElement;
   #ring: HTMLDivElement;
   #pointer: number | null = null;
+  #last = { x: 0, y: 0 };
   #coolUntil = 0;
   #coolMs = 1;
   #raf = 0;
@@ -63,6 +66,7 @@ export class PpButton extends HTMLElement {
     this.#btn.setAttribute('aria-label', this.getAttribute('label') || '');
     this.#btn.addEventListener('pointerdown', this.#down);
     this.#btn.addEventListener('pointerup', this.#up);
+    this.#btn.addEventListener('pointermove', this.#move);
     this.#btn.addEventListener('pointercancel', this.#up);
     this.#btn.addEventListener('lostpointercapture', this.#up);
     this.#btn.addEventListener('click', this.#click);
@@ -73,6 +77,7 @@ export class PpButton extends HTMLElement {
     cancelAnimationFrame(this.#raf);
     this.#btn.removeEventListener('pointerdown', this.#down);
     this.#btn.removeEventListener('pointerup', this.#up);
+    this.#btn.removeEventListener('pointermove', this.#move);
     this.#btn.removeEventListener('pointercancel', this.#up);
     this.#btn.removeEventListener('lostpointercapture', this.#up);
     this.#btn.removeEventListener('click', this.#click);
@@ -107,10 +112,20 @@ export class PpButton extends HTMLElement {
     loop();
   }
 
+  #move = (e: PointerEvent) => {
+    if (e.pointerId !== this.#pointer) return;
+    const dx = e.clientX - this.#last.x;
+    const dy = e.clientY - this.#last.y;
+    this.#last = { x: e.clientX, y: e.clientY };
+    if (dx || dy)
+      this.dispatchEvent(new CustomEvent('drag', { detail: { dx, dy }, bubbles: true }));
+  };
+
   #down = (e: PointerEvent) => {
     e.preventDefault();
     if (this.#pointer !== null) return;
     this.#pointer = e.pointerId;
+    this.#last = { x: e.clientX, y: e.clientY };
     try {
       this.#btn.setPointerCapture(e.pointerId);
     } catch {

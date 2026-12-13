@@ -20,7 +20,10 @@
       "look": "Hier wischen zum Umsehen",
       "start": "Start",
       "startHint": "Halte das Handy so, wie du spielen willst – mit Start ist das geradeaus.",
-      "recal": "Du schaust schon länger steil nach oben oder unten – tipp auf ⟲, um die Kamera neu auszurichten."
+      "recal": "Du schaust schon länger steil nach oben oder unten – tipp auf ⟲, um die Kamera neu auszurichten.",
+      "aim": "Kamera hoch / runter",
+      "aimTilt": "Handy kippen",
+      "aimTouch": "Auf dem Auslöser wischen"
     },
     "landscape": {
       "title": "Handy quer halten!",

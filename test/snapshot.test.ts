@@ -46,6 +46,7 @@ import {
 import snapshotGame from '../server/games/snapshot/index.ts';
 import { fly, launch } from '../server/games/snapshot/grenade.ts';
 import { createBotBrain, type BotMsg } from '../server/botbrain.ts';
+import { botRoute, findPath, RouteWalker, walkGrid } from '../server/games/snapshot/route.ts';
 import { startServer, setupTable, sleep, type Msg, type TestServer } from './helpers.ts';
 
 // ------------------------------------------------------------------ controller
@@ -355,7 +356,7 @@ test('snapshot: on the slopes the camera must be tilted to get the shot', () => 
   assert.equal(Math.sign(s.vy), Math.sign(vert));
 });
 
-test('snapshot bots: they walk, and shoot when somebody is in the middle of the viewfinder', async () => {
+test('snapshot bots: they run the loop, and snap somebody new ahead of them (not behind)', async () => {
   const sent: BotMsg[] = [];
   const brain = createBotBrain({ send: (m) => sent.push(m), speed: 0.1 });
   const view = (data: Msg) =>
@@ -370,39 +371,63 @@ test('snapshot bots: they walk, and shoot when somebody is in the middle of the 
     cooldown: 5,
     album: [],
     others: ['X'],
-    item: 'banana',
+    item: null,
     status: null,
     statusUntil: 0,
     pickups: [],
     hazards: [],
   };
-  brain.onMessage(
-    view({ screen: 'play', key: 'play', endsAt: Date.now() + 60_000, ...base, done: false }),
-  );
-  await sleep(120);
-  assert.ok(
-    sent.some((m) => m.a === 'pad'),
-    'walks',
-  );
-  for (let i = 0; i < 20 && !sent.some((m) => m.a === 'shoot'); i++) {
-    // X stands right in front of the bot (the bot works out its viewfinder from the positions)
+  // where the bot will walk from (52, 31): towards the closest waypoint of its loop
+  const m = buildMap(5);
+  const route = botRoute(m);
+  const ahead = new RouteWalker(m, route, 52, 31).heading(52, 31, 0);
+  const at = (deg: number, d: number): [number, number] => [
+    52 + Math.cos((deg * Math.PI) / 180) * d,
+    31 + Math.sin((deg * Math.PI) / 180) * d,
+  ];
+  const tick = (x: [number, number]) =>
     brain.onMessage({
       t: 'gameEvent',
       game: 'snapshot',
       data: {
         e: 'tick',
         s: [
-          [52, 31, 0, 0, 0, 1, 10, 0, 0, 0],
-          [60, 31, 180, 0, 0, 1, 10, 0, 0, 0],
+          [52, 31, 0, 0, 0, 1, 0, 0, 0, 0],
+          [x[0], x[1], 0, 0, 0, 1, 0, 0, 0, 0],
         ],
         g: [],
       },
     } as Msg);
+  brain.onMessage(
+    view({ screen: 'play', key: 'play', endsAt: Date.now() + 60_000, ...base, done: false }),
+  );
+  // X right behind: ignored, the bot keeps walking
+  for (let i = 0; i < 10; i++) {
+    tick(at(ahead + 180, 6));
+    await sleep(30);
+  }
+  const pads = sent.filter((x) => x.a === 'pad');
+  assert.ok(pads.length && pads.every((x) => x.y === -1 && x.b === 0), 'walks on, no camera');
+  assert.ok(
+    pads.every((x) => Math.abs(wrapDeg((x.h as number) - ahead)) < 30),
+    'along its loop',
+  );
+  assert.ok(!sent.some((x) => x.a === 'shoot'), 'nobody ahead – no photo');
+  // X ahead and a bit to the side (inside the 135°): stops, holds the camera on X, snaps
+  const side = at(ahead + 45, 7);
+  for (let i = 0; i < 40 && !sent.some((x) => x.a === 'shoot'); i++) {
+    tick(side);
     await sleep(30);
   }
   assert.ok(
-    sent.some((m) => m.a === 'shoot'),
+    sent.some((x) => x.a === 'shoot'),
     'takes the photo',
+  );
+  const aimed = sent.filter((x) => x.a === 'pad' && x.b === 1);
+  assert.ok(aimed.length && aimed.every((x) => x.y === 0), 'stands still with the camera up');
+  assert.ok(
+    aimed.every((x) => Math.abs(wrapDeg((x.h as number) - (ahead + 45))) < 9),
+    'turned towards X (roughly)',
   );
   brain.onMessage(
     view({
@@ -717,6 +742,48 @@ test('snapshot rules: grenades fly, bounce off walls, roofs and the ground, knoc
     );
     assert.ok(log.hostEvents.some((e) => e.e === 'respawn' && e.pid === pid));
     assert.ok(log.playerEvents.some(([p, e]) => p === pid && e.e === 'respawn'));
+  }
+});
+
+test('snapshot: players walk through the trees; the loop of the bots is walkable on every map', () => {
+  const m = buildMap(7);
+  const tree = m.circles.find((c) => c.kind === 'tree' && c.x > 5 && c.y > 5)!;
+  const p = { x: tree.x, y: tree.y };
+  collide(m, p);
+  assert.deepEqual(p, { x: tree.x, y: tree.y }, 'standing in a trunk is fine');
+  // a rock still stops you
+  const rock = m.circles.find((c) => c.kind === 'rock');
+  if (rock) {
+    const q = { x: rock.x, y: rock.y + 0.1 };
+    collide(m, q);
+    assert.ok(Math.hypot(q.x - rock.x, q.y - rock.y) >= rock.r);
+  }
+  // the walk grid: the manor is blocked, the lawn in front of it not
+  const g = walkGrid(m);
+  assert.equal(g[40 * 120 + 60], 0);
+  assert.equal(g[66 * 120 + 60], 1);
+  assert.ok(findPath(m, 5, 74, 60, 67), 'out of the corner to the south lawn');
+  // from every spawn, both ways round: two laps in 90 s, hardly a waypoint given up
+  for (let seed = 1; seed <= 24; seed++) {
+    const map = buildMap(seed);
+    const route = botRoute(map);
+    for (const dir of [1, -1] as const) {
+      const [sx, sy] = map.spawns[seed % map.spawns.length];
+      const me = { x: sx, y: sy, yaw: 0, pitch: 0, moving: false };
+      const w = new RouteWalker(map, route, sx, sy, dir);
+      let passed = 0,
+        last = w.i;
+      for (let t = 0; t < 90; t += 0.05) {
+        const h = w.heading(me.x, me.y, t);
+        if (w.i !== last) {
+          passed++;
+          last = w.i;
+        }
+        step(map, me, { x: 0, y: -1, p: 0, h }, 0.05);
+      }
+      assert.ok(passed >= route.length * 2, `seed ${seed} dir ${dir}: ${passed} waypoints`);
+      assert.ok(w.skipped <= 3, `seed ${seed} dir ${dir}: gave up ${w.skipped}`);
+    }
   }
 });
 

@@ -251,13 +251,26 @@ function Pad({ data: x, api }: Props<'play'>) {
   useEffect(() => {
     ctl.current?.setInvert({ x: prefs.invertX, y: prefs.invertY });
   }, [prefs.invertX, prefs.invertY]);
+  // aiming by touch: the held shutter is a touchpad, the tilt of the phone is not used
+  const touchAim = useRef(prefs.aim === 'touch');
+  touchAim.current = prefs.aim === 'touch';
+  useEffect(() => {
+    ctl.current?.setTiltInput(prefs.aim !== 'touch');
+  }, [prefs.aim]);
+  useListener(shutter, 'drag', (e) => {
+    if (!touchAim.current || !aiming.current) return;
+    const { dx, dy } = (e as CustomEvent<{ dx: number; dy: number }>).detail;
+    ctl.current?.addLook(dx, dy);
+  });
 
   // the start screen: nothing moves until Start – that tap calibrates the tilt (and asks for the
   // sensors on iPhones); ⟲ on the gauge calibrates again during the round
   const [started, setStarted] = useState(() => !padStartShown());
+  // aiming by touch there is nothing to calibrate: no start screen
+  const gated = !started && prefs.aim !== 'touch';
   useLayoutEffect(() => {
-    ctl.current?.lock(!started);
-  }, [started]);
+    ctl.current?.lock(gated);
+  }, [gated]);
   const start = () => {
     void tilt.enable();
     tilt.calibrate();
@@ -284,8 +297,10 @@ function Pad({ data: x, api }: Props<'play'>) {
         look: p,
       };
     });
-    // a vertical drag tilts the camera (whole steps: the slider without sensors only knows those)
+    // a vertical drag tilts the camera (whole steps: the slider without sensors only knows those);
+    // aiming by touch, it moves the camera off the slope instead
     let tiltAcc = 0;
+    let pitchAcc = 0;
     const s = new PhoneStage(view.current!, {
       map: buildMap(x.seed),
       me: x.me,
@@ -296,6 +311,10 @@ function Pad({ data: x, api }: Props<'play'>) {
       look: () => {
         const d = ctl.current?.takeLook();
         if (!d) return 0;
+        if (touchAim.current) {
+          pitchAcc -= d.dy * LOOK_TILT_PER_PX;
+          return d.dx * LOOK_DEG_PER_PX;
+        }
         tiltAcc -= d.dy * LOOK_TILT_PER_PX;
         if (Math.abs(tiltAcc) >= 1) {
           const step = Math.trunc(tiltAcc);
@@ -305,6 +324,13 @@ function Pad({ data: x, api }: Props<'play'>) {
         return d.dx * LOOK_DEG_PER_PX;
       },
       heading: (yaw) => ctl.current?.set({ h: yaw }),
+      touchPitch: () => {
+        if (!touchAim.current) return null;
+        const d = pitchAcc;
+        pitchAcc = 0;
+        return d;
+      },
+      pitch: (p) => ctl.current?.set({ p }),
     });
     stage.current = s;
     s.setPickups(cur.current.pickups);
@@ -416,7 +442,11 @@ function Pad({ data: x, api }: Props<'play'>) {
 
   const stun = x.status != null && x.status !== 'down' && STUNNED.includes(x.status);
   return (
-    <div class={padClass(prefs, 'sn-pad')} data-status={x.status || ''} ref={pad}>
+    <div
+      class={padClass(prefs, prefs.aim === 'touch' ? 'sn-pad aim-touch' : 'sn-pad')}
+      data-status={x.status || ''}
+      ref={pad}
+    >
       <div class="sn-3d" ref={view} />
       {/* first person: the photo frame (16:9), dark outside */}
       <div class="sn-fp hidden" ref={fp}>
@@ -481,12 +511,10 @@ function Pad({ data: x, api }: Props<'play'>) {
         set={setPrefs}
         open={open}
         close={() => setOpen(false)}
-        options={{ size: true, hand: true, invert: true }}
+        options={{ size: true, hand: true, invert: true, aim: true }}
       />
       <PadKeys text={t('snapshot.player.keys')} />
-      {!started && !x.done && (
-        <PadStart api={api} hint={t('common.pad.startHint')} onStart={start} />
-      )}
+      {gated && !x.done && <PadStart api={api} hint={t('common.pad.startHint')} onStart={start} />}
     </div>
   );
 }

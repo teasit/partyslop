@@ -143,6 +143,8 @@ export interface PadPrefs {
   invertX: boolean;
   /** forward ↔ backward */
   invertY: boolean;
+  /** how the camera is pointed up/down: tilting the phone (default) or dragging on the shutter */
+  aim: 'tilt' | 'touch';
 }
 
 export const DEFAULT_PAD_PREFS: PadPrefs = {
@@ -150,6 +152,7 @@ export const DEFAULT_PAD_PREFS: PadPrefs = {
   lefty: false,
   invertX: false,
   invertY: false,
+  aim: 'tilt',
 };
 
 export function loadPadPrefs(key: string): PadPrefs {
@@ -160,6 +163,7 @@ export function loadPadPrefs(key: string): PadPrefs {
       lefty: !!p.lefty,
       invertX: !!p.invertX,
       invertY: !!p.invertY,
+      aim: p.aim === 'touch' ? 'touch' : 'tilt',
     };
   } catch {
     return { ...DEFAULT_PAD_PREFS };
@@ -200,11 +204,13 @@ export interface PadOptions {
   hand?: boolean;
   /** invert left/right and forward/backward (3D games) */
   invert?: boolean;
+  /** the camera: tilt the phone or drag on the shutter (3D games with a tilt) */
+  aim?: boolean;
 }
 
 /**
  * The ⚙ panel of a game pad: size S / M / L, the hand for the stick and (3D games) the inverted
- * axes. Changes apply at once; "Done" closes it. Styled by shared-player.css (`--pp-accent`,
+ * axes and how the camera is aimed (tilting the phone, or dragging on the held shutter). Changes apply at once; "Done" closes it. Styled by shared-player.css (`--pp-accent`,
  * `--pp-panel` per game).
  */
 export function PadSettings({
@@ -272,6 +278,15 @@ export function PadSettings({
       )}
       {options.invert && flip('invertX', t('common.pad.invertX'))}
       {options.invert && flip('invertY', t('common.pad.invertY'))}
+      {options.aim && (
+        <>
+          <div class="pp-set-label">{t('common.pad.aim')}</div>
+          <div class="pp-set-row">
+            {opt(prefs.aim === 'tilt', t('common.pad.aimTilt'), { ...prefs, aim: 'tilt' })}
+            {opt(prefs.aim === 'touch', t('common.pad.aimTouch'), { ...prefs, aim: 'touch' })}
+          </div>
+        </>
+      )}
       <button class="pp-opt pp-set-close" onClick={close}>
         {t('common.pad.done')}
       </button>

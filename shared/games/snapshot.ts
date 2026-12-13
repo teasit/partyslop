@@ -529,6 +529,8 @@ export type Target = Mover & { pid: string; scale?: number };
 export function collide(map: SnapMap, p: { x: number; y: number }) {
   for (let it = 0; it < 3; it++) {
     for (const c of near(map, p.x, p.y, 6)) {
+      // players walk through the firs (only their trunks would stop them – annoying in a chase)
+      if (c.kind === 'tree') continue;
       const R = c.r + PLAYER_R;
       const dx = p.x - c.x;
       const dy = p.y - c.y;
@@ -931,26 +933,6 @@ export type SnapHostEvent =
   | { e: 'respawn'; pid: string; x: number; y: number }
   | { e: 'trip'; pid: string; kind: 'banana' | 'claymore'; x: number; y: number }
   | { e: 'throw'; pid: string };
-
-/** Viewfinder row (bots): [pid, hx, vy, metres, front 0/1] (only players with a clear line). */
-export type ViewRow = [string, number, number, number, number];
-
-/** Who the camera of `m` could get (near the frame, nothing in between) – the bots aim with it. */
-export function viewRows(map: SnapMap, m: Mover, others: Target[]): ViewRow[] {
-  const out: ViewRow[] = [];
-  for (const t of others) {
-    const s = sight(map, m, t, 1.6);
-    if (!s || !s.clear || Math.abs(s.vy) > 3) continue;
-    out.push([
-      t.pid,
-      Math.round(s.hx * 100) / 100,
-      Math.round(s.vy * 100) / 100,
-      Math.round(s.dist),
-      s.front ? 1 : 0,
-    ]);
-  }
-  return out;
-}
 
 export type SnapPlayerEvent =
   /** where everybody is, 20 times per second */
