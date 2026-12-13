@@ -7,10 +7,20 @@
  * point of another body crashes; the dead snake turns into a trail of food along its body. Its own
  * body is harmless – unless `passthrough` is off: then a head that touches its own body past the
  * neck crashes too.
+ *
+ * The pit is round or a rectangle. With `walls: 'wrap'` its edge isn't deadly: a head that goes
+ * out comes back in at the opposite side, and the body path gets a jump there (a segment longer
+ * than JUMP – it counts no length). The boost lasts `boost` seconds and recharges as fast as it was
+ * used; emptied, it is gone until it is full again.
  */
 import {
-  arenaRadius,
+  clampIn,
   foodTarget,
+  makeArena,
+  randomIn,
+  segLen,
+  wallGap,
+  wrapPoint,
   lengthOf,
   rng,
   turnOf,
@@ -31,12 +41,15 @@ import {
   SPAWN_SAFE_MS,
   SPEED,
   START_MASS,
+  type Arena,
+  type ArenaShape,
   type FoodAmount,
   type FoodRow,
   type OutHow,
   type PhoneTick,
   type SnakeRow,
   type SnakeTick,
+  type Walls,
 } from '../../../shared/games/snake.ts';
 
 /** grid cell for the food lookup */
@@ -68,6 +81,12 @@ export interface Snake {
   /** where the stick points (the snake turns towards it) */
   want: number;
   boost: boolean;
+  /** boosting in the last step */
+  boosting: boolean;
+  /** boost seconds left (with a limit) */
+  fuel: number;
+  /** emptied: no boost until the fuel is full again */
+  cool: boolean;
   mass: number;
   peak: number;
   kills: number;
@@ -104,10 +123,16 @@ export interface WorldOpts {
   seed: number;
   /** heads slide over their own body (default); false: that is a crash too */
   passthrough?: boolean;
+  /** round (default) or a rectangle */
+  shape?: ArenaShape;
+  /** the edge: a crash (default) or out on one side, in on the other */
+  walls?: Walls;
+  /** seconds of boost before it has to recharge (0, the default: no limit) */
+  boost?: number;
 }
 
 export class World {
-  r: number;
+  arena: Arena;
   snakes: Snake[] = [];
   byPid = new Map<string, Snake>();
   food = new Map<number, Food>();
@@ -120,11 +145,22 @@ export class World {
   added: FoodRow[] = [];
   removed: number[] = [];
   passthrough: boolean;
+  boostMax: number;
 
-  constructor({ pids, size, food, seed, passthrough = true }: WorldOpts) {
+  constructor({
+    pids,
+    size,
+    food,
+    seed,
+    passthrough = true,
+    shape = 'round',
+    walls = 'death',
+    boost = 0,
+  }: WorldOpts) {
     const n = size ?? pids.length;
     this.passthrough = passthrough;
-    this.r = arenaRadius(n);
+    this.boostMax = boost;
+    this.arena = makeArena(shape, n, walls === 'wrap');
     this.target = foodTarget(food, n);
     this.rnd = rng(seed);
     for (let i = 0; i < this.target; i++) this.spawnFood();
@@ -151,6 +187,9 @@ export class World {
       angle: 0,
       want: 0,
       boost: false,
+      boosting: false,
+      fuel: 0,
+      cool: false,
       mass: 0,
       peak: 0,
       kills: 0,
@@ -172,10 +211,7 @@ export class World {
     let best: [number, number] = [0, 0];
     let bestD = -1;
     for (let k = 0; k < 24; k++) {
-      const a = this.rnd() * Math.PI * 2;
-      const d = Math.sqrt(this.rnd()) * this.r * 0.72;
-      const x = Math.cos(a) * d,
-        y = Math.sin(a) * d;
+      const [x, y] = randomIn(this.arena, this.rnd, 0.72);
       let near = Infinity;
       for (const o of this.snakes) {
         if (o === s || !o.alive) continue;
@@ -198,7 +234,9 @@ export class World {
     s.mass = START_MASS;
     s.peak = Math.max(s.peak, s.mass);
     s.angle = s.want = angle;
-    s.boost = false;
+    s.boost = s.boosting = false;
+    s.fuel = this.boostMax;
+    s.cool = false;
     s.safeUntil = now + SPAWN_SAFE_MS;
     s.by = null;
     // a short straight body behind the head
@@ -237,7 +275,7 @@ export class World {
     const mass = s.mass;
     this.corpse(s);
     s.alive = false;
-    s.boost = false;
+    s.boost = s.boosting = false;
     s.pts = [];
     s.mass = 0;
     s.backAt = Infinity; // set by the caller's now in step()
@@ -276,12 +314,7 @@ export class World {
 
   addFood(x: number, y: number, v: number, c: number, natural: boolean): Food | null {
     // keep it inside the wall
-    const d = Math.hypot(x, y);
-    const max = this.r - 8;
-    if (d > max) {
-      x = (x / d) * max;
-      y = (y / d) * max;
-    }
+    [x, y] = clampIn(this.arena, x, y, 8);
     const f: Food = { id: this.nextFood++, x, y, v, c, natural };
     this.food.set(f.id, f);
     const cell = this.cellOf(x, y);
@@ -301,17 +334,11 @@ export class World {
   }
 
   spawnFood() {
-    const a = this.rnd() * Math.PI * 2;
-    const d = Math.sqrt(this.rnd()) * (this.r - 14);
+    const a = this.arena;
+    const [x, y] = randomIn(a, this.rnd, 1 - 14 / Math.min(a.w, a.h));
     const roll = this.rnd();
     const v = roll < 0.7 ? 1 : roll < 0.93 ? 2 : 4;
-    this.addFood(
-      Math.cos(a) * d,
-      Math.sin(a) * d,
-      v,
-      Math.floor(this.rnd() * FOOD_COLORS.length),
-      true,
-    );
+    this.addFood(x, y, v, Math.floor(this.rnd() * FOOD_COLORS.length), true);
   }
 
   /** The food within `rad` of (x, y). */
@@ -352,10 +379,13 @@ export class World {
       const turn = turnOf(w) * dt;
       const d = wrapAngle(s.want - s.angle);
       s.angle = wrapAngle(s.angle + Math.max(-turn, Math.min(turn, d)));
-      const boosting = s.boost && s.mass >= BOOST_MIN;
+      const boosting = s.boost && s.mass >= BOOST_MIN && (!this.boostMax || !s.cool);
+      s.boosting = boosting;
+      if (this.boostMax) this.fuel(s, boosting, dt);
       const v = boosting ? BOOST_SPEED : SPEED;
-      const x = s.pts[0] + Math.cos(s.angle) * v * dt;
-      const y = s.pts[1] + Math.sin(s.angle) * v * dt;
+      let x = s.pts[0] + Math.cos(s.angle) * v * dt;
+      let y = s.pts[1] + Math.sin(s.angle) * v * dt;
+      if (this.arena.wrap) [x, y] = wrapPoint(this.arena, x, y) ?? [x, y];
       s.pts.unshift(x, y);
       if (boosting) {
         s.mass = Math.max(BOOST_MIN - 1, s.mass - BOOST_COST * dt);
@@ -386,7 +416,7 @@ export class World {
       const hx = s.pts[0],
         hy = s.pts[1];
       const hr = widthOf(s.mass) / 2;
-      if (Math.hypot(hx, hy) + hr > this.r) {
+      if (!this.arena.wrap && wallGap(this.arena, hx, hy) < hr) {
         dead.set(s, { by: null, how: 'wall' });
         continue;
       }
@@ -422,6 +452,17 @@ export class World {
     return ev;
   }
 
+  /** The boost uses up its seconds and recharges as fast; emptied, it waits until it is full. */
+  fuel(s: Snake, boosting: boolean, dt: number) {
+    if (boosting) {
+      s.fuel = Math.max(0, s.fuel - dt);
+      if (s.fuel <= 0) s.cool = true;
+    } else {
+      s.fuel = Math.min(this.boostMax, s.fuel + dt);
+      if (s.fuel >= this.boostMax) s.cool = false;
+    }
+  }
+
   /** The head touches its own body past the neck (only counts with `passthrough` off). */
   bitesItself(s: Snake): boolean {
     const pts = s.pts;
@@ -442,7 +483,7 @@ export class World {
   row(s: Snake, now: number): SnakeRow {
     let f = 0;
     if (s.alive) f |= F_ALIVE;
-    if (s.alive && s.boost && s.mass >= BOOST_MIN) f |= F_BOOST;
+    if (s.alive && s.boosting) f |= F_BOOST;
     if (s.alive && now < s.safeUntil) f |= F_SAFE;
     if (s.asleep) f |= F_ASLEEP;
     const x = s.pts[0] ?? 0,
@@ -500,7 +541,9 @@ export class World {
       rank,
       near: [],
       food: [],
-      r: this.r,
+      arena: this.arena,
+      fuel: this.boostMax ? Math.round(((s?.fuel ?? 0) * 100) / this.boostMax) / 100 : null,
+      cool: !!s?.cool,
     };
     if (!s || !s.alive) return t;
     const hx = s.pts[0],
@@ -541,7 +584,7 @@ export function trim(pts: number[], len: number) {
   for (let i = 2; i < pts.length; i += 2) {
     const dx = pts[i] - pts[i - 2],
       dy = pts[i + 1] - pts[i - 1];
-    const seg = Math.hypot(dx, dy);
+    const seg = segLen(dx, dy);
     if (acc + seg >= len) {
       const k = seg > 0 ? (len - acc) / seg : 0;
       pts[i] = pts[i - 2] + dx * k;
@@ -557,7 +600,7 @@ export function trim(pts: number[], len: number) {
 export function along(pts: number[], len: number): number {
   let acc = 0;
   for (let i = 2; i < pts.length; i += 2) {
-    acc += Math.hypot(pts[i] - pts[i - 2], pts[i + 1] - pts[i - 1]);
+    acc += segLen(pts[i] - pts[i - 2], pts[i + 1] - pts[i - 1]);
     if (acc > len) return i;
   }
   return pts.length;

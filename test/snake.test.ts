@@ -5,6 +5,10 @@ import assert from 'node:assert/strict';
 import {
   arenaRadius,
   lengthOf,
+  makeArena,
+  wallGap,
+  wrapPoint,
+  JUMP,
   BOOST_MIN,
   F_ALIVE,
   F_BOOST,
@@ -33,8 +37,12 @@ import {
 const DT = TICK_MS / 1000;
 
 /** A world without food, the snakes placed by hand (head at x/y, heading `angle`). */
-function world(at: [number, number, number][], mass = START_MASS) {
-  const w = new World({ pids: at.map((_, i) => `p${i}`), food: 'few', seed: 1 });
+function world(
+  at: [number, number, number][],
+  mass = START_MASS,
+  opts: Partial<ConstructorParameters<typeof World>[0]> = {},
+) {
+  const w = new World({ pids: at.map((_, i) => `p${i}`), food: 'few', seed: 1, ...opts });
   for (const f of [...w.food.values()]) w.removeFood(f);
   w.target = 0;
   w.added = [];
@@ -95,9 +103,9 @@ test('snake: the arena grows with the players, everybody spawns inside, apart', 
   for (const s of w.snakes) {
     assert.ok(s.alive);
     assert.equal(s.mass, START_MASS);
-    assert.ok(Math.hypot(s.pts[0], s.pts[1]) < w.r * 0.75);
+    assert.ok(Math.hypot(s.pts[0], s.pts[1]) < w.arena.w * 0.75);
   }
-  for (const f of w.food.values()) assert.ok(Math.hypot(f.x, f.y) < w.r);
+  for (const f of w.food.values()) assert.ok(Math.hypot(f.x, f.y) < w.arena.w);
 });
 
 test('snake: trim cuts a path to its length', () => {
@@ -262,6 +270,78 @@ test('snake: boost – faster, costs mass, drops food, not below BOOST_MIN', () 
   assert.equal(v.snakes[0].mass, BOOST_MIN - 2);
 });
 
+test('snake: a rectangular pit – everything inside, the wall is deadly at its edges', () => {
+  const a = makeArena('rect', 8);
+  assert.ok(a.w > a.h, 'wider than high');
+  const r = arenaRadius(8);
+  assert.ok(Math.abs((4 * a.w * a.h) / (Math.PI * r * r) - 1) < 0.02, 'as roomy as the round one');
+  const w = new World({ pids: ['a', 'b', 'c'], food: 'lots', seed: 5, shape: 'rect' });
+  for (const s of w.snakes) assert.ok(wallGap(w.arena, s.pts[0], s.pts[1]) > 0);
+  for (const f of w.food.values()) assert.ok(wallGap(w.arena, f.x, f.y) > 0);
+  // a corner the round pit doesn't have: inside here
+  assert.ok(wallGap(a, a.w * 0.9, a.h * 0.9) > 0 && Math.hypot(a.w * 0.9, a.h * 0.9) > r);
+  // straight into the right wall
+  const v = world([[0, 0, 0]], START_MASS, { shape: 'rect' });
+  const { ev } = run(v, 0, (v.arena.w / 120) * 1000 + 500);
+  assert.ok(ev.some((e) => e.e === 'out' && e.how === 'wall'));
+});
+
+test('snake: open edge – out at one side, in at the other, the body keeps its length', () => {
+  for (const shape of ['round', 'rect'] as const) {
+    const w = world([[0, 0, 0]], 40, { shape, walls: 'wrap' });
+    const s = w.snakes[0];
+    const { ev } = run(w, 0, (w.arena.w / 120) * 1000 + 800);
+    assert.ok(!ev.some((e) => e.e === 'out'), `${shape}: no crash`);
+    assert.ok(s.alive);
+    assert.ok(s.pts[0] < 0, `${shape}: came in on the left (${s.pts[0]})`);
+    assert.ok(wallGap(w.arena, s.pts[0], s.pts[1]) >= 0, `${shape}: inside`);
+    assert.ok(pathLen(s.pts) > lengthOf(s.mass) + JUMP, `${shape}: the body jumps`);
+  }
+  // the jump counts no length
+  const w = world([[0, 0, 0]], 40, { walls: 'wrap' });
+  run(w, 0, (w.arena.w / 120) * 1000 + 200);
+  const s = w.snakes[0];
+  let len = 0;
+  for (let i = 2; i < s.pts.length; i += 2) {
+    const d = Math.hypot(s.pts[i] - s.pts[i - 2], s.pts[i + 1] - s.pts[i - 1]);
+    if (d <= JUMP) len += d;
+  }
+  assert.ok(Math.abs(len - lengthOf(s.mass)) < 1, `length without the jump (${len})`);
+  // round: through the middle, the same way
+  const p = wrapPoint(makeArena('round', 4), 500, 0)!;
+  assert.ok(p[0] < 0 && Math.abs(p[1]) < 1e-9);
+  assert.equal(wrapPoint(makeArena('round', 4), 10, 0), null);
+  assert.deepEqual(wrapPoint({ shape: 'rect', w: 100, h: 50, wrap: true }, 103, -52), [-97, 48]);
+});
+
+test('snake: limited boost – lasts its seconds, recharges what was used, emptied it waits', () => {
+  const w = world([[-300, 0, 0]], 200, { boost: 3, walls: 'wrap' });
+  const s = w.snakes[0];
+  w.pad('p0', 1, 0, true);
+  let { now } = run(w, 0, 1000);
+  assert.ok(s.boosting && Math.abs(s.fuel - 2) < 0.06, `one second used (${s.fuel})`);
+  // let go for half a second: half a second back, not all three
+  w.pad('p0', 1, 0, false);
+  ({ now } = run(w, now, 500));
+  assert.ok(Math.abs(s.fuel - 2.5) < 0.06, `recharged what was let go (${s.fuel})`);
+  assert.equal(w.phoneTick('p0', 1).fuel, 0.83);
+  // hold until it is empty: no boost, even held, until it is full again
+  w.pad('p0', 1, 0, true);
+  ({ now } = run(w, now, 2600));
+  assert.ok(s.cool && !s.boosting && s.fuel < 0.2, `emptied (${s.fuel})`);
+  assert.equal(w.row(s, now)[4] & F_BOOST, 0);
+  assert.equal(w.phoneTick('p0', 1).cool, true);
+  ({ now } = run(w, now, 2000));
+  assert.ok(s.cool && !s.boosting, 'still recharging');
+  ({ now } = run(w, now, 1200));
+  assert.ok(!s.cool && s.boosting, 'full again: boosting');
+  // unlimited: never runs out
+  const v = world([[-300, 0, 0]], 200, { walls: 'wrap' });
+  v.pad('p0', 1, 0, true);
+  run(v, 0, 6000);
+  assert.ok(v.snakes[0].boosting);
+});
+
 test('snake: asleep – out of the arena until the phone is back', () => {
   const w = world([[0, 0, 0]]);
   const ev: WorldEvent[] = [];
@@ -282,7 +362,8 @@ test('snake: the phone tick shows what is around the head', () => {
   w.addFood(40, 10, 2, 0, true);
   const t = w.phoneTick('p0', 1);
   assert.ok(t.me);
-  assert.equal(t.r, w.r);
+  assert.deepEqual(t.arena, w.arena);
+  assert.equal(t.fuel, null, 'no boost limit: no meter');
   assert.ok(t.near.length >= 3 && t.near.length % 3 === 0);
   assert.deepEqual(t.food.slice(0, 3), [40, 10, 2]);
   w.snakes[0].alive = false;
@@ -290,7 +371,16 @@ test('snake: the phone tick shows what is around the head', () => {
 });
 
 test('snake: the bot steers away from a body in front and towards food', () => {
-  const base: PhoneTick = { me: [0, 0, 0, 14], mass: 20, rank: 1, near: [], food: [], r: 800 };
+  const base: PhoneTick = {
+    me: [0, 0, 0, 14],
+    mass: 20,
+    rank: 1,
+    near: [],
+    food: [],
+    arena: makeArena('round', 16),
+    fuel: null,
+    cool: false,
+  };
   // a wall of body right ahead
   const near: number[] = [];
   for (let y = -120; y <= 120; y += 8) near.push(40, y, 8);
@@ -300,6 +390,12 @@ test('snake: the bot steers away from a body in front and towards food', () => {
   const q = botSteer({ ...base, food: [0, 120, 4, 10, 140, 2] }, () => 0.5);
   assert.ok(q.y > 0.6, `goes for the food (${q.x}, ${q.y})`);
   assert.deepEqual(botSteer({ ...base, me: null }), { x: 0, y: 0, b: 0 });
+  // a wall right ahead (rect), unless the edge is open
+  const rect = makeArena('rect', 4);
+  const edge: PhoneTick = { ...base, me: [rect.w - 30, 0, 0, 14], arena: rect };
+  assert.ok(botSteer(edge, () => 0.5).x < 0.5, 'turns away from the wall');
+  const open = { ...edge, arena: { ...rect, wrap: true }, food: [rect.w - 10, 0, 4] };
+  assert.ok(botSteer(open, () => 0.5).x > 0.9, 'open edge: straight on for the food');
 });
 
 // ------------------------------------------------------------------ over the network
@@ -326,7 +422,7 @@ describe('snake over the network', () => {
     const play = await host.game('play');
     assert.equal(play.order.length, 2);
     assert.ok(play.food.length > 50);
-    assert.equal(play.r, arenaRadius(2));
+    assert.deepEqual(play.arena, makeArena('round', 2), 'round with a wall by default');
     const me = phones[0];
     const pv = await me.ws.game('play');
     assert.equal(pv.me, me.pid);

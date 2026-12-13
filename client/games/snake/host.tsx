@@ -5,6 +5,7 @@ import { screen, useGameEvent, useOnce, type ScreenProps } from '/js/ui/screen.j
 import { Emoji, Face, HostIntro, TimerBar } from '/js/ui/components.js';
 import { SnakeStage, type Look } from './scene.js';
 import {
+  introRules,
   F_ALIVE,
   type SnakeHostEvent,
   type SnakeHostView,
@@ -29,7 +30,7 @@ const FEED_MAX = 5;
 const BOARD_MS = 300;
 
 /**
- * TV of Schlangengrube: the round pit on the left (as big as the screen is high), the live
+ * TV of Schlangengrube: the pit (round or a rectangle) on the left (as big as the screen is high), the live
  * ranking by length and the kill feed on the right; between the rounds the results.
  */
 export function mount(root: HTMLElement, api: Api) {
@@ -48,9 +49,7 @@ function Intro({ data: d, api }: Props<'intro'>) {
       game="snake"
       endsAt={d.endsAt}
       music="rave"
-      rules={[1, 2, 3, 4].map((n) =>
-        t(n === 3 && !d.passthrough ? 'snake.intro.rule3self' : `snake.intro.rule${n}`),
-      )}
+      rules={introRules(d).map(([k, p]) => t(`snake.intro.${k}`, p))}
       info={t('snake.intro.mode', { rounds: d.rounds })}
     />
   );
@@ -81,7 +80,7 @@ function Play({ data: d, api }: Props<'play'>) {
   // ticks are played at the pace the server sent them (smooth on a jittery connection)
   const [ticks] = useState(() => new TickQueue<SnakeTick>(api.serverNow));
   useLayoutEffect(() => {
-    const s = new SnakeStage(box.current!, d.r, d.order.map(lookOf), d.food);
+    const s = new SnakeStage(box.current!, d.arena, d.order.map(lookOf), d.food);
     s.feed = () => ticks.due();
     stage.current = s;
     return () => s.destroy();
@@ -191,7 +190,7 @@ function Play({ data: d, api }: Props<'play'>) {
   };
   return (
     <div class="sg-play">
-      <div class="sg-stage-wrap">
+      <div class="sg-stage-wrap" style={{ aspectRatio: `${d.arena.w} / ${d.arena.h}` }}>
         <div class="sg-stage" ref={box} />
         <div class={count.value.cls}>{count.value.text}</div>
       </div>
