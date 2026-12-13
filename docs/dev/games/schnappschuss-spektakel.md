@@ -4,8 +4,9 @@ Game id `snapshot` · [Player docs](../../games/schnappschuss-spektakel.md) · g
 contract: [Writing a game](../../../server/games/README.md)
 
 The only real-time action game: a server-side simulation at 20 ticks per second, a deterministic
-procedural map, client-side prediction on the phones and two renderers (2D map on the TV, 3D forest
-on the phones). `pausable: false`, `needs: ['motion']`.
+procedural map, client-side prediction on the phones and one 3D forest for everything: the phones
+show their player's view, the TV every player's view side by side (split screen). The map from above
+is only a preview (the intro; later the choice of a map). `pausable: false`, `needs: ['motion']`.
 
 ## Files
 
@@ -15,9 +16,11 @@ on the phones). `pausable: false`, `needs: ['motion']`.
 | [`server/games/snapshot/index.ts`](../../../server/games/snapshot/index.ts)                                                       | `Snapshot`: the simulation loop, pickups, items, photos, slideshow                                                                                                                       |
 | [`server/games/snapshot/grenade.ts`](../../../server/games/snapshot/grenade.ts)                                                   | grenade ballistics (Worms-like arcs, bounces off ground, walls, roofs, trunks)                                                                                                           |
 | [`shared/controller.ts`](../../../shared/controller.ts) + [`client/js/common/controller/`](../../../client/js/common/controller/) | the game pad: `<pp-joystick>`, `<pp-button>`, `<pp-tilt>`, `PadState`                                                                                                                    |
-| [`client/games/snapshot/scene.ts`](../../../client/games/snapshot/scene.ts)                                                       | TV: the map from above (PixiJS, 960×640 = 8 px/m, scaled up pixelated)                                                                                                                   |
+| [`client/games/snapshot/map.ts`](../../../client/games/snapshot/map.ts)                                                           | `MapView`: the map of a seed from above (PixiJS, 960×640 = 8 px/m, scaled up pixelated) – a preview (intro, `MapPreview` in host.tsx)                                                    |
 | [`client/games/snapshot/ground.ts`](../../../client/games/snapshot/ground.ts)                                                     | the ground texture (heights, hill shading, contours, paths, water, gardens, shadows) – TV map and 3D terrain                                                                             |
 | [`client/games/snapshot/world3d.ts`](../../../client/games/snapshot/world3d.ts)                                                   | the 3D forest (PixiJS 3D)                                                                                                                                                                |
+| [`client/games/snapshot/tv3d.ts`](../../../client/games/snapshot/tv3d.ts)                                                         | TV: every player's view (one `Forest3D`, a `MultiView` of the 3D kit, a chase camera and a shake per player)                                                                             |
+| [`client/games/snapshot/runners.ts`](../../../client/games/snapshot/runners.ts)                                                   | `RunnerTicks`: the last two ticks, interpolated looks, who is down since when – phone and TV                                                                                             |
 | [`client/games/snapshot/phone3d.ts`](../../../client/games/snapshot/phone3d.ts)                                                   | phone view: behind the own avatar, first person while zooming; predicts the own player                                                                                                   |
 | [`client/games/snapshot/photo3d.ts`](../../../client/games/snapshot/photo3d.ts)                                                   | renders a photo from the photographer's camera (offscreen 448×252) for the slideshow                                                                                                     |
 | [`client/games/snapshot/icons.ts`](../../../client/games/snapshot/icons.ts)                                                       | 12×12 pixel icons of the pickups                                                                                                                                                         |
@@ -40,12 +43,29 @@ phones ── PadState { x, y, p, b } ──▶ server tick (50 ms) ──▶ { 
 
 - Pads are checked with `cleanPad`. A player whose phone dropped stands still; stunned players
   can only look up and down.
+- **Controls** are relative to the player, like the camera behind them: stick up/down walks
+  forward/back (back slower, `BACK_SPEED`), stick sideways turns (`turnRate`: a dead zone, slow when
+  pushed lightly, `TURN` °/s at the edge). The phone owns the heading – stick plus drag-to-look
+  (`<pp-look>`) – and sends it as `h`; the server takes `h` when there is one, otherwise turns from
+  the stick (bots, tests). Inverting the axes is a phone setting (`Controller.setInvert`), the server
+  never sees it.
 - `TickRow` = `[x, y, yaw, pitch, moving, flash ready, zoom×10, status, item, dazzled]` – compact
   arrays instead of objects, 20 times a second.
 - The phone runs the same `step()` as the server on its own pad (**prediction**), so walking feels
   instant; the other players come from the server's rows.
-- The ticks are phone events only – the TV never gets positions (showing them would give everybody
-  away). It gets views and host events: photos, explosions, traps, pickups.
+- The ticks go to the phones and the TV. The TV plays them through a `TickQueue` (jitter buffer) and
+  draws everybody one tick behind, interpolated (`RunnerTicks`); it does not predict. Its views use
+  the TV's GPU in turns (`MultiView`: one WebGL context, a frame budget, round robin when it runs
+  out), so 8 players cost about as much as 2–3 full-screen views.
+
+## Grenades: down and back
+
+A blast knocks the players in its radius **down** (`status: 'down'`, `STATUS_MS.down` = 3 s): they
+fall over where they stand (`knockout()` of the 3D kit: lying, darker, blinking before they get
+up), can't walk, shoot or be photographed. When the time is up the server puts them at a free spawn
+facing the middle (`respawn()`, events `respawn` to the TV and the phone). The explosion is the 3D
+kit's `Effects.explode` (flash, fireball, smoke, sparks, dirt, shock ring, scorch mark); every view
+within 22 m shakes (`Shake` – more the closer it was), a phone close by also vibrates.
 
 ## Photos
 
@@ -76,4 +96,5 @@ step, so "Weiter" on the TV can't end it.
 ## Tests
 
 [`test/snapshot.test.ts`](../../../test/snapshot.test.ts) – pad messages and tilt, map determinism
-(the same seed builds the same forest), terrain, spawns, and more. 3D dev scenes: `node scripts/scene3d.ts`.
+(the same seed builds the same forest), terrain, spawns, walking forward/back and turning, the
+heading from the phone, grenades knocking players down and the respawn, ticks on the TV, and more. 3D dev scenes: `node scripts/scene3d.ts`.

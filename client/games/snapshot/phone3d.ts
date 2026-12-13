@@ -3,22 +3,29 @@
  * first person while the shutter is held (the photo frame is an HTML overlay of player.ts).
  *
  * The own player is predicted: the phone runs the same `step()` as the server on its own pad
- * every frame, so walking and turning answer at once; the server's position only corrects drift
- * (and snaps after a respawn). The others are drawn one tick behind, interpolated.
+ * every frame, so walking answers at once. The phone owns the heading: the stick's x and the
+ * drag-to-look zone turn it here (slower while zoomed in), and it goes to the server with the pad
+ * (`h`). The server's position only corrects drift (and snaps after a respawn). The others are
+ * drawn one tick behind, interpolated.
  */
 import type { Look as AvatarLook } from '/js/common/pixel.js';
-import { ChaseCam, Stage3D } from '/js/common/3d/index.js';
-import { Forest3D, forestStage, AVATAR_H, type Look } from './world3d.js';
+import { ChaseCam, Stage3D, shakeCamera } from '/js/common/3d/index.js';
+import { Shake } from '/js/common/shake.js';
+import { Forest3D, forestStage, AVATAR_H, SHAKE_RANGE } from './world3d.js';
+import { RunnerTicks } from './runners.js';
 import { groundCanvas } from './ground.js';
 import {
   lens,
   statusOf,
   step,
+  turnRate,
+  wrap180,
+  MAP_H,
+  MAP_W,
   EYE,
   MAX_ZOOM,
   SPEED_BOOST,
   STUNNED,
-  TICK_MS,
   TINY_SPEED,
   ZOOM_MS,
   type GrenadeRow,
@@ -46,6 +53,10 @@ export interface PhoneStageOptions {
   pad(): PadState;
   /** the shutter is held: first person */
   aiming(): boolean;
+  /** drag-to-look since the last frame: degrees to turn (+ = right) */
+  look?(): number;
+  /** the heading the phone chose this frame (sent with the pad) */
+  heading?(yaw: number): void;
 }
 
 /** the photo frame takes this share of the screen height in first person (or 92 % of the width) */
@@ -68,9 +79,7 @@ export class PhoneStage {
   o: PhoneStageOptions;
   forest!: Forest3D;
   chase!: ChaseCam;
-  prev: TickRow[] = [];
-  cur: TickRow[] = [];
-  curAt = 0;
+  ticks: RunnerTicks;
   grenades: GrenadeRow[] = [];
   me: Mover & { zoom: number } = { x: 0, y: 0, yaw: 0, pitch: 0, moving: false, zoom: 1 };
   /** the server knows where we are */
@@ -82,10 +91,12 @@ export class PhoneStage {
   frameN = 0;
   /** first person right now (for the overlay) */
   first = false;
+  shake = new Shake();
 
   constructor(parent: HTMLElement, o: PhoneStageOptions) {
     this.o = o;
     this.idx = o.order.indexOf(o.me);
+    this.ticks = new RunnerTicks(o.order);
     this.stage = new Stage3D(forestStage({ parent, scale: 'auto' }));
     this.ready = this.stage.ready.then(() => {
       if (this.stage.destroyed) return;
@@ -103,10 +114,8 @@ export class PhoneStage {
   }
 
   push(rows: TickRow[], grenades: GrenadeRow[]) {
-    this.prev = this.cur.length ? this.cur : rows;
-    this.cur = rows;
-    this.curAt = performance.now();
     this.grenades = grenades;
+    for (const i of this.ticks.push(rows)) this.forest?.knocked(rows[i][0], rows[i][1]);
     const s = rows[this.idx];
     if (!s) return;
     const err = Math.hypot(s[0] - this.me.x, s[1] - this.me.y);
@@ -132,49 +141,54 @@ export class PhoneStage {
 
   flash(pid: string) {
     const i = this.o.order.indexOf(pid);
-    const r = pid === this.o.me ? null : this.cur[i];
+    const r = pid === this.o.me ? null : this.ticks.cur[i];
     if (r && this.forest) this.forest.flash(r[0], r[1]);
   }
 
-  boom(x: number, y: number) {
+  /** A grenade went off: the explosion, and the view shakes the closer it was. Returns the distance. */
+  boom(x: number, y: number): number {
     this.forest?.boom(x, y);
+    const d = Math.hypot(x - this.me.x, y - this.me.y);
+    this.shake.add(this.shake.near(d, SHAKE_RANGE));
+    return d;
   }
 
-  /** The look of player i, interpolated between the last two ticks. */
-  lookOf(i: number, k: number): Look | null {
-    const a = this.prev[i] || this.cur[i],
-      b = this.cur[i];
-    if (!a || !b) return null;
-    const far = Math.hypot(b[0] - a[0], b[1] - a[1]) > 3;
-    let dyaw = b[2] - a[2];
-    if (dyaw > 180) dyaw -= 360;
-    if (dyaw < -180) dyaw += 360;
-    return {
-      x: far ? b[0] : a[0] + (b[0] - a[0]) * k,
-      y: far ? b[1] : a[1] + (b[1] - a[1]) * k,
-      yaw: a[2] + dyaw * k,
-      pitch: b[3],
-      moving: b[4] === 1,
-      ready: b[5] === 1,
-      zoom: b[6] / 10,
-      status: statusOf(b[7]),
-      dazzled: b[9] === 1,
-    };
+  /** Back at a spawn: there at once, facing the middle of the map, with a puff. */
+  respawn(x: number, y: number) {
+    Object.assign(this.me, {
+      x,
+      y,
+      yaw: (Math.atan2(MAP_H / 2 - y, MAP_W / 2 - x) * 180) / Math.PI,
+    });
+    this.chase?.reset();
+    this.forest?.appear(x, y);
   }
 
   frame(dt: number) {
     if (!this.synced) return;
     const f = this.forest;
-    const mine = this.cur[this.idx];
+    const mine = this.ticks.cur[this.idx];
     const status = mine ? statusOf(mine[7]) : null;
     const dazzled = mine?.[9] === 1;
     const stunned = dazzled || (!!status && STUNNED.includes(status));
-    // the own player, predicted from the own pad
+    // the own player, predicted from the own pad; the heading is ours (stick x, drag-to-look)
     const pad = this.o.pad();
-    const stick = stunned ? { x: 0, y: 0, p: pad.p } : pad;
-    const speed = status === 'speed' ? SPEED_BOOST : status === 'tiny' ? TINY_SPEED : 1;
-    step(this.o.map, this.me, stick, dt, speed);
     const aiming = this.o.aiming() && !stunned;
+    const lookDeg = this.o.look?.() ?? 0;
+    if (!stunned) {
+      // zoomed in, everything turns slower: fine aiming
+      const fine = aiming ? 0.55 / this.me.zoom : 1;
+      this.me.yaw = wrap180(this.me.yaw + (turnRate(pad.x) * dt + lookDeg) * fine);
+    }
+    const speed = status === 'speed' ? SPEED_BOOST : status === 'tiny' ? TINY_SPEED : 1;
+    step(
+      this.o.map,
+      this.me,
+      { x: 0, y: stunned ? 0 : pad.y, p: pad.p, h: this.me.yaw },
+      dt,
+      speed,
+    );
+    this.o.heading?.(this.me.yaw);
     const ready = mine?.[5] === 1;
     if (aiming && ready)
       this.me.zoom = Math.min(MAX_ZOOM, this.me.zoom + ((MAX_ZOOM - 1) * dt * 1000) / ZOOM_MS);
@@ -195,15 +209,16 @@ export class PhoneStage {
       const at = this.chase.update(cam, this.me.x, this.me.y, this.me.yaw, this.me.pitch);
       f.firs.hideNear(at, { x: this.me.x, z: this.me.y });
     }
+    shakeCamera(cam, this.shake.update(dt), aiming ? 0.25 : 0.5);
     const eye = { x: cam.position.x, y: cam.position.z };
     const eyeH = aiming ? f.ground(this.me.x, this.me.y) + EYE : cam.position.y;
 
     // everybody
-    const k = Math.max(0, Math.min(1, (performance.now() - this.curAt) / TICK_MS));
+    const k = this.ticks.k();
     const check = this.frameN++ % 6 === 0;
     this.o.order.forEach((pid, i) => {
       if (pid === this.o.me) {
-        const l = this.lookOf(i, 1);
+        const l = this.ticks.lookOf(i, 1);
         f.setPlayer(
           pid,
           aiming || !l
@@ -222,7 +237,7 @@ export class PhoneStage {
         );
         return;
       }
-      const l = this.lookOf(i, k);
+      const l = this.ticks.lookOf(i, k);
       f.setPlayer(pid, l, eye, dt);
       // the name above the head: not for the cloaked, not through the fog, not through trees and walls
       const d = l ? Math.hypot(l.x - eye.x, l.y - eye.y) : 99;

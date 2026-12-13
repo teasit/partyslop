@@ -13,7 +13,8 @@
       "/games/*": ["./games/*"],
       "/shared/*": ["../shared/*"],
       "/vendor/pixi.mjs": ["../node_modules/pixi.js"],
-      "/vendor/pixi3d/pixijs-3d.min.mjs": ["../node_modules/@pixi/3d"]
+      "/vendor/pixi3d/pixijs-3d.min.mjs": ["../node_modules/@pixi/3d"],
+      "/vendor/pixi3d/pixijs-3d-extras.min.mjs": ["../node_modules/@pixi/3d/dist/extras/index.d.ts"]
     },
     "noEmit": true,
     // shared/*.ts import each other with .ts extensions (Node runs them directly)

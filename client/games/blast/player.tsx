@@ -1,11 +1,23 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { useSignal } from '@preact/signals';
 import { useCss, screenRouter } from '/js/common/ui.js';
 import { joystick, padButton } from '/js/common/controller/index.js';
 import { pingMeter } from '/js/common/ping.js';
 import { screen, useGameEvent, type ScreenProps } from '/js/ui/screen.js';
 import { Emoji, Face, IconText, PlayerIntro, useMount, useWidget } from '/js/ui/components.js';
-import { EmoteStrip, useController, useListener, usePadSession } from '/js/ui/pad.js';
+import {
+  EmoteStrip,
+  PadGear,
+  PadKeys,
+  PadSettings,
+  PadToast,
+  padClass,
+  useController,
+  useListener,
+  usePadPrefs,
+  usePadSession,
+  usePadToast,
+} from '/js/ui/pad.js';
 import type { BlastPlayerEvent, BlastPlayerView, BlastTypes, Kit } from '/shared/games/blast.js';
 import { ItemIcon } from './host.js';
 import { itemCanvas } from './sprites.js';
@@ -74,85 +86,12 @@ function KitChips({ kit }: { kit: Kit }) {
   );
 }
 
-// ------------------------------------------------------------------ pad settings
-
-type Size = 's' | 'm' | 'l';
-interface PadPrefs {
-  size: Size;
-  lefty: boolean;
-}
-const PREFS_KEY = 'blast.pad';
 /** the emote cooldown of the game (server/games/blast emoteCooldown) */
 const EMOTE_CD = 5000;
 
-function loadPrefs(): PadPrefs {
-  try {
-    const p = JSON.parse(localStorage.getItem(PREFS_KEY) || '{}');
-    return { size: ['s', 'm', 'l'].includes(p.size) ? p.size : 'm', lefty: !!p.lefty };
-  } catch {
-    return { size: 'm', lefty: false };
-  }
-}
-
-function savePrefs(p: PadPrefs) {
-  try {
-    localStorage.setItem(PREFS_KEY, JSON.stringify(p));
-  } catch {
-    /* private mode */
-  }
-}
-
-/** The ⚙ panel: three sizes and the hand for the stick. */
-function Settings({
-  api,
-  prefs,
-  set,
-  open,
-  close,
-}: {
-  api: Api;
-  prefs: PadPrefs;
-  set: (p: PadPrefs) => void;
-  open: boolean;
-  close: () => void;
-}) {
-  const { t } = api;
-  const opt = (on: boolean, label: string, next: PadPrefs) => (
-    <button
-      class={on ? 'bl-opt on' : 'bl-opt'}
-      onClick={(e) => {
-        e.stopPropagation();
-        savePrefs(next);
-        set(next);
-      }}
-    >
-      {label}
-    </button>
-  );
-  return (
-    <div class={open ? 'bl-settings' : 'bl-settings hidden'}>
-      <div class="bl-set-title">{t('blast.player.settings')}</div>
-      <div class="bl-set-label">{t('blast.player.size')}</div>
-      <div class="bl-set-row">
-        {(['s', 'm', 'l'] as const).map((z) =>
-          opt(prefs.size === z, t(`blast.player.size_${z}`), { ...prefs, size: z }),
-        )}
-      </div>
-      <div class="bl-set-label">{t('blast.player.hand')}</div>
-      <div class="bl-set-row">
-        {opt(!prefs.lefty, t('blast.player.righty'), { ...prefs, lefty: false })}
-        {opt(prefs.lefty, t('blast.player.lefty'), { ...prefs, lefty: true })}
-      </div>
-      <button class="bl-opt bl-set-close" onClick={close}>
-        {t('blast.player.close')}
-      </button>
-    </div>
-  );
-}
-
 function Play({ data: x, api }: Props<'play'>) {
   const { t, vibrate } = api;
-  const [prefs, setPrefs] = useState(loadPrefs);
+  const [prefs, setPrefs] = usePadPrefs('blast.pad');
   const [open, setOpen] = useState(false);
   const stick = useWidget(() => joystick({ label: t('blast.player.stick') }));
   const bomb = useWidget(() =>
@@ -222,14 +161,7 @@ function Play({ data: x, api }: Props<'play'>) {
     return () => clearInterval(loop);
   }, []);
 
-  const [toast, setToast] = useState<{ text: string; cls: string; on: boolean } | null>(null);
-  const toastTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-  useEffect(() => () => clearTimeout(toastTimer.current), []);
-  const say = (text: string, cls = '') => {
-    setToast({ text, cls, on: true });
-    clearTimeout(toastTimer.current);
-    toastTimer.current = setTimeout(() => setToast((o) => o && { ...o, on: false }), 1800);
-  };
+  const [toast, say] = usePadToast();
   useGameEvent<BlastPlayerEvent>((e) => {
     // (the ticks are for bots – the arena is on the TV)
     if (e.e === 'near') vibrate(30);
@@ -272,7 +204,7 @@ function Play({ data: x, api }: Props<'play'>) {
       .filter(Boolean)
       .join(' · ');
   } else if (x.over) msg = x.place ? t('blast.player.place', { n: x.place }) : '';
-  const padCls = `bl-pad size-${prefs.size}${prefs.lefty ? ' lefty' : ''}${ghostPad ? ' ghost' : ''}${x.alive ? '' : ' out'}`;
+  const padCls = padClass(prefs, `bl-pad${ghostPad ? ' ghost' : ''}${x.alive ? '' : ' out'}`);
   return (
     <div class={padCls} ref={pad}>
       <div class="bl-hud">
@@ -301,28 +233,26 @@ function Play({ data: x, api }: Props<'play'>) {
           </span>
         </div>
         <div class="bl-hud-r">
-          <button
-            class="chip bl-gear"
-            aria-label={t('blast.player.settings')}
-            onClick={() => setOpen((o) => !o)}
-          >
-            <Emoji e="⚙️" size={22} />
-          </button>
+          <PadGear api={api} onClick={() => setOpen((o) => !o)} />
           <Face p={api.player(x.me)} size={30} />
         </div>
       </div>
       <div class={msg ? `bl-status${x.over && x.place === 1 ? ' won' : ''}` : 'bl-status hidden'}>
         <IconText text={msg} />
       </div>
-      <div class="bl-left" ref={left} />
-      <div class="bl-right" ref={right} />
+      <div class="pp-pad-left bl-left" ref={left} />
+      <div class="pp-pad-right bl-right" ref={right} />
       <EmoteStrip api={api} prefix="bl" size={32} cooldown={EMOTE_CD} scroll />
       <div class={count.value ? 'bl-pcount' : 'bl-pcount hidden'}>{count.value ?? ''}</div>
-      <div class={toast ? `bl-toast${toast.on ? ' show' : ''} ${toast.cls}` : 'bl-toast'}>
-        {toast && <IconText text={toast.text} />}
-      </div>
-      <Settings api={api} prefs={prefs} set={setPrefs} open={open} close={() => setOpen(false)} />
-      {matchMedia('(pointer: fine)').matches && <div class="bl-keys">{t('blast.player.keys')}</div>}
+      <PadToast toast={toast} />
+      <PadSettings
+        api={api}
+        prefs={prefs}
+        set={setPrefs}
+        open={open}
+        close={() => setOpen(false)}
+      />
+      <PadKeys text={t('blast.player.keys')} />
     </div>
   );
 }

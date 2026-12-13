@@ -6,6 +6,19 @@
     "tagline": "Minispiele für den Fernseher"
   },
   "common": {
+    "pad": {
+      "settings": "Einstellungen",
+      "size": "Größe",
+      "hand": "Joystick",
+      "righty": "Links (Rechtshänder)",
+      "lefty": "Rechts (Linkshänder)",
+      "invertX": "Links / rechts",
+      "invertY": "Vor / zurück",
+      "normal": "Normal",
+      "inverted": "Umgekehrt",
+      "done": "Fertig",
+      "look": "Hier wischen zum Umsehen"
+    },
     "landscape": {
       "title": "Handy quer halten!",
       "text": "Dieses Spiel geht nur im Querformat – dann sieht dein Handy genauso aus wie der Fernseher. Ist die Bildschirmdrehung gesperrt, entsperre sie kurz.",

@@ -7,7 +7,7 @@
     "items": "Pickups on the map",
     "pickups": "Which pickups",
     "respawn": "Pickups respawn after",
-    "how": "Hold your phone sideways: the joystick on the left to walk (press lightly = only turn), the shutter on the right – hold to zoom, let go to snap. Tilting the phone points the camera up or down. The small button uses your pickup (grenade: hold = throw further)."
+    "how": "Hold your phone sideways: the joystick on the left – push up to walk, down to back up, sideways to turn. Swipe on the right of the picture to look around. The shutter on the right – hold to zoom, let go to snap. Tilting the phone points the camera up or down. The small button uses your pickup (grenade: hold = throw further). ⚙ on the phone: size, hand and inverted controls."
   },
   "pickup": {
     "speed": "Turbo",
@@ -21,7 +21,7 @@
     "speed": "Much faster for 10 seconds – perfect for getting away.",
     "cloak": "Invisible to cameras for 10 seconds – or until you snap yourself.",
     "tiny": "Tiny for 30 seconds: hard to hit, but slower.",
-    "grenade": "Throw it like in Worms: bounces, explodes – whoever's hit respawns.",
+    "grenade": "Throw it like in Worms: bounces, explodes – whoever's hit lies flat for 3 seconds and respawns.",
     "banana": "Drop it behind you: whoever steps on it lands on their back.",
     "claymore": "Lay it down: whoever runs into it is stuck for 5 seconds and can't snap."
   },
@@ -30,12 +30,13 @@
     "cloak": "Invisible",
     "tiny": "Mini",
     "slip": "Slipped!",
-    "trap": "Trapped!"
+    "trap": "Trapped!",
+    "down": "Knocked out"
   },
   "noHttps": "On many phones motion sensors only work over HTTPS. Without HTTPS these players tilt the camera with a slider.",
   "intro": {
     "rule1": "You all run around the Black Forest at the same time with giant cameras, around the old manor house.",
-    "rule2": "Hold your phone sideways: on the left you walk with the joystick, the camera looks where you walk. Pressing lightly only turns.",
+    "rule2": "Hold your phone sideways: with the joystick on the left you walk forward and back and turn – the camera always looks over your shoulder. Swipe on the right of the picture to look around.",
     "rule3": "Tilt the phone forward or back to point the camera up or down – the terrain is hilly!",
     "rule4": "Hold the shutter: you look through the camera and zoom – let go to snap. The closer and more centered, the more points – each player only counts in your first photo of them. Whoever gets snapped is dazzled for 3 seconds. The flash takes {cooldown} seconds to recharge.",
     "rule5": "Collect pickups: turbo, invisibility cloak, mini mushroom, grenades, bananas and traps. You hold one pickup and have one effect at a time.",
@@ -79,17 +80,19 @@
     "tripBanana": "Slipped! Lying down for a moment …",
     "tripClaymore": "Trapped! No photos for 5 seconds.",
     "dazzled": "Dazzled!",
+    "down": "Knocked out!",
+    "back": "Back in {n} …",
     "done": "Time's up – watch the TV!",
     "shutter": "Shutter",
     "item": "Use pickup",
     "noItem": "no pickup",
-    "stick": "Walk and turn",
+    "stick": "Walk (forward/back) and turn",
     "tilt": "Tilt camera",
     "allow": "Allow tilting",
     "calibrate": "⟲ level",
     "album": "Album",
     "nothing": "Nobody in front of the lens",
-    "keys": "Keyboard: WASD walk, Q/E tilt, hold space = zoom + snap, F = pickup",
+    "keys": "Keyboard: W/S walk, A/D turn, drag the mouse = look around, Q/E tilt, hold space = zoom + snap, F = pickup",
     "showOf": "Photo by {name}",
     "stop": "⏸ Stop",
     "go": "▶ Go on",

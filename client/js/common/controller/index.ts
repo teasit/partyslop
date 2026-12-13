@@ -4,11 +4,14 @@
  *   <pp-joystick>  virtual thumb stick (joystick.ts)
  *   <pp-button>    action button with cooldown ring (button.ts)
  *   <pp-tilt>      tilt of the phone (motion sensors, native range slider as fallback) (tilt.ts)
+ *   <pp-look>      drag-to-look zone for 3D games (look.ts)
  *
  * They are native custom elements (shadow DOM, Pointer Events) and work on their own; `Controller`
  * collects them into one `PadState` (shared/controller.ts) and sends it to the server: at most
  * every `rate` ms when something changed, at once when a button changes, and as a heartbeat.
  * Desktop browsers can play with the keyboard (WASD/arrows, Space, Q/E or PageUp/PageDown).
+ * `setInvert()` flips the stick axes (the player's pad settings, see /js/ui/pad.tsx); a game that
+ * computes part of the state itself (the heading of a 3D game) puts it in with `set()`.
  *
  * `padSession()` asks for the things a game pad wants from the browser: full screen, landscape
  * (Screen Orientation API) and a screen that stays on (Wake Lock API) – all optional, all native.
@@ -17,9 +20,11 @@ import { NEUTRAL_PAD, packPad, padChanged, type PadState } from '/shared/control
 import { PpJoystick } from './joystick.js';
 import { PpButton } from './button.js';
 import { PpTilt } from './tilt.js';
+import { PpLook, type LookDelta } from './look.js';
 
-export { PpJoystick, PpButton, PpTilt };
+export { PpJoystick, PpButton, PpTilt, PpLook };
 export type { StickValue } from './joystick.js';
+export type { LookDelta } from './look.js';
 export type { TiltMark, TiltMode } from './tilt.js';
 
 /** Registers the custom elements (once). */
@@ -30,6 +35,7 @@ export function defineControllerElements() {
   def('pp-joystick', PpJoystick);
   def('pp-button', PpButton);
   def('pp-tilt', PpTilt);
+  def('pp-look', PpLook);
 }
 defineControllerElements();
 
@@ -49,6 +55,12 @@ export function padButton(
 export function tilt(attrs: Record<string, string> = {}): PpTilt {
   return make('pp-tilt', attrs, []) as PpTilt;
 }
+export function lookZone(
+  attrs: Record<string, string> = {},
+  ...children: (Node | string)[]
+): PpLook {
+  return make('pp-look', attrs, children) as PpLook;
+}
 
 function make(
   tag: string,
@@ -66,6 +78,8 @@ export interface ControllerOptions {
   send(state: PadState): void;
   stick?: PpJoystick | null;
   tilt?: PpTilt | null;
+  /** a drag-to-look zone: its moves add up until the game takes them (`takeLook()`) */
+  look?: PpLook | null;
   /** buttons and their bit in `PadState.b` (held = bit set) */
   buttons?: { el: PpButton; bit: number; key?: string }[];
   /** minimum ms between two messages (default 50 → 20 per second) */
@@ -85,6 +99,10 @@ export class Controller {
   #timer: ReturnType<typeof setInterval> | null = null;
   #keys = new Set<string>();
   #off: (() => void)[] = [];
+  #invert = { x: false, y: false };
+  /** the stick as the element reports it (before the inversion) */
+  #raw = { x: 0, y: 0 };
+  #look: LookDelta = { dx: 0, dy: 0 };
 
   constructor(o: ControllerOptions) {
     this.#o = o;
@@ -92,7 +110,7 @@ export class Controller {
 
   start() {
     if (this.#timer) return;
-    const { stick, tilt, buttons = [], rate = 50, keyboard = true } = this.#o;
+    const { stick, tilt, look, buttons = [], rate = 50, keyboard = true } = this.#o;
     const on = (el: EventTarget, type: string, fn: (e: Event) => void) => {
       el.addEventListener(type, fn);
       this.#off.push(() => el.removeEventListener(type, fn));
@@ -100,9 +118,13 @@ export class Controller {
     if (stick)
       on(stick, 'stick', (e) => {
         const { x, y } = (e as CustomEvent<{ x: number; y: number }>).detail;
-        this.state.x = x;
-        this.state.y = y;
-        this.#leading();
+        this.#stick(x, y);
+      });
+    if (look)
+      on(look, 'look', (e) => {
+        const { dx, dy } = (e as CustomEvent<LookDelta>).detail;
+        this.#look.dx += this.#invert.x ? -dx : dx;
+        this.#look.dy += dy;
       });
     if (tilt) {
       this.state.p = tilt.pitch;
@@ -133,6 +155,35 @@ export class Controller {
     if (this.#timer) clearInterval(this.#timer);
     this.#timer = null;
     for (const f of this.#off.splice(0)) f();
+  }
+
+  /**
+   * Flips the stick axes from now on (x: left ↔ right, also the drag-to-look sideways; y: up ↔
+   * down). The state follows at once.
+   */
+  setInvert(inv: { x?: boolean; y?: boolean }) {
+    this.#invert = { x: !!inv.x, y: !!inv.y };
+    this.#stick(this.#raw.x, this.#raw.y);
+  }
+
+  /** The drag-to-look moves (CSS px) since the last call. */
+  takeLook(): LookDelta {
+    const d = this.#look;
+    this.#look = { dx: 0, dy: 0 };
+    return d;
+  }
+
+  /** Puts fields the game computes itself into the state (sent with the next message). */
+  set(part: Partial<PadState>) {
+    Object.assign(this.state, part);
+    this.#leading();
+  }
+
+  #stick(x: number, y: number) {
+    this.#raw = { x, y };
+    this.state.x = this.#invert.x ? -x : x;
+    this.state.y = this.#invert.y ? -y : y;
+    this.#leading();
   }
 
   /** Sends the current state now. */
@@ -198,10 +249,7 @@ export class Controller {
       y /= l;
     }
     if (this.#o.stick) this.#o.stick.setValue(x, y);
-    else {
-      this.state.x = x;
-      this.state.y = y;
-    }
+    else this.#stick(x, y);
   }
 }
 

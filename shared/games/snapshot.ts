@@ -1,13 +1,13 @@
 /**
  * Schnappschuss Spektakel – everybody runs through a Black Forest at the same time and tries to
- * take photos of the others. The phone is the camera: the joystick walks (and turns the camera),
+ * take photos of the others. The phone is the camera: the joystick walks and turns (seen from behind),
  * tilting the phone points it up or down – the forest has hills, so a player on the slope above
  * needs the camera tilted up. The shutter flashes, then the flash needs a few seconds to charge.
  *
  * This file is shared by the server (simulation, photos) and the TV (drawing): the map is built
  * from a seed with arithmetic only (no sin/exp in decisions), so both sides get the same forest.
  */
-import type { PadMsg } from '../controller.ts';
+import { stickAxis, type PadMsg } from '../controller.ts';
 
 // ------------------------------------------------------------------ sizes (metres, degrees, ms)
 
@@ -19,8 +19,10 @@ export const EYE = 1.6;
 export const BODY = 1.1;
 /** m/s at full stick */
 export const SPEED = 5.2;
-/** degrees per second the camera turns towards the stick */
-export const TURN = 400;
+/** walking backwards is slower */
+export const BACK_SPEED = 0.55;
+/** degrees per second the stick turns at full push sideways (see stickAxis for the curve) */
+export const TURN = 150;
 /** field of view of the camera: horizontal, vertical (full angles) and the range */
 export const FOV_H = 56;
 /** the photo is 16:9: the vertical field of view follows */
@@ -31,8 +33,8 @@ export const MAX_ZOOM = 3;
 export const ZOOM_MS = 1200;
 export const MAX_RANGE = 60;
 export const TICK_MS = 50;
-/** the stick below this only turns (aiming without walking) */
-export const AIM_ONLY = 0.32;
+/** the dead zone of the stick (each axis) */
+export const STICK_DEAD = 0.15;
 
 // ------------------------------------------------------------------ pickups, items, statuses
 
@@ -44,7 +46,7 @@ export type Boost = (typeof BOOSTS)[number];
 export type Item = (typeof ITEMS)[number];
 export type PickupKind = (typeof PICKUPS)[number];
 /** A player has at most one status – while it lasts no other status can start. */
-export const STATUSES = ['speed', 'cloak', 'tiny', 'slip', 'trap'] as const;
+export const STATUSES = ['speed', 'cloak', 'tiny', 'slip', 'trap', 'down'] as const;
 export type Status = (typeof STATUSES)[number];
 export const STATUS_MS: Record<Status, number> = {
   speed: 10_000,
@@ -52,6 +54,8 @@ export const STATUS_MS: Record<Status, number> = {
   tiny: 30_000,
   slip: 2_500,
   trap: 5_000,
+  /** blown up: lying there, then back at a spawn */
+  down: 3_000,
 };
 /** walking speed factors */
 export const SPEED_BOOST = 1.75;
@@ -59,7 +63,7 @@ export const TINY_SPEED = 0.6;
 /** a tiny player is half the size: lower, and further away on photos */
 export const TINY_SCALE = 0.5;
 /** no walking, no photos */
-export const STUNNED: readonly Status[] = ['slip', 'trap'];
+export const STUNNED: readonly Status[] = ['slip', 'trap', 'down'];
 /** being photographed dazzles: 3 s without moving or shooting (on top of a status, not one) */
 export const DAZZLE_MS = 3000;
 export const PICKUP_R = 1.1;
@@ -562,32 +566,36 @@ export function collide(map: SnapMap, p: { x: number; y: number }) {
   }
 }
 
+/** Degrees per second the stick's x turns (curved: a light push turns slowly, for aiming). */
+export function turnRate(x: number): number {
+  return stickAxis(x, STICK_DEAD) * TURN;
+}
+
 /**
- * One step of a player: the stick turns the camera towards its direction and walks (a light push
- * only turns – for aiming); uphill is slower, downhill a bit faster, the creek slows down.
+ * One step of a player, seen from behind like the camera of the phone: the stick's y walks
+ * forward (up) or backward (down, slower), its x turns. A phone sends its heading (`h`) – it turns
+ * with the stick and drag-to-look itself – and the heading wins; without one (bots, tests) the
+ * stick turns here. Uphill is slower, downhill a bit faster, the creek slows down.
  */
 export function step(
   map: SnapMap,
   m: Mover,
-  stick: { x: number; y: number; p: number },
+  stick: { x: number; y: number; p: number; h?: number },
   dt: number,
   speed = 1,
 ) {
   m.pitch = clamp(stick.p, -45, 45);
-  const mag = Math.min(1, Math.hypot(stick.x, stick.y));
+  if (stick.h != null && Number.isFinite(stick.h)) m.yaw = wrap180(stick.h);
+  else m.yaw = wrap180(m.yaw + turnRate(stick.x) * dt);
   m.moving = false;
-  if (mag < 0.12) return;
-  const want = (Math.atan2(stick.y, stick.x) * 180) / Math.PI;
-  const d = wrap180(want - m.yaw);
-  const turn = TURN * dt;
-  m.yaw = wrap180(m.yaw + clamp(d, -turn, turn));
-  if (mag < AIM_ONLY) return;
-  const f = (mag - AIM_ONLY) / (1 - AIM_ONLY);
-  const rad = (want * Math.PI) / 180;
-  const dist = SPEED * speed * (0.35 + 0.65 * f) * dt;
+  const f = stickAxis(-stick.y, STICK_DEAD, 1);
+  if (!f) return;
+  const rad = (m.yaw * Math.PI) / 180;
+  const dist = SPEED * speed * (0.35 + 0.65 * Math.abs(f)) * dt * (f > 0 ? 1 : -BACK_SPEED);
   const nx = m.x + Math.cos(rad) * dist;
   const ny = m.y + Math.sin(rad) * dist;
-  const grade = (heightAt(nx, ny, map.seed) - heightAt(m.x, m.y, map.seed)) / Math.max(1e-6, dist);
+  const grade =
+    (heightAt(nx, ny, map.seed) - heightAt(m.x, m.y, map.seed)) / Math.max(1e-6, Math.abs(dist));
   let k = clamp(1 - grade * 0.7, 0.45, 1.2);
   if (inCreek(m.x, m.y)) k *= 0.6;
   const p = { x: m.x + Math.cos(rad) * dist * k, y: m.y + Math.sin(rad) * dist * k };
@@ -821,6 +829,8 @@ export type SnapHostView =
   | {
       screen: 'intro';
       key: string;
+      /** the map of this game (the TV shows it as a preview) */
+      seed: number;
       endsAt: number;
       duration: number;
       cooldown: number;
@@ -906,9 +916,13 @@ export type SnapMsg =
   | { a: 'stop' };
 
 export type SnapHostEvent =
+  /** where everybody is (the TV shows every player's view), 20 times per second */
+  | { e: 'tick'; s: TickRow[]; g: GrenadeRow[] }
   | ({ e: 'photo' } & PhotoInfo)
   | { e: 'pickup'; pid: string; kind: PickupKind; spot: number }
-  | { e: 'boom'; x: number; y: number; hits: string[]; respawn: [string, number, number][] }
+  /** a grenade went off; the hit players are down for STATUS_MS.down, then back at a spawn */
+  | { e: 'boom'; x: number; y: number; hits: string[] }
+  | { e: 'respawn'; pid: string; x: number; y: number }
   | { e: 'trip'; pid: string; kind: 'banana' | 'claymore'; x: number; y: number }
   | { e: 'throw'; pid: string };
 
@@ -938,6 +952,8 @@ export type SnapPlayerEvent =
   /** somebody's flash went off / a grenade exploded (every phone shows it in the forest) */
   | { e: 'flash'; pid: string }
   | { e: 'boom'; x: number; y: number }
+  /** back at a spawn after being blown up */
+  | { e: 'respawn'; x: number; y: number }
   | { e: 'shot'; caught: Caught[]; kept: boolean }
   | { e: 'snapped'; by: string; front: boolean }
   | { e: 'hit'; by: string }

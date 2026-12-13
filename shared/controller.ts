@@ -15,6 +15,12 @@ export interface PadState {
   p: number;
   /** pressed buttons (bit mask, see the game) */
   b: number;
+  /**
+   * Optional: the heading the phone chose (degrees, −180 … 180, 0 = +x, 90 = +y). Games with a
+   * camera behind the player let the phone own the turning (stick and drag-to-look act at once
+   * there) and only take the heading on the server; without it the server turns from the stick.
+   */
+  h?: number;
 }
 
 export type PadMsg = { a: 'pad' } & PadState;
@@ -40,7 +46,15 @@ export function cleanPad(raw: unknown): PadState | null {
     x /= len;
     y /= len;
   }
-  return { x, y, p: num(r.p, -TILT_MAX, TILT_MAX), b: Math.floor(num(r.b, 0, 0xffff)) };
+  const s: PadState = {
+    x,
+    y,
+    p: num(r.p, -TILT_MAX, TILT_MAX),
+    b: Math.floor(num(r.b, 0, 0xffff)),
+  };
+  const h = Number(r.h);
+  if (r.h != null && Number.isFinite(h)) s.h = wrapDeg(h);
+  return s;
 }
 
 /** Rounds a pad state for the wire (two decimals for the stick, half degrees for the tilt). */
@@ -50,6 +64,7 @@ export function packPad(s: PadState): PadState {
     y: Math.round(s.y * 100) / 100,
     p: Math.round(s.p * 2) / 2,
     b: s.b | 0,
+    ...(s.h == null ? {} : { h: Math.round(wrapDeg(s.h) * 2) / 2 }),
   };
 }
 
@@ -59,8 +74,20 @@ export function padChanged(a: PadState, b: PadState): boolean {
     a.b !== b.b ||
     Math.abs(a.x - b.x) > 0.04 ||
     Math.abs(a.y - b.y) > 0.04 ||
-    Math.abs(a.p - b.p) > 0.75
+    Math.abs(a.p - b.p) > 0.75 ||
+    (a.h == null) !== (b.h == null) ||
+    (a.h != null && b.h != null && Math.abs(wrapDeg(a.h - b.h)) > 0.75)
   );
+}
+
+/**
+ * One stick axis with a dead zone and a response curve: small pushes are fine (aiming), a full
+ * push is full speed. Returns −1 … 1 (0 inside the dead zone).
+ */
+export function stickAxis(v: number, dead = 0.15, curve = 1.6): number {
+  const a = Math.abs(v);
+  if (a <= dead) return 0;
+  return Math.sign(v) * Math.pow(Math.min(1, (a - dead) / (1 - dead)), curve);
 }
 
 /** Angle difference a − b, wrapped to −180 … 180 degrees. */
