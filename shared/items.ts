@@ -7,27 +7,35 @@
  *   content/shop/<slot folder>/<id>.png        built-in items (shipped with the app)
  *   <CONTENT_DIR>/shop/<slot folder>/<name>.png custom items (scaled down to SLOT_MAX)
  *
- *   <name>.png          the picture; `frames` pictures side by side when animated
+ *   <name>.png          the picture seen from the front; `frames` pictures side by side when animated
  *   <name>.back.png     seen from behind (else: the mirrored front; glasses: hidden)
+ *   <name>.side.png     seen from the side, facing right (else: made from the front, see
+ *                       client/js/avatar/fallback.ts)
+ *   <name>.top.png      seen from above, the face down (else: made from the front)
  *   <name>.pattern.png  arm skins and trousers: tiled over the arms / legs
  *   <name>.json         name, price, tier, reward, placement (shared/itemfiles.ts)
  *
  * Pure magenta pixels are painted in the player's colour: #ff00ff the colour itself, #800080 a
  * darker and #ff80ff a lighter shade of it (PLAYER_MARKS).
  *
- * Art pixels are half a layout pixel ("16 bit"). Anchors (art pixels; the head is 40×40, the torso
- * 24×28):
- *   hat      centred above the head, `sink` rows overlap the head (negative: floats above it)
- *   hair     like hats, drawn over the head and under glasses and hats
- *   glasses  centred on the head, top row at head + `y`
- *   cape     centred behind the torso, top row at torso + `y`
- *   outfit   centred over the torso; `arms` / `legs` recolor arms (sleeves) and legs (trousers);
- *            `noArms` hides the arms – the outfit draws them itself and is `wrap` pixels wider on
- *            each side (straitjacket)
- *   pants    see PantsSpec; the picture sits over the torso from row `y` (waistband)
- *   arms     see ArmSpec
- *   boots    one boot per foot (drawn for the left foot, mirrored for the right one); `dx` moves
- *            the left boot relative to the foot so the toe can stick out
+ * Art pixels are half a layout pixel ("16 bit"). The avatar is a rig (shared/avatar/rig.ts): a
+ * 40×40 head, a 24×28 torso, arms and legs as tubes between joints. An item hangs on one of its
+ * anchors (`attach`, ItemAnchors) – its `pivot` pixel sits on the anchor, moved by `offset`:
+ *
+ *   head      the top centre of the head; pivot: bottom centre (hats, hair – hair is drawn over the
+ *             head and under glasses and hats)
+ *   face      the top centre of the head; pivot: top centre (glasses)
+ *   chest     the top centre of the torso; pivot: top centre (outfits)
+ *   back      the same, but hanging behind the body (capes)
+ *   hip       the same, drawn over the outfit (the waistband of trousers)
+ *   upperArm  the middle of each upper arm (water wings, tattoos)
+ *   forearm   each wrist (watches, bracelets); `sides: 'one'` only one arm
+ *   hand      each hand, replacing it (gloves)
+ *   grip      held in one hand: that arm holds it in every pose (`rest`: low in front of the belly
+ *             or raised high), the other arm acts out the poses; pivot = the pixel in the middle
+ *             of the hand; `depth: 'front'` drawn over the hand
+ *   foot      each foot (drawn for the right foot, mirrored for the left one); pivot: bottom left
+ *             of an 8 pixel wide leg, centred by default
  */
 export const SLOTS = [
   'hat',
@@ -80,63 +88,65 @@ export const isEmotion = oneOf(EMOTE_EMOTIONS);
  */
 export const PLAYER_MARKS = { C: '#ff00ff', D: '#800080', E: '#ff80ff' } as const;
 
+/** The anchors an item can hang on (see the top of this file). */
+export const ATTACHES = [
+  'head',
+  'face',
+  'chest',
+  'back',
+  'hip',
+  'upperArm',
+  'forearm',
+  'hand',
+  'grip',
+  'foot',
+] as const;
+export type Attach = (typeof ATTACHES)[number];
+
+/** The four ways an avatar can be seen: at the viewer, from behind, from the side, from above. */
+export const VIEWS = ['front', 'back', 'side', 'top'] as const;
+export type View = (typeof VIEWS)[number];
+/** @deprecated the old name of View (only front and back existed) */
+export type Facing = View;
+
 /**
- * Trousers (slot `pants`): the legs in `legs`; `shorts` = only the top n rows of the legs are
- * covered (the rest is bare skin); `stripe`: a stripe down the outside of each leg. The item's
- * picture (optional) is drawn over the bottom of the torso from torso row `y` on – the waistband,
- * and whatever sits in front (it may reach below the torso, between the legs). A pattern picture
- * is tiled over the trousers (plaid, galaxy print …).
+ * How an item recolours and reshapes the limbs (outfits, trousers, arm skins). Arm items: `sleeve`
+ * / `hand` colour the arms and hands, `radius` makes the arms thicker (negative: thinner),
+ * `stretch` longer, `muscle` muscle arms (big shoulders, biceps and forearms, n times the normal
+ * size). Trousers / outfits: `legs` colours the legs, `shorts` = only the top n rows are covered
+ * (the rest is bare `skin`), `stripe` a stripe down the outside of each leg.
  */
-export interface PantsSpec {
-  legs: string;
+export interface LimbSpec {
+  sleeve?: string;
+  hand?: string;
+  radius?: number;
+  stretch?: number;
+  muscle?: number;
+  legs?: string;
   shorts?: number;
   stripe?: string;
-  /** colour of the bare legs below shorts (default: the skin of the hands) */
   skin?: string;
 }
 
-/**
- * Arm skins (slot `arms`). `sleeve` / `hand` recolor arms and hands, `puff` makes the arms wider
- * (negative: thinner) on each side; a pattern picture is tiled over arms and hands (tattoos …).
- * The item's picture (if any) is placed by `place`:
- *   wrist   at the wrist of the hands (`sides`: 'both' or 'one' – one hand only, like a watch)
- *   hand    centred on the hands, replacing them (gloves)
- *   upper   on the upper arms (water wings, balloon muscles)
- *   gadget  held in one hand: that arm is fixed (it holds the thing in every pose), only the other
- *           arm acts out the poses. `grip` = the art pixel that sits in the middle of the hand;
- *           `over`: the art is drawn over the hand (else the hand holds it from the front).
- */
-export interface ArmSpec {
-  place?: 'wrist' | 'hand' | 'upper' | 'gadget';
-  sides?: 'both' | 'one';
-  sleeve?: string;
-  hand?: string;
-  puff?: number;
-  grip?: [number, number];
-  over?: boolean;
-  /** gadgets: held in front of the belly (low, default) or raised (high – "cheers!") */
-  hold?: 'low' | 'high';
-  /** longer arms: the forearm grows by n art pixels towards the hand, the hand moves along */
-  stretch?: number;
-  /**
-   * Muscle arms: drawn as a tube along the arm (shoulder → hand) with big shoulders, biceps and
-   * forearms, `muscle` times the normal size (1 ≈ shoulders twice as wide as an arm). `upper` art
-   * sits on the biceps then (tattoos).
-   */
-  muscle?: number;
-}
-
-/** Where an item sits on the avatar and how it is drawn (see the anchors above). */
+/** Where an item sits on the avatar and how it is drawn (item format 2, see the top of this file). */
 export interface ItemAnchors {
-  sink?: number;
-  y?: number;
-  dx?: number | null;
-  arms?: string;
-  legs?: string;
-  noArms?: boolean;
+  attach?: Attach;
+  /** the pixel of the picture that sits on the anchor (default: depends on `attach`; null: that axis) */
+  pivot?: [number, number | null];
+  /** moves the picture (art pixels; y down) in every view … */
+  offset?: [number, number];
+  /** … and only in one view */
+  viewOffset?: Partial<Record<View, [number, number]>>;
+  /** forearm, hand, upperArm: on both arms (default) or one */
+  sides?: 'both' | 'one';
+  /** grip: drawn over the hand (front) or held from the front (behind, default) */
+  depth?: 'front' | 'behind';
+  /** grip: where the holding hand rests when no game moves it */
+  rest?: 'low' | 'high';
+  /** outfits that draw the arms themselves (straitjacket) – `wrap` pixels wider on each side */
+  hidesArms?: boolean;
   wrap?: number;
-  pants?: PantsSpec;
-  arm?: ArmSpec;
+  limb?: LimbSpec;
   /** animated items: the picture holds this many frames side by side … */
   frames?: number;
   /** … and the avatar flips through them every frameMs */
@@ -171,6 +181,9 @@ export interface Item extends ItemAnchors {
   url?: string;
   /** seen from behind: its own picture, or false (not visible from behind) */
   back?: string | false;
+  /** seen from the side (facing right) / from above: its own picture, or false (not visible) */
+  side?: string | false;
+  top?: string | false;
   /** arm skins, trousers: the picture tiled over the arms / legs */
   pattern?: string;
   /** shipped with the app (content/shop/), else a custom item */
@@ -206,20 +219,17 @@ export const SLOT_MAX: Record<Slot, [number, number]> = {
   cape: [52, 48],
   boots: [18, 12],
 };
+/** Where the items of a slot hang unless their JSON says otherwise. */
 export const SLOT_DEFAULTS: Record<Slot, ItemAnchors> = {
-  hat: { sink: 4 },
-  hair: { sink: 12 },
-  glasses: { y: 14 },
-  outfit: {},
-  pants: { y: 20 },
-  arms: { arm: { place: 'wrist' } },
-  cape: { y: -2 },
-  boots: { dx: null },
+  hat: { attach: 'head', offset: [0, 4] },
+  hair: { attach: 'head', offset: [0, 12] },
+  glasses: { attach: 'face', offset: [0, 14] },
+  outfit: { attach: 'chest' },
+  pants: { attach: 'hip', offset: [0, 20] },
+  arms: { attach: 'forearm' },
+  cape: { attach: 'back', offset: [0, -2] },
+  boots: { attach: 'foot' },
 };
-
-/** Which way an avatar looks: at the viewer, or away from it (seen from behind). */
-export const FACINGS = ['front', 'back'] as const;
-export type Facing = (typeof FACINGS)[number];
 
 /** Custom item ids look like "c-<slot>-<name>"; built-in ids are their file names ("hat-party"). */
 export const customItemId = (slot: Slot, name: string) => `c-${slot}-${name}`;

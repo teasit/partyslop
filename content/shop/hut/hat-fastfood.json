@@ -1,9 +1,13 @@
 {
+  "version": 2,
   "name": {
     "de": "Burgerbuden-Kappe",
     "en": "Burger joint cap"
   },
   "order": 90,
-  "sink": 8,
-  "bevel": true
+  "bevel": true,
+  "offset": [
+    0,
+    8
+  ]
 }

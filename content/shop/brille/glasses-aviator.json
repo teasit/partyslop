@@ -1,11 +1,17 @@
 {
+  "version": 2,
   "name": {
     "de": "Pornobrille",
     "en": "Aviators"
   },
   "nsfw": true,
   "order": 720,
-  "y": 13,
-  "back": false,
-  "bevel": true
+  "bevel": true,
+  "views": {
+    "back": false
+  },
+  "offset": [
+    0,
+    13
+  ]
 }

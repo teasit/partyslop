@@ -1,9 +1,13 @@
 {
+  "version": 2,
   "name": {
     "de": "Verkehrshütchen",
     "en": "Traffic cone"
   },
   "order": 500,
-  "sink": 8,
-  "bevel": true
+  "bevel": true,
+  "offset": [
+    0,
+    8
+  ]
 }

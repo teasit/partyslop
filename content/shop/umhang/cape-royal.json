@@ -1,9 +1,13 @@
 {
+  "version": 2,
   "name": {
     "de": "Königsmantel",
     "en": "Royal robe"
   },
   "order": 350,
-  "y": -2,
-  "bevel": true
+  "bevel": true,
+  "offset": [
+    0,
+    -2
+  ]
 }

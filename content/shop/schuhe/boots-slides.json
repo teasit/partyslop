@@ -1,9 +1,13 @@
 {
+  "version": 2,
   "name": {
     "de": "Badelatschen",
     "en": "Slides"
   },
   "order": 1310,
-  "dx": -4,
-  "bevel": true
+  "bevel": true,
+  "pivot": [
+    4,
+    9
+  ]
 }

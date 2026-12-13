@@ -1,13 +1,15 @@
 {
+  "version": 2,
   "name": {
     "de": "Avocado-Toast (statt Eigenheim)",
     "en": "Avocado toast (instead of a house)"
   },
   "order": 1140,
-  "arm": {
-    "place": "gadget",
-    "grip": [7, 9],
-    "over": true
-  },
-  "bevel": true
+  "bevel": true,
+  "attach": "grip",
+  "pivot": [
+    7,
+    9
+  ],
+  "depth": "front"
 }

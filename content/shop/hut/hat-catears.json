@@ -1,9 +1,13 @@
 {
+  "version": 2,
   "name": {
     "de": "Katzenohren-Haarreif",
     "en": "Cat ear headband"
   },
   "order": 540,
-  "sink": 5,
-  "bevel": true
+  "bevel": true,
+  "offset": [
+    0,
+    5
+  ]
 }

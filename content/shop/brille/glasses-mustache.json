@@ -1,11 +1,17 @@
 {
+  "version": 2,
   "name": {
     "de": "Pornobalken",
     "en": "Pornstache"
   },
   "nsfw": true,
   "order": 680,
-  "y": 21,
-  "back": false,
-  "bevel": true
+  "bevel": true,
+  "views": {
+    "back": false
+  },
+  "offset": [
+    0,
+    21
+  ]
 }

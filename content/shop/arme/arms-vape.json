@@ -1,14 +1,16 @@
 {
+  "version": 2,
   "name": {
     "de": "Dampfer (Geschmack: Mango-Eis)",
     "en": "Vape (flavor: mango ice)"
   },
   "tier": "rare",
   "order": 1210,
-  "arm": {
-    "place": "gadget",
-    "grip": [14, 15]
-  },
   "frames": 4,
-  "frameMs": 240
+  "frameMs": 240,
+  "attach": "grip",
+  "pivot": [
+    14,
+    15
+  ]
 }

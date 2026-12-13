@@ -1,12 +1,11 @@
 {
+  "version": 2,
   "name": {
     "de": "Schwimmflügel",
     "en": "Water wings"
   },
   "order": 1090,
-  "arm": {
-    "place": "upper",
-    "sides": "both"
-  },
-  "bevel": true
+  "bevel": true,
+  "attach": "upperArm",
+  "sides": "both"
 }

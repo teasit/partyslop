@@ -1,9 +1,13 @@
 {
+  "version": 2,
   "name": {
     "de": "Duschvorhang",
     "en": "Shower curtain"
   },
   "order": 1220,
-  "y": -2,
-  "bevel": true
+  "bevel": true,
+  "offset": [
+    0,
+    -2
+  ]
 }

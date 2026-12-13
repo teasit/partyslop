@@ -26,11 +26,13 @@ export type ItemDef = Omit<Item, 'price'> & { price?: number };
 
 const IMG_EXT = /\.(png|jpe?g|webp|gif|avif|tiff?)$/i;
 const SAFE_ID = /^[\w-]{1,80}$/;
-/** an item's files: <name>.png, <name>.back.png, <name>.pattern.png, <name>.json */
+/** an item's files: <name>.png, <name>.back.png, .side.png, .top.png, .pattern.png, <name>.json */
 interface Files {
   name: string;
   picture?: string;
   back?: string;
+  side?: string;
+  top?: string;
   pattern?: string;
   json?: string;
   /** in a sub folder "ab18" / "nsfw" */
@@ -54,14 +56,14 @@ function collect(dir: string): Files[] {
   const byName = new Map<string, Files>();
   for (const file of walk(dir)) {
     const base = path.basename(file).replace(/\.[^.]+$/, '');
-    const kind = /\.json$/i.test(file)
-      ? 'json'
-      : /\.back$/i.test(base)
-        ? 'back'
-        : /\.pattern$/i.test(base)
-          ? 'pattern'
-          : 'picture';
-    const name = kind === 'back' || kind === 'pattern' ? base.replace(/\.[^.]+$/, '') : base;
+    const view = /\.(back|side|top|pattern)$/i.exec(base)?.[1].toLowerCase() as
+      | 'back'
+      | 'side'
+      | 'top'
+      | 'pattern'
+      | undefined;
+    const kind = /\.json$/i.test(file) ? 'json' : (view ?? 'picture');
+    const name = view && kind !== 'json' ? base.replace(/\.[^.]+$/, '') : base;
     const key = name.toLowerCase();
     let f = byName.get(key);
     if (!f) byName.set(key, (f = { name, adult: false }));
@@ -165,11 +167,13 @@ export async function prepareItems({
         const frames = meta.anchors.frames ?? 1;
         const out = (suffix: string) => path.join(dest, `${id}${suffix}.png`);
         const url = (suffix: string) => `/media/items/${id}${suffix}.png?v=${version(out(suffix))}`;
-        const pictures: Partial<Pick<Item, 'url' | 'back' | 'pattern'>> = {};
+        const pictures: Partial<Pick<Item, 'url' | 'back' | 'side' | 'top' | 'pattern'>> = {};
         try {
           for (const [src, suffix, key] of [
             [f.picture, '', 'url'],
             [f.back, '--back', 'back'],
+            [f.side, '--side', 'side'],
+            [f.top, '--top', 'top'],
             [f.pattern, '--pattern', 'pattern'],
           ] as const) {
             if (!src) continue;
@@ -187,7 +191,9 @@ export async function prepareItems({
           continue;
         }
         // not visible from behind: on request, and glasses without a picture of their own
-        if (!pictures.back && (meta.back === false || slot === 'glasses')) pictures.back = false;
+        if (!pictures.back && (meta.hidden?.back || slot === 'glasses')) pictures.back = false;
+        if (!pictures.side && meta.hidden?.side) pictures.side = false;
+        if (!pictures.top && meta.hidden?.top) pictures.top = false;
         ids.add(id);
         items.push({
           ...meta.anchors,

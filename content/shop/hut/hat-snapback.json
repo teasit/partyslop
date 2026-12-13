@@ -1,9 +1,13 @@
 {
+  "version": 2,
   "name": {
     "de": "Snapback (verkehrt rum)",
     "en": "Snapback (backwards)"
   },
   "order": 520,
-  "sink": 8,
-  "bevel": true
+  "bevel": true,
+  "offset": [
+    0,
+    8
+  ]
 }

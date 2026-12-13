@@ -1,9 +1,13 @@
 {
+  "version": 2,
   "name": {
     "de": "Afro",
     "en": "Afro"
   },
   "order": 170,
-  "sink": 30,
-  "bevel": true
+  "bevel": true,
+  "offset": [
+    0,
+    30
+  ]
 }

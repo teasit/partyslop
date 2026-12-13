@@ -1,9 +1,12 @@
 {
+  "version": 2,
   "name": {
     "de": "Ordensritter-Rüstung",
     "en": "Knight's armor"
   },
   "order": 390,
-  "arms": "#a8a8b8",
-  "legs": "#7a7a8a"
+  "limb": {
+    "sleeve": "#a8a8b8",
+    "legs": "#7a7a8a"
+  }
 }

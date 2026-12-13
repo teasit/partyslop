@@ -1,12 +1,16 @@
 {
+  "version": 2,
   "name": {
     "de": "Fledermausflügel",
     "en": "Bat wings"
   },
   "tier": "rare",
   "order": 1260,
-  "y": -6,
   "frames": 4,
   "frameMs": 140,
-  "bevel": true
+  "bevel": true,
+  "offset": [
+    0,
+    -6
+  ]
 }

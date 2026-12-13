@@ -1,11 +1,15 @@
 {
+  "version": 2,
   "name": {
     "de": "Hotpants",
     "en": "Hot pants"
   },
   "order": 1000,
-  "y": 20,
-  "pants": {
+  "offset": [
+    0,
+    20
+  ],
+  "limb": {
     "legs": "#5a8ad8",
     "shorts": 2
   }

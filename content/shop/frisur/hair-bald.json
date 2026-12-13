@@ -1,11 +1,15 @@
 {
+  "version": 2,
   "name": {
     "de": "Polierte Glatze",
     "en": "Polished bald head"
   },
   "tier": "rare",
   "order": 670,
-  "sink": 14,
   "frames": 8,
-  "frameMs": 200
+  "frameMs": 200,
+  "offset": [
+    0,
+    14
+  ]
 }

@@ -1,9 +1,13 @@
 {
+  "version": 2,
   "name": {
     "de": "Lange Mähne",
     "en": "Long mane"
   },
   "order": 210,
-  "sink": 48,
-  "bevel": true
+  "bevel": true,
+  "offset": [
+    0,
+    48
+  ]
 }

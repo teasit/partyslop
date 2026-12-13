@@ -1,9 +1,13 @@
 {
+  "version": 2,
   "name": {
     "de": "Plateau-Buffalos",
     "en": "Platform Buffalos"
   },
   "order": 1290,
-  "dx": -2,
-  "bevel": true
+  "bevel": true,
+  "pivot": [
+    2,
+    14
+  ]
 }

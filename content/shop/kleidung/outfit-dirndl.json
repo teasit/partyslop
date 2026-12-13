@@ -1,9 +1,12 @@
 {
+  "version": 2,
   "name": {
     "de": "Dirndl",
     "en": "Dirndl"
   },
   "order": 930,
-  "arms": "#ffffff",
-  "legs": "#f2c79b"
+  "limb": {
+    "sleeve": "#ffffff",
+    "legs": "#f2c79b"
+  }
 }

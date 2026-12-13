@@ -1,9 +1,13 @@
 {
+  "version": 2,
   "name": {
     "de": "Teufelshörner",
     "en": "Devil horns"
   },
   "order": 320,
-  "sink": 4,
-  "bevel": true
+  "bevel": true,
+  "offset": [
+    0,
+    4
+  ]
 }

@@ -1,9 +1,13 @@
 {
+  "version": 2,
   "name": {
     "de": "Goldene Treter",
     "en": "Golden kicks"
   },
   "order": 470,
-  "dx": -4,
-  "bevel": true
+  "bevel": true,
+  "pivot": [
+    4,
+    8
+  ]
 }

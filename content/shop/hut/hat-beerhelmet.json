@@ -1,9 +1,13 @@
 {
+  "version": 2,
   "name": {
     "de": "Bierhelm",
     "en": "Beer helmet"
   },
   "order": 480,
-  "sink": 30,
-  "bevel": true
+  "bevel": true,
+  "offset": [
+    0,
+    30
+  ]
 }

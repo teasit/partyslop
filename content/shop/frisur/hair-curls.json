@@ -1,9 +1,13 @@
 {
+  "version": 2,
   "name": {
     "de": "Feuerrote Locken",
     "en": "Fiery red curls"
   },
   "order": 260,
-  "sink": 34,
-  "bevel": true
+  "bevel": true,
+  "offset": [
+    0,
+    34
+  ]
 }

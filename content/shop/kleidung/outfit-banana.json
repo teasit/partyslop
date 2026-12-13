@@ -1,9 +1,12 @@
 {
+  "version": 2,
   "name": {
     "de": "Bananenkostüm",
     "en": "Banana costume"
   },
   "order": 900,
-  "arms": "#ffe14a",
-  "legs": "#ffe14a"
+  "limb": {
+    "sleeve": "#ffe14a",
+    "legs": "#ffe14a"
+  }
 }

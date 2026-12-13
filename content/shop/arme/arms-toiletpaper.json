@@ -1,12 +1,14 @@
 {
+  "version": 2,
   "name": {
     "de": "Klopapier (Hamsterkauf)",
     "en": "Toilet paper (panic buying)"
   },
   "order": 1150,
-  "arm": {
-    "place": "gadget",
-    "grip": [6, 7]
-  },
-  "bevel": true
+  "bevel": true,
+  "attach": "grip",
+  "pivot": [
+    6,
+    7
+  ]
 }

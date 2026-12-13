@@ -1,9 +1,13 @@
 {
+  "version": 2,
   "name": {
     "de": "Rastas",
     "en": "Dreadlocks"
   },
   "order": 290,
-  "sink": 46,
-  "bevel": true
+  "bevel": true,
+  "offset": [
+    0,
+    46
+  ]
 }

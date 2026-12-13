@@ -1,9 +1,13 @@
 {
+  "version": 2,
   "name": {
     "de": "Heldenumhang",
     "en": "Hero cape"
   },
   "order": 340,
-  "y": -2,
-  "bevel": true
+  "bevel": true,
+  "offset": [
+    0,
+    -2
+  ]
 }

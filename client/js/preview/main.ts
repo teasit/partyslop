@@ -135,14 +135,18 @@ declare global {
     /** index mode: game → fixture ids with their default and allowed player counts */
     __previewGames?: Record<string, PreviewEntry[]>;
     /** the avatar painter, for scripts/avatars.ts (a contact sheet of shop items) */
-    __previewPixel?: { avatarEl: typeof avatarEl; itemCatalog: typeof itemCatalog };
+    __previewPixel?: {
+      avatarEl: typeof avatarEl;
+      itemCatalog: typeof itemCatalog;
+      avatarsLoading: typeof avatarsLoading;
+    };
     /** phone mode: what the screen sent (api.send) */
     __previewSent?: unknown[];
   }
 }
 
 window.__previewErrors = [];
-window.__previewPixel = { avatarEl, itemCatalog };
+window.__previewPixel = { avatarEl, itemCatalog, avatarsLoading };
 window.__previewSent = [];
 window.addEventListener('error', (e) => window.__previewErrors.push(String(e.message)));
 window.addEventListener('unhandledrejection', (e) =>
