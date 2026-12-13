@@ -178,6 +178,23 @@ export const UI_ICONS = {
   tag: ['🏷'],
   numbers: ['🔢'],
   chick: ['🐥'],
+  // ---------------------------------------------------------------- flags (scripts/ui-icons/flags.ts)
+  'flag-de': ['🇩🇪'],
+  'flag-at': ['🇦🇹'],
+  'flag-ch': ['🇨🇭'],
+  'flag-gb': ['🇬🇧'],
+  'flag-fr': ['🇫🇷'],
+  'flag-es': ['🇪🇸'],
+  'flag-it': ['🇮🇹'],
+  'flag-nl': ['🇳🇱'],
+  'flag-pt': ['🇵🇹'],
+  'flag-pl': ['🇵🇱'],
+  'flag-se': ['🇸🇪'],
+  'flag-dk': ['🇩🇰'],
+  'flag-no': ['🇳🇴'],
+  'flag-fi': ['🇫🇮'],
+  'flag-cz': ['🇨🇿'],
+  'flag-tr': ['🇹🇷'],
 } as const satisfies Record<string, readonly string[]>;
 
 export type UiIcon = keyof typeof UI_ICONS;
@@ -195,12 +212,16 @@ const BY_EMOJI = new Map<string, UiIcon>(
 export const uiIconFor = (emoji: string): UiIcon | null =>
   BY_EMOJI.get(bareEmoji(String(emoji).trim())) ?? null;
 
+/** The flag emoji of a country ('de' → 🇩🇪); with a `flag-<country>` icon it shows as pixel art. */
+export const flagEmoji = (country: string) =>
+  String.fromCodePoint(...[...country.toUpperCase()].map((c) => 0x1f1e6 + c.charCodeAt(0) - 65));
+
 /** Splits text into plain parts and emoji that have an icon (for icons inside running text). */
 export function splitIcons(text: string): (string | { icon: UiIcon; emoji: string })[] {
   const out: (string | { icon: UiIcon; emoji: string })[] = [];
   let last = 0;
   for (const m of text.matchAll(
-    /\p{Extended_Pictographic}[︎️]?(?:‍\p{Extended_Pictographic}[︎️]?)*/gu,
+    /\p{Regional_Indicator}{2}|\p{Extended_Pictographic}[︎️]?(?:‍\p{Extended_Pictographic}[︎️]?)*/gu,
   )) {
     const icon = uiIconFor(m[0]);
     if (!icon) continue;

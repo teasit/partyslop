@@ -1,0 +1,128 @@
+{
+  "name": "Schrabbelen",
+  "tagline": "Buchstaben legen, Wörter anzweifeln!",
+  "settings": {
+    "letters": "Sprache der Buchstaben",
+    "tiles": "{n} Steine",
+    "rounds": "Länge",
+    "roundsN": "{n} Runden",
+    "roundsAll": "Bis der Beutel leer ist",
+    "turnTime": "Zeit pro Zug",
+    "reviewTime": "Zeit zum Anzweifeln",
+    "aiCheck": "KI prüft angezweifelte Wörter",
+    "aiOverrule": "Spieler können die KI überstimmen",
+    "aiInfo": "KI-Prüfung",
+    "noAi": "Ohne KI-Key auf dem Server entscheidet allein die Abstimmung, ob ein Wort gilt."
+  },
+  "intro": {
+    "rule1": "Reihum legt ihr Buchstaben aufs Brett – in einer Reihe oder Spalte, angeschlossen an liegende Steine. Das erste Wort geht über die Mitte ★.",
+    "rule2": "Es zählen alle neuen Wörter. Farbige Felder verdoppeln oder verdreifachen Buchstabe (B) oder Wort (W). Alle sieben Steine auf einmal: +50!",
+    "rule3": "Es gibt kein Wörterbuch: Die anderen können Wörter anzweifeln. Stimmt die Mehrheit dagegen, gilt der Zug nicht – du versuchst es nochmal, deine Zeit läuft weiter.",
+    "rule4": "Statt zu legen darfst du Steine tauschen oder passen. Am Ende zählen die Reststeine gegen dich.",
+    "ai": "🤖 Wird ein Wort angezweifelt, entscheidet die KI.",
+    "aiOverrule": "🤖 Wird ein Wort angezweifelt, gibt die KI eine Empfehlung – ihr stimmt ab und könnt sie überstimmen.",
+    "letters": "Buchstaben: {lang} ({n} Steine)",
+    "rounds": "{n} Runden",
+    "roundsAll": "Bis der Beutel leer ist"
+  },
+  "premium": { "l": "2B", "L": "3B", "w": "2W", "W": "3W" },
+  "bag": "{n} im Beutel",
+  "round": "Runde {n}/{total}",
+  "roundOnly": "Runde {n}",
+  "turn": "{name} ist dran",
+  "stage": {
+    "doubt": "Echte Wörter?",
+    "ai": "Die KI prüft …",
+    "vote": "Abstimmung: Gilt das?",
+    "accepted": "Gilt!",
+    "rejected": "Gilt nicht!"
+  },
+  "review": {
+    "flags": "{n}× angezweifelt",
+    "aiValid": "KI: gültig",
+    "aiInvalid": "KI: ungültig",
+    "aiNone": "KI: keine Antwort",
+    "kept": "gilt",
+    "out": "gilt nicht",
+    "done": "{n}/{total} haben entschieden",
+    "again": "{name} versucht es nochmal"
+  },
+  "log": {
+    "swap": "tauscht {n}",
+    "pass": "passt",
+    "timeout": "Zeit um",
+    "bingo": "alle sieben!"
+  },
+  "final": {
+    "title": "Abrechnung",
+    "left": "−{n} Reststeine",
+    "bonus": "+{n} ausgemacht"
+  },
+  "label": "{n} Punkte",
+  "points": "{n} Pkt.",
+  "player": {
+    "yourTurn": "Du bist dran!",
+    "wait": "{name} ist dran …",
+    "hint": "Tippe einen Stein und dann ein Feld.",
+    "play": "Legen",
+    "recall": "Zurück",
+    "shuffle": "Mischen",
+    "swap": "Tauschen",
+    "swapPick": "Tippe die Steine, die du tauschen willst.",
+    "swapGo": "{n} tauschen",
+    "cancel": "Abbrechen",
+    "pass": "Passen",
+    "passSure": "Wirklich passen?",
+    "zoom": "Zoom",
+    "score": "{n} Punkte",
+    "blank": "Für welchen Buchstaben steht der Joker?",
+    "doubtTitle": "Echte Wörter?",
+    "doubtHint": "Tippe Wörter an, die du anzweifelst.",
+    "allGood": "Alles echt 👍",
+    "doubtGo": "Anzweifeln ({n})",
+    "voteTitle": "Gilt das?",
+    "voteHint": "Vorausgewählt ist, was die KI sagt – tippe ein Wort an, um anders zu stimmen.",
+    "voteGo": "Abstimmen",
+    "valid": "gilt",
+    "invalid": "gilt nicht",
+    "sent": "Abgegeben – warte auf die anderen …",
+    "reviewing": "Die anderen prüfen deine Wörter …",
+    "aiChecking": "Die KI prüft die Wörter …",
+    "rejected": "Gilt nicht: {words}. Versuch's nochmal – deine Zeit läuft weiter!",
+    "rejectedAi": "Die KI lässt {words} nicht gelten. Versuch's nochmal – deine Zeit läuft weiter!",
+    "over": "Spiel vorbei!",
+    "errors": {
+      "empty": "Leg erst Steine aufs Brett.",
+      "occupied": "Da liegt schon ein Stein.",
+      "line": "Alle Steine in eine Reihe oder Spalte.",
+      "gap": "Keine Lücken zwischen den Steinen.",
+      "center": "Das erste Wort muss über die Mitte ★.",
+      "detached": "Schließ an Steine an, die schon liegen.",
+      "short": "Ein Wort braucht mindestens zwei Buchstaben.",
+      "not_yours": "Das ist nicht dein Stein.",
+      "blank": "Wähle einen Buchstaben für den Joker.",
+      "swap": "Tauschen geht nicht mehr – zu wenig im Beutel.",
+      "not_your_turn": "Du bist nicht dran."
+    }
+  },
+  "stats": {
+    "played": "Schrabbelen gespielt",
+    "won": "Schrabbelen gewonnen",
+    "words": "Wörter gelegt",
+    "bingos": "Alle sieben gelegt",
+    "rejected": "Wörter abgelehnt bekommen",
+    "doubts": "Mal angezweifelt"
+  },
+  "ach": {
+    "bingo": { "name": "Alle Sieben", "desc": "Alle sieben Steine in einem Zug gelegt." },
+    "big": { "name": "Wortgewaltig", "desc": "60 Punkte oder mehr mit einem Zug." },
+    "survivor": {
+      "name": "Echt jetzt!",
+      "desc": "Ein angezweifeltes Wort hat die Prüfung überstanden."
+    },
+    "overruled": {
+      "name": "Mensch schlägt Maschine",
+      "desc": "Die KI war dagegen, die Mitspieler haben dein Wort trotzdem gelten lassen."
+    }
+  }
+}

@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { uiIcons } from '../scripts/ui-icons.ts';
-import { UI_ICONS, uiIconFor, splitIcons } from '../shared/ui-icons.ts';
+import { UI_ICONS, uiIconFor, splitIcons, flagEmoji } from '../shared/ui-icons.ts';
 import { DEFAULT_EMOJI_EMOTIONS } from '../server/emotes.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -53,5 +53,17 @@ test('ui icons: running text is split around the emoji that have icons', () => {
     { icon: 'warning', emoji: '⚠️' },
     ' b ',
     { icon: 'party', emoji: '🎉' },
+  ]);
+});
+
+test('ui icons: flags – by country code, in running text too', () => {
+  assert.equal(flagEmoji('de'), '🇩🇪');
+  assert.equal(uiIconFor(flagEmoji('gb')), 'flag-gb');
+  assert.equal(uiIconFor('🇩🇪'), 'flag-de');
+  assert.equal(uiIconFor('🇯🇵'), null, 'no art yet: stays an emoji');
+  assert.deepEqual(splitIcons('🇩🇪 Deutsch'), [{ icon: 'flag-de', emoji: '🇩🇪' }, ' Deutsch']);
+  assert.deepEqual(splitIcons('🇫🇷🇮🇹'), [
+    { icon: 'flag-fr', emoji: '🇫🇷' },
+    { icon: 'flag-it', emoji: '🇮🇹' },
   ]);
 });
