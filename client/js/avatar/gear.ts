@@ -6,7 +6,14 @@
  */
 import { SLOTS, type ItemAnchors, type Slot, type View } from '/shared/items.js';
 import { withDefaults } from '/shared/itemfiles.js';
-import { canvas2d, itemCatalog, itemPicture, type CatalogItem, type Img, type Look } from './core.js';
+import {
+  canvas2d,
+  itemCatalog,
+  itemPicture,
+  type CatalogItem,
+  type Img,
+  type Look,
+} from './core.js';
 
 /** An equipped item and its picture (null: arm skins of colours only); animated: all frames. */
 export type GearPiece = {
@@ -81,7 +88,12 @@ function blob(w: number, h: number, color: string, inner?: string): HTMLCanvasEl
   if (inner) {
     ctx.globalCompositeOperation = 'source-atop';
     ctx.fillStyle = inner;
-    ctx.fillRect(Math.round(w * 0.25), Math.round(h * 0.25), Math.round(w * 0.5), Math.round(h * 0.5));
+    ctx.fillRect(
+      Math.round(w * 0.25),
+      Math.round(h * 0.25),
+      Math.round(w * 0.5),
+      Math.round(h * 0.5),
+    );
   }
   return ctx.canvas;
 }
@@ -140,7 +152,11 @@ export function fallbackPicture(img: Img, slot: Slot, view: 'side' | 'top'): Img
     case 'outfit':
       return blob(Math.max(w, 40), 14, mainColor(img));
     case 'cape':
-      return blob(Math.max(12, Math.round(w * 0.8)), Math.max(6, Math.round(h / 3)), mainColor(img));
+      return blob(
+        Math.max(12, Math.round(w * 0.8)),
+        Math.max(6, Math.round(h / 3)),
+        mainColor(img),
+      );
     case 'boots': {
       const c = mainColor(img);
       return blob(8, 10, c, darker(c, 0.85));
@@ -184,9 +200,7 @@ export async function gearOf(player: Look | null | undefined, view: View = 'fron
       const mirror = view === 'back' && !own;
       const src = own || it.url;
       const [frames, pattern] = await Promise.all([
-        src
-          ? itemPicture(src, color, { frames: it.frames, bevel: it.bevel, mirror })
-          : null,
+        src ? itemPicture(src, color, { frames: it.frames, bevel: it.bevel, mirror }) : null,
         it.pattern ? itemPicture(it.pattern, color, { bevel: it.patternBevel }) : null,
       ]);
       // arm skins without a picture (only colours / patterns) still count
@@ -194,9 +208,9 @@ export async function gearOf(player: Look | null | undefined, view: View = 'fron
       let pics: Img[] | null = frames;
       const fallback = !own && (view === 'side' || view === 'top') && !!frames;
       if (fallback) {
-        pics = frames!.map((f) => cachedFallback(f, slot, view as 'side' | 'top')).filter(
-          (x): x is Img => !!x,
-        );
+        pics = frames!
+          .map((f) => cachedFallback(f, slot, view as 'side' | 'top'))
+          .filter((x): x is Img => !!x);
         if (!pics.length) return;
       }
       out[slot] = {

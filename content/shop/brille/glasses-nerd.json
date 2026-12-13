@@ -9,8 +9,5 @@
   "views": {
     "back": false
   },
-  "offset": [
-    0,
-    13
-  ]
+  "offset": [0, 13]
 }

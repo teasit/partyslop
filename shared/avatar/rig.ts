@@ -197,7 +197,11 @@ function swingYZ(p: V3, pivot: V3, deg: number): V3 {
   const a = (deg * Math.PI) / 180;
   const dy = p[1] - pivot[1];
   const dz = p[2] - pivot[2];
-  return [p[0], pivot[1] + dy * Math.cos(a) - dz * Math.sin(a), pivot[2] + dy * Math.sin(a) + dz * Math.cos(a)];
+  return [
+    p[0],
+    pivot[1] + dy * Math.cos(a) - dz * Math.sin(a),
+    pivot[2] + dy * Math.sin(a) + dz * Math.cos(a),
+  ];
 }
 /** Swings a whole arm / leg around its root (elbow / knee bend added on top, `bend` degrees). */
 export function swingArm(a: Arm, deg: number, bend = 0): Arm {
@@ -275,7 +279,8 @@ export function holdArm(rest: 'low' | 'high', torso: V3, side: Side = 'L'): Arm 
  * and releases through the ball): at the top of the backswing they are high behind the head.
  */
 export function swingGrip3(deg: number): V3 {
-  const handA = (deg >= 0 ? Math.min(140, deg * 0.72) : Math.max(-150, deg * 0.82)) * (Math.PI / 180);
+  const handA =
+    (deg >= 0 ? Math.min(140, deg * 0.72) : Math.max(-150, deg * 0.82)) * (Math.PI / 180);
   return [MID - Math.sin(handA) * 25, 46 + Math.cos(handA) * 23, 2 + Math.cos(handA) * 10];
 }
 /** The grip of swingGrip3 seen in a view (body grid art pixels). */
@@ -402,10 +407,9 @@ export function reach(view: View, a: Arm, target: V2, side: Side, stretch = 0): 
   const cosA = Math.max(-1, Math.min(1, (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d)));
   const A = Math.acos(cosA);
   const base = Math.atan2(dy, dx);
-  const elbows = [base + A, base - A].map((ea): V2 => [
-    S[0] + Math.cos(ea) * l1,
-    S[1] + Math.sin(ea) * l1,
-  ]);
+  const elbows = [base + A, base - A].map(
+    (ea): V2 => [S[0] + Math.cos(ea) * l1, S[1] + Math.sin(ea) * l1],
+  );
   // outwards (away from the body's middle) – from the side: downwards
   const score = ([ex, ey]: V2) => (view === 'side' ? ey : Math.abs(ex - MID) + ey * 0.01);
   const E = score(elbows[0]) >= score(elbows[1]) ? elbows[0] : elbows[1];

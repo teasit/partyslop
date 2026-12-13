@@ -6,8 +6,5 @@
   },
   "order": 230,
   "bevel": true,
-  "offset": [
-    0,
-    28
-  ]
+  "offset": [0, 28]
 }

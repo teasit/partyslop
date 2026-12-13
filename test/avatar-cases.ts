@@ -30,10 +30,16 @@ export function goldenCases(
 ): GoldenCase[] {
   const out: GoldenCase[] = [];
   for (const view of views)
-    for (const clip of PLAIN_CLIPS) out.push({ file: `plain--${view}--${clip}.png`, equip: {}, view, clip });
+    for (const clip of PLAIN_CLIPS)
+      out.push({ file: `plain--${view}--${clip}.png`, equip: {}, view, clip });
   for (const it of items)
     for (const view of views)
       for (const clip of ITEM_CLIPS)
-        out.push({ file: `${it.id}--${view}--${clip}.png`, equip: { [it.slot]: it.id }, view, clip });
+        out.push({
+          file: `${it.id}--${view}--${clip}.png`,
+          equip: { [it.slot]: it.id },
+          view,
+          clip,
+        });
   return out;
 }

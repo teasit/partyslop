@@ -5,10 +5,7 @@
     "en": "Long johns"
   },
   "order": 980,
-  "offset": [
-    0,
-    20
-  ],
+  "offset": [0, 20],
   "limb": {
     "legs": "#f0e4cc"
   }

@@ -1,12 +1,9 @@
 /**
  * The pixel art of Bombenstimmung, drawn into small canvases (16 px tiles): floor and pillars in
- * two themes (arena A warm sandstone, arena B cool slate), crates, the item icons, bombs, flames
- * and the bombers (a body in the player's colour with their face on top). Used by the TV stage
+ * two themes (arena A warm sandstone, arena B cool slate), crates, the item icons, bombs and
+ * flames (the players are their real avatars, see scene.ts). Used by the TV stage
  * (as PixiJS textures) and by the phone (HUD icons, the ghost's mini map).
  */
-import { paintTiny, TINY_H, TINY_W } from '/js/avatar/tiny.js';
-import { bodyAt, type Body } from '/shared/avatar/rig.js';
-import type { View } from '/shared/items.js';
 import { FLOOR, PILLAR, CRATE, type ItemKind } from '/shared/games/blast.js';
 
 export const T = 16;
@@ -204,50 +201,6 @@ export function flameCanvas(kind: 'c' | 'h' | 'v', f: number): HTMLCanvasElement
       px(c, mid, 4, 0, 8, 16);
       px(c, core, 6, 0, 4, 16);
     }
-  });
-}
-
-export const BOMBER_W = TINY_W;
-export const BOMBER_H = TINY_H;
-
-/** The frames of a bomber sheet (columns): standing, the two steps of walking, dropping a bomb. */
-export const POSE_STAND = 0;
-export const POSE_STEP_A = 1;
-export const POSE_STEP_B = 2;
-export const POSE_DROP = 3;
-export const BOMBER_FRAMES = 4;
-
-/** the rows of a bomber sheet: walking down (front), up (back), sideways (side, faces right) */
-export const BOMBER_ROWS: View[] = ['front', 'back', 'side'];
-
-/** The rig body of a sheet frame (POSE_*). */
-function bomberBody(pose: number): Body {
-  if (pose === POSE_STEP_A) return bodyAt({ clip: 'walk', t: 0 });
-  if (pose === POSE_STEP_B) return bodyAt({ clip: 'walk', t: 0.32 });
-  const b = bodyAt({ clip: 'idle', breathe: false });
-  if (pose === POSE_DROP) {
-    // both hands down in front (putting a bomb on the floor)
-    b.arms.R = { ...b.arms.R, hand: [20, 66, 12] };
-    b.arms.L = { ...b.arms.L, hand: [36, 66, 12] };
-  }
-  return b;
-}
-
-/**
- * A bomber sheet: the player's avatar rig at low detail (avatar/tiny.ts) – the face of the player
- * on a little body in their colour. Columns are the poses (POSE_*), rows the views (BOMBER_ROWS).
- * Walking swings the legs and the arms against each other; dropping a bomb puts both hands down
- * in front. Drawn again when the face canvas has loaded.
- */
-export function paintBomber(c: HTMLCanvasElement, color: string, face: HTMLCanvasElement | null) {
-  c.width = BOMBER_W * BOMBER_FRAMES;
-  c.height = BOMBER_H * BOMBER_ROWS.length;
-  const g = c.getContext('2d')!;
-  g.imageSmoothingEnabled = false;
-  g.clearRect(0, 0, c.width, c.height);
-  BOMBER_ROWS.forEach((view, row) => {
-    for (let pose = 0; pose < BOMBER_FRAMES; pose++)
-      paintTiny(g, pose * BOMBER_W, row * BOMBER_H, bomberBody(pose), view, color, face);
   });
 }
 

@@ -6,8 +6,5 @@
   },
   "order": 470,
   "bevel": true,
-  "pivot": [
-    4,
-    8
-  ]
+  "pivot": [4, 8]
 }

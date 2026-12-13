@@ -13,8 +13,7 @@ import { itemFileMeta } from '../shared/itemfiles.ts';
 const args = process.argv.slice(2);
 const check = args.includes('--check');
 const root = path.resolve(
-  args.find((a) => !a.startsWith('--')) ??
-    path.join(import.meta.dirname, '..', 'content', 'shop'),
+  args.find((a) => !a.startsWith('--')) ?? path.join(import.meta.dirname, '..', 'content', 'shop'),
 );
 
 /** The keys every format shares, in the order they are written. */
@@ -47,7 +46,8 @@ for (const slot of SLOTS as readonly Slot[]) {
     }
     const out: Record<string, unknown> = { version: 2 };
     for (const k of KEEP) if (raw[k] !== undefined) out[k] = raw[k];
-    if (meta.hidden) out.views = Object.fromEntries(Object.keys(meta.hidden).map((v) => [v, false]));
+    if (meta.hidden)
+      out.views = Object.fromEntries(Object.keys(meta.hidden).map((v) => [v, false]));
     for (const k of [
       'attach',
       'pivot',

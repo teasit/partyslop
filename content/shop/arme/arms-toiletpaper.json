@@ -7,8 +7,5 @@
   "order": 1150,
   "bevel": true,
   "attach": "grip",
-  "pivot": [
-    6,
-    7
-  ]
+  "pivot": [6, 7]
 }

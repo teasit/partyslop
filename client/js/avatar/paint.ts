@@ -194,7 +194,9 @@ function pivotOf(g: GearPiece, img: Img, view: View): V2 {
         if (view === 'side') return [w - 2, 0];
         return view === 'top' ? [Math.ceil(w / 2), hh] : [Math.ceil(w / 2), 0];
       case 'foot':
-        return view === 'top' ? [Math.ceil(w / 2), Math.ceil(hh / 2)] : [Math.floor((w - 8) / 2), hh];
+        return view === 'top'
+          ? [Math.ceil(w / 2), Math.ceil(hh / 2)]
+          : [Math.floor((w - 8) / 2), hh];
       default:
         return [Math.floor(w / 2), Math.floor(hh / 2)];
     }
@@ -503,7 +505,8 @@ export function paintAvatar(
     switch (attach) {
       case 'head':
       case 'face':
-        if (view === 'top') return [headC[0], headTL[1] + hhh / 2 + (attach === 'face' ? hhh / 2 : 0)];
+        if (view === 'top')
+          return [headC[0], headTL[1] + hhh / 2 + (attach === 'face' ? hhh / 2 : 0)];
         if (view === 'side')
           return attach === 'face' ? [headTL[0] + 36, headTL[1]] : [headTL[0] + 18, headTL[1]];
         return [headC[0], headC[1] - 20];
@@ -520,7 +523,13 @@ export function paintAvatar(
     }
   };
   /** an item picture on its anchor (pivot + offset) */
-  function placeItem(c2: CanvasRenderingContext2D, g: GearPiece, img: Img, attach: string, extraY = 0) {
+  function placeItem(
+    c2: CanvasRenderingContext2D,
+    g: GearPiece,
+    img: Img,
+    attach: string,
+    extraY = 0,
+  ) {
     const [ax, ay] = anchorOf(attach);
     const [px, py] = pivotOf(g, img, view);
     const [ox, oy] = offsetOf(g, view);
@@ -588,7 +597,8 @@ export function paintAvatar(
     const img = frameOf(gear.arms, now);
     if (!img || !armsItem || hidesArms) return;
     const rc = rectOn(ctx);
-    const at = (x: number, y: number, flip = false) => put(ctx, img, Math.round(x), Math.round(y), flip);
+    const at = (x: number, y: number, flip = false) =>
+      put(ctx, img, Math.round(x), Math.round(y), flip);
     const back = view === 'back';
     const one = armsItem.sides === 'one';
     for (const side of sides) {
@@ -599,7 +609,10 @@ export function paintAvatar(
         if (side !== gripSide) continue;
         const [gx, gy] =
           view === 'front' || view === 'back'
-            ? (armsItem.pivot as V2 | undefined) ?? [Math.floor(img.width / 2), Math.floor(img.height / 2)]
+            ? ((armsItem.pivot as V2 | undefined) ?? [
+                Math.floor(img.width / 2),
+                Math.floor(img.height / 2),
+              ])
             : [Math.floor(img.width / 2), Math.floor(img.height / 2)];
         // seen from behind the gadget is mirrored, like the arm
         const ax = back ? img.width - 1 - gx : gx;

@@ -1,17 +1,15 @@
 /**
  * The avatar lab (/preview.html?lab): one avatar in all four views at once, every clip with a time
- * scrubber, hand targets to drag (IK), an item picker per slot, the tiny figure (Blast) and the
- * golfer – a place to look at the rig and at new item pictures without starting a game.
+ * scrubber, hand targets to drag (IK), an item picker per slot and the golfer – a place to look at the rig and at new item pictures without starting a game.
  *
  * Items without an own side / top picture are listed: their pictures are made from the front one.
  */
 import { h, clear } from '../common/dom.js';
 import { itemCatalog } from '../avatar/core.js';
 import { AvatarSprite, animateSprite } from '../avatar/sprite.js';
-import { paintTiny, TINY_H, TINY_W } from '../avatar/tiny.js';
 import { Golfer } from '/games/golf/golfer.js';
-import { bodyAt, CLIPS, GRID_W, type Clip, type Side, type V2 } from '/shared/avatar/rig.js';
-import { SLOTS, VIEWS, type Slot, type View } from '/shared/items.js';
+import { CLIPS, GRID_W, type Clip, type Side, type V2 } from '/shared/avatar/rig.js';
+import { SLOTS, VIEWS, type Slot } from '/shared/items.js';
 import type { Look } from '../avatar/core.js';
 
 const SCALE = 3;
@@ -31,7 +29,6 @@ export async function lab(root: HTMLElement) {
     return { view, sp };
   });
   const golfer = new Golfer(look);
-  const tiny = h('canvas', { width: TINY_W * 4, height: TINY_H }) as HTMLCanvasElement;
 
   // the stage: the four views side by side (front view: drag the hands)
   const stage = h('div.lab-stage');
@@ -42,12 +39,7 @@ export async function lab(root: HTMLElement) {
   }
   golfer.canvas.style.width = `${golfer.canvas.width * 2}px`;
   golfer.canvas.style.imageRendering = 'pixelated';
-  tiny.style.width = `${tiny.width * 6}px`;
-  tiny.style.imageRendering = 'pixelated';
-  stage.append(
-    h('div.lab-view', h('div.lab-label', 'golf'), golfer.canvas),
-    h('div.lab-view', h('div.lab-label', 'tiny (blast)'), tiny),
-  );
+  stage.append(h('div.lab-view', h('div.lab-label', 'golf'), golfer.canvas));
 
   // dragging in the front view moves the nearer hand there (the painter reaches with IK)
   const front = sprites[0].sp.canvas;
@@ -166,12 +158,6 @@ export async function lab(root: HTMLElement) {
     for (const { view, sp } of sprites)
       sp.set({ view, clip, t: ct, speed, hands: { ...hands }, breathe: clip === 'idle' });
     golfer.paint(215 - (t / 4) * 425);
-    const g = tiny.getContext('2d')!;
-    g.clearRect(0, 0, tiny.width, tiny.height);
-    const body = bodyAt({ clip, t: ct, speed });
-    (['front', 'back', 'side', 'top'] as View[]).forEach((v, i) =>
-      paintTiny(g, i * TINY_W, 0, body, v, look.color || '#3a8aff', null),
-    );
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);

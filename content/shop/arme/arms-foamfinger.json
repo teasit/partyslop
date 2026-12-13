@@ -7,9 +7,6 @@
   "order": 1130,
   "bevel": true,
   "attach": "grip",
-  "pivot": [
-    6,
-    21
-  ],
+  "pivot": [6, 21],
   "rest": "high"
 }

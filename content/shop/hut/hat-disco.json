@@ -8,8 +8,5 @@
   "order": 580,
   "frames": 3,
   "frameMs": 180,
-  "offset": [
-    0,
-    8
-  ]
+  "offset": [0, 8]
 }

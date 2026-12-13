@@ -224,9 +224,9 @@ export function v1ToV2(
         const arm = nested<Record<string, unknown>>('arm', v, ARM_V1, problems);
         if (!arm) break;
         const place = (arm.place as string) || 'wrist';
-        a.attach = (
-          { wrist: 'forearm', hand: 'hand', upper: 'upperArm', gadget: 'grip' } as const
-        )[place as 'wrist'];
+        a.attach = ({ wrist: 'forearm', hand: 'hand', upper: 'upperArm', gadget: 'grip' } as const)[
+          place as 'wrist'
+        ];
         if (arm.grip) a.pivot = arm.grip as [number, number];
         if (arm.over) a.depth = 'front';
         if (arm.hold) a.rest = arm.hold as 'low' | 'high';

@@ -9,9 +9,6 @@
   "frames": 4,
   "frameMs": 120,
   "attach": "grip",
-  "pivot": [
-    5,
-    37
-  ],
+  "pivot": [5, 37],
   "rest": "high"
 }
