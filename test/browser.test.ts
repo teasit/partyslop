@@ -327,6 +327,43 @@ test(
   },
 );
 
+test(
+  'browser: mood busts – cut at the waist, a sign per mood, a flash returns',
+  { skip },
+  async () => {
+    const { page, errors, close } = await open('/preview.html?lab');
+    await page.waitForSelector('.lab-busts .bust .bust-avatar canvas', { timeout: 10_000 });
+    const moods = await page.$$eval('.lab-busts .bust', (els) =>
+      els.map((e) => ({
+        mood: [...e.classList].find((c) => c.startsWith('mood-')),
+        mark: e.querySelector('.bust-mark') !== null,
+        // the bust is shorter than the avatar inside (the legs are cut off)
+        cut:
+          e.getBoundingClientRect().height <
+          e.querySelector('canvas')!.getBoundingClientRect().height,
+      })),
+    );
+    assert.deepEqual(
+      moods.slice(0, 5).map((m) => m.mood),
+      ['mood-idle', 'mood-thinking', 'mood-happy', 'mood-sad', 'mood-angry'],
+    );
+    assert.ok(moods.every((m) => m.cut));
+    assert.deepEqual(
+      moods.filter((m) => m.mark).map((m) => m.mood),
+      ['mood-thinking', 'mood-angry', 'mood-surprised', 'mood-thinking'],
+    );
+    // the last bust thinks; "timeout" makes it angry for a moment (REACT_MS), then it thinks again
+    const last = page.locator('.lab-busts .lab-view').last();
+    await last.getByRole('button', { name: 'timeout' }).click();
+    assert.match((await last.locator('.bust').getAttribute('class'))!, /mood-angry/);
+    await page.waitForSelector('.lab-busts .lab-view:last-child .bust.mood-thinking', {
+      timeout: 5_000,
+    });
+    assert.deepEqual(errors, []);
+    await close();
+  },
+);
+
 test('browser: the admin page loads on the admin port', { skip }, async () => {
   const ctx = await browser.newContext();
   const page = await ctx.newPage();

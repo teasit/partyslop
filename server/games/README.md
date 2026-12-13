@@ -259,6 +259,15 @@ Useful parts of `api` (`client/js/common/api.ts`): `send(msg)` (phone → `onPla
 (phone: watching instead of playing). `avatarEl(p, { hd: 4, head: 'mystery' })` draws a
 higher-res head (for real faces) or a question-mark head (see `client/games/whoami`).
 
+**Moods in turn-based games**: `<Bust p={p} mood={…} />` (components) or `new MoodBust(p)`
+(`/js/common/bust.js`) draws a player's avatar from the waist up, showing how they feel: `turn`
+(thinking, a question mark above the head), `waiting`, `scored`, `lost` (sad), `timeout`
+(angry) or any avatar pose. `mood` is the resting mood; `flash` plays one for a moment whenever
+`flashKey` changes (imperative: `bust.flash('timeout')`), then the resting mood comes back. The
+game decides where the bust goes (e.g. above the row of the player whose turn it is); it keeps
+emote reactions and look changes. All moods side by side: the avatar lab
+(`/preview.html?lab`).
+
 Styling: the shared pixel CSS (`.panel`, `.btn`, `.chip`, `.card`, pixel fonts) is always loaded.
 Game CSS lives in `public/games/<id>/` and is loaded with `useCss(…)` – and stays in the page
 once loaded, so every class and `@keyframes` name gets the game's own prefix (`.xy-board`);

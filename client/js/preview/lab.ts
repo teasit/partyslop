@@ -7,6 +7,7 @@
 import { h, clear } from '../common/dom.js';
 import { itemCatalog } from '../avatar/core.js';
 import { AvatarSprite, animateSprite } from '../avatar/sprite.js';
+import { MoodBust, TURN_MOODS, type Mood } from '../common/bust.js';
 import { Golfer } from '/games/golf/golfer.js';
 import { CLIPS, GRID_W, type Clip, type Side, type V2 } from '/shared/avatar/rig.js';
 import { SLOTS, VIEWS, type Slot } from '/shared/items.js';
@@ -40,6 +41,31 @@ export async function lab(root: HTMLElement) {
   golfer.canvas.style.width = `${golfer.canvas.width * 2}px`;
   golfer.canvas.style.imageRendering = 'pixelated';
   stage.append(h('div.lab-view', h('div.lab-label', 'golf'), golfer.canvas));
+
+  // the busts of turn-based games (MoodBust): every turn mood, the other poses, and a flash
+  const moods: Mood[] = [
+    ...(Object.keys(TURN_MOODS) as Mood[]),
+    'surprised',
+    'proud',
+    'laughing',
+    'disappointed',
+  ];
+  const busts = moods.map((mood) => ({ mood, bust: new MoodBust(look, { mood, scale: SCALE }) }));
+  const flashBust = new MoodBust(look, { mood: 'turn', scale: SCALE });
+  const bustRow = h(
+    'div.lab-stage.lab-busts',
+    busts.map(({ mood, bust }) => h('div.lab-view', bust.el, h('div.lab-label', mood))),
+    h(
+      'div.lab-view',
+      flashBust.el,
+      h(
+        'div.row',
+        (['lost', 'timeout', 'scored'] as Mood[]).map((m) =>
+          h('button.btn.small.ghost', { onclick: () => flashBust.flash(m) }, m),
+        ),
+      ),
+    ),
+  );
 
   // dragging in the front view moves the nearer hand there (the painter reaches with IK)
   const front = sprites[0].sp.canvas;
@@ -93,6 +119,8 @@ export async function lab(root: HTMLElement) {
   const relook = () => {
     for (const { sp } of sprites) sp.setLook({ ...look });
     golfer.sprite.setLook({ ...look });
+    for (const { bust } of busts) bust.setPlayer({ ...look });
+    flashBust.setPlayer({ ...look });
   };
   colorIn.addEventListener('input', () => {
     look.color = colorIn.value;
@@ -130,7 +158,8 @@ export async function lab(root: HTMLElement) {
      .lab-pickers,.lab-stage{display:flex;flex-wrap:wrap;gap:8px;align-items:flex-end;margin:8px 0}
      .lab-view{display:flex;flex-direction:column;align-items:center;gap:4px}
      .lab-label{font-size:12px;opacity:.7}
-     .lab{overflow:auto}`,
+     .lab{overflow:auto}
+     .lab-busts{gap:24px;padding-top:32px}`,
   );
   clear(root).append(
     style,
@@ -140,6 +169,8 @@ export async function lab(root: HTMLElement) {
       h('div.row.wrap', clipSel, playBtn, scrub, speedSel, resetHands, colorIn),
       pickers,
       stage,
+      h('h3', 'Busts (MoodBust)'),
+      bustRow,
       fallbacks,
     ),
   );
