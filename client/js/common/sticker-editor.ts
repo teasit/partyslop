@@ -189,6 +189,32 @@ function shrink(src: CanvasImageSource, w: number, hh: number, max: number): HTM
   return c;
 }
 
+/**
+ * The pixels of a decoded frame, copied to memory before the frame is closed. Drawing the frame
+ * straight onto a canvas and closing it right after lets Chrome hand the frame's (GPU) buffer to
+ * the next frame before the drawing is done – parts of a later frame end up in this one: streaks
+ * and lines where the picture moves. copyTo() is finished when it returns.
+ */
+async function framePixels(image: VideoFrame): Promise<HTMLCanvasElement> {
+  const w = image.displayWidth;
+  const hh = image.displayHeight;
+  const c = canvas(w, hh);
+  const ctx = c.getContext('2d')!;
+  try {
+    const rect = image.visibleRect ?? undefined;
+    const data = new Uint8ClampedArray(w * hh * 4);
+    if (!rect || rect.width !== w || rect.height !== hh) throw new Error('scaled frame');
+    await image.copyTo(data, { rect, format: 'RGBA', layout: [{ offset: 0, stride: w * 4 }] });
+    ctx.putImageData(new ImageData(data, w, hh), 0, 0);
+  } catch {
+    // older browsers (no format conversion): a bitmap of the frame, made before it is closed
+    const bmp = await createImageBitmap(image);
+    ctx.drawImage(bmp, 0, 0, w, hh);
+    bmp.close();
+  }
+  return c;
+}
+
 /** All frames of an animated picture (WebCodecs), else the picture itself. */
 async function decode(blob: Blob, animated: boolean): Promise<Frames> {
   if (animated && typeof ImageDecoder !== 'undefined' && /gif|webp|png|avif/i.test(blob.type)) {
@@ -201,7 +227,8 @@ async function decode(blob: Blob, animated: boolean): Promise<Frames> {
         const delays: number[] = [];
         for (let i = 0; i < n; i++) {
           const { image } = await dec.decode({ frameIndex: i });
-          list.push(shrink(image, image.displayWidth, image.displayHeight, MAX_SRC_ANIM));
+          const pixels = await framePixels(image);
+          list.push(shrink(pixels, pixels.width, pixels.height, MAX_SRC_ANIM));
           delays.push(Math.max(20, Math.round((image.duration ?? 100_000) / 1000)));
           image.close();
         }
