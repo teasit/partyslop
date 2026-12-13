@@ -605,11 +605,15 @@
 }
 .bsp-minus {
   width: 100%;
-  font-size: 1.2rem;
+  min-height: 32px;
+  margin-top: 4px;
+  font-size: 1.4rem;
+  font-weight: bold;
   line-height: 1;
   color: var(--text);
-  background: none;
+  background: #5a2440;
   border: none;
+  box-shadow: 0 0 0 2px var(--line);
   cursor: pointer;
 }
 .bsp-minus:disabled {
