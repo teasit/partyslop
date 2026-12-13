@@ -324,6 +324,40 @@ export function PadToast({ toast }: { toast: PadToastState | null }) {
 }
 
 /** The keyboard hint at the bottom (only with a mouse: phones don't need it). */
+/**
+ * The start screen of a pad: a big button over everything (the pad behind is locked – see
+ * `Controller.lock`) and a hint. Used to calibrate the tilt: the way the phone is held when Start
+ * is tapped becomes level. The tap also counts as the gesture iOS wants for the motion sensors.
+ */
+export function PadStart({
+  api,
+  hint,
+  onStart,
+}: {
+  api: PlayerApi<any>;
+  hint?: string;
+  onStart: () => void;
+}) {
+  if (!padStartShown()) return null;
+  return (
+    <div class="pp-pad-start" onPointerDown={(e) => e.stopPropagation()}>
+      <button type="button" class="pp-pad-start-btn" onClick={onStart}>
+        {api.t('common.pad.start')}
+      </button>
+      {hint && <div class="pp-pad-start-hint">{hint}</div>}
+    </div>
+  );
+}
+
+/**
+ * The preview page (/preview.html) shows a phone fixture as it is in the middle of the round: no
+ * start screen over it – unless the fixture's id says it is about it ("start").
+ */
+export function padStartShown(): boolean {
+  if (!document.documentElement.dataset.sample) return true;
+  return (new URLSearchParams(location.search).get('phone') || '').includes('start');
+}
+
 export function PadKeys({ text }: { text: string }) {
   const [fine] = useState(() => matchMedia('(pointer: fine)').matches);
   return fine ? <div class="pp-pad-keys">{text}</div> : null;

@@ -1,6 +1,6 @@
 /**
  * The TV of Schnappschuss Spektakel: every player's view of the forest side by side (split
- * screen) – behind their avatar like on their phone, through their camera while they zoom.
+ * screen) – behind their avatar like on their phone, through their camera while they aim.
  *
  * One Forest3D in a MultiView of the 3D kit (one WebGL context, the views rendered one after
  * another into their canvases). The ticks are played out by a TickQueue (even on a jittery
@@ -15,7 +15,7 @@ import { Forest3D, forestStage, AVATAR_H, SHAKE_RANGE, type Look } from './world
 import { groundCanvas } from './ground.js';
 import { RunnerTicks } from './runners.js';
 import {
-  lens,
+  FOV_V,
   type GrenadeRow,
   type Hazard,
   type Pickup,
@@ -29,9 +29,6 @@ export interface TvRunner {
   color: number;
   look: AvatarLook;
 }
-
-/** a player zooming in shows their camera's picture (the zoom only grows while the shutter is held) */
-const AIM_ZOOM = 1.02;
 
 /** The render size of one view (pixels, scaled up pixelated): fewer pixels for more players. */
 export function viewSize(n: number): { width: number; height: number } {
@@ -151,10 +148,10 @@ export class TvStage {
     const cam = f.view.camera;
     const stage = this.mv.stage;
     if (!l) return;
-    const aiming = l.zoom > AIM_ZOOM && l.status !== 'down';
+    const aiming = l.aiming && l.status !== 'down';
     if (aiming) {
       // the view is 16:9 like the photo: exactly what the photo would get
-      f.firstPerson(l.x, l.y, l.yaw, l.pitch, lens(l.zoom).fovV);
+      f.firstPerson(l.x, l.y, l.yaw, l.pitch, FOV_V);
     } else {
       const at = this.chase[i].update(cam, l.x, l.y, l.yaw, l.pitch);
       f.firs.hideNear(at, { x: l.x, z: l.y });

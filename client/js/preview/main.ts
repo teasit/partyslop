@@ -54,6 +54,8 @@ import { Golfer } from '/games/golf/golfer.js';
  */
 
 const q = new URLSearchParams(location.search);
+// screens can tell they are a sample (e.g. PadStart stays away unless the fixture is about it)
+document.documentElement.dataset.sample = '1';
 
 /** The real clock – the preview's own waiting (settle) needs it, &still stops performance.now. */
 const realNow = performance.now.bind(performance);

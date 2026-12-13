@@ -15,7 +15,7 @@ import { Forest3D, forestStage, AVATAR_H, SHAKE_RANGE } from './world3d.js';
 import { RunnerTicks } from './runners.js';
 import { groundCanvas } from './ground.js';
 import {
-  lens,
+  photo,
   statusOf,
   step,
   turnRate,
@@ -23,16 +23,17 @@ import {
   MAP_H,
   MAP_W,
   EYE,
-  MAX_ZOOM,
+  FOV_V,
   SPEED_BOOST,
   STUNNED,
+  TINY_SCALE,
   TINY_SPEED,
-  ZOOM_MS,
   type GrenadeRow,
   type Hazard,
   type Mover,
   type Pickup,
   type SnapMap,
+  type Target,
   type TickRow,
 } from '/shared/games/snapshot.js';
 import type { PadState } from '/shared/controller.js';
@@ -81,7 +82,9 @@ export class PhoneStage {
   chase!: ChaseCam;
   ticks: RunnerTicks;
   grenades: GrenadeRow[] = [];
-  me: Mover & { zoom: number } = { x: 0, y: 0, yaw: 0, pitch: 0, moving: false, zoom: 1 };
+  me: Mover = { x: 0, y: 0, yaw: 0, pitch: 0, moving: false };
+  /** the pitch the camera shows: eased towards the pad's (the tilt moves in small steps) */
+  viewPitch = 0;
   /** the server knows where we are */
   synced = false;
   idx: number;
@@ -131,6 +134,23 @@ export class PhoneStage {
     }
   }
 
+  /**
+   * What a photo would score right now – the preview for the quality bar (the server decides, from
+   * where everybody really is; here the others are where the last ticks put them).
+   */
+  shotPoints(album: Set<string>): number {
+    const k = this.ticks.k();
+    const others: Target[] = [];
+    this.o.order.forEach((pid, i) => {
+      if (pid === this.o.me) return;
+      const l = this.ticks.lookOf(i, k);
+      if (!l || l.status === 'cloak' || l.status === 'down') return;
+      const scale = l.status === 'tiny' ? TINY_SCALE : 1;
+      others.push({ pid, x: l.x, y: l.y, yaw: l.yaw, pitch: l.pitch, moving: l.moving, scale });
+    });
+    return photo(this.o.map, this.me, others, album).caught.reduce((a, c) => a + c.pts, 0);
+  }
+
   setPickups(p: Pickup[]) {
     this.ready.then(() => this.forest?.setPickups(p));
   }
@@ -176,8 +196,8 @@ export class PhoneStage {
     const aiming = this.o.aiming() && !stunned;
     const lookDeg = this.o.look?.() ?? 0;
     if (!stunned) {
-      // zoomed in, everything turns slower: fine aiming
-      const fine = aiming ? 0.55 / this.me.zoom : 1;
+      // through the camera, everything turns slower: fine aiming
+      const fine = aiming ? 0.55 : 1;
       this.me.yaw = wrap180(this.me.yaw + (turnRate(pad.x) * dt + lookDeg) * fine);
     }
     const speed = status === 'speed' ? SPEED_BOOST : status === 'tiny' ? TINY_SPEED : 1;
@@ -189,10 +209,9 @@ export class PhoneStage {
       speed,
     );
     this.o.heading?.(this.me.yaw);
-    const ready = mine?.[5] === 1;
-    if (aiming && ready)
-      this.me.zoom = Math.min(MAX_ZOOM, this.me.zoom + ((MAX_ZOOM - 1) * dt * 1000) / ZOOM_MS);
-    else if (!aiming) this.me.zoom = 1;
+    // ~80 ms to follow: the steps of the tilt glide, a real movement is there at once
+    this.viewPitch += (this.me.pitch - this.viewPitch) * (1 - Math.exp(-dt * 12));
+    const pitch = this.viewPitch;
     if (this.first && !aiming) this.chase.reset();
     this.first = aiming;
 
@@ -202,11 +221,11 @@ export class PhoneStage {
     if (aiming) {
       // first person: the 16:9 photo frame of the overlay covers exactly what the photo gets
       const { fh } = frameSize(w, h);
-      const half = ((lens(this.me.zoom).fovV / 2) * Math.PI) / 180;
+      const half = ((FOV_V / 2) * Math.PI) / 180;
       const fov = (2 * Math.atan((Math.tan(half) * h) / fh) * 180) / Math.PI;
-      f.firstPerson(this.me.x, this.me.y, this.me.yaw, this.me.pitch, fov);
+      f.firstPerson(this.me.x, this.me.y, this.me.yaw, pitch, fov);
     } else {
-      const at = this.chase.update(cam, this.me.x, this.me.y, this.me.yaw, this.me.pitch);
+      const at = this.chase.update(cam, this.me.x, this.me.y, this.me.yaw, pitch);
       f.firs.hideNear(at, { x: this.me.x, z: this.me.y });
     }
     shakeCamera(cam, this.shake.update(dt), aiming ? 0.25 : 0.5);
@@ -228,8 +247,8 @@ export class PhoneStage {
                 x: this.me.x,
                 y: this.me.y,
                 yaw: this.me.yaw,
-                pitch: this.me.pitch,
-                zoom: this.me.zoom,
+                pitch,
+                aiming: false,
                 moving: this.me.moving,
               },
           eye,

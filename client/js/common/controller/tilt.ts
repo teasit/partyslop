@@ -7,13 +7,24 @@
  * on the back of the phone). Without sensors a native vertical `<input type="range">` takes over.
  * iOS asks for the sensors first: a button appears (the permission needs a tap).
  *
+ * The sensor is noisy (a phone held still trembles by a few tenths of a degree, steps bump): it
+ * goes through a One Euro filter – hard smoothing while still, little lag while turning – and the
+ * pitch only moves when it changed by more than HOLD degrees, so it doesn't flicker between steps.
+ *
+ * Held far off the neutral position (more than `warn-deg`, default 60°) for `warn-ms` (default 5 s),
+ * the element gets the `warn` attribute (the ⟲ button pulses) and fires `tiltwarn` – the phone was
+ * probably calibrated in a strange position. Calibrating ends it.
+ *
  * Shows a gauge with the current pitch and optional marks (`setMarks`, e.g. where a target is).
  * Fires `tilt` ({ detail: { pitch } }) on every change and `tiltmode` when the source changes.
  *
  * Attributes: `max` (degrees, default 45), `ask-label`, `calibrate-label`, `manual-label`.
  */
-import { leanOf, tiltPitch, TILT_MAX } from '/shared/controller.js';
+import { leanOf, OneEuro, tiltPitch, TILT_MAX, wrapDeg } from '/shared/controller.js';
 import { motionState, probeMotion, requestMotion } from '/js/common/motion.js';
+
+/** the pitch only follows the filtered lean when it moved this far (degrees) */
+const HOLD = 0.6;
 
 export type TiltMode = 'wait' | 'sensor' | 'manual' | 'ask';
 
@@ -40,6 +51,8 @@ button { font: 11px/1.2 system-ui, sans-serif; color: #fff; background: rgba(255
 .ask { display: none; background: #ffe14d; color: #111; font-weight: 700; }
 :host([mode="ask"]) .ask { display: block; }
 :host(:not([mode="sensor"])) .cal { display: none; }
+:host([warn]) .cal { background: #ffe14d; color: #111; font-weight: 700; animation: warn 0.9s ease-in-out infinite alternate; }
+@keyframes warn { from { box-shadow: 0 0 0 0 rgba(255, 225, 77, .9); } to { box-shadow: 0 0 0 8px rgba(255, 225, 77, 0); transform: scale(1.12); } }
 `;
 
 export class PpTilt extends HTMLElement {
@@ -59,6 +72,9 @@ export class PpTilt extends HTMLElement {
   #listening = false;
   #fallback: ReturnType<typeof setTimeout> | null = null;
   #lastTap = 0;
+  #smooth = new OneEuro({ minCutoff: 0.35, beta: 0.025, dCutoff: 1.2, angle: true });
+  /** since when (ms) the phone is held far off the neutral position */
+  #farSince: number | null = null;
 
   constructor() {
     super();
@@ -130,16 +146,29 @@ export class PpTilt extends HTMLElement {
     if (this.#fallback) clearTimeout(this.#fallback);
   }
 
-  /** The way the phone is held now becomes 0°. */
+  /** How far the phone is held from the neutral position (degrees, + = up, not clamped). */
+  get deviation(): number {
+    return this.#lean === null || this.#neutral === null ? 0 : -wrapDeg(this.#lean - this.#neutral);
+  }
+
+  /** Asks for the motion sensors where the browser wants a tap for that (iOS); call from a tap. */
+  async enable() {
+    if (this.#mode === 'ask') await this.#onAsk();
+  }
+
+  /** The way the phone is held now becomes 0° (no reading yet: the first one). */
   calibrate() {
-    if (this.#lean !== null) this.#neutral = this.#lean;
+    this.#neutral = this.#lean;
     this.#offset = 0;
-    this.#update();
+    this.#farSince = null;
+    this.#setWarn(false);
+    this.#update(true);
   }
 
   /** Moves the pitch by `d` degrees (keyboard). */
   nudge(d: number) {
-    if (this.#mode === 'manual' || this.#mode === 'wait') {
+    // no sensor (yet, or not allowed yet): the slider's value
+    if (this.#mode !== 'sensor') {
       if (this.#mode === 'wait') this.#setMode('manual');
       this.#range.value = String(
         Math.max(-this.max, Math.min(this.max, Number(this.#range.value) + d)),
@@ -147,7 +176,7 @@ export class PpTilt extends HTMLElement {
       this.#onRange();
     } else {
       this.#offset = Math.max(-this.max, Math.min(this.max, this.#offset + d));
-      this.#update();
+      this.#update(true);
     }
   }
 
@@ -209,19 +238,30 @@ export class PpTilt extends HTMLElement {
       screen.orientation?.angle ??
       Number((window as unknown as { orientation?: number }).orientation) ??
       0;
-    const lean = leanOf(a.x, a.y, a.z, angle || 0);
-    // low-pass: hands shake, steps bump
-    if (this.#lean === null) this.#lean = lean;
-    else {
-      let d = lean - this.#lean;
-      if (d > 180) d -= 360;
-      if (d < -180) d += 360;
-      this.#lean += d * 0.25;
-    }
+    // low-pass: hands tremble, steps bump
+    this.#lean = this.#smooth.filter(leanOf(a.x, a.y, a.z, angle || 0), e.timeStamp);
     if (this.#neutral === null) this.#neutral = this.#lean;
     if (this.#mode !== 'sensor') this.#setMode('sensor');
+    this.#checkFar(e.timeStamp);
     this.#update();
   };
+
+  #checkFar(now: number) {
+    const limit = Number(this.getAttribute('warn-deg')) || 60;
+    const after = Number(this.getAttribute('warn-ms')) || 5000;
+    if (Math.abs(this.deviation) <= limit) {
+      this.#farSince = null;
+      return;
+    }
+    this.#farSince ??= now;
+    if (now - this.#farSince >= after && !this.hasAttribute('warn')) this.#setWarn(true);
+  }
+
+  #setWarn(on: boolean) {
+    if (on === this.hasAttribute('warn')) return;
+    this.toggleAttribute('warn', on);
+    this.dispatchEvent(new CustomEvent('tiltwarn', { detail: { warn: on }, bubbles: true }));
+  }
 
   #onAsk = async () => {
     const s = await requestMotion();
@@ -252,12 +292,16 @@ export class PpTilt extends HTMLElement {
     this.dispatchEvent(new CustomEvent('tiltmode', { detail: { mode: m }, bubbles: true }));
   }
 
-  #update() {
+  /** `jump`: follow at once (calibrating, keyboard), not only past the hold band */
+  #update(jump = false) {
     if (this.#mode !== 'sensor' || this.#lean === null || this.#neutral === null) return;
     const p = Math.max(
       -this.max,
       Math.min(this.max, tiltPitch(this.#lean, this.#neutral, this.max) + this.#offset),
     );
+    // at the ends of the range always arrive there
+    const edge = Math.abs(p) >= this.max;
+    if (!jump && !edge && Math.abs(p - this.#pitch) < HOLD) return;
     this.#setPitch(p);
   }
 

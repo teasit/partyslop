@@ -117,3 +117,60 @@ export function leanOf(ax: number, ay: number, az: number, screenAngle: number):
 export function tiltPitch(lean: number, neutral: number, max = TILT_MAX): number {
   return Math.max(-max, Math.min(max, -wrapDeg(lean - neutral)));
 }
+
+/**
+ * The "One Euro" low-pass filter (Casiez et al. 2012) for noisy sensor readings: while the value
+ * barely changes it smooths hard (cut-off `minCutoff` Hz – a phone held still stops trembling),
+ * the faster it changes the higher the cut-off (`beta` per unit/s – a real turn of the wrist comes
+ * through without lag). `dCutoff` smooths the speed estimate. Angles: pass `angle: true`, the
+ * input may then jump at ±180° and the output is wrapped too.
+ */
+export class OneEuro {
+  minCutoff: number;
+  beta: number;
+  dCutoff: number;
+  angle: boolean;
+  #x: number | null = null;
+  #dx = 0;
+  #t = 0;
+
+  constructor(o: { minCutoff?: number; beta?: number; dCutoff?: number; angle?: boolean } = {}) {
+    this.minCutoff = o.minCutoff ?? 1;
+    this.beta = o.beta ?? 0;
+    this.dCutoff = o.dCutoff ?? 1;
+    this.angle = o.angle ?? false;
+  }
+
+  /** The filtered value (null before the first reading). */
+  get value(): number | null {
+    return this.#x;
+  }
+
+  /** Starts over at the next reading. */
+  reset() {
+    this.#x = null;
+    this.#dx = 0;
+  }
+
+  /** A new reading at time `ms` (milliseconds, e.g. event.timeStamp); returns the filtered value. */
+  filter(v: number, ms: number): number {
+    if (this.#x === null) {
+      this.#x = v;
+      this.#t = ms;
+      return v;
+    }
+    // a gap (tab in the background) or a clock going backwards: no huge steps
+    const dt = Math.min(0.25, Math.max(0.001, (ms - this.#t) / 1000));
+    this.#t = ms;
+    const diff = this.angle ? wrapDeg(v - this.#x) : v - this.#x;
+    const alpha = (cutoff: number) => {
+      const tau = 1 / (2 * Math.PI * cutoff);
+      return 1 / (1 + tau / dt);
+    };
+    this.#dx += (diff / dt - this.#dx) * alpha(this.dCutoff);
+    const cutoff = this.minCutoff + this.beta * Math.abs(this.#dx);
+    const x = this.#x + diff * alpha(cutoff);
+    this.#x = this.angle ? wrapDeg(x) : x;
+    return this.#x;
+  }
+}

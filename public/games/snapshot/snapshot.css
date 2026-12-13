@@ -126,16 +126,6 @@
   height: 2.4vh;
   border-width: 0.35vh;
 }
-.sn-cell-zoom {
-  position: absolute;
-  right: 1.2vh;
-  bottom: 1vh;
-  font:
-    2vh/1 ui-monospace,
-    monospace;
-  color: #ffe14d;
-  text-shadow: 0 0 3px #000;
-}
 .sn-cell-flash {
   position: absolute;
   inset: 0;
@@ -817,8 +807,39 @@
   color: #fff;
   text-shadow: 0 0 3px #000;
 }
-.sn-zoom {
-  color: #ffe14d;
+/* how good the photo would be: fills from red over orange and yellow to green (shotQuality) */
+.sn-quality {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  width: 34%;
+  height: 12px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.5);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.55);
+  overflow: hidden;
+}
+.sn-quality i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: calc(var(--q, 0) * 100%);
+  background: #e8413a;
+  transition:
+    width 0.15s,
+    background-color 0.2s;
+}
+.sn-quality[data-q='2'] i {
+  background: #f28c28;
+}
+.sn-quality[data-q='3'] i {
+  background: #ffd23f;
+}
+.sn-quality[data-q='4'] i {
+  background: #4fd35a;
+  box-shadow: 0 0 10px #4fd35a;
 }
 
 .sn-dazzle {

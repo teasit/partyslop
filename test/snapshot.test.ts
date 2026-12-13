@@ -9,6 +9,7 @@ import {
   leanOf,
   tiltPitch,
   wrapDeg,
+  OneEuro,
   TILT_MAX,
 } from '../shared/controller.ts';
 import {
@@ -16,7 +17,10 @@ import {
   collide,
   aimLevel,
   distLevel,
-  lens,
+  qualityStep,
+  shotQuality,
+  RANGE,
+  SPEED,
   PICKUP_SPOTS,
   STATUS_MS,
   GRENADE_FUSE,
@@ -66,6 +70,18 @@ test('controller: pad messages are clamped, rounded and compared', () => {
   assert.ok(padChanged(a, { ...a, x: 0.1 }));
   assert.ok(padChanged(a, { ...a, p: 2 }));
   assert.ok(padChanged(a, { ...a, b: 1 }));
+  // the One Euro filter: a trembling hand is smoothed hard, a real turn comes through fast
+  const f = new OneEuro({ minCutoff: 0.35, beta: 0.025, dCutoff: 1.2, angle: true });
+  let out = 0;
+  for (let i = 0; i < 120; i++) out = f.filter(30 + (i % 2 ? 0.6 : -0.6), i * 16);
+  assert.ok(Math.abs(out - 30) < 0.15, `tremble of ±0.6° left ${out - 30}`);
+  for (let i = 120; i < 150; i++) out = f.filter(60, i * 16);
+  assert.ok(out > 55, `half a second after a 30° turn: ${out}`);
+  // angles wrap around ±180 without a jump through 0
+  const w = new OneEuro({ minCutoff: 1, angle: true });
+  w.filter(179, 0);
+  const across = w.filter(-179, 16);
+  assert.ok(Math.abs(Math.abs(across) - 179.5) < 1.5, `across ±180: ${across}`);
   // the heading (3D games): wrapped, rounded to half degrees, compared across ±180
   assert.equal(cleanPad({ x: 0, y: 0, p: 0, b: 0, h: 370 })!.h, 10);
   assert.equal(cleanPad({ x: 0, y: 0, p: 0, b: 0, h: 'north' })!.h, undefined);
@@ -197,7 +213,7 @@ test('snapshot: walking forward and back, turning on the spot, the heading, wall
   // north of the mansion on the plateau, facing east: the stick up walks forward for a second
   const a = mover(52, 31, 0);
   for (let i = 0; i < 20; i++) step(m, a, { x: 0, y: -1, p: 5 }, 0.05);
-  assert.ok(a.x > 55 && a.x < 58, `walked ${a.x}`);
+  assert.ok(a.x > 52 + SPEED * 0.85 && a.x < 52 + SPEED * 1.01, `walked ${a.x}`);
   assert.ok(Math.abs(a.y - 31) < 0.01, 'straight ahead');
   assert.equal(a.pitch, 5);
   assert.ok(a.moving);
@@ -266,22 +282,33 @@ test('snapshot: photos – in the frame, blocked by the mansion, levels for dist
   const north = mover(60, 31, 90);
   const south = { ...mover(60, 49, 270), pid: 'C' };
   assert.equal(photo(m, north, [south], new Set()).caught.length, 0);
-  // too far without zoom – the zoom reaches further
-  const far = { ...mover(2 + 30, 2, 0), pid: 'D' };
+  // out of range (there is no zoom)
+  const far = { ...mover(2 + RANGE + 2, 2, 0), pid: 'D' };
   assert.equal(sight(m, mover(2, 2, 0), far), null);
-  assert.ok(lens(3).range > 30 && lens(3).fovH < lens(1).fovH);
 });
 
-test('snapshot: rating levels – closer and more central is better, zoom brings closer, tiny looks further', () => {
+test('snapshot: rating levels – closer and more central is better, tiny looks further', () => {
   assert.equal(distLevel(4), 5);
   assert.equal(distLevel(16), 2);
   assert.equal(distLevel(30), 1);
-  assert.equal(distLevel(16, 3), 4, 'zoomed in');
-  assert.ok(distLevel(8, 1, 0.5) < distLevel(8), 'a tiny player is harder');
+  assert.ok(distLevel(8, 0.5) < distLevel(8), 'a tiny player is harder');
   assert.equal(aimLevel(0, 0), 5);
   assert.equal(aimLevel(0.4, 0), 3);
   assert.equal(aimLevel(0.9, 0.5), 1);
   for (let d = 1; d < 40; d++) assert.ok(distLevel(d) >= distLevel(d + 1));
+});
+
+test('snapshot: the quality bar – empty without anybody new, red → green with the points', () => {
+  assert.equal(shotQuality(0), 0);
+  assert.equal(qualityStep(shotQuality(0)), 0);
+  // one new player: 14 (far, at the edge) … 30 (close, dead center)
+  assert.equal(qualityStep(shotQuality(14)), 1, 'red');
+  assert.equal(qualityStep(shotQuality(20)), 2, 'orange');
+  assert.equal(qualityStep(shotQuality(25)), 3, 'yellow');
+  assert.equal(qualityStep(shotQuality(30)), 4, 'green');
+  assert.equal(shotQuality(30), 1);
+  assert.equal(shotQuality(60), 1, 'a group fills it too');
+  for (let p = 14; p < 30; p++) assert.ok(shotQuality(p) < shotQuality(p + 1));
 });
 
 test('snapshot: on the slopes the camera must be tilted to get the shot', () => {
@@ -462,7 +489,7 @@ function fakeGame(pids: string[], settings: Record<string, unknown> = {}) {
   g.skip(); // intro → play
   const r = (pid: string) => g.runners.get(pid);
   const place = (pid: string, x: number, y: number, yaw = 0) =>
-    Object.assign(r(pid), { x, y, yaw, pitch: 0, zoom: 1 });
+    Object.assign(r(pid), { x, y, yaw, pitch: 0, aiming: false });
   return { g, log, r, place };
 }
 
@@ -691,6 +718,32 @@ test('snapshot rules: grenades fly, bounce off walls, roofs and the ground, knoc
     assert.ok(log.hostEvents.some((e) => e.e === 'respawn' && e.pid === pid));
     assert.ok(log.playerEvents.some(([p, e]) => p === pid && e.e === 'respawn'));
   }
+});
+
+test('snapshot rules: holding the shutter only looks through the camera (no zoom) – the TV sees it', () => {
+  const { g, r, place, log } = fakeGame(['A', 'B']);
+  place('A', 52, 31, 0);
+  place('B', 52 + RANGE - 1, 31, 180);
+  const i = g.order.indexOf('A');
+  r('A').pad = { x: 0, y: 0, p: 0, b: 1 };
+  g.tick(0.05);
+  assert.equal(g.rows()[i][6], 1, 'aiming');
+  r('A').pad = { x: 0, y: 0, p: 0, b: 0 };
+  g.tick(0.05);
+  assert.equal(g.rows()[i][6], 0);
+  // stunned: no camera view
+  r('A').pad = { x: 0, y: 0, p: 0, b: 1 };
+  r('A').dazzledUntil = Date.now() + 1000;
+  g.tick(0.05);
+  assert.equal(g.rows()[i][6], 0, 'dazzled players do not aim');
+  r('A').dazzledUntil = 0;
+  // far away and dead center still makes the telephoto badge – without any zoom
+  r('A').readyAt = 0;
+  g.shoot('A');
+  const shot = log.hostEvents.find((e) => e.e === 'photo');
+  assert.ok(shot && !('zoom' in shot), 'photos have no zoom any more');
+  assert.equal(shot.caught[0]?.dist, 1);
+  assert.ok(log.unlocked.some(([pid, id]) => pid === 'A' && id === 'sniper'));
 });
 
 test('snapshot rules: live points, the flash dazzles, discarded repeats, and the slideshow with stop', () => {

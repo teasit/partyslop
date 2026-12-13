@@ -21,7 +21,7 @@ is only a preview (the intro; later the choice of a map). `pausable: false`, `ne
 | [`client/games/snapshot/world3d.ts`](../../../client/games/snapshot/world3d.ts)                                                   | the 3D forest (PixiJS 3D)                                                                                                                                                                |
 | [`client/games/snapshot/tv3d.ts`](../../../client/games/snapshot/tv3d.ts)                                                         | TV: every player's view (one `Forest3D`, a `MultiView` of the 3D kit, a chase camera and a shake per player)                                                                             |
 | [`client/games/snapshot/runners.ts`](../../../client/games/snapshot/runners.ts)                                                   | `RunnerTicks`: the last two ticks, interpolated looks, who is down since when – phone and TV                                                                                             |
-| [`client/games/snapshot/phone3d.ts`](../../../client/games/snapshot/phone3d.ts)                                                   | phone view: behind the own avatar, first person while zooming; predicts the own player                                                                                                   |
+| [`client/games/snapshot/phone3d.ts`](../../../client/games/snapshot/phone3d.ts)                                                   | phone view: behind the own avatar, first person while aiming; predicts the own player; `shotPoints()` for the quality bar                                                                |
 | [`client/games/snapshot/photo3d.ts`](../../../client/games/snapshot/photo3d.ts)                                                   | renders a photo from the photographer's camera (offscreen 448×252) for the slideshow                                                                                                     |
 | [`client/games/snapshot/icons.ts`](../../../client/games/snapshot/icons.ts)                                                       | 12×12 pixel icons of the pickups                                                                                                                                                         |
 | [`client/games/snapshot/dev3d.ts`](../../../client/games/snapshot/dev3d.ts)                                                       | dev scenes for `scripts/scene3d.ts` (not used by the game)                                                                                                                               |
@@ -49,7 +49,7 @@ phones ── PadState { x, y, p, b } ──▶ server tick (50 ms) ──▶ { 
   (`<pp-look>`) – and sends it as `h`; the server takes `h` when there is one, otherwise turns from
   the stick (bots, tests). Inverting the axes is a phone setting (`Controller.setInvert`), the server
   never sees it.
-- `TickRow` = `[x, y, yaw, pitch, moving, flash ready, zoom×10, status, item, dazzled]` – compact
+- `TickRow` = `[x, y, yaw, pitch, moving, flash ready, aiming, status, item, dazzled]` – compact
   arrays instead of objects, 20 times a second.
 - The phone runs the same `step()` as the server on its own pad (**prediction**), so walking feels
   instant; the other players come from the server's rows.
@@ -67,15 +67,28 @@ facing the middle (`respawn()`, events `respawn` to the TV and the phone). The e
 kit's `Effects.explode` (flash, fireball, smoke, sparks, dirt, shock ring, scorch mark); every view
 within 22 m shakes (`Shake` – more the closer it was), a phone close by also vibrates.
 
+## The tilt and the start
+
+`<pp-tilt>` reads gravity (`devicemotion`) through a One Euro filter (`OneEuro` in
+`shared/controller.ts`: hard smoothing while the phone is still, little lag while it turns) and only
+moves the pitch past a 0.6° hold band; the phone camera also eases its pitch (~80 ms). The round
+starts behind `PadStart` (client/js/ui/pad.tsx): the pad is locked (`Controller.lock`) until _Start_
+is tapped, which calibrates the tilt and asks for the sensors on iOS. Held more than 60° off level
+for 5 s, `<pp-tilt>` sets `warn` (⟲ pulses) and fires `tiltwarn` (the phone shows a hint).
+
 ## Photos
 
 `shoot(pid)` (shutter released, flash charged): `photo(map, me, others, album)` checks every
-other player with `sight()` – in the camera's horizontal/vertical field of view (16:9, narrower
-with zoom), in range, and not hidden behind trees, hedges, buildings or the terrain. For each:
+other player with `sight()` – in the camera's horizontal/vertical field of view (16:9, `FOV_H` × `FOV_V`;
+there is no zoom), in range (`RANGE`), and not hidden behind trees, hedges, buildings or the terrain. For each:
 
 - `counted` = not yet in the photographer's album;
 - points `10 + 2 × (distLevel + aimLevel)` (levels 1…5: apparent distance, centrality);
 - every caught player is dazzled for 3 s.
+
+While the shutter is held the phone runs the same `photo()` on where the last ticks put everybody
+(`PhoneStage.shotPoints`) and shows `shotQuality(pts)` as a bar in the viewfinder (`qualityStep`:
+red, orange, yellow, green) – no numbers, the points stay a secret until the slideshow.
 
 A photo is **kept** only if it has somebody new on it. Points are added at once but hidden: the TV
 gets `PhotoInfo` with `pts = 0` while the round runs.
