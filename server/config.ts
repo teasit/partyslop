@@ -223,8 +223,11 @@ export const config = {
   songsDir: path.resolve(env.SONGS_DIR || 'mounts/songs'),
   /** download | stream | auto (download, fall back to the YouTube embed) */
   musicMode: (['download', 'stream', 'auto'] as const).find((m) => m === env.MUSIC_MODE) ?? 'auto',
-  /** Download all songs of all lists in the background on start. */
-  musicPreload: env.MUSIC_PRELOAD !== '0' && env.MUSIC_PRELOAD !== 'false',
+  /**
+   * Download all songs of all lists in the background on start. Off by default: hundreds of
+   * yt-dlp runs can keep a small CPU busy enough that the server stops answering.
+   */
+  musicPreload: env.MUSIC_PRELOAD === '1' || env.MUSIC_PRELOAD === 'true',
   ytdlp: env.YTDLP_PATH || 'yt-dlp',
   /** Extra yt-dlp arguments, space separated. */
   ytdlpArgs: env.YTDLP_ARGS || '',

@@ -344,6 +344,14 @@ export function renderMusic(
               ` ${t('admin.music.preload')}`,
             )
           : '',
+        m.running || m.queued
+          ? h(
+              'button.btn.small.red',
+              { title: t('admin.music.stopHint'), onclick: () => act('/api/admin/music/stop') },
+              emojiImg('⏹️', 14),
+              ` ${t('admin.music.stop')}`,
+            )
+          : '',
         failed
           ? h(
               'button.btn.small.yellow',

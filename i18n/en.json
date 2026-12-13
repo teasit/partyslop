@@ -230,6 +230,8 @@
       "queue": "{running} loading, {queued} waiting",
       "preload": "Load missing",
       "preloadHint": "Download all songs of all lists in the background (in stream mode: look up the videos).",
+      "stop": "Stop",
+      "stopHint": "Abort the running downloads and empty the queue. The songs stay missing until \"Load missing\" or the next Song Quiz.",
       "retryFailed": "Retry {n} failed",
       "update": "Update yt-dlp",
       "updating": "Updating …",

@@ -124,6 +124,8 @@ export function createAdminApp(deps: Deps, { web, notFound }: StaticHelpers) {
         music.ensure(music.allSongs());
         return sendJson(res, 200, { ok: true });
       }
+      if (action === 'stop' && m === 'POST')
+        return sendJson(res, 200, { ok: true, ...music.stop() });
       if (action === 'retry-failed' && m === 'POST') {
         music.retryFailed(music.allSongs());
         return sendJson(res, 200, { ok: true });

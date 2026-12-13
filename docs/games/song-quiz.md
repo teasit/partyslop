@@ -86,8 +86,10 @@ once the clip plays on the TV (at most 10 s later) – a TV far away from the se
 anybody guessing time. Streamed songs play in the TV's browser: log in to YouTube there (Premium →
 no ads), otherwise an ad can hold up the clip.
 
-`MUSIC_PRELOAD=1` (default) downloads/resolves all songs of all lists in the background, on start
-and whenever the lobby is opened. With `0`, songs are fetched when a Song Quiz starts.
+Songs are fetched when a Song Quiz starts (`MUSIC_PRELOAD=0`, default). `MUSIC_PRELOAD=1` downloads/resolves
+all songs of all lists in the background, on start and whenever the lobby is opened – on a small CPU
+that many yt-dlp runs can make the server stop answering. The admin page's music panel has
+**Load missing** to do that once, and **Stop** to abort the running downloads and empty the queue.
 `YTDLP_UPDATE=1` runs `yt-dlp -U` on every start (recommended, YouTube changes often),
 `YTDLP_ARGS` passes extra arguments (e.g. `--extractor-args youtube:player_client=web`).
 

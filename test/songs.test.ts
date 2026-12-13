@@ -288,6 +288,10 @@ test('admin API: music panel data and cookie upload', async () => {
     );
     assert.equal(s2.videoId, 'dQw4w9WgXcQ');
     assert.equal(s2.manual, true);
+
+    const stop = await adminReq(srv, 'POST', '/api/admin/music/stop', {});
+    assert.equal(stop.status, 200);
+    assert.deepEqual(stop.json, { ok: true, dropped: 0, aborted: 0 });
   } finally {
     await srv.stop();
   }
@@ -322,6 +326,45 @@ test('admin: the cookie test uses a song that failed as age-restricted', async (
   const plain = await lib.testCookies();
   assert.equal(plain.ageCheck, false);
   assert.match(plain.videoTitle!, /aaaaaaaaaaa/);
+});
+
+test('admin stop: the queue empties, running downloads are killed and stay pending', async () => {
+  const { lib, tmp } = tmpLibrary('auto');
+  // a fake yt-dlp that hangs like a slow download and leaves a .part file behind
+  const bin = path.join(tmp, 'yt-dlp');
+  fs.writeFileSync(
+    bin,
+    '#!/bin/sh\nfor a; do case "$p" in -o) o="$a";; esac; p="$a"; done\n' +
+      'touch "$(echo "$o" | sed "s/%(ext)s/m4a.part/")"\nexec sleep 30\n',
+    { mode: 0o755 },
+  );
+  lib.config.ytdlp = bin;
+  lib.version = 'fake';
+  const songs = lib.allSongs().filter((s) => !lib.localFile(s));
+  assert.ok(songs.length > 3);
+  lib.ensure(songs);
+  assert.equal(lib.running, 2);
+  assert.equal(lib.queue.length, songs.length - 2);
+  const running = songs.slice(0, 2);
+  // wait until both fake downloads have started (their .part files exist)
+  const part = (s: { key: string }) => path.join(lib.dir, `${s.key}.m4a.part`);
+  for (let i = 0; i < 100 && !running.every((s) => fs.existsSync(part(s))); i++)
+    await new Promise((r) => setTimeout(r, 20));
+  assert.ok(running.every((s) => fs.existsSync(part(s))));
+
+  const t0 = Date.now();
+  assert.deepEqual(lib.stop(), { dropped: songs.length - 2, aborted: 2 });
+  assert.equal(lib.queue.length, 0);
+  for (let i = 0; i < 100 && lib.running; i++) await new Promise((r) => setTimeout(r, 20));
+  assert.equal(lib.running, 0, 'the yt-dlp processes were killed');
+  assert.ok(Date.now() - t0 < 5000);
+  assert.equal(lib.queued.size, 0);
+  for (const s of running) {
+    assert.equal(lib.status(s), 'pending', 'no error for a stopped download');
+    assert.equal(lib.entry(s)?.attempts, 0);
+    assert.equal(fs.existsSync(part(s)), false, 'the half download is removed');
+  }
+  assert.equal(lib.admin().queued, 0);
 });
 
 test('every yt-dlp run gets its own private copy of the cookies', () => {

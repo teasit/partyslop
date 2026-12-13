@@ -18,8 +18,8 @@ Game id `songs` · [Player docs](../../games/song-quiz.md) · general module con
 The song lists (`/songs` + built-in [`content/de/songs/`](../../../content/de/songs/)) are only metadata. `MusicLibrary`
 turns every song into a playable source (`SongSource`): a downloaded file in `/music`, an own
 audio file, or – in stream mode – a resolved YouTube video id that `song-player.ts` plays with the
-YouTube embed in the host browser. Preloading (`MUSIC_PRELOAD`) runs in the background on start and
-whenever the lobby opens; the settings' `library` info field shows `ready/total`. Audio is served
+YouTube embed in the host browser. Preloading (`MUSIC_PRELOAD=1`, off by default) runs in the background on start and
+whenever the lobby opens; `MusicLibrary.stop()` (admin **Stop**) empties the queue and aborts the running yt-dlp processes; the settings' `library` info field shows `ready/total`. Audio is served
 to host screens only.
 
 Starting the game kicks off downloads for the selected lists, so the next attempt works even if
