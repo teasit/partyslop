@@ -1357,13 +1357,21 @@ export class Battlefield {
       c.fillRect(d > 0 ? x + dx : x - dx - w + 1, y + dy, w, h);
     };
     if (a.kind === 'airstrike') {
-      // the flying wing: a wide dark chevron, nose ahead
-      for (let i = 0; i < 9; i++) {
-        r(-i * 2 - 2, -3 + i, 4 + i, 1, i === 0 ? '#6a6878' : '#2a2838');
-        r(-i * 2 - 2, -3 - i, 4 + i, 1, i === 0 ? '#6a6878' : '#3a3848');
-      }
-      r(0, -3, 6, 2, '#4a4858');
-      r(-18, -12, 2, 18, '#140c1c');
+      // the flying wing from the side: long and flat, a hump over the cockpit towards the nose,
+      // a pointed nose, the jagged trailing edge at the back
+      r(-24, 0, 44, 2, '#23212f'); // the wing
+      r(-20, 2, 36, 1, '#141220'); // the belly
+      r(20, 0, 3, 1, '#23212f'); // the nose
+      r(23, 0, 1, 1, '#3a3848');
+      r(-12, -1, 30, 1, '#2e2c3c'); // the hump
+      r(-7, -2, 23, 1, '#34323f');
+      r(-2, -3, 16, 1, '#3c3a4a');
+      r(3, -4, 9, 1, '#4a4858');
+      r(11, -3, 2, 1, '#6a88a8'); // the cockpit windows
+      r(8, -3, 2, 1, '#6a88a8');
+      r(-28, 0, 4, 1, '#23212f'); // the sawtooth at the back
+      r(-27, 1, 2, 1, '#23212f');
+      r(-31, 0, 2, 1, '#23212f');
     } else {
       // the heavy bomber: a long silver body, round nose, tall tail, four engines
       r(-20, -3, 36, 5, '#c9c9d8');
@@ -1379,7 +1387,7 @@ export class Battlefield {
         c.fillRect(d > 0 ? x + ex + 3 : x - ex - 3, y + 1 + prop, 1, 1);
     }
     // the engines' trail
-    if (Math.random() < 0.5) this.puff(x - d * 22, y, 'rgba(244,240,255,0.6)', 1, 2, -d * 10);
+    if (Math.random() < 0.5) this.puff(x - d * 26, y, 'rgba(244,240,255,0.6)', 1, 2, -d * 10);
   }
 
   /** Sonnenauge: three thin lasers close in on the mark, then the beam strikes */

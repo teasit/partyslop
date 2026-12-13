@@ -8,6 +8,7 @@ import {
   shotFrom,
   toView,
   FRAME_MS,
+  PLANE_V,
   START_WEAPONS,
   WEAPONS,
   type Size,
@@ -153,6 +154,16 @@ function strikes(p: Play): Volley {
       drop: Math.round(run.drop),
       dur: Math.round(run.dur),
     },
+    {
+      t: 0,
+      e: 'plane',
+      pid: c.pid,
+      kind: 'airstrike',
+      x0: world.w + 200,
+      x1: -40,
+      drop: 99_000,
+      dur: Math.round(((world.w + 240) / PLANE_V) * 1000),
+    },
     { t: 1200, e: 'beam', pid: b.pid, x: Math.round(c.x), y: Math.round(c.y - 10) },
     {
       t: 0,
@@ -226,7 +237,10 @@ export const fixtures: Fixtures<TanksTypes> = {
       ];
     },
     emotes: (ctx) => [
-      { pid: ctx.players[1].id, emote: { id: 'e1', type: 'emoji', value: '😂', emotion: null } },
+      {
+        pid: ctx.players[1].id,
+        emote: { id: 'e1', type: 'emoji', value: '😂', emotion: 'laughing' },
+      },
     ],
   },
   turns: {

@@ -9,6 +9,8 @@
 import {
   addDirt,
   bomberRun,
+  BOMBS,
+  BOMB_GAP,
   carve,
   cellAt,
   crateFall,
@@ -366,19 +368,25 @@ export function simulate(
           dur: Math.round(run.dur),
         });
         busyUntil(stepOf(run.dur));
-        actions.push({
-          step: stepOf(run.drop),
-          run: () =>
-            spawn(
-              f.pid,
-              f.w === 'airstrike' ? 'bunker' : 'fatman',
-              run.dropX,
-              PLANE_Y + 3,
-              dir * PLANE_V,
-              0,
-              stepOf(run.drop),
-            ),
-        });
+        // the air strike: a row of bunker busters along the flight, the middle one on the mark
+        const n = f.w === 'airstrike' ? BOMBS : 1;
+        for (let k = 0; k < n; k++) {
+          const off = (k - (n - 1) / 2) * BOMB_GAP;
+          const at = run.drop + (off / PLANE_V) * 1000;
+          actions.push({
+            step: stepOf(at),
+            run: () =>
+              spawn(
+                f.pid,
+                f.w === 'airstrike' ? 'bunker' : 'fatman',
+                run.dropX + dir * off,
+                PLANE_Y + 3,
+                dir * PLANE_V,
+                0,
+                stepOf(at),
+              ),
+          });
+        }
         break;
       }
       case 'sunEye': {

@@ -127,7 +127,7 @@ export const WEAPON: Record<ProjKind, WeaponDef> = {
   teleport: { r: 0, dmg: 0, count: 1 },
   /** a flying-wing bomber drops a bunker buster on the marked spot */
   airstrike: { r: 22, dmg: 40, count: 1 },
-  bunker: { r: 22, dmg: 40, count: 0 },
+  bunker: { r: 22, dmg: 30, count: 0 },
   /** a glass dome on parachutes, as wide as half the field */
   dome: { r: 0, dmg: 0, count: 1 },
   /** Sonnenauge: a laser from the sky, exactly on the mark (not through the ground) */
@@ -147,6 +147,9 @@ export const BUNKER_RX = 10;
 /** the bombers: height and speed */
 export const PLANE_Y = 16;
 export const PLANE_V = 150;
+/** the air strike drops this many bunker busters, BOMB_GAP px apart (the middle one on the mark) */
+export const BOMBS = 3;
+export const BOMB_GAP = 26;
 /** Sonnenauge: the three thin lasers close in for this long, then it strikes */
 export const BEAM_MS = 1500;
 /** the dome: how long it floats down, and how far the wind carries it (px per point of wind) */
