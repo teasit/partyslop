@@ -157,7 +157,7 @@ function Play({ data: x, api }: Props<'play'>) {
   const island = useRef<Island | null>(null);
   const [roll, setRoll] = useState(0);
   useOnce(() => {
-    audio.playMusic('thinking');
+    audio.playMusic('nordic');
   });
   useGameEvent<Ev>((e) => {
     const i = island.current;

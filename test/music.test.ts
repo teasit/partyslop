@@ -262,6 +262,11 @@ function nordic(key: string, intensity = 0) {
 test('music: five Nordic ambience tracks for Besiedeln, calm whatever the intensity', () => {
   const list = playlists.nordic.tracks;
   assert.equal(list.length, 5);
+  const host = fs.readFileSync(
+    new URL('../client/games/besiedeln/host.tsx', import.meta.url),
+    'utf8',
+  );
+  assert.match(host, /playMusic\('nordic'\)/, 'Besiedeln plays the Nordic playlist');
   for (const key of list) {
     const song = songs[key] as Song & { bars?: number };
     assert.ok(song.bars, `${key}: a written-out arrangement`);
