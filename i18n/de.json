@@ -587,7 +587,7 @@
       "key": "Greenscreen"
     },
     "hints": {
-      "move": "Bild ziehen, mit Mausrad oder zwei Fingern zoomen (Umschalt + Mausrad: drehen). Sticker und Texte antippen zum Bearbeiten.",
+      "move": "Bild ziehen (in jedem Werkzeug: mittlere Maustaste), mit Mausrad oder zwei Fingern zoomen (Umschalt + Mausrad: drehen). Sticker und Texte antippen zum Bearbeiten.",
       "oval": "Oval verschieben und anpassen – außen wird weggeschnitten.",
       "lasso": "Um das Motiv herum malen – alles außerhalb wird weggeschnitten.",
       "erase": "Übermalen, was weg soll.",
@@ -605,7 +605,12 @@
     "keySoftness": "Weiche Kante",
     "keySpill": "Farbsaum entfernen",
     "keyGreen": "Grün",
-    "keyBlue": "Blau"
+    "keyBlue": "Blau",
+    "cutTitle": "GIF kürzen",
+    "cutStart": "Anfang",
+    "cutEnd": "Ende",
+    "cutInfo": "{from}s – {to}s ({length}s)",
+    "cutAll": "Ganzes GIF"
   },
   "errors": {
     "notEnoughPlayers": "Mindestens {n} Spieler nötig!",

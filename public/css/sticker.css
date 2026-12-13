@@ -200,3 +200,15 @@
   width: 24px;
   height: 24px;
 }
+/* animations: start and end of the GIF */
+.sticker-cut {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  background: var(--panel2);
+}
+.sticker-cut-info {
+  align-items: center;
+  gap: 8px;
+}
