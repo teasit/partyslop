@@ -7,7 +7,7 @@
 // in any pixel editor; the client scales them up with `image-rendering: pixelated`. Once written, the
 // PNG is the source: this script only creates missing files, so hand edits are never overwritten.
 //
-//   node scripts/tretstart-art.ts            writes missing content/de/tretstart/<product>/<name>.png
+//   node scripts/tretstart-art.ts            writes missing public/games/tretstart/art/<product>/<name>.png
 //   node scripts/tretstart-art.ts --force    redraws all of them from the grids (drops hand edits)
 import fs from 'node:fs';
 import path from 'node:path';
@@ -16,7 +16,7 @@ import { PALETTE, NO_OUTLINE } from './game-icons.ts';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const SRC = path.join(import.meta.dirname, 'tretstart-art');
-const OUT = path.join(ROOT, 'content/de/tretstart');
+const OUT = path.join(ROOT, 'public/games/tretstart/art');
 
 export type Grid = string[][];
 /** A product's sprites: name → drawing, given the kit factory. */

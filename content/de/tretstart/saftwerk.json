@@ -1,10 +1,12 @@
 {
-  "id": "saftwerk",
   "name": "Saftwerk",
   "tagline": "Frischer Saft auf Knopfdruck. Per WLAN.",
   "pitchDate": "2016-03",
   "origin": "vc",
-  "tier": { "multiplier": 0, "label": "Pleite" },
+  "tier": {
+    "multiplier": 0,
+    "label": "Pleite"
+  },
   "sources": {
     "wiki": {
       "title": "Wikipedia: „Juicero“ (Version vom 9. Dezember 2026)",
@@ -12,7 +14,12 @@
     }
   },
   "facts": [
-    { "value": "2013", "claim": "Gründungsjahr", "source": "wiki", "via": "BBC News, 21.04.2017" },
+    {
+      "value": "2013",
+      "claim": "Gründungsjahr",
+      "source": "wiki",
+      "via": "BBC News, 21.04.2017"
+    },
     {
       "value": "März 2016",
       "claim": "Marktstart der Presse",
@@ -67,7 +74,12 @@
       "source": "wiki",
       "via": "TechCrunch, 01.09.2017"
     },
-    { "value": "232", "claim": "Mitarbeitende im Juni 2017", "source": "wiki", "via": "Infobox" },
+    {
+      "value": "232",
+      "claim": "Mitarbeitende im Juni 2017",
+      "source": "wiki",
+      "via": "Infobox"
+    },
     {
       "value": "$120 Mio.",
       "claim": "Risikokapital 2014–2017",
@@ -111,9 +123,18 @@
       "layout": "steps",
       "title": "So funktioniert's",
       "steps": [
-        { "art": "pack", "text": "Pack einlegen" },
-        { "art": "phone", "text": "Presse prüft den Pack per WLAN" },
-        { "art": "glass", "text": "Glas voll – in Sekunden" }
+        {
+          "art": "pack",
+          "text": "Pack einlegen"
+        },
+        {
+          "art": "phone",
+          "text": "Presse prüft den Pack per WLAN"
+        },
+        {
+          "art": "glass",
+          "text": "Glas voll – in Sekunden"
+        }
       ],
       "notes": [
         "Drei Schritte, langsam erklären",
@@ -148,8 +169,14 @@
       "layout": "model",
       "title": "Geschäftsmodell",
       "cards": [
-        { "value": "$699", "label": "Presse, einmalig" },
-        { "value": "$5–7", "label": "pro Pack, im Abo" }
+        {
+          "value": "$699",
+          "label": "Presse, einmalig"
+        },
+        {
+          "value": "$5–7",
+          "label": "pro Pack, im Abo"
+        }
       ],
       "text": "Ein Pack am Tag: $1.825–2.555 Umsatz pro Haushalt und Jahr – nur mit den Packs.",
       "notes": [
@@ -172,8 +199,14 @@
       "layout": "timeline",
       "title": "Team & nächste Schritte",
       "items": [
-        { "date": "2013", "text": "Gründung" },
-        { "date": "März 2016", "text": "Marktstart der Presse" },
+        {
+          "date": "2013",
+          "text": "Gründung"
+        },
+        {
+          "date": "März 2016",
+          "text": "Marktstart der Presse"
+        },
         {
           "date": "Als Nächstes",
           "text": "Produktion hochfahren, mehr Städte beliefern, Gerät günstiger machen"
@@ -185,9 +218,21 @@
       "layout": "chart",
       "title": "Rechenbeispiel: Pack-Umsatz pro Jahr",
       "bars": [
-        { "label": "1.000 Haushalte", "value": 1825000, "text": "$1,8 Mio." },
-        { "label": "10.000 Haushalte", "value": 18250000, "text": "$18 Mio." },
-        { "label": "100.000 Haushalte", "value": 182500000, "text": "$183 Mio." }
+        {
+          "label": "1.000 Haushalte",
+          "value": 1825000,
+          "text": "$1,8 Mio."
+        },
+        {
+          "label": "10.000 Haushalte",
+          "value": 18250000,
+          "text": "$18 Mio."
+        },
+        {
+          "label": "100.000 Haushalte",
+          "value": 182500000,
+          "text": "$183 Mio."
+        }
       ],
       "footnote": "Ein Pack ($5) pro Tag und Haushalt. Rechenbeispiel, keine Prognose.",
       "notes": ["Groß denken!", "Jeder Haushalt bringt jedes Jahr wieder Geld"]
@@ -197,13 +242,22 @@
     "basis": "Juicero (USA)",
     "headline": "Die Packs ließen sich auch mit der Hand auspressen.",
     "timeline": [
-      { "date": "März 2016", "text": "Marktstart der Presse für $699." },
-      { "date": "Jan 2017", "text": "Wegen schwacher Verkäufe sinkt der Preis auf $399." },
+      {
+        "date": "März 2016",
+        "text": "Marktstart der Presse für $699."
+      },
+      {
+        "date": "Jan 2017",
+        "text": "Wegen schwacher Verkäufe sinkt der Preis auf $399."
+      },
       {
         "date": "19. Apr 2017",
         "text": "Reporter zeigen: Von Hand gepresst kommt fast gleich viel Saft heraus."
       },
-      { "date": "Apr 2017", "text": "Die Firma bietet allen Kunden ihr Geld zurück." },
+      {
+        "date": "Apr 2017",
+        "text": "Die Firma bietet allen Kunden ihr Geld zurück."
+      },
       {
         "date": "1. Sep 2017",
         "text": "Verkaufsstopp. Die Firma kauft die Pressen zurück und sucht einen Käufer."
