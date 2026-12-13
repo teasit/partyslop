@@ -13,14 +13,14 @@ Wie viele Tonnen wog die Saturn-V-Rakete beim Start ungefähr? | 2900 | Tonnen |
 Wie viele Meter hoch war die Saturn-V-Rakete? | 110 | m | Höher als die Freiheitsstatue mit Sockel. | Mehr als 100 Meter. | Etwas mehr als 100 Meter.
 Wie viele Meter hoch ist das Starship von SpaceX inklusive Booster ungefähr? | 123 | m | Die höchste je gebaute Rakete. | Höher als die Saturn V (110 m). | Mehr als 120 Meter.
 In welchem Jahr startete Sputnik 1, der erste künstliche Satellit? | 1957 | | Die Sowjetunion löste damit den „Sputnik-Schock“ aus. | Ende der 1950er. | Zwölf Jahre vor der Mondlandung.
-Wie viele Minuten braucht die ISS für eine Erdumrundung ungefähr? | 90 | Minuten | Die Crew erlebt 16 Sonnenaufgänge pro Tag. | Anderthalb Stunden. | Weniger als zwei Stunden.
+Wie viele Minuten braucht die ISS für eine Erdumrundung ungefähr? | 90 | Minuten | Die Crew erlebt 16 Sonnenaufgänge pro Tag. | Mehr als eine Stunde. | Weniger als zwei Stunden.
 Wie viele Sonnenaufgänge erlebt die ISS-Crew ungefähr pro Tag? | 16 | Sonnenaufgänge | Alle 90 Minuten einmal. | Zweistellig. | Weniger als 20.
 In welchem Jahr flog Sigmund Jähn als erster Deutscher ins All? | 1978 | | Mit einer sowjetischen Sojus-Kapsel. | Ende der 1970er. | Ein Jahr vor der Erfindung des Walkman.
 Wie viele Tage war Alexander Gerst bei seiner zweiten Mission (2018) ungefähr im All? | 197 | Tage | Er war dabei auch Kommandant der ISS. | Mehr als ein halbes Jahr. | Knapp 200 Tage.
 Wie viele Menschen waren ungefähr bisher im Weltall (Stand 2025)? | 700 | Menschen | Je nach Definition der Weltraumgrenze. | Dreistellig. | Eine runde Zahl.
 Wie viele Kilometer über der Erde beginnt laut gängiger Definition das Weltall (Kármán-Linie)? | 100 | km | Die US-Luftwaffe zieht die Grenze schon bei 80 km. | Dreistellig. | Eine runde Zahl.
 Wie viele Kilometer pro Stunde muss eine Rakete ungefähr fliegen, um die Erde zu verlassen (Fluchtgeschwindigkeit)? | 40000 | km/h | Das sind etwa 11,2 km pro Sekunde. | Fünfstellig. | Eine runde Zahl.
-Wie viele Jahre ist die Raumsonde Voyager 1 schon unterwegs (Stand 2025)? | 48 | Jahre | Sie startete 1977 und ist das am weitesten entfernte menschengemachte Objekt. | Gestartet 1977. | Fast ein halbes Jahrhundert.
+Wie viele Jahre ist die Raumsonde Voyager 1 schon unterwegs (Stand 2025)? | 48 | Jahre | Sie startete 1977 und ist das am weitesten entfernte menschengemachte Objekt. | Gestartet in den 1970ern. | Fast ein halbes Jahrhundert.
 Wie viele Stunden braucht ein Funksignal von Voyager 1 zur Erde ungefähr (Stand 2025)? | 23 | Stunden | Die Sonde ist über 25 Milliarden Kilometer entfernt. | Fast ein ganzer Tag. | Mehr als 20 Stunden.
 Wie viele Monde hat Jupiter ungefähr (Stand 2025)? | 97 | Monde | Saturn hat inzwischen noch deutlich mehr. | Fast 100. | Zweistellig.
 Wie viele Erden passen ungefähr in den Jupiter? | 1300 | Erden | Der größte Planet des Sonnensystems. | Vierstellig. | Mehr als 1.000.
@@ -42,7 +42,7 @@ Wie viele Kilometer misst der Durchmesser der Sonne ungefähr? | 1400000 | km | 
 Wie viele Exoplaneten (Planeten anderer Sterne) sind ungefähr bestätigt (Stand 2025)? | 6000 | Planeten | Die ersten wurden 1992 und 1995 entdeckt. | Vierstellig. | Eine runde Zahl.
 Wie viele Sternbilder gibt es offiziell? | 88 | Sternbilder | Festgelegt 1922 von der Internationalen Astronomischen Union. | Weniger als 100. | Zweimal die gleiche Ziffer.
 Wie viele Sternschnuppen pro Stunde sieht man bei den Perseiden zum Höhepunkt ungefähr? | 100 | Sternschnuppen | Ihr Höhepunkt liegt um den 12. August. | Dreistellig. | Eine runde Zahl.
-Wie viele Meteoriten fallen ungefähr pro Jahr auf die Erde (Tonnen Material, in Tausend)? | 40 | Tausend Tonnen | Meist Staub – größere Brocken sind selten. | Zweistellig, in Tausend. | Eine runde Zahl.
+Wie viele Tonnen Meteoritenmaterial fallen ungefähr pro Jahr auf die Erde (in Tausend)? | 40 | Tausend Tonnen | Meist Staub – größere Brocken sind selten. | Zweistellig, in Tausend. | Eine runde Zahl.
 Wie viele Kilometer Durchmesser hatte der Asteroid, der die Dinosaurier auslöschte, ungefähr? | 10 | km | Er schlug vor 66 Millionen Jahren auf der Halbinsel Yucatán ein. | Zweistellig. | Eine runde Zahl.
 Vor wie vielen Millionen Jahren starben die Dinosaurier aus? | 66 | Millionen Jahre | Vögel sind ihre lebenden Nachfahren. | Zweistellig. | Zweimal die gleiche Ziffer.
 Wie viele Kilogramm Weltraumschrott umkreisen die Erde ungefähr (in Millionen)? | 13 | Millionen kg | Über 30.000 Teile werden verfolgt. | Zweistellig, in Millionen. | Mehr als zehn Millionen.

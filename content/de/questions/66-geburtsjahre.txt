@@ -12,11 +12,11 @@ In welchem Jahr wurde Martin Luther geboren? | 1483 | | In Eisleben. | Ende des 
 In welchem Jahr wurde Leonardo da Vinci geboren? | 1452 | | In Vinci bei Florenz. | Mitte des 15. Jahrhunderts. | Ein Jahr vor der Eroberung Konstantinopels.
 In welchem Jahr wurde William Shakespeare geboren? | 1564 | | In Stratford-upon-Avon. | Im 16. Jahrhundert. | Im selben Jahr wie Galileo Galilei.
 In welchem Jahr wurde Napoleon Bonaparte geboren? | 1769 | | Auf Korsika – ein Jahr nachdem die Insel französisch wurde. | Im 18. Jahrhundert. | Ein Jahr vor Beethoven.
-In welchem Jahr wurde Albert Einstein geboren? | 1879 | | In Ulm. | Ende des 19. Jahrhunderts. | Im selben Jahr wie Edisons Glühbirnen-Patent.
+In welchem Jahr wurde Albert Einstein geboren? | 1879 | | In Ulm. | Ende des 19. Jahrhunderts. | Im selben Jahr brachte Edison seine erste Glühbirne lange zum Leuchten.
 In welchem Jahr wurde Angela Merkel geboren? | 1954 | | In Hamburg – sie wuchs aber in der DDR auf. | In den 1950ern. | Im Jahr des „Wunders von Bern“.
 In welchem Jahr wurde Barack Obama geboren? | 1961 | | Auf Hawaii. | Anfang der 1960er. | Im Jahr des Mauerbaus.
 In welchem Jahr wurde Donald Trump geboren? | 1946 | | In New York. | Kurz nach dem Zweiten Weltkrieg. | Ein Jahr nach Kriegsende.
-In welchem Jahr wurde Queen Elizabeth II. geboren? | 1926 | | In London. | In den 1920ern. | Sechs Jahre nach 1920.
+In welchem Jahr wurde Queen Elizabeth II. geboren? | 1926 | | In London. | In den 1920ern. | Mitte der 1920er.
 In welchem Jahr wurde König Charles III. geboren? | 1948 | | Er wurde mit 73 Jahren König – so alt wie keiner vor ihm. | Kurz nach dem Zweiten Weltkrieg. | Im Jahr der Währungsreform in Deutschland.
 In welchem Jahr wurde Elvis Presley geboren? | 1935 | | In Tupelo, Mississippi. | In den 1930ern. | Mitte der 1930er.
 In welchem Jahr wurde Madonna geboren? | 1958 | | Im selben Jahr wie Michael Jackson und Prince. | Ende der 1950er. | Im selben Jahr wie Michael Jackson.
@@ -31,6 +31,6 @@ In welchem Jahr wurde Helene Fischer geboren? | 1984 | | In Krasnojarsk in Sibir
 In welchem Jahr wurde Heidi Klum geboren? | 1973 | | In Bergisch Gladbach. | Anfang der 1970er. | Ein Jahr nach den Olympischen Spielen in München.
 In welchem Jahr wurde Thomas Gottschalk geboren? | 1950 | | In Bamberg. | Mitte des 20. Jahrhunderts. | Eine runde Jahreszahl.
 In welchem Jahr wurde Bill Gates geboren? | 1955 | | Im selben Jahr wie Steve Jobs. | Mitte der 1950er. | Im selben Jahr wie Steve Jobs.
-In welchem Jahr wurde Elon Musk geboren? | 1971 | | In Pretoria, Südafrika. | Anfang der 1970er. | Ein Jahr nach 1970.
+In welchem Jahr wurde Elon Musk geboren? | 1971 | | In Pretoria, Südafrika. | Anfang der 1970er. | Im Jahr der Eröffnung von Walt Disney World in Florida.
 In welchem Jahr wurde Mark Zuckerberg geboren? | 1984 | | Er gründete Facebook mit 19 Jahren. | Mitte der 1980er. | Im selben Jahr wie Helene Fischer.
 In welchem Jahr wurde Prinz William geboren? | 1982 | | Der älteste Sohn von Charles und Diana. | Anfang der 1980er. | Im selben Jahr wie der Commodore 64.

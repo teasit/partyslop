@@ -8,7 +8,7 @@ In welchem Jahr wurde Coca-Cola erfunden? | 1886 | | Von dem Apotheker John Pemb
 In welchem Jahr wurde die Firma Haribo gegründet? | 1920 | | Von Hans Riegel in Bonn – daher der Name. | Nach dem Ersten Weltkrieg. | Eine runde Jahreszahl.
 In welchem Jahr kamen die Haribo-Goldbären (damals Tanzbären) auf den Markt? | 1922 | | Zwei Jahre nach der Firmengründung. | In den 1920ern. | Zwei Jahre nach der Gründung von Haribo.
 In welchem Jahr wurde Lego gegründet? | 1932 | | In Dänemark – zuerst mit Holzspielzeug. | In den 1930ern. | Sieben Jahre vor dem Zweiten Weltkrieg.
-Auf wie viele Arten kann man zwei 2×4-Legosteine derselben Farbe zusammenstecken? | 24 | Arten | Mit sechs Steinen sind es schon über 900 Millionen Möglichkeiten. | Zweistellig. | Zwei Dutzend.
+Auf wie viele Arten kann man zwei 2×4-Legosteine derselben Farbe zusammenstecken? | 24 | Arten | Mit sechs Steinen sind es schon über 900 Millionen Möglichkeiten. | Zweistellig. | Weniger als 30.
 In welchem Jahr wurde Ikea gegründet? | 1943 | | Ingvar Kamprad war damals erst 17 Jahre alt. | Während des Zweiten Weltkriegs. | Mitte der 1940er.
 Wie viele Ikea-Kataloge wurden 2016 ungefähr gedruckt (in Millionen)? | 200 | Millionen | 2021 wurde der Katalog eingestellt. | Dreistellig. | Eine runde Zahl.
 In welchem Jahr eröffnete McDonald's die erste Filiale in Deutschland? | 1971 | | In München. | Anfang der 1970er. | Ein Jahr vor den Olympischen Spielen in München.
@@ -19,7 +19,6 @@ Für wie viele Dollar verkaufte Apple-Mitgründer Ronald Wayne seinen 10-Prozent
 In welchem Jahr wurde Amazon gegründet? | 1994 | | Zuerst als Online-Buchhandlung. | Mitte der 1990er. | Ein Jahr vor dem Start von Windows 95.
 In welchem Jahr wurde Volkswagen gegründet? | 1937 | | In Wolfsburg wurde später der Käfer gebaut. | In den 1930ern. | Zwei Jahre vor dem Zweiten Weltkrieg.
 Wie viele Autos baut Volkswagen (Konzern) ungefähr pro Jahr (in Millionen)? | 9 | Millionen | Einer der größten Autohersteller der Welt. | Einstellig, in Millionen. | Fast zehn Millionen.
-Wie viele Menschen arbeiten ungefähr für den VW-Konzern weltweit? | 680000 | Beschäftigte | Mehr als in jeder anderen deutschen Firma. | Sechsstellig. | Mehr als eine halbe Million.
 Wie viele Exemplare des Golf wurden ungefähr gebaut (Stand 2025, in Millionen)? | 37 | Millionen | Seit 1974 – Deutschlands meistverkauftes Auto. | Mehr als der Käfer (21,5 Millionen). | Mehr als 35 Millionen.
 In welchem Jahr kam der erste VW Golf auf den Markt? | 1974 | | Er löste den Käfer ab. | Mitte der 1970er. | Im selben Jahr wurde Deutschland zum zweiten Mal Fußballweltmeister.
 In welchem Jahr kam Nutella auf den Markt? | 1964 | | Von Ferrero in Alba, Italien. | Mitte der 1960er. | Ein Jahr nach dem Tod von John F. Kennedy.
@@ -33,7 +32,7 @@ Wie viele Euro kostete ein Kilogramm Gold Ende 2025 ungefähr? | 115000 | € | 
 Wie viele Tonnen Goldreserven besitzt die Deutsche Bundesbank ungefähr? | 3350 | Tonnen | Die zweitgrößten der Welt nach den USA. | Vierstellig. | Mehr als 3.000 Tonnen.
 Wie viele Tonnen Goldreserven besitzen die USA ungefähr? | 8133 | Tonnen | Die größten der Welt – ein großer Teil lagert in Fort Knox. | Mehr als doppelt so viel wie Deutschland. | Mehr als 8.000 Tonnen.
 Wie viel Euro beträgt die Bundesschuld Deutschlands ungefähr (öffentliche Schulden, in Billionen)? | 2,5 | Billionen | Rund 30.000 Euro pro Einwohner. | Mehr als zwei Billionen. | Weniger als drei Billionen.
-Wie viele Euro Steuern nimmt der deutsche Staat ungefähr pro Jahr ein (2024, in Milliarden)? | 950 | Milliarden | Die Lohnsteuer bringt am meisten. | Dreistellig. | Knapp unter einer Billion.
+Wie viele Euro Steuern nimmt der deutsche Staat ungefähr pro Jahr ein (2024, in Milliarden)? | 950 | Milliarden | Die Umsatzsteuer bringt am meisten, knapp vor der Lohnsteuer. | Dreistellig. | Knapp unter einer Billion.
 Wie viele Euro Mehrwertsteuer zahlt man auf ein Produkt für 100 € netto (Regelsatz)? | 19 | € | Für Lebensmittel und Bücher gilt der ermäßigte Satz von 7 %. | Zweistellig. | Weniger als 20.
 Wie hoch ist der ermäßigte Mehrwertsteuersatz in Deutschland? | 7 | % | Er gilt zum Beispiel für Lebensmittel, Bücher und Bahntickets im Fernverkehr. | Einstellig. | Mehr als fünf.
 Wie viele Euro bekommt ein Bundestagsabgeordneter ungefähr pro Monat als Diät (Stand 2025)? | 11800 | € | Dazu kommt eine steuerfreie Kostenpauschale. | Fünfstellig. | Mehr als 11.000 Euro.

@@ -4,9 +4,9 @@
 @icon: 🗺️
 @reihenfolge: 40
 
-Wie viele Einwohner hat Nordrhein-Westfalen ungefähr (in Millionen)? | 18 | Millionen | Das bevölkerungsreichste Bundesland. | Mehr Einwohner als die Niederlande. | Zweistellig, in Millionen.
-Wie viele Einwohner hat Bayern ungefähr (in Millionen)? | 13,4 | Millionen | Das zweitbevölkerungsreichste Bundesland. | Mehr als 13 Millionen. | Weniger als 14 Millionen.
-Wie viele Einwohner hat Bremen (Bundesland) ungefähr? | 690000 | Einwohner | Das kleinste Bundesland – inklusive Bremerhaven. | Sechsstellig. | Weniger als 700.000.
+Wie viele Einwohner hat Nordrhein-Westfalen ungefähr (in Millionen)? | 18 | Millionen | Das bevölkerungsreichste Bundesland. | Etwa so viele Einwohner wie die Niederlande. | Zweistellig, in Millionen.
+Wie viele Einwohner hat Bayern ungefähr (in Millionen)? | 13,2 | Millionen | Das zweitbevölkerungsreichste Bundesland. | Mehr als 13 Millionen. | Weniger als 14 Millionen.
+Wie viele Einwohner hat Bremen (Bundesland) ungefähr? | 700000 | Einwohner | Das kleinste Bundesland – inklusive Bremerhaven. | Sechsstellig. | Mehr als 600.000.
 Wie viele Einwohner hat das Saarland ungefähr (in Millionen)? | 1 | Million | Das kleinste Flächenland. | Einstellig, in Millionen. | Eine runde Zahl.
 Wie viele Quadratkilometer ist Bayern ungefähr groß? | 70550 | km² | Das flächenmäßig größte Bundesland – fast ein Fünftel Deutschlands. | Fünfstellig. | Mehr als 70.000 km².
 Wie viele Quadratkilometer ist Niedersachsen ungefähr groß? | 47600 | km² | Das zweitgrößte Bundesland. | Fünfstellig. | Weniger als 50.000 km².
@@ -16,7 +16,7 @@ Wie viele Quadratkilometer ist Berlin ungefähr groß? | 891 | km² | Größer a
 Wie viele Bundesländer gehörten bis 1990 zur DDR (als „neue Länder“ wieder gegründet)? | 5 | Länder | Brandenburg, Mecklenburg-Vorpommern, Sachsen, Sachsen-Anhalt und Thüringen. | Einstellig. | Dazu kommt Ost-Berlin.
 Wie viele Bundesländer sind Stadtstaaten? | 3 | Länder | Berlin, Hamburg und Bremen. | Einstellig. | Weniger als vier.
 Wie viele Bundesländer grenzen an Bayern? | 4 | Länder | Baden-Württemberg, Hessen, Thüringen und Sachsen. | Einstellig. | Weniger als fünf.
-Wie viele Bundesländer grenzen an Niedersachsen? | 9 | Länder | Rekord – inklusive Bremen, das ganz von Niedersachsen umschlossen ist. | Einstellig. | Mehr als acht.
+Wie viele Bundesländer grenzen an Niedersachsen? | 9 | Länder | Rekord – inklusive Bremen, das ganz von Niedersachsen umschlossen ist. | Einstellig. | Mehr als sechs.
 Wie viele Landkreise gibt es in Bayern? | 71 | Landkreise | Dazu kommen 25 kreisfreie Städte. | Mehr als 70. | Weniger als 80.
 Wie viele Landkreise gibt es in ganz Deutschland ungefähr? | 294 | Landkreise | Dazu kommen 106 kreisfreie Städte. | Dreistellig. | Weniger als 300.
 In welchem Jahr wurde Baden-Württemberg gegründet? | 1952 | | Durch den Zusammenschluss von drei Ländern nach einer Volksabstimmung. | Anfang der 1950er. | Drei Jahre nach der Bundesrepublik.
@@ -24,7 +24,7 @@ In welchem Jahr trat das Saarland der Bundesrepublik bei? | 1957 | | Vorher stan
 Wie viele Mitglieder hat der Bayerische Landtag (Wahl 2023)? | 203 | Abgeordnete | Durch Überhang- und Ausgleichsmandate mehr als die Sollgröße von 180. | Mehr als 200. | Dreistellig.
 Wie viele Jahre regierte die CSU in Bayern ununterbrochen (Stand 2025)? | 68 | Jahre | Seit 1957 stellt sie den Ministerpräsidenten. | Mehr als 60 Jahre. | Fast 70 Jahre.
 Wie viele Seen hat Mecklenburg-Vorpommern ungefähr (größer als ein Hektar)? | 2000 | Seen | Das „Land der tausend Seen“ – und sogar mehr. | Vierstellig. | Eine runde Zahl.
-Wie viele Einwohner pro Quadratkilometer hat Mecklenburg-Vorpommern ungefähr? | 69 | Einwohner/km² | Das am dünnsten besiedelte Bundesland. | Zweistellig. | Weniger als 70.
+Wie viele Einwohner pro Quadratkilometer hat Mecklenburg-Vorpommern ungefähr? | 68 | Einwohner/km² | Das am dünnsten besiedelte Bundesland. | Zweistellig. | Weniger als 70.
 Wie viele Einwohner pro Quadratkilometer hat Berlin ungefähr? | 4200 | Einwohner/km² | Das am dichtesten besiedelte Bundesland. | Vierstellig. | Mehr als 4.000.
 Wie viele Weinbaugebiete hat Rheinland-Pfalz? | 6 | Gebiete | Unter anderem Mosel, Pfalz und Rheinhessen. | Einstellig. | Fast die Hälfte der deutschen Gebiete (13).
 Wie viel Prozent der Fläche Hessens sind ungefähr Wald? | 42 | % | Zusammen mit Rheinland-Pfalz das waldreichste Bundesland. | Mehr als 40 Prozent. | Weniger als die Hälfte.

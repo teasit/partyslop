@@ -22,7 +22,7 @@ Wie viele Euro sind 100 Euro nach zwei Jahren mit 5 Prozent Zinsen (Zinseszins)?
 Wie viele Jahre dauert es ungefähr, bis sich Geld bei 7 Prozent Zinsen verdoppelt? | 10 | Jahre | Faustregel: 72 geteilt durch den Zinssatz. | Zweistellig. | Eine runde Zahl.
 Wie viele Händedrücke gibt es, wenn sich zehn Personen gegenseitig je einmal die Hand geben? | 45 | Händedrücke | 10 × 9 ÷ 2. | Zweistellig. | Weniger als 50.
 Wie viele Spiele gibt es in einer Liga mit 18 Teams (Hin- und Rückrunde)? | 306 | Spiele | So viele Partien hat eine Bundesliga-Saison. | Dreistellig. | Mehr als 300.
-Wie viele Möglichkeiten gibt es, vier verschiedene Bücher nebeneinander ins Regal zu stellen? | 24 | Möglichkeiten | 4 × 3 × 2 × 1. | Zweistellig. | Zwei Dutzend.
+Wie viele Möglichkeiten gibt es, vier verschiedene Bücher nebeneinander ins Regal zu stellen? | 24 | Möglichkeiten | 4 × 3 × 2 × 1. | Zweistellig. | Weniger als 30.
 Wie viele Möglichkeiten gibt es, 10 Personen in einer Reihe aufzustellen (in Millionen)? | 3,6 | Millionen | 10! = 3.628.800. | Mehr als drei Millionen. | Weniger als vier Millionen.
 Wie viele Personen braucht man mindestens, damit zwei mit über 50 Prozent Wahrscheinlichkeit am selben Tag Geburtstag haben? | 23 | Personen | Das Geburtstagsparadoxon – die meisten schätzen viel zu hoch. | Zweistellig. | Weniger als 30.
 Wie hoch ist die Wahrscheinlichkeit, mit zwei Würfeln eine Doppelsechs zu werfen (in Prozent)? | 2,78 | % | Eins zu 36. | Weniger als drei Prozent. | Mehr als zwei Prozent.

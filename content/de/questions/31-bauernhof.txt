@@ -10,13 +10,13 @@ Wie viele Schafe gibt es in Deutschland ungefähr (in Millionen)? | 1,5 | Millio
 Wie viele Legehennen gibt es in Deutschland ungefähr (in Millionen)? | 40 | Millionen | Etwa eine halbe Henne pro Einwohner. | Zweistellig, in Millionen. | Eine runde Zahl.
 Wie viele Eier legt ein modernes Legehuhn ungefähr pro Jahr? | 300 | Eier | Wildhühner legen nur etwa 20 bis 30 Eier im Jahr. | Dreistellig. | Fast jeden Tag eins.
 Wie viele Stunden braucht ein Huhn ungefähr, um ein Ei zu bilden? | 25 | Stunden | Deshalb legt es nicht ganz jeden Tag eins. | Etwas mehr als ein Tag. | Zweistellig.
-Wie viele Tage brütet eine Henne ihre Eier aus? | 21 | Tage | Genau drei Wochen. | Drei Wochen. | Mehr als 20.
+Wie viele Tage brütet eine Henne ihre Eier aus? | 21 | Tage | Genau drei Wochen. | Weniger als einen Monat. | Mehr als 20.
 Wie viele Tage dauert die Trächtigkeit einer Kuh ungefähr? | 285 | Tage | Etwas länger als eine menschliche Schwangerschaft. | Etwas länger als beim Menschen. | Weniger als 300 Tage.
-Wie viele Tage dauert die Trächtigkeit eines Schweins ungefähr? | 115 | Tage | Merkhilfe: drei Monate, drei Wochen, drei Tage. | Drei Monate, drei Wochen und drei Tage. | Dreistellig.
+Wie viele Tage dauert die Trächtigkeit eines Schweins ungefähr? | 115 | Tage | Merkhilfe: drei Monate, drei Wochen, drei Tage. | Fast vier Monate. | Dreistellig.
 Wie viele Ferkel bekommt eine Sau ungefähr pro Wurf? | 13 | Ferkel | Moderne Zuchtsauen bekommen oft noch mehr. | Zweistellig. | Mehr als zehn.
 Wie viele Tage dauert die Trächtigkeit eines Pferdes ungefähr? | 335 | Tage | Fast ein Jahr. | Fast ein ganzes Jahr. | Weniger als 365.
-Wie viele Kilogramm Futter frisst eine Milchkuh ungefähr pro Tag? | 50 | kg | Dazu trinkt sie bis zu 150 Liter Wasser. | Zweistellig. | Ein halber Zentner.
-Wie viele Stunden am Tag verbringt eine Kuh ungefähr mit Wiederkäuen? | 8 | Stunden | Dabei kaut sie rund 40.000-mal. | Einstellig. | Ein Drittel des Tages.
+Wie viele Kilogramm Futter frisst eine Milchkuh ungefähr pro Tag? | 50 | kg | Dazu trinkt sie bis zu 150 Liter Wasser. | Zweistellig. | Mehr als 40 Kilogramm.
+Wie viele Stunden am Tag verbringt eine Kuh ungefähr mit Wiederkäuen? | 8 | Stunden | Dabei kaut sie rund 40.000-mal. | Einstellig. | Mehr als fünf Stunden.
 Wie viele Kilogramm wiegt eine ausgewachsene Holstein-Milchkuh ungefähr? | 700 | kg | Bullen werden über eine Tonne schwer. | Dreistellig. | Weniger als eine Tonne.
 Wie viele Liter Milch braucht man ungefähr für ein Kilogramm Butter? | 22 | Liter | Butter wird aus dem Rahm der Milch gemacht. | Zweistellig. | Mehr als 20 Liter.
 Wie viel Milch wird in Deutschland ungefähr pro Jahr erzeugt (in Milliarden Kilogramm)? | 32 | Milliarden kg | Deutschland ist der größte Milcherzeuger der EU. | Zweistellig. | Mehr als 30.
@@ -30,10 +30,10 @@ Wie viele Pferde gibt es in Deutschland ungefähr (in Millionen)? | 1,3 | Millio
 Wie viele Kilometer pro Stunde schafft ein Rennpferd im Galopp ungefähr? | 65 | km/h | Vollblüter erreichen kurzzeitig sogar etwas mehr. | Schneller als ein Auto in der Stadt. | Mehr als 60 km/h.
 Wie viele Jahre kann ein Pferd ungefähr alt werden? | 30 | Jahre | Das älteste bekannte Pferd wurde 62 Jahre alt. | Eine runde Zahl. | Älter als die meisten Hunde.
 Wie viele Jahre alt kann eine Hauskatze im Schnitt werden? | 15 | Jahre | Wohnungskatzen leben meist länger als Freigänger. | Zweistellig. | Weniger als 20.
-Wie viele Jahre kann ein Wellensittich ungefähr alt werden? | 10 | Jahre | In der Wildnis Australiens leben sie in großen Schwärmen. | Zweistellig, rund. | Ein Jahrzehnt.
+Wie viele Jahre kann ein Wellensittich ungefähr alt werden? | 10 | Jahre | In der Wildnis Australiens leben sie in großen Schwärmen. | Zweistellig, rund. | Mehr als fünf Jahre.
 Wie viele Jahre kann ein Goldfisch ungefähr alt werden? | 20 | Jahre | In einem großen Teich – im kleinen Glas deutlich kürzer. | Zweistellig. | Eine runde Zahl.
 Wie viele Jahre wird ein Hamster ungefähr alt? | 2,5 | Jahre | Ein kurzes, aber aktives Leben. | Weniger als drei Jahre. | Mehr als zwei Jahre.
-Wie viele Jahre kann ein Kaninchen ungefähr alt werden? | 10 | Jahre | Kaninchen sollten nie allein gehalten werden. | Zweistellig, rund. | Ein Jahrzehnt.
+Wie viele Jahre kann ein Kaninchen ungefähr alt werden? | 10 | Jahre | Kaninchen sollten nie allein gehalten werden. | Zweistellig, rund. | Mehr als fünf Jahre.
 Wie viele Haustiere gibt es in deutschen Haushalten ungefähr (ohne Fische, in Millionen)? | 34 | Millionen | Katzen vor Hunden, Kleintieren und Vögeln. | Mehr als 30 Millionen. | Weniger als 35 Millionen.
 Wie viel Prozent der Haushalte in Deutschland halten ungefähr ein Haustier? | 45 | % | Fast jeder zweite Haushalt. | Fast die Hälfte. | Weniger als die Hälfte.
 Wie viele Euro geben die Deutschen ungefähr pro Jahr für Heimtierbedarf aus (in Milliarden)? | 7 | Milliarden | Futter macht den größten Teil aus. | Einstellig, in Milliarden. | Mehr als sechs Milliarden.

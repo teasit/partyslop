@@ -18,7 +18,7 @@ Wie viele Bundesstaaten hat Australien? | 6 | Bundesstaaten | Dazu kommen zwei T
 Wie viele Inseln gehören ungefähr zu den Philippinen? | 7600 | Inseln | Nur etwa 2.000 davon sind bewohnt. | Vierstellig. | Mehr als 7.000.
 Wie viele Inseln gehören zu Japan ungefähr? | 14000 | Inseln | 2023 neu gezählt – vorher ging man von 6.852 aus. | Fünfstellig. | Mehr als 10.000.
 Wie viele Meter hoch ist der Mount Fuji? | 3776 | m | Der letzte Ausbruch war 1707. | Höher als die Zugspitze. | Weniger als 4.000 Meter.
-Wie viele Meter hoch ist der Denali in Alaska, der höchste Berg Nordamerikas? | 6190 | m | Früher hieß er Mount McKinley. | Mehr als 6.000 Meter. | Weniger als 6.500 Meter.
+Wie viele Meter hoch ist der Denali in Alaska, der höchste Berg Nordamerikas? | 6190 | m | Von 1917 bis 2015 hieß er offiziell Mount McKinley – seit 2025 nennt ihn die US-Regierung wieder so. | Mehr als 6.000 Meter. | Weniger als 6.500 Meter.
 Wie viele Meter tief ist der Grand Canyon an seiner tiefsten Stelle ungefähr? | 1800 | m | Der Colorado River hat ihn in Millionen Jahren gegraben. | Vierstellig. | Weniger als 2.000 Meter.
 Wie viele Kilometer lang ist der Grand Canyon ungefähr? | 446 | km | An manchen Stellen ist er fast 30 km breit. | Dreistellig. | Weniger als 500 km.
 Wie viele Kilometer lang ist der Mississippi (mit Missouri) ungefähr? | 6275 | km | Das längste Flusssystem Nordamerikas. | Mehr als 6.000 km. | Weniger als 6.500 km.
@@ -26,7 +26,7 @@ Wie viele Kilometer lang ist der Jangtse ungefähr? | 6300 | km | Der längste F
 Wie viele Kilometer lang ist der Ganges ungefähr? | 2500 | km | Der heiligste Fluss der Hindus. | Vierstellig. | Eine runde Zahl.
 Wie viele Quadratkilometer ist Grönland ungefähr groß (in Millionen)? | 2,2 | Mio. km² | Die größte Insel der Welt – zu 80 Prozent von Eis bedeckt. | Mehr als zwei Millionen. | Mehr als sechsmal so groß wie Deutschland.
 Wie viele Einwohner hat Grönland ungefähr? | 57000 | Einwohner | Weniger als in vielen deutschen Kleinstädten. | Fünfstellig. | Weniger als 60.000.
-Wie viele Länder gibt es in Südamerika? | 12 | Länder | Dazu kommt Französisch-Guayana als Teil Frankreichs. | Zweistellig. | Ein Dutzend.
+Wie viele Länder gibt es in Südamerika? | 12 | Länder | Dazu kommt Französisch-Guayana als Teil Frankreichs. | Zweistellig. | Weniger als 15.
 Wie viele Länder gibt es in Asien ungefähr? | 48 | Länder | Je nach Zählweise (Russland, Türkei) etwas mehr oder weniger. | Weniger als 50. | Mehr als 45.
 Wie viele Länder gibt es in Europa ungefähr? | 44 | Länder | Je nach Zählweise (Russland, Türkei, Kosovo) etwas mehr oder weniger. | Mehr als 40. | Weniger als 50.
 Wie viele Sprachen werden in Papua-Neuguinea ungefähr gesprochen? | 840 | Sprachen | Das Land mit den meisten Sprachen der Welt. | Dreistellig. | Mehr als 800.
@@ -39,8 +39,8 @@ Wie viele Tempel gibt es in Kyoto ungefähr? | 1600 | Tempel | Dazu kommen rund 
 Wie viele Kilometer lang ist der Mekong ungefähr? | 4900 | km | Er fließt durch sechs Länder. | Vierstellig. | Knapp unter 5.000 km.
 Wie viele Kilometer misst Afrika von Nord nach Süd ungefähr? | 8000 | km | Von Tunesien bis zum Kap Agulhas. | Vierstellig. | Eine runde Zahl.
 Wie viele Länder Afrikas haben keinen Zugang zum Meer? | 16 | Länder | Darunter Äthiopien, Uganda und Mali. | Zweistellig. | Mehr als 15.
-Wie viele Tiere ziehen bei der großen Gnuwanderung in der Serengeti ungefähr mit (in Millionen)? | 1,5 | Millionen | Dazu kommen Hunderttausende Zebras und Gazellen. | Mehr als eine Million. | Weniger als zwei Millionen.
+Wie viele Gnus ziehen bei der großen Gnuwanderung in der Serengeti ungefähr mit (in Millionen)? | 1,5 | Millionen | Dazu kommen Hunderttausende Zebras und Gazellen. | Mehr als eine Million. | Weniger als zwei Millionen.
 Wie viele Kilometer lang ist das Great Barrier Reef ungefähr? | 2300 | km | Das größte Korallenriff der Welt – vom Weltall aus sichtbar. | Vierstellig. | Mehr als 2.000 km.
-Wie viele Schafe kommen in Neuseeland ungefähr auf einen Menschen? | 5 | Schafe | Früher waren es sogar mehr als 20. | Einstellig. | Mehr als vier.
+Wie viele Schafe kommen in Neuseeland ungefähr auf einen Menschen? | 4,4 | Schafe | Früher waren es sogar mehr als 20. | Einstellig. | Mehr als vier.
 Wie viele Kängurus leben ungefähr in Australien (in Millionen)? | 40 | Millionen | Je nach Jahr und Dürre schwankt die Zahl stark. | Mehr Kängurus als Menschen. | Zweistellig, in Millionen.
 Wie viele Zeitzonen haben die USA ungefähr (mit Alaska und Hawaii, ohne Außengebiete)? | 6 | Zeitzonen | Mit allen Außengebieten sind es elf. | Einstellig. | Mehr als vier.

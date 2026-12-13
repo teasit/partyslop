@@ -12,7 +12,7 @@ Wie viele Kilometer lang ist die längste Brücke der Welt (Danyang–Kunshan-Vi
 Wie viele Kilometer lang ist der Eurotunnel unter dem Ärmelkanal ungefähr? | 50 | km | 38 km davon liegen unter dem Meer. | Etwas kürzer als der Gotthard-Basistunnel (57 km). | Eine runde Zahl.
 Wie viele Minuten dauert eine Fahrt mit dem Eurostar von London nach Paris ungefähr? | 135 | Minuten | Ohne Umsteigen durch den Tunnel. | Mehr als zwei Stunden. | Weniger als zweieinhalb Stunden.
 Wie viele Stunden dauert die schnellste Zugfahrt von Berlin nach München ungefähr? | 4 | Stunden | Mit dem ICE-Sprinter über die Neubaustrecke durch Thüringen. | Einstellig. | Weniger als fünf Stunden.
-Wie schnell fährt der schnellste Zug im Linienbetrieb, der Shanghai-Transrapid, maximal? | 300 | km/h | Früher fuhr er sogar 431 km/h. | Dreistellig. | Eine runde Zahl.
+Wie schnell fährt der Shanghai-Transrapid heute im Linienbetrieb maximal? | 300 | km/h | Früher fuhr er sogar 431 km/h – damals der schnellste Zug im Linienbetrieb. | Dreistellig. | Eine runde Zahl.
 Wie schnell fuhr der schnellste Rad-Schiene-Zug der Welt bei einer Rekordfahrt (TGV, 2007)? | 574,8 | km/h | Auf einer Neubaustrecke in Frankreich. | Mehr als 550 km/h. | Weniger als 600 km/h.
 Wie viele Kilometer lang ist das Netz der Berliner U-Bahn ungefähr? | 155 | km | Mit neun Linien und 175 Bahnhöfen. | Dreistellig. | Mehr als 150 km.
 In welchem Jahr fuhr die erste U-Bahn der Welt in London? | 1863 | | Damals noch mit Dampflokomotiven. | Mitte des 19. Jahrhunderts. | Zwei Jahre nach Beginn des US-Bürgerkriegs.
@@ -23,7 +23,7 @@ Wie viele Passagiere hatte der größte Flughafen der Welt (Atlanta) 2024 ungef�
 Wie viele Kilometer lang ist der längste Nonstop-Linienflug der Welt (Singapur–New York) ungefähr? | 15300 | km | Der Flug dauert rund 18 Stunden. | Fünfstellig. | Mehr als 15.000 km.
 Wie viele Stunden dauert der längste Nonstop-Linienflug (Singapur–New York) ungefähr? | 18,5 | Stunden | Mit einem Airbus A350-900ULR. | Mehr als 18 Stunden. | Weniger als 19 Stunden.
 Wie viele Sekunden dauerte der kürzeste Linienflug der Welt (Westray–Papa Westray, Orkney) beim Rekord? | 53 | Sekunden | Normalerweise dauert er etwa 90 Sekunden. | Weniger als eine Minute. | Mehr als 50 Sekunden.
-Wie viele Meter lang ist das größte Kreuzfahrtschiff der Welt (Icon of the Seas)? | 365 | m | Es hat Platz für fast 10.000 Menschen inklusive Crew. | Mehr als dreimal ein Fußballfeld. | Etwa so viele Meter wie das Jahr Tage hat.
+Wie viele Meter lang ist das größte Kreuzfahrtschiff der Welt (Icon of the Seas)? | 365 | m | Es hat Platz für fast 10.000 Menschen inklusive Crew. | Mehr als dreimal ein Fußballfeld. | Weniger als 400 Meter.
 Wie viele Passagiere passen maximal auf die „Icon of the Seas“ ungefähr? | 7600 | Passagiere | Dazu kommen rund 2.350 Crewmitglieder. | Vierstellig. | Mehr als 7.000.
 Wie viele Container passen auf die größten Containerschiffe ungefähr (Standardcontainer, TEU)? | 24000 | Container | Aneinandergereiht ergäbe das rund 145 km. | Fünfstellig. | Mehr als 20.000.
 Wie viele Meter lang ist ein Standard-Schiffscontainer (20 Fuß)? | 6,1 | m | Die 40-Fuß-Variante ist doppelt so lang. | Mehr als sechs Meter. | 20 Fuß.
@@ -39,6 +39,5 @@ Wie viele Jahre dauert die Probezeit für Fahranfänger in Deutschland? | 2 | Ja
 Ab wie viel Promille gilt man in Deutschland am Steuer als absolut fahruntüchtig? | 1,1 | Promille | Radfahrer ab 1,6 Promille. | Mehr als ein Promille. | Weniger als 1,5.
 Wie viele Kilometer pro Stunde beträgt die Richtgeschwindigkeit auf deutschen Autobahnen? | 130 | km/h | Ein generelles Tempolimit gibt es nicht. | Dreistellig. | Weniger als 150.
 Wie viel Prozent der deutschen Autobahnen haben ungefähr kein Tempolimit? | 70 | % | Auf dem Rest gibt es feste oder variable Begrenzungen. | Mehr als die Hälfte. | Etwa zwei Drittel – etwas mehr.
-Wie viele Autobahnkilometer hat Deutschland ungefähr? | 13200 | km | Eines der dichtesten Autobahnnetze der Welt. | Fünfstellig. | Mehr als 13.000 km.
 Wie viele Tankstellen gibt es ungefähr in Deutschland? | 14400 | Tankstellen | 1970 waren es noch über 46.000. | Fünfstellig. | Weniger als 15.000.
 Wie viele Länder kann man mit einem deutschen Reisepass ungefähr visumfrei besuchen? | 190 | Länder | Einer der „stärksten“ Pässe der Welt. | Dreistellig. | Weniger als 200.

@@ -8,10 +8,10 @@ Wie viele Grand-Slam-Turniere gibt es im Tennis pro Jahr? | 4 | Turniere | Austr
 Wie viele Wimbledon-Einzeltitel gewann Roger Federer? | 8 | Titel | Rekord bei den Männern. | Einstellig. | Mehr als sieben.
 Wie viele French-Open-Titel gewann Rafael Nadal? | 14 | Titel | Auf Sand war er fast unschlagbar. | Zweistellig. | Mehr als zwölf.
 Wie viele Punkte braucht man im Tischtennis, um einen Satz zu gewinnen? | 11 | Punkte | Mit mindestens zwei Punkten Vorsprung. | Zweistellig. | Mehr als zehn.
-Wie viele Punkte braucht man im Volleyball, um einen normalen Satz zu gewinnen? | 25 | Punkte | Im Entscheidungssatz reichen 15 Punkte. | Zweistellig. | Ein Vierteljahrhundert.
+Wie viele Punkte braucht man im Volleyball, um einen normalen Satz zu gewinnen? | 25 | Punkte | Im Entscheidungssatz reichen 15 Punkte. | Zweistellig. | Mehr als 20.
 Wie viele Punkte braucht man im Badminton, um einen Satz zu gewinnen? | 21 | Punkte | Bei 29:29 entscheidet der nächste Punkt. | Zweistellig. | Mehr als 20.
-Wie viele Gramm wiegt ein Federball ungefähr? | 5 | g | Er hat 16 Federn – meist von Gänsen. | Einstellig. | Eine Hand voll.
-Wie viele Sekunden hat ein Basketball-Team in der NBA höchstens für einen Angriff? | 24 | Sekunden | Danach muss ein Wurf den Ring berühren. | Zweistellig. | Zwei Dutzend.
+Wie viele Gramm wiegt ein Federball ungefähr? | 5 | g | Er hat 16 Federn – meist von Gänsen. | Einstellig. | Leichter als eine Zwei-Euro-Münze (8,5 g).
+Wie viele Sekunden hat ein Basketball-Team in der NBA höchstens für einen Angriff? | 24 | Sekunden | Danach muss ein Wurf den Ring berühren. | Zweistellig. | Weniger als 30.
 Wie viele NBA-Meisterschaften gewann Michael Jordan? | 6 | Titel | Alle mit den Chicago Bulls. | Einstellig. | Mehr als fünf.
 Wie viele Punkte erzielte Wilt Chamberlain 1962 in einem einzigen NBA-Spiel? | 100 | Punkte | Ein Rekord, der bis heute steht. | Dreistellig. | Eine runde Zahl.
 Wie viele Spieler stehen beim Baseball pro Team auf dem Feld? | 9 | Spieler | Gespielt werden auch neun Innings. | Einstellig. | Weniger als zehn.

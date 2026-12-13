@@ -5,7 +5,7 @@
 @reihenfolge: 103
 
 Wie viele Farben hat ein Regenbogen nach der klassischen Einteilung? | 7 | Farben | Die Einteilung stammt von Isaac Newton. | Einstellig. | Mehr als sechs.
-In welchem Winkel zur Sonne erscheint ein Regenbogen ungefähr (Grad)? | 42 | Grad | Deshalb sieht man ihn nur mit der Sonne im Rücken. | Zweistellig. | Mehr als 40.
+Unter welchem Winkel zum Sonnengegenpunkt (Schatten des eigenen Kopfes) erscheint ein Regenbogen ungefähr (Grad)? | 42 | Grad | Deshalb sieht man ihn nur mit der Sonne im Rücken. | Zweistellig. | Mehr als 40.
 Wie viele Nanometer Wellenlänge hat rotes Licht ungefähr? | 700 | nm | Blaues Licht liegt bei rund 450 Nanometern. | Dreistellig. | Eine runde Zahl.
 In welchem Jahr wurde der erste Laser gebaut? | 1960 | | Von Theodore Maiman in Kalifornien – mit einem Rubinkristall. | Eine runde Jahreszahl. | Neun Jahre vor der Mondlandung.
 Wie viele Farben hat das RGB-Farbmodell als Grundfarben? | 3 | Farben | Rot, Grün und Blau – daraus mischt jeder Bildschirm alle Farben. | Einstellig. | Weniger als vier.
