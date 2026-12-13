@@ -332,7 +332,49 @@ pushes start the checks right away. One-time setup:
    ```
 
 Without them, `docker.yml` falls back to `GITHUB_TOKEN` and the release PR's checks wait for
-approval again.
+approval again. The issue triage (below) uses the same app for its pull requests.
+
+### Issue triage
+
+[`issue-triage.yml`](../.github/workflows/issue-triage.yml) lets Claude look at new issues, on
+GitHub's runners (nothing has to run at home). It checks whether the problem is real, already fixed
+in a newer release (the 🚩 reports name the running version), fixed on `main` but not released yet,
+or already being fixed in an open PR. It answers on the issue in German and labels it (`confirmed`,
+`fixed in release`, `fixed, not released`, `fix in PR`, `duplicate`, `not a bug`, `needs info`).
+For a confirmed problem it opens a PR from `claude/issue-N` with "Closes #N" – auto-merge stays off,
+you review and merge it.
+
+It starts for:
+
+- a new issue from you, a collaborator or a **trusted user**
+- the label **`claude`** on any issue, e.g. one from someone else – you vouch for its text; the run
+  removes the label again, so adding it once more starts another run
+- _Actions → Issue triage → Run workflow_ with an issue number, or
+  `gh workflow run issue-triage.yml -f issue=67`
+
+Trusted users are the repository variable `CLAUDE_TRUSTED_USERS`: GitHub logins separated by commas,
+without spaces. To add someone, set the whole list again (or edit it under _Settings → Secrets and
+variables → Actions → Variables_):
+
+```sh
+gh variable get CLAUDE_TRUSTED_USERS
+gh variable set CLAUDE_TRUSTED_USERS --body "teasit,klopverli,Crytek420,newname"
+```
+
+Anyone on that list can make Claude work on your subscription with text they wrote, so only add
+people you trust. Issue text never reaches a step that holds a token with write access: Claude gets
+a read-only `GITHUB_TOKEN`, the comment, labels, branch and PR are made afterwards with a token of
+the release app, from Claude's answer.
+
+Claude runs on the Claude subscription behind the secret `CLAUDE_CODE_OAUTH_TOKEN`. When it expires
+or is revoked, make a new one and store it again:
+
+```sh
+claude setup-token
+gh secret set CLAUDE_CODE_OAUTH_TOKEN
+```
+
+Every run counts towards the subscription's usage limits (at most 80 turns per run).
 
 ## Social preview
 
