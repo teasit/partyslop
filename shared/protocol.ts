@@ -153,6 +153,20 @@ export interface AdminLobby {
   discord?: number;
 }
 
+/**
+ * GET /api/admin/status: whether a restart would hurt anyone (e.g. an auto-update script that
+ * waits for `busy` to be 0). A lobby is busy while a phone is connected – a TV or bots alone don't count
+ * (left on, it would keep the lobby open forever; idle phones are dropped outside of games).
+ */
+export interface AdminStatus {
+  /** open lobbies */
+  lobbies: number;
+  /** lobbies with at least one connected phone */
+  busy: number;
+  /** connected phones (profiles, no bots) over all lobbies */
+  players: number;
+}
+
 /** The Discord bot on the admin page (null in the overview: DISCORD is off). */
 export interface AdminDiscord {
   state: 'connecting' | 'online' | 'error';

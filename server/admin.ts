@@ -83,6 +83,8 @@ export function createAdminApp(deps: Deps, { web, notFound }: StaticHelpers) {
       };
       return sendJson(res, 200, overview);
     }
+    // for update scripts: restart only while no lobby is busy
+    if (p === '/api/admin/status' && m === 'GET') return sendJson(res, 200, rooms.status());
     // Bowling training data (training mode): the list and everything as one JSON file
     if (p === '/api/admin/bowling-training' && m === 'GET')
       return sendJson(res, 200, { throws: listTraining(config.dataDir) });
