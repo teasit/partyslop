@@ -302,6 +302,15 @@ game decides where the bust goes (e.g. above the row of the player whose turn it
 emote reactions and look changes. All moods side by side: the avatar lab
 (`/preview.html?lab`).
 
+Games that paint their own canvas (a game loop) use `new BustSprite(p, { cut: HATCH_H })` from
+the same module: the same `set` / `flash` moods, `face('front' | 'left' | 'right' | 'back')` to
+turn it (left / right: the profile of the side view), and `draw(ctx, x, y)` every frame with
+the bottom centre of the cut at (x, y). The cut is free: `BUST_H` (the waist) or `HATCH_H` (head
+and shoulders: someone looking out of a hatch, see `client/games/tanks/scene.ts`). One art
+pixel is one canvas pixel, so draw it on a canvas big enough for that (tanks paints its field
+three times as big). Emote reactions and look changes reach it, too; `destroy()` it when it
+leaves the screen.
+
 Styling: the shared pixel CSS (`.panel`, `.btn`, `.chip`, `.card`, pixel fonts) is always loaded.
 Game CSS lives in `public/games/<id>/` and is loaded with `useCss(…)` – and stays in the page
 once loaded, so every class and `@keyframes` name gets the game's own prefix (`.xy-board`);

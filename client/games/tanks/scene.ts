@@ -1,9 +1,12 @@
 /**
- * The battlefield of Panzerschlacht on the TV: a 640 × 360 canvas (plain Canvas 2D), scaled up
- * pixelated. It draws the sky and the ground of the round's theme, the tanks (player colour, the
- * player's face in the hatch, a health bar), crates on parachutes, and replays a volley from its
- * paths and timed events: shells with trails, explosions that carve the ground (the same
- * `carve`/`addDirt` as the server), tanks sliding into craters, debris and a shaking screen.
+ * The battlefield of Panzerschlacht on the TV: a 640 × 360 field (plain Canvas 2D) on a canvas
+ * three times as big (S), so that the avatars keep every art pixel; scaled up pixelated. It draws
+ * the sky and the ground of the round's theme, the tanks (player colour, a health bar, the
+ * player looking out of the hatch – a BustSprite: towards the screen while standing, a profile
+ * while driving, moods when hit, hitting or locked in), crates on parachutes, and replays a
+ * volley from its paths and timed events: shells with trails, explosions that carve the ground
+ * (the same `carve`/`addDirt` as the server), tanks sliding into craters, debris and a shaking
+ * screen.
  */
 import {
   addDirt,
@@ -25,13 +28,24 @@ import {
   type Volley,
   type VolleyEvent,
 } from '/shared/games/tanks.js';
+import { BustSprite, HATCH_H, type Mood } from '/js/common/bust.js';
+import type { Look as AvatarLook } from '/js/common/pixel.js';
 
 export interface Look {
   pid: string;
   color: string;
-  /** the face (pixel.ts faceEl) – it may still be loading; drawn every frame */
-  face: HTMLCanvasElement;
+  /** the player (their avatar looks out of the hatch) */
+  player: AvatarLook | null | undefined;
 }
+
+/** canvas pixels per field pixel: one art pixel of the avatars is one canvas pixel */
+const S = 3;
+/** y of the hatch above the tank's foot point (field pixels): where the bust is cut */
+const HATCH_Y = 9;
+/** a tank that moved this recently still shows its profile (s; aim updates come in steps) */
+const TURN_BACK = 0.4;
+/** health at or below this: the driver is sad */
+const LOW_HP = 25;
 
 interface TankSprite {
   look: Look;
@@ -49,6 +63,13 @@ interface TankSprite {
   /** recoil after firing (px), flash after a hit (s) */
   recoil: number;
   flash: number;
+  /** the driver in the hatch */
+  bust: BustSprite;
+  /** which way it last drove (-1 left, 1 right) and when (Battlefield.time) */
+  dir: number;
+  movedAt: number;
+  /** the round is won: the driver cheers */
+  won: boolean;
 }
 
 interface Particle {
@@ -211,8 +232,8 @@ export class Battlefield {
       events?: BattleEvents;
     },
   ) {
-    this.canvas.width = W;
-    this.canvas.height = H;
+    this.canvas.width = W * S;
+    this.canvas.height = H * S;
     this.canvas.className = 'tk-canvas';
     this.ctx = this.canvas.getContext('2d')!;
     this.ctx.imageSmoothingEnabled = false;
@@ -254,7 +275,21 @@ export class Battlefield {
       driving: false,
       recoil: 0,
       flash: 0,
+      bust: new BustSprite(look.player, { cut: HATCH_H }),
+      dir: t.angle > 90 ? -1 : 1,
+      movedAt: -1,
+      won: false,
     };
+  }
+
+  /** a mood flash of a tank's driver (not while catching up) */
+  mood(pid: string, mood: Mood, ms?: number) {
+    this.tanks.find((x) => x.look.pid === pid)?.bust.flash(mood, ms);
+  }
+
+  /** The drivers of these tanks cheer (the round is won); [] stops it. */
+  cheer(pids: string[]) {
+    for (const t of this.tanks) t.won = pids.includes(t.look.pid);
   }
 
   /** where (x, y) of the field is, as fractions of the canvas (for DOM labels over it) */
@@ -364,11 +399,18 @@ export class Battlefield {
     rows.forEach(([x10, angle, flags], i) => {
       const s = this.tanks[i];
       if (!s || !s.alive) return;
-      s.x = x10 / 10;
+      const x = x10 / 10;
+      if (Math.abs(x - s.x) > 0.05) {
+        s.dir = Math.sign(x - s.x);
+        s.movedAt = this.time;
+      }
+      s.x = x;
       s.y = tankY(this.surf, s.x);
       s.dy = s.y;
       s.angle = angle;
-      s.ready = !!(flags & A_READY);
+      const ready = !!(flags & A_READY);
+      if (ready && !s.ready) s.bust.flash('proud', 1400);
+      s.ready = ready;
       s.driving = !!(flags & A_DRIVING);
     });
   }
@@ -406,6 +448,10 @@ export class Battlefield {
       else t.shownHp = t.hp;
       t.recoil = Math.max(0, t.recoil - dt * 12);
       t.flash = Math.max(0, t.flash - dt);
+      // the driver: a profile in the direction it drives, otherwise towards the screen
+      const moving = t.alive && (t.driving || this.time - t.movedAt < TURN_BACK);
+      t.bust.face(moving ? (t.dir < 0 ? 'left' : 'right') : 'front');
+      t.bust.set(t.won ? 'scored' : t.hp <= LOW_HP ? 'lost' : 'waiting');
       if (!t.alive && Math.random() < dt * 6)
         this.puff(t.x + (Math.random() - 0.5) * 6, t.dy - 6, '#5a5870', 1, -20);
     }
@@ -496,11 +542,14 @@ export class Battlefield {
         if (t) {
           t.hp = e.hp;
           t.flash = 0.4;
+          if (!late && e.hp > 0) t.bust.flash('surprised', 1600);
         }
+        if (!late && e.direct && e.by !== e.pid) this.mood(e.by, 'scored', 1800);
         break;
       }
       case 'die': {
         const t = tank(e.pid);
+        if (!late && e.by && e.by !== e.pid) this.mood(e.by, 'laughing', 2200);
         if (t) {
           t.alive = false;
           t.hp = 0;
@@ -530,6 +579,7 @@ export class Battlefield {
               (Math.random() - 0.5) * 90,
             );
         this.crates = this.crates.filter((x) => x.id !== e.id);
+        if (!late) this.mood(e.pid, 'happy', 1600);
         break;
       }
       case 'bounce':
@@ -569,7 +619,7 @@ export class Battlefield {
 
   draw() {
     const c = this.ctx;
-    c.setTransform(1, 0, 0, 1, 0, 0);
+    c.setTransform(S, 0, 0, S, 0, 0);
     c.drawImage(this.sky, 0, 0);
     if (this.shake > 0.3)
       c.translate(
@@ -597,7 +647,19 @@ export class Battlefield {
     const flash = t.flash > 0 && Math.floor(t.flash * 20) % 2 === 0;
     const body = flash ? '#ffffff' : color;
     const dark = '#140c1c';
-    // the barrel (under the turret): 2 px thick, pulled back a little after a shot
+    // the driver looks out of the hatch, which sits behind the barrel (4 px towards the back,
+    // so the barrel mostly passes the face); the turret cuts them off; bumping while driving
+    if (t.alive) {
+      const back = Math.cos((t.angle * Math.PI) / 180);
+      const off = -4 * (Math.abs(back) > 0.05 ? Math.sign(back) : t.dir);
+      c.save();
+      c.scale(1 / S, 1 / S);
+      const bump = t.driving ? (Math.floor(this.time * 10) % 2) * 2 : 0;
+      t.bust.draw(c, (x + off) * S, (y - HATCH_Y) * S + bump, this.time);
+      c.restore();
+    }
+    // the barrel (in front of the driver, under the turret): 2 px thick, pulled back a little
+    // after a shot
     if (t.alive) {
       const a = (t.angle * Math.PI) / 180;
       const len = BARREL - t.recoil;
@@ -637,16 +699,8 @@ export class Battlefield {
     c.fillStyle = flash ? '#ffffff' : shade(color, -0.12);
     c.fillRect(x - 3, y - 10, 6, 3);
     if (!t.alive) return;
-    // the face floats above the tank (clear of the barrel), the health bar above it
-    const fy = y - 36;
-    c.fillStyle = dark;
-    c.fillRect(x - 7, fy - 1, 14, 14);
-    try {
-      c.drawImage(t.look.face, x - 6, fy, 12, 12);
-    } catch {
-      /* not loaded yet */
-    }
-    const hb = fy - 4;
+    // the health bar above the driver's head (and hat)
+    const hb = y - HATCH_Y - Math.ceil(t.bust.height / S) - 2;
     c.fillStyle = dark;
     c.fillRect(x - 8, hb - 1, 16, 4);
     c.fillStyle = '#3a2a1a';
@@ -757,6 +811,7 @@ export class Battlefield {
   destroy() {
     this.destroyed = true;
     cancelAnimationFrame(this.raf);
+    for (const t of this.tanks) t.bust.destroy();
   }
 }
 

@@ -231,10 +231,29 @@ export const looksOf = (p: Look | null | undefined) =>
     p?.glassesY,
   ]);
 
+/**
+ * An avatar a game paints on its own canvas (BustSprite): there is no element to find, so it
+ * signs up here to get emote reactions and look changes like the avatar elements do.
+ */
+export interface CanvasAvatar {
+  pid: string;
+  /** act out an emotion (an emote): returns false while it is still busy with the last one */
+  react?(pose: Pose): boolean;
+  setPlayer?(p: Look): void;
+}
+const canvasAvatars = new Set<CanvasAvatar>();
+/** Signs a canvas avatar up for reactions and look changes; call the returned function to stop. */
+export function liveCanvasAvatar(a: CanvasAvatar): () => void {
+  canvasAvatars.add(a);
+  return () => canvasAvatars.delete(a);
+}
+
 /** Repaints every avatar and face of a player that is on screen (after a profile change). */
 export function refreshPlayer(player: Look & { id: string }, root: ParentNode = document) {
   for (const el of root.querySelectorAll<LiveEl>(`[data-look="${CSS.escape(player.id)}"]`))
     el.ppSetPlayer?.(player);
+  if (root === document)
+    for (const a of canvasAvatars) if (a.pid === player.id) a.setPlayer?.(player);
 }
 
 /** Room update: repaints the players whose look changed since `prev` (Map id → player). */
@@ -282,6 +301,8 @@ export function reactAvatars(
       el.classList.remove('reacting');
     }, REACT_MS);
   }
+  if (root === document)
+    for (const a of canvasAvatars) if (a.pid === pid && a.react?.(emotion as Pose)) n++;
   return n;
 }
 
