@@ -4,7 +4,7 @@
 
 | Players | Teams | Audience           | Pause |
 | ------- | ----- | ------------------ | ----- |
-| 2–6     | –     | late joiners watch | ✔    |
+| 2–6     | –     | late joiners watch | ✔     |
 
 ## How to play
 
@@ -35,8 +35,9 @@ table or tap _Schieben_.
 ### Schummeln (cheating)
 
 With _Schummeln erlaubt_, illegal cards are accepted – but recorded. Everybody else can call
-**"Schummel!"** until the bout ends. A caught cheat is undone and the cheater draws a penalty
-card; a false accusation costs the accuser a penalty card. Cheats that got away are shown at the
+**"Schummel!"** until the bout ends, also after the defender took. A call catches the newest cheat:
+it is undone (all cards laid in that move go back) and the cheater draws a penalty card; a false
+accusation costs the accuser a penalty card. Cheats that got away are shown at the
 end of the bout.
 
 ## Settings

@@ -14,8 +14,7 @@ interface Pair {
 
 /** The result of a move: the events, or why it isn't allowed. */
 export type MoveResult =
-  | { ok: true; ev: DurakEvent[]; error?: undefined }
-  | { ok: false; error: string; ev?: undefined };
+  { ok: true; ev: DurakEvent[]; error?: undefined } | { ok: false; error: string; ev?: undefined };
 
 export const HAND_SIZE = 6;
 
@@ -205,27 +204,29 @@ export class DurakEngine {
     else legal = cards.every((c) => ranks.has(rankOf(c)));
     if (!legal && !this.cheating) return fail('illegal');
     takeFromHand(this.hand(p), cards);
-    for (const c of cards) {
-      const t: Pair = { a: c, by: p, d: null };
-      this.table.push(t);
-      if (!legal) {
-        const entry = this.cheats.record({
-          pid: p,
-          legal: false,
-          info: { kind: 'attack', card: c },
-          undo: () => {
-            // the card goes back, together with a defense card that may lie on it
+    const pairs: Pair[] = cards.map((c) => ({ a: c, by: p, d: null }));
+    this.table.push(...pairs);
+    if (!legal) {
+      // one cheat per move: a single "Schummel!" takes back every card of it
+      const entry = this.cheats.record({
+        pid: p,
+        legal: false,
+        info: { kind: 'attack', cards: [...cards] },
+        undo: () => {
+          // the cards go back, together with defense cards that may lie on them
+          for (const t of pairs) {
             const i = this.table.indexOf(t);
-            if (i >= 0) this.table.splice(i, 1);
-            this.hand(p).push(c);
+            if (i < 0) continue;
+            this.table.splice(i, 1);
+            this.hand(p).push(t.a);
             if (t.d) {
               this.hand(t.dBy || this.defender).push(t.d);
               t.d = null;
             }
-          },
-        });
-        t.aCheat = entry.id;
-      }
+          }
+        },
+      });
+      for (const t of pairs) t.aCheat = entry.id;
     }
     this.passed = new Set();
     ev.push({ e: 'attack', pid: p, cards });

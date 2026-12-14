@@ -17,7 +17,8 @@ export interface DurakSettings {
 }
 
 /** What a cheat was (shown when it is caught or got away). */
-export type CheatInfo = { kind: 'attack'; card: Card } | { kind: 'defend'; card: Card; on: Card };
+export type CheatInfo =
+  { kind: 'attack'; cards: Card[] } | { kind: 'defend'; card: Card; on: Card };
 
 /** Events of the rules engine (TV log, sounds, phone toasts). */
 export type DurakEvent =
@@ -91,9 +92,7 @@ interface Intro {
 }
 
 export type DurakHostView =
-  | (Intro & { endsAt: number })
-  | (DurakTable & { screen: 'table'; log: DurakEvent[] })
-  | DurakEnd;
+  (Intro & { endsAt: number }) | (DurakTable & { screen: 'table'; log: DurakEvent[] }) | DurakEnd;
 
 export type DurakPlayerView =
   | (Intro & { hand: Card[] })

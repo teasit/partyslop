@@ -216,6 +216,36 @@ test('durak: cheating, accusations and penalties', () => {
   assert.equal(honest.accuse('a').error, 'no_cheating');
 });
 
+test('durak: one "Schummel!" takes back every card of a cheat move, also while taking', () => {
+  const A = ['6H', '7H', '8H', '9C', '10C', '11S'];
+  const B = ['7C', '12H', '6C', '13D', '14H', '8S'];
+  const g = new DurakEngine(['a', 'b'], { deck: deckFor(A, B, '6D'), cheating: true });
+  assert.ok(g.attack('b', ['7C']).ok);
+  assert.ok(g.take('a').ok);
+  // b throws in three ranks that are not on the table at once
+  assert.ok(g.attack('b', ['12H', '14H', '8S']).ok);
+  assert.equal(g.table.length, 4);
+  assert.equal(g.cheats.openCheats().length, 1, 'one cheat for the whole move');
+  const r = g.accuse('a');
+  assert.equal(r.ev![0].e, 'caught');
+  assert.deepEqual(
+    g.table.map((t) => t.a),
+    ['7C'],
+    'all three cards are taken back',
+  );
+  for (const c of ['12H', '14H', '8S']) assert.ok(g.hand('b').includes(c));
+  assert.equal(g.hand('b').length, 2 + 3 + 1, 'cards back + one penalty card');
+
+  // a cheat lead of two ranks, one of them already beaten: both cards and the defense go back
+  const h = new DurakEngine(['a', 'b'], { deck: deckFor(A, B, '6D'), cheating: true });
+  assert.ok(h.attack('b', ['7C', '12H']).ok);
+  assert.ok(h.defend('a', 0, '9C').ok);
+  assert.ok(h.accuse('a').ok);
+  assert.equal(h.table.length, 0);
+  assert.ok(h.hand('a').includes('9C'), 'the defense card goes back to the defender');
+  assert.ok(h.hand('b').includes('7C') && h.hand('b').includes('12H'));
+});
+
 test('durak: game over, ranking, draw', () => {
   // tiny deck: everything is trump (spades)
   const g = new DurakEngine(['a', 'b'], { deck: ['6S', '7S', '14S', '13S'] });
