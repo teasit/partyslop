@@ -780,7 +780,7 @@ img.emoji.inline {
   image-rendering: crisp-edges;
 }
 
-/* pixel-style volume slider (TV music popover, phone remote); --fill: the filled part in % */
+/* pixel-style volume slider (sound panel, phone remote); --fill: the filled part in % */
 .music-slider {
   flex: 1;
   min-width: 0;
@@ -826,6 +826,78 @@ img.emoji.inline {
 .music-slider:focus-visible {
   outline: calc(var(--px) * 0.5) solid var(--yellow);
   outline-offset: calc(var(--px) * 1);
+}
+
+/* 🔊 sound panel (common/sound-panel.ts – TV top bar, phone header): a popover fixed to the
+   window, placed next to its button by the script */
+.sound-wrap {
+  position: relative;
+  display: flex;
+}
+.sound-pop {
+  position: fixed;
+  width: min(max(15rem, 18vw), calc(100vw - 16px));
+  padding: calc(var(--px) * 3);
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--px) * 3);
+  font-size: 1.1rem;
+  text-align: left;
+  z-index: 400;
+}
+.sound-track {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  min-width: 0;
+}
+.sound-track-text {
+  flex: 1;
+  min-width: 0;
+}
+/* ⏮ ⏭ next to the track name */
+.sound-skip {
+  display: flex;
+  gap: var(--px);
+  flex-shrink: 0;
+}
+.sound-track-label,
+.sound-label {
+  font-family: var(--title);
+  font-size: 0.5rem;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+.sound-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  margin-bottom: var(--px);
+}
+.sound-track-name {
+  display: block;
+  color: var(--cyan);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sound-ctl {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--px) * 2);
+}
+.sound-pop .btn.icon {
+  min-width: 0;
+}
+.sound-pct {
+  font-family: var(--title);
+  font-size: 0.5rem;
+  min-width: 3.2em;
+  text-align: right;
+}
+.sound-note {
+  font-size: 0.85em;
+  color: var(--muted);
 }
 
 /* ♥ favorite on a game card (TV lobby, VIP remote – ui.ts favButton): grey until marked */

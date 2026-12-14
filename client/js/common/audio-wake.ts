@@ -1,4 +1,4 @@
-// 🔈 Wakes a stopped AudioContext (its own file: the phone page uses it without the music engine).
+// 🔈 Wakes a stopped AudioContext – for the music engine (audio.ts) and the phones' buzz fallback.
 
 /**
  * Resumes an AudioContext that is not playing – call it from a user gesture.

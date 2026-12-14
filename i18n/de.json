@@ -99,8 +99,6 @@
     "custom": "eigene",
     "questions": "{n} Fragen",
     "fileErrors": "{n} fehlerhafte Zeilen",
-    "muteSfx": "Soundeffekte an/aus",
-    "sfxOff": "Soundeffekte sind aus – klicken zum Einschalten",
     "teamCount": "{n} Teams",
     "modeFfa": "Jeder gegen jeden",
     "modeTeams": "In Teams",
@@ -949,8 +947,6 @@
     }
   },
   "music": {
-    "title": "Musik",
-    "titleOff": "Musik ist aus",
     "nowPlaying": "Läuft gerade",
     "nothing": "Gerade keine Musik",
     "volume": "Musiklautstärke",
@@ -1018,6 +1014,19 @@
       "hiddenPassage": "Geheimgang",
       "puzzleParlour": "Rätselsalon"
     }
+  },
+  "sound": {
+    "title": "Ton",
+    "titleOff": "Ton ist aus",
+    "music": "Musik",
+    "sfx": "Soundeffekte",
+    "musicVolume": "Musiklautstärke",
+    "sfxVolume": "Lautstärke der Soundeffekte",
+    "musicMute": "Musik stummschalten",
+    "musicUnmute": "Musik einschalten",
+    "sfxMute": "Soundeffekte stummschalten",
+    "sfxUnmute": "Soundeffekte einschalten",
+    "phoneNote": "Spielt Musik und Sounds des TVs auf diesem Handy – praktisch, wenn der TV nicht im selben Raum ist."
   },
   "viewer": {
     "badge": "TV-Ansicht",

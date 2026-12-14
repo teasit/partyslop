@@ -46,3 +46,17 @@ listed in the [README](../README.md#environment-variables).
 The folders of the [mounts](../README.md#mounts) can be moved with `DATA_DIR`, `QUESTIONS_DIR`,
 `EMOTES_DIR`, `MUSIC_DIR`, `DRAWINGS_DIR`, `SONGS_DIR`, `FIGURES_DIR` and
 `CONTENT_DIR`.
+
+## Automatic updates
+
+A restart closes every open lobby. An update script can ask the admin port first:
+`GET /api/admin/status` returns `{ "lobbies": 2, "busy": 1, "players": 3 }`. A lobby is **busy**
+while at least one phone is connected; a TV alone or lobby bots don't count, so a TV left on
+doesn't block updates forever. Restart only when `busy` is `0`, for example:
+
+```bash
+busy=$(curl -fsS http://127.0.0.1:8081/api/admin/status | jq .busy) || exit 1
+[ "$busy" = 0 ] && docker compose pull partyslop && docker compose up -d partyslop
+```
+
+The endpoint is subject to `HOST_ALLOW` like the rest of the admin port.

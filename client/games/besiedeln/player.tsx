@@ -296,14 +296,17 @@ function Trade({ x, api, send }: { x: Play; api: Api; send: (m: BesiedelnMsg) =>
           <div class="bsp-sub">{t('besiedeln.player.give')}</div>
           <OneOf
             value={give}
-            onPick={(r) => setGive(r)}
+            onPick={(r) => {
+              setGive(give === r ? null : r);
+              if (get === r) setGet(null);
+            }}
             disabled={(r) => x.hand[r] < c.rates[r]}
             label={(r) => t('besiedeln.player.rate', { n: c.rates[r] })}
           />
           <div class="bsp-sub">{t('besiedeln.player.get')}</div>
           <OneOf
             value={get}
-            onPick={(r) => setGet(r)}
+            onPick={(r) => setGet(get === r ? null : r)}
             disabled={(r) => r === give || x.table.bank[r] <= 0}
           />
           <button
@@ -365,17 +368,29 @@ function Trade({ x, api, send }: { x: Play; api: Api; send: (m: BesiedelnMsg) =>
             <Picker bag={oGive} max={x.hand} onChange={setOGive} disabled={(r) => oGet[r] > 0} />
             <div class="bsp-sub">{t('besiedeln.player.get')}</div>
             <Picker bag={oGet} onChange={setOGet} disabled={(r) => oGive[r] > 0 || oGet[r] >= 9} />
-            <button
-              class="btn"
-              disabled={!bagTotal(oGive) || !bagTotal(oGet)}
-              onClick={() => {
-                send({ a: 'offer', give: oGive, get: oGet });
-                setOGive(emptyBag());
-                setOGet(emptyBag());
-              }}
-            >
-              {t('besiedeln.player.send')}
-            </button>
+            <div class="bsp-btns">
+              <button
+                class="btn ghost"
+                disabled={!bagTotal(oGive) && !bagTotal(oGet)}
+                onClick={() => {
+                  setOGive(emptyBag());
+                  setOGet(emptyBag());
+                }}
+              >
+                {t('besiedeln.player.clear')}
+              </button>
+              <button
+                class="btn"
+                disabled={!bagTotal(oGive) || !bagTotal(oGet)}
+                onClick={() => {
+                  send({ a: 'offer', give: oGive, get: oGet });
+                  setOGive(emptyBag());
+                  setOGet(emptyBag());
+                }}
+              >
+                {t('besiedeln.player.send')}
+              </button>
+            </div>
           </div>
         )
       )}

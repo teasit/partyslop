@@ -430,6 +430,104 @@ test('music: chord symbols, voicings and melodies of the puzzle tracks', async (
   ]);
 });
 
+test('sound: the TV passes its named sound effects on, the phone plays them by name', async () => {
+  const { SFX_NAMES } = await import('../shared/protocol.ts');
+  const chip = new Chip();
+  // every name the server lets through is a sound effect of the engine
+  for (const name of SFX_NAMES) assert.equal(typeof chip[name], 'function', name);
+  const relayed: [string, number[]][] = [];
+  const stop = chip.relaySfx(SFX_NAMES, (name: string, args: number[]) =>
+    relayed.push([name, args]),
+  );
+  chip.tick(true);
+  chip.cashIn(500, 10, 'extra');
+  chip.ding();
+  // nothing plays without unlock(), but everything is passed on – numbers only, at most two
+  assert.deepEqual(relayed, [
+    ['tick', [1]],
+    ['cashIn', [500, 10]],
+    ['ding', []],
+  ]);
+  assert.equal(chip.cashIn(500, 10), 0, 'the wrapped method still returns its result');
+  stop();
+  chip.ding();
+  assert.equal(relayed.length, 4, 'stopped: nothing more is passed on');
+  assert.ok(!Object.hasOwn(chip, 'ding'), 'the class method is back');
+
+  // the phone: only known names, only numbers
+  const calls: [string, unknown[]][] = [];
+  const phone = new Chip();
+  phone.tick = (...a: unknown[]) => calls.push(['tick', a]);
+  phone.playSfx(SFX_NAMES, 'tick', [1, 2, 3]);
+  phone.playSfx(SFX_NAMES, 'unlock', []);
+  phone.playSfx(SFX_NAMES, 'constructor', []);
+  phone.playSfx(SFX_NAMES, 'tick', [Number.NaN]);
+  assert.deepEqual(calls, [
+    ['tick', [1, 2]],
+    ['tick', [0]],
+  ]);
+});
+
+test('sound: music and sound effects each have a volume, the phone keeps its own settings', () => {
+  const store = new Map<string, string>();
+  const saved = globalThis.localStorage;
+  Object.defineProperty(globalThis, 'localStorage', {
+    value: {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => store.set(k, v),
+    },
+    configurable: true,
+  });
+  try {
+    store.set('pp_sfx_vol', '0.3');
+    const tv = new Chip();
+    assert.equal(tv.sfxMuted, false);
+    assert.equal(tv.musicMuted, false);
+    assert.equal(tv.sfxLevel, 0.3);
+    let changes = 0;
+    tv.onVolumeChange(() => changes++);
+    tv.setSfxLevel(0.8);
+    tv.setSfxMuted(true);
+    assert.equal(changes, 2, 'the sound effect slider and switch tell the listeners too');
+    assert.equal(tv.sfxVol, 0);
+    assert.equal(store.get('pp_sfx_vol'), '0.8');
+
+    // the phone: muted until the player turns it on, and not the TV's settings
+    const phone = new Chip();
+    phone.storeAs('pp_phone_', { muted: true });
+    assert.equal(phone.musicMuted, true);
+    assert.equal(phone.sfxMuted, true);
+    assert.equal(phone.sfxLevel, 1);
+    phone.setMusicMuted(false);
+    phone.setMusicLevel(0.4);
+    assert.equal(store.get('pp_phone_muted_music'), '0');
+    assert.equal(store.get('pp_phone_music_vol'), '0.4');
+    assert.equal(store.get('pp_muted_music'), undefined, 'the TV setting stays as it was');
+    const again = new Chip();
+    again.storeAs('pp_phone_', { muted: true });
+    assert.equal(again.musicMuted, false);
+    assert.equal(again.sfxMuted, true);
+    assert.equal(again.musicLevel, 0.4);
+  } finally {
+    Object.defineProperty(globalThis, 'localStorage', { value: saved, configurable: true });
+  }
+});
+
+test('sound: the TV tells the phones what it is going to play before its sound is unlocked', () => {
+  const chip = new Chip();
+  let changes = 0;
+  chip.onTrackChange(() => changes++);
+  chip.playMusic('menu');
+  assert.equal(chip.wanted, 'menu');
+  assert.equal(chip.currentTrack, null, 'nothing plays yet');
+  assert.equal(changes, 1);
+  chip.playMusic('menu');
+  assert.equal(changes, 1, 'the same music again: no change');
+  chip.fadeOutMusic();
+  assert.equal(chip.wanted, null, 'faded out before it started: not wanted any more');
+  assert.equal(changes, 2);
+});
+
 test('music: a tap wakes the audio that the phone stopped (suspended or interrupted)', async () => {
   // Safari on iPhone/iPad: a call, Discord voice or the lock screen "interrupts" the context –
   // the 🎵 button (unlock) must resume it, not only a "suspended" one

@@ -19,7 +19,8 @@ import {
 import { mountLobby } from './lobby.js';
 import { createModerator } from './moderator.js';
 import { mountPodium, mountStats } from './results.js';
-import { confirmBtn, trackName } from '../common/ui.js';
+import { confirmBtn } from '../common/ui.js';
+import { soundButton } from '../common/sound-panel.js';
 import { unknownPlayer, type HostApi, type HostModule } from '../common/api.js';
 import type {
   AchievementMsg,
@@ -31,7 +32,9 @@ import type {
   SchemaField,
   ServerToHost,
   Settings,
+  SfxName,
 } from '/shared/protocol.js';
+import { SFX_NAMES } from '/shared/protocol.js';
 import { tvBuddy, wordmark } from '../common/brand.js';
 import type { Rect } from '/shared/emote-layout.js';
 import { emoteSpot } from './emote-space.js';
@@ -217,84 +220,16 @@ const api: HostApi = {
 
 // ------------------------------------------------------------- top bar
 
-const sfxBtn = h('button.btn.ghost.icon', {
-  title: t('lobby.muteSfx'),
-  onclick: () => {
-    audio.unlock();
-    audio.setSfxMuted(!audio.sfxMuted);
-    updateMute();
-  },
+// one 🔊 button: a popover with the playing track (⏮ ⏭), a music and a sound effect slider
+const sound = soundButton(audio, {
+  buttonClass: 'btn.ghost.icon',
+  track: true,
+  skip: true,
+  onChange: () => reportMusic(),
 });
-// the music button opens a small popover: current track, mute switch and volume slider
-const musicBtn = h('button.btn.ghost.icon.music-btn', {
-  'aria-haspopup': 'true',
-  'aria-expanded': 'false',
-  onclick: () => {
-    audio.unlock();
-    toggleMusicPop();
-  },
-});
-const musicMuteBtn = h('button.btn.ghost.icon.small', {
-  onclick: () => {
-    audio.unlock();
-    // unmuting with the slider at zero would stay silent: bring the volume back up
-    if (audio.musicMuted && audio.musicLevel === 0) audio.setMusicLevel(0.5);
-    audio.setMusicMuted(!audio.musicMuted);
-    updateMute();
-  },
-});
-const musicSlider = h('input.music-slider', {
-  type: 'range',
-  min: '0',
-  max: '100',
-  step: '10',
-  'aria-label': t('music.volume'),
-  oninput: () => {
-    audio.unlock();
-    const v = Number(musicSlider.value);
-    audio.setMusicLevel(v / 100);
-    if (audio.musicMuted !== (v === 0)) audio.setMusicMuted(v === 0);
-    updateMute();
-  },
-}) as HTMLInputElement;
-const musicPct = h('span.music-pct');
-const musicTrack = h('span.music-track-name');
-// skip back/forward through the playing playlist (not a single song, not Song Quiz's clips)
-const skipButton = (dir: 1 | -1, emoji: string, label: string) =>
-  h(
-    'button.btn.ghost.icon.small',
-    {
-      title: label,
-      'aria-label': label,
-      onclick: () => {
-        audio.unlock();
-        audio.skipTrack(dir);
-      },
-    },
-    emojiImg(emoji, 18),
-  );
-const musicPrevBtn = skipButton(-1, '⏮', t('music.prev'));
-const musicNextBtn = skipButton(1, '⏭', t('music.next'));
-const musicPop = h(
-  'div.panel.music-pop.hidden',
-  { role: 'dialog', 'aria-label': t('music.title') },
-  h(
-    'div.music-pop-track',
-    emojiImg('🎶', 18),
-    h('div.music-pop-text', h('div.music-pop-label', t('music.nowPlaying')), musicTrack),
-    h('div.music-pop-skip', musicPrevBtn, musicNextBtn),
-  ),
-  h('div.music-pop-row', musicMuteBtn, musicSlider, musicPct),
-);
-const musicWrap = h('div.music-wrap', musicBtn, musicPop);
 
-function updateTrack() {
-  musicTrack.textContent = trackName(audio.currentTrack);
-  musicPrevBtn.disabled = musicNextBtn.disabled = !audio.canSkip;
-  reportMusic();
-}
-
-// the VIP remotes show the music volume and track: tell the server (debounced – the slider fires often)
+// the VIP remotes show the music volume and track, the phones with sound on play the track:
+// tell the server (debounced – the slider fires often)
 let musicReported = '';
 let musicReportTimer: ReturnType<typeof setTimeout> | null = null;
 function reportMusic(now = false) {
@@ -307,6 +242,8 @@ function reportMusic(now = false) {
         vol: audio.musicMuted ? 0 : Math.round(audio.musicLevel * 100),
         muted: audio.musicMuted,
         track: audio.currentTrack,
+        // before a key press unlocked the TV's sound nothing plays here – the phones still can
+        play: audio.currentTrack ?? audio.wanted,
       };
       const s = JSON.stringify(music);
       if (s === musicReported) return;
@@ -316,39 +253,13 @@ function reportMusic(now = false) {
     now ? 0 : 150,
   );
 }
-audio.onTrackChange(updateTrack);
-updateTrack();
-
-function toggleMusicPop(open = musicPop.classList.contains('hidden')) {
-  musicPop.classList.toggle('hidden', !open);
-  musicBtn.setAttribute('aria-expanded', String(open));
-  if (open) updateTrack();
-}
-// a click anywhere else or Escape closes it
-document.addEventListener('pointerdown', (e) => {
-  if (!musicWrap.contains(e.target as Node)) toggleMusicPop(false);
-});
-document.addEventListener('keydown', (e) => {
-  if (e.key === 'Escape') toggleMusicPop(false);
-});
-
-function updateMute() {
-  clear(sfxBtn).append(emojiImg(audio.sfxMuted ? '🔇' : '🔊', 28));
-  clear(musicBtn).append(emojiImg('🎵', 28));
-  musicBtn.classList.toggle('off', audio.musicMuted);
-  musicBtn.title = t(audio.musicMuted ? 'music.titleOff' : 'music.title');
-  clear(musicMuteBtn).append(emojiImg(audio.musicMuted ? '🔇' : '🔊', 18));
-  musicMuteBtn.title = t(audio.musicMuted ? 'music.unmute' : 'music.mute');
-  const pct = audio.musicMuted ? 0 : Math.round(audio.musicLevel * 100);
-  musicSlider.value = String(pct);
-  musicSlider.style.setProperty('--fill', `${pct}%`);
-  musicPct.textContent = `${pct}%`;
-  reportMusic();
-  sfxBtn.title = t(audio.sfxMuted ? 'lobby.sfxOff' : 'lobby.muteSfx');
-}
-updateMute();
-// a game can change the music volume too (Song Quiz turns muted music back on)
-audio.onVolumeChange(updateMute);
+audio.onTrackChange(() => reportMusic());
+// a game or the remote can change the music volume too (Song Quiz turns muted music back on)
+audio.onVolumeChange(() => reportMusic());
+reportMusic();
+// the phones with sound on play the TV's sound effects too (a viewer's TV passes on nothing)
+if (!viewer)
+  audio.relaySfx(SFX_NAMES, (name, args) => ws.send({ t: 'sfx', name: name as SfxName, args }));
 const skipBtn = h(
   'button.btn.ghost.small',
   { onclick: () => ws.send({ t: 'next' }) },
@@ -363,13 +274,8 @@ skipBtn.classList.add('hidden');
 abortBtn.classList.add('hidden');
 pauseBtn.classList.add('hidden');
 const topbar = viewer
-  ? h(
-      'div.topbar',
-      h('span.chip.viewer-chip', emojiImg('📺', 18), t('viewer.badge')),
-      musicWrap,
-      sfxBtn,
-    )
-  : h('div.topbar', pauseBtn, skipBtn, abortBtn, musicWrap, sfxBtn);
+  ? h('div.topbar', h('span.chip.viewer-chip', emojiImg('📺', 18), t('viewer.badge')), sound.el)
+  : h('div.topbar', pauseBtn, skipBtn, abortBtn, sound.el);
 document.body.append(topbar);
 publishTopbar(topbar);
 
@@ -540,7 +446,6 @@ if (state.started) soundHint.classList.remove('hidden');
 function onRemoteVolume(vol: number) {
   audio.setMusicLevel(vol / 100);
   if (audio.musicMuted !== (vol === 0)) audio.setMusicMuted(vol === 0);
-  updateMute();
 }
 
 function onRemote(cmd: string) {
@@ -549,10 +454,8 @@ function onRemote(cmd: string) {
     // unmuting at volume zero would stay silent (as with the TV's own switch)
     if (audio.musicMuted && audio.musicLevel === 0) audio.setMusicLevel(0.5);
     audio.setMusicMuted(!audio.musicMuted);
-    updateMute();
   } else if (cmd === 'sfx') {
     audio.setSfxMuted(!audio.sfxMuted);
-    updateMute();
   }
 }
 

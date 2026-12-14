@@ -4,7 +4,7 @@
 
 | Players | Teams | Audience           | Pause |
 | ------- | ----- | ------------------ | ----- |
-| 2–6     | –     | late joiners watch | ✔    |
+| 2–6     | –     | late joiners watch | ✔     |
 
 ## How to play
 
@@ -58,7 +58,8 @@ nor trade with the others. Then both move on by one seat.
 
 **On a computer or tablet** the phone page uses the big screen like the TV: the island large on
 the left; your cards and moves, everybody's seat and the log on the right (the build buttons show
-their costs there). A game can be played without a TV.
+their costs there). A game can be played without a TV – turn on the music and sound effects with
+🔊 in the phone's header to hear the game anyway.
 
 Keep an eye on the sea: big ships pass by now and then – and about every five minutes something
 else comes up for a few seconds. Be quick.

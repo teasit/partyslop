@@ -6,6 +6,7 @@ import type {
   AdminContent,
   AdminLobby,
   AdminProfile,
+  AdminStatus,
   ProfileDetails,
   PublicProfile,
   Rating,
@@ -181,6 +182,20 @@ export class RoomManager {
         }))
         .sort((a, b) => a.ns.localeCompare(b.ns)),
     };
+  }
+
+  /** Open, busy (a phone connected) lobbies and connected phones – see AdminStatus. */
+  status(): AdminStatus {
+    let busy = 0;
+    let players = 0;
+    for (const r of this.rooms.values()) {
+      // lobby bots have sockets too – they don't mind a restart
+      let n = 0;
+      for (const set of r.socks.values()) if ([...set].some((ws) => !ws.bot)) n++;
+      if (n) busy++;
+      players += n;
+    }
+    return { lobbies: this.rooms.size, busy, players };
   }
 
   adminLobbies(): AdminLobby[] {

@@ -2485,6 +2485,10 @@ export class Chip {
   musicMuted: boolean;
   /** music volume, 0..1 (scales MUSIC_VOL; the mute switch is separate so unmuting restores it) */
   musicLevel: number;
+  /** sound effect volume, 0..1 (scales SFX_VOL; like musicLevel) */
+  sfxLevel: number;
+  /** where the settings are kept in localStorage (see storeAs) */
+  private prefix = 'pp_';
   music: Music | null = null;
   /** called whenever the playing track changes (or the music stops) */
   private trackListeners = new Set<() => void>();
@@ -2506,12 +2510,9 @@ export class Chip {
   lastPop = 0;
 
   constructor() {
-    // sound effects and music can be muted separately (old single setting = both)
-    const legacy = localStorage.getItem('pp_muted');
-    this.sfxMuted = (localStorage.getItem('pp_muted_sfx') ?? legacy) === '1';
-    this.musicMuted = (localStorage.getItem('pp_muted_music') ?? legacy) === '1';
-    const level = Number(localStorage.getItem('pp_music_vol') ?? 1);
-    this.musicLevel = Number.isFinite(level) ? Math.max(0, Math.min(1, level)) : 1;
+    this.sfxMuted = this.musicMuted = false;
+    this.musicLevel = this.sfxLevel = 1;
+    this.load(false);
     // back from another app or the lock screen: the phone may have stopped the audio meanwhile –
     // try to play on at once (without a gesture this can be refused, then the next tap does it)
     globalThis.document?.addEventListener('visibilitychange', () => {
@@ -2519,9 +2520,55 @@ export class Chip {
     });
   }
 
+  /**
+   * Keeps the settings under another localStorage prefix, with other defaults: the phone's sound
+   * is not the TV's (both can run in one browser), and it starts muted – a phone next to the TV
+   * should not play everything twice. Call it before the first unlock().
+   */
+  storeAs(prefix: string, { muted = false } = {}) {
+    this.prefix = prefix;
+    this.load(muted);
+    this.applySfxVol();
+    this.applyMusicVol();
+  }
+
+  private load(defaultMuted: boolean) {
+    const get = (key: string) => {
+      try {
+        return localStorage.getItem(this.prefix + key);
+      } catch {
+        return null; // private mode
+      }
+    };
+    const flag = (v: string | null) => (v == null ? defaultMuted : v === '1');
+    const level = (v: string | null) => {
+      const n = Number(v ?? 1);
+      return Number.isFinite(n) ? Math.max(0, Math.min(1, n)) : 1;
+    };
+    // sound effects and music can be muted separately (the old single setting = both)
+    const legacy = get('muted');
+    this.sfxMuted = flag(get('muted_sfx') ?? legacy);
+    this.musicMuted = flag(get('muted_music') ?? legacy);
+    this.musicLevel = level(get('music_vol'));
+    this.sfxLevel = level(get('sfx_vol'));
+  }
+
+  private save(key: string, value: string) {
+    try {
+      localStorage.setItem(this.prefix + key, value);
+    } catch {
+      /* private mode */
+    }
+  }
+
   /** Target gain of the music bus, respecting the mute setting and the volume. */
   get musicVol() {
     return this.musicMuted ? 0 : MUSIC_VOL * this.musicLevel;
+  }
+
+  /** Target gain of the sound effect bus, respecting the mute setting and the volume. */
+  get sfxVol() {
+    return this.sfxMuted ? 0 : SFX_VOL * this.sfxLevel;
   }
 
   /** Name (SONGS key) of the track that is playing right now, or null. */
@@ -2556,7 +2603,7 @@ export class Chip {
     return this.musicMuted ? 0 : this.musicLevel;
   }
 
-  /** Subscribes to music volume / mute changes; returns the unsubscribe function. */
+  /** Subscribes to music / sound effect volume and mute changes; returns the unsubscribe function. */
   onVolumeChange(fn: () => void) {
     this.volumeListeners.add(fn);
     return () => {
@@ -2594,7 +2641,7 @@ export class Chip {
         this.driveCurve[i] = Math.tanh(((i / 1023) * 2 - 1) * DRIVE) / Math.tanh(DRIVE);
       this.newTrackBus();
       this.sfxBus = c.createGain();
-      this.sfxBus.gain.value = this.sfxMuted ? 0 : SFX_VOL;
+      this.sfxBus.gain.value = this.sfxVol;
       this.sfxBus.connect(this.master);
       this.pulse25 = this.makePulse(0.25);
       this.pulse12 = this.makePulse(0.125);
@@ -2610,21 +2657,33 @@ export class Chip {
   /** Mutes the sound effects (blips, dings, fanfares …). */
   setSfxMuted(m: boolean) {
     this.sfxMuted = m;
-    localStorage.setItem('pp_muted_sfx', m ? '1' : '0');
-    if (this.ctx) this.sfxBus.gain.setTargetAtTime(m ? 0 : SFX_VOL, this.ctx.currentTime, 0.05);
+    this.save('muted_sfx', m ? '1' : '0');
+    this.applySfxVol();
+  }
+
+  /** Sets the sound effect volume (0..1) and remembers it. */
+  setSfxLevel(v: number) {
+    this.sfxLevel = Math.max(0, Math.min(1, v));
+    this.save('sfx_vol', String(this.sfxLevel));
+    this.applySfxVol();
+  }
+
+  private applySfxVol() {
+    for (const fn of this.volumeListeners) fn();
+    if (this.ctx) this.sfxBus.gain.setTargetAtTime(this.sfxVol, this.ctx.currentTime, 0.05);
   }
 
   /** Mutes the music (the chiptune tracks and the clips of Song Quiz – see externalVol). */
   setMusicMuted(m: boolean) {
     this.musicMuted = m;
-    localStorage.setItem('pp_muted_music', m ? '1' : '0');
+    this.save('muted_music', m ? '1' : '0');
     this.applyMusicVol();
   }
 
   /** Sets the music volume (0..1) and remembers it. */
   setMusicLevel(v: number) {
     this.musicLevel = Math.max(0, Math.min(1, v));
-    localStorage.setItem('pp_music_vol', String(this.musicLevel));
+    this.save('music_vol', String(this.musicLevel));
     this.applyMusicVol();
   }
 
@@ -2816,8 +2875,13 @@ export class Chip {
 
   /** Plays a song or a playlist (PLAYLISTS: shuffled tracks that change every few bars). */
   playMusic(name: string) {
+    const was = this.wanted;
     this.wanted = name;
-    if (!this.ctx) return;
+    // nothing plays before unlock(), but the TV tells the phones what it is going to play
+    if (!this.ctx) {
+      if (was !== name) this.emitTrack();
+      return;
+    }
     if (this.music?.name === name && !this.music.fading) return;
     this.stopMusic(true);
     const list = PLAYLISTS[name];
@@ -2960,8 +3024,12 @@ export class Chip {
   }
 
   stopMusic(keepWanted = false) {
+    const was = this.wanted;
     if (!keepWanted) this.wanted = null;
-    if (!this.music) return;
+    if (!this.music) {
+      if (was !== this.wanted) this.emitTrack();
+      return;
+    }
     clearInterval(this.music.timer);
     this.music = null;
     this.emitTrack();
@@ -2969,7 +3037,8 @@ export class Chip {
 
   fadeOutMusic(sec = 0.6) {
     const c = this.ctx;
-    if (!this.music || !c) return;
+    // nothing plays (yet): it isn't wanted any more either
+    if (!this.music || !c) return this.stopMusic();
     const m = this.music;
     const t = c.currentTime;
     m.fading = true;
@@ -3040,6 +3109,41 @@ export class Chip {
   }
 
   // ---------------------------------------------------------------- sfx
+
+  /**
+   * Calls `fn(name, args)` whenever one of the named sound effects is played (before it plays,
+   * muted or not) – the TV passes them on to the phones. Only number and boolean arguments
+   * are passed on (booleans as 0 / 1). Returns the function that stops it.
+   */
+  relaySfx(names: readonly string[], fn: (name: string, args: number[]) => void): () => void {
+    const self = this as unknown as Record<string, (...a: unknown[]) => unknown>;
+    const originals = new Map<string, (...a: unknown[]) => unknown>();
+    for (const name of names) {
+      const orig = self[name];
+      if (typeof orig !== 'function' || Object.hasOwn(this, name)) continue;
+      originals.set(name, orig);
+      self[name] = (...a: unknown[]) => {
+        const args = a
+          .slice(0, 2)
+          .filter((x) => typeof x === 'number' || typeof x === 'boolean')
+          .map(Number);
+        fn(name, args);
+        return orig.apply(this, a);
+      };
+    }
+    return () => {
+      for (const name of originals.keys()) delete self[name];
+    };
+  }
+
+  /** Plays a sound effect another screen passed on (relaySfx) – unknown names do nothing. */
+  playSfx(names: readonly string[], name: string, args: readonly number[] = []) {
+    if (!names.includes(name)) return;
+    const f = (this as unknown as Record<string, unknown>)[name];
+    if (typeof f !== 'function') return;
+    const nums = args.slice(0, 2).map((x) => (Number.isFinite(x) ? x : 0));
+    (f as (...a: unknown[]) => unknown).apply(this, nums);
+  }
 
   seq(
     notes: number[],
