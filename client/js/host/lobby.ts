@@ -33,6 +33,8 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
   let shownPlayers = new Set<string>();
   /** pick = the game list, setup = settings (+ teams) of the selected game */
   let step: 'pick' | 'setup' = 'pick';
+  /** the selected game's card in the picker, scrolled into view when the selection changes */
+  let selectedCard: HTMLElement | null = null;
 
   // -------------------------------------------------------------- left
   const qrImg = h('img.px', { alt: 'QR' });
@@ -220,12 +222,7 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
     emojiImg('▶️', 28),
     t('lobby.start'),
   );
-  const backBtn = h(
-    'button.btn.ghost',
-    { onclick: () => setStep('pick') },
-    '◀ ',
-    t('common.back'),
-  );
+  const backBtn = h('button.btn.ghost', { onclick: () => setStep('pick') }, '◀ ', t('common.back'));
   const setupPanel = h(
     'div.panel.game-panel.setup-panel.hidden',
     h('div.setup-head', setupTitle),
@@ -411,10 +408,11 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
     if (!room) return;
     const r = room;
     clear(picker);
+    selectedCard = null;
     for (const g of r.games) {
       const selected = g.id === r.selectedGame;
       // no content in this language yet: greyed out, still selectable (shows why it can't start)
-      picker.append(
+      const card = picker.appendChild(
         h(
           `div.card.game-card${selected ? '.selected' : ''}${g.untranslated ? '.untranslated' : ''}`,
           {
@@ -436,6 +434,7 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
           favButton(g.favorite, () => api.send({ t: 'favorite', gameId: g.id, on: !g.favorite })),
         ),
       );
+      if (selected) selectedCard = card;
     }
     const sel = r.games.find((g) => g.id === r.selectedGame);
     clear(setupTitle).append(
@@ -715,6 +714,8 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
         if (!schemas[r.selectedGame] && !sel?.untranslated)
           api.send({ t: 'settings', gameId: r.selectedGame });
         renderSettings();
+        // picked on a phone (VIP remote): the TV list follows so everyone sees the choice
+        selectedCard?.scrollIntoView({ behavior: first ? 'auto' : 'smooth', block: 'nearest' });
       } else updateStart();
     },
     onSettingsChanged(gameId: string) {
