@@ -5,7 +5,9 @@
     "races": "Races",
     "length": "Course length",
     "timeLimit": "Time limit per race",
-    "how": "Every phone is a paddle: hold it across in front of your chest, tilt it left or right to paddle. A stroke on the left turns the boat to the right – alternate to go straight. Pick the teams in the lobby: one team = one boat (up to 8 people, or alone)."
+    "how": "Every phone is a paddle: hold it across in front of your chest, tilt it left or right to paddle. A stroke on the left turns the boat to the right – alternate to go straight. Pick the teams in the lobby: one team = one boat (up to 8 people, or alone).",
+    "training": "Training mode (collect paddle data)",
+    "trainingInfo": "Training mode: the phones record their raw sensor data in every race and save it on the server. “⚡ That was wrong” marks moments when the paddle did something else than you did; after the race everybody says how paddling felt. Download on the admin page."
   },
   "noHttps": "Many phones only deliver motion sensors over HTTPS. Without HTTPS these players paddle with two buttons.",
   "intro": {
@@ -80,7 +82,16 @@
     "short": "{n} m short of the gate",
     "boomHits": "{n}× into the log",
     "nextRace": "The next race starts soon – watch the TV.",
-    "lastRace": "That was the last race!"
+    "lastRace": "That was the last race!",
+    "glitch": "⚡ That was wrong!",
+    "feel": "How did paddling feel?",
+    "feels": {
+      "good": "👍 fine",
+      "missed": "strokes missing",
+      "extra": "strokes I didn’t make",
+      "late": "delayed"
+    },
+    "thanks": "Thanks – saved!"
   },
   "stats": {
     "played": "Canoe Cup played",
@@ -100,6 +111,17 @@
     "bonk": {
       "name": "Blockhead",
       "desc": "Ran into the log five times in one race."
+    }
+  },
+  "training": {
+    "col": {
+      "race": "Race",
+      "mode": "Controls",
+      "seconds": "Seconds",
+      "samples": "Samples",
+      "detected": "Strokes (phone)",
+      "applied": "Strokes (server)",
+      "glitches": "⚡ marked"
     }
   }
 }

@@ -12,19 +12,32 @@ import {
   toGo,
   MAX_BOATS,
   MAX_CREW,
+  REC_MAX_SAMPLES,
   STROKE_GAP_MS,
   TICK_MS,
   type BoatInfo,
   type BoatRow,
   type BoatState,
+  type Calibration,
   type Course,
+  type KanuFeel,
   type KanuMsg,
+  type KanuPlayerView,
+  type KanuRecHead,
   type KanuSettings,
   type KanuTypes,
   type RaceResult,
   type TeamScore,
 } from '../../../shared/games/kanu.ts';
 import { kanuBot } from './bot.ts';
+import { labelTraining, saveTraining } from '../../kit/training.ts';
+import {
+  cleanPiece,
+  isFeel,
+  trainingRow,
+  type KanuTrainingFile,
+  type StrokeFate,
+} from './training.ts';
 
 const INTRO_MS = 12_000;
 /** at most this long for the calibration (the host can go on earlier) */
@@ -46,6 +59,20 @@ interface Crew {
   boat: BoatState;
   score: number;
 }
+
+/** training mode: a phone's recording of a race, as its pieces come in */
+interface Rec {
+  race: number;
+  goAt: number;
+  head: KanuRecHead;
+  parts: number;
+  samples: number[][];
+  events: { t: number; e: string }[];
+  cals: { t: number; cal: Calibration }[];
+}
+
+/** markers per race and player at most */
+const REC_MAX_MARKS = 3000;
 
 /**
  * Kanu-Cup: every team is one boat, every phone a paddle. The server simulates the boats on the
@@ -71,6 +98,13 @@ class Kanu extends RoundGame<KanuTypes, KanuSettings> {
   ending = false;
   /** per player: strokes this game (stats) */
   strokeCount = new Map<string, number>();
+  /** training mode: the recordings of the race per player (until saved) */
+  recs = new Map<string, Rec>();
+  /** training mode: every stroke message of this race per player [server time, side, fate] */
+  strokeLog = new Map<string, [number, number, StrokeFate][]>();
+  /** training mode: the saved files per `<race>:<pid>` (labels go into them) */
+  trainingFiles = new Map<string, Promise<string | null>>();
+  feels = new Map<string, KanuFeel>();
 
   override start() {
     const teams = this.ctx.teams().filter((t) => t.members.length);
@@ -167,6 +201,9 @@ class Kanu extends RoundGame<KanuTypes, KanuSettings> {
   // ------------------------------------------------------------------ the race
 
   startRace() {
+    // training mode: what didn't come in full from the last race is saved as it is
+    this.saveRecs();
+    this.strokeLog.clear();
     this.race++;
     this.phase = 'race';
     this.ending = false;
@@ -209,17 +246,23 @@ class Kanu extends RoundGame<KanuTypes, KanuSettings> {
       endsAt: this.endsAt,
       finished,
     });
-    this.ctx.allPlayers((pid) => ({
+    this.ctx.allPlayers((pid) => this.raceView(pid));
+  }
+
+  raceView(pid: string): KanuPlayerView {
+    const mine = this.teamOf.get(pid);
+    return {
       screen: 'race',
       key: `race${this.race}`,
-      team: this.infoOf(pid),
+      team: mine?.info ?? null,
       race: this.race,
       races: this.s.races,
-      length: c.length,
+      length: this.course!.length,
       goAt: this.goAt,
       endsAt: this.endsAt,
-      finished: this.teamOf.get(pid)?.boat.finished ?? null,
-    }));
+      finished: mine?.boat.finished ?? null,
+      training: this.s.training,
+    };
   }
 
   rows(): BoatRow[] {
@@ -305,20 +348,7 @@ class Kanu extends RoundGame<KanuTypes, KanuSettings> {
       time: crew.boat.finished!,
       place,
     });
-    this.ctx.allPlayers((pid) => {
-      const mine = this.teamOf.get(pid);
-      return {
-        screen: 'race',
-        key: `race${this.race}`,
-        team: mine?.info ?? null,
-        race: this.race,
-        races: this.s.races,
-        length: this.course!.length,
-        goAt: this.goAt,
-        endsAt: this.endsAt,
-        finished: mine?.boat.finished ?? null,
-      };
-    });
+    this.ctx.allPlayers((pid) => this.raceView(pid));
     if (crew.boat.boomHits === 0 && crew.boat.buoyHits === 0)
       for (const pid of crew.info.crew) this.ctx.unlock(pid, 'clean');
     if (this.crews.every((c) => c.boat.finished !== null) && !this.ending) {
@@ -377,17 +407,7 @@ class Kanu extends RoundGame<KanuTypes, KanuSettings> {
       last,
       endsAt,
     });
-    this.ctx.allPlayers((pid) => {
-      const mine = this.teamOf.get(pid);
-      return {
-        screen: 'result',
-        key: `result${this.race}`,
-        team: mine?.info ?? null,
-        result: this.results.find((r) => r.team === mine?.info.team) ?? null,
-        boats: this.crews.length,
-        last,
-      };
-    });
+    this.ctx.allPlayers((pid) => this.resultView(pid));
     const winner = order[0];
     if (winner.boat.finished !== null)
       this.ctx.moderate({
@@ -407,6 +427,22 @@ class Kanu extends RoundGame<KanuTypes, KanuSettings> {
     this.after(RESULT_MS, () => (last ? this.finishGame() : this.startRace()));
   }
 
+  resultView(pid: string): KanuPlayerView {
+    const mine = this.teamOf.get(pid);
+    return {
+      screen: 'result',
+      key: `result${this.race}`,
+      team: mine?.info ?? null,
+      result: this.results.find((r) => r.team === mine?.info.team) ?? null,
+      boats: this.crews.length,
+      last: this.race >= this.s.races,
+      training:
+        this.s.training && mine
+          ? { race: this.race, feel: this.feels.get(`${this.race}:${pid}`) ?? null }
+          : null,
+    };
+  }
+
   teamScores(): TeamScore[] {
     return this.crews.map((c) => ({
       team: c.info.team,
@@ -419,6 +455,7 @@ class Kanu extends RoundGame<KanuTypes, KanuSettings> {
 
   finishGame() {
     this.phase = 'done';
+    this.saveRecs();
     for (const [pid, n] of this.strokeCount) this.ctx.stat(pid, 'strokes', n);
     const solo = this.crews.length === 1;
     this.ctx.finish(
@@ -456,14 +493,22 @@ class Kanu extends RoundGame<KanuTypes, KanuSettings> {
         break;
       }
       case 'stroke': {
-        if (this.phase !== 'race' || Date.now() < this.goAt) return;
+        if (this.phase !== 'race') return;
         const side = Number(msg.side) < 0 ? -1 : 1;
+        const fate = (f: StrokeFate) => {
+          if (!this.s.training) return;
+          const log = this.strokeLog.get(pid) ?? [];
+          if (log.length < REC_MAX_MARKS) log.push([this.ctx.actedAt(pid), side, f]);
+          this.strokeLog.set(pid, log);
+        };
+        if (Date.now() < this.goAt) return fate('early');
         const p = Number(msg.p);
         const now = Date.now();
-        if (now - (this.lastStroke.get(pid) || 0) < STROKE_GAP_MS - 30) return;
+        if (now - (this.lastStroke.get(pid) || 0) < STROKE_GAP_MS - 30) return fate('gap');
         this.lastStroke.set(pid, now);
         const b = crew.boat;
-        if (b.finished !== null) return;
+        if (b.finished !== null) return fate('finished');
+        fate('ok');
         // the crew are those still online (a dropped phone doesn't slow the boat)
         const aboard = crew.info.crew.filter((m) => this.ctx.isOnline(m)).length;
         stroke(b, side, Number.isFinite(p) ? p : 1, Math.max(1, aboard));
@@ -476,8 +521,102 @@ class Kanu extends RoundGame<KanuTypes, KanuSettings> {
         if (Number.isFinite(v)) this.lean.set(pid, Math.max(-1.5, Math.min(1.5, v)));
         break;
       }
+      case 'rec':
+        if (this.s.training) this.onPiece(pid, msg as unknown as Record<string, unknown>);
+        break;
+      case 'label': {
+        const key = `${Number(msg.race)}:${pid}`;
+        const file = this.trainingFiles.get(key);
+        if (!this.s.training || !file || !isFeel(msg.feel)) return;
+        const feel = msg.feel;
+        this.feels.set(key, feel);
+        file
+          .then((name) =>
+            name ? labelTraining(this.ctx.config.dataDir, 'kanu', name, { feel }) : undefined,
+          )
+          .catch((e) => console.warn('[kanu] training label not saved:', (e as Error).message));
+        if (this.phase === 'result' && Number(msg.race) === this.race)
+          this.ctx.player(pid, this.resultView(pid));
+        break;
+      }
       default:
     }
+  }
+
+  // ------------------------------------------------------------------ training mode
+
+  /** A piece of a phone's recording of this race; the last one saves it. */
+  onPiece(pid: string, msg: Record<string, unknown>) {
+    const piece = cleanPiece(msg);
+    if (!piece || piece.race !== this.race || this.race === 0) return;
+    let rec = this.recs.get(pid);
+    if (piece.part === 0) {
+      rec = {
+        race: this.race,
+        goAt: this.goAt,
+        head: piece.head!,
+        parts: 0,
+        samples: [],
+        events: [],
+        cals: [],
+      };
+      this.recs.set(pid, rec);
+    }
+    // pieces come in order (one socket); a gap: the rest is not added
+    if (!rec || piece.part !== rec.parts) return;
+    rec.parts++;
+    const room = REC_MAX_SAMPLES - rec.samples.length;
+    if (room > 0) rec.samples.push(...piece.samples.slice(0, room));
+    rec.events.push(...piece.events.slice(0, Math.max(0, REC_MAX_MARKS - rec.events.length)));
+    if (piece.cal && rec.cals.length < 50) {
+      const t = piece.events.find((e) => e.e === 'recal')?.t ?? rec.samples.at(-1)?.[0] ?? 0;
+      rec.cals.push({ t, cal: piece.cal });
+    }
+    if (piece.last) this.saveRec(pid, rec, false);
+  }
+
+  /** Saves what came of every recording still open (the end of a race that is over). */
+  saveRecs() {
+    for (const [pid, rec] of this.recs) this.saveRec(pid, rec, true);
+  }
+
+  saveRec(pid: string, rec: Rec, cut: boolean) {
+    this.recs.delete(pid);
+    const crew = this.teamOf.get(pid);
+    if (!crew || this.trainingFiles.has(`${rec.race}:${pid}`)) return;
+    const clock = rec.head.clock;
+    const over = rec.race < this.race || this.phase !== 'race';
+    const file: KanuTrainingFile = {
+      v: 1,
+      game: 'kanu',
+      at: new Date().toISOString(),
+      player: { id: pid, name: this.ctx.profile(pid)?.name ?? '?' },
+      device: { ua: rec.head.ua },
+      race: rec.race,
+      settings: { ...this.s },
+      boat: {
+        team: crew.info.team,
+        crew: crew.info.crew.length,
+        result: over ? (this.results.find((r) => r.team === crew.info.team) ?? null) : null,
+      },
+      head: rec.head,
+      cals: rec.cals,
+      goAt: rec.goAt - clock,
+      samples: rec.samples,
+      events: rec.events,
+      strokes: (rec.race === this.race ? (this.strokeLog.get(pid) ?? []) : []).map(
+        ([t, side, fate]) => [t - clock, side, fate],
+      ),
+      cut,
+      label: null,
+    };
+    this.trainingFiles.set(
+      `${rec.race}:${pid}`,
+      saveTraining(this.ctx.config.dataDir, 'kanu', file, `race${rec.race}`).catch((e) => {
+        console.warn('[kanu] training data not saved:', (e as Error).message);
+        return null;
+      }),
+    );
   }
 
   override onHost(msg: HostMsg<KanuTypes>) {
@@ -547,6 +686,7 @@ const kanu: GameDef<KanuSettings, KanuTypes> = {
   ],
   stats: ['strokes', 'gates'],
   bot: kanuBot,
+  training: { row: trainingRow },
 
   settingsSchema({ config, i18n }) {
     const t = i18n.t;
@@ -556,6 +696,9 @@ const kanu: GameDef<KanuSettings, KanuTypes> = {
       { key: 'length', type: 'number', min: 60, max: 400, step: 20, default: 140, unit: 'm' },
       { key: 'timeLimit', type: 'number', min: 60, max: 300, step: 30, default: 150, unit: 's' },
       { key: 'how', type: 'info', icon: '📱', text: t('kanu.settings.how') },
+      // training mode: the phones record their sensors in every race (admin page: download)
+      { key: 'training', type: 'bool', default: false },
+      { key: 'trainingInfo', type: 'info', icon: '🧪', text: t('kanu.settings.trainingInfo') },
     ];
     if (!secure)
       fields.push({

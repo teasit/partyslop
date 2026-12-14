@@ -1,5 +1,5 @@
-/** Sample TV screens for /preview.html?game=kanu (see client/js/preview/fixture.ts). */
-import type { Fixtures, PreviewCtx } from '/js/preview/fixture.js';
+/** Sample TV and phone screens for /preview.html?game=kanu (see client/js/preview/fixture.ts). */
+import type { Fixtures, PhoneFixtures, PreviewCtx } from '/js/preview/fixture.js';
 import {
   boatLen,
   buildCourse,
@@ -164,5 +164,38 @@ export const fixtures: Fixtures<KanuTypes> = {
         endsAt: ctx.now + 12_000,
       };
     },
+  },
+};
+
+export const phone: PhoneFixtures<KanuTypes> = {
+  race: {
+    title: 'Race (training mode: the "that was wrong" button)',
+    players: 3,
+    view: (ctx) => ({
+      screen: 'race',
+      key: 'race1',
+      team: boats(ctx, 1)[0],
+      race: 1,
+      races: 2,
+      length: LENGTH,
+      goAt: ctx.now - 20_000,
+      endsAt: ctx.now + 100_000,
+      finished: null,
+      training: true,
+    }),
+    events: () => [{ e: 'boat', togo: 84, v: 2.8, place: 1, aim: 0.3 }],
+  },
+  result: {
+    title: 'Result (training mode: how paddling felt)',
+    players: 3,
+    view: (ctx) => ({
+      screen: 'result',
+      key: 'result1',
+      team: boats(ctx, 1)[0],
+      result: { team: 0, place: 1, time: 41_200, short: 0, pts: 10, boomHits: 1, buoyHits: 0 },
+      boats: 1,
+      last: false,
+      training: { race: 1, feel: 'missed' },
+    }),
   },
 };

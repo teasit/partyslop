@@ -7,9 +7,18 @@
  */
 import {
   angleDeg,
+  ENTER,
+  LEAVE,
   MIN_CALIB_DEG,
+  REC_CHUNK,
+  REC_MAX_SAMPLES,
+  STROKE_ALPHA,
+  STROKE_GAP_MS,
   StrokeDetector,
   type Calibration,
+  type KanuMark,
+  type KanuRecHead,
+  type KanuSample,
   type Vec3,
 } from '/shared/games/kanu.js';
 
@@ -78,4 +87,101 @@ export function paddleStream(
     on.lean(det.lean);
     if (s) on.stroke(s);
   });
+}
+
+/** A piece of a recording, as sent to the server (KanuMsg 'rec' without `a` and `race`). */
+export interface RecPiece {
+  part: number;
+  last?: boolean;
+  head?: KanuRecHead;
+  cal?: Calibration;
+  samples: KanuSample[];
+  events: { t: number; e: KanuMark }[];
+}
+
+const r3 = (n: number | null | undefined) => Math.round((n ?? 0) * 1000) / 1000;
+
+/**
+ * Training mode: records the motion sensors (gravity and gyro, every event) and markers from now
+ * on and hands them out in pieces of REC_CHUNK samples; `end()` sends the rest as the last piece.
+ * Times are ms since the start (`head.clock`: the server's clock then).
+ */
+export class MotionRecorder {
+  private t0 = performance.now();
+  private part = 0;
+  private total = 0;
+  private samples: KanuSample[] = [];
+  private events: { t: number; e: KanuMark }[] = [];
+  private cal: Calibration | undefined;
+  private head: KanuRecHead | undefined;
+  private ended = false;
+  private stop: () => void;
+  private send: (p: RecPiece) => void;
+
+  constructor(
+    opts: { buttons: boolean; cal: Calibration | null; clock: number },
+    send: (p: RecPiece) => void,
+  ) {
+    this.send = send;
+    this.head = {
+      ua: navigator.userAgent,
+      interval: 0,
+      buttons: opts.buttons,
+      cal: opts.cal,
+      clock: opts.clock,
+      detector: { alpha: STROKE_ALPHA, enter: ENTER, leave: LEAVE, gap: STROKE_GAP_MS },
+    };
+    const h = (e: DeviceMotionEvent) => {
+      if (this.total >= REC_MAX_SAMPLES) return;
+      const a = e.accelerationIncludingGravity;
+      if (!a || a.x == null) return;
+      if (this.head && !this.head.interval) this.head.interval = e.interval || 0;
+      const r = e.rotationRate;
+      this.samples.push([
+        Math.round(((e.timeStamp || performance.now()) - this.t0) * 10) / 10,
+        r3(a.x),
+        r3(a.y),
+        r3(a.z),
+        r3(r?.alpha),
+        r3(r?.beta),
+        r3(r?.gamma),
+      ]);
+      this.total++;
+      if (this.samples.length >= REC_CHUNK) this.flush(false);
+    };
+    window.addEventListener('devicemotion', h);
+    this.stop = () => window.removeEventListener('devicemotion', h);
+  }
+
+  /** A marker now (a stroke, "that was wrong" …); `cal`: a new calibration. */
+  mark(e: KanuMark, cal?: Calibration) {
+    if (this.ended) return;
+    this.events.push({ t: Math.round((performance.now() - this.t0) * 10) / 10, e });
+    if (cal) this.cal = cal;
+    if (this.events.length >= 90) this.flush(false);
+  }
+
+  private flush(last: boolean) {
+    const piece: RecPiece = {
+      part: this.part++,
+      samples: this.samples,
+      events: this.events,
+    };
+    if (last) piece.last = true;
+    if (this.head) piece.head = this.head;
+    if (this.cal) piece.cal = this.cal;
+    this.head = undefined;
+    this.cal = undefined;
+    this.samples = [];
+    this.events = [];
+    this.send(piece);
+  }
+
+  /** Stops recording and sends the rest. */
+  end() {
+    if (this.ended) return;
+    this.stop();
+    this.flush(true);
+    this.ended = true;
+  }
 }
