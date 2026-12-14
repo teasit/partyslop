@@ -1,5 +1,6 @@
 import { RoundGame } from '../base.ts';
 import {
+  countEntries,
   builtinDir,
   loadTextSets,
   parseLineFile,
@@ -89,8 +90,11 @@ export function parseStarterFile(
   return { ...r, starters: r.items.map((x) => x.text) };
 }
 
-export const loadStarterSets = (customDir: string | null) =>
-  loadTextSets(BUILTIN_DIR, customDir, parseStarterFile, { field: 'starters', tag: 'deinemutter' });
+export const loadStarterSets = (customDir: string | null, lang?: string) =>
+  loadTextSets(builtinDir('deinemutter', lang), customDir, parseStarterFile, {
+    field: 'starters',
+    tag: 'deinemutter',
+  });
 
 interface Match {
   a: string;
@@ -1003,6 +1007,7 @@ const mutter: GameDef<MutterSettings, MutterTypes> = {
       'Deine Mutter Battle: Roast-Battles eins gegen eins. Zwei Spieler feuern abwechselnd „Deine Mutter …“-Witze aufeinander ab (vorbereitet oder als Freestyle ins Handy gesprochen), das Publikum wirft Flammen und Tomaten. Die Witze gehen gegen niemanden im Raum – es ist ein Spiel.',
   },
   contentDirs: (config) => [BUILTIN_DIR, config.mutterDir],
+  countContent: (lang) => countEntries(loadStarterSets(null, lang), 'starters'),
   icon: '👵',
   minPlayers: 2,
   maxPlayers: 12,

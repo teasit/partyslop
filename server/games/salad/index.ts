@@ -1,5 +1,6 @@
 import { RoundGame } from '../base.ts';
 import {
+  countEntries,
   builtinDir,
   loadTextSets,
   parseLineFile,
@@ -33,7 +34,6 @@ export interface Line {
 }
 
 const QUESTIONS_DIR = builtinDir('wortsalat');
-const ICEBREAKERS_DIR = builtinDir('eisbrecher');
 const INTRO_MS = 16_000;
 const RESULT_MS = 8_000;
 const SCORES_MS = 7_000;
@@ -91,13 +91,13 @@ export const parseIcebreakerFile = (text: string, fallbackTitle = 'Eisbrecher') 
   return { ...r, icebreakers: r.items };
 };
 
-export const loadQuestionSets = (customDir: string | null) =>
-  loadTextSets(QUESTIONS_DIR, customDir, parseQuestionFile, {
+export const loadQuestionSets = (customDir: string | null, lang?: string) =>
+  loadTextSets(builtinDir('wortsalat', lang), customDir, parseQuestionFile, {
     field: 'questions',
     tag: 'wortsalat',
   });
-export const loadIcebreakerSets = (customDir: string | null) =>
-  loadTextSets(ICEBREAKERS_DIR, customDir, parseIcebreakerFile, {
+export const loadIcebreakerSets = (customDir: string | null, lang?: string) =>
+  loadTextSets(builtinDir('eisbrecher', lang), customDir, parseIcebreakerFile, {
     field: 'icebreakers',
     tag: 'eisbrecher',
   });
@@ -759,6 +759,9 @@ const salad: GameDef<SaladSettings, SaladTypes> = {
       'Wortsalat: Die Spieler beantworten Eisbrecher-Fragen, die Sätze werden in Wort-Schnipsel zerlegt; aus den Schnipseln der anderen bauen alle Antworten auf neue Fragen, je zwei Antworten treten gegeneinander an und alle stimmen ab.',
   },
   contentDirs: (config) => [QUESTIONS_DIR, config.saladDir],
+  countContent: (lang) =>
+    countEntries(loadQuestionSets(null, lang), 'questions') +
+    countEntries(loadIcebreakerSets(null, lang), 'icebreakers'),
   icon: '🥗',
   minPlayers: 3,
   maxPlayers: 10,

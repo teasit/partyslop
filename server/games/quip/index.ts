@@ -1,5 +1,6 @@
 import { RoundGame } from '../base.ts';
 import {
+  countEntries,
   builtinDir,
   loadTextSets,
   parseLineFile,
@@ -65,8 +66,11 @@ export function parsePromptFile(
   return { ...r, prompts: r.items };
 }
 
-export const loadPromptSets = (customDir: string | null) =>
-  loadTextSets(BUILTIN_DIR, customDir, parsePromptFile, { field: 'prompts', tag: 'pointenduell' });
+export const loadPromptSets = (customDir: string | null, lang?: string) =>
+  loadTextSets(builtinDir('pointenduell', lang), customDir, parsePromptFile, {
+    field: 'prompts',
+    tag: 'pointenduell',
+  });
 
 /** Every player gets two prompts, every prompt two players: prompt i → players i and i+1. */
 export function assignPrompts<P>(
@@ -521,6 +525,7 @@ const quip: GameDef<QuipSettings, QuipTypes> = {
       'Pointen Duell: Je zwei Spieler schreiben eine Pointe zur selben Vorlage, alle anderen stimmen ab.',
   },
   contentDirs: (config) => [BUILTIN_DIR, config.quipDir],
+  countContent: (lang) => countEntries(loadPromptSets(null, lang), 'prompts'),
   icon: '🎤',
   minPlayers: 3,
   maxPlayers: 12,

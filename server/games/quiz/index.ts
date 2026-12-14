@@ -1,6 +1,13 @@
 import { loadSets, pickQuestions, type Question, type QuestionFile } from './questions.ts';
 import { RoundGame } from '../base.ts';
-import { builtinDir, gameError, setOption, type Picked, type SetSource } from '../../content.ts';
+import {
+  countEntries,
+  builtinDir,
+  gameError,
+  setOption,
+  type Picked,
+  type SetSource,
+} from '../../content.ts';
 import type { Config } from '../../config.ts';
 import type { GameDef } from '../../types.ts';
 import type { ContentReport } from '../../report.ts';
@@ -463,6 +470,7 @@ const quiz: GameDef<QuizSettings, QuizTypes> = {
       'Schätzomat: Alle schätzen eine Zahl (Jahr, Höhe, Anzahl …), wer am nächsten dran ist, bekommt die meisten Punkte.',
   },
   contentDirs: (config) => [BUILTIN_DIR, config.questionsDir],
+  countContent: (lang) => countEntries(loadSets(builtinDir('questions', lang), null), 'questions'),
   icon: '🔢',
   minPlayers: 1,
   maxPlayers: 24,

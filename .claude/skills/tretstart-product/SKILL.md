@@ -33,7 +33,8 @@ only knows what was known on pitch day, plus a reveal of what really happened. P
 7. **Check:** `node scripts/tretstart-check.ts <id>` → must print `✓`, and writes a contact sheet
    `<os tmp>/tretstart-<id>.png`: look at it (Read the PNG) and fix sprites that don't read.
 8. Format: `npm run format -- content/de/tretstart/<id>.json scripts/tretstart-art/<id>.ts`.
-   Finally `node --test test/tretstart.test.ts`.
+   Finally `node --test test/tretstart.test.ts`, then `node scripts/lang-status.ts` (the README's
+   language table counts the products; `test/lang-status.test.ts` fails until it is updated).
 
 ## Choosing companies
 

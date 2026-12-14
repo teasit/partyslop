@@ -1,7 +1,7 @@
 import { matches } from './match.ts';
 import { RoundGame } from '../base.ts';
-import { builtinDir, gameError, freshFirst } from '../../content.ts';
-import type { MusicLibrary, Song } from '../../music.ts';
+import { countEntries, builtinDir, gameError, freshFirst, loadTextSets } from '../../content.ts';
+import { parseSongFile, type MusicLibrary, type Song } from '../../music.ts';
 import type { GameDef, HostMsg } from '../../types.ts';
 import type { ContentReport } from '../../report.ts';
 import type { SchemaField, SettingOption } from '../../../shared/protocol.ts';
@@ -542,6 +542,14 @@ const songs: GameDef<SongSettings, SongTypes> = {
       'Song Quiz: Ein Song läuft, alle schätzen das Erscheinungsjahr (oder sortieren ihn in ihren Zeitstrahl ein); Titel und Interpret bringen Extrapunkte.',
   },
   contentDirs: (config) => [builtinDir('songs'), config.songsDir],
+  countContent: (lang) =>
+    countEntries(
+      loadTextSets(builtinDir('songs', lang), null, parseSongFile, {
+        field: 'songs',
+        tag: 'songs',
+      }),
+      'songs',
+    ),
   icon: '🎵',
   minPlayers: 1,
   maxPlayers: 16,

@@ -422,6 +422,12 @@ export interface GameDef<S = any, G = any> {
    * file there the game is "not translated yet": greyed out in the lobby and can't be started.
    */
   contentDirs?(config: Config): (string | null | undefined)[];
+  /**
+   * Games that need content: how many built-in entries (questions, words, products, …) it has in
+   * a language (content/<lang>/, 0 when there is none). Feeds the language table in the README
+   * (scripts/lang-status.ts); every game with contentDirs has it (test/lang-status.test.ts).
+   */
+  countContent?(lang: string): number;
   achievements?: GameAchievement[];
   /** keys of profile.stats.games.<id> shown in the profile */
   stats?: string[];

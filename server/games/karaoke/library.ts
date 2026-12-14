@@ -47,10 +47,10 @@ const audioFiles = new Map<string, string>();
 
 const pretty = (s: string) => s.replace(/[_-]+/g, ' ').replace(/^\w/, (c) => c.toUpperCase());
 
-export function loadSongSets(customDir: string | null): KaraokeSet[] {
+export function loadSongSets(customDir: string | null, lang?: string): KaraokeSet[] {
   const sets = new Map<string, KaraokeSet>();
   for (const [dir, custom] of [
-    [BUILTIN_DIR, false],
+    [builtinDir('karaoke', lang), false],
     [customDir, true],
   ] as const) {
     if (!dir) continue;
