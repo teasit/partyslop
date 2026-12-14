@@ -1,5 +1,22 @@
 # Changelog
 
+## [0.12.0](https://github.com/teasit/partyslop/compare/v0.11.0...v0.12.0) (2026-12-14)
+
+
+### Features
+
+* **i18n:** language table in the README ([ed7e922](https://github.com/teasit/partyslop/commit/ed7e922f5d0cd39796894559c1c4b3d3a03d93e5))
+* **landing:** GITHUB button with a pixel GitHub icon below DEMO ([b9604b5](https://github.com/teasit/partyslop/commit/b9604b5035c6f0c91ff5a8799bacb2873988c166))
+* **player:** full-screen start screens, slogan "Friendslop for Parties" ([2b82f12](https://github.com/teasit/partyslop/commit/2b82f121f88ba311989ef799aa3159c5f37475a5))
+* **promo:** demo reel --style tv – the TV buddy plays the clips ([8d331a8](https://github.com/teasit/partyslop/commit/8d331a8d945456852cb65f7f6c9b768bb9413c5e))
+* **promo:** demo reel in other languages – own default games, early check, -en files ([e65c0cb](https://github.com/teasit/partyslop/commit/e65c0cb5e65e25de90e071be9f329db09af1aa6d))
+* **promo:** the README shows the English TV reel, made again on every release ([a732765](https://github.com/teasit/partyslop/commit/a73276555765425ea0a26e1229a130f178261a03))
+
+
+### Bug fixes
+
+* **besiedeln:** English name "Colonize" ([16f9c85](https://github.com/teasit/partyslop/commit/16f9c8550f0de878a018ac8d33d883d289cd639c))
+
 ## [0.11.0](https://github.com/teasit/partyslop/compare/v0.10.0...v0.11.0) (2026-12-14)
 
 
