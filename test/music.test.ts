@@ -586,3 +586,50 @@ test('music: a tap wakes the audio that the phone stopped (suspended or interrup
   // a refused resume (no user gesture) is no error: the next tap tries again
   wakeAudio({ state: 'interrupted', resume: () => Promise.reject(new Error('NotAllowedError')) });
 });
+
+test('music: five tracks for every age of Epochenschlacht, the future plays the techno', async () => {
+  const mod = await import('../client/js/common/music-ages.ts');
+  const ages = ['stoneAge', 'medieval', 'gunpowder', 'modern'];
+  assert.deepEqual(Object.keys(mod.AGE_PLAYLISTS), ages);
+  const all = new Set<string>();
+  for (const age of ages) {
+    const list = playlists[age].tracks;
+    assert.equal(list.length, 5, `${age}: five tracks`);
+    for (const key of list) {
+      assert.ok(!all.has(key), `${key} only once`);
+      all.add(key);
+      // every bar plays something, at sane pitches and levels (checked in puzzle())
+      const { perBar, seconds } = puzzle(key);
+      assert.equal(perBar.length, mod.AGE_BARS, `${key}: ${mod.AGE_BARS} bars`);
+      perBar.forEach((n, bar) => assert.ok(n > 0, `${key}: bar ${bar} is not silent`));
+      assert.ok(seconds > 60 && seconds < 150, `${key}: ${Math.round(seconds)} s`);
+    }
+  }
+  const src = fs.readFileSync(new URL('../client/games/epochen/host.tsx', import.meta.url), 'utf8');
+  for (const name of [...ages, 'rave'])
+    assert.ok(src.includes(`'${name}'`), `epochen plays ${name}`);
+  assert.match(src, /switchMusic\(/, 'an age-up changes the music like a skip');
+});
+
+test('music: switchMusic cuts over to another playlist like a skip, the same one plays on', () => {
+  const chip = new Chip();
+  const { ctx, node } = fakeAudio();
+  chip.ctx = ctx;
+  chip.musicGain = node();
+  chip.musicBus = node();
+  chip.playMusic('stoneAge');
+  const first = chip.music;
+  const bus = chip.musicBus;
+  assert.equal(first.name, 'stoneAge');
+  // the same playlist again: nothing changes
+  chip.switchMusic('stoneAge');
+  assert.equal(chip.music, first);
+  assert.equal(chip.musicBus, bus);
+  // the next age: the old track is cut (a fresh bus), the new one starts right away
+  chip.switchMusic('medieval');
+  assert.equal(chip.music.name, 'medieval');
+  assert.notEqual(chip.musicBus, bus);
+  assert.ok(playlists.medieval.tracks.includes(chip.music.track));
+  assert.ok(chip.music.next > ctx.currentTime && chip.music.next < ctx.currentTime + 0.1);
+  chip.stopMusic();
+});

@@ -5,6 +5,7 @@
  */
 import { PUZZLE_CAFE, PUZZLE_JAZZ, PUZZLE_LOFI, PUZZLE_SONGS } from './music-puzzle.ts';
 import { MARS_SONGS, MARS_TRACKS } from './music-mars.ts';
+import { AGE_BARS, AGE_PLAYLISTS, AGE_SONGS } from './music-ages.ts';
 import { wakeAudio } from './audio-wake.ts';
 
 const midi = (m: number) => 440 * 2 ** ((m - 69) / 12);
@@ -2296,6 +2297,11 @@ export const PLAYLISTS: Record<string, Playlist> = {
   mars: { tracks: MARS_TRACKS, bars: 44 },
   // every track plays to its end (Song.bars)
   puzzle: { tracks: [...PUZZLE_JAZZ, ...PUZZLE_LOFI, ...PUZZLE_CAFE], bars: 64 },
+  // the ages of Epochenschlacht (music-ages.ts); the future plays `rave`
+  stoneAge: { tracks: AGE_PLAYLISTS.stoneAge, bars: AGE_BARS },
+  medieval: { tracks: AGE_PLAYLISTS.medieval, bars: AGE_BARS },
+  gunpowder: { tracks: AGE_PLAYLISTS.gunpowder, bars: AGE_BARS },
+  modern: { tracks: AGE_PLAYLISTS.modern, bars: AGE_BARS },
 };
 
 export const SONGS: Record<string, Song> = {
@@ -2344,6 +2350,7 @@ export const SONGS: Record<string, Song> = {
   homecoming,
   ...PUZZLE_SONGS,
   ...MARS_SONGS,
+  ...AGE_SONGS,
 };
 
 // ---------------------------------------------------------------- engine
@@ -2955,6 +2962,16 @@ export class Chip {
     this.cutTrack();
     m.next = c.currentTime + 0.05;
     this.emitTrack();
+  }
+
+  /**
+   * Changes to another song or playlist the way a skip changes tracks: what played so far is cut
+   * and the new music starts right away (music that follows the game, e.g. a team reaching a new
+   * age). The same name again changes nothing; nothing playing yet: like playMusic.
+   */
+  switchMusic(name: string) {
+    if (this.ctx && this.music && this.music.name !== name) this.cutTrack();
+    this.playMusic(name);
   }
 
   /** Fades out what the track played so far (long notes, a riser) and gives the next one a fresh bus. */

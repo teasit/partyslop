@@ -1023,7 +1023,27 @@
       "clockmaker": "Der Uhrmacher",
       "lanternStreet": "Laternengasse",
       "hiddenPassage": "Geheimgang",
-      "puzzleParlour": "Rätselsalon"
+      "puzzleParlour": "Rätselsalon",
+      "fireDance": "Feuertanz",
+      "mammothHunt": "Mammutjagd",
+      "caveEcho": "Höhlenecho",
+      "boneFlute": "Knochenflöte",
+      "drumCircle": "Trommelkreis",
+      "tavernJig": "Tavernentanz",
+      "castleGate": "Burgtor",
+      "pilgrimRoad": "Pilgerweg",
+      "knightsVow": "Ritterschwur",
+      "marketDay": "Markttag",
+      "musketMarch": "Musketenmarsch",
+      "royalCourt": "Am Hofe",
+      "cannonade": "Kanonade",
+      "grenadiers": "Grenadiere",
+      "powderKeg": "Pulverfass",
+      "steelRain": "Stahlregen",
+      "frontline": "Frontlinie",
+      "tankRush": "Panzersturm",
+      "deadZone": "Funkloch",
+      "airstrike": "Luftschlag"
     }
   },
   "sound": {

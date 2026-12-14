@@ -1028,7 +1028,27 @@
       "clockmaker": "The Clockmaker",
       "lanternStreet": "Lantern Street",
       "hiddenPassage": "Hidden Passage",
-      "puzzleParlour": "Puzzle Parlour"
+      "puzzleParlour": "Puzzle Parlour",
+      "fireDance": "Fire Dance",
+      "mammothHunt": "Mammoth Hunt",
+      "caveEcho": "Cave Echo",
+      "boneFlute": "Bone Flute",
+      "drumCircle": "Drum Circle",
+      "tavernJig": "Tavern Jig",
+      "castleGate": "Castle Gate",
+      "pilgrimRoad": "Pilgrim Road",
+      "knightsVow": "Knight's Vow",
+      "marketDay": "Market Day",
+      "musketMarch": "Musket March",
+      "royalCourt": "Royal Court",
+      "cannonade": "Cannonade",
+      "grenadiers": "Grenadiers",
+      "powderKeg": "Powder Keg",
+      "steelRain": "Steel Rain",
+      "frontline": "Front Line",
+      "tankRush": "Tank Rush",
+      "deadZone": "Dead Zone",
+      "airstrike": "Airstrike"
     }
   },
   "sound": {

@@ -1,0 +1,252 @@
+/** Sample TV and phone screens for /preview.html?game=epochen (see client/js/preview/fixture.ts). */
+import type { Fixtures, PhoneFixtures, PreviewCtx } from '/js/preview/fixture.js';
+import {
+  ageUpPrice,
+  baseMaxHp,
+  BASE_FRONT,
+  ROLES,
+  SHOT_TURRET,
+  U_FIGHT,
+  U_SQUAD,
+  type EpochenHostEvent,
+  type EpochenHostView,
+  type EpochenPlayerView,
+  type EpochenTypes,
+  type Me,
+  type TeamInfo,
+  type UnitRow,
+} from '/shared/games/epochen.js';
+
+type Play = Extract<EpochenHostView, { screen: 'play' }>;
+const COLORS = ['#4a8cff', '#ff4057'];
+
+function teams(ctx: PreviewCtx, ages: [number, number], hp: [number, number] = [1, 1]): TeamInfo[] {
+  const half = Math.ceil(ctx.players.length / 2);
+  const split = [ctx.players.slice(0, half), ctx.players.slice(half)];
+  const size = Math.max(1, ...split.map((s) => s.length));
+  return [0, 1].map((t) => {
+    const cmds = split[t].map((p, i) => ({ id: p.id, ai: false, name: p.name }));
+    let n = 1;
+    while (cmds.length < size)
+      cmds.push({ id: `ai:${t}:${cmds.length}`, ai: true, name: `KI ${n++}` });
+    const age = ages[t];
+    return {
+      id: t,
+      name: t === 0 ? 'Team Blau' : 'Team Rot',
+      color: COLORS[t],
+      age,
+      hp: Math.round(baseMaxHp(age) * hp[t]),
+      maxHp: baseMaxHp(age),
+      commanders: cmds.map((c, slot) => ({
+        ...c,
+        slot,
+        role: ROLES[(slot + t) % 4],
+        turret:
+          slot % 3 === 1 ? null : { age: Math.max(0, age - (slot === 2 ? 1 : 0)), level: slot % 3 },
+        upgrade: slot % 4,
+        score: 40 + slot * 25,
+      })),
+      gold: Math.round(ageUpPrice(age, size) * (t === 0 ? 0.6 : 1.05)),
+      ageUpPrice: ageUpPrice(age, size),
+    };
+  });
+}
+
+function play(ctx: PreviewCtx, ages: [number, number], v: Partial<Play> = {}): Play {
+  return {
+    screen: 'play',
+    key: 'play',
+    teams: teams(ctx, ages, [0.8, 0.55]),
+    level: 1,
+    startedAt: ctx.now - 312_000,
+    nextAt: ctx.now + 168_000,
+    votes: [],
+    winner: null,
+    ...v,
+  };
+}
+
+/** two armies meeting a bit right of the middle */
+function tick(ages: [number, number]): EpochenHostEvent[] {
+  const u: UnitRow[] = [];
+  let id = 1;
+  const meet = 350;
+  const kinds = [2, 0, 0, 1, 1, 0, 1];
+  kinds.forEach((k, i) => {
+    const x = meet - 10 - i * 18 - (k === 2 ? 10 : 0);
+    u.push([
+      id++,
+      0,
+      k,
+      ages[0],
+      x * 10,
+      100 - i * 9,
+      (i < 2 ? U_FIGHT : 0) | (i < 4 ? U_SQUAD : 0),
+    ]);
+  });
+  [0, 0, 1, 1, 0, 2].forEach((k, i) => {
+    const x = meet + 10 + i * 18 + (k === 2 ? 12 : 0);
+    u.push([id++, 1, k, ages[1], x * 10, 90 - i * 10, i < 2 ? U_FIGHT : 0]);
+  });
+  return [
+    {
+      e: 'tick',
+      u,
+      b: [Math.round(baseMaxHp(ages[0]) * 0.8), Math.round(baseMaxHp(ages[1]) * 0.55)],
+      s: [
+        [0, meet - 46, meet + 28, 1, ages[0]],
+        [1, BASE_FRONT[1], meet + 10, SHOT_TURRET, ages[1]],
+      ],
+    },
+  ];
+}
+
+export const fixtures: Fixtures<EpochenTypes> = {
+  intro: {
+    title: 'Intro: teams and roles',
+    players: 3,
+    min: 2,
+    max: 8,
+    view: (ctx) => ({
+      screen: 'intro',
+      key: 'intro',
+      endsAt: ctx.now + 20_000,
+      length: 'normal',
+      roles: true,
+      teams: teams(ctx, [0, 0]),
+    }),
+  },
+  stone: {
+    title: 'Stone age against the middle ages',
+    players: 4,
+    min: 2,
+    max: 8,
+    view: (ctx) => play(ctx, [0, 1]),
+    events: () => tick([0, 1]),
+  },
+  late: {
+    title: 'Gunpowder against modern, a vote running',
+    players: 6,
+    min: 2,
+    max: 8,
+    view: (ctx) =>
+      play(ctx, [2, 3], {
+        level: 2,
+        votes: [
+          {
+            team: 0,
+            by: ctx.players[0].id,
+            byName: ctx.players[0].name,
+            endsAt: ctx.now + 7000,
+            votes: {},
+          },
+        ],
+      }),
+    events: () => tick([2, 3]),
+  },
+  future: {
+    title: 'The future, last stand',
+    players: 8,
+    min: 2,
+    max: 8,
+    view: (ctx) => play(ctx, [4, 4], { level: 3, nextAt: null }),
+    events: () => tick([4, 4]),
+  },
+  won: {
+    title: 'A base fell',
+    players: 4,
+    min: 2,
+    max: 8,
+    view: (ctx) => play(ctx, [3, 2], { winner: 0 }),
+    events: () => tick([3, 2]),
+  },
+};
+
+function me(ctx: PreviewCtx, v: Partial<Me> = {}): Me {
+  return {
+    id: ctx.players[0].id,
+    team: 0,
+    slot: 0,
+    role: 'engineer',
+    gold: 184,
+    cap: 450,
+    stacks: 2,
+    maxStacks: 3,
+    refillAt: ctx.now + 1500,
+    refillMs: 4000,
+    last: 'melee',
+    specialAt: ctx.now + 12_000,
+    specialPrice: 150,
+    turret: { age: 0, level: 0 },
+    turretCost: 105,
+    turretSell: 38,
+    upgrade: 1,
+    upgradeCost: 120,
+    age: 0,
+    teamGold: 420,
+    ageUpPrice: 600,
+    canAsk: false,
+    askAgainAt: 0,
+    vote: null,
+    ...v,
+  };
+}
+
+const pad = (ctx: PreviewCtx, v: Partial<Me> = {}): EpochenPlayerView => ({
+  screen: 'play',
+  key: 'play',
+  me: me(ctx, v),
+  color: COLORS[0],
+  winner: null,
+  level: 0,
+});
+
+export const phone: PhoneFixtures<EpochenTypes> = {
+  roles: {
+    title: 'Intro: pick a role',
+    view: () => ({
+      screen: 'intro',
+      key: 'intro',
+      team: 0,
+      roles: true,
+      taken: ['marksman'],
+      role: 'vanguard',
+    }),
+  },
+  play: { title: 'Controls', view: (ctx) => pad(ctx) },
+  rich: {
+    title: 'Rich, age-up ready (medieval)',
+    view: (ctx) =>
+      pad(ctx, {
+        age: 1,
+        gold: 640,
+        cap: 900,
+        stacks: 3,
+        specialAt: 0,
+        specialPrice: 270,
+        turret: null,
+        turretCost: 324,
+        upgradeCost: 216,
+        teamGold: 1400,
+        ageUpPrice: 1200,
+        canAsk: true,
+      }),
+  },
+  vote: {
+    title: 'A teammate asks for the next age',
+    me: 1,
+    view: (ctx) =>
+      pad(ctx, {
+        id: ctx.players[1].id,
+        teamGold: 1300,
+        ageUpPrice: 1200,
+        vote: {
+          team: 0,
+          by: ctx.players[0].id,
+          byName: ctx.players[0].name,
+          endsAt: ctx.now + 8000,
+          votes: {},
+        },
+      }),
+  },
+};
