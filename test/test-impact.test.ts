@@ -18,7 +18,8 @@ test('test impact: a change in one game runs its tests, not the other games', ()
     assert.ok(!n.includes(other), `${other} is not affected: ${n}`);
   // the tests over every game run for snake only
   assert.deepEqual([...s.limit.get('test/demo.test.ts')!], ['snake']);
-  assert.deepEqual([...s.limit.get('test/browser.test.ts')!], ['snake']);
+  for (const part of ['test/browser-previews-1.test.ts', 'test/browser-previews-2.test.ts'])
+    assert.deepEqual([...s.limit.get(part)!], ['snake']);
 });
 
 test('test impact: tests that name a game (gameId: …) run for it', () => {
@@ -35,8 +36,12 @@ test('test impact: shared code runs every test that loads it – also through th
   assert.ok(base.includes('e2e') && base.includes('snake'), 'the game base class is shared code');
 });
 
-test('test impact: client code runs the browser test and its unit tests', () => {
-  assert.deepEqual(names(pick('client/js/common/attention.ts')).sort(), ['attention', 'browser']);
+test('test impact: client code runs the browser tests and its unit tests', () => {
+  const browser = ['browser', 'browser-previews-1', 'browser-previews-2'];
+  assert.deepEqual(names(pick('client/js/common/attention.ts')).sort(), ['attention', ...browser]);
+  // public/ too: the pages, the stylesheets (with the delivery tests)
+  const pub = names(pick('public/css/pixel.css'));
+  for (const t of [...browser, 'e2e', 'platform', 'ui-icons']) assert.ok(pub.includes(t), t);
 });
 
 test('test impact: content folders belong to the games that read them', () => {

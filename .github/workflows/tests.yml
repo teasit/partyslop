@@ -5,7 +5,7 @@ name: Tests
 # everything else runs all of them – see docs/dev/testing.md.
 #
 #   select ─┬─ games      one job per game's test file (test/snake.test.ts …)
-#           └─ platform   one job per other test file (e2e, browser, demo …)
+#           └─ platform   one job per other test file (e2e, browser, browser-previews-1 …)
 #   build                 type check, bundle, formatting of the changed files
 #
 # Every test file is its own job (test-file.yml), so the run graph shows which file failed; the
