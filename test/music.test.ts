@@ -409,9 +409,8 @@ test('music: the puzzle tracks last a while, never fall silent and play in a roo
 });
 
 test('music: chord symbols, voicings and melodies of the puzzle tracks', async () => {
-  const { parseChord, parseChart, voicing, phrase } = await import(
-    '../client/js/common/music-puzzle.ts'
-  );
+  const { parseChord, parseChart, voicing, phrase } =
+    await import('../client/js/common/music-puzzle.ts');
   assert.deepEqual(parseChord('E7/G#'), { root: 4, bass: 8, intervals: [0, 4, 7, 10] });
   assert.equal(parseChord('Bbm6').root, 10);
   assert.throws(() => parseChord('H7'));
@@ -429,4 +428,22 @@ test('music: chord symbols, voicings and melodies of the puzzle tracks', async (
     [0, 72, 2],
     [3, 76, 1],
   ]);
+});
+
+test('music: a tap wakes the audio that the phone stopped (suspended or interrupted)', async () => {
+  // Safari on iPhone/iPad: a call, Discord voice or the lock screen "interrupts" the context –
+  // the 🎵 button (unlock) must resume it, not only a "suspended" one
+  const { wakeAudio } = await import('../client/js/common/audio-wake.ts');
+  for (const state of ['suspended', 'interrupted', 'running', 'closed']) {
+    let resumed = 0;
+    const ctx = { state, resume: async () => void resumed++ };
+    const chip = new Chip();
+    chip.ctx = ctx;
+    chip.unlock();
+    wakeAudio(ctx);
+    const wake = state === 'suspended' || state === 'interrupted';
+    assert.equal(resumed, wake ? 2 : 0, `${state}: ${wake ? 'resumed' : 'left alone'}`);
+  }
+  // a refused resume (no user gesture) is no error: the next tap tries again
+  wakeAudio({ state: 'interrupted', resume: () => Promise.reject(new Error('NotAllowedError')) });
 });

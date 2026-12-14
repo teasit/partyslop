@@ -4,6 +4,7 @@
  * distorted kick, the Nordic ambience of Besiedeln a long hall).
  */
 import { PUZZLE_CAFE, PUZZLE_JAZZ, PUZZLE_LOFI, PUZZLE_SONGS } from './music-puzzle.ts';
+import { wakeAudio } from './audio-wake.ts';
 
 const midi = (m: number) => 440 * 2 ** ((m - 69) / 12);
 
@@ -1679,7 +1680,7 @@ function nordic(
     },
     wind(bar, len, v = 1, lo = 300, hi = 900) {
       const end = bar + len;
-      for (let x = bar; x < end - 1; ) {
+      for (let x = bar; x < end - 1;) {
         const g = Math.min(1.5 + 1.5 * rnd(), end - x);
         const from = lo * (0.8 + 0.4 * rnd());
         const to = hi * (0.8 + 0.5 * rnd());
@@ -2511,6 +2512,11 @@ export class Chip {
     this.musicMuted = (localStorage.getItem('pp_muted_music') ?? legacy) === '1';
     const level = Number(localStorage.getItem('pp_music_vol') ?? 1);
     this.musicLevel = Number.isFinite(level) ? Math.max(0, Math.min(1, level)) : 1;
+    // back from another app or the lock screen: the phone may have stopped the audio meanwhile –
+    // try to play on at once (without a gesture this can be refused, then the next tap does it)
+    globalThis.document?.addEventListener('visibilitychange', () => {
+      if (!document.hidden) wakeAudio(this.ctx);
+    });
   }
 
   /** Target gain of the music bus, respecting the mute setting and the volume. */
@@ -2597,7 +2603,7 @@ export class Chip {
       const data = this.noiseBuf.getChannelData(0);
       for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
     }
-    if (this.ctx.state === 'suspended') this.ctx.resume();
+    wakeAudio(this.ctx);
     if (this.wanted && !this.music) this.playMusic(this.wanted);
   }
 

@@ -1,5 +1,6 @@
 // 📳 The fallback for phones that can't vibrate (browser only – attention.ts stays testable in node).
 import { HURRY_BUZZ, vibrationWorks } from './attention.js';
+import { wakeAudio } from './audio-wake.js';
 
 /**
  * The buzz for attention nudges: on phones that can't vibrate, a short chime and a flash of the
@@ -14,7 +15,7 @@ export function attentionBuzz(
   const unlock = () => {
     try {
       ctx ??= new AudioContext();
-      if (ctx.state === 'suspended') void ctx.resume();
+      wakeAudio(ctx);
     } catch {
       /* no audio */
     }

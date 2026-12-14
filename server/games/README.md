@@ -67,6 +67,7 @@ it into the kit ([AGENTS.md](../../AGENTS.md), house rules 2 and 3) and add its 
 | motion sensors, microphone                                   | `needs: ['motion']` + `/js/common/motion.js`; `mic` (`/js/common/mic.js`), pitch: `shared/pitch.ts`                                                                                                            |
 | "your turn" and "hurry" buzzes                               | `/js/common/attention.js`                                                                                                                                                                                      |
 | music and sounds                                             | `api.audio` (`playMusic`, `setIntensity`, `ding`, `fanfare` …); calm thinking music: `/js/common/music-puzzle.js`                                                                                              |
+| wake a stopped AudioContext (iOS "interrupted" too)          | `/js/common/audio-wake.js` (`wakeAudio(ctx)`, from a tap)                                                                                                                                                      |
 | many moving sprites, particles (2D)                          | PixiJS from `/vendor/pixi.mjs` ([Using a rendering engine](#using-a-rendering-engine-eg-pixijs))                                                                                                               |
 | a 3D scene                                                   | the 3D kit `/js/common/3d/index.js` (PixiJS 3D: `Stage3D`, `Geo`, `Props`, `Billboard`, `ChaseCam` …), see its [README](../../client/js/common/3d/README.md)                                                   |
 | 3D trees, explosions, knock-outs, split screen               | 3D kit: `trees` (`fir`, `leafy`, `poplar`, `birch`), `Effects` (`explode`, `puff`, `stars`), `knockout()` for a `Billboard`, `MultiView` + `fitGrid`                                                           |
@@ -85,8 +86,7 @@ export type DrawingHostView =
   | { screen: 'vote'; key: string; drawings: { pid: string; likes: number }[] };
 
 export type DrawingPlayerView =
-  | { screen: 'intro'; key: string }
-  | { screen: 'vote'; key: string; voted: boolean };
+  { screen: 'intro'; key: string } | { screen: 'vote'; key: string; voted: boolean };
 
 export type DrawingTypes = {
   host: DrawingHostView; // ctx.host(…)
