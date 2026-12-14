@@ -2,6 +2,7 @@ import path from 'node:path';
 import sharp from 'sharp';
 import { RoundGame } from '../base.ts';
 import {
+  countEntries,
   builtinDir,
   loadTextSets,
   parseLineFile,
@@ -62,8 +63,8 @@ export function parsePlaceFile(text: string, fallbackTitle = 'Orte'): PlaceFile 
   return { ...r, region: isRegion(r.meta.karte) ? r.meta.karte : 'world', places: r.items };
 }
 
-export const loadPlaceSets = (customDir: string | null) =>
-  loadTextSets(BUILTIN_DIR, customDir, parsePlaceFile, {
+export const loadPlaceSets = (customDir: string | null, lang?: string) =>
+  loadTextSets(builtinDir('kartenraten', lang), customDir, parsePlaceFile, {
     field: 'places',
     tag: 'kartenraten',
     onItem: (it: Place, file: string) => {
@@ -331,6 +332,7 @@ const geo: GameDef<GeoSettings, GeoTypes> = {
       'Kartenraten: Ein Ort wird genannt (oder als Foto gezeigt), alle setzen einen Pin auf der Karte. Je näher, desto mehr Punkte.',
   },
   contentDirs: (config) => [BUILTIN_DIR, config.placesDir],
+  countContent: (lang) => countEntries(loadPlaceSets(null, lang), 'places'),
   icon: '🗺️',
   minPlayers: 1,
   maxPlayers: 24,

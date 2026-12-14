@@ -1,5 +1,12 @@
 import { RoundGame } from '../base.ts';
-import { pickFresh, setsField, gameError, type Picked, type SetSource } from '../../content.ts';
+import {
+  countEntries,
+  pickFresh,
+  setsField,
+  gameError,
+  type Picked,
+  type SetSource,
+} from '../../content.ts';
 import type { GameDef, HostMsg } from '../../types.ts';
 import type { ContentReport } from '../../report.ts';
 import {
@@ -596,6 +603,7 @@ const draw: GameDef<DrawSettings, DrawTypes> = {
       'Kritzeln: Einer malt ein geheimes Wort live auf dem Handy, alle anderen sehen das Bild auf dem Fernseher und raten. Die Bilder sind kleine, grobe Pixelzeichnungen mit dem Finger.',
   },
   contentDirs: (config) => wordDirs(config.wordsDir),
+  countContent: (lang) => countEntries(loadWordSets(null, lang), 'words'),
   icon: '🖍️',
   minPlayers: 2,
   maxPlayers: 16,

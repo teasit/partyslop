@@ -527,6 +527,7 @@ const tretstart: GameDef<TsSettings, TsTypes> = {
       'Tretstart: Jeder pitcht reihum ein ausgedachtes Produkt mit festen Folien, die anderen investieren geheim Spielgeld. Erst am Ende kommt heraus, was aus dem echten Vorbild wurde – und wie viel die Investitionen wert sind. Während eines Pitches nicht reden.',
   },
   // no contentDirs: products are JSON (hasContent counts .txt); without products start() fails with errors.notEnough
+  countContent: (lang) => loadProducts(lang).filter((p) => !p.errors.length).length,
   icon: '🚀',
   minPlayers: 2,
   maxPlayers: 10,

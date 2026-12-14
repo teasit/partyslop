@@ -3,7 +3,7 @@ import { loadFigureSets, pickFigures, matchesFigure, nameMask, maskView } from '
 import { FaceCache } from './faces.ts';
 import { shuffle } from '../../util.ts';
 import { RoundGame } from '../base.ts';
-import { builtinDir, gameError, setOption, type Picked } from '../../content.ts';
+import { countEntries, builtinDir, gameError, setOption, type Picked } from '../../content.ts';
 import type { Figure } from './figures.ts';
 import type { Config } from '../../config.ts';
 import type { GameDef } from '../../types.ts';
@@ -407,6 +407,8 @@ const whoami: GameDef<WhoAmISettings, WhoAmITypes> = {
       'Wer bin ich?: Gesucht ist eine berühmte Figur, alle paar Sekunden gibt es einen neuen Hinweis. Wer sie früher errät, bekommt mehr Punkte.',
   },
   contentDirs: (config) => [BUILTIN_DIR, config.figuresDir],
+  countContent: (lang) =>
+    countEntries(loadFigureSets(builtinDir('figures', lang), null), 'figures'),
   icon: '🕵️',
   minPlayers: 1,
   maxPlayers: 24,

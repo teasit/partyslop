@@ -1,5 +1,6 @@
 import { RoundGame } from '../base.ts';
 import {
+  countEntries,
   builtinDir,
   loadTextSets,
   parseLineFile,
@@ -73,8 +74,11 @@ export function parseBluffFile(
   return { ...r, questions: r.items };
 }
 
-export const loadBluffSets = (customDir: string | null) =>
-  loadTextSets(BUILTIN_DIR, customDir, parseBluffFile, { field: 'questions', tag: 'bluff' });
+export const loadBluffSets = (customDir: string | null, lang?: string) =>
+  loadTextSets(builtinDir('luegenbaron', lang), customDir, parseBluffFile, {
+    field: 'questions',
+    tag: 'bluff',
+  });
 
 export const isTruth = (text: string, q: Pick<BluffQuestion, 'a' | 'alt'>) =>
   [q.a, ...q.alt].some((a) => sameAnswer(text, a, 0.85));
@@ -501,6 +505,7 @@ const bluff: GameDef<BluffSettings, BluffTypes> = {
       'Lügenbaron: Zu einer kuriosen Frage erfinden alle eine falsche Antwort, dann muss man die echte unter den Lügen finden.',
   },
   contentDirs: (config) => [BUILTIN_DIR, config.bluffDir],
+  countContent: (lang) => countEntries(loadBluffSets(null, lang), 'questions'),
   icon: '🤥',
   minPlayers: 2,
   maxPlayers: 12,

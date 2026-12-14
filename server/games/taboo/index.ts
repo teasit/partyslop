@@ -1,5 +1,6 @@
 import { RoundGame, rankScores } from '../base.ts';
 import {
+  countEntries,
   builtinDir,
   loadTextSets,
   parseLineFile,
@@ -51,8 +52,11 @@ export function parseTabooFile(
   return { ...r, cards: r.items };
 }
 
-export const loadTabooSets = (customDir: string | null) =>
-  loadTextSets(BUILTIN_DIR, customDir, parseTabooFile, { field: 'cards', tag: 'wortverbot' });
+export const loadTabooSets = (customDir: string | null, lang?: string) =>
+  loadTextSets(builtinDir('wortverbot', lang), customDir, parseTabooFile, {
+    field: 'cards',
+    tag: 'wortverbot',
+  });
 
 /**
  * "Wortverbot": team game. The explainer sees a term and the words they must not say and
@@ -343,6 +347,7 @@ const taboo: GameDef<TabooSettings, TabooTypes> = {
       'Wortverbot: Ein Spieler erklärt Begriffe, ohne die verbotenen Wörter zu sagen; sein Team rät.',
   },
   contentDirs: (config) => [BUILTIN_DIR, config.tabooDir],
+  countContent: (lang) => countEntries(loadTabooSets(null, lang), 'cards'),
   icon: '🤐',
   minPlayers: 4,
   maxPlayers: 24,

@@ -1,6 +1,6 @@
 import { Quiz, scorePrice, type QuizSettings, type QuizVariant } from '../quiz/index.ts';
 import { loadSets } from '../quiz/questions.ts';
-import { builtinDir, setsField } from '../../content.ts';
+import { countEntries, builtinDir, setsField } from '../../content.ts';
 import type { GameDef } from '../../types.ts';
 import type { QuizTypes } from '../../../shared/games/quiz.ts';
 import { quizBot } from '../quiz/bot.ts';
@@ -29,6 +29,8 @@ const price: GameDef<QuizSettings, QuizTypes> = {
       'Preisfieber: Alle schätzen den Preis von Produkten und Kuriositäten. Wer über dem echten Preis liegt, geht leer aus – am nächsten dran, ohne drüber, gewinnt.',
   },
   contentDirs: (config) => [BUILTIN_DIR, config.pricesDir],
+  countContent: (lang) =>
+    countEntries(loadSets(builtinDir('preisfieber', lang), null), 'questions'),
   icon: '🏷️',
   minPlayers: 1,
   maxPlayers: 24,

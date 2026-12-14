@@ -1,5 +1,6 @@
 import { RoundGame } from '../base.ts';
 import {
+  countEntries,
   builtinDir,
   loadTextSets,
   parseLineFile,
@@ -163,8 +164,11 @@ export function parseTopicFile(
   return { ...r, topics: r.items };
 }
 
-export const loadTopicSets = (customDir: string | null) =>
-  loadTextSets(BUILTIN_DIR, customDir, parseTopicFile, { field: 'topics', tag: 'reimschlacht' });
+export const loadTopicSets = (customDir: string | null, lang?: string) =>
+  loadTextSets(builtinDir('reimschlacht', lang), customDir, parseTopicFile, {
+    field: 'topics',
+    tag: 'reimschlacht',
+  });
 
 /** Pairs of rappers; with an odd number the last battle has three. */
 export function pairUp<T>(players: T[]): T[][] {
@@ -895,6 +899,7 @@ const rap: GameDef<RapSettings, RapTypes> = {
       'Reimschlacht: Rap-Battles. Je zwei Spieler treten zu einem Thema an; jeder füllt die Lücken am Ende seiner Zeilen mit einem Wort (je nach Einstellung sucht es der Gegner aus) und schreibt dann die Punchlines, die sich darauf reimen sollen. Der Fernseher rappt die Strophen über einen Beat, alle anderen stimmen für die bessere Strophe.',
   },
   contentDirs: (config) => [BUILTIN_DIR, config.rapDir],
+  countContent: (lang) => countEntries(loadTopicSets(null, lang), 'topics'),
   icon: '📻',
   minPlayers: 3,
   maxPlayers: 10,

@@ -169,6 +169,11 @@ Details in [Writing a game](../server/games/README.md#tv-preview--screenshots-fi
 entries per game and set, duplicates); `-v` lists every set, `-s` also warns about similar
 questions. The formats are described in [Content files](shares/content.md).
 
+`node scripts/lang-status.ts` rewrites the [language table](../README.md#languages) in the README
+(UI strings per language, playable games, content entries per game, from `GameDef.countContent`);
+run it after adding or translating content or strings – `test/lang-status.test.ts` fails while
+the table is out of date.
+
 ## Project layout
 
 ```
@@ -217,7 +222,8 @@ mounts/            examples of every share (also the local defaults, see above)
 i18n/              core translations
 test/              node:test unit + e2e tests
 scripts/           bots.ts (simulated players), dev.ts (npm run dev), shoot.ts/.sh (TV screenshots),
-                   check-content.ts (content checks), avatars.ts (contact sheet of avatars wearing items),
+                   check-content.ts (content checks), lang-status.ts (README language table),
+                   avatars.ts (contact sheet of avatars wearing items),
                    build-web.ts (bundles), test.ts + test-impact.ts (test runner, docs/dev/testing.md),
                    social-preview.ts + demo-reel.ts (README image, promo clip – see below)
 docs/              this documentation
@@ -248,7 +254,8 @@ translated yet" note and cannot be started. Custom content from the mounts (`/qu
 `GAME_LANG=<lang> npm run check-content`.
 
 Translating a game: copy the German folder, adapt the items to the target culture (don't
-translate 1:1 what only makes sense in Germany), and run the check.
+translate 1:1 what only makes sense in Germany), and run the check. Then update the
+[language table](../README.md#languages) with `node scripts/lang-status.ts`.
 
 ## CI / Docker image
 

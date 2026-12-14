@@ -41,8 +41,11 @@ export function parseWordFile(text: string, fallbackTitle = 'Wörter'): WordFile
   return { ...r, words: r.items };
 }
 
-export const loadWordSets = (customDir: string | null) =>
-  loadTextSets(BUILTIN_DIR, customDir, parseWordFile, { field: 'words', tag: 'kritzeln' });
+export const loadWordSets = (customDir: string | null, lang?: string) =>
+  loadTextSets(builtinDir('kritzeln', lang), customDir, parseWordFile, {
+    field: 'words',
+    tag: 'kritzeln',
+  });
 
 /** Built-in plus custom folder, as the game reads them (contentDirs). */
 export const wordDirs = (customDir: string | null | undefined) => [BUILTIN_DIR, customDir];

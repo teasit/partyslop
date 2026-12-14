@@ -29,6 +29,13 @@ export function hasContent(dirs: (string | null | undefined)[]): boolean {
   return has;
 }
 
+/**
+ * Number of entries in all the sets (`field` of each: questions, words, …) – for
+ * GameDef.countContent, e.g. `(lang) => countEntries(loadBluffSets(null, lang), 'questions')`.
+ */
+export const countEntries = (sets: readonly object[], field = 'items'): number =>
+  sets.reduce((n, s) => n + ((s as Record<string, unknown[]>)[field]?.length ?? 0), 0);
+
 export type Meta = Record<string, string>;
 export interface ParseError {
   line: number;
