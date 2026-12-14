@@ -1,9 +1,10 @@
 {
+  "version": 2,
   "name": {
     "de": "Topfhelm",
     "en": "Great helm"
   },
   "order": 80,
-  "sink": 42,
-  "bevel": true
+  "bevel": true,
+  "offset": [0, 42]
 }

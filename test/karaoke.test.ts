@@ -21,6 +21,7 @@ import {
   TOLERANCE,
 } from '../server/games/karaoke/scoring.ts';
 import { selfSignedCert } from '../server/https.ts';
+import { loadSongSets } from '../server/games/karaoke/library.ts';
 
 const RATE = 48_000;
 /** A window of a voice-like tone: harmonics with a weak fundamental (the classic octave trap). */
@@ -114,6 +115,59 @@ test('UltraStar files: notes, timing, line breaks, duets, encodings, excerpts', 
   const [a, b] = splitForDuet(s.parts[0].concat(s.parts[0], s.parts[0]));
   assert.equal(a.length + b.length, 7, 'lines alternate, the last line is sung together');
   assert.equal(a[a.length - 1], b[b.length - 1]);
+});
+
+test('built-in songs: four lists, every file clean, sung completely, singable range', () => {
+  const sets = loadSongSets(null);
+  assert.deepEqual(
+    sets.map((s) => [s.title, !!s.kids]),
+    [
+      ['Kinderlieder', true],
+      ['Volkslieder', false],
+      ['Weihnachtslieder', false],
+      ['Mitsing-Klassiker', false],
+    ],
+  );
+  const titles = new Set<string>();
+  for (const set of sets) {
+    assert.deepEqual(set.errors, [], set.title);
+    assert.ok(set.songs.length >= 10, `${set.title}: ${set.songs.length} songs`);
+    for (const song of set.songs) {
+      const name = `${set.title}/${song.title}`;
+      assert.deepEqual(song.errors, [], name);
+      assert.ok(song.artist, `${name}: artist`);
+      assert.ok(!titles.has(song.title), `${name}: twice`);
+      titles.add(song.title);
+      assert.equal(song.audioPath, null, `${name}: no audio (the TV plays the melody)`);
+      const lines = song.parts.flat();
+      const notes = lines.flatMap((l) => l.n);
+      // no excerpt: the whole song fits into one turn
+      const all = pickWindow(song, 'excerpt');
+      assert.equal(all.from, Math.min(...lines.map((l) => l.t)), `${name}: starts at the top`);
+      assert.equal(all.to, Math.max(...lines.map((l) => l.e)), `${name}: sung to the end`);
+      assert.ok(all.to - all.from >= 15_000, `${name}: ${all.to - all.from} ms`);
+      // every line has words, no notes overlap, a range ordinary voices can sing
+      for (const part of song.parts)
+        for (const l of part) {
+          assert.ok(
+            l.n.some((n) => n.k !== 'f' && n.s.trim()),
+            `${name}: empty line`,
+          );
+          l.n.forEach((n, i) => {
+            assert.ok(n.d > 0, `${name}: note length`);
+            // (start and length are rounded to ms separately: 1 ms slack)
+            if (i) assert.ok(n.t >= l.n[i - 1].t + l.n[i - 1].d - 1, `${name}: overlap at ${n.t}`);
+          });
+        }
+      const pitches = notes.filter((n) => n.k !== 'f').map((n) => n.p);
+      const [lo, hi] = [Math.min(...pitches), Math.max(...pitches)];
+      assert.ok(lo >= 48 && hi <= 84 && hi - lo <= 19, `${name}: pitch ${lo}–${hi}`);
+      assert.ok(
+        notes.some((n) => n.k === 'g'),
+        `${name}: golden notes`,
+      );
+    }
+  }
 });
 
 test('scoring: right notes in any octave, golden notes, latency calibration', () => {
@@ -256,10 +310,15 @@ test(
     const sets = schema.find((f) => f.key === 'sets');
     const testSet = sets.options.find((o) => o.label === 'Test');
     assert.ok(testSet, 'custom song folder is a list');
-    assert.ok(
-      sets.options.some((o) => o.label === 'Kinderlieder (Demo)'),
-      'demo songs',
+    const builtin = sets.options.filter((o) => !o.custom);
+    assert.deepEqual(
+      builtin.map((o) => o.label),
+      ['Kinderlieder', 'Volkslieder', 'Weihnachtslieder', 'Mitsing-Klassiker'],
+      'built-in song lists',
     );
+    const kids = builtin.find((o) => o.kids);
+    assert.equal(kids?.label, 'Kinderlieder', 'the kids list is marked');
+    assert.ok(!sets.default.includes(kids.value), 'grown-up lobbies leave the kids list out');
     assert.ok(
       schema.some((f) => f.key === 'mic' && f.warn),
       'warns without HTTPS',

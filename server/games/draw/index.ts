@@ -1,13 +1,9 @@
 import { RoundGame } from '../base.ts';
 import {
-  builtinDir,
-  loadTextSets,
-  parseLineFile,
+  countEntries,
   pickFresh,
   setsField,
   gameError,
-  contentKey,
-  type LineFile,
   type Picked,
   type SetSource,
 } from '../../content.ts';
@@ -26,22 +22,16 @@ import {
   type TurnEnd,
 } from '../../../shared/games/draw.ts';
 import type { PaintOp } from '../../../shared/draw-core.ts';
-
-export interface Word {
-  word: string;
-  /** other accepted answers */
-  alt: string[];
-  key: string;
-}
-type WordFile = LineFile<Word> & { words: Word[] };
 import { playerText, sameAnswer, closeAnswer } from '../../text.ts';
 import { sanitizeOp, pushOp } from '../../../shared/draw-core.ts';
 import { shuffle } from '../../util.ts';
 import { drawingPng } from '../../moderator/index.ts';
 import { leaksSecret } from '../../moderator/spoiler.ts';
 import { drawBot } from './bot.ts';
+import { ANSWER_MATCH, loadWordSets, wordDirs, type Word, type WordFile } from './words.ts';
 
-const BUILTIN_DIR = builtinDir('kritzeln');
+export { parseWordFile, loadWordSets, type Word } from './words.ts';
+
 const INTRO_MS = 12_000;
 const CHOOSE_MS = 15_000;
 const TURN_END_MS = 7_000;
@@ -52,27 +42,6 @@ const OFFER_MS = 5_000;
 const MAX_GUESS = 40;
 const MAX_FEED = 40;
 const OPS_PER_MSG = 40;
-
-/** Word list: one word per line, optional alternatives after "|" (comma separated). */
-export function parseWordFile(text: string, fallbackTitle = 'Wörter'): WordFile {
-  const r = parseLineFile(text, fallbackTitle, (parts): Word | string | null => {
-    const [word, alt = ''] = parts;
-    if (!word) return null;
-    if ([...word].length > 30) return 'Wort zu lang (max. 30 Zeichen)';
-    return {
-      word,
-      alt: alt
-        .split(',')
-        .map((s) => s.trim())
-        .filter(Boolean),
-      key: contentKey(word.toLowerCase()),
-    };
-  });
-  return { ...r, words: r.items };
-}
-
-export const loadWordSets = (customDir: string | null) =>
-  loadTextSets(BUILTIN_DIR, customDir, parseWordFile, { field: 'words', tag: 'kritzeln' });
 
 /** Points for a correct guess: the faster, the more; the first guesser gets a bonus. */
 export function guessPoints(left: number, total: number, order: number): number {
@@ -145,8 +114,10 @@ class Draw extends RoundGame<DrawTypes, DrawSettings> {
     this.phase = 'intro';
     const info = { rounds: this.s.rounds, drawTime: this.s.drawTime };
     this.ctx.host({ screen: 'intro', key: 'intro', endsAt: Date.now() + INTRO_MS, ...info });
-    this.ctx.allPlayers(() => ({ screen: 'intro', key: 'intro', ...info }));
-    this.ctx.audience({ screen: 'intro', key: 'intro', ...info });
+    // phones only: the bots narrow their guesses to the chosen sets (bot.ts)
+    const phone = { screen: 'intro', key: 'intro', ...info, sets: this.s.sets } as const;
+    this.ctx.allPlayers(() => phone);
+    this.ctx.audience(phone);
     this.after(INTRO_MS, () => this.nextTurn());
   }
 
@@ -407,7 +378,7 @@ class Draw extends RoundGame<DrawTypes, DrawSettings> {
     const text = playerText(raw, MAX_GUESS, this.ctx.sfw);
     if (!text) return;
     const w = this.word!;
-    const right = [w.word, ...w.alt].some((a) => sameAnswer(text, a, 0.88));
+    const right = [w.word, ...w.alt].some((a) => sameAnswer(text, a, ANSWER_MATCH));
     if (right) {
       if (audience) {
         this.audGuessed.add(pid);
@@ -631,7 +602,8 @@ const draw: GameDef<DrawSettings, DrawTypes> = {
     about:
       'Kritzeln: Einer malt ein geheimes Wort live auf dem Handy, alle anderen sehen das Bild auf dem Fernseher und raten. Die Bilder sind kleine, grobe Pixelzeichnungen mit dem Finger.',
   },
-  contentDirs: (config) => [BUILTIN_DIR, config.wordsDir],
+  contentDirs: (config) => wordDirs(config.wordsDir),
+  countContent: (lang) => countEntries(loadWordSets(null, lang), 'words'),
   icon: '🖍️',
   minPlayers: 2,
   maxPlayers: 16,

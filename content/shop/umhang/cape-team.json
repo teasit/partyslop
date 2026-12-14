@@ -1,9 +1,10 @@
 {
+  "version": 2,
   "name": {
     "de": "Fanschal-Umhang",
     "en": "Fan scarf cape"
   },
   "order": 370,
-  "y": -2,
-  "bevel": true
+  "bevel": true,
+  "offset": [0, -2]
 }

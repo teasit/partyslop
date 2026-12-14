@@ -1,9 +1,10 @@
 {
+  "version": 2,
   "name": {
     "de": "Einhorn-Pastellhaar",
     "en": "Unicorn pastel hair"
   },
   "order": 660,
-  "sink": 48,
-  "bevel": true
+  "bevel": true,
+  "offset": [0, 48]
 }

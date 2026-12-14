@@ -1,0 +1,226 @@
+{
+  "name": "Colonize",
+  "tagline": "Roll, trade, build – who settles the island?",
+  "settings": {
+    "vp": "Victory points to win",
+    "turnTime": "Time per turn",
+    "map": "Island",
+    "costsInfo": "Road: {road} · Settlement: {settlement} · City: {city} · Development card: {dev}. Players take turns – with five or six, somebody plays along in every turn."
+  },
+  "map": {
+    "classic": "Hexagon",
+    "classicDesc": "The classic board: 19 tiles (30 with five or six players), numbers in a spiral, harbours all around.",
+    "island": "Random island",
+    "islandDesc": "The same tiles as an island with a ragged coast, the numbers shuffled."
+  },
+  "intro": {
+    "rule1": "Take turns: whoever is on turn rolls – every settlement next to a tile with that number gets 1 resource, every city 2.",
+    "rule2": "Then trade (with everybody or the bank, 4 : 1, at harbours 3 : 1 or 2 : 1) and build.",
+    "rule3": "Roads go on the edges, settlements and cities on the corners – never two settlements right next to each other.",
+    "rule4": "A 7: nobody harvests, whoever holds more than 7 cards gives half back, and the robber moves and steals a card.",
+    "rule5": "Settlement 1 point, city 2, longest road and largest army 2 each. The first to {goal} victory points wins.",
+    "pair": "With five or six, somebody plays along in every turn (three seats on): trade with the bank only, build, one card."
+  },
+  "res": {
+    "wood": "Wood",
+    "brick": "Brick",
+    "wool": "Wool",
+    "grain": "Grain",
+    "ore": "Ore"
+  },
+  "terrain": {
+    "forest": "Forest",
+    "hills": "Hills",
+    "pasture": "Pasture",
+    "fields": "Fields",
+    "mountains": "Mountains",
+    "desert": "Desert"
+  },
+  "piece": {
+    "road": "Road",
+    "settlement": "Settlement",
+    "city": "City"
+  },
+  "dev": {
+    "knight": "Knight",
+    "roads": "Road building",
+    "plenty": "Cornucopia",
+    "monopoly": "Monopoly",
+    "point": "Victory point",
+    "card": "Development card",
+    "desc": {
+      "knight": "Move the robber and steal a card. Counts for the largest army.",
+      "roads": "Build two roads for free.",
+      "plenty": "Take two resources of your choice from the bank.",
+      "monopoly": "Name a resource: everybody gives you all their cards of it.",
+      "point": "A victory point – secret until the end."
+    }
+  },
+  "award": {
+    "longest": "Longest road",
+    "army": "Largest army"
+  },
+  "points": "{n} VP",
+  "goal": "Goal: {n} victory points",
+  "label": "{n} victory points",
+  "turnNo": "Turn {n}",
+  "setupRound": "Setup · round {n}",
+  "plays": "plays along",
+  "bank": "Bank",
+  "deck": "{n} development cards",
+  "harbor": "Harbour",
+  "robberSeven": "7 – robber!",
+  "phase": {
+    "setupSettlement": "{name} places a settlement",
+    "setupRoad": "{name} places a road",
+    "roll": "{name} rolls",
+    "main": "{name}'s turn",
+    "mainPart2": "{name} plays along",
+    "discard": "7! Whoever holds more than 7 cards gives half back",
+    "robber": "{name} moves the robber",
+    "steal": "{name} steals a card",
+    "roads": "{name} builds roads",
+    "over": "{name} wins!"
+  },
+  "log": {
+    "roll": "{name} rolls {n}",
+    "build": {
+      "road": "{name} builds a road",
+      "settlement": "{name} builds a settlement",
+      "city": "{name} builds a city"
+    },
+    "buy": "{name} buys a development card",
+    "dev": {
+      "knight": "{name} plays a knight",
+      "roads": "{name} plays road building",
+      "plenty": "{name} plays cornucopia: {res}",
+      "monopoly": "{name}: monopoly on {res} – {n} cards"
+    },
+    "robber": "{name} moves the robber",
+    "robberFrom": "{name} moves the robber and steals from {from}",
+    "tradeBank": "{name} trades with the bank",
+    "tradePlayer": "{name} trades with {with}",
+    "discard": "{name} gives back {n} cards",
+    "award": {
+      "longest": "{name} now has the longest road",
+      "army": "{name} now has the largest army",
+      "longestNone": "Nobody has the longest road now",
+      "armyNone": "Nobody has the largest army now"
+    },
+    "short": "The bank is short of {res} – nobody gets any",
+    "auto": "Time's up – {name}'s turn ends",
+    "win": "{name} wins!",
+    "kraken": "{name} slays the kraken! 🦑"
+  },
+  "player": {
+    "you": "Your colour",
+    "setupSettlement": "Place your settlement no. {n}: tap a glowing corner.",
+    "setupRoad": "Place a road next to your settlement.",
+    "setupGain": "The second settlement gives you one resource of each of its tiles.",
+    "roll": "Roll",
+    "rollFirst": "Your turn! Roll first – you may play a development card before.",
+    "wait": "{name}'s turn",
+    "waitDiscard": "The others give cards back …",
+    "discard": "7! Give back {n} cards.",
+    "discardBtn": "Give back ({k} / {n})",
+    "robber": "Move the robber: tap a tile.",
+    "steal": "Who do you steal a card from?",
+    "roads": "Build {n} more road(s) for free.",
+    "roadsDone": "Done with roads",
+    "part2": "You play along: trade with the bank only, build, one card.",
+    "build": "Build",
+    "pickSpot": "Tap a glowing spot.",
+    "noSpot": "Nothing fits right now.",
+    "buildHere": "Build {kind}",
+    "buyDev": "Buy a card",
+    "trade": "Trade",
+    "bank": "Bank & harbours",
+    "offer": "Offer to everybody",
+    "give": "You give",
+    "get": "You get",
+    "send": "Offer",
+    "clear": "Clear",
+    "cancel": "Withdraw",
+    "accept": "Accept",
+    "decline": "Decline",
+    "with": "Trade with {name}",
+    "offerFrom": "{name} offers you a trade",
+    "youGive": "You give",
+    "youGet": "You get",
+    "waiting": "Waiting for answers …",
+    "answered": "You answered.",
+    "nobody": "Nobody wants to trade.",
+    "end": "End turn",
+    "cards": "Your cards",
+    "devs": "Development cards",
+    "play": "Play",
+    "fresh": "new",
+    "pickRes": "Pick {n}",
+    "rate": "{n} : 1",
+    "close": "Close",
+    "stolenFrom": "{name} stole 1 {res} from you!",
+    "stoleFrom": "You steal 1 {res} from {name}.",
+    "drew": "You draw: {kind}",
+    "won": "You won!",
+    "lost": "{name} won.",
+    "errors": {
+      "not_your_turn": "It's not your turn.",
+      "illegal": "That doesn't work.",
+      "place_settlement": "Place a settlement first.",
+      "place_road": "Now place a road.",
+      "roll_first": "Roll first.",
+      "wrong_phase": "Not right now.",
+      "no_pieces": "You have none of those left.",
+      "no_spot": "No settlement may go there.",
+      "cost": "You are missing cards for that.",
+      "rolled": "You already rolled.",
+      "no_discard": "You don't have to give anything back.",
+      "discard_count": "Wrong number of cards.",
+      "robber_stay": "The robber has to move.",
+      "deck_empty": "No development cards left.",
+      "one_card": "Only one development card per turn.",
+      "fresh_card": "You bought this card this turn.",
+      "no_card": "You don't have that card.",
+      "bank_empty": "The bank has none of that left.",
+      "bank_only": "You play along: trade with the bank only.",
+      "offer_empty": "Give and take at least one card each.",
+      "offer_same": "You can't trade a resource for the same resource.",
+      "no_offer": "That offer is gone.",
+      "not_accepted": "That wasn't accepted.",
+      "partner_cost": "The other side doesn't have the cards any more.",
+      "over": "The game is over."
+    },
+    "robberHere": "Move the robber here"
+  },
+  "stats": {
+    "played": "Colonize played",
+    "won": "Colonize won",
+    "settlements": "Settlements built",
+    "cities": "Cities built",
+    "knights": "Knights played",
+    "trades": "Trades"
+  },
+  "ach": {
+    "handelsweg": {
+      "name": "Long-distance trader",
+      "desc": "Held the longest road with at least 8 pieces."
+    },
+    "feldherr": {
+      "name": "General",
+      "desc": "Played five knights in one game."
+    },
+    "monopolist": {
+      "name": "Monopolist",
+      "desc": "Collected at least 6 cards with one monopoly."
+    },
+    "hafenmeister": {
+      "name": "Harbour master",
+      "desc": "Traded at a harbour five times in one game."
+    },
+    "krakenslayer": {
+      "name": "Krakenslayer",
+      "desc": "Sank the kraken off the island with three blows."
+    }
+  },
+  "costs": "Building costs"
+}

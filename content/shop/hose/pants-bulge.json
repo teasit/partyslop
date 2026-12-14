@@ -1,12 +1,13 @@
 {
+  "version": 2,
   "name": {
     "de": "Hose mit Ansage",
     "en": "Pants with a statement"
   },
   "nsfw": true,
   "order": 950,
-  "y": 20,
-  "pants": {
+  "offset": [0, 20],
+  "limb": {
     "legs": "#f4f2ee"
   }
 }

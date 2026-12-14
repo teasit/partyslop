@@ -4,15 +4,12 @@
  * drawn one tick behind, interpolated between the last two ticks, so the movement stays smooth.
  * With two arenas there are two stages side by side.
  */
-import {
-  Application,
-  Container,
-  Graphics,
-  Rectangle,
-  Sprite,
-  Texture,
-  TextureSource,
-} from '/vendor/pixi.mjs';
+import type { AvatarSprite } from '/js/common/pixel.js';
+import { Shake } from '/js/common/shake.js';
+
+/** the avatars at a quarter of their canvas: about one tile wide (the stage renders at 4×) */
+const AVATAR_SCALE = 0.25;
+import { Application, Container, Graphics, Sprite, Texture, TextureSource } from '/vendor/pixi.mjs';
 import {
   decodeTiles,
   itemOf,
@@ -36,33 +33,28 @@ import {
   flameCanvas,
   floorCanvas,
   itemCanvas,
-  paintBomber,
   pillarCanvas,
-  BOMBER_FRAMES,
-  BOMBER_H,
-  BOMBER_W,
-  POSE_DROP,
-  POSE_STAND,
-  POSE_STEP_A,
-  POSE_STEP_B,
   T,
   THEMES,
 } from './sprites.js';
 
+/** how far the arena moves at full shake (pixels) */
+const SHAKE_PX = 6;
+
 export interface Look {
   pid: string;
   color: string;
-  /** the face (pixel.ts faceEl) – it may still be loading */
-  face: HTMLCanvasElement;
+  /** the player's avatar (faces and items load late: it repaints itself, see `version`) */
+  avatar: AvatarSprite;
 }
 
 interface Bomber {
   look: Look;
   sprite: Sprite;
-  /** the pose sheet (sprites.ts paintBomber): [front, back] × POSE_* */
-  sheet: HTMLCanvasElement;
-  base: Texture;
-  frames: Texture[][];
+  /** the avatar's canvas as a texture (uploaded again when it repaints) */
+  tex: Texture;
+  /** the avatar version on the texture */
+  seen: number;
   /** clock time until which the bomber shows the "drop a bomb" pose */
   dropUntil: number;
   ring: Graphics;
@@ -114,10 +106,10 @@ export class BlastStage {
     flame: Record<'c' | 'h' | 'v', Texture[]>;
   };
   tickAt = 0;
-  shake = 0;
+  /** screen shake (the kit's trauma shake): bombs add a little, chain reactions a lot */
+  shake = new Shake(2.2);
   clock = 0;
   pending: ArenaTick[] = [];
-  faceTimers: ReturnType<typeof setTimeout>[] = [];
   /** DOM elements that follow a bomber (emotes over the head) */
   attached: { el: HTMLElement; pid: string; until: number }[] = [];
   /** the textures this stage made (destroyed with it – never Texture.EMPTY, the stages share it) */
@@ -144,7 +136,8 @@ export class BlastStage {
         height: h * T,
         background: 0x111111,
         antialias: false,
-        resolution: 1,
+        // 4×: the avatars keep their pixels (the tiles are nearest-scaled pixel art anyway)
+        resolution: 4,
         roundPixels: true,
         preference: 'webgl',
       })
@@ -203,42 +196,31 @@ export class BlastStage {
     this.world.addChild(this.floorL, this.tileL, this.flameL, this.bombL, this.playerL, this.fx);
     this.app.stage.addChild(this.world);
     this.bombers = looks.map((look) => this.makeBomber(look));
-    // the faces load asynchronously: paint the bombers again a little later
-    for (const ms of [300, 1200, 3000]) this.faceTimers.push(setTimeout(() => this.repaint(), ms));
   }
 
+  /**
+   * A player: their real avatar (the 4× resolution of the stage keeps its pixels), a quarter of
+   * its size – one tile wide, the head over the tile above.
+   */
   makeBomber(look: Look): Bomber {
-    const sheet = document.createElement('canvas');
-    paintBomber(sheet, look.color, look.face);
-    const base = Texture.from(sheet);
-    const frames = [0, 1].map((row) =>
-      Array.from(
-        { length: BOMBER_FRAMES },
-        (_, pose) =>
-          new Texture({
-            source: base.source,
-            frame: new Rectangle(pose * BOMBER_W, row * BOMBER_H, BOMBER_W, BOMBER_H),
-          }),
-      ),
-    );
-    // the frames share the sheet: destroying the base frees it once
-    this.owned.push(base);
-    const sprite = new Sprite(frames[0][POSE_STAND]);
+    const tex = Texture.from(look.avatar.canvas);
+    this.owned.push(tex);
+    const sprite = new Sprite(tex);
     sprite.anchor.set(0.5, 1);
+    sprite.scale.set(AVATAR_SCALE);
     const ring = new Graphics().ellipse(0, 0, 7, 3).fill({ color: hex(look.color), alpha: 0.85 });
     const bubble = new Graphics()
-      .circle(0, -10, 11)
+      .circle(0, -13, 15)
       .stroke({ color: 0xbfffff, width: 1, alpha: 0.9 })
-      .circle(0, -10, 11)
+      .circle(0, -13, 15)
       .fill({ color: 0x80ffff, alpha: 0.15 });
     bubble.visible = false;
     this.playerL.addChild(ring, sprite, bubble);
     return {
       look,
       sprite,
-      sheet,
-      base,
-      frames,
+      tex,
+      seen: -1,
       dropUntil: 0,
       ring,
       bubble,
@@ -247,14 +229,6 @@ export class BlastStage {
       flags: F_ALIVE,
       dir: 0,
     };
-  }
-
-  repaint() {
-    if (this.destroyed) return;
-    for (const b of this.bombers) {
-      paintBomber(b.sheet, b.look.color, b.look.face);
-      b.base.source.update();
-    }
   }
 
   drawTile(i: number) {
@@ -370,7 +344,7 @@ export class BlastStage {
   }
 
   boom(x: number, y: number) {
-    this.shake = Math.min(6, this.shake + 2.5);
+    this.shake.add(0.6);
     this.burst(x, y, 14, [0xffd23f, 0xff8a3d, 0xff5a1c, 0xffffff], 90);
   }
 
@@ -421,17 +395,22 @@ export class BlastStage {
       const sx = x * T + T / 2;
       const bob = ghost ? Math.sin(this.clock * 4 + b.look.pid.length) * 2 - 4 : 0;
       const sy = y * T + T / 2 + 6 + bob;
-      b.sprite.position.set(sx, sy);
-      // the pose: dropping a bomb, walking (legs and arms swing, 8 steps a second), or standing
+      b.sprite.position.set(sx, sy - 1);
+      // the avatar walks, puts a bomb down (both hands in front) or stands; it faces where it
+      // goes – directions: 0 down (front), 1 left, 2 up (back), 3 right (the side view faces right)
       const walking = !!(b.flags & F_MOVING) && alive;
-      const step = Math.floor(this.clock * 8 + b.look.pid.length) % 4;
-      const pose =
-        this.clock < b.dropUntil
-          ? POSE_DROP
-          : walking
-            ? [POSE_STEP_A, POSE_STAND, POSE_STEP_B, POSE_STAND][step]
-            : POSE_STAND;
-      b.sprite.texture = b.frames[b.dir === 2 ? 1 : 0][pose];
+      const av = b.look.avatar;
+      av.set({
+        view: b.dir === 2 ? 'back' : b.dir === 0 ? 'front' : 'side',
+        mirror: b.dir === 1,
+        clip: this.clock < b.dropUntil ? 'hold' : walking ? 'walk' : 'idle',
+        t: this.clock + b.look.pid.length * 0.1,
+        speed: 1.3,
+      });
+      if (av.version !== b.seen) {
+        b.seen = av.version;
+        b.tex.source.update();
+      }
       b.sprite.alpha = ghost ? 0.45 : 1;
       b.sprite.tint = b.flags & F_CURSE && blink ? 0xff80ff : 0xffffff;
       b.ring.position.set(sx, y * T + T / 2 + 6);
@@ -484,19 +463,13 @@ export class BlastStage {
         .fill({ color: p.color, alpha: Math.min(1, (p.life / p.max) * 1.5) });
       return true;
     });
-    // shake
-    if (this.shake > 0) {
-      this.world.position.set(
-        Math.round((Math.random() - 0.5) * this.shake),
-        Math.round((Math.random() - 0.5) * this.shake),
-      );
-      this.shake = Math.max(0, this.shake - dt * 18);
-    } else this.world.position.set(0, 0);
+    // shake (whole pixels: the arena stays crisp)
+    const o = this.shake.update(dt);
+    this.world.position.set(Math.round(o.x * SHAKE_PX), Math.round(o.y * SHAKE_PX));
   }
 
   destroy() {
     this.destroyed = true;
-    for (const t of this.faceTimers) clearTimeout(t);
     for (const a of this.attached) a.el.remove();
     this.ready.then(() => {
       this.app.destroy(true, { children: true });
@@ -504,5 +477,3 @@ export class BlastStage {
     });
   }
 }
-
-export { BOMBER_W, BOMBER_H };

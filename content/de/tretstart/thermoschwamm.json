@@ -1,0 +1,226 @@
+{
+  "name": "Thermoschwamm",
+  "tagline": "Der Schwamm, der seine Härte ändert.",
+  "pitchDate": "2012-10",
+  "origin": "tv",
+  "tier": {
+    "multiplier": 10,
+    "label": "Jackpot"
+  },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „Scrub Daddy“ (Version 1390951083)",
+      "url": "https://en.wikipedia.org/w/index.php?oldid=1390951083"
+    }
+  },
+  "facts": [
+    {
+      "value": "2012",
+      "claim": "Gründungsjahr",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "kalt fest, warm weich",
+      "claim": "Schaum wird in kaltem Wasser fest und in warmem Wasser weich",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$200.000 für 20 %",
+      "claim": "Angebot in der Gründershow, Okt. 2012",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "42.000 in unter 7 Min.",
+      "claim": "Verkauf am Tag nach der Sendung im Teleshopping",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "> $100 Mio.",
+      "claim": "Umsatz bis Januar 2017",
+      "source": "wiki",
+      "via": "Bon Appétit"
+    },
+    {
+      "value": "> $926 Mio.",
+      "claim": "Einzelhandelsumsatz bis Mai 2023",
+      "source": "wiki",
+      "via": "Investopedia"
+    },
+    {
+      "value": "273",
+      "claim": "Mitarbeitende",
+      "source": "wiki",
+      "via": "Infobox"
+    },
+    {
+      "value": "$4 Mio.",
+      "claim": "Rechenbeispiel: 1 Mio. Schwämme × $4",
+      "source": "calc",
+      "via": "Annahme $4 pro Schwamm"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Thermoschwamm",
+      "text": "Der Schwamm, der seine Härte ändert.",
+      "kicker": "Wir suchen Investoren.",
+      "art": ["sponge"],
+      "notes": ["Begrüßen, Namen sagen", "Ein Satz: Was ist das Produkt?"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Spülen nervt",
+      "bullets": [
+        "Harte Schwämme kratzen Töpfe",
+        "Weiche Schwämme schaffen keine Krusten",
+        "Alte Schwämme riechen"
+      ],
+      "art": ["pan"],
+      "notes": ["Jeder hat eine Spüle", "Wer hat zwei Schwämme in der Küche?"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "bullets": [
+        "Ein Schwamm für alles",
+        "Ein Spezialschaum ändert seine Härte",
+        "Mit Gesicht – man erkennt ihn sofort"
+      ],
+      "art": ["sponge"],
+      "notes": ["Das Gesicht ist Absicht", "Im Laden fällt er auf"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        {
+          "art": "cold",
+          "text": "Kaltes Wasser: fest zum Schrubben"
+        },
+        {
+          "art": "warm",
+          "text": "Warmes Wasser: weich zum Wischen"
+        },
+        {
+          "art": "pan",
+          "text": "Ein Schwamm für die ganze Spüle"
+        }
+      ],
+      "notes": ["Langsam erklären", "Das ist der Trick: Temperatur!"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Warum wir gewinnen",
+      "bullets": [
+        "Niemand sonst hat diesen Schaum",
+        "Funktioniert für Töpfe, Glas und Auto",
+        "Das Gesicht macht ihn zur Marke",
+        "Kaufen Leute immer wieder"
+      ],
+      "notes": ["Wiederkauf betonen"]
+    },
+    {
+      "layout": "model",
+      "title": "Geschäftsmodell",
+      "cards": [
+        {
+          "value": "Laden",
+          "label": "Supermärkte und Drogerien"
+        },
+        {
+          "value": "TV",
+          "label": "Teleshopping"
+        }
+      ],
+      "text": "Ein Schwamm ist schnell verbraucht – Kunden kaufen immer wieder nach.",
+      "notes": ["Kleines Produkt, riesige Stückzahlen"]
+    },
+    {
+      "layout": "model",
+      "title": "Unser Angebot",
+      "cards": [
+        {
+          "value": "$200.000",
+          "label": "suchen wir"
+        },
+        {
+          "value": "20 %",
+          "label": "der Firma bekommt ihr dafür"
+        }
+      ],
+      "text": "Mit eurem Geld wachsen wir schneller als jeder Nachahmer.",
+      "notes": ["Klar sagen, wie viel ihr wollt", "Warum ist das ein gutes Angebot?"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Nächste Schritte",
+      "items": [
+        {
+          "date": "2012",
+          "text": "Gründung"
+        },
+        {
+          "date": "Jetzt",
+          "text": "Große Händler überzeugen"
+        },
+        {
+          "date": "Danach",
+          "text": "Neue Formen und Farben"
+        }
+      ],
+      "notes": ["Wofür ist das Geld?"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz",
+      "bars": [
+        {
+          "label": "100.000 Stück",
+          "value": 400000,
+          "text": "$0,4 Mio."
+        },
+        {
+          "label": "1 Mio. Stück",
+          "value": 4000000,
+          "text": "$4 Mio."
+        },
+        {
+          "label": "10 Mio. Stück",
+          "value": 40000000,
+          "text": "$40 Mio."
+        }
+      ],
+      "footnote": "Annahme: $4 pro Schwamm. Rechenbeispiel, keine Prognose.",
+      "notes": ["Jeder Haushalt braucht Schwämme"]
+    }
+  ],
+  "reveal": {
+    "basis": "Scrub Daddy (USA)",
+    "headline": "Am Tag nach der Sendung: 42.000 Schwämme in unter 7 Minuten verkauft.",
+    "timeline": [
+      {
+        "date": "Okt 2012",
+        "text": "Auftritt in einer Gründershow, $200.000 für 20 %."
+      },
+      {
+        "date": "Tag danach",
+        "text": "42.000 Stück in unter 7 Minuten im Teleshopping."
+      },
+      {
+        "date": "Jan 2017",
+        "text": "Über $100 Mio. Umsatz."
+      },
+      {
+        "date": "Mai 2023",
+        "text": "Über $926 Mio. Einzelhandelsumsatz insgesamt."
+      }
+    ],
+    "summary": "Aus einem Schwamm wurde eine Marke mit über 270 Mitarbeitenden.",
+    "art": "sponge"
+  }
+}

@@ -39,6 +39,8 @@ export interface RouterOptions<D, A, E> {
   reactions?: boolean;
   /** big things drawn with CSS that emotes must not cover (a board, a figure) – see emoteKeepOut */
   keepOut?: string;
+  /** pictures that are only a backdrop (a 3D world): emotes may cover them – see emoteScenery */
+  scenery?: string;
 }
 
 /** Loads a game stylesheet once. */
@@ -61,6 +63,7 @@ export function screenRouter<D extends View, A, E = unknown>(
     onDestroy = null,
     reactions = true,
     keepOut = '',
+    scenery = '',
   }: RouterOptions<D, A, E> = {},
 ): GameScreen<D, E> {
   let sub: (SubScreen<D, E> & View) | null = null;
@@ -91,6 +94,7 @@ export function screenRouter<D extends View, A, E = unknown>(
       return sub?.onEmote?.(pid, emote) ?? false;
     },
     emoteKeepOut: () => (keepOut ? [...root.querySelectorAll(keepOut)] : []),
+    emoteScenery: () => (scenery ? [...root.querySelectorAll(scenery)] : []),
     destroy() {
       sub?.destroy?.();
       onDestroy?.();

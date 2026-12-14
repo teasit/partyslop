@@ -1,0 +1,205 @@
+{
+  "name": "Lichtschnitzer",
+  "tagline": "Der Laser für deinen Schreibtisch. Drucken war gestern.",
+  "pitchDate": "2015-09",
+  "origin": "crowd",
+  "tier": {
+    "multiplier": 0,
+    "label": "Pleite"
+  },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „Glowforge“ (Version vom 31. Oktober 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Glowforge&oldid=1382966104"
+    },
+    "gw2023": {
+      "title": "GeekWire, 15. Dezember 2023",
+      "url": "https://www.geekwire.com/2023/glowforge-lays-off-30-employees-as-maker-of-3d-laser-engravers-gets-ready-for-whats-next/"
+    },
+    "gw2024": {
+      "title": "GeekWire, Februar 2024",
+      "url": "https://www.geekwire.com/2024/glowforge-lays-off-more-employees-after-funding-round-falls-through-at-3d-laser-engraver-maker/"
+    },
+    "gw2025": {
+      "title": "GeekWire, November 2025",
+      "url": "https://www.geekwire.com/2025/glowforge-hits-restart-after-restructuring-co-founders-acquire-key-assets-of-laser-engraver-startup/"
+    }
+  },
+  "facts": [
+    {
+      "value": "haarbreit",
+      "claim": "Der Laserstrahl ist so breit wie ein menschliches Haar",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Holz, Leder, Acryl",
+      "claim": "Typische Materialien zum Schneiden und Gravieren",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "24.09.2015",
+      "claim": "Start der Vorbestellaktion auf der eigenen Website",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "30 Tage",
+      "claim": "Dauer der Vorbestellaktion (24.09.–24.10.2015)",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$27,9 Mio.",
+      "claim": "Vorbestellungen in 30 Tagen",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$22 Mio.",
+      "claim": "Finanzierungsrunde von zwei Risikokapitalgebern zur Zeit der Kampagne",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "30",
+      "claim": "Entlassene Mitarbeitende im Dezember 2023",
+      "source": "gw2023",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Feb 2024",
+      "claim": "Weitere Entlassungen, nachdem eine Finanzierungsrunde geplatzt ist",
+      "source": "gw2024",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Nov 2025",
+      "claim": "Umstrukturierung über ein Verfahren zugunsten der Gläubiger (Alternative zur Insolvenz); die Gründer kaufen Marke, Technik, Software und Fertigungsrechte vom Verwalter, der sonst liquidiert hätte",
+      "source": "gw2025",
+      "via": "Artikeltext"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Lichtschnitzer",
+      "text": "Der Laser für deinen Schreibtisch.",
+      "kicker": "Nur 30 Tage: jetzt vorbestellen!",
+      "art": ["laser"],
+      "notes": ["Begrüßen, Namen sagen", "Frage: Wer hat schon mal etwas selbst gebaut?"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Selbermachen ist mühsam",
+      "bullets": [
+        "Sägen, Schleifen, Schnitzen dauert ewig",
+        "Feine Muster schafft man von Hand kaum",
+        "Profi-Laser sind groß und kompliziert"
+      ],
+      "art": ["saw"],
+      "notes": ["Jeder hat eine Idee, aber keine Werkstatt", "Handarbeit ist schön – und langsam"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Ein Laser-Gerät für zu Hause. Der Strahl ist so fein wie ein Haar und schneidet und graviert, was du entwirfst.",
+      "bullets": ["Holz, Leder, Acryl", "Schneiden und Gravieren", "So einfach wie Drucken"],
+      "art": ["laser"],
+      "notes": ["Ein Drucker, der in Holz druckt", "Feinheit betonen: haarbreit"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        {
+          "art": "laptop",
+          "text": "Muster am Computer entwerfen"
+        },
+        {
+          "art": "laser",
+          "text": "Material einlegen, Deckel zu, Start"
+        },
+        {
+          "art": "plank",
+          "text": "Fertig: Schild, Schmuck, Geschenk"
+        }
+      ],
+      "notes": ["Drei Schritte, langsam erklären", "Danach direkt verschenken oder verkaufen"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Wer kauft das?",
+      "bullets": [
+        "Bastler und Heimwerker",
+        "Kleine Läden, die Geschenke personalisieren",
+        "Schulen und Werkstätten",
+        "Designer für schnelle Prototypen"
+      ],
+      "notes": ["Hobby und Geschäft zugleich", "Wer einen hat, kann damit Geld verdienen"]
+    },
+    {
+      "layout": "model",
+      "title": "Unsere Vorbestellaktion",
+      "cards": [
+        {
+          "value": "30 Tage",
+          "label": "Vorbestellen über unsere Website"
+        },
+        {
+          "value": "haarbreit",
+          "label": "so fein schneidet der Strahl"
+        }
+      ],
+      "text": "Wir verkaufen direkt über unsere eigene Website – ohne Plattform dazwischen, in direktem Kontakt mit unserer Community.",
+      "notes": [
+        "Eigene Website: wir behalten den Kontakt zu den Kunden",
+        "Wer jetzt bestellt, ist zuerst dran"
+      ]
+    },
+    {
+      "layout": "timeline",
+      "title": "Nächste Schritte",
+      "items": [
+        {
+          "date": "24.09.2015",
+          "text": "Start der Vorbestellungen"
+        },
+        {
+          "date": "nach 30 Tagen",
+          "text": "Ende der Aktion"
+        },
+        {
+          "date": "Als Nächstes",
+          "text": "Produktion starten und an alle Vorbesteller liefern"
+        }
+      ],
+      "notes": ["Wofür ist das Geld?", "Fabrik und Software aufbauen"]
+    }
+  ],
+  "reveal": {
+    "basis": "Glowforge (USA)",
+    "headline": "Rekord-Vorbestellungen – zehn Jahre später ging die Firma in ein Gläubigerverfahren.",
+    "timeline": [
+      {
+        "date": "Okt 2015",
+        "text": "$27,9 Mio. Vorbestellungen in 30 Tagen, dazu $22 Mio. Risikokapital."
+      },
+      {
+        "date": "Dez 2023",
+        "text": "30 Mitarbeitende werden entlassen."
+      },
+      {
+        "date": "Feb 2024",
+        "text": "Eine Finanzierungsrunde platzt, weitere Entlassungen folgen."
+      },
+      {
+        "date": "Nov 2025",
+        "text": "Verfahren zugunsten der Gläubiger statt Insolvenz. Die Gründer kaufen Marke, Technik und Software vom Verwalter, der die Firma sonst aufgelöst hätte."
+      }
+    ],
+    "summary": "Nach der Umstrukturierung übernahmen die Gründer Marke und Technik – die alten Anteile gingen leer aus.",
+    "art": "laser"
+  }
+}

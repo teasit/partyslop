@@ -1,7 +1,7 @@
 import { locale } from '../../i18n.ts';
 import { shuffle } from '../../util.ts';
 import { RoundGame } from '../base.ts';
-import { gameError, freshFirst, setOption } from '../../content.ts';
+import { countEntries, gameError, freshFirst, setOption } from '../../content.ts';
 import { BUILTIN_DIR, loadSongSets, audioUrl, type KaraokeSong } from './library.ts';
 import { linesBetween, pickWindow, splitForDuet } from './ultrastar.ts';
 import { TOLERANCE, bestOffset, cleanFrames, duetRounds, rateLine, scoreTrack } from './scoring.ts';
@@ -592,6 +592,7 @@ const karaoke: GameDef<KaraokeSettings, KaraokeTypes> = {
     about: 'Karaoke: Spieler singen ins Handy-Mikrofon, die Treffsicherheit wird bewertet.',
   },
   contentDirs: (config) => [BUILTIN_DIR, config.karaokeDir],
+  countContent: (lang) => countEntries(loadSongSets(null, lang), 'songs'),
   /** BETA: only in :beta images (or with BETA_GAMES=1), marked with a badge */
   beta: true,
   icon: '🎤',

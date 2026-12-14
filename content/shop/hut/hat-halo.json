@@ -1,8 +1,9 @@
 {
+  "version": 2,
   "name": {
     "de": "Heiligenschein",
     "en": "Halo"
   },
   "order": 310,
-  "sink": -4
+  "offset": [0, -4]
 }

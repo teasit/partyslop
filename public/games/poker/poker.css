@@ -53,7 +53,7 @@
   display: flex;
   align-items: center;
   gap: 1vw;
-  padding-right: 22vw;
+  padding-right: var(--topbar-room);
 }
 .pk-header .chip {
   font-size: 1.3rem;

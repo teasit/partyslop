@@ -124,16 +124,7 @@
     "down": "⬇ Du steigst ab in Arena B.",
     "finalist": "🏆 Du bist im großen Finale!",
     "notFinalist": "Nicht im Finale – schau zu und feuer an!",
-    "end": "Das war's – schau auf den Fernseher!",
-    "settings": "Einstellungen",
-    "size": "Größe",
-    "size_s": "S",
-    "size_m": "M",
-    "size_l": "L",
-    "hand": "Joystick",
-    "righty": "Links (Rechtshänder)",
-    "lefty": "Rechts (Linkshänder)",
-    "close": "Fertig"
+    "end": "Das war's – schau auf den Fernseher!"
   },
   "stats": {
     "played": "Bombenstimmung gespielt",

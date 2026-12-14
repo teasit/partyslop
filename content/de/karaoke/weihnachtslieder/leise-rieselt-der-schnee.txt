@@ -1,0 +1,95 @@
+#TITLE:Leise rieselt der Schnee
+#ARTIST:Eduard Ebel
+#LANGUAGE:Deutsch
+#BPM:92
+#GAP:2000
+: 0 3 11 Lei
+: 4 2 11 se
+: 6 2 9  rie
+: 8 2 11 selt
+: 10 2 9  der
+* 12 9 7  Schnee,
+- 21
+: 24 3 7 still
+: 28 2 4  und
+: 30 2 7  starr
+: 32 2 6  liegt
+: 34 2 4  der
+* 36 9 2  See,
+- 45
+: 48 2 9 weih
+: 50 2 8 nacht
+: 52 2 9 lich
+: 54 2 12  glän
+: 56 2 11 zet
+: 58 2 9  der
+* 60 9 7  Wald:
+- 69
+: 72 2 9 Freu
+: 75 1 4 e
+: 76 2 4  dich,
+: 78 2 6  Christ
+: 80 2 4 kind
+: 82 2 6  kommt
+* 84 9 7  bald!
+- 93
+: 108 3 11 In
+: 112 2 11  den
+: 114 2 9  Her
+: 116 2 11 zen
+: 118 2 9  ist’s
+* 120 9 7  warm,
+- 129
+: 132 3 7 still
+: 136 2 4  schweigt
+: 138 2 7  Kum
+: 140 2 6 mer
+: 142 2 4  und
+* 144 9 2  Harm,
+- 153
+: 156 2 9 Sor
+: 158 2 8 ge
+: 160 2 9  des
+: 162 2 12  Le
+: 164 2 11 bens
+: 166 2 9  ver
+* 168 9 7 hallt:
+- 177
+: 180 2 9 Freu
+: 183 1 4 e
+: 184 2 4  dich,
+: 186 2 6  Christ
+: 188 2 4 kind
+: 190 2 6  kommt
+: 192 9 7  bald!
+- 201
+: 216 3 11 Bald
+: 220 2 11  ist
+: 222 2 9  hei
+: 224 2 11 li
+: 226 2 9 ge
+: 228 9 7  Nacht,
+- 237
+: 240 3 7 Chor
+: 244 2 4  der
+: 246 2 7  En
+: 248 2 6 gel
+: 250 2 4  er
+: 252 9 2 wacht,
+- 261
+: 264 2 9 horch
+: 266 2 8  nur,
+: 268 2 9  wie
+: 270 2 12  lieb
+: 272 2 11 lich
+: 274 2 9  es
+: 276 9 7  schallt:
+- 285
+: 288 2 9 Freu
+: 291 1 4 e
+: 292 2 4  dich,
+: 294 2 6  Christ
+: 296 2 4 kind
+: 298 2 6  kommt
+* 300 9 7  bald!
+E

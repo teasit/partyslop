@@ -1,0 +1,155 @@
+#TITLE:Wenn alle Brünnlein fließen
+#ARTIST:Volkslied
+#LANGUAGE:Deutsch
+#BPM:112
+#GAP:2000
+: 0 3 2 Wenn
+: 4 3 7  al
+: 8 3 7 le
+: 12 3 9  Brünn
+: 16 3 9 lein
+: 20 5 11  flie
+: 26 2 9 ~
+: 28 3 7 ßen,
+: 32 3 11  so
+: 36 3 12  muss
+: 40 3 11  man
+: 44 3 9  trin
+: 48 3 7 ~
+* 52 7 9 ken;
+- 59
+: 64 3 2 wenn
+: 68 3 7  ich
+: 72 3 7  mein
+: 76 3 9  Schatz
+: 80 3 9  nicht
+: 84 5 11  ru
+: 90 2 9 fen
+: 92 3 7  darf,
+: 96 3 11  tu
+: 100 3 12  ich
+: 104 3 11  ihm
+: 108 3 9  win
+: 112 3 7 ~
+* 116 7 9 ken.
+- 123
+: 128 3 14 Wenn
+: 132 5 2  ich
+: 138 2 4  mein
+: 140 3 2  Schatz
+: 144 3 6  nicht
+: 148 5 7  ru
+: 154 2 9 fen
+: 156 7 7  darf,
+: 164 7 9  ju,
+: 172 7 14  ja,
+: 180 5 14  ru
+: 186 2 16 fen
+: 188 3 14  darf,
+: 192 3 12  tu
+: 196 3 11  ich
+: 200 3 7  ihm
+: 204 3 11  win
+: 208 3 9 ~
+* 212 7 7 ken.
+- 219
+: 228 3 2 Ja,
+: 232 3 7  win
+: 236 3 7 ken
+: 240 3 9  mit
+: 244 3 9  den
+: 248 5 11  Äu
+: 254 2 9 ge
+: 256 3 7 lein
+: 260 3 11  und
+: 264 3 12  tre
+: 268 3 11 ten
+: 272 3 9  auf
+: 276 3 7  den
+* 280 7 9  Fuß;
+- 287
+: 292 3 2 ’s ist
+: 296 3 7  ei
+: 300 3 7 ne
+: 304 3 9  in
+: 308 3 9  der
+: 312 5 11  Stu
+: 318 2 9 be
+: 320 3 7  drin,
+: 324 3 11  die
+: 328 3 12  mei
+: 332 3 11 ne
+: 336 3 9  wer
+: 340 3 7 den
+* 344 7 9  muss.
+- 351
+: 356 3 14 ’s ist
+: 360 5 2  ei
+: 366 2 4 ne
+: 368 3 2  in
+: 372 3 6  der
+: 376 5 7  Stu
+: 382 2 9 be
+: 384 7 7  drin,
+: 392 7 9  ju,
+: 400 7 14  ja,
+: 408 5 14  Stu
+: 414 2 16 be
+: 416 3 14  drin,
+: 420 3 12  die
+: 424 3 11  mei
+: 428 3 7 ne
+: 432 3 11  wer
+: 436 3 9 den
+* 440 7 7  muss.
+- 447
+: 456 3 2 Sie
+: 460 3 7  hat
+: 464 3 7  zwei
+: 468 3 9  ro
+: 472 3 9 te
+: 476 5 11  Wän
+: 482 2 9 ge
+: 484 3 7 lein,
+: 488 3 11  sind
+: 492 3 12  rö
+: 496 3 11 ter
+: 500 3 9  als
+: 504 3 7  der
+* 508 7 9  Wein.
+- 515
+: 520 3 2 Ein
+: 524 3 7  sol
+: 528 3 7 ches
+: 532 3 9  Mäd
+: 536 3 9 chen
+: 540 5 11  findst
+: 546 2 9  du
+: 548 3 7  nicht
+: 552 3 11  wohl
+: 556 3 12  un
+: 560 3 11 term
+: 564 3 9  Son
+: 568 3 7 nen
+* 572 7 9 schein.
+- 579
+: 584 3 14 Ein
+: 588 5 2  sol
+: 594 2 4 ches
+: 596 3 2  Mäd
+: 600 3 6 chen
+: 604 5 7  findst
+: 610 2 9  du
+: 612 7 7  nicht,
+: 620 7 9  ju,
+: 628 7 14  ja,
+: 636 5 14  findst
+: 642 2 16  du
+: 644 3 14  nicht,
+: 648 3 12  wohl
+: 652 3 11  un
+: 656 3 7 term
+: 660 3 11  Son
+: 664 3 9 nen
+* 668 7 7 schein.
+E

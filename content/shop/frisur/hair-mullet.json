@@ -1,9 +1,10 @@
 {
+  "version": 2,
   "name": {
     "de": "Vokuhila",
     "en": "Mullet"
   },
   "order": 300,
-  "sink": 50,
-  "bevel": true
+  "bevel": true,
+  "offset": [0, 50]
 }

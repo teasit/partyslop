@@ -1,0 +1,72 @@
+name: Dependabot auto-merge
+
+# Patch and minor updates from Dependabot merge on their own once the required checks pass (Tests
+# passed, PR title, PR image, Core review – which passes Dependabot updates by itself). Major
+# updates, and minor ones below 1.0 (0.1 → 0.2), wait for a maintainer to merge them by hand: they
+# get the label "major update". scripts/pr-policy.ts decides, see docs/development.md → Dependabot.
+#
+# pull_request_target: runs from main with a token that writes, and reads the PR only through the
+# API (dependabot/fetch-metadata) – none of the PR's code runs. Auto-merge is enabled with a token
+# of the release app: a merge by GITHUB_TOKEN would not start the workflows on main (tests, :beta).
+
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize]
+
+permissions: {}
+
+jobs:
+  merge:
+    if: github.event.pull_request.user.login == 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      # main – the policy, never the PR's code
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+          sparse-checkout: scripts
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+
+      - id: meta
+        uses: dependabot/fetch-metadata@v3
+        with:
+          github-token: ${{ github.token }}
+
+      - name: Release app token
+        id: app
+        if: vars.RELEASE_APP_CLIENT_ID != ''
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
+      - name: Auto-merge, or leave it to a maintainer
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token || github.token }}
+          GH_REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          DEPS: ${{ steps.meta.outputs.updated-dependencies-json }}
+        run: |
+          set -euo pipefail
+          jq -r '.[] | "\(.dependencyName) \(.prevVersion) → \(.newVersion) (\(.updateType))"' <<<"$DEPS"
+          decision=$(node scripts/pr-policy.ts dependabot-merge <<<"$DEPS")
+          if [ "$decision" = merge ]; then
+            gh pr merge "$PR" --auto --squash
+            echo "auto-merge on: merges once the checks pass"
+          else
+            gh label create 'major update' --color d93f0b \
+              --description 'A maintainer reviews and merges this update by hand' 2>/dev/null || true
+            if ! gh pr view "$PR" --json labels --jq '.labels[].name' | grep -qx 'major update'; then
+              gh pr edit "$PR" --add-label 'major update'
+              gh pr comment "$PR" --body "A major update (or a minor one below 1.0): no auto-merge. A maintainer checks the changelog and merges it by hand."
+            fi
+            echo "left to a maintainer"
+          fi

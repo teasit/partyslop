@@ -3,9 +3,28 @@
   "_language": "English",
   "app": {
     "name": "PARTYSLOP",
-    "tagline": "Minigames for the TV"
+    "tagline": "Friendslop for Parties"
   },
   "common": {
+    "pad": {
+      "settings": "Settings",
+      "size": "Size",
+      "hand": "Stick",
+      "righty": "Left (right-handed)",
+      "lefty": "Right (left-handed)",
+      "invertX": "Left / right",
+      "invertY": "Forward / backward",
+      "normal": "Normal",
+      "inverted": "Inverted",
+      "done": "Done",
+      "look": "Swipe here to look around",
+      "start": "Start",
+      "startHint": "Hold your phone the way you want to play – tapping Start makes that straight ahead.",
+      "recal": "Looking far up or down for a while – tap ⟲ to level the camera again.",
+      "aim": "Camera up / down",
+      "aimTilt": "Tilt the phone",
+      "aimTouch": "Drag on the shutter"
+    },
     "landscape": {
       "title": "Turn your phone sideways!",
       "text": "This game only works in landscape – then your phone looks just like the TV. If screen rotation is locked, unlock it for now.",
@@ -80,8 +99,6 @@
     "custom": "custom",
     "questions": "{n} questions",
     "fileErrors": "{n} broken lines",
-    "muteSfx": "Sound effects on/off",
-    "sfxOff": "Sound effects are off – click to turn on",
     "teamCount": "{n} teams",
     "modeFfa": "Free for all",
     "modeTeams": "In teams",
@@ -211,6 +228,8 @@
       "queue": "{running} loading, {queued} waiting",
       "preload": "Load missing",
       "preloadHint": "Download all songs of all lists in the background (in stream mode: look up the videos).",
+      "stop": "Stop",
+      "stopHint": "Abort the running downloads and empty the queue. The songs stay missing until \"Load missing\" or the next Song Quiz.",
       "retryFailed": "Retry {n} failed",
       "update": "Update yt-dlp",
       "updating": "Updating …",
@@ -319,14 +338,10 @@
       "rescan": "Rescan folder",
       "rescanHint": "Pick up new pictures in the emotes folder and drop deleted ones (no restart needed)",
       "rescanned": "Emotes folder rescanned",
-      "emoji": "Emoji",
-      "picture": "Picture",
-      "edited": "edited",
       "hidden": "hidden",
       "broken": "Picture can't be read",
       "edit": "Edit",
-      "left": "Move forward",
-      "right": "Move back",
+      "drag": "Drag to reorder",
       "editTitle": "Emote: {name}",
       "stickerTitle": "Design emote",
       "openEditor": "Edit picture",
@@ -337,7 +352,7 @@
       "emotion": "Feeling",
       "emotionAuto": "Automatic ({emotion})",
       "noEmotion": "No feeling",
-      "pending": "Still being prepared – reload in a moment",
+      "pending": "Still being prepared – appears by itself in a moment",
       "hide": "Hide (not in the emote bar)",
       "file": "File in the emotes folder: {file}",
       "save": "Save",
@@ -381,11 +396,13 @@
       "save": "Save",
       "saved": "Saved",
       "animated": "animated",
-      "hint": "For every item without a price of its own (price in its JSON file). Achievement rewards are always free. Own items: see docs/shares/shop-items.md."
+      "hint": "For every item without a price of its own (price in its JSON file). Achievement rewards are always free. Own items: see docs/shares/shop-items.md.",
+      "fallback": "made from front",
+      "viewHint": "Without an own side / top picture the avatar makes one from the front picture."
     }
   },
   "game": {
-    "abort": "Quit game",
+    "abort": "Quit",
     "skip": "Skip ▶",
     "pause": "⏸ Pause",
     "resume": "▶ Resume",
@@ -513,6 +530,18 @@
     "audience": "You're in the audience. Sit back and relax!",
     "emotions": "Faces for feelings",
     "emotionsHint": "Optional: your own selfie or picture for each feeling. Without one your normal face is used – and without a selfie a pixel face.",
+    "view": {
+      "title": "From the side & from behind",
+      "hint": "Optional: in games that show you from the side or from behind, your avatar uses these pictures. Without them it shows a pixel head.",
+      "side": "Side",
+      "sideHint": "Turn your head so your nose points to the right (→). The other way round? Tap ⇋.",
+      "back": "Back",
+      "backHint": "The back of your head – best taken by someone else.",
+      "mirror": "Mirror",
+      "front": "Front",
+      "top": "Top",
+      "walk": "Walk"
+    },
     "moreAfterCreate": "Faces for feelings, hats, capes & titles are in your profile once it's created.",
     "backToGame": "Back to the game",
     "lobbyClosed": "The lobby has been closed.",
@@ -573,18 +602,34 @@
       "restore": "Restore",
       "draw": "Draw",
       "text": "Text",
-      "emoji": "Sticker"
+      "emoji": "Sticker",
+      "key": "Greenscreen"
     },
     "hints": {
-      "move": "Drag the picture, zoom with the mouse wheel or two fingers (Shift + wheel: rotate). Tap stickers and texts to edit them.",
+      "move": "Drag the picture (in every tool: middle mouse button), zoom with the mouse wheel or two fingers (Shift + wheel: rotate). Tap stickers and texts to edit them.",
       "oval": "Move and size the oval – everything outside is cut away.",
       "lasso": "Draw around the subject – everything outside is cut away.",
       "erase": "Paint over what should go.",
       "restore": "Paint over what should come back.",
       "draw": "Draw freely.",
       "text": "Type a text, then move it in the picture.",
-      "emoji": "Tap a sticker, then move and size it in the picture."
-    }
+      "emoji": "Tap a sticker, then move and size it in the picture.",
+      "key": "Removes a background colour (green or blue screen) from every frame – GIFs too. Tap the picture to pick the colour."
+    },
+    "keyOn": "Remove background",
+    "keyOff": "Greenscreen off",
+    "keyAuto": "Detect colour",
+    "keyColor": "Colour",
+    "keyTolerance": "Tolerance",
+    "keySoftness": "Soft edge",
+    "keySpill": "Remove colour fringe",
+    "keyGreen": "Green",
+    "keyBlue": "Blue",
+    "cutTitle": "Trim GIF",
+    "cutStart": "Start",
+    "cutEnd": "End",
+    "cutInfo": "{from}s – {to}s ({length}s)",
+    "cutAll": "Whole GIF"
   },
   "errors": {
     "notEnoughPlayers": "At least {n} players needed!",
@@ -756,7 +801,8 @@
     "join": "JOIN",
     "backTo": "You're still in lobby {code}.",
     "host": "HOST",
-    "demo": "DEMO"
+    "demo": "DEMO",
+    "github": "GITHUB"
   },
   "host": {
     "title": "Host a lobby",
@@ -907,8 +953,6 @@
     "hint": "Shows the TV picture on this device – for watching along without a Discord stream. Playing still works with your phone."
   },
   "music": {
-    "title": "Music",
-    "titleOff": "Music is off",
     "nowPlaying": "Now playing",
     "nothing": "No music playing",
     "volume": "Music volume",
@@ -949,8 +993,46 @@
       "fogMachine": "Fog Machine",
       "blackout": "Blackout",
       "afterHours": "After Hours",
-      "crosshair": "Crosshair"
+      "crosshair": "Crosshair",
+      "fjordMist": "Fjord Mist",
+      "hornCall": "Horn Call",
+      "longhouse": "Longhouse Embers",
+      "northernLights": "Northern Lights",
+      "stormCoast": "Storm Coast",
+      "runestone": "Runestone",
+      "seaward": "Seaward",
+      "frozenLake": "Frozen Lake",
+      "harvestDance": "Harvest Dance",
+      "homecoming": "Homecoming",
+      "lateLamp": "Late Lamp",
+      "blueHour": "Blue Hour",
+      "cafeBossa": "Café Bossa",
+      "rainyWaltz": "Rainy Window Waltz",
+      "sleepyDetective": "Sleepy Detective",
+      "rainyNotebook": "Rainy Notebook",
+      "teaSteam": "Tea Steam",
+      "nightBus": "Night Bus",
+      "sundayCrossword": "Sunday Crossword",
+      "dustMotes": "Dust Motes",
+      "riddleLane": "Riddle Lane",
+      "clockmaker": "The Clockmaker",
+      "lanternStreet": "Lantern Street",
+      "hiddenPassage": "Hidden Passage",
+      "puzzleParlour": "Puzzle Parlour"
     }
+  },
+  "sound": {
+    "title": "Sound",
+    "titleOff": "Sound is off",
+    "music": "Music",
+    "sfx": "Sound effects",
+    "musicVolume": "Music volume",
+    "sfxVolume": "Sound effect volume",
+    "musicMute": "Mute music",
+    "musicUnmute": "Unmute music",
+    "sfxMute": "Mute sound effects",
+    "sfxUnmute": "Unmute sound effects",
+    "phoneNote": "Plays the TV's music and sounds on this phone – handy when the TV isn't in the same room."
   },
   "bots": {
     "FAMOUS": [

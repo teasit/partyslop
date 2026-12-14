@@ -1,9 +1,10 @@
 {
+  "version": 2,
   "name": {
     "de": "Goldene Stachelfrisur",
     "en": "Golden spikes"
   },
   "order": 180,
-  "sink": 24,
-  "bevel": true
+  "bevel": true,
+  "offset": [0, 24]
 }

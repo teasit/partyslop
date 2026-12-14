@@ -1,0 +1,161 @@
+#TITLE:Kling, Glöckchen, klingelingeling
+#ARTIST:Karl Enslin
+#LANGUAGE:Deutsch
+#BPM:88
+#GAP:2000
+: 0 3 12 Kling,
+: 4 2 9  Glöck
+: 6 2 10 chen,
+: 8 1 12  klin
+: 9 1 14 ge
+: 10 1 12 lin
+: 11 1 14 ge
+: 12 3 12 ling,
+: 16 3 10  kling,
+: 20 2 7  Glöck
+: 22 2 12 chen,
+* 24 7 9  kling!
+- 31
+: 32 2 7 Lasst
+: 34 2 7  mich
+: 36 2 9  ein,
+: 38 2 5  ihr
+: 40 3 9  Kin
+: 44 3 7 der,
+: 48 2 10  ist
+: 50 2 10  so
+: 52 2 12  kalt
+: 54 2 7  der
+: 56 3 10  Win
+* 60 3 9 ter,
+- 63
+: 64 2 7 öff
+: 66 2 7 net
+: 68 2 9  mir
+: 70 2 11  die
+: 72 3 12  Tü
+: 76 3 7 ren,
+: 80 2 9  lasst
+: 82 2 14  mich
+: 84 2 12  nicht
+: 86 2 11  er
+: 88 3 14 frie
+* 92 3 12 ren!
+- 95
+: 96 3 12 Kling,
+: 100 2 9  Glöck
+: 102 2 10 chen,
+: 104 1 12  klin
+: 105 1 14 ge
+: 106 1 12 lin
+: 107 1 14 ge
+: 108 3 12 ling,
+: 112 3 10  kling,
+: 116 2 7  Glöck
+: 118 2 12 chen,
+* 120 7 9  kling!
+- 127
+: 132 3 12 Kling,
+: 136 2 9  Glöck
+: 138 2 10 chen,
+: 140 1 12  klin
+: 141 1 14 ge
+: 142 1 12 lin
+: 143 1 14 ge
+: 144 3 12 ling,
+: 148 3 10  kling,
+: 152 2 7  Glöck
+: 154 2 12 chen,
+* 156 7 9  kling!
+- 163
+: 164 2 7 Mäd
+: 166 2 7 chen,
+: 168 2 9  hört,
+: 170 2 5  und
+: 172 3 9  Büb
+: 176 3 7 chen,
+: 180 2 10  macht
+: 182 2 10  mir
+: 184 2 12  auf
+: 186 2 7  das
+: 188 3 10  Stüb
+* 192 3 9 chen!
+- 195
+: 196 2 7 Bring
+: 198 2 7  euch
+: 200 2 9  mil
+: 202 2 11 de
+: 204 3 12  Ga
+: 208 3 7 ben,
+: 212 2 9  sollt
+: 214 2 14  euch
+: 216 2 12  dran
+: 218 2 11  er
+: 220 3 14 la
+* 224 3 12 ben.
+- 227
+: 228 3 12 Kling,
+: 232 2 9  Glöck
+: 234 2 10 chen,
+: 236 1 12  klin
+: 237 1 14 ge
+: 238 1 12 lin
+: 239 1 14 ge
+: 240 3 12 ling,
+: 244 3 10  kling,
+: 248 2 7  Glöck
+: 250 2 12 chen,
+* 252 7 9  kling!
+- 259
+: 264 3 12 Kling,
+: 268 2 9  Glöck
+: 270 2 10 chen,
+: 272 1 12  klin
+: 273 1 14 ge
+: 274 1 12 lin
+: 275 1 14 ge
+: 276 3 12 ling,
+: 280 3 10  kling,
+: 284 2 7  Glöck
+: 286 2 12 chen,
+* 288 7 9  kling!
+- 295
+: 296 2 7 Hell
+: 298 2 7  er
+: 300 2 9 glühn
+: 302 2 5  die
+: 304 3 9  Ker
+: 308 3 7 zen,
+: 312 2 10  öff
+: 314 2 10 net
+: 316 2 12  mir
+: 318 2 7  die
+: 320 3 10  Her
+* 324 3 9 zen!
+- 327
+: 328 2 7 Will
+: 330 2 7  drin
+: 332 2 9  woh
+: 334 2 11 nen
+: 336 3 12  fröh
+: 340 3 7 lich,
+: 344 2 9  from
+: 346 2 14 mes
+: 348 2 12  Kind,
+: 350 2 11  wie
+: 352 3 14  se
+* 356 3 12 lig.
+- 359
+: 360 3 12 Kling,
+: 364 2 9  Glöck
+: 366 2 10 chen,
+: 368 1 12  klin
+: 369 1 14 ge
+: 370 1 12 lin
+: 371 1 14 ge
+: 372 3 12 ling,
+: 376 3 10  kling,
+: 380 2 7  Glöck
+: 382 2 12 chen,
+* 384 7 9  kling!
+E

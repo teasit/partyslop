@@ -39,6 +39,42 @@ Don't add the game to shared lists: the README's games table and the "N games" i
 `docs/partyslop.svg` only count released games, and `STABLE` in `test/channels.test.ts` only
 changes when a game leaves beta – those edits belong in that later change.
 
+### Kit at a glance
+
+Before you build something for a game, look here. If it's close but not quite right, add an option
+to the kit part instead of writing your own; if a second game needs something one game has, move
+it into the kit ([AGENTS.md](../../AGENTS.md), house rules 2 and 3) and add its row here.
+
+| You need …                                                   | Use                                                                                                                                                                                                                                                                       |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| rounds, deadlines, scores, "go on when everybody is done"    | `RoundGame` (`server/games/base.ts`) – `after`, `waitFor`, standings                                                                                                                                                                                                      |
+| fair reaction times and deadlines for remote players         | `ctx.elapsed`, `ctx.actedAt`, `ctx.grace`, `ctx.latency` (`server/kit/timing.ts`)                                                                                                                                                                                         |
+| a realtime simulation                                        | `RealtimeLoop` (`server/kit/loop.ts`); lag compensation: `History` (`server/kit/history.ts`)                                                                                                                                                                              |
+| smooth realtime pictures on the TV                           | `TickQueue` (`/js/common/ticks.js`)                                                                                                                                                                                                                                       |
+| screens per view, game events, emotes in the game            | `screenRouter` (`/js/common/ui.js`), `screen`, `useGameEvent`, `useEmote`, `useOnce` (`/js/ui/screen.js`)                                                                                                                                                                 |
+| intro, rules, countdown bar, standings, teams, waiting faces | `HostIntro` (`aside`: a preview next to the rules), `PlayerIntro`, `Rules`, `TimerBar`, `Standings`, `TeamsBar`, `DoneFaces` (`/js/ui/components.js`)                                                                                                                     |
+| countdowns that don't re-render, clock text                  | `useTimeLeft`, `useEverySecond` (`/js/ui/time.js`), `fmtClock` (`/shared/clock.js`)                                                                                                                                                                                       |
+| typed answers, numbers, confirm buttons on the phone         | `TextEntry`, `NumberPad`, `ConfirmButton` (`/js/ui/components.js`); cleaning and matching on the server: `server/text.ts`                                                                                                                                                 |
+| a player's face, avatar, mood                                | `Face`, `Avatar`, `Bust` (`/js/ui/components.js`), `MoodBust` (`/js/common/bust.js`)                                                                                                                                                                                      |
+| playing cards                                                | `PlayingCard`, `Hand`, `Pile`, `Suit` (`/js/ui/cards.js`); decks and hands on the server: `server/cards.ts`                                                                                                                                                               |
+| drawing                                                      | `DrawBoard`, `drawPad` (`/js/common/draw.js`), operations and checks: `shared/draw-core.ts`                                                                                                                                                                               |
+| the phone as a game pad                                      | `usePadSession`, `useController`, `EmoteStrip` (`/js/ui/pad.js`), `<pp-joystick>` … (`/js/common/controller/`), `cleanPad` on the server                                                                                                                                  |
+| pad settings, toasts, a start screen                         | `usePadPrefs` + `PadSettings` / `PadGear` (size, hand, inverted axes, aim by tilt or touch), `PadToast`, `PadKeys`, `PadStart` + `Controller.lock` (`/js/ui/pad.js`); CSS `.pp-pad*` themed with `--pp-accent`                                                            |
+| looking around, aiming by touch, tilt                        | `<pp-look>` / `lookZone`, `<pp-button>` `drag`, `Controller.addLook` / `setInvert` / `setTiltInput` / `set`, `<pp-tilt>` (filtered, `calibrate`, `warn`) (`/js/common/controller/`)                                                                                       |
+| smoothing a noisy sensor or stick                            | `OneEuro`, `stickAxis` (`shared/controller.ts`)                                                                                                                                                                                                                           |
+| screen shake (2D and 3D)                                     | `Shake` (`/js/common/shake.js`); 3D: `shakeCamera` (`/js/common/3d/fx.js`)                                                                                                                                                                                                |
+| landscape-only phone screens                                 | `landscapeOnly` (`/js/common/landscape.js`), `<PlayerIntro landscape>`                                                                                                                                                                                                    |
+| motion sensors, microphone                                   | `needs: ['motion']` + `/js/common/motion.js`; `mic` (`/js/common/mic.js`), pitch: `shared/pitch.ts`                                                                                                                                                                       |
+| "your turn" and "hurry" buzzes                               | `/js/common/attention.js`                                                                                                                                                                                                                                                 |
+| music and sounds                                             | `api.audio` (`playMusic`, `setIntensity`, `ding`, `fanfare` …), on phones with sound on too (`SFX_NAMES`); calm thinking music: `/js/common/music-puzzle.js`                                                                                                              |
+| one sound button: music and effect sliders                   | `soundButton(audio, { track, skip, note })` (`/js/common/sound-panel.js`) – the TV's top bar and the phone's header                                                                                                                                                       |
+| wake a stopped AudioContext (iOS "interrupted" too)          | `/js/common/audio-wake.js` (`wakeAudio(ctx)`, from a tap)                                                                                                                                                                                                                 |
+| many moving sprites, particles (2D)                          | PixiJS from `/vendor/pixi.mjs` ([Using a rendering engine](#using-a-rendering-engine-eg-pixijs))                                                                                                                                                                          |
+| a 3D scene                                                   | the 3D kit `/js/common/3d/index.js` (PixiJS 3D: `Stage3D`, `Geo`, `Props`, `Billboard`, `ChaseCam` …), see its [README](../../client/js/common/3d/README.md)                                                                                                              |
+| 3D trees, explosions, knock-outs, split screen               | 3D kit: `trees` (`fir`, `leafy`, `poplar`, `birch`), `Effects` (`explode`, `puff`, `stars`), `knockout()` for a `Billboard`, `MultiView` + `fitGrid`                                                                                                                      |
+| questions, words, songs, pictures, maps                      | `server/content.ts` (`content/<lang>/`), `ctx.music`, `WikiImageCache` (`server/wikiimg.ts`), `server/geo.ts`; a game that needs content sets `contentDirs` (lobby: "not translated yet") and `countContent(lang)` (with `countEntries`, for the README's language table) |
+| a bot player                                                 | `bot(kit)` in `server/games/<id>/bot.ts` (`BotKit` in `server/types.ts`)                                                                                                                                                                                                  |
+
 ## The contract
 
 Everything the server sends to the screens and back is described once, in
@@ -51,8 +87,7 @@ export type DrawingHostView =
   | { screen: 'vote'; key: string; drawings: { pid: string; likes: number }[] };
 
 export type DrawingPlayerView =
-  | { screen: 'intro'; key: string }
-  | { screen: 'vote'; key: string; voted: boolean };
+  { screen: 'intro'; key: string } | { screen: 'vote'; key: string; voted: boolean };
 
 export type DrawingTypes = {
   host: DrawingHostView; // ctx.host(…)
@@ -102,7 +137,9 @@ const drawing: GameDef<DrawingSettings, DrawingTypes> = {
   stats: ['likes'], // keys of profile.stats.games.<id> shown in the profile (i18n: stats.<key>)
 
   // Settings shown in the lobby. Types: number {min,max,step,default,unit}, multi {options,default},
-  // select {options,default}, bool {default}, info {text,warn} (display only).
+  // select {options,default,iconOnly}, bool {default}, info {text,warn} (display only).
+  // An option's `icon` is an emoji (pixel icon if shared/ui-icons.ts has one – flags too: 🇩🇪 via
+  // flagEmoji('de')); `iconOnly: true` shows only the icons, the label becomes the tooltip.
   async settingsSchema({ config }) {
     return [{ key: 'rounds', type: 'number', min: 1, max: 10, step: 1, default: 3 }];
   },
@@ -257,8 +294,40 @@ Useful parts of `api` (`client/js/common/api.ts`): `send(msg)` (phone → `onPla
 (phone: watching instead of playing). `avatarEl(p, { hd: 4, head: 'mystery' })` draws a
 higher-res head (for real faces) or a question-mark head (see `client/games/whoami`).
 
+**Moods in turn-based games**: `<Bust p={p} mood={…} />` (components) or `new MoodBust(p)`
+(`/js/common/bust.js`) draws a player's avatar from the waist up, showing how they feel: `turn`
+(thinking, a question mark above the head), `waiting`, `scored`, `lost` (sad), `timeout`
+(angry) or any avatar pose. `mood` is the resting mood; `flash` plays one for a moment whenever
+`flashKey` changes (imperative: `bust.flash('timeout')`), then the resting mood comes back. The
+game decides where the bust goes (e.g. above the row of the player whose turn it is); it keeps
+emote reactions and look changes. All moods side by side: the avatar lab
+(`/preview.html?lab`).
+
+Games that paint their own canvas (a game loop) use `new BustSprite(p)` from the same module:
+the same `set` / `flash` moods, `face('front' | 'left' | 'right' | 'back')` to turn it (left /
+right: the profile of the side view), and `draw(ctx, x, y)` every frame with the bottom centre
+of the cut at (x, y). The cut is the waist (`BUST_H`) or any `cut` height; draw something over
+it to seat the player in it (a tank's hull, see `client/games/tanks/scene.ts`). One art
+pixel is one canvas pixel, so draw it on a canvas big enough for that (tanks paints its field
+three times as big). Emote reactions and look changes reach it, too; `destroy()` it when it
+leaves the screen.
+
+**A sky for 2D scenes**: `new Sky2D({ w, h, colors, body: 'sun' | 'moon', stars, clouds })`
+(`/js/common/sky.js`) paints an animated pixel sky – banded gradient, sun or moon, twinkling
+stars, clouds in two layers drifting with `sky.wind`, birds now and then – with `draw(ctx, dt)`
+first thing every frame (see tanks). Options passed as `undefined` keep their defaults.
+
+**Zoom on the phone**: `new ZoomView(canvas)` (`/js/common/zoom.js`) wraps a picture so it can be
+pinched, wheeled and dragged, with + − ⟲ buttons; append `zoom.wrap`, and `zoom.dragged` tells a
+tap from a pan (Besiedeln's island, the Panzerschlacht map).
+
 Styling: the shared pixel CSS (`.panel`, `.btn`, `.chip`, `.card`, pixel fonts) is always loaded.
-Game CSS lives in `public/games/<id>/` and is loaded with `useCss(…)`.
+Game CSS lives in `public/games/<id>/` and is loaded with `useCss(…)` – and stays in the page
+once loaded, so every class and `@keyframes` name gets the game's own prefix (`.xy-board`);
+`test/game-css.test.ts` fails when two games define the same one. The TV's top bar (Pause /
+Weiter / Beenden / sound) is fixed in the top right corner, over the screen: a header row in its
+reach keeps clear with `padding-right: var(--topbar-room)` (the measured width, which changes with
+Pause and the language; `--topbar-h` is its bottom edge).
 
 ### Emotes on the TV
 
@@ -298,14 +367,17 @@ Cover the states that stress the layout: min/max players, long texts, everybody 
 ### Using a rendering engine (e.g. PixiJS)
 
 The core deliberately uses plain DOM + small canvases: most party-game screens are text and UI.
-For action-heavy games (many moving sprites, particles, physics), a game module can bring its
-own engine: add it as a dependency, serve it as a static file and `import` it only inside that
-game's `host.ts`. The rest of the app stays dependency-free.
+For action-heavy games (many moving sprites, particles, physics) the engine is **PixiJS**, and
+for 3D its `@pixi/3d` through the [3D kit](../../client/js/common/3d/README.md). Use those; don't
+add another engine (house rule 1 in [AGENTS.md](../../AGENTS.md)). Import them only inside the
+game's own scene files, so the rest of the app stays free of them.
 
-Bowling does this with PixiJS: `pixi.js` is a dependency, `server/app.ts` serves its ESM bundle at
-`/vendor/pixi.mjs` (the `VENDOR` map – only listed files, nothing else from `node_modules`), and
-`client/tsconfig.json` maps that URL to the package's types. `client/games/bowling/scene.ts` renders
-at 480×270 and scales up pixelated (`image-rendering: pixelated`), which keeps the pixel look.
+`pixi.js` and `@pixi/3d` are dependencies; `copyVendor()` in `scripts/build-web.ts` copies their
+browser builds (only those files, nothing else from `node_modules`) into the bundle, the import
+map serves them at `/vendor/pixi.mjs` and `/vendor/pixi3d/…`, and `client/tsconfig.json` maps
+those URLs to the packages' types. Bowling, Bombenstimmung and Hordenalarm use PixiJS in 2D;
+`client/games/bowling/scene.ts` renders at 480×270 and scales up pixelated
+(`image-rendering: pixelated`), which keeps the pixel look.
 
 ### What a game needs from the phones
 

@@ -1,8 +1,11 @@
 {
+  "version": 2,
   "name": {
     "de": "Malle-Tanktop",
     "en": "Party island tank top"
   },
   "order": 790,
-  "arms": "#f2c79b"
+  "limb": {
+    "sleeve": "#f2c79b"
+  }
 }

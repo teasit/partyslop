@@ -1,11 +1,12 @@
 {
+  "version": 2,
   "name": {
     "de": "Galaxy-Leggings",
     "en": "Galaxy leggings"
   },
   "order": 1020,
-  "y": 24,
-  "pants": {
+  "offset": [0, 24],
+  "limb": {
     "legs": "#1a1030"
   }
 }

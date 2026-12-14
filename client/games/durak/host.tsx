@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { useCss, screenRouter } from '/js/common/ui.js';
 import { screen, useGameEvent, useOnce, type ScreenProps } from '/js/ui/screen.js';
-import { Dom, Face, HostIntro, IconText, TimerBar } from '/js/ui/components.js';
+import { Bust, Dom, HostIntro, IconText, TimerBar } from '/js/ui/components.js';
+import { bustScale } from '/js/common/bust.js';
 import { Pile, PlayingCard, Suit } from '/js/ui/cards.js';
 import { SUIT_NAME } from '/js/common/cards.js';
 import { reactAvatars, wearClownHat, type Pose } from '/js/common/pixel.js';
@@ -98,8 +99,8 @@ function reactions(e: Ev): [string, Pose][] {
   }
 }
 
-/** A player's head: frame = role, the hand as a fan of card backs above it. */
-function Seat({ api, st, x }: { api: Api; st: DurakSeat; x: V<'table'> }) {
+/** A player's bust in a frame (frame = role), the hand as a fan of card backs above it. */
+function Seat({ api, st, x, scale }: { api: Api; st: DurakSeat; x: V<'table'>; scale: number }) {
   const { t } = api;
   const p = api.player(st.pid);
   const badge = st.out
@@ -121,7 +122,7 @@ function Seat({ api, st, x }: { api: Api; st: DurakSeat; x: V<'table'> }) {
         ))}
       </div>
       <div class="dk-head">
-        <Face p={p} size={96} cls="dk-face" pose={basePose(st.pid, x)} />
+        <Bust p={p} mood={basePose(st.pid, x)} scale={scale} cls="dk-bust" />
         <span class="dk-n">{String(st.n)}</span>
         <div class="dk-seat-name">{p.name}</div>
       </div>
@@ -140,6 +141,7 @@ function Seat({ api, st, x }: { api: Api; st: DurakSeat; x: V<'table'> }) {
 function TableScreen({ data: x, api }: Props<'table'>) {
   const { t, audio } = api;
   const seats = useRef<HTMLDivElement>(null);
+  const scale = useMemo(() => bustScale(0.15), []);
   const [flash, setFlash] = useState<{ text: string; cls: string; n: number } | null>(null);
   const flashTimer = useRef(0);
   useOnce(() => {
@@ -183,7 +185,7 @@ function TableScreen({ data: x, api }: Props<'table'>) {
     <>
       <div class="dk-seats" ref={seats}>
         {x.seats.map((st) => (
-          <Seat key={st.pid} api={api} st={st} x={x} />
+          <Seat key={st.pid} api={api} st={st} x={x} scale={scale} />
         ))}
       </div>
       <div class="dk-main">

@@ -87,7 +87,7 @@ test('library: defaults, NAS pictures, GIFs (size M, hold until 2 loops), edits 
   assert.equal(dance.size, 'M', 'GIFs are bigger by default');
   assert.equal(dance.cooldown, 5000);
   assert.equal(dance.hold, 2 * 20 * 120, 'stays until it looped twice');
-  assert.match(dance.url!, /^\/media\/emotes\/img-laughing-dance\.gif\?v=\d+$/);
+  assert.match(dance.url!, /^\/media\/emotes\/img-laughing-dance\.gif\?v=[0-9a-f]{12}$/);
   const parrot = a.list.find((e) => e.id === 'img-party-parrot')!;
   assert.deepEqual([parrot.size, parrot.cooldown, parrot.hold], ['S', 0, 2000]);
   const out = await sharp(a.cached('img-laughing-dance', 'gif')!, { animated: true }).metadata();
@@ -156,6 +156,53 @@ test('library: the emojis are out before the pictures are rendered; pending pict
   const last = seen[seen.length - 1];
   assert.equal(last.ids.length, DEFAULT_EMOJIS.length + 2, 'then the pictures');
   assert.ok(last.admin.every(([, pending]) => !pending));
+  fs.rmSync(d.root, { recursive: true, force: true });
+});
+
+test('library: the rendering cache survives a restart; the editor gets a smaller picture', async () => {
+  const d = tmpDirs();
+  fs.writeFileSync(path.join(d.dir, 'still.png'), await png('#ff0000'));
+  fs.writeFileSync(path.join(d.dir, 'big.gif'), await gif(6, 800, 600));
+  const cacheDir = path.join(d.root, 'cache', 'emotes');
+  fs.mkdirSync(cacheDir, { recursive: true });
+  fs.writeFileSync(path.join(cacheDir, 'img-gone.png'), 'old');
+  const a = lib(d);
+  await a.load();
+  assert.ok(!fs.existsSync(path.join(cacheDir, 'img-gone.png')), 'stale renderings are removed');
+  const big = a.list.find((e) => e.id === 'img-big')!;
+  const file = a.cached('img-big', 'gif')!;
+  const out = await sharp(file, { animated: true }).metadata();
+  assert.deepEqual(
+    [out.width, out.pageHeight, out.pages, out.delay],
+    [64, 64, 6, Array(6).fill(120)],
+    'animated, frame delays kept',
+  );
+  const made = fs.statSync(file).mtimeMs;
+
+  // a restart takes the renderings from the cache: same URL, file not written again
+  const b = lib(d);
+  await b.load();
+  assert.equal(b.list.find((e) => e.id === 'img-big')!.url, big.url);
+  assert.equal(fs.statSync(b.cached('img-big', 'gif')!).mtimeMs, made);
+  assert.deepEqual(
+    b.admin().emotes.find((e) => e.id === 'img-big')!.frames,
+    6,
+    'the details come from the cache too',
+  );
+  // a changed picture is rendered again (new URL)
+  fs.writeFileSync(path.join(d.dir, 'big.gif'), await gif(4, 800, 600));
+  await b.load();
+  const changed = b.list.find((e) => e.id === 'img-big')!;
+  assert.notEqual(changed.url, big.url);
+  assert.ok(!fs.existsSync(file), 'the old rendering is gone');
+
+  // the sticker editor: a big GIF is scaled down to what the editor uses, small pictures go as they are
+  const src = (await b.editorSource('img-big'))!;
+  assert.equal(src.type, 'image/gif');
+  const sm = await sharp(src.file, { animated: true }).metadata();
+  assert.deepEqual([sm.width, sm.pageHeight, sm.pages], [384, 288, 4]);
+  assert.equal((await b.editorSource('img-big'))!.file, src.file, 'prepared once');
+  assert.equal((await b.editorSource('img-still'))!.file, path.join(d.dir, 'still.png'));
   fs.rmSync(d.root, { recursive: true, force: true });
 });
 

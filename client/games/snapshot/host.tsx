@@ -4,16 +4,22 @@ import { useCss, screenRouter } from '/js/common/ui.js';
 import { screen, useGameEvent, useOnce, type ScreenProps } from '/js/ui/screen.js';
 import { Emoji, Face, HostIntro, TimerBar, useMount } from '/js/ui/components.js';
 import { serverClock } from '/js/ui/time.js';
-import { SnapStage, colorOf, type Runner } from './scene.js';
+import { MapView, colorOf } from './map.js';
+import { TvStage } from './tv3d.js';
+import { fitGrid } from '/js/common/3d/index.js';
+import type { Look as AvatarLook } from '/js/common/pixel.js';
 import { PhotoCam } from './photo3d.js';
 import { iconCanvas } from './icons.js';
 import {
   buildMap,
   PICKUP_SPOTS,
   POINTS,
+  STATUS_MS,
   type Caught,
   type PhotoInfo,
+  type Pickup,
   type PickupKind,
+  type SnapMap,
   type SnapHostEvent,
   type SnapHostView,
   type SnapTypes,
@@ -32,8 +38,9 @@ useCss('/games/snapshot/snapshot.css');
 const RATE_ANIM = 1800;
 
 /**
- * TV of Schnappschuss Spektakel: the map of the forest (no players – they are on the phones) with
- * what happens, and a side bar with time, points and the latest photos; at the end the slideshow.
+ * TV of Schnappschuss Spektakel: every player's view of the forest side by side (tv3d.ts), and a
+ * side bar with time, points and the latest photos; at the end the slideshow. The map from above
+ * is a preview only (the intro).
  */
 export function mount(root: HTMLElement, api: Api) {
   return screenRouter<View, Api, SnapHostEvent>(
@@ -67,6 +74,7 @@ function Intro({ data: d, api }: Props<'intro'>) {
       rules={[1, 2, 3, 4, ...(d.pickups.length ? [5] : []), 6].map((n) =>
         t(`snapshot.intro.rule${n}`, { cooldown: d.cooldown }),
       )}
+      aside={<MapPreview seed={d.seed} pickups={previewPickups(d.pickups)} />}
       info={
         <div class="sn-intro-info">
           <div>{t('snapshot.intro.time', { n: d.duration })}</div>
@@ -86,28 +94,17 @@ function Intro({ data: d, api }: Props<'intro'>) {
   );
 }
 
-function runnersOf(api: Api, order: string[]): Runner[] {
-  return order.map((pid) => {
-    const p = api.player(pid);
-    const canvas = (facing: 'front' | 'back') =>
-      api.avatarEl(p, { scale: 1, react: false, facing }).querySelector('canvas')!;
-    return {
-      pid,
-      color: colorOf(p.color || '#ff4f9a'),
-      name: p.name,
-      front: canvas('front'),
-      back: canvas('back'),
-    };
-  });
+function runnersOf(api: Api, order: string[]): { pid: string; look: AvatarLook }[] {
+  return order.map((pid) => ({ pid, look: api.player(pid) }));
 }
 
 /** The offscreen 3D camera that renders the photos. */
-function photoCam(seed: number, runners: Runner[], stage?: SnapStage): PhotoCam {
-  return new PhotoCam({
-    map: stage?.map ?? buildMap(seed),
-    ground: stage?.ground,
-    avatars: runners,
-  });
+function photoCam(
+  seed: number,
+  avatars: { pid: string; look: AvatarLook }[],
+  map?: SnapMap,
+): PhotoCam {
+  return new PhotoCam({ map: map ?? buildMap(seed), avatars });
 }
 
 // ------------------------------------------------------------------ the round
@@ -186,7 +183,6 @@ function Polaroid({ api, f }: { api: Api; f: FeedPhoto }) {
       <div class="sn-cap">
         <Face p={by} size={16} />
         <span>{by.name}</span>
-        {p.zoom > 1.2 && <b>{`${p.zoom.toFixed(1)}×`}</b>}
       </div>
     </div>
   );
@@ -196,16 +192,103 @@ const SigText = ({ s, cls }: { s: ReadonlySignal<string>; cls: string }) => (
   <div class={cls}>{s}</div>
 );
 
+/**
+ * The map of a seed from above with its pickups – a preview (the intro now, the choice of a map in
+ * the lobby later).
+ */
+export function MapPreview({ seed, pickups = [] }: { seed: number; pickups?: Pickup[] }) {
+  const box = useRef<HTMLDivElement>(null);
+  const view = useRef<MapView | null>(null);
+  useLayoutEffect(() => {
+    const v = new MapView(box.current!, seed);
+    view.current = v;
+    return () => v.destroy();
+  }, [seed]);
+  useLayoutEffect(() => {
+    const v = view.current!;
+    v.ready.then(() => v.setPickups(pickups));
+  }, [pickups]);
+  return <div class="sn-map" ref={box} />;
+}
+
+/** The pickups of a game spread over the spots (the preview shows where things will lie). */
+function previewPickups(kinds: PickupKind[]): Pickup[] {
+  return kinds.length
+    ? PICKUP_SPOTS.map((_, spot) => ({ spot, kind: kinds[spot % kinds.length] }))
+    : [];
+}
+
+/** One player's view: the canvas of the TvStage, their name and points, what they are doing. */
+function ViewCell({
+  api,
+  pid,
+  canvas,
+  score,
+  kept,
+  cellRef,
+}: {
+  api: Api;
+  pid: string;
+  canvas: HTMLCanvasElement;
+  score: number;
+  kept: number;
+  cellRef: (el: HTMLDivElement | null) => void;
+}) {
+  const p = api.player(pid);
+  const holder = useMount<HTMLDivElement>(canvas);
+  return (
+    <div class="sn-cell" style={{ '--c': p.color }} ref={cellRef}>
+      <div class="sn-cell-pic" ref={holder} />
+      <div class="sn-cell-frame">
+        <div class="sn-corner tl" />
+        <div class="sn-corner tr" />
+        <div class="sn-corner bl" />
+        <div class="sn-corner br" />
+        <div class="sn-cross" />
+      </div>
+      <div class="sn-cell-flash" />
+      <div class="sn-cell-down">
+        <div class="sn-down-title">{api.t('snapshot.player.down')}</div>
+        <div class="sn-cell-count" />
+      </div>
+      <div class="sn-cell-tag">
+        <Face p={p} size={26} />
+        <span class="sn-cell-name">{p.name}</span>
+        <span class="sn-cell-pts">{String(score)}</span>
+        <span class="sn-cell-kept">
+          {String(kept)}
+          <Emoji e="🖼️" size={14} />
+        </span>
+      </div>
+      <div class="sn-cell-status" />
+    </div>
+  );
+}
+
 function Field({ data: x, api }: Props<'field'>) {
   const { t, audio } = api;
   useOnce(() => {
     audio.playMusic('tension');
   });
-  const box = useRef<HTMLDivElement>(null);
+  const views = useRef<HTMLDivElement>(null);
   const cur = useRef(x);
   cur.current = x;
-  const stage = useRef<SnapStage | null>(null);
+  const map = useMemo(() => buildMap(x.seed), []);
+  const stage = useMemo(
+    () =>
+      new TvStage({
+        map,
+        order: x.order,
+        serverNow: api.serverNow,
+        runners: x.order.map((pid) => {
+          const p = api.player(pid);
+          return { pid, name: p.name, color: colorOf(p.color || '#ff4f9a'), look: p };
+        }),
+      }),
+    [],
+  );
   const cam = useRef<PhotoCam | null>(null);
+  const cells = useRef<(HTMLDivElement | null)[]>([]);
   const [feed, setFeed] = useState<FeedPhoto[]>([]);
   const shownPhotos = useRef(new Set(x.photos.map((p) => p.id))).current;
 
@@ -216,21 +299,63 @@ function Field({ data: x, api }: Props<'field'>) {
   };
 
   useLayoutEffect(() => {
-    const s = new SnapStage(box.current!, x.seed);
-    stage.current = s;
-    const c = photoCam(x.seed, runnersOf(api, x.order), s);
+    const c = photoCam(x.seed, runnersOf(api, x.order), map);
     cam.current = c;
     for (const p of x.photos.slice(-3)) addPhoto(p, false);
+    // the grid: as big as the views fit (16:9 each)
+    const box = views.current!;
+    const fit = () => {
+      const g = fitGrid(x.order.length, box.clientWidth, box.clientHeight, 16 / 9, 8);
+      box.style.setProperty('--cols', String(g.cols));
+      box.style.setProperty('--cw', `${Math.floor(g.w)}px`);
+      box.style.setProperty('--ch', `${Math.floor(g.h)}px`);
+    };
+    fit();
+    const ro = new ResizeObserver(fit);
+    ro.observe(box);
+    // what every player does right now: classes and texts on their cell (no re-render per frame)
+    let raf = 0;
+    const loop = () => {
+      raf = requestAnimationFrame(loop);
+      stage.looks.forEach((l, i) => {
+        const el = cells.current[i];
+        if (!el || !l) return;
+        const aim = l.aiming && l.status !== 'down';
+        el.classList.toggle('aim', aim);
+        el.classList.toggle('dazzled', l.dazzled);
+        el.classList.toggle('down', l.status === 'down');
+        el.dataset.status = l.status ?? '';
+        const st = el.querySelector<HTMLElement>('.sn-cell-status')!;
+        const stt = l.status && l.status !== 'down' ? t(`snapshot.status.${l.status}`) : '';
+        if (st.textContent !== stt) st.textContent = stt;
+        if (l.status === 'down') {
+          const n = String(Math.max(1, Math.ceil(STATUS_MS.down / 1000 - (l.downT ?? 0))));
+          const cnt = el.querySelector<HTMLElement>('.sn-cell-count')!;
+          if (cnt.textContent !== n) cnt.textContent = n;
+        }
+      });
+    };
+    loop();
     return () => {
-      s.destroy();
+      cancelAnimationFrame(raf);
+      ro.disconnect();
+      stage.destroy();
       c.destroy();
     };
   }, []);
   useLayoutEffect(() => {
-    const s = stage.current!;
-    s.ready.then(() => s.setPickups(x.pickups));
+    stage.setPickups(x.pickups);
     if (x.done) audio.fadeOutMusic();
   }, [x]);
+
+  /** a quick white flash over a player's view (their shutter, or a flash in their face) */
+  const flashCell = (pid: string, cls: string) => {
+    const el = cells.current[x.order.indexOf(pid)];
+    if (!el) return;
+    el.classList.remove(cls);
+    void el.offsetWidth;
+    el.classList.add(cls);
+  };
 
   // the clock as text (the timer bar is the big picture)
   const clock = useComputed(() => {
@@ -240,37 +365,47 @@ function Field({ data: x, api }: Props<'field'>) {
       : t('snapshot.board.left', { t: fmtClock(c.endsAt - serverClock.value) });
   });
 
-  useGameEvent<SnapHostEvent>((e) => {
-    const s = stage.current!;
-    if (e.e === 'photo') {
+  useGameEvent<SnapHostEvent>((e, now) => {
+    if (e.e === 'tick') stage.push(e.s, e.g, now);
+    else if (e.e === 'photo') {
       if (shownPhotos.has(e.id)) return;
       shownPhotos.add(e.id);
-      s.ready.then(() => s.snapped(e, colorOf(api.player(e.pid).color || '#ffffff')));
+      stage.flash(e.pid);
+      flashCell(e.pid, 'shutter');
+      for (const c of e.caught) flashCell(c.pid, 'snapped');
       addPhoto(e, true);
       audio.click();
       audio.pop();
       if (e.kept) audio.coin();
-    } else if (e.e === 'pickup') {
-      const [px, py] = PICKUP_SPOTS[e.spot];
-      s.ready.then(() => {
-        s.sparkle(px, py);
-        s.label(t(`snapshot.pickup.${e.kind}`), px, py, 0xffe14d);
-      });
-      audio.blip();
-    } else if (e.e === 'boom') {
-      s.ready.then(() => s.boom(e.x, e.y, e.respawn));
+    } else if (e.e === 'pickup') audio.blip();
+    else if (e.e === 'boom') {
+      stage.boom(e.x, e.y);
+      for (const pid of e.hits) flashCell(pid, 'hit');
       audio.knock();
-      audio.noise({ t: 0, dur: 0.5, vol: 0.25, hp: 80, lp: 900 });
+      audio.noise({ t: 0, dur: 0.7, vol: 0.3, hp: 60, lp: 900 });
+    } else if (e.e === 'respawn') {
+      stage.respawn(e.pid, e.x, e.y);
+      audio.blip();
     } else if (e.e === 'trip') {
-      s.ready.then(() => s.trip(e.kind, e.x, e.y));
       if (e.kind === 'banana') audio.whoosh();
       else audio.alarm();
     } else if (e.e === 'throw') audio.whoosh();
   });
 
   return (
-    <div class="sn-wrap">
-      <div class="sn-stage" ref={box}>
+    <div class="sn-wrap sn-field">
+      <div class="sn-views" ref={views}>
+        {x.order.map((pid, i) => (
+          <ViewCell
+            key={pid}
+            api={api}
+            pid={pid}
+            canvas={stage.canvases[i]}
+            score={x.scores[pid] || 0}
+            kept={x.kept[pid] || 0}
+            cellRef={(el) => (cells.current[i] = el)}
+          />
+        ))}
         <div class={x.done ? 'sn-over' : 'sn-over hidden'}>
           <div class="sn-over-title">{t('snapshot.board.over')}</div>
         </div>
@@ -477,11 +612,7 @@ function Show({ data: x, api }: Props<'show'>) {
                 <Face p={by} size={30} />
                 <span>{t('snapshot.show.by', { name: by.name })}</span>
                 <span class="chip">
-                  {p.zoom > 1.2 ? (
-                    t('snapshot.show.zoom', { z: p.zoom.toFixed(1) })
-                  ) : (
-                    <Emoji e="📷" size={16} cls="inline" />
-                  )}
+                  <Emoji e="📷" size={16} cls="inline" />
                 </span>
                 <span class="muted">
                   {t('snapshot.show.of', { n: x.idx + 1, total: x.photos.length })}

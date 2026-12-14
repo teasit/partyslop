@@ -7,6 +7,7 @@ import { useController, useListener, usePadSession } from '/js/ui/pad.js';
 import { screen, useGameEvent, type ScreenProps } from '/js/ui/screen.js';
 import { Emoji, Face, IconText, PlayerIntro, useMount, useWidget } from '/js/ui/components.js';
 import {
+  introRules,
   BOOST_MIN,
   type SnakePlayerEvent,
   type SnakePlayerView,
@@ -36,10 +37,19 @@ export function mount(root: HTMLElement, api: Api) {
   );
 }
 
-function Intro({ api }: Props<'intro'>) {
+function Intro({ data: d, api }: Props<'intro'>) {
   const { t } = api;
+  const rules = introRules({
+    passthrough: d.passthrough ?? true,
+    walls: d.walls ?? 'death',
+    boost: d.boost ?? 0,
+  });
   return (
-    <PlayerIntro game="snake" rules={[1, 2, 3].map((n) => t(`snake.intro.rule${n}`))} landscape />
+    <PlayerIntro
+      game="snake"
+      rules={rules.slice(0, 3).map(([k, p]) => t(`snake.intro.${k}`, p))}
+      landscape
+    />
   );
 }
 
@@ -51,7 +61,7 @@ function Play({ data: d, api }: Props<'play'>) {
     return s;
   });
   const boost = useWidget(() =>
-    padButton({ label: t('snake.player.boost'), class: 'sn-boost' }, api.emojiImg('⚡', 52)),
+    padButton({ label: t('snake.player.boost'), class: 'sg-boost' }, api.emojiImg('⚡', 52)),
   );
   const ping = useWidget(
     () => pingMeter(api),
@@ -69,10 +79,16 @@ function Play({ data: d, api }: Props<'play'>) {
     buttons: [{ el: boost, bit: 0, key: ' ' }],
   }));
 
-  const [me, setMe] = useState<{ mass: number; rank: number; alive: boolean } | null>(null);
+  const [me, setMe] = useState<{
+    mass: number;
+    rank: number;
+    alive: boolean;
+    fuel: number | null;
+    cool: boolean;
+  } | null>(null);
   useLayoutEffect(() => {
-    if (me) boost.classList.toggle('low', me.mass < BOOST_MIN);
-  }, [me?.mass]);
+    if (me) boost.classList.toggle('low', me.mass < BOOST_MIN || me.cool);
+  }, [me?.mass, me?.cool]);
 
   // the countdown, the clock and "back in 3 …" (signals: no re-render every 200 ms)
   const count = useSignal<string | null>(null);
@@ -114,7 +130,7 @@ function Play({ data: d, api }: Props<'play'>) {
 
   useGameEvent<SnakePlayerEvent>((e) => {
     if (e.e === 'tick') {
-      setMe({ mass: e.mass, rank: e.rank, alive: !!e.me });
+      setMe({ mass: e.mass, rank: e.rank, alive: !!e.me, fuel: e.fuel, cool: e.cool });
     } else if (e.e === 'out') {
       vibrate([200, 80, 200]);
       // the server's clock → this phone's clock
@@ -142,31 +158,37 @@ function Play({ data: d, api }: Props<'play'>) {
   });
 
   return (
-    <div class={me && !me.alive ? 'sn-pad dead' : 'sn-pad'} style={{ '--c': d.color }} ref={pad}>
-      <div class="sn-hud">
-        <div class="sn-hud-l">
-          <span class="chip sn-plen">{me ? t('snake.player.length', { n: me.mass }) : ''}</span>
-          <span class={me && !me.alive ? 'chip sn-prank hidden' : 'chip sn-prank'}>
+    <div class={me && !me.alive ? 'sg-pad dead' : 'sg-pad'} style={{ '--c': d.color }} ref={pad}>
+      <div class="sg-hud">
+        <div class="sg-hud-l">
+          <span class="chip sg-plen">{me ? t('snake.player.length', { n: me.mass }) : ''}</span>
+          <span class={me && !me.alive ? 'chip sg-prank hidden' : 'chip sg-prank'}>
             {me?.alive ? t('snake.player.rank', { n: me.rank }) : ''}
           </span>
         </div>
-        <div class="sn-hud-c" ref={hudC}>
-          <span class={hot.value ? 'chip sn-pclock hot' : 'chip sn-pclock'}>
+        <div class="sg-hud-c" ref={hudC}>
+          <span class={hot.value ? 'chip sg-pclock hot' : 'chip sg-pclock'}>
             <Emoji e="⏱" size={14} cls="inline" /> <span>{clock}</span>
           </span>
         </div>
-        <div class="sn-hud-r">
+        <div class="sg-hud-r">
           <Face p={api.player(d.me)} size={30} />
         </div>
       </div>
-      <div class={back.value ? 'sn-status' : 'sn-status hidden'}>{back.value ?? ''}</div>
-      <div class="sn-left" ref={left} />
-      <div class="sn-right" ref={right} />
-      <div class={count.value ? 'sn-pcount' : 'sn-pcount hidden'}>{count.value ?? ''}</div>
-      <div class={toast ? `sn-toast${toast.show ? ' show' : ''} ${toast.cls}` : 'sn-toast'}>
+      <div class={back.value ? 'sg-status' : 'sg-status hidden'}>{back.value ?? ''}</div>
+      <div class="sg-left" ref={left} />
+      <div class="sg-right" ref={right} />
+      {me?.fuel != null && me.alive && (
+        <div class={me.cool ? 'sg-fuel cool' : 'sg-fuel'}>
+          <i style={{ width: `${Math.round(me.fuel * 100)}%` }} />
+          {me.cool && <span>{t('snake.player.empty')}</span>}
+        </div>
+      )}
+      <div class={count.value ? 'sg-pcount' : 'sg-pcount hidden'}>{count.value ?? ''}</div>
+      <div class={toast ? `sg-toast${toast.show ? ' show' : ''} ${toast.cls}` : 'sg-toast'}>
         {toast && <IconText text={toast.text} />}
       </div>
-      {matchMedia('(pointer: fine)').matches && <div class="sn-keys">{t('snake.player.keys')}</div>}
+      {matchMedia('(pointer: fine)').matches && <div class="sg-keys">{t('snake.player.keys')}</div>}
     </div>
   );
 }
@@ -174,7 +196,7 @@ function Play({ data: d, api }: Props<'play'>) {
 function Break({ data: d, api }: Props<'break'>) {
   const { t } = api;
   return (
-    <div class="p-center sn-pbreak">
+    <div class="p-center sg-pbreak">
       {d.place != null && d.place > 0 && (
         <>
           <div class="qp-big">
@@ -184,7 +206,7 @@ function Break({ data: d, api }: Props<'break'>) {
               t('snake.player.place', { n: d.place })
             )}
           </div>
-          <div class="big sn-ppts">{t('snake.player.pts', { n: d.pts })}</div>
+          <div class="big sg-ppts">{t('snake.player.pts', { n: d.pts })}</div>
         </>
       )}
       <div class="muted">{t('snake.player.total', { n: d.total, rank: d.rank })}</div>

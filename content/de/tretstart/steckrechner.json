@@ -1,0 +1,251 @@
+{
+  "name": "Steckrechner",
+  "tagline": "Der Computer, den Kinder selbst bauen.",
+  "pitchDate": "2013-11",
+  "origin": "crowd",
+  "tier": {
+    "multiplier": 0,
+    "label": "Pleite"
+  },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „Kano Computing“ (Version vom 11. Dezember 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Kano_Computing&oldid=1390985198"
+    }
+  },
+  "facts": [
+    {
+      "value": "Januar 2013",
+      "claim": "Gründung in London",
+      "source": "wiki",
+      "via": "TechCrunch, 12.01.2023"
+    },
+    {
+      "value": "August 2013",
+      "claim": "Prototyp-Box: Tastatur, Hefte, Gehäuse, Platinen-Computer, SD-Karte",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "200",
+      "claim": "Prototypen, alle verkauft",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$99",
+      "claim": "Preis des Bausatzes während der Crowdfunding-Kampagne",
+      "source": "wiki",
+      "via": "AllThingsD, 03.12.2013"
+    },
+    {
+      "value": "November 2013",
+      "claim": "Start der Crowdfunding-Kampagne",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "über $1,5 Mio. von 13.387 Unterstützern",
+      "claim": "Ergebnis der Kampagne, damals größte Lern-Kampagne der Plattform",
+      "source": "wiki",
+      "via": "Artikeltext; TechCrunch, 27.09.2014"
+    },
+    {
+      "value": "18.000",
+      "claim": "erste ausgelieferte Bausätze, Sep 2014",
+      "source": "wiki",
+      "via": "TechCrunch, 27.09.2014"
+    },
+    {
+      "value": "$15 Mio.",
+      "claim": "Finanzierungsrunde Mai 2015",
+      "source": "wiki",
+      "via": "TechCrunch, 04.05.2015"
+    },
+    {
+      "value": "£14 Mio.",
+      "claim": "Finanzierungspaket einer Großbank, April 2019",
+      "source": "wiki",
+      "via": "The Times"
+    },
+    {
+      "value": "2019",
+      "claim": "Laptop mit einem großen Softwarekonzern",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Juni 2023",
+      "claim": "Insolvenzverwaltung; Vermögen an eine Firma verkauft, die dem Chef nahesteht",
+      "source": "wiki",
+      "via": "The Gazette, 12.06.2023; Companies House, 16.06.2023"
+    },
+    {
+      "value": "$99.000 / $990.000 / $9,9 Mio.",
+      "claim": "Rechenbeispiel Umsatz bei 1.000 / 10.000 / 100.000 Bausätzen",
+      "source": "calc",
+      "via": "$99 × Anzahl Bausätze"
+    },
+    {
+      "value": "über 80",
+      "claim": "Länder der ersten Unterstützer",
+      "source": "wiki",
+      "via": "Artikeltext"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Steckrechner",
+      "text": "Der Computer, den Kinder selbst bauen.",
+      "kicker": "Unterstützt uns – und baut mit!",
+      "art": ["kit"],
+      "notes": [
+        "Begrüßen, Namen sagen",
+        "Ein Satz: ein Computer zum Selberbauen",
+        "Fragen: Wer hat als Kind Lego gebaut?"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Computer sind eine Blackbox",
+      "bullets": [
+        "Kinder wischen und tippen jeden Tag",
+        "Aber wie so ein Ding funktioniert? Keine Ahnung.",
+        "Programmieren wirkt schwer und langweilig"
+      ],
+      "art": ["bildschirm"],
+      "notes": [
+        "Das Problem kennt jede Familie",
+        "Kinder benutzen Technik, verstehen sie aber nicht"
+      ]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Ein Bausatz mit einem kleinen Platinen-Computer, Tastatur, Gehäuse und bunten Heften.",
+      "bullets": [
+        "Selbst zusammenstecken",
+        "Spielerisch programmieren lernen",
+        "Für Kinder gemacht"
+      ],
+      "art": ["kit", "platine"],
+      "notes": ["Den Bausatz zeigen wie ein Spielzeug", "Lernen durch Bauen"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        {
+          "art": "platine",
+          "text": "Teile auspacken"
+        },
+        {
+          "art": "kit",
+          "text": "Zusammenstecken – wie Lego"
+        },
+        {
+          "art": "bildschirm",
+          "text": "Erste Spiele selbst programmieren"
+        }
+      ],
+      "notes": ["Drei Schritte, keine Vorkenntnisse", "Das Heft erklärt alles"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Erste Erfolge",
+      "bullets": [
+        "Alle 200 Prototyp-Boxen sind verkauft",
+        "Läuft auf einem günstigen Platinen-Computer",
+        "Alles in einer Box: Tastatur, Gehäuse, Hefte"
+      ],
+      "notes": ["Die 200 verkauften Prototypen stolz nennen", "Alles drin – auspacken und loslegen"]
+    },
+    {
+      "layout": "model",
+      "title": "Geschäftsmodell",
+      "cards": [
+        {
+          "value": "$99",
+          "label": "pro Bausatz"
+        },
+        {
+          "value": "200",
+          "label": "Prototypen verkauft"
+        }
+      ],
+      "text": "Ein Bausatz für weniger als ein Spielzeug-Roboter – und danach Lernhefte und neue Projekte.",
+      "notes": ["Preis laut sagen", "Der Bausatz ist der Anfang"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Team & nächste Schritte",
+      "items": [
+        {
+          "date": "Januar 2013",
+          "text": "Gründung in London"
+        },
+        {
+          "date": "August 2013",
+          "text": "200 Prototyp-Boxen – alle verkauft"
+        },
+        {
+          "date": "Als Nächstes",
+          "text": "Den Bausatz in Serie bauen und in die ganze Welt schicken"
+        }
+      ],
+      "notes": ["Wofür ist das Geld?", "Von 200 auf Tausende Bausätze"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz mit Bausätzen",
+      "bars": [
+        {
+          "label": "1.000 Bausätze",
+          "value": 99000,
+          "text": "$99.000"
+        },
+        {
+          "label": "10.000 Bausätze",
+          "value": 990000,
+          "text": "$990.000"
+        },
+        {
+          "label": "100.000 Bausätze",
+          "value": 9900000,
+          "text": "$9,9 Mio."
+        }
+      ],
+      "footnote": "Annahme: $99 pro Bausatz. Rechenbeispiel, keine Prognose.",
+      "notes": ["Groß denken!", "Jedes Kinderzimmer ist ein Kunde"]
+    }
+  ],
+  "reveal": {
+    "basis": "Kano Computing (Großbritannien)",
+    "headline": "Erst Millionen eingesammelt, am Ende die Insolvenz.",
+    "timeline": [
+      {
+        "date": "Kampagne",
+        "text": "Über $1,5 Mio. von 13.387 Unterstützern aus über 80 Ländern."
+      },
+      {
+        "date": "Sep 2014",
+        "text": "Die ersten 18.000 Bausätze werden ausgeliefert."
+      },
+      {
+        "date": "Mai 2015",
+        "text": "Finanzierungsrunde über $15 Mio."
+      },
+      {
+        "date": "Apr 2019",
+        "text": "Ein Finanzierungspaket von £14 Mio. einer Großbank."
+      },
+      {
+        "date": "Juni 2023",
+        "text": "Insolvenzverwaltung; das Vermögen geht an eine Firma, die dem Chef nahesteht."
+      }
+    ],
+    "summary": "Nach Kampagne, Risikokapital und Geld von einer Großbank ging die Firma im Juni 2023 in die Insolvenzverwaltung.",
+    "art": "common/wilted"
+  }
+}

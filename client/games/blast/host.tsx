@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/ho
 import { useSignal } from '@preact/signals';
 import type { ComponentChildren } from 'preact';
 import { useCss, screenRouter } from '/js/common/ui.js';
-import { emoteImg } from '/js/common/pixel.js';
+import { AvatarSprite, emoteImg } from '/js/common/pixel.js';
 import { screen, useEmote, useGameEvent, useOnce, type ScreenProps } from '/js/ui/screen.js';
 import { Emoji, Face, HostIntro, IconText, TimerBar } from '/js/ui/components.js';
 import { BlastStage, type Look } from './scene.js';
@@ -125,7 +125,7 @@ function Play({ data: x, api }: Props<'play'>) {
             return {
               pid,
               color: p.color || '#ff4f9a',
-              face: api.faceEl(p, 14, '', 'idle', { react: false }),
+              avatar: new AvatarSprite(p),
             };
           }),
         }),
@@ -259,7 +259,7 @@ function Play({ data: x, api }: Props<'play'>) {
     } else if (e.e === 'chain') {
       const a = cur.current.arenas[e.a];
       if (a) label(e.a, a.w / 2, a.h / 2, t('blast.board.chain', { n: e.n }), 'chain');
-      s.shake = 8;
+      s.shake.add(1);
     } else if (e.e === 'sudden') {
       const a = e.a;
       setSuddenArenas((l) => (l.includes(a) ? l : [...l, a]));

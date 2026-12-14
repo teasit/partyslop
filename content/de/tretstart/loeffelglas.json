@@ -1,0 +1,272 @@
+{
+  "name": "Löffelglas",
+  "tagline": "Bio-Suppe im Glas. Ohne Kühlschrank.",
+  "pitchDate": "2015-09",
+  "origin": "tv",
+  "tier": {
+    "multiplier": 5,
+    "label": "Starker Erfolg"
+  },
+  "sources": {
+    "dhdl2": {
+      "title": "Wikipedia (de): Gründershow, Staffel 2 (Version 267374458)",
+      "url": "https://de.wikipedia.org/w/index.php?title=Die_H%C3%B6hle_der_L%C3%B6wen%2FStaffel_2&oldid=267374458"
+    },
+    "bp": {
+      "title": "Business Punk: „Das Startup Little Lunch zeigt, wie Bio in der Masse funktionieren kann“, 10.01.2019",
+      "url": "https://www.business-punk.com/work/nachhaltigkeit-little-lunch/"
+    },
+    "t3n": {
+      "title": "t3n: „Little Lunch: Das … mitfinanzierte Startup schafft den Exit“, 16.10.2020",
+      "url": "https://t3n.de/news/dhdl-startup-frank-thelen-little-lunch-1328613/"
+    }
+  },
+  "facts": [
+    {
+      "value": "2014",
+      "claim": "Gründung als Zwei-Mann-Betrieb in einem Hinterhofbüro",
+      "source": "bp",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "€40.000",
+      "claim": "Umsatz im ersten Geschäftsjahr 2014",
+      "source": "bp",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "ca. €3",
+      "claim": "Preis pro Glas, ungekühlt haltbar",
+      "source": "bp",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "100 Teller",
+      "claim": "Suppe isst jeder Deutsche im Schnitt pro Jahr",
+      "source": "bp",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Brüder",
+      "claim": "Gründer sind zwei Brüder",
+      "source": "dhdl2",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "8. Sep 2015",
+      "claim": "Auftritt in einer Gründershow",
+      "source": "dhdl2",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "€60.000 für 8 %",
+      "claim": "Angebot in der Show",
+      "source": "dhdl2",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "€750.000",
+      "claim": "Bewertung laut Angebot",
+      "source": "dhdl2",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "€150.000 für 30 %",
+      "claim": "Deal nach den Nachverhandlungen, dazu €80.000 Werbebudget",
+      "source": "dhdl2",
+      "via": "Fußnote"
+    },
+    {
+      "value": "64 %",
+      "claim": "Marktanteil bei Bio-Suppen 2017",
+      "source": "bp",
+      "via": "Nielsen-Handelsstudie 2017"
+    },
+    {
+      "value": "€14 Mio.",
+      "claim": "erwarteter Umsatz 2019",
+      "source": "bp",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "€16 Mio.",
+      "claim": "geplanter Umsatz 2020, Firma profitabel",
+      "source": "t3n",
+      "via": "Gründerszene"
+    },
+    {
+      "value": "Okt 2020",
+      "claim": "Ein niederländischer Lebensmittelkonzern übernimmt die Firma vollständig, Preis nicht genannt",
+      "source": "t3n",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "€300.000",
+      "claim": "Umsatz bei 100.000 Gläsern",
+      "source": "calc",
+      "via": "100.000 × €3"
+    },
+    {
+      "value": "€3 Mio.",
+      "claim": "Umsatz bei 1 Mio. Gläsern",
+      "source": "calc",
+      "via": "1 Mio. × €3"
+    },
+    {
+      "value": "€15 Mio.",
+      "claim": "Umsatz bei 5 Mio. Gläsern",
+      "source": "calc",
+      "via": "5 Mio. × €3"
+    },
+    {
+      "value": "400×",
+      "claim": "Umsatz 2020 (Plan) im Verhältnis zum ersten Jahr",
+      "source": "calc",
+      "via": "€16 Mio. ÷ €40.000"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Löffelglas",
+      "text": "Bio-Suppe im Glas. Ohne Kühlschrank.",
+      "kicker": "Zwei Brüder wollen die Mittagspause retten.",
+      "art": ["jar"],
+      "notes": ["Begrüßen, Namen sagen", "Frage ans Publikum: Was habt ihr heute Mittag gegessen?"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Mittagessen im Büro",
+      "bullets": [
+        "Kantine voll oder gar nicht da",
+        "Fast Food macht müde",
+        "Gesund kochen kostet Zeit"
+      ],
+      "art": ["desk"],
+      "notes": ["Jeder kennt das Mittagstief", "Kurz halten"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Bio-Suppen im Glas: aufschrauben, warm machen, löffeln.",
+      "bullets": ["Bio-Zutaten", "Muss nicht gekühlt werden", "Ca. €3 pro Glas"],
+      "art": ["jar"],
+      "notes": ["Glas statt Plastik", "Passt in jede Schreibtischschublade"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        {
+          "art": "jar",
+          "text": "Glas aus dem Regal nehmen"
+        },
+        {
+          "art": "bowl",
+          "text": "Warm machen – fertig"
+        },
+        {
+          "art": "common/heart",
+          "text": "Satt und fit nach der Pause"
+        }
+      ],
+      "notes": ["Drei Schritte, langsam erklären", "Keine Minute länger als eine Tütensuppe"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Warum Suppe?",
+      "bullets": [
+        "Jeder Deutsche isst ca. 100 Teller Suppe im Jahr",
+        "Unsere Suppen sind bio",
+        "Kein Kühlregal nötig",
+        "Günstig: ca. €3 pro Glas"
+      ],
+      "notes": ["Die 100 Teller laut sagen", "Der Markt ist da, die gute Suppe fehlt"]
+    },
+    {
+      "layout": "model",
+      "title": "Unser Start",
+      "cards": [
+        {
+          "value": "2014",
+          "label": "gegründet – zu zweit im Hinterhof"
+        },
+        {
+          "value": "€40.000",
+          "label": "Umsatz im ersten Jahr"
+        }
+      ],
+      "text": "Wir bieten 8 % der Firma für €60.000.",
+      "notes": ["Klein angefangen, aber es läuft", "Jetzt brauchen wir Geld für den Handel"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Nächste Schritte",
+      "items": [
+        {
+          "date": "2014",
+          "text": "Gründung zu zweit, erste Suppen"
+        },
+        {
+          "date": "Heute",
+          "text": "Bio-Suppen im Glas für ca. €3"
+        },
+        {
+          "date": "Als Nächstes",
+          "text": "In die großen Supermarktketten in ganz Deutschland"
+        }
+      ],
+      "notes": [
+        "Wofür ist das Geld? Produktion und Handel",
+        "Ein Regalplatz bei einer großen Kette ändert alles"
+      ]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz",
+      "bars": [
+        {
+          "label": "100.000 Gläser",
+          "value": 300000,
+          "text": "€300.000"
+        },
+        {
+          "label": "1 Mio. Gläser",
+          "value": 3000000,
+          "text": "€3 Mio."
+        },
+        {
+          "label": "5 Mio. Gläser",
+          "value": 15000000,
+          "text": "€15 Mio."
+        }
+      ],
+      "footnote": "Annahme: €3 pro Glas. Rechenbeispiel, keine Prognose.",
+      "notes": ["Groß denken!", "Bei 100 Tellern pro Kopf ist das gar nicht so viel"]
+    }
+  ],
+  "reveal": {
+    "basis": "Little Lunch (Deutschland)",
+    "headline": "Aus dem Hinterhof an die Spitze des Bio-Suppen-Regals.",
+    "timeline": [
+      {
+        "date": "Sep 2015",
+        "text": "Deal in der Show: am Ende €150.000 für 30 % plus Werbebudget."
+      },
+      {
+        "date": "2017",
+        "text": "64 % Marktanteil bei Bio-Suppen."
+      },
+      {
+        "date": "2019",
+        "text": "Erwarteter Umsatz: €14 Mio."
+      },
+      {
+        "date": "Okt 2020",
+        "text": "Ein niederländischer Lebensmittelkonzern übernimmt die profitable Firma ganz. Plan für 2020: €16 Mio. Umsatz."
+      }
+    ],
+    "summary": "Vom ersten Jahr (€40.000) bis 2020 (€16 Mio. geplant) wuchs der Umsatz etwa um das 400-Fache – der Kaufpreis wurde nicht genannt.",
+    "art": "shelf"
+  }
+}

@@ -1,0 +1,112 @@
+name: Promo reel
+
+# The README's promo GIF: bots play a few games in demo mode and the TV buddy shows them
+# (`node scripts/demo-reel.ts --readme`, see docs/development.md#promo-reel).
+#
+#   every release (docker.yml)   make it, put the GIF on the branch "media" (the README shows it
+#                                from there) and attach the GIF and the MP4 to the release
+#   workflow_dispatch            make it and put the GIF on "media" – e.g. to replace a dull one
+#   pull_request                 when the reel's scripts or this file change: make it, publish
+#                                nothing; the run's artifact "promo-reel" has the GIF to look at
+#
+# The bots play differently every time, so the script picks the clips' moments itself; the
+# artifact's sheet.png shows the reel every half second. A failure here never holds up a release:
+# the README keeps the GIF it has. Publishing pushes as the release app
+# (docs/development.md#release-app): the ruleset "media branch" lets only admins and that app
+# change or delete "media".
+
+on:
+  workflow_call:
+    inputs:
+      tag:
+        description: The release's tag (vX.Y.Z) – its code plays, its release gets the files
+        type: string
+        required: true
+    secrets:
+      RELEASE_APP_PRIVATE_KEY:
+        required: true
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - scripts/demo-reel.ts
+      - scripts/publish-reel.ts
+      - .github/workflows/promo-reel.yml
+
+permissions:
+  contents: read
+
+jobs:
+  reel:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    concurrency:
+      group: promo-reel-${{ github.event_name == 'pull_request' && github.ref || github.run_id }}
+      cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Install ffmpeg
+        run: |
+          command -v ffmpeg ||
+            { sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg; }
+      - name: Make the reel
+        env:
+          # the runner's Chrome (the script looks for chromium first)
+          CHROMIUM: /usr/bin/google-chrome
+        run: node scripts/demo-reel.ts --readme
+      - uses: actions/upload-artifact@v7
+        with:
+          name: promo-reel
+          path: shots/reel/readme/
+          if-no-files-found: error
+          retention-days: 30
+
+  publish:
+    needs: reel
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: promo-reel-publish
+      cancel-in-progress: false
+    steps:
+      # the release app's token pushes to "media" and uploads to the release;
+      # GITHUB_TOKEN stays read-only
+      - id: app
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+          token: ${{ steps.app.outputs.token }}
+      # publish-reel.ts needs only node and git, no npm ci
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - uses: actions/download-artifact@v8
+        with:
+          name: promo-reel
+          path: reel
+      - name: Put the GIF on the branch "media"
+        env:
+          GIT_AUTHOR_NAME: github-actions[bot]
+          GIT_AUTHOR_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+          GIT_COMMITTER_NAME: github-actions[bot]
+          GIT_COMMITTER_EMAIL: 41898282+github-actions[bot]@users.noreply.github.com
+        run: node scripts/publish-reel.ts reel/partyslop.gif "$(jq -r .command reel/picks.json)"
+      - name: Attach the GIF and the MP4 to the release
+        if: inputs.tag != ''
+        env:
+          GH_TOKEN: ${{ steps.app.outputs.token }}
+          TAG: ${{ inputs.tag }}
+        run: gh release upload "$TAG" reel/partyslop.gif reel/partyslop.mp4 --clobber

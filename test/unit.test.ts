@@ -204,17 +204,27 @@ test('problem reports: prefilled GitHub issues per category, markdown is escaped
   );
   assert.equal(ui.searchParams.get('title'), '[Darstellung] Lobby');
   assert.equal(ui.searchParams.get('labels'), 'darstellung');
-  const bug = new URL(issueUrl('https://github.com/a/b', 'bug', 'Quiz', { lines: [] }));
+  assert.ok(!(ui.searchParams.get('body') || '').includes('**Version:**'), 'no version, no line');
+  const bug = new URL(
+    issueUrl('https://github.com/a/b', 'bug', 'Quiz', { lines: [] }, 'beta-abc1234'),
+  );
   assert.ok((bug.searchParams.get('body') || '').includes('### Was hätte passieren sollen?'));
+  assert.ok((bug.searchParams.get('body') || '').includes('**Version:** beta-abc1234'));
   const u = new URL(
-    issueUrl('https://github.com/a/b', 'content', 'Quiz', {
-      set: 'Set *1*',
-      lines: [
-        ['Frage', 'Was ist <b>2</b>?'],
-        ['Leer', ''],
-        ['Antwort', 4],
-      ],
-    }),
+    issueUrl(
+      'https://github.com/a/b',
+      'content',
+      'Quiz',
+      {
+        set: 'Set *1*',
+        lines: [
+          ['Frage', 'Was ist <b>2</b>?'],
+          ['Leer', ''],
+          ['Antwort', 4],
+        ],
+      },
+      '0.9.0',
+    ),
   );
   assert.equal(u.pathname, '/a/b/issues/new');
   assert.equal(u.searchParams.get('title'), '[Inhalt] Quiz: Was ist <b>2</b>?');
@@ -224,6 +234,7 @@ test('problem reports: prefilled GitHub issues per category, markdown is escaped
   assert.ok(body.includes('**Frage:** Was ist \\<b\\>2\\</b\\>?'));
   assert.ok(!body.includes('**Leer:**'), 'empty lines are left out');
   assert.ok(body.includes('**Antwort:** 4'));
+  assert.ok(body.includes('**Antwort:** 4\n**Version:** 0.9.0\n'), 'version after the context');
 });
 
 test('pickFresh remembers whether an entry comes from a custom set (also when picked again)', async () => {

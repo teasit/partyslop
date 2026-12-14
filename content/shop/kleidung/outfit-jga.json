@@ -1,9 +1,12 @@
 {
+  "version": 2,
   "name": {
     "de": "JGA-Shirt",
     "en": "Bachelor party shirt"
   },
   "nsfw": true,
   "order": 800,
-  "arms": "#ff6ab0"
+  "limb": {
+    "sleeve": "#ff6ab0"
+  }
 }

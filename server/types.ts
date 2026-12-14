@@ -17,7 +17,7 @@ import type { AchievementDef } from './achievements.ts';
 import type { DrawOp } from '../shared/draw-core.ts';
 import type { ContentReport } from './report.ts';
 import type { ContentTrack } from './tracking.ts';
-import type { FaceEmotion, ItemPrices, Skin, Slot } from '../shared/items.ts';
+import type { FaceEmotion, ItemPrices, SelfieView, Skin, Slot } from '../shared/items.ts';
 import type {
   AdminDiscord,
   GameNeed,
@@ -54,6 +54,8 @@ export interface Profile {
   image: number;
   /** versions of the emotion selfies */
   faces?: Partial<Record<FaceEmotion, number>>;
+  /** selfies from the side (facing right) and from behind: version per view, see Media.bump */
+  views?: Partial<Record<SelfieView, number>>;
   equip?: Partial<Record<Slot, string>>;
   title?: string;
   /** head skin instead of the pixel face (bots: robot) */
@@ -214,7 +216,11 @@ export type Socket = WebSocket & {
 };
 
 /** A player socket (always has a profile). */
-export type PlayerSocket = Socket & { pid: string };
+export type PlayerSocket = Socket & {
+  pid: string;
+  /** the phone plays the TV's music and sound effects itself (PlayerToServer 'sound') */
+  sound?: boolean;
+};
 
 // ------------------------------------------------------------------ game modules
 
@@ -416,6 +422,12 @@ export interface GameDef<S = any, G = any> {
    * file there the game is "not translated yet": greyed out in the lobby and can't be started.
    */
   contentDirs?(config: Config): (string | null | undefined)[];
+  /**
+   * Games that need content: how many built-in entries (questions, words, products, …) it has in
+   * a language (content/<lang>/, 0 when there is none). Feeds the language table in the README
+   * (scripts/lang-status.ts); every game with contentDirs has it (test/lang-status.test.ts).
+   */
+  countContent?(lang: string): number;
   achievements?: GameAchievement[];
   /** keys of profile.stats.games.<id> shown in the profile */
   stats?: string[];

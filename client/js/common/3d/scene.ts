@@ -9,6 +9,9 @@
  * - `chaseCamera` / `firstPerson`: the two cameras of a third-person game
  */
 import { Texture } from '/vendor/pixi.mjs';
+import { AvatarSprite, type Look } from '../pixel.js';
+import { viewFor } from '/shared/avatar/rig.js';
+import type { View } from '/shared/items.js';
 import {
   BatchedMesh3D,
   Container3D,
@@ -97,16 +100,40 @@ export class Props {
 
 // ------------------------------------------------------------------ billboards
 
-/** A canvas turned by 90° (lying on the back). */
-function turnInto(src: HTMLCanvasElement, c: HTMLCanvasElement) {
-  c.width = src.height;
-  c.height = src.width;
+/**
+ * The figure tipped over around its feet by `fall` (0 upright … 1 flat on the ground, head to the
+ * right), into a canvas twice as wide as the figure is tall: the feet stay at the bottom middle,
+ * so the sprite keeps its anchor and its pixel size.
+ */
+function fallInto(src: HTMLCanvasElement, c: HTMLCanvasElement, fall: number) {
+  const H = src.height,
+    W = src.width;
+  if (c.width !== H * 2 || c.height !== H) {
+    c.width = H * 2;
+    c.height = H;
+  }
   const g = c.getContext('2d')!;
   g.setTransform(1, 0, 0, 1, 0, 0);
   g.clearRect(0, 0, c.width, c.height);
-  g.translate(c.width, 0);
-  g.rotate(Math.PI / 2);
-  g.drawImage(src, 0, 0);
+  const a = fall * (Math.PI / 2);
+  // lying, the body's middle (not its back) rests on the ground line
+  g.translate(H, H - Math.sin(a) * (W / 2) * 0.9);
+  g.rotate(a);
+  g.drawImage(src, -W / 2, -H);
+}
+
+/**
+ * The look of somebody knocked out (blown up …) `t` seconds ago, back after `total` seconds:
+ * falls over with a bounce, sooty, blinks before coming back. Feed it into a BillboardPose.
+ */
+export function knockout(t: number, total: number): { fall: number; tint: number; alpha: number } {
+  // 0.35 s falling faster and faster, then a small bounce on the ground (0.25 s)
+  let fall = 1;
+  if (t < 0.35) fall = (t / 0.35) ** 2;
+  else if (t < 0.6) fall = 1 - 0.12 * Math.sin(((t - 0.35) / 0.25) * Math.PI);
+  const left = total - t;
+  const blink = left < 0.9 && Math.floor(left * 10) % 2 === 0;
+  return { fall, tint: 0x5a5048, alpha: blink ? 0.35 : 1 };
 }
 
 export interface BillboardPose {
@@ -123,39 +150,43 @@ export interface BillboardPose {
   /** walking bobs faster */
   pace?: number;
   scale?: number;
+  /** flat on the ground (= fall 1) */
   lying?: boolean;
+  /** tipping over: 0 upright … 1 flat (see knockout()) */
+  fall?: number;
   alpha?: number;
   tint?: number;
 }
 
 /**
- * A figure from a front and a back canvas (the pixel avatars of the platform), always facing the
- * camera around its vertical axis. `node` turns with the yaw: attachments look along local +z.
+ * A player's avatar (an AvatarSprite of the platform) always facing the camera around its vertical
+ * axis, seen from the side it shows the camera: front, back or the side (facing left or right),
+ * walking while it moves. `node` turns with the yaw: attachments look along local +z.
  */
 export class Billboard {
   node = new Container3D();
   sprite: Sprite3D;
   /** turns with the figure; put 3D attachments here */
   gear = new Container3D();
-  front: Texture;
-  back: Texture;
+  avatar: AvatarSprite;
+  tex: Texture;
   lying: Texture;
   lyingCanvas = document.createElement('canvas');
+  private lyingAt = { fall: -1, version: -1 };
   walk = 0;
   height: number;
-  frontCanvas: HTMLCanvasElement;
-  backCanvas: HTMLCanvasElement;
+  view: { view: View; mirror: boolean } | undefined;
+  private seen = -1;
 
-  constructor(frontCanvas: HTMLCanvasElement, backCanvas: HTMLCanvasElement, height: number) {
-    this.frontCanvas = frontCanvas;
-    this.backCanvas = backCanvas;
+  constructor(look: Look, height: number) {
+    this.avatar = new AvatarSprite(look);
     this.height = height;
-    turnInto(frontCanvas, this.lyingCanvas);
-    this.front = nearest(Texture.from(frontCanvas));
-    this.back = nearest(Texture.from(backCanvas));
+    this.avatar.set({ view: 'front' });
+    fallInto(this.avatar.canvas, this.lyingCanvas, 1);
+    this.tex = nearest(Texture.from(this.avatar.canvas));
     this.lying = nearest(Texture.from(this.lyingCanvas));
     this.sprite = new Sprite3D({
-      texture: this.front,
+      texture: this.tex,
       billboardMode: 'cylindrical',
       anchor: { x: 0.5, y: 1 },
       alphaMode: 'mask',
@@ -165,36 +196,57 @@ export class Billboard {
     this.node.addChild(this.sprite, this.gear);
   }
 
-  /** The avatars are painted asynchronously (selfies, gear): call now and then. */
+  /** The avatar paints itself when its pictures arrive: upload it again (call now and then). */
   refresh() {
-    turnInto(this.frontCanvas, this.lyingCanvas);
-    this.front.source.update();
-    this.back.source.update();
-    this.lying.source.update();
+    this.tex.source.update();
+    this.seen = this.avatar.version;
   }
 
   set(p: BillboardPose | null) {
     this.node.visible = !!p;
     if (!p) return;
     const s = p.scale ?? 1;
-    this.walk = p.moving ? this.walk + (p.dt ?? 0) * (p.pace ?? 11) : 0;
-    const bob = p.moving ? Math.abs(Math.sin(this.walk)) * 0.04 * this.height * s : 0;
-    this.node.position.set(p.x, p.y + bob, p.z);
+    this.walk = p.moving ? this.walk + (p.dt ?? 0) : 0;
+    this.node.position.set(p.x, p.y, p.z);
     this.node.scale.set(s);
     const rad = p.yaw * D2R;
-    this.node.lookAt({ x: p.x + Math.cos(rad), y: p.y + bob, z: p.z + Math.sin(rad) });
+    this.node.lookAt({ x: p.x + Math.cos(rad), y: p.y, z: p.z + Math.sin(rad) });
     let rel = rad - Math.atan2(p.eye.z - p.z, p.eye.x - p.x);
     rel = Math.atan2(Math.sin(rel), Math.cos(rel));
-    const tex = p.lying ? this.lying : Math.abs(rel) < Math.PI / 2 ? this.front : this.back;
+    // rel 0: the camera is in front; the figure faces the camera's right when sin(rel) < 0
+    this.view = viewFor(-rel, this.view);
+    const fall = p.lying ? 1 : Math.max(0, Math.min(1, p.fall ?? 0));
+    const down = fall > 0.001;
+    if (down) {
+      this.avatar.set({ view: 'front', mirror: false, clip: null });
+      const f = Math.round(fall * 40) / 40;
+      if (this.avatar.version !== this.lyingAt.version || f !== this.lyingAt.fall) {
+        fallInto(this.avatar.canvas, this.lyingCanvas, f);
+        this.lying.source.update();
+        this.lyingAt = { fall: f, version: this.avatar.version };
+        this.seen = -1;
+      }
+    } else {
+      this.avatar.set({
+        view: this.view.view,
+        mirror: this.view.mirror,
+        clip: p.moving ? 'walk' : null,
+        t: this.walk,
+        speed: (p.pace ?? 11) / 11,
+      });
+      if (this.avatar.version !== this.seen) {
+        this.tex.source.update();
+        this.seen = this.avatar.version;
+      }
+    }
+    const tex = down ? this.lying : this.tex;
     if (this.sprite.texture !== tex) this.sprite.texture = tex;
     const h = this.height;
-    this.sprite.setSize(
-      p.lying ? { width: h, height: h * 0.55 } : { width: h * (tex.width / tex.height), height: h },
-    );
+    this.sprite.setSize({ width: h * (tex.width / tex.height), height: h });
     const alpha = p.alpha ?? 1;
     this.sprite.alpha = alpha;
     this.sprite.alphaMode = alpha < 1 ? 'blend' : 'mask';
-    this.gear.visible = !p.lying && alpha === 1;
+    this.gear.visible = !down && alpha === 1;
     this.sprite.tint = p.tint ?? 0xffffff;
   }
 }

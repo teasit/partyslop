@@ -21,7 +21,7 @@ listed in the [README](../README.md#environment-variables).
 | `TRUST_PROXY`                                        | `0`                                   | Set to `1` when a reverse proxy sits in front of the player port (uses `X-Forwarded-For/-Proto`, sets `Secure` cookies on HTTPS).                                                                                                  |
 | `GAME_LANG`                                          | `de`                                  | Language of UI and built-in content (`de`, `en`). Games without content in that language are greyed out.                                                                                                                           |
 | `MUSIC_MODE`                                         | `auto`                                | Song Quiz audio source: `download`, `stream` or `auto`, see [Song Quiz](games/song-quiz.md#music-music).                                                                                                                           |
-| `MUSIC_PRELOAD`                                      | `1`                                   | Download/resolve all songs of all lists in the background. `0` = fetch when a Song Quiz starts.                                                                                                                                    |
+| `MUSIC_PRELOAD`                                      | `0`                                   | `1` = download/resolve all songs of all lists in the background (heavy on a small CPU). `0` = fetch when a Song Quiz starts.                                                                                                       |
 | `YTDLP_UPDATE`                                       | `0`                                   | `1` runs `yt-dlp -U` on every start – recommended, YouTube changes often.                                                                                                                                                          |
 | `YTDLP_ARGS`                                         | –                                     | Extra yt-dlp arguments, e.g. `--extractor-args youtube:player_client=web`.                                                                                                                                                         |
 | `PUID` / `PGID`                                      | `1000` / `1000`                       | User/group the server runs as. On start the container makes the writable mounts (`/data`, `/music`, `/drawings`) belong to them. **Unraid: `99` / `100`** (nobody:users). Don't combine with `--user`.                             |
@@ -46,3 +46,17 @@ listed in the [README](../README.md#environment-variables).
 The folders of the [mounts](../README.md#mounts) can be moved with `DATA_DIR`, `QUESTIONS_DIR`,
 `EMOTES_DIR`, `MUSIC_DIR`, `DRAWINGS_DIR`, `SONGS_DIR`, `FIGURES_DIR` and
 `CONTENT_DIR`.
+
+## Automatic updates
+
+A restart closes every open lobby. An update script can ask the admin port first:
+`GET /api/admin/status` returns `{ "lobbies": 2, "busy": 1, "players": 3 }`. A lobby is **busy**
+while at least one phone is connected; a TV alone or lobby bots don't count, so a TV left on
+doesn't block updates forever. Restart only when `busy` is `0`, for example:
+
+```bash
+busy=$(curl -fsS http://127.0.0.1:8081/api/admin/status | jq .busy) || exit 1
+[ "$busy" = 0 ] && docker compose pull partyslop && docker compose up -d partyslop
+```
+
+The endpoint is subject to `HOST_ALLOW` like the rest of the admin port.

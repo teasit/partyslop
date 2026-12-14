@@ -3,6 +3,7 @@ import { RoundGame } from '../base.ts';
 import { slotCorrect } from '../songs/index.ts';
 import { zeitBot } from './bot.ts';
 import {
+  countEntries,
   builtinDir,
   contentKey,
   freshFirst,
@@ -83,11 +84,16 @@ export function parseZeitFile(text: string, fallbackTitle = 'Ereignisse'): ZeitF
   return { ...r, events: r.items };
 }
 
-export const loadZeitSets = (config: Pick<Config, 'contentDir'> | null) =>
-  loadTextSets(BUILTIN_DIR, config ? customDir(config as Config) : null, parseZeitFile, {
-    field: 'events',
-    tag: 'zeitstrahl',
-  });
+export const loadZeitSets = (config: Pick<Config, 'contentDir'> | null, lang?: string) =>
+  loadTextSets(
+    builtinDir('zeitstrahl', lang),
+    config ? customDir(config as Config) : null,
+    parseZeitFile,
+    {
+      field: 'events',
+      tag: 'zeitstrahl',
+    },
+  );
 
 type DeckEvent = ZeitEvent & { setTitle: string; setIcon: string; setCustom: boolean };
 
@@ -415,6 +421,7 @@ const zeitstrahl: GameDef<ZeitSettings, ZeitTypes> = {
       'Zeitstrahl: Jede Runde erscheint ein historisches Ereignis, alle sortieren es in ihren eigenen Zeitstrahl ein. Richtig einsortiert = Karte behalten; wer zuerst genug Karten hat, gewinnt.',
   },
   contentDirs: (config) => [BUILTIN_DIR, customDir(config)],
+  countContent: (lang) => countEntries(loadZeitSets(null, lang), 'events'),
   icon: '⏳',
   minPlayers: 1,
   maxPlayers: 16,

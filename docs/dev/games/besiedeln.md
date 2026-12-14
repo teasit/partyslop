@@ -1,0 +1,117 @@
+# Besiedeln – design
+
+Game id `besiedeln` · [Player docs](../../games/besiedeln.md) · general module contract:
+[Writing a game](../../../server/games/README.md)
+
+## Files
+
+| File                                                                            |                                                                                          |
+| ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| [`shared/games/besiedeln.ts`](../../../shared/games/besiedeln.ts)               | rules data (costs, pieces, decks), boards and their graph, the contract                  |
+| [`server/games/besiedeln/engine.ts`](../../../server/games/besiedeln/engine.ts) | `Engine`: the complete rules, turn by turn; strategy helpers for bots and timeouts       |
+| [`server/games/besiedeln/index.ts`](../../../server/games/besiedeln/index.ts)   | `Besiedeln`: clocks, offline players, views, log, achievements, moderator moments        |
+| [`server/games/besiedeln/bot.ts`](../../../server/games/besiedeln/bot.ts)       | the bot: plays from the phone view like a player                                         |
+| [`client/games/besiedeln/`](../../../client/games/besiedeln/)                   | `island.ts` (the pixel-art canvas), `board.tsx` (shared parts), `host.tsx`, `player.tsx` |
+
+## Boards
+
+`makeBoard(players, kind, rng)` builds the tiles, chips and harbours:
+
+- `classic` (default): rows 3-4-5-4-3 (`SMALL`, 2–4 players) or 3-4-5-6-5-4-3 (`LARGE`, 5–6
+  players, two deserts). Terrains are shuffled; the number chips are laid in the fixed order of the
+  rules, counter-clockwise in a spiral from a corner, skipping deserts. Of the six corners the one
+  with the best `chipScore` is taken (no 6/8 next to each other, few equal neighbours, no corner with
+  too many pips).
+- `island`: the same tiles grown into a random island shape (`islandShape`), the chips shuffled
+  until 6 and 8 don't touch.
+
+Harbours (`placeHarbors`) go on coast edges spread evenly around the island, never two on one
+corner; 4 (5) generic 3 : 1 and one 2 : 1 per resource (two for wool on the large board).
+
+`graphOf(hexes)` gives the corners (`vx`, `vy` in half units, `vHex`, `vAdj`, `vEdge`) and edges
+(`eV`, `eHex`), plus per tile its corners (`hV`). Corners and edges are sorted by position, so the
+same tiles always give the same numbers – the server, the phones, the TV and the bots agree on
+every index. `harborsAt` maps each corner to its harbour.
+
+## Engine
+
+`Engine` holds the whole game: buildings per corner (`vb`: seat·2, +1 for a city), roads per edge,
+the robber, hands, development cards (`at`: the turn they were bought in), the bank and the deck.
+`act(seat, msg)` checks **who may act** before anything else – only `actor` (setup: the snake
+order; otherwise Stein 1, in part 2 Stein 2), except the discards on a 7 (`discards`: who owes how
+many) and answers to an open offer. Every message is validated (phase, position, costs, pieces
+left) and returns `{ok}` or `{ok: false, error}`; what happened is pushed to `events`.
+
+Phases: `setup` → `roll` → `main` (build, trade, cards, end) with the detours `discard` → `robber`
+→ `steal` (a 7 or a knight) and `roads` (road building card). A knight before the roll returns to
+`roll`. `endTurn` goes from part 1 to part 2 when there is a Stein 2 (5–6 players: three seats
+on), then both move on by one.
+
+Rules worth knowing: production with the bank shortage rule; the longest road is a DFS that doesn't
+pass through other players' buildings, kept on a tie, set aside when nobody is clearly longest
+after a broken road; the largest army needs 3 knights and is taken over only by more; the goal
+counts only for players on turn (`checkWin`: Stein 1 first) and includes hidden point cards.
+
+`autoMove()` finishes a turn when the time is up (setup: `bestSpot` / `bestRoad`; roll; robber:
+`robberTarget`; steal from the richest; end) and `autoDiscard` gives back what a hand has most of.
+
+## Clocks
+
+`Besiedeln` arms one clock per actor and turn part (`clockKey`): `turnTime`, at most 60 s for a
+setup step, 4 s for an offline player. On a 7 the discarders get 30 s of their own; the actor's
+remaining time is paused and resumed afterwards. Deadlines live on the game object (`endsAt`,
+`discardEndsAt`) so a pause shifts them.
+
+## Views
+
+Everybody gets the same `Table` (tiles, buildings, roads, robber, dice, bank, deck, seats with
+public counts, turn, open offer, the kraken) and the last 7 log lines; each phone adds its hand,
+its development cards (`fresh` until the next turn) and `can` – every legal spot for each piece,
+robber tiles, steal victims, playable cards, harbour rates. The phone checks costs itself. Private events:
+`stolen` (both sides), `drew`, `error`.
+
+On a big screen (`useWide`: at least 900 × 600 CSS px – a PC, a tablet) the phone page lays out
+like the TV: the island (448 × 336, as on the TV) on the left, sticky; on the right the hand,
+the moves and the development cards above the seats, bank, offer and log that `board.tsx` shares
+with the TV (`SeatRow`, `Bank`, `OfferBox`, `Log`). `#app:has(.bsp.wide)` lifts the player app's
+560 px limit. The build buttons are `pieceIconUrl` icons – the island's own `drawHouse` and road
+drawing in the seat's colour – in one row; only the big screen shows their costs, the TV has the
+`CostLegend`.
+
+The phone has select-then-confirm taps on the island (a ghost piece shows on the chosen corner,
+edge or tile; tapping it again builds), zoom (pinch, wheel, buttons) and `api.attention` for its
+turn and discards.
+
+`island.ts` draws every frame into an off-screen canvas and copies the finished frame to the
+visible one in one go; all its canvases are CPU canvases (`ctx2d`: `willReadFrequently`). On a
+Pixel 7 (Chrome) the GPU canvas showed half-drawn frames – only the ground, or some of the pieces –
+flickering every frame. The sea is written with `putImageData` only when it moves (12 fps), into
+its own layer.
+
+## The kraken
+
+A rare surprise: about every five minutes (`KRAKEN_EVERY_MS` ± 45 s, planned when play starts)
+`raiseKraken` puts `table.kraken = {id, edge, dead: null}` on a random coastal edge without a
+harbour for `KRAKEN_SHOW_MS` (5 s). The island draws it off that coast in open water
+(`krakenSpot`): rising, its tentacles waving, flinching on a hit, sinking in a cloud of ink when
+slain, diving when not. The phone counts the taps on it (`onKraken`, before corners and edges);
+the third sends `{a: 'kraken', id}` – not a move, anybody may at any time. The first to arrive
+slays it: the hidden achievement `krakenslayer`, a log line and a moderator moment; it sinks for
+2.5 s, then the next one is planned. A won game cancels it.
+
+Big ships pass by on their own (client only): `findLanes` keeps the rows where a ship's whole
+height is open water from edge to edge, one ship at a time every 25–60 s.
+
+## AI moderator
+
+`ctx.moderate` moments: `seven`, `city`, `monopoly`, `kraken` and `over`.
+
+## Tests
+
+[`test/besiedeln.test.ts`](../../../test/besiedeln.test.ts) – board shapes, chips and harbours,
+setup in snake order, turn order (out-of-turn moves are refused), production and the robber, the 7,
+development cards, trading, the paired turns of 5–6 players, 40 random games to a winner with the
+cards always adding up, one game over the network, and the kraken on a fake context (planned,
+rising off a coast without a harbour, slain once, diving, cancelled with the game).
+[`test/browser.test.ts`](../../../test/browser.test.ts): the TV dice land on the number just
+rolled, and three taps on the kraken (found by its colour on the canvas) send the kill once.

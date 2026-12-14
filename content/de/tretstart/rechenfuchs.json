@@ -1,0 +1,227 @@
+{
+  "name": "Rechenfuchs",
+  "tagline": "Die Mathe-Nachhilfe in der Hosentasche.",
+  "pitchDate": "2015-09",
+  "origin": "tv",
+  "tier": { "multiplier": 1, "label": "Plus minus null" },
+  "sources": {
+    "dhdl2": {
+      "title": "Wikipedia (de): Gründershow, Staffel 2 (Version 267374458)",
+      "url": "https://de.wikipedia.org/w/index.php?title=Die_H%C3%B6hle_der_L%C3%B6wen%2FStaffel_2&oldid=267374458"
+    },
+    "wiki": {
+      "title": "Wikipedia (de): „Math42“ (Version vom 22. Juni 2025)",
+      "url": "https://de.wikipedia.org/w/index.php?title=Math42&oldid=257254911"
+    },
+    "tsp": {
+      "title": "Der Tagesspiegel: „Berliner Familie verkauft App für 12 Millionen Euro“, 19.10.2017",
+      "url": "https://www.tagesspiegel.de/wirtschaft/math42-berliner-familie-verkauft-app-fuer-12-millionen-euro/20479708.html"
+    }
+  },
+  "facts": [
+    {
+      "value": "14 und 15",
+      "claim": "Alter der beiden Brüder, als sie anderen Schülern Nachhilfe gaben und die Idee hatten",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "2013",
+      "claim": "Idee und erste Version der App",
+      "source": "wiki",
+      "via": "Infobox"
+    },
+    {
+      "value": "Vater",
+      "claim": "Der Vater programmierte früher Schachcomputer und schrieb die App mit",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Schritt für Schritt",
+      "claim": "Lösungswege zum Aufklappen, Erklärungen, Funktionsgraphen, Übungsaufgaben",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Terme bis Matrizen",
+      "claim": "Terme, Funktionen, Gleichungen, Matrizen",
+      "source": "wiki",
+      "via": "math-42.de"
+    },
+    {
+      "value": "15. Sep 2015",
+      "claim": "Auftritt in einer Gründershow",
+      "source": "dhdl2",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "€2 Mio. für 20 %",
+      "claim": "Angebot in der Show, bis dahin die höchste Forderung der Show",
+      "source": "wiki",
+      "via": "Gründerszene"
+    },
+    {
+      "value": "€10 Mio.",
+      "claim": "Bewertung laut Angebot",
+      "source": "dhdl2",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "€100 Mio.",
+      "claim": "Marktwert, den ein Investor der Show der App zutraute",
+      "source": "wiki",
+      "via": "Gründerszene"
+    },
+    {
+      "value": "kein Deal",
+      "claim": "keine Investition, u. a. weil der Vater Geschäftsführer war",
+      "source": "wiki",
+      "via": "Gründerszene"
+    },
+    {
+      "value": "fast 3 Mio.",
+      "claim": "Downloads bis Oktober 2017",
+      "source": "tsp",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "€12 Mio.",
+      "claim": "Verkaufspreis 2017 an einen US-Bildungsanbieter",
+      "source": "tsp",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "30. Dez 2019",
+      "claim": "App eingestellt und durch eine App des Käufers ersetzt",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "€10 Mio.",
+      "claim": "Wert von 20 % bei €50 Mio. Firmenwert",
+      "source": "calc",
+      "via": "20 % × €50 Mio."
+    },
+    {
+      "value": "€20 Mio.",
+      "claim": "Wert von 20 % bei €100 Mio. Firmenwert",
+      "source": "calc",
+      "via": "20 % × €100 Mio."
+    },
+    {
+      "value": "×1,2",
+      "claim": "Verkaufspreis im Verhältnis zur Bewertung in der Show",
+      "source": "calc",
+      "via": "€12 Mio. ÷ €10 Mio."
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Rechenfuchs",
+      "text": "Die Mathe-Nachhilfe in der Hosentasche.",
+      "kicker": "Zwei Brüder, eine App, die jede Matheaufgabe erklärt.",
+      "art": ["app"],
+      "notes": [
+        "Begrüßen, Namen sagen",
+        "Frage ans Publikum: Wer hatte in der Schule Mathe-Nachhilfe?"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Mathe-Frust zu Hause",
+      "bullets": [
+        "Hausaufgaben, niemand kann helfen",
+        "Nachhilfe ist teuer",
+        "Lösungen im Buch zeigen keinen Weg"
+      ],
+      "art": ["frust"],
+      "notes": ["Das kennt jede Familie", "Kurz halten"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Eine App, die jede Aufgabe Schritt für Schritt löst – und jeden Schritt erklärt.",
+      "bullets": ["Aufgabe eintippen", "Lösungsweg aufklappen", "Graphen und Übungen dazu"],
+      "art": ["app"],
+      "notes": ["Nicht nur das Ergebnis – der Weg!", "Wie ein Nachhilfelehrer, der nie müde wird"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        { "art": "app", "text": "Aufgabe eintippen" },
+        { "art": "steps", "text": "Lösungsweg Schritt für Schritt" },
+        { "art": "graph", "text": "Graph ansehen, üben, verstehen" }
+      ],
+      "notes": ["Drei Schritte, langsam erklären", "Von Termen bis Matrizen"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Wer uns braucht",
+      "bullets": [
+        "Schülerinnen und Schüler bei den Hausaufgaben",
+        "Familien, die Nachhilfekosten sparen wollen",
+        "Lehrkräfte im Unterricht",
+        "Schulbuchverlage für ihre Produkte"
+      ],
+      "notes": ["Mehrere Zielgruppen, ein Produkt", "Verlage können zahlen"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Unser Team",
+      "items": [
+        {
+          "date": "Mit 14 und 15",
+          "text": "Die Brüder geben Nachhilfe – und merken: Die Fragen wiederholen sich."
+        },
+        {
+          "date": "2013",
+          "text": "Die Idee wird zur App – der Vater programmierte schon Schachcomputer."
+        },
+        { "date": "Als Nächstes", "text": "Mehr Sprachen, mehr Länder, Verlage als Partner" }
+      ],
+      "notes": ["Familienfirma mit viel Mathe-Wissen", "Die Brüder sind das Gesicht der Firma"]
+    },
+    {
+      "layout": "model",
+      "title": "Unser Angebot",
+      "cards": [
+        { "value": "€2 Mio.", "label": "für 20 % der Firma" },
+        { "value": "€10 Mio.", "label": "Firmenwert heute" }
+      ],
+      "text": "Die höchste Forderung, die es hier je gab – weil die App jeden Schüler erreichen kann.",
+      "notes": ["Selbstbewusst bleiben", "Software wächst ohne Lager und Lieferwagen"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Was 20 % wert sein können",
+      "bars": [
+        { "label": "Heute: €10 Mio.", "value": 2000000, "text": "€2 Mio." },
+        { "label": "Bei €50 Mio.", "value": 10000000, "text": "€10 Mio." },
+        { "label": "Bei €100 Mio.", "value": 20000000, "text": "€20 Mio." }
+      ],
+      "footnote": "Annahme: Der Firmenwert steigt. Rechenbeispiel, keine Prognose.",
+      "notes": ["Groß denken!", "Jede Schule der Welt hat Mathe"]
+    }
+  ],
+  "reveal": {
+    "basis": "Math42 (Deutschland)",
+    "headline": "Ohne Deal verkauft – für etwas mehr als den Wert aus der Show.",
+    "timeline": [
+      {
+        "date": "Sep 2015",
+        "text": "Ein Investor der Show traut der App €100 Mio. zu – trotzdem kein Deal, u. a. weil der Vater Geschäftsführer ist."
+      },
+      { "date": "2017", "text": "Fast 3 Mio. Downloads." },
+      { "date": "Okt 2017", "text": "Verkauf an einen US-Bildungsanbieter für €12 Mio." },
+      {
+        "date": "Dez 2019",
+        "text": "Die App wird eingestellt und durch eine App des Käufers ersetzt."
+      }
+    ],
+    "summary": "€12 Mio. statt €10 Mio. Bewertung: Wer in der Show eingestiegen wäre, hätte etwa ×1,2 bekommen.",
+    "art": "sold"
+  }
+}

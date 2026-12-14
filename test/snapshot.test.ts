@@ -9,6 +9,7 @@ import {
   leanOf,
   tiltPitch,
   wrapDeg,
+  OneEuro,
   TILT_MAX,
 } from '../shared/controller.ts';
 import {
@@ -16,7 +17,10 @@ import {
   collide,
   aimLevel,
   distLevel,
-  lens,
+  qualityStep,
+  shotQuality,
+  RANGE,
+  SPEED,
   PICKUP_SPOTS,
   STATUS_MS,
   GRENADE_FUSE,
@@ -25,6 +29,8 @@ import {
   photo,
   sight,
   step,
+  turnRate,
+  TURN,
   wrap180,
   BODY,
   EYE,
@@ -40,6 +46,7 @@ import {
 import snapshotGame from '../server/games/snapshot/index.ts';
 import { fly, launch } from '../server/games/snapshot/grenade.ts';
 import { createBotBrain, type BotMsg } from '../server/botbrain.ts';
+import { botRoute, findPath, RouteWalker, walkGrid } from '../server/games/snapshot/route.ts';
 import { startServer, setupTable, sleep, type Msg, type TestServer } from './helpers.ts';
 
 // ------------------------------------------------------------------ controller
@@ -64,6 +71,26 @@ test('controller: pad messages are clamped, rounded and compared', () => {
   assert.ok(padChanged(a, { ...a, x: 0.1 }));
   assert.ok(padChanged(a, { ...a, p: 2 }));
   assert.ok(padChanged(a, { ...a, b: 1 }));
+  // the One Euro filter: a trembling hand is smoothed hard, a real turn comes through fast
+  const f = new OneEuro({ minCutoff: 0.35, beta: 0.025, dCutoff: 1.2, angle: true });
+  let out = 0;
+  for (let i = 0; i < 120; i++) out = f.filter(30 + (i % 2 ? 0.6 : -0.6), i * 16);
+  assert.ok(Math.abs(out - 30) < 0.15, `tremble of ±0.6° left ${out - 30}`);
+  for (let i = 120; i < 150; i++) out = f.filter(60, i * 16);
+  assert.ok(out > 55, `half a second after a 30° turn: ${out}`);
+  // angles wrap around ±180 without a jump through 0
+  const w = new OneEuro({ minCutoff: 1, angle: true });
+  w.filter(179, 0);
+  const across = w.filter(-179, 16);
+  assert.ok(Math.abs(Math.abs(across) - 179.5) < 1.5, `across ±180: ${across}`);
+  // the heading (3D games): wrapped, rounded to half degrees, compared across ±180
+  assert.equal(cleanPad({ x: 0, y: 0, p: 0, b: 0, h: 370 })!.h, 10);
+  assert.equal(cleanPad({ x: 0, y: 0, p: 0, b: 0, h: 'north' })!.h, undefined);
+  assert.equal(packPad({ ...a, h: 12.34 }).h, 12.5);
+  assert.ok(!('h' in packPad(a)), 'no heading, none on the wire');
+  assert.ok(!padChanged({ ...a, h: 179.9 }, { ...a, h: -179.9 }), 'across ±180 is close');
+  assert.ok(padChanged({ ...a, h: 10 }, { ...a, h: 12 }));
+  assert.ok(padChanged(a, { ...a, h: 0 }), 'a heading appears');
 });
 
 test('controller: the lean of the phone from gravity, in portrait and landscape', () => {
@@ -182,23 +209,38 @@ const mover = (x: number, y: number, yaw: number, pitch = 0): Mover => ({
   moving: false,
 });
 
-test('snapshot: walking, turning on the spot, walls stop you', () => {
+test('snapshot: walking forward and back, turning on the spot, the heading, walls stop you', () => {
   const m = buildMap(5);
-  // north of the mansion on the plateau: walk east for a second
+  // north of the mansion on the plateau, facing east: the stick up walks forward for a second
   const a = mover(52, 31, 0);
-  for (let i = 0; i < 20; i++) step(m, a, { x: 1, y: 0, p: 5 }, 0.05);
-  assert.ok(a.x > 55 && a.x < 58, `walked ${a.x}`);
+  for (let i = 0; i < 20; i++) step(m, a, { x: 0, y: -1, p: 5 }, 0.05);
+  assert.ok(a.x > 52 + SPEED * 0.85 && a.x < 52 + SPEED * 1.01, `walked ${a.x}`);
+  assert.ok(Math.abs(a.y - 31) < 0.01, 'straight ahead');
   assert.equal(a.pitch, 5);
   assert.ok(a.moving);
-  // a light push only turns the camera
+  // the stick down walks backwards, slower, still facing east
+  const back = mover(52, 31, 0);
+  for (let i = 0; i < 20; i++) step(m, back, { x: 0, y: 1, p: 0 }, 0.05);
+  assert.ok(back.x < 52 && 52 - back.x < a.x - 52, `backed up to ${back.x}`);
+  assert.equal(back.yaw, 0);
+  // sideways only turns (right = clockwise on the map: towards +y), slowly when pushed lightly
   const b = mover(52, 31, 0);
-  for (let i = 0; i < 20; i++) step(m, b, { x: 0, y: 0.25, p: 0 }, 0.05);
+  for (let i = 0; i < 10; i++) step(m, b, { x: 1, y: 0, p: 0 }, 0.05);
   assert.equal(b.x, 52);
   assert.equal(b.y, 31);
-  assert.ok(Math.abs(b.yaw - 90) < 1, `turned to ${b.yaw}`);
+  assert.ok(Math.abs(b.yaw - TURN * 0.5) < 1, `turned to ${b.yaw}`);
+  const slow = mover(52, 31, 0);
+  for (let i = 0; i < 10; i++) step(m, slow, { x: 0.4, y: 0, p: 0 }, 0.05);
+  assert.ok(slow.yaw > 0 && slow.yaw < b.yaw / 4, `a light push turns slowly: ${slow.yaw}`);
+  assert.equal(turnRate(0.1), 0, 'dead zone');
+  // a phone sends its heading: it wins over the stick, and the walk follows it
+  const h = mover(52, 31, 0);
+  for (let i = 0; i < 10; i++) step(m, h, { x: 1, y: -1, p: 0, h: 90 }, 0.05);
+  assert.equal(h.yaw, 90);
+  assert.ok(h.y > 32 && Math.abs(h.x - 52) < 0.01, `walked south to ${h.y}`);
   // straight into the mansion: stopped at its wall
   const c = mover(60, 31, 90);
-  for (let i = 0; i < 60; i++) step(m, c, { x: 0, y: 1, p: 0 }, 0.05);
+  for (let i = 0; i < 60; i++) step(m, c, { x: 0, y: -1, p: 0 }, 0.05);
   const wall = MANSION.y - MANSION.h / 2;
   assert.ok(Math.abs(c.y - (wall - PLAYER_R)) < 0.01, `stands at ${c.y}`);
   assert.equal(wrap180(370), 10);
@@ -241,22 +283,33 @@ test('snapshot: photos – in the frame, blocked by the mansion, levels for dist
   const north = mover(60, 31, 90);
   const south = { ...mover(60, 49, 270), pid: 'C' };
   assert.equal(photo(m, north, [south], new Set()).caught.length, 0);
-  // too far without zoom – the zoom reaches further
-  const far = { ...mover(2 + 30, 2, 0), pid: 'D' };
+  // out of range (there is no zoom)
+  const far = { ...mover(2 + RANGE + 2, 2, 0), pid: 'D' };
   assert.equal(sight(m, mover(2, 2, 0), far), null);
-  assert.ok(lens(3).range > 30 && lens(3).fovH < lens(1).fovH);
 });
 
-test('snapshot: rating levels – closer and more central is better, zoom brings closer, tiny looks further', () => {
+test('snapshot: rating levels – closer and more central is better, tiny looks further', () => {
   assert.equal(distLevel(4), 5);
   assert.equal(distLevel(16), 2);
   assert.equal(distLevel(30), 1);
-  assert.equal(distLevel(16, 3), 4, 'zoomed in');
-  assert.ok(distLevel(8, 1, 0.5) < distLevel(8), 'a tiny player is harder');
+  assert.ok(distLevel(8, 0.5) < distLevel(8), 'a tiny player is harder');
   assert.equal(aimLevel(0, 0), 5);
   assert.equal(aimLevel(0.4, 0), 3);
   assert.equal(aimLevel(0.9, 0.5), 1);
   for (let d = 1; d < 40; d++) assert.ok(distLevel(d) >= distLevel(d + 1));
+});
+
+test('snapshot: the quality bar – empty without anybody new, red → green with the points', () => {
+  assert.equal(shotQuality(0), 0);
+  assert.equal(qualityStep(shotQuality(0)), 0);
+  // one new player: 14 (far, at the edge) … 30 (close, dead center)
+  assert.equal(qualityStep(shotQuality(14)), 1, 'red');
+  assert.equal(qualityStep(shotQuality(20)), 2, 'orange');
+  assert.equal(qualityStep(shotQuality(25)), 3, 'yellow');
+  assert.equal(qualityStep(shotQuality(30)), 4, 'green');
+  assert.equal(shotQuality(30), 1);
+  assert.equal(shotQuality(60), 1, 'a group fills it too');
+  for (let p = 14; p < 30; p++) assert.ok(shotQuality(p) < shotQuality(p + 1));
 });
 
 test('snapshot: on the slopes the camera must be tilted to get the shot', () => {
@@ -303,7 +356,7 @@ test('snapshot: on the slopes the camera must be tilted to get the shot', () => 
   assert.equal(Math.sign(s.vy), Math.sign(vert));
 });
 
-test('snapshot bots: they walk, and shoot when somebody is in the middle of the viewfinder', async () => {
+test('snapshot bots: they run the loop, and snap somebody new ahead of them (not behind)', async () => {
   const sent: BotMsg[] = [];
   const brain = createBotBrain({ send: (m) => sent.push(m), speed: 0.1 });
   const view = (data: Msg) =>
@@ -318,39 +371,63 @@ test('snapshot bots: they walk, and shoot when somebody is in the middle of the 
     cooldown: 5,
     album: [],
     others: ['X'],
-    item: 'banana',
+    item: null,
     status: null,
     statusUntil: 0,
     pickups: [],
     hazards: [],
   };
-  brain.onMessage(
-    view({ screen: 'play', key: 'play', endsAt: Date.now() + 60_000, ...base, done: false }),
-  );
-  await sleep(120);
-  assert.ok(
-    sent.some((m) => m.a === 'pad'),
-    'walks',
-  );
-  for (let i = 0; i < 20 && !sent.some((m) => m.a === 'shoot'); i++) {
-    // X stands right in front of the bot (the bot works out its viewfinder from the positions)
+  // where the bot will walk from (52, 31): towards the closest waypoint of its loop
+  const m = buildMap(5);
+  const route = botRoute(m);
+  const ahead = new RouteWalker(m, route, 52, 31).heading(52, 31, 0);
+  const at = (deg: number, d: number): [number, number] => [
+    52 + Math.cos((deg * Math.PI) / 180) * d,
+    31 + Math.sin((deg * Math.PI) / 180) * d,
+  ];
+  const tick = (x: [number, number]) =>
     brain.onMessage({
       t: 'gameEvent',
       game: 'snapshot',
       data: {
         e: 'tick',
         s: [
-          [52, 31, 0, 0, 0, 1, 10, 0, 0, 0],
-          [60, 31, 180, 0, 0, 1, 10, 0, 0, 0],
+          [52, 31, 0, 0, 0, 1, 0, 0, 0, 0],
+          [x[0], x[1], 0, 0, 0, 1, 0, 0, 0, 0],
         ],
         g: [],
       },
     } as Msg);
+  brain.onMessage(
+    view({ screen: 'play', key: 'play', endsAt: Date.now() + 60_000, ...base, done: false }),
+  );
+  // X right behind: ignored, the bot keeps walking
+  for (let i = 0; i < 10; i++) {
+    tick(at(ahead + 180, 6));
+    await sleep(30);
+  }
+  const pads = sent.filter((x) => x.a === 'pad');
+  assert.ok(pads.length && pads.every((x) => x.y === -1 && x.b === 0), 'walks on, no camera');
+  assert.ok(
+    pads.every((x) => Math.abs(wrapDeg((x.h as number) - ahead)) < 30),
+    'along its loop',
+  );
+  assert.ok(!sent.some((x) => x.a === 'shoot'), 'nobody ahead – no photo');
+  // X ahead and a bit to the side (inside the 135°): stops, holds the camera on X, snaps
+  const side = at(ahead + 45, 7);
+  for (let i = 0; i < 40 && !sent.some((x) => x.a === 'shoot'); i++) {
+    tick(side);
     await sleep(30);
   }
   assert.ok(
-    sent.some((m) => m.a === 'shoot'),
+    sent.some((x) => x.a === 'shoot'),
     'takes the photo',
+  );
+  const aimed = sent.filter((x) => x.a === 'pad' && x.b === 1);
+  assert.ok(aimed.length && aimed.every((x) => x.y === 0), 'stands still with the camera up');
+  assert.ok(
+    aimed.every((x) => Math.abs(wrapDeg((x.h as number) - (ahead + 45))) < 9),
+    'turned towards X (roughly)',
   );
   brain.onMessage(
     view({
@@ -437,7 +514,7 @@ function fakeGame(pids: string[], settings: Record<string, unknown> = {}) {
   g.skip(); // intro → play
   const r = (pid: string) => g.runners.get(pid);
   const place = (pid: string, x: number, y: number, yaw = 0) =>
-    Object.assign(r(pid), { x, y, yaw, pitch: 0, zoom: 1 });
+    Object.assign(r(pid), { x, y, yaw, pitch: 0, aiming: false });
   return { g, log, r, place };
 }
 
@@ -532,7 +609,7 @@ test('snapshot rules: bananas make you slip, claymores trap you – no photo whi
   assert.equal(r('B').status, 'trap');
   assert.ok(r('B').statusUntil - Date.now() > STATUS_MS.trap - 200);
   const x = r('B').x;
-  r('B').pad = { x: 1, y: 0, p: 0, b: 0 };
+  r('B').pad = { x: 0, y: -1, p: 0, b: 0, h: 45 };
   g.tick(0.05);
   assert.equal(r('B').x, x, 'trapped players do not move');
   r('B').readyAt = 0;
@@ -540,7 +617,7 @@ test('snapshot rules: bananas make you slip, claymores trap you – no photo whi
   assert.equal(g.photos.length, n, 'no photo in the trap');
 });
 
-test('snapshot rules: grenades fly, bounce off walls, roofs and the ground, and blow players back to a spawn', () => {
+test('snapshot rules: grenades fly, bounce off walls, roofs and the ground, knock players out and send them back to a spawn', () => {
   const m = buildMap(5);
   const house = m.rects
     .filter((b) => b.kind === 'mansion')
@@ -632,15 +709,108 @@ test('snapshot rules: grenades fly, bounce off walls, roofs and the ground, and 
   assert.equal(g.grenades.length, 0);
   const boom = log.hostEvents.find((e) => e.e === 'boom');
   assert.deepEqual([...boom.hits].sort(), ['B', 'C']);
-  for (const pid of ['B', 'C'])
+  assert.equal(boom.respawn, undefined, 'nobody jumps away at once');
+  // down for a while: lying where they were, no walking, no photos, not on photos
+  for (const pid of ['B', 'C']) {
+    assert.equal(r(pid).status, 'down', 'the blast ends any other status');
+    assert.ok(Math.abs(r(pid).statusUntil - Date.now() - STATUS_MS.down) < 200);
+  }
+  assert.equal(STATUS_MS.down, 3000);
+  const bx = r('B').x;
+  r('B').pad = { x: 0, y: -1, p: 0, b: 0, h: 0 };
+  g.tick(0.05);
+  assert.equal(r('B').x, bx, 'down players do not move');
+  assert.ok(
+    g.visibleTo(r('A')).every((t: { pid: string }) => t.pid !== 'B' && t.pid !== 'C'),
+    'down players are not on photos',
+  );
+  assert.ok(log.playerEvents.some(([pid, e]) => pid === 'B' && e.e === 'hit' && e.by === 'A'));
+  assert.ok(log.unlocked.some(([pid, id]) => pid === 'A' && id === 'bombardier'));
+  assert.equal(r('A').x, 20, 'the thrower was far away');
+  // a second blast on somebody already down changes nothing
+  g.explode({ ...gr, owner: 'A' });
+  assert.equal(log.hostEvents.filter((e) => e.e === 'boom').at(-1).hits.length, 0);
+  // after the time: back at a spawn, facing the middle
+  r('B').pad = { x: 0, y: 0, p: 0, b: 0 };
+  for (const pid of ['B', 'C']) r(pid).statusUntil = Date.now() - 1;
+  g.tick(0.05);
+  for (const pid of ['B', 'C']) {
+    assert.equal(r(pid).status, null);
     assert.ok(
       g.map.spawns.some(([x, y]: number[]) => x === r(pid).x && y === r(pid).y),
       `${pid} respawned at a spawn`,
     );
-  assert.equal(r('B').status, null, 'the blast also ends the status');
-  assert.ok(log.playerEvents.some(([pid, e]) => pid === 'B' && e.e === 'hit' && e.by === 'A'));
-  assert.ok(log.unlocked.some(([pid, id]) => pid === 'A' && id === 'bombardier'));
-  assert.equal(r('A').x, 20, 'the thrower was far away');
+    assert.ok(log.hostEvents.some((e) => e.e === 'respawn' && e.pid === pid));
+    assert.ok(log.playerEvents.some(([p, e]) => p === pid && e.e === 'respawn'));
+  }
+});
+
+test('snapshot: players walk through the trees; the loop of the bots is walkable on every map', () => {
+  const m = buildMap(7);
+  const tree = m.circles.find((c) => c.kind === 'tree' && c.x > 5 && c.y > 5)!;
+  const p = { x: tree.x, y: tree.y };
+  collide(m, p);
+  assert.deepEqual(p, { x: tree.x, y: tree.y }, 'standing in a trunk is fine');
+  // a rock still stops you
+  const rock = m.circles.find((c) => c.kind === 'rock');
+  if (rock) {
+    const q = { x: rock.x, y: rock.y + 0.1 };
+    collide(m, q);
+    assert.ok(Math.hypot(q.x - rock.x, q.y - rock.y) >= rock.r);
+  }
+  // the walk grid: the manor is blocked, the lawn in front of it not
+  const g = walkGrid(m);
+  assert.equal(g[40 * 120 + 60], 0);
+  assert.equal(g[66 * 120 + 60], 1);
+  assert.ok(findPath(m, 5, 74, 60, 67), 'out of the corner to the south lawn');
+  // from every spawn, both ways round: two laps in 90 s, hardly a waypoint given up
+  for (let seed = 1; seed <= 24; seed++) {
+    const map = buildMap(seed);
+    const route = botRoute(map);
+    for (const dir of [1, -1] as const) {
+      const [sx, sy] = map.spawns[seed % map.spawns.length];
+      const me = { x: sx, y: sy, yaw: 0, pitch: 0, moving: false };
+      const w = new RouteWalker(map, route, sx, sy, dir);
+      let passed = 0,
+        last = w.i;
+      for (let t = 0; t < 90; t += 0.05) {
+        const h = w.heading(me.x, me.y, t);
+        if (w.i !== last) {
+          passed++;
+          last = w.i;
+        }
+        step(map, me, { x: 0, y: -1, p: 0, h }, 0.05);
+      }
+      assert.ok(passed >= route.length * 2, `seed ${seed} dir ${dir}: ${passed} waypoints`);
+      assert.ok(w.skipped <= 3, `seed ${seed} dir ${dir}: gave up ${w.skipped}`);
+    }
+  }
+});
+
+test('snapshot rules: holding the shutter only looks through the camera (no zoom) – the TV sees it', () => {
+  const { g, r, place, log } = fakeGame(['A', 'B']);
+  place('A', 52, 31, 0);
+  place('B', 52 + RANGE - 1, 31, 180);
+  const i = g.order.indexOf('A');
+  r('A').pad = { x: 0, y: 0, p: 0, b: 1 };
+  g.tick(0.05);
+  assert.equal(g.rows()[i][6], 1, 'aiming');
+  r('A').pad = { x: 0, y: 0, p: 0, b: 0 };
+  g.tick(0.05);
+  assert.equal(g.rows()[i][6], 0);
+  // stunned: no camera view
+  r('A').pad = { x: 0, y: 0, p: 0, b: 1 };
+  r('A').dazzledUntil = Date.now() + 1000;
+  g.tick(0.05);
+  assert.equal(g.rows()[i][6], 0, 'dazzled players do not aim');
+  r('A').dazzledUntil = 0;
+  // far away and dead center still makes the telephoto badge – without any zoom
+  r('A').readyAt = 0;
+  g.shoot('A');
+  const shot = log.hostEvents.find((e) => e.e === 'photo');
+  assert.ok(shot && !('zoom' in shot), 'photos have no zoom any more');
+  assert.equal(shot.caught[0]?.dist, 1);
+  assert.ok(log.unlocked.some(([pid, id]) => pid === 'A' && id === 'sniper'));
 });
 
 test('snapshot rules: live points, the flash dazzles, discarded repeats, and the slideshow with stop', () => {
@@ -753,17 +923,16 @@ describe('snapshot over the network', () => {
       me.ws.send({ t: 'game', a: 'pad', x: 'left', p: 1e9 });
       me.ws.send({ t: 'game', a: 'nonsense' });
       const dx = Math.sign(MAP_W / 2 - start[0]) || 1;
-      me.ws.send({ t: 'game', a: 'pad', x: dx, y: 0, p: 12, b: 0 });
+      me.ws.send({ t: 'game', a: 'pad', x: 0, y: -1, p: 12, b: 0, h: dx > 0 ? 0 : 180 });
       const moved = await me.ws.event(
         (e) => e.e === 'tick' && e.s[i][3] === 12 && Math.abs(e.s[i][0] - start[0]) > 1,
         4000,
         'moved',
       );
       assert.equal(moved.s[i][4], 1, 'walking');
-      assert.ok(
-        !host.msgs.some((m) => m.t === 'gameEvent' && m.data.e === 'tick'),
-        'the TV gets no positions',
-      );
+      assert.equal(Math.abs(moved.s[i][2]), dx > 0 ? 0 : 180, 'facing the heading the phone sent');
+      const tv = await host.event((e) => e.e === 'tick', 2000, 'ticks on the TV');
+      assert.equal(tv.s.length, field.order.length, "the TV shows everybody's view");
 
       // the shutter: a photo event on the TV, the result on the phone, the flash charges
       me.ws.send({ t: 'game', a: 'shoot' });

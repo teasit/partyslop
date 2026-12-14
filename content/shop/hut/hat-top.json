@@ -1,9 +1,10 @@
 {
+  "version": 2,
   "name": {
     "de": "Zylinder",
     "en": "Top hat"
   },
   "order": 20,
-  "sink": 5,
-  "bevel": true
+  "bevel": true,
+  "offset": [0, 5]
 }

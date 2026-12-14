@@ -1,13 +1,12 @@
 {
+  "version": 2,
   "name": {
     "de": "Schaumstoff-Finger",
     "en": "Foam finger"
   },
   "order": 1130,
-  "arm": {
-    "place": "gadget",
-    "hold": "high",
-    "grip": [6, 21]
-  },
-  "bevel": true
+  "bevel": true,
+  "attach": "grip",
+  "pivot": [6, 21],
+  "rest": "high"
 }

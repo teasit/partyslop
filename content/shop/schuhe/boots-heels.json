@@ -1,9 +1,10 @@
 {
+  "version": 2,
   "name": {
     "de": "High Heels",
     "en": "High heels"
   },
   "order": 1300,
-  "dx": -3,
-  "bevel": true
+  "bevel": true,
+  "pivot": [3, 10]
 }

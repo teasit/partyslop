@@ -3,12 +3,12 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { useSignal } from '@preact/signals';
 import type { ComponentChildren } from 'preact';
 import { useCss, screenRouter } from '/js/common/ui.js';
-import { emoteImg } from '/js/common/pixel.js';
+import { emoteImg, reactAvatars } from '/js/common/pixel.js';
 import { screen, useEmote, useGameEvent, useOnce, type ScreenProps } from '/js/ui/screen.js';
 import { Emoji, Face, HostIntro, TimerBar, useMount } from '/js/ui/components.js';
 import { Battlefield, type Look } from './scene.js';
 import {
-  MAX_HP,
+  rotUp,
   type TankInfo,
   type TanksHostEvent,
   type TanksHostView,
@@ -33,7 +33,13 @@ export const WEAPON_ICON: Record<string, string> = {
   bomblet: '🎆',
   roller: '🎳',
   dirt: '⛰️',
-  nuke: '☢️',
+  hook: '🪝',
+  teleport: '🌀',
+  airstrike: '✈️',
+  bunker: '✈️',
+  dome: '🫧',
+  sunEye: '🔆',
+  fatman: '☢️',
   repair: '🔧',
 };
 
@@ -46,15 +52,16 @@ export function mount(root: HTMLElement, api: Api) {
     root,
     api,
     { intro: screen(Intro), play: screen(Play), break: screen(Break) },
-    { cls: 'tanks', reactions: false },
+    { cls: 'tanks' },
   );
 }
 
 function Intro({ data: d, api }: Props<'intro'>) {
   const { t } = api;
+  const turns = d.mode === 'turns';
   const rules: ComponentChildren[] = [
-    t('tanks.intro.rule1'),
-    t('tanks.intro.rule2'),
+    t(turns ? 'tanks.intro.rule1Turns' : 'tanks.intro.rule1'),
+    t(turns ? 'tanks.intro.rule2Turns' : 'tanks.intro.rule2'),
     t('tanks.intro.rule3'),
     t('tanks.intro.rule4'),
   ];
@@ -73,7 +80,11 @@ function Intro({ data: d, api }: Props<'intro'>) {
       </div>,
     );
   if (d.crates) rules.push(t('tanks.intro.rule5'));
-  const info = [t('tanks.intro.mode', { rounds: d.rounds })];
+  const info = [
+    t('tanks.intro.mode', { rounds: d.rounds }),
+    t('tanks.intro.map', { map: t(`tanks.map.${d.map}`) }),
+  ];
+  if (turns) info.push(t('tanks.intro.turns'));
   if (d.wind === 'off') info.push(t('tanks.intro.windOff'));
   if (d.wind === 'storm') info.push(t('tanks.intro.storm'));
   return (
@@ -222,19 +233,19 @@ function Play({ data: x, api }: Props<'play'>) {
     } else if (e.e === 'hit') {
       const tk = tankAt(e.pid);
       if (tk) {
-        label(tk.x, tk.dy - 50, `-${e.dmg}`, 'dmg');
+        label(tk.dx, tk.dy - 50, `-${e.dmg}`, 'dmg');
         if (e.direct && e.by !== e.pid)
-          label(tk.x, tk.dy - 64, t('tanks.board.direct'), 'direct', 1800);
+          label(tk.dx, tk.dy - 64, t('tanks.board.direct'), 'direct', 1800);
       }
     } else if (e.e === 'die') {
       const tk = tankAt(e.pid);
-      if (tk) label(tk.x, tk.dy - 20, '💀', 'skull', 2200);
+      if (tk) label(tk.dx, tk.dy - 20, e.how === 'sink' ? '🫧' : '💀', 'skull', 2200);
       audio.sad();
     } else if (e.e === 'crate') {
       const tk = tankAt(e.pid);
       if (tk)
         label(
-          tk.x,
+          tk.dx,
           tk.dy - 64,
           <span>
             <Emoji e={WEAPON_ICON[e.gift]} size={22} />
@@ -246,6 +257,10 @@ function Play({ data: x, api }: Props<'play'>) {
       audio.coin();
     } else if (e.e === 'bounce') audio.blip();
     else if (e.e === 'split') audio.pop();
+    else if (e.e === 'plane') audio.whoosh();
+    else if (e.e === 'tele') audio.blip();
+    else if (e.e === 'domeLand') audio.knock();
+    else if (e.e === 'beam') audio.blip();
   };
   const volleyFn = useRef(onVolley);
   volleyFn.current = onVolley;
@@ -259,15 +274,16 @@ function Play({ data: x, api }: Props<'play'>) {
       return {
         pid: tk.pid,
         color: p.color || '#ff4f9a',
-        face: api.faceEl(p, 24, '', 'idle', { react: false }),
+        player: p,
       };
     });
     const f = new Battlefield(stage.current!, {
-      theme: first.theme,
-      surf: first.surf,
+      world: first.world,
+      maxHp: first.maxHp,
       tanks: first.tanks,
       looks,
       crates: first.crates,
+      wind: first.wind,
       now: () => api.serverNow(),
       events: {
         onVolley: (e, late) => volleyFn.current(e, late),
@@ -281,10 +297,13 @@ function Play({ data: x, api }: Props<'play'>) {
       for (const s of f.tanks) {
         const el = nameEls.get(s.look.pid);
         if (!el) continue;
-        const [rx, ry] = f.rel(s.x, s.dy + 3);
+        // under the tracks (on a planet: on the tank's own "down")
+        const [ux, uy] = rotUp(s.rot);
+        const [rx, ry] = f.rel(s.dx - ux * 4, s.dy - uy * 4);
         el.style.left = `${rx * 100}%`;
         el.style.top = `${ry * 100}%`;
         el.classList.toggle('dead', !s.alive);
+        el.classList.toggle('active', f.active === s.look.pid);
       }
       raf = requestAnimationFrame(moveNames);
     };
@@ -299,13 +318,16 @@ function Play({ data: x, api }: Props<'play'>) {
     x.teams.find((tm) => tm.members.includes(pid));
 
   // a new view: the field follows (a volley starts, a turn begins, the round is over)
-  const last = useRef({ phase: '', turn: 0, surf: x.surf });
+  const last = useRef({ phase: '', turn: 0, cells: x.world.cells, active: null as string | null });
   useLayoutEffect(() => {
     const f = field.current!;
-    const { phase: prevPhase, turn: lastTurn } = last.current;
-    if (x.surf !== last.current.surf) {
-      last.current.surf = x.surf;
-      f.setSurf(x.surf);
+    const { phase: prevPhase, turn: lastTurn, active: lastActive } = last.current;
+    // turns mode: whose shot it is (they think about it, their name lights up)
+    f.setActive(x.active);
+    f.setWind(x.wind);
+    if (x.world.cells !== last.current.cells) {
+      last.current.cells = x.world.cells;
+      f.setWorld(x.world);
     }
     if (x.phase === 'fire' && x.volley) {
       const fresh = f.volley?.id !== x.volley.id;
@@ -323,21 +345,28 @@ function Play({ data: x, api }: Props<'play'>) {
     } else {
       f.volley = null;
       // a turn begins: positions and health from the server (the volley is over)
-      f.setTanks(x.tanks, prevPhase !== 'aim' || x.turn !== lastTurn);
+      const fresh = prevPhase !== 'aim' || x.turn !== lastTurn || x.active !== lastActive;
+      f.setTanks(x.tanks, fresh);
       f.setCrates(x.crates);
-      if (x.phase === 'aim' && (prevPhase !== 'aim' || x.turn !== lastTurn)) {
+      if (x.phase === 'aim' && fresh) {
         audio.ding();
         audio.setIntensity(0.25 + 0.5 * (x.turn / x.maxTurns));
         shout(
-          x.turn === x.maxTurns ? t('tanks.board.lastTurn') : t('tanks.board.aim'),
+          x.active
+            ? t('tanks.board.turnOf', { name: api.player(x.active).name })
+            : x.turn === x.maxTurns
+              ? t('tanks.board.lastTurn')
+              : t('tanks.board.aim'),
           'aim',
           1400,
         );
       }
     }
+    f.cheer(x.phase === 'over' ? x.winners : []);
     if (x.phase === 'over' && prevPhase !== 'over') audio.fanfare();
     last.current.phase = x.phase;
     last.current.turn = x.turn;
+    last.current.active = x.active;
     redraw();
   }, [x]);
 
@@ -363,16 +392,18 @@ function Play({ data: x, api }: Props<'play'>) {
       const s = tankAt(e.pid);
       if (s) {
         s.ready = true;
-        label(s.x, s.dy - 50, '✔', 'ready', 1000);
+        label(s.dx, s.dy - 50, '✔', 'ready', 1000);
       }
       redraw();
     }
   });
-  // emotes pop up over the tank instead of flying through the screen
+  // emotes pop up over the tank instead of flying through the screen – and the player in the
+  // tank acts the emotion out (the TV skips that when a game shows the emote itself)
   useEmote((pid, emote) => {
     const s = tankAt(pid);
     if (!s) return false;
-    label(s.x, s.dy - 58, emoteImg(emote, 48), 'emote', 2600);
+    label(s.dx, s.dy - 58, emoteImg(emote, 48), 'emote', 2600);
+    reactAvatars(pid, emote.emotion);
     return true;
   });
 
@@ -450,7 +481,7 @@ function Play({ data: x, api }: Props<'play'>) {
                 <div class="tk-hp">
                   <div
                     class={`tk-hp-fill ${hp > 50 ? 'ok' : hp > 25 ? 'mid' : 'low'}`}
-                    style={{ width: `${(hp / MAX_HP) * 100}%` }}
+                    style={{ width: `${Math.min(100, (hp / x.maxHp) * 100)}%` }}
                   />
                 </div>
               </div>

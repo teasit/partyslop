@@ -1,0 +1,961 @@
+/* Golf – a sunny pixel golf course. TV: PixiJS 3D stage (about 640 px wide, scaled up pixelated)
+   with a HUD over it; phone: the grip circle the thumb rests on while the phone swings. */
+
+.gf,
+.gf-p {
+  --gf-green: #5cb83a;
+  --gf-dark: #1d3a1a;
+  --gf-sun: #ffe14d;
+  --gf-red: #ff4057;
+  --gf-sky: #9fd4f5;
+  --gf-ink: #140c1c;
+}
+
+/* ------------------------------------------------------------------ TV: calibration */
+
+.screen.gf {
+  padding: 0;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(#9fd4f5 0 55%, #5cb83a 55% 100%);
+}
+.chip.gf-ok {
+  background: var(--gf-green);
+  color: #fff;
+}
+
+.chip.gf-warm {
+  background: var(--gf-sun);
+  color: var(--gf-ink);
+}
+
+/* ------------------------------------------------------------------ TV: the driving range */
+
+.gf-range-tv {
+  display: flex;
+  flex-direction: column;
+  gap: 1.6vh;
+  width: 100%;
+  height: 100vh;
+  /* the host buttons sit top right */
+  padding: 9vh 3vw 2vh;
+  box-sizing: border-box;
+}
+.gf-range-head {
+  flex: none;
+  display: flex;
+  gap: 3vw;
+  align-items: stretch;
+}
+.gf-range-titlebox {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1vh;
+}
+.gf-range-titlebox h1 {
+  margin: 0;
+  font-size: 5vh;
+  color: #fff;
+  text-shadow: 0.4vh 0.4vh 0 var(--gf-ink);
+}
+.gf-range-hint {
+  font-size: 2.4vh;
+  color: var(--gf-ink);
+  background: rgba(255, 255, 255, 0.85);
+  border: 0.35vh solid var(--gf-ink);
+  padding: 0.8vh 1.2vw;
+}
+.gf-range-holes {
+  font-size: 2.2vh;
+  color: #fff;
+  text-shadow: 0.25vh 0.25vh 0 var(--gf-ink);
+}
+/* the steps, acted out by a pixel golfer */
+.gf-demo {
+  display: flex;
+  align-items: center;
+  gap: 1.5vw;
+  background: rgba(20, 12, 28, 0.85);
+  border: 0.35vh solid var(--gf-ink);
+  padding: 1vh 1.5vw;
+}
+.gf-demo canvas {
+  height: 19vh;
+  width: auto;
+  image-rendering: pixelated;
+}
+.gf-demo-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 0.8vh;
+  max-width: 34vw;
+}
+.gf-demo-step {
+  display: flex;
+  gap: 1vh;
+  align-items: flex-start;
+  color: #a89cc0;
+  transition: color 0.15s;
+}
+.gf-demo-step b {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 3.6vh;
+  height: 3.6vh;
+  font-size: 2.2vh;
+  background: #4a4060;
+  color: #fff;
+}
+.gf-demo-step.on {
+  color: #fff;
+}
+.gf-demo-step.on b {
+  background: var(--gf-sun);
+  color: var(--gf-ink);
+}
+.gf-demo-k {
+  font-size: 2.6vh;
+}
+.gf-demo-sub {
+  font-size: 1.7vh;
+  line-height: 1.3;
+}
+.gf-demo-more {
+  font-size: 1.7vh;
+  color: #7dff6a;
+}
+
+/* a lane per player */
+.gf-lanes {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 2), 1fr);
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 1.2vh 1.5vw;
+}
+.gf-lane {
+  position: relative;
+  min-height: 0;
+  border: 0.4vh solid var(--gf-ink);
+  /* around the fitted picture: sky above the horizon, grass below */
+  background: linear-gradient(#c4e8fa 0 52%, #5cb83a 52%);
+  overflow: hidden;
+}
+.gf-lane.ready {
+  border-color: #7dff6a;
+  box-shadow: 0 0 0 0.3vh var(--gf-ink);
+}
+.gf-lane > canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  object-fit: contain;
+}
+.gf-lane-head {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: flex;
+  align-items: center;
+  gap: 0.8vh;
+  padding: 0.4vh 1vh 0.4vh 0.5vh;
+  font-size: 2.2vh;
+  color: #fff;
+  background: rgba(20, 12, 28, 0.85);
+}
+.gf-lane-info {
+  position: absolute;
+  right: 0.8vh;
+  bottom: 0.8vh;
+  max-width: 70%;
+}
+.gf-lane-why {
+  background: rgba(20, 12, 28, 0.85);
+  color: #fff;
+  padding: 0.5vh 1vh;
+  font-size: 1.9vh;
+  text-align: right;
+}
+.gf-lane-r {
+  color: #ffb0a0;
+}
+.gf-lane-r.good {
+  color: #7dff6a;
+}
+
+.gf-banner-why {
+  background: rgba(20, 12, 28, 0.88);
+  color: #ffb0a0;
+  padding: 0.6vh 1.4vh;
+  font-size: 2.4vh;
+  max-width: 60vw;
+  text-align: center;
+}
+.gf-banner-why b {
+  color: #fff;
+}
+.gf-banner-why.good {
+  color: #7dff6a;
+}
+
+/* ------------------------------------------------------------------ TV: the course */
+
+.gf-stage {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: var(--gf-sky);
+}
+.gf-hud {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  font-size: 2.2vh;
+}
+.gf-hud-top {
+  position: absolute;
+  top: 2vh;
+  left: 2vh;
+  display: flex;
+  gap: 1.5vh;
+  align-items: stretch;
+}
+.gf-holeinfo,
+.gf-windbox,
+.gf-upbar,
+.gf-map {
+  background: rgba(20, 12, 28, 0.82);
+  color: #fff;
+  border: 0.35vh solid var(--gf-ink);
+  box-shadow: 0 0.5vh 0 rgba(0, 0, 0, 0.25);
+}
+.gf-holeinfo {
+  padding: 1vh 1.6vh;
+}
+.gf-holeno {
+  font-size: 3.4vh;
+  color: var(--gf-sun);
+  line-height: 1.1;
+}
+.gf-holesub {
+  font-size: 2vh;
+  opacity: 0.9;
+}
+.gf-windbox {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0.6vh 1.6vh;
+  min-width: 10vh;
+}
+.gf-windarrow {
+  font-size: 3.6vh;
+  line-height: 1;
+  color: #bfe8ff;
+  /* ➤ points right: 0° (towards the green) means up */
+  rotate: -90deg;
+}
+.gf-windlbl {
+  font-size: 1.8vh;
+}
+
+/* the hole from above */
+.gf-map {
+  position: absolute;
+  /* below the host buttons */
+  top: 11vh;
+  right: 2vh;
+  height: 42vh;
+  padding: 0.6vh;
+}
+.gf-map canvas {
+  height: 100%;
+  width: auto;
+  display: block;
+  image-rendering: pixelated;
+}
+
+.gf-upbar {
+  position: absolute;
+  /* bottom left: the ball sits in the middle of the picture */
+  left: 2vh;
+  bottom: 2.5vh;
+  min-width: 60vh;
+  max-width: 62vw;
+  padding: 1vh 1.6vh 0.8vh;
+  transition:
+    opacity 0.3s,
+    transform 0.3s;
+}
+.gf-upbar.hidden {
+  display: block;
+  opacity: 0;
+  transform: translateY(3vh);
+}
+.gf-upinfo {
+  display: flex;
+  align-items: center;
+  gap: 1.4vh;
+  margin-bottom: 0.8vh;
+}
+.gf-upname {
+  flex: 1;
+}
+.gf-upname b {
+  font-size: 2.8vh;
+}
+.gf-upname .muted {
+  color: #d8d0e8;
+}
+.chip.gf-clubchip {
+  background: #fff;
+  color: var(--gf-ink);
+}
+.chip.gf-clubchip b {
+  color: var(--gf-red);
+}
+.chip.gf-aimchip {
+  background: var(--gf-sun);
+  color: var(--gf-ink);
+}
+.chip.gf-pose {
+  background: #6a5c80;
+  color: #fff;
+}
+.chip.gf-pose.address {
+  background: var(--gf-green);
+}
+.chip.gf-pose.swing {
+  background: var(--gf-sun);
+  color: var(--gf-ink);
+  animation: gf-pulse 0.4s ease-in-out infinite alternate;
+}
+@keyframes gf-pulse {
+  to {
+    transform: scale(1.12);
+  }
+}
+
+/* the result of a shot */
+.gf-banner {
+  position: absolute;
+  left: 50%;
+  top: 18vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1vh;
+  transform: translate(-50%, -4vh) scale(0.6);
+  opacity: 0;
+  transition:
+    opacity 0.25s,
+    transform 0.4s cubic-bezier(0.3, 1.6, 0.5, 1);
+}
+.gf-banner.show {
+  opacity: 1;
+  transform: translate(-50%, 0) scale(1);
+}
+.gf-banner-av canvas {
+  width: calc(68px * 1.6);
+  height: auto;
+  image-rendering: pixelated;
+  filter: drop-shadow(0 0.5vh 0 rgba(0, 0, 0, 0.35));
+}
+.gf-banner-big {
+  font-size: 9vh;
+  line-height: 1;
+  color: #fff;
+  text-shadow:
+    0.6vh 0.6vh 0 var(--gf-ink),
+    -0.3vh -0.3vh 0 var(--gf-ink),
+    0.3vh -0.3vh 0 var(--gf-ink),
+    -0.3vh 0.3vh 0 var(--gf-ink);
+  white-space: nowrap;
+}
+.gf-banner-small {
+  display: flex;
+  gap: 1vh;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.gf-banner-small .chip {
+  background: rgba(20, 12, 28, 0.85);
+  color: #fff;
+  font-size: 2.2vh;
+}
+.gf-banner.o-holeInOne .gf-banner-big,
+.gf-banner.o-albatross .gf-banner-big,
+.gf-banner.o-eagle .gf-banner-big {
+  color: var(--gf-sun);
+  animation: gf-shine 0.5s steps(2) infinite;
+}
+.gf-banner.o-birdie .gf-banner-big {
+  color: #7dff6a;
+}
+.gf-banner.o-bogey .gf-banner-big,
+.gf-banner.o-double .gf-banner-big,
+.gf-banner.o-triple .gf-banner-big,
+.gf-banner.o-worse .gf-banner-big,
+.gf-banner.pen .gf-banner-big {
+  color: #ff8a8a;
+  font-size: 7vh;
+}
+@keyframes gf-shine {
+  50% {
+    color: #fff;
+  }
+}
+
+/* the scorecard over the course */
+.gf-overlay {
+  position: absolute;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2vh;
+  background: rgba(20, 12, 28, 0.35);
+}
+.gf-overlay.show {
+  display: flex;
+}
+.gf-done {
+  font-size: 7vh;
+  color: var(--gf-sun);
+  text-shadow: 0.5vh 0.5vh 0 var(--gf-ink);
+}
+.gf-scorecard {
+  background: #fffbea;
+  color: var(--gf-ink);
+  border: 0.5vh solid var(--gf-ink);
+  padding: 1.6vh 2vh;
+  max-width: 94vw;
+  max-height: 80vh;
+  overflow: hidden;
+}
+.gf-sc-title {
+  font-size: 3.4vh;
+  text-align: center;
+  margin-bottom: 1vh;
+  color: #2f7a28;
+}
+.gf-scorecard table {
+  border-collapse: collapse;
+  font-size: 2.4vh;
+}
+.gf-scorecard th,
+.gf-scorecard td {
+  padding: 0.5vh 1vh;
+  text-align: center;
+  border-bottom: 0.2vh dashed #c9bf9a;
+}
+.gf-sc-head th {
+  background: #2f7a28;
+  color: #fff;
+}
+.gf-sc-head th.cur {
+  background: var(--gf-sun);
+  color: var(--gf-ink);
+}
+tr.gf-sc-par td {
+  color: #7a7060;
+  font-size: 2vh;
+}
+.gf-sc-name {
+  display: flex;
+  align-items: center;
+  gap: 1vh;
+  text-align: left !important;
+  white-space: nowrap;
+  max-width: 28vw;
+  overflow: hidden;
+}
+td.gf-sc {
+  min-width: 4.2vh;
+}
+td.gf-sc.birdie {
+  box-shadow: inset 0 0 0 0.3vh #d93a3a;
+  border-radius: 50%;
+}
+td.gf-sc.eagle {
+  box-shadow:
+    inset 0 0 0 0.3vh #d93a3a,
+    inset 0 0 0 0.6vh #fffbea,
+    inset 0 0 0 0.9vh #d93a3a;
+  border-radius: 50%;
+}
+td.gf-sc.bogey {
+  box-shadow: inset 0 0 0 0.3vh #3a6ad9;
+}
+td.gf-sc.dbl {
+  box-shadow:
+    inset 0 0 0 0.3vh #3a6ad9,
+    inset 0 0 0 0.6vh #fffbea,
+    inset 0 0 0 0.9vh #3a6ad9;
+}
+.gf-sc-tot {
+  font-weight: bold;
+}
+.gf-sc-topar.under {
+  color: #d93a3a;
+}
+.gf-sc-topar.over {
+  color: #3a6ad9;
+}
+
+/* the middle of the picture – the golfer, the ball and its line to the green: emotes pop up over the
+   course left and right of it, never in it (keepOut in host.ts) */
+.gf-playline {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 30%;
+  right: 30%;
+}
+
+/* confetti for birdies and better */
+.gf-confetti {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+  overflow: hidden;
+}
+.gf-confetti i {
+  position: absolute;
+  top: -2vh;
+  width: 1.2vh;
+  height: 1.2vh;
+  animation: gf-fall linear forwards;
+}
+@keyframes gf-fall {
+  to {
+    transform: translate(var(--dx, 0), 105vh) rotate(720deg);
+  }
+}
+
+/* ------------------------------------------------------------------ phone */
+
+.gf-p {
+  user-select: none;
+  -webkit-user-select: none;
+}
+.gf-calib,
+.gf-wait,
+.gf-shot {
+  gap: min(1.2rem, 2dvh);
+  text-align: center;
+}
+/* waiting: the own last shot stays, who is up is a line above it */
+.gf-waitline {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.95rem;
+  color: #c8bfd8;
+}
+.gf-lastshot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: min(0.9rem, 1.6dvh);
+  width: 100%;
+  padding: 0.8rem 0.6rem;
+  background: rgba(255, 255, 255, 0.06);
+  border: 0.2rem solid #4a4060;
+  box-sizing: border-box;
+}
+.gf-lastshot-k {
+  font-size: 0.85rem;
+  color: var(--gf-sun);
+}
+.gf-calib-title {
+  font-size: 1.3rem;
+  color: var(--gf-sun);
+}
+/* the three steps of the calibration */
+.gf-how {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: how;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  text-align: left;
+  max-width: 26rem;
+}
+.gf-how li {
+  counter-increment: how;
+  display: flex;
+  gap: 0.6rem;
+  align-items: flex-start;
+  font-size: 1rem;
+  line-height: 1.3;
+}
+.gf-how li::before {
+  content: counter(how);
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 1.6rem;
+  height: 1.6rem;
+  background: var(--gf-sun);
+  color: var(--gf-ink);
+}
+.gf-last {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  justify-content: center;
+  min-height: 1.4em;
+}
+.gf-practice {
+  font-size: 0.95rem;
+  color: #d8d0e8;
+}
+.gf-text {
+  font-size: 1.05rem;
+  line-height: 1.45;
+  max-width: 26rem;
+}
+.gf-steps {
+  display: flex;
+  gap: 0.5rem;
+}
+.gf-step {
+  width: 2.4rem;
+  height: 0.5rem;
+  background: #4a4060;
+}
+.gf-step.on {
+  background: var(--gf-sun);
+}
+.gf-step.ok {
+  background: var(--gf-green);
+}
+.gf-notes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  justify-content: center;
+}
+.gf-status {
+  min-height: 1.6em;
+  font-size: 1.15rem;
+}
+.gf-status.go {
+  color: #7dff6a;
+}
+.gf-status.live {
+  color: var(--gf-sun);
+}
+.gf-status.err {
+  color: #ff8a8a;
+}
+
+/* the grip: the thumb rests on it the whole swing */
+.gf-grip {
+  position: relative;
+  flex: none;
+  /* fits next to everything else on one screen: no scrolling */
+  width: min(52vw, 15rem, 30dvh);
+  aspect-ratio: 1;
+  margin: 0 auto;
+  border-radius: 50%;
+  background: #2a2238;
+  border: 0.35rem solid #120c1c;
+  box-shadow:
+    inset 0 -0.5rem 0 rgba(0, 0, 0, 0.35),
+    0 0.4rem 0 rgba(0, 0, 0, 0.3);
+  transition: background 0.2s;
+  touch-action: none;
+}
+.gf-grip-ring {
+  position: absolute;
+  inset: 12%;
+  border-radius: 50%;
+  border: 0.3rem dashed #6a5c80;
+}
+.gf-grip-dot {
+  position: absolute;
+  inset: 36%;
+  border-radius: 50%;
+  background: #6a5c80;
+}
+.gf-grip.settle {
+  background: #4a3a18;
+}
+.gf-grip.settle .gf-grip-ring {
+  border-color: var(--gf-sun);
+  animation: gf-spin 2s linear infinite;
+}
+.gf-grip.ready {
+  background: #1f5a1a;
+}
+.gf-grip.ready .gf-grip-ring,
+.gf-grip.ready .gf-grip-dot {
+  border-color: #7dff6a;
+  background: #7dff6a;
+}
+.gf-grip.ready .gf-grip-ring {
+  background: none;
+  border-style: solid;
+}
+.gf-grip.swing {
+  background: #6a5a10;
+}
+.gf-grip.swing .gf-grip-dot {
+  background: var(--gf-sun);
+}
+.gf-grip.done {
+  background: #2a2238;
+  opacity: 0.6;
+}
+@keyframes gf-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.gf-turn {
+  gap: min(0.7rem, 1.4dvh);
+  min-height: 0;
+}
+.gf-top {
+  text-align: center;
+}
+.gf-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  justify-content: center;
+  margin-top: 0.4rem;
+}
+.gf-dist {
+  font-size: 1.4rem;
+  margin-top: 0.3rem;
+}
+.gf-wind {
+  display: inline-block;
+  margin-left: 0.8rem;
+  font-size: 1rem;
+  color: #bfe8ff;
+}
+.gf-row {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+}
+.btn.gf-arrow {
+  flex: none;
+  width: 3.4rem;
+  min-width: 0;
+  padding: 0.6rem 0;
+  font-size: 1.3rem;
+}
+.gf-club,
+.gf-aim {
+  flex: 1;
+  text-align: center;
+}
+.gf-clubshort {
+  font-size: 1.8rem;
+  color: var(--gf-sun);
+  line-height: 1;
+}
+.gf-clubname {
+  font-size: 1rem;
+}
+.gf-rec,
+.gf-aim .lbl,
+.gf-aimsub {
+  font-size: 0.8rem;
+  color: #a89cc0;
+  min-height: 1em;
+}
+.gf-aim {
+  cursor: pointer;
+}
+.gf-aimval {
+  font-size: 1.2rem;
+  color: #7dff6a;
+}
+.gf-aimval.off {
+  color: var(--gf-sun);
+}
+.gf-pad {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+}
+
+/* the swing meter without sensors */
+.gf-pad.meter {
+  flex-direction: row;
+}
+.gf-meter {
+  position: relative;
+  width: 3rem;
+  height: min(36dvh, 18rem);
+  background: #2a2238;
+  border: 0.3rem solid #120c1c;
+}
+.gf-meter-zero {
+  position: absolute;
+  left: -0.4rem;
+  right: -0.4rem;
+  bottom: 15%;
+  height: 0.25rem;
+  background: #7dff6a;
+}
+.gf-meter-fill {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 15%;
+  height: 0;
+  background: linear-gradient(to top, var(--gf-green), var(--gf-sun), var(--gf-red));
+}
+.gf-meter-mark {
+  position: absolute;
+  left: -0.6rem;
+  right: -0.6rem;
+  bottom: 15%;
+  height: 0.35rem;
+  background: #fff;
+}
+.btn.gf-meter-btn {
+  width: min(9rem, 22dvh);
+  height: min(9rem, 22dvh);
+  border-radius: 50%;
+  font-size: 1.2rem;
+}
+
+.gf-card {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+  justify-content: center;
+}
+.gf-cell {
+  min-width: 1.8rem;
+  padding: 0.2rem 0.3rem;
+  background: #2a2238;
+  text-align: center;
+}
+.gf-cell.under {
+  color: #ff8a8a;
+}
+.gf-cell.over {
+  color: #8ab4ff;
+}
+.gf-cell.tot {
+  background: #4a4060;
+  padding: 0.2rem 0.6rem;
+}
+.gf-big {
+  font-size: 2.6rem;
+  line-height: 1.1;
+}
+.gf-big.o-holeInOne,
+.gf-big.o-albatross,
+.gf-big.o-eagle {
+  color: var(--gf-sun);
+}
+.gf-big.o-birdie {
+  color: #7dff6a;
+}
+.gf-big.pen {
+  color: #ff8a8a;
+  font-size: 1.8rem;
+}
+.chip.gf-gimme {
+  background: var(--gf-green);
+  color: #fff;
+}
+
+/* the range on the phone: big, readable at a glance */
+.gf-range {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: min(0.8rem, 1.6dvh);
+  text-align: center;
+}
+.gf-range-title {
+  font-size: 1.1rem;
+  color: var(--gf-sun);
+}
+.gf-bigstate {
+  font-size: 1.6rem;
+  line-height: 1.15;
+  min-height: 2.3em;
+  display: grid;
+  place-items: center;
+}
+.gf-bigstate.go {
+  color: #7dff6a;
+}
+.gf-bigstate.live {
+  color: var(--gf-sun);
+}
+.gf-bigstate.err {
+  color: #ff8a8a;
+  font-size: 1.2rem;
+}
+.gf-result {
+  min-height: 2em;
+}
+.gf-result-big {
+  font-size: 1.6rem;
+}
+.gf-result-big .muted {
+  font-size: 0.9rem;
+}
+.gf-why {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  max-width: 26rem;
+}
+.gf-why-miss {
+  font-size: 1.2rem;
+  color: #fff;
+}
+.gf-why-r {
+  background: #2a2238;
+  padding: 0.35rem 0.6rem;
+  text-align: left;
+  border-left: 0.3rem solid #ff8a8a;
+}
+.gf-why-r.good {
+  border-left-color: #7dff6a;
+}
+.gf-why-k {
+  font-size: 1rem;
+}
+.gf-why-tip {
+  font-size: 0.85rem;
+  color: #a8e0ff;
+}
+.btn.gf-ready.done {
+  background: var(--gf-green);
+  color: #fff;
+  font-size: 0.9rem;
+}

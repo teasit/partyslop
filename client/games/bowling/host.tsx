@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { useCss, screenRouter } from '/js/common/ui.js';
-import { emoteImg } from '/js/common/pixel.js';
+import { AvatarSprite, emoteImg } from '/js/common/pixel.js';
 import { screen, useEmote, useGameEvent, useOnce, type ScreenProps } from '/js/ui/screen.js';
 import { Face, HostIntro, IconText, TimerBar, useMount } from '/js/ui/components.js';
 import { BowlingStage, type Bowler } from './scene.js';
@@ -184,10 +184,7 @@ function Lane({ data: x, api }: Props<'lane'>) {
     if (!b) {
       const p = api.player(pid);
       // the bowler is seen from behind while throwing
-      b = {
-        back: api.avatarEl(p, { scale: 1, react: false, facing: 'back' }).querySelector('canvas')!,
-        color: p.color,
-      };
+      b = { sprite: new AvatarSprite(p), color: p.color };
       avatars.set(pid, b);
     }
     return b;

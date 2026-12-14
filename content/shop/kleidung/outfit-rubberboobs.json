@@ -1,9 +1,12 @@
 {
+  "version": 2,
   "name": {
     "de": "Gummibrüste im Leo-Bikini (JGA)",
     "en": "Rubber boobs in a leopard bikini (bachelorette)"
   },
   "nsfw": true,
   "order": 920,
-  "arms": "#f2c79b"
+  "limb": {
+    "sleeve": "#f2c79b"
+  }
 }

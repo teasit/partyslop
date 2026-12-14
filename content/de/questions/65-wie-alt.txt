@@ -7,7 +7,7 @@
 Wie alt wurde Albert Einstein? | 76 | Jahre | Er starb 1955 in Princeton. | Älter als 70. | Weniger als 80.
 Wie alt wurde Elvis Presley? | 42 | Jahre | Er starb 1977 in Graceland. | Älter als 40. | Weniger als 45.
 Wie alt wurde Freddie Mercury? | 45 | Jahre | Er starb 1991, einen Tag nachdem er seine Krankheit öffentlich gemacht hatte. | Älter als 40. | Weniger als 50.
-Wie alt wurde Michael Jackson? | 50 | Jahre | Er starb 2009 kurz vor einer großen Comeback-Tour. | Eine runde Zahl. | Ein halbes Jahrhundert.
+Wie alt wurde Michael Jackson? | 50 | Jahre | Er starb 2009 kurz vor einer großen Comeback-Tour. | Älter als 45. | Weniger als 55.
 Wie alt wurde Marilyn Monroe? | 36 | Jahre | Sie starb 1962 in Los Angeles. | Älter als 35. | Weniger als 40.
 Wie alt wurde Prinzessin Diana? | 36 | Jahre | Sie starb 1997 bei einem Autounfall in Paris. | Älter als 35. | Weniger als 40.
 Wie alt wurde Queen Elizabeth II.? | 96 | Jahre | Sie starb 2022 auf Schloss Balmoral. | Älter als 95. | Weniger als 100.
@@ -16,7 +16,7 @@ Wie alt wurde Ludwig van Beethoven? | 56 | Jahre | In seinen letzten Jahren war 
 Wie alt wurde Franz Schubert? | 31 | Jahre | Trotzdem hinterließ er über 600 Lieder. | Älter als 30. | Weniger als 35.
 Wie alt wurde Vincent van Gogh? | 37 | Jahre | Sein künstlerisches Werk entstand in nur zehn Jahren. | Älter als 35. | Weniger als 40.
 Wie alt wurde Jimi Hendrix? | 27 | Jahre | Wie Janis Joplin, Jim Morrison, Kurt Cobain und Amy Winehouse – der „Club 27“. | Weniger als 30. | Mehr als 25.
-Wie alt wurde James Dean? | 24 | Jahre | Er starb 1955 bei einem Autounfall – nach nur drei großen Filmen. | Weniger als 25. | Zwei Dutzend.
+Wie alt wurde James Dean? | 24 | Jahre | Er starb 1955 bei einem Autounfall – nach nur drei großen Filmen. | Weniger als 25. | Mehr als 20.
 Wie alt wurde Heath Ledger? | 28 | Jahre | Seinen Oscar für den Joker bekam er nach seinem Tod. | Weniger als 30. | Mehr als 25.
 Wie alt wurde Whitney Houston? | 48 | Jahre | Sie starb 2012 am Abend vor den Grammys. | Weniger als 50. | Mehr als 45.
 Wie alt wurde David Bowie? | 69 | Jahre | Zwei Tage vorher erschien sein letztes Album „Blackstar“. | Weniger als 70. | Mehr als 65.

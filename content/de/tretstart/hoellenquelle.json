@@ -1,0 +1,216 @@
+{
+  "name": "Höllenquelle",
+  "tagline": "Wasser. Aber mit Totenkopf.",
+  "pitchDate": "2019-01",
+  "origin": "vc",
+  "tier": {
+    "multiplier": 8,
+    "label": "Riesenerfolg"
+  },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „Liquid Death“ (Version 1390925805)",
+      "url": "https://en.wikipedia.org/w/index.php?oldid=1390925805"
+    }
+  },
+  "facts": [
+    {
+      "value": "Dez 2018",
+      "claim": "Gründung",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Jan 2019",
+      "claim": "Verkaufsstart im Onlineshop",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$1,6 Mio.",
+      "claim": "erste Finanzierungsrunde 2019",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Dosen",
+      "claim": "Wasser in großen Dosen mit Heavy-Metal-Design",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$9 Mio.",
+      "claim": "Finanzierungsrunde Feb 2020",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$23 Mio.",
+      "claim": "Finanzierungsrunde Sep 2020",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$45 Mio.",
+      "claim": "Umsatz 2021",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$263 Mio.",
+      "claim": "Einzelhandelsumsatz 2023",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$1,4 Mrd.",
+      "claim": "Bewertung März 2024",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$5 Mio.",
+      "claim": "Rechenbeispiel: 5 Mio. Dosen × $1",
+      "source": "calc",
+      "via": "Annahme $1 pro Dose"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Höllenquelle",
+      "text": "Wasser. Aber mit Totenkopf.",
+      "kicker": "Wir suchen Investoren für den Start.",
+      "art": ["can"],
+      "notes": ["Begrüßen, Namen sagen", "Ein Satz: Was ist das Produkt?"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Wasser ist langweilig",
+      "bullets": [
+        "Jede Flasche sieht gleich aus",
+        "Plastikflaschen landen im Müll",
+        "Coole Getränke sind voller Zucker"
+      ],
+      "art": ["bottle"],
+      "notes": ["Wer trinkt auf Partys Wasser?", "Und warum nicht?"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "bullets": [
+        "Stilles Wasser in der großen Dose",
+        "Design wie eine Metal-Band",
+        "Dosen lassen sich gut recyceln"
+      ],
+      "art": ["can"],
+      "notes": ["Sieht aus wie ein Bier – ist aber Wasser"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Für wen?",
+      "bullets": [
+        "Leute, die nichts Süßes wollen",
+        "Leute, die auf Partys cool aussehen wollen",
+        "Konzerte, Festivals, Bars"
+      ],
+      "notes": ["Zielgruppe zeigen"]
+    },
+    {
+      "layout": "model",
+      "title": "Geschäftsmodell",
+      "cards": [
+        {
+          "value": "Online",
+          "label": "seit Januar 2019"
+        },
+        {
+          "value": "Marke",
+          "label": "Fans kaufen auch Shirts"
+        }
+      ],
+      "text": "Wasser ist billig – die Marke macht den Preis.",
+      "notes": ["Wir verkaufen ein Gefühl, kein Wasser"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Unser Vorsprung",
+      "bullets": [
+        "Wir verkaufen keine Ware, sondern Witz",
+        "Die Werbung teilen Leute freiwillig",
+        "Erste Runde mit $1,6 Mio. gesichert"
+      ],
+      "notes": ["Witzige Werbung kostet wenig"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Nächste Schritte",
+      "items": [
+        {
+          "date": "Dez 2018",
+          "text": "Gründung"
+        },
+        {
+          "date": "Jan 2019",
+          "text": "Onlineshop live"
+        },
+        {
+          "date": "Als Nächstes",
+          "text": "Supermärkte und Festivals"
+        }
+      ],
+      "notes": ["Wofür ist das Geld?"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz",
+      "bars": [
+        {
+          "label": "500.000 Dosen",
+          "value": 500000,
+          "text": "$0,5 Mio."
+        },
+        {
+          "label": "5 Mio. Dosen",
+          "value": 5000000,
+          "text": "$5 Mio."
+        },
+        {
+          "label": "50 Mio. Dosen",
+          "value": 50000000,
+          "text": "$50 Mio."
+        }
+      ],
+      "footnote": "Annahme: $1 pro Dose. Rechenbeispiel, keine Prognose.",
+      "notes": ["Wasser trinkt jeder"]
+    }
+  ],
+  "reveal": {
+    "basis": "Liquid Death (USA)",
+    "headline": "Wasser in der Dose wurde zur Marke mit Milliardenbewertung.",
+    "timeline": [
+      {
+        "date": "Jan 2019",
+        "text": "Verkaufsstart im Onlineshop."
+      },
+      {
+        "date": "2020",
+        "text": "Zwei Runden: $9 Mio. und $23 Mio."
+      },
+      {
+        "date": "2021",
+        "text": "$45 Mio. Umsatz."
+      },
+      {
+        "date": "2023",
+        "text": "$263 Mio. Einzelhandelsumsatz."
+      },
+      {
+        "date": "März 2024",
+        "text": "Bewertung: $1,4 Mrd."
+      }
+    ],
+    "summary": "Von $1,6 Mio. Startkapital zur Bewertung von $1,4 Mrd. in fünf Jahren.",
+    "art": "can"
+  }
+}

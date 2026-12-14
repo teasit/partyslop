@@ -5,7 +5,16 @@
  * Game specific data (the `data` of game views and events) is described per game in
  * shared/games/<id>.ts.
  */
-import type { Emotion, FaceEmotion, Item, ItemPrices, Pose, Skin, Slot } from './items.ts';
+import type {
+  Emotion,
+  FaceEmotion,
+  Item,
+  ItemPrices,
+  Pose,
+  SelfieView,
+  Skin,
+  Slot,
+} from './items.ts';
 
 export type Phase = 'lobby' | 'game' | 'podium' | 'stats';
 
@@ -45,6 +54,8 @@ export interface PublicProfile {
   avatar: string | null;
   /** selfies per emotion (optional, fall back to `avatar`) */
   faces: Partial<Record<FaceEmotion, string>>;
+  /** selfies from the side (facing right) and from behind (optional: the pixel head) */
+  views?: Partial<Record<SelfieView, string>>;
   equip: Partial<Record<Slot, string>>;
   title: Title | null;
   /** head skin instead of the pixel face (only when set; bots: robot) */
@@ -140,6 +151,20 @@ export interface AdminLobby {
   lastActive: number;
   /** Discord channels that show this lobby (bot on) */
   discord?: number;
+}
+
+/**
+ * GET /api/admin/status: whether a restart would hurt anyone (e.g. an auto-update script that
+ * waits for `busy` to be 0). A lobby is busy while a phone is connected – a TV or bots alone don't count
+ * (left on, it would keep the lobby open forever; idle phones are dropped outside of games).
+ */
+export interface AdminStatus {
+  /** open lobbies */
+  lobbies: number;
+  /** lobbies with at least one connected phone */
+  busy: number;
+  /** connected phones (profiles, no bots) over all lobbies */
+  players: number;
 }
 
 /** The Discord bot on the admin page (null in the overview: DISCORD is off). */
@@ -541,7 +566,14 @@ export type SchemaField =
       unit?: string;
     }
   | { key: string; type: 'multi'; options: SettingOption[]; default: string[] }
-  | { key: string; type: 'select'; options: SettingOption[]; default: string }
+  | {
+      key: string;
+      type: 'select';
+      options: SettingOption[];
+      default: string;
+      /** show the options as their icons only (the label becomes the tooltip): flags, symbols */
+      iconOnly?: boolean;
+    }
   | { key: string; type: 'bool'; default: boolean }
   | { key: string; type: 'info'; text: string; icon?: string; warn?: boolean };
 
@@ -773,6 +805,46 @@ export interface MusicState {
   muted: boolean;
   /** SONGS key of the playing track, null when none plays */
   track: string | null;
+  /**
+   * What the phones with sound on play: the track – or, while the TV's sound waits for a key
+   * press, the music (track or playlist) it is going to play. Not sent to the phones as part of this.
+   */
+  play?: string | null;
+}
+
+/**
+ * The named sound effects of the chiptune engine (client/js/common/audio.ts) that the TV passes
+ * on to the phones whose sound is on – so a group without the TV in the room hears the game too.
+ */
+export const SFX_NAMES = [
+  'blip',
+  'click',
+  'join',
+  'submit',
+  'tick',
+  'ding',
+  'coin',
+  'achievement',
+  'pop',
+  'buzzer',
+  'drumroll',
+  'fanfare',
+  'sad',
+  'chips',
+  'cashIn',
+  'knock',
+  'flip',
+  'alarm',
+  'whoosh',
+] as const;
+export type SfxName = (typeof SFX_NAMES)[number];
+
+/** A sound effect the TV played, for the phones with sound on: its name and its number arguments. */
+export interface SfxMsg {
+  t: 'sfx';
+  name: SfxName;
+  /** at most two numbers (tick: urgent 0/1, drumroll: seconds, chips: count, cashIn: amount, unit) */
+  args: number[];
 }
 
 export interface GameEventMsg<D = unknown> {
@@ -853,6 +925,10 @@ export type ServerToPlayer = Stamped<
   | VersionMsg
   /** the admin changed the emotes: the new emote bar */
   | { t: 'emotes'; emotes: Emote[] }
+  /** sound on (see { t: 'sound' }): a sound effect the TV played */
+  | SfxMsg
+  /** sound on: the track the TV plays (SONGS key), null when none – sent again when it changes */
+  | { t: 'music'; track: string | null }
 >;
 
 // ------------------------------------------------------------------ messages: clients → server
@@ -911,6 +987,8 @@ export type HostToServer =
   | { t: 'hb' }
   /** the TV's music volume / track changed (shown on the VIP remote) */
   | { t: 'audio'; music: MusicState }
+  /** a sound effect the TV played: passed on to the phones with sound on */
+  | SfxMsg
   | TimeRequest
   | GameMsg;
 
@@ -924,6 +1002,8 @@ export type PlayerToServer =
   | { t: 'watch'; on: boolean }
   /** the phone's sensors (sent after connecting and when they change) */
   | { t: 'caps'; motion: MotionState }
+  /** the phone plays music or sound effects itself: send it the TV's (sent after connecting and on change) */
+  | { t: 'sound'; on: boolean }
   | {
       t: 'vip';
       cmd: HostToServer | { t: 'music' | 'sfx' } | { t: 'musicVol'; vol: number } | ReportRequest;

@@ -1,0 +1,203 @@
+{
+  "name": "Würzkombüse",
+  "tagline": "Gewürzmischungen mit Seemannsgarn.",
+  "pitchDate": "2016-08",
+  "origin": "tv",
+  "tier": {
+    "multiplier": 5,
+    "label": "Starker Erfolg"
+  },
+  "sources": {
+    "dhdl": {
+      "title": "Wikipedia (de): Gründershow, Staffelliste (Version 272944802)",
+      "url": "https://de.wikipedia.org/w/index.php?title=Die_H%C3%B6hle_der_L%C3%B6wen&oldid=272944802"
+    },
+    "t3n": {
+      "title": "t3n, 13.04.2022",
+      "url": "https://t3n.de/news/nestle-uebernimmt-ankerkraut-1466184/"
+    },
+    "lto": {
+      "title": "LTO, 15.04.2026",
+      "url": "https://www.lto.de/recht/kanzleien-unternehmen/k/ankerkraut-gruender-kaufen-anteile-von-nestle-zurueck"
+    }
+  },
+  "facts": [
+    {
+      "value": "2013",
+      "claim": "Gründung in Hamburg",
+      "source": "t3n",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Aug 2016",
+      "claim": "Auftritt in einer Gründershow, mit Deal",
+      "source": "dhdl",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "2022",
+      "claim": "Ein großer Lebensmittelkonzern übernimmt die Mehrheit",
+      "source": "t3n",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "ca. 85 %",
+      "claim": "Anteil, den die Gründer 2026 zurückkaufen",
+      "source": "lto",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "ca. 160",
+      "claim": "Mitarbeitende",
+      "source": "lto",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "mittlerer zweistelliger Millionenbetrag",
+      "claim": "Umsatz",
+      "source": "lto",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "€2 Mio.",
+      "claim": "Rechenbeispiel: 400.000 Gläser × €5",
+      "source": "calc",
+      "via": "Annahme €5 pro Glas"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Würzkombüse",
+      "text": "Gewürzmischungen mit Seemannsgarn.",
+      "kicker": "Wir suchen Investoren für den Sprung in die Supermärkte.",
+      "art": ["jar"],
+      "notes": ["Begrüßen, Namen sagen", "Ein Satz: Was ist das Produkt?"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Würzen ist kompliziert",
+      "bullets": [
+        "Zehn Gläser für ein Gericht",
+        "Halbe Gläser werden alt",
+        "Fertigmischungen schmecken nach Glutamat"
+      ],
+      "art": ["pot"],
+      "notes": ["Wer hat zu viele Gewürze im Schrank?"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "bullets": [
+        "Fertige Mischungen für jedes Gericht",
+        "Ohne Geschmacksverstärker",
+        "Schöne Gläser – kommen auf den Tisch"
+      ],
+      "art": ["jars"],
+      "notes": ["Aus Hamburg, mit Seemanns-Charme"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        {
+          "art": "jar",
+          "text": "Glas aufmachen"
+        },
+        {
+          "art": "pot",
+          "text": "Eine Mischung rein"
+        },
+        {
+          "art": "common/heart",
+          "text": "Schmeckt – ohne zehn Gläser"
+        }
+      ],
+      "notes": ["Einfach!"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Warum wir?",
+      "bullets": ["Wir mischen selbst", "Fans folgen uns online", "Gläser als Geschenk beliebt"],
+      "notes": ["Marke und Community"]
+    },
+    {
+      "layout": "model",
+      "title": "Geschäftsmodell",
+      "cards": [
+        {
+          "value": "Online",
+          "label": "eigener Shop"
+        },
+        {
+          "value": "Nachfüllen",
+          "label": "Tüten statt neuer Gläser"
+        }
+      ],
+      "text": "Wer einmal mag, bestellt immer wieder nach.",
+      "notes": ["Wiederkauf ist alles"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Nächste Schritte",
+      "items": [
+        {
+          "date": "2013",
+          "text": "Gründung in Hamburg"
+        },
+        {
+          "date": "Jetzt",
+          "text": "Online-Shop wächst"
+        },
+        {
+          "date": "Als Nächstes",
+          "text": "Supermärkte"
+        }
+      ],
+      "notes": ["Wofür ist das Geld?"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz",
+      "bars": [
+        {
+          "label": "40.000 Gläser",
+          "value": 200000,
+          "text": "€0,2 Mio."
+        },
+        {
+          "label": "400.000 Gläser",
+          "value": 2000000,
+          "text": "€2 Mio."
+        },
+        {
+          "label": "4 Mio. Gläser",
+          "value": 20000000,
+          "text": "€20 Mio."
+        }
+      ],
+      "footnote": "Annahme: €5 pro Glas. Rechenbeispiel, keine Prognose.",
+      "notes": ["Groß denken!"]
+    }
+  ],
+  "reveal": {
+    "basis": "Ankerkraut (Deutschland)",
+    "headline": "Aus dem Hamburger Gewürzladen wurde ein Millionenunternehmen.",
+    "timeline": [
+      {
+        "date": "Aug 2016",
+        "text": "Auftritt in einer Gründershow, mit Deal."
+      },
+      {
+        "date": "2022",
+        "text": "Ein großer Lebensmittelkonzern übernimmt die Mehrheit."
+      },
+      {
+        "date": "2026",
+        "text": "Die Gründer kaufen rund 85 % zurück."
+      }
+    ],
+    "summary": "Rund 160 Mitarbeitende, Umsatz im mittleren zweistelligen Millionenbereich.",
+    "art": "jars"
+  }
+}

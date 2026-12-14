@@ -4,7 +4,7 @@
 @icon: 🏗️
 @reihenfolge: 50
 
-Wie viele Jahre dauerte der Bau der Elbphilharmonie in Hamburg ungefähr? | 10 | Jahre | Von 2007 bis 2017 – statt geplanter drei Jahre. | Zweistellig. | Ein Jahrzehnt.
+Wie viele Jahre dauerte der Bau der Elbphilharmonie in Hamburg ungefähr? | 10 | Jahre | Von 2007 bis 2017 – statt geplanter drei Jahre. | Zweistellig. | Mehr als acht Jahre.
 Wie viele Millionen Euro kostete die Elbphilharmonie am Ende ungefähr? | 866 | Millionen € | Geplant waren ursprünglich 77 Millionen Euro. | Dreistellig. | Mehr als 800 Millionen.
 Wie viele Meter hoch ist die Elbphilharmonie? | 110 | m | Das höchste bewohnte Gebäude Hamburgs. | Dreistellig. | Etwas mehr als 100 Meter.
 Wie viele Milliarden Euro kostete der Flughafen BER ungefähr? | 7 | Milliarden € | Geplant waren rund zwei Milliarden. | Einstellig. | Mehr als sechs Milliarden.
@@ -13,7 +13,7 @@ Wie viele Milliarden Euro soll das Bahnprojekt „Stuttgart 21“ ungefähr kost
 Wie viele Meter hoch soll der Jeddah Tower in Saudi-Arabien werden? | 1000 | m | Er soll das erste Gebäude mit einem Kilometer Höhe werden. | Vierstellig. | Eine runde Zahl.
 Wie viele Aufzüge hat der Burj Khalifa ungefähr? | 57 | Aufzüge | Die schnellsten fahren rund 36 km/h. | Zweistellig. | Mehr als 50.
 Wie viele Fenster hat das Empire State Building ungefähr? | 6500 | Fenster | Sie werden jeden Monat geputzt. | Vierstellig. | Mehr als 6.000.
-Wie viele Tonnen wiegt der Eiffelturm insgesamt ungefähr? | 10100 | Tonnen | Davon rund 7.300 Tonnen Stahl. | Fünfstellig. | Mehr als 10.000 Tonnen.
+Wie viele Tonnen wiegt der Eiffelturm insgesamt ungefähr? | 10100 | Tonnen | Davon rund 7.300 Tonnen Schmiedeeisen. | Fünfstellig. | Mehr als 10.000 Tonnen.
 Wie viele Tonnen Farbe braucht man ungefähr für einen Anstrich des Eiffelturms? | 60 | Tonnen | Er wird etwa alle sieben Jahre neu gestrichen. | Zweistellig. | Eine runde Zahl.
 Wie viele Nieten halten den Eiffelturm zusammen ungefähr (in Millionen)? | 2,5 | Millionen | Jede wurde von Hand eingesetzt. | Mehr als zwei Millionen. | Weniger als drei Millionen.
 Wie viele Meter lang ist die Golden Gate Bridge zwischen den Pfeilern (Spannweite)? | 1280 | m | Bei ihrer Eröffnung 1937 die größte Spannweite der Welt. | Vierstellig. | Weniger als 1.300 Meter.

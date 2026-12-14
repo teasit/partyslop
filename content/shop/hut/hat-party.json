@@ -1,9 +1,10 @@
 {
+  "version": 2,
   "name": {
     "de": "Partyhut",
     "en": "Party hat"
   },
   "order": 10,
-  "sink": 6,
-  "bevel": true
+  "bevel": true,
+  "offset": [0, 6]
 }

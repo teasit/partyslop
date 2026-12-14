@@ -4,18 +4,65 @@
   "label": "{n} Punkte",
   "settings": {
     "rounds": "Runden",
+    "mode": "Schießen",
     "aimTime": "Zeit zum Zielen",
     "maxTurns": "Züge pro Runde",
     "wind": "Wind",
-    "weapons": "Spezialwaffen",
-    "crates": "Nachschubkisten (abschießen = Extra)",
-    "how": "Jeder Zug: Alle zielen gleichzeitig auf dem Handy – Winkel und Kraft (auf der Karte ziehen oder mit − / +), Waffe wählen, ein Stück fahren, FEUER! Dann fliegen alle Schüsse auf einmal über den Fernseher."
+    "map": "Karte",
+    "size": "Kartengröße",
+    "hp": "Panzerung",
+    "drops": "Nachschubkisten",
+    "bedrock": "Felsboden (sonst kann man aus der Karte fallen)",
+    "weapons": "Startwaffen",
+    "crateWeapons": "In den Kisten",
+    "how": "Auf dem Handy: Winkel und Kraft einstellen (am Balken ziehen oder mit den Knöpfen), Waffe wählen, ein Stück fahren, FEUER! Luftangriffe, Kuppel, Teleporter und Sonnenauge: auf die Karte tippen, um die Stelle zu markieren. Zusammen: Alle zielen gleichzeitig, dann fliegen alle Schüsse auf einmal über den Fernseher. Nacheinander: Einer nach dem anderen zielt und schießt, die anderen schauen zu."
   },
   "wind": {
     "off": "Windstill",
     "calm": "Leichte Brise",
     "normal": "Normal",
     "storm": "Sturm"
+  },
+  "mode": {
+    "together": "Zusammen",
+    "turns": "Nacheinander"
+  },
+  "map": {
+    "random": "Zufall (jede Runde neu)",
+    "meadow": "Wiese",
+    "desert": "Wüste",
+    "snow": "Schnee",
+    "night": "Nacht",
+    "lava": "Lava",
+    "island": "Insel",
+    "warzone": "Kriegsgebiet",
+    "space": "Weltraum",
+    "city": "Stadt"
+  },
+  "mapDesc": {
+    "random": "Jede Runde eine andere Karte.",
+    "meadow": "Grüne Hügel.",
+    "desert": "Sanddünen in der Abendsonne.",
+    "snow": "Verschneite Hügel.",
+    "night": "Hügel unter dem Sternenhimmel.",
+    "lava": "Schwarzer Fels über Lavaseen. Wer die Lava berührt, versinkt – Lava fließt in neue Krater.",
+    "island": "Eine Insel im Meer. Wer ins Wasser fällt, geht unter.",
+    "warzone": "Ödes Land mit Türmen, Hangars und Bunkern (die wie Boden wirken) und Wracks.",
+    "space": "Jeder auf seinem Planeten – man fährt einmal ganz herum. Schüsse fallen trotzdem nach unten.",
+    "city": "Jeder startet auf einem anderen Hochhaus."
+  },
+  "size": {
+    "auto": "Passend zur Spielerzahl",
+    "s": "Klein",
+    "m": "Mittel",
+    "l": "Groß",
+    "xl": "Riesig"
+  },
+  "drops": {
+    "none": "Keine",
+    "rare": "Selten",
+    "normal": "Normal",
+    "lots": "Viele"
   },
   "weapon": {
     "shell": "Granate",
@@ -25,7 +72,13 @@
     "bomblet": "Splitter",
     "roller": "Walze",
     "dirt": "Erdklumpen",
-    "nuke": "Großer Knall",
+    "hook": "Enterhaken",
+    "teleport": "Teleporter",
+    "airstrike": "Luftangriff",
+    "bunker": "Bunkerbrecher",
+    "dome": "Glaskuppel",
+    "sunEye": "Sonnenauge",
+    "fatman": "Dicker Brocken",
     "repair": "Reparatur"
   },
   "weaponDesc": {
@@ -35,7 +88,12 @@
     "cluster": "Platzt oben im Bogen in fünf kleine Bomben.",
     "roller": "Rollt nach der Landung bergab weiter, bis sie an einen Hang oder Panzer stößt.",
     "dirt": "Baut einen Erdhügel – als Deckung oder um jemanden einzubuddeln.",
-    "nuke": "Riesige Explosion. Einmal pro Runde."
+    "hook": "Schießt ein Seil mit Haken (Wind und Kraft zählen) und zieht deinen Panzer dorthin, wo er hängen bleibt.",
+    "teleport": "Beamt deinen Panzer an die markierte Stelle – statt eines Schusses.",
+    "airstrike": "Ein Nurflügel-Bomber fliegt von links oder rechts heran und wirft drei Bunkerbrecher in einer Reihe ab – der mittlere trifft genau die Markierung (ohne Wind). Sie graben sich tief ein: hohe Krater.",
+    "dome": "Eine riesige Glaskuppel schwebt an Fallschirmen auf die Markierung (der Wind trägt sie mit) und wird dort zu festem Boden – ein Schutzschild für alles darunter.",
+    "sunEye": "Ein Laser aus dem All: drei dünne Strahlen zielen, dann trifft der große Strahl exakt die Markierung – aber nicht durch den Boden. Normalerweise nur aus Kisten.",
+    "fatman": "Ein schwerer viermotoriger Bomber wirft eine riesige Bombe auf die Markierung. Normalerweise nur aus Kisten."
   },
   "intro": {
     "rule1": "Jeder Zug: Alle zielen gleichzeitig auf dem Handy – Winkel, Kraft, Waffe.",
@@ -43,10 +101,14 @@
     "rule3": "Achte auf den Wind! Explosionen reißen Krater – wer drauf steht, rutscht mit.",
     "rule4": "Punkte für Schaden, Abschüsse und den Rundensieg. Wer zuletzt fährt, gewinnt die Runde.",
     "rule5": "Schieß die Nachschubkisten ab: Extrawaffen oder Reparatur.",
-    "weapons": "Spezialwaffen (einmal oder zweimal pro Runde):",
+    "weapons": "Spezialwaffen – Luftangriff, Kuppel, Teleporter und Sonnenauge zielen auf eine Stelle der Karte:",
     "mode": "{rounds} Runden",
     "windOff": "ohne Wind",
-    "storm": "Sturm!"
+    "storm": "Sturm!",
+    "rule1Turns": "Nacheinander: Wer dran ist, zielt auf dem Handy – Winkel, Kraft, Waffe. Die anderen schauen zu.",
+    "rule2Turns": "FEUER! schießt sofort (oder wenn die Zeit um ist). Dann ist der Nächste dran.",
+    "turns": "nacheinander",
+    "map": "Karte: {map}"
   },
   "board": {
     "round": "Runde {n}/{total}",
@@ -62,7 +124,8 @@
     "nobody": "Alle zerstört!",
     "direct": "VOLLTREFFER!",
     "crate": "Nachschub!",
-    "lastTurn": "Letzter Zug!"
+    "lastTurn": "Letzter Zug!",
+    "turnOf": "{name} ist dran!"
   },
   "break": {
     "title": "Runde {n} vorbei",
@@ -80,7 +143,6 @@
     "locked": "Schuss gesperrt – warte auf die anderen …",
     "drive": "Fahren",
     "fuel": "Sprit",
-    "hint": "Auf der Karte ziehen zum Zielen",
     "watchTv": "Schüsse fliegen – schau auf den Fernseher!",
     "destroyed": "Dein Panzer ist zerstört.",
     "destroyedBy": "{name} hat dich erwischt!",
@@ -98,7 +160,12 @@
     "pts": "+{n} Punkte",
     "total": "Gesamt: {n} Punkte (Platz {rank})",
     "end": "Gleich kommt die Siegerehrung!",
-    "stats": "{dmg} Schaden · {kills} Abschüsse"
+    "stats": "{dmg} Schaden · {kills} Abschüsse",
+    "yourTurn": "Du bist dran!",
+    "waitFor": "{name} ist dran …",
+    "target": "Ziel (auf die Karte tippen)",
+    "fromLeft": "Von links anfliegen",
+    "fromRight": "Von rechts anfliegen"
   },
   "stats": {
     "played": "Panzerschlacht gespielt",

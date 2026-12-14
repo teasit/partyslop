@@ -1,24 +1,31 @@
 /**
- * Panzerschlacht (game id `tanks`): artillery on a hilly, destructible battlefield. Every turn all
- * tanks aim at the same time on the phones (angle, power, weapon, a little driving); then every
- * shot flies at once on the TV, through wind, and blows craters into the ground. Last tank (or
- * team) standing wins the round. This file is the world and the contract – shared by the server,
- * the TV, the phones and the bots.
+ * Panzerschlacht (game id `tanks`): artillery on a destructible battlefield. Every turn all tanks
+ * aim at the same time on the phones (angle, power, weapon – or a target for the strikes from
+ * above – and a little driving); then every shot flies at once on the TV, through wind, and blows
+ * craters into the ground – or, in the `turns` mode, one tank after the other aims and fires while
+ * the others watch. Last tank (or team) standing wins the round. This file is the contract –
+ * shared by the server, the TV, the phones and the bots; the ground, the maps and how tanks stand
+ * on it are in tanks-world.ts.
  *
- * Coordinates are pixels of the battlefield: x to the right (0 … W), y DOWN (0 … H). The ground
- * is a height map: `surf[x]` is the y of the topmost ground pixel of column x – everything below
- * it is ground. Craters let the ground above them sink in (no overhangs).
+ * Coordinates are pixels of the battlefield: x to the right (0 … w), y DOWN (0 … h).
  */
 import type { TeamRef } from '../protocol.ts';
+import {
+  rotUp,
+  solidAt,
+  cellAt,
+  FLUID,
+  TANK_CY,
+  type Size,
+  type Theme,
+  type World,
+  type WorldView,
+} from './tanks-world.ts';
+
+export * from './tanks-world.ts';
 
 // ------------------------------------------------------------------ constants
 
-export const W = 640;
-export const H = 360;
-/** the ground never goes deeper than this (bedrock) */
-export const FLOOR_Y = H - 8;
-/** the ground never rises higher than this */
-export const CEIL_Y = 40;
 /** gravity in px/s² */
 export const GRAVITY = 200;
 /** launch speed at power 100, px/s */
@@ -33,21 +40,19 @@ export const FRAME_MS = 1000 * SIM_DT * FRAME_EVERY;
 /** a volley never lasts longer than this */
 export const MAX_VOLLEY_MS = 14_000;
 
-/** tank size: the hit box is a circle around (x, y − TANK_CY) */
-export const TANK_R = 8;
-export const TANK_CY = 5;
-export const TANK_HALF = 6;
-/** where the barrel turns, above the tank's (x, y) */
-export const PIVOT_Y = 9;
-export const BARREL = 10;
+/**
+ * where the barrel turns: on the front of the hull (the side the barrel points to, see gunSide),
+ * PIVOT_X beside and PIVOT_Y above the tank's foot point (turned with the tank); the player sits
+ * behind it
+ */
+export const PIVOT_X = 7;
+export const PIVOT_Y = 12;
+export const BARREL = 12;
+/** the default armour (the setting "Panzerung") */
 export const MAX_HP = 100;
 /** px a tank may drive per turn */
 export const FUEL = 60;
 export const DRIVE_SPEED = 32;
-/** steepest climb a tank can drive up (px up per px sideways) */
-export const MAX_CLIMB = 1.6;
-/** the smallest spread between two tanks at the start */
-export const MIN_GAP = 40;
 
 /** points: per damage point dealt, per kill, for the round winners */
 export const PTS_KILL = 50;
@@ -55,10 +60,44 @@ export const PTS_WIN = 100;
 
 // ------------------------------------------------------------------ weapons
 
-export const SPECIALS = ['triple', 'bouncer', 'cluster', 'roller', 'dirt', 'nuke'] as const;
+export const SPECIALS = [
+  'triple',
+  'bouncer',
+  'cluster',
+  'roller',
+  'dirt',
+  'hook',
+  'teleport',
+  'airstrike',
+  'dome',
+  'sunEye',
+  'fatman',
+] as const;
 export const WEAPONS = ['shell', ...SPECIALS] as const;
 export type WeaponId = (typeof WEAPONS)[number];
 export type Special = (typeof SPECIALS)[number];
+/** what flies: the weapons, the bomblets of the cluster, the bunker buster of the air strike */
+export type ProjKind = WeaponId | 'bomblet' | 'bunker';
+
+/** aimed at a spot on the map (no angle, no power) */
+export const TARGETED: readonly WeaponId[] = ['teleport', 'airstrike', 'dome', 'sunEye', 'fatman'];
+/** dropped by a plane that flies in from the left or the right */
+export const BOMBERS: readonly WeaponId[] = ['airstrike', 'fatman'];
+export const isTargeted = (w: WeaponId) => TARGETED.includes(w);
+
+/** what everybody starts with, and what crates hold (the settings' defaults) */
+export const START_WEAPONS: readonly Special[] = [
+  'triple',
+  'bouncer',
+  'cluster',
+  'roller',
+  'dirt',
+  'hook',
+  'teleport',
+  'airstrike',
+  'dome',
+];
+export const CRATE_WEAPONS: readonly Special[] = [...SPECIALS];
 
 export interface WeaponDef {
   /** blast radius (dirt: the size of the clod) */
@@ -69,7 +108,7 @@ export interface WeaponDef {
   count: number;
 }
 
-export const WEAPON: Record<WeaponId | 'bomblet', WeaponDef> = {
+export const WEAPON: Record<ProjKind, WeaponDef> = {
   shell: { r: 20, dmg: 34, count: -1 },
   /** three shells fanned out by TRIPLE_SPREAD degrees */
   triple: { r: 15, dmg: 18, count: 2 },
@@ -82,7 +121,19 @@ export const WEAPON: Record<WeaponId | 'bomblet', WeaponDef> = {
   roller: { r: 20, dmg: 32, count: 2 },
   /** a clod of earth: builds a hill, no damage */
   dirt: { r: 30, dmg: 0, count: 2 },
-  nuke: { r: 52, dmg: 70, count: 1 },
+  /** a rope with a hook: pulls the own tank to where it sticks */
+  hook: { r: 0, dmg: 0, count: 2 },
+  /** the own tank to the marked spot (instead of a shot) */
+  teleport: { r: 0, dmg: 0, count: 1 },
+  /** a flying-wing bomber drops a bunker buster on the marked spot */
+  airstrike: { r: 22, dmg: 40, count: 1 },
+  bunker: { r: 22, dmg: 30, count: 0 },
+  /** a glass dome on parachutes, as wide as half the field */
+  dome: { r: 0, dmg: 0, count: 1 },
+  /** Sonnenauge: a laser from the sky, exactly on the mark (not through the ground) */
+  sunEye: { r: 14, dmg: 45, count: 1 },
+  /** the heavy bomber's huge bomb */
+  fatman: { r: 60, dmg: 75, count: 1 },
 };
 
 export const TRIPLE_SPREAD = 5;
@@ -90,6 +141,24 @@ export const BOUNCES = 3;
 export const CLUSTER = 5;
 export const ROLL_SPEED = 90;
 export const ROLL_MS = 3000;
+/** the bunker buster drills this deep before it goes off; its crater is tall */
+export const BUNKER_PEN = 36;
+export const BUNKER_RX = 10;
+/** the bombers: height and speed */
+export const PLANE_Y = 16;
+export const PLANE_V = 150;
+/** the air strike drops this many bunker busters, BOMB_GAP px apart (the middle one on the mark) */
+export const BOMBS = 3;
+export const BOMB_GAP = 26;
+/** Sonnenauge: the three thin lasers close in for this long, then it strikes */
+export const BEAM_MS = 1500;
+/** the dome: how long it floats down, and how far the wind carries it (px per point of wind) */
+export const DOME_MS = 2600;
+export const DOME_DRIFT = 5;
+/** teleport: gone at the start, there again after this */
+export const TELE_MS = 800;
+/** the hook pulls this fast (px/s) */
+export const PULL_SPEED = 200;
 
 /** gifts in a supply crate */
 export type Gift = Special | 'repair';
@@ -97,7 +166,17 @@ export const REPAIR_HP = 30;
 /** a crate is picked up by an explosion this close */
 export const CRATE_R = 8;
 
-/** The ammo of a fresh tank: endless shells and the enabled specials. */
+export type Drops = 'none' | 'rare' | 'normal' | 'lots';
+export const DROPS: readonly Drops[] = ['none', 'rare', 'normal', 'lots'];
+/** a crate every `every` turns, at most `max` lying around */
+export const DROP_RATE: Record<Drops, { every: number; max: number }> = {
+  none: { every: 0, max: 0 },
+  rare: { every: 4, max: 1 },
+  normal: { every: 2, max: 2 },
+  lots: { every: 1, max: 4 },
+};
+
+/** The ammo of a fresh tank: endless shells and the specials it starts with. */
 export function startAmmo(specials: readonly Special[]): Record<WeaponId, number> {
   const a = { shell: -1 } as Record<WeaponId, number>;
   for (const k of SPECIALS) a[k] = specials.includes(k) ? WEAPON[k].count : 0;
@@ -106,208 +185,144 @@ export function startAmmo(specials: readonly Special[]): Record<WeaponId, number
 
 /** Damage of an explosion at distance d from a tank's centre (0 outside). */
 export function damageAt(def: WeaponDef, d: number): number {
-  const reach = def.r + TANK_R * 0.5;
+  const reach = def.r + TANK_R_HALF;
   if (d >= reach || def.dmg <= 0) return 0;
   return Math.max(1, Math.round(def.dmg * (1 - 0.6 * (d / reach))));
 }
-
-// ------------------------------------------------------------------ random
-
-/** mulberry32: a small seeded random (the same everywhere) */
-export function rng(seed: number): () => number {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-// ------------------------------------------------------------------ the ground
-
-export const THEMES = ['meadow', 'desert', 'snow', 'night'] as const;
-export type Theme = (typeof THEMES)[number];
-
-const clampY = (y: number) => Math.max(CEIL_Y, Math.min(FLOOR_Y, y));
-
-/** A hilly battlefield from a seed: a few overlapping waves, sometimes a mountain or a valley in the middle. */
-export function buildTerrain(seed: number): Int16Array {
-  const r = rng(seed);
-  const surf = new Int16Array(W);
-  const base = H * (0.55 + r() * 0.12);
-  const waves = Array.from({ length: 4 }, (_, i) => ({
-    a: (40 - i * 8) * (0.5 + r()),
-    f: (i + 1) * (0.6 + r() * 0.8),
-    p: r() * Math.PI * 2,
-  }));
-  // a feature in the middle: 0 nothing, 1 mountain, 2 valley
-  const feature = Math.floor(r() * 3);
-  const fh = 40 + r() * 50;
-  for (let x = 0; x < W; x++) {
-    let y = base;
-    for (const w of waves) y += w.a * Math.sin((x / W) * Math.PI * 2 * w.f + w.p);
-    const m = Math.exp(-(((x - W / 2) / (W * 0.12)) ** 2));
-    if (feature === 1) y -= fh * m;
-    else if (feature === 2) y += fh * 0.7 * m;
-    surf[x] = Math.round(clampY(y));
-  }
-  return surf;
-}
-
-/** Where the tanks start: spread evenly with a little jitter, the ground under each one levelled. */
-export function placeTanks(surf: Int16Array, n: number, seed: number): number[] {
-  const r = rng(seed ^ 0x5a5a);
-  const margin = 24;
-  const step = (W - margin * 2) / Math.max(1, n);
-  const xs: number[] = [];
-  for (let i = 0; i < n; i++) {
-    const jitter = (r() - 0.5) * Math.max(0, step - MIN_GAP);
-    xs.push(Math.round(margin + step * (i + 0.5) + jitter));
-  }
-  for (const x of xs) {
-    let sum = 0;
-    let cnt = 0;
-    for (let k = -TANK_HALF - 2; k <= TANK_HALF + 2; k++)
-      if (x + k >= 0 && x + k < W) ((sum += surf[x + k]), cnt++);
-    const y = sum / cnt;
-    // level under the tank, blending into the slope around it (no step to get stuck on)
-    const flatR = TANK_HALF + 2,
-      blend = 18;
-    for (let k = -flatR - blend; k <= flatR + blend; k++) {
-      if (x + k < 0 || x + k >= W) continue;
-      const f = Math.min(1, Math.max(0, (flatR + blend - Math.abs(k)) / blend));
-      surf[x + k] = Math.round(clampY(surf[x + k] * (1 - f) + y * f));
-    }
-  }
-  return xs;
-}
-
-/** The surface under column x (x may be fractional or off the field). */
-export const surfAt = (surf: ArrayLike<number>, x: number) =>
-  surf[Math.max(0, Math.min(W - 1, Math.floor(x)))];
-
-/** Where a tank at x stands: on the highest ground under its tracks. */
-export function tankY(surf: ArrayLike<number>, x: number): number {
-  let y = FLOOR_Y;
-  for (let k = -TANK_HALF + 1; k <= TANK_HALF - 1; k += 1) y = Math.min(y, surfAt(surf, x + k));
-  return y;
-}
-
-/**
- * An explosion: removes the ground inside the circle; the ground above it sinks in (height map).
- * Returns the first and last column that changed (or null).
- */
-export function carve(
-  surf: Int16Array,
-  cx: number,
-  cy: number,
-  r: number,
-): [number, number] | null {
-  let lo = -1,
-    hi = -1;
-  const x0 = Math.max(0, Math.ceil(cx - r)),
-    x1 = Math.min(W - 1, Math.floor(cx + r));
-  for (let x = x0; x <= x1; x++) {
-    const dy = Math.sqrt(Math.max(0, r * r - (x + 0.5 - cx) ** 2));
-    const top = cy - dy,
-      bot = cy + dy;
-    const s = surf[x];
-    const removed = Math.min(bot, FLOOR_Y) - Math.max(top, s);
-    if (removed <= 0) continue;
-    const ns = Math.min(FLOOR_Y, Math.round(s + removed));
-    if (ns !== s) {
-      surf[x] = ns;
-      if (lo < 0) lo = x;
-      hi = x;
-    }
-  }
-  return lo < 0 ? null : [lo, hi];
-}
-
-/** A clod of dirt: the part of the circle above the ground falls onto it and piles up. */
-export function addDirt(
-  surf: Int16Array,
-  cx: number,
-  cy: number,
-  r: number,
-): [number, number] | null {
-  let lo = -1,
-    hi = -1;
-  const x0 = Math.max(0, Math.ceil(cx - r)),
-    x1 = Math.min(W - 1, Math.floor(cx + r));
-  for (let x = x0; x <= x1; x++) {
-    const dy = Math.sqrt(Math.max(0, r * r - (x + 0.5 - cx) ** 2));
-    const top = cy - dy,
-      bot = cy + dy;
-    const s = surf[x];
-    const added = Math.min(bot, s) - top;
-    if (added <= 0) continue;
-    const ns = Math.max(CEIL_Y - 20, Math.round(s - added));
-    if (ns !== s) {
-      surf[x] = ns;
-      if (lo < 0) lo = x;
-      hi = x;
-    }
-  }
-  return lo < 0 ? null : [lo, hi];
-}
-
-/** height map ⇄ string (one character per column, 48 + y) */
-export const encodeSurf = (s: ArrayLike<number>) =>
-  String.fromCharCode(...Array.from(s, (y) => 48 + Math.max(0, y)));
-export const decodeSurf = (str: string) => Int16Array.from(str, (ch) => ch.charCodeAt(0) - 48);
+const TANK_R_HALF = 6.5;
 
 // ------------------------------------------------------------------ aiming
 
-/** angle in degrees: 0 = right, 90 = up, 180 = left */
+/** angle in degrees: 0 = right, 90 = up, 180 = left (in space: relative to the tank's planet) */
 export const MIN_ANGLE = 0;
 export const MAX_ANGLE = 180;
 
-/** The tip of the barrel of a tank standing at (x, y). */
-export function muzzle(x: number, y: number, angle: number): [number, number] {
-  const a = (angle * Math.PI) / 180;
-  return [x + Math.cos(a) * BARREL, y - PIVOT_Y - Math.sin(a) * BARREL];
+/** Which way the tank faces for an angle: the gun is on the front (1 = right, −1 = left). */
+export const gunSide = (angle: number) => (angle > 90 ? -1 : 1);
+
+/** in space the angle is measured from the tank's own "up" (it may stand on any side of a planet) */
+export const worldAngle = (angle: number, rot: number, radial: boolean) =>
+  radial ? angle - rot : angle;
+
+/** Where the barrel of a tank (foot point, rotation) turns (`side`: gunSide of the aimed angle). */
+export function pivot(x: number, y: number, rot: number, side: number): [number, number] {
+  const [ux, uy] = rotUp(rot);
+  return [x + ux * PIVOT_Y - uy * side * PIVOT_X, y + uy * PIVOT_Y + ux * side * PIVOT_X];
 }
 
-/** Launch velocity for angle (degrees) and power (0 … 100). */
+/** the middle of a tank's hit box */
+export function tankCenter(x: number, y: number, rot: number): [number, number] {
+  const [ux, uy] = rotUp(rot);
+  return [x + ux * TANK_CY, y + uy * TANK_CY];
+}
+
+/** The tip of the barrel. */
+export function muzzle(
+  x: number,
+  y: number,
+  rot: number,
+  angle: number,
+  radial: boolean,
+  side = gunSide(angle),
+): [number, number] {
+  const a = (worldAngle(angle, rot, radial) * Math.PI) / 180;
+  const [px, py] = pivot(x, y, rot, side);
+  return [px + Math.cos(a) * BARREL, py - Math.sin(a) * BARREL];
+}
+
+/** Launch velocity for a world angle (degrees) and power (0 … 100). */
 export function launch(angle: number, power: number): [number, number] {
   const a = (angle * Math.PI) / 180;
   const v = (Math.max(0, Math.min(100, power)) / 100) * MAX_SPEED;
   return [Math.cos(a) * v, -Math.sin(a) * v];
 }
 
-/**
- * The flight of a plain shell: points every FRAME_MS until it hits the ground, leaves the field or
- * `maxMs` is over. `surf` null: no ground (the phone's aiming guide). Tanks are ignored.
- */
-export function trajectory(
-  x: number,
-  y: number,
+/** A shot from a tank: where it leaves the barrel and how fast. */
+export function shotFrom(
+  t: { x: number; y: number; rot: number },
   angle: number,
   power: number,
+  radial: boolean,
+  side = gunSide(angle),
+): { x: number; y: number; vx: number; vy: number } {
+  const [x, y] = muzzle(t.x, t.y, t.rot, angle, radial, side);
+  const [vx, vy] = launch(worldAngle(angle, t.rot, radial), power);
+  return { x, y, vx, vy };
+}
+
+/**
+ * The flight of a plain shell: points every FRAME_MS until it hits the ground (or a fluid),
+ * leaves the field or `maxMs` is over. `world` null: no ground (the phone's aiming guide). Tanks
+ * are ignored.
+ */
+export function flight(
+  world: World | null,
+  w: number,
+  h: number,
+  x: number,
+  y: number,
+  vx: number,
+  vy: number,
   wind: number,
-  surf: ArrayLike<number> | null,
   maxMs = MAX_VOLLEY_MS,
 ): { pts: [number, number][]; end: [number, number]; hit: boolean } {
-  let [vx, vy] = launch(angle, power);
-  [x, y] = muzzle(x, y, angle);
   const pts: [number, number][] = [[x, y]];
   const steps = Math.ceil(maxMs / 1000 / SIM_DT);
   for (let i = 1; i <= steps; i++) {
     vx += wind * WIND_ACC * SIM_DT;
     vy += GRAVITY * SIM_DT;
-    x += vx * SIM_DT;
-    y += vy * SIM_DT;
-    if (x < 0 || x >= W || y >= H) return { pts, end: [x, y], hit: false };
-    if (surf && y >= surfAt(surf, x)) {
-      pts.push([x, y]);
-      return { pts, end: [x, y], hit: true };
+    // in small steps: thin walls (glass) stop it too
+    const n = Math.max(1, Math.ceil(Math.hypot(vx, vy) * SIM_DT));
+    for (let j = 0; j < n; j++) {
+      x += (vx * SIM_DT) / n;
+      y += (vy * SIM_DT) / n;
+      if ((x < 0 && vx <= 0) || (x >= w && vx >= 0) || y >= h)
+        return { pts, end: [x, y], hit: false };
+      if (world && (solidAt(world, x, y) || cellAt(world, x, y) === FLUID)) {
+        pts.push([x, y]);
+        return { pts, end: [x, y], hit: true };
+      }
     }
     if (i % FRAME_EVERY === 0) pts.push([x, y]);
   }
   return { pts, end: [x, y], hit: false };
+}
+
+/**
+ * A bomber's run: it flies in at PLANE_Y from the left (dir 1) or the right (−1) and lets the
+ * bomb go so that it falls (with the plane's speed, without wind) exactly onto (tx, ty).
+ */
+export function bomberRun(
+  tx: number,
+  ty: number,
+  dir: number,
+  w: number,
+): { x0: number; x1: number; drop: number; dropX: number; dur: number } {
+  // the fall, step by step like the simulation (the bomb leaves the plane at PLANE_Y + 3)
+  let y = PLANE_Y + 3,
+    vy = 0,
+    t = 0;
+  while (y < ty && t < 20) {
+    vy += GRAVITY * SIM_DT;
+    const ny = y + vy * SIM_DT;
+    if (ny >= ty) {
+      t += (SIM_DT * (ty - y)) / (ny - y);
+      break;
+    }
+    y = ny;
+    t += SIM_DT;
+  }
+  const dropX = tx - dir * PLANE_V * t;
+  const x0 =
+    dir > 0 ? Math.min(-30, dropX - PLANE_V * 0.4) : Math.max(w + 30, dropX + PLANE_V * 0.4);
+  const x1 = dir > 0 ? Math.max(w + 40, dropX + 40) : Math.min(-40, dropX - 40);
+  return {
+    x0,
+    x1,
+    drop: (Math.abs(dropX - x0) / PLANE_V) * 1000,
+    dropX,
+    dur: (Math.abs(x1 - x0) / PLANE_V) * 1000,
+  };
 }
 
 export const clampAngle = (a: number) => Math.max(MIN_ANGLE, Math.min(MAX_ANGLE, Math.round(a)));
@@ -319,7 +334,7 @@ export const clampPower = (p: number) => Math.max(5, Math.min(100, Math.round(p)
 export interface Shot {
   id: number;
   pid: string;
-  w: WeaponId | 'bomblet';
+  w: ProjKind;
   /** ms after the start of the volley */
   t0: number;
   pts: number[];
@@ -331,17 +346,43 @@ export type VolleyEvent =
       e: 'boom';
       shot: number;
       pid: string;
-      w: WeaponId | 'bomblet';
+      w: ProjKind;
       x: number;
       y: number;
       r: number;
+      /** a tall crater (the bunker buster): its half height */
+      ry?: number;
       dirt?: boolean;
     }
   | { t: number; e: 'bounce'; x: number; y: number }
   | { t: number; e: 'hit'; pid: string; by: string; dmg: number; hp: number; direct: boolean }
-  | { t: number; e: 'die'; pid: string; by: string }
+  /** destroyed – by a hit, sunk in the fluid or fallen out of the field */
+  | { t: number; e: 'die'; pid: string; by: string; how?: 'sink' | 'fall' }
   | { t: number; e: 'crate'; id: number; pid: string; gift: Gift }
-  | { t: number; e: 'split'; x: number; y: number };
+  | { t: number; e: 'split'; x: number; y: number }
+  /** a tank settles somewhere else (fell into a crater, was pulled, teleported) */
+  | { t: number; e: 'move'; pid: string; x: number; y: number; rot: number }
+  /** a bomber flies over (x0 → x1 at PLANE_Y) and drops its bomb at `drop` ms */
+  | {
+      t: number;
+      e: 'plane';
+      pid: string;
+      kind: 'airstrike' | 'fatman';
+      x0: number;
+      x1: number;
+      drop: number;
+      dur: number;
+    }
+  /** Sonnenauge: three lasers close in on (x, y), the beam strikes after BEAM_MS */
+  | { t: number; e: 'beam'; pid: string; x: number; y: number }
+  /** the dome floats down from x0 to (x, y) and lands after DOME_MS */
+  | { t: number; e: 'dome'; pid: string; x0: number; x: number; y: number; r: number }
+  /** … lands: the glass is there (placeDome) */
+  | { t: number; e: 'domeLand'; x: number; y: number; r: number; free: [number, number, number][] }
+  /** teleport: gone from (x0, y0), there again after TELE_MS (then a 'move') */
+  | { t: number; e: 'tele'; pid: string; x0: number; y0: number; x: number; y: number }
+  /** the hook sticks at (hx, hy) and pulls the tank along `pts` (x×10, y×10 per FRAME_MS) */
+  | { t: number; e: 'pull'; pid: string; hx: number; hy: number; pts: number[] };
 
 export interface Volley {
   /** changes with every volley */
@@ -356,6 +397,8 @@ export interface TankInfo {
   pid: string;
   x: number;
   y: number;
+  /** the sprite's rotation (degrees, clockwise) */
+  rot: number;
   hp: number;
   alive: boolean;
   angle: number;
@@ -373,23 +416,39 @@ export interface CrateInfo {
   y: number;
 }
 
-/** during aiming, ~10 per second: [x×10, angle, flags] per tank in the view's order */
-export type AimRow = [number, number, number];
+/** during aiming, ~10 per second: [x×10, y×10, rot, angle, flags] per tank in the view's order */
+export type AimRow = [number, number, number, number, number];
 export const A_READY = 1;
 export const A_DRIVING = 2;
 
 export type Wind = 'off' | 'calm' | 'normal' | 'storm';
+/** together: everybody aims at once, all shots fly together; turns: one tank after the other */
+export type Mode = 'together' | 'turns';
+export const MODES: readonly Mode[] = ['together', 'turns'];
 export const WIND_MAX: Record<Wind, number> = { off: 0, calm: 4, normal: 8, storm: 10 };
+
+export type MapChoice = Theme | 'random';
+export type SizeChoice = Size | 'auto';
 
 export interface TanksSettings {
   rounds: number;
-  /** seconds to aim per turn */
+  mode: Mode;
+  /** seconds to aim per turn (turns: per shot) */
   aimTime: number;
-  /** turns per round; then the healthiest wins */
+  /** turns per round (turns: every tank had its shot); then the healthiest wins */
   maxTurns: number;
   wind: Wind;
+  /** the map: a theme, or a different one every round */
+  map: MapChoice;
+  size: SizeChoice;
+  /** armour of every tank at the start of a round */
+  hp: number;
+  /** off: tanks (and shots) can fall out of the bottom of the field */
+  bedrock: boolean;
+  drops: Drops;
+  /** what everybody starts with, and what the crates can hold */
   weapons: Special[];
-  crates: boolean;
+  crateWeapons: Special[];
 }
 
 export interface TeamInfo extends TeamRef {
@@ -419,6 +478,8 @@ export type TanksHostView =
       crates: boolean;
       teams: boolean;
       wind: Wind;
+      mode: Mode;
+      map: MapChoice;
     }
   | {
       screen: 'play';
@@ -430,10 +491,12 @@ export type TanksHostView =
       phase: Phase;
       /** aim: the end of the aiming time */
       endsAt: number;
+      /** turns mode: the tank whose shot it is (null: everybody aims at once) */
+      active: string | null;
       wind: number;
-      theme: Theme;
-      /** the ground at the start of this phase (encodeSurf) */
-      surf: string;
+      /** the battlefield at the start of this phase */
+      world: WorldView;
+      maxHp: number;
       tanks: TankInfo[];
       crates: CrateInfo[];
       /** fire: the shots, started at fireAt (server time) */
@@ -457,7 +520,7 @@ export type TanksHostView =
     };
 
 export type TanksPlayerView =
-  | { screen: 'intro'; key: string }
+  | { screen: 'intro'; key: string; mode: Mode }
   | {
       screen: 'play';
       key: string;
@@ -468,9 +531,11 @@ export type TanksPlayerView =
       maxTurns: number;
       phase: Phase;
       endsAt: number;
+      /** turns mode: the tank whose shot it is (null: everybody aims at once) */
+      active: string | null;
       wind: number;
-      theme: Theme;
-      surf: string;
+      world: WorldView;
+      maxHp: number;
       tanks: TankInfo[];
       crates: CrateInfo[];
       ammo: Record<WeaponId, number>;
@@ -494,6 +559,8 @@ export type TanksMsg =
   | { a: 'aim'; angle: number; power: number }
   | { a: 'drive'; dir: number }
   | { a: 'weapon'; w: WeaponId }
+  /** the spot for a strike from above (and the bomber's direction: 1 from the left) */
+  | { a: 'target'; x: number; y: number; dir: number }
   | { a: 'fire' };
 
 export type TanksHostEvent =

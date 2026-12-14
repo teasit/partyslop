@@ -43,6 +43,7 @@ function Intro({ data: d, api }: Props<'intro'>) {
   return (
     <HostIntro
       game="memory"
+      music="puzzle"
       endsAt={d.endsAt}
       rules={rules(api, d.mode)}
       info={api.t('memory.intro.info', { pairs: d.pairs, time: d.turnTime })}
@@ -85,7 +86,7 @@ function PlayersBar({
 function BoardScreen({ data: x, api }: Props<'board'>) {
   const { t, audio } = api;
   useOnce(() => {
-    audio.stopMusic();
+    audio.playMusic('puzzle');
   });
   // the miss banner stays until the cards are turned back (= the next turn starts)
   const missing = useRef(false);

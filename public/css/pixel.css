@@ -681,6 +681,86 @@ img.emoji.inline {
   background: var(--panel3);
 }
 
+/* --------------------------------------------- zoom (client/js/common/zoom.ts) */
+.zoomwrap {
+  position: relative;
+  overflow: hidden;
+  touch-action: none;
+}
+.zoomwrap.zoomed > :first-child {
+  /* its own layer only while zoomed in (moved around with a transform) */
+  will-change: transform;
+}
+.zoom-ctl {
+  position: absolute;
+  right: 6px;
+  bottom: 6px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.zoom-btn {
+  width: 34px;
+  height: 34px;
+  font-family: var(--title);
+  font-size: 0.8rem;
+  color: var(--text);
+  background: rgba(46, 33, 87, 0.85);
+  border: none;
+  box-shadow: 0 0 0 2px var(--line);
+  cursor: pointer;
+}
+.zoom-btn:active {
+  background: #4a3a80;
+}
+
+/* --------------------------------------------- bust (client/js/common/bust.ts) */
+/* the avatar cut off above the hips (its canvas is clipped at the waist, see bust.ts): the box is
+   the size of the bust, a jump or a sign may go above it */
+.bust {
+  position: relative;
+  display: inline-block;
+  flex: none;
+  /* and nothing below it: the cut-off legs must not cover (or catch clicks on) what is below */
+  clip-path: inset(-60% -40% 0 -40%);
+}
+.bust > .bust-avatar {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
+.bust-mark {
+  position: absolute;
+  z-index: 3;
+}
+.bust-mark-thinking {
+  animation: bust-wonder 1.6s steps(2) infinite;
+}
+.bust-mark-angry {
+  animation: bust-throb 0.5s steps(2) infinite;
+}
+.bust-mark-surprised {
+  animation: pop-in 0.35s steps(5);
+}
+@keyframes bust-wonder {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(calc(var(--s) * -2));
+  }
+}
+@keyframes bust-throb {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.25);
+  }
+}
+
 /* emote reactions: faces hop, avatars play their pose animation */
 .face.reacting {
   animation: pop-in 0.35s steps(5);
@@ -700,7 +780,7 @@ img.emoji.inline {
   image-rendering: crisp-edges;
 }
 
-/* pixel-style volume slider (TV music popover, phone remote); --fill: the filled part in % */
+/* pixel-style volume slider (sound panel, phone remote); --fill: the filled part in % */
 .music-slider {
   flex: 1;
   min-width: 0;
@@ -746,6 +826,78 @@ img.emoji.inline {
 .music-slider:focus-visible {
   outline: calc(var(--px) * 0.5) solid var(--yellow);
   outline-offset: calc(var(--px) * 1);
+}
+
+/* 🔊 sound panel (common/sound-panel.ts – TV top bar, phone header): a popover fixed to the
+   window, placed next to its button by the script */
+.sound-wrap {
+  position: relative;
+  display: flex;
+}
+.sound-pop {
+  position: fixed;
+  width: min(max(15rem, 18vw), calc(100vw - 16px));
+  padding: calc(var(--px) * 3);
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--px) * 3);
+  font-size: 1.1rem;
+  text-align: left;
+  z-index: 400;
+}
+.sound-track {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  min-width: 0;
+}
+.sound-track-text {
+  flex: 1;
+  min-width: 0;
+}
+/* ⏮ ⏭ next to the track name */
+.sound-skip {
+  display: flex;
+  gap: var(--px);
+  flex-shrink: 0;
+}
+.sound-track-label,
+.sound-label {
+  font-family: var(--title);
+  font-size: 0.5rem;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+.sound-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  margin-bottom: var(--px);
+}
+.sound-track-name {
+  display: block;
+  color: var(--cyan);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sound-ctl {
+  display: flex;
+  align-items: center;
+  gap: calc(var(--px) * 2);
+}
+.sound-pop .btn.icon {
+  min-width: 0;
+}
+.sound-pct {
+  font-family: var(--title);
+  font-size: 0.5rem;
+  min-width: 3.2em;
+  text-align: right;
+}
+.sound-note {
+  font-size: 0.85em;
+  color: var(--muted);
 }
 
 /* ♥ favorite on a game card (TV lobby, VIP remote – ui.ts favButton): grey until marked */

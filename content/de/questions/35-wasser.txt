@@ -11,7 +11,7 @@ Wie viel Gramm Salz enthält ein Liter Ostseewasser ungefähr (westliche Ostsee)
 Wie viel Prozent Salz enthält das Tote Meer ungefähr? | 30 | % | Darum geht man darin nicht unter. | Etwa ein Drittel. | Eine runde Zahl.
 Wie viele Meter tief ist die Ostsee an ihrer tiefsten Stelle ungefähr? | 459 | m | Das Landsorttief in Schweden – im Schnitt ist sie nur 52 Meter tief. | Weniger als 500 Meter. | Mehr als 400 Meter.
 Wie viele Meter tief ist die Nordsee im Durchschnitt ungefähr? | 94 | m | An der tiefsten Stelle, der Norwegischen Rinne, über 700 Meter. | Weniger als 100 Meter. | Zweistellig.
-Wie viele Meter hoch war die höchste je gemessene Welle (Monsterwelle, Nazaré-Surfrekord)? | 26 | m | Der Surfer Sebastian Steudtner ritt sie 2020 in Portugal. | Mehr als 25 Meter. | So hoch wie ein achtstöckiges Haus.
+Wie viele Meter hoch war die höchste je gesurfte Welle (Weltrekord in Nazaré)? | 26 | m | Der Surfer Sebastian Steudtner ritt sie 2020 in Portugal. | Mehr als 25 Meter. | So hoch wie ein achtstöckiges Haus.
 Wie viele Kilometer pro Stunde schnell kann ein Tsunami auf dem offenen Ozean ungefähr werden? | 800 | km/h | So schnell wie ein Verkehrsflugzeug. | Dreistellig. | So schnell wie ein Flugzeug.
 Wie viele Meter fällt das Wasser bei Ebbe und Flut in der Bay of Fundy (Kanada) maximal? | 16 | m | Der größte Tidenhub der Welt. | Zweistellig. | Mehr als 15 Meter.
 Wie viele Meter beträgt der Tidenhub an der deutschen Nordseeküste ungefähr? | 3 | m | In der Ostsee gibt es kaum Gezeiten. | Einstellig. | Weniger als vier Meter.
@@ -26,7 +26,6 @@ Wie viele Kilometer lang ist die Spree ungefähr? | 400 | km | Sie fließt mitte
 Wie viele Kubikmeter Wasser fließen pro Sekunde ungefähr durch den Rhein bei Köln? | 2100 | m³/s | Bei Hochwasser auch fünfmal so viel. | Vierstellig. | Mehr als 2.000.
 Wie viele Kubikmeter Wasser fließen pro Sekunde ungefähr durch die Mündung des Amazonas? | 209000 | m³/s | Rund ein Fünftel des Süßwassers, das weltweit ins Meer fließt. | Sechsstellig. | Mehr als 200.000.
 Wie viele Liter Wasser fließen pro Sekunde ungefähr über die Niagarafälle (Hauptsaison)? | 2800000 | Liter | Nachts wird ein Teil für Kraftwerke abgeleitet. | Siebenstellig. | Fast drei Millionen.
-Wie viele Prozent der Erdoberfläche bedecken die Ozeane? | 71 | % | Deshalb nennt man die Erde auch den „blauen Planeten“. | Mehr als zwei Drittel. | Weniger als drei Viertel.
 Wie viel Prozent des Meeresbodens sind ungefähr genau kartiert (Stand 2024)? | 26 | % | Die Mondoberfläche kennen wir besser. | Etwa ein Viertel. | Weniger als ein Drittel.
 Wie viele Meter tief kommt Sonnenlicht ungefähr ins Meer (bis es völlig dunkel ist)? | 1000 | m | Darunter beginnt die Tiefsee. | Vierstellig. | Eine runde Zahl.
 Wie viele Stunden dauerte der erste Tauchgang zum Grund des Marianengrabens 1960 ungefähr (Abstieg)? | 5 | Stunden | Jacques Piccard und Don Walsh blieben nur 20 Minuten unten. | Einstellig. | Weniger als sechs Stunden.
@@ -35,4 +34,4 @@ Wie viele Kilogramm Fisch isst ein Mensch in Deutschland ungefähr pro Jahr? | 1
 Wie viele Liter Wasser fasst ein olympisches Schwimmbecken ungefähr (in Millionen)? | 2,5 | Millionen Liter | 50 × 25 × 2 Meter. | Mehr als zwei Millionen. | Weniger als drei Millionen.
 Wie viele Schwimmbäder gibt es in Deutschland ungefähr? | 6000 | Bäder | Viele davon sind von der Schließung bedroht. | Vierstellig. | Eine runde Zahl.
 Wie viel Prozent der Zehnjährigen in Deutschland können laut DLRG ungefähr nicht sicher schwimmen? | 60 | % | Vor 20 Jahren war es nicht mal die Hälfte. | Mehr als die Hälfte. | Weniger als zwei Drittel.
-Wie viele Kilometer lang ist die Strecke beim Ärmelkanal-Schwimmen (Dover–Calais, Luftlinie)? | 34 | km | Wegen der Strömung schwimmen die meisten deutlich mehr. | Mehr als 30 km. | Weniger als 40 km.
+Wie viele Kilometer lang ist die Strecke beim Ärmelkanal-Schwimmen (Dover–Cap Gris-Nez, Luftlinie)? | 34 | km | Wegen der Strömung schwimmen die meisten deutlich mehr. | Mehr als 30 km. | Weniger als 40 km.

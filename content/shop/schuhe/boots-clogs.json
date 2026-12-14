@@ -1,9 +1,10 @@
 {
+  "version": 2,
   "name": {
     "de": "Gummi-Clogs",
     "en": "Rubber clogs"
   },
   "order": 1280,
-  "dx": -5,
-  "bevel": true
+  "bevel": true,
+  "pivot": [5, 8]
 }

@@ -1,9 +1,10 @@
 {
+  "version": 2,
   "name": {
     "de": "Einhorn-Horn",
     "en": "Unicorn horn"
   },
   "order": 330,
-  "sink": 4,
-  "bevel": true
+  "bevel": true,
+  "offset": [0, 4]
 }

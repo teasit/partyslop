@@ -1,0 +1,110 @@
+#TITLE:Summ, summ, summ
+#ARTIST:Hoffmann von Fallersleben
+#LANGUAGE:Deutsch
+#BPM:104
+#GAP:2000
+: 0 3 14 Summ,
+: 4 3 12  summ,
+: 8 3 11  summ,
+: 16 2 9  Bien
+: 18 2 11 chen,
+: 20 2 12  summ
+: 22 2 9  her
+* 24 3 7 um!
+- 27
+: 32 2 11 Ei,
+: 34 2 12  wir
+: 36 2 14  tun
+: 38 2 11  dir
+: 40 2 9  nichts
+: 42 2 11  zu
+: 44 2 12 lei
+: 46 2 9 de,
+: 48 2 11  flieg
+: 50 2 12  nur
+: 52 2 14  aus
+: 54 2 11  in
+: 56 2 9  Wald
+: 58 2 11  und
+: 60 2 12  Hei
+: 62 2 9 de!
+- 64
+: 64 3 14 Summ,
+: 68 3 12  summ,
+: 72 3 11  summ,
+: 80 2 9  Bien
+: 82 2 11 chen,
+: 84 2 12  summ
+: 86 2 9  her
+* 88 3 7 um!
+- 91
+: 104 3 14 Summ,
+: 108 3 12  summ,
+: 112 3 11  summ,
+: 120 2 9  Bien
+: 122 2 11 chen,
+: 124 2 12  summ
+: 126 2 9  her
+* 128 3 7 um!
+- 131
+: 136 2 11 Such
+: 138 2 12  in
+: 140 2 14  Blu
+: 142 2 11 men,
+: 144 2 9  such
+: 146 2 11  in
+: 148 2 12  Blüm
+: 150 2 9 chen
+: 152 2 11  dir
+: 154 2 12  ein
+: 156 2 14  Tröpf
+: 158 2 11 chen,
+: 160 2 9  dir
+: 162 2 11  ein
+: 164 2 12  Krüm
+: 166 2 9 chen!
+- 168
+: 168 3 14 Summ,
+: 172 3 12  summ,
+: 176 3 11  summ,
+: 184 2 9  Bien
+: 186 2 11 chen,
+: 188 2 12  summ
+: 190 2 9  her
+* 192 3 7 um!
+- 195
+: 208 3 14 Summ,
+: 212 3 12  summ,
+: 216 3 11  summ,
+: 224 2 9  Bien
+: 226 2 11 chen,
+: 228 2 12  summ
+: 230 2 9  her
+* 232 3 7 um!
+- 235
+: 240 2 11 Keh
+: 242 2 12 re
+: 244 2 14  heim
+: 246 2 11  mit
+: 248 2 9  rei
+: 250 2 11 cher
+: 252 2 12  Ha
+: 254 2 9 be,
+: 256 2 11  bau
+: 258 2 12  uns
+: 260 2 14  man
+: 262 2 11 che
+: 264 2 9  vol
+: 266 2 11 le
+: 268 2 12  Wa
+: 270 2 9 be!
+- 272
+: 272 3 14 Summ,
+: 276 3 12  summ,
+: 280 3 11  summ,
+: 288 2 9  Bien
+: 290 2 11 chen,
+: 292 2 12  summ
+: 294 2 9  her
+* 296 3 7 um!
+E

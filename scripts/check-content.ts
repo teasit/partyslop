@@ -21,6 +21,7 @@ import { loadPlaceSets } from '../server/games/geo/index.ts';
 import { loadFigureSets } from '../server/games/whoami/figures.ts';
 import { builtinDir, loadTextSets } from '../server/content.ts';
 import { parseSongFile, BUILTIN_SONGS_DIR } from '../server/music.ts';
+import { loadSongSets } from '../server/games/karaoke/library.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const verbose = process.argv.includes('-v');
@@ -90,6 +91,7 @@ const checks: Check[] = [
     field: 'songs',
     label: (s) => `${s.artist} – ${s.title}`,
   },
+  { game: 'Karaoke', sets: loadSongSets(null), field: 'songs', label: (s) => s.title },
 ];
 
 let bad = 0;

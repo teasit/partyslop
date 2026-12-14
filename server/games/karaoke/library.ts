@@ -1,6 +1,6 @@
 /**
  * Karaoke songs: UltraStar folders (song.txt + audio file) from the repository (public domain
- * demo songs) and from the mounted folder /content/karaoke. Every top level folder is one song
+ * songs without audio, see BUILTIN) and from the mounted folder /content/karaoke. Every top level folder is one song
  * list in the settings; songs lying directly in the root folder form the list "Meine Songs".
  */
 import fs from 'node:fs';
@@ -28,20 +28,29 @@ export interface KaraokeSet {
   description: string;
   icon: string;
   order: number;
+  /** kids content: the only list selected in kids lobbies, left out of the others' default */
+  kids?: boolean;
   errors: ParseError[];
   songs: KaraokeSong[];
 }
 
-const TITLES: Record<string, string> = { kinderlieder: 'Kinderlieder (Demo)' };
+/** The built-in song lists (folders of content/de/karaoke), in this order. */
+const BUILTIN: Record<string, { title: string; icon: string; kids?: boolean }> = {
+  kinderlieder: { title: 'Kinderlieder', icon: '🐥', kids: true },
+  volkslieder: { title: 'Volkslieder', icon: '🌳' },
+  weihnachtslieder: { title: 'Weihnachtslieder', icon: '🎄' },
+  'mitsing-klassiker': { title: 'Mitsing-Klassiker', icon: '🌍' },
+};
+const BUILTIN_ORDER = Object.keys(BUILTIN);
 /** key → audio file, for /media/karaoke/<key> (filled by loadSongSets) */
 const audioFiles = new Map<string, string>();
 
 const pretty = (s: string) => s.replace(/[_-]+/g, ' ').replace(/^\w/, (c) => c.toUpperCase());
 
-export function loadSongSets(customDir: string | null): KaraokeSet[] {
+export function loadSongSets(customDir: string | null, lang?: string): KaraokeSet[] {
   const sets = new Map<string, KaraokeSet>();
   for (const [dir, custom] of [
-    [BUILTIN_DIR, false],
+    [builtinDir('karaoke', lang), false],
     [customDir, true],
   ] as const) {
     if (!dir) continue;
@@ -57,14 +66,16 @@ export function loadSongSets(customDir: string | null): KaraokeSet[] {
       const folder = rel.includes(path.sep) ? rel.split(path.sep)[0] : '';
       const setId = `${custom ? 'custom' : 'builtin'}/${folder || '_'}`;
       if (!sets.has(setId)) {
+        const meta = custom ? undefined : BUILTIN[folder];
         sets.set(setId, {
           id: setId,
           custom,
           file: path.join(dir, folder),
-          title: TITLES[folder] || (folder ? pretty(folder) : 'Meine Songs'),
+          title: meta?.title || (folder ? pretty(folder) : 'Meine Songs'),
           description: '',
-          icon: custom ? '🎤' : '🐥',
-          order: 0,
+          icon: meta?.icon || (custom ? '🎤' : '🎵'),
+          order: meta ? BUILTIN_ORDER.indexOf(folder) : BUILTIN_ORDER.length,
+          ...(meta?.kids ? { kids: true } : {}),
           errors: [],
           songs: [],
         });
@@ -92,8 +103,11 @@ export function loadSongSets(customDir: string | null): KaraokeSet[] {
     }
   }
   for (const s of sets.values()) {
+    // own songs by artist, the built-in ones (mostly folk songs) by title
     s.songs.sort(
-      (a, b) => a.artist.localeCompare(b.artist, 'de') || a.title.localeCompare(b.title, 'de'),
+      (a, b) =>
+        (s.custom ? a.artist.localeCompare(b.artist, 'de') : 0) ||
+        a.title.localeCompare(b.title, 'de'),
     );
     s.description =
       s.songs
@@ -103,7 +117,12 @@ export function loadSongSets(customDir: string | null): KaraokeSet[] {
   }
   return [...sets.values()]
     .filter((s) => s.songs.length)
-    .sort((a, b) => Number(a.custom) - Number(b.custom) || a.title.localeCompare(b.title, 'de'));
+    .sort(
+      (a, b) =>
+        Number(a.custom) - Number(b.custom) ||
+        a.order - b.order ||
+        a.title.localeCompare(b.title, 'de'),
+    );
 }
 
 export const audioUrl = (song: KaraokeSong) =>

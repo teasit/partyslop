@@ -1,5 +1,102 @@
 # Changelog
 
+## [0.12.0](https://github.com/teasit/partyslop/compare/v0.11.0...v0.12.0) (2026-12-14)
+
+
+### Features
+
+* **i18n:** language table in the README ([ed7e922](https://github.com/teasit/partyslop/commit/ed7e922f5d0cd39796894559c1c4b3d3a03d93e5))
+* **landing:** GITHUB button with a pixel GitHub icon below DEMO ([b9604b5](https://github.com/teasit/partyslop/commit/b9604b5035c6f0c91ff5a8799bacb2873988c166))
+* **player:** full-screen start screens, slogan "Friendslop for Parties" ([2b82f12](https://github.com/teasit/partyslop/commit/2b82f121f88ba311989ef799aa3159c5f37475a5))
+* **promo:** demo reel --style tv – the TV buddy plays the clips ([8d331a8](https://github.com/teasit/partyslop/commit/8d331a8d945456852cb65f7f6c9b768bb9413c5e))
+* **promo:** demo reel in other languages – own default games, early check, -en files ([e65c0cb](https://github.com/teasit/partyslop/commit/e65c0cb5e65e25de90e071be9f329db09af1aa6d))
+* **promo:** the README shows the English TV reel, made again on every release ([a732765](https://github.com/teasit/partyslop/commit/a73276555765425ea0a26e1229a130f178261a03))
+
+
+### Bug fixes
+
+* **besiedeln:** English name "Colonize" ([16f9c85](https://github.com/teasit/partyslop/commit/16f9c8550f0de878a018ac8d33d883d289cd639c))
+
+## [0.11.0](https://github.com/teasit/partyslop/compare/v0.10.0...v0.11.0) (2026-12-14)
+
+
+### Features
+
+* **admin:** status endpoint with busy lobby count for update scripts ([aa931cb](https://github.com/teasit/partyslop/commit/aa931cbc6a6c2b1d618ee0262dd500a4911ef949))
+* **draw:** 131 more sketches for the bot's sketchbook ([c4b1979](https://github.com/teasit/partyslop/commit/c4b1979f3ea0e748c21c5dd27f2b5b197fe4ac79))
+* **draw:** bots draw from a sketchbook and guess from the word lists ([654fb6d](https://github.com/teasit/partyslop/commit/654fb6ddd7e3181f157757bb5518cc4938153c15))
+* **promo:** demo reel – a looping GIF/MP4/SVG cut from the demo mode ([3e4c8a7](https://github.com/teasit/partyslop/commit/3e4c8a7d0a0dc71ba5fee60f5d6f7d3d5dd44b60))
+* **sound:** one 🔊 panel on TV and phone; phones can play the TV's sound ([5509a0f](https://github.com/teasit/partyslop/commit/5509a0fc05dcf0976052439aa0e5346f99806f9d))
+* **tretstart:** product research skill and 50 products ([#129](https://github.com/teasit/partyslop/issues/129)) ([d2ed5f7](https://github.com/teasit/partyslop/commit/d2ed5f7fc7c8e6b1655836d6020373da368e15a0))
+
+
+### Bug fixes
+
+* **audio:** the sound button brings the music back after iOS interrupts it ([37ba349](https://github.com/teasit/partyslop/commit/37ba3495c92a011e0b60275edac41cda48122615))
+* **besiedeln:** easier to undo a resource pick when trading ([f073cba](https://github.com/teasit/partyslop/commit/f073cba0227484522726c4322c3d9fd39be68ee9)), closes [#135](https://github.com/teasit/partyslop/issues/135)
+* **songs:** MUSIC_PRELOAD off by default, admin Stop for the download queue ([#132](https://github.com/teasit/partyslop/issues/132)) ([3220e57](https://github.com/teasit/partyslop/commit/3220e57104d60b7da9f11deb567ff4b6cbc6c547))
+
+## [0.10.0](https://github.com/teasit/partyslop/compare/v0.9.0...v0.10.0) (2026-12-13)
+
+
+### Features
+
+* **arcade:** "To the game" pauses the minigame instead of ending it ([#97](https://github.com/teasit/partyslop/issues/97)) ([fe10d37](https://github.com/teasit/partyslop/commit/fe10d370c5d3fc87ce0a21131fefae7f0438b66d))
+* **avatar:** mood busts – a player's upper body that shows how they feel ([3dac417](https://github.com/teasit/partyslop/commit/3dac4175126761b37696082275ceab2c953d7bcb))
+* **avatar:** skeleton rig with four views, clips and IK; item format 2; side/back selfies ([2c8c071](https://github.com/teasit/partyslop/commit/2c8c0710c9c0cb99487cc6ab95c9e821bfada629))
+* **besiedeln:** island settling game with an animated pixel-art island (beta) ([#19](https://github.com/teasit/partyslop/issues/19)) ([e8dc8ad](https://github.com/teasit/partyslop/commit/e8dc8ad36bb4103def266ed944ee87cf6093b3d5))
+* **besiedeln:** kraken, passing ships, icon build buttons, a PC layout and clearer pieces ([#104](https://github.com/teasit/partyslop/issues/104)) ([832b0b8](https://github.com/teasit/partyslop/commit/832b0b8bf4282e0e32fb706de30d4f8e81233eab))
+* **besiedeln:** play the Nordic ambience instead of the thinking music ([#102](https://github.com/teasit/partyslop/issues/102)) ([fa94609](https://github.com/teasit/partyslop/commit/fa94609098e74b706dbc11d6880c6c6c0bbfe940))
+* **draw:** "Let me Paint!" – the drawer can paint on once everybody guessed ([#89](https://github.com/teasit/partyslop/issues/89)) ([cea123b](https://github.com/teasit/partyslop/commit/cea123be4cf1e377afef7abe63e087791beda2f4))
+* **durak:** a sideways phone shows the whole hand, no hint, one low button row ([#91](https://github.com/teasit/partyslop/issues/91)) ([3338538](https://github.com/teasit/partyslop/commit/333853812736b0cd13cf820e2b93b15a3058c0ae))
+* **emotes:** faster emote loading, live admin list, drag-and-drop order, greenscreen tool ([#112](https://github.com/teasit/partyslop/issues/112)) ([ff6ef01](https://github.com/teasit/partyslop/commit/ff6ef01e633c0764c4eb81d64e32b3448c12a381))
+* **emotes:** Golf pops emotes up like the lobby, an L emote stays L wherever it fits ([45a234e](https://github.com/teasit/partyslop/commit/45a234e712020a7e3fd13ae1a4cf7887c00cfcfe))
+* **game:** Besiedeln out of beta ([#109](https://github.com/teasit/partyslop/issues/109)) ([820ff7e](https://github.com/teasit/partyslop/commit/820ff7e0d7fee6cef5fda42331baa2fd951b9b6d))
+* **game:** late joiners watch the running game instead of jumping in ([#88](https://github.com/teasit/partyslop/issues/88)) ([132b6b9](https://github.com/teasit/partyslop/commit/132b6b9f8fb9a00c3b8f6c1fa5f699c146f47ce0))
+* **games:** mood busts in Schrabbelen, Mühle and Dummkopf ([3bf4edc](https://github.com/teasit/partyslop/commit/3bf4edcef6f4b3367d2476e169cca6e2c2100657))
+* **golf:** Golf – the phone is the club ([#96](https://github.com/teasit/partyslop/issues/96)) ([31f2c07](https://github.com/teasit/partyslop/commit/31f2c07791299827c5011d3fa0ceb4c0b4d60ab4))
+* **golf:** the shot feedback stays on the phone until the next turn ([#98](https://github.com/teasit/partyslop/issues/98)) ([313a6c4](https://github.com/teasit/partyslop/commit/313a6c462562ec296e52052e2f79fe807e671424))
+* **items:** side and top pictures for the built-in items ([af878dc](https://github.com/teasit/partyslop/commit/af878dc93ae192462e31439cd3394ae7f22a9044))
+* **karaoke:** 48 more public domain songs in four lists ([a3d5560](https://github.com/teasit/partyslop/commit/a3d556027bc93d37722e89fc15347d42a71cebf0))
+* **lobby:** kids mode – an 18+ / SFW / kids switch, kids content for quizzes and Kritzeln ([2b5c066](https://github.com/teasit/partyslop/commit/2b5c066064e5ad2ff16a741eeb661534dc91db63))
+* **lobby:** the TV buddy in the middle of the join QR code ([f32387d](https://github.com/teasit/partyslop/commit/f32387d177925f6e3b3906cc0088dfdd224ca530))
+* **music:** drop the "Party Lobby" track ([#86](https://github.com/teasit/partyslop/issues/86)) ([14ef7b4](https://github.com/teasit/partyslop/commit/14ef7b417dc45db32b87a1b023fd14e1d6cbec06))
+* **music:** five more Nordic ambience tracks for Besiedeln (ten in all) ([#106](https://github.com/teasit/partyslop/issues/106)) ([3f9ebd7](https://github.com/teasit/partyslop/commit/3f9ebd7bde98923680cb9fc84ce46a2f2d27722f))
+* **music:** five Nordic ambience tracks for Besiedeln, in a long hall ([#101](https://github.com/teasit/partyslop/issues/101)) ([ae15dac](https://github.com/teasit/partyslop/commit/ae15dac1698872a3d03b9e8ce4e809e971c85393))
+* **music:** smooth thinking music for Mühle, Pärchenjagd and Kritzeln ([#115](https://github.com/teasit/partyslop/issues/115)) ([5d2cdcb](https://github.com/teasit/partyslop/commit/5d2cdcbe172c709c71f665b072cf4382d20a5afe))
+* **player:** a sideways phone gets the header as a left column, the emotes as a right one ([#90](https://github.com/teasit/partyslop/issues/90)) ([a794707](https://github.com/teasit/partyslop/commit/a7947071b6cd360c831148eb09fcb8996b7da78d))
+* **player:** join by scanning the TV's QR code, a slimmer header, emote bar fits on load ([#83](https://github.com/teasit/partyslop/issues/83)) ([9f512da](https://github.com/teasit/partyslop/commit/9f512dae677824fc9cc6233341ec1cfe071842b7))
+* **player:** no hints under HOSTEN and DEMO, the code field right above JOIN ([#85](https://github.com/teasit/partyslop/issues/85)) ([a435307](https://github.com/teasit/partyslop/commit/a435307533950525a7a938b73f320f2c80600f97))
+* **poker:** the pot takes the middle of the table, even rail all round ([#82](https://github.com/teasit/partyslop/issues/82)) ([926056d](https://github.com/teasit/partyslop/commit/926056d2fcbb3e45c132299a262a67c0b357b3a1))
+* **report:** name the running version in problem reports ([#103](https://github.com/teasit/partyslop/issues/103)) ([163406e](https://github.com/teasit/partyslop/commit/163406e8dfbb3ff45819e95effdfa973818cfebd))
+* **schrabbelen:** word tile game where the table votes on doubted words (beta) ([ca47fdc](https://github.com/teasit/partyslop/commit/ca47fdcdc96bdc4868ab7b17e1c1caafe4e45976))
+* **snake:** rectangular arena, open edge (wrap) and a timed boost ([#110](https://github.com/teasit/partyslop/issues/110)) ([bbd9eb7](https://github.com/teasit/partyslop/commit/bbd9eb7be76a24e2081312e43f48f22ae50adf57))
+* **snake:** setting for passing through your own body (on by default) ([#92](https://github.com/teasit/partyslop/issues/92)) ([dda08ff](https://github.com/teasit/partyslop/commit/dda08ff91140e141b23bd5a196feb7c071ee5c29))
+* **snapshot:** aim by touch, walk through trees, bots run laps ([467fdbf](https://github.com/teasit/partyslop/commit/467fdbf6624602d225962ca85482ea42c6c01133))
+* **snapshot:** controls that work, split-screen TV, knockout + respawn, nicer trees ([70996e4](https://github.com/teasit/partyslop/commit/70996e48901dc2bedf1c1ecd234fec89153e26cb))
+* **snapshot:** steady tilt, no zoom, quality bar, start screen, faster players ([01c76fc](https://github.com/teasit/partyslop/commit/01c76fc2f83f349bdccfb8b47a0c5598cc290297))
+* **sticker:** trim GIFs to a start and end point, middle mouse button moves the picture ([#117](https://github.com/teasit/partyslop/issues/117)) ([f1967a1](https://github.com/teasit/partyslop/commit/f1967a1aaf2ce0b027672a5c64ba592f2885ef24))
+* **tanks:** maps, strikes from above, fluids, tanks that tilt with the ground ([08fa9db](https://github.com/teasit/partyslop/commit/08fa9dbcca6a654f5f3964704a43e3d18eab55c1))
+* **tanks:** players look out of their tank's hatch ([6e6769f](https://github.com/teasit/partyslop/commit/6e6769fa35bd7e58434e9842bc1e1ec36a44bf1d))
+* **tanks:** players sit in their tanks, turns one after another, Besiedeln-style phone ([2f851da](https://github.com/teasit/partyslop/commit/2f851da3112737af09f6792ede2dfb2714d38b92))
+* **tanks:** the air strike drops three bunker busters; the flying wing in profile ([fee3bf4](https://github.com/teasit/partyslop/commit/fee3bf41333c9fa71bed267bbb753cb40a66347e))
+* **tretstart:** 14 more products with sourced facts and pixel art ([a4f68ef](https://github.com/teasit/partyslop/commit/a4f68ef5e7d36b258fd45676290cb0a613bff0a4))
+* **tretstart:** game engine – pitch, invest, reveal, final account ([a7a5cdf](https://github.com/teasit/partyslop/commit/a7a5cdf897aa6e2be11c40b3d7cc73c1b95d5624))
+* **tretstart:** prototype product "Saftwerk" with pixel-art slides and preview ([7c2f1af](https://github.com/teasit/partyslop/commit/7c2f1affbdbffa85e232e59d88add16a1b9289d9))
+* **ui:** UPDATE PENDING prompt when the server runs a newer version ([#84](https://github.com/teasit/partyslop/issues/84)) ([573359f](https://github.com/teasit/partyslop/commit/573359fc6b295a466c63f34a4ae614c4407db96b))
+
+
+### Bug fixes
+
+* **ci:** core review starts Claude in main, the PR's code only as files to read ([41e28b3](https://github.com/teasit/partyslop/commit/41e28b3b2950bfb9df246952c329efff9c74dfe1))
+* **durak:** phone table 3 to a row, a drop zone down to the hand, no hint ([#94](https://github.com/teasit/partyslop/issues/94)) ([190afdf](https://github.com/teasit/partyslop/commit/190afdff3b83576cf59b2046d3076e4a4f0c231b))
+* **geo:** no "ResizeObserver loop" page error from the TV map ([#100](https://github.com/teasit/partyslop/issues/100)) ([1fa911f](https://github.com/teasit/partyslop/commit/1fa911f76f331c79beb973abbfa228802e3fcf90))
+* **quiz:** review all built-in quiz questions ([7f7654a](https://github.com/teasit/partyslop/commit/7f7654a224547369af084a50f0b705e1edca1810))
+* **songs:** preload the next clip on the TV, start the countdown when it plays ([#80](https://github.com/teasit/partyslop/issues/80)) ([20c024d](https://github.com/teasit/partyslop/commit/20c024d933d07a536ad7c89aab1d4a9e1fd6aead))
+* **sticker:** copy each animation frame before closing it (no streaks of later frames) ([#118](https://github.com/teasit/partyslop/issues/118)) ([b0a307f](https://github.com/teasit/partyslop/commit/b0a307f6f36cc09a13da70061951a0c5c7662bdd))
+* **tanks:** the player in the tank acts out emotes ([002028c](https://github.com/teasit/partyslop/commit/002028c565f8b3201408ad4ae43d21e60f6620cf))
+* **tv:** the top bar no longer covers clocks and headers, "Beenden" instead of "Spiel abbrechen" ([#95](https://github.com/teasit/partyslop/issues/95)) ([b788428](https://github.com/teasit/partyslop/commit/b788428f1359f875f5eb7854a92cd1932ec4ccd3))
+
 ## [0.9.0](https://github.com/teasit/partyslop/compare/v0.8.0...v0.9.0) (2026-12-12)
 
 

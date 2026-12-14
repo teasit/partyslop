@@ -1,15 +1,14 @@
 {
+  "version": 2,
   "name": {
     "de": "Plasma-Katana",
     "en": "Plasma katana"
   },
   "tier": "legendary",
   "order": 1380,
-  "arm": {
-    "place": "gadget",
-    "hold": "high",
-    "grip": [5, 37]
-  },
   "frames": 4,
-  "frameMs": 120
+  "frameMs": 120,
+  "attach": "grip",
+  "pivot": [5, 37],
+  "rest": "high"
 }

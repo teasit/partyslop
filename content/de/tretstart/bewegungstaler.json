@@ -1,0 +1,207 @@
+{
+  "name": "Bewegungstaler",
+  "tagline": "Der Fitness-Zähler, so klein wie eine Münze.",
+  "pitchDate": "2012-11",
+  "origin": "crowd",
+  "tier": { "multiplier": 3, "label": "Solide" },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „Misfit (company)“ (Version vom 4. Dezember 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Misfit_(company)&oldid=1389534415"
+    },
+    "geeky": {
+      "title": "Geeky Gadgets: „Misfit Shine is a high-tech and rugged fitness tracking device“ (15.11.2012)",
+      "url": "https://www.geeky-gadgets.com/misfit-shine-is-a-high-tech-and-rugged-fitness-tracking-device-2012-11-15/"
+    },
+    "fortune": {
+      "title": "Fortune: „Fossil Just Bought This Wearable Tech Company“ (12.11.2015)",
+      "url": "https://fortune.com/2015/11/12/fossil-misfit-acquisition/"
+    }
+  },
+  "facts": [
+    { "value": "14.10.2011", "claim": "Gründung", "source": "wiki", "via": "Artikeltext" },
+    {
+      "value": "$7,6 Mio.",
+      "claim": "erste Finanzierungsrunde im April 2012",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$100.000",
+      "claim": "Ziel der Crowdfunding-Kampagne 2012",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Nov 2012",
+      "claim": "Kampagne läuft, Vorbestellung möglich",
+      "source": "geeky",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$79",
+      "claim": "Vorbestellpreis, Lieferung bis März 2013",
+      "source": "geeky",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "6 Monate",
+      "claim": "Laufzeit der Knopfzelle",
+      "source": "geeky",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Münzgröße, wasserdicht",
+      "claim": "etwa so groß wie eine Münze, wasserdicht, koppelt sich durch Auflegen aufs Handy",
+      "source": "geeky",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Aluminium",
+      "claim": "Gehäuse aus Flugzeug-Aluminium; am Armband, als Kette oder per Magnetclip",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$790.000 / $7,9 Mio. / $79 Mio.",
+      "claim": "Rechenbeispiel Umsatz",
+      "source": "calc",
+      "via": "10.000 / 100.000 / 1 Mio. Stück × $79"
+    },
+    {
+      "value": "10 Stunden / $846.675",
+      "claim": "Kampagnenziel erreicht nach; Endergebnis nach gut zwei Monaten",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$15,2 Mio.",
+      "claim": "zweite Finanzierungsrunde, Dezember 2013",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Nov 2014",
+      "claim": "günstigeres Fitnessband aus Kunststoff",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$260 Mio.",
+      "claim": "Verkauf an einen Uhrenkonzern im November 2015",
+      "source": "fortune",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "über $60 Mio.",
+      "claim": "eingesammeltes Risikokapital bis zum Verkauf",
+      "source": "fortune",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "ca. 4-fach",
+      "claim": "Verkaufspreis im Verhältnis zum eingesammelten Kapital",
+      "source": "calc",
+      "via": "$260 Mio. / über $60 Mio."
+    },
+    {
+      "value": "2019/2020",
+      "claim": "Uhrenkonzern stellt alle bisherigen Produkte der Marke ein",
+      "source": "wiki",
+      "via": "Artikeltext"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Bewegungstaler",
+      "text": "Der Fitness-Zähler, so klein wie eine Münze.",
+      "kicker": "Bestellt jetzt vor beim Crowdfunding!",
+      "art": ["coin"],
+      "notes": ["Begrüßen, Namen sagen", "Eine Münze hochhalten: So klein ist sie"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Fitness-Zähler nerven",
+      "bullets": ["Klobig und aus Plastik", "Ständig aufladen", "Beim Schwimmen muss er ab"],
+      "art": ["common/team"],
+      "notes": ["Wer trägt so ein Ding – und wer hat es schon in die Schublade gelegt?"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Eine Scheibe aus Aluminium, die Schritte und Schlaf zählt – am Arm, an der Kette oder am Clip.",
+      "bullets": ["Knopfzelle hält 6 Monate", "Wasserdicht", "Kein Ladekabel"],
+      "art": ["coin", "band"],
+      "notes": ["Schmuck statt Technik-Klotz", "Einfach vergessen, dass man sie trägt"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        { "art": "band", "text": "Anstecken oder umbinden" },
+        { "art": "steps", "text": "Bewegen, schlafen, schwimmen" },
+        { "art": "coin", "text": "Aufs Handy legen – Daten sind in der App" }
+      ],
+      "notes": ["Kein Kabel, kein Knopf", "Das Auflegen aufs Handy vormachen"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Warum wir?",
+      "bullets": [
+        "Gründer mit Erfahrung bei Medizin-Geräten fürs Smartphone",
+        "Schon $7,6 Mio. von Risikokapitalgebern",
+        "Design aus Metall, nicht aus Plastik",
+        "Für Sport und für den Alltag"
+      ],
+      "notes": ["Profis, keine Bastler", "Die Investoren glauben schon an uns"]
+    },
+    {
+      "layout": "model",
+      "title": "Geschäftsmodell",
+      "cards": [
+        { "value": "$79", "label": "Vorbestellpreis" },
+        { "value": "März 2013", "label": "Lieferung" }
+      ],
+      "text": "Erst die Vorbesteller, dann der Handel – und dann mehr Geräte für dieselbe App.",
+      "notes": ["Wer jetzt bestellt, bekommt den Sonderpreis"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Nächste Schritte",
+      "items": [
+        { "date": "Okt 2011", "text": "Gründung" },
+        { "date": "Nov 2012", "text": "Crowdfunding, Ziel: $100.000" },
+        { "date": "März 2013", "text": "Lieferung an die Vorbesteller" }
+      ],
+      "notes": ["Das Geld geht in die erste Serie"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz",
+      "bars": [
+        { "label": "10.000 Stück", "value": 790000, "text": "$790.000" },
+        { "label": "100.000 Stück", "value": 7900000, "text": "$7,9 Mio." },
+        { "label": "1 Mio. Stück", "value": 79000000, "text": "$79 Mio." }
+      ],
+      "footnote": "Annahme: $79 pro Stück. Rechenbeispiel, keine Prognose.",
+      "notes": ["Fitness ist ein riesiger Markt", "Groß denken!"]
+    }
+  ],
+  "reveal": {
+    "basis": "Misfit (USA)",
+    "headline": "Nach zehn Stunden war das Ziel erreicht – drei Jahre später kaufte ein Uhrenkonzern die Firma.",
+    "timeline": [
+      { "date": "2012", "text": "Kampagnenziel nach 10 Stunden erreicht, am Ende $846.675." },
+      { "date": "Dez 2013", "text": "Zweite Finanzierungsrunde über $15,2 Mio." },
+      { "date": "Nov 2014", "text": "Ein günstigeres Fitnessband aus Kunststoff kommt dazu." },
+      { "date": "Nov 2015", "text": "Ein Uhrenkonzern kauft die Firma für $260 Mio." },
+      {
+        "date": "2019/2020",
+        "text": "Der Käufer stellt die bisherigen Produkte der Marke ein, die Technik lebt in seinen Uhren weiter."
+      }
+    ],
+    "summary": "Über $60 Mio. Risikokapital, verkauft für $260 Mio. – rund das Vierfache.",
+    "art": "coin"
+  }
+}

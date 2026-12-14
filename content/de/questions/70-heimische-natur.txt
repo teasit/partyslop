@@ -18,12 +18,12 @@ Wie viele Kilometer fliegen Kraniche aus Deutschland ungefähr bis ins Winterqua
 Wie viele Kraniche rasten im Herbst ungefähr in der Region Rügen-Bock (Höhepunkt)? | 70000 | Kraniche | Einer der größten Rastplätze Europas. | Fünfstellig. | Eine runde Zahl.
 Wie viele Jahre kann eine Eiche ungefähr alt werden? | 1000 | Jahre | Die ältesten Eichen Deutschlands sind über 1.000 Jahre alt. | Vierstellig. | Eine runde Zahl.
 Wie viele Meter hoch kann eine Rotbuche ungefähr werden? | 40 | m | Deutschland liegt im Zentrum ihres natürlichen Verbreitungsgebiets. | Zweistellig. | Eine runde Zahl.
-Wie viele Baumarten wachsen ungefähr natürlich in Deutschland? | 90 | Baumarten | Die häufigste ist die Fichte. | Zweistellig. | Weniger als 100.
+Wie viele Baumarten wachsen ungefähr natürlich in Deutschland? | 90 | Baumarten | Die häufigste ist inzwischen die Kiefer, knapp vor der Fichte. | Zweistellig. | Weniger als 100.
 Wie viel Prozent des deutschen Waldes sind ungefähr Fichten? | 21 | % | Nach Dürre und Borkenkäfer sinkt ihr Anteil. | Etwa ein Fünftel. | Mehr als 20 Prozent.
 Wie viele Pilzarten gibt es ungefähr in Deutschland? | 14000 | Arten | Nur ein kleiner Teil davon ist essbar. | Fünfstellig. | Mehr als 10.000.
 Wie viele Arten Wildpflanzen gibt es ungefähr in Deutschland (Farn- und Blütenpflanzen)? | 4000 | Arten | Etwa ein Drittel davon gilt als gefährdet. | Vierstellig. | Eine runde Zahl.
 Wie viele Orchideenarten wachsen wild in Deutschland ungefähr? | 60 | Arten | Alle stehen unter Naturschutz. | Zweistellig. | Eine runde Zahl.
-Wie viele Wölfe gab es in Deutschland im Jahr 2000 (erstes Rudel seit über 100 Jahren)? | 2 | Wölfe | Ein Paar in der Lausitz – heute sind es weit über 1.000. | Einstellig. | Ein einziges Paar.
+Wie viele Wölfe gab es in Deutschland im Jahr 2000 (erstes Rudel seit über 100 Jahren)? | 2 | Wölfe | Ein Paar in der Lausitz – heute sind es weit über 1.000. | Einstellig. | Weniger als fünf.
 Wie viele Naturparks gibt es ungefähr in Deutschland? | 105 | Naturparks | Dazu kommen 16 Nationalparks. | Dreistellig. | Mehr als 100.
 Wie viele Quadratkilometer groß ist der Nationalpark Schleswig-Holsteinisches Wattenmeer ungefähr? | 4400 | km² | Der größte Nationalpark Deutschlands. | Vierstellig. | Mehr als 4.000 km².
 Wie viele Glühwürmchen-Arten gibt es in Deutschland ungefähr? | 3 | Arten | Sie leuchten vor allem im Juni und Juli. | Einstellig. | Weniger als fünf.

@@ -10,7 +10,7 @@ Wie viele Jahre war die Cheops-Pyramide ungefähr das höchste Bauwerk der Welt?
 Wie viele Jahre alt wurde Tutanchamun ungefähr? | 19 | Jahre | Berühmt wurde er erst durch sein fast unversehrtes Grab, entdeckt 1922. | Noch ein Teenager. | Weniger als 20 Jahre.
 In welchem Jahr entdeckte Howard Carter das Grab des Tutanchamun? | 1922 | | Im Tal der Könige – mit über 5.000 Grabbeigaben. | In den 1920ern. | Kurz nach dem Ersten Weltkrieg.
 Wie viele Kilogramm wiegt die goldene Totenmaske des Tutanchamun ungefähr? | 10 | kg | Aus massivem Gold, mit Edelsteinen besetzt. | Zweistellig. | Eine runde Zahl.
-Wie viele Götter hatte der griechische Olymp (die Olympischen Götter)? | 12 | Götter | Angeführt von Zeus. | Zweistellig. | Ein Dutzend.
+Wie viele Götter hatte der griechische Olymp (die Olympischen Götter)? | 12 | Götter | Angeführt von Zeus. | Zweistellig. | Weniger als 15.
 Wie viele Jahre dauerte der Trojanische Krieg laut der Sage? | 10 | Jahre | Er endete mit dem Trick des hölzernen Pferdes. | Zweistellig. | Eine runde Zahl.
 Wie viele Jahre irrte Odysseus nach dem Trojanischen Krieg umher? | 10 | Jahre | Genauso lange, wie der Krieg selbst gedauert hatte. | Zweistellig. | So lange wie der Trojanische Krieg.
 In welchem Jahr fanden laut Überlieferung die ersten Olympischen Spiele der Antike statt (v. Chr.)? | 776 | v. Chr. | Damals gab es nur einen Wettkampf: einen Lauf über rund 192 Meter. | Dreistellig. | Im 8. Jahrhundert vor Christus.
@@ -28,7 +28,7 @@ In welchem Jahr begann der erste Kreuzzug? | 1096 | | Er endete 1099 mit der Ero
 Wie viele große Kreuzzüge zählt man üblicherweise? | 7 | Kreuzzüge | Je nach Zählweise auch acht oder neun. | Einstellig. | Weniger als zehn.
 In welchem Jahr unterzeichnete der englische König die Magna Carta? | 1215 | | Sie gilt als Vorläufer moderner Grundrechte. | Anfang des 13. Jahrhunderts. | Kurz nach 1200.
 Wie viel Prozent der Bevölkerung Europas starb ungefähr an der Pest (1347–1351)? | 40 | % | Je nach Schätzung ein Drittel bis die Hälfte. | Etwa ein Drittel bis die Hälfte. | Eine runde Zahl.
-In welchem Jahr erreichte die Pest Europa? | 1347 | | Mit Schiffen aus dem Schwarzen Meer nach Sizilien. | Mitte des 14. Jahrhunderts. | Drei Jahre vor 1350.
+In welchem Jahr erreichte die Pest Europa? | 1347 | | Mit Schiffen aus dem Schwarzen Meer nach Sizilien. | Mitte des 14. Jahrhunderts. | Kurz vor 1350.
 Wie viele Kilogramm wog eine Ritterrüstung im Spätmittelalter ungefähr? | 25 | kg | Leichter als viele denken – Ritter konnten darin sogar rennen. | Zweistellig. | Weniger als 30 kg.
 Wie viele Jahre dauerte die Ausbildung zum Ritter ungefähr (vom Pagen an)? | 14 | Jahre | Mit sieben Page, mit 14 Knappe, mit 21 Ritterschlag. | Zweistellig. | Ritterschlag mit etwa 21 Jahren.
 Wie viele Burgen gab es im mittelalterlichen Deutschland ungefähr? | 20000 | Burgen | Viele sind heute Ruinen oder ganz verschwunden. | Fünfstellig. | Eine runde Zahl.
@@ -42,5 +42,5 @@ In welchem Jahr fand der Bauernkrieg in Deutschland seinen Höhepunkt? | 1525 | 
 In welchem Jahr starb Leonardo da Vinci? | 1519 | | In Frankreich, im Schloss Clos Lucé bei Amboise. | Anfang des 16. Jahrhunderts. | Zwei Jahre nach Luthers Thesen.
 Wie viele Jahre arbeitete Leonardo da Vinci ungefähr an der Mona Lisa? | 16 | Jahre | Er trug das Bild bis zu seinem Tod mit sich herum. | Zweistellig. | Mehr als 15 Jahre.
 Wie viele Jahre regierte Elisabeth I. von England? | 44 | Jahre | Von 1558 bis 1603 – das „Elisabethanische Zeitalter“. | Mehr als 40 Jahre. | Weniger als 45 Jahre.
-In welchem Jahr besiegte England die spanische Armada? | 1588 | | Ein Sturm half den Engländern zusätzlich. | Ende des 16. Jahrhunderts. | Zwölf Jahre vor 1600.
+In welchem Jahr besiegte England die spanische Armada? | 1588 | | Ein Sturm half den Engländern zusätzlich. | Ende des 16. Jahrhunderts. | Zwischen 1580 und 1590.
 Wie viele Hexenprozesse gab es in Europa ungefähr (15. bis 18. Jahrhundert)? | 100000 | Prozesse | Etwa die Hälfte endete mit einer Hinrichtung. | Sechsstellig. | Eine runde Zahl.

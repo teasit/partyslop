@@ -7,7 +7,7 @@
     "items": "Extras auf der Karte",
     "pickups": "Welche Extras",
     "respawn": "Extras kommen wieder nach",
-    "how": "Handy quer halten: links der Joystick zum Laufen (leicht drücken = nur drehen), rechts der Auslöser – gedrückt halten zoomt, loslassen knipst. Das Handy kippen richtet die Kamera nach oben oder unten. Der kleine Knopf benutzt dein Extra (Granate: gedrückt halten = weiter werfen)."
+    "how": "Handy quer halten: links der Joystick – nach vorne läuft, nach hinten geht rückwärts, zur Seite dreht. Rechts auf dem Bild wischen schaut dich um. Rechts der Auslöser – gedrückt halten schaut durch die Kamera (ein Balken zeigt, wie gut das Foto wäre), loslassen knipst. Das Handy kippen richtet die Kamera nach oben oder unten. Der kleine Knopf benutzt dein Extra (Granate: gedrückt halten = weiter werfen). ⚙ auf dem Handy: Größe, Hand und Steuerung umkehren."
   },
   "pickup": {
     "speed": "Turbo",
@@ -21,7 +21,7 @@
     "speed": "10 Sekunden viel schneller – ideal zum Abhauen.",
     "cloak": "10 Sekunden unsichtbar für Kameras – oder bis du selbst knipst.",
     "tiny": "30 Sekunden winzig: schwer zu treffen, aber langsamer.",
-    "grenade": "Werfen wie bei Worms: prallt ab, explodiert – Getroffene starten neu.",
+    "grenade": "Werfen wie bei Worms: prallt ab, explodiert – Getroffene liegen 3 Sekunden flach und starten neu.",
     "banana": "Hinter dich legen: Wer drauftritt, liegt auf dem Rücken.",
     "claymore": "Auslegen: Wer reinläuft, sitzt 5 Sekunden fest und kann nicht knipsen."
   },
@@ -30,14 +30,15 @@
     "cloak": "Unsichtbar",
     "tiny": "Mini",
     "slip": "Ausgerutscht!",
-    "trap": "In der Falle!"
+    "trap": "In der Falle!",
+    "down": "Umgehauen"
   },
   "noHttps": "Bewegungssensoren gibt es auf vielen Handys nur über HTTPS. Ohne HTTPS neigen diese Spieler die Kamera mit einem Schieberegler.",
   "intro": {
     "rule1": "Ihr lauft alle gleichzeitig mit riesigen Kameras durch den Schwarzwald rund um das alte Herrenhaus.",
-    "rule2": "Halte dein Handy quer: Links läufst du mit dem Joystick, die Kamera schaut in Laufrichtung. Leicht drücken dreht nur.",
+    "rule2": "Halte dein Handy quer: Mit dem Joystick links läufst du vor und zurück und drehst dich – die Kamera schaut immer über deine Schulter. Wischen rechts auf dem Bild schaut dich um.",
     "rule3": "Kipp das Handy nach vorne oder hinten, um die Kamera nach oben oder unten zu richten – das Gelände ist hügelig!",
-    "rule4": "Auslöser gedrückt halten: Du schaust durch die Kamera und zoomst – loslassen knipst. Je näher und je mittiger, desto mehr Punkte – jeder Spieler zählt nur beim ersten Foto. Wer geknipst wird, ist 3 Sekunden geblendet. Der Blitz lädt {cooldown} Sekunden.",
+    "rule4": "Auslöser gedrückt halten: Du schaust durch die Kamera – der Balken füllt sich von Rot bis Grün, je besser das Foto wäre – loslassen knipst. Je näher und je mittiger, desto mehr Punkte – jeder Spieler zählt nur beim ersten Foto. Wer geknipst wird, ist 3 Sekunden geblendet. Der Blitz lädt {cooldown} Sekunden.",
     "rule5": "Sammle Extras: Turbo, Tarnumhang, Mini-Pilz, Granaten, Bananen und Fallen. Du hältst ein Extra und hast einen Effekt zur Zeit.",
     "rule6": "Am Ende zeigen wir alle Fotos noch einmal mit Bewertung.",
     "time": "{n} Sekunden"
@@ -60,15 +61,14 @@
     "base": "Foto",
     "already": "schon im Album",
     "paused": "{name} hat angehalten",
-    "final": "Endstand",
-    "zoom": "{z}× Zoom"
+    "final": "Endstand"
   },
   "player": {
     "score": "{n} Punkte",
     "kept": "{n} Fotos",
     "ready": "Blitz bereit!",
     "charging": "Blitz lädt …",
-    "zooming": "Zoom …",
+    "quality": "So gut wäre das Foto",
     "nobody": "Daneben – niemand im Bild",
     "discarded": "Verworfen – {names} hast du schon",
     "got": "Behalten! 📸 {names}",
@@ -79,17 +79,19 @@
     "tripBanana": "Ausgerutscht! Kurz liegen bleiben …",
     "tripClaymore": "In der Falle! 5 Sekunden kein Foto.",
     "dazzled": "Geblendet!",
+    "down": "Umgehauen!",
+    "back": "Zurück in {n} …",
     "done": "Zeit um – schau auf den Fernseher!",
     "shutter": "Auslöser",
     "item": "Extra benutzen",
     "noItem": "kein Extra",
-    "stick": "Laufen und drehen",
+    "stick": "Laufen (vor/zurück) und drehen",
     "tilt": "Kamera neigen",
     "allow": "Neigen freigeben",
     "calibrate": "⟲ gerade",
     "album": "Album",
     "nothing": "Niemand vor der Linse",
-    "keys": "Tastatur: WASD laufen, Q/E neigen, Leertaste halten = zoomen + knipsen, F = Extra",
+    "keys": "Tastatur: W/S laufen, A/D drehen, Maus ziehen = umsehen, Q/E neigen, Leertaste halten = Kamera + knipsen, F = Extra",
     "showOf": "Foto von {name}",
     "stop": "⏸ Stopp",
     "go": "▶ Weiter",
@@ -114,7 +116,7 @@
     },
     "sniper": {
       "name": "Teleobjektiv",
-      "desc": "Mit mindestens 2,5-fachem Zoom jemanden genau in die Mitte getroffen."
+      "desc": "Jemanden aus großer Entfernung genau in die Mitte getroffen."
     },
     "bombardier": {
       "name": "Feuerwerker",

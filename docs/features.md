@@ -63,7 +63,9 @@ or while the others take their time.
 
 They run on the phone only; the best score per game is kept in the profile, each has a hidden
 achievement. When the party needs the player again (a new game screen), the arcade shows a
-„Zum Spiel“ button.
+„Zum Spiel“ button. It pauses a running minigame instead of ending it: the run waits behind 🕹️
+(a ⏸ on the button), frozen with its timer, and goes on with „Weiterspielen“. ✕ or ◀ in the
+arcade still end the run.
 
 ## Emote spam
 
@@ -77,8 +79,16 @@ is visible on the TV (lobby, podium, game screens) – one reaction at a time.
 
 Pixel fonts, pixel UI, and chiptune music/SFX synthesized live with WebAudio (no audio files). The
 action games (Bombenstimmung, Hordenalarm, Schlangengrube, Panzerschlacht) run on ten synthesized
-techno tracks that get harder with the action; they rotate in the lobby too. The 🎵 button on the TV
-shows the track, skips back and forward (⏮ ⏭) and sets the music volume.
+techno tracks that get harder with the action; they rotate in the lobby too. Besiedeln gets ten
+slow Nordic ambience tracks instead: drones, choir, chanting voices, flute, fiddle, horn, lyre,
+waves and wind in a long hall – from a ritual by the runestone to a harvest dance.
+
+One 🔊 button, on the TV and on the phone, opens the sound panel: a slider for the music and one
+for the sound effects (zero mutes). On the TV it also shows the track and skips back and forward
+(⏮ ⏭). On the phone it plays the TV's music and sound effects on the phone itself – for a group
+that isn't in the room with the TV, e.g. in Besiedeln, which can be played without one. Phones start
+muted; the TV sends its track and the names of its sound effects only to the phones whose sound is
+on, and every phone synthesizes them itself (nothing is streamed).
 
 ## Teams and audience
 
@@ -158,7 +168,7 @@ picker with a ⭐ but can only be taken with their PIN.
 5. **Report problems:** VIP phones have a 🚩 button in the header. Pick a category –
    _Darstellung_ (something looks wrong), _Fehler im Ablauf_ (something does not work) or _Inhalt_
    (question, figure, prompt …) – and a prefilled GitHub issue opens with the context (screen, game,
-   device) or the content on screen; you only describe the problem. Content reports only work for
+   device) or the content on screen, plus the running version; you only describe the problem. Content reports only work for
    content shipped with partyslop; for own sets the phone says to fix the own file. `REPORT_URL`
    sets the repository (empty = no button).
 6. **Favorite games:** the ♥ in the top right of a game card marks it as a favorite; favorites come

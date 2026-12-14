@@ -1,10 +1,13 @@
 {
+  "version": 2,
   "name": {
     "de": "Bauarbeiter mit Maurerdekolleté",
     "en": "Builder with plumber's crack"
   },
   "nsfw": true,
   "order": 910,
-  "arms": "#8a8a98",
-  "legs": "#3a4a6a"
+  "limb": {
+    "sleeve": "#8a8a98",
+    "legs": "#3a4a6a"
+  }
 }

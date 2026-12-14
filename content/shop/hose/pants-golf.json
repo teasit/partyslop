@@ -1,11 +1,12 @@
 {
+  "version": 2,
   "name": {
     "de": "Karierte Golfhose",
     "en": "Plaid golf pants"
   },
   "order": 1030,
-  "y": 24,
-  "pants": {
+  "offset": [0, 24],
+  "limb": {
     "legs": "#e8d8a0"
   }
 }

@@ -1,9 +1,10 @@
 {
+  "version": 2,
   "name": {
     "de": "Cowboystiefel",
     "en": "Cowboy boots"
   },
   "order": 440,
-  "dx": -4,
-  "bevel": true
+  "bevel": true,
+  "pivot": [4, 11]
 }

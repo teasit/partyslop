@@ -1,0 +1,117 @@
+#TITLE:Schneeflöckchen, Weißröckchen
+#ARTIST:Volkslied
+#LANGUAGE:Deutsch
+#BPM:112
+#GAP:2000
+: 0 2 4 Schnee
+: 2 2 5 ~
+: 4 3 7 flöck
+: 8 3 7 chen,
+: 12 3 9  Weiß
+: 16 3 2 röck
+: 20 3 2 chen,
+: 24 2 2  wann
+: 26 2 4 ~
+: 28 3 5  kommst
+: 32 3 5  du
+: 36 3 7  ge
+* 40 7 4 schneit?
+- 47
+: 48 2 4 Du
+: 50 2 5 ~
+: 52 3 7  wohnst
+: 56 3 7  in
+: 60 3 12  den
+: 64 3 11  Wol
+: 68 3 9 ken,
+: 72 2 7  dein
+: 74 2 5 ~
+: 76 3 4  Weg
+: 80 3 5  ist
+: 84 3 2  so
+* 88 7 0  weit.
+- 95
+: 104 2 4 Komm,
+: 106 2 5 ~
+: 108 3 7  setz
+: 112 3 7  dich
+: 116 3 9  ans
+: 120 3 2  Fens
+: 124 3 2 ter,
+: 128 2 2  du
+: 130 2 4 ~
+: 132 3 5  lieb
+: 136 3 5 li
+: 140 3 7 cher
+* 144 7 4  Stern,
+- 151
+: 152 2 4 malst
+: 154 2 5 ~
+: 156 3 7  Blu
+: 160 3 7 men
+: 164 3 12  und
+: 168 3 11  Blät
+: 172 3 9 ter,
+: 176 2 7  wir
+: 178 2 5 ~
+: 180 3 4  ha
+: 184 3 5 ben
+: 188 3 2  dich
+* 192 7 0  gern.
+- 199
+: 208 2 4 Schnee
+: 210 2 5 ~
+: 212 3 7 flöck
+: 216 3 7 chen,
+: 220 3 9  du
+: 224 3 2  deckst
+: 228 3 2  uns
+: 232 2 2  die
+: 234 2 4 ~
+: 236 3 5  Blü
+: 240 3 5 me
+: 244 3 7 lein
+* 248 7 4  zu,
+- 255
+: 256 2 4 dann
+: 258 2 5 ~
+: 260 3 7  schla
+: 264 3 7 fen
+: 268 3 12  sie
+: 272 3 11  si
+: 276 3 9 cher
+: 280 2 7  in
+: 282 2 5 ~
+: 284 3 4  himm
+: 288 3 5 li
+: 292 3 2 scher
+* 296 7 0  Ruh.
+- 303
+: 312 2 4 Schnee
+: 314 2 5 ~
+: 316 3 7 flöck
+: 320 3 7 chen,
+: 324 3 9  Weiß
+: 328 3 2 röck
+: 332 3 2 chen,
+: 336 2 2  komm
+: 338 2 4 ~
+: 340 3 5  zu
+: 344 3 5  uns
+: 348 3 7  ins
+* 352 7 4  Tal!
+- 359
+: 360 2 4 Dann
+: 362 2 5 ~
+: 364 3 7  baun
+: 368 3 7  wir
+: 372 3 12  den
+: 376 3 11  Schnee
+: 380 3 9 mann
+: 384 2 7  und
+: 386 2 5 ~
+: 388 3 4  wer
+: 392 3 5 fen
+: 396 3 2  den
+* 400 7 0  Ball.
+E

@@ -1,0 +1,268 @@
+{
+  "name": "Kurzflimmer",
+  "tagline": "Hollywood-Serien in Häppchen – gemacht fürs Handy.",
+  "pitchDate": "2019-12",
+  "origin": "vc",
+  "tier": {
+    "multiplier": 0,
+    "label": "Pleite"
+  },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „Quibi“ (Version vom 10. Dezember 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Quibi&oldid=1390719455"
+    }
+  },
+  "facts": [
+    {
+      "value": "Aug. 2018",
+      "claim": "Gründung in Los Angeles",
+      "source": "wiki",
+      "via": "Los Angeles Times, 05.12.2018"
+    },
+    {
+      "value": "$1 Mrd.",
+      "claim": "Finanzierung 2018 von Filmstudios, TV-Sendern, Telekom- und Tech-Firmen und Banken",
+      "source": "wiki",
+      "via": "Variety / The Guardian, 07.08.2018"
+    },
+    {
+      "value": "10 Minuten",
+      "claim": "Folgen dauern höchstens 10 Minuten, statt halbstündiger Serienfolgen oder zweistündiger Filme",
+      "source": "wiki",
+      "via": "Digiday, 05.06.2019"
+    },
+    {
+      "value": "30 / 120 Minuten",
+      "claim": "Typische Länge einer Serienfolge bzw. eines Films (Vergleich im Artikel)",
+      "source": "wiki",
+      "via": "Digiday, 05.06.2019"
+    },
+    {
+      "value": "nur Handy",
+      "claim": "Inhalte nur fürs Handy, quer und hochkant, Wechsel mitten im Video",
+      "source": "wiki",
+      "via": "Digiday, 05.06.2019"
+    },
+    {
+      "value": "jüngeres Publikum",
+      "claim": "Zielgruppe",
+      "source": "wiki",
+      "via": "Variety, 09.06.2019"
+    },
+    {
+      "value": "April 2020",
+      "claim": "Angekündigter Start mit zwei Preisstufen",
+      "source": "wiki",
+      "via": "Artikeltext (2019)"
+    },
+    {
+      "value": "$150 Mio.",
+      "claim": "Werbeplätze des ersten Jahres ausverkauft",
+      "source": "wiki",
+      "via": "TechCrunch, 23.10.2019"
+    },
+    {
+      "value": "06.04.2020",
+      "claim": "Start in den USA und Kanada",
+      "source": "wiki",
+      "via": "Vanity Fair / CNN"
+    },
+    {
+      "value": "1,7 Mio.",
+      "claim": "Downloads in der ersten Woche",
+      "source": "wiki",
+      "via": "BBC News, 13.04.2020"
+    },
+    {
+      "value": "2 Mio. statt 7,4 Mio.",
+      "claim": "Erwartete Abonnenten im ersten Jahr (Juni 2020) gegenüber dem Plan",
+      "source": "wiki",
+      "via": "Collider, 15.06.2020"
+    },
+    {
+      "value": "21.10.2020",
+      "claim": "Aus angekündigt, sechs Monate nach dem Start",
+      "source": "wiki",
+      "via": "Wall Street Journal, 21.10.2020"
+    },
+    {
+      "value": "ca. 500.000",
+      "claim": "Abonnenten bei der Ankündigung",
+      "source": "wiki",
+      "via": "NBC News, 22.10.2020"
+    },
+    {
+      "value": "01.12.2020",
+      "claim": "Abschaltung",
+      "source": "wiki",
+      "via": "TheWrap / Variety"
+    },
+    {
+      "value": "unter $100 Mio.",
+      "claim": "Verkauf des Serienkatalogs an einen Streaming-Anbieter (Januar 2021)",
+      "source": "wiki",
+      "via": "Wall Street Journal, 08.01.2021"
+    },
+    {
+      "value": "$1,75 Mrd.",
+      "claim": "Insgesamt von Investoren eingesammelt",
+      "source": "wiki",
+      "via": "Wall Street Journal, 02.11.2020"
+    },
+    {
+      "value": "ca. 8 Monate",
+      "claim": "Zeit vom Start bis zur Abschaltung",
+      "source": "calc",
+      "via": "06.04.2020 bis 01.12.2020"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Kurzflimmer",
+      "text": "Hollywood-Serien in Häppchen – gemacht fürs Handy.",
+      "kicker": "Start im April 2020. Seid dabei.",
+      "art": ["phone"],
+      "notes": ["Begrüßen, Namen sagen", "Frage: Wer schaut täglich Videos auf dem Handy?"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Keine Zeit für lange Serien",
+      "bullets": [
+        "In der Bahn, in der Pause, beim Warten",
+        "Eine Serienfolge passt nicht in fünf freie Minuten",
+        "Kurze Handy-Videos sind meist billig gemacht"
+      ],
+      "art": ["clock"],
+      "notes": [
+        "Das Leben passiert unterwegs",
+        "Junge Leute schauen aufs Handy, nicht auf den Fernseher"
+      ]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Serien und Filme mit großen Budgets – aufgeteilt in Folgen von höchstens 10 Minuten.",
+      "bullets": ["Nur fürs Handy gemacht", "Quer oder hochkant", "Wechsel mitten im Video"],
+      "art": ["phone", "clap"],
+      "notes": ["Handy drehen und zeigen, wie das Bild mitgeht", "Kino-Qualität, Häppchen-Länge"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        {
+          "art": "phone",
+          "text": "App öffnen"
+        },
+        {
+          "art": "clap",
+          "text": "Folge auswählen – höchstens 10 Minuten"
+        },
+        {
+          "art": "clock",
+          "text": "Fertig, bevor die Bahn kommt"
+        }
+      ],
+      "notes": ["Einfacher geht's nicht"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Unser Vorsprung",
+      "bullets": [
+        "Werbekunden für das erste Jahr stehen schon fest",
+        "Große Filmstudios und TV-Sender sind Geldgeber",
+        "Inhalte nur für uns gedreht",
+        "Zielgruppe: ein jüngeres Publikum"
+      ],
+      "notes": ["Das ist kein Garagen-Start-up", "Hollywood steht hinter uns"]
+    },
+    {
+      "layout": "model",
+      "title": "Geschäftsmodell",
+      "cards": [
+        {
+          "value": "$1 Mrd.",
+          "label": "Startkapital (2018)"
+        },
+        {
+          "value": "$150 Mio.",
+          "label": "Werbung fürs erste Jahr schon verkauft"
+        }
+      ],
+      "text": "Zwei Preisstufen für Abonnenten, dazu Werbung.",
+      "notes": ["Die Werbekunden haben schon unterschrieben", "Noch vor dem Start ausverkauft"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Nächste Schritte",
+      "items": [
+        {
+          "date": "Aug. 2018",
+          "text": "Gründung in Los Angeles"
+        },
+        {
+          "date": "2018",
+          "text": "$1 Mrd. Finanzierung"
+        },
+        {
+          "date": "April 2020",
+          "text": "Start mit zwei Preisstufen"
+        }
+      ],
+      "notes": ["Wofür ist das Geld? Für Inhalte, Inhalte, Inhalte"]
+    },
+    {
+      "layout": "chart",
+      "title": "Wie lang ist eine Folge?",
+      "bars": [
+        {
+          "label": "Film",
+          "value": 120,
+          "text": "120 Min."
+        },
+        {
+          "label": "Serienfolge",
+          "value": 30,
+          "text": "30 Min."
+        },
+        {
+          "label": "Kurzflimmer",
+          "value": 10,
+          "text": "≤ 10 Min."
+        }
+      ],
+      "footnote": "Typische Längen im Vergleich. Keine Prognose.",
+      "notes": ["Kurz ist die Zukunft", "Passt in jede Pause"]
+    }
+  ],
+  "reveal": {
+    "basis": "Quibi (USA)",
+    "headline": "Viel Geld, große Namen – aber zu wenige zahlende Zuschauer.",
+    "timeline": [
+      {
+        "date": "6. Apr. 2020",
+        "text": "Start, 1,7 Mio. Downloads in der ersten Woche."
+      },
+      {
+        "date": "Juni 2020",
+        "text": "Auf Kurs für 2 Mio. Abonnenten im ersten Jahr – geplant waren 7,4 Mio."
+      },
+      {
+        "date": "21. Okt. 2020",
+        "text": "Sechs Monate nach dem Start wird das Aus verkündet, bei rund 500.000 Abonnenten."
+      },
+      {
+        "date": "1. Dez. 2020",
+        "text": "Die App wird abgeschaltet."
+      },
+      {
+        "date": "Jan. 2021",
+        "text": "Ein Streaming-Anbieter kauft den Serienkatalog für unter $100 Mio."
+      }
+    ],
+    "summary": "Insgesamt $1,75 Mrd. eingesammelt – nach acht Monaten am Markt eingestellt.",
+    "art": "common/wilted"
+  }
+}

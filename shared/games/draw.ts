@@ -66,6 +66,8 @@ interface Intro {
   key: string;
   rounds: number;
   drawTime: number;
+  /** phones only: the chosen word sets (bots guess from them, server/games/draw/bot.ts) */
+  sets?: string[];
 }
 
 export type DrawHostView =
@@ -103,10 +105,7 @@ export type DrawTypes = {
   audience: DrawAudienceView;
   hostEvent: DrawStream | { e: 'hint' } | { e: 'solved'; pid: string; audience: boolean };
   playerEvent:
-    | DrawStream
-    | { e: 'close'; text: string }
-    | { e: 'saved'; file: string }
-    | { e: 'saveFailed' };
+    DrawStream | { e: 'close'; text: string } | { e: 'saved'; file: string } | { e: 'saveFailed' };
   /** save: VIPs keep the picture of a finished turn (PNG in DRAWINGS_DIR) */
   playerMsg:
     | { a: 'sync' }

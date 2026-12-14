@@ -1,16 +1,15 @@
 {
+  "version": 2,
   "name": {
     "de": "Katze im Arm",
     "en": "Cat in arms"
   },
   "tier": "rare",
   "order": 1160,
-  "arm": {
-    "place": "gadget",
-    "grip": [16, 14],
-    "over": true
-  },
   "frames": 6,
   "frameMs": 260,
-  "bevel": true
+  "bevel": true,
+  "attach": "grip",
+  "pivot": [16, 14],
+  "depth": "front"
 }

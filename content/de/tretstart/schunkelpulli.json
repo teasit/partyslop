@@ -1,0 +1,191 @@
+{
+  "name": "Schunkelpulli",
+  "tagline": "Hässliche Weihnachtspullis – absichtlich.",
+  "pitchDate": "2013-12",
+  "origin": "tv",
+  "tier": {
+    "multiplier": 3,
+    "label": "Solide"
+  },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „Tipsy Elves“ (Version 1390915750)",
+      "url": "https://en.wikipedia.org/w/index.php?oldid=1390915750"
+    }
+  },
+  "facts": [
+    {
+      "value": "2011",
+      "claim": "Gründung in San Diego",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "> 1.000",
+      "claim": "verkaufte Pullis im ersten Jahr",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "ca. $370.000",
+      "claim": "Umsatz im ersten Jahr",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "fast $1 Mio.",
+      "claim": "Umsatz im zweiten Jahr",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Dez 2013",
+      "claim": "Auftritt in einer Gründershow, $100.000 für 10 %",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "> $70 Mio.",
+      "claim": "Umsatz bis 2018",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "> 2 Mio.",
+      "claim": "verkaufte Produkte bis 2018",
+      "source": "wiki",
+      "via": "Artikeltext"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Schunkelpulli",
+      "text": "Hässliche Weihnachtspullis – absichtlich.",
+      "kicker": "Wir suchen Investoren.",
+      "art": ["sweater"],
+      "notes": ["Begrüßen, Namen sagen", "Ein Satz: Was ist das Produkt?"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Weihnachtsfeiern sind steif",
+      "bullets": [
+        "Alle tragen dasselbe",
+        "Lustige Pullis gibt's nur im Secondhand-Laden",
+        "Und die kratzen"
+      ],
+      "art": ["gift"],
+      "notes": ["Wer war schon auf einer Pulli-Party?"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "bullets": [
+        "Neue Pullis, absichtlich kitschig",
+        "Freche Motive",
+        "Für Partys, Büro und Familie"
+      ],
+      "art": ["sweater"],
+      "notes": ["Die frechen Motive verkaufen sich am besten"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Das Konzept",
+      "bullets": [
+        "Ein Pulli ist ein Gesprächsthema",
+        "Jedes Jahr neue Motive",
+        "Gruppen kaufen zusammen"
+      ],
+      "notes": ["Spaß verkaufen"]
+    },
+    {
+      "layout": "model",
+      "title": "Bisher",
+      "cards": [
+        {
+          "value": "> 1.000",
+          "label": "Pullis im 1. Jahr"
+        },
+        {
+          "value": "ca. $370.000",
+          "label": "Umsatz im 1. Jahr"
+        }
+      ],
+      "text": "Im zweiten Jahr: fast $1 Mio. Umsatz.",
+      "notes": ["Echte Zahlen nennen"]
+    },
+    {
+      "layout": "model",
+      "title": "Unser Angebot",
+      "cards": [
+        {
+          "value": "$100.000",
+          "label": "suchen wir"
+        },
+        {
+          "value": "10 %",
+          "label": "der Firma bekommt ihr dafür"
+        }
+      ],
+      "text": "Mit eurem Geld wachsen wir schneller als jeder Nachahmer.",
+      "notes": ["Klar sagen, wie viel ihr wollt", "Warum ist das ein gutes Angebot?"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Nächste Schritte",
+      "items": [
+        {
+          "date": "2011",
+          "text": "Gründung"
+        },
+        {
+          "date": "2012",
+          "text": "Fast $1 Mio. Umsatz"
+        },
+        {
+          "date": "Als Nächstes",
+          "text": "Mehr Feiertage, mehr Motive"
+        }
+      ],
+      "notes": ["Nicht nur Weihnachten!"]
+    },
+    {
+      "layout": "chart",
+      "title": "Bisheriger Umsatz",
+      "bars": [
+        {
+          "label": "1. Jahr",
+          "value": 370000,
+          "text": "$0,37 Mio."
+        },
+        {
+          "label": "2. Jahr",
+          "value": 1000000,
+          "text": "fast $1 Mio."
+        }
+      ],
+      "footnote": "Umsatz der ersten beiden Jahre.",
+      "notes": ["Fast verdreifacht"]
+    }
+  ],
+  "reveal": {
+    "basis": "Tipsy Elves (USA)",
+    "headline": "Kitschige Pullis wurden ein solides Geschäft.",
+    "timeline": [
+      {
+        "date": "Dez 2013",
+        "text": "Auftritt in einer Gründershow, $100.000 für 10 %."
+      },
+      {
+        "date": "bis 2018",
+        "text": "Über 2 Mio. verkaufte Produkte."
+      },
+      {
+        "date": "2018",
+        "text": "Über $70 Mio. Umsatz insgesamt."
+      }
+    ],
+    "summary": "Kein Weltkonzern – aber ein gutes Geschäft für frühe Investoren.",
+    "art": "sweater"
+  }
+}

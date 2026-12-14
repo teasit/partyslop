@@ -1,0 +1,260 @@
+{
+  "name": "Lichtguss",
+  "tagline": "Die 3D-Fabrik für deinen Schreibtisch. Gedruckt mit Licht.",
+  "pitchDate": "2012-10",
+  "origin": "crowd",
+  "tier": {
+    "multiplier": 10,
+    "label": "Jackpot"
+  },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „Formlabs“ (Version vom 11. Dezember 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Formlabs&oldid=1390924706"
+    }
+  },
+  "facts": [
+    {
+      "value": "September 2011",
+      "claim": "Gründung durch drei Studenten eines Technik-Labors einer Elite-Uni",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "3",
+      "claim": "Zahl der Gründer",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "erster Desktop-Stereolithografie-Drucker",
+      "claim": "Ziel: der erste kleine, einfache und bezahlbare Stereolithografie-Drucker für den Schreibtisch",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Laser härtet flüssiges Harz",
+      "claim": "Verfahren: flüssiges Harz wird mit Laserlicht Schicht für Schicht gehärtet; bisher nur in größeren, teureren Maschinen",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "bekannte Business Angels",
+      "claim": "Frühe Startfinanzierung von bekannten Investoren",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Oktober 2012",
+      "claim": "Vorstellung des ersten Druckers in einer Crowdfunding-Kampagne",
+      "source": "wiki",
+      "via": "Kickstarter-Projektseite"
+    },
+    {
+      "value": "$2,95 Mio.",
+      "claim": "Rekord-Ergebnis der Crowdfunding-Kampagne",
+      "source": "wiki",
+      "via": "Kickstarter-Projektseite"
+    },
+    {
+      "value": "November 2012",
+      "claim": "Klage eines großen Industrie-3D-Druck-Konzerns wegen Patenten; 2014 nach Einigung abgewiesen",
+      "source": "wiki",
+      "via": "Wired, 11/2012; TechCrunch, 01.12.2014"
+    },
+    {
+      "value": "Mai 2013",
+      "claim": "Auslieferung an die Unterstützer nach Monaten Verspätung",
+      "source": "wiki",
+      "via": "Engadget, 17.05.2013"
+    },
+    {
+      "value": "über $1 Mrd.",
+      "claim": "Bewertung im August 2018",
+      "source": "wiki",
+      "via": "Pressemitteilung der Firma, 01.08.2018"
+    },
+    {
+      "value": "$150 Mio. / $2 Mrd.",
+      "claim": "Finanzierungsrunde im Mai 2021 und Bewertung danach",
+      "source": "wiki",
+      "via": "Pressemitteilung der Firma, 19.05.2021"
+    },
+    {
+      "value": "$250 Mio.",
+      "claim": "Jahresumsatz 2025",
+      "source": "wiki",
+      "via": "Infobox (VoxelMatters, 09.06.2026)"
+    },
+    {
+      "value": "38 %",
+      "claim": "Weltweiter Marktanteil an ausgelieferten Druckern in der Profi-Preisklasse 2025, Platz 1",
+      "source": "wiki",
+      "via": "CONTEXT (Marktforschung)"
+    },
+    {
+      "value": "$3 Mio. / $15 Mio. / $30 Mio.",
+      "claim": "Umsatz bei 1.000 / 5.000 / 10.000 verkauften Druckern",
+      "source": "calc",
+      "via": "Annahme: $3.000 pro Drucker × Stückzahl"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Lichtguss",
+      "text": "Die 3D-Fabrik für deinen Schreibtisch. Gedruckt mit Licht.",
+      "kicker": "Unterstützt uns und gehört zu den Ersten!",
+      "art": ["printer"],
+      "notes": [
+        "Begrüßen, Namen sagen",
+        "Ein gedrucktes Teil herumgeben",
+        "Ein Satz: Profi-3D-Druck für alle"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Profi-3D-Druck ist unerreichbar",
+      "bullets": [
+        "Präzise Drucker sind riesige Industriemaschinen",
+        "Viel zu teuer für Designer und kleine Büros",
+        "Günstige Drucker liefern grobe Teile"
+      ],
+      "art": ["factory"],
+      "notes": ["Wer schon mal einen Prototyp bestellt hat, kennt das Warten", "Preisschild zeigen"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Der erste kleine, einfache und bezahlbare Drucker, der mit Laserlicht flüssiges Harz härtet – Schicht für Schicht.",
+      "bullets": [
+        "Passt auf den Schreibtisch",
+        "Feine Details wie bei den Großen",
+        "Einfach zu bedienen"
+      ],
+      "art": ["printer", "resin"],
+      "notes": [
+        "Das Verfahren gab es bisher nur in großen, teuren Maschinen",
+        "Betonen: auf dem Schreibtisch!"
+      ]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        {
+          "art": "resin",
+          "text": "Flüssiges Harz einfüllen"
+        },
+        {
+          "art": "printer",
+          "text": "Laser härtet Schicht für Schicht"
+        },
+        {
+          "art": "parts",
+          "text": "Fertiges Teil herausnehmen"
+        }
+      ],
+      "notes": [
+        "Drei Schritte, langsam erklären",
+        "Wie Zauberei: Das Teil wächst aus der Flüssigkeit"
+      ]
+    },
+    {
+      "layout": "bullets",
+      "title": "Für wen?",
+      "bullets": [
+        "Designer und Künstler",
+        "Ingenieure, die Prototypen brauchen",
+        "Alle, die bisher eine teure Großmaschine gebraucht hätten"
+      ],
+      "notes": ["Jeder, der Dinge erfindet", "Kein Warten mehr auf den Dienstleister"]
+    },
+    {
+      "layout": "model",
+      "title": "Geschäftsmodell",
+      "cards": [
+        {
+          "value": "Drucker",
+          "label": "einmal kaufen"
+        },
+        {
+          "value": "Harz",
+          "label": "immer wieder nachkaufen"
+        }
+      ],
+      "text": "Jedes gedruckte Teil verbraucht Harz – und das kommt von uns.",
+      "notes": ["Wie beim Tintenstrahldrucker: das Gerät einmal, die Tinte immer wieder"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Team & nächste Schritte",
+      "items": [
+        {
+          "date": "September 2011",
+          "text": "Gründung durch 3 Studenten eines Technik-Labors"
+        },
+        {
+          "date": "Oktober 2012",
+          "text": "Vorstellung des ersten Druckers – hier und heute"
+        },
+        {
+          "date": "Als Nächstes",
+          "text": "Serienproduktion und Auslieferung an alle Unterstützer"
+        }
+      ],
+      "notes": ["Bekannte Business Angels sind schon dabei", "Wofür ist das Geld? Produktion!"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz mit Druckern",
+      "bars": [
+        {
+          "label": "1.000 Drucker",
+          "value": 3000000,
+          "text": "$3 Mio."
+        },
+        {
+          "label": "5.000 Drucker",
+          "value": 15000000,
+          "text": "$15 Mio."
+        },
+        {
+          "label": "10.000 Drucker",
+          "value": 30000000,
+          "text": "$30 Mio."
+        }
+      ],
+      "footnote": "Annahme: $3.000 pro Drucker, ohne Harz. Rechenbeispiel, keine Prognose.",
+      "notes": ["Und dazu kommt das Harz – jedes Jahr wieder", "Groß denken!"]
+    }
+  ],
+  "reveal": {
+    "basis": "Formlabs (USA)",
+    "headline": "Rekord im Crowdfunding – und später über $2 Mrd. wert.",
+    "timeline": [
+      {
+        "date": "Okt 2012",
+        "text": "Die Kampagne bringt $2,95 Mio. – ein Rekord für Crowdfunding."
+      },
+      {
+        "date": "Nov 2012",
+        "text": "Ein großer Industrie-3D-Druck-Konzern klagt wegen Patenten. 2014 einigen sich beide, die Klage wird abgewiesen."
+      },
+      {
+        "date": "Mai 2013",
+        "text": "Die Drucker werden ausgeliefert – nach Monaten Verspätung."
+      },
+      {
+        "date": "Aug 2018",
+        "text": "Bewertung über $1 Mrd."
+      },
+      {
+        "date": "Mai 2021",
+        "text": "Neue Runde über $150 Mio., Bewertung $2 Mrd."
+      }
+    ],
+    "summary": "2025: $250 Mio. Jahresumsatz und Platz 1 in der Profi-Preisklasse mit 38 % Marktanteil.",
+    "art": "unicorn"
+  }
+}

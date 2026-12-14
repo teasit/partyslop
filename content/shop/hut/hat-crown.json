@@ -1,12 +1,13 @@
 {
+  "version": 2,
   "name": {
     "de": "Krone des Partykönigs",
     "en": "Party King's Crown"
   },
   "tier": "legendary",
   "order": 1340,
-  "sink": 7,
   "frames": 6,
   "frameMs": 160,
-  "bevel": true
+  "bevel": true,
+  "offset": [0, 7]
 }

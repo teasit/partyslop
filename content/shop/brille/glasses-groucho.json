@@ -1,10 +1,13 @@
 {
+  "version": 2,
   "name": {
     "de": "Nasenbrille mit Schnauzer",
     "en": "Groucho glasses"
   },
   "order": 700,
-  "y": 8,
-  "back": false,
-  "bevel": true
+  "bevel": true,
+  "views": {
+    "back": false
+  },
+  "offset": [0, 8]
 }

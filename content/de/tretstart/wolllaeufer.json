@@ -1,0 +1,210 @@
+{
+  "name": "Wollläufer",
+  "tagline": "Der bequemste Schuh der Welt – aus Wolle.",
+  "pitchDate": "2021-11",
+  "origin": "ipo",
+  "tier": {
+    "multiplier": 0.1,
+    "label": "Fast alles weg"
+  },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „Allbirds“ (Version 1390951190)",
+      "url": "https://en.wikipedia.org/w/index.php?oldid=1390951190"
+    }
+  },
+  "facts": [
+    {
+      "value": "2014",
+      "claim": "Crowdfunding: $119.000 in 5 Tagen",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "2015",
+      "claim": "Gründung in San Francisco",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$1,4 Mrd.",
+      "claim": "Bewertung Okt 2018",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$219 Mio.",
+      "claim": "Umsatz im Jahr vor dem Börsengang",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$25,9 Mio.",
+      "claim": "Verlust im Jahr vor dem Börsengang",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Nov 2021",
+      "claim": "Börsengang",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$189,8 Mio.",
+      "claim": "Umsatz 2024",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$97,6 Mio.",
+      "claim": "Verlust 2024",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$39 Mio.",
+      "claim": "Verkauf des Schuhgeschäfts, März 2026",
+      "source": "wiki",
+      "via": "Artikeltext"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Wollläufer",
+      "text": "Der bequemste Schuh der Welt – aus Wolle.",
+      "kicker": "Wir gehen an die Börse. Kauft Aktien!",
+      "art": ["shoe"],
+      "notes": ["Begrüßen, Namen sagen", "Ein Satz: Was ist das Produkt?"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Schuhe sind Plastik",
+      "bullets": [
+        "Turnschuhe bestehen aus Erdöl",
+        "Sie stinken und schwitzen",
+        "Und sie landen auf dem Müll"
+      ],
+      "art": ["common/wilted"],
+      "notes": ["Wer trägt gerade Turnschuhe?"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "bullets": [
+        "Schuhe aus feiner Schafwolle",
+        "Weich, ohne Socken tragbar",
+        "Waschbar in der Maschine"
+      ],
+      "art": ["sheep"],
+      "notes": ["Naturmaterial ist unser Kern"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Der Hype",
+      "bullets": [
+        "Crowdfunding 2014: $119.000 in 5 Tagen",
+        "Bewertung 2018: $1,4 Mrd.",
+        "Beliebt bei Tech-Leuten im Silicon Valley"
+      ],
+      "notes": ["Alle wollen ihn!"]
+    },
+    {
+      "layout": "model",
+      "title": "Unsere Zahlen",
+      "cards": [
+        {
+          "value": "$219 Mio.",
+          "label": "Umsatz im letzten Jahr"
+        },
+        {
+          "value": "$25,9 Mio.",
+          "label": "Verlust im letzten Jahr"
+        }
+      ],
+      "text": "Wir wachsen – der Gewinn kommt mit der Größe.",
+      "notes": ["Verlust ehrlich nennen, aber schnell weiter"]
+    },
+    {
+      "layout": "steps",
+      "title": "Unser Plan",
+      "steps": [
+        {
+          "art": "shoe",
+          "text": "Mehr Modelle"
+        },
+        {
+          "art": "common/store",
+          "text": "Eigene Läden weltweit"
+        },
+        {
+          "art": "common/chart",
+          "text": "Umsatz verdoppeln"
+        }
+      ],
+      "notes": ["Wachstum!"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Nächste Schritte",
+      "items": [
+        {
+          "date": "2015",
+          "text": "Gründung"
+        },
+        {
+          "date": "2018",
+          "text": "Bewertung $1,4 Mrd."
+        },
+        {
+          "date": "Nov 2021",
+          "text": "Börsengang"
+        }
+      ],
+      "notes": ["Jetzt einsteigen!"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz",
+      "bars": [
+        {
+          "label": "letztes Jahr",
+          "value": 219000000,
+          "text": "$219 Mio."
+        },
+        {
+          "label": "doppelt",
+          "value": 438000000,
+          "text": "$438 Mio."
+        }
+      ],
+      "footnote": "Ausgangswert: Umsatz vor dem Börsengang. Rechenbeispiel, keine Prognose.",
+      "notes": ["Groß denken!"]
+    }
+  ],
+  "reveal": {
+    "basis": "Allbirds (USA)",
+    "headline": "Nach dem Börsengang sank der Umsatz und der Verlust wuchs.",
+    "timeline": [
+      {
+        "date": "Nov 2021",
+        "text": "Börsengang."
+      },
+      {
+        "date": "2024",
+        "text": "Umsatz $189,8 Mio., Verlust $97,6 Mio."
+      },
+      {
+        "date": "Sep 2024",
+        "text": "Aktienzusammenlegung 1 zu 20."
+      },
+      {
+        "date": "März 2026",
+        "text": "Das Schuhgeschäft wird für $39 Mio. verkauft."
+      }
+    ],
+    "summary": "Von $1,4 Mrd. Bewertung zu $39 Mio. Verkaufspreis für das Schuhgeschäft.",
+    "art": "ticker"
+  }
+}

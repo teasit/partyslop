@@ -1,6 +1,13 @@
 import { loadSets, pickQuestions, type Question, type QuestionFile } from './questions.ts';
 import { RoundGame } from '../base.ts';
-import { builtinDir, gameError, setOption, type Picked, type SetSource } from '../../content.ts';
+import {
+  countEntries,
+  builtinDir,
+  gameError,
+  setOption,
+  type Picked,
+  type SetSource,
+} from '../../content.ts';
 import type { Config } from '../../config.ts';
 import type { GameDef } from '../../types.ts';
 import type { ContentReport } from '../../report.ts';
@@ -48,17 +55,15 @@ const SCORES_MS = 6_500;
  * Scores one round. Exported for tests.
  */
 export function scoreRound(correct: number, answers: Answer[]): ScoredGuess[] {
-  const guesses = answers.map(
-    (a): ScoredGuess => ({
-      ...a,
-      diff: Math.abs(a.value - correct),
-      place: null,
-      exact: false,
-      points: 0,
-      wayOff: false,
-      closeCall: false,
-    }),
-  );
+  const guesses = answers.map((a): ScoredGuess => ({
+    ...a,
+    diff: Math.abs(a.value - correct),
+    place: null,
+    exact: false,
+    points: 0,
+    wayOff: false,
+    closeCall: false,
+  }));
   guesses.sort((x, y) => x.diff - y.diff || x.at - y.at);
   const distinct = [...new Set(guesses.map((g) => g.diff))];
   const eps = Math.max(1e-9, Math.abs(correct) * 1e-9);
@@ -96,18 +101,16 @@ export function scorePrice(correct: number, answers: Answer[]): ScoredGuess[] {
   }));
   const over = answers
     .filter((a) => a.value > correct + eps)
-    .map(
-      (a): ScoredGuess => ({
-        ...a,
-        diff: a.value - correct,
-        over: true,
-        place: null,
-        points: 0,
-        exact: false,
-        closeCall: false,
-        wayOff: a.value >= correct * 10,
-      }),
-    )
+    .map((a): ScoredGuess => ({
+      ...a,
+      diff: a.value - correct,
+      over: true,
+      place: null,
+      points: 0,
+      exact: false,
+      closeCall: false,
+      wayOff: a.value >= correct * 10,
+    }))
     .sort((x, y) => x.diff - y.diff);
   return [...scored, ...over];
 }
@@ -463,6 +466,7 @@ const quiz: GameDef<QuizSettings, QuizTypes> = {
       'Schätzomat: Alle schätzen eine Zahl (Jahr, Höhe, Anzahl …), wer am nächsten dran ist, bekommt die meisten Punkte.',
   },
   contentDirs: (config) => [BUILTIN_DIR, config.questionsDir],
+  countContent: (lang) => countEntries(loadSets(builtinDir('questions', lang), null), 'questions'),
   icon: '🔢',
   minPlayers: 1,
   maxPlayers: 24,

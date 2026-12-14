@@ -10,11 +10,12 @@ stripping – no compile step for the server); the browser code is bundled with
 
 ### Prerequisites
 
-|                                            |                                                                                                                                              |
-| ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Node.js ≥ 24** (with npm)                | required – the server relies on Node's TypeScript type stripping                                                                             |
-| [yt-dlp](https://github.com/yt-dlp/yt-dlp) | optional, for [Song Quiz](games/song-quiz.md) downloads (on the `PATH`, or `YTDLP_PATH=/path/to/yt-dlp`); without it use `MUSIC_MODE=stream` |
-| Chrome / Chromium                          | optional, for debugging the browser code from VS Code                                                                                        |
+|                                            |                                                                                                                                                                                   |
+| ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Node.js ≥ 24** (with npm)                | required – the server relies on Node's TypeScript type stripping                                                                                                                  |
+| [yt-dlp](https://github.com/yt-dlp/yt-dlp) | optional, for [Song Quiz](games/song-quiz.md) downloads (on the `PATH`, or `YTDLP_PATH=/path/to/yt-dlp`); without it use `MUSIC_MODE=stream`                                      |
+| [ffmpeg](https://ffmpeg.org)               | optional, scales animated emote GIFs faster and with better colours (on the `PATH`, or `FFMPEG_PATH=/path/to/ffmpeg`; `FFMPEG_PATH=off` uses sharp only). The Docker image has it |
+| Chrome / Chromium                          | optional, for debugging the browser code from VS Code                                                                                                                             |
 
 ### Start
 
@@ -168,6 +169,11 @@ Details in [Writing a game](../server/games/README.md#tv-preview--screenshots-fi
 entries per game and set, duplicates); `-v` lists every set, `-s` also warns about similar
 questions. The formats are described in [Content files](shares/content.md).
 
+`node scripts/lang-status.ts` rewrites the [language table](../README.md#languages) in the README
+(UI strings per language, playable games, content entries per game, from `GameDef.countContent`);
+run it after adding or translating content or strings – `test/lang-status.test.ts` fails while
+the table is out of date.
+
 ## Project layout
 
 ```
@@ -216,8 +222,10 @@ mounts/            examples of every share (also the local defaults, see above)
 i18n/              core translations
 test/              node:test unit + e2e tests
 scripts/           bots.ts (simulated players), dev.ts (npm run dev), shoot.ts/.sh (TV screenshots),
-                   check-content.ts (content checks), avatars.ts (contact sheet of avatars wearing items),
-                   build-web.ts (bundles), test.ts + test-impact.ts (test runner, docs/dev/testing.md)
+                   check-content.ts (content checks), lang-status.ts (README language table),
+                   avatars.ts (contact sheet of avatars wearing items),
+                   build-web.ts (bundles), test.ts + test-impact.ts (test runner, docs/dev/testing.md),
+                   social-preview.ts + demo-reel.ts (README image, promo clip – see below)
 docs/              this documentation
 ```
 
@@ -246,7 +254,8 @@ translated yet" note and cannot be started. Custom content from the mounts (`/qu
 `GAME_LANG=<lang> npm run check-content`.
 
 Translating a game: copy the German folder, adapt the items to the target culture (don't
-translate 1:1 what only makes sense in Germany), and run the check.
+translate 1:1 what only makes sense in Germany), and run the check. Then update the
+[language table](../README.md#languages) with `node scripts/lang-status.ts`.
 
 ## CI / Docker image
 
@@ -298,25 +307,26 @@ collects every `feat`/`fix` since the last release, with the next version, `CHAN
 
 ### Auto-merge
 
-The `main` ruleset requires three checks: **Tests passed** (every test job of _Tests_), **PR title**
-and **PR image**. Press **Enable auto-merge** on a PR (or `gh pr merge --auto --squash <number>`)
-and GitHub merges it as soon as all three pass; if one fails, the PR stays open. A PR does not have
-to be up to date with `main` before it is merged – otherwise every merge would hold up all other
-auto-merging PRs.
+The `main` ruleset requires four checks: **Tests passed** (every test job of _Tests_), **PR title**,
+**PR image** and **Core review** (see [below](#core-review)). Press **Enable auto-merge** on a PR
+(or `gh pr merge --auto --squash <number>`) and GitHub merges it as soon as all four pass; if one
+fails, the PR stays open. A PR does not have to be up to date with `main` before it is merged –
+otherwise every merge would hold up all other auto-merging PRs.
 
 The release PR works the same way: enable auto-merge on it, and once its checks pass it is merged –
 the _Docker_ workflow then tags `vX.Y.Z`, publishes the GitHub release, runs every test and builds
-`:latest`. If more `feat`/`fix` commits land on `main` in the meantime, release-please updates the
+`:latest`; beside them it makes the README's promo GIF again ([Promo reel](#promo-reel)). If more `feat`/`fix` commits land on `main` in the meantime, release-please updates the
 PR, its checks run again and auto-merge stays on.
 
-The job names of those three checks are what the ruleset lists: renaming one means updating the
-ruleset (_Settings → Rules → Rulesets → main_).
+The job names of the first three checks and the status name **Core review** are what the ruleset
+lists: renaming one means updating the ruleset (_Settings → Rules → Rulesets → main_).
 
 ### Release app
 
 Workflows on a PR that `GITHUB_TOKEN` pushed (release-please's default) only start after someone
 presses _Approve workflows to run_. So release-please acts as a small GitHub App of its own, whose
-pushes start the checks right away. One-time setup:
+pushes start the checks right away. The app also publishes the README's promo GIF: the ruleset
+_media branch_ lets only admins and this app change or delete the branch `media`. One-time setup:
 
 1. [Create the app](https://github.com/settings/apps/new?name=partyslop-release&description=release-please%20for%20partyslop&url=https://github.com/teasit/partyslop&public=false&webhook_active=false&contents=write&pull_requests=write&issues=write)
    – the link fills in the name, no webhook, and the permissions _Contents_, _Pull requests_ and
@@ -332,7 +342,107 @@ pushes start the checks right away. One-time setup:
    ```
 
 Without them, `docker.yml` falls back to `GITHUB_TOKEN` and the release PR's checks wait for
-approval again.
+approval again. The issue triage (below) uses the same app for its pull requests.
+
+### Issue triage
+
+[`issue-triage.yml`](../.github/workflows/issue-triage.yml) lets Claude look at new issues, on
+GitHub's runners (nothing has to run at home). It checks whether the problem is real, already fixed
+in a newer release (the 🚩 reports name the running version), fixed on `main` but not released yet,
+or already being fixed in an open PR. It answers on the issue in German and labels it (`confirmed`,
+`fixed in release`, `fixed, not released`, `fix in PR`, `duplicate`, `not a bug`, `needs info`).
+For a confirmed problem it opens a PR from `claude/issue-N` with "Closes #N" – auto-merge stays off,
+you review and merge it.
+
+It starts for:
+
+- a new issue from you, a collaborator or a **trusted user**
+- the label **`claude`** on any issue, e.g. one from someone else – you vouch for its text; the run
+  removes the label again, so adding it once more starts another run
+- _Actions → Issue triage → Run workflow_ with an issue number, or
+  `gh workflow run issue-triage.yml -f issue=67`
+
+Trusted users are the repository variable `CLAUDE_TRUSTED_USERS`: GitHub logins separated by commas,
+without spaces. To add someone, set the whole list again (or edit it under _Settings → Secrets and
+variables → Actions → Variables_):
+
+```sh
+gh variable get CLAUDE_TRUSTED_USERS
+gh variable set CLAUDE_TRUSTED_USERS --body "teasit,klopverli,Crytek420,newname"
+```
+
+Anyone on that list can make Claude work on your subscription with text they wrote, so only add
+people you trust. Issue text never reaches a step that holds a token with write access: Claude gets
+a read-only `GITHUB_TOKEN`, the comment, labels, branch and PR are made afterwards with a token of
+the release app, from Claude's answer.
+
+Claude runs on the Claude subscription behind the secret `CLAUDE_CODE_OAUTH_TOKEN`. When it expires
+or is revoked, make a new one and store it again:
+
+```sh
+claude setup-token
+gh secret set CLAUDE_CODE_OAUTH_TOKEN
+```
+
+Every run counts towards the subscription's usage limits (at most 80 turns per run).
+
+### Core review
+
+Tests show that code does what its tests say – not whether the tests were bent to make a change
+pass, or whether a game rebuilt what the kit already has. So pull requests that change code shared
+by all games are checked against the house rules in [`AGENTS.md`](../AGENTS.md#house-rules) by
+Claude: [`core-review.yml`](../.github/workflows/core-review.yml) sets the commit status
+**Core review**, a required check, so auto-merge waits for it.
+
+| The PR changes …                                                                   | Core review                                       |
+| ---------------------------------------------------------------------------------- | ------------------------------------------------- |
+| only games' own files (`server/games/<id>/`, `client/games/<id>/`, a new test …)   | passes at once                                    |
+| only version and changelog, from release-please                                    | passes at once                                    |
+| only `package*.json` / workflow versions, from Dependabot                          | passes at once ([Dependabot](#dependabot) merges) |
+| shared code or an existing test – a draft                                          | waits until the PR is ready for review            |
+| shared code or an existing test – from the owner, a collaborator or a trusted user | Claude reviews it: passes or **needs owner**      |
+| shared code or an existing test – from anyone else                                 | **needs owner** (Claude isn't asked)              |
+
+Which case applies is decided by [`scripts/pr-policy.ts`](../scripts/pr-policy.ts) (tested in
+`test/pr-policy.test.ts`). The release and Dependabot cases also require that every commit is the
+bot's own, signed one and that no other file changed. A changed or deleted test always counts as
+shared: house rule 6.
+
+**Needs owner**: Claude's findings are in a comment on the PR (one, updated with every review).
+Fix them and push – that reviews again – or, if the change is fine as it is, the owner adds the
+label **`review-core-ok`**, which passes the check. Only the owner's label counts (anyone else's is
+removed again), and a new push removes it: the approval was for the code as it was.
+
+How it is built: the workflow runs on `pull_request_target`, so it and `scripts/pr-policy.ts` come
+from `main` – a PR can't change how it is judged. Claude Code starts in a checkout of `main`, so
+it loads `main`'s settings and hooks, never a PR's; the PR's code lies next to it as plain files
+(without `.git`, `.claude/` and `.mcp.json`), and Claude reads it and the diff with Read, Grep and
+Glob only – no shell, no editing, no web, no write token – and judges it by `AGENTS.md` as it is
+on `main`. Nothing of the PR is run. GitHub blocks `pull_request_target` on public repositories
+unless an Actions policy allows it: this repository's policy (_Settings → Actions → Policies_)
+allows it for `core-review.yml` and `dependabot-auto-merge.yml` only. It uses the same
+`CLAUDE_CODE_OAUTH_TOKEN` and `CLAUDE_TRUSTED_USERS` as the [issue triage](#issue-triage), at most
+30 turns per review. Other labels don't start a review.
+
+To see what it would say about any PR, old ones included, without touching the PR: _Actions → Core
+review → Run workflow_ with the PR number (`dry_run` on: the verdict lands in the run's summary
+only), or `gh workflow run core-review.yml -f pr=112`.
+
+### Dependabot
+
+[`.github/dependabot.yml`](../.github/dependabot.yml) looks for updates every Monday: npm packages
+(all patch and minor updates in one grouped PR, each major update on its own) and the GitHub
+Actions. Its PR titles are Conventional Commits: `fix(deps): …` for what ships in the image (a
+patch release), `chore(deps-dev): …` and `ci(deps): …` for the rest.
+
+[`dependabot-auto-merge.yml`](../.github/workflows/dependabot-auto-merge.yml) turns on auto-merge
+for **patch and minor** updates: they merge once the required checks pass (Core review passes
+Dependabot updates by itself). **Major** updates – and minor ones below 1.0, like `@pixi/3d`
+0.1 → 0.2 – get the label **major update** and wait: a maintainer reads the changelog and merges
+by hand. The decision is `dependabotMerge()` in `scripts/pr-policy.ts`. Auto-merge is turned on with
+the [release app](#release-app)'s token, so the merge starts the workflows on `main` like any other.
+The app can't merge changes to `.github/workflows/`, so updates of the GitHub Actions are merged
+by hand – they are major updates anyway (`@v7` → `@v8`).
 
 ## Social preview
 
@@ -351,4 +461,42 @@ _Settings → General → Social preview_:
 node scripts/social-preview.ts            # SVG + PNG (set CHROMIUM=… if it isn't on PATH)
 node scripts/social-preview.ts --no-png   # SVG only
 node scripts/social-preview.ts --check    # fails if the SVG is out of date
+```
+
+### Promo reel
+
+[`scripts/demo-reel.ts`](../scripts/demo-reel.ts) cuts a looping promo animation for
+social media from the demo mode: bots play each game on a throwaway server, headless Chromium
+records the TV screen, and the liveliest stretch of every recording (no intro, waiting or podium
+screens) becomes a 3.6-second clip with the game's name below it. The last 4 seconds are the
+PARTY📺SLOP wordmark with the slogan (22 s with the five default games). Out come a GIF (800 px,
+loops forever), on request an MP4 for YouTube & co., and the animated SVG they are rendered from.
+Everything lands in the gitignored `shots/reel/`; recordings are cached there.
+
+```bash
+node scripts/demo-reel.ts                         # default games → shots/reel/partyslop-reel.gif + .svg + sheet.png
+node scripts/demo-reel.ts poker draw geo memory   # these games, 3.6 s each
+node scripts/demo-reel.ts --at draw=40 --speed poker=1.5   # pick the moment / play faster
+node scripts/demo-reel.ts --mp4                   # also partyslop-reel.mp4 (1280×720, H.264)
+node scripts/demo-reel.ts --record-only --all     # record every demo, a contact sheet each
+node scripts/demo-reel.ts --style tv              # the TV buddy plays them, static in between → partyslop-tv.*
+```
+
+Needs Chromium and ffmpeg. Built-in content is German only, so the reel is German by default
+(`--lang en` runs only games without content – by default Besiedeln, Durak, Nine Men's Morris and
+Pair Hunt – and writes `partyslop-reel-en.*`). Claude Code has a skill for the whole loop:
+`.claude/skills/demo-reel/SKILL.md`.
+
+The GIF in the README's Games section is `partyslop.gif` on the branch `media`: one commit that
+holds only that GIF and is replaced every time, so the GIFs don't pile up in the history of main
+(a release asset can't be shown in a README – GitHub serves it as a download). Every release makes
+it again with [`promo-reel.yml`](../.github/workflows/promo-reel.yml) – English, TV style, the
+moments picked automatically – and attaches the GIF and the MP4 to the release. Only admins and
+the [release app](#release-app) may change or delete `media` (ruleset _media branch_). To replace a dull
+one, run that workflow by hand (Actions → Promo reel → Run workflow, or
+`gh workflow run promo-reel.yml`), or pick the moments yourself:
+
+```bash
+node scripts/demo-reel.ts --readme                 # English TV reel → shots/reel/readme/partyslop.gif + .mp4 + sheet.png
+node scripts/demo-reel.ts --readme --at besiedeln=20.8 --publish   # …and replace the README's GIF (branch media)
 ```

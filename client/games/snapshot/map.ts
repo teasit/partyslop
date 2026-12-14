@@ -1,37 +1,24 @@
 /**
- * The forest of Schnappschuss Spektakel on the TV (PixiJS, 960×640 = 8 px per metre, scaled up
- * pixelated). Seen from above at a slant: the ground is a hill-shaded height map with contour
- * lines, everything that stands (firs, the mansion, shacks, hedges) is drawn upright and sorted by
- * its foot point. The players are not shown – the TV only tells what happens (photos, explosions,
- * traps, pickups); everybody plays on their phone.
+ * The map of Schnappschuss Spektakel from above (PixiJS, 960×640 = 8 px per metre, scaled up
+ * pixelated) – a preview of the forest of a seed. Seen from above at a slant: the ground is a
+ * hill-shaded height map with contour lines, everything that stands (firs, the mansion, shacks,
+ * hedges) is drawn upright and sorted by its foot point.
  */
-import {
-  Application,
-  Container,
-  Graphics,
-  Sprite,
-  Text,
-  Texture,
-  TextureSource,
-} from '/vendor/pixi.mjs';
+import { Application, Container, Graphics, Sprite, Texture, TextureSource } from '/vendor/pixi.mjs';
 import {
   buildMap,
-  heightAt,
   BOOSTS,
-  GRENADE_BLAST,
   MAP_W,
   MAP_H,
-  POND,
   PICKUP_SPOTS,
   type Circle,
   type Pickup,
   type PickupKind,
   type Rect,
   type SnapMap,
-  type PhotoInfo,
 } from '/shared/games/snapshot.js';
 import { iconCanvas } from './icons.js';
-import { groundCanvas, hex, mix, css } from './ground.js';
+import { groundCanvas, hex, css } from './ground.js';
 
 export { groundCanvas };
 
@@ -277,27 +264,14 @@ function drawRound(g: Graphics, c: Circle) {
   }
 }
 
-// ------------------------------------------------------------------ players
-
-export interface Runner {
-  pid: string;
-  color: number;
-  name: string;
-  front: HTMLCanvasElement;
-  back: HTMLCanvasElement;
-}
-
-interface Fx {
-  t: number;
-  /** returns false when done */
-  draw(g: Graphics, t: number): boolean;
-}
+// ------------------------------------------------------------------ the map
 
 /**
- * The TV map: only the forest, the pickups and what happens (explosions, traps, photos) – where
- * the players are is the secret of their phones.
+ * The map of a seed from above (PixiJS, 960×640 = 8 px/m, scaled up by CSS): the forest, the
+ * manor, the creek and the pickups. The TV shows it as a preview (the intro; later the choice of
+ * the map in the lobby) – during a round it shows the players' views instead (tv3d.ts).
  */
-export class SnapStage {
+export class MapView {
   app = new Application();
   ready: Promise<void>;
   destroyed = false;
@@ -306,15 +280,8 @@ export class SnapStage {
   firs: HTMLCanvasElement[];
   world = new Container();
   objects = new Container();
-  tags = new Container();
-  fxG = new Graphics();
-  fx: Fx[] = [];
-  labels: { t: number; text: Text | Sprite; x: number; y: number; life: number; rise: number }[] =
-    [];
-  shake = 0;
   icons = new Map<PickupKind, Texture>();
   pickupSprites = new Map<number, Container>();
-  camTex: Texture | null = null;
   clock = 0;
 
   constructor(parent: HTMLElement, seed: number) {
@@ -355,7 +322,7 @@ export class SnapStage {
     const ground = new Sprite(Texture.from(this.ground));
     ground.scale.set(PX / Q);
     this.objects.sortableChildren = true;
-    this.world.addChild(ground, this.objects, this.fxG, this.tags);
+    this.world.addChild(ground, this.objects);
     this.app.stage.addChild(this.world);
 
     const firs = this.firs.map((c) => Texture.from(c));
@@ -415,139 +382,6 @@ export class SnapStage {
     }
   }
 
-  /**
-   * A photo: a little camera pops up where each caught player stood, with a flash ring in the
-   * colour of the photographer (the photographer's own spot stays secret).
-   */
-  snapped(p: PhotoInfo, color: number) {
-    if (!this.camTex) this.camTex = Texture.from(cameraCanvas());
-    for (const c of p.caught) {
-      const at = p.scene.find((r) => r[0] === c.pid);
-      if (!at) continue;
-      const sx = at[1] * PX,
-        sy = at[2] * PX - 18;
-      this.fx.push({
-        t: 0,
-        draw: (g, t) => {
-          g.circle(sx, sy, 6 + t * 34).stroke({
-            width: 3,
-            color: 0xffffff,
-            alpha: Math.max(0, 1 - t / 0.5),
-          });
-          g.circle(sx, sy, 4 + t * 22).stroke({ width: 2, color, alpha: Math.max(0, 1 - t / 0.8) });
-          return t < 0.8;
-        },
-      });
-      const cam = new Sprite(this.camTex);
-      cam.anchor.set(0.5, 1);
-      cam.scale.set(2);
-      cam.tint = c.counted ? 0xffffff : 0x9a9a9a;
-      this.tags.addChild(cam);
-      this.labels.push({ t: 0, text: cam, x: sx, y: sy + 8, life: 2.2, rise: 8 });
-    }
-  }
-
-  /** A floating label above a spot. */
-  label(s: string, x: number, y: number, color: number) {
-    const text = new Text({
-      text: s,
-      style: {
-        fontFamily: 'PressStart, monospace',
-        fontSize: 12,
-        fill: color,
-        stroke: { color: 0x000000, width: 3 },
-      },
-      resolution: 2,
-    });
-    text.anchor.set(0.5, 1);
-    this.tags.addChild(text);
-    this.labels.push({ t: 0, text, x: x * PX, y: y * PX - 40, life: 1.6, rise: 24 });
-  }
-
-  /** A grenade goes off: fireball, smoke, the world shakes; sparkles where the hit players reappear. */
-  boom(x: number, y: number, respawn: [string, number, number][]) {
-    const sx = x * PX,
-      sy = y * PX;
-    const puffs = Array.from({ length: 10 }, (_, i) => ({
-      a: (i / 10) * Math.PI * 2 + Math.random(),
-      v: 20 + Math.random() * 30,
-      r: 4 + Math.random() * 5,
-    }));
-    this.fx.push({
-      t: 0,
-      draw: (g, t) => {
-        const R = GRENADE_BLAST * PX;
-        if (t < 0.35) {
-          g.circle(sx, sy - 4, R * (0.4 + t * 2)).fill({
-            color: 0xffe14d,
-            alpha: 0.8 * (1 - t / 0.35),
-          });
-          g.circle(sx, sy - 4, R * (0.2 + t * 1.5)).fill({
-            color: 0xff6b1c,
-            alpha: 0.9 * (1 - t / 0.35),
-          });
-        }
-        for (const p of puffs) {
-          const d = p.v * Math.min(t, 1.2);
-          g.circle(
-            sx + Math.cos(p.a) * d,
-            sy - 6 + Math.sin(p.a) * d * 0.5 - t * 14,
-            p.r * (1 + t),
-          ).fill({ color: 0x55554f, alpha: Math.max(0, 0.6 - t * 0.4) });
-        }
-        return t < 1.5;
-      },
-    });
-    this.shake = 0.5;
-    this.label('BUMM!', x, y, 0xff6b1c);
-    for (const [, rx, ry] of respawn) this.sparkle(rx, ry);
-  }
-
-  sparkle(x: number, y: number) {
-    const sx = x * PX,
-      sy = y * PX - 12;
-    this.fx.push({
-      t: 0,
-      draw: (g, t) => {
-        for (let i = 0; i < 8; i++) {
-          const a = (i / 8) * Math.PI * 2 + t * 3;
-          const d = 6 + t * 26;
-          g.rect(sx + Math.cos(a) * d - 1, sy + Math.sin(a) * d - 1, 3, 3).fill({
-            color: 0xffffff,
-            alpha: Math.max(0, 1 - t),
-          });
-        }
-        return t < 1;
-      },
-    });
-  }
-
-  /** Somebody stepped on a banana / into a claymore. */
-  trip(kind: 'banana' | 'claymore', x: number, y: number) {
-    if (kind === 'claymore') {
-      const sx = x * PX,
-        sy = y * PX;
-      this.fx.push({
-        t: 0,
-        draw: (g, t) => {
-          g.circle(sx, sy - 6, 6 + t * 40).stroke({
-            width: 3,
-            color: 0xff3b3b,
-            alpha: Math.max(0, 1 - t / 0.6),
-          });
-          return t < 0.6;
-        },
-      });
-      this.shake = Math.max(this.shake, 0.2);
-    }
-    this.label(
-      kind === 'banana' ? 'RUTSCH!' : 'FALLE!',
-      x,
-      y,
-      kind === 'banana' ? 0xffe14d : 0xff3b3b,
-    );
-  }
-
   frame(dt: number) {
     this.clock += dt;
     // pickups bob
@@ -555,51 +389,12 @@ export class SnapStage {
       const icon = c.getChildByLabel('icon');
       if (icon) icon.y = -2 - Math.abs(Math.sin(this.clock * 3 + c.x)) * 4;
     }
-    // effects and labels
-    const fx = this.fxG;
-    fx.clear();
-    this.fx = this.fx.filter((f) => {
-      f.t += dt;
-      return f.draw(fx, f.t);
-    });
-    this.labels = this.labels.filter((l) => {
-      l.t += dt;
-      l.text.position.set(l.x, l.y - l.t * l.rise);
-      l.text.alpha = Math.max(0, Math.min(1, (l.life - l.t) / 0.5));
-      if (l.t > l.life) {
-        l.text.destroy();
-        return false;
-      }
-      return true;
-    });
-    this.shake = Math.max(0, this.shake - dt);
-    this.world.position.set(
-      this.shake > 0 ? Math.round((Math.random() - 0.5) * 8 * this.shake) : 0,
-      this.shake > 0 ? Math.round((Math.random() - 0.5) * 8 * this.shake) : 0,
-    );
   }
 
   destroy() {
     this.destroyed = true;
     this.ready.then(() => this.app.destroy(true, { children: true, texture: true }));
   }
-}
-
-/** A 12×9 pixel camera for the photo markers. */
-function cameraCanvas(): HTMLCanvasElement {
-  return canvasOf(12, 9, (g) => {
-    g.fillStyle = '#000';
-    g.fillRect(0, 2, 12, 7);
-    g.fillRect(2, 0, 4, 3);
-    g.fillStyle = '#3a3a42';
-    g.fillRect(1, 3, 10, 5);
-    g.fillStyle = '#fff';
-    g.fillRect(3, 1, 2, 2);
-    g.fillStyle = '#000';
-    g.fillRect(4, 4, 4, 4);
-    g.fillStyle = '#5aa0e0';
-    g.fillRect(5, 5, 2, 2);
-  });
 }
 
 export const colorOf = hex;

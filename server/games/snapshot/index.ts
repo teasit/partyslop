@@ -16,7 +16,6 @@ import {
   GRENADE_BLAST,
   MAP_H,
   MAP_W,
-  MAX_ZOOM,
   PICKUP_R,
   PICKUP_SPOTS,
   PICKUPS,
@@ -26,7 +25,6 @@ import {
   TICK_MS,
   TINY_SCALE,
   TINY_SPEED,
-  ZOOM_MS,
   type Hazard,
   type Item,
   type Mover,
@@ -39,6 +37,7 @@ import {
   type SnapTypes,
   type Status,
   type Target,
+  type GrenadeRow,
   type TickRow,
 } from '../../../shared/games/snapshot.ts';
 import { fly, launch, type Grenade } from './grenade.ts';
@@ -65,7 +64,8 @@ const MAX_HAZARDS = 16;
 interface Runner extends Mover {
   pid: string;
   pad: PadState;
-  zoom: number;
+  /** looking through the camera (shutter held) */
+  aiming: boolean;
   readyAt: number;
   album: Set<string>;
   shots: number;
@@ -84,7 +84,7 @@ const r2 = (v: number) => Math.round(v * 100) / 100;
 /**
  * Schnappschuss Spektakel: all players run through the forest at the same time. The server
  * simulates everybody (shared/games/snapshot.ts) at 20 ticks per second from the pads of the phones:
- * walking, zooming, pickups, bananas, claymores and grenades (grenade.ts). It decides who is on a
+ * walking, aiming, pickups, bananas, claymores and grenades (grenade.ts). It decides who is on a
  * photo and keeps the points secret until the slideshow at the end.
  */
 class Snapshot extends RoundGame<SnapTypes, SnapSettings> {
@@ -141,7 +141,7 @@ class Snapshot extends RoundGame<SnapTypes, SnapSettings> {
         yaw,
         pitch: 0,
         moving: false,
-        zoom: 1,
+        aiming: false,
         pad: { ...NEUTRAL_PAD },
         readyAt: 0,
         album: new Set(),
@@ -175,6 +175,7 @@ class Snapshot extends RoundGame<SnapTypes, SnapSettings> {
     this.ctx.host({
       screen: 'intro',
       key: 'intro',
+      seed: this.seed,
       endsAt: Date.now() + INTRO_MS,
       duration: this.s.duration,
       cooldown: this.s.cooldown,
@@ -213,6 +214,7 @@ class Snapshot extends RoundGame<SnapTypes, SnapSettings> {
     let changed = false;
     for (const r of this.runners.values()) {
       if (r.status && now >= r.statusUntil) {
+        if (r.status === 'down') this.respawn(r);
         r.status = null;
         changed = true;
       }
@@ -225,10 +227,8 @@ class Snapshot extends RoundGame<SnapTypes, SnapSettings> {
       const pad = !online ? NEUTRAL_PAD : this.stunned(r) ? { ...NEUTRAL_PAD, p: r.pad.p } : r.pad;
       const k = r.status === 'speed' ? SPEED_BOOST : r.status === 'tiny' ? TINY_SPEED : 1;
       step(this.map, r, pad, dt, k);
-      // holding the shutter zooms in (only with a charged flash)
-      if (online && r.pad.b & 1 && now >= r.readyAt && !this.stunned(r))
-        r.zoom = Math.min(MAX_ZOOM, r.zoom + ((MAX_ZOOM - 1) * dt * 1000) / ZOOM_MS);
-      else if (!(r.pad.b & 1)) r.zoom = Math.max(1, r.zoom - dt * 6);
+      // holding the shutter: looking through the camera (the TV shows it)
+      r.aiming = online && !!(r.pad.b & 1) && !this.stunned(r, now);
       changed = this.collect(r, now) || changed;
       changed = this.trip(r, now) || changed;
     }
@@ -243,17 +243,16 @@ class Snapshot extends RoundGame<SnapTypes, SnapSettings> {
     this.tickN++;
     for (const r of this.runners.values())
       this.poses.record(r.pid, { x: r.x, y: r.y, yaw: r.yaw }, now);
-    // the phones draw everybody; the TV only shows the map
-    this.ctx.broadcastEvent({
-      e: 'tick',
+    // the phones draw everybody, the TV every player's view
+    const tick = {
+      e: 'tick' as const,
       s: this.rows(),
-      g: this.grenades.map((g) => [
-        g.id,
-        r2(g.x),
-        r2(g.y),
-        r2(g.z - heightAt(g.x, g.y, this.seed)),
-      ]),
-    });
+      g: this.grenades.map(
+        (g): GrenadeRow => [g.id, r2(g.x), r2(g.y), r2(g.z - heightAt(g.x, g.y, this.seed))],
+      ),
+    };
+    this.ctx.broadcastEvent(tick);
+    this.ctx.hostEvent(tick);
     if (changed) this.broadcast();
   }
 
@@ -299,7 +298,7 @@ class Snapshot extends RoundGame<SnapTypes, SnapSettings> {
       const rad = h.kind === 'banana' ? BANANA_R : CLAYMORE_R;
       if (Math.hypot(r.x - h.x, r.y - h.y) > rad) continue;
       this.setStatus(r, h.kind === 'banana' ? 'slip' : 'trap', now);
-      r.zoom = 1;
+      r.aiming = false;
       this.hazards = this.hazards.filter((x) => x !== h);
       this.ctx.hostEvent({ e: 'trip', pid: r.pid, kind: h.kind, x: r2(h.x), y: r2(h.y) });
       this.ctx.playerEvent(r.pid, { e: 'trip', kind: h.kind });
@@ -320,26 +319,39 @@ class Snapshot extends RoundGame<SnapTypes, SnapSettings> {
     return changed;
   }
 
-  /** Everybody near the blast respawns at a spawn: the spots are fixed, which one is random. */
-  explode(g: Grenade) {
+  /**
+   * Everybody near the blast goes down (any other status ends): STATUS_MS.down lying there,
+   * then back at a spawn (`respawn`, from tick).
+   */
+  explode(g: Grenade, now = Date.now()) {
     const hits: string[] = [];
-    const respawn: [string, number, number][] = [];
     for (const r of this.runners.values()) {
       const dz = Math.abs(heightAt(r.x, r.y, this.seed) + 1 - g.z);
       if (Math.hypot(r.x - g.x, r.y - g.y) > GRENADE_BLAST || dz > 3) continue;
+      if (r.status === 'down') continue;
       hits.push(r.pid);
-      const [x, y] = this.freeSpawn();
-      r.x = x;
-      r.y = y;
-      r.zoom = 1;
-      r.status = null;
-      r.yaw = (Math.atan2(MAP_H / 2 - y, MAP_W / 2 - x) * 180) / Math.PI;
-      respawn.push([r.pid, x, y]);
+      r.aiming = false;
+      r.moving = false;
+      r.status = 'down';
+      r.statusUntil = now + STATUS_MS.down;
       this.ctx.playerEvent(r.pid, { e: 'hit', by: g.owner });
     }
     if (hits.filter((p) => p !== g.owner).length >= 2) this.ctx.unlock(g.owner, 'bombardier');
-    this.ctx.hostEvent({ e: 'boom', x: r2(g.x), y: r2(g.y), hits, respawn });
+    this.ctx.hostEvent({ e: 'boom', x: r2(g.x), y: r2(g.y), hits });
     this.ctx.broadcastEvent({ e: 'boom', x: r2(g.x), y: r2(g.y) });
+  }
+
+  /** Back in the game after being blown up: at a spawn (fixed spots, a random one), facing the middle. */
+  respawn(r: Runner) {
+    const [x, y] = this.freeSpawn();
+    r.x = x;
+    r.y = y;
+    r.aiming = false;
+    r.yaw = (Math.atan2(MAP_H / 2 - y, MAP_W / 2 - x) * 180) / Math.PI;
+    // a photo must not look back to where the player went down
+    this.poses.delete(r.pid);
+    this.ctx.hostEvent({ e: 'respawn', pid: r.pid, x, y });
+    this.ctx.playerEvent(r.pid, { e: 'respawn', x, y });
   }
 
   /** A random spawn, preferring one nobody stands at. */
@@ -362,7 +374,7 @@ class Snapshot extends RoundGame<SnapTypes, SnapSettings> {
         Math.round(r.pitch),
         r.moving ? 1 : 0,
         now >= r.readyAt && !this.stunned(r, now) ? 1 : 0,
-        Math.round(r.zoom * 10),
+        r.aiming ? 1 : 0,
         statusCode(r.status),
         itemCode(r.item),
         now < r.dazzledUntil ? 1 : 0,
@@ -377,7 +389,7 @@ class Snapshot extends RoundGame<SnapTypes, SnapSettings> {
   /** The others as they can be seen (the cloaked ones can't). */
   visibleTo(r: Runner): Target[] {
     return [...this.runners.values()]
-      .filter((t) => t !== r && t.status !== 'cloak')
+      .filter((t) => t !== r && t.status !== 'cloak' && t.status !== 'down')
       .map((t) => this.targetOf(t));
   }
 
@@ -408,7 +420,7 @@ class Snapshot extends RoundGame<SnapTypes, SnapSettings> {
       const t = this.runners.get(c.pid)!;
       if (now >= t.dazzledUntil) {
         t.dazzledUntil = now + DAZZLE_MS;
-        t.zoom = 1;
+        t.aiming = false;
       }
       if (!c.counted) continue;
       r.album.add(c.pid);
@@ -422,7 +434,8 @@ class Snapshot extends RoundGame<SnapTypes, SnapSettings> {
     if (caught.length >= 3) ctx.unlock(pid, 'group_shot');
     if (caught.some((c) => c.counted) && r.album.size === this.runners.size - 1)
       ctx.unlock(pid, 'paparazzi');
-    if (r.zoom >= 2.5 && caught.some((c) => c.counted && c.aim === 5)) ctx.unlock(pid, 'sniper');
+    // far away (distance level 1) and dead center
+    if (caught.some((c) => c.counted && c.aim === 5 && c.dist === 1)) ctx.unlock(pid, 'sniper');
     const info: PhotoInfo = {
       id: ++this.photoId,
       pid,
@@ -430,13 +443,12 @@ class Snapshot extends RoundGame<SnapTypes, SnapSettings> {
       y: r2(r.y),
       yaw: Math.round(r.yaw),
       pitch: Math.round(r.pitch),
-      zoom: Math.round(r.zoom * 100) / 100,
       caught,
       pts,
       kept,
       scene: others.map((t) => [t.pid, r2(t.x), r2(t.y), Math.round(t.yaw), t.scale ?? 1]),
     };
-    r.zoom = 1;
+    r.aiming = false;
     this.photos.push(info);
     ctx.hostEvent({ e: 'photo', ...info });
     ctx.broadcastEvent({ e: 'flash', pid });

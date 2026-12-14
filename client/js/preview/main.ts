@@ -1,5 +1,6 @@
 import { h, clear } from '../common/dom.js';
 import { showEmoteSpace } from '../host/emote-space.js';
+import { publishTopbar } from '../host/topbar.js';
 import { loadI18n, t, fmt, points } from '../common/i18n.js';
 import { serverNow } from '../common/ws.js';
 import { audio } from '../common/audio.js';
@@ -32,6 +33,8 @@ import {
   type PreviewCtx,
 } from './fixture.js';
 import type { RoomPlayer } from '/shared/protocol.js';
+import { AvatarSprite } from '../avatar/sprite.js';
+import { Golfer } from '/games/golf/golfer.js';
 
 /**
  * Preview of TV and phone screens (/preview.html): a game's screen rendered from sample data – no
@@ -51,6 +54,8 @@ import type { RoomPlayer } from '/shared/protocol.js';
  */
 
 const q = new URLSearchParams(location.search);
+// screens can tell they are a sample (e.g. PadStart stays away unless the fixture is about it)
+document.documentElement.dataset.sample = '1';
 
 /** The real clock – the preview's own waiting (settle) needs it, &still stops performance.now. */
 const realNow = performance.now.bind(performance);
@@ -109,11 +114,14 @@ if (phoneMode) {
   for (const l of links) l.remove();
 }
 
-/** Games with client/games/<id>/fixtures.ts – the server lists them (GET /preview/games.json). */
-async function previewGames(): Promise<string[]> {
+/**
+ * Games with client/games/<id>/fixtures.ts – the server lists them (GET /preview/games.json) –
+ * and the ones that can't be paused (no Pause in the TV's top bar).
+ */
+async function previewGames(): Promise<{ games: string[]; unpausable: string[] }> {
   const res = await fetch('/preview/games.json');
   if (!res.ok) throw new Error(`/preview/games.json: HTTP ${res.status}`);
-  return (await res.json()).games;
+  return res.json();
 }
 
 interface PreviewEntry {
@@ -131,14 +139,26 @@ declare global {
     /** index mode: game → fixture ids with their default and allowed player counts */
     __previewGames?: Record<string, PreviewEntry[]>;
     /** the avatar painter, for scripts/avatars.ts (a contact sheet of shop items) */
-    __previewPixel?: { avatarEl: typeof avatarEl; itemCatalog: typeof itemCatalog };
+    __previewPixel?: {
+      avatarEl: typeof avatarEl;
+      itemCatalog: typeof itemCatalog;
+      avatarsLoading: typeof avatarsLoading;
+      AvatarSprite: typeof AvatarSprite;
+      Golfer: typeof Golfer;
+    };
     /** phone mode: what the screen sent (api.send) */
     __previewSent?: unknown[];
   }
 }
 
 window.__previewErrors = [];
-window.__previewPixel = { avatarEl, itemCatalog };
+window.__previewPixel = {
+  avatarEl,
+  itemCatalog,
+  avatarsLoading,
+  AvatarSprite,
+  Golfer,
+};
 window.__previewSent = [];
 window.addEventListener('error', (e) => window.__previewErrors.push(String(e.message)));
 window.addEventListener('unhandledrejection', (e) =>
@@ -189,7 +209,7 @@ async function index() {
       'Sample data instead of a running game: 📺 TV and 📱 phone screens. Add fixtures in client/games/<id>/fixtures.ts.',
     ),
   );
-  for (const id of await previewGames()) {
+  for (const id of (await previewGames()).games) {
     const mod = await loadFixtures(id);
     games[id] = [
       ...Object.entries(mod.fixtures ?? {}).map(([fid, f]) => ({
@@ -240,6 +260,7 @@ async function playersFor(f: { players?: number; min?: number; max?: number }) {
   return fakePlayers(n, Number(q.get('seed')) || 1, [...(await itemCatalog()).values()]);
 }
 
+/** One TV screen of a game, from a fixture; returns the mounted screen. */
 async function show(gameId: string) {
   const fx = (await loadFixtures(gameId)).fixtures ?? {};
   const fid = q.get('fixture') || Object.keys(fx)[0];
@@ -248,16 +269,18 @@ async function show(gameId: string) {
   players = await playersFor(f);
   const ctx: PreviewCtx = { players, now: serverNow() };
   document.title = `${gameId} · ${fid} · ${players.length}P – Preview`;
-  // the TV's top bar (Weiter / Abbrechen / sound) – game headers leave room for it
-  document.body.append(
-    h(
-      'div.topbar',
-      h('button.btn.ghost.small', ...iconText(t('game.skip'))),
-      h('button.btn.red.small', t('game.abort')),
-      h('button.btn.ghost.icon.music-btn', emojiImg('🎵', 28)),
-      h('button.btn.ghost.icon', emojiImg('🔊', 28)),
-    ),
+  // the TV's top bar (Pause / Weiter / Beenden / sound), as client/js/host/main.ts builds it –
+  // game headers leave room for it
+  const { unpausable } = await previewGames();
+  const topbar = h(
+    'div.topbar',
+    !unpausable.includes(gameId) && h('button.btn.ghost.small', ...iconText(t('game.pause'))),
+    h('button.btn.ghost.small', ...iconText(t('game.skip'))),
+    h('button.btn.red.small', t('game.abort')),
+    h('div.sound-wrap', h('button.btn.ghost.icon.sound-btn', emojiImg('🔊', 28))),
   );
+  document.body.append(topbar);
+  publishTopbar(topbar);
   const mod: HostModule = await import(`/games/${gameId}/host.js`);
   const el = h('div.screen');
   app.append(el);
@@ -270,11 +293,7 @@ async function show(gameId: string) {
   for (const e of f.events?.(ctx) || []) screen.onEvent?.(e);
   if (f.emotes) await frames(2);
   for (const { pid, emote } of f.emotes?.(ctx) || []) screen.onEmote?.(pid, emote);
-  // &emotes=1: what emotes keep free on this screen, and where a burst of them would land
-  if (q.get('emotes')) {
-    await frames(2);
-    showEmoteSpace(screen);
-  }
+  return screen;
 }
 
 /** What the phone sent (api.send), for looking at in the console. */
@@ -389,13 +408,18 @@ async function settle(quietMs = 600, maxMs = 6000) {
 
 try {
   const game = q.get('game');
-  if (game && phoneMode) await showPhone(game);
-  else if (game) await show(game);
+  let tv: Awaited<ReturnType<typeof show>> | null = null;
+  if (q.has('lab')) await (await import('./lab.js')).lab(app);
+  else if (game && phoneMode) await showPhone(game);
+  else if (game) tv = await show(game);
   else await index();
   await document.fonts.ready;
   // layout code that measures (ResizeObserver, fit-to-size loops) has run, chips have landed
   await frames(2);
   if (game && !q.has('nosettle')) await settle();
+  // &emotes=1: what emotes keep free on this screen, and where a burst of them would land – once it
+  // has settled (a 3D world comes in late)
+  if (tv && q.get('emotes')) showEmoteSpace(tv);
   if (q.has('still')) freezeAnimations();
   document.documentElement.dataset.preview = window.__previewErrors.length ? 'error' : 'ready';
 } catch (err) {

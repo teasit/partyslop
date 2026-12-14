@@ -1,0 +1,143 @@
+#TITLE:Der Mond ist aufgegangen
+#ARTIST:Matthias Claudius / Johann Abraham Peter Schulz
+#LANGUAGE:Deutsch
+#BPM:88
+#GAP:2000
+: 0 3 5 Der
+: 4 3 7  Mond
+: 8 3 5  ist
+: 12 3 10  auf
+: 16 3 9 ge
+: 20 7 7 gan
+: 28 3 5 gen,
+: 32 3 9  die
+: 36 3 9  gold
+: 40 3 9 nen
+: 44 3 14  Stern
+: 48 3 12 lein
+: 52 7 10  pran
+* 60 3 9 gen
+- 63
+: 64 3 9 am
+: 68 3 9  Him
+: 72 3 9 mel
+: 76 3 10  hell
+: 80 3 9  und
+* 84 11 7  klar.
+- 95
+: 96 3 5 Der
+: 100 3 7  Wald
+: 104 3 5  steht
+: 108 3 10  schwarz
+: 112 3 9  und
+: 116 7 7  schwei
+: 124 3 5 get,
+: 128 3 9  und
+: 132 3 9  aus
+: 136 3 9  den
+: 140 3 14  Wie
+: 144 3 12 sen
+: 148 7 10  stei
+* 156 3 9 get
+- 159
+: 160 3 9 der
+: 164 3 9  wei
+: 168 3 9 ße
+: 172 3 10  Ne
+: 176 3 9 bel
+: 180 3 7  wun
+: 184 3 7 der
+* 188 3 5 bar.
+- 191
+: 196 3 5 Wie
+: 200 3 7  ist
+: 204 3 5  die
+: 208 3 10  Welt
+: 212 3 9  so
+: 216 7 7  stil
+: 224 3 5 le
+: 228 3 9  und
+: 232 3 9  in
+: 236 3 9  der
+: 240 3 14  Dämm
+: 244 3 12 rung
+: 248 7 10  Hül
+* 256 3 9 le
+- 259
+: 260 3 9 so
+: 264 3 9  trau
+: 268 3 9 lich
+: 272 3 10  und
+: 276 3 9  so
+* 280 11 7  hold!
+- 291
+: 292 3 5 Als
+: 296 3 7  ei
+: 300 3 5 ne
+: 304 3 10  stil
+: 308 3 9 le
+: 312 7 7  Kam
+: 320 3 5 mer,
+: 324 3 9  wo
+: 328 3 9  ihr
+: 332 3 9  des
+: 336 3 14  Ta
+: 340 3 12 ges
+: 344 7 10  Jam
+* 352 3 9 mer
+- 355
+: 356 3 9 ver
+: 360 3 9 schla
+: 364 3 9 fen
+: 368 3 10  und
+: 372 3 9  ver
+: 376 3 7 ges
+: 380 3 7 sen
+* 384 3 5  sollt.
+- 387
+: 392 3 5 Seht
+: 396 3 7  ihr
+: 400 3 5  den
+: 404 3 10  Mond
+: 408 3 9  dort
+: 412 7 7  ste
+: 420 3 5 hen?
+: 424 3 9  Er
+: 428 3 9  ist
+: 432 3 9  nur
+: 436 3 14  halb
+: 440 3 12  zu
+: 444 7 10  se
+* 452 3 9 hen
+- 455
+: 456 3 9 und
+: 460 3 9  ist
+: 464 3 9  doch
+: 468 3 10  rund
+: 472 3 9  und
+* 476 11 7  schön.
+- 487
+: 488 3 5 So
+: 492 3 7  sind
+: 496 3 5  wohl
+: 500 3 10  man
+: 504 3 9 che
+: 508 7 7  Sa
+: 516 3 5 chen,
+: 520 3 9  die
+: 524 3 9  wir
+: 528 3 9  ge
+: 532 3 14 trost
+: 536 3 12  be
+: 540 7 10 la
+* 548 3 9 chen,
+- 551
+: 552 3 9 weil
+: 556 3 9  uns
+: 560 3 9 re
+: 564 3 10  Au
+: 568 3 9 gen
+: 572 3 7  sie
+: 576 3 7  nicht
+* 580 3 5  sehn.
+E

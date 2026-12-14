@@ -1,9 +1,10 @@
 {
+  "version": 2,
   "name": {
     "de": "Chill-Kuscheldecke",
     "en": "Cozy chill blanket"
   },
   "order": 1230,
-  "y": -2,
-  "bevel": true
+  "bevel": true,
+  "offset": [0, -2]
 }

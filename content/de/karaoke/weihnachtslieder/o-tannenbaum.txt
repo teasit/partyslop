@@ -1,0 +1,152 @@
+#TITLE:O Tannenbaum
+#ARTIST:Ernst Anschütz
+#LANGUAGE:Deutsch
+#BPM:104
+#GAP:2000
+: 0 2 2 O
+: 2 2 7  Tan
+: 5 1 7 nen
+: 6 3 7 baum,
+: 10 3 9  o
+: 14 2 11  Tan
+: 17 1 11 nen
+: 18 5 11 baum,
+: 24 2 11  wie
+: 26 2 9  treu
+: 28 2 11  sind
+: 30 3 12  dei
+: 34 3 6 ne
+: 38 3 9  Blät
+* 42 3 7 ter!
+- 45
+: 48 2 14 Du
+: 50 2 14  grünst
+: 52 2 11  nicht
+: 54 5 16  nur
+: 60 2 14  zur
+: 62 2 14  Som
+: 64 2 12 mer
+: 66 5 12 zeit,
+: 72 2 12  nein,
+: 74 2 12  auch
+: 76 2 9  im
+: 78 5 14  Win
+: 84 2 12 ter,
+: 86 2 12  wenn
+: 88 2 11  es
+* 90 3 11  schneit.
+- 93
+: 96 2 2 O
+: 98 2 7  Tan
+: 101 1 7 nen
+: 102 3 7 baum,
+: 106 3 9  o
+: 110 2 11  Tan
+: 113 1 11 nen
+: 114 5 11 baum,
+: 120 2 11  wie
+: 122 2 9  treu
+: 124 2 11  sind
+: 126 3 12  dei
+: 130 3 6 ne
+: 134 3 9  Blät
+* 138 3 7 ter!
+- 141
+: 148 2 2 O
+: 150 2 7  Tan
+: 153 1 7 nen
+: 154 3 7 baum,
+: 158 3 9  o
+: 162 2 11  Tan
+: 165 1 11 nen
+: 166 5 11 baum,
+: 172 2 11  du
+: 174 2 9  kannst
+: 176 2 11  mir
+: 178 3 12  sehr
+: 182 3 6  ge
+: 186 3 9 fal
+* 190 3 7 len!
+- 193
+: 196 2 14 Wie
+: 198 2 14  oft
+: 200 2 11  hat
+: 202 5 16  nicht
+: 208 2 14  zur
+: 210 2 14  Weih
+: 212 2 12 nachts
+: 214 5 12 zeit
+: 220 2 12  ein
+: 222 2 12  Baum
+: 224 2 9  von
+: 226 5 14  dir
+: 232 2 12  mich
+: 234 2 12  hoch
+: 236 2 11  er
+* 238 3 11 freut!
+- 241
+: 244 2 2 O
+: 246 2 7  Tan
+: 249 1 7 nen
+: 250 3 7 baum,
+: 254 3 9  o
+: 258 2 11  Tan
+: 261 1 11 nen
+: 262 5 11 baum,
+: 268 2 11  du
+: 270 2 9  kannst
+: 272 2 11  mir
+: 274 3 12  sehr
+: 278 3 6  ge
+: 282 3 9 fal
+* 286 3 7 len!
+- 289
+: 296 2 2 O
+: 298 2 7  Tan
+: 301 1 7 nen
+: 302 3 7 baum,
+: 306 3 9  o
+: 310 2 11  Tan
+: 313 1 11 nen
+: 314 5 11 baum,
+: 320 2 11  dein
+: 322 2 9  Kleid
+: 324 2 11  will
+: 326 3 12  mich
+: 330 3 6  was
+: 334 3 9  leh
+* 338 3 7 ren:
+- 341
+: 344 2 14 Die
+: 346 2 14  Hoff
+: 348 2 11 nung
+: 350 5 16  und
+: 356 2 14  Be
+: 358 2 14 stän
+: 360 2 12 dig
+: 362 5 12 keit
+: 368 2 12  gibt
+: 370 2 12  Trost
+: 372 2 9  und
+: 374 5 14  Kraft
+: 380 2 12  zu
+: 382 2 12  je
+: 384 2 11 der
+* 386 3 11  Zeit.
+- 389
+: 392 2 2 O
+: 394 2 7  Tan
+: 397 1 7 nen
+: 398 3 7 baum,
+: 402 3 9  o
+: 406 2 11  Tan
+: 409 1 11 nen
+: 410 5 11 baum,
+: 416 2 11  dein
+: 418 2 9  Kleid
+: 420 2 11  will
+: 422 3 12  mich
+: 426 3 6  was
+: 430 3 9  leh
+* 434 3 7 ren!
+E

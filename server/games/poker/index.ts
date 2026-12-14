@@ -3,7 +3,7 @@ import { loadSets, pickQuestions, type Question } from '../quiz/questions.ts';
 import { RoundGame } from '../base.ts';
 import { PokerTable, type Seat } from './engine.ts';
 import { hintsFor } from './hints.ts';
-import { builtinDir, gameError, setOption, type Picked } from '../../content.ts';
+import { countEntries, builtinDir, gameError, setOption, type Picked } from '../../content.ts';
 import type { GameDef } from '../../types.ts';
 import type { ContentReport } from '../../report.ts';
 import type { RankingInput } from '../../../shared/protocol.ts';
@@ -535,6 +535,7 @@ const poker: GameDef<PokerSettings, PokerTypes> = {
     about: 'Quiz-Poker: Schätzfragen, auf deren Antworten wie beim Poker gesetzt wird.',
   },
   contentDirs: (config) => [BUILTIN_DIR, config.questionsDir],
+  countContent: (lang) => countEntries(loadSets(builtinDir('questions', lang), null), 'questions'),
   icon: '🃏',
   minPlayers: 2,
   maxPlayers: 8,

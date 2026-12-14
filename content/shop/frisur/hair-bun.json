@@ -1,9 +1,10 @@
 {
+  "version": 2,
   "name": {
     "de": "Dutt",
     "en": "Bun"
   },
   "order": 220,
-  "sink": 22,
-  "bevel": true
+  "bevel": true,
+  "offset": [0, 22]
 }

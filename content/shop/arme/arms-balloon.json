@@ -1,15 +1,16 @@
 {
+  "version": 2,
   "name": {
     "de": "Ballon-Muckis",
     "en": "Balloon biceps"
   },
   "order": 1050,
-  "arm": {
-    "place": "upper",
-    "sides": "both",
+  "attach": "upperArm",
+  "sides": "both",
+  "limb": {
     "sleeve": "#f6c08e",
     "hand": "#f6c08e",
-    "muscle": 1.35,
-    "stretch": 10
+    "stretch": 10,
+    "muscle": 1.35
   }
 }

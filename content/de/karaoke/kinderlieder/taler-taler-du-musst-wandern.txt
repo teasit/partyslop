@@ -1,0 +1,67 @@
+#TITLE:Taler, Taler, du musst wandern
+#ARTIST:Volkslied
+#LANGUAGE:Deutsch
+#BPM:112
+#GAP:2000
+: 0 3 5 Ta
+: 4 3 5 ler,
+: 8 3 9  Ta
+: 12 3 9 ler,
+: 16 3 7  du
+: 20 3 7  musst
+: 24 3 5  wan
+: 28 3 0 dern
+: 32 3 9  von
+: 36 3 9  der
+: 40 3 12  ei
+: 44 3 12 nen
+: 48 3 10  Hand
+: 52 3 10  zur
+: 56 3 9  an
+* 60 3 5 dern.
+- 63
+: 64 3 12 Das
+: 68 3 12  ist
+: 72 7 14  schön,
+: 80 3 10  das
+: 84 3 14  ist
+: 88 7 12  schön,
+: 96 3 9  Ta
+: 100 3 9 ler,
+: 104 3 10  lass
+: 108 3 10  dich
+: 112 3 7  nur
+: 116 3 7  nicht
+* 120 7 5  sehn!
+- 127
+: 136 3 5 Ta
+: 140 3 5 ler,
+: 144 3 9  Ta
+: 148 3 9 ler,
+: 152 3 7  du
+: 156 3 7  musst
+: 160 3 5  wan
+: 164 3 0 dern
+: 168 3 9  von
+: 172 3 9  dem
+: 176 3 12  ei
+: 180 3 12 nen
+: 184 3 10  Ort
+: 188 3 10  zum
+: 192 3 9  an
+* 196 3 5 dern.
+- 199
+: 200 3 12 O
+: 204 3 12  wie
+: 208 7 14  schön,
+: 216 3 10  o
+: 220 3 14  wie
+: 224 7 12  schön,
+: 232 3 9  Ta
+: 236 3 9 ler,
+: 240 3 10  lass
+: 244 3 10  dich
+: 248 3 7  ja
+: 252 3 7  nicht
+* 256 7 5  sehn!
+E

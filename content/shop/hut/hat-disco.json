@@ -1,11 +1,12 @@
 {
+  "version": 2,
   "name": {
     "de": "Discokugel-Helm",
     "en": "Disco ball helmet"
   },
   "tier": "rare",
   "order": 580,
-  "sink": 8,
   "frames": 3,
-  "frameMs": 180
+  "frameMs": 180,
+  "offset": [0, 8]
 }

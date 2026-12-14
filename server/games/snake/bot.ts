@@ -1,13 +1,14 @@
 /**
  * The bot of Schlangengrube (demo mode, lobby bots, scripts/bots.ts). It only knows what a phone
  * gets (the phone tick: its head, the bodies and food around it – its own body too when that is
- * deadly – and the arena radius) and steers ten times a second: of 24 directions it takes the one
+ * deadly – the pit and the boost left) and steers ten times a second: of 24 directions it takes the one
  * with the best food ahead and no body or wall in the way, and boosts now and then when the way is
  * clear.
  */
 import type { BotKit, GameBot } from '../../types.ts';
 import {
   BTN_BOOST,
+  wallGap,
   type PhoneTick,
   type SnakePlayerEvent,
   type SnakePlayerView,
@@ -27,6 +28,8 @@ const LOOK = [24, 48, 80, 120, 170];
 export function botSteer(t: PhoneTick, rnd: () => number = Math.random): BotPad {
   if (!t.me) return { x: 0, y: 0, b: 0 };
   const [hx, hy, ang, w] = t.me;
+  const a0 = t.arena;
+  const wall = (x: number, y: number) => (a0.wrap ? Infinity : wallGap(a0, x, y));
   let best = ang,
     bestScore = -Infinity,
     bestClear = 0;
@@ -39,7 +42,7 @@ export function botSteer(t: PhoneTick, rnd: () => number = Math.random): BotPad 
     for (let j = 0; j < LOOK.length; j++) {
       const px = hx + cx * LOOK[j],
         py = hy + cy * LOOK[j];
-      let hit = Math.hypot(px, py) + w / 2 + 6 > t.r;
+      let hit = wall(px, py) < w / 2 + 6;
       for (let i = 0; !hit && i < t.near.length; i += 3) {
         const d = Math.hypot(t.near[i] - px, t.near[i + 1] - py);
         if (d < t.near[i + 2] + w / 2 + 10) hit = true;
@@ -60,7 +63,7 @@ export function botSteer(t: PhoneTick, rnd: () => number = Math.random): BotPad 
     }
     // keep going rather than wiggle; away from the wall
     score += Math.cos(a - ang) * 1.5;
-    score -= (Math.hypot(hx + cx * 60, hy + cy * 60) / t.r) * 2;
+    if (!a0.wrap) score -= (1 - wallGap(a0, hx + cx * 60, hy + cy * 60) / Math.min(a0.w, a0.h)) * 2;
     score += rnd() * 0.3;
     if (score > bestScore) {
       bestScore = score;
@@ -69,7 +72,7 @@ export function botSteer(t: PhoneTick, rnd: () => number = Math.random): BotPad 
     }
   }
   const bigFood = t.food.some((_, i) => i % 3 === 2 && t.food[i] >= 3);
-  const boost = bestClear === LOOK.length && t.mass > 30 && (bigFood || rnd() < 0.04);
+  const boost = bestClear === LOOK.length && t.mass > 30 && !t.cool && (bigFood || rnd() < 0.04);
   return {
     x: Math.round(Math.cos(best) * 100) / 100,
     y: Math.round(Math.sin(best) * 100) / 100,

@@ -1,0 +1,203 @@
+{
+  "name": "Schnappklipp",
+  "tagline": "Die Kamera am Rucksackgurt. Beide Hände frei.",
+  "pitchDate": "2011-05",
+  "origin": "crowd",
+  "tier": {
+    "multiplier": 3,
+    "label": "Solide"
+  },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „Peak Design“ (Version vom 11. Dezember 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Peak_Design&oldid=1391007682"
+    },
+    "shopify": {
+      "title": "Shopify Blog: „Peak Design's Crowdfunding Strategies That Raised Over $34 Million“ (08.06.2023)",
+      "url": "https://www.shopify.com/uk/blog/peak-design-crowdfunding"
+    }
+  },
+  "facts": [
+    {
+      "value": "2010",
+      "claim": "Gründung",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "4 Monate",
+      "claim": "Rucksackreise des Gründers durch Asien 2010, danach gründete er die Firma",
+      "source": "shopify",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "02.05.2011",
+      "claim": "Start der ersten Crowdfunding-Kampagne für die Kamera-Klemme",
+      "source": "wiki",
+      "via": "Tabelle der Kickstarter-Kampagnen"
+    },
+    {
+      "value": "$364.698 / 5.258",
+      "claim": "Ergebnis und Unterstützer der ersten Kampagne",
+      "source": "wiki",
+      "via": "Tabelle der Kickstarter-Kampagnen"
+    },
+    {
+      "value": "$4.869.472",
+      "claim": "Kampagne für eine Kameratasche, Juli 2015",
+      "source": "wiki",
+      "via": "Tabelle der Kickstarter-Kampagnen"
+    },
+    {
+      "value": "$12.143.435",
+      "claim": "Kampagne für ein Reisestativ, Mai 2019",
+      "source": "wiki",
+      "via": "Tabelle der Kickstarter-Kampagnen"
+    },
+    {
+      "value": "$13.408.553",
+      "claim": "Kampagne für einen Rollkoffer, März 2025 (14. Kampagne)",
+      "source": "wiki",
+      "via": "Tabelle der Kickstarter-Kampagnen"
+    },
+    {
+      "value": "über $34 Mio.",
+      "claim": "Gesamtsumme aus Crowdfunding bis 2023",
+      "source": "shopify",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "2019",
+      "claim": "Zertifizierung als B-Corp",
+      "source": "wiki",
+      "via": "B Lab Global"
+    },
+    {
+      "value": "kein Risikokapital",
+      "claim": "Neue Produkte über Crowdfunding statt über Risikokapital",
+      "source": "wiki",
+      "via": "Forbes, 04.01.2016"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Schnappklipp",
+      "text": "Die Kamera am Rucksackgurt. Beide Hände frei.",
+      "kicker": "Unterstütze uns und bekomm einen der ersten Klipps.",
+      "art": ["clip"],
+      "notes": ["Begrüßen, Namen sagen", "Frage: Wer fotografiert gern auf Reisen?"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Die Kamera nervt",
+      "bullets": [
+        "Am Hals baumelt sie und schlägt gegen die Brust",
+        "Im Rucksack ist sie nie griffbereit",
+        "In der Hand fehlt die Hand zum Klettern"
+      ],
+      "art": ["neck"],
+      "notes": [
+        "Jeder Fotograf kennt den Nackenschmerz",
+        "Das beste Foto verpasst man beim Auspacken"
+      ]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Eine kleine Klemme für den Rucksackgurt. Die Kamera hängt am Körper statt am Hals – griffbereit, und die Hände bleiben frei.",
+      "bullets": ["Für den Rucksackgurt", "Nichts baumelt beim Wandern", "Schnell schussbereit"],
+      "art": ["clip"],
+      "notes": ["Das Teil herumgeben lassen, wenn möglich", "Hände frei – das ist der Kern"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        {
+          "art": "clip",
+          "text": "Klemme an den Gurt"
+        },
+        {
+          "art": "hiker",
+          "text": "Kamera einrasten, loswandern"
+        },
+        {
+          "art": "neck",
+          "text": "Kamera raus, Foto!"
+        }
+      ],
+      "notes": ["Drei Schritte, langsam zeigen", "Kein Gurt um den Hals mehr"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Warum wir?",
+      "bullets": [
+        "Der Gründer war Bauingenieur in einem großen Unternehmen",
+        "Die Idee entstand auf einer Rucksackreise durch Asien",
+        "Getestet unterwegs, nicht im Büro",
+        "Später: Taschen und Gurte, die dazu passen"
+      ],
+      "notes": ["Erfunden aus eigenem Ärger", "Ein Produkt, dann eine ganze Reihe"]
+    },
+    {
+      "layout": "model",
+      "title": "Wie wir starten",
+      "cards": [
+        {
+          "value": "2010",
+          "label": "Gründung"
+        },
+        {
+          "value": "4 Monate",
+          "label": "Rucksackreise, auf der die Idee entstand"
+        }
+      ],
+      "text": "Unterstützer bezahlen jetzt und bekommen die ersten Klemmen. Mit dem Geld starten wir die Produktion – ohne fremde Investoren.",
+      "notes": ["Vorbestellen statt Kredit", "Die Community testet mit"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Nächste Schritte",
+      "items": [
+        {
+          "date": "2010",
+          "text": "Idee auf Reisen, Gründung"
+        },
+        {
+          "date": "Mai 2011",
+          "text": "Start der Kampagne"
+        },
+        {
+          "date": "Als Nächstes",
+          "text": "Produktion starten, an alle Unterstützer liefern, dann in den Handel"
+        }
+      ],
+      "notes": ["Wofür ist das Geld?", "Erste Serie fertigen"]
+    }
+  ],
+  "reveal": {
+    "basis": "Peak Design (USA)",
+    "headline": "Aus einer Klemme wurde eine Taschenmarke, die bis heute über Crowdfunding wächst.",
+    "timeline": [
+      {
+        "date": "Mai 2011",
+        "text": "Die erste Kampagne bringt $364.698 von 5.258 Unterstützern."
+      },
+      {
+        "date": "Juli 2015",
+        "text": "Eine Kameratasche bringt $4,87 Mio."
+      },
+      {
+        "date": "Mai 2019",
+        "text": "Ein Reisestativ bringt $12,1 Mio.; im selben Jahr wird die Firma als B-Corp zertifiziert."
+      },
+      {
+        "date": "März 2025",
+        "text": "Die 14. Kampagne, ein Rollkoffer, bringt $13,4 Mio."
+      }
+    ],
+    "summary": "Über $34 Mio. aus Crowdfunding bis 2023, ohne Risikokapital – die Firma ist bis heute unabhängig und nicht verkauft.",
+    "art": "hiker"
+  }
+}

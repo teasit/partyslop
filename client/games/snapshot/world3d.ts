@@ -1,6 +1,6 @@
 /**
  * The forest of Schnappschuss Spektakel in 3D (PixiJS 3D). Used by the phones (the view behind the
- * own avatar, first person while zooming) and by the TV to develop the photos.
+ * own avatar, first person while aiming) and by the TV to develop the photos.
  *
  * World axes: map x → x, map y → z, height → y (right-handed, y up). A yaw of 0° looks along +x,
  * 90° along +z – as on the map, where y points down.
@@ -12,13 +12,14 @@
  * - players: a camera-facing sprite of their avatar plus a comically oversized 3D camera
  * - fog closes the view at the range of the cameras
  *
- * Built from the 3D kit (client/js/common/3d): Stage3D, Props, Billboard, Bursts, heightGrid.
+ * Built from the 3D kit (client/js/common/3d): Stage3D, Props, Billboard, Effects, heightGrid, trees.
  */
+import type { Look as AvatarLook } from '/js/common/pixel.js';
 import { Texture } from '/vendor/pixi.mjs';
 import {
   Billboard,
-  Bursts,
   Container3D,
+  Effects,
   FlatMaterial,
   Geo,
   Mesh3D,
@@ -28,6 +29,7 @@ import {
   Sprite3D,
   firstPerson,
   heightGrid,
+  knockout,
   nearest,
   rgbOf,
   shade,
@@ -35,6 +37,7 @@ import {
   type RGB,
   type StageOptions,
   type View3D,
+  trees,
 } from '/js/common/3d/index.js';
 import {
   heightAt,
@@ -44,6 +47,7 @@ import {
   MAP_H,
   MAP_W,
   PICKUP_SPOTS,
+  STATUS_MS,
   STUNNED,
   TINY_SCALE,
   type Circle,
@@ -63,6 +67,8 @@ const D2R = Math.PI / 180;
 const RIM = 14;
 /** the height of a player sprite (m) */
 export const AVATAR_H = 1.9;
+/** a blast within this many metres shakes a view (phone and TV) */
+export const SHAKE_RANGE = 22;
 
 // ------------------------------------------------------------------ the static forest
 
@@ -87,15 +93,25 @@ const C = {
   chimney: rgbOf(0x7a4a3a),
 };
 
-function fir(g: Geo, x: number, z: number, ground: number, v: number, scale = 1) {
-  const s = scale;
-  g.cone(x, ground - 0.3, z, 0.22 * s, 0.18 * s, 1.6 * s, 5, C.trunk);
-  const c = C.needles[v % 3];
-  const ph = (x * 3.7 + z * 1.3) % 6;
-  // three tiers, the crown stays inside the circle that blocks the view (1 m) on average
-  g.cone(x, ground + 1.0 * s, z, 1.45 * s, 0, 3.8 * s, 7, shade(c, 0.85), ph, true);
-  g.cone(x, ground + 3.2 * s, z, 1.15 * s, 0, 3.4 * s, 7, c, ph + 0.4, true);
-  g.cone(x, ground + 5.4 * s, z, 0.8 * s, 0, 3.6 * s, 6, shade(c, 1.12), ph + 0.8, true);
+/** A fir of the 3D kit; the crown stays inside the circle that blocks the view (1 m) on average. */
+function fir(
+  g: Geo,
+  x: number,
+  z: number,
+  ground: number,
+  v: number,
+  scale = 1,
+  seed = v,
+  low = false,
+) {
+  trees.fir(g, x, ground, z, {
+    low,
+    height: 8.8 * scale,
+    radius: 1.5 * scale,
+    seed: 1000 + seed,
+    leaf: C.needles[v % 3],
+    trunk: C.trunk,
+  });
 }
 
 /** A gable roof over a rectangle, the ridge along the longer side. */
@@ -338,12 +354,15 @@ export interface Look {
   y: number;
   yaw: number;
   pitch: number;
-  zoom: number;
+  /** looking through the camera (the shutter is held) */
+  aiming: boolean;
   moving: boolean;
   ready: boolean;
   status: Status | null;
   /** stunned by a flash */
   dazzled: boolean;
+  /** seconds since the player went down (status 'down') */
+  downT?: number;
 }
 
 interface Body {
@@ -392,7 +411,7 @@ export class Forest3D {
   pickups = new Map<number, { sprite: Sprite3D; kind: PickupKind }>();
   hazards = new Map<number, Sprite3D>();
   balls = new Map<number, Mesh3D>();
-  bursts: Bursts;
+  fx: Effects;
   icons = new Map<PickupKind, Texture>();
   clock = 0;
   ballGeo = new SphereGeometry({ radius: 0.16, widthSegments: 8, heightSegments: 6 });
@@ -411,7 +430,7 @@ export class Forest3D {
     this.map = map;
     this.view = view;
     const root = view.root;
-    this.bursts = new Bursts(root);
+    this.fx = new Effects(root);
 
     // the ground: the texture of the TV map stretched over the hills (unlit: the shading is painted in)
     const hAt = (x: number, z: number) => this.ground(x, z);
@@ -438,21 +457,23 @@ export class Forest3D {
       specularStrength: 0.05,
     });
     // the firs of the map one by one (the chase camera hides the ones in its way)
-    const firGeos = [0, 1, 2].map((v) => {
+    // six firs (two per green): a forest that doesn't look copied
+    const firGeos = [0, 1, 2, 3, 4, 5].map((v) => {
       const fg = new Geo();
-      fir(fg, 0, 0, 0, v, 1);
+      fir(fg, 0, 0, 0, v % 3, 1, v);
       return fg.build();
     });
-    const trees = map.circles.filter((c) => c.kind === 'tree');
+    const mapTrees = map.circles.filter((c) => c.kind === 'tree');
     this.firs = new Props(
       firGeos,
       lowPoly,
-      trees.map((c) => ({
+      mapTrees.map((c) => ({
         x: c.x,
         y: heightAt(c.x, c.y, map.seed),
         z: c.y,
-        shape: c.v,
+        shape: c.v + 3 * (Math.floor(c.x * 3 + c.y * 5) % 2),
         scale: 0.95 + ((c.x * 7 + c.y * 13) % 5) * 0.06,
+        turn: (c.x * 1.7 + c.y * 2.3) % 6.28,
       })),
     );
     root.addChild(this.firs.mesh);
@@ -487,7 +508,15 @@ export class Forest3D {
     }
     for (const b of map.rects) block(g, map, b);
     if (o.rim !== false) {
-      for (const [x, z, v] of rimTrees(map.seed)) fir(g, x, z, hAt(x, z), v, 1.05);
+      // the rim: mostly firs, now and then a beech or a birch at the edge of the forest
+      rimTrees(map.seed).forEach(([x, z, v], i) => {
+        const y = hAt(x, z);
+        const k = (i * 7919) % 23;
+        if (k === 0)
+          trees.leafy(g, x, y, z, { height: 8, radius: 2.4, seed: i, leaf: rgbOf(0x3a7a34) });
+        else if (k === 1) trees.birch(g, x, y, z, { height: 9, radius: 1.8, seed: i });
+        else fir(g, x, z, y, v, 1.05, i, true);
+      });
     }
     root.addChild(new Mesh3D({ geometry: g.build(), material: lowPoly }));
 
@@ -536,10 +565,10 @@ export class Forest3D {
     return false;
   };
 
-  /** A player: the avatar canvases are painted asynchronously (see refreshAvatars). */
-  addPlayer(pid: string, front: HTMLCanvasElement, back: HTMLCanvasElement) {
+  /** A player: the avatar is painted asynchronously (see refreshAvatars). */
+  addPlayer(pid: string, look: AvatarLook) {
     if (this.bodies.has(pid)) return;
-    const fig = new Billboard(front, back, AVATAR_H);
+    const fig = new Billboard(look, AVATAR_H);
     const cam = new Container3D();
     const lens = new Mesh3D({ geometry: this.lensGeo, material: this.camMat });
     lens.position.set(0, 0, 0.18);
@@ -561,6 +590,7 @@ export class Forest3D {
     const b = this.bodies.get(pid);
     if (!b) return;
     if (!l) return b.fig.set(null);
+    const ko = l.status === 'down' ? knockout(l.downT ?? 1, STATUS_MS.down / 1000) : null;
     b.fig.set({
       x: l.x,
       y: this.ground(l.x, l.y),
@@ -572,12 +602,18 @@ export class Forest3D {
       pace: l.status === 'speed' ? 18 : 11,
       scale: l.status === 'tiny' ? TINY_SCALE * 1.1 : 1,
       lying: l.status === 'slip',
-      alpha: l.status === 'cloak' ? 0.25 : 1,
-      tint: l.dazzled ? 0xffffaa : STUNNED.includes(l.status as Status) ? 0xffb0b0 : 0xffffff,
+      fall: ko?.fall,
+      alpha: ko ? ko.alpha : l.status === 'cloak' ? 0.25 : 1,
+      tint: ko
+        ? ko.tint
+        : l.dazzled
+          ? 0xffffaa
+          : STUNNED.includes(l.status as Status)
+            ? 0xffb0b0
+            : 0xffffff,
     });
-    // the camera tilts with the pitch, the lens grows with the zoom
+    // the camera tilts with the pitch
     b.cam.rotation.x = -l.pitch * D2R;
-    b.lens.scale.set(1, 1, 0.25 + (l.zoom - 1) * 0.35);
   }
 
   setPickups(list: Pickup[]) {
@@ -647,14 +683,25 @@ export class Forest3D {
     }
   }
 
-  /** A grenade explodes: a fireball. */
+  /** A grenade explodes: fireball, smoke, sparks, dirt, a shockwave and a scorch mark. */
   boom(x: number, y: number) {
-    this.bursts.add(x, this.ground(x, y) + 0.6, y, 3.5, 0.7, [0xfff0a0, 0xff7a1c]);
+    this.fx.explode(x, this.ground(x, y), y);
   }
 
   /** Somebody's flash: a white glow at their camera. */
   flash(x: number, y: number) {
-    this.bursts.add(x, this.ground(x, y) + 1.1, y, 1.6, 0.3, [0xffffff, 0xfff8e0]);
+    this.fx.bursts.add(x, this.ground(x, y) + 1.1, y, 1.6, 0.3, [0xffffff, 0xfff8e0]);
+  }
+
+  /** Somebody goes down: stars over them. */
+  knocked(x: number, y: number) {
+    this.fx.stars(x, this.ground(x, y) + 0.6, y, 10);
+  }
+
+  /** Somebody appears (back at a spawn): a puff of dust. */
+  appear(x: number, y: number) {
+    this.fx.puff(x, this.ground(x, y), y, 18);
+    this.fx.stars(x, this.ground(x, y) + 1.2, y, 6);
   }
 
   update(dt: number) {
@@ -664,7 +711,7 @@ export class Forest3D {
       p.sprite.position.y =
         this.ground(x, y) + 0.75 + Math.abs(Math.sin(this.clock * 2.5 + x)) * 0.25;
     }
-    this.bursts.update(dt);
+    this.fx.update(dt);
   }
 
   /** The camera right where the player's camera is (eye height); crowns right at the eye are hidden. */

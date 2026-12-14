@@ -1,0 +1,311 @@
+{
+  "name": "Ohrfit",
+  "tagline": "Ein Computer in deinem Ohr. Ganz ohne Kabel.",
+  "pitchDate": "2014-02",
+  "origin": "crowd",
+  "tier": {
+    "multiplier": 0.1,
+    "label": "Fast alles weg"
+  },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „Bragi (company)“ (Version vom 11. Dezember 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Bragi_(company)&oldid=1390954161"
+    },
+    "pr": {
+      "title": "PR Newswire: „The World's First Smart Wireless Headphones – The Dash – Starts Crowdfunding Campaign“, 11.02.2014",
+      "url": "https://www.prnewswire.co.uk/news-releases/the-worlds-first-smart-wireless-headphones--the-dash--starts-crowdfunding-campaign-244852341.html"
+    },
+    "eng15": {
+      "title": "Engadget: „An exclusive look at Bragi's ambitious smart headphones“, 05.01.2015",
+      "url": "https://www.engadget.com/2015-01-05-bragi-dash-exclusive.html"
+    },
+    "eng19": {
+      "title": "Engadget: „Bragi sells off its in-ear headphone business as it focuses on software“, 01.04.2019",
+      "url": "https://www.engadget.com/2019/04/01/bragi-sells-off-hardware-business/"
+    }
+  },
+  "facts": [
+    {
+      "value": "2013",
+      "claim": "Gründung in München",
+      "source": "wiki",
+      "via": "Infobox"
+    },
+    {
+      "value": "Designchef",
+      "claim": "Gründer war vorher Designchef bei einem Audiokonzern",
+      "source": "wiki",
+      "via": "Kickstarter-Projektseite"
+    },
+    {
+      "value": "$260.000",
+      "claim": "Ziel der Crowdfunding-Kampagne",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "9. Feb 2014",
+      "claim": "Start der Kampagne",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "ab $179",
+      "claim": "Preis für Unterstützer",
+      "source": "pr",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "4 GB",
+      "claim": "eingebauter Musikspeicher für ca. 1.000 Songs",
+      "source": "pr",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Puls & Schritte",
+      "claim": "misst Tempo, Schritte, Distanz, Puls, Sauerstoffsättigung und Energieverbrauch",
+      "source": "pr",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Wischen",
+      "claim": "per Wischen Umgebungsgeräusche ein- und ausschalten",
+      "source": "pr",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Nov 2014",
+      "claim": "geplanter Beginn der Serienproduktion",
+      "source": "wiki",
+      "via": "Hongkiat, 13.02.2014"
+    },
+    {
+      "value": "über $3 Mio.",
+      "claim": "Ergebnis der Kampagne, höchstes in Europa",
+      "source": "eng15",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Ende 2015",
+      "claim": "Marktstart, rund ein Jahr später als geplant",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$22 Mio.",
+      "claim": "Investition im November 2015, 85 Mitarbeitende",
+      "source": "wiki",
+      "via": "Crowdfund Insider, 03.11.2015"
+    },
+    {
+      "value": "über 100.000",
+      "claim": "verkaufte Geräte bis April 2017",
+      "source": "wiki",
+      "via": "The Next Web, 05.05.2017"
+    },
+    {
+      "value": "1. Apr 2019",
+      "claim": "Hardware-Geschäft an eine ungenannte Firma verkauft, Fokus auf Software und Patentlizenzen",
+      "source": "eng19",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "26. Aug 2019",
+      "claim": "Insolvenzverfahren der US-Tochter",
+      "source": "wiki",
+      "via": "businessbankruptcies.com"
+    },
+    {
+      "value": "$179.000",
+      "claim": "Kampagnen-Umsatz bei 1.000 Unterstützern",
+      "source": "calc",
+      "via": "1.000 × $179"
+    },
+    {
+      "value": "$895.000",
+      "claim": "Kampagnen-Umsatz bei 5.000 Unterstützern",
+      "source": "calc",
+      "via": "5.000 × $179"
+    },
+    {
+      "value": "$1,79 Mio.",
+      "claim": "Kampagnen-Umsatz bei 10.000 Unterstützern",
+      "source": "calc",
+      "via": "10.000 × $179"
+    },
+    {
+      "value": "ca. 1.500",
+      "claim": "Unterstützer nötig für das Ziel",
+      "source": "calc",
+      "via": "$260.000 ÷ $179 ≈ 1.453"
+    },
+    {
+      "value": "überholt",
+      "claim": "Die Ohrhörer wurden schnell von anderen kabellosen Ohrhörern in den Schatten gestellt",
+      "source": "eng19",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "31. März 2014",
+      "claim": "Ende der Kampagne",
+      "source": "wiki",
+      "via": "Artikeltext"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Ohrfit",
+      "text": "Ein Computer in deinem Ohr. Ganz ohne Kabel.",
+      "kicker": "Unterstütze uns ab $179 – und sei der Erste mit Ohrfit.",
+      "art": ["buds"],
+      "notes": [
+        "Begrüßen, Namen sagen",
+        "Frage ans Publikum: Wer hat sich beim Joggen schon im Kabel verheddert?"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Sport mit Kabelsalat",
+      "bullets": [
+        "Kabel verheddern sich",
+        "Handy muss immer mit",
+        "Pulsgurt, Uhr, Kopfhörer – drei Geräte"
+      ],
+      "art": ["tangle"],
+      "notes": ["Das Problem kennt jeder Läufer", "Kurz halten"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Zwei kabellose Ohrhörer mit eingebautem Musikspeicher und Sensoren.",
+      "bullets": [
+        "4 GB für ca. 1.000 Songs",
+        "Misst Puls und Schritte",
+        "Funktioniert auch ohne Handy"
+      ],
+      "art": ["buds"],
+      "notes": ["Hier betonen: kein einziges Kabel", "Musik und Fitness in einem"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        {
+          "art": "buds",
+          "text": "Ohrhörer einsetzen"
+        },
+        {
+          "art": "runner",
+          "text": "Loslaufen – Ohrfit misst mit"
+        },
+        {
+          "art": "heartbeat",
+          "text": "Puls und Tempo direkt ins Ohr"
+        }
+      ],
+      "notes": ["Drei Schritte, langsam erklären", "Steuerung per Wischen am Ohr"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Was Ohrfit misst",
+      "bullets": [
+        "Tempo, Schritte, Distanz",
+        "Puls und Sauerstoff im Blut",
+        "Verbrauchte Energie",
+        "Per Wischen Umgebung hören"
+      ],
+      "notes": ["Das kann sonst nur ein Pulsgurt plus Uhr", "Sicherheit: Autos hören dank Wischen"]
+    },
+    {
+      "layout": "model",
+      "title": "Die Kampagne",
+      "cards": [
+        {
+          "value": "$260.000",
+          "label": "Ziel"
+        },
+        {
+          "value": "ab $179",
+          "label": "pro Paar für Unterstützer"
+        }
+      ],
+      "text": "Jeder Unterstützer bekommt eines der ersten Paare.",
+      "notes": ["Jetzt unterstützen = zuerst beliefert", "Das Ziel ist bewusst niedrig"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Team & nächste Schritte",
+      "items": [
+        {
+          "date": "2013",
+          "text": "Gründung in München, Gründer kommt aus dem Design eines Audiokonzerns"
+        },
+        {
+          "date": "Feb 2014",
+          "text": "Crowdfunding-Kampagne"
+        },
+        {
+          "date": "Nov 2014",
+          "text": "Start der Serienproduktion"
+        }
+      ],
+      "notes": [
+        "Wofür ist das Geld? Werkzeuge für die Produktion",
+        "Erfahrenes Team aus der Audiobranche"
+      ]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Kampagne",
+      "bars": [
+        {
+          "label": "1.000 Unterstützer",
+          "value": 179000,
+          "text": "$179.000"
+        },
+        {
+          "label": "5.000 Unterstützer",
+          "value": 895000,
+          "text": "$895.000"
+        },
+        {
+          "label": "10.000 Unterstützer",
+          "value": 1790000,
+          "text": "$1,79 Mio."
+        }
+      ],
+      "footnote": "Annahme: $179 pro Paar. Rechenbeispiel, keine Prognose.",
+      "notes": ["Groß denken!", "Ab 1.500 Unterstützern ist das Ziel erreicht"]
+    }
+  ],
+  "reveal": {
+    "basis": "Bragi (Deutschland)",
+    "headline": "Ein Pionier der kabellosen Ohrhörer – doch die Großen zogen vorbei.",
+    "timeline": [
+      {
+        "date": "März 2014",
+        "text": "Über $3 Mio. eingesammelt – die höchste Crowdfunding-Kampagne Europas."
+      },
+      {
+        "date": "Ende 2015",
+        "text": "Marktstart, rund ein Jahr später als geplant. $22 Mio. von Investoren."
+      },
+      {
+        "date": "Apr 2017",
+        "text": "Über 100.000 Geräte verkauft."
+      },
+      {
+        "date": "Apr 2019",
+        "text": "Das Hardware-Geschäft wird verkauft, die Ohrhörer verschwinden."
+      },
+      {
+        "date": "Aug 2019",
+        "text": "Insolvenzverfahren der US-Tochter."
+      }
+    ],
+    "summary": "Die Firma lebt nur noch von Software, Patentlizenzen und Beratung für andere Hersteller.",
+    "art": "packed"
+  }
+}

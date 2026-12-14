@@ -1,5 +1,6 @@
-/* Schnappschuss Spektakel – TV: the forest (PixiJS 960×640, scaled up pixelated) with a side bar;
-   phone: the 3D forest full-screen, the game pad on top (joystick left, tilt + item + shutter right). */
+/* Schnappschuss Spektakel – TV: every player's 3D view side by side with a side bar (the map from
+   above only as a preview in the intro); phone: the 3D forest full-screen, the game pad on top
+   (joystick left, drag-to-look in the middle, tilt + item + shutter right). */
 
 .snapshot {
   --sn-wood: #3a2414;
@@ -20,17 +21,168 @@
   padding: 1.6vh 1.2vw;
   align-items: center;
 }
-.sn-stage {
+/* the map preview (intro, later the lobby): 3:2, scaled up pixelated */
+.sn-map {
   position: relative;
-  height: min(96vh, calc((100vw - 24vw) * 2 / 3));
+  width: min(34vw, 60vh);
   aspect-ratio: 3 / 2;
-  flex: none;
-  border: 0.6vh solid var(--sn-wood);
+  border: 0.5vh solid var(--sn-wood);
   box-shadow:
-    0 0 0 0.4vh #000,
+    0 0 0 0.3vh #000,
     0 1vh 3vh rgba(0, 0, 0, 0.6);
   overflow: hidden;
 }
+
+/* the round: one view per player, as big as the grid allows (--cols, --cw, --ch from fitGrid) */
+.sn-views {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 2), var(--cw, 40vw));
+  grid-auto-rows: var(--ch, 22vw);
+  gap: 8px;
+  place-content: center;
+}
+.sn-field .sn-side {
+  flex: 0 0 21vw;
+}
+.sn-cell {
+  position: relative;
+  overflow: hidden;
+  background: #c3d3c4;
+  box-shadow:
+    0 0 0 0.35vh var(--c),
+    0 0.8vh 2vh rgba(0, 0, 0, 0.55);
+}
+.sn-cell-pic,
+.sn-cell-pic canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  image-rendering: crisp-edges;
+}
+.sn-cell-tag {
+  position: absolute;
+  left: 0.8vh;
+  top: 0.8vh;
+  display: flex;
+  align-items: center;
+  gap: 0.6vh;
+  max-width: calc(100% - 1.6vh);
+  padding: 0.3vh 0.9vh 0.3vh 0.3vh;
+  background: rgba(10, 16, 12, 0.78);
+  border-left: 0.5vh solid var(--c);
+  font-size: 2vh;
+}
+.sn-cell-name {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.sn-cell-pts {
+  font-family: var(--title);
+  font-size: 1.6vh;
+  color: var(--yellow);
+}
+.sn-cell-kept {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.2vh;
+  font-size: 1.6vh;
+  opacity: 0.8;
+}
+.sn-cell-status {
+  position: absolute;
+  right: 0.8vh;
+  top: 0.8vh;
+  padding: 0.3vh 0.8vh;
+  background: rgba(10, 16, 12, 0.78);
+  color: var(--yellow);
+  font-size: 1.8vh;
+}
+.sn-cell-status:empty {
+  display: none;
+}
+.sn-cell[data-status='slip'] .sn-cell-status,
+.sn-cell[data-status='trap'] .sn-cell-status {
+  color: #ff8a7a;
+}
+/* zooming in: the photo frame, like on the phone */
+.sn-cell-frame {
+  position: absolute;
+  inset: 0;
+  display: none;
+  pointer-events: none;
+}
+.sn-cell.aim .sn-cell-frame {
+  display: block;
+}
+.sn-cell-frame .sn-corner {
+  width: 2.4vh;
+  height: 2.4vh;
+  border-width: 0.35vh;
+}
+.sn-cell-flash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  background: #fff;
+}
+.sn-cell.shutter .sn-cell-flash {
+  animation: sn-flash 0.35s ease-out;
+}
+.sn-cell.snapped .sn-cell-flash {
+  background: #fffbe0;
+  animation: sn-cell-snapped 1.2s ease-out;
+}
+.sn-cell.hit .sn-cell-flash {
+  background: #ffb040;
+  animation: sn-cell-snapped 0.9s ease-out;
+}
+.sn-cell.dazzled .sn-cell-pic {
+  filter: brightness(1.5) saturate(0.4);
+}
+@keyframes sn-cell-snapped {
+  0% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+/* blown up: dark, "knocked out", the seconds until the respawn */
+.sn-cell-down {
+  position: absolute;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6vh;
+  background: radial-gradient(circle, rgba(40, 10, 0, 0.1), rgba(30, 10, 0, 0.65));
+  pointer-events: none;
+}
+.sn-cell.down .sn-cell-down {
+  display: flex;
+}
+.sn-cell-down .sn-down-title {
+  font-size: 3vh;
+}
+.sn-cell-count {
+  font-family: var(--title);
+  font-size: 5vh;
+  color: #fff;
+  text-shadow: 0 0.5vh 0 #000;
+}
+.sn-views .sn-over {
+  z-index: 3;
+}
+
 .sn-canvas {
   position: absolute;
   inset: 0;
@@ -68,6 +220,9 @@
   display: flex;
   flex-direction: column;
   gap: 1.4vh;
+  /* below the TV's top bar (fixed top right, client/js/host/topbar.ts): the clock stays visible –
+     its bottom edge + 0.6vh, less the 1.6vh of .sn-wrap above the column */
+  padding-top: max(0px, calc(var(--topbar-h, 7vh) - 1vh));
 }
 .sn-time {
   display: flex;
@@ -406,15 +561,11 @@
   height: 140px;
 }
 
+/* the layout, sizes, ⚙ settings and toast: shared-player.css (.pp-pad …) */
 .sn-pad {
-  position: fixed;
-  inset: 0;
-  z-index: 40;
-  background: #c3d3c4;
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
-  overflow: hidden;
+  --pp-accent: #ffe14d;
+  --pp-panel: #14201a;
+  --pp-pad-bg: #c3d3c4;
 }
 .sn-3d {
   position: absolute;
@@ -479,35 +630,57 @@
   filter: none;
 }
 
-/* the stick: the whole left part of the screen, nearly invisible */
+/* the stick: the whole left part of the screen, nearly invisible (walk forward/back, turn) */
 .sn-left {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  top: 18%;
   width: 42%;
-  display: flex;
-  z-index: 2;
-  padding: 0 0 max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
 }
 .sn-left pp-joystick {
-  flex: 1;
-  background: transparent;
   --pp-stick-glow: rgba(255, 225, 77, 0.6);
 }
-.sn-right {
+/* drag-to-look: the rest of the screen, under the buttons */
+.sn-look {
   position: absolute;
-  right: 0;
+  top: 18%;
   bottom: 0;
-  top: 16%;
+  left: 42%;
+  right: 0;
   display: flex;
-  align-items: flex-end;
+  z-index: 1;
+}
+.sn-look pp-look {
+  flex: 1;
+}
+/* the hint in the free strip next to the joystick, not under the tilt bar */
+.sn-look pp-look::part(hint) {
+  left: 10px;
+  right: auto;
+  bottom: 30px;
+  text-align: left;
+}
+.sn-pad.lefty .sn-look pp-look::part(hint) {
+  left: auto;
+  right: 10px;
+  text-align: right;
+}
+.sn-pad.lefty .sn-look {
+  left: 0;
+  right: 42%;
+}
+.sn-right {
+  top: 16%;
   gap: 10px;
-  z-index: 2;
-  padding: 0 max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) 0;
+}
+.sn-hud-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 .sn-right pp-tilt {
   align-self: stretch;
+}
+/* aiming by touch (pad setting): the phone's tilt is not used */
+.sn-pad.aim-touch .sn-right pp-tilt {
+  display: none;
 }
 .sn-btns {
   display: flex;
@@ -516,10 +689,10 @@
   gap: 8px;
 }
 .sn-right pp-button.sn-shutter {
-  --pp-btn-size: min(26vw, 30vh);
+  --pp-btn-size: min(calc(min(24vw, 28vh) * var(--ctl)), 40vh);
 }
 .sn-right pp-button.sn-item {
-  --pp-btn-size: min(14vw, 16vh);
+  --pp-btn-size: min(calc(min(13vw, 15vh) * var(--ctl)), 22vh);
 }
 .sn-item[disabled] {
   opacity: 0.35;
@@ -638,8 +811,39 @@
   color: #fff;
   text-shadow: 0 0 3px #000;
 }
-.sn-zoom {
-  color: #ffe14d;
+/* how good the photo would be: fills from red over orange and yellow to green (shotQuality) */
+.sn-quality {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  transform: translateX(-50%);
+  width: 34%;
+  height: 12px;
+  border-radius: 6px;
+  background: rgba(0, 0, 0, 0.5);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.55);
+  overflow: hidden;
+}
+.sn-quality i {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: calc(var(--q, 0) * 100%);
+  background: #e8413a;
+  transition:
+    width 0.15s,
+    background-color 0.2s;
+}
+.sn-quality[data-q='2'] i {
+  background: #f28c28;
+}
+.sn-quality[data-q='3'] i {
+  background: #ffd23f;
+}
+.sn-quality[data-q='4'] i {
+  background: #4fd35a;
+  box-shadow: 0 0 10px #4fd35a;
 }
 
 .sn-dazzle {
@@ -717,7 +921,9 @@
     opacity: 0;
   }
 }
-.sn-toast {
+.sn-pad .pp-pad-toast {
+  bottom: auto;
+  white-space: normal;
   position: absolute;
   left: 50%;
   top: 44px;
@@ -735,31 +941,60 @@
     opacity 0.25s;
   pointer-events: none;
 }
-.sn-toast.show {
+.sn-pad .pp-pad-toast.show {
   transform: translate(-50%, 0);
   opacity: 1;
 }
-.sn-toast.hit {
+.pp-pad-toast.hit {
   border-color: #5dff7a;
   color: #5dff7a;
 }
-.sn-toast.miss {
+.pp-pad-toast.miss {
   border-color: var(--muted);
 }
-.sn-toast.snapped {
+.pp-pad-toast.snapped {
   border-color: var(--pink);
   color: var(--pink);
 }
-.sn-keys {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 2px;
-  text-align: center;
-  font-size: 11px;
+.sn-pad .pp-pad-keys {
   color: rgba(0, 0, 0, 0.45);
+}
+/* blown up: back in 3 … */
+.sn-down {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: radial-gradient(circle, rgba(60, 20, 0, 0.15), rgba(30, 10, 0, 0.6));
   pointer-events: none;
-  z-index: 2;
+  animation: sn-down-in 0.4s ease-out;
+}
+.sn-down.hidden {
+  display: none;
+}
+.sn-down-title {
+  font-family: var(--title);
+  font-size: 20px;
+  color: #ffb040;
+  text-shadow: 0 3px 0 #000;
+}
+.sn-down-n {
+  font-family: var(--title);
+  font-size: 14px;
+  color: #fff;
+  text-shadow: 0 2px 0 #000;
+}
+@keyframes sn-down-in {
+  0% {
+    background-color: rgba(255, 200, 120, 0.8);
+  }
+  100% {
+    background-color: transparent;
+  }
 }
 /* (no portrait layout: the pad is landscapeOnly) */
 @media (orientation: landscape) and (max-height: 420px) {

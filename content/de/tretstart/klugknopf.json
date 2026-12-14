@@ -1,0 +1,223 @@
+{
+  "name": "Klugknopf",
+  "tagline": "Der Computer ohne Bildschirm. Zum Anstecken.",
+  "pitchDate": "2023-11",
+  "origin": "vc",
+  "tier": { "multiplier": 0.1, "label": "Fast alles weg" },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „Humane Inc.“ (Version vom 11. Dezember 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Humane_Inc.&oldid=1390996566"
+    },
+    "techcrunch": {
+      "title": "TechCrunch: „Humane's AI Pin is dead, as HP buys startup's assets for $116M“ (18.02.2025)",
+      "url": "https://techcrunch.com/2025/02/18/humanes-ai-pin-is-dead-as-hp-buys-startups-assets-for-116m"
+    }
+  },
+  "facts": [
+    {
+      "value": "2018",
+      "claim": "Gründung durch zwei frühere Mitarbeitende eines großen Tech-Konzerns",
+      "source": "wiki",
+      "via": "Inc., 20.12.2019"
+    },
+    {
+      "value": "$230 Mio.",
+      "claim": "eingesammeltes Kapital bis November 2023",
+      "source": "wiki",
+      "via": "Wired, 09.11.2023"
+    },
+    {
+      "value": "Mai 2023",
+      "claim": "erste öffentliche Vorführung in einem Vortrag",
+      "source": "wiki",
+      "via": "The Verge, 09.05.2023"
+    },
+    {
+      "value": "09.11.2023",
+      "claim": "offizielle Vorstellung, Verkaufsstart eine Woche später",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$699",
+      "claim": "Preis des Geräts",
+      "source": "wiki",
+      "via": "The New York Times, 06.06.2024"
+    },
+    {
+      "value": "$24 pro Monat",
+      "claim": "Abo für KI- und Cloud-Funktionen",
+      "source": "wiki",
+      "via": "PYMNTS, 19.02.2025"
+    },
+    {
+      "value": "Laser-Projektor, Kamera, Sprachsteuerung",
+      "claim": "Ausstattung: grüne Laser-Anzeige auf der Handfläche, Kamera, Lautsprecher, Mobilfunk; hält magnetisch an der Kleidung",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    { "value": "ca. 200", "claim": "Mitarbeitende", "source": "wiki", "via": "Artikeltext" },
+    {
+      "value": "$987",
+      "claim": "Umsatz pro Kunde im ersten Jahr",
+      "source": "calc",
+      "via": "$699 + 12 × $24"
+    },
+    {
+      "value": "$9,9 Mio. / $99 Mio. / $987 Mio.",
+      "claim": "Rechenbeispiel erstes Jahr",
+      "source": "calc",
+      "via": "10.000 / 100.000 / 1 Mio. Kunden × $987"
+    },
+    {
+      "value": "April 2024",
+      "claim": "Auslieferung beginnt, überwiegend schlechte Testberichte",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "100.000 / 10.000",
+      "claim": "Ziel: Verkäufe bis Jahresende; tatsächlich ausgeliefert bis August 2024",
+      "source": "wiki",
+      "via": "The New York Times, 06.06.2024"
+    },
+    {
+      "value": "Mai–Aug 2024",
+      "claim": "mehr Rückgaben als Verkäufe",
+      "source": "wiki",
+      "via": "The Verge, 07.08.2024"
+    },
+    {
+      "value": "$750 Mio.–1 Mrd.",
+      "claim": "gewünschter Kaufpreis bei der Käufersuche im Mai 2024",
+      "source": "wiki",
+      "via": "Bloomberg, 22.05.2024"
+    },
+    {
+      "value": "$499",
+      "claim": "Preissenkung am 23.10.2024",
+      "source": "wiki",
+      "via": "Liliputing, 24.10.2024"
+    },
+    {
+      "value": "$116 Mio.",
+      "claim": "Kaufpreis für den Großteil der Firma im Februar 2025, ohne das Gerätegeschäft",
+      "source": "techcrunch",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "28.02.2025",
+      "claim": "Geräte verlieren die Verbindung zu den Servern",
+      "source": "wiki",
+      "via": "Bloomberg, 18.02.2025"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Klugknopf",
+      "text": "Der Computer ohne Bildschirm. Zum Anstecken.",
+      "kicker": "Das Gerät nach dem Smartphone.",
+      "art": ["pin"],
+      "notes": [
+        "Begrüßen, Namen sagen",
+        "Den Knopf an die Brust tippen",
+        "Ganz selbstbewusst auftreten"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Wir starren nur noch aufs Handy",
+      "bullets": [
+        "Den ganzen Tag gesenkter Kopf",
+        "Apps über Apps",
+        "Man verpasst, was um einen herum passiert"
+      ],
+      "art": ["common/team"],
+      "notes": ["Fragen: Wer hat heute schon aufs Handy geschaut?", "Alle Hände gehen hoch"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Ein kleiner Computer, der magnetisch an der Kleidung hält. Man spricht mit ihm – eine künstliche Intelligenz antwortet.",
+      "bullets": ["Kein Bildschirm", "Keine Apps", "Mit Kamera und Mobilfunk"],
+      "art": ["pin", "voice"],
+      "notes": ["Die KI ist der Kern", "Das Handy kann in der Tasche bleiben"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        { "art": "pin", "text": "An die Kleidung stecken" },
+        { "art": "voice", "text": "Antippen und Frage stellen" },
+        { "art": "palm", "text": "Antwort hören oder auf der Hand lesen" }
+      ],
+      "notes": ["Der Laser projiziert grünen Text auf die Handfläche", "Das ist der Wow-Moment"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Warum wir?",
+      "bullets": [
+        "Gründer aus einem großen Tech-Konzern",
+        "Ca. 200 Leute im Team",
+        "Partnerschaften mit großen KI-Firmen",
+        "Schon $230 Mio. Kapital eingesammelt"
+      ],
+      "notes": ["Die besten Investoren sind schon dabei", "Wer jetzt nicht einsteigt, verpasst es"]
+    },
+    {
+      "layout": "model",
+      "title": "Geschäftsmodell",
+      "cards": [
+        { "value": "$699", "label": "Gerät, einmalig" },
+        { "value": "$24", "label": "pro Monat, KI-Abo" }
+      ],
+      "text": "Im ersten Jahr bringt jeder Kunde $987 – und das Abo läuft weiter.",
+      "notes": ["Wiederkehrender Umsatz!", "Jedes neue KI-Feature macht das Abo wertvoller"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Nächste Schritte",
+      "items": [
+        { "date": "2018", "text": "Gründung" },
+        { "date": "Mai 2023", "text": "Erste öffentliche Vorführung" },
+        { "date": "Nov 2023", "text": "Vorstellung und Start der Vorbestellungen" }
+      ],
+      "notes": ["Jetzt wird ausgeliefert", "Das Geld geht in Produktion und Marketing"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz im ersten Jahr",
+      "bars": [
+        { "label": "10.000 Kunden", "value": 9870000, "text": "$9,9 Mio." },
+        { "label": "100.000 Kunden", "value": 98700000, "text": "$99 Mio." },
+        { "label": "1 Mio. Kunden", "value": 987000000, "text": "$987 Mio." }
+      ],
+      "footnote": "Annahme: Gerät $699 + 12 Monate Abo à $24. Rechenbeispiel, keine Prognose.",
+      "notes": ["Das Smartphone hat Milliarden Nutzer", "Groß denken!"]
+    }
+  ],
+  "reveal": {
+    "basis": "Humane (USA)",
+    "headline": "Die Testberichte waren schlecht – zeitweise kamen mehr Geräte zurück, als verkauft wurden.",
+    "timeline": [
+      {
+        "date": "Apr 2024",
+        "text": "Auslieferung beginnt, die meisten Testberichte fallen schlecht aus."
+      },
+      {
+        "date": "Aug 2024",
+        "text": "Ziel waren 100.000 Verkäufe bis Jahresende – ausgeliefert sind erst 10.000."
+      },
+      { "date": "Okt 2024", "text": "Der Preis sinkt auf $499." },
+      {
+        "date": "Feb 2025",
+        "text": "Ein Computerkonzern kauft Team und Patente für $116 Mio. – das Gerät wird eingestellt."
+      },
+      { "date": "28. Feb 2025", "text": "Die Geräte verlieren die Verbindung zu den Servern." }
+    ],
+    "summary": "$230 Mio. Kapital eingesammelt, im Mai 2024 auf Käufersuche für $750 Mio.–1 Mrd. – verkauft wurde für $116 Mio.",
+    "art": "pin"
+  }
+}

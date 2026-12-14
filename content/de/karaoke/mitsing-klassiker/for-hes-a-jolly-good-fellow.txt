@@ -1,0 +1,101 @@
+#TITLE:For He’s a Jolly Good Fellow
+#ARTIST:Volkslied (England)
+#LANGUAGE:Englisch
+#BPM:144
+#GAP:2000
+: 0 2 5 For
+: 2 3 9  he’s
+: 6 2 9  a
+: 8 2 9  jol
+: 10 2 7 ly
+: 12 2 9  good
+: 14 5 10  fel
+: 20 3 9 low,
+: 24 2 9  for
+: 26 3 7  he’s
+: 30 2 7  a
+: 32 2 7  jol
+: 34 2 5 ly
+: 36 2 7  good
+: 38 5 9  fel
+* 44 3 5 low,
+- 47
+: 48 2 5 for
+: 50 3 9  he’s
+: 54 2 9  a
+: 56 2 9  jol
+: 58 2 7 ly
+: 60 2 9  good
+: 62 5 10  fel
+: 68 7 14 low,
+: 76 2 14  and
+: 78 3 12  so
+: 82 2 12  say
+: 84 3 10  all
+: 88 2 7  of
+* 90 11 5  us!
+- 101
+: 108 2 5 For
+: 110 3 9  she’s
+: 114 2 9  a
+: 116 2 9  jol
+: 118 2 7 ly
+: 120 2 9  good
+: 122 5 10  fel
+: 128 3 9 low,
+: 132 2 9  for
+: 134 3 7  she’s
+: 138 2 7  a
+: 140 2 7  jol
+: 142 2 5 ly
+: 144 2 7  good
+: 146 5 9  fel
+* 152 3 5 low,
+- 155
+: 156 2 5 for
+: 158 3 9  she’s
+: 162 2 9  a
+: 164 2 9  jol
+: 166 2 7 ly
+: 168 2 9  good
+: 170 5 10  fel
+: 176 7 14 low,
+: 184 2 14  and
+: 186 3 12  so
+: 190 2 12  say
+: 192 3 10  all
+: 196 2 7  of
+* 198 11 5  us!
+- 209
+: 216 2 5 For
+: 218 3 9  they’re
+: 222 2 9  all
+: 224 2 9  jol
+: 226 2 7 ly
+: 228 2 9  good
+: 230 5 10  fel
+: 236 3 9 lows,
+: 240 2 9  for
+: 242 3 7  they’re
+: 246 2 7  all
+: 248 2 7  jol
+: 250 2 5 ly
+: 252 2 7  good
+: 254 5 9  fel
+* 260 3 5 lows,
+- 263
+: 264 2 5 for
+: 266 3 9  they’re
+: 270 2 9  all
+: 272 2 9  jol
+: 274 2 7 ly
+: 276 2 9  good
+: 278 5 10  fel
+: 284 7 14 lows,
+: 292 2 14  and
+: 294 3 12  so
+: 298 2 12  say
+: 300 3 10  all
+: 304 2 7  of
+* 306 11 5  us!
+E

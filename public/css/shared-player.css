@@ -135,6 +135,16 @@
   align-items: center;
   gap: 6px;
 }
+.stepper.wrap {
+  flex-wrap: wrap;
+}
+/* options shown as icons only (flags …): tight, the name is the tooltip */
+.stepper.icon-only {
+  gap: 4px;
+}
+.stepper.icon-only .btn {
+  padding: 4px 6px;
+}
 .stepper .val {
   font-family: var(--title);
   font-size: 12px;
@@ -749,4 +759,241 @@
   position: absolute;
   top: 3px;
   right: 3px;
+}
+
+/* ---------------------------------------------------------------- game pads (client/js/ui/pad.tsx)
+ * A landscape pad: `.pp-pad size-s|m|l [lefty]` with `.pp-pad-left` (the stick) and `.pp-pad-right`
+ * (the buttons), swapped for left-handed players. Per game: --pp-accent (highlights), --pp-panel
+ * (the ⚙ panel), --pp-pad-bg. --hud scales the bar at the top, --ctl the controls (⚙ size). */
+.pp-pad {
+  --hud: 2;
+  --ctl: 1.15;
+  --pp-accent: #ffd23f;
+  --pp-panel: #1e1410;
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  background: var(--pp-pad-bg, #140c06);
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  overflow: hidden;
+}
+.pp-pad.size-s {
+  --hud: 1;
+  --ctl: 1;
+}
+.pp-pad.size-m {
+  --hud: 2;
+  --ctl: 1.15;
+}
+.pp-pad.size-l {
+  --hud: 2.5;
+  --ctl: 1.3;
+}
+.pp-pad-left {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  top: 18%;
+  width: 40%;
+  display: flex;
+  z-index: 2;
+  padding: 0 0 max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
+}
+.pp-pad-left pp-joystick {
+  flex: 1;
+  background: transparent;
+}
+.pp-pad-right {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  top: 18%;
+  display: flex;
+  align-items: flex-end;
+  gap: 14px;
+  z-index: 2;
+  padding: 0 max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) 0;
+}
+/* left-handed: the stick on the right, the buttons on the left */
+.pp-pad.lefty .pp-pad-left {
+  left: auto;
+  right: 0;
+  padding: 0 max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) 0;
+}
+.pp-pad.lefty .pp-pad-right {
+  right: auto;
+  left: 0;
+  flex-direction: row-reverse;
+  padding: 0 0 max(14px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+}
+.pp-pad-gear {
+  pointer-events: auto;
+  border: 0;
+  cursor: pointer;
+  padding: 3px 5px;
+  display: inline-flex;
+  align-items: center;
+}
+.pp-pad-gear:active {
+  transform: scale(0.9);
+}
+
+/* ⚙ settings */
+.pp-pad-settings {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 260px;
+  max-height: calc(100% - 16px);
+  overflow-y: auto;
+  padding: 14px 16px;
+  background: var(--pp-panel);
+  border: 3px solid var(--pp-accent);
+  box-shadow: 0 10px 0 rgba(0, 0, 0, 0.5);
+  font-size: 15px;
+  touch-action: pan-y;
+}
+.pp-pad-settings.hidden {
+  display: none;
+}
+.pp-set-title {
+  font-size: 18px;
+  color: var(--pp-accent);
+  text-align: center;
+}
+.pp-set-label {
+  color: rgba(255, 255, 255, 0.6);
+  font-size: 13px;
+}
+.pp-set-row {
+  display: flex;
+  gap: 6px;
+}
+.pp-opt {
+  flex: 1;
+  padding: 9px 10px;
+  border: 0;
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+  box-shadow: inset 0 -3px 0 rgba(0, 0, 0, 0.35);
+}
+.pp-opt.on {
+  background: var(--pp-accent);
+  color: var(--pp-panel);
+}
+.pp-set-close {
+  margin-top: 4px;
+  background: rgba(255, 255, 255, 0.18);
+}
+/* two columns side by side when the phone is low (landscape) */
+@media (max-height: 420px) {
+  .pp-pad-settings {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 6px 10px;
+    padding: 10px 12px;
+    font-size: 14px;
+  }
+  .pp-set-title,
+  .pp-set-close {
+    grid-column: 1 / -1;
+  }
+  .pp-opt {
+    padding: 7px 8px;
+  }
+}
+
+.pp-pad-toast {
+  position: absolute;
+  left: 50%;
+  bottom: 24%;
+  transform: translateX(-50%);
+  padding: 8px 14px;
+  background: rgba(0, 0, 0, 0.8);
+  border: 2px solid var(--pp-accent);
+  font-size: calc(15px * var(--ctl));
+  z-index: 4;
+  opacity: 0;
+  transition: opacity 0.2s;
+  pointer-events: none;
+  white-space: nowrap;
+  max-width: 70%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pp-pad-toast.show {
+  opacity: 1;
+}
+.pp-pad-toast.bad {
+  border-color: #ff5a3a;
+  color: #ffb0a0;
+}
+.pp-pad-toast.good {
+  border-color: #5dff7a;
+}
+.pp-pad-keys {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 2px;
+  text-align: center;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.4);
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* the start screen of a pad (PadStart): everything behind is locked */
+.pp-pad-start {
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 0 12%;
+  background: rgba(0, 0, 0, 0.55);
+  touch-action: none;
+}
+.pp-pad-start-btn {
+  min-width: 46%;
+  padding: 0.5em 1.4em;
+  font-family: var(--title);
+  font-size: clamp(28px, 9vh, 56px);
+  color: #111;
+  background: var(--pp-accent, #ffe14d);
+  border: 0;
+  border-radius: 18px;
+  box-shadow:
+    0 6px 0 rgba(0, 0, 0, 0.45),
+    0 0 30px var(--pp-accent, #ffe14d);
+  cursor: pointer;
+  animation: pp-start-pulse 1.4s ease-in-out infinite alternate;
+}
+.pp-pad-start-btn:active {
+  transform: translateY(4px);
+  box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
+}
+.pp-pad-start-hint {
+  max-width: 32em;
+  text-align: center;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.85);
+}
+@keyframes pp-start-pulse {
+  to {
+    transform: scale(1.05);
+  }
 }

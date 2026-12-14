@@ -1,9 +1,10 @@
 {
+  "version": 2,
   "name": {
     "de": "Festival-Fischerhut",
     "en": "Festival bucket hat"
   },
   "order": 530,
-  "sink": 7,
-  "bevel": true
+  "bevel": true,
+  "offset": [0, 7]
 }

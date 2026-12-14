@@ -1,8 +1,11 @@
 {
+  "version": 2,
   "name": {
     "de": "Hawaiihemd",
     "en": "Hawaiian shirt"
   },
   "order": 780,
-  "arms": "#2fb8a8"
+  "limb": {
+    "sleeve": "#2fb8a8"
+  }
 }

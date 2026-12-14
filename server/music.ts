@@ -189,9 +189,14 @@ export function cookieSummary(text: string) {
   };
 }
 
-function run(cmd: string, args: string[], timeout = 240_000): Promise<RunResult> {
+function run(
+  cmd: string,
+  args: string[],
+  timeout = 240_000,
+  signal?: AbortSignal,
+): Promise<RunResult> {
   return new Promise((resolve) => {
-    execFile(cmd, args, { timeout, maxBuffer: 8 * 1024 * 1024 }, (err, stdout, stderr) => {
+    execFile(cmd, args, { timeout, signal, maxBuffer: 8 * 1024 * 1024 }, (err, stdout, stderr) => {
       resolve({
         ok: !err,
         code: err?.code,
@@ -220,6 +225,8 @@ export class MusicLibrary {
   queue: Song[] = [];
   queued = new Set<string>();
   running = 0;
+  /** one per running resolve/download, so stop() can kill them */
+  aborts = new Set<AbortController>();
   /** yt-dlp version (null = not installed) */
   version: string | null = null;
   jsRuntimeArgs: string[] = [];
@@ -651,6 +658,21 @@ export class MusicLibrary {
     this.ensure(songs);
   }
 
+  /**
+   * Admin "stop": empties the queue and kills the running yt-dlp processes. The songs stay
+   * pending (no attempt is counted), so "Load missing" or the next Song Quiz fetches them again.
+   */
+  stop(): { dropped: number; aborted: number } {
+    const dropped = this.queue.length;
+    for (const s of this.queue) this.queued.delete(s.key);
+    this.queue = [];
+    const aborted = this.aborts.size;
+    for (const a of this.aborts) a.abort();
+    if (dropped || aborted) console.log(`[music] stopped: ${aborted} running, ${dropped} queued`);
+    this.onChange();
+    return { dropped, aborted };
+  }
+
   pump() {
     while (this.running < 2 && this.queue.length) {
       const song = this.queue.shift()!;
@@ -665,10 +687,37 @@ export class MusicLibrary {
   }
 
   async process(song: Song) {
+    const abort = new AbortController();
+    this.aborts.add(abort);
     const e: LibraryEntry = (this.db[song.key] ??= { status: 'pending', attempts: 0 });
+    const attempts = e.attempts || 0;
     e.artist = song.artist;
     e.title = song.title;
-    e.attempts = (e.attempts || 0) + 1;
+    e.attempts = attempts + 1;
+    try {
+      await this.fetch(song, e, abort.signal);
+    } finally {
+      this.aborts.delete(abort);
+    }
+    if (abort.signal.aborted) {
+      // stopped by the admin: as if it never ran (a download left half done is removed)
+      Object.assign(e, { status: 'pending', attempts, error: null });
+      this.removeParts(song);
+    }
+  }
+
+  /** yt-dlp's leftovers of an interrupted download (<key>.<ext>.part, .ytdl, fragments). */
+  removeParts(song: Song) {
+    try {
+      for (const f of fs.readdirSync(this.dir))
+        if (f.startsWith(`${song.key}.`) && /\.(part|ytdl)$|\.part-Frag\d+/.test(f))
+          fs.rmSync(path.join(this.dir, f), { force: true });
+    } catch {
+      /* nothing to clean up */
+    }
+  }
+
+  async fetch(song: Song, e: LibraryEntry, signal: AbortSignal) {
     if (this.mode === 'stream') {
       e.status = 'resolving';
       const r = await run(
@@ -681,6 +730,7 @@ export class MusicLibrary {
           this.target(song),
         ],
         90_000,
+        signal,
       );
       const [id, dur, ytTitle] = (r.stdout.trim().split('\n').pop() || '').split('\t');
       if (r.ok && /^[\w-]{11}$/.test(id))
@@ -697,21 +747,27 @@ export class MusicLibrary {
     e.status = 'downloading';
     this.onChange();
     const out = path.join(this.dir, `${song.key}.%(ext)s`);
-    const r = await run(this.config.ytdlp, [
-      ...this.baseArgs(),
-      '--no-simulate',
-      '-f',
-      'bestaudio[ext=m4a]/bestaudio[ext=webm]/bestaudio/best',
-      '--max-filesize',
-      '60M',
-      '--match-filter',
-      'duration < 1500',
-      '-o',
-      out,
-      '--print',
-      'after_move:%(id)s\t%(duration)s\t%(title)s\t%(filepath)s',
-      this.target(song),
-    ]);
+    const r = await run(
+      this.config.ytdlp,
+      [
+        ...this.baseArgs(),
+        '--no-simulate',
+        '-f',
+        'bestaudio[ext=m4a]/bestaudio[ext=webm]/bestaudio/best',
+        '--max-filesize',
+        '60M',
+        '--match-filter',
+        'duration < 1500',
+        '-o',
+        out,
+        '--print',
+        'after_move:%(id)s\t%(duration)s\t%(title)s\t%(filepath)s',
+        this.target(song),
+      ],
+      undefined,
+      signal,
+    );
+    if (signal.aborted) return;
     const line = r.stdout.trim().split('\n').pop() || '';
     const [id, dur, ytTitle, filepath] = line.split('\t');
     if (r.ok && filepath && fs.existsSync(filepath)) {

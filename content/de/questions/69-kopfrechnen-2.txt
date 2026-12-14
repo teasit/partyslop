@@ -11,10 +11,10 @@ Wie viel ist 1.001 × 7? | 7007 | | Trick: Jede dreistellige Zahl mal 1.001 wied
 Wie viel ist 3 hoch 5? | 243 | | 3 × 3 × 3 × 3 × 3. | Dreistellig. | Weniger als 250.
 Wie viel ist 5 hoch 4? | 625 | | 25 × 25. | Dreistellig. | Mehr als 600.
 Wie viel ist 7 × 8 × 9? | 504 | | 56 × 9. | Dreistellig. | Etwas mehr als 500.
-Wie viel ist die Hälfte von einem Viertel von 1.000? | 125 | | Ein Achtel von 1.000. | Dreistellig. | Ein Achtel.
+Wie viel ist die Hälfte von einem Viertel von 1.000? | 125 | | Ein Achtel von 1.000. | Dreistellig. | Weniger als 200.
 Wie viel ist 20 Prozent von 20 Prozent von 1.000? | 40 | | 20 % von 1.000 sind 200, davon 20 % sind 40. | Zweistellig. | Eine runde Zahl.
 Wie viel kostet ein Artikel für 80 Euro nach 25 Prozent Rabatt? | 60 | € | Ein Viertel von 80 ist 20. | Zweistellig. | Eine runde Zahl.
-Ein Preis steigt um 50 Prozent und fällt dann um 50 Prozent. Wie viel Prozent des Ursprungspreises bleiben übrig? | 75 | % | 100 → 150 → 75. | Weniger als 100 Prozent. | Drei Viertel.
+Ein Preis steigt um 50 Prozent und fällt dann um 50 Prozent. Wie viel Prozent des Ursprungspreises bleiben übrig? | 75 | % | 100 → 150 → 75. | Weniger als 100 Prozent. | Mehr als die Hälfte.
 Wie viele Tage sind 1.000 Stunden ungefähr? | 41,7 | Tage | Etwas weniger als sechs Wochen. | Mehr als 40 Tage. | Weniger als 42 Tage.
 Wie viele Wochen sind 1.000 Tage ungefähr? | 143 | Wochen | Fast drei Jahre. | Dreistellig. | Weniger als 150.
 Wie viele Sekunden hat eine Woche? | 604800 | Sekunden | 7 × 86.400. | Sechsstellig. | Mehr als 600.000.
@@ -31,5 +31,5 @@ Wie viele Mal muss man ein Blatt Papier ungefähr falten, damit es bis zum Mond 
 Wie viele Reiskörner liegen auf dem letzten Feld des Schachbretts, wenn man mit einem Korn beginnt und jedes Feld verdoppelt (2 hoch 63, in Trillionen)? | 9,2 | Trillionen | Mehr Reis, als jemals auf der Erde geerntet wurde. | Einstellig, in Trillionen. | Mehr als neun Trillionen.
 Wie viele Nullen hat eine Trillion? | 18 | Nullen | Im Englischen heißt sie „quintillion“. | Zweistellig. | Mehr als 15.
 Wie viele Nullen hat ein Googol? | 100 | Nullen | Davon leitet sich der Name „Google“ ab. | Dreistellig. | Eine runde Zahl.
-Wie viele Würfelwürfe braucht man im Schnitt, bis man eine Sechs würfelt? | 6 | Würfe | Bei Wahrscheinlichkeit 1/6 im Schnitt sechs Versuche. | Einstellig. | Genauso viele wie Augen auf dem Würfel.
+Wie viele Würfelwürfe braucht man im Schnitt, bis man eine Sechs würfelt? | 6 | Würfe | Bei Wahrscheinlichkeit 1/6 im Schnitt sechs Versuche. | Einstellig. | Mehr als fünf.
 Wie viele Kilometer fährt ein Auto mit 7 Litern Verbrauch auf 100 km mit einer 56-Liter-Tankfüllung? | 800 | km | 56 ÷ 7 × 100. | Dreistellig. | Eine runde Zahl.

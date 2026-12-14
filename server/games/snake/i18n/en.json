@@ -7,12 +7,27 @@
     "roundTime": "Round time",
     "food": "Food",
     "passthrough": "Snakes pass through their own body",
-    "how": "Hold your phone sideways: the stick on the left steers your snake, hold ⚡ on the right to boost (costs length). Watch the TV!"
+    "how": "Hold your phone sideways: the stick on the left steers your snake, hold ⚡ on the right to boost (costs length). Watch the TV!",
+    "shape": "Arena",
+    "walls": "Edge of the arena",
+    "boost": "Boost duration"
   },
   "food": {
     "few": "Little",
     "normal": "Normal",
     "lots": "Lots"
+  },
+  "shape": {
+    "round": "Round",
+    "rect": "Rectangle"
+  },
+  "walls": {
+    "death": "Deadly wall",
+    "wrap": "Open: out one side, in the other"
+  },
+  "boost": {
+    "s": "{n} s (then recharges)",
+    "inf": "Unlimited"
   },
   "intro": {
     "rule1": "Stick = steer, hold ⚡ = boost (costs a bit of length).",
@@ -20,7 +35,10 @@
     "rule3": "Head into another snake or the wall: you turn into food and start small again.",
     "rule3self": "Head into another snake, your own body or the wall: you turn into food and start small again.",
     "rule4": "At the end of the round the longest snake wins – every kill scores extra.",
-    "mode": "{rounds} rounds"
+    "mode": "{rounds} rounds",
+    "rule1timed": "Stick = steer, hold ⚡ = boost for up to {n} s (costs a bit of length, recharges when you let go).",
+    "rule3wrap": "Head into another snake: you turn into food and start small again. No wall – out one side, in at the other!",
+    "rule3selfwrap": "Head into another snake or your own body: you turn into food and start small again. No wall – out one side, in at the other!"
   },
   "board": {
     "round": "Round {n}/{total}",
@@ -53,7 +71,8 @@
     "place": "Place {n}",
     "pts": "+{n} points",
     "total": "{n} points in total · place {rank}",
-    "end": "That's it – watch the TV!"
+    "end": "That's it – watch the TV!",
+    "empty": "Boost recharging …"
   },
   "stats": {
     "played": "Snake Pit played",

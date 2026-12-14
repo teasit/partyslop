@@ -52,6 +52,93 @@ export const MAX_PLAYERS = 16;
 export const arenaRadius = (n: number) =>
   Math.round(380 + 26 * Math.max(2, Math.min(MAX_PLAYERS, n)));
 
+export type ArenaShape = 'round' | 'rect';
+/** what the edge of the arena does: a crash, or out at one side and in at the other */
+export type Walls = 'death' | 'wrap';
+/** seconds of boost before it has to recharge ('inf': as long as you like) */
+export type BoostTime = '2' | '3' | '5' | 'inf';
+export const BOOST_TIMES: BoostTime[] = ['2', '3', '5', 'inf'];
+/** boost seconds of a setting (0: no limit) */
+export const boostSeconds = (b: BoostTime) => (b === 'inf' ? 0 : Number(b));
+
+/**
+ * The pit: round (radius w = h) or a rectangle (half width w, half height h) – both centred on
+ * (0, 0). `wrap`: no deadly wall, a snake that leaves comes back in at the opposite side.
+ */
+export interface Arena {
+  shape: ArenaShape;
+  w: number;
+  h: number;
+  wrap: boolean;
+}
+/** a rectangular pit is this much wider than high */
+export const RECT_ASPECT = 4 / 3;
+
+/** The pit for n players: a rectangle has the area of the round one. */
+export function makeArena(shape: ArenaShape, n: number, wrap = false): Arena {
+  const r = arenaRadius(n);
+  if (shape !== 'rect') return { shape: 'round', w: r, h: r, wrap };
+  const h = Math.round(r * Math.sqrt(Math.PI / (4 * RECT_ASPECT)));
+  return { shape, w: Math.round(h * RECT_ASPECT), h, wrap };
+}
+
+/** How far (x, y) is inside the wall (negative: outside). */
+export function wallGap(a: Arena, x: number, y: number): number {
+  if (a.shape === 'round') return a.w - Math.hypot(x, y);
+  return Math.min(a.w - Math.abs(x), a.h - Math.abs(y));
+}
+
+/** (x, y) moved inside the wall, at least `margin` away from it. */
+export function clampIn(a: Arena, x: number, y: number, margin: number): [number, number] {
+  if (a.shape === 'round') {
+    const d = Math.hypot(x, y);
+    const max = a.w - margin;
+    return d > max ? [(x / d) * max, (y / d) * max] : [x, y];
+  }
+  const mx = a.w - margin,
+    my = a.h - margin;
+  return [Math.max(-mx, Math.min(mx, x)), Math.max(-my, Math.min(my, y))];
+}
+
+/** A random point inside the pit, at most `k` (0…1) of the way from the middle to the wall. */
+export function randomIn(a: Arena, rnd: () => number, k: number): [number, number] {
+  if (a.shape === 'round') {
+    const ang = rnd() * Math.PI * 2;
+    const d = Math.sqrt(rnd()) * a.w * k;
+    return [Math.cos(ang) * d, Math.sin(ang) * d];
+  }
+  return [(rnd() * 2 - 1) * a.w * k, (rnd() * 2 - 1) * a.h * k];
+}
+
+/**
+ * Wrap: a point past the wall comes in at the opposite side (round: through the middle, the way it
+ * went out), or null when it is inside.
+ */
+export function wrapPoint(a: Arena, x: number, y: number): [number, number] | null {
+  if (a.shape === 'round') {
+    const d = Math.hypot(x, y);
+    if (d <= a.w) return null;
+    const k = -Math.max(0, 2 * a.w - d) / d;
+    return [x * k, y * k];
+  }
+  let nx = x,
+    ny = y;
+  if (x > a.w) nx -= 2 * a.w;
+  else if (x < -a.w) nx += 2 * a.w;
+  if (y > a.h) ny -= 2 * a.h;
+  else if (y < -a.h) ny += 2 * a.h;
+  return nx === x && ny === y ? null : [nx, ny];
+}
+
+/** Two path points further apart than this are a jump through the wall (wrap), not a segment. */
+export const JUMP = 60;
+
+/** The length of a path segment: a jump through the wall counts nothing. */
+export function segLen(dx: number, dy: number): number {
+  const d = Math.hypot(dx, dy);
+  return d > JUMP ? 0 : d;
+}
+
 /** How long the body of a snake with this mass is (world units along its path). */
 export const lengthOf = (mass: number) => 40 + mass * 3.2;
 
@@ -137,8 +224,12 @@ export interface PhoneTick {
   near: number[];
   /** the closest food: [x, y, value, …] */
   food: number[];
-  /** the arena radius */
-  r: number;
+  /** the pit */
+  arena: Arena;
+  /** boost left: 0…1 (null: no limit) */
+  fuel: number | null;
+  /** emptied: recharging, no boost until it is full again */
+  cool: boolean;
 }
 /** how far a phone tick looks */
 export const NEAR = 360;
@@ -150,6 +241,23 @@ export interface SnakeSettings {
   food: FoodAmount;
   /** a head slides over its own body; off: running into yourself is a crash too */
   passthrough: boolean;
+  shape: ArenaShape;
+  walls: Walls;
+  boost: BoostTime;
+}
+
+/** The rules on the intro screens: i18n keys under `snake.intro` and their params. */
+export function introRules(o: {
+  passthrough: boolean;
+  walls: Walls;
+  boost: number;
+}): [string, Record<string, number>][] {
+  return [
+    o.boost ? ['rule1timed', { n: o.boost }] : ['rule1', {}],
+    ['rule2', {}],
+    [`rule3${o.passthrough ? '' : 'self'}${o.walls === 'wrap' ? 'wrap' : ''}`, {}],
+    ['rule4', {}],
+  ];
 }
 
 export interface RoundResult {
@@ -172,6 +280,9 @@ export type SnakeHostView =
       rounds: number;
       /** the setting: off, the rules say that your own body is deadly too */
       passthrough: boolean;
+      walls: Walls;
+      /** boost seconds (0: no limit) */
+      boost: number;
     }
   | {
       screen: 'play';
@@ -180,8 +291,7 @@ export type SnakeHostView =
       rounds: number;
       goAt: number;
       endsAt: number;
-      /** arena radius */
-      r: number;
+      arena: Arena;
       /** the snakes of this round: the order of the tick rows */
       order: string[];
       /** all food when the view was made */
@@ -201,7 +311,7 @@ export type SnakeHostView =
     };
 
 export type SnakePlayerView =
-  | { screen: 'intro'; key: string }
+  | { screen: 'intro'; key: string; passthrough: boolean; walls: Walls; boost: number }
   | {
       screen: 'play';
       key: string;

@@ -1,0 +1,276 @@
+{
+  "name": "Zockkasten",
+  "tagline": "Die offene Spielkonsole für $99. Jeder darf Spiele machen.",
+  "pitchDate": "2012-07",
+  "origin": "crowd",
+  "tier": {
+    "multiplier": 0,
+    "label": "Pleite"
+  },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „Ouya“ (Version vom 12. Dezember 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Ouya&oldid=1391021493"
+    }
+  },
+  "facts": [
+    {
+      "value": "03.07.2012",
+      "claim": "Ankündigung der Konsole",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$99",
+      "claim": "Preis der Konsole (Verkaufsstart Juni 2013 zu diesem Preis)",
+      "source": "wiki",
+      "via": "TechCrunch, 25.06.2013"
+    },
+    {
+      "value": "$950.000",
+      "claim": "Ziel der Crowdfunding-Kampagne, Laufzeit ein Monat",
+      "source": "wiki",
+      "via": "Bad Game Hall of Fame, 26.06.2019"
+    },
+    {
+      "value": "Android",
+      "claim": "Konsole läuft mit einem angepassten Android, Hacken ausdrücklich erlaubt",
+      "source": "wiki",
+      "via": "Kickstarter-Seite, 10.07.2012"
+    },
+    {
+      "value": "0 Lizenzgebühr",
+      "claim": "Jede Konsole ist ein Entwicklerkit, keine Lizenzgebühren",
+      "source": "wiki",
+      "via": "Kickstarter-Seite, 10.07.2012"
+    },
+    {
+      "value": "Free-to-play",
+      "claim": "Jedes Spiel muss anfangs etwas kostenlos anbieten",
+      "source": "wiki",
+      "via": "Kickstarter-Seite, 10.07.2012"
+    },
+    {
+      "value": "Schraubenzieher",
+      "claim": "Gehäuse lässt sich mit einem normalen Schraubenzieher öffnen",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "8 Stunden",
+      "claim": "Zeit bis $1 Mio. eingesammelt war",
+      "source": "wiki",
+      "via": "Bad Game Hall of Fame, 26.06.2019"
+    },
+    {
+      "value": "$8,5 Mio.",
+      "claim": "Ergebnis der Crowdfunding-Kampagne",
+      "source": "wiki",
+      "via": "Artikeltext (Einleitung)"
+    },
+    {
+      "value": "25.06.2013",
+      "claim": "Verkaufsstart im Handel für $99",
+      "source": "wiki",
+      "via": "TechCrunch, 25.06.2013"
+    },
+    {
+      "value": "„relatively light“",
+      "claim": "Marktforscher nennt die Verkäufe im ersten Monat eher schwach",
+      "source": "wiki",
+      "via": "Joystiq, 18.07.2013"
+    },
+    {
+      "value": "7.000",
+      "claim": "Verkaufte Exemplare des beliebtesten Spiels auf der Konsole (April 2014)",
+      "source": "wiki",
+      "via": "Engadget, 29.04.2014"
+    },
+    {
+      "value": "$10 Mio.",
+      "claim": "Investition eines großen Online-Konzerns im Januar 2015",
+      "source": "wiki",
+      "via": "WSJ, 29.01.2015"
+    },
+    {
+      "value": "April 2015",
+      "claim": "Firma sucht Käufer, weil sie ihre Schulden nicht neu verhandeln kann",
+      "source": "wiki",
+      "via": "Fortune / The Verge, 28.04.2015"
+    },
+    {
+      "value": "27.07.2015",
+      "claim": "Ein Hardware-Hersteller übernimmt Mitarbeitende und Spielekatalog, Konsole eingestellt",
+      "source": "wiki",
+      "via": "Ars Technica / TechCrunch, 27.07.2015"
+    },
+    {
+      "value": "ca. 200.000",
+      "claim": "Insgesamt verkaufte Konsolen",
+      "source": "wiki",
+      "via": "Artikeltext, 18.03.2019"
+    },
+    {
+      "value": "25.06.2019",
+      "claim": "Abschaltung von Store und Konten",
+      "source": "wiki",
+      "via": "The Verge / Polygon, 22.05.2019"
+    },
+    {
+      "value": "$9,9 Mio.",
+      "claim": "Konsolen-Umsatz bei 100.000 Käufern",
+      "source": "calc",
+      "via": "100.000 × $99"
+    },
+    {
+      "value": "$99 Mio.",
+      "claim": "Konsolen-Umsatz bei 1 Mio. Käufern",
+      "source": "calc",
+      "via": "1.000.000 × $99"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Zockkasten",
+      "text": "Die offene Spielkonsole für $99. Jeder darf Spiele machen.",
+      "kicker": "Unterstütze uns und sei bei den Ersten, die spielen.",
+      "art": ["cube"],
+      "notes": ["Begrüßen, Namen sagen", "Frage: Wer spielt gern auf dem Fernseher?"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Konsolen sind teuer und zu",
+      "bullets": [
+        "Große Konsolen sind teuer",
+        "Spiele sind teuer",
+        "Kleine Studios kommen kaum auf die großen Geräte"
+      ],
+      "art": ["lock"],
+      "notes": ["Spieler und Entwickler haben das gleiche Problem", "Geschlossene Systeme"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Ein kleiner Würfel für den Fernseher, mit Controller und einem offenen Betriebssystem.",
+      "bullets": [
+        "$99 für die Konsole",
+        "Jedes Spiel kann man gratis ausprobieren",
+        "Hacken ist erlaubt"
+      ],
+      "art": ["cube", "pad"],
+      "notes": ["Würfel zeigen", "Klein, günstig, offen"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        {
+          "art": "cube",
+          "text": "Würfel an den Fernseher anschließen"
+        },
+        {
+          "art": "pad",
+          "text": "Spiel aus dem Store laden und gratis testen"
+        },
+        {
+          "art": "common/money",
+          "text": "Gefällt's? Dann im Spiel kaufen"
+        }
+      ],
+      "notes": ["Wie ein Handy-Spiel, nur auf dem großen Bildschirm"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Offen für alle",
+      "bullets": [
+        "Jede Konsole ist gleichzeitig ein Entwicklerkit",
+        "Keine Lizenzgebühren für Spielemacher",
+        "Gehäuse mit einem normalen Schraubenzieher zu öffnen",
+        "Läuft mit einem angepassten Android"
+      ],
+      "notes": ["Das ist unser Vorsprung", "Tausende Handy-Entwickler können sofort loslegen"]
+    },
+    {
+      "layout": "model",
+      "title": "Geschäftsmodell",
+      "cards": [
+        {
+          "value": "$99",
+          "label": "Konsole, einmalig"
+        },
+        {
+          "value": "Free-to-play",
+          "label": "Geld kommt aus Käufen im Spiel"
+        }
+      ],
+      "text": "Wir verdienen an der Konsole und an jedem Kauf in unserem Store.",
+      "notes": ["Konsole günstig, Store bringt das Geld", "Wie bei Handy-Spielen"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Nächste Schritte",
+      "items": [
+        {
+          "date": "3. Juli 2012",
+          "text": "Ankündigung"
+        },
+        {
+          "date": "Jetzt",
+          "text": "Crowdfunding: Ziel $950.000 in einem Monat"
+        },
+        {
+          "date": "Als Nächstes",
+          "text": "Konsolen bauen und an die Unterstützer liefern"
+        }
+      ],
+      "notes": ["Wer jetzt mitmacht, bekommt die Konsole zuerst"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Konsolen-Umsatz",
+      "bars": [
+        {
+          "label": "100.000 Käufer",
+          "value": 9900000,
+          "text": "$9,9 Mio."
+        },
+        {
+          "label": "1 Mio. Käufer",
+          "value": 99000000,
+          "text": "$99 Mio."
+        }
+      ],
+      "footnote": "Annahme: $99 pro Konsole, ohne Spiele-Umsatz. Rechenbeispiel, keine Prognose.",
+      "notes": ["Und dazu kommt der Store", "Groß denken!"]
+    }
+  ],
+  "reveal": {
+    "basis": "Ouya (USA)",
+    "headline": "Die Kampagne war ein Rekord – die Konsole kaum gefragt.",
+    "timeline": [
+      {
+        "date": "Juli 2012",
+        "text": "Nach 8 Stunden ist $1 Mio. erreicht, am Ende rund $8,5 Mio."
+      },
+      {
+        "date": "25. Juni 2013",
+        "text": "Verkaufsstart im Handel für $99, die ersten Verkäufe sind schwach."
+      },
+      {
+        "date": "April 2014",
+        "text": "Das beliebteste Spiel hat auf der Konsole nur 7.000 Mal verkauft."
+      },
+      {
+        "date": "April 2015",
+        "text": "Die Firma kann ihre Schulden nicht neu verhandeln und sucht einen Käufer."
+      },
+      {
+        "date": "27. Juli 2015",
+        "text": "Ein Hardware-Hersteller übernimmt Team und Spiele, die Konsole wird eingestellt."
+      }
+    ],
+    "summary": "Insgesamt rund 200.000 verkaufte Konsolen; am 25. Juni 2019 wurden Store und Konten abgeschaltet.",
+    "art": "common/wilted"
+  }
+}

@@ -23,7 +23,7 @@ import { keepScreenOn } from '../common/wakelock.js';
 import { trackAppHeight } from '../common/app-height.js';
 import { createAttention } from '../common/attention.js';
 import { attentionBuzz } from '../common/attention-fallback.js';
-import { emotionFaces, wardrobe } from './wardrobe.js';
+import { angleFaces, emotionFaces, wardrobe } from './wardrobe.js';
 import {
   unknownPlayer,
   type ApiCall,
@@ -44,8 +44,12 @@ import type {
   ServerToPlayer,
   StatLine,
 } from '/shared/protocol.js';
+import { SFX_NAMES } from '/shared/protocol.js';
 import { tvIcon, wordmark } from '../common/brand.js';
+import { betaBadge } from '../common/ui.js';
 import { preloadGame } from '../common/assets.js';
+import { audio } from '../common/audio.js';
+import { soundButton } from '../common/sound-panel.js';
 
 await loadI18n();
 // the phone is the controller: its screen should not go dark during a game
@@ -139,7 +143,22 @@ wheelScrollsX(emoteRow, { page: true });
 app.append(header, main, emoteBar);
 
 // 🕹️ minigames for waiting times
-const arcade = createArcade({ call, onAchievement: showAchievement, vibrate });
+const arcade = createArcade({
+  call,
+  onAchievement: showAchievement,
+  vibrate,
+  // a run paused by "To the game" waits behind 🕹️: the button shows a ⏸
+  onPaused: (on) => header.querySelector('.arcade-btn')?.classList.toggle('paused', on),
+});
+// 🔊 the TV's music and sound effects on the phone too – for a group away from the TV (Besiedeln
+// can be played without one). Off until the player turns it on; kept apart from the TV's settings.
+audio.storeAs('pp_phone_', { muted: true });
+const sound = soundButton(audio, {
+  buttonClass: 'btn.ghost.nav-btn',
+  track: true,
+  note: t('sound.phoneNote'),
+  onChange: () => syncSound(),
+});
 const remote = createRemote({ send: (m) => state.ws?.send(m), room: () => state.room });
 // 🚩 for VIPs: problem reports as prefilled GitHub issues (the screen goes into the report)
 const reporter = createReporter({
@@ -182,14 +201,16 @@ function setHeader(withProfile: boolean) {
               iconImg('remote', 28),
             )
           : null,
+        sound.el,
         h(
-          'button.btn.ghost.nav-btn',
+          `button.btn.ghost.nav-btn.arcade-btn${arcade.isPaused() ? '.paused' : ''}`,
           {
             onclick: () => arcade.open(),
             'aria-label': t('arcade.button'),
             title: t('arcade.button'),
           },
           emojiImg('🕹️', 28),
+          emojiImg('⏸', 16, 'arcade-badge'),
         ),
         h(
           'button.profile-btn',
@@ -199,6 +220,12 @@ function setHeader(withProfile: boolean) {
       ),
     );
   }
+}
+
+/** The start page and the screens it opens (JOIN, HOST, DEMO) are full screen: no header bar. */
+function hideHeader() {
+  setHeader(false);
+  header.classList.add('hidden');
 }
 
 function screen(...children: Node[]) {
@@ -224,6 +251,7 @@ async function boot(code: string | null = null) {
     return showHostLogin();
   }
   let me = await call('GET', '/api/me');
+  repoUrl = me.repoUrl ?? '';
   let codeError: string | null = null;
   if (k && (!me.authed || me.room !== k)) {
     const r = await call('POST', '/api/auth', { code: k });
@@ -249,9 +277,13 @@ async function boot(code: string | null = null) {
 
 // ================================================================ start page
 
-/** The start page: HOST (a VIP opens a lobby for the TV) or JOIN (enter a lobby code). */
+/** The project page (REPORT_URL) from /api/me; null until it is known, '' when there is none. */
+let repoUrl: string | null = null;
+
+/** The start page: HOST (a VIP opens a lobby for the TV) or JOIN (enter a lobby code), a DEMO
+ *  and – last – a link to the code on GitHub. */
 function showLanding(room: string | null = null) {
-  setHeader(false);
+  hideHeader();
   emoteBar.classList.add('hidden');
   history.replaceState(null, '', '/');
   const join = () => {
@@ -262,7 +294,7 @@ function showLanding(room: string | null = null) {
     }
     showCodeEntry();
   };
-  // three equal options; a line below JOIN only when still in a lobby
+  // equal options; a line below JOIN only when still in a lobby
   const option = (
     cls: string,
     icon: string,
@@ -280,6 +312,8 @@ function showLanding(room: string | null = null) {
       ),
       hint ? h('div.muted.landing-hint', hint) : null,
     );
+  // GITHUB: a link, filled in once the project page is known (none configured: no button)
+  const github = h('div.landing-opt');
   screen(
     h(
       'div.p-center.landing-page',
@@ -295,18 +329,33 @@ function showLanding(room: string | null = null) {
         ),
         option('cyan', '📺', t('landing.host'), null, () => showHostLogin()),
         option('pink', '🎬', t('landing.demo'), null, showDemoPicker),
+        github,
       ),
     ),
   );
-  // the start page is full screen: no header bar
-  header.classList.add('hidden');
+  const showGithub = (url: string) =>
+    github.append(
+      h(
+        'a.btn.block.big.landing-btn.ghost',
+        { href: url, target: '_blank', rel: 'noopener' },
+        iconImg('github', 28),
+        h('span', t('landing.github')),
+      ),
+    );
+  if (repoUrl) showGithub(repoUrl);
+  // reached without boot's /api/me (/?host, then back): ask once
+  else if (repoUrl === null)
+    void call('GET', '/api/me').then((me) => {
+      repoUrl = me.repoUrl ?? '';
+      if (repoUrl && github.isConnected) showGithub(repoUrl);
+    });
 }
 
 // ================================================================ host login
 
 /** HOST: pick your VIP profile – a host login that is still valid needs no PIN. */
 async function showHostLogin() {
-  setHeader(false);
+  hideHeader();
   emoteBar.classList.add('hidden');
   screen(h('div.muted.blink.center', t('common.loading')));
   const r = await call('GET', '/api/host/vips');
@@ -441,7 +490,7 @@ function pinError(r: { error?: string; retry?: number }) {
 // =============================================================== code entry
 
 function showCodeEntry(error: string | null = null, prefill = '') {
-  setHeader(false);
+  hideHeader();
   emoteBar.classList.add('hidden');
   // the lobby code is no password: keep it out of password managers (unlike the VIP PIN forms)
   const input = h('input.input.code-input', {
@@ -508,14 +557,16 @@ function showCodeEntry(error: string | null = null, prefill = '') {
       h('button.btn.block.ghost', { onclick: () => showLanding() }, t('common.back')),
     ),
   );
-  setTimeout(() => input.focus(), 100);
+  // on a touch screen focusing would pop up the keyboard and hide the QR scan button: the player
+  // picks typing or scanning themselves. With a mouse and keyboard the code can be typed right away.
+  if (!matchMedia('(pointer: coarse)').matches) setTimeout(() => input.focus(), 100);
 }
 
 // ================================================================= demo mode
 
 /** Demo mode: no room code needed – pick a game and watch four bots play it (max. 60 s). */
 async function showDemoPicker() {
-  setHeader(false);
+  hideHeader();
   emoteBar.classList.add('hidden');
   screen(h('div.muted.blink.center', t('common.loading')));
   const r = await call('GET', '/api/demo');
@@ -526,7 +577,11 @@ async function showDemoPicker() {
         'button.card.demo-game',
         { onclick: () => openDemo(g) },
         gameIcon(g.id, 36, g.icon),
-        h('div.grow', h('div.demo-gname', g.name), h('div.muted.demo-gtag', g.tagline)),
+        h(
+          'div.grow',
+          h('div.demo-gname', g.name, betaBadge(g.beta)),
+          h('div.muted.demo-gtag', g.tagline),
+        ),
       ),
     );
   }
@@ -547,6 +602,7 @@ interface DemoGame {
   icon: string;
   name: string;
   tagline: string;
+  beta: boolean;
 }
 
 /** The demo runs in an iframe at TV size (1600×900) that is scaled to fit the screen. */
@@ -831,6 +887,12 @@ function showProfileEditor(mode: 'create' | 'guest' | 'edit') {
       ? [
           h('h3', t('player.emotions')),
           emotionFaces({
+            call,
+            me: () => ({ ...state.me!, color: draft.color }),
+            onProfile,
+          }),
+          h('h3', t('player.view.title')),
+          angleFaces({
             call,
             me: () => ({ ...state.me!, color: draft.color }),
             onProfile,
@@ -1187,6 +1249,8 @@ function startPlaying() {
     onOpen: () => {
       sendHeartbeat();
       sendCaps();
+      soundSent = false;
+      syncSound();
     },
     onClose: () => toast(t('common.reconnecting'), { cls: 'err', ms: 1500 }),
     onFinal: (code, reason) => {
@@ -1218,6 +1282,38 @@ document.addEventListener('visibilitychange', () => {
   sendHeartbeat();
   // back from the background after being taken out: rejoin right away
   if (document.visibilityState === 'visible' && state.idle) rejoin();
+});
+
+// ------------------------------------------------------------------ sound
+// With music or sound effects on, the server sends the TV's track and sound effects; the phone
+// plays them with its own copy of the chiptune engine (nothing is streamed).
+const soundOn = () => !audio.musicMuted || !audio.sfxMuted;
+/** what the server knows: does this phone want the TV's sound? (per connection) */
+let soundSent = false;
+/** the music the TV plays (SONGS key or playlist), null: none */
+let tvTrack: string | null = null;
+function syncSound() {
+  const on = soundOn();
+  if (state.ws && on !== soundSent) {
+    state.ws.send({ t: 'sound', on });
+    soundSent = on;
+  }
+  // a muted track would still run its timers: only while the music is on
+  if (tvTrack && !audio.musicMuted) audio.playMusic(tvTrack);
+  else audio.stopMusic();
+}
+// browsers allow sound only after a touch: the first one unlocks it (when it is on)
+const unlockSound = () => {
+  if (soundOn() && !audio.ready && document.visibilityState === 'visible') audio.unlock();
+};
+window.addEventListener('pointerdown', unlockSound, true);
+window.addEventListener('keydown', unlockSound, true);
+// in the background the phone stays quiet (Android keeps playing a hidden tab's sound)
+document.addEventListener('visibilitychange', () => {
+  if (!audio.ctx) return;
+  if (document.visibilityState === 'visible') {
+    if (soundOn()) audio.ctx.resume();
+  } else audio.ctx.suspend();
 });
 
 // ------------------------------------------------------------------ sensors
@@ -1276,7 +1372,17 @@ function showIdle() {
 }
 
 const looks = (p: PublicProfile | null) =>
-  JSON.stringify([p?.name, p?.avatar, p?.color, p?.vip, p?.faces, p?.equip, p?.title, p?.glassesY]);
+  JSON.stringify([
+    p?.name,
+    p?.avatar,
+    p?.color,
+    p?.vip,
+    p?.faces,
+    p?.views,
+    p?.equip,
+    p?.title,
+    p?.glassesY,
+  ]);
 
 const viewKey = (v: PlayerView | null) =>
   v
@@ -1343,6 +1449,14 @@ function onMessage(m: ServerToPlayer) {
       break;
     case 'achievement':
       showAchievement(m.ach);
+      break;
+    case 'music':
+      tvTrack = m.track;
+      syncSound();
+      break;
+    case 'sfx':
+      if (!audio.sfxMuted && document.visibilityState === 'visible')
+        audio.playSfx(SFX_NAMES, m.name, m.args);
       break;
     default:
   }

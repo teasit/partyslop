@@ -1,9 +1,10 @@
 {
+  "version": 2,
   "name": {
     "de": "Punk-Stacheln",
     "en": "Punk spikes"
   },
   "order": 280,
-  "sink": 18,
-  "bevel": true
+  "bevel": true,
+  "offset": [0, 18]
 }

@@ -11,7 +11,7 @@ import {
 } from './util.ts';
 import { createAdminApp } from './admin.ts';
 import { verifyPin, hashPin, PIN_RE, LOCK_RULES, failDelay } from './auth.ts';
-import { isFaceEmotion, glassesYOf } from '../shared/items.ts';
+import { isFaceEmotion, isSelfieView, glassesYOf } from '../shared/items.ts';
 import type { Deps } from './types.ts';
 import { arcadeBest, arcadeGame, recordArcade } from './arcade.ts';
 import { WebApp } from './web.ts';
@@ -192,11 +192,14 @@ async function playerApi(
   if (p === '/api/me' && m === 'GET') {
     // a device counts as signed in while the lobby it joined is open
     const lobby = dev?.rec.room ? rooms.get(dev.rec.room) : null;
-    if (!dev || !lobby) return sendJson(res, 200, { authed: false });
+    // the project page (REPORT_URL) for the start page's GITHUB button – empty hides it
+    const repoUrl = deps.config.reportUrl;
+    if (!dev || !lobby) return sendJson(res, 200, { authed: false, repoUrl });
     dev.rec.lastSeen = Date.now();
     const prof = store.profile(dev.rec.profileId);
     return sendJson(res, 200, {
       authed: true,
+      repoUrl,
       room: lobby.code,
       profile: prof ? room.publicProfile(prof, lobby.sfw) : null,
       newProfiles: lobby.newProfiles,
@@ -370,11 +373,14 @@ async function playerApi(
     return sendJson(res, 200, { profile: room.publicProfile(prof, !!lobby?.sfw) });
   }
 
-  // ?face=<emotion> sets the selfie for one emotion (happy, laughing, …), without it the normal face
+  // ?face=<emotion> sets the selfie for one emotion (happy, laughing, …), ?view=side|back the one
+  // from the side (facing right) or from behind; without them the normal face
   const rawFace = query.get('face') || null;
-  const face = isFaceEmotion(rawFace) ? rawFace : null;
+  const rawView = query.get('view') || null;
+  const face = isFaceEmotion(rawFace) ? rawFace : isSelfieView(rawView) ? rawView : null;
   if (p.startsWith('/api/profile/image')) {
-    if (rawFace && !face) return sendJson(res, 400, { error: 'bad_face' });
+    if (rawFace && !isFaceEmotion(rawFace)) return sendJson(res, 400, { error: 'bad_face' });
+    if (rawView && !isSelfieView(rawView)) return sendJson(res, 400, { error: 'bad_view' });
   }
 
   if (p === '/api/profile/image' && m === 'POST') {

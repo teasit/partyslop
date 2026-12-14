@@ -19,9 +19,10 @@ import {
 
 /**
  * The emote bar on the admin page: emojis and pictures of the emotes folder (EMOTES_DIR, e.g. a
- * NAS share) in one sortable list. Emojis are added here; pictures are put into the folder or
- * uploaded here, and designed in the sticker editor (cut out, text, stickers, outline – animated
- * GIFs stay animated). Everything is stored in the folder itself.
+ * NAS share) in one list, sorted by drag and drop. Emojis are added here; pictures are put into
+ * the folder or uploaded here, and designed in the sticker editor (cut out, greenscreen, text,
+ * stickers, outline – animated GIFs stay animated). Everything is stored in the folder itself.
+ * Pictures the server is still rendering show an hourglass and appear as soon as they are ready.
  */
 
 type Call = (
@@ -93,6 +94,10 @@ const EMOJI_PICKS = [
 ];
 /** the sticker editor's result for emotes (the server makes 32×32 out of it) */
 const EDIT_SIZE = 128;
+/** while pictures are being rendered: the list is asked again this often */
+const POLL_MS = 1000;
+/** a mouse moves this far before a card is dragged (else it is a click) */
+const DRAG_PX = 6;
 
 const errorText = (code?: string) =>
   t(
@@ -140,6 +145,9 @@ export function emotesPanel(call: Call): HTMLElement {
   const listEl = h('div.admin-emote-grid');
   let data: AdminEmotes | null = null;
   let open: string | null = null;
+  /** a card is being dragged (the list isn't redrawn meanwhile) */
+  let dragging = false;
+  let pollTimer: ReturnType<typeof setTimeout> | undefined;
 
   const fileIn = h('input', {
     type: 'file',
@@ -158,15 +166,55 @@ export function emotesPanel(call: Call): HTMLElement {
 
   const writable = () => !!data?.storage.writable;
 
+  async function fetchList(): Promise<AdminEmotes> {
+    const res = await fetch('/api/admin/emotes', { cache: 'no-store' });
+    if (!res.ok) throw new Error(String(res.status));
+    return (await res.json()) as AdminEmotes;
+  }
+
   async function load() {
     try {
-      const res = await fetch('/api/admin/emotes', { cache: 'no-store' });
-      if (!res.ok) throw new Error(String(res.status));
-      data = (await res.json()) as AdminEmotes;
+      data = await fetchList();
       render();
     } catch {
       clear(listEl).append(h('div.err', t('admin.offlineServer')));
     }
+    schedulePoll();
+  }
+
+  /** Asks again while pictures are still being rendered (after a start or a rescan). */
+  function schedulePoll() {
+    clearTimeout(pollTimer);
+    if (data?.emotes.some((e) => e.pending)) pollTimer = setTimeout(poll, POLL_MS);
+  }
+
+  /** Swaps the cards that changed (the hourglass for the picture) – no full redraw, so the
+   *  open details keep what was typed, and a drag isn't interrupted. */
+  async function poll() {
+    if (dragging || document.hidden) return schedulePoll();
+    let next: AdminEmotes;
+    try {
+      next = await fetchList();
+    } catch {
+      return schedulePoll();
+    }
+    if (dragging) return schedulePoll();
+    const prev = data;
+    const ids = (d: AdminEmotes | null) => d?.emotes.map((e) => e.id).join('\n');
+    data = next;
+    if (!prev || ids(prev) !== ids(next)) render();
+    else
+      next.emotes.forEach((e, i) => {
+        const old = prev.emotes[i];
+        if (JSON.stringify(old) === JSON.stringify(e)) return;
+        listEl.querySelector(`[data-id="${CSS.escape(e.id)}"]`)?.replaceWith(card(e));
+        // the open picture just got ready: show it (the fields stay as they are)
+        if (e.id === open && old.pending && !e.pending) {
+          const big = detailEl.querySelector('.admin-emote-big');
+          if (big) clear(big).append(bigPic(e));
+        }
+      });
+    schedulePoll();
   }
 
   function render() {
@@ -215,7 +263,7 @@ export function emotesPanel(call: Call): HTMLElement {
     renderSettings();
     const el = clear(listEl);
     if (!data.emotes.length) el.append(h('div.muted', t('admin.emotes.none')));
-    data.emotes.forEach((e, i) => el.append(card(e, i)));
+    data.emotes.forEach((e) => el.append(card(e)));
     const cur = data.emotes.find((e) => e.id === open);
     if (cur) renderDetail(cur);
     else clear(detailEl);
@@ -290,10 +338,13 @@ export function emotesPanel(call: Call): HTMLElement {
 
   // --------------------------------------------------------------- the list
 
-  function card(e: AdminEmote, i: number) {
-    const n = data!.emotes.length;
-    return h(
+  function card(e: AdminEmote) {
+    const el = h(
       `div.admin-emote${e.hidden ? '.is-hidden' : ''}${e.error ? '.is-broken' : ''}${open === e.id ? '.is-open' : ''}`,
+      { 'data-id': e.id },
+      writable()
+        ? h('span.admin-emote-grip', { title: t('admin.emotes.drag'), 'aria-hidden': 'true' }, '⠿')
+        : null,
       h(
         'button.admin-emote-pic',
         { title: t('admin.emotes.edit'), onclick: () => toggle(e.id) },
@@ -313,12 +364,6 @@ export function emotesPanel(call: Call): HTMLElement {
               emojiImg(EMOTION_ICON[e.emotion], 14),
             )
           : h('span.muted', { title: t('admin.emotes.noEmotion') }, '–'),
-        h(
-          `span.chip.admin-emote-src.${e.type}`,
-          t(e.type === 'emoji' ? 'admin.emotes.emoji' : 'admin.emotes.picture'),
-        ),
-        e.type === 'img' && (e.frames ?? 1) > 1 ? h('span.chip.admin-emote-gif', 'GIF') : null,
-        e.edited ? h('span.chip.admin-emote-edited', t('admin.emotes.edited')) : null,
         e.hidden ? h('span.chip.admin-emote-hidden', t('admin.emotes.hidden')) : null,
         h(
           `span.chip.admin-emote-size.size-${e.size}`,
@@ -327,22 +372,9 @@ export function emotesPanel(call: Call): HTMLElement {
         ),
         e.nsfw ? h('span.chip.admin-emote-nsfw', '18+') : null,
       ),
-      writable()
-        ? h(
-            'div.row.admin-emote-actions',
-            h(
-              'button.btn.small.ghost',
-              { title: t('admin.emotes.left'), disabled: i === 0, onclick: () => move(i, -1) },
-              '◀',
-            ),
-            h(
-              'button.btn.small.ghost',
-              { title: t('admin.emotes.right'), disabled: i === n - 1, onclick: () => move(i, 1) },
-              '▶',
-            ),
-          )
-        : null,
     );
+    if (writable()) el.addEventListener('pointerdown', (ev) => startDrag(ev, el));
+    return el;
   }
 
   function toggle(id: string) {
@@ -351,13 +383,103 @@ export function emotesPanel(call: Call): HTMLElement {
     if (open) detailEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
   }
 
-  async function move(i: number, d: number) {
+  // --------------------------------------------------------------- drag and drop
+
+  /**
+   * Sorting: a card follows the pointer, the others make room. With a mouse the whole card can be
+   * dragged (a short move stays a click); on touch screens the grip (⠿), so the page still scrolls.
+   */
+  function startDrag(down: PointerEvent, el: HTMLElement) {
+    if (down.button !== 0 || !data) return;
+    const grip = !!(down.target as HTMLElement).closest('.admin-emote-grip');
+    if (down.pointerType !== 'mouse' && !grip) return;
+    const before = [...listEl.children].map((c) => (c as HTMLElement).dataset.id).join('\n');
+    const x0 = down.clientX;
+    const y0 = down.clientY;
+    const r0 = el.getBoundingClientRect();
+    let ghost: HTMLElement | null = null;
+    let scroll = 0;
+    let last = { x: x0, y: y0 };
+
+    const begin = () => {
+      dragging = true;
+      ghost = el.cloneNode(true) as HTMLElement;
+      ghost.classList.add('admin-emote-ghost');
+      Object.assign(ghost.style, { width: `${r0.width}px`, height: `${r0.height}px` });
+      document.body.append(ghost);
+      el.classList.add('is-dragging');
+      document.body.classList.add('admin-sorting');
+    };
+    const place = () => {
+      if (!ghost) return;
+      ghost.style.transform = `translate(${last.x - x0 + r0.left}px, ${last.y - y0 + r0.top}px)`;
+      const over = document.elementFromPoint(last.x, last.y)?.closest<HTMLElement>('.admin-emote');
+      if (!over || over === el || over.parentElement !== listEl) return;
+      const r = over.getBoundingClientRect();
+      // in the left / right half of a card: before / after it
+      const after = last.x > r.left + r.width / 2;
+      listEl.insertBefore(el, after ? over.nextSibling : over);
+    };
+    // near the top / bottom edge of the window: scroll along
+    const edgeScroll = () => {
+      const edge = 48;
+      const v =
+        last.y < edge
+          ? -(edge - last.y) / 3
+          : last.y > innerHeight - edge
+            ? (last.y - innerHeight + edge) / 3
+            : 0;
+      if (v) {
+        window.scrollBy(0, v);
+        place();
+      }
+      scroll = requestAnimationFrame(edgeScroll);
+    };
+    const move = (ev: PointerEvent) => {
+      if (ev.pointerId !== down.pointerId) return;
+      last = { x: ev.clientX, y: ev.clientY };
+      if (!ghost) {
+        if (!grip && Math.hypot(last.x - x0, last.y - y0) < DRAG_PX) return;
+        begin();
+        scroll = requestAnimationFrame(edgeScroll);
+      }
+      ev.preventDefault();
+      place();
+    };
+    const end = (ev: PointerEvent) => {
+      if (ev.pointerId !== down.pointerId) return;
+      removeEventListener('pointermove', move);
+      removeEventListener('pointerup', end);
+      removeEventListener('pointercancel', end);
+      cancelAnimationFrame(scroll);
+      if (!ghost) return;
+      (ghost as HTMLElement).remove();
+      el.classList.remove('is-dragging');
+      document.body.classList.remove('admin-sorting');
+      dragging = false;
+      // the pointerup would click the picture (open the details): not after a drag
+      addEventListener('click', stop, { capture: true, once: true });
+      setTimeout(() => removeEventListener('click', stop, true), 0);
+      const ids = [...listEl.children].map((c) => (c as HTMLElement).dataset.id!).filter(Boolean);
+      if (ids.join('\n') !== before) saveOrder(ids);
+    };
+    const stop = (c: Event) => c.stopPropagation();
+    if (grip) down.preventDefault();
+    addEventListener('pointermove', move, { passive: false });
+    addEventListener('pointerup', end);
+    addEventListener('pointercancel', end);
+  }
+
+  async function saveOrder(ids: string[]) {
     if (!data) return;
-    const ids = data.emotes.map((e) => e.id);
-    [ids[i], ids[i + d]] = [ids[i + d], ids[i]];
+    // at once on the page; the server's answer only matters when it fails
+    const byId = new Map(data.emotes.map((e) => [e.id, e]));
+    data.emotes = ids.map((id) => byId.get(id)!).filter(Boolean);
     const r = await call('POST', '/api/admin/emotes/order', { ids });
-    if (!r.ok) toast(errorText(r.error), { cls: 'err' });
-    load();
+    if (!r.ok) {
+      toast(errorText(r.error), { cls: 'err' });
+      load();
+    }
   }
 
   // --------------------------------------------------------------- emojis
@@ -403,6 +525,11 @@ export function emotesPanel(call: Call): HTMLElement {
   }
 
   // --------------------------------------------------------------- details
+
+  function bigPic(e: AdminEmote) {
+    if (e.pending) return h('span', { title: t('admin.emotes.pending') }, emojiImg('⏳', 48));
+    return e.type === 'img' && !e.url ? emojiImg('⚠️', 48) : emoteImg(emoteOf(e), 96);
+  }
 
   function emotionSelect(e: AdminEmote) {
     const sel = h('select.input', { disabled: !writable() });
@@ -476,10 +603,7 @@ export function emotesPanel(call: Call): HTMLElement {
         'div.panel.dark.admin-emote-detail',
         h(
           'div.admin-emote-detail-head',
-          h(
-            'div.admin-emote-big',
-            e.type === 'img' && !e.url ? emojiImg('⚠️', 48) : emoteImg(emoteOf(e), 96),
-          ),
+          h('div.admin-emote-big', bigPic(e)),
           h(
             'div.grow',
             h('h3', t('admin.emotes.editTitle', { name: e.name })),

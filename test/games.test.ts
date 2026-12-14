@@ -287,7 +287,12 @@ test(
         sets: [setOf(schema, 'Test-Wörter')],
       },
     });
-    await host.game('intro');
+    const tvIntro = await host.game('intro');
+    assert.equal(tvIntro.sets, undefined, 'the TV shows no set ids');
+    // phones get the chosen sets: the bots guess from them (server/games/draw/bot.ts)
+    const phoneIntro = await phones[0].ws.game('intro');
+    assert.deepEqual(phoneIntro.sets, [setOf(schema, 'Test-Wörter')]);
+    assert.deepEqual((await dex.ws.game('intro')).sets, phoneIntro.sets, 'the audience too');
     host.send({ t: 'next' });
     const t1 = await host.game('turn', (d) => d.phase === 'choose');
     const drawer = by(t1.drawer);

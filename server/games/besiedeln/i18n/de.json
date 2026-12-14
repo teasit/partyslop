@@ -1,0 +1,226 @@
+{
+  "name": "Besiedeln",
+  "tagline": "Würfeln, handeln, bauen – wer besiedelt die Insel?",
+  "settings": {
+    "vp": "Siegpunkte zum Sieg",
+    "turnTime": "Zeit pro Zug",
+    "map": "Insel",
+    "costsInfo": "Straße: {road} · Siedlung: {settlement} · Stadt: {city} · Entwicklungskarte: {dev}. Gespielt wird reihum – zu fünft und sechst spielt in jedem Zug jemand mit."
+  },
+  "map": {
+    "classic": "Sechseck",
+    "classicDesc": "Das klassische Spielfeld: 19 Felder (zu fünft und sechst 30), Zahlen in der Spirale, Häfen rundherum.",
+    "island": "Zufällige Insel",
+    "islandDesc": "Dieselben Felder als Insel mit zerklüfteter Küste, die Zahlen gemischt."
+  },
+  "intro": {
+    "rule1": "Reihum: Wer dran ist, würfelt – jede Siedlung an einem Feld mit der Augenzahl bekommt 1 Rohstoff, jede Stadt 2.",
+    "rule2": "Dann handeln (mit allen oder mit der Bank, 4 : 1, an Häfen 3 : 1 oder 2 : 1) und bauen.",
+    "rule3": "Straßen kommen an die Kanten, Siedlungen und Städte an die Ecken – nie zwei Siedlungen direkt nebeneinander.",
+    "rule4": "Eine 7: Niemand erntet, wer mehr als 7 Karten hat, gibt die Hälfte ab, und der Räuber zieht um und klaut eine Karte.",
+    "rule5": "Siedlung 1 Punkt, Stadt 2, längste Straße und größtes Heer je 2. Wer zuerst {goal} Siegpunkte hat, gewinnt.",
+    "pair": "Zu fünft und sechst spielt in jedem Zug noch jemand mit (drei Plätze weiter): nur Handel mit der Bank, bauen, eine Karte."
+  },
+  "res": {
+    "wood": "Holz",
+    "brick": "Lehm",
+    "wool": "Wolle",
+    "grain": "Getreide",
+    "ore": "Erz"
+  },
+  "terrain": {
+    "forest": "Wald",
+    "hills": "Hügel",
+    "pasture": "Weide",
+    "fields": "Acker",
+    "mountains": "Gebirge",
+    "desert": "Wüste"
+  },
+  "piece": {
+    "road": "Straße",
+    "settlement": "Siedlung",
+    "city": "Stadt"
+  },
+  "dev": {
+    "knight": "Ritter",
+    "roads": "Straßenbau",
+    "plenty": "Füllhorn",
+    "monopoly": "Monopol",
+    "point": "Siegpunkt",
+    "card": "Entwicklungskarte",
+    "desc": {
+      "knight": "Versetze den Räuber und ziehe eine Karte. Zählt fürs größte Heer.",
+      "roads": "Baue zwei Straßen umsonst.",
+      "plenty": "Nimm dir zwei Rohstoffe deiner Wahl aus der Bank.",
+      "monopoly": "Wähle einen Rohstoff: Alle geben dir alle Karten davon.",
+      "point": "Ein Siegpunkt – geheim bis zum Schluss."
+    }
+  },
+  "award": {
+    "longest": "Längste Straße",
+    "army": "Größtes Heer"
+  },
+  "points": "{n} SP",
+  "goal": "Ziel: {n} Siegpunkte",
+  "label": "{n} Siegpunkte",
+  "turnNo": "Zug {n}",
+  "setupRound": "Gründung · Runde {n}",
+  "plays": "spielt mit",
+  "bank": "Bank",
+  "deck": "{n} Entwicklungskarten",
+  "harbor": "Hafen",
+  "robberSeven": "7 – Räuber!",
+  "phase": {
+    "setupSettlement": "{name} setzt eine Siedlung",
+    "setupRoad": "{name} setzt eine Straße",
+    "roll": "{name} würfelt",
+    "main": "{name} ist am Zug",
+    "mainPart2": "{name} spielt mit",
+    "discard": "7! Wer mehr als 7 Karten hat, gibt die Hälfte ab",
+    "robber": "{name} versetzt den Räuber",
+    "steal": "{name} zieht eine Karte",
+    "roads": "{name} baut Straßen",
+    "over": "{name} gewinnt!"
+  },
+  "log": {
+    "roll": "{name} würfelt {n}",
+    "build": {
+      "road": "{name} baut eine Straße",
+      "settlement": "{name} baut eine Siedlung",
+      "city": "{name} baut eine Stadt"
+    },
+    "buy": "{name} kauft eine Entwicklungskarte",
+    "dev": {
+      "knight": "{name} spielt einen Ritter",
+      "roads": "{name} spielt Straßenbau",
+      "plenty": "{name} spielt Füllhorn: {res}",
+      "monopoly": "{name}: Monopol auf {res} – {n} Karten"
+    },
+    "robber": "{name} versetzt den Räuber",
+    "robberFrom": "{name} versetzt den Räuber und zieht bei {from}",
+    "tradeBank": "{name} tauscht mit der Bank",
+    "tradePlayer": "{name} tauscht mit {with}",
+    "discard": "{name} gibt {n} Karten ab",
+    "award": {
+      "longest": "{name} hat jetzt die längste Straße",
+      "army": "{name} hat jetzt das größte Heer",
+      "longestNone": "Die längste Straße hat jetzt niemand",
+      "armyNone": "Das größte Heer hat jetzt niemand"
+    },
+    "short": "Die Bank hat zu wenig {res} – niemand bekommt welches",
+    "auto": "Zeit um – der Zug von {name} wird beendet",
+    "win": "{name} gewinnt!",
+    "kraken": "{name} erlegt den Kraken! 🦑"
+  },
+  "player": {
+    "you": "Deine Farbe",
+    "setupSettlement": "Setze deine {n}. Siedlung: tippe auf eine leuchtende Ecke.",
+    "setupRoad": "Setze eine Straße an deine Siedlung.",
+    "setupGain": "Die zweite Siedlung bringt dir je einen Rohstoff ihrer Felder.",
+    "roll": "Würfeln",
+    "rollFirst": "Du bist dran! Erst würfeln – eine Entwicklungskarte darfst du schon vorher spielen.",
+    "wait": "{name} ist am Zug",
+    "waitDiscard": "Die anderen geben Karten ab …",
+    "discard": "7! Gib {n} Karten ab.",
+    "discardBtn": "Abgeben ({k} / {n})",
+    "robber": "Versetze den Räuber: tippe auf ein Feld.",
+    "steal": "Bei wem ziehst du eine Karte?",
+    "roads": "Baue noch {n} Straße(n) umsonst.",
+    "roadsDone": "Fertig mit Straßen",
+    "part2": "Du spielst mit: nur Handel mit der Bank, bauen, eine Karte.",
+    "build": "Bauen",
+    "pickSpot": "Tippe auf einen leuchtenden Platz.",
+    "noSpot": "Hier passt gerade nichts hin.",
+    "buildHere": "{kind} bauen",
+    "buyDev": "Karte kaufen",
+    "trade": "Handeln",
+    "bank": "Bank & Häfen",
+    "offer": "Angebot an alle",
+    "give": "Du gibst",
+    "get": "Du bekommst",
+    "send": "Anbieten",
+    "clear": "Leeren",
+    "cancel": "Zurückziehen",
+    "accept": "Annehmen",
+    "decline": "Ablehnen",
+    "with": "Mit {name} tauschen",
+    "offerFrom": "{name} bietet dir einen Tausch an",
+    "youGive": "Du gibst",
+    "youGet": "Du bekommst",
+    "waiting": "Warte auf Antworten …",
+    "answered": "Du hast geantwortet.",
+    "nobody": "Niemand will tauschen.",
+    "end": "Zug beenden",
+    "cards": "Deine Karten",
+    "devs": "Entwicklungskarten",
+    "play": "Ausspielen",
+    "fresh": "neu",
+    "pickRes": "Wähle {n}",
+    "rate": "{n} : 1",
+    "close": "Schließen",
+    "stolenFrom": "{name} hat dir 1 {res} geklaut!",
+    "stoleFrom": "Du ziehst 1 {res} von {name}.",
+    "drew": "Du ziehst: {kind}",
+    "won": "Du hast gewonnen!",
+    "lost": "{name} hat gewonnen.",
+    "errors": {
+      "not_your_turn": "Du bist nicht dran.",
+      "illegal": "Das geht nicht.",
+      "place_settlement": "Erst eine Siedlung setzen.",
+      "place_road": "Jetzt eine Straße setzen.",
+      "roll_first": "Erst würfeln.",
+      "wrong_phase": "Das geht gerade nicht.",
+      "no_pieces": "Davon hast du keine mehr.",
+      "no_spot": "Dort darf keine Siedlung hin.",
+      "cost": "Dafür fehlen dir Karten.",
+      "rolled": "Du hast schon gewürfelt.",
+      "no_discard": "Du musst nichts abgeben.",
+      "discard_count": "Falsche Anzahl Karten.",
+      "robber_stay": "Der Räuber muss umziehen.",
+      "deck_empty": "Keine Entwicklungskarten mehr.",
+      "one_card": "Nur eine Entwicklungskarte pro Zug.",
+      "fresh_card": "Diese Karte hast du erst in diesem Zug gekauft.",
+      "no_card": "Diese Karte hast du nicht.",
+      "bank_empty": "Die Bank hat davon nichts mehr.",
+      "bank_only": "Du spielst mit: Tauschen nur mit der Bank.",
+      "offer_empty": "Gib und nimm mindestens je eine Karte.",
+      "offer_same": "Gleiche Rohstoffe tauscht man nicht.",
+      "no_offer": "Das Angebot gibt es nicht mehr.",
+      "not_accepted": "Das wurde nicht angenommen.",
+      "partner_cost": "Die andere Seite hat die Karten nicht mehr.",
+      "over": "Das Spiel ist vorbei."
+    },
+    "robberHere": "Räuber hierhin"
+  },
+  "stats": {
+    "played": "Besiedeln gespielt",
+    "won": "Besiedeln gewonnen",
+    "settlements": "Siedlungen gebaut",
+    "cities": "Städte gebaut",
+    "knights": "Ritter ausgespielt",
+    "trades": "Tauschgeschäfte"
+  },
+  "ach": {
+    "handelsweg": {
+      "name": "Fernhändler",
+      "desc": "Die längste Straße mit mindestens 8 Stück gehalten."
+    },
+    "feldherr": {
+      "name": "Feldherr",
+      "desc": "Fünf Ritter in einer Partie ausgespielt."
+    },
+    "monopolist": {
+      "name": "Monopolist",
+      "desc": "Mit einem Monopol mindestens 6 Karten eingesammelt."
+    },
+    "hafenmeister": {
+      "name": "Hafenmeister",
+      "desc": "Fünfmal in einer Partie am Hafen getauscht."
+    },
+    "krakenslayer": {
+      "name": "Krakenschlächter",
+      "desc": "Den Kraken vor der Insel mit drei Hieben versenkt."
+    }
+  },
+  "costs": "Baukosten"
+}

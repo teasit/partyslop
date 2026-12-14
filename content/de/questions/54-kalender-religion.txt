@@ -11,8 +11,8 @@ Wie viele Tage wurden bei der Einführung des Gregorianischen Kalenders 1582 üb
 In welchem Jahr übernahm Russland den Gregorianischen Kalender? | 1918 | | Deshalb fand die „Oktoberrevolution“ nach unserem Kalender im November statt. | Nach der Revolution. | Im letzten Jahr des Ersten Weltkriegs.
 Wie viele Tage hat ein Jahr im islamischen Mondkalender ungefähr? | 354 | Tage | Deshalb wandert der Ramadan jedes Jahr um etwa elf Tage nach vorne. | Dreistellig. | Weniger als 365.
 Wie viele Tage dauert der Fastenmonat Ramadan ungefähr? | 30 | Tage | Je nach Mondsichtung 29 oder 30 Tage. | Eine runde Zahl. | Etwa ein Monat.
-Wie viele Tiere gibt es im chinesischen Tierkreis? | 12 | Tiere | Von der Ratte bis zum Schwein. | Zweistellig. | Ein Dutzend.
-Wie viele Sternzeichen gibt es in der westlichen Astrologie? | 12 | Sternzeichen | Vom Widder bis zu den Fischen. | Zweistellig. | Ein Dutzend.
+Wie viele Tiere gibt es im chinesischen Tierkreis? | 12 | Tiere | Von der Ratte bis zum Schwein. | Zweistellig. | Weniger als 15.
+Wie viele Sternzeichen gibt es in der westlichen Astrologie? | 12 | Sternzeichen | Vom Widder bis zu den Fischen. | Zweistellig. | Weniger als 15.
 Wie viele Tage dauert ein Jahr auf der Erde genau gerechnet ungefähr? | 365,24 | Tage | Deshalb braucht es alle vier Jahre einen Schalttag. | Etwas mehr als 365. | Ein Vierteltag zu viel.
 Wie viele Schaltsekunden wurden seit 1972 ungefähr eingefügt? | 27 | Sekunden | Ab 2035 soll es keine neuen Schaltsekunden mehr geben. | Zweistellig. | Weniger als 30.
 Wie viele Christen gibt es ungefähr auf der Welt (in Milliarden)? | 2,4 | Milliarden | Die größte Religionsgemeinschaft der Welt. | Mehr als zwei Milliarden. | Weniger als 2,5 Milliarden.
@@ -25,12 +25,11 @@ Wie viele Menschen traten 2023 in Deutschland ungefähr aus der katholischen Kir
 Wie viele Päpste gab es ungefähr bisher (bis Leo XIV.)? | 267 | Päpste | Leo XIV. wurde 2025 gewählt – der erste Papst aus den USA. | Dreistellig. | Weniger als 300.
 In welchem Jahr wurde Leo XIV. zum Papst gewählt? | 2025 | | Er ist der erste Papst aus den USA. | Mitte der 2020er. | Nach dem Tod von Papst Franziskus.
 Wie viele Kardinäle wählen den Papst höchstens (unter 80 Jahren)? | 120 | Kardinäle | Die Regel stammt von Papst Paul VI. | Dreistellig. | Eine runde Zahl.
-Welche Mehrheit (in Prozent, gerundet) braucht ein Kandidat bei der Papstwahl? | 67 | % | Eine Zweidrittelmehrheit. | Zwei Drittel. | Mehr als die Hälfte.
+Welche Mehrheit (in Prozent, gerundet) braucht ein Kandidat bei der Papstwahl? | 67 | % | Eine Zweidrittelmehrheit. | Mehr als die Hälfte. | Zwischen 60 und 70 Prozent.
 Wie viele Gebote stehen in der Bibel auf den Steintafeln? | 10 | Gebote | Laut der Bibel bekam Mose sie auf dem Berg Sinai. | Zweistellig. | Eine runde Zahl.
-Wie viele Apostel hatte Jesus? | 12 | Apostel | Nach dem Verrat des Judas wurde Matthias nachgewählt. | Zweistellig. | Ein Dutzend.
-Wie viele Tage war Noah laut Bibel mit der Arche auf der Flut unterwegs (Regen)? | 40 | Tage | 40 Tage und 40 Nächte regnete es. | Eine runde Zahl. | Zweistellig.
+Wie viele Apostel hatte Jesus? | 12 | Apostel | Nach dem Verrat des Judas wurde Matthias nachgewählt. | Zweistellig. | Weniger als 15.
 Wie viele Säulen des Islam gibt es? | 5 | Säulen | Glaubensbekenntnis, Gebet, Almosen, Fasten und Pilgerfahrt. | Einstellig. | Weniger als sechs.
 Wie oft betet ein gläubiger Muslim täglich? | 5 | Mal | Zu festen Zeiten in Richtung Mekka. | Einstellig. | Weniger als sechs.
 Wie viele Arme hat die hinduistische Göttin Durga häufig in Darstellungen? | 10 | Arme | In jeder Hand hält sie eine Waffe. | Zweistellig. | Eine runde Zahl.
-Wie viele Kerzen hat ein jüdischer Chanukka-Leuchter? | 9 | Kerzen | Acht für die Festtage und eine zum Anzünden. | Einstellig. | Acht plus eine.
+Wie viele Kerzen hat ein jüdischer Chanukka-Leuchter? | 9 | Kerzen | Acht für die Festtage und eine zum Anzünden. | Einstellig. | Mehr als sieben.
 Wie viele Tage dauert das jüdische Lichterfest Chanukka? | 8 | Tage | Jeden Abend wird eine Kerze mehr angezündet. | Einstellig. | Weniger als neun.

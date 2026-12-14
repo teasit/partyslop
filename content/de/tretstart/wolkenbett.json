@@ -1,0 +1,269 @@
+{
+  "name": "Wolkenbett",
+  "tagline": "Die Matratze, die im Karton kommt. Jetzt an der Börse.",
+  "pitchDate": "2020-02",
+  "origin": "ipo",
+  "tier": {
+    "multiplier": 1,
+    "label": "Plus minus null"
+  },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „Casper Sleep“ (Version vom 11. Dezember 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Casper_Sleep&oldid=1390933088"
+    },
+    "cnbc": {
+      "title": "CNBC: „Mattress maker Casper to be taken private by PE firm Durational Capital Management“ (15.11.2021)",
+      "url": "https://www.cnbc.com/2021/11/15/mattress-maker-casper-to-be-taken-private-by-pe-firm-durational-capital.html"
+    }
+  },
+  "facts": [
+    {
+      "value": "22.04.2014",
+      "claim": "Offizieller Start, mit einem einzigen Matratzenmodell",
+      "source": "wiki",
+      "via": "CNBC, 2017"
+    },
+    {
+      "value": "$1,85 Mio. + $13,1 Mio.",
+      "claim": "Startkapital und erste Finanzierungsrunde 2014",
+      "source": "wiki",
+      "via": "TechCrunch, 25.02.2014; PR Newswire, 2014"
+    },
+    {
+      "value": "2014",
+      "claim": "Start in Kanada, später auch in Europa",
+      "source": "wiki",
+      "via": "BedTimes Magazine, 2018"
+    },
+    {
+      "value": "2016",
+      "claim": "Von einem Wirtschaftsmagazin unter die innovativsten Firmen gewählt",
+      "source": "wiki",
+      "via": "Fast Company, 11.10.2016"
+    },
+    {
+      "value": "$1,1 Mrd.",
+      "claim": "Höchste Bewertung als private Firma",
+      "source": "cnbc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$12",
+      "claim": "Ausgabepreis pro Aktie beim Börsengang im Februar 2020",
+      "source": "cnbc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "ca. $575 Mio.",
+      "claim": "Bewertung beim Börsengang",
+      "source": "cnbc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$14,50",
+      "claim": "Erster Kurs an der Börse",
+      "source": "cnbc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$439,3 Mio.",
+      "claim": "Umsatz 2019 (Jahresbericht vom 19.03.2020)",
+      "source": "wiki",
+      "via": "Infobox (Form 10-K)"
+    },
+    {
+      "value": "2020",
+      "claim": "Geschäft in Europa geschlossen",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$25,3 Mio.",
+      "claim": "Verlust im 3. Quartal 2021",
+      "source": "cnbc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$3,55",
+      "claim": "Schlusskurs am 12.11.2021",
+      "source": "cnbc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$6,90",
+      "claim": "Kaufpreis pro Aktie beim Rückzug von der Börse (Ankündigung 15.11.2021)",
+      "source": "cnbc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "0,58",
+      "claim": "Rückfluss pro eingesetztem Dollar zum Ausgabepreis",
+      "source": "calc",
+      "via": "$6,90 / $12"
+    },
+    {
+      "value": "2023",
+      "claim": "Kanada-Geschäft an eine Bettenhandelskette verkauft",
+      "source": "wiki",
+      "via": "Retail Dive, 2023"
+    },
+    {
+      "value": "Okt 2024",
+      "claim": "Übernahme durch einen Schaumstoffhersteller",
+      "source": "wiki",
+      "via": "Furniture Today, 30.10.2024"
+    },
+    {
+      "value": "$12 / $24 / $36",
+      "claim": "Kurs bei Bewertung von $575 Mio. / $1,15 Mrd. / $1,73 Mrd.",
+      "source": "calc",
+      "via": "$12 × 1 / 2 / 3"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Wolkenbett",
+      "text": "Die Matratze, die im Karton kommt.",
+      "kicker": "Jetzt Aktionär werden: Börsengang zu $12 pro Aktie.",
+      "art": ["box"],
+      "notes": ["Begrüßen, Namen sagen", "Wir sind kein Startup mehr – wir gehen an die Börse"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Matratzenkauf ist ein Albtraum",
+      "bullets": [
+        "Hunderte Modelle, keiner blickt durch",
+        "Probeliegen im Laden, mit Verkäufer daneben",
+        "Lieferung mit Termin und Lastwagen"
+      ],
+      "art": ["shop"],
+      "notes": ["Wer hat schon mal eine Matratze gekauft?", "Niemand mag diesen Laden"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Wir verkaufen Matratzen direkt im Internet. Sie kommen zusammengepresst in einem Karton – auspacken, und sie gehen auf.",
+      "bullets": ["Online bestellen", "Kommt per Paket", "Mehrere Schaumstoffschichten"],
+      "art": ["box", "bed"],
+      "notes": ["Das Auspacken ist ein Erlebnis", "Kein Schleppen, kein Termin"]
+    },
+    {
+      "layout": "steps",
+      "title": "So einfach geht's",
+      "steps": [
+        {
+          "art": "common/box",
+          "text": "Online bestellen"
+        },
+        {
+          "art": "box",
+          "text": "Karton öffnen – die Matratze geht auf"
+        },
+        {
+          "art": "bed",
+          "text": "Hinlegen und schlafen"
+        }
+      ],
+      "notes": ["Kein Verkäufer, kein Lastwagen", "Drei Schritte, langsam erklären"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Wo wir stehen",
+      "bullets": [
+        "Gestartet 2014 mit nur einer Matratze",
+        "Lieferung im Karton, direkt nach Hause",
+        "In Kanada seit 2014, auch in Europa",
+        "2016 unter den innovativsten Firmen eines Wirtschaftsmagazins"
+      ],
+      "notes": ["Eine Marke, nicht nur eine Matratze", "Bekannt aus vielen Werbekampagnen"]
+    },
+    {
+      "layout": "model",
+      "title": "Der Börsengang",
+      "cards": [
+        {
+          "value": "$12",
+          "label": "pro Aktie"
+        },
+        {
+          "value": "ca. $575 Mio.",
+          "label": "Bewertung zum Ausgabepreis"
+        }
+      ],
+      "text": "Als private Firma waren wir schon $1,1 Mrd. wert – jetzt gibt es uns günstiger.",
+      "notes": ["Ein Schnäppchen gegenüber der letzten Bewertung", "Jeder kann jetzt einsteigen"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Unser Weg",
+      "items": [
+        {
+          "date": "2014",
+          "text": "Start mit einer Matratze, $1,85 Mio. Startkapital"
+        },
+        {
+          "date": "2016",
+          "text": "Ausgezeichnet als eine der innovativsten Firmen"
+        },
+        {
+          "date": "Feb 2020",
+          "text": "Börsengang – und mit dem Geld mehr eigene Läden und Produkte"
+        }
+      ],
+      "notes": ["Wofür ist das Geld?", "Wachsen, auch außerhalb des Internets"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Kurs pro Aktie",
+      "bars": [
+        {
+          "label": "Ausgabepreis",
+          "value": 12,
+          "text": "$12"
+        },
+        {
+          "label": "Bewertung ×2",
+          "value": 24,
+          "text": "$24"
+        },
+        {
+          "label": "Bewertung ×3",
+          "value": 36,
+          "text": "$36"
+        }
+      ],
+      "footnote": "Annahme: Der Kurs steigt mit der Bewertung. Bei $1,1 Mrd. wie als private Firma wäre es fast das Doppelte. Rechenbeispiel, keine Prognose.",
+      "notes": ["Groß denken!", "Vorher waren wir schon einmal doppelt so viel wert"]
+    }
+  ],
+  "reveal": {
+    "basis": "Casper Sleep (USA)",
+    "headline": "Die Aktie fiel weit unter den Ausgabepreis – am Ende gab es $6,90 statt $12.",
+    "timeline": [
+      {
+        "date": "Feb 2020",
+        "text": "Börsengang zu $12, erster Kurs $14,50."
+      },
+      {
+        "date": "2020",
+        "text": "Das Geschäft in Europa wird geschlossen."
+      },
+      {
+        "date": "12. Nov 2021",
+        "text": "Die Aktie schließt bei $3,55; im 3. Quartal lag der Verlust bei $25,3 Mio."
+      },
+      {
+        "date": "15. Nov 2021",
+        "text": "Ein Finanzinvestor kündigt an, alle Aktien für je $6,90 zu kaufen und die Firma von der Börse zu nehmen."
+      },
+      {
+        "date": "Okt 2024",
+        "text": "Ein Schaumstoffhersteller übernimmt die Firma."
+      }
+    ],
+    "summary": "Wer zum Ausgabepreis kaufte, bekam rund 58 Cent pro Dollar zurück.",
+    "art": "box"
+  }
+}

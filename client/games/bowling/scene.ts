@@ -11,6 +11,7 @@
  * - after: the pins as they ended, one of the 10 pixel effects, the bowler turns around and reacts
  */
 import { Application, Container, Graphics, Sprite, Texture, TextureSource } from '/vendor/pixi.mjs';
+import type { AvatarSprite } from '/js/common/pixel.js';
 import { audio } from '/js/common/audio.js';
 import {
   BALL_R,
@@ -243,8 +244,8 @@ export class BallSkin {
 // ------------------------------------------------------------------ stage
 
 export interface Bowler {
-  /** the avatar seen from behind (repainted when gear arrives) */
-  back: HTMLCanvasElement;
+  /** the avatar (seen from behind while throwing; it repaints itself when gear arrives) */
+  sprite: AvatarSprite;
   color: string;
 }
 
@@ -439,10 +440,11 @@ export class BowlingStage {
 
   setBowler(b: Bowler) {
     this.ballSkin.setColor(b.color);
-    if (this.bowler?.back === b.back) return;
+    if (this.bowler?.sprite === b.sprite) return;
     this.bowler = b;
+    b.sprite.set({ view: 'back', clip: 'idle', swing: { R: 0 } });
     this.bowlerTex?.destroy(false);
-    this.bowlerTex = Texture.from(b.back);
+    this.bowlerTex = Texture.from(b.sprite.canvas);
     this.bowlerSprite.texture = this.bowlerTex;
   }
 
@@ -783,6 +785,20 @@ export class BowlingStage {
   drawBowler() {
     const s = this.bowlerSprite;
     const y = this.bowlerY;
+    // the avatar: walks the run-up, the right arm swings the ball (back: −, forward: +)
+    const sp = this.bowler?.sprite;
+    if (sp && this.bowlerTex) {
+      const seen = sp.version;
+      const walking = this.mode === 'runup' && !this.released;
+      sp.set({
+        view: 'back',
+        clip: walking ? 'walk' : 'idle',
+        t: walking ? this.runT : 0,
+        speed: 1.3,
+        swing: this.mode === 'aim' || this.mode === 'runup' ? { R: this.arm } : null,
+      });
+      if (sp.version !== seen) this.bowlerTex.source.update();
+    }
     if (!this.bowlerTex || y - this.cam.y < 0.5) {
       s.visible = false;
       return;

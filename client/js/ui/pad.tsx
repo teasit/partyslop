@@ -8,13 +8,24 @@
  *   usePadSession(pad);
  *   useController(() => ({ send: (s) => api.send({ a: 'pad', ...s }), stick, buttons: [...] }));
  *   return <div class="x-pad" ref={pad}><div ref={useMount(stick)} /> …</div>;
+ *
+ * The shell around it is shared too (Bombenstimmung, Schnappschuss Spektakel – CSS `.pp-pad*` in
+ * shared-player.css, themed with --pp-accent / --pp-panel / --pp-pad-bg):
+ *
+ *   const [prefs, setPrefs] = usePadPrefs('x.pad');   // size S/M/L, left-handed, inverted axes
+ *   <div class={padClass(prefs, 'x-pad')}>
+ *     <div class="pp-pad-left">stick</div> <div class="pp-pad-right"><PadGear …/> buttons</div>
+ *     <PadToast toast={toast} /> <PadSettings … options={{ size: true, hand: true, invert: true }} />
+ *   </div>
+ *
+ * Inverted axes go to the controller (`ctl.setInvert`), so the game never sees them.
  */
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { RefObject } from 'preact';
 import { Controller, padSession, type ControllerOptions } from '../common/controller/index.js';
 import { landscapeOnly } from '../common/landscape.js';
 import { wheelScrollsX } from '../common/dom.js';
-import { useMount } from './components.js';
+import { Emoji, IconText, useMount } from './components.js';
 import type { PlayerApi } from '../common/api.js';
 
 /**
@@ -117,4 +128,252 @@ export function EmoteStrip({
       ))}
     </div>
   );
+}
+
+// ------------------------------------------------------------------ pad settings (⚙)
+
+export type PadSize = 's' | 'm' | 'l';
+
+/** What a player sets on their pad, kept on the phone per game (`localStorage`). */
+export interface PadPrefs {
+  size: PadSize;
+  /** the stick on the right, the buttons on the left */
+  lefty: boolean;
+  /** left ↔ right (turning, also drag-to-look) */
+  invertX: boolean;
+  /** forward ↔ backward */
+  invertY: boolean;
+  /** how the camera is pointed up/down: tilting the phone (default) or dragging on the shutter */
+  aim: 'tilt' | 'touch';
+}
+
+export const DEFAULT_PAD_PREFS: PadPrefs = {
+  size: 'm',
+  lefty: false,
+  invertX: false,
+  invertY: false,
+  aim: 'tilt',
+};
+
+export function loadPadPrefs(key: string): PadPrefs {
+  try {
+    const p = JSON.parse(localStorage.getItem(key) || '{}');
+    return {
+      size: ['s', 'm', 'l'].includes(p.size) ? p.size : 'm',
+      lefty: !!p.lefty,
+      invertX: !!p.invertX,
+      invertY: !!p.invertY,
+      aim: p.aim === 'touch' ? 'touch' : 'tilt',
+    };
+  } catch {
+    return { ...DEFAULT_PAD_PREFS };
+  }
+}
+
+export function savePadPrefs(key: string, p: PadPrefs) {
+  try {
+    localStorage.setItem(key, JSON.stringify(p));
+  } catch {
+    /* private mode */
+  }
+}
+
+/** The pad settings of a game (`key`: its localStorage key) – saved on every change. */
+export function usePadPrefs(key: string): [PadPrefs, (p: PadPrefs) => void] {
+  const [prefs, setPrefs] = useState(() => loadPadPrefs(key));
+  return [
+    prefs,
+    (p) => {
+      savePadPrefs(key, p);
+      setPrefs(p);
+    },
+  ];
+}
+
+/**
+ * The classes of a pad root for its settings (shared-player.css): `pp-pad size-m` (+ `lefty`).
+ * `--hud` scales the top bar, `--ctl` the controls.
+ */
+export function padClass(p: PadPrefs, extra = ''): string {
+  return `pp-pad size-${p.size}${p.lefty ? ' lefty' : ''}${extra ? ` ${extra}` : ''}`;
+}
+
+/** Which rows the ⚙ panel offers. */
+export interface PadOptions {
+  size?: boolean;
+  hand?: boolean;
+  /** invert left/right and forward/backward (3D games) */
+  invert?: boolean;
+  /** the camera: tilt the phone or drag on the shutter (3D games with a tilt) */
+  aim?: boolean;
+}
+
+/**
+ * The ⚙ panel of a game pad: size S / M / L, the hand for the stick and (3D games) the inverted
+ * axes and how the camera is aimed (tilting the phone, or dragging on the held shutter). Changes apply at once; "Done" closes it. Styled by shared-player.css (`--pp-accent`,
+ * `--pp-panel` per game).
+ */
+export function PadSettings({
+  api,
+  prefs,
+  set,
+  open,
+  close,
+  options = { size: true, hand: true },
+}: {
+  api: PlayerApi<any>;
+  prefs: PadPrefs;
+  set: (p: PadPrefs) => void;
+  open: boolean;
+  close: () => void;
+  options?: PadOptions;
+}) {
+  const { t } = api;
+  const opt = (on: boolean, label: string, next: PadPrefs) => (
+    <button
+      class={on ? 'pp-opt on' : 'pp-opt'}
+      aria-pressed={on}
+      onClick={(e) => {
+        e.stopPropagation();
+        set(next);
+      }}
+    >
+      {label}
+    </button>
+  );
+  const flip = (k: 'invertX' | 'invertY', label: string) => (
+    <>
+      <div class="pp-set-label">{label}</div>
+      <div class="pp-set-row">
+        {opt(!prefs[k], t('common.pad.normal'), { ...prefs, [k]: false })}
+        {opt(prefs[k], t('common.pad.inverted'), { ...prefs, [k]: true })}
+      </div>
+    </>
+  );
+  return (
+    <div
+      class={open ? 'pp-pad-settings' : 'pp-pad-settings hidden'}
+      role="dialog"
+      aria-label={t('common.pad.settings')}
+    >
+      <div class="pp-set-title">{t('common.pad.settings')}</div>
+      {options.size && (
+        <>
+          <div class="pp-set-label">{t('common.pad.size')}</div>
+          <div class="pp-set-row">
+            {(['s', 'm', 'l'] as const).map((z) =>
+              opt(prefs.size === z, z.toUpperCase(), { ...prefs, size: z }),
+            )}
+          </div>
+        </>
+      )}
+      {options.hand && (
+        <>
+          <div class="pp-set-label">{t('common.pad.hand')}</div>
+          <div class="pp-set-row">
+            {opt(!prefs.lefty, t('common.pad.righty'), { ...prefs, lefty: false })}
+            {opt(prefs.lefty, t('common.pad.lefty'), { ...prefs, lefty: true })}
+          </div>
+        </>
+      )}
+      {options.invert && flip('invertX', t('common.pad.invertX'))}
+      {options.invert && flip('invertY', t('common.pad.invertY'))}
+      {options.aim && (
+        <>
+          <div class="pp-set-label">{t('common.pad.aim')}</div>
+          <div class="pp-set-row">
+            {opt(prefs.aim === 'tilt', t('common.pad.aimTilt'), { ...prefs, aim: 'tilt' })}
+            {opt(prefs.aim === 'touch', t('common.pad.aimTouch'), { ...prefs, aim: 'touch' })}
+          </div>
+        </>
+      )}
+      <button class="pp-opt pp-set-close" onClick={close}>
+        {t('common.pad.done')}
+      </button>
+    </div>
+  );
+}
+
+/** The ⚙ button that opens PadSettings (in the HUD; the HUD itself lets touches through). */
+export function PadGear({ api, onClick }: { api: PlayerApi<any>; onClick: () => void }) {
+  return (
+    <button class="chip pp-pad-gear" aria-label={api.t('common.pad.settings')} onClick={onClick}>
+      <Emoji e="⚙️" size={22} />
+    </button>
+  );
+}
+
+// ------------------------------------------------------------------ toast
+
+export interface PadToastState {
+  text: string;
+  cls: string;
+  on: boolean;
+}
+
+/**
+ * A short message over the pad ("Boom! …", "+12"): `say(text, cls)` shows it for `ms`, the next
+ * one replaces it. Render `<PadToast toast={toast} />`; classes `good`, `bad` (shared-player.css)
+ * or the game's own.
+ */
+export function usePadToast(
+  ms = 1800,
+): [PadToastState | null, (text: string, cls?: string) => void] {
+  const [toast, setToast] = useState<PadToastState | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  const say = (text: string, cls = '') => {
+    setToast({ text, cls, on: true });
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setToast((o) => o && { ...o, on: false }), ms);
+  };
+  return [toast, say];
+}
+
+export function PadToast({ toast }: { toast: PadToastState | null }) {
+  return (
+    <div class={toast ? `pp-pad-toast${toast.on ? ' show' : ''} ${toast.cls}` : 'pp-pad-toast'}>
+      {toast && <IconText text={toast.text} />}
+    </div>
+  );
+}
+
+/** The keyboard hint at the bottom (only with a mouse: phones don't need it). */
+/**
+ * The start screen of a pad: a big button over everything (the pad behind is locked – see
+ * `Controller.lock`) and a hint. Used to calibrate the tilt: the way the phone is held when Start
+ * is tapped becomes level. The tap also counts as the gesture iOS wants for the motion sensors.
+ */
+export function PadStart({
+  api,
+  hint,
+  onStart,
+}: {
+  api: PlayerApi<any>;
+  hint?: string;
+  onStart: () => void;
+}) {
+  if (!padStartShown()) return null;
+  return (
+    <div class="pp-pad-start" onPointerDown={(e) => e.stopPropagation()}>
+      <button type="button" class="pp-pad-start-btn" onClick={onStart}>
+        {api.t('common.pad.start')}
+      </button>
+      {hint && <div class="pp-pad-start-hint">{hint}</div>}
+    </div>
+  );
+}
+
+/**
+ * The preview page (/preview.html) shows a phone fixture as it is in the middle of the round: no
+ * start screen over it – unless the fixture's id says it is about it ("start").
+ */
+export function padStartShown(): boolean {
+  if (!document.documentElement.dataset.sample) return true;
+  return (new URLSearchParams(location.search).get('phone') || '').includes('start');
+}
+
+export function PadKeys({ text }: { text: string }) {
+  const [fine] = useState(() => matchMedia('(pointer: fine)').matches);
+  return fine ? <div class="pp-pad-keys">{text}</div> : null;
 }

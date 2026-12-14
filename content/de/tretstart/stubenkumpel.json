@@ -1,0 +1,195 @@
+{
+  "name": "Stubenkumpel",
+  "tagline": "Der erste Roboter für die ganze Familie.",
+  "pitchDate": "2014-07",
+  "origin": "crowd",
+  "tier": { "multiplier": 0, "label": "Pleite" },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „Cynthia Breazeal“ (Version vom 13. Dezember 2026), Abschnitt „Jibo, Inc.“",
+      "url": "https://en.wikipedia.org/w/index.php?title=Cynthia_Breazeal&oldid=1391265766"
+    }
+  },
+  "facts": [
+    { "value": "2012", "claim": "Gründung der Firma", "source": "wiki", "via": "Artikeltext" },
+    {
+      "value": "16.07.2014",
+      "claim": "Start der Crowdfunding-Kampagne",
+      "source": "wiki",
+      "via": "Recode, 12.12.2014"
+    },
+    {
+      "value": "„erster Familienroboter der Welt“",
+      "claim": "So wurde der Roboter beworben",
+      "source": "wiki",
+      "via": "Indiegogo-Projektseite"
+    },
+    {
+      "value": "Sprache + Kamera",
+      "claim": "Hört auf Distanz, erkennt Menschen, dreht sich zum Nutzer, Fähigkeiten wie Apps",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Roboterforscherin",
+      "claim": "Mitgründerin leitet eine Forschungsgruppe für soziale Roboter an einer Elite-Universität",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "4.800",
+      "claim": "vorverkaufte Roboter laut Kampagnenseite",
+      "source": "wiki",
+      "via": "Indiegogo-Projektseite"
+    },
+    {
+      "value": "$70 Mio.",
+      "claim": "Ziel der Serie-A-Finanzierung erreicht; Auslieferung auf 2017 verschoben",
+      "source": "wiki",
+      "via": "SlashGear, 20.11.2016"
+    },
+    {
+      "value": "November 2017",
+      "claim": "Marktstart",
+      "source": "wiki",
+      "via": "SlashGear, 08.11.2017"
+    },
+    {
+      "value": "2017",
+      "claim": "Titelbild einer Liste der 25 besten Erfindungen des Jahres",
+      "source": "wiki",
+      "via": "Time"
+    },
+    {
+      "value": "weniger Fähigkeiten",
+      "claim": "als günstigere smarte Lautsprecher",
+      "source": "wiki",
+      "via": "Mashable"
+    },
+    {
+      "value": "März 2020",
+      "claim": "Keine Serie-B-Finanzierung; ein japanischer Telekomkonzern kauft das Vermögen der Firma",
+      "source": "wiki",
+      "via": "Artikeltext; NTT Disruption, 23.07.2020"
+    },
+    {
+      "value": "$5 Mio. / $50 Mio. / $500 Mio.",
+      "claim": "Rechenbeispiel 10.000 / 100.000 / 1 Mio. Roboter",
+      "source": "calc",
+      "via": "Annahme $500 pro Roboter × Anzahl"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Stubenkumpel",
+      "text": "Der erste Roboter für die ganze Familie.",
+      "kicker": "Bestellt jetzt euren Kumpel vor!",
+      "art": ["roboter"],
+      "notes": [
+        "Begrüßen, Namen sagen",
+        "Ein Satz: ein Roboter, der zur Familie gehört",
+        "Freundlich und warm sprechen – wie der Roboter"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Technik ist kalt",
+      "bullets": [
+        "Bildschirme überall, aber keiner schaut zurück",
+        "Jedes Gerät braucht Tippen und Wischen",
+        "Familie am Tisch, alle starren aufs Handy"
+      ],
+      "art": ["common/tv"],
+      "notes": ["Das kennt jede Familie", "Technik trennt uns – das soll anders werden"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Ein kleiner Roboter für den Küchentisch, der zuhört, Menschen erkennt und sich zu dir dreht.",
+      "bullets": [
+        "Versteht Sprache auch aus der Ferne",
+        "Erkennt, wer gerade da ist",
+        "Hat eine eigene Persönlichkeit"
+      ],
+      "art": ["roboter"],
+      "notes": ["Kein Bildschirm, ein Mitbewohner", "Vormachen: Kopf zur Seite drehen und lächeln"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        { "art": "common/team", "text": "Die Familie spricht ihn an" },
+        { "art": "roboter", "text": "Er dreht sich zu dir" },
+        { "art": "buch", "text": "Er erzählt Geschichten, macht Fotos, bringt Nachrichten" }
+      ],
+      "notes": ["Ganz natürlich: reden statt tippen", "Für Kinder und Großeltern gleich einfach"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Warum wir?",
+      "bullets": [
+        "Unsere Mitgründerin forscht seit Jahren an sozialen Robotern",
+        "Sprache, Kamera und Bewegung in einem Gerät",
+        "Neue Fähigkeiten kommen wie Apps aufs Handy"
+      ],
+      "notes": ["Wissenschaft, nicht Spielzeug", "Die Apps machen ihn jedes Jahr schlauer"]
+    },
+    {
+      "layout": "model",
+      "title": "Geschäftsmodell",
+      "cards": [
+        { "value": "Roboter", "label": "einmal kaufen" },
+        { "value": "Apps", "label": "neue Fähigkeiten von Entwicklern" }
+      ],
+      "text": "Wie beim Smartphone: Das Gerät bringt die Kunden, die Apps halten sie.",
+      "notes": ["Plattform-Denken!", "Entwickler bauen für uns mit"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Team & nächste Schritte",
+      "items": [
+        { "date": "2012", "text": "Gründung" },
+        { "date": "16.07.2014", "text": "Start der Vorbestellungen" },
+        { "date": "Als Nächstes", "text": "Den Roboter bauen und in die Wohnzimmer bringen" }
+      ],
+      "notes": ["Wofür ist das Geld?", "Hardware braucht Zeit und Geld"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz mit Robotern",
+      "bars": [
+        { "label": "10.000", "value": 5000000, "text": "$5 Mio." },
+        { "label": "100.000", "value": 50000000, "text": "$50 Mio." },
+        { "label": "1 Mio.", "value": 500000000, "text": "$500 Mio." }
+      ],
+      "footnote": "Annahme: $500 pro Roboter. Rechenbeispiel, keine Prognose.",
+      "notes": ["Groß denken!", "Jede Familie ist ein Kunde"]
+    }
+  ],
+  "reveal": {
+    "basis": "Jibo (USA)",
+    "headline": "Der Roboter kam drei Jahre später – und die Lautsprecher waren schon da.",
+    "timeline": [
+      { "date": "2014", "text": "Die Kampagne verkauft 4.800 Roboter vor." },
+      {
+        "date": "Nov 2016",
+        "text": "$70 Mio. Risikokapital, aber die Auslieferung rutscht auf 2017."
+      },
+      {
+        "date": "Nov 2017",
+        "text": "Marktstart. Er landet auf dem Titel einer Liste der besten Erfindungen."
+      },
+      {
+        "date": "Tests",
+        "text": "Sympathisch, aber er kann weniger als günstigere smarte Lautsprecher."
+      },
+      {
+        "date": "März 2020",
+        "text": "Keine weitere Finanzierung; ein japanischer Telekomkonzern kauft das Vermögen."
+      }
+    ],
+    "summary": "Nach $70 Mio. Risikokapital fand die Firma keine neuen Geldgeber; ihr Vermögen wurde 2020 verkauft.",
+    "art": "aus"
+  }
+}

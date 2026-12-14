@@ -3,9 +3,28 @@
   "_language": "Deutsch",
   "app": {
     "name": "PARTYSLOP",
-    "tagline": "Minispiele für den Fernseher"
+    "tagline": "Friendslop für Partys"
   },
   "common": {
+    "pad": {
+      "settings": "Einstellungen",
+      "size": "Größe",
+      "hand": "Joystick",
+      "righty": "Links (Rechtshänder)",
+      "lefty": "Rechts (Linkshänder)",
+      "invertX": "Links / rechts",
+      "invertY": "Vor / zurück",
+      "normal": "Normal",
+      "inverted": "Umgekehrt",
+      "done": "Fertig",
+      "look": "Hier wischen zum Umsehen",
+      "start": "Start",
+      "startHint": "Halte das Handy so, wie du spielen willst – mit Start ist das geradeaus.",
+      "recal": "Du schaust schon länger steil nach oben oder unten – tipp auf ⟲, um die Kamera neu auszurichten.",
+      "aim": "Kamera hoch / runter",
+      "aimTilt": "Handy kippen",
+      "aimTouch": "Auf dem Auslöser wischen"
+    },
     "landscape": {
       "title": "Handy quer halten!",
       "text": "Dieses Spiel geht nur im Querformat – dann sieht dein Handy genauso aus wie der Fernseher. Ist die Bildschirmdrehung gesperrt, entsperre sie kurz.",
@@ -80,8 +99,6 @@
     "custom": "eigene",
     "questions": "{n} Fragen",
     "fileErrors": "{n} fehlerhafte Zeilen",
-    "muteSfx": "Soundeffekte an/aus",
-    "sfxOff": "Soundeffekte sind aus – klicken zum Einschalten",
     "teamCount": "{n} Teams",
     "modeFfa": "Jeder gegen jeden",
     "modeTeams": "In Teams",
@@ -211,6 +228,8 @@
       "queue": "{running} laden, {queued} warten",
       "preload": "Fehlende laden",
       "preloadHint": "Alle Songs aller Listen im Hintergrund herunterladen (bzw. im Stream-Modus die Videos suchen).",
+      "stop": "Stoppen",
+      "stopHint": "Laufende Downloads abbrechen und die Warteschlange leeren. Die Songs fehlen dann, bis \"Fehlende laden\" oder das nächste Song-Quiz sie holt.",
       "retryFailed": "{n} Fehler erneut versuchen",
       "update": "yt-dlp aktualisieren",
       "updating": "Aktualisiere …",
@@ -319,14 +338,10 @@
       "rescan": "Ordner neu einlesen",
       "rescanHint": "Neue Bilder im Emote-Ordner übernehmen, gelöschte entfernen (ohne Neustart)",
       "rescanned": "Emote-Ordner neu eingelesen",
-      "emoji": "Emoji",
-      "picture": "Bild",
-      "edited": "bearbeitet",
       "hidden": "versteckt",
       "broken": "Bild nicht lesbar",
       "edit": "Bearbeiten",
-      "left": "Nach vorne",
-      "right": "Nach hinten",
+      "drag": "Ziehen zum Sortieren",
       "editTitle": "Emote: {name}",
       "stickerTitle": "Emote gestalten",
       "openEditor": "Bild bearbeiten",
@@ -337,7 +352,7 @@
       "emotion": "Gefühl",
       "emotionAuto": "Automatisch ({emotion})",
       "noEmotion": "Kein Gefühl",
-      "pending": "Wird noch vorbereitet – gleich neu laden",
+      "pending": "Wird noch vorbereitet – erscheint gleich von selbst",
       "hide": "Verstecken (nicht in der Emote-Leiste)",
       "file": "Datei im Emote-Ordner: {file}",
       "save": "Speichern",
@@ -381,11 +396,13 @@
       "save": "Speichern",
       "saved": "Gespeichert",
       "animated": "animiert",
-      "hint": "Gilt für alle Artikel ohne eigenen Preis (price in der JSON-Datei). Belohnungen für Erfolge sind immer kostenlos. Eigene Artikel: siehe docs/shares/shop-items.md."
+      "hint": "Gilt für alle Artikel ohne eigenen Preis (price in der JSON-Datei). Belohnungen für Erfolge sind immer kostenlos. Eigene Artikel: siehe docs/shares/shop-items.md.",
+      "fallback": "aus Vorderbild",
+      "viewHint": "Ohne eigenes Seiten-/Draufsicht-Bild baut der Avatar eins aus dem Vorderbild."
     }
   },
   "game": {
-    "abort": "Spiel abbrechen",
+    "abort": "Beenden",
     "skip": "Weiter ▶",
     "pause": "⏸ Pause",
     "resume": "▶ Weiterspielen",
@@ -513,6 +530,18 @@
     "audience": "Du bist im Publikum. Lehn dich zurück!",
     "emotions": "Gesichter für Gefühle",
     "emotionsHint": "Optional: ein eigenes Selfie oder Bild pro Gefühl. Ohne wird dein normales Gesicht benutzt – und ohne Selfie ein Pixelgesicht.",
+    "view": {
+      "title": "Von der Seite & von hinten",
+      "hint": "Optional: In Spielen, die dich von der Seite oder von hinten zeigen, nutzt dein Avatar diese Bilder. Ohne sie gibt's einen Pixelkopf.",
+      "side": "Seite",
+      "sideHint": "Dreh den Kopf so, dass die Nase nach rechts zeigt (→). Andersrum? Tipp auf ⇋.",
+      "back": "Hinten",
+      "backHint": "Dein Hinterkopf – am besten fotografiert dich jemand anderes.",
+      "mirror": "Spiegeln",
+      "front": "Vorne",
+      "top": "Oben",
+      "walk": "Laufen"
+    },
     "moreAfterCreate": "Gesichter für Gefühle, Hüte, Umhänge & Titel gibt's im Profil, sobald es erstellt ist.",
     "backToGame": "Zurück zum Spiel",
     "lobbyClosed": "Die Lobby wurde geschlossen.",
@@ -573,18 +602,34 @@
       "restore": "Zurückholen",
       "draw": "Malen",
       "text": "Text",
-      "emoji": "Sticker"
+      "emoji": "Sticker",
+      "key": "Greenscreen"
     },
     "hints": {
-      "move": "Bild ziehen, mit Mausrad oder zwei Fingern zoomen (Umschalt + Mausrad: drehen). Sticker und Texte antippen zum Bearbeiten.",
+      "move": "Bild ziehen (in jedem Werkzeug: mittlere Maustaste), mit Mausrad oder zwei Fingern zoomen (Umschalt + Mausrad: drehen). Sticker und Texte antippen zum Bearbeiten.",
       "oval": "Oval verschieben und anpassen – außen wird weggeschnitten.",
       "lasso": "Um das Motiv herum malen – alles außerhalb wird weggeschnitten.",
       "erase": "Übermalen, was weg soll.",
       "restore": "Übermalen, was wieder zurück soll.",
       "draw": "Frei malen.",
       "text": "Text eingeben, dann im Bild verschieben.",
-      "emoji": "Sticker antippen, dann im Bild verschieben und vergrößern."
-    }
+      "emoji": "Sticker antippen, dann im Bild verschieben und vergrößern.",
+      "key": "Entfernt eine Hintergrundfarbe (Green- oder Bluescreen) aus jedem Bild – auch in GIFs. Ins Bild tippen wählt die Farbe."
+    },
+    "keyOn": "Hintergrund entfernen",
+    "keyOff": "Greenscreen aus",
+    "keyAuto": "Farbe erkennen",
+    "keyColor": "Farbe",
+    "keyTolerance": "Toleranz",
+    "keySoftness": "Weiche Kante",
+    "keySpill": "Farbsaum entfernen",
+    "keyGreen": "Grün",
+    "keyBlue": "Blau",
+    "cutTitle": "GIF kürzen",
+    "cutStart": "Anfang",
+    "cutEnd": "Ende",
+    "cutInfo": "{from}s – {to}s ({length}s)",
+    "cutAll": "Ganzes GIF"
   },
   "errors": {
     "notEnoughPlayers": "Mindestens {n} Spieler nötig!",
@@ -756,7 +801,8 @@
     "join": "MITSPIELEN",
     "backTo": "Du bist noch in Lobby {code}.",
     "host": "HOSTEN",
-    "demo": "DEMO"
+    "demo": "DEMO",
+    "github": "GITHUB"
   },
   "host": {
     "title": "Lobby hosten",
@@ -902,8 +948,6 @@
     }
   },
   "music": {
-    "title": "Musik",
-    "titleOff": "Musik ist aus",
     "nowPlaying": "Läuft gerade",
     "nothing": "Gerade keine Musik",
     "volume": "Musiklautstärke",
@@ -944,8 +988,46 @@
       "fogMachine": "Nebelmaschine",
       "blackout": "Blackout",
       "afterHours": "Afterhour",
-      "crosshair": "Fadenkreuz"
+      "crosshair": "Fadenkreuz",
+      "fjordMist": "Nebelfjord",
+      "hornCall": "Hornruf",
+      "longhouse": "Glut im Langhaus",
+      "northernLights": "Nordlicht",
+      "stormCoast": "Sturmküste",
+      "runestone": "Runenstein",
+      "seaward": "Seewärts",
+      "frozenLake": "Eissee",
+      "harvestDance": "Erntetanz",
+      "homecoming": "Heimkehr",
+      "lateLamp": "Spätes Lämpchen",
+      "blueHour": "Blaue Stunde",
+      "cafeBossa": "Café-Bossa",
+      "rainyWaltz": "Regenwalzer",
+      "sleepyDetective": "Müder Detektiv",
+      "rainyNotebook": "Notizbuch im Regen",
+      "teaSteam": "Teedampf",
+      "nightBus": "Nachtbus",
+      "sundayCrossword": "Sonntagsrätsel",
+      "dustMotes": "Sonnenstaub",
+      "riddleLane": "Rätselgasse",
+      "clockmaker": "Der Uhrmacher",
+      "lanternStreet": "Laternengasse",
+      "hiddenPassage": "Geheimgang",
+      "puzzleParlour": "Rätselsalon"
     }
+  },
+  "sound": {
+    "title": "Ton",
+    "titleOff": "Ton ist aus",
+    "music": "Musik",
+    "sfx": "Soundeffekte",
+    "musicVolume": "Musiklautstärke",
+    "sfxVolume": "Lautstärke der Soundeffekte",
+    "musicMute": "Musik stummschalten",
+    "musicUnmute": "Musik einschalten",
+    "sfxMute": "Soundeffekte stummschalten",
+    "sfxUnmute": "Soundeffekte einschalten",
+    "phoneNote": "Spielt Musik und Sounds des TVs auf diesem Handy – praktisch, wenn der TV nicht im selben Raum ist."
   },
   "viewer": {
     "badge": "TV-Ansicht",
