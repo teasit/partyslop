@@ -4,6 +4,7 @@
  * distorted kick, the Nordic ambience of Besiedeln a long hall).
  */
 import { PUZZLE_CAFE, PUZZLE_JAZZ, PUZZLE_LOFI, PUZZLE_SONGS } from './music-puzzle.ts';
+import { MARS_SONGS, MARS_TRACKS } from './music-mars.ts';
 import { wakeAudio } from './audio-wake.ts';
 
 const midi = (m: number) => 440 * 2 ** ((m - 69) / 12);
@@ -2265,6 +2266,7 @@ const RAVE = [
  * stakes = poker (one track per hand), countdown = a quiz question (one track per question),
  * rave = techno for the action games (Bombenstimmung, Hordenalarm, Schlangengrube, Panzerschlacht),
  * nordic = slow Nordic ambience for Besiedeln (ten tracks),
+ * mars = slow electric ambience for Besiedeln on Mars (ten tracks, see music-mars.ts),
  * puzzle = smooth thinking music for the calm board and puzzle games (Mühle, Pärchenjagd, Kritzeln):
  * jazz, lofi and puzzle café, five tracks each (see music-puzzle.ts).
  * The rotation goes on where it stopped: playing a playlist again (the next round) starts its
@@ -2290,6 +2292,8 @@ export const PLAYLISTS: Record<string, Playlist> = {
   rave: { tracks: RAVE, bars: TECHNO_BARS },
   // every Nordic track has its own length (Song.bars)
   nordic: { tracks: NORDIC, bars: 44 },
+  // the same for Mars: every track has its own length (Song.bars)
+  mars: { tracks: MARS_TRACKS, bars: 44 },
   // every track plays to its end (Song.bars)
   puzzle: { tracks: [...PUZZLE_JAZZ, ...PUZZLE_LOFI, ...PUZZLE_CAFE], bars: 64 },
 };
@@ -2339,6 +2343,7 @@ export const SONGS: Record<string, Song> = {
   harvestDance,
   homecoming,
   ...PUZZLE_SONGS,
+  ...MARS_SONGS,
 };
 
 // ---------------------------------------------------------------- engine

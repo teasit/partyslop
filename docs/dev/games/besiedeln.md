@@ -53,6 +53,10 @@ lines and the hidden achievement of the kraken by it (`krakenslayer`, on Mars `e
   kraken (`drawUfo`: it hovers with a beam; snapped, it zooms off). `sprites(world)` keeps one set
   per world. The icons outside the island (resource cards, build buttons, legend) follow
   `setArtWorld`, which `inWorld` sets.
+- **Music:** the host plays the playlist `nordic` on the island and `mars` on Mars: ten electric
+  ambience tracks in `client/js/common/music-mars.ts` (pads, sequencer arpeggios with an echo,
+  theremin, synth lead, pulse bass, a soft beat, telemetry beeps, radio static, dust wind – no sea),
+  written out bar by bar like the Nordic ones and played in the same hall.
 
 ## Engine
 

@@ -81,7 +81,9 @@ Pixel fonts, pixel UI, and chiptune music/SFX synthesized live with WebAudio (no
 action games (Bombenstimmung, Hordenalarm, Schlangengrube, Panzerschlacht) run on ten synthesized
 techno tracks that get harder with the action; they rotate in the lobby too. Besiedeln gets ten
 slow Nordic ambience tracks instead: drones, choir, chanting voices, flute, fiddle, horn, lyre,
-waves and wind in a long hall – from a ritual by the runestone to a harvest dance.
+waves and wind in a long hall – from a ritual by the runestone to a harvest dance. On Mars it plays
+ten electric ambience tracks instead: analog pads, sequencers with an echo, a theremin, a synth lead,
+pulse bass, telemetry beeps, radio static and dust wind – from a red dawn to the Earth rising.
 
 One 🔊 button, on the TV and on the phone, opens the sound panel: a slider for the music and one
 for the sound effects (zero mutes). On the TV it also shows the track and skips back and forward

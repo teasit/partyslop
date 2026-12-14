@@ -89,6 +89,10 @@ same; only the names and the pictures change: the board floats in a starry sky i
 | harbours                    | landing pads                                                                                             |
 | the kraken                  | a UFO – the first to tap it three times takes its photo                                                  |
 
+The music changes too: instead of the ten Nordic tracks with waves and wind, Mars plays ten slow
+electric ambience tracks – analog pads, sequencers with an echo, a theremin, a synth lead, telemetry
+beeps, radio static and thin dust wind.
+
 ## Settings
 
 | Setting      | Default  | Range / choices                      |

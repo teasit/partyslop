@@ -71,7 +71,9 @@ function Play({ data: x, api: base }: Props<'play'>) {
   const island = useRef<Island | null>(null);
   const [roll, setRoll] = useState(0);
   useOnce(() => {
-    audio.playMusic('nordic');
+    // the island: Nordic ambience; Mars: electric ambience
+    if (t.world === 'mars') audio.playMusic('mars');
+    else audio.playMusic('nordic');
   });
   useGameEvent<Ev>((e) => {
     const i = island.current;
