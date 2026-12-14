@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { exportTraining, listTraining } from './games/bowling/training.ts';
+import { exportTraining, readTraining, type TrainingBase } from './kit/training.ts';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import {
   sendJson,
@@ -12,7 +12,12 @@ import {
 } from './util.ts';
 import { PIN_RE } from './auth.ts';
 import type { Deps } from './types.ts';
-import type { AdminItems, AdminModerator, AdminOverview } from '../shared/protocol.ts';
+import type {
+  AdminItems,
+  AdminModerator,
+  AdminOverview,
+  AdminTrainingGame,
+} from '../shared/protocol.ts';
 import { isRating } from '../shared/protocol.ts';
 import { DEFAULT_PRICES } from '../shared/items.ts';
 import { ModeratorService } from './moderator/index.ts';
@@ -70,6 +75,29 @@ export function createAdminApp(deps: Deps, { web, notFound }: StaticHelpers) {
     });
   }
 
+  /** Every game with a training mode, with its saved records (the latest as rows). */
+  function trainingAdmin(): { games: AdminTrainingGame[] } {
+    const games: AdminTrainingGame[] = [];
+    for (const g of deps.games.values()) {
+      if (!g.training) continue;
+      const all = readTraining<TrainingBase>(config.dataDir, g.id);
+      games.push({
+        id: g.id,
+        icon: g.icon,
+        count: all.length,
+        rows: all.flatMap(({ file, rec }) => {
+          try {
+            const row = g.training!.row(rec);
+            return [{ ...row, file, at: rec.at, player: rec.player.name, label: rec.label }];
+          } catch {
+            return [];
+          }
+        }),
+      });
+    }
+    return { games };
+  }
+
   async function api(req: IncomingMessage, res: ServerResponse, p: string) {
     const m = req.method;
     if (p === '/api/admin/overview' && m === 'GET') {
@@ -85,14 +113,15 @@ export function createAdminApp(deps: Deps, { web, notFound }: StaticHelpers) {
     }
     // for update scripts: restart only while no lobby is busy
     if (p === '/api/admin/status' && m === 'GET') return sendJson(res, 200, rooms.status());
-    // Bowling training data (training mode): the list and everything as one JSON file
-    if (p === '/api/admin/bowling-training' && m === 'GET')
-      return sendJson(res, 200, { throws: listTraining(config.dataDir) });
-    if (p === '/api/admin/bowling-training/export' && m === 'GET') {
-      const body = exportTraining(config.dataDir);
+    // training data of the games with a training mode: the lists and one game's as a JSON file
+    if (p === '/api/admin/training' && m === 'GET') return sendJson(res, 200, trainingAdmin());
+    const tx = /^\/api\/admin\/training\/([a-z0-9-]+)\/export$/.exec(p);
+    if (tx && m === 'GET') {
+      if (!deps.games.get(tx[1])?.training) return sendJson(res, 404, { error: 'not found' });
+      const body = exportTraining(config.dataDir, tx[1]);
       res.writeHead(200, {
         'Content-Type': 'application/json; charset=utf-8',
-        'Content-Disposition': `attachment; filename="bowling-training-${new Date().toISOString().slice(0, 10)}.json"`,
+        'Content-Disposition': `attachment; filename="${tx[1]}-training-${new Date().toISOString().slice(0, 10)}.json"`,
         'Cache-Control': 'no-store',
       });
       res.end(body);

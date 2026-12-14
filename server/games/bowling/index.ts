@@ -22,7 +22,7 @@ import {
 } from '../../../shared/games/bowling.ts';
 import { GOOD_DEG, type SwingThrow } from '../../../shared/bowling-swing.ts';
 import type { GameDef } from '../../types.ts';
-import { cleanRecording, labelTraining, saveTraining } from './training.ts';
+import { cleanRecording, labelTraining, saveTraining, trainingRow } from './training.ts';
 import type { SchemaField } from '../../../shared/protocol.ts';
 import { bowlingBot } from './bot.ts';
 
@@ -526,6 +526,7 @@ const bowling: GameDef<BowlingSettings, BowlingTypes> = {
     { id: 'gutter_king', icon: '🕳️', secret: true },
   ],
   stats: ['strikes', 'spares', 'pins'],
+  training: { row: trainingRow },
 
   settingsSchema({ config, i18n }) {
     const t = i18n.t;

@@ -140,6 +140,12 @@
     "method": {
       "position": "Positions",
       "plane": "Swing plane"
+    },
+    "col": {
+      "target": "Target",
+      "measured": "Measured",
+      "pins": "Pins",
+      "samples": "Samples"
     }
   }
 }

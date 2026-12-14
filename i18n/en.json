@@ -214,18 +214,15 @@
       "lastReset": "last reset {since} ago"
     },
     "training": {
-      "title": "Bowling training data",
-      "hint": "Throws from training mode (a Bowling setting): raw sensor data of the phones, the target, what was measured and how it felt to the player – for tuning the throw detection.",
-      "none": "No throws in training mode yet.",
-      "count": "{n} throws, {labelled} rated",
+      "title": "Training data",
+      "hint": "Recordings from the training mode of the motion-controlled games (a game setting): raw sensor data of the phones, what the game made of it and how it felt to the player – for tuning the detection.",
+      "none": "No recordings yet.",
+      "count": "{n} recordings, {labelled} rated",
       "download": "Download all (JSON)",
       "col": {
         "when": "When",
         "player": "Player",
-        "target": "Target",
-        "measured": "Measured",
-        "label": "Felt",
-        "pins": "Pins"
+        "felt": "Felt"
       }
     },
     "music": {

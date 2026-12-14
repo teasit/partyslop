@@ -52,8 +52,9 @@ is fixed at the start – late joiners watch.
 ## Training mode
 
 With `training: true` every throw gets a target, the phone sends its raw sensor recording along,
-and `training.ts` saves it (atomically) with what the swing model made of it and what happened on
-the lane; the player can label how it went (`onLabel`). The admin page lists and exports all
+and `training.ts` saves it (atomically, with the kit's `server/kit/training.ts`) with what the
+swing model made of it and what happened on the lane; the player can label how it went
+(`onLabel`). The admin page's training panel lists them (`GameDef.training.row`) and exports all
 throws – to tune `bowling-swing.ts`; test fixtures can be made from them.
 
 ## Tests
