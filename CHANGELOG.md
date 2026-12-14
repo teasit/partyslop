@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.11.0](https://github.com/teasit/partyslop/compare/v0.10.0...v0.11.0) (2026-12-14)
+
+
+### Features
+
+* **admin:** status endpoint with busy lobby count for update scripts ([aa931cb](https://github.com/teasit/partyslop/commit/aa931cbc6a6c2b1d618ee0262dd500a4911ef949))
+* **draw:** 131 more sketches for the bot's sketchbook ([c4b1979](https://github.com/teasit/partyslop/commit/c4b1979f3ea0e748c21c5dd27f2b5b197fe4ac79))
+* **draw:** bots draw from a sketchbook and guess from the word lists ([654fb6d](https://github.com/teasit/partyslop/commit/654fb6ddd7e3181f157757bb5518cc4938153c15))
+* **promo:** demo reel – a looping GIF/MP4/SVG cut from the demo mode ([3e4c8a7](https://github.com/teasit/partyslop/commit/3e4c8a7d0a0dc71ba5fee60f5d6f7d3d5dd44b60))
+* **sound:** one 🔊 panel on TV and phone; phones can play the TV's sound ([5509a0f](https://github.com/teasit/partyslop/commit/5509a0fc05dcf0976052439aa0e5346f99806f9d))
+* **tretstart:** product research skill and 50 products ([#129](https://github.com/teasit/partyslop/issues/129)) ([d2ed5f7](https://github.com/teasit/partyslop/commit/d2ed5f7fc7c8e6b1655836d6020373da368e15a0))
+
+
+### Bug fixes
+
+* **audio:** the sound button brings the music back after iOS interrupts it ([37ba349](https://github.com/teasit/partyslop/commit/37ba3495c92a011e0b60275edac41cda48122615))
+* **besiedeln:** easier to undo a resource pick when trading ([f073cba](https://github.com/teasit/partyslop/commit/f073cba0227484522726c4322c3d9fd39be68ee9)), closes [#135](https://github.com/teasit/partyslop/issues/135)
+* **songs:** MUSIC_PRELOAD off by default, admin Stop for the download queue ([#132](https://github.com/teasit/partyslop/issues/132)) ([3220e57](https://github.com/teasit/partyslop/commit/3220e57104d60b7da9f11deb567ff4b6cbc6c547))
+
 ## [0.10.0](https://github.com/teasit/partyslop/compare/v0.9.0...v0.10.0) (2026-12-13)
 
 
