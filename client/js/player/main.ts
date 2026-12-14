@@ -244,6 +244,7 @@ async function boot(code: string | null = null) {
     return showHostLogin();
   }
   let me = await call('GET', '/api/me');
+  repoUrl = me.repoUrl ?? '';
   let codeError: string | null = null;
   if (k && (!me.authed || me.room !== k)) {
     const r = await call('POST', '/api/auth', { code: k });
@@ -269,7 +270,11 @@ async function boot(code: string | null = null) {
 
 // ================================================================ start page
 
-/** The start page: HOST (a VIP opens a lobby for the TV) or JOIN (enter a lobby code). */
+/** The project page (REPORT_URL) from /api/me; null until it is known, '' when there is none. */
+let repoUrl: string | null = null;
+
+/** The start page: HOST (a VIP opens a lobby for the TV) or JOIN (enter a lobby code), a DEMO
+ *  and – last – a link to the code on GitHub. */
 function showLanding(room: string | null = null) {
   setHeader(false);
   emoteBar.classList.add('hidden');
@@ -282,7 +287,7 @@ function showLanding(room: string | null = null) {
     }
     showCodeEntry();
   };
-  // three equal options; a line below JOIN only when still in a lobby
+  // equal options; a line below JOIN only when still in a lobby
   const option = (
     cls: string,
     icon: string,
@@ -300,6 +305,8 @@ function showLanding(room: string | null = null) {
       ),
       hint ? h('div.muted.landing-hint', hint) : null,
     );
+  // GITHUB: a link, filled in once the project page is known (none configured: no button)
+  const github = h('div.landing-opt');
   screen(
     h(
       'div.p-center.landing-page',
@@ -315,11 +322,28 @@ function showLanding(room: string | null = null) {
         ),
         option('cyan', '📺', t('landing.host'), null, () => showHostLogin()),
         option('pink', '🎬', t('landing.demo'), null, showDemoPicker),
+        github,
       ),
     ),
   );
   // the start page is full screen: no header bar
   header.classList.add('hidden');
+  const showGithub = (url: string) =>
+    github.append(
+      h(
+        'a.btn.block.big.landing-btn.ghost',
+        { href: url, target: '_blank', rel: 'noopener' },
+        iconImg('github', 28),
+        h('span', t('landing.github')),
+      ),
+    );
+  if (repoUrl) showGithub(repoUrl);
+  // reached without boot's /api/me (/?host, then back): ask once
+  else if (repoUrl === null)
+    void call('GET', '/api/me').then((me) => {
+      repoUrl = me.repoUrl ?? '';
+      if (repoUrl && github.isConnected) showGithub(repoUrl);
+    });
 }
 
 // ================================================================ host login

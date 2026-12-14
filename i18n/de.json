@@ -801,7 +801,8 @@
     "join": "MITSPIELEN",
     "backTo": "Du bist noch in Lobby {code}.",
     "host": "HOSTEN",
-    "demo": "DEMO"
+    "demo": "DEMO",
+    "github": "GITHUB"
   },
   "host": {
     "title": "Lobby hosten",

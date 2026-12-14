@@ -801,7 +801,8 @@
     "join": "JOIN",
     "backTo": "You're still in lobby {code}.",
     "host": "HOST",
-    "demo": "DEMO"
+    "demo": "DEMO",
+    "github": "GITHUB"
   },
   "host": {
     "title": "Host a lobby",

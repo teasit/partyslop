@@ -192,11 +192,14 @@ async function playerApi(
   if (p === '/api/me' && m === 'GET') {
     // a device counts as signed in while the lobby it joined is open
     const lobby = dev?.rec.room ? rooms.get(dev.rec.room) : null;
-    if (!dev || !lobby) return sendJson(res, 200, { authed: false });
+    // the project page (REPORT_URL) for the start page's GITHUB button – empty hides it
+    const repoUrl = deps.config.reportUrl;
+    if (!dev || !lobby) return sendJson(res, 200, { authed: false, repoUrl });
     dev.rec.lastSeen = Date.now();
     const prof = store.profile(dev.rec.profileId);
     return sendJson(res, 200, {
       authed: true,
+      repoUrl,
       room: lobby.code,
       profile: prof ? room.publicProfile(prof, lobby.sfw) : null,
       newProfiles: lobby.newProfiles,

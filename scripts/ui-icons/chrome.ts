@@ -754,6 +754,26 @@ export const CHROME: Record<string, string[]> = {
     '................',
   ),
 
+  // the GitHub mark (cat in a disk), light on the dark buttons – for the start page's link to the code
+  github: ROWS(
+    '................',
+    '.....wwwwww.....',
+    '...wwwwwwwwww...',
+    '..wwDwwwwwwDww..',
+    '..wwDDwwwwDDww..',
+    '.wwwDDDDDDDDwww.',
+    '.wwDDDDDDDDDDww.',
+    '.wwDDDDDDDDDDwm.',
+    '.wwDDDDDDDDDDwm.',
+    '.wwwDDDDDDDDwmm.',
+    '.wwwwwDDDDwwwmm.',
+    '..wDwwDDDDwwmm..',
+    '..wwDDDDDDwmmm..',
+    '...wwwDDDDmmm...',
+    '.....wDDDDm.....',
+    '................',
+  ),
+
   joystick: ROWS(
     '................',
     '......rrrr......',

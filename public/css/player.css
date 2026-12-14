@@ -1008,8 +1008,13 @@ h3 {
   flex-direction: column;
   gap: 6px;
 }
-/* all three options look alike: same width, height and type size */
+/* GITHUB stays out of the layout until its link is known */
+.landing-opt:empty {
+  display: none;
+}
+/* all options look alike: same width, height and type size (GITHUB is a link) */
 .landing-btn {
+  text-decoration: none;
   justify-content: center;
   align-items: center;
   gap: 12px;
