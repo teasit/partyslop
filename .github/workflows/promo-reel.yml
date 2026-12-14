@@ -11,7 +11,9 @@ name: Promo reel
 #
 # The bots play differently every time, so the script picks the clips' moments itself; the
 # artifact's sheet.png shows the reel every half second. A failure here never holds up a release:
-# the README keeps the GIF it has.
+# the README keeps the GIF it has. Publishing pushes as the release app
+# (docs/development.md#release-app): the ruleset "media branch" lets only admins and that app
+# change or delete "media".
 
 on:
   workflow_call:
@@ -19,6 +21,9 @@ on:
       tag:
         description: The release's tag (vX.Y.Z) – its code plays, its release gets the files
         type: string
+        required: true
+    secrets:
+      RELEASE_APP_PRIVATE_KEY:
         required: true
   workflow_dispatch:
   pull_request:
@@ -48,7 +53,9 @@ jobs:
           cache: npm
       - run: npm ci
       - name: Install ffmpeg
-        run: command -v ffmpeg || { sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg; }
+        run: |
+          command -v ffmpeg ||
+            { sudo apt-get update -qq && sudo apt-get install -y -qq --no-install-recommends ffmpeg; }
       - name: Make the reel
         env:
           # the runner's Chrome (the script looks for chromium first)
@@ -66,15 +73,22 @@ jobs:
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 5
-    permissions:
-      contents: write
     concurrency:
       group: promo-reel-publish
       cancel-in-progress: false
     steps:
+      # the release app's token pushes to "media" and uploads to the release;
+      # GITHUB_TOKEN stays read-only
+      - id: app
+        uses: actions/create-github-app-token@v3
+        with:
+          client-id: ${{ vars.RELEASE_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
+          permission-contents: write
       - uses: actions/checkout@v7
         with:
           ref: ${{ inputs.tag || github.ref }}
+          token: ${{ steps.app.outputs.token }}
       # publish-reel.ts needs only node and git, no npm ci
       - uses: actions/setup-node@v7
         with:
@@ -93,6 +107,6 @@ jobs:
       - name: Attach the GIF and the MP4 to the release
         if: inputs.tag != ''
         env:
-          GH_TOKEN: ${{ github.token }}
+          GH_TOKEN: ${{ steps.app.outputs.token }}
           TAG: ${{ inputs.tag }}
         run: gh release upload "$TAG" reel/partyslop.gif reel/partyslop.mp4 --clobber

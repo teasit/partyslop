@@ -8,6 +8,7 @@ name: Docker
 #   every pull request    → :<branch>, see pr-image.yml
 # Releases are made by release-please: it keeps a release PR open that collects the
 # feat/fix commits; merging that PR tags vX.Y.Z, creates the GitHub release and builds :latest.
+# Every release also makes the README's promo GIF again (promo-reel.yml).
 # Release-please and the release build live in this workflow, so the release build does not depend
 # on which token created the release; the tests are reused from tests.yml.
 #
@@ -105,6 +106,17 @@ jobs:
     needs: release-please
     if: needs.release-please.outputs.release_created == 'true'
     uses: ./.github/workflows/tests.yml
+
+  # The README's promo GIF and the release's GIF + MP4 (promo-reel.yml). Runs beside the tests and
+  # the image build and never holds them up; it publishes with the release app's token.
+  promo-reel:
+    needs: release-please
+    if: needs.release-please.outputs.release_created == 'true'
+    uses: ./.github/workflows/promo-reel.yml
+    with:
+      tag: ${{ needs.release-please.outputs.tag_name }}
+    secrets:
+      RELEASE_APP_PRIVATE_KEY: ${{ secrets.RELEASE_APP_PRIVATE_KEY }}
 
   docker-release:
     needs: [test, release-please]

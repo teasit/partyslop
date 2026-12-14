@@ -308,7 +308,7 @@ otherwise every merge would hold up all other auto-merging PRs.
 
 The release PR works the same way: enable auto-merge on it, and once its checks pass it is merged –
 the _Docker_ workflow then tags `vX.Y.Z`, publishes the GitHub release, runs every test and builds
-`:latest`. If more `feat`/`fix` commits land on `main` in the meantime, release-please updates the
+`:latest`; beside them it makes the README's promo GIF again ([Promo reel](#promo-reel)). If more `feat`/`fix` commits land on `main` in the meantime, release-please updates the
 PR, its checks run again and auto-merge stays on.
 
 The job names of the first three checks and the status name **Core review** are what the ruleset
@@ -318,7 +318,8 @@ lists: renaming one means updating the ruleset (_Settings → Rules → Rulesets
 
 Workflows on a PR that `GITHUB_TOKEN` pushed (release-please's default) only start after someone
 presses _Approve workflows to run_. So release-please acts as a small GitHub App of its own, whose
-pushes start the checks right away. One-time setup:
+pushes start the checks right away. The app also publishes the README's promo GIF: the ruleset
+_media branch_ lets only admins and this app change or delete the branch `media`. One-time setup:
 
 1. [Create the app](https://github.com/settings/apps/new?name=partyslop-release&description=release-please%20for%20partyslop&url=https://github.com/teasit/partyslop&public=false&webhook_active=false&contents=write&pull_requests=write&issues=write)
    – the link fills in the name, no webhook, and the permissions _Contents_, _Pull requests_ and
@@ -483,7 +484,8 @@ The GIF in the README's Games section is `partyslop.gif` on the branch `media`: 
 holds only that GIF and is replaced every time, so the GIFs don't pile up in the history of main
 (a release asset can't be shown in a README – GitHub serves it as a download). Every release makes
 it again with [`promo-reel.yml`](../.github/workflows/promo-reel.yml) – English, TV style, the
-moments picked automatically – and attaches the GIF and the MP4 to the release. To replace a dull
+moments picked automatically – and attaches the GIF and the MP4 to the release. Only admins and
+the [release app](#release-app) may change or delete `media` (ruleset _media branch_). To replace a dull
 one, run that workflow by hand (Actions → Promo reel → Run workflow, or
 `gh workflow run promo-reel.yml`), or pick the moments yourself:
 
