@@ -28,7 +28,7 @@ description: Make the looping promo animation for social media (22 s: 3.6 s per 
 2. To choose games: `node scripts/demo-reel.ts --record-only --all` records every demo game (~1 min
    each, 3 at a time) and writes `rec/<lang>/<game>/sheet.jpg` – a frame every 2 s labelled with
    its second and screen:phase. **Look at the sheets**: pick games that look different and show
-   something happening (cards, chips, a map, a drawing, the roast battle). Default: `DEFAULT_GAMES`.
+   something happening (cards, chips, a map, a drawing, the roast battle). Default: `DEFAULT_GAMES` (per language).
 3. `node scripts/demo-reel.ts [games…] [--mp4]` prints per game the start second, speed, score
    and size and writes `picks.json` with the command line that repeats exactly these clips; each
    recording's `sheet.jpg` now frames its clip in yellow.
@@ -52,7 +52,7 @@ description: Make the looping promo animation for social media (22 s: 3.6 s per 
 | | |
 |---|---|
 | `games…` | the games, in order (any game with a demo, beta ones too) |
-| `--lang de` | language of the demos and the slogan. Built-in content is German only, so `en` runs only games without content (poker, durak, mühle, memory, the action games) |
+| `--lang de` | language of the demos and the slogan. Built-in content (quiz questions, words, places) is German only, so `en` runs only games without content – Besiedeln, Durak, Nine Men's Morris, Pair Hunt (its defaults) and the beta action games – and the script says so before it records. Files get the language: `partyslop-tv-en.gif`, `tv-sheet-en.png` |
 | `--at draw=21.5,poker=40` | clip start in seconds of the recording, instead of the automatic pick |
 | `--speed 1.5,poker=2` | playback speed: for all games, and/or per game |
 | `--gif-width 800`, `--gif-fps 20` | GIF size and frame rate (keep fps a divisor of 100: 10, 20, 25) |

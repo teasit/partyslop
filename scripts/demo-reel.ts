@@ -11,6 +11,7 @@
 //   node scripts/demo-reel.ts --at draw=21.5,poker=40  start a clip at this second of its recording
 //   node scripts/demo-reel.ts --speed 1.5,poker=2      faster than real time (all games, one game)
 //   node scripts/demo-reel.ts --lang en …              English: only games without built-in content
+//                                                      (German only), its own defaults, files -en
 //   node scripts/demo-reel.ts --fresh                  record again (recordings are cached)
 //   node scripts/demo-reel.ts --mp4                    also an MP4 (H.264, 30 frames/s – YouTube)
 //   node scripts/demo-reel.ts --gif-width 640          a smaller GIF (default 800 px, --gif-fps 20)
@@ -68,8 +69,15 @@ let LOOP = 0;
 /** Recording: frames per second kept, and how long a demo is recorded at most. */
 const REC_FPS = 15,
   REC_SECONDS = 55;
-/** Stable games that look different from each other and show something happening within seconds. */
-const DEFAULT_GAMES = ['poker', 'draw', 'geo', 'memory', 'durak'];
+/**
+ * Per language: stable games that look different from each other and show something happening
+ * within seconds. The built-in content (quiz questions, words, places …) is German only, so other
+ * languages get games that need none.
+ */
+const DEFAULT_GAMES: Record<string, string[]> = {
+  de: ['poker', 'draw', 'geo', 'memory', 'durak'],
+  en: ['besiedeln', 'durak', 'muehle', 'memory'],
+};
 /** Second half of the slogan (after app.tagline), in cyan – as in the social preview. */
 const HIGHLIGHT: Record<string, string> = { de: 'Handys sind die Controller', en: TAGLINE_HL };
 /** TV screens (without the phase) that are never part of a clip: the rules, loading, the demo's podium. */
@@ -147,12 +155,27 @@ function parseArgs(argv: string[]) {
   }
   const demoable = [...enabledGames(true).keys()].filter((id) => DEMO_SETTINGS[id]);
   if (o.all) o.games = demoable;
-  if (!o.games.length) o.games = DEFAULT_GAMES;
+  if (!fs.existsSync(path.join(ROOT, `i18n/${o.lang}.json`)))
+    throw new Error(`--lang ${o.lang}: there is no i18n/${o.lang}.json`);
+  if (!o.games.length) o.games = DEFAULT_GAMES[o.lang] ?? DEFAULT_GAMES.en;
   for (const g of o.games)
     if (!demoable.includes(g))
       throw new Error(`"${g}" has no demo (games with one: ${demoable.join(', ')})`);
-  if (!fs.existsSync(path.join(ROOT, `i18n/${o.lang}.json`)))
-    throw new Error(`--lang ${o.lang}: there is no i18n/${o.lang}.json`);
+  // a content game refuses to start without content in the language (errors.untranslated)
+  const hasContent = (dir: string): boolean =>
+    fs.existsSync(dir) &&
+    fs
+      .readdirSync(dir, { withFileTypes: true })
+      .some((e) =>
+        e.isDirectory() ? hasContent(path.join(dir, e.name)) : e.name.endsWith('.txt'),
+      );
+  const games = enabledGames(true);
+  const stuck = o.all ? [] : o.games.filter((g) => games.get(g)?.contentDirs);
+  if (stuck.length && !hasContent(path.join(ROOT, 'content', o.lang)))
+    throw new Error(
+      `${stuck.join(', ')}: no built-in content in "${o.lang}" (content/${o.lang}/), so the demo can't start – ` +
+        `games without content: ${demoable.filter((g) => !games.get(g)?.contentDirs).join(', ')}`,
+    );
   return o;
 }
 
@@ -1536,8 +1559,13 @@ if (import.meta.main) {
       const tl = o.style === 'tv' ? tvTimeline(recs.length) : null;
       LOOP = tl ? tl.loop : +(recs.length * CLIP + END).toFixed(2);
       // the TV style's files get their own names, next to the framed reel's
-      const reel = path.join(REEL, tl ? 'partyslop-tv' : 'partyslop-reel'),
-        extra = (name: string) => path.join(REEL, tl ? `tv-${name}` : name);
+      // other languages than German get a suffix: partyslop-tv-en.gif, tv-sheet-en.png
+      const sfx = o.lang === 'de' ? '' : `-${o.lang}`;
+      const reel = path.join(REEL, `${tl ? 'partyslop-tv' : 'partyslop-reel'}${sfx}`),
+        extra = (name: string) => {
+          const { name: n, ext } = path.parse(name);
+          return path.join(REEL, `${tl ? 'tv-' : ''}${n}${sfx}${ext}`);
+        };
       const clips = [];
       for (const r of recs) {
         const speed = o.speed.get(r.game) ?? o.defaultSpeed;
