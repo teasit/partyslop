@@ -1,0 +1,85 @@
+# Map Guess: place | latitude | longitude | info (optional) | Wikipedia article for photo mode (optional)
+@title: Landmarks & Wonders
+@description: Famous sights and natural wonders – great in photo mode
+@icon: 🗿
+@map: world
+@order: 4
+Eiffel Tower | 48.858 | 2.294 | Paris
+Statue of Liberty | 40.689 | -74.045 | New York
+Colosseum | 41.890 | 12.492 | Rome
+Great Pyramid of Giza | 29.979 | 31.134 | Egypt
+Taj Mahal | 27.175 | 78.042 | Agra, India
+Machu Picchu | -13.163 | -72.545 | Inca city in Peru
+Christ the Redeemer | -22.952 | -43.211 | Above Rio de Janeiro | en:Christ the Redeemer (statue)
+Sydney Opera House | -33.857 | 151.215 | Sydney
+Great Wall at Badaling | 40.359 | 116.020 | Near Beijing | en:Badaling
+Petra | 30.329 | 35.444 | Rock city in Jordan
+Angkor Wat | 13.412 | 103.867 | Cambodia
+Chichén Itzá | 20.684 | -88.568 | Maya pyramid in Mexico
+Stonehenge | 51.179 | -1.826 | England
+Mount Everest | 27.988 | 86.925 | Highest mountain on Earth
+Mount Kilimanjaro | -3.068 | 37.356 | Highest mountain in Africa
+Mount Fuji | 35.361 | 138.727 | Japan
+Uluru | -25.345 | 131.036 | Red rock in the Australian outback
+Grand Canyon | 36.107 | -112.113 | Arizona
+Niagara Falls | 43.083 | -79.074 | Between the USA and Canada
+Victoria Falls | -17.925 | 25.857 | Between Zambia and Zimbabwe
+Iguazu Falls | -25.686 | -54.444 | Between Argentina and Brazil
+Golden Gate Bridge | 37.820 | -122.478 | San Francisco
+Mount Rushmore | 43.879 | -103.459 | Four presidents in South Dakota
+Burj Khalifa | 25.197 | 55.274 | Tallest building in the world
+Forbidden City | 39.916 | 116.397 | Beijing
+Moai | -27.113 | -109.350 | Stone heads of Easter Island
+Galápagos Islands | -0.670 | -90.550 | Darwin's islands
+Leaning Tower of Pisa | 43.723 | 10.397 | Italy
+Sagrada Família | 41.404 | 2.174 | Barcelona
+Acropolis of Athens | 37.972 | 23.726 | Greece
+Neuschwanstein Castle | 47.558 | 10.750 | Fairy-tale castle in Bavaria
+Big Ben | 51.501 | -0.125 | London
+Kremlin | 55.752 | 37.618 | Moscow | en:Moscow Kremlin
+Hagia Sophia | 41.009 | 28.980 | Istanbul
+Alhambra | 37.176 | -3.588 | Granada, Spain
+Mont-Saint-Michel | 48.636 | -1.511 | Island abbey in Normandy
+Matterhorn | 45.976 | 7.658 | Swiss Alps
+Cliffs of Moher | 52.972 | -9.426 | West coast of Ireland
+Giant's Causeway | 55.241 | -6.512 | Northern Ireland
+Petronas Towers | 3.158 | 101.712 | Kuala Lumpur
+Marina Bay Sands | 1.284 | 103.861 | Singapore
+Borobudur | -7.608 | 110.204 | Java, Indonesia
+Ha Long Bay | 20.910 | 107.184 | Vietnam
+Great Barrier Reef | -18.287 | 147.700 | Off Queensland
+Table Mountain | -33.963 | 18.403 | Cape Town
+Serengeti | -2.333 | 34.833 | Tanzania | en:Serengeti National Park
+Dead Sea | 31.559 | 35.474 | Lowest point on land
+Wadi Rum | 29.576 | 35.420 | Desert valley in Jordan
+Abu Simbel | 22.337 | 31.626 | Temples on Lake Nasser | en:Abu Simbel
+Hollywood Sign | 34.134 | -118.322 | Los Angeles
+Times Square | 40.758 | -73.986 | New York
+Yellowstone National Park | 44.428 | -110.588 | Old Faithful geyser
+Death Valley | 36.505 | -117.079 | Hottest place on Earth
+Space Needle | 47.620 | -122.349 | Seattle
+CN Tower | 43.643 | -79.387 | Toronto
+Panama Canal | 9.080 | -79.680 | Between two oceans
+Salar de Uyuni | -20.134 | -67.489 | Largest salt flat in the world
+Perito Moreno Glacier | -50.496 | -73.138 | Patagonia
+Atacama Desert | -24.500 | -69.250 | Driest desert in the world
+Lake Titicaca | -15.920 | -69.335 | Between Peru and Bolivia
+Tikal | 17.222 | -89.623 | Maya city in Guatemala
+Teotihuacan | 19.692 | -98.844 | Pyramids near Mexico City
+Kinkaku-ji | 35.039 | 135.729 | Golden Pavilion in Kyoto
+Terracotta Army | 34.385 | 109.279 | Near Xi'an
+Potala Palace | 29.658 | 91.117 | Lhasa, Tibet
+Golden Temple | 31.620 | 74.877 | Amritsar, India
+Shwedagon Pagoda | 16.798 | 96.150 | Yangon, Myanmar
+Bagan | 21.172 | 94.860 | Thousands of temples in Myanmar
+Sheikh Zayed Grand Mosque | 24.413 | 54.475 | Abu Dhabi
+Cappadocia | 38.643 | 34.828 | Hot-air balloons in Turkey
+Pamukkale | 37.920 | 29.121 | White terraces in Turkey
+Mount Etna | 37.751 | 14.993 | Sicily
+Mount Vesuvius | 40.821 | 14.426 | Above Naples
+Lake Baikal | 53.500 | 108.000 | Deepest lake in the world
+Milford Sound | -44.641 | 167.897 | Fjord in New Zealand
+Bora Bora | -16.500 | -151.741 | French Polynesia
+Kruger National Park | -23.988 | 31.554 | South Africa
+Sossusvlei | -24.733 | 15.367 | Red dunes of Namibia
+Okavango Delta | -19.300 | 22.900 | Botswana

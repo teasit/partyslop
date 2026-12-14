@@ -1,0 +1,66 @@
+# Map Guess: place | latitude | longitude | info (optional) | Wikipedia article for photo mode (optional)
+@title: Europe: Off the Beaten Track
+@description: Smaller cities, islands and natural wonders
+@icon: 🧭
+@map: europe
+@order: 6
+Bath | 51.381 | -2.359 | Roman baths in England | en:Bath, Somerset
+Brighton | 50.823 | -0.137 | Seaside pier south of London
+Dover | 51.128 | 1.313 | White cliffs facing France
+York | 53.960 | -1.087 | Walled city in northern England
+Inverness | 57.478 | -4.225 | Near Loch Ness
+Loch Ness | 57.300 | -4.450 | Home of Nessie
+Isle of Skye | 57.300 | -6.200 | Scottish Highlands island
+Cork | 51.898 | -8.476 | Ireland's second city | en:Cork (city)
+Galway | 53.271 | -9.057 | West coast of Ireland
+Lucerne | 47.050 | 8.309 | Chapel Bridge in Switzerland
+Interlaken | 46.686 | 7.863 | Between two Swiss lakes
+Lake Bled | 46.364 | 14.094 | Island church in Slovenia
+Hallstatt | 47.562 | 13.649 | Postcard village in Austria
+Heidelberg | 49.398 | 8.672 | Castle ruins and old university
+Dresden | 51.050 | 13.738 | Florence on the Elbe
+Rothenburg ob der Tauber | 49.377 | 10.179 | Medieval town in Bavaria
+Bruges | 51.209 | 3.225 | Canals in Belgium
+Ghent | 51.054 | 3.725 | Medieval Flemish city
+Maastricht | 50.851 | 5.691 | Where the euro treaty was signed
+Utrecht | 52.091 | 5.122 | Dutch canal city
+Avignon | 43.949 | 4.806 | Palace of the Popes
+Carcassonne | 43.212 | 2.354 | Fortified medieval city
+Chamonix | 45.924 | 6.869 | Below Mont Blanc
+Mont Blanc | 45.833 | 6.865 | Highest peak in the Alps
+Cannes | 43.552 | 7.017 | Film festival
+Ajaccio | 41.919 | 8.739 | Napoleon's birthplace on Corsica
+Lake Como | 46.016 | 9.257 | Villas in northern Italy
+Verona | 45.438 | 10.992 | City of Romeo and Juliet
+Bologna | 44.495 | 11.343 | Home of the original ragù
+Siena | 43.319 | 11.331 | Horse race on the Piazza del Campo
+Amalfi | 40.634 | 14.603 | Cliffside coast south of Naples
+Cagliari | 39.224 | 9.122 | Capital of Sardinia
+Toledo | 39.863 | -4.027 | Old Spanish capital on a hill | en:Toledo, Spain
+Salamanca | 40.970 | -5.663 | Old university town in Spain
+Santiago de Compostela | 42.878 | -8.545 | End of the Way of St. James
+Mykonos | 37.446 | 25.329 | Windmills in the Cyclades
+Capri | 40.550 | 14.243 | Island in the Bay of Naples
+Faro | 37.019 | -7.930 | Algarve | en:Faro, Portugal
+Saint-Malo | 48.649 | -2.026 | Walled corsair city in Brittany
+Crete | 35.240 | 24.810 | Largest Greek island
+Rhodes | 36.434 | 28.217 | Old town of the knights
+Delphi | 38.482 | 22.501 | Ancient oracle
+Meteora | 39.721 | 21.631 | Monasteries on rock pillars
+Mostar | 43.343 | 17.808 | Old bridge in Bosnia
+Kotor | 42.425 | 18.771 | Bay in Montenegro
+Plitvice Lakes | 44.880 | 15.616 | Waterfalls in Croatia | en:Plitvice Lakes National Park
+Lake Balaton | 46.830 | 17.730 | Hungary's sea
+Brașov | 45.658 | 25.601 | Near Dracula's castle
+Bran Castle | 45.515 | 25.367 | Dracula's castle in Transylvania
+Varna | 43.214 | 27.915 | Bulgarian Black Sea coast | en:Varna, Bulgaria
+Wrocław | 51.108 | 17.039 | City of dwarf statues in Poland
+Lviv | 49.840 | 24.030 | Western Ukraine
+Kaliningrad | 54.710 | 20.511 | Russian exclave on the Baltic
+Visby | 57.635 | 18.295 | Medieval town on Gotland
+Lofoten | 68.200 | 14.000 | Arctic islands of Norway
+Geirangerfjord | 62.104 | 7.094 | Norway's famous fjord
+North Cape | 71.170 | 25.784 | Northern tip of Europe | en:North Cape (Norway)
+Tórshavn | 62.009 | -6.772 | Capital of the Faroe Islands
+Aarhus | 56.163 | 10.204 | Denmark's second city
+Turku | 60.452 | 22.267 | Old capital of Finland

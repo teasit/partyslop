@@ -1,0 +1,105 @@
+# Map Guess: place | latitude | longitude | info (optional) | Wikipedia article for photo mode (optional)
+@title: Europe
+@description: Capitals and big cities of Europe
+@icon: 🏰
+@map: europe
+@order: 2
+London | 51.507 | -0.128 | Capital of the United Kingdom
+Paris | 48.857 | 2.352 | City of Light
+Berlin | 52.520 | 13.405 | Capital of Germany
+Madrid | 40.417 | -3.704 | Capital of Spain
+Rome | 41.903 | 12.496 | The Eternal City | en:Rome
+Lisbon | 38.722 | -9.139 | Capital of Portugal
+Amsterdam | 52.368 | 4.904 | Canals and bicycles
+Brussels | 50.850 | 4.352 | Seat of the EU
+Vienna | 48.208 | 16.373 | Capital of Austria
+Prague | 50.076 | 14.438 | City of a hundred spires
+Warsaw | 52.230 | 21.012 | Capital of Poland
+Budapest | 47.498 | 19.040 | Split by the Danube
+Athens | 37.984 | 23.728 | Below the Acropolis
+Dublin | 53.350 | -6.260 | Capital of Ireland
+Edinburgh | 55.953 | -3.188 | Capital of Scotland
+Cardiff | 51.481 | -3.179 | Capital of Wales
+Belfast | 54.597 | -5.930 | Capital of Northern Ireland
+Copenhagen | 55.676 | 12.568 | Capital of Denmark
+Stockholm | 59.329 | 18.069 | Built on 14 islands
+Oslo | 59.914 | 10.752 | Capital of Norway
+Helsinki | 60.170 | 24.938 | Capital of Finland
+Reykjavík | 64.147 | -21.942 | Northernmost capital of a sovereign state
+Bern | 46.948 | 7.447 | Capital of Switzerland – not Zurich | en:Bern
+Luxembourg | 49.612 | 6.130 | City and country | en:Luxembourg City
+Monaco | 43.738 | 7.425 | Casino and Grand Prix
+Valletta | 35.899 | 14.514 | Capital of Malta
+Andorra la Vella | 42.506 | 1.522 | Highest capital in Europe
+Vaduz | 47.141 | 9.521 | Capital of Liechtenstein
+San Marino | 43.936 | 12.447 | One of the oldest republics in the world | en:City of San Marino
+Moscow | 55.756 | 37.617 | Red Square
+Kyiv | 50.450 | 30.524 | Capital of Ukraine
+Minsk | 53.900 | 27.559 | Capital of Belarus
+Vilnius | 54.687 | 25.280 | Capital of Lithuania
+Riga | 56.950 | 24.105 | Capital of Latvia
+Tallinn | 59.437 | 24.754 | Capital of Estonia
+Bucharest | 44.427 | 26.103 | Capital of Romania
+Sofia | 42.698 | 23.322 | Capital of Bulgaria
+Belgrade | 44.787 | 20.457 | Where the Sava meets the Danube
+Zagreb | 45.815 | 15.982 | Capital of Croatia
+Ljubljana | 46.057 | 14.506 | Capital of Slovenia
+Sarajevo | 43.856 | 18.413 | Capital of Bosnia and Herzegovina
+Bratislava | 48.149 | 17.107 | Capital of Slovakia
+Tirana | 41.328 | 19.819 | Capital of Albania
+Skopje | 41.998 | 21.425 | Capital of North Macedonia
+Podgorica | 42.441 | 19.263 | Capital of Montenegro
+Chișinău | 47.011 | 28.863 | Capital of Moldova
+Nicosia | 35.186 | 33.382 | Divided capital of Cyprus
+Istanbul | 41.008 | 28.978 | On two continents
+Saint Petersburg | 59.939 | 30.316 | Venice of the North
+Barcelona | 41.385 | 2.173 | Sagrada Família
+Seville | 37.389 | -5.984 | Flamenco in Andalusia
+Valencia | 39.470 | -0.376 | Home of paella | en:Valencia
+Granada | 37.177 | -3.599 | Home of the Alhambra | en:Granada
+Bilbao | 43.263 | -2.935 | Guggenheim Museum
+Málaga | 36.721 | -4.421 | Birthplace of Picasso
+Porto | 41.158 | -8.629 | Port wine
+Marseille | 43.296 | 5.370 | France's oldest city
+Lyon | 45.764 | 4.836 | Capital of French cuisine
+Nice | 43.710 | 7.262 | Promenade des Anglais
+Bordeaux | 44.838 | -0.579 | Wine capital
+Toulouse | 43.605 | 1.444 | The Pink City
+Strasbourg | 48.573 | 7.752 | Seat of the European Parliament
+Milan | 45.464 | 9.190 | Fashion and the Duomo
+Venice | 45.441 | 12.316 | Gondolas and canals
+Florence | 43.770 | 11.256 | Cradle of the Renaissance
+Naples | 40.852 | 14.268 | Birthplace of pizza
+Turin | 45.070 | 7.687 | Home of Fiat
+Palermo | 38.116 | 13.361 | Capital of Sicily
+Munich | 48.135 | 11.582 | Oktoberfest
+Hamburg | 53.551 | 9.994 | Germany's gateway to the world
+Cologne | 50.938 | 6.960 | Huge Gothic cathedral
+Frankfurt | 50.110 | 8.682 | Banks and skyscrapers
+Zurich | 47.377 | 8.541 | Switzerland's biggest city
+Geneva | 46.204 | 6.143 | Seat of many UN agencies
+Salzburg | 47.810 | 13.055 | Mozart's birthplace
+Innsbruck | 47.269 | 11.404 | In the Tyrolean Alps
+Manchester | 53.481 | -2.243 | Two big football clubs
+Liverpool | 53.408 | -2.991 | Home of the Beatles
+Glasgow | 55.864 | -4.252 | Scotland's biggest city
+Oxford | 51.752 | -1.258 | Oldest university in the English-speaking world
+Cambridge | 52.205 | 0.122 | University city on the Cam | en:Cambridge
+Antwerp | 51.219 | 4.402 | Diamond city
+Rotterdam | 51.924 | 4.478 | Europe's biggest port
+Gothenburg | 57.709 | 11.975 | Sweden's second city
+Bergen | 60.391 | 5.322 | Gateway to the fjords
+Tromsø | 69.649 | 18.956 | Northern lights above the Arctic Circle
+Kraków | 50.065 | 19.945 | Old royal capital of Poland
+Gdańsk | 54.352 | 18.647 | Port on the Baltic
+Thessaloniki | 40.640 | 22.944 | Greece's second city
+Odesa | 46.482 | 30.723 | Pearl of the Black Sea
+Dubrovnik | 42.650 | 18.094 | Pearl of the Adriatic
+Split | 43.508 | 16.440 | Built into a Roman palace | en:Split, Croatia
+Gibraltar | 36.140 | -5.353 | The Rock
+Rovaniemi | 66.503 | 25.729 | Official home of Santa Claus
+Murmansk | 68.970 | 33.075 | Largest city north of the Arctic Circle
+Santorini | 36.393 | 25.461 | White houses, blue domes
+Ibiza | 38.907 | 1.421 | Party island
+Palma | 39.570 | 2.650 | Capital of Mallorca | en:Palma de Mallorca
+Corfu | 39.624 | 19.922 | Greek island in the Ionian Sea

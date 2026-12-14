@@ -1,0 +1,30 @@
+# Forbidden Words: term | forbidden words (comma separated, 3–6)
+@title: Jobs & Tricky
+@description: Professions, fairy tales and harder terms
+@icon: 🧠
+@order: 4
+Astronaut | space, rocket, moon, NASA, suit
+Chef | cook, kitchen, restaurant, food, hat
+Pilot | plane, fly, cockpit, airport, captain
+Detective | crime, clues, solve, police, Sherlock
+Plumber | pipes, water, leak, toilet, fix
+Hairdresser | hair, cut, scissors, salon, style
+Postman | letters, mail, deliver, post, parcel
+Magician | magic, tricks, rabbit, hat, wand
+Lifeguard | beach, swim, rescue, pool, drown
+Cinderella | slipper, prince, ball, midnight, stepmother
+Little Red Riding Hood | wolf, grandmother, basket, cape, forest
+Snow White | dwarfs, apple, mirror, queen, poison
+Robin Hood | bow, arrow, rich, poor, Sherwood
+Jealousy | envy, partner, green, love, feeling
+Nostalgia | past, memories, old, remember, longing
+Procrastination | later, delay, putting off, lazy, tomorrow
+Déjà vu | before, again, familiar, French, feeling
+Gravity | fall, Newton, apple, pull, earth
+Democracy | vote, election, people, government, freedom
+Echo | sound, repeat, voice, mountain, cave
+Inflation | prices, money, rise, economy, expensive
+Time travel | past, future, machine, years, journey
+Recycling | rubbish, plastic, bins, reuse, environment
+Influencer | social media, followers, Instagram, posts, advertising
+Small talk | weather, chat, conversation, polite, strangers

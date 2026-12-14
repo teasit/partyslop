@@ -43,7 +43,7 @@ How far each language is translated. To add or complete one, see
 | Language       | UI strings | Playable games |
 | -------------- | ---------- | -------------- |
 | Deutsch (`de`) | 100 %      | 17 / 17        |
-| English (`en`) | 99 %       | 14 / 17        |
+| English (`en`) | 99 %       | 16 / 17        |
 
 Playable games count the games of the release image (`:latest`). Missing UI strings fall back to German.
 
@@ -61,8 +61,8 @@ Playable games count the games of the release image (`:latest`). Missing UI stri
 | <img src="public/img/games/bluff.svg" alt="" width="24" height="24">      | Lügenbaron / Baron of Lies                          | 545   | 100  |
 | <img src="public/img/games/price.svg" alt="" width="24" height="24">      | Preisfieber / Price Fever                           | 223   | 100  |
 | <img src="public/img/games/draw.svg" alt="" width="24" height="24">       | Kritzeln / Doodle                                   | 1,021 | 316  |
-| <img src="public/img/games/taboo.svg" alt="" width="24" height="24">      | Wortverbot / Forbidden Words                        | 998   | –    |
-| <img src="public/img/games/geo.svg" alt="" width="24" height="24">        | Kartenraten / Map Guess                             | 599   | –    |
+| <img src="public/img/games/taboo.svg" alt="" width="24" height="24">      | Wortverbot / Forbidden Words                        | 998   | 100  |
+| <img src="public/img/games/geo.svg" alt="" width="24" height="24">        | Kartenraten / Map Guess                             | 599   | 505  |
 | <img src="public/img/games/durak.svg" alt="" width="24" height="24">      | Dummkopf / Durak                                    | ✓     | ✓    |
 | <img src="public/img/games/quip.svg" alt="" width="24" height="24">       | Pointen Duell / Punchline Duel                      | 623   | 100  |
 | <img src="public/img/games/mutter.svg" alt="" width="24" height="24">     | Deine Mutter Battle / Yo Mama Battle                | 124   | 124  |
