@@ -68,6 +68,7 @@ export const ITEMS = [
   'pierce',
   'bubble',
   'mystery',
+  'nuke',
 ] as const;
 export type ItemKind = (typeof ITEMS)[number];
 /** how often each item comes out of a crate (relative) */
@@ -80,7 +81,11 @@ export const ITEM_WEIGHT: Record<ItemKind, number> = {
   pierce: 1.5,
   bubble: 1.5,
   mystery: 2,
+  // rare – and not in the crates unless the lobby turns it on (DEFAULT_ITEMS)
+  nuke: 0.5,
 };
+/** the items in the crates by default: all but the nuke */
+export const DEFAULT_ITEMS: ItemKind[] = ITEMS.filter((k) => k !== 'nuke');
 
 export const CURSES = ['reverse', 'short', 'leaky', 'turbo', 'slow'] as const;
 export type Curse = (typeof CURSES)[number];
@@ -96,6 +101,40 @@ export const walkable = (code: number) => code === FLOOR || code >= ITEM0;
 export const encodeTiles = (t: ArrayLike<number>) =>
   String.fromCharCode(...Array.from(t, (c) => 48 + c));
 export const decodeTiles = (s: string) => Uint8Array.from(s, (ch) => ch.charCodeAt(0) - 48);
+
+// ------------------------------------------------------------------ maps and their features
+
+/**
+ * The maps: the classic arena, and three with something on the floor – conveyor belts
+ * (industry), teleporters (future) and lava pits (volcano). `mix` in the settings plays a
+ * different one every round.
+ */
+export const MAPS = ['classic', 'industry', 'future', 'volcano'] as const;
+export type MapKind = (typeof MAPS)[number];
+export type MapSetting = MapKind | 'mix';
+
+/**
+ * The features are a second layer under the tiles (`feats`, one code per tile, sent like the
+ * tiles): they never change, so an item or a bomb can lie on a belt and a falling wall of sudden
+ * death simply covers them. 0 = nothing.
+ */
+export const NO_FEAT = 0;
+/** a conveyor belt: BELT0 + the direction it runs (DIRS index) */
+export const BELT0 = 1;
+/** a teleporter: PORTAL0 + its pair (the two tiles with the same code are linked) */
+export const PORTAL0 = 5;
+export const MAX_PORTALS = 4;
+/** a lava pit: whoever walks in is out */
+export const LAVA = 9;
+export const beltDir = (f: number) => (f >= BELT0 && f < BELT0 + 4 ? f - BELT0 : -1);
+export const portalPair = (f: number) =>
+  f >= PORTAL0 && f < PORTAL0 + MAX_PORTALS ? f - PORTAL0 : -1;
+/** tiles per second a belt carries players and bombs (added to walking along it) */
+export const BELT_SPEED = 2.5;
+/** an item on a belt moves one tile this often */
+export const BELT_ITEM_MS = 400;
+/** walking against a belt: this much of the normal speed */
+export const BELT_AGAINST = 0.55;
 
 // ------------------------------------------------------------------ layouts
 
@@ -152,6 +191,8 @@ export interface ArenaMap {
   w: number;
   h: number;
   tiles: Uint8Array;
+  /** the map features (belts, teleporters, lava), see NO_FEAT */
+  feats: Uint8Array;
   spawns: [number, number][];
 }
 
@@ -159,13 +200,11 @@ export interface ArenaMap {
 export const isPillarSpot = (x: number, y: number, w: number, h: number) =>
   x === 0 || y === 0 || x === w - 1 || y === h - 1 || (x % 2 === 0 && y % 2 === 0);
 
-/** Builds an arena from a seed: pillars, ~70 % crates, free room around every spawn. */
-export function buildArena(seed: number, layout: Layout, density = 0.7): ArenaMap {
+/** The tiles around the spawns that stay free: the spawn and up to 2 tiles in every direction. */
+function spawnRoom(layout: Layout): Set<number> {
   const { w, h } = LAYOUTS[layout];
-  const tiles = new Uint8Array(w * h);
-  const sp = spawns(layout);
   const keep = new Set<number>();
-  for (const [sx, sy] of sp) {
+  for (const [sx, sy] of spawns(layout)) {
     keep.add(sy * w + sx);
     for (const [dx, dy] of DIRS) {
       for (let k = 1; k <= 2; k++) {
@@ -176,15 +215,146 @@ export function buildArena(seed: number, layout: Layout, density = 0.7): ArenaMa
       }
     }
   }
+  return keep;
+}
+
+/**
+ * Builds an arena from a seed: pillars, ~70 % crates, free room around every spawn – and the
+ * features of the map (no crates on them). The classic map is the same as it always was.
+ */
+export function buildArena(
+  seed: number,
+  layout: Layout,
+  density = 0.7,
+  map: MapKind = 'classic',
+): ArenaMap {
+  const { w, h } = LAYOUTS[layout];
+  const tiles = new Uint8Array(w * h);
+  const sp = spawns(layout);
+  const keep = spawnRoom(layout);
+  const feats = buildFeats(seed, layout, map);
   const r = rng(seed);
   for (let y = 0; y < h; y++) {
     for (let x = 0; x < w; x++) {
       const i = y * w + x;
       if (isPillarSpot(x, y, w, h)) tiles[i] = PILLAR;
-      else if (!keep.has(i) && r() < density) tiles[i] = CRATE;
+      else if (!keep.has(i) && r() < density && !feats[i]) tiles[i] = CRATE;
     }
   }
-  return { layout, w, h, tiles, spawns: sp };
+  return { layout, w, h, tiles, feats, spawns: sp };
+}
+
+/** how many belts / teleporter pairs / lava pits (each one twice, mirrored) a layout gets */
+const FEAT_COUNT: Record<Layout, { belts: number; portals: number; lava: number }> = {
+  small: { belts: 2, portals: 2, lava: 3 },
+  wide: { belts: 4, portals: 3, lava: 7 },
+  square: { belts: 3, portals: 3, lava: 5 },
+};
+
+/**
+ * The features of a map. Everything comes in pairs mirrored through the centre (a belt also turns
+ * round), so no spawn is better off than another; nothing lies on the room around a spawn or
+ * closer than 3 tiles to one. Lava never cuts the arena in two.
+ */
+export function buildFeats(seed: number, layout: Layout, map: MapKind): Uint8Array {
+  const { w, h } = LAYOUTS[layout];
+  const feats = new Uint8Array(w * h);
+  if (map === 'classic') return feats;
+  const r = rng(seed ^ 0x2f6b9a3d);
+  const keep = spawnRoom(layout);
+  const sp = spawns(layout);
+  const n = FEAT_COUNT[layout];
+  const mirror = (i: number) => w * h - 1 - i;
+  /** a tile a feature may go on */
+  const ok = (x: number, y: number, minDist = 3) => {
+    if (x < 1 || y < 1 || x > w - 2 || y > h - 2 || isPillarSpot(x, y, w, h)) return false;
+    const i = y * w + x;
+    if (keep.has(i) || feats[i]) return false;
+    return sp.every(([sx, sy]) => Math.abs(sx - x) + Math.abs(sy - y) >= minDist);
+  };
+  const pick = (lo: number, hi: number) => lo + Math.floor(r() * (hi - lo + 1));
+  if (map === 'industry') {
+    // belts run along the open rows and columns (odd coordinates: no pillars there)
+    for (let made = 0, tries = 0; made < n.belts && tries < 200; tries++) {
+      const horiz = r() < 0.6;
+      const len = horiz ? pick(4, 6) : pick(3, 4);
+      const dir = horiz ? (r() < 0.5 ? 1 : 3) : r() < 0.5 ? 0 : 2;
+      const [dx, dy] = DIRS[dir];
+      const x0 = horiz ? pick(1, w - 1 - len) : pick(0, (w - 3) / 2) * 2 + 1;
+      const y0 = horiz ? pick(0, (h - 3) / 2) * 2 + 1 : pick(1, h - 1 - len);
+      const cells: number[] = [];
+      for (let k = 0; k < len; k++) cells.push((y0 + Math.abs(dy) * k) * w + x0 + Math.abs(dx) * k);
+      const twins = cells.map(mirror);
+      const all = [...cells, ...twins];
+      if (new Set(all).size !== all.length) continue;
+      if (!all.every((i) => ok(i % w, Math.floor(i / w)))) continue;
+      for (const i of cells) feats[i] = BELT0 + dir;
+      for (const i of twins) feats[i] = BELT0 + ((dir + 2) % 4);
+      made++;
+    }
+  } else if (map === 'future') {
+    // teleporters on the crossings, linked to the tile mirrored through the centre (or, every
+    // second pair, across the middle column)
+    const far = Math.min(w, h) / 2;
+    for (let made = 0, tries = 0; made < Math.min(n.portals, MAX_PORTALS) && tries < 200; tries++) {
+      const x = pick(0, (w - 3) / 2) * 2 + 1,
+        y = pick(0, (h - 3) / 2) * 2 + 1;
+      const ox = w - 1 - x,
+        oy = made % 2 ? y : h - 1 - y;
+      if (Math.abs(ox - x) + Math.abs(oy - y) < far) continue;
+      if (!ok(x, y, 4) || !ok(ox, oy, 4)) continue;
+      feats[y * w + x] = PORTAL0 + made;
+      feats[oy * w + ox] = PORTAL0 + made;
+      made++;
+    }
+  } else if (map === 'volcano') {
+    // single pits, sometimes two tiles long; never cutting off a part of the arena
+    for (let made = 0, tries = 0; made < n.lava && tries < 300; tries++) {
+      const x = pick(1, w - 2),
+        y = pick(1, h - 2);
+      const cells = [y * w + x];
+      if (r() < 0.35) {
+        const [dx, dy] = DIRS[Math.floor(r() * 4)];
+        cells.push((y + dy) * w + x + dx);
+      }
+      const all = [...new Set([...cells, ...cells.map(mirror)])];
+      if (!all.every((i) => ok(i % w, Math.floor(i / w), 4))) continue;
+      for (const i of all) feats[i] = LAVA;
+      if (connected(w, h, feats)) made++;
+      else for (const i of all) feats[i] = NO_FEAT;
+    }
+  }
+  return feats;
+}
+
+/** Can every tile that isn't a pillar or lava be reached from every other one? */
+function connected(w: number, h: number, feats: Uint8Array): boolean {
+  const open = (i: number) => {
+    const x = i % w;
+    return !isPillarSpot(x, (i - x) / w, w, h) && feats[i] !== LAVA;
+  };
+  let total = 0,
+    start = -1;
+  for (let i = 0; i < w * h; i++)
+    if (open(i)) {
+      total++;
+      if (start < 0) start = i;
+    }
+  const seen = new Set([start]);
+  const queue = [start];
+  while (queue.length) {
+    const i = queue.pop()!;
+    const x = i % w,
+      y = (i - x) / w;
+    for (const [dx, dy] of DIRS) {
+      const n = (y + dy) * w + x + dx;
+      if (!seen.has(n) && open(n)) {
+        seen.add(n);
+        queue.push(n);
+      }
+    }
+  }
+  return seen.size === total;
 }
 
 /**
@@ -244,6 +414,61 @@ export function cross(
   return out;
 }
 
+/**
+ * The tiles a nuke at (x, y) with `range` sets on fire: the cross of a normal bomb, filled up
+ * with a diamond one smaller – so range 2 is the plain cross, range 3 is
+ *
+ *        x
+ *        x
+ *       xxx
+ *     xxxxxxx
+ *       xxx
+ *        x
+ *        x
+ *
+ * It goes through crates (all of them burn) and behind pillars; only `wall(i)` tiles (pillars)
+ * and the outside stay out. Shapes as in cross(): arms 1/2, everything else 4.
+ */
+export function nukeArea(
+  w: number,
+  h: number,
+  x: number,
+  y: number,
+  range: number,
+  wall: (i: number) => boolean,
+): [number, number][] {
+  const out: [number, number][] = [];
+  for (let dy = -range; dy <= range; dy++) {
+    for (let dx = -range; dx <= range; dx++) {
+      const d = Math.abs(dx) + Math.abs(dy);
+      const arm = (dx === 0 || dy === 0) && d <= range;
+      if (!arm && d > range - 1) continue;
+      const tx = x + dx,
+        ty = y + dy;
+      if (tx < 0 || ty < 0 || tx >= w || ty >= h) continue;
+      const i = ty * w + tx;
+      if (wall(i)) continue;
+      out.push([i, d === 0 || !arm || d <= range - 1 ? 4 : dx ? 1 : 2]);
+    }
+  }
+  return out;
+}
+
+/** The tiles a bomb sets on fire: the cross, or the nuke's area. */
+export function blastArea(
+  w: number,
+  h: number,
+  x: number,
+  y: number,
+  range: number,
+  nuke: boolean,
+  stop: (i: number) => FlameStop,
+): [number, number][] {
+  return nuke
+    ? nukeArea(w, h, x, y, range, (i) => stop(i) === 'stop')
+    : cross(w, h, x, y, range, stop);
+}
+
 // ------------------------------------------------------------------ the wire
 
 /** [x×100, y×100, dir, flags] per player, in the arena's `order` */
@@ -258,8 +483,8 @@ export const F_GIFT = 32;
 /** blinking after the bubble popped */
 export const F_GRACE = 64;
 
-/** [id, x×100, y×100, range, ms left ÷ 100] */
-export type BombRow = [number, number, number, number, number];
+/** [id, x×100, y×100, range, ms left ÷ 100, kind (0 bomb, 1 nuke)] */
+export type BombRow = [number, number, number, number, number, number];
 /** [tile index, shape bits (1 horizontal, 2 vertical, 4 centre)] */
 export type FlameRow = [number, number];
 
@@ -283,6 +508,8 @@ export interface Kit {
   fuse: boolean;
   pierce: boolean;
   bubble: boolean;
+  /** every bomb is a nuke */
+  nuke: boolean;
 }
 
 export const BASIC_KIT: Kit = {
@@ -293,6 +520,7 @@ export const BASIC_KIT: Kit = {
   fuse: false,
   pierce: false,
   bubble: false,
+  nuke: false,
 };
 export const LOADED_KIT: Kit = {
   bombs: 3,
@@ -302,6 +530,7 @@ export const LOADED_KIT: Kit = {
   fuse: false,
   pierce: false,
   bubble: false,
+  nuke: false,
 };
 
 export type Mix = 'ladder' | 'shuffle' | 'fixed';
@@ -318,6 +547,7 @@ export interface BlastSettings {
   items: ItemKind[];
   startKit: 'basic' | 'loaded';
   ghosts: boolean;
+  map: MapSetting;
 }
 
 export const ARENA_NAMES = ['A', 'B'];
@@ -326,10 +556,13 @@ export interface ArenaInfo {
   id: number;
   name: string;
   layout: Layout;
+  map: MapKind;
   w: number;
   h: number;
   /** all tiles as the server has them now (encodeTiles) */
   tiles: string;
+  /** the map features (encodeTiles; they never change) */
+  feats: string;
   /** the players of this arena: the order of the tick rows */
   order: string[];
   /** pid → place, for everybody who is out or decided */
@@ -365,6 +598,7 @@ export type BlastHostView =
       mix: Mix;
       final: boolean;
       ghosts: boolean;
+      map: MapSetting;
     }
   | {
       screen: 'play';
@@ -412,9 +646,11 @@ export type BlastPlayerView =
       rounds: number;
       final: boolean;
       layout: Layout;
+      map: MapKind;
       w: number;
       h: number;
       tiles: string;
+      feats: string;
       order: string[];
       goAt: number;
       endsAt: number;
@@ -446,11 +682,13 @@ export type BlastPlayerView =
 
 export type BlastMsg = PadMsg;
 
-export type OutHow = 'flame' | 'wall' | 'sleep';
+export type OutHow = 'flame' | 'wall' | 'sleep' | 'lava';
 
 export type BlastHostEvent =
   | { e: 'tick'; t: ArenaTick[] }
-  | { e: 'boom'; a: number; x: number; y: number; n: number }
+  | { e: 'boom'; a: number; x: number; y: number; n: number; nuke?: boolean; range?: number }
+  /** a player went through a teleporter */
+  | { e: 'warp'; a: number; pid: string; from: [number, number]; to: [number, number] }
   | { e: 'out'; a: number; pid: string; by: string | null; how: OutHow }
   | { e: 'pickup'; a: number; pid: string; kind: ItemKind; x: number; y: number; curse?: Curse }
   | { e: 'pop'; a: number; pid: string }

@@ -6,7 +6,8 @@ import { AvatarSprite, emoteImg } from '/js/common/pixel.js';
 import { screen, useEmote, useGameEvent, useOnce, type ScreenProps } from '/js/ui/screen.js';
 import { Emoji, Face, HostIntro, IconText, TimerBar } from '/js/ui/components.js';
 import { BlastStage, type Look } from './scene.js';
-import { itemCanvas } from './sprites.js';
+import { itemCanvas, themeOf, PORTAL_COLORS } from './sprites.js';
+import { portalPair } from '/shared/games/blast.js';
 import type {
   ArenaInfo,
   BlastHostEvent,
@@ -76,7 +77,12 @@ function Intro({ data: d, api }: Props<'intro'>) {
       </div>,
     );
   if (d.ghosts) rules.push(t('blast.intro.rule5'));
+  // what's on the floor of the map(s)
+  if (d.map === 'mix') rules.push(t('blast.intro.mix'));
+  else if (d.map !== 'classic') rules.push(t(`blast.intro.${d.map}`));
   const mode = [t('blast.intro.mode', { rounds: d.rounds })];
+  if (d.map === 'mix') mode.push(t('blast.intro.mapMix'));
+  else if (d.map !== 'classic') mode.push(t('blast.intro.map', { name: t(`blast.map.${d.map}`) }));
   if (d.arenas > 1)
     mode.push(t(d.mix === 'ladder' && !d.teams ? 'blast.intro.two' : 'blast.intro.twoFixed'));
   if (d.final) mode.push(t('blast.intro.final'));
@@ -119,7 +125,8 @@ function Play({ data: x, api }: Props<'play'>) {
           w: a.w,
           h: a.h,
           tiles: a.tiles,
-          theme: two ? a.id : 0,
+          feats: a.feats,
+          theme: themeOf(a.map, two ? a.id : 0),
           looks: a.order.map((pid): Look => {
             const p = api.player(pid);
             return {
@@ -225,6 +232,15 @@ function Play({ data: x, api }: Props<'play'>) {
     const s = stages.current[e.a];
     if (!s) return;
     if (e.e === 'boom') {
+      if (e.nuke) {
+        s.nuke(e.x, e.y, e.range ?? 2);
+        label(e.a, e.x, e.y, t('blast.board.nuke'), 'chain');
+        audio.noise({ t: 0, dur: 1.4, vol: 0.32, hp: 30, lp: 500 });
+        audio.noise({ t: 0, dur: 0.3, vol: 0.2, hp: 200, lp: 3000 });
+        audio.knock();
+        boomAt.current = performance.now();
+        return;
+      }
       s.boom(e.x, e.y);
       // a chain is one big bang, not ten
       const now = performance.now();
@@ -233,8 +249,17 @@ function Play({ data: x, api }: Props<'play'>) {
         audio.noise({ t: 0, dur: 0.45, vol: 0.22, hp: 60, lp: 1100 });
         audio.knock();
       }
+    } else if (e.e === 'warp') {
+      const a = cur.current.arenas[e.a];
+      const pair = a ? portalPair(a.feats.charCodeAt(e.to[1] * a.w + e.to[0]) - 48) : 0;
+      const col = parseInt((PORTAL_COLORS[Math.max(0, pair)] ?? '#5ff3ff').slice(1), 16);
+      s.warp(e.from, e.to, col);
+      audio.whoosh();
     } else if (e.e === 'out') {
-      s.poof(e.pid);
+      if (e.how === 'lava') {
+        s.fall(e.pid);
+        audio.noise({ t: 0, dur: 0.6, vol: 0.15, hp: 1500, lp: 6000 });
+      } else s.poof(e.pid);
       const b = s.bombers.find((o) => o.look.pid === e.pid);
       if (b) label(e.a, b.cur[0], b.cur[1], '💀', 'out');
       audio.sad();
@@ -299,9 +324,12 @@ function Play({ data: x, api }: Props<'play'>) {
         <div class="bl-round">
           <IconText
             text={
-              x.final
+              (x.final
                 ? `🏆 ${t('blast.board.final')}`
-                : t('blast.board.round', { n: x.round, total: x.rounds })
+                : t('blast.board.round', { n: x.round, total: x.rounds })) +
+              (x.arenas[0] && x.arenas[0].map !== 'classic'
+                ? ` · ${t(`blast.map.${x.arenas[0].map}`)}`
+                : '')
             }
           />
         </div>

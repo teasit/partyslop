@@ -3,8 +3,11 @@
 import { test, describe, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  blastArea,
   buildArena,
+  buildFeats,
   cross,
+  nukeArea,
   decodeTiles,
   encodeTiles,
   isPillarSpot,
@@ -13,19 +16,27 @@ import {
   spawns,
   spiral,
   BASIC_KIT,
+  BELT0,
   BTN_A,
   BTN_B,
   CRATE,
+  DEFAULT_ITEMS,
+  DIRS,
   FLAME_MS,
   FLOOR,
   FUSE_MS,
+  LAVA,
   LAYOUTS,
+  MAPS,
   PILLAR,
+  PORTAL0,
   SUDDEN_FILL_MS,
   TICK_MS,
   type Kit,
   type Layout,
+  type MapKind,
 } from '../shared/games/blast.ts';
+import blastDef from '../server/games/blast/index.ts';
 import { Arena, type ArenaEvent } from '../server/games/blast/arena.ts';
 import { botPad, type BotState } from '../server/games/blast/bot.ts';
 import { createBotBrain, type BotMsg } from '../server/botbrain.ts';
@@ -147,9 +158,7 @@ test('blast: a flame cross stops at pillars, burns the first crate (or all with 
   tiles[1 * w + 3] = PILLAR;
   const stop = (pierce: boolean) => (i: number) =>
     (tiles[i] === PILLAR ? 'stop' : tiles[i] === CRATE ? (pierce ? 'pass' : 'hit') : 'pass') as
-      | 'stop'
-      | 'hit'
-      | 'pass';
+      'stop' | 'hit' | 'pass';
   const set = (pierce: boolean) => new Set(cross(w, h, 3, 3, 3, stop(pierce)).map(([i]) => i));
   const c = set(false);
   assert.ok(c.has(3 * w + 3) && c.has(3 * w + 4) && c.has(3 * w + 5));
@@ -273,9 +282,11 @@ test('blast: crates burn, leave floor or an item; chains set off each other at o
       y: 3,
       range: 2,
       pierce: false,
+      nuke: false,
       explodeAt: 1e12,
       inside: new Set(),
       slide: -1,
+      belt: -1,
     },
     {
       id: 2,
@@ -284,9 +295,11 @@ test('blast: crates burn, leave floor or an item; chains set off each other at o
       y: 5,
       range: 2,
       pierce: false,
+      nuke: false,
       explodeAt: 1e12,
       inside: new Set(),
       slide: -1,
+      belt: -1,
     },
     {
       id: 3,
@@ -295,9 +308,11 @@ test('blast: crates burn, leave floor or an item; chains set off each other at o
       y: 3,
       range: 3,
       pierce: false,
+      nuke: false,
       explodeAt: 100,
       inside: new Set(),
       slide: -1,
+      belt: -1,
     },
   );
   const { ev } = run(a, 0, 200);
@@ -314,9 +329,11 @@ test('blast: crates burn, leave floor or an item; chains set off each other at o
     y: 3,
     range: 3,
     pierce: false,
+    nuke: false,
     explodeAt: 300,
     inside: new Set(),
     slide: -1,
+    belt: -1,
   });
   run(a, 200, 150);
   assert.equal(a.tiles[3 * w + 1], CRATE, 'still a crate while it burns');
@@ -354,9 +371,11 @@ test('blast: items – pick up, bubble saves once, boots kick bombs, detonator',
     y: 1,
     range: 1,
     pierce: false,
+    nuke: false,
     explodeAt: now + 10,
     inside: new Set(),
     slide: -1,
+    belt: -1,
   });
   ({ now, ev } = run(a, now, 100));
   assert.ok(p.alive && !p.kit.bubble && p.popped);
@@ -371,9 +390,11 @@ test('blast: items – pick up, bubble saves once, boots kick bombs, detonator',
     y: 1,
     range: 1,
     pierce: false,
+    nuke: false,
     explodeAt: now + 5000,
     inside: new Set(),
     slide: -1,
+    belt: -1,
   });
   a.pad('p0', 1, 0, 0);
   ({ now } = run(a, now, 800));
@@ -487,6 +508,330 @@ test('blast: sudden death walls close in and crush whoever stands there', () => 
   assert.ok(b.wallIdx < b.wall.length);
   b.sudden(SUDDEN_FILL_MS + 1, []);
   assert.equal(b.wallIdx, b.wall.length);
+});
+
+// ------------------------------------------------------------------ maps, features, the nuke
+
+/** Can every tile that is neither a pillar nor lava be reached? */
+function allReachable(w: number, h: number, tiles: Uint8Array, feats: Uint8Array): boolean {
+  const open = (i: number) => tiles[i] !== PILLAR && feats[i] !== LAVA;
+  const all = [...tiles.keys()].filter(open);
+  const seen = new Set([all[0]]);
+  const queue = [all[0]];
+  while (queue.length) {
+    const i = queue.pop()!;
+    const x = i % w;
+    for (const [dx, dy] of DIRS) {
+      const n = i + dy * w + dx;
+      if (x + dx < 0 || x + dx >= w || n < 0 || n >= w * h) continue;
+      if (!seen.has(n) && open(n)) {
+        seen.add(n);
+        queue.push(n);
+      }
+    }
+  }
+  return seen.size === all.length;
+}
+
+test('blast: maps – features are fair, off the spawns, never under crates, lava never cuts the arena', () => {
+  for (const layout of Object.keys(LAYOUTS) as Layout[]) {
+    const { w, h } = LAYOUTS[layout];
+    const mirror = (i: number) => w * h - 1 - i;
+    for (let seed = 1; seed <= 25; seed++) {
+      // classic: no features, the same arena as always
+      const c = buildArena(seed, layout, undefined, 'classic');
+      assert.ok(c.feats.every((f) => f === 0));
+      assert.deepEqual(c.tiles, buildArena(seed, layout).tiles);
+      for (const map of MAPS.filter((m) => m !== 'classic')) {
+        const m = buildArena(seed, layout, undefined, map);
+        assert.deepEqual(m.feats, buildFeats(seed, layout, map), 'deterministic');
+        const at = [...m.feats.keys()].filter((i) => m.feats[i]);
+        assert.ok(at.length >= 4, `${map} ${layout} #${seed}: features (${at.length})`);
+        for (const i of at) {
+          const x = i % w,
+            y = Math.floor(i / w);
+          assert.notEqual(m.tiles[i], PILLAR, `${map}: not on a pillar`);
+          assert.notEqual(m.tiles[i], CRATE, `${map}: no crate on a feature`);
+          for (const [sx, sy] of spawns(layout))
+            assert.ok(
+              Math.abs(sx - x) + Math.abs(sy - y) >= 3,
+              `${map}: off the spawn ${sx},${sy}`,
+            );
+          const f = m.feats[i];
+          if (map === 'industry') {
+            // a belt has a twin mirrored through the centre, running the other way
+            assert.ok(f >= BELT0 && f < BELT0 + 4);
+            assert.equal(m.feats[mirror(i)], BELT0 + ((f - BELT0 + 2) % 4));
+          } else if (map === 'volcano') {
+            assert.equal(f, LAVA);
+            assert.equal(m.feats[mirror(i)], LAVA);
+          } else {
+            // every teleporter has exactly one other end
+            assert.ok(f >= PORTAL0 && f < PORTAL0 + 4);
+            assert.equal(at.filter((j) => m.feats[j] === f).length, 2);
+          }
+        }
+        if (map === 'volcano')
+          assert.ok(allReachable(w, h, m.tiles, m.feats), `volcano ${layout} #${seed} connected`);
+      }
+    }
+  }
+});
+
+test('blast: belts carry players, bombs and items; walking along is faster, against slower', () => {
+  const belt = (a: Arena, x0: number, x1: number, y: number, dir: number) => {
+    for (let x = x0; x <= x1; x++) a.feats[y * a.w + x] = BELT0 + dir;
+    a.belts = true;
+  };
+  // standing still: carried to the end of the belt (3 tiles at BELT_SPEED), facing unchanged
+  let a = arena([[3, 1]]);
+  belt(a, 3, 5, 1, 3);
+  let r = run(a, 0, 2000);
+  assert.deepEqual([a.players[0].x, a.players[0].y], [6, 1]);
+  assert.equal(a.players[0].dir, 0, 'a rider keeps facing where they looked');
+  assert.equal(a.players[0].moving, false);
+  // walking along a belt is faster than walking, against it slower
+  const walked = (dir: number | null, stick: number) => {
+    const b = arena([[3, 1]]);
+    if (dir !== null) belt(b, 3, 9, 1, dir);
+    b.pad('p0', stick, 0, 0);
+    run(b, 0, 500);
+    return b.players[0].x - 3;
+  };
+  const plain = walked(null, 1);
+  assert.ok(walked(3, 1) > plain * 1.4, `along: ${walked(3, 1)} vs ${plain}`);
+  assert.ok(walked(1, 1) < plain * 0.7, `against: ${walked(1, 1)} vs ${plain}`);
+  // a bomb rides along and stops before a crate
+  a = arena([[15, 9]]);
+  belt(a, 3, 6, 1, 3);
+  a.tiles[1 * a.w + 9] = CRATE;
+  a.bombs.push({
+    id: 1,
+    owner: 'p0',
+    x: 3,
+    y: 1,
+    range: 1,
+    pierce: false,
+    nuke: false,
+    explodeAt: 1e15,
+    inside: new Set(),
+    slide: -1,
+    belt: -1,
+  });
+  run(a, 0, 1000);
+  assert.ok(a.bombs[0].x > 4 && a.bombs[0].x < 7, `riding: ${a.bombs[0].x}`);
+  run(a, 1000, 1500);
+  assert.deepEqual([a.bombs[0].x, a.bombs[0].y], [7, 1], 'off the end of the belt');
+  // an item (a ghost's gift) moves one tile every BELT_ITEM_MS until the belt ends
+  a = arena([[15, 9]]);
+  belt(a, 3, 5, 1, 3);
+  a.tiles[1 * a.w + 3] = itemCode('bomb');
+  r = run(a, 0, 2000);
+  assert.equal(a.tiles[1 * a.w + 3], FLOOR);
+  assert.equal(a.tiles[1 * a.w + 6], itemCode('bomb'), 'the item ends up after the belt');
+  assert.ok(r.now > 0);
+});
+
+test('blast: teleporters – arrive on one, come out of the other; not straight back', () => {
+  const a = arena([[4, 1]]);
+  const i = 1 * a.w + 5,
+    j = 7 * a.w + 13;
+  a.feats[i] = a.feats[j] = PORTAL0;
+  a.portals.set(i, j).set(j, i);
+  // a nudge to the right: onto the teleporter, out at (13, 7)
+  a.pad('p0', 1, 0, 0);
+  a.pad('p0', 0, 0, 0);
+  let r = run(a, 0, 600);
+  assert.deepEqual([a.players[0].x, a.players[0].y], [13, 7]);
+  const warp = r.ev.find((e) => e.e === 'warp');
+  assert.deepEqual(warp, { e: 'warp', pid: 'p0', from: [5, 1], to: [13, 7] });
+  r = run(a, r.now, 600);
+  assert.deepEqual([a.players[0].x, a.players[0].y], [13, 7], 'stays: no ping-pong');
+  // step off and back on: back to (5, 1)
+  a.pad('p0', 1, 0, 0);
+  a.pad('p0', 0, 0, 0);
+  r = run(a, r.now, 600);
+  assert.deepEqual([a.players[0].x, a.players[0].y], [14, 7]);
+  a.pad('p0', -1, 0, 0);
+  a.pad('p0', 0, 0, 0);
+  r = run(a, r.now, 600);
+  assert.deepEqual([a.players[0].x, a.players[0].y], [5, 1]);
+  // a bomb on the other end: no way through
+  a.players[0].x = 4;
+  a.players[0].warpLock = -1;
+  a.bombs.push({
+    id: 9,
+    owner: 'p0',
+    x: 13,
+    y: 7,
+    range: 1,
+    pierce: false,
+    nuke: false,
+    explodeAt: 1e15,
+    inside: new Set(),
+    slide: -1,
+    belt: -1,
+  });
+  a.pad('p0', 1, 0, 0);
+  a.pad('p0', 0, 0, 0);
+  run(a, r.now, 600);
+  assert.deepEqual([a.players[0].x, a.players[0].y], [5, 1]);
+});
+
+test('blast: lava – walk in and you are out (nobody gets the kill); turn back in time and live', () => {
+  let a = arena([
+    [4, 1],
+    [15, 9],
+  ]);
+  a.feats[1 * a.w + 5] = LAVA;
+  a.pad('p0', 1, 0, 0);
+  let r = run(a, 0, 600);
+  const out = r.ev.find((e) => e.e === 'out');
+  assert.deepEqual(out, { e: 'out', pid: 'p0', by: null, how: 'lava' });
+  assert.deepEqual([a.players[0].x, a.players[0].y], [5, 1], 'in the middle of the pit');
+  assert.equal(a.players[1].kills, 0);
+  // a quick touch and back: still alive
+  a = arena([[4, 1]]);
+  a.feats[1 * a.w + 5] = LAVA;
+  a.pad('p0', 1, 0, 0);
+  r = run(a, 0, TICK_MS * 2);
+  a.pad('p0', -1, 0, 0);
+  run(a, r.now, 300);
+  assert.ok(a.players[0].alive);
+  assert.ok(a.players[0].x <= 4);
+  // ghosts float over lava, and their gift never lands in it
+  a = arena([[5, 1]], { items: ['bomb'] });
+  a.feats[1 * a.w + 5] = LAVA;
+  a.out(a.players[0], null, 'flame', []);
+  a.pad('p0', 0, 0, BTN_A);
+  r = run(a, 0, 100);
+  assert.ok(!r.ev.some((e) => e.e === 'gift'));
+  assert.ok(a.players[0].gift);
+});
+
+test('blast: the nuke – a plain cross at range 2, a round blast through crates and behind pillars', async () => {
+  const none = () => 'pass' as const;
+  const set = (t: [number, number][]) => new Set(t.map(([i]) => i));
+  const w = 31,
+    h = 19;
+  assert.deepEqual(set(nukeArea(w, h, 15, 9, 2, () => false)), set(cross(w, h, 15, 9, 2, none)));
+  // range 3: the cross with a filled diamond – 1 + 1 + 3 + 7 + 3 + 1 + 1 tiles
+  const n3 = nukeArea(w, h, 15, 9, 3, () => false);
+  assert.equal(n3.length, 17);
+  assert.deepEqual(
+    [...set(n3)]
+      .map((i) => [(i % w) - 15, Math.floor(i / w) - 9])
+      .sort((p, q) => p[1] - q[1] || p[0] - q[0]),
+    [
+      [0, -3],
+      [0, -2],
+      [-1, -1],
+      [0, -1],
+      [1, -1],
+      [-3, 0],
+      [-2, 0],
+      [-1, 0],
+      [0, 0],
+      [1, 0],
+      [2, 0],
+      [3, 0],
+      [-1, 1],
+      [0, 1],
+      [1, 1],
+      [0, 2],
+      [0, 3],
+    ],
+  );
+  assert.equal(blastArea(w, h, 15, 9, 3, true, none).length, 17);
+  // in the arena: the nuke at (4, 5) with range 3
+  const a = arena(
+    [
+      [15, 9],
+      [4, 3],
+      [5, 7],
+    ],
+    { kit: { range: 3, nuke: true } },
+  );
+  a.rnd = () => 0.99; // crates leave floor
+  a.tiles[5 * a.w + 5] = CRATE;
+  a.tiles[5 * a.w + 6] = CRATE;
+  a.players[0].x = 4;
+  a.players[0].y = 5;
+  a.pad('p0', 0, 0, BTN_A);
+  let r = run(a, 0, TICK_MS);
+  assert.equal(a.bombs.length, 1);
+  assert.equal(a.bombs[0].nuke, true);
+  assert.equal(a.bombRows(0)[0][5], 1, 'the tick says it is a nuke');
+  // walk away (far enough: up the open column 3 and along row 1)
+  a.players[0].x = 15;
+  a.players[0].y = 9;
+  r = run(a, r.now, FUSE_MS + 100);
+  const boom = r.ev.find((e) => e.e === 'boom');
+  assert.ok(boom && boom.e === 'boom' && boom.nuke && boom.range === 3);
+  // behind the pillar (4, 4): out; (5, 7) is outside the blast: alive
+  assert.deepEqual(
+    r.ev.filter((e) => e.e === 'out'),
+    [{ e: 'out', pid: 'p1', by: 'p0', how: 'flame' }],
+  );
+  assert.ok(a.players[2].alive);
+  // both crates in the row burned (a plain bomb burns only the first)
+  run(a, r.now, FLAME_MS + 100);
+  assert.equal(a.tiles[5 * a.w + 5], FLOOR);
+  assert.equal(a.tiles[5 * a.w + 6], FLOOR);
+  assert.equal(a.players[0].crates, 2);
+  // rare, and only in the crates when the lobby turns it on
+  assert.ok(!DEFAULT_ITEMS.includes('nuke'));
+  const schema = await blastDef.settingsSchema!({ i18n: { t: (k: string) => k } } as never);
+  const items = schema.find((f) => f.key === 'items') as { default: string[] };
+  assert.ok(!items.default.includes('nuke'));
+  const map = schema.find((f) => f.key === 'map') as { default: string };
+  assert.equal(map.default, 'classic');
+});
+
+test('blast: bots play every map – never into lava', () => {
+  for (const map of MAPS as readonly MapKind[]) {
+    for (const seed of [3, 4]) {
+      const pids = ['b0', 'b1', 'b2', 'b3'];
+      const a = new Arena({
+        id: 0,
+        layout: 'small',
+        map,
+        seed,
+        pids,
+        kit: { ...BASIC_KIT },
+        items: [...DEFAULT_ITEMS, 'nuke'],
+        ghosts: true,
+        endsAt: 60_000,
+        suddenAt: 30_000,
+      });
+      const rnd = rng(seed);
+      const held = pids.map(() => 0);
+      const ev: ArenaEvent[] = [];
+      for (let now = TICK_MS, n = 0; now < 61_000 && !a.over; now += TICK_MS, n++) {
+        if (n % 3 === 0) {
+          const state: BotState = {
+            w: a.w,
+            h: a.h,
+            tiles: a.tiles,
+            feats: a.feats,
+            order: a.order,
+            rows: a.rows(now),
+            bombs: a.bombRows(now),
+            flames: a.flameRows(),
+          };
+          pids.forEach((pid, j) => {
+            const pad = botPad({ ...state, nuke: a.players[j].kit.nuke }, j, rnd);
+            held[j] = held[j] ? 0 : pad.b;
+            a.pad(pid, pad.x, pad.y, held[j]);
+          });
+        }
+        ev.push(...a.step(DT, now));
+      }
+      assert.ok(a.over, `${map} #${seed}: the round ends`);
+      const lava = ev.filter((e) => e.e === 'out' && e.how === 'lava');
+      assert.equal(lava.length, 0, `${map} #${seed}: nobody walked into lava`);
+    }
+  }
 });
 
 test('blast: the bot runs from its own bomb', () => {

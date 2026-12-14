@@ -2,11 +2,12 @@
  * The bot of Bombenstimmung (server/botbrain.ts, scripts/bots.ts, demo mode): bad but alive.
  * From what a phone gets (tiles + ticks) it builds a danger map – every tile a flame burns or a
  * bomb will reach – runs to the nearest safe tile when it stands in danger, and only drops a bomb
- * next to a crate or an opponent when it still finds a way out afterwards.
+ * next to a crate or an opponent when it still finds a way out afterwards. It never walks into lava
+ * and knows the area of a nuke.
  */
 import type { BotKit, GameBot } from '../../types.ts';
 import {
-  cross,
+  blastArea,
   decodeTiles,
   walkable,
   BTN_A,
@@ -15,6 +16,7 @@ import {
   F_ALIVE,
   F_GHOST,
   F_GIFT,
+  LAVA,
   PILLAR,
   type BombRow,
   type FlameRow,
@@ -28,6 +30,10 @@ export interface BotState {
   w: number;
   h: number;
   tiles: ArrayLike<number>;
+  /** the map features (lava, belts, teleporters); none when missing */
+  feats?: ArrayLike<number>;
+  /** its own bombs are nukes */
+  nuke?: boolean;
   order: string[];
   rows: PlayerRow[];
   bombs: BombRow[];
@@ -50,6 +56,7 @@ export function botPad(s: BotState, me: number, rnd: () => number = Math.random)
   const row = s.rows[me];
   if (!row) return { x: 0, y: 0, b: 0 };
   const { w, h, tiles } = s;
+  const lava = (i: number) => s.feats?.[i] === LAVA && tiles[i] !== PILLAR;
   const x = row[0] / 100,
     y = row[1] / 100;
   const tx = Math.round(x),
@@ -62,7 +69,7 @@ export function botPad(s: BotState, me: number, rnd: () => number = Math.random)
     return {
       x: Math.round(Math.cos(a) * 100) / 100,
       y: Math.round(Math.sin(a) * 100) / 100,
-      b: row[3] & F_GIFT && tiles[here] === 0 && rnd() < 0.05 ? BTN_A : 0,
+      b: row[3] & F_GIFT && tiles[here] === 0 && !lava(here) && rnd() < 0.05 ? BTN_A : 0,
     };
   }
 
@@ -71,10 +78,11 @@ export function botPad(s: BotState, me: number, rnd: () => number = Math.random)
     tiles[i] === PILLAR ? 'stop' : tiles[i] === CRATE || bombAt.has(i) ? 'hit' : 'pass';
   const danger = new Set<number>(s.flames.map((f) => f[0]));
   for (const b of s.bombs) {
-    for (const [i] of cross(w, h, Math.round(b[1] / 100), Math.round(b[2] / 100), b[3], stopAt))
-      danger.add(i);
+    const bx = Math.round(b[1] / 100),
+      by = Math.round(b[2] / 100);
+    for (const [i] of blastArea(w, h, bx, by, b[3], b[5] === 1, stopAt)) danger.add(i);
   }
-  const passable = (i: number) => walkable(tiles[i]) && (!bombAt.has(i) || i === here);
+  const passable = (i: number) => walkable(tiles[i]) && !lava(i) && (!bombAt.has(i) || i === here);
   // the order the neighbours are tried in: the current direction first, the rest fixed – a tie
   // between two ways must not flip every 100 ms, or the bot dithers on the spot
   const facing = row[2];
@@ -130,7 +138,7 @@ export function botPad(s: BotState, me: number, rnd: () => number = Math.random)
 
   // 2. a crate or an opponent in reach: drop a bomb if there is a way out
   const near = DIRS.some(([dx, dy]) => tiles[(ty + dy) * w + tx + dx] === CRATE);
-  const mine = new Set(cross(w, h, tx, ty, ASSUMED_RANGE, stopAt).map(([i]) => i));
+  const mine = new Set(blastArea(w, h, tx, ty, ASSUMED_RANGE, !!s.nuke, stopAt).map(([i]) => i));
   const foe = s.rows.some(
     (r, j) =>
       j !== me && r[3] & F_ALIVE && mine.has(Math.round(r[1] / 100) * w + Math.round(r[0] / 100)),
@@ -152,7 +160,7 @@ export function botPad(s: BotState, me: number, rnd: () => number = Math.random)
     ),
   );
   const useful = (i: number) => {
-    if (tiles[i] >= 3) return true;
+    if (tiles[i] >= 3 && !lava(i)) return true;
     const cx = i % w,
       cy = (i - cx) / w;
     return DIRS.some(
@@ -203,6 +211,7 @@ export function blastBot(kit: BotKit): GameBot {
           w: d.w,
           h: d.h,
           tiles: decodeTiles(d.tiles),
+          feats: decodeTiles(d.feats),
           order: d.order,
           rows: [],
           bombs: [],
@@ -210,6 +219,7 @@ export function blastBot(kit: BotKit): GameBot {
         };
       }
       me = d.order.indexOf(d.me);
+      state.nuke = d.kit.nuke;
       if (running) return;
       running = true;
       kit.every(

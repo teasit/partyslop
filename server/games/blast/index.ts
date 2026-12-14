@@ -7,10 +7,12 @@ import {
   ARENA_NAMES,
   BASIC_KIT,
   COUNTDOWN_MS,
+  DEFAULT_ITEMS,
   FULL_EVERY,
   ITEMS,
   LAYOUTS,
   LOADED_KIT,
+  MAPS,
   PHONE_EVERY,
   PLACE_PTS,
   SLEEP_MS,
@@ -23,6 +25,8 @@ import {
   type BlastTypes,
   type ItemKind,
   type Layout,
+  type MapKind,
+  type MapSetting,
   type RoundResult,
   type TeamInfo,
 } from '../../../shared/games/blast.ts';
@@ -72,6 +76,10 @@ class Blast extends RoundGame<BlastTypes, BlastSettings> {
   kills = new Map<string, number>();
   teamList: Team[] = [];
   finalists: string[] = [];
+  /** `mix`: the maps still to come, in the order they are played */
+  mapQueue: MapKind[] = [];
+  /** the map of the current round */
+  map: MapKind = 'classic';
 
   constructor(ctx: Blast['ctx'], s: BlastSettings) {
     super(ctx, s);
@@ -131,9 +139,22 @@ class Blast extends RoundGame<BlastTypes, BlastSettings> {
       mix: this.s.mix,
       final: this.finalRound > 0,
       ghosts: this.s.ghosts,
+      map: this.s.map,
     });
     this.ctx.allPlayers(() => ({ screen: 'intro', key: 'intro', ghosts: this.s.ghosts }));
     this.after(INTRO_MS, () => this.startRound());
+  }
+
+  /** The map of the next round: the chosen one, or with `mix` every map once before any again. */
+  nextMap(): MapKind {
+    if (this.s.map !== 'mix') return this.s.map;
+    if (!this.mapQueue.length) {
+      const q = shuffle([...MAPS]);
+      // never the same map twice in a row
+      if (q[0] === this.map && q.length > 1) q.push(q.shift()!);
+      this.mapQueue = q;
+    }
+    return this.mapQueue.shift()!;
   }
 
   layoutFor(arenas: number, players: number): Layout {
@@ -162,6 +183,7 @@ class Blast extends RoundGame<BlastTypes, BlastSettings> {
     this.endsAt = this.goAt + this.s.roundTime * 1000;
     this.suddenAt = this.endsAt - SUDDEN_MS;
     const seed = Math.floor(Math.random() * 2 ** 31);
+    this.map = this.nextMap();
     this.arenas = groups.map((pids, id) => {
       const layout = this.layoutFor(groups.length, pids.length);
       // teams only count in an arena with at least two of them
@@ -169,6 +191,7 @@ class Blast extends RoundGame<BlastTypes, BlastSettings> {
       return new Arena({
         id,
         layout,
+        map: this.map,
         seed: seed + id * 7919,
         pids: shuffle(pids),
         kit: this.s.startKit === 'loaded' ? LOADED_KIT : BASIC_KIT,
@@ -243,9 +266,19 @@ class Blast extends RoundGame<BlastTypes, BlastSettings> {
     for (const ev of events) {
       switch (ev.e) {
         case 'boom':
-          this.ctx.hostEvent({ e: 'boom', a: a.id, x: ev.x, y: ev.y, n: ev.n });
+          this.ctx.hostEvent({
+            e: 'boom',
+            a: a.id,
+            x: ev.x,
+            y: ev.y,
+            n: ev.n,
+            ...(ev.nuke ? { nuke: true, range: ev.range } : {}),
+          });
           for (const p of a.players)
-            if (p.alive && Math.abs(p.x - ev.x) + Math.abs(p.y - ev.y) <= NEAR)
+            if (
+              p.alive &&
+              Math.abs(p.x - ev.x) + Math.abs(p.y - ev.y) <= NEAR + (ev.nuke ? ev.range : 0)
+            )
               this.ctx.playerEvent(p.pid, { e: 'near' });
           break;
         case 'out':
@@ -288,6 +321,9 @@ class Blast extends RoundGame<BlastTypes, BlastSettings> {
               facts: { name: this.pname(ev.pid), bomben: ev.n },
               stale: () => this.phase !== 'play',
             });
+          break;
+        case 'warp':
+          this.ctx.hostEvent({ e: 'warp', a: a.id, pid: ev.pid, from: ev.from, to: ev.to });
           break;
         case 'sudden':
           this.ctx.hostEvent({ e: 'sudden', a: a.id });
@@ -424,9 +460,11 @@ class Blast extends RoundGame<BlastTypes, BlastSettings> {
       id: a.id,
       name: ARENA_NAMES[a.id] ?? String(a.id + 1),
       layout: a.layout,
+      map: a.map,
       w,
       h,
       tiles: a.encoded(),
+      feats: a.encodedFeats(),
       order: a.order,
       places: a.livePlaces(),
       over: a.over,
@@ -478,9 +516,11 @@ class Blast extends RoundGame<BlastTypes, BlastSettings> {
         rounds: this.s.rounds,
         final,
         layout: a.layout,
+        map: a.map,
         w,
         h,
         tiles: a.encoded(),
+        feats: a.encodedFeats(),
         order: a.order,
         goAt: this.goAt,
         endsAt: this.endsAt,
@@ -571,9 +611,10 @@ const blast: GameDef<BlastSettings, BlastTypes> = {
     arenas: 'auto',
     mix: 'ladder',
     final: false,
-    items: ['bomb', 'range', 'speed', 'boots', 'fuse', 'pierce', 'bubble', 'mystery'],
+    items: ['bomb', 'range', 'speed', 'boots', 'fuse', 'pierce', 'bubble', 'mystery', 'nuke'],
     startKit: 'loaded',
     ghosts: true,
+    map: 'mix',
   },
   moderator: {
     talk: 0.3,
@@ -610,6 +651,7 @@ const blast: GameDef<BlastSettings, BlastTypes> = {
       pierce: '🗡️',
       bubble: '🫧',
       mystery: '❓',
+      nuke: '☢️',
     };
     return [
       { key: 'rounds', type: 'number', min: 1, max: 10, step: 1, default: 5 },
@@ -638,7 +680,7 @@ const blast: GameDef<BlastSettings, BlastTypes> = {
       {
         key: 'items',
         type: 'multi',
-        default: [...ITEMS],
+        default: [...DEFAULT_ITEMS],
         options: ITEMS.map((k) => ({
           value: k,
           label: t(`blast.item.${k}`),
@@ -656,6 +698,16 @@ const blast: GameDef<BlastSettings, BlastTypes> = {
         })),
       },
       { key: 'ghosts', type: 'bool', default: true },
+      {
+        key: 'map',
+        type: 'select',
+        default: 'classic',
+        options: ([...MAPS, 'mix'] as const).map((v) => ({
+          value: v,
+          label: t(`blast.map.${v}`),
+          desc: t(`blast.map.${v}Desc`),
+        })),
+      },
       { key: 'how', type: 'info', icon: '📱', text: t('blast.settings.how') },
     ];
   },
@@ -664,6 +716,9 @@ const blast: GameDef<BlastSettings, BlastTypes> = {
     const s: BlastSettings = {
       ...settings,
       items: (settings.items || []).filter((k) => (ITEMS as readonly string[]).includes(k)),
+      map: ([...MAPS, 'mix'] as string[]).includes(settings.map)
+        ? (settings.map as MapSetting)
+        : 'classic',
     };
     return new Blast(ctx, s);
   },
