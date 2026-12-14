@@ -11,8 +11,10 @@ import { Shake } from '/js/common/shake.js';
 const AVATAR_SCALE = 0.25;
 import { Application, Container, Graphics, Sprite, Texture, TextureSource } from '/vendor/pixi.mjs';
 import {
+  beltDir,
   decodeTiles,
   itemOf,
+  portalPair,
   CRATE,
   F_ALIVE,
   F_BUBBLE,
@@ -21,6 +23,7 @@ import {
   F_GRACE,
   F_MOVING,
   ITEMS,
+  LAVA,
   PILLAR,
   TICK_MS,
   type ArenaTick,
@@ -28,15 +31,26 @@ import {
   type PlayerRow,
 } from '/shared/games/blast.js';
 import {
+  beltCanvas,
   bombCanvas,
   crateCanvas,
   flameCanvas,
   floorCanvas,
   itemCanvas,
+  lavaCanvas,
+  mushroomCanvas,
   pillarCanvas,
+  portalCanvas,
   T,
-  THEMES,
+  type Theme,
 } from './sprites.js';
+
+/** how long falling into lava takes (s) */
+const FALL_S = 0.7;
+/** how long the mushroom cloud of a nuke stays (s) */
+const CLOUD_S = 1.2;
+/** the rotation of a belt sprite (drawn running right) per direction: down, left, up, right */
+const BELT_ROT = [Math.PI / 2, Math.PI, -Math.PI / 2, 0];
 
 /** how far the arena moves at full shake (pixels) */
 const SHAKE_PX = 6;
@@ -63,6 +77,21 @@ interface Bomber {
   cur: [number, number];
   flags: number;
   dir: number;
+  /** clock time it fell into lava (-1: didn't) */
+  fellAt: number;
+}
+
+interface Feat {
+  sprite: Sprite;
+  kind: 'belt' | 'portal' | 'lava';
+  /** the pair of a teleporter */
+  pair: number;
+}
+
+interface Cloud {
+  sprite: Sprite;
+  born: number;
+  size: number;
 }
 
 interface Particle {
@@ -85,9 +114,17 @@ export class BlastStage {
   w: number;
   h: number;
   tiles: Uint8Array;
-  theme: number;
+  feats: Uint8Array;
+  theme: Theme;
   world = new Container();
   floorL = new Container();
+  featL = new Container();
+  cloudL = new Container();
+  /** the white flash of a nuke */
+  flash = new Graphics();
+  flashT = 0;
+  featSprites: Feat[] = [];
+  clouds: Cloud[] = [];
   tileL = new Container();
   bombL = new Container();
   flameL = new Container();
@@ -103,7 +140,12 @@ export class BlastStage {
     crate: Texture;
     items: Map<ItemKind, Texture>;
     bomb: Texture[];
+    nuke: Texture[];
     flame: Record<'c' | 'h' | 'v', Texture[]>;
+    belt: Texture[];
+    portal: Texture[][];
+    lava: Texture[];
+    mushroom: Texture;
   };
   tickAt = 0;
   /** screen shake (the kit's trauma shake): bombs add a little, chain reactions a lot */
@@ -121,13 +163,15 @@ export class BlastStage {
       w,
       h,
       tiles,
+      feats,
       theme,
       looks,
-    }: { w: number; h: number; tiles: string; theme: number; looks: Look[] },
+    }: { w: number; h: number; tiles: string; feats?: string; theme: Theme; looks: Look[] },
   ) {
     this.w = w;
     this.h = h;
     this.tiles = decodeTiles(tiles);
+    this.feats = feats ? decodeTiles(feats) : new Uint8Array(w * h);
     this.theme = theme;
     TextureSource.defaultOptions.scaleMode = 'nearest';
     this.ready = this.app
@@ -153,29 +197,37 @@ export class BlastStage {
   }
 
   build(looks: Look[]) {
-    const th = THEMES[this.theme] ?? THEMES[0];
+    const th = this.theme;
     const floors = [0, 1].map((v) => Texture.from(floorCanvas(th, v)));
+    const bombs = (nuke: boolean) =>
+      [
+        bombCanvas(false, false, nuke),
+        bombCanvas(true, false, nuke),
+        bombCanvas(false, true, nuke),
+        bombCanvas(true, true, nuke),
+      ].map((c) => Texture.from(c));
     this.tex = {
       pillar: Texture.from(pillarCanvas(th)),
-      crate: Texture.from(crateCanvas()),
+      crate: Texture.from(crateCanvas(th)),
       items: new Map(ITEMS.map((k) => [k, Texture.from(itemCanvas(k))])),
-      bomb: [
-        bombCanvas(false, false),
-        bombCanvas(true, false),
-        bombCanvas(false, true),
-        bombCanvas(true, true),
-      ].map((c) => Texture.from(c)),
+      bomb: bombs(false),
+      nuke: bombs(true),
       flame: {
         c: [0, 1].map((f) => Texture.from(flameCanvas('c', f))),
         h: [0, 1].map((f) => Texture.from(flameCanvas('h', f))),
         v: [0, 1].map((f) => Texture.from(flameCanvas('v', f))),
       },
+      belt: [0, 1, 2, 3].map((f) => Texture.from(beltCanvas(f))),
+      portal: [0, 1, 2, 3].map((pair) => [0, 1].map((f) => Texture.from(portalCanvas(pair, f)))),
+      lava: [0, 1, 2].map((f) => Texture.from(lavaCanvas(f))),
+      mushroom: Texture.from(mushroomCanvas()),
     };
     for (let y = 0; y < this.h; y++) {
       for (let x = 0; x < this.w; x++) {
         const f = new Sprite(floors[(x + y) % 2]);
         f.position.set(x * T, y * T);
         this.floorL.addChild(f);
+        this.addFeat(x, y);
         const s = new Sprite(Texture.EMPTY);
         s.position.set(x * T, y * T);
         this.tileSprites.push(s);
@@ -189,11 +241,28 @@ export class BlastStage {
       this.tex.crate,
       ...this.tex.items.values(),
       ...this.tex.bomb,
+      ...this.tex.nuke,
       ...this.tex.flame.c,
       ...this.tex.flame.h,
       ...this.tex.flame.v,
+      ...this.tex.belt,
+      ...this.tex.portal.flat(),
+      ...this.tex.lava,
+      this.tex.mushroom,
     );
-    this.world.addChild(this.floorL, this.tileL, this.flameL, this.bombL, this.playerL, this.fx);
+    this.flash.rect(0, 0, this.w * T, this.h * T).fill({ color: 0xffffff });
+    this.flash.alpha = 0;
+    this.world.addChild(
+      this.floorL,
+      this.featL,
+      this.tileL,
+      this.flameL,
+      this.bombL,
+      this.playerL,
+      this.fx,
+      this.cloudL,
+      this.flash,
+    );
     this.app.stage.addChild(this.world);
     this.bombers = looks.map((look) => this.makeBomber(look));
   }
@@ -228,7 +297,27 @@ export class BlastStage {
       cur: [-10, -10],
       flags: F_ALIVE,
       dir: 0,
+      fellAt: -1,
     };
+  }
+
+  /** The map feature on tile (x, y), if any: a belt, a teleporter or a lava pit (animated in frame). */
+  addFeat(x: number, y: number) {
+    const code = this.feats[y * this.w + x];
+    const belt = beltDir(code),
+      pair = portalPair(code);
+    let feat: Feat | null = null;
+    if (belt >= 0) {
+      feat = { sprite: new Sprite(this.tex.belt[0]), kind: 'belt', pair: 0 };
+      feat.sprite.rotation = BELT_ROT[belt];
+    } else if (pair >= 0)
+      feat = { sprite: new Sprite(this.tex.portal[pair][0]), kind: 'portal', pair };
+    else if (code === LAVA) feat = { sprite: new Sprite(this.tex.lava[0]), kind: 'lava', pair: 0 };
+    if (!feat) return;
+    feat.sprite.anchor.set(0.5);
+    feat.sprite.position.set(x * T + T / 2, y * T + T / 2);
+    this.featL.addChild(feat.sprite);
+    this.featSprites.push(feat);
   }
 
   drawTile(i: number) {
@@ -271,14 +360,15 @@ export class BlastStage {
       const b = this.bombers[j];
       if (!b) return;
       const pos: [number, number] = [row[0] / 100, row[1] / 100];
-      // first tick (or a jump): no interpolation
-      b.prev = b.cur[0] < -5 ? pos : b.cur;
+      // first tick, or a jump (a teleporter): no interpolation
+      const jump = Math.abs(pos[0] - b.cur[0]) + Math.abs(pos[1] - b.cur[1]) > 1.5;
+      b.prev = b.cur[0] < -5 || jump ? pos : b.cur;
       b.cur = pos;
       b.flags = row[3];
       b.dir = row[2];
     });
     const seen = new Set<number>();
-    for (const [id, x, y, , left] of t.b) {
+    for (const [id, x, y, , left, kind] of t.b) {
       seen.add(id);
       let s = this.bombSprites.get(id);
       if (!s) {
@@ -297,6 +387,7 @@ export class BlastStage {
       }
       s.position.set((x / 100) * T + T / 2, (y / 100) * T + T / 2);
       (s as Sprite & { left?: number }).left = left;
+      (s as Sprite & { nuke?: boolean }).nuke = kind === 1;
     }
     for (const [id, s] of this.bombSprites) {
       if (seen.has(id)) continue;
@@ -348,6 +439,37 @@ export class BlastStage {
     this.burst(x, y, 14, [0xffd23f, 0xff8a3d, 0xff5a1c, 0xffffff], 90);
   }
 
+  /** A nuke: a white flash, a big shake, fire everywhere and a mushroom cloud for a moment. */
+  nuke(x: number, y: number, range: number) {
+    if (!this.tileSprites.length) {
+      // not drawn yet (the textures come with build): as soon as it is
+      this.ready.then(() => !this.destroyed && this.nuke(x, y, range));
+      return;
+    }
+    this.shake.add(1.6);
+    this.flashT = 0.25;
+    this.burst(x, y, 40, [0xfff2a0, 0xffb02c, 0xff5a1c, 0xffffff, 0xc8b8a8], 160 + range * 20, 3);
+    const sprite = new Sprite(this.tex.mushroom);
+    sprite.anchor.set(0.5, 1);
+    sprite.position.set(x * T + T / 2, y * T + T);
+    this.cloudL.addChild(sprite);
+    this.clouds.push({ sprite, born: this.clock, size: 0.8 + Math.max(0, range - 2) * 0.25 });
+  }
+
+  /** Through a teleporter: sparkles where the player went in and where they came out. */
+  warp(from: [number, number], to: [number, number], color = 0x5ff3ff) {
+    this.burst(from[0], from[1], 12, [color, 0xffffff], 50, 2);
+    this.burst(to[0], to[1], 16, [color, 0xffffff], 70, 2);
+  }
+
+  /** Fell into lava: the bomber sinks and glows (frame), sparks fly. */
+  fall(pid: string) {
+    const b = this.bombers.find((x) => x.look.pid === pid);
+    if (!b) return;
+    b.fellAt = this.clock;
+    this.burst(b.cur[0], b.cur[1], 16, [0xff8a2c, 0xffc24a, 0xb8260c], 55, 2);
+  }
+
   debris(x: number, y: number) {
     this.burst(x, y, 8, [0xb0702e, 0x6a3a16, 0xd08c42], 60, 2);
   }
@@ -387,8 +509,11 @@ export class BlastStage {
       const x = b.prev[0] + (b.cur[0] - b.prev[0]) * k;
       const y = b.prev[1] + (b.cur[1] - b.prev[1]) * k;
       const alive = !!(b.flags & F_ALIVE);
-      const ghost = !!(b.flags & F_GHOST);
-      const visible = b.cur[0] > -5 && (alive || ghost);
+      // falling into lava: shown sinking until it's over, then (maybe) the ghost
+      const fall = b.fellAt >= 0 ? (this.clock - b.fellAt) / FALL_S : 1;
+      const falling = !alive && fall < 1;
+      const ghost = !!(b.flags & F_GHOST) && !falling;
+      const visible = b.cur[0] > -5 && (alive || ghost || falling);
       b.sprite.visible = visible && !(b.flags & F_GRACE && blink);
       b.ring.visible = visible && alive;
       b.bubble.visible = visible && alive && !!(b.flags & F_BUBBLE);
@@ -413,6 +538,14 @@ export class BlastStage {
       }
       b.sprite.alpha = ghost ? 0.45 : 1;
       b.sprite.tint = b.flags & F_CURSE && blink ? 0xff80ff : 0xffffff;
+      b.sprite.scale.set(AVATAR_SCALE);
+      if (falling) {
+        // sink into the pit: smaller, lower, glowing orange
+        b.sprite.scale.set(AVATAR_SCALE * (1 - fall * 0.85));
+        b.sprite.position.set(sx, sy - 1 - 6 * (1 - fall) + fall * 4);
+        b.sprite.tint = 0xff8040;
+        b.sprite.alpha = 1 - fall * 0.6;
+      }
       b.ring.position.set(sx, y * T + T / 2 + 6);
       b.bubble.position.set(sx, sy);
       b.sprite.zIndex = sy + (ghost ? 1000 : 0);
@@ -443,6 +576,34 @@ export class BlastStage {
       s.scale.set(pulse);
       s.texture = this.tex.bomb[(hot ? 2 : 0) + (blink ? 1 : 0)];
     }
+    for (const s of this.bombSprites.values())
+      if ((s as Sprite & { nuke?: boolean }).nuke) {
+        const left = (s as Sprite & { left?: number }).left ?? 25;
+        s.texture = this.tex.nuke[(left <= 6 ? 2 : 0) + (blink ? 1 : 0)];
+      }
+    // the map features: belts run, teleporters glow, lava bubbles
+    const beltF = Math.floor(this.clock * 10) % 4;
+    const glow = Math.floor(this.clock * 3) % 2;
+    const lavaF = Math.floor(this.clock * 4) % 3;
+    for (const ft of this.featSprites) {
+      if (ft.kind === 'belt') ft.sprite.texture = this.tex.belt[beltF];
+      else if (ft.kind === 'portal') ft.sprite.texture = this.tex.portal[ft.pair][glow];
+      else ft.sprite.texture = this.tex.lava[lavaF];
+    }
+    // the mushroom clouds rise, grow and fade
+    this.clouds = this.clouds.filter((c) => {
+      const age = (this.clock - c.born) / CLOUD_S;
+      if (age >= 1) {
+        c.sprite.destroy();
+        return false;
+      }
+      const grow = Math.min(1, age * 4);
+      c.sprite.scale.set(c.size * (0.35 + 0.65 * grow), c.size * (0.2 + 0.8 * grow));
+      c.sprite.alpha = age < 0.6 ? 1 : 1 - (age - 0.6) / 0.4;
+      return true;
+    });
+    this.flashT = Math.max(0, this.flashT - dt);
+    this.flash.alpha = this.flashT * 2.4;
     const f = Math.floor(this.clock * 16) % 2;
     for (const s of this.flameSprites.values()) {
       const shape = (s as Sprite & { shape?: number }).shape ?? 4;

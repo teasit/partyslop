@@ -11,7 +11,8 @@
     "items": "Power-ups in the crates",
     "startKit": "Start with",
     "ghosts": "Ghosts (players who are out can still drop one gift)",
-    "how": "Hold your phone sideways: the joystick on the left walks, 💣 on the right drops a bomb, the second button sets off your oldest bomb (with the detonator). Watch the TV!"
+    "how": "Hold your phone sideways: the joystick on the left walks, 💣 on the right drops a bomb, the second button sets off your oldest bomb (with the detonator). Watch the TV!",
+    "map": "Map"
   },
   "arenas": {
     "auto": "Automatic",
@@ -29,6 +30,18 @@
     "fixed": "Fixed",
     "fixedDesc": "Everybody stays in their arena."
   },
+  "map": {
+    "classic": "Classic",
+    "classicDesc": "Stone pillars and crates – nothing else.",
+    "industry": "Factory",
+    "industryDesc": "Conveyor belts carry players, bombs and items.",
+    "future": "Space station",
+    "futureDesc": "Teleporters beam you to the other side of the arena.",
+    "volcano": "Volcano",
+    "volcanoDesc": "Lava pits: step in and you are out.",
+    "mix": "A new map every round",
+    "mixDesc": "Every round another one of the four maps."
+  },
   "kit": {
     "basic": "1 bomb, range 2",
     "loaded": "3 bombs, range 3, speed and boots"
@@ -41,7 +54,8 @@
     "fuse": "Detonator",
     "pierce": "Drill flame",
     "bubble": "Bubble",
-    "mystery": "Mystery"
+    "mystery": "Mystery",
+    "nuke": "Nuke"
   },
   "itemDesc": {
     "bomb": "One more bomb at a time.",
@@ -51,7 +65,8 @@
     "fuse": "The second button sets off your oldest bomb right away.",
     "pierce": "Your flames burn through whole rows of crates.",
     "bubble": "Survives one hit.",
-    "mystery": "Something random for 10 seconds – good or bad."
+    "mystery": "Something random for 10 seconds – good or bad.",
+    "nuke": "Rare. Your bombs explode in a big round blast through crates and behind pillars – the bigger your range, the bigger the blast."
   },
   "curse": {
     "reverse": "Reversed controls!",
@@ -69,7 +84,13 @@
     "two": "2 arenas, up and down",
     "final": "a final with double points",
     "mode": "{rounds} rounds",
-    "twoFixed": "2 arenas"
+    "twoFixed": "2 arenas",
+    "map": "Map: {name}",
+    "mapMix": "a new map every round",
+    "industry": "Conveyor belts carry you, your bombs and items along.",
+    "future": "Teleporters beam you to their other end.",
+    "volcano": "Lava pits: don't step in!",
+    "mix": "Every round another map: conveyor belts carry you, teleporters beam you away, lava pits are deadly."
   },
   "board": {
     "round": "Round {n}/{total}",
@@ -83,7 +104,8 @@
     "waiting": "Waiting for arena {name} …",
     "go": "GO!",
     "watching": "Watching",
-    "chain": "{n}× chain!"
+    "chain": "{n}× chain!",
+    "nuke": "NUKE!"
   },
   "break": {
     "title": "After round {n}",
@@ -124,7 +146,8 @@
     "down": "⬇ You move down to arena B.",
     "finalist": "🏆 You're in the grand final!",
     "notFinalist": "Not in the final – watch and cheer!",
-    "end": "That's it – watch the TV!"
+    "end": "That's it – watch the TV!",
+    "outLava": "Fell into the lava!"
   },
   "stats": {
     "played": "Blast Party played",
@@ -167,6 +190,7 @@
     "fuse": "Detonator (2nd button)",
     "pierce": "Flames through crates",
     "bubble": "Survives one hit",
-    "mystery": "Random: good or bad"
+    "mystery": "Random: good or bad",
+    "nuke": "Round blast through everything"
   }
 }

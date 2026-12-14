@@ -16,10 +16,10 @@ game pads. `pausable: false`, `beta: true`, `teams: { min: 2, max: 4, minPerTeam
 | [`server/games/blast/arena.ts`](../../../server/games/blast/arena.ts)       | `Arena`: the simulation of **one** arena – plain state + `step(dt, now) → ArenaEvent[]`, no timers, no I/O                                                                                                                         |
 | [`server/games/blast/index.ts`](../../../server/games/blast/index.ts)       | `Blast`: one or two arenas, the tick loop, rounds, the split (ladder / shuffle / fixed, teams), grand final, scoring, views, achievements                                                                                          |
 | [`server/games/blast/bot.ts`](../../../server/games/blast/bot.ts)           | `botPad()`: the bot – danger map + breadth-first search (used by [`botbrain.ts`](../../../server/botbrain.ts))                                                                                                                     |
-| [`client/games/blast/sprites.ts`](../../../client/games/blast/sprites.ts)   | the pixel art (16 px tiles) drawn into canvases: two themes, crates, item icons, bombs, flames, bombers with the player's face                                                                                                     |
+| [`client/games/blast/sprites.ts`](../../../client/games/blast/sprites.ts)   | the pixel art (16 px tiles) drawn into canvases: the themes of the maps, crates, belts, teleporters, lava, item icons, bombs, flames, the mushroom cloud                                                                           |
 | [`client/games/blast/scene.ts`](../../../client/games/blast/scene.ts)       | `BlastStage`: one arena on the TV (PixiJS), players interpolated one tick behind, particles, shake                                                                                                                                 |
 | [`client/games/blast/host.ts`](../../../client/games/blast/host.ts)         | TV: intro, the round (one or two stages + rosters, countdown, clock, banners), the break                                                                                                                                           |
-| [`client/games/blast/player.ts`](../../../client/games/blast/player.ts)     | phone: the pad (`<pp-joystick>`, bomb + detonator buttons), kit HUD, ping, ⚙ pad settings, emote strip, vibration, ghost pad                                                                                                      |
+| [`client/games/blast/player.ts`](../../../client/games/blast/player.ts)     | phone: the pad (`<pp-joystick>`, bomb + detonator buttons), kit HUD, ping, ⚙ pad settings, emote strip, vibration, ghost pad                                                                                                       |
 | [`client/games/blast/fixtures.ts`](../../../client/games/blast/fixtures.ts) | TV preview: intro, small / wide / two arenas, waiting for arena B, the break                                                                                                                                                       |
 
 ## Arenas
@@ -39,6 +39,45 @@ The server sends the **tiles themselves**, not the seed: views carry them as a s
 character per tile, `48 + code`), ticks carry the changed tiles `d: [index, code][]`, and every
 `FULL_EVERY` (60) ticks the whole string, so a reconnected TV catches up.
 
+## Maps and their features
+
+`map` (setting): `classic` (default) / `industry` / `future` / `volcano` / `mix` (`Blast.nextMap`:
+every map once in a shuffled order, never the same twice in a row; both arenas of a round play
+the same map). `buildArena(seed, layout, density, map)` keeps the classic map exactly as before –
+the features come from their own seeded `rng` (`buildFeats`) and only crates step aside for them.
+
+The features are a **second static layer** (`feats`, one code per tile, sent once with the views
+like the tiles): an item or a bomb can lie on a belt, and a wall of sudden death simply covers a
+feature (a pillar is never walkable). Codes: `BELT0 + dir` (1–4), `PORTAL0 + pair` (5–8, the two
+tiles with the same code are linked), `LAVA` (9). Placement: everything mirrored through the
+centre (a belt's twin runs the other way; every second teleporter pair mirrors across the middle
+column instead), never on a spawn's room or within 3 tiles (4 for teleporters and lava) of a
+spawn; belts run along the open odd rows/columns, teleporters sit on crossings; a lava pit is
+kept only if every open tile is still reachable (`connected`).
+
+- **Belts** (`walk`): a player at rest on a belt with nothing on the stick rides to the next tile
+  at `BELT_SPEED` (2.5 tiles/s) without walking legs or turning round; the belt of the tile being
+  _left_ decides – walking along adds `BELT_SPEED`, against it `× BELT_AGAINST` (0.55). Bombs at
+  rest on a belt ride tile by tile (`beltBombs`, `Bomb.belt`) until something blocks them (like a
+  kicked bomb); a riding bomb can't be kicked. Items hop one tile every `BELT_ITEM_MS` onto free
+  floor (`beltItems`), lava swallows them.
+- **Teleporters** (`warp`): arriving in the middle of one puts the player on the other end (not
+  when a bomb or something solid is there), event `warp`. `warpLock` keeps them from bouncing back
+  until they stepped off. Only players teleport. The TV skips the interpolation on a jump.
+- **Lava** (`walk`): more than half into a pit → `out(p, null, 'lava')` in its middle – nobody gets
+  the kill. Flames pass over lava; ghosts float over it, their gift never lands in it. The TV
+  shows the bomber sinking for 0.7 s (`BlastStage.fall`) before the ghost appears.
+
+## The nuke
+
+Item `nuke` (weight 0.5, **not in `DEFAULT_ITEMS`**, so off unless the lobby ticks it): `kit.nuke`
+turns every own bomb into a nuke (`Bomb.nuke`, the 6th field of `BombRow` = 1). Its flames are
+`nukeArea()` – the cross of `range` united with the diamond of `range − 1` (so range 2 is the
+plain cross), tiles by distance, not along rays: it reaches behind pillars and burns every crate;
+only pillars and the outside stay out. `blastArea()` picks cross or area for the arena and the
+bot. Host event `boom` carries `nuke` and `range`: the TV flashes white, shakes hard and shows a
+pixel mushroom cloud for 1.2 s (`BlastStage.nuke`). Phones within `3 + range` tiles buzz.
+
 ## The simulation (`Arena.step`)
 
 1. **Moving – tile by tile** (`walk`). At rest a player stands in the middle of a tile. The stick
@@ -55,7 +94,7 @@ character per tile, `48 + code`), ticks carry the changed tiles `d: [index, code
    rounded tile, up to `kit.bombs` at a time, fuse 2.5 s. Players standing on it when it is laid
    (`inside`) may walk off; nobody walks onto it. Boots: walking against a bomb kicks it. It slides
    (8 tiles/s) until a wall, crate, bomb or player. Detonator: button B sets off the oldest own
-   bomb.
+   bomb. Belts move bombs, players and items (see above).
 3. **Explosions** – due bombs, and bombs in a burning flame, go off in one queue: `cross()` stops at
    pillars and burns the first crate (all of them with the drill), an item or another bomb (which
    joins the queue: a chain, counted per starting bomb). Flames burn 0.5 s. A burning crate stays
@@ -97,12 +136,12 @@ TV     ◀── { e: 'tick', t: ArenaTick[] }   every tick (all arenas)
 phones ◀── { e: 'tick', …ArenaTick }       every 2nd tick, only their arena (for the bots)
 ```
 
-`ArenaTick` = `{ a, p: [x×100, y×100, dir, flags][], b: [id, x×100, y×100, range, ms left÷100][],
+`ArenaTick` = `{ a, p: [x×100, y×100, dir, flags][], b: [id, x×100, y×100, range, ms left÷100, nuke][],
 f: [tile, shape][], d, full? }` – flags: alive, moving, bubble, ghost, curse, gift left, grace. TV
 and phones keep separate buffers of changed tiles (`diffHost` / `diffPhone`) because they get
 ticks at different rates. Discrete changes (out, pickups, the end of an arena) go out as views.
-Host events (`boom`, `out`, `pickup`, `pop`, `gift`, `chain`, `sudden`, `over`) drive sounds and
-effects.
+Host events (`boom`, `out`, `pickup`, `pop`, `gift`, `chain`, `warp`, `sudden`, `over`) drive
+sounds and effects.
 
 There is no prediction: everybody watches the TV, which draws the players one tick behind,
 interpolated between the last two ticks.
@@ -110,8 +149,12 @@ interpolated between the last two ticks.
 ## TV
 
 One PixiJS `Application` per arena (16 px tiles, scaled up pixelated). The rosters, clock, banners
-and labels are DOM around and over the canvases. Arena A is warm sandstone with a gold frame, arena B
-cool slate with a silver frame. A bomber is a little body in the profile colour with the profile
+and labels are DOM around and over the canvases. On the classic map arena A is warm sandstone with a
+gold frame, arena B cool slate with a silver frame; the other maps have a theme of their own
+(`themeOf`: factory steel with hazard stripes and green containers, space station navy with glowing
+lines, volcano basalt with embers) and the frame tells the arenas apart. The features lie on their
+own layer between floor and tiles and are animated: belts run, teleporters glow in the colour of
+their pair, lava bubbles. The top bar names the map. A bomber is a little body in the profile colour with the profile
 face as its head (`faceEl`, painted again once it has loaded); ghosts are transparent and bob.
 Every bomber is one sprite sheet (`paintBomber`: front/back × standing, two walking steps, dropping)
 cut into frame textures: walking (`F_MOVING`) swings legs and arms 8 steps a second, a new bomb on
@@ -140,7 +183,8 @@ tiles, pickups, kills and being out. As a ghost the bomb button becomes 🎁 (on
 
 ## Bots
 
-`botPad()` builds a danger map (burning tiles + every bomb's cross), runs to the nearest safe tile
+`botPad()` builds a danger map (burning tiles + every bomb's cross, or a nuke's area), never walks into
+lava (the view gives it `feats`), runs to the nearest safe tile
 when it stands in danger, drops a bomb next to a crate or an opponent only if it still finds a way
 out within 6 steps (planning with range 3), and otherwise walks to items, crates or opponents.
 `botbrain.ts` keeps the arena from the view and the ticks and sends a pad 10 times a second.
@@ -155,7 +199,10 @@ break). Low weights: it shouldn't talk over the explosions.
 [`test/blast.test.ts`](../../../test/blast.test.ts) – map determinism and spawns, the spiral, the
 flame cross, tile-by-tile movement (a flick moves one tile, turning back, holding), bombs (walk off, never back on, the cross), crates and
 chains, items (bubble, boots, detonator), ghosts and places, teams and time up, sudden death, the
-bot surviving its own bombs; over the network: one arena with views, ticks, a bomb, ping/pong and the
+maps (features fair, off the spawns, no crates on them, lava never cutting the arena), belts
+(players, bombs, items; faster along, slower against), teleporters, lava, the nuke (its shape,
+through crates and behind pillars, off by default), bots playing every map without walking into
+lava, the bot surviving its own bombs; over the network: one arena with views, ticks, a bomb, ping/pong and the
 emote cooldown, and 10 bots
 playing a round in two arenas with the ladder moving them.
 

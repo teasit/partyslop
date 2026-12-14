@@ -33,6 +33,19 @@ one standing.
 - **Sudden death**: in the last 60 seconds walls close in from the edges in a spiral and crush
   whoever stands there. Whoever is still in it when the time runs out shares the win.
 
+## Maps
+
+| Map (_Karte_)          |                                                                                                                                                                     |
+| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Klassisch (default)    | stone pillars and crates, nothing else                                                                                                                              |
+| Fabrik (factory)       | **conveyor belts**: standing on one carries you along, walking with it is faster, against it slower. Bombs ride along too, and so do items (a ghost's gift as well) |
+| Raumstation (space)    | **teleporters** in pairs (same colour): step onto one and you come out of the other. Step off before it takes you back                                              |
+| Vulkan (volcano)       | **lava pits**: walk more than half into one and you fall in – out, and nobody gets the kill. Ghosts float over them                                                 |
+| Jede Runde eine andere | every map once (in a random order) before any comes again, never the same one twice in a row                                                                        |
+
+The features are mirrored through the middle of the arena, so no start corner is better than
+another, and they never lie next to a start. Lava never cuts off a part of the arena.
+
 ## One arena or two
 
 | Players | Arenas                                                                  |
@@ -85,19 +98,38 @@ unlocks an arm skin: a bomb with a burning fuse in your hand.
 | Bohrflamme        | your flames burn through whole rows of crates                                                                             |
 | Blase             | survives one hit                                                                                                          |
 | Wundertüte        | 10 seconds of something random: reversed controls, tiny flames, bombs that drop by themselves, super speed or slow motion |
+| Atombombe         | rare, **off by default**: your bombs explode in a round blast (see below) through crates and behind pillars               |
+
+**The nuke** fills the cross of a normal bomb with a diamond one tile smaller. With the starting
+range 2 that is just the normal cross (only with a mushroom cloud); every _Größere Explosion_
+makes it bigger. Range 3:
+
+```
+   x
+   x
+  xxx
+xxxxxxx
+  xxx
+   x
+   x
+```
+
+Pillars and the walls of sudden death stay standing and keep you safe; every crate in the blast
+burns.
 
 ## Settings
 
-| Setting              | Default          | Range                                     |
-| -------------------- | ---------------- | ----------------------------------------- |
-| Runden               | 5                | 1–10                                      |
-| Rundenzeit           | 150 s            | 90–300 s (sudden death in the last 60)    |
-| Arenen               | Automatisch      | Automatisch / Eine Arena / Zwei Arenen    |
-| Zwischen den Runden  | Auf- und Abstieg | Auf- und Abstieg / Mischen / Fest         |
-| Großes Finale        | on               |                                           |
-| Extras in den Kisten | all              | any of the eight above                    |
-| Start mit            | 1 bomb, range 2  | or 3 bombs, range 3, speed and kick boots |
-| Geister              | on               |                                           |
+| Setting              | Default          | Range                                                              |
+| -------------------- | ---------------- | ------------------------------------------------------------------ |
+| Runden               | 5                | 1–10                                                               |
+| Rundenzeit           | 150 s            | 90–300 s (sudden death in the last 60)                             |
+| Arenen               | Automatisch      | Automatisch / Eine Arena / Zwei Arenen                             |
+| Zwischen den Runden  | Auf- und Abstieg | Auf- und Abstieg / Mischen / Fest                                  |
+| Großes Finale        | on               |                                                                    |
+| Extras in den Kisten | all but the nuke | any of the nine above                                              |
+| Start mit            | 1 bomb, range 2  | or 3 bombs, range 3, speed and kick boots                          |
+| Geister              | on               |                                                                    |
+| Karte                | Klassisch        | Klassisch / Fabrik / Raumstation / Vulkan / Jede Runde eine andere |
 
 ---
 

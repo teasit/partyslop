@@ -74,7 +74,7 @@ function KitChips({ kit }: { kit: Kit }) {
           {`×${kit.speed}`}
         </span>
       )}
-      {(['boots', 'fuse', 'pierce', 'bubble'] as const).map(
+      {(['boots', 'fuse', 'pierce', 'bubble', 'nuke'] as const).map(
         (k) =>
           kit[k] && (
             <span class="chip bl-kit">
@@ -174,7 +174,9 @@ function Play({ data: x, api }: Props<'play'>) {
             ? t('blast.player.outWall')
             : e.how === 'sleep'
               ? t('blast.player.outSleep')
-              : t('blast.player.outSelf'),
+              : e.how === 'lava'
+                ? t('blast.player.outLava')
+                : t('blast.player.outSelf'),
         'bad',
       );
     } else if (e.e === 'kill') {

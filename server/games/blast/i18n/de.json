@@ -11,7 +11,8 @@
     "items": "Extras in den Kisten",
     "startKit": "Start mit",
     "ghosts": "Geister (wer raus ist, darf noch ein Geschenk fallen lassen)",
-    "how": "Handy quer halten: links der Joystick zum Laufen, rechts 💣 legt eine Bombe, der zweite Knopf zündet deine älteste Bombe (mit dem Zünder). Schau auf den Fernseher!"
+    "how": "Handy quer halten: links der Joystick zum Laufen, rechts 💣 legt eine Bombe, der zweite Knopf zündet deine älteste Bombe (mit dem Zünder). Schau auf den Fernseher!",
+    "map": "Karte"
   },
   "arenas": {
     "auto": "Automatisch",
@@ -29,6 +30,18 @@
     "fixed": "Fest",
     "fixedDesc": "Alle bleiben in ihrer Arena."
   },
+  "map": {
+    "classic": "Klassisch",
+    "classicDesc": "Steinsäulen und Kisten – sonst nichts.",
+    "industry": "Fabrik",
+    "industryDesc": "Förderbänder tragen Spieler, Bomben und Items mit.",
+    "future": "Raumstation",
+    "futureDesc": "Teleporter beamen dich ans andere Ende der Arena.",
+    "volcano": "Vulkan",
+    "volcanoDesc": "Lavagruben: Wer hineinläuft, ist raus.",
+    "mix": "Jede Runde eine andere",
+    "mixDesc": "Jede Runde eine andere der vier Karten."
+  },
   "kit": {
     "basic": "1 Bombe, Reichweite 2",
     "loaded": "3 Bomben, Reichweite 3, Tempo und Stiefel"
@@ -41,7 +54,8 @@
     "fuse": "Zünder",
     "pierce": "Bohrflamme",
     "bubble": "Blase",
-    "mystery": "Wundertüte"
+    "mystery": "Wundertüte",
+    "nuke": "Atombombe"
   },
   "itemDesc": {
     "bomb": "Eine Bombe mehr gleichzeitig.",
@@ -51,7 +65,8 @@
     "fuse": "Der zweite Knopf zündet deine älteste Bombe sofort.",
     "pierce": "Deine Flammen brennen durch ganze Kistenreihen.",
     "bubble": "Übersteht einen Treffer.",
-    "mystery": "10 Sekunden lang etwas Zufälliges – gut oder schlecht."
+    "mystery": "10 Sekunden lang etwas Zufälliges – gut oder schlecht.",
+    "nuke": "Selten. Deine Bomben explodieren rund – durch Kisten und hinter Säulen. Je größer deine Reichweite, desto größer der Knall."
   },
   "curse": {
     "reverse": "Steuerung verdreht!",
@@ -69,7 +84,13 @@
     "two": "2 Arenen, Auf- und Abstieg",
     "final": "Finale mit doppelten Punkten",
     "mode": "{rounds} Runden",
-    "twoFixed": "2 Arenen"
+    "twoFixed": "2 Arenen",
+    "map": "Karte: {name}",
+    "mapMix": "jede Runde eine andere Karte",
+    "industry": "Förderbänder tragen dich, deine Bomben und Items mit.",
+    "future": "Teleporter beamen dich an ihr anderes Ende.",
+    "volcano": "Lavagruben: Nicht hineinlaufen!",
+    "mix": "Jede Runde eine andere Karte: Förderbänder tragen dich, Teleporter beamen dich weg, Lavagruben sind tödlich."
   },
   "board": {
     "round": "Runde {n}/{total}",
@@ -83,7 +104,8 @@
     "waiting": "Warten auf Arena {name} …",
     "go": "LOS!",
     "watching": "Schauen zu",
-    "chain": "{n}× Kette!"
+    "chain": "{n}× Kette!",
+    "nuke": "ATOMBOMBE!"
   },
   "break": {
     "title": "Nach Runde {n}",
@@ -124,7 +146,8 @@
     "down": "⬇ Du steigst ab in Arena B.",
     "finalist": "🏆 Du bist im großen Finale!",
     "notFinalist": "Nicht im Finale – schau zu und feuer an!",
-    "end": "Das war's – schau auf den Fernseher!"
+    "end": "Das war's – schau auf den Fernseher!",
+    "outLava": "In die Lava gefallen!"
   },
   "stats": {
     "played": "Bombenstimmung gespielt",
@@ -167,6 +190,7 @@
     "fuse": "Zünder (2. Knopf)",
     "pierce": "Flammen durch Kisten",
     "bubble": "Übersteht einen Treffer",
-    "mystery": "Zufall: gut oder schlecht"
+    "mystery": "Zufall: gut oder schlecht",
+    "nuke": "Runde Explosion durch alles"
   }
 }

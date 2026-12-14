@@ -23,14 +23,21 @@ import {
   type BlastTypes,
   type Kit,
   type Layout,
+  type MapKind,
   type PlayerRow,
 } from '/shared/games/blast.js';
 
 type Play = Extract<BlastHostView, { screen: 'play' }>;
 
 /** An arena from a fixed seed with a few crates already blown away and items lying around. */
-function arena(id: number, layout: Layout, order: string[], over = false): ArenaInfo {
-  const m = buildArena(11 + id, layout);
+function arena(
+  id: number,
+  layout: Layout,
+  order: string[],
+  over = false,
+  map: MapKind = 'classic',
+): ArenaInfo {
+  const m = buildArena(11 + id, layout, undefined, map);
   const { w, h } = LAYOUTS[layout];
   let n = 0;
   for (let i = 0; i < m.tiles.length; i++) {
@@ -46,9 +53,11 @@ function arena(id: number, layout: Layout, order: string[], over = false): Arena
     id,
     name: ARENA_NAMES[id],
     layout,
+    map,
     w,
     h,
     tiles: encodeTiles(m.tiles),
+    feats: encodeTiles(m.feats),
     order,
     places,
     over,
@@ -97,8 +106,8 @@ function tick(a: ArenaInfo): ArenaTick {
     a: a.id,
     p,
     b: [
-      [1, (x0 + 1) * 100, y0 * 100, 2, 18],
-      [2, (cx + 2) * 100, cy * 100, 3, 4],
+      [1, (x0 + 1) * 100, y0 * 100, 2, 18, 0],
+      [2, (cx + 2) * 100, cy * 100, 3, 4, 0],
     ],
     f: [
       [cy * a.w + cx, 4],
@@ -136,6 +145,7 @@ export const fixtures: Fixtures<BlastTypes> = {
       mix: 'ladder',
       final: true,
       ghosts: true,
+      map: 'mix',
     }),
   },
   small: {
@@ -183,6 +193,46 @@ export const fixtures: Fixtures<BlastTypes> = {
     events: (ctx) => {
       const [a, b] = halves(ctx);
       return ticks(play(ctx, [arena(0, 'square', a), arena(1, 'square', b)]));
+    },
+  },
+  industry: {
+    title: 'Factory map: conveyor belts',
+    players: 4,
+    min: 2,
+    max: 4,
+    view: (ctx) => play(ctx, [arena(0, 'small', pids(ctx), false, 'industry')]),
+    events: (ctx) => ticks(play(ctx, [arena(0, 'small', pids(ctx), false, 'industry')])),
+  },
+  future: {
+    title: 'Space station map: teleporters',
+    players: 6,
+    min: 5,
+    max: 8,
+    view: (ctx) => play(ctx, [arena(0, 'wide', pids(ctx), false, 'future')]),
+    events: (ctx) => {
+      const v = play(ctx, [arena(0, 'wide', pids(ctx), false, 'future')]);
+      return [...ticks(v), { e: 'warp', a: 0, pid: ctx.players[0].id, from: [5, 5], to: [25, 13] }];
+    },
+  },
+  volcano: {
+    title: 'Volcano map: lava pits, a nuke goes off',
+    players: 16,
+    min: 9,
+    max: 16,
+    view: (ctx) => {
+      const [a, b] = halves(ctx);
+      return play(ctx, [
+        arena(0, 'square', a, false, 'volcano'),
+        arena(1, 'square', b, false, 'volcano'),
+      ]);
+    },
+    events: (ctx) => {
+      const [a, b] = halves(ctx);
+      const v = play(ctx, [
+        arena(0, 'square', a, false, 'volcano'),
+        arena(1, 'square', b, false, 'volcano'),
+      ]);
+      return [...ticks(v), { e: 'boom', a: 1, x: 9, y: 9, n: 1, nuke: true, range: 4 }];
     },
   },
   waiting: {
@@ -245,6 +295,7 @@ const KIT: Kit = {
   fuse: true,
   pierce: false,
   bubble: true,
+  nuke: true,
 };
 
 /** My pad (I am player 0) in arena A of two. */
@@ -261,9 +312,11 @@ function pad(ctx: PreviewCtx, v: Partial<Pad> = {}): Pad {
     rounds: 5,
     final: false,
     layout: a.layout,
+    map: a.map,
     w: a.w,
     h: a.h,
     tiles: a.tiles,
+    feats: a.feats,
     order: a.order,
     goAt: ctx.now - 5000,
     endsAt: ctx.now + 95_000,
@@ -301,9 +354,9 @@ export const phone: PhoneFixtures<BlastTypes> = {
     events: (ctx) => [{ e: 'out', by: ctx.players[1].id, how: 'flame' }],
   },
   out: {
-    title: 'Out (no ghosts), the arena goes on',
+    title: 'Out (no ghosts, fell into lava), the arena goes on',
     view: (ctx) => pad(ctx, { alive: false, place: 3 }),
-    events: () => [{ e: 'out', by: null, how: 'sleep' }],
+    events: () => [{ e: 'out', by: null, how: 'lava' }],
   },
   won: {
     title: 'Arena won',

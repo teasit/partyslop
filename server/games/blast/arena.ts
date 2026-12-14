@@ -4,8 +4,9 @@
  * (index.ts) runs one or two of these and turns their events into views and messages.
  */
 import {
+  beltDir,
+  blastArea,
   buildArena,
-  cross,
   dirOf,
   encodeTiles,
   itemCode,
@@ -14,6 +15,9 @@ import {
   spiral,
   walkable,
   BASE_SPEED,
+  BELT_AGAINST,
+  BELT_ITEM_MS,
+  BELT_SPEED,
   BTN_A,
   BTN_B,
   CRATE,
@@ -36,10 +40,13 @@ import {
   GRACE_MS,
   ITEM_WEIGHT,
   KICK_SPEED,
+  LAVA,
   MAX_BOMBS,
   MAX_RANGE,
+  MAX_PORTALS,
   MAX_SPEED_LEVEL,
   PILLAR,
+  PORTAL0,
   SPEED_STEP,
   SUDDEN_FILL_MS,
   type ArenaTick,
@@ -50,6 +57,7 @@ import {
   type ItemKind,
   type Kit,
   type Layout,
+  type MapKind,
   type OutHow,
   type PlayerRow,
 } from '../../../shared/games/blast.ts';
@@ -87,6 +95,8 @@ export interface Bomber {
   mdir: number;
   wantA: boolean;
   wantB: boolean;
+  /** just came out of this teleporter: it doesn't send them back before they stepped off */
+  warpLock: number;
 }
 
 export interface Bomb {
@@ -96,11 +106,14 @@ export interface Bomb {
   y: number;
   range: number;
   pierce: boolean;
+  nuke: boolean;
   explodeAt: number;
   /** players standing on it when it was laid: they may walk off */
   inside: Set<string>;
   /** kicked: the direction (DIRS index), or -1 */
   slide: number;
+  /** carried by a belt to the next tile: the direction, or -1 */
+  belt: number;
 }
 
 interface Flame {
@@ -110,7 +123,8 @@ interface Flame {
 }
 
 export type ArenaEvent =
-  | { e: 'boom'; x: number; y: number; owner: string; n: number }
+  | { e: 'boom'; x: number; y: number; owner: string; n: number; nuke: boolean; range: number }
+  | { e: 'warp'; pid: string; from: [number, number]; to: [number, number] }
   | { e: 'out'; pid: string; by: string | null; how: OutHow }
   | { e: 'pickup'; pid: string; kind: ItemKind; x: number; y: number; curse?: Curse }
   | { e: 'pop'; pid: string }
@@ -123,6 +137,8 @@ export type ArenaEvent =
 export interface ArenaOptions {
   id: number;
   layout: Layout;
+  /** the map (default classic) */
+  map?: MapKind;
   seed: number;
   pids: string[];
   teamOf?: (pid: string) => number | null;
@@ -142,9 +158,18 @@ const OVERLAP = 0.85;
 export class Arena {
   id: number;
   layout: Layout;
+  map: MapKind;
   w: number;
   h: number;
   tiles: Uint8Array;
+  /** the map features under the tiles (belts, teleporters, lava): they never change */
+  feats: Uint8Array;
+  /** teleporter tile → the other end */
+  portals = new Map<number, number>();
+  /** when the items on the belts move on next */
+  beltItemsAt = 0;
+  /** there are belts on this map */
+  belts: boolean;
   players: Bomber[] = [];
   byPid = new Map<string, Bomber>();
   bombs: Bomb[] = [];
@@ -172,10 +197,23 @@ export class Arena {
   constructor(o: ArenaOptions) {
     this.id = o.id;
     this.layout = o.layout;
-    const map = buildArena(o.seed, o.layout);
+    this.map = o.map ?? 'classic';
+    const map = buildArena(o.seed, o.layout, undefined, this.map);
     this.w = map.w;
     this.h = map.h;
     this.tiles = map.tiles;
+    this.feats = map.feats;
+    this.belts = map.feats.some((f) => beltDir(f) >= 0);
+    const ends = new Map<number, number>();
+    map.feats.forEach((f, i) => {
+      if (f < PORTAL0 || f >= PORTAL0 + MAX_PORTALS) return;
+      const other = ends.get(f);
+      if (other === undefined) ends.set(f, i);
+      else {
+        this.portals.set(i, other);
+        this.portals.set(other, i);
+      }
+    });
     this.items = o.items;
     this.ghosts = o.ghosts;
     this.endsAt = o.endsAt;
@@ -213,6 +251,7 @@ export class Arena {
         mdir: -1,
         wantA: false,
         wantB: false,
+        warpLock: -1,
       };
       this.players.push(p);
       this.byPid.set(pid, p);
@@ -262,6 +301,16 @@ export class Arena {
     this.diffPhone.push([i, code]);
   }
 
+  /** the direction of the belt on tile (x, y), or -1 */
+  beltAt(x: number, y: number): number {
+    if (x < 0 || y < 0 || x >= this.w || y >= this.h) return -1;
+    return beltDir(this.feats[y * this.w + x]);
+  }
+
+  lava(x: number, y: number): boolean {
+    return this.feats[this.idx(x, y)] === LAVA && this.tiles[this.idx(x, y)] !== PILLAR;
+  }
+
   bombAt(tx: number, ty: number): Bomb | undefined {
     return this.bombs.find((b) => Math.round(b.x) === tx && Math.round(b.y) === ty);
   }
@@ -289,6 +338,7 @@ export class Arena {
       }
       if (p.alive) {
         this.walk(p, dt, ev);
+        if (!p.alive) continue;
         if (p.wantA || p.curse === 'leaky') this.layBomb(p, now);
         if (p.wantB && p.kit.fuse) this.detonate(p, now);
       } else if (p.ghost) {
@@ -299,6 +349,8 @@ export class Arena {
       p.wantB = false;
     }
     this.slideBombs(dt);
+    this.beltBombs(dt);
+    this.beltItems(now);
     for (const b of this.bombs) {
       for (const pid of b.inside) {
         const p = this.byPid.get(pid)!;
@@ -330,6 +382,10 @@ export class Arena {
    * the stick goes on tile after tile without a stop. Against the move, the player turns back while
    * still more on the tile they came from. A diagonal stick takes the stronger axis, or the other
    * one when that is blocked.
+   *
+   * Map features: a belt carries a player who stands still on it to the next tile (and adds its
+   * speed to walking along it, slows walking against it); arriving on a teleporter puts the player
+   * on its other end; walking more than half into lava is the end.
    */
   walk(p: Bomber, dt: number, ev: ArenaEvent[]) {
     let [sx, sy] = Math.hypot(p.sx, p.sy) >= DEADZONE ? [p.sx, p.sy] : [p.nx, p.ny];
@@ -338,10 +394,13 @@ export class Arena {
       sx = -sx;
       sy = -sy;
     }
+    if (p.warpLock >= 0 && p.warpLock !== this.idx(Math.round(p.x), Math.round(p.y)))
+      p.warpLock = -1;
     const want = this.wish(sx, sy);
-    let s = this.speedOf(p) * dt;
+    const speed = this.speedOf(p);
+    let time = dt;
     p.moving = false;
-    for (let guard = 0; guard < 4 && s > 1e-9; guard++) {
+    for (let guard = 0; guard < 6 && time > 1e-9; guard++) {
       const cx = Math.round(p.x),
         cy = Math.round(p.y);
       const atRest = near(p.x, cx, 1e-6) && near(p.y, cy, 1e-6);
@@ -349,7 +408,12 @@ export class Arena {
         p.x = cx;
         p.y = cy;
         p.mdir = -1;
-        const d = want.find(([dx, dy]) => this.free(cx + dx, cy + dy, p));
+        let d = want.find(([dx, dy]) => this.free(cx + dx, cy + dy, p));
+        if (!d) {
+          // standing on a belt: it takes the player along
+          const belt = this.beltAt(cx, cy);
+          if (belt >= 0 && this.free(cx + DIRS[belt][0], cy + DIRS[belt][1], p)) d = DIRS[belt];
+        }
         if (!d) {
           if (want.length) {
             p.dir = dirOf(...want[0]);
@@ -379,23 +443,63 @@ export class Arena {
         p.mdir = dirOf(-dx, -dy);
         continue;
       }
-      p.dir = p.mdir;
+      // the belt of the tile being left: riding it (stick let go), walking along or against it
+      const belt = this.beltAt(horiz ? from : tx, horiz ? ty : from);
+      const riding = !want.length && belt === p.mdir;
+      const v = riding
+        ? BELT_SPEED
+        : want.length && belt === p.mdir
+          ? speed + BELT_SPEED
+          : want.length && belt >= 0 && (belt + 2) % 4 === p.mdir
+            ? speed * BELT_AGAINST
+            : speed;
+      // a rider keeps facing where they looked and doesn't move their legs
+      if (!riding) p.dir = p.mdir;
       const left = Math.abs(to - a);
-      const m = Math.min(s, left);
+      const m = Math.min(time * v, left);
       if (horiz) p.x = a + d * m;
       else p.y = a + d * m;
-      s -= m;
-      p.moving = true;
+      time -= m / v;
+      p.moving = p.moving || !riding;
+      // more than half into a lava pit: gone
+      const rx = Math.round(p.x),
+        ry = Math.round(p.y);
+      if (this.lava(rx, ry)) {
+        p.x = rx;
+        p.y = ry;
+        p.mdir = -1;
+        this.out(p, null, 'lava', ev);
+        return;
+      }
       if (m >= left) {
-        // arrived in the middle: snap; go on only while the stick says so
+        // arrived in the middle: snap; a teleporter sends the player on; go on only while the
+        // stick (or a belt) says so
         if (horiz) p.x = to;
         else p.y = to;
+        this.warp(p, ev);
         if (!want.length) {
           p.mdir = -1;
-          return;
+          if (this.beltAt(Math.round(p.x), Math.round(p.y)) < 0) return;
         }
       }
     }
+  }
+
+  /** A player arriving on a teleporter comes out of its other end (unless something is there). */
+  warp(p: Bomber, ev: ArenaEvent[]) {
+    const tx = Math.round(p.x),
+      ty = Math.round(p.y);
+    const i = this.idx(tx, ty);
+    const j = this.portals.get(i);
+    if (j === undefined || p.warpLock === i) return;
+    const jx = j % this.w,
+      jy = (j - jx) / this.w;
+    if (!this.free(jx, jy, p) || this.bombAt(jx, jy)) return;
+    p.x = jx;
+    p.y = jy;
+    p.mdir = -1;
+    p.warpLock = j;
+    ev.push({ e: 'warp', pid: p.pid, from: [tx, ty], to: [jx, jy] });
   }
 
   /** The directions a stick asks for, the stronger axis first (empty inside the dead zone). */
@@ -438,9 +542,11 @@ export class Arena {
       y: ty,
       range: p.curse === 'short' ? 1 : p.kit.range,
       pierce: p.kit.pierce,
+      nuke: p.kit.nuke,
       explodeAt: now + FUSE_MS,
       inside,
       slide: -1,
+      belt: -1,
     });
   }
 
@@ -456,7 +562,7 @@ export class Arena {
     // only when standing right in front of it
     if (Math.abs(p.x - tx) > 0.1 || Math.abs(p.y - ty) > 0.1) return;
     const b = this.bombAt(tx + dx, ty + dy);
-    if (!b || b.slide >= 0 || b.inside.size) return;
+    if (!b || b.slide >= 0 || b.belt >= 0 || b.inside.size) return;
     if (this.blocksBomb(tx + 2 * dx, ty + 2 * dy, b)) return;
     b.slide = dirOf(dx, dy);
   }
@@ -500,6 +606,61 @@ export class Arena {
     }
   }
 
+  /** Bombs lying on a belt ride along, tile by tile, until something is in the way. */
+  beltBombs(dt: number) {
+    for (const b of this.bombs) {
+      if (b.slide >= 0) continue;
+      const tx = Math.round(b.x),
+        ty = Math.round(b.y);
+      if (b.belt < 0) {
+        const d = this.beltAt(tx, ty);
+        if (d < 0 || this.blocksBomb(tx + DIRS[d][0], ty + DIRS[d][1], b)) continue;
+        b.belt = d;
+        b.x = tx;
+        b.y = ty;
+      }
+      const [dx, dy] = DIRS[b.belt];
+      // the middle of the next tile in the direction of travel
+      const toX = dx ? Math.floor(b.x * dx + 1e-9) * dx + dx : b.x,
+        toY = dy ? Math.floor(b.y * dy + 1e-9) * dy + dy : b.y;
+      const left = Math.abs(toX - b.x) + Math.abs(toY - b.y);
+      const m = Math.min(BELT_SPEED * dt, left);
+      b.x += dx * m;
+      b.y += dy * m;
+      if (m >= left - 1e-9) {
+        b.x = toX;
+        b.y = toY;
+        b.belt = -1;
+      }
+    }
+  }
+
+  /** Items on a belt move one tile every BELT_ITEM_MS – onto free floor; lava swallows them. */
+  beltItems(now: number) {
+    if (!this.belts || now < this.beltItemsAt) return;
+    this.beltItemsAt = now + BELT_ITEM_MS;
+    const moves: [number, number][] = [];
+    const taken = new Set<number>();
+    for (let i = 0; i < this.tiles.length; i++) {
+      const d = beltDir(this.feats[i]);
+      if (d < 0 || !itemOf(this.tiles[i])) continue;
+      const x = i % this.w,
+        y = (i - x) / this.w;
+      const nx = x + DIRS[d][0],
+        ny = y + DIRS[d][1];
+      const j = this.idx(nx, ny);
+      if (this.tile(nx, ny) !== FLOOR || this.bombAt(nx, ny) || this.flames.has(j) || taken.has(j))
+        continue;
+      taken.add(j);
+      moves.push([i, j]);
+    }
+    for (const [i, j] of moves) {
+      const code = this.tiles[i];
+      this.setTile(i, FLOOR);
+      if (this.feats[j] !== LAVA) this.setTile(j, code);
+    }
+  }
+
   /** Bombs whose time has come go off – and every bomb a flame reaches, in the same step. */
   explode(now: number, ev: ArenaEvent[]) {
     // due, or in a flame that still burns (a bomb kicked into it)
@@ -532,7 +693,7 @@ export class Arena {
           y = (i - x) / this.w;
         return this.bombAt(x, y) ? 'hit' : 'pass';
       };
-      for (const [i, shape] of cross(this.w, this.h, tx, ty, b.range, stop)) {
+      for (const [i, shape] of blastArea(this.w, this.h, tx, ty, b.range, b.nuke, stop)) {
         const code = this.tiles[i];
         if (code === CRATE && !this.burning.has(i)) {
           this.burning.set(i, this.drop());
@@ -554,7 +715,7 @@ export class Arena {
           owner: b.owner,
         });
       }
-      ev.push({ e: 'boom', x: tx, y: ty, owner: b.owner, n: 1 });
+      ev.push({ e: 'boom', x: tx, y: ty, owner: b.owner, n: 1, nuke: b.nuke, range: b.range });
     }
     for (const [r, n] of count) if (n >= 3) ev.push({ e: 'chain', pid: r.owner, n });
   }
@@ -653,7 +814,13 @@ export class Arena {
     const tx = Math.round(p.x),
       ty = Math.round(p.y);
     const i = this.idx(tx, ty);
-    if (this.tiles[i] !== FLOOR || this.bombAt(tx, ty) || this.flames.has(i)) return;
+    if (
+      this.tiles[i] !== FLOOR ||
+      this.feats[i] === LAVA ||
+      this.bombAt(tx, ty) ||
+      this.flames.has(i)
+    )
+      return;
     const pool = this.items.length ? this.items : (['mystery'] as ItemKind[]);
     const kind =
       this.rnd() < 0.3 && pool.includes('mystery')
@@ -749,6 +916,7 @@ export class Arena {
       Math.round(b.y * 100),
       b.range,
       Math.max(0, Math.round((b.explodeAt - now) / 100)),
+      b.nuke ? 1 : 0,
     ]);
   }
 
@@ -772,5 +940,9 @@ export class Arena {
 
   encoded(): string {
     return encodeTiles(this.tiles);
+  }
+
+  encodedFeats(): string {
+    return encodeTiles(this.feats);
   }
 }
