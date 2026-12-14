@@ -1,0 +1,127 @@
+{
+  "name": "Epochenschlacht",
+  "tagline": "Zwei Teams, eine Straße, fünf Zeitalter – reißt ihre Burg ein!",
+  "label": "{n} Punkte",
+  "ai": "KI {n}",
+  "team": "Team {n}",
+  "settings": {
+    "length": "Spieldauer",
+    "roles": "Rollen (Vorhut, Schütze, Ingenieur, Quartiermeister)",
+    "how": "Handy quer halten. Schick Truppen, kauf dein Geschütz, stimmt gemeinsam für die nächste Epoche. Ungleiche Teams füllt die KI auf. Schau auf den Fernseher!"
+  },
+  "length": {
+    "short": "Kurz (ca. 8 Min.)",
+    "normal": "Normal (ca. 13 Min.)",
+    "long": "Lang (ca. 18 Min.)"
+  },
+  "age": {
+    "stone": "Steinzeit",
+    "medieval": "Mittelalter",
+    "gunpowder": "Schießpulver",
+    "modern": "Moderne",
+    "future": "Zukunft"
+  },
+  "unit": {
+    "stone": {
+      "melee": "Keulenkrieger",
+      "ranged": "Steinschleuderer",
+      "special": "Mammut"
+    },
+    "medieval": {
+      "melee": "Krieger",
+      "ranged": "Bogenschütze",
+      "special": "Ritter"
+    },
+    "gunpowder": {
+      "melee": "Pikenier",
+      "ranged": "Musketier",
+      "special": "Kanone"
+    },
+    "modern": {
+      "melee": "Schütze",
+      "ranged": "Flammenwerfer",
+      "special": "Panzer"
+    },
+    "future": {
+      "melee": "Klingenwache",
+      "ranged": "Plasmaschütze",
+      "special": "Mech"
+    }
+  },
+  "role": {
+    "vanguard": "Vorhut",
+    "marksman": "Schütze",
+    "engineer": "Ingenieur",
+    "quartermaster": "Quartiermeister",
+    "vanguardDesc": "Nahkämpfer mit +20 % Leben",
+    "marksmanDesc": "Fernkämpfer mit +25 % Reichweite",
+    "engineerDesc": "Geschütze 25 % billiger",
+    "quartermasterDesc": "+15 % Gold"
+  },
+  "ping": {
+    "push": "Angriff!",
+    "hold": "Halten!",
+    "save": "Spart fürs Zeitalter!"
+  },
+  "intro": {
+    "rule1": "Schickt Truppen zur gegnerischen Basis – wer die andere Basis einreißt, gewinnt.",
+    "rule2": "Nahkampf und Fernkampf kosten nichts, teilen sich aber deine Stapel. Volle Stapel marschieren von selbst los.",
+    "rule3": "Gold kommt mit der Zeit, durch Abschüsse und schneller, wenn eure Front in der gegnerischen Hälfte steht.",
+    "rule4": "Jeder hat einen Geschützplatz am Turm. Mit gemeinsamem Gold steigt das Team in die nächste Epoche auf – die Mehrheit entscheidet.",
+    "pickRole": "Wähle deine Rolle:",
+    "length": "Spieldauer: {l}"
+  },
+  "board": {
+    "fight": "Zur Schlacht!",
+    "ageup": "{team} erreicht: {age}!",
+    "rejected": "{team} bleibt in der Epoche.",
+    "vote": "{team} stimmt ab: {age}?",
+    "squad": "Trupp aus {n}!",
+    "escalate1": "Die Schlacht wird härter: mehr Stapel!",
+    "escalate2": "Kriegswirtschaft: mehr Gold, schnellere Truppen!",
+    "escalate3": "Letztes Gefecht! Die Geschütze schweigen.",
+    "next": "Nächste Eskalation in {t}",
+    "lastStand": "Letztes Gefecht",
+    "won": "{team} gewinnt!",
+    "gold": "+{n}"
+  },
+  "player": {
+    "pad": "Halte dein Handy quer.",
+    "melee": "Nahkampf",
+    "ranged": "Fernkampf",
+    "special": "Spezial",
+    "turret": "Geschütz",
+    "buy": "Kaufen",
+    "upgradeTurret": "Ausbauen",
+    "sell": "Verkaufen (+{n})",
+    "troops": "Truppen",
+    "level": "Stufe {n}",
+    "max": "Max",
+    "ageup": "Nächste Epoche",
+    "ageupAsk": "Aufstieg vorschlagen",
+    "ageupWait": "Erneut in {s} s",
+    "voteTitle": "{name} will in die nächste Epoche: {age}",
+    "yes": "Dafür",
+    "no": "Dagegen",
+    "voted": "Abgestimmt",
+    "teamGold": "Team: {n} / {p}",
+    "denied": "Nicht genug Gold!",
+    "won": "Gewonnen! 🏆",
+    "lost": "Eure Basis ist gefallen.",
+    "ageReached": "Neue Epoche: {age}!",
+    "watch": "Das Team ist voll – schau auf den Fernseher!",
+    "cap": "Geldbeutel voll – Gold geht an dein Team"
+  },
+  "stats": {
+    "played": "Epochenschlacht gespielt",
+    "won": "Epochenschlacht gewonnen",
+    "kills": "Gegner besiegt",
+    "ageups": "Epochen aufgestiegen"
+  },
+  "ach": {
+    "flawless": {
+      "name": "Unbezwingbar",
+      "desc": "Gewonnen, ohne dass die eigene Basis einen Kratzer hat."
+    }
+  }
+}

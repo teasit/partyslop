@@ -1,0 +1,127 @@
+{
+  "name": "Age Clash",
+  "tagline": "Two teams, one road, five ages – tear down their castle!",
+  "label": "{n} points",
+  "ai": "AI {n}",
+  "team": "Team {n}",
+  "settings": {
+    "length": "Game length",
+    "roles": "Roles (vanguard, marksman, engineer, quartermaster)",
+    "how": "Hold your phone sideways. Send troops, buy your turret, vote together for the next age. The AI fills up uneven teams. Watch the TV!"
+  },
+  "length": {
+    "short": "Short (about 8 min)",
+    "normal": "Normal (about 13 min)",
+    "long": "Long (about 18 min)"
+  },
+  "age": {
+    "stone": "Stone Age",
+    "medieval": "Middle Ages",
+    "gunpowder": "Gunpowder",
+    "modern": "Modern",
+    "future": "Future"
+  },
+  "unit": {
+    "stone": {
+      "melee": "Clubman",
+      "ranged": "Slinger",
+      "special": "Mammoth"
+    },
+    "medieval": {
+      "melee": "Warrior",
+      "ranged": "Archer",
+      "special": "Knight"
+    },
+    "gunpowder": {
+      "melee": "Pikeman",
+      "ranged": "Musketeer",
+      "special": "Cannon"
+    },
+    "modern": {
+      "melee": "Rifleman",
+      "ranged": "Flamethrower",
+      "special": "Tank"
+    },
+    "future": {
+      "melee": "Bladeguard",
+      "ranged": "Plasma gunner",
+      "special": "Mech"
+    }
+  },
+  "role": {
+    "vanguard": "Vanguard",
+    "marksman": "Marksman",
+    "engineer": "Engineer",
+    "quartermaster": "Quartermaster",
+    "vanguardDesc": "Melee troops with +20% health",
+    "marksmanDesc": "Ranged troops with +25% range",
+    "engineerDesc": "Turrets 25% cheaper",
+    "quartermasterDesc": "+15% gold"
+  },
+  "ping": {
+    "push": "Attack!",
+    "hold": "Hold!",
+    "save": "Save for the age!"
+  },
+  "intro": {
+    "rule1": "Send troops to the enemy base – whoever tears down the other base wins.",
+    "rule2": "Melee and ranged troops are free but share your stacks. Full stacks march out on their own.",
+    "rule3": "Gold comes over time, from kills, and faster while your front line stands on the enemy half.",
+    "rule4": "Everyone has a turret slot on the tower. Pool your gold to reach the next age – the majority decides.",
+    "pickRole": "Pick your role:",
+    "length": "Length: {l}"
+  },
+  "board": {
+    "fight": "To battle!",
+    "ageup": "{team} reached: {age}!",
+    "rejected": "{team} stays in its age.",
+    "vote": "{team} votes: {age}?",
+    "squad": "Squad of {n}!",
+    "escalate1": "The battle heats up: more stacks!",
+    "escalate2": "War economy: more gold, faster troops!",
+    "escalate3": "Last stand! The turrets fall silent.",
+    "next": "Next escalation in {t}",
+    "lastStand": "Last stand",
+    "won": "{team} wins!",
+    "gold": "+{n}"
+  },
+  "player": {
+    "pad": "Hold your phone sideways.",
+    "melee": "Melee",
+    "ranged": "Ranged",
+    "special": "Special",
+    "turret": "Turret",
+    "buy": "Buy",
+    "upgradeTurret": "Upgrade",
+    "sell": "Sell (+{n})",
+    "troops": "Troops",
+    "level": "Level {n}",
+    "max": "Max",
+    "ageup": "Next age",
+    "ageupAsk": "Propose age-up",
+    "ageupWait": "Again in {s} s",
+    "voteTitle": "{name} wants the next age: {age}",
+    "yes": "Yes",
+    "no": "No",
+    "voted": "Voted",
+    "teamGold": "Team: {n} / {p}",
+    "denied": "Not enough gold!",
+    "won": "Victory! 🏆",
+    "lost": "Your base has fallen.",
+    "ageReached": "New age: {age}!",
+    "watch": "The team is full – watch the TV!",
+    "cap": "Wallet full – gold goes to your team"
+  },
+  "stats": {
+    "played": "Age Clash played",
+    "won": "Age Clash won",
+    "kills": "Enemies defeated",
+    "ageups": "Ages advanced"
+  },
+  "ach": {
+    "flawless": {
+      "name": "Unbreakable",
+      "desc": "Won without a scratch on your own base."
+    }
+  }
+}
