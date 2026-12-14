@@ -26,7 +26,7 @@ import {
   DEFAULT_RTT,
   type Stamps,
 } from './kit/timing.ts';
-import { isRating, stricter, type Rating } from '../shared/protocol.ts';
+import { isRating, stricter, SFX_NAMES, type Rating, type SfxName } from '../shared/protocol.ts';
 import type { RoomManager } from './rooms.ts';
 import type { LobbySnapshot } from './discord/card.ts';
 import type {
@@ -113,6 +113,9 @@ const MAX_DEADLINE_MS = 24 * 3_600_000;
 
 const EMOTE_RATE = 5; // tokens per second
 const EMOTE_BURST = 10;
+/** sound effects the TV passes on to the phones: at most this many per second (and in a burst) */
+const SFX_RATE = 20;
+const SFX_BURST = 30;
 /** At most this many guest profiles per lobby. */
 export const MAX_GUESTS = 200;
 
@@ -235,6 +238,10 @@ export class Room {
   pausedAt: number | null = null;
   /** the TV's music (volume, track) as it last reported it – for the VIP remotes */
   music: MusicState | null = null;
+  /** what the phones with sound on play: the TV's track or the music it is going to play */
+  musicPlay: string | null = null;
+  /** the TV's sound effects passed on to the phones (token bucket, see SFX_RATE) */
+  sfxBucket = { tokens: SFX_BURST, at: 0 };
   /** when the running game started (older timestamps are not shifted on resume) */
   gameStartedAt = 0;
   clocks = new WeakMap<GameCtx, GameClock>();
@@ -580,6 +587,14 @@ export class Room {
 
   toPlayer(pid: string, obj: PlayerOut) {
     this.sendAll(this.socks.get(pid) || [], obj);
+  }
+
+  /** To the phones that play sound themselves ({ t: 'sound', on: true }). */
+  toSoundPhones(obj: PlayerOut) {
+    const sound = function* (socks: Map<string, Set<PlayerSocket>>) {
+      for (const set of socks.values()) for (const ws of set) if (ws.sound) yield ws;
+    };
+    this.sendAll(sound(this.socks), obj);
   }
 
   toPlayers(obj: PlayerOut) {
@@ -1154,6 +1169,12 @@ export class Room {
         const vol = Number(m?.vol);
         if (!Number.isFinite(vol)) return;
         const track = typeof m.track === 'string' ? m.track.slice(0, 40) : null;
+        const play = typeof m.play === 'string' ? m.play.slice(0, 40) : track;
+        // the phones with sound on play what the TV plays
+        if (play !== this.musicPlay) {
+          this.musicPlay = play;
+          this.toSoundPhones({ t: 'music', track: play });
+        }
         const music: MusicState = {
           vol: Math.round(Math.max(0, Math.min(100, vol))),
           muted: !!m.muted,
@@ -1166,6 +1187,23 @@ export class Room {
         for (const pid of this.socks.keys())
           if (store.profile(pid)?.vip)
             this.toPlayer(pid, this.roomMsgForPlayer(pid, players, teams));
+        break;
+      }
+      // a sound effect the TV played: for the phones with sound on (VIP phones can't send it)
+      case 'sfx': {
+        const name = SFX_NAMES.find((n) => n === msg.name);
+        if (!name) return;
+        const args = (Array.isArray(msg.args) ? msg.args : [])
+          .slice(0, 2)
+          .map((x) => Number(x))
+          .map((x) => (Number.isFinite(x) ? Math.max(-1e9, Math.min(1e9, x)) : 0));
+        const now = Date.now();
+        const b = this.sfxBucket;
+        b.tokens = Math.min(SFX_BURST, b.tokens + ((now - b.at) / 1000) * SFX_RATE);
+        b.at = now;
+        if (b.tokens < 1) return;
+        b.tokens -= 1;
+        this.toSoundPhones({ t: 'sfx', name: name as SfxName, args });
         break;
       }
       case 'settings': {
@@ -1467,6 +1505,14 @@ export class Room {
         else this.watchers.delete(pid);
         this.broadcastRoom();
         break;
+      // the phone plays sound itself: from now on it gets the TV's music and sound effects
+      case 'sound': {
+        const on = msg.on === true;
+        if (!!ws.sound === on) return;
+        ws.sound = on;
+        if (on) this.send(ws, { t: 'music', track: this.musicPlay });
+        break;
+      }
       case 'caps': {
         const m = MOTION_STATES.find((s) => s === msg.motion);
         if (!m || this.motion.get(pid) === m) return;

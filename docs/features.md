@@ -81,8 +81,14 @@ Pixel fonts, pixel UI, and chiptune music/SFX synthesized live with WebAudio (no
 action games (Bombenstimmung, Hordenalarm, Schlangengrube, Panzerschlacht) run on ten synthesized
 techno tracks that get harder with the action; they rotate in the lobby too. Besiedeln gets ten
 slow Nordic ambience tracks instead: drones, choir, chanting voices, flute, fiddle, horn, lyre,
-waves and wind in a long hall – from a ritual by the runestone to a harvest dance. The
-🎵 button on the TV shows the track, skips back and forward (⏮ ⏭) and sets the music volume.
+waves and wind in a long hall – from a ritual by the runestone to a harvest dance.
+
+One 🔊 button, on the TV and on the phone, opens the sound panel: a slider for the music and one
+for the sound effects (zero mutes). On the TV it also shows the track and skips back and forward
+(⏮ ⏭). On the phone it plays the TV's music and sound effects on the phone itself – for a group
+that isn't in the room with the TV, e.g. in Besiedeln, which can be played without one. Phones start
+muted; the TV sends its track and the names of its sound effects only to the phones whose sound is
+on, and every phone synthesizes them itself (nothing is streamed).
 
 ## Teams and audience
 

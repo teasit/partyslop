@@ -44,8 +44,11 @@ import type {
   ServerToPlayer,
   StatLine,
 } from '/shared/protocol.js';
+import { SFX_NAMES } from '/shared/protocol.js';
 import { tvIcon, wordmark } from '../common/brand.js';
 import { preloadGame } from '../common/assets.js';
+import { audio } from '../common/audio.js';
+import { soundButton } from '../common/sound-panel.js';
 
 await loadI18n();
 // the phone is the controller: its screen should not go dark during a game
@@ -146,6 +149,15 @@ const arcade = createArcade({
   // a run paused by "To the game" waits behind 🕹️: the button shows a ⏸
   onPaused: (on) => header.querySelector('.arcade-btn')?.classList.toggle('paused', on),
 });
+// 🔊 the TV's music and sound effects on the phone too – for a group away from the TV (Besiedeln
+// can be played without one). Off until the player turns it on; kept apart from the TV's settings.
+audio.storeAs('pp_phone_', { muted: true });
+const sound = soundButton(audio, {
+  buttonClass: 'btn.ghost.nav-btn',
+  track: true,
+  note: t('sound.phoneNote'),
+  onChange: () => syncSound(),
+});
 const remote = createRemote({ send: (m) => state.ws?.send(m), room: () => state.room });
 // 🚩 for VIPs: problem reports as prefilled GitHub issues (the screen goes into the report)
 const reporter = createReporter({
@@ -188,6 +200,7 @@ function setHeader(withProfile: boolean) {
               iconImg('remote', 28),
             )
           : null,
+        sound.el,
         h(
           `button.btn.ghost.nav-btn.arcade-btn${arcade.isPaused() ? '.paused' : ''}`,
           {
@@ -1202,6 +1215,8 @@ function startPlaying() {
     onOpen: () => {
       sendHeartbeat();
       sendCaps();
+      soundSent = false;
+      syncSound();
     },
     onClose: () => toast(t('common.reconnecting'), { cls: 'err', ms: 1500 }),
     onFinal: (code, reason) => {
@@ -1233,6 +1248,38 @@ document.addEventListener('visibilitychange', () => {
   sendHeartbeat();
   // back from the background after being taken out: rejoin right away
   if (document.visibilityState === 'visible' && state.idle) rejoin();
+});
+
+// ------------------------------------------------------------------ sound
+// With music or sound effects on, the server sends the TV's track and sound effects; the phone
+// plays them with its own copy of the chiptune engine (nothing is streamed).
+const soundOn = () => !audio.musicMuted || !audio.sfxMuted;
+/** what the server knows: does this phone want the TV's sound? (per connection) */
+let soundSent = false;
+/** the music the TV plays (SONGS key or playlist), null: none */
+let tvTrack: string | null = null;
+function syncSound() {
+  const on = soundOn();
+  if (state.ws && on !== soundSent) {
+    state.ws.send({ t: 'sound', on });
+    soundSent = on;
+  }
+  // a muted track would still run its timers: only while the music is on
+  if (tvTrack && !audio.musicMuted) audio.playMusic(tvTrack);
+  else audio.stopMusic();
+}
+// browsers allow sound only after a touch: the first one unlocks it (when it is on)
+const unlockSound = () => {
+  if (soundOn() && !audio.ready && document.visibilityState === 'visible') audio.unlock();
+};
+window.addEventListener('pointerdown', unlockSound, true);
+window.addEventListener('keydown', unlockSound, true);
+// in the background the phone stays quiet (Android keeps playing a hidden tab's sound)
+document.addEventListener('visibilitychange', () => {
+  if (!audio.ctx) return;
+  if (document.visibilityState === 'visible') {
+    if (soundOn()) audio.ctx.resume();
+  } else audio.ctx.suspend();
 });
 
 // ------------------------------------------------------------------ sensors
@@ -1368,6 +1415,14 @@ function onMessage(m: ServerToPlayer) {
       break;
     case 'achievement':
       showAchievement(m.ach);
+      break;
+    case 'music':
+      tvTrack = m.track;
+      syncSound();
+      break;
+    case 'sfx':
+      if (!audio.sfxMuted && document.visibilityState === 'visible')
+        audio.playSfx(SFX_NAMES, m.name, m.args);
       break;
     default:
   }

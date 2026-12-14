@@ -423,3 +423,55 @@ test('browser: the admin page loads on the admin port', { skip }, async () => {
   assert.deepEqual(errors, []);
   await ctx.close();
 });
+
+test(
+  'browser: one 🔊 on TV and phone – a phone that turns its sound on gets the TV sound',
+  { skip },
+  async () => {
+    const { cookie: tvCookie } = await hostCookie(srv);
+    const tv = await open('/host/ABCDE', tvCookie);
+    await tv.page.waitForSelector('.topbar .sound-btn', { timeout: 10_000 });
+    // no separate music and sound effect buttons any more
+    assert.equal(await tv.page.locator('.topbar .sound-btn').count(), 1);
+    assert.equal(await tv.page.locator('.topbar > button.btn.icon').count(), 0);
+    await tv.page.click('.topbar .sound-btn');
+    assert.equal(await tv.page.locator('.sound-pop:not(.hidden) .music-slider').count(), 2);
+
+    const host = await openHost(srv);
+    const room = await host.wait((m) => m.t === 'room');
+    const cookie = await newDevice(srv, room.code);
+    await req('POST', `${srv.P}/api/profiles`, { cookie, body: { name: 'Sol' } });
+    const frames: string[] = [];
+    const phone = await open(`/${room.code}`, cookie, async (p) =>
+      p.on('websocket', (ws) => ws.on('framereceived', (f) => frames.push(String(f.payload)))),
+    );
+    await phone.page.waitForSelector('.p-header .sound-btn', { timeout: 10_000 });
+    await host.wait(
+      (m) => m.t === 'room' && m.players.some((p: Msg) => p.name === 'Sol' && p.online),
+      10_000,
+      'phone online',
+    );
+    const sfx = () => frames.filter((f) => f.includes('"t":"sfx"')).length;
+    // muted at first: the TV's sound effects don't reach it
+    host.send({ t: 'sfx', name: 'ding', args: [] });
+    await sleep(300);
+    assert.equal(sfx(), 0);
+
+    // the sound effect slider up: from now on they do
+    await phone.page.click('.sound-btn');
+    const slider = phone.page.locator('.sound-pop .music-slider').nth(1);
+    await slider.fill('60');
+    await sleep(300);
+    host.send({ t: 'sfx', name: 'ding', args: [] });
+    await sleep(300);
+    assert.equal(sfx(), 1);
+    assert.match(
+      (await phone.page.locator('.sound-pop .sound-pct').nth(1).textContent()) || '',
+      /60%/,
+    );
+    assert.deepEqual([...tv.errors, ...phone.errors], []);
+    host.close();
+    await tv.close();
+    await phone.close();
+  },
+);

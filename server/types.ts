@@ -216,7 +216,11 @@ export type Socket = WebSocket & {
 };
 
 /** A player socket (always has a profile). */
-export type PlayerSocket = Socket & { pid: string };
+export type PlayerSocket = Socket & {
+  pid: string;
+  /** the phone plays the TV's music and sound effects itself (PlayerToServer 'sound') */
+  sound?: boolean;
+};
 
 // ------------------------------------------------------------------ game modules
 
