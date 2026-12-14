@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { startServer, setupTable, schemaOf, setVip } from './helpers.ts';
-import { scoreBluff, isTruth, parseBluffFile } from '../server/games/bluff/index.ts';
+import { scoreBluff, isTruth, parseBluffFile, loadBluffSets } from '../server/games/bluff/index.ts';
 import { scorePrice } from '../server/games/quiz/index.ts';
 import { guessPoints, drawerPoints, maskWord, parseWordFile } from '../server/games/draw/index.ts';
 import { parseTabooFile } from '../server/games/taboo/index.ts';
@@ -77,6 +77,18 @@ test('content files parse', () => {
   const tb = parseTabooFile('Baum | a, b\nHaus | a, b, c\n');
   assert.equal(tb.cards.length, 1);
   assert.equal(tb.errors.length, 1);
+});
+
+test('bluff: built-in questions are not either/or (a lie would just be the other option)', () => {
+  const choice = /[:–][^:–]*\s(oder|or)\s[^?]*\?$/;
+  for (const lang of ['de', 'en']) {
+    const sets = loadBluffSets(null, lang);
+    assert.ok(sets.length, lang);
+    for (const s of sets) {
+      assert.deepEqual(s.errors, [], `${lang}/${s.title}`);
+      for (const q of s.questions) assert.doesNotMatch(q.q, choice, `${lang}/${s.title}`);
+    }
+  }
 });
 
 test('bluff scoring', () => {
