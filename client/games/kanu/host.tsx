@@ -1,5 +1,8 @@
 import { h } from '/js/common/dom.js';
-import { useCss, screenRouter, hostIntro, timerBar, teamsBar } from '/js/common/ui.js';
+import { useMemo } from 'preact/hooks';
+import { useCss, screenRouter } from '/js/common/ui.js';
+import { screen, useOnce, type ScreenProps } from '/js/ui/screen.js';
+import { Dom, HostIntro, TeamsBar, TimerBar } from '/js/ui/components.js';
 import { Stage3D } from '/js/common/3d/index.js';
 import {
   buildCourse,
@@ -13,6 +16,7 @@ import {
   type KanuTypes,
 } from '/shared/games/kanu.js';
 import type { HostApi } from '/js/common/api.js';
+import type { Look } from '/js/common/pixel.js';
 import { BoatCam, RiverWorld, riverStage, type BoatPose } from './scene.js';
 
 type Api = HostApi<KanuTypes>;
@@ -26,7 +30,7 @@ export function mount(root: HTMLElement, api: Api) {
   return screenRouter<View, Api, KanuHostEvent>(
     root,
     api,
-    { intro, calib, race, result },
+    { intro: screen(Intro), calib: screen(Calib), race, result: screen(Result) },
     { cls: 'kanu', keepOut: '.kn-split, .kn-boats, .kn-results' },
   );
 }
@@ -61,34 +65,38 @@ function boatCard(api: Api, b: BoatInfo, mark?: (pid: string) => Node | null) {
 
 // ------------------------------------------------------------------ intro
 
-function intro(root: HTMLElement, d: V<'intro'>, api: Api) {
+function Intro({ data: d, api }: ScreenProps<V<'intro'>, Api>) {
   const { t } = api;
-  const r = hostIntro(root, api, {
-    game: 'kanu',
-    endsAt: d.endsAt,
-    rules: [1, 2, 3, 4, 5].map((n) => t(`kanu.intro.rule${n}`)),
-    info: t('kanu.intro.info', { n: d.races, m: d.length }),
-  });
-  root.querySelector('.g-intro .rules')?.after(
-    h(
-      'div.kn-boats',
-      d.boats.map((b) => boatCard(api, b)),
-    ),
+  const boats = useMemo(
+    () =>
+      h(
+        'div.kn-boats',
+        d.boats.map((b) => boatCard(api, b)),
+      ),
+    [d.boats],
   );
-  return r;
+  return (
+    <HostIntro
+      game="kanu"
+      endsAt={d.endsAt}
+      rules={[1, 2, 3, 4, 5].map((n) => t(`kanu.intro.rule${n}`))}
+      afterRules={<Dom node={boats} />}
+      info={t('kanu.intro.info', { n: d.races, m: d.length })}
+    />
+  );
 }
 
 // ------------------------------------------------------------------ calibration
 
-function calib(root: HTMLElement, d: V<'calib'>, api: Api) {
+function Calib({ data: v, api }: ScreenProps<V<'calib'>, Api>) {
   const { t } = api;
-  const bar = timerBar();
-  const boats = h('div.kn-boats');
-  const draw = (v: V<'calib'>) => {
+  useOnce(() => api.audio.playMusic('thinking'));
+  const boats = useMemo(() => {
     const ready = new Set(v.ready);
     const btn = new Set(v.buttons);
-    boats.replaceChildren(
-      ...v.boats.map((b) =>
+    return h(
+      'div.kn-boats',
+      v.boats.map((b) =>
         boatCard(api, b, (pid) =>
           h(
             `span.kn-mark${ready.has(pid) ? '.ok' : ''}`,
@@ -97,34 +105,24 @@ function calib(root: HTMLElement, d: V<'calib'>, api: Api) {
         ),
       ),
     );
-    bar.set(v.endsAt);
-  };
-  root.append(
-    h(
-      'div.kn-calib-tv.center-screen',
-      h('h1', t('kanu.calib.title')),
-      h(
-        'div.kn-steps',
-        (['mid', 'left', 'right'] as const).map((s, i) =>
-          h(
-            'div.kn-step.panel',
-            h(`div.kn-pose.big.${s}`),
-            h('div.kn-step-n', `${i + 1}`),
-            h('div', t(`kanu.calib.${s}`)),
-          ),
-        ),
-      ),
-      h('p.muted', t('kanu.calib.hint')),
-      boats,
-      bar.el,
-    ),
+  }, [v.boats, v.ready, v.buttons]);
+  return (
+    <div class="kn-calib-tv center-screen">
+      <h1>{t('kanu.calib.title')}</h1>
+      <div class="kn-steps">
+        {(['mid', 'left', 'right'] as const).map((s, i) => (
+          <div class="kn-step panel" key={s}>
+            <div class={`kn-pose big ${s}`} />
+            <div class="kn-step-n">{i + 1}</div>
+            <div>{t(`kanu.calib.${s}`)}</div>
+          </div>
+        ))}
+      </div>
+      <p class="muted">{t('kanu.calib.hint')}</p>
+      <Dom node={boats} />
+      <TimerBar endsAt={v.endsAt} />
+    </div>
   );
-  draw(d);
-  api.audio.playMusic('thinking');
-  return {
-    update: draw,
-    destroy: () => bar.stop(),
-  };
 }
 
 // ------------------------------------------------------------------ the race
@@ -161,15 +159,9 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
   const raceChip = h('div.kn-racechip.chip', t('kanu.race.n', { n: d.race, total: d.races }));
   root.append(h('div.kn-race-tv', split, h('div.kn-top', raceChip, clock), countdown));
 
-  // the avatars once (every stage cuts its own copy)
-  const avatars = new Map<string, { front: HTMLCanvasElement; back: HTMLCanvasElement }>();
-  for (const b of d.boats)
-    for (const pid of b.crew) {
-      const p = api.player(pid);
-      const canvas = (facing: 'front' | 'back') =>
-        api.avatarEl(p, { scale: 1, react: false, facing }).querySelector('canvas')!;
-      avatars.set(pid, { front: canvas('front'), back: canvas('back') });
-    }
+  // the crews' looks (every stage paints its own avatars)
+  const avatars = new Map<string, Look>();
+  for (const b of d.boats) for (const pid of b.crew) avatars.set(pid, api.player(pid));
 
   // the latest two ticks: the boats are drawn between them
   const rowsOf = (rows: BoatRow[]) =>
@@ -425,54 +417,57 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
 
 // ------------------------------------------------------------------ result
 
-function result(root: HTMLElement, d: V<'result'>, api: Api) {
+function Result({ data: d, api }: ScreenProps<V<'result'>, Api>) {
   const { t } = api;
-  const bar = timerBar();
-  const byTeam = new Map<number, BoatInfo>(d.boats.map((b) => [b.team, b]));
   const solo = d.boats.length === 1;
-  api.audio.playMusic(d.last ? 'victory' : 'sunny');
-  root.append(
-    h(
-      'div.kn-result.center-screen',
-      h('h1', t(d.last ? 'kanu.result.final' : 'kanu.result.title', { n: d.race, total: d.races })),
-      h(
-        'div.kn-results',
-        d.results.map((r, i) => {
-          const b = byTeam.get(r.team)!;
-          return h(
-            `div.kn-res-row.panel.slide-up${r.time === null ? '.dnf' : ''}`,
-            { style: { '--team': b.color, animationDelay: `${i * 0.25}s` } },
-            h('div.kn-res-place', solo ? (r.time !== null ? '🏁' : '⏱') : `${r.place}.`),
-            h('div.kn-res-team', h('div.kn-res-name', b.name), crewFaces(api, b, 30)),
-            h(
-              'div.kn-res-time',
-              r.time !== null ? fmtTime(r.time) : t('kanu.result.short', { n: r.short }),
-            ),
-            h(
-              'div.kn-res-hits.muted',
-              r.boomHits ? t('kanu.result.boom', { n: r.boomHits }) : '',
-              r.buoyHits ? ` ${t('kanu.result.buoys', { n: r.buoyHits })}` : '',
-            ),
-            h('div.kn-res-pts', r.pts ? `+${r.pts}` : ''),
-          );
-        }),
-      ),
-      solo
-        ? null
-        : teamsBar(
-            api,
-            d.teams.map((tm) => ({
-              id: tm.team,
-              name: tm.name,
-              color: tm.color,
-              members: tm.members,
-              score: tm.score,
-            })),
+  useOnce(() => {
+    api.audio.playMusic(d.last ? 'victory' : 'sunny');
+    if (d.results[0]?.time !== null) api.audio.fanfare();
+  });
+  const results = useMemo(() => {
+    const byTeam = new Map<number, BoatInfo>(d.boats.map((b) => [b.team, b]));
+    return h(
+      'div.kn-results',
+      d.results.map((r, i) => {
+        const b = byTeam.get(r.team)!;
+        return h(
+          `div.kn-res-row.panel.slide-up${r.time === null ? '.dnf' : ''}`,
+          { style: { '--team': b.color, animationDelay: `${i * 0.25}s` } },
+          h('div.kn-res-place', solo ? (r.time !== null ? '🏁' : '⏱') : `${r.place}.`),
+          h('div.kn-res-team', h('div.kn-res-name', b.name), crewFaces(api, b, 30)),
+          h(
+            'div.kn-res-time',
+            r.time !== null ? fmtTime(r.time) : t('kanu.result.short', { n: r.short }),
           ),
-      bar.el,
-    ),
+          h(
+            'div.kn-res-hits.muted',
+            r.boomHits ? t('kanu.result.boom', { n: r.boomHits }) : '',
+            r.buoyHits ? ` ${t('kanu.result.buoys', { n: r.buoyHits })}` : '',
+          ),
+          h('div.kn-res-pts', r.pts ? `+${r.pts}` : ''),
+        );
+      }),
+    );
+  }, [d.boats, d.results]);
+  return (
+    <div class="kn-result center-screen">
+      <h1>
+        {t(d.last ? 'kanu.result.final' : 'kanu.result.title', { n: d.race, total: d.races })}
+      </h1>
+      <Dom node={results} />
+      {!solo && (
+        <TeamsBar
+          api={api}
+          teams={d.teams.map((tm) => ({
+            id: tm.team,
+            name: tm.name,
+            color: tm.color,
+            members: tm.members,
+            score: tm.score,
+          }))}
+        />
+      )}
+      <TimerBar endsAt={d.endsAt} />
+    </div>
   );
-  bar.set(d.endsAt);
-  if (d.results[0]?.time !== null) api.audio.fanfare();
-  return { destroy: () => bar.stop() };
 }

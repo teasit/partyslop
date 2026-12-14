@@ -8,7 +8,7 @@
  * - `Bursts`: flashes, explosions, puffs – growing and fading spheres
  * - `chaseCamera` / `firstPerson`: the two cameras of a third-person game
  */
-import { Texture } from '/vendor/pixi.mjs';
+import { Rectangle, Texture } from '/vendor/pixi.mjs';
 import { AvatarSprite, type Look } from '../pixel.js';
 import { viewFor } from '/shared/avatar/rig.js';
 import type { View } from '/shared/items.js';
@@ -161,7 +161,9 @@ export interface BillboardPose {
 /**
  * A player's avatar (an AvatarSprite of the platform) always facing the camera around its vertical
  * axis, seen from the side it shows the camera: front, back or the side (facing left or right),
- * walking while it moves. `node` turns with the yaw: attachments look along local +z.
+ * walking while it moves. `node` turns with the yaw: attachments look along local +z. `crop`: only
+ * the top part of the figure (0.62: from the waist up, sitting in a boat); `height` is then the
+ * height of that part.
  */
 export class Billboard {
   node = new Container3D();
@@ -177,16 +179,19 @@ export class Billboard {
   height: number;
   view: { view: View; mirror: boolean } | undefined;
   private seen = -1;
+  private crop: number;
+  private cropped: Texture | null = null;
 
-  constructor(look: Look, height: number) {
+  constructor(look: Look, height: number, { crop = 1 }: { crop?: number } = {}) {
     this.avatar = new AvatarSprite(look);
     this.height = height;
+    this.crop = crop;
     this.avatar.set({ view: 'front' });
     fallInto(this.avatar.canvas, this.lyingCanvas, 1);
     this.tex = nearest(Texture.from(this.avatar.canvas));
     this.lying = nearest(Texture.from(this.lyingCanvas));
     this.sprite = new Sprite3D({
-      texture: this.tex,
+      texture: this.upright(),
       billboardMode: 'cylindrical',
       anchor: { x: 0.5, y: 1 },
       alphaMode: 'mask',
@@ -194,6 +199,20 @@ export class Billboard {
       height,
     });
     this.node.addChild(this.sprite, this.gear);
+  }
+
+  /** The standing texture: the whole canvas, or its top part (a frame of it, see `crop`). */
+  private upright(): Texture {
+    if (this.crop >= 1) return this.tex;
+    const f = this.tex.frame;
+    const h = Math.max(1, Math.round(f.height * this.crop));
+    const c = this.cropped;
+    if (!c || c.frame.width !== f.width || c.frame.height !== h)
+      this.cropped = new Texture({
+        source: this.tex.source,
+        frame: new Rectangle(f.x, f.y, f.width, h),
+      });
+    return this.cropped!;
   }
 
   /** The avatar paints itself when its pictures arrive: upload it again (call now and then). */
@@ -239,7 +258,7 @@ export class Billboard {
         this.seen = this.avatar.version;
       }
     }
-    const tex = down ? this.lying : this.tex;
+    const tex = down ? this.lying : this.upright();
     if (this.sprite.texture !== tex) this.sprite.texture = tex;
     const h = this.height;
     this.sprite.setSize({ width: h * (tex.width / tex.height), height: h });

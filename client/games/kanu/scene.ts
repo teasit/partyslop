@@ -16,6 +16,7 @@
  * One `RiverWorld` per Stage3D: the TV shows up to four of them side by side (split screen).
  */
 import { Matrix, Texture } from '/vendor/pixi.mjs';
+import type { Look } from '/js/common/pixel.js';
 import {
   Billboard,
   Bursts,
@@ -541,10 +542,7 @@ export class RiverWorld {
     this.bursts = new Bursts(root);
   }
 
-  addBoat(
-    info: BoatInfo,
-    avatars: Map<string, { front: HTMLCanvasElement; back: HTMLCanvasElement }>,
-  ) {
+  addBoat(info: BoatInfo, avatars: Map<string, Look>) {
     const b = new BoatViz(info, avatars, this.view);
     this.boats.set(info.team, b);
     return b;
@@ -631,25 +629,11 @@ function paddleGeo(color: number): Geometry3D {
   return g.build();
 }
 
-/** The upper part of an avatar canvas (the figure sits in the boat). */
-function cutInto(src: HTMLCanvasElement, out: HTMLCanvasElement, part = 0.62) {
-  const h = Math.max(1, Math.round(src.height * part));
-  if (out.width !== src.width || out.height !== h) {
-    out.width = src.width;
-    out.height = h;
-  }
-  const g = out.getContext('2d')!;
-  g.clearRect(0, 0, out.width, out.height);
-  g.drawImage(src, 0, 0, src.width, h, 0, 0, src.width, h);
-}
-
 interface Seat {
   pid: string;
   fwd: number;
   side: number;
   fig: Billboard;
-  src: { front: HTMLCanvasElement; back: HTMLCanvasElement };
-  cut: { front: HTMLCanvasElement; back: HTMLCanvasElement };
   paddle: Container3D;
   lean: number;
   want: number;
@@ -674,11 +658,7 @@ export class BoatViz {
   pose: BoatPose = { x: 0, y: 0, h: 0, v: 0 };
   view: View3D;
 
-  constructor(
-    info: BoatInfo,
-    avatars: Map<string, { front: HTMLCanvasElement; back: HTMLCanvasElement }>,
-    view: View3D,
-  ) {
+  constructor(info: BoatInfo, avatars: Map<string, Look>, view: View3D) {
     this.info = info;
     this.view = view;
     const crew = Math.max(1, info.crew.length);
@@ -732,13 +712,11 @@ export class BoatViz {
     });
     const places = seats(crew);
     info.crew.forEach((pid, i) => {
-      const src = avatars.get(pid);
-      if (!src) return;
+      const look = avatars.get(pid);
+      if (!look) return;
       const [fwd, side] = places[i] ?? [0, 0];
-      const cut = { front: canvas(1, 1), back: canvas(1, 1) };
-      cutInto(src.front, cut.front);
-      cutInto(src.back, cut.back);
-      const fig = new Billboard(cut.front, cut.back, SIT_H);
+      // sitting in the boat: only the figure from the waist up
+      const fig = new Billboard(look, SIT_H, { crop: 0.62 });
       view.root.addChild(fig.node);
       const paddle = new Container3D();
       paddle.addChild(new Mesh3D({ geometry: pgeo, material: pmat }));
@@ -749,8 +727,6 @@ export class BoatViz {
         fwd,
         side,
         fig,
-        src,
-        cut,
         paddle,
         lean: (i % 2 ? 1 : -1) * 0.6,
         want: (i % 2 ? 1 : -1) * 0.6,
@@ -760,13 +736,9 @@ export class BoatViz {
     });
   }
 
-  /** The avatars are painted late: cut them again and update the textures. */
+  /** The avatars are painted late: update the textures. */
   refresh() {
-    for (const s of this.seats) {
-      cutInto(s.src.front, s.cut.front);
-      cutInto(s.src.back, s.cut.back);
-      s.fig.refresh();
-    }
+    for (const s of this.seats) s.fig.refresh();
   }
 
   /** The paddle of a player: how the phone is held (-1.5 … 1.5). */

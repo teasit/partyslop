@@ -1,5 +1,8 @@
 import { h } from '/js/common/dom.js';
-import { useCss, screenRouter, playerIntro } from '/js/common/ui.js';
+import { useMemo } from 'preact/hooks';
+import { useCss, screenRouter } from '/js/common/ui.js';
+import { screen, type ScreenProps } from '/js/ui/screen.js';
+import { Dom, PlayerIntro } from '/js/ui/components.js';
 import { probeMotion, requestMotion } from '/js/common/motion.js';
 import { keepScreenOn } from '/js/common/wakelock.js';
 import type { PlayerApi } from '/js/common/api.js';
@@ -36,7 +39,7 @@ export function mount(root: HTMLElement, api: Api) {
   return screenRouter<View, Api, KanuPlayerEvent>(
     root,
     api,
-    { intro, calib, race, result },
+    { intro: screen(Intro), calib, race, result },
     { cls: 'kanu-p' },
   );
 }
@@ -54,15 +57,16 @@ function teamChip(team: BoatInfo | null, api: Api): HTMLElement | null {
   );
 }
 
-function intro(root: HTMLElement, d: V<'intro'>, api: Api) {
+function Intro({ data: d, api }: ScreenProps<V<'intro'>, Api>) {
   const { t } = api;
-  playerIntro(root, api, {
-    game: 'kanu',
-    rules: [1, 2, 3].map((n) => t(`kanu.player.rule${n}`)),
-  });
-  const chip = teamChip(d.team, api);
-  if (chip) root.querySelector('.g-pintro')?.prepend(chip);
-  return {};
+  const chip = useMemo(() => teamChip(d.team, api), [d.team]);
+  return (
+    <PlayerIntro
+      game="kanu"
+      rules={[1, 2, 3].map((n) => t(`kanu.player.rule${n}`))}
+      before={chip && <Dom node={chip} />}
+    />
+  );
 }
 
 // ------------------------------------------------------------------ calibration
