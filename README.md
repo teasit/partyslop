@@ -9,6 +9,8 @@ All features in detail: [docs/features.md](docs/features.md).
 
 ## Games
 
+<img src="https://raw.githubusercontent.com/teasit/partyslop/media/partyslop.gif" alt="Bots playing a few of the games on the PARTYSLOP TV buddy's screen, channel after channel with TV static in between, ending on the PARTYSLOP wordmark" width="100%">
+
 |     | Game                | Docs                                                        |
 | --- | ------------------- | ----------------------------------------------------------- |
 | 🔢  | Schätzomat          | [schaetzomat.md](docs/games/schaetzomat.md)                 |

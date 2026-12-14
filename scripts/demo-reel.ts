@@ -17,11 +17,18 @@
 //   node scripts/demo-reel.ts --gif-width 640          a smaller GIF (default 800 px, --gif-fps 20)
 //   node scripts/demo-reel.ts --record-only --all      just record every demo game (to compare them)
 //   node scripts/demo-reel.ts --style tv               the TV buddy plays the clips on its screen
+//   node scripts/demo-reel.ts --readme                 the README's reel (README_PRESET: English, tv,
+//                                                      MP4), also as shots/reel/readme/partyslop.*
+//   node scripts/demo-reel.ts --readme --publish       … and put the GIF where the README shows it
 //
 // --style tv: the TV buddy, its screen widened to 16:9, fills the frame and shows the clips like
 // TV channels, with static in between and its animated face at the start and the end; then it
 // shrinks into the PARTY📺SLOP wordmark and grows back into the first frame (26 s with the default
 // games). Its files are partyslop-tv.gif/.svg/.mp4, tv-sheet.png and tv-picks.json.
+//
+// --publish: the README shows partyslop.gif from the branch "media" – one commit that only holds
+// the GIF and is replaced every time (scripts/publish-reel.ts), so old GIFs don't pile up in the
+// history. Every release makes and publishes it again (.github/workflows/promo-reel.yml).
 //
 // Writes shots/reel/: partyslop-reel.gif (looping forever), partyslop-reel.svg, sheet.png (the reel
 // every half second), picks.json (the clips and the command line that repeats them),
@@ -36,6 +43,7 @@ import sharp from 'sharp';
 import { chromium, type Browser } from 'playwright-core';
 import { startServer } from '../test/helpers.ts';
 import { DEMO_SETTINGS } from '../server/demo.ts';
+import { MEDIA_BRANCH, MEDIA_GIF, publishReel } from './publish-reel.ts';
 import { enabledGames } from '../server/games/index.ts';
 import {
   tvFavicon,
@@ -78,6 +86,11 @@ const DEFAULT_GAMES: Record<string, string[]> = {
   de: ['poker', 'draw', 'geo', 'memory', 'durak'],
   en: ['besiedeln', 'durak', 'muehle', 'memory'],
 };
+/**
+ * The reel in the README (--readme): English, because GitHub is – so only games without built-in
+ * content (DEFAULT_GAMES.en) – in the TV style, with an MP4 that the release gets as well.
+ */
+const README_PRESET = { lang: 'en', style: 'tv', mp4: true } as const;
 /** Second half of the slogan (after app.tagline), in cyan – as in the social preview. */
 const HIGHLIGHT: Record<string, string> = { de: 'Handys sind die Controller', en: TAGLINE_HL };
 /** TV screens (without the phase) that are never part of a clip: the rules, loading, the demo's podium. */
@@ -109,6 +122,8 @@ function parseArgs(argv: string[]) {
     recordOnly: false,
     jobs: 3,
     style: 'frame' as 'frame' | 'tv',
+    readme: false,
+    publish: false,
   };
   const pairs = (v: string | undefined, flag: string) =>
     (v || '')
@@ -135,6 +150,8 @@ function parseArgs(argv: string[]) {
     else if (a === '--gif-fps') o.gifFps = Number(argv[++i]);
     else if (a === '--record-only') o.recordOnly = true;
     else if (a === '--all') o.all = true;
+    else if (a === '--readme') o.readme = true;
+    else if (a === '--publish') o.publish = true;
     else if (a === '--style') {
       const v = argv[++i];
       if (v !== 'frame' && v !== 'tv') throw new Error(`--style ${v}: frame or tv`);
@@ -155,6 +172,9 @@ function parseArgs(argv: string[]) {
   }
   const demoable = [...enabledGames(true).keys()].filter((id) => DEMO_SETTINGS[id]);
   if (o.all) o.games = demoable;
+  if (o.readme) Object.assign(o, README_PRESET);
+  if (o.publish && (!o.readme || !o.gif || o.recordOnly))
+    throw new Error('--publish puts the README reel online: use it with --readme (and a GIF)');
   if (!fs.existsSync(path.join(ROOT, `i18n/${o.lang}.json`)))
     throw new Error(`--lang ${o.lang}: there is no i18n/${o.lang}.json`);
   if (!o.games.length) o.games = DEFAULT_GAMES[o.lang] ?? DEFAULT_GAMES.en;
@@ -1592,8 +1612,10 @@ if (import.meta.main) {
       const command = [
         'node scripts/demo-reel.ts',
         ...o.games,
-        o.lang !== 'de' ? `--lang ${o.lang}` : '',
-        tl ? '--style tv' : '',
+        // --readme stands for README_PRESET
+        o.readme ? '--readme' : '',
+        o.lang !== 'de' && !o.readme ? `--lang ${o.lang}` : '',
+        tl && !o.readme ? '--style tv' : '',
         `--at ${picks.map((p) => `${p.game}=${p.at}`).join(',')}`,
         picks.some((p) => p.speed !== 1)
           ? `--speed ${picks.map((p) => `${p.game}=${p.speed}`).join(',')}`
@@ -1622,6 +1644,26 @@ if (import.meta.main) {
         const file = `${reel}.mp4`;
         await mp4(browser, svgFile, file);
         console.log(`wrote ${rel(file)} (${size(file)})`);
+      }
+      if (o.readme) {
+        // the same names whatever README_PRESET is: the release workflow takes them from here
+        const dir = path.join(REEL, 'readme');
+        fs.rmSync(dir, { recursive: true, force: true });
+        fs.mkdirSync(dir);
+        const files = [
+          [extra('sheet.png'), 'sheet.png'],
+          [extra('picks.json'), 'picks.json'],
+          ...(o.gif ? [[`${reel}.gif`, 'partyslop.gif']] : []),
+          ...(o.mp4 ? [[`${reel}.mp4`, 'partyslop.mp4']] : []),
+        ];
+        for (const [from, to] of files) fs.copyFileSync(from, path.join(dir, to));
+        console.log(`copied to ${rel(dir)}/: ${files.map(([, to]) => to).join(', ')}`);
+        if (o.publish) {
+          const commit = publishReel(path.join(dir, 'partyslop.gif'), command);
+          console.log(
+            `published as ${MEDIA_GIF} on the branch ${MEDIA_BRANCH} (${commit.slice(0, 7)})`,
+          );
+        }
       }
       console.log(`same clips again: ${command}`);
     }
