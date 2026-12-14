@@ -54,6 +54,8 @@ export const UI_ICONS = {
   gamepad: ['🎮'],
   // no TV-remote emoji exists: used by name via iconImg('remote')
   remote: [],
+  // no emoji either: the start page's link to the code, via iconImg('github')
+  github: [],
   joystick: ['🕹'],
   clapper: ['🎬'],
   camera: ['📷'],
