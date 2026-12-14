@@ -15,6 +15,12 @@
 //   node scripts/demo-reel.ts --mp4                    also an MP4 (H.264, 30 frames/s – YouTube)
 //   node scripts/demo-reel.ts --gif-width 640          a smaller GIF (default 800 px, --gif-fps 20)
 //   node scripts/demo-reel.ts --record-only --all      just record every demo game (to compare them)
+//   node scripts/demo-reel.ts --style tv               the TV buddy plays the clips on its screen
+//
+// --style tv: the TV buddy, its screen widened to 16:9, fills the frame and shows the clips like
+// TV channels, with static in between and its animated face at the start and the end; then it
+// shrinks into the PARTY📺SLOP wordmark and grows back into the first frame (26 s with the default
+// games). Its files are partyslop-tv.gif/.svg/.mp4, tv-sheet.png and tv-picks.json.
 //
 // Writes shots/reel/: partyslop-reel.gif (looping forever), partyslop-reel.svg, sheet.png (the reel
 // every half second), picks.json (the clips and the command line that repeats them),
@@ -30,7 +36,14 @@ import { chromium, type Browser } from 'playwright-core';
 import { startServer } from '../test/helpers.ts';
 import { DEMO_SETTINGS } from '../server/demo.ts';
 import { enabledGames } from '../server/games/index.ts';
-import { tvFavicon, tvFrame, tvRects, TV_FPS } from '../shared/tvbuddy.ts';
+import {
+  tvFavicon,
+  tvFrame,
+  tvRects,
+  TV_FPS,
+  TV_PALETTE,
+  type PixelGrid,
+} from '../shared/tvbuddy.ts';
 import {
   C,
   ROOT,
@@ -87,6 +100,7 @@ function parseArgs(argv: string[]) {
     mp4: false,
     recordOnly: false,
     jobs: 3,
+    style: 'frame' as 'frame' | 'tv',
   };
   const pairs = (v: string | undefined, flag: string) =>
     (v || '')
@@ -113,7 +127,11 @@ function parseArgs(argv: string[]) {
     else if (a === '--gif-fps') o.gifFps = Number(argv[++i]);
     else if (a === '--record-only') o.recordOnly = true;
     else if (a === '--all') o.all = true;
-    else if (a === '-h' || a === '--help') {
+    else if (a === '--style') {
+      const v = argv[++i];
+      if (v !== 'frame' && v !== 'tv') throw new Error(`--style ${v}: frame or tv`);
+      o.style = v;
+    } else if (a === '-h' || a === '--help') {
       // the comment block at the top of this file, up to the first line of code
       const lines = fs.readFileSync(new URL(import.meta.url), 'utf8').split('\n');
       const end = lines.findIndex((l) => !l.startsWith('//'));
@@ -819,41 +837,18 @@ function wipe(cut: number): string {
     .join('');
 }
 
-/** The last END seconds: wordmark with the animated TV buddy, slogan, the stable games' icons, URL. */
-function endCard(lang: string): string {
-  const t0 = LOOP - END;
+/** One word of the big wordmark (as in scripts/social-preview.ts): ink outline, pink shadow, yellow. */
+const wmWord = (s: string, x: number, baseline: number) =>
+  [
+    `<text class="wm wm-line" x="${x + 8}" y="${baseline + 8}">${s}</text>`,
+    `<text class="wm wm-pink" x="${x + 4}" y="${baseline + 4}">${s}</text>`,
+    `<text class="wm" x="${x}" y="${baseline}">${s}</text>`,
+  ].join('');
+
+/** Below the wordmark, fading up from second t0: the slogan, every stable game's icon, the URL. */
+function endExtras(lang: string, t0: number): string[] {
   const i18n = JSON.parse(fs.readFileSync(path.join(ROOT, `i18n/${lang}.json`), 'utf8'));
   const hl = HIGHLIGHT[lang] ?? TAGLINE_HL;
-  // wordmark as in scripts/social-preview.ts, the TV the 32×32 animated one (4 px per pixel)
-  const baseline = 292;
-  const total = wordW('PARTY') + GAP + TV + GAP + wordW('SLOP');
-  const x0 = Math.round((W - total) / 2);
-  const tvX = x0 + wordW('PARTY') + GAP;
-  const capTop = baseline - (FONT * 7) / 8;
-  const tvY = Math.round(capTop + (FONT * 7) / 8 / 2 - TV / 2 - FONT * 0.12);
-  const word = (s: string, x: number) =>
-    [
-      `<text class="wm wm-line" x="${x + 8}" y="${baseline + 8}">${s}</text>`,
-      `<text class="wm wm-pink" x="${x + 4}" y="${baseline + 4}">${s}</text>`,
-      `<text class="wm" x="${x}" y="${baseline}">${s}</text>`,
-    ].join('');
-  // the TV gets excited (heart eyes, frames 64–87) after half a second: frames 60… of tvFrame at TV_FPS
-  const n = Math.round(END * TV_FPS);
-  const tvFrames = Array.from({ length: n }, (_, i) => {
-    const a = t0 + i / TV_FPS;
-    const b = i === n - 1 ? LOOP : a + 1 / TV_FPS;
-    return `<g${i ? ' visibility="hidden"' : ''}>${during(a, b)}${tvRects(tvFrame(60 + i))}</g>`;
-  }).join('');
-  const cy = 250;
-  const pop = anim(
-    'transform',
-    [
-      [t0, '0.6'],
-      [t0 + 0.2, '1.08'],
-      [t0 + 0.32, '1'],
-    ],
-    { type: 'scale' },
-  );
   // a row of every stable game's icon
   const ids = [...enabledGames(false).keys()].filter((id) => gameIconUri(id));
   const size = 44,
@@ -892,19 +887,85 @@ function endCard(lang: string): string {
       { type: 'translate', mode: 'spline' },
     )}`;
   return [
+    `<g>${fadeUp(t0 + 0.12)}<text class="tagline" x="${W / 2}" y="366" text-anchor="middle">${esc(i18n.app.tagline)} · <tspan class="hl">${esc(hl)}</tspan></text></g>`,
+    icons,
+    `<g>${fadeUp(t0 + 0.55)}<text class="url" x="${W / 2}" y="540" text-anchor="middle">${URL_TEXT}</text></g>`,
+  ];
+}
+
+/** The wordmark's baseline and the middle of its capitals, in both styles. */
+const WM_BASELINE = 292,
+  WM_MID = WM_BASELINE - (FONT * 7) / 16;
+
+/** The last END seconds: wordmark with the animated TV buddy, slogan, the stable games' icons, URL. */
+function endCard(lang: string): string {
+  const t0 = LOOP - END;
+  // wordmark as in scripts/social-preview.ts, the TV the 32×32 animated one (4 px per pixel)
+  const baseline = WM_BASELINE;
+  const total = wordW('PARTY') + GAP + TV + GAP + wordW('SLOP');
+  const x0 = Math.round((W - total) / 2);
+  const tvX = x0 + wordW('PARTY') + GAP;
+  const capTop = baseline - (FONT * 7) / 8;
+  const tvY = Math.round(capTop + (FONT * 7) / 8 / 2 - TV / 2 - FONT * 0.12);
+  // the TV gets excited (heart eyes, frames 64–87) after half a second: frames 60… of tvFrame at TV_FPS
+  const n = Math.round(END * TV_FPS);
+  const tvFrames = Array.from({ length: n }, (_, i) => {
+    const a = t0 + i / TV_FPS;
+    const b = i === n - 1 ? LOOP : a + 1 / TV_FPS;
+    return `<g${i ? ' visibility="hidden"' : ''}>${during(a, b)}${tvRects(tvFrame(60 + i))}</g>`;
+  }).join('');
+  const cy = 250;
+  const pop = anim(
+    'transform',
+    [
+      [t0, '0.6'],
+      [t0 + 0.2, '1.08'],
+      [t0 + 0.32, '1'],
+    ],
+    { type: 'scale' },
+  );
+  return [
     `<g id="end">${during(t0, LOOP)}`,
     `<rect class="bg" width="${W}" height="${H}"/>`,
     `<rect fill="url(#stars)" width="${W}" height="${H}"/>`,
     `<g transform="translate(${W / 2} ${cy})"><g>${pop}<g transform="translate(${-W / 2} ${-cy})" role="img" aria-label="PARTYSLOP">`,
-    word('PARTY', x0),
+    wmWord('PARTY', x0, baseline),
     `<g transform="translate(${tvX} ${tvY}) scale(${TV / 32})" shape-rendering="crispEdges">${tvFrames}</g>`,
-    word('SLOP', tvX + TV + GAP),
+    wmWord('SLOP', tvX + TV + GAP, baseline),
     `</g></g></g>`,
-    `<g>${fadeUp(t0 + 0.12)}<text class="tagline" x="${W / 2}" y="366" text-anchor="middle">${esc(i18n.app.tagline)} · <tspan class="hl">${esc(hl)}</tspan></text></g>`,
-    icons,
-    `<g>${fadeUp(t0 + 0.55)}<text class="url" x="${W / 2}" y="540" text-anchor="middle">${URL_TEXT}</text></g>`,
+    ...endExtras(lang, t0),
     `</g>`,
   ].join('\n');
+}
+
+/** The SVG's <defs>: fonts, classes, the starry background – and what a style adds (CSS, defs). */
+function defs(css = '', more = ''): string {
+  return `<defs>
+<style>
+${fontFace('PressStart', 'press-start-2p', 'press-start-2p-latin-400-normal.woff2')}
+${fontFace('VT323', 'vt323', 'vt323-latin-400-normal.woff2')}
+.bg { fill: ${C.bg}; }
+.star { fill: ${C.muted}; opacity: .35; }
+.wm { font: ${FONT}px 'PressStart', monospace; fill: ${C.yellow}; letter-spacing: ${SPACING}px; }
+.wm-pink { fill: ${C.pink}; }
+.wm-line { fill: ${C.line}; }
+.tagline { font: 40px 'VT323', monospace; fill: ${C.text}; }
+.tagline .hl { fill: ${C.cyan}; }
+.url { font: 16px 'PressStart', monospace; fill: ${C.muted}; letter-spacing: 1px; }
+.name { font: 20px 'PressStart', monospace; fill: ${C.yellow}; letter-spacing: 1px; }
+.name-shadow { fill: ${C.pink}; }
+.sub { font: 26px 'VT323', monospace; fill: ${C.text}; }
+.mini { font: ${MINI}px 'PressStart', monospace; fill: ${C.yellow}; letter-spacing: 1px; }
+.mini-pink { fill: ${C.pink}; }
+.mini-line { fill: ${C.line}; }${css}
+</style>
+<pattern id="stars" width="160" height="160" patternUnits="userSpaceOnUse">
+<rect class="star" x="12" y="20" width="4" height="4"/>
+<rect class="star" x="96" y="52" width="4" height="4"/>
+<rect class="star" x="56" y="116" width="4" height="4"/>
+<rect class="star" x="140" y="140" width="4" height="4"/>
+</pattern>${more}
+</defs>`;
 }
 
 async function buildSvg(
@@ -943,32 +1004,7 @@ async function buildSvg(
   wordmark and slogan for ${END} s. GENERATED by scripts/demo-reel.ts – ${fps} frames/s.
   Without SMIL (e.g. a converter that takes a still) only the end card shows.
 -->
-<defs>
-<style>
-${fontFace('PressStart', 'press-start-2p', 'press-start-2p-latin-400-normal.woff2')}
-${fontFace('VT323', 'vt323', 'vt323-latin-400-normal.woff2')}
-.bg { fill: ${C.bg}; }
-.star { fill: ${C.muted}; opacity: .35; }
-.wm { font: ${FONT}px 'PressStart', monospace; fill: ${C.yellow}; letter-spacing: ${SPACING}px; }
-.wm-pink { fill: ${C.pink}; }
-.wm-line { fill: ${C.line}; }
-.tagline { font: 40px 'VT323', monospace; fill: ${C.text}; }
-.tagline .hl { fill: ${C.cyan}; }
-.url { font: 16px 'PressStart', monospace; fill: ${C.muted}; letter-spacing: 1px; }
-.name { font: 20px 'PressStart', monospace; fill: ${C.yellow}; letter-spacing: 1px; }
-.name-shadow { fill: ${C.pink}; }
-.sub { font: 26px 'VT323', monospace; fill: ${C.text}; }
-.mini { font: ${MINI}px 'PressStart', monospace; fill: ${C.yellow}; letter-spacing: 1px; }
-.mini-pink { fill: ${C.pink}; }
-.mini-line { fill: ${C.line}; }
-</style>
-<pattern id="stars" width="160" height="160" patternUnits="userSpaceOnUse">
-<rect class="star" x="12" y="20" width="4" height="4"/>
-<rect class="star" x="96" y="52" width="4" height="4"/>
-<rect class="star" x="56" y="116" width="4" height="4"/>
-<rect class="star" x="140" y="140" width="4" height="4"/>
-</pattern>
-</defs>
+${defs()}
 <rect class="bg" width="${W}" height="${H}"/>
 <rect fill="url(#stars)" width="${W}" height="${H}"/>
 <rect x="${FX - 8}" y="${FY - 8}" width="${FW + 16}" height="${FH + 16}" fill="${C.line}"/>
@@ -979,6 +1015,375 @@ ${labels.join('\n')}
 ${miniWordmark()}
 ${endCard(lang)}
 ${wipes}
+</svg>
+`;
+}
+
+// ------------------------------------------------------------------ TV style
+// --style tv: the TV buddy itself plays the clips – its screen widened to 16:9, as big as the frame
+// allows. Static between the channels, its animated face at the start and the end; then it shrinks
+// into the PARTY📺SLOP wordmark and grows back into the first frame, so the loop has no cut.
+
+/** One pixel of the big TV in px. Its screen is 64×36 of them: 896×504, the clips at 0.7. */
+const U = 14;
+const SCREEN = { x: 4 * U, y: 10 * U, w: 64 * U, h: 36 * U };
+const BIG_W = 77 * U,
+  BIG_H = 51 * U;
+/**
+ * Where the TV stands: about centred, its screen on the 8 px grid, so the static's 8 px blocks stay
+ * whole 5 px blocks in the 800 px GIF (fewer colours, much smaller frames).
+ */
+const BIG_X = 104,
+  BIG_Y = 4;
+/** The channel display on the side panel. */
+const LCD = { x: 70 * U, y: 20 * U, w: 4 * U, h: 3 * U };
+/**
+ * Seconds: the face at the start, static before each channel, the face at the end before the TV
+ * shrinks, shrinking, the end card, growing back into the first frame.
+ */
+const TV_T = { face: 1.2, static: 0.4, outro: 1, zoom: 0.6, hold: 2.4, back: 0.4 };
+/** The TV in the end card's wordmark, as a share of its full size. */
+const TV_SMALL = 0.2;
+/** The buddy's heart eyes (as in shared/tvbuddy.ts), for the channel display. */
+const HEART = ['pp.pp', 'ppppp', 'ppppp', '.ppp.', '..p..'];
+
+interface TvTimeline {
+  clips: { a: number; b: number }[];
+  /** When each burst of static starts: before every clip and after the last one. */
+  statics: number[];
+  outro: number;
+  zoom: number;
+  hold: number;
+  back: number;
+  loop: number;
+}
+
+function tvTimeline(n: number): TvTimeline {
+  const clips = Array.from({ length: n }, (_, i) => {
+    const a = TV_T.face + i * (TV_T.static + CLIP) + TV_T.static;
+    return { a, b: a + CLIP };
+  });
+  const last = clips.at(-1)!.b;
+  const outro = last + TV_T.static,
+    zoom = outro + TV_T.outro,
+    hold = zoom + TV_T.zoom,
+    back = hold + TV_T.hold;
+  return {
+    clips,
+    statics: [...clips.map((c) => c.a - TV_T.static), last],
+    outro,
+    zoom,
+    hold,
+    back,
+    loop: +(back + TV_T.back).toFixed(2),
+  };
+}
+
+const px = (x: number, y: number, w: number, h: number, c: string) =>
+  `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${TV_PALETTE[c]}"/>`;
+
+/**
+ * The big TV in pixels of U: the TV buddy of shared/tvbuddy.ts (antennas, outline with round
+ * corners, light and shadow edges, knobs, speaker) around a 64×36 screen, plus a channel display.
+ * Without the antenna tips and the feet, which move.
+ */
+function bigTvArt(): string {
+  const antennas = [
+    [36, 5],
+    [35, 4],
+    [34, 3],
+    [33, 2],
+    [39, 5],
+    [40, 4],
+    [41, 3],
+    [42, 2],
+  ];
+  return [
+    ...antennas.map(([x, y]) => px(x, y, 1, 1, 'k')),
+    px(35, 6, 6, 1, 'k'),
+    px(1, 7, 75, 1, 'k'),
+    px(0, 8, 1, 40, 'k'),
+    px(76, 8, 1, 40, 'k'),
+    px(1, 48, 75, 1, 'k'),
+    px(1, 8, 75, 40, 'y'),
+    px(1, 8, 75, 1, 'Y'),
+    px(1, 8, 1, 39, 'Y'),
+    px(1, 47, 75, 1, 'z'),
+    px(75, 9, 1, 38, 'z'),
+    px(3, 9, 66, 38, 'k'),
+    px(4, 10, 64, 36, 'c'),
+    px(70, 11, 3, 3, 'k'),
+    px(71, 12, 1, 1, 'Y'),
+    px(70, 15, 3, 3, 'k'),
+    px(71, 16, 1, 1, 'Y'),
+    px(70, 20, 4, 3, 'k'),
+    ...Array.from({ length: 9 }, (_, i) => px(70, 28 + 2 * i, 4, 1, 'z')),
+  ].join('');
+}
+/** The antenna tips: up and out (0) or twitched (1), as in tvFrame. */
+const antennaTips = (ant: number) =>
+  ant ? px(32, 1, 2, 2, 'Y') + px(44, 0, 2, 2, 'Y') : px(31, 0, 2, 2, 'Y') + px(43, 1, 2, 2, 'Y');
+/**
+ * The feet stay on the floor. Where the buddy bobs up a pixel, the big TV – which fills the frame,
+ * antennas to feet – dips one instead, on feet a pixel shorter.
+ */
+const feet = (dip: number) => px(3, 49 + dip, 3, 2 - dip, 'k') + px(71, 49 + dip, 3, 2 - dip, 'k');
+
+/** How far a tvFrame bobs (0 or -1): the row of its body's top outline. */
+const tvBob = (g: PixelGrid) => Math.floor(g.px.findIndex((c, i) => i % 32 === 2 && c) / 32) - 8;
+const tvAnt = (g: PixelGrid) => (g.px[(1 + tvBob(g)) * 32 + 9] === 'Y' ? 0 : 1);
+
+/** The buddy's screen in frame g (17×15 pixels) as rects, and its colour (it flashes when excited). */
+function faceRects(g: PixelGrid): { bg: string; rects: string } {
+  const y0 = 11 + tvBob(g);
+  const at = (x: number, y: number) => g.px[(y0 + y) * 32 + 5 + x];
+  const bg = at(0, 0);
+  let rects = '';
+  for (let y = 0; y < 15; y++)
+    for (let x = 0; x < 17;) {
+      const c = at(x, y);
+      let e = x + 1;
+      while (e < 17 && at(e, y) === c) e++;
+      if (c && c !== bg) rects += px(x, y, e - x, 1, c);
+      x = e;
+    }
+  return { bg: TV_PALETTE[bg], rects };
+}
+
+/**
+ * Frames of TV static, 112×63 (8 px blocks on the screen): grey noise in the UI's purples, rows a
+ * little brighter or darker, and a bright band that rolls down. Seeded, so every run looks the same.
+ */
+async function staticFrames(n: number): Promise<string[]> {
+  const w = 112,
+    h = 63;
+  const levels = [C.line, '#4a4170', '#9a93bb', C.text].map((c) => [
+    parseInt(c.slice(1, 3), 16),
+    parseInt(c.slice(3, 5), 16),
+    parseInt(c.slice(5, 7), 16),
+  ]);
+  return Promise.all(
+    Array.from({ length: n }, (_, k) => {
+      let seed = 0x2545f491 + k * 0x9e3779b9;
+      const rnd = () => {
+        seed = (seed + 0x6d2b79f5) | 0;
+        let t = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+      const band = (k * 17) % h;
+      const buf = Buffer.alloc(w * h * 3);
+      for (let y = 0; y < h; y++) {
+        const shift = (rnd() - 0.5) * 0.35 + (Math.abs(y - band) < 4 ? 0.3 : 0);
+        for (let x = 0; x < w; x++) {
+          const l = levels[Math.max(0, Math.min(3, Math.floor((rnd() + shift) * 4)))];
+          buf.set(l, (y * w + x) * 3);
+        }
+      }
+      return sharp(buf, { raw: { width: w, height: h, channels: 3 } })
+        .png({ palette: true, colors: 8 })
+        .toBuffer()
+        .then((b) => dataUri('image/png', b));
+    }),
+  );
+}
+
+/** The game's icon, name and tagline at the bottom left of the screen, like a TV's channel banner. */
+function channelBanner(id: string, lang: string, a: number, b: number, accent: string): string {
+  const { name, tagline } = gameTexts(id, lang);
+  const sub = clip(tagline, 52);
+  const icon = gameIconUri(id);
+  const w = Math.round(74 + Math.max(name.length * 21, sub.length * 10.4) + 20),
+    h = 76,
+    x = 18,
+    y = SCREEN.h - 18 - h;
+  const slide = anim(
+    'transform',
+    [
+      [a + 0.05, `${-(x + w + 10)} 0`],
+      [a + 0.4, '0 0'],
+    ],
+    { type: 'translate', mode: 'spline' },
+  );
+  return [
+    `<g visibility="hidden">${during(a, b)}<g>${slide}`,
+    `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${C.line}" opacity=".85"/>`,
+    `<rect x="${x}" y="${y}" width="6" height="${h}" fill="${accent}"/>`,
+    icon
+      ? `<image href="${icon}" x="${x + 18}" y="${y + 16}" width="44" height="44" style="image-rendering:pixelated"/>`
+      : '',
+    `<text class="name name-shadow" x="${x + 76}" y="${y + 35}">${esc(name)}</text>`,
+    `<text class="name" x="${x + 74}" y="${y + 33}">${esc(name)}</text>`,
+    `<text class="sub" x="${x + 74}" y="${y + 60}">${esc(sub)}</text>`,
+    `</g></g>`,
+  ].join('');
+}
+
+/** The end card around the small TV: PARTY and SLOP slide in, the slogan and the icons fade up. */
+function tvEndCard(lang: string, tl: TvTimeline): { svg: string; x: number; y: number } {
+  const tw = BIG_W * TV_SMALL;
+  const total = wordW('PARTY') + GAP + tw + GAP + wordW('SLOP');
+  const x0 = Math.round((W - total) / 2);
+  const tvX = x0 + wordW('PARTY') + GAP,
+    slopX = Math.round(tvX + tw + GAP);
+  // the body (rows 7–48 of 51) centred on the capitals
+  const tvY = Math.round(WM_MID - 27.75 * U * TV_SMALL);
+  const slide = (dx: number) =>
+    anim(
+      'transform',
+      [
+        [tl.zoom + 0.15, `${dx} 0`],
+        [tl.hold + 0.1, '0 0'],
+      ],
+      { type: 'translate', mode: 'spline' },
+    );
+  const svg = [
+    `<g id="end" visibility="hidden">${during(tl.zoom, tl.loop)}<g>${anim('opacity', [
+      [tl.back, '1'],
+      [tl.back + 0.2, '0'],
+    ])}`,
+    `<g role="img" aria-label="PARTYSLOP">`,
+    `<g>${slide(-(x0 + wordW('PARTY') + 40))}${wmWord('PARTY', x0, WM_BASELINE)}</g>`,
+    `<g>${slide(W - slopX + 40)}${wmWord('SLOP', slopX, WM_BASELINE)}</g>`,
+    `</g>`,
+    ...endExtras(lang, tl.hold - 0.1),
+    `</g></g>`,
+  ].join('\n');
+  return { svg, x: tvX, y: tvY };
+}
+
+async function buildTvSvg(
+  lang: string,
+  clips: { pick: Pick; patches: Patch[] }[],
+  fps: number,
+  tl: TvTimeline,
+): Promise<string> {
+  const screen: string[] = [],
+    lcd: string[] = [];
+  clips.forEach(({ pick: p, patches }, i) => {
+    const { a, b } = tl.clips[i];
+    const imgs = patches
+      .map(
+        (q) =>
+          `<image x="${q.x}" y="${q.y}" width="${q.w}" height="${q.h}" visibility="hidden" href="${dataUri('image/webp', q.webp)}">${during(a + q.t, b)}</image>`,
+      )
+      .join('\n');
+    screen.push(
+      `<g id="clip-${p.game}" transform="scale(${SCREEN.w / W})"><!-- ${p.game}: ${p.at} s of the recording, ×${p.speed}, ${patches.length} images -->`,
+      imgs,
+      `</g>`,
+    );
+    lcd.push(
+      `<text class="lcd" x="${LCD.x + LCD.w / 2}" y="${LCD.y + 32}" text-anchor="middle" visibility="hidden">${during(tl.statics[i], b)}${String(i + 1).padStart(2, '0')}</text>`,
+    );
+  });
+  // static: a new frame every 1/10 s (noise hardly compresses: GIF and MP4 pay for every frame)
+  const NOISE = 8,
+    step = 0.1;
+  const noise = await staticFrames(NOISE);
+  tl.statics.forEach((s, w) => {
+    for (let j = 0; j < Math.round(TV_T.static / step); j++)
+      screen.push(
+        `<use href="#noise${(j + 3 * w) % NOISE}" visibility="hidden">${during(s + j * step, s + (j + 1) * step)}</use>`,
+      );
+  });
+  // the face: frames 6… of tvFrame at the start (it looks around and blinks), 60… at the end (heart
+  // eyes for 3 s, then calm again – as it is at the start, where the loop goes on)
+  const faces: { a: number; b: number; g: PixelGrid }[] = [];
+  const frames = (from: number, to: number, first: number) => {
+    for (let i = 0; from + i / TV_FPS < to - 1e-6; i++) {
+      const a = from + i / TV_FPS;
+      faces.push({ a, b: Math.min(to, a + 1 / TV_FPS), g: tvFrame(first + i) });
+    }
+  };
+  frames(0, TV_T.face, 6);
+  frames(tl.outro, tl.loop, 60);
+  for (const f of faces) {
+    const { bg, rects } = faceRects(f.g);
+    screen.push(
+      `<g visibility="hidden">${during(f.a, f.b)}<rect width="${SCREEN.w}" height="${SCREEN.h}" fill="${bg}"/><g transform="translate(${15 * U} ${3 * U}) scale(${2 * U})" shape-rendering="crispEdges">${rects}</g></g>`,
+    );
+  }
+  clips.forEach(({ pick: p }, i) =>
+    screen.push(
+      channelBanner(
+        p.game,
+        lang,
+        tl.clips[i].a,
+        tl.clips[i].b,
+        ACCENT_CYCLE[i % ACCENT_CYCLE.length],
+      ),
+    ),
+  );
+  // the channel display shows a heart while the face is on
+  const heart = HEART.flatMap((row, y) =>
+    [...row].map((c, x) => (c === 'p' ? px(x, y, 1, 1, 'p') : '')),
+  ).join('');
+  for (const [a, b] of [
+    [0, tl.statics[0]],
+    [tl.statics.at(-1)!, tl.loop],
+  ])
+    lcd.push(
+      `<g visibility="hidden">${during(a, b)}<g transform="translate(${LCD.x + 13} ${LCD.y + 6}) scale(6)" shape-rendering="crispEdges">${heart}</g></g>`,
+    );
+  // bobbing and twitching: as tvFrame while the face is on, a twitch every 2 s in between
+  const beats: [number, number, number][] = faces.map((f) => [f.a, tvBob(f.g), tvAnt(f.g)]);
+  for (let t = Math.ceil(TV_T.face / 2) * 2; t < tl.outro; t += 2)
+    beats.push([t, 0, 1], [Math.min(t + 0.25, tl.outro), 0, 0]);
+  beats.push([TV_T.face, 0, 0]);
+  beats.sort((x, y) => x[0] - y[0]);
+  const track = (f: (b: [number, number, number]) => string) =>
+    beats.map((b) => [b[0], f(b)] as [number, string]);
+  const shown = (on: (b: [number, number, number]) => boolean) =>
+    anim(
+      'visibility',
+      track((b) => (on(b) ? 'visible' : 'hidden')),
+      { mode: 'discrete' },
+    );
+  const end = tvEndCard(lang, tl);
+  const zoom = (from: string, to: string, type: string) =>
+    anim(
+      'transform',
+      [
+        [tl.zoom, from],
+        [tl.hold, to],
+        [tl.back, to],
+        [tl.loop, from],
+      ],
+      { type, mode: 'spline' },
+    );
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+<!--
+  PARTYSLOP – ${tl.loop} s promo loop, TV style: the TV buddy shows ${clips.map((c) => c.pick.game).join(', ')}
+  (demo mode, ${lang}) with static in between, its face at the start and the end, then the wordmark
+  and the slogan. GENERATED by scripts/demo-reel.ts (style tv) – ${fps} frames/s.
+-->
+${defs(
+  `\n.lcd { font: 40px 'VT323', monospace; fill: ${C.green}; }`,
+  `\n<clipPath id="screen"><rect width="${SCREEN.w}" height="${SCREEN.h}"/></clipPath>\n${noise
+    .map(
+      (u, k) =>
+        `<image id="noise${k}" width="${SCREEN.w}" height="${SCREEN.h}" preserveAspectRatio="none" style="image-rendering:pixelated" href="${u}"/>`,
+    )
+    .join('\n')}`,
+)}
+<rect class="bg" width="${W}" height="${H}"/>
+<rect fill="url(#stars)" width="${W}" height="${H}"/>
+${end.svg}
+<g id="tv" transform="translate(${BIG_X} ${BIG_Y})">${zoom(`${BIG_X} ${BIG_Y}`, `${end.x} ${end.y}`, 'translate')}<g>${zoom('1', String(TV_SMALL), 'scale')}
+<g transform="scale(${U})" shape-rendering="crispEdges"><g>${shown((b) => b[1] === 0)}${feet(0)}</g><g visibility="hidden">${shown((b) => b[1] !== 0)}${feet(1)}</g></g>
+<g>${anim(
+    'transform',
+    track((b) => `0 ${-b[1] * U}`),
+    { type: 'translate', mode: 'discrete' },
+  )}
+<g transform="scale(${U})" shape-rendering="crispEdges">${bigTvArt()}<g>${shown((b) => b[2] === 0)}${antennaTips(0)}</g><g visibility="hidden">${shown((b) => b[2] === 1)}${antennaTips(1)}</g></g>
+${lcd.join('\n')}
+<g transform="translate(${SCREEN.x} ${SCREEN.y})" clip-path="url(#screen)">
+${screen.join('\n')}
+</g>
+</g>
+</g></g>
 </svg>
 `;
 }
@@ -1076,11 +1481,18 @@ async function encode(browser: Browser, svg: string, fps: number, args: string[]
  * to frame, unlike error diffusion, so unchanged areas cost nothing), loops forever. GIF delays are
  * in 1/100 s: fps should divide 100 (10, 20, 25) or the loop drifts.
  */
-const gif = (browser: Browser, svg: string, out: string, width: number, fps: number) =>
+const gif = (
+  browser: Browser,
+  svg: string,
+  out: string,
+  width: number,
+  fps: number,
+  scaler = 'lanczos',
+) =>
   encode(browser, svg, fps, [
     '-vf',
     [
-      `scale=${width}:-2:flags=lanczos,split[a][b]`,
+      `scale=${width}:-2:flags=${scaler},split[a][b]`,
       '[a]palettegen=stats_mode=diff[p]',
       '[b][p]paletteuse=dither=bayer:bayer_scale=4:diff_mode=rectangle',
     ].join(';'),
@@ -1121,7 +1533,11 @@ if (import.meta.main) {
       for (const r of recs) await recordingSheet(r, null);
       console.log(`sheets: ${rel(path.join(REEL, 'rec', o.lang))}/<game>/sheet.jpg`);
     } else {
-      LOOP = +(recs.length * CLIP + END).toFixed(2);
+      const tl = o.style === 'tv' ? tvTimeline(recs.length) : null;
+      LOOP = tl ? tl.loop : +(recs.length * CLIP + END).toFixed(2);
+      // the TV style's files get their own names, next to the framed reel's
+      const reel = path.join(REEL, tl ? 'partyslop-tv' : 'partyslop-reel'),
+        extra = (name: string) => path.join(REEL, tl ? `tv-${name}` : name);
       const clips = [];
       for (const r of recs) {
         const speed = o.speed.get(r.game) ?? o.defaultSpeed;
@@ -1134,8 +1550,11 @@ if (import.meta.main) {
         );
         clips.push({ pick: p, patches });
       }
-      const svgFile = path.join(REEL, 'partyslop-reel.svg');
-      fs.writeFileSync(svgFile, await buildSvg(o.lang, clips, o.fps));
+      const svgFile = `${reel}.svg`;
+      fs.writeFileSync(
+        svgFile,
+        tl ? await buildTvSvg(o.lang, clips, o.fps, tl) : await buildSvg(o.lang, clips, o.fps),
+      );
       const picks = clips.map((c) => ({
         game: c.pick.game,
         at: c.pick.at,
@@ -1146,6 +1565,7 @@ if (import.meta.main) {
         'node scripts/demo-reel.ts',
         ...o.games,
         o.lang !== 'de' ? `--lang ${o.lang}` : '',
+        tl ? '--style tv' : '',
         `--at ${picks.map((p) => `${p.game}=${p.at}`).join(',')}`,
         picks.some((p) => p.speed !== 1)
           ? `--speed ${picks.map((p) => `${p.game}=${p.speed}`).join(',')}`
@@ -1154,23 +1574,24 @@ if (import.meta.main) {
         .filter(Boolean)
         .join(' ');
       fs.writeFileSync(
-        path.join(REEL, 'picks.json'),
+        extra('picks.json'),
         JSON.stringify({ lang: o.lang, picks, command }, null, 2),
       );
       console.log(
         `wrote ${rel(svgFile)} (${LOOP} s, ${(fs.statSync(svgFile).size / 1024 / 1024).toFixed(2)} MB)`,
       );
-      const sheet = path.join(REEL, 'sheet.png');
+      const sheet = extra('sheet.png');
       await reelSheet(browser, svgFile, sheet);
       console.log(`wrote ${rel(sheet)} – the reel every half second`);
       const size = (f: string) => `${(fs.statSync(f).size / 1024 / 1024).toFixed(1)} MB`;
       if (o.gif) {
-        const file = path.join(REEL, 'partyslop-reel.gif');
-        await gif(browser, svgFile, file, o.gifWidth, o.gifFps);
+        const file = `${reel}.gif`;
+        // the TV's static is blocks of flat colour: averaging keeps them flat, lanczos rings
+        await gif(browser, svgFile, file, o.gifWidth, o.gifFps, tl ? 'area' : 'lanczos');
         console.log(`wrote ${rel(file)} (${size(file)}, ${o.gifWidth} px, ${o.gifFps} frames/s)`);
       }
       if (o.mp4) {
-        const file = path.join(REEL, 'partyslop-reel.mp4');
+        const file = `${reel}.mp4`;
         await mp4(browser, svgFile, file);
         console.log(`wrote ${rel(file)} (${size(file)})`);
       }
