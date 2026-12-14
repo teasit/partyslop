@@ -475,5 +475,6 @@ node scripts/demo-reel.ts --style tv              # the TV buddy plays them, sta
 ```
 
 Needs Chromium and ffmpeg. Built-in content is German only, so the reel is German by default
-(`--lang en` runs only games without content). Claude Code has a skill for the whole loop:
+(`--lang en` runs only games without content – by default Besiedeln, Durak, Nine Men's Morris and
+Pair Hunt – and writes `partyslop-reel-en.*`). Claude Code has a skill for the whole loop:
 `.claude/skills/demo-reel/SKILL.md`.
