@@ -296,6 +296,47 @@ test('music: the Nordic tracks swell in, never fall silent, fade out, in a hall'
   }
 });
 
+test('music: ten electric ambience tracks for Besiedeln on Mars, calm whatever the intensity', () => {
+  const list = playlists.mars.tracks;
+  assert.equal(list.length, playlists.nordic.tracks.length, 'as many as the island has');
+  assert.equal(new Set(list).size, 10, 'no track twice');
+  for (const key of list) assert.ok(!playlists.nordic.tracks.includes(key), `${key}: its own`);
+  const host = fs.readFileSync(
+    new URL('../client/games/besiedeln/host.tsx', import.meta.url),
+    'utf8',
+  );
+  assert.match(
+    host,
+    /world === 'mars'\) audio\.playMusic\('mars'\)/,
+    'Mars plays the Mars playlist',
+  );
+  for (const key of list) {
+    const song = songs[key] as Song & { bars?: number };
+    assert.ok(song.bars, `${key}: a written-out arrangement`);
+    assert.equal(song.bpm(0), song.bpm(1), `${key}: one tempo`);
+    assert.ok(song.bpm(0) <= 90, `${key}: slow`);
+    assert.equal(
+      nordic(key, 1).total,
+      nordic(key, 0).total,
+      `${key}: the intensity changes nothing`,
+    );
+  }
+});
+
+test('music: the Mars tracks swell in, never fall silent, fade out, in a hall', () => {
+  for (const key of playlists.mars.tracks) {
+    const { perBar, total, inHall, seconds } = nordic(key);
+    assert.ok(seconds > 120 && seconds < 240, `${key}: ${Math.round(seconds)} s`);
+    const busiest = Math.max(...perBar);
+    const n = perBar.length;
+    assert.ok(perBar[0] < busiest / 2, `${key}: a quiet start (${perBar[0]} of ${busiest})`);
+    assert.ok(perBar[n - 1] < busiest / 2, `${key}: a quiet end (${perBar[n - 1]} of ${busiest})`);
+    for (let b = 0; b + 1 < n - 2; b++)
+      assert.ok(perBar[b] + perBar[b + 1] > 0, `${key}: silent in bars ${b} and ${b + 1}`);
+    assert.ok(inHall > total * 0.6, `${key}: ${inHall} of ${total} notes in the hall`);
+  }
+});
+
 test('music: the hall belongs to the track bus – made once, a new one after a skip', () => {
   const chip = new Chip();
   const { ctx, node } = fakeAudio();
