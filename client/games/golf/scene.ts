@@ -156,6 +156,8 @@ export function paintGround(h: Hole, ppm = PPM): HTMLCanvasElement {
 
 const LEAF = [0x2f8a3a, 0x3d9c3c, 0x27703a].map(rgbOf);
 const TRUNK = rgbOf(0x6a4428);
+/** The widest tree crown (Tree.r in shared/games/golf.ts goes up to 4.5 m). */
+const CROWN_R = 4.5;
 
 /**
  * The trees of the 3D kit, 10 m tall (scaled per tree): by the hole's kind (round, fir, poplar),
@@ -243,6 +245,7 @@ export class GolfStage {
     specularStrength: 0.05,
   });
   holeNodes: Container3D | null = null;
+  forest: Props | null = null;
   golfer: Golfer | null = null;
   golferView: { view: View; mirror: boolean } | undefined;
   golferSprite: Sprite3D | null = null;
@@ -429,6 +432,7 @@ export class GolfStage {
       })),
     );
     node.addChild(forest.mesh);
+    this.forest = forest;
     // tee markers, the cup, the flag
     const g = new Geo();
     const tz = heightAt(h, 0, 0);
@@ -992,6 +996,29 @@ export class GolfStage {
     c.lz += (g.lz - c.lz) * k;
     cam.position.set(c.x, c.y, c.z);
     cam.lookAt({ x: c.lx, y: c.ly, z: c.lz });
+    this.clearView();
+  }
+
+  /**
+   * Hides the trees in front of the camera. While aiming and swinging: the trees between the
+   * camera and the ball (a tree right in front of the ball stays, the player has to see it). In
+   * the other cameras only the trees whose crown the camera is in: a tree the ball flies into
+   * stays visible.
+   */
+  clearView() {
+    if (!this.forest) return;
+    const eye = { x: this.cam.x, z: this.cam.z };
+    const aiming = this.mode === 'aim' || this.mode === 'putt' || this.mode === 'swing';
+    if (!aiming || !this.ball.visible) {
+      this.forest.hideNear(eye, eye, CROWN_R);
+      return;
+    }
+    // the segment ends a crown radius short of the ball (but not behind the camera)
+    const bx = this.ballPos.x,
+      bz = -this.ballPos.y;
+    const d = Math.hypot(bx - eye.x, bz - eye.z);
+    const k = d > 0 ? Math.min(CROWN_R, d) / d : 0;
+    this.forest.hideNear(eye, { x: bx - (bx - eye.x) * k, z: bz - (bz - eye.z) * k }, CROWN_R);
   }
 
   destroy() {
