@@ -395,9 +395,7 @@ export type VolleyHostEvent =
   | { e: 'serve'; pid: string };
 
 export type VolleyPlayerEvent =
-  | ({ e: 'tick' } & VolleyTick)
-  | { e: 'touch' }
-  | { e: 'point'; won: boolean };
+  ({ e: 'tick' } & VolleyTick) | { e: 'touch' } | { e: 'point'; won: boolean };
 
 export type VolleyTypes = {
   host: VolleyHostView;
