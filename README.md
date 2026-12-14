@@ -9,6 +9,8 @@ All features in detail: [docs/features.md](docs/features.md).
 
 ## Games
 
+<img width="800" height="450" alt="partyslop-trailer" src="https://github.com/user-attachments/assets/b16c9a21-3bb6-403f-928a-4ab981124d04" />
+
 |     | Game                | Docs                                                        |
 | --- | ------------------- | ----------------------------------------------------------- |
 | 🔢  | Schätzomat          | [schaetzomat.md](docs/games/schaetzomat.md)                 |
@@ -29,10 +31,7 @@ All features in detail: [docs/features.md](docs/features.md).
 | 🃏  | Pärchenjagd         | [paerchenjagd.md](docs/games/paerchenjagd.md)               |
 | 🏝️  | Besiedeln           | [besiedeln.md](docs/games/besiedeln.md)                     |
 
-> [!NOTE]
-> Games marked as `beta` are only available in the Docker `:beta` image or by setting `BETA_GAMES=1`.
->
-> See also the game specific documentation: [docs/games/](docs/games/)
+> See also: [docs/games/](docs/games/)
 
 ## Quick start
 
