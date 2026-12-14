@@ -180,8 +180,6 @@ export const UI_ICONS = {
   tag: ['🏷'],
   numbers: ['🔢'],
   chick: ['🐥'],
-  granny: ['👵'],
-  island: ['🏝'],
   // ---------------------------------------------------------------- flags (scripts/ui-icons/flags.ts)
   'flag-de': ['🇩🇪'],
   'flag-at': ['🇦🇹'],
