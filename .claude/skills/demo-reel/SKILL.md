@@ -88,7 +88,8 @@ Every release does both by itself (`.github/workflows/promo-reel.yml`) and attac
 the MP4 to the release. The bots play differently every time, so CI takes the automatic picks. To
 replace a dull one: run the workflow again (`gh workflow run promo-reel.yml` – new recordings, new
 picks), or make it here with hand-picked moments: `--readme --at …`, look at `tv-sheet-en.png`,
-then the same command with `--publish` (it pushes to `media`: ask the user first). A pull request
+then the same command with `--publish` (it pushes to `media`: ask the user first; the ruleset
+_media branch_ lets only admins and the release app push there). A pull request
 that changes the reel's scripts or the workflow makes the reel too, without publishing; its run's
 artifact `promo-reel` has the GIF and the sheet to check.
 
