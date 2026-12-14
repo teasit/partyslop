@@ -483,8 +483,8 @@ node scripts/demo-reel.ts --style tv              # the TV buddy plays them, sta
 ```
 
 Needs Chromium and ffmpeg. The reel is German by default. `--lang en` writes `partyslop-reel-en.*`
-and by default runs games without built-in content (Besiedeln, Durak, Nine Men's Morris and Pair
-Hunt); English content covers only some games (see the language table in the README). Claude Code has a skill for the whole loop:
+and by default runs Colonize, Doodle, Durak, Map Guess, Snake Pit, Nine Men's Morris and Pair
+Hunt; English content covers only some games (see the language table in the README). Claude Code has a skill for the whole loop:
 `.claude/skills/demo-reel/SKILL.md`.
 
 The GIF in the README's Games section is `partyslop.gif` on the branch `media`: one commit that

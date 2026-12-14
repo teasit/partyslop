@@ -52,14 +52,14 @@ description: Make the looping promo animation for social media (22 s: 3.6 s per 
 | | |
 |---|---|
 | `games…` | the games, in order (any game with a demo, beta ones too) |
-| `--lang de` | language of the demos and the slogan. Built-in content (quiz questions, words, places) is complete only in German; English has it for some games (README language table). The `en` defaults are games without content – Besiedeln, Durak, Nine Men's Morris, Pair Hunt – and the script says so before it records if a game has no content in the language. Files get the language: `partyslop-tv-en.gif`, `tv-sheet-en.png` |
+| `--lang de` | language of the demos and the slogan. Built-in content (quiz questions, words, places) is complete only in German; English has it for some games (README language table). The `en` defaults – Colonize, Doodle, Durak, Map Guess, Snake Pit, Nine Men's Morris, Pair Hunt – use only games with English content or none, and the script says so before it records if a game has no content in the language. Files get the language: `partyslop-tv-en.gif`, `tv-sheet-en.png` |
 | `--at draw=21.5,poker=40` | clip start in seconds of the recording, instead of the automatic pick |
 | `--speed 1.5,poker=2` | playback speed: for all games, and/or per game |
 | `--gif-width 800`, `--gif-fps 20` | GIF size and frame rate (keep fps a divisor of 100: 10, 20, 25) |
 | `--mp4`, `--no-gif` | also the MP4 / skip the GIF |
 | `--fps 10`, `--quality 80` | frames per second of the clips and their WebP quality inside the SVG |
 | `--style tv` | the TV buddy style (below) instead of the framed clips |
-| `--readme` | the README's reel (below): `README_PRESET` = `--lang en --style tv --mp4`, also copied to `shots/reel/readme/` |
+| `--readme` | the README's reel (below): `README_PRESET` = `--lang en --style tv --mp4`, GIF 640 px unless `--gif-width`, also copied to `shots/reel/readme/` |
 | `--publish` | with `--readme`: put its GIF on the branch `media`, where the README shows it from – ask the user first |
 | `--fresh`, `--jobs 3`, `--record-only`, `--all` | see above |
 
@@ -78,8 +78,8 @@ other `--gif-width`s cost more.
 ## README reel (`--readme`)
 
 The README's Games section shows `partyslop.gif` from the branch `media` (via
-raw.githubusercontent.com). `--readme` makes it – English, because GitHub is, so the four games
-without built-in content, in the TV style, with an MP4 – and copies the result to
+raw.githubusercontent.com). `--readme` makes it – English, because GitHub is (`DEFAULT_GAMES.en`: seven
+games with English content or none), in the TV style, a 640 px GIF, with an MP4 – and copies the result to
 `shots/reel/readme/` (`partyslop.gif`, `partyslop.mp4`, `sheet.png`, `picks.json`). `--publish`
 then replaces `media` with one commit that holds only that GIF (`scripts/publish-reel.ts`; it
 refuses GIFs over 5 MB).
