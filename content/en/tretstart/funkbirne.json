@@ -1,0 +1,279 @@
+{
+  "name": "Signalbulb",
+  "tagline": "Every colour, every mood. From your phone.",
+  "pitchDate": "2012-09",
+  "origin": "crowd",
+  "tier": {
+    "multiplier": 1,
+    "label": "Broke even"
+  },
+  "sources": {
+    "tnw": {
+      "title": "The Next Web: \"The amazing LIFX hits Kickstarter to completely reimagine the lightbulb\" (17 September 2012)",
+      "url": "https://thenextweb.com/news/the-amazing-lifx-hits-kickstarter-completely-reimagine-lightbulb"
+    },
+    "buildings": {
+      "title": "Buildings: \"Smart bulb pioneer LIFX acquired by IoT services specialist (UPDATED)\" (12 February 2019)",
+      "url": "https://www.buildings.com/building-systems-om/lighting/article/55257902/smart-bulb-pioneer-lifx-acquired-by-iot-services-specialist-updated"
+    },
+    "stockhead": {
+      "title": "Stockhead: \"Buddy Platform eyes a bright future, picking up a smart-lighting company for $70m\" (7 February 2019)",
+      "url": "https://stockhead.com.au/tech/buddy-platform-eyes-a-bright-future-picking-up-a-smart-lighting-company-for-70m"
+    },
+    "il": {
+      "title": "Inside Lighting: \"Feit Acquires Australian Smart Lighting Brand\" (4 August 2022)",
+      "url": "https://inside.lighting/news/22-08/feit-acquires-australian-smart-lighting-brand"
+    },
+    "9to5": {
+      "title": "9to5Mac: \"LIFX lives on, as smart home brand is acquired; new products promised\" (8 August 2022)",
+      "url": "https://9to5mac.com/2022/08/08/lifx-lives/"
+    }
+  },
+  "facts": [
+    {
+      "value": "Wi-Fi + LED + colour",
+      "claim": "energy-saving LED bulb with Wi-Fi, in many colours, controlled by iPhone or Android",
+      "source": "tnw",
+      "via": "article text"
+    },
+    {
+      "value": "music, notifications",
+      "claim": "apps dim one bulb or the whole house, change colour, flash for messages and dance to music",
+      "source": "tnw",
+      "via": "article text"
+    },
+    {
+      "value": "up to 25 years",
+      "claim": "life of the bulb",
+      "source": "tnw",
+      "via": "article text"
+    },
+    {
+      "value": "110–260 V / 95%",
+      "claim": "runs on 110 to 260 volts, fits 95% of the world's power grids",
+      "source": "tnw",
+      "via": "article text"
+    },
+    {
+      "value": "$69",
+      "claim": "price of one bulb in the campaign",
+      "source": "tnw",
+      "via": "article text"
+    },
+    {
+      "value": "$100,000",
+      "claim": "crowdfunding campaign goal",
+      "source": "tnw",
+      "via": "article text"
+    },
+    {
+      "value": "7 / six months",
+      "claim": "seven people on the team, six months of development and testing",
+      "source": "tnw",
+      "via": "article text"
+    },
+    {
+      "value": "March 2013",
+      "claim": "planned delivery",
+      "source": "tnw",
+      "via": "article text"
+    },
+    {
+      "value": "$1.3M",
+      "claim": "result of the 2012 crowdfunding campaign, within a few days",
+      "source": "buildings",
+      "via": "article text"
+    },
+    {
+      "value": "almost 2M / over 100",
+      "claim": "lamps sold since 2015 and number of countries (company figures)",
+      "source": "buildings",
+      "via": "article text"
+    },
+    {
+      "value": "AU$4M / AU$3.3M / AU$4.7M",
+      "claim": "loss 2016 / 2017 / 2018",
+      "source": "buildings",
+      "via": "article text"
+    },
+    {
+      "value": "AU$38.5M",
+      "claim": "revenue in calendar year 2018",
+      "source": "stockhead",
+      "via": "article text"
+    },
+    {
+      "value": "$51M ($26.5M cash + $24.5M in shares)",
+      "claim": "sale to a listed IoT company in February 2019",
+      "source": "buildings",
+      "via": "article text; Stockhead, 7 Feb 2019"
+    },
+    {
+      "value": "April 2022",
+      "claim": "the buyer goes bust",
+      "source": "9to5",
+      "via": "article text"
+    },
+    {
+      "value": "August 2022",
+      "claim": "a lamp maker buys the brand and technology (assets only), price not disclosed",
+      "source": "il",
+      "via": "article text"
+    },
+    {
+      "value": "$690,000 / $6.9M / $69M",
+      "claim": "revenue at 10,000 / 100,000 / 1M bulbs",
+      "source": "calc",
+      "via": "$69 × units"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Signalbulb",
+      "text": "Every colour, every mood. From your phone.",
+      "kicker": "Back us and be the first to glow!",
+      "art": ["bulb"],
+      "notes": [
+        "Say hello, say your name",
+        "Dim the lights in the room if you can",
+        "One sentence: the light bulb, reinvented"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Light is old-fashioned",
+      "bullets": [
+        "On or off – that's all a switch can do",
+        "Always the same colour",
+        "Getting up to turn off the light"
+      ],
+      "art": ["switch"],
+      "notes": ["Ask the audience: who got up today just to turn off the light?"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Our solution",
+      "text": "An LED bulb with Wi-Fi. Just screw it into a normal socket and control it with your phone.",
+      "bullets": ["Every colour", "Dim with the app", "Saves power – lasts up to 25 years"],
+      "art": ["bulb", "phone"],
+      "notes": ["No rewiring, no electrician", "Works with iPhone and Android"]
+    },
+    {
+      "layout": "steps",
+      "title": "How it works",
+      "steps": [
+        {
+          "art": "bulb",
+          "text": "Screw in the bulb"
+        },
+        {
+          "art": "phone",
+          "text": "Open the app, pick a colour"
+        },
+        {
+          "art": "room",
+          "text": "The whole house glows the way you want"
+        }
+      ],
+      "notes": ["Three steps, explain them slowly"]
+    },
+    {
+      "layout": "bullets",
+      "title": "More than light",
+      "bullets": [
+        "Flashes when a message comes in",
+        "Dances to the beat of the music",
+        "Runs on 110 to 260 volts – in 95% of the world's power grids",
+        "Bulbs connect with each other"
+      ],
+      "notes": ["Show party mode!", "Can be sold worldwide"]
+    },
+    {
+      "layout": "model",
+      "title": "Our offer",
+      "cards": [
+        {
+          "value": "$69",
+          "label": "one bulb for backers"
+        },
+        {
+          "value": "$100,000",
+          "label": "campaign goal"
+        }
+      ],
+      "text": "With the money we go into mass production.",
+      "notes": ["Early backers get the best price"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Team & next steps",
+      "items": [
+        {
+          "date": "So far",
+          "text": "7 people, six months of development and testing"
+        },
+        {
+          "date": "Today",
+          "text": "Crowdfunding campaign launches"
+        },
+        {
+          "date": "March 2013",
+          "text": "Delivery to all backers"
+        }
+      ],
+      "notes": ["Small team, big plan", "What's the money for? Production!"]
+    },
+    {
+      "layout": "chart",
+      "title": "Sample calculation: revenue from bulbs",
+      "bars": [
+        {
+          "label": "10,000 bulbs",
+          "value": 690000,
+          "text": "$690,000"
+        },
+        {
+          "label": "100,000 bulbs",
+          "value": 6900000,
+          "text": "$6.9M"
+        },
+        {
+          "label": "1M bulbs",
+          "value": 69000000,
+          "text": "$69M"
+        }
+      ],
+      "footnote": "Assumption: $69 per bulb. Sample calculation, not a forecast.",
+      "notes": ["Every socket in the world is a customer", "Think big!"]
+    }
+  ],
+  "reveal": {
+    "basis": "LIFX (Australia)",
+    "headline": "Lots of customers, but a loss every year – sold for $51M, half of it in shares.",
+    "timeline": [
+      {
+        "date": "2012",
+        "text": "The campaign brings in $1.3M instead of $100,000 within a few days."
+      },
+      {
+        "date": "2016–2018",
+        "text": "A loss every year: AU$4M, AU$3.3M, AU$4.7M. Revenue 2018: AU$38.5M."
+      },
+      {
+        "date": "Feb 2019",
+        "text": "Sold to a listed IoT company for $51M: $26.5M cash, $24.5M in its shares."
+      },
+      {
+        "date": "April 2022",
+        "text": "The buyer goes bust."
+      },
+      {
+        "date": "Aug 2022",
+        "text": "A lamp maker buys the brand and technology. Price not disclosed."
+      }
+    ],
+    "summary": "According to the company almost 2M lamps sold in over 100 countries – but the sale only brought $51M, half of it in shares of a company that later went bust.",
+    "art": "bulb"
+  }
+}

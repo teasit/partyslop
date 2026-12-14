@@ -1,0 +1,266 @@
+{
+  "name": "Mathfox",
+  "tagline": "Maths tutoring in your pocket.",
+  "pitchDate": "2015-09",
+  "origin": "tv",
+  "tier": {
+    "multiplier": 1,
+    "label": "Broke even"
+  },
+  "sources": {
+    "dhdl2": {
+      "title": "Wikipedia (de): start-up TV show, season 2 (revision 267374458)",
+      "url": "https://de.wikipedia.org/w/index.php?title=Die_H%C3%B6hle_der_L%C3%B6wen%2FStaffel_2&oldid=267374458"
+    },
+    "wiki": {
+      "title": "Wikipedia (de): \"Math42\" (revision of 22 June 2025)",
+      "url": "https://de.wikipedia.org/w/index.php?title=Math42&oldid=257254911"
+    },
+    "tsp": {
+      "title": "Der Tagesspiegel: \"Berliner Familie verkauft App für 12 Millionen Euro\", 19 Oct 2017",
+      "url": "https://www.tagesspiegel.de/wirtschaft/math42-berliner-familie-verkauft-app-fuer-12-millionen-euro/20479708.html"
+    }
+  },
+  "facts": [
+    {
+      "value": "14 and 15",
+      "claim": "ages of the two brothers when they tutored other pupils and had the idea",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "2013",
+      "claim": "idea and first version of the app",
+      "source": "wiki",
+      "via": "infobox"
+    },
+    {
+      "value": "father",
+      "claim": "the father used to program chess computers and co-wrote the app",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "step by step",
+      "claim": "solutions to expand, explanations, function graphs, practice exercises",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "terms to matrices",
+      "claim": "terms, functions, equations, matrices",
+      "source": "wiki",
+      "via": "math-42.de"
+    },
+    {
+      "value": "15 Sep 2015",
+      "claim": "appearance on a start-up TV show",
+      "source": "dhdl2",
+      "via": "article text"
+    },
+    {
+      "value": "€2M for 20%",
+      "claim": "offer on the show, the highest ask on the show so far",
+      "source": "wiki",
+      "via": "Gründerszene"
+    },
+    {
+      "value": "€10M",
+      "claim": "valuation according to the offer",
+      "source": "dhdl2",
+      "via": "article text"
+    },
+    {
+      "value": "€100M",
+      "claim": "market value an investor on the show thought the app could reach",
+      "source": "wiki",
+      "via": "Gründerszene"
+    },
+    {
+      "value": "no deal",
+      "claim": "no investment, partly because the father was managing director",
+      "source": "wiki",
+      "via": "Gründerszene"
+    },
+    {
+      "value": "almost 3M",
+      "claim": "downloads by October 2017",
+      "source": "tsp",
+      "via": "article text"
+    },
+    {
+      "value": "€12M",
+      "claim": "sale price in 2017 to a US education provider",
+      "source": "tsp",
+      "via": "article text"
+    },
+    {
+      "value": "30 Dec 2019",
+      "claim": "app discontinued and replaced by an app of the buyer",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "€10M",
+      "claim": "value of 20% at a company value of €50M",
+      "source": "calc",
+      "via": "20% × €50M"
+    },
+    {
+      "value": "€20M",
+      "claim": "value of 20% at a company value of €100M",
+      "source": "calc",
+      "via": "20% × €100M"
+    },
+    {
+      "value": "×1.2",
+      "claim": "sale price relative to the valuation on the show",
+      "source": "calc",
+      "via": "€12M ÷ €10M"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Mathfox",
+      "text": "Maths tutoring in your pocket.",
+      "kicker": "Two brothers, one app that explains every maths problem.",
+      "art": ["app"],
+      "notes": ["Say hello, say your name", "Ask the audience: who had maths tutoring at school?"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Maths frustration at home",
+      "bullets": [
+        "Homework, nobody can help",
+        "Tutoring is expensive",
+        "Answers in the book don't show the way"
+      ],
+      "art": ["frust"],
+      "notes": ["Every family knows this", "Keep it short"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Our solution",
+      "text": "An app that solves every problem step by step – and explains every step.",
+      "bullets": ["Type in the problem", "Expand the solution", "Graphs and exercises too"],
+      "art": ["app"],
+      "notes": ["Not just the result – the way!", "Like a tutor who never gets tired"]
+    },
+    {
+      "layout": "steps",
+      "title": "How it works",
+      "steps": [
+        {
+          "art": "app",
+          "text": "Type in the problem"
+        },
+        {
+          "art": "steps",
+          "text": "Solution step by step"
+        },
+        {
+          "art": "graph",
+          "text": "Look at the graph, practise, understand"
+        }
+      ],
+      "notes": ["Three steps, explain them slowly", "From terms to matrices"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Who needs us",
+      "bullets": [
+        "Pupils doing their homework",
+        "Families who want to save on tutoring",
+        "Teachers in class",
+        "Textbook publishers for their products"
+      ],
+      "notes": ["Several target groups, one product", "Publishers can pay"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Our team",
+      "items": [
+        {
+          "date": "At 14 and 15",
+          "text": "The brothers tutor – and notice: the questions keep repeating."
+        },
+        {
+          "date": "2013",
+          "text": "The idea becomes an app – the father used to program chess computers."
+        },
+        {
+          "date": "Next",
+          "text": "More languages, more countries, publishers as partners"
+        }
+      ],
+      "notes": [
+        "A family company with lots of maths know-how",
+        "The brothers are the face of the company"
+      ]
+    },
+    {
+      "layout": "model",
+      "title": "Our offer",
+      "cards": [
+        {
+          "value": "€2M",
+          "label": "for 20% of the company"
+        },
+        {
+          "value": "€10M",
+          "label": "company value today"
+        }
+      ],
+      "text": "The highest ask there's ever been here – because the app can reach every pupil.",
+      "notes": ["Stay confident", "Software grows without warehouses and vans"]
+    },
+    {
+      "layout": "chart",
+      "title": "Sample calculation: what 20% can be worth",
+      "bars": [
+        {
+          "label": "Today: €10M",
+          "value": 2000000,
+          "text": "€2M"
+        },
+        {
+          "label": "At €50M",
+          "value": 10000000,
+          "text": "€10M"
+        },
+        {
+          "label": "At €100M",
+          "value": 20000000,
+          "text": "€20M"
+        }
+      ],
+      "footnote": "Assumption: the company value rises. Sample calculation, not a forecast.",
+      "notes": ["Think big!", "Every school in the world has maths"]
+    }
+  ],
+  "reveal": {
+    "basis": "Math42 (Germany)",
+    "headline": "Sold without a deal – for a bit more than the value from the show.",
+    "timeline": [
+      {
+        "date": "Sep 2015",
+        "text": "An investor on the show thinks the app could be worth €100M – still no deal, partly because the father is managing director."
+      },
+      {
+        "date": "2017",
+        "text": "Almost 3M downloads."
+      },
+      {
+        "date": "Oct 2017",
+        "text": "Sold to a US education provider for €12M."
+      },
+      {
+        "date": "Dec 2019",
+        "text": "The app is discontinued and replaced by an app of the buyer."
+      }
+    ],
+    "summary": "€12M instead of a €10M valuation: whoever had got in on the show would have got about ×1.2.",
+    "art": "sold"
+  }
+}

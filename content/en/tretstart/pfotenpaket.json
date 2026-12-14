@@ -1,0 +1,251 @@
+{
+  "name": "Pawparcel",
+  "tagline": "Everything for your pet. One click to your door.",
+  "pitchDate": "1999-03",
+  "origin": "vc",
+  "tier": {
+    "multiplier": 0,
+    "label": "Bust"
+  },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: \"Pets.com\" (revision of 9 December 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Pets.com&oldid=1390528219"
+    }
+  },
+  "facts": [
+    {
+      "value": "Nov 1998",
+      "claim": "website online",
+      "source": "wiki",
+      "via": "Yahoo! News"
+    },
+    {
+      "value": "Feb 1999",
+      "claim": "company founded",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "$10.5M",
+      "claim": "first funding round in March 1999",
+      "source": "wiki",
+      "via": "MarketWatch"
+    },
+    {
+      "value": "$1 / 10 / 100M",
+      "claim": "yearly revenue at 10,000 / 100,000 / 1M customers spending $100 a year",
+      "source": "calc",
+      "via": "customers × $100 (assumption)"
+    },
+    {
+      "value": "$619,000",
+      "claim": "revenue in the first business year (Feb–Sep 1999)",
+      "source": "wiki",
+      "via": "Thinking Inside the Box (book)"
+    },
+    {
+      "value": "$11.8M",
+      "claim": "advertising spending in the first business year",
+      "source": "wiki",
+      "via": "Thinking Inside the Box (book)"
+    },
+    {
+      "value": "about a third",
+      "claim": "selling price relative to purchase price",
+      "source": "wiki",
+      "via": "Thinking Inside the Box (book)"
+    },
+    {
+      "value": "2–4%",
+      "claim": "usual profit margin in pet supplies",
+      "source": "wiki",
+      "via": "Thinking Inside the Box (book)"
+    },
+    {
+      "value": "$1.2M",
+      "claim": "cost of the first nationwide TV ad (Jan 2000)",
+      "source": "wiki",
+      "via": "CNNMoney, 1 Mar 2007"
+    },
+    {
+      "value": "$82.5M",
+      "claim": "proceeds of the IPO in February 2000",
+      "source": "wiki",
+      "via": "CNET"
+    },
+    {
+      "value": "7 Nov 2000",
+      "claim": "closure announced",
+      "source": "wiki",
+      "via": "CNNMoney, 7 Nov 2000"
+    },
+    {
+      "value": "255 of 320",
+      "claim": "employees laid off",
+      "source": "wiki",
+      "via": "NBC News; Wall Street Journal"
+    },
+    {
+      "value": "about 570,000",
+      "claim": "customers before the closure",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "Jan 2001",
+      "claim": "wind-down completed",
+      "source": "wiki",
+      "via": "Computerworld"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Pawparcel",
+      "text": "Everything for your pet. One click to your door.",
+      "kicker": "We're looking for $10.5M for a big launch.",
+      "art": ["shop"],
+      "notes": [
+        "Say hello, say your name",
+        "Ask: who has a pet?",
+        "The internet is the future – everybody can feel it"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Lugging pet food is annoying",
+      "bullets": [
+        "Heavy sacks from the shop to your home",
+        "Cat litter, tins, toys – all separately",
+        "The pet shop is closed when the food runs out"
+      ],
+      "art": ["sack"],
+      "notes": ["Every pet owner knows this", "Briefly act out how heavy a sack like that is"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Our solution",
+      "text": "An online shop for pet supplies. Order on your computer, we deliver to your front door.",
+      "bullets": ["Open around the clock", "Huge choice", "Discounts and free shipping"],
+      "art": ["shop", "common/truck"],
+      "notes": ["We're the pet shop on the internet", "Stress free shipping!"]
+    },
+    {
+      "layout": "steps",
+      "title": "How it works",
+      "steps": [
+        {
+          "art": "shop",
+          "text": "Order in the shop"
+        },
+        {
+          "art": "common/truck",
+          "text": "We deliver to your door"
+        },
+        {
+          "art": "dog",
+          "text": "Happy pet, no lugging"
+        }
+      ],
+      "notes": ["Three steps, really simple", "Customers never have to lug anything again"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Our edge",
+      "bullets": [
+        "Online since November 1998",
+        "Our own warehouses planned all over the country",
+        "Big advertising campaign: everybody should know us",
+        "Whoever gets there first wins the market"
+      ],
+      "notes": ["Build the brand before others arrive", "We want to be the best-known pet shop"]
+    },
+    {
+      "layout": "model",
+      "title": "Business model",
+      "cards": [
+        {
+          "value": "online",
+          "label": "shop for pet supplies"
+        },
+        {
+          "value": "free",
+          "label": "shipping to your door"
+        }
+      ],
+      "text": "First win lots of customers with discounts, later earn money with pricier products.",
+      "notes": ["Growth first, profit comes later", "That's how everybody on the internet does it"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Team & next steps",
+      "items": [
+        {
+          "date": "Nov 1998",
+          "text": "Website online"
+        },
+        {
+          "date": "Feb 1999",
+          "text": "Company founded"
+        },
+        {
+          "date": "Next",
+          "text": "Build warehouses, advertise in many cities, go public some day"
+        }
+      ],
+      "notes": ["What's the money for?", "Warehouses and advertising – big and fast"]
+    },
+    {
+      "layout": "chart",
+      "title": "Sample calculation: revenue per year",
+      "bars": [
+        {
+          "label": "10,000 customers",
+          "value": 1000000,
+          "text": "$1M"
+        },
+        {
+          "label": "100,000 customers",
+          "value": 10000000,
+          "text": "$10M"
+        },
+        {
+          "label": "1M customers",
+          "value": 100000000,
+          "text": "$100M"
+        }
+      ],
+      "footnote": "Assumption: $100 spent per customer and year. Sample calculation, not a forecast.",
+      "notes": ["Think big!", "Every household with a pet is a customer"]
+    }
+  ],
+  "reveal": {
+    "basis": "Pets.com (USA)",
+    "headline": "The company sold its goods for about a third of what it paid for them itself.",
+    "timeline": [
+      {
+        "date": "Feb–Sep 1999",
+        "text": "First business year: $619,000 revenue, but $11.8M on advertising."
+      },
+      {
+        "date": "Jan 2000",
+        "text": "First nationwide TV ad for $1.2M."
+      },
+      {
+        "date": "Feb 2000",
+        "text": "IPO, $82.5M raised."
+      },
+      {
+        "date": "7 Nov 2000",
+        "text": "The company announces its closure, 255 of 320 employees are laid off."
+      },
+      {
+        "date": "Jan 2001",
+        "text": "The wind-down is completed."
+      }
+    ],
+    "summary": "About 570,000 customers, but no profit: less than two years after the funding the company was dissolved.",
+    "art": "cheap"
+  }
+}

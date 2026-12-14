@@ -1,0 +1,226 @@
+{
+  "name": "Thermosponge",
+  "tagline": "The sponge that changes how hard it is.",
+  "pitchDate": "2012-10",
+  "origin": "tv",
+  "tier": {
+    "multiplier": 10,
+    "label": "Jackpot"
+  },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: \"Scrub Daddy\" (revision 1390951083)",
+      "url": "https://en.wikipedia.org/w/index.php?oldid=1390951083"
+    }
+  },
+  "facts": [
+    {
+      "value": "2012",
+      "claim": "year founded",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "firm when cold, soft when warm",
+      "claim": "foam goes firm in cold water and soft in warm water",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "$200,000 for 20%",
+      "claim": "offer on the start-up TV show, Oct 2012",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "42,000 in under 7 min",
+      "claim": "sales on TV shopping the day after the broadcast",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "> $100M",
+      "claim": "revenue by January 2017",
+      "source": "wiki",
+      "via": "Bon Appétit"
+    },
+    {
+      "value": "> $926M",
+      "claim": "retail sales by May 2023",
+      "source": "wiki",
+      "via": "Investopedia"
+    },
+    {
+      "value": "273",
+      "claim": "employees",
+      "source": "wiki",
+      "via": "infobox"
+    },
+    {
+      "value": "$4M",
+      "claim": "sample calculation: 1M sponges × $4",
+      "source": "calc",
+      "via": "assumption $4 per sponge"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Thermosponge",
+      "text": "The sponge that changes how hard it is.",
+      "kicker": "We're looking for investors.",
+      "art": ["sponge"],
+      "notes": ["Say hello, say your name", "One sentence: what's the product?"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Washing up is annoying",
+      "bullets": [
+        "Hard sponges scratch pots",
+        "Soft sponges can't handle crusts",
+        "Old sponges smell"
+      ],
+      "art": ["pan"],
+      "notes": ["Everybody has a sink", "Who has two sponges in their kitchen?"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Our solution",
+      "bullets": [
+        "One sponge for everything",
+        "A special foam changes how hard it is",
+        "With a face – you recognise it instantly"
+      ],
+      "art": ["sponge"],
+      "notes": ["The face is on purpose", "It stands out in the shop"]
+    },
+    {
+      "layout": "steps",
+      "title": "How it works",
+      "steps": [
+        {
+          "art": "cold",
+          "text": "Cold water: firm for scrubbing"
+        },
+        {
+          "art": "warm",
+          "text": "Warm water: soft for wiping"
+        },
+        {
+          "art": "pan",
+          "text": "One sponge for the whole sink"
+        }
+      ],
+      "notes": ["Explain it slowly", "That's the trick: temperature!"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Why we win",
+      "bullets": [
+        "Nobody else has this foam",
+        "Works for pots, glass and the car",
+        "The face makes it a brand",
+        "People buy it again and again"
+      ],
+      "notes": ["Stress the repeat purchases"]
+    },
+    {
+      "layout": "model",
+      "title": "Business model",
+      "cards": [
+        {
+          "value": "shops",
+          "label": "supermarkets and chemists"
+        },
+        {
+          "value": "TV",
+          "label": "TV shopping"
+        }
+      ],
+      "text": "A sponge is used up quickly – customers buy again and again.",
+      "notes": ["Small product, huge numbers"]
+    },
+    {
+      "layout": "model",
+      "title": "Our offer",
+      "cards": [
+        {
+          "value": "$200,000",
+          "label": "is what we're looking for"
+        },
+        {
+          "value": "20%",
+          "label": "of the company is what you get for it"
+        }
+      ],
+      "text": "With your money we'll grow faster than any copycat.",
+      "notes": ["Say clearly how much you want", "Why is this a good offer?"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Next steps",
+      "items": [
+        {
+          "date": "2012",
+          "text": "Company founded"
+        },
+        {
+          "date": "Now",
+          "text": "Win over big retailers"
+        },
+        {
+          "date": "After that",
+          "text": "New shapes and colours"
+        }
+      ],
+      "notes": ["What's the money for?"]
+    },
+    {
+      "layout": "chart",
+      "title": "Sample calculation: revenue",
+      "bars": [
+        {
+          "label": "100,000 units",
+          "value": 400000,
+          "text": "$0.4M"
+        },
+        {
+          "label": "1M units",
+          "value": 4000000,
+          "text": "$4M"
+        },
+        {
+          "label": "10M units",
+          "value": 40000000,
+          "text": "$40M"
+        }
+      ],
+      "footnote": "Assumption: $4 per sponge. Sample calculation, not a forecast.",
+      "notes": ["Every household needs sponges"]
+    }
+  ],
+  "reveal": {
+    "basis": "Scrub Daddy (USA)",
+    "headline": "The day after the broadcast: 42,000 sponges sold in under 7 minutes.",
+    "timeline": [
+      {
+        "date": "Oct 2012",
+        "text": "Appearance on a start-up TV show, $200,000 for 20%."
+      },
+      {
+        "date": "The day after",
+        "text": "42,000 units in under 7 minutes on TV shopping."
+      },
+      {
+        "date": "Jan 2017",
+        "text": "Over $100M revenue."
+      },
+      {
+        "date": "May 2023",
+        "text": "Over $926M retail sales in total."
+      }
+    ],
+    "summary": "A sponge turned into a brand with over 270 employees.",
+    "art": "sponge"
+  }
+}

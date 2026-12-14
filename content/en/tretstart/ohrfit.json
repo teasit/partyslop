@@ -1,0 +1,314 @@
+{
+  "name": "Earfit",
+  "tagline": "A computer in your ear. No cables at all.",
+  "pitchDate": "2014-02",
+  "origin": "crowd",
+  "tier": {
+    "multiplier": 0.1,
+    "label": "Almost all gone"
+  },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: \"Bragi (company)\" (revision of 11 December 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Bragi_(company)&oldid=1390954161"
+    },
+    "pr": {
+      "title": "PR Newswire: \"The World's First Smart Wireless Headphones – The Dash – Starts Crowdfunding Campaign\", 11 Feb 2014",
+      "url": "https://www.prnewswire.co.uk/news-releases/the-worlds-first-smart-wireless-headphones--the-dash--starts-crowdfunding-campaign-244852341.html"
+    },
+    "eng15": {
+      "title": "Engadget: \"An exclusive look at Bragi's ambitious smart headphones\", 5 Jan 2015",
+      "url": "https://www.engadget.com/2015-01-05-bragi-dash-exclusive.html"
+    },
+    "eng19": {
+      "title": "Engadget: \"Bragi sells off its in-ear headphone business as it focuses on software\", 1 Apr 2019",
+      "url": "https://www.engadget.com/2019/04/01/bragi-sells-off-hardware-business/"
+    }
+  },
+  "facts": [
+    {
+      "value": "2013",
+      "claim": "founded in Munich",
+      "source": "wiki",
+      "via": "infobox"
+    },
+    {
+      "value": "head of design",
+      "claim": "the founder was previously head of design at an audio group",
+      "source": "wiki",
+      "via": "Kickstarter project page"
+    },
+    {
+      "value": "$260,000",
+      "claim": "crowdfunding campaign goal",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "9 Feb 2014",
+      "claim": "campaign launches",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "from $179",
+      "claim": "price for backers",
+      "source": "pr",
+      "via": "article text"
+    },
+    {
+      "value": "4 GB",
+      "claim": "built-in music storage for about 1,000 songs",
+      "source": "pr",
+      "via": "article text"
+    },
+    {
+      "value": "pulse & steps",
+      "claim": "measures pace, steps, distance, pulse, oxygen saturation and energy used",
+      "source": "pr",
+      "via": "article text"
+    },
+    {
+      "value": "swipe",
+      "claim": "swipe to switch ambient sound on and off",
+      "source": "pr",
+      "via": "article text"
+    },
+    {
+      "value": "Nov 2014",
+      "claim": "planned start of mass production",
+      "source": "wiki",
+      "via": "Hongkiat, 13 Feb 2014"
+    },
+    {
+      "value": "over $3M",
+      "claim": "result of the campaign, the highest in Europe",
+      "source": "eng15",
+      "via": "article text"
+    },
+    {
+      "value": "end of 2015",
+      "claim": "market launch, about a year later than planned",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "$22M",
+      "claim": "investment in November 2015, 85 employees",
+      "source": "wiki",
+      "via": "Crowdfund Insider, 3 Nov 2015"
+    },
+    {
+      "value": "over 100,000",
+      "claim": "devices sold by April 2017",
+      "source": "wiki",
+      "via": "The Next Web, 5 May 2017"
+    },
+    {
+      "value": "1 Apr 2019",
+      "claim": "hardware business sold to an unnamed company, focus on software and patent licences",
+      "source": "eng19",
+      "via": "article text"
+    },
+    {
+      "value": "26 Aug 2019",
+      "claim": "insolvency proceedings of the US subsidiary",
+      "source": "wiki",
+      "via": "businessbankruptcies.com"
+    },
+    {
+      "value": "$179,000",
+      "claim": "campaign revenue at 1,000 backers",
+      "source": "calc",
+      "via": "1,000 × $179"
+    },
+    {
+      "value": "$895,000",
+      "claim": "campaign revenue at 5,000 backers",
+      "source": "calc",
+      "via": "5,000 × $179"
+    },
+    {
+      "value": "$1.79M",
+      "claim": "campaign revenue at 10,000 backers",
+      "source": "calc",
+      "via": "10,000 × $179"
+    },
+    {
+      "value": "about 1,500",
+      "claim": "backers needed for the goal",
+      "source": "calc",
+      "via": "$260,000 ÷ $179 ≈ 1,453"
+    },
+    {
+      "value": "overtaken",
+      "claim": "the earbuds were quickly overshadowed by other wireless earbuds",
+      "source": "eng19",
+      "via": "article text"
+    },
+    {
+      "value": "31 Mar 2014",
+      "claim": "end of the campaign",
+      "source": "wiki",
+      "via": "article text"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Earfit",
+      "text": "A computer in your ear. No cables at all.",
+      "kicker": "Back us from $179 – and be the first with Earfit.",
+      "art": ["buds"],
+      "notes": [
+        "Say hello, say your name",
+        "Ask the audience: who has ever got tangled in a cable while jogging?"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Sport with a tangle of cables",
+      "bullets": [
+        "Cables get tangled",
+        "The phone always has to come along",
+        "Chest strap, watch, headphones – three devices"
+      ],
+      "art": ["tangle"],
+      "notes": ["Every runner knows the problem", "Keep it short"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Our solution",
+      "text": "Two wireless earbuds with built-in music storage and sensors.",
+      "bullets": [
+        "4 GB for about 1,000 songs",
+        "Measures pulse and steps",
+        "Works without a phone too"
+      ],
+      "art": ["buds"],
+      "notes": ["Stress this: not a single cable", "Music and fitness in one"]
+    },
+    {
+      "layout": "steps",
+      "title": "How it works",
+      "steps": [
+        {
+          "art": "buds",
+          "text": "Put in the earbuds"
+        },
+        {
+          "art": "runner",
+          "text": "Start running – Earfit measures along"
+        },
+        {
+          "art": "heartbeat",
+          "text": "Pulse and pace straight into your ear"
+        }
+      ],
+      "notes": ["Three steps, explain them slowly", "Control by swiping at your ear"]
+    },
+    {
+      "layout": "bullets",
+      "title": "What Earfit measures",
+      "bullets": [
+        "Pace, steps, distance",
+        "Pulse and oxygen in the blood",
+        "Energy used",
+        "Swipe to hear your surroundings"
+      ],
+      "notes": [
+        "Otherwise only a chest strap plus a watch can do that",
+        "Safety: hear cars thanks to swiping"
+      ]
+    },
+    {
+      "layout": "model",
+      "title": "The campaign",
+      "cards": [
+        {
+          "value": "$260,000",
+          "label": "goal"
+        },
+        {
+          "value": "from $179",
+          "label": "per pair for backers"
+        }
+      ],
+      "text": "Every backer gets one of the first pairs.",
+      "notes": ["Back us now = delivered first", "The goal is deliberately low"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Team & next steps",
+      "items": [
+        {
+          "date": "2013",
+          "text": "Founded in Munich, the founder comes from design at an audio group"
+        },
+        {
+          "date": "Feb 2014",
+          "text": "Crowdfunding campaign"
+        },
+        {
+          "date": "Nov 2014",
+          "text": "Start of mass production"
+        }
+      ],
+      "notes": [
+        "What's the money for? Tooling for production",
+        "Experienced team from the audio industry"
+      ]
+    },
+    {
+      "layout": "chart",
+      "title": "Sample calculation: campaign",
+      "bars": [
+        {
+          "label": "1,000 backers",
+          "value": 179000,
+          "text": "$179,000"
+        },
+        {
+          "label": "5,000 backers",
+          "value": 895000,
+          "text": "$895,000"
+        },
+        {
+          "label": "10,000 backers",
+          "value": 1790000,
+          "text": "$1.79M"
+        }
+      ],
+      "footnote": "Assumption: $179 per pair. Sample calculation, not a forecast.",
+      "notes": ["Think big!", "With 1,500 backers the goal is reached"]
+    }
+  ],
+  "reveal": {
+    "basis": "Bragi (Germany)",
+    "headline": "A pioneer of wireless earbuds – but the big players overtook it.",
+    "timeline": [
+      {
+        "date": "March 2014",
+        "text": "Over $3M raised – the highest crowdfunding campaign in Europe."
+      },
+      {
+        "date": "End of 2015",
+        "text": "Market launch, about a year later than planned. $22M from investors."
+      },
+      {
+        "date": "Apr 2017",
+        "text": "Over 100,000 devices sold."
+      },
+      {
+        "date": "Apr 2019",
+        "text": "The hardware business is sold, the earbuds disappear."
+      },
+      {
+        "date": "Aug 2019",
+        "text": "Insolvency proceedings of the US subsidiary."
+      }
+    ],
+    "summary": "The company only lives on software, patent licences and consulting for other manufacturers.",
+    "art": "packed"
+  }
+}

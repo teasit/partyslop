@@ -1,0 +1,259 @@
+{
+  "name": "Findlet",
+  "tagline": "Never search for your keys again.",
+  "pitchDate": "2013-06",
+  "origin": "crowd",
+  "tier": {
+    "multiplier": 2,
+    "label": "Doubled"
+  },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: \"Tile (company)\" (revision of 7 November 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Tile_(company)&oldid=1384351896"
+    },
+    "techcrunch": {
+      "title": "TechCrunch: \"Tile Grabs $2.6M Via Selfstarter For Its Lost Property-Finding Bluetooth Tags Plus App\" (24 Jul 2013)",
+      "url": "https://techcrunch.com/2013/07/24/tile-grabs-2-6m-via-selfstarter-for-its-lost-property-finding-bluetooth-tags-plus-app/"
+    },
+    "reuters": {
+      "title": "Reuters via Tech Newsday: \"Tile Inc, Apple Critic, Acquired by Life360 For $205 Mln\" (23 Nov 2021)",
+      "url": "https://technewsday.com/tile-inc-apple-critic-acquired-by-life360-for-205-mln/"
+    }
+  },
+  "facts": [
+    {
+      "value": "$20,000",
+      "claim": "pre-order campaign goal",
+      "source": "techcrunch",
+      "via": "article text"
+    },
+    {
+      "value": "$200,000",
+      "claim": "seed money from a start-up programme",
+      "source": "techcrunch",
+      "via": "article text"
+    },
+    {
+      "value": "$25",
+      "claim": "price per tag",
+      "source": "techcrunch",
+      "via": "article text"
+    },
+    {
+      "value": "30 m",
+      "claim": "Bluetooth range",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "about 1 year",
+      "claim": "battery life of the first generation",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "speaker + search across all users",
+      "claim": "tag beeps at the touch of a button; every app anonymously reports other people's tags nearby",
+      "source": "techcrunch",
+      "via": "article text"
+    },
+    {
+      "value": "winter 2013/14",
+      "claim": "planned shipping start",
+      "source": "techcrunch",
+      "via": "article text"
+    },
+    {
+      "value": "$250,000 / $2.5M / $25M",
+      "claim": "sample calculation revenue",
+      "source": "calc",
+      "via": "10,000 / 100,000 / 1M tags × $25"
+    },
+    {
+      "value": "$2.6M, about 50,000 backers",
+      "claim": "campaign result after 34 days, 130 times the goal",
+      "source": "techcrunch",
+      "via": "article text"
+    },
+    {
+      "value": "$13M",
+      "claim": "funding round 2014",
+      "source": "wiki",
+      "via": "VentureBeat, 1 Oct 2014"
+    },
+    {
+      "value": "Sep 2015",
+      "claim": "new generation, also finds the phone",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "May 2020",
+      "claim": "dispute with a big smartphone maker over its own finding feature",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "$205M",
+      "claim": "sale to a maker of family location apps, Nov 2021",
+      "source": "reuters",
+      "via": "article text"
+    },
+    {
+      "value": "$141M / 1.45×",
+      "claim": "venture capital raised since 2012; sale price as a multiple of it",
+      "source": "reuters",
+      "via": "article text"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Findlet",
+      "text": "Never search for your keys again.",
+      "kicker": "Pre-order now – and help us launch!",
+      "art": ["tag"],
+      "notes": ["Say hello, say your name", "Ask: who has already searched for something today?"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Where on earth is …?",
+      "bullets": [
+        "Keys gone, late again",
+        "Backpack forgotten on the train",
+        "Wallet somewhere in the flat"
+      ],
+      "art": ["keys"],
+      "notes": ["Truly everybody knows this problem", "Tell a short search story"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Our solution",
+      "text": "A small tag for everything you lose – you find it with your phone.",
+      "bullets": [
+        "Bluetooth, up to 30 m range",
+        "Beeps at the touch of a button",
+        "Battery lasts about 1 year"
+      ],
+      "art": ["tag", "phone"],
+      "notes": ["No charging needed", "As small as a matchbook"]
+    },
+    {
+      "layout": "steps",
+      "title": "How it works",
+      "steps": [
+        {
+          "art": "keys",
+          "text": "Tag on your keys"
+        },
+        {
+          "art": "phone",
+          "text": "The app shows where it was last"
+        },
+        {
+          "art": "tag",
+          "text": "Nearby: it beeps"
+        }
+      ],
+      "notes": ["Three steps, really simple", "The app remembers the last place"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Our trick: everybody helps search",
+      "bullets": [
+        "Every app recognises every tag nearby",
+        "The owner gets the location reported anonymously",
+        "The more users, the better you find things",
+        "A lost-property office that grows with every customer"
+      ],
+      "notes": ["That's the network effect!", "Every new customer helps all the others"]
+    },
+    {
+      "layout": "model",
+      "title": "Business model",
+      "cards": [
+        {
+          "value": "$25",
+          "label": "per tag"
+        },
+        {
+          "value": "about 1 year",
+          "label": "then a new tag"
+        }
+      ],
+      "text": "Once you have Findlet, you buy new ones every year – for keys, bag, bike.",
+      "notes": ["Repeat purchases are built in", "Everybody has more than one thing they lose"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Next steps",
+      "items": [
+        {
+          "date": "So far",
+          "text": "$200,000 seed money from a start-up programme"
+        },
+        {
+          "date": "Now",
+          "text": "Pre-orders, goal: $20,000"
+        },
+        {
+          "date": "Winter 2013/14",
+          "text": "Shipping to all pre-order customers"
+        }
+      ],
+      "notes": ["The goal is modest", "Pre-orders pay for production"]
+    },
+    {
+      "layout": "chart",
+      "title": "Sample calculation: revenue",
+      "bars": [
+        {
+          "label": "10,000 tags",
+          "value": 250000,
+          "text": "$250,000"
+        },
+        {
+          "label": "100,000 tags",
+          "value": 2500000,
+          "text": "$2.5M"
+        },
+        {
+          "label": "1M tags",
+          "value": 25000000,
+          "text": "$25M"
+        }
+      ],
+      "footnote": "Assumption: $25 per tag. Sample calculation, not a forecast.",
+      "notes": ["And every year replacement purchases come on top", "Think big!"]
+    }
+  ],
+  "reveal": {
+    "basis": "Tile (USA)",
+    "headline": "They wanted $20,000 – they got $2.6M. Later a smartphone giant became a competitor.",
+    "timeline": [
+      {
+        "date": "July 2013",
+        "text": "$2.6M from about 50,000 pre-order customers, 130 times the goal."
+      },
+      {
+        "date": "2014",
+        "text": "Funding round of $13M."
+      },
+      {
+        "date": "Sep 2015",
+        "text": "New generation: the tag also finds your phone."
+      },
+      {
+        "date": "May 2020",
+        "text": "Dispute with a big smartphone maker over its own finding feature."
+      },
+      {
+        "date": "Nov 2021",
+        "text": "Sold for $205M to a maker of family location apps."
+      }
+    ],
+    "summary": "$141M venture capital, sold for $205M: according to the press 1.45 times the money put in.",
+    "art": "tag"
+  }
+}

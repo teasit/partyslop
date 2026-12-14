@@ -52,7 +52,7 @@ description: Make the looping promo animation for social media (22 s: 3.6 s per 
 | | |
 |---|---|
 | `games…` | the games, in order (any game with a demo, beta ones too) |
-| `--lang de` | language of the demos and the slogan. Built-in content (quiz questions, words, places) is German only, so `en` runs only games without content – Besiedeln, Durak, Nine Men's Morris, Pair Hunt (its defaults) and the beta action games – and the script says so before it records. Files get the language: `partyslop-tv-en.gif`, `tv-sheet-en.png` |
+| `--lang de` | language of the demos and the slogan. Built-in content (quiz questions, words, places) is complete only in German; English has it for some games (README language table). The `en` defaults are games without content – Besiedeln, Durak, Nine Men's Morris, Pair Hunt – and the script says so before it records if a game has no content in the language. Files get the language: `partyslop-tv-en.gif`, `tv-sheet-en.png` |
 | `--at draw=21.5,poker=40` | clip start in seconds of the recording, instead of the automatic pick |
 | `--speed 1.5,poker=2` | playback speed: for all games, and/or per game |
 | `--gif-width 800`, `--gif-fps 20` | GIF size and frame rate (keep fps a divisor of 100: 10, 20, 25) |

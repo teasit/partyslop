@@ -1,0 +1,272 @@
+{
+  "name": "Spoonjar",
+  "tagline": "Organic soup in a jar. No fridge needed.",
+  "pitchDate": "2015-09",
+  "origin": "tv",
+  "tier": {
+    "multiplier": 5,
+    "label": "Big success"
+  },
+  "sources": {
+    "dhdl2": {
+      "title": "Wikipedia (de): start-up TV show, season 2 (revision 267374458)",
+      "url": "https://de.wikipedia.org/w/index.php?title=Die_H%C3%B6hle_der_L%C3%B6wen%2FStaffel_2&oldid=267374458"
+    },
+    "bp": {
+      "title": "Business Punk: \"Das Startup Little Lunch zeigt, wie Bio in der Masse funktionieren kann\", 10 Jan 2019",
+      "url": "https://www.business-punk.com/work/nachhaltigkeit-little-lunch/"
+    },
+    "t3n": {
+      "title": "t3n: \"Little Lunch: Das … mitfinanzierte Startup schafft den Exit\", 16 Oct 2020",
+      "url": "https://t3n.de/news/dhdl-startup-frank-thelen-little-lunch-1328613/"
+    }
+  },
+  "facts": [
+    {
+      "value": "2014",
+      "claim": "founded as a two-man business in a backyard office",
+      "source": "bp",
+      "via": "article text"
+    },
+    {
+      "value": "€40,000",
+      "claim": "revenue in the first business year 2014",
+      "source": "bp",
+      "via": "article text"
+    },
+    {
+      "value": "about €3",
+      "claim": "price per jar, keeps without refrigeration",
+      "source": "bp",
+      "via": "article text"
+    },
+    {
+      "value": "100 bowls",
+      "claim": "of soup eaten by the average German per year",
+      "source": "bp",
+      "via": "article text"
+    },
+    {
+      "value": "brothers",
+      "claim": "the founders are two brothers",
+      "source": "dhdl2",
+      "via": "article text"
+    },
+    {
+      "value": "8 Sep 2015",
+      "claim": "appearance on a start-up TV show",
+      "source": "dhdl2",
+      "via": "article text"
+    },
+    {
+      "value": "€60,000 for 8%",
+      "claim": "offer on the show",
+      "source": "dhdl2",
+      "via": "article text"
+    },
+    {
+      "value": "€750,000",
+      "claim": "valuation according to the offer",
+      "source": "dhdl2",
+      "via": "article text"
+    },
+    {
+      "value": "€150,000 for 30%",
+      "claim": "deal after renegotiation, plus €80,000 advertising budget",
+      "source": "dhdl2",
+      "via": "footnote"
+    },
+    {
+      "value": "64%",
+      "claim": "market share in organic soups 2017",
+      "source": "bp",
+      "via": "Nielsen retail study 2017"
+    },
+    {
+      "value": "€14M",
+      "claim": "expected revenue 2019",
+      "source": "bp",
+      "via": "article text"
+    },
+    {
+      "value": "€16M",
+      "claim": "planned revenue 2020, company profitable",
+      "source": "t3n",
+      "via": "Gründerszene"
+    },
+    {
+      "value": "Oct 2020",
+      "claim": "a Dutch food group takes over the whole company, price not disclosed",
+      "source": "t3n",
+      "via": "article text"
+    },
+    {
+      "value": "€300,000",
+      "claim": "revenue at 100,000 jars",
+      "source": "calc",
+      "via": "100,000 × €3"
+    },
+    {
+      "value": "€3M",
+      "claim": "revenue at 1M jars",
+      "source": "calc",
+      "via": "1M × €3"
+    },
+    {
+      "value": "€15M",
+      "claim": "revenue at 5M jars",
+      "source": "calc",
+      "via": "5M × €3"
+    },
+    {
+      "value": "400×",
+      "claim": "revenue 2020 (planned) relative to the first year",
+      "source": "calc",
+      "via": "€16M ÷ €40,000"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Spoonjar",
+      "text": "Organic soup in a jar. No fridge needed.",
+      "kicker": "Two brothers want to save the lunch break.",
+      "art": ["jar"],
+      "notes": ["Say hello, say your name", "Ask the audience: what did you have for lunch today?"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Lunch at the office",
+      "bullets": [
+        "Canteen full or not there at all",
+        "Fast food makes you tired",
+        "Cooking healthily takes time"
+      ],
+      "art": ["desk"],
+      "notes": ["Everybody knows the afternoon slump", "Keep it short"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Our solution",
+      "text": "Organic soups in a jar: unscrew, heat up, spoon.",
+      "bullets": ["Organic ingredients", "No refrigeration needed", "About €3 per jar"],
+      "art": ["jar"],
+      "notes": ["Glass instead of plastic", "Fits into any desk drawer"]
+    },
+    {
+      "layout": "steps",
+      "title": "How it works",
+      "steps": [
+        {
+          "art": "jar",
+          "text": "Take a jar from the shelf"
+        },
+        {
+          "art": "bowl",
+          "text": "Heat it up – done"
+        },
+        {
+          "art": "common/heart",
+          "text": "Full and fit after the break"
+        }
+      ],
+      "notes": ["Three steps, explain them slowly", "Not a minute longer than a packet soup"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Why soup?",
+      "bullets": [
+        "The average German eats about 100 bowls of soup a year",
+        "Our soups are organic",
+        "No chiller shelf needed",
+        "Affordable: about €3 per jar"
+      ],
+      "notes": ["Say the 100 bowls out loud", "The market is there, the good soup is missing"]
+    },
+    {
+      "layout": "model",
+      "title": "Our start",
+      "cards": [
+        {
+          "value": "2014",
+          "label": "founded – two of us in a backyard"
+        },
+        {
+          "value": "€40,000",
+          "label": "revenue in the first year"
+        }
+      ],
+      "text": "We're offering 8% of the company for €60,000.",
+      "notes": ["Small start, but it's working", "Now we need money for retail"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Next steps",
+      "items": [
+        {
+          "date": "2014",
+          "text": "Founded by the two of us, first soups"
+        },
+        {
+          "date": "Today",
+          "text": "Organic soups in a jar for about €3"
+        },
+        {
+          "date": "Next",
+          "text": "Into the big supermarket chains all over Germany"
+        }
+      ],
+      "notes": [
+        "What's the money for? Production and retail",
+        "A shelf at a big chain changes everything"
+      ]
+    },
+    {
+      "layout": "chart",
+      "title": "Sample calculation: revenue",
+      "bars": [
+        {
+          "label": "100,000 jars",
+          "value": 300000,
+          "text": "€300,000"
+        },
+        {
+          "label": "1M jars",
+          "value": 3000000,
+          "text": "€3M"
+        },
+        {
+          "label": "5M jars",
+          "value": 15000000,
+          "text": "€15M"
+        }
+      ],
+      "footnote": "Assumption: €3 per jar. Sample calculation, not a forecast.",
+      "notes": ["Think big!", "At 100 bowls per person that's not that many"]
+    }
+  ],
+  "reveal": {
+    "basis": "Little Lunch (Germany)",
+    "headline": "From a backyard to the top of the organic soup shelf.",
+    "timeline": [
+      {
+        "date": "Sep 2015",
+        "text": "Deal on the show: in the end €150,000 for 30% plus an advertising budget."
+      },
+      {
+        "date": "2017",
+        "text": "64% market share in organic soups."
+      },
+      {
+        "date": "2019",
+        "text": "Expected revenue: €14M."
+      },
+      {
+        "date": "Oct 2020",
+        "text": "A Dutch food group takes over the whole profitable company. Plan for 2020: €16M revenue."
+      }
+    ],
+    "summary": "From the first year (€40,000) to 2020 (€16M planned) revenue grew about 400-fold – the purchase price was not disclosed.",
+    "art": "shelf"
+  }
+}

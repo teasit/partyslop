@@ -1,0 +1,205 @@
+{
+  "name": "Powercake",
+  "tagline": "Pancakes with muscles.",
+  "pitchDate": "2014",
+  "origin": "tv",
+  "tier": {
+    "multiplier": 5,
+    "label": "Big success"
+  },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: \"Kodiak Cakes\" (revision 1384832243)",
+      "url": "https://en.wikipedia.org/w/index.php?oldid=1384832243"
+    }
+  },
+  "facts": [
+    {
+      "value": "1982",
+      "claim": "family brand founded",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "whole grain + protein",
+      "claim": "whole-grain pancake mix with lots of protein",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "$3.6M",
+      "claim": "revenue 2013",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "$6.7M",
+      "claim": "revenue 2014",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "2014",
+      "claim": "appearance on a start-up TV show – no deal",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "$100M",
+      "claim": "business according to an Entrepreneur headline in 2018",
+      "source": "wiki",
+      "via": "Entrepreneur, 2018"
+    },
+    {
+      "value": "May 2021",
+      "claim": "private equity investor takes a majority",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "$7.2M",
+      "claim": "sample calculation: revenue doubles",
+      "source": "calc",
+      "via": "2 × $3.6M"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Powercake",
+      "text": "Pancakes with muscles.",
+      "kicker": "We're looking for investors to get onto more shelves.",
+      "art": ["pancakes"],
+      "notes": ["Say hello, say your name", "One sentence: what's the product?"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Breakfast without power",
+      "bullets": [
+        "Ready-made pancakes are white flour and sugar",
+        "Athletes would rather eat protein",
+        "Healthy often tastes boring"
+      ],
+      "art": ["mix"],
+      "notes": ["Who eats pancakes for breakfast?"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Our solution",
+      "bullets": [
+        "Whole-grain mix with lots of protein",
+        "Just add water",
+        "Tastes like grandma's"
+      ],
+      "art": ["mix"],
+      "notes": ["Family recipe since 1982"]
+    },
+    {
+      "layout": "steps",
+      "title": "How it works",
+      "steps": [
+        {
+          "art": "mix",
+          "text": "Stir the mix with water"
+        },
+        {
+          "art": "pancakes",
+          "text": "Into the pan"
+        },
+        {
+          "art": "muscle",
+          "text": "Full and strong into the day"
+        }
+      ],
+      "notes": ["It couldn't be simpler"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Who's it for?",
+      "bullets": ["Athletes", "Families", "Campers and hikers"],
+      "notes": ["Big target group"]
+    },
+    {
+      "layout": "model",
+      "title": "So far",
+      "cards": [
+        {
+          "value": "$3.6M",
+          "label": "revenue 2013"
+        },
+        {
+          "value": "since 1982",
+          "label": "family brand"
+        }
+      ],
+      "text": "We're already in shops – now we want to be on every shelf.",
+      "notes": ["Real numbers, not a dream"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Next steps",
+      "items": [
+        {
+          "date": "1982",
+          "text": "Family recipe"
+        },
+        {
+          "date": "2013",
+          "text": "$3.6M revenue"
+        },
+        {
+          "date": "Next",
+          "text": "Big supermarket chains"
+        }
+      ],
+      "notes": ["What's the money for?"]
+    },
+    {
+      "layout": "chart",
+      "title": "Sample calculation: revenue",
+      "bars": [
+        {
+          "label": "2013",
+          "value": 3600000,
+          "text": "$3.6M"
+        },
+        {
+          "label": "double",
+          "value": 7200000,
+          "text": "$7.2M"
+        },
+        {
+          "label": "four times",
+          "value": 14400000,
+          "text": "$14.4M"
+        }
+      ],
+      "footnote": "Starting point: revenue 2013. Sample calculation, not a forecast.",
+      "notes": ["Show the growth"]
+    }
+  ],
+  "reveal": {
+    "basis": "Kodiak Cakes (USA)",
+    "headline": "No deal on the show – and still a business worth millions.",
+    "timeline": [
+      {
+        "date": "2014",
+        "text": "Appearance on a start-up TV show, no deal."
+      },
+      {
+        "date": "2014",
+        "text": "Revenue rises to $6.7M."
+      },
+      {
+        "date": "2018",
+        "text": "Headline: a $100M business."
+      },
+      {
+        "date": "May 2021",
+        "text": "A private equity investor takes a majority."
+      }
+    ],
+    "summary": "Whoever had got in early would have earned well at the sale.",
+    "art": "pancakes"
+  }
+}

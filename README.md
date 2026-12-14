@@ -43,44 +43,44 @@ How far each language is translated. To add or complete one, see
 | Language       | UI strings | Playable games |
 | -------------- | ---------- | -------------- |
 | Deutsch (`de`) | 100 %      | 17 / 17        |
-| English (`en`) | 97 %       | 4 / 17         |
+| English (`en`) | 99 %       | 14 / 17        |
 
 Playable games count the games of the release image (`:latest`). Missing UI strings fall back to German.
 
 <details>
 <summary>Per game: built-in content entries</summary>
 
-|                                                                           | Game                                                | `de`  | `en`       |
-| ------------------------------------------------------------------------- | --------------------------------------------------- | ----- | ---------- |
-| <img src="public/img/games/quiz.svg" alt="" width="24" height="24">       | Schätzomat / Guesstimator                           | 3,825 | –          |
-| <img src="public/img/games/poker.svg" alt="" width="24" height="24">      | Quiz Poker                                          | 3,825 | –          |
-| <img src="public/img/games/songs.svg" alt="" width="24" height="24">      | Song Quiz                                           | 609   | –          |
-| <img src="public/img/games/zeitstrahl.svg" alt="" width="24" height="24"> | Zeitstrahl / Timeline (beta)                        | 212   | –          |
-| <img src="public/img/games/tretstart.svg" alt="" width="24" height="24">  | Tretstart (beta)                                    | 50    | – (UI 0 %) |
-| <img src="public/img/games/whoami.svg" alt="" width="24" height="24">     | Wer bin ich? / Who Am I?                            | 406   | –          |
-| <img src="public/img/games/bluff.svg" alt="" width="24" height="24">      | Lügenbaron / Baron of Lies                          | 545   | –          |
-| <img src="public/img/games/price.svg" alt="" width="24" height="24">      | Preisfieber / Price Fever                           | 223   | –          |
-| <img src="public/img/games/draw.svg" alt="" width="24" height="24">       | Kritzeln / Doodle                                   | 1,021 | –          |
-| <img src="public/img/games/taboo.svg" alt="" width="24" height="24">      | Wortverbot / Forbidden Words                        | 998   | –          |
-| <img src="public/img/games/geo.svg" alt="" width="24" height="24">        | Kartenraten / Map Guess                             | 599   | –          |
-| <img src="public/img/games/durak.svg" alt="" width="24" height="24">      | Dummkopf / Durak                                    | ✓     | ✓          |
-| <img src="public/img/games/quip.svg" alt="" width="24" height="24">       | Pointen Duell / Punchline Duel                      | 623   | –          |
-| <img src="public/img/games/mutter.svg" alt="" width="24" height="24">     | Deine Mutter Battle / Yo Mama Battle                | 124   | –          |
-| <img src="public/img/games/karaoke.svg" alt="" width="24" height="24">    | Karaoke (beta)                                      | 51    | –          |
-| <img src="public/img/games/muehle.svg" alt="" width="24" height="24">     | Mühle / Nine Men's Morris                           | ✓     | ✓          |
-| <img src="public/img/games/besiedeln.svg" alt="" width="24" height="24">  | Besiedeln / Colonize                                | ✓     | ✓          |
-| <img src="public/img/games/schrabbeln.svg" alt="" width="24" height="24"> | Schrabbeln (beta)                                   | ✓     | ✓          |
-| <img src="public/img/games/memory.svg" alt="" width="24" height="24">     | Pärchenjagd / Pair Hunt                             | ✓     | ✓          |
-| <img src="public/img/games/bowling.svg" alt="" width="24" height="24">    | Bowling (beta)                                      | ✓     | ✓          |
-| <img src="public/img/games/golf.svg" alt="" width="24" height="24">       | Golf (beta)                                         | ✓     | ✓          |
-| <img src="public/img/games/snapshot.svg" alt="" width="24" height="24">   | Schnappschuss Spektakel / Snapshot Spectacle (beta) | ✓     | ✓          |
-| <img src="public/img/games/salad.svg" alt="" width="24" height="24">      | Wortsalat / Word Salad                              | 180   | –          |
-| <img src="public/img/games/rap.svg" alt="" width="24" height="24">        | Reimschlacht / Rhyme Battle                         | 48    | –          |
-| <img src="public/img/games/blast.svg" alt="" width="24" height="24">      | Bombenstimmung / Blast Party (beta)                 | ✓     | ✓          |
-| <img src="public/img/games/horde.svg" alt="" width="24" height="24">      | Hordenalarm / Horde Alert (beta)                    | ✓     | ✓          |
-| <img src="public/img/games/snake.svg" alt="" width="24" height="24">      | Schlangengrube / Snake Pit (beta)                   | ✓     | ✓          |
-| <img src="public/img/games/wimmel.svg" alt="" width="24" height="24">     | Wimmelbild / Seek & Find (beta)                     | ✓     | ✓          |
-| <img src="public/img/games/tanks.svg" alt="" width="24" height="24">      | Panzerschlacht / Tank Clash (beta)                  | ✓     | ✓          |
+|                                                                           | Game                                                | `de`  | `en` |
+| ------------------------------------------------------------------------- | --------------------------------------------------- | ----- | ---- |
+| <img src="public/img/games/quiz.svg" alt="" width="24" height="24">       | Schätzomat / Guesstimator                           | 3,825 | 100  |
+| <img src="public/img/games/poker.svg" alt="" width="24" height="24">      | Quiz Poker                                          | 3,825 | 100  |
+| <img src="public/img/games/songs.svg" alt="" width="24" height="24">      | Song Quiz                                           | 609   | –    |
+| <img src="public/img/games/zeitstrahl.svg" alt="" width="24" height="24"> | Zeitstrahl / Timeline (beta)                        | 212   | 100  |
+| <img src="public/img/games/tretstart.svg" alt="" width="24" height="24">  | Tretstart / Seed Money (beta)                       | 50    | 50   |
+| <img src="public/img/games/whoami.svg" alt="" width="24" height="24">     | Wer bin ich? / Who Am I?                            | 406   | 38   |
+| <img src="public/img/games/bluff.svg" alt="" width="24" height="24">      | Lügenbaron / Baron of Lies                          | 545   | 100  |
+| <img src="public/img/games/price.svg" alt="" width="24" height="24">      | Preisfieber / Price Fever                           | 223   | 100  |
+| <img src="public/img/games/draw.svg" alt="" width="24" height="24">       | Kritzeln / Doodle                                   | 1,021 | 316  |
+| <img src="public/img/games/taboo.svg" alt="" width="24" height="24">      | Wortverbot / Forbidden Words                        | 998   | –    |
+| <img src="public/img/games/geo.svg" alt="" width="24" height="24">        | Kartenraten / Map Guess                             | 599   | –    |
+| <img src="public/img/games/durak.svg" alt="" width="24" height="24">      | Dummkopf / Durak                                    | ✓     | ✓    |
+| <img src="public/img/games/quip.svg" alt="" width="24" height="24">       | Pointen Duell / Punchline Duel                      | 623   | 100  |
+| <img src="public/img/games/mutter.svg" alt="" width="24" height="24">     | Deine Mutter Battle / Yo Mama Battle                | 124   | 124  |
+| <img src="public/img/games/karaoke.svg" alt="" width="24" height="24">    | Karaoke (beta)                                      | 51    | –    |
+| <img src="public/img/games/muehle.svg" alt="" width="24" height="24">     | Mühle / Nine Men's Morris                           | ✓     | ✓    |
+| <img src="public/img/games/besiedeln.svg" alt="" width="24" height="24">  | Besiedeln / Colonize                                | ✓     | ✓    |
+| <img src="public/img/games/schrabbeln.svg" alt="" width="24" height="24"> | Schrabbeln (beta)                                   | ✓     | ✓    |
+| <img src="public/img/games/memory.svg" alt="" width="24" height="24">     | Pärchenjagd / Pair Hunt                             | ✓     | ✓    |
+| <img src="public/img/games/bowling.svg" alt="" width="24" height="24">    | Bowling (beta)                                      | ✓     | ✓    |
+| <img src="public/img/games/golf.svg" alt="" width="24" height="24">       | Golf (beta)                                         | ✓     | ✓    |
+| <img src="public/img/games/snapshot.svg" alt="" width="24" height="24">   | Schnappschuss Spektakel / Snapshot Spectacle (beta) | ✓     | ✓    |
+| <img src="public/img/games/salad.svg" alt="" width="24" height="24">      | Wortsalat / Word Salad                              | 180   | 90   |
+| <img src="public/img/games/rap.svg" alt="" width="24" height="24">        | Reimschlacht / Rhyme Battle                         | 48    | 50   |
+| <img src="public/img/games/blast.svg" alt="" width="24" height="24">      | Bombenstimmung / Blast Party (beta)                 | ✓     | ✓    |
+| <img src="public/img/games/horde.svg" alt="" width="24" height="24">      | Hordenalarm / Horde Alert (beta)                    | ✓     | ✓    |
+| <img src="public/img/games/snake.svg" alt="" width="24" height="24">      | Schlangengrube / Snake Pit (beta)                   | ✓     | ✓    |
+| <img src="public/img/games/wimmel.svg" alt="" width="24" height="24">     | Wimmelbild / Seek & Find (beta)                     | ✓     | ✓    |
+| <img src="public/img/games/tanks.svg" alt="" width="24" height="24">      | Panzerschlacht / Tank Clash (beta)                  | ✓     | ✓    |
 
 ✓ needs no content · – not translated yet (greyed out in the lobby, or not enough to start)
 

@@ -1,0 +1,254 @@
+{
+  "name": "Blademail",
+  "tagline": "Sharp blades. Every month. In your letterbox.",
+  "pitchDate": "2012-03",
+  "origin": "vc",
+  "tier": {
+    "multiplier": 10,
+    "label": "Jackpot"
+  },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: \"Dollar Shave Club\" (revision of 11 December 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Dollar_Shave_Club&oldid=1390903720"
+    }
+  },
+  "facts": [
+    {
+      "value": "Jan 2011",
+      "claim": "start of business operations",
+      "source": "wiki",
+      "via": "Wall Street Journal, 12 Apr 2012"
+    },
+    {
+      "value": "Apr 2011",
+      "claim": "website online",
+      "source": "wiki",
+      "via": "Wall Street Journal, 12 Apr 2012"
+    },
+    {
+      "value": "monthly",
+      "claim": "blades arrive by post every month",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "$1M",
+      "claim": "seed funding in March 2012",
+      "source": "wiki",
+      "via": "VentureBeat, 6 Mar 2012"
+    },
+    {
+      "value": "$60",
+      "claim": "revenue per subscription and year at an assumed $5 a month",
+      "source": "calc",
+      "via": "12 × $5 (assumption)"
+    },
+    {
+      "value": "$0.6 / 6 / 60M",
+      "claim": "yearly revenue at 10,000 / 100,000 / 1M subscriptions",
+      "source": "calc",
+      "via": "subscriptions × $60"
+    },
+    {
+      "value": "6 Mar 2012",
+      "claim": "subscription launches with a video that spreads like wildfire",
+      "source": "wiki",
+      "via": "Palm Beach Daily News"
+    },
+    {
+      "value": "12,000",
+      "claim": "orders in the first 48 hours after the video",
+      "source": "wiki",
+      "via": "Los Angeles Times, 16 Aug 2013"
+    },
+    {
+      "value": "$9.8M",
+      "claim": "Series A funding in October 2012",
+      "source": "wiki",
+      "via": "Dow Jones"
+    },
+    {
+      "value": "end of 2012",
+      "claim": "launch in Canada and Australia",
+      "source": "wiki",
+      "via": "Wired, 2 Nov 2012"
+    },
+    {
+      "value": "3.2M",
+      "claim": "subscribers in 2016",
+      "source": "wiki",
+      "via": "Fortune, 21 Jul 2016"
+    },
+    {
+      "value": "19 Jul 2016",
+      "claim": "takeover by a big consumer goods group",
+      "source": "wiki",
+      "via": "Fortune, 19 Jul 2016"
+    },
+    {
+      "value": "$1B",
+      "claim": "purchase price in cash (reported)",
+      "source": "wiki",
+      "via": "Fortune, 19 Jul 2016"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Blademail",
+      "text": "Sharp blades. Every month. In your letterbox.",
+      "kicker": "We're looking for $1M to launch.",
+      "art": ["razor"],
+      "notes": [
+        "Say hello, say your name",
+        "Ask the audience: who shaves?",
+        "Stay relaxed – we're the cheeky newcomers"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Razor blades are too expensive",
+      "bullets": [
+        "Brand-name blades cost a fortune",
+        "You pay for advertising, not for the blade",
+        "And they're always missing when you need them"
+      ],
+      "art": ["tag"],
+      "notes": [
+        "Everybody in the bathroom knows the problem",
+        "Feel free to exaggerate, it's a pitch"
+      ]
+    },
+    {
+      "layout": "art-right",
+      "title": "Our solution",
+      "text": "A subscription for razor blades: cheap, simple and automatically by post every month.",
+      "bullets": ["No trip to the shop", "No forgetting", "Fair prices"],
+      "art": ["mailbox", "razor"],
+      "notes": [
+        "One sentence is enough: the blades come by themselves",
+        "Stress: the subscription can be changed at any time"
+      ]
+    },
+    {
+      "layout": "steps",
+      "title": "How it works",
+      "steps": [
+        {
+          "art": "razor",
+          "text": "Choose a handle and blades online"
+        },
+        {
+          "art": "mailbox",
+          "text": "New blades by post every month"
+        },
+        {
+          "art": "common/heart",
+          "text": "Clean-shaven, without a trip to the shop"
+        }
+      ],
+      "notes": ["Three steps, short and funny", "From step two everything happens by itself"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Our edge",
+      "bullets": [
+        "We sell direct – no shop takes a cut",
+        "A cheeky brand people talk about",
+        "Every customer is a subscription: predictable income",
+        "Later: more products for the bathroom"
+      ],
+      "notes": [
+        "A brand instead of millions for advertising",
+        "Subscription = customers stay for years"
+      ]
+    },
+    {
+      "layout": "model",
+      "title": "Business model",
+      "cards": [
+        {
+          "value": "subscription",
+          "label": "blades every month"
+        },
+        {
+          "value": "online",
+          "label": "straight to the front door"
+        }
+      ],
+      "text": "Sample calculation: $5 a month is $60 revenue per subscription and year.",
+      "notes": ["A small amount, but every month", "The $5 is just an example"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Team & next steps",
+      "items": [
+        {
+          "date": "Jan 2011",
+          "text": "Start with our own money and a start-up studio"
+        },
+        {
+          "date": "Apr 2011",
+          "text": "Website online"
+        },
+        {
+          "date": "Next",
+          "text": "Big launch with a funny video, expand shipping"
+        }
+      ],
+      "notes": ["What's the money for?", "The video will be our advertising"]
+    },
+    {
+      "layout": "chart",
+      "title": "Sample calculation: revenue per year",
+      "bars": [
+        {
+          "label": "10,000 subscriptions",
+          "value": 600000,
+          "text": "$0.6M"
+        },
+        {
+          "label": "100,000 subscriptions",
+          "value": 6000000,
+          "text": "$6M"
+        },
+        {
+          "label": "1M subscriptions",
+          "value": 60000000,
+          "text": "$60M"
+        }
+      ],
+      "footnote": "Assumption: $5 per month and subscription. Sample calculation, not a forecast.",
+      "notes": ["Think big!", "Every subscription pays again every month"]
+    }
+  ],
+  "reveal": {
+    "basis": "Dollar Shave Club (USA)",
+    "headline": "A single launch video brought 12,000 orders in 48 hours.",
+    "timeline": [
+      {
+        "date": "6 March 2012",
+        "text": "The subscription launches with a cheeky video that spreads like wildfire."
+      },
+      {
+        "date": "March 2012",
+        "text": "12,000 orders in the first 48 hours."
+      },
+      {
+        "date": "Oct 2012",
+        "text": "$9.8M Series A funding; launch in Canada and Australia at the end of 2012."
+      },
+      {
+        "date": "2016",
+        "text": "3.2M subscribers."
+      },
+      {
+        "date": "19 July 2016",
+        "text": "A big consumer goods group buys the company for a reported $1B in cash."
+      }
+    ],
+    "summary": "$1M seed money turned into a sale for about $1B just over four years later.",
+    "art": "video"
+  }
+}

@@ -1,0 +1,268 @@
+{
+  "name": "Shortflicks",
+  "tagline": "Hollywood series in bite-sized pieces – made for your phone.",
+  "pitchDate": "2019-12",
+  "origin": "vc",
+  "tier": {
+    "multiplier": 0,
+    "label": "Bust"
+  },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: \"Quibi\" (revision of 10 December 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Quibi&oldid=1390719455"
+    }
+  },
+  "facts": [
+    {
+      "value": "Aug 2018",
+      "claim": "founded in Los Angeles",
+      "source": "wiki",
+      "via": "Los Angeles Times, 5 Dec 2018"
+    },
+    {
+      "value": "$1B",
+      "claim": "funding 2018 from film studios, TV networks, telecom and tech companies and banks",
+      "source": "wiki",
+      "via": "Variety / The Guardian, 7 Aug 2018"
+    },
+    {
+      "value": "10 minutes",
+      "claim": "episodes last at most 10 minutes, instead of half-hour episodes or two-hour films",
+      "source": "wiki",
+      "via": "Digiday, 5 Jun 2019"
+    },
+    {
+      "value": "30 / 120 minutes",
+      "claim": "typical length of a series episode or a film (comparison in the article)",
+      "source": "wiki",
+      "via": "Digiday, 5 Jun 2019"
+    },
+    {
+      "value": "phone only",
+      "claim": "content only for phones, landscape and portrait, switch mid-video",
+      "source": "wiki",
+      "via": "Digiday, 5 Jun 2019"
+    },
+    {
+      "value": "younger audience",
+      "claim": "target group",
+      "source": "wiki",
+      "via": "Variety, 9 Jun 2019"
+    },
+    {
+      "value": "April 2020",
+      "claim": "announced launch with two price tiers",
+      "source": "wiki",
+      "via": "article text (2019)"
+    },
+    {
+      "value": "$150M",
+      "claim": "advertising for the first year sold out",
+      "source": "wiki",
+      "via": "TechCrunch, 23 Oct 2019"
+    },
+    {
+      "value": "6 Apr 2020",
+      "claim": "launch in the USA and Canada",
+      "source": "wiki",
+      "via": "Vanity Fair / CNN"
+    },
+    {
+      "value": "1.7M",
+      "claim": "downloads in the first week",
+      "source": "wiki",
+      "via": "BBC News, 13 Apr 2020"
+    },
+    {
+      "value": "2M instead of 7.4M",
+      "claim": "expected subscribers in the first year (June 2020) compared with the plan",
+      "source": "wiki",
+      "via": "Collider, 15 Jun 2020"
+    },
+    {
+      "value": "21 Oct 2020",
+      "claim": "shutdown announced, six months after launch",
+      "source": "wiki",
+      "via": "Wall Street Journal, 21 Oct 2020"
+    },
+    {
+      "value": "about 500,000",
+      "claim": "subscribers at the announcement",
+      "source": "wiki",
+      "via": "NBC News, 22 Oct 2020"
+    },
+    {
+      "value": "1 Dec 2020",
+      "claim": "shutdown",
+      "source": "wiki",
+      "via": "TheWrap / Variety"
+    },
+    {
+      "value": "under $100M",
+      "claim": "sale of the series catalogue to a streaming provider (January 2021)",
+      "source": "wiki",
+      "via": "Wall Street Journal, 8 Jan 2021"
+    },
+    {
+      "value": "$1.75B",
+      "claim": "raised from investors in total",
+      "source": "wiki",
+      "via": "Wall Street Journal, 2 Nov 2020"
+    },
+    {
+      "value": "about 8 months",
+      "claim": "time from launch to shutdown",
+      "source": "calc",
+      "via": "6 Apr 2020 to 1 Dec 2020"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Shortflicks",
+      "text": "Hollywood series in bite-sized pieces – made for your phone.",
+      "kicker": "Launching April 2020. Be part of it.",
+      "art": ["phone"],
+      "notes": ["Say hello, say your name", "Ask: who watches videos on their phone every day?"]
+    },
+    {
+      "layout": "art-left",
+      "title": "No time for long series",
+      "bullets": [
+        "On the train, on a break, while waiting",
+        "A series episode doesn't fit into five free minutes",
+        "Short phone videos are usually cheaply made"
+      ],
+      "art": ["clock"],
+      "notes": ["Life happens on the go", "Young people look at their phones, not the TV"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Our solution",
+      "text": "Big-budget series and films – split into episodes of at most 10 minutes.",
+      "bullets": ["Made only for phones", "Landscape or portrait", "Switch mid-video"],
+      "art": ["phone", "clap"],
+      "notes": [
+        "Turn your phone and show how the picture follows",
+        "Cinema quality, bite-sized length"
+      ]
+    },
+    {
+      "layout": "steps",
+      "title": "How it works",
+      "steps": [
+        {
+          "art": "phone",
+          "text": "Open the app"
+        },
+        {
+          "art": "clap",
+          "text": "Choose an episode – at most 10 minutes"
+        },
+        {
+          "art": "clock",
+          "text": "Done before the train arrives"
+        }
+      ],
+      "notes": ["It couldn't be simpler"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Our edge",
+      "bullets": [
+        "Advertisers for the first year are already signed",
+        "Big film studios and TV networks are backers",
+        "Content shot only for us",
+        "Target group: a younger audience"
+      ],
+      "notes": ["This is no garage start-up", "Hollywood is behind us"]
+    },
+    {
+      "layout": "model",
+      "title": "Business model",
+      "cards": [
+        {
+          "value": "$1B",
+          "label": "start capital (2018)"
+        },
+        {
+          "value": "$150M",
+          "label": "advertising for the first year already sold"
+        }
+      ],
+      "text": "Two price tiers for subscribers, plus advertising.",
+      "notes": ["The advertisers have already signed", "Sold out before launch"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Next steps",
+      "items": [
+        {
+          "date": "Aug 2018",
+          "text": "Founded in Los Angeles"
+        },
+        {
+          "date": "2018",
+          "text": "$1B funding"
+        },
+        {
+          "date": "April 2020",
+          "text": "Launch with two price tiers"
+        }
+      ],
+      "notes": ["What's the money for? Content, content, content"]
+    },
+    {
+      "layout": "chart",
+      "title": "How long is an episode?",
+      "bars": [
+        {
+          "label": "Film",
+          "value": 120,
+          "text": "120 min"
+        },
+        {
+          "label": "Series episode",
+          "value": 30,
+          "text": "30 min"
+        },
+        {
+          "label": "Shortflicks",
+          "value": 10,
+          "text": "≤ 10 min"
+        }
+      ],
+      "footnote": "Typical lengths compared. Not a forecast.",
+      "notes": ["Short is the future", "Fits into every break"]
+    }
+  ],
+  "reveal": {
+    "basis": "Quibi (USA)",
+    "headline": "Lots of money, big names – but too few paying viewers.",
+    "timeline": [
+      {
+        "date": "6 Apr 2020",
+        "text": "Launch, 1.7M downloads in the first week."
+      },
+      {
+        "date": "June 2020",
+        "text": "On course for 2M subscribers in the first year – 7.4M were planned."
+      },
+      {
+        "date": "21 Oct 2020",
+        "text": "Six months after launch the end is announced, with around 500,000 subscribers."
+      },
+      {
+        "date": "1 Dec 2020",
+        "text": "The app is shut down."
+      },
+      {
+        "date": "Jan 2021",
+        "text": "A streaming provider buys the series catalogue for under $100M."
+      }
+    ],
+    "summary": "$1.75B raised in total – shut down after eight months on the market.",
+    "art": "common/wilted"
+  }
+}

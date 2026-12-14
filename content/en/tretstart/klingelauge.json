@@ -1,0 +1,242 @@
+{
+  "name": "Doorwatch",
+  "tagline": "The doorbell that shows you on your phone who's outside.",
+  "pitchDate": "2013",
+  "origin": "tv",
+  "tier": {
+    "multiplier": 10,
+    "label": "Jackpot"
+  },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: \"Ring (company)\" (revision of 11 December 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Ring_(company)&oldid=1390911311"
+    }
+  },
+  "facts": [
+    {
+      "value": "Dec 2012",
+      "claim": "first reports: doorbell with camera, picture and two-way talk on the smartphone",
+      "source": "wiki",
+      "via": "Complex Networks, 7 Dec 2012"
+    },
+    {
+      "value": "$364,000",
+      "claim": "result of the crowdfunding campaign before the show",
+      "source": "wiki",
+      "via": "Bloomberg / Apartment Therapy"
+    },
+    {
+      "value": "$250,000",
+      "claim": "crowdfunding campaign goal",
+      "source": "wiki",
+      "via": "Bloomberg / Apartment Therapy"
+    },
+    {
+      "value": "$700,000",
+      "claim": "investment asked for on the start-up TV show 2013",
+      "source": "wiki",
+      "via": "Inc., 19 Aug 2015"
+    },
+    {
+      "value": "$7M",
+      "claim": "company valuation named by the founder on the show",
+      "source": "wiki",
+      "via": "Inc., 19 Aug 2015"
+    },
+    {
+      "value": "10%",
+      "claim": "share offered",
+      "source": "calc",
+      "via": "$700,000 / $7M"
+    },
+    {
+      "value": "1 offer",
+      "claim": "one investor on the show made an offer, the founder declined",
+      "source": "wiki",
+      "via": "Business Insider, 2017"
+    },
+    {
+      "value": "$5M",
+      "claim": "extra revenue from the appearance (founder's estimate)",
+      "source": "wiki",
+      "via": "Business Insider, 2017"
+    },
+    {
+      "value": "26 Sep 2014",
+      "claim": "new name and second device generation, now as a security product",
+      "source": "wiki",
+      "via": "TechCrunch, 29 Sep 2014"
+    },
+    {
+      "value": "over $200M",
+      "claim": "venture capital raised by 2017",
+      "source": "wiki",
+      "via": "Forbes, 22 Feb 2017"
+    },
+    {
+      "value": "12 Apr 2018",
+      "claim": "takeover by a big online retailer",
+      "source": "wiki",
+      "via": "Amazon 10-K 2018 / Recode, 27 Feb 2018"
+    },
+    {
+      "value": "about $839M",
+      "claim": "purchase price according to the article text (the introduction says about $1.15B)",
+      "source": "wiki",
+      "via": "Amazon 10-K 2018 / Recode, 27 Feb 2018"
+    },
+    {
+      "value": "1,300",
+      "claim": "employees in 2018",
+      "source": "wiki",
+      "via": "infobox (MarketWatch)"
+    },
+    {
+      "value": "over 100×",
+      "claim": "purchase price relative to the valuation on the show",
+      "source": "calc",
+      "via": "$839M / $7M ≈ 120"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Doorwatch",
+      "text": "The doorbell that shows you on your phone who's outside.",
+      "kicker": "We're looking for $700,000 for 10% of our company.",
+      "art": ["bell"],
+      "notes": ["Say hello, say your name", "Ask the audience: who has ever missed a parcel?"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Who's there?",
+      "bullets": [
+        "The bell rings – and you're in the cellar, in the garden or at the office",
+        "Courier gone, parcel too",
+        "Open the door to strangers? Rather not"
+      ],
+      "art": ["door"],
+      "notes": ["Everybody knows the problem", "Briefly tell a story of your own"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Our solution",
+      "text": "A doorbell with a camera, microphone and speaker that's connected to the Wi-Fi.",
+      "bullets": ["See who's ringing", "Talk to the visitor", "From anywhere in the world"],
+      "art": ["bell", "phone"],
+      "notes": ["Hold up the device", "Stress: you don't have to be at home"]
+    },
+    {
+      "layout": "steps",
+      "title": "How it works",
+      "steps": [
+        {
+          "art": "bell",
+          "text": "The visitor presses the bell"
+        },
+        {
+          "art": "phone",
+          "text": "Your phone shows the video"
+        },
+        {
+          "art": "common/team",
+          "text": "You talk to them – from anywhere"
+        }
+      ],
+      "notes": ["Three steps, explain them slowly", "Demonstrate it live if you can"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Who's it for?",
+      "bullets": [
+        "Everybody who gets parcels",
+        "Families who want to know who's at the door",
+        "People who travel a lot",
+        "Everybody with an ordinary doorbell"
+      ],
+      "notes": ["Every house has a door", "The market is huge"]
+    },
+    {
+      "layout": "model",
+      "title": "People want it",
+      "cards": [
+        {
+          "value": "$364,000",
+          "label": "raised through crowdfunding"
+        },
+        {
+          "value": "$250,000",
+          "label": "was our goal"
+        }
+      ],
+      "text": "Our backers gave more than we asked for.",
+      "notes": ["Proof: there's demand", "The money came from customers, not investors"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Next steps",
+      "items": [
+        {
+          "date": "Dec 2012",
+          "text": "First doorbell presented"
+        },
+        {
+          "date": "2013",
+          "text": "Crowdfunding done, first customers"
+        },
+        {
+          "date": "Next",
+          "text": "Build more devices, win over shops, more security for the home"
+        }
+      ],
+      "notes": ["What's the money for?", "Doorbell today, whole house tomorrow"]
+    },
+    {
+      "layout": "chart",
+      "title": "Our offer",
+      "bars": [
+        {
+          "label": "valuation",
+          "value": 7000000,
+          "text": "$7M"
+        },
+        {
+          "label": "investment",
+          "value": 700000,
+          "text": "$700,000"
+        }
+      ],
+      "footnote": "$700,000 for 10% of the company. Sample calculation, not a forecast.",
+      "notes": ["Stay confident", "Who's in?"]
+    }
+  ],
+  "reveal": {
+    "basis": "Ring (USA)",
+    "headline": "Turned down on the show – sold for hundreds of millions five years later.",
+    "timeline": [
+      {
+        "date": "2013",
+        "text": "On the start-up show only one offer comes, the founder declines."
+      },
+      {
+        "date": "After that",
+        "text": "According to the founder the appearance brings around $5M extra revenue."
+      },
+      {
+        "date": "Sep 2014",
+        "text": "New name, new doorbell – now as a security product."
+      },
+      {
+        "date": "by 2017",
+        "text": "Over $200M venture capital, among others from a big bank."
+      },
+      {
+        "date": "12 Apr 2018",
+        "text": "A big online retailer buys the company for about $839M."
+      }
+    ],
+    "summary": "Purchase price over 100 times the valuation on the show; in 2018 the company had about 1,300 employees.",
+    "art": "bell"
+  }
+}

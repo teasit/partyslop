@@ -1,0 +1,201 @@
+{
+  "name": "Emberoven",
+  "tagline": "Wood-fired pizza in your own garden.",
+  "pitchDate": "2012",
+  "origin": "crowd",
+  "tier": {
+    "multiplier": 8,
+    "label": "Huge success"
+  },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: \"Ooni\" (revision 1390760801)",
+      "url": "https://en.wikipedia.org/w/index.php?oldid=1390760801"
+    },
+    "ent": {
+      "title": "Entrepreneur, April 2025",
+      "url": "https://www.entrepreneur.com/starting-a-business/ooni-pizza-oven-from-backyard-side-hustle-to-200-million/488828"
+    }
+  },
+  "facts": [
+    {
+      "value": "2012",
+      "claim": "crowdfunding campaign for the first oven",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "wood pellets",
+      "claim": "first portable pizza oven fired with wood pellets",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "Aug 2019",
+      "claim": "new crowdfunding campaign for a successor model",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "£14M",
+      "claim": "revenue 2019",
+      "source": "ent",
+      "via": "article text"
+    },
+    {
+      "value": "£157M",
+      "claim": "revenue per year (2025), without private equity",
+      "source": "ent",
+      "via": "article text"
+    },
+    {
+      "value": "£1.5M",
+      "claim": "sample calculation: 5,000 ovens × £300",
+      "source": "calc",
+      "via": "assumption £300 per oven"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Emberoven",
+      "text": "Wood-fired pizza in your own garden.",
+      "kicker": "Back our crowdfunding campaign!",
+      "art": ["oven"],
+      "notes": ["Say hello, say your name", "One sentence: what's the product?"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Pizza at home is disappointing",
+      "bullets": [
+        "The kitchen oven doesn't get hot enough",
+        "A real stone oven is huge and expensive",
+        "No heat, no crispy crust"
+      ],
+      "art": ["common/pizza"],
+      "notes": ["Who has ever made pizza themselves?"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Our solution",
+      "bullets": [
+        "A small oven for garden and balcony",
+        "Fired with wood pellets",
+        "Portable – even for camping"
+      ],
+      "art": ["oven"],
+      "notes": ["Small, but really hot", "Wood-fired taste like in Italy"]
+    },
+    {
+      "layout": "steps",
+      "title": "How it works",
+      "steps": [
+        {
+          "art": "pellets",
+          "text": "Fill in the pellets"
+        },
+        {
+          "art": "flame",
+          "text": "Light it, heat it up briefly"
+        },
+        {
+          "art": "common/pizza",
+          "text": "Pizza in, wait a moment, done"
+        }
+      ],
+      "notes": ["As easy as a barbecue"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Why pellets?",
+      "bullets": [
+        "Cheap and sold everywhere",
+        "Burn cleanly and evenly",
+        "No gas, no electricity needed"
+      ],
+      "notes": ["The first idea of its kind on the market"]
+    },
+    {
+      "layout": "model",
+      "title": "Business model",
+      "cards": [
+        {
+          "value": "oven",
+          "label": "buy once"
+        },
+        {
+          "value": "pellets & accessories",
+          "label": "again and again"
+        }
+      ],
+      "text": "We sell directly to pizza fans – first through crowdfunding, then in our own shop.",
+      "notes": ["Crowdfunding shows whether people want it"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Next steps",
+      "items": [
+        {
+          "date": "2012",
+          "text": "Launch the crowdfunding campaign"
+        },
+        {
+          "date": "After that",
+          "text": "Deliver the first ovens"
+        },
+        {
+          "date": "Later",
+          "text": "Bigger ovens, more countries"
+        }
+      ],
+      "notes": ["What's the money for?"]
+    },
+    {
+      "layout": "chart",
+      "title": "Sample calculation: revenue",
+      "bars": [
+        {
+          "label": "500 ovens",
+          "value": 150000,
+          "text": "£0.15M"
+        },
+        {
+          "label": "5,000 ovens",
+          "value": 1500000,
+          "text": "£1.5M"
+        },
+        {
+          "label": "50,000 ovens",
+          "value": 15000000,
+          "text": "£15M"
+        }
+      ],
+      "footnote": "Assumption: £300 per oven. Sample calculation, not a forecast.",
+      "notes": ["Think big!"]
+    }
+  ],
+  "reveal": {
+    "basis": "Ooni (United Kingdom)",
+    "headline": "A crowdfunded oven became a worldwide brand – without private equity.",
+    "timeline": [
+      {
+        "date": "2012",
+        "text": "Crowdfunding for the first pellet pizza oven."
+      },
+      {
+        "date": "Aug 2019",
+        "text": "New crowdfunding campaign for a successor model."
+      },
+      {
+        "date": "2019",
+        "text": "£14M revenue."
+      },
+      {
+        "date": "2025",
+        "text": "Around £157M revenue per year."
+      }
+    ],
+    "summary": "Revenue grew more than tenfold from 2019 to 2025.",
+    "art": "oven"
+  }
+}

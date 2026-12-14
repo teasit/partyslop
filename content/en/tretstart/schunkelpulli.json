@@ -1,0 +1,191 @@
+{
+  "name": "Jingle Jumper",
+  "tagline": "Ugly Christmas jumpers – on purpose.",
+  "pitchDate": "2013-12",
+  "origin": "tv",
+  "tier": {
+    "multiplier": 3,
+    "label": "Solid"
+  },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: \"Tipsy Elves\" (revision 1390915750)",
+      "url": "https://en.wikipedia.org/w/index.php?oldid=1390915750"
+    }
+  },
+  "facts": [
+    {
+      "value": "2011",
+      "claim": "founded in San Diego",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "> 1,000",
+      "claim": "jumpers sold in the first year",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "about $370,000",
+      "claim": "revenue in the first year",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "almost $1M",
+      "claim": "revenue in the second year",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "Dec 2013",
+      "claim": "appearance on a start-up TV show, $100,000 for 10%",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "> $70M",
+      "claim": "revenue by 2018",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "> 2M",
+      "claim": "products sold by 2018",
+      "source": "wiki",
+      "via": "article text"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Jingle Jumper",
+      "text": "Ugly Christmas jumpers – on purpose.",
+      "kicker": "We're looking for investors.",
+      "art": ["sweater"],
+      "notes": ["Say hello, say your name", "One sentence: what's the product?"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Christmas parties are stiff",
+      "bullets": [
+        "Everybody wears the same thing",
+        "Funny jumpers are only found in charity shops",
+        "And they itch"
+      ],
+      "art": ["gift"],
+      "notes": ["Who has been to an ugly jumper party?"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Our solution",
+      "bullets": [
+        "New jumpers, kitschy on purpose",
+        "Cheeky motifs",
+        "For parties, the office and the family"
+      ],
+      "art": ["sweater"],
+      "notes": ["The cheeky motifs sell best"]
+    },
+    {
+      "layout": "bullets",
+      "title": "The concept",
+      "bullets": [
+        "A jumper is a conversation starter",
+        "New motifs every year",
+        "Groups buy together"
+      ],
+      "notes": ["Sell fun"]
+    },
+    {
+      "layout": "model",
+      "title": "So far",
+      "cards": [
+        {
+          "value": "> 1,000",
+          "label": "jumpers in year 1"
+        },
+        {
+          "value": "about $370,000",
+          "label": "revenue in year 1"
+        }
+      ],
+      "text": "In the second year: almost $1M revenue.",
+      "notes": ["Give real numbers"]
+    },
+    {
+      "layout": "model",
+      "title": "Our offer",
+      "cards": [
+        {
+          "value": "$100,000",
+          "label": "is what we're looking for"
+        },
+        {
+          "value": "10%",
+          "label": "of the company is what you get for it"
+        }
+      ],
+      "text": "With your money we'll grow faster than any copycat.",
+      "notes": ["Say clearly how much you want", "Why is this a good offer?"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Next steps",
+      "items": [
+        {
+          "date": "2011",
+          "text": "Company founded"
+        },
+        {
+          "date": "2012",
+          "text": "Almost $1M revenue"
+        },
+        {
+          "date": "Next",
+          "text": "More holidays, more motifs"
+        }
+      ],
+      "notes": ["Not just Christmas!"]
+    },
+    {
+      "layout": "chart",
+      "title": "Revenue so far",
+      "bars": [
+        {
+          "label": "Year 1",
+          "value": 370000,
+          "text": "$0.37M"
+        },
+        {
+          "label": "Year 2",
+          "value": 1000000,
+          "text": "almost $1M"
+        }
+      ],
+      "footnote": "Revenue of the first two years.",
+      "notes": ["Almost tripled"]
+    }
+  ],
+  "reveal": {
+    "basis": "Tipsy Elves (USA)",
+    "headline": "Kitschy jumpers turned into a solid business.",
+    "timeline": [
+      {
+        "date": "Dec 2013",
+        "text": "Appearance on a start-up TV show, $100,000 for 10%."
+      },
+      {
+        "date": "by 2018",
+        "text": "Over 2M products sold."
+      },
+      {
+        "date": "2018",
+        "text": "Over $70M revenue in total."
+      }
+    ],
+    "summary": "Not a global giant – but a good business for early investors.",
+    "art": "sweater"
+  }
+}

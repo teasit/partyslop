@@ -1,0 +1,260 @@
+{
+  "name": "Ruckus Cards",
+  "tagline": "The card game where the cat explodes.",
+  "pitchDate": "2015-01",
+  "origin": "crowd",
+  "tier": {
+    "multiplier": 8,
+    "label": "Huge success"
+  },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: \"Exploding Kittens\" (revision of 4 December 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Exploding_Kittens&oldid=1389585941"
+    },
+    "cnbc": {
+      "title": "CNBC: \"How 'Exploding Kittens' blew up into a fortune\" (28 Sep 2016)",
+      "url": "https://www.cnbc.com/2016/09/28/how-exploding-kittens-blew-up-into-a-fortune.html"
+    }
+  },
+  "facts": [
+    {
+      "value": "$10,000",
+      "claim": "crowdfunding campaign goal",
+      "source": "wiki",
+      "via": "CNET"
+    },
+    {
+      "value": "Jan 2015",
+      "claim": "crowdfunding campaign launches",
+      "source": "cnbc",
+      "via": "article text"
+    },
+    {
+      "value": "$20",
+      "claim": "price per card game",
+      "source": "cnbc",
+      "via": "article text"
+    },
+    {
+      "value": "4 cards + defuse",
+      "claim": "each person draws four cards and gets a defuse card; whoever draws an explosion card without a defuse is out",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "players − 1",
+      "claim": "that's how many explosion cards are in the deck",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "5",
+      "claim": "maximum number of players in the base game",
+      "source": "wiki",
+      "via": "article text (expansion Oct 2016: from five to six)"
+    },
+    {
+      "value": "8 minutes",
+      "claim": "until the campaign goal was reached",
+      "source": "wiki",
+      "via": "CNET"
+    },
+    {
+      "value": "$1,333,586",
+      "claim": "total after the first day of the campaign",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "$8,782,571 from 219,382 backers",
+      "claim": "result on 19 Feb 2015, record for the number of backers",
+      "source": "wiki",
+      "via": "MarketWatch, 20 Feb 2015"
+    },
+    {
+      "value": "July–Sep 2015",
+      "claim": "delivery to all backers",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "2.5M games, about $50M",
+      "claim": "card games at $20 each ordered in one year, estimated revenue",
+      "source": "cnbc",
+      "via": "article text"
+    },
+    {
+      "value": "30 Jul 2017",
+      "claim": "party edition exclusive to a big retail chain",
+      "source": "wiki",
+      "via": "Forbes, 28 Jul 2017"
+    },
+    {
+      "value": "12 Jul 2024",
+      "claim": "launch of an animated series on a streaming service",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "$200,000 / $2M / $20M",
+      "claim": "sample calculation revenue",
+      "source": "calc",
+      "via": "10,000 / 100,000 / 1M games × $20"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Ruckus Cards",
+      "text": "The card game where the cat explodes.",
+      "kicker": "Back our crowdfunding campaign!",
+      "art": ["deck"],
+      "notes": ["Say hello, say your name", "Say it with suspense: something's about to blow up"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Game nights drag on",
+      "bullets": [
+        "Reading the rules takes forever",
+        "One game lasts for hours",
+        "Whoever loses early gets bored"
+      ],
+      "art": ["common/team"],
+      "notes": ["Who has ever read rules aloud for an hour?", "Ask the audience"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Our solution",
+      "text": "A fast card game with funny cat pictures. Whoever draws the exploding cat is out.",
+      "bullets": ["Simple rules", "Suspense with every turn", "Up to 5 players"],
+      "art": ["deck", "bomb"],
+      "notes": [
+        "Explain it short and snappy",
+        "The pictures are drawn by a well-known web comic artist"
+      ]
+    },
+    {
+      "layout": "steps",
+      "title": "How to play",
+      "steps": [
+        {
+          "art": "cards",
+          "text": "Draw four cards and a defuse"
+        },
+        {
+          "art": "bomb",
+          "text": "Draw in turn – exploding cats lurk in the deck"
+        },
+        {
+          "art": "cat",
+          "text": "The last one left wins"
+        }
+      ],
+      "notes": [
+        "There's always one exploding cat fewer than players in the deck",
+        "Suspense with every card!"
+      ]
+    },
+    {
+      "layout": "bullets",
+      "title": "Why it works",
+      "bullets": [
+        "Web comic fans already know the drawing style",
+        "Three inventors, one draws a well-known web comic",
+        "Funny pictures people want to share",
+        "For families and groups of friends"
+      ],
+      "notes": ["The fans are already waiting", "Every game night makes new fans"]
+    },
+    {
+      "layout": "model",
+      "title": "Business model",
+      "cards": [
+        {
+          "value": "$20",
+          "label": "per card game"
+        },
+        {
+          "value": "$10,000",
+          "label": "campaign goal"
+        }
+      ],
+      "text": "We print as soon as the goal is reached. After that: shops, expansions, an app.",
+      "notes": [
+        "The goal is small – first we just want to print",
+        "Whoever gets in now is in very early"
+      ]
+    },
+    {
+      "layout": "timeline",
+      "title": "Next steps",
+      "items": [
+        {
+          "date": "Jan 2015",
+          "text": "Campaign launches"
+        },
+        {
+          "date": "After that",
+          "text": "Printing and shipping to all backers"
+        },
+        {
+          "date": "Next",
+          "text": "Expansions and a game for phones"
+        }
+      ],
+      "notes": ["What's the money for?", "First print, then grow"]
+    },
+    {
+      "layout": "chart",
+      "title": "Sample calculation: revenue",
+      "bars": [
+        {
+          "label": "10,000 games",
+          "value": 200000,
+          "text": "$200,000"
+        },
+        {
+          "label": "100,000 games",
+          "value": 2000000,
+          "text": "$2M"
+        },
+        {
+          "label": "1M games",
+          "value": 20000000,
+          "text": "$20M"
+        }
+      ],
+      "footnote": "Assumption: $20 per card game. Sample calculation, not a forecast.",
+      "notes": ["Think big!", "A card game is cheap to print"]
+    }
+  ],
+  "reveal": {
+    "basis": "Exploding Kittens (USA)",
+    "headline": "They wanted $10,000 – the goal was reached after eight minutes.",
+    "timeline": [
+      {
+        "date": "Jan 2015",
+        "text": "Campaign goal reached after 8 minutes, $1,333,586 on the first day."
+      },
+      {
+        "date": "19 Feb 2015",
+        "text": "$8,782,571 from 219,382 backers – a record for the number of backers."
+      },
+      {
+        "date": "Sep 2016",
+        "text": "According to the press 2.5M games ordered in one year, an estimated $50M revenue."
+      },
+      {
+        "date": "July 2017",
+        "text": "A party edition goes exclusively into a big retail chain."
+      },
+      {
+        "date": "July 2024",
+        "text": "An animated series based on the game launches on a streaming service."
+      }
+    ],
+    "summary": "A $10,000 campaign goal turned into a game brand with an estimated $50M revenue in the first year.",
+    "art": "deck"
+  }
+}

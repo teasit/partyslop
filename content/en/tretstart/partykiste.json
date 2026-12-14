@@ -1,0 +1,210 @@
+{
+  "name": "Partybox",
+  "tagline": "The cool box that does it all.",
+  "pitchDate": "2014-07",
+  "origin": "crowd",
+  "tier": {
+    "multiplier": 0,
+    "label": "Bust"
+  },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: \"Coolest Cooler\" (revision 1372428816)",
+      "url": "https://en.wikipedia.org/w/index.php?oldid=1372428816"
+    }
+  },
+  "facts": [
+    {
+      "value": "blender, speaker, USB, light",
+      "claim": "built-in extras of the cool box",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "about $200",
+      "claim": "price for backers",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "Feb 2015",
+      "claim": "promised delivery",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "$13.29M",
+      "claim": "crowdfunding result from 62,642 backers",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "March 2016",
+      "claim": "production stopped",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "Dec 2019",
+      "claim": "company dissolved",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "> 20,000",
+      "claim": "backers never got a cool box",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "$2M",
+      "claim": "sample calculation: 10,000 boxes × $200",
+      "source": "calc",
+      "via": "price for backers"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Partybox",
+      "text": "The cool box that does it all.",
+      "kicker": "Back our crowdfunding campaign!",
+      "art": ["cooler"],
+      "notes": ["Say hello, say your name", "One sentence: what's the product?"]
+    },
+    {
+      "layout": "art-left",
+      "title": "A picnic means lugging stuff",
+      "bullets": [
+        "Cool box, speaker, blender – all separate",
+        "Phone battery dead",
+        "You can't find anything in the dark"
+      ],
+      "art": ["common/crowd"],
+      "notes": ["Who always lugs everything to the barbecue?"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Our solution",
+      "bullets": [
+        "A cool box with a blender",
+        "Bluetooth speaker",
+        "USB charging port and light",
+        "Cutting board in the lid"
+      ],
+      "art": ["cooler"],
+      "notes": ["Everything in one box!"]
+    },
+    {
+      "layout": "steps",
+      "title": "How it works",
+      "steps": [
+        {
+          "art": "cooler",
+          "text": "Drinks in"
+        },
+        {
+          "art": "blender",
+          "text": "Mix a cocktail"
+        },
+        {
+          "art": "speaker",
+          "text": "Music on"
+        }
+      ],
+      "notes": ["Party anywhere"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Why now?",
+      "bullets": [
+        "Everybody has music on their phone",
+        "Barbecues and festivals are booming",
+        "No other cool box can do this"
+      ],
+      "notes": ["Big market"]
+    },
+    {
+      "layout": "model",
+      "title": "Offer",
+      "cards": [
+        {
+          "value": "about $200",
+          "label": "cool box for backers"
+        },
+        {
+          "value": "Feb 2015",
+          "label": "delivery"
+        }
+      ],
+      "text": "Backers get the box first – cheaper than later in the shops.",
+      "notes": ["Say the delivery date out loud"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Next steps",
+      "items": [
+        {
+          "date": "July 2014",
+          "text": "Crowdfunding launches"
+        },
+        {
+          "date": "After that",
+          "text": "Production in a factory"
+        },
+        {
+          "date": "Feb 2015",
+          "text": "Delivery to everyone"
+        }
+      ],
+      "notes": ["What's the money for?"]
+    },
+    {
+      "layout": "chart",
+      "title": "Sample calculation: revenue",
+      "bars": [
+        {
+          "label": "1,000 boxes",
+          "value": 200000,
+          "text": "$0.2M"
+        },
+        {
+          "label": "10,000 boxes",
+          "value": 2000000,
+          "text": "$2M"
+        },
+        {
+          "label": "100,000 boxes",
+          "value": 20000000,
+          "text": "$20M"
+        }
+      ],
+      "footnote": "Assumption: $200 per cool box. Sample calculation, not a forecast.",
+      "notes": ["Think big!"]
+    }
+  ],
+  "reveal": {
+    "basis": "Coolest Cooler (USA)",
+    "headline": "A crowdfunding record – but the boxes cost more than they brought in.",
+    "timeline": [
+      {
+        "date": "Aug 2014",
+        "text": "$13.29M from 62,642 backers."
+      },
+      {
+        "date": "Feb 2015",
+        "text": "Promised delivery – many are still waiting."
+      },
+      {
+        "date": "March 2016",
+        "text": "Production stopped."
+      },
+      {
+        "date": "Dec 2019",
+        "text": "Company dissolved. Over 20,000 backers never got a cool box."
+      }
+    ],
+    "summary": "Too many extras for too little money: in the end nothing was left.",
+    "art": "cooler"
+  }
+}
