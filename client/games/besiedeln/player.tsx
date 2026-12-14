@@ -17,6 +17,7 @@ import {
   Swatch,
   phaseText,
   rulesOf,
+  inWorld,
   seatName,
 } from './board.js';
 import {
@@ -30,6 +31,7 @@ import {
   type DevKind,
   type Piece,
   type Res,
+  type World,
 } from '/shared/games/besiedeln.js';
 import type { Ghost, Island, PieceIcon, Target, Targets } from './island.js';
 import type { GamePart } from '/shared/protocol.js';
@@ -59,7 +61,8 @@ function Wait({ api }: ScreenProps<View, Api>) {
   return <PlayerMessage text={api.t('common.wait')} />;
 }
 
-function Intro({ data: d, api }: Props<'intro'>) {
+function Intro({ data: d, api: base }: Props<'intro'>) {
+  const api = inWorld(base, d.table);
   const s = d.table.seats[d.seat];
   return (
     <PlayerIntro
@@ -193,12 +196,9 @@ function OneOf({
   );
 }
 
-const DEV_ICON: Record<DevKind, string> = {
-  knight: '⚔️',
-  roads: '🛣️',
-  plenty: '🌾',
-  monopoly: '💰',
-  point: '⭐',
+const DEV_ICON: Record<World, Record<DevKind, string>> = {
+  island: { knight: '⚔️', roads: '🛣️', plenty: '🌾', monopoly: '💰', point: '⭐' },
+  mars: { knight: '🚙', roads: '🛤️', plenty: '🚀', monopoly: '📝', point: '🔭' },
 };
 
 /** The development cards in hand: play one (picking resources for cornucopia / monopoly). */
@@ -218,7 +218,7 @@ function DevCards({ x, api, send }: { x: Play; api: Api; send: (m: BesiedelnMsg)
         const can = x.can.play.includes(k);
         return (
           <div class={can ? 'bsp-dev can' : 'bsp-dev'}>
-            <Emoji e={DEV_ICON[k]} size={22} />
+            <Emoji e={DEV_ICON[x.table.world ?? 'island'][k]} size={22} />
             <div class="bsp-dev-mid">
               <div>
                 {t(`besiedeln.dev.${k}`)}
@@ -398,7 +398,8 @@ function Trade({ x, api, send }: { x: Play; api: Api; send: (m: BesiedelnMsg) =>
   );
 }
 
-function PlayScreen({ data: x, api }: Props<'play'>) {
+function PlayScreen({ data: x, api: base }: Props<'play'>) {
+  const api = inWorld(base, x.table);
   const { t, vibrate } = api;
   const tb = x.table;
   const turn = tb.turn;

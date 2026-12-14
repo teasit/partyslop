@@ -9,6 +9,7 @@ import {
   MAX_SEATS,
   RES,
   SEAT_COLORS,
+  WORLDS,
   bagTotal,
   graphOf,
   type BesiedelnEvent,
@@ -18,6 +19,7 @@ import {
   type KrakenInfo,
   type LogEntry,
   type Table,
+  type World,
 } from '../../../shared/games/besiedeln.ts';
 
 const INTRO_MS = 16_000;
@@ -69,12 +71,15 @@ class Besiedeln extends RoundGame<BesiedelnTypes, BesiedelnSettings> {
   kraken: KrakenInfo | null = null;
   krakenId = 0;
   cancelKraken: (() => void) | null = null;
+  /** names and pictures: the island or Mars (the rules are the same) */
+  world: World;
 
   constructor(ctx: Besiedeln['ctx'], s: BesiedelnSettings) {
     super(ctx, s);
     this.seats = shuffle(ctx.participants()).slice(0, MAX_SEATS);
     this.seats.forEach((pid, i) => this.seatOf.set(pid, i));
     this.g = new Engine(this.seats.length, { goal: s.vp, map: s.map });
+    this.world = s.world === 'mars' ? 'mars' : 'island';
     this.harborTrades = this.seats.map(() => 0);
     this.trades = this.seats.map(() => 0);
   }
@@ -135,11 +140,14 @@ class Besiedeln extends RoundGame<BesiedelnTypes, BesiedelnSettings> {
     if (!k || k.id !== id || k.dead !== null) return;
     k.dead = seat;
     const pid = this.seats[seat];
-    this.ctx.unlock(pid, 'krakenslayer');
+    const mars = this.world === 'mars';
+    this.ctx.unlock(pid, mars ? 'erstkontakt' : 'krakenslayer');
     this.addLog({ k: 'kraken', seat });
     this.ctx.moderate({
       kind: 'kraken',
-      what: `Ein Kraken taucht vor der Insel auf – und ${this.pname(pid)} erlegt ihn mit drei Hieben.`,
+      what: mars
+        ? `Ein UFO schwebt am Rand der Kolonie – und ${this.pname(pid)} fotografiert es zuerst.`
+        : `Ein Kraken taucht vor der Insel auf – und ${this.pname(pid)} erlegt ihn mit drei Hieben.`,
       weight: 0.5,
     });
     this.broadcast();
@@ -329,7 +337,10 @@ class Besiedeln extends RoundGame<BesiedelnTypes, BesiedelnSettings> {
         if (ev.kind === 'city')
           ctx.moderate({
             kind: 'city',
-            what: `${this.pname(pid(ev.seat))} baut eine Siedlung zur Stadt aus.`,
+            what:
+              this.world === 'mars'
+                ? `${this.pname(pid(ev.seat))} baut ein Habitat zur Kuppelstadt aus.`
+                : `${this.pname(pid(ev.seat))} baut eine Siedlung zur Stadt aus.`,
             weight: 0.12,
           });
         break;
@@ -340,7 +351,10 @@ class Besiedeln extends RoundGame<BesiedelnTypes, BesiedelnSettings> {
         if (ev.dice[0] + ev.dice[1] === 7)
           ctx.moderate({
             kind: 'seven',
-            what: `${this.pname(pid(ev.seat))} würfelt eine 7: niemand bekommt etwas, wer zu viele Karten hat, muss die Hälfte abgeben, und der Räuber zieht um.`,
+            what:
+              this.world === 'mars'
+                ? `${this.pname(pid(ev.seat))} würfelt eine 7: Staubsturm! Niemand bekommt etwas, wer zu viele Karten hat, muss die Hälfte abgeben, und der Sturm zieht weiter.`
+                : `${this.pname(pid(ev.seat))} würfelt eine 7: niemand bekommt etwas, wer zu viele Karten hat, muss die Hälfte abgeben, und der Räuber zieht um.`,
             weight: 0.2,
             stale: () => g.phase !== 'discard' && g.phase !== 'robber',
           });
@@ -397,8 +411,12 @@ class Besiedeln extends RoundGame<BesiedelnTypes, BesiedelnSettings> {
             kind: ev.kind,
             what:
               ev.kind === 'longest'
-                ? `${this.pname(pid(ev.seat))} hat jetzt die längste Straße (${g.roadLen[ev.seat]} Stück) – zwei Siegpunkte.`
-                : `${this.pname(pid(ev.seat))} hat jetzt das größte Heer (${g.knights[ev.seat]} Ritter) – zwei Siegpunkte.`,
+                ? this.world === 'mars'
+                  ? `${this.pname(pid(ev.seat))} hat jetzt das längste Trassennetz (${g.roadLen[ev.seat]} Stück) – zwei Siegpunkte.`
+                  : `${this.pname(pid(ev.seat))} hat jetzt die längste Straße (${g.roadLen[ev.seat]} Stück) – zwei Siegpunkte.`
+                : this.world === 'mars'
+                  ? `${this.pname(pid(ev.seat))} hat jetzt die größte Rover-Flotte (${g.knights[ev.seat]} Patrouillen) – zwei Siegpunkte.`
+                  : `${this.pname(pid(ev.seat))} hat jetzt das größte Heer (${g.knights[ev.seat]} Ritter) – zwei Siegpunkte.`,
             weight: 0.35,
           });
         break;
@@ -463,6 +481,7 @@ class Besiedeln extends RoundGame<BesiedelnTypes, BesiedelnSettings> {
       goal: g.goal,
       winner: g.winner,
       kraken: this.kraken && { ...this.kraken },
+      world: this.world,
     };
   }
 
@@ -545,7 +564,7 @@ const besiedeln: GameDef<BesiedelnSettings, BesiedelnTypes> = {
   moderator: {
     talk: 0.3,
     about:
-      'Besiedeln: das klassische Siedler-Brettspiel auf einer Insel – reihum würfeln, Rohstoffe ernten, handeln, Straßen, Siedlungen und Städte bauen. Wer zuerst die nötigen Siegpunkte hat, gewinnt.',
+      'Besiedeln: das klassische Siedler-Brettspiel auf einer Insel (oder, je nach Einstellung, auf dem Mars) – reihum würfeln, Rohstoffe ernten, handeln, Straßen, Siedlungen und Städte bauen (auf dem Mars: Trassen, Habitate und Kuppelstädte). Wer zuerst die nötigen Siegpunkte hat, gewinnt.',
   },
   icon: '🏝️',
   minPlayers: 2,
@@ -556,6 +575,7 @@ const besiedeln: GameDef<BesiedelnSettings, BesiedelnTypes> = {
     { id: 'monopolist', icon: '💰' },
     { id: 'hafenmeister', icon: '⚓' },
     { id: 'krakenslayer', icon: '🦑', secret: true },
+    { id: 'erstkontakt', icon: '👽', secret: true },
   ],
   stats: ['settlements', 'cities', 'knights', 'trades'],
 
@@ -576,6 +596,16 @@ const besiedeln: GameDef<BesiedelnSettings, BesiedelnTypes> = {
           value: v,
           label: t(`map.${v}`),
           desc: t(`map.${v}Desc`),
+        })),
+      },
+      {
+        key: 'world',
+        type: 'select',
+        default: 'island',
+        options: WORLDS.map((v) => ({
+          value: v,
+          label: t(`world.${v}`),
+          desc: t(`world.${v}Desc`),
         })),
       },
       {

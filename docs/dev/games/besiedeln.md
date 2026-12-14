@@ -33,6 +33,27 @@ corner; 4 (5) generic 3 : 1 and one 2 : 1 per resource (two for wool on the larg
 same tiles always give the same numbers – the server, the phones, the TV and the bots agree on
 every index. `harborsAt` maps each corner to its harbour.
 
+## Worlds
+
+The setting `world` (`World`: `island`, the default, or `mars`) changes names and pictures only:
+the engine, the bot and the resource and terrain keys (`wood` … `ore`, `forest` … `desert`) are
+the same in every world. The server puts it on the `Table` (`table.world`) and picks the moderator
+lines and the hidden achievement of the kraken by it (`krakenslayer`, on Mars `erstkontakt`).
+
+- **Texts:** `inWorld(api, table)` (board.tsx), called first thing in every screen, gives an `api`
+  whose `t('besiedeln.x')` looks up `besiedeln.mars.x` first. The i18n files hold under `mars`
+  only the texts that differ (the resources, terrains, pieces, cards, the robber, the harbours, the
+  log lines that name them); a test checks that each overrides an island text with the same
+  placeholders, in German and English alike.
+- **Pictures:** `island.ts` draws in `table.world`: the sky instead of the sea (`sky()`: depth
+  shades, an orange haze at the rim, twinkling stars), Mars's ground (`marsGround`), its objects
+  (solar panels, methane vents that puff, ice, craters, rocks, rovers instead of sheep), domes
+  (`drawDome`) and astronauts, a dust devil under a dust storm, landers at steel gangways, Phobos
+  instead of the ship, shooting stars instead of gulls and dolphins, and a UFO instead of the
+  kraken (`drawUfo`: it hovers with a beam; snapped, it zooms off). `sprites(world)` keeps one set
+  per world. The icons outside the island (resource cards, build buttons, legend) follow
+  `setArtWorld`, which `inWorld` sets.
+
 ## Engine
 
 `Engine` holds the whole game: buildings per corner (`vb`: seat·2, +1 for a city), roads per edge,
@@ -112,6 +133,8 @@ height is open water from edge to edge, one ship at a time every 25–60 s.
 setup in snake order, turn order (out-of-turn moves are refused), production and the robber, the 7,
 development cards, trading, the paired turns of 5–6 players, 40 random games to a winner with the
 cards always adding up, one game over the network, and the kraken on a fake context (planned,
-rising off a coast without a harbour, slain once, diving, cancelled with the game).
+rising off a coast without a harbour, slain once, diving, cancelled with the game), Mars (the
+`world` setting reaches the table, the UFO's own achievement) and the Mars texts (each overrides an
+island text with the same placeholders, German and English alike).
 [`test/browser.test.ts`](../../../test/browser.test.ts): the TV dice land on the number just
 rolled, and three taps on the kraken (found by its colour on the canvas) send the kill once.

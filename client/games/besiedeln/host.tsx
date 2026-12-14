@@ -11,6 +11,7 @@ import {
   OfferBox,
   SeatRow,
   Swatch,
+  inWorld,
   phaseText,
   rulesOf,
   seatName,
@@ -38,8 +39,9 @@ export function mount(root: HTMLElement, api: Api) {
   );
 }
 
-function Intro({ data: d, api }: Props<'intro'>) {
+function Intro({ data: d, api: base }: Props<'intro'>) {
   const t = d.table;
+  const api = inWorld(base, t);
   return (
     <HostIntro
       game="besiedeln"
@@ -62,9 +64,10 @@ function Intro({ data: d, api }: Props<'intro'>) {
   );
 }
 
-function Play({ data: x, api }: Props<'play'>) {
-  const { t: tr, audio } = api;
+function Play({ data: x, api: base }: Props<'play'>) {
   const t = x.table;
+  const api = inWorld(base, t);
+  const { t: tr, audio } = api;
   const island = useRef<Island | null>(null);
   const [roll, setRoll] = useState(0);
   useOnce(() => {

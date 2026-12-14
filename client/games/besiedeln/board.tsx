@@ -9,6 +9,7 @@ import {
   Island,
   pieceIconUrl,
   resIconUrl,
+  setArtWorld,
   type Ghost,
   type IslandOptions,
   type PieceIcon,
@@ -26,10 +27,49 @@ import {
   type Res,
   type SeatInfo,
   type Table,
+  type World,
 } from '/shared/games/besiedeln.js';
 import type { BaseApi } from '/js/common/api.js';
 
 type Api = Pick<BaseApi, 't' | 'player'>;
+
+const WORLD_APIS = new WeakMap<object, Map<World, unknown>>();
+/**
+ * The screen in the table's world (call it first thing in a screen): the island's resource and
+ * piece icons are that world's, and on Mars `api.t('besiedeln.x')` looks up `besiedeln.mars.x`
+ * first (the i18n files override only the texts that differ), else `besiedeln.x`.
+ */
+export function inWorld<A extends Pick<BaseApi, 't'>>(api: A, t: Table | null | undefined): A {
+  const world: World = t?.world ?? 'island';
+  setArtWorld(world);
+  if (world === 'island') return api;
+  let byWorld = WORLD_APIS.get(api);
+  if (!byWorld) WORLD_APIS.set(api, (byWorld = new Map()));
+  let w = byWorld.get(world) as A | undefined;
+  if (!w) {
+    const tr: BaseApi['t'] = (key, params) => {
+      if (key.startsWith('besiedeln.')) {
+        const own = `besiedeln.${world}.${key.slice('besiedeln.'.length)}`;
+        const s = api.t(own, params);
+        if (s !== own) return s;
+      }
+      return api.t(key, params);
+    };
+    w = new Proxy(api, {
+      get(o, k) {
+        if (k === 't') return tr;
+        const v = Reflect.get(o, k);
+        return typeof v === 'function' ? v.bind(o) : v;
+      },
+    });
+    byWorld.set(world, w);
+  }
+  return w;
+}
+
+/** The emoji of the army (knights / rover patrols) and of the longest road (roads / tracks). */
+export const awardEmoji = (t: Pick<Table, 'world'>) =>
+  t.world === 'mars' ? { army: '🚙', road: '🛤️' } : { army: '⚔️', road: '🛣️' };
 
 /**
  * The island canvas: made when the board changes (a new game), otherwise only updated. `onIsland`
@@ -270,6 +310,7 @@ export function SeatRow({ api, t, i, s }: { api: Api; t: Table; i: number; s: Se
   const on = !over && (tr.stone1 === i || tr.stone2 === i);
   const actor = !over && tr.actor === i && tr.phase !== 'discard';
   const owes = !over && !!tr.discard?.seats.includes(i);
+  const em = awardEmoji(t);
   const cls = ['bs-seat', actor && 'actor', on && 'on', t.winner === i && 'won']
     .filter(Boolean)
     .join(' ');
@@ -299,11 +340,11 @@ export function SeatRow({ api, t, i, s }: { api: Api; t: Table; i: number; s: Se
             {s.devs}
           </span>
           <span class={t.army === i ? 'award' : ''} title="knights">
-            <Emoji e="⚔️" size={16} />
+            <Emoji e={em.army} size={16} />
             {s.knights}
           </span>
           <span class={t.longest === i ? 'award' : ''} title="road">
-            <Emoji e="🛣️" size={16} />
+            <Emoji e={em.road} size={16} />
             {s.road}
           </span>
         </div>
@@ -314,8 +355,16 @@ export function SeatRow({ api, t, i, s }: { api: Api; t: Table; i: number; s: Se
           <div class="bs-bonus">+{s.points} 📜</div>
         ) : (
           <div class="bs-awards">
-            {t.longest === i && <span title={api.t('besiedeln.award.longest')}>🛣️+{AWARD_VP}</span>}
-            {t.army === i && <span title={api.t('besiedeln.award.army')}>⚔️+{AWARD_VP}</span>}
+            {t.longest === i && (
+              <span title={api.t('besiedeln.award.longest')}>
+                {em.road}+{AWARD_VP}
+              </span>
+            )}
+            {t.army === i && (
+              <span title={api.t('besiedeln.award.army')}>
+                {em.army}+{AWARD_VP}
+              </span>
+            )}
           </div>
         )}
       </div>
