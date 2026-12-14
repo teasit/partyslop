@@ -478,3 +478,16 @@ Needs Chromium and ffmpeg. Built-in content is German only, so the reel is Germa
 (`--lang en` runs only games without content – by default Besiedeln, Durak, Nine Men's Morris and
 Pair Hunt – and writes `partyslop-reel-en.*`). Claude Code has a skill for the whole loop:
 `.claude/skills/demo-reel/SKILL.md`.
+
+The GIF in the README's Games section is `partyslop.gif` on the branch `media`: one commit that
+holds only that GIF and is replaced every time, so the GIFs don't pile up in the history of main
+(a release asset can't be shown in a README – GitHub serves it as a download). Every release makes
+it again with [`promo-reel.yml`](../.github/workflows/promo-reel.yml) – English, TV style, the
+moments picked automatically – and attaches the GIF and the MP4 to the release. To replace a dull
+one, run that workflow by hand (Actions → Promo reel → Run workflow, or
+`gh workflow run promo-reel.yml`), or pick the moments yourself:
+
+```bash
+node scripts/demo-reel.ts --readme                 # English TV reel → shots/reel/readme/partyslop.gif + .mp4 + sheet.png
+node scripts/demo-reel.ts --readme --at besiedeln=20.8 --publish   # …and replace the README's GIF (branch media)
+```

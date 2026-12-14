@@ -1,6 +1,6 @@
 ---
 name: demo-reel
-description: Make the looping promo animation for social media (22 s: 3.6 s per game, then 4 s of slogan) – a GIF (plus MP4 for YouTube and an animated SVG) cut from the demo mode, where bots play the games, ending on the PARTY📺SLOP wordmark and slogan. Use when asked for a promo, teaser, trailer, reel, GIF, preview video or animation of the games, or to change which games or moments it shows.
+description: Make the looping promo animation for social media (22 s: 3.6 s per game, then 4 s of slogan) – a GIF (plus MP4 for YouTube and an animated SVG) cut from the demo mode, where bots play the games, ending on the PARTY📺SLOP wordmark and slogan. Use when asked for a promo, teaser, trailer, reel, GIF, preview video or animation of the games, or to change which games or moments it shows, or to update the README's promo GIF.
 ---
 
 # Demo reel (shots/reel/partyslop-reel.gif)
@@ -59,6 +59,8 @@ description: Make the looping promo animation for social media (22 s: 3.6 s per 
 | `--mp4`, `--no-gif` | also the MP4 / skip the GIF |
 | `--fps 10`, `--quality 80` | frames per second of the clips and their WebP quality inside the SVG |
 | `--style tv` | the TV buddy style (below) instead of the framed clips |
+| `--readme` | the README's reel (below): `README_PRESET` = `--lang en --style tv --mp4`, also copied to `shots/reel/readme/` |
+| `--publish` | with `--readme`: put its GIF on the branch `media`, where the README shows it from – ask the user first |
 | `--fresh`, `--jobs 3`, `--record-only`, `--all` | see above |
 
 ## TV style (`--style tv`)
@@ -73,10 +75,32 @@ the first frame, so the loop has no cut. 3.6 s per game, 26 s with five games. T
 every 0.1 s in 8 px blocks on the 8 px grid, so the 800 px GIF keeps it as whole 5 px blocks –
 other `--gif-width`s cost more.
 
+## README reel (`--readme`)
+
+The README's Games section shows `partyslop.gif` from the branch `media` (via
+raw.githubusercontent.com). `--readme` makes it – English, because GitHub is, so the four games
+without built-in content, in the TV style, with an MP4 – and copies the result to
+`shots/reel/readme/` (`partyslop.gif`, `partyslop.mp4`, `sheet.png`, `picks.json`). `--publish`
+then replaces `media` with one commit that holds only that GIF (`scripts/publish-reel.ts`; it
+refuses GIFs over 5 MB).
+
+Every release does both by itself (`.github/workflows/promo-reel.yml`) and attaches the GIF and
+the MP4 to the release. The bots play differently every time, so CI takes the automatic picks. To
+replace a dull one: run the workflow again (`gh workflow run promo-reel.yml` – new recordings, new
+picks), or make it here with hand-picked moments: `--readme --at …`, look at `tv-sheet-en.png`,
+then the same command with `--publish` (it pushes to `media`: ask the user first). A pull request
+that changes the reel's scripts or the workflow makes the reel too, without publishing; its run's
+artifact `promo-reel` has the GIF and the sheet to check.
+
+Why a branch: the README needs a URL that serves `image/gif`. Release assets are served as
+`application/octet-stream` downloads (GitHub's image proxy won't show them), user-attachments can
+only be uploaded by hand in the browser, and committing the GIF to main would add ~3 MB to the
+history with every release.
+
 ## Where to change what
 
 Constants at the top of the script: `CLIP` (3.6 s per game), `END` (4 s end card; the loop is
-games × `CLIP` + `END`), `DEFAULT_GAMES`, `HIGHLIGHT`
+games × `CLIP` + `END`), `DEFAULT_GAMES` (per language), `README_PRESET`, `HIGHLIGHT`
 (second half of the slogan per language), `SKIPPED` (screens never picked), `URL_TEXT`, the frame
 (`SCALE`, `FY`); `COLOUR` weighs colour against motion in the pick. Layout: `label()`,
 `miniWordmark()`, `wipe()`, `endCard()`; TV style: `TV_T` (its timeline), `U`/`SCREEN` (size),
