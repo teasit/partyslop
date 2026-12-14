@@ -29,7 +29,7 @@ All features in detail: [docs/features.md](docs/features.md).
 | <img src="public/img/games/rap.svg" alt="" width="24" height="24">       | Reimschlacht / Rhyme Battle          | [reimschlacht.md](docs/games/reimschlacht.md)               |
 | <img src="public/img/games/whoami.svg" alt="" width="24" height="24">    | Wer bin ich? / Who Am I?             | [wer-bin-ich.md](docs/games/wer-bin-ich.md)                 |
 | <img src="public/img/games/memory.svg" alt="" width="24" height="24">    | Pärchenjagd / Pair Hunt              | [paerchenjagd.md](docs/games/paerchenjagd.md)               |
-| <img src="public/img/games/besiedeln.svg" alt="" width="24" height="24"> | Besiedeln                            | [besiedeln.md](docs/games/besiedeln.md)                     |
+| <img src="public/img/games/besiedeln.svg" alt="" width="24" height="24"> | Besiedeln / Colonize                 | [besiedeln.md](docs/games/besiedeln.md)                     |
 
 See also the game specific documentation: [docs/games/](docs/games/)
 

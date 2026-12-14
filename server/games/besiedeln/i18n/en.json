@@ -1,5 +1,5 @@
 {
-  "name": "Besiedeln",
+  "name": "Colonize",
   "tagline": "Roll, trade, build – who settles the island?",
   "settings": {
     "vp": "Victory points to win",
@@ -193,8 +193,8 @@
     "robberHere": "Move the robber here"
   },
   "stats": {
-    "played": "Besiedeln played",
-    "won": "Besiedeln won",
+    "played": "Colonize played",
+    "won": "Colonize won",
     "settlements": "Settlements built",
     "cities": "Cities built",
     "knights": "Knights played",
