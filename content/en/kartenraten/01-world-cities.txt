@@ -1,0 +1,106 @@
+# Map Guess: place | latitude | longitude | info (optional) | Wikipedia article for photo mode (optional)
+@title: World Cities
+@description: Big cities beyond Europe – no capitals
+@icon: 🌍
+@map: world
+@order: 1
+Sydney | -33.869 | 151.209 | Opera House and Harbour Bridge
+Melbourne | -37.814 | 144.963 | Australia's second city
+Brisbane | -27.470 | 153.026 | Capital of Queensland
+Perth | -31.952 | 115.861 | Most isolated big city in the world | en:Perth
+Adelaide | -34.929 | 138.601 | Capital of South Australia
+Darwin | -12.463 | 130.842 | Top End of Australia | en:Darwin, Northern Territory
+Hobart | -42.882 | 147.327 | Capital of Tasmania
+Alice Springs | -23.698 | 133.881 | In the Red Centre
+Cairns | -16.920 | 145.771 | Gateway to the Great Barrier Reef
+Auckland | -36.848 | 174.763 | City of Sails
+Christchurch | -43.532 | 172.636 | Largest city on New Zealand's South Island
+Queenstown | -45.031 | 168.663 | Adventure capital of New Zealand | en:Queenstown, New Zealand
+Toronto | 43.653 | -79.383 | Canada's biggest city – not the capital
+Vancouver | 49.283 | -123.121 | Between mountains and the Pacific
+Montreal | 45.502 | -73.567 | French-speaking metropolis
+Calgary | 51.045 | -114.072 | Home of the Stampede
+Edmonton | 53.546 | -113.494 | Capital of Alberta
+Winnipeg | 49.895 | -97.138 | In the middle of Canada
+Quebec City | 46.813 | -71.208 | Walled old town on the St. Lawrence
+Halifax | 44.649 | -63.575 | Atlantic port in Nova Scotia | en:Halifax, Nova Scotia
+Iqaluit | 63.748 | -68.517 | Capital of Nunavut
+Rio de Janeiro | -22.907 | -43.173 | Sugarloaf Mountain and Copacabana
+São Paulo | -23.551 | -46.633 | Largest city of the southern hemisphere
+Salvador | -12.977 | -38.501 | Afro-Brazilian heart of Bahia | en:Salvador, Bahia
+Recife | -8.048 | -34.877 | The Venice of Brazil
+Belo Horizonte | -19.917 | -43.934 | Capital of Minas Gerais
+Porto Alegre | -30.035 | -51.218 | Southern Brazil
+Manaus | -3.119 | -60.022 | In the middle of the Amazon
+Córdoba | -31.420 | -64.188 | Argentina's second city | en:Córdoba, Argentina
+Rosario | -32.944 | -60.650 | Birthplace of Lionel Messi | en:Rosario, Santa Fe
+Mendoza | -32.889 | -68.845 | Argentine wine country | en:Mendoza, Argentina
+Ushuaia | -54.802 | -68.303 | Southernmost city in the world
+Valparaíso | -33.047 | -71.613 | Colourful Chilean port
+Guadalajara | 20.659 | -103.350 | Home of mariachi
+Monterrey | 25.686 | -100.316 | Industrial city in northern Mexico
+Tijuana | 32.515 | -117.038 | Right on the US border
+Cancún | 21.162 | -86.851 | Beach resort on the Yucatán
+Acapulco | 16.853 | -99.882 | Classic Pacific resort
+Cartagena | 10.391 | -75.479 | Colonial walled city in Colombia | en:Cartagena, Colombia
+Medellín | 6.244 | -75.581 | City of eternal spring
+Guayaquil | -2.170 | -79.922 | Ecuador's biggest city
+Cusco | -13.532 | -71.967 | Old Inca capital
+Arequipa | -16.409 | -71.537 | The White City of Peru
+Shanghai | 31.230 | 121.474 | China's biggest city
+Hong Kong | 22.320 | 114.169 | Skyline on Victoria Harbour
+Macau | 22.199 | 113.544 | Casinos on the Pearl River Delta
+Guangzhou | 23.129 | 113.264 | Formerly Canton
+Shenzhen | 22.543 | 114.058 | Tech city next to Hong Kong
+Chengdu | 30.573 | 104.066 | Home of the giant pandas
+Xi'an | 34.341 | 108.940 | Near the Terracotta Army
+Harbin | 45.803 | 126.535 | Famous for its ice festival
+Osaka | 34.694 | 135.502 | Japan's kitchen
+Kyoto | 35.012 | 135.768 | Old imperial capital of Japan
+Sapporo | 43.062 | 141.354 | Snow festival on Hokkaido
+Hiroshima | 34.385 | 132.455 | Peace Memorial Park
+Busan | 35.180 | 129.076 | South Korea's port city
+Mumbai | 19.076 | 72.878 | Bollywood
+Kolkata | 22.573 | 88.364 | Formerly Calcutta
+Chennai | 13.083 | 80.271 | Formerly Madras
+Bangalore | 12.972 | 77.595 | India's Silicon Valley | en:Bengaluru
+Agra | 27.177 | 78.008 | Home of the Taj Mahal
+Varanasi | 25.318 | 82.974 | Holy city on the Ganges
+Goa | 15.300 | 74.124 | India's beach state
+Karachi | 24.861 | 67.010 | Pakistan's biggest city
+Lahore | 31.520 | 74.359 | Cultural capital of Pakistan
+Chittagong | 22.357 | 91.783 | Bangladesh's main port
+Ho Chi Minh City | 10.823 | 106.630 | Formerly Saigon
+Chiang Mai | 18.788 | 98.985 | Temples in northern Thailand
+Phuket | 7.880 | 98.392 | Thailand's biggest island
+Bali | -8.340 | 115.092 | Island of the gods
+Surabaya | -7.250 | 112.751 | Indonesia's second city
+Cebu City | 10.316 | 123.885 | Queen City of the South
+Mandalay | 21.959 | 96.089 | Royal city of Myanmar
+Dubai | 25.205 | 55.271 | Home of the Burj Khalifa
+Jeddah | 21.486 | 39.192 | Saudi port on the Red Sea
+Mecca | 21.389 | 39.857 | Holiest city of Islam
+Isfahan | 32.655 | 51.668 | Half the world, says the Persian proverb
+Tel Aviv | 32.085 | 34.782 | Bauhaus city on the Mediterranean
+Almaty | 43.238 | 76.946 | Kazakhstan's biggest city
+Samarkand | 39.627 | 66.975 | Pearl of the Silk Road
+Novosibirsk | 55.008 | 82.935 | Capital of Siberia
+Vladivostok | 43.116 | 131.886 | End of the Trans-Siberian Railway
+Yekaterinburg | 56.838 | 60.597 | Gateway to Siberia
+Alexandria | 31.200 | 29.918 | Founded by Alexander the Great | en:Alexandria
+Luxor | 25.687 | 32.639 | Valley of the Kings
+Marrakesh | 31.629 | -7.981 | The Red City
+Casablanca | 33.573 | -7.590 | Morocco's biggest city
+Fez | 34.018 | -5.008 | Medieval medina in Morocco | en:Fez, Morocco
+Lagos | 6.524 | 3.379 | Nigeria's biggest city
+Kano | 12.002 | 8.592 | Old trading city in northern Nigeria | en:Kano (city)
+Timbuktu | 16.774 | -3.007 | Legendary city on the edge of the Sahara
+Johannesburg | -26.204 | 28.047 | City of gold
+Cape Town | -33.925 | 18.424 | Below Table Mountain
+Durban | -29.858 | 31.022 | South Africa's surf city
+Mombasa | -4.044 | 39.668 | Kenya's port city
+Dar es Salaam | -6.792 | 39.208 | Tanzania's biggest city
+Zanzibar City | -6.165 | 39.199 | Stone Town on the spice island
+Lubumbashi | -11.664 | 27.479 | Copper city in the south of Congo
+Nouméa | -22.276 | 166.458 | French city in the South Pacific
+Papeete | -17.535 | -149.569 | Tahiti, French Polynesia

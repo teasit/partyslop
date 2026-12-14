@@ -1,0 +1,66 @@
+# Map Guess: place | latitude | longitude | info (optional) | Wikipedia article for photo mode (optional)
+@title: USA
+@description: Cities and sights of the United States
+@icon: 🇺🇸
+@map: world
+@order: 5
+New York | 40.713 | -74.006 | The Big Apple | en:New York City
+Los Angeles | 34.052 | -118.244 | Hollywood
+Chicago | 41.878 | -87.630 | The Windy City
+Houston | 29.760 | -95.370 | Space City
+Phoenix | 33.448 | -112.074 | Capital of Arizona | en:Phoenix, Arizona
+Philadelphia | 39.953 | -75.165 | Liberty Bell
+San Antonio | 29.424 | -98.494 | The Alamo
+San Diego | 32.716 | -117.161 | Near the Mexican border
+Dallas | 32.777 | -96.797 | Big D in Texas
+San Francisco | 37.775 | -122.419 | Cable cars
+Seattle | 47.606 | -122.332 | Rainy city of coffee
+Boston | 42.360 | -71.059 | Tea party
+Miami | 25.762 | -80.192 | South Beach
+Atlanta | 33.749 | -84.388 | Home of Coca-Cola
+Denver | 39.739 | -104.990 | The Mile High City
+Las Vegas | 36.170 | -115.140 | Sin City
+New Orleans | 29.951 | -90.072 | Jazz and Mardi Gras
+Nashville | 36.163 | -86.781 | Music City
+Detroit | 42.331 | -83.046 | Motor City
+Minneapolis | 44.978 | -93.265 | Twin city on the Mississippi
+Portland | 45.515 | -122.679 | City of roses | en:Portland, Oregon
+Salt Lake City | 40.761 | -111.891 | Capital of Utah
+Anchorage | 61.218 | -149.900 | Alaska's biggest city
+Honolulu | 21.307 | -157.858 | Waikiki on Oʻahu
+Austin | 30.267 | -97.743 | Capital of Texas | en:Austin, Texas
+Memphis | 35.149 | -90.049 | Graceland | en:Memphis, Tennessee
+St. Louis | 38.627 | -90.199 | Gateway Arch
+Kansas City | 39.100 | -94.578 | Barbecue | en:Kansas City, Missouri
+Orlando | 28.538 | -81.379 | Theme parks
+Pittsburgh | 40.441 | -79.996 | City of bridges
+Baltimore | 39.290 | -76.612 | Port on Chesapeake Bay
+Cleveland | 41.499 | -81.694 | Rock and Roll Hall of Fame
+Indianapolis | 39.768 | -86.158 | Indy 500
+Cincinnati | 39.103 | -84.512 | On the Ohio River
+Milwaukee | 43.039 | -87.906 | Beer city on Lake Michigan
+Albuquerque | 35.084 | -106.650 | Balloon fiesta
+Santa Fe | 35.687 | -105.938 | Capital of New Mexico | en:Santa Fe, New Mexico
+El Paso | 31.762 | -106.485 | On the Rio Grande
+Tucson | 32.222 | -110.975 | Saguaro cacti
+Sacramento | 38.582 | -121.494 | Capital of California – not LA
+Reno | 39.530 | -119.814 | Biggest little city in the world
+Boise | 43.615 | -116.202 | Capital of Idaho
+Spokane | 47.659 | -117.426 | Eastern Washington
+Cheyenne | 41.140 | -104.820 | Capital of Wyoming
+Bismarck | 46.808 | -100.784 | Capital of North Dakota
+Omaha | 41.257 | -95.934 | Nebraska
+Tulsa | 36.154 | -95.993 | Oklahoma
+Juneau | 58.302 | -134.420 | Capital of Alaska – no road leads there
+Fairbanks | 64.838 | -147.716 | Interior Alaska
+Hilo | 19.707 | -155.090 | Big Island of Hawaii | en:Hilo, Hawaii
+Key West | 24.556 | -81.780 | Southernmost point of the mainland USA
+Charleston | 32.776 | -79.931 | South Carolina | en:Charleston, South Carolina
+Savannah | 32.081 | -81.091 | Georgia | en:Savannah, Georgia
+Buffalo | 42.886 | -78.878 | Near Niagara Falls | en:Buffalo, New York
+Lake Tahoe | 39.097 | -120.032 | Between California and Nevada
+Mount St. Helens | 46.191 | -122.195 | Volcano that erupted in 1980
+Kennedy Space Center | 28.573 | -80.649 | Florida
+Area 51 | 37.235 | -115.811 | Secret base in Nevada
+Roswell | 33.394 | -104.523 | UFO town | en:Roswell, New Mexico
+Hoover Dam | 36.016 | -114.737 | On the Colorado River

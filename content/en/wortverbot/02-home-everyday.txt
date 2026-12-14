@@ -1,0 +1,30 @@
+# Forbidden Words: term | forbidden words (comma separated, 3–6)
+@title: Home & Everyday
+@description: Things you find around the house
+@icon: 🏠
+@order: 2
+Sofa | sit, couch, living room, cushion, lie
+Washing machine | clothes, wash, laundry, spin, dirty
+Doorbell | ring, door, button, visitor, sound
+Remote control | TV, buttons, channel, sofa, batteries
+Pillow | bed, sleep, head, soft, feathers
+Vacuum cleaner | dust, clean, floor, suck, carpet
+Microwave | heat, kitchen, food, warm, minutes
+Mirror | reflection, glass, look, face, bathroom
+Keys | lock, door, open, keyring, car
+Light bulb | lamp, glow, electric, bright, switch
+Garden | plants, flowers, grass, outside, lawn
+Rubbish bin | waste, trash, throw, lid, bag
+Stairs | steps, up, down, climb, floor
+Candle | wax, flame, light, wick, burn
+Teapot | tea, pour, kettle, hot, cup
+Wallet | money, cards, pocket, cash, purse
+Fork | eat, knife, spoon, cutlery, prongs
+Calendar | dates, month, year, days, appointment
+Laundry basket | clothes, dirty, wash, hamper, socks
+Neighbour | next door, house, street, live, fence
+Breakfast | morning, eat, toast, cereal, meal
+Shower | water, wash, bathroom, soap, wet
+Blanket | warm, bed, cover, soft, wool
+Wi-Fi | internet, password, router, wireless, signal
+Socks | feet, pair, shoes, wear, wool

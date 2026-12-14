@@ -4,7 +4,7 @@
 
 | Players | Teams | Audience | Pause |
 | ------- | ----- | -------- | ----- |
-| 1–24    | –     | –        | ✔    |
+| 1–24    | –     | –        | ✔     |
 
 ## How to play
 
@@ -48,7 +48,9 @@ domain, via the `world-atlas` package) and cached in `/data/cache/maps`.
 Unsere Ferienwohnung auf Rügen | 54.39 | 13.62 | Sommer 2023
 ```
 
-`@karte:` picks the map of the whole file (`de`, `europe` or `world`). General rules (headers,
+`@karte:` (or `@map:`) picks the map of the whole file (`de`, `europe` or `world`). Without a
+Wikipedia article, photo mode looks up the place's name in the Wikipedia of the game language
+(`GAME_LANG`). General rules (headers,
 comments, folders): [Content files](../shares/content.md). Examples:
 [`mounts/content/kartenraten/`](../../mounts/content/kartenraten/).
 

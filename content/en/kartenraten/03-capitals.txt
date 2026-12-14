@@ -1,0 +1,113 @@
+# Map Guess: place | latitude | longitude | info (optional) | Wikipedia article for photo mode (optional)
+@title: Capitals of the World
+@description: Capitals outside Europe – from easy to tough
+@icon: 🏛️
+@map: world
+@order: 3
+Washington, D.C. | 38.907 | -77.037 | Capital of the USA
+Ottawa | 45.421 | -75.697 | Capital of Canada – not Toronto
+Mexico City | 19.433 | -99.133 | Capital of Mexico
+Guatemala City | 14.634 | -90.507 | Capital of Guatemala
+Havana | 23.113 | -82.366 | Capital of Cuba
+Kingston | 17.971 | -76.793 | Capital of Jamaica | en:Kingston, Jamaica
+Santo Domingo | 18.486 | -69.931 | Capital of the Dominican Republic
+Port-au-Prince | 18.594 | -72.307 | Capital of Haiti
+Panama City | 8.983 | -79.517 | Capital of Panama
+San José | 9.928 | -84.091 | Capital of Costa Rica | en:San José, Costa Rica
+Managua | 12.115 | -86.236 | Capital of Nicaragua
+Tegucigalpa | 14.072 | -87.192 | Capital of Honduras
+San Salvador | 13.693 | -89.218 | Capital of El Salvador
+Bogotá | 4.711 | -74.072 | Capital of Colombia
+Caracas | 10.480 | -66.904 | Capital of Venezuela
+Quito | -0.180 | -78.468 | Capital of Ecuador, almost on the equator
+Lima | -12.046 | -77.043 | Capital of Peru
+La Paz | -16.500 | -68.150 | Seat of government of Bolivia
+Santiago | -33.449 | -70.669 | Capital of Chile | en:Santiago
+Buenos Aires | -34.604 | -58.382 | Capital of Argentina
+Montevideo | -34.901 | -56.164 | Capital of Uruguay
+Asunción | -25.264 | -57.576 | Capital of Paraguay
+Brasília | -15.794 | -47.882 | Capital of Brazil – not Rio
+Georgetown | 6.801 | -58.155 | Capital of Guyana | en:Georgetown, Guyana
+Paramaribo | 5.852 | -55.204 | Capital of Suriname
+Cairo | 30.044 | 31.236 | Capital of Egypt
+Tripoli | 32.887 | 13.191 | Capital of Libya | en:Tripoli, Libya
+Tunis | 36.806 | 10.181 | Capital of Tunisia
+Algiers | 36.754 | 3.059 | Capital of Algeria
+Rabat | 34.020 | -6.841 | Capital of Morocco – not Casablanca
+Nouakchott | 18.079 | -15.965 | Capital of Mauritania
+Dakar | 14.716 | -17.467 | Capital of Senegal
+Bamako | 12.639 | -8.003 | Capital of Mali
+Niamey | 13.512 | 2.113 | Capital of Niger
+N'Djamena | 12.134 | 15.056 | Capital of Chad
+Ouagadougou | 12.371 | -1.520 | Capital of Burkina Faso
+Freetown | 8.465 | -13.231 | Capital of Sierra Leone
+Monrovia | 6.315 | -10.807 | Capital of Liberia
+Accra | 5.604 | -0.187 | Capital of Ghana
+Abuja | 9.077 | 7.399 | Capital of Nigeria – not Lagos
+Yaoundé | 3.848 | 11.502 | Capital of Cameroon
+Libreville | 0.416 | 9.467 | Capital of Gabon
+Kinshasa | -4.441 | 15.266 | Capital of DR Congo
+Luanda | -8.839 | 13.289 | Capital of Angola
+Khartoum | 15.501 | 32.560 | Where the Blue and White Nile meet
+Addis Ababa | 9.030 | 38.740 | Capital of Ethiopia
+Mogadishu | 2.047 | 45.318 | Capital of Somalia
+Nairobi | -1.292 | 36.822 | Capital of Kenya
+Kampala | 0.348 | 32.582 | Capital of Uganda
+Kigali | -1.944 | 30.062 | Capital of Rwanda
+Dodoma | -6.163 | 35.752 | Capital of Tanzania – not Dar es Salaam
+Lusaka | -15.388 | 28.323 | Capital of Zambia
+Harare | -17.825 | 31.033 | Capital of Zimbabwe
+Windhoek | -22.560 | 17.066 | Capital of Namibia
+Gaborone | -24.628 | 25.923 | Capital of Botswana
+Pretoria | -25.747 | 28.229 | Administrative capital of South Africa
+Maputo | -25.969 | 32.573 | Capital of Mozambique
+Antananarivo | -18.879 | 47.508 | Capital of Madagascar
+Ankara | 39.934 | 32.860 | Capital of Turkey – not Istanbul
+Damascus | 33.513 | 36.292 | Capital of Syria
+Beirut | 33.894 | 35.502 | Capital of Lebanon
+Amman | 31.945 | 35.928 | Capital of Jordan
+Baghdad | 33.315 | 44.366 | Capital of Iraq
+Tehran | 35.689 | 51.389 | Capital of Iran
+Riyadh | 24.713 | 46.675 | Capital of Saudi Arabia
+Kuwait City | 29.376 | 47.977 | Capital of Kuwait
+Manama | 26.229 | 50.586 | Capital of Bahrain
+Doha | 25.285 | 51.531 | Capital of Qatar
+Abu Dhabi | 24.453 | 54.377 | Capital of the UAE – not Dubai
+Muscat | 23.588 | 58.383 | Capital of Oman
+Sanaa | 15.369 | 44.191 | Capital of Yemen
+Baku | 40.409 | 49.867 | Capital of Azerbaijan
+Tbilisi | 41.716 | 44.783 | Capital of Georgia
+Yerevan | 40.179 | 44.499 | Capital of Armenia
+Kabul | 34.555 | 69.207 | Capital of Afghanistan
+Islamabad | 33.684 | 73.048 | Capital of Pakistan – not Karachi
+New Delhi | 28.614 | 77.209 | Capital of India
+Kathmandu | 27.717 | 85.324 | Capital of Nepal
+Thimphu | 27.472 | 89.639 | Capital of Bhutan
+Dhaka | 23.810 | 90.412 | Capital of Bangladesh
+Malé | 4.175 | 73.509 | Capital of the Maldives
+Tashkent | 41.299 | 69.240 | Capital of Uzbekistan
+Astana | 51.169 | 71.449 | Capital of Kazakhstan – not Almaty
+Bishkek | 42.875 | 74.570 | Capital of Kyrgyzstan
+Dushanbe | 38.560 | 68.787 | Capital of Tajikistan
+Ashgabat | 37.960 | 58.326 | Capital of Turkmenistan
+Ulaanbaatar | 47.886 | 106.906 | Capital of Mongolia
+Beijing | 39.904 | 116.407 | Capital of China
+Seoul | 37.567 | 126.978 | Capital of South Korea
+Pyongyang | 39.039 | 125.763 | Capital of North Korea
+Tokyo | 35.676 | 139.650 | Capital of Japan
+Taipei | 25.033 | 121.565 | Taipei 101
+Manila | 14.600 | 120.984 | Capital of the Philippines
+Hanoi | 21.028 | 105.854 | Capital of Vietnam
+Vientiane | 17.976 | 102.633 | Capital of Laos
+Phnom Penh | 11.556 | 104.928 | Capital of Cambodia
+Bangkok | 13.756 | 100.502 | Capital of Thailand
+Naypyidaw | 19.763 | 96.079 | Capital of Myanmar – not Yangon
+Kuala Lumpur | 3.139 | 101.687 | Capital of Malaysia
+Singapore | 1.352 | 103.820 | City state
+Jakarta | -6.208 | 106.846 | Capital of Indonesia
+Dili | -8.556 | 125.560 | Capital of East Timor
+Port Moresby | -9.443 | 147.180 | Capital of Papua New Guinea
+Canberra | -35.281 | 149.130 | Capital of Australia – not Sydney
+Wellington | -41.287 | 174.776 | Capital of New Zealand – not Auckland
+Suva | -18.142 | 178.442 | Capital of Fiji
+Apia | -13.834 | -171.761 | Capital of Samoa

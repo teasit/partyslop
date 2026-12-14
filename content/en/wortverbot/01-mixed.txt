@@ -1,0 +1,30 @@
+# Forbidden Words: term | forbidden words (comma separated, 3–6)
+@title: Mixed
+@description: Everyday life, free time and oddities
+@icon: 🤐
+@order: 1
+Dentist | teeth, drill, appointment, cavity, mouth
+Umbrella | rain, wet, open, weather, handle
+Bicycle | pedals, wheels, ride, handlebars, bell
+Fridge | cold, kitchen, food, door, cool
+Christmas | December, presents, tree, Santa, holiday
+Birthday | cake, candles, present, year, party
+Football | goal, ball, team, kick, match
+Alarm clock | wake, morning, ring, time, bed
+Toothbrush | teeth, brush, paste, bathroom, clean
+Supermarket | shopping, food, trolley, checkout, shop
+Holiday | travel, beach, vacation, hotel, relax
+Wedding | bride, groom, marry, ring, church
+Pizza | Italy, cheese, tomato, slice, oven
+Library | books, read, quiet, borrow, shelves
+Fire brigade | firefighter, truck, hose, emergency, rescue
+Snowman | snow, carrot, winter, cold, build
+Selfie | photo, phone, camera, yourself, picture
+Traffic jam | cars, road, wait, motorway, stuck
+Rainbow | colours, rain, sun, sky, arc
+Ghost | spooky, haunt, dead, sheet, boo
+Pirate | ship, treasure, sea, parrot, eye patch
+Vampire | blood, bite, Dracula, night, teeth
+Popcorn | cinema, corn, pop, butter, movie
+Lighthouse | light, coast, ship, tower, sea
+Hangover | drink, headache, morning, alcohol, party

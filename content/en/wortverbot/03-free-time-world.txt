@@ -1,0 +1,30 @@
+# Forbidden Words: term | forbidden words (comma separated, 3–6)
+@title: Free Time & World
+@description: Hobbies, travel and famous places
+@icon: 🌍
+@order: 3
+Camping | tent, outdoors, sleeping bag, fire, nature
+Cinema | film, movie, screen, popcorn, ticket
+Swimming pool | water, swim, dive, lanes, wet
+Board game | dice, play, pieces, table, rules
+Karaoke | sing, song, microphone, lyrics, bar
+Roller coaster | ride, theme park, loop, fast, scream
+Eiffel Tower | Paris, France, tall, iron, landmark
+Pyramids | Egypt, ancient, pharaoh, desert, tomb
+Passport | travel, border, photo, document, country
+Suitcase | luggage, pack, travel, clothes, wheels
+Airport | plane, fly, flight, terminal, gate
+Beach | sand, sea, sun, waves, towel
+Museum | art, exhibition, history, paintings, visit
+Concert | music, band, stage, live, tickets
+Fishing | fish, rod, hook, lake, catch
+Skiing | snow, mountain, slope, winter, poles
+Picnic | basket, blanket, park, food, outside
+Yoga | stretch, mat, pose, relax, breathe
+Zoo | animals, cages, lion, visit, keeper
+Statue of Liberty | New York, torch, America, green, island
+Great Wall | China, long, stone, ancient, built
+Circus | clown, tent, acrobat, ring, show
+Marathon | run, race, miles, long, finish
+Chess | king, queen, board, checkmate, pieces
+Hiking | walk, mountains, boots, trail, backpack

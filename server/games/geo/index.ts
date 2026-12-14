@@ -36,6 +36,11 @@ export interface Place {
 type PlaceFile = LineFile<Place> & { region: RegionId; places: Place[] };
 
 const isRegion = (r: string | undefined): r is RegionId => !!r && r in REGIONS;
+/** The map of a place file: `@karte` (German) or `@map`, world by default. */
+const regionOf = (meta: Record<string, string | undefined>): RegionId => {
+  const map = meta.karte || meta.map;
+  return isRegion(map) ? map : 'world';
+};
 
 const BUILTIN_DIR = builtinDir('kartenraten');
 const INTRO_MS = 14_000;
@@ -44,7 +49,7 @@ const SCORES_MS = 6_000;
 
 /**
  * Place file: Ort | Breite | Länge | Info (optional) | Wikipedia-Artikel für Fotos (optional, z.B. de:Kölner Dom)
- * Header: @karte: world | europe | de
+ * Header: @karte (or @map): world | europe | de
  */
 export function parsePlaceFile(text: string, fallbackTitle = 'Orte'): PlaceFile {
   const r = parseLineFile(text, fallbackTitle, (parts, meta): Place | string => {
@@ -54,13 +59,13 @@ export function parsePlaceFile(text: string, fallbackTitle = 'Orte'): PlaceFile 
     if (!name) return 'Ort fehlt';
     if (!Number.isFinite(lat) || !Number.isFinite(lon) || Math.abs(lat) > 90 || Math.abs(lon) > 180)
       return `Koordinaten "${la} | ${lo}" ungültig`;
-    const region = isRegion(meta.karte) ? meta.karte : 'world';
+    const region = regionOf(meta);
     const reg = REGIONS[region];
     if (lat < reg.lat[0] || lat > reg.lat[1] || lon < reg.lon[0] || lon > reg.lon[1])
       return `${name} liegt nicht auf der Karte "${region}"`;
     return { name, lat, lon, info, wiki, region, key: contentKey(`${name}|${lat}|${lon}`) };
   });
-  return { ...r, region: isRegion(r.meta.karte) ? r.meta.karte : 'world', places: r.items };
+  return { ...r, region: regionOf(r.meta), places: r.items };
 }
 
 export const loadPlaceSets = (customDir: string | null, lang?: string) =>
@@ -130,12 +135,15 @@ class Geo extends RoundGame<GeoTypes, GeoSettings> {
     if (s.mode === 'photo') {
       const cache = photos(ctx.config);
       this.photos = cache;
-      for (const p of this.places) cache.ensure({ ...p, wiki: p.wiki || `de:${p.name}` });
+      for (const p of this.places)
+        cache.ensure({ ...p, wiki: p.wiki || `${this.ctx.config.lang}:${p.name}` });
     }
   }
 
   photoOf(p: Place): string | null {
-    return this.photos ? this.photos.url({ ...p, wiki: p.wiki || `de:${p.name}` }) : null;
+    return this.photos
+      ? this.photos.url({ ...p, wiki: p.wiki || `${this.ctx.config.lang}:${p.name}` })
+      : null;
   }
 
   override start() {
