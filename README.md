@@ -1,4 +1,4 @@
-# PARTY <img src="public/img/favicon.svg" alt="📺" height="36"> SLOP
+# PARTY <img src="public/img/favicon.svg" alt="📺" height="24"> SLOP
 
 ![GitHub Release](https://img.shields.io/github/v/release/teasit/partyslop)
 ![Docker Build Status](https://img.shields.io/github/actions/workflow/status/teasit/partyslop/docker.yml?logo=docker&label=beta%20build&branch=main)
