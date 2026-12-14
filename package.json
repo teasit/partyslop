@@ -20,7 +20,7 @@
     "node": ">=24"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.19.0",
+    "@anthropic-ai/sdk": "^1.20.0",
     "@fontsource/press-start-2p": "^5.3.1",
     "@fontsource/vt323": "^5.3.1",
     "@pixi/3d": "0.1.0",
@@ -37,7 +37,7 @@
     "@types/ws": "^8.18.2",
     "esbuild": "0.28.2",
     "jsqr": "1.4.0",
-    "playwright-core": "1.65.2",
+    "playwright-core": "1.66.0",
     "preact": "11.3.0",
     "prettier": "3.10.2",
     "typescript": "^7.0.2"
