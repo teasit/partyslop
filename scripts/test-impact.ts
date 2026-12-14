@@ -10,8 +10,9 @@
 //      tests naming it (gameId: '<id>'), plus the every-game tests limited to it (TEST_GAMES)
 //   4. documentation and tooling (*.md, docs/, .vscode/ …) → nothing
 //   5. other code (server/, shared/, client/ …) → every test that loads it: through its imports,
-//      and through the server it starts (test/helpers.ts → server/index.ts → every game)
-//   6. other files in public/ (CSS, pictures, pages) → the delivery tests
+//      and through the server it starts (test/helpers.ts → server/index.ts → every game);
+//      client/ also runs the tests in a browser (// test-impact: browser)
+//   6. other files in public/ (CSS, pictures, pages) → the delivery tests and the browser tests
 //   7. anything else → every test (better safe)
 // The type check (npm run build) still covers everything – it runs before every selection.
 import { execFileSync } from 'node:child_process';
@@ -54,8 +55,8 @@ const NOTHING: RegExp[] = [
   /^scripts\/[\w-]+\.sh$/,
 ];
 
-/** What public/ (outside the game folders) and the social preview can break. */
-const DELIVERY_TESTS = ['browser', 'e2e', 'platform', 'ui-icons'];
+/** What public/ (outside the game folders) and the social preview can break – and the browser tests. */
+const DELIVERY_TESTS = ['e2e', 'platform', 'ui-icons'];
 
 const CODE = /\.(ts|tsx|js|mjs)$/;
 
@@ -219,6 +220,8 @@ export interface TestInfo {
   games: Set<string>;
   /** "// test-impact: every-game": runs for any game change, limited by TEST_GAMES */
   everyGame: boolean;
+  /** "// test-impact: browser": loads the built pages – runs for any client/ or public/ change */
+  browser: boolean;
 }
 
 export function testInfos(g: Graph): TestInfo[] {
@@ -237,7 +240,12 @@ export function testInfos(g: Graph): TestInfo[] {
       const marker = src.match(/^\/\/ test-impact:(.*)$/m)?.[1] || '';
       for (const m of marker.matchAll(/games=([\w,]+)/g))
         for (const id of m[1].split(',')) games.add(id);
-      return { file, games, everyGame: /\bevery-game\b/.test(marker) };
+      return {
+        file,
+        games,
+        everyGame: /\bevery-game\b/.test(marker),
+        browser: /\bbrowser\b/.test(marker),
+      };
     });
 }
 
@@ -316,20 +324,20 @@ export function select(changed: string[], g = new Graph()): Selection {
           add(t.file, f);
           unlimited.add(t.file);
         }
-      if (/^client\//.test(f)) {
-        add('test/browser.test.ts', f);
-        unlimited.add('test/browser.test.ts');
-      }
+      if (/^client\//.test(f))
+        for (const t of tests)
+          if (t.browser) {
+            add(t.file, f);
+            unlimited.add(t.file);
+          }
       continue;
     }
     if (/^public\//.test(f) || f === 'docs/partyslop.svg') {
-      for (const name of DELIVERY_TESTS) {
-        const t = `test/${name}.test.ts`;
-        if (tests.some((x) => x.file === t)) {
-          add(t, f);
-          unlimited.add(t);
+      for (const t of tests)
+        if (t.browser || DELIVERY_TESTS.includes(t.file.replace(/^test\/|\.test\.ts$/g, ''))) {
+          add(t.file, f);
+          unlimited.add(t.file);
         }
-      }
       continue;
     }
     sel.allBecause.push(f);

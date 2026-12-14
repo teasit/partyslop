@@ -43,15 +43,15 @@ the game allows). See _Ideas_ below.
 and new files – `--base <ref>` for another reference) and `scripts/test-impact.ts` picks the
 test files. Each changed file goes through these rules, the first that matches wins:
 
-| changed file                                                                                                                                       | tests                                                |
-| -------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| `package.json`, lockfile, `tsconfig*.json`, `test/helpers.ts`, `test/fixtures/`, `i18n/`, `mounts/`, `types/`, the test scripts, the CI workflow   | **all**                                              |
-| a test file                                                                                                                                        | that file                                            |
-| a game: `server/games/<id>/…`, `client/games/<id>/…`, `public/games/<id>/…`, `shared/games/<id>.ts`, its content folder `content/<lang>/<folder>/` | the game's tests (below)                             |
-| docs (`*.md`, `docs/`), `.vscode/`, `.github/` (except the test workflow), Docker files, `scripts/*.sh`                                            | none                                                 |
-| other code in `server/`, `shared/`, `client/`, `scripts/`                                                                                          | every test that **loads** it (below)                 |
-| other files in `public/` (CSS, pictures, pages), `docs/partyslop.svg`                                                                              | the delivery tests: browser, e2e, platform, ui-icons |
-| anything else                                                                                                                                      | **all** (better safe)                                |
+| changed file                                                                                                                                       | tests                                                                      |
+| -------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| `package.json`, lockfile, `tsconfig*.json`, `test/helpers.ts`, `test/fixtures/`, `i18n/`, `mounts/`, `types/`, the test scripts, the CI workflow   | **all**                                                                    |
+| a test file                                                                                                                                        | that file                                                                  |
+| a game: `server/games/<id>/…`, `client/games/<id>/…`, `public/games/<id>/…`, `shared/games/<id>.ts`, its content folder `content/<lang>/<folder>/` | the game's tests (below)                                                   |
+| docs (`*.md`, `docs/`), `.vscode/`, `.github/` (except the test workflow), Docker files, `scripts/*.sh`                                            | none                                                                       |
+| other code in `server/`, `shared/`, `client/`, `scripts/`                                                                                          | every test that **loads** it (below); for `client/` also the browser tests |
+| other files in `public/` (CSS, pictures, pages), `docs/partyslop.svg`                                                                              | the delivery tests: e2e, platform, ui-icons, and the browser tests         |
+| anything else                                                                                                                                      | **all** (better safe)                                                      |
 
 **A test loads a file** when the file is in its import graph – static imports, plus the server it
 starts: `test/helpers.ts` counts as importing `server/index.ts`, and the game registry
@@ -68,7 +68,7 @@ change inside a game folder does not run the other games' tests.
 - tests with `// test-impact: games=quiz,poker` (for what the rules above can't see),
 - the games that import this game's modules (Quiz Poker uses the quiz questions → a quiz change
   also runs the poker tests),
-- and the tests over every game (`// test-impact: every-game`: `demo`, `browser`) – limited to the
+- and the tests over every game (`// test-impact: every-game`: `demo`, `browser-previews-*`) – limited to the
   changed games through the `TEST_GAMES` environment variable.
 
 A content folder belongs to the games whose server code names it (`content/de/wortverbot/` →
@@ -104,13 +104,24 @@ build                       type check, bundle, formatting of the changed files
   2 min 38 s, about as long as the slowest file plus its setup (Blast, Snake: ≈ 1.5 min each).
 - `fail-fast` is off: one failing file doesn't cancel the others.
 
-## The browser test
+## The browser tests
 
-`test/browser.test.ts` loads the built pages in headless Chromium (phone, TV, admin, demo and the
-TV preview of every game with fixtures) and fails on page errors and failed requests – it guards the
-bundle, the import map and the lazily loaded game modules. It is skipped when no Chromium is found
-(`CHROMIUM_PATH`, `/usr/bin/chromium(-browser)`, `/usr/bin/google-chrome`; GitHub's runners have
-Chrome).
+The tests marked `// test-impact: browser` load the built pages in headless Chromium and fail on
+page errors and failed requests – they guard the bundle, the import map and the lazily loaded game
+modules, and run for every change in `client/` or `public/`. They share a server, a browser and a
+page that records its errors from [`test/browser-kit.ts`](../../test/browser-kit.ts):
+
+- `test/browser.test.ts`: the phone, TV, admin and demo pages, and what only a browser shows (the
+  Besiedeln dice, the arcade pause, the busts, the sound).
+- `test/browser-previews-1.test.ts`, `-2`: every TV and phone preview of every game with fixtures
+  (400-odd pages, `TEST_GAMES` limits them), every second page each – the sweep took ¾ of the
+  browser test's time, so its parts get runners of their own on CI. The pages of a part share one
+  browser context, so the bundle is loaded once and not for every page. The 3D screens cost the
+  most (WebGL in software, SwiftShader); taking every second page shares them out evenly. With
+  more fixtures, another part is another three-line file.
+
+They are skipped when no Chromium is found (`CHROMIUM_PATH`, `/usr/bin/chromium(-browser)`,
+`/usr/bin/google-chrome`; GitHub's runners have Chrome).
 
 ## Writing tests
 
