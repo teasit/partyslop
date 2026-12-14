@@ -46,6 +46,12 @@ Without sensors (desktop, no HTTPS, permission denied) the phone shows two big b
 | Rennen               | 2       | 1–5      |
 | Streckenlänge        | 140 m   | 60–400 m |
 | Zeitlimit pro Rennen | 150 s   | 60–300 s |
+| Trainingsmodus       | off     |          |
+
+**Trainingsmodus:** the phones record their raw sensor data in every race (in
+`/data/kanu-training/`). With **⚡ Das war falsch!** a player marks the moments when the paddle did
+something else than they did; after each race everybody says how paddling felt. The admin page
+lists the races and downloads them all at once – to tune the stroke detection.
 
 ## Achievements
 

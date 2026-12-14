@@ -5,7 +5,9 @@
     "races": "Rennen",
     "length": "Streckenlänge",
     "timeLimit": "Zeitlimit pro Rennen",
-    "how": "Jedes Handy ist ein Paddel: quer vor die Brust halten, zum Paddeln nach links oder rechts kippen. Ein Schlag links dreht das Boot nach rechts – abwechseln fährt geradeaus. Die Teams legt ihr in der Lobby fest: ein Team = ein Boot (bis zu 8 Leute, auch allein)."
+    "how": "Jedes Handy ist ein Paddel: quer vor die Brust halten, zum Paddeln nach links oder rechts kippen. Ein Schlag links dreht das Boot nach rechts – abwechseln fährt geradeaus. Die Teams legt ihr in der Lobby fest: ein Team = ein Boot (bis zu 8 Leute, auch allein).",
+    "training": "Trainingsmodus (Paddeldaten sammeln)",
+    "trainingInfo": "Trainingsmodus: Die Handys zeichnen in jedem Rennen ihre rohen Sensordaten auf und speichern sie auf dem Server. Mit „⚡ Das war falsch“ markiert man Momente, in denen das Paddel etwas anderes gemacht hat als man selbst; nach dem Rennen sagt jeder, wie sich das Paddeln angefühlt hat. Download auf der Admin-Seite."
   },
   "noHttps": "Bewegungssensoren gibt es auf vielen Handys nur über HTTPS. Ohne HTTPS paddeln diese Spieler mit zwei Tasten.",
   "intro": {
@@ -80,7 +82,16 @@
     "short": "{n} m vor dem Tor",
     "boomHits": "{n}× gegen den Baumstamm",
     "nextRace": "Gleich geht’s weiter – schau auf den Fernseher.",
-    "lastRace": "Das war das letzte Rennen!"
+    "lastRace": "Das war das letzte Rennen!",
+    "glitch": "⚡ Das war falsch!",
+    "feel": "Wie hat sich das Paddeln angefühlt?",
+    "feels": {
+      "good": "👍 passt",
+      "missed": "Schläge fehlten",
+      "extra": "Schläge, die ich nicht gemacht hab",
+      "late": "verzögert"
+    },
+    "thanks": "Danke – gespeichert!"
   },
   "stats": {
     "played": "Kanu-Cup gespielt",
@@ -100,6 +111,17 @@
     "bonk": {
       "name": "Holzkopf",
       "desc": "Fünfmal in einem Rennen gegen den Baumstamm gefahren."
+    }
+  },
+  "training": {
+    "col": {
+      "race": "Rennen",
+      "mode": "Steuerung",
+      "seconds": "Sekunden",
+      "samples": "Samples",
+      "detected": "Schläge (Handy)",
+      "applied": "Schläge (Server)",
+      "glitches": "⚡ markiert"
     }
   }
 }

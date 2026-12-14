@@ -14,12 +14,14 @@ import type {
   KanuTypes,
   Vec3,
 } from '/shared/games/kanu.js';
+import { KANU_FEELS } from '/shared/games/kanu.js';
 import {
   PoseCatcher,
   gravityStream,
   paddleStream,
   savedCalibration,
   setCalibration,
+  MotionRecorder,
   type CalibStep,
 } from './paddle.js';
 
@@ -271,6 +273,10 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
   const sideR = h('button.kn-side.r', { type: 'button' }, t('kanu.player.right'), h('span', '▶'));
   const pads = h('div.kn-pads', sideL, sideR);
   const recal = h('button.btn.ghost.small.kn-recal', t('kanu.player.again'));
+  // training mode: the player marks the moments the paddle did something else than they did
+  const glitch = d.training
+    ? h('button.btn.kn-glitch', { type: 'button' }, t('kanu.player.glitch'))
+    : null;
   const overlay = h('div.kn-overlay.hidden');
   const wrap = h(
     'div.kn-p.kn-race',
@@ -281,6 +287,7 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
     gauge,
     h('div.kn-strokes', t('kanu.player.strokes'), ' ', count),
     pads,
+    glitch,
     recal,
     overlay,
   );
@@ -301,9 +308,13 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
     void el.offsetWidth;
     el.classList.add('hit');
   };
+  // training mode: the sensors (and what became of them) of the whole race, sent in pieces
+  let rec: MotionRecorder | null = null;
   const doStroke = (side: -1 | 1) => {
     if (api.serverNow() < cur.goAt || cur.finished !== null) return;
     api.send({ a: 'stroke', side, p: 1 });
+    const btn = wrap.classList.contains('buttons');
+    rec?.mark(btn ? (side < 0 ? 'btnL' : 'btnR') : side < 0 ? 'strokeL' : 'strokeR');
     strokes++;
     count.textContent = String(strokes);
     vibrate(25);
@@ -322,6 +333,18 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
     if (!useButtons && cal) stopSensors = paddleStream(cal, { stroke: doStroke, lean: setLean });
   };
   setMode();
+  if (d.training)
+    rec = new MotionRecorder(
+      { buttons: buttons || !savedCalibration(), cal: savedCalibration(), clock: api.serverNow() },
+      (piece) => api.send({ a: 'rec', race: d.race, ...piece }),
+    );
+  if (glitch)
+    glitch.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      rec?.mark('glitch');
+      vibrate(15);
+      flash(glitch);
+    });
   const press = (side: -1 | 1) => (e: Event) => {
     e.preventDefault();
     if (!wrap.classList.contains('buttons')) return;
@@ -350,6 +373,7 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
       widget = null;
       overlay.classList.add('hidden');
       setMode();
+      rec?.mark('recal', savedCalibration() ?? undefined);
     });
     overlay.replaceChildren(widget.el);
     overlay.classList.remove('hidden');
@@ -357,8 +381,13 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
 
   // the countdown and the finish
   let raf = 0;
+  let went = false;
   const loop = () => {
     const left = cur.goAt - api.serverNow();
+    if (left <= 0 && !went) {
+      went = true;
+      rec?.mark('go');
+    }
     if (cur.finished !== null) {
       big.textContent = t('kanu.player.through', { time: fmtTime(cur.finished) });
       big.className = 'kn-big done';
@@ -411,6 +440,7 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
     },
     destroy() {
       cancelAnimationFrame(raf);
+      rec?.end();
       stopSensors?.();
       widget?.destroy();
       window.removeEventListener('keydown', onKey);
@@ -423,6 +453,8 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
 function result(root: HTMLElement, d: V<'result'>, api: Api) {
   const { t } = api;
   const r = d.result;
+  // training mode: how paddling felt
+  const feelPanel = d.training ? h('div.panel.kn-feel-panel') : null;
   root.append(
     h(
       'div.kn-p.p-center',
@@ -441,8 +473,28 @@ function result(root: HTMLElement, d: V<'result'>, api: Api) {
             r.boomHits ? h('p.muted', t('kanu.player.boomHits', { n: r.boomHits })) : null,
           )
         : null,
+      feelPanel,
       h('p.muted', t(d.last ? 'kanu.player.lastRace' : 'kanu.player.nextRace')),
     ),
   );
-  return {};
+  const draw = (v: V<'result'>) => {
+    const tr = v.training;
+    if (!tr) return;
+    feelPanel!.replaceChildren(
+      h('div.kn-feel-q', t('kanu.player.feel')),
+      h(
+        'div.kn-feel',
+        KANU_FEELS.map((f) =>
+          h(
+            `button.btn.small${tr.feel === f ? '.yellow' : '.ghost'}`,
+            { type: 'button', onclick: () => api.send({ a: 'label', race: tr.race, feel: f }) },
+            t(`kanu.player.feels.${f}`),
+          ),
+        ),
+      ),
+      ...(tr.feel ? [h('div.muted', t('kanu.player.thanks'))] : []),
+    );
+  };
+  draw(d);
+  return { update: draw };
 }

@@ -723,6 +723,38 @@
 .kn-recal {
   margin-top: auto;
 }
+/* training mode: mark the moment the paddle did something else */
+.kn-glitch {
+  width: 100%;
+  margin-top: auto;
+  padding: 14px 8px;
+  touch-action: none;
+}
+.kn-glitch + .kn-recal {
+  margin-top: 0;
+}
+.kn-glitch.hit {
+  animation: kn-press 0.25s steps(3);
+}
+/* training mode: how paddling felt */
+.kn-feel-panel {
+  width: 100%;
+  max-width: 360px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: center;
+}
+.kn-feel {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.kn-feel .btn {
+  padding: 6px 4px;
+  font-size: 11px;
+  line-height: 1.3;
+}
 .kn-overlay {
   position: absolute;
   inset: 0;

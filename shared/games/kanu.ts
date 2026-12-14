@@ -331,6 +331,9 @@ export function leanOf(cal: Calibration, g: Vec3): { l: number; r: number; lean:
   return { l, r, lean: Math.round(lean * 100) / 100 };
 }
 
+/** how fast the stroke detection follows the gravity vector (0 … 1, higher = faster) */
+export const STROKE_ALPHA = 0.35;
+
 /** a stroke starts when the phone is this far on the way to a side pose … */
 export const ENTER = 0.6;
 /** … and the next stroke on that side needs it back below this */
@@ -350,7 +353,7 @@ export class StrokeDetector {
   /** smoothing of the gravity vector (0 … 1, higher = faster) */
   alpha: number;
 
-  constructor(cal: Calibration, alpha = 0.35) {
+  constructor(cal: Calibration, alpha = STROKE_ALPHA) {
     this.cal = cal;
     this.alpha = alpha;
   }
@@ -386,7 +389,50 @@ export interface KanuSettings {
   races: number;
   length: number;
   timeLimit: number;
+  /** training mode: the phones record their raw sensor data of every race (admin download) */
+  training: boolean;
 }
+
+// ------------------------------------------------------------------ training mode
+
+/** samples per `rec` message (a message stays well below the 64 KB limit) */
+export const REC_CHUNK = 400;
+/** samples per race and player at most (about 6 minutes at 60 Hz) */
+export const REC_MAX_SAMPLES = 24_000;
+/** markers per `rec` message at most */
+export const REC_MAX_EVENTS = 100;
+
+/**
+ * One motion sample of a recording: [ms since the recording started,
+ * accelerationIncludingGravity x, y, z (m/s², phone axes), rotationRate alpha, beta, gamma (°/s)].
+ * The stroke detection only uses the first three; the gyro is there to try better ones.
+ */
+export type KanuSample = [number, number, number, number, number, number, number];
+
+/**
+ * Markers in a recording (`t`: ms since the recording started): `go` the start, `strokeL` /
+ * `strokeR` a stroke the phone detected and sent, `btnL` / `btnR` a button stroke, `glitch` the
+ * player tapped "that was wrong", `recal` a new calibration (in the message's `cal`).
+ */
+export type KanuMark = 'go' | 'strokeL' | 'strokeR' | 'btnL' | 'btnR' | 'glitch' | 'recal';
+
+/** The start of a recording (in its first message). */
+export interface KanuRecHead {
+  ua: string;
+  /** DeviceMotionEvent.interval (ms) */
+  interval: number;
+  /** paddling with buttons (no calibration) */
+  buttons: boolean;
+  cal: Calibration | null;
+  /** the server's clock when the recording started (t = 0) */
+  clock: number;
+  /** the stroke detection's parameters (to replay the recording) */
+  detector: { alpha: number; enter: number; leave: number; gap: number };
+}
+
+/** How paddling felt in a race (the player's label, after the race). */
+export const KANU_FEELS = ['good', 'missed', 'extra', 'late'] as const;
+export type KanuFeel = (typeof KANU_FEELS)[number];
 
 export interface BoatInfo {
   /** the team id */
@@ -488,6 +534,8 @@ export type KanuPlayerView =
       endsAt: number;
       /** ms after the start, once the own boat is through */
       finished: number | null;
+      /** training mode: record the sensors */
+      training: boolean;
     }
   | {
       screen: 'result';
@@ -496,6 +544,8 @@ export type KanuPlayerView =
       result: RaceResult | null;
       boats: number;
       last: boolean;
+      /** training mode: how paddling felt in this race (null: not said yet); null without it */
+      training: { race: number; feel: KanuFeel | null } | null;
     };
 
 export type KanuMsg =
@@ -506,7 +556,23 @@ export type KanuMsg =
   /** one paddle stroke: -1 left, 1 right; power 0.5 … 1.2 */
   | { a: 'stroke'; side: number; p?: number }
   /** how the paddle is held right now (-1.5 left … 1.5 right) – the avatar on the TV follows it */
-  | { a: 'lean'; v: number };
+  | { a: 'lean'; v: number }
+  /**
+   * training mode: a piece of the race's recording (`part` 0, 1, … ; `head` in part 0, `last` in
+   * the final one, sent when the race screen ends)
+   */
+  | {
+      a: 'rec';
+      race: number;
+      part: number;
+      last?: boolean;
+      head?: KanuRecHead;
+      cal?: Calibration;
+      samples: KanuSample[];
+      events: { t: number; e: KanuMark }[];
+    }
+  /** training mode: how paddling felt in that race */
+  | { a: 'label'; race: number; feel: KanuFeel };
 
 export type KanuHostEvent =
   /**
