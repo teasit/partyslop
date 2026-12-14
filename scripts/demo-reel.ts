@@ -79,18 +79,20 @@ const REC_FPS = 15,
   REC_SECONDS = 55;
 /**
  * Per language: stable games that look different from each other and show something happening
- * within seconds. The built-in content (quiz questions, words, places …) is German only, so other
- * languages get games that need none.
+ * within seconds. A game with built-in content (quiz questions, words, places …) is only an option
+ * where that language has its content (README language table).
  */
 const DEFAULT_GAMES: Record<string, string[]> = {
   de: ['poker', 'draw', 'geo', 'memory', 'durak'],
-  en: ['besiedeln', 'durak', 'muehle', 'memory'],
+  en: ['besiedeln', 'draw', 'durak', 'geo', 'snake', 'muehle', 'memory'],
 };
 /**
- * The reel in the README (--readme): English, because GitHub is – so only games without built-in
- * content (DEFAULT_GAMES.en) – in the TV style, with an MP4 that the release gets as well.
+ * The reel in the README (--readme): English, because GitHub is (DEFAULT_GAMES.en), in the TV
+ * style, with an MP4 that the release gets as well. The GIF is 640 px wide (unless --gif-width
+ * says otherwise): seven games at 800 px come close to publish-reel.ts' 5 MB limit.
  */
 const README_PRESET = { lang: 'en', style: 'tv', mp4: true } as const;
+const README_GIF_WIDTH = 640;
 /** Second half of the slogan (after app.tagline), in cyan – as in the social preview. */
 const HIGHLIGHT: Record<string, string> = { de: 'Handys sind die Controller', en: TAGLINE_HL };
 /** TV screens (without the phase) that are never part of a clip: the rules, loading, the demo's podium. */
@@ -172,7 +174,10 @@ function parseArgs(argv: string[]) {
   }
   const demoable = [...enabledGames(true).keys()].filter((id) => DEMO_SETTINGS[id]);
   if (o.all) o.games = demoable;
-  if (o.readme) Object.assign(o, README_PRESET);
+  if (o.readme) {
+    Object.assign(o, README_PRESET);
+    if (!argv.includes('--gif-width')) o.gifWidth = README_GIF_WIDTH;
+  }
   if (o.publish && (!o.readme || !o.gif || o.recordOnly))
     throw new Error('--publish puts the README reel online: use it with --readme (and a GIF)');
   if (!fs.existsSync(path.join(ROOT, `i18n/${o.lang}.json`)))
