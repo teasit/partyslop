@@ -805,6 +805,46 @@ export interface MusicState {
   muted: boolean;
   /** SONGS key of the playing track, null when none plays */
   track: string | null;
+  /**
+   * What the phones with sound on play: the track – or, while the TV's sound waits for a key
+   * press, the music (track or playlist) it is going to play. Not sent to the phones as part of this.
+   */
+  play?: string | null;
+}
+
+/**
+ * The named sound effects of the chiptune engine (client/js/common/audio.ts) that the TV passes
+ * on to the phones whose sound is on – so a group without the TV in the room hears the game too.
+ */
+export const SFX_NAMES = [
+  'blip',
+  'click',
+  'join',
+  'submit',
+  'tick',
+  'ding',
+  'coin',
+  'achievement',
+  'pop',
+  'buzzer',
+  'drumroll',
+  'fanfare',
+  'sad',
+  'chips',
+  'cashIn',
+  'knock',
+  'flip',
+  'alarm',
+  'whoosh',
+] as const;
+export type SfxName = (typeof SFX_NAMES)[number];
+
+/** A sound effect the TV played, for the phones with sound on: its name and its number arguments. */
+export interface SfxMsg {
+  t: 'sfx';
+  name: SfxName;
+  /** at most two numbers (tick: urgent 0/1, drumroll: seconds, chips: count, cashIn: amount, unit) */
+  args: number[];
 }
 
 export interface GameEventMsg<D = unknown> {
@@ -885,6 +925,10 @@ export type ServerToPlayer = Stamped<
   | VersionMsg
   /** the admin changed the emotes: the new emote bar */
   | { t: 'emotes'; emotes: Emote[] }
+  /** sound on (see { t: 'sound' }): a sound effect the TV played */
+  | SfxMsg
+  /** sound on: the track the TV plays (SONGS key), null when none – sent again when it changes */
+  | { t: 'music'; track: string | null }
 >;
 
 // ------------------------------------------------------------------ messages: clients → server
@@ -943,6 +987,8 @@ export type HostToServer =
   | { t: 'hb' }
   /** the TV's music volume / track changed (shown on the VIP remote) */
   | { t: 'audio'; music: MusicState }
+  /** a sound effect the TV played: passed on to the phones with sound on */
+  | SfxMsg
   | TimeRequest
   | GameMsg;
 
@@ -956,6 +1002,8 @@ export type PlayerToServer =
   | { t: 'watch'; on: boolean }
   /** the phone's sensors (sent after connecting and when they change) */
   | { t: 'caps'; motion: MotionState }
+  /** the phone plays music or sound effects itself: send it the TV's (sent after connecting and on change) */
+  | { t: 'sound'; on: boolean }
   | {
       t: 'vip';
       cmd: HostToServer | { t: 'music' | 'sfx' } | { t: 'musicVol'; vol: number } | ReportRequest;

@@ -277,8 +277,7 @@ async function show(gameId: string) {
     !unpausable.includes(gameId) && h('button.btn.ghost.small', ...iconText(t('game.pause'))),
     h('button.btn.ghost.small', ...iconText(t('game.skip'))),
     h('button.btn.red.small', t('game.abort')),
-    h('div.music-wrap', h('button.btn.ghost.icon.music-btn', emojiImg('🎵', 28))),
-    h('button.btn.ghost.icon', emojiImg('🔊', 28)),
+    h('div.sound-wrap', h('button.btn.ghost.icon.sound-btn', emojiImg('🔊', 28))),
   );
   document.body.append(topbar);
   publishTopbar(topbar);

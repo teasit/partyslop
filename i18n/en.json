@@ -99,8 +99,6 @@
     "custom": "custom",
     "questions": "{n} questions",
     "fileErrors": "{n} broken lines",
-    "muteSfx": "Sound effects on/off",
-    "sfxOff": "Sound effects are off – click to turn on",
     "teamCount": "{n} teams",
     "modeFfa": "Free for all",
     "modeTeams": "In teams",
@@ -954,8 +952,6 @@
     "hint": "Shows the TV picture on this device – for watching along without a Discord stream. Playing still works with your phone."
   },
   "music": {
-    "title": "Music",
-    "titleOff": "Music is off",
     "nowPlaying": "Now playing",
     "nothing": "No music playing",
     "volume": "Music volume",
@@ -1023,6 +1019,19 @@
       "hiddenPassage": "Hidden Passage",
       "puzzleParlour": "Puzzle Parlour"
     }
+  },
+  "sound": {
+    "title": "Sound",
+    "titleOff": "Sound is off",
+    "music": "Music",
+    "sfx": "Sound effects",
+    "musicVolume": "Music volume",
+    "sfxVolume": "Sound effect volume",
+    "musicMute": "Mute music",
+    "musicUnmute": "Unmute music",
+    "sfxMute": "Mute sound effects",
+    "sfxUnmute": "Unmute sound effects",
+    "phoneNote": "Plays the TV's music and sounds on this phone – handy when the TV isn't in the same room."
   },
   "bots": {
     "FAMOUS": [
