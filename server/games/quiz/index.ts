@@ -55,17 +55,15 @@ const SCORES_MS = 6_500;
  * Scores one round. Exported for tests.
  */
 export function scoreRound(correct: number, answers: Answer[]): ScoredGuess[] {
-  const guesses = answers.map(
-    (a): ScoredGuess => ({
-      ...a,
-      diff: Math.abs(a.value - correct),
-      place: null,
-      exact: false,
-      points: 0,
-      wayOff: false,
-      closeCall: false,
-    }),
-  );
+  const guesses = answers.map((a): ScoredGuess => ({
+    ...a,
+    diff: Math.abs(a.value - correct),
+    place: null,
+    exact: false,
+    points: 0,
+    wayOff: false,
+    closeCall: false,
+  }));
   guesses.sort((x, y) => x.diff - y.diff || x.at - y.at);
   const distinct = [...new Set(guesses.map((g) => g.diff))];
   const eps = Math.max(1e-9, Math.abs(correct) * 1e-9);
@@ -103,18 +101,16 @@ export function scorePrice(correct: number, answers: Answer[]): ScoredGuess[] {
   }));
   const over = answers
     .filter((a) => a.value > correct + eps)
-    .map(
-      (a): ScoredGuess => ({
-        ...a,
-        diff: a.value - correct,
-        over: true,
-        place: null,
-        points: 0,
-        exact: false,
-        closeCall: false,
-        wayOff: a.value >= correct * 10,
-      }),
-    )
+    .map((a): ScoredGuess => ({
+      ...a,
+      diff: a.value - correct,
+      over: true,
+      place: null,
+      points: 0,
+      exact: false,
+      closeCall: false,
+      wayOff: a.value >= correct * 10,
+    }))
     .sort((x, y) => x.diff - y.diff);
   return [...scored, ...over];
 }
