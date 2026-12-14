@@ -1,0 +1,268 @@
+{
+  "name": "Designflash",
+  "tagline": "Beautiful design every day. Only for a short time.",
+  "pitchDate": "2011-12",
+  "origin": "vc",
+  "tier": {
+    "multiplier": 0,
+    "label": "Bust"
+  },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: \"Fab (website)\" (revision of 17 November 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Fab_(website)&oldid=1386299666"
+    },
+    "tc": {
+      "title": "TechCrunch: \"PCH Buys Design Portal Fab In Stock And Cash Fire Sale\", 3 Mar 2015",
+      "url": "https://techcrunch.com/2015/03/03/pch-fab/"
+    }
+  },
+  "facts": [
+    {
+      "value": "Feb 2010",
+      "claim": "company founded",
+      "source": "wiki",
+      "via": "Fast Company, 16 May 2012"
+    },
+    {
+      "value": "9 June 2011",
+      "claim": "relaunch as a design shop with daily deals",
+      "source": "wiki",
+      "via": "Fast Company, 16 May 2012"
+    },
+    {
+      "value": "175,000",
+      "claim": "members in June 2011",
+      "source": "wiki",
+      "via": "Forbes, 18 Apr 2012"
+    },
+    {
+      "value": "1M",
+      "claim": "members in November 2011, five months after the relaunch",
+      "source": "wiki",
+      "via": "The Next Web, 14 Nov 2011"
+    },
+    {
+      "value": "200,000",
+      "claim": "new members per month on average",
+      "source": "calc",
+      "via": "1M ÷ 5 months"
+    },
+    {
+      "value": "5M",
+      "claim": "members if the pace holds for 20 months",
+      "source": "calc",
+      "via": "1M + 20 × 200,000"
+    },
+    {
+      "value": "$8M",
+      "claim": "funding round in July 2011",
+      "source": "wiki",
+      "via": "TechCrunch, 26 Jul 2011"
+    },
+    {
+      "value": "6 weeks",
+      "claim": "after launch, profitable",
+      "source": "wiki",
+      "via": "VentureBeat (title of the cited report)"
+    },
+    {
+      "value": "Dec 2011",
+      "claim": "live feed: members share what they buy and like",
+      "source": "wiki",
+      "via": "ReadWriteWeb, 16 Dec 2011"
+    },
+    {
+      "value": "$40M",
+      "claim": "funding round in December 2011",
+      "source": "wiki",
+      "via": "New York Daily News, 8 Dec 2011"
+    },
+    {
+      "value": "$105M",
+      "claim": "funding round in July 2012",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "10M",
+      "claim": "members in December 2012",
+      "source": "wiki",
+      "via": "Mashable, 30 Dec 2012"
+    },
+    {
+      "value": "$1B",
+      "claim": "valuation at the last big round in 2013",
+      "source": "tc",
+      "via": "article text"
+    },
+    {
+      "value": "100 + 101",
+      "claim": "jobs cut in July (Berlin) and October 2013 (New York)",
+      "source": "wiki",
+      "via": "Bloomberg, 3 Oct 2013"
+    },
+    {
+      "value": "about $15M",
+      "claim": "sale price in March 2015 according to reports, not officially disclosed",
+      "source": "tc",
+      "via": "article text"
+    },
+    {
+      "value": "over $330M",
+      "claim": "total capital raised",
+      "source": "tc",
+      "via": "article text"
+    },
+    {
+      "value": "35",
+      "claim": "remaining employees in the USA at the sale",
+      "source": "tc",
+      "via": "article text"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Designflash",
+      "text": "Beautiful design every day. Only for a short time.",
+      "kicker": "The fastest-growing shop on the web is looking for capital.",
+      "art": ["shop"],
+      "notes": ["Say hello, say your name", "Ask the audience: who likes shopping online?"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Beautiful design is hard to find",
+      "bullets": [
+        "Small designers don't have a shop",
+        "Big shops only show mass-produced stuff",
+        "Browsing online is no fun"
+      ],
+      "art": ["search"],
+      "notes": ["Everybody who has looked for a nice lamp knows the problem", "Keep it short"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Our solution",
+      "text": "New design pieces at special prices every day – only for members and only for a few days.",
+      "bullets": ["Hand-picked", "With a countdown", "Sharing with friends built in"],
+      "art": ["shop", "clock"],
+      "notes": [
+        "The countdown creates pressure: buy now or never",
+        "Every day there's a reason to come back"
+      ]
+    },
+    {
+      "layout": "steps",
+      "title": "How it works",
+      "steps": [
+        {
+          "art": "shop",
+          "text": "Morning: new deals"
+        },
+        {
+          "art": "clock",
+          "text": "Grab it before time runs out"
+        },
+        {
+          "art": "common/box",
+          "text": "The parcel arrives at home"
+        }
+      ],
+      "notes": ["Three steps, explain them slowly", "Membership is free"]
+    },
+    {
+      "layout": "model",
+      "title": "Our growth",
+      "cards": [
+        {
+          "value": "1M",
+          "label": "members in November 2011"
+        },
+        {
+          "value": "5 months",
+          "label": "after launch"
+        }
+      ],
+      "text": "We were profitable just 6 weeks after launch.",
+      "notes": ["Say the number out loud: one million!", "In June it was only 175,000"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Our edge",
+      "bullets": [
+        "Members share their purchases in the live feed",
+        "Every shared purchase brings in new members",
+        "Experienced founders with previous companies",
+        "Well-known backers are already on board"
+      ],
+      "notes": ["Growth with almost no advertising", "New since December 2011: the live feed"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Team & next steps",
+      "items": [
+        {
+          "date": "Feb 2010",
+          "text": "Company founded"
+        },
+        {
+          "date": "June 2011",
+          "text": "Relaunch as a design shop, $8M in July"
+        },
+        {
+          "date": "Next",
+          "text": "Conquer Europe, our own warehouse, more designers"
+        }
+      ],
+      "notes": ["What's the money for? Growth, growth, growth", "Europe is the next big market"]
+    },
+    {
+      "layout": "chart",
+      "title": "Sample calculation: members",
+      "bars": [
+        {
+          "label": "June 2011",
+          "value": 175000,
+          "text": "175,000"
+        },
+        {
+          "label": "Nov 2011",
+          "value": 1000000,
+          "text": "1M"
+        },
+        {
+          "label": "+20 months",
+          "value": 5000000,
+          "text": "5M"
+        }
+      ],
+      "footnote": "Assumption: 200,000 new members per month as before. Sample calculation, not a forecast.",
+      "notes": ["Think big!", "Every member gets new deals every day"]
+    }
+  ],
+  "reveal": {
+    "basis": "Fab.com (USA)",
+    "headline": "First worth a billion, then sold for a fraction.",
+    "timeline": [
+      {
+        "date": "July 2012",
+        "text": "The biggest funding round: $105M."
+      },
+      {
+        "date": "Dec 2012",
+        "text": "Over 10M members."
+      },
+      {
+        "date": "2013",
+        "text": "Valued at $1B – then 100 + 101 jobs are cut."
+      },
+      {
+        "date": "March 2015",
+        "text": "Sold to a contract manufacturer, reportedly for about $15M."
+      }
+    ],
+    "summary": "Over $330M raised – at the sale, 35 employees were left in the USA.",
+    "art": "sale"
+  }
+}

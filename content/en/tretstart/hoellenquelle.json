@@ -1,0 +1,216 @@
+{
+  "name": "Hellspring",
+  "tagline": "Water. But with a skull.",
+  "pitchDate": "2019-01",
+  "origin": "vc",
+  "tier": {
+    "multiplier": 8,
+    "label": "Huge success"
+  },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: \"Liquid Death\" (revision 1390925805)",
+      "url": "https://en.wikipedia.org/w/index.php?oldid=1390925805"
+    }
+  },
+  "facts": [
+    {
+      "value": "Dec 2018",
+      "claim": "founded",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "Jan 2019",
+      "claim": "sales start in the online shop",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "$1.6M",
+      "claim": "first funding round 2019",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "cans",
+      "claim": "water in tall cans with a heavy-metal design",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "$9M",
+      "claim": "funding round Feb 2020",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "$23M",
+      "claim": "funding round Sep 2020",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "$45M",
+      "claim": "revenue 2021",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "$263M",
+      "claim": "retail sales 2023",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "$1.4B",
+      "claim": "valuation March 2024",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "$5M",
+      "claim": "sample calculation: 5M cans × $1",
+      "source": "calc",
+      "via": "assumption $1 per can"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Hellspring",
+      "text": "Water. But with a skull.",
+      "kicker": "We're looking for investors for our launch.",
+      "art": ["can"],
+      "notes": ["Say hello, say your name", "One sentence: what's the product?"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Water is boring",
+      "bullets": [
+        "Every bottle looks the same",
+        "Plastic bottles end up in the bin",
+        "Cool drinks are full of sugar"
+      ],
+      "art": ["bottle"],
+      "notes": ["Who drinks water at parties?", "And why not?"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Our solution",
+      "bullets": [
+        "Still water in a tall can",
+        "Design like a metal band",
+        "Cans are easy to recycle"
+      ],
+      "art": ["can"],
+      "notes": ["Looks like a beer – but it's water"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Who's it for?",
+      "bullets": [
+        "People who don't want anything sweet",
+        "People who want to look cool at parties",
+        "Concerts, festivals, bars"
+      ],
+      "notes": ["Show the target group"]
+    },
+    {
+      "layout": "model",
+      "title": "Business model",
+      "cards": [
+        {
+          "value": "online",
+          "label": "since January 2019"
+        },
+        {
+          "value": "brand",
+          "label": "fans buy T-shirts too"
+        }
+      ],
+      "text": "Water is cheap – the brand makes the price.",
+      "notes": ["We sell a feeling, not water"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Our edge",
+      "bullets": [
+        "We don't sell goods, we sell jokes",
+        "People share the ads voluntarily",
+        "First round of $1.6M secured"
+      ],
+      "notes": ["Funny ads cost little"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Next steps",
+      "items": [
+        {
+          "date": "Dec 2018",
+          "text": "Company founded"
+        },
+        {
+          "date": "Jan 2019",
+          "text": "Online shop live"
+        },
+        {
+          "date": "Next",
+          "text": "Supermarkets and festivals"
+        }
+      ],
+      "notes": ["What's the money for?"]
+    },
+    {
+      "layout": "chart",
+      "title": "Sample calculation: revenue",
+      "bars": [
+        {
+          "label": "500,000 cans",
+          "value": 500000,
+          "text": "$0.5M"
+        },
+        {
+          "label": "5M cans",
+          "value": 5000000,
+          "text": "$5M"
+        },
+        {
+          "label": "50M cans",
+          "value": 50000000,
+          "text": "$50M"
+        }
+      ],
+      "footnote": "Assumption: $1 per can. Sample calculation, not a forecast.",
+      "notes": ["Everybody drinks water"]
+    }
+  ],
+  "reveal": {
+    "basis": "Liquid Death (USA)",
+    "headline": "Water in a can became a brand valued at over a billion.",
+    "timeline": [
+      {
+        "date": "Jan 2019",
+        "text": "Sales start in the online shop."
+      },
+      {
+        "date": "2020",
+        "text": "Two rounds: $9M and $23M."
+      },
+      {
+        "date": "2021",
+        "text": "$45M revenue."
+      },
+      {
+        "date": "2023",
+        "text": "$263M retail sales."
+      },
+      {
+        "date": "March 2024",
+        "text": "Valuation: $1.4B."
+      }
+    ],
+    "summary": "From $1.6M seed money to a $1.4B valuation in five years.",
+    "art": "can"
+  }
+}

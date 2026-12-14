@@ -1,0 +1,210 @@
+{
+  "name": "Woolstrider",
+  "tagline": "The most comfortable shoe in the world – made of wool.",
+  "pitchDate": "2021-11",
+  "origin": "ipo",
+  "tier": {
+    "multiplier": 0.1,
+    "label": "Almost all gone"
+  },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: \"Allbirds\" (revision 1390951190)",
+      "url": "https://en.wikipedia.org/w/index.php?oldid=1390951190"
+    }
+  },
+  "facts": [
+    {
+      "value": "2014",
+      "claim": "crowdfunding: $119,000 in 5 days",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "2015",
+      "claim": "founded in San Francisco",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "$1.4B",
+      "claim": "valuation Oct 2018",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "$219M",
+      "claim": "revenue in the year before the IPO",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "$25.9M",
+      "claim": "loss in the year before the IPO",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "Nov 2021",
+      "claim": "IPO",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "$189.8M",
+      "claim": "revenue 2024",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "$97.6M",
+      "claim": "loss 2024",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "$39M",
+      "claim": "sale of the shoe business, March 2026",
+      "source": "wiki",
+      "via": "article text"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Woolstrider",
+      "text": "The most comfortable shoe in the world – made of wool.",
+      "kicker": "We're going public. Buy shares!",
+      "art": ["shoe"],
+      "notes": ["Say hello, say your name", "One sentence: what's the product?"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Shoes are plastic",
+      "bullets": [
+        "Trainers are made from oil",
+        "They smell and sweat",
+        "And they end up in the bin"
+      ],
+      "art": ["common/wilted"],
+      "notes": ["Who's wearing trainers right now?"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Our solution",
+      "bullets": [
+        "Shoes made of fine sheep's wool",
+        "Soft, wearable without socks",
+        "Machine washable"
+      ],
+      "art": ["sheep"],
+      "notes": ["Natural material is our core"]
+    },
+    {
+      "layout": "bullets",
+      "title": "The hype",
+      "bullets": [
+        "Crowdfunding 2014: $119,000 in 5 days",
+        "Valuation 2018: $1.4B",
+        "Popular with tech people in Silicon Valley"
+      ],
+      "notes": ["Everybody wants it!"]
+    },
+    {
+      "layout": "model",
+      "title": "Our numbers",
+      "cards": [
+        {
+          "value": "$219M",
+          "label": "revenue last year"
+        },
+        {
+          "value": "$25.9M",
+          "label": "loss last year"
+        }
+      ],
+      "text": "We're growing – profit comes with size.",
+      "notes": ["Mention the loss honestly, but move on quickly"]
+    },
+    {
+      "layout": "steps",
+      "title": "Our plan",
+      "steps": [
+        {
+          "art": "shoe",
+          "text": "More models"
+        },
+        {
+          "art": "common/store",
+          "text": "Our own shops worldwide"
+        },
+        {
+          "art": "common/chart",
+          "text": "Double revenue"
+        }
+      ],
+      "notes": ["Growth!"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Next steps",
+      "items": [
+        {
+          "date": "2015",
+          "text": "Company founded"
+        },
+        {
+          "date": "2018",
+          "text": "Valuation $1.4B"
+        },
+        {
+          "date": "Nov 2021",
+          "text": "IPO"
+        }
+      ],
+      "notes": ["Get in now!"]
+    },
+    {
+      "layout": "chart",
+      "title": "Sample calculation: revenue",
+      "bars": [
+        {
+          "label": "last year",
+          "value": 219000000,
+          "text": "$219M"
+        },
+        {
+          "label": "doubled",
+          "value": 438000000,
+          "text": "$438M"
+        }
+      ],
+      "footnote": "Starting value: revenue before the IPO. Sample calculation, not a forecast.",
+      "notes": ["Think big!"]
+    }
+  ],
+  "reveal": {
+    "basis": "Allbirds (USA)",
+    "headline": "After the IPO revenue fell and the loss grew.",
+    "timeline": [
+      {
+        "date": "Nov 2021",
+        "text": "IPO."
+      },
+      {
+        "date": "2024",
+        "text": "Revenue $189.8M, loss $97.6M."
+      },
+      {
+        "date": "Sep 2024",
+        "text": "Reverse stock split 1 for 20."
+      },
+      {
+        "date": "March 2026",
+        "text": "The shoe business is sold for $39M."
+      }
+    ],
+    "summary": "From a $1.4B valuation to a $39M sale price for the shoe business.",
+    "art": "ticker"
+  }
+}

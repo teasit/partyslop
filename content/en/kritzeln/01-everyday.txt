@@ -1,0 +1,75 @@
+# Doodle: one word per line, optionally | more correct answers (comma separated)
+@title: Everyday
+@description: Things from home, town and free time
+@icon: 🏠
+@order: 1
+House | Home
+Car | Automobile
+Bicycle | Bike
+Glasses | Spectacles
+Umbrella
+Toothbrush
+Key
+Candle
+Light bulb | Bulb, Lightbulb
+Toaster
+Fridge | Refrigerator
+Washing machine | Washer
+Sofa | Couch
+Bed
+Table
+Chair
+Clock | Watch, Alarm clock
+Phone | Mobile, Smartphone, Cell phone
+Laptop | Computer, Notebook
+Television | TV
+Lamp
+Door
+Window
+Ladder
+Bucket
+Scissors
+Hammer
+Envelope | Letter
+Backpack | Rucksack
+Suitcase
+Wallet
+Book
+Pencil | Pen
+Camera
+Headphones
+Guitar
+Piano | Keyboard
+Drum
+Ball
+Kite
+Balloon
+Gift | Present
+Birthday cake | Cake
+Mailbox | Postbox
+Traffic light
+Bus
+Train
+Airplane | Plane, Aeroplane
+Ship | Boat
+Bridge
+Tent
+Fence
+Shopping cart | Shopping trolley, Trolley
+Bench
+Mirror
+Bathtub | Bath
+Toilet | Loo
+Teapot
+Frying pan | Pan
+Fork
+Spoon
+Knife
+Hat
+Sock
+Shoe
+Glove
+Scarf
+Necklace
+Crown
+Ring

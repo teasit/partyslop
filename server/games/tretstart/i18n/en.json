@@ -1,0 +1,112 @@
+{
+  "name": "Seed Money",
+  "tagline": "Pitch a product that really existed – and invest in everybody else's.",
+  "settings": {
+    "pitchTime": "Time per pitch",
+    "investTime": "Time to invest",
+    "prepTime": "Preparation time",
+    "realNames": "Name the real companies"
+  },
+  "intro": {
+    "rule1": "Everybody gets a product that really existed in a similar form – with ready-made slides.",
+    "rule2": "Everybody pitches their product in turn. Your phone is the remote control – the clock is ticking!",
+    "rule3": "After each pitch the others invest in secret (at most {cap} per product). Whoever gives nothing keeps their money.",
+    "rule4": "Only at the end do you learn what became of the real company. The founder gets {cut} % of the money raised."
+  },
+  "order": "Order",
+  "pitch": "Pitch {n}/{total}",
+  "prep": {
+    "title": "Everybody is reading their slides",
+    "ready": "{n}/{total} are ready",
+    "hint": "On your phone: your product and your slides. You'll be pitching soon!"
+  },
+  "pitching": "{name} is pitching",
+  "slideOf": "Slide {n}/{total}",
+  "invest": {
+    "title": "How much will you invest in {name}?",
+    "secret": "Everybody decides at the same time, in secret.",
+    "shown": "Shown: {n} of {total} slides",
+    "missed": "Never shown: {titles}",
+    "done": "{n}/{total} have decided"
+  },
+  "raised": {
+    "title": "{name} raised",
+    "investors": "from {n} investors",
+    "none": "Nobody wanted to invest.",
+    "later": "What becomes of it is only revealed at the end."
+  },
+  "reveal": {
+    "title": "What really happened",
+    "of": "Reveal {n}/{total}",
+    "basis": "Based on: {name}",
+    "sources": "Sources: {list}",
+    "pitchedBy": "pitched by {name}",
+    "noStakes": "Nobody invested.",
+    "bonus": "Founder bonus: {n}"
+  },
+  "final": {
+    "title": "Final reckoning",
+    "cash": "Kept",
+    "returns": "Returns",
+    "bonus": "Bonus",
+    "total": "Total"
+  },
+  "taler": "{n} coins",
+  "talerLabel": "{n} coins",
+  "player": {
+    "yourProduct": "Your product",
+    "yourTurn": "You're number {n} of {total} – read through your slides!",
+    "ready": "I'm ready",
+    "isReady": "Ready! Waiting for the others…",
+    "notes": "Speaker notes",
+    "next": "Next",
+    "prev": "Back",
+    "end": "End pitch",
+    "watch": "{name} is pitching",
+    "cash": "Balance",
+    "max": "at most {n}",
+    "investNow": "Invest",
+    "skip": "Don't invest",
+    "noReturn": "If you don't invest now, you can't later.",
+    "sent": "You invested {n}.",
+    "sentNone": "You're not investing.",
+    "waitOthers": "Waiting for the others…",
+    "pitched": "Well done! The others are deciding now.",
+    "raisedYou": "You raised {n}.",
+    "bonusLater": "Your bonus ({pct} %) comes at the end of the game.",
+    "mine": "Your stake",
+    "back": "Back",
+    "notInvested": "You didn't invest here.",
+    "yourBonus": "Founder bonus",
+    "rank": "Place {n}",
+    "wait": "Coming up next…"
+  },
+  "stats": {
+    "played": "Seed Money played",
+    "won": "Seed Money won",
+    "pitched": "Products pitched",
+    "invested": "Investments",
+    "jackpots": "×10 hits"
+  },
+  "ach": {
+    "jackpot": {
+      "name": "Good nose",
+      "desc": "Invested in a product that grew tenfold."
+    },
+    "holdout": {
+      "name": "Iron reserve",
+      "desc": "Won without investing a single coin."
+    },
+    "salesman": {
+      "name": "Born salesman",
+      "desc": "Raised the most money against at least 2 opponents."
+    },
+    "lemon": {
+      "name": "Lemon seller",
+      "desc": "Raised half a million for a product that went bust."
+    }
+  },
+  "errors": {
+    "notEnough": "Not enough products for this many players."
+  }
+}

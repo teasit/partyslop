@@ -1,0 +1,269 @@
+{
+  "name": "Pressworks",
+  "tagline": "Fresh juice at the touch of a button. Over Wi-Fi.",
+  "pitchDate": "2016-03",
+  "origin": "vc",
+  "tier": {
+    "multiplier": 0,
+    "label": "Bust"
+  },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: \"Juicero\" (revision of 9 December 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Juicero&oldid=1390496337"
+    }
+  },
+  "facts": [
+    {
+      "value": "2013",
+      "claim": "year founded",
+      "source": "wiki",
+      "via": "BBC News, 21 Apr 2017"
+    },
+    {
+      "value": "March 2016",
+      "claim": "market launch of the press",
+      "source": "wiki",
+      "via": "Business Insider, 20 Apr 2017"
+    },
+    {
+      "value": "$699",
+      "claim": "launch price of the press",
+      "source": "wiki",
+      "via": "Business Insider, 20 Apr 2017"
+    },
+    {
+      "value": "$5–7",
+      "claim": "price per juice pack",
+      "source": "wiki",
+      "via": "Fortune, 17 Jan 2017"
+    },
+    {
+      "value": "about 8 days",
+      "claim": "shelf life of a pack",
+      "source": "wiki",
+      "via": "Gizmodo, 20 Apr 2017"
+    },
+    {
+      "value": "QR + Wi-Fi",
+      "claim": "the press checks every pack online before pressing",
+      "source": "wiki",
+      "via": "Business Insider, 20 Apr 2017"
+    },
+    {
+      "value": "$1,825–2,555",
+      "claim": "pack revenue per household and year at 1 pack a day",
+      "source": "calc",
+      "via": "365 × $5–7"
+    },
+    {
+      "value": "$399",
+      "claim": "price cut in January 2017 because of weak sales",
+      "source": "wiki",
+      "via": "Fortune, 17 Jan 2017"
+    },
+    {
+      "value": "19 Apr 2017",
+      "claim": "report: packs can be squeezed by hand almost as well",
+      "source": "wiki",
+      "via": "Bloomberg, 19 Apr 2017"
+    },
+    {
+      "value": "1 Sep 2017",
+      "claim": "sales stop, presses bought back",
+      "source": "wiki",
+      "via": "TechCrunch, 1 Sep 2017"
+    },
+    {
+      "value": "232",
+      "claim": "employees in June 2017",
+      "source": "wiki",
+      "via": "infobox"
+    },
+    {
+      "value": "$120M",
+      "claim": "venture capital 2014–2017",
+      "source": "wiki",
+      "via": "BBC News, 21 Apr 2017"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Pressworks",
+      "text": "Fresh juice at the touch of a button. Over Wi-Fi.",
+      "kicker": "We're looking for investors for our market launch.",
+      "art": ["press"],
+      "notes": [
+        "Say hello, say your name",
+        "One sentence: what is Pressworks?",
+        "Make them curious: who has already had fresh juice today?"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Fresh juice is hard work",
+      "bullets": [
+        "Buy fruit, wash it, cut it",
+        "Press it – and then clean everything",
+        "Supermarket juice isn't fresh"
+      ],
+      "art": ["mess"],
+      "notes": ["Everybody knows the problem", "Nobody has time for it in the morning"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Our solution",
+      "text": "A press for the kitchen and ready-cut fruit and vegetables in sealed packs.",
+      "bullets": ["No cutting", "No cleaning", "Fresh every morning"],
+      "art": ["press", "pack"],
+      "notes": ["Device + packs = one system", "Stress: no washing-up"]
+    },
+    {
+      "layout": "steps",
+      "title": "How it works",
+      "steps": [
+        {
+          "art": "pack",
+          "text": "Insert a pack"
+        },
+        {
+          "art": "phone",
+          "text": "The press checks the pack over Wi-Fi"
+        },
+        {
+          "art": "glass",
+          "text": "Glass full – in seconds"
+        }
+      ],
+      "notes": [
+        "Three steps, explain them slowly",
+        "The press squeezes the pack – like a coffee capsule, just for juice"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "The packs",
+      "bullets": [
+        "Freshly cut fruit and vegetables",
+        "Keep about 8 days",
+        "$5–7 per pack",
+        "Delivered by subscription"
+      ],
+      "art": ["pack"],
+      "notes": ["This is where the real business is", "Customers reorder every week"]
+    },
+    {
+      "layout": "art-right",
+      "title": "The press thinks for itself",
+      "bullets": [
+        "Every pack has a QR code",
+        "The press checks it online",
+        "Expired packs aren't pressed",
+        "Recalls possible in real time"
+      ],
+      "art": ["phone"],
+      "notes": ["Safety as a selling point", "Only original packs fit the system"]
+    },
+    {
+      "layout": "model",
+      "title": "Business model",
+      "cards": [
+        {
+          "value": "$699",
+          "label": "press, one-off"
+        },
+        {
+          "value": "$5–7",
+          "label": "per pack, by subscription"
+        }
+      ],
+      "text": "One pack a day: $1,825–2,555 revenue per household and year – from the packs alone.",
+      "notes": [
+        "Like capsule machines: the device once, the packs every day",
+        "Say the number per household out loud"
+      ]
+    },
+    {
+      "layout": "bullets",
+      "title": "Our edge",
+      "bullets": [
+        "The press only works with our packs",
+        "Design by a well-known industrial design studio",
+        "Our own supply chain for fresh fruit",
+        "Data from every press: we know what customers drink"
+      ],
+      "notes": ["Why can't anybody copy us?", "Data = value for later products"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Team & next steps",
+      "items": [
+        {
+          "date": "2013",
+          "text": "Company founded"
+        },
+        {
+          "date": "March 2016",
+          "text": "Market launch of the press"
+        },
+        {
+          "date": "Next",
+          "text": "Ramp up production, deliver to more cities, make the device cheaper"
+        }
+      ],
+      "notes": ["What's the money for?", "More cities = more subscriptions"]
+    },
+    {
+      "layout": "chart",
+      "title": "Sample calculation: pack revenue per year",
+      "bars": [
+        {
+          "label": "1,000 households",
+          "value": 1825000,
+          "text": "$1.8M"
+        },
+        {
+          "label": "10,000 households",
+          "value": 18250000,
+          "text": "$18M"
+        },
+        {
+          "label": "100,000 households",
+          "value": 182500000,
+          "text": "$183M"
+        }
+      ],
+      "footnote": "One pack ($5) per day and household. Sample calculation, not a forecast.",
+      "notes": ["Think big!", "Every household brings in money again every year"]
+    }
+  ],
+  "reveal": {
+    "basis": "Juicero (USA)",
+    "headline": "The packs could also be squeezed by hand.",
+    "timeline": [
+      {
+        "date": "March 2016",
+        "text": "Market launch of the press for $699."
+      },
+      {
+        "date": "Jan 2017",
+        "text": "Because of weak sales the price drops to $399."
+      },
+      {
+        "date": "19 Apr 2017",
+        "text": "Reporters show: squeezed by hand, almost as much juice comes out."
+      },
+      {
+        "date": "Apr 2017",
+        "text": "The company offers all customers their money back."
+      },
+      {
+        "date": "1 Sep 2017",
+        "text": "Sales stop. The company buys the presses back and looks for a buyer."
+      }
+    ],
+    "summary": "About $120M venture capital in total (2014–2017) – at the end of 2017 the company was dissolved.",
+    "art": "hands"
+  }
+}

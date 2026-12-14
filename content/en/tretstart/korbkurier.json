@@ -1,0 +1,301 @@
+{
+  "name": "Basket Courier",
+  "tagline": "The supermarket comes to you. To the half hour.",
+  "pitchDate": "1999-11",
+  "origin": "ipo",
+  "tier": {
+    "multiplier": 0,
+    "label": "Bust"
+  },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: \"Webvan\" (revision of 9 December 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Webvan&oldid=1390427738"
+    }
+  },
+  "facts": [
+    {
+      "value": "1996",
+      "claim": "year founded",
+      "source": "wiki",
+      "via": "Business Insider, 18 Apr 2014"
+    },
+    {
+      "value": "1971",
+      "claim": "in 1971 the founder had co-founded a big bookshop chain",
+      "source": "wiki",
+      "via": "Business Insider, 18 Apr 2014"
+    },
+    {
+      "value": "June 1999",
+      "claim": "first orders in the San Francisco Bay Area",
+      "source": "wiki",
+      "via": "Weinzimmer: The Wisdom of Failure"
+    },
+    {
+      "value": "30 minutes",
+      "claim": "customers choose a 30-minute delivery window",
+      "source": "wiki",
+      "via": "CNN, 30 Nov 1999"
+    },
+    {
+      "value": "1997",
+      "claim": "first funding round with well-known venture capitalists",
+      "source": "wiki",
+      "via": "San Francisco Chronicle, 15 Jul 2001"
+    },
+    {
+      "value": "head of a big consulting firm",
+      "claim": "the CEO came from the top of a big consulting firm",
+      "source": "wiki",
+      "via": "New York Times, 6 Nov 1999"
+    },
+    {
+      "value": "own warehouses + vans",
+      "claim": "building its own warehouses and buying a fleet of vans",
+      "source": "wiki",
+      "via": "CNET, 30 Oct 2001"
+    },
+    {
+      "value": "$375M",
+      "claim": "proceeds of the IPO in November 1999",
+      "source": "wiki",
+      "via": "New York Times, 6 Nov 1999"
+    },
+    {
+      "value": "over $4.8B",
+      "claim": "valuation at the IPO",
+      "source": "wiki",
+      "via": "New York Times, 6 Nov 1999"
+    },
+    {
+      "value": "$395,000",
+      "claim": "total revenue up to the IPO",
+      "source": "wiki",
+      "via": "SEC Form 424(B)(1), 5 Nov 1999"
+    },
+    {
+      "value": "over $50M",
+      "claim": "total loss up to the IPO",
+      "source": "wiki",
+      "via": "SEC Form 424(B)(1), 5 Nov 1999"
+    },
+    {
+      "value": "$1.2B",
+      "claim": "purchase of a rival that was also losing money, in shares, June 2000",
+      "source": "wiki",
+      "via": "CNN, 26 Jun 2000; New York Times, 27 Jun 2000"
+    },
+    {
+      "value": "$178.5M / $525.4M",
+      "claim": "revenue and spending in 2000",
+      "source": "wiki",
+      "via": "CNN, 9 Jul 2001"
+    },
+    {
+      "value": "10",
+      "claim": "regions with delivery at the peak",
+      "source": "wiki",
+      "via": "CNN, 26 Apr 2001"
+    },
+    {
+      "value": "April 2001",
+      "claim": "CEO resigns",
+      "source": "wiki",
+      "via": "CNN, 26 Apr 2001"
+    },
+    {
+      "value": "July 2001",
+      "claim": "operations shut down, bankruptcy, 2,000 layoffs",
+      "source": "wiki",
+      "via": "San Francisco Chronicle, 9 Jul 2001; CNN, 9 Jul 2001"
+    },
+    {
+      "value": "over $800M",
+      "claim": "total loss",
+      "source": "wiki",
+      "via": "San Francisco Chronicle, 9 Jul 2001"
+    },
+    {
+      "value": "over $396M",
+      "claim": "total venture capital",
+      "source": "wiki",
+      "via": "San Francisco Chronicle, 15 Jul 2001"
+    },
+    {
+      "value": "52×",
+      "claim": "one weekly shop per household makes 52 shops a year",
+      "source": "calc",
+      "via": "assumption: 1 shop per week × 52 weeks"
+    },
+    {
+      "value": "$5.2M / $52M / $520M",
+      "claim": "revenue per year at 1,000 / 10,000 / 100,000 households",
+      "source": "calc",
+      "via": "assumption: $100 per shop × 52 weeks × households"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Basket Courier",
+      "text": "The supermarket comes to you. To the half hour.",
+      "kicker": "IPO: become a shareholder!",
+      "art": ["van"],
+      "notes": [
+        "Say hello, say your name",
+        "One sentence: order groceries online, we deliver",
+        "Ask: who has already been to the supermarket this week?"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Shopping takes time",
+      "bullets": [
+        "Finding a parking space, pushing a trolley",
+        "Queuing at the till",
+        "Lugging heavy bags home",
+        "Every single week"
+      ],
+      "art": ["queue"],
+      "notes": ["Everybody knows the problem", "Hours per week – for nothing"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Our solution",
+      "text": "Order groceries on the internet. We bring everything to your front door.",
+      "bullets": [
+        "Fresh food and pantry staples",
+        "You choose a 30-minute delivery window",
+        "No more lugging"
+      ],
+      "art": ["van", "tub"],
+      "notes": [
+        "The internet changes everything – even the weekly shop",
+        "Stress the 30 minutes: on time!"
+      ]
+    },
+    {
+      "layout": "steps",
+      "title": "How it works",
+      "steps": [
+        {
+          "art": "screen",
+          "text": "Order online"
+        },
+        {
+          "art": "tub",
+          "text": "Our warehouse packs it into crates"
+        },
+        {
+          "art": "van",
+          "text": "Delivery in the 30-minute window you chose"
+        }
+      ],
+      "notes": [
+        "Three steps, explain them slowly",
+        "Everything from one source – from the warehouse to the door"
+      ]
+    },
+    {
+      "layout": "bullets",
+      "title": "Our edge",
+      "bullets": [
+        "Our own fully automated warehouses",
+        "Our own fleet of vans",
+        "The founder already built up a big bookshop chain",
+        "Our boss ran one of the biggest consulting firms"
+      ],
+      "notes": [
+        "We build everything ourselves – nobody can copy that quickly",
+        "Experienced people at the top"
+      ]
+    },
+    {
+      "layout": "model",
+      "title": "Business model",
+      "cards": [
+        {
+          "value": "52×",
+          "label": "shops per household and year"
+        },
+        {
+          "value": "30 min",
+          "label": "delivery window"
+        }
+      ],
+      "text": "Everybody buys groceries, every week. Whoever orders once orders again.",
+      "notes": ["Not a fashion item: everybody needs food", "Loyal regular customers"]
+    },
+    {
+      "layout": "timeline",
+      "title": "So far & next steps",
+      "items": [
+        {
+          "date": "1996",
+          "text": "Company founded"
+        },
+        {
+          "date": "June 1999",
+          "text": "Launch in the San Francisco Bay Area"
+        },
+        {
+          "date": "Next",
+          "text": "New warehouses and delivery in many more cities"
+        }
+      ],
+      "notes": ["What's the money for? Growth!", "Whoever gets there first wins the market"]
+    },
+    {
+      "layout": "chart",
+      "title": "Sample calculation: revenue per year",
+      "bars": [
+        {
+          "label": "1,000 households",
+          "value": 5200000,
+          "text": "$5.2M"
+        },
+        {
+          "label": "10,000 households",
+          "value": 52000000,
+          "text": "$52M"
+        },
+        {
+          "label": "100,000 households",
+          "value": 520000000,
+          "text": "$520M"
+        }
+      ],
+      "footnote": "Assumption: one $100 shop per week and household. Sample calculation, not a forecast.",
+      "notes": ["Think big!", "Every city has hundreds of thousands of households"]
+    }
+  ],
+  "reveal": {
+    "basis": "Webvan (USA)",
+    "headline": "Worth over $4.8B at the IPO – with $395,000 of revenue up to then.",
+    "timeline": [
+      {
+        "date": "Nov 1999",
+        "text": "The IPO brings in $375M. Loss so far: over $50M."
+      },
+      {
+        "date": "June 2000",
+        "text": "Buys a rival that's also losing money, for $1.2B in shares."
+      },
+      {
+        "date": "2000",
+        "text": "$178.5M revenue, but $525.4M spending. Delivery in 10 regions."
+      },
+      {
+        "date": "April 2001",
+        "text": "The CEO resigns."
+      },
+      {
+        "date": "July 2001",
+        "text": "Operations shut down, bankruptcy. 2,000 employees lose their jobs."
+      }
+    ],
+    "summary": "Over $396M venture capital and $375M from the stock market – in the end over $800M lost and bankruptcy.",
+    "art": "tubs"
+  }
+}

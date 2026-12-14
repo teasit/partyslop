@@ -1,0 +1,235 @@
+{
+  "name": "Tiltroller",
+  "tagline": "Lean forward – and off you go.",
+  "pitchDate": "2001-12",
+  "origin": "vc",
+  "tier": {
+    "multiplier": 0.1,
+    "label": "Almost all gone"
+  },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: \"Segway Inc.\" (revision of 11 December 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Segway_Inc.&oldid=1390874978"
+    }
+  },
+  "facts": [
+    {
+      "value": "1993",
+      "claim": "the inventor's first patent for a self-balancing vehicle filed (granted 1997)",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "July 1999",
+      "claim": "company founded",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "Dec 2001",
+      "claim": "scooter presented, first deliveries in early 2002",
+      "source": "wiki",
+      "via": "ExtremeTech, 3 Dec 2001"
+    },
+    {
+      "value": "40,000",
+      "claim": "sales target per year at launch",
+      "source": "wiki",
+      "via": "CNN / FSB, 1 Apr 2004"
+    },
+    {
+      "value": "50,000–100,000",
+      "claim": "expected sales in the first 13 months",
+      "source": "wiki",
+      "via": "ZDNet, 29 Sep 2003"
+    },
+    {
+      "value": "6,000",
+      "claim": "devices sold by 2003",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "about 23,500",
+      "claim": "all devices sold up to Sep 2006 recalled (software fault)",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "about $100M",
+      "claim": "spent on developing the scooter",
+      "source": "wiki",
+      "via": "USA Today, 30 May 2006"
+    },
+    {
+      "value": "Dec 2009",
+      "claim": "sale to a group of investors",
+      "source": "wiki",
+      "via": "PC Magazine, 18 Jan 2010"
+    },
+    {
+      "value": "$9M",
+      "claim": "purchase price at the takeover in February 2013",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "more than $75M",
+      "claim": "sale to a robotics start-up from Beijing on 1 Apr 2015",
+      "source": "wiki",
+      "via": "CNN, 30 Oct 2018"
+    },
+    {
+      "value": "15 Jul 2020",
+      "claim": "production of the scooter stopped, 21 factory workers laid off",
+      "source": "wiki",
+      "via": "CNN, 23 Jun 2020"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Tiltroller",
+      "text": "Lean forward – and off you go.",
+      "kicker": "The invention that will change our cities.",
+      "art": ["scooter"],
+      "notes": ["Say hello, say your name", "Build up suspense: you've never seen anything like it"]
+    },
+    {
+      "layout": "art-left",
+      "title": "The city is at a standstill",
+      "bullets": [
+        "Cars stuck in traffic jams",
+        "For short trips a car is too big",
+        "Walking takes too long"
+      ],
+      "art": ["jam"],
+      "notes": ["Who was stuck in traffic today?", "Most trips are only a few kilometres"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Our solution",
+      "text": "A scooter with two wheels side by side that keeps itself balanced.",
+      "bullets": ["No accelerator, no brake", "Steer by leaning", "Electric, no exhaust"],
+      "art": ["scooter"],
+      "notes": ["Sensors and motors keep it upright", "You can't fall over – stress that"]
+    },
+    {
+      "layout": "steps",
+      "title": "How to ride it",
+      "steps": [
+        {
+          "art": "scooter",
+          "text": "Step on – it balances by itself"
+        },
+        {
+          "art": "rider",
+          "text": "Lean forward: go"
+        },
+        {
+          "art": "stop",
+          "text": "Lean back: stop"
+        }
+      ],
+      "notes": ["Show it! Lean forward a little", "You learn it in minutes"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Our edge",
+      "bullets": [
+        "First patent for the balance technology back in 1993",
+        "A famous inventor is behind it",
+        "Nobody else builds anything like it",
+        "For commuters, police, warehouses and company sites"
+      ],
+      "notes": ["Years of development nobody can copy", "Many markets at once"]
+    },
+    {
+      "layout": "model",
+      "title": "Our goals",
+      "cards": [
+        {
+          "value": "40,000",
+          "label": "scooters per year"
+        },
+        {
+          "value": "50,000–100,000",
+          "label": "scooters sold in the first 13 months"
+        }
+      ],
+      "text": "We sell the scooters to private customers and to companies and authorities with large sites.",
+      "notes": ["Say the numbers loudly and confidently", "Business customers buy several at once"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Team & next steps",
+      "items": [
+        {
+          "date": "1993",
+          "text": "First patent"
+        },
+        {
+          "date": "July 1999",
+          "text": "Company founded"
+        },
+        {
+          "date": "Early 2002",
+          "text": "First deliveries, then ramp up production"
+        }
+      ],
+      "notes": ["What's the money for?", "Our own factory for many thousands of scooters"]
+    },
+    {
+      "layout": "chart",
+      "title": "Sample calculation: scooters sold",
+      "bars": [
+        {
+          "label": "Yearly target",
+          "value": 40000,
+          "text": "40,000"
+        },
+        {
+          "label": "13 months, cautious",
+          "value": 50000,
+          "text": "50,000"
+        },
+        {
+          "label": "13 months, bold",
+          "value": 100000,
+          "text": "100,000"
+        }
+      ],
+      "footnote": "Assumption: our expectations at launch. Sample calculation, not a forecast.",
+      "notes": ["And that's just the beginning", "Every city in the world is a market"]
+    }
+  ],
+  "reveal": {
+    "basis": "Segway (USA)",
+    "headline": "Instead of 50,000 scooters in the first year, about 6,000 had been sold by 2003.",
+    "timeline": [
+      {
+        "date": "2003",
+        "text": "About 6,000 scooters have been sold."
+      },
+      {
+        "date": "Sep 2006",
+        "text": "Recall of all of the roughly 23,500 scooters sold so far because of a software fault."
+      },
+      {
+        "date": "Dec 2009",
+        "text": "The company is sold to a group of investors."
+      },
+      {
+        "date": "Feb 2013",
+        "text": "A new buyer takes over the company for $9M."
+      },
+      {
+        "date": "Apr 2015",
+        "text": "Sold for more than $75M to a robotics start-up from Beijing; in 2020 production of the scooter ends."
+      }
+    ],
+    "summary": "Development cost about $100M – in 2013 the whole company changed hands for $9M.",
+    "art": "scooter"
+  }
+}

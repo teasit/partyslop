@@ -1,0 +1,215 @@
+{
+  "name": "Pixeltime",
+  "tagline": "The watch that talks to your phone.",
+  "pitchDate": "2012-04",
+  "origin": "crowd",
+  "tier": {
+    "multiplier": 0,
+    "label": "Bust"
+  },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: \"Pebble (watch)\" (revision 1386181420)",
+      "url": "https://en.wikipedia.org/w/index.php?oldid=1386181420"
+    }
+  },
+  "facts": [
+    {
+      "value": "Apr 2012",
+      "claim": "crowdfunding campaign launches",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "$99 / $115",
+      "claim": "price for backers",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "e-paper",
+      "claim": "display made of electronic paper",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "7 days",
+      "claim": "battery life",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "$10.27M",
+      "claim": "crowdfunding result from 68,929 backers",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "1M",
+      "claim": "watches sold by the end of 2014",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "$740M",
+      "claim": "purchase offer reportedly turned down in 2015",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "Dec 2016",
+      "claim": "insolvency, sale for $23M",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "$11.5M",
+      "claim": "sample calculation: 100,000 watches × $115",
+      "source": "calc",
+      "via": "price for backers"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Pixeltime",
+      "text": "The watch that talks to your phone.",
+      "kicker": "Back our crowdfunding campaign!",
+      "art": ["watch"],
+      "notes": ["Say hello, say your name", "One sentence: what's the product?"]
+    },
+    {
+      "layout": "art-left",
+      "title": "The phone is annoying",
+      "bullets": [
+        "Always taking it out of your pocket",
+        "Messages missed",
+        "Battery dead by the evening"
+      ],
+      "art": ["common/team"],
+      "notes": ["How often a day do you look at your phone?"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Our solution",
+      "bullets": [
+        "A watch shows your messages",
+        "Display made of electronic paper",
+        "Battery lasts 7 days"
+      ],
+      "art": ["watch"],
+      "notes": ["Easy to read even in the sun"]
+    },
+    {
+      "layout": "steps",
+      "title": "How it works",
+      "steps": [
+        {
+          "art": "watch",
+          "text": "Connect the watch to your phone"
+        },
+        {
+          "art": "apps",
+          "text": "Load apps onto the watch"
+        },
+        {
+          "art": "common/team",
+          "text": "Messages on your wrist"
+        }
+      ],
+      "notes": ["Explain it simply"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Apps",
+      "bullets": [
+        "Anybody can write apps for the watch",
+        "Fitness, cycling, golf",
+        "Your own watch faces"
+      ],
+      "notes": ["Open to all developers"]
+    },
+    {
+      "layout": "model",
+      "title": "Offer",
+      "cards": [
+        {
+          "value": "$99 / $115",
+          "label": "watch for backers"
+        },
+        {
+          "value": "7 days",
+          "label": "battery life"
+        }
+      ],
+      "text": "Whoever backs us now gets the watch first.",
+      "notes": ["Cheaper than later in the shops"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Next steps",
+      "items": [
+        {
+          "date": "Apr 2012",
+          "text": "Crowdfunding launches"
+        },
+        {
+          "date": "After that",
+          "text": "Production"
+        },
+        {
+          "date": "Later",
+          "text": "In shops worldwide"
+        }
+      ],
+      "notes": ["What's the money for?"]
+    },
+    {
+      "layout": "chart",
+      "title": "Sample calculation: revenue",
+      "bars": [
+        {
+          "label": "10,000 watches",
+          "value": 1150000,
+          "text": "$1.15M"
+        },
+        {
+          "label": "100,000 watches",
+          "value": 11500000,
+          "text": "$11.5M"
+        },
+        {
+          "label": "1M watches",
+          "value": 115000000,
+          "text": "$115M"
+        }
+      ],
+      "footnote": "Assumption: $115 per watch. Sample calculation, not a forecast.",
+      "notes": ["Smartwatches are the future"]
+    }
+  ],
+  "reveal": {
+    "basis": "Pebble (USA)",
+    "headline": "A huge start – then the big groups overtook it.",
+    "timeline": [
+      {
+        "date": "May 2012",
+        "text": "$10.27M from 68,929 backers."
+      },
+      {
+        "date": "End of 2014",
+        "text": "1M watches sold."
+      },
+      {
+        "date": "2015",
+        "text": "Reportedly turned down a purchase offer of $740M."
+      },
+      {
+        "date": "Dec 2016",
+        "text": "Insolvency. Parts are sold for $23M – less than the debts."
+      }
+    ],
+    "summary": "Nothing was left for shareholders after the insolvency.",
+    "art": "watch"
+  }
+}

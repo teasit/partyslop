@@ -1,0 +1,255 @@
+{
+  "name": "Gapguard",
+  "tagline": "Your phone will never fall between the car seats again.",
+  "pitchDate": "2013-03",
+  "origin": "tv",
+  "tier": {
+    "multiplier": 3,
+    "label": "Solid"
+  },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: \"Drop Stop\" (revision of 26 November 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Drop_Stop&oldid=1388119962"
+    }
+  },
+  "facts": [
+    {
+      "value": "phone in the gap",
+      "claim": "idea: a founder dropped his phone into the gap while driving and almost crashed fishing it out",
+      "source": "wiki",
+      "via": "About.com; AAA Home and Away, 2009"
+    },
+    {
+      "value": "2009",
+      "claim": "product already in the press (Miami Herald, Car and Driver, KABC)",
+      "source": "wiki",
+      "via": "Miami Herald, 16 Apr 2009; KABC, 3 Dec 2009"
+    },
+    {
+      "value": "about 43 cm",
+      "claim": "length (17 inches)",
+      "source": "wiki",
+      "via": "Product Review, 5 Jan 2012; 17 × 2.54 cm"
+    },
+    {
+      "value": "neoprene",
+      "claim": "material: black neoprene with polyester filling",
+      "source": "wiki",
+      "via": "Miami Herald, 16 Apr 2009"
+    },
+    {
+      "value": "belt slot",
+      "claim": "a slot for the seat-belt buckle holds the pad in place, the seat can still slide",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "from about 9 cm",
+      "claim": "fits a gap of at least 3.5 inches",
+      "source": "wiki",
+      "via": "article text; 3.5 × 2.54 cm"
+    },
+    {
+      "value": "$0.2 / 2 / 20M",
+      "claim": "revenue at 10,000 / 100,000 / 1M pads sold",
+      "source": "calc",
+      "via": "units × $20 (assumption)"
+    },
+    {
+      "value": "29 Mar 2013",
+      "claim": "episode broadcast, deal: 20% for $300,000",
+      "source": "wiki",
+      "via": "ABC, episode 419"
+    },
+    {
+      "value": "$1.5M",
+      "claim": "valuation according to the deal",
+      "source": "calc",
+      "via": "$300,000 / 20%"
+    },
+    {
+      "value": "$2M",
+      "claim": "order from a big retail chain, announced on 22 Nov 2013",
+      "source": "wiki",
+      "via": "recap season 5, episode 10"
+    },
+    {
+      "value": "Dec 2014",
+      "claim": "on the shelf of a big homeware chain",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "Feb 2015",
+      "claim": "among the nine most successful companies on the show",
+      "source": "wiki",
+      "via": "Huffington Post, 19 Feb 2015"
+    },
+    {
+      "value": "2.4M",
+      "claim": "units sold by December 2017",
+      "source": "wiki",
+      "via": "CNBC, 20 Dec 2017"
+    },
+    {
+      "value": "$24M",
+      "claim": "total revenue by December 2017",
+      "source": "wiki",
+      "via": "CNBC, 20 Dec 2017"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Gapguard",
+      "text": "Your phone will never fall between the car seats again.",
+      "kicker": "We're looking for capital and access to the big retailers.",
+      "art": ["wedge"],
+      "notes": [
+        "Say hello, say your name",
+        "Ask: who has ever dropped something between the seats?",
+        "Every hand goes up – wait for it"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "The black hole in the car",
+      "bullets": [
+        "Phone, chips, coins: everything falls into the gap",
+        "Whoever fishes for it while driving isn't watching the road",
+        "Our founder almost had an accident that way"
+      ],
+      "art": ["gap"],
+      "notes": ["Tell the real story", "It's not just about annoyance, it's about safety"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Our solution",
+      "text": "A soft pad that closes the gap between the seat and the centre console.",
+      "bullets": [
+        "Black neoprene – hardly noticeable",
+        "About 43 cm long",
+        "Fits gaps from about 9 cm"
+      ],
+      "art": ["wedge", "phone"],
+      "notes": ["One pad, no tools needed", "Black suits every car, the gap is always in shadow"]
+    },
+    {
+      "layout": "steps",
+      "title": "How it works",
+      "steps": [
+        {
+          "art": "wedge",
+          "text": "Push the seat-belt buckle through the slot"
+        },
+        {
+          "art": "gap",
+          "text": "Press the pad into the gap"
+        },
+        {
+          "art": "phone",
+          "text": "Everything stays on top – the seat can still slide"
+        }
+      ],
+      "notes": ["Takes ten seconds", "Demonstrate if you have a pad with you"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Our edge",
+      "bullets": [
+        "Already featured in newspapers and on TV",
+        "Black suits every car",
+        "The seat can still slide",
+        "A present everybody can use"
+      ],
+      "notes": ["Press coverage since 2009", "Simple, but well thought out"]
+    },
+    {
+      "layout": "model",
+      "title": "Business model",
+      "cards": [
+        {
+          "value": "neoprene",
+          "label": "soft, black, tough"
+        },
+        {
+          "value": "retail",
+          "label": "shops and online"
+        }
+      ],
+      "text": "A simple product, cheap to make, fits on any shelf.",
+      "notes": ["Every driver is a customer", "We need access to the big chains"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Team & next steps",
+      "items": [
+        {
+          "date": "The idea",
+          "text": "Phone fell into the gap while driving – almost an accident"
+        },
+        {
+          "date": "2009",
+          "text": "First reports in newspapers and on TV"
+        },
+        {
+          "date": "Next",
+          "text": "Big retail chains, more advertising on TV"
+        }
+      ],
+      "notes": ["What's the money for?", "Pre-finance stock for the big chains"]
+    },
+    {
+      "layout": "chart",
+      "title": "Sample calculation: revenue",
+      "bars": [
+        {
+          "label": "10,000 units",
+          "value": 200000,
+          "text": "$0.2M"
+        },
+        {
+          "label": "100,000 units",
+          "value": 2000000,
+          "text": "$2M"
+        },
+        {
+          "label": "1M units",
+          "value": 20000000,
+          "text": "$20M"
+        }
+      ],
+      "footnote": "Assumption: $20 per unit. Sample calculation, not a forecast.",
+      "notes": ["Think big!", "There are many millions of cars"]
+    }
+  ],
+  "reveal": {
+    "basis": "Drop Stop (USA)",
+    "headline": "By the end of 2017, 2.4M pads had been sold – $24M revenue.",
+    "timeline": [
+      {
+        "date": "29 March 2013",
+        "text": "Deal on a start-up TV show: 20% for $300,000, a valuation of $1.5M."
+      },
+      {
+        "date": "22 Nov 2013",
+        "text": "An order worth $2M from a big retail chain."
+      },
+      {
+        "date": "Dec 2014",
+        "text": "On the shelf of a big homeware chain."
+      },
+      {
+        "date": "Feb 2015",
+        "text": "A newspaper counts the company among the nine most successful on the show."
+      },
+      {
+        "date": "Dec 2017",
+        "text": "2.4M units sold, $24M revenue in total."
+      }
+    ],
+    "summary": "No sale of the company is known; by the end of 2017 total revenue had reached $24M.",
+    "art": "pile"
+  }
+}

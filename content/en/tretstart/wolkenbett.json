@@ -1,0 +1,269 @@
+{
+  "name": "Cloudbed",
+  "tagline": "The mattress that comes in a box. Now on the stock market.",
+  "pitchDate": "2020-02",
+  "origin": "ipo",
+  "tier": {
+    "multiplier": 1,
+    "label": "Broke even"
+  },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: \"Casper Sleep\" (revision of 11 December 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Casper_Sleep&oldid=1390933088"
+    },
+    "cnbc": {
+      "title": "CNBC: \"Mattress maker Casper to be taken private by PE firm Durational Capital Management\" (15 Nov 2021)",
+      "url": "https://www.cnbc.com/2021/11/15/mattress-maker-casper-to-be-taken-private-by-pe-firm-durational-capital.html"
+    }
+  },
+  "facts": [
+    {
+      "value": "22 Apr 2014",
+      "claim": "official launch, with a single mattress model",
+      "source": "wiki",
+      "via": "CNBC, 2017"
+    },
+    {
+      "value": "$1.85M + $13.1M",
+      "claim": "seed capital and first funding round 2014",
+      "source": "wiki",
+      "via": "TechCrunch, 25 Feb 2014; PR Newswire, 2014"
+    },
+    {
+      "value": "2014",
+      "claim": "launch in Canada, later in Europe too",
+      "source": "wiki",
+      "via": "BedTimes Magazine, 2018"
+    },
+    {
+      "value": "2016",
+      "claim": "named one of the most innovative companies by a business magazine",
+      "source": "wiki",
+      "via": "Fast Company, 11 Oct 2016"
+    },
+    {
+      "value": "$1.1B",
+      "claim": "highest valuation as a private company",
+      "source": "cnbc",
+      "via": "article text"
+    },
+    {
+      "value": "$12",
+      "claim": "issue price per share at the IPO in February 2020",
+      "source": "cnbc",
+      "via": "article text"
+    },
+    {
+      "value": "about $575M",
+      "claim": "valuation at the IPO",
+      "source": "cnbc",
+      "via": "article text"
+    },
+    {
+      "value": "$14.50",
+      "claim": "first price on the stock market",
+      "source": "cnbc",
+      "via": "article text"
+    },
+    {
+      "value": "$439.3M",
+      "claim": "revenue 2019 (annual report of 19 Mar 2020)",
+      "source": "wiki",
+      "via": "infobox (Form 10-K)"
+    },
+    {
+      "value": "2020",
+      "claim": "business in Europe closed",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "$25.3M",
+      "claim": "loss in Q3 2021",
+      "source": "cnbc",
+      "via": "article text"
+    },
+    {
+      "value": "$3.55",
+      "claim": "closing price on 12 Nov 2021",
+      "source": "cnbc",
+      "via": "article text"
+    },
+    {
+      "value": "$6.90",
+      "claim": "purchase price per share when taken private (announced 15 Nov 2021)",
+      "source": "cnbc",
+      "via": "article text"
+    },
+    {
+      "value": "0.58",
+      "claim": "return per dollar invested at the issue price",
+      "source": "calc",
+      "via": "$6.90 / $12"
+    },
+    {
+      "value": "2023",
+      "claim": "Canadian business sold to a bed retail chain",
+      "source": "wiki",
+      "via": "Retail Dive, 2023"
+    },
+    {
+      "value": "Oct 2024",
+      "claim": "taken over by a foam manufacturer",
+      "source": "wiki",
+      "via": "Furniture Today, 30 Oct 2024"
+    },
+    {
+      "value": "$12 / $24 / $36",
+      "claim": "share price at a valuation of $575M / $1.15B / $1.73B",
+      "source": "calc",
+      "via": "$12 × 1 / 2 / 3"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Cloudbed",
+      "text": "The mattress that comes in a box.",
+      "kicker": "Become a shareholder now: IPO at $12 per share.",
+      "art": ["box"],
+      "notes": ["Say hello, say your name", "We're not a start-up any more – we're going public"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Buying a mattress is a nightmare",
+      "bullets": [
+        "Hundreds of models, nobody gets it",
+        "Lying down to test in the shop, with a salesperson next to you",
+        "Delivery with an appointment and a lorry"
+      ],
+      "art": ["shop"],
+      "notes": ["Who has ever bought a mattress?", "Nobody likes that shop"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Our solution",
+      "text": "We sell mattresses directly online. They arrive compressed in a box – unpack them and they expand.",
+      "bullets": ["Order online", "Arrives as a parcel", "Several layers of foam"],
+      "art": ["box", "bed"],
+      "notes": ["Unpacking is an experience", "No hauling, no appointment"]
+    },
+    {
+      "layout": "steps",
+      "title": "It's that easy",
+      "steps": [
+        {
+          "art": "common/box",
+          "text": "Order online"
+        },
+        {
+          "art": "box",
+          "text": "Open the box – the mattress expands"
+        },
+        {
+          "art": "bed",
+          "text": "Lie down and sleep"
+        }
+      ],
+      "notes": ["No salesperson, no lorry", "Three steps, explain them slowly"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Where we stand",
+      "bullets": [
+        "Launched in 2014 with just one mattress",
+        "Delivered in a box, straight to your home",
+        "In Canada since 2014, in Europe too",
+        "In 2016 among a business magazine's most innovative companies"
+      ],
+      "notes": ["A brand, not just a mattress", "Known from many ad campaigns"]
+    },
+    {
+      "layout": "model",
+      "title": "The IPO",
+      "cards": [
+        {
+          "value": "$12",
+          "label": "per share"
+        },
+        {
+          "value": "about $575M",
+          "label": "valuation at the issue price"
+        }
+      ],
+      "text": "As a private company we were already worth $1.1B – now you can have us cheaper.",
+      "notes": ["A bargain compared with the last valuation", "Anybody can get in now"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Our journey",
+      "items": [
+        {
+          "date": "2014",
+          "text": "Launch with one mattress, $1.85M seed capital"
+        },
+        {
+          "date": "2016",
+          "text": "Named one of the most innovative companies"
+        },
+        {
+          "date": "Feb 2020",
+          "text": "IPO – and with the money more of our own shops and products"
+        }
+      ],
+      "notes": ["What's the money for?", "Growing, offline too"]
+    },
+    {
+      "layout": "chart",
+      "title": "Sample calculation: price per share",
+      "bars": [
+        {
+          "label": "issue price",
+          "value": 12,
+          "text": "$12"
+        },
+        {
+          "label": "valuation ×2",
+          "value": 24,
+          "text": "$24"
+        },
+        {
+          "label": "valuation ×3",
+          "value": 36,
+          "text": "$36"
+        }
+      ],
+      "footnote": "Assumption: the share price rises with the valuation. At $1.1B, like as a private company, it would be almost double. Sample calculation, not a forecast.",
+      "notes": ["Think big!", "We were already worth twice as much before"]
+    }
+  ],
+  "reveal": {
+    "basis": "Casper Sleep (USA)",
+    "headline": "The share fell far below the issue price – in the end there was $6.90 instead of $12.",
+    "timeline": [
+      {
+        "date": "Feb 2020",
+        "text": "IPO at $12, first price $14.50."
+      },
+      {
+        "date": "2020",
+        "text": "The business in Europe is closed."
+      },
+      {
+        "date": "12 Nov 2021",
+        "text": "The share closes at $3.55; the loss in Q3 was $25.3M."
+      },
+      {
+        "date": "15 Nov 2021",
+        "text": "A private equity firm announces it will buy all shares for $6.90 each and take the company private."
+      },
+      {
+        "date": "Oct 2024",
+        "text": "A foam manufacturer takes over the company."
+      }
+    ],
+    "summary": "Whoever bought at the issue price got about 58 cents back per dollar.",
+    "art": "box"
+  }
+}

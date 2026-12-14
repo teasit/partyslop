@@ -1,0 +1,263 @@
+{
+  "name": "Jarcake",
+  "tagline": "Cupcakes in a jar. Posted, but never squashed.",
+  "pitchDate": "2013",
+  "origin": "tv",
+  "tier": {
+    "multiplier": 3,
+    "label": "Solid"
+  },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: \"Wicked Good Cupcakes\" (revision of 11 December 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Wicked_Good_Cupcakes&oldid=1390960380"
+    },
+    "globe": {
+      "title": "Boston Globe: \"Family finds a wicked good way to make money and stay together\" (16 May 2015)",
+      "url": "https://www.bostonglobe.com/metro/regionals/south/2015/05/16/family-finds-wicked-good-way-make-money-and-stay-together/WF0H43hq5N4jgC0Dk1Wt8J/story.html"
+    },
+    "fortune": {
+      "title": "Fortune, 12 September 2017",
+      "url": "https://fortune.com/2017/09/12/successful-shark-tank-products/"
+    },
+    "fbn": {
+      "title": "Food Business News: \"Hickory Farms acquires Wicked Good Cupcakes\" (30 June 2021)",
+      "url": "https://www.foodbusinessnews.net/articles/18995-hickory-farms-acquires-wicked-good-cupcakes"
+    }
+  },
+  "facts": [
+    {
+      "value": "2010",
+      "claim": "mother and daughter start baking together",
+      "source": "globe",
+      "via": "article text"
+    },
+    {
+      "value": "end of 2011",
+      "claim": "own bakery and shop in a shopping centre",
+      "source": "globe",
+      "via": "article text"
+    },
+    {
+      "value": "airport security",
+      "claim": "a jar is confiscated at security because the frosting counts as a liquid; the story brings press and sales",
+      "source": "wiki",
+      "via": "Fox News, 12 Jan 2012"
+    },
+    {
+      "value": "up to 10 days",
+      "claim": "shelf life of the jars without refrigeration",
+      "source": "fbn",
+      "via": "article text"
+    },
+    {
+      "value": "about $7,000",
+      "claim": "revenue per month before the appearance on the show",
+      "source": "fortune",
+      "via": "article text"
+    },
+    {
+      "value": "2013",
+      "claim": "appearance on a start-up TV show",
+      "source": "fbn",
+      "via": "article text"
+    },
+    {
+      "value": "$75,000 for 20%",
+      "claim": "the founders' offer to the investors",
+      "source": "globe",
+      "via": "article text"
+    },
+    {
+      "value": "$1 / $0.45",
+      "claim": "deal: $75,000 against $1 per cupcake sold until repaid, then $0.45 per jar – no shares in the company",
+      "source": "wiki",
+      "via": "Business Insider, 15 Dec 2015; Boston Globe, 16 May 2015"
+    },
+    {
+      "value": "six weeks",
+      "claim": "the $75,000 is repaid after six weeks",
+      "source": "globe",
+      "via": "article text"
+    },
+    {
+      "value": "$2.5M (+40%)",
+      "claim": "revenue 2014, 40% more than the year before",
+      "source": "globe",
+      "via": "article text"
+    },
+    {
+      "value": "$400,000 / about $4.8M",
+      "claim": "revenue per month and per year (as of 2017)",
+      "source": "fortune",
+      "via": "article text"
+    },
+    {
+      "value": "June 2021",
+      "claim": "taken over by a gift food retailer, price not disclosed",
+      "source": "fbn",
+      "via": "article text"
+    },
+    {
+      "value": "$84,000",
+      "claim": "revenue per year at the revenue before the show",
+      "source": "calc",
+      "via": "12 × $7,000"
+    },
+    {
+      "value": "$168,000 / $840,000",
+      "claim": "revenue per year with twice or ten times as many jars",
+      "source": "calc",
+      "via": "2 × or 10 × $84,000"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Jarcake",
+      "text": "Cupcakes in a jar. Posted, but never squashed.",
+      "kicker": "Mother and daughter are looking for investors.",
+      "art": ["jar"],
+      "notes": [
+        "Smile, there are two of you",
+        "Hold up a jar and unscrew it",
+        "Ask: who has ever posted a cake?"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Cake can't survive the post",
+      "bullets": ["Frosting gets smeared", "Cupcakes squashed in the box", "Dry after two days"],
+      "art": ["squashed"],
+      "notes": ["Everybody who wanted to send grandma a birthday cake knows the problem"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Our solution",
+      "text": "We layer cake, frosting and filling in a screw-top jar.",
+      "bullets": [
+        "Nothing slides around",
+        "Keeps up to 10 days – without a fridge",
+        "Spoon it straight from the jar"
+      ],
+      "art": ["jar", "cupcake"],
+      "notes": ["Show the jar, lid off", "Stress the shelf life"]
+    },
+    {
+      "layout": "steps",
+      "title": "How it works",
+      "steps": [
+        {
+          "art": "cupcake",
+          "text": "Bake fresh"
+        },
+        {
+          "art": "jar",
+          "text": "Layer it in the jar and screw it shut"
+        },
+        {
+          "art": "common/box",
+          "text": "Send it by post"
+        }
+      ],
+      "notes": ["Everything from our own bakery"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Why us?",
+      "bullets": [
+        "We've been baking together since 2010",
+        "Own bakery and shop since the end of 2011",
+        "A jar was confiscated at the airport as a \"liquid\" – the press loved it",
+        "Order in the shop or online – we ship"
+      ],
+      "notes": ["Tell the airport story with a wink", "Free advertising!"]
+    },
+    {
+      "layout": "model",
+      "title": "Our offer",
+      "cards": [
+        {
+          "value": "about $7,000",
+          "label": "revenue per month"
+        },
+        {
+          "value": "$75,000",
+          "label": "for 20% of the company"
+        }
+      ],
+      "text": "With the money we want to bake more and ship more.",
+      "notes": ["Say the numbers calmly and confidently", "Who wants a piece of the cake?"]
+    },
+    {
+      "layout": "timeline",
+      "title": "So far & next steps",
+      "items": [
+        {
+          "date": "2010",
+          "text": "First cupcakes in the kitchen at home"
+        },
+        {
+          "date": "End of 2011",
+          "text": "Own bakery with a shop"
+        },
+        {
+          "date": "Next",
+          "text": "Bigger bakery, more shipping, more flavours"
+        }
+      ],
+      "notes": ["From the kitchen table to the bakery", "What's the money for?"]
+    },
+    {
+      "layout": "chart",
+      "title": "Sample calculation: revenue per year",
+      "bars": [
+        {
+          "label": "Today",
+          "value": 84000,
+          "text": "$84,000"
+        },
+        {
+          "label": "Twice as many jars",
+          "value": 168000,
+          "text": "$168,000"
+        },
+        {
+          "label": "Ten times as many jars",
+          "value": 840000,
+          "text": "$840,000"
+        }
+      ],
+      "footnote": "Assumption: today's monthly revenue × 12, more jars at the same price. Sample calculation, not a forecast.",
+      "notes": ["Every birthday is an occasion", "Think big!"]
+    }
+  ],
+  "reveal": {
+    "basis": "Wicked Good Cupcakes (USA)",
+    "headline": "Instead of shares the investor got a dollar per jar.",
+    "timeline": [
+      {
+        "date": "2013",
+        "text": "Deal on a start-up TV show: $75,000, repaid at $1 per cupcake, then $0.45 per jar – no shares."
+      },
+      {
+        "date": "2013",
+        "text": "The $75,000 is repaid after six weeks."
+      },
+      {
+        "date": "2014",
+        "text": "$2.5M revenue, 40% more than the year before."
+      },
+      {
+        "date": "2017",
+        "text": "About $400,000 revenue per month – about $4.8M a year."
+      },
+      {
+        "date": "June 2021",
+        "text": "A gift food retailer buys the company. Price not disclosed."
+      }
+    ],
+    "summary": "From about $7,000 to around $400,000 revenue per month – sold in 2021, price unknown.",
+    "art": "royalty"
+  }
+}

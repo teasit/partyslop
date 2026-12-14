@@ -1,0 +1,204 @@
+{
+  "name": "Snapclip",
+  "tagline": "The camera on your backpack strap. Both hands free.",
+  "pitchDate": "2011-05",
+  "origin": "crowd",
+  "tier": {
+    "multiplier": 3,
+    "label": "Solid"
+  },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: \"Peak Design\" (revision of 11 December 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Peak_Design&oldid=1391007682"
+    },
+    "shopify": {
+      "title": "Shopify Blog: \"Peak Design's Crowdfunding Strategies That Raised Over $34 Million\" (8 Jun 2023)",
+      "url": "https://www.shopify.com/uk/blog/peak-design-crowdfunding"
+    }
+  },
+  "facts": [
+    {
+      "value": "2010",
+      "claim": "founded",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "4 months",
+      "claim": "the founder's backpacking trip through Asia in 2010, after which he founded the company",
+      "source": "shopify",
+      "via": "article text"
+    },
+    {
+      "value": "2 May 2011",
+      "claim": "launch of the first crowdfunding campaign for the camera clip",
+      "source": "wiki",
+      "via": "table of Kickstarter campaigns"
+    },
+    {
+      "value": "$364,698 / 5,258",
+      "claim": "result and backers of the first campaign",
+      "source": "wiki",
+      "via": "table of Kickstarter campaigns"
+    },
+    {
+      "value": "$4,869,472",
+      "claim": "campaign for a camera bag, July 2015",
+      "source": "wiki",
+      "via": "table of Kickstarter campaigns"
+    },
+    {
+      "value": "$12,143,435",
+      "claim": "campaign for a travel tripod, May 2019",
+      "source": "wiki",
+      "via": "table of Kickstarter campaigns"
+    },
+    {
+      "value": "$13,408,553",
+      "claim": "campaign for a rolling suitcase, March 2025 (14th campaign)",
+      "source": "wiki",
+      "via": "table of Kickstarter campaigns"
+    },
+    {
+      "value": "over $34M",
+      "claim": "total from crowdfunding by 2023",
+      "source": "shopify",
+      "via": "article text"
+    },
+    {
+      "value": "2019",
+      "claim": "certified as a B Corp",
+      "source": "wiki",
+      "via": "B Lab Global"
+    },
+    {
+      "value": "no venture capital",
+      "claim": "new products through crowdfunding instead of venture capital",
+      "source": "wiki",
+      "via": "Forbes, 4 Jan 2016"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Snapclip",
+      "text": "The camera on your backpack strap. Both hands free.",
+      "kicker": "Back us and get one of the first clips.",
+      "art": ["clip"],
+      "notes": ["Say hello, say your name", "Ask: who likes taking photos when travelling?"]
+    },
+    {
+      "layout": "art-left",
+      "title": "The camera is a nuisance",
+      "bullets": [
+        "Round your neck it dangles and bangs against your chest",
+        "In the backpack it's never at hand",
+        "In your hand you've got no hand free for climbing"
+      ],
+      "art": ["neck"],
+      "notes": ["Every photographer knows the neck pain", "You miss the best photo while unpacking"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Our solution",
+      "text": "A small clip for the backpack strap. The camera hangs on your body instead of your neck – at hand, and your hands stay free.",
+      "bullets": [
+        "For the backpack strap",
+        "Nothing dangles while hiking",
+        "Ready to shoot in no time"
+      ],
+      "art": ["clip"],
+      "notes": ["Pass the clip around if you can", "Hands free – that's the core"]
+    },
+    {
+      "layout": "steps",
+      "title": "How it works",
+      "steps": [
+        {
+          "art": "clip",
+          "text": "Clip onto the strap"
+        },
+        {
+          "art": "hiker",
+          "text": "Click in the camera, start hiking"
+        },
+        {
+          "art": "neck",
+          "text": "Camera out, photo!"
+        }
+      ],
+      "notes": ["Three steps, show them slowly", "No more strap round your neck"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Why us?",
+      "bullets": [
+        "The founder was a civil engineer at a big company",
+        "The idea came on a backpacking trip through Asia",
+        "Tested on the road, not in an office",
+        "Later: bags and straps to go with it"
+      ],
+      "notes": ["Invented out of our own frustration", "One product, then a whole range"]
+    },
+    {
+      "layout": "model",
+      "title": "How we're starting",
+      "cards": [
+        {
+          "value": "2010",
+          "label": "company founded"
+        },
+        {
+          "value": "4 months",
+          "label": "backpacking trip on which the idea was born"
+        }
+      ],
+      "text": "Backers pay now and get the first clips. With the money we start production – without outside investors.",
+      "notes": ["Pre-orders instead of a loan", "The community tests along with us"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Next steps",
+      "items": [
+        {
+          "date": "2010",
+          "text": "Idea while travelling, company founded"
+        },
+        {
+          "date": "May 2011",
+          "text": "Campaign launches"
+        },
+        {
+          "date": "Next",
+          "text": "Start production, deliver to all backers, then into the shops"
+        }
+      ],
+      "notes": ["What's the money for?", "Make the first production run"]
+    }
+  ],
+  "reveal": {
+    "basis": "Peak Design (USA)",
+    "headline": "A clip turned into a bag brand that is still growing through crowdfunding today.",
+    "timeline": [
+      {
+        "date": "May 2011",
+        "text": "The first campaign brings in $364,698 from 5,258 backers."
+      },
+      {
+        "date": "July 2015",
+        "text": "A camera bag brings in $4.87M."
+      },
+      {
+        "date": "May 2019",
+        "text": "A travel tripod brings in $12.1M; the same year the company is certified as a B Corp."
+      },
+      {
+        "date": "March 2025",
+        "text": "The 14th campaign, a rolling suitcase, brings in $13.4M."
+      }
+    ],
+    "summary": "Over $34M from crowdfunding by 2023, without venture capital – the company is still independent and not sold.",
+    "art": "hiker"
+  }
+}

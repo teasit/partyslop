@@ -1,0 +1,30 @@
+# Timeline: Event | Year (BC as "44 BC") | Info (optional)
+@title: Pop Culture
+@description: Films, music, games and the internet
+@icon: 🎬
+@order: 4
+The first Mickey Mouse cartoon with sound ("Steamboat Willie") | 1928 | Walt Disney voiced Mickey himself.
+"The Wizard of Oz" hits cinemas | 1939 | The ruby slippers were silver in the book.
+Elvis Presley releases "Heartbreak Hotel" | 1956 | His first million seller.
+The Beatles release their first single, "Love Me Do" | 1962 | It reached number 17 in the UK charts.
+The Woodstock festival | 1969 | About 400000 people came.
+ABBA win the Eurovision Song Contest with "Waterloo" | 1974 | In Brighton, England.
+"Star Wars" premieres | 1977 | Today it's called "Episode IV – A New Hope".
+Pac-Man arrives in arcades | 1980 | His shape was inspired by a pizza with a slice missing.
+MTV goes on air | 1981 | The first video: "Video Killed the Radio Star".
+Michael Jackson releases "Thriller" | 1982 | The best-selling album of all time.
+The Game Boy comes out | 1989 | Tetris came bundled with it in many countries.
+"The Simpsons" start as their own series | 1989 | Before that they were shorts in another show.
+Nirvana release "Nevermind" | 1991 | With "Smells Like Teen Spirit".
+"Jurassic Park" hits cinemas | 1993 | One of the first films with lifelike computer dinosaurs.
+"Friends" airs for the first time | 1994 | It ran for ten seasons.
+The first Harry Potter book is published | 1997 | Twelve publishers turned it down.
+Google is founded | 1998 | In a garage in California.
+Wikipedia goes online | 2001 | Its predecessor Nupedia was much slower.
+Facebook is launched | 2004 | At first only for Harvard students.
+The first YouTube video is uploaded | 2005 | "Me at the zoo" – 19 seconds long.
+Twitter is launched | 2006 | Posts were limited to 140 characters.
+Minecraft is first released | 2009 | It became the best-selling video game ever.
+"Gangnam Style" becomes the first video with a billion views on YouTube | 2012 | YouTube's view counter had to be upgraded later.
+"Frozen" comes out | 2013 | "Let It Go" won the Oscar for Best Original Song.
+"Pokémon Go" starts a worldwide craze | 2016 | Players walked billions of kilometres.

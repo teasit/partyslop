@@ -1,0 +1,270 @@
+{
+  "name": "Foldgreet",
+  "tagline": "Greeting cards that unfold and come to life.",
+  "pitchDate": "2015",
+  "origin": "tv",
+  "tier": {
+    "multiplier": 5,
+    "label": "Big success"
+  },
+  "sources": {
+    "success": {
+      "title": "SUCCESS, 4 March 2016",
+      "url": "https://www.success.com/how-lovepop-survived-the-shark-tank"
+    },
+    "cnbc": {
+      "title": "CNBC, 23 May 2018",
+      "url": "https://www.cnbc.com/2018/05/23/shark-tank-backed-lovepop-raised-12m-to-sell-3d-wedding-invites.html"
+    }
+  },
+  "facts": [
+    {
+      "value": "2013",
+      "claim": "the two founders meet again at a business school",
+      "source": "success",
+      "via": "article text"
+    },
+    {
+      "value": "2014",
+      "claim": "company founded, while still studying",
+      "source": "cnbc",
+      "via": "article text"
+    },
+    {
+      "value": "kirigami",
+      "claim": "cards are inspired by the Asian art of paper cutting, handmade in Vietnam",
+      "source": "success",
+      "via": "article text"
+    },
+    {
+      "value": "$8–12",
+      "claim": "price per card",
+      "source": "success",
+      "via": "article text"
+    },
+    {
+      "value": "$5",
+      "claim": "extra charge for a handwritten message",
+      "source": "success",
+      "via": "article text"
+    },
+    {
+      "value": "$300,000",
+      "claim": "revenue in the 18 months before the show",
+      "source": "success",
+      "via": "article text"
+    },
+    {
+      "value": "about $200,000",
+      "claim": "revenue per year before the show",
+      "source": "calc",
+      "via": "$300,000 / 18 × 12"
+    },
+    {
+      "value": "$300,000 for 15%",
+      "claim": "deal with an investor on the show (2015)",
+      "source": "cnbc",
+      "via": "article text"
+    },
+    {
+      "value": "$2M",
+      "claim": "valuation in the deal",
+      "source": "calc",
+      "via": "$300,000 / 15%"
+    },
+    {
+      "value": "$500,000",
+      "claim": "revenue in December 2015 alone, after the broadcast",
+      "source": "success",
+      "via": "article text"
+    },
+    {
+      "value": "over 100,000",
+      "claim": "cards sold before Christmas 2015",
+      "source": "success",
+      "via": "article text"
+    },
+    {
+      "value": "$2.6M",
+      "claim": "venture capital at the end of 2015",
+      "source": "success",
+      "via": "article text"
+    },
+    {
+      "value": "5×",
+      "claim": "revenue stays at five times the level before the show (spring 2016)",
+      "source": "success",
+      "via": "article text"
+    },
+    {
+      "value": "over $18M",
+      "claim": "revenue 2017",
+      "source": "cnbc",
+      "via": "article text"
+    },
+    {
+      "value": "$12.5M",
+      "claim": "funding round led by a venture capital firm (January 2018)",
+      "source": "cnbc",
+      "via": "article text"
+    },
+    {
+      "value": "about 90×",
+      "claim": "revenue 2017 relative to yearly revenue before the show",
+      "source": "calc",
+      "via": "$18M / $200,000"
+    },
+    {
+      "value": "$2M",
+      "claim": "revenue at 200,000 cards",
+      "source": "calc",
+      "via": "200,000 × $10"
+    },
+    {
+      "value": "$10M",
+      "claim": "revenue at 1M cards",
+      "source": "calc",
+      "via": "1,000,000 × $10"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Foldgreet",
+      "text": "Greeting cards that unfold and come to life.",
+      "kicker": "We're looking for a partner to grow with us.",
+      "art": ["card"],
+      "notes": ["Say hello, say your name", "Slowly unfold a card – let the effect sink in"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Greeting cards are boring",
+      "bullets": [
+        "They all look the same",
+        "Read, a quick smile, thrown away",
+        "Nobody remembers a card"
+      ],
+      "art": ["flat"],
+      "notes": ["Ask: which card did you keep?"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Our solution",
+      "text": "Pop-up cards made of finely cut paper: when you open one, a little work of art appears.",
+      "bullets": ["Inspired by kirigami", "Made by hand", "For every occasion"],
+      "art": ["card", "flower"],
+      "notes": ["Kirigami = the Asian art of paper cutting", "Pass a card around"]
+    },
+    {
+      "layout": "steps",
+      "title": "How a card is made",
+      "steps": [
+        {
+          "art": "flower",
+          "text": "We design the motif"
+        },
+        {
+          "art": "card",
+          "text": "Craftspeople cut and fold it by hand"
+        },
+        {
+          "art": "common/box",
+          "text": "The card comes by post – with a handwritten message if you like"
+        }
+      ],
+      "notes": ["Stress the handwork", "No printer can do this"]
+    },
+    {
+      "layout": "model",
+      "title": "Business model",
+      "cards": [
+        {
+          "value": "$8–12",
+          "label": "per card"
+        },
+        {
+          "value": "+$5",
+          "label": "for a handwritten message"
+        }
+      ],
+      "text": "Sold through our website, directly to customers.",
+      "notes": ["A higher price than normal cards – and people still buy them"]
+    },
+    {
+      "layout": "bullets",
+      "title": "What we've already achieved",
+      "bullets": [
+        "$300,000 revenue in 18 months",
+        "Founded in 2014, while still studying",
+        "Made by hand in Vietnam",
+        "Every holiday is a new occasion"
+      ],
+      "notes": ["Say the numbers calmly and clearly", "We're already on the market"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Team & next steps",
+      "items": [
+        {
+          "date": "2013",
+          "text": "The founders meet again at business school"
+        },
+        {
+          "date": "2014",
+          "text": "Company founded, first cards"
+        },
+        {
+          "date": "Next",
+          "text": "More motifs, more occasions, more customers"
+        }
+      ],
+      "notes": ["What's the money for?", "Christmas is our big season"]
+    },
+    {
+      "layout": "chart",
+      "title": "Sample calculation: revenue per year",
+      "bars": [
+        {
+          "label": "200,000 cards",
+          "value": 2000000,
+          "text": "$2M"
+        },
+        {
+          "label": "1M cards",
+          "value": 10000000,
+          "text": "$10M"
+        }
+      ],
+      "footnote": "Assumption: $10 per card. Sample calculation, not a forecast.",
+      "notes": ["Everybody sends cards", "Think big!"]
+    }
+  ],
+  "reveal": {
+    "basis": "Lovepop (USA)",
+    "headline": "Paper turned into a million-dollar business.",
+    "timeline": [
+      {
+        "date": "2015",
+        "text": "An investor on the show comes on board: $300,000 for 15%."
+      },
+      {
+        "date": "Dec 2015",
+        "text": "$500,000 revenue in a single month, over 100,000 cards by Christmas."
+      },
+      {
+        "date": "End of 2015",
+        "text": "$2.6M venture capital."
+      },
+      {
+        "date": "2017",
+        "text": "Over $18M revenue."
+      },
+      {
+        "date": "Jan 2018",
+        "text": "New funding round of $12.5M."
+      }
+    ],
+    "summary": "Yearly revenue in 2017 was about 90 times as high as before the show.",
+    "art": "card"
+  }
+}

@@ -1,0 +1,45 @@
+# Word Salad: icebreakers – one question per line. The answers are cut up into word snippets.
+@title: Icebreakers
+@description: Small questions for big sentences
+@icon: 🧊
+@order: 1
+What did you have for breakfast today – and why?
+Describe your favourite meal as if you were selling it.
+What's the strangest thing you've ever found in a drawer?
+Tell us about the last dream you remember.
+What's the first thing you'd buy with a million pounds?
+What does your perfect Sunday look like?
+What do you do when you can't sleep at night?
+Describe your first job in one sentence.
+Which animal would you like to be, and why?
+What's your greatest talent that nobody knows about?
+What did you believe about grown-ups as a child?
+Tell us about your most embarrassing moment at sports.
+What's on your bedside table right now?
+How would you describe your home to an alien?
+What's your favourite sound?
+What was your worst haircut?
+Which superpower would you like for exactly one day?
+What would you do if you were invisible for a day?
+What's the best piece of advice you've ever been given?
+Describe your morning routine.
+What's the last thing you laughed at?
+What would your perfect holiday look like?
+What's the most useless thing you own?
+What did you want to be when you grew up?
+What's your guilty pleasure on TV?
+Tell us about your worst cooking disaster.
+What would you name your band?
+What's the weirdest food you've ever eaten?
+How would your best friend describe you?
+What is the worst present you've ever received?
+What would you take to a desert island?
+Describe your dream house.
+What annoys you most about other people on public transport?
+What's the first thing you do when you get home?
+Which famous person would you like to have dinner with?
+What would you never do, not even for a million?
+What's your favourite smell, and why?
+Tell us about a holiday that went wrong.
+What's the best thing about Mondays?
+What would you change if you were in charge of the world?

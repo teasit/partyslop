@@ -1,0 +1,272 @@
+{
+  "name": "Cleverpin",
+  "tagline": "The computer without a screen. Pin it on.",
+  "pitchDate": "2023-11",
+  "origin": "vc",
+  "tier": {
+    "multiplier": 0.1,
+    "label": "Almost all gone"
+  },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: \"Humane Inc.\" (revision of 11 December 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Humane_Inc.&oldid=1390996566"
+    },
+    "techcrunch": {
+      "title": "TechCrunch: \"Humane's AI Pin is dead, as HP buys startup's assets for $116M\" (18 Feb 2025)",
+      "url": "https://techcrunch.com/2025/02/18/humanes-ai-pin-is-dead-as-hp-buys-startups-assets-for-116m"
+    }
+  },
+  "facts": [
+    {
+      "value": "2018",
+      "claim": "founded by two former employees of a big tech group",
+      "source": "wiki",
+      "via": "Inc., 20 Dec 2019"
+    },
+    {
+      "value": "$230M",
+      "claim": "capital raised by November 2023",
+      "source": "wiki",
+      "via": "Wired, 9 Nov 2023"
+    },
+    {
+      "value": "May 2023",
+      "claim": "first public demonstration in a talk",
+      "source": "wiki",
+      "via": "The Verge, 9 May 2023"
+    },
+    {
+      "value": "9 Nov 2023",
+      "claim": "official presentation, sales start a week later",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "$699",
+      "claim": "price of the device",
+      "source": "wiki",
+      "via": "The New York Times, 6 Jun 2024"
+    },
+    {
+      "value": "$24 per month",
+      "claim": "subscription for AI and cloud features",
+      "source": "wiki",
+      "via": "PYMNTS, 19 Feb 2025"
+    },
+    {
+      "value": "laser projector, camera, voice control",
+      "claim": "features: green laser display on the palm, camera, speaker, mobile network; holds to clothing magnetically",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "about 200",
+      "claim": "employees",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "$987",
+      "claim": "revenue per customer in the first year",
+      "source": "calc",
+      "via": "$699 + 12 × $24"
+    },
+    {
+      "value": "$9.9M / $99M / $987M",
+      "claim": "sample calculation first year",
+      "source": "calc",
+      "via": "10,000 / 100,000 / 1M customers × $987"
+    },
+    {
+      "value": "April 2024",
+      "claim": "delivery begins, mostly bad reviews",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "100,000 / 10,000",
+      "claim": "target: sales by the end of the year; actually delivered by August 2024",
+      "source": "wiki",
+      "via": "The New York Times, 6 Jun 2024"
+    },
+    {
+      "value": "May–Aug 2024",
+      "claim": "more returns than sales",
+      "source": "wiki",
+      "via": "The Verge, 7 Aug 2024"
+    },
+    {
+      "value": "$750M–1B",
+      "claim": "asking price when looking for a buyer in May 2024",
+      "source": "wiki",
+      "via": "Bloomberg, 22 May 2024"
+    },
+    {
+      "value": "$499",
+      "claim": "price cut on 23 Oct 2024",
+      "source": "wiki",
+      "via": "Liliputing, 24 Oct 2024"
+    },
+    {
+      "value": "$116M",
+      "claim": "purchase price for most of the company in February 2025, without the device business",
+      "source": "techcrunch",
+      "via": "article text"
+    },
+    {
+      "value": "28 Feb 2025",
+      "claim": "devices lose their connection to the servers",
+      "source": "wiki",
+      "via": "Bloomberg, 18 Feb 2025"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Cleverpin",
+      "text": "The computer without a screen. Pin it on.",
+      "kicker": "The device after the smartphone.",
+      "art": ["pin"],
+      "notes": ["Say hello, say your name", "Tap the pin on your chest", "Be completely confident"]
+    },
+    {
+      "layout": "art-left",
+      "title": "We only stare at our phones",
+      "bullets": [
+        "Head down all day long",
+        "Apps and more apps",
+        "You miss what's happening around you"
+      ],
+      "art": ["common/team"],
+      "notes": ["Ask: who has already looked at their phone today?", "Every hand goes up"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Our solution",
+      "text": "A small computer that holds magnetically to your clothes. You talk to it – an artificial intelligence answers.",
+      "bullets": ["No screen", "No apps", "With camera and mobile network"],
+      "art": ["pin", "voice"],
+      "notes": ["AI is at the heart of it", "The phone can stay in your pocket"]
+    },
+    {
+      "layout": "steps",
+      "title": "How it works",
+      "steps": [
+        {
+          "art": "pin",
+          "text": "Pin it to your clothes"
+        },
+        {
+          "art": "voice",
+          "text": "Tap it and ask a question"
+        },
+        {
+          "art": "palm",
+          "text": "Hear the answer or read it on your hand"
+        }
+      ],
+      "notes": ["The laser projects green text onto your palm", "That's the wow moment"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Why us?",
+      "bullets": [
+        "Founders from a big tech group",
+        "About 200 people on the team",
+        "Partnerships with big AI companies",
+        "Already $230M capital raised"
+      ],
+      "notes": [
+        "The best investors are already on board",
+        "Whoever doesn't get in now will miss out"
+      ]
+    },
+    {
+      "layout": "model",
+      "title": "Business model",
+      "cards": [
+        {
+          "value": "$699",
+          "label": "device, one-off"
+        },
+        {
+          "value": "$24",
+          "label": "per month, AI subscription"
+        }
+      ],
+      "text": "In the first year every customer brings in $987 – and the subscription keeps running.",
+      "notes": ["Recurring revenue!", "Every new AI feature makes the subscription more valuable"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Next steps",
+      "items": [
+        {
+          "date": "2018",
+          "text": "Company founded"
+        },
+        {
+          "date": "May 2023",
+          "text": "First public demonstration"
+        },
+        {
+          "date": "Nov 2023",
+          "text": "Presentation and start of pre-orders"
+        }
+      ],
+      "notes": ["Now we're shipping", "The money goes into production and marketing"]
+    },
+    {
+      "layout": "chart",
+      "title": "Sample calculation: revenue in the first year",
+      "bars": [
+        {
+          "label": "10,000 customers",
+          "value": 9870000,
+          "text": "$9.9M"
+        },
+        {
+          "label": "100,000 customers",
+          "value": 98700000,
+          "text": "$99M"
+        },
+        {
+          "label": "1M customers",
+          "value": 987000000,
+          "text": "$987M"
+        }
+      ],
+      "footnote": "Assumption: device $699 + 12 months of subscription at $24. Sample calculation, not a forecast.",
+      "notes": ["The smartphone has billions of users", "Think big!"]
+    }
+  ],
+  "reveal": {
+    "basis": "Humane (USA)",
+    "headline": "The reviews were bad – at times more devices came back than were sold.",
+    "timeline": [
+      {
+        "date": "Apr 2024",
+        "text": "Delivery begins, most reviews are bad."
+      },
+      {
+        "date": "Aug 2024",
+        "text": "The target was 100,000 sales by the end of the year – only 10,000 have been delivered."
+      },
+      {
+        "date": "Oct 2024",
+        "text": "The price drops to $499."
+      },
+      {
+        "date": "Feb 2025",
+        "text": "A computer group buys the team and patents for $116M – the device is discontinued."
+      },
+      {
+        "date": "28 Feb 2025",
+        "text": "The devices lose their connection to the servers."
+      }
+    ],
+    "summary": "$230M capital raised, looking for a buyer at $750M–1B in May 2024 – sold for $116M.",
+    "art": "pin"
+  }
+}

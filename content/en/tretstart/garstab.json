@@ -1,0 +1,240 @@
+{
+  "name": "Simmerstick",
+  "tagline": "Cook like a Michelin-star restaurant. Controlled from your phone.",
+  "pitchDate": "2014-05",
+  "origin": "crowd",
+  "tier": {
+    "multiplier": 5,
+    "label": "Big success"
+  },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: \"Anova Culinary\" (revision of 11 December 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Anova_Culinary&oldid=1390956196"
+    }
+  },
+  "facts": [
+    {
+      "value": "2010",
+      "claim": "first prototype of an affordable sous-vide device for the home",
+      "source": "wiki",
+      "via": "TechCrunch, 10 Sep 2013"
+    },
+    {
+      "value": "2013",
+      "claim": "company founded; it previously built temperature technology for labs",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "2013",
+      "claim": "first device that clips onto a pot goes on sale",
+      "source": "wiki",
+      "via": "WIRED, 2013"
+    },
+    {
+      "value": "$199",
+      "claim": "price of the first device",
+      "source": "wiki",
+      "via": "Serious Eats, 2013 (review \"We Test the $199 Sous Vide Circulator\")"
+    },
+    {
+      "value": "2014",
+      "claim": "new device: first connected sous-vide device, controlled by app over Bluetooth",
+      "source": "wiki",
+      "via": "The Verge, 6 Feb 2017"
+    },
+    {
+      "value": "$1.3M",
+      "claim": "crowdfunding result",
+      "source": "wiki",
+      "via": "Crowdfund Insider, 27 May 2014"
+    },
+    {
+      "value": "2015",
+      "claim": "version with Wi-Fi",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "$9.2M",
+      "claim": "purchase of a marketing agency",
+      "source": "wiki",
+      "via": "TechCrunch, 18 Aug 2015"
+    },
+    {
+      "value": "6 Feb 2017",
+      "claim": "sale to a household appliance group for $250M: $115M at once, $135M depending on targets",
+      "source": "wiki",
+      "via": "Electrolux press release, 6 Feb 2017; Reuters"
+    },
+    {
+      "value": "28",
+      "claim": "employees in 2017",
+      "source": "wiki",
+      "via": "infobox"
+    },
+    {
+      "value": "$0.2 / 2 / 10M",
+      "claim": "device revenue at 1,000 / 10,000 / 50,000 devices",
+      "source": "calc",
+      "via": "units × $199"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Simmerstick",
+      "text": "Cook like a Michelin-star restaurant. Controlled from your phone.",
+      "kicker": "Back us now and be the first to cook.",
+      "art": ["stick"],
+      "notes": ["Say hello, say your name", "Ask the audience: who has ever ruined a steak?"]
+    },
+    {
+      "layout": "art-left",
+      "title": "The perfect steak is a matter of luck",
+      "bullets": [
+        "Burnt outside, raw inside",
+        "You have to stand next to it all the time",
+        "Professional kitchens cook with expensive special equipment"
+      ],
+      "art": ["pan"],
+      "notes": ["Everybody knows the grey, tough steak", "The pros have a trick"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Our solution",
+      "text": "A stick you clip to any pot. It keeps the water warm to the exact degree – the food cooks slowly in a bag.",
+      "bullets": ["Fits any pot", "Nothing burns", "Equally good every time"],
+      "art": ["stick"],
+      "notes": ["The water is never hotter than the target", "That's why nothing can overcook"]
+    },
+    {
+      "layout": "steps",
+      "title": "How it works",
+      "steps": [
+        {
+          "art": "bag",
+          "text": "Meat or vegetables into a bag"
+        },
+        {
+          "art": "stick",
+          "text": "Stick into the pot, choose the temperature"
+        },
+        {
+          "art": "app",
+          "text": "Your phone says: done"
+        }
+      ],
+      "notes": ["Three steps, explain them slowly", "Then just a quick sear"]
+    },
+    {
+      "layout": "art-right",
+      "title": "New: with an app",
+      "bullets": [
+        "Set temperature and time on your phone",
+        "Connected via Bluetooth",
+        "Recipes right in the app",
+        "The first connected device of its kind"
+      ],
+      "art": ["app"],
+      "notes": ["Cook while sitting on the sofa", "Nobody has this yet"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Why us?",
+      "bullets": [
+        "We've been building temperature technology for labs for years",
+        "Our first device is already in the shops",
+        "First prototype back in 2010",
+        "Small, affordable, fits in any drawer"
+      ],
+      "notes": ["We're no beginners", "Lab precision for the kitchen"]
+    },
+    {
+      "layout": "model",
+      "title": "Business model",
+      "cards": [
+        {
+          "value": "$199",
+          "label": "our first device (2013)"
+        },
+        {
+          "value": "2013",
+          "label": "founded and launched"
+        }
+      ],
+      "text": "We sell the device. The app keeps customers hooked with new recipes.",
+      "notes": [
+        "One device instead of a professional kitchen",
+        "The price is a fraction of professional equipment"
+      ]
+    },
+    {
+      "layout": "timeline",
+      "title": "Team & next steps",
+      "items": [
+        {
+          "date": "2010",
+          "text": "First prototype for the home"
+        },
+        {
+          "date": "2013",
+          "text": "Company founded, first device in the shops"
+        },
+        {
+          "date": "Next",
+          "text": "Deliver the new device with app to all backers, then into the shops"
+        }
+      ],
+      "notes": ["What's the money for?", "Production of many thousands of sticks"]
+    },
+    {
+      "layout": "chart",
+      "title": "Sample calculation: device revenue",
+      "bars": [
+        {
+          "label": "1,000 devices",
+          "value": 199000,
+          "text": "$0.2M"
+        },
+        {
+          "label": "10,000 devices",
+          "value": 1990000,
+          "text": "$2M"
+        },
+        {
+          "label": "50,000 devices",
+          "value": 9950000,
+          "text": "$10M"
+        }
+      ],
+      "footnote": "Assumption: $199 per device, like our first model. Sample calculation, not a forecast.",
+      "notes": ["Every kitchen is a customer", "Think big!"]
+    }
+  ],
+  "reveal": {
+    "basis": "Anova Culinary (USA)",
+    "headline": "A big household appliance group bought the company for up to $250M.",
+    "timeline": [
+      {
+        "date": "May 2014",
+        "text": "The crowdfunding brings in $1.3M."
+      },
+      {
+        "date": "2015",
+        "text": "A version with Wi-Fi is added."
+      },
+      {
+        "date": "Aug 2015",
+        "text": "The company buys a marketing agency for $9.2M."
+      },
+      {
+        "date": "6 Feb 2017",
+        "text": "Sold to a household appliance group: $115M at once, up to $135M more depending on targets reached."
+      }
+    ],
+    "summary": "The brand and the boss stayed after the sale; in 2017 the company had 28 employees.",
+    "art": "stick"
+  }
+}

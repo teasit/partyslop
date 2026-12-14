@@ -1,0 +1,26 @@
+# Built-in questions – format: Question | Answer | Unit | Info | Hint 1 | Hint 2
+@title: Food & Everyday Life
+@description: Kitchen, supermarket and living room
+@icon: 🍎
+@order: 5
+
+How many teaspoons of sugar are in a 330 ml can of cola, roughly? | 9 | teaspoons | About 35 g of sugar – at 4 g per teaspoon. | The WHO recommends at most about 6 teaspoons of added sugar a day. | Single digit.
+How many litres of water does it take to produce 1 kg of beef, roughly? | 15400 | litres | A global average by the Water Footprint Network – most of it for feed. | 1 kg of vegetables takes about 300 litres. | Five digits.
+How many apple varieties are there in the world, roughly? | 7500 | varieties | Only a few dozen are grown commercially. | A different variety every day would take you more than 20 years. | Four digits.
+How many kernels does an ear of corn have, roughly? | 800 | kernels | Usually 16 rows – always an even number. | Each kernel needs its own strand of silk to be pollinated. | Three digits.
+How many seeds are on the outside of a strawberry, roughly? | 200 | seeds | Botanically each "seed" is a fruit of its own. | The strawberry is the only fruit with its seeds on the outside. | Three digits.
+How many eggs does a modern laying hen lay per year, roughly? | 300 | eggs | Wild junglefowl lay only about 10 to 15. | Almost one a day. | Three digits.
+At what temperature does water boil on the summit of Mount Everest, roughly? | 70 | °C | The lower air pressure lowers the boiling point. | At sea level it's 100 °C. | Between 60 and 80.
+How many cups of tea do people in the UK drink per day, roughly? | 100000000 | cups | An estimate by the UK Tea & Infusions Association. | The UK has about 68 million inhabitants. | Nine digits.
+How many kilograms did the heaviest pumpkin ever weigh? | 1247 | kg | Grown in Minnesota and weighed in 2023. | Heavier than a small car. | More than a tonne.
+How many hot dogs did the record holder eat in 10 minutes at the famous Coney Island contest? | 76 | hot dogs | Joey Chestnut's record from 2021. | That's more than seven per minute. | Between 70 and 80.
+How many keys does a standard full-size computer keyboard have? | 104 | keys | The US layout; the European one has 105. | Including the number pad and function keys. | Three digits.
+How many pixels does a Full HD screen have? | 2073600 | pixels | 1920 × 1080. | A 4K screen has four times as many. | About two million.
+How many grams does a regulation golf ball weigh at most? | 45.93 | g | The rules allow 1.62 ounces at most. | About as heavy as ten sugar cubes. | Between 40 and 50.
+How many centimetres across is a tennis ball, roughly? | 6.7 | cm | Between 6.54 and 6.86 cm by the rules. | It fits easily in your hand. | Single digit.
+How many seconds are there in a day? | 86400 | seconds | 24 × 60 × 60. | A week has 604800. | Five digits.
+How many cards are in a standard deck, without jokers? | 52 | cards | Four suits of 13 cards each. | One for every week of the year. | Between 50 and 55.
+How many squares does a chessboard have? | 64 | squares | 8 × 8 – half light, half dark. | Each player starts with 16 pieces. | Double digits.
+How many players does a rugby union team have on the field? | 15 | players | Rugby league has 13, rugby sevens 7. | More than a football team (11). | Double digits.
+How many holes does a standard golf course have? | 18 | holes | The standard was set at St Andrews in 1764. | The front nine and the back nine. | Double digits.
+How many letters does the Hawaiian alphabet have? | 13 | letters | Five vowels and eight consonants (with the ʻokina). | Far fewer than English (26). | Double digits.

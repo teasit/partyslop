@@ -1,0 +1,17 @@
+# Word Salad: one question per line – answered with the word snippets of the other players
+@title: Talk Show
+@description: The big celebrity interview on the sofa
+@icon: 🛋️
+@order: 2
+What's your secret to staying so young?
+How did you meet your partner?
+What's the craziest thing a fan has ever done?
+Tell us about your new project!
+What did you have for breakfast today?
+What's your advice for young people?
+What would you do differently if you could start again?
+What's in your fridge right now?
+How do you relax after a long day?
+What's the biggest rumour about you?
+Who inspired you the most?
+What will your autobiography be called?

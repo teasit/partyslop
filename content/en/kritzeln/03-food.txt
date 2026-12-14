@@ -1,0 +1,59 @@
+# Doodle: one word per line, optionally | more correct answers (comma separated)
+@title: Food & Drink
+@description: From breakfast to midnight snack
+@icon: 🍕
+@order: 3
+Pizza
+Banana
+Apple
+Pear
+Strawberry
+Cherry
+Grapes
+Watermelon | Melon
+Pineapple
+Lemon
+Carrot
+Corn | Sweetcorn
+Broccoli
+Potato
+Onion
+Tomato
+Egg
+Bread | Loaf
+Pretzel
+Croissant
+Doughnut | Donut
+Ice cream | Ice cream cone
+Lollipop
+Cookie | Biscuit
+Popcorn
+French fries | Fries, Chips
+Hamburger | Burger
+Hot dog
+Sandwich
+Spaghetti | Pasta, Noodles
+Sushi
+Taco
+Cheese
+Sausage
+Pancake | Pancakes
+Cupcake
+Chocolate
+Coffee
+Tea
+Milk
+Wine
+Beer
+Lemonade
+Soup
+Salad
+Bacon
+Peanut
+Honey
+Toast
+Waffle
+Birthday candle
+Coconut
+Avocado
+Chili | Chilli, Chili pepper

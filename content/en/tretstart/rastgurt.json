@@ -1,0 +1,293 @@
+{
+  "name": "Clickbelt",
+  "tagline": "The belt without holes. Always fits.",
+  "pitchDate": "2012-10",
+  "origin": "tv",
+  "tier": {
+    "multiplier": 3,
+    "label": "Solid"
+  },
+  "sources": {
+    "sltrib": {
+      "title": "The Salt Lake Tribune: \"Mission Belt\" article (Dawn House, 5 June 2013)",
+      "url": "https://archive.sltrib.com/article.php?id=56404844&itype=CMSID"
+    },
+    "herald": {
+      "title": "Daily Herald, 5 May 2016",
+      "url": "https://www.heraldextra.com/news/2016/may/05/beyond-the-tank-mission-belt-evolves-from-early-shark-tank-company-to-thriving-biz"
+    },
+    "utahbiz": {
+      "title": "Utah Business: \"Mission Belt Holds up Pants and Small Businesses\" (Lisa Christensen, 27 May 2016)",
+      "url": "https://www.utahbusiness.com/mission-belt-holds-up-pants-and-small-businesses"
+    }
+  },
+  "facts": [
+    {
+      "value": "June 2012",
+      "claim": "founded",
+      "source": "sltrib",
+      "via": "article text"
+    },
+    {
+      "value": "Oct 2012",
+      "claim": "recording of the start-up TV show",
+      "source": "herald",
+      "via": "article text"
+    },
+    {
+      "value": "no holes",
+      "claim": "leather belt with a ratchet buckle, adjustable in quarter-inch steps",
+      "source": "utahbiz",
+      "via": "article text"
+    },
+    {
+      "value": "about 6 mm",
+      "claim": "a quarter inch in millimetres",
+      "source": "calc",
+      "via": "0.25 × 25.4 mm = 6.35 mm"
+    },
+    {
+      "value": "$35–40",
+      "claim": "price per belt",
+      "source": "sltrib",
+      "via": "article text"
+    },
+    {
+      "value": "over a dozen",
+      "claim": "colour combinations of belt and buckle",
+      "source": "sltrib",
+      "via": "article text"
+    },
+    {
+      "value": "$1",
+      "claim": "per belt sold for microloans to small entrepreneurs",
+      "source": "sltrib",
+      "via": "article text"
+    },
+    {
+      "value": "about $40,000",
+      "claim": "revenue up to the recording of the show",
+      "source": "utahbiz",
+      "via": "article text"
+    },
+    {
+      "value": "$50,000 for 37.5%",
+      "claim": "deal with an investor on the show, broadcast at the end of April 2013",
+      "source": "sltrib",
+      "via": "article text"
+    },
+    {
+      "value": "about $133,000",
+      "claim": "valuation in the deal",
+      "source": "calc",
+      "via": "$50,000 / 37.5%"
+    },
+    {
+      "value": "19,000",
+      "claim": "belts in stock at the broadcast, sold out in the first week",
+      "source": "herald",
+      "via": "article text"
+    },
+    {
+      "value": "over $1M",
+      "claim": "revenue since founding (as of June 2013)",
+      "source": "sltrib",
+      "via": "article text"
+    },
+    {
+      "value": "12",
+      "claim": "employees in June 2013",
+      "source": "sltrib",
+      "via": "info box"
+    },
+    {
+      "value": "12 → 1,200",
+      "claim": "shops stocking the belts: at the broadcast in 2013 and in May 2016",
+      "source": "herald",
+      "via": "article text"
+    },
+    {
+      "value": "Feb 2015",
+      "claim": "filming of a follow-up episode of the show about the company",
+      "source": "herald",
+      "via": "article text"
+    },
+    {
+      "value": "over 36,000",
+      "claim": "microloans funded in 72 countries, almost $1M in total (May 2016)",
+      "source": "herald",
+      "via": "article text"
+    },
+    {
+      "value": "$350,000",
+      "claim": "revenue at 10,000 belts",
+      "source": "calc",
+      "via": "10,000 × $35"
+    },
+    {
+      "value": "$3.5M",
+      "claim": "revenue at 100,000 belts",
+      "source": "calc",
+      "via": "100,000 × $35"
+    },
+    {
+      "value": "$100,000",
+      "claim": "microloans at 100,000 belts",
+      "source": "calc",
+      "via": "100,000 × $1"
+    },
+    {
+      "value": "100×",
+      "claim": "shops in 2016 relative to 2013",
+      "source": "calc",
+      "via": "1,200 / 12"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Clickbelt",
+      "text": "The belt without holes. Always fits.",
+      "kicker": "We're looking for a partner to get into the big shops.",
+      "art": ["belt"],
+      "notes": ["Say hello, say your name", "Hold up the belt – no holes!"]
+    },
+    {
+      "layout": "art-left",
+      "title": "The hole never fits",
+      "bullets": [
+        "One hole too tight, the next too loose",
+        "After a meal it pinches",
+        "Stretched holes look shabby"
+      ],
+      "art": ["holes"],
+      "notes": [
+        "Everybody knows this",
+        "Quick question to the audience: who's wearing a belt right now?"
+      ]
+    },
+    {
+      "layout": "art-right",
+      "title": "Our solution",
+      "text": "A leather belt without holes: the buckle clicks into place like a ratchet.",
+      "bullets": [
+        "Adjustable in steps of about 6 mm",
+        "Over a dozen colour combinations",
+        "Real leather"
+      ],
+      "art": ["belt", "buckle"],
+      "notes": ["Demonstrate: click, click, click", "One move to release it"]
+    },
+    {
+      "layout": "steps",
+      "title": "How it works",
+      "steps": [
+        {
+          "art": "buckle",
+          "text": "Slide the belt into the buckle"
+        },
+        {
+          "art": "belt",
+          "text": "Pull it tight – the buckle clicks into place"
+        },
+        {
+          "art": "common/heart",
+          "text": "$1 per belt goes as a microloan to small entrepreneurs"
+        }
+      ],
+      "notes": ["Do good while getting dressed", "The loans go to people starting a small business"]
+    },
+    {
+      "layout": "model",
+      "title": "Business model",
+      "cards": [
+        {
+          "value": "$35–40",
+          "label": "per belt"
+        },
+        {
+          "value": "$1",
+          "label": "per belt for microloans"
+        }
+      ],
+      "text": "Sold online and in our first shops.",
+      "notes": ["Customers like buying when they can help at the same time"]
+    },
+    {
+      "layout": "bullets",
+      "title": "What we've already achieved",
+      "bullets": [
+        "Founded in June 2012",
+        "About $40,000 revenue in the first months",
+        "For women and men",
+        "Every belt funds microloans"
+      ],
+      "notes": ["We're young, but it's working", "With money and contacts we'll get into the shops"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Next steps",
+      "items": [
+        {
+          "date": "June 2012",
+          "text": "Company founded"
+        },
+        {
+          "date": "Until today",
+          "text": "About $40,000 revenue"
+        },
+        {
+          "date": "Next",
+          "text": "Big warehouse, shops all over the country, more colours"
+        }
+      ],
+      "notes": ["What's the money for? Warehouse and retail"]
+    },
+    {
+      "layout": "chart",
+      "title": "Sample calculation: revenue",
+      "bars": [
+        {
+          "label": "10,000 belts",
+          "value": 350000,
+          "text": "$350,000"
+        },
+        {
+          "label": "100,000 belts",
+          "value": 3500000,
+          "text": "$3.5M"
+        }
+      ],
+      "footnote": "Assumption: $35 per belt. At 100,000 belts that would be $100,000 for microloans. Sample calculation, not a forecast.",
+      "notes": ["Everybody needs a belt", "And every sale helps someone"]
+    }
+  ],
+  "reveal": {
+    "basis": "Mission Belt (USA)",
+    "headline": "A small deal, a sold-out warehouse – and a company that stayed.",
+    "timeline": [
+      {
+        "date": "April 2013",
+        "text": "Broadcast: an investor on the show comes on board, $50,000 for 37.5%."
+      },
+      {
+        "date": "First week",
+        "text": "All 19,000 belts in stock are sold out."
+      },
+      {
+        "date": "June 2013",
+        "text": "Over $1M revenue since founding, 12 employees."
+      },
+      {
+        "date": "Feb 2015",
+        "text": "The show films a follow-up episode about the company."
+      },
+      {
+        "date": "May 2016",
+        "text": "The belts are in 1,200 shops instead of 12, over 36,000 microloans in 72 countries."
+      }
+    ],
+    "summary": "The company carried on: in 2016 the belts were in a hundred times as many shops as at the broadcast.",
+    "art": "belt"
+  }
+}

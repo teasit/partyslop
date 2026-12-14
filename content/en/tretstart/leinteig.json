@@ -1,0 +1,202 @@
+{
+  "name": "Flaxdough",
+  "tagline": "Pizza dough without flour.",
+  "pitchDate": "2016-09",
+  "origin": "tv",
+  "tier": {
+    "multiplier": 0,
+    "label": "Bust"
+  },
+  "sources": {
+    "dhdl": {
+      "title": "Wikipedia (de): start-up TV show, list of seasons (revision 272944802)",
+      "url": "https://de.wikipedia.org/w/index.php?title=Die_H%C3%B6hle_der_L%C3%B6wen&oldid=272944802"
+    },
+    "gruender": {
+      "title": "gruender.de, 12 Apr 2023",
+      "url": "https://www.gruender.de/startups/lizza-dhdl-startup-insolvenz/"
+    }
+  },
+  "facts": [
+    {
+      "value": "2015",
+      "claim": "founded",
+      "source": "gruender",
+      "via": "article text"
+    },
+    {
+      "value": "flaxseed",
+      "claim": "pizza base made of flaxseed: low in carbohydrates, gluten-free",
+      "source": "gruender",
+      "via": "article text"
+    },
+    {
+      "value": "€150,000 for 25%",
+      "claim": "deal on a start-up TV show",
+      "source": "gruender",
+      "via": "article text"
+    },
+    {
+      "value": "Sep 2016",
+      "claim": "appearance on a start-up TV show, with a deal",
+      "source": "dhdl",
+      "via": "article text"
+    },
+    {
+      "value": "since 2018",
+      "claim": "losses",
+      "source": "gruender",
+      "via": "article text"
+    },
+    {
+      "value": "about 70%",
+      "claim": "stake taken over by a Hamburg family company in 2020",
+      "source": "gruender",
+      "via": "article text"
+    },
+    {
+      "value": "2023",
+      "claim": "insolvency proceedings, 29 employees",
+      "source": "gruender",
+      "via": "article text"
+    },
+    {
+      "value": "€1.2M",
+      "claim": "sample calculation: 300,000 bases × €4",
+      "source": "calc",
+      "via": "assumption €4 per base"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Flaxdough",
+      "text": "Pizza dough without flour.",
+      "kicker": "We're looking for investors.",
+      "art": ["base"],
+      "notes": ["Say hello, say your name", "One sentence: what's the product?"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Pizza makes you fat",
+      "bullets": [
+        "White flour is full of carbohydrates",
+        "Many people can't tolerate gluten",
+        "Being on a diet means: no pizza"
+      ],
+      "art": ["common/pizza"],
+      "notes": ["Who goes without pizza?"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Our solution",
+      "bullets": ["Pizza base made of flaxseed", "Low in carbohydrates", "Gluten-free"],
+      "art": ["seeds"],
+      "notes": ["Healthy and tasty"]
+    },
+    {
+      "layout": "steps",
+      "title": "How it works",
+      "steps": [
+        {
+          "art": "base",
+          "text": "Base out of the pack"
+        },
+        {
+          "art": "common/pizza",
+          "text": "Top it as usual"
+        },
+        {
+          "art": "scale",
+          "text": "Enjoy without regret"
+        }
+      ],
+      "notes": ["Simple!"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Who's it for?",
+      "bullets": ["People who want to lose weight", "People with gluten intolerance", "Athletes"],
+      "notes": ["Big market"]
+    },
+    {
+      "layout": "model",
+      "title": "Business model",
+      "cards": [
+        {
+          "value": "online",
+          "label": "own shop"
+        },
+        {
+          "value": "retail",
+          "label": "supermarkets"
+        }
+      ],
+      "text": "We sell bases, and soon pasta and bread too.",
+      "notes": ["More products to follow"]
+    },
+    {
+      "layout": "model",
+      "title": "Our offer",
+      "cards": [
+        {
+          "value": "€150,000",
+          "label": "is what we're looking for"
+        },
+        {
+          "value": "25%",
+          "label": "of the company is what you get for it"
+        }
+      ],
+      "text": "With your money we'll grow faster than any copycat.",
+      "notes": ["Say clearly how much you want", "Why is this a good offer?"]
+    },
+    {
+      "layout": "chart",
+      "title": "Sample calculation: revenue",
+      "bars": [
+        {
+          "label": "30,000 bases",
+          "value": 120000,
+          "text": "€0.12M"
+        },
+        {
+          "label": "300,000 bases",
+          "value": 1200000,
+          "text": "€1.2M"
+        },
+        {
+          "label": "3M bases",
+          "value": 12000000,
+          "text": "€12M"
+        }
+      ],
+      "footnote": "Assumption: €4 per base. Sample calculation, not a forecast.",
+      "notes": ["Low-carb is trending"]
+    }
+  ],
+  "reveal": {
+    "basis": "Lizza (Germany)",
+    "headline": "A big deal on the show – but a profit never came.",
+    "timeline": [
+      {
+        "date": "Sep 2016",
+        "text": "Appearance on a start-up TV show: €150,000 for 25%."
+      },
+      {
+        "date": "since 2018",
+        "text": "Losses every year."
+      },
+      {
+        "date": "2020",
+        "text": "A Hamburg family company takes over about 70%."
+      },
+      {
+        "date": "2023",
+        "text": "Insolvency proceedings with 29 employees."
+      }
+    ],
+    "summary": "A popular product is not yet a profitable business.",
+    "art": "base"
+  }
+}

@@ -1,0 +1,221 @@
+{
+  "name": "Cuddlecloak",
+  "tagline": "A giant blanket you can wear.",
+  "pitchDate": "2017",
+  "origin": "tv",
+  "tier": {
+    "multiplier": 8,
+    "label": "Huge success"
+  },
+  "sources": {
+    "cnbc": {
+      "title": "CNBC, 3 July 2023",
+      "url": "https://www.cnbc.com/2023/07/03/barbara-corcoran-on-the-shark-tank-deal-that-made-her-468-million.html"
+    }
+  },
+  "facts": [
+    {
+      "value": "2017",
+      "claim": "the two founder brothers appear on a start-up TV show (season 9)",
+      "source": "cnbc",
+      "via": "article text"
+    },
+    {
+      "value": "$50,000 for 20%",
+      "claim": "the founders' offer on the show",
+      "source": "cnbc",
+      "via": "article text"
+    },
+    {
+      "value": "$250,000",
+      "claim": "valuation according to the offer",
+      "source": "calc",
+      "via": "$50,000 / 20%"
+    },
+    {
+      "value": "$0.4 / 4 / 40M",
+      "claim": "revenue at 10,000 / 100,000 / 1M blankets sold",
+      "source": "calc",
+      "via": "units × $40 (assumption)"
+    },
+    {
+      "value": "about a third for $50,000",
+      "claim": "deal with an investor on the show",
+      "source": "cnbc",
+      "via": "article text (quote from the investor)"
+    },
+    {
+      "value": "$1M",
+      "claim": "revenue in the first five weeks after the broadcast",
+      "source": "cnbc",
+      "via": "article text (update in season 10)"
+    },
+    {
+      "value": "$15M",
+      "claim": "revenue in less than a year",
+      "source": "cnbc",
+      "via": "article text (update in season 10)"
+    },
+    {
+      "value": "$468M",
+      "claim": "according to the investor, the deal earned her this much in three years (calculation not explained)",
+      "source": "cnbc",
+      "via": "article text (quote, 2023)"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Cuddlecloak",
+      "text": "A giant blanket you can wear.",
+      "kicker": "We're looking for $50,000 for 20% of our company.",
+      "art": ["kutte"],
+      "notes": [
+        "Say hello, say your name",
+        "Best of all, wear the cloak yourself",
+        "We're two brothers with a cosy idea"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Blankets always slip off",
+      "bullets": [
+        "On the sofa: cold arms, cold feet too",
+        "Hold your phone? The blanket slips",
+        "Get up? The blanket is on the floor"
+      ],
+      "art": ["couch"],
+      "notes": [
+        "Everybody knows the battle with the blanket",
+        "Briefly act out the blanket slipping off"
+      ]
+    },
+    {
+      "layout": "art-right",
+      "title": "Our solution",
+      "text": "A giant jumper made of cosy blanket: you put it on, and the blanket stays where it belongs.",
+      "bullets": [
+        "Arms free and still warm",
+        "Nothing slips off any more",
+        "Giant – fits over everything"
+      ],
+      "art": ["kutte"],
+      "notes": ["This isn't a blanket with sleeves – it's a cloak!", "Giant is the selling point"]
+    },
+    {
+      "layout": "steps",
+      "title": "How it works",
+      "steps": [
+        {
+          "art": "kutte",
+          "text": "Pull it on"
+        },
+        {
+          "art": "couch",
+          "text": "Flop onto the sofa"
+        },
+        {
+          "art": "cocoa",
+          "text": "Stay warm – even when you get up"
+        }
+      ],
+      "notes": [
+        "It couldn't be simpler",
+        "Ask the audience: who gets cold on the sofa in the evening?"
+      ]
+    },
+    {
+      "layout": "bullets",
+      "title": "Who's it for?",
+      "bullets": [
+        "Everybody who gets cold on the sofa in the evening",
+        "Students in cold dorms",
+        "Fans in the stadium and campers",
+        "The perfect Christmas present"
+      ],
+      "notes": ["Everybody knows someone who's always cold", "Stress the present argument"]
+    },
+    {
+      "layout": "model",
+      "title": "Our offer",
+      "cards": [
+        {
+          "value": "$50,000",
+          "label": "for 20% of the company"
+        },
+        {
+          "value": "$250,000",
+          "label": "valuation"
+        }
+      ],
+      "text": "With the money: buy stock, sell online, get into the shops.",
+      "notes": ["Small amount, big potential", "We need a partner with retail experience"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Next steps",
+      "items": [
+        {
+          "date": "Today",
+          "text": "Two brothers with a cosy idea"
+        },
+        {
+          "date": "After the show",
+          "text": "Online shop for everybody who sees us on TV"
+        },
+        {
+          "date": "Winter",
+          "text": "Enough stock in time for the Christmas season"
+        }
+      ],
+      "notes": ["What's the money for?", "The cold season is our season"]
+    },
+    {
+      "layout": "chart",
+      "title": "Sample calculation: revenue",
+      "bars": [
+        {
+          "label": "10,000 units",
+          "value": 400000,
+          "text": "$0.4M"
+        },
+        {
+          "label": "100,000 units",
+          "value": 4000000,
+          "text": "$4M"
+        },
+        {
+          "label": "1M units",
+          "value": 40000000,
+          "text": "$40M"
+        }
+      ],
+      "footnote": "Assumption: $40 per cloak. Sample calculation, not a forecast.",
+      "notes": ["Think big!", "Every household has a sofa"]
+    }
+  ],
+  "reveal": {
+    "basis": "The Comfy (USA)",
+    "headline": "$1M revenue in five weeks – and $15M in less than a year.",
+    "timeline": [
+      {
+        "date": "2017",
+        "text": "One investor on the show takes the deal alone: about a third of the company for $50,000."
+      },
+      {
+        "date": "5 weeks later",
+        "text": "$1M revenue."
+      },
+      {
+        "date": "After almost 1 year",
+        "text": "$15M revenue."
+      },
+      {
+        "date": "2023",
+        "text": "The investor says the deal earned her $468M in three years. She doesn't say how she calculates that."
+      }
+    ],
+    "summary": "A $250,000 valuation turned into a brand with $15M revenue in less than a year.",
+    "art": "stack"
+  }
+}

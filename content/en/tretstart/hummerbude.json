@@ -1,0 +1,245 @@
+{
+  "name": "Lobster Shack",
+  "tagline": "East Coast lobster – from a food truck.",
+  "pitchDate": "2012",
+  "origin": "tv",
+  "tier": {
+    "multiplier": 5,
+    "label": "Big success"
+  },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: \"Cousins Maine Lobster\" (revision of 11 December 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Cousins_Maine_Lobster&oldid=1390957876"
+    }
+  },
+  "facts": [
+    {
+      "value": "2011",
+      "claim": "idea: two cousins from Maine want to sell Maine lobster in Los Angeles",
+      "source": "wiki",
+      "via": "Entrepreneur, 26 Mar 2015"
+    },
+    {
+      "value": "2012",
+      "claim": "first food truck opens",
+      "source": "wiki",
+      "via": "Entrepreneur, 26 Mar 2015"
+    },
+    {
+      "value": "2012",
+      "claim": "appearance on a start-up TV show, investment of $55,000",
+      "source": "wiki",
+      "via": "Entrepreneur, 26 Mar 2015"
+    },
+    {
+      "value": "$55,000",
+      "claim": "investment by an investor on the show",
+      "source": "wiki",
+      "via": "Entrepreneur, 26 Mar 2015"
+    },
+    {
+      "value": "4 trucks, 10 franchisees",
+      "claim": "as of 2014: four trucks in Southern California, ten franchisees in the USA",
+      "source": "wiki",
+      "via": "Entrepreneur, 26 Mar 2015"
+    },
+    {
+      "value": "2015",
+      "claim": "first restaurant in West Hollywood",
+      "source": "wiki",
+      "via": "Los Angeles Times, 30 Jun 2015"
+    },
+    {
+      "value": "15 trucks in 11 cities",
+      "claim": "as of June 2015",
+      "source": "wiki",
+      "via": "Los Angeles Times, 30 Jun 2015"
+    },
+    {
+      "value": "26 trucks in 13 states",
+      "claim": "as of 2017",
+      "source": "wiki",
+      "via": "Business Insider, 21 Jun 2017"
+    },
+    {
+      "value": "60 locations",
+      "claim": "as of February 2024, plans for Chicago",
+      "source": "wiki",
+      "via": "FastCasual.com, 25 Feb 2024"
+    },
+    {
+      "value": "April 2021",
+      "claim": "the founders get their own show on a cooking channel",
+      "source": "wiki",
+      "via": "Boston Globe, 13 Apr 2021"
+    },
+    {
+      "value": "$1.35M",
+      "claim": "sample calculation revenue per truck and year",
+      "source": "calc",
+      "via": "assumption: 300 rolls × $15 × 300 days"
+    },
+    {
+      "value": "$6.75M / $27M",
+      "claim": "sample calculation for 5 and 20 trucks",
+      "source": "calc",
+      "via": "5 × or 20 × $1.35M"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Lobster Shack",
+      "text": "East Coast lobster – from a food truck.",
+      "kicker": "We're looking for a partner for the next trucks.",
+      "art": ["laster"],
+      "notes": [
+        "Say hello, say your name",
+        "You're two cousins – tell them right away",
+        "Ask: who has ever eaten lobster?"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Lobster is for fancy restaurants",
+      "bullets": [
+        "Expensive, stiff, with tablecloths",
+        "Far from the sea it's hard to get fresh",
+        "In your lunch break? Unthinkable."
+      ],
+      "art": ["hummer"],
+      "notes": ["The problem: lobster isn't everyday food", "Where did you last see lobster?"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Our solution",
+      "text": "A food truck that brings lobster from our home state of Maine to the streets of Los Angeles.",
+      "bullets": ["Lobster in a roll", "To take away", "Where the people are"],
+      "art": ["laster", "roll"],
+      "notes": [
+        "Fine food, relaxed setting",
+        "Stress your home, Maine: that's where the lobster comes from"
+      ]
+    },
+    {
+      "layout": "steps",
+      "title": "How it works",
+      "steps": [
+        {
+          "art": "hummer",
+          "text": "Lobster from Maine"
+        },
+        {
+          "art": "laster",
+          "text": "Our truck parks where people are hungry"
+        },
+        {
+          "art": "roll",
+          "text": "Lobster roll in your hand"
+        }
+      ],
+      "notes": [
+        "Keep it simple: three steps",
+        "The truck goes to the customers, not the other way round"
+      ]
+    },
+    {
+      "layout": "bullets",
+      "title": "Why us?",
+      "bullets": [
+        "We grew up in Maine with lobster",
+        "We know what lobster tastes like in Maine",
+        "Food trucks are in demand in Los Angeles right now",
+        "Two cousins who understand each other blindly"
+      ],
+      "notes": ["Show your passion", "Family + origin = a story people remember"]
+    },
+    {
+      "layout": "model",
+      "title": "Business model",
+      "cards": [
+        {
+          "value": "truck",
+          "label": "instead of expensive shop rent"
+        },
+        {
+          "value": "lobster",
+          "label": "premium price per roll"
+        }
+      ],
+      "text": "Low fixed costs, a high price per portion – and every new truck is a new location.",
+      "notes": ["One truck = a small restaurant on wheels", "Growth: simply more trucks"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Team & next steps",
+      "items": [
+        {
+          "date": "2011",
+          "text": "The idea: Maine lobster for Los Angeles"
+        },
+        {
+          "date": "2012",
+          "text": "The first truck hits the road"
+        },
+        {
+          "date": "Next",
+          "text": "More trucks, more cities"
+        }
+      ],
+      "notes": ["What's the money for?", "We don't want to stop at one truck"]
+    },
+    {
+      "layout": "chart",
+      "title": "Sample calculation: revenue per year",
+      "bars": [
+        {
+          "label": "1 truck",
+          "value": 1350000,
+          "text": "$1.35M"
+        },
+        {
+          "label": "5 trucks",
+          "value": 6750000,
+          "text": "$6.75M"
+        },
+        {
+          "label": "20 trucks",
+          "value": 27000000,
+          "text": "$27M"
+        }
+      ],
+      "footnote": "Assumption: 300 rolls at $15 on 300 days per truck. Sample calculation, not a forecast.",
+      "notes": ["Think big!", "Every truck pays for itself"]
+    }
+  ],
+  "reveal": {
+    "basis": "Cousins Maine Lobster (USA)",
+    "headline": "One food truck became a chain with 60 locations.",
+    "timeline": [
+      {
+        "date": "2012",
+        "text": "An investor from the start-up show comes on board with $55,000."
+      },
+      {
+        "date": "2014",
+        "text": "Four trucks in Southern California and ten franchisees in the USA."
+      },
+      {
+        "date": "2015",
+        "text": "First restaurant; 15 trucks in 11 cities."
+      },
+      {
+        "date": "2017",
+        "text": "26 trucks in 13 states."
+      },
+      {
+        "date": "Feb 2024",
+        "text": "60 locations, Chicago planned next."
+      }
+    ],
+    "summary": "Through franchising the company grew from one truck to 60 locations – in 2021 the founders even got their own show on a cooking channel.",
+    "art": "flotte"
+  }
+}

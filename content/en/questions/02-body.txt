@@ -1,0 +1,26 @@
+# Built-in questions – format: Question | Answer | Unit | Info | Hint 1 | Hint 2
+@title: Body & Health
+@description: What's going on inside you
+@icon: 🫀
+@order: 2
+
+How many bones does an adult human have? | 206 | bones | More than half of them are in the hands and feet. | A baby has more – some grow together over time. | Between 200 and 210.
+How many bones does a newborn baby have, roughly? | 300 | bones | About 270 to 300 – many fuse in childhood. | An adult has 206. | Clearly more than an adult.
+How many teeth does an adult human have, wisdom teeth included? | 32 | teeth | Not everyone gets all four wisdom teeth. | A child has 20 milk teeth. | Fewer than a dog (42).
+How many litres of blood does an adult have, roughly? | 5 | litres | About 7 to 8 percent of body weight. | Blood donors give about half a litre at a time. | About as much as a big bottle of water times five.
+How many times does a human heart beat per day, roughly? | 100000 | beats | About 70 beats a minute, all day long. | In a lifetime that adds up to more than 2.5 billion beats. | Six digits.
+How many muscles does the human body have, roughly? | 600 | muscles | Depending on the count more than 600 skeletal muscles. | The biggest one is the gluteus maximus in your bottom. | Three digits, more than the number of bones.
+How many hairs are on an average human head? | 100000 | hairs | Blondes tend to have more, redheads fewer. | We lose about 50 to 100 of them every day. | Six digits.
+How many times does a person blink per minute, roughly? | 15 | blinks | Around 15 to 20 times – far fewer when staring at a screen. | Each blink takes about a tenth of a second. | More than 10.
+How many metres long is the human small intestine, roughly? | 6 | metres | In a living body about 3 to 7 m. | Much longer than you are tall – it's folded up tightly. | Single digit.
+What percentage of an adult's body is water, roughly? | 60 | % | Babies are up to 75 percent water. | It drops a little with age. | More than half.
+How many chromosomes does a normal human body cell have? | 46 | chromosomes | 23 pairs – one set from each parent. | A chimpanzee has 48. | Between 40 and 50.
+How many square metres of skin does an adult have, roughly? | 2 | m² | About 1.5 to 2 m² – the largest organ of the body. | Roughly the size of a single bed. | Single digit.
+How many grams does an adult human brain weigh, roughly? | 1400 | g | About 2 percent of body weight – but uses about 20 percent of the energy. | A little heavier than a pineapple. | Between 1 and 2 kg.
+How many millimetres long is the stirrup (stapes), the smallest bone in the body? | 3 | mm | It sits in the middle ear. | It's smaller than a grain of rice. | Single digit.
+How many milk teeth does a child have? | 20 | teeth | They are replaced from about age 6. | An adult has 32 teeth. | Fewer than 32, more than 15.
+How many kilometres of blood vessels does an adult have, roughly? | 100000 | km | An often-quoted estimate – mostly tiny capillaries. | Laid end to end they'd go around the Earth more than twice. | Six digits.
+How many breaths does an adult take per minute at rest, roughly? | 15 | breaths | Normally 12 to 20. | Every breath moves about half a litre of air. | More than 10, fewer than 20.
+How many days does a red blood cell live, roughly? | 120 | days | Then it's broken down in the spleen and liver. | Your body makes millions of new ones every second. | About four months.
+What is the normal human body temperature in degrees Celsius? | 37 | °C | It varies a little through the day. | Fever starts at about 38 °C. | Between 35 and 40.
+How many centimetres does head hair grow per month, roughly? | 1 | cm | About 1 to 1.5 cm a month. | About 15 cm a year. | Single digit.

@@ -1,0 +1,279 @@
+{
+  "name": "Spacegoggles",
+  "tagline": "Put them on – and you're standing in the middle of the game.",
+  "pitchDate": "2012-08",
+  "origin": "crowd",
+  "tier": {
+    "multiplier": 10,
+    "label": "Jackpot"
+  },
+  "sources": {
+    "rift": {
+      "title": "Wikipedia: \"Oculus Rift\" (revision of 10 December 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Oculus_Rift&oldid=1390686833"
+    },
+    "labs": {
+      "title": "Wikipedia: \"Reality Labs\" (revision of 11 December 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Reality_Labs&oldid=1390921475"
+    }
+  },
+  "facts": [
+    {
+      "value": "2009",
+      "claim": "the founder has been building his own VR headsets since 2009",
+      "source": "rift",
+      "via": "Wired, 20 May 2014"
+    },
+    {
+      "value": "2011",
+      "claim": "first prototype in his parents' garage",
+      "source": "rift",
+      "via": "Wired, 20 May 2014"
+    },
+    {
+      "value": "2012",
+      "claim": "company founded, two months before the campaign",
+      "source": "labs",
+      "via": "article text"
+    },
+    {
+      "value": "June 2012",
+      "claim": "prototype shown at the E3 games fair; a well-known game studio announces a compatible game",
+      "source": "rift",
+      "via": "IGN, 6 Jun 2012"
+    },
+    {
+      "value": "90° × 110°",
+      "claim": "field of view of the prototype (horizontal × vertical)",
+      "source": "rift",
+      "via": "Eurogamer, 7 Jun 2012; G4TV, 14 Jun 2012"
+    },
+    {
+      "value": "1 Aug 2012",
+      "claim": "crowdfunding campaign launches",
+      "source": "rift",
+      "via": "TechCrunch, 26 Mar 2014"
+    },
+    {
+      "value": "$250,000",
+      "claim": "campaign goal",
+      "source": "labs",
+      "via": "article text"
+    },
+    {
+      "value": "$300",
+      "claim": "developer kit as a reward from $300",
+      "source": "labs",
+      "via": "Oculus VR, 28 Nov 2012"
+    },
+    {
+      "value": "December 2012",
+      "claim": "planned shipping of the developer kits",
+      "source": "labs",
+      "via": "Oculus VR, 28 Nov 2012"
+    },
+    {
+      "value": "$2,437,429",
+      "claim": "result of the campaign",
+      "source": "labs",
+      "via": "article text"
+    },
+    {
+      "value": "almost ten times",
+      "claim": "campaign result relative to the goal",
+      "source": "calc",
+      "via": "$2,437,429 / $250,000 ≈ 9.7"
+    },
+    {
+      "value": "March 2013",
+      "claim": "developer kits are shipped",
+      "source": "labs",
+      "via": "article text"
+    },
+    {
+      "value": "$75M",
+      "claim": "funding round December 2013",
+      "source": "labs",
+      "via": "VentureBeat, 12 Dec 2013"
+    },
+    {
+      "value": "$91M",
+      "claim": "raised in total, $2.4M of it through crowdfunding",
+      "source": "labs",
+      "via": "article text"
+    },
+    {
+      "value": "$2B",
+      "claim": "purchase price, announced on 25 Mar 2014 ($400M cash, shares worth $1.6B)",
+      "source": "labs",
+      "via": "Facebook Newsroom, 25 Mar 2014; Kotaku, 25 Mar 2014"
+    },
+    {
+      "value": "$599",
+      "claim": "launch price of the consumer version, March 2016",
+      "source": "labs",
+      "via": "article text"
+    },
+    {
+      "value": "$300,000 / $1.5M / $3M",
+      "claim": "sample calculation 1,000 / 5,000 / 10,000 kits",
+      "source": "calc",
+      "via": "$300 × number of kits"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Spacegoggles",
+      "text": "Put them on – and you're standing in the middle of the game.",
+      "kicker": "Back us and get the developer kit.",
+      "art": ["brille"],
+      "notes": [
+        "Say hello, say your name",
+        "One sentence: a headset that takes you into the game",
+        "Ask: who has ever wanted to jump into a game?"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Games stay behind glass",
+      "bullets": [
+        "The screen is a window, not a world",
+        "VR headsets so far: expensive and disappointing",
+        "Out of reach for normal gamers"
+      ],
+      "art": ["common/tv"],
+      "notes": [
+        "The problem: we only look at games",
+        "Everybody knows old VR attempts – and nobody owns one"
+      ]
+    },
+    {
+      "layout": "art-right",
+      "title": "Our solution",
+      "text": "A light headset with a wide field of view that instantly turns every head movement into the game.",
+      "bullets": ["Field of view 90° × 110°", "Real 3D for each eye", "Cheap enough for gamers"],
+      "art": ["brille", "kopf"],
+      "notes": ["The field of view is the crux", "You don't look at the world, you stand in it"]
+    },
+    {
+      "layout": "steps",
+      "title": "How it works",
+      "steps": [
+        {
+          "art": "brille",
+          "text": "Put on the headset"
+        },
+        {
+          "art": "kopf",
+          "text": "Turn your head"
+        },
+        {
+          "art": "welt",
+          "text": "The game world turns with you"
+        }
+      ],
+      "notes": ["Explain it really simply", "No controller needed to look around"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Why us?",
+      "bullets": [
+        "Our founder has been building VR headsets since 2009",
+        "First prototype in 2011 – in a garage",
+        "Shown at the biggest games fair in June 2012",
+        "A well-known game studio is making its new game compatible"
+      ],
+      "notes": ["Tell the games fair story", "Professionals from the games industry are thrilled"]
+    },
+    {
+      "layout": "model",
+      "title": "The plan",
+      "cards": [
+        {
+          "value": "$300",
+          "label": "developer kit"
+        },
+        {
+          "value": "$250,000",
+          "label": "campaign goal"
+        }
+      ],
+      "text": "First the developers get the headset, then they build games – then the headset comes to all gamers.",
+      "notes": [
+        "First developers, then everyone",
+        "No games, no headset – that's why we start with the makers"
+      ]
+    },
+    {
+      "layout": "timeline",
+      "title": "Team & next steps",
+      "items": [
+        {
+          "date": "2011",
+          "text": "First prototype"
+        },
+        {
+          "date": "June 2012",
+          "text": "Demonstration at the games fair"
+        },
+        {
+          "date": "December 2012",
+          "text": "Planned: shipping the developer kits"
+        }
+      ],
+      "notes": ["What's the money for?", "Build and ship kits"]
+    },
+    {
+      "layout": "chart",
+      "title": "Sample calculation: developer kits",
+      "bars": [
+        {
+          "label": "1,000 kits",
+          "value": 300000,
+          "text": "$300,000"
+        },
+        {
+          "label": "5,000 kits",
+          "value": 1500000,
+          "text": "$1.5M"
+        },
+        {
+          "label": "10,000 kits",
+          "value": 3000000,
+          "text": "$3M"
+        }
+      ],
+      "footnote": "Assumption: $300 per kit. Sample calculation, not a forecast.",
+      "notes": ["And these are only the developers!", "Then come the gamers"]
+    }
+  ],
+  "reveal": {
+    "basis": "Oculus VR (USA)",
+    "headline": "Sold for $2B less than two years after the campaign.",
+    "timeline": [
+      {
+        "date": "2012",
+        "text": "The campaign brings in $2,437,429 – almost ten times the goal."
+      },
+      {
+        "date": "March 2013",
+        "text": "The first developer kits are delivered."
+      },
+      {
+        "date": "Dec 2013",
+        "text": "Funding round of $75M."
+      },
+      {
+        "date": "25 Mar 2014",
+        "text": "A big social media group announces the purchase for $2B."
+      },
+      {
+        "date": "March 2016",
+        "text": "The consumer version goes on sale for $599."
+      }
+    ],
+    "summary": "Started with $91M of capital in total, sold for $2B – the buyer built a whole VR division out of it.",
+    "art": "common/money"
+  }
+}

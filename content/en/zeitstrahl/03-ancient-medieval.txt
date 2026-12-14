@@ -1,0 +1,19 @@
+# Timeline: Event | Year (BC as "44 BC") | Info (optional)
+@title: Ancient & Medieval
+@description: Pharaohs, emperors and knights
+@icon: 🏛️
+@order: 3
+The Great Pyramid of Giza is completed (roughly) | 2560 BC | It was the tallest building on Earth for almost 4000 years.
+The first ancient Olympic Games | 776 BC | The only event was a short foot race.
+Rome is founded (according to legend) | 753 BC | By the twins Romulus and Remus.
+Alexander the Great dies in Babylon | 323 BC | He was only 32.
+Hannibal crosses the Alps with elephants | 218 BC | Most of the elephants died on the way.
+Julius Caesar is assassinated | 44 BC | On the Ides of March.
+Mount Vesuvius buries Pompeii | 79 | Pliny the Younger described the eruption.
+Emperor Hadrian has his wall built in Britain | 122 | It ran for 117 km across the north of England.
+The fall of the Western Roman Empire | 476 | The last emperor, Romulus Augustulus, was deposed.
+Charlemagne is crowned Emperor in Rome | 800 | On Christmas Day.
+The Battle of Hastings | 1066 | William the Conqueror became King of England.
+King John seals the Magna Carta | 1215 | It limited the power of the English king.
+The Black Death reaches Europe | 1347 | It killed about a third of Europe's population.
+The fall of Constantinople | 1453 | The end of the Byzantine Empire.

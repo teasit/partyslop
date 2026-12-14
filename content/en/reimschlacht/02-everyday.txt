@@ -1,0 +1,22 @@
+# Rhyme Battle: one battle per line
+# Topic | Question [example, example] :: line ending in ___ | Question [examples] :: line ___
+@title: Everyday Life
+@description: Battles about the small daily disasters
+@icon: 🏠
+@order: 2
+Battle of the flatmates | Something in a shared fridge [yoghurt, milk, leftovers] :: You stole my food, you ate my ___ | Something that's never cleaned [bathtub, oven, sink] :: You're as filthy as the bottom of the ___
+Battle of the neighbours | Something in the garden [hedge, gnome, shed] :: My lawn is perfect, I trim my ___ | Something noisy [drill, dog, party] :: All night long I hear your ___
+Battle at the family dinner | Something on the table [gravy, sprouts, roast] :: Grandma loves me, I get the most ___ | A relative [uncle, cousin, aunt] :: You talk as much rubbish as your ___
+Battle in the office | Something in the office [printer, stapler, coffee] :: I run this place, I'm the king of the ___ | Something boring [meeting, report, email] :: You're as dull as a two-hour ___
+Battle in the group chat | Something sent in a group chat [meme, voice note, selfie] :: I'm the star of this chat with my ___ | A reaction [thumbs up, laughing, heart] :: All you ever get is one lonely ___
+Battle on public transport | Something on the bus [ticket, seat, driver] :: I ride in style, I've got the best ___ | Something annoying on the train [delay, crowd, smell] :: You're as welcome as a two-hour ___
+Battle in the kitchen | Something in the kitchen [spoon, kettle, toaster] :: I'm hot in here, I'm boiling the ___ | Something burnt [toast, rice, pizza] :: Your skills are as black as the burnt ___
+Battle at the school reunion | Something from school [homework, teacher, lunch] :: I was top of the class, I aced the ___ | Something embarrassing [braces, haircut, diary] :: Everyone remembers your awful ___
+Battle on a first date | Something on a date [candle, menu, wine] :: I'm smooth as silk, I order the ___ | Something that goes wrong [spill, bill, sneeze] :: And then you ruin it with a ___
+Battle at the laundrette | Something in the wash [sock, shirt, towel] :: I come out clean, you lost your ___ | A colour [pink, grey, beige] :: Your style is as bland as the colour ___
+Battle in the traffic jam | Something in a car [radio, horn, map] :: I'm cruising cool, I turn up the ___ | Something on the road [cone, pothole, roadworks] :: You'll be stuck forever behind the ___
+Battle at the vet | A pet [hamster, parrot, cat] :: I'm the top dog, you're a sick little ___ | Something at the vet [cone, pill, scale] :: You should be wearing the plastic ___
+Battle at the barbecue | Something on the grill [sausage, burger, corn] :: I'm sizzling hot like the juiciest ___ | Something that ruins a barbecue [rain, wasp, smoke] :: Nobody wants you, you're like the ___
+Battle in the waiting room | Something in a waiting room [magazine, plant, chair] :: I'm the VIP, I sit in the best ___ | Something you wait for [doctor, number, name] :: You'll wait forever to hear your ___
+Battle at the garden centre | A plant [cactus, rose, fern] :: I'm blooming fine like a beautiful ___ | Something in the garden [worm, slug, weed] :: You're as wanted as a big slimy ___
+Battle at the car boot sale | Something at a car boot sale [record, vase, lamp] :: I'm a rare find, a vintage ___ | Something nobody buys [puzzle, mug, VHS] :: You're as worthless as a broken old ___

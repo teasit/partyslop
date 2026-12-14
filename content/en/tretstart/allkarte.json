@@ -1,0 +1,272 @@
+{
+  "name": "Allcard",
+  "tagline": "One card instead of a fat wallet.",
+  "pitchDate": "2013-11",
+  "origin": "crowd",
+  "tier": {
+    "multiplier": 0,
+    "label": "Bust"
+  },
+  "sources": {
+    "tc1": {
+      "title": "TechCrunch: \"Coin, The Electronic Credit Card, Reaches Its Pre-Order Goal In 40 Minutes\", 14 Nov 2013",
+      "url": "https://techcrunch.com/?p=915226"
+    },
+    "tc2": {
+      "title": "TechCrunch: \"Coin, Kicking Credit Cards To The Curb, Answers A Few Questions\", 20 Nov 2013",
+      "url": "https://techcrunch.com/?p=917614"
+    },
+    "fortune": {
+      "title": "Fortune: \"Coin, the universal credit card, finally ships\", 17 Apr 2015",
+      "url": "https://fortune.com/2015/04/17/coin-credit-card"
+    },
+    "ac": {
+      "title": "Android Central: \"Fitbit acquires Coin's payment platform; no more Coin smart cards coming\", 18 May 2016",
+      "url": "https://www.androidcentral.com/fitbit-acquires-coins-payment-platform-no-more-coin-smart-cards"
+    }
+  },
+  "facts": [
+    {
+      "value": "up to 8",
+      "claim": "cards in one device",
+      "source": "tc1",
+      "via": "article text"
+    },
+    {
+      "value": "$50,000",
+      "claim": "pre-order campaign goal",
+      "source": "tc1",
+      "via": "article text"
+    },
+    {
+      "value": "button + Bluetooth",
+      "claim": "pick a card with a button, connect to the phone via Bluetooth, read cards in with a card reader",
+      "source": "tc1",
+      "via": "article text"
+    },
+    {
+      "value": "summer 2014",
+      "claim": "planned shipping",
+      "source": "tc1",
+      "via": "article text"
+    },
+    {
+      "value": "alert",
+      "claim": "phone warns you if you leave the card behind; encrypted storage",
+      "source": "tc2",
+      "via": "article text"
+    },
+    {
+      "value": "40 minutes",
+      "claim": "until the pre-order goal was reached",
+      "source": "tc1",
+      "via": "article text"
+    },
+    {
+      "value": "350,000",
+      "claim": "pre-orders in the first two months",
+      "source": "fortune",
+      "via": "article text"
+    },
+    {
+      "value": "$55–100",
+      "claim": "pre-order price",
+      "source": "fortune",
+      "via": "article text"
+    },
+    {
+      "value": "$19.25–35M",
+      "claim": "pre-order revenue at 350,000 cards",
+      "source": "calc",
+      "via": "350,000 × $55–100"
+    },
+    {
+      "value": "April 2015",
+      "claim": "shipping starts after delays due to hardware problems",
+      "source": "fortune",
+      "via": "article text"
+    },
+    {
+      "value": "no chip",
+      "claim": "card only uses the magnetic stripe",
+      "source": "fortune",
+      "via": "article text"
+    },
+    {
+      "value": "$15.5M",
+      "claim": "venture capital up to April 2015",
+      "source": "fortune",
+      "via": "article text"
+    },
+    {
+      "value": "12 May 2016",
+      "claim": "fitness tracker maker takes over staff and payment technology, price not disclosed",
+      "source": "ac",
+      "via": "article text"
+    },
+    {
+      "value": "sales stop",
+      "claim": "no more own cards; old cards keep working",
+      "source": "ac",
+      "via": "article text"
+    },
+    {
+      "value": "$5.5–10M",
+      "claim": "pre-order revenue at 100,000 cards",
+      "source": "calc",
+      "via": "100,000 × $55–100"
+    },
+    {
+      "value": "$550,000–1M",
+      "claim": "pre-order revenue at 10,000 cards",
+      "source": "calc",
+      "via": "10,000 × $55–100"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Allcard",
+      "text": "One card instead of a fat wallet.",
+      "kicker": "Pre-order now – and slim down your wallet.",
+      "art": ["card"],
+      "notes": [
+        "Say hello, say your name",
+        "Ask the audience: how many cards are you carrying right now?"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "The wallet is bursting",
+      "bullets": [
+        "Credit card, debit card, vouchers, loyalty cards",
+        "Everything has to come along",
+        "And at the till you search forever"
+      ],
+      "art": ["wallet"],
+      "notes": ["Hold up a fat wallet if you can", "Keep it short"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Our solution",
+      "text": "An electronic card as thin as a normal one – it can stand in for up to 8 cards.",
+      "bullets": [
+        "Pick the card with a button",
+        "Swipe it through the reader as usual",
+        "Connected to your phone"
+      ],
+      "art": ["card", "common/money"],
+      "notes": ["Stress: the till can't tell the difference", "Works wherever you swipe cards"]
+    },
+    {
+      "layout": "steps",
+      "title": "How it works",
+      "steps": [
+        {
+          "art": "reader",
+          "text": "Read your cards in with the reader on your phone"
+        },
+        {
+          "art": "card",
+          "text": "Pick the right card with a button"
+        },
+        {
+          "art": "phone",
+          "text": "Pay – your phone keeps watch"
+        }
+      ],
+      "notes": ["Three steps, explain them slowly", "The reader comes in the box"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Safe as a vault",
+      "bullets": [
+        "Data stored encrypted",
+        "Phone warns you if the card gets left behind",
+        "Single cards can be blocked"
+      ],
+      "art": ["phone"],
+      "notes": ["The first question is always: is it safe?", "Answer calmly and with conviction"]
+    },
+    {
+      "layout": "model",
+      "title": "The launch",
+      "cards": [
+        {
+          "value": "$50,000",
+          "label": "pre-order goal"
+        },
+        {
+          "value": "40 minutes",
+          "label": "until the goal was reached"
+        }
+      ],
+      "text": "Pre-orders continue – with no upper limit.",
+      "notes": ["That's the strongest number: 40 minutes!", "People really want this"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Next steps",
+      "items": [
+        {
+          "date": "Nov 2013",
+          "text": "Pre-orders open"
+        },
+        {
+          "date": "Summer 2014",
+          "text": "Shipping to all pre-order customers"
+        },
+        {
+          "date": "After that",
+          "text": "Into the shops, more countries, more kinds of cards"
+        }
+      ],
+      "notes": [
+        "What's the money for? Production!",
+        "Hardware is expensive, but the demand is there"
+      ]
+    },
+    {
+      "layout": "chart",
+      "title": "Sample calculation: pre-orders",
+      "bars": [
+        {
+          "label": "10,000 cards",
+          "value": 550000,
+          "text": "$0.55M"
+        },
+        {
+          "label": "100,000 cards",
+          "value": 5500000,
+          "text": "$5.5M"
+        }
+      ],
+      "footnote": "Assumption: $55 per card. Sample calculation, not a forecast.",
+      "notes": ["Think big!", "Every card is paid for before it's built"]
+    }
+  ],
+  "reveal": {
+    "basis": "Coin (USA)",
+    "headline": "Huge demand – but the card came late and had no chip.",
+    "timeline": [
+      {
+        "date": "Nov/Dec 2013",
+        "text": "350,000 pre-orders in two months."
+      },
+      {
+        "date": "Summer 2014",
+        "text": "Shipping is delayed by hardware problems."
+      },
+      {
+        "date": "April 2015",
+        "text": "Finally shipping – magnetic stripe only, no chip. $15.5M venture capital raised."
+      },
+      {
+        "date": "May 2016",
+        "text": "A fitness tracker maker takes over staff and technology, price not disclosed. No more new cards."
+      }
+    ],
+    "summary": "The company only sold its payment technology in the end – the card itself was discontinued.",
+    "art": "stopped"
+  }
+}

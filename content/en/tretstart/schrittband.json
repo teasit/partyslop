@@ -1,0 +1,264 @@
+{
+  "name": "Stepband",
+  "tagline": "The wristband that knows you better than you do.",
+  "pitchDate": "2011",
+  "origin": "vc",
+  "tier": {
+    "multiplier": 0,
+    "label": "Bust"
+  },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: \"Jawbone (company)\" (revision of 13 December 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Jawbone_(company)&oldid=1391269523"
+    },
+    "fortune": {
+      "title": "Fortune: \"Jawbone: The trials of a 16-year-old can't-miss startup\" (22 January 2015)",
+      "url": "https://fortune.com/2015/01/22/jawbone/"
+    },
+    "tc": {
+      "title": "TechCrunch: \"Jawbone is being liquidated as its CEO launches a related health startup\" (6 July 2017)",
+      "url": "https://techcrunch.com/2017/07/06/jawbone-is-being-liquidated-as-its-ceo-launches-a-related-health-startup/"
+    }
+  },
+  "facts": [
+    {
+      "value": "1999",
+      "claim": "year founded",
+      "source": "wiki",
+      "via": "MIT Technology Review, 16 May 2014"
+    },
+    {
+      "value": "2002",
+      "claim": "research on noise cancelling funded by the navy and military research",
+      "source": "wiki",
+      "via": "Fortune, 22 Jan 2015"
+    },
+    {
+      "value": "2004",
+      "claim": "first headset with noise cancelling from military technology",
+      "source": "wiki",
+      "via": "Wired, 9 Sep 2004"
+    },
+    {
+      "value": "2006",
+      "claim": "Bluetooth headset goes on sale",
+      "source": "wiki",
+      "via": "VentureBeat, 18 Jan 2010"
+    },
+    {
+      "value": "new product category",
+      "claim": "the company's wireless speaker created a whole new product category",
+      "source": "fortune",
+      "via": "article text"
+    },
+    {
+      "value": "2011",
+      "claim": "the fitness wristband goes on sale, praised by critics",
+      "source": "fortune",
+      "via": "article text"
+    },
+    {
+      "value": "2012",
+      "claim": "practically out of the fitness wristband market to rework the products",
+      "source": "fortune",
+      "via": "article text"
+    },
+    {
+      "value": "$250M",
+      "claim": "investment, agreed at the start of 2014",
+      "source": "fortune",
+      "via": "article text"
+    },
+    {
+      "value": "over $3B",
+      "claim": "valuation at the 2014 funding",
+      "source": "fortune",
+      "via": "article text"
+    },
+    {
+      "value": "450",
+      "claim": "employees, early 2015 – still without a profit",
+      "source": "fortune",
+      "via": "article text"
+    },
+    {
+      "value": "$300M",
+      "claim": "further funding from funds of a big asset manager, a year before a statement by the CEO in June 2016 (i.e. 2015)",
+      "source": "tc",
+      "via": "article text; year derived from \"a year after\""
+    },
+    {
+      "value": "remaining stock sold",
+      "claim": "production of the fitness wristbands stopped, remaining stock sold off",
+      "source": "wiki",
+      "via": "Forbes, 5 Feb 2019"
+    },
+    {
+      "value": "July 2017",
+      "claim": "the company is liquidated",
+      "source": "tc",
+      "via": "article text"
+    },
+    {
+      "value": "about $951M",
+      "claim": "total capital raised",
+      "source": "tc",
+      "via": "article text"
+    },
+    {
+      "value": "$10M / $100M / $1B",
+      "claim": "revenue at 100,000 / 1M / 10M wristbands sold",
+      "source": "calc",
+      "via": "assumption: $100 per wristband × units"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Stepband",
+      "text": "The wristband that knows you better than you do.",
+      "kicker": "We're looking for venture capital for the next generation.",
+      "art": ["band"],
+      "notes": [
+        "Say hello, show the wristband on your wrist",
+        "One sentence: what does Stepband measure?"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "We don't know how we live",
+      "bullets": [
+        "How much did I move today?",
+        "How well did I sleep?",
+        "Good resolutions don't last a week"
+      ],
+      "art": ["couch"],
+      "notes": ["Ask the audience: how many steps was it today?", "Nobody knows"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Our solution",
+      "text": "A simple wristband that counts along day and night. The app shows you what it means.",
+      "bullets": ["Steps and movement", "Sleep", "Tips for every day"],
+      "art": ["band", "phone"],
+      "notes": ["Wristband + app = one system", "You forget you're wearing it"]
+    },
+    {
+      "layout": "steps",
+      "title": "How it works",
+      "steps": [
+        {
+          "art": "band",
+          "text": "Put on the wristband – at night too"
+        },
+        {
+          "art": "phone",
+          "text": "Transfer the data to the app"
+        },
+        {
+          "art": "common/chart",
+          "text": "See your progress and keep it up"
+        }
+      ],
+      "notes": ["Three steps, explain them slowly", "The app turns numbers into habits"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Who we are",
+      "bullets": [
+        "In business since 1999",
+        "Noise cancelling from military research",
+        "Headsets since 2006",
+        "Our wireless speaker created a new product category"
+      ],
+      "art": ["speaker"],
+      "notes": ["We can do hardware – we've proved it", "Design is our strength"]
+    },
+    {
+      "layout": "model",
+      "title": "Business model",
+      "cards": [
+        {
+          "value": "wristband",
+          "label": "buy once"
+        },
+        {
+          "value": "app",
+          "label": "motivates every day"
+        }
+      ],
+      "text": "Whoever wears their wristband every day stays with us – and buys the next model.",
+      "notes": [
+        "Customer loyalty through the app",
+        "Data about movement and sleep is worth its weight in gold"
+      ]
+    },
+    {
+      "layout": "timeline",
+      "title": "So far & next steps",
+      "items": [
+        {
+          "date": "2006",
+          "text": "Bluetooth headset"
+        },
+        {
+          "date": "2011",
+          "text": "Fitness wristband launches, critics are thrilled"
+        },
+        {
+          "date": "Next",
+          "text": "More countries, more retailers, new models"
+        }
+      ],
+      "notes": ["What's the money for?", "The fitness wristband market is just getting started"]
+    },
+    {
+      "layout": "chart",
+      "title": "Sample calculation: revenue",
+      "bars": [
+        {
+          "label": "100,000 wristbands",
+          "value": 10000000,
+          "text": "$10M"
+        },
+        {
+          "label": "1M wristbands",
+          "value": 100000000,
+          "text": "$100M"
+        },
+        {
+          "label": "10M wristbands",
+          "value": 1000000000,
+          "text": "$1B"
+        }
+      ],
+      "footnote": "Assumption: $100 per wristband. Sample calculation, not a forecast.",
+      "notes": ["Think big!", "Soon everybody will wear a wristband like this"]
+    }
+  ],
+  "reveal": {
+    "basis": "Jawbone (USA)",
+    "headline": "Worth over $3B in 2014 – liquidated in 2017.",
+    "timeline": [
+      {
+        "date": "2012",
+        "text": "The company is practically out of the fitness wristband market and reworks its products."
+      },
+      {
+        "date": "2014",
+        "text": "New funding of $250M, valuation over $3B."
+      },
+      {
+        "date": "2015",
+        "text": "450 employees, still no profit. Another $300M comes from funds of a big asset manager."
+      },
+      {
+        "date": "July 2017",
+        "text": "Production of the wristbands has stopped, the remaining stock is sold: the company is liquidated."
+      }
+    ],
+    "summary": "About $951M raised – in the end the company was liquidated.",
+    "art": "sale"
+  }
+}

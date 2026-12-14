@@ -1,0 +1,16 @@
+# Word Salad: one question per line – answered with the word snippets of the other players
+@title: Everyday Life
+@description: Little questions of daily life
+@icon: 🏠
+@order: 4
+Why are you late again?
+What are we having for dinner tonight?
+Why is the cat wet?
+What did the doctor say?
+Who ate my yoghurt?
+What happened to my car?
+Why are you still awake?
+What's your excuse this time?
+How was school today?
+What should I get Grandma for her birthday?
+What's the Wi-Fi password?

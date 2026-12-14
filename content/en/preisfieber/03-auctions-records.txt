@@ -1,0 +1,30 @@
+# Price Fever: Product/question | Price | Unit | Info
+@title: Auctions & Records
+@description: What collectors paid at the hammer
+@icon: 🔨
+@order: 3
+"Salvator Mundi", attributed to Leonardo da Vinci (2017) | 450300000 | $ | The most expensive painting ever sold.
+Picasso's "Les Femmes d'Alger" (2015) | 179400000 | $ | At Christie's in New York.
+Banksy's half-shredded "Love is in the Bin" (2021) | 18600000 | £ | In 2018 it shredded itself right after being sold for £1 million.
+A banana duct-taped to a wall – "Comedian" by Maurizio Cattelan (2024) | 6200000 | $ | The buyer ate the banana.
+Beeple's NFT "Everydays: The First 5000 Days" (2021) | 69300000 | $ | A collage of 5000 digital pictures.
+Jack Dorsey's first tweet as an NFT (2021) | 2900000 | $ | "just setting up my twttr"
+A Pokémon "Pikachu Illustrator" card (2022) | 5275000 | $ | Only a few dozen were ever given out.
+A 1952 Topps Mickey Mantle baseball card (2022) | 12600000 | $ | The most expensive sports card at the time.
+A sealed copy of "Super Mario 64" (2021) | 1560000 | $ | The game came out in 1996.
+Babe Ruth's "called shot" jersey from 1932 (2024) | 24120000 | $ | The most expensive sports item ever sold.
+Michael Jordan's 1998 NBA Finals jersey (2022) | 10100000 | $ | From his "Last Dance" season.
+The ruby slippers from "The Wizard of Oz" (2024) | 32500000 | $ | This pair was stolen in 2005 and found again in 2018.
+A 1955 Mercedes-Benz 300 SLR Uhlenhaut Coupé (2022) | 135000000 | € | The most expensive car ever sold.
+"Apex", a stegosaurus skeleton (2024) | 44600000 | $ | The most expensive fossil ever sold.
+Princess Diana's red "black sheep" sweater (2023) | 1143000 | $ | She wore it to a polo match in 1981.
+Einstein's "God letter" (2018) | 2900000 | $ | A letter about religion from 1954.
+A bottle of The Macallan 1926 whisky (2023) | 2187500 | £ | The most expensive bottle of wine or spirit ever sold.
+A Patek Philippe Grandmaster Chime watch for charity (2019) | 31000000 | CHF | The most expensive wristwatch ever sold.
+"Amazing Fantasy" #15, Spider-Man's first appearance (2021) | 3600000 | $ | The comic cost 12 cents in 1962.
+A copy of "Action Comics" #1, Superman's debut (2024) | 6000000 | $ | It cost 10 cents in 1938.
+The prize for winning the men's or women's singles at Wimbledon (2025) | 3000000 | £ | In 1968 the men's champion got £2000.
+The prize money for the 2022 FIFA World Cup winners | 42000000 | $ | Argentina beat France on penalties.
+A Nobel Prize in 2024 | 11000000 | SEK | About $1 million – shared if there are several winners.
+Ken Jennings' winnings in his 74-game run on "Jeopardy!" (2004) | 2520700 | $ | The longest winning streak in the show's history.
+The Alaska Purchase from Russia (1867) | 7200000 | $ | About 2 cents an acre.

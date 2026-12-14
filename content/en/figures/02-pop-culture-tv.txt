@@ -1,0 +1,102 @@
+# Who Am I? – figures (format: see mounts/figures/beispiel.txt; English keys: alias, image, crop)
+@title: Pop Culture & TV
+@description: Television, fashion, the internet and royals
+@icon: 📺
+@order: 2
+
+= Oprah Winfrey
+alias: Oprah
+- I grew up in poverty in rural Mississippi.
+- I was nominated for an Oscar for "The Color Purple".
+- My book club could turn any novel into a bestseller.
+- "You get a car! You get a car!"
+- My talk show ran for 25 years.
+
+= Heidi Klum
+alias: Klum
+- I come from Bergisch Gladbach in Germany.
+- In the USA I hosted the designer show "Project Runway".
+- Every Halloween I dress up in a spectacular costume.
+- I was an "Angel" for Victoria's Secret.
+- I'm the face of a famous model casting show in Germany.
+
+= Simon Cowell
+alias: Cowell
+- I started out in the post room of a record company.
+- I'm famous for wearing my trousers very high.
+- I created "The X Factor" and "Got Talent".
+- I made One Direction famous.
+- I was the harshest judge on "American Idol".
+
+= Kim Kardashian
+alias: Kardashian
+- My father was one of O. J. Simpson's lawyers.
+- My family's reality show ran for 20 seasons.
+- I was married to Kanye West.
+- I founded a shapewear brand called Skims.
+- With my sisters Kourtney and Khloé I'm a reality TV phenomenon.
+
+= Karl Lagerfeld
+alias: Lagerfeld
+- I was born in Hamburg.
+- My cat Choupette had her own fan club.
+- I thought sweatpants were a sign of defeat.
+- White ponytail, sunglasses and a high collar – that was my look.
+- I was head designer at Chanel for decades.
+
+= Princess Diana
+wiki: en:Diana, Princess of Wales
+alias: Diana, Lady Di, Lady Diana, Diana Spencer, Princess Di
+nachname: no
+- Before I became famous I worked as a nursery assistant.
+- Hundreds of millions of people watched my wedding on TV in 1981.
+- I campaigned against landmines.
+- I died in a car crash in Paris in 1997.
+- They called me the "Queen of People's Hearts".
+
+= Elon Musk
+alias: Musk
+- I was born in Pretoria, South Africa.
+- I co-founded an online payment service that became PayPal.
+- My rockets land upright again.
+- I bought Twitter and renamed it X.
+- I run Tesla and SpaceX.
+
+= Gordon Ramsay
+alias: Ramsay
+- I played football for Rangers as a teenager until an injury.
+- My restaurants have won many Michelin stars.
+- I am famous for shouting at chefs in my kitchen.
+- "It's RAW!" – is one of my most famous lines.
+- I'm the star of "Hell's Kitchen" and "Kitchen Nightmares".
+
+= Barbie
+image: none
+- I was presented at a toy fair in New York in 1959.
+- My full name is Barbara Millicent Roberts.
+- My boyfriend is called Ken.
+- In 2023 Margot Robbie played me at the cinema.
+- I am the most famous doll in the world.
+
+= Mark Zuckerberg
+alias: Zuckerberg
+- I dropped out of Harvard.
+- The film "The Social Network" tells my story.
+- For years I almost always wore a grey T-shirt and a hoodie.
+- My company is called Meta today.
+- I founded Facebook.
+
+= David Attenborough
+alias: Attenborough, Sir David Attenborough
+- My brother Richard was a famous film director.
+- As a BBC boss I helped bring colour television to Britain.
+- Many species are named after me – even a research ship nearly was "Boaty McBoatface".
+- I have been making nature documentaries for more than 70 years.
+- I narrated "Planet Earth" and "Blue Planet".
+
+= Bob Ross
+- I spent 20 years in the US Air Force.
+- My trademark is a huge mop of curly hair.
+- On my TV show I painted a whole picture in half an hour.
+- I talked about "happy little trees".
+- I was the painter of "The Joy of Painting".

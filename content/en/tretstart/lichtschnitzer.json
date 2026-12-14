@@ -1,0 +1,205 @@
+{
+  "name": "Lightcarver",
+  "tagline": "The laser for your desk. Printing is so yesterday.",
+  "pitchDate": "2015-09",
+  "origin": "crowd",
+  "tier": {
+    "multiplier": 0,
+    "label": "Bust"
+  },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: \"Glowforge\" (revision of 31 October 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Glowforge&oldid=1382966104"
+    },
+    "gw2023": {
+      "title": "GeekWire, 15 December 2023",
+      "url": "https://www.geekwire.com/2023/glowforge-lays-off-30-employees-as-maker-of-3d-laser-engravers-gets-ready-for-whats-next/"
+    },
+    "gw2024": {
+      "title": "GeekWire, February 2024",
+      "url": "https://www.geekwire.com/2024/glowforge-lays-off-more-employees-after-funding-round-falls-through-at-3d-laser-engraver-maker/"
+    },
+    "gw2025": {
+      "title": "GeekWire, November 2025",
+      "url": "https://www.geekwire.com/2025/glowforge-hits-restart-after-restructuring-co-founders-acquire-key-assets-of-laser-engraver-startup/"
+    }
+  },
+  "facts": [
+    {
+      "value": "hair's breadth",
+      "claim": "the laser beam is as wide as a human hair",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "wood, leather, acrylic",
+      "claim": "typical materials for cutting and engraving",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "24 Sep 2015",
+      "claim": "start of the pre-order campaign on the company's own website",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "30 days",
+      "claim": "length of the pre-order campaign (24 Sep–24 Oct 2015)",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "$27.9M",
+      "claim": "pre-orders in 30 days",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "$22M",
+      "claim": "funding round from two venture capitalists at the time of the campaign",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "30",
+      "claim": "employees laid off in December 2023",
+      "source": "gw2023",
+      "via": "article text"
+    },
+    {
+      "value": "Feb 2024",
+      "claim": "more layoffs after a funding round falls through",
+      "source": "gw2024",
+      "via": "article text"
+    },
+    {
+      "value": "Nov 2025",
+      "claim": "restructuring through a procedure for the benefit of creditors (an alternative to bankruptcy); the founders buy the brand, technology, software and manufacturing rights from the administrator, who would otherwise have liquidated",
+      "source": "gw2025",
+      "via": "article text"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Lightcarver",
+      "text": "The laser for your desk.",
+      "kicker": "Only 30 days: pre-order now!",
+      "art": ["laser"],
+      "notes": ["Say hello, say your name", "Ask: who has ever built something themselves?"]
+    },
+    {
+      "layout": "art-left",
+      "title": "DIY is hard work",
+      "bullets": [
+        "Sawing, sanding, carving takes forever",
+        "Fine patterns are almost impossible by hand",
+        "Professional lasers are big and complicated"
+      ],
+      "art": ["saw"],
+      "notes": ["Everybody has an idea, but no workshop", "Handwork is lovely – and slow"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Our solution",
+      "text": "A laser device for the home. The beam is as fine as a hair and cuts and engraves whatever you design.",
+      "bullets": ["Wood, leather, acrylic", "Cutting and engraving", "As easy as printing"],
+      "art": ["laser"],
+      "notes": ["A printer that prints in wood", "Stress the fineness: a hair's breadth"]
+    },
+    {
+      "layout": "steps",
+      "title": "How it works",
+      "steps": [
+        {
+          "art": "laptop",
+          "text": "Design a pattern on the computer"
+        },
+        {
+          "art": "laser",
+          "text": "Put in the material, close the lid, start"
+        },
+        {
+          "art": "plank",
+          "text": "Done: sign, jewellery, present"
+        }
+      ],
+      "notes": ["Three steps, explain them slowly", "Then give it away or sell it straight away"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Who buys it?",
+      "bullets": [
+        "Hobbyists and DIY fans",
+        "Small shops that personalise presents",
+        "Schools and workshops",
+        "Designers for quick prototypes"
+      ],
+      "notes": ["Hobby and business at the same time", "Whoever has one can earn money with it"]
+    },
+    {
+      "layout": "model",
+      "title": "Our pre-order campaign",
+      "cards": [
+        {
+          "value": "30 days",
+          "label": "pre-order on our website"
+        },
+        {
+          "value": "hair's breadth",
+          "label": "that's how fine the beam cuts"
+        }
+      ],
+      "text": "We sell directly through our own website – no platform in between, in direct contact with our community.",
+      "notes": [
+        "Own website: we keep the contact with customers",
+        "Whoever orders now is first in line"
+      ]
+    },
+    {
+      "layout": "timeline",
+      "title": "Next steps",
+      "items": [
+        {
+          "date": "24 Sep 2015",
+          "text": "Pre-orders open"
+        },
+        {
+          "date": "after 30 days",
+          "text": "End of the campaign"
+        },
+        {
+          "date": "Next",
+          "text": "Start production and deliver to all pre-order customers"
+        }
+      ],
+      "notes": ["What's the money for?", "Build the factory and software"]
+    }
+  ],
+  "reveal": {
+    "basis": "Glowforge (USA)",
+    "headline": "Record pre-orders – ten years later the company went into a creditors' procedure.",
+    "timeline": [
+      {
+        "date": "Oct 2015",
+        "text": "$27.9M pre-orders in 30 days, plus $22M venture capital."
+      },
+      {
+        "date": "Dec 2023",
+        "text": "30 employees are laid off."
+      },
+      {
+        "date": "Feb 2024",
+        "text": "A funding round falls through, more layoffs follow."
+      },
+      {
+        "date": "Nov 2025",
+        "text": "A procedure for the benefit of creditors instead of bankruptcy. The founders buy brand, technology and software from the administrator, who would otherwise have wound up the company."
+      }
+    ],
+    "summary": "After the restructuring the founders took over brand and technology – the old shares got nothing.",
+    "art": "laser"
+  }
+}

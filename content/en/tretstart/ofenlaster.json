@@ -1,0 +1,215 @@
+{
+  "name": "Oven Truck",
+  "tagline": "The pizza bakes on its way to you.",
+  "pitchDate": "2016",
+  "origin": "vc",
+  "tier": {
+    "multiplier": 0,
+    "label": "Bust"
+  },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: \"Zume\" (revision 1390948833)",
+      "url": "https://en.wikipedia.org/w/index.php?oldid=1390948833"
+    }
+  },
+  "facts": [
+    {
+      "value": "2015",
+      "claim": "founded",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "56 ovens",
+      "claim": "delivery vans with built-in ovens",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "robots",
+      "claim": "robots cut and top the pizza",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "$6M",
+      "claim": "first funding round 2016",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "$48M",
+      "claim": "funding round 2017",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "$375M",
+      "claim": "investment Nov 2018 at a $2.25B valuation",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "> 500",
+      "claim": "layoffs 2020",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "June 2023",
+      "claim": "company closed",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "$3.65M",
+      "claim": "sample calculation: 1,000 pizzas a day × $10 × 365",
+      "source": "calc",
+      "via": "assumption $10 per pizza"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Oven Truck",
+      "text": "The pizza bakes on its way to you.",
+      "kicker": "We're looking for investors.",
+      "art": ["van"],
+      "notes": ["Say hello, say your name", "One sentence: what's the product?"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Delivered pizza is lukewarm",
+      "bullets": [
+        "Baked, packed, then driven a long way",
+        "The crust goes soggy",
+        "Delivery takes ages"
+      ],
+      "art": ["common/pizza"],
+      "notes": ["Who orders pizza?", "And how warm does it arrive?"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Our solution",
+      "bullets": [
+        "A delivery van with 56 ovens",
+        "The pizza bakes during the drive",
+        "Fresh from the oven at your door"
+      ],
+      "art": ["van"],
+      "notes": ["The centrepiece!"]
+    },
+    {
+      "layout": "steps",
+      "title": "How it works",
+      "steps": [
+        {
+          "art": "robot",
+          "text": "Robots top the pizza"
+        },
+        {
+          "art": "van",
+          "text": "It bakes in the van"
+        },
+        {
+          "art": "gps",
+          "text": "Arrival: fresh and hot"
+        }
+      ],
+      "notes": ["Stress the technology"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Our edge",
+      "bullets": [
+        "Robots save staff",
+        "Software plans the routes",
+        "We know what you'll order before you order"
+      ],
+      "notes": ["We're tech, not a pizza place"]
+    },
+    {
+      "layout": "model",
+      "title": "Business model",
+      "cards": [
+        {
+          "value": "pizza",
+          "label": "ordered by app"
+        },
+        {
+          "value": "data",
+          "label": "we bake what's needed"
+        }
+      ],
+      "text": "Fewer staff, fewer shops – more pizza per dollar.",
+      "notes": ["Stress the cost advantage"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Next steps",
+      "items": [
+        {
+          "date": "2015",
+          "text": "Company founded"
+        },
+        {
+          "date": "2016",
+          "text": "$6M first round"
+        },
+        {
+          "date": "Next",
+          "text": "More vans, more cities"
+        }
+      ],
+      "notes": ["What's the money for?"]
+    },
+    {
+      "layout": "chart",
+      "title": "Sample calculation: revenue per year",
+      "bars": [
+        {
+          "label": "100 pizzas/day",
+          "value": 365000,
+          "text": "$0.37M"
+        },
+        {
+          "label": "1,000 pizzas/day",
+          "value": 3650000,
+          "text": "$3.65M"
+        },
+        {
+          "label": "10,000 pizzas/day",
+          "value": 36500000,
+          "text": "$36.5M"
+        }
+      ],
+      "footnote": "Assumption: $10 per pizza. Sample calculation, not a forecast.",
+      "notes": ["Think big!"]
+    }
+  ],
+  "reveal": {
+    "basis": "Zume (USA)",
+    "headline": "Valued at billions – but the pizza robots never paid off.",
+    "timeline": [
+      {
+        "date": "2017",
+        "text": "$48M funding."
+      },
+      {
+        "date": "Nov 2018",
+        "text": "$375M investment at a $2.25B valuation."
+      },
+      {
+        "date": "2020",
+        "text": "Over 500 layoffs, goodbye to pizza."
+      },
+      {
+        "date": "June 2023",
+        "text": "The company closes."
+      }
+    ],
+    "summary": "Hundreds of millions in venture capital – closed in the end.",
+    "art": "van"
+  }
+}

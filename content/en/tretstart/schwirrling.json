@@ -1,0 +1,254 @@
+{
+  "name": "Whirrling",
+  "tagline": "The camera drone that fits in your hand.",
+  "pitchDate": "2014-11",
+  "origin": "crowd",
+  "tier": {
+    "multiplier": 0,
+    "label": "Bust"
+  },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: \"Torquing Zano\" (revision of 29 November 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Torquing_Zano&oldid=1388645135"
+    }
+  },
+  "facts": [
+    {
+      "value": "nano drone with HD camera",
+      "claim": "remote-controlled quadcopter with HD camera",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "autonomous, intelligent, swarm flight",
+      "claim": "promise in the title of the campaign",
+      "source": "wiki",
+      "via": "Kickstarter project page"
+    },
+    {
+      "value": "24 Nov 2014",
+      "claim": "crowdfunding campaign launches",
+      "source": "wiki",
+      "via": "Kickstarter project page"
+    },
+    {
+      "value": "8 Jan 2015",
+      "claim": "end of the campaign",
+      "source": "wiki",
+      "via": "Kickstarter project page"
+    },
+    {
+      "value": "£125,000",
+      "claim": "campaign goal",
+      "source": "wiki",
+      "via": "Kickstarter project page"
+    },
+    {
+      "value": "£2,335,119",
+      "claim": "result of the campaign, \"Europe's biggest Kickstarter campaign\"",
+      "source": "wiki",
+      "via": "Kickstarter project page; Ars Technica, 14 May 2015"
+    },
+    {
+      "value": "May 2015",
+      "claim": "trade press doubts the company has the skills to deliver what it promised",
+      "source": "wiki",
+      "via": "Ars Technica, 14 May 2015"
+    },
+    {
+      "value": "10 Nov 2015",
+      "claim": "the boss resigns",
+      "source": "wiki",
+      "via": "Ars Technica, 10 Nov 2015"
+    },
+    {
+      "value": "18 Nov 2015",
+      "claim": "report: the company has collapsed",
+      "source": "wiki",
+      "via": "Ars Technica, 18 Nov 2015"
+    },
+    {
+      "value": "600 of 15,000",
+      "claim": "drones shipped out of all orders",
+      "source": "wiki",
+      "via": "Kickstarter report by Mark Harris, 18 Jan 2016"
+    },
+    {
+      "value": "4",
+      "claim": "drones that actually reached campaign backers",
+      "source": "wiki",
+      "via": "Kickstarter report by Mark Harris, 18 Jan 2016"
+    },
+    {
+      "value": "January 2016",
+      "claim": "investigation report: a serious attempt, but too little experience; convincing signs of faked demo videos",
+      "source": "wiki",
+      "via": "BBC News, 20 Jan 2016; Kickstarter, 18 Jan 2016"
+    },
+    {
+      "value": "£150,000 / £1.5M / £7.5M",
+      "claim": "sample calculation 1,000 / 10,000 / 50,000 drones",
+      "source": "calc",
+      "via": "assumption £150 per drone × number"
+    },
+    {
+      "value": "almost 19×",
+      "claim": "campaign result relative to the goal",
+      "source": "calc",
+      "via": "£2,335,119 / £125,000 ≈ 18.7"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Whirrling",
+      "text": "The camera drone that fits in your hand.",
+      "kicker": "Back us and be the first to take off.",
+      "art": ["drohne"],
+      "notes": [
+        "Say hello, say your name",
+        "Show the drone on the flat of your hand (mime it!)",
+        "One sentence: the smallest flying camera"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Aerial photos are complicated",
+      "bullets": [
+        "Drones are big and bulky",
+        "Flying takes a lot of practice",
+        "Selfie stick? Too short."
+      ],
+      "art": ["gross"],
+      "notes": [
+        "Everybody wants the photo from above",
+        "But nobody wants an aircraft in their backpack"
+      ]
+    },
+    {
+      "layout": "art-right",
+      "title": "Our solution",
+      "text": "A remote-controlled nano drone with an HD camera that flies by itself.",
+      "bullets": ["Fits in your hand", "Flies by itself", "Several fly as a swarm"],
+      "art": ["drohne", "fernsteuerung"],
+      "notes": ["Small, smart, with a camera", "Stress the swarm – nobody else has that"]
+    },
+    {
+      "layout": "steps",
+      "title": "How it works",
+      "steps": [
+        {
+          "art": "fernsteuerung",
+          "text": "Switch on and take off"
+        },
+        {
+          "art": "drohne",
+          "text": "It flies by itself"
+        },
+        {
+          "art": "foto",
+          "text": "Photos and videos in HD"
+        }
+      ],
+      "notes": ["Three steps, no flying lessons", "The drone does the rest"]
+    },
+    {
+      "layout": "bullets",
+      "title": "What it can do",
+      "bullets": [
+        "Autonomous: flies by itself",
+        "Intelligent: thinks while flying",
+        "Swarm: several drones fly together",
+        "Nano: fits in your hand"
+      ],
+      "notes": ["Four keywords, four promises", "Let the word \"swarm\" sink in"]
+    },
+    {
+      "layout": "model",
+      "title": "Our campaign",
+      "cards": [
+        {
+          "value": "£125,000",
+          "label": "campaign goal"
+        },
+        {
+          "value": "24 Nov 2014",
+          "label": "launch"
+        }
+      ],
+      "text": "With the money we start mass production – every backer gets one of the first drones.",
+      "notes": ["Whoever gets in now flies first", "The goal is modest – we want to beat it by far"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Next steps",
+      "items": [
+        {
+          "date": "24 Nov 2014",
+          "text": "Campaign launches"
+        },
+        {
+          "date": "8 Jan 2015",
+          "text": "End of the campaign"
+        },
+        {
+          "date": "Next",
+          "text": "Mass production and shipping to all backers"
+        }
+      ],
+      "notes": ["What's the money for?", "Ramp up production"]
+    },
+    {
+      "layout": "chart",
+      "title": "Sample calculation: revenue from drones",
+      "bars": [
+        {
+          "label": "1,000 drones",
+          "value": 150000,
+          "text": "£150,000"
+        },
+        {
+          "label": "10,000 drones",
+          "value": 1500000,
+          "text": "£1.5M"
+        },
+        {
+          "label": "50,000 drones",
+          "value": 7500000,
+          "text": "£7.5M"
+        }
+      ],
+      "footnote": "Assumption: £150 per drone. Sample calculation, not a forecast.",
+      "notes": ["Think big!", "Everybody wants one"]
+    }
+  ],
+  "reveal": {
+    "basis": "Torquing Zano (United Kingdom)",
+    "headline": "A record campaign – but only 4 drones reached the backers.",
+    "timeline": [
+      {
+        "date": "Jan 2015",
+        "text": "£2,335,119 instead of £125,000 – almost 19× the goal."
+      },
+      {
+        "date": "May 2015",
+        "text": "The trade press doubts the company can deliver."
+      },
+      {
+        "date": "10 Nov 2015",
+        "text": "The boss resigns."
+      },
+      {
+        "date": "18 Nov 2015",
+        "text": "The company collapses: 600 of 15,000 ordered drones have been shipped."
+      },
+      {
+        "date": "Jan 2016",
+        "text": "An investigation report finds convincing signs of faked demo videos."
+      }
+    ],
+    "summary": "The company filed for insolvency; the report calls it a serious attempt that lacked experience and resources.",
+    "art": "absturz"
+  }
+}

@@ -1,0 +1,256 @@
+{
+  "name": "Lightcast",
+  "tagline": "The 3D factory for your desk. Printed with light.",
+  "pitchDate": "2012-10",
+  "origin": "crowd",
+  "tier": {
+    "multiplier": 10,
+    "label": "Jackpot"
+  },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: \"Formlabs\" (revision of 11 December 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Formlabs&oldid=1390924706"
+    }
+  },
+  "facts": [
+    {
+      "value": "September 2011",
+      "claim": "founded by three students of a technology lab at an elite university",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "3",
+      "claim": "number of founders",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "first desktop stereolithography printer",
+      "claim": "goal: the first small, simple and affordable stereolithography printer for the desk",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "laser hardens liquid resin",
+      "claim": "process: liquid resin is hardened layer by layer with laser light; until now only in larger, more expensive machines",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "well-known business angels",
+      "claim": "early start-up funding from well-known investors",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "October 2012",
+      "claim": "first printer presented in a crowdfunding campaign",
+      "source": "wiki",
+      "via": "Kickstarter project page"
+    },
+    {
+      "value": "$2.95M",
+      "claim": "record result of the crowdfunding campaign",
+      "source": "wiki",
+      "via": "Kickstarter project page"
+    },
+    {
+      "value": "November 2012",
+      "claim": "lawsuit by a big industrial 3D printing group over patents; dismissed in 2014 after a settlement",
+      "source": "wiki",
+      "via": "Wired, 11/2012; TechCrunch, 1 Dec 2014"
+    },
+    {
+      "value": "May 2013",
+      "claim": "delivery to backers after months of delay",
+      "source": "wiki",
+      "via": "Engadget, 17 May 2013"
+    },
+    {
+      "value": "over $1B",
+      "claim": "valuation in August 2018",
+      "source": "wiki",
+      "via": "company press release, 1 Aug 2018"
+    },
+    {
+      "value": "$150M / $2B",
+      "claim": "funding round in May 2021 and valuation afterwards",
+      "source": "wiki",
+      "via": "company press release, 19 May 2021"
+    },
+    {
+      "value": "$250M",
+      "claim": "yearly revenue 2025",
+      "source": "wiki",
+      "via": "infobox (VoxelMatters, 9 Jun 2026)"
+    },
+    {
+      "value": "38%",
+      "claim": "worldwide market share of printers shipped in the professional price range 2025, number 1",
+      "source": "wiki",
+      "via": "CONTEXT (market research)"
+    },
+    {
+      "value": "$3M / $15M / $30M",
+      "claim": "revenue at 1,000 / 5,000 / 10,000 printers sold",
+      "source": "calc",
+      "via": "assumption: $3,000 per printer × units"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Lightcast",
+      "text": "The 3D factory for your desk. Printed with light.",
+      "kicker": "Back us and be one of the first!",
+      "art": ["printer"],
+      "notes": [
+        "Say hello, say your name",
+        "Pass a printed part around",
+        "One sentence: professional 3D printing for everyone"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Professional 3D printing is out of reach",
+      "bullets": [
+        "Precise printers are huge industrial machines",
+        "Far too expensive for designers and small offices",
+        "Cheap printers make rough parts"
+      ],
+      "art": ["factory"],
+      "notes": ["Anybody who has ever ordered a prototype knows the wait", "Show the price tag"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Our solution",
+      "text": "The first small, simple and affordable printer that hardens liquid resin with laser light – layer by layer.",
+      "bullets": ["Fits on a desk", "Fine detail like the big ones", "Easy to use"],
+      "art": ["printer", "resin"],
+      "notes": [
+        "Until now the process only existed in big, expensive machines",
+        "Stress: on your desk!"
+      ]
+    },
+    {
+      "layout": "steps",
+      "title": "How it works",
+      "steps": [
+        {
+          "art": "resin",
+          "text": "Pour in liquid resin"
+        },
+        {
+          "art": "printer",
+          "text": "The laser hardens it layer by layer"
+        },
+        {
+          "art": "parts",
+          "text": "Take out the finished part"
+        }
+      ],
+      "notes": ["Three steps, explain them slowly", "Like magic: the part grows out of the liquid"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Who's it for?",
+      "bullets": [
+        "Designers and artists",
+        "Engineers who need prototypes",
+        "Everybody who would have needed an expensive big machine until now"
+      ],
+      "notes": ["Everybody who invents things", "No more waiting for the service provider"]
+    },
+    {
+      "layout": "model",
+      "title": "Business model",
+      "cards": [
+        {
+          "value": "printer",
+          "label": "buy once"
+        },
+        {
+          "value": "resin",
+          "label": "buy again and again"
+        }
+      ],
+      "text": "Every printed part uses resin – and that comes from us.",
+      "notes": ["Like an inkjet printer: the device once, the ink again and again"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Team & next steps",
+      "items": [
+        {
+          "date": "September 2011",
+          "text": "Founded by 3 students of a technology lab"
+        },
+        {
+          "date": "October 2012",
+          "text": "First printer presented – here and today"
+        },
+        {
+          "date": "Next",
+          "text": "Mass production and delivery to all backers"
+        }
+      ],
+      "notes": [
+        "Well-known business angels are already on board",
+        "What's the money for? Production!"
+      ]
+    },
+    {
+      "layout": "chart",
+      "title": "Sample calculation: revenue from printers",
+      "bars": [
+        {
+          "label": "1,000 printers",
+          "value": 3000000,
+          "text": "$3M"
+        },
+        {
+          "label": "5,000 printers",
+          "value": 15000000,
+          "text": "$15M"
+        },
+        {
+          "label": "10,000 printers",
+          "value": 30000000,
+          "text": "$30M"
+        }
+      ],
+      "footnote": "Assumption: $3,000 per printer, without resin. Sample calculation, not a forecast.",
+      "notes": ["And the resin comes on top – year after year", "Think big!"]
+    }
+  ],
+  "reveal": {
+    "basis": "Formlabs (USA)",
+    "headline": "A crowdfunding record – and later worth over $2B.",
+    "timeline": [
+      {
+        "date": "Oct 2012",
+        "text": "The campaign brings in $2.95M – a crowdfunding record."
+      },
+      {
+        "date": "Nov 2012",
+        "text": "A big industrial 3D printing group sues over patents. In 2014 they settle and the lawsuit is dismissed."
+      },
+      {
+        "date": "May 2013",
+        "text": "The printers are delivered – after months of delay."
+      },
+      {
+        "date": "Aug 2018",
+        "text": "Valued at over $1B."
+      },
+      {
+        "date": "May 2021",
+        "text": "New round of $150M, valuation $2B."
+      }
+    ],
+    "summary": "2025: $250M yearly revenue and number 1 in the professional price range with 38% market share.",
+    "art": "unicorn"
+  }
+}

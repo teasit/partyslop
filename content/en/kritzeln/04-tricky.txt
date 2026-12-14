@@ -1,0 +1,55 @@
+# Doodle: one word per line, optionally | more correct answers (comma separated)
+@title: Tricky
+@description: Harder to draw – and to guess
+@icon: 🧠
+@order: 4
+Time travel
+Gravity
+Echo
+Shadow
+Dream
+Wi-Fi | WiFi, Wireless
+Password
+Jealousy
+Homesick
+Deadline
+Hangover
+Sunburn
+Traffic jam
+Lie detector
+Déjà vu | Deja vu
+Black hole
+Evolution
+Recycling
+Earthquake
+Avalanche
+Hiccups
+Daylight saving time | Daylight saving, Clock change
+Night shift
+Blind date
+Group chat
+Selfie
+Influencer
+Spoiler
+Snooze button | Snooze
+Brain freeze
+Pickpocket
+Haunted house
+Magic trick
+Tug of war
+Hide and seek
+Musical chairs
+Treasure map
+Message in a bottle
+Fortune teller
+Superhero
+Vampire
+Mermaid
+Zombie
+Ghost
+Robot
+Alien
+Wizard
+Pirate
+Ninja
+Astronaut

@@ -1,0 +1,257 @@
+{
+  "name": "Cookbox",
+  "tagline": "Freshly cooked every week – everything inside, nothing left over.",
+  "pitchDate": "2017-06",
+  "origin": "ipo",
+  "tier": {
+    "multiplier": 0.1,
+    "label": "Almost all gone"
+  },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: \"Blue Apron\" (revision of 7 December 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Blue_Apron&oldid=1390075879"
+    },
+    "techcrunch": {
+      "title": "TechCrunch: \"Blue Apron whiffs on first day of trading\" (29 Jun 2017)",
+      "url": "https://techcrunch.com/2017/06/29/blue-apron-whiffs-on-first-day-of-trading/"
+    },
+    "retailtouchpoints": {
+      "title": "Retail TouchPoints: \"Blue Apron Acquired by Marc Lore's Wonder Group for $103 Million\" (2 Oct 2023)",
+      "url": "https://www.retailtouchpoints.com/news/blue-apron-wonder-acquisition/137610/"
+    }
+  },
+  "facts": [
+    {
+      "value": "Aug 2012",
+      "claim": "first meal kits, the first 30 orders packed by the founders themselves",
+      "source": "wiki",
+      "via": "Forbes"
+    },
+    {
+      "value": "8M",
+      "claim": "meals shipped by September 2016",
+      "source": "wiki",
+      "via": "The Times Herald, 5 Sep 2018"
+    },
+    {
+      "value": "almost $800M",
+      "claim": "revenue 2016",
+      "source": "techcrunch",
+      "via": "article text"
+    },
+    {
+      "value": "3 + 1",
+      "claim": "fulfilment centres by June 2015, another announced in February 2017",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "Sep 2015",
+      "claim": "launch of a wine subscription",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "$10",
+      "claim": "offering price per share, 30M shares",
+      "source": "wiki",
+      "via": "Reuters, 28 Jun 2017"
+    },
+    {
+      "value": "$15–17",
+      "claim": "originally targeted price per share",
+      "source": "techcrunch",
+      "via": "article text"
+    },
+    {
+      "value": "$300M",
+      "claim": "proceeds of the IPO",
+      "source": "calc",
+      "via": "30M shares × $10"
+    },
+    {
+      "value": "almost $2B",
+      "claim": "market value on the first day of trading",
+      "source": "techcrunch",
+      "via": "article text"
+    },
+    {
+      "value": "$10 / $20 / $40",
+      "claim": "sample calculation share price at the same, double, four times the company value",
+      "source": "calc",
+      "via": "$10 × 1 / 2 / 4"
+    },
+    {
+      "value": "$10.01",
+      "claim": "closing price on the first day of trading (29 Jun 2017)",
+      "source": "techcrunch",
+      "via": "article text"
+    },
+    {
+      "value": "81.4%",
+      "claim": "loss of market value since the IPO, as of 26 Mar 2018",
+      "source": "wiki",
+      "via": "Schaeffer's Investment Research, 26 Mar 2018"
+    },
+    {
+      "value": "−24%",
+      "claim": "paying customers in Q2 2018 compared with the previous quarter",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "$103M",
+      "claim": "purchase price (equity value) in the takeover by a delivery start-up, Sep 2023",
+      "source": "retailtouchpoints",
+      "via": "article text"
+    },
+    {
+      "value": "about 5%",
+      "claim": "purchase price relative to the market value at the IPO",
+      "source": "calc",
+      "via": "$103M / almost $2B"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Cookbox",
+      "text": "Freshly cooked every week – everything inside, nothing left over.",
+      "kicker": "We're going public. Buy our shares!",
+      "art": ["kit"],
+      "notes": ["Say hello, say your name", "Hold the box up to the camera"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Cooking is stressful",
+      "bullets": [
+        "What shall I cook today?",
+        "Shopping after work",
+        "Half-used packs end up in the bin"
+      ],
+      "art": ["common/store"],
+      "notes": ["Who here knows what they're cooking tonight?"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Our solution",
+      "text": "One box per week with recipes and exactly the ingredients you need for them.",
+      "bullets": ["Ready portioned", "Step-by-step recipe", "Straight to your front door"],
+      "art": ["kit", "recipe"],
+      "notes": ["You cook yourself – but without planning and shopping"]
+    },
+    {
+      "layout": "steps",
+      "title": "How it works",
+      "steps": [
+        {
+          "art": "kit",
+          "text": "Choose recipes, the box arrives"
+        },
+        {
+          "art": "bags",
+          "text": "Everything is already weighed out"
+        },
+        {
+          "art": "recipe",
+          "text": "Cook following the instructions"
+        }
+      ],
+      "notes": ["As a subscription: new every week"]
+    },
+    {
+      "layout": "model",
+      "title": "We're already big",
+      "cards": [
+        {
+          "value": "8M",
+          "label": "meals shipped (by Sep 2016)"
+        },
+        {
+          "value": "almost $800M",
+          "label": "revenue 2016"
+        }
+      ],
+      "text": "Started in 2012 with 30 orders, packed ourselves.",
+      "notes": ["In just five years!", "Stress the revenue figure"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Our edge",
+      "bullets": [
+        "The country's first meal kit company on the stock market",
+        "Our own fulfilment centres, another one being built",
+        "Our own wine subscription",
+        "Our own shop for kitchen tools"
+      ],
+      "notes": ["We control everything ourselves", "More products for the same customers"]
+    },
+    {
+      "layout": "timeline",
+      "title": "The IPO",
+      "items": [
+        {
+          "date": "Aug 2012",
+          "text": "First meal kits"
+        },
+        {
+          "date": "2016",
+          "text": "Almost $800M revenue"
+        },
+        {
+          "date": "June 2017",
+          "text": "IPO: 30M shares at $10 each"
+        }
+      ],
+      "notes": ["Originally we wanted $15–17 per share – now it's a bargain!", "Who's buying?"]
+    },
+    {
+      "layout": "chart",
+      "title": "Sample calculation: what becomes of $10?",
+      "bars": [
+        {
+          "label": "Company value the same",
+          "value": 10,
+          "text": "$10"
+        },
+        {
+          "label": "Company value ×2",
+          "value": 20,
+          "text": "$20"
+        },
+        {
+          "label": "Company value ×4",
+          "value": 40,
+          "text": "$40"
+        }
+      ],
+      "footnote": "Assumption: the share price grows with the company value. Sample calculation, not a forecast.",
+      "notes": ["The market for dinners is huge", "Think big!"]
+    }
+  ],
+  "reveal": {
+    "basis": "Blue Apron (USA)",
+    "headline": "On the first day of trading the share barely rose – after that it went downhill for a long time.",
+    "timeline": [
+      {
+        "date": "29 June 2017",
+        "text": "IPO at $10, closing price on the first day: $10.01."
+      },
+      {
+        "date": "March 2018",
+        "text": "81.4% of the market value is gone."
+      },
+      {
+        "date": "Aug 2018",
+        "text": "24% fewer paying customers than in the previous quarter."
+      },
+      {
+        "date": "Sep 2023",
+        "text": "A delivery start-up buys the company for $103M."
+      }
+    ],
+    "summary": "Worth almost $2B at the IPO, sold for $103M – about 5% of that.",
+    "art": "down"
+  }
+}

@@ -1,0 +1,28 @@
+# Built-in questions – format: Question | Answer | Unit | Info | Hint 1 | Hint 2
+# Hint 1 gives context or a comparison, hint 2 narrows it down (both only for Quiz Poker).
+# Numbers: no thousands separators (write 70000, not 70,000), decimal point allowed (42.195).
+@title: Wild Guesses
+@description: All about the animal kingdom
+@icon: 🐘
+@order: 1
+
+How many hearts does an octopus have? | 3 | hearts | Two gill hearts and one main heart. | Octopus blood is blue – pumping it is such hard work that the main heart gets help. | Single digit – and more than one.
+How many stomach compartments does a cow have? | 4 | compartments | Rumen, reticulum, omasum and abomasum. | Cows are ruminants – their food passes through several chambers more than once. | Two of them are called omasum and abomasum.
+How many eyes does a honeybee have? | 5 | eyes | Two large compound eyes and three small simple eyes on top of the head. | Bees have two different kinds of eyes. | You see the two big ones at once – the others are tiny, on the forehead.
+How many teeth does an adult dog normally have? | 42 | teeth | | A dog has more teeth than an adult human (32). | It's an even number below 50.
+How many hours a day does a koala sleep, roughly? | 20 | hours | Depending on the source 18 to 22 hours – eucalyptus makes you sluggish. | Eucalyptus is toxic and gives almost no energy – koalas save wherever they can. | A koala is awake for just a few hours – far less than a working day.
+How many days does an African elephant's pregnancy last, roughly? | 660 | days | About 22 months – the longest of any land animal. | Longer than any other land animal – more than twice as long as a human's (about 270 days). | Almost two years.
+How many kilograms does a blue whale's heart weigh, roughly? | 180 | kg | In 2014 a blue whale heart of about 180 kg was measured. | A blue whale weighs up to 150 tonnes – the heart is less than one percent of that. | Heavier than an adult human, lighter than a piano (about 250 kg).
+How many grams does an ostrich egg weigh, roughly? | 1500 | g | That's about 20 to 25 hen's eggs. | The largest egg of any living bird. | A hen's egg weighs about 60 g – an ostrich egg more than twenty times that.
+How many times per minute can a hummingbird's heart beat at most? | 1200 | beats/min | In flight up to 1200 beats per minute. | A human heart beats 60 to 80 times a minute at rest – a hummingbird's is many times faster. | In flight it's more than 15 beats per second.
+How many kilometres does an Arctic tern fly per year on migration, roughly? | 70000 | km | A 2010 study measured about 70900 km on average – a record in the animal kingdom. | It flies from the Arctic to the Antarctic and back every year. | Almost twice around the Earth (40000 km).
+How many legs does a lobster have (claws included)? | 10 | legs | Five pairs of legs, the front pair carries the claws. | The claws are modified legs – they count here. | More than an insect.
+How fast can a cheetah run at most? | 110 | km/h | Figures range from 100 to 120 km/h – but only for a few hundred metres. | The fastest land animal – it can only keep the pace up for a few hundred metres. | Faster than a car on a country road (100 km/h).
+How many litres of water can a thirsty camel drink in about 15 minutes? | 100 | litres | | Camels don't store water in their humps but fat – they drink in advance. | About half a bathtub.
+How many neck vertebrae does a giraffe have? | 7 | vertebrae | Exactly as many as a human – they're just up to 25 cm long each. | Almost all mammals have the same number of neck vertebrae, whatever their neck. | Same number as you.
+How many grams does a newborn giant panda weigh, roughly? | 100 | g | Usually 90 to 130 g – about 1/900 of its mother's weight. | One of the smallest newborns compared with its mother of any mammal. | About as heavy as a bar of chocolate.
+How many eggs can a honeybee queen lay per day at most? | 2000 | eggs | In high summer up to about 2000 eggs a day – more than her own body weight. | In summer a colony grows to tens of thousands of bees. | Four digits.
+How fast was the fastest measured dive of a peregrine falcon? | 389 | km/h | Measured at 389 km/h – the fastest animal on Earth. | Faster than a Formula 1 car on the straight. | Between 300 and 400 km/h.
+How many arms does a common starfish have? | 5 | arms | Most species have five – some have up to 40. | A shape that reminds you of a star. | Fewer than an octopus.
+How many years can a Greenland shark live, by the best estimate? | 400 | years | A 2016 study estimated an age of about 400 years for the oldest animal examined. | The longest-living vertebrate known. | It could have been born before Isaac Newton (1643).
+How many species of penguin are there, roughly? | 18 | species | Depending on the count 17 to 20 – all of them in the southern hemisphere. | From the tiny little penguin to the emperor penguin. | Between 10 and 25.

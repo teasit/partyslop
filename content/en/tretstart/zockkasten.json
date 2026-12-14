@@ -1,0 +1,272 @@
+{
+  "name": "Playcrate",
+  "tagline": "The open games console for $99. Anybody can make games.",
+  "pitchDate": "2012-07",
+  "origin": "crowd",
+  "tier": {
+    "multiplier": 0,
+    "label": "Bust"
+  },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: \"Ouya\" (revision of 12 December 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Ouya&oldid=1391021493"
+    }
+  },
+  "facts": [
+    {
+      "value": "3 Jul 2012",
+      "claim": "console announced",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "$99",
+      "claim": "price of the console (went on sale in June 2013 at this price)",
+      "source": "wiki",
+      "via": "TechCrunch, 25 Jun 2013"
+    },
+    {
+      "value": "$950,000",
+      "claim": "goal of the crowdfunding campaign, running for one month",
+      "source": "wiki",
+      "via": "Bad Game Hall of Fame, 26 Jun 2019"
+    },
+    {
+      "value": "Android",
+      "claim": "the console runs a customised Android, hacking explicitly allowed",
+      "source": "wiki",
+      "via": "Kickstarter page, 10 Jul 2012"
+    },
+    {
+      "value": "0 licence fee",
+      "claim": "every console is a developer kit, no licence fees",
+      "source": "wiki",
+      "via": "Kickstarter page, 10 Jul 2012"
+    },
+    {
+      "value": "free-to-play",
+      "claim": "every game has to offer something free at first",
+      "source": "wiki",
+      "via": "Kickstarter page, 10 Jul 2012"
+    },
+    {
+      "value": "screwdriver",
+      "claim": "the case can be opened with an ordinary screwdriver",
+      "source": "wiki",
+      "via": "article text"
+    },
+    {
+      "value": "8 hours",
+      "claim": "time until $1M had been raised",
+      "source": "wiki",
+      "via": "Bad Game Hall of Fame, 26 Jun 2019"
+    },
+    {
+      "value": "$8.5M",
+      "claim": "result of the crowdfunding campaign",
+      "source": "wiki",
+      "via": "article text (introduction)"
+    },
+    {
+      "value": "25 Jun 2013",
+      "claim": "goes on sale in shops for $99",
+      "source": "wiki",
+      "via": "TechCrunch, 25 Jun 2013"
+    },
+    {
+      "value": "\"relatively light\"",
+      "claim": "a market researcher calls first-month sales rather weak",
+      "source": "wiki",
+      "via": "Joystiq, 18 Jul 2013"
+    },
+    {
+      "value": "7,000",
+      "claim": "copies sold of the most popular game on the console (April 2014)",
+      "source": "wiki",
+      "via": "Engadget, 29 Apr 2014"
+    },
+    {
+      "value": "$10M",
+      "claim": "investment by a big online group in January 2015",
+      "source": "wiki",
+      "via": "WSJ, 29 Jan 2015"
+    },
+    {
+      "value": "April 2015",
+      "claim": "the company looks for a buyer because it can't renegotiate its debts",
+      "source": "wiki",
+      "via": "Fortune / The Verge, 28 Apr 2015"
+    },
+    {
+      "value": "27 Jul 2015",
+      "claim": "a hardware maker takes over staff and game catalogue, console discontinued",
+      "source": "wiki",
+      "via": "Ars Technica / TechCrunch, 27 Jul 2015"
+    },
+    {
+      "value": "about 200,000",
+      "claim": "consoles sold in total",
+      "source": "wiki",
+      "via": "article text, 18 Mar 2019"
+    },
+    {
+      "value": "25 Jun 2019",
+      "claim": "store and accounts shut down",
+      "source": "wiki",
+      "via": "The Verge / Polygon, 22 May 2019"
+    },
+    {
+      "value": "$9.9M",
+      "claim": "console revenue at 100,000 buyers",
+      "source": "calc",
+      "via": "100,000 × $99"
+    },
+    {
+      "value": "$99M",
+      "claim": "console revenue at 1M buyers",
+      "source": "calc",
+      "via": "1,000,000 × $99"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Playcrate",
+      "text": "The open games console for $99. Anybody can make games.",
+      "kicker": "Back us and be among the first to play.",
+      "art": ["cube"],
+      "notes": ["Say hello, say your name", "Ask: who likes playing games on the TV?"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Consoles are expensive and closed",
+      "bullets": [
+        "Big consoles are expensive",
+        "Games are expensive",
+        "Small studios hardly get onto the big devices"
+      ],
+      "art": ["lock"],
+      "notes": ["Players and developers have the same problem", "Closed systems"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Our solution",
+      "text": "A small cube for the TV, with a controller and an open operating system.",
+      "bullets": ["$99 for the console", "You can try every game for free", "Hacking is allowed"],
+      "art": ["cube", "pad"],
+      "notes": ["Show the cube", "Small, cheap, open"]
+    },
+    {
+      "layout": "steps",
+      "title": "How it works",
+      "steps": [
+        {
+          "art": "cube",
+          "text": "Connect the cube to the TV"
+        },
+        {
+          "art": "pad",
+          "text": "Download a game from the store and try it for free"
+        },
+        {
+          "art": "common/money",
+          "text": "Like it? Then buy inside the game"
+        }
+      ],
+      "notes": ["Like a phone game, just on the big screen"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Open to everyone",
+      "bullets": [
+        "Every console is also a developer kit",
+        "No licence fees for game makers",
+        "Case opens with an ordinary screwdriver",
+        "Runs a customised Android"
+      ],
+      "notes": ["That's our edge", "Thousands of phone developers can get started right away"]
+    },
+    {
+      "layout": "model",
+      "title": "Business model",
+      "cards": [
+        {
+          "value": "$99",
+          "label": "console, one-off"
+        },
+        {
+          "value": "free-to-play",
+          "label": "money comes from in-game purchases"
+        }
+      ],
+      "text": "We earn on the console and on every purchase in our store.",
+      "notes": ["Cheap console, the store brings the money", "Like phone games"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Next steps",
+      "items": [
+        {
+          "date": "3 July 2012",
+          "text": "Announcement"
+        },
+        {
+          "date": "Now",
+          "text": "Crowdfunding: goal $950,000 in one month"
+        },
+        {
+          "date": "Next",
+          "text": "Build consoles and deliver them to backers"
+        }
+      ],
+      "notes": ["Whoever joins now gets the console first"]
+    },
+    {
+      "layout": "chart",
+      "title": "Sample calculation: console revenue",
+      "bars": [
+        {
+          "label": "100,000 buyers",
+          "value": 9900000,
+          "text": "$9.9M"
+        },
+        {
+          "label": "1M buyers",
+          "value": 99000000,
+          "text": "$99M"
+        }
+      ],
+      "footnote": "Assumption: $99 per console, without game revenue. Sample calculation, not a forecast.",
+      "notes": ["And on top of that comes the store", "Think big!"]
+    }
+  ],
+  "reveal": {
+    "basis": "Ouya (USA)",
+    "headline": "The campaign set a record – the console was hardly wanted.",
+    "timeline": [
+      {
+        "date": "July 2012",
+        "text": "After 8 hours $1M is reached, in the end about $8.5M."
+      },
+      {
+        "date": "25 June 2013",
+        "text": "Goes on sale in shops for $99, first sales are weak."
+      },
+      {
+        "date": "April 2014",
+        "text": "The most popular game has sold only 7,000 copies on the console."
+      },
+      {
+        "date": "April 2015",
+        "text": "The company can't renegotiate its debts and looks for a buyer."
+      },
+      {
+        "date": "27 July 2015",
+        "text": "A hardware maker takes over team and games, the console is discontinued."
+      }
+    ],
+    "summary": "About 200,000 consoles sold in total; on 25 June 2019 the store and accounts were shut down.",
+    "art": "common/wilted"
+  }
+}

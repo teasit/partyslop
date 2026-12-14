@@ -1,0 +1,55 @@
+# Doodle: one word per line, optionally | more correct answers (comma separated)
+@title: Sports, Jobs & Places
+@description: Who does what, and where
+@icon: 🏅
+@order: 5
+Football | Soccer
+Basketball
+Tennis
+Golf
+Bowling
+Skiing | Ski
+Surfing | Surfboard
+Skateboard
+Boxing
+Swimming
+Diving
+Fishing
+Archery
+Trophy | Cup
+Medal
+Referee
+Firefighter | Fireman
+Police officer | Policeman, Cop
+Doctor
+Nurse
+Chef | Cook
+Teacher
+Farmer
+Dentist
+Pilot
+Painter
+Hairdresser | Barber
+Clown
+Lighthouse
+Castle
+Pyramid
+Eiffel Tower
+Windmill
+Igloo
+Hospital
+School
+Church
+Lighthouse keeper
+Playground
+Swimming pool | Pool
+Zoo
+Circus
+Campfire
+Fireworks
+Christmas tree
+Snowball fight
+Sandcastle
+Roller coaster
+Ferris wheel
+Hot air balloon
