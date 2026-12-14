@@ -7,7 +7,7 @@
 | 2–8     | –     | –        | ✘ (real time) |
 
 Uses the accelerometer (tilt) – browsers only deliver it on secure pages, see
-[HTTPS](../../README.md#https-microphone--motion-sensors). Without sensors the phone shows a slider.
+[HTTPS](../../README.md#ports--security). Without sensors the phone shows a slider.
 
 ## How to play
 

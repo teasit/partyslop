@@ -7,7 +7,7 @@
 | 1–8     | –     | –        | ✘ (real time) |
 
 Needs the phones' **motion sensors** – browsers only deliver them on secure pages, see
-[HTTPS](../../README.md#https-microphone--motion-sensors).
+[HTTPS](../../README.md#ports--security).
 
 ## How to play
 
