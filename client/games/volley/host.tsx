@@ -1,5 +1,7 @@
 import { h, clear } from '/js/common/dom.js';
-import { useCss, screenRouter, hostIntro, teamsBar } from '/js/common/ui.js';
+import { useCss, screenRouter } from '/js/common/ui.js';
+import { screen, type ScreenProps } from '/js/ui/screen.js';
+import { HostIntro, TeamsBar } from '/js/ui/components.js';
 import { emoteImg } from '/js/common/pixel.js';
 import { VolleyStage, VIEW_H, VIEW_W, type Look } from './scene.js';
 import {
@@ -31,7 +33,7 @@ export function mount(root: HTMLElement, api: Api) {
   return screenRouter<View, Api, VolleyHostEvent>(
     root,
     api,
-    { intro, play },
+    { intro: screen(Intro), play },
     { cls: 'volley', reactions: false },
   );
 }
@@ -45,7 +47,7 @@ const asTeams = (sides: SideInfo[]) =>
     score: s.score,
   }));
 
-function intro(root: HTMLElement, d: V<'intro'>, api: Api) {
+function Intro({ data: d, api }: ScreenProps<V<'intro'>, Api>) {
   const { t } = api;
   const rules = [
     t('volley.intro.rule1'),
@@ -54,9 +56,11 @@ function intro(root: HTMLElement, d: V<'intro'>, api: Api) {
     t('volley.intro.rule4'),
   ];
   const info = [t('volley.intro.points', { n: d.points }), t(`volley.pace.${d.pace}`)].join(' · ');
-  const r = hostIntro(root, api, { game: 'volley', endsAt: d.endsAt, music: 'sunny', rules, info });
-  root.querySelector('.g-intro')?.append(teamsBar(api, asTeams(d.sides)));
-  return r;
+  return (
+    <HostIntro game="volley" endsAt={d.endsAt} music="sunny" rules={rules} info={info}>
+      <TeamsBar api={api} teams={asTeams(d.sides)} />
+    </HostIntro>
+  );
 }
 
 // ------------------------------------------------------------------ sounds

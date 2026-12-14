@@ -79,6 +79,7 @@ Playable games count the games of the release image (`:latest`). Missing UI stri
 | <img src="public/img/games/blast.svg" alt="" width="24" height="24">      | Bombenstimmung / Blast Party (beta)                 | ✓     | ✓          |
 | <img src="public/img/games/horde.svg" alt="" width="24" height="24">      | Hordenalarm / Horde Alert (beta)                    | ✓     | ✓          |
 | <img src="public/img/games/snake.svg" alt="" width="24" height="24">      | Schlangengrube / Snake Pit (beta)                   | ✓     | ✓          |
+| <img src="public/img/games/volley.svg" alt="" width="24" height="24">     | Krabbenvolley / Crab Volley (beta)                  | ✓     | ✓          |
 | <img src="public/img/games/wimmel.svg" alt="" width="24" height="24">     | Wimmelbild / Seek & Find (beta)                     | ✓     | ✓          |
 | <img src="public/img/games/tanks.svg" alt="" width="24" height="24">      | Panzerschlacht / Tank Clash (beta)                  | ✓     | ✓          |
 

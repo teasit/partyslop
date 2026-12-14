@@ -1,5 +1,7 @@
 import { h, clear } from '/js/common/dom.js';
-import { useCss, screenRouter, playerIntro } from '/js/common/ui.js';
+import { useCss, screenRouter } from '/js/common/ui.js';
+import { screen, type ScreenProps } from '/js/ui/screen.js';
+import { PlayerIntro } from '/js/ui/components.js';
 import { joystick, padButton, padSession } from '/js/common/controller/index.js';
 import { landscapeOnly } from '/js/common/landscape.js';
 import type {
@@ -32,28 +34,25 @@ export function mount(root: HTMLElement, api: Api) {
   return screenRouter<View, Api, VolleyPlayerEvent>(
     root,
     api,
-    { intro, play },
+    { intro: screen(Intro), play },
     { cls: 'volley-p' },
   );
 }
 
-function intro(root: HTMLElement, d: V<'intro'>, api: Api) {
+function Intro({ data: d, api }: ScreenProps<V<'intro'>, Api>) {
   const { t } = api;
-  playerIntro(root, api, {
-    game: 'volley',
-    rules: [t('volley.intro.rule1'), t('volley.player.pad')],
-    landscape: true,
-  });
-  root
-    .querySelector('.g-pintro')
-    ?.prepend(
-      h(
-        'div.vb-pteam',
-        { style: { '--team': d.color } },
-        t('volley.player.you', { team: d.teamName }),
-      ),
-    );
-  return {};
+  return (
+    <PlayerIntro
+      game="volley"
+      rules={[t('volley.intro.rule1'), t('volley.player.pad')]}
+      landscape
+      before={
+        <div class="vb-pteam" style={{ '--team': d.color }}>
+          {t('volley.player.you', { team: d.teamName })}
+        </div>
+      }
+    />
+  );
 }
 
 /** The emotes of the server; after one, all wait out the cooldown. */
