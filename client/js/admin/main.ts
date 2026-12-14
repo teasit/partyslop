@@ -16,6 +16,7 @@ import {
   type AdminMusic,
   type AdminOverview,
   type AdminProfile,
+  type AdminTrainingGame,
   type Rating,
 } from '/shared/protocol.js';
 import { wordmark } from '../common/brand.js';
@@ -128,7 +129,7 @@ app.append(
   h(
     'section.panel',
     { 'data-anchor': 'panel:training' },
-    h('h2', emojiImg('🎳', 22), ` ${t('admin.training.title')}`),
+    h('h2', emojiImg('🧪', 22), ` ${t('admin.training.title')}`),
     trainingEl,
   ),
   // loads itself (not part of the overview polling – it would close the editor)
@@ -462,78 +463,68 @@ function renderProfiles(list: AdminProfile[]) {
 let editing = false;
 let timer: ReturnType<typeof setTimeout> | undefined;
 
-/** Bowling training data: how many throws, download all, the latest ones. */
-interface TrainingRow {
-  file: string;
-  at: string;
-  player: string;
-  target: string | null;
-  label: { dir?: string; timing?: string } | null;
-  angle: number;
-  method: string;
-  knocked: number;
-  samples: number;
-}
+/** Training data of the games with a training mode: how many, download all, the latest ones. */
 async function renderTraining() {
   try {
-    const res = await fetch('/api/admin/bowling-training', { cache: 'no-store' });
+    const res = await fetch('/api/admin/training', { cache: 'no-store' });
     if (!res.ok) return;
-    const { throws } = (await res.json()) as { throws: TrainingRow[] };
-    keepScroll(() => drawTraining(throws));
+    const { games } = (await res.json()) as { games: AdminTrainingGame[] };
+    keepScroll(() => drawTraining(games));
   } catch {
     // the server is gone – the overview says so
   }
 }
 
-function drawTraining(throws: TrainingRow[]) {
+function drawTraining(games: AdminTrainingGame[]) {
   const el = clear(trainingEl);
   el.append(h('div.muted.admin-hint', t('admin.training.hint')));
-  if (!throws.length) {
-    el.append(h('div.muted', t('admin.training.none')));
-    return;
-  }
-  el.append(
-    h(
+  for (const g of games) {
+    const head = h(
       'div.row.wrap',
+      h('b', emojiImg(g.icon, 18), ` ${t(`${g.id}.name`)}:`),
+      g.count
+        ? h(
+            'b',
+            t('admin.training.count', {
+              n: g.count,
+              labelled: g.rows.filter((x) => x.felt).length,
+            }),
+          )
+        : h('span.muted', t('admin.training.none')),
+      g.count
+        ? h(
+            'a.btn.small.yellow',
+            { href: `/api/admin/training/${g.id}/export`, download: '' },
+            emojiImg('💾', 16),
+            ` ${t('admin.training.download')}`,
+          )
+        : null,
+    );
+    el.append(h('div.admin-training-game', { 'data-game': g.id }, head));
+    if (!g.rows.length) continue;
+    const cols = Object.keys(g.rows[0].cols);
+    el.append(
       h(
-        'b',
-        t('admin.training.count', {
-          n: throws.length,
-          labelled: throws.filter((x) => x.label && (x.label.dir || x.label.timing)).length,
-        }),
-      ),
-      h(
-        'a.btn.small.yellow',
-        { href: '/api/admin/bowling-training/export', download: '' },
-        emojiImg('💾', 16),
-        ` ${t('admin.training.download')}`,
-      ),
-    ),
-  );
-  el.append(
-    h(
-      'table.admin-training',
-      h(
-        'tr',
-        ['when', 'player', 'target', 'measured', 'label', 'pins'].map((k) =>
-          h('th', t(`admin.training.col.${k}`)),
+        'table.admin-training',
+        h(
+          'tr',
+          h('th', t('admin.training.col.when')),
+          h('th', t('admin.training.col.player')),
+          cols.map((k) => h('th', t(`${g.id}.training.col.${k}`))),
+          h('th', t('admin.training.col.felt')),
         ),
-      ),
-      throws
-        .slice(0, 15)
-        .map((x) =>
+        g.rows.slice(0, 15).map((x) =>
           h(
             'tr',
             h('td', new Date(x.at).toLocaleString()),
             h('td', x.player),
-            h('td', x.target || '–'),
-            h('td', `${x.angle}° (${x.method})`),
-            h('td', [x.label?.dir, x.label?.timing].filter(Boolean).join(' · ') || '–'),
-            h('td', String(x.knocked)),
+            cols.map((k) => h('td', String(x.cols[k] ?? '–'))),
+            h('td', x.felt || '–'),
           ),
         ),
-    ),
-  );
+      ),
+    );
+  }
 }
 
 /** Song Quiz downloads + YouTube cookies (404: no music library on this server). */

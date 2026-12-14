@@ -282,6 +282,12 @@ export async function adminReq(srv: TestServer, method: string, p: string, body?
   return { status: res.status, json, text };
 }
 
+/** The saved training records of a game as the admin page lists them (newest first). */
+export async function trainingRows(srv: TestServer, game: string): Promise<Msg[]> {
+  const { json } = await adminReq(srv, 'GET', '/api/admin/training');
+  return (json.games as Msg[]).find((g) => g.id === game)?.rows ?? [];
+}
+
 /** Makes a profile VIP (pin) or a normal profile again (null) – on the admin page. */
 export async function setVip(srv: TestServer, id: string, pin: string | null) {
   return adminReq(srv, 'POST', '/api/admin/vip', { id, pin });

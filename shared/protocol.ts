@@ -335,6 +335,22 @@ export interface AdminMusic {
 }
 
 /** GET /api/admin/overview (admin port). */
+/** A saved training record on the admin page: the game's columns and how the player felt it went. */
+export interface TrainingRow {
+  /** column → value; the header is the game's text `<id>.training.col.<column>` */
+  cols: Record<string, string | number>;
+  /** the player's label in short, null: not labelled */
+  felt: string | null;
+}
+
+/** Training data of one game (GET /api/admin/training): newest first. */
+export interface AdminTrainingGame {
+  id: string;
+  icon: string;
+  count: number;
+  rows: (TrainingRow & { file: string; at: string; player: string; label: unknown })[];
+}
+
 export interface AdminOverview {
   version: string;
   startedAt: number;

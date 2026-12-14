@@ -33,7 +33,7 @@ import {
   POS_MAX,
 } from '../shared/games/bowling.ts';
 import { launchOf, simulate, randomThrow } from '../server/games/bowling/sim.ts';
-import { startServer, setupTable, adminReq } from './helpers.ts';
+import { startServer, setupTable, trainingRows } from './helpers.ts';
 
 // ------------------------------------------------------------------ swing model (recorded data)
 
@@ -688,14 +688,14 @@ describe('bowling over the network', () => {
       // saved: the admin page lists it
       let list;
       for (let i = 0; i < 20; i++) {
-        list = (await adminReq(srv, 'GET', '/api/admin/bowling-training')).json.throws;
+        list = await trainingRows(srv, 'bowling');
         if (list.length) break;
         await new Promise((r) => setTimeout(r, 100));
       }
       assert.equal(list.length, 1);
-      assert.equal(list[0].target, 'straight');
+      assert.equal(list[0].cols.target, 'straight');
       assert.equal(list[0].player, 'Tia');
-      assert.equal(list[0].samples, rec.samples.length);
+      assert.equal(list[0].cols.samples, rec.samples.length);
       assert.equal(list[0].label, null);
 
       // the label: only for one's own throw, merged into the file
@@ -708,14 +708,14 @@ describe('bowling over the network', () => {
       });
       await ph.ws.game('rolled', (d) => d.training.label.timing === 'good');
       for (let i = 0; i < 20; i++) {
-        list = (await adminReq(srv, 'GET', '/api/admin/bowling-training')).json.throws;
+        list = await trainingRows(srv, 'bowling');
         if (list[0].label?.timing) break;
         await new Promise((r) => setTimeout(r, 100));
       }
       assert.deepEqual(list[0].label, { dir: 'straight', timing: 'good' });
 
       // everything as one download, with the raw samples and what happened on the lane
-      const all = await fetch(`${srv.H}/api/admin/bowling-training/export`);
+      const all = await fetch(`${srv.H}/api/admin/training/bowling/export`);
       assert.match(all.headers.get('content-disposition') || '', /attachment/);
       const data = (await all.json()) as {
         recording: { samples: unknown[] };
@@ -735,10 +735,7 @@ describe('bowling over the network', () => {
       ph.ws.send({ t: 'game', a: 'throw', swing: randomThrow(0.5), rec: { samples: [[1, 'x']] } });
       await ph.ws.game('rolled', (d) => d.result.id !== rolled.result.id);
       await new Promise((r) => setTimeout(r, 300));
-      assert.equal(
-        (await adminReq(srv, 'GET', '/api/admin/bowling-training')).json.throws.length,
-        1,
-      );
+      assert.equal((await trainingRows(srv, 'bowling')).length, 1);
       host.send({ t: 'abort' });
       ph.ws.close();
       host.close();
@@ -752,7 +749,7 @@ describe('bowling over the network', () => {
     host.send({ t: 'next' });
     const aim = await phones[0].ws.game('aim');
     assert.equal(aim.target, null);
-    const before = (await adminReq(srv, 'GET', '/api/admin/bowling-training')).json.throws.length;
+    const before = (await trainingRows(srv, 'bowling')).length;
     phones[0].ws.send({
       t: 'game',
       a: 'throw',
@@ -767,10 +764,7 @@ describe('bowling over the network', () => {
     const rolled = await phones[0].ws.game('rolled');
     assert.equal(rolled.training, null);
     await new Promise((r) => setTimeout(r, 200));
-    assert.equal(
-      (await adminReq(srv, 'GET', '/api/admin/bowling-training')).json.throws.length,
-      before,
-    );
+    assert.equal((await trainingRows(srv, 'bowling')).length, before);
     host.send({ t: 'abort' });
     phones[0].ws.close();
     host.close();
