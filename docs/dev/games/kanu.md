@@ -15,9 +15,9 @@ the number of boats, players pick their team).
 | [`server/games/kanu/index.ts`](../../../server/games/kanu/index.ts)       | `Kanu`: boats from the teams, calibration phase, races (20 Hz ticks), results, scores                                                  |
 | [`server/games/kanu/bot.ts`](../../../server/games/kanu/bot.ts)           | the bot: paddles on the side that turns towards `aim`, alternates on course                                                            |
 | [`client/games/kanu/paddle.ts`](../../../client/games/kanu/paddle.ts)     | gravity stream, `PoseCatcher` (a pose = held still), live strokes                                                                      |
-| [`client/games/kanu/player.ts`](../../../client/games/kanu/player.ts)     | the phone: calibration, paddle gauge or buttons, steering hint                                                                         |
+| [`client/games/kanu/player.tsx`](../../../client/games/kanu/player.tsx)   | the phone: calibration, paddle gauge or buttons, steering hint                                                                         |
 | [`client/games/kanu/scene.ts`](../../../client/games/kanu/scene.ts)       | the 3D river (3D kit): water, banks, props, buoys, boom and gates, boats with seated avatars and paddles, chase camera                 |
-| [`client/games/kanu/host.ts`](../../../client/games/kanu/host.ts)         | the TV: intro, calibration overview, split screen (one `Stage3D` per boat), results                                                    |
+| [`client/games/kanu/host.tsx`](../../../client/games/kanu/host.tsx)       | the TV: intro, calibration overview, split screen (one `Stage3D` per boat), results                                                    |
 | [`client/games/kanu/dev3d.ts`](../../../client/games/kanu/dev3d.ts)       | camera poses for `scripts/scene3d.ts kanu`                                                                                             |
 | [`client/games/kanu/fixtures.ts`](../../../client/games/kanu/fixtures.ts) | TV preview: intro, calibration, 1–4 boats, result                                                                                      |
 

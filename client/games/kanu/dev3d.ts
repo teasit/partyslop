@@ -6,28 +6,6 @@ import { Stage3D } from '/js/common/3d/index.js';
 import { buildCourse, laneX, type BoatInfo } from '/shared/games/kanu.js';
 import { BoatCam, RiverWorld, riverStage } from './scene.js';
 
-/** A simple figure (the real avatars need the platform). */
-function fig(color: string, back: boolean) {
-  const c = document.createElement('canvas');
-  c.width = 32;
-  c.height = 48;
-  const g = c.getContext('2d')!;
-  g.fillStyle = color;
-  g.fillRect(8, 14, 16, 22);
-  g.fillRect(10, 36, 5, 12);
-  g.fillRect(17, 36, 5, 12);
-  g.fillStyle = '#f2d7a6';
-  g.fillRect(9, 0, 14, 14);
-  g.fillStyle = '#5a3a22';
-  g.fillRect(9, 0, 14, back ? 10 : 4);
-  if (!back) {
-    g.fillStyle = '#000';
-    g.fillRect(12, 6, 2, 2);
-    g.fillRect(18, 6, 2, 2);
-  }
-  return c;
-}
-
 const COLORS = ['#ff4057', '#4a8cff', '#6fdc4a', '#ffd23f'];
 const CREWS = [1, 3, 8, 2];
 
@@ -48,12 +26,7 @@ export async function setup(parent: HTMLElement) {
   const boats = COLORS.map((color, i) => {
     const crew = Array.from({ length: CREWS[i] }, (_, k) => `t${i}p${k}`);
     const info: BoatInfo = { team: i, name: `Team ${i + 1}`, color, lane: i, crew };
-    const av = new Map(
-      crew.map((pid, k) => [
-        pid,
-        { front: fig(COLORS[(i + k) % 4], false), back: fig(COLORS[(i + k) % 4], true) },
-      ]),
-    );
+    const av = new Map(crew.map((pid, k) => [pid, { id: pid, color: COLORS[(i + k) % 4] }]));
     const viz = world.addBoat(info, av);
     stage.tags.add(`b${i}`, info.name, { color: parseInt(color.slice(1), 16) });
     return viz;
