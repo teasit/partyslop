@@ -7,7 +7,7 @@
 | 2–12    | –     | rates along | ✘ (real time) |
 
 Needs the phones' **microphone** – browsers only allow it on secure pages, see
-[HTTPS](../../README.md#https-microphone--motion-sensors). Without HTTPS the game still works with
+[HTTPS](../../README.md#ports--security). Without HTTPS the game still works with
 _Bewertung: Nur Publikum_.
 
 ## How to play

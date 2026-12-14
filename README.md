@@ -1,4 +1,4 @@
-# PARTY SLOP 🎮
+# PARTY SLOP <img src="public/img/icons/tv.svg" alt="" height="36">
 
 ![GitHub Release](https://img.shields.io/github/v/release/teasit/partyslop)
 ![Docker Build Status](https://img.shields.io/github/actions/workflow/status/teasit/partyslop/docker.yml?logo=docker&label=beta%20build&branch=main)
@@ -11,30 +11,27 @@ All features in detail: [docs/features.md](docs/features.md).
 
 <img src="https://raw.githubusercontent.com/teasit/partyslop/media/partyslop.gif" alt="Bots playing a few of the games on the PARTYSLOP TV buddy's screen, channel after channel with TV static in between, ending on the PARTYSLOP wordmark" width="100%">
 
-|     | Game                | Docs                                                        |
-| --- | ------------------- | ----------------------------------------------------------- |
-| 🔢  | Schätzomat          | [schaetzomat.md](docs/games/schaetzomat.md)                 |
-| 🃏  | Quiz Poker          | [quiz-poker.md](docs/games/quiz-poker.md)                   |
-| 🎵  | Song Quiz           | [song-quiz.md](docs/games/song-quiz.md)                     |
-| 🤥  | Lügenbaron          | [luegenbaron.md](docs/games/luegenbaron.md)                 |
-| 🏷️  | Preisfieber         | [preisfieber.md](docs/games/preisfieber.md)                 |
-| 🖍️  | Kritzeln            | [kritzeln.md](docs/games/kritzeln.md)                       |
-| 🤐  | Wortverbot          | [wortverbot.md](docs/games/wortverbot.md)                   |
-| 🗺️  | Kartenraten         | [kartenraten.md](docs/games/kartenraten.md)                 |
-| 🤡  | Dummkopf            | [dummkopf.md](docs/games/dummkopf.md)                       |
-| 🎤  | Pointen Duell       | [pointen-duell.md](docs/games/pointen-duell.md)             |
-| 👵  | Deine Mutter Battle | [deine-mutter-battle.md](docs/games/deine-mutter-battle.md) |
-| ⚪  | Mühle               | [muehle.md](docs/games/muehle.md)                           |
-| 🥗  | Wortsalat           | [wortsalat.md](docs/games/wortsalat.md)                     |
-| 📻  | Reimschlacht        | [reimschlacht.md](docs/games/reimschlacht.md)               |
-| 🕵️  | Wer bin ich?        | [wer-bin-ich.md](docs/games/wer-bin-ich.md)                 |
-| 🃏  | Pärchenjagd         | [paerchenjagd.md](docs/games/paerchenjagd.md)               |
-| 🏝️  | Besiedeln           | [besiedeln.md](docs/games/besiedeln.md)                     |
+|                                                                             | Game                                 | Docs                                                        |
+| --------------------------------------------------------------------------- | ------------------------------------ | ----------------------------------------------------------- |
+| <img src="public/img/icons/numbers.svg" alt="" width="24" height="24">      | Schätzomat / Guesstimator            | [schaetzomat.md](docs/games/schaetzomat.md)                 |
+| <img src="public/img/icons/cards.svg" alt="" width="24" height="24">        | Quiz Poker                           | [quiz-poker.md](docs/games/quiz-poker.md)                   |
+| <img src="public/img/icons/note.svg" alt="" width="24" height="24">         | Song Quiz                            | [song-quiz.md](docs/games/song-quiz.md)                     |
+| <img src="public/img/icons/liar.svg" alt="" width="24" height="24">         | Lügenbaron / Baron of Lies           | [luegenbaron.md](docs/games/luegenbaron.md)                 |
+| <img src="public/img/icons/tag.svg" alt="" width="24" height="24">          | Preisfieber / Price Fever            | [preisfieber.md](docs/games/preisfieber.md)                 |
+| <img src="public/img/icons/crayon.svg" alt="" width="24" height="24">       | Kritzeln / Doodle                    | [kritzeln.md](docs/games/kritzeln.md)                       |
+| <img src="public/img/icons/zipper-mouth.svg" alt="" width="24" height="24"> | Wortverbot / Forbidden Words         | [wortverbot.md](docs/games/wortverbot.md)                   |
+| <img src="public/img/icons/map.svg" alt="" width="24" height="24">          | Kartenraten / Map Guess              | [kartenraten.md](docs/games/kartenraten.md)                 |
+| <img src="public/img/icons/clown.svg" alt="" width="24" height="24">        | Dummkopf / Durak                     | [dummkopf.md](docs/games/dummkopf.md)                       |
+| <img src="public/img/icons/mic.svg" alt="" width="24" height="24">          | Pointen Duell / Punchline Duel       | [pointen-duell.md](docs/games/pointen-duell.md)             |
+| <img src="public/img/icons/granny.svg" alt="" width="24" height="24">       | Deine Mutter Battle / Yo Mama Battle | [deine-mutter-battle.md](docs/games/deine-mutter-battle.md) |
+| <img src="public/img/icons/dot-off.svg" alt="" width="24" height="24">      | Mühle / Nine Men's Morris            | [muehle.md](docs/games/muehle.md)                           |
+| <img src="public/img/icons/salad.svg" alt="" width="24" height="24">        | Wortsalat / Word Salad               | [wortsalat.md](docs/games/wortsalat.md)                     |
+| <img src="public/img/icons/radio.svg" alt="" width="24" height="24">        | Reimschlacht / Rhyme Battle          | [reimschlacht.md](docs/games/reimschlacht.md)               |
+| <img src="public/img/icons/detective.svg" alt="" width="24" height="24">    | Wer bin ich? / Who Am I?             | [wer-bin-ich.md](docs/games/wer-bin-ich.md)                 |
+| <img src="public/img/icons/cards.svg" alt="" width="24" height="24">        | Pärchenjagd / Pair Hunt              | [paerchenjagd.md](docs/games/paerchenjagd.md)               |
+| <img src="public/img/icons/island.svg" alt="" width="24" height="24">       | Besiedeln                            | [besiedeln.md](docs/games/besiedeln.md)                     |
 
-> [!NOTE]
-> Games marked as `beta` are only available in the Docker `:beta` image or by setting `BETA_GAMES=1`.
->
-> See also the game specific documentation: [docs/games/](docs/games/)
+See also the game specific documentation: [docs/games/](docs/games/)
 
 ## Quick start
 
@@ -65,22 +62,19 @@ see [Development](docs/development.md#running-without-docker).
 
 ## Ports & security
 
-| Port                       | Purpose                                                                                                                                   | Exposure                                                                           |
-| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `8080`                     | App, REST + WebSocket                                                                                                                     | Must be published to the internet for Remote Play (ideally behind a reverse proxy) |
-| `8081`                     | Admin page. Profile management, lobby management, Discord bot settings, AI moderator usage overiew, shop management etc.                  | **Never** to the internet: `localhost` only (as in the example) or LAN only        |
-| `HTTPS_PORT` (e.g. `8443`) | Optional: App with self-signed certificater. If you don't have/want a reverse proxy. See also: [HTTPS](#https-microphone--motion-sensors) | like `8080`                                                                        |
+| Port                       | Purpose                                                                                                                   | Exposure                                                                           |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `8080`                     | App, REST + WebSocket                                                                                                     | Must be published to the internet for Remote Play (ideally behind a reverse proxy) |
+| `8081`                     | Admin page. Profile management, lobby management, Discord bot settings, AI moderator usage overview, shop management etc. | **Never** to the internet: `localhost` only (as in the example) or LAN only        |
+| `HTTPS_PORT` (e.g. `8443`) | Optional: App with a self-signed certificate, if you don't have/want a reverse proxy.                                     | like `8080`                                                                        |
 
-## HTTPS (microphone & motion sensors)
-
-Browsers only give web pages the **microphone** ([Karaoke](docs/games/karaoke.md)) and the
-**motion sensors** ([Bowling](docs/games/bowling.md),
-[Schnappschuss Spektakel](docs/games/schnappschuss-spektakel.md)) on secure pages. For all games to work correctly, either:
-
-- set `HTTPS_PORT=8443` (and publish the port): the server creates a self-signed certificate,
-  the QR code leads to `https://<server>:8443/…`, every phone confirms the browser warning once
-  ("Erweitert → Weiter zu …"); or
-- use a reverse proxy with a real certificate (`PUBLIC_URL=https://…`) and `TRUST_PROXY=1`, or pass your own certificate with `TLS_CERT`/`TLS_KEY`.
+> [!IMPORTANT]
+> Some game mechanics only work over secure web traffic (HTTPS): browsers only give web pages the
+> **microphone** ([Karaoke](docs/games/karaoke.md)) and the **motion sensors**
+> ([Bowling](docs/games/bowling.md), [Schnappschuss Spektakel](docs/games/schnappschuss-spektakel.md))
+> on secure pages. Either put the app behind a reverse proxy with a real certificate
+> (`PUBLIC_URL=https://…`, `TRUST_PROXY=1`), or set `HTTPS_PORT` for a self-signed certificate
+> (every phone confirms the browser warning once) or pass your own with `TLS_CERT`/`TLS_KEY`.
 
 ## Environment variables
 
@@ -90,6 +84,7 @@ Browsers only give web pages the **microphone** ([Karaoke](docs/games/karaoke.md
 | `PUBLIC_URL`           | –               | Address phones use to reach the player port, e.g. `https://party.example.com`. Used for the QR code. If unset, it is derived from the address the host screen was opened with.                         |
 | `HTTPS_PORT`           | `0` (off)       | Serves the player app on this port over HTTPS as well; the QR code then points there.                                                                                                                  |
 | `TLS_CERT` / `TLS_KEY` | –               | Own certificate + key (PEM files). Without them a self-signed certificate is created once in `/data/tls`.                                                                                              |
+| `BETA_GAMES`           | `0`             | `1` also offers the games still in testing (marked **BETA** in the game selection) on a release image; `0` hides them on the Docker `:beta` image.                                                     |
 | `TRUST_PROXY`          | `0`             | Set to `1` when a reverse proxy sits in front of the player port (uses `X-Forwarded-For/-Proto`, sets `Secure` cookies on HTTPS).                                                                      |
 | `DISCORD_TOKEN`        | -               | See also: [Discord bot](docs/discord-bot.md)                                                                                                                                                           |
 | `DISCORD`              | `0`             | See also: [Discord bot](docs/discord-bot.md)                                                                                                                                                           |
@@ -122,15 +117,20 @@ Images (emotes, shop items) are read on start; emotes are also managed on the ad
 
 ## Documentation
 
-|                                          |                                                                                                                                |
-| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------ |
-| [Configuration](docs/configuration.md)   | all environment variables                                                                                                      |
-| [Features](docs/features.md)             | profiles, avatars, shop, gold, achievements, arcade, emotes, teams, audience, TV view, VIPs, 18+/SFW/kids, demo mode, security |
-| [AI moderator](docs/ai-moderator.md)     | a voice that comments on the games (Claude / OpenAI): setup, cost, privacy                                                     |
-| [Discord bot](docs/discord-bot.md)       | posts open lobbies to Discord channels                                                                                         |
-| [Content files](docs/shares/content.md)  | the common format of all text content                                                                                          |
-| [Development](docs/development.md)       | running without Docker, debugging, tests, project layout, translations, CI                                                     |
-| [Writing a game](server/games/README.md) | the game module contract                                                                                                       |
+- [Configuration](docs/configuration.md)<br>
+  all environment variables
+- [Features](docs/features.md)<br>
+  profiles, avatars, shop, gold, achievements, arcade, emotes, teams, audience, TV view, VIPs, 18+/SFW/kids, demo mode, security
+- [AI moderator](docs/ai-moderator.md)<br>
+  a voice that comments on the games (Claude / OpenAI): setup, cost, privacy
+- [Discord bot](docs/discord-bot.md)<br>
+  posts open lobbies to Discord channels
+- [Content files](docs/shares/content.md)<br>
+  the common format of all text content
+- [Development](docs/development.md)<br>
+  running without Docker, debugging, tests, project layout, translations, CI
+- [Writing a game](server/games/README.md)<br>
+  the game module contract
 
 ## License & legal
 

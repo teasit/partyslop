@@ -990,4 +990,42 @@ export const AWARDS: Record<string, string[]> = {
     put(g, 3, 10, 'Y');
     put(g, 12, 10, 'Y');
   }),
+
+  granny: ROWS(
+    '................',
+    '......mmmm......',
+    '.....mmMMmm.....',
+    '......mmmm......',
+    '....mmmmmmmm....',
+    '...mmMmmmmMmm...',
+    '..mmssssssssmm..',
+    '..mssssssssssm..',
+    '..skkkksskkkkS..',
+    '..skwwkkkkwwkS..',
+    '..skkkksskkkkS..',
+    '..spsssssssspS..',
+    '...sskssssksS...',
+    '....sskkkkSS....',
+    '................',
+    '................',
+  ),
+
+  island: ROWS(
+    '................',
+    '....ggg..ggg....',
+    '..ggGGgggGGgg...',
+    '.gG...gnnG..Gg..',
+    '.g.....nn....g..',
+    '.......nn.......',
+    '........nn......',
+    '........nN......',
+    '........nN......',
+    '........nN......',
+    '.....yyynNyyy...',
+    '...yyyyyyyyyyYY.',
+    '.bbbbbbbbbbbbbb.',
+    '.bBbbbBbbbbBbbb.',
+    '................',
+    '................',
+  ),
 };
