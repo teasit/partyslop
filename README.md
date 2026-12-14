@@ -11,25 +11,25 @@ All features in detail: [docs/features.md](docs/features.md).
 
 <img src="https://raw.githubusercontent.com/teasit/partyslop/media/partyslop.gif" alt="Bots playing a few of the games on the PARTYSLOP TV buddy's screen, channel after channel with TV static in between, ending on the PARTYSLOP wordmark" width="100%">
 
-|                                                                             | Game                                 | Docs                                                        |
-| --------------------------------------------------------------------------- | ------------------------------------ | ----------------------------------------------------------- |
-| <img src="public/img/icons/numbers.svg" alt="" width="24" height="24">      | Schätzomat / Guesstimator            | [schaetzomat.md](docs/games/schaetzomat.md)                 |
-| <img src="public/img/icons/cards.svg" alt="" width="24" height="24">        | Quiz Poker                           | [quiz-poker.md](docs/games/quiz-poker.md)                   |
-| <img src="public/img/icons/note.svg" alt="" width="24" height="24">         | Song Quiz                            | [song-quiz.md](docs/games/song-quiz.md)                     |
-| <img src="public/img/icons/liar.svg" alt="" width="24" height="24">         | Lügenbaron / Baron of Lies           | [luegenbaron.md](docs/games/luegenbaron.md)                 |
-| <img src="public/img/icons/tag.svg" alt="" width="24" height="24">          | Preisfieber / Price Fever            | [preisfieber.md](docs/games/preisfieber.md)                 |
-| <img src="public/img/icons/crayon.svg" alt="" width="24" height="24">       | Kritzeln / Doodle                    | [kritzeln.md](docs/games/kritzeln.md)                       |
-| <img src="public/img/icons/zipper-mouth.svg" alt="" width="24" height="24"> | Wortverbot / Forbidden Words         | [wortverbot.md](docs/games/wortverbot.md)                   |
-| <img src="public/img/icons/map.svg" alt="" width="24" height="24">          | Kartenraten / Map Guess              | [kartenraten.md](docs/games/kartenraten.md)                 |
-| <img src="public/img/icons/clown.svg" alt="" width="24" height="24">        | Dummkopf / Durak                     | [dummkopf.md](docs/games/dummkopf.md)                       |
-| <img src="public/img/icons/mic.svg" alt="" width="24" height="24">          | Pointen Duell / Punchline Duel       | [pointen-duell.md](docs/games/pointen-duell.md)             |
-| <img src="public/img/icons/granny.svg" alt="" width="24" height="24">       | Deine Mutter Battle / Yo Mama Battle | [deine-mutter-battle.md](docs/games/deine-mutter-battle.md) |
-| <img src="public/img/icons/dot-off.svg" alt="" width="24" height="24">      | Mühle / Nine Men's Morris            | [muehle.md](docs/games/muehle.md)                           |
-| <img src="public/img/icons/salad.svg" alt="" width="24" height="24">        | Wortsalat / Word Salad               | [wortsalat.md](docs/games/wortsalat.md)                     |
-| <img src="public/img/icons/radio.svg" alt="" width="24" height="24">        | Reimschlacht / Rhyme Battle          | [reimschlacht.md](docs/games/reimschlacht.md)               |
-| <img src="public/img/icons/detective.svg" alt="" width="24" height="24">    | Wer bin ich? / Who Am I?             | [wer-bin-ich.md](docs/games/wer-bin-ich.md)                 |
-| <img src="public/img/icons/cards.svg" alt="" width="24" height="24">        | Pärchenjagd / Pair Hunt              | [paerchenjagd.md](docs/games/paerchenjagd.md)               |
-| <img src="public/img/icons/island.svg" alt="" width="24" height="24">       | Besiedeln                            | [besiedeln.md](docs/games/besiedeln.md)                     |
+|                                                                          | Game                                 | Docs                                                        |
+| ------------------------------------------------------------------------ | ------------------------------------ | ----------------------------------------------------------- |
+| <img src="public/img/games/quiz.svg" alt="" width="24" height="24">      | Schätzomat / Guesstimator            | [schaetzomat.md](docs/games/schaetzomat.md)                 |
+| <img src="public/img/games/poker.svg" alt="" width="24" height="24">     | Quiz Poker                           | [quiz-poker.md](docs/games/quiz-poker.md)                   |
+| <img src="public/img/games/songs.svg" alt="" width="24" height="24">     | Song Quiz                            | [song-quiz.md](docs/games/song-quiz.md)                     |
+| <img src="public/img/games/bluff.svg" alt="" width="24" height="24">     | Lügenbaron / Baron of Lies           | [luegenbaron.md](docs/games/luegenbaron.md)                 |
+| <img src="public/img/games/price.svg" alt="" width="24" height="24">     | Preisfieber / Price Fever            | [preisfieber.md](docs/games/preisfieber.md)                 |
+| <img src="public/img/games/draw.svg" alt="" width="24" height="24">      | Kritzeln / Doodle                    | [kritzeln.md](docs/games/kritzeln.md)                       |
+| <img src="public/img/games/taboo.svg" alt="" width="24" height="24">     | Wortverbot / Forbidden Words         | [wortverbot.md](docs/games/wortverbot.md)                   |
+| <img src="public/img/games/geo.svg" alt="" width="24" height="24">       | Kartenraten / Map Guess              | [kartenraten.md](docs/games/kartenraten.md)                 |
+| <img src="public/img/games/durak.svg" alt="" width="24" height="24">     | Dummkopf / Durak                     | [dummkopf.md](docs/games/dummkopf.md)                       |
+| <img src="public/img/games/quip.svg" alt="" width="24" height="24">      | Pointen Duell / Punchline Duel       | [pointen-duell.md](docs/games/pointen-duell.md)             |
+| <img src="public/img/games/mutter.svg" alt="" width="24" height="24">    | Deine Mutter Battle / Yo Mama Battle | [deine-mutter-battle.md](docs/games/deine-mutter-battle.md) |
+| <img src="public/img/games/muehle.svg" alt="" width="24" height="24">    | Mühle / Nine Men's Morris            | [muehle.md](docs/games/muehle.md)                           |
+| <img src="public/img/games/salad.svg" alt="" width="24" height="24">     | Wortsalat / Word Salad               | [wortsalat.md](docs/games/wortsalat.md)                     |
+| <img src="public/img/games/rap.svg" alt="" width="24" height="24">       | Reimschlacht / Rhyme Battle          | [reimschlacht.md](docs/games/reimschlacht.md)               |
+| <img src="public/img/games/whoami.svg" alt="" width="24" height="24">    | Wer bin ich? / Who Am I?             | [wer-bin-ich.md](docs/games/wer-bin-ich.md)                 |
+| <img src="public/img/games/memory.svg" alt="" width="24" height="24">    | Pärchenjagd / Pair Hunt              | [paerchenjagd.md](docs/games/paerchenjagd.md)               |
+| <img src="public/img/games/besiedeln.svg" alt="" width="24" height="24"> | Besiedeln                            | [besiedeln.md](docs/games/besiedeln.md)                     |
 
 See also the game specific documentation: [docs/games/](docs/games/)
 
