@@ -15,6 +15,12 @@
  *   the rolled number flash after the dice, the harvest rises from the buildings
  * - the phone: corners, edges or tiles to tap glow; the chosen one shows the piece as a ghost;
  *   pinch / wheel to zoom, drag to pan, + − ⟲ buttons (`zoom: true`)
+ *
+ * On Mars (`table.world`) the same board in other pictures: the starry sky with an orange haze at
+ * the rim instead of the sea, red ground, rocks and craters, solar panels, ice, methane vents
+ * (puffing) and rusty iron slopes; rovers instead of sheep; domes (a habitat, a glass dome city
+ * with an antenna) and astronauts; a dust devil under a dust storm; landing pads with landers;
+ * Phobos passing by, shooting stars, and a UFO instead of the kraken.
  */
 import { ZoomView } from '/js/common/zoom.js';
 import {
@@ -34,6 +40,7 @@ import {
   type Res,
   type Table,
   type Terrain,
+  type World,
 } from '/shared/games/besiedeln.js';
 
 const SQ3 = Math.sqrt(3);
@@ -191,6 +198,23 @@ const PAL: Pal = {
   A: '#1e1830',
   i: '#ffd23f',
 };
+/** Mars: the rocks rusty, plus steel, solar blue, methane violet */
+const MARS_PAL: Pal = {
+  ...PAL,
+  r: '#b4745c',
+  R: '#7a4434',
+  l: '#d8987a',
+  s: '#f4d0b0',
+  m: '#d88a5a',
+  M: '#7a3a24',
+  H: '#d6dae2',
+  L: '#9aa0ac',
+  K: '#5c6270',
+  E: '#2c4a8a',
+  f: '#c8a0f0',
+  F: '#7a52b0',
+  C: '#ff8a3c',
+};
 const PINE = [
   '...g...',
   '..ghg..',
@@ -338,6 +362,88 @@ const DOLPHIN_UP = [
   'DD.......',
   'D........',
 ];
+/** a solar panel on its stand (the plateau); its glint runs across now and then */
+const PANEL = ['...EEEEEE', '..EeEeEeK', '.EeEeEeK.', 'EEEEEEK..', '...K.....', '...K.....'];
+/** a methane vent: a violet mound with a dark hole (it puffs) */
+const VENT = ['..fff..', '.fFqFf.', 'fFFFFFF'];
+/** a small crater: only its rim (the ground shows inside) */
+const CRATER = ['..MMMM..', '.M....m.', 'M......m', '.m....m.', '..mmmm..'];
+const ICE = ['..b.', '.beD', 'beeD', 'eeDD'];
+/** a rover driving about the ice (like the sheep: two frames, then a stop with a blinking light) */
+const ROVER = [
+  ['..L....', '.Lyyyy.', 'LyyyyYY', '.q.q.q.'],
+  ['..L....', '.Lyyyy.', 'LyyyyYY', 'q.q.q..'],
+  ['..x....', '.Lyyyy.', 'LyyyyYY', '.q.q.q.'],
+];
+/** the dust devil (Mars's robber): two frames of a swirling funnel */
+const DEVIL = [
+  ['mmMmmMm', '.mMmmM.', '.MmmMm.', '..mMm..', '..Mmm..', '...mM..', '..mM...', '...m...'],
+  ['MmmMmmM', '.MmmMm.', '.mMmmM.', '..Mmm..', '..mMm..', '..Mm...', '...Mm..', '...M...'],
+];
+/** sandy dust, framed dark: it has to show on the darkest ground */
+const DEVIL_PAL: Pal = { ...PAL, m: '#f4c89a', M: '#c8804e' };
+/** a habitat: a small dome in the seat's colour, a window highlight, a steel base with an airlock (framed: 13×11) */
+const HAB = outlined([
+  '...ppppp...',
+  '..pbpppPP..',
+  '.pbppppppP.',
+  '.ppppppppP.',
+  'pppppppppPP',
+  'pppppppppPP',
+  'HHHHHHHHHHH',
+  'HLLqqLLLLLK',
+  'KKKqqKKKKKK',
+]);
+/** a dome city: a glass dome with green inside on a ring in the seat's colour (framed: 21×14) */
+const DOME = outlined([
+  '......eeeeeee......',
+  '....eebbeeeeeeD....',
+  '...ebbeeeeeeeeeD...',
+  '..ebeeeeeeeeeeeeD..',
+  '.ebeeeegeeeeegeeeD.',
+  '.eeeeeggGeeeggGeeD.',
+  'eeeeegggGGeggggGeDD',
+  'eeeeggggGgggggGGeDD',
+  'pppppppppppppppppPP',
+  'HHHHHHHHqqHHHHHHHHK',
+  'KKKKKKKKqqKKKKKKKKK',
+  '.KKKKKKKKKKKKKKKKK.',
+]);
+/** Phobos drifting across the sky (Mars's passing ship) */
+const PHOBOS = outlined([
+  '...HHHL....',
+  '.HHLLLLLK..',
+  'HLLqLLLLKK.',
+  'HLLLLLLqLKK',
+  '.KLLLLqLKK.',
+  '..KKKKKKK..',
+]);
+/** a lander hovering by its landing pad (Mars's harbour boat) */
+const LANDER = ['...H...', '..HpH..', '.HLLLK.', '.HLyLK.', '.KKKKK.', 'K..K..K'];
+/** the UFO (Mars's kraken): a saucer with a little green alien under the glass (framed: 19×11) */
+const UFO_ROWS = [
+  '......eeeee......',
+  '.....ebbeeeD.....',
+  '....eegqgqgeD....',
+  '....eeggggGeD....',
+  '..HHHHHHHHHHHHH..',
+  '.HLyLLyLLyLLyLLK.',
+  'HLLLLLLLLLLLLLLKK',
+  '.KKKKKKKKKKKKKKK.',
+  '....KKKKKKKKK....',
+];
+const UFO = outlined(UFO_ROWS);
+/** snapped: the alien's eyes wide open */
+const UFO_SNAPPED = outlined(UFO_ROWS.map((r, y) => (y === 2 ? '....eegbgbgeD....' : r)));
+
+/** the resources on Mars: regolith, energy, water, methane, iron */
+export const RES_ICON_MARS: Record<Res, string[]> = {
+  wood: ['...mm..', '..mmMm.', '.mmmmMM', 'mmMmmMM', 'MMMMMMM'],
+  brick: outlined(['...yy', '..yy.', '.yyyy', '..yY.', '.yY..', 'yY...']),
+  wool: outlined(['..b..', '.beb.', '.bee.', 'beeeD', 'beeeD', '.DDD.']),
+  grain: outlined(['..f...', '..ff..', '.ffFf.', '.fFFf.', 'ffFFff', '.FFFF.']),
+  ore: ['...HHHH', '..HLLLK', '.HLLLKK', 'HLLLKK.', 'KKKKK..'],
+};
 export const RES_ICON: Record<Res, string[]> = {
   wood: ['..OOOO.', '.OooooO', 'OotTtoO', 'OotTtoO', 'OooooOO', '.OOOOO.'],
   brick: ['.xxXxx.', '.XXXXX.', 'xxXxxXx', 'XXXXXXX', 'xXxxXxx', 'XXXXXXX'],
@@ -396,22 +502,32 @@ function plate(icon: HTMLCanvasElement | null, text: string, hot: boolean, red: 
 }
 const PLATES = new Map<string, HTMLCanvasElement>();
 /** The chip in the middle of a tile: resource and number (6 and 8 in red); `hot`: just rolled. */
-function token(res: Res, n: number, hot: boolean): HTMLCanvasElement {
-  const key = `t|${res}|${n}|${hot}`;
+function token(world: World, res: Res, n: number, hot: boolean): HTMLCanvasElement {
+  const key = `t|${world}|${res}|${n}|${hot}`;
   let c = PLATES.get(key);
-  if (!c) PLATES.set(key, (c = plate(sprites().icon[res], String(n), hot, n === 6 || n === 8)));
+  if (!c)
+    PLATES.set(key, (c = plate(sprites(world).icon[res], String(n), hot, n === 6 || n === 8)));
   return c;
 }
 /** The sign of a harbour: "3:1", or the resource and "2:1". */
-function harborSign(res: Res | null): HTMLCanvasElement {
-  const key = `h|${res}`;
+function harborSign(world: World, res: Res | null): HTMLCanvasElement {
+  const key = `h|${world}|${res}`;
   let c = PLATES.get(key);
   if (!c)
     PLATES.set(
       key,
-      (c = plate(res ? sprites().icon[res] : null, res ? '2:1' : '3:1', false, false)),
+      (c = plate(res ? sprites(world).icon[res] : null, res ? '2:1' : '3:1', false, false)),
     );
   return c;
+}
+
+/**
+ * The world of the icons outside an island (the resource cards, the build buttons, the legend):
+ * the screens set it from the table (`inWorld` in board.tsx). An island draws in its own world.
+ */
+let ART: World = 'island';
+export function setArtWorld(world: World) {
+  ART = world;
 }
 
 interface Sprites {
@@ -432,11 +548,52 @@ interface Sprites {
   boat: Map<string, HTMLCanvasElement>;
   ship: { r: HTMLCanvasElement; l: HTMLCanvasElement };
   kraken: { live: HTMLCanvasElement; dead: HTMLCanvasElement; hit: HTMLCanvasElement };
+  /** Mars */
+  dome: Map<string, HTMLCanvasElement>;
+  panel: HTMLCanvasElement;
+  vent: HTMLCanvasElement;
+  crater: HTMLCanvasElement;
+  ice: HTMLCanvasElement;
+  devil: HTMLCanvasElement[];
 }
 
-let SPRITES: Sprites | null = null;
-function sprites(): Sprites {
-  if (SPRITES) return SPRITES;
+const SPRITES: Partial<Record<World, Sprites>> = {};
+function sprites(world: World = ART): Sprites {
+  return (SPRITES[world] ??= world === 'mars' ? marsSprites() : islandSprites());
+}
+/** The pieces of Mars: the island's set with Mars's rocks, icons, animals, ship, boat and kraken. */
+function marsSprites(): Sprites {
+  const base = islandSprites();
+  const P = MARS_PAL;
+  const ship = sprite(PHOBOS, P);
+  return {
+    ...base,
+    mountain: sprite(MOUNTAIN, P),
+    boulder: sprite(BOULDER, P),
+    sheep: ROVER.map((rows) => {
+      const r = sprite(rows, P);
+      return { r, l: flipX(r) };
+    }),
+    robber: sprite(outlined(DEVIL[0]), DEVIL_PAL),
+    icon: Object.fromEntries(
+      Object.entries(RES_ICON_MARS).map(([k, r]) => [k, sprite(r, { ...P, s: '#ffffff' })]),
+    ) as Record<Res, HTMLCanvasElement>,
+    hut: new Map(),
+    boat: new Map(),
+    dome: new Map(),
+    ship: { r: ship, l: flipX(ship) },
+    kraken: {
+      live: sprite(UFO, P),
+      dead: sprite(UFO_SNAPPED, P),
+      hit: sprite(
+        UFO.map((r) => r.replace(/[^.]/g, 'b')),
+        P,
+      ),
+    },
+    devil: DEVIL.map((r) => sprite(outlined(r), DEVIL_PAL)),
+  };
+}
+function islandSprites(): Sprites {
   /** lean frames: -1 … 2 (top rows shifted most) */
   const frames = (rows: string[], trunk: number) => {
     const w = rows[0].length + 4;
@@ -455,7 +612,7 @@ function sprites(): Sprites {
   const dUp = sprite(DOLPHIN_UP, PAL);
   const dFlat = sprite(DOLPHIN_FLAT, PAL);
   const dDown = sprite([...DOLPHIN_UP].reverse(), PAL);
-  SPRITES = {
+  return {
     pine: frames(PINE, 2),
     wheat: frames(WHEAT, 0),
     mountain: sprite(MOUNTAIN, PAL),
@@ -492,12 +649,22 @@ function sprites(): Sprites {
         PAL,
       ),
     },
+    dome: new Map(),
+    panel: sprite(PANEL, MARS_PAL),
+    vent: sprite(VENT, MARS_PAL),
+    crater: sprite(CRATER, MARS_PAL),
+    ice: sprite(ICE, MARS_PAL),
+    devil: [],
   };
-  return SPRITES;
 }
-const coloured = (cache: Map<string, HTMLCanvasElement>, rows: string[], color: string) => {
+const coloured = (
+  cache: Map<string, HTMLCanvasElement>,
+  rows: string[],
+  color: string,
+  pal: Pal = PAL,
+) => {
   let c = cache.get(color);
-  if (!c) cache.set(color, (c = sprite(rows, { ...PAL, p: color, P: shade(color, 0.7) })));
+  if (!c) cache.set(color, (c = sprite(rows, { ...pal, p: color, P: shade(color, 0.7) })));
   return c;
 };
 
@@ -513,8 +680,10 @@ function drawHouse(
   city: boolean,
   t = 0,
   wave = 0,
+  world: World = ART,
 ) {
-  const sp = sprites();
+  if (world === 'mars') return drawDome(g, x, y, color, city, t, wave);
+  const sp = sprites('island');
   const hut = coloured(sp.hut, HUT, color);
   g.fillStyle = 'rgba(20,12,28,0.35)';
   if (!city) {
@@ -543,6 +712,44 @@ function drawHouse(
 }
 
 /**
+ * Mars: a habitat (a small dome) or a dome city (a glass dome on a ring in the seat's colour,
+ * an antenna with the seat's flag) on corner (x, y) – in the same boxes as the island's houses.
+ */
+function drawDome(
+  g: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  color: string,
+  city: boolean,
+  t: number,
+  wave: number,
+) {
+  const sp = sprites('mars');
+  g.fillStyle = 'rgba(20,12,28,0.35)';
+  if (!city) {
+    g.fillRect(x - 5, y + 3, 13, 1);
+    g.drawImage(coloured(sp.hut, HAB, color, MARS_PAL), x - 6, y - 8);
+    return;
+  }
+  g.fillRect(x - 9, y + 3, 21, 1);
+  // the antenna behind the dome, the flag waving from its top
+  const px = x + 5;
+  const ty = y - 20;
+  g.fillStyle = '#140c1c';
+  g.fillRect(px - 1, ty, 3, 10);
+  g.fillStyle = '#d6dae2';
+  g.fillRect(px, ty + 1, 1, 9);
+  for (let c = 0; c < 5; c++) {
+    const off = Math.round(Math.sin(t * 7 - c * 1.3 + wave) * 0.8);
+    g.fillStyle = '#140c1c';
+    g.fillRect(px + 2 + c, ty + off, 1, 4);
+    g.fillStyle = c ? color : shade(color, 0.7);
+    g.fillRect(px + 2 + c, ty + 1 + off, 1, 2);
+  }
+  g.drawImage(coloured(sp.dome, DOME, color, MARS_PAL), x - 10, y - 11);
+}
+
+/**
  * A pixel sprite as an image URL: square (shown as a square <img> without stretching it), `pad` px
  * of room around it, scaled up 4× so the browser doesn't blur it.
  */
@@ -560,10 +767,12 @@ function iconUrl(src: HTMLCanvasElement, pad = 1): string {
 
 const ICON_URLS = new Map<string, string>();
 /** A resource's pixel icon as an image URL (for the cards on the phones and the TV). */
-export function resIconUrl(res: Res): string {
-  let u = ICON_URLS.get(res);
+export function resIconUrl(res: Res, world: World = ART): string {
+  const key = `${world}|${res}`;
+  let u = ICON_URLS.get(key);
   // the sheep has its frame for room already
-  if (!u) ICON_URLS.set(res, (u = iconUrl(sprites().icon[res], res === 'wool' ? 0 : 1)));
+  const pad = world === 'island' && res === 'wool' ? 0 : 1;
+  if (!u) ICON_URLS.set(key, (u = iconUrl(sprites(world).icon[res], pad)));
   return u;
 }
 
@@ -597,13 +806,22 @@ const PIECE_ICONS = new Map<string, PieceIconImg>();
  * The icon of a build button and the legend of costs: a road, a settlement and a city as they stand
  * on the island (in `color`), a development card. Scaled up 4×, `w` × `h` pixels of the island.
  */
-export function pieceIconUrl(kind: PieceIcon, color: string): PieceIconImg {
-  const key = `${kind}:${color}`;
+export function pieceIconUrl(kind: PieceIcon, color: string, world: World = ART): PieceIconImg {
+  const key = `${world}:${kind}:${color}`;
   let icon = PIECE_ICONS.get(key);
   if (icon) return icon;
+  const mars = world === 'mars';
   // the piece's box: where drawHouse draws around (x, y)
   const [w, h, x, y] =
-    kind === 'city' ? [23, 31, 11, 25] : kind === 'settlement' ? [15, 15, 7, 11] : [19, 13, 0, 0];
+    kind === 'city'
+      ? mars
+        ? [23, 25, 11, 21]
+        : [23, 31, 11, 25]
+      : kind === 'settlement'
+        ? mars
+          ? [15, 13, 7, 9]
+          : [15, 15, 7, 11]
+        : [19, 13, 0, 0];
   const src = document.createElement('canvas');
   const dev = kind === 'dev' ? sprite(DEV_CARD, PAL) : null;
   src.width = dev?.width ?? w;
@@ -620,7 +838,7 @@ export function pieceIconUrl(kind: PieceIcon, color: string): PieceIconImg {
     for (const [px, py] of pts) g.fillRect(px - 1, py - 1, 3, 3);
     g.fillStyle = 'rgba(255,255,255,0.35)';
     for (const [px, py] of pts) g.fillRect(px - 1, py - 1, 1, 1);
-  } else drawHouse(g, x, y, color, kind === 'city');
+  } else drawHouse(g, x, y, color, kind === 'city', 0, 0, world);
   const big = document.createElement('canvas');
   big.width = src.width * 4;
   big.height = src.height * 4;
@@ -651,7 +869,34 @@ const GROUND: Record<Terrain, number[]> = {
 const SAND = ['#f6dd94', '#e9c877', '#d4ad5c'].map((c) => pack(c));
 const FLOWERS = ['#ffffff', '#ffd23f', '#ff8ac2'].map((c) => pack(c));
 
-type ObjKind = 'pine' | 'wheat' | 'mountain' | 'boulder' | 'mound' | 'bricks' | 'cactus';
+/** Mars: dust plain, solar plateau, ice crater, methane vents, iron slope, storm basin */
+const MARS_GROUND: Record<Terrain, number[]> = {
+  forest: ['#c8693f', '#b65c36', '#9e4e2e'].map((c) => pack(c)),
+  hills: ['#dba45c', '#c9914c', '#b27e40'].map((c) => pack(c)),
+  pasture: ['#e6eef2', '#cddde6', '#b0c6d4'].map((c) => pack(c)),
+  fields: ['#957490', '#81647e', '#6c536a'].map((c) => pack(c)),
+  mountains: ['#7e4736', '#6c3c2e', '#5a3126'].map((c) => pack(c)),
+  desert: ['#5e392c', '#523126', '#45291f'].map((c) => pack(c)),
+};
+/** the rim of the plateau (Mars's beach) */
+const RIM = ['#a8583a', '#93492f', '#7c3c26'].map((c) => pack(c));
+/** the sky around Mars: deep space … the orange haze at the rim (by depth level 0 … 4) */
+const SKY = ['#0b0710', '#120a16', '#1c0f1a', '#2c1520', '#43201f'].map((c) => pack(c));
+const HAZE = pack('#7a3a26');
+const STARS = ['#f4f0ff', '#c6c4d2', '#ffe8c0', '#9a92b0'].map((c) => pack(c));
+
+type ObjKind =
+  | 'pine'
+  | 'wheat'
+  | 'mountain'
+  | 'boulder'
+  | 'mound'
+  | 'bricks'
+  | 'cactus'
+  | 'panel'
+  | 'vent'
+  | 'crater'
+  | 'ice';
 interface Obj {
   x: number;
   y: number;
@@ -695,6 +940,15 @@ interface Dolphin {
   dir: 1 | -1;
   at: number;
   splashed: number;
+}
+
+/** Mars: a shooting star (x, y: where it starts; it streaks down to the side) */
+interface Meteor {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  at: number;
 }
 
 /** A ship passing by on the open sea (x: its middle, y: its keel; v px/s, dir: sailing right / left). */
@@ -754,6 +1008,9 @@ export class Island {
   hexes: Hex[];
   harbors: Harbor[];
   g: Graph;
+  /** names and pictures: the island or Mars */
+  world: World;
+  mars: boolean;
   s = 10;
   ox = 0;
   oy = 0;
@@ -788,6 +1045,8 @@ export class Island {
   gulls: Gull[] = [];
   dolphins: Dolphin[] = [];
   ships: Ship[] = [];
+  meteors: Meteor[] = [];
+  nextMeteor = 3;
   /** keel rows where a ship can cross the whole picture on open water */
   lanes: number[] = [];
   nextShip = 12 + Math.random() * 18;
@@ -848,6 +1107,9 @@ export class Island {
     this.screen = ctx2d(this.canvas, { alpha: false });
     this.hexes = table.hexes;
     this.harbors = table.harbors;
+    this.world = table.world === 'mars' ? 'mars' : 'island';
+    this.mars = this.world === 'mars';
+    if (this.mars) this.canvas.style.background = '#0b0710';
     this.g = graphOf(table.hexes);
     const n = width * height;
     this.hexAt = new Int16Array(n);
@@ -1039,7 +1301,8 @@ export class Island {
         let k = n < 0.38 ? 0 : n < 0.66 ? 1 : 2;
         const ld = this.ldist[i];
         let col: number;
-        if (terr !== 'desert' && (ld <= 2 || (ld === 3 && hash(x, y, 6) < 0.5))) {
+        if (this.mars) col = this.marsGround(x, y, ti, terr, k, ld);
+        else if (terr !== 'desert' && (ld <= 2 || (ld === 3 && hash(x, y, 6) < 0.5))) {
           col = SAND[ld === 1 && hash(x, y, 7) < 0.3 ? 2 : k === 2 ? 1 : 0];
         } else {
           if (terr === 'fields') {
@@ -1064,6 +1327,31 @@ export class Island {
         this.g32[i] = col;
       }
     }
+  }
+
+  /** Mars's ground at (x, y): a rusty rim at the edge, then the terrain with its marks. */
+  marsGround(x: number, y: number, ti: number, terr: Terrain, k: number, ld: number): number {
+    if (ld <= 1 || (ld === 2 && hash(x, y, 6) < 0.5)) return RIM[ld === 1 ? 2 : k === 2 ? 1 : 0];
+    if (terr === 'pasture') {
+      // the ice in a crater: a darker ring inside the tile, cracks
+      const d = this.inner(ti, x, y);
+      if (d > 0.56 && d < 0.64) return pack('#8fa8b8');
+      if (d >= 0.64) k = Math.min(2, k + 1);
+      if (hash(x, y, 18) < 0.02) return pack('#9fb8c8');
+    } else if (terr === 'hills') {
+      // fine stripes on the plateau
+      if ((x + y * 2) % 9 === 0 && hash(x, y, 19) < 0.5) k = 2;
+    } else if (terr === 'fields') {
+      if (noise(x * 0.3, y * 0.3, 16) > 0.74) return pack('#b494b0');
+    } else if (terr === 'desert') {
+      if (Math.sin(x * 0.32 + y * 0.85 + noise(x * 0.08, y * 0.08, 15) * 6) > 0.75) k = 0;
+    } else if (terr === 'forest') {
+      if (hash(x, y, 17) < 0.03) return pack('#7a3a24');
+      if (noise(x * 0.2, y * 0.2, 20) > 0.8) k = 0;
+    } else if (terr === 'mountains') {
+      if (hash(x, y, 10) < 0.04) return pack('#a8664c');
+    }
+    return MARS_GROUND[terr][k];
   }
 
   /** How far a point is from the centre of tile ti (0 centre … 1 its edge). */
@@ -1103,7 +1391,34 @@ export class Island {
           if (p) mine.push({ x: p[0], y: p[1], kind, ph: rnd() * 6.28 });
         }
       };
-      if (t.t === 'forest') scatter('pine', Math.max(4, Math.round((s * s) / 26)), 0.4, 5);
+      if (this.mars) {
+        if (t.t === 'forest') {
+          scatter('boulder', 3, 0.42, 7);
+          scatter('crater', 1, 0.45, 10);
+        } else if (t.t === 'hills')
+          scatter('panel', Math.max(3, Math.round((s * s) / 90)), 0.42, 10);
+        else if (t.t === 'fields') scatter('vent', 3, 0.42, 9);
+        else if (t.t === 'mountains') {
+          mine.push({
+            x: Math.round(cx - s * 0.05),
+            y: Math.round(cy - s * 0.32),
+            kind: 'mountain',
+            ph: 0,
+          });
+          scatter('boulder', 2, 0.45, 6);
+        } else if (t.t === 'desert') {
+          scatter('crater', 2, 0.42, 10);
+          scatter('boulder', 1, 0.4, 6);
+        } else if (t.t === 'pasture') {
+          scatter('ice', 2, 0.42, 8);
+          // two rovers drive about the ice (they move like the sheep)
+          for (let k = 0; k < 2; k++) {
+            const p = spot(0.42, 8);
+            if (!p) continue;
+            this.sheep.push({ hx: p[0], hy: p[1], r: s * 0.08, ph: rnd() * 6.28, hex: ti });
+          }
+        }
+      } else if (t.t === 'forest') scatter('pine', Math.max(4, Math.round((s * s) / 26)), 0.4, 5);
       else if (t.t === 'fields') scatter('wheat', Math.max(6, Math.round((s * s) / 16)), 0.38, 4);
       else if (t.t === 'hills') {
         scatter('mound', 2, 0.45, 9);
@@ -1163,17 +1478,24 @@ export class Island {
         for (let k = 0; k <= len; k++) {
           const px = Math.round(P[0] + nx * k + (mx - P[0]) * 0.12 * (k / len));
           const py = Math.round(P[1] + ny * k + (my - P[1]) * 0.12 * (k / len));
-          g.fillStyle = '#4a2a16';
+          // a wooden pier (Mars: a steel gangway to the landing pad)
+          g.fillStyle = this.mars ? '#2a2a36' : '#4a2a16';
           g.fillRect(px - 1, py - 1, 3, 3);
-          g.fillStyle = k % 3 === 0 ? '#6b3f22' : '#a0663a';
+          g.fillStyle = this.mars
+            ? k % 3 === 0
+              ? '#5c6270'
+              : '#9aa0ac'
+            : k % 3 === 0
+              ? '#6b3f22'
+              : '#a0663a';
           g.fillRect(px - 1, py - 1, 2, 2);
           if (k % 4 === 2 && k > s * 0.2) {
-            g.fillStyle = '#3a2210';
+            g.fillStyle = this.mars ? '#ff8a3c' : '#3a2210';
             g.fillRect(px, py + 1, 1, 2);
           }
         }
       }
-      const sign = harborSign(h.res);
+      const sign = harborSign(this.world, h.res);
       const sx = Math.round(mx + nx * s * 0.72 - sign.width / 2);
       const sy = Math.round(my + ny * s * 0.72 - sign.height / 2);
       g.drawImage(sign, sx, sy);
@@ -1226,7 +1548,7 @@ export class Island {
    */
   findLanes() {
     const { W, H } = this;
-    const h = sprites().ship.r.height;
+    const h = sprites(this.world).ship.r.height;
     const rowFree = new Uint8Array(H);
     for (let y = 0; y < H; y++) rowFree[y] = this.free(0, y, W - 1, y, 4) ? 1 : 0;
     for (let y = h - 7; y < H - 1; y++) {
@@ -1283,7 +1605,8 @@ export class Island {
     if (!kr) return;
     if (k?.id === kr.id && k.dead !== null && kr.dead === null) {
       kr.dead = this.t;
-      // a cloud of ink where it goes down
+      // a cloud of ink where it goes down (Mars: the camera flashes, sparks as the UFO zooms off)
+      if (this.mars) this.flash = 0.3;
       for (let n = 0; n < 26; n++) {
         const a = Math.random() * Math.PI * 2;
         const v = 4 + Math.random() * 10;
@@ -1294,7 +1617,7 @@ export class Island {
           vy: Math.sin(a) * v * 0.5,
           life: 0,
           max: 1.6 + Math.random(),
-          color: n % 3 ? '#2a1838' : '#4a2a5a',
+          color: this.mars ? (n % 3 ? '#ffe866' : '#b4ffb0') : n % 3 ? '#2a1838' : '#4a2a5a',
           size: 2,
           g: 0,
         });
@@ -1397,7 +1720,7 @@ export class Island {
         vy: Math.sin(a) * 6 - 4,
         life: 0,
         max: 0.7,
-        color: '#e9d7a8',
+        color: this.mars ? '#d89a6a' : '#e9d7a8',
         size: 2,
         g: 10,
       });
@@ -1447,7 +1770,7 @@ export class Island {
         vy: Math.sin(a) * 5 - 3,
         life: 0,
         max: 0.6,
-        color: '#5a5070',
+        color: this.mars ? '#a0603a' : '#5a5070',
         size: 2,
         g: 8,
       });
@@ -1532,8 +1855,9 @@ export class Island {
     const kf = Math.min(1, dt * 3);
     this.robberPos[0] += (fig[0] - this.robberPos[0]) * kf;
     this.robberPos[1] += (fig[1] - this.robberPos[1]) * kf;
-    // gulls
-    if ((this.nextGull -= dt) <= 0) {
+    // gulls (no birds on Mars: shooting stars instead)
+    if (this.mars) this.stepMeteors(dt);
+    else if ((this.nextGull -= dt) <= 0) {
       this.nextGull = 3 + Math.random() * 6;
       const dir = Math.random() < 0.5 ? 1 : -1;
       const n = 1 + Math.floor(Math.random() * 3);
@@ -1551,7 +1875,7 @@ export class Island {
     for (const g of this.gulls) g.x += g.vx * dt;
     this.gulls = this.gulls.filter((g) => g.x > -30 && g.x < W + 30);
     // dolphins
-    if ((this.nextDolphin -= dt) <= 0 && this.deep.length) {
+    if (!this.mars && (this.nextDolphin -= dt) <= 0 && this.deep.length) {
       this.nextDolphin = 4 + Math.random() * 6;
       for (let a = 0; a < 20; a++) {
         const i = this.deep[Math.floor(Math.random() * this.deep.length)];
@@ -1584,7 +1908,7 @@ export class Island {
     // now and then a big ship passes by on the open sea (one at a time)
     if (this.lanes.length && !this.ships.length && (this.nextShip -= dt) <= 0) {
       const dir = Math.random() < 0.5 ? 1 : -1;
-      const w = sprites().ship.r.width;
+      const w = sprites(this.world).ship.r.width;
       this.ships.push({
         x: dir > 0 ? -w : W + w,
         y: this.lanes[Math.floor(Math.random() * this.lanes.length)],
@@ -1595,8 +1919,8 @@ export class Island {
       this.nextShip = 25 + Math.random() * 35;
     }
     for (const sh of this.ships) {
-      sh.x += sh.dir * sh.v * dt;
-      if ((sh.wake -= dt) > 0) continue;
+      sh.x += sh.dir * sh.v * (this.mars ? 0.5 : 1) * dt;
+      if (this.mars || (sh.wake -= dt) > 0) continue;
       sh.wake = 0.1;
       // foam trailing behind the stern
       this.particles.push({
@@ -1615,7 +1939,7 @@ export class Island {
     // the kraken: bubbles while it sinks; gone once it is under
     const kr = this.kraken;
     if (kr) {
-      if (kr.dead !== null && this.t - kr.dead < 1.8 && Math.random() < dt * 30)
+      if (!this.mars && kr.dead !== null && this.t - kr.dead < 1.8 && Math.random() < dt * 30)
         this.particles.push({
           x: kr.x + (Math.random() - 0.5) * 22,
           y: kr.y,
@@ -1633,41 +1957,57 @@ export class Island {
       )
         this.kraken = null;
     }
-    // chimney smoke
-    this.vb.forEach((b, v) => {
-      if (b < 0) return;
-      const city = vbCity(b);
-      if (hash(v, Math.floor(this.t * 1.3), 11) > (city ? 0.05 : 0.025)) return;
-      const [x, y] = this.vpos[v];
-      const ch = city ? [x + 6, y - 9] : [x + 2, y - 11];
-      if (this.particles.length < 400)
-        this.particles.push({
-          x: ch[0],
-          y: ch[1],
-          vx: 4 + this.gust(x) * 4,
-          vy: -6,
-          life: 0,
-          max: 2.2,
-          color: '#d8d4e4',
-          size: 1,
-          g: -1,
-        });
-    });
-    // rain under the robber's cloud, now and then a flash
-    for (let k = 0; k < 2; k++) {
-      this.particles.push({
-        x: this.stormPos[0] + (Math.random() - 0.5) * 22,
-        y: this.stormPos[1] + 4,
-        vx: 10,
-        vy: 70,
-        life: 0,
-        max: 0.22,
-        color: 'rgba(150,180,240,0.7)',
-        size: 1,
-        g: 0,
+    // chimney smoke (Mars: the methane vents puff instead)
+    if (this.mars) this.puff();
+    else
+      this.vb.forEach((b, v) => {
+        if (b < 0) return;
+        const city = vbCity(b);
+        if (hash(v, Math.floor(this.t * 1.3), 11) > (city ? 0.05 : 0.025)) return;
+        const [x, y] = this.vpos[v];
+        const ch = city ? [x + 6, y - 9] : [x + 2, y - 11];
+        if (this.particles.length < 400)
+          this.particles.push({
+            x: ch[0],
+            y: ch[1],
+            vx: 4 + this.gust(x) * 4,
+            vy: -6,
+            life: 0,
+            max: 2.2,
+            color: '#d8d4e4',
+            size: 1,
+            g: -1,
+          });
       });
+    // rain under the robber's cloud, now and then a flash (Mars: dust blowing, no lightning)
+    for (let k = 0; k < 2; k++) {
+      this.particles.push(
+        this.mars
+          ? {
+              x: this.stormPos[0] + (Math.random() - 0.7) * 26,
+              y: this.stormPos[1] + 2 + Math.random() * 14,
+              vx: 26 + Math.random() * 14,
+              vy: 4,
+              life: 0,
+              max: 0.5,
+              color: Math.random() < 0.5 ? 'rgba(216,154,106,0.8)' : 'rgba(160,96,58,0.8)',
+              size: 1,
+              g: 0,
+            }
+          : {
+              x: this.stormPos[0] + (Math.random() - 0.5) * 22,
+              y: this.stormPos[1] + 4,
+              vx: 10,
+              vy: 70,
+              life: 0,
+              max: 0.22,
+              color: 'rgba(150,180,240,0.7)',
+              size: 1,
+              g: 0,
+            },
+      );
     }
-    if ((this.nextBolt -= dt) <= 0) {
+    if (!this.mars && (this.nextBolt -= dt) <= 0) {
       this.nextBolt = 3 + Math.random() * 7;
       this.flash = 0.25;
     }
@@ -1682,6 +2022,42 @@ export class Island {
     if (this.flash > 0) this.flash -= dt;
   }
 
+  /** Mars: a shooting star now and then, high in the sky. */
+  stepMeteors(dt: number) {
+    const { W } = this;
+    if ((this.nextMeteor -= dt) <= 0) {
+      this.nextMeteor = 4 + Math.random() * 7;
+      const dir = Math.random() < 0.5 ? 1 : -1;
+      this.meteors.push({
+        x: dir > 0 ? Math.random() * W * 0.6 : W * 0.4 + Math.random() * W * 0.6,
+        y: 4 + Math.random() * 30,
+        vx: dir * (70 + Math.random() * 40),
+        vy: 28 + Math.random() * 16,
+        at: this.t,
+      });
+    }
+    this.meteors = this.meteors.filter((m) => this.t - m.at < 0.9);
+  }
+
+  /** Mars: the methane vents puff violet now and then. */
+  puff() {
+    for (const o of this.objs) {
+      if (o.kind !== 'vent' || hash(o.x, Math.floor(this.t * 2 + o.ph), 23) > 0.04) continue;
+      if (this.particles.length < 400)
+        this.particles.push({
+          x: o.x,
+          y: o.y - 3,
+          vx: 3 + this.gust(o.x) * 3,
+          vy: -7,
+          life: 0,
+          max: 1.8,
+          color: '#d8c0f0',
+          size: 1,
+          g: -1,
+        });
+    }
+  }
+
   splash(x: number, y: number) {
     for (let k = 0; k < 9; k++) {
       this.particles.push({
@@ -1691,7 +2067,7 @@ export class Island {
         vy: -18 - Math.random() * 16,
         life: 0,
         max: 0.7,
-        color: k % 3 ? '#e8fbff' : '#a8e2ff',
+        color: this.mars ? (k % 3 ? '#f4f0ff' : '#b4ffb0') : k % 3 ? '#e8fbff' : '#a8e2ff',
         size: 1,
         g: 70,
       });
@@ -1703,6 +2079,7 @@ export class Island {
    * drifting along, surf rolling onto the beach, now and then a sparkle.
    */
   water() {
+    if (this.mars) return this.sky();
     const { W, H, t } = this;
     // per row: how far the crests are bent sideways (makes them wavy instead of straight)
     const bend = new Float32Array(H);
@@ -1737,6 +2114,36 @@ export class Island {
     }
   }
 
+  /**
+   * Mars: the sky instead of the sea – darker away from the planet, an orange haze shimmering at
+   * the rim, stars twinkling (none in the haze).
+   */
+  sky() {
+    const { W, H, t } = this;
+    const frame = Math.floor(t * 3);
+    const g32 = this.g32;
+    for (let y = 0; y < H; y++) {
+      for (let x = 0; x < W; x++) {
+        const i = y * W + x;
+        if (this.land[i]) continue;
+        const d = this.wdist[i];
+        if (d <= 2 && Math.sin(t * 1.4 - d * 1.2 + this.foamPh[i]) > 0.55) {
+          g32[i] = HAZE;
+          continue;
+        }
+        const lv = this.depth[i];
+        const star = hash(x, y, 31);
+        if (lv <= 2 && star < 0.006) {
+          // a star: most steady, some twinkle
+          const tw = star < 0.002 && hash(x, y, frame) < 0.3;
+          g32[i] = STARS[tw ? 3 : Math.floor(hash(x, y, 32) * 3)];
+          continue;
+        }
+        g32[i] = SKY[Math.min(4, lv)];
+      }
+    }
+  }
+
   /** drop-in offset of a new piece (px, negative = above) */
   drop(since: number) {
     if (since < 0.5) return Math.round(-14 * (1 - since / 0.5) ** 2);
@@ -1746,7 +2153,7 @@ export class Island {
 
   draw() {
     const { ctx, t, s } = this;
-    const sp = sprites();
+    const sp = sprites(this.world);
     const wf = Math.floor(t * WATER_FPS);
     if (wf !== this.lastWater) {
       this.lastWater = wf;
@@ -1782,17 +2189,38 @@ export class Island {
     }
 
     // harbour boats (on the water next to their piers: see mooring())
+    // (Mars: a lander hovering by its landing pad, its thrusters flickering)
     this.boatSpots.forEach(([x, y], k) => {
-      const boat = coloured(sp.boat, BOAT, '#f4f0ff');
+      const boat = this.mars
+        ? coloured(sp.boat, LANDER, '#ff8a3c', MARS_PAL)
+        : coloured(sp.boat, BOAT, '#f4f0ff');
       const bx = Math.round(x + Math.cos(t * 0.4 + k) * 1.5);
-      const by = Math.round(y + Math.sin(t * 2 + k) * 0.8);
+      const by = Math.round(y + Math.sin(t * 2 + k) * (this.mars ? 1.5 : 0.8));
       ctx.drawImage(boat, bx - 3, by - 5);
+      if (this.mars) {
+        ctx.fillStyle = Math.floor(t * 10 + k) % 2 ? '#ffd23f' : '#ff8a3c';
+        ctx.fillRect(bx, by + 2, 1, 1 + (Math.floor(t * 7 + k) % 2));
+        return;
+      }
       ctx.fillStyle = 'rgba(232,251,255,0.7)';
       if (Math.floor(t * 3 + k) % 2) ctx.fillRect(bx - 3, by + 2, 1, 1);
       else ctx.fillRect(bx + 4, by + 2, 1, 1);
     });
 
-    // gull shadows
+    // shooting stars (Mars): a bright head with a fading tail
+    for (const m of this.meteors) {
+      const u = t - m.at;
+      for (let k = 0; k < 6; k++) {
+        const uu = u - k * 0.02;
+        if (uu < 0) continue;
+        ctx.globalAlpha = (1 - k / 6) * Math.max(0, 1 - u / 0.9);
+        ctx.fillStyle = k ? '#ffe8c0' : '#ffffff';
+        ctx.fillRect(Math.round(m.x + m.vx * uu), Math.round(m.y + m.vy * uu), 1, 1);
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    // gull shadows (none on Mars: there are no gulls)
     ctx.fillStyle = 'rgba(10,20,50,0.25)';
     for (const g of this.gulls) ctx.fillRect(Math.round(g.x - 2), Math.round(g.y + g.h), 5, 1);
 
@@ -1825,7 +2253,7 @@ export class Island {
     this.hexes.forEach((h, ti) => {
       const res = YIELD[h.t];
       if (!h.n || !res) return;
-      const img = token(res, h.n, hotNow && h.n === this.rolled);
+      const img = token(this.world, res, h.n, hotNow && h.n === this.rolled);
       const [x, y] = this.centers[ti];
       const tx = x - Math.floor(img.width / 2);
       const ty = y - 4;
@@ -1850,6 +2278,25 @@ export class Island {
         list.push({ y: o.y, fn: () => ctx.drawImage(sp.bricks, o.x - 3, o.y - 3) });
       else if (o.kind === 'cactus')
         list.push({ y: o.y, fn: () => ctx.drawImage(sp.cactus, o.x - 2, o.y - 7) });
+      else if (o.kind === 'panel')
+        list.push({
+          y: o.y,
+          fn: () => {
+            ctx.drawImage(sp.panel, o.x - 4, o.y - 5);
+            // a glint runs across the panel now and then
+            const u = (t * 0.7 + o.ph) % 4;
+            if (u < 1) {
+              ctx.fillStyle = '#ffffff';
+              ctx.fillRect(o.x - 3 + Math.floor(u * 6), o.y - 4, 1, 1);
+            }
+          },
+        });
+      else if (o.kind === 'vent')
+        list.push({ y: o.y, fn: () => ctx.drawImage(sp.vent, o.x - 3, o.y - 2) });
+      else if (o.kind === 'crater')
+        list.push({ y: o.y - 4, fn: () => ctx.drawImage(sp.crater, o.x - 4, o.y - 2) });
+      else if (o.kind === 'ice')
+        list.push({ y: o.y, fn: () => ctx.drawImage(sp.ice, o.x - 2, o.y - 3) });
       else {
         const frames = o.kind === 'pine' ? sp.pine : sp.wheat;
         const g = this.gust(o.x) + Math.sin(t * 2.3 + o.ph) * 0.25;
@@ -1986,30 +2433,33 @@ export class Island {
    * (x, y) – over the ends of the roads that meet there. `wave`: the flag's phase.
    */
   drawHouse(x: number, y: number, color: string, city: boolean, wave: number) {
-    drawHouse(this.ctx, x, y, color, city, this.t, wave);
+    drawHouse(this.ctx, x, y, color, city, this.t, wave, this.world);
   }
 
+  /** A villager (Mars: an astronaut – white helmet and boots, the suit in the seat's colour). */
   drawVillager(x: number, y: number, color: string, dir: number) {
     const { ctx, t } = this;
     const step = Math.floor(t * 6) % 2;
-    ctx.fillStyle = '#ffc7a0';
+    ctx.fillStyle = this.mars ? '#f4f0ff' : '#ffc7a0';
     ctx.fillRect(x, y - 4, 1, 1);
     ctx.fillStyle = color;
     ctx.fillRect(x, y - 3, 1, 2);
     // legs: together, then a step in the walking direction
-    ctx.fillStyle = '#3e2d72';
+    ctx.fillStyle = this.mars ? '#d6dae2' : '#3e2d72';
     ctx.fillRect(x, y - 1, 1, 1);
     if (step) ctx.fillRect(x + dir, y - 1, 1, 1);
   }
 
-  /** The robber: a hooded figure with glowing eyes and a shadow; it bobs a little. */
+  /** The robber: a hooded figure with glowing eyes and a shadow; it bobs a little (Mars: a dust devil, swirling). */
   drawRobber(x: number, y: number, bob: number) {
     const { ctx, t } = this;
-    const img = sprites().robber;
+    const sp = sprites(this.world);
+    const img = this.mars ? sp.devil[Math.floor(t * 8) % 2] : sp.robber;
     const b = bob ? Math.round(Math.sin(t * 2.5)) : 0;
     ctx.fillStyle = 'rgba(10,6,20,0.4)';
     ctx.fillRect(Math.round(x) - 4, Math.round(y), 9, 2);
-    ctx.drawImage(img, Math.round(x - 3), Math.round(y - 10 + b));
+    if (this.mars) ctx.drawImage(img, Math.round(x - 4), Math.round(y - 9 + b));
+    else ctx.drawImage(img, Math.round(x - 3), Math.round(y - 10 + b));
   }
 
   /**
@@ -2019,8 +2469,9 @@ export class Island {
   drawKraken() {
     const k = this.kraken;
     if (!k) return;
+    if (this.mars) return this.drawUfo(k);
     const { ctx, t } = this;
-    const sp = sprites().kraken;
+    const sp = sprites('island').kraken;
     let up = Math.min(1, (t - k.at) / 0.6);
     if (k.gone !== null) up = Math.min(up, 1 - (t - k.gone) / 0.6);
     if (k.dead !== null) up = Math.min(up, 1 - (t - k.dead) / 1.8);
@@ -2079,18 +2530,63 @@ export class Island {
         ctx.fillRect(x + dx, wl + (hash(dx, frame, 22) < 0.5 ? 0 : 1), 1, 1);
   }
 
+  /**
+   * Mars's kraken: a UFO hovering off the rim with a little alien under its glass, its lights
+   * running; a hit flashes and shakes it; snapped (killed), it zooms off upwards; gone, it fades.
+   */
+  drawUfo(k: Kraken) {
+    const { ctx, t } = this;
+    const sp = sprites('mars').kraken;
+    let a = Math.min(1, (t - k.at) / 0.5);
+    let lift = 0;
+    if (k.gone !== null) a = Math.min(a, 1 - (t - k.gone) / 0.6);
+    if (k.dead !== null) {
+      const u = t - k.dead;
+      lift = Math.round(u * u * 60);
+      a = Math.min(a, 1 - u / 1.8);
+    }
+    if (a <= 0) return;
+    const flash = t - k.hitAt < 0.12;
+    const x = k.x + (t - k.hitAt < 0.3 ? Math.round(Math.sin(t * 80) * 1.5) : 0);
+    const y = k.y - 8 - lift + Math.round(Math.sin(t * 2.2) * 1.5);
+    const img = flash ? sp.hit : k.dead !== null ? sp.dead : sp.live;
+    ctx.globalAlpha = a;
+    // a pale beam under it while it hovers
+    if (k.dead === null) {
+      ctx.fillStyle = 'rgba(180,255,176,0.25)';
+      for (let yy = 0; yy < 8; yy++) ctx.fillRect(x - 2 - (yy >> 1), y + 6 + yy, 5 + yy, 1);
+    }
+    ctx.drawImage(img, x - Math.floor(img.width / 2), y - 5);
+    // the running lights
+    if (!flash) {
+      ctx.fillStyle = '#ffe866';
+      ctx.fillRect(x - 6 + (Math.floor(t * 8) % 4) * 3, y + 1, 1, 1);
+    }
+    ctx.globalAlpha = 1;
+  }
+
   drawStorm(sx: number, sy: number) {
     const { ctx, t } = this;
     const x = Math.round(sx + Math.sin(t * 0.8) * 1.5);
     const y = Math.round(sy);
-    const puffs: [number, number, number, string][] = [
-      [-7, 1, 5, '#4a4660'],
-      [7, 1, 5, '#4a4660'],
-      [0, 2, 6, '#3e3a52'],
-      [-3, -2, 5, '#6a6684'],
-      [4, -3, 5, '#6a6684'],
-      [0, -4, 4, '#86829e'],
-    ];
+    // Mars: a cloud of red dust
+    const puffs: [number, number, number, string][] = this.mars
+      ? [
+          [-7, 1, 5, '#a4684a'],
+          [7, 1, 5, '#a4684a'],
+          [0, 2, 6, '#8e5a40'],
+          [-3, -2, 5, '#c88c64'],
+          [4, -3, 5, '#c88c64'],
+          [0, -4, 4, '#e4b088'],
+        ]
+      : [
+          [-7, 1, 5, '#4a4660'],
+          [7, 1, 5, '#4a4660'],
+          [0, 2, 6, '#3e3a52'],
+          [-3, -2, 5, '#6a6684'],
+          [4, -3, 5, '#6a6684'],
+          [0, -4, 4, '#86829e'],
+        ];
     ctx.globalAlpha = 0.92;
     for (const [dx, dy, r, c] of puffs) {
       ctx.fillStyle = c;
@@ -2101,7 +2597,7 @@ export class Island {
     }
     ctx.globalAlpha = 1;
     // lightning
-    if (this.flash > 0.08) {
+    if (!this.mars && this.flash > 0.08) {
       ctx.fillStyle = '#ffe866';
       let lx = x;
       for (let k = 0; k < 5; k++) {

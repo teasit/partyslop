@@ -69,6 +69,26 @@ to the end for them: a roll if still due, the robber moved and a card stolen if 
 turn ends. The setup places the best free corner and a road. On a 7, whoever doesn't give
 back in time gives back what they have most of.
 
+## Mars
+
+The setting **Welt** puts the same game on Mars. The rules, the numbers and the costs stay the
+same; only the names and the pictures change: the board floats in a starry sky instead of the sea.
+
+| Island                      | Mars                                                                                                     |
+| --------------------------- | -------------------------------------------------------------------------------------------------------- |
+| forest → wood               | Staubebene (dust plain) → **Regolith**                                                                   |
+| hills → brick               | Sonnenplateau (solar plateau) → **Energie**                                                              |
+| pasture → wool              | Eiskrater (ice crater) → **Wasser**                                                                      |
+| fields → grain              | Methanfeld (methane vents) → **Methan**                                                                  |
+| mountains → ore             | Eisenhang (iron slope) → **Eisen**                                                                       |
+| desert                      | Sturmbecken (storm basin)                                                                                |
+| road · settlement · city    | Trasse · Habitat · Kuppelstadt                                                                           |
+| development cards           | research cards: _Rover-Patrouille_, _Tunnelbohrer_, _Versorgungsrakete_, _Exklusivvertrag_, _Entdeckung_ |
+| longest road · largest army | longest track network · biggest rover fleet                                                              |
+| the robber                  | a dust storm with a dust devil                                                                           |
+| harbours                    | landing pads                                                                                             |
+| the kraken                  | a UFO – the first to tap it three times takes its photo                                                  |
+
 ## Settings
 
 | Setting      | Default  | Range / choices                      |
@@ -76,6 +96,7 @@ back in time gives back what they have most of.
 | Siegpunkte   | 10       | 5–15                                 |
 | Zeit pro Zug | 120 s    | 30–300 s                             |
 | Insel        | Sechseck | Sechseck (classic) · zufällige Insel |
+| Welt         | Insel    | Insel · Mars                         |
 
 ---
 

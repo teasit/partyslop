@@ -24,6 +24,7 @@ import {
   type SeatInfo,
   type Table,
   type TurnInfo,
+  type World,
 } from '/shared/games/besiedeln.js';
 
 interface Setup {
@@ -33,6 +34,7 @@ interface Setup {
   /** road pieces per building */
   roads?: number;
   kind?: MapKind;
+  world?: World;
   turn?: Partial<TurnInfo>;
   offer?: Table['offer'];
   winner?: number | null;
@@ -128,6 +130,7 @@ function table(ctx: PreviewCtx, s: Setup = {}): Table {
     goal: 10,
     winner: s.winner ?? null,
     kraken: null,
+    world: s.world ?? 'island',
   };
 }
 
@@ -324,6 +327,34 @@ export const fixtures: Fixtures<BesiedelnTypes> = {
       log: log(ctx.players.length),
     }),
   },
+  mars: {
+    title: 'Mars: mid game, a roll of 8',
+    min: 2,
+    max: 6,
+    view: (ctx) => {
+      const t = table(ctx, { world: 'mars', per: 2, cities: 1, roads: 2 });
+      return { screen: 'play', key: 'play', table: t, log: log(t.seats.length) };
+    },
+    events: (ctx) => {
+      const t = table(ctx, { world: 'mars', per: 2, cities: 1, roads: 2 });
+      return [{ e: 'roll', seat: 0, dice: [3, 5], gains: gainsOf(t, 8) }];
+    },
+  },
+  marsUfo: {
+    title: 'Mars: the UFO hovers (tap it three times on a phone)',
+    min: 2,
+    max: 6,
+    view: (ctx) => {
+      const t = withKraken(table(ctx, { world: 'mars', kind: 'island', per: 2, roads: 2 }));
+      const l = log(t.seats.length);
+      return {
+        screen: 'play',
+        key: 'play',
+        table: t,
+        log: [...l.slice(1), { id: 8, k: 'kraken', seat: 1 }],
+      };
+    },
+  },
   seven: {
     title: 'A 7: giving back cards',
     min: 2,
@@ -408,6 +439,24 @@ export const phone: PhoneFixtures<BesiedelnTypes> = {
     max: 6,
     view: (ctx) => {
       const t = table(ctx, { per: 2, cities: 1, roads: 2 });
+      return {
+        screen: 'play',
+        key: 'play',
+        seat: 0,
+        table: t,
+        hand: hand({ wood: 2, brick: 1, wool: 1, grain: 3, ore: 3 }),
+        devs,
+        can: can(t, 0, { play: ['knight'] }),
+        log: log(t.seats.length),
+      };
+    },
+  },
+  mars: {
+    title: 'Mars: your turn, build and trade',
+    min: 2,
+    max: 6,
+    view: (ctx) => {
+      const t = table(ctx, { world: 'mars', per: 2, cities: 1, roads: 2 });
       return {
         screen: 'play',
         key: 'play',

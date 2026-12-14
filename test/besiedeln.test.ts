@@ -3,6 +3,7 @@
 // to the end, and one game over the network: only the player on turn may act.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import { startServer, setupTable } from './helpers.ts';
 import { Engine, bestRoad, bestSpot } from '../server/games/besiedeln/engine.ts';
 import besiedeln, { KRAKEN_EVERY_MS, KRAKEN_SHOW_MS } from '../server/games/besiedeln/index.ts';
@@ -16,6 +17,7 @@ import {
   makeBoard,
   seeded,
   type BesiedelnMsg,
+  type BesiedelnSettings,
   type Board,
 } from '../shared/games/besiedeln.ts';
 
@@ -396,7 +398,7 @@ test('besiedeln: over the network only the player on turn may act', async () => 
 });
 
 /** The game on a fake context: its timers are recorded (the test runs them), its views kept. */
-function fakeGame(pids: string[]) {
+function fakeGame(pids: string[], settings: Partial<BesiedelnSettings> = {}) {
   const timers: { ms: number; fn: () => void; off: boolean }[] = [];
   const log = { host: null as any, unlocked: [] as [string, string][], said: [] as any[] };
   const ctx: any = {
@@ -433,7 +435,7 @@ function fakeGame(pids: string[]) {
     finish() {},
     dispose() {},
   };
-  const g: any = besiedeln.create(ctx, { vp: 10, turnTime: 60, map: 'classic' });
+  const g: any = besiedeln.create(ctx, { vp: 10, turnTime: 60, map: 'classic', ...settings });
   /** runs the pending timer that `pick` finds (and says which it was) */
   const fire = (pick: (ms: number) => boolean) => {
     const t = timers.find((x) => !x.off && pick(x.ms));
@@ -491,4 +493,68 @@ test('besiedeln: the kraken rises now and then, three taps slay it – once (hid
   g.dispose();
   assert.equal(pending(isKraken).length, 0);
   assert.ok(besiedeln.achievements!.some((a) => a.id === 'krakenslayer' && a.secret));
+});
+
+test('besiedeln: Mars – a setting, the same game in other names and pictures', async () => {
+  const schema = await besiedeln.settingsSchema!({ i18n: { t: (k: string) => k } } as any);
+  const world = schema.find((f: any) => f.key === 'world') as any;
+  assert.equal(world?.default, 'island', 'the island unless chosen');
+  assert.deepEqual(
+    world.options.map((o: any) => o.value),
+    ['island', 'mars'],
+  );
+
+  const island = fakeGame(['A', 'B', 'C']);
+  island.g.start();
+  assert.equal(island.log.host.table.world, 'island', 'no setting: the island');
+
+  const { g, log, fire } = fakeGame(['A', 'B', 'C'], { world: 'mars' });
+  g.start();
+  assert.equal(log.host.table.world, 'mars');
+  fire((ms) => ms > 0 && Math.abs(ms - KRAKEN_EVERY_MS) > 45_000); // the intro is over
+  // the rules are the same: the same board size, the robber on the storm basin (the desert)
+  const t = log.host.table;
+  assert.equal(t.hexes.length, 19);
+  assert.equal(t.hexes[t.robber].t, 'desert');
+  // the kraken is a UFO: snapping it unlocks its own hidden achievement
+  fire((ms) => Math.abs(ms - KRAKEN_EVERY_MS) <= 45_000);
+  const k = log.host.table.kraken;
+  for (const pid of ['B', 'B', 'B']) g.onPlayer(pid, { a: 'kraken', id: k.id });
+  assert.deepEqual(log.unlocked, [['B', 'erstkontakt']]);
+  assert.match(log.said.at(-1).what, /UFO/);
+  assert.ok(besiedeln.achievements!.some((a) => a.id === 'erstkontakt' && a.secret));
+  g.dispose();
+});
+
+test('besiedeln: the Mars texts only override texts the island has, with the same placeholders', () => {
+  const load = (lang: string) =>
+    JSON.parse(
+      fs.readFileSync(
+        new URL(`../server/games/besiedeln/i18n/${lang}.json`, import.meta.url),
+        'utf8',
+      ),
+    );
+  const leaves = (o: any, p = ''): [string, string][] =>
+    Object.entries(o).flatMap(([k, v]) =>
+      typeof v === 'string' ? [[p + k, v] as [string, string]] : leaves(v, `${p}${k}.`),
+    );
+  const at = (o: any, key: string) => key.split('.').reduce((x, k) => x?.[k], o);
+  const holes = (s: string) => [...s.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
+  const keys: string[][] = [];
+  for (const lang of ['de', 'en']) {
+    const d = load(lang);
+    assert.ok(d.mars, `${lang}: Mars texts`);
+    for (const w of ['island', 'mars'])
+      assert.ok(d.world[w] && d.world[`${w}Desc`], `${lang}: ${w}`);
+    for (const [key, text] of leaves(d.mars)) {
+      const base = at(d, key);
+      assert.equal(typeof base, 'string', `${lang}: mars.${key} overrides an island text`);
+      assert.deepEqual(holes(text), holes(base), `${lang}: mars.${key} has the same placeholders`);
+    }
+    // every resource, terrain and piece has its Mars name
+    for (const k of [...RES.map((r) => `res.${r}`), 'piece.road', 'piece.settlement', 'piece.city'])
+      assert.ok(at(d.mars, k), `${lang}: mars.${k}`);
+    keys.push(leaves(d.mars).map(([k]) => k));
+  }
+  assert.deepEqual(keys[0], keys[1], 'German and English override the same texts');
 });

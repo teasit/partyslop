@@ -476,6 +476,15 @@ export type MapKind = 'classic' | 'island';
 export const MAP_KINDS: MapKind[] = ['classic', 'island'];
 
 /**
+ * The world the board stands in – only names and pictures, the rules are the same: `island` (the
+ * classic island in the sea) or `mars` (the five resources as regolith, energy, water, methane
+ * and iron; domes instead of houses, a dust storm instead of the robber, the sky instead of the
+ * sea). The resource and terrain keys stay the same in every world.
+ */
+export type World = 'island' | 'mars';
+export const WORLDS: World[] = ['island', 'mars'];
+
+/**
  * A new board for `players`:
  * - classic: the hexagon (19 tiles; 30 for 5–6 players), the tiles shuffled, the number chips laid
  *   in a spiral from a corner skipping the deserts (from the corner where they lie fairest – no 6
@@ -544,6 +553,8 @@ export interface BesiedelnSettings {
   /** seconds per turn */
   turnTime: number;
   map: MapKind;
+  /** names and pictures (default: island) */
+  world?: World;
 }
 
 export type Phase = 'setup' | 'roll' | 'discard' | 'robber' | 'steal' | 'main' | 'roads' | 'over';
@@ -634,6 +645,8 @@ export interface Table {
   goal: number;
   winner: number | null;
   kraken: KrakenInfo | null;
+  /** names and pictures: the island or Mars */
+  world: World;
 }
 
 export const vbSeat = (b: number) => (b < 0 ? -1 : b >> 1);

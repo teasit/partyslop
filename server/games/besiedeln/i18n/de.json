@@ -5,6 +5,7 @@
     "vp": "Siegpunkte zum Sieg",
     "turnTime": "Zeit pro Zug",
     "map": "Insel",
+    "world": "Welt",
     "costsInfo": "Straße: {road} · Siedlung: {settlement} · Stadt: {city} · Entwicklungskarte: {dev}. Gespielt wird reihum – zu fünft und sechst spielt in jedem Zug jemand mit."
   },
   "map": {
@@ -12,6 +13,12 @@
     "classicDesc": "Das klassische Spielfeld: 19 Felder (zu fünft und sechst 30), Zahlen in der Spirale, Häfen rundherum.",
     "island": "Zufällige Insel",
     "islandDesc": "Dieselben Felder als Insel mit zerklüfteter Küste, die Zahlen gemischt."
+  },
+  "world": {
+    "island": "Insel",
+    "islandDesc": "Die klassische Insel im Meer: Holz, Lehm, Wolle, Getreide und Erz.",
+    "mars": "Mars",
+    "marsDesc": "Dieselben Regeln auf dem Mars: Regolith, Energie, Wasser, Methan und Eisen; Habitate und Kuppelstädte, ein Staubsturm statt des Räubers."
   },
   "intro": {
     "rule1": "Reihum: Wer dran ist, würfelt – jede Siedlung an einem Feld mit der Augenzahl bekommt 1 Rohstoff, jede Stadt 2.",
@@ -220,7 +227,112 @@
     "krakenslayer": {
       "name": "Krakenschlächter",
       "desc": "Den Kraken vor der Insel mit drei Hieben versenkt."
+    },
+    "erstkontakt": {
+      "name": "Erstkontakt",
+      "desc": "Das UFO über dem Mars zuerst fotografiert."
     }
   },
-  "costs": "Baukosten"
+  "costs": "Baukosten",
+  "mars": {
+    "tagline": "Würfeln, handeln, bauen – wer besiedelt den Mars?",
+    "intro": {
+      "rule1": "Reihum: Wer dran ist, würfelt – jedes Habitat an einem Feld mit der Augenzahl bekommt 1 Rohstoff, jede Kuppelstadt 2.",
+      "rule2": "Dann handeln (mit allen oder mit der Bank, 4 : 1, an Landeplätzen 3 : 1 oder 2 : 1) und bauen.",
+      "rule3": "Trassen kommen an die Kanten, Habitate und Kuppelstädte an die Ecken – nie zwei Habitate direkt nebeneinander.",
+      "rule4": "Eine 7: Staubsturm! Niemand erntet, wer mehr als 7 Karten hat, gibt die Hälfte ab, und der Sturm zieht weiter und weht eine Karte davon.",
+      "rule5": "Habitat 1 Punkt, Kuppelstadt 2, längstes Trassennetz und größte Rover-Flotte je 2. Wer zuerst {goal} Siegpunkte hat, gewinnt."
+    },
+    "res": {
+      "wood": "Regolith",
+      "brick": "Energie",
+      "wool": "Wasser",
+      "grain": "Methan",
+      "ore": "Eisen"
+    },
+    "terrain": {
+      "forest": "Staubebene",
+      "hills": "Sonnenplateau",
+      "pasture": "Eiskrater",
+      "fields": "Methanfeld",
+      "mountains": "Eisenhang",
+      "desert": "Sturmbecken"
+    },
+    "piece": {
+      "road": "Trasse",
+      "settlement": "Habitat",
+      "city": "Kuppelstadt"
+    },
+    "dev": {
+      "knight": "Rover-Patrouille",
+      "roads": "Tunnelbohrer",
+      "plenty": "Versorgungsrakete",
+      "monopoly": "Exklusivvertrag",
+      "point": "Entdeckung",
+      "card": "Forschungskarte",
+      "desc": {
+        "knight": "Lenke den Staubsturm um und ziehe eine Karte. Zählt für die größte Rover-Flotte.",
+        "roads": "Baue zwei Trassen umsonst.",
+        "plenty": "Eine Rakete von der Erde: Nimm dir zwei Rohstoffe deiner Wahl aus der Bank.",
+        "monopoly": "Wähle einen Rohstoff: Alle geben dir alle Karten davon.",
+        "point": "Eine Entdeckung – ein Siegpunkt, geheim bis zum Schluss."
+      }
+    },
+    "award": {
+      "longest": "Längstes Trassennetz",
+      "army": "Größte Rover-Flotte"
+    },
+    "deck": "{n} Forschungskarten",
+    "harbor": "Landeplatz",
+    "robberSeven": "7 – Staubsturm!",
+    "phase": {
+      "setupSettlement": "{name} setzt ein Habitat",
+      "setupRoad": "{name} setzt eine Trasse",
+      "robber": "{name} lenkt den Staubsturm",
+      "roads": "{name} baut Trassen"
+    },
+    "log": {
+      "build": {
+        "road": "{name} baut eine Trasse",
+        "settlement": "{name} baut ein Habitat",
+        "city": "{name} baut eine Kuppelstadt"
+      },
+      "buy": "{name} kauft eine Forschungskarte",
+      "dev": {
+        "knight": "{name} schickt eine Rover-Patrouille",
+        "roads": "{name} setzt den Tunnelbohrer ein",
+        "plenty": "{name} bekommt eine Versorgungsrakete: {res}",
+        "monopoly": "{name}: Exklusivvertrag für {res} – {n} Karten"
+      },
+      "robber": "{name} lenkt den Staubsturm um",
+      "robberFrom": "{name} lenkt den Staubsturm um und zieht bei {from}",
+      "award": {
+        "longest": "{name} hat jetzt das längste Trassennetz",
+        "army": "{name} hat jetzt die größte Rover-Flotte",
+        "longestNone": "Das längste Trassennetz hat jetzt niemand",
+        "armyNone": "Die größte Rover-Flotte hat jetzt niemand"
+      },
+      "kraken": "{name} fotografiert das UFO! 👽"
+    },
+    "player": {
+      "setupSettlement": "Setze dein {n}. Habitat: tippe auf eine leuchtende Ecke.",
+      "setupRoad": "Setze eine Trasse an dein Habitat.",
+      "setupGain": "Das zweite Habitat bringt dir je einen Rohstoff seiner Felder.",
+      "rollFirst": "Du bist dran! Erst würfeln – eine Forschungskarte darfst du schon vorher spielen.",
+      "robber": "Lenke den Staubsturm um: tippe auf ein Feld.",
+      "roads": "Baue noch {n} Trasse(n) umsonst.",
+      "roadsDone": "Fertig mit Trassen",
+      "devs": "Forschungskarten",
+      "bank": "Bank & Landeplätze",
+      "robberHere": "Staubsturm hierhin",
+      "errors": {
+        "place_settlement": "Erst ein Habitat setzen.",
+        "place_road": "Jetzt eine Trasse setzen.",
+        "no_spot": "Dort darf kein Habitat hin.",
+        "robber_stay": "Der Staubsturm muss weiterziehen.",
+        "deck_empty": "Keine Forschungskarten mehr.",
+        "one_card": "Nur eine Forschungskarte pro Zug."
+      }
+    }
+  }
 }

@@ -5,6 +5,7 @@
     "vp": "Victory points to win",
     "turnTime": "Time per turn",
     "map": "Island",
+    "world": "World",
     "costsInfo": "Road: {road} · Settlement: {settlement} · City: {city} · Development card: {dev}. Players take turns – with five or six, somebody plays along in every turn."
   },
   "map": {
@@ -12,6 +13,12 @@
     "classicDesc": "The classic board: 19 tiles (30 with five or six players), numbers in a spiral, harbours all around.",
     "island": "Random island",
     "islandDesc": "The same tiles as an island with a ragged coast, the numbers shuffled."
+  },
+  "world": {
+    "island": "Island",
+    "islandDesc": "The classic island in the sea: wood, brick, wool, grain and ore.",
+    "mars": "Mars",
+    "marsDesc": "The same rules on Mars: regolith, energy, water, methane and iron; habitats and dome cities, a dust storm instead of the robber."
   },
   "intro": {
     "rule1": "Take turns: whoever is on turn rolls – every settlement next to a tile with that number gets 1 resource, every city 2.",
@@ -220,7 +227,112 @@
     "krakenslayer": {
       "name": "Krakenslayer",
       "desc": "Sank the kraken off the island with three blows."
+    },
+    "erstkontakt": {
+      "name": "First contact",
+      "desc": "Snapped the UFO over Mars first."
     }
   },
-  "costs": "Building costs"
+  "costs": "Building costs",
+  "mars": {
+    "tagline": "Roll, trade, build – who settles Mars?",
+    "intro": {
+      "rule1": "Take turns: whoever is on turn rolls – every habitat next to a tile with that number gets 1 resource, every dome city 2.",
+      "rule2": "Then trade (with everybody or the bank, 4 : 1, at landing pads 3 : 1 or 2 : 1) and build.",
+      "rule3": "Tracks go on the edges, habitats and dome cities on the corners – never two habitats right next to each other.",
+      "rule4": "A 7: dust storm! Nobody harvests, whoever holds more than 7 cards gives half back, and the storm moves on and blows a card away.",
+      "rule5": "Habitat 1 point, dome city 2, longest track network and biggest rover fleet 2 each. The first to {goal} victory points wins."
+    },
+    "res": {
+      "wood": "Regolith",
+      "brick": "Energy",
+      "wool": "Water",
+      "grain": "Methane",
+      "ore": "Iron"
+    },
+    "terrain": {
+      "forest": "Dust plain",
+      "hills": "Solar plateau",
+      "pasture": "Ice crater",
+      "fields": "Methane vents",
+      "mountains": "Iron slope",
+      "desert": "Storm basin"
+    },
+    "piece": {
+      "road": "Track",
+      "settlement": "Habitat",
+      "city": "Dome city"
+    },
+    "dev": {
+      "knight": "Rover patrol",
+      "roads": "Tunnel borer",
+      "plenty": "Supply rocket",
+      "monopoly": "Exclusive contract",
+      "point": "Discovery",
+      "card": "Research card",
+      "desc": {
+        "knight": "Steer the dust storm and steal a card. Counts for the biggest rover fleet.",
+        "roads": "Build two tracks for free.",
+        "plenty": "A rocket from Earth: take two resources of your choice from the bank.",
+        "monopoly": "Name a resource: everybody gives you all their cards of it.",
+        "point": "A discovery – a victory point, secret until the end."
+      }
+    },
+    "award": {
+      "longest": "Longest track network",
+      "army": "Biggest rover fleet"
+    },
+    "deck": "{n} research cards",
+    "harbor": "Landing pad",
+    "robberSeven": "7 – dust storm!",
+    "phase": {
+      "setupSettlement": "{name} places a habitat",
+      "setupRoad": "{name} places a track",
+      "robber": "{name} steers the dust storm",
+      "roads": "{name} builds tracks"
+    },
+    "log": {
+      "build": {
+        "road": "{name} builds a track",
+        "settlement": "{name} builds a habitat",
+        "city": "{name} builds a dome city"
+      },
+      "buy": "{name} buys a research card",
+      "dev": {
+        "knight": "{name} sends a rover patrol",
+        "roads": "{name} uses the tunnel borer",
+        "plenty": "{name} gets a supply rocket: {res}",
+        "monopoly": "{name}: exclusive contract for {res} – {n} cards"
+      },
+      "robber": "{name} steers the dust storm",
+      "robberFrom": "{name} steers the dust storm and steals from {from}",
+      "award": {
+        "longest": "{name} now has the longest track network",
+        "army": "{name} now has the biggest rover fleet",
+        "longestNone": "Nobody has the longest track network now",
+        "armyNone": "Nobody has the biggest rover fleet now"
+      },
+      "kraken": "{name} snaps the UFO! 👽"
+    },
+    "player": {
+      "setupSettlement": "Place your habitat no. {n}: tap a glowing corner.",
+      "setupRoad": "Place a track next to your habitat.",
+      "setupGain": "The second habitat gives you one resource of each of its tiles.",
+      "rollFirst": "Your turn! Roll first – you may play a research card before.",
+      "robber": "Steer the dust storm: tap a tile.",
+      "roads": "Build {n} more track(s) for free.",
+      "roadsDone": "Done with tracks",
+      "devs": "Research cards",
+      "bank": "Bank & landing pads",
+      "robberHere": "Dust storm here",
+      "errors": {
+        "place_settlement": "Place a habitat first.",
+        "place_road": "Now place a track.",
+        "no_spot": "No habitat may go there.",
+        "robber_stay": "The dust storm has to move on.",
+        "deck_empty": "No research cards left.",
+        "one_card": "Only one research card per turn."
+      }
+    }
+  }
 }
