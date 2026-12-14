@@ -4,6 +4,7 @@
  * distorted kick, the Nordic ambience of Besiedeln a long hall).
  */
 import { PUZZLE_CAFE, PUZZLE_JAZZ, PUZZLE_LOFI, PUZZLE_SONGS } from './music-puzzle.ts';
+import { wakeAudio } from './audio-wake.ts';
 
 const midi = (m: number) => 440 * 2 ** ((m - 69) / 12);
 
@@ -2512,6 +2513,11 @@ export class Chip {
     this.sfxMuted = this.musicMuted = false;
     this.musicLevel = this.sfxLevel = 1;
     this.load(false);
+    // back from another app or the lock screen: the phone may have stopped the audio meanwhile –
+    // try to play on at once (without a gesture this can be refused, then the next tap does it)
+    globalThis.document?.addEventListener('visibilitychange', () => {
+      if (!document.hidden) wakeAudio(this.ctx);
+    });
   }
 
   /**
@@ -2644,7 +2650,7 @@ export class Chip {
       const data = this.noiseBuf.getChannelData(0);
       for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
     }
-    if (this.ctx.state === 'suspended') this.ctx.resume();
+    wakeAudio(this.ctx);
     if (this.wanted && !this.music) this.playMusic(this.wanted);
   }
 

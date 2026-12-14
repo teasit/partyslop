@@ -527,3 +527,21 @@ test('sound: the TV tells the phones what it is going to play before its sound i
   assert.equal(chip.wanted, null, 'faded out before it started: not wanted any more');
   assert.equal(changes, 2);
 });
+
+test('music: a tap wakes the audio that the phone stopped (suspended or interrupted)', async () => {
+  // Safari on iPhone/iPad: a call, Discord voice or the lock screen "interrupts" the context –
+  // the 🎵 button (unlock) must resume it, not only a "suspended" one
+  const { wakeAudio } = await import('../client/js/common/audio-wake.ts');
+  for (const state of ['suspended', 'interrupted', 'running', 'closed']) {
+    let resumed = 0;
+    const ctx = { state, resume: async () => void resumed++ };
+    const chip = new Chip();
+    chip.ctx = ctx;
+    chip.unlock();
+    wakeAudio(ctx);
+    const wake = state === 'suspended' || state === 'interrupted';
+    assert.equal(resumed, wake ? 2 : 0, `${state}: ${wake ? 'resumed' : 'left alone'}`);
+  }
+  // a refused resume (no user gesture) is no error: the next tap tries again
+  wakeAudio({ state: 'interrupted', resume: () => Promise.reject(new Error('NotAllowedError')) });
+});
