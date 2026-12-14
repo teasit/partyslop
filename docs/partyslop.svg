@@ -56,7 +56,7 @@
     <text class="wm wm-pink" x="771" y="200">SLOP</text>
     <text class="wm" x="767" y="196">SLOP</text>
   </g>
-  <text class="tagline" x="640" y="262" text-anchor="middle">Minigames for the TV · <tspan class="hl">phones are the controllers</tspan></text>
+  <text class="tagline" x="640" y="262" text-anchor="middle">Friendslop for Parties · <tspan class="hl">phones are the controllers</tspan></text>
 
   <!-- feature tiles -->
   <g id="tiles">

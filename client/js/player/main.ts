@@ -46,6 +46,7 @@ import type {
 } from '/shared/protocol.js';
 import { SFX_NAMES } from '/shared/protocol.js';
 import { tvIcon, wordmark } from '../common/brand.js';
+import { betaBadge } from '../common/ui.js';
 import { preloadGame } from '../common/assets.js';
 import { audio } from '../common/audio.js';
 import { soundButton } from '../common/sound-panel.js';
@@ -221,6 +222,12 @@ function setHeader(withProfile: boolean) {
   }
 }
 
+/** The start page and the screens it opens (JOIN, HOST, DEMO) are full screen: no header bar. */
+function hideHeader() {
+  setHeader(false);
+  header.classList.add('hidden');
+}
+
 function screen(...children: Node[]) {
   clear(main).append(...children);
   main.scrollTop = 0;
@@ -276,7 +283,7 @@ let repoUrl: string | null = null;
 /** The start page: HOST (a VIP opens a lobby for the TV) or JOIN (enter a lobby code), a DEMO
  *  and – last – a link to the code on GitHub. */
 function showLanding(room: string | null = null) {
-  setHeader(false);
+  hideHeader();
   emoteBar.classList.add('hidden');
   history.replaceState(null, '', '/');
   const join = () => {
@@ -326,8 +333,6 @@ function showLanding(room: string | null = null) {
       ),
     ),
   );
-  // the start page is full screen: no header bar
-  header.classList.add('hidden');
   const showGithub = (url: string) =>
     github.append(
       h(
@@ -350,7 +355,7 @@ function showLanding(room: string | null = null) {
 
 /** HOST: pick your VIP profile – a host login that is still valid needs no PIN. */
 async function showHostLogin() {
-  setHeader(false);
+  hideHeader();
   emoteBar.classList.add('hidden');
   screen(h('div.muted.blink.center', t('common.loading')));
   const r = await call('GET', '/api/host/vips');
@@ -485,7 +490,7 @@ function pinError(r: { error?: string; retry?: number }) {
 // =============================================================== code entry
 
 function showCodeEntry(error: string | null = null, prefill = '') {
-  setHeader(false);
+  hideHeader();
   emoteBar.classList.add('hidden');
   // the lobby code is no password: keep it out of password managers (unlike the VIP PIN forms)
   const input = h('input.input.code-input', {
@@ -561,7 +566,7 @@ function showCodeEntry(error: string | null = null, prefill = '') {
 
 /** Demo mode: no room code needed – pick a game and watch four bots play it (max. 60 s). */
 async function showDemoPicker() {
-  setHeader(false);
+  hideHeader();
   emoteBar.classList.add('hidden');
   screen(h('div.muted.blink.center', t('common.loading')));
   const r = await call('GET', '/api/demo');
@@ -572,7 +577,11 @@ async function showDemoPicker() {
         'button.card.demo-game',
         { onclick: () => openDemo(g) },
         gameIcon(g.id, 36, g.icon),
-        h('div.grow', h('div.demo-gname', g.name), h('div.muted.demo-gtag', g.tagline)),
+        h(
+          'div.grow',
+          h('div.demo-gname', g.name, betaBadge(g.beta)),
+          h('div.muted.demo-gtag', g.tagline),
+        ),
       ),
     );
   }
@@ -593,6 +602,7 @@ interface DemoGame {
   icon: string;
   name: string;
   tagline: string;
+  beta: boolean;
 }
 
 /** The demo runs in an iframe at TV size (1600×900) that is scaled to fit the screen. */
