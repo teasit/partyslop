@@ -58,7 +58,20 @@ description: Make the looping promo animation for social media (22 s: 3.6 s per 
 | `--gif-width 800`, `--gif-fps 20` | GIF size and frame rate (keep fps a divisor of 100: 10, 20, 25) |
 | `--mp4`, `--no-gif` | also the MP4 / skip the GIF |
 | `--fps 10`, `--quality 80` | frames per second of the clips and their WebP quality inside the SVG |
+| `--style tv` | the TV buddy style (below) instead of the framed clips |
 | `--fresh`, `--jobs 3`, `--record-only`, `--all` | see above |
+
+## TV style (`--style tv`)
+
+The TV buddy itself – `shared/tvbuddy.ts`, its screen widened to 16:9 – fills the frame and plays
+the clips like TV channels: its animated face (looks around, blinks) → static → channel 01 with a
+banner (icon, name, tagline) at the bottom left of the screen → static → … → its face with heart
+eyes → it shrinks into the PARTY📺SLOP wordmark with the slogan, icons and URL → grows back into
+the first frame, so the loop has no cut. 3.6 s per game, 26 s with five games. The same picks and
+`--at`/`--speed` work for both styles; its files are `partyslop-tv.*`, `tv-sheet.png`,
+`tv-picks.json`. The static is the expensive part of the GIF (noise hardly compresses): it changes
+every 0.1 s in 8 px blocks on the 8 px grid, so the 800 px GIF keeps it as whole 5 px blocks –
+other `--gif-width`s cost more.
 
 ## Where to change what
 
@@ -66,7 +79,8 @@ Constants at the top of the script: `CLIP` (3.6 s per game), `END` (4 s end card
 games × `CLIP` + `END`), `DEFAULT_GAMES`, `HIGHLIGHT`
 (second half of the slogan per language), `SKIPPED` (screens never picked), `URL_TEXT`, the frame
 (`SCALE`, `FY`); `COLOUR` weighs colour against motion in the pick. Layout: `label()`,
-`miniWordmark()`, `wipe()`, `endCard()`. Colours, fonts and the wordmark's geometry come from
+`miniWordmark()`, `wipe()`, `endCard()`; TV style: `TV_T` (its timeline), `U`/`SCREEN` (size),
+`bigTvArt()`, `staticFrames()`, `channelBanner()`, `tvEndCard()`. Colours, fonts and the wordmark's geometry come from
 `scripts/social-preview.ts`, the TV buddy from `shared/tvbuddy.ts`, game names and taglines from
 `server/games/<id>/i18n/<lang>.json`, the icons from `public/img/games/<id>.svg`.
 

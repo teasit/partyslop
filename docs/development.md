@@ -471,6 +471,7 @@ node scripts/demo-reel.ts poker draw geo memory   # these games, 3.6 s each
 node scripts/demo-reel.ts --at draw=40 --speed poker=1.5   # pick the moment / play faster
 node scripts/demo-reel.ts --mp4                   # also partyslop-reel.mp4 (1280×720, H.264)
 node scripts/demo-reel.ts --record-only --all     # record every demo, a contact sheet each
+node scripts/demo-reel.ts --style tv              # the TV buddy plays them, static in between → partyslop-tv.*
 ```
 
 Needs Chromium and ffmpeg. Built-in content is German only, so the reel is German by default
