@@ -207,8 +207,8 @@ export class DemoManager {
     this.deps = deps;
   }
 
-  /** Games that can be demoed: [{ id, icon, name, tagline }] */
-  games(): { id: string; icon: string; name: string; tagline: string }[] {
+  /** Games that can be demoed: [{ id, icon, name, tagline, beta }] */
+  games(): { id: string; icon: string; name: string; tagline: string; beta: boolean }[] {
     if (this.deps.config.demo === false) return [];
     const t = this.deps.i18n.t;
     return [...this.deps.games.values()]
@@ -218,6 +218,7 @@ export class DemoManager {
         icon: g.icon,
         name: t(`${g.id}.name`),
         tagline: t(`${g.id}.tagline`),
+        beta: !!g.beta,
       }));
   }
 

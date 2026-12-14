@@ -4,6 +4,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { startServer, Client, req, openHost, type TestServer } from './helpers.ts';
 import { DEMO_SETTINGS } from '../server/demo.ts';
+import { allGames } from '../server/games/index.ts';
 
 let srv: TestServer;
 before(async () => {
@@ -24,6 +25,12 @@ test('demo games are listed without a room code', async () => {
   assert.ok(!ids.includes('songs'), 'Song Quiz needs music – no demo');
   assert.deepEqual(new Set(ids), new Set(Object.keys(DEMO_SETTINGS)));
   assert.ok(r.json.games.every((g) => g.name && g.icon));
+  // beta games carry their beta flag, so the demo list can tag them like the lobby does
+  for (const g of r.json.games) assert.equal(g.beta, !!allGames.get(g.id)?.beta, g.id);
+  assert.ok(
+    r.json.games.some((g) => g.beta),
+    'the test server offers beta games',
+  );
 });
 
 test('unknown games are refused', async () => {
