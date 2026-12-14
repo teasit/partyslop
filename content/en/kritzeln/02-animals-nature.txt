@@ -1,0 +1,65 @@
+# Doodle: one word per line, optionally | more correct answers (comma separated)
+@title: Animals & Nature
+@description: Creatures, plants and weather
+@icon: 🐾
+@order: 2
+Cat | Kitten
+Dog | Puppy
+Elephant
+Giraffe
+Snake
+Fish
+Shark
+Whale
+Octopus
+Crab
+Turtle | Tortoise
+Snail
+Spider
+Butterfly
+Bee
+Ant
+Owl
+Penguin
+Duck
+Chicken | Hen
+Cow
+Pig
+Horse
+Sheep
+Rabbit | Bunny
+Mouse
+Lion
+Monkey
+Kangaroo
+Frog
+Crocodile | Alligator
+Bat
+Camel
+Zebra
+Flamingo
+Dinosaur
+Jellyfish
+Squirrel
+Hedgehog
+Tree
+Flower
+Cactus
+Mushroom
+Leaf
+Palm tree | Palm
+Rainbow
+Sun
+Moon
+Star
+Cloud
+Lightning | Thunderbolt
+Snowman
+Volcano
+Mountain
+Island
+Waterfall
+River
+Tornado
+Wave
+Apple tree

@@ -1,0 +1,30 @@
+# Timeline: Event | Year (BC as "44 BC") | Info (optional)
+@title: Inventions & Science
+@description: Great ideas and the people who had them
+@icon: 💡
+@order: 2
+Gutenberg prints his Bible with movable type | 1455 | About 180 copies were printed.
+Galileo looks at the Moon through a telescope | 1609 | He discovered its craters and mountains.
+Newton publishes his laws of motion (Principia) | 1687 | It also contains the law of gravitation.
+James Watt patents his improved steam engine | 1769 | The unit of power is named after him.
+Edward Jenner tests the first vaccine (smallpox) | 1796 | He used cowpox from a milkmaid.
+The first public steam railway opens (Stockton and Darlington) | 1825 | Locomotion No. 1 pulled the first train.
+Charles Darwin publishes "On the Origin of Species" | 1859 | The first print run sold out on day one.
+Alexander Graham Bell patents the telephone | 1876 | His first words: "Mr. Watson, come here."
+Edison demonstrates a practical light bulb | 1879 | It burned for more than 13 hours.
+Karl Benz patents the first motor car | 1886 | It had three wheels.
+Wilhelm Röntgen discovers X-rays | 1895 | The first X-ray showed his wife's hand.
+The Wright brothers make the first powered flight | 1903 | It lasted 12 seconds.
+Einstein publishes the special theory of relativity | 1905 | His "miracle year" with four ground-breaking papers.
+Alexander Fleming discovers penicillin | 1928 | Thanks to a mould in a dish he forgot to clean.
+The first television broadcast service starts (BBC) | 1936 | From Alexandra Palace in London.
+Watson and Crick describe the double helix of DNA | 1953 | With the help of Rosalind Franklin's X-ray images.
+Sputnik 1, the first satellite, is launched | 1957 | It beeped around the Earth for 21 days.
+Yuri Gagarin becomes the first human in space | 1961 | His flight lasted 108 minutes.
+The first human heart transplant | 1967 | Carried out by Christiaan Barnard in Cape Town.
+Neil Armstrong walks on the Moon | 1969 | "One small step for man …"
+The first email is sent | 1971 | Ray Tomlinson chose the @ sign for it.
+The first mobile phone call | 1973 | Martin Cooper of Motorola called a rival company.
+Tim Berners-Lee invents the World Wide Web | 1989 | At CERN in Geneva.
+Dolly the sheep, the first cloned mammal, is born | 1996 | She was named after Dolly Parton.
+The first iPhone is presented | 2007 | Steve Jobs called it three devices in one.

@@ -1,0 +1,31 @@
+# Timeline: Event | Year (BC as "44 BC") | Info (optional)
+@title: World History
+@description: Wars, revolutions and turning points of the modern age
+@icon: 🌍
+@order: 1
+Columbus reaches the Americas | 1492 | He believed to his death that he had landed in Asia.
+Vasco da Gama reaches India by sea | 1498 | The first European to sail around Africa to get there.
+Magellan's fleet sets off on the first circumnavigation of the globe | 1519 | Magellan himself didn't survive the voyage.
+The Mayflower lands with the Pilgrims in North America | 1620 | About 100 passengers were on board.
+The Great Fire of London | 1666 | It destroyed more than 13000 houses.
+The US Declaration of Independence | 1776 | Adopted on 4 July in Philadelphia.
+The storming of the Bastille | 1789 | 14 July is still France's national holiday.
+Napoleon crowns himself Emperor | 1804 | He took the crown from the Pope's hands.
+The Battle of Waterloo | 1815 | Napoleon's final defeat.
+Queen Victoria takes the British throne | 1837 | She reigned for almost 64 years.
+The USA abolishes slavery (13th Amendment) | 1865 | The American Civil War ended the same year.
+The Suez Canal opens | 1869 | It links the Mediterranean with the Red Sea.
+The Statue of Liberty is dedicated in New York | 1886 | A gift from France to the USA.
+The sinking of the Titanic | 1912 | She sank on her maiden voyage after hitting an iceberg.
+World War I begins | 1914 | It was triggered by the assassination in Sarajevo.
+The Russian October Revolution | 1917 | By our calendar it actually took place in November.
+Women in the UK win the vote on equal terms with men | 1928 | Ten years earlier only women over 30 could vote.
+The Wall Street Crash | 1929 | It started the Great Depression.
+World War II begins | 1939 | Germany invaded Poland on 1 September.
+D-Day: the Allies land in Normandy | 1944 | The largest seaborne invasion in history.
+The United Nations is founded | 1945 | 51 countries signed the charter at first.
+India becomes independent | 1947 | It was split into India and Pakistan.
+The Berlin Wall is built | 1961 | It divided the city for 28 years.
+Martin Luther King gives his "I Have a Dream" speech | 1963 | At the March on Washington.
+The fall of the Berlin Wall | 1989 | On 9 November the border opened.
+Nelson Mandela becomes President of South Africa | 1994 | After 27 years in prison.

@@ -1,0 +1,25 @@
+# Rhyme Battle: one battle per line
+# Topic | Question [example, example] :: line ending in ___ | Question [examples] :: line ___
+# The word (___) is picked by yourself (or your opponent) – that's what you have to rhyme on.
+# English lines use "the/my/your ___" so the word needs no "a" or "an".
+@title: Locations
+@description: Battles in places where nobody should ever battle
+@icon: 🏙️
+@order: 1
+Battle at the DIY store | Something you buy at a DIY store [hammer, drill, glue] :: I'm the boss in this aisle, I've got the biggest ___ | A tool that nobody needs [spirit level, chisel, file] :: And you're standing around like a broken old ___
+Battle at the supermarket | A food [cucumber, cheese, bread] :: I'm fresh, you're as old as the mouldy ___ | Something at the checkout [chewing gum, receipt, voucher] :: At my till you pay with respect and a ___
+Battle at the swimming pool | Something at the pool [lifeguard, slide, chips] :: I dive from the top while you cry at the ___ | Something floating in the water [plaster, hair, duck] :: Your flow is as murky as a pool full of ___
+Battle at the dentist | Something at the dentist [drill, needle, floss] :: I shine like a tooth after using the ___ | Something that hurts [filling, bill, root canal] :: For everyone here you're just one big ___
+Battle at the campsite | Something for camping [tent, grill, mosquito] :: I rock this site while you shiver in the ___ | A forest animal [wild boar, tick, fox] :: Your style smells as bad as a soaking wet ___
+Battle in the library | A book or part of one [dictionary, blurb, novel] :: I'm a bestseller, you're a dusty old ___ | Something you can't do in a library [eating, phoning, laughing] :: In here it's strictly forbidden: your ___
+Battle at the gym | A gym machine [dumbbell, treadmill, bench] :: I pump my rhymes like iron on the ___ | A body part [calf, bicep, bum] :: But all you've trained for years is your ___
+Battle at the airport | Something at the airport [suitcase, passport, gate] :: I fly first class, you're still looking for your ___ | A holiday destination [Ibiza, Blackpool, Bognor] :: With that flow you'll only get as far as ___
+Battle on the farm | A farm animal [cow, pig, chicken] :: I'm the king around here, you're just the ___ | Something growing in a field [potato, wheat, turnip] :: Your brain is as small as a shrivelled ___
+Battle at the cinema | Something at the cinema [popcorn, nachos, screen] :: I'm the blockbuster, you're the cold ___ | A film genre [horror, western, romcom] :: Your life is a badly made ___
+Battle at the Christmas market | Something at a Christmas market [mulled wine, sausage, gingerbread] :: I'll warm you up like a hot cup of ___ | Something on a Christmas tree [bauble, tinsel, star] :: You just hang around like a cheap plastic ___
+Battle at the hospital | Something at the hospital [needle, plaster, bed] :: After this battle you'll be needing the ___ | An illness [cold, fever, cough] :: Your rhymes are as catching as the ___
+Battle at the car wash | Something at the car wash [brush, foam, wax] :: I'll polish you off with pressure and ___ | A car brand or model [Mini, Beetle, Fiesta] :: You just drive round in circles in your rusty ___
+Battle at the zoo | A zoo animal [penguin, giraffe, lion] :: The crowd comes to see me, not the ___ | Something visitors throw [peanut, popcorn, coin] :: You're as welcome in here as a half-eaten ___
+Battle at the bakery | Something at the bakery [croissant, muffin, loaf] :: I rise to the top like a warm golden ___ | Something gone stale [roll, bagel, crust] :: Your rhymes are as hard as yesterday's ___
+Battle at the post office | Something at the post office [stamp, parcel, queue] :: I deliver my lines first class like a ___ | Something lost in the post [letter, birthday card, sock] :: Nobody's waiting for you, you're the lost ___
+Battle at the hairdresser | A hairstyle [mullet, bob, mohawk] :: I'm cutting-edge, you're still rocking the ___ | Something at the hairdresser [comb, spray, mirror] :: You can't even look into the ___

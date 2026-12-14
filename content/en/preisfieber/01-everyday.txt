@@ -1,0 +1,31 @@
+# Price Fever: Product/question | Price | Unit | Info
+# Same format as the Guesstimator questions. Numbers without thousands separators (1500, 1.20).
+@title: Everyday & Official
+@description: Stamps, fees, tickets and subscriptions
+@icon: 🧾
+@order: 1
+A US first-class "Forever" stamp (July 2025) | 0.78 | $ | In 2019 it was still 55 cents.
+A UK first-class stamp (April 2025) | 1.70 | £ | Ten years earlier it was 63p.
+The US federal minimum wage per hour | 7.25 | $ | Unchanged since 2009 – many states pay more.
+The UK National Living Wage per hour for over-21s (April 2025) | 12.21 | £ | The biggest jump in years.
+Renewing an adult US passport book (2025) | 130 | $ | It's valid for ten years.
+An adult UK passport applied for online (April 2025) | 94.50 | £ | A paper application costs more.
+The UK TV licence for a year (April 2025) | 174.50 | £ | Needed to watch live TV or BBC iPlayer.
+A day of driving in London's congestion charge zone (2026) | 18 | £ | It went up from £15 at the start of 2026.
+A Powerball lottery ticket (USA) | 2 | $ | Doubled from $1 in 2012.
+A Lotto ticket in the UK National Lottery | 2 | £ | It went up from £1 in 2013.
+A prescription item in England (2025) | 9.90 | £ | Prescriptions are free in Scotland, Wales and Northern Ireland.
+The hot dog and soda combo at Costco (USA) | 1.50 | $ | The same price since 1985.
+A Netflix Standard plan per month in the USA (2025) | 17.99 | $ | The plan with ads is cheaper.
+Amazon Prime per year in the USA | 139 | $ | Since 2022.
+A Big Mac in the USA on average (January 2025) | 5.79 | $ | According to The Economist's Big Mac Index.
+A 30-second TV ad during the 2025 Super Bowl | 8000000 | $ | That's about $267000 per second.
+A ticket to the top of the Eiffel Tower by lift (adult, 2025) | 36.10 | € | Taking the stairs to the second floor is cheaper.
+Spotify Premium Individual per month in the USA (2024) | 11.99 | $ | It started at $9.99 and stayed there for twelve years.
+A first-class US stamp in 1963 | 0.05 | $ | Five cents – the price rose more than fifteenfold since.
+Entry to Disneyland on its opening in 1955 (adult) | 1 | $ | Every ride cost extra.
+A McDonald's hamburger in 1955 | 0.15 | $ | Fries were 10 cents.
+A glass or bottle of Coca-Cola from 1886 to 1959 | 0.05 | $ | The price stayed the same for more than 70 years.
+An average US cinema ticket in 1980 | 2.69 | $ | According to the US cinema owners' association.
+The most expensive Super Bowl I ticket in 1967 | 12 | $ | The stadium was far from sold out.
+A 30-second TV ad during the first Super Bowl in 1967 | 42000 | $ | CBS's price – compare with 2025!

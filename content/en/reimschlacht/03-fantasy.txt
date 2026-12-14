@@ -1,0 +1,23 @@
+# Rhyme Battle: one battle per line
+# Topic | Question [example, example] :: line ending in ___ | Question [examples] :: line ___
+@title: Fantasy & Legends
+@description: Battles between knights, wizards and monsters
+@icon: 🐉
+@order: 3
+Battle of the knights | Something a knight has [sword, shield, horse] :: I'm the bravest knight, I'm swinging my ___ | Something in a castle [dungeon, tower, moat] :: Go and hide yourself in the ___
+Battle of the wizards | Something a wizard has [wand, hat, beard] :: My magic is strong, just look at my ___ | Something in a potion [toad, eye, slime] :: Your spells are as weak as a watered-down ___
+Battle of the pirates | Something on a pirate ship [parrot, cannon, flag] :: I'm the captain here, I give orders to the ___ | Something in a treasure chest [gold, pearl, crown] :: You'll never get your hands on the ___
+Battle in space | Something in space [rocket, moon, star] :: I'm out of this world, I fly past the ___ | An alien thing [ray gun, UFO, slime] :: You're as lost as a sad little ___
+Battle of the vampires | Something a vampire hates [garlic, sun, mirror] :: I'm the count, I'm not scared of the ___ | Something in a crypt [coffin, bat, candle] :: You belong back in your dusty ___
+Battle of the superheroes | A superpower [flying, strength, speed] :: I'm the hero, my power is ___ | Something a superhero wears [cape, mask, boots] :: You're a zero in your saggy old ___
+Battle of the dinosaurs | A dinosaur [T. rex, raptor, stegosaurus] :: I'm the biggest beast, I'm the ___ | Something that ended the dinosaurs [meteor, ice, volcano] :: You're about to go extinct like the ___
+Battle in the fairy tale | A fairy-tale figure [witch, wolf, frog] :: I'm the hero here, you're the ___ | Something in a fairy tale [apple, slipper, spindle] :: You'll fall asleep from the poisoned ___
+Battle of the ghosts | Something haunted [house, doll, mirror] :: I'm the scariest spook in the ___ | A ghost sound [moan, rattle, whoosh] :: All you can manage is one tiny ___
+Battle of the cowboys | Something a cowboy has [lasso, hat, saddle] :: I'm the fastest in town with my ___ | Something in a saloon [piano, whisky, door] :: You'll be thrown out through the ___
+Battle of the robots | A robot part [battery, chip, antenna] :: I'm the newest model with the fastest ___ | A robot error [glitch, virus, crash] :: You're nothing but a walking ___
+Battle in Olympus | A Greek god's thing [thunderbolt, lyre, trident] :: I'm the king of the gods with my ___ | A mythical creature [cyclops, centaur, hydra] :: You're as ugly as the one-eyed ___
+Battle of the mermaids | Something under the sea [shell, coral, pearl] :: I'm the queen of the sea in my ___ | A sea creature [shark, crab, eel] :: You're as slimy as a wriggling ___
+Battle at the North Pole | Something at the North Pole [sleigh, elf, snow] :: I'm the boss up here, I'm driving the ___ | Something you'd get on the naughty list [coal, socks, broccoli] :: All you'll get this year is a box of ___
+Battle of the ninjas | A ninja weapon [star, sword, smoke] :: I strike in the night with my silent ___ | Something that makes noise [bell, sneeze, crisp packet] :: You're no ninja, you're giving it away with your ___
+Battle of the giants | Something huge [mountain, tower, whale] :: I'm so tall, I'm looking down on the ___ | Something tiny [ant, crumb, pea] :: Next to me you're a pitiful ___
+Battle of the time travellers | An era [Stone Age, future, Middle Ages] :: I've travelled through time, I've been to the ___ | Something old-fashioned [fax, cassette, typewriter] :: You're stuck in the past with your dusty ___

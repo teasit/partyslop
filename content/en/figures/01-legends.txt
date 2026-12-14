@@ -1,0 +1,213 @@
+# Who Am I? – figures (format: see mounts/figures/beispiel.txt; English keys: alias, image, crop)
+@title: Legends
+@description: Sports stars and figures of world history
+@icon: 🏛️
+@order: 1
+
+= Pelé
+- My real name is Edson Arantes do Nascimento.
+- I played almost my whole career for Santos FC.
+- At the end of my career I played for the New York Cosmos.
+- I won the World Cup three times – the only player ever to do so.
+- I am THE Brazilian football legend.
+
+= Diego Maradona
+alias: Maradona
+- I grew up in a poor neighbourhood of Buenos Aires.
+- I won the Italian league twice with Napoli.
+- In 1986 I scored a goal with the "Hand of God".
+- In the same match I scored the "Goal of the Century".
+- I led Argentina to the 1986 World Cup title.
+
+= Zinédine Zidane
+alias: Zidane, Zizou, Zinedine Zidane
+- My parents come from Algeria.
+- As coach of Real Madrid I won the Champions League three times in a row.
+- In the 2006 World Cup final I was sent off for a headbutt.
+- I headed two goals in the 1998 World Cup final.
+- I am the French playmaker and 1998 world champion.
+
+= David Beckham
+alias: Beckham, Becks
+- My wife was a member of the Spice Girls.
+- I played for Manchester United, Real Madrid and LA Galaxy.
+- A film about a girl who loves football has my name in its title.
+- I was famous for my free kicks.
+- "Bend It Like …" – I am the English football star.
+
+= Rafael Nadal
+alias: Nadal, Rafa
+- I come from the island of Mallorca.
+- I play left-handed, although I'm right-handed.
+- After every big win I bit the trophy.
+- I won the French Open 14 times.
+- They call me the "King of Clay".
+
+= Novak Djokovic
+alias: Djokovic, Nole
+- I come from Belgrade.
+- As a child I trained during bombing raids.
+- I have more Grand Slam titles than any other man.
+- I was world number one for more than 400 weeks.
+- I am the Serbian tennis star with 24 Grand Slam titles.
+
+= Tiger Woods
+alias: Woods
+- My real first name is Eldrick.
+- At the age of two I was already playing golf on TV.
+- On the final day of a tournament I always wear a red shirt.
+- I have won 15 major tournaments.
+- I am the most famous golfer of all time.
+
+= LeBron James
+alias: LeBron, King James
+- I come from Akron, Ohio.
+- I played for Cleveland, Miami and the Los Angeles Lakers.
+- I am the top scorer in the history of the NBA.
+- I won four NBA championships with three different teams.
+- I am one of the best basketball players of all time.
+
+= Ayrton Senna
+alias: Senna
+- I come from São Paulo.
+- In the rain I was almost unbeatable.
+- My biggest rival was Alain Prost.
+- I became Formula 1 world champion three times with McLaren.
+- I died in a crash at Imola in 1994.
+
+= Niki Lauda
+alias: Lauda
+- I later founded my own airline.
+- I always wore a red cap.
+- In 1976 I survived a terrible fiery crash at the Nürburgring.
+- Only six weeks later I was back in the car.
+- I am the three-time Formula 1 world champion from Austria.
+
+= Mike Tyson
+alias: Tyson
+- I grew up in Brooklyn and got into trouble early.
+- At 20 I became the youngest heavyweight champion of the world.
+- I have a tattoo on my face next to my left eye.
+- In 1997 I bit Evander Holyfield's ear.
+- They called me "Iron Mike".
+
+= Muhammad Ali
+alias: Ali, Cassius Clay
+- I won Olympic gold in Rome in 1960.
+- I refused to be drafted into the army for the Vietnam War.
+- I fought the "Rumble in the Jungle" and the "Thrilla in Manila".
+- I lit the Olympic flame in Atlanta in 1996.
+- "Float like a butterfly, sting like a bee."
+
+= Tom Brady
+alias: Brady
+- I was only picked in the sixth round of the draft – as number 199.
+- I played 20 years for the New England Patriots.
+- I won my seventh title with Tampa Bay.
+- I have won seven Super Bowls – a record.
+- I am the most successful quarterback in NFL history.
+
+= Kobe Bryant
+alias: Kobe, Bryant
+- I spent part of my childhood in Italy.
+- I played my whole career for the Los Angeles Lakers.
+- In one game I scored 81 points.
+- They called me "Black Mamba".
+- I died in a helicopter crash in 2020.
+
+= Alexander the Great
+alias: Alexander
+- My teacher was the philosopher Aristotle.
+- As a boy I tamed the wild horse Bucephalus.
+- I cut through the Gordian Knot.
+- My empire stretched from Greece to India.
+- I was King of Macedon and died at the age of 32.
+
+= Genghis Khan
+alias: Temujin, Chinggis Khan
+- My father was poisoned when I was still a child.
+- I grew up on the steppes of Central Asia.
+- I united the Mongol tribes.
+- My empire became the largest connected land empire in history.
+- I founded the Mongol Empire.
+
+= Marco Polo
+- I was a merchant from Venice.
+- I lived for many years at the court of Kublai Khan.
+- I dictated my travel book in a prison in Genoa.
+- I travelled all the way to China in the 13th century.
+- A swimming pool game played with your eyes closed is named after me.
+
+= Cleopatra
+alias: Cleopatra VII
+- I was the last active ruler of the Ptolemaic Kingdom.
+- My family originally came from Macedonia, not Egypt.
+- Julius Caesar and Mark Antony were both my lovers.
+- Legend says I died from the bite of an asp.
+- I was the most famous queen of Ancient Egypt.
+
+= Marie Antoinette
+- I was born in Vienna – a daughter of Empress Maria Theresa.
+- At 14 I was married to the heir to the French throne.
+- A famous line about cake is attributed to me – I never said it.
+- I lived in great luxury at Versailles.
+- I was Queen of France and was executed in 1793.
+
+= Queen Victoria
+alias: Victoria
+wiki: en:Queen Victoria
+- I became queen at the age of 18.
+- My nine children married into royal families all over Europe.
+- After my husband Albert died, I wore black for the rest of my life.
+- An entire era is named after me.
+- I ruled the British Empire for almost 64 years.
+
+= Napoleon Bonaparte
+alias: Napoleon, Napoléon
+- I was born on the island of Corsica.
+- I was not actually short – that's a myth.
+- I crowned myself Emperor of the French.
+- I was exiled to Elba and later to Saint Helena.
+- I lost the Battle of Waterloo in 1815.
+
+= Mikhail Gorbachev
+alias: Gorbachev, Gorby
+- I had a striking birthmark on my forehead.
+- I introduced "glasnost" and "perestroika".
+- In 1990 I received the Nobel Peace Prize.
+- Without me German reunification would hardly have been possible.
+- I was the last leader of the Soviet Union.
+
+= Che Guevara
+alias: Che, Ernesto Guevara
+- I was a trained doctor from Argentina.
+- I rode across South America on a motorbike.
+- I fought with Fidel Castro in the Cuban Revolution.
+- My face with a beret is on countless T-shirts.
+- I am the most famous revolutionary of Latin America.
+
+= King Charles III
+alias: Charles, Prince Charles, Charles III
+wiki: en:Charles III
+- I was the longest-waiting heir to the throne in British history.
+- I care a lot about the environment and organic farming.
+- My first wife was Diana.
+- My sons are called William and Harry.
+- I became King of the United Kingdom in 2022.
+
+= Prince Harry
+alias: Harry
+wiki: en:Prince Harry, Duke of Sussex
+- I served as a soldier in Afghanistan.
+- I founded the Invictus Games for wounded soldiers.
+- My book is called "Spare".
+- I moved to California with my wife Meghan.
+- I am the younger son of King Charles.
+
+= Joe Biden
+alias: Biden
+- I stuttered as a child.
+- I was Vice President under Barack Obama for eight years.
+- I was a senator for Delaware for more than 35 years.
+- When I took office I was the oldest US president ever.
+- I was President of the United States from 2021 to 2025.

@@ -1,0 +1,30 @@
+# Price Fever: Product/question | Price | Unit | Info
+@title: Tech & Toys
+@description: Launch prices of gadgets and consoles
+@icon: 📱
+@order: 2
+The original iPhone with 4 GB at its 2007 launch (USA) | 499 | $ | It came with a two-year contract.
+The iPhone 16 at its 2024 launch (USA) | 799 | $ | With 128 GB of storage.
+The PlayStation 5 with disc drive at its 2020 launch (USA) | 499.99 | $ | The digital edition was $100 cheaper.
+The Nintendo Switch 2 at its 2025 launch (USA) | 449.99 | $ | Its predecessor launched in 2017.
+The Nintendo Switch at its 2017 launch (USA) | 299.99 | $ | It sold more than 150 million units.
+The original Game Boy at its 1989 launch (USA) | 89.99 | $ | Tetris was in the box.
+The Apple Macintosh at its 1984 launch | 2495 | $ | Famous for its Super Bowl ad.
+The Apple I computer in 1976 | 666.66 | $ | Steve Wozniak liked repeating digits.
+The Apple Vision Pro at its 2024 launch (USA) | 3499 | $ | With 256 GB of storage.
+The Steam Deck with 64 GB at its 2022 launch | 399 | $ | A handheld PC for games.
+The Apple Watch Ultra 2 (2023, USA) | 799 | $ | Made of titanium.
+The AirPods Pro (2nd generation, 2022, USA) | 249 | $ | With noise cancelling.
+The Tesla Model 3 base price announced in 2016 | 35000 | $ | Hundreds of thousands of people paid a deposit.
+The first Ford Mustang's base price in 1964 | 2368 | $ | About 22000 were sold on the first day.
+The Ford Model T Runabout in 1925 | 260 | $ | Mass production made it cheaper every year.
+A seat on a Virgin Galactic space flight (from 2021) | 450000 | $ | Early customers paid $200000 to $250000.
+The Bugatti Chiron's base price | 2400000 | € | Top speed limited to 420 km/h.
+The LEGO Star Wars Ultimate Collector's Millennium Falcon at its 2017 launch (USA) | 799.99 | $ | 7541 pieces.
+A ticket for the Eras Tour of Taylor Swift, the cheapest regular price (USA, 2023) | 49 | $ | Resale prices went into the thousands.
+The first iPod at its 2001 launch | 399 | $ | "1000 songs in your pocket."
+The Sega Dreamcast at its 1999 US launch | 199 | $ | Sega's last home console.
+A Furby at its 1998 launch (USA) | 35 | $ | Resellers asked hundreds of dollars before Christmas.
+The original Xbox at its 2001 launch (USA) | 299 | $ | Halo was a launch title.
+The Nintendo Entertainment System at its 1985 launch (USA) | 179 | $ | It came with a robot called R.O.B.
+A Sony PlayStation at its 1995 US launch | 299 | $ | Sony announced the price on stage with one word: "299".

@@ -1,0 +1,26 @@
+# Built-in questions – format: Question | Answer | Unit | Info | Hint 1 | Hint 2
+@title: Space & Planet Earth
+@description: From the deep sea to deep space
+@icon: 🪐
+@order: 3
+
+How many kilometres is the Moon from Earth on average? | 384400 | km | It is moving away by about 3.8 cm a year. | About 30 Earths would fit in the gap. | Six digits, starting with 3.
+How many minutes does sunlight take to reach Earth? | 8 | minutes | About 8 minutes and 20 seconds. | Light travels about 300000 km per second. | Single digit.
+How many kilometres is Earth's diameter, roughly? | 12742 | km | Slightly more at the equator than from pole to pole. | The Earth's circumference is about 40000 km. | Five digits.
+How many metres high is Mount Everest? | 8849 | m | Measured in 2020 by China and Nepal together. | The highest mountain above sea level. | Between 8000 and 9000.
+How many metres deep is the deepest known point of the ocean (Challenger Deep)? | 10935 | m | In the Mariana Trench in the Pacific. | Deeper than Mount Everest is high (8849 m). | Five digits.
+How many member states does the United Nations have? | 193 | states | South Sudan was the last to join, in 2011. | Plus two observer states: the Vatican and Palestine. | Between 180 and 200.
+How many kilometres long is the Nile, roughly? | 6650 | km | It competes with the Amazon for the title of longest river. | It flows through eleven countries. | Four digits, starting with 6.
+How hot is the surface of Venus, roughly? | 465 | °C | Hotter than Mercury, though Mercury is closer to the Sun. | A thick CO₂ atmosphere traps the heat. | Hot enough to melt lead (327 °C).
+How many billion years old is the universe, roughly? | 13.8 | billion years | Measured with the cosmic microwave background. | Earth is about 4.5 billion years old. | Between 10 and 15.
+How many time zones does Russia span? | 11 | time zones | From Kaliningrad to Kamchatka. | The largest country on Earth. | Double digits.
+How many hours does a day on Mars last, roughly? | 24.6 | hours | A Martian day is called a "sol": 24 hours 37 minutes. | Surprisingly similar to an Earth day. | A bit more than 24.
+How many Earth days does a year on Mars last? | 687 | days | Almost two Earth years. | Mars is about 1.5 times farther from the Sun than Earth. | Between 600 and 700.
+How many kilometres per second does light travel in a vacuum? | 299792 | km/s | Exactly 299792.458 km/s – by definition. | Around the Earth more than seven times in one second. | Six digits, just under 300000.
+How many times a day does the International Space Station orbit Earth? | 16 | orbits | It travels at about 28000 km/h. | One orbit takes about 90 minutes. | More than 10.
+How many people have walked on the Moon? | 12 | people | All between 1969 and 1972 on six Apollo missions. | Each landing had two astronauts walk on the surface. | Double digits.
+How many kilometres above Earth does the ISS fly, roughly? | 400 | km | It slowly sinks and is boosted back up regularly. | Higher than any plane, much lower than satellites for TV. | Three digits.
+How many Earths would fit inside the Sun, roughly? | 1300000 | Earths | The Sun holds 99.8 percent of the mass of the solar system. | The Sun's diameter is about 109 times Earth's. | More than a million.
+What is the lowest air temperature ever measured on Earth? | -89.2 | °C | Measured in 1983 at Vostok Station in Antarctica. | Much colder than the inside of a freezer (about −18 °C). | Below −80.
+How many million square kilometres does the Sahara cover, roughly? | 9.2 | million km² | About the size of the USA or China. | The largest hot desert in the world. | Single digit.
+How many moons does Mars have? | 2 | moons | Phobos and Deimos – maybe captured asteroids. | Earth has one. | Fewer than five.

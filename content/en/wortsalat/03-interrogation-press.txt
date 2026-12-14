@@ -1,0 +1,17 @@
+# Word Salad: one question per line – answered with the word snippets of the other players
+@title: Interrogation & Press Conference
+@description: Where were you last night?
+@icon: 🚨
+@order: 3
+Where were you last night at midnight?
+Why were your fingerprints on the cake?
+Can you explain the empty fridge?
+Who else knew about the plan?
+What do you have to say to the victims?
+Minister, how do you explain the missing millions?
+Coach, why did your team lose 10–0?
+Is it true that you were seen at the zoo?
+Why did you run when the police arrived?
+What was in the suitcase?
+Do you have a lawyer?
+Mr President, what is your plan for the economy?

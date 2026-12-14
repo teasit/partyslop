@@ -1,0 +1,20 @@
+# Word Salad: one question per line – answered with the word snippets of the other players
+@title: Job Interview
+@description: The HR manager asks the tough questions
+@icon: 💼
+@order: 1
+Why should we hire you of all people?
+What is your greatest weakness?
+Where do you see yourself in five years?
+Why did you leave your last job?
+How do you deal with stress?
+What do you expect from your new boss?
+Describe yourself in three words.
+What has been your greatest success so far?
+What does your perfect working day look like?
+How do you deal with criticism?
+What do you do in your lunch break?
+What are your salary expectations?
+Why is there a three-year gap in your CV?
+How would your colleagues describe you?
+What do you do when the printer stops working?

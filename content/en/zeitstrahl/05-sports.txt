@@ -1,0 +1,15 @@
+# Timeline: Event | Year (BC as "44 BC") | Info (optional)
+@title: Sport
+@description: Records, titles and great moments
+@icon: ⚽
+@order: 5
+The first modern Olympic Games in Athens | 1896 | 241 athletes from 14 nations took part.
+The first Tour de France | 1903 | Only 21 of 60 riders reached the finish.
+The first FIFA World Cup in Uruguay | 1930 | The hosts won the final.
+Jesse Owens wins four golds in Berlin | 1936 | Right in front of Hitler.
+Roger Bannister runs the first mile under four minutes | 1954 | In 3:59.4 at Oxford.
+England win the football World Cup | 1966 | 4–2 against West Germany at Wembley.
+Muhammad Ali and George Foreman fight the "Rumble in the Jungle" | 1974 | In Kinshasa, Zaire.
+Nadia Comăneci scores the first perfect 10 in gymnastics | 1976 | The scoreboard could only show "1.00".
+Michael Jordan wins his first NBA title | 1991 | With the Chicago Bulls.
+Usain Bolt runs 100 m in 9.58 seconds | 2009 | The world record in Berlin.

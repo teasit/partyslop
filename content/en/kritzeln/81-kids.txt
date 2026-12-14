@@ -1,0 +1,38 @@
+# Doodle: one word per line – easy words for kids lobbies
+@title: Kids: Easy Peasy
+@description: Simple things to draw for little artists
+@icon: 🧸
+@order: 81
+@kids: yes
+Cat
+Dog
+Sun
+House
+Tree
+Flower
+Fish
+Ball
+Car
+Apple
+Banana
+Ice cream
+Teddy bear | Teddy
+Balloon
+Rainbow
+Star
+Moon
+Snowman
+Boat
+Duck
+Bird
+Butterfly
+Heart
+Cake
+Hat
+Train
+Spider
+Pizza
+Rocket
+Dinosaur
+Egg
+Cloud

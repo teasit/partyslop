@@ -1,0 +1,26 @@
+# Built-in questions – format: Question | Answer | Unit | Info | Hint 1 | Hint 2
+@title: Records, Sports & Games
+@description: Tall buildings, long races and board games
+@icon: 🏆
+@order: 4
+
+How many metres tall is the Burj Khalifa in Dubai? | 828 | m | The tallest building in the world since 2010. | More than twice the height of the Eiffel Tower. | Between 800 and 900.
+How many metres tall is the Eiffel Tower, antennas included? | 330 | m | It was the tallest structure in the world until 1930. | It grows by up to 15 cm in summer heat. | Between 300 and 350.
+How many metres tall is the Statue of Liberty, pedestal included? | 93 | m | The statue alone is about 46 m. | A gift from France, dedicated in 1886. | Double digits.
+How many kilometres long is the Great Wall of China with all its branches? | 21196 | km | Measured by a Chinese survey in 2012. | Built and rebuilt over more than 2000 years. | Five digits.
+How many keys does a standard piano have? | 88 | keys | 52 white and 36 black. | It spans more than seven octaves. | Between 80 and 90.
+How many kilometres is a marathon? | 42.195 | km | The odd distance goes back to the 1908 London Olympics. | A half marathon is half of it. | Just over 42.
+How many lines does a classic sonnet have? | 14 | lines | Shakespeare wrote 154 of them. | It has more lines than a limerick (5). | Double digits.
+How many Oscars did "Titanic" (1997) win? | 11 | Oscars | A record it shares with "Ben-Hur" and "The Return of the King". | It was nominated 14 times. | Double digits.
+How many centimetres high is a basketball hoop? | 305 | cm | Exactly 10 feet. | Higher than most players can reach standing. | Three digits.
+What's the highest possible score in a game of tenpin bowling? | 300 | points | Twelve strikes in a row – a "perfect game". | One strike is worth at least 10 points. | Three digits.
+What's the highest score you can throw with three darts? | 180 | points | Three times the triple 20. | Darts fans shout this number very loudly. | Three digits, below 200.
+What's the maximum break in snooker (without free balls)? | 147 | points | 15 reds each with the black, then all colours. | A red is worth 1 point, the black 7. | Between 140 and 150.
+How many metres long is a tennis court? | 23.77 | m | Exactly 78 feet. | A doubles court is 10.97 m wide. | Between 20 and 25.
+How many squares does a Scrabble board have? | 225 | squares | A grid of 15 × 15. | A chessboard has 64. | Three digits.
+How many tiles are in an English Scrabble set? | 100 | tiles | Including two blanks. | Each player draws seven at the start. | Three digits.
+How many dollars does each player start with in classic US Monopoly? | 1500 | $ | In a mix of notes from $1 to $500. | Passing GO pays $200. | Four digits.
+How many spaces are on a Monopoly board? | 40 | spaces | Including GO, Jail, Free Parking and Go to Jail. | Each side has the same number of spaces. | Between 30 and 50.
+How many dots are on a standard six-sided die in total? | 21 | dots | 1 + 2 + 3 + 4 + 5 + 6. | Opposite sides always add up to 7. | Between 20 and 25.
+How many languages are spoken in the world today, roughly? | 7000 | languages | About 40 percent of them are endangered. | Papua New Guinea alone has more than 800. | Four digits.
+How many centimetres tall is the Mona Lisa? | 77 | cm | It's painted on a poplar wood panel, 77 × 53 cm. | Smaller than most visitors expect. | Less than a metre.
