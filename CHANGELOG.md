@@ -1,5 +1,27 @@
 # Changelog
 
+## [0.13.0](https://github.com/teasit/partyslop/compare/v0.12.0...v0.13.0) (2026-12-15)
+
+
+### Features
+
+* **besiedeln:** Mars – the same game as a new world setting ([#151](https://github.com/teasit/partyslop/issues/151)) ([93f7bbf](https://github.com/teasit/partyslop/commit/93f7bbf82d29af76d62a6fa0f3ab380a5ecbe8ba))
+* **besiedeln:** Mars music – ten electric ambience tracks ([#156](https://github.com/teasit/partyslop/issues/156)) ([8a7a400](https://github.com/teasit/partyslop/commit/8a7a400e53664c6a131eddba631d239739881402))
+* **blast:** factory, space station and volcano maps; the nuke ([#154](https://github.com/teasit/partyslop/issues/154)) ([7749d77](https://github.com/teasit/partyslop/commit/7749d77bfdbf94f0560db74f16d4052b949698de))
+* **content:** English content for 11 games ([#153](https://github.com/teasit/partyslop/issues/153)) ([475379b](https://github.com/teasit/partyslop/commit/475379b72e36e9a6906b6c01608a3a1536f3dbc0))
+* **content:** English Forbidden Words and Map Guess ([#155](https://github.com/teasit/partyslop/issues/155)) ([78c719f](https://github.com/teasit/partyslop/commit/78c719f2b068d7d6a8a387d4ad35d357f12f9024))
+* **epochen:** Epochenschlacht prototype – team tower defense through five ages ([b77644c](https://github.com/teasit/partyslop/commit/b77644cc250fd916b08a9352bdd36171069408cb))
+* **promo:** README reel adds Doodle, Map Guess and Snake Pit ([#157](https://github.com/teasit/partyslop/issues/157)) ([0b87852](https://github.com/teasit/partyslop/commit/0b878529a358879f702d8312daeda9ed9affeb50))
+* **tretstart:** 51 more products – 50 crowdfunding projects and SMALT ([d2f38b8](https://github.com/teasit/partyslop/commit/d2f38b87774d99aca1a814889bb55a11f421bac7))
+
+
+### Bug fixes
+
+* **durak:** one "Schummel!" takes back every card of a cheat move ([bfbe277](https://github.com/teasit/partyslop/commit/bfbe27796aa374b1ffc1d0677e88b2194b63cf5f)), refs [#162](https://github.com/teasit/partyslop/issues/162)
+* **golf:** hide trees between the camera and the ball ([c9300ec](https://github.com/teasit/partyslop/commit/c9300ec7b2a9edfeddb7f320991b1c4758823bab)), refs [#164](https://github.com/teasit/partyslop/issues/164)
+* **lobby:** TV game list scrolls to the game picked on the remote ([7b62bf9](https://github.com/teasit/partyslop/commit/7b62bf9568951d1f0e7906671dfb575a429f720a)), refs [#158](https://github.com/teasit/partyslop/issues/158)
+* **luegenbaron:** rewrite either/or questions as open questions ([22a0704](https://github.com/teasit/partyslop/commit/22a0704aa7fcd10bdf0c2e3771bd5df5cd914ba4)), refs [#160](https://github.com/teasit/partyslop/issues/160)
+
 ## [0.12.0](https://github.com/teasit/partyslop/compare/v0.11.0...v0.12.0) (2026-12-14)
 
 
