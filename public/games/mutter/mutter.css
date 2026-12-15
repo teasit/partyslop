@@ -640,3 +640,44 @@
   gap: 0.6rem;
   justify-content: center;
 }
+
+/* ------------------------------------------------------------ the joke on the phone (no TV needed) */
+.mu-pbattle {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+}
+.mu-pbattle > :not(.mu-pjoke) {
+  flex: 1;
+}
+.mu-pjoke {
+  flex: none;
+  position: relative;
+  width: 100%;
+  margin-bottom: 10px;
+  border-color: var(--c, #fff);
+  text-align: left;
+}
+.mu-pjoke .mu-joke {
+  font-size: 18px;
+}
+.mu-pjoke-who,
+.mu-pjoke-tally {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 4px;
+}
+.mu-pjoke-tally {
+  margin: 6px 0 0;
+  font-size: 16px;
+}
+.mu-pjoke .mu-stamp {
+  position: static;
+  margin-left: auto;
+  font-size: 14px;
+  transform: rotate(-4deg);
+}
+.mu-pjoke .mu-stamp.r3 {
+  font-size: 16px;
+}

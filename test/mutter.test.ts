@@ -383,7 +383,16 @@ test(
       'qualifier',
     );
     const voter = phones.find((p) => p.pid !== watching.a.pid && p.pid !== watching.b.pid)!;
-    await voter.ws.game('battle', (d: Msg) => d.role === 'voter' && d.voteOpen, 15_000, 'voter');
+    const rating = await voter.ws.game(
+      'battle',
+      (d: Msg) => d.role === 'voter' && d.voteOpen,
+      15_000,
+      'voter',
+    );
+    // the voter's phone shows the joke it rates (playable without a TV)
+    assert.equal(rating.turn.state, 'vote');
+    assert.equal(rating.turn.pid, rating.attacker);
+    assert.ok(rating.turn.freestyle || rating.turn.text, 'the joke text');
     const st = await host.game(
       'standings',
       (d: Msg) => d.title === 'qualifier' && d.last,

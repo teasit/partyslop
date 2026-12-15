@@ -162,6 +162,8 @@ export interface FighterPhone {
   forced: boolean;
   /** live transcript while freestyling */
   text: string | null;
+  /** the joke now (as on the TV: its words, the 🔥/🍅 tally, the roast) */
+  turn: Turn | null;
   /** the opponent's joke is being voted and nobody else can vote: rate it */
   canVote: boolean;
   turnN: number;
@@ -177,6 +179,8 @@ export interface VoterPhone {
   turnN: number;
   attacker: string | null;
   endsAt: number;
+  /** the joke now (as on the TV: its words, the 🔥/🍅 tally, the roast) */
+  turn: Turn | null;
 }
 
 export type MutterPlayerView =
