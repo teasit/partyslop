@@ -95,7 +95,8 @@ on, and every phone synthesizes them itself (nothing is streamed).
 Without a TV (a lobby hosted on a phone), the owner's phone is the **speaker**: it runs the TV view
 hidden in the background, and that view passes the game's music and sound effects on as a TV
 would. The owner's sound starts on (unless they turned it off); the other phones can turn theirs
-on. Once a TV connects, it takes over.
+on. Once a TV connects, it takes over. A PC (not a phone) has its sound on by default while no TV
+is connected – it is where the game is seen.
 
 ## Teams and audience
 
@@ -172,8 +173,11 @@ VIP profiles (made on the admin page, protected by a PIN stored as a salted scry
 only ones that can open a lobby (**HOSTEN** on the start page). VIP profiles show up in the profile
 picker with a ⭐ but can only be taken with their PIN.
 
-**Where HOSTEN leads:** on a TV, laptop or tablet (from iPad mini size) to the host screen
-`/tv/<code>`. On a phone the lobby opens without a TV: the phone joins it with the VIP profile
+**Where HOSTEN leads:** on a TV, laptop or tablet (from iPad mini size) it asks:
+**Nur Hosten** opens the host screen `/tv/<code>` (this screen is the TV); **Hosten & Spielen**
+joins the lobby on this device with the VIP profile – its TV picture is then the TV lobby with the
+VIP's buttons (game, settings, bots), and games with a PC layout are played in it without a TV.
+**🎮 Mitspielen** in the TV's top bar turns a host screen into that later. On a phone the lobby opens without a TV: the phone joins it with the VIP profile
 (no second PIN – the host login is the proof) and is the remote at `/<code>`; everybody else joins
 with the code. A TV can come later (`/tv/<code>` with the VIP's login). `?tv` in the address forces
 the big-screen behaviour on a phone. Games that need the big screen are up to the players.

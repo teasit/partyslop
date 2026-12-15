@@ -817,7 +817,13 @@
     "hint": "Pick your VIP profile. Only VIPs can open a lobby.",
     "loggedIn": "signed in",
     "noVips": "No VIP profiles yet. Create a VIP on the admin page (port 8081, LAN only).",
-    "open": "Open lobby"
+    "open": "Open lobby",
+    "how": "How do you want to host?",
+    "tvOnly": "Host only",
+    "tvOnlyHint": "This screen is the TV: lobby, games, settings. Everybody plays on their phone.",
+    "play": "Host & play",
+    "playHint": "You play on this device too – the lobby with your buttons, the games in the PC layout. A TV can still join.",
+    "playHere": "Play"
   },
   "discord": {
     "title": "Lobby {code}",

@@ -40,6 +40,7 @@ import { emoteSpot } from './emote-space.js';
 import { publishTopbar } from './topbar.js';
 import { preloadGame } from '../common/assets.js';
 import { isPhone } from '../common/device.js';
+import { playAsVip } from '../common/hosting.js';
 
 /** A mounted TV screen: the lobby, a game, the podium … (every hook is optional). */
 export interface HostScreen {
@@ -82,6 +83,13 @@ const embed = new URLSearchParams(location.search).has('embed');
  * (the server takes them only while no TV is connected, Room.isSpeaker)
  */
 const speaker = embed && new URLSearchParams(location.search).has('speaker');
+/**
+ * `?embed&control`: the owner plays on a big screen – the TV lobby in the player page with the
+ * VIP's buttons (no TV of its own: the server takes the lobby commands from it while its host login
+ * is the lobby's owner, Room.onPanelMessage)
+ */
+const control = embed && new URLSearchParams(location.search).has('control');
+if (control) document.body.classList.add('control');
 if (embed) {
   document.body.classList.add('embed');
   audio.storeAs('pp_embed_', { muted: true });
@@ -120,7 +128,7 @@ if (viewer && state.code) {
 
 const ws = connect<ServerToHost, HostToServer>(onMessage, {
   path: viewer ? '/ws/tv' : '/ws/host',
-  query: () => (state.code ? `room=${state.code}` : ''),
+  query: () => (state.code ? `room=${state.code}${control ? '&panel' : ''}` : ''),
   onOpen: () => {
     state.connected = true;
     musicReported = '';
@@ -219,7 +227,7 @@ document.addEventListener('visibilitychange', heartbeat);
 const api: HostApi = {
   // the TV view sends nothing (the server would drop it anyway) – but Kritzeln needs its canvas
   send: (msg) => {
-    if (!viewer) ws.send(msg);
+    if (!viewer || control) ws.send(msg);
   },
   game: (msg) => {
     if (!viewer || (msg as { a?: string }).a === 'sync') ws.send({ t: 'game', ...msg });
@@ -301,9 +309,22 @@ abortBtn.classList.add('hidden');
 pauseBtn.classList.add('hidden');
 const topbar = viewer
   ? h('div.topbar', h('span.chip.viewer-chip', emojiImg('📺', 18), t('viewer.badge')), sound.el)
-  : h('div.topbar', pauseBtn, skipBtn, abortBtn, sound.el);
+  : h('div.topbar', pauseBtn, skipBtn, abortBtn, playBtn(), sound.el);
 if (!embed) document.body.append(topbar);
 publishTopbar(topbar);
+
+/** 🎮 Mitspielen: this TV becomes the VIP's own lobby page (/<CODE>) – the lobby goes on there. */
+function playBtn() {
+  return h(
+    'button.btn.ghost.small.play-here',
+    {
+      onclick: () => state.code && void playAsVip(state.code),
+      title: t('host.playHint'),
+    },
+    emojiImg('🎮', 18),
+    ` ${t('host.playHere')}`,
+  );
+}
 
 // ------------------------------------------------------------- screens
 

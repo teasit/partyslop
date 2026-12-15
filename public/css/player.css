@@ -139,6 +139,30 @@ h3 {
 .profile-item:active {
   transform: translateY(2px);
 }
+/* HOSTEN on a big screen: Nur Hosten (this is the TV) or Hosten & Spielen (play here too) */
+.host-choice {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 8px;
+  border: 0;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+.host-choice.yellow {
+  box-shadow: 0 0 0 3px var(--yellow);
+}
+.host-choice-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--title);
+  font-size: 1.3em;
+}
+.host-choice:active {
+  transform: translateY(2px);
+}
 
 .editor-preview-box {
   display: flex;

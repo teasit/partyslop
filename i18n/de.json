@@ -817,7 +817,13 @@
     "hint": "Wähle dein VIP-Profil. Nur VIPs können eine Lobby öffnen.",
     "loggedIn": "angemeldet",
     "noVips": "Noch keine VIP-Profile. Lege auf der Admin-Seite (Port 8081, nur im LAN) einen VIP an.",
-    "open": "Lobby öffnen"
+    "open": "Lobby öffnen",
+    "how": "Wie willst du hosten?",
+    "tvOnly": "Nur Hosten",
+    "tvOnlyHint": "Dieser Bildschirm ist der Fernseher: Lobby, Spiele, Einstellungen. Alle spielen am Handy.",
+    "play": "Hosten & Spielen",
+    "playHint": "Du spielst an diesem Gerät mit – die Lobby mit deinen Knöpfen, die Spiele im PC-Layout. Ein Fernseher kann trotzdem dazukommen.",
+    "playHere": "Mitspielen"
   },
   "discord": {
     "title": "Lobby {code}",

@@ -872,6 +872,13 @@ body.focus .emote-pop img {
 .viewer #app button {
   visibility: hidden;
 }
+/* the owner's lobby in the player page (?embed&control): the TV lobby with its buttons */
+.viewer.control #app {
+  pointer-events: auto;
+}
+.viewer.control #app button {
+  visibility: visible;
+}
 .viewer-chip {
   display: flex;
   align-items: center;

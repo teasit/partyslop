@@ -102,6 +102,7 @@ export function attachWs(server: Server, role: 'player' | 'host', deps: Deps): W
         ws.viewer = true;
         ws.sessionPid = auth.hostSession(req)?.rec.profileId;
         ws.devicePid = dev.rec.profileId || undefined;
+        ws.panel = url.searchParams.has('panel');
         room.addHost(ws);
         // read-only: only Kritzeln's canvas re-sync (needed to draw the picture so far) and the
         // clock sync get through – and, from the lobby's speaker (no TV: the owner's phone), the
@@ -113,6 +114,7 @@ export function attachWs(server: Server, role: 'player' | 'host', deps: Deps): W
               return room.onHostMessage(ws, msg);
             if ((msg.t === 'sfx' || msg.t === 'audio') && room.isSpeaker(ws))
               return room.onHostMessage(ws, msg);
+            if (ws.panel) return room.onPanelMessage(ws, msg);
             return undefined;
           }),
         );
