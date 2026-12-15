@@ -130,6 +130,20 @@ const tvView = createTvView();
 const main = h('main.p-main');
 /** the emote bar: a grip (tap or pull up: the emote panel) over the row of emotes */
 const emoteRow = h('div.emote-row');
+// a mouse wheel scrolls the row sideways (a PC shows every emote in one row)
+emoteRow.addEventListener(
+  'wheel',
+  (ev) => {
+    if (
+      Math.abs(ev.deltaY) <= Math.abs(ev.deltaX) ||
+      getComputedStyle(emoteRow).flexDirection !== 'row'
+    )
+      return;
+    emoteRow.scrollLeft += ev.deltaY;
+    ev.preventDefault();
+  },
+  { passive: false },
+);
 const emoteBar = h(
   'nav.emote-bar.hidden',
   h(
