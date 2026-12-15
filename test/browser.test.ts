@@ -232,6 +232,40 @@ test(
   },
 );
 
+for (const [game, scene, stage, a] of [
+  ['geo', 'guess', '.wf.geo-p .wf-stage .geo-map-wrap', 'pin'],
+  ['wimmel', 'search', '.wf.wm-p .wf-stage .wm-pscene', 'lock'],
+] as const)
+  test(
+    `browser: ${game} on a PC – one big picture, a click pins, Enter sends`,
+    { skip },
+    async () => {
+      const { page, errors, close } = await open(
+        `/preview.html?game=${game}&phone=${scene}&nosettle`,
+      );
+      try {
+        await page.waitForSelector('html[data-preview="ready"]', { timeout: 30_000 });
+        await page.waitForSelector(stage, { timeout: 10_000 });
+        const box = (await page.locator(stage).boundingBox())!;
+        assert.ok(
+          box.width > 600 && box.height > 400,
+          `the picture is big: ${box.width}×${box.height}`,
+        );
+        // no second picture on the right
+        assert.equal(await page.locator(`.wf-side ${stage.split(' ').at(-1)}`).count(), 0);
+        await page.mouse.click(box.x + box.width * 0.55, box.y + box.height * 0.6);
+        await page.keyboard.press('Enter');
+        const sent = await page.evaluate<unknown[]>(
+          `window.__previewSent.filter((m) => m.a === ${JSON.stringify(a)})`,
+        );
+        assert.equal(sent.length, 1, 'Enter sends the pin');
+        assert.deepEqual(errors, []);
+      } finally {
+        await close();
+      }
+    },
+  );
+
 test('browser: Besiedeln – three taps on the kraken slay it', { skip }, async () => {
   // (1280×720: the big-screen layout of the phone page)
   const { page, errors, close } = await open('/preview.html?game=besiedeln&phone=kraken&nosettle');

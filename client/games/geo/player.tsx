@@ -10,6 +10,8 @@ import {
   useMount,
   useWidget,
 } from '/js/ui/components.js';
+import { WideFrame, WideTable, useWide } from '/js/ui/wide.js';
+import { useKeys } from '/js/ui/keys.js';
 import { mapView } from './map.js';
 import type { GamePart } from '/shared/protocol.js';
 import type { PlayerApi } from '/js/common/api.js';
@@ -67,43 +69,74 @@ function Guess({ data: d, api }: Props<'guess'>) {
     api.attention(sent.value ? null : { key: d.key, endsAt: d.endsAt });
     if (sent.value) map.setPin(pin.value);
   }, [sent.value]);
+  const confirm = () => {
+    if (!pin.value || sent.value) return;
+    vibrate([30, 30, 60]);
+    api.send({ a: 'pin', x: pin.value[0], y: pin.value[1] });
+    sent.value = true;
+  };
+  const wide = useWide();
+  useKeys({ main: confirm }, wide);
+  const top = (
+    <div class="g-top">
+      <span>{t('common.round', { n: d.round, total: d.rounds })}</span>
+      <span>{d.name ? t('geo.whereIs') : t('geo.whereWas')}</span>
+    </div>
+  );
+  const what =
+    d.photo && !d.name ? (
+      <img class="px geo-pphoto" src={d.photo} alt="" />
+    ) : (
+      <div class="geo-pname">{d.name}</div>
+    );
+  const mapEl = (
+    <div class="geo-map-wrap" ref={box}>
+      <div class="geo-zoom">
+        <button class="btn ghost small" onClick={() => map.zoom(1.6)}>
+          {t('geo.player.zoomIn')}
+        </button>
+        <button class="btn ghost small" onClick={() => map.zoom(0.625)}>
+          {t('geo.player.zoomOut')}
+        </button>
+      </div>
+    </div>
+  );
+  const status = (
+    <div class="muted center geo-status">
+      {sent.value ? t('common.waitOthers') : t(wide ? 'geo.player.clickMap' : 'geo.player.tapMap')}
+    </div>
+  );
+  const button = (
+    <button class="btn green geo-confirm" disabled={sent.value || !pin.value} onClick={confirm}>
+      {sent.value ? t('geo.player.sent') : t('geo.player.confirm')}
+    </button>
+  );
+  // a PC: the map big, clicked right there; the question and the button on the right
+  if (wide)
+    return (
+      <WideFrame
+        cls="geo-p"
+        fill
+        stage={mapEl}
+        mine={
+          <>
+            {top}
+            <TimerBar endsAt={d.endsAt} />
+            {what}
+            {status}
+            {button}
+          </>
+        }
+      />
+    );
   return (
     <div class="g-col geo-p">
-      <div class="g-top">
-        <span>{t('common.round', { n: d.round, total: d.rounds })}</span>
-        <span>{d.name ? t('geo.whereIs') : t('geo.whereWas')}</span>
-      </div>
+      {top}
       <TimerBar endsAt={d.endsAt} />
-      {d.photo && !d.name ? (
-        <img class="px geo-pphoto" src={d.photo} alt="" />
-      ) : (
-        <div class="geo-pname">{d.name}</div>
-      )}
-      <div class="geo-map-wrap" ref={box}>
-        <div class="geo-zoom">
-          <button class="btn ghost small" onClick={() => map.zoom(1.6)}>
-            {t('geo.player.zoomIn')}
-          </button>
-          <button class="btn ghost small" onClick={() => map.zoom(0.625)}>
-            {t('geo.player.zoomOut')}
-          </button>
-        </div>
-      </div>
-      <div class="muted center geo-status">
-        {sent.value ? t('common.waitOthers') : t('geo.player.tapMap')}
-      </div>
-      <button
-        class="btn green geo-confirm"
-        disabled={sent.value || !pin.value}
-        onClick={() => {
-          if (!pin.value || sent.value) return;
-          vibrate([30, 30, 60]);
-          api.send({ a: 'pin', x: pin.value[0], y: pin.value[1] });
-          sent.value = true;
-        }}
-      >
-        {sent.value ? t('geo.player.sent') : t('geo.player.confirm')}
-      </button>
+      {what}
+      {mapEl}
+      {status}
+      {button}
     </div>
   );
 }
@@ -129,6 +162,39 @@ function Reveal({ data: d, api }: Props<'reveal'>) {
   useOnce(() => {
     if (d.mine && d.mine.points >= 800) vibrate([60, 30, 60]);
   });
+  // a PC: the map with every pin big, my points right, everybody's distance in the table
+  if (useWide())
+    return (
+      <WideFrame
+        cls="geo-p"
+        fill
+        stage={<div class="geo-map-wrap" ref={box} />}
+        mine={
+          <>
+            <div class="geo-pname">{d.name}</div>
+            {d.mine ? (
+              <div class={d.mine.points ? 'qp-points pop-in' : 'qp-points pop-in zero'}>
+                +{d.mine.points}
+              </div>
+            ) : (
+              <div class="big">{t('geo.player.noPin')}</div>
+            )}
+            {d.mine && <div class="center">{t('geo.player.distance', { n: fmt(d.mine.km) })}</div>}
+            {d.info && <div class="muted center">{d.info}</div>}
+          </>
+        }
+        table={
+          <WideTable
+            api={api}
+            rows={d.results.map((r) => ({
+              pid: r.pid,
+              score: `+${r.points}`,
+              note: t('geo.player.distance', { n: fmt(r.km) }),
+            }))}
+          />
+        }
+      />
+    );
   return (
     <div class="g-col geo-p">
       <div class="geo-pname">{d.name}</div>

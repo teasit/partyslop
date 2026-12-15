@@ -31,7 +31,8 @@
     "zoomIn": "+",
     "zoomOut": "−",
     "distance": "{n} km daneben",
-    "noPin": "Du hast keine Nadel gesetzt."
+    "noPin": "Du hast keine Nadel gesetzt.",
+    "clickMap": "Klicke auf die Karte – Enter bestätigt."
   },
   "stats": {
     "played": "Kartenraten gespielt",
@@ -39,7 +40,10 @@
     "guesses": "Nadeln gesetzt"
   },
   "ach": {
-    "bullseye": { "name": "Punktlandung", "desc": "Volle 1.000 Punkte in einer Runde." },
+    "bullseye": {
+      "name": "Punktlandung",
+      "desc": "Volle 1.000 Punkte in einer Runde."
+    },
     "navi": {
       "name": "Navi-Ersatz",
       "desc": "Einen Ort in Deutschland auf unter 10 km genau gefunden."

@@ -423,3 +423,11 @@
 .wm-lock.hidden {
   display: none;
 }
+
+/* the PC layout: the picture fills the stage, the poster shows who I look for */
+.wm-p.wf .wf-mine {
+  align-items: stretch;
+}
+.wm-p.wf .wm-mini {
+  display: none;
+}

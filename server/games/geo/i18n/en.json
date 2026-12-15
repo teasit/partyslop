@@ -31,7 +31,8 @@
     "zoomIn": "+",
     "zoomOut": "−",
     "distance": "{n} km off",
-    "noPin": "You didn't drop a pin."
+    "noPin": "You didn't drop a pin.",
+    "clickMap": "Click the map – Enter confirms."
   },
   "stats": {
     "played": "Map Guess played",
@@ -39,9 +40,18 @@
     "guesses": "Pins dropped"
   },
   "ach": {
-    "bullseye": { "name": "Bullseye", "desc": "A full 1,000 points in one round." },
-    "navi": { "name": "Human GPS", "desc": "Found a place in Germany to within 10 km." },
-    "lost": { "name": "Lost", "desc": "Miles off – probably on the wrong continent." },
+    "bullseye": {
+      "name": "Bullseye",
+      "desc": "A full 1,000 points in one round."
+    },
+    "navi": {
+      "name": "Human GPS",
+      "desc": "Found a place in Germany to within 10 km."
+    },
+    "lost": {
+      "name": "Lost",
+      "desc": "Miles off – probably on the wrong continent."
+    },
     "cartographer": {
       "name": "Cartographer",
       "desc": "At least 500 points in every round (at least 5 rounds)."
