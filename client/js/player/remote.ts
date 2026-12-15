@@ -3,6 +3,7 @@ import { t } from '../common/i18n.js';
 import { emojiImg, gameIcon, iconText } from '../common/pixel.js';
 import { settingsForm, initialValues, settingsValid } from '../common/settings.js';
 import { confirmBtn, betaBadge, favButton, trackName } from '../common/ui.js';
+import { lobbyLink, qrSrc, shareLink } from '../common/share.js';
 import {
   nextRating,
   RATING_EMOJI,
@@ -184,6 +185,38 @@ export function createRemote({
     render();
   }
 
+  /**
+   * Inviting from the phone (no TV with its QR code needed): the code, the share sheet (or copying
+   * the link) and the QR code to show around the table.
+   */
+  function invite(joinUrl: string, code: string): HTMLElement {
+    const link = lobbyLink(joinUrl, code);
+    const qr = h('img.remote-qr.hidden', { alt: link, src: qrSrc(link) });
+    return h(
+      'div.remote-invite',
+      h('div.remote-invite-code', h('span.muted', t('remote.inviteCode')), h('b', code)),
+      h(
+        'div.row',
+        h(
+          'button.btn.small.cyan',
+          { onclick: () => shareLink(link, t('remote.shareText', { code })) },
+          emojiImg('📨', 18),
+          t('remote.share'),
+        ),
+        h(
+          'button.btn.small.ghost',
+          {
+            'aria-label': t('remote.qr'),
+            title: t('remote.qr'),
+            onclick: () => qr.classList.toggle('hidden'),
+          },
+          emojiImg('🔳', 18),
+        ),
+      ),
+      qr,
+    );
+  }
+
   function render(): void {
     const r = room();
     if (!sheet || !r?.vip) return;
@@ -197,6 +230,7 @@ export function createRemote({
     updateSound();
 
     if (r.phase === 'lobby') {
+      body.append(invite(remote.joinUrl, remote.code));
       const games = h('div.remote-games');
       for (const g of remote.games) {
         // no content in this language yet: greyed out (the TV explains it when picked)

@@ -651,7 +651,11 @@
     "sound": "Ton am Fernseher",
     "music": "Musik an/aus",
     "sfx": "Effekte an/aus",
-    "pressForSound": "Für Ton einmal eine Taste drücken oder klicken"
+    "pressForSound": "Für Ton einmal eine Taste drücken oder klicken",
+    "inviteCode": "Lobby-Code",
+    "share": "Einladen",
+    "shareText": "Komm in meine PARTYSLOP-Lobby {code}:",
+    "qr": "QR-Code zeigen"
   },
   "report": {
     "title": "Problem melden",

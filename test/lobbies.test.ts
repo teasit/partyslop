@@ -570,6 +570,8 @@ test('hosting from a phone: one PIN, then the phone plays in its lobby as the VI
   const phone = phoneWs(srv, dev, code);
   const r = await phone.wait((m) => m.t === 'room' && m.vip, 3000, 'the remote');
   assert.equal(r.vip.code, code);
+  // the remote can invite without a TV: the address the phone uses (as the TV's QR code would)
+  assert.match(r.vip.joinUrl, new RegExp(`:${srv.PP}$`));
   phone.close();
 });
 

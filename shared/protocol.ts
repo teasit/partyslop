@@ -783,6 +783,8 @@ export interface PlayerRoomMsg {
   /** VIP phones: what the TV lobby shows (remote control) */
   vip?: {
     code: string;
+    /** the address phones join at (PUBLIC_URL or the guessed LAN address): the invite is <joinUrl>/<code> */
+    joinUrl: string;
     games: GameInfo[];
     canAgain: boolean;
     canReport: boolean;
