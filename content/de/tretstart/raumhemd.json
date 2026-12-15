@@ -3,7 +3,7 @@
   "tagline": "Das Bürohemd aus Raumanzug-Technik. Kein Schwitzen, kein Knittern.",
   "pitchDate": "2012-06",
   "origin": "crowd",
-  "tier": { "multiplier": 2, "label": "Verdoppelt" },
+  "tier": { "multiplier": 1, "label": "Plus minus null" },
   "sources": {
     "wiki": {
       "title": "Wikipedia: „Ministry of Supply (clothing)“ (Version vom 11. Dezember 2026)",
@@ -77,9 +77,9 @@
     },
     {
       "value": "3",
-      "claim": "eigene Läden (Boston, Washington, San Francisco)",
+      "claim": "eigene Läden (Boston, Washington, San Francisco), Stand Mai 2025",
       "source": "wiki",
-      "via": "Artikeltext"
+      "via": "Artikeltext (Firmenwebsite, abgerufen Mai 2025)"
     },
     {
       "value": "$130.000 / $650.000 / $1,3 Mio.",
@@ -175,7 +175,7 @@
   ],
   "reveal": {
     "basis": "Ministry of Supply (USA)",
-    "headline": "Ein Rekord für Mode – danach ein solides, kleines Modelabel.",
+    "headline": "Ein Rekord für Mode – danach ein kleines Modelabel.",
     "timeline": [
       {
         "date": "2012",
@@ -185,7 +185,7 @@
       { "date": "Sep 2013", "text": "$1,1 Mio. Startkapital von Investoren." },
       { "date": "2015", "text": "Jetzt auch Jacken, Hosen und Mode für Frauen." }
     ],
-    "summary": "Die Marke gibt es weiter: Onlineshop und 3 eigene Läden in Boston, Washington und San Francisco.",
+    "summary": "Die Marke gibt es weiter (Stand 2025: Onlineshop und 3 eigene Läden); Umsatzzahlen oder ein Verkauf sind nicht belegt.",
     "art": "common/store"
   }
 }

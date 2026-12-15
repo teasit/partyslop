@@ -56,7 +56,7 @@ Playable games count the games of the release image (`:latest`). Missing UI stri
 | <img src="public/img/games/poker.svg" alt="" width="24" height="24">      | Quiz Poker                                          | 3,825 | 100  |
 | <img src="public/img/games/songs.svg" alt="" width="24" height="24">      | Song Quiz                                           | 609   | –    |
 | <img src="public/img/games/zeitstrahl.svg" alt="" width="24" height="24"> | Zeitstrahl / Timeline (beta)                        | 212   | 100  |
-| <img src="public/img/games/tretstart.svg" alt="" width="24" height="24">  | Tretstart / Seed Money (beta)                       | 101   | 50   |
+| <img src="public/img/games/tretstart.svg" alt="" width="24" height="24">  | Tretstart / Seed Money (beta)                       | 97    | 50   |
 | <img src="public/img/games/whoami.svg" alt="" width="24" height="24">     | Wer bin ich? / Who Am I?                            | 406   | 38   |
 | <img src="public/img/games/bluff.svg" alt="" width="24" height="24">      | Lügenbaron / Baron of Lies                          | 545   | 100  |
 | <img src="public/img/games/price.svg" alt="" width="24" height="24">      | Preisfieber / Price Fever                           | 223   | 100  |
