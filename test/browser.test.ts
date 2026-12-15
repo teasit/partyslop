@@ -589,8 +589,34 @@ test(
     await tv.page.waitForSelector('.topbar .sound-btn', { timeout: 10_000 });
     // no separate music and sound effect buttons any more
     assert.equal(await tv.page.locator('.topbar .sound-btn').count(), 1);
-    // (the game's ⏸ ⏩ 🏠 icons wait hidden in the lobby)
-    assert.equal(await tv.page.locator('.topbar > button.btn.icon:not(.hidden)').count(), 0);
+    // (the game's ⏸ ⏩ 🏠 icons wait hidden in the lobby; only ▶ to fold the bar is there)
+    assert.equal(
+      await tv.page.locator('.topbar > button.btn.icon:not(.hidden, .topbar-fold)').count(),
+      0,
+    );
+    // ▶ folds the bar into the corner – only ◀ stays, the screen gets the room back – and the
+    // TV remembers it after a reload; ◀ unfolds it again
+    const reach = () =>
+      tv.page.evaluate<number>(
+        `parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--topbar-w'))`,
+      );
+    const wide = await reach();
+    await tv.page.click('.topbar .topbar-fold');
+    assert.equal(await tv.page.locator('.topbar .sound-btn:visible').count(), 0);
+    await tv.page.waitForFunction(
+      `parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--topbar-w')) < ${wide}`,
+      null,
+      { timeout: 5_000 },
+    );
+    await tv.page.reload();
+    await tv.page.waitForSelector('.topbar.folded .topbar-fold', { timeout: 10_000 });
+    assert.equal(await tv.page.locator('.topbar .sound-btn:visible').count(), 0);
+    await tv.page.click('.topbar .topbar-fold');
+    await tv.page.waitForSelector('.topbar:not(.folded) .sound-btn', {
+      state: 'visible',
+      timeout: 5_000,
+    });
+    assert.equal(await reach(), wide);
     await tv.page.click('.topbar .sound-btn');
     assert.equal(await tv.page.locator('.sound-pop:not(.hidden) .music-slider').count(), 2);
 
@@ -1005,11 +1031,12 @@ test(
         `document.querySelector('.topbar').getBoundingClientRect().bottom`,
       );
       assert.ok(top >= bar, `panel at ${top}, bar to ${bar}`);
-      // my icons in front of the host screen's buttons, 🔊 last
+      // ▶ to fold the bar first, then my icons in front of the host screen's buttons, 🔊 last
       const order = await page.evaluate<string[]>(
         `[...document.querySelectorAll('.topbar button:not(.hidden)')].filter((b) => b.offsetWidth).map((b) => b.className)`,
       );
-      assert.match(order[0], /arcade-btn/);
+      assert.match(order[0], /topbar-fold/);
+      assert.match(order[1], /arcade-btn/);
       assert.match(order.at(-1)!, /sound|nav-btn/);
       // a click on the big board flips a card (it's my turn – I'm the only player)
       await page.click('.wf-stage .mm-card.down');

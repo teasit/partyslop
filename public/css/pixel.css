@@ -952,3 +952,51 @@ img.emoji.inline {
 .topbar-lead {
   display: contents;
 }
+/* › folds the bar into the corner: only ‹ (the same chevron, mirrored) stays, to unfold it. Its
+   reach (--topbar-w/-h) shrinks with it, so the screens below get the room back. A slim tab, as
+   high as the bar's icons (28px), its chevron drawn in pixels. */
+.topbar .topbar-fold {
+  min-width: 0;
+  opacity: 0.6;
+}
+.topbar .topbar-fold:hover,
+.topbar .topbar-fold:focus-visible,
+.topbar.folded .topbar-fold {
+  opacity: 1;
+}
+.topbar-chev {
+  display: inline-block;
+  vertical-align: middle;
+  position: relative;
+  width: 20px;
+  height: 28px;
+}
+.topbar-chev::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 4px;
+  height: 4px;
+  background: var(--text);
+  box-shadow:
+    4px 0 var(--text),
+    4px 4px var(--text),
+    8px 4px var(--text),
+    8px 8px var(--text),
+    12px 8px var(--text),
+    12px 12px var(--text),
+    16px 12px var(--text),
+    8px 16px var(--text),
+    12px 16px var(--text),
+    4px 20px var(--text),
+    8px 20px var(--text),
+    0 24px var(--text),
+    4px 24px var(--text);
+}
+.topbar.folded .topbar-chev {
+  transform: scaleX(-1);
+}
+.topbar.folded > :not(.topbar-fold) {
+  display: none !important;
+}
