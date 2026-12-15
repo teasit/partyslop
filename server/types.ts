@@ -207,6 +207,8 @@ export type Socket = WebSocket & {
   viewer?: boolean;
   /** read-only TV views: the VIP whose host login this device has (it may host once it owns the lobby) */
   sessionPid?: string;
+  /** read-only TV views: the profile of the device (the owner's phone may be the lobby's speaker) */
+  devicePid?: string;
   /** player sockets: the profile */
   pid?: string;
   /** idle detection (see RoomManager.sweep): last heartbeat of a phone or host screen */

@@ -7,6 +7,7 @@ import assert from 'node:assert/strict';
 import type { Page } from 'playwright-core';
 import {
   hostCookie,
+  Client,
   newHost,
   openHost,
   newDevice,
@@ -392,6 +393,16 @@ test(
     });
     const [name, value] = cookie.split('=');
     await ctx.addCookies([{ name, value, url: b.srv.P }]);
+    // what the phone's own socket gets (the lobby page's, not the hidden TV view's)
+    let ownMusic = false;
+    ctx.on('page', (p) =>
+      p.on('websocket', (ws) => {
+        if (!/\/ws\?/.test(ws.url())) return;
+        ws.on('framereceived', (f) => {
+          if (/"t":"music","track":"\w/.test(String(f.payload))) ownMusic = true;
+        });
+      }),
+    );
     try {
       const { page, errors } = await b.openIn(ctx, '/?host');
       await page.locator('.profile-item', { hasText: 'PocketHost' }).click();
@@ -415,6 +426,30 @@ test(
       await page.click('.remote-invite .btn.cyan');
       const shared = await page.evaluate<{ url: string }>(`window.__shared`);
       assert.match(shared.url, new RegExp(`/${code}$`));
+      // no TV: the phone is the lobby's speaker – the TV view runs hidden and passes the lobby
+      // music on to a guest with 🔊 on
+      await page.waitForSelector('.tv-pane.hidden iframe.tv-frame[src$="?embed&speaker"]', {
+        state: 'attached',
+        timeout: 10_000,
+      });
+      const guestDev = await newDevice(b.srv, code);
+      const prof = await req('POST', `${b.srv.P}/api/profiles`, {
+        cookie: guestDev,
+        body: { name: 'Ohr' },
+      });
+      assert.equal(prof.status, 200, prof.text);
+      const guest = new Client(`ws://127.0.0.1:${b.srv.PP}/ws?room=${code}`, guestDev);
+      try {
+        await guest.wait((m) => m.t === 'room');
+        guest.send({ t: 'sound', on: true });
+        await guest.wait((m) => m.t === 'music' && !!m.track, 10_000, 'the lobby music');
+      } finally {
+        guest.close();
+      }
+      // … and the speaker phone itself plays it: its 🔊 is on without a TV
+      await page.waitForFunction(() => true);
+      for (let i = 0; i < 50 && !ownMusic; i++) await new Promise((r) => setTimeout(r, 100));
+      assert.ok(ownMusic, 'the owner phone gets the music');
       // the phone's /tv/ is the read-only picture – its remote is the lobby page
       const tv = await b.openIn(ctx, `/tv/${code}`);
       await tv.page.waitForFunction(`document.body.classList.contains('viewer')`, null, {

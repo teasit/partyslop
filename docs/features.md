@@ -92,6 +92,11 @@ that isn't in the room with the TV, e.g. in Besiedeln, which can be played witho
 muted; the TV sends its track and the names of its sound effects only to the phones whose sound is
 on, and every phone synthesizes them itself (nothing is streamed).
 
+Without a TV (a lobby hosted on a phone), the owner's phone is the **speaker**: it runs the TV view
+hidden in the background, and that view passes the game's music and sound effects on as a TV
+would. The owner's sound starts on (unless they turned it off); the other phones can turn theirs
+on. Once a TV connects, it takes over.
+
 ## Teams and audience
 
 - **Teams** for team games: players pick a team color on their phone; the host changes the number
