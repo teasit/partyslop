@@ -399,6 +399,22 @@ test(
       await page.waitForURL(/\/[A-Z]{5}$/, { timeout: 10_000 });
       const code = new URL(page.url()).pathname.slice(1);
       await page.waitForSelector('.nav-btn.yellow', { timeout: 10_000 });
+      // inviting without a TV: the remote shows the code, the QR code and shares the link
+      await page.click('.nav-btn.yellow');
+      await page.waitForSelector('.remote-invite', { timeout: 10_000 });
+      assert.equal(await page.textContent('.remote-invite-code b'), code);
+      await page.click('.remote-invite button[aria-label]');
+      await page.waitForFunction(
+        `document.querySelector('.remote-qr:not(.hidden)')?.naturalWidth > 0`,
+        null,
+        { timeout: 10_000 },
+      );
+      await page.evaluate(
+        `navigator.share = (d) => { window.__shared = d; return Promise.resolve(); }`,
+      );
+      await page.click('.remote-invite .btn.cyan');
+      const shared = await page.evaluate<{ url: string }>(`window.__shared`);
+      assert.match(shared.url, new RegExp(`/${code}$`));
       // the phone's /tv/ is the read-only picture – its remote is the lobby page
       const tv = await b.openIn(ctx, `/tv/${code}`);
       await tv.page.waitForFunction(`document.body.classList.contains('viewer')`, null, {

@@ -1,4 +1,5 @@
 import { h, clear, toast, type Child } from '../common/dom.js';
+import { copyLink, lobbyLink, qrSrc } from '../common/share.js';
 import { settingsForm, initialValues, settingsValid } from '../common/settings.js';
 import { confirmBtn, betaBadge, favButton } from '../common/ui.js';
 import type { HostApi } from '../common/api.js';
@@ -62,12 +63,7 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
       onclick: async () => {
         if (!room) return;
         audio.click();
-        try {
-          await navigator.clipboard.writeText(`${room.joinUrl}/${room.code}`);
-          toast(t('lobby.copied'), { icon: emojiImg('📋', 20) });
-        } catch {
-          toast(t('lobby.copyFailed'));
-        }
+        await copyLink(lobbyLink(room.joinUrl, room.code));
       },
     },
     emojiImg('📋', 20),
@@ -670,10 +666,10 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
         lastQrUrl = `${r.joinUrl}`;
       }
       // the QR code leads straight into this lobby: <joinUrl>/<code>
-      const joinWithCode = `${r.joinUrl}/${r.code}`;
+      const joinWithCode = lobbyLink(r.joinUrl, r.code);
       if (qrImg.dataset.url !== joinWithCode) {
         qrImg.dataset.url = joinWithCode;
-        qrImg.src = `/api/host/qr.svg?url=${encodeURIComponent(joinWithCode)}`;
+        qrImg.src = qrSrc(joinWithCode);
       }
       urlEl.textContent = r.joinUrl.replace(/^https?:\/\//, '');
       codeEl.textContent = r.code;

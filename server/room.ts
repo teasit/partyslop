@@ -845,6 +845,7 @@ export class Room {
     if (pid === this.owner && this.d.store.profile(pid)?.vip) {
       msg.vip = {
         code: this.code,
+        joinUrl: this.joinUrl([...(this.socks.get(pid) || [])][0]),
         games: this.gamesList(pid),
         canAgain: !!this.result,
         canReport: !!this.d.config.reportUrl,

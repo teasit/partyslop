@@ -651,7 +651,11 @@
     "sound": "TV sound",
     "music": "Music on/off",
     "sfx": "Effects on/off",
-    "pressForSound": "Press a key or click once for sound"
+    "pressForSound": "Press a key or click once for sound",
+    "inviteCode": "Lobby code",
+    "share": "Invite",
+    "shareText": "Join my PARTYSLOP lobby {code}:",
+    "qr": "Show the QR code"
   },
   "report": {
     "title": "Report a problem",

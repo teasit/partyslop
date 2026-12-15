@@ -127,6 +127,8 @@ export function attachWs(server: Server, role: 'player' | 'host', deps: Deps): W
       if (dev.rec.room !== room.code) return ws.close(4002, 'unauthorized');
       // guest profiles only exist in their own lobby
       if (store.profile(pid)?.guest && !room.guests.has(pid)) return ws.close(4001, 'no_profile');
+      // the address the phone uses: the VIP remote's invite link when there is no PUBLIC_URL
+      ws.hostHeader = req.headers.host;
       const player = room.addPlayer(ws, pid);
       ws.on(
         'message',
