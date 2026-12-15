@@ -2,7 +2,8 @@
  * The island of Besiedeln as an animated pixel-art canvas (plain 2D canvas at a low resolution,
  * scaled up pixelated – used by the TV and, smaller and zoomable, by the phones):
  *
- * - the sea: depth shades, moving wave highlights, surf breaking on the coast, sparkles
+ * - the sea: depth shades, swell rolling in and breaking on the beach (foam runs up, drains back as
+ *   bubbles), sparkles on the swell
  * - the tiles: forests (pines swaying in gusts that roll across the island), hills (clay mounds,
  *   brick stacks), pastures (grazing sheep), fields (rows of wheat in the wind), mountains,
  *   desert (dunes, cacti); a straight seam between the tiles – roads run along it
@@ -856,7 +857,13 @@ const WATER = ['#16285e', '#1f3c8c', '#2a5cc0', '#3a86db', '#62b8ee', '#a8e2ff']
   pack(c),
 );
 const FOAM = pack('#e8fbff');
+/** bubbles left behind by a breaking wave, the lip of a wave about to break */
+const LACE = pack('#c4ecfc');
 const SPARKLE = pack('#ffffff');
+/** the surf: one wave every SURF_PERIOD s, swell crests SWELL_GAP px apart, breaking SURF_LINE px out */
+const SURF_PERIOD = 4.5;
+const SWELL_GAP = 7;
+const SURF_LINE = 4.5;
 
 const GROUND: Record<Terrain, number[]> = {
   forest: ['#3c9a3e', '#2f8436', '#246c2d'].map((c) => pack(c)),
@@ -1020,7 +1027,12 @@ export class Island {
   land: Uint8Array;
   wdist: Uint8Array;
   ldist: Uint8Array;
+  /** Mars: the haze's phase per pixel */
   foamPh: Float32Array;
+  /** the surf's phase (0…1.6, smooth so a break rolls along the coast), bubbles, ragged foam edge */
+  surfPh: Float32Array;
+  lace: Float32Array;
+  surfEdge: Float32Array;
   depth: Uint8Array = new Uint8Array(0);
   pixels: number[][] = [];
   border: number[][] = [];
@@ -1117,6 +1129,9 @@ export class Island {
     this.wdist = new Uint8Array(n);
     this.ldist = new Uint8Array(n);
     this.foamPh = new Float32Array(n);
+    this.surfPh = new Float32Array(n);
+    this.lace = new Float32Array(n);
+    this.surfEdge = new Float32Array(n);
     this.decoAt = new Uint8Array(n);
     const layer = () => {
       const c = document.createElement('canvas');
@@ -1280,6 +1295,9 @@ export class Island {
       const x = i % W;
       const y = Math.floor(i / W);
       this.foamPh[i] = noise(x * 0.07, y * 0.07, 3) * 9;
+      this.surfPh[i] = noise(x * 0.035, y * 0.035, 7) * 1.6;
+      this.lace[i] = hash(x, y, 41);
+      this.surfEdge[i] = (noise(x * 0.22, y * 0.22, 3) - 0.5) * 1.4;
       // depth level 0 (deep) … 4 (shallow): distance to the coast, made wobbly with noise
       const d =
         this.wdist[i] + (noise(x * 0.09, y * 0.09, 12) - 0.5) * 9 + (hash(x, y, 13) - 0.5) * 1.5;
@@ -2075,40 +2093,71 @@ export class Island {
   }
 
   /**
-   * The sea: depth bands (wobbly, from the distance to the coast plus noise), short wavy crests
-   * drifting along, surf rolling onto the beach, now and then a sparkle.
+   * The sea: depth bands (wobbly, from the distance to the coast plus noise), swell rolling in
+   * towards the coast and breaking on the beach, calm dashes far out, sparkles on the swell.
+   *
+   * Every wave lives through one cycle (`SURF_PERIOD`, offset along the coast by `surfPh`, so a
+   * break rolls along the beach): its crest rolls in (a white lip just before the surf line), the
+   * foam runs up the beach (first third), then thins to bubbles and drains back.
    */
   water() {
     if (this.mars) return this.sky();
-    const { W, H, t } = this;
-    // per row: how far the crests are bent sideways (makes them wavy instead of straight)
-    const bend = new Float32Array(H);
-    for (let y = 0; y < H; y++) bend[y] = 1.8 * Math.sin(y * 0.09 + t * 0.5) + t * 1.3;
-    const frame = Math.floor(t * 4);
-    const g32 = this.g32;
-    const depth = this.depth;
+    const { W, H, t, g32, depth, wdist, surfPh, lace, surfEdge } = this;
+    const frame = Math.floor(t * 2);
     for (let y = 0; y < H; y++) {
-      const by = bend[y];
-      const band = y * 0.55 - t * 0.7;
       for (let x = 0; x < W; x++) {
         const i = y * W + x;
         if (this.land[i]) continue;
-        const d = this.wdist[i];
-        if (d <= 3) {
-          const f = Math.sin(t * 2.2 - d * 1.5 + this.foamPh[i]);
-          if ((d === 1 && f > 0.1) || (d === 2 && f > 0.6) || (d === 3 && f > 0.9)) {
-            g32[i] = FOAM;
+        const d = wdist[i];
+        const cyc = (((t / SURF_PERIOD + surfPh[i]) % 1) + 1) % 1;
+        if (d <= SURF_LINE) {
+          if (cyc < 0.32) {
+            // the foam runs up the beach, easing out
+            const u = 1 - cyc / 0.32;
+            const front = SURF_LINE - (SURF_LINE - 0.6) * (1 - u * u) + surfEdge[i];
+            if (d >= front && d < front + 1.4) {
+              g32[i] = FOAM;
+              continue;
+            }
+            if (d >= front + 1.4 && lace[i] < 0.55) {
+              g32[i] = LACE;
+              continue;
+            }
+          } else {
+            // … and drains back, the bubbles popping one by one
+            const k = (cyc - 0.32) / 0.68;
+            const reach = 1 + (SURF_LINE - 1) * (1 - k) * 0.8;
+            if (d <= reach && lace[i] < 0.5 * (1 - k) ** 2) {
+              g32[i] = k < 0.25 && lace[i] < 0.15 ? FOAM : LACE;
+              continue;
+            }
+          }
+          if (d === 1) {
+            // the wet edge glints
+            g32[i] = noise(x * 0.3, y * 0.3 + t * 0.3, 8) > 0.62 ? LACE : WATER[5];
             continue;
           }
         }
         let lv = depth[i];
-        // crests: short bright dashes where two waves meet
-        const c = Math.sin(x * 0.21 + by) * Math.sin(band + x * 0.04);
-        if (c > 0.86) lv++;
-        if (lv <= 2 && hash(x, y, frame) < 0.0007) {
-          g32[i] = SPARKLE;
-          continue;
-        }
+        if (d > SURF_LINE && d < 24) {
+          // swell crests, parallel to the coast, rolling in; they thin out further away
+          const q = ((((d - SURF_LINE) / SWELL_GAP + cyc) % 1) + 1) % 1;
+          if (q < 0.17 && noise(x * 0.18, y * 0.18, 9) > 0.3 + ((d - SURF_LINE) / 24) * 0.6) {
+            if (d <= SURF_LINE + 3 && q < 0.09) {
+              g32[i] = LACE;
+              continue;
+            }
+            lv++;
+            if (lv <= 3 && hash(x, y, frame) < 0.004) {
+              g32[i] = SPARKLE;
+              continue;
+            }
+          }
+        } else if (
+          d >= 24 &&
+          Math.sin(x * 0.13 + y * 0.05 + t * 0.35) * Math.sin(y * 0.4 - t * 0.25 + x * 0.02) > 0.93
+        )
+          lv++; // far out: a few slow dashes
         g32[i] = WATER[Math.min(5, lv)];
       }
     }
