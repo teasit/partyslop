@@ -6,6 +6,7 @@ import type { GameDef } from '../../types.ts';
 import {
   COST,
   DICE_MS,
+  EGG_SHOW_MS,
   MAP_KINDS,
   MAX_SEATS,
   RES,
@@ -17,6 +18,7 @@ import {
   type BesiedelnMsg,
   type BesiedelnSettings,
   type BesiedelnTypes,
+  type EggInfo,
   type KrakenInfo,
   type LogEntry,
   type Table,
@@ -42,6 +44,10 @@ const KRAKEN_JITTER_MS = 45_000;
 /** … for this long, then dives again; killed, it sinks for this long */
 export const KRAKEN_SHOW_MS = 5_000;
 const KRAKEN_SINK_MS = 2_500;
+/** the easter egg (a pirate ship; Mars: a flying saucer) crosses once per game, as one of these turns begins */
+export const EGG_TURNS: [number, number] = [3, 10];
+/** caught, it flees for this long (it crosses for EGG_SHOW_MS) */
+const EGG_FLEE_MS = 3_000;
 
 /** a log line before it gets its id */
 type NewLog = LogEntry extends infer T ? (T extends unknown ? Omit<T, 'id'> : never) : never;
@@ -79,6 +85,11 @@ class Besiedeln extends RoundGame<BesiedelnTypes, BesiedelnSettings> {
   kraken: KrakenInfo | null = null;
   krakenId = 0;
   cancelKraken: (() => void) | null = null;
+  /** the easter egg while it crosses (only one per game) */
+  egg: EggInfo | null = null;
+  eggId = 0;
+  eggTurn = EGG_TURNS[0] + Math.floor(Math.random() * (EGG_TURNS[1] - EGG_TURNS[0] + 1));
+  cancelEgg: (() => void) | null = null;
   /** names and pictures: the island or Mars (the rules are the same) */
   world: World;
 
@@ -108,6 +119,46 @@ class Besiedeln extends RoundGame<BesiedelnTypes, BesiedelnSettings> {
       this.update();
       this.planKraken();
     });
+  }
+
+  // ------------------------------------------------------------------ the easter egg
+
+  /** Once per game, as turn `eggTurn` begins: the pirate ship (Mars: the flying saucer) sets out. */
+  raiseEgg() {
+    const g = this.g;
+    if (this.eggId || this.phase !== 'play' || g.over || g.phase === 'setup' || g.no < this.eggTurn)
+      return;
+    const id = ++this.eggId;
+    this.egg = { id, dead: null };
+    this.cancelEgg = this.ctx.timer(EGG_SHOW_MS, () => this.eggGone(id));
+  }
+
+  eggGone(id: number) {
+    this.cancelEgg = null;
+    if (this.egg?.id !== id) return;
+    this.egg = null;
+    this.broadcast();
+  }
+
+  /** A tap on the easter egg: the first to get there catches it (a hidden achievement). */
+  hitEgg(seat: number, id: number) {
+    const egg = this.egg;
+    if (!egg || egg.id !== id || egg.dead !== null) return;
+    egg.dead = seat;
+    const pid = this.seats[seat];
+    const mars = this.world === 'mars';
+    this.ctx.unlock(pid, mars ? 'alien' : 'pirat');
+    this.addLog({ k: 'egg', seat });
+    this.ctx.moderate({
+      kind: 'egg',
+      what: mars
+        ? `Eine fliegende Untertasse kreuzt über den Mars – und ${this.pname(pid)} erwischt sie.`
+        : `Die Black Pearl segelt an der Insel vorbei – und ${this.pname(pid)} entert sie.`,
+      weight: 0.5,
+    });
+    this.broadcast();
+    this.cancelEgg?.();
+    this.cancelEgg = this.ctx.timer(EGG_FLEE_MS, () => this.eggGone(id));
   }
 
   // ------------------------------------------------------------------ the kraken
@@ -268,6 +319,9 @@ class Besiedeln extends RoundGame<BesiedelnTypes, BesiedelnSettings> {
       this.cancelKraken?.();
       this.cancelKraken = null;
       this.kraken = null;
+      this.cancelEgg?.();
+      this.cancelEgg = null;
+      this.egg = null;
       if (this.phase !== 'done') this.gameOver();
       return this.broadcast();
     }
@@ -285,6 +339,7 @@ class Besiedeln extends RoundGame<BesiedelnTypes, BesiedelnSettings> {
       this.armedFor = this.clockKey();
       this.arm(this.turnMs());
     }
+    this.raiseEgg();
     this.broadcast();
   }
 
@@ -511,6 +566,7 @@ class Besiedeln extends RoundGame<BesiedelnTypes, BesiedelnSettings> {
       goal: g.goal,
       winner: g.winner,
       kraken: this.kraken && { ...this.kraken },
+      egg: this.egg && { ...this.egg },
       world: this.world,
     };
   }
@@ -544,6 +600,7 @@ class Besiedeln extends RoundGame<BesiedelnTypes, BesiedelnSettings> {
     const seat = this.seatOf.get(pid);
     if (seat === undefined) return;
     if (msg.a === 'kraken') return this.hitKraken(seat, Number(msg.id));
+    if (msg.a === 'egg') return this.hitEgg(seat, Number(msg.id));
     // nothing counts while the dice tumble
     if (this.holding) return;
     const r = this.g.act(seat, msg);
@@ -587,6 +644,7 @@ class Besiedeln extends RoundGame<BesiedelnTypes, BesiedelnSettings> {
     this.cancelTurn?.();
     this.cancelDiscard?.();
     this.cancelKraken?.();
+    this.cancelEgg?.();
     this.holding?.();
   }
 }
@@ -612,6 +670,8 @@ const besiedeln: GameDef<BesiedelnSettings, BesiedelnTypes> = {
     { id: 'hafenmeister', icon: '⚓' },
     { id: 'krakenslayer', icon: '🦑', secret: true },
     { id: 'erstkontakt', icon: '👽', secret: true },
+    { id: 'pirat', icon: '🏴‍☠️', secret: true },
+    { id: 'alien', icon: '🛸', secret: true },
   ],
   stats: ['settlements', 'cities', 'knights', 'trades'],
 

@@ -84,16 +84,18 @@ export function IslandView({
   ghost = null,
   onTap,
   onKraken,
+  onEgg,
   onIsland,
   cls = 'bs-sea',
 }: {
   table: Table;
-  opts?: Omit<IslandOptions, 'onTap' | 'onKraken'>;
+  opts?: Omit<IslandOptions, 'onTap' | 'onKraken' | 'onEgg'>;
   targets?: Targets | null;
   selected?: Target | null;
   ghost?: Ghost;
   onTap?: (t: Target | null) => void;
   onKraken?: (id: number) => void;
+  onEgg?: (id: number) => void;
   onIsland?: (i: Island | null) => void;
   cls?: string;
 }) {
@@ -103,6 +105,8 @@ export function IslandView({
   tap.current = onTap;
   const kraken = useRef(onKraken);
   kraken.current = onKraken;
+  const egg = useRef(onEgg);
+  egg.current = onEgg;
   // a new board, or another picture size (a big screen): a new island
   const shape =
     table.hexes.map((h) => `${h.q},${h.r},${h.t},${h.n}`).join(';') +
@@ -112,6 +116,7 @@ export function IslandView({
       ...opts,
       onTap: onTap ? (t) => tap.current?.(t) : null,
       onKraken: onKraken ? (id) => kraken.current?.(id) : null,
+      onEgg: onEgg ? (id) => egg.current?.(id) : null,
     });
     island.current = i;
     onIsland?.(i);
@@ -528,6 +533,8 @@ export function logText(api: Api, t: Table, e: LogEntry): string {
       return api.t('besiedeln.log.win', { name });
     case 'kraken':
       return api.t('besiedeln.log.kraken', { name });
+    case 'egg':
+      return api.t('besiedeln.log.egg', { name });
   }
 }
 

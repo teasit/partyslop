@@ -431,6 +431,18 @@ function PlayScreen({ data: x, api: base }: Props<'play'>) {
     vibrate(n >= 3 ? [40, 30, 120] : 25);
     if (n === 3) api.send({ a: 'kraken', id });
   };
+  // the easter egg (once a game): a buzz when it sets out, one tap catches it (sent once)
+  const egg = tb.egg;
+  const eggSent = useRef(0);
+  useEffect(() => {
+    if (egg && egg.dead === null) vibrate([30, 60, 30, 60, 30]);
+  }, [egg?.id]);
+  const onEgg = (id: number) => {
+    if (eggSent.current === id) return;
+    eggSent.current = id;
+    vibrate([40, 30, 120]);
+    api.send({ a: 'egg', id });
+  };
 
   // a note (an error, what was stolen, the card drawn) stays a few seconds
   useEffect(() => {
@@ -777,6 +789,7 @@ function PlayScreen({ data: x, api: base }: Props<'play'>) {
       ghost={ghost}
       onTap={onTap}
       onKraken={onKraken}
+      onEgg={onEgg}
       onIsland={(i) => (island.current = i)}
     />
   );

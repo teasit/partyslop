@@ -11,6 +11,7 @@ import besiedeln, {
   KRAKEN_SHOW_MS,
   ROLL_HOLD_MS,
 } from '../server/games/besiedeln/index.ts';
+import { EGG_SHOW_MS } from '../shared/games/besiedeln.ts';
 import {
   COST,
   RES,
@@ -544,6 +545,54 @@ test('besiedeln: a roll counts once the dice landed – no cards, moves or time-
   fire((ms) => ms === ROLL_HOLD_MS);
   assert.ok(g.g.no > next || g.g.phase === 'discard', 'then the rest of the turn is played');
   assert.equal(log.host.log.filter((l: any) => l.k === 'auto').length, 1, 'logged once');
+});
+
+test('besiedeln: the easter egg – once a game, the first tap catches it (Pirat / Alien)', () => {
+  for (const world of ['island', 'mars'] as const) {
+    const { g, log, fire, pending } = fakeGame(['A', 'B', 'C'], { world });
+    g.eggTurn = 3;
+    g.start();
+    fire((ms) => ms > 0 && ms < KRAKEN_EVERY_MS - 45_000); // the intro is over
+    /** plays on (for everybody, as the bots would) until the turn number is `no` */
+    const playTo = (no: number) => {
+      for (let i = 0; i < 400 && g.g.no < no && !g.g.over; i++) {
+        if (pending((ms) => ms === ROLL_HOLD_MS).length) fire((ms) => ms === ROLL_HOLD_MS);
+        const m = g.g.autoMove();
+        if (!m) break;
+        g.onPlayer(g.seats[m.seat], m.msg);
+      }
+    };
+    playTo(2);
+    assert.equal(log.host.table.egg, null, 'not before its turn');
+    playTo(3);
+    const egg = log.host.table.egg;
+    assert.deepEqual(egg, { id: 1, dead: null }, 'sets out as its turn begins');
+    assert.equal(pending((ms) => ms === EGG_SHOW_MS).length, 1, 'crosses for a while');
+
+    // a tap on another egg does nothing; the first tap catches it – once
+    g.onPlayer('A', { a: 'egg', id: egg.id + 1 });
+    g.onPlayer('C', { a: 'egg', id: 'x' });
+    assert.equal(log.unlocked.length, 0);
+    g.onPlayer('B', { a: 'egg', id: egg.id });
+    g.onPlayer('A', { a: 'egg', id: egg.id });
+    assert.deepEqual(log.unlocked, [['B', world === 'mars' ? 'alien' : 'pirat']]);
+    assert.equal(log.host.table.egg.dead, g.seats.indexOf('B'), 'caught: it flees');
+    assert.equal(log.host.log.at(-1).k, 'egg');
+    assert.match(log.said.at(-1).what, world === 'mars' ? /Untertasse/ : /Black Pearl/);
+    assert.equal(pending((ms) => ms === EGG_SHOW_MS).length, 0);
+    fire((ms) => ms > 0 && ms < 5_000 && ms !== ROLL_HOLD_MS); // gone
+    assert.equal(log.host.table.egg, null);
+
+    // never again this game
+    playTo(14);
+    assert.equal(g.eggId, 1, 'once a game');
+    g.dispose();
+  }
+  for (const id of ['pirat', 'alien'])
+    assert.ok(
+      besiedeln.achievements!.some((a) => a.id === id && a.secret),
+      id,
+    );
 });
 
 test('besiedeln: Mars – a setting, the same game in other names and pictures', async () => {

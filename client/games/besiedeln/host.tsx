@@ -117,6 +117,20 @@ function Play({ data: x, api: base }: Props<'play'>) {
       audio.achievement();
     }
   }, [kraken?.id, kraken?.dead]);
+  // the easter egg: a whoosh when it sets out, a fanfare when somebody catches it
+  const egg = t.egg;
+  const eggSeen = useRef({ id: 0, dead: false });
+  useEffect(() => {
+    if (!egg) return;
+    if (egg.id !== eggSeen.current.id) {
+      eggSeen.current = { id: egg.id, dead: false };
+      audio.whoosh();
+    }
+    if (egg.dead !== null && !eggSeen.current.dead) {
+      eggSeen.current.dead = true;
+      audio.achievement();
+    }
+  }, [egg?.id, egg?.dead]);
   const turn = t.turn;
   const over = t.winner !== null;
   const endsAt = over ? null : (turn.discard?.endsAt ?? turn.endsAt);

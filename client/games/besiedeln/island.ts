@@ -39,6 +39,8 @@ import {
   type Graph,
   type Harbor,
   type Hex,
+  EGG_SHOW_MS,
+  type EggInfo,
   type KrakenInfo,
   type Piece,
   type Res,
@@ -419,6 +421,51 @@ const SHIP_N = outlined([
   '....OOOOOOO....',
   '...............',
 ]);
+/**
+ * The easter egg: the Black Pearl – the two-master in black, its sails ragged, a black flag with a
+ * white skull pixel (from the ship's rows: colours swapped, holes torn into the sails' lower edges).
+ */
+const PEARL_PAL: Pal = {
+  ...PAL,
+  u: '#3c3644',
+  U: '#26222c',
+  o: '#221e26',
+  O: '#0c0a10',
+  n: '#b08a3a',
+  T: '#1a120c',
+  x: '#08080c',
+};
+function ragged(rows: string[]): string[] {
+  const sail = (c: string | undefined) => c === 'u' || c === 'U';
+  let skull = false;
+  return rows.map((row, y) =>
+    [...row]
+      .map((c, x) => {
+        if (c === 'x' && !skull) {
+          skull = true;
+          return 'b';
+        }
+        if (!sail(c)) return c;
+        // the lower edge of a sail torn every few pixels, now and then a hole
+        if (!sail(rows[y + 1]?.[x]) && (x + y) % 3 === 0) return '.';
+        if ((x * 5 + y * 7) % 23 === 0) return 'k';
+        return c;
+      })
+      .join(''),
+  );
+}
+/** Mars's easter egg: a flying saucer with a green alien under the dome; its rim lights blink */
+const SAUCER_ROWS = [
+  '.....eeee.....',
+  '....eevvee....',
+  '...eeevVeee...',
+  '.HHHHHHHHHHHH.',
+  'HLyLLyLLyLLyLK',
+  '.KKKKKKKKKKKK.',
+  '...KK....KK...',
+];
+const SAUCER = outlined(SAUCER_ROWS);
+const SAUCER_BLINK = outlined(SAUCER_ROWS.map((r) => r.replace(/y/g, 'C')));
 /** the kraken's head (framed: 17×18); its tentacles are drawn around it */
 const KRAKEN_ROWS = [
   '.......N.......',
@@ -656,6 +703,9 @@ interface Sprites {
   boat: Map<string, HTMLCanvasElement>;
   /** by heading: 0 sailing right, 1 down-right, 2 down (towards the viewer) … 6 up, 7 up-right */
   ship: HTMLCanvasElement[];
+  /** the easter egg by heading (Mars: the saucer), and its other frame (lights blinking) */
+  egg: HTMLCanvasElement[];
+  eggBlink: HTMLCanvasElement[];
   kraken: { live: HTMLCanvasElement; dead: HTMLCanvasElement; hit: HTMLCanvasElement };
   /** Mars */
   dome: Map<string, HTMLCanvasElement>;
@@ -690,6 +740,8 @@ function marsSprites(): Sprites {
     hut: new Map(),
     boat: new Map(),
     dome: new Map(),
+    egg: Array<HTMLCanvasElement>(8).fill(sprite(SAUCER, P)),
+    eggBlink: Array<HTMLCanvasElement>(8).fill(sprite(SAUCER_BLINK, P)),
     // Phobos only looks left or right
     ship: (() => {
       const l = flipX(ship);
@@ -754,6 +806,13 @@ function islandSprites(): Sprites {
         sprite(rows, PAL),
       );
       return [e, se, south, flipX(se), flipX(e), flipX(ne), north, ne];
+    })(),
+    ...(() => {
+      const [e, se, south, ne, north] = [SHIP, SHIP_SE, SHIP_S, SHIP_NE, SHIP_N].map((rows) =>
+        sprite(ragged(rows), PEARL_PAL),
+      );
+      const egg = [e, se, south, flipX(se), flipX(e), flipX(ne), north, ne];
+      return { egg, eggBlink: egg };
     })(),
     kraken: {
       live: sprite(KRAKEN, { ...PAL, ...KRAKEN_PAL }),
@@ -1087,6 +1146,8 @@ interface Ship {
   v: number;
   heading: number;
   wake: number;
+  /** the easter egg (table.egg): caught – it flees; tapped – when (a splash on the phone) */
+  egg?: { id: number; caught: boolean; tapped: number };
 }
 /** The kraken on the island: where it rose (x, y: its middle at the waterline) and what it went through. */
 interface Kraken {
@@ -1121,6 +1182,8 @@ export interface IslandOptions {
   onTap?: ((t: Target | null) => void) | null;
   /** a tap on the kraken (it then takes the tap, no corner or edge) */
   onKraken?: ((id: number) => void) | null;
+  /** a tap on the easter egg ship (it then takes the tap) */
+  onEgg?: ((id: number) => void) | null;
   /** pinch/wheel zoom and panning with buttons (phone) */
   zoom?: boolean;
 }
@@ -1189,6 +1252,8 @@ export class Island {
   kraken: Kraken | null = null;
   /** the last kraken seen (one that sank stays gone while the table still has it) */
   krakenSeen = 0;
+  /** the last easter egg seen (one that left stays gone while the table still has it) */
+  eggSeen = 0;
   colors: string[] = [];
   vb: number[] = [];
   roads: number[] = [];
@@ -1220,6 +1285,7 @@ export class Island {
   destroyed = false;
   onTap: ((t: Target | null) => void) | null;
   onKraken: ((id: number) => void) | null;
+  onEgg: ((id: number) => void) | null;
 
   constructor(
     parent: HTMLElement,
@@ -1230,6 +1296,7 @@ export class Island {
       margin = 10,
       onTap = null,
       onKraken = null,
+      onEgg = null,
       zoom = false,
     }: IslandOptions = {},
   ) {
@@ -1237,6 +1304,7 @@ export class Island {
     this.H = height;
     this.onTap = onTap;
     this.onKraken = onKraken;
+    this.onEgg = onEgg;
     this.canvas = document.createElement('canvas');
     this.canvas.className = 'bs-island';
     this.canvas.width = width;
@@ -1291,7 +1359,7 @@ export class Island {
       parent.append(this.wrap);
     } else parent.append(this.canvas);
     // with zoom the wrapper captures the pointer, so the click arrives there (not on the canvas)
-    if (onTap || onKraken) (this.wrap ?? this.canvas).addEventListener('click', this.tap);
+    if (onTap || onKraken || onEgg) (this.wrap ?? this.canvas).addEventListener('click', this.tap);
     this.last = performance.now();
     this.raf = requestAnimationFrame(this.frame);
   }
@@ -1855,6 +1923,60 @@ export class Island {
     return [outside(out[0], start), ...out, outside(out[out.length - 1], goal)];
   }
 
+  /** A ship setting out on `path` at `v` px/s. */
+  ship(path: [number, number][], v: number): Ship {
+    const at = [0];
+    for (let i = 1; i < path.length; i++)
+      at.push(at[i - 1] + Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]));
+    return { path, at, s: 0, x: path[0][0], y: path[0][1], v, heading: -1, wake: 0 };
+  }
+
+  /** The easter egg of the table: sets out across the sea (new), leaves (gone), flees (caught). */
+  setEgg(e: EggInfo | null) {
+    if (e && e.id !== this.eggSeen) {
+      this.eggSeen = e.id;
+      const path = e.dead === null ? this.route() : null;
+      if (path) {
+        const sh = this.ship(path, 1);
+        // across in time (a few seconds to spare)
+        sh.v = sh.at[sh.at.length - 1] / (EGG_SHOW_MS / 1000 - 4);
+        sh.egg = { id: e.id, caught: false, tapped: -9 };
+        this.ships.push(sh);
+      }
+    }
+    const sh = this.ships.find((x) => x.egg);
+    if (!sh?.egg) return;
+    if (!e || e.id !== sh.egg.id) {
+      this.ships = this.ships.filter((x) => x !== sh);
+      return;
+    }
+    if (e.dead !== null && !sh.egg.caught) {
+      sh.egg.caught = true;
+      // the Black Pearl fires a broadside and makes off; the saucer zooms away in a shower of sparks
+      for (let n = 0; n < 18; n++) {
+        const a = Math.random() * Math.PI * 2;
+        this.particles.push({
+          x: sh.x + (Math.random() - 0.5) * 14,
+          y: sh.y - 6 + (Math.random() - 0.5) * 6,
+          vx: Math.cos(a) * (4 + Math.random() * 10),
+          vy: Math.sin(a) * 4 - 4,
+          life: 0,
+          max: 0.9 + Math.random() * 0.6,
+          color: this.mars
+            ? Math.random() < 0.5
+              ? '#b4ffb0'
+              : '#f4f0ff'
+            : Math.random() < 0.5
+              ? '#d8d4e4'
+              : '#9a92b0',
+          size: this.mars ? 1 : 2,
+          g: this.mars ? 0 : -2,
+        });
+      }
+      if (!this.mars) this.splash(sh.x, sh.y);
+    }
+  }
+
   /** Where a ship is `s` px along its path. */
   along(sh: Ship, s: number): [number, number] {
     const { path, at } = sh;
@@ -1948,6 +2070,7 @@ export class Island {
     this.robber = t.robber;
     if (changed) this.drawRoads();
     this.setKraken(t.kraken ?? null);
+    this.setEgg(t.egg ?? null);
   }
 
   /**
@@ -2108,6 +2231,22 @@ export class Island {
       this.onKraken(k.id);
       return;
     }
+    // the easter egg: one tap catches it (the server decides who was first)
+    const egg = this.ships.find((x) => x.egg && !x.egg.caught);
+    if (egg?.egg && this.onEgg && egg.heading >= 0) {
+      const img = sprites(this.world).egg[egg.heading];
+      const pad = Math.max(6, this.s * 0.25);
+      if (
+        Math.abs(x - egg.x) < img.width / 2 + pad &&
+        y > egg.y - img.height - pad &&
+        y < egg.y + pad
+      ) {
+        if (!this.mars && this.t - egg.egg.tapped > 0.4) this.splash(egg.x, egg.y);
+        egg.egg.tapped = this.t;
+        this.onEgg(egg.egg.id);
+        return;
+      }
+    }
     if (!this.onTap) return;
     let best: Target | null = null;
     let bd = Infinity;
@@ -2219,24 +2358,11 @@ export class Island {
     if (!this.ships.length && (this.nextShip -= dt) <= 0) {
       this.nextShip = 25 + Math.random() * 35;
       const path = this.route();
-      if (path) {
-        const at = [0];
-        for (let i = 1; i < path.length; i++)
-          at.push(at[i - 1] + Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]));
-        this.ships.push({
-          path,
-          at,
-          s: 0,
-          x: path[0][0],
-          y: path[0][1],
-          v: 8 + Math.random() * 5,
-          heading: -1,
-          wake: 0,
-        });
-      }
+      if (path) this.ships.push(this.ship(path, 8 + Math.random() * 5));
     }
     for (const sh of this.ships) {
-      sh.s += sh.v * (this.mars ? 0.5 : 1) * dt;
+      // the easter egg keeps its own pace (across in EGG_SHOW_MS); caught, it makes off
+      sh.s += sh.v * (sh.egg ? (sh.egg.caught ? 6 : 1) : this.mars ? 0.5 : 1) * dt;
       [sh.x, sh.y] = this.along(sh, sh.s);
       // the heading (one of eight) from a little way ahead; it only turns once clearly off the old one
       const [ax, ay] = this.along(sh, sh.s + 8);
@@ -2608,8 +2734,13 @@ export class Island {
 
     // ships passing by, rocking a little
     for (const sh of this.ships) {
-      const img = sp.ship[sh.heading];
-      const bob = Math.round(Math.sin(t * 1.4 + sh.v) * 0.6);
+      const img = sh.egg
+        ? (Math.floor(t * 4) % 2 ? sp.eggBlink : sp.egg)[sh.heading]
+        : sp.ship[sh.heading];
+      const bob =
+        sh.egg && this.mars
+          ? Math.round(Math.sin(t * 3) * 1.5)
+          : Math.round(Math.sin(t * 1.4 + sh.v) * 0.6);
       ctx.drawImage(img, Math.round(sh.x - img.width / 2), sh.y - img.height + 1 + bob);
     }
 

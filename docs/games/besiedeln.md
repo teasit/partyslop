@@ -63,7 +63,8 @@ their costs there). A game can be played without a TV – turn on the music and 
 🔊 in the phone's header to hear the game anyway.
 
 Keep an eye on the sea: big ships pass by now and then – and about every five minutes something
-else comes up for a few seconds. Be quick.
+else comes up for a few seconds. Be quick. Once a game, a ship that is not like the others sails
+by: whoever taps it first on their phone gets a hidden achievement.
 
 Every turn has a time limit. When it runs out (or an offline player is on turn) the turn is played
 to the end for them: a roll if still due, the robber moved and a card stolen if needed, then the
@@ -89,6 +90,7 @@ same; only the names and the pictures change: the board floats in a starry sky i
 | the robber                  | a dust storm with a dust devil                                                                           |
 | harbours                    | landing pads                                                                                             |
 | the kraken                  | a UFO – the first to tap it three times takes its photo                                                  |
+| the odd ship                | a flying saucer crossing the sky – tap it first                                                          |
 
 The music changes too: instead of the ten Nordic tracks with waves and wind, Mars plays ten slow
 electric ambience tracks – analog pads, sequencers with an echo, a theremin, a synth lead, telemetry

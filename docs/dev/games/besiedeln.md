@@ -38,7 +38,8 @@ every index. `harborsAt` maps each corner to its harbour.
 The setting `world` (`World`: `island`, the default, or `mars`) changes names and pictures only:
 the engine, the bot and the resource and terrain keys (`wood` … `ore`, `forest` … `desert`) are
 the same in every world. The server puts it on the `Table` (`table.world`) and picks the moderator
-lines and the hidden achievement of the kraken by it (`krakenslayer`, on Mars `erstkontakt`).
+lines and the hidden achievements of the kraken and the easter egg by it (`krakenslayer` and
+`pirat`, on Mars `erstkontakt` and `alien`).
 
 - **Texts:** `inWorld(api, table)` (board.tsx), called first thing in every screen, gives an `api`
   whose `t('besiedeln.x')` looks up `besiedeln.mars.x` first. The i18n files hold under `mars`
@@ -124,12 +125,28 @@ the third sends `{a: 'kraken', id}` – not a move, anybody may at any time. The
 slays it: the hidden achievement `krakenslayer`, a log line and a moderator moment; it sinks for
 2.5 s, then the next one is planned. A won game cancels it.
 
-Big ships pass by on their own (client only): `findLanes` keeps the rows where a ship's whole
-height is open water from edge to edge, one ship at a time every 25–60 s.
+Big ships pass by on their own (client only), one at a time every 25–60 s. `findSea` marks the
+nodes of a 4 px grid where a ship's whole picture stays `SHIP_CLEAR` (8 px) off the coast, piers
+and signs; `route` finds the cheapest way from one edge of the picture to another on it (water
+closer than `SHIP_ROOM`, 18 px, costs more, and so does running under the top edge), smoothed and
+begun and ended outside the picture. The ship follows it in one of eight headings
+(`Sprites.ship`). On Mars Phobos takes the same routes, and shooting stars only streak where they
+stay off the planet.
+
+## The easter egg
+
+Once a game, as a random turn between 3 and 10 begins (`EGG_TURNS`, `raiseEgg` in `update`),
+`table.egg = {id, dead: null}` sends the Black Pearl across the sea – the two-master in black with
+ragged sails (`PEARL_PAL`, `ragged`) – or, on Mars, a flying saucer with blinking lights. The
+screens give it a route (`setEgg`) and pace it to cross in `EGG_SHOW_MS` (40 s, shared); the server
+takes it off the table after that. One tap on a phone (`onEgg`, before the kraken's and the board's
+taps) sends `{a: 'egg', id}` – not a move, anybody may at any time. The first to arrive catches it:
+the hidden achievement `pirat` (Mars: `alien`), a log line and a moderator moment; it fires a
+broadside (Mars: sparks) and makes off for 3 s. It never comes back that game.
 
 ## AI moderator
 
-`ctx.moderate` moments: `seven`, `city`, `monopoly`, `kraken` and `over`.
+`ctx.moderate` moments: `seven`, `city`, `monopoly`, `kraken`, `egg` and `over`.
 
 ## Tests
 
@@ -137,7 +154,8 @@ height is open water from edge to edge, one ship at a time every 25–60 s.
 setup in snake order, turn order (out-of-turn moves are refused), production and the robber, the 7,
 development cards, trading, the paired turns of 5–6 players, 40 random games to a winner with the
 cards always adding up, one game over the network, and the kraken on a fake context (planned,
-rising off a coast without a harbour, slain once, diving, cancelled with the game), Mars (the
+rising off a coast without a harbour, slain once, diving, cancelled with the game), the easter egg
+(not before its turn, caught by the first tap, `pirat` / `alien`, once a game), Mars (the
 `world` setting reaches the table, the UFO's own achievement) and the Mars texts (each overrides an
 island text with the same placeholders, German and English alike).
 [`test/browser.test.ts`](../../../test/browser.test.ts): the TV dice land on the number just

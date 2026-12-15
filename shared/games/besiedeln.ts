@@ -629,6 +629,17 @@ export interface KrakenInfo {
   dead: number | null;
 }
 
+/**
+ * The easter egg, once per game: a black pirate ship (Mars: a flying saucer) crossing the sea for a
+ * while; the first to tap it on a phone catches it (`dead`: who did) and gets a hidden achievement.
+ */
+/** how long the easter egg takes to cross (the screens pace it by this) */
+export const EGG_SHOW_MS = 40_000;
+export interface EggInfo {
+  id: number;
+  dead: number | null;
+}
+
 /** The whole board as everybody sees it. */
 export interface Table {
   hexes: Hex[];
@@ -651,6 +662,7 @@ export interface Table {
   goal: number;
   winner: number | null;
   kraken: KrakenInfo | null;
+  egg: EggInfo | null;
   /** names and pictures: the island or Mars */
   world: World;
 }
@@ -703,6 +715,7 @@ export type LogEntry = { id: number } & (
   | { k: 'auto'; seat: number }
   | { k: 'win'; seat: number }
   | { k: 'kraken'; seat: number }
+  | { k: 'egg'; seat: number }
 );
 
 /** What a roll produced: per tile and building (v: its corner). */
@@ -766,7 +779,9 @@ export type BesiedelnMsg =
   | { a: 'cancel' }
   | { a: 'end' }
   /** the third tap on the kraken (not a move: any time, by anybody) */
-  | { a: 'kraken'; id: number };
+  | { a: 'kraken'; id: number }
+  /** a tap on the easter egg ship (not a move: any time, by anybody) */
+  | { a: 'egg'; id: number };
 
 export type BesiedelnTypes = {
   host: BesiedelnHostView;
