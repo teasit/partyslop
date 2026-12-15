@@ -900,6 +900,10 @@ h3 {
   color: inherit;
   font: inherit;
 }
+/* a run left with ◀: paused on top of the menu */
+.arcade-resume {
+  border-color: var(--yellow);
+}
 .arcade-gname {
   font-family: var(--title);
   font-size: 12px;

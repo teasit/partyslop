@@ -761,6 +761,7 @@
     "miss": "Daneben!",
     "gameWaiting": "Es geht weiter – du wirst gebraucht!",
     "toGame": "Zum Spiel",
+    "continue": "Pausiert – tippen zum Weiterspielen",
     "hoops": {
       "name": "Korbwurf",
       "tagline": "Wisch den Ball in den Korb. Daneben = Punkte weg!",
