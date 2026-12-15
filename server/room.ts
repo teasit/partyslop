@@ -238,8 +238,8 @@ export class Room {
   /** the running game is played in teams */
   teamsActive = false;
   /**
-   * players who only watch (audience): they chose it in the lobby, or they came into a running game
-   * – they stay watchers until they switch it off themselves in the lobby
+   * players who only watch (audience): they came into a running game. Watching is no choice – back
+   * in the lobby everybody plays the next game (toLobby)
    */
   watchers = new Set<string>();
   audienceView: PlayerView | null = null;
@@ -823,6 +823,7 @@ export class Room {
       code: this.code,
       ...(ws.viewer && ws.sessionPid && ws.sessionPid === this.owner ? { hostable: true } : {}),
       joinUrl: this.joinUrl(ws),
+      owner: this.owner,
       repoUrl: this.d.config?.reportUrl || '',
       phase: this.phase,
       gameId: this.gameId,
@@ -1080,8 +1081,8 @@ export class Room {
     if (!set) this.socks.set(pid, (set = new Set()));
     set.add(ws);
     if (this.game && this.phase === 'game' && fresh && !back) {
-      // came into a running game – or back after the grace period: no jumping in, they watch. Also
-      // the next games, until they switch it off themselves in the lobby.
+      // came into a running game – or back after the grace period: no jumping in, they watch until
+      // the lobby
       if (this.participants.has(pid)) {
         this.dropped.add(pid);
         this.playerViews.delete(pid);
@@ -1634,12 +1635,6 @@ export class Room {
         this.broadcastRoom();
         break;
       }
-      case 'watch':
-        // lobby: only watch the next games (audience mode)
-        if (msg.on) this.watchers.add(pid);
-        else this.watchers.delete(pid);
-        this.broadcastRoom();
-        break;
       // the phone plays sound itself: from now on it gets the TV's music and sound effects
       case 'sound': {
         const on = msg.on === true;
@@ -2030,6 +2025,8 @@ export class Room {
   toLobby() {
     this.disposeGame();
     this.phase = 'lobby';
+    // who came in during the game plays the next one
+    this.watchers.clear();
     this.lobbySince = Date.now();
     this.lobbyTalks = 0;
     this.gameId = null;

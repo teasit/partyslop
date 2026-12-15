@@ -1,10 +1,9 @@
 /**
- * This device plays in the lobby it hosts: it enters the code and takes the VIP profile of the
- * host login (that login is the proof, no second PIN), then opens the lobby page /<CODE>. Used by
- * HOSTEN (a phone, or "Hosten & Spielen" on a PC) and by 🎮 Mitspielen on the TV (/tv/<CODE>).
- * Without `vipId` the VIP of the current host login plays.
+ * This device joins the lobby it hosts as a player: it enters the code and takes the VIP profile
+ * of the host login (that login is the proof, no second PIN). Without `vipId` the VIP of the
+ * current host login. Whether it worked.
  */
-export async function playAsVip(code: string, vipId?: string): Promise<void> {
+export async function joinAsVip(code: string, vipId?: string): Promise<boolean> {
   const post = (url: string, body: unknown) =>
     fetch(url, {
       method: 'POST',
@@ -19,6 +18,15 @@ export async function playAsVip(code: string, vipId?: string): Promise<void> {
     id = (r as { current?: string } | null)?.current;
   }
   const a = await post('/api/auth', { code });
-  if (a?.ok && id) await post('/api/profile/vip', { id });
+  if (!a?.ok || !id) return false;
+  return !!(await post('/api/profile/vip', { id }))?.ok;
+}
+
+/**
+ * HOSTEN on a phone: it plays in the lobby with the VIP remote (/<CODE>). On a PC the host screen
+ * turns into host & play with 🎮 Mitspielen (/tv/<CODE>?play) instead.
+ */
+export async function playAsVip(code: string, vipId?: string): Promise<void> {
+  await joinAsVip(code, vipId);
   location.href = `/${code}`;
 }

@@ -3,7 +3,7 @@ import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import { startServer, setupTable, schemaOf, setVip } from './helpers.ts';
+import { startServer, setupTable, joinPhone, schemaOf, setVip } from './helpers.ts';
 import { scoreBluff, isTruth, parseBluffFile, loadBluffSets } from '../server/games/bluff/index.ts';
 import { scorePrice } from '../server/games/quiz/index.ts';
 import { guessPoints, drawerPoints, maskWord, parseWordFile } from '../server/games/draw/index.ts';
@@ -173,14 +173,8 @@ test(
   'lügenbaron: lies, truth rejected, merged lies, censor, audience, scoring',
   { timeout: 60_000 },
   async () => {
-    const { host, phones } = await setupTable(srv, ['Lia', 'Max', 'Kim', 'Zoe']);
-    const [lia, max, kim, zoe] = phones;
-    zoe.ws.send({ t: 'watch', on: true });
-    await host.wait(
-      (m) => m.t === 'room' && m.players.find((p) => p.id === zoe.pid)?.watching,
-      3000,
-      'zoe watches',
-    );
+    const { host, phones, room } = await setupTable(srv, ['Lia', 'Max', 'Kim']);
+    const [lia, max, kim] = phones;
     const schema = await schemaOf(host, 'bluff');
     host.send({
       t: 'start',
@@ -194,6 +188,9 @@ test(
       },
     });
     await host.game('intro');
+    // Zoe comes in during the game: the audience (watching is no choice)
+    const zoe = await joinPhone(srv, room.code, 'Zoe');
+    phones.push(zoe);
     await zoe.ws.wait(
       (m) => m.t === 'view' && m.view?.audience && m.view.data?.screen === 'intro',
       3000,
@@ -249,7 +246,6 @@ test(
       [5, 5, 0],
     );
     host.send({ t: 'lobby' });
-    zoe.ws.send({ t: 'watch', on: false });
     for (const ph of phones) ph.ws.close();
     host.close();
   },
@@ -283,14 +279,7 @@ test(
   'kritzeln: choose, live drawing, close + correct guesses, audience',
   { timeout: 60_000 },
   async () => {
-    const { host, phones, by } = await setupTable(srv, ['Ada', 'Bob', 'Cem', 'Dex']);
-    const dex = phones[3];
-    dex.ws.send({ t: 'watch', on: true });
-    await host.wait(
-      (m) => m.t === 'room' && m.players.find((p) => p.id === dex.pid)?.watching,
-      3000,
-      'dex watches',
-    );
+    const { host, phones, by, room } = await setupTable(srv, ['Ada', 'Bob', 'Cem']);
     const schema = await schemaOf(host, 'draw');
     host.send({
       t: 'start',
@@ -304,6 +293,9 @@ test(
       },
     });
     const tvIntro = await host.game('intro');
+    // Dex comes in during the game: the audience
+    const dex = await joinPhone(srv, room.code, 'Dex');
+    phones.push(dex);
     assert.equal(tvIntro.sets, undefined, 'the TV shows no set ids');
     // phones get the chosen sets: the bots guess from them (server/games/draw/bot.ts)
     const phoneIntro = await phones[0].ws.game('intro');
@@ -395,7 +387,6 @@ test(
     assert.equal(fs.readdirSync(path.join(srv.tmp, 'drawings')).length, 1);
     await setVip(srv, saver.pid, null);
     host.send({ t: 'abort' });
-    dex.ws.send({ t: 'watch', on: false });
     for (const ph of phones) ph.ws.close();
     host.close();
   },
@@ -627,14 +618,8 @@ test('pointen duell: prompts, duels, scoring', () => {
 });
 
 test('pointen duell: write, duels, final round, audience', { timeout: 60_000 }, async () => {
-  const { host, phones } = await setupTable(srv, ['Qa', 'Qb', 'Qc', 'Qd']);
-  const [a, b, c, aud] = phones;
-  aud.ws.send({ t: 'watch', on: true });
-  await host.wait(
-    (m) => m.t === 'room' && m.players.find((p) => p.id === aud.pid)?.watching,
-    3000,
-    'watcher',
-  );
+  const { host, phones, room } = await setupTable(srv, ['Qa', 'Qb', 'Qc']);
+  const [a, b, c] = phones;
   const schema = await schemaOf(host, 'quip');
   host.send({
     t: 'start',
@@ -648,6 +633,9 @@ test('pointen duell: write, duels, final round, audience', { timeout: 60_000 }, 
     },
   });
   await host.game('intro');
+  // Qd comes in during the game: the audience (watching is no choice)
+  const aud = await joinPhone(srv, room.code, 'Qd');
+  phones.push(aud);
   host.send({ t: 'next' });
   // everybody answers both prompts
   for (const ph of [a, b, c]) {
@@ -724,7 +712,6 @@ test('pointen duell: write, duels, final round, audience', { timeout: 60_000 }, 
   const pod = await host.view('podium', 8000);
   assert.equal(pod.view.ranking.length, 3);
   host.send({ t: 'lobby' });
-  aud.ws.send({ t: 'watch', on: false });
   for (const ph of phones) ph.ws.close();
   host.close();
 });

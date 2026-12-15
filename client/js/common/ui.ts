@@ -79,8 +79,7 @@ export function screenRouter<D extends View, A, E = unknown>(
       clear(root);
       if (cls) root.className = `screen ${cls}`;
       const f = (screens[data.screen as D['screen']] || fallback) as
-        | ((root: HTMLElement, data: D, api: A) => SubScreen<D, E> | void)
-        | null;
+        ((root: HTMLElement, data: D, api: A) => SubScreen<D, E> | void) | null;
       if (!f) {
         sub = null;
         return;
@@ -137,24 +136,31 @@ export function favButton(on: boolean, toggle: () => void): HTMLElement {
   );
 }
 
-/** A button that asks "Sicher?" before doing something destructive. */
-export function confirmBtn(cls: string, label: string, fn: () => void): HTMLButtonElement {
+/**
+ * A button that asks "Sicher?" before doing something destructive. `label`: its text – or an icon
+ * (an icon button then needs its title).
+ */
+export function confirmBtn(cls: string, label: string | Node, fn: () => void): HTMLButtonElement {
+  const show = (c: string | Node) => {
+    clear(b);
+    b.append(c);
+  };
   const b = h(
     `button.${cls}`,
     {
       onclick: () => {
         if (b.dataset.sure) {
           fn();
-          b.textContent = label;
+          show(label);
           delete b.dataset.sure;
           return;
         }
         b.dataset.sure = '1';
-        b.textContent = t('common.sure');
+        show(t('common.sure'));
         setTimeout(() => {
           if (b.dataset.sure) {
             delete b.dataset.sure;
-            b.textContent = label;
+            show(label);
           }
         }, 3000);
       },

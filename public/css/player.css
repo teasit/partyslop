@@ -139,31 +139,6 @@ h3 {
 .profile-item:active {
   transform: translateY(2px);
 }
-/* HOSTEN on a big screen: Nur Hosten (this is the TV) or Hosten & Spielen (play here too) */
-.host-choice {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 8px;
-  border: 0;
-  color: inherit;
-  cursor: pointer;
-  text-align: left;
-}
-.host-choice.yellow {
-  box-shadow: 0 0 0 3px var(--yellow);
-}
-.host-choice-title {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-family: var(--title);
-  font-size: 1.3em;
-}
-.host-choice:active {
-  transform: translateY(2px);
-}
-
 .editor-preview-box {
   display: flex;
   justify-content: center;
@@ -1378,4 +1353,226 @@ body.tv-split #app {
 .pair-url {
   font-size: 0.7rem;
   word-break: break-all;
+}
+
+/* ---------------------------------------------------------------- a PC plays (client/js/player/main.ts)
+ * `body.pc`: no phone UI. The host screen's top bar hovers in the top right corner (.topbar,
+ * pixel.css – my icons in front of its buttons); below it the TV picture and my game column, or
+ * the game's own PC layout (.wf). `.pc-solo`: the lobby – the host screen fills the page (the bar
+ * reach is passed on to it, tvview.ts). The emotes float above (.emote-float, below). */
+body.pc .p-header {
+  display: none;
+}
+body.pc .emote-bar,
+body.pc .emote-panel {
+  display: none !important;
+}
+/* the bar hovers over the screen: only what would sit under it keeps clear – my game column, the
+   panels of a PC layout (its stage goes up to the top) */
+body.pc .p-main:not(:has(.wf)) {
+  padding-top: calc(var(--topbar-h, 0px) + 8px);
+}
+body.pc .wf-side {
+  padding-top: var(--topbar-h, 0px);
+}
+body.pc.tv-split .pad-desk {
+  top: var(--topbar-h, 0px) !important;
+}
+/* the lobby (pc-solo), and a screen with nothing to do but watch (pc-watch: the game's intro):
+   only the host screen, full size */
+body.pc:is(.pc-solo, .pc-watch) .tv-pane {
+  inset: 0;
+}
+body.pc:is(.pc-solo, .pc-watch) .p-main {
+  display: none;
+}
+/* the picture keeps the TV's 16:9: around it the page, not black bars under the hovering bar */
+body.pc .tv-pane {
+  background: transparent;
+}
+/* the profile (with its editor in place of it) and the 🕹️ arcade: a side panel that slides in
+   from the right over the page – the page and the game go on behind it */
+body.pc .sheet-bg {
+  justify-content: flex-end;
+  align-items: stretch;
+  z-index: 220;
+}
+body.pc .sheet {
+  width: min(560px, 92vw);
+  max-height: none;
+  height: 100%;
+  box-sizing: border-box;
+  animation: slide-in-right 0.25s steps(4);
+}
+body.pc .arcade {
+  inset: 0 0 0 auto;
+  width: min(560px, 92vw);
+  max-width: none;
+  margin: 0;
+  z-index: 220;
+  box-shadow: 0 0 0 100vmax rgba(13, 8, 32, 0.8);
+  animation: slide-in-right 0.25s steps(4);
+}
+@keyframes slide-in-right {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: none;
+  }
+}
+/* 📱 the phone for a motion game: the pairing QR in a popup under the bar */
+.pc-pop {
+  position: fixed;
+  top: calc(var(--topbar-h, 0px) + 8px);
+  right: 1.2vw;
+  z-index: 210;
+  width: min(380px, calc(100vw - 28px));
+}
+.pc-pop.hidden {
+  display: none;
+}
+
+/* ---------------------------------------------------------------- a PC's floating emote bar
+ * (client/js/common/emote-float.ts): above every screen, at the bottom or the top edge, anywhere
+ * from left to right; ▲ unfolds it into a resizable panel. */
+.emote-float {
+  position: fixed;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  background: var(--line);
+  box-shadow:
+    0 0 0 3px var(--panel3),
+    0 6px 0 3px rgba(0, 0, 0, 0.35);
+}
+.emote-float.hidden,
+.emote-float.empty {
+  display: none;
+}
+.emote-float[data-edge='bottom'] {
+  bottom: 10px;
+}
+.emote-float[data-edge='top'] {
+  top: calc(var(--topbar-h, 0px) + 10px);
+  flex-direction: column-reverse;
+}
+.ef-head {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 4px;
+  background: var(--panel);
+}
+.ef-grip {
+  border: 0;
+  background: none;
+  color: var(--panel3);
+  font-size: 18px;
+  line-height: 1;
+  padding: 2px 6px;
+  cursor: grab;
+  touch-action: none;
+}
+.emote-float.dragging,
+.emote-float.dragging .ef-grip {
+  cursor: grabbing;
+  user-select: none;
+}
+.ef-title {
+  flex: 1;
+  font-size: 12px;
+  color: var(--panel3);
+  white-space: nowrap;
+  overflow: hidden;
+}
+.ef-fold {
+  min-width: 0;
+  padding: 2px 10px;
+}
+.ef-body {
+  flex: 1;
+  min-height: 0;
+  padding: 6px;
+}
+.ef-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(56px, 1fr));
+  gap: 6px;
+}
+.ef-grid .emote-btn {
+  aspect-ratio: 1;
+}
+.ef-sub {
+  margin: 6px 2px 4px;
+  font-size: 12px;
+  color: var(--panel3);
+}
+/* folded: one row that scrolls sideways (the wheel too) */
+.emote-float:not(.open) .ef-body {
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: thin;
+}
+.emote-float:not(.open) .ef-sub {
+  display: none;
+}
+.emote-float:not(.open) .ef-grid {
+  display: flex;
+  flex: none;
+}
+.emote-float:not(.open) .ef-grid .emote-btn {
+  width: 56px;
+  flex: none;
+}
+.emote-float.open .ef-body {
+  overflow-y: auto;
+}
+/* the resize handles: the right side, the free edge, the corner between them (unfolded only) */
+.ef-rs {
+  position: absolute;
+  display: none;
+  z-index: 1;
+  touch-action: none;
+}
+.emote-float.open .ef-rs {
+  display: block;
+}
+.ef-rs-x {
+  top: 0;
+  bottom: 0;
+  right: -6px;
+  width: 12px;
+  cursor: ew-resize;
+}
+.ef-rs-y {
+  left: 0;
+  right: 0;
+  height: 12px;
+  cursor: ns-resize;
+}
+.ef-rs-xy {
+  right: -8px;
+  width: 18px;
+  height: 18px;
+  background: var(--panel3);
+  clip-path: polygon(100% 0, 100% 100%, 0 0);
+}
+.emote-float[data-edge='bottom'] .ef-rs-y {
+  top: -6px;
+}
+.emote-float[data-edge='top'] .ef-rs-y {
+  bottom: -6px;
+}
+.emote-float[data-edge='bottom'] .ef-rs-xy {
+  top: -8px;
+  cursor: nesw-resize;
+}
+.emote-float[data-edge='top'] .ef-rs-xy {
+  bottom: -8px;
+  cursor: nwse-resize;
+  clip-path: polygon(100% 0, 100% 100%, 0 100%);
 }

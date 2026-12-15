@@ -85,7 +85,7 @@
     "needPlayers": "At least {n} players needed",
     "noMotion": "No motion sensor",
     "noMotionHint": "{names}: phone without motion sensors – plays in swipe mode",
-    "newCode": "New Lobby Code",
+    "newCode": "New lobby",
     "copyLink": "Copy Invite URL",
     "copied": "Link copied",
     "copyFailed": "Couldn't copy",
@@ -101,17 +101,12 @@
     "shuffleTeams": "Shuffle",
     "noTeam": "No team yet",
     "vip": "VIP – controls via phone",
-    "watching": "just watching",
     "addBotHint": "Add a bot – for trying out the games",
-    "kickModeHint": "Kick mode: on – clicking a player removes them from the lobby (bots disappear, phones are signed out)",
-    "audience": "Spectators",
     "playerRange": "{min}–{max} players",
     "close": "Close lobby",
     "closed": "This lobby has been closed.",
     "openNew": "Open a new lobby",
     "reconnecting": "reconnecting …",
-    "revokeAll": "Sign out all devices",
-    "revokeAllHint": "All phones then have to sign in again with the new code. Profiles are kept.",
     "notYours": "This lobby belongs to another VIP.",
     "discordOn": "Lobby is shown on Discord – tap to hide",
     "discordOff": "Lobby is not on Discord – tap to show",
@@ -138,7 +133,8 @@
       "kids": "Kids"
     },
     "nsfwSet": "18+ – hidden in family-friendly lobbies",
-    "kidsSet": "For kids – only preselected in kids lobbies"
+    "kidsSet": "For kids – only preselected in kids lobbies",
+    "kickPlayer": "Remove {name}"
   },
   "admin": {
     "title": "Admin",
@@ -525,9 +521,6 @@
     "pinMismatch": "The new PINs don't match.",
     "pinChanged": "PIN changed.",
     "pickTeam": "Pick your team",
-    "watchOnly": "Just watch",
-    "playAgain": "Play after all",
-    "watchingLobby": "You're watching",
     "nextGame": "Next game: {name}",
     "audience": "You're in the audience. Sit back and relax!",
     "emotions": "Faces for feelings",
@@ -828,11 +821,7 @@
     "loggedIn": "signed in",
     "noVips": "No VIP profiles yet. Create a VIP on the admin page (port 8081, LAN only).",
     "open": "Open lobby",
-    "how": "How do you want to host?",
-    "tvOnly": "Host only",
-    "tvOnlyHint": "This screen is the TV: lobby, games, settings. Everybody plays on their phone.",
-    "play": "Host & play",
-    "playHint": "You play on this device too – the lobby with your buttons, the games in the PC layout. A TV can still join.",
+    "playHint": "You play on this screen too – the host screen stays, your buttons on top, the emotes floating above.",
     "playHere": "Play"
   },
   "discord": {
@@ -1156,5 +1145,17 @@
       "That was a diss, you just didn't notice"
     ],
     "WORDS": ["House", "Cat", "Car", "Tree", "Pizza", "Sun", "Dog", "Rocket", "Giraffe", "Banana"]
+  },
+  "pc": {
+    "hostOnly": "Host only",
+    "hostOnlyHint": "Host only – you stop playing, this screen stays the TV.",
+    "pair": "Phone for the game"
+  },
+  "emoteFloat": {
+    "title": "Emotes",
+    "move": "Move – along the bottom or top edge",
+    "resize": "Resize",
+    "unfold": "All emotes",
+    "fold": "Fold"
   }
 }

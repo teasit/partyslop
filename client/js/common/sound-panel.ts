@@ -13,6 +13,8 @@ export interface SoundPanelOptions {
   track?: boolean;
   /** ⏮ ⏭ next to the track: skip through the playlist (only where the music comes from) */
   skip?: boolean;
+  /** ⏮ ⏭ only while this says so (a PC that plays: while it picks the tracks itself) */
+  canSkip?: () => boolean;
   /** a line under the sliders (the phone: where the sound comes from) */
   note?: string;
   /** after every change the player made (the TV tells the VIP remotes) */
@@ -111,12 +113,13 @@ export function soundButton(audio: Chip, o: SoundPanelOptions = {}): SoundPanel 
     );
   const prev = o.skip ? skipBtn(-1, '⏮', t('music.prev')) : null;
   const next = o.skip ? skipBtn(1, '⏭', t('music.next')) : null;
+  const skipRow = prev && next ? h('div.sound-skip', prev, next) : null;
   const trackRow = o.track
     ? h(
         'div.sound-track',
         emojiImg('🎶', 18),
         h('div.sound-track-text', h('div.sound-track-label', t('music.nowPlaying')), trackEl),
-        prev && next ? h('div.sound-skip', prev, next) : null,
+        skipRow,
       )
     : null;
 
@@ -178,6 +181,7 @@ export function soundButton(audio: Chip, o: SoundPanelOptions = {}): SoundPanel 
     button.setAttribute('aria-label', button.title);
     music.show();
     sfx.show();
+    skipRow?.classList.toggle('hidden', !!o.canSkip && !o.canSkip());
     trackEl.textContent = trackName(audio.currentTrack);
     if (prev && next) prev.disabled = next.disabled = !audio.canSkip;
   }

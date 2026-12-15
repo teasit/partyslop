@@ -264,6 +264,19 @@ export function createRemote({
     );
   }
 
+  /** AI moderator (lobby owner only, server with an API key): its settings in a submenu */
+  function modBtn(): HTMLElement | null {
+    const mod = room()?.vip?.moderator;
+    if (!mod) return null;
+    return h(
+      `button.btn.small${mod.prefs.on ? '.cyan' : '.ghost'}.remote-mod`,
+      { onclick: openMod },
+      emojiImg('🎙️', 18),
+      ` ${t('moderator.title')}`,
+      mod.prefs.on ? ' ✓' : ' ✕',
+    );
+  }
+
   function render(): void {
     const r = room();
     if (!sheet || !r?.vip) return;
@@ -401,18 +414,22 @@ export function createRemote({
             );
       // append() skips the missing parts (the DOM's own append would print "null")
       append(body, [
-        // the code itself is in the invite above
-        h(
-          'div.remote-code',
+        // the lobby's options in one group at the top, all the same size (the code itself is in
+        // the invite above), the TV's sound right below
+        append(h('div.remote-switches'), [
           h(
             'button.btn.small.ghost',
             { onclick: () => vip({ t: 'newCode' }) },
             emojiImg('🔀', 18),
             t('lobby.newCode'),
           ),
-        ),
-        // the switches get their own (wrapping) row – on a phone they don't fit next to the code
-        append(h('div.remote-switches'), [discord, newProfiles, rating]),
+          discord,
+          newProfiles,
+          rating,
+          modBtn(),
+        ]),
+        h('h3', t('remote.sound')),
+        sound,
         players(r),
         h('h3', t('lobby.chooseGame')),
         games,
@@ -460,19 +477,13 @@ export function createRemote({
         h('button.btn.block.ghost', { onclick: () => vip({ t: 'lobby' }) }, t('statsScreen.lobby')),
       ]);
     }
-    // AI moderator (lobby owner only, server with an API key): its settings in a submenu
-    const mod = remote.moderator;
-    if (mod)
-      body.append(
-        h(
-          `button.btn.block${mod.prefs.on ? '.cyan' : '.ghost'}`,
-          { onclick: openMod },
-          emojiImg('🎙️', 20),
-          ` ${t('moderator.title')}`,
-          mod.prefs.on ? ' ✓' : ' ✕',
-        ),
-      );
-    body.append(h('h3', t('remote.sound')), sound);
+    // in a game and after it: the moderator and the sound below the game's buttons (in the lobby
+    // they are with the lobby's options at the top)
+    if (r.phase !== 'lobby') {
+      const mod = modBtn();
+      if (mod) body.append(mod);
+      body.append(h('h3', t('remote.sound')), sound);
+    }
     requestAnimationFrame(() => {
       body.scrollTop = keepScroll;
     });

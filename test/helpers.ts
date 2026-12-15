@@ -365,6 +365,19 @@ export async function setupTable(srv: TestServer, names: string[]) {
   return { host, phones, room, by: (pid: string) => phones.find((x) => x.pid === pid)! };
 }
 
+/**
+ * One more phone with a new profile in the lobby – after a game started it is the audience (the
+ * only way to watch: nobody chooses it).
+ */
+export async function joinPhone(srv: TestServer, code: string, name: string): Promise<Phone> {
+  const cookie = await newDevice(srv, code);
+  const prof = (await req('POST', `${srv.P}/api/profiles`, { cookie, body: { name } })).json
+    .profile;
+  const ws = new Client(`ws://127.0.0.1:${srv.PP}/ws?dev=phone`, cookie);
+  await ws.opened;
+  return { name, cookie, prof, ws, pid: prof.id };
+}
+
 /** Requests the settings schema of a game and returns it. */
 export async function schemaOf(host: Client, gameId: string): Promise<SchemaField[] & Msg> {
   host.send({ t: 'settings', gameId });

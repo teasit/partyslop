@@ -37,7 +37,7 @@ import { SFX_NAMES } from '/shared/protocol.js';
 import { wordmark } from '../common/brand.js';
 import type { Rect } from '/shared/emote-layout.js';
 import { emoteSpot } from './emote-space.js';
-import { publishTopbar } from './topbar.js';
+import { createTopbar, publishTopbar } from '../common/topbar.js';
 import { preloadGame } from '../common/assets.js';
 import { isPhone } from '../common/device.js';
 import { playAsVip } from '../common/hosting.js';
@@ -294,35 +294,38 @@ reportMusic();
 // except the speaker)
 if (!viewer || speaker)
   audio.relaySfx(SFX_NAMES, (name, args) => ws.send({ t: 'sfx', name: name as SfxName, args }));
-const skipBtn = h(
-  'button.btn.ghost.small',
-  { onclick: () => ws.send({ t: 'next' }) },
-  ...iconText(t('game.skip')),
-);
-const abortBtn = confirmBtn('btn.red.small', t('game.abort'), () => ws.send({ t: 'abort' }));
-// pause: the game's timers stand still, the phones wait (real-time games can't be paused)
-const pauseBtn = h('button.btn.ghost.small', {
-  onclick: () => ws.send({ t: state.room?.paused ? 'resume' : 'pause' }),
+const topbar = createTopbar({
+  send: (cmd) => ws.send({ t: cmd }),
+  sound: sound.el,
 });
-skipBtn.classList.add('hidden');
-abortBtn.classList.add('hidden');
-pauseBtn.classList.add('hidden');
-const topbar = viewer
-  ? h('div.topbar', h('span.chip.viewer-chip', emojiImg('📺', 18), t('viewer.badge')), sound.el)
-  : h('div.topbar', pauseBtn, skipBtn, abortBtn, playBtn(), sound.el);
-if (!embed) document.body.append(topbar);
-publishTopbar(topbar);
+// 🎮 play too: in front, where a PC that plays has its 📺 (only host again)
+if (!viewer) topbar.setLead([playBtn()]);
+// the read-only view: a 📺 badge instead of the game buttons (the player page that embeds it has
+// its own bar, see client/js/player/main.ts)
+if (viewer) topbar.setLead([h('span.chip.viewer-chip', emojiImg('📺', 18), t('viewer.badge'))]);
+if (!embed) {
+  document.body.append(topbar.el);
+  publishTopbar(topbar.el);
+} else {
+  // no bar of its own: nothing to keep clear of – unless the page around it says so (a PC's top
+  // bar hovering over the picture, tvview.ts)
+  document.documentElement.style.setProperty('--topbar-w', '0px');
+  document.documentElement.style.setProperty('--topbar-h', '0px');
+}
 
-/** 🎮 Mitspielen: this TV becomes the VIP's own lobby page (/<CODE>) – the lobby goes on there. */
+/**
+ * 🎮 Mitspielen: this screen plays too – the VIP's own lobby page (/<CODE>) in its PC layout, the
+ * host screen in it. Yellow and without text like its way back (📺 on the player page).
+ */
 function playBtn() {
   return h(
-    'button.btn.ghost.small.play-here',
+    'button.btn.yellow.icon.play-here',
     {
       onclick: () => state.code && void playAsVip(state.code),
       title: t('host.playHint'),
+      'aria-label': t('host.playHere'),
     },
-    emojiImg('🎮', 18),
-    ` ${t('host.playHere')}`,
+    emojiImg('🎮', 28),
   );
 }
 
@@ -353,14 +356,8 @@ async function render() {
   if (state.closed) return;
   const room = state.room;
   if (!room) return;
-  const inGame = room.phase === 'game';
-  const paused = inGame && room.paused;
-  skipBtn.classList.toggle('hidden', paused || !(inGame || room.phase === 'podium'));
-  abortBtn.classList.toggle('hidden', room.phase === 'lobby');
-  pauseBtn.classList.toggle('hidden', !(inGame && room.pausable));
-  clear(pauseBtn).append(...iconText(t(paused ? 'game.resume' : 'game.pause')));
-  pauseBtn.classList.toggle('yellow', paused);
-  pauseBtn.classList.toggle('ghost', !paused);
+  const paused = room.phase === 'game' && room.paused;
+  if (!viewer) topbar.update({ phase: room.phase, paused: room.paused, pausable: room.pausable });
 
   if (room.phase === 'lobby' || !state.view) {
     if (room.phase === 'lobby') {

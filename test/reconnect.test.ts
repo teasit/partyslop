@@ -163,19 +163,16 @@ test(
     assert.equal(playerIn(r3, jan.pid).playing, false, 'back too late: does not play');
     assert.equal(playerIn(r3, jan.pid).watching, true, 'back too late: watches');
 
-    // back in the lobby: Lou and Jan still watch – nothing switches it off for them
+    // back in the lobby nobody watches: watching is no choice – Lou and Jan play the next game
     host.send({ t: 'abort' });
     const lobby = await host.wait((m) => m.t === 'room' && m.phase === 'lobby', 3000, 'lobby');
-    assert.equal(playerIn(lobby, lou.id).watching, true);
-    assert.equal(playerIn(lobby, jan.pid).watching, true);
+    assert.equal(playerIn(lobby, lou.id).watching, false);
+    assert.equal(playerIn(lobby, jan.pid).watching, false);
     assert.equal(playerIn(lobby, ines.pid).watching, false);
-    // Lou switches it off: plays the next game, Jan still watches
-    louWs.send({ t: 'watch', on: false });
-    await host.wait((m) => m.t === 'room' && playerIn(m, lou.id)?.watching === false, 3000, 'lou');
     start();
     const next = await host.wait((m) => m.t === 'room' && m.phase === 'game', 3000, 'next game');
     assert.equal(playerIn(next, lou.id).playing, true);
-    assert.equal(playerIn(next, jan.pid).playing, false);
+    assert.equal(playerIn(next, jan.pid).playing, true);
 
     host.send({ t: 'abort' });
     for (const c of [louWs, ines2, jan2, phones[2].ws]) c.close();

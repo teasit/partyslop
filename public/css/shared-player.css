@@ -48,12 +48,15 @@
   flex-wrap: wrap;
 }
 .remote-switches {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
 }
+/* the lobby's options: one group of buttons, all the same size */
 .remote-switches .btn {
-  flex: 1 1 auto;
+  width: 100%;
+  margin: 0;
+  justify-content: center;
 }
 .remote-code b {
   font-family: var(--title);
@@ -63,8 +66,21 @@
 }
 .remote-games {
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  /* two columns – the names wrap instead of pushing the grid wider than the screen */
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 6px;
+}
+.remote-game > span {
+  min-width: 0;
+  /* long names break at a syllable ("Preis-fieber"), not after any letter */
+  hyphens: auto;
+  overflow-wrap: break-word;
+}
+/* a very narrow screen: one column */
+@media (max-width: 340px) {
+  .remote-games {
+    grid-template-columns: minmax(0, 1fr);
+  }
 }
 .remote-game {
   display: flex;
@@ -739,6 +755,12 @@
   align-items: center;
   gap: 10px;
 }
+/* a narrow phone: the sound buttons wrap their text instead of sticking out of the remote */
+.remote-sound .btn {
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+}
 .remote-music-row .music-slider {
   --px: 5px;
   height: 32px;
@@ -800,7 +822,8 @@
 /* ♥ favorite (top right of a remote game card) */
 .remote-game {
   position: relative;
-  padding-right: 26px;
+  padding-right: 18px;
+  gap: 6px;
 }
 .remote-game .fav-btn {
   position: absolute;
@@ -1144,4 +1167,16 @@ body.tv-split:has(.pad-desk) {
 }
 .pp-pad.pad-desk.pad-desk {
   --hud: 1;
+}
+
+/* the remote's game settings on a narrow phone: the head's buttons (Alle / Keine) wrap below the
+   label instead of sticking out */
+.remote .sets-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.remote .sets-head label {
+  flex: 1 1 8em;
 }

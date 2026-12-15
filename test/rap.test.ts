@@ -2,7 +2,7 @@
 // (with the mock voice, an audience and a battle of three).
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { startServer, setupTable, schemaOf, type Phone } from './helpers.ts';
+import { startServer, setupTable, joinPhone, schemaOf, type Phone } from './helpers.ts';
 import { rhymes, rhymeKey } from '../shared/rhyme.ts';
 import { BAR_MS, inflect, isGendered, splitArticle, guessGender } from '../shared/games/rap.ts';
 import {
@@ -282,16 +282,12 @@ test(
   'reimschlacht: words, bars, voice, reactions, votes, audience',
   { timeout: 120_000 },
   async () => {
-    const { host, phones, by } = await setupTable(srv, ['Ra', 'Rb', 'Rc', 'Rd', 'Au']);
+    const { host, phones, by, room } = await setupTable(srv, ['Ra', 'Rb', 'Rc', 'Rd']);
     const players = phones.slice(0, 4);
-    const aud = phones[4];
-    aud.ws.send({ t: 'watch', on: true });
-    await host.wait(
-      (m) => m.t === 'room' && m.players.find((p) => p.id === aud.pid)?.watching,
-      3000,
-      'watcher',
-    );
     const intro = await start(host, { voice: true, words: 'opponent' });
+    // Au comes in during the game: the audience (watching is no choice)
+    const aud = await joinPhone(srv, room.code, 'Au');
+    phones.push(aud);
     assert.equal(intro.voice, true);
     assert.equal(intro.words, 'opponent');
 
@@ -404,7 +400,6 @@ test(
     const pod = await host.view('podium', 8000);
     assert.equal(pod.view.ranking.length, 4);
     host.send({ t: 'lobby' });
-    aud.ws.send({ t: 'watch', on: false });
     for (const ph of phones) ph.ws.close();
     host.close();
   },

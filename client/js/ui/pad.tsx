@@ -27,6 +27,7 @@ import { landscapeOnly } from '../common/landscape.js';
 import { wheelScrollsX } from '../common/dom.js';
 import { Emoji, IconText, useMount } from './components.js';
 import { WIDE_QUERY } from './wide.js';
+import { isPhone } from '../common/device.js';
 import type { PlayerApi } from '../common/api.js';
 
 /**
@@ -90,7 +91,8 @@ function EmoteBtn({ cls, node, onClick }: { cls: string; node: HTMLElement; onCl
 /**
  * The server's emotes on a pad (shown over the player on the TV). After one, all wait out
  * `cooldown` – the game's emoteCooldown. `prefix`: the game's classes (bl → .bl-emotes,
- * .bl-emote-btn); `scroll`: the mouse wheel scrolls the strip sideways.
+ * .bl-emote-btn); `scroll`: the mouse wheel scrolls the strip sideways. A PC shows none: its
+ * emotes float above every screen (createEmoteFloat on the player page).
  */
 export function EmoteStrip({
   api,
@@ -105,7 +107,9 @@ export function EmoteStrip({
   cooldown: number;
   scroll?: boolean;
 }) {
-  const [list] = useState(() => api.emotes());
+  const [list] = useState(() =>
+    !isPhone() && matchMedia(`${WIDE_QUERY} and (pointer: fine)`).matches ? [] : api.emotes(),
+  );
   const strip = useRef<HTMLDivElement>(null);
   const until = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);

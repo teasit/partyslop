@@ -712,6 +712,8 @@ export interface HostRoomMsg {
   /** a read-only TV view whose device may now show the host screen (its VIP took the lobby over): reload */
   hostable?: boolean;
   joinUrl: string;
+  /** the VIP who opened the lobby (their row in the player list has no ✕) */
+  owner: string | null;
   /** project page (REPORT_URL): where to help, e.g. with translations */
   repoUrl: string;
   phase: Phase;
@@ -1026,7 +1028,6 @@ export type PlayerToServer =
   | TimeRequest
   | { t: 'emote'; id: string }
   | { t: 'team'; team: number }
-  | { t: 'watch'; on: boolean }
   /** the phone's sensors (sent after connecting and when they change) */
   | { t: 'caps'; motion: MotionState }
   /** the phone plays music or sound effects itself: send it the TV's (sent after connecting and on change) */

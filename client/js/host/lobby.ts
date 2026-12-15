@@ -22,7 +22,7 @@ import { wordmark } from '../common/brand.js';
  * Kick mode signs out single players (or all of them); profiles are managed on the admin page.
  */
 export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
-  const { t, audio, avatarEl, emojiImg, gameIcon } = api;
+  const { t, audio, faceEl, emojiImg, gameIcon } = api;
   el.classList.add('lobby');
 
   const values: Record<string, Settings> = {};
@@ -145,43 +145,30 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
     emojiImg('🤖', 18),
     '+',
   );
-  // kick mode: while it is on, a click on a player removes them (bots) or signs them out (people)
-  let kickMode = false;
-  const kickBtn = h(
-    'button.btn.ghost.small.kick-mode',
-    {
-      title: t('lobby.kickModeHint'),
-      'aria-label': t('lobby.kickModeHint'),
-      'aria-pressed': 'false',
-      onclick: () => {
-        audio.click();
-        setKickMode(!kickMode);
-      },
-    },
-    emojiImg('🦶', 18),
-  );
-  function setKickMode(on: boolean) {
-    kickMode = on;
-    kickBtn.classList.toggle('red', on);
-    kickBtn.classList.toggle('ghost', !on);
-    kickBtn.setAttribute('aria-pressed', String(on));
-    playersPanel.classList.toggle('kicking', on);
-    revokeBtn.classList.toggle('hidden', !on);
-  }
-  // (kick mode) signs out every phone of this lobby – profiles stay
-  const revokeBtn = confirmBtn('btn.red.small.revoke-all.hidden', t('lobby.revokeAll'), () => {
-    api.send({ t: 'revokeAll' });
-    setKickMode(false);
-  });
-  revokeBtn.title = t('lobby.revokeAllHint');
-  function kickPlayer(p: RoomPlayer) {
-    audio.click();
-    api.send(p.bot ? { t: 'removeBot', id: p.id } : { t: 'kick', id: p.id });
+  /** ✕ in a row: a bot goes at once, a person is signed out after a second click */
+  function kickBtn(p: RoomPlayer): HTMLElement {
+    const label = t('lobby.kickPlayer', { name: p.name });
+    if (p.bot)
+      return h(
+        'button.btn.ghost.small.kick',
+        {
+          title: label,
+          'aria-label': label,
+          onclick: () => {
+            audio.click();
+            api.send({ t: 'removeBot', id: p.id });
+          },
+        },
+        '✕',
+      );
+    const b = confirmBtn('btn.ghost.small.kick', '✕', () => api.send({ t: 'kick', id: p.id }));
+    b.title = label;
+    b.setAttribute('aria-label', label);
+    return b;
   }
   const playersPanel = h(
     'div.panel.players-panel',
-    h('h3', h('span', t('lobby.players')), h('span.row', playersCount, addBotBtn, kickBtn)),
-    revokeBtn,
+    h('h3', h('span', t('lobby.players')), h('span.row', playersCount, addBotBtn)),
     teamTools,
     playersGrid,
   );
@@ -234,43 +221,37 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
   }
 
   // ------------------------------------------------------------ render
-  function playerAvatar(p: RoomPlayer, scale: number) {
-    const a = avatarEl(p, {
-      pose: p.watching ? 'disappointed' : 'idle',
-      scale,
-      name: true,
-      cls: p.watching ? 'watching' : '',
-    });
-    if (!shownPlayers.has(p.id)) a.classList.add('pop-in');
-    a.querySelector<HTMLElement>('.avatar-body')!.style.animationDelay = `${-Math.random() * 1.4}s`;
-    if (p.vip) a.append(h('div.vip-badge', { title: t('lobby.vip') }, emojiImg('⭐', 18)));
-    if (p.watching)
-      a.append(h('div.watch-badge', { title: t('lobby.watching') }, emojiImg('👀', 20)));
+  /**
+   * A player's row: the face (with its cosmetics, acting out emotes), name and title, the badges
+   * and ✕ (not for the lobby's owner)
+   */
+  function playerRow(p: RoomPlayer): HTMLElement {
+    const badges: Child[] = [];
+    if (p.vip) badges.push(h('span.badge', { title: t('lobby.vip') }, emojiImg('⭐', 14)));
+    if (p.reconnecting)
+      badges.push(h('span.badge.blink', { title: t('lobby.reconnecting') }, emojiImg('📶', 14)));
     // the selected game needs motion sensors this phone doesn't have (or hasn't allowed yet)
     if (lacksMotion(p))
-      a.append(
+      badges.push(
         h(
-          'div.motion-badge',
+          'span.badge',
           { title: t('lobby.noMotion') },
-          emojiImg(p.motion === 'ask' ? '📱' : '📵', 20),
+          emojiImg(p.motion === 'ask' ? '📱' : '📵', 14),
         ),
       );
-    if (p.bot) a.classList.add('bot');
-    if (p.reconnecting) {
-      a.classList.add('offline');
-      a.append(h('div.reconnect-badge', { title: t('lobby.reconnecting') }, emojiImg('📶', 20)));
-    }
-    // kick mode: a click kicks (in capture, so it wins over the team click)
-    a.addEventListener(
-      'click',
-      (e) => {
-        if (!kickMode) return;
-        e.stopImmediatePropagation();
-        kickPlayer(p);
-      },
-      { capture: true },
+    const row = h(
+      `div.player-row${p.bot ? '.bot' : ''}${p.reconnecting ? '.offline' : ''}`,
+      { 'data-pid': p.id },
+      faceEl(p, 40),
+      h(
+        'div.player-row-text',
+        h('div.player-row-name', h('span', p.name), ...badges),
+        h('div.player-row-title', p.title?.text || ''),
+      ),
+      p.id === room?.owner ? null : kickBtn(p),
     );
-    return a;
+    if (!shownPlayers.has(p.id)) row.classList.add('pop-in');
+    return row;
   }
 
   function needsMotion(): boolean {
@@ -279,19 +260,14 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
   }
 
   function lacksMotion(p: RoomPlayer): boolean {
-    return needsMotion() && !p.watching && p.motion !== 'ok' && p.motion !== 'unknown';
+    return needsMotion() && p.motion !== 'ok' && p.motion !== 'unknown';
   }
 
   function renderPlayers() {
     if (!room) return;
     // players whose phone is reconnecting keep their place (greyed out)
     const list = room.players.filter((p) => p.online || p.reconnecting);
-    const playing = list.filter((p) => !p.watching);
-    clear(playersCount).append(
-      ...(playing.length === list.length
-        ? [String(list.length)]
-        : [`${playing.length} + ${list.length - playing.length} `, emojiImg('👀', 16, 'inline')]),
-    );
+    playersCount.textContent = String(list.length);
     addBotBtn.disabled = list.filter((p) => p.bot).length >= MAX_BOTS;
     clear(playersGrid);
     clear(teamTools);
@@ -299,7 +275,6 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
     if (!list.length) {
       playersGrid.append(h('div.empty.blink', t('lobby.noPlayers')));
     }
-    const n = list.length;
     const teams = room.teams;
     // games with optional teams: free-for-all or teams
     if (step === 'setup' && teams?.optional) {
@@ -365,12 +340,11 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
         h('div.team-col', { style: { '--team': tm.color } }, h('div.team-name', tm.name)),
       );
       const free = h('div.team-col.free', h('div.team-name', t('lobby.noTeam')));
-      const watchers = h('div.team-col.free', h('div.team-name', t('lobby.audience')));
-      const scale = 2;
       for (const p of list) {
-        const a = playerAvatar(p, scale);
+        const a = playerRow(p);
         // click moves a player to the next team
-        a.addEventListener('click', () => {
+        a.addEventListener('click', (e) => {
+          if ((e.target as HTMLElement).closest('.kick')) return;
           audio.click();
           api.send({
             t: 'setTeam',
@@ -378,17 +352,15 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
             team: p.team === null ? 0 : (p.team + 1) % teams.count,
           });
         });
-        const col = p.watching ? watchers : (p.team !== null && cols[p.team]) || free;
+        const col = (p.team !== null && cols[p.team]) || free;
         col.append(a);
       }
       playersGrid.append(...cols);
       // players without a team are balanced into the teams when the game starts
       if (free.childElementCount > 1) playersGrid.append(free);
-      if (watchers.childElementCount > 1) playersGrid.append(watchers);
     } else {
       playersGrid.classList.remove('teams');
-      const scale = n <= 4 ? 3 : 2;
-      for (const p of list) playersGrid.append(playerAvatar(p, scale));
+      for (const p of list) playersGrid.append(playerRow(p));
     }
     shownPlayers = new Set(list.map((p) => p.id));
   }
@@ -642,6 +614,9 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
   }
 
   return {
+    // emotes may land anywhere in the lobby, over the players and the game list too: it is the
+    // place to fool around in, nothing there has to be read in a hurry
+    emoteScenery: () => [el],
     update(r: HostRoomMsg) {
       const first = !room;
       const prevGame = room?.selectedGame;
