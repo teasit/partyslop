@@ -20,6 +20,8 @@ import {
 } from '/shared/games/schrabbeln.js';
 import { Board, ReviewWords, Tile, clock, langLabel, reviewGhosts, type Ghost } from './board.js';
 import { flagEmoji } from '/shared/ui-icons.js';
+import { WideFrame, WideTable, useWide } from '/js/ui/wide.js';
+import { useKeys } from '/js/ui/keys.js';
 import type { GamePart } from '/shared/protocol.js';
 import type { PlayerApi } from '/js/common/api.js';
 import type { SchrabbelnPlayerView, SchrabbelnTypes } from '/shared/games/schrabbeln.js';
@@ -242,6 +244,10 @@ function Play({ data: x, api }: Props<'play'>) {
     );
   }, [active, x.turnEndsAt, x.review?.stage, x.voted]);
 
+  const wide = useWide();
+  const used = new Set([...laid.values()].map((l) => l.id));
+  const rack = order.map((id) => rackById.get(id)).filter((r): r is RackTile => !!r);
+
   const onCell = (cell: number) => {
     if (!active || swapping) return;
     if (x.board[cell]) return;
@@ -269,7 +275,49 @@ function Play({ data: x, api }: Props<'play'>) {
     }
     vibrate(10);
     setLaid(new Map(laid).set(cell, { id: sel }));
+    // a PC goes on with the next letter of the rack (A/D or ←/→ pick another)
+    setSel(wide ? nextFree(sel, 1, new Set([...used, sel])) : null);
+  };
+
+  /** The next tile of the rack not on the board, from `id` in direction `d` (null: none). */
+  function nextFree(id: number | null, d: number, taken = used): number | null {
+    const free = rack.filter((r) => !taken.has(r.id)).map((r) => r.id);
+    if (!free.length) return null;
+    const all = rack.map((r) => r.id);
+    let i = id === null ? (d > 0 ? -1 : 0) : all.indexOf(id);
+    for (let k = 0; k < all.length; k++) {
+      i = (i + d + all.length) % all.length;
+      if (free.includes(all[i])) return all[i];
+    }
+    return null;
+  }
+
+  /** Right click / Backspace: the last laid tile goes back to the rack (and is picked). */
+  const takeBack = () => {
+    const cells = [...laid.keys()];
+    const cell = cells.at(-1);
+    if (cell === undefined) return;
+    const m = new Map(laid);
+    const back = m.get(cell)!;
+    m.delete(cell);
+    vibrate(6);
+    setLaid(m);
+    setSel(back.id);
+  };
+
+  /** A rack tile dragged onto a free square (a laid tile there goes back). */
+  const dropOn = (id: number, cell: number) => {
+    const tile = rackById.get(id);
+    if (!tile || x.board[cell]) return;
+    const m = new Map([...laid].filter(([c, l]) => c !== cell && l.id !== id));
     setSel(null);
+    if (!tile.l) {
+      setLaid(m);
+      setBlankAt({ id, cell });
+      return;
+    }
+    vibrate(10);
+    setLaid(m.set(cell, { id }));
   };
 
   const pickBlank = (l: string) => {
@@ -319,8 +367,6 @@ function Play({ data: x, api }: Props<'play'>) {
           { l: p.l, v: p.v, b: p.b, cls: preview && !preview.ok ? 'mine bad' : 'mine' },
         ]),
       );
-  const used = new Set([...laid.values()].map((l) => l.id));
-  const rack = order.map((id) => rackById.get(id)).filter((r): r is RackTile => !!r);
   const r = x.review;
   const voter = !!r && r.voters.includes(x.me) && (r.stage === 'doubt' || r.stage === 'vote');
 
@@ -362,114 +408,238 @@ function Play({ data: x, api }: Props<'play'>) {
     return <div class="sb-status mine">{t('schrabbeln.player.hint')}</div>;
   };
 
-  return (
-    <div class="g-col sbp">
-      <div class="sbp-top">
-        <span class={mine ? 'sbp-turn mine' : 'sbp-turn'}>
-          {mine ? t('schrabbeln.player.yourTurn') : api.player(x.turn).name}
-        </span>
-        <span class="sbp-clock">
-          {x.turnEndsAt ? null : !x.final ? `⏸ ${clock(x.turnLeft)}` : ''}
-        </span>
-        <span class="sbp-me">{t('schrabbeln.player.score', { n: x.scores[x.me] ?? 0 })}</span>
+  const keysOn = wide && active && !swapping && !blankAt;
+  // the PC keys: A/D or ←/→ pick a letter, Enter lays the word, Backspace takes the last one
+  // back, Esc lets go of the letter
+  useKeys(
+    {
+      move: (dx) => dx && setSel(nextFree(sel, dx)),
+      main: send,
+      back: () => setSel(null),
+      more: { backspace: takeBack },
+    },
+    keysOn,
+  );
+
+  // a PC: drag a rack tile onto the board (a click without moving picks it, as on the phone)
+  const [drag, setDrag] = useState<{ id: number; x: number; y: number; on: boolean } | null>(null);
+  const dragRef = useRef(drag);
+  dragRef.current = drag;
+  const dropRef = useRef(dropOn);
+  dropRef.current = dropOn;
+  useEffect(() => {
+    if (!drag) return;
+    const move = (e: PointerEvent) => {
+      const d = dragRef.current;
+      if (!d) return;
+      const on = d.on || Math.hypot(e.clientX - d.x, e.clientY - d.y) > 6;
+      setDrag({ ...d, x: on ? e.clientX : d.x, y: on ? e.clientY : d.y, on });
+    };
+    const up = (e: PointerEvent) => {
+      const d = dragRef.current;
+      setDrag(null);
+      if (!d?.on) return;
+      const sq = document
+        .elementFromPoint(e.clientX, e.clientY)
+        ?.closest<HTMLElement>('[data-cell]');
+      if (sq) dropRef.current(d.id, Number(sq.dataset.cell));
+      // the click that ends the drag picks nothing
+      window.addEventListener('click', (c) => c.stopPropagation(), { capture: true, once: true });
+    };
+    window.addEventListener('pointermove', move);
+    window.addEventListener('pointerup', up);
+    return () => {
+      window.removeEventListener('pointermove', move);
+      window.removeEventListener('pointerup', up);
+    };
+  }, [!!drag]);
+  const dragging = drag?.on ? rackById.get(drag.id) : null;
+
+  const boardBox = (
+    <div
+      class={`sbp-boardbox${zoom && !wide ? ' zoom' : ''}`}
+      ref={boxRef}
+      onContextMenu={
+        wide
+          ? (e) => {
+              e.preventDefault();
+              if (active && !swapping) takeBack();
+            }
+          : undefined
+      }
+    >
+      <Board
+        api={api}
+        board={x.board}
+        last={r ? [] : x.last}
+        ghosts={ghosts}
+        onCell={active ? onCell : undefined}
+      />
+    </div>
+  );
+  const rackEl = (
+    <div
+      class="sbp-rack"
+      onPointerDown={
+        wide && active && !swapping
+          ? (e) => {
+              if (e.button !== 0) return;
+              const el = (e.target as HTMLElement).closest<HTMLElement>('[data-id]');
+              if (el) setDrag({ id: Number(el.dataset.id), x: e.clientX, y: e.clientY, on: false });
+            }
+          : undefined
+      }
+    >
+      {rack.map((tile) =>
+        used.has(tile.id) ? (
+          <div class="sb-tile slot" key={tile.id} />
+        ) : (
+          <Tile
+            key={tile.id}
+            id={tile.id}
+            l={tile.l}
+            v={tile.v}
+            b={!tile.l}
+            cls={`${sel === tile.id ? 'sel' : ''}${swapping?.has(tile.id) ? ' swap' : ''}${drag?.on && drag.id === tile.id ? ' lifted' : ''}`}
+            onClick={() => tapRack(tile.id)}
+          />
+        ),
+      )}
+    </div>
+  );
+  const buttons =
+    active &&
+    (swapping ? (
+      <div class="sbp-btns">
+        <button class="btn small" onClick={() => setSwapping(null)}>
+          {t('schrabbeln.player.cancel')}
+        </button>
+        <button
+          class="btn small yellow"
+          disabled={!swapping.size}
+          onClick={() => api.send({ a: 'swap', ids: [...swapping] })}
+        >
+          {t('schrabbeln.player.swapGo', { n: swapping.size })}
+        </button>
+      </div>
+    ) : (
+      <div class="sbp-btns">
+        <button class="btn green sbp-play" disabled={!preview?.ok} onClick={send}>
+          {t('schrabbeln.player.play')}
+        </button>
+        {laid.size ? (
+          <button class="btn small" onClick={() => setLaid(new Map())}>
+            {t('schrabbeln.player.recall')}
+          </button>
+        ) : (
+          <button class="btn small" onClick={shuffle}>
+            {t('schrabbeln.player.shuffle')}
+          </button>
+        )}
+        {x.canSwap && (
+          <button
+            class="btn small"
+            onClick={() => {
+              setLaid(new Map());
+              setSel(null);
+              setSwapping(new Set());
+            }}
+          >
+            {t('schrabbeln.player.swap')}
+          </button>
+        )}
+        <ConfirmButton
+          cls="btn small red"
+          label={t('schrabbeln.player.pass')}
+          onConfirm={() => api.send({ a: 'pass' })}
+        />
+      </div>
+    ));
+  const verdict = voter && !x.voted;
+  const blankPicker = blankAt && (
+    <div class="sbp-blank" onClick={() => setBlankAt(null)}>
+      <div class="panel" onClick={(e) => e.stopPropagation()}>
+        <div>{t('schrabbeln.player.blank')}</div>
+        <div class="sbp-letters">
+          {letters(x.letters).map((l) => (
+            <button class="sb-tile blank" onClick={() => pickBlank(l)}>
+              <span class="sb-l">{l}</span>
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+  const turnLine = (
+    <div class="sbp-top">
+      <span class={mine ? 'sbp-turn mine' : 'sbp-turn'}>
+        {mine ? t('schrabbeln.player.yourTurn') : api.player(x.turn).name}
+      </span>
+      <span class="sbp-clock">
+        {x.turnEndsAt ? null : !x.final ? `⏸ ${clock(x.turnLeft)}` : ''}
+      </span>
+      <span class="sbp-me">{t('schrabbeln.player.score', { n: x.scores[x.me] ?? 0 })}</span>
+      {!wide && (
         <button class={`btn small sbp-zoom${zoom ? ' on' : ''}`} onClick={() => setZoom(!zoom)}>
           🔍
         </button>
-      </div>
-      {x.turnEndsAt && !x.final ? <TimerBar endsAt={x.turnEndsAt} /> : null}
-      <div class={`sbp-boardbox${zoom ? ' zoom' : ''}`} ref={boxRef}>
-        <Board
-          api={api}
-          board={x.board}
-          last={r ? [] : x.last}
-          ghosts={ghosts}
-          onCell={active ? onCell : undefined}
-        />
-      </div>
-      {voter && !x.voted ? (
+      )}
+    </div>
+  );
+  const timer = x.turnEndsAt && !x.final ? <TimerBar endsAt={x.turnEndsAt} /> : null;
+
+  // a PC: the board big with my rack along its bottom; my turn, the word and the buttons right
+  if (wide)
+    return (
+      <WideFrame
+        cls="sbp"
+        fill
+        stage={
+          <div class="sbp-stage">
+            {boardBox}
+            {!verdict && rackEl}
+            {dragging && (
+              <div class="sbp-drag" style={{ left: `${drag!.x}px`, top: `${drag!.y}px` }}>
+                <Tile l={dragging.l} v={dragging.v} b={!dragging.l} />
+              </div>
+            )}
+            {blankPicker}
+          </div>
+        }
+        mine={
+          <>
+            {turnLine}
+            {timer}
+            {verdict ? <Verdict key={`${r!.stage}:${r!.endsAt}`} x={x} api={api} /> : status()}
+            {!verdict && buttons}
+            {active && <div class="muted sbp-keys">{t('schrabbeln.player.keys')}</div>}
+          </>
+        }
+        table={
+          <WideTable
+            api={api}
+            rows={Object.entries(x.scores)
+              .sort((p, q) => q[1] - p[1])
+              .map(([pid, n]) => ({ pid, score: n, active: pid === x.turn }))}
+          />
+        }
+      />
+    );
+  return (
+    <div class="g-col sbp">
+      {turnLine}
+      {timer}
+      {boardBox}
+      {verdict ? (
         <Verdict key={`${r!.stage}:${r!.endsAt}`} x={x} api={api} />
       ) : (
         <>
-          <div class="sbp-rack">
-            {rack.map((tile) =>
-              used.has(tile.id) ? (
-                <div class="sb-tile slot" key={tile.id} />
-              ) : (
-                <Tile
-                  key={tile.id}
-                  l={tile.l}
-                  v={tile.v}
-                  b={!tile.l}
-                  cls={`${sel === tile.id ? 'sel' : ''}${swapping?.has(tile.id) ? ' swap' : ''}`}
-                  onClick={() => tapRack(tile.id)}
-                />
-              ),
-            )}
-          </div>
+          {rackEl}
           {status()}
-          {active &&
-            (swapping ? (
-              <div class="sbp-btns">
-                <button class="btn small" onClick={() => setSwapping(null)}>
-                  {t('schrabbeln.player.cancel')}
-                </button>
-                <button
-                  class="btn small yellow"
-                  disabled={!swapping.size}
-                  onClick={() => api.send({ a: 'swap', ids: [...swapping] })}
-                >
-                  {t('schrabbeln.player.swapGo', { n: swapping.size })}
-                </button>
-              </div>
-            ) : (
-              <div class="sbp-btns">
-                <button class="btn green sbp-play" disabled={!preview?.ok} onClick={send}>
-                  {t('schrabbeln.player.play')}
-                </button>
-                {laid.size ? (
-                  <button class="btn small" onClick={() => setLaid(new Map())}>
-                    {t('schrabbeln.player.recall')}
-                  </button>
-                ) : (
-                  <button class="btn small" onClick={shuffle}>
-                    {t('schrabbeln.player.shuffle')}
-                  </button>
-                )}
-                {x.canSwap && (
-                  <button
-                    class="btn small"
-                    onClick={() => {
-                      setLaid(new Map());
-                      setSel(null);
-                      setSwapping(new Set());
-                    }}
-                  >
-                    {t('schrabbeln.player.swap')}
-                  </button>
-                )}
-                <ConfirmButton
-                  cls="btn small red"
-                  label={t('schrabbeln.player.pass')}
-                  onConfirm={() => api.send({ a: 'pass' })}
-                />
-              </div>
-            ))}
+          {buttons}
         </>
       )}
-      {blankAt && (
-        <div class="sbp-blank" onClick={() => setBlankAt(null)}>
-          <div class="panel" onClick={(e) => e.stopPropagation()}>
-            <div>{t('schrabbeln.player.blank')}</div>
-            <div class="sbp-letters">
-              {letters(x.letters).map((l) => (
-                <button class="sb-tile blank" onClick={() => pickBlank(l)}>
-                  <span class="sb-l">{l}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-      )}
+      {blankPicker}
     </div>
   );
 }

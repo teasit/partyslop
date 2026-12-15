@@ -412,3 +412,32 @@
   padding: 3px;
   box-shadow: 0 0 0 2px var(--line);
 }
+
+/* the PC layout: the table fills the stage, my hand along its bottom */
+.dkp.wf .dkp-stage {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.dkp.wf .dkp-table {
+  flex: 1;
+  min-height: 0;
+}
+.dkp.wf .dkp-hand {
+  flex: none;
+}
+.dkp.wf .wf-mine {
+  align-items: stretch;
+}
+.dkp.wf .dkp-btns {
+  flex-direction: column;
+}
+.dkp-keys {
+  font-size: 0.75rem;
+  text-align: center;
+}
+.dkp.wf .dkp-table {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}

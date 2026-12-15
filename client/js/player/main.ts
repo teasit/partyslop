@@ -160,6 +160,12 @@ const emoteBar = h(
 // PCs: the mouse wheel turns the pages of the emote bar
 wheelScrollsX(emoteRow, { page: true });
 app.append(header, main, emoteBar);
+// a screen in its PC layout (WideFrame) is the whole game: no TV picture next to it – intros,
+// standings or a bench without one show the TV picture as before
+new MutationObserver(() => tvView.setNative(!!main.querySelector('.wf'))).observe(main, {
+  childList: true,
+  subtree: true,
+});
 
 // 🕹️ minigames for waiting times
 const arcade = createArcade({
@@ -1492,9 +1498,8 @@ function onMessage(m: ServerToPlayer) {
       state.room = m;
       tvView.setWanted(m.selectedScreen === 'shared');
       setSpeaker(!!m.vip?.speaker, !!m.tv);
-      // the owner's picture is the TV lobby with its buttons; a game with a PC layout needs none
+      // the owner's picture is the TV lobby with its buttons
       tvView.setControl(!!m.vip && !isPhone());
-      tvView.setNative(!!m.wideGame);
       tvView.setFill(m.phase === 'lobby');
       if (pauseChanged) renderView();
       updateGameBar();

@@ -4,6 +4,8 @@ import { screen, useGameEvent, useScreenRoot, type ScreenProps } from '/js/ui/sc
 import { Emoji, Face, IconText, PlayerIntro, PlayerMessage, TimerBar } from '/js/ui/components.js';
 import { Hand, PlayingCard, Suit } from '/js/ui/cards.js';
 import { rankOf, cardDrag, type CardDrag, type DropVerdict } from '/js/common/cards.js';
+import { WideFrame, WideTable, useWide } from '/js/ui/wide.js';
+import { useKeys } from '/js/ui/keys.js';
 import { Table } from './table.js';
 import type { GamePart } from '/shared/protocol.js';
 import type { PlayerApi } from '/js/common/api.js';
@@ -200,6 +202,129 @@ function TableScreen({ data: x, api }: Props<'table'>) {
   const open = openPairs(x);
   const defendOk = isDef && sel.length > 0 && !x.taking && open.length === 1;
   const beatsIt = defendOk ? beats(x.table[open[0]].a, sel[0], x.trump) : false;
+  const wide = useWide();
+  const attack = () => {
+    send({ a: 'attack', cards: sel });
+    setPicked(new Set());
+  };
+  const canAttackNow = x.canAttack && !isDef && sel.length > 0 && (!illegal || x.cheating);
+  // the PC keys: 1–9 pick a card, Enter plays (attack or defend), Esc lets go
+  useKeys(
+    {
+      choice: (i) => playable && x.hand[i] && tapCard(x.hand[i]),
+      main: () => {
+        if (canAttackNow) attack();
+        else if (defendOk && (beatsIt || x.cheating)) defendAt(open[0]);
+      },
+      back: clearPicks,
+    },
+    wide,
+  );
+  const trump = (
+    <div class="dkp-trump">
+      <Suit suit={x.trump} size={18} />
+      <span>{String(x.deck)}</span>
+    </div>
+  );
+  // the whole table – down to the hand – takes attacks; the open attack cards in it (pair:<i>)
+  // take defenses. The note sits at its bottom: the zone stays as big, nothing jumps
+  const table = (cw: string) => (
+    <div class="dkp-table" data-drop="table">
+      <Table d={x} onTarget={isDef && !x.taking ? defendAt : null} cw={cw} />
+      {status && <div class={status.cls}>{status.text}</div>}
+    </div>
+  );
+  const handEl = (w: string) => (
+    <div class="dkp-hand">
+      <Hand cards={x.hand} selected={selected} dim={dim} onTap={playable ? tapCard : null} w={w} />
+    </div>
+  );
+  const buttons = (
+    <div class="dkp-btns">
+      {x.canAttack && !isDef && (
+        <button
+          class={illegal ? 'btn red' : 'btn yellow'}
+          disabled={!sel.length || (illegal && !x.cheating)}
+          onClick={attack}
+        >
+          <IconText
+            text={illegal && x.cheating ? t('durak.player.cheatPlay') : t('durak.player.play')}
+          />
+        </button>
+      )}
+      {defendOk && (beatsIt || x.cheating) && (
+        <button class={beatsIt ? 'btn yellow' : 'btn red'} onClick={() => defendAt(open[0])}>
+          <Emoji e={beatsIt ? '🛡️' : '🤫'} size={16} cls="inline" />{' '}
+          <PlayingCard card={sel[0]} w="22px" />
+        </button>
+      )}
+      {isDef && sel.length > 0 && !x.taking && canPush(x, sel[0]) && (
+        <button
+          class="btn"
+          onClick={() => {
+            send({ a: 'transfer', card: sel[0] });
+            setPicked(new Set());
+          }}
+        >
+          <Emoji e="➡️" size={16} cls="inline" /> {t('durak.player.transfer')}{' '}
+          <PlayingCard card={sel[0]} w="22px" />
+        </button>
+      )}
+      {x.canTake && (
+        <button class="btn cyan" onClick={() => send({ a: 'take' })}>
+          {t('durak.player.take')}
+        </button>
+      )}
+      {x.canPass && (
+        <button class="btn green" onClick={() => send({ a: 'pass' })}>
+          {t('durak.player.pass')}
+        </button>
+      )}
+      {x.canAccuse && (
+        <button class="btn red dkp-accuse" onClick={() => send({ a: 'accuse' })}>
+          <Emoji e="🚨" size={16} cls="inline" /> {t('durak.player.accuse')}
+        </button>
+      )}
+    </div>
+  );
+  // a PC: the table big with my hand along its bottom (the same cards as on the TV), my moves and
+  // everybody's seat on the right
+  if (wide)
+    return (
+      <WideFrame
+        cls="dkp"
+        fill
+        stage={
+          <div class="dkp-stage">
+            {table('72px')}
+            {handEl('76px')}
+          </div>
+        }
+        mine={
+          <>
+            <TimerBar endsAt={x.closing ? null : x.endsAt} />
+            {trump}
+            {buttons}
+            <div class="muted dkp-keys">{t('durak.player.keys')}</div>
+          </>
+        }
+        table={
+          <WideTable
+            api={api}
+            rows={x.seats.map((s) => ({
+              pid: s.pid,
+              score: String(s.n),
+              active: !!s.role,
+              note: s.out
+                ? t('durak.player.out', { n: s.out })
+                : s.role
+                  ? t(`durak.role.${s.role}`)
+                  : undefined,
+            }))}
+          />
+        }
+      />
+    );
   return (
     <div class="g-col dkp">
       <div class="dkp-seats">
@@ -211,76 +336,12 @@ function TableScreen({ data: x, api }: Props<'table'>) {
               <span>{String(s.n)}</span>
             </div>
           ))}
-        <div class="dkp-trump">
-          <Suit suit={x.trump} size={18} />
-          <span>{String(x.deck)}</span>
-        </div>
+        {trump}
       </div>
       <TimerBar endsAt={x.closing ? null : x.endsAt} />
-      {/* the whole table – down to the hand – takes attacks; the open attack cards in it (pair:<i>)
-          take defenses. The note sits at its bottom: the zone stays as big, nothing jumps */}
-      <div class="dkp-table" data-drop="table">
-        <Table d={x} onTarget={isDef && !x.taking ? defendAt : null} cw="44px" />
-        {status && <div class={status.cls}>{status.text}</div>}
-      </div>
-      <div class="dkp-hand">
-        <Hand
-          cards={x.hand}
-          selected={selected}
-          dim={dim}
-          onTap={playable ? tapCard : null}
-          w="50px"
-        />
-      </div>
-      <div class="dkp-btns">
-        {x.canAttack && !isDef && (
-          <button
-            class={illegal ? 'btn red' : 'btn yellow'}
-            disabled={!sel.length || (illegal && !x.cheating)}
-            onClick={() => {
-              send({ a: 'attack', cards: sel });
-              setPicked(new Set());
-            }}
-          >
-            <IconText
-              text={illegal && x.cheating ? t('durak.player.cheatPlay') : t('durak.player.play')}
-            />
-          </button>
-        )}
-        {defendOk && (beatsIt || x.cheating) && (
-          <button class={beatsIt ? 'btn yellow' : 'btn red'} onClick={() => defendAt(open[0])}>
-            <Emoji e={beatsIt ? '🛡️' : '🤫'} size={16} cls="inline" />{' '}
-            <PlayingCard card={sel[0]} w="22px" />
-          </button>
-        )}
-        {isDef && sel.length > 0 && !x.taking && canPush(x, sel[0]) && (
-          <button
-            class="btn"
-            onClick={() => {
-              send({ a: 'transfer', card: sel[0] });
-              setPicked(new Set());
-            }}
-          >
-            <Emoji e="➡️" size={16} cls="inline" /> {t('durak.player.transfer')}{' '}
-            <PlayingCard card={sel[0]} w="22px" />
-          </button>
-        )}
-        {x.canTake && (
-          <button class="btn cyan" onClick={() => send({ a: 'take' })}>
-            {t('durak.player.take')}
-          </button>
-        )}
-        {x.canPass && (
-          <button class="btn green" onClick={() => send({ a: 'pass' })}>
-            {t('durak.player.pass')}
-          </button>
-        )}
-        {x.canAccuse && (
-          <button class="btn red dkp-accuse" onClick={() => send({ a: 'accuse' })}>
-            <Emoji e="🚨" size={16} cls="inline" /> {t('durak.player.accuse')}
-          </button>
-        )}
-      </div>
+      {table('44px')}
+      {handEl('50px')}
+      {buttons}
     </div>
   );
 }

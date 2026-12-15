@@ -796,8 +796,6 @@ export interface PlayerRoomMsg {
   paused: boolean;
   /** a TV is connected: it plays the game's sound (a PC's sound is off by default then) */
   tv?: true;
-  /** the running game has a PC layout: on a big screen it needs no TV picture next to it */
-  wideGame?: true;
   /** VIP phones: what the TV lobby shows (remote control) */
   vip?: {
     code: string;

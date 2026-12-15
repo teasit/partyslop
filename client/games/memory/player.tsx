@@ -3,6 +3,7 @@ import { useCss, screenRouter } from '/js/common/ui.js';
 import { landscapeOnly } from '/js/common/landscape.js';
 import { screen, useGameEvent, useScreenRoot, type ScreenProps } from '/js/ui/screen.js';
 import { PlayerIntro, PlayerMessage } from '/js/ui/components.js';
+import { WideFrame, WideTable, useWide } from '/js/ui/wide.js';
 import { Board } from './board.js';
 import type { GamePart } from '/shared/protocol.js';
 import type { PlayerApi } from '/js/common/api.js';
@@ -59,6 +60,7 @@ function BoardScreen({ data: x, api }: Props<'board'>) {
   const { t, vibrate } = api;
   // the same grid as on the TV – played sideways, there is no portrait layout
   const root = useScreenRoot();
+  const wide = useWide();
   useEffect(() => landscapeOnly(root), [root]);
   useGameEvent<Ev>((e) => {
     if (e.e === 'yourTurn') vibrate([60, 40, 60]);
@@ -83,6 +85,55 @@ function BoardScreen({ data: x, api }: Props<'board'>) {
         : x.turnPid
           ? t('memory.player.wait', { name: api.player(x.turnPid).name })
           : '';
+  const board = (
+    <div class="mm-board-wrap">
+      <Board
+        api={api}
+        cards={x.cards}
+        teams={x.teams}
+        size={wide ? 48 : 32}
+        active={x.myTurn}
+        onFlip={(i) => {
+          vibrate(15);
+          api.send({ a: 'flip', i });
+        }}
+      />
+    </div>
+  );
+  // a PC: the board big (clicked right there), my turn and the table next to it
+  if (wide)
+    return (
+      <WideFrame
+        cls="mmp"
+        fill
+        stage={board}
+        mine={
+          <>
+            <div class={x.myTurn ? 'mmp-status on' : 'mmp-status'}>{status}</div>
+            <div class="mmp-pairs">{t('memory.player.pairs', { n: mine })}</div>
+          </>
+        }
+        table={
+          <WideTable
+            api={api}
+            rows={
+              x.mode === 'teams'
+                ? x.teams.map((tm) => ({
+                    name: tm.name,
+                    color: tm.color,
+                    score: tm.score,
+                    active: tm.id === x.turnTeam,
+                  }))
+                : x.players.map((p) => ({
+                    pid: p.pid,
+                    score: p.score,
+                    active: p.pid === x.turnPid,
+                  }))
+            }
+          />
+        }
+      />
+    );
   return (
     <div class="g-col mmp">
       <div class="g-top mmp-top">
@@ -101,19 +152,7 @@ function BoardScreen({ data: x, api }: Props<'board'>) {
         </div>
         <span class="mmp-pairs">{t('memory.player.pairs', { n: mine })}</span>
       </div>
-      <div class="mm-board-wrap">
-        <Board
-          api={api}
-          cards={x.cards}
-          teams={x.teams}
-          size={32}
-          active={x.myTurn}
-          onFlip={(i) => {
-            vibrate(15);
-            api.send({ a: 'flip', i });
-          }}
-        />
-      </div>
+      {board}
     </div>
   );
 }

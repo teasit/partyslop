@@ -156,6 +156,82 @@ test(
   },
 );
 
+test(
+  'browser: Schrabbeln on a PC – keys, clicks, right click and drag lay the word',
+  { skip },
+  async () => {
+    const { page, errors, close } = await open('/preview.html?game=schrabbeln&phone=turn&nosettle');
+    try {
+      await page.waitForSelector('html[data-preview="ready"]', { timeout: 30_000 });
+      await page.waitForSelector('.wf.sbp .wf-stage .sbp-rack .sb-tile', { timeout: 10_000 });
+      const laid = () => page.locator('.sbp-rack .sb-tile.slot').count();
+      // a free square left of a tile on the board: laying there makes a word
+      const free = await page.evaluate<number>(`(() => {
+      const sq = [...document.querySelectorAll('.sbp-boardbox [data-cell]')];
+      const taken = (i) => !!sq[i]?.querySelector('.sb-tile');
+      for (let c = 1; c < sq.length; c++) if (taken(c) && c % 15 && !taken(c - 1)) return c - 1;
+      return -1;
+    })()`);
+      assert.ok(free >= 0);
+      const cell = (i: number) => page.locator(`.sbp-boardbox [data-cell="${i}"]`);
+      // D picks a letter, a click lays it – and the next one is picked
+      await page.keyboard.press('d');
+      assert.equal(await page.locator('.sbp-rack .sb-tile.sel').count(), 1);
+      await cell(free).click();
+      assert.equal(await laid(), 1);
+      assert.equal(await page.locator('.sbp-rack .sb-tile.sel').count(), 1, 'the next letter');
+      // a right click on the board takes it back
+      await page.locator('.sbp-boardbox').click({ button: 'right' });
+      assert.equal(await laid(), 0);
+      // dragged from the rack onto the square
+      const tile = page.locator('.sbp-rack .sb-tile:not(.blank)').first();
+      const a = (await tile.boundingBox())!;
+      const b = (await cell(free).boundingBox())!;
+      await page.mouse.move(a.x + a.width / 2, a.y + a.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2, { steps: 8 });
+      await page.mouse.up();
+      assert.equal(await laid(), 1, 'dragged onto the board');
+      // Enter lays the word
+      await page.keyboard.press('Enter');
+      const sent = await page.evaluate<{ a: string }[]>(
+        `window.__previewSent.filter((m) => m.a === 'play')`,
+      );
+      assert.equal(sent.length, 1, 'Enter sends the word');
+      assert.deepEqual(errors, []);
+    } finally {
+      await close();
+    }
+  },
+);
+
+test(
+  'browser: Dummkopf on a PC – one table, the hand at its bottom, 1–9 pick cards',
+  { skip },
+  async () => {
+    const { page, errors, close } = await open('/preview.html?game=durak&phone=attack&nosettle');
+    try {
+      await page.waitForSelector('html[data-preview="ready"]', { timeout: 30_000 });
+      await page.waitForSelector('.wf.dkp .wf-stage .dkp-table', { timeout: 10_000 });
+      // the hand is on the stage, under the table – no second table on the right
+      assert.equal(
+        (await page
+          .locator('.wf-stage .dkp-hand .card, .wf-stage .dkp-hand [class*="card"]')
+          .count()) > 0,
+        true,
+      );
+      assert.equal(await page.locator('.wf-side .dkp-table').count(), 0);
+      await page.keyboard.press('1');
+      assert.equal(await page.locator('.wf-stage .dkp-hand .selected').count(), 1);
+      await page.keyboard.press('Escape');
+      assert.equal(await page.locator('.wf-stage .dkp-hand .selected').count(), 0);
+      assert.deepEqual(errors, []);
+    } finally {
+      await close();
+    }
+  },
+);
+
 test('browser: Besiedeln – three taps on the kraken slay it', { skip }, async () => {
   // (1280×720: the big-screen layout of the phone page)
   const { page, errors, close } = await open('/preview.html?game=besiedeln&phone=kraken&nosettle');
@@ -625,6 +701,49 @@ test(
       assert.equal(await page.evaluate(`document.body.classList.contains('tv-split')`), false);
       await page.click('.tv-btn');
       await page.waitForFunction(`document.body.classList.contains('tv-split')`);
+      assert.deepEqual(errors, []);
+    } finally {
+      await close();
+      host.close();
+    }
+  },
+);
+
+test(
+  'browser: a screen in the PC layout hides the TV picture, an intro shows it',
+  { skip },
+  async () => {
+    const { host, code, cookie } = await lobbyWithPlayer('WideMemory');
+    const { page, errors, close } = await open(`/${code}`, cookie);
+    const split = () => page.evaluate<boolean>(`document.body.classList.contains('tv-split')`);
+    try {
+      await page.waitForFunction(`document.body.classList.contains('tv-split')`, null, {
+        timeout: 10_000,
+      });
+      host.send({ t: 'select', gameId: 'memory' });
+      await host.wait(
+        (m) => m.t === 'room' && m.selectedGame === 'memory' && m.players?.length >= 1,
+        5_000,
+        'memory selected with the player',
+      );
+      host.send({ t: 'start', gameId: 'memory', settings: { pairs: 4, turnTime: 30 } });
+      // the intro has no PC layout: the TV picture stays next to it
+      await host.game('intro');
+      assert.equal(await page.locator('.wf').count(), 0);
+      assert.equal(await split(), true, 'intro: TV picture');
+      // the board in its PC layout is the whole game: no TV picture
+      host.send({ t: 'next' });
+      await page.waitForSelector('.wf.mmp .wf-stage .mm-board', { timeout: 10_000 });
+      await page.waitForFunction(`!document.body.classList.contains('tv-split')`, null, {
+        timeout: 5_000,
+      });
+      // a click on the big board flips a card (it's my turn – I'm the only player)
+      await page.click('.wf-stage .mm-card.down');
+      await host.wait(
+        (m) => m.t === 'view' && m.view?.data?.cards?.some((c: Msg) => c.state === 'up'),
+        5_000,
+        'flipped',
+      );
       assert.deepEqual(errors, []);
     } finally {
       await close();

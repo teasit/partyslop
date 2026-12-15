@@ -18,17 +18,21 @@ export function Tile({
   b,
   cls = '',
   onClick,
+  id,
 }: {
   l: string;
   v?: number;
   b?: boolean;
   cls?: string;
   onClick?: () => void;
+  /** a rack tile's id (dragged onto the board on a PC) */
+  id?: number;
 }) {
   return (
     <div
       class={`sb-tile ${b ? 'blank ' : ''}${l.length > 1 ? 'wide ' : ''}${cls}`}
       onClick={onClick}
+      data-id={id}
     >
       <span class="sb-l">{l || ''}</span>
       {!b && v ? <span class="sb-v">{v}</span> : null}
@@ -65,6 +69,7 @@ export function Board({
           <div
             key={i}
             class={`sb-sq ${PCLS[pr]}${onCell ? ' tap' : ''}`}
+            data-cell={i}
             onClick={onCell ? () => onCell(i) : undefined}
           >
             {c ? (

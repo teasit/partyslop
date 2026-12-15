@@ -405,11 +405,6 @@ export interface GameDef<S = any, G = any> {
    * the TV picture button highlighted for `shared` games; the remote marks them with 📺.
    */
   screen: GameScreen;
-  /**
-   * The phone page has a PC layout (`WideFrame`, /js/ui/wide.js): on a big screen the game is
-   * played without the TV picture next to it.
-   */
-  wide?: boolean;
   /** false: the host can't pause it (real-time games: music, physics, live movement) */
   pausable?: boolean;
   /** ms between two emotes of a player while this game runs (e.g. emotes shown over the players' heads) */
