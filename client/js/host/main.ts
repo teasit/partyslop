@@ -40,6 +40,7 @@ import type { Rect } from '/shared/emote-layout.js';
 import { emoteSpot } from './emote-space.js';
 import { publishTopbar } from './topbar.js';
 import { preloadGame } from '../common/assets.js';
+import { isPhone } from '../common/device.js';
 
 /** A mounted TV screen: the lobby, a game, the podium … (every hook is optional). */
 export interface HostScreen {
@@ -83,7 +84,8 @@ const tvRole = state.code
       .then((r) => r.json())
       .catch(() => null)) as { host?: boolean } | null)
   : null;
-const viewer = !tvRole?.host;
+// a phone shows the read-only picture even for the lobby's VIP: its remote is the lobby page (/<CODE>)
+const viewer = !tvRole?.host || isPhone();
 if (viewer) document.body.classList.add('viewer');
 
 // the TV view needs the lobby code entered on this device (like a phone, without a profile)
@@ -482,7 +484,7 @@ function onMessage(m: ServerToHost) {
         history.replaceState(null, '', `/tv/${m.code}`);
       }
       // the VIP of this device took the lobby over: this screen becomes the host screen
-      if (viewer && m.hostable) return location.reload();
+      if (viewer && m.hostable && !isPhone()) return location.reload();
       state.room = m;
       // the selected game loads while the lobby fills up
       if (m.phase === 'lobby' && m.selectedGame)

@@ -316,6 +316,13 @@ async function playerApi(
     const body = await readJson(req);
     const target = store.profile(String(body.id || ''));
     if (!target?.vip) return sendJson(res, 404, { error: 'not_found' });
+    // no PIN needed when this device has the VIP's host login: a phone that just opened a lobby
+    // (HOST) plays in it with the same VIP profile
+    if (body.pin === undefined && auth.hostSession(req)?.rec.profileId === target.id) {
+      if (room.isOnline(target.id)) room.disconnectProfile(target.id, 4001, 'vip_login');
+      store.bindDevice(dev.hash, target.id);
+      return sendJson(res, 200, { profile: room.publicProfile(target, !!lobby?.sfw) });
+    }
     // locked: too many wrong PINs for this profile (from anywhere) or from this IP
     const wait = Math.max(auth.lockedFor(`pin:${target.id}`), auth.lockedFor(`pin-ip:${ip}`));
     if (wait) return sendJson(res, 429, { error: 'locked', retry: Math.ceil(wait / 1000) });

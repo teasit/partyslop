@@ -159,6 +159,12 @@ VIP profiles (made on the admin page, protected by a PIN stored as a salted scry
 only ones that can open a lobby (**HOSTEN** on the start page). VIP profiles show up in the profile
 picker with a ⭐ but can only be taken with their PIN.
 
+**Where HOSTEN leads:** on a TV, laptop or tablet (from iPad mini size) to the host screen
+`/tv/<code>`. On a phone the lobby opens without a TV: the phone joins it with the VIP profile
+(no second PIN – the host login is the proof) and is the remote at `/<code>`; everybody else joins
+with the code. A TV can come later (`/tv/<code>` with the VIP's login). `?tv` in the address forces
+the big-screen behaviour on a phone. Games that need the big screen are up to the players.
+
 1. Admin page (`:8081`) → enter a 4–8 digit PIN next to a profile → **VIP** (or create a new VIP
    with name + PIN).
 2. In the lobby that VIP opened, their phone has a 🎮 button: game selection, settings, start,

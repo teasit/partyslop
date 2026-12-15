@@ -5,7 +5,16 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Page } from 'playwright-core';
-import { hostCookie, openHost, newDevice, req, schemaOf, sleep, type Msg } from './helpers.ts';
+import {
+  hostCookie,
+  newHost,
+  openHost,
+  newDevice,
+  req,
+  schemaOf,
+  sleep,
+  type Msg,
+} from './helpers.ts';
 import { skip, useBrowser } from './browser-kit.ts';
 
 const b = useBrowser();
@@ -369,3 +378,47 @@ test(
     await phone.close();
   },
 );
+
+test(
+  'browser: HOST on a phone opens the lobby and plays in it with the remote',
+  { skip },
+  async () => {
+    // a VIP whose host login is still valid (no PIN screen)
+    const { cookie } = await newHost(b.srv, 'PocketHost');
+    const ctx = await b.browser.newContext({
+      viewport: { width: 390, height: 844 },
+      hasTouch: true,
+      isMobile: true,
+    });
+    const [name, value] = cookie.split('=');
+    await ctx.addCookies([{ name, value, url: b.srv.P }]);
+    try {
+      const { page, errors } = await b.openIn(ctx, '/?host');
+      await page.locator('.profile-item', { hasText: 'PocketHost' }).click();
+      // not the widescreen host screen: the lobby page with the VIP remote (🎮)
+      await page.waitForURL(/\/[A-Z]{5}$/, { timeout: 10_000 });
+      const code = new URL(page.url()).pathname.slice(1);
+      await page.waitForSelector('.nav-btn.yellow', { timeout: 10_000 });
+      // the phone's /tv/ is the read-only picture – its remote is the lobby page
+      const tv = await b.openIn(ctx, `/tv/${code}`);
+      await tv.page.waitForFunction(`document.body.classList.contains('viewer')`, null, {
+        timeout: 10_000,
+      });
+      assert.deepEqual(errors, []);
+      assert.deepEqual(tv.errors, []);
+    } finally {
+      await ctx.close();
+    }
+  },
+);
+
+test('browser: HOST on a big screen opens the host screen /tv/<CODE>', { skip }, async () => {
+  const { cookie } = await newHost(b.srv, 'BigScreenHost');
+  const { page, errors, close } = await open('/?host', cookie);
+  await page.locator('.profile-item', { hasText: 'BigScreenHost' }).click();
+  await page.waitForURL(/\/tv\/[A-Z]{5}$/, { timeout: 10_000 });
+  await page.waitForFunction(APP_READY, null, { timeout: 10_000 });
+  assert.equal(await page.evaluate(`document.body.classList.contains('viewer')`), false);
+  assert.deepEqual(errors, []);
+  await close();
+});
