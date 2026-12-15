@@ -8,6 +8,14 @@
     "wiki": {
       "title": "Wikipedia: „Eight Sleep“ (Version vom 11. Dezember 2026)",
       "url": "https://en.wikipedia.org/w/index.php?title=Eight_Sleep&oldid=1390956666"
+    },
+    "tc21": {
+      "title": "TechCrunch: „Eight Sleep raises $86M as its smart mattress and 'sleep fitness' technology approaches $500M valuation“ (30. August 2021)",
+      "url": "https://techcrunch.com/2021/08/30/eight-sleep-raises-86m-as-its-smart-mattress-and-sleep-fitness-technology-approach-500m-valuation/"
+    },
+    "tc26": {
+      "title": "TechCrunch: „Eight Sleep raises $50M at $1.5B valuation“ (4. März 2026)",
+      "url": "https://techcrunch.com/2026/03/04/eight-sleep-raises-50m-at-1-5b-valuation/"
     }
   },
   "facts": [
@@ -51,8 +59,8 @@
     {
       "value": "$86 Mio. / fast $500 Mio.",
       "claim": "Finanzierungsrunde 2021 / Bewertung",
-      "source": "wiki",
-      "via": "TechCrunch, 30.08.2021"
+      "source": "tc21",
+      "via": "Artikeltext"
     },
     {
       "value": "$180–288",
@@ -69,8 +77,14 @@
     {
       "value": "$50 Mio. / $1,5 Mrd.",
       "claim": "Finanzierungsrunde März 2026 / Bewertung",
-      "source": "wiki",
-      "via": "TechCrunch, 04.03.2026"
+      "source": "tc26",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "über $310 Mio.",
+      "claim": "Insgesamt eingesammeltes Kapital bis März 2026",
+      "source": "tc26",
+      "via": "Crunchbase"
     }
   ],
   "slides": [

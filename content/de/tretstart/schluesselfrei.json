@@ -20,6 +20,14 @@
     "pr25": {
       "title": "Nuki (Pressemitteilung): „Design That Opens Doors“ (12. Mai 2025)",
       "url": "https://nuki.io/en/company/press-releases/10-years-nuki"
+    },
+    "tt21": {
+      "title": "Trending Topics: „Nuki: Grazer Smart-Home-Spezialist holt weitere 20 Mio. Euro“ (6. August 2021)",
+      "url": "https://www.trendingtopics.eu/nuki-grazer-smart-home-spezialist-holt-weitere-20-mio-euro/"
+    },
+    "tt23": {
+      "title": "Trending Topics: „60 Prozent mehr Umsatz: Smartlock-Hersteller Nuki mit Rekordjahr“ (22. Februar 2023)",
+      "url": "https://www.trendingtopics.eu/60-prozent-mehr-umsatz-smartlock-hersteller-nuki-mit-rekordjahr/"
     }
   },
   "facts": [
@@ -47,12 +55,7 @@
       "source": "sc",
       "via": "Artikeltext"
     },
-    {
-      "value": "5",
-      "claim": "Gründungsteam: fünf Leute",
-      "source": "im",
-      "via": "Artikeltext"
-    },
+    { "value": "5", "claim": "Gründungsteam: fünf Leute", "source": "im", "via": "Artikeltext" },
     {
       "value": "ca. €385.000 / 45 Tage",
       "claim": "Ergebnis der Kampagne",
@@ -72,6 +75,24 @@
       "via": "Artikeltext"
     },
     {
+      "value": "€20 Mio. / 10,8 %",
+      "claim": "Finanzierungsrunde im August 2021 und Anteil des neuen Investors",
+      "source": "tt21",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "über +60 %",
+      "claim": "Umsatzwachstum 2022 gegenüber dem Vorjahr",
+      "source": "tt23",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "über 133.000 / über 400.000 / 120",
+      "claim": "2022 verkaufte Schlösser, aktive Nutzer und Mitarbeitende in Graz (Februar 2023)",
+      "source": "tt23",
+      "via": "Artikeltext"
+    },
+    {
       "value": "+53 %",
       "claim": "Umsatzwachstum 2023, ähnlich stark wie 2022",
       "source": "im",
@@ -87,7 +108,7 @@
       "value": "über 800.000 / 130",
       "claim": "Menschen, die das Schloss zu Hause nutzen, und Mitarbeitende in Graz (Mai 2025)",
       "source": "pr25",
-      "via": "Artikeltext"
+      "via": "Artikeltext (Angabe der Firma)"
     }
   ],
   "slides": [
@@ -177,13 +198,16 @@
       { "date": "2015", "text": "Die Kampagne bringt rund €385.000 in 45 Tagen." },
       { "date": "2016", "text": "€2 Mio. Startkapital, Auslieferung nach Verzögerungen." },
       { "date": "2021", "text": "€20 Mio. aus einer neuen Runde, über 150.000 Lösungen verkauft." },
-      { "date": "2023", "text": "Umsatz wächst um 53 %, über 300.000 Schlösser sind im Einsatz." },
+      {
+        "date": "2022–2023",
+        "text": "Der Umsatz wächst um über 60 % und dann um 53 %; 2022 werden über 133.000 Schlösser verkauft."
+      },
       {
         "date": "Mai 2025",
-        "text": "Über 800.000 Menschen nutzen das Schloss, 130 Leute arbeiten in Graz."
+        "text": "Laut Firma nutzen über 800.000 Menschen das Schloss, 130 Leute arbeiten in Graz."
       }
     ],
-    "summary": "Bis heute nicht verkauft, aber kräftig gewachsen – ein solides Geschäft, aber noch kein großer Verkauf.",
+    "summary": "Bis heute nicht verkauft, aber kräftig gewachsen. Absolute Umsatzzahlen hat die Firma nicht veröffentlicht.",
     "art": "doors"
   }
 }

@@ -3,7 +3,7 @@
   "tagline": "Eine Spielkonsole so groß wie eine Kreditkarte.",
   "pitchDate": "2015-05",
   "origin": "crowd",
-  "tier": { "multiplier": 2, "label": "Verdoppelt" },
+  "tier": { "multiplier": 1, "label": "Plus minus null" },
   "sources": {
     "wiki": {
       "title": "Wikipedia: „Arduboy“ (Version vom 9. Oktober 2026)",
@@ -190,7 +190,7 @@
         "text": "Dritte Version für $79: über 100 Spiele mehr, USB-C, Mehrspieler per Kabel."
       }
     ],
-    "summary": "Ein kleines, beständiges Geschäft: Die Konsole wird bis heute weiterentwickelt und teurer verkauft.",
+    "summary": "Die Konsole wird bis heute weiterentwickelt; Verkaufs- oder Umsatzzahlen der Firma sind nicht belegt.",
     "art": "trio"
   }
 }
