@@ -34,4 +34,9 @@ The numbers come from headless AI-against-AI runs of `World` (2 v 2 and 4 v 4, s
 - Regular troops do half damage to bases (`siege 0.5`), specials three times – bases (3000 + 1000
   per age) fall to pushes with specials, not to a trickle.
 - Ranged troops don't block their own melee and specials, which step past them to the front.
+- Ranged troops **stack**: one behind a ranged troop walks onto its spot (never past it), so a pile
+  shoots at once. With a queue, two ranged lines facing each other at their range had only their
+  front troop in range – the lines stood still, and a troop walking in met the whole queue at
+  once. 2 v 2 AI battles used to run into the end of the clock; with stacking a base falls after
+  12–14 minutes. The TV fans a pile out a little (3 px back per troop, rows of four).
 - Turrets do 30/42/58 damage per shot (× 1.6 per age), less against later ages (−40 % per age).

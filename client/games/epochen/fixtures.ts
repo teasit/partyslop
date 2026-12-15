@@ -72,8 +72,10 @@ function tick(ages: [number, number]): EpochenHostEvent[] {
   let id = 1;
   const meet = 350;
   const kinds = [2, 0, 0, 1, 1, 0, 1];
+  // the archers stack on one spot (where the first of them stands)
+  const pile = meet - 10 - kinds.indexOf(1) * 18;
   kinds.forEach((k, i) => {
-    const x = meet - 10 - i * 18 - (k === 2 ? 10 : 0);
+    const x = k === 1 ? pile : meet - 10 - i * 18 - (k === 2 ? 10 : 0);
     u.push([
       id++,
       0,

@@ -138,6 +138,43 @@ describe('epochen: the battle', () => {
     assert.ok(kills.length >= 1, 'something fell');
   });
 
+  test('ranged troops stack on one spot and shoot together; melee keeps its spacing', () => {
+    const w = world([1, 1]);
+    const [a, b] = [w.byId.get('h00')!, w.byId.get('h10')!];
+    // only the troops of this test on the lane (no auto-send)
+    const tick = () => {
+      a.stacks = b.stacks = 0;
+      w.step(DT, (w.now += TICK_MS));
+    };
+    // archers against archers: the front ones stop at their range, the rest walk onto their spot
+    for (let i = 0; i < 4; i++) {
+      w.spawn(a, 'ranged');
+      w.spawn(b, 'ranged');
+      for (let t = 0; t < 300; t += TICK_MS) tick();
+    }
+    const most = [0, 0];
+    for (let t = 0; t < 20_000; t += TICK_MS) {
+      tick();
+      for (const team of [0, 1])
+        most[team] = Math.max(
+          most[team],
+          w.units.filter((u) => u.team === team && u.fighting).length,
+        );
+    }
+    assert.ok(most[0] >= 3 && most[1] >= 3, `piles shoot together, not one by one: ${most}`);
+    // melee troops still queue one behind the other
+    const w2 = world([1, 1]);
+    const a2 = w2.byId.get('h00')!;
+    w2.spawn(a2, 'melee');
+    w2.spawn(a2, 'melee');
+    for (let t = 0; t < 3000; t += TICK_MS) {
+      a2.stacks = w2.byId.get('h10')!.stacks = 0;
+      w2.step(DT, (w2.now += TICK_MS));
+    }
+    const [m1, m2] = w2.units;
+    assert.ok(Math.abs(m1.x - m2.x) >= 14, 'melee troops keep their spacing');
+  });
+
   test('the age-up: a majority vote, silence and AIs count as yes, a tie is a no', () => {
     // two humans, two AIs: one human says no – 3 : 1, the age comes
     let w = world([2, 2], [2, 2]);

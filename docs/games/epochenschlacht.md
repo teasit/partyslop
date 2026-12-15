@@ -15,6 +15,8 @@ turret.
 - **Melee and ranged troops are free.** They share your **stacks** (3 at the start), which refill
   every 4 seconds. When your stacks are full, the last kind you sent **marches out on its own** –
   sitting still never pays.
+- **Ranged troops stack** on one spot behind the front one, and the whole pile shoots at once – a
+  wave of archers sent together hits hard.
 - **The special troop** of your age (mammoth, knight, cannon, tank, mech) costs gold and has a
   30-second cooldown. It hits bases and turrets three times as hard, but is weak against troops.
 - **Gold** comes over time, from every enemy your troops or turret beat, and **faster when your
