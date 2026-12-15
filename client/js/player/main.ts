@@ -160,7 +160,7 @@ const sound = soundButton(audio, {
   onChange: () => syncSound(),
 });
 const remote = createRemote({ send: (m) => state.ws?.send(m), room: () => state.room });
-// 🚩 for VIPs: problem reports as prefilled GitHub issues (the screen goes into the report)
+// 🚩 for the lobby's VIP: problem reports as prefilled GitHub issues (the screen goes into the report)
 const reporter = createReporter({
   send: (m) => state.ws?.send({ t: 'vip', cmd: m }),
   screen: () => {
@@ -180,10 +180,12 @@ function setHeader(withProfile: boolean) {
   // signed out, other profile, idle …: the arcade closes with the profile
   if (!withProfile) arcade.close();
   if (withProfile && state.me) {
+    // 🚩 and the remote: only on the phone of the VIP who opened the lobby (the server sends it the remote data)
+    const hosting = !!state.room?.vip;
     header.append(
       h(
         'div.row',
-        state.me.vip
+        hosting
           ? h(
               'button.btn.ghost.nav-btn',
               {
@@ -194,7 +196,7 @@ function setHeader(withProfile: boolean) {
               emojiImg('🚩', 28),
             )
           : null,
-        state.me.vip
+        hosting
           ? h(
               'button.btn.yellow.nav-btn',
               { onclick: () => remote.open(), 'aria-label': t('remote.title') },
@@ -1398,6 +1400,7 @@ function onMessage(m: ServerToPlayer) {
       if (m.phase === 'lobby' && m.selectedGame)
         preloadGame(m.selectedGame, gameModules, (id) => import(`/games/${id}/player.js`));
       const pauseChanged = isPaused() !== (m.phase === 'game' && m.paused);
+      const hostingChanged = !!state.room?.vip !== !!m.vip;
       state.room = m;
       if (pauseChanged) renderView();
       updateGameBar();
@@ -1406,7 +1409,7 @@ function onMessage(m: ServerToPlayer) {
       if (me && looks(me) !== looks(state.me)) {
         state.me = me;
         setHeader(true);
-      }
+      } else if (hostingChanged && state.me) setHeader(true);
       if (state.view?.screen === 'lobby') renderView();
       remote.onRoom();
       break;
