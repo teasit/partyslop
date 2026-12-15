@@ -87,8 +87,8 @@
     "needPlayers": "Mindestens {n} Spieler nötig",
     "noMotion": "Kein Bewegungssensor",
     "noMotionHint": "{names}: Handy ohne Bewegungssensoren – spielt im Wisch-Modus",
-    "newCode": "Neuer Code",
-    "copyLink": "Beitritts-Link kopieren",
+    "newCode": "Neuer Lobby-Code",
+    "copyLink": "Einladung kopieren",
     "copied": "Link kopiert",
     "copyFailed": "Kopieren nicht möglich",
     "localhostWarn": "Achtung: Die Join-Adresse zeigt auf localhost. Öffne den Host über die LAN-IP oder setze PUBLIC_URL.",
@@ -117,10 +117,16 @@
     "notYours": "Diese Lobby gehört einem anderen VIP.",
     "discordOn": "Lobby wird auf Discord gezeigt – antippen zum Verstecken",
     "discordOff": "Lobby ist nicht auf Discord – antippen zum Zeigen",
-    "discordShow": "Auf Discord zeigen",
+    "discordShow": "Discord-Posting",
     "newProfiles": "Neue Profile",
     "newProfilesOn": "Handys dürfen neue Profile anlegen.",
     "newProfilesOff": "Neue Profile gesperrt: nur vorhandene Profile und Gäste.",
+    "moderator": "KI-Moderator",
+    "ratingMode": {
+      "adult": "18+-Modus",
+      "sfw": "SFW-Modus",
+      "kids": "Kinder-Modus"
+    },
     "guest": "Gast",
     "rating": {
       "adult": "Ab 18: alle Inhalte, Outfits und Wörter erlaubt",

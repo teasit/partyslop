@@ -38,6 +38,10 @@ export const UI_ICONS = {
   // kids lobbies (the third state of the 🔞 / 🧸 switch) and VIPs the admin marked as a kid
   child: ['🧒'],
   clipboard: ['📋'],
+  // the VIP remote's invite button (an upright envelope, not the slanted 📨)
+  mail: ['✉', '📨'],
+  // the VIP remote's QR-code button: three finder squares and a corner of modules
+  qr: ['🔳'],
   megaphone: ['📣'],
   robot: ['🤖'],
   kick: ['🦶'],

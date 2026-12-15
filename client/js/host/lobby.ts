@@ -40,24 +40,24 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
   const urlEl = h('div.url');
   const codeEl = h('div.code');
   const warnEl = h('div.warn.hidden', t('lobby.localhostWarn'));
+  // the lobby's switches: icon + label, two per row (the label says what the button is, its title
+  // the current state)
+  const label = (text: string) => h('span.lobby-action-label', text);
   const newCodeBtn = h(
-    'button.btn.ghost.small.icon',
+    'button.btn.ghost.small',
     {
-      title: t('lobby.newCode'),
-      'aria-label': t('lobby.newCode'),
       onclick: () => {
         audio.click();
         api.send({ t: 'newCode' });
       },
     },
     emojiImg('🔀', 20),
+    label(t('lobby.newCode')),
   );
   // copies the join link incl. the lobby code (clipboard API needs HTTPS, which the deployment has)
   const copyBtn = h(
-    'button.btn.ghost.small.icon',
+    'button.btn.ghost.small',
     {
-      title: t('lobby.copyLink'),
-      'aria-label': t('lobby.copyLink'),
       onclick: async () => {
         if (!room) return;
         audio.click();
@@ -65,10 +65,11 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
       },
     },
     emojiImg('📋', 20),
+    label(t('lobby.copyLink')),
   );
   // Discord bot online: show/hide this lobby in the Discord channels (server/discord/)
   const discordBtn = h(
-    'button.btn.small.icon.hidden',
+    'button.btn.small.hidden',
     {
       onclick: () => {
         audio.click();
@@ -76,17 +77,19 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
       },
     },
     emojiImg('📣', 20),
+    label(t('lobby.discordShow')),
   );
   // AI moderator (only when the server has an API key): its settings
   const modBtn = h(
-    'button.btn.small.icon.hidden',
-    { title: t('moderator.title'), 'aria-label': t('moderator.title'), onclick: () => openMod() },
+    'button.btn.small.hidden',
+    { title: t('moderator.title'), onclick: () => openMod() },
     emojiImg('🎙️', 20),
+    label(t('lobby.moderator')),
   );
   // three states, tap for the next: 🔞 18+ (cyan, the default) → 🧸 SFW (ghost) → 🧒 kids
   // (yellow). A VIP the admin limited to SFW only switches between 🧸 and 🧒; for a VIP marked as
   // a kid it is hidden (always kids).
-  const ratingBtn = h('button.btn.small.icon.hidden', {
+  const ratingBtn = h('button.btn.small.hidden', {
     onclick: () => {
       audio.click();
       if (room && room.ratingFloor !== 'kids')
@@ -95,7 +98,7 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
   });
   // 🆕 on (cyan): phones may create new profiles – off (ghost, default): existing profiles and guests only
   const newProfilesBtn = h(
-    'button.btn.small.icon',
+    'button.btn.small',
     {
       onclick: () => {
         audio.click();
@@ -103,11 +106,12 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
       },
     },
     emojiImg('🆕', 20),
+    label(t('lobby.newProfiles')),
   );
   // closes this lobby: all phones are sent back to the code entry
-  const closeBtn = confirmBtn('btn.red.small.icon', '✕', () => api.send({ t: 'closeLobby' }));
-  closeBtn.title = t('lobby.close');
-  closeBtn.setAttribute('aria-label', t('lobby.close'));
+  const closeBtn = confirmBtn('btn.red.small.lobby-close', t('lobby.close'), () =>
+    api.send({ t: 'closeLobby' }),
+  );
 
   const head = h('div.lobby-head', wordmark('logo'), h('div.tagline', t('app.tagline')));
   const left = h(
@@ -120,16 +124,8 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
       h('div.code-label', t('lobby.code')),
       codeEl,
       warnEl,
-      h(
-        'div.row.wrap',
-        newCodeBtn,
-        copyBtn,
-        discordBtn,
-        modBtn,
-        ratingBtn,
-        newProfilesBtn,
-        closeBtn,
-      ),
+      h('div.lobby-actions', newCodeBtn, copyBtn, discordBtn, modBtn, ratingBtn, newProfilesBtn),
+      closeBtn,
     ),
   );
 
@@ -676,19 +672,20 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
       discordBtn.classList.toggle('ghost', !!r.discord?.hidden);
       discordBtn.classList.toggle('cyan', !!r.discord && !r.discord.hidden);
       discordBtn.title = t(r.discord?.hidden ? 'lobby.discordOff' : 'lobby.discordOn');
-      discordBtn.setAttribute('aria-label', discordBtn.title);
       ratingBtn.classList.toggle('hidden', r.ratingFloor === 'kids');
       ratingBtn.classList.toggle('cyan', r.rating === 'adult');
       ratingBtn.classList.toggle('ghost', r.rating === 'sfw');
       ratingBtn.classList.toggle('yellow', r.rating === 'kids');
       if (ratingBtn.dataset.rating !== r.rating) {
         ratingBtn.dataset.rating = r.rating;
-        clear(ratingBtn).append(emojiImg(RATING_EMOJI[r.rating], 20));
+        clear(ratingBtn).append(
+          emojiImg(RATING_EMOJI[r.rating], 20),
+          label(t(`lobby.ratingMode.${r.rating}`)),
+        );
       }
       ratingBtn.title = `${t(`lobby.rating.${r.rating}`)} – ${t('lobby.rating.tapFor', {
         name: t(`lobby.ratingName.${nextRating(r.rating, r.ratingFloor)}`),
       })}`;
-      ratingBtn.setAttribute('aria-label', ratingBtn.title);
       modBtn.classList.toggle('hidden', !r.moderator);
       modBtn.classList.toggle('cyan', !!r.moderator?.prefs.on);
       modBtn.classList.toggle('ghost', !r.moderator?.prefs.on);
@@ -698,7 +695,6 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
       newProfilesBtn.classList.toggle('cyan', r.newProfiles);
       newProfilesBtn.classList.toggle('ghost', !r.newProfiles);
       newProfilesBtn.title = t(r.newProfiles ? 'lobby.newProfilesOn' : 'lobby.newProfilesOff');
-      newProfilesBtn.setAttribute('aria-label', newProfilesBtn.title);
       newProfilesBtn.setAttribute('aria-pressed', String(r.newProfiles));
       if (first || prevGame !== r.selectedGame) {
         const sel = r.games.find((g) => g.id === r.selectedGame);

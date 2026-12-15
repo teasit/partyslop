@@ -25,8 +25,8 @@ come and go or a game starts, and is deleted when the lobby closes.
 ## Usage
 
 - The admin page lists the channels (✕ removes one).
-- The VIP can hide a lobby from Discord with the 📣 button next to the lobby code on the TV (or
-  _Auf Discord zeigen_ on the VIP remote).
+- The VIP can hide a lobby from Discord with the 📣 _Discord Posting_ button below the lobby code
+  on the TV (or the same button on the VIP remote).
 - Channels and cards are stored in `db.json`; after a restart the cards of lobbies the TV reopens
   are kept, the others are removed after two minutes.
 - Without `DISCORD=1` discord.js isn't even loaded.

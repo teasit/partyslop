@@ -204,7 +204,7 @@ export function createRemote({
         h(
           'button.btn.small.cyan',
           { onclick: () => shareLink(link, t('remote.shareText', { code })) },
-          emojiImg('📨', 18),
+          emojiImg('✉️', 18),
           t('remote.share'),
         ),
         h(
@@ -397,14 +397,19 @@ export function createRemote({
                 onclick: () => vip({ t: 'rating', rating: next }),
               },
               emojiImg(RATING_EMOJI[remote.rating], 18),
-              t(`lobby.ratingName.${remote.rating}`),
+              t(`lobby.ratingMode.${remote.rating}`),
             );
       // append() skips the missing parts (the DOM's own append would print "null")
       append(body, [
         // the code itself is in the invite above
         h(
           'div.remote-code',
-          h('button.btn.small.ghost', { onclick: () => vip({ t: 'newCode' }) }, t('lobby.newCode')),
+          h(
+            'button.btn.small.ghost',
+            { onclick: () => vip({ t: 'newCode' }) },
+            emojiImg('🔀', 18),
+            t('lobby.newCode'),
+          ),
         ),
         // the switches get their own (wrapping) row – on a phone they don't fit next to the code
         append(h('div.remote-switches'), [discord, newProfiles, rating]),
