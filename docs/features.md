@@ -192,7 +192,9 @@ profile switch. Only a logged-out device picks a VIP and enters the PIN.
 `/tv/<code>` – this screen is the TV. **🎮 Mitspielen** in its top bar joins the lobby on this
 screen with the VIP profile (no second PIN): the lobby page `/<code>` in its PC layout, where the
 host screen stays with all its buttons. **📺** in the top bar (lit while playing, _Nur hosten_)
-goes back to only hosting (the profile leaves the players).
+goes back to only hosting (the profile leaves the players). The slim **›** tab in front of the
+top bar folds it into the corner when its buttons cover the game – only **‹** stays, and a click
+unfolds it again; the screen remembers it.
 
 **A PC plays:** no phone UI on a PC (a big screen with a mouse). The lobby page `/<code>` shows
 the host screen, and the host screen's own **top bar** hovers in the top right corner – with the

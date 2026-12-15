@@ -406,6 +406,8 @@
     "resume": "▶ Resume",
     "paused": "Paused",
     "pausedHint": "The game continues as soon as the host resumes.",
+    "barFold": "Hide buttons",
+    "barUnfold": "Show buttons",
     "menu": "Menu"
   },
   "podium": {

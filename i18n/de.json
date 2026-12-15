@@ -406,6 +406,8 @@
     "resume": "▶ Weiterspielen",
     "paused": "Pause",
     "pausedHint": "Das Spiel geht weiter, sobald der Gastgeber fortsetzt.",
+    "barFold": "Knöpfe einklappen",
+    "barUnfold": "Knöpfe ausklappen",
     "menu": "Menü"
   },
   "podium": {

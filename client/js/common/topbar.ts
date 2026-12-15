@@ -9,9 +9,29 @@ import { confirmBtn } from './ui.js';
  * 📱 📺 🕹️ 🚩 profile – or the read-only view's 📺 badge), the host's game buttons (Pause, Weiter,
  * Beenden – only for who hosts), `sound` (🔊, the only volume button). The host screen's lead is
  * 🎮 (play too), a PC's 📺 (only host again) – the same yellow icon in the same place.
+ *
+ * In front of them all a slim › tab: folds the bar away into the corner, so that it doesn't cover
+ * the game – only ‹ stays to unfold it. Remembered on this device (localStorage).
  */
 /** a label without its arrow or pause sign ("⏸ Pause" → "Pause"): the icon shows it */
 const plain = (s: string) => s.replace(/[⏸▶◀]\uFE0F?/gu, '').trim();
+
+/** where a folded bar is remembered (one setting for the host screen and a PC that plays) */
+const FOLD_KEY = 'partyslop.topbarFolded';
+const loadFolded = () => {
+  try {
+    return localStorage.getItem(FOLD_KEY) === '1';
+  } catch {
+    return false;
+  }
+};
+const saveFolded = (on: boolean) => {
+  try {
+    localStorage.setItem(FOLD_KEY, on ? '1' : '0');
+  } catch {
+    /* private mode: folded until the page reloads */
+  }
+};
 
 export type TopbarCmd = 'next' | 'abort' | 'pause' | 'resume';
 /** what the game buttons show; null: none (a lobby, or this is no host) */
@@ -59,7 +79,21 @@ export function createTopbar({
   const pauseBtn = h('button.btn.ghost.icon.topbar-pause.hidden', {
     onclick: () => send(paused ? 'resume' : 'pause'),
   });
-  const el = h('div.topbar', lead, pauseBtn, skipBtn, abortBtn, sound);
+  // › folds the bar into the corner, ‹ (the same chevron, mirrored) unfolds it again – a slim
+  // tab drawn in CSS, so that it isn't mistaken for ▶ Weiterspielen
+  const foldBtn = h(
+    'button.btn.ghost.icon.topbar-fold',
+    { onclick: () => setFolded(!el.classList.contains('folded')) },
+    h('span.topbar-chev'),
+  );
+  const el = h('div.topbar', foldBtn, lead, pauseBtn, skipBtn, abortBtn, sound);
+  const setFolded = (on: boolean) => {
+    el.classList.toggle('folded', on);
+    titled(foldBtn, t(on ? 'game.barUnfold' : 'game.barFold'));
+    foldBtn.setAttribute('aria-expanded', String(!on));
+    saveFolded(on);
+  };
+  setFolded(loadFolded());
   return {
     el,
     setLead(nodes) {
