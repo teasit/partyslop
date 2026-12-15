@@ -3,6 +3,7 @@ import type { ComponentChildren } from 'preact';
 import { useCss, screenRouter } from '/js/common/ui.js';
 import { screen, useGameEvent, type ScreenProps } from '/js/ui/screen.js';
 import { Emoji, Face, PlayerIntro, PlayerMessage, TimerBar } from '/js/ui/components.js';
+import { WideFrame, useWide } from '/js/ui/wide.js';
 import {
   Bank,
   Cost,
@@ -76,19 +77,6 @@ function Intro({ data: d, api: base }: Props<'intro'>) {
 
 /** what the player is placing on the island (main phase) */
 type Mode = Piece | null;
-
-/** a big screen (a PC, a tablet): the island big on the left, the rest on the right like the TV */
-const WIDE = '(min-width: 900px) and (min-height: 600px)';
-function useWide() {
-  const [wide, setWide] = useState(() => matchMedia(WIDE).matches);
-  useEffect(() => {
-    const m = matchMedia(WIDE);
-    const on = () => setWide(m.matches);
-    m.addEventListener('change', on);
-    return () => m.removeEventListener('change', on);
-  }, []);
-  return wide;
-}
 
 /** A build button: the piece as on the island, how many are left; on a big screen its cost too. */
 function PieceBtn({
@@ -822,23 +810,26 @@ function PlayScreen({ data: x, api: base }: Props<'play'>) {
     );
   // a big screen: the island like on the TV, your cards and moves next to everybody's seat
   return (
-    <div class="bsp wide">
-      <div class="bsp-left">
-        {head}
-        {timer}
-        {sea}
-      </div>
-      <div class="bsp-right">
-        <div class="bsp-mine panel">{controls}</div>
-        <div class="bsp-table panel">
+    <WideFrame
+      cls="bsp wide"
+      stage={
+        <>
+          {head}
+          {timer}
+          {sea}
+        </>
+      }
+      mine={controls}
+      table={
+        <>
           {tb.seats.map((s, i) => (
             <SeatRow key={s.pid} api={api} t={tb} i={i} s={s} />
           ))}
           <Bank api={api} t={tb} />
           <OfferBox api={api} t={tb} />
           <Log api={api} t={tb} log={x.log} />
-        </div>
-      </div>
-    </div>
+        </>
+      }
+    />
   );
 }

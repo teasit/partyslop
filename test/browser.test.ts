@@ -125,6 +125,36 @@ test('browser: Besiedeln – the TV dice land on the number just rolled', { skip
   await close();
 });
 
+test(
+  'browser: a game with a PC layout uses the kit frame on a big screen only',
+  { skip },
+  async () => {
+    // 1280×720: the island on the stage, my cards and the table as panels on the right
+    const { page, errors, close } = await open('/preview.html?game=besiedeln&phone=main&nosettle');
+    try {
+      await page.waitForSelector('html[data-preview="ready"]', { timeout: 30_000 });
+      await page.waitForSelector('.wf.bsp .wf-stage .bs-island', { timeout: 10_000 });
+      const box = (sel: string) =>
+        page.evaluate<{ x: number; w: number } | null>(
+          `(() => { const r = document.querySelector(${JSON.stringify(sel)})?.getBoundingClientRect(); return r ? { x: r.left, w: r.width } : null; })()`,
+        );
+      const stage = (await box('.wf-stage'))!;
+      const mine = (await box('.wf-side .wf-mine'))!;
+      assert.ok((await box('.wf-side .wf-table .bs-log')) !== null, 'the log is on the table');
+      assert.ok(mine.x >= stage.x + stage.w, 'Dein Zug is right of the stage');
+      assert.ok(stage.w > 600, `the stage is big: ${stage.w}px`);
+      // a phone: the same page without the frame
+      await page.setViewportSize({ width: 390, height: 844 });
+      await page.waitForFunction(
+        `!document.querySelector('.wf') && !!document.querySelector('.bsp .bs-island')`,
+      );
+      assert.deepEqual(errors, []);
+    } finally {
+      await close();
+    }
+  },
+);
+
 test('browser: Besiedeln – three taps on the kraken slay it', { skip }, async () => {
   // (1280×720: the big-screen layout of the phone page)
   const { page, errors, close } = await open('/preview.html?game=besiedeln&phone=kraken&nosettle');
