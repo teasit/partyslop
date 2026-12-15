@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
+import { RevealList } from '/js/ui/reveal.js';
 import { useCss, screenRouter } from '/js/common/ui.js';
 import { screen, useGameEvent, useOnce, type ScreenProps } from '/js/ui/screen.js';
-import { PlayerIntro, PlayerMessage, TextEntry, TimerBar } from '/js/ui/components.js';
+import { Face, PlayerIntro, PlayerMessage, TextEntry, TimerBar } from '/js/ui/components.js';
 import type { TextEntry as TextEntryWidget } from '/js/common/textinput.js';
 import { LETTERS, Words } from './words.js';
 import type { GamePart } from '/shared/protocol.js';
@@ -300,6 +301,36 @@ function Result({ data: d, api }: Props<'result'>) {
       <div class="slp-prompt">{d.question}</div>
       {best?.text && <Words api={api} words={best.words} cls="slp-best" />}
       {d.sweep && <div class="qp-big">{t('salad.sweep')}</div>}
+      {/* both answers of the duel, like on the TV: words in their supplier's color, the votes */}
+      <RevealList
+        player={api.player}
+        entries={d.options.map((o) => ({
+          key: o.pid,
+          text: o.censored ? t('salad.censored') : <Words api={api} words={o.words} />,
+          authors: [o.pid],
+          voters: o.voters,
+          audience: o.audience,
+          mine: o.pid === api.me()?.id,
+          stamp:
+            d.sweep === o.pid
+              ? { text: t('salad.sweep'), good: true }
+              : o.points
+                ? { text: `${o.mix ? `${t('salad.mix')} ` : ''}+${o.points}`, good: true }
+                : null,
+        }))}
+      />
+      {d.suppliers.length > 0 && (
+        <div class="rv-by">
+          <span class="muted">{t('salad.suppliers')}</span>
+          {d.suppliers.map((s) => (
+            <span class="rv-who" key={s.pid}>
+              <Face p={api.player(s.pid)} size={24} />
+              {`${api.player(s.pid).name} +${s.points}`}
+            </span>
+          ))}
+        </div>
+      )}
+      {d.forfeit && <div class="muted">{t('salad.forfeit')}</div>}
     </div>
   );
 }
