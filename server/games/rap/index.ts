@@ -642,6 +642,9 @@ class Rap extends RoundGame<RapTypes, RapSettings> {
       rappers: bt.rappers,
       active: activePid,
       canReact: !!activePid && activePid !== pid,
+      verses: bt.rappers.map((p, r) => ({ pid: p, bars: bt.bars[r] })),
+      timing: bt.timing,
+      stage: this.active,
     });
     this.ctx.allPlayers((pid) => phone(pid));
     this.ctx.audience(phone(null));
@@ -903,7 +906,7 @@ const rap: GameDef<RapSettings, RapTypes> = {
   icon: '📻',
   minPlayers: 3,
   maxPlayers: 10,
-  screen: 'helps',
+  screen: 'own',
   audience: true,
   achievements: [
     { id: 'micdrop', icon: '🎤' },

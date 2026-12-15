@@ -358,7 +358,16 @@ test(
       // 🔥 from the others; the rapper on stage can't cheer for themself
       const fan = players.find((p) => !v0.rappers.includes(p.pid))!;
       const rapper = by(v0.rappers[0]);
-      await fan.ws.game('battle', (d) => d.canReact, 5000, 'fan may react');
+      const fanView = await fan.ws.game(
+        'battle',
+        (d) => d.canReact && d.stage === 0 && d.rappers.join() === v0.rappers.join(),
+        5000,
+        'fan may react',
+      );
+      // the fan's phone shows the verse on stage with its beat, like the TV (no TV needed)
+      assert.equal(fanView.stage, 0);
+      assert.deepEqual(fanView.verses, v0.verses);
+      assert.deepEqual(fanView.timing, v0.timing);
       rapper.ws.send({ t: 'game', a: 'react', kind: 'fire' });
       fan.ws.send({ t: 'game', a: 'react', kind: 'fire' });
       const re = await host.event((e) => e.e === 'react', 5000, 'reaction');

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import { useCss, screenRouter } from '/js/common/ui.js';
+import { Lyrics } from './lines.js';
 import { screen, useGameEvent, useOnce, type ScreenProps } from '/js/ui/screen.js';
 import {
   Emoji,
@@ -298,6 +299,17 @@ function Battle({ data: x, api }: Props<'battle'>) {
       <div class="rpp-onstage">
         <Face p={p} size={40} />
         <span>{t('rap.player.onStage', { name: p.name })}</span>
+      </div>
+      {/* the verse line by line, as on the TV */}
+      <div class="rp-lyrics rpp-lyrics">
+        <Lyrics
+          key={x.stage}
+          api={api}
+          rappers={x.rappers}
+          verses={x.verses}
+          timing={x.timing}
+          active={x.stage}
+        />
       </div>
       {x.canReact && (
         <div class="rpp-reacts">

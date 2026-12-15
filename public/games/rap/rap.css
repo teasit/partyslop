@@ -470,3 +470,16 @@
   gap: 3px;
   font-size: 0.9em;
 }
+
+/* the verse on the phone (as on the TV, smaller): no TV needed */
+.rpp-lyrics {
+  width: 100%;
+  margin: 8px 0;
+  text-align: left;
+}
+.rpp-lyrics .rp-line {
+  font-size: 16px;
+}
+.rpp-lyrics .rp-callout {
+  font-size: 16px;
+}
