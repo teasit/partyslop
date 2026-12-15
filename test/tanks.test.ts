@@ -28,6 +28,7 @@ import {
   GLASS,
   GRAVITY,
   MAX_HP,
+  REPAIR_HP,
   MIN_GAP,
   ROCK,
   ROT_STEP,
@@ -40,7 +41,14 @@ import {
   type WeaponId,
   type World,
 } from '../shared/games/tanks.ts';
-import { crateGift, simulate, type Fire, type SimTank } from '../server/games/tanks/sim.ts';
+import {
+  crateGift,
+  pickUp,
+  simulate,
+  type Fire,
+  type SimCrate,
+  type SimTank,
+} from '../server/games/tanks/sim.ts';
 import { botAim } from '../server/games/tanks/bot.ts';
 import { createBotBrain, type BotMsg } from '../server/botbrain.ts';
 import { startServer, setupTable, sleep, type Msg, type TestServer } from './helpers.ts';
@@ -393,6 +401,40 @@ test('tanks: crates hold what is enabled', () => {
   const seen = new Set<string>();
   for (let i = 0; i < 400; i++) seen.add(crateGift(['triple', 'fatman'], r));
   assert.deepEqual([...seen].sort(), ['fatman', 'repair', 'triple']);
+});
+
+test('tanks: driving over a crate picks it up, a teleport onto one too', () => {
+  const wd = flat();
+  // driving (as the server's drive loop does): nothing until the tank reaches the crate
+  const a = tank(wd, 'a', 100);
+  const crates: SimCrate[] = [{ id: 1, x: 160, y: GROUND }];
+  assert.deepEqual(pickUp(a, crates), [], 'too far away');
+  let got: SimCrate[] = [];
+  for (let i = 0; i < 40 && !got.length; i++) {
+    const d = driveTank(wd, a, 1, 2);
+    Object.assign(a, { x: d.x, y: d.y, rot: d.rot });
+    got = pickUp(a, crates);
+  }
+  assert.deepEqual(
+    got.map((c) => c.id),
+    [1],
+  );
+  assert.equal(crates.length, 0, 'the crate is gone');
+  assert.ok(a.x < 160, 'picked up on the way, not only on top of it');
+
+  // a volley: teleported onto a crate – the tank gets the gift
+  const b = tank(wd, 'b', 100, { hp: 50 });
+  const r = simulate(
+    wd,
+    [b],
+    [{ id: 2, x: 400, y: GROUND }],
+    0,
+    [fire('b', 'teleport', { tx: 400, ty: GROUND - 1 })],
+    { gift: () => 'repair' },
+  );
+  const ev = r.volley.events.find((e) => e.e === 'crate');
+  assert.ok(ev && ev.e === 'crate' && ev.pid === 'b' && ev.id === 2);
+  assert.equal(b.hp, 50 + REPAIR_HP);
 });
 
 test('tanks: the bot aims well with and without wind and never at a teammate', () => {

@@ -366,6 +366,10 @@ function Play({ data: x, api }: Props<'play'>) {
         label(s.dx, s.dy - 50, '✔', 'ready', 1000);
       }
       redraw();
+    } else if (e.e === 'crate') {
+      // driven over while aiming: opens like a crate hit in a volley (label, sound, happy driver)
+      field.current?.apply({ t: 0, e: 'crate', id: e.id, pid: e.pid, gift: e.gift }, false);
+      redraw();
     }
   });
   // emotes pop up over the tank instead of flying through the screen – and the player in the

@@ -24,6 +24,7 @@ import {
   solidAt,
   stand,
   tankCenter,
+  touchesCrate,
   upAt,
   BEAM_MS,
   BOUNCES,
@@ -240,6 +241,15 @@ export function simulate(
       if (y === null) crates.splice(i, 1);
       else crates[i].y = y;
     }
+    // landed on a crate (fell, teleported, pulled there, or the crate fell onto it): it's theirs
+    for (const tk of tanks) {
+      if (!tk.alive) continue;
+      for (const c of pickUp(tk, crates)) {
+        const g = gift();
+        openCrate(tk, g, maxHp);
+        events.push({ t, e: 'crate', id: c.id, pid: tk.pid, gift: g });
+      }
+    }
   };
 
   /** the ground changed: fluids flow, tanks and crates follow */
@@ -319,11 +329,7 @@ export function simulate(
       crates.splice(i, 1);
       const g = gift();
       const owner = byPid.get(p.pid);
-      if (owner) {
-        if (g === 'repair') {
-          if (owner.alive) owner.hp = Math.min(maxHp, owner.hp + REPAIR_HP);
-        } else owner.ammo[g] = Math.max(0, owner.ammo[g]) + 1;
-      }
+      if (owner) openCrate(owner, g, maxHp);
       events.push({ t, e: 'crate', id: c.id, pid: p.pid, gift: g });
     }
     if (shape) carve(world, shape.cx, shape.cy, BUNKER_RX, shape.ry);
@@ -720,6 +726,21 @@ export function simulate(
     }
   events.sort((a, b) => a.t - b.t);
   return { volley: { id, dur: ms(lastStep), shots, events }, booms, lost };
+}
+
+/** A tank gets what was in a crate: a special more, or a repair (while it still drives). */
+export function openCrate(t: SimTank, g: Gift, maxHp: number) {
+  if (g === 'repair') {
+    if (t.alive) t.hp = Math.min(maxHp, t.hp + REPAIR_HP);
+  } else t.ammo[g] = Math.max(0, t.ammo[g]) + 1;
+}
+
+/** Takes the crates the tank stands on (or drives over) out of `crates` and returns them. */
+export function pickUp(t: SimTank, crates: SimCrate[]): SimCrate[] {
+  const got: SimCrate[] = [];
+  for (let i = crates.length - 1; i >= 0; i--)
+    if (touchesCrate(t, crates[i].x, crates[i].y)) got.push(...crates.splice(i, 1));
+  return got;
 }
 
 /** What a crate holds: one of the specials allowed in crates (the big bomb rarely), or a repair. */

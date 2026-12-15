@@ -1,6 +1,14 @@
 import { RoundGame } from '../base.ts';
 import { shuffle } from '../../util.ts';
-import { simulate, crateGift, type Fire, type SimCrate, type SimTank } from './sim.ts';
+import {
+  simulate,
+  crateGift,
+  openCrate,
+  pickUp,
+  type Fire,
+  type SimCrate,
+  type SimTank,
+} from './sim.ts';
 import { tanksBot } from './bot.ts';
 import {
   autoSize,
@@ -321,6 +329,16 @@ class Tanks extends RoundGame<TanksTypes, TanksSettings> {
       t.y = d.y;
       t.rot = d.rot;
       this.dirty = true;
+      // driven over a crate: open it right away
+      const got = pickUp(t, this.crates);
+      for (const c of got) {
+        const gift = crateGift(this.s.crateWeapons, this.r);
+        openCrate(t, gift, this.s.hp);
+        const e = { e: 'crate', id: c.id, pid: t.pid, gift } as const;
+        this.ctx.hostEvent(e);
+        for (const pid of this.order) this.ctx.playerEvent(pid, e);
+      }
+      if (got.length) this.broadcast();
     }
   }
 
