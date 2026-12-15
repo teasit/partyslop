@@ -108,8 +108,8 @@ The music ducks while it talks. Demo games stay silent.
 ## Cost and limits
 
 Every comment is one model call (+ one speech call); Kritzeln calls also send a small picture.
-Lobbies close when their TV stops sending heartbeats (`HOST_TIMEOUT`), so a forgotten lobby doesn't
-keep talking. A
+Lobbies close when their VIP is gone – no heartbeat from their TV, no phone of theirs, and no other
+VIP to take over (`HOST_TIMEOUT`) – so a forgotten lobby doesn't keep talking. A
 party evening is typically 30–80 comments. `MODERATOR_MAX_PER_HOUR` / `MODERATOR_MAX_PER_DAY` cap
 it (all lobbies together); when the limit is reached, it pauses.
 

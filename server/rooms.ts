@@ -19,7 +19,7 @@ const SWEEP_MS = 2_000;
 
 /**
  * All lobbies of the server. A VIP opens a lobby from the start page (HOST); the lobby code is its
- * address (host screen: /host/<CODE>, phones: /join/<CODE>). Only the VIP that opened a lobby may
+ * address (host screen: /host/<CODE>, phones: /join/<CODE>). Only the lobby's VIP (Room.owner) may
  * show its host screen. Profiles are shared – but a profile can only be online in one lobby at a time.
  *
  * Idle detection (sweep): phones send heartbeats with their visibility. Outside of a running
@@ -28,8 +28,11 @@ const SWEEP_MS = 2_000;
  * back. Players of a running game are left alone (games have their own timeouts). A phone that
  * lost its connection stays in the lobby list for RECONNECT_GRACE (Room.reconnecting).
  *
- * Host screens send heartbeats too: a lobby without one from any TV for HOST_TIMEOUT is closed
- * (phones alone don't keep it open – no AI moderator tokens for lobbies nobody watches).
+ * The lobby's VIP keeps it open: a heartbeat from their host screen, or their phone connected here
+ * (without a TV their phone is the remote, so it isn't disconnected for being away or idle). When
+ * neither was seen for HOST_TIMEOUT, a random VIP still in the lobby takes it over (Room.handOver);
+ * without one the lobby is closed – other phones and read-only TV views don't keep it open (no AI
+ * moderator tokens for lobbies nobody runs).
  */
 export class RoomManager {
   deps: Deps;
@@ -289,11 +292,13 @@ export class RoomManager {
   sweep(now = Date.now()) {
     const { idleTimeout, awayTimeout, hostTimeout } = this.deps.config;
     for (const room of [...this.rooms.values()]) {
-      // no heartbeat from a TV for HOST_TIMEOUT: the lobby is dead – close it before it spends more
-      // AI tokens. A TV that is still there (e.g. a laptop that slept) opens it again with the same code.
+      // the lobby's VIP wasn't seen for HOST_TIMEOUT (no heartbeat from their TV, no phone): another
+      // VIP in the lobby takes it over – or it is dead: close it before it spends more AI tokens. A
+      // TV that is still there (e.g. a laptop that slept) opens it again with the same code.
       if (hostTimeout) {
         const limit = hostTimeout * 1000;
-        if (now - room.hostSeen > limit) {
+        if (room.ownerPhone()) room.hostSeen = now;
+        if (now - room.hostSeen > limit && !room.handOver()) {
           this.close(room, 'host_gone');
           continue;
         }
@@ -302,9 +307,13 @@ export class RoomManager {
         for (const ws of [...room.hosts])
           if (!ws.viewer && now - (ws.lastHb ?? now) > limit) ws.terminate();
       }
+      const ownerTv = room.ownerTv();
       for (const [pid, set] of room.socks) {
         // players of a running game may lock their phone while waiting – leave them alone
         if (room.phase === 'game' && room.plays(pid)) continue;
+        // without a TV the VIP's phone is the lobby's remote: not disconnected for being away or idle
+        // (a phone that is really gone stops answering pings and is dropped after 20 s, see ws.ts)
+        if (pid === room.owner && !ownerTv) continue;
         for (const ws of set) {
           if (ws.bot) continue;
           // a phone in the background sends no heartbeats (Android freezes the tab): only AWAY_TIMEOUT counts

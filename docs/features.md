@@ -195,7 +195,10 @@ room (no room code, nothing is stored; `DEMO=0` switches it off).
   5 wrong PINs lock that profile's PIN login for 15 minutes (from any IP), too many wrong PINs lock
   the IP for an hour; every failed attempt is answered with a short delay, and new profiles per IP
   are limited.
-- **Forgotten lobbies close:** the TV sends a heartbeat every 5 seconds; without one for
-  `HOST_TIMEOUT` seconds the lobby ends (phones alone don't keep it open).
+- **Forgotten lobbies close:** the lobby's VIP keeps it open – their TV sends a heartbeat every 5
+  seconds, or they play on a phone (without a TV that phone isn't taken out for being in the
+  background). When neither was seen for `HOST_TIMEOUT` seconds, a random VIP still in the lobby
+  takes it over (remote, host screen, their rating limit and AI moderator settings); without one the
+  lobby ends. Other phones and read-only TV views don't keep it open.
 - One Docker image, **two ports**: the app (start page, phones, host screens – internet OK) and the
   admin page (LAN only). See [Ports & security](../README.md#ports--security).
