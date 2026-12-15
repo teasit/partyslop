@@ -178,6 +178,10 @@ VIP profiles (made on the admin page, protected by a PIN stored as a salted scry
 only ones that can open a lobby (**HOSTEN** on the start page). VIP profiles show up in the profile
 picker with a ⭐ but can only be taken with their PIN.
 
+**No login twice:** a device that is still logged in as a VIP (host login, or its VIP player
+profile) skips the VIP picker and the PIN – HOSTEN goes straight on; another VIP hosts after a
+profile switch. Only a logged-out device picks a VIP and enters the PIN.
+
 **Where HOSTEN leads:** on a TV, laptop or tablet (from iPad mini size) it asks:
 **Nur Hosten** opens the host screen `/tv/<code>` (this screen is the TV); **Hosten & Spielen**
 joins the lobby on this device with the VIP profile – its TV picture is then the TV lobby with the

@@ -608,16 +608,16 @@ test(
     await ctx.addCookies([{ name, value, url: b.srv.P }]);
     try {
       const { page, errors } = await b.openIn(ctx, '/?host');
-      await page.locator('.profile-item', { hasText: 'DeskHost' }).click();
-      // two ways to host: this is the TV, or play here too
+      // still logged in: no profile picker, no PIN – two ways to host: this is the TV, or play too
       await page.waitForSelector('.host-choice', { timeout: 10_000 });
+      assert.equal(await page.locator('.profile-item').count(), 0);
       assert.equal(await page.locator('.host-choice').count(), 2);
-      // back opens no lobby: it opens with the choice
+      // back (to the start page) opens no lobby: it opens with the choice
       const lobbies = async () =>
         (await adminReq(b.srv, 'GET', '/api/admin/status')).json.lobbies as number;
       const before = await lobbies();
       await page.click('.host-back');
-      await page.locator('.profile-item', { hasText: 'DeskHost' }).click();
+      await page.click('.landing-btn.cyan');
       await page.waitForSelector('.host-choice', { timeout: 10_000 });
       assert.equal(await lobbies(), before, 'no lobby before the choice');
       await page.click('.host-choice.yellow');
@@ -654,6 +654,25 @@ test(
 );
 
 test(
+  'browser: HOST without a login shows the VIP picker and asks for the PIN',
+  { skip },
+  async () => {
+    await newHost(b.srv, 'LoggedOutVip');
+    const { page, errors, close } = await open('/?host');
+    try {
+      await page.locator('.profile-item', { hasText: 'LoggedOutVip' }).click({ timeout: 10_000 });
+      await page.waitForSelector('input[type="password"], input[inputmode="numeric"]', {
+        timeout: 10_000,
+      });
+      assert.equal(await page.locator('.host-choice').count(), 0);
+      assert.deepEqual(errors, []);
+    } finally {
+      await close();
+    }
+  },
+);
+
+test(
   'browser: HOST on a phone opens the lobby and plays in it with the remote',
   { skip },
   async () => {
@@ -677,8 +696,8 @@ test(
       }),
     );
     try {
+      // still logged in: straight on, no profile picker
       const { page, errors } = await b.openIn(ctx, '/?host');
-      await page.locator('.profile-item', { hasText: 'PocketHost' }).click();
       // not the widescreen host screen: the lobby page with the VIP remote (🎮)
       await page.waitForURL(/\/[A-Z]{5}$/, { timeout: 10_000 });
       const code = new URL(page.url()).pathname.slice(1);
@@ -742,7 +761,6 @@ test(
   async () => {
     const { cookie } = await newHost(b.srv, 'BigScreenHost');
     const { page, errors, close } = await open('/?host', cookie);
-    await page.locator('.profile-item', { hasText: 'BigScreenHost' }).click();
     // a big screen asks first: this is the TV (Nur Hosten) or play here too
     await page.click('.host-choice:not(.yellow)', { timeout: 10_000 });
     await page.waitForURL(/\/tv\/[A-Z]{5}$/, { timeout: 10_000 });
