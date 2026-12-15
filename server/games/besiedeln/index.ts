@@ -604,6 +604,7 @@ const besiedeln: GameDef<BesiedelnSettings, BesiedelnTypes> = {
   icon: '🏝️',
   minPlayers: 2,
   maxPlayers: MAX_SEATS,
+  screen: 'own',
   achievements: [
     { id: 'handelsweg', icon: '🛣️' },
     { id: 'feldherr', icon: '⚔️' },

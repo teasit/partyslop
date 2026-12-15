@@ -438,3 +438,83 @@ test('browser: HOST on a big screen opens the host screen /tv/<CODE>', { skip },
   assert.deepEqual(errors, []);
   await close();
 });
+
+/** A lobby with a TV and one player whose device cookie the browser gets. */
+async function lobbyWithPlayer(player: string) {
+  const host = await openHost(b.srv);
+  const room = await host.wait((m) => m.t === 'room');
+  const cookie = await newDevice(b.srv, room.code);
+  const r = await req('POST', `${b.srv.P}/api/profiles`, { cookie, body: { name: player } });
+  assert.equal(r.status, 200, r.text);
+  return { host, code: room.code as string, cookie };
+}
+
+test(
+  'browser: a wide player page shows the TV picture next to the controls',
+  { skip },
+  async () => {
+    const { host, code, cookie } = await lobbyWithPlayer('SplitView');
+    const { page, errors, close } = await open(`/${code}`, cookie);
+    try {
+      await page.waitForFunction(`document.body.classList.contains('tv-split')`, null, {
+        timeout: 10_000,
+      });
+      // the read-only TV view, silent, without its top bar
+      const frame = page.frameLocator('.tv-frame');
+      await frame.locator('body.viewer.embed').waitFor({ state: 'attached', timeout: 10_000 });
+      assert.equal(await frame.locator('.topbar').count(), 0);
+      // 📺 hides it (and it stays hidden after a reload), and shows it again
+      await page.click('.tv-btn');
+      assert.equal(await page.evaluate(`document.body.classList.contains('tv-split')`), false);
+      assert.equal(
+        await page.evaluate(`document.querySelector('.tv-frame').getAttribute('src')`),
+        null,
+      );
+      await page.reload();
+      await page.waitForSelector('.tv-btn:not(.hidden)', { timeout: 10_000 });
+      assert.equal(await page.evaluate(`document.body.classList.contains('tv-split')`), false);
+      await page.click('.tv-btn');
+      await page.waitForFunction(`document.body.classList.contains('tv-split')`);
+      assert.deepEqual(errors, []);
+    } finally {
+      await close();
+      host.close();
+    }
+  },
+);
+
+test(
+  'browser: on a phone 📺 opens the TV picture full screen, lit for shared-screen games',
+  { skip },
+  async () => {
+    const { host, code, cookie } = await lobbyWithPlayer('PhoneView');
+    const ctx = await b.browser.newContext({
+      viewport: { width: 390, height: 844 },
+      hasTouch: true,
+      isMobile: true,
+    });
+    const [name, value] = cookie.split('=');
+    await ctx.addCookies([{ name, value, url: b.srv.P }]);
+    try {
+      const { page, errors } = await b.openIn(ctx, `/${code}`);
+      await page.waitForSelector('.tv-btn:not(.hidden)', { timeout: 10_000 });
+      assert.equal(await page.evaluate(`document.body.classList.contains('tv-split')`), false);
+      host.send({ t: 'select', gameId: 'songs' });
+      await page.waitForSelector('.tv-btn.yellow', { timeout: 10_000 });
+      host.send({ t: 'select', gameId: 'quiz' });
+      await page.waitForSelector('.tv-btn.ghost', { timeout: 10_000 });
+      await page.click('.tv-btn');
+      await page.waitForSelector('.tv-pane.tv-full:not(.hidden)');
+      await page
+        .frameLocator('.tv-frame')
+        .locator('body.viewer.embed')
+        .waitFor({ state: 'attached', timeout: 10_000 });
+      await page.click('.tv-close');
+      await page.waitForSelector('.tv-pane.hidden', { state: 'attached' });
+      assert.deepEqual(errors, []);
+    } finally {
+      await ctx.close();
+      host.close();
+    }
+  },
+);

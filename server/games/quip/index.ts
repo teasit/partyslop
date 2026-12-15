@@ -529,6 +529,7 @@ const quip: GameDef<QuipSettings, QuipTypes> = {
   icon: '🎤',
   minPlayers: 3,
   maxPlayers: 12,
+  screen: 'helps',
   audience: true,
   achievements: [
     { id: 'pointe', icon: '💥' },

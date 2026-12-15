@@ -517,6 +517,7 @@ const bowling: GameDef<BowlingSettings, BowlingTypes> = {
   pausable: false,
   minPlayers: 1,
   maxPlayers: 8,
+  screen: 'shared',
   needs: ['motion'],
   achievements: [
     { id: 'turkey', icon: '🦃' },

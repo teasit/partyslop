@@ -450,6 +450,7 @@ const epochen: GameDef<EpochenSettings, EpochenTypes> = {
   emoteCooldown: 5000,
   minPlayers: 2,
   maxPlayers: 8,
+  screen: 'shared',
   teams: { min: 2, max: 2, minPerTeam: 1 },
   demo: { length: 'short', roles: true },
   moderator: {

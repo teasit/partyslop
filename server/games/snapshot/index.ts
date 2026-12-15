@@ -247,9 +247,12 @@ class Snapshot extends RoundGame<SnapTypes, SnapSettings> {
     const tick = {
       e: 'tick' as const,
       s: this.rows(),
-      g: this.grenades.map(
-        (g): GrenadeRow => [g.id, r2(g.x), r2(g.y), r2(g.z - heightAt(g.x, g.y, this.seed))],
-      ),
+      g: this.grenades.map((g): GrenadeRow => [
+        g.id,
+        r2(g.x),
+        r2(g.y),
+        r2(g.z - heightAt(g.x, g.y, this.seed)),
+      ]),
     };
     this.ctx.broadcastEvent(tick);
     this.ctx.hostEvent(tick);
@@ -721,6 +724,7 @@ const snapshot: GameDef<SnapSettings, SnapTypes> = {
   pausable: false,
   minPlayers: 2,
   maxPlayers: 8,
+  screen: 'shared',
   needs: ['motion'],
   achievements: [
     { id: 'paparazzi', icon: '🗞️' },

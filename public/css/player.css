@@ -1175,3 +1175,55 @@ body.pp-landscape #app {
     opacity: 0;
   }
 }
+
+/* ---------------------------------------------------------------- the TV picture (client/js/common/tvview.ts)
+ * `body.tv-split`: the read-only TV view next to the controls (landscape: left of them; portrait:
+ * above them), from iPad mini width up. `.tv-full`: full screen on a phone, behind 📺. */
+.tv-pane {
+  position: fixed;
+  z-index: 5;
+  background: #000;
+}
+.tv-pane {
+  overflow: hidden;
+}
+/* laid out like a TV (1280×720), scaled into the pane by tvview.ts */
+.tv-frame {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1280px;
+  height: 720px;
+  border: 0;
+  transform-origin: 0 0;
+}
+body.tv-split {
+  --tv-side: clamp(360px, 38vw, 560px);
+}
+body.tv-split .tv-pane {
+  inset: 0 var(--tv-side) 0 0;
+}
+body.tv-split #app {
+  margin: 0 0 0 auto;
+  width: var(--tv-side);
+}
+@media (max-aspect-ratio: 1/1) {
+  body.tv-split .tv-pane {
+    inset: 0 0 auto 0;
+    height: 56.25vw;
+  }
+  body.tv-split #app {
+    margin: 56.25vw auto 0;
+    width: auto;
+    height: calc(var(--app-h, 100dvh) - 56.25vw);
+  }
+}
+.tv-pane.tv-full {
+  inset: 0;
+  z-index: 100;
+}
+.tv-close {
+  position: absolute;
+  top: max(8px, env(safe-area-inset-top));
+  right: 8px;
+}

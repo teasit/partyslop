@@ -531,6 +531,7 @@ const tretstart: GameDef<TsSettings, TsTypes> = {
   icon: '🚀',
   minPlayers: 2,
   maxPlayers: 10,
+  screen: 'helps',
   achievements: [
     { id: 'jackpot', icon: '🎰' },
     { id: 'holdout', icon: '🧊' },

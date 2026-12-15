@@ -1011,6 +1011,7 @@ const mutter: GameDef<MutterSettings, MutterTypes> = {
   icon: '👵',
   minPlayers: 2,
   maxPlayers: 12,
+  screen: 'helps',
   audience: true,
   pausable: true,
   achievements: [

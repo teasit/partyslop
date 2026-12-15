@@ -553,6 +553,7 @@ const songs: GameDef<SongSettings, SongTypes> = {
   icon: '🎵',
   minPlayers: 1,
   maxPlayers: 16,
+  screen: 'shared',
   achievements: [
     { id: 'name_that_tune', icon: '🎤' },
     { id: 'perfect_year', icon: '📅' },

@@ -847,6 +847,7 @@ const tanks: GameDef<TanksSettings, TanksTypes> = {
   emoteCooldown: 3000,
   minPlayers: 2,
   maxPlayers: 8,
+  screen: 'own',
   teams: { min: 2, max: 4, minPerTeam: 1, optional: true },
   achievements: [
     { id: 'bullseye', icon: '🎯' },

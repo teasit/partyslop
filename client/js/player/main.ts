@@ -21,6 +21,7 @@ import { scanQrCode } from './qrscan.js';
 import { motionState, onMotionChange, probeMotion, requestMotion } from '../common/motion.js';
 import { keepScreenOn } from '../common/wakelock.js';
 import { isPhone } from '../common/device.js';
+import { createTvView } from '../common/tvview.js';
 import { trackAppHeight } from '../common/app-height.js';
 import { createAttention } from '../common/attention.js';
 import { attentionBuzz } from '../common/attention-fallback.js';
@@ -123,6 +124,8 @@ function showAchievement(ach: AchievementInfo) {
 }
 
 const header = h('header.p-header');
+/** the TV picture: next to the controls on wide screens, behind 📺 on phones */
+const tvView = createTvView();
 const main = h('main.p-main');
 /** the emote bar: a grip (tap or pull up: the emote panel) over the row of emotes */
 const emoteRow = h('div.emote-row');
@@ -176,8 +179,11 @@ const reporter = createReporter({
 
 function setHeader(withProfile: boolean) {
   header.classList.remove('hidden');
-  // just the TV buddy: the wordmark would crowd the buttons
-  clear(header).append(h('div.p-logo', tvIcon(t('app.name'))));
+  // in a lobby the 📺 button (the TV picture) takes the logo's place; elsewhere just the TV buddy
+  // (the wordmark would crowd the buttons)
+  const inLobby = withProfile && !!state.me && !!state.code;
+  tvView.setCode(inLobby ? state.code : null);
+  clear(header).append(inLobby ? tvView.button : h('div.p-logo', tvIcon(t('app.name'))));
   // signed out, other profile, idle …: the arcade closes with the profile
   if (!withProfile) arcade.close();
   if (withProfile && state.me) {
@@ -1416,6 +1422,7 @@ function onMessage(m: ServerToPlayer) {
       const pauseChanged = isPaused() !== (m.phase === 'game' && m.paused);
       const hostingChanged = !!state.room?.vip !== !!m.vip;
       state.room = m;
+      tvView.setWanted(m.selectedScreen === 'shared');
       if (pauseChanged) renderView();
       updateGameBar();
       const me = m.players.find((p) => p.id === state.me?.id);

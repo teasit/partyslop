@@ -509,6 +509,7 @@ const bluff: GameDef<BluffSettings, BluffTypes> = {
   icon: '🤥',
   minPlayers: 2,
   maxPlayers: 12,
+  screen: 'helps',
   audience: true,
   achievements: [
     { id: 'pinocchio', icon: '🤥' },

@@ -708,6 +708,7 @@ const golf: GameDef<GolfSettings, GolfTypes> = {
   pausable: false,
   minPlayers: 1,
   maxPlayers: 8,
+  screen: 'shared',
   needs: ['motion'],
   achievements: [
     { id: 'hole_in_one', icon: '🎯' },

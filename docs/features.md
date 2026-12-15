@@ -109,6 +109,14 @@ picture (_Nur zuschauen (TV-Bild)_ on the profile picker; the lobby shows the li
 controls, only its own sound toggles; a viewer doesn't count as the lobby's TV. When a VIP takes
 the lobby over, their read-only view reloads as the host screen.
 
+**The TV picture on the player page:** in a lobby the 📺 button takes the logo's place in the
+header. From iPad mini width up (744 px, a laptop or PC too) the TV picture sits next to the
+controls (portrait: above them) – on by default, 📺 hides it and the choice is remembered. On a
+phone 📺 opens it full screen (✕ closes it); turn the phone sideways for a bigger picture. It is the
+read-only TV view, scaled from 1280×720 and silent (the phone's own sound settings apply). So a PC
+or tablet needs no TV at all; phones light up 📺 while a game is selected that happens on the
+shared screen (`screen: 'shared'` in its definition).
+
 ## Typed answers are never lost
 
 When the time runs out, text that was typed but not sent is sent automatically (Pointen Duell,

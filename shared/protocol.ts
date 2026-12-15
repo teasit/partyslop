@@ -91,6 +91,14 @@ export type MotionState = 'ok' | 'none' | 'ask' | 'denied' | 'insecure' | 'unkno
 /** What a game needs from the phones (shown in the lobby next to players that lack it). */
 export type GameNeed = 'motion';
 
+/**
+ * What a game needs from a shared screen (a TV, or the TV picture on the player page):
+ * `own` – every phone shows what its player needs, no shared screen at all;
+ * `helps` – playable on phones alone, a shared screen makes it nicer (a board, answers to read);
+ * `shared` – the game happens on the shared screen or its speaker (a field to watch, music).
+ */
+export type GameScreen = 'own' | 'helps' | 'shared';
+
 /** A profile on the admin page. */
 export interface AdminProfile extends PublicProfile {
   online: boolean;
@@ -415,6 +423,7 @@ export interface GameInfo {
   teams: TeamRule | null;
   audience: boolean;
   needs: GameNeed[];
+  screen: GameScreen;
   /** beta game: the game selection shows a BETA badge */
   beta: boolean;
   /** no content in the server's language yet (GAME_LANG): greyed out, can't be started */
@@ -776,6 +785,8 @@ export interface PlayerRoomMsg {
   selectedName: string;
   /** what the selected game needs from the phones */
   selectedNeeds: GameNeed[];
+  /** what the selected (or running) game needs from a shared screen: phones light up 📺 for `shared` */
+  selectedScreen: GameScreen;
   players: RoomPlayer[];
   teams: TeamsInfo;
   /** the running game is paused by the host */

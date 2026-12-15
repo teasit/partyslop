@@ -495,3 +495,8 @@
   width: min(18px, 1vw);
   height: auto;
 }
+
+/* the TV picture inside the player page (/tv/<CODE>?embed, client/js/common/tvview.ts): silent */
+body.embed .sound-hint {
+  display: none !important;
+}

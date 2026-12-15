@@ -66,6 +66,7 @@ it into the kit ([AGENTS.md](../../AGENTS.md), house rules 2 and 3) and add its 
 | landscape-only phone screens                                 | `landscapeOnly` (`/js/common/landscape.js`), `<PlayerIntro landscape>`                                                                                                                                                                                                                                                                                       |
 | a phone or a big screen?                                     | `isPhone()` (`/js/common/device.js`): touch and a short side under 600 px (an iPad mini is not a phone), `?tv` overrides                                                                                                                                                                                                                                     |
 | inviting to a lobby: its link, QR code, copy, share sheet    | `lobbyLink`, `qrSrc`, `copyLink`, `shareLink` (`/js/common/share.js`) – the TV lobby and the VIP remote                                                                                                                                                                                                                                                      |
+| the TV picture on a player's screen                          | `createTvView()` (`/js/common/tvview.js`): `/tv/<CODE>?embed` (read-only, silent) scaled from 1280×720 – next to the controls from 744 px, full screen behind 📺 on phones                                                                                                                                                                                   |
 | motion sensors, microphone                                   | `needs: ['motion']` + `/js/common/motion.js`; `mic` (`/js/common/mic.js`), pitch: `shared/pitch.ts`                                                                                                                                                                                                                                                          |
 | "your turn" and "hurry" buzzes                               | `/js/common/attention.js`                                                                                                                                                                                                                                                                                                                                    |
 | music and sounds                                             | `api.audio` (`playMusic`, `setIntensity`, `ding`, `fanfare` …), on phones with sound on too (`SFX_NAMES`); calm thinking music: `/js/common/music-puzzle.js`; music through the ages (`stoneAge`, `medieval`, `gunpowder`, `modern`): `/js/common/music-ages.js`; `switchMusic(name)` changes the playlist mid-game like a skip (cut, the new track at once) |
@@ -134,6 +135,7 @@ const drawing: GameDef<DrawingSettings, DrawingTypes> = {
   icon: '🎨', // emoji, rendered as pixel art
   minPlayers: 3,
   maxPlayers: 12,
+  screen: 'own', // what it needs from a shared screen: own, helps or shared (below)
   achievements: [{ id: 'liked_by_all', icon: '❤️' }], // texts in i18n: ach.<id>.name/desc
   // a crude name: { id, icon, nsfw: true } – SFW lobbies show ach.<id>.sfwName/sfwDesc (else ★-masked)
   stats: ['likes'], // keys of profile.stats.games.<id> shown in the profile (i18n: stats.<key>)
@@ -387,6 +389,21 @@ those URLs to the packages' types. Bowling, Bombenstimmung and Hordenalarm use P
 motion sensors. Every phone probes them after connecting (`client/js/common/motion.ts`) and reports
 `{ t: 'caps', motion }`; `RoomPlayer.motion` carries it to the TV, which marks players whose phone
 can't play while that game is selected. The game itself should still offer a fallback.
+
+### What a game needs from a shared screen
+
+`screen` (required) says how much a game needs the TV – or the TV picture on a player's own screen
+(`tvView`, see the kit table):
+
+| `screen` | means                                                                     | e.g.                                   |
+| -------- | ------------------------------------------------------------------------- | -------------------------------------- |
+| `own`    | every phone shows what its player needs; no shared screen at all          | Besiedeln, Schätzomat, Mühle           |
+| `helps`  | playable on phones alone, a shared screen makes it nicer (answers, board) | Lügenbaron, Pointen Duell, Kartenraten |
+| `shared` | the game happens on the shared screen or its speaker                      | Schlangengrube, Bowling, Song Quiz     |
+
+Phones light up their 📺 button while a `shared` game is selected. A game that needs motion
+sensors is `shared` (the throw is watched there). A game that is `helps` today can become `own` by
+showing on the phones what only the TV shows.
 
 ### Beta
 

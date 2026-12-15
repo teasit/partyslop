@@ -34,6 +34,7 @@ const price: GameDef<QuizSettings, QuizTypes> = {
   icon: '🏷️',
   minPlayers: 1,
   maxPlayers: 24,
+  screen: 'own',
   achievements: [
     { id: 'perfect_answer', icon: '🎯' },
     { id: 'close_call', icon: '🤏' },

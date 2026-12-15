@@ -562,6 +562,7 @@ const schrabbeln: GameDef<SchrabbelnSettings, SchrabbelnTypes> = {
   icon: '🔤',
   minPlayers: 2,
   maxPlayers: 6,
+  screen: 'own',
   achievements: [
     { id: 'bingo', icon: '🎰' },
     { id: 'big', icon: '💥' },
