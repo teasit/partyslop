@@ -475,6 +475,13 @@ test(
     assert.ok(!JSON.stringify(hv).includes(ev.card.term), 'the TV does not show the open card');
     ex.ws.send({ t: 'game', a: 'ok', key: ev.card.key });
     const e2 = await ex.ws.game('turn', (d) => d.count === 1);
+    // the own team sees its hit (done terms are no secret – no TV needed), never the open card
+    const hit = await mate!.ws.game('turn', (d) => d.count === 1);
+    assert.deepEqual(
+      hit.results.map((r) => [r.term, r.res]),
+      [[ev.card.term, 'ok']],
+    );
+    assert.equal(hit.card, null);
     rival!.ws.send({ t: 'game', a: 'buzz', key: e2.card.key });
     rival!.ws.send({ t: 'game', a: 'buzz', key: e2.card.key }); // double buzz ignored (card changed + cooldown)
     const e3 = await ex.ws.game('turn', (d) => d.card && d.card.key !== e2.card.key);
