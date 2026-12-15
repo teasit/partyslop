@@ -6,7 +6,14 @@ import { PlayerIntro, PlayerMessage, TextEntry, TimerBar } from '/js/ui/componen
 import type { TextEntry as TextEntryWidget } from '/js/common/textinput.js';
 import type { GamePart } from '/shared/protocol.js';
 import type { PlayerApi } from '/js/common/api.js';
-import type { BluffAudienceView, BluffPlayerView, BluffTypes } from '/shared/games/bluff.js';
+import {
+  REVEAL_FIRST,
+  REVEAL_STEP,
+  type BluffAudienceView,
+  type BluffPlayerView,
+  type BluffTypes,
+} from '/shared/games/bluff.js';
+import { RevealList } from '/js/ui/reveal.js';
 
 type Api = PlayerApi<BluffTypes>;
 /** Fire-and-forget events of the game. */
@@ -214,6 +221,28 @@ function Reveal({ data: d, api }: Props<'reveal'>) {
         <div class="big">{d.truth}</div>
       </div>
       {d.info && <div class="muted">{d.info}</div>}
+      {/* the lies one by one, like on the TV: who wrote them, who fell for them */}
+      <RevealList
+        player={api.player}
+        first={REVEAL_FIRST}
+        step={REVEAL_STEP}
+        byLabel={t('bluff.lieOf')}
+        votersLabel={t('bluff.fellFor')}
+        entries={d.reveal.map((o) => ({
+          key: o.id,
+          text: o.text,
+          authors: o.truth ? [] : o.authors,
+          voters: o.voters,
+          votersLabel: o.truth ? t('common.pickedBy') : undefined,
+          audience: o.audience,
+          mine: o.authors.includes(api.me()?.id ?? ''),
+          stamp: o.truth
+            ? { text: t('bluff.truth'), good: true }
+            : o.voters.length
+              ? { text: `+${o.points * o.voters.filter((v) => !o.authors.includes(v)).length}` }
+              : null,
+        }))}
+      />
     </div>
   );
 }

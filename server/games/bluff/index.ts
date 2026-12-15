@@ -20,6 +20,7 @@ import type {
   BluffSettings,
   BluffTypes,
 } from '../../../shared/games/bluff.ts';
+import { REVEAL_STEP } from '../../../shared/games/bluff.ts';
 
 export interface BluffQuestion {
   q: string;
@@ -408,6 +409,7 @@ class Bluff extends RoundGame<BluffTypes, BluffSettings> {
         foundTruth: !!r?.foundTruth,
         fooled: r?.fooled || [],
         votedFor: o ? { text: o.text, authors: o.authors } : null,
+        reveal,
       };
     });
     ctx.audience({
@@ -415,8 +417,9 @@ class Bluff extends RoundGame<BluffTypes, BluffSettings> {
       key: `reveal${this.round}`,
       truth: this.q.a,
       info: this.q.info,
+      reveal,
     });
-    this.after(4_000 + reveal.length * 3_600, () => this.showScores(deltas));
+    this.after(4_000 + reveal.length * REVEAL_STEP, () => this.showScores(deltas));
     // commented on the scores screen – during the reveal it would give the truth away early
     this.modReveal = {
       frage: this.q.q,
@@ -509,7 +512,7 @@ const bluff: GameDef<BluffSettings, BluffTypes> = {
   icon: '🤥',
   minPlayers: 2,
   maxPlayers: 12,
-  screen: 'helps',
+  screen: 'own',
   audience: true,
   achievements: [
     { id: 'pinocchio', icon: '🤥' },

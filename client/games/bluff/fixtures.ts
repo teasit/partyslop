@@ -169,11 +169,12 @@ export const phone: PhoneFixtures<BluffTypes> = {
       foundTruth: false,
       fooled: ctx.players.slice(1, 3).map((p) => p.id),
       votedFor: { text: texts[3], authors: [ctx.players[1].id] },
+      reveal: [lie(ctx), truth(ctx)],
     }),
   },
   revealTruth: {
     title: 'Reveal: found the truth',
-    view: () => ({
+    view: (ctx) => ({
       screen: 'reveal',
       key: 'rev3',
       truth: texts[2],
@@ -182,6 +183,7 @@ export const phone: PhoneFixtures<BluffTypes> = {
       foundTruth: true,
       fooled: [],
       votedFor: null,
+      reveal: [lie(ctx), truth(ctx)],
     }),
   },
   scores: {

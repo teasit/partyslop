@@ -68,7 +68,9 @@
       "title": "UPDATE PENDING",
       "text": "Please refresh your window to update your device.",
       "refresh": "Refresh"
-    }
+    },
+    "by": "by",
+    "pickedBy": "picked by"
   },
   "start": {
     "press": "PRESS START",

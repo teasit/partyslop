@@ -3,6 +3,7 @@ import { useCss, screenRouter } from '/js/common/ui.js';
 import { screen, useGameEvent, useOnce, type ScreenProps } from '/js/ui/screen.js';
 import { PlayerIntro, PlayerMessage, TextEntry, TimerBar } from '/js/ui/components.js';
 import { LETTERS, Prompt } from './prompt.js';
+import { RevealList } from '/js/ui/reveal.js';
 import type { GamePart } from '/shared/protocol.js';
 import type { PlayerApi } from '/js/common/api.js';
 import type { QuipAudienceView, QuipPlayerView, QuipTypes } from '/shared/games/quip.js';
@@ -152,6 +153,26 @@ function Result({ data: d, api }: Props<'result'>) {
       )}
       <Prompt text={d.prompt} fill={best?.text || null} cls="qpp-prompt" />
       {d.sweep && <div class="qp-big">{t('quip.pointe')}</div>}
+      {/* both answers of the duel, like on the TV: who wrote it, who voted for it */}
+      <RevealList
+        player={api.player}
+        entries={d.options.map((o) => ({
+          key: o.pid,
+          text: o.censored ? t('quip.censored') : o.text,
+          authors: [o.pid],
+          voters: o.voters,
+          audience: o.audience,
+          mine: o.pid === api.me()?.id,
+          stamp:
+            d.sweep === o.pid
+              ? { text: t('quip.pointe'), good: true }
+              : o.points
+                ? { text: `+${o.points}`, good: true }
+                : null,
+        }))}
+      />
+      {d.jinx && <div class="muted">{t('quip.jinx')}</div>}
+      {d.forfeit && <div class="muted">{t('quip.forfeit')}</div>}
     </div>
   );
 }
