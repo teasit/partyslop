@@ -503,6 +503,15 @@ export class EpochenStage {
   frame(dt: number) {
     this.time += dt;
     const k = Math.min(1, dt * 10);
+    // ranged troops stack on one spot: the pile fans out backwards and up a little
+    const pile = new Map<ShownUnit, number>();
+    const spots = new Map<string, number>();
+    for (const u of [...this.units.values()].sort((a, b) => a.row[0] - b.row[0])) {
+      const spot = `${u.row[1]}:${Math.round(u.target)}`;
+      const n = spots.get(spot) ?? 0;
+      spots.set(spot, n + 1);
+      pile.set(u, n);
+    }
     for (const [id, u] of this.units) {
       u.x += (u.target - u.x) * k;
       const flags = u.row[6];
@@ -510,17 +519,21 @@ export class EpochenStage {
       const dir = u.row[1] === 0 ? 1 : -1;
       const bob = fighting ? 0 : Math.abs(Math.sin(this.time * 9 + id)) * 1.5;
       const lunge = fighting ? Math.max(0, Math.sin(this.time * 7 + id)) * 2 * dir : 0;
-      u.sprite.x = Math.round(u.x + lunge);
-      u.sprite.y = Math.round(GY + 2 - bob);
-      u.sprite.zIndex = Math.round(u.x * (u.row[1] === 0 ? 1 : -1));
+      // the n-th troop on a spot: 3 px further back per troop in rows of four, a row 3 px higher
+      const n = pile.get(u) ?? 0;
+      const ox = -dir * (n % 4) * 3;
+      const oy = Math.min(3, Math.floor(n / 4)) * 3;
+      u.sprite.x = Math.round(u.x + ox + lunge);
+      u.sprite.y = Math.round(GY + 2 - bob - oy);
+      u.sprite.zIndex = Math.round(u.x * (u.row[1] === 0 ? 1 : -1)) - n;
       u.sprite.tint = flags & U_HURT ? 0xff9090 : 0xffffff;
       const hp = u.row[5];
       const g = u.bar;
       g.clear();
       if (hp < 100) {
         const w = Math.max(8, Math.round(u.sprite.width * 0.5));
-        const x0 = Math.round(u.x - w / 2);
-        const y0 = Math.round(GY - u.sprite.height - 3);
+        const x0 = Math.round(u.x + ox - w / 2);
+        const y0 = Math.round(GY - u.sprite.height - 3 - oy);
         g.rect(x0, y0, w, 2).fill(0x1a1626);
         g.rect(x0, y0, Math.max(1, Math.round((w * hp) / 100)), 2).fill(
           u.row[1] === 0 ? 0x6fdc4a : 0x6fdc4a,

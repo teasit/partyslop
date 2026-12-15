@@ -616,7 +616,12 @@ export class World {
         if (!u.fighting) {
           let x = u.x + d * UNIT[u.kind].speed * dt;
           if (ahead && (u.kind === 'ranged' || ahead.kind !== 'ranged')) {
-            const minGap = (UNIT[u.kind].w + UNIT[ahead.kind].w) / 2 + 2;
+            // ranged troops stack: one behind a ranged troop may stand on its spot (never past
+            // it), so a pile of them shoots at once instead of only the front one
+            const minGap =
+              u.kind === 'ranged' && ahead.kind === 'ranged'
+                ? 0
+                : (UNIT[u.kind].w + UNIT[ahead.kind].w) / 2 + 2;
             if (d * (ahead.x - x) < minGap) x = ahead.x - d * minGap;
           }
           if (target) {
