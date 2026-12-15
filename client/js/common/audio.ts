@@ -2967,10 +2967,10 @@ export class Chip {
   /**
    * Changes to another song or playlist the way a skip changes tracks: what played so far is cut
    * and the new music starts right away (music that follows the game, e.g. a team reaching a new
-   * age). The same name again changes nothing; nothing playing yet: like playMusic.
+   * age). The same name again changes nothing. playMusic does the same (it cuts the music before
+   * too); this name says what the game means.
    */
   switchMusic(name: string) {
-    if (this.ctx && this.music && this.music.name !== name) this.cutTrack();
     this.playMusic(name);
   }
 
@@ -3045,6 +3045,10 @@ export class Chip {
     }
   }
 
+  /**
+   * Stops the music and cuts what it played so far: long notes (the Nordic drones last minutes)
+   * must not ring on under the music that comes next.
+   */
   stopMusic(keepWanted = false) {
     const was = this.wanted;
     if (!keepWanted) this.wanted = null;
@@ -3054,6 +3058,7 @@ export class Chip {
     }
     clearInterval(this.music.timer);
     this.music = null;
+    this.cutTrack();
     this.emitTrack();
   }
 
@@ -3066,11 +3071,8 @@ export class Chip {
     m.fading = true;
     this.musicGain.gain.setTargetAtTime(0.0001, t, sec / 4);
     setTimeout(() => {
-      if (this.music === m) {
-        this.stopMusic();
-        // long notes must not come back with the volume
-        this.cutTrack();
-      }
+      // stopMusic cuts the long notes: they must not come back with the volume
+      if (this.music === m) this.stopMusic();
       this.musicGain.gain.cancelScheduledValues(c.currentTime);
       this.musicGain.gain.setValueAtTime(this.musicVol, c.currentTime);
     }, sec * 1000);
