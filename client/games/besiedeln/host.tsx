@@ -70,6 +70,9 @@ function Play({ data: x, api: base }: Props<'play'>) {
   const { t: tr, audio } = api;
   const island = useRef<Island | null>(null);
   const [roll, setRoll] = useState(0);
+  /** the last roll's dice: the table only has them once the dice landed */
+  const [rolled, setRolled] = useState<[number, number] | null>(null);
+  useEffect(() => setRolled(null), [t.dice?.join()]);
   useOnce(() => {
     // the island: Nordic ambience; Mars: electric ambience
     if (t.world === 'mars') audio.playMusic('mars');
@@ -79,6 +82,7 @@ function Play({ data: x, api: base }: Props<'play'>) {
     const i = island.current;
     if (e.e === 'roll') {
       audio.chips(4);
+      setRolled(e.dice);
       setRoll((r) => r + 1);
       i?.harvest(e.dice, e.gains);
       if (e.dice[0] + e.dice[1] === 7) setTimeout(() => audio.buzzer(), 1200);
@@ -144,7 +148,11 @@ function Play({ data: x, api: base }: Props<'play'>) {
               onIsland={(i) => (island.current = i)}
             />
             <div class="bs-dicebox">
-              <Dice dice={t.dice} rollKey={roll || null} seven={tr('besiedeln.robberSeven')} />
+              <Dice
+                dice={rolled ?? t.dice}
+                rollKey={roll || null}
+                seven={tr('besiedeln.robberSeven')}
+              />
             </div>
             {over && (
               <div class="bs-winner pop-in">

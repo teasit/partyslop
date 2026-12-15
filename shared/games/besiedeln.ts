@@ -61,6 +61,12 @@ export const HAND_LIMIT = 7;
 /** The bank trades this many of one resource for one of another (harbours: 3 : 1 and 2 : 1). */
 export const BANK_RATE = 4;
 
+/**
+ * The dice tumble this long on the screens. The server holds the roll's outcome (harvest, a 7's
+ * discarding and robber, the next moves) until they have landed.
+ */
+export const DICE_MS = 1200;
+
 /** Colours of the seats (in seat order). */
 export const SEAT_COLORS = ['#ff4057', '#4a8cff', '#f4f0ff', '#ff9a3c', '#b36bff', '#3ee0d0'];
 export const MAX_SEATS = SEAT_COLORS.length;

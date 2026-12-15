@@ -23,7 +23,8 @@ resource of each tile around it. No settlement may stand right next to another o
 
 1. **Roll** (a must). Every settlement next to a tile with the rolled number gets 1 of its
    resource, every city 2 – everybody, not only the player on turn. When the bank can't pay all of
-   a resource, nobody gets it (unless just one player would).
+   a resource, nobody gets it (unless just one player would). The roll counts once the dice have
+   landed on the screens: until then nobody gets cards, a 7 waits and nobody can act.
 2. **Trade**: with the bank 4 : 1, at a harbour 3 : 1 (or 2 : 1 for its resource), or offer a
    trade to everybody – the others answer yes or no on their phones, the player on turn picks one
    of the yeses.

@@ -6,7 +6,11 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { startServer, setupTable } from './helpers.ts';
 import { Engine, bestRoad, bestSpot } from '../server/games/besiedeln/engine.ts';
-import besiedeln, { KRAKEN_EVERY_MS, KRAKEN_SHOW_MS } from '../server/games/besiedeln/index.ts';
+import besiedeln, {
+  KRAKEN_EVERY_MS,
+  KRAKEN_SHOW_MS,
+  ROLL_HOLD_MS,
+} from '../server/games/besiedeln/index.ts';
 import {
   COST,
   RES,
@@ -493,6 +497,53 @@ test('besiedeln: the kraken rises now and then, three taps slay it – once (hid
   g.dispose();
   assert.equal(pending(isKraken).length, 0);
   assert.ok(besiedeln.achievements!.some((a) => a.id === 'krakenslayer' && a.secret));
+});
+
+test('besiedeln: a roll counts once the dice landed – no cards, moves or time-out before', () => {
+  const { g, log, fire, pending } = fakeGame(['A', 'B', 'C']);
+  const turnMs = 60_000;
+  g.start();
+  fire((ms) => ms > 0 && ms !== turnMs && ms !== ROLL_HOLD_MS && ms < KRAKEN_EVERY_MS - 45_000);
+  // the setup, played for everybody
+  while (g.g.phase === 'setup') {
+    const m = g.g.autoMove();
+    g.onPlayer(g.seats[m.seat], m.msg);
+  }
+  assert.equal(g.g.phase, 'roll');
+  const holds = () => pending((ms) => ms === ROLL_HOLD_MS).length;
+
+  // rolled: the screens still show the table of before while the dice tumble
+  const before = JSON.stringify(log.host.table);
+  const actor = g.seats[g.g.actor];
+  g.onPlayer(actor, { a: 'roll' });
+  assert.equal(holds(), 1, 'the dice tumble');
+  assert.equal(JSON.stringify(log.host.table), before, 'no cards, no 7, no new phase yet');
+  // nothing counts meanwhile
+  const no = g.g.no;
+  g.onPlayer(actor, { a: 'end' });
+  assert.equal(g.g.no, no, 'the turn does not end while the dice tumble');
+  fire((ms) => ms === ROLL_HOLD_MS);
+  assert.equal(log.host.table.turn.rolled, true, 'landed: the roll counts');
+  assert.deepEqual(log.host.table.dice, g.g.dice);
+
+  // a time-out during the tumble waits for it, then plays the rest of the turn – once
+  if (g.g.phase === 'discard') {
+    for (const s of [...g.g.discards.keys()])
+      g.onPlayer(g.seats[s], { a: 'discard', res: g.g.autoDiscard(s) });
+  }
+  while (g.g.phase === 'robber' || g.g.phase === 'steal') {
+    const m = g.g.autoMove();
+    g.onPlayer(g.seats[m.seat], m.msg);
+  }
+  g.onPlayer(actor, { a: 'end' });
+  assert.equal(g.g.phase, 'roll', 'the next player rolls');
+  const next = g.g.no;
+  fire((ms) => ms === turnMs); // their time runs out: rolled for them
+  assert.equal(holds(), 1);
+  assert.equal(g.g.no, next, 'waits for the dice');
+  fire((ms) => ms === ROLL_HOLD_MS);
+  assert.ok(g.g.no > next || g.g.phase === 'discard', 'then the rest of the turn is played');
+  assert.equal(log.host.log.filter((l: any) => l.k === 'auto').length, 1, 'logged once');
 });
 
 test('besiedeln: Mars – a setting, the same game in other names and pictures', async () => {
