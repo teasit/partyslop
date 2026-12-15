@@ -661,6 +661,53 @@
 }
 /* (no portrait layout: the pad is landscapeOnly) */
 
+/* a PC (usePadSession desk 'hud'): the TV picture fills the screen – the HUD in its empty top left
+   corner (clear of the top bar on the right), the status and the toasts below it; the round, the
+   clock and the countdown are on the TV already */
+.bl-pad.pad-hud .bl-hud {
+  right: auto;
+  top: 8px;
+  left: 0;
+  justify-content: flex-start;
+  align-items: center;
+}
+.bl-pad.pad-hud .bl-hud .chip {
+  font-size: 15px;
+}
+.bl-pad.pad-hud .bl-hud-c {
+  flex-direction: row;
+}
+.bl-pad.pad-hud .bl-kitbox {
+  zoom: 1;
+  justify-content: flex-start;
+  max-width: none;
+}
+.bl-pad.pad-hud :is(.bl-pclock, .bl-hud-r, .bl-pcount) {
+  display: none;
+}
+.bl-pad.pad-hud .bl-status {
+  left: 10px;
+  top: 52px;
+  transform: none;
+  max-width: 32vw;
+  text-align: left;
+  font-size: 15px;
+}
+.bl-pad.pad-hud .bl-status.won {
+  font-size: 18px;
+}
+.bl-pad.pad-hud .pp-pad-toast {
+  left: 10px;
+  top: 52px;
+  bottom: auto;
+  transform: none;
+  max-width: 32vw;
+  font-size: 15px;
+}
+.bl-pad.pad-hud:has(.bl-status:not(.hidden)) .pp-pad-toast {
+  top: 104px;
+}
+
 .bl-pwatch,
 .bl-pbreak {
   gap: 12px;

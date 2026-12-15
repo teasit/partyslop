@@ -1168,6 +1168,22 @@ body.tv-split:has(.pad-desk) {
 .pp-pad.pad-desk.pad-desk {
   --hud: 1;
 }
+/* `desk: 'hud'` (.pad-hud): no column – the TV picture fills the screen, the pad lies over it,
+   see-through. It still takes the clicks: a click in the picture would move the keys into it. */
+body.tv-split:has(.pad-hud) {
+  --tv-side: 0px;
+}
+body.tv-split:has(.pad-hud) .tv-pane {
+  inset: 0;
+}
+body.tv-split .pad-hud {
+  position: fixed !important;
+  z-index: 30;
+  background: transparent;
+}
+.pad-hud .pp-pad-gear {
+  display: none;
+}
 
 /* the remote's game settings on a narrow phone: the head's buttons (Alle / Keine) wrap below the
    label instead of sticking out */

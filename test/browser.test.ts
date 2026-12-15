@@ -865,6 +865,66 @@ async function lobbyWithPlayer(player: string) {
 }
 
 test(
+  'browser: Bombenstimmung on a PC – the TV picture fills the screen, the pad is a HUD over it',
+  { skip },
+  async () => {
+    const { host, code, cookie } = await lobbyWithPlayer('PcBomber');
+    const { page, errors, close } = await open(`/${code}`, cookie);
+    try {
+      await page.waitForSelector('.emote-float:not(.hidden) .emote-btn', { timeout: 10_000 });
+      host.send({ t: 'select', gameId: 'blast' });
+      await host.wait(
+        (m) => m.t === 'room' && m.selectedGame === 'blast' && m.players?.length >= 1,
+        5_000,
+        'blast selected with the player',
+      );
+      host.send({
+        t: 'start',
+        gameId: 'blast',
+        settings: { rounds: 1, roundTime: 90, items: ['bomb'], startKit: 'basic' },
+      });
+      await host.game('intro');
+      host.send({ t: 'next' });
+      await page.waitForSelector('.bl-pad.pad-desk.pad-hud', { timeout: 10_000 });
+      // no column next to the picture: it is as wide as the window, the pad lies over it
+      await page.waitForFunction(
+        `document.querySelector('.tv-pane').getBoundingClientRect().width === innerWidth`,
+        null,
+        { timeout: 5_000 },
+      );
+      const pad = await page.evaluate<{ w: number; bg: string }>(
+        `(() => { const el = document.querySelector('.bl-pad');
+          return { w: el.getBoundingClientRect().width, bg: getComputedStyle(el).backgroundImage }; })()`,
+      );
+      assert.equal(pad.w, await page.evaluate<number>('innerWidth'));
+      assert.equal(pad.bg, 'none', 'see-through');
+      // the HUD in the top left corner: ping and kit; the clock and ⚙ are left to the TV
+      await page.waitForSelector('.bl-hud .bl-kit', { timeout: 5_000 });
+      const hud = (await page.locator('.bl-hud').boundingBox())!;
+      const vw = await page.evaluate<number>('innerWidth');
+      assert.ok(hud.x < 20 && hud.y < 40 && hud.x + hud.width < vw / 2, JSON.stringify(hud));
+      assert.equal(await page.locator('.bl-pclock').isVisible(), false);
+      assert.equal(await page.locator('.pp-pad-gear').isVisible(), false);
+      // a click on the picture stays on the page: the keys still play
+      await page.mouse.click(vw * 0.4, 400);
+      await page.waitForTimeout(3_500);
+      await page.keyboard.down(' ');
+      await host.event(
+        (e: Msg) => e.e === 'tick' && e.t.some((a: Msg) => a.b.length),
+        5_000,
+        'Space drops a bomb',
+      );
+      await page.keyboard.up(' ');
+      if (process.env.PP_SHOT) await page.screenshot({ path: process.env.PP_SHOT });
+      assert.deepEqual(errors, []);
+    } finally {
+      await close();
+      host.close();
+    }
+  },
+);
+
+test(
   'browser: a PC player in the lobby sees the host screen under the top bar – no phone UI',
   { skip },
   async () => {

@@ -35,7 +35,8 @@ useCss('/games/blast/blast.css');
  * Phone of Bombenstimmung: a game pad (stick, bomb, detonator) – the arena is on the TV. The phone
  * shows the own kit and the ping, buzzes on explosions nearby, sends emotes (shown over the own
  * head on the TV) and turns into the ghost pad once its player is out. ⚙: the size of the pad
- * and which hand holds the stick (kept on the phone).
+ * and which hand holds the stick (kept on the phone). On a PC the TV picture fills the screen and
+ * the pad is only its HUD in the top left corner (ping, kit, curse, what happened).
  */
 export function mount(root: HTMLElement, api: Api) {
   return screenRouter<View, Api, BlastPlayerEvent>(
@@ -111,7 +112,8 @@ function Play({ data: x, api }: Props<'play'>) {
   useLayoutEffect(() => {
     right.current!.append(fuse, bomb);
   }, []);
-  usePadSession(pad);
+  // on a PC no column: the arena fills the screen, the HUD sits in its corner
+  usePadSession(pad, { desk: 'hud' });
   useListener(bomb, 'press', () => vibrate(12));
   useListener(fuse, 'press', () => vibrate(12));
   useController(() => ({
