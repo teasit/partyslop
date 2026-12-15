@@ -167,11 +167,17 @@ export class Room {
   /** the lobby code, also the URL (/<code>) */
   code: string;
   manager: RoomManager | null;
-  /** the VIP profile that opened the lobby – only it may show the host screen */
+  /**
+   * the lobby's VIP: the profile that opened it – or, after it left, the VIP that took it over
+   * (handOver). Only it may show the host screen and has the remote.
+   */
   owner: string | null = null;
   createdAt = Date.now();
   lastActive = Date.now();
-  /** last heartbeat of any host screen (or its connect) – see RoomManager.sweep / HOST_TIMEOUT */
+  /**
+   * when the lobby's VIP was last seen: a heartbeat of their host screen, or their phone connected
+   * here – see RoomManager.sweep / HOST_TIMEOUT
+   */
   hostSeen = Date.now();
   hosts = new Set<Socket>();
   /** profileId → its sockets (a phone may be connected twice for a moment) */
@@ -935,11 +941,57 @@ export class Room {
     this.hosts.delete(ws);
   }
 
-  /** A host screen sent something (heartbeat or command): it is still there. Read-only TV views don't count. */
+  /**
+   * A host screen sent something (heartbeat or command): it is still there. Only the host screens of
+   * the lobby's VIP keep the lobby open; read-only TV views don't count.
+   */
   hostAlive(ws: Socket) {
     if (ws.viewer) return;
     ws.lastHb = Date.now();
-    this.hostSeen = ws.lastHb;
+    if (ws.hostPid === this.owner) this.hostSeen = ws.lastHb;
+  }
+
+  /** The lobby's VIP has a host screen open (not a read-only TV view). */
+  ownerTv(): boolean {
+    if (!this.owner) return false;
+    for (const ws of this.hosts) if (!ws.viewer && ws.hostPid === this.owner) return true;
+    return false;
+  }
+
+  /** The lobby's VIP is here with a phone (an open connection). */
+  ownerPhone(): boolean {
+    return !!this.owner && !!this.socks.get(this.owner)?.size;
+  }
+
+  /**
+   * The lobby's VIP is gone (no host screen, no phone for HOST_TIMEOUT): a random VIP among the
+   * players still connected takes the lobby over – the remote, the host screen (/host/<CODE> with
+   * their login) and the per-VIP settings (rating limit, AI moderator, favorites) follow. Host
+   * screens of the old VIP are closed. False: no VIP left, the lobby closes.
+   */
+  handOver(): boolean {
+    const { store } = this.d;
+    const vips = [...this.socks]
+      .filter(([pid, set]) => {
+        const p = store.profile(pid);
+        return pid !== this.owner && !!p?.vip && !p.guest && [...set].some((ws) => !ws.bot);
+      })
+      .map(([pid]) => pid);
+    if (!vips.length) return false;
+    const before = this.rating;
+    const old = this.owner;
+    this.owner = vips[Math.floor(Math.random() * vips.length)];
+    this.hostSeen = Date.now();
+    for (const ws of [...this.hosts])
+      if (!ws.viewer && ws.hostPid !== this.owner) ws.close(4403, 'not_owner');
+    const name = (pid: string | null) => (pid && store.profile(pid)?.name) || '?';
+    console.log(
+      `[partyslop] Lobby ${this.code}: ${name(old)} ist weg, ${name(this.owner)} übernimmt`,
+    );
+    // everybody gets the new room (the new VIP's phone its remote), the TVs a changed rating
+    this.ratingChanged(before);
+    this.notifyLobby();
+    return true;
   }
 
   addPlayer(socket: Socket, pid: string): PlayerSocket {

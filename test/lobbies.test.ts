@@ -432,6 +432,91 @@ test(
   },
 );
 
+test(
+  "the lobby's VIP keeps it open from a phone; when they leave, a random VIP takes over",
+  { timeout: 40_000 },
+  async () => {
+    const s = await startServer({ env: { HOST_TIMEOUT: '1', AWAY_TIMEOUT: '1' } });
+    const beats: NodeJS.Timeout[] = [];
+    try {
+      // a VIP opens a lobby without a TV and plays on a phone
+      const owner = await newHost(s, 'Olga');
+      const opened = await req('POST', `${s.P}/api/host/lobby`, { cookie: owner.cookie });
+      assert.equal(opened.status, 200, opened.text);
+      const { code } = opened.json;
+      const olgaDev = await newDevice(s, code);
+      const login = await req('POST', `${s.P}/api/profile/vip`, {
+        cookie: olgaDev,
+        body: { id: owner.id, pin: '1357' },
+      });
+      assert.equal(login.status, 200, login.text);
+      const olga = phoneWs(s, olgaDev, code);
+      await olga.wait((m) => m.t === 'room' && m.vip, 3000, 'remote on the VIP phone');
+      // the app goes into the background: without a TV it isn't taken out for being away
+      olga.send({ t: 'hb', v: false });
+
+      // two more VIPs and a normal player join (they keep beating)
+      const join = async (name: string, vip: boolean) => {
+        const p = await player(s, code, name);
+        if (vip) assert.equal((await setVip(s, p.prof.id, '2468')).status, 200);
+        const ws = phoneWs(s, p.cookie, code);
+        await ws.wait((m) => m.t === 'room', 3000, `${name} in`);
+        beats.push(setInterval(() => ws.send({ t: 'hb' }), 300));
+        return { ...p, ws };
+      };
+      const vera = await join('Vera', true);
+      const wim = await join('Wim', true);
+      const paul = await join('Paul', false);
+      await new Promise((r) => setTimeout(r, 3500));
+      assert.equal(olga.ws.readyState, 1, "the VIP's phone is still connected");
+      assert.equal(paul.ws.ws.readyState, 1, 'the lobby is still open');
+      for (const p of [vera, wim, paul])
+        assert.ok(!p.ws.msgs.some((m) => m.t === 'room' && m.vip), `${p.prof.name}: no remote`);
+
+      // the VIP leaves: one of the other VIPs (never the normal player) gets the remote
+      olga.close();
+      const heir = await Promise.race(
+        [vera, wim].map((p) =>
+          p.ws
+            .wait((m) => m.t === 'room' && m.vip, 6000, 'handed over')
+            .then(
+              () => p,
+              () => null,
+            ),
+        ),
+      );
+      assert.ok(heir, 'a VIP took over');
+      const other = heir === vera ? wim : vera;
+      await new Promise((r) => setTimeout(r, 300));
+      assert.ok(!other.ws.msgs.some((m) => m.t === 'room' && m.vip), 'only one VIP takes over');
+      assert.ok(!paul.ws.msgs.some((m) => m.t === 'room' && m.vip), 'never a normal player');
+      assert.equal(paul.ws.ws.readyState, 1, 'the lobby stays open');
+
+      // the old VIP may not show the host screen any more, the new one may
+      const oldTv = await openHost(s, code, owner.cookie);
+      assert.equal(await oldTv.closed, 4403);
+      const heirLogin = await req('POST', `${s.P}/api/host/login`, {
+        body: { id: heir.prof.id, pin: '2468' },
+      });
+      assert.equal(heirLogin.status, 200, heirLogin.text);
+      const heirCookie = (heirLogin.headers.get('set-cookie') || '').split(';')[0];
+      const tv = await openHost(s, code, heirCookie);
+      assert.equal((await tv.wait((m) => m.t === 'room', 3000, 'host screen')).code, code);
+      tv.close();
+
+      // the last VIPs leave: nobody can take over, the lobby closes
+      for (const b of beats.splice(0)) clearInterval(b);
+      beats.push(setInterval(() => paul.ws.send({ t: 'hb' }), 300));
+      heir.ws.close();
+      other.ws.close();
+      assert.equal(await paul.ws.closed, 4004);
+    } finally {
+      for (const b of beats) clearInterval(b);
+      await s.stop();
+    }
+  },
+);
+
 test('admin status: only lobbies with a connected phone are busy (for update scripts)', async () => {
   // own server: the other tests leave lobbies open
   const s = await startServer();
