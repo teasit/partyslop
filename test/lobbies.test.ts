@@ -727,11 +727,10 @@ test("the owner's lobby control on a PC: TV lobby commands, no TV", async () => 
   await guest.wait((m) => m.t === 'room' && m.tv, 3000, 'TV here');
   tv.close();
   await guest.wait((m) => m.t === 'room' && !m.tv, 3000, 'TV gone');
-  // the panel starts a game; one with a PC layout needs no TV picture next to it
-  assert.ok(!guest.msgs.some((m: Msg) => m.t === 'room' && m.wideGame), 'Dummkopf: no PC layout');
+  // the panel starts a game
   panel.send({ t: 'select', gameId: 'besiedeln' });
   panel.send({ t: 'start', gameId: 'besiedeln' });
-  await guest.wait((m) => m.t === 'room' && m.phase !== 'lobby' && m.wideGame, 5000, 'Besiedeln');
+  await guest.wait((m) => m.t === 'room' && m.phase !== 'lobby', 5000, 'Besiedeln');
   for (const c of [panel, sneaky, guest, owner]) c.close();
 });
 

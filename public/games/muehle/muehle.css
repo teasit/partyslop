@@ -407,3 +407,18 @@
   align-items: center;
   gap: 12px;
 }
+
+/* the PC layout: the board as big as the stage allows */
+.mhp.wf .mhp-board {
+  --mh: min(52vw, calc(var(--app-h, 100dvh) - 260px));
+}
+.mhp.wf .wf-stage {
+  align-items: center;
+}
+.mhp.wf .mhp-top {
+  flex-direction: column;
+  align-items: stretch;
+}
+.mhp.wf .mh-vs {
+  text-align: center;
+}

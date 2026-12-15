@@ -25,7 +25,12 @@
     "rounds": "{n} rounds",
     "roundsAll": "Until the bag is empty"
   },
-  "premium": { "l": "2L", "L": "3L", "w": "2W", "W": "3W" },
+  "premium": {
+    "l": "2L",
+    "L": "3L",
+    "w": "2W",
+    "W": "3W"
+  },
   "bag": "{n} in the bag",
   "round": "Round {n}/{total}",
   "roundOnly": "Round {n}",
@@ -103,7 +108,8 @@
       "blank": "Pick a letter for the blank.",
       "swap": "No more swapping – not enough tiles in the bag.",
       "not_your_turn": "It's not your turn."
-    }
+    },
+    "keys": "A/D ←/→ letter · click place · right click undo · Enter lock in · or drag"
   },
   "stats": {
     "played": "Schrabbeln played",
@@ -114,9 +120,18 @@
     "doubts": "Times doubted"
   },
   "ach": {
-    "bingo": { "name": "All Seven", "desc": "Laid all seven tiles in one turn." },
-    "big": { "name": "Wordsmith", "desc": "60 points or more in one turn." },
-    "survivor": { "name": "Told you so", "desc": "A doubted word passed the check." },
+    "bingo": {
+      "name": "All Seven",
+      "desc": "Laid all seven tiles in one turn."
+    },
+    "big": {
+      "name": "Wordsmith",
+      "desc": "60 points or more in one turn."
+    },
+    "survivor": {
+      "name": "Told you so",
+      "desc": "A doubted word passed the check."
+    },
     "overruled": {
       "name": "Human beats machine",
       "desc": "The AI said no, but the players let your word count."

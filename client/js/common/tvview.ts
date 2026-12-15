@@ -25,7 +25,7 @@ export interface TvView {
    * (`?embed&control`) – on a PC the owner hosts and plays in one window
    */
   setControl(on: boolean): void;
-  /** the running game has its own PC layout (GameDef.wide): no picture next to it, 📺 opens it */
+  /** the page shows a game in its PC layout (WideFrame): no picture next to it, 📺 opens it */
   setNative(on: boolean): void;
   /**
    * the lobby: the TV page is laid out to the pane's own shape (no black bars) – games keep the

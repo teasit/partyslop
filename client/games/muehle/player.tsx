@@ -2,6 +2,7 @@ import { useEffect, useState } from 'preact/hooks';
 import { useCss, screenRouter } from '/js/common/ui.js';
 import { screen, useGameEvent, type ScreenProps } from '/js/ui/screen.js';
 import { Face, IconText, PlayerIntro, PlayerMessage, TimerBar } from '/js/ui/components.js';
+import { WideFrame, useWide } from '/js/ui/wide.js';
 import { Board, Hand, lost, phaseText, resultText } from './board.js';
 import type { GamePart } from '/shared/protocol.js';
 import type { PlayerApi } from '/js/common/api.js';
@@ -116,18 +117,59 @@ function Play({ data: x, api }: Props<'play'>) {
   }, [owes, x.key, b.endsAt, a?.kind]);
   const res = resultText(api, b);
   const w = b.result?.winner;
+  const wide = useWide();
+  const board = (
+    <div class="mhp-board">
+      <Board b={b} can={can} selected={selected} onTap={a ? tap : null} />
+      {b.hand[x.me] ? <Hand n={b.hand[x.me]} side={x.me} /> : null}
+    </div>
+  );
+  const chips = (
+    <>
+      <PlayerChip api={api} x={x} s={x.me} />
+      <span class="mh-vs">vs</span>
+      <PlayerChip api={api} x={x} s={x.me === 0 ? 1 : 0} />
+    </>
+  );
+  const status =
+    error?.on === x ? (
+      <div class="mhp-status err">{error.text}</div>
+    ) : a ? (
+      <div class="mhp-status mine">
+        {a.kind === 'remove'
+          ? t('muehle.player.remove')
+          : a.kind === 'place'
+            ? t('muehle.player.place')
+            : a.fly
+              ? t('muehle.player.fly')
+              : t('muehle.player.move')}
+      </div>
+    ) : (
+      <div class="mhp-status">
+        {`${t('muehle.player.wait', { name: api.player(b.pids[b.turn]).name })} (${phaseText(api, b)})`}
+      </div>
+    );
+  // a PC: my match big, clicked right there – once it is over the page goes back to the phone
+  // layout, and the TV picture next to it shows the matches still running
+  if (wide && !res)
+    return (
+      <WideFrame
+        cls="mhp"
+        stage={board}
+        mine={
+          <>
+            <TimerBar endsAt={b.endsAt} />
+            {status}
+          </>
+        }
+        table={<div class="mhp-top">{chips}</div>}
+      />
+    );
   return (
     <div class="g-col mhp">
-      <div class="mhp-top">
-        <PlayerChip api={api} x={x} s={x.me} />
-        <span class="mh-vs">vs</span>
-        <PlayerChip api={api} x={x} s={x.me === 0 ? 1 : 0} />
-      </div>
+      <div class="mhp-top">{chips}</div>
       <TimerBar endsAt={b.result ? null : b.endsAt} />
-      <div class="mhp-board">
-        <Board b={b} can={can} selected={selected} onTap={a ? tap : null} />
-        {b.hand[x.me] ? <Hand n={b.hand[x.me]} side={x.me} /> : null}
-      </div>
+      {board}
       {error?.on === x ? (
         <div class="mhp-status err">{error.text}</div>
       ) : res ? (

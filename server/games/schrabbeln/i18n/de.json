@@ -25,7 +25,12 @@
     "rounds": "{n} Runden",
     "roundsAll": "Bis der Beutel leer ist"
   },
-  "premium": { "l": "2B", "L": "3B", "w": "2W", "W": "3W" },
+  "premium": {
+    "l": "2B",
+    "L": "3B",
+    "w": "2W",
+    "W": "3W"
+  },
   "bag": "{n} im Beutel",
   "round": "Runde {n}/{total}",
   "roundOnly": "Runde {n}",
@@ -103,7 +108,8 @@
       "blank": "Wähle einen Buchstaben für den Joker.",
       "swap": "Tauschen geht nicht mehr – zu wenig im Beutel.",
       "not_your_turn": "Du bist nicht dran."
-    }
+    },
+    "keys": "A/D ←/→ Buchstabe · Klick legen · Rechtsklick zurück · Enter Wort legen · oder ziehen"
   },
   "stats": {
     "played": "Schrabbeln gespielt",
@@ -114,8 +120,14 @@
     "doubts": "Mal angezweifelt"
   },
   "ach": {
-    "bingo": { "name": "Alle Sieben", "desc": "Alle sieben Steine in einem Zug gelegt." },
-    "big": { "name": "Wortgewaltig", "desc": "60 Punkte oder mehr mit einem Zug." },
+    "bingo": {
+      "name": "Alle Sieben",
+      "desc": "Alle sieben Steine in einem Zug gelegt."
+    },
+    "big": {
+      "name": "Wortgewaltig",
+      "desc": "60 Punkte oder mehr mit einem Zug."
+    },
     "survivor": {
       "name": "Echt jetzt!",
       "desc": "Ein angezweifeltes Wort hat die Prüfung überstanden."

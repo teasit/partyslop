@@ -60,7 +60,8 @@
       "no_target": "Diese Karte ist schon geschlagen.",
       "not_in_hand": "Die Karte hast du nicht mehr.",
       "must_lead": "Erst muss eine Karte ausgespielt werden."
-    }
+    },
+    "keys": "1–9 Karte wählen · Enter spielen · Esc abwählen"
   },
   "stats": {
     "played": "Dummkopf gespielt",
@@ -70,10 +71,22 @@
     "caught": "Schummler erwischt"
   },
   "ach": {
-    "dummkopf": { "name": "Dummkopf", "desc": "Als Letzter noch Karten auf der Hand gehabt." },
-    "first_out": { "name": "Schnell weg", "desc": "Als Erster raus (mind. 3 Spieler)." },
-    "wall": { "name": "Bollwerk", "desc": "Sechs Karten in einem Stich abgewehrt." },
-    "eagle": { "name": "Falkenauge", "desc": "Einen Schummler erwischt." },
+    "dummkopf": {
+      "name": "Dummkopf",
+      "desc": "Als Letzter noch Karten auf der Hand gehabt."
+    },
+    "first_out": {
+      "name": "Schnell weg",
+      "desc": "Als Erster raus (mind. 3 Spieler)."
+    },
+    "wall": {
+      "name": "Bollwerk",
+      "desc": "Sechs Karten in einem Stich abgewehrt."
+    },
+    "eagle": {
+      "name": "Falkenauge",
+      "desc": "Einen Schummler erwischt."
+    },
     "card_shark": {
       "name": "Falschspieler",
       "desc": "In einem Spiel dreimal unbemerkt geschummelt."

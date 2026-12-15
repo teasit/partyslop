@@ -1238,6 +1238,15 @@ body.pp-landscape #app {
   gap: 8px;
   min-width: 0;
 }
+/* the stage as high as the window: the page minus header, emote bar and paddings */
+.wf.fill .wf-stage {
+  height: calc(var(--app-h, 100dvh) - var(--wf-chrome, 176px));
+}
+.wf.fill .wf-stage > :last-child {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+}
 .wf-side {
   display: flex;
   flex-direction: column;
@@ -1255,6 +1264,46 @@ body.pp-landscape #app {
   flex-direction: column;
   gap: 6px;
   padding: 10px;
+}
+.wf-table-title {
+  margin: 0 0 2px;
+  font-size: 0.9rem;
+  color: var(--cyan);
+}
+.wf-seat {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 6px;
+  border-left: 4px solid var(--seat, transparent);
+}
+.wf-seat.on {
+  background: var(--panel2);
+  box-shadow: 0 0 0 2px var(--yellow);
+}
+.wf-seat.me .wf-seat-name {
+  color: var(--yellow);
+}
+.wf-seat-dot {
+  width: 20px;
+  height: 20px;
+  background: var(--seat, var(--panel3));
+}
+.wf-seat-name {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.wf-seat-name small {
+  color: var(--muted, #8a80b0);
+  font-size: 0.75em;
+}
+.wf-seat-score {
+  color: var(--yellow);
 }
 
 /* ---------------------------------------------------------------- the TV picture (client/js/common/tvview.ts)

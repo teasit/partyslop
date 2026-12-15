@@ -862,8 +862,6 @@ export class Room {
     };
     // a TV plays the game's sound: the PCs are quiet by default
     if (this.tvCount()) msg.tv = true;
-    // the running game is played in its own PC layout on a big screen (no TV picture next to it)
-    if (this.phase !== 'lobby' && this.gameDef()?.wide) msg.wideGame = true;
     // the VIP remote control needs what the TV lobby shows – only the lobby's own VIP has one
     if (pid === this.owner && this.d.store.profile(pid)?.vip) {
       msg.vip = {

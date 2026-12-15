@@ -60,7 +60,8 @@
       "no_target": "That card has already been beaten.",
       "not_in_hand": "You don't have that card anymore.",
       "must_lead": "A card has to be played first."
-    }
+    },
+    "keys": "1–9 pick a card · Enter play · Esc deselect"
   },
   "stats": {
     "played": "Durak played",
@@ -70,10 +71,25 @@
     "caught": "Cheaters caught"
   },
   "ach": {
-    "dummkopf": { "name": "Fool", "desc": "Was the last one with cards in hand." },
-    "first_out": { "name": "Off and away", "desc": "First one out (at least 3 players)." },
-    "wall": { "name": "Bulwark", "desc": "Fended off six cards in one trick." },
-    "eagle": { "name": "Eagle eye", "desc": "Caught a cheater." },
-    "card_shark": { "name": "Card shark", "desc": "Cheated unnoticed three times in one game." }
+    "dummkopf": {
+      "name": "Fool",
+      "desc": "Was the last one with cards in hand."
+    },
+    "first_out": {
+      "name": "Off and away",
+      "desc": "First one out (at least 3 players)."
+    },
+    "wall": {
+      "name": "Bulwark",
+      "desc": "Fended off six cards in one trick."
+    },
+    "eagle": {
+      "name": "Eagle eye",
+      "desc": "Caught a cheater."
+    },
+    "card_shark": {
+      "name": "Card shark",
+      "desc": "Cheated unnoticed three times in one game."
+    }
   }
 }

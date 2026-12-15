@@ -569,3 +569,47 @@
     padding-bottom: 6px;
   }
 }
+
+/* the PC layout: the board as big as the stage allows, my rack along its bottom */
+.sbp.wf .sbp-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  position: relative;
+}
+.sbp.wf .sbp-boardbox {
+  --sb-fit: min(52vw, calc(var(--app-h, 100dvh) - 176px - 96px));
+  overflow: visible;
+}
+.sbp.wf .sbp-rack {
+  --sb-cell: 56px;
+}
+.sbp.wf .sb-sq.tap {
+  cursor: pointer;
+}
+.sbp.wf .sbp-rack .sb-tile {
+  cursor: grab;
+}
+.sbp.wf .sb-tile.lifted {
+  opacity: 0.3;
+}
+.sbp-drag {
+  position: fixed;
+  z-index: 50;
+  pointer-events: none;
+  --sb-cell: 56px;
+  font-size: calc(var(--sb-cell) * 0.6);
+  transform: translate(-50%, -50%) scale(1.1);
+}
+.sbp.wf .wf-mine {
+  align-items: stretch;
+}
+.sbp.wf .sbp-btns {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.sbp-keys {
+  font-size: 0.72rem;
+  text-align: center;
+}
