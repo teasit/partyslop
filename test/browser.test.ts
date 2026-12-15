@@ -555,7 +555,8 @@ test(
     await tv.page.waitForSelector('.topbar .sound-btn', { timeout: 10_000 });
     // no separate music and sound effect buttons any more
     assert.equal(await tv.page.locator('.topbar .sound-btn').count(), 1);
-    assert.equal(await tv.page.locator('.topbar > button.btn.icon').count(), 0);
+    // (the game's ⏸ ⏩ 🏠 icons wait hidden in the lobby)
+    assert.equal(await tv.page.locator('.topbar > button.btn.icon:not(.hidden)').count(), 0);
     await tv.page.click('.topbar .sound-btn');
     assert.equal(await tv.page.locator('.sound-pop:not(.hidden) .music-slider').count(), 2);
 
@@ -567,7 +568,9 @@ test(
     const phone = await open(`/${room.code}`, cookie, async (p) =>
       p.on('websocket', (ws) => ws.on('framereceived', (f) => frames.push(String(f.payload)))),
     );
-    await phone.page.waitForSelector('.p-header .sound-btn', { timeout: 10_000 });
+    // a PC (this window): its 🔊 is the one in the host screen's top bar, the only one
+    await phone.page.waitForSelector('.topbar .sound-btn', { timeout: 10_000 });
+    assert.equal(await phone.page.locator('.sound-btn:visible').count(), 1);
     await host.wait(
       (m) => m.t === 'room' && m.players.some((p: Msg) => p.name === 'Sol' && p.online),
       10_000,
@@ -599,53 +602,93 @@ test(
 );
 
 test(
-  'browser: HOST on a PC asks – Host & play runs the TV lobby with its buttons in the lobby page',
+  'browser: HOST on a PC opens the host screen – 🎮 Mitspielen plays under the top bar, 📺 only hosts again',
   { skip },
   async () => {
-    const { cookie } = await newHost(b.srv, 'DeskHost');
+    const { cookie } = await newHost(b.srv, 'PcHost');
     const ctx = await b.browser.newContext({ viewport: { width: 1440, height: 900 } });
     const [name, value] = cookie.split('=');
     await ctx.addCookies([{ name, value, url: b.srv.P }]);
     try {
       const { page, errors } = await b.openIn(ctx, '/?host');
-      // still logged in: no profile picker, no PIN – two ways to host: this is the TV, or play too
-      await page.waitForSelector('.host-choice', { timeout: 10_000 });
-      assert.equal(await page.locator('.profile-item').count(), 0);
-      assert.equal(await page.locator('.host-choice').count(), 2);
-      // back (to the start page) opens no lobby: it opens with the choice
-      const lobbies = async () =>
-        (await adminReq(b.srv, 'GET', '/api/admin/status')).json.lobbies as number;
-      const before = await lobbies();
-      await page.click('.host-back');
-      await page.click('.landing-btn.cyan');
-      await page.waitForSelector('.host-choice', { timeout: 10_000 });
-      assert.equal(await lobbies(), before, 'no lobby before the choice');
-      await page.click('.host-choice.yellow');
-      await page.waitForURL(/\/[A-Z]{5}$/, { timeout: 10_000 });
-      const code = new URL(page.url()).pathname.slice(1);
-      // the TV pane is the TV lobby with the VIP's buttons: a click there picks the game
-      await page.waitForSelector(`.tv-frame[src="/tv/${code}?embed&speaker&control"]`, {
-        state: 'attached',
+      // still logged in: no profile picker, no PIN, no question – the host screen
+      await page.waitForURL(/\/tv\/[A-Z]{5}$/, { timeout: 10_000 });
+      const code = new URL(page.url()).pathname.slice(4);
+      await page.waitForFunction(APP_READY, null, { timeout: 10_000 });
+      assert.equal(await page.evaluate(`document.body.classList.contains('viewer')`), false);
+      // one 🔊 for this screen, hosting or playing: the same button, the same settings
+      const music = async (set?: string) => {
+        await page.click('.topbar .sound-btn');
+        const slider = page.locator('.sound-pop:not(.hidden) .music-slider').first();
+        if (set) await slider.fill(set);
+        const v = await slider.inputValue();
+        await page.click('.topbar .sound-btn');
+        return v;
+      };
+      const soundLook = () =>
+        page.evaluate<string>(`document.querySelector('.topbar .sound-btn').className`);
+      const hostLook = await soundLook();
+      await music('30');
+      // 🎮 Mitspielen: the lobby page in its PC layout – the host screen fills it (with the
+      // owner's buttons), the platform's top bar above, no phone UI
+      await page.click('.play-here', { timeout: 10_000 });
+      await page.waitForURL(new RegExp(`/${code}$`), { timeout: 10_000 });
+      await page.waitForSelector('.topbar .pc-host-only', { timeout: 10_000 });
+      await page.waitForFunction(`document.body.classList.contains('pc-solo')`, null, {
         timeout: 10_000,
       });
-      const tv = page.frameLocator('.tv-frame');
-      await tv.locator('body.viewer.control .game-card').first().waitFor({ timeout: 10_000 });
-      // the lobby fills the pane (laid out to its shape, no black bars)
-      await page.waitForFunction(
-        `(() => { const f = document.querySelector('.tv-frame'), p = document.querySelector('.tv-pane');
-          const a = f.getBoundingClientRect(), b = p.getBoundingClientRect();
-          return Math.abs(a.height - b.height) < 2 && Math.abs(a.width - b.width) < 2; })()`,
-        null,
-        { timeout: 10_000 },
+      assert.equal(await page.locator('.tv-btn:visible, .emote-bar:visible').count(), 0);
+      assert.equal(
+        await page.evaluate(`!!document.querySelector('.tv-frame').src.includes('control')`),
+        true,
       );
-      await tv.locator('.game-card', { hasText: 'Mühle' }).click();
+      assert.equal(await soundLook(), hostLook);
+      assert.equal(await music(), '30');
+      await music('70');
+      // the host screen's buttons work in the picture: a click picks the game
+      const tv = page.frameLocator('.tv-frame');
+      await tv.locator('.game-card', { hasText: 'Mühle' }).click({ timeout: 10_000 });
       await tv.locator('.game-card.selected', { hasText: 'Mühle' }).waitFor({ timeout: 10_000 });
-      // the TV (Nur Hosten) can still turn into this page: 🎮 Mitspielen
-      const tvPage = await ctx.newPage();
-      await tvPage.goto(`${b.srv.P}/tv/${code}`);
-      await tvPage.click('.play-here', { timeout: 10_000 });
-      await tvPage.waitForURL(new RegExp(`/${code}$`), { timeout: 10_000 });
-      await tvPage.close();
+      // I am in the list – the lobby's owner has no ✕
+      const mine = tv.locator('.player-row', { hasText: 'PcHost' });
+      await mine.waitFor({ timeout: 10_000 });
+      assert.equal(await mine.locator('.kick').count(), 0);
+      // the profile slides in from the side; its editor takes the same panel's place, and cancel
+      // comes back to the profile – one panel, the lobby stays behind it
+      await page.click('.topbar .pc-profile');
+      await page.waitForSelector('.sheet .sheet-head', { timeout: 10_000 });
+      await page.click('.sheet-head .btn.block');
+      await page.waitForSelector('.sheet .editor-preview-box', { timeout: 10_000 });
+      assert.equal(await page.locator('.sheet').count(), 1);
+      assert.equal(await page.locator('.sheet .sheet-head').count(), 0);
+      assert.equal(await page.evaluate(`document.body.classList.contains('pc-solo')`), true);
+      await page.locator('.sheet .btn.block.ghost').last().click();
+      await page.waitForSelector('.sheet .sheet-head', { timeout: 10_000 });
+      await page.click('.sheet-close');
+      // in a game: the owner's ⏸ ⏩ 🏠 are icons, every button of the bar as high as the others
+      const host = await openHost(b.srv, code, cookie);
+      host.send({ t: 'start', gameId: 'memory', settings: {} });
+      await page.waitForSelector('.topbar .topbar-abort:not(.hidden)', { timeout: 10_000 });
+      const bar = await page.evaluate<{ text: string; h: number }[]>(
+        `[...document.querySelectorAll('.topbar button')].filter((b) => b.offsetWidth).map((b) => ({ text: b.textContent.trim(), h: Math.round(b.getBoundingClientRect().height) }))`,
+      );
+      assert.deepEqual(new Set(bar.map((x) => x.h)).size, 1, JSON.stringify(bar));
+      assert.deepEqual(
+        bar.map((x) => x.text),
+        bar.map(() => ''),
+      );
+      host.send({ t: 'abort' });
+      host.close();
+      await page.waitForFunction(`document.body.classList.contains('pc-solo')`, null, {
+        timeout: 10_000,
+      });
+      // 📺 (lit while playing): back to only hosting – I leave the players
+      await page.click('.pc-host-only');
+      await page.waitForURL(new RegExp(`/tv/${code}$`), { timeout: 10_000 });
+      await page.waitForSelector('.topbar .play-here', { timeout: 10_000 });
+      assert.equal(await music(), '70');
+      await page.waitForSelector('.player-row', { timeout: 10_000 }).catch(() => {});
+      assert.equal(await page.locator('.player-row', { hasText: 'PcHost' }).count(), 0);
       assert.deepEqual(errors, []);
     } finally {
       await ctx.close();
@@ -706,6 +749,13 @@ test(
       await page.click('.nav-btn.yellow');
       await page.waitForSelector('.remote-invite', { timeout: 10_000 });
       assert.equal(await page.textContent('.remote-invite-code b'), code);
+      // the lobby's options in one group (Neue Lobby with them), the games in two columns that
+      // fit the phone – no sideways scrolling
+      await page.locator('.remote-switches .btn', { hasText: 'Neue Lobby' }).waitFor();
+      const fit = await page.evaluate<{ cols: number; over: number }>(
+        `(() => { const s = document.querySelector('.remote-games').closest('.sheet'); return { cols: getComputedStyle(document.querySelector('.remote-games')).gridTemplateColumns.split(' ').length, over: s.scrollWidth - s.clientWidth }; })()`,
+      );
+      assert.deepEqual(fit, { cols: 2, over: 0 });
       await page.click('.remote-invite button[aria-label]');
       await page.waitForFunction(
         `document.querySelector('.remote-qr:not(.hidden)')?.naturalWidth > 0`,
@@ -756,13 +806,12 @@ test(
 );
 
 test(
-  'browser: HOST on a big screen – Nur Hosten opens the host screen /tv/<CODE>',
+  'browser: HOST on a big screen opens the host screen /tv/<CODE> right away',
   { skip },
   async () => {
     const { cookie } = await newHost(b.srv, 'BigScreenHost');
     const { page, errors, close } = await open('/?host', cookie);
-    // a big screen asks first: this is the TV (Nur Hosten) or play here too
-    await page.click('.host-choice:not(.yellow)', { timeout: 10_000 });
+    // no question (Nur Hosten or play too): 🎮 Mitspielen on the host screen is the way to play
     await page.waitForURL(/\/tv\/[A-Z]{5}$/, { timeout: 10_000 });
     await page.waitForFunction(APP_READY, null, { timeout: 10_000 });
     assert.equal(await page.evaluate(`document.body.classList.contains('viewer')`), false);
@@ -782,31 +831,33 @@ async function lobbyWithPlayer(player: string) {
 }
 
 test(
-  'browser: a wide player page shows the TV picture next to the controls',
+  'browser: a PC player in the lobby sees the host screen under the top bar – no phone UI',
   { skip },
   async () => {
-    const { host, code, cookie } = await lobbyWithPlayer('SplitView');
+    const { host, code, cookie } = await lobbyWithPlayer('PcPlayer');
     const { page, errors, close } = await open(`/${code}`, cookie);
     try {
-      await page.waitForFunction(`document.body.classList.contains('tv-split')`, null, {
+      await page.waitForSelector('.topbar .arcade-btn', { timeout: 10_000 });
+      await page.waitForFunction(`document.body.classList.contains('pc-solo')`, null, {
         timeout: 10_000,
       });
-      // the read-only TV view, silent, without its top bar
-      const frame = page.frameLocator('.tv-frame');
-      await frame.locator('body.viewer.embed').waitFor({ state: 'attached', timeout: 10_000 });
-      assert.equal(await frame.locator('.topbar').count(), 0);
-      // 📺 hides it (and it stays hidden after a reload), and shows it again
-      await page.click('.tv-btn');
-      assert.equal(await page.evaluate(`document.body.classList.contains('tv-split')`), false);
+      // the read-only TV picture fills the page; no phone lobby, emote bar or 📺 toggle
       assert.equal(
-        await page.evaluate(`document.querySelector('.tv-frame').getAttribute('src')`),
-        null,
+        await page.evaluate(`document.querySelector('.tv-frame').src.includes('control')`),
+        false,
       );
-      await page.reload();
-      await page.waitForSelector('.tv-btn:not(.hidden)', { timeout: 10_000 });
-      assert.equal(await page.evaluate(`document.body.classList.contains('tv-split')`), false);
-      await page.click('.tv-btn');
-      await page.waitForFunction(`document.body.classList.contains('tv-split')`);
+      assert.equal(
+        await page.locator('.p-main:visible, .emote-bar:visible, .tv-btn:visible').count(),
+        0,
+      );
+      // no 📺 only hosting (not the owner), no 🚩 (not the VIP)
+      assert.equal(await page.locator('.pc-host-only').count(), 0);
+      // an emote from the floating bar reaches the TV
+      await page.click('.emote-float .emote-btn');
+      await host.wait((m) => m.t === 'emote', 5_000, 'emote');
+      // the arcade opens from the top bar
+      await page.click('.topbar .arcade-btn');
+      await page.waitForSelector('.arcade', { timeout: 5_000 });
       assert.deepEqual(errors, []);
     } finally {
       await close();
@@ -816,16 +867,13 @@ test(
 );
 
 test(
-  'browser: a screen in the PC layout hides the TV picture, an intro shows it',
+  'browser: a PC stays on its page into the game – the PC layout hides the TV picture, an intro shows it',
   { skip },
   async () => {
     const { host, code, cookie } = await lobbyWithPlayer('WideMemory');
     const { page, errors, close } = await open(`/${code}`, cookie);
-    const split = () => page.evaluate<boolean>(`document.body.classList.contains('tv-split')`);
     try {
-      await page.waitForFunction(`document.body.classList.contains('tv-split')`, null, {
-        timeout: 10_000,
-      });
+      await page.waitForSelector('.emote-float:not(.hidden) .emote-btn', { timeout: 10_000 });
       host.send({ t: 'select', gameId: 'memory' });
       await host.wait(
         (m) => m.t === 'room' && m.selectedGame === 'memory' && m.players?.length >= 1,
@@ -833,16 +881,42 @@ test(
         'memory selected with the player',
       );
       host.send({ t: 'start', gameId: 'memory', settings: { pairs: 4, turnTime: 30 } });
-      // the intro has no PC layout: the TV picture stays next to it
+      // the intro has nothing to do but watch: only the host screen, full size (no second copy of
+      // the rules in my column); the top bar and the emotes stay
       await host.game('intro');
+      await page.waitForFunction(
+        `document.body.classList.contains('pc-watch') && !document.body.classList.contains('pc-solo')`,
+        null,
+        { timeout: 10_000 },
+      );
+      assert.equal(await page.locator('.p-main:visible').count(), 0);
+      const pane = await page.evaluate<number>(
+        `document.querySelector('.tv-pane').getBoundingClientRect().width`,
+      );
+      assert.equal(pane, await page.evaluate<number>('innerWidth'));
+      assert.equal(new URL(page.url()).pathname, `/${code}`);
       assert.equal(await page.locator('.wf').count(), 0);
-      assert.equal(await split(), true, 'intro: TV picture');
+      assert.equal(await page.locator('.emote-float:not(.hidden)').count(), 1);
       // the board in its PC layout is the whole game: no TV picture
       host.send({ t: 'next' });
       await page.waitForSelector('.wf.mmp .wf-stage .mm-board', { timeout: 10_000 });
       await page.waitForFunction(`!document.body.classList.contains('tv-split')`, null, {
         timeout: 5_000,
       });
+      // the bar hovers over the game: the stage goes up to the top, the panels start below it
+      const top = await page.evaluate<number>(
+        `document.querySelector('.wf-mine').getBoundingClientRect().top`,
+      );
+      const bar = await page.evaluate<number>(
+        `document.querySelector('.topbar').getBoundingClientRect().bottom`,
+      );
+      assert.ok(top >= bar, `panel at ${top}, bar to ${bar}`);
+      // my icons in front of the host screen's buttons, 🔊 last
+      const order = await page.evaluate<string[]>(
+        `[...document.querySelectorAll('.topbar button:not(.hidden)')].filter((b) => b.offsetWidth).map((b) => b.className)`,
+      );
+      assert.match(order[0], /arcade-btn/);
+      assert.match(order.at(-1)!, /sound|nav-btn/);
       // a click on the big board flips a card (it's my turn – I'm the only player)
       await page.click('.wf-stage .mm-card.down');
       await host.wait(
@@ -859,17 +933,17 @@ test(
 );
 
 test(
-  'browser: a PC brings its phone for a motion game – QR, then the TV picture',
+  'browser: a PC brings its phone for a motion game – 📱 shows the QR, then the TV picture',
   { skip },
   async () => {
-    const { host, code, cookie } = await lobbyWithPlayer('DeskGolfer');
+    const { host, code, cookie } = await lobbyWithPlayer('PcGolfer');
     const { page, errors, close } = await open(`/${code}`, cookie);
     try {
-      await page.waitForFunction(`document.body.classList.contains('tv-split')`, null, {
-        timeout: 10_000,
-      });
+      await page.waitForSelector('.topbar .arcade-btn', { timeout: 10_000 });
       host.send({ t: 'select', gameId: 'golf' });
-      await page.click('.motion-hint.pair .btn', { timeout: 10_000 });
+      // 📱 lights up in the top bar: its popup brings the phone
+      await page.click('.pc-pair.yellow', { timeout: 10_000 });
+      await page.click('.pc-pop .motion-hint.pair .btn', { timeout: 10_000 });
       await page.waitForSelector('.pair-qr', { timeout: 5_000 });
       const url = (await page.textContent('.pair-url'))!;
       assert.match(url, new RegExp(`/${code}\\?pair=`));
@@ -882,7 +956,8 @@ test(
       });
       assert.equal(claim.status, 200);
       const phone = new Client(`ws://127.0.0.1:${b.srv.PP}/ws?dev=phone`, phoneDev);
-      await page.waitForSelector('.motion-hint:not(.pair)', { timeout: 5_000 });
+      await page.waitForSelector('.pc-pop .motion-hint:not(.pair)', { timeout: 5_000 });
+      await page.waitForSelector('.pc-pair.ghost', { timeout: 5_000 });
       host.send({ t: 'start', gameId: 'golf' });
       // the game runs on the phone: the PC shows the TV picture and says so
       await page.waitForFunction(
@@ -899,39 +974,89 @@ test(
   },
 );
 
-test('browser: a PC shows every emote in the bar, a phone pages of 5', { skip }, async () => {
-  const { host, code, cookie } = await lobbyWithPlayer('EmoteDesk');
-  const shown = (page: Page) =>
-    page.evaluate<number[]>(
-      `[...document.querySelectorAll('.emote-row .emote-btn')].filter((b) => b.offsetWidth > 0).map((b) => Math.round(b.getBoundingClientRect().width))`,
-    );
-  const { page, errors, close } = await open(`/${code}`, cookie);
-  try {
-    await page.waitForSelector('.emote-bar:not(.hidden) .emote-btn', { timeout: 10_000 });
-    const real = await page.locator('.emote-row .emote-btn:not(.emote-pad)').count();
-    // the PC (1280×720, a mouse): only the real emotes, 56 px each – no empty places of a page
-    assert.deepEqual(await shown(page), Array(real).fill(56));
-    assert.deepEqual(errors, []);
-  } finally {
-    await close();
-  }
-  const ctx = await b.browser.newContext({
-    viewport: { width: 390, height: 844 },
-    hasTouch: true,
-    isMobile: true,
-  });
-  const [name, value] = cookie.split('=');
-  await ctx.addCookies([{ name, value, url: b.srv.P }]);
-  try {
-    const phone = await b.openIn(ctx, `/${code}`);
-    await phone.page.waitForSelector('.emote-bar:not(.hidden) .emote-btn', { timeout: 10_000 });
-    // the phone: a page of 5 (empty places fill it)
-    assert.equal((await shown(phone.page)).length % 5, 0);
-  } finally {
-    await ctx.close();
-    host.close();
-  }
-});
+test(
+  'browser: a PC’s emotes float – every emote, dragged along the edges, unfolded and resized, remembered; a phone pages of 5',
+  { skip },
+  async () => {
+    const { host, code, cookie } = await lobbyWithPlayer('EmoteFloat');
+    const shown = (page: Page) =>
+      page.evaluate<number[]>(
+        `[...document.querySelectorAll('.emote-row .emote-btn')].filter((b) => b.offsetWidth > 0).map((b) => Math.round(b.getBoundingClientRect().width))`,
+      );
+    const box = (page: Page) =>
+      page.evaluate<{ edge: string; x: number; y: number; w: number; h: number }>(
+        `(() => { const e = document.querySelector('.emote-float'); const r = e.getBoundingClientRect(); return { edge: e.dataset.edge, x: r.x, y: r.y, w: r.width, h: r.height }; })()`,
+      );
+    const { emotes } = (await req('GET', `${b.srv.P}/api/me`, { cookie })).json;
+    const { page, errors, close } = await open(`/${code}`, cookie);
+    try {
+      // the PC: every emote in one row, bottom left by default (no empty places of a page)
+      await page.waitForSelector('.emote-float:not(.hidden) .emote-btn', { timeout: 10_000 });
+      assert.equal(await page.locator('.emote-float .emote-btn').count(), emotes.length);
+      assert.equal(await page.locator('.emote-float .emote-pad').count(), 0);
+      let r = await box(page);
+      assert.equal(r.edge, 'bottom');
+      const H = await page.evaluate<number>('innerHeight');
+      assert.ok(r.x < 20 && r.y + r.h > H - 20, `bottom left: ${JSON.stringify(r)}`);
+      // ▲ unfolds the panel
+      await page.click('.ef-fold');
+      const folded = r.h;
+      r = await box(page);
+      assert.ok(r.h > folded + 100, `unfolded: ${JSON.stringify(r)}`);
+      // ⠿ dragged up and to the right (over the TV picture): the top edge, further right
+      const g = (await page.locator('.ef-grip').boundingBox())!;
+      await page.mouse.move(g.x + 5, g.y + 5);
+      await page.mouse.down();
+      await page.mouse.move(g.x + 300, 150, { steps: 8 });
+      await page.mouse.up();
+      r = await box(page);
+      assert.equal(r.edge, 'top');
+      assert.ok(r.x > 250, `moved right: ${JSON.stringify(r)}`);
+      const bar = await page.evaluate<number>(
+        `document.querySelector('.topbar').getBoundingClientRect().bottom`,
+      );
+      assert.ok(r.y >= bar, 'below the top bar');
+      // the corner makes it wider and taller
+      const before = r;
+      const c = (await page.locator('.ef-rs-xy').boundingBox())!;
+      await page.mouse.move(c.x + c.width / 2, c.y + c.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(c.x + 100, c.y + 80, { steps: 6 });
+      await page.mouse.up();
+      r = await box(page);
+      assert.ok(r.w > before.w + 60 && r.h > before.h + 40, `resized: ${JSON.stringify(r)}`);
+      assert.equal(r.x, before.x, 'the left side stays');
+      // remembered on this device
+      await page.reload();
+      await page.waitForSelector('.emote-float:not(.hidden) .emote-btn', { timeout: 10_000 });
+      const again = await box(page);
+      assert.deepEqual(
+        [again.edge, again.x, again.y, again.w, again.h].map(String),
+        [r.edge, r.x, r.y, r.w, r.h].map(String),
+      );
+      assert.deepEqual(errors, []);
+    } finally {
+      await close();
+    }
+    const ctx = await b.browser.newContext({
+      viewport: { width: 390, height: 844 },
+      hasTouch: true,
+      isMobile: true,
+    });
+    const [name, value] = cookie.split('=');
+    await ctx.addCookies([{ name, value, url: b.srv.P }]);
+    try {
+      const phone = await b.openIn(ctx, `/${code}`);
+      await phone.page.waitForSelector('.emote-bar:not(.hidden) .emote-btn', { timeout: 10_000 });
+      // the phone: a page of 5 (empty places fill it), no floating bar
+      assert.equal((await shown(phone.page)).length % 5, 0);
+      assert.equal(await phone.page.locator('.emote-float:not(.hidden)').count(), 0);
+    } finally {
+      await ctx.close();
+      host.close();
+    }
+  },
+);
 
 test(
   'browser: on a phone 📺 opens the TV picture full screen, lit for shared-screen games',

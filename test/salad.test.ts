@@ -1,7 +1,7 @@
 // Wortsalat: tiles, dealing, scoring and a whole game with three phones and an audience.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import { startServer, setupTable, schemaOf } from './helpers.ts';
+import { startServer, setupTable, joinPhone, schemaOf } from './helpers.ts';
 import {
   tokenize,
   wordCount,
@@ -157,15 +157,9 @@ test('wortsalat: built-in content parses', () => {
 });
 
 test('wortsalat: write, build, duels, final, audience', { timeout: 90_000 }, async () => {
-  const { host, phones, by } = await setupTable(srv, ['Sa', 'Sb', 'Sc', 'Sd']);
-  const [a, b, c, aud] = phones;
+  const { host, phones, by, room } = await setupTable(srv, ['Sa', 'Sb', 'Sc']);
+  const [a, b, c] = phones;
   const players = [a, b, c];
-  aud.ws.send({ t: 'watch', on: true });
-  await host.wait(
-    (m) => m.t === 'room' && m.players.find((p) => p.id === aud.pid)?.watching,
-    3000,
-    'watcher',
-  );
   const schema = await schemaOf(host, 'salad');
   const sets = schema.find((f) => f.key === 'sets').options.map((o) => o.value);
   host.send({
@@ -174,6 +168,9 @@ test('wortsalat: write, build, duels, final, audience', { timeout: 90_000 }, asy
     settings: { rounds: 1, writeTime: 60, buildTime: 60, voteTime: 60, finalRound: true, sets },
   });
   const intro = await host.game('intro');
+  // Sd comes in during the game: the audience (watching is no choice)
+  const aud = await joinPhone(srv, room.code, 'Sd');
+  phones.push(aud);
   assert.equal(intro.mixAuthors, 2);
   host.send({ t: 'next' });
 
@@ -290,7 +287,6 @@ test('wortsalat: write, build, duels, final, audience', { timeout: 90_000 }, asy
   const pod = await host.view('podium', 8000);
   assert.equal(pod.view.ranking.length, 3);
   host.send({ t: 'lobby' });
-  aud.ws.send({ t: 'watch', on: false });
   for (const ph of phones) ph.ws.close();
   host.close();
 });

@@ -1,3 +1,8 @@
+import { WIDE_QUERY } from '../ui/wide.js';
+import { achievementToast } from '../common/achievement-toast.js';
+import { pairPanel, phoneReady } from '../common/phone-pair.js';
+import { createEmoteButtons } from '../common/emote-buttons.js';
+import { createEmoteFloat } from '../common/emote-float.js';
 import { h, clear, toast, wheelScrollsX, type Child } from '../common/dom.js';
 import { loadI18n, t, fmt, points } from '../common/i18n.js';
 import { connect, serverNow } from '../common/ws.js';
@@ -50,6 +55,7 @@ import type {
 import { SFX_NAMES } from '/shared/protocol.js';
 import { tvIcon, wordmark } from '../common/brand.js';
 import { betaBadge } from '../common/ui.js';
+import { createTopbar, publishTopbar } from '../common/topbar.js';
 import { preloadGame } from '../common/assets.js';
 import { audio } from '../common/audio.js';
 import { soundButton } from '../common/sound-panel.js';
@@ -113,20 +119,13 @@ const call: ApiCall = async (method, url, body, raw = false) => {
 /** An achievement toast (from the server or from the arcade). */
 function showAchievement(ach: AchievementInfo) {
   vibrate([60, 40, 60]);
-  toast(ach.name, { icon: emojiImg(ach.icon, 32), ms: 4000, cls: 'ach-toast' })
-    .querySelector('span')
-    ?.prepend(h('div.toast-kicker', t(ach.first ? 'player.achUnlocked' : 'player.achAgain')));
-  // achievements can unlock shop items
-  if (ach.items?.length)
-    toast(t('shop.newItems', { items: ach.items.join(', ') }), {
-      icon: emojiImg('🎁', 28),
-      ms: 6000,
-    });
+  achievementToast(ach);
 }
 
 const header = h('header.p-header');
 /** the TV picture: next to the controls on wide screens, behind 📺 on phones */
-const tvView = createTvView();
+// (a click in it unlocks this page's sound too: the PC's sound plays here, not in the picture)
+const tvView = createTvView({ onInput: () => unlockSound() });
 const main = h('main.p-main');
 /** the emote bar: a grip (tap or pull up: the emote panel) over the row of emotes */
 const emoteRow = h('div.emote-row');
@@ -162,7 +161,15 @@ wheelScrollsX(emoteRow, { page: true });
 app.append(header, main, emoteBar);
 // a screen in its PC layout (WideFrame) is the whole game: no TV picture next to it – intros,
 // standings or a bench without one show the TV picture as before
-new MutationObserver(() => tvView.setNative(!!main.querySelector('.wf'))).observe(main, {
+// A PC: a screen with nothing to do but watch (the kit's intro – the rules, "look at the big
+// screen") shows only the host screen, full size: no second copy of the rules next to it
+const watchOnly = () =>
+  !!main.querySelector('.g-pintro') &&
+  !main.querySelector('.g-pintro :is(button, input, textarea, select)');
+new MutationObserver(() => {
+  tvView.setNative(!!main.querySelector('.wf'));
+  document.body.classList.toggle('pc-watch', watchOnly());
+}).observe(main, {
   childList: true,
   subtree: true,
 });
@@ -173,17 +180,33 @@ const arcade = createArcade({
   onAchievement: showAchievement,
   vibrate,
   // a run paused by "To the game" waits behind 🕹️: the button shows a ⏸
-  onPaused: (on) => header.querySelector('.arcade-btn')?.classList.toggle('paused', on),
+  onPaused: (on) =>
+    document.querySelectorAll('.arcade-btn').forEach((b) => b.classList.toggle('paused', on)),
 });
 // 🔊 the TV's music and sound effects on the phone too – for a group away from the TV (Besiedeln
 // can be played without one). Off until the player turns it on; kept apart from the TV's settings.
-audio.storeAs('pp_phone_', { muted: true });
-const sound = soundButton(audio, {
-  buttonClass: 'btn.ghost.nav-btn',
-  track: true,
-  note: t('sound.phoneNote'),
-  onChange: () => syncSound(),
-});
+// A PC is one screen, hosting or playing: the TV's settings and the TV's 🔊 (the top bar's), with
+// ⏮ ⏭ while it picks the tracks itself (no TV in the lobby: the host screen it shows is silent,
+// only passes the playlist on)
+const SOUND_STORE = isPhone() ? 'pp_phone_' : 'pp_';
+audio.storeAs(SOUND_STORE, { muted: true });
+const sound = soundButton(
+  audio,
+  isPhone()
+    ? {
+        buttonClass: 'btn.ghost.nav-btn',
+        track: true,
+        note: t('sound.phoneNote'),
+        onChange: () => syncSound(),
+      }
+    : {
+        buttonClass: 'btn.ghost.icon',
+        track: true,
+        skip: true,
+        canSkip: () => !!state.room && !state.room.tv,
+        onChange: () => syncSound(),
+      },
+);
 const remote = createRemote({
   send: (m) => state.ws?.send(m),
   room: () => state.room,
@@ -202,59 +225,169 @@ const reporter = createReporter({
   },
 });
 
+// ------------------------------------------------------------------ a PC plays
+// No phone UI on a PC: in a lobby the page is the host screen (the TV lobby, with the owner's
+// buttons), in a game the TV picture with my game column – or the game's own PC layout
+// (WideFrame). Above it hover the host screen's top bar (createTopbar: my icons in front of its
+// buttons) and the floating emotes (createEmoteFloat). Games only lay out their gameplay; nothing
+// of this is theirs.
+
+/** A PC: a big screen with a mouse (like the kit's useWide). */
+const pcQuery = matchMedia(`${WIDE_QUERY} and (pointer: fine)`);
+const pcScreen = () => !isPhone() && pcQuery.matches;
+/** the page is in its PC layout (a lobby on a PC): body.pc */
+const pcOn = () => document.body.classList.contains('pc');
+/** going to the host screen ("Nur hosten"): the closed connection shows nothing any more */
+let leaving = false;
+
+/**
+ * the host screen's top bar, hovering in the top right corner: 📱 📺 🕹️ 🚩 profile, then the
+ * owner's Pause / Weiter / Beenden (VIP commands), 🔊 last
+ */
+const pcBar = createTopbar({
+  send: (cmd) => state.ws?.send({ t: 'vip', cmd: { t: cmd } }),
+  sound: sound.el,
+});
+pcBar.el.classList.add('hidden');
+document.body.append(pcBar.el);
+publishTopbar(pcBar.el);
+/** 📱 a motion game is selected: the phone that plays it (the pairing QR in a popup) */
+const pairBtn = h(
+  'button.btn.ghost.icon.pc-pair.hidden',
+  {
+    onclick: (ev: Event) => {
+      ev.stopPropagation();
+      pairPop.classList.toggle('hidden');
+      renderPairPop();
+    },
+    'aria-label': t('pc.pair'),
+    title: t('pc.pair'),
+  },
+  emojiImg('📱', 28),
+);
+const pairPop = h('div.panel.pc-pop.hidden');
+document.body.append(pairPop);
+document.addEventListener('click', (ev) => {
+  if (!pairPop.contains(ev.target as Node)) pairPop.classList.add('hidden');
+});
+document.addEventListener('keydown', (ev) => {
+  if (ev.key === 'Escape') pairPop.classList.add('hidden');
+});
+function renderPairPop() {
+  if (pairPop.classList.contains('hidden')) return;
+  clear(pairPop).append(state.room?.phone ? phoneReady() : pairPanel());
+}
+
+/** the top bar's game buttons and 📱 follow the room */
+function renderPcBar() {
+  const r = state.room;
+  const motion = !!r?.selectedNeeds?.includes('motion');
+  pairBtn.classList.toggle('hidden', !motion);
+  pairBtn.classList.toggle('yellow', motion && !r?.phone);
+  pairBtn.classList.toggle('ghost', !(motion && !r?.phone));
+  if (!motion) pairPop.classList.add('hidden');
+  renderPairPop();
+  // the game buttons only for the lobby's owner (the server takes VIP commands only from it)
+  pcBar.update(r?.vip ? { phase: r.phase, paused: r.paused, pausable: !!r.vip.pausable } : null);
+}
+
+/** 📺 lit while playing: the owner only hosts again – the host screen, without a profile here */
+function hostOnlyBtn() {
+  return h(
+    'button.btn.yellow.icon.pc-host-only',
+    {
+      onclick: async () => {
+        const code = state.code;
+        if (!code) return;
+        leaving = true;
+        await call('POST', '/api/profile/release');
+        location.replace(`/tv/${code}`);
+      },
+      'aria-label': t('pc.hostOnly'),
+      title: t('pc.hostOnlyHint'),
+    },
+    emojiImg('📺', 28),
+  );
+}
+
 function setHeader(withProfile: boolean) {
   header.classList.remove('hidden');
   // in a lobby the 📺 button (the TV picture) takes the logo's place; elsewhere just the TV buddy
   // (the wordmark would crowd the buttons)
   const inLobby = withProfile && !!state.me && !!state.code;
+  const pc = inLobby && pcScreen();
+  document.body.classList.toggle('pc', pc);
+  pcBar.el.classList.toggle('hidden', !pc);
+  tvView.setPc(pc);
   tvView.setCode(inLobby ? state.code : null);
-  clear(header).append(inLobby ? tvView.button : h('div.p-logo', tvIcon(t('app.name'))));
+  clear(header);
+  if (!pc) header.append(inLobby ? tvView.button : h('div.p-logo', tvIcon(t('app.name'))));
+  syncEmoteFloat();
   // signed out, other profile, idle …: the arcade closes with the profile
   if (!withProfile) arcade.close();
   if (withProfile && state.me) {
     // 🚩 and the remote: only on the phone of the VIP who opened the lobby (the server sends it the remote data)
     const hosting = !!state.room?.vip;
-    header.append(
-      h(
-        'div.row',
-        hosting
-          ? h(
-              'button.btn.ghost.nav-btn',
-              {
-                onclick: () => reporter.open(),
-                'aria-label': t('report.button'),
-                title: t('report.button'),
-              },
-              emojiImg('🚩', 28),
-            )
-          : null,
-        hosting
-          ? h(
-              'button.btn.yellow.nav-btn',
-              { onclick: () => remote.open(), 'aria-label': t('remote.title') },
-              iconImg('remote', 28),
-            )
-          : null,
-        sound.el,
-        h(
-          `button.btn.ghost.nav-btn.arcade-btn${arcade.isPaused() ? '.paused' : ''}`,
+    // a PC's icons look like the host screen's buttons next to them
+    const look = pc ? 'btn.ghost.icon' : 'btn.ghost.nav-btn';
+    const report = hosting
+      ? h(
+          `button.${look}`,
           {
-            onclick: () => arcade.open(),
-            'aria-label': t('arcade.button'),
-            title: t('arcade.button'),
+            onclick: () => reporter.open(),
+            'aria-label': t('report.button'),
+            title: t('report.button'),
           },
-          emojiImg('🕹️', 28),
-          emojiImg('⏸', 16, 'arcade-badge'),
-        ),
-        h(
-          'button.profile-btn',
-          { onclick: openProfileSheet, 'aria-label': t('player.stats') },
-          faceEl(state.me, 40),
-        ),
-      ),
+          emojiImg('🚩', 28),
+        )
+      : null;
+    const arcadeBtn = h(
+      `button.${look}.arcade-btn${arcade.isPaused() ? '.paused' : ''}`,
+      {
+        onclick: () => arcade.open(),
+        'aria-label': t('arcade.button'),
+        title: t('arcade.button'),
+      },
+      emojiImg('🕹️', 28),
+      emojiImg('⏸', 16, 'arcade-badge'),
     );
+    const profile = h(
+      pc ? 'button.btn.ghost.icon.pc-profile' : 'button.profile-btn',
+      { onclick: openProfileSheet, 'aria-label': t('player.stats'), title: t('player.stats') },
+      faceEl(state.me, pc ? 28 : 40),
+    );
+    // a PC: my icons in front of the host screen's buttons – 📱 📺 (only hosting) 🕹️ 🚩 profile,
+    // then the owner's Pause / Weiter / Beenden, 🔊 last. The host screen has the rest of the
+    // VIP's buttons (no remote).
+    if (pc) {
+      renderPcBar();
+      pcBar.setLead([pairBtn, hosting ? hostOnlyBtn() : null, arcadeBtn, report, profile]);
+      pcBar.el.append(sound.el);
+    } else
+      header.append(
+        h(
+          'div.row',
+          report,
+          hosting
+            ? h(
+                'button.btn.yellow.nav-btn',
+                { onclick: () => remote.open(), 'aria-label': t('remote.title') },
+                iconImg('remote', 28),
+              )
+            : null,
+          sound.el,
+          arcadeBtn,
+          profile,
+        ),
+      );
   }
 }
+// a window made narrower or wider: the PC layout comes or goes
+pcQuery.addEventListener('change', () => {
+  if (header.classList.contains('hidden') || state.idle || !state.ws) return;
+  setHeader(!!state.me);
+  if (state.view?.screen === 'lobby') renderView();
+});
 
 /** The start page and the screens it opens (JOIN, HOST, DEMO) are full screen: no header bar. */
 function hideHeader() {
@@ -263,6 +396,8 @@ function hideHeader() {
 }
 
 function screen(...children: Node[]) {
+  // the lobby's host screen fills a PC's page only while it is shown (renderView)
+  document.body.classList.remove('pc-solo');
   clear(main).append(...children);
   main.scrollTop = 0;
 }
@@ -444,12 +579,11 @@ async function openLobbyAs(
   if (!r.ok) return r;
   // a phone can't use the widescreen host screen: it plays in the lobby with the VIP remote (a TV,
   // laptop or tablet can still show /tv/<CODE> with the VIP's login)
-  if (isPhone()) {
-    const l = await newLobby();
-    if (l) await playAsVip(l, p.id);
-    return r;
-  }
-  showHostChoice(p);
+  const l = await newLobby();
+  if (!l) return r;
+  if (isPhone()) await playAsVip(l, p.id);
+  // a PC hosts on its own screen – 🎮 Mitspielen there plays on this page in its PC layout
+  else location.href = `/tv/${l}`;
   return r;
 }
 
@@ -461,36 +595,6 @@ async function newLobby(): Promise<string | null> {
     return null;
   }
   return l.code as string;
-}
-
-/**
- * HOSTEN on a big screen: this screen is the TV (Nur Hosten: /tv/<CODE>) or this device plays too
- * (Hosten & Spielen: /<CODE> – the TV lobby with the VIP's buttons, the games in their PC layout).
- * The lobby opens with the choice – back opens none.
- */
-function showHostChoice(p: PublicProfile) {
-  const option = (cls: string, icon: string, title: string, hint: string, go: () => void) =>
-    h(
-      `button.card.host-choice${cls}`,
-      { onclick: go },
-      h('span.host-choice-title', emojiImg(icon, 28), ` ${title}`),
-      h('span.muted', hint),
-    );
-  screen(
-    h(
-      'div.col',
-      h('h2', t('host.how')),
-      option('', '📺', t('host.tvOnly'), t('host.tvOnlyHint'), async () => {
-        const code = await newLobby();
-        if (code) location.href = `/tv/${code}`;
-      }),
-      option('.yellow', '🎮', t('host.play'), t('host.playHint'), async () => {
-        const code = await newLobby();
-        if (code) await playAsVip(code, p.id);
-      }),
-      h('button.btn.block.ghost.host-back', { onclick: () => showLanding() }, t('common.back')),
-    ),
-  );
 }
 
 function showHostPin(p: PublicProfile) {
@@ -935,12 +1039,27 @@ function updateGameBar(news = false) {
 type DraftImage = { kind: 'keep' } | { kind: 'blob'; blob: Blob } | { kind: 'none' };
 
 /** create: a saved profile, guest: a profile only for this lobby, edit: the current profile. */
-function showProfileEditor(mode: 'create' | 'guest' | 'edit') {
-  leaveView();
-  // room/game updates (e.g. after equipping an item) must not close the editor – see renderView
-  state.editing = mode === 'edit';
-  setHeader(mode === 'edit');
-  emoteBar.classList.add('hidden');
+/**
+ * `panel` (a PC, editing): the editor in the profile's side panel, in place of the profile – the
+ * page and the game go on behind it, save and cancel go back to the profile
+ */
+function showProfileEditor(
+  mode: 'create' | 'guest' | 'edit',
+  panel: { body: HTMLElement; back: () => void } | null = null,
+) {
+  if (!panel) {
+    leaveView();
+    // room/game updates (e.g. after equipping an item) must not close the editor – see renderView
+    state.editing = mode === 'edit';
+    setHeader(mode === 'edit');
+    emoteBar.classList.add('hidden');
+  }
+  /** done editing: back to the profile (the panel), or to the game or lobby */
+  const done = () => {
+    if (!panel) return resumeView();
+    setHeader(true);
+    panel.back();
+  };
   const base = mode === 'edit' ? state.me : null;
   const draft = {
     name: base?.name || '',
@@ -1097,7 +1216,7 @@ function showProfileEditor(mode: 'create' | 'guest' | 'edit') {
         if (ir.ok) state.me = ir.profile;
         else toast(t('player.uploadFailed'), { cls: 'err' });
       }
-      if (mode === 'edit') resumeView();
+      if (mode === 'edit') done();
       else startPlaying();
     } finally {
       saveBtn.disabled = false;
@@ -1106,10 +1225,15 @@ function showProfileEditor(mode: 'create' | 'guest' | 'edit') {
 
   drawSwatches();
   drawPreview();
-  screen(
+  const show = (el: HTMLElement) => {
+    if (!panel) return screen(el);
+    clear(panel.body).append(el);
+    panel.body.closest('.sheet')?.scrollTo(0, 0);
+  };
+  show(
     h(
       'div.col',
-      mode === 'edit' ? gameBar : null,
+      mode === 'edit' && !panel ? gameBar : null,
       h(
         'h2',
         t(
@@ -1161,11 +1285,11 @@ function showProfileEditor(mode: 'create' | 'guest' | 'edit') {
       saveBtn,
       ...extras,
       mode === 'edit'
-        ? h('button.btn.block.ghost', { onclick: resumeView }, t('common.cancel'))
+        ? h('button.btn.block.ghost', { onclick: done }, t('common.cancel'))
         : h('button.btn.block.ghost', { onclick: showProfilePicker }, t('common.back')),
     ),
   );
-  updateGameBar();
+  if (!panel) updateGameBar();
 }
 
 // ============================================================ profile sheet
@@ -1176,73 +1300,79 @@ async function openProfileSheet() {
     'div.sheet-bg',
     {
       onclick: (e) => {
-        if (e.target === sheet) sheet.remove();
+        if (e.target === sheet) dismiss();
       },
     },
-    h(
-      'div.panel.sheet',
-      h('button.btn.ghost.small.sheet-close', { onclick: () => sheet.remove() }, '✕'),
-      body,
-    ),
+    h('div.panel.sheet', h('button.btn.ghost.small.sheet-close', { onclick: dismiss }, '✕'), body),
   );
-  document.body.append(sheet);
-  const res = await call('GET', '/api/profile/details');
-  if (!res.ok) {
+  function dismiss() {
     sheet.remove();
-    return;
   }
-  const d = res as unknown as ProfileDetails;
-  state.details = d;
+  document.body.append(sheet);
   const close = () => sheet.remove();
-  clear(body).append(
-    h(
-      'div.sheet-head',
-      avatarEl(d.profile, { pose: 'proud', scale: 3 }),
+  // a PC: the editor opens in this panel, in place of the profile – and comes back to it
+  const inPanel = { body, back: () => void showProfile() };
+  await showProfile();
+  async function showProfile() {
+    const res = await call('GET', '/api/profile/details');
+    if (!res.ok) {
+      sheet.remove();
+      return;
+    }
+    const d = res as unknown as ProfileDetails;
+    state.details = d;
+    sheet.scrollTop = 0;
+    clear(body).append(
       h(
-        'div.sheet-who',
-        h('h2', d.profile.name),
-        d.profile.title
-          ? h(
-              'div.sheet-title',
-              emojiImg(d.profile.title.icon, 16, 'inline'),
-              ' ',
-              ...iconText(d.profile.title.text),
-            )
-          : null,
+        'div.sheet-head',
+        avatarEl(d.profile, { pose: 'proud', scale: 3 }),
         h(
-          'button.btn.small.block',
-          {
-            onclick: () => {
-              close();
-              showProfileEditor('edit');
+          'div.sheet-who',
+          h('h2', d.profile.name),
+          d.profile.title
+            ? h(
+                'div.sheet-title',
+                emojiImg(d.profile.title.icon, 16, 'inline'),
+                ' ',
+                ...iconText(d.profile.title.text),
+              )
+            : null,
+          h(
+            'button.btn.small.block',
+            {
+              onclick: () => {
+                if (pcOn()) return showProfileEditor('edit', inPanel);
+                close();
+                showProfileEditor('edit');
+              },
             },
-          },
-          t('player.editProfile'),
-        ),
-        h(
-          'button.btn.small.block.ghost',
-          {
-            onclick: async () => {
-              close();
-              await call('POST', '/api/profile/release');
-              state.me = null;
-              showProfilePicker();
+            t('player.editProfile'),
+          ),
+          h(
+            'button.btn.small.block.ghost',
+            {
+              onclick: async () => {
+                close();
+                await call('POST', '/api/profile/release');
+                state.me = null;
+                showProfilePicker();
+              },
             },
-          },
-          t('player.switchProfile'),
+            t('player.switchProfile'),
+          ),
+          h('div.shop-gold.sheet-gold', emojiImg('🪙', 22), t('shop.gold', { n: fmt(d.gold) })),
         ),
-        h('div.shop-gold.sheet-gold', emojiImg('🪙', 22), t('shop.gold', { n: fmt(d.gold) })),
       ),
-    ),
-    ...(d.profile.vip ? [changePinSection(d.profile.name, close)] : []),
-    h('h3', t('player.stats')),
-    statsSection(d.stats),
-    h(
-      'h3',
-      `${t('player.achievements')} (${d.achievements.filter((a) => a.unlocked).length}/${d.achievements.length})`,
-    ),
-    achievementsSection(d.achievements),
-  );
+      ...(d.profile.vip ? [changePinSection(d.profile.name, close)] : []),
+      h('h3', t('player.stats')),
+      statsSection(d.stats),
+      h(
+        'h3',
+        `${t('player.achievements')} (${d.achievements.filter((a) => a.unlocked).length}/${d.achievements.length})`,
+      ),
+      achievementsSection(d.achievements),
+    );
+  }
 }
 
 /** Groups items by game, in order of first appearance; items without a game come first as `null`. */
@@ -1346,6 +1476,7 @@ function startPlaying() {
     onClose: () => toast(t('common.reconnecting'), { cls: 'err', ms: 1500 }),
     onFinal: (code, reason) => {
       state.ws = null;
+      if (leaving) return;
       // idle/away: back in the lobby right away if the phone is in use again (else when it is)
       if (code === 4003) {
         showIdle();
@@ -1366,7 +1497,8 @@ function startPlaying() {
 // Heartbeats tell the server that this phone is really there (and whether the app is visible).
 // A phone that sleeps or stays in the background too long is taken out of the lobby.
 function sendHeartbeat() {
-  state.ws?.send({ t: 'hb', v: document.visibilityState === 'visible' });
+  // a PC's background tab is still at the party (it is no phone in a pocket)
+  state.ws?.send({ t: 'hb', v: !isPhone() || document.visibilityState === 'visible' });
 }
 setInterval(sendHeartbeat, 10_000);
 document.addEventListener('visibilitychange', () => {
@@ -1409,19 +1541,20 @@ function setSpeaker(on: boolean, tv: boolean) {
   const def = on || (!tv && !isPhone());
   if (def === soundDefault) return;
   soundDefault = def;
-  audio.storeAs('pp_phone_', { muted: !def });
+  audio.storeAs(SOUND_STORE, { muted: !def });
   sound.update();
   syncSound();
 }
 // browsers allow sound only after a touch: the first one unlocks it (when it is on)
-const unlockSound = () => {
+function unlockSound() {
   if (soundOn() && !audio.ready && document.visibilityState === 'visible') audio.unlock();
-};
+}
 window.addEventListener('pointerdown', unlockSound, true);
 window.addEventListener('keydown', unlockSound, true);
-// in the background the phone stays quiet (Android keeps playing a hidden tab's sound)
+// in the background the phone stays quiet (Android keeps playing a hidden tab's sound) – a PC
+// plays on in a background tab, like the TV
 document.addEventListener('visibilitychange', () => {
-  if (!audio.ctx) return;
+  if (!audio.ctx || !isPhone()) return;
   if (document.visibilityState === 'visible') {
     if (soundOn()) audio.ctx.resume();
   } else audio.ctx.suspend();
@@ -1460,33 +1593,6 @@ function motionHint(): HTMLElement | null {
           t('motion.allow'),
         )
       : null,
-  );
-}
-
-/** The PC's phone is connected: it plays the motion game, this screen shows it. */
-function phoneReady(): HTMLElement {
-  return h('div.panel.motion-hint', emojiImg('📱', 28), h('div', t('player.pair.ready')));
-}
-
-/** A PC in the lobby of a motion game: a QR code that brings the player's phone in. */
-function pairPanel(): HTMLElement {
-  const box = h('div.pair-box');
-  const ask = async () => {
-    const r = await call('POST', '/api/profile/pair');
-    if (!r.ok) return toast(t('errors.generic'), { cls: 'err' });
-    const url = `${location.origin}${r.url}`;
-    clear(box);
-    box.append(
-      h('img.pair-qr', { src: `/api/host/qr.svg?url=${encodeURIComponent(url)}`, alt: '' }),
-      h('div.muted.pair-url', url),
-    );
-  };
-  return h(
-    'div.panel.motion-hint.pair',
-    emojiImg('📱', 28),
-    h('div', t('player.pair.text')),
-    box,
-    h('button.btn.yellow', { onclick: () => void ask() }, t('player.pair.button')),
   );
 }
 
@@ -1556,6 +1662,7 @@ function onMessage(m: ServerToPlayer) {
       // the owner's picture is the TV lobby with its buttons
       tvView.setControl(!!m.vip && !isPhone());
       tvView.setFill(m.phase === 'lobby');
+      renderPcBar();
       if (pauseChanged) renderView();
       updateGameBar();
       const me = m.players.find((p) => p.id === state.me?.id);
@@ -1760,11 +1867,10 @@ async function renderView() {
     if (entering) loadDetails();
     current = { key: 'lobby', inst: {} };
     const mine = state.room?.players.find((p) => p.id === state.me?.id);
-    const watching = !!mine?.watching;
     const teams = state.room?.teams;
     const game = state.room?.selectedName ? { name: state.room.selectedName } : null;
     let teamPicker = null;
-    if (teams?.enabled && !watching) {
+    if (teams?.enabled) {
       teamPicker = h(
         'div.panel.team-picker',
         h('div.lbl', t('player.pickTeam')),
@@ -1793,24 +1899,25 @@ async function renderView() {
         ),
       );
     }
+    // a PC: the host screen is the lobby (no phone UI next to it) – only a team picker for a team
+    // game, beside it
+    if (pcOn()) {
+      screen(h('div.p-center.lobby-view', teamPicker));
+      document.body.classList.toggle('pc-solo', !teamPicker);
+      return;
+    }
     const avatarBox = h('div.lobby-avatar');
     const view = h(
       'div.p-center.lobby-view',
       avatarBox,
       lobbyInfo(),
-      h('div.big', t(watching ? 'player.watchingLobby' : 'player.inLobby')),
+      h('div.big', t('player.inLobby')),
       h('div.muted', game ? t('player.nextGame', { name: game.name }) : t('player.waitHost')),
       teamPicker,
       motionHint(),
-      h(
-        `button.btn.small${watching ? '.yellow' : '.ghost'}`,
-        { onclick: () => state.ws?.send({ t: 'watch', on: !watching }) },
-        emojiImg('👀', 18),
-        t(watching ? 'player.playAgain' : 'player.watchOnly'),
-      ),
     );
     screen(view);
-    fitLobbyAvatar(avatarBox, watching);
+    fitLobbyAvatar(avatarBox);
   } else if (v.screen === 'spectate') {
     leaveView();
     current = { key: 'spectate', inst: {} };
@@ -1885,11 +1992,9 @@ function lobbyInfo(): HTMLElement {
 let lobbyFit: (() => void) | null = null;
 addEventListener('resize', () => lobbyFit?.());
 
-function fitLobbyAvatar(box: HTMLElement, watching: boolean) {
+function fitLobbyAvatar(box: HTMLElement) {
   const draw = (scale: number) =>
-    clear(box).append(
-      avatarEl(state.me, { pose: watching ? 'disappointed' : 'idle', scale, name: true }),
-    );
+    clear(box).append(avatarEl(state.me, { pose: 'idle', scale, name: true }));
   lobbyFit = () => {
     if (!box.isConnected) {
       lobbyFit = null;
@@ -1947,137 +2052,21 @@ function showResult(v: Extract<PlayerView, { screen: 'result' }>) {
 /** Emotes per page of the emote bar: it scrolls (and snaps) a whole page at a time. */
 const EMOTES_PER_PAGE = 5;
 
-/** M / L emotes: when this phone may send the next one of that size (the server checks too) */
-const emoteCoolUntil: Partial<Record<string, number>> = {};
-
-function coolDown(size: string, ms: number) {
-  emoteCoolUntil[size] = Date.now() + ms;
-  // the bar and the panel
-  for (const b of document.querySelectorAll<HTMLElement>(`.emote-btn[data-size="${size}"]`)) {
-    b.classList.remove('cool');
-    // restart the draining bar
-    void b.offsetWidth;
-    b.style.setProperty('--cd', `${ms}ms`);
-    b.classList.add('cool');
-  }
-  setTimeout(() => {
-    if ((emoteCoolUntil[size] ?? 0) <= Date.now())
-      for (const b of document.querySelectorAll(`.emote-btn[data-size="${size}"]`))
-        b.classList.remove('cool');
-  }, ms + 20);
+const emoteBtns = createEmoteButtons({
+  send: (id) => state.ws?.send({ t: 'emote', id }),
+  me: () => state.me?.id,
+  root: app,
+  vibrate,
+  onFavChange: () => renderEmoteBar(),
+});
+/** a PC: the emotes float above the page instead of the bar (shown while the bar would be) */
+const emoteFloat = createEmoteFloat({ button: (e) => emoteBtns.button(e) });
+function syncEmoteFloat() {
+  emoteFloat.show(pcOn() && !emoteBar.classList.contains('hidden'));
 }
-
-// favorites: held down (phone) or long-pressed (mouse) – they come first; remembered on this device
-const FAV_KEY = 'pp_emote_favs';
-/** how long an emote is held until it becomes (or stops being) a favorite */
-const FAV_HOLD = 450;
-const emoteFavs = new Set<string>(
-  (() => {
-    try {
-      const v: unknown = JSON.parse(localStorage.getItem(FAV_KEY) || '[]');
-      return Array.isArray(v) ? v.filter((x): x is string => typeof x === 'string') : [];
-    } catch {
-      // no storage (private mode) or garbage: none
-      return [];
-    }
-  })(),
-);
-
-function toggleFav(e: Emote) {
-  const on = !emoteFavs.has(e.id);
-  if (on) emoteFavs.add(e.id);
-  else emoteFavs.delete(e.id);
-  try {
-    localStorage.setItem(FAV_KEY, JSON.stringify([...emoteFavs]));
-  } catch {
-    // remembered for this page only
-  }
-  vibrate(on ? [15, 40, 15] : 25);
-  toast(t(on ? 'player.emotePanel.faved' : 'player.emotePanel.unfaved'), {
-    icon: emoteImg(e, 20),
-    ms: 1500,
-  });
-}
-
-/** favorites first (in the admin's order), then the rest */
-const favEmotes = () => state.emotes.filter((e) => emoteFavs.has(e.id));
-const otherEmotes = () => state.emotes.filter((e) => !emoteFavs.has(e.id));
-
-/** A click right after a hold or a pull-up gesture is not a send. */
-let swallowClickUntil = 0;
-let rerenderTimer = 0;
-/** after a hold: sort the favorites in – once the finger is up (so no stray click hits a new button) */
-function rerenderSoon() {
-  clearTimeout(rerenderTimer);
-  rerenderTimer = window.setTimeout(renderEmoteBar, 300);
-}
-
-function sendEmote(e: Emote, b: HTMLElement) {
-  const size = e.size ?? 'S';
-  if ((emoteCoolUntil[size] ?? 0) > Date.now()) return void vibrate(30);
-  state.ws?.send({ t: 'emote', id: e.id });
-  vibrate(8);
-  if (e.cooldown) coolDown(size, e.cooldown);
-  // my own avatar (lobby, header) acts the emotion out too – like on the TV
-  if (e.emotion) reactAvatars(state.me?.id, e.emotion, app);
-  const r = b.getBoundingClientRect();
-  const fly = h(
-    'div.emote-local',
-    { style: { left: `${r.left + r.width / 2}px`, top: `${r.top}px` } },
-    emoteImg(e, 32),
-  );
-  document.body.append(fly);
-  setTimeout(() => fly.remove(), 700);
-}
-
-function emoteButton(e: Emote) {
-  const size = e.size ?? 'S';
-  const left = (emoteCoolUntil[size] ?? 0) - Date.now();
-  let holdTimer = 0;
-  let held = false;
-  let sx = 0;
-  let sy = 0;
-  const btn = h(
-    `button.emote-btn${left > 0 ? '.cool' : ''}${emoteFavs.has(e.id) ? '.fav' : ''}`,
-    {
-      type: 'button',
-      'data-size': size,
-      style: left > 0 ? { '--cd': `${left}ms` } : undefined,
-      onclick: (ev) => {
-        if (held || Date.now() < swallowClickUntil) return void (held = false);
-        sendEmote(e, ev.currentTarget as HTMLElement);
-      },
-      onpointerdown: (ev) => {
-        if (ev.button !== 0) return;
-        held = false;
-        sx = ev.clientX;
-        sy = ev.clientY;
-        clearTimeout(holdTimer);
-        holdTimer = window.setTimeout(() => {
-          held = true;
-          toggleFav(e);
-          btn.classList.toggle('fav', emoteFavs.has(e.id));
-        }, FAV_HOLD);
-      },
-      onpointermove: (ev) => {
-        // swiping through the bar (or pulling it up) is no hold
-        if (Math.hypot(ev.clientX - sx, ev.clientY - sy) > 10) clearTimeout(holdTimer);
-      },
-      // a held finger opens no menu or picture callout
-      oncontextmenu: (ev) => ev.preventDefault(),
-    },
-    emoteImg(e, 34),
-    // big emotes are marked (and have a cooldown)
-    size !== 'S' ? h('span.emote-size', size) : null,
-    h('span.emote-fav', { 'aria-hidden': 'true' }, '★'),
-  );
-  for (const k of ['pointerup', 'pointercancel', 'pointerleave'] as const)
-    btn.addEventListener(k, () => {
-      clearTimeout(holdTimer);
-      if (held) rerenderSoon();
-    });
-  return btn;
-}
+const emoteButton = (e: Emote) => emoteBtns.button(e);
+const favEmotes = () => emoteBtns.split(state.emotes).favs;
+const otherEmotes = () => emoteBtns.split(state.emotes).others;
 
 function renderEmoteBar() {
   clear(emoteRow);
@@ -2088,6 +2077,7 @@ function renderEmoteBar() {
   for (let i = 0; i < rest; i++)
     emoteRow.append(h('div.emote-btn.emote-pad', { 'aria-hidden': 'true' }));
   emoteBar.classList.toggle('hidden', !list.length);
+  emoteFloat.render(favEmotes(), otherEmotes());
   renderEmotePanel();
 }
 
@@ -2157,6 +2147,7 @@ function closeEmotePanel() {
 // the bar goes away (a screen without emotes): so does the panel
 new MutationObserver(() => {
   if (emoteBar.classList.contains('hidden')) closeEmotePanel();
+  syncEmoteFloat();
 }).observe(emoteBar, { attributes: true, attributeFilter: ['class'] });
 document.addEventListener('keydown', (ev) => {
   if (ev.key === 'Escape' && emotePanelOpen()) closeEmotePanel();
@@ -2180,7 +2171,7 @@ function onPull(el: HTMLElement, dir: keyof typeof PULL_DIRS, fire: () => void, 
       const across = dx * uy - dy * ux;
       if (along > PULL && along > Math.abs(across)) {
         stop();
-        swallowClickUntil = Date.now() + 400;
+        emoteBtns.swallowClicks(400);
         fire();
       }
     };

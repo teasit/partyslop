@@ -645,6 +645,19 @@ img.emoji.inline {
   margin-left: 0.4em;
   vertical-align: middle;
 }
+/* on a game tile (TV and remote): over its top left corner, taking no room of its own */
+.game-card,
+.remote-game {
+  position: relative;
+}
+.game-card .badge-beta,
+.remote-game .badge-beta {
+  position: absolute;
+  top: 0;
+  left: 0;
+  margin: 0;
+  z-index: 1;
+}
 
 .ach {
   display: flex;
@@ -914,4 +927,28 @@ img.emoji.inline {
 .fav-btn:not(.on):hover .emoji,
 .fav-btn:focus-visible .emoji {
   opacity: 0.8;
+}
+
+/* ------------------------------------------------------------------ topbar
+ * The host screen's top bar (client/js/common/topbar.ts), also a PC's when it plays: fixed in the
+ * top right corner, over the screen. Sized like on the TV on both pages. */
+.topbar {
+  position: fixed;
+  top: 1.2vh;
+  right: 1.2vw;
+  display: flex;
+  align-items: center;
+  gap: 0.6vw;
+  z-index: 200;
+  --px: clamp(3px, 0.22vw, 8px);
+  font-size: clamp(13px, 1.2vw, 34px);
+}
+.topbar.hidden {
+  display: none;
+}
+.topbar .btn {
+  font-size: 0.6em;
+}
+.topbar-lead {
+  display: contents;
 }

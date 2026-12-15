@@ -32,6 +32,12 @@ export interface TvView {
    * TV's 16:9, their stages are made for it
    */
   setFill(on: boolean): void;
+  /**
+   * a PC plays (the player page's PC layout): the picture is always next to the game (no 📺 to
+   * fold it away) and stays loaded while a game's own PC layout hides it – it is this PC's host
+   * screen, a game coming back to it doesn't start it over
+   */
+  setPc(on: boolean): void;
 }
 
 const SPLIT_KEY = 'pp_tv_split';
@@ -41,7 +47,15 @@ const SPLIT_MIN = 744;
 const TV_W = 1280;
 const TV_H = 720;
 
-export function createTvView(): TvView {
+export function createTvView({
+  onInput,
+}: {
+  /**
+   * a click or key press in the picture (the owner's lobby buttons): it counts for this page too –
+   * browsers allow sound only after one, and on a PC most of them land in the picture
+   */
+  onInput?: () => void;
+} = {}): TvView {
   let code: string | null = null;
   let wanted = false;
   let fullOpen = false;
@@ -49,6 +63,7 @@ export function createTvView(): TvView {
   let control = false;
   let native = false;
   let fill = false;
+  let pc = false;
   const frame = h('iframe.tv-frame', { title: t('viewer.badge') }) as HTMLIFrameElement;
   const pane = h('div.tv-pane.hidden', frame);
   const closeBtn = h(
@@ -61,6 +76,7 @@ export function createTvView(): TvView {
 
   const splitAllowed = () => !isPhone() && window.innerWidth >= SPLIT_MIN;
   const splitPref = () => {
+    if (pc) return true;
     try {
       return localStorage.getItem(SPLIT_KEY) !== '0';
     } catch {
@@ -99,14 +115,14 @@ export function createTvView(): TvView {
     pane.classList.toggle('hidden', !shown);
     pane.classList.toggle('tv-full', full);
     closeBtn.classList.toggle('hidden', !full);
-    button.classList.toggle('hidden', !code);
+    button.classList.toggle('hidden', !code || pc);
     button.classList.toggle('yellow', wanted && !shown);
     button.classList.toggle('ghost', !(wanted && !shown));
     button.setAttribute('aria-pressed', String(shown));
     // the frame only runs while it is seen (a 3D game in a hidden frame would cost battery) – or
     // while it is the lobby's speaker (hidden, it doesn't draw)
     const src =
-      (shown || speaker) && code
+      (shown || speaker || pc) && code
         ? `/tv/${code}?embed${speaker ? '&speaker' : ''}${control ? '&control' : ''}`
         : '';
     if (frame.getAttribute('src') !== src) {
@@ -124,12 +140,39 @@ export function createTvView(): TvView {
       const k = w / TV_W;
       frame.style.height = `${Math.round(hh / k)}px`;
       frame.style.transform = `scale(${k})`;
-      return;
+    } else {
+      const k = Math.min(w / TV_W, hh / TV_H);
+      frame.style.height = '';
+      frame.style.transform = `translate(${(w - TV_W * k) / 2}px, ${(hh - TV_H * k) / 2}px) scale(${k})`;
     }
-    const k = Math.min(w / TV_W, hh / TV_H);
-    frame.style.height = '';
-    frame.style.transform = `translate(${(w - TV_W * k) / 2}px, ${(hh - TV_H * k) / 2}px) scale(${k})`;
+    shareTopbar();
   }
+  /**
+   * A PC: the page's top bar (publishTopbar) hovers over the picture's top right corner – the host
+   * screen in the frame keeps clear of it like of its own bar on a TV (--topbar-w/-h, in its px)
+   */
+  function shareTopbar() {
+    const doc = pc ? frame.contentDocument : null;
+    if (!doc?.documentElement) return;
+    const css = getComputedStyle(document.documentElement);
+    const bw = parseFloat(css.getPropertyValue('--topbar-w')) || 0;
+    const bh = parseFloat(css.getPropertyValue('--topbar-h')) || 0;
+    const r = frame.getBoundingClientRect();
+    const k = r.width / TV_W || 1;
+    const over = r.right - (window.innerWidth - bw);
+    const below = bh - r.top;
+    const on = bw > 0 && over > 0 && below > 0;
+    doc.documentElement.style.setProperty('--topbar-w', `${on ? Math.ceil(over / k) : 0}px`);
+    doc.documentElement.style.setProperty('--topbar-h', `${on ? Math.ceil(below / k) : 0}px`);
+  }
+  frame.addEventListener('load', () => {
+    shareTopbar();
+    const win = frame.contentWindow;
+    if (!onInput || !win) return;
+    win.addEventListener('pointerdown', onInput, true);
+    win.addEventListener('keydown', onInput, true);
+  });
+  window.addEventListener('topbar', shareTopbar);
   new ResizeObserver(fit).observe(pane);
   window.addEventListener('resize', update);
   return {
@@ -159,6 +202,12 @@ export function createTvView(): TvView {
       if (on === fill) return;
       fill = on;
       fit();
+    },
+    setPc(on) {
+      if (on === pc) return;
+      pc = on;
+      update();
+      shareTopbar();
     },
     setNative(on) {
       if (on === native) return;

@@ -23,19 +23,6 @@ body.host {
   gap: 1.5vh;
 }
 
-/* ------------------------------------------------------------------ topbar */
-.topbar {
-  position: fixed;
-  top: 1.2vh;
-  right: 1.2vw;
-  display: flex;
-  gap: 0.6vw;
-  z-index: 200;
-}
-.topbar .btn {
-  font-size: 0.6rem;
-}
-
 /* ------------------------------------------------------------------- lobby */
 .lobby {
   display: grid;
@@ -75,7 +62,7 @@ body.host {
   gap: 1.2vh;
   text-align: center;
   flex: 1;
-  justify-content: center;
+  justify-content: flex-start;
 }
 .join-panel .qr {
   width: min(20vw, 40vh);
@@ -115,12 +102,6 @@ body.host {
   display: flex;
   flex-direction: column;
 }
-/* (kick mode) on its own line below the header, so it doesn't push the kick button out of the panel */
-.players-panel .revoke-all {
-  flex: 0 0 auto;
-  align-self: flex-end;
-  margin-top: 1vh;
-}
 .players-panel .team-tools {
   flex: 0 0 auto;
   justify-content: space-between;
@@ -144,13 +125,64 @@ body.host {
 }
 .players-grid {
   display: flex;
+  flex-direction: column;
   overflow-y: auto;
-  flex-wrap: wrap;
-  gap: 1.2vw 1.6vw;
-  align-items: flex-end;
-  align-content: flex-start;
-  padding-top: 2vh;
+  gap: 0.6vh;
+  padding-top: 1vh;
   flex: 1;
+  min-height: 0;
+}
+/* a player: face, name + title, ✕ – like the remote's list */
+.player-row {
+  display: flex;
+  align-items: center;
+  gap: 0.8vw;
+  padding: 0.5vh 0.5vw;
+  background: var(--panel2);
+  box-shadow: 0 0 0 2px var(--line);
+  flex: none;
+}
+.player-row > canvas {
+  flex: none;
+}
+.player-row.offline {
+  opacity: 0.45;
+}
+.player-row-text {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.3vh;
+}
+.player-row-name {
+  display: flex;
+  align-items: center;
+  gap: 0.4vw;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.player-row-name > span:first-child {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.player-row-title {
+  font-size: 0.75rem;
+  color: var(--yellow);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-height: 1em;
+}
+.player-row .kick {
+  flex: none;
+  font-size: 1rem;
+  min-width: 2.2em;
+  justify-content: center;
+}
+.team-col .player-row {
+  cursor: pointer;
 }
 .players-grid .empty {
   color: var(--muted);

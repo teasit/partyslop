@@ -85,7 +85,7 @@
     "needPlayers": "Mindestens {n} Spieler nötig",
     "noMotion": "Kein Bewegungssensor",
     "noMotionHint": "{names}: Handy ohne Bewegungssensoren – spielt im Wisch-Modus",
-    "newCode": "Neuer Lobby-Code",
+    "newCode": "Neue Lobby",
     "copyLink": "Einladung kopieren",
     "copied": "Link kopiert",
     "copyFailed": "Kopieren nicht möglich",
@@ -101,17 +101,12 @@
     "shuffleTeams": "Mischen",
     "noTeam": "Noch ohne Team",
     "vip": "VIP – steuert per Handy",
-    "watching": "schaut nur zu",
     "addBotHint": "Bot hinzufügen – zum Ausprobieren der Spiele",
-    "kickModeHint": "Rauswerfen: an – ein Klick auf einen Spieler wirft ihn aus der Lobby (Bots verschwinden, Handys werden abgemeldet)",
-    "audience": "Zuschauer",
     "playerRange": "{min}–{max} Spieler",
     "close": "Lobby schließen",
     "closed": "Diese Lobby wurde geschlossen.",
     "openNew": "Neue Lobby öffnen",
     "reconnecting": "verbindet neu …",
-    "revokeAll": "Alle Geräte abmelden",
-    "revokeAllHint": "Alle Handys müssen sich danach mit dem neuen Code neu anmelden. Profile bleiben erhalten.",
     "notYours": "Diese Lobby gehört einem anderen VIP.",
     "discordOn": "Lobby wird auf Discord gezeigt – antippen zum Verstecken",
     "discordOff": "Lobby ist nicht auf Discord – antippen zum Zeigen",
@@ -138,7 +133,8 @@
       "kids": "Kinder"
     },
     "nsfwSet": "Ab 18 – in jugendfreien Lobbys ausgeblendet",
-    "kidsSet": "Für Kinder – nur in Kinder-Lobbys vorausgewählt"
+    "kidsSet": "Für Kinder – nur in Kinder-Lobbys vorausgewählt",
+    "kickPlayer": "{name} rauswerfen"
   },
   "admin": {
     "title": "Admin",
@@ -525,9 +521,6 @@
     "pinMismatch": "Die neuen PINs stimmen nicht überein.",
     "pinChanged": "PIN geändert.",
     "pickTeam": "Wähle dein Team",
-    "watchOnly": "Nur zuschauen",
-    "playAgain": "Doch mitspielen",
-    "watchingLobby": "Du schaust zu",
     "nextGame": "Nächstes Spiel: {name}",
     "audience": "Du bist im Publikum. Lehn dich zurück!",
     "emotions": "Gesichter für Gefühle",
@@ -828,11 +821,7 @@
     "loggedIn": "angemeldet",
     "noVips": "Noch keine VIP-Profile. Lege auf der Admin-Seite (Port 8081, nur im LAN) einen VIP an.",
     "open": "Lobby öffnen",
-    "how": "Wie willst du hosten?",
-    "tvOnly": "Nur Hosten",
-    "tvOnlyHint": "Dieser Bildschirm ist der Fernseher: Lobby, Spiele, Einstellungen. Alle spielen am Handy.",
-    "play": "Hosten & Spielen",
-    "playHint": "Du spielst an diesem Gerät mit – die Lobby mit deinen Knöpfen, die Spiele im PC-Layout. Ein Fernseher kann trotzdem dazukommen.",
+    "playHint": "Du spielst an diesem Bildschirm mit – der Host-Bildschirm bleibt, deine Knöpfe oben, die Emotes schweben darüber.",
     "playHere": "Mitspielen"
   },
   "discord": {
@@ -1089,5 +1078,17 @@
     "open": "Nur zuschauen (TV-Bild)",
     "hint": "Zeigt das TV-Bild auf diesem Gerät – zum Mitschauen ohne Discord-Stream. Mitspielen geht weiter mit dem Handy.",
     "toggle": "Fernsehbild zeigen oder ausblenden"
+  },
+  "pc": {
+    "hostOnly": "Nur hosten",
+    "hostOnlyHint": "Nur hosten – du spielst nicht mehr mit, dieser Bildschirm bleibt der Fernseher.",
+    "pair": "Handy fürs Spiel"
+  },
+  "emoteFloat": {
+    "title": "Emotes",
+    "move": "Verschieben – unten oder oben am Rand",
+    "resize": "Größe ändern",
+    "unfold": "Alle Emotes",
+    "fold": "Einklappen"
   }
 }

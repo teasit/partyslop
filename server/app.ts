@@ -323,7 +323,8 @@ async function playerApi(
     const target = pair && store.profile(pair.pid);
     if (!pair || !target || pair.until < Date.now() || !lobby || lobby.code !== pair.room)
       return sendJson(res, 404, { error: 'not_found' });
-    store.bindDevice(dev.hash, target.id);
+    // the PC keeps the profile too (it reloads, it goes from its desk into the game)
+    store.bindDevice(dev.hash, target.id, true);
     return sendJson(res, 200, { profile: room.publicProfile(target, !!lobby.sfw) });
   }
 

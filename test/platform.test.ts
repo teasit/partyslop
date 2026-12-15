@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import {
   startServer,
   setupTable,
+  joinPhone,
   Client,
   req,
   newDevice,
@@ -407,60 +408,61 @@ test('VIP PIN guessing locks the profile', async () => {
   host.close();
 });
 
-test('teams in the lobby and audience mode', { timeout: 30_000 }, async () => {
-  const { host, phones } = await setupTable(srv, ['T1', 'T2', 'T3', 'T4', 'T5']);
-  host.send({ t: 'select', gameId: 'taboo' });
-  const r = await host.wait(
-    (m) => m.t === 'room' && m.selectedGame === 'taboo' && m.teams.enabled,
-    3000,
-    'team game selected',
-  );
-  assert.equal(r.teams.count, 2);
-  phones[0].ws.send({ t: 'team', team: 1 });
-  phones[1].ws.send({ t: 'team', team: 1 });
-  phones[2].ws.send({ t: 'team', team: 7 }); // invalid
-  await host.wait((m) => m.t === 'room' && m.teams.of[phones[1].pid] === 1, 3000, 'teams picked');
-  host.send({ t: 'teamCount', n: 3 });
-  await host.wait((m) => m.t === 'room' && m.teams.count === 3, 3000, 'three teams');
-  host.send({ t: 'teamCount', n: 2 });
-  // T5 only wants to watch
-  phones[4].ws.send({ t: 'watch', on: true });
-  await host.wait(
-    (m) => m.t === 'room' && m.players.find((p) => p.id === phones[4].pid)?.watching,
-    3000,
-    'watching',
-  );
-  host.send({ t: 'settings', gameId: 'taboo' });
-  const s = await host.wait((m) => m.t === 'settings' && m.gameId === 'taboo');
-  host.send({
-    t: 'start',
-    gameId: 'taboo',
-    settings: {
-      rounds: 1,
-      turnTime: 30,
-      skipPenalty: false,
-      sets: s.schema.find((f) => f.key === 'sets').options.map((o) => o.value),
-    },
-  });
-  const intro = await host.game('intro');
-  assert.equal(intro.teams.length, 2);
-  assert.deepEqual(intro.teams.map((tm) => tm.members.length).sort(), [2, 2]);
-  assert.ok(
-    !intro.teams.some((tm) => tm.members.includes(phones[4].pid)),
-    'the watcher is not in a team',
-  );
-  assert.ok(intro.teams.find((tm) => tm.id === 1).members.includes(phones[0].pid), 'choice kept');
-  const aud = await phones[4].ws.wait(
-    (m) => m.t === 'view' && m.view?.audience,
-    3000,
-    'audience view',
-  );
-  assert.equal(aud.view.screen, 'spectate', 'taboo has no audience view');
-  host.send({ t: 'abort' });
-  await host.wait((m) => m.t === 'room' && m.phase === 'lobby');
-  for (const ph of phones) ph.ws.close();
-  host.close();
-});
+test(
+  'teams in the lobby; who comes in during a game watches, then plays',
+  { timeout: 30_000 },
+  async () => {
+    const { host, phones, room } = await setupTable(srv, ['T1', 'T2', 'T3', 'T4']);
+    host.send({ t: 'select', gameId: 'taboo' });
+    const r = await host.wait(
+      (m) => m.t === 'room' && m.selectedGame === 'taboo' && m.teams.enabled,
+      3000,
+      'team game selected',
+    );
+    assert.equal(r.teams.count, 2);
+    phones[0].ws.send({ t: 'team', team: 1 });
+    phones[1].ws.send({ t: 'team', team: 1 });
+    phones[2].ws.send({ t: 'team', team: 7 }); // invalid
+    await host.wait((m) => m.t === 'room' && m.teams.of[phones[1].pid] === 1, 3000, 'teams picked');
+    host.send({ t: 'teamCount', n: 3 });
+    await host.wait((m) => m.t === 'room' && m.teams.count === 3, 3000, 'three teams');
+    host.send({ t: 'teamCount', n: 2 });
+    host.send({ t: 'settings', gameId: 'taboo' });
+    const s = await host.wait((m) => m.t === 'settings' && m.gameId === 'taboo');
+    host.send({
+      t: 'start',
+      gameId: 'taboo',
+      settings: {
+        rounds: 1,
+        turnTime: 30,
+        skipPenalty: false,
+        sets: s.schema.find((f) => f.key === 'sets').options.map((o) => o.value),
+      },
+    });
+    const intro = await host.game('intro');
+    // T5 comes in during the game: watches (nobody chooses to)
+    phones.push(await joinPhone(srv, room.code, 'T5'));
+    assert.equal(intro.teams.length, 2);
+    assert.deepEqual(intro.teams.map((tm) => tm.members.length).sort(), [2, 2]);
+    assert.ok(
+      !intro.teams.some((tm) => tm.members.includes(phones[4].pid)),
+      'the watcher is not in a team',
+    );
+    assert.ok(intro.teams.find((tm) => tm.id === 1).members.includes(phones[0].pid), 'choice kept');
+    const aud = await phones[4].ws.wait(
+      (m) => m.t === 'view' && m.view?.audience,
+      3000,
+      'audience view',
+    );
+    assert.equal(aud.view.screen, 'spectate', 'taboo has no audience view');
+    host.send({ t: 'abort' });
+    // back in the lobby T5 plays the next game
+    const lobby = await host.wait((m) => m.t === 'room' && m.phase === 'lobby');
+    assert.equal(lobby.players.find((p) => p.id === phones[4].pid)?.watching, false);
+    for (const ph of phones) ph.ws.close();
+    host.close();
+  },
+);
 
 test('web app manifest: linked from the pages, served, icons exist', async () => {
   for (const page of ['/', '/ABCDE', '/tv/ABCDE']) {

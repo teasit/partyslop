@@ -74,11 +74,17 @@ Players tap emotes that pop up on the host screen: emojis and custom pictures �
 included, pixelated like the rest – in three sizes (bigger ones with a cooldown), 18+ ones only
 outside SFW lobbies. All managed on the admin page, with a sticker editor for pictures (see
 [Emotes](shares/emotes.md)). Emotes with an emotion make the sender's avatar act it out wherever it
-is visible on the TV (lobby, podium, game screens) – one reaction at a time.
+is visible on the TV (lobby, podium, game screens) – one reaction at a time. In the lobby they
+land anywhere, over the players and the game list too; in a game only in the free space around
+what has to be read.
 
 A phone's emote bar shows pages of five (swipe for more, pull it up for all). A PC (a big screen
-with a mouse) shows every emote in one row – all of them in a game's PC layout, the rest scroll
-with the mouse wheel.
+with a mouse) has a **floating emote bar** instead, above every screen (lobby, game, podium) – it
+never squeezes the page, and games don't draw emotes of their own on a PC. ⠿ drags it along the
+bottom or the top edge, anywhere from left to right (default: bottom left); ▲ unfolds it into a
+panel with every emote (★ favorites first) that scrolls with the wheel; unfolded, its right side,
+its free edge and the corner between them resize it. Position and size are remembered on the
+device.
 
 ## 8-bit everything
 
@@ -107,9 +113,9 @@ is connected – it is where the game is seen.
 
 - **Teams** for team games: players pick a team color on their phone; the host changes the number
   of teams, shuffles, or clicks an avatar to move a player.
-- **Audience mode**: players can choose _Nur zuschauen_ in the lobby, and everyone above a game's
-  player limit (or joining a running card game) watches. Games can let the audience vote or guess
-  along without points.
+- **Audience**: who comes into a running game (or back after the grace period), and everyone
+  above a game's player limit, watches. Games can let the audience vote or guess along without
+  points. Watching is no choice: back in the lobby everybody plays the next game.
 
 ## TV view
 
@@ -121,7 +127,7 @@ controls, only its own sound toggles; a viewer doesn't count as the lobby's TV. 
 the lobby over, their read-only view reloads as the host screen.
 
 **The TV picture on the player page:** in a lobby the 📺 button takes the logo's place in the
-header. From iPad mini width up (744 px, a laptop or PC too) the TV picture sits next to the
+header (a phone's or a tablet's; a PC has its own layout, see _A PC plays_ below). From iPad mini width up (744 px, a laptop or PC too) the TV picture sits next to the
 controls (portrait: above them) – on by default, 📺 hides it and the choice is remembered. On a
 phone 📺 opens it full screen (✕ closes it); turn the phone sideways for a bigger picture. It is the
 read-only TV view, scaled from 1280×720 and silent (the phone's own sound settings apply). So a PC
@@ -182,13 +188,26 @@ picker with a ⭐ but can only be taken with their PIN.
 profile) skips the VIP picker and the PIN – HOSTEN goes straight on; another VIP hosts after a
 profile switch. Only a logged-out device picks a VIP and enters the PIN.
 
-**Where HOSTEN leads:** on a TV, laptop or tablet (from iPad mini size) it asks:
-**Nur Hosten** opens the host screen `/tv/<code>` (this screen is the TV); **Hosten & Spielen**
-joins the lobby on this device with the VIP profile – its TV picture is then the TV lobby with the
-VIP's buttons (game, settings, bots), filling the screen next to the player's own column, and
-games with a PC layout are played in it without a TV. The lobby only opens with the choice (back
-opens none).
-**🎮 Mitspielen** in the TV's top bar turns a host screen into that later. On a phone the lobby opens without a TV: the phone joins it with the VIP profile
+**Where HOSTEN leads:** on a TV, laptop or tablet (from iPad mini size) to the host screen
+`/tv/<code>` – this screen is the TV. **🎮 Mitspielen** in its top bar joins the lobby on this
+screen with the VIP profile (no second PIN): the lobby page `/<code>` in its PC layout, where the
+host screen stays with all its buttons. **📺** in the top bar (lit while playing, _Nur hosten_)
+goes back to only hosting (the profile leaves the players).
+
+**A PC plays:** no phone UI on a PC (a big screen with a mouse). The lobby page `/<code>` shows
+the host screen, and the host screen's own **top bar** hovers in the top right corner – with the
+player's icons in front of its buttons: 📱 (a motion game is selected: the pairing QR in a popup),
+📺 (the owner: only host again), 🕹️, 🚩 (the lobby's VIP), the profile, then the owner's ⏸/▶
+(pause, resume), ⏩ (skip) and a red 🏠 (end the game) in a game, 🔊 last – icons only, all the
+same height. The profile (its editor in the same place) and the 🕹️ arcade slide in from the
+right over the page. In the lobby
+the host screen fills the page (the owner's with its buttons, anybody else's read-only; a team
+game adds the team picker beside it) and keeps clear of the bar like on a TV. In a game the PC
+stays on the page: a game with a PC layout (WideFrame) lays out its gameplay, its side panels
+below the bar; any other game shows the TV picture on the left and its phone screen as a column
+on the right. The emotes float above it all (see _Emote spam_).
+
+On a phone the lobby opens without a TV: the phone joins it with the VIP profile
 (no second PIN – the host login is the proof) and is the remote at `/<code>`; everybody else joins
 with the code. A TV can come later (`/tv/<code>` with the VIP's login). `?tv` in the address forces
 the big-screen behaviour on a phone. Games that need the big screen are up to the players.
@@ -206,7 +225,11 @@ code.
 
 **Players from the remote:** the remote's lobby view lists the players. **🤖 Bot** adds a bot (up
 to 8, to try games out), ✕ removes a bot at once and signs a person out after a second tap – like
-the TV's kick mode. The VIP's own phone has no ✕.
+the TV's players list. The VIP's own phone has no ✕.
+
+**The TV's players list:** one row per player – the face (with the cosmetics, acting out emotes),
+name and title, and ✕: a bot goes at once, a person is signed out after a second click. The
+lobby's owner has no ✕. **🤖 +** adds a bot.
 
 1. Admin page (`:8081`) → enter a 4–8 digit PIN next to a profile → **VIP** (or create a new VIP
    with name + PIN).

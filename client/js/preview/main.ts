@@ -1,6 +1,6 @@
 import { h, clear } from '../common/dom.js';
 import { showEmoteSpace } from '../host/emote-space.js';
-import { publishTopbar } from '../host/topbar.js';
+import { publishTopbar } from '../common/topbar.js';
 import { loadI18n, t, fmt, points } from '../common/i18n.js';
 import { serverNow } from '../common/ws.js';
 import { audio } from '../common/audio.js';

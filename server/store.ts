@@ -90,9 +90,13 @@ export class Store {
   }
 
   /** Bind a device to a profile and unbind any other device from it. */
-  bindDevice(hash: string, profileId: string | null) {
+  /**
+   * This device plays with this profile (null: none) – the only one, unless `shared`: a PC and
+   * its phone, paired (/api/profile/pair/claim), keep it both.
+   */
+  bindDevice(hash: string, profileId: string | null, shared = false) {
     for (const [h, d] of Object.entries(this.data.devices)) {
-      if (h !== hash && profileId && d.profileId === profileId) d.profileId = null;
+      if (!shared && h !== hash && profileId && d.profileId === profileId) d.profileId = null;
     }
     if (this.data.devices[hash]) this.data.devices[hash].profileId = profileId;
     this.save();
