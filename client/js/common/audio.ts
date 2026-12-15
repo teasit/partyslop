@@ -7,6 +7,19 @@ import { PUZZLE_CAFE, PUZZLE_JAZZ, PUZZLE_LOFI, PUZZLE_SONGS } from './music-puz
 import { MARS_SONGS, MARS_TRACKS } from './music-mars.ts';
 import { AGE_BARS, AGE_PLAYLISTS, AGE_SONGS } from './music-ages.ts';
 import { wakeAudio } from './audio-wake.ts';
+import { every } from './every.ts';
+
+/**
+ * How far ahead the music is scheduled (seconds). WebAudio plays the notes on time, but the
+ * scheduler that hands them over runs on the page's main thread: a game loading its screen, a
+ * busy render or the PC's TV picture in a frame can hold it up for a moment, and whatever wasn't
+ * handed over by then comes too late. A hidden tab gets the scheduler's ticks late (the browser
+ * throttles it): a long buffer keeps it playing on.
+ */
+export const MUSIC_AHEAD = 0.25;
+export const MUSIC_AHEAD_HIDDEN = 2;
+/** how often the scheduler looks (ms; from a worker, see every()) */
+const MUSIC_TICK_MS = 25;
 
 const midi = (m: number) => 440 * 2 ** ((m - 69) / 12);
 
@@ -2469,7 +2482,8 @@ interface Music {
   skip?: boolean;
   /** fadeOutMusic() is about to stop it */
   fading?: boolean;
-  timer?: ReturnType<typeof setInterval>;
+  /** stops the scheduler's ticks */
+  stop?: () => void;
 }
 
 export class Chip {
@@ -2529,6 +2543,8 @@ export class Chip {
     // try to play on at once (without a gesture this can be refused, then the next tap does it)
     globalThis.document?.addEventListener('visibilitychange', () => {
       if (!document.hidden) wakeAudio(this.ctx);
+      // going to the background: fill the long buffer now, before the ticks slow down
+      else if (this.music) this.schedule(this.music);
     });
   }
 
@@ -2903,8 +2919,8 @@ export class Chip {
     this.musicGain.gain.setValueAtTime(this.musicVol, this.ctx.currentTime);
     const m: Music = { name, song, list, step: 0, next: this.ctx.currentTime + 0.06 };
     if (list) this.nextTrack(m);
-    m.timer = setInterval(() => this.schedule(m), 25);
     this.music = m;
+    m.stop = every(MUSIC_TICK_MS, () => this.schedule(m));
     this.emitTrack();
   }
 
@@ -3028,7 +3044,11 @@ export class Chip {
   schedule(m: Music) {
     const c = this.ctx;
     if (this.music !== m || !c) return;
-    while (m.next < c.currentTime + 0.12) {
+    // the page was held up and the next step is already due: play on from now instead of
+    // handing over the missed notes at once (a burst of notes, the track jumps)
+    if (m.next < c.currentTime) m.next = c.currentTime + 0.02;
+    const ahead = globalThis.document?.hidden ? MUSIC_AHEAD_HIDDEN : MUSIC_AHEAD;
+    while (m.next < c.currentTime + ahead) {
       const bars = m.song?.bars ?? m.list?.bars ?? 0;
       if (m.list && (m.skip || (m.list.bars > 0 && m.step >= bars * 16))) {
         m.skip = false;
@@ -3056,7 +3076,7 @@ export class Chip {
       if (was !== this.wanted) this.emitTrack();
       return;
     }
-    clearInterval(this.music.timer);
+    this.music.stop?.();
     this.music = null;
     this.cutTrack();
     this.emitTrack();
