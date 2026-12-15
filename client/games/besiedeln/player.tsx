@@ -414,6 +414,9 @@ function PlayScreen({ data: x, api: base }: Props<'play'>) {
   const [drop, setDrop] = useState<Bag>(emptyBag());
   const [note, setNote] = useState<{ text: string; err: boolean; id: number } | null>(null);
   const [roll, setRoll] = useState(0);
+  /** the last roll's dice: the table only has them once the dice landed */
+  const [rolled, setRolled] = useState<[number, number] | null>(null);
+  useEffect(() => setRolled(null), [tb.dice?.join()]);
   const wide = useWide();
 
   // the kraken: a buzz when it rises; three hits on it (counted here) slay it
@@ -452,6 +455,7 @@ function PlayScreen({ data: x, api: base }: Props<'play'>) {
       const key = `besiedeln.player.errors.${e.error}`;
       say(t(key) === key ? e.error : t(key), true);
     } else if (e.e === 'roll') {
+      setRolled(e.dice);
       setRoll((r) => r + 1);
       i?.harvest(e.dice, e.gains);
       if (e.gains.some((g) => g.seat === me)) setTimeout(() => vibrate(30), 1300);
@@ -756,7 +760,7 @@ function PlayScreen({ data: x, api: base }: Props<'play'>) {
           )}
         </div>
       )}
-      <Dice dice={tb.dice} rollKey={roll || null} seven="7!" />
+      <Dice dice={rolled ?? tb.dice} rollKey={roll || null} seven="7!" />
     </div>
   );
   const sea = (

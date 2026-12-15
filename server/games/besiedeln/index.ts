@@ -5,6 +5,7 @@ import { besiedelnBot } from './bot.ts';
 import type { GameDef } from '../../types.ts';
 import {
   COST,
+  DICE_MS,
   MAP_KINDS,
   MAX_SEATS,
   RES,
@@ -32,6 +33,8 @@ const DISCARD_MS = 30_000;
 const SETUP_MS = 60_000;
 /** after the time ran out mid-turn (a 7 …) the rest of the turn is shown this long at least */
 const MIN_LEFT_MS = 2_500;
+/** after a roll: nothing goes on until the dice landed on the screens (a little extra for the network) */
+export const ROLL_HOLD_MS = DICE_MS + 200;
 const LOG_MAX = 7;
 /** the kraken rises about every five minutes (± KRAKEN_JITTER) … */
 export const KRAKEN_EVERY_MS = 5 * 60_000;
@@ -62,6 +65,11 @@ class Besiedeln extends RoundGame<BesiedelnTypes, BesiedelnSettings> {
   armedFor = '';
   cancelTurn: (() => void) | null = null;
   cancelDiscard: (() => void) | null = null;
+  /** the dice were just rolled: true until the roll is through the engine, then the hold's timer */
+  rolledNow = false;
+  holding: (() => void) | null = null;
+  /** the time ran out during the hold (or the auto-played turn rolled): play on after it */
+  autoAfterHold = false;
   log: LogEntry[] = [];
   logId = 0;
   /** harbour and bank trades per seat (achievement "Hafenmeister") */
@@ -184,18 +192,27 @@ class Besiedeln extends RoundGame<BesiedelnTypes, BesiedelnSettings> {
   }
 
   /** The actor's time ran out: the rest of the turn is played for them (no building). */
-  timeUp() {
+  timeUp(again = false) {
     const g = this.g;
     if (g.over || g.phase === 'discard') return;
+    if (this.holding) {
+      this.autoAfterHold = true;
+      return;
+    }
     const key = this.clockKey();
     const seat = g.actor;
-    this.addLog({ k: 'auto', seat });
+    if (!again) this.addLog({ k: 'auto', seat });
     for (let i = 0; i < 20 && !g.over && this.clockKey() === key; i++) {
       const m = g.autoMove();
       if (!m) break;
       const r = g.act(m.seat, m.msg);
       if (!r.ok) break;
       this.drain();
+      // rolled for them: the rest once the dice landed
+      if (this.rolledNow) {
+        this.autoAfterHold = true;
+        break;
+      }
       // a 7: the others give cards back first (their own clock)
       if (g.discards.size) break;
     }
@@ -231,6 +248,18 @@ class Besiedeln extends RoundGame<BesiedelnTypes, BesiedelnSettings> {
   update() {
     const g = this.g;
     this.drain();
+    if (this.rolledNow) {
+      // the dice tumble on the screens: the outcome (cards, a 7, the next moves) after they landed
+      this.rolledNow = false;
+      this.holding = this.ctx.timer(ROLL_HOLD_MS, () => {
+        this.holding = null;
+        if (this.autoAfterHold) {
+          this.autoAfterHold = false;
+          this.timeUp(true);
+        } else this.update();
+      });
+      return;
+    }
     if (g.over) {
       this.cancelTurn?.();
       this.cancelDiscard?.();
@@ -345,6 +374,7 @@ class Besiedeln extends RoundGame<BesiedelnTypes, BesiedelnSettings> {
           });
         break;
       case 'roll': {
+        this.rolledNow = true;
         this.emit({ e: 'roll', seat: ev.seat, dice: ev.dice, gains: ev.gains });
         this.addLog({ k: 'roll', seat: ev.seat, dice: ev.dice });
         if (ev.short.length) this.addLog({ k: 'short', res: ev.short });
@@ -486,6 +516,8 @@ class Besiedeln extends RoundGame<BesiedelnTypes, BesiedelnSettings> {
   }
 
   broadcast() {
+    // the dice are still tumbling: the views follow once they landed (update after the hold)
+    if (this.holding) return;
     const g = this.g;
     const table = this.table();
     const log = this.log.map((l) => ({ ...l }));
@@ -512,6 +544,8 @@ class Besiedeln extends RoundGame<BesiedelnTypes, BesiedelnSettings> {
     const seat = this.seatOf.get(pid);
     if (seat === undefined) return;
     if (msg.a === 'kraken') return this.hitKraken(seat, Number(msg.id));
+    // nothing counts while the dice tumble
+    if (this.holding) return;
     const r = this.g.act(seat, msg);
     if (!r.ok) {
       this.ctx.playerEvent(pid, { e: 'error', error: r.error });
@@ -553,6 +587,7 @@ class Besiedeln extends RoundGame<BesiedelnTypes, BesiedelnSettings> {
     this.cancelTurn?.();
     this.cancelDiscard?.();
     this.cancelKraken?.();
+    this.holding?.();
   }
 }
 

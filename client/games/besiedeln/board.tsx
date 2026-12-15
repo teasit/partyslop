@@ -19,6 +19,7 @@ import {
 import {
   AWARD_VP,
   COST,
+  DICE_MS,
   RES,
   bagTotal,
   isLarge,
@@ -153,14 +154,14 @@ function Die({ n }: { n: number }) {
 const rnd = () => 1 + Math.floor(Math.random() * 6);
 
 /**
- * Two pixel dice and their sum. `rollKey` changes with every roll: then they tumble for `ms`
- * before they show `dice` (a 7 in red) – the `dice` of when they land: the roll event comes
- * before the table with the new numbers, so the ones of when the tumble starts are the last roll's.
+ * Two pixel dice and their sum. `rollKey` changes with every roll: then they tumble for `ms` (the
+ * server holds the roll's outcome that long) before they show `dice` (a 7 in red) – pass the
+ * roll event's dice: the table with the new numbers only comes once they landed.
  */
 export function Dice({
   dice,
   rollKey,
-  ms = 1200,
+  ms = DICE_MS,
   seven,
 }: {
   dice: [number, number] | null;
@@ -170,30 +171,38 @@ export function Dice({
 }) {
   const [face, setFace] = useState<[number, number] | null>(dice);
   const [rolling, setRolling] = useState(false);
+  // set at once (the state only with the next render): the dice of this very roll must not show
+  const tumbling = useRef(false);
   const first = useRef(true);
   const latest = useRef(dice);
   latest.current = dice;
   useEffect(() => {
     if (first.current || rollKey === null) {
       first.current = false;
-      if (!rolling) setFace(dice);
+      if (!tumbling.current) setFace(dice);
       return;
     }
+    tumbling.current = true;
     setRolling(true);
+    setFace([rnd(), rnd()]);
     const until = performance.now() + ms;
     const id = window.setInterval(() => {
       if (performance.now() >= until) {
         clearInterval(id);
+        tumbling.current = false;
         setRolling(false);
         setFace(latest.current);
         return;
       }
       setFace([rnd(), rnd()]);
     }, 70);
-    return () => clearInterval(id);
+    return () => {
+      clearInterval(id);
+      tumbling.current = false;
+    };
   }, [rollKey]);
   useEffect(() => {
-    if (!rolling) setFace(dice);
+    if (!tumbling.current) setFace(dice);
   }, [dice?.join()]);
   if (!face) return null;
   const sum = face[0] + face[1];
