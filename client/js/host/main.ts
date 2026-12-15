@@ -2,6 +2,7 @@ import { h, clear, toast } from '../common/dom.js';
 import { loadI18n, t, fmt, points } from '../common/i18n.js';
 import { connect, serverNow } from '../common/ws.js';
 import { audio } from '../common/audio.js';
+import { every } from '../common/every.js';
 import {
   avatarEl,
   faceEl,
@@ -208,19 +209,12 @@ if (state.closed) showClosed();
 
 // ------------------------------------------------------------- heartbeat
 // The server closes a lobby that hears nothing from its TV for HOST_TIMEOUT (no AI moderator
-// tokens for forgotten lobbies). The beat comes from a worker: Chrome throttles the page's own
-// timers to once a minute when the tab is in the background, a worker's timers keep running.
+// tokens for forgotten lobbies). The beat comes from every(): it keeps its pace in a background tab.
 const HEARTBEAT_MS = 5_000;
 function heartbeat() {
   if (!viewer && state.connected && !state.closed) ws.send({ t: 'hb' });
 }
-try {
-  const src = `setInterval(() => postMessage(0), ${HEARTBEAT_MS});`;
-  const worker = new Worker(URL.createObjectURL(new Blob([src], { type: 'text/javascript' })));
-  worker.onmessage = heartbeat;
-} catch {
-  setInterval(heartbeat, HEARTBEAT_MS);
-}
+every(HEARTBEAT_MS, heartbeat);
 document.addEventListener('visibilitychange', heartbeat);
 
 /** API handed to screens and game modules */

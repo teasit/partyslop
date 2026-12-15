@@ -9,7 +9,8 @@ Object.defineProperty(globalThis, 'localStorage', {
 });
 // not a static import: audio.ts needs the DOM types, which the test project does not have
 const AUDIO = '../client/js/common/audio.ts';
-const { Chip, PLAYLISTS, SONGS } = await import(AUDIO);
+const chipModule = await import(AUDIO);
+const { Chip, PLAYLISTS, SONGS } = chipModule;
 
 interface Playlist {
   tracks: string[];
@@ -667,4 +668,50 @@ test('music: switching to other music cuts the long notes of the track before', 
     // the scheduler is a timer: never leave it running
     chip.stopMusic();
   }
+});
+
+test('music: a held-up page plays on from now instead of a burst of missed notes', () => {
+  const { Chip: C, MUSIC_AHEAD, MUSIC_AHEAD_HIDDEN } = chipModule;
+  const chip = new C();
+  const { ctx } = fakeAudio();
+  chip.ctx = ctx;
+  const at: number[] = [];
+  const song = { bpm: () => 150, step: (_a: unknown, _s: number, t: number) => at.push(t) };
+  const m = { name: 'x', song, list: null, step: 0, next: ctx.currentTime };
+  chip.music = m;
+  chip.schedule(m);
+  // everything up to the lookahead is handed over, nothing in the past
+  assert.ok(at.length > 0);
+  assert.ok(at.every((t) => t >= ctx.currentTime && t < ctx.currentTime + MUSIC_AHEAD));
+  // the main thread was busy for a second: the steps go on from now, in their order
+  const step = m.step;
+  at.length = 0;
+  ctx.currentTime += 1;
+  chip.schedule(m);
+  assert.ok(at[0] >= ctx.currentTime, `no note in the past (${at[0]} < ${ctx.currentTime})`);
+  assert.ok(at.length < 8, `no burst of the missed steps (${at.length})`);
+  assert.equal(m.step, step + at.length);
+  // a hidden tab gets its ticks late: it schedules much further ahead
+  Object.defineProperty(globalThis, 'document', { value: { hidden: true }, configurable: true });
+  try {
+    at.length = 0;
+    chip.schedule(m);
+    assert.ok(m.next >= ctx.currentTime + MUSIC_AHEAD_HIDDEN);
+    assert.ok(MUSIC_AHEAD_HIDDEN >= 1, 'at least a second: hidden tabs tick once a second');
+  } finally {
+    delete (globalThis as { document?: unknown }).document;
+  }
+  chip.music = null;
+});
+
+test('every: without workers it falls back to an interval and stops', async () => {
+  const { every } = await import('../client/js/common/every.ts');
+  let n = 0;
+  const stop = every(5, () => n++);
+  await new Promise((r) => setTimeout(r, 40));
+  stop();
+  const seen = n;
+  assert.ok(seen > 0, 'it ticked');
+  await new Promise((r) => setTimeout(r, 30));
+  assert.equal(n, seen, 'nothing after stop');
 });
