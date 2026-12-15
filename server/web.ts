@@ -237,7 +237,7 @@ export function sendFile(
   return true;
 }
 
-const PAGES = ['host', 'player', 'admin', 'demo', 'preview'] as const;
+const PAGES = ['host', 'player', 'admin', 'demo', 'preview', 'cast'] as const;
 export type Page = (typeof PAGES)[number];
 
 /** The build (manifest), the pages made from it and the static files around it. */

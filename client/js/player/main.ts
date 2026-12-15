@@ -21,6 +21,7 @@ import { scanQrCode } from './qrscan.js';
 import { motionState, onMotionChange, probeMotion, requestMotion } from '../common/motion.js';
 import { keepScreenOn } from '../common/wakelock.js';
 import { isPhone } from '../common/device.js';
+import { castAvailable, castLobby, leaveCast } from './cast.js';
 import { trackAppHeight } from '../common/app-height.js';
 import { createAttention } from '../common/attention.js';
 import { attentionBuzz } from '../common/attention-fallback.js';
@@ -405,7 +406,9 @@ async function openLobbyAs(
   // a phone can't use the widescreen host screen: it plays in the lobby with the VIP remote (a TV,
   // laptop or tablet can still show /tv/<CODE> with the VIP's login)
   if (isPhone()) {
-    await joinAsVip(p, l.code);
+    // with a Chromecast receiver set up (CAST_APP_ID): stream the lobby to the TV, or phones only
+    if (l.castAppId) showCastMenu(p, l.code, l.castAppId);
+    else await joinAsVip(p, l.code);
     return l;
   }
   location.href = `/tv/${l.code}`;
@@ -417,6 +420,88 @@ async function joinAsVip(p: PublicProfile, code: string) {
   const a = await call('POST', '/api/auth', { code });
   if (a.ok) await call('POST', '/api/profile/vip', { id: p.id });
   location.href = `/${code}`;
+}
+
+/**
+ * A phone opened a lobby and the server can cast (docs/chromecast.md): play on phones only, stream
+ * the host screen to a Chromecast first, or close the lobby again. Either way the phone then plays
+ * in the lobby with the VIP remote.
+ */
+function showCastMenu(p: PublicProfile, code: string, appId: string) {
+  const status = h('div.muted.center');
+  const err = h('div.err');
+  let busy = false;
+  const phones = h(
+    'button.btn.block.big.cyan',
+    {
+      onclick: async () => {
+        if (busy) return;
+        busy = true;
+        await joinAsVip(p, code);
+      },
+    },
+    emojiImg('📱', 28),
+    h('span', t('cast.phonesOnly')),
+  );
+  const stream = h(
+    'button.btn.block.big.yellow',
+    {
+      disabled: true,
+      onclick: async () => {
+        if (busy) return;
+        busy = true;
+        stream.disabled = true;
+        err.textContent = '';
+        status.textContent = t('cast.connecting');
+        const r = await castLobby(async () => {
+          const tok = await call('POST', '/api/host/cast', { code });
+          return tok.ok ? tok.token : null;
+        });
+        busy = false;
+        stream.disabled = false;
+        status.textContent = '';
+        if (!r.ok) {
+          if (r.error !== 'cancel') err.textContent = t('cast.failed');
+          return;
+        }
+        status.textContent = t('cast.joining');
+        busy = true;
+        await joinAsVip(p, r.code);
+      },
+    },
+    emojiImg('📡', 28),
+    h('span', t('cast.stream')),
+  );
+  const exit = h(
+    'button.btn.block.ghost',
+    {
+      onclick: async () => {
+        if (busy) return;
+        busy = true;
+        leaveCast();
+        await call('POST', '/api/host/lobby/close', { code });
+        showLanding();
+      },
+    },
+    t('cast.exit'),
+  );
+  screen(
+    h(
+      'div.col.cast-menu',
+      h('h2', emojiImg('📺', 22), ` ${t('cast.title', { code })}`),
+      h('div.vip-who', faceEl(p, 56), h('b', p.name)),
+      h('div.muted', t('cast.hint')),
+      phones,
+      stream,
+      status,
+      err,
+      exit,
+    ),
+  );
+  void castAvailable(appId).then((ok) => {
+    stream.disabled = !ok;
+    if (!ok) err.textContent = t('cast.unavailable', { url: `${location.origin}/tv/${code}` });
+  });
 }
 
 function showHostPin(p: PublicProfile) {
