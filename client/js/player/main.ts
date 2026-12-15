@@ -408,26 +408,33 @@ async function openLobbyAs(
 ): Promise<{ ok: boolean; error?: string; retry?: number }> {
   const r = await call('POST', '/api/host/login', { id: p.id, pin });
   if (!r.ok) return r;
-  const l = await call('POST', '/api/host/lobby');
-  if (!l.ok) {
-    toast(t('errors.generic'), { cls: 'err' });
-    return l;
-  }
   // a phone can't use the widescreen host screen: it plays in the lobby with the VIP remote (a TV,
   // laptop or tablet can still show /tv/<CODE> with the VIP's login)
   if (isPhone()) {
-    await playAsVip(l.code, p.id);
-    return l;
+    const l = await newLobby();
+    if (l) await playAsVip(l, p.id);
+    return r;
   }
-  showHostChoice(p, l.code);
-  return l;
+  showHostChoice(p);
+  return r;
+}
+
+/** Opens a new lobby for the logged-in VIP: its code (null: it failed, the player was told). */
+async function newLobby(): Promise<string | null> {
+  const l = await call('POST', '/api/host/lobby');
+  if (!l.ok) {
+    toast(t('errors.generic'), { cls: 'err' });
+    return null;
+  }
+  return l.code as string;
 }
 
 /**
  * HOSTEN on a big screen: this screen is the TV (Nur Hosten: /tv/<CODE>) or this device plays too
  * (Hosten & Spielen: /<CODE> – the TV lobby with the VIP's buttons, the games in their PC layout).
+ * The lobby opens with the choice – back opens none.
  */
-function showHostChoice(p: PublicProfile, code: string) {
+function showHostChoice(p: PublicProfile) {
   const option = (cls: string, icon: string, title: string, hint: string, go: () => void) =>
     h(
       `button.card.host-choice${cls}`,
@@ -439,10 +446,15 @@ function showHostChoice(p: PublicProfile, code: string) {
     h(
       'div.col',
       h('h2', t('host.how')),
-      option('', '📺', t('host.tvOnly'), t('host.tvOnlyHint'), () => {
-        location.href = `/tv/${code}`;
+      option('', '📺', t('host.tvOnly'), t('host.tvOnlyHint'), async () => {
+        const code = await newLobby();
+        if (code) location.href = `/tv/${code}`;
       }),
-      option('.yellow', '🎮', t('host.play'), t('host.playHint'), () => void playAsVip(code, p.id)),
+      option('.yellow', '🎮', t('host.play'), t('host.playHint'), async () => {
+        const code = await newLobby();
+        if (code) await playAsVip(code, p.id);
+      }),
+      h('button.btn.block.ghost.host-back', { onclick: () => showHostLogin() }, t('common.back')),
     ),
   );
 }
@@ -1469,6 +1481,7 @@ function onMessage(m: ServerToPlayer) {
       // the owner's picture is the TV lobby with its buttons; a game with a PC layout needs none
       tvView.setControl(!!m.vip && !isPhone());
       tvView.setNative(!!m.wideGame);
+      tvView.setFill(m.phase === 'lobby');
       if (pauseChanged) renderView();
       updateGameBar();
       const me = m.players.find((p) => p.id === state.me?.id);

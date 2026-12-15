@@ -6,6 +6,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import type { Page } from 'playwright-core';
 import {
+  adminReq,
   hostCookie,
   Client,
   newHost,
@@ -424,6 +425,14 @@ test(
       // two ways to host: this is the TV, or play here too
       await page.waitForSelector('.host-choice', { timeout: 10_000 });
       assert.equal(await page.locator('.host-choice').count(), 2);
+      // back opens no lobby: it opens with the choice
+      const lobbies = async () =>
+        (await adminReq(b.srv, 'GET', '/api/admin/status')).json.lobbies as number;
+      const before = await lobbies();
+      await page.click('.host-back');
+      await page.locator('.profile-item', { hasText: 'DeskHost' }).click();
+      await page.waitForSelector('.host-choice', { timeout: 10_000 });
+      assert.equal(await lobbies(), before, 'no lobby before the choice');
       await page.click('.host-choice.yellow');
       await page.waitForURL(/\/[A-Z]{5}$/, { timeout: 10_000 });
       const code = new URL(page.url()).pathname.slice(1);
@@ -434,6 +443,14 @@ test(
       });
       const tv = page.frameLocator('.tv-frame');
       await tv.locator('body.viewer.control .game-card').first().waitFor({ timeout: 10_000 });
+      // the lobby fills the pane (laid out to its shape, no black bars)
+      await page.waitForFunction(
+        `(() => { const f = document.querySelector('.tv-frame'), p = document.querySelector('.tv-pane');
+          const a = f.getBoundingClientRect(), b = p.getBoundingClientRect();
+          return Math.abs(a.height - b.height) < 2 && Math.abs(a.width - b.width) < 2; })()`,
+        null,
+        { timeout: 10_000 },
+      );
       await tv.locator('.game-card', { hasText: 'Mühle' }).click();
       await tv.locator('.game-card.selected', { hasText: 'Mühle' }).waitFor({ timeout: 10_000 });
       // the TV (Nur Hosten) can still turn into this page: 🎮 Mitspielen

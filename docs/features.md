@@ -176,7 +176,9 @@ picker with a ⭐ but can only be taken with their PIN.
 **Where HOSTEN leads:** on a TV, laptop or tablet (from iPad mini size) it asks:
 **Nur Hosten** opens the host screen `/tv/<code>` (this screen is the TV); **Hosten & Spielen**
 joins the lobby on this device with the VIP profile – its TV picture is then the TV lobby with the
-VIP's buttons (game, settings, bots), and games with a PC layout are played in it without a TV.
+VIP's buttons (game, settings, bots), filling the screen next to the player's own column, and
+games with a PC layout are played in it without a TV. The lobby only opens with the choice (back
+opens none).
 **🎮 Mitspielen** in the TV's top bar turns a host screen into that later. On a phone the lobby opens without a TV: the phone joins it with the VIP profile
 (no second PIN – the host login is the proof) and is the remote at `/<code>`; everybody else joins
 with the code. A TV can come later (`/tv/<code>` with the VIP's login). `?tv` in the address forces

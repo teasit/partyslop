@@ -27,6 +27,11 @@ export interface TvView {
   setControl(on: boolean): void;
   /** the running game has its own PC layout (GameDef.wide): no picture next to it, 📺 opens it */
   setNative(on: boolean): void;
+  /**
+   * the lobby: the TV page is laid out to the pane's own shape (no black bars) – games keep the
+   * TV's 16:9, their stages are made for it
+   */
+  setFill(on: boolean): void;
 }
 
 const SPLIT_KEY = 'pp_tv_split';
@@ -43,6 +48,7 @@ export function createTvView(): TvView {
   let speaker = false;
   let control = false;
   let native = false;
+  let fill = false;
   const frame = h('iframe.tv-frame', { title: t('viewer.badge') }) as HTMLIFrameElement;
   const pane = h('div.tv-pane.hidden', frame);
   const closeBtn = h(
@@ -109,13 +115,22 @@ export function createTvView(): TvView {
     }
   }
 
-  // scale the 1280×720 picture into the pane, centred (black bars)
-  new ResizeObserver(() => {
+  // scale the 1280×720 picture into the pane, centred (black bars) – or, filling, 1280 wide and as
+  // high as the pane's shape asks
+  function fit() {
     const { width: w, height: hh } = pane.getBoundingClientRect();
     if (!w || !hh) return;
+    if (fill) {
+      const k = w / TV_W;
+      frame.style.height = `${Math.round(hh / k)}px`;
+      frame.style.transform = `scale(${k})`;
+      return;
+    }
     const k = Math.min(w / TV_W, hh / TV_H);
+    frame.style.height = '';
     frame.style.transform = `translate(${(w - TV_W * k) / 2}px, ${(hh - TV_H * k) / 2}px) scale(${k})`;
-  }).observe(pane);
+  }
+  new ResizeObserver(fit).observe(pane);
   window.addEventListener('resize', update);
   return {
     button,
@@ -139,6 +154,11 @@ export function createTvView(): TvView {
       if (on === control) return;
       control = on;
       update();
+    },
+    setFill(on) {
+      if (on === fill) return;
+      fill = on;
+      fit();
     },
     setNative(on) {
       if (on === native) return;
