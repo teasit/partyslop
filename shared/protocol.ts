@@ -796,6 +796,8 @@ export interface PlayerRoomMsg {
   paused: boolean;
   /** a TV is connected: it plays the game's sound (a PC's sound is off by default then) */
   tv?: true;
+  /** this profile has a phone connected: on a PC, motion games are played on it */
+  phone?: true;
   /** VIP phones: what the TV lobby shows (remote control) */
   vip?: {
     code: string;

@@ -304,6 +304,13 @@ async function boot(code: string | null = null) {
   history.replaceState(null, '', `/${me.room}`);
   state.emotes = me.emotes || [];
   state.palette = me.palette || [];
+  // a PC's one-time link (📱 connect phone): this phone takes its profile
+  const pair = params.get('pair');
+  if (pair) {
+    const r = await call('POST', '/api/profile/pair/claim', { token: pair });
+    if (r.ok) me.profile = r.profile;
+    else toast(t('player.pair.expired'), { cls: 'err' });
+  }
   if (!me.profile) return showProfilePicker();
   state.me = me.profile;
   startPlaying();
@@ -1321,7 +1328,8 @@ function startPlaying() {
   state.ws?.close();
   state.idle = false;
   state.ws = connect<ServerToPlayer, PlayerToServer>(onMessage, {
-    query: () => (state.code ? `room=${state.code}` : ''),
+    // a phone says so: it has the motion sensors (a PC next to it with the same profile watches)
+    query: () => (state.code ? `room=${state.code}${isPhone() ? '&dev=phone' : ''}` : ''),
     onOpen: () => {
       sendHeartbeat();
       sendCaps();
@@ -1425,6 +1433,8 @@ onMotionChange((motion) => {
 /** Lobby hint when the selected game needs motion sensors this phone doesn't deliver. */
 function motionHint(): HTMLElement | null {
   if (!state.room?.selectedNeeds?.includes('motion')) return null;
+  // a PC: the game is played on a phone – with the same profile, through a one-time link
+  if (!isPhone()) return state.room.phone ? phoneReady() : pairPanel();
   const s = motionState();
   if (s === 'ok' || s === 'unknown') return null;
   return h(
@@ -1443,6 +1453,43 @@ function motionHint(): HTMLElement | null {
           t('motion.allow'),
         )
       : null,
+  );
+}
+
+/** The PC's phone is connected: it plays the motion game, this screen shows it. */
+function phoneReady(): HTMLElement {
+  return h('div.panel.motion-hint', emojiImg('📱', 28), h('div', t('player.pair.ready')));
+}
+
+/** A PC in the lobby of a motion game: a QR code that brings the player's phone in. */
+function pairPanel(): HTMLElement {
+  const box = h('div.pair-box');
+  const ask = async () => {
+    const r = await call('POST', '/api/profile/pair');
+    if (!r.ok) return toast(t('errors.generic'), { cls: 'err' });
+    const url = `${location.origin}${r.url}`;
+    clear(box);
+    box.append(
+      h('img.pair-qr', { src: `/api/host/qr.svg?url=${encodeURIComponent(url)}`, alt: '' }),
+      h('div.muted.pair-url', url),
+    );
+  };
+  return h(
+    'div.panel.motion-hint.pair',
+    emojiImg('📱', 28),
+    h('div', t('player.pair.text')),
+    box,
+    h('button.btn.yellow', { onclick: () => void ask() }, t('player.pair.button')),
+  );
+}
+
+/** A running motion game on a PC whose phone plays it: the TV picture next to this note. */
+function onPhoneNow(): boolean {
+  return (
+    !isPhone() &&
+    state.room?.phase === 'game' &&
+    !!state.room.phone &&
+    !!state.room.selectedNeeds?.includes('motion')
   );
 }
 
@@ -1493,7 +1540,8 @@ function onMessage(m: ServerToPlayer) {
       // the selected game loads while the lobby fills up
       if (m.phase === 'lobby' && m.selectedGame)
         preloadGame(m.selectedGame, gameModules, (id) => import(`/games/${id}/player.js`));
-      const pauseChanged = isPaused() !== (m.phase === 'game' && m.paused);
+      const pauseChanged =
+        isPaused() !== (m.phase === 'game' && m.paused) || !!state.room?.phone !== !!m.phone;
       const hostingChanged = !!state.room?.vip !== !!m.vip;
       state.room = m;
       tvView.setWanted(m.selectedScreen === 'shared');
@@ -1671,6 +1719,20 @@ async function renderView() {
     attentionScope = null;
   }
   // the host paused the game: a pause screen until it goes on (then the game screen is mounted fresh)
+  if (v.screen === 'game' && onPhoneNow()) {
+    if (current.key === 'onPhone') return;
+    leaveView();
+    current = { key: 'onPhone', inst: {} };
+    screen(
+      h(
+        'div.p-center',
+        emojiImg('📱', 96),
+        h('h2', t('player.pair.playing')),
+        h('div.muted', t('player.pair.playingText')),
+      ),
+    );
+    return;
+  }
   if (v.screen === 'game' && isPaused()) {
     if (current.key === 'paused') return;
     leaveView();

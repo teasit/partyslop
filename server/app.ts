@@ -16,6 +16,11 @@ import type { Deps } from './types.ts';
 import { arcadeBest, arcadeGame, recordArcade } from './arcade.ts';
 import { WebApp } from './web.ts';
 import { qrSvg } from './qr.ts';
+import { randomBytes } from 'node:crypto';
+
+/** One-time links that bring a player's phone to their PC profile (POST /api/profile/pair). */
+const pairings = new Map<string, { pid: string; room: string; until: number }>();
+const PAIR_MS = 2 * 60_000;
 
 /** The pages, the bundled code and public/ – compressed and cached (see server/web.ts). */
 export const web = new WebApp();
@@ -297,6 +302,29 @@ async function playerApi(
     if (deps.config.startGold > 0) created.gold = deps.config.startGold;
     store.bindDevice(dev.hash, created.id);
     return sendJson(res, 200, { profile: room.publicProfile(created, !!lobby?.sfw) });
+  }
+
+  // a PC and a phone with one profile (motion games are played on the phone): the PC gets a
+  // one-time link for 2 minutes, the phone that opens it takes the profile – even though it is online
+  if (p === '/api/profile/pair' && m === 'POST') {
+    if (!prof || !lobby) return sendJson(res, 409, { error: 'no_profile' });
+    const now = Date.now();
+    for (const [k, v] of pairings) if (v.until < now) pairings.delete(k);
+    const token = randomBytes(12).toString('base64url');
+    pairings.set(token, { pid: prof.id, room: lobby.code, until: now + PAIR_MS });
+    return sendJson(res, 200, { token, url: `/${lobby.code}?pair=${token}` });
+  }
+
+  if (p === '/api/profile/pair/claim' && m === 'POST') {
+    const body = await readJson(req);
+    const token = String(body.token || '');
+    const pair = pairings.get(token);
+    pairings.delete(token);
+    const target = pair && store.profile(pair.pid);
+    if (!pair || !target || pair.until < Date.now() || !lobby || lobby.code !== pair.room)
+      return sendJson(res, 404, { error: 'not_found' });
+    store.bindDevice(dev.hash, target.id);
+    return sendJson(res, 200, { profile: room.publicProfile(target, !!lobby.sfw) });
   }
 
   if (p === '/api/profile/claim' && m === 'POST') {

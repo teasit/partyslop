@@ -840,6 +840,47 @@ test(
   },
 );
 
+test(
+  'browser: a PC brings its phone for a motion game – QR, then the TV picture',
+  { skip },
+  async () => {
+    const { host, code, cookie } = await lobbyWithPlayer('DeskGolfer');
+    const { page, errors, close } = await open(`/${code}`, cookie);
+    try {
+      await page.waitForFunction(`document.body.classList.contains('tv-split')`, null, {
+        timeout: 10_000,
+      });
+      host.send({ t: 'select', gameId: 'golf' });
+      await page.click('.motion-hint.pair .btn', { timeout: 10_000 });
+      await page.waitForSelector('.pair-qr', { timeout: 5_000 });
+      const url = (await page.textContent('.pair-url'))!;
+      assert.match(url, new RegExp(`/${code}\\?pair=`));
+      // the phone opens the link (a phone with the same profile)
+      const phoneDev = await newDevice(b.srv, code);
+      const token = new URL(url).searchParams.get('pair');
+      const claim = await req('POST', `${b.srv.P}/api/profile/pair/claim`, {
+        cookie: phoneDev,
+        body: { token },
+      });
+      assert.equal(claim.status, 200);
+      const phone = new Client(`ws://127.0.0.1:${b.srv.PP}/ws?dev=phone`, phoneDev);
+      await page.waitForSelector('.motion-hint:not(.pair)', { timeout: 5_000 });
+      host.send({ t: 'start', gameId: 'golf' });
+      // the game runs on the phone: the PC shows the TV picture and says so
+      await page.waitForFunction(
+        `document.body.classList.contains('tv-split') && !!document.querySelector('.p-main h2')?.textContent.includes(${JSON.stringify('Handy')})`,
+        null,
+        { timeout: 10_000 },
+      );
+      phone.close();
+      assert.deepEqual(errors, []);
+    } finally {
+      await close();
+      host.close();
+    }
+  },
+);
+
 test('browser: a PC shows every emote in the bar, a phone pages of 5', { skip }, async () => {
   const { host, code, cookie } = await lobbyWithPlayer('EmoteDesk');
   const shown = (page: Page) =>

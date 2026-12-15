@@ -1357,3 +1357,25 @@ body.tv-split #app {
   top: max(8px, env(safe-area-inset-top));
   right: 8px;
 }
+
+/* a PC in the lobby of a motion game: the QR code that brings the player's phone in */
+.pair-box:empty {
+  display: none;
+}
+.pair-box {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+.pair-qr {
+  width: 180px;
+  height: 180px;
+  background: #fff;
+  padding: 8px;
+  image-rendering: pixelated;
+}
+.pair-url {
+  font-size: 0.7rem;
+  word-break: break-all;
+}

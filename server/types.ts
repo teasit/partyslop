@@ -230,6 +230,11 @@ export type PlayerSocket = Socket & {
   pid: string;
   /** the phone plays the TV's music and sound effects itself (PlayerToServer 'sound') */
   sound?: boolean;
+  /**
+   * a phone (`dev=phone` when connecting): it has the motion sensors of `needs: ['motion']`
+   * games – a profile may be on a PC and a phone at once
+   */
+  phone?: boolean;
 };
 
 // ------------------------------------------------------------------ game modules
