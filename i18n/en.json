@@ -73,11 +73,9 @@
     "pickedBy": "picked by"
   },
   "lobby": {
-    "join": "Join in!",
     "untranslatedTitle": "Not translated yet",
     "untranslatedText": "This game has no content in {language} yet. Help translate it – contributions are welcome on GitHub:",
     "untranslatedShort": "Not translated to {language} yet",
-    "code": "Room code",
     "players": "Players",
     "noPlayers": "Nobody here yet… grab your phones!",
     "chooseGame": "Choose a game",

@@ -118,11 +118,10 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
     'div.left',
     h(
       'div.panel.join-panel',
-      h('h2', t('lobby.join')),
+      // the lobby code on top, the QR code and the server's address below it
+      codeEl,
       h('div.qr', qrImg),
       urlEl,
-      h('div.code-label', t('lobby.code')),
-      codeEl,
       warnEl,
       h('div.lobby-actions', newCodeBtn, copyBtn, discordBtn, modBtn, ratingBtn, newProfilesBtn),
       closeBtn,

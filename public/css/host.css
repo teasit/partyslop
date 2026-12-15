@@ -77,11 +77,6 @@ body.host {
   flex: 1;
   justify-content: center;
 }
-.join-panel h2 {
-  color: var(--yellow);
-  font-size: 1.3rem;
-  margin: 0;
-}
 .join-panel .qr {
   width: min(20vw, 40vh);
   aspect-ratio: 1;
@@ -99,11 +94,6 @@ body.host {
   font-size: 1.4rem;
   color: var(--cyan);
   word-break: break-all;
-}
-.join-panel .code-label {
-  font-family: var(--title);
-  font-size: 0.6rem;
-  color: var(--muted);
 }
 .join-panel .code {
   font-family: var(--title);
