@@ -2,7 +2,14 @@ import { useEffect } from 'preact/hooks';
 import type { JSX } from 'preact';
 import { useCss, screenRouter } from '/js/common/ui.js';
 import { screen, type ScreenProps } from '/js/ui/screen.js';
-import { Emoji, IconText, PlayerIntro, PlayerMessage, TimerBar } from '/js/ui/components.js';
+import {
+  Emoji,
+  IconText,
+  PlayerIntro,
+  PlayerMessage,
+  TeamsBar,
+  TimerBar,
+} from '/js/ui/components.js';
 import type { GamePart } from '/shared/protocol.js';
 import type { PlayerApi } from '/js/common/api.js';
 import type { TabooCard, TabooPlayerView, TabooTypes, TeamScore } from '/shared/games/taboo.js';
@@ -137,6 +144,14 @@ function Turn({ data: x, api }: Props<'turn'>) {
             <div class="qp-big">
               {t('taboo.player.teamExplains', { name: api.player(x.explainer).name })}
             </div>
+            {/* the terms done so far (no TV needed to see the hits) */}
+            <div class="tbp-sum">
+              {x.results.map((r) => (
+                <div key={r.term}>
+                  <IconText text={`${t(`taboo.res.${r.res}`)} ${r.term}`} />
+                </div>
+              ))}
+            </div>
           </div>
         ) : x.phase === 'ready' || !x.card ? (
           <div class="p-center">
@@ -166,7 +181,10 @@ function Summary({ data: d, api }: Props<'summary'>) {
   const { t } = api;
   return (
     <div class="p-center">
+      {/* as on the TV: the score, who explained, the terms and the card left open */}
+      <TeamsBar api={api} teams={d.teams} active={d.team} faces={false} />
       <div class="qp-big">{t('taboo.summary')}</div>
+      <div class="muted">{t('taboo.explains', { name: api.player(d.explainer).name })}</div>
       <div class="tbp-sum">
         {d.results.map((r) => (
           <div>
@@ -174,6 +192,7 @@ function Summary({ data: d, api }: Props<'summary'>) {
           </div>
         ))}
       </div>
+      {d.open && <div class="muted">{t('taboo.open', { term: d.open })}</div>}
     </div>
   );
 }

@@ -221,7 +221,8 @@ class Taboo extends RoundGame<TabooTypes, TabooSettings> {
       ...b,
       role,
       card: card ? { term: card.term, banned: card.banned, key: card.key } : null,
-      results: role === 'guesser' ? [] : this.results.slice(-3),
+      // terms that are done are no secret (the TV shows them too): the guessers see their hits
+      results: this.results.slice(-3),
     };
   }
 
@@ -351,7 +352,7 @@ const taboo: GameDef<TabooSettings, TabooTypes> = {
   icon: '🤐',
   minPlayers: 4,
   maxPlayers: 24,
-  screen: 'helps',
+  screen: 'own',
   teams: { min: 2, max: 4, minPerTeam: 2 },
   achievements: [
     { id: 'talker', icon: '🗣️' },

@@ -137,7 +137,7 @@ export const phone: PhoneFixtures<TabooTypes> = {
       myTeam: 1,
       role: 'guesser',
       card: null,
-      results: [],
+      results: results(ctx).slice(-3),
     }),
   },
   watchReady: {

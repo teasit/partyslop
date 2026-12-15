@@ -1095,3 +1095,31 @@
 .rv-stamp.good {
   color: #3ddc84;
 }
+
+/* team scoreboard on the phone (TeamsBar, client/js/ui/components.tsx; the TV's is in shared-host.css) */
+.g-teams {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  justify-content: center;
+  flex: none;
+}
+.g-team {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  background: var(--panel);
+}
+.g-team .tname {
+  font-family: var(--title);
+  font-size: 10px;
+  color: var(--team);
+}
+.g-team .tscore {
+  font-family: var(--title);
+  font-size: 18px;
+}
+.g-team.active {
+  background: var(--panel3);
+}
