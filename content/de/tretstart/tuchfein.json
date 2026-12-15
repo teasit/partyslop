@@ -1,0 +1,222 @@
+{
+  "name": "Tuchfein",
+  "tagline": "Der letzte Schliff für jeden Anzug.",
+  "pitchDate": "2015-09",
+  "origin": "tv",
+  "tier": { "multiplier": 0, "label": "Pleite" },
+  "sources": {
+    "dhdl": {
+      "title": "Wikipedia (de): Gründershow, Staffel 2 (Version vom 25. Mai 2026)",
+      "url": "https://de.wikipedia.org/w/index.php?title=Die_H%C3%B6hle_der_L%C3%B6wen%2FStaffel_2&oldid=267374458"
+    },
+    "t3n": {
+      "title": "t3n, 16.03.2019",
+      "url": "https://t3n.de/news/von-floerke-insolvenz-thelen-steigt-aus-1150968/"
+    },
+    "tsp": {
+      "title": "Tagesspiegel, 15.03.2019",
+      "url": "https://www.tagesspiegel.de/wirtschaft/investment-von-frank-thelen-artet-zur-schlammschlacht-aus-5546545.html"
+    },
+    "brutkasten": {
+      "title": "brutkasten, 07.10.2019",
+      "url": "https://brutkasten.com/artikel/von-floerke-insolvent/2"
+    }
+  },
+  "facts": [
+    {
+      "value": "2014",
+      "claim": "Gründung als Marke für hochwertige Herrenmode",
+      "source": "t3n",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "21",
+      "claim": "Alter des Gründers beim Auftritt",
+      "source": "t3n",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Einstecktücher, Fliegen, Krawatten",
+      "claim": "Sortiment beim Auftritt",
+      "source": "dhdl",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "€100.000 für 20 %",
+      "claim": "Angebot des Gründers in einer Gründershow",
+      "source": "dhdl",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "01.09.2015",
+      "claim": "Ausstrahlung des Auftritts",
+      "source": "dhdl",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "€1 Mio.",
+      "claim": "Rechenbeispiel: 20.000 Kunden × €50",
+      "source": "calc",
+      "via": "Annahme €50 Einkauf pro Kunde und Jahr"
+    },
+    {
+      "value": "€100.000 für 33 %",
+      "claim": "Deal mit drei Investoren der Show",
+      "source": "dhdl",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "€150.000 + €30.000",
+      "claim": "Investment und Werbebudget nach der Sendung",
+      "source": "dhdl",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "€1,2 Mio.",
+      "claim": "Kredit über eine Crowd-Plattform 2017",
+      "source": "t3n",
+      "via": "Artikeltext"
+    },
+    { "value": "€1,15 Mio.", "claim": "Umsatz 2017", "source": "t3n", "via": "Artikeltext" },
+    { "value": "über €900.000", "claim": "Verlust 2017", "source": "t3n", "via": "Artikeltext" },
+    {
+      "value": "7.000",
+      "claim": "Sendungen, die sich nach einer Rabattaktion im Herbst 2018 keiner Bestellung mehr zuordnen ließen",
+      "source": "t3n",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "€1",
+      "claim": "symbolischer Preis, für den der letzte Show-Investor im März 2019 seine Anteile abgibt",
+      "source": "t3n",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Totalverlust",
+      "claim": "Ergebnis für diesen Investor",
+      "source": "tsp",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "126",
+      "claim": "Gläubiger, mit denen ein Schuldenschnitt vereinbart wurde",
+      "source": "t3n",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Okt 2019",
+      "claim": "Insolvenzantrag, nachdem der Sanierungsplan nicht genug Zustimmung fand",
+      "source": "brutkasten",
+      "via": "Mitteilung des Gründers"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Tuchfein",
+      "text": "Der letzte Schliff für jeden Anzug.",
+      "kicker": "Wir suchen Investoren für eine neue Herrenmarke.",
+      "art": ["bowtie"],
+      "notes": ["Begrüßen, Namen sagen", "Selbst gut angezogen auftreten!"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Anzüge sehen alle gleich aus",
+      "bullets": [
+        "Grau, blau, schwarz – fertig",
+        "Schöne Accessoires sind teuer",
+        "Junge Männer wissen nicht, wo sie suchen sollen"
+      ],
+      "art": ["plain"],
+      "notes": ["Wer trägt heute Anzug?", "Das Besondere fehlt"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Einstecktücher, Fliegen und Krawatten mit Stil – zu fairen Preisen.",
+      "bullets": ["Eigene Entwürfe", "Hochwertige Stoffe", "Direkt online bestellen"],
+      "art": ["jacket"],
+      "notes": ["Kleines Teil, große Wirkung", "Auf das eigene Einstecktuch zeigen"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        { "art": "tie", "text": "Lieblingsstück im Online-Shop wählen" },
+        { "art": "common/box", "text": "Kommt schön verpackt nach Hause" },
+        { "art": "jacket", "text": "Anziehen und auffallen" }
+      ],
+      "notes": ["Drei Schritte, langsam erklären", "Auch ein tolles Geschenk"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Unser Vorsprung",
+      "bullets": [
+        "Gegründet 2014 – der Gründer ist erst 21",
+        "Wir verkaufen ohne Zwischenhändler",
+        "Accessoires brauchen wenig Lager und kaum Größen",
+        "Später: noch mehr rund um den Anzug"
+      ],
+      "notes": ["Jung, schnell, direkt", "Keine Retouren wegen falscher Größe"]
+    },
+    {
+      "layout": "model",
+      "title": "Unser Angebot",
+      "cards": [
+        { "value": "€100.000", "label": "suchen wir" },
+        { "value": "20 %", "label": "der Firma bekommt ihr dafür" }
+      ],
+      "text": "Mit eurem Geld bauen wir Marke und Sortiment aus.",
+      "notes": ["Klar sagen, wie viel ihr wollt", "Selbstbewusst bleiben"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Team & nächste Schritte",
+      "items": [
+        { "date": "2014", "text": "Gründung" },
+        { "date": "2015", "text": "Online-Shop mit Einstecktüchern, Fliegen und Krawatten" },
+        { "date": "Als Nächstes", "text": "Mehr Produkte, mehr Werbung, Händler als Partner" }
+      ],
+      "notes": ["Wofür ist das Geld?", "Wir wollen die Marke für den modernen Herrn werden"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz pro Jahr",
+      "bars": [
+        { "label": "2.000 Kunden", "value": 100000, "text": "€0,1 Mio." },
+        { "label": "20.000 Kunden", "value": 1000000, "text": "€1 Mio." },
+        { "label": "100.000 Kunden", "value": 5000000, "text": "€5 Mio." }
+      ],
+      "footnote": "Annahme: €50 Einkauf pro Kunde und Jahr. Rechenbeispiel, keine Prognose.",
+      "notes": ["Jeder Mann braucht mal eine Krawatte", "Groß denken!"]
+    }
+  ],
+  "reveal": {
+    "basis": "Von Floerke (Deutschland)",
+    "headline": "Schneller Ausbau, hohe Verluste – nach vier Jahren kam der Insolvenzantrag.",
+    "timeline": [
+      {
+        "date": "Sep 2015",
+        "text": "Auftritt in einer Gründershow: drei Investoren geben €100.000 für 33 %."
+      },
+      {
+        "date": "2017",
+        "text": "€1,2 Mio. Kredit über eine Crowd-Plattform. Bei €1,15 Mio. Umsatz bleibt ein Verlust von über €900.000."
+      },
+      {
+        "date": "Herbst 2018",
+        "text": "Eine Rabattaktion bringt eine Flut an Bestellungen; 7.000 Sendungen lassen sich nicht mehr zuordnen."
+      },
+      {
+        "date": "März 2019",
+        "text": "Der letzte Show-Investor gibt seine Anteile für einen symbolischen Euro ab."
+      },
+      {
+        "date": "Okt 2019",
+        "text": "Der Sanierungsplan findet nicht genug Zustimmung: Insolvenzantrag."
+      }
+    ],
+    "summary": "Für den Investor, der bis 2019 blieb, war es laut Presse ein Totalverlust.",
+    "art": "bowtie"
+  }
+}

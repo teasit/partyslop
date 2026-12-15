@@ -1,0 +1,225 @@
+{
+  "name": "Füllkringel",
+  "tagline": "Der Bagel als Bällchen – der Frischkäse steckt schon drin.",
+  "pitchDate": "2015",
+  "origin": "tv",
+  "tier": { "multiplier": 8, "label": "Riesenerfolg" },
+  "sources": {
+    "fooddive": {
+      "title": "Food Dive, 24. Oktober 2018",
+      "url": "https://www.fooddive.com/news/bantam-bagels-bought-for-34m-cash-by-lancaster-colony/540390/"
+    },
+    "entrepreneur": {
+      "title": "Entrepreneur, 23. Oktober 2018",
+      "url": "https://www.entrepreneur.com/business-news/the-nyc-bagel-shop-that-blew-up-thanks-to-shark-tank-just/322219"
+    }
+  },
+  "facts": [
+    {
+      "value": "2012",
+      "claim": "Gründung durch ein Ehepaar in New York",
+      "source": "fooddive",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "2013",
+      "claim": "Startgeld von Familie und Freunden",
+      "source": "fooddive",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Laden in New York",
+      "claim": "Die Firma betreibt einen eigenen Laden in New York City",
+      "source": "entrepreneur",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "ca. $200.000",
+      "claim": "Umsatz vor dem Auftritt in der Gründershow",
+      "source": "fooddive",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "2015",
+      "claim": "Auftritt in einer Gründershow",
+      "source": "fooddive",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$275.000 für 25 %",
+      "claim": "Deal mit einer Investorin der Show",
+      "source": "fooddive",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$1,1 Mio.",
+      "claim": "Firmenbewertung, die sich aus dem Deal ergibt",
+      "source": "calc",
+      "via": "$275.000 ÷ 0,25"
+    },
+    {
+      "value": "30.000 Stück in 5 Minuten",
+      "claim": "Erste Bestellung eines Verkaufssenders war in fünf Minuten ausverkauft",
+      "source": "fooddive",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "2016",
+      "claim": "Eine große Kaffeehauskette nimmt die Bällchen landesweit ins Sortiment",
+      "source": "fooddive",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "ca. 20.000 Läden",
+      "claim": "Verkaufsstellen in den USA im Oktober 2018",
+      "source": "fooddive",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "ca. $20 Mio.",
+      "claim": "Jahresumsatz (netto) im Oktober 2018",
+      "source": "fooddive",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$34 Mio.",
+      "claim": "Kaufpreis in bar, dazu erfolgsabhängige Nachzahlungen; Abschluss am 19.10.2018",
+      "source": "fooddive",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "6",
+      "claim": "Mitarbeitende beim Verkauf",
+      "source": "fooddive",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$8,5 Mio.",
+      "claim": "Rechnerischer Wert eines 25-%-Anteils beim Verkauf (ohne Verwässerung)",
+      "source": "calc",
+      "via": "$34 Mio. × 0,25"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Füllkringel",
+      "text": "Der Bagel als Bällchen – der Frischkäse steckt schon drin.",
+      "kicker": "Wir suchen $275.000 für den Sprung ins Kühlregal.",
+      "art": ["ball"],
+      "notes": [
+        "Begrüßen, Namen sagen",
+        "Ein Satz: kleine Bagel-Bällchen mit Füllung",
+        "Frage ins Publikum: Wer hat sich schon mal mit Frischkäse bekleckert?"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Bagels machen Arbeit",
+      "bullets": [
+        "Aufschneiden, toasten, bestreichen",
+        "Unterwegs kleckert alles",
+        "Ein ganzer Bagel ist vielen zu viel"
+      ],
+      "art": ["mess"],
+      "notes": ["Das Problem kennt jeder vom Frühstück", "Morgens zählt jede Minute"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Mini-Bagels in Kugelform. Die Füllung ist schon drin – einfach reinbeißen.",
+      "bullets": ["Kein Messer", "Kein Kleckern", "Viele Sorten zum Probieren"],
+      "art": ["ball", "cut"],
+      "notes": [
+        "Auf das Bild mit dem angeschnittenen Bällchen zeigen",
+        "Betonen: passt in eine Hand"
+      ]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert’s",
+      "steps": [
+        { "art": "bag", "text": "Tiefgekühlt kaufen" },
+        { "art": "cut", "text": "Kurz aufbacken" },
+        { "art": "ball", "text": "Reinbeißen – fertig" }
+      ],
+      "notes": [
+        "Drei Schritte, langsam erklären",
+        "Tiefgekühlt heißt: in jedem Supermarkt verkaufbar"
+      ]
+    },
+    {
+      "layout": "timeline",
+      "title": "Was bisher geschah",
+      "items": [
+        { "date": "2012", "text": "Gründung in New York" },
+        { "date": "2013", "text": "Familie und Freunde geben das Startgeld" },
+        { "date": "Heute", "text": "Eigener Laden, ca. $200.000 Umsatz" }
+      ],
+      "notes": [
+        "Wir sind ein Ehepaar mit einer Idee aus der eigenen Küche",
+        "Der Laden zeigt: Die Leute kommen wieder"
+      ]
+    },
+    {
+      "layout": "model",
+      "title": "Das Angebot",
+      "cards": [
+        { "value": "$275.000", "label": "suchen wir" },
+        { "value": "25 %", "label": "der Firma bieten wir" }
+      ],
+      "text": "Das bewertet die Firma mit $1,1 Mio. Mit dem Geld wollen wir raus aus dem Laden und rein in Tiefkühltruhen im ganzen Land.",
+      "notes": [
+        "Zahl klar und langsam sagen",
+        "Ein Laden ist nett – das Kühlregal ist das große Geschäft"
+      ]
+    },
+    {
+      "layout": "bullets",
+      "title": "Wohin die Reise geht",
+      "bullets": [
+        "Supermärkte: Tiefkühlbeutel für zu Hause",
+        "Cafés und Kaffeeketten: der Snack zum Kaffee",
+        "Verkaufssender: live probieren lassen",
+        "Neue Sorten, süß und herzhaft"
+      ],
+      "notes": ["Vier Wege zu mehr Umsatz", "Jeder Kaffee braucht etwas zu essen dazu"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz pro Jahr",
+      "bars": [
+        { "label": "Heute", "value": 200000, "text": "$200.000" },
+        { "label": "1.000 Läden", "value": 2000000, "text": "$2 Mio." },
+        { "label": "10.000 Läden", "value": 20000000, "text": "$20 Mio." }
+      ],
+      "footnote": "Annahme: $2.000 Umsatz pro Laden und Jahr. Rechenbeispiel, keine Prognose.",
+      "notes": ["Groß denken!", "Ein Laden in New York ist erst der Anfang"]
+    }
+  ],
+  "reveal": {
+    "basis": "Bantam Bagels (USA)",
+    "headline": "Drei Jahre nach der Show kaufte ein Lebensmittelkonzern die Firma für $34 Mio.",
+    "timeline": [
+      {
+        "date": "2015",
+        "text": "Deal in der Gründershow: $275.000 für 25 % – bei ca. $200.000 Umsatz."
+      },
+      {
+        "date": "2015",
+        "text": "Die erste Lieferung an einen Verkaufssender, 30.000 Stück, ist in fünf Minuten ausverkauft."
+      },
+      { "date": "2016", "text": "Eine große Kaffeehauskette verkauft die Bällchen landesweit." },
+      {
+        "date": "Okt 2018",
+        "text": "Rund 20.000 Läden, ca. $20 Mio. Jahresumsatz – mit sechs Mitarbeitenden."
+      },
+      {
+        "date": "19. Okt 2018",
+        "text": "Ein börsennotierter Lebensmittelhersteller kauft die Firma für $34 Mio. in bar."
+      }
+    ],
+    "summary": "Aus $1,1 Mio. Bewertung wurden in drei Jahren $34 Mio. – ein 25-%-Anteil wäre rechnerisch $8,5 Mio. wert gewesen.",
+    "art": "ball"
+  }
+}

@@ -1,0 +1,238 @@
+{
+  "name": "Knetkleber",
+  "tagline": "Formen, kleben, reparieren. Mit bloßen Händen.",
+  "pitchDate": "2015-05",
+  "origin": "crowd",
+  "tier": { "multiplier": 0.1, "label": "Fast alles weg" },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „Sugru“ (Version vom 10. November 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Sugru&oldid=1384822412"
+    },
+    "it15": {
+      "title": "The Irish Times: „Crowdfunding campaign for Sugru raises more than £3.5m“, 13.07.2015",
+      "url": "https://www.irishtimes.com/business/crowdfunding-campaign-for-sugru-raises-more-than-3-5m-1.2283197"
+    },
+    "it18": {
+      "title": "The Irish Times: „Investors in Sugru lose up to 90% of their money“, 17.05.2018",
+      "url": "https://www.irishtimes.com/business/manufacturing/investors-in-sugru-lose-up-to-90-of-their-money-1.3499398"
+    }
+  },
+  "facts": [
+    {
+      "value": "2003",
+      "claim": "Idee der Gründerin während des Designstudiums",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "7 Jahre",
+      "claim": "Entwicklung mit Chemikern im Ruhestand und einem Silikon-Experten",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "30 Minuten",
+      "claim": "so lange bleibt das Material formbar",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "ca. 24 Stunden",
+      "claim": "bis es bei Raumtemperatur ausgehärtet ist",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "−50 bis 180 °C",
+      "claim": "Temperaturbereich; wasserfest und spülmaschinenfest",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Metall, Glas, Keramik, Holz, Stoff",
+      "claim": "Materialien, auf denen es haftet",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "über 100.000",
+      "claim": "Kunden im Jahr 2012",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$2 Mio.",
+      "claim": "Jahresumsatz, Stand 2012",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "2010",
+      "claim": "Auszeichnung als eine der 50 besten Erfindungen durch ein großes US-Magazin",
+      "source": "it18",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "£1 Mio.",
+      "claim": "Ziel der Crowdfunding-Kampagne vom Mai 2015, bei der man Anteile kaufen konnte",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$2 / 4 / 8 Mio.",
+      "claim": "Umsatz auf dem Stand von 2012, verdoppelt und vervierfacht",
+      "source": "calc",
+      "via": "$2 Mio. × 1 / 2 / 4"
+    },
+    {
+      "value": "über £3,5 Mio.",
+      "claim": "Ergebnis der Kampagne, 2.700 Anleger aus 68 Ländern",
+      "source": "it15",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "2016",
+      "claim": "zwei Runden Stellenabbau",
+      "source": "it18",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "£1,6 Mio.",
+      "claim": "zweite Crowdfunding-Runde 2017",
+      "source": "it18",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "November 2017",
+      "claim": "Bank zieht die zweite Tranche eines Kredits zurück",
+      "source": "it18",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "£7,6 Mio.",
+      "claim": "Verkauf an einen deutschen Klebstoff-Hersteller im Mai 2018, 9 Pence pro Aktie",
+      "source": "it18",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "zweistellig",
+      "claim": "Umsatzwachstum in den Jahren vor dem Verkauf",
+      "source": "it18",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "bis zu 90 %",
+      "claim": "Verlust der Anleger",
+      "source": "it18",
+      "via": "Artikeltext"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Knetkleber",
+      "text": "Formen, kleben, reparieren. Mit bloßen Händen.",
+      "kicker": "Werdet Miteigentümer – schon mit kleinem Geld.",
+      "art": ["putty"],
+      "notes": [
+        "Begrüßen, Namen sagen",
+        "Ein Satz: Knete, die klebt und zu Gummi wird",
+        "Frage: Was liegt bei euch kaputt in der Schublade?"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Kaputt heißt heute: weg damit",
+      "bullets": [
+        "Kabel gebrochen, Griff locker",
+        "Kleber hält nicht oder schmiert",
+        "Neu kaufen ist bequemer als reparieren"
+      ],
+      "art": ["broken"],
+      "notes": ["Jeder hat so ein Kabel zu Hause", "Wegwerfen ärgert die Leute"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Ein Klebstoff, der sich kneten lässt wie Modelliermasse und über Nacht zu Gummi wird.",
+      "bullets": [
+        "Haftet auf Metall, Glas, Keramik, Holz und Stoff",
+        "Wasserfest und spülmaschinenfest",
+        "Hält −50 bis 180 °C aus"
+      ],
+      "art": ["putty", "fixed"],
+      "notes": ["Kein Werkzeug nötig", "Man darf ruhig sehen, dass repariert wurde – bunt!"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        { "art": "putty", "text": "Kneten und anformen" },
+        { "art": "clock", "text": "30 Minuten Zeit zum Formen" },
+        { "art": "fixed", "text": "Nach 24 Stunden fest" }
+      ],
+      "notes": ["Drei Schritte, kann jedes Kind", "Nach einem Tag ist es Gummi"]
+    },
+    {
+      "layout": "model",
+      "title": "Das läuft schon",
+      "cards": [
+        { "value": "$2 Mio.", "label": "Jahresumsatz, Stand 2012" },
+        { "value": "über 100.000", "label": "Kunden, Stand 2012" }
+      ],
+      "text": "Die Päckchen sind schnell verbraucht – Kunden kaufen nach.",
+      "notes": ["Wir sind kein Prototyp, wir verkaufen längst", "Zahlen laut sagen"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Unser Vorsprung",
+      "bullets": [
+        "7 Jahre Entwicklung",
+        "Patentiertes Material",
+        "Vom US-Magazin unter die 50 besten Erfindungen 2010 gewählt",
+        "Eine Marke, die Fans hat"
+      ],
+      "notes": ["Sieben Jahre holt so schnell keiner auf", "Fans zeigen ihre Reparaturen im Netz"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Geschichte & Plan",
+      "items": [
+        { "date": "2003", "text": "Idee im Designstudium" },
+        { "date": "2010", "text": "Auszeichnung als Top-Erfindung" },
+        { "date": "Mai 2015", "text": "Wir sammeln £1 Mio. und wachsen weltweit" }
+      ],
+      "notes": ["Wofür ist das Geld? In mehr Läden kommen", "Anleger bekommen echte Anteile"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz",
+      "bars": [
+        { "label": "Stand 2012", "value": 2000000, "text": "$2 Mio." },
+        { "label": "verdoppelt", "value": 4000000, "text": "$4 Mio." },
+        { "label": "vervierfacht", "value": 8000000, "text": "$8 Mio." }
+      ],
+      "footnote": "Annahme: Umsatz von 2012 mal 2 und mal 4. Rechenbeispiel, keine Prognose.",
+      "notes": ["Repariert wird überall auf der Welt", "Groß denken"]
+    }
+  ],
+  "reveal": {
+    "basis": "Sugru / FormFormForm (Großbritannien)",
+    "headline": "Der Umsatz wuchs weiter – die Anleger verloren bis zu 90 %.",
+    "timeline": [
+      { "date": "Juli 2015", "text": "Über £3,5 Mio. von 2.700 Anlegern aus 68 Ländern." },
+      { "date": "2016", "text": "Zwei Runden Stellenabbau." },
+      {
+        "date": "2017",
+        "text": "Noch einmal £1,6 Mio. per Crowdfunding. Im November zieht die Bank einen Teil ihres Kredits zurück."
+      },
+      {
+        "date": "Mai 2018",
+        "text": "Ein deutscher Klebstoff-Hersteller kauft die Firma für rund £7,6 Mio. – 9 Pence pro Aktie."
+      }
+    ],
+    "summary": "Verkauft für rund £7,6 Mio.: Anleger verloren bis zu 90 % ihres Einsatzes.",
+    "art": "putty"
+  }
+}

@@ -1,0 +1,241 @@
+{
+  "name": "Falzkahn",
+  "tagline": "Das Kajak, das in den Kleiderschrank passt.",
+  "pitchDate": "2014-05",
+  "origin": "tv",
+  "tier": { "multiplier": 5, "label": "Starker Erfolg" },
+  "sources": {
+    "metro": {
+      "title": "Metropolis: „Then and Now: How Life Has Changed Since I Launched the Origami Kayak“ (24. November 2014)",
+      "url": "https://metropolismag.com/viewpoints/then-and-now-how-life-has-changed-since-i-launched-the-origami-kayak/"
+    },
+    "tap": {
+      "title": "Industry Tap: „12-Foot Long, 26-Pound Kayak Folds Neatly into Carrying Case“ (3. September 2014)",
+      "url": "https://www.industrytap.com/?p=21711"
+    },
+    "og": {
+      "title": "Outdoor Guide: Artikel über die Geschichte des Oru Kayak (19. Juni 2025)",
+      "url": "https://outdoorguide.com/1888079/what-happened-shark-tank-oru-kayak-fold-up-boat"
+    },
+    "sec": {
+      "title": "Solo Brands, Inc.: Jahresbericht 2021 (Form 10-K) an die US-Börsenaufsicht",
+      "url": "https://www.sec.gov/Archives/edgar/data/1870600/000187060022000009/dtc-20211231.htm"
+    }
+  },
+  "facts": [
+    { "value": "rund 12 kg", "claim": "Gewicht (26 Pfund)", "source": "tap", "via": "Artikeltext" },
+    {
+      "value": "rund 3,7 m",
+      "claim": "Länge aufgebaut (12 Fuß)",
+      "source": "tap",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "84 × 74 cm",
+      "claim": "Maße als Koffer (33 × 29 Zoll)",
+      "source": "tap",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "20.000-mal",
+      "claim": "so oft lässt sich der Kunststoff geschätzt falten, bevor er Abnutzung zeigt",
+      "source": "tap",
+      "via": "Artikeltext"
+    },
+    { "value": "5 Minuten", "claim": "Aufbauzeit", "source": "metro", "via": "Artikeltext" },
+    {
+      "value": "$80.000",
+      "claim": "Ziel der Crowdfunding-Kampagne Ende 2012",
+      "source": "metro",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$443.806",
+      "claim": "Ergebnis der Crowdfunding-Kampagne",
+      "source": "tap",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "über 1.200",
+      "claim": "verkaufte Boote nach rund einem Jahr",
+      "source": "og",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$1.100",
+      "claim": "Verkaufspreis beim Auftritt",
+      "source": "og",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$500",
+      "claim": "Herstellungskosten pro Boot beim Auftritt",
+      "source": "og",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$600",
+      "claim": "Differenz pro Boot vor allen anderen Kosten",
+      "source": "calc",
+      "via": "$1.100 − $500"
+    },
+    {
+      "value": "2013 und 2014",
+      "claim": "Auszeichnungen als bestes Produkt auf zwei Outdoor-Messen",
+      "source": "metro",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$500.000 für 12 %",
+      "claim": "Angebot der Gründer an die Investoren",
+      "source": "og",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "rund $4,2 Mio.",
+      "claim": "Firmenwert laut Angebot",
+      "source": "calc",
+      "via": "$500.000 ÷ 12 %"
+    },
+    {
+      "value": "$1,3 / $5,5 / $22 Mio.",
+      "claim": "Rechenbeispiel: Umsatz bei 1.200 / 5.000 / 20.000 Booten",
+      "source": "calc",
+      "via": "Stückzahl × $1.100"
+    },
+    {
+      "value": "nicht abgeschlossen",
+      "claim": "Die Vereinbarung aus der Sendung ($500.000 für 25 %) kam nicht zustande",
+      "source": "og",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "über 3.000",
+      "claim": "verkaufte Boote bis November 2014",
+      "source": "metro",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$25,4 Mio. für 60 %",
+      "claim": "Übernahme der Mehrheit am 3. Mai 2021, in bar",
+      "source": "sec",
+      "via": "Anhang, Abschnitt zu den Übernahmen"
+    },
+    {
+      "value": "08.09.2021",
+      "claim": "Übernahme der übrigen 40 % gegen Anteile am Käufer",
+      "source": "sec",
+      "via": "Anhang, Abschnitt zu den Übernahmen"
+    },
+    {
+      "value": "rund $42 Mio.",
+      "claim": "rechnerischer Firmenwert beim Verkauf der Mehrheit",
+      "source": "calc",
+      "via": "$25,4 Mio. ÷ 60 %"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Falzkahn",
+      "text": "Das Kajak, das in den Kleiderschrank passt.",
+      "kicker": "Wir suchen Investoren mit Seemannsgang.",
+      "art": ["kayak"],
+      "notes": ["Mit den Händen paddeln", "Ein Satz: ein echtes Kajak zum Zusammenfalten"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Wohin mit dem Boot?",
+      "bullets": [
+        "Kajaks sind lang und sperrig",
+        "In der Stadtwohnung: kein Platz",
+        "Auf dem Auto: Dachträger, Gurte, Fluchen"
+      ],
+      "art": ["car"],
+      "notes": [
+        "Fragen: Wer hat hier eine Garage?",
+        "Der Gründer musste sein Boot selbst einlagern"
+      ]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Ein Boot aus einer einzigen Kunststoffplatte, gefaltet wie Origami.",
+      "bullets": ["Rund 12 kg leicht", "Rund 3,7 m lang", "Gefaltet so groß wie ein Koffer"],
+      "art": ["case", "kayak"],
+      "notes": ["Aus Papier ein Schiffchen falten wäre jetzt perfekt"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        { "art": "case", "text": "Koffer aufklappen" },
+        { "art": "common/team", "text": "In 5 Minuten falten" },
+        { "art": "kayak", "text": "Lospaddeln" }
+      ],
+      "notes": ["„Fünf Minuten“ laut sagen"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Hält das?",
+      "bullets": [
+        "Geschätzt 20.000-mal faltbar",
+        "Als bestes Produkt auf zwei Outdoor-Messen ausgezeichnet",
+        "Gefertigt in den USA"
+      ],
+      "notes": ["Die Frage kommt sowieso, also selbst stellen"]
+    },
+    {
+      "layout": "model",
+      "title": "Geschäftsmodell",
+      "cards": [
+        { "value": "$1.100", "label": "Verkaufspreis" },
+        { "value": "$500", "label": "Herstellung" }
+      ],
+      "text": "Nach rund einem Jahr sind schon über 1.200 Boote verkauft.",
+      "notes": ["Pro Boot bleiben $600 vor allen anderen Kosten"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Unser Kurs",
+      "items": [
+        { "date": "Ende 2012", "text": "Crowdfunding: Ziel $80.000, Ergebnis $443.806" },
+        { "date": "2013", "text": "Die ersten Boote gehen an die Kunden" },
+        { "date": "Als Nächstes", "text": "Fertigung ausbauen, neue Modelle" }
+      ],
+      "notes": ["Wir suchen $500.000 für 12 % der Firma"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz",
+      "bars": [
+        { "label": "1.200 Boote", "value": 1320000, "text": "$1,3 Mio." },
+        { "label": "5.000 Boote", "value": 5500000, "text": "$5,5 Mio." },
+        { "label": "20.000 Boote", "value": 22000000, "text": "$22 Mio." }
+      ],
+      "footnote": "Annahme: $1.100 pro Boot. Rechenbeispiel, keine Prognose.",
+      "notes": ["Groß denken: Es gibt viele kleine Wohnungen am Wasser"]
+    }
+  ],
+  "reveal": {
+    "basis": "Oru Kayak (USA)",
+    "headline": "Klein gefaltet, groß verkauft.",
+    "timeline": [
+      {
+        "date": "Mai 2014",
+        "text": "Die Sendung läuft. Der vereinbarte Einstieg eines Investors kommt später nicht zustande."
+      },
+      { "date": "Nov 2014", "text": "Über 3.000 Boote sind verkauft, das zweite Modell ist da." },
+      {
+        "date": "Mai 2021",
+        "text": "Ein Hersteller von Outdoor-Produkten kauft 60 % der Firma für $25,4 Mio. in bar."
+      },
+      {
+        "date": "Sep 2021",
+        "text": "Auch die restlichen 40 % gehen an den Käufer, bezahlt mit eigenen Anteilen."
+      }
+    ],
+    "summary": "Rechnerisch rund $42 Mio. Firmenwert 2021. Beim Auftritt hatten die Gründer rund $4,2 Mio. angesetzt.",
+    "art": "case"
+  }
+}

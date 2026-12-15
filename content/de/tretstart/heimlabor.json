@@ -1,0 +1,213 @@
+{
+  "name": "Heimlabor",
+  "tagline": "Der Gesundheitstest, der zu dir nach Hause kommt.",
+  "pitchDate": "2017-11",
+  "origin": "tv",
+  "tier": { "multiplier": 10, "label": "Jackpot" },
+  "sources": {
+    "mcn": {
+      "title": "MedCity News, 28. November 2017 (Stephanie Baum)",
+      "url": "https://medcitynews.com/2017/11/everlywell-ceo-shares-plans-1m-investment-secured-sharktank/"
+    },
+    "staffel": {
+      "title": "Wikipedia: Episodenliste der Gründershow, Staffel 9 (Version vom 11. Oktober 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Shark_Tank_season_9&oldid=1379635238"
+    },
+    "tc": {
+      "title": "TechCrunch: „Everlywell raises $75M from HealthQuest Capital following its recent $175M Series D round“ (15. Januar 2021)",
+      "url": "https://techcrunch.com/?p=2097006"
+    }
+  },
+  "facts": [
+    {
+      "value": "Test-Kits für zu Hause",
+      "claim": "Tests u. a. zu Nahrungsmittel-Unverträglichkeiten, Stoffwechsel, Frauen- und Männergesundheit",
+      "source": "mcn",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$2 Mio.",
+      "claim": "Finanzierungsrunde Anfang 2017, vor dem Auftritt",
+      "source": "mcn",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "26.11.2017",
+      "claim": "Ausstrahlung des Auftritts in der Gründershow; Proben werden per Post ans Labor geschickt",
+      "source": "staffel",
+      "via": "Episodenliste"
+    },
+    {
+      "value": "$1 Mio. für 5 %",
+      "claim": "Forderung der Gründerin in der Gründershow (Nov 2017)",
+      "source": "mcn",
+      "via": "Zitat der Gründerin"
+    },
+    {
+      "value": "$20 Mio.",
+      "claim": "Firmenbewertung, die sich aus der Forderung ergibt",
+      "source": "mcn",
+      "via": "Zitat der Gründerin"
+    },
+    {
+      "value": "Einzelhandel",
+      "claim": "Plan: die Tests auch über Handelsketten verkaufen",
+      "source": "mcn",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$1 Mio. Kreditlinie zu 8 % Zinsen, 5 % Anteile",
+      "claim": "Deal mit einer Investorin der Show",
+      "source": "mcn",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "2020",
+      "claim": "Neu im Sortiment: ein Corona-Test mit Probenentnahme zu Hause – starkes Wachstum, auch bei den übrigen Tests",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$175 Mio.",
+      "claim": "Finanzierungsrunde (Series D) im Dezember 2020",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$1,3 Mrd.",
+      "claim": "Firmenbewertung im Dezember 2020",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$75 Mio.",
+      "claim": "Weitere Runde im Januar 2021, mit der frühe Investoren Anteile verkaufen konnten",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "65-fach",
+      "claim": "Bewertung Dezember 2020 im Verhältnis zur Forderung in der Show",
+      "source": "calc",
+      "via": "$1,3 Mrd. ÷ $20 Mio."
+    },
+    {
+      "value": "$1 Mio. / $10 Mio. / $100 Mio.",
+      "claim": "Rechenbeispiel: Umsatz bei 10.000 / 100.000 / 1 Mio. verkauften Tests zu je $100",
+      "source": "calc",
+      "via": "Tests × $100 (angenommener Preis)"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Heimlabor",
+      "text": "Der Gesundheitstest, der zu dir nach Hause kommt.",
+      "kicker": "Wir suchen $1 Mio. für den Sprung in den Handel.",
+      "art": ["kit"],
+      "notes": [
+        "Begrüßen, Namen sagen",
+        "Ein Satz: Labortests ohne Arzttermin",
+        "Frage: Wer hat schon mal wochenlang auf einen Termin gewartet?"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Ein Labortest ist ein Hindernislauf",
+      "bullets": [
+        "Termin machen, hinfahren, warten",
+        "Was der Test kostet, weiß vorher niemand",
+        "Die Ergebnisse versteht kein Mensch"
+      ],
+      "art": ["warten"],
+      "notes": [
+        "Das Problem kennt jeder, der schon mal Blut abgeben musste",
+        "Kurz halten – alle nicken sowieso"
+      ]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Test-Kits für zu Hause – vom Stoffwechsel bis zur Nahrungsmittel-Unverträglichkeit.",
+      "bullets": ["Kit bestellen", "Probe zu Hause nehmen", "Einschicken – Ergebnis bekommen"],
+      "art": ["kit", "brief"],
+      "notes": ["Betonen: zu Hause, in Ruhe", "Der Preis steht vorher fest"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert’s",
+      "steps": [
+        { "art": "kit", "text": "Kit kommt per Post" },
+        { "art": "tropfen", "text": "Probe selbst nehmen" },
+        { "art": "brief", "text": "Ab ins Labor – Ergebnis kommt zu dir" }
+      ],
+      "notes": ["Drei Schritte, kein Wartezimmer", "Die Auswertung macht ein Labor"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Unsere Tests",
+      "bullets": [
+        "Nahrungsmittel-Unverträglichkeiten",
+        "Stoffwechsel",
+        "Frauengesundheit",
+        "Männergesundheit"
+      ],
+      "notes": ["Für jede Frage ein eigenes Kit", "Ein Beispiel herausgreifen und erklären"]
+    },
+    {
+      "layout": "model",
+      "title": "Unser Angebot",
+      "cards": [
+        { "value": "$1 Mio.", "label": "suchen wir" },
+        { "value": "5 %", "label": "der Firma bekommt ihr dafür" }
+      ],
+      "text": "Das bewertet die Firma mit $20 Mio. Anfang des Jahres haben wir bereits $2 Mio. eingesammelt.",
+      "notes": ["Selbstbewusst sagen: $20 Mio. Bewertung", "Andere Investoren sind schon dabei"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Nächste Schritte",
+      "items": [
+        { "date": "Anfang 2017", "text": "$2 Mio. von Investoren eingesammelt" },
+        { "date": "Jetzt", "text": "Online-Verkauf der Test-Kits" },
+        { "date": "Als Nächstes", "text": "In die Regale der großen Handelsketten" }
+      ],
+      "notes": ["Wofür ist das Geld? Für den Handel", "Im Regal sehen uns Millionen Menschen"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz mit Test-Kits",
+      "bars": [
+        { "label": "10.000 Tests", "value": 1000000, "text": "$1 Mio." },
+        { "label": "100.000 Tests", "value": 10000000, "text": "$10 Mio." },
+        { "label": "1 Mio. Tests", "value": 100000000, "text": "$100 Mio." }
+      ],
+      "footnote": "Annahme: $100 pro Test. Rechenbeispiel, keine Prognose.",
+      "notes": ["Gesundheit ist ein riesiger Markt", "Jeder Mensch ist ein möglicher Kunde"]
+    }
+  ],
+  "reveal": {
+    "basis": "Everlywell (USA)",
+    "headline": "Drei Jahre später war die Firma $1,3 Mrd. wert – das 65-Fache der Bewertung aus der Show.",
+    "timeline": [
+      {
+        "date": "Nov 2017",
+        "text": "Auftritt in einer Gründershow. Eine Investorin gibt $1 Mio. als Kreditlinie zu 8 % Zinsen und bekommt 5 % der Firma."
+      },
+      {
+        "date": "2020",
+        "text": "Die Firma bringt einen Corona-Test mit Probenentnahme zu Hause heraus – und wächst stark, auch mit den anderen Tests."
+      },
+      {
+        "date": "Dez 2020",
+        "text": "Investoren geben $175 Mio. Die Firma wird mit $1,3 Mrd. bewertet."
+      },
+      {
+        "date": "Jan 2021",
+        "text": "Weitere $75 Mio.: Frühe Investoren können Anteile zu Geld machen."
+      }
+    ],
+    "summary": "Von $20 Mio. Bewertung in der Show auf $1,3 Mrd. im Dezember 2020.",
+    "art": "kit"
+  }
+}

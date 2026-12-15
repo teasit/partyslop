@@ -1,0 +1,196 @@
+{
+  "name": "Wechselblick",
+  "tagline": "Ein Paar Gläser. Alle Fassungen.",
+  "pitchDate": "2015",
+  "origin": "tv",
+  "tier": { "multiplier": 0, "label": "Pleite" },
+  "sources": {
+    "wcpo": {
+      "title": "WCPO Cincinnati: „Over-the-Rhine startup Frameri stops taking orders and dissolves, a victim of fizzling funding“ (7. März 2018)",
+      "url": "https://www.wcpo.com/news/insider/over-the-rhine-startup-frameri-stops-taking-orders-and-dissolves-a-victim-of-fizzling-funding"
+    },
+    "vm18": {
+      "title": "Vision Monday: „Frameri to Close Down Its Operations on Jan. 16“ (Januar 2018)",
+      "url": "https://visionmonday.com/latest-news/article/frameri-to-closes-down-its-operations-on-jan-16"
+    },
+    "vm14": {
+      "title": "Vision Monday: „New Online Eyewear Startup, Frameri, Launches Offering Interchangeable Rx and Sun Lens Options for Frames“ (2014)",
+      "url": "https://www.visionmonday.com/latest-news/article/new-online-eyewear-startup-frameri-launches-offering-interchangeable-rx-and-sun-lens-options-for-frames-1/"
+    },
+    "ent": {
+      "title": "Entrepreneur: „This Eyewear Startup Was Turned Away by 10 Factories“ (17. Mai 2016)",
+      "url": "https://entrepreneur.com/article/275946"
+    }
+  },
+  "facts": [
+    {
+      "value": "2013",
+      "claim": "Crowdfunding-Kampagne; Start in einem Gründerprogramm",
+      "source": "ent",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$30.000",
+      "claim": "Ziel der Crowdfunding-Kampagne, mehr als doppelt erreicht",
+      "source": "ent",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "mind. 10",
+      "claim": "Fabriken, die den Auftrag ablehnten, bevor eine italienische zusagte",
+      "source": "ent",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Juli 2014",
+      "claim": "Verkaufsstart im Internet",
+      "source": "ent",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "540",
+      "claim": "mögliche Kombinationen aus Fassung, Farbe und Glas zum Start",
+      "source": "vm14",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "3",
+      "claim": "Gläser-Familien, je drei Fassungsformen",
+      "source": "vm14",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$750.000",
+      "claim": "Startfinanzierung, zum Verkaufsstart gemeldet",
+      "source": "vm14",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$100.000",
+      "claim": "Gewinn bei einem Gründerwettbewerb 2014",
+      "source": "vm14",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "2015",
+      "claim": "Auftritt in der Gründershow, ein Angebot wurde abgelehnt",
+      "source": "ent",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "28 Optiker in 15 Bundesstaaten",
+      "claim": "Vertriebspartner Mitte 2017",
+      "source": "vm18",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$1,2 Mio.",
+      "claim": "Startkapital laut Geschäftsführer; mindestens so viel hätte die nächste Runde bringen müssen",
+      "source": "wcpo",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "16.01.2018",
+      "claim": "Geschäftsschluss laut Brief an die Kunden",
+      "source": "vm18",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "März 2018",
+      "claim": "Bericht über die Auflösung: keine neuen Bestellungen, zu wenig Geld von Investoren",
+      "source": "wcpo",
+      "via": "Artikeltext"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Wechselblick",
+      "text": "Ein Paar Gläser. Alle Fassungen.",
+      "kicker": "Wir suchen Investoren für die Brille, die sich umzieht.",
+      "art": ["glasses"],
+      "notes": [
+        "Wer trägt hier Brille? Hand hoch!",
+        "Ein Satz: Gläser klicken in jede unserer Fassungen"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Eine Brille für alles?",
+      "bullets": [
+        "Gläser in Sehstärke sind teuer",
+        "Neue Fassung heißt: neue Gläser",
+        "Also trägt man jahrelang dasselbe Modell"
+      ],
+      "art": ["boring"],
+      "notes": ["Fragen: Wie viele Paar Schuhe habt ihr? Und wie viele Brillen?"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Ein kleiner Ring am Glas rastet in jede passende Fassung ein.",
+      "bullets": ["Ohne Werkzeug", "Ohne Optiker", "Sehstärke oder Sonnenglas"],
+      "art": ["lens", "glasses"],
+      "notes": ["Das Einrasten mit den Händen vormachen", "Der Ring ist zum Patent angemeldet"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        { "art": "lens", "text": "Gläser einmal bestellen" },
+        { "art": "glasses", "text": "In die Fassung klicken" },
+        { "art": "swap", "text": "Morgen eine andere Farbe" }
+      ],
+      "notes": ["Drei Schritte, langsam erklären"]
+    },
+    {
+      "layout": "model",
+      "title": "Große Auswahl",
+      "cards": [
+        { "value": "540", "label": "mögliche Kombinationen" },
+        { "value": "3", "label": "Gläser-Familien" }
+      ],
+      "text": "Jede Familie passt in drei Fassungsformen – in vielen Farben und Tönungen.",
+      "notes": ["Die 540 laut sagen"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Warum wir?",
+      "bullets": [
+        "Nachkauf eingebaut: Jede neue Fassung passt zu den alten Gläsern",
+        "Anprobe am Bildschirm in 3-D",
+        "Gefertigt in Italien",
+        "Mindestens 10 Fabriken sagten: Das geht nicht. Es geht."
+      ],
+      "notes": ["Der letzte Punkt ist der Lacher", "Wer einmal Gläser hat, bleibt bei uns"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Was wir geschafft haben",
+      "items": [
+        { "date": "2013", "text": "Crowdfunding: Ziel $30.000, mehr als doppelt erreicht" },
+        { "date": "Juli 2014", "text": "Verkaufsstart im Internet, $750.000 Startfinanzierung" },
+        { "date": "Als Nächstes", "text": "Mehr Fassungen, mehr Kunden, mehr Optiker" }
+      ],
+      "notes": ["$100.000 gab es noch dazu: bei einem Gründerwettbewerb gewonnen"]
+    }
+  ],
+  "reveal": {
+    "basis": "Frameri (USA)",
+    "headline": "Die Gläser ließen sich wechseln, die Investoren leider nicht ersetzen.",
+    "timeline": [
+      {
+        "date": "2015",
+        "text": "Auftritt in einer Gründershow. Das Angebot eines Investors lehnen die Gründer ab."
+      },
+      { "date": "Mitte 2017", "text": "28 Optiker in 15 US-Bundesstaaten führen die Brillen." },
+      { "date": "Januar 2018", "text": "Ein Brief an alle Kunden: Am 16. Januar ist Schluss." },
+      {
+        "date": "März 2018",
+        "text": "Die Firma wird aufgelöst. Für weiteres Wachstum fand sich nicht genug Geld."
+      }
+    ],
+    "summary": "$1,2 Mio. Startkapital reichten nicht, eine zweite Finanzierungsrunde kam nicht zustande.",
+    "art": "boring"
+  }
+}

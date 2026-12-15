@@ -1,0 +1,211 @@
+{
+  "name": "Runenstadt",
+  "tagline": "Magier, Hacker, Trolle – in der Stadt von morgen.",
+  "pitchDate": "2012-04",
+  "origin": "crowd",
+  "tier": { "multiplier": 2, "label": "Verdoppelt" },
+  "sources": {
+    "hbs": {
+      "title": "Wikipedia: „Harebrained Schemes“ (Version vom 11. Dezember 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Harebrained_Schemes&oldid=1390937643"
+    },
+    "wiki": {
+      "title": "Wikipedia: „Shadowrun Returns“ (Version vom 17. November 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Shadowrun_Returns&oldid=1386320380"
+    },
+    "shack": {
+      "title": "Shacknews: „Paradox Interactive Drops $7.5 Mill To Acquire 100% Of BattleTech, Shadowrun Returns Dev“, 06.06.2018",
+      "url": "https://shacknews.com/article/105303/paradox-interactive-drops-75-mill-to-acquire-100-of-battletech-shadowrun-returns-dev"
+    }
+  },
+  "facts": [
+    {
+      "value": "2011",
+      "claim": "Gründung des Studios in Seattle durch zwei erfahrene Spielemacher",
+      "source": "hbs",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Bestenliste",
+      "claim": "Das erste Handyspiel des Studios stand auf einer Liste der besten iPhone-Spiele 2011",
+      "source": "hbs",
+      "via": "Metacritic"
+    },
+    {
+      "value": "$400.000",
+      "claim": "Ziel der Kampagne, nach 28 Stunden erreicht",
+      "source": "wiki",
+      "via": "Edmonton Journal, 05.04.2012"
+    },
+    {
+      "value": "Januar 2013",
+      "claim": "ursprünglich geplante Auslieferung",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Vorlage",
+      "claim": "Der Chefdesigner hat die Pen-&-Paper-Welt des Spiels selbst erfunden; Verlage wollten das Spiel nicht finanzieren",
+      "source": "wiki",
+      "via": "MoDojo, 06.04.2012"
+    },
+    {
+      "value": "2D, rundenbasiert",
+      "claim": "Einzelspieler-Rollenspiel mit Geschichte, taktischen Kämpfen und Level-Editor für PC und Tablets",
+      "source": "wiki",
+      "via": "MoDojo, 06.04.2012"
+    },
+    {
+      "value": "$0,4 / 2 / 4 Mio.",
+      "claim": "Einnahmen bei 20.000 / 100.000 / 200.000 Spielen zu $20",
+      "source": "calc",
+      "via": "Stückzahl × $20 (Annahme)"
+    },
+    {
+      "value": "$1.895.772",
+      "claim": "Ergebnis der Kampagne am 29.04.2012",
+      "source": "wiki",
+      "via": "Kickstarter-Kampagnenseite"
+    },
+    {
+      "value": "25.07.2013",
+      "claim": "Veröffentlichung",
+      "source": "wiki",
+      "via": "Kickstarter-Kampagnenseite"
+    },
+    {
+      "value": "$1,2 Mio.",
+      "claim": "zweite Kampagne für einen Nachfolger, Anfang 2015",
+      "source": "hbs",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$7,5 Mio.",
+      "claim": "Verkauf von 100 % des Studios an einen Strategiespiel-Verlag, Juni 2018",
+      "source": "shack",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Oktober 2023",
+      "claim": "Verlag nennt das neueste Spiel eine kommerzielle Enttäuschung; große Entlassungen",
+      "source": "hbs",
+      "via": "VGC, 11.10.2023"
+    },
+    {
+      "value": "01.01.2024",
+      "claim": "Studio ist wieder unabhängig, der Verlag behält die Rechte an den alten Spielen",
+      "source": "hbs",
+      "via": "PC Gamer; Game Developer"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Runenstadt",
+      "text": "Magier, Hacker, Trolle – in der Stadt von morgen.",
+      "kicker": "Das Rollenspiel, das kein Verlag bezahlen wollte.",
+      "art": ["city"],
+      "notes": [
+        "Begrüßen, Namen sagen",
+        "Ein Satz: Science-Fiction trifft Fantasy, als Taktik-Rollenspiel",
+        "Mit geheimnisvoller Stimme starten!"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Verlage trauen sich nicht",
+      "bullets": [
+        "Taktik-Rollenspiele gelten als Nische",
+        "Verlage wollen große Actionspiele",
+        "Fans warten seit Jahren"
+      ],
+      "art": ["door"],
+      "notes": ["Wir haben gefragt – es gab kein Geld", "Also fragen wir die Fans"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Ein Rollenspiel mit starker Geschichte und taktischen Kämpfen, Zug um Zug.",
+      "bullets": [
+        "Helden: Hacker, Magier, Kämpfer",
+        "Deine Entscheidungen zählen",
+        "Level-Editor für eigene Abenteuer"
+      ],
+      "art": ["city", "mage"],
+      "notes": ["Story + Taktik = unser Rezept", "Mit dem Editor bauen Fans selbst weiter"]
+    },
+    {
+      "layout": "steps",
+      "title": "So spielt es sich",
+      "steps": [
+        { "art": "mage", "text": "Helden erschaffen" },
+        { "art": "dice", "text": "Zug um Zug kämpfen" },
+        { "art": "city", "text": "Geheimnisse der Stadt lösen" }
+      ],
+      "notes": ["Wie ein Brettspielabend – nur am Bildschirm", "Für PC und Tablets"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Warum wir?",
+      "bullets": [
+        "Unser Chefdesigner hat diese Welt selbst erfunden",
+        "Zwei Gründer mit langer Spiele-Erfahrung",
+        "Unser erstes Handyspiel stand auf einer Liste der besten des Jahres 2011"
+      ],
+      "notes": [
+        "Der Erfinder persönlich – das ist der Trumpf",
+        "Wir haben schon Spiele veröffentlicht"
+      ]
+    },
+    {
+      "layout": "model",
+      "title": "Die Kampagne",
+      "cards": [
+        { "value": "$400.000", "label": "unser Ziel" },
+        { "value": "28 Stunden", "label": "bis wir es erreicht hatten" }
+      ],
+      "text": "Alles, was jetzt dazukommt, macht das Spiel größer.",
+      "notes": ["28 Stunden! Kurz wirken lassen", "Mehr Geld = mehr Stadt"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Fahrplan",
+      "items": [
+        { "date": "2011", "text": "Studio gegründet" },
+        { "date": "April 2012", "text": "Crowdfunding" },
+        { "date": "Januar 2013", "text": "Spiel erscheint" }
+      ],
+      "notes": ["Wofür ist das Geld? Team, Grafik, Musik", "Weniger als ein Jahr bis zum Start"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Einnahmen",
+      "bars": [
+        { "label": "20.000 Spiele", "value": 400000, "text": "$0,4 Mio." },
+        { "label": "100.000 Spiele", "value": 2000000, "text": "$2 Mio." },
+        { "label": "200.000 Spiele", "value": 4000000, "text": "$4 Mio." }
+      ],
+      "footnote": "Annahme: $20 pro Spiel. Rechenbeispiel, keine Prognose.",
+      "notes": ["Die Fans sind schon da", "Danach kommen weitere Abenteuer"]
+    }
+  ],
+  "reveal": {
+    "basis": "Harebrained Schemes (USA), Shadowrun Returns",
+    "headline": "Solide Spiele, treue Fans – und ein kleiner Verkauf.",
+    "timeline": [
+      { "date": "29. Apr 2012", "text": "Die Kampagne endet bei $1.895.772." },
+      {
+        "date": "25. Juli 2013",
+        "text": "Das Spiel erscheint, ein halbes Jahr später als geplant."
+      },
+      { "date": "2015", "text": "Ein Nachfolger sammelt noch einmal $1,2 Mio." },
+      { "date": "Juni 2018", "text": "Ein Strategiespiel-Verlag kauft das Studio für $7,5 Mio." },
+      {
+        "date": "2023/24",
+        "text": "Nach einem enttäuschenden Spiel gibt es Entlassungen. Seit Januar 2024 ist das Studio wieder unabhängig."
+      }
+    ],
+    "summary": "Sechs Jahre nach der Kampagne für $7,5 Mio. verkauft – das Studio gibt es noch immer.",
+    "art": "common/money"
+  }
+}

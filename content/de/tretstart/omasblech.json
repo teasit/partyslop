@@ -1,0 +1,191 @@
+{
+  "name": "Omas Blech",
+  "tagline": "Kuchen wie bei Oma. Weil Oma ihn backt.",
+  "pitchDate": "2018-10",
+  "origin": "tv",
+  "tier": { "multiplier": 0, "label": "Pleite" },
+  "sources": {
+    "dhdl": {
+      "title": "Wikipedia (de): Gründershow, Staffel 5 (Version vom 21. Dezember 2025)",
+      "url": "https://de.wikipedia.org/w/index.php?title=Die_H%C3%B6hle_der_L%C3%B6wen%2FStaffel_5&oldid=262630795"
+    },
+    "tonline": {
+      "title": "t-online, 26.07.2022",
+      "url": "https://www.t-online.de/finanzen/unternehmen-verbraucher/unternehmen/id_100032010/kuchentratsch-aus-hoehle-der-loewen-startup-ist-pleite.html"
+    }
+  },
+  "facts": [
+    {
+      "value": "Senioren backen",
+      "claim": "Seniorinnen und Senioren backen in einer Münchner Backstube; geliefert wird an Privatkunden und Gastronomie in ganz Deutschland",
+      "source": "tonline",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "€100.000 für 10 %",
+      "claim": "Angebot der Gründerin in einer Gründershow",
+      "source": "dhdl",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "16.10.2018",
+      "claim": "Ausstrahlung des Auftritts",
+      "source": "dhdl",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "€0,9 Mio.",
+      "claim": "Rechenbeispiel: 30.000 Kuchen × €30",
+      "source": "calc",
+      "via": "Annahme €30 pro Kuchen"
+    },
+    {
+      "value": "€100.000 für 10 %",
+      "claim": "Deal mit zwei Investoren der Show",
+      "source": "dhdl",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "bis zu €800.000",
+      "claim": "Umsatz 2021",
+      "source": "tonline",
+      "via": "eigene Angabe der Firma"
+    },
+    {
+      "value": "€234.200",
+      "claim": "Crowdfunding von 157 Personen; gebraucht wurden €400.000 für den Umbau eines Cafés",
+      "source": "tonline",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "6 %",
+      "claim": "versprochener Zins pro Jahr, ausgezahlt in Kuchen",
+      "source": "tonline",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "€1",
+      "claim": "symbolischer Preis, für den ein Show-Investor seine Anteile an einen neuen Geldgeber abgeben wollte; der Verkauf platzte",
+      "source": "tonline",
+      "via": "Gründerszene"
+    },
+    {
+      "value": "Juli 2022",
+      "claim": "Bericht vom 26.07.2022: Die Gründerin hat nach acht Jahren Insolvenz angemeldet",
+      "source": "tonline",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "80",
+      "claim": "Mitarbeitende zum Zeitpunkt des Antrags",
+      "source": "tonline",
+      "via": "Artikeltext"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Omas Blech",
+      "text": "Kuchen wie bei Oma. Weil Oma ihn backt.",
+      "kicker": "Wir suchen Investoren mit Herz und Hunger.",
+      "art": ["cake"],
+      "notes": ["Begrüßen, Namen sagen", "Kuchen mitbringen und verteilen!"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Zwei Probleme, die zusammengehören",
+      "bullets": [
+        "Viele Rentner sind einsam und knapp bei Kasse",
+        "Guter, handgemachter Kuchen ist schwer zu finden",
+        "Altes Backwissen geht verloren"
+      ],
+      "art": ["chair"],
+      "notes": ["Erst das Herz, dann das Geschäft", "Jeder denkt an die eigene Oma"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Seniorinnen und Senioren backen in unserer Backstube – wir verkaufen und liefern.",
+      "bullets": [
+        "Hausgemachte Kuchen und Torten",
+        "Die Rente wird aufgebessert",
+        "Backen in Gesellschaft statt allein zu Hause"
+      ],
+      "art": ["crew", "cake"],
+      "notes": ["Sozial und lecker zugleich", "Jeder Kuchen hat ein Gesicht"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        { "art": "granny", "text": "Oma oder Opa backt in der Backstube" },
+        { "art": "common/box", "text": "Wir verpacken sicher" },
+        { "art": "common/truck", "text": "Lieferung in ganz Deutschland" }
+      ],
+      "notes": ["Drei Schritte, langsam erklären", "Auch Cafés und Firmen bestellen"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Für wen?",
+      "bullets": [
+        "Privatkunden: Geburtstage, Feste, Sonntagskaffee",
+        "Cafés und Restaurants",
+        "Firmen, die Kuchen verschenken",
+        "Später: Backmischungen und Backbücher"
+      ],
+      "notes": ["Mehrere Standbeine", "Firmenkunden bestellen große Mengen"]
+    },
+    {
+      "layout": "model",
+      "title": "Unser Angebot",
+      "cards": [
+        { "value": "€100.000", "label": "suchen wir" },
+        { "value": "10 %", "label": "der Firma bekommt ihr dafür" }
+      ],
+      "text": "Mit eurem Geld bauen wir den Versand aus und holen mehr Bäckerinnen und Bäcker dazu.",
+      "notes": ["Klar sagen, wie viel ihr wollt", "Ein Geschäft, das Gutes tut"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Team & nächste Schritte",
+      "items": [
+        { "date": "Start", "text": "Eine Gründerin, eine Backstube in München" },
+        { "date": "Heute", "text": "Lieferung an Privatkunden und Gastronomie" },
+        { "date": "Als Nächstes", "text": "Mehr Versand, mehr Backstuben, eigenes Café" }
+      ],
+      "notes": ["Wofür ist das Geld?", "Das Modell passt in jede Stadt"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz pro Jahr",
+      "bars": [
+        { "label": "10.000 Kuchen", "value": 300000, "text": "€0,3 Mio." },
+        { "label": "30.000 Kuchen", "value": 900000, "text": "€0,9 Mio." },
+        { "label": "100.000 Kuchen", "value": 3000000, "text": "€3 Mio." }
+      ],
+      "footnote": "Annahme: €30 pro Kuchen. Rechenbeispiel, keine Prognose.",
+      "notes": ["Kuchen geht immer", "Groß denken!"]
+    }
+  ],
+  "reveal": {
+    "basis": "Kuchentratsch (Deutschland)",
+    "headline": "Viel Sympathie, zu wenig Geld: Nach acht Jahren kam die Insolvenz.",
+    "timeline": [
+      {
+        "date": "Okt 2018",
+        "text": "Auftritt in einer Gründershow: zwei Investoren geben €100.000 für 10 %."
+      },
+      { "date": "2021", "text": "Bis zu €800.000 Umsatz nach eigener Angabe." },
+      {
+        "date": "2022",
+        "text": "Ein Crowdfunding für den Umbau eines Cafés bringt €234.200 statt der gebrauchten €400.000."
+      },
+      {
+        "date": "Juli 2022",
+        "text": "Die Gründerin meldet Insolvenz an. 80 Mitarbeitende sind betroffen."
+      }
+    ],
+    "summary": "Ein Show-Investor wollte seine Anteile zuletzt für einen symbolischen Euro abgeben – selbst dieser Verkauf platzte.",
+    "art": "cake"
+  }
+}

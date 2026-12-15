@@ -1,0 +1,230 @@
+{
+  "name": "Blickhelm",
+  "tagline": "Der Motorradhelm, der nach hinten sieht.",
+  "pitchDate": "2014-08",
+  "origin": "crowd",
+  "tier": { "multiplier": 0, "label": "Pleite" },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „Skully (helmet)“ (Version vom 10. November 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Skully_(helmet)&oldid=1384822839"
+    },
+    "tc14": {
+      "title": "TechCrunch: „The Skully Smart Helmet Is The Fastest Funded Indiegogo Campaign To Hit $1M“ (14. August 2014)",
+      "url": "https://techcrunch.com/2014/08/14/the-skully-smart-helmet-is-the-fastest-funded-indiegogo-campaign-to-hit-1m/"
+    },
+    "tc16": {
+      "title": "TechCrunch: „Once-promising AR motorcycle helmet startup Skully has crashed and burned“ (26. Juli 2016)",
+      "url": "https://techcrunch.com/2016/07/26/once-promising-ar-motorcycle-helmet-startup-skully-has-crashed-and-burned/"
+    }
+  },
+  "facts": [
+    {
+      "value": "2013",
+      "claim": "Start des Projekts",
+      "source": "wiki",
+      "via": "Yahoo, 16.10.2013"
+    },
+    {
+      "value": "Rückkamera + Anzeige im Visier",
+      "claim": "Der Helm zeigt das Bild einer Rückkamera im Sichtfeld; Sprachsteuerung, Bluetooth, Software auf Android-Basis",
+      "source": "wiki",
+      "via": "Engadget, 16.10.2013"
+    },
+    {
+      "value": "Navigation im Sichtfeld",
+      "claim": "Abbiegehinweise erscheinen scheinbar rund 3 m (10 Fuß) vor dem Fahrer",
+      "source": "tc14",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$250.000",
+      "claim": "Ziel der Crowdfunding-Kampagne",
+      "source": "tc14",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$1 Mio. in rund 45 Stunden",
+      "claim": "Schnellste voll finanzierte Kampagne der Plattform bis dahin",
+      "source": "tc14",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$1.399",
+      "claim": "Preis des Helms in der Kampagne (beliebtestes Paket)",
+      "source": "tc14",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "24 Länder",
+      "claim": "Herkunft der Unterstützer in den ersten Tagen",
+      "source": "tc14",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$1,4 Mio. / $14 Mio. / $70 Mio.",
+      "claim": "Rechenbeispiel: Umsatz bei 1.000 / 10.000 / 50.000 Helmen",
+      "source": "calc",
+      "via": "Helme × $1.399"
+    },
+    {
+      "value": "$2,5 Mio.",
+      "claim": "Gesamtergebnis der Crowdfunding-Kampagne",
+      "source": "wiki",
+      "via": "CNN Money, 11.08.2016"
+    },
+    {
+      "value": "$11 Mio.",
+      "claim": "Zusätzliches Risikokapital, unter anderem von einem Chip-Konzern",
+      "source": "wiki",
+      "via": "CNN Money, 11.08.2016"
+    },
+    {
+      "value": "über 3.000",
+      "claim": "Vorbesteller, die laut Bericht womöglich keinen Helm bekommen",
+      "source": "tc16",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Juli 2016",
+      "claim": "Der Betrieb wird eingestellt; mindestens 50 Beschäftigte verlieren ihre Stelle",
+      "source": "tc16",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "über 400 Helme bis Ende Juli",
+      "claim": "Ankündigung der Firma zwei Wochen vor dem Ende",
+      "source": "tc16",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "20 bis 100",
+      "claim": "Helme, die laut Insidern bis 12. Juli 2016 ausgeliefert waren",
+      "source": "wiki",
+      "via": "TechCrunch, 13.07.2016"
+    },
+    {
+      "value": "2017",
+      "claim": "Neue Eigentümer übernehmen die Reste der Firma",
+      "source": "wiki",
+      "via": "Artikeltext"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Blickhelm",
+      "text": "Der Motorradhelm, der nach hinten sieht.",
+      "kicker": "Jetzt vorbestellen – und die Straße neu sehen.",
+      "art": ["helm"],
+      "notes": [
+        "Begrüßen, Namen sagen",
+        "Ein Satz: ein Helm mit Rückkamera und Anzeige im Visier",
+        "Frage: Wer fährt Motorrad – oder kennt jemanden?"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Der tote Winkel fährt immer mit",
+      "bullets": [
+        "Schulterblick heißt: Augen weg von der Straße",
+        "Spiegel zeigen nur einen Ausschnitt",
+        "Navi am Lenker? Blick nach unten"
+      ],
+      "art": ["winkel"],
+      "notes": ["Jede Sekunde Wegschauen ist gefährlich", "Motorradfahrer haben keine Knautschzone"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Ein Helm mit eingebauter Rückkamera. Das Bild schwebt klein im Sichtfeld.",
+      "bullets": [
+        "Sicht nach hinten, ohne den Kopf zu drehen",
+        "Abbiegehinweise scheinbar rund 3 m vor dir",
+        "Sprachsteuerung und Musik per Bluetooth"
+      ],
+      "art": ["helm"],
+      "notes": ["Wie ein Rückspiegel, der immer im Blick ist", "Hände bleiben am Lenker"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert’s",
+      "steps": [
+        { "art": "kamera", "text": "Kamera hinten filmt die Straße" },
+        { "art": "helm", "text": "Anzeige im Visier zeigt das Bild" },
+        { "art": "winkel", "text": "Du siehst, wer hinter dir fährt" }
+      ],
+      "notes": [
+        "Drei Schritte, langsam erklären",
+        "Alles steckt im Helm – kein Zubehör am Motorrad"
+      ]
+    },
+    {
+      "layout": "bullets",
+      "title": "Was im Helm steckt",
+      "bullets": [
+        "Rückkamera am Hinterkopf",
+        "Durchsichtige Anzeige im Visier",
+        "Navigation, Musik, Telefon – per Sprache",
+        "Software auf Basis eines Handy-Betriebssystems"
+      ],
+      "notes": ["Technik kurz halten", "Wichtig: Es ist ein vollwertiger Schutzhelm"]
+    },
+    {
+      "layout": "model",
+      "title": "Die Kampagne",
+      "cards": [
+        { "value": "$1.399", "label": "Preis pro Helm" },
+        { "value": "45 Std.", "label": "bis zur ersten Million" }
+      ],
+      "text": "Ziel waren $250.000. Unterstützer aus 24 Ländern haben schon bestellt.",
+      "notes": [
+        "Die Zahlen laut sagen",
+        "So schnell war auf der Plattform noch keine Kampagne voll finanziert"
+      ]
+    },
+    {
+      "layout": "timeline",
+      "title": "Fahrplan",
+      "items": [
+        { "date": "2013", "text": "Start des Projekts" },
+        { "date": "August 2014", "text": "Kampagne und Vorbestellungen" },
+        { "date": "Als Nächstes", "text": "Serienfertigung und Auslieferung" }
+      ],
+      "notes": ["Wofür ist das Geld? Fertigung", "Ein Helm muss Sicherheitsprüfungen bestehen"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz",
+      "bars": [
+        { "label": "1.000 Helme", "value": 1399000, "text": "$1,4 Mio." },
+        { "label": "10.000 Helme", "value": 13990000, "text": "$14 Mio." },
+        { "label": "50.000 Helme", "value": 69950000, "text": "$70 Mio." }
+      ],
+      "footnote": "Annahme: $1.399 pro Helm. Rechenbeispiel, keine Prognose.",
+      "notes": ["Groß denken", "Millionen Menschen fahren Motorrad"]
+    }
+  ],
+  "reveal": {
+    "basis": "Skully (USA)",
+    "headline": "Rekord-Kampagne – aber laut Insidern wurden höchstens 100 Helme ausgeliefert.",
+    "timeline": [
+      {
+        "date": "Aug 2014",
+        "text": "Die Kampagne erreicht in rund 45 Stunden $1 Mio., am Ende $2,5 Mio."
+      },
+      {
+        "date": "Später",
+        "text": "Dazu kommen $11 Mio. Risikokapital. Die Auslieferung verzögert sich immer wieder."
+      },
+      { "date": "Juli 2016", "text": "Die Firma kündigt noch über 400 Helme bis Monatsende an." },
+      {
+        "date": "Ende Juli 2016",
+        "text": "Der Betrieb wird eingestellt. Über 3.000 Vorbesteller warten."
+      },
+      { "date": "2017", "text": "Neue Eigentümer übernehmen die Reste der Firma." }
+    ],
+    "summary": "$2,5 Mio. von Unterstützern und $11 Mio. Risikokapital – im Juli 2016 stellte die Firma den Betrieb ein.",
+    "art": "helm"
+  }
+}

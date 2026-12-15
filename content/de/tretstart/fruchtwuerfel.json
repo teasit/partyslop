@@ -1,0 +1,191 @@
+{
+  "name": "Fruchtwürfel",
+  "tagline": "Ein Würfel. Ein Glas Wasser. Fertig ist der Drink.",
+  "pitchDate": "2018-10",
+  "origin": "tv",
+  "tier": { "multiplier": 8, "label": "Riesenerfolg" },
+  "sources": {
+    "dhdl": {
+      "title": "Wikipedia (de): Gründershow, Staffel 5 (Version vom 21. Dezember 2025)",
+      "url": "https://de.wikipedia.org/w/index.php?title=Die_H%C3%B6hle_der_L%C3%B6wen%2FStaffel_5&oldid=262630795"
+    },
+    "trend": {
+      "title": "trend.at, 19.01.2023",
+      "url": "https://www.trend.at/unternehmensprofile/waterdrop-portrait"
+    },
+    "foodbev": {
+      "title": "FoodBev Media, 01.02.2022",
+      "url": "https://www.foodbev.com/news/microdrink-producer-waterdrop-raises-60m-in-funding"
+    }
+  },
+  "facts": [
+    { "value": "2016", "claim": "Gründung", "source": "trend", "via": "Artikeltext" },
+    {
+      "value": "ca. 1 × 1 × 1 cm",
+      "claim": "Größe des Würfels aus zuckerfreien Frucht- und Pflanzenextrakten",
+      "source": "trend",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "€1 Mio. für 10 %",
+      "claim": "Angebot der Gründer in einer Gründershow",
+      "source": "dhdl",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "30.10.2018",
+      "claim": "Ausstrahlung des Auftritts",
+      "source": "dhdl",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "€365",
+      "claim": "Umsatz pro Kunde und Jahr bei 2 Würfeln am Tag",
+      "source": "calc",
+      "via": "365 × 2 × €0,50 (Annahme)"
+    },
+    {
+      "value": "je €500.000 für 6,25 %",
+      "claim": "Zusage von zwei Investoren in der Sendung",
+      "source": "dhdl",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "€500.000 für 6,25 %",
+      "claim": "Deal, der mit einer Investorin zustande kam; der zweite wurde ausgesetzt",
+      "source": "trend",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "30.000",
+      "claim": "neue Kunden in den ersten 24 Stunden nach der Ausstrahlung",
+      "source": "trend",
+      "via": "Angabe des Gründers"
+    },
+    { "value": "€90 Mio.", "claim": "Umsatz 2021", "source": "trend", "via": "Artikeltext" },
+    {
+      "value": "€60 Mio.",
+      "claim": "Finanzierungsrunde (Series B), gemeldet am 1. Februar 2022",
+      "source": "foodbev",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "300",
+      "claim": "Mitarbeitende (Stand Januar 2023)",
+      "source": "trend",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "40",
+      "claim": "eigene Läden in Europa, den USA und Singapur",
+      "source": "trend",
+      "via": "Artikeltext"
+    },
+    { "value": "13", "claim": "Länder", "source": "trend", "via": "Artikeltext" }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Fruchtwürfel",
+      "text": "Ein Würfel. Ein Glas Wasser. Fertig ist der Drink.",
+      "kicker": "Wir suchen Investoren, um die Getränkewelt umzukrempeln.",
+      "art": ["cube"],
+      "notes": ["Begrüßen, Namen sagen", "Würfel hochhalten: So klein ist ein Getränk!"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Wasser ist vielen zu langweilig",
+      "bullets": [
+        "Also greifen die Leute zu Limo",
+        "Viel Zucker in jeder Flasche",
+        "Plastikflaschen werden quer durchs Land gefahren"
+      ],
+      "art": ["plastic"],
+      "notes": [
+        "Jeder soll mehr trinken – aber was?",
+        "Wasser fahren wir spazieren, obwohl es aus dem Hahn kommt"
+      ]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Ein kleiner Würfel aus Frucht- und Pflanzenextrakten, der sich in Wasser auflöst.",
+      "bullets": ["Ohne Zucker", "Ca. 1 × 1 × 1 cm klein", "Passt in jede Hosentasche"],
+      "art": ["cube", "fizz"],
+      "notes": ["Das Wasser kommt aus der Leitung", "Wir liefern nur den Geschmack"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        { "art": "water", "text": "Glas oder Flasche mit Wasser füllen" },
+        { "art": "cube", "text": "Würfel hineinwerfen" },
+        { "art": "fizz", "text": "Warten, bis er sich auflöst – trinken" }
+      ],
+      "notes": ["Drei Schritte, langsam erklären", "Am besten live vormachen"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Unser Vorsprung",
+      "bullets": [
+        "Kein Zucker",
+        "Keine schweren Flaschen im Lkw",
+        "Eine neue Art Getränk – wir waren zuerst da",
+        "Verkauf direkt im eigenen Online-Shop"
+      ],
+      "notes": ["Wir sind eine Marke, kein Nachahmer", "Direkter Draht zu den Kunden"]
+    },
+    {
+      "layout": "model",
+      "title": "Unser Angebot",
+      "cards": [
+        { "value": "€1 Mio.", "label": "suchen wir" },
+        { "value": "10 %", "label": "der Firma bekommt ihr dafür" }
+      ],
+      "text": "Wer jeden Tag zwei Würfel trinkt, bringt im Rechenbeispiel €365 Umsatz im Jahr.",
+      "notes": ["Ja, das ist viel Geld – selbstbewusst bleiben", "Kunden bestellen immer wieder"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Team & nächste Schritte",
+      "items": [
+        { "date": "2016", "text": "Gründung" },
+        { "date": "Heute", "text": "Verkauf im eigenen Online-Shop" },
+        { "date": "Als Nächstes", "text": "Neue Sorten, mehr Länder, eigene Flaschen und Zubehör" }
+      ],
+      "notes": ["Wofür ist das Geld?", "Wir denken weltweit"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz pro Jahr",
+      "bars": [
+        { "label": "10.000 Kunden", "value": 3650000, "text": "€3,7 Mio." },
+        { "label": "100.000 Kunden", "value": 36500000, "text": "€37 Mio." },
+        { "label": "1 Mio. Kunden", "value": 365000000, "text": "€365 Mio." }
+      ],
+      "footnote": "Annahme: 2 Würfel am Tag zu je €0,50. Rechenbeispiel, keine Prognose.",
+      "notes": ["Getränke kauft jeder, jeden Tag", "Groß denken!"]
+    }
+  ],
+  "reveal": {
+    "basis": "Waterdrop (Österreich)",
+    "headline": "Drei Jahre nach der Show: rund €90 Mio. Umsatz.",
+    "timeline": [
+      {
+        "date": "Okt 2018",
+        "text": "Auftritt in einer Gründershow. Zwei Investoren sagen je €500.000 für 6,25 % zu."
+      },
+      {
+        "date": "Danach",
+        "text": "Nur einer der beiden Deals kommt zustande. 30.000 neue Kunden in den ersten 24 Stunden."
+      },
+      { "date": "2021", "text": "€90 Mio. Umsatz." },
+      {
+        "date": "Anfang 2022",
+        "text": "Finanzierungsrunde über €60 Mio. mit einem großen Finanzinvestor an der Spitze."
+      }
+    ],
+    "summary": "Anfang 2023: 300 Mitarbeitende, 40 eigene Läden, 13 Länder.",
+    "art": "fizz"
+  }
+}

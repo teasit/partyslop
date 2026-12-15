@@ -1,0 +1,180 @@
+{
+  "name": "Wandkraft",
+  "tagline": "Das Fitnessstudio, das sich an die Wand klappt.",
+  "pitchDate": "2016-02",
+  "origin": "tv",
+  "tier": { "multiplier": 8, "label": "Riesenerfolg" },
+  "sources": {
+    "usat": {
+      "title": "USA Today, übernommen von Yahoo News: Liste der meistverkauften Produkte aus der Gründershow (30. Oktober 2023)",
+      "url": "https://malaysia.news.yahoo.com/list-best-selling-shark-tank-134835564.html"
+    },
+    "ep": {
+      "title": "Emerging Prairie: „Fargo startup PRX Performance to appear on …“ (18. Februar 2016)",
+      "url": "https://emergingprairie.com/fargo-inventor-to-appear-on-shark-tank"
+    },
+    "shop": {
+      "title": "Shopify: Interview mit Brian Brasch, Gründer von PRx Performance",
+      "url": "https://www.shopify.com/blog/prx-performance-hiring-early"
+    },
+    "aam": {
+      "title": "Alliance for American Manufacturing: Artikel über in den USA gefertigte Produkte aus der Gründershow",
+      "url": "https://www.americanmanufacturing.org/blog/these-made-in-america-entrepreneurs-swam-with-the-sharks-and-brought-their-products-to-market/"
+    }
+  },
+  "facts": [
+    { "value": "2013", "claim": "Start der Firma", "source": "shop", "via": "Artikeltext" },
+    {
+      "value": "wenige Zentimeter",
+      "claim": "So flach liegt das Gestell zusammengeklappt an der Wand („within inches“)",
+      "source": "ep",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "3 Jahre",
+      "claim": "im Geschäft beim Auftritt",
+      "source": "ep",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Neuseeland und Australien",
+      "claim": "Lieferungen bis dorthin",
+      "source": "ep",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Moskau",
+      "claim": "Geräte in einem 5-Sterne-Hotel",
+      "source": "ep",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Sportgeschäfte",
+      "claim": "Verkauf über Sporthändler",
+      "source": "ep",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$80.000 für 10 %",
+      "claim": "Angebot der Gründer an die Investoren",
+      "source": "shop",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$800.000",
+      "claim": "Firmenwert laut Angebot",
+      "source": "calc",
+      "via": "$80.000 ÷ 10 %"
+    },
+    {
+      "value": "1 Investor",
+      "claim": "aus der Sendung stieg ein; danach stiegen die Verkäufe",
+      "source": "aam",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Pandemie",
+      "claim": "Mit Corona kam der große Durchbruch",
+      "source": "aam",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$200 Mio.",
+      "claim": "gesamte Verkäufe, Stand Mai 2023",
+      "source": "usat",
+      "via": "Sony Pictures Television, Mai 2023"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Wandkraft",
+      "text": "Das Fitnessstudio, das sich an die Wand klappt.",
+      "kicker": "Wir suchen Investoren mit starken Armen.",
+      "art": ["rack"],
+      "notes": ["Einmal Kniebeuge, dann reden", "Ein Satz: ein Trainingsgestell zum Wegklappen"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Training braucht Platz",
+      "bullets": [
+        "Ein Gestell für Hanteln füllt die halbe Garage",
+        "Dann steht das Auto draußen",
+        "Also doch kein Training"
+      ],
+      "art": ["garage"],
+      "notes": ["Fragen: Auto oder Muskeln?"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Ein stabiles Gestell an der Wand. Nach dem Training klappt man es hoch.",
+      "bullets": [
+        "Voll belastbar beim Training",
+        "Danach nur wenige Zentimeter tief",
+        "Das Auto passt wieder rein"
+      ],
+      "art": ["rack", "folded"],
+      "notes": ["Mit dem Arm das Hochklappen vormachen"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        { "art": "rack", "text": "Ausklappen" },
+        { "art": "lift", "text": "Trainieren" },
+        { "art": "folded", "text": "Wegklappen" }
+      ],
+      "notes": ["Auf den Muskelmann zeigen"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Warum wir?",
+      "bullets": [
+        "Eigene Konstruktion, eigene Idee",
+        "Training daheim und in der Garage wächst",
+        "Wir trainieren selbst seit Jahren",
+        "Wie ein Klappbett, nur für Kraftsportler"
+      ],
+      "notes": ["Der Vergleich mit dem Klappbett sitzt immer"]
+    },
+    {
+      "layout": "model",
+      "title": "Unser Angebot",
+      "cards": [
+        { "value": "$80.000", "label": "suchen wir" },
+        { "value": "10 %", "label": "der Firma gibt es dafür" }
+      ],
+      "text": "Seit 2013 am Markt, schon heute in Sportgeschäften zu kaufen.",
+      "notes": ["Kleiner Betrag, großes Gerät"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Unser Weg",
+      "items": [
+        { "date": "2013", "text": "Start der Firma" },
+        {
+          "date": "Heute",
+          "text": "Wir liefern bis nach Neuseeland und in ein 5-Sterne-Hotel in Moskau"
+        },
+        { "date": "Als Nächstes", "text": "Mehr Geräte, mehr Lager, mehr Garagen" }
+      ],
+      "notes": ["Das Hotel in Moskau unbedingt erwähnen"]
+    }
+  ],
+  "reveal": {
+    "basis": "PRx Performance (USA)",
+    "headline": "Dann mussten plötzlich alle zu Hause trainieren.",
+    "timeline": [
+      {
+        "date": "Feb 2016",
+        "text": "Auftritt in einer Gründershow: $80.000 für 10 % sind gesucht. Ein Investor steigt ein."
+      },
+      { "date": "Danach", "text": "Die Verkäufe ziehen an." },
+      { "date": "Pandemie", "text": "Training daheim wird zum Trend, die Firma hebt ab." },
+      { "date": "Mai 2023", "text": "Insgesamt $200 Mio. Verkäufe." }
+    ],
+    "summary": "Von $800.000 angesetztem Firmenwert zu $200 Mio. Gesamtverkäufen bis Mai 2023.",
+    "art": "folded"
+  }
+}

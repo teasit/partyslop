@@ -1,0 +1,187 @@
+{
+  "name": "Schmelzfink",
+  "tagline": "Der 3D-Drucker für alle. Nur $149.",
+  "pitchDate": "2014-05",
+  "origin": "crowd",
+  "tier": { "multiplier": 0, "label": "Pleite" },
+  "sources": {
+    "start": {
+      "title": "3DPrint.com: Bericht zum Kampagnenstart des MOD-t (28.05.2014)",
+      "url": "https://3dprint.com/4558/mod-t-cheapest-3d-printer/"
+    },
+    "tx": {
+      "title": "TechXplore: „New Matter turns to crowdfunding for home 3D printing“ (29.05.2014)",
+      "url": "https://techxplore.com/news/2014-05-crowdfunding-home-3d.amp"
+    },
+    "end": {
+      "title": "3DPrint.com: „New Matter Shuts Down“ (08.02.2018)",
+      "url": "https://3dprint.com/203045/new-matter-shuts-down/"
+    }
+  },
+  "facts": [
+    {
+      "value": "$375.000",
+      "claim": "Ziel der Kampagne",
+      "source": "start",
+      "via": "3DPrint.com, 28.05.2014"
+    },
+    {
+      "value": "$149 / $199 / $249",
+      "claim": "Preis für die ersten 500, die nächsten 1.000, danach",
+      "source": "start",
+      "via": "3DPrint.com, 28.05.2014"
+    },
+    {
+      "value": "WLAN",
+      "claim": "Drucker wird über Browser oder Handy gesteuert",
+      "source": "tx",
+      "via": "TechXplore, 29.05.2014"
+    },
+    {
+      "value": "2 Achsen",
+      "claim": "die Druckplatte bewegt sich, dadurch weniger Teile",
+      "source": "start",
+      "via": "3DPrint.com, 28.05.2014"
+    },
+    {
+      "value": "eigener Laden",
+      "claim": "Nutzer können Entwürfe hochladen und verkaufen",
+      "source": "tx",
+      "via": "TechXplore, 29.05.2014"
+    },
+    {
+      "value": "Mai 2015",
+      "claim": "geplante Auslieferung",
+      "source": "tx",
+      "via": "TechXplore, 29.05.2014"
+    },
+    {
+      "value": "$249.000 / $2.490.000 / $24.900.000",
+      "claim": "Umsatz bei 1.000 / 10.000 / 100.000 Druckern",
+      "source": "calc",
+      "via": "1.000 / 10.000 / 100.000 × $249"
+    },
+    {
+      "value": "fast das Doppelte",
+      "claim": "Ergebnis der Kampagne im Vergleich zum Ziel",
+      "source": "end",
+      "via": "3DPrint.com, 08.02.2018"
+    },
+    {
+      "value": "$6,5 Mio.",
+      "claim": "Risikokapital wenige Monate nach der Kampagne",
+      "source": "end",
+      "via": "3DPrint.com, 08.02.2018"
+    },
+    {
+      "value": "über 10.000",
+      "claim": "verkaufte Drucker in vier Jahren",
+      "source": "end",
+      "via": "3DPrint.com, 08.02.2018"
+    },
+    {
+      "value": "Ende Februar 2018",
+      "claim": "Schließung der Firma",
+      "source": "end",
+      "via": "3DPrint.com, 08.02.2018"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Schmelzfink",
+      "text": "Der 3D-Drucker für alle. Nur $149.",
+      "kicker": "Jedes Zuhause wird zur kleinen Fabrik.",
+      "art": ["printer"],
+      "notes": ["Begrüßen und Namen sagen", "Preis gleich am Anfang wiederholen"]
+    },
+    {
+      "layout": "art-left",
+      "title": "3D-Drucker sind für Nerds",
+      "bullets": [
+        "Teuer wie ein Laptop",
+        "Kompliziert wie ein Mofa",
+        "Laut und hässlich",
+        "Und was soll man überhaupt drucken?"
+      ],
+      "art": ["nerd"],
+      "notes": ["Vergleiche betonen, das gibt Lacher"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Ein kleiner, hübscher Drucker mit WLAN. Auspacken, Motiv wählen, drucken.",
+      "bullets": [
+        "Nur zwei Achsen, wenig Teile",
+        "Steuerung per Handy",
+        "Passt auf jeden Schreibtisch"
+      ],
+      "art": ["printer"],
+      "notes": ["Weniger Teile = günstiger und robuster"]
+    },
+    {
+      "layout": "steps",
+      "title": "So geht das",
+      "steps": [
+        { "art": "phone", "text": "Motiv aussuchen" },
+        { "art": "printer", "text": "Drucken lassen" },
+        { "art": "toy", "text": "Fertig: ein Dino" }
+      ],
+      "notes": ["Beim Dino brüllen ist erlaubt"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Der Laden zum Drucker",
+      "bullets": [
+        "Motive zum Herunterladen",
+        "Designer verkaufen ihre Entwürfe",
+        "Nutzer laden Eigenes hoch",
+        "Plastik gibt es bei uns"
+      ],
+      "notes": ["Gerät + Laden = wir verdienen zweimal"]
+    },
+    {
+      "layout": "model",
+      "title": "Preis",
+      "cards": [
+        { "value": "$149", "label": "für die ersten 500" },
+        { "value": "$249", "label": "später im Verkauf" }
+      ],
+      "text": "Günstiger als viele normale Drucker mit Tinte.",
+      "notes": ["Wer zögert, zahlt mehr"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Fahrplan",
+      "items": [
+        { "date": "28. Mai 2014", "text": "Kampagne startet, Ziel: $375.000" },
+        { "date": "Mai 2015", "text": "Auslieferung" },
+        { "date": "Als Nächstes", "text": "Laden ausbauen, Schulen gewinnen" }
+      ],
+      "notes": ["Ein Jahr bis zum fertigen Produkt"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz",
+      "bars": [
+        { "label": "1.000 Drucker", "value": 249000, "text": "$0,2 Mio." },
+        { "label": "10.000 Drucker", "value": 2490000, "text": "$2,5 Mio." },
+        { "label": "100.000 Drucker", "value": 24900000, "text": "$25 Mio." }
+      ],
+      "footnote": "Annahme: $249 pro Drucker. Rechenbeispiel, keine Prognose.",
+      "notes": ["Plastik und Motive kommen obendrauf"]
+    }
+  ],
+  "reveal": {
+    "basis": "New Matter (USA)",
+    "headline": "Über 10.000 Drucker verkauft – und trotzdem kein Geschäft.",
+    "timeline": [
+      { "date": "Sommer 2014", "text": "Die Kampagne bringt fast das Doppelte des Ziels." },
+      { "date": "2014", "text": "Kurz darauf kommen $6,5 Mio. Risikokapital dazu." },
+      { "date": "Feb 2018", "text": "Der Chef erklärt, das Geschäft rechne sich im Markt nicht." },
+      { "date": "Ende Feb 2018", "text": "Die Firma schließt." }
+    ],
+    "summary": "Nach vier Jahren und über 10.000 Druckern war Schluss.",
+    "art": "nerd"
+  }
+}

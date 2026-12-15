@@ -1,0 +1,224 @@
+{
+  "name": "Feldstrauß",
+  "tagline": "Blumen direkt vom Feld an die Haustür.",
+  "pitchDate": "2014-05",
+  "origin": "tv",
+  "tier": { "multiplier": 8, "label": "Riesenerfolg" },
+  "sources": {
+    "ent": {
+      "title": "Entrepreneur, 18. Februar 2026 (Sherin Shibu)",
+      "url": "https://www.entrepreneur.com/building-a-business/grow-your-business/the-bouqs-growth-tactics-100-million-in-annual-revenue"
+    },
+    "cnbc": {
+      "title": "CNBC, 8. März 2019 (Claire Rodgers, Sophia Fraioli)",
+      "url": "https://www.cnbc.com/2019/03/08/nearly-5-years-after-shark-tank-debut-how-the-bouqs-company-is-doing.html"
+    },
+    "staffel": {
+      "title": "Wikipedia: Episodenliste der Gründershow, Staffel 5 (Version vom 12. Juni 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Shark_Tank_season_5&oldid=1359045605"
+    }
+  },
+  "facts": [
+    {
+      "value": "2012",
+      "claim": "Gründung durch zwei Gründer",
+      "source": "ent",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "direkt vom Feld",
+      "claim": "Sträuße gehen von den Blumenfarmen direkt an die Haustür der Kunden",
+      "source": "ent",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$700.000",
+      "claim": "Umsatz im ersten Jahr",
+      "source": "ent",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "11 Monate",
+      "claim": "Zeit zwischen Marktstart und Auftritt in der Gründershow",
+      "source": "cnbc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$258.000 für 3 %",
+      "claim": "Forderung in der Gründershow",
+      "source": "cnbc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$8,6 Mio.",
+      "claim": "Firmenbewertung, die sich aus der Forderung ergibt",
+      "source": "calc",
+      "via": "$258.000 ÷ 0,03"
+    },
+    {
+      "value": "02.05.2014",
+      "claim": "Ausstrahlung des Auftritts; kein Investor steigt ein",
+      "source": "staffel",
+      "via": "Episodenliste"
+    },
+    {
+      "value": "2016",
+      "claim": "Ein Investor der Show bestellt die Blumen für seine Hochzeit und beteiligt sich danach doch noch (Betrag nicht genannt)",
+      "source": "ent",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$55 Mio.",
+      "claim": "Eingesammeltes Kapital bis 2019; 80 Mitarbeitende",
+      "source": "cnbc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "über $100 Mio.",
+      "claim": "Jahresumsatz 2025",
+      "source": "ent",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "ca. 40 %",
+      "claim": "Anteil der Abos am Umsatz (Stand Februar 2026)",
+      "source": "ent",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$48 / $59 / $74",
+      "claim": "Abo-Preise pro Monat (Stand Februar 2026)",
+      "source": "ent",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "5 Läden",
+      "claim": "Eigene Blumenläden, eröffnet 2024–2026",
+      "source": "ent",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$0,5 Mio. / $5 Mio. / $50 Mio.",
+      "claim": "Rechenbeispiel: Umsatz bei 10.000 / 100.000 / 1 Mio. Sträußen zu je $50",
+      "source": "calc",
+      "via": "Sträuße × $50 (angenommener Preis)"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Feldstrauß",
+      "text": "Blumen direkt vom Feld an die Haustür.",
+      "kicker": "Wir suchen $258.000 für mehr Wachstum.",
+      "art": ["strauss"],
+      "notes": [
+        "Begrüßen, Namen sagen",
+        "Ein Satz: Blumen ohne Zwischenhändler",
+        "Frage: Wer hat schon mal einen welken Strauß geliefert bekommen?"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Blumen kommen müde an",
+      "bullets": [
+        "Farm, Großmarkt, Händler, Laden: Jede Station kostet Tage",
+        "Jeden Zwischenhändler zahlt der Kunde mit",
+        "Online sieht der Strauß besser aus als an der Tür"
+      ],
+      "art": ["common/wilted"],
+      "notes": ["Die lange Kette ist das Problem", "Am Ende zahlt der Kunde für jede Station"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Der Strauß geht direkt von der Blumenfarm an die Haustür.",
+      "bullets": [
+        "Bestellen im Netz",
+        "Die Farm verschickt den Strauß",
+        "Kein Großmarkt, kein Lager"
+      ],
+      "art": ["strauss", "feld"],
+      "notes": [
+        "Betonen: Wir überspringen alle Zwischenhändler",
+        "Farm und Kunde – dazwischen nur das Paket"
+      ]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert’s",
+      "steps": [
+        { "art": "strauss", "text": "Strauß online aussuchen" },
+        { "art": "feld", "text": "Die Farm packt die Blumen" },
+        { "art": "common/truck", "text": "Direkt zu dir nach Hause" }
+      ],
+      "notes": ["Drei Schritte, ein Paket", "Die Blumen sehen nie einen Großmarkt"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Warum das besser ist",
+      "bullets": [
+        "Frischer: weniger Stationen unterwegs",
+        "Kein Großmarkt, kein Zwischenlager",
+        "Online bestellt, von der Farm verschickt",
+        "Lieferung direkt an die Haustür"
+      ],
+      "notes": [
+        "Gut für Kunden und Farmen",
+        "Einfach erklären: weniger Stationen, frischere Blumen"
+      ]
+    },
+    {
+      "layout": "model",
+      "title": "Wo wir stehen",
+      "cards": [
+        { "value": "$700.000", "label": "Umsatz im ersten Jahr" },
+        { "value": "11 Monate", "label": "am Markt" }
+      ],
+      "text": "Wir suchen $258.000 für 3 % der Firma – das bewertet uns mit $8,6 Mio.",
+      "notes": ["Echte Umsätze nennen", "Die Bewertung selbstbewusst begründen"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Nächste Schritte",
+      "items": [
+        { "date": "2012", "text": "Gründung" },
+        { "date": "Heute", "text": "$700.000 Umsatz im ersten Jahr" },
+        { "date": "Als Nächstes", "text": "Mehr Farmen, schnellere Lieferung, mehr Anlässe" }
+      ],
+      "notes": ["Muttertag, Valentinstag, Geburtstage", "Blumen werden immer gebraucht"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz mit Sträußen",
+      "bars": [
+        { "label": "10.000 Sträuße", "value": 500000, "text": "$0,5 Mio." },
+        { "label": "100.000 Sträuße", "value": 5000000, "text": "$5 Mio." },
+        { "label": "1 Mio. Sträuße", "value": 50000000, "text": "$50 Mio." }
+      ],
+      "footnote": "Annahme: $50 pro Strauß. Rechenbeispiel, keine Prognose.",
+      "notes": ["Blumen kauft fast jeder", "Wer zufrieden ist, bestellt zum nächsten Anlass wieder"]
+    }
+  ],
+  "reveal": {
+    "basis": "The Bouqs Company (USA)",
+    "headline": "Alle Investoren der Show lehnten ab – heute setzt die Firma über $100 Mio. im Jahr um.",
+    "timeline": [
+      {
+        "date": "2. Mai 2014",
+        "text": "Auftritt in einer Gründershow: $258.000 für 3 % gefordert. Kein Investor steigt ein."
+      },
+      {
+        "date": "2016",
+        "text": "Einer der Investoren bestellt dort die Blumen für seine eigene Hochzeit – und beteiligt sich danach doch noch."
+      },
+      { "date": "2019", "text": "$55 Mio. Kapital eingesammelt, 80 Mitarbeitende." },
+      { "date": "2025", "text": "Über $100 Mio. Jahresumsatz." },
+      {
+        "date": "Feb 2026",
+        "text": "Rund 40 % des Umsatzes kommen aus Blumen-Abos; dazu fünf eigene Läden."
+      }
+    ],
+    "summary": "Von $700.000 Umsatz im ersten Jahr auf über $100 Mio. im Jahr 2025.",
+    "art": "strauss"
+  }
+}

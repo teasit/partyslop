@@ -1,0 +1,219 @@
+{
+  "name": "Druckling",
+  "tagline": "Der 3D-Drucker für alle. Für $179.",
+  "pitchDate": "2015-04",
+  "origin": "crowd",
+  "tier": { "multiplier": 0, "label": "Pleite" },
+  "sources": {
+    "na": {
+      "title": "New Atlas: „Tiko \"unibody\" 3D printer hits Kickstarter“, 01.04.2015",
+      "url": "https://newatlas.com/tiko-unibody-3d-printer/36836/?amp=true"
+    },
+    "dt": {
+      "title": "Digital Trends: „Crowdfailing: $179 Tiko 3D printer joins growing list of high-profile Kickstarter flops“, 23.02.2017",
+      "url": "https://digitaltrends.com/cool-tech/tiko-kickstarter-campaign-failure"
+    },
+    "tdp": {
+      "title": "3DPrint.com: „Tiko Finally Admits Defeat, But M3D Comes to Backers' Rescue“, 24.02.2017",
+      "url": "https://3dprint.com/165964/tiko-kickstarter-m3d-backers/"
+    },
+    "had": {
+      "title": "Hackaday: „The Tiko Printer: What Happens When You Innovate Too Much“, 27.02.2017",
+      "url": "https://hackaday.com/2017/02/27/the-tiko-printer-what-happens-when-you-innovate-too-much"
+    }
+  },
+  "facts": [
+    {
+      "value": "$179",
+      "claim": "Preis in der Kampagne, inklusive 1 kg Druckmaterial",
+      "source": "na",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$100.000",
+      "claim": "Ziel der Kampagne, nach einem Tag übertroffen",
+      "source": "na",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "November 2015",
+      "claim": "angekündigte Auslieferung",
+      "source": "na",
+      "via": "Artikeltext"
+    },
+    { "value": "1,7 kg", "claim": "Gewicht des Druckers", "source": "na", "via": "Artikeltext" },
+    { "value": "2,27 Liter", "claim": "Druckvolumen", "source": "na", "via": "Artikeltext" },
+    {
+      "value": "50 Mikrometer",
+      "claim": "feinste Schichtdicke",
+      "source": "na",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Rahmen aus einem Teil",
+      "claim": "Führungsschienen sind fest im geschlossenen Gehäuse; laut Gründern kaum zu verstellen und der größte Kostenvorteil",
+      "source": "na",
+      "via": "Angabe der Gründer"
+    },
+    {
+      "value": "WLAN + Lagesensor",
+      "claim": "Bedienung im Browser; Drucker stellt sich selbst ein und pausiert bei Erschütterung",
+      "source": "na",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$1,8 / 9 / 18 Mio.",
+      "claim": "Umsatz bei 10.000 / 50.000 / 100.000 Druckern",
+      "source": "calc",
+      "via": "Stückzahl × $179"
+    },
+    {
+      "value": "$2.950.874",
+      "claim": "Ergebnis der Kampagne",
+      "source": "dt",
+      "via": "Artikeltext"
+    },
+    { "value": "16.538", "claim": "Unterstützer", "source": "dt", "via": "Artikeltext" },
+    {
+      "value": "4.100",
+      "claim": "ausgelieferte Drucker laut Firma",
+      "source": "dt",
+      "via": "Angabe der Firma"
+    },
+    {
+      "value": "größter Fehler",
+      "claim": "Firma bestellte Bauteile in großer Menge, bevor alle Konstruktionsfehler bekannt waren",
+      "source": "dt",
+      "via": "Angabe der Firma"
+    },
+    {
+      "value": "Februar 2017",
+      "claim": "Betrieb wird heruntergefahren, Personal entlassen, keine Rückerstattung",
+      "source": "tdp",
+      "via": "Mitteilung der Firma an die Unterstützer"
+    },
+    {
+      "value": "billige Motoren",
+      "claim": "schwächere Motoren führten zu verrutschten Schichten",
+      "source": "had",
+      "via": "Artikeltext"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Druckling",
+      "text": "Der 3D-Drucker für alle. Für $179.",
+      "kicker": "Auspacken, anschalten, drucken.",
+      "art": ["printer"],
+      "notes": [
+        "Begrüßen, Namen sagen",
+        "Ein Satz: ein 3D-Drucker, den sich jeder leisten kann",
+        "Frage: Was würdet ihr als Erstes drucken?"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "3D-Drucker sind was für Bastler",
+      "bullets": [
+        "Teuer und schwer",
+        "Viele Einzelteile, die sich verstellen",
+        "Ständig nachjustieren"
+      ],
+      "art": ["tangle"],
+      "notes": [
+        "Die meisten Leute scheitern am Einstellen",
+        "Deshalb steht in kaum einem Wohnzimmer einer"
+      ]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Ein Drucker, dessen Rahmen aus einem einzigen Teil besteht. Nichts kann sich verstellen.",
+      "bullets": ["Nur 1,7 kg leicht", "Geschlossenes Gehäuse", "Stellt sich selbst ein"],
+      "art": ["printer"],
+      "notes": [
+        "Ein Teil statt vieler: Das spart Geld",
+        "Geschlossen = sicher, auch mit Kindern im Haus"
+      ]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        { "art": "common/box", "text": "Auspacken" },
+        { "art": "browser", "text": "Im Browser Modell wählen" },
+        { "art": "duck", "text": "Fertiges Teil herausnehmen" }
+      ],
+      "notes": [
+        "Keine Software-Installation: Der Drucker hat eigenes WLAN",
+        "Drei Schritte, ganz einfach"
+      ]
+    },
+    {
+      "layout": "bullets",
+      "title": "Die Technik",
+      "bullets": [
+        "Feinste Schicht: 50 Mikrometer",
+        "Druckvolumen: 2,27 Liter",
+        "Pausiert, wenn jemand dagegenstößt",
+        "Normale Material-Rollen passen"
+      ],
+      "notes": ["So fein wie viel teurere Geräte", "Kein Zwang zu eigenem Material"]
+    },
+    {
+      "layout": "model",
+      "title": "Die Kampagne",
+      "cards": [
+        { "value": "$179", "label": "pro Drucker, mit 1 kg Material" },
+        { "value": "1 Tag", "label": "bis das Ziel von $100.000 erreicht war" }
+      ],
+      "text": "Der größte Teil der Ersparnis steckt im Rahmen.",
+      "notes": [
+        "Preis laut sagen – er ist das Argument",
+        "Nach einem Tag am Ziel: Die Leute wollen das"
+      ]
+    },
+    {
+      "layout": "timeline",
+      "title": "Fahrplan",
+      "items": [
+        { "date": "April 2015", "text": "Crowdfunding läuft" },
+        { "date": "Danach", "text": "Vom Prototyp in die Serie" },
+        { "date": "Nov 2015", "text": "Auslieferung" }
+      ],
+      "notes": ["Wofür ist das Geld? Serienfertigung", "Sieben Monate bis zum Kunden"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz",
+      "bars": [
+        { "label": "10.000 Drucker", "value": 1790000, "text": "$1,8 Mio." },
+        { "label": "50.000 Drucker", "value": 8950000, "text": "$9 Mio." },
+        { "label": "100.000 Drucker", "value": 17900000, "text": "$18 Mio." }
+      ],
+      "footnote": "Annahme: Verkauf zu $179. Rechenbeispiel, keine Prognose.",
+      "notes": [
+        "Beim Papierdrucker war es genauso: erst teuer, dann in jedem Haushalt",
+        "Groß denken"
+      ]
+    }
+  ],
+  "reveal": {
+    "basis": "Tiko (Kanada)",
+    "headline": "16.538 Unterstützer – nach fast zwei Jahren waren 4.100 Drucker verschickt.",
+    "timeline": [
+      { "date": "2015", "text": "Die Kampagne bringt $2.950.874." },
+      {
+        "date": "Danach",
+        "text": "Die Firma bestellt Bauteile in großer Menge. Dann zeigen sich Konstruktionsfehler – und das Geld steckt im Lager."
+      },
+      {
+        "date": "Feb 2017",
+        "text": "Der Betrieb wird heruntergefahren, das Personal entlassen. Rückerstattungen gibt es nicht."
+      }
+    ],
+    "summary": "Laut den Machern praktisch eingestellt: Der Sprung vom Prototyp in die Serie ging schief.",
+    "art": "common/wilted"
+  }
+}

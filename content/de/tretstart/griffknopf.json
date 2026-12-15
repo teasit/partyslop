@@ -1,0 +1,208 @@
+{
+  "name": "Griffknopf",
+  "tagline": "Nie wieder Kabelsalat am Handy.",
+  "pitchDate": "2012-01",
+  "origin": "crowd",
+  "tier": { "multiplier": 8, "label": "Riesenerfolg" },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „PopSockets“ (Version vom 11. Dezember 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=PopSockets&oldid=1390960918"
+    },
+    "fortune": {
+      "title": "Fortune/Bloomberg: „PopSockets IPO? This Philosophy Professor/CEO Is Getting Ready“, 08.02.2019",
+      "url": "https://fortune.com/2019/02/08/popsockets-ipo-ceo-inventor"
+    },
+    "mr": {
+      "title": "Modern Retail: „PopSockets' next act hinges on DTC, TikTok and a bigger product ecosystem“, 29.07.2026",
+      "url": "https://www.modernretail.co/operations/popsockets-next-act-hinges-on-dtc-tiktok-and-a-bigger-product-ecosystem/"
+    }
+  },
+  "facts": [
+    {
+      "value": "Philosophie-Professor",
+      "claim": "Beruf des Gründers; er klebte zwei Knöpfe auf sein Handy, damit sich das Kopfhörerkabel nicht verheddert",
+      "source": "fortune",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Januar 2012",
+      "claim": "Crowdfunding-Kampagne für eine Handyhülle mit Vorrichtung für das Kopfhörerkabel",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$0,1 / 1 / 10 Mio.",
+      "claim": "Einnahmen bei 10.000 / 100.000 / 1 Mio. Stück zu $10",
+      "source": "calc",
+      "via": "Stückzahl × $10 (Annahme)"
+    },
+    {
+      "value": "500",
+      "claim": "Unterstützer der Kampagne; 40 bekamen wegen der Verzögerungen ihr Geld zurück",
+      "source": "wiki",
+      "via": "NPR, 03.09.2012"
+    },
+    {
+      "value": "Januar 2014",
+      "claim": "Verkaufsstart über die eigene Webseite",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "35 Mio.",
+      "claim": "verkaufte Stück 2017",
+      "source": "fortune",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "60 Mio.",
+      "claim": "verkaufte Stück 2018",
+      "source": "fortune",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "über $200 Mio.",
+      "claim": "Umsatz 2018",
+      "source": "fortune",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "über $90 Mio.",
+      "claim": "Gewinn 2018",
+      "source": "wiki",
+      "via": "Cheddar, 31.01.2019"
+    },
+    {
+      "value": "40 %",
+      "claim": "Anteil des Gründers Anfang 2019",
+      "source": "fortune",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "ohne Risikokapital",
+      "claim": "Wachstum bis Mitte 2018",
+      "source": "wiki",
+      "via": "Inc., 27.08.2018"
+    },
+    {
+      "value": "Juli 2026",
+      "claim": "Firma verkauft weiter, überwiegend über Handelsketten; der eigene Webshop wuchs im ersten Quartal 2026 um 38 %, im zweiten sank er um 6 %",
+      "source": "mr",
+      "via": "Consumer Edge"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Griffknopf",
+      "text": "Nie wieder Kabelsalat am Handy.",
+      "kicker": "Zwei Knöpfe, die dein Handy besser machen.",
+      "art": ["phone"],
+      "notes": [
+        "Begrüßen, Namen sagen",
+        "Ein Satz: ausziehbare Knöpfe auf der Rückseite vom Handy",
+        "Kopfhörer mit Knoten aus der Tasche ziehen – wenn da"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Der ewige Knoten",
+      "bullets": [
+        "Kopfhörer rein in die Tasche",
+        "Kopfhörer raus: Kabelsalat",
+        "Jeden Tag, mehrmals"
+      ],
+      "art": ["knot"],
+      "notes": ["Das Problem kennt jeder", "Kleines Problem – aber täglich"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Eine Handyhülle mit zwei ausziehbaren Knöpfen. Kabel drumwickeln, Knöpfe eindrücken, fertig.",
+      "bullets": ["Kein Knoten mehr", "Flach, wenn man sie nicht braucht", "Immer am Handy dabei"],
+      "art": ["phone", "knob"],
+      "notes": ["Rausziehen, wickeln, reindrücken", "Mit der Hand vormachen"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        { "art": "knob", "text": "Knöpfe herausziehen" },
+        { "art": "phone", "text": "Kabel darumwickeln" },
+        { "art": "common/heart", "text": "Nie wieder entknoten" }
+      ],
+      "notes": [
+        "Drei Schritte, drei Sekunden",
+        "So einfach, dass man sich fragt: Warum gibt es das nicht längst?"
+      ]
+    },
+    {
+      "layout": "bullets",
+      "title": "Das Schöne daran",
+      "bullets": [
+        "Keine Elektronik, kein Akku",
+        "Passt weiter in die Hosentasche",
+        "Knöpfe in allen Farben",
+        "Ein Geschenk, das jeder brauchen kann"
+      ],
+      "notes": ["So simpel, dass es jeder sofort versteht", "Farben und Motive = Mode"]
+    },
+    {
+      "layout": "model",
+      "title": "Das Geschäft",
+      "cards": [
+        { "value": "1 Teil", "label": "einfach und günstig herzustellen" },
+        { "value": "jedes Handy", "label": "ist ein möglicher Platz dafür" }
+      ],
+      "text": "Erst die Hülle mit Knöpfen, danach weitere Handymodelle.",
+      "notes": [
+        "Plastik statt Elektronik: wenig, was kaputtgehen kann",
+        "Jedes neue Handy braucht eine neue Hülle"
+      ]
+    },
+    {
+      "layout": "timeline",
+      "title": "Geschichte & Plan",
+      "items": [
+        { "date": "Am Anfang", "text": "Zwei Kleiderknöpfe, aufs Handy geklebt" },
+        { "date": "Januar 2012", "text": "Crowdfunding für die erste Hülle" },
+        { "date": "Danach", "text": "Formen bauen, produzieren, verkaufen" }
+      ],
+      "notes": [
+        "Die Knopf-Geschichte erzählen – der Gründer ist Philosophie-Professor",
+        "Wofür ist das Geld? Für die Gussformen"
+      ]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Einnahmen",
+      "bars": [
+        { "label": "10.000 Stück", "value": 100000, "text": "$0,1 Mio." },
+        { "label": "100.000 Stück", "value": 1000000, "text": "$1 Mio." },
+        { "label": "1 Mio. Stück", "value": 10000000, "text": "$10 Mio." }
+      ],
+      "footnote": "Annahme: $10 pro Stück. Rechenbeispiel, keine Prognose.",
+      "notes": ["Die Million klingt verrückt – ruhig trotzdem sagen", "Handys hat jeder"]
+    }
+  ],
+  "reveal": {
+    "basis": "PopSockets (USA)",
+    "headline": "Aus 500 Unterstützern wurden über $200 Mio. Umsatz im Jahr.",
+    "timeline": [
+      {
+        "date": "2012",
+        "text": "500 Unterstützer. Die Produktion verzögert sich, 40 bekommen ihr Geld zurück."
+      },
+      { "date": "Januar 2014", "text": "Verkaufsstart – jetzt als einzelner Knopf zum Aufkleben." },
+      { "date": "2017", "text": "35 Mio. Stück verkauft. Der Haltegriff wird zum Massentrend." },
+      { "date": "2018", "text": "60 Mio. Stück, über $200 Mio. Umsatz, über $90 Mio. Gewinn." },
+      {
+        "date": "2026",
+        "text": "Die Firma ist weiter im Handel und baut ihren eigenen Webshop aus."
+      }
+    ],
+    "summary": "Über $200 Mio. Umsatz im Jahr 2018, ganz ohne Risikokapital – neuere Gesamtzahlen nennt die Firma nicht.",
+    "art": "crowdphones"
+  }
+}

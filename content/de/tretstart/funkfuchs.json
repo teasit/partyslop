@@ -1,0 +1,187 @@
+{
+  "name": "Funkfuchs",
+  "tagline": "Das Taschenmesser für Funkwellen.",
+  "pitchDate": "2020-07",
+  "origin": "crowd",
+  "tier": { "multiplier": 5, "label": "Starker Erfolg" },
+  "sources": {
+    "med": {
+      "title": "Meduza: Bericht zum Kampagnenstart (30.07.2020)",
+      "url": "https://meduza.io/news/2020/07/30/rossiyskie-razrabotchiki-za-neskolko-chasov-sobrali-na-kickstarter-bolee-450-tysyach-dollarov-na-vypusk-tamagochi-dlya-hakerov"
+    },
+    "wiki": {
+      "title": "Wikipedia: „Flipper Zero“ (Version vom 22. November 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Flipper_Zero&oldid=1387023931"
+    },
+    "hack": {
+      "title": "Hackaday: „Flipper Zero Blasts Past Funding Goal and Into Our Hearts“ (02.09.2020)",
+      "url": "https://hackaday.com/2020/09/02/flipper-zero-blasts-past-funding-goal-and-into-our-hearts"
+    },
+    "tc23": {
+      "title": "TechCrunch: Bericht über die Verkäufe von Flipper Devices (26.06.2023)",
+      "url": "https://techcrunch.com/2023/06/26/flipper-sales/"
+    },
+    "tc26": {
+      "title": "TechCrunch: „Flipper unveils a Linux-powered networking gadget built for hackers and tinkerers“ (21.05.2026)",
+      "url": "https://techcrunch.com/2026/05/21/flipper-unveils-a-linux-powered-networking-gadget-built-for-hackers-and-tinkerers/"
+    }
+  },
+  "facts": [
+    { "value": "2019", "claim": "Beginn der Entwicklung", "source": "wiki", "via": "Artikeltext" },
+    {
+      "value": "$60.000",
+      "claim": "Ziel der Kampagne",
+      "source": "med",
+      "via": "Meduza, 30.07.2020"
+    },
+    {
+      "value": "$119 / $169",
+      "claim": "Vorverkaufspreis und geplanter Ladenpreis",
+      "source": "med",
+      "via": "Meduza, 30.07.2020"
+    },
+    {
+      "value": "Februar 2021",
+      "claim": "geplante Auslieferung",
+      "source": "med",
+      "via": "Meduza, 30.07.2020"
+    },
+    {
+      "value": "Haustier",
+      "claim": "ein virtuelles Tier wächst, wenn man das Gerät benutzt",
+      "source": "med",
+      "via": "Meduza, 30.07.2020"
+    },
+    {
+      "value": "$169.000 / $1.690.000 / $16.900.000",
+      "claim": "Umsatz bei 1.000 / 10.000 / 100.000 Geräten",
+      "source": "calc",
+      "via": "1.000 / 10.000 / 100.000 × $169"
+    },
+    {
+      "value": "$4,8 Mio.",
+      "claim": "Ergebnis der Kampagne",
+      "source": "hack",
+      "via": "Hackaday, 02.09.2020"
+    },
+    {
+      "value": "18 Monate",
+      "claim": "bis zu den ersten Auslieferungen nach Kampagnenende",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$25 Mio.",
+      "claim": "Umsatz 2022 nach Firmenangaben",
+      "source": "tc23",
+      "via": "TechCrunch, 26.06.2023"
+    },
+    {
+      "value": "über 1 Mio. Geräte, über $150 Mio.",
+      "claim": "Verkäufe insgesamt bis Mai 2026",
+      "source": "tc26",
+      "via": "TechCrunch, 21.05.2026"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Funkfuchs",
+      "text": "Das Taschenmesser für Funkwellen.",
+      "kicker": "Ein Spielzeug für Bastler. Ein Werkzeug für Profis.",
+      "art": ["device"],
+      "notes": ["Begrüßen und Namen sagen", "Frage: Wie viele Fernbedienungen habt ihr zu Hause?"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Überall Funk, nirgends Durchblick",
+      "bullets": [
+        "Garagentor, Fernseher, Türkarte: alles funkt",
+        "Für jedes Ding ein eigenes Gerät",
+        "Profi-Werkzeug ist groß und teuer",
+        "Und ziemlich langweilig"
+      ],
+      "art": ["remotes"],
+      "notes": ["Aufzählen und an den Fingern abzählen"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Ein kleines Gerät liest und sendet Signale. Darin wohnt ein digitaler Fuchs.",
+      "bullets": [
+        "Infrarot, Funk, Chipkarten",
+        "Läuft ohne Computer",
+        "Offene Software zum Mitbasteln"
+      ],
+      "art": ["device"],
+      "notes": ["Für die eigenen Geräte gedacht!", "Der Fuchs macht es sympathisch"]
+    },
+    {
+      "layout": "steps",
+      "title": "So spielt man damit",
+      "steps": [
+        { "art": "remotes", "text": "Eigenes Signal einlesen" },
+        { "art": "device", "text": "Speichern und senden" },
+        { "art": "fox", "text": "Der Fuchs wird schlauer" }
+      ],
+      "notes": ["Lernen wie im Spiel"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Wer will das?",
+      "bullets": [
+        "Bastler und Technik-Fans",
+        "Sicherheitsprofis, die Anlagen testen",
+        "Schulen und Hackerspaces",
+        "Alle, die als Kind ein Digital-Haustier hatten"
+      ],
+      "notes": ["Die Fans entwickeln kostenlos mit"]
+    },
+    {
+      "layout": "model",
+      "title": "Preis",
+      "cards": [
+        { "value": "$119", "label": "im Vorverkauf" },
+        { "value": "$169", "label": "später im Laden" }
+      ],
+      "text": "Dazu kommen Zusatzmodule und Zubehör.",
+      "notes": ["Wer jetzt kauft, spart $50"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Fahrplan",
+      "items": [
+        { "date": "2019", "text": "Erste Prototypen" },
+        { "date": "Juli 2020", "text": "Kampagne, Ziel: $60.000" },
+        { "date": "Feb 2021", "text": "Auslieferung" }
+      ],
+      "notes": ["Kleines Team, klarer Plan"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz",
+      "bars": [
+        { "label": "1.000 Geräte", "value": 169000, "text": "$0,2 Mio." },
+        { "label": "10.000 Geräte", "value": 1690000, "text": "$1,7 Mio." },
+        { "label": "100.000 Geräte", "value": 16900000, "text": "$17 Mio." }
+      ],
+      "footnote": "Annahme: $169 pro Gerät. Rechenbeispiel, keine Prognose.",
+      "notes": ["Bastler gibt es auf der ganzen Welt"]
+    }
+  ],
+  "reveal": {
+    "basis": "Flipper Devices, Flipper Zero (Großbritannien)",
+    "headline": "Aus dem Bastelgerät wurde ein Verkaufsschlager.",
+    "timeline": [
+      { "date": "Aug 2020", "text": "Statt $60.000 kommen $4,8 Mio. zusammen." },
+      { "date": "2022", "text": "Rund 18 Monate nach der Kampagne kommen die ersten Geräte an." },
+      { "date": "2022", "text": "$25 Mio. Umsatz nach Angaben der Firma." },
+      {
+        "date": "Mai 2026",
+        "text": "Über 1 Mio. Geräte sind verkauft, zusammen für mehr als $150 Mio."
+      }
+    ],
+    "summary": "Der Umsatz 2022 war etwa fünfmal so hoch wie die ganze Kampagne.",
+    "art": "fox"
+  }
+}

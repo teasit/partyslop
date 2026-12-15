@@ -1,0 +1,214 @@
+{
+  "name": "Taschenpixel",
+  "tagline": "1.000 Spieleklassiker für die Hosentasche.",
+  "pitchDate": "2016-03",
+  "origin": "crowd",
+  "tier": { "multiplier": 0, "label": "Pleite" },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „ZX Spectrum Vega+“ (Version vom 17. November 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=ZX_Spectrum_Vega%2B&oldid=1386188476"
+    },
+    "reg": {
+      "title": "The Register: „Is this a wind-up? Planet Computers boss calls time on ZX Spectrum reboot firm“ (5. Februar 2019)",
+      "url": "https://www.theregister.com/on-prem/2019/02/05/is-this-a-wind-up-planet-computers-boss-calls-time-on-zx-spectrum-reboot-firm/314696"
+    }
+  },
+  "facts": [
+    {
+      "value": "2015",
+      "claim": "Vorgänger: eine Spielkonsole für den Fernseher, ebenfalls per Crowdfunding finanziert",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Handheld",
+      "claim": "Tragbare Konsole mit eigenem Bildschirm, entworfen vom Designer des Heimcomputer-Originals",
+      "source": "wiki",
+      "via": "ZDNet"
+    },
+    {
+      "value": "1.000 Spiele",
+      "claim": "Geplante Zahl vorinstallierter Spiele, wie beim Vorgänger",
+      "source": "wiki",
+      "via": "Eurogamer"
+    },
+    {
+      "value": "Speicherkarte",
+      "claim": "Weitere Spiele per microSD-Karte",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "£100.000",
+      "claim": "Kampagnenziel, in den ersten zwei Tagen übertroffen (März 2016)",
+      "source": "wiki",
+      "via": "The Inquirer"
+    },
+    {
+      "value": "Februar 2016",
+      "claim": "Laut Firma ist ein Prototyp bereit für die Fertigung",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "£100.000 / £1 Mio. / £5 Mio.",
+      "claim": "Rechenbeispiel: Umsatz bei 1.000 / 10.000 / 50.000 Geräten zu £100",
+      "source": "calc",
+      "via": "Geräte × £100 (angenommener Preis)"
+    },
+    {
+      "value": "2016",
+      "claim": "Zwei Mitgründer verlassen die Firma im Streit, bevor das Geld der Unterstützer ausgezahlt wird",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "März 2017",
+      "claim": "Die Plattform stoppt die Kampagne wegen der ausbleibenden Lieferung",
+      "source": "wiki",
+      "via": "BBC News"
+    },
+    {
+      "value": "Juni 2018",
+      "claim": "Die Plattform kündigt an, ein Inkassobüro einzuschalten",
+      "source": "wiki",
+      "via": "BBC News"
+    },
+    {
+      "value": "Juli/August 2018",
+      "claim": "Erste Geräte kommen an – ohne die meisten der versprochenen Spiele; die Markenlizenz wird entzogen",
+      "source": "wiki",
+      "via": "Eurogamer, 30.07.2018; BBC News, 01.08.2018"
+    },
+    {
+      "value": "£513.000",
+      "claim": "Geld der Unterstützer laut Bericht",
+      "source": "reg",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "einige Dutzend",
+      "claim": "Geräte, die laut Bericht Kunden erreichten (die Firma sprach von 400)",
+      "source": "reg",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "1. Februar 2019",
+      "claim": "Die Firma wird auf Antrag eines Gläubigers gerichtlich aufgelöst",
+      "source": "wiki",
+      "via": "The Register, 05.02.2019"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Taschenpixel",
+      "text": "1.000 Spieleklassiker für die Hosentasche.",
+      "kicker": "Die Heimcomputer-Legende der 80er kehrt zurück – zum Mitnehmen.",
+      "art": ["konsole"],
+      "notes": [
+        "Begrüßen, Namen sagen",
+        "Ein Satz: eine tragbare Konsole mit 1.000 Spielen von früher",
+        "Frage: Wer hat als Kind am Heimcomputer gespielt?"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Die Spiele von damals sind verschwunden",
+      "bullets": [
+        "Alte Computer stehen im Keller – oder sind kaputt",
+        "Kassetten laden minutenlang",
+        "Eine ganze Generation vermisst ihre Kindheitsspiele"
+      ],
+      "art": ["kassette"],
+      "notes": ["Nostalgie ansprechen", "Heutige Konsolen können diese Spiele nicht"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Eine Konsole für die Hand, die die Spiele des Originals abspielt.",
+      "bullets": [
+        "Eigener Bildschirm, passt in die Tasche",
+        "1.000 Spiele vorinstalliert",
+        "Mehr Spiele per Speicherkarte"
+      ],
+      "art": ["konsole"],
+      "notes": ["Einschalten und spielen", "Kein Laden, keine Kassetten"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert’s",
+      "steps": [
+        { "art": "konsole", "text": "Einschalten" },
+        { "art": "kassette", "text": "Klassiker aus der Liste wählen" },
+        { "art": "common/heart", "text": "Spielen wie früher" }
+      ],
+      "notes": ["Drei Schritte", "Kein Internet nötig"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Warum wir?",
+      "bullets": [
+        "Design vom Gestalter des Originals",
+        "Der Vorgänger für den Fernseher kam 2015 heraus",
+        "Offizielle Lizenz für den berühmten Namen",
+        "Fertigung in Großbritannien geplant"
+      ],
+      "notes": ["Erfahrung betonen: Wir haben das schon einmal gemacht", "Der Name öffnet Türen"]
+    },
+    {
+      "layout": "model",
+      "title": "Die Kampagne",
+      "cards": [
+        { "value": "£100.000", "label": "Ziel der Kampagne" },
+        { "value": "2 Tage", "label": "bis das Ziel übertroffen war" }
+      ],
+      "text": "Der Prototyp ist laut Team bereit für die Fertigung.",
+      "notes": [
+        "Die Fans sind da – das zeigt die Kampagne",
+        "Jetzt geht es nur noch um die Produktion"
+      ]
+    },
+    {
+      "layout": "timeline",
+      "title": "Fahrplan",
+      "items": [
+        { "date": "2015", "text": "Vorgänger für den Fernseher erscheint" },
+        { "date": "März 2016", "text": "Kampagne für die tragbare Konsole" },
+        { "date": "Als Nächstes", "text": "Serienfertigung und Auslieferung" }
+      ],
+      "notes": ["Wofür ist das Geld? Die erste Serie", "Lieferung noch im selben Jahr geplant"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz",
+      "bars": [
+        { "label": "1.000 Geräte", "value": 100000, "text": "£100.000" },
+        { "label": "10.000 Geräte", "value": 1000000, "text": "£1 Mio." },
+        { "label": "50.000 Geräte", "value": 5000000, "text": "£5 Mio." }
+      ],
+      "footnote": "Annahme: £100 pro Gerät. Rechenbeispiel, keine Prognose.",
+      "notes": ["Retro ist ein wachsender Markt", "Millionen haben das Original besessen"]
+    }
+  ],
+  "reveal": {
+    "basis": "ZX Spectrum Vega+ von Retro Computers (Großbritannien)",
+    "headline": "Streit im Team, Jahre Verspätung – und am Ende fast keine Geräte.",
+    "timeline": [
+      { "date": "März 2016", "text": "Kampagnenziel von £100.000 in zwei Tagen übertroffen." },
+      {
+        "date": "2016",
+        "text": "Zwei Mitgründer verlassen die Firma im Streit. Liefertermine verstreichen."
+      },
+      { "date": "März 2017", "text": "Die Plattform stoppt die Kampagne." },
+      {
+        "date": "Sommer 2018",
+        "text": "Erste Geräte kommen an – ohne die meisten Spiele. Die Namenslizenz wird entzogen."
+      },
+      { "date": "1. Feb 2019", "text": "Die Firma wird gerichtlich aufgelöst." }
+    ],
+    "summary": "£513.000 von Unterstützern, laut Bericht nur einige Dutzend ausgelieferte Geräte – 2019 wurde die Firma aufgelöst.",
+    "art": "konsole"
+  }
+}

@@ -1,0 +1,173 @@
+{
+  "name": "Kartenohr",
+  "tagline": "Geschichten zum Reinstecken. Ohne Bildschirm.",
+  "pitchDate": "2017-11",
+  "origin": "crowd",
+  "tier": { "multiplier": 8, "label": "Riesenerfolg" },
+  "sources": {
+    "gg": {
+      "title": "Geeky Gadgets: Bericht zur Yoto-Kampagne (01.11.2017)",
+      "url": "https://www.geeky-gadgets.com/yoto-childrens-interactive-smart-speaker-01-11-2017/"
+    },
+    "wiki": {
+      "title": "Wikipedia: „Yoto (audio player)“ (Version vom 24. Oktober 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Yoto_(audio_player)&oldid=1381721008"
+    },
+    "city": {
+      "title": "City A.M.: „Mark Zuckerberg-backed Yoto almost doubles sales as loss cut“ (23.09.2024)",
+      "url": "https://www.cityam.com/?p=2263039"
+    },
+    "afp": {
+      "title": "AFP / The Star: „Screen-shunning parents turn to audio toys“ (25.05.2026)",
+      "url": "https://www.thestar.com.my/tech/tech-news/2026/05/25/screen-shunning-parents-turn-to-audio-toys"
+    }
+  },
+  "facts": [
+    {
+      "value": "£20.000",
+      "claim": "Ziel der Kampagne, 35 Tage Laufzeit",
+      "source": "gg",
+      "via": "Geeky Gadgets, 01.11.2017"
+    },
+    {
+      "value": "£99",
+      "claim": "Frühbucherpreis",
+      "source": "gg",
+      "via": "Geeky Gadgets, 01.11.2017"
+    },
+    {
+      "value": "Karten",
+      "claim": "Kinder stecken Karten ein und wählen so Musik und Geschichten",
+      "source": "gg",
+      "via": "Geeky Gadgets, 01.11.2017"
+    },
+    {
+      "value": "Juni 2018",
+      "claim": "geplante Auslieferung",
+      "source": "gg",
+      "via": "Geeky Gadgets, 01.11.2017"
+    },
+    {
+      "value": "£99.000 / £990.000 / £9.900.000",
+      "claim": "Umsatz bei 1.000 / 10.000 / 100.000 Geräten",
+      "source": "calc",
+      "via": "1.000 / 10.000 / 100.000 × £99"
+    },
+    {
+      "value": "2017",
+      "claim": "Start in London als Crowdfunding-Projekt",
+      "source": "wiki",
+      "via": "news.com.au, 31.10.2025"
+    },
+    {
+      "value": "£27,6 Mio. / £50,9 Mio.",
+      "claim": "Umsatz 2022 und 2023",
+      "source": "city",
+      "via": "City A.M., 23.09.2024"
+    },
+    {
+      "value": "knapp £95 Mio.",
+      "claim": "Umsatz 2024 (rund $128 Mio.)",
+      "source": "afp",
+      "via": "Companies House, zitiert von AFP, 25.05.2026"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Kartenohr",
+      "text": "Geschichten zum Reinstecken. Ohne Bildschirm.",
+      "kicker": "Der Lautsprecher, den Kinder selbst bedienen.",
+      "art": ["player"],
+      "notes": ["Begrüßen und Namen sagen", "Frage: Welches Hörspiel konntet ihr auswendig?"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Kinder kleben am Bildschirm",
+      "bullets": [
+        "Tablets machen müde und quengelig",
+        "CDs sind zerkratzt",
+        "Sprachassistenten verstehen Kinder schlecht",
+        "Eltern haben ein schlechtes Gewissen"
+      ],
+      "art": ["tablet"],
+      "notes": ["Eltern im Raum ansehen", "Verständnis zeigen"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Ein bunter Lautsprecher. Karte rein, Geschichte läuft.",
+      "bullets": [
+        "Kein Bildschirm, keine Werbung",
+        "Kinder bedienen ihn allein",
+        "Karten zum Sammeln und Tauschen"
+      ],
+      "art": ["player", "card"],
+      "notes": ["Vormachen: Karte rein, zuhören"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert es",
+      "steps": [
+        { "art": "card", "text": "Karte aussuchen" },
+        { "art": "player", "text": "Einstecken" },
+        { "art": "bed", "text": "Zuhören und einschlafen" }
+      ],
+      "notes": ["Beim dritten Schritt leise werden"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Was läuft da drauf?",
+      "bullets": [
+        "Märchen und Hörbücher",
+        "Musik zum Tanzen",
+        "Lernspiele für unterwegs",
+        "Neue Inhalte, wenn das Kind älter wird"
+      ],
+      "notes": ["Das Gerät wächst mit"]
+    },
+    {
+      "layout": "model",
+      "title": "Geschäftsmodell",
+      "cards": [
+        { "value": "£99", "label": "Gerät, Frühbucherpreis" },
+        { "value": "Karten", "label": "immer wieder neue" }
+      ],
+      "text": "Das Gerät kauft man einmal. Karten wünscht sich das Kind zu jedem Geburtstag.",
+      "notes": ["Großeltern lieben Karten als Geschenk"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Fahrplan",
+      "items": [
+        { "date": "Nov 2017", "text": "Kampagne: £20.000 in 35 Tagen" },
+        { "date": "Juni 2018", "text": "Auslieferung" },
+        { "date": "Als Nächstes", "text": "Mehr Verlage und Geschichten gewinnen" }
+      ],
+      "notes": ["Das Geld geht in die erste Serie"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz",
+      "bars": [
+        { "label": "1.000 Geräte", "value": 99000, "text": "£0,1 Mio." },
+        { "label": "10.000 Geräte", "value": 990000, "text": "£1 Mio." },
+        { "label": "100.000 Geräte", "value": 9900000, "text": "£9,9 Mio." }
+      ],
+      "footnote": "Annahme: £99 pro Gerät, ohne Karten. Rechenbeispiel, keine Prognose.",
+      "notes": ["Die Karten kommen noch dazu!"]
+    }
+  ],
+  "reveal": {
+    "basis": "Yoto (Großbritannien)",
+    "headline": "Eltern wollten wirklich weniger Bildschirm.",
+    "timeline": [
+      { "date": "2017", "text": "Start als kleine Kampagne mit Ziel £20.000." },
+      { "date": "2022", "text": "£27,6 Mio. Umsatz." },
+      { "date": "2023", "text": "£50,9 Mio. Umsatz." },
+      { "date": "2024", "text": "Knapp £95 Mio. Umsatz." }
+    ],
+    "summary": "Sieben Jahre nach der Kampagne macht die Firma knapp £95 Mio. Umsatz im Jahr.",
+    "art": "bed"
+  }
+}

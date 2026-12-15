@@ -1,0 +1,165 @@
+{
+  "name": "Kugelknips",
+  "tagline": "Die Kamera, die alles sieht.",
+  "pitchDate": "2014-05",
+  "origin": "crowd",
+  "tier": { "multiplier": 0, "label": "Pleite" },
+  "sources": {
+    "dt": {
+      "title": "Digital Trends: „Meet the oddball camera that could usher in the age of 360-degree video“",
+      "url": "https://www.digitaltrends.com/?p=614212"
+    },
+    "jde": {
+      "title": "Le Journal des Entreprises: „Giroptic annonce sa disparition“ (06.03.2018)",
+      "url": "https://www.lejournaldesentreprises.com/breve/giroptic-annonce-sa-disparition-117407"
+    }
+  },
+  "facts": [
+    {
+      "value": "2008",
+      "claim": "Gründungsjahr",
+      "source": "jde",
+      "via": "Le Journal des Entreprises, 06.03.2018"
+    },
+    {
+      "value": "$150.000",
+      "claim": "Ziel der Crowdfunding-Kampagne",
+      "source": "dt",
+      "via": "Digital Trends"
+    },
+    {
+      "value": "3 Linsen",
+      "claim": "drei Kameras filmen zusammen fast rundum in Full HD",
+      "source": "dt",
+      "via": "Digital Trends"
+    },
+    { "value": "wasserdicht", "claim": "Gehäuse", "source": "dt", "via": "Digital Trends" },
+    {
+      "value": "in der Kamera",
+      "claim": "die drei Bilder werden im Gerät zusammengesetzt",
+      "source": "dt",
+      "via": "Digital Trends"
+    },
+    {
+      "value": "$400.000 / $4.000.000 / $40.000.000",
+      "claim": "Umsatz bei 1.000 / 10.000 / 100.000 Kameras",
+      "source": "calc",
+      "via": "1.000 / 10.000 / 100.000 × $400 (angenommener Preis)"
+    },
+    {
+      "value": "fast $1,4 Mio.",
+      "claim": "Ergebnis der Kampagne",
+      "source": "dt",
+      "via": "Digital Trends"
+    },
+    { "value": "über 3.000", "claim": "Unterstützer", "source": "dt", "via": "Digital Trends" },
+    {
+      "value": "20.000",
+      "claim": "verkaufte Kameras 2017",
+      "source": "jde",
+      "via": "Le Journal des Entreprises, 06.03.2018"
+    },
+    {
+      "value": "März 2018",
+      "claim": "Schließung bekanntgegeben; Gespräche mit einem Käufer gescheitert",
+      "source": "jde",
+      "via": "Le Journal des Entreprises, 06.03.2018"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Kugelknips",
+      "text": "Die Kamera, die alles sieht.",
+      "kicker": "Nie wieder den besten Moment verpassen.",
+      "art": ["camera"],
+      "notes": ["Begrüßen und Namen sagen", "Langsam im Kreis drehen: So filmen wir"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Das Beste passiert hinter dir",
+      "bullets": [
+        "Kameras sehen nur nach vorn",
+        "Einer fehlt immer auf dem Bild",
+        "Beim Filmen verpasst man den Moment"
+      ],
+      "art": ["behind"],
+      "notes": ["Jeder kennt das Familienfoto ohne Papa"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Eine kleine Kamera mit drei Linsen. Sie filmt fast alles rundherum.",
+      "bullets": ["Full-HD-Video", "Wasserdicht", "Das Bild ist sofort fertig"],
+      "art": ["camera"],
+      "notes": ["Drei Linsen = kein toter Winkel", "Kein Computer nötig"]
+    },
+    {
+      "layout": "steps",
+      "title": "So einfach",
+      "steps": [
+        { "art": "camera", "text": "Hinstellen" },
+        { "art": "ring", "text": "Alles rundum filmen" },
+        { "art": "phone", "text": "Auf dem Handy umschauen" }
+      ],
+      "notes": ["Beim dritten Schritt ein Handy schwenken"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Wofür?",
+      "bullets": [
+        "Konzerte, Hochzeiten, Kindergeburtstage",
+        "Surfen, Skifahren, Tauchen",
+        "Immobilien und Museen",
+        "Videos für die neuen VR-Brillen"
+      ],
+      "notes": ["VR-Brillen kommen – und brauchen Videos"]
+    },
+    {
+      "layout": "model",
+      "title": "Unser Vorsprung",
+      "cards": [
+        { "value": "3", "label": "Linsen in einem Gerät" },
+        { "value": "0", "label": "Minuten Nacharbeit" }
+      ],
+      "text": "Andere kleben Videos mühsam am Computer zusammen. Wir machen das in der Kamera.",
+      "notes": ["Das ist der technische Kern"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Fahrplan",
+      "items": [
+        { "date": "2008", "text": "Gründung" },
+        { "date": "Mai 2014", "text": "Kampagne mit Ziel $150.000" },
+        { "date": "Als Nächstes", "text": "Serie bauen, höhere Auflösung" }
+      ],
+      "notes": ["Wir machen das nicht erst seit gestern"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz",
+      "bars": [
+        { "label": "1.000 Kameras", "value": 400000, "text": "$0,4 Mio." },
+        { "label": "10.000 Kameras", "value": 4000000, "text": "$4 Mio." },
+        { "label": "100.000 Kameras", "value": 40000000, "text": "$40 Mio." }
+      ],
+      "footnote": "Annahme: $400 pro Kamera. Rechenbeispiel, keine Prognose.",
+      "notes": ["Action-Kameras haben es vorgemacht"]
+    }
+  ],
+  "reveal": {
+    "basis": "Giroptic (Frankreich)",
+    "headline": "Viele Fans, zu wenig Geschäft.",
+    "timeline": [
+      {
+        "date": "Sommer 2014",
+        "text": "Über 3.000 Leute geben fast $1,4 Mio. statt der erhofften $150.000."
+      },
+      { "date": "2017", "text": "Die Firma verkauft rund 20.000 Kameras." },
+      { "date": "Kurz vor Schluss", "text": "Die Gespräche mit einem möglichen Käufer scheitern." },
+      { "date": "März 2018", "text": "Der Chef gibt das Ende der Firma bekannt." }
+    ],
+    "summary": "Trotz 20.000 verkaufter Kameras im Jahr trug sich das Geschäft nicht.",
+    "art": "sad"
+  }
+}

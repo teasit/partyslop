@@ -1,0 +1,204 @@
+{
+  "name": "Grillgehirn",
+  "tagline": "Der Grill, der nichts anbrennen lässt.",
+  "pitchDate": "2017-04",
+  "origin": "crowd",
+  "tier": { "multiplier": 0, "label": "Pleite" },
+  "sources": {
+    "tc": {
+      "title": "TechCrunch: „The Cinder is the Terminator’s panini maker“ (28. April 2017)",
+      "url": "https://techcrunch.com/2017/04/28/the-cinder-is-the-terminators-panini-maker/"
+    },
+    "dt17": {
+      "title": "Digital Trends: „Cinder Sensing Cooker now available for pre-order“ (Stand 25. April 2017)",
+      "url": "https://digitaltrends.com/home/cinder-sensing-cooker-now-available-for-pre-order"
+    },
+    "sp": {
+      "title": "The Spoon: „Court Ordered Cinder Grill Maker to Repay Tony Fadell’s Investment Firm $294,736“ (13. September 2018)",
+      "url": "https://thespoon.tech/court-ordered-cinder-grill-maker-to-repay-tony-fadells-investment-firm-294736/"
+    },
+    "dt18": {
+      "title": "Digital Trends: „Cinder Grill creator files for bankruptcy, leaves backers in the cold“ (4. Oktober 2018)",
+      "url": "https://digitaltrends.com/home/cinder-grill-indiegogo-files-for-bankuptcy"
+    }
+  },
+  "facts": [
+    {
+      "value": "0,25 °F",
+      "claim": "Genauigkeit der eingebauten Sensoren (rund 0,14 °C)",
+      "source": "dt17",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "550 °F",
+      "claim": "Höchste Temperatur (rund 288 °C)",
+      "source": "dt17",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "45 Sekunden",
+      "claim": "Kürzeste Zeit zum Anbraten",
+      "source": "dt17",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "2 Stunden",
+      "claim": "So lange hält der Grill das Essen auf den Punkt",
+      "source": "dt17",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "25 Minuten",
+      "claim": "Garzeit eines Steaks im Test",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "März 2015",
+      "claim": "Erster Bericht über das Gerät",
+      "source": "dt17",
+      "via": "Artikeltext"
+    },
+    { "value": "$499", "claim": "Preis für frühe Besteller", "source": "tc", "via": "Artikeltext" },
+    {
+      "value": "$499.000 / $4,99 Mio. / $49,9 Mio.",
+      "claim": "Rechenbeispiel: Umsatz bei 1.000 / 10.000 / 100.000 Grills",
+      "source": "calc",
+      "via": "Grills × $499"
+    },
+    {
+      "value": "$552.405",
+      "claim": "Ergebnis der Kampagne im Juni 2017, von 800 Unterstützern",
+      "source": "sp",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "500",
+      "claim": "Fertige Grills, die laut Firma im Februar 2018 in einer Fabrik in China standen",
+      "source": "sp",
+      "via": "Mitteilung der Firma, 06.02.2018"
+    },
+    {
+      "value": "$294.736",
+      "claim": "Rückzahlung an einen Geldgeber, zu der ein Gericht die Firma im August 2018 verurteilte",
+      "source": "sp",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Oktober 2018",
+      "claim": "Insolvenzantrag mit Abwicklung (Chapter 7) und Schließung der Firma",
+      "source": "dt18",
+      "via": "Artikeltext"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Grillgehirn",
+      "text": "Der Grill, der nichts anbrennen lässt.",
+      "kicker": "Restaurant-Steak. Auf Knopfdruck. Jedes Mal.",
+      "art": ["grill"],
+      "notes": [
+        "Begrüßen, Namen sagen",
+        "Ein Satz: ein Kontaktgrill, der die Temperatur aufs Grad genau hält",
+        "Frage: Wer hat schon mal ein teures Steak ruiniert?"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Ein gutes Steak ist Glückssache",
+      "bullets": [
+        "Außen schwarz, innen roh",
+        "Eine Minute zu lang – und es ist zäh",
+        "Profi-Geräte brauchen Wasserbad und Pfanne"
+      ],
+      "art": ["verbrannt"],
+      "notes": ["Jeder kennt das enttäuschende Steak", "Gutes Fleisch ist teuer"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Ein Grill mit Sensoren, der nie heißer wird als nötig.",
+      "bullets": [
+        "Misst auf 0,14 °C genau",
+        "Gart auf den Punkt, brät in 45 Sekunden an",
+        "Hält das Essen bis zu 2 Stunden perfekt"
+      ],
+      "art": ["grill"],
+      "notes": ["Anbrennen ist technisch kaum möglich", "Gäste kommen zu spät? Kein Problem"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert’s",
+      "steps": [
+        { "art": "steak", "text": "Essen auflegen" },
+        { "art": "grill", "text": "Temperatur wählen, Deckel zu" },
+        { "art": "common/heart", "text": "Nach rund 25 Minuten: perfekt" }
+      ],
+      "notes": ["Drei Schritte", "Die 25 Minuten gelten für ein Steak"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Für wen?",
+      "bullets": [
+        "Hobbyköche mit hohem Anspruch",
+        "Familien, die nebenbei kochen",
+        "Kleine Küchen: ein Gerät statt drei",
+        "Alle, die Angst vor teurem Fleisch haben"
+      ],
+      "notes": ["Auch für Fisch, Gemüse und Sandwiches", "Der Markt für Küchengeräte ist riesig"]
+    },
+    {
+      "layout": "model",
+      "title": "Preis",
+      "cards": [
+        { "value": "$499", "label": "für frühe Besteller" },
+        { "value": "550 °F", "label": "Spitzentemperatur (288 °C)" }
+      ],
+      "text": "Ein Profi-Gerät für die Küche zu Hause, direkt an Kunden verkauft.",
+      "notes": [
+        "Teurer als ein normaler Grill – günstiger als eine Profiküche",
+        "Direktverkauf spart den Händler"
+      ]
+    },
+    {
+      "layout": "timeline",
+      "title": "Fahrplan",
+      "items": [
+        { "date": "März 2015", "text": "Erste Berichte in der Presse" },
+        { "date": "April 2017", "text": "Start der Kampagne" },
+        { "date": "Als Nächstes", "text": "Serienfertigung und Auslieferung" }
+      ],
+      "notes": ["Wofür ist das Geld? Die erste große Serie", "Jahre Entwicklung stecken schon drin"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz",
+      "bars": [
+        { "label": "1.000 Grills", "value": 499000, "text": "$499.000" },
+        { "label": "10.000 Grills", "value": 4990000, "text": "$4,99 Mio." },
+        { "label": "100.000 Grills", "value": 49900000, "text": "$49,9 Mio." }
+      ],
+      "footnote": "Annahme: $499 pro Grill. Rechenbeispiel, keine Prognose.",
+      "notes": ["Groß denken", "Fast jeder Haushalt hat eine Küche voller Geräte"]
+    }
+  ],
+  "reveal": {
+    "basis": "Cinder / Palate Home (USA)",
+    "headline": "Die Grills standen fertig in China – aber die Firma war am Ende.",
+    "timeline": [
+      { "date": "Juni 2017", "text": "Die Kampagne endet mit $552.405 von 800 Unterstützern." },
+      {
+        "date": "Feb 2018",
+        "text": "500 fertige Grills stehen laut Firma in einer Fabrik in China."
+      },
+      {
+        "date": "Aug 2018",
+        "text": "Ein Gericht verurteilt die Firma, einem Geldgeber $294.736 zurückzuzahlen."
+      },
+      { "date": "Okt 2018", "text": "Die Firma meldet Insolvenz an und schließt." }
+    ],
+    "summary": "Im Oktober 2018 beantragte die Firma die Abwicklung; alles wird verkauft, um Gläubiger zu bezahlen.",
+    "art": "grill"
+  }
+}

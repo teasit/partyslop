@@ -1,0 +1,167 @@
+{
+  "name": "Raffband",
+  "tagline": "Aus jedem Pulli wird ein kurzer Pulli.",
+  "pitchDate": "2023-05",
+  "origin": "tv",
+  "tier": { "multiplier": 5, "label": "Starker Erfolg" },
+  "sources": {
+    "forbes": {
+      "title": "Forbes Australia: „10 … companies caught on the front lines of Trump’s trade war“ (2025)",
+      "url": "https://www.forbes.com.au/news/investing/10-shark-tank-companies-caught-up-in-trumps-trade-war/"
+    },
+    "wccb": {
+      "title": "WCCB Charlotte: Interview mit der Gründerin von Tucky (25. Mai 2023)",
+      "url": "https://www.wccbcharlotte.com/?p=2281416"
+    }
+  },
+  "facts": [
+    {
+      "value": "Ende 2021",
+      "claim": "Entstehung des Produkts",
+      "source": "wccb",
+      "via": "Artikeltext"
+    },
+    { "value": "April 2022", "claim": "Verkaufsstart", "source": "wccb", "via": "Artikeltext" },
+    { "value": "$30", "claim": "Preis pro Band", "source": "wccb", "via": "Artikeltext" },
+    {
+      "value": "$60.000",
+      "claim": "Umsatz bis zum Auftritt in der Gründershow",
+      "source": "forbes",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$70.000 für 39 %",
+      "claim": "in der Sendung vereinbarter Einstieg eines Investors",
+      "source": "wccb",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "rund $0,18 Mio.",
+      "claim": "Firmenwert laut Vereinbarung",
+      "source": "calc",
+      "via": "$70.000 ÷ 39 %"
+    },
+    {
+      "value": "$30.000 / $300.000 / $3 Mio.",
+      "claim": "Rechenbeispiel: Umsatz bei 1.000 / 10.000 / 100.000 Bändern",
+      "source": "calc",
+      "via": "Stückzahl × $30"
+    },
+    {
+      "value": "kein Vertrag",
+      "claim": "Die Gründerin zog sich später aus der Vereinbarung zurück",
+      "source": "forbes",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "rund $3 Mio.",
+      "claim": "Umsatz 2024",
+      "source": "forbes",
+      "via": "Artikeltext („last year“, Artikel von 2025)"
+    },
+    {
+      "value": "$5",
+      "claim": "Kosten pro Band einschließlich Import, vor den neuen Zöllen",
+      "source": "forbes",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "2025",
+      "claim": "Neue US-Zölle belasten die Firma, die in China fertigen lässt",
+      "source": "forbes",
+      "via": "Artikeltext"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Raffband",
+      "text": "Aus jedem Pulli wird ein kurzer Pulli.",
+      "kicker": "Wir suchen Investoren für ein Band mit großer Wirkung.",
+      "art": ["band"],
+      "notes": [
+        "Am eigenen Pulli zeigen, was gemeint ist",
+        "Ein Satz: ein elastisches Band, das Oberteile kürzer macht"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Der Pulli sitzt nicht",
+      "bullets": [
+        "Zu lang, zu weit, zu sackig",
+        "In die Hose stecken? Rutscht raus",
+        "Abschneiden? Dann ist er für immer kurz"
+      ],
+      "art": ["sack"],
+      "notes": ["Pulli lang ziehen und traurig gucken"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Ein elastisches Band unter dem Oberteil hält den Stoff genau da, wo er soll.",
+      "bullets": ["Kein Nähen", "Kein Schneiden", "Jederzeit wieder lang"],
+      "art": ["band", "crop"],
+      "notes": [
+        "Den Trick kennen viele: Stoff irgendwo feststecken",
+        "Wir haben ihn bequem gemacht"
+      ]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        { "art": "band", "text": "Band umlegen" },
+        { "art": "sack", "text": "Stoff darunterstecken" },
+        { "art": "crop", "text": "Fertig: sitzt" }
+      ],
+      "notes": ["Pantomime hilft hier sehr"]
+    },
+    {
+      "layout": "model",
+      "title": "Geschäftsmodell",
+      "cards": [
+        { "value": "$30", "label": "pro Band" },
+        { "value": "$60.000", "label": "Umsatz bisher" }
+      ],
+      "text": "Seit April 2022 im Verkauf. Ein kleines, leichtes Produkt, das in jeden Briefumschlag passt.",
+      "notes": ["Klein anfangen ist keine Schande"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Warum wir?",
+      "bullets": [
+        "Passt zu Kleidung, die jeder schon hat",
+        "In zehn Sekunden vorgeführt: ideal für kurze Videos",
+        "Aus einem echten Alltagsproblem entstanden",
+        "Wiederverwendbar statt Wegwerfmode"
+      ],
+      "notes": ["Ein Video-Tanzschritt schadet nicht"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz",
+      "bars": [
+        { "label": "1.000 Bänder", "value": 30000, "text": "$30.000" },
+        { "label": "10.000 Bänder", "value": 300000, "text": "$300.000" },
+        { "label": "100.000 Bänder", "value": 3000000, "text": "$3 Mio." }
+      ],
+      "footnote": "Annahme: $30 pro Band. Rechenbeispiel, keine Prognose.",
+      "notes": ["Wie viele Pullis hängen wohl in diesem Raum?"]
+    }
+  ],
+  "reveal": {
+    "basis": "Tucky (USA)",
+    "headline": "Das Band hielt besser als die Abmachung mit dem Investor.",
+    "timeline": [
+      {
+        "date": "Mai 2023",
+        "text": "In einer Gründershow: $70.000 für 39 % der Firma, per Handschlag."
+      },
+      { "date": "Danach", "text": "Die Gründerin macht einen Rückzieher und behält ihre Anteile." },
+      { "date": "2024", "text": "Rund $3 Mio. Umsatz, nach $60.000 bis zum Auftritt." },
+      { "date": "2025", "text": "Neue US-Zölle drücken auf die Gewinnspanne." }
+    ],
+    "summary": "Aus $60.000 Umsatz bis zum Auftritt wurden rund $3 Mio. im Jahr 2024.",
+    "art": "crop"
+  }
+}

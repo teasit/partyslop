@@ -1,0 +1,164 @@
+{
+  "name": "Amtsläufer",
+  "tagline": "Wir stehen für dich in der Schlange.",
+  "pitchDate": "2017-10",
+  "origin": "tv",
+  "tier": { "multiplier": 0, "label": "Pleite" },
+  "sources": {
+    "dhdl": {
+      "title": "Wikipedia (de): Gründershow, Episodenliste (Version vom 10. Dezember 2026)",
+      "url": "https://de.wikipedia.org/w/index.php?title=Die_H%C3%B6hle_der_L%C3%B6wen&oldid=272944802"
+    },
+    "ms": {
+      "title": "Munich Startup, 17.05.2018",
+      "url": "https://munich-startup.de/news/aus-fuer-erledigungen-de"
+    },
+    "rueck": {
+      "title": "Munich Startup, 19.12.2018",
+      "url": "https://munich-startup.de/news/insolvenz-2018"
+    }
+  },
+  "facts": [
+    {
+      "value": "Termin buchen",
+      "claim": "Kunden wählen die Aufgabe, z. B. Wohnsitz oder Auto anmelden, und eine Uhrzeit",
+      "source": "ms",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "1–3 Tage",
+      "claim": "bis die Unterlagen zurück beim Kunden sind",
+      "source": "ms",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "eigene Mitarbeiter",
+      "claim": "holen die Papiere ab, prüfen sie und gehen zum Amt",
+      "source": "ms",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "€2 Mio.",
+      "claim": "Firmenbewertung beim Auftritt",
+      "source": "ms",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "10.10.2017",
+      "claim": "Ausstrahlung des Auftritts in einer Gründershow",
+      "source": "dhdl",
+      "via": "Episodenliste"
+    },
+    {
+      "value": "3 Std.",
+      "claim": "angenommene Zeit für einen Gang zum Amt",
+      "source": "calc",
+      "via": "Annahme"
+    },
+    {
+      "value": "kein Investment",
+      "claim": "Den Investoren war die Bewertung zu hoch",
+      "source": "ms",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Mai 2018",
+      "claim": "Bericht über die Insolvenz: hohe Personalkosten, zu wenig Nachfrage",
+      "source": "ms",
+      "via": "Insolvenzverwalter"
+    },
+    {
+      "value": "kein Käufer",
+      "claim": "Für die Firma fand sich niemand; die Website ging offline",
+      "source": "ms",
+      "via": "Insolvenzverwalter"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Amtsläufer",
+      "text": "Auto anmelden, Wohnsitz ummelden – ohne selbst hinzugehen.",
+      "kicker": "Wir suchen Investoren für den Ausbau.",
+      "art": ["runner"],
+      "notes": ["Begrüßen, Namen sagen", "Frage: Wer geht gern aufs Amt? Niemand? Eben."]
+    },
+    {
+      "layout": "art-left",
+      "title": "Einen halben Tag warten",
+      "bullets": [
+        "Nummer ziehen, sitzen, warten",
+        "Ein Papier fehlt? Noch mal kommen",
+        "Geöffnet, wenn du arbeitest"
+      ],
+      "art": ["ticket"],
+      "notes": ["Langsam erzählen, leiden lassen", "Jeder hat eine Geschichte dazu"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Du buchst online. Unser Mitarbeiter geht für dich zum Amt.",
+      "bullets": ["Wir holen die Papiere ab", "Wir prüfen, ob alles da ist", "Zurück in 1–3 Tagen"],
+      "art": ["folder"],
+      "notes": ["Bequem wie Essen bestellen", "Sicherheit: nur eigene Leute"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        { "art": "phone", "text": "Aufgabe und Uhrzeit wählen" },
+        { "art": "runner", "text": "Wir holen ab und gehen hin" },
+        { "art": "folder", "text": "Fertige Papiere zurück" }
+      ],
+      "notes": ["Drei Schritte", "Der Kunde bleibt auf dem Sofa"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Unser Vorsprung",
+      "bullets": [
+        "Eigene, geschulte Mitarbeiter",
+        "Sensible Daten bleiben bei uns",
+        "Wir kennen jedes Formular"
+      ],
+      "notes": ["Vertrauen ist alles", "Keine fremden Boten"]
+    },
+    {
+      "layout": "model",
+      "title": "Was wir wert sind",
+      "cards": [
+        { "value": "€2 Mio.", "label": "Firmenbewertung" },
+        { "value": "1–3 Tage", "label": "bis zur Rückgabe" }
+      ],
+      "text": "Umzug, Auto, Papiere: Ämter braucht jeder immer wieder.",
+      "notes": ["Die Bewertung ruhig nennen", "Der Markt ist jede Stadt"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: gesparte Zeit",
+      "bars": [
+        { "label": "1 Gang", "value": 3, "text": "3 Stunden" },
+        { "label": "10 Gänge", "value": 30, "text": "30 Stunden" },
+        { "label": "100 Gänge", "value": 300, "text": "300 Stunden" }
+      ],
+      "footnote": "Annahme: 3 Stunden pro Gang zum Amt. Rechenbeispiel, keine Prognose.",
+      "notes": ["Zeit ist Geld", "Auch Firmen müssen Autos anmelden"]
+    }
+  ],
+  "reveal": {
+    "basis": "Erledigungen.de (Deutschland)",
+    "headline": "Sieben Monate nach dem Auftritt war Schluss.",
+    "timeline": [
+      {
+        "date": "Okt 2017",
+        "text": "Auftritt in einer Gründershow. Die Bewertung von €2 Mio. ist den Investoren zu hoch, kein Deal."
+      },
+      {
+        "date": "Mai 2018",
+        "text": "Die Firma ist insolvent: hohe Personalkosten, zu wenig Nachfrage."
+      },
+      { "date": "Mai 2018", "text": "Ein Käufer findet sich nicht, die Website ist offline." }
+    ],
+    "summary": "Viele fanden die Idee gut, zu wenige bezahlten dafür.",
+    "art": "ticket"
+  }
+}

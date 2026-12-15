@@ -1,0 +1,192 @@
+{
+  "name": "Bürohirn",
+  "tagline": "Deine eigene Cloud. Steht im Regal.",
+  "pitchDate": "2014-06",
+  "origin": "crowd",
+  "tier": { "multiplier": 0, "label": "Pleite" },
+  "sources": {
+    "t3n12": {
+      "title": "t3n: „Crowdfunding: Server-Anbieter Protonet sammelt 200.000 Euro in 48 Minuten ein“ (29.11.2012)",
+      "url": "https://t3n.de/news/?p=429667"
+    },
+    "profi": {
+      "title": "ProfiFoto: „Server mit Cloudkomfort“ (07.05.2014)",
+      "url": "https://www.profifoto.de/neuheiten/fotozubehoer/2014/05/07/server-mit-cloudkomfort"
+    },
+    "t3n16": {
+      "title": "t3n: Bericht über die Protonet-Crowdinvestoren (28.04.2016)",
+      "url": "https://t3n.de/news/protonet-seedmatch-697960/"
+    },
+    "t3n17": {
+      "title": "t3n: Bericht zum Insolvenzantrag von Protonet (Februar 2017)",
+      "url": "https://t3n.de/news/protonet-startup-insolvenz-793689/"
+    },
+    "horizont": {
+      "title": "Horizont: „Nach der Insolvenz: Protonet lebt weiter – ein bisschen“ (06.07.2017)",
+      "url": "https://www.horizont.net/tech/nachrichten/Nach-der-Insolvenz-Protonet-lebt-weiter--ein-bisschen-159396"
+    }
+  },
+  "facts": [
+    {
+      "value": "2012",
+      "claim": "Start des Unternehmens",
+      "source": "t3n17",
+      "via": "t3n, Februar 2017"
+    },
+    {
+      "value": "€200.000 in 48 Minuten",
+      "claim": "erste Crowdinvesting-Runde, November 2012",
+      "source": "t3n12",
+      "via": "t3n, 29.11.2012"
+    },
+    {
+      "value": "216",
+      "claim": "Investoren der ersten Runde",
+      "source": "t3n12",
+      "via": "t3n, 29.11.2012"
+    },
+    {
+      "value": "€3.399",
+      "claim": "Preis der kleinsten Variante ohne MwSt. (4 TB)",
+      "source": "profi",
+      "via": "ProfiFoto, 07.05.2014"
+    },
+    {
+      "value": "4–16 TB",
+      "claim": "Speicherplatz",
+      "source": "profi",
+      "via": "ProfiFoto, 07.05.2014"
+    },
+    {
+      "value": "Strom + Netzwerk",
+      "claim": "zum Einrichten reichen zwei Kabel",
+      "source": "profi",
+      "via": "ProfiFoto, 07.05.2014"
+    },
+    {
+      "value": "€339.900 / €3.399.000 / €33.990.000",
+      "claim": "Umsatz bei 100 / 1.000 / 10.000 Geräten",
+      "source": "calc",
+      "via": "100 / 1.000 / 10.000 × €3.399"
+    },
+    {
+      "value": "€3 Mio. von 1.800 Anlegern",
+      "claim": "zweite Crowdinvesting-Runde 2014",
+      "source": "t3n16",
+      "via": "t3n, 28.04.2016"
+    },
+    {
+      "value": "$120.000",
+      "claim": "Einstieg eines US-Gründerprogramms 2016 für 7 % der Anteile",
+      "source": "t3n17",
+      "via": "t3n, Februar 2017"
+    },
+    {
+      "value": "Februar 2017",
+      "claim": "Insolvenz",
+      "source": "horizont",
+      "via": "Horizont, 06.07.2017"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Bürohirn",
+      "text": "Deine eigene Cloud. Steht im Regal.",
+      "kicker": "Wir suchen Geld für den Vertrieb.",
+      "art": ["server"],
+      "notes": ["Begrüßen und Namen sagen", "Frage: Wo liegen eure Firmendaten gerade?"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Wo sind deine Daten?",
+      "bullets": [
+        "Irgendwo auf fremden Servern",
+        "Vielleicht auf einem anderen Kontinent",
+        "Eigene Server sind kompliziert",
+        "Kleine Firmen haben keine IT-Abteilung"
+      ],
+      "art": ["cloud"],
+      "notes": ["Misstrauen wecken", "Kurze Pause nach „Irgendwo“"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Ein Server für kleine Firmen, den jeder bedienen kann.",
+      "bullets": [
+        "Die Daten bleiben im Büro",
+        "Dateien, Kalender, Aufgaben",
+        "Leiser Kasten, schönes Design"
+      ],
+      "art": ["server"],
+      "notes": ["Ein Kasten, alles drin", "So einfach wie ein Handy"]
+    },
+    {
+      "layout": "steps",
+      "title": "So geht es los",
+      "steps": [
+        { "art": "plug", "text": "Zwei Kabel einstecken" },
+        { "art": "server", "text": "Einschalten" },
+        { "art": "common/team", "text": "Zusammen arbeiten" }
+      ],
+      "notes": ["Vormachen: Stecker rein, fertig", "Kein IT-Wissen nötig"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Für wen ist das?",
+      "bullets": [
+        "Anwälte und Arztpraxen mit geheimen Akten",
+        "Agenturen mit riesigen Dateien",
+        "Handwerker ohne IT-Abteilung",
+        "Alle, die fremden Clouds nicht trauen"
+      ],
+      "notes": ["Datenschutz ist gerade in allen Nachrichten"]
+    },
+    {
+      "layout": "model",
+      "title": "Preis und Platz",
+      "cards": [
+        { "value": "€3.399", "label": "kleinstes Modell, ohne MwSt." },
+        { "value": "4–16 TB", "label": "Speicherplatz" }
+      ],
+      "text": "Dazu verkaufen wir Service und Updates.",
+      "notes": ["Einmal kaufen statt ewig Miete zahlen"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Die Crowd liebt uns",
+      "items": [
+        { "date": "2012", "text": "Start" },
+        { "date": "Nov 2012", "text": "€200.000 in 48 Minuten von 216 Anlegern" },
+        { "date": "Als Nächstes", "text": "Neue Runde: Vertrieb ausbauen, kleineres Gerät" }
+      ],
+      "notes": ["48 Minuten! Das laut sagen", "Wer zu spät kam, darf heute"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz",
+      "bars": [
+        { "label": "100 Geräte", "value": 339900, "text": "€0,3 Mio." },
+        { "label": "1.000 Geräte", "value": 3399000, "text": "€3,4 Mio." },
+        { "label": "10.000 Geräte", "value": 33990000, "text": "€34 Mio." }
+      ],
+      "footnote": "Annahme: nur das kleinste Modell. Rechenbeispiel, keine Prognose.",
+      "notes": ["Es gibt Millionen kleiner Firmen"]
+    }
+  ],
+  "reveal": {
+    "basis": "Protonet (Deutschland)",
+    "headline": "Die Crowd gab Millionen – nach drei Jahren war Schluss.",
+    "timeline": [
+      { "date": "2014", "text": "Rund 1.800 Anleger geben etwa €3 Mio." },
+      { "date": "2016", "text": "Ein US-Gründerprogramm steigt mit $120.000 für 7 % ein." },
+      { "date": "Feb 2017", "text": "Die Firma meldet Insolvenz an." },
+      {
+        "date": "Jul 2017",
+        "text": "Für bestehende Kunden laufen Server und Updates vorerst weiter."
+      }
+    ],
+    "summary": "Ein deutscher Crowd-Rekord von 2014 endete Anfang 2017 in der Insolvenz.",
+    "art": "off"
+  }
+}

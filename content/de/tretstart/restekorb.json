@@ -1,0 +1,181 @@
+{
+  "name": "Restekorb",
+  "tagline": "Zu gut für die Tonne. Gerade gut genug für dich.",
+  "pitchDate": "2019-09",
+  "origin": "tv",
+  "tier": { "multiplier": 0, "label": "Pleite" },
+  "sources": {
+    "dhdl": {
+      "title": "Wikipedia (de): Gründershow, Staffel 6 (Version vom 27. September 2025)",
+      "url": "https://de.wikipedia.org/w/index.php?title=Die_H%C3%B6hle_der_L%C3%B6wen%2FStaffel_6&oldid=260088354"
+    },
+    "lz": {
+      "title": "Lebensmittel Zeitung, 11.01.2024",
+      "url": "https://www.lebensmittelzeitung.net/handel/nachrichten/startup-foodretter-sirplus-stellt-insolvenzantrag-175470"
+    },
+    "lp": {
+      "title": "Lebensmittel Praxis, 13.05.2024",
+      "url": "https://lebensmittelpraxis.de/handel-aktuell/40155-zweite-chance-fuer-sirplus-comeback-des-lebensmittelretters.html"
+    }
+  },
+  "facts": [
+    { "value": "2017", "claim": "Gründung", "source": "lp", "via": "Artikeltext" },
+    {
+      "value": "Lebensmittelrettung",
+      "claim": "Geschäftsidee beim Auftritt: Lebensmittel verkaufen, die sonst entsorgt würden",
+      "source": "dhdl",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "€700.000 für 6 %",
+      "claim": "Angebot der Gründer in einer Gründershow",
+      "source": "dhdl",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "24.09.2019",
+      "claim": "Ausstrahlung des Auftritts",
+      "source": "dhdl",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "€360",
+      "claim": "Umsatz pro Kunde und Jahr bei 1 Box im Monat",
+      "source": "calc",
+      "via": "12 × €30 (Annahme)"
+    },
+    {
+      "value": "kein Deal",
+      "claim": "Ergebnis in der Sendung",
+      "source": "dhdl",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Jan 2024",
+      "claim": "Insolvenzantrag beim Amtsgericht Charlottenburg",
+      "source": "lz",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Mai 2024",
+      "claim": "Ein Mitgründer und vier Investoren kaufen Marke, Domain und Social-Media-Konten aus der Insolvenzmasse",
+      "source": "lp",
+      "via": "Artikeltext"
+    },
+    { "value": "100.000", "claim": "Kunden insgesamt", "source": "lp", "via": "Artikeltext" },
+    {
+      "value": "über 4 Mio. kg",
+      "claim": "gerettete Lebensmittel insgesamt",
+      "source": "lp",
+      "via": "Artikeltext"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Restekorb",
+      "text": "Zu gut für die Tonne. Gerade gut genug für dich.",
+      "kicker": "Wir suchen Investoren, die mit uns Essen retten.",
+      "art": ["crate"],
+      "notes": ["Begrüßen, Namen sagen", "Frage: Wer hat diese Woche Essen weggeworfen?"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Gutes Essen landet im Müll",
+      "bullets": [
+        "Krummes Gemüse will kein Supermarkt",
+        "Zu viel produziert, falsch etikettiert",
+        "Das Mindesthaltbarkeitsdatum ist kein Verfallsdatum"
+      ],
+      "art": ["dumpster"],
+      "notes": ["Das ärgert jeden", "Mindestens haltbar heißt nicht: danach schlecht"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Wir kaufen Herstellern und Händlern ab, was sonst entsorgt würde – und verkaufen es günstig weiter.",
+      "bullets": [
+        "Geprüfte Ware",
+        "Deutlich günstiger als im Supermarkt",
+        "Im eigenen Laden und online"
+      ],
+      "art": ["crate"],
+      "notes": [
+        "Alle gewinnen: Hersteller, Kunden, Umwelt",
+        "Wir sind der Supermarkt für Gerettetes"
+      ]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        { "art": "stamp", "text": "Hersteller melden Ware, die übrig ist" },
+        { "art": "crate", "text": "Wir prüfen und packen" },
+        { "art": "common/truck", "text": "Kunden bekommen ihre Box" }
+      ],
+      "notes": ["Drei Schritte, langsam erklären", "Die Box ist jedes Mal eine Überraschung"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Unser Vorsprung",
+      "bullets": [
+        "Gegründet 2017 – wir kennen die Branche",
+        "Ware gibt es mehr als genug",
+        "Kunden kaufen mit gutem Gewissen",
+        "Viel Aufmerksamkeit ohne teure Werbung"
+      ],
+      "notes": ["Eine Bewegung, nicht nur ein Laden", "Die Presse liebt das Thema"]
+    },
+    {
+      "layout": "model",
+      "title": "Unser Angebot",
+      "cards": [
+        { "value": "€700.000", "label": "suchen wir" },
+        { "value": "6 %", "label": "der Firma bekommt ihr dafür" }
+      ],
+      "text": "Eine Box im Monat: im Rechenbeispiel €360 Umsatz pro Kunde und Jahr.",
+      "notes": [
+        "Ja, die Bewertung ist hoch – erklären, warum",
+        "Wir wollen Essenretten zum Normalfall machen"
+      ]
+    },
+    {
+      "layout": "timeline",
+      "title": "Team & nächste Schritte",
+      "items": [
+        { "date": "2017", "text": "Gründung" },
+        { "date": "Heute", "text": "Verkauf im Laden und online" },
+        { "date": "Als Nächstes", "text": "Mehr Läden, mehr Städte, Boxen im Abo" }
+      ],
+      "notes": ["Wofür ist das Geld?", "Jede Stadt braucht so einen Laden"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz pro Jahr",
+      "bars": [
+        { "label": "10.000 Kunden", "value": 3600000, "text": "€3,6 Mio." },
+        { "label": "50.000 Kunden", "value": 18000000, "text": "€18 Mio." },
+        { "label": "100.000 Kunden", "value": 36000000, "text": "€36 Mio." }
+      ],
+      "footnote": "Annahme: 1 Box (€30) pro Monat. Rechenbeispiel, keine Prognose.",
+      "notes": ["Essen braucht jeder", "Groß denken!"]
+    }
+  ],
+  "reveal": {
+    "basis": "Sirplus (Deutschland)",
+    "headline": "Viele Kunden, viel gerettetes Essen – und trotzdem die Insolvenz.",
+    "timeline": [
+      {
+        "date": "Sep 2019",
+        "text": "Auftritt in einer Gründershow: €700.000 für 6 % gefordert, kein Deal."
+      },
+      { "date": "Jan 2024", "text": "Insolvenzantrag beim Amtsgericht Charlottenburg." },
+      {
+        "date": "Mai 2024",
+        "text": "Ein Mitgründer und vier Investoren kaufen Marke, Domain und Social-Media-Konten aus der Insolvenzmasse und starten neu."
+      }
+    ],
+    "summary": "Bis dahin: 100.000 Kunden und über 4 Mio. kg gerettete Lebensmittel – die alte Firma ging trotzdem in die Insolvenz.",
+    "art": "dumpster"
+  }
+}

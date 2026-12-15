@@ -1,0 +1,194 @@
+{
+  "name": "Nachtlocke",
+  "tagline": "Locken im Schlaf. Ohne Föhn.",
+  "pitchDate": "2017-03",
+  "origin": "tv",
+  "tier": { "multiplier": 8, "label": "Riesenerfolg" },
+  "sources": {
+    "show": {
+      "title": "Wikipedia: Gründershow, Staffel 8 (Version vom 17. Mai 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Shark_Tank_season_8&oldid=1354672683"
+    },
+    "cnbc": {
+      "title": "CNBC (Taylor Locke): Die zehn meistverkauften Produkte einer Gründershow, 14. Oktober 2019",
+      "url": "https://www.cnbc.com/2019/10/14/best-selling-shark-tank-products.html"
+    },
+    "kgtv": {
+      "title": "KGTV 10News San Diego (Anne State), ohne Datum",
+      "url": "https://www.10news.com/lifestyle/san-diego-woman-scores-with-shark-tank-invention"
+    }
+  },
+  "facts": [
+    {
+      "value": "über Nacht",
+      "claim": "Lockenwickler, die das Haar über Nacht trocknen und stylen",
+      "source": "show",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "nasses Haar",
+      "claim": "Abends nasses Haar eindrehen, morgens mit Locken aufwachen",
+      "source": "kgtv",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Augenärztin",
+      "claim": "Die Erfinderin arbeitet (auch nach dem Erfolg, in Teilzeit) als Augenärztin",
+      "source": "kgtv",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "03.03.2017",
+      "claim": "Ausstrahlung des Pitches in einer Gründershow, Deal",
+      "source": "show",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$75.000 für 25 %",
+      "claim": "Deal mit einer Investorin der Show",
+      "source": "cnbc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Tagesgeschäft",
+      "claim": "Die Investorin übernimmt das Tagesgeschäft",
+      "source": "kgtv",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$100 Mio.",
+      "claim": "Gesamtumsatz, Stand 10.09.2019",
+      "source": "cnbc",
+      "via": "USA Today"
+    },
+    {
+      "value": "Platz 8",
+      "claim": "Rang unter den meistverkauften Produkten der Show (Stand 2019)",
+      "source": "cnbc",
+      "via": "USA Today"
+    },
+    {
+      "value": "$30",
+      "claim": "Angenommener Preis pro Set (Rechenbeispiel)",
+      "source": "calc",
+      "via": "Annahme, keine Quelle"
+    },
+    {
+      "value": "$300.000",
+      "claim": "Umsatz bei 10.000 verkauften Stück",
+      "source": "calc",
+      "via": "10.000 × $30"
+    },
+    {
+      "value": "$3 Mio.",
+      "claim": "Umsatz bei 100.000 verkauften Stück",
+      "source": "calc",
+      "via": "100.000 × $30"
+    },
+    {
+      "value": "$30 Mio.",
+      "claim": "Umsatz bei 1.000.000 verkauften Stück",
+      "source": "calc",
+      "via": "1.000.000 × $30"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Nachtlocke",
+      "text": "Locken im Schlaf. Ohne Föhn.",
+      "kicker": "Eine Erfindung aus dem eigenen Badezimmer sucht Investoren.",
+      "art": ["roller"],
+      "notes": [
+        "Begrüßen, einen Wickler zeigen",
+        "Ein Satz: Frisur machen, während man schläft",
+        "Frage: Wer föhnt morgens länger als fünf Minuten?"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Jeden Morgen dasselbe",
+      "bullets": [
+        "Waschen, föhnen, Lockenstab: eine halbe Stunde weg",
+        "Hitze schadet dem Haar",
+        "Wer abends wäscht, wacht zerzaust auf"
+      ],
+      "art": ["dryer"],
+      "notes": ["Das Problem kennt jede Person mit langen Haaren", "Zeit am Morgen ist kostbar"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Weiche Wickler, die das Haar über Nacht trocknen und formen. Abends ins nasse Haar drehen, schlafen, morgens mit Locken aufwachen.",
+      "bullets": [
+        "Ganz ohne Hitze",
+        "So weich, dass man darauf schlafen kann",
+        "Trocknet und formt in einem"
+      ],
+      "art": ["sleeper"],
+      "notes": ["Zwei Dinge auf einmal: trocknen und stylen", "Betonen: weich wie ein Kissen"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        { "art": "roller", "text": "Nasses Haar eindrehen" },
+        { "art": "sleeper", "text": "Schlafen" },
+        { "art": "common/heart", "text": "Aufwachen, auswickeln, fertig" }
+      ],
+      "notes": ["Drei Schritte, der mittlere ist der schönste", "Kein Strom, kein Gerät"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Warum wir?",
+      "bullets": [
+        "Erfunden von einer Augenärztin mit widerspenstigen Haaren",
+        "Ein Produkt, das man in einer Minute vorführen kann",
+        "Vorher-nachher-Bilder verkaufen sich von selbst",
+        "Passt in jede Reisetasche"
+      ],
+      "notes": [
+        "Die Erfinderin ist ihre eigene beste Kundin",
+        "Vorher-nachher ist das stärkste Argument"
+      ]
+    },
+    {
+      "layout": "bullets",
+      "title": "Wofür wir Geld brauchen",
+      "bullets": [
+        "Große Stückzahlen produzieren",
+        "Verkauf über Fernsehen und Onlinehandel",
+        "Weitere Größen für kurzes und langes Haar"
+      ],
+      "notes": ["Noch sind wir klein", "Mit einer Partnerin aus dem Handel geht es schneller"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz mit Wickler-Sets",
+      "bars": [
+        { "label": "10.000 Sets", "value": 300000, "text": "$300.000" },
+        { "label": "100.000 Sets", "value": 3000000, "text": "$3 Mio." },
+        { "label": "1.000.000 Sets", "value": 30000000, "text": "$30 Mio." }
+      ],
+      "footnote": "Annahme: $30 pro Set. Rechenbeispiel, keine Prognose.",
+      "notes": ["Ein Set pro Kundin – und Freundinnen wollen es auch", "Zahl groß aussprechen"]
+    }
+  ],
+  "reveal": {
+    "basis": "The Sleep Styler (USA)",
+    "headline": "Für $75.000 gab es ein Viertel der Firma – zweieinhalb Jahre später stand der Umsatz bei $100 Mio.",
+    "timeline": [
+      { "date": "März 2017", "text": "Deal in der Show: $75.000 für 25 % der Firma." },
+      {
+        "date": "Danach",
+        "text": "Die Investorin übernimmt das Tagesgeschäft. Die Erfinderin arbeitet in Teilzeit weiter als Augenärztin."
+      },
+      {
+        "date": "Sep 2019",
+        "text": "Gesamtumsatz: $100 Mio. Platz 8 unter den meistverkauften Produkten der Show."
+      }
+    ],
+    "summary": "Bis September 2019 wurden Wickler für insgesamt $100 Mio. verkauft.",
+    "art": "sleeper"
+  }
+}

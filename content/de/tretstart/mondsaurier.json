@@ -1,0 +1,208 @@
+{
+  "name": "Mondsaurier",
+  "tagline": "Die Weltraum-Komödie mit Dinosauriern – bezahlt von den Fans.",
+  "pitchDate": "2014-11",
+  "origin": "crowd",
+  "tier": { "multiplier": 0, "label": "Pleite" },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „Iron Sky: The Coming Race“ (Version vom 11. Dezember 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Iron_Sky%3A_The_Coming_Race&oldid=1390995667"
+    }
+  },
+  "facts": [
+    {
+      "value": "2012",
+      "claim": "Der erste Film der Reihe erscheint",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Februar 2014",
+      "claim": "Zwei Filmförderungen (Finnland, Berlin-Brandenburg) sind an Bord",
+      "source": "wiki",
+      "via": "Variety, 05.02.2014"
+    },
+    {
+      "value": "$13 Mio.",
+      "claim": "Geplantes Budget",
+      "source": "wiki",
+      "via": "Variety, 05.02.2014"
+    },
+    {
+      "value": "$500.000",
+      "claim": "Ziel der Kampagne, Start am 5. November 2014",
+      "source": "wiki",
+      "via": "The Hollywood Reporter, 06.11.2014"
+    },
+    { "value": "2015", "claim": "Geplanter Drehbeginn", "source": "wiki", "via": "Kampagnenseite" },
+    {
+      "value": "$10 Mio. / $20 Mio. / $40 Mio.",
+      "claim": "Rechenbeispiel: Kinoeinnahmen bei 1 / 2 / 4 Mio. Besuchern",
+      "source": "calc",
+      "via": "Besucher × $10 (angenommener Ticketpreis)"
+    },
+    {
+      "value": "$560.949",
+      "claim": "Ergebnis der Kampagne am 5. Januar 2015",
+      "source": "wiki",
+      "via": "Kampagnenseite"
+    },
+    {
+      "value": "€17 Mio.",
+      "claim": "Tatsächliches Budget – der teuerste finnische Realfilm",
+      "source": "wiki",
+      "via": "Mitteilung der Produktion"
+    },
+    {
+      "value": "$2,5 Mio.",
+      "claim": "Loch im Budget nach neuer Berechnung der Trickkosten im Frühjahr 2017; ein großer Geldgeber steigt aus",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "16.01.2019",
+      "claim": "Kinostart in Finnland",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "knapp 32.000",
+      "claim": "Kinobesucher in Finnland, weniger als ein Fünftel des ersten Films",
+      "source": "wiki",
+      "via": "Finnish Film Foundation"
+    },
+    {
+      "value": "unter $400.000",
+      "claim": "Einnahmen in Deutschland, Polen und der Türkei bis Juli 2019",
+      "source": "wiki",
+      "via": "The Numbers"
+    },
+    {
+      "value": "September 2019",
+      "claim": "Die Haupt-Produktionsfirma ist insolvent",
+      "source": "wiki",
+      "via": "elokuvauutiset.fi, 30.12.2019"
+    },
+    {
+      "value": "Oktober 2020",
+      "claim": "Auch für die zweite Firma hinter der Filmreihe wird Insolvenz beantragt",
+      "source": "wiki",
+      "via": "Yle, 13.10.2020"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Mondsaurier",
+      "text": "Die Weltraum-Komödie mit Dinosauriern – bezahlt von den Fans.",
+      "kicker": "Teil 2 des Kult-Films. Größer. Lauter. Mehr Zähne.",
+      "art": ["saurier"],
+      "notes": [
+        "Begrüßen, Namen sagen",
+        "Ein Satz: eine verrückte Weltraum-Komödie mit Dinosauriern",
+        "Mit Begeisterung! Das ist Kino"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Im Kino läuft immer dasselbe",
+      "bullets": [
+        "Große Studios setzen auf sichere Nummern",
+        "Verrückte Ideen bekommen kein Geld",
+        "Fans warten seit Jahren auf etwas Neues"
+      ],
+      "art": ["common/tv"],
+      "notes": [
+        "Wer hat zuletzt im Kino wirklich gestaunt?",
+        "Wir machen, was sich die Studios nicht trauen"
+      ]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Ein Film, den die Fans mitfinanzieren – und den sie wirklich sehen wollen.",
+      "bullets": [
+        "Mondstation, hohle Erde, Dinosaurier",
+        "Satire auf Verschwörungstheorien",
+        "Regisseur und Team von Teil 1"
+      ],
+      "art": ["rakete", "saurier"],
+      "notes": ["Die Geschichte ist absichtlich völlig verrückt", "Teil 1 hat schon ein Publikum"]
+    },
+    {
+      "layout": "steps",
+      "title": "So entsteht der Film",
+      "steps": [
+        { "art": "common/crowd", "text": "Fans geben Geld" },
+        { "art": "rakete", "text": "Dreh und Trickeffekte" },
+        { "art": "saurier", "text": "Premiere im Kino" }
+      ],
+      "notes": ["Drei Schritte", "Fans werden Teil des Films"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Warum wir?",
+      "bullets": [
+        "Teil 1 kam 2012 ins Kino",
+        "Eine treue Fangemeinde",
+        "Filmförderung aus zwei Ländern",
+        "Große Effekte für wenig Geld"
+      ],
+      "notes": ["Wir haben das schon einmal geschafft", "Die Förderer prüfen streng"]
+    },
+    {
+      "layout": "model",
+      "title": "Finanzierung",
+      "cards": [
+        { "value": "$13 Mio.", "label": "geplantes Budget" },
+        { "value": "$500.000", "label": "Ziel der Kampagne" }
+      ],
+      "text": "Die Fans geben den Anschub, der Rest kommt von Förderern und Filmfirmen.",
+      "notes": [
+        "Die Kampagne zeigt: Das Publikum ist da",
+        "Das stärkt uns bei den großen Geldgebern"
+      ]
+    },
+    {
+      "layout": "timeline",
+      "title": "Fahrplan",
+      "items": [
+        { "date": "2012", "text": "Teil 1 kommt ins Kino" },
+        { "date": "November 2014", "text": "Start der Kampagne" },
+        { "date": "2015", "text": "Geplanter Drehbeginn" }
+      ],
+      "notes": ["Wofür ist das Geld? Vorbereitung und Effekte", "Drehbuch ist in Arbeit"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Kinoeinnahmen",
+      "bars": [
+        { "label": "1 Mio. Besucher", "value": 10000000, "text": "$10 Mio." },
+        { "label": "2 Mio. Besucher", "value": 20000000, "text": "$20 Mio." },
+        { "label": "4 Mio. Besucher", "value": 40000000, "text": "$40 Mio." }
+      ],
+      "footnote": "Annahme: $10 pro Ticket, vor Anteil der Kinos. Rechenbeispiel, keine Prognose.",
+      "notes": ["Dazu kommen später DVD und Streaming", "Ein weltweites Publikum"]
+    }
+  ],
+  "reveal": {
+    "basis": "Iron Sky: The Coming Race (Finnland)",
+    "headline": "Der teuerste finnische Film – und kaum jemand ging hin.",
+    "timeline": [
+      { "date": "Jan 2015", "text": "Die Kampagne endet mit $560.949." },
+      {
+        "date": "2017",
+        "text": "Im Budget fehlen $2,5 Mio. Ein großer Geldgeber steigt aus, die Produktion steht still."
+      },
+      { "date": "Jan 2019", "text": "Kinostart. In Finnland kommen knapp 32.000 Besucher." },
+      { "date": "Sep 2019", "text": "Die Haupt-Produktionsfirma ist insolvent." },
+      {
+        "date": "Okt 2020",
+        "text": "Auch für die zweite Firma hinter der Reihe wird Insolvenz beantragt."
+      }
+    ],
+    "summary": "€17 Mio. Budget, schwache Kinokassen – am Ende standen zwei Insolvenzen.",
+    "art": "saurier"
+  }
+}

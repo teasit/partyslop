@@ -1,0 +1,194 @@
+{
+  "name": "Tauschteddy",
+  "tagline": "Spielzeug leihen statt kaufen.",
+  "pitchDate": "2011-03",
+  "origin": "tv",
+  "tier": { "multiplier": 0, "label": "Pleite" },
+  "sources": {
+    "tc": {
+      "title": "TechCrunch: „Mark Cuban And Kevin O’Leary Invest In Online Toy Rental Service Toygaroo“ (29. März 2011)",
+      "url": "https://techcrunch.com/?p=288872"
+    },
+    "ent": {
+      "title": "Entrepreneur, 30. November 2012 (Jennifer Wang)",
+      "url": "https://www.entrepreneur.com/starting-a-business/a-look-at-shark-tanks-most-memorable-deals/225045"
+    }
+  },
+  "facts": [
+    {
+      "value": "Wunschliste",
+      "claim": "Eltern melden sich online an und stellen eine Wunschliste mit Spielzeug zusammen",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "per Paket",
+      "claim": "Das Spielzeug kommt nach Hause und geht später in einem Karton per Kurier zurück",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "gereinigt und desinfiziert",
+      "claim": "Jedes Spielzeug wird vor dem Versand gereinigt",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "6 Pakete, $24,99–52,99 pro Monat",
+      "claim": "Abo-Tarife",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "alle zwei Monate",
+      "claim": "Familien bekommen eine feste Zahl Spielzeuge im Zwei-Monats-Takt; gegen Aufpreis monatlich",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "25.03.2011",
+      "claim": "Ausstrahlung des Auftritts in der Gründershow",
+      "source": "ent",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$200.000 für 35 %",
+      "claim": "Deal mit zwei Investoren der Show, beide mit Sitz im Aufsichtsgremium",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "ca. $571.000",
+      "claim": "Firmenbewertung, die sich aus dem Deal ergibt",
+      "source": "calc",
+      "via": "$200.000 ÷ 0,35"
+    },
+    {
+      "value": "April 2012",
+      "claim": "Insolvenzantrag zur Abwicklung (Chapter 7)",
+      "source": "ent",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "ca. $300.000 / $3 Mio. / $30 Mio.",
+      "claim": "Rechenbeispiel: Jahresumsatz bei 1.000 / 10.000 / 100.000 Familien im kleinsten Tarif",
+      "source": "calc",
+      "via": "Familien × $24,99 × 12"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Tauschteddy",
+      "text": "Spielzeug leihen statt kaufen.",
+      "kicker": "Wir suchen Investoren für mehr Spielzeug und mehr Familien.",
+      "art": ["teddy"],
+      "notes": [
+        "Begrüßen, Namen sagen",
+        "Ein Satz: eine Leihbücherei für Spielzeug, per Post",
+        "Frage: Wie viel Spielzeug liegt bei euch ungenutzt herum?"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Das Kinderzimmer quillt über",
+      "bullets": [
+        "Neues Spielzeug ist nach zwei Wochen langweilig",
+        "Teuer gekauft, kaum bespielt",
+        "Wohin mit dem ganzen Zeug?"
+      ],
+      "art": ["berg"],
+      "notes": ["Alle Eltern nicken hier", "Kinder wollen Abwechslung, nicht Besitz"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Ein Abo, das Kindern immer wieder neues Spielzeug bringt.",
+      "bullets": [
+        "Wunschliste online anlegen",
+        "Spielzeug kommt per Paket",
+        "Zurückschicken, Neues bekommen"
+      ],
+      "art": ["kiste", "teddy"],
+      "notes": [
+        "Wie eine Videothek per Post – nur für Spielzeug",
+        "Alles wird gereinigt und desinfiziert"
+      ]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert’s",
+      "steps": [
+        { "art": "teddy", "text": "Spielzeug aussuchen" },
+        { "art": "kiste", "text": "Paket kommt, Kinder spielen" },
+        { "art": "common/truck", "text": "Zurück per Kurier – Nachschub kommt" }
+      ],
+      "notes": ["Drei Schritte", "Zurück geht es im Karton per Kurier"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Was Eltern wissen wollen",
+      "bullets": [
+        "Jedes Spielzeug wird vor dem Versand gereinigt und desinfiziert",
+        "Sechs Pakete – je nach Zahl der Spielzeuge",
+        "Lieferung alle zwei Monate, gegen Aufpreis monatlich",
+        "Kein Krempel mehr im Kinderzimmer"
+      ],
+      "notes": ["Hygiene ist die erste Frage – also zuerst beantworten", "Die Pakete erklären"]
+    },
+    {
+      "layout": "model",
+      "title": "Geschäftsmodell",
+      "cards": [
+        { "value": "$24,99", "label": "kleinstes Paket, pro Monat" },
+        { "value": "$52,99", "label": "größtes Paket, pro Monat" }
+      ],
+      "text": "Ein Spielzeug wird viele Male verliehen – wir kaufen einmal und verdienen immer wieder.",
+      "notes": ["Das Abo ist der Kern", "Ein gutes Spielzeug hält viele Runden"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Nächste Schritte",
+      "items": [
+        { "date": "Heute", "text": "Der Dienst läuft, Familien bestellen" },
+        { "date": "Jetzt", "text": "Mehr Spielzeug einkaufen" },
+        { "date": "Dann", "text": "Im ganzen Land bekannt werden" }
+      ],
+      "notes": ["Wofür ist das Geld? Lager und Werbung", "Mehr Familien erreichen"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Abo-Umsatz pro Jahr",
+      "bars": [
+        { "label": "1.000 Familien", "value": 299880, "text": "$0,3 Mio." },
+        { "label": "10.000 Familien", "value": 2998800, "text": "$3 Mio." },
+        { "label": "100.000 Familien", "value": 29988000, "text": "$30 Mio." }
+      ],
+      "footnote": "Annahme: kleinster Tarif zu $24,99 pro Monat. Rechenbeispiel, keine Prognose.",
+      "notes": [
+        "Millionen Familien mit kleinen Kindern",
+        "Nicht eingerechnet: Einkauf, Versand und Reinigung"
+      ]
+    }
+  ],
+  "reveal": {
+    "basis": "Toygaroo (USA)",
+    "headline": "Zwei Investoren stiegen ein – ein Jahr später war die Firma insolvent.",
+    "timeline": [
+      {
+        "date": "25. März 2011",
+        "text": "Auftritt in einer Gründershow. Zwei Investoren zahlen zusammen $200.000 für 35 % und ziehen ins Aufsichtsgremium ein."
+      },
+      {
+        "date": "2011",
+        "text": "Der Dienst bietet Spielzeug-Pakete im Abo an für $24,99 bis $52,99 im Monat."
+      },
+      {
+        "date": "April 2012",
+        "text": "Die Firma stellt einen Insolvenzantrag zur Abwicklung (Chapter 7)."
+      }
+    ],
+    "summary": "Gut ein Jahr nach der Sendung: Insolvenzantrag im April 2012.",
+    "art": "berg"
+  }
+}

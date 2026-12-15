@@ -1,0 +1,153 @@
+{
+  "name": "Knautschbett",
+  "tagline": "Tagsüber Sitzsack, nachts Gästebett.",
+  "pitchDate": "2013-03",
+  "origin": "tv",
+  "tier": { "multiplier": 5, "label": "Starker Erfolg" },
+  "sources": {
+    "usat": {
+      "title": "USA Today, übernommen von Yahoo News: Liste der meistverkauften Produkte aus der Gründershow (30. Oktober 2023)",
+      "url": "https://malaysia.news.yahoo.com/list-best-selling-shark-tank-134835564.html"
+    },
+    "alli": {
+      "title": "The Independent Florida Alligator: „Gainesville businessman chomps at chance to appear on … show“ (28. Februar 2013)",
+      "url": "https://www.alligator.org/r/7a2368b5c4"
+    }
+  },
+  "facts": [
+    {
+      "value": "Patent",
+      "claim": "Der Sitzsack zum Umwandeln in ein Bett ist patentiert",
+      "source": "alli",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "1960er",
+      "claim": "Der Sitzsack gilt als Möbel-Ikone dieser Zeit",
+      "source": "alli",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Platzmangel",
+      "claim": "Zielgruppe: Menschen in kleinen Wohnungen",
+      "source": "alli",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "1 Laden",
+      "claim": "Verkauf im eigenen Geschäft in Florida",
+      "source": "alli",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Oktober 2012",
+      "claim": "Offenes Vorsprechen für die Gründershow in Orlando",
+      "source": "alli",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$195 Mio.",
+      "claim": "gesamte Verkäufe seit dem Start, Stand Mai 2023",
+      "source": "usat",
+      "via": "Sony Pictures Television, Mai 2023"
+    },
+    {
+      "value": "Top 15",
+      "claim": "Platz auf der Liste der meistverkauften Produkte der Sendung",
+      "source": "usat",
+      "via": "Artikeltext"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Knautschbett",
+      "text": "Tagsüber Sitzsack, nachts Gästebett.",
+      "kicker": "Wir suchen Investoren zum Reinplumpsen.",
+      "art": ["bag"],
+      "notes": [
+        "Sich in einen unsichtbaren Sitzsack fallen lassen",
+        "Ein Satz: ein Sitzsack mit eingebautem Bett"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Besuch bleibt über Nacht",
+      "bullets": [
+        "Kleine Wohnung, kein Gästezimmer",
+        "Luftmatratze: pumpen, pumpen, platt",
+        "Schlafsofa: teuer und schwer"
+      ],
+      "art": ["airbed"],
+      "notes": ["Pumpgeräusche machen"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Hülle auf, Bett raus: Der Sitzsack wird zur Matratze.",
+      "bullets": [
+        "Weicher Sitz am Tag",
+        "Echte Liegefläche in der Nacht",
+        "Immer zur Hand, nie im Weg"
+      ],
+      "art": ["bag", "bed"],
+      "notes": ["Die Verwandlung ist der große Moment"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        { "art": "bag", "text": "Hülle öffnen" },
+        { "art": "bed", "text": "Füllung ausbreiten" },
+        { "art": "common/heart", "text": "Schlafen wie auf Wolken" }
+      ],
+      "notes": ["Drei Handgriffe, fertig"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Warum wir?",
+      "bullets": [
+        "Die Verwandlung ist patentiert",
+        "Der Sitzsack ist seit den 1960ern Kult",
+        "Zwei Möbel zum Preis von einem Platz",
+        "Vorführen überzeugt sofort"
+      ],
+      "notes": ["Beim Vorsprechen hat genau diese Vorführung die Tür geöffnet"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Wo wir stehen",
+      "items": [
+        { "date": "Heute", "text": "Eigenes Geschäft in Florida" },
+        { "date": "Als Nächstes", "text": "Online und im Fernsehen verkaufen" },
+        { "date": "Danach", "text": "In die großen Möbelhäuser" }
+      ],
+      "notes": ["Wofür ist das Geld? Für Ware und Werbung"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Für wen?",
+      "bullets": [
+        "Studierende im kleinen Zimmer",
+        "Familien mit Übernachtungsgästen",
+        "Alle mit wenig Platz"
+      ],
+      "art": ["common/crowd"],
+      "notes": ["Ins Publikum zeigen: für euch!"]
+    }
+  ],
+  "reveal": {
+    "basis": "CordaRoy’s (USA)",
+    "headline": "Vom Sitzsackladen zum Dauerbrenner.",
+    "timeline": [
+      {
+        "date": "Okt 2012",
+        "text": "Vorsprechen in einer langen Schlange. Ein Mitarbeiter entdeckt die Vorführung und holt ihn nach vorn."
+      },
+      { "date": "März 2013", "text": "Auftritt in einer Gründershow." },
+      { "date": "Mai 2023", "text": "Zehn Jahre später: insgesamt $195 Mio. Verkäufe." }
+    ],
+    "summary": "$195 Mio. Gesamtverkäufe bis Mai 2023 und ein Platz unter den 15 meistverkauften Produkten der Sendung.",
+    "art": "bed"
+  }
+}

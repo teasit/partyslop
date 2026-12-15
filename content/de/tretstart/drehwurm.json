@@ -1,0 +1,227 @@
+{
+  "name": "Drehwurm",
+  "tagline": "Die App, bei der dein Handy sich selbst im Kreis dreht.",
+  "pitchDate": "2014-01",
+  "origin": "tv",
+  "tier": { "multiplier": 5, "label": "Starker Erfolg" },
+  "sources": {
+    "cnbc": {
+      "title": "CNBC, 8. Januar 2019 (Tom Huddleston Jr.)",
+      "url": "https://www.cnbc.com/2018/11/01/car360-founder-went-from-shark-tank-to-a-22-million-sale-to-carvana.html"
+    },
+    "wiki": {
+      "title": "Wikipedia: „Cycloramic“ (Version vom 28. November 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Cycloramic&oldid=1388572548"
+    }
+  },
+  "facts": [
+    { "value": "Dezember 2012", "claim": "Start der App", "source": "wiki", "via": "Artikeltext" },
+    {
+      "value": "360°",
+      "claim": "Der Vibrationsmotor lässt das stehende Handy um die eigene Achse drehen, während es ein Panorama aufnimmt",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "nur bestimmte Modelle",
+      "claim": "Das freihändige Drehen klappt nur bei zwei Modellen, die auf der flachen Kante stehen; andere nehmen geführt auf",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "100.000 in 7 Tagen",
+      "claim": "Downloads nach dem Start im Dezember 2012",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    { "value": "99 Cent", "claim": "Preis pro Download", "source": "cnbc", "via": "Artikeltext" },
+    {
+      "value": "600.000",
+      "claim": "Downloads bis zum Auftritt in der Gründershow",
+      "source": "cnbc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "ca. $150.000",
+      "claim": "Ersparnisse und Altersvorsorge, die der Gründer eingesetzt hat",
+      "source": "cnbc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "31.01.2014",
+      "claim": "Ausstrahlung des Auftritts in der Gründershow",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$500.000 für 15 %",
+      "claim": "Deal mit zwei Investoren der Show",
+      "source": "wiki",
+      "via": "MSN, 21.05.2018"
+    },
+    {
+      "value": "$3,3 Mio.",
+      "claim": "Firmenbewertung, die sich aus dem Deal ergibt",
+      "source": "calc",
+      "via": "$500.000 ÷ 0,15"
+    },
+    {
+      "value": "über 100.000",
+      "claim": "Downloads in der ersten Stunde nach der Sendung; später insgesamt über 20 Mio.",
+      "source": "cnbc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "2015",
+      "claim": "Neuausrichtung: 360-Grad-Bilder für Online-Autohändler",
+      "source": "cnbc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$3,5 Mio.",
+      "claim": "Finanzierungsrunde für das neue Geschäft",
+      "source": "cnbc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$22 Mio.",
+      "claim": "Verkauf an einen Online-Gebrauchtwagenhändler im April 2018",
+      "source": "cnbc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "6,6-fach",
+      "claim": "Kaufpreis im Verhältnis zur Bewertung aus der Show",
+      "source": "calc",
+      "via": "$22 Mio. ÷ $3,33 Mio."
+    },
+    {
+      "value": "$99.000 / $0,99 Mio. / $9,9 Mio.",
+      "claim": "Rechenbeispiel: Einnahmen bei 100.000 / 1 Mio. / 10 Mio. Downloads",
+      "source": "calc",
+      "via": "Downloads × $0,99, ohne Abzug der Store-Gebühr"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Drehwurm",
+      "text": "Die App, bei der dein Handy sich selbst im Kreis dreht.",
+      "kicker": "Wir suchen Investoren für die nächste Runde.",
+      "art": ["kreisel"],
+      "notes": [
+        "Begrüßen, Namen sagen",
+        "Ein Satz: Handy hinstellen, loslassen, Panorama fertig",
+        "Dabei einmal selbst im Kreis drehen"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Panoramafotos wackeln",
+      "bullets": [
+        "Langsam drehen, nicht wackeln, Linie halten",
+        "Das Bild hat am Ende einen Knick",
+        "Und wer fotografiert, fehlt auf dem Foto"
+      ],
+      "art": ["knick"],
+      "notes": [
+        "Wer hat schon mal ein Panorama verwackelt?",
+        "Am Ende fehlt immer einer: der Fotograf"
+      ]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Unsere App nutzt den Vibrationsmotor, damit das Handy sich selbst dreht.",
+      "bullets": [
+        "Handy auf den Tisch stellen",
+        "Es dreht sich von allein um 360 Grad",
+        "Alle sind mit drauf"
+      ],
+      "art": ["kreisel", "panorama"],
+      "notes": ["Das ist der Wow-Moment – Pause machen", "Kein Zubehör, kein Motor: nur die App"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert’s",
+      "steps": [
+        { "art": "kreisel", "text": "Hinstellen und starten" },
+        { "art": "common/team", "text": "Alle stellen sich auf" },
+        { "art": "panorama", "text": "Rundum-Bild ist fertig" }
+      ],
+      "notes": ["Drei Schritte, keine Hände", "Glatter Tisch genügt"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Wie geht das?",
+      "bullets": [
+        "Der Vibrationsmotor brummt in einer bestimmten Frequenz",
+        "Dadurch dreht sich das Handy um die eigene Achse",
+        "Die Sensoren messen den Winkel",
+        "Die Frequenz ist unser Geheimnis"
+      ],
+      "notes": [
+        "Nicht zu technisch werden",
+        "Ehrlich sein: Es klappt nur mit Handys, die auf der Kante stehen"
+      ]
+    },
+    {
+      "layout": "model",
+      "title": "Wo wir stehen",
+      "cards": [
+        { "value": "600.000", "label": "Downloads bisher" },
+        { "value": "99 Cent", "label": "pro Download" }
+      ],
+      "text": "Allein in den ersten sieben Tagen waren es 100.000.",
+      "notes": [
+        "Echte Zahlen, wenig Werbung",
+        "Der Gründer hat rund $150.000 eigenes Geld eingesetzt"
+      ]
+    },
+    {
+      "layout": "timeline",
+      "title": "Nächste Schritte",
+      "items": [
+        { "date": "Dez 2012", "text": "Start der App" },
+        { "date": "Heute", "text": "600.000 Downloads" },
+        { "date": "Als Nächstes", "text": "Mehr Geräte, neue Anwendungen für Rundum-Bilder" }
+      ],
+      "notes": ["Die Technik kann mehr als Partyfotos", "Wo braucht man Rundum-Bilder noch?"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Einnahmen mit Downloads",
+      "bars": [
+        { "label": "100.000", "value": 99000, "text": "$99.000" },
+        { "label": "1 Mio.", "value": 990000, "text": "$0,99 Mio." },
+        { "label": "10 Mio.", "value": 9900000, "text": "$9,9 Mio." }
+      ],
+      "footnote": "Annahme: 99 Cent pro Download, vor Store-Gebühr. Rechenbeispiel, keine Prognose.",
+      "notes": ["Kleine Beträge, große Menge", "Eine App hat keine Lagerkosten"]
+    }
+  ],
+  "reveal": {
+    "basis": "Cycloramic / Car360 (USA)",
+    "headline": "Aus der Spaß-App wurde Technik für Autohändler – verkauft für $22 Mio.",
+    "timeline": [
+      {
+        "date": "31. Jan 2014",
+        "text": "Auftritt in einer Gründershow: $500.000 für 15 %. In der ersten Stunde danach laden über 100.000 Menschen die App."
+      },
+      {
+        "date": "2015",
+        "text": "Der Gründer richtet die Firma neu aus: Rundum-Bilder für den Online-Autohandel."
+      },
+      {
+        "date": "Danach",
+        "text": "$3,5 Mio. frisches Kapital und mehrjährige Verträge mit Auto-Plattformen."
+      },
+      {
+        "date": "April 2018",
+        "text": "Ein Online-Gebrauchtwagenhändler kauft die Firma für $22 Mio."
+      }
+    ],
+    "summary": "Bewertung in der Show: rund $3,3 Mio. Verkauf gut vier Jahre später: $22 Mio.",
+    "art": "panorama"
+  }
+}

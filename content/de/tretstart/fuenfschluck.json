@@ -1,0 +1,188 @@
+{
+  "name": "Fünfschluck",
+  "tagline": "Erst probieren. Dann die ganze Flasche.",
+  "pitchDate": "2017-11",
+  "origin": "tv",
+  "tier": { "multiplier": 0, "label": "Pleite" },
+  "sources": {
+    "dhdl": {
+      "title": "Wikipedia (de): Gründershow, Episodenliste (Version vom 10. Dezember 2026)",
+      "url": "https://de.wikipedia.org/w/index.php?title=Die_H%C3%B6hle_der_L%C3%B6wen&oldid=272944802"
+    },
+    "t3n": {
+      "title": "t3n, 21.11.2017",
+      "url": "https://t3n.de/news/tastillery-hoehle-der-loewen-879137/"
+    },
+    "drinks": {
+      "title": "about-drinks, 05.06.2023",
+      "url": "https://www.about-drinks.com/online-spirituosenhaendler-tastillery-ist-insolvent/"
+    },
+    "neu": {
+      "title": "about-drinks, 23.11.2023",
+      "url": "https://www.about-drinks.com/tastillery-der-neue-inhaber-christian-braun-ueber-die-uebernahme-die-produkte-und-seine-vision/"
+    }
+  },
+  "facts": [
+    {
+      "value": "5 × 50 ml",
+      "claim": "Inhalt einer Probierbox, dazu Magazin und Anleitung",
+      "source": "t3n",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "ca. 700",
+      "claim": "Bestellungen pro Monat",
+      "source": "t3n",
+      "via": "Angabe der Firma"
+    },
+    {
+      "value": "5.000",
+      "claim": "verkaufte Probiersets seit der Gründung",
+      "source": "t3n",
+      "via": "Angabe der Firma"
+    },
+    {
+      "value": "€400.000",
+      "claim": "geplanter Umsatz 2017",
+      "source": "t3n",
+      "via": "Angabe der Gründer"
+    },
+    {
+      "value": "€1 Mio.",
+      "claim": "Umsatzziel für 2018",
+      "source": "t3n",
+      "via": "Angabe der Gründer"
+    },
+    {
+      "value": "ca. 8.400",
+      "claim": "Bestellungen pro Jahr beim heutigen Tempo",
+      "source": "calc",
+      "via": "12 × 700"
+    },
+    {
+      "value": "21.11.2017",
+      "claim": "Ausstrahlung des Auftritts in einer Gründershow",
+      "source": "dhdl",
+      "via": "Episodenliste"
+    },
+    {
+      "value": "ca. €7 Mio.",
+      "claim": "Jahresumsatz vor der Insolvenz, rund 100.000 Bestellungen im Jahr",
+      "source": "drinks",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Juni 2023",
+      "claim": "Bericht über den Insolvenzantrag beim Amtsgericht Hamburg; 22 Beschäftigte",
+      "source": "drinks",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Markenrechte und Teile des Sortiments",
+      "claim": "übernimmt 2023 ein neuer Inhaber mit einer neuen Firma",
+      "source": "neu",
+      "via": "Artikeltext"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Fünfschluck",
+      "text": "Fünf kleine Flaschen, ein Abend voller Entdeckungen.",
+      "kicker": "Wir suchen Kapital für mehr eigene Produkte.",
+      "art": ["box"],
+      "notes": [
+        "Begrüßen, Namen sagen",
+        "Frage: Wer hat eine teure Flasche im Schrank, die niemand trinkt?"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Die falsche Flasche",
+      "bullets": [
+        "Das Regal ist riesig",
+        "Eine gute Flasche ist teuer",
+        "Schmeckt sie nicht, verstaubt sie"
+      ],
+      "art": ["shelf"],
+      "notes": ["Das Problem kennt jeder", "Kurz: Man kauft blind"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Eine Box mit fünf Proben aus ausgewählten Brennereien.",
+      "bullets": ["5 × 50 ml", "Magazin und Anleitung dabei", "Kein Abo"],
+      "art": ["box"],
+      "notes": ["Betonen: kein Abo", "Auch ein gutes Geschenk"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        { "art": "box", "text": "Box bestellen" },
+        { "art": "glass", "text": "Zu Hause probieren" },
+        { "art": "bottle", "text": "Liebling als große Flasche nachkaufen" }
+      ],
+      "notes": ["Drei Schritte, langsam", "Schritt drei ist das zweite Geschäft"]
+    },
+    {
+      "layout": "model",
+      "title": "Es läuft schon",
+      "cards": [
+        { "value": "ca. 700", "label": "Bestellungen im Monat" },
+        { "value": "5.000", "label": "Probiersets seit der Gründung" }
+      ],
+      "text": "Für 2017 planen wir €400.000 Umsatz.",
+      "notes": ["Die Zahlen laut sagen", "Wir haben schon echte Kunden"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Unser Vorsprung",
+      "bullets": [
+        "Wir wählen aus, der Kunde vertraut",
+        "Probe und Flasche aus einem Shop",
+        "Verkauf auch über andere Onlineshops"
+      ],
+      "notes": ["Warum nicht der Supermarkt?", "Dort darf man nicht probieren"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Nächste Schritte",
+      "items": [
+        { "date": "2017", "text": "€400.000 Umsatz geplant" },
+        { "date": "2018", "text": "Ziel: €1 Mio. Umsatz" },
+        { "date": "Danach", "text": "Mehr eigene Produkte" }
+      ],
+      "notes": ["Wofür ist das Geld?", "Ehrlich sagen: Gewinn machen wir noch nicht"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Bestellungen pro Jahr",
+      "bars": [
+        { "label": "Heute", "value": 8400, "text": "8.400" },
+        { "label": "× 3", "value": 25200, "text": "25.200" },
+        { "label": "× 10", "value": 84000, "text": "84.000" }
+      ],
+      "footnote": "Annahme: 700 Bestellungen pro Monat als Basis. Rechenbeispiel, keine Prognose.",
+      "notes": ["Groß denken", "Jede Box kann eine Flasche nach sich ziehen"]
+    }
+  ],
+  "reveal": {
+    "basis": "Tastillery (Deutschland)",
+    "headline": "Auf sieben Millionen Umsatz folgte der Insolvenzantrag.",
+    "timeline": [
+      { "date": "Nov 2017", "text": "Auftritt in einer Gründershow." },
+      {
+        "date": "Bis 2023",
+        "text": "Der Umsatz wächst auf rund €7 Mio. im Jahr, mit rund 100.000 Bestellungen."
+      },
+      {
+        "date": "Juni 2023",
+        "text": "Insolvenzantrag in Hamburg. Als Grund nennt die Firma die schwierige Lage im Onlinehandel."
+      },
+      { "date": "2023", "text": "Ein neuer Inhaber kauft Markenrechte und Teile des Sortiments." }
+    ],
+    "summary": "Die Marke lebt in einer neuen Firma weiter, die alte Firma ging in die Insolvenz.",
+    "art": "bottle"
+  }
+}

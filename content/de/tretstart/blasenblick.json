@@ -1,0 +1,174 @@
+{
+  "name": "Blasenblick",
+  "tagline": "Das Objektiv, das Seifenblasen zaubert.",
+  "pitchDate": "2015-06",
+  "origin": "crowd",
+  "tier": { "multiplier": 0, "label": "Pleite" },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „Meyer Optik Görlitz“ (Version vom 11. Dezember 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Meyer_Optik_G%C3%B6rlitz&oldid=1390946587"
+    },
+    "dcw": {
+      "title": "Digital Camera World: „Iconic lens company Meyer Optik Görlitz returns (for real this time)“ (06.08.2021)",
+      "url": "https://www.digitalcameraworld.com/news/iconic-lens-company-meyer-optik-gorlitz-returns-for-real-this-time"
+    },
+    "vm": {
+      "title": "Videomaker: „Meyer Optik Görlitz disappears from Kickstarter along with backers’ contributions“ (2018)",
+      "url": "https://www.videomaker.com/meyer-optik-gorlitz-disappears-from-kickstarter-along-with-backers-contributions/"
+    }
+  },
+  "facts": [
+    {
+      "value": "1896",
+      "claim": "Gründung der alten Marke",
+      "source": "dcw",
+      "via": "Digital Camera World, 06.08.2021"
+    },
+    {
+      "value": "100.000",
+      "claim": "Objektive pro Jahr um 1936",
+      "source": "dcw",
+      "via": "Digital Camera World, 06.08.2021"
+    },
+    {
+      "value": "2014",
+      "claim": "die Marke wird wiederbelebt, erste neue Objektive im Dezember",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Seifenblasen",
+      "claim": "Lichtpunkte im Hintergrund sehen aus wie Seifenblasen",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$100.000 / $500.000 / $1.000.000",
+      "claim": "Umsatz bei 100 / 500 / 1.000 Objektiven",
+      "source": "calc",
+      "via": "100 / 500 / 1.000 × $1.000 (angenommener Preis)"
+    },
+    {
+      "value": "$683.801",
+      "claim": "Ergebnis der ersten Kampagne 2015",
+      "source": "dcw",
+      "via": "Digital Camera World, 06.08.2021"
+    },
+    {
+      "value": "ca. $2,5 Mio.",
+      "claim": "alle Kampagnen zusammen",
+      "source": "wiki",
+      "via": "PetaPixel, 10.08.2018"
+    },
+    {
+      "value": "2018",
+      "claim": "Insolvenz der Firma",
+      "source": "dcw",
+      "via": "Digital Camera World, 06.08.2021"
+    },
+    {
+      "value": "Oktober 2018",
+      "claim": "Insolvenzverfahren eröffnet; Unterstützer bekommen wohl nichts",
+      "source": "vm",
+      "via": "Photoscala, 15.10.2018, zitiert von Videomaker"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Blasenblick",
+      "text": "Das Objektiv, das Seifenblasen zaubert.",
+      "kicker": "Eine Legende kommt zurück.",
+      "art": ["lens"],
+      "notes": [
+        "Begrüßen und Namen sagen",
+        "Geheimnisvoll anfangen: Dieses Glas hat eine Geschichte"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Alle Fotos sehen gleich aus",
+      "bullets": [
+        "Jedes Handy macht scharfe Bilder",
+        "Perfekt ist langweilig",
+        "Filter sind nur ein Trick",
+        "Fotografen suchen etwas Eigenes"
+      ],
+      "art": ["dull"],
+      "notes": ["Auf die Handys im Raum zeigen"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Ein Objektiv nach altem Vorbild. Lichter im Hintergrund werden zu Seifenblasen.",
+      "bullets": ["Echtes Glas, kein Filter", "Sofort erkennbarer Look", "Für moderne Kameras"],
+      "art": ["lens", "bubbles"],
+      "notes": ["Der Look ist das Produkt"]
+    },
+    {
+      "layout": "steps",
+      "title": "So entsteht der Zauber",
+      "steps": [
+        { "art": "lens", "text": "Aufschrauben" },
+        { "art": "bubbles", "text": "Lichter suchen" },
+        { "art": "common/heart", "text": "Alle wollen wissen, wie" }
+      ],
+      "notes": ["Kurz und verträumt erzählen"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Wer kauft das?",
+      "bullets": [
+        "Hochzeitsfotografen",
+        "Porträt-Fans",
+        "Sammler alter Technik",
+        "Alle, die „echt“ lieber mögen als „perfekt“"
+      ],
+      "notes": ["Sammler zahlen gern mehr"]
+    },
+    {
+      "layout": "model",
+      "title": "Eine Marke mit Geschichte",
+      "cards": [
+        { "value": "1896", "label": "Gründung der Marke" },
+        { "value": "100.000", "label": "Objektive im Jahr um 1936" }
+      ],
+      "text": "Den Namen kennen Fotografen auf der ganzen Welt. Wir erwecken ihn neu.",
+      "notes": ["Tradition verkauft", "Zahlen sacken lassen"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Fahrplan",
+      "items": [
+        { "date": "2014", "text": "Die Marke ist zurück, erste Objektive" },
+        { "date": "2015", "text": "Kampagne für das Seifenblasen-Objektiv" },
+        { "date": "Als Nächstes", "text": "Weitere Klassiker neu bauen" }
+      ],
+      "notes": ["Ein Klassiker nach dem anderen"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz",
+      "bars": [
+        { "label": "100 Stück", "value": 100000, "text": "$0,1 Mio." },
+        { "label": "500 Stück", "value": 500000, "text": "$0,5 Mio." },
+        { "label": "1.000 Stück", "value": 1000000, "text": "$1 Mio." }
+      ],
+      "footnote": "Annahme: $1.000 pro Objektiv. Rechenbeispiel, keine Prognose.",
+      "notes": ["Klein, fein, teuer"]
+    }
+  ],
+  "reveal": {
+    "basis": "Meyer Optik Görlitz / net SE (Deutschland)",
+    "headline": "Am Ende platzte die Blase.",
+    "timeline": [
+      { "date": "2015", "text": "Die erste Kampagne bringt $683.801." },
+      { "date": "Bis 2018", "text": "Weitere Kampagnen folgen, zusammen rund $2,5 Mio." },
+      { "date": "2018", "text": "Die Firma ist insolvent." },
+      { "date": "Okt 2018", "text": "Wer noch wartet, bekommt wohl weder Objektiv noch Geld." }
+    ],
+    "summary": "Die Firma war 2018 insolvent; der Markenname lebt bei neuen Besitzern weiter.",
+    "art": "burst"
+  }
+}

@@ -1,0 +1,219 @@
+{
+  "name": "Kursrad",
+  "tagline": "Der Spinning-Kurs kommt zu dir nach Hause.",
+  "pitchDate": "2013",
+  "origin": "crowd",
+  "tier": { "multiplier": 10, "label": "Jackpot" },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „Peloton Interactive“ (Version vom 11. Dezember 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Peloton_Interactive&oldid=1390964180"
+    }
+  },
+  "facts": [
+    {
+      "value": "2011",
+      "claim": "Idee: Menschen mit wenig Zeit sollen das Erlebnis eines hochwertigen Studio-Radkurses zu Hause bekommen",
+      "source": "wiki",
+      "via": "CNBC, 12.02.2019"
+    },
+    {
+      "value": "Januar 2012",
+      "claim": "Gründung in New York",
+      "source": "wiki",
+      "via": "Masters of Scale, 25.08.2020"
+    },
+    {
+      "value": "$400.000",
+      "claim": "Startkapital im Februar 2012",
+      "source": "wiki",
+      "via": "AngelList"
+    },
+    {
+      "value": "$3,5 Mio.",
+      "claim": "weitere Finanzierung im Dezember 2012",
+      "source": "wiki",
+      "via": "AngelList"
+    },
+    {
+      "value": "$3,9 Mio.",
+      "claim": "Kapital von Investoren bis Ende 2012",
+      "source": "calc",
+      "via": "$400.000 + $3,5 Mio."
+    },
+    {
+      "value": "$1.500",
+      "claim": "Frühbucherpreis des ersten Rads in der Crowdfunding-Kampagne 2013",
+      "source": "wiki",
+      "via": "The Detroit News"
+    },
+    {
+      "value": "Bildschirm + Sensoren",
+      "claim": "Rad mit Internet-Bildschirm für Live- und Abruf-Kurse; Sensoren messen die Leistung, Rangliste mit anderen Fahrern",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$1,5 / 15 / 150 Mio.",
+      "claim": "Geräteumsatz bei 1.000 / 10.000 / 100.000 Rädern",
+      "source": "calc",
+      "via": "Stückzahl × $1.500"
+    },
+    {
+      "value": "2014",
+      "claim": "erstes vernetztes Rad mit Tablet kommt auf den Markt; danach Vorführläden in Einkaufszentren",
+      "source": "wiki",
+      "via": "Vox, 14.11.2018"
+    },
+    {
+      "value": "$8,1 Mrd.",
+      "claim": "Bewertung beim Börsengang am 26.09.2019, Erlös $1,16 Mrd.",
+      "source": "wiki",
+      "via": "Financial Times, 26.09.2019; CNBC, 25.09.2019"
+    },
+    {
+      "value": "$50 Mrd.",
+      "claim": "Börsenwert im Januar 2021",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "ca. $8 Mrd.",
+      "claim": "Börsenwert im April 2022",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "ca. $1,3 Mrd.",
+      "claim": "Börsenwert am 21.06.2024",
+      "source": "wiki",
+      "via": "Nasdaq, 21.06.2024"
+    },
+    {
+      "value": "ca. $2,5 Mrd.",
+      "claim": "Börsenwert im März 2025",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$2,491 Mrd.",
+      "claim": "Umsatz im Geschäftsjahr 2025",
+      "source": "wiki",
+      "via": "Infobox"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Kursrad",
+      "text": "Der Spinning-Kurs kommt zu dir nach Hause.",
+      "kicker": "Ein Rad, ein Bildschirm, ein Trainer – live.",
+      "art": ["bike"],
+      "notes": [
+        "Begrüßen, Namen sagen",
+        "Ein Satz: Heimtrainer mit Bildschirm und Live-Kursen",
+        "Frage: Wer hat einen Heimtrainer, der nur Wäsche trägt?"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Keine Zeit fürs Studio",
+      "bullets": [
+        "Gute Radkurse sind teuer und ausgebucht",
+        "Hinfahren, umziehen, zurückfahren",
+        "Der Heimtrainer zu Hause ist langweilig"
+      ],
+      "art": ["clock"],
+      "notes": [
+        "Problem: Wer arbeitet und Kinder hat, schafft es nicht ins Studio",
+        "Allein strampeln macht keinen Spaß"
+      ]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Ein hochwertiges Rad mit großem Bildschirm. Darauf laufen Kurse mit echten Trainern – live oder auf Abruf.",
+      "bullets": [
+        "Studio-Gefühl im Wohnzimmer",
+        "Sensoren messen deine Leistung",
+        "Rangliste: Fahr gegen die anderen"
+      ],
+      "art": ["bike", "screen"],
+      "notes": ["Hardware + Inhalte + Gemeinschaft", "Die Rangliste sorgt für Ehrgeiz"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        { "art": "bike", "text": "Aufsteigen" },
+        { "art": "screen", "text": "Kurs wählen – live oder später" },
+        { "art": "common/crowd", "text": "Mit allen anderen mitfahren" }
+      ],
+      "notes": ["Drei Schritte", "Der Trainer feuert an, als wäre man im Studio"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Warum das funktioniert",
+      "bullets": [
+        "Kurse rund um die Uhr",
+        "Ein Trainer erreicht tausende Wohnzimmer",
+        "Kunden bleiben wegen der Gemeinschaft",
+        "Technik und Inhalte aus einer Hand"
+      ],
+      "notes": ["Ein Studio hat begrenzte Plätze – wir nicht", "Wer mitfährt, bleibt dabei"]
+    },
+    {
+      "layout": "model",
+      "title": "Wo wir stehen",
+      "cards": [
+        { "value": "$1.500", "label": "Frühbucherpreis des Rads" },
+        { "value": "$3,9 Mio.", "label": "bisher von Investoren" }
+      ],
+      "text": "$400.000 Startkapital im Februar 2012, weitere $3,5 Mio. im Dezember 2012.",
+      "notes": [
+        "Das Rad ist kein Schnäppchen – es ersetzt die Studio-Mitgliedschaft",
+        "Investoren glauben schon daran"
+      ]
+    },
+    {
+      "layout": "timeline",
+      "title": "Team & Fahrplan",
+      "items": [
+        { "date": "2011", "text": "Die Idee entsteht" },
+        { "date": "Jan 2012", "text": "Gründung in New York" },
+        { "date": "2013", "text": "Crowdfunding: die ersten Räder ab $1.500" }
+      ],
+      "notes": [
+        "Der Gründer kommt aus dem Management eines großen Buchhändlers",
+        "Wofür ist das Geld? Die erste Serie Räder"
+      ]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Geräteumsatz",
+      "bars": [
+        { "label": "1.000 Räder", "value": 1500000, "text": "$1,5 Mio." },
+        { "label": "10.000 Räder", "value": 15000000, "text": "$15 Mio." },
+        { "label": "100.000 Räder", "value": 150000000, "text": "$150 Mio." }
+      ],
+      "footnote": "Annahme: Verkauf zum Frühbucherpreis von $1.500, ohne Kurs-Abo. Rechenbeispiel, keine Prognose.",
+      "notes": ["Das Kurs-Abo käme noch dazu", "Groß denken: Jedes Wohnzimmer ist ein Studio"]
+    }
+  ],
+  "reveal": {
+    "basis": "Peloton (USA)",
+    "headline": "Aus dem Crowdfunding-Rad wurde ein Börsenkonzern – mit wilder Achterbahnfahrt.",
+    "timeline": [
+      {
+        "date": "2014",
+        "text": "Das erste vernetzte Rad kommt auf den Markt. Vorführläden in Einkaufszentren lassen die Verkäufe steigen."
+      },
+      { "date": "26. Sep 2019", "text": "Börsengang: $1,16 Mrd. Erlös, Bewertung $8,1 Mrd." },
+      { "date": "Jan 2021", "text": "Im Pandemie-Boom ist die Firma $50 Mrd. wert." },
+      { "date": "Juni 2024", "text": "Nach dem Boom fällt der Börsenwert auf etwa $1,3 Mrd." },
+      { "date": "2025", "text": "Börsenwert im März rund $2,5 Mrd., Jahresumsatz $2,491 Mrd." }
+    ],
+    "summary": "Von $3,9 Mio. Startkapital zu $2,491 Mrd. Umsatz. Auch nach dem Kurssturz war die Firma im März 2025 rund $2,5 Mrd. wert.",
+    "art": "common/chart"
+  }
+}

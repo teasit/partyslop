@@ -1,0 +1,177 @@
+{
+  "name": "Walzenross",
+  "tagline": "Das E-Bike mit den dicken Reifen.",
+  "pitchDate": "2015-04",
+  "origin": "crowd",
+  "tier": { "multiplier": 0, "label": "Pleite" },
+  "sources": {
+    "electrek": {
+      "title": "Electrek: „Afraid of Indiegogo? These famous electric bike companies all got started crowdfunding“ (31.05.2022)",
+      "url": "https://electrek.co/2022/05/31/afraid-of-indiegogo-these-famous-electric-bike-companies-all-got-started-crowdfunding/"
+    },
+    "tc21": {
+      "title": "TechCrunch: „Rad Power Bikes raises $150 million as electric bike sales boom“ (04.02.2021)",
+      "url": "https://techcrunch.com/2021/02/04/rad-power-bikes-raises-150-million-as-electric-bike-sales-boom/"
+    },
+    "tc26": {
+      "title": "TechCrunch: „Rad Power Bikes reaches deal to sell itself for $13.2 million“ (26.01.2026)",
+      "url": "https://techcrunch.com/2026/01/26/rad-power-bikes-reaches-deal-to-sell-itself-for-13-2-million"
+    },
+    "wiki": {
+      "title": "Wikipedia: „Rad Life Mobility“ (Version vom 11. Dezember 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Rad_Life_Mobility&oldid=1390980449"
+    }
+  },
+  "facts": [
+    { "value": "2007", "claim": "Gründungsjahr", "source": "wiki", "via": "Artikeltext" },
+    {
+      "value": "$999",
+      "claim": "Vorverkaufspreis des E-Bikes mit dicken Reifen in der Crowdfunding-Kampagne 2015",
+      "source": "electrek",
+      "via": "Electrek, 31.05.2022"
+    },
+    {
+      "value": "Direktverkauf",
+      "claim": "Geschäftsmodell: Verkauf direkt an die Kundschaft",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$499.500 / $4.995.000 / $19.980.000",
+      "claim": "Umsatz bei 500 / 5.000 / 20.000 verkauften Rädern",
+      "source": "calc",
+      "via": "500 / 5.000 / 20.000 × $999"
+    },
+    {
+      "value": "$100 Mio.",
+      "claim": "Umsatz 2019",
+      "source": "tc21",
+      "via": "TechCrunch, 04.02.2021"
+    },
+    {
+      "value": "$1,65 Mrd.",
+      "claim": "höchste Bewertung, Oktober 2021",
+      "source": "tc26",
+      "via": "PitchBook, zitiert von TechCrunch, 26.01.2026"
+    },
+    {
+      "value": "$329,2 Mio.",
+      "claim": "insgesamt eingesammeltes Kapital",
+      "source": "tc26",
+      "via": "PitchBook, zitiert von TechCrunch, 26.01.2026"
+    },
+    {
+      "value": "15.12.2025",
+      "claim": "Insolvenzantrag (Chapter 11)",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$32 Mio. / $72 Mio.",
+      "claim": "Vermögen und Schulden laut Insolvenzantrag",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$13,2 Mio.",
+      "claim": "Verkaufspreis in der Versteigerung vom 22.01.2026",
+      "source": "tc26",
+      "via": "TechCrunch, 26.01.2026"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Walzenross",
+      "text": "Das E-Bike mit den dicken Reifen.",
+      "kicker": "Wir suchen Geld für die erste große Serie.",
+      "art": ["bike"],
+      "notes": ["Begrüßen und Namen sagen", "Frage ans Publikum: Wer fährt im Winter Rad?"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Normale Räder haben Angst",
+      "bullets": [
+        "Im Sand bleiben sie stecken",
+        "Auf Schnee rutschen sie weg",
+        "Am Berg gehen die Beine aus",
+        "Gute E-Bikes sind vielen zu teuer"
+      ],
+      "art": ["stuck"],
+      "notes": ["Das kennt jeder vom Strandurlaub", "Preis als Problem betonen"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Ein E-Bike mit extra breiten Reifen: für Straße, Strand und Schnee.",
+      "bullets": ["Motor schiebt mit", "Breite Reifen geben Halt", "Ein Modell statt hundert"],
+      "art": ["bike"],
+      "notes": ["Breit = bequem und sicher", "Ein einziges Modell hält die Kosten klein"]
+    },
+    {
+      "layout": "steps",
+      "title": "So kommt es zu dir",
+      "steps": [
+        { "art": "phone", "text": "Online bestellen" },
+        { "art": "common/truck", "text": "Karton kommt nach Hause" },
+        { "art": "bike", "text": "Aufbauen, losrollen" }
+      ],
+      "notes": ["Kein Laden, kein Zwischenhändler", "Drei Schritte, kurz halten"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Wer kauft das?",
+      "bullets": [
+        "Pendler, die nicht schwitzen wollen",
+        "Camper und Jäger abseits der Straße",
+        "Leute, die lange kein Rad mehr hatten",
+        "Alle, die fürs Auto keinen Parkplatz finden"
+      ],
+      "notes": ["Vier Zielgruppen, eine davon passt auf jeden im Raum"]
+    },
+    {
+      "layout": "model",
+      "title": "Geschäftsmodell",
+      "cards": [
+        { "value": "$999", "label": "pro Rad im Vorverkauf" },
+        { "value": "100 %", "label": "direkt an Kunden" }
+      ],
+      "text": "Ohne Händler bleibt der Preis unten – und die Marge bei uns.",
+      "notes": ["Preis laut sagen", "Direktverkauf ist der Trick"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Wo wir stehen",
+      "items": [
+        { "date": "2007", "text": "Gründung" },
+        { "date": "April 2015", "text": "Vorverkauf des neuen Modells" },
+        { "date": "Als Nächstes", "text": "Serie bauen, weitere Modelle: Lastenrad, Stadtrad" }
+      ],
+      "notes": ["Wir sind keine Anfänger", "Geld geht in die Produktion"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz",
+      "bars": [
+        { "label": "500 Räder", "value": 499500, "text": "$0,5 Mio." },
+        { "label": "5.000 Räder", "value": 4995000, "text": "$5 Mio." },
+        { "label": "20.000 Räder", "value": 19980000, "text": "$20 Mio." }
+      ],
+      "footnote": "Annahme: alle Räder zu $999. Rechenbeispiel, keine Prognose.",
+      "notes": ["Groß denken!", "Jedes Rad ist auch Werbung auf der Straße"]
+    }
+  ],
+  "reveal": {
+    "basis": "Rad Power Bikes (USA)",
+    "headline": "Erst Milliardenbewertung, dann Versteigerung.",
+    "timeline": [
+      { "date": "2015", "text": "Der Vorverkauf zu $999 pro Rad startet die große Serie." },
+      { "date": "2019", "text": "Rund $100 Mio. Umsatz." },
+      { "date": "Okt 2021", "text": "Im E-Bike-Boom ist die Firma $1,65 Mrd. wert." },
+      { "date": "15. Dez 2025", "text": "Insolvenzantrag: $72 Mio. Schulden, $32 Mio. Vermögen." },
+      { "date": "22. Jan 2026", "text": "Die Firma wird für $13,2 Mio. versteigert." }
+    ],
+    "summary": "Von $329 Mio. Kapital blieb eine Versteigerung für $13,2 Mio. – weniger als die Schulden.",
+    "art": "auction"
+  }
+}
