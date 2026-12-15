@@ -78,7 +78,7 @@ export function rosterKey(players: SnapPlayer[]): string {
 }
 
 export function joinLink(snap: LobbySnapshot): string {
-  return `${snap.joinBase}/join/${snap.code}`;
+  return `${snap.joinBase}/${snap.code}`;
 }
 
 /** The read-only TV view (/tv/<CODE>): remote players watch the TV picture without a screen share. */

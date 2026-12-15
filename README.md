@@ -110,7 +110,7 @@ docker run -d --name partyslop \
 
 Once you have a VIP-profile head to `http://<server>:8080` on the TV/laptop,
 choose **HOST**, tap your VIP profile and enter the PIN. The TV shows the new
-lobby at `/host/<lobby-code>`. The rest should be self-explanatory.
+lobby at `/tv/<lobby-code>`; everybody plays at `/<lobby-code>`. The rest should be self-explanatory.
 More on hosting: [VIP hosting and Remote Control](docs/features.md#vips-hosting-and-remote-control)
 
 See [`docker-compose.yml`](docker-compose.yml) for a complete example. To run it without Docker,

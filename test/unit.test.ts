@@ -273,11 +273,11 @@ test('frame: one JSON per message, the server clock spliced in (as { ...obj, now
 });
 
 test('the QR scanner finds the lobby code in join links', () => {
-  // the TV's QR code: <joinUrl>/join/<code>, on whatever address the TV uses
+  // the TV's QR code: <joinUrl>/<code>, on whatever address the TV uses (older ones: …/join/<code>)
   assert.equal(lobbyCodeOf('http://192.168.1.20:8080/join/ABCDE'), 'ABCDE');
   assert.equal(lobbyCodeOf('https://party.example.com/join/xyzab/'), 'XYZAB');
   assert.equal(lobbyCodeOf('https://example.com/party/join/QWERT'), 'QWERT', 'behind a path');
-  assert.equal(lobbyCodeOf('https://party.example.com/QWERT'), 'QWERT', 'old address');
+  assert.equal(lobbyCodeOf('https://party.example.com/QWERT'), 'QWERT', 'the join link');
   assert.equal(lobbyCodeOf('https://party.example.com/?k=qwert'), 'QWERT');
   assert.equal(lobbyCodeOf('  qwert '), 'QWERT', 'the bare code');
   // not a lobby to join

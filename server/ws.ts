@@ -15,7 +15,7 @@ export function attachWs(server: Server, role: 'player' | 'host', deps: Deps): W
     const url = new URL(req.url ?? '/', 'http://localhost');
     // demo mode (player port only): no login, an isolated room with bots – see server/demo.ts
     const demo = url.pathname === '/ws/demo';
-    // the host screen of a lobby (/host/<CODE>) – needs a VIP host login, see Auth.hostSession
+    // the host screen of a lobby (/tv/<CODE> of its VIP) – needs a VIP host login, see Auth.hostSession
     const hosting = url.pathname === '/ws/host';
     // the read-only TV view (/tv/<CODE>): any device that entered the lobby code
     const viewing = url.pathname === '/ws/tv';
@@ -74,7 +74,7 @@ export function attachWs(server: Server, role: 'player' | 'host', deps: Deps): W
       if (hosting) {
         const session = auth.hostSession(req);
         if (!session) return ws.close(4401, 'host_login');
-        // the lobby in the URL (/host/ABCDE) – only its VIP may show it
+        // the lobby in the URL (/tv/ABCDE) – only its VIP may show it
         const room = rooms.forHost(url.searchParams.get('room'), session.rec.profileId);
         if (!room) return ws.close(4403, 'not_owner');
         session.rec.lastSeen = Date.now();
@@ -100,6 +100,7 @@ export function attachWs(server: Server, role: 'player' | 'host', deps: Deps): W
         if (dev.rec.room !== room.code) return ws.close(4002, 'unauthorized');
         ws.hostHeader = req.headers.host;
         ws.viewer = true;
+        ws.sessionPid = auth.hostSession(req)?.rec.profileId;
         room.addHost(ws);
         // read-only: only Kritzeln's canvas re-sync (needed to draw the picture so far) and the
         // clock sync get through

@@ -63,7 +63,7 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
         if (!room) return;
         audio.click();
         try {
-          await navigator.clipboard.writeText(`${room.joinUrl}/join/${room.code}`);
+          await navigator.clipboard.writeText(`${room.joinUrl}/${room.code}`);
           toast(t('lobby.copied'), { icon: emojiImg('📋', 20) });
         } catch {
           toast(t('lobby.copyFailed'));
@@ -669,8 +669,8 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
       if (r.joinUrl !== lastQrUrl) {
         lastQrUrl = `${r.joinUrl}`;
       }
-      // the QR code leads straight into this lobby: <joinUrl>/join/<code>
-      const joinWithCode = `${r.joinUrl}/join/${r.code}`;
+      // the QR code leads straight into this lobby: <joinUrl>/<code>
+      const joinWithCode = `${r.joinUrl}/${r.code}`;
       if (qrImg.dataset.url !== joinWithCode) {
         qrImg.dataset.url = joinWithCode;
         qrImg.src = `/api/host/qr.svg?url=${encodeURIComponent(joinWithCode)}`;

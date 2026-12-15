@@ -803,6 +803,7 @@ export class Room {
     return {
       t: 'room',
       code: this.code,
+      ...(ws.viewer && ws.sessionPid && ws.sessionPid === this.owner ? { hostable: true } : {}),
       joinUrl: this.joinUrl(ws),
       repoUrl: this.d.config?.reportUrl || '',
       phase: this.phase,
@@ -965,7 +966,7 @@ export class Room {
 
   /**
    * The lobby's VIP is gone (no host screen, no phone for HOST_TIMEOUT): a random VIP among the
-   * players still connected takes the lobby over – the remote, the host screen (/host/<CODE> with
+   * players still connected takes the lobby over – the remote, the host screen (/tv/<CODE> with
    * their login) and the per-VIP settings (rating limit, AI moderator, favorites) follow. Host
    * screens of the old VIP are closed. False: no VIP left, the lobby closes.
    */

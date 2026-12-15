@@ -204,6 +204,8 @@ export type Socket = WebSocket & {
   hostPid?: string;
   /** a read-only TV view (/tv/<CODE>): gets everything a host screen gets, may send nothing */
   viewer?: boolean;
+  /** read-only TV views: the VIP whose host login this device has (it may host once it owns the lobby) */
+  sessionPid?: string;
   /** player sockets: the profile */
   pid?: string;
   /** idle detection (see RoomManager.sweep): last heartbeat of a phone or host screen */

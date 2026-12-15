@@ -19,7 +19,7 @@ const SWEEP_MS = 2_000;
 
 /**
  * All lobbies of the server. A VIP opens a lobby from the start page (HOST); the lobby code is its
- * address (host screen: /host/<CODE>, phones: /join/<CODE>). Only the lobby's VIP (Room.owner) may
+ * address (/<CODE> to play, /tv/<CODE> for a shared screen). Only the lobby's VIP (Room.owner) may
  * show its host screen. Profiles are shared – but a profile can only be online in one lobby at a time.
  *
  * Idle detection (sweep): phones send heartbeats with their visibility. Outside of a running
@@ -61,7 +61,7 @@ export class RoomManager {
     return code;
   }
 
-  /** Opens a lobby for a VIP – with the given code when it is free (a TV reloading /host/<code> after a restart). */
+  /** Opens a lobby for a VIP – with the given code when it is free (a TV reloading /tv/<code> after a restart). */
   create(owner: string | null, code: string | null = null): Room {
     const c = code && CODE_RE.test(code) && !this.rooms.has(code) ? code : this.newCode();
     const room = new Room(this.deps, c, this);

@@ -38,7 +38,7 @@ Then:
    code uses the address the TV page was opened with, so open it via the LAN IP (not `localhost`)
    when real phones should join, or set `PUBLIC_URL`.
 3. Join with phones on the same Wi-Fi, or with simulated players:
-   `node scripts/bots.ts <CODE> 5` (code = the TV's address `/host/ABCDE`).
+   `node scripts/bots.ts <CODE> 5` (code = the TV's address `/tv/ABCDE`).
 
 For a production-like run without the watchers: `npm run build && npm start`.
 

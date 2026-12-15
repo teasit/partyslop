@@ -115,10 +115,10 @@ test('static files & i18n are served', async () => {
   const player = await req('GET', `${P}/`);
   assert.equal(player.status, 200);
   assert.match(player.text, /js\/player\/main\.js/);
-  // the admin port serves the admin page, the host screen lives on the player port (/host/<code>)
+  // the admin port serves the admin page, the host screen lives on the player port (/tv/<code>)
   const admin = await req('GET', `${H}/`);
   assert.match(admin.text, /js\/admin\/main\.js/);
-  assert.match((await req('GET', `${P}/host/ABCDE`)).text, /js\/host\/main\.js/);
+  assert.match((await req('GET', `${P}/tv/ABCDE`)).text, /js\/host\/main\.js/);
   assert.equal((await req('GET', `${P}/fonts/press-start-2p-latin-400-normal.woff2`)).status, 200);
   assert.equal((await req('GET', `${P}/admin.html`)).status, 404, 'admin page not on player port');
   assert.equal((await req('GET', `${P}/js/admin/main.js`)).status, 404);
