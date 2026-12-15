@@ -228,3 +228,14 @@
 .geo-pres .grow {
   flex: 1;
 }
+
+/* the PC layout: the map fills the stage */
+.geo-p.wf .geo-map-wrap {
+  min-height: 0;
+}
+.geo-p.wf .wf-mine {
+  align-items: stretch;
+}
+.geo-p.wf .geo-pphoto {
+  width: 100%;
+}
