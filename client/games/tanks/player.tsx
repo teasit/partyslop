@@ -557,6 +557,8 @@ function Play({ data: x, api }: Props<'play'>) {
         tk.y = ny;
         tk.rot = rot;
       });
+      // the battlefield drives them along (smoothly, as on the TV) – my barrel stays mine (overlay)
+      field.current?.aim(e.t);
       if (fuelLeft() <= 0 && a.driveDir) drive(0);
       redraw();
       return;
