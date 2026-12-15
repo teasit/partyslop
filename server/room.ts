@@ -75,7 +75,10 @@ type PlayerOut = Unstamped<ServerToPlayer>;
 
 const IN_DOCKER = fs.existsSync('/.dockerenv');
 
-/** Host commands a VIP may send from their phone. */
+/**
+ * Host commands the lobby's VIP may send from their phone (the remote). Only the VIP who opened the
+ * lobby (Room.owner) has a remote – other VIPs in the lobby play like everybody else.
+ */
 const VIP_COMMANDS = new Set<string>([
   'settings',
   'select',
@@ -96,9 +99,10 @@ const VIP_COMMANDS = new Set<string>([
   'newProfiles',
   'sfw',
   'rating',
+  // the AI moderator settings (stored on the owner's profile)
+  'moderator',
+  'moderatorTest',
 ]);
-/** Remote commands only the lobby owner's phone may send (the AI moderator settings are stored on its profile). */
-const OWNER_COMMANDS = new Set<string>(['moderator', 'moderatorTest']);
 /** Remote commands that only the TV can execute (sound toggles; musicVol is checked separately). */
 const REMOTE_ONLY = new Set<string>(['music', 'sfx']);
 
@@ -830,8 +834,8 @@ export class Room {
       teams,
       paused: this.pausedAt !== null,
     };
-    // the VIP remote control needs what the TV lobby shows
-    if (this.d.store.profile(pid)?.vip) {
+    // the VIP remote control needs what the TV lobby shows – only the lobby's own VIP has one
+    if (pid === this.owner && this.d.store.profile(pid)?.vip) {
       msg.vip = {
         code: this.code,
         games: this.gamesList(pid),
@@ -845,8 +849,8 @@ export class Room {
         rating: this.rating,
         ratingFloor: this.ratingFloor,
       };
-      // the lobby owner's phone can change the AI moderator (its own stored settings)
-      if (pid === this.owner) msg.vip.moderator = this.moderatorInfo();
+      // the AI moderator settings are stored on the owner's profile
+      msg.vip.moderator = this.moderatorInfo();
       if (this.music) msg.vip.music = this.music;
     }
     return msg;
@@ -1163,7 +1167,7 @@ export class Room {
       case 'time':
         if (Number.isFinite(msg.c)) this.send(ws, { t: 'time', c: msg.c });
         break;
-      // the TV's music changed: the VIP remotes show volume and track (VIP phones can't send it)
+      // the TV's music changed: the VIP remote shows volume and track (VIP phones can't send it)
       case 'audio': {
         const m = msg.music;
         const vol = Number(m?.vol);
@@ -1184,9 +1188,8 @@ export class Room {
         this.music = music;
         const players = this.playerList();
         const teams = this.teamsInfo();
-        for (const pid of this.socks.keys())
-          if (store.profile(pid)?.vip)
-            this.toPlayer(pid, this.roomMsgForPlayer(pid, players, teams));
+        if (this.owner && this.socks.has(this.owner))
+          this.toPlayer(this.owner, this.roomMsgForPlayer(this.owner, players, teams));
         break;
       }
       // a sound effect the TV played: for the phones with sound on (VIP phones can't send it)
@@ -1325,7 +1328,7 @@ export class Room {
         this.broadcastRoom();
         break;
       }
-      // the TV marks the lobby owner's favorites (a VIP phone its own, see onVipMessage)
+      // the TV and the VIP remote both mark the lobby owner's favorites
       case 'favorite':
         this.setFavorite(this.owner, msg.gameId, msg.on);
         break;
@@ -1356,10 +1359,11 @@ export class Room {
     }
   }
 
-  /** A VIP phone sends host commands; sound toggles are forwarded to the TV. */
+  /** The VIP remote (only the lobby owner's phone) sends host commands; sound toggles are forwarded to the TV. */
   async onVipMessage(ws: PlayerSocket, msg: Extract<PlayerToServer, { t: 'vip' }>) {
     const cmd = msg?.cmd;
-    if (!this.d.store.profile(ws.pid)?.vip || typeof cmd?.t !== 'string') return;
+    if (!this.owner || ws.pid !== this.owner || !this.d.store.profile(ws.pid)?.vip) return;
+    if (typeof cmd?.t !== 'string') return;
     if (REMOTE_ONLY.has(cmd.t)) {
       this.toHosts({ t: 'remote', cmd: cmd.t as 'music' | 'sfx' });
       return;
@@ -1381,7 +1385,7 @@ export class Room {
         (cmd as { gameId?: unknown }).gameId,
         (cmd as { on?: unknown }).on,
       );
-    if (OWNER_COMMANDS.has(cmd.t) ? ws.pid !== this.owner : !VIP_COMMANDS.has(cmd.t)) return;
+    if (!VIP_COMMANDS.has(cmd.t)) return;
     this.toHosts({ t: 'remote', cmd: 'wake' });
     await this.onHostMessage(ws, cmd as HostToServer);
   }

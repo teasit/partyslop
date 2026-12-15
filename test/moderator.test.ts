@@ -35,6 +35,7 @@ import {
   req,
   setVip,
   Client,
+  type Msg,
   type TestServer,
 } from './helpers.ts';
 import type { CommentRequest, Llm } from '../server/moderator/providers.ts';
@@ -752,7 +753,7 @@ test('e2e: switched off → silent', { timeout: 30_000 }, async () => {
 });
 
 test(
-  "e2e: the lobby owner changes the moderator from the phone remote, other VIPs can't",
+  'e2e: the lobby owner changes the moderator from the phone remote, other VIPs have no remote',
   { timeout: 30_000 },
   async () => {
     const { host, phones, room } = await setupTable(srv, ['Gil', 'Hal']);
@@ -777,10 +778,14 @@ test(
       "moderator on the owner's phone",
     );
     assert.ok(r.vip.moderator.moods.length > 0);
-    // another VIP gets the remote, but not the owner's moderator settings
+    // another VIP in the lobby has no remote (only the VIP who opened the lobby has one)
     assert.equal((await setVip(srv, gil.pid, '2468')).status, 200);
-    const gr = await gil.ws.wait((m) => m.t === 'room' && m.vip, 3000, 'vip room');
-    assert.equal(gr.vip.moderator, undefined);
+    const gr = await gil.ws.wait(
+      (m) => m.t === 'room' && m.players.some((p: Msg) => p.id === gil.pid && p.vip),
+      3000,
+      'vip room',
+    );
+    assert.equal(gr.vip, undefined);
     gil.ws.send({ t: 'vip', cmd: { t: 'moderator', prefs: { mood: 'chaos' } } });
     gil.ws.send({ t: 'vip', cmd: { t: 'moderatorTest' } });
     await sleep(300);

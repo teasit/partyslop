@@ -159,15 +159,16 @@ picker with a ⭐ but can only be taken with their PIN.
 
 1. Admin page (`:8081`) → enter a 4–8 digit PIN next to a profile → **VIP** (or create a new VIP
    with name + PIN).
-2. On the phone, that profile now has a 🎮 button: game selection, settings, start, skip, abort,
-   pause, _Nochmal_, sound on the TV, the lobby switches (_Ab 18_, Discord …) – so the TV browser
-   needs no mouse.
+2. In the lobby that VIP opened, their phone has a 🎮 button: game selection, settings, start,
+   skip, abort, pause, _Nochmal_, sound on the TV, the lobby switches (_Ab 18_, Discord …) – so the
+   TV browser needs no mouse. Only the VIP who opened the lobby has the remote: another VIP who
+   joins it plays like everybody else.
 3. To use the VIP profile on another phone: _Profil wechseln_ → tap the profile with the ⭐ →
    enter the PIN. The PIN screens are login forms with the VIP's name as user name, so the browser
    offers to save the PIN (the lobby code is kept out of the password manager).
 4. **Change the PIN:** in the profile (tap your face) → _PIN ändern_ – needs the current PIN; wrong
    ones count like wrong logins. A forgotten PIN is reset on the admin page as before.
-5. **Report problems:** VIP phones have a 🚩 button in the header. Pick a category –
+5. **Report problems:** the phone of the lobby's VIP has a 🚩 button in the header. Pick a category –
    _Darstellung_ (something looks wrong), _Fehler im Ablauf_ (something does not work) or _Inhalt_
    (question, figure, prompt …) – and a prefilled GitHub issue opens with the context (screen, game,
    device) or the content on screen, plus the running version; you only describe the problem. Content reports only work for
@@ -175,7 +176,7 @@ picker with a ⭐ but can only be taken with their PIN.
    sets the repository (empty = no button).
 6. **Favorite games:** the ♥ in the top right of a game card marks it as a favorite; favorites come
    first in the game selection, sorted by name, the other games follow in their usual order. They
-   are stored per VIP: the TV shows the lobby owner's favorites, each VIP remote its own.
+   are stored per VIP: the TV and the remote show the favorites of the VIP who opened the lobby.
 
 ## AI moderator and Discord bot
 

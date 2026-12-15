@@ -1,4 +1,4 @@
-// Favorite games: a VIP marks games with ♥ (TV: the lobby owner, remote: the VIP's own) – they come
+// Favorite games: the lobby's VIP marks games with ♥ (on the TV or the remote) – they come
 // first in the game selection, sorted by name, and are stored on the VIP's profile.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
@@ -54,25 +54,51 @@ test('favorites: listed first and sorted by name, per VIP, stored on the profile
   // unknown games are ignored
   host.send({ t: 'favorite', gameId: 'nope', on: true });
 
-  // a VIP phone sees and changes its own favorites, not the owner's
+  // another VIP in the lobby has no remote and can't mark the owner's favorites
   const cookie = await newDevice(srv, room.code);
   const prof = (await req('POST', `${srv.P}/api/profiles`, { cookie, body: { name: 'Vivi' } })).json
     .profile;
   assert.equal((await setVip(srv, prof.id, '2468')).status, 200);
-  const phone = new Client(`ws://127.0.0.1:${srv.PP}/ws`, cookie);
-  await phone.opened;
-  let pm = await phone.wait((m) => m.t === 'room' && m.vip, 3000, 'vip remote');
-  assert.deepEqual(ids(pm.vip.games), usual, 'the phone VIP has no favorites');
-  const z = room.games[2];
-  phone.send({ t: 'vip', cmd: { t: 'favorite', gameId: z.id, on: true } });
-  pm = await phone.wait(
-    (m) => m.t === 'room' && m.vip?.games[0].id === z.id,
+  const other = new Client(`ws://127.0.0.1:${srv.PP}/ws`, cookie);
+  await other.opened;
+  const om = await other.wait(
+    (m) => m.t === 'room' && m.players.some((p: Msg) => p.id === prof.id && p.vip),
     3000,
-    'phone favorite',
+    'other vip',
   );
-  assert.equal(pm.vip.games.filter((g: Msg) => g.favorite).length, 1);
-  // the TV still shows the owner's favorites
-  const tv = await host.wait((m) => m.t === 'room', 3000, 'tv');
+  assert.equal(om.vip, undefined, 'no remote for another VIP');
+  const z = room.games[2];
+  other.send({ t: 'vip', cmd: { t: 'favorite', gameId: z.id, on: true } });
+  await new Promise((r) => setTimeout(r, 300));
+  assert.ok(
+    !host.msgs.some((m) => m.t === 'room' && m.games.some((g: Msg) => g.id === z.id && g.favorite)),
+    'ignored',
+  );
+  other.close();
+
+  // the owner's phone (the remote) marks the same favorites the TV shows
+  const ownerDev = await newDevice(srv, room.code);
+  const login = await req('POST', `${srv.P}/api/profile/vip`, {
+    cookie: ownerDev,
+    body: { id: owner.id, pin: '1357' },
+  });
+  assert.equal(login.status, 200, login.text);
+  const phone = new Client(`ws://127.0.0.1:${srv.PP}/ws`, ownerDev);
+  await phone.opened;
+  const pm = await phone.wait((m) => m.t === 'room' && m.vip, 3000, 'vip remote');
+  assert.deepEqual(ids(pm.vip.games).slice(0, 2), favs, "the remote shows the owner's favorites");
+  phone.send({ t: 'vip', cmd: { t: 'favorite', gameId: z.id, on: true } });
+  await host.wait(
+    (m) => m.t === 'room' && m.games.some((g: Msg) => g.id === z.id && g.favorite),
+    3000,
+    'marked from the remote',
+  );
+  phone.send({ t: 'vip', cmd: { t: 'favorite', gameId: z.id, on: false } });
+  const tv = await host.wait(
+    (m) => m.t === 'room' && !m.games.some((g: Msg) => g.id === z.id && g.favorite),
+    3000,
+    'unmarked from the remote',
+  );
   assert.deepEqual(ids(tv.games).slice(0, 2), favs);
 
   // stored on the profile: a new lobby of the same VIP shows them too

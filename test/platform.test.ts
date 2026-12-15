@@ -11,6 +11,7 @@ import {
   openHost,
   setVip,
   adminReq,
+  hostCookie,
 } from './helpers.ts';
 import { balanceTeams, shuffleTeams } from '../server/teams.ts';
 import { hashPin, verifyPin } from '../server/auth.ts';
@@ -105,8 +106,30 @@ test('VIP profiles: hidden, PIN login, remote control', { timeout: 30_000 }, asy
     'vip flag',
   );
   assert.ok(r.players.find((p) => p.id === vera.pid).vip);
-  // the VIP phone gets the remote data (code, games), normal phones don't
-  const vr = await vera.ws.wait((m) => m.t === 'room' && m.vip, 3000, 'vip room');
+  // a VIP in somebody else's lobby plays like everybody else: no remote, no commands
+  const vroom = await vera.ws.wait((m) => m.t === 'room', 3000, 'vera room');
+  assert.equal(vroom.vip, undefined, "no remote in another VIP's lobby");
+  vera.ws.send({ t: 'vip', cmd: { t: 'select', gameId: 'quiz' } });
+  vera.ws.send({ t: 'vip', cmd: { t: 'closeLobby' } });
+  vera.ws.send({ t: 'vip', cmd: { t: 'report', kind: 'bug' } });
+  await new Promise((res) => setTimeout(res, 300));
+  assert.ok(
+    !host.msgs.some((m) => m.t === 'remote' || (m.t === 'room' && m.selectedGame === 'quiz')),
+    'commands of another VIP are dropped',
+  );
+  assert.ok(!vera.ws.msgs.some((m) => m.t === 'report'), 'no reports from another VIP');
+
+  // the VIP who opened the lobby joins from a phone (PIN login): it gets the remote data
+  const owner = await hostCookie(srv);
+  const bossDev = await newDevice(srv, room.code);
+  const login = await req('POST', `${srv.P}/api/profile/vip`, {
+    cookie: bossDev,
+    body: { id: owner.id, pin: '1357' },
+  });
+  assert.equal(login.status, 200, login.text);
+  const boss = { ws: new Client(`ws://127.0.0.1:${srv.PP}/ws`, bossDev) };
+  await boss.ws.opened;
+  const vr = await boss.ws.wait((m) => m.t === 'room' && m.vip, 3000, 'vip room');
   assert.equal(vr.vip.code, room.code);
   assert.ok(vr.vip.games.some((g) => g.id === 'bluff'));
   const nr = await nils.ws.wait((m) => m.t === 'room');
@@ -115,9 +138,9 @@ test('VIP profiles: hidden, PIN login, remote control', { timeout: 30_000 }, asy
 
   // 🚩 problem report in the lobby: display issue with the phone's context
   const client = { screen: 'lobby', ua: 'TestPhone/1.0', size: '390×844 @3x' };
-  vera.ws.send({ t: 'vip', cmd: { t: 'report', kind: 'ui', client } });
+  boss.ws.send({ t: 'vip', cmd: { t: 'report', kind: 'ui', client } });
   const ui = new URL(
-    (await vera.ws.wait((m) => m.t === 'report' && m.kind === 'ui', 3000, 'ui report')).url,
+    (await boss.ws.wait((m) => m.t === 'report' && m.kind === 'ui', 3000, 'ui report')).url,
   );
   assert.equal(ui.searchParams.get('labels'), 'darstellung');
   assert.match(ui.searchParams.get('title') || '', /^\[Darstellung\] Lobby/);
@@ -128,40 +151,40 @@ test('VIP profiles: hidden, PIN login, remote control', { timeout: 30_000 }, asy
       uiBody.includes('### Was sieht falsch aus?'),
   );
   // content in the lobby: nothing to report
-  vera.ws.send({ t: 'vip', cmd: { t: 'report', kind: 'content', client } });
+  boss.ws.send({ t: 'vip', cmd: { t: 'report', kind: 'content', client } });
   assert.equal(
-    (await vera.ws.wait((m) => m.t === 'report' && m.kind === 'content', 3000, 'lobby content'))
+    (await boss.ws.wait((m) => m.t === 'report' && m.kind === 'content', 3000, 'lobby content'))
       .problem,
     'nothing',
   );
 
   // the remote: select a game and start it
-  vera.ws.send({ t: 'vip', cmd: { t: 'select', gameId: 'quiz' } });
+  boss.ws.send({ t: 'vip', cmd: { t: 'select', gameId: 'quiz' } });
   await host.wait((m) => m.t === 'remote' && m.cmd === 'wake', 3000, 'wake');
-  vera.ws.send({ t: 'vip', cmd: { t: 'music' } });
+  boss.ws.send({ t: 'vip', cmd: { t: 'music' } });
   await host.wait((m) => m.t === 'remote' && m.cmd === 'music', 3000, 'music toggle');
   // the music volume slider: clamped and forwarded to the TV – only from VIP phones
   nils.ws.send({ t: 'vip', cmd: { t: 'musicVol', vol: 10 } });
-  vera.ws.send({ t: 'vip', cmd: { t: 'musicVol', vol: 140 } });
+  boss.ws.send({ t: 'vip', cmd: { t: 'musicVol', vol: 140 } });
   const mv = await host.wait((m) => m.t === 'remote' && m.cmd === 'musicVol', 3000, 'music volume');
   assert.equal(mv.vol, 100, "clamped, and nils' command was dropped");
   // the TV reports its music: the VIP remote shows volume and track, normal phones get nothing
   host.send({ t: 'audio', music: { vol: 40, muted: false, track: 'sunny' } });
-  const vm = await vera.ws.wait(
+  const vm = await boss.ws.wait(
     (m) => m.t === 'room' && m.vip?.music,
     3000,
     'music state on the remote',
   );
   assert.deepEqual(vm.vip.music, { vol: 40, muted: false, track: 'sunny' });
   // a VIP phone can't fake the TV's report
-  vera.ws.send({ t: 'vip', cmd: { t: 'audio', music: { vol: 1, muted: true, track: 'x' } } });
+  boss.ws.send({ t: 'vip', cmd: { t: 'audio', music: { vol: 1, muted: true, track: 'x' } } });
   await new Promise((res) => setTimeout(res, 200));
   assert.ok(
-    !vera.ws.msgs.some((m) => m.t === 'room' && m.vip?.music?.track === 'x'),
+    !boss.ws.msgs.some((m) => m.t === 'room' && m.vip?.music?.track === 'x'),
     'not taken from a phone',
   );
-  vera.ws.send({ t: 'vip', cmd: { t: 'settings', gameId: 'quiz' } });
-  const s = await vera.ws.wait(
+  boss.ws.send({ t: 'vip', cmd: { t: 'settings', gameId: 'quiz' } });
+  const s = await boss.ws.wait(
     (m) => m.t === 'settings' && m.gameId === 'quiz',
     3000,
     'settings on phone',
@@ -172,39 +195,39 @@ test('VIP profiles: hidden, PIN login, remote control', { timeout: 30_000 }, asy
     t: 'vip',
     cmd: { t: 'start', gameId: 'quiz', settings: { rounds: 1, answerTime: 10, sets } },
   });
-  vera.ws.send({ t: 'vip', cmd: { t: 'deleteProfile', id: nils.pid } }); // not a remote command
+  boss.ws.send({ t: 'vip', cmd: { t: 'deleteProfile', id: nils.pid } }); // not a remote command
   await new Promise((res) => setTimeout(res, 300));
   assert.ok(
     !host.msgs.some((m) => m.t === 'view' && m.view?.screen === 'game'),
     'nils could not start',
   );
-  vera.ws.send({
+  boss.ws.send({
     t: 'vip',
     cmd: { t: 'start', gameId: 'quiz', settings: { rounds: 1, answerTime: 10, sets } },
   });
   await host.view('intro');
   assert.equal(vr.vip.canReport, true);
   // content report: nothing on screen yet during the intro
-  vera.ws.send({ t: 'vip', cmd: { t: 'report', kind: 'content' } });
+  boss.ws.send({ t: 'vip', cmd: { t: 'report', kind: 'content' } });
   assert.equal(
-    (await vera.ws.wait((m) => m.t === 'report', 3000, 'nothing to report')).problem,
+    (await boss.ws.wait((m) => m.t === 'report', 3000, 'nothing to report')).problem,
     'nothing',
   );
   host.send({ t: 'next' });
   const q = await host.game('question', () => true, 5000);
   // a function bug during the game names the game
-  vera.ws.send({
+  boss.ws.send({
     t: 'vip',
     cmd: { t: 'report', kind: 'bug', client: { ...client, screen: 'quiz/question' } },
   });
   const bug = new URL(
-    (await vera.ws.wait((m) => m.t === 'report' && m.kind === 'bug', 3000, 'bug report')).url,
+    (await boss.ws.wait((m) => m.t === 'report' && m.kind === 'bug', 3000, 'bug report')).url,
   );
   assert.equal(bug.searchParams.get('labels'), 'fehler');
   assert.match(bug.searchParams.get('title') || '', /^\[Fehler\] Schätzomat$/);
   assert.ok((bug.searchParams.get('body') || '').includes('quiz/question'));
-  vera.ws.send({ t: 'vip', cmd: { t: 'report', kind: 'content' } });
-  const rep = await vera.ws.wait(
+  boss.ws.send({ t: 'vip', cmd: { t: 'report', kind: 'content' } });
+  const rep = await boss.ws.wait(
     (m) => m.t === 'report' && m.kind === 'content',
     3000,
     'report link',
@@ -221,7 +244,7 @@ test('VIP profiles: hidden, PIN login, remote control', { timeout: 30_000 }, asy
   nils.ws.send({ t: 'vip', cmd: { t: 'report', kind: 'bug' } });
   await new Promise((res) => setTimeout(res, 300));
   assert.ok(!nils.ws.msgs.some((m) => m.t === 'report'), 'only VIPs can report');
-  vera.ws.send({ t: 'vip', cmd: { t: 'abort' } });
+  boss.ws.send({ t: 'vip', cmd: { t: 'abort' } });
   await host.wait((m) => m.t === 'room' && m.phase === 'lobby', 3000, 'aborted');
   // own (mounted) question sets are not reported to GitHub
   const own = s.schema
@@ -229,24 +252,24 @@ test('VIP profiles: hidden, PIN login, remote control', { timeout: 30_000 }, asy
     .options.filter((o) => o.custom)
     .map((o) => o.value);
   assert.ok(own.length, 'the test server has a custom question set');
-  vera.ws.msgs = [];
-  vera.ws.send({
+  boss.ws.msgs = [];
+  boss.ws.send({
     t: 'vip',
     cmd: { t: 'start', gameId: 'quiz', settings: { rounds: 1, answerTime: 10, sets: own } },
   });
   await host.view('intro');
   host.send({ t: 'next' });
   await host.game('question', () => true, 5000);
-  vera.ws.send({ t: 'vip', cmd: { t: 'report', kind: 'content' } });
-  const refused = await vera.ws.wait((m) => m.t === 'report', 3000, 'custom report');
+  boss.ws.send({ t: 'vip', cmd: { t: 'report', kind: 'content' } });
+  const refused = await boss.ws.wait((m) => m.t === 'report', 3000, 'custom report');
   assert.equal(refused.problem, 'custom');
   assert.equal(refused.url, undefined);
   // display and function reports still work with an own set
-  vera.ws.send({ t: 'vip', cmd: { t: 'report', kind: 'ui' } });
+  boss.ws.send({ t: 'vip', cmd: { t: 'report', kind: 'ui' } });
   assert.ok(
-    (await vera.ws.wait((m) => m.t === 'report' && m.kind === 'ui', 3000, 'ui with own set')).url,
+    (await boss.ws.wait((m) => m.t === 'report' && m.kind === 'ui', 3000, 'ui with own set')).url,
   );
-  vera.ws.send({ t: 'vip', cmd: { t: 'abort' } });
+  boss.ws.send({ t: 'vip', cmd: { t: 'abort' } });
   await host.wait((m) => m.t === 'room' && m.phase === 'lobby', 3000, 'aborted');
   const left = await req('GET', `${srv.P}/api/profile/details`, { cookie: nils.cookie });
   assert.equal(left.status, 200, 'nils still exists');
@@ -342,7 +365,12 @@ test('VIP profiles: hidden, PIN login, remote control', { timeout: 30_000 }, asy
   );
   // removing VIP makes the profile normal again
   assert.equal((await setVip(srv, vera.pid, null)).status, 200);
-  await host.wait((m) => m.t === 'room' && m.players.every((p) => !p.vip), 3000, 'vip removed');
+  await host.wait(
+    (m) => m.t === 'room' && m.players.some((p) => p.id === vera.pid && !p.vip),
+    3000,
+    'vip removed',
+  );
+  boss.ws.close();
   nils.ws.close();
   host.close();
 });
