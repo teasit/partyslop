@@ -1,0 +1,202 @@
+{
+  "name": "Rundlauf",
+  "tagline": "Lauf durch jede virtuelle Welt – ohne vom Fleck zu kommen.",
+  "pitchDate": "2013-06",
+  "origin": "crowd",
+  "tier": { "multiplier": 2, "label": "Verdoppelt" },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „Virtuix Omni“ (Version vom 10. November 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Virtuix_Omni&oldid=1384822774"
+    }
+  },
+  "facts": [
+    {
+      "value": "Juni 2013",
+      "claim": "Prototyp auf einer großen Spielemesse gezeigt",
+      "source": "wiki",
+      "via": "The Verge, 12.06.2013"
+    },
+    {
+      "value": "Schüssel + Gleitschuhe",
+      "claim": "Rutschige, schüsselförmige Fläche und spezielle Schuhe simulieren das Gehen",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Bewegungssensoren",
+      "claim": "Sensoren messen Position, Schrittlänge und Tempo und übertragen sie ins Spiel",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    { "value": "$150.000", "claim": "Ziel der Kampagne", "source": "wiki", "via": "Artikeltext" },
+    {
+      "value": "Jan 2014",
+      "claim": "Angekündigter Liefertermin",
+      "source": "wiki",
+      "via": "Kickstarter"
+    },
+    {
+      "value": "10 / 30 / 1.500 km",
+      "claim": "Gelaufene Strecke pro Abend / Woche / Jahr",
+      "source": "calc",
+      "via": "2 h × 5 km/h; × 3 Abende; × 150 Abende"
+    },
+    {
+      "value": "3,5 Stunden",
+      "claim": "Zeit bis zum Erreichen des Ziels",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$1,1 Mio.",
+      "claim": "Ergebnis der Kampagne, eine der zehn größten Technik-Kampagnen",
+      "source": "wiki",
+      "via": "SeedInvest"
+    },
+    {
+      "value": "ca. 3.000",
+      "claim": "Über die Kampagne verkaufte Geräte",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    { "value": "Nov 2015", "claim": "Produktionsstart", "source": "wiki", "via": "Kickstarter" },
+    {
+      "value": "Jan 2017",
+      "claim": "Unterstützer erhalten ihre Geräte",
+      "source": "wiki",
+      "via": "virtuix.com; Twitter"
+    },
+    {
+      "value": "Dez 2016",
+      "claim": "Internationale Vorbestellungen mit 3 % Zinsen erstattet",
+      "source": "wiki",
+      "via": "Engadget"
+    },
+    {
+      "value": "3.500 / 500",
+      "claim": "Ausgelieferte Profi-Geräte / gewerbliche Standorte (Anfang 2018)",
+      "source": "wiki",
+      "via": "Vending Times, 20.02.2018"
+    },
+    {
+      "value": "$35 Mio.",
+      "claim": "Weiteres Kapital von privaten und institutionellen Investoren",
+      "source": "wiki",
+      "via": "SeedInvest"
+    },
+    {
+      "value": "März 2023",
+      "claim": "Neue Heimversion geht an erste Investoren, geplant war Ende 2021",
+      "source": "wiki",
+      "via": "Engadget, 21.03.2023; VentureBeat, 03.03.2021"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Rundlauf",
+      "text": "Lauf durch jede virtuelle Welt – ohne vom Fleck zu kommen.",
+      "kicker": "Unterstützt uns beim Crowdfunding!",
+      "art": ["bowl"],
+      "notes": ["Begrüßen, Namen sagen", "Vormachen: auf der Stelle gehen"]
+    },
+    {
+      "layout": "art-left",
+      "title": "In Spielen sitzt man nur rum",
+      "bullets": [
+        "Bewegung per Daumen auf dem Controller",
+        "VR-Brillen kommen – aber man sitzt auf dem Sofa",
+        "Wer aufsteht, läuft gegen die Wand"
+      ],
+      "art": ["couch"],
+      "notes": ["Wer hat sich beim Zocken schon mal den Kopf gestoßen?"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Eine flache, rutschige Schüssel, auf der man in jede Richtung laufen kann. Das Spiel macht jeden Schritt mit.",
+      "bullets": [
+        "Gleitschuhe für die glatte Fläche",
+        "Sensoren messen Schritt und Tempo",
+        "Ein Ring um die Hüfte hält dich sicher"
+      ],
+      "art": ["bowl", "shoe"],
+      "notes": ["Wie ein Laufband, nur rund"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        { "art": "shoe", "text": "Gleitschuhe anziehen" },
+        { "art": "bowl", "text": "In die Schüssel stellen, Brille auf" },
+        { "art": "common/tv", "text": "Loslaufen – das Spiel läuft mit" }
+      ],
+      "notes": ["Laufen, rennen, umdrehen – alles echt"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Warum jetzt?",
+      "bullets": [
+        "Neue VR-Brillen machen Spiele echt wie nie",
+        "Der Gründer einer bekannten VR-Brillen-Firma unterstützt uns",
+        "Prototyp auf einer großen Spielemesse gezeigt",
+        "Sport und Spiel in einem"
+      ],
+      "notes": ["Wir sind dabei, wenn VR groß wird"]
+    },
+    {
+      "layout": "model",
+      "title": "Unsere Kampagne",
+      "cards": [
+        { "value": "$150.000", "label": "Ziel" },
+        { "value": "Jan 2014", "label": "Auslieferung" }
+      ],
+      "text": "Mit dem Geld bauen wir die erste Serie. Unterstützer laufen als Erste.",
+      "notes": ["Schnell sein lohnt sich"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Nächste Schritte",
+      "items": [
+        { "date": "Juni 2013", "text": "Messe und Crowdfunding" },
+        { "date": "Jan 2014", "text": "Auslieferung an Unterstützer" },
+        { "date": "Danach", "text": "In jedes Wohnzimmer, in Spielhallen und Fitnessstudios" }
+      ],
+      "notes": ["VR wird riesig, wir liefern die Beine dazu"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Zocken mit Laufen",
+      "bars": [
+        { "label": "1 Abend", "value": 10, "text": "10 km" },
+        { "label": "1 Woche", "value": 30, "text": "30 km" },
+        { "label": "1 Jahr", "value": 1500, "text": "1.500 km" }
+      ],
+      "footnote": "Annahme: 2 Stunden bei 5 km/h, 3 Abende pro Woche, 150 Abende im Jahr. Rechenbeispiel, keine Prognose.",
+      "notes": ["Fitness gibt's gratis dazu"]
+    }
+  ],
+  "reveal": {
+    "basis": "Virtuix Omni (USA)",
+    "headline": "Nicht im Wohnzimmer, sondern in der Spielhalle fand das Laufband sein Geschäft.",
+    "timeline": [
+      {
+        "date": "Juni 2013",
+        "text": "Ziel nach 3,5 Stunden erreicht, am Ende $1,1 Mio. und rund 3.000 Geräte verkauft."
+      },
+      { "date": "Jan 2017", "text": "Drei Jahre zu spät bekommen die Unterstützer ihre Geräte." },
+      {
+        "date": "2017",
+        "text": "Kein Verkauf mehr an Privatleute, nur noch an Spielhallen und andere Firmen."
+      },
+      { "date": "Anfang 2018", "text": "3.500 Geräte an über 500 Standorten." },
+      {
+        "date": "März 2023",
+        "text": "Die neue Heimversion kommt – gut ein Jahr später als geplant."
+      }
+    ],
+    "summary": "Die Firma lebt, sammelte weitere $35 Mio. ein und verdient ihr Geld vor allem mit Spielhallen.",
+    "art": "arcade"
+  }
+}

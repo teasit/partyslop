@@ -1,0 +1,178 @@
+{
+  "name": "Daumenrechner",
+  "tagline": "Deine PC-Spiele. In beiden Händen. Überall.",
+  "pitchDate": "2016-10",
+  "origin": "crowd",
+  "tier": { "multiplier": 0, "label": "Pleite" },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „Steam Machines“, Abschnitt SMACH Z (Version vom 13. Dezember 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Steam_Machines&oldid=1391320661"
+    }
+  },
+  "facts": [
+    {
+      "value": "Handheld-PC",
+      "claim": "Tragbare Konsole mit PC-Technik und eigenem PC-Spiele-Betriebssystem",
+      "source": "wiki",
+      "via": "Polygon, 25.11.2015"
+    },
+    {
+      "value": "Controller-Bedienelemente",
+      "claim": "Bedienung wie ein Gamepad für PC-Spiele",
+      "source": "wiki",
+      "via": "Polygon, 25.11.2015"
+    },
+    {
+      "value": "Dez 2015",
+      "claim": "Erste Kampagne nach wenigen Tagen abgebrochen, Neustart versprochen",
+      "source": "wiki",
+      "via": "Kickstarter, 09.12.2015; Digital Trends, 30.12.2015"
+    },
+    {
+      "value": "16.10.2016",
+      "claim": "Neue Kampagne mit deutlich niedrigerem Ziel",
+      "source": "wiki",
+      "via": "Kickstarter, 23.11.2016"
+    },
+    {
+      "value": "neuer Prozessor eines großen Chipherstellers",
+      "claim": "Leistung für aktuelle PC-Spiele",
+      "source": "wiki",
+      "via": "Kickstarter, 23.11.2016"
+    },
+    {
+      "value": "April 2017",
+      "claim": "Geplanter Liefertermin",
+      "source": "wiki",
+      "via": "Kickstarter, 23.11.2016"
+    },
+    {
+      "value": "50 / 100 / 200",
+      "claim": "Spiele einer PC-Sammlung, die mitkommen",
+      "source": "calc",
+      "via": "Annahme: Größe der eigenen Spielesammlung"
+    },
+    {
+      "value": "€474.530",
+      "claim": "Ergebnis der zweiten Kampagne (Nov 2016)",
+      "source": "wiki",
+      "via": "Kickstarter, 23.11.2016"
+    },
+    {
+      "value": "nicht anerkannt",
+      "claim": "2016 noch keine offizielle Zulassung durch den Plattformbetreiber",
+      "source": "wiki",
+      "via": "Kickstarter, 09.12.2015"
+    },
+    {
+      "value": "12.05.2021",
+      "claim": "Team kündigt Insolvenzantrag an, Geräte werden wohl nie ausgeliefert",
+      "source": "wiki",
+      "via": "Boiling Steam, 22.05.2021"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Daumenrechner",
+      "text": "Deine PC-Spiele. In beiden Händen. Überall.",
+      "kicker": "Unterstützt uns beim Crowdfunding!",
+      "art": ["handheld"],
+      "notes": ["Begrüßen, Namen sagen", "Fragen: Wer spielt am PC?"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Der Gaming-PC bleibt zu Hause",
+      "bullets": [
+        "Große Spiele laufen nur am Schreibtisch",
+        "Handy-Spiele sind nicht dasselbe",
+        "Unterwegs liegt die Sammlung brach"
+      ],
+      "art": ["tower"],
+      "notes": ["Im Zug, im Urlaub, im Bett – kein PC dabei"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Ein kompletter Spiele-PC zum Halten, mit Knöpfen und Sticks wie ein Gamepad.",
+      "bullets": [
+        "PC-Spiele-Betriebssystem an Bord",
+        "Neuer Prozessor eines großen Chipherstellers",
+        "Display, Akku, Controller – alles in einem"
+      ],
+      "art": ["handheld", "games"],
+      "notes": ["Kein Streaming: Das Spiel läuft auf dem Gerät"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        { "art": "games", "text": "Mit deinem Spielekonto anmelden" },
+        { "art": "handheld", "text": "Spiele aufs Gerät laden" },
+        { "art": "common/team", "text": "Spielen, wo du willst" }
+      ],
+      "notes": ["Deine Sammlung, keine neuen Käufe nötig"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Warum wir?",
+      "bullets": [
+        "Seit 2015 an dem Gerät dran",
+        "Die Community wünscht sich genau das",
+        "Wir haben aus der ersten Kampagne gelernt: niedrigeres Ziel",
+        "Danach zusätzlich Vorbestellungen online"
+      ],
+      "notes": ["Ehrlich über den ersten Versuch reden"]
+    },
+    {
+      "layout": "model",
+      "title": "Unsere Kampagne",
+      "cards": [
+        { "value": "Okt 2016", "label": "Crowdfunding-Start" },
+        { "value": "April 2017", "label": "Auslieferung" }
+      ],
+      "text": "Mit dem Geld bauen wir die erste Serie. Unterstützer spielen zuerst.",
+      "notes": ["Nur ein halbes Jahr bis zur Auslieferung"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Nächste Schritte",
+      "items": [
+        { "date": "Dez 2015", "text": "Erste Kampagne – abgebrochen, um es besser zu machen" },
+        { "date": "Okt 2016", "text": "Neustart des Crowdfundings" },
+        { "date": "April 2017", "text": "Auslieferung" }
+      ],
+      "notes": ["Zweiter Anlauf, diesmal richtig"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Deine Sammlung zum Mitnehmen",
+      "bars": [
+        { "label": "Gelegenheitsspieler", "value": 50, "text": "50 Spiele" },
+        { "label": "Fan", "value": 100, "text": "100 Spiele" },
+        { "label": "Sammler", "value": 200, "text": "200 Spiele" }
+      ],
+      "footnote": "Annahme: So groß ist die eigene PC-Spielesammlung. Rechenbeispiel, keine Prognose.",
+      "notes": ["All das in der Jackentasche"]
+    }
+  ],
+  "reveal": {
+    "basis": "SMACH Z (Smach Team)",
+    "headline": "Das Gerät kam nie – nach viereinhalb Jahren folgte die Insolvenz.",
+    "timeline": [
+      { "date": "Dez 2015", "text": "Die erste Kampagne wird nach wenigen Tagen abgebrochen." },
+      {
+        "date": "Nov 2016",
+        "text": "Der zweite Anlauf bringt €474.530 ein, danach folgen Online-Vorbestellungen."
+      },
+      { "date": "April 2017", "text": "Der geplante Liefertermin verstreicht." },
+      {
+        "date": "12. Mai 2021",
+        "text": "Das Team kündigt die Insolvenz an. Ohne neue Investoren wird wohl nie ein Gerät ausgeliefert."
+      }
+    ],
+    "summary": "Rund €475.000 von Unterstützern – und bis zur Insolvenz 2021 kein ausgeliefertes Gerät.",
+    "art": "dust"
+  }
+}

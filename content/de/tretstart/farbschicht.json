@@ -1,0 +1,199 @@
+{
+  "name": "Farbschicht",
+  "tagline": "Der 3D-Drucker, der einfach funktioniert. In Farbe.",
+  "pitchDate": "2022-05",
+  "origin": "crowd",
+  "tier": { "multiplier": 10, "label": "Jackpot" },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „Bambu Lab“ (Version vom 11. Dezember 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Bambu_Lab&oldid=1390996182"
+    },
+    "technode": {
+      "title": "TechNode: „How Bambu Lab turned 3D printing into a consumer hit“ (30. Oktober 2026)",
+      "url": "https://technode.com/2026/10/30/how-bambu-lab-turned-3d-printing-into-a-consumer-hit/"
+    }
+  },
+  "facts": [
+    { "value": "Aug 2020", "claim": "Gründung in Shenzhen", "source": "wiki", "via": "Infobox" },
+    {
+      "value": "4 Ingenieure",
+      "claim": "Gründerteam; der Chef leitete vorher die Verbraucher-Drohnen eines großen Drohnenherstellers",
+      "source": "wiki",
+      "via": "Bambu Lab Blog, 19.05.2022"
+    },
+    {
+      "value": "2021",
+      "claim": "Erste Finanzierung durch einen Angel-Investor",
+      "source": "technode",
+      "via": "TechNode, 30.10.2026"
+    },
+    {
+      "value": "24.05.2022",
+      "claim": "Vorstellung des ersten Druckers",
+      "source": "wiki",
+      "via": "PR Newswire, 24.05.2022"
+    },
+    {
+      "value": "Lidar + Kamera",
+      "claim": "Geschlossener Drucker mit Lidar-Bettausrichtung, Kontrolle der ersten Schicht, 5-Zoll-Touchscreen, Selbstkalibrierung",
+      "source": "wiki",
+      "via": "Tom's Hardware, 12.02.2024"
+    },
+    {
+      "value": "Mehrfarbig",
+      "claim": "Optionales Materialsystem wechselt automatisch zwischen mehreren Filamentspulen",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "5.575 / RMB 47,28 Mio.",
+      "claim": "Unterstützer und Ergebnis der Crowdfunding-Kampagne 2022",
+      "source": "technode",
+      "via": "TechNode, 30.10.2026"
+    },
+    {
+      "value": "RMB 30 Mio. / RMB 150 Mio.",
+      "claim": "Serie A 2022 und Serie C im April 2024, beide von einem großen Wagniskapitalgeber",
+      "source": "technode",
+      "via": "TechNode, 30.10.2026"
+    },
+    {
+      "value": "Aug 2023",
+      "claim": "Ein Ausfall des Cloud-Dienstes stört Drucker weltweit",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "über RMB 10 Mrd.",
+      "claim": "Umsatz 2025",
+      "source": "technode",
+      "via": "TechNode, 30.10.2026"
+    },
+    {
+      "value": "37 %",
+      "claim": "Weltweit Platz 1 bei 3D-Druckern unter $2.500 (Marktanteil im 4. Quartal)",
+      "source": "technode",
+      "via": "TechNode, 30.10.2026 (CONTEXT)"
+    },
+    {
+      "value": "über 1 Mio.",
+      "claim": "Verkaufte Verbraucher-Drucker allein in China bis Juni 2026",
+      "source": "technode",
+      "via": "TechNode, 30.10.2026"
+    },
+    {
+      "value": "$1 Mio. / $10 Mio. / $100 Mio.",
+      "claim": "Umsatz bei 1.000 / 10.000 / 100.000 Druckern à angenommenen $1.000",
+      "source": "calc",
+      "via": "Stückzahl × $1.000 (Annahme)"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Farbschicht",
+      "text": "Der 3D-Drucker, der einfach funktioniert. In Farbe.",
+      "kicker": "Auspacken, einschalten, drucken.",
+      "art": ["box"],
+      "notes": ["Begrüßen, Namen sagen", "Frage: Wer hat schon mal einen 3D-Drucker verflucht?"]
+    },
+    {
+      "layout": "art-left",
+      "title": "3D-Drucker sind Bastelprojekte",
+      "bullets": [
+        "Stundenlang einstellen und kalibrieren",
+        "Ein Druck misslingt – und keiner merkt es",
+        "Nur eine Farbe pro Teil"
+      ],
+      "art": ["spaghetti"],
+      "notes": ["Das Bild zeigen: So sieht ein misslungener Druck aus", "Jeder Bastler kennt das"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Ein geschlossener Drucker, der sich selbst einstellt und sich selbst überwacht.",
+      "bullets": [
+        "Lidar und Kamera prüfen die erste Schicht",
+        "Selbstkalibrierung auf Knopfdruck",
+        "Mehrere Farben mit dem Materialsystem"
+      ],
+      "art": ["box", "spools"],
+      "notes": ["Wie der Sprung vom Bausatz-PC zum fertigen Laptop"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        { "art": "spools", "text": "Mehrere Farbspulen einlegen" },
+        { "art": "box", "text": "Drucker kalibriert sich selbst" },
+        { "art": "parrot", "text": "Bunte Teile in einem Durchgang" }
+      ],
+      "notes": ["Kein Umbauen, kein Farbwechsel von Hand"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Unser Vorsprung",
+      "bullets": [
+        "Team aus einem führenden Drohnenhersteller",
+        "Erfahrung mit Massenfertigung von Hightech-Geräten",
+        "Eigene Software für Druck und Steuerung per App",
+        "Entwickelt in Shenzhen – die Lieferkette ist nebenan"
+      ],
+      "notes": ["Wir haben schon einmal ein Gerät für Millionen Menschen gebaut"]
+    },
+    {
+      "layout": "model",
+      "title": "Geschäftsmodell",
+      "cards": [
+        { "value": "Drucker", "label": "für Maker und Profis" },
+        { "value": "Filament", "label": "und Zubehör im eigenen Shop" }
+      ],
+      "text": "Erst der Drucker, dann das Material: Wer druckt, bestellt immer wieder nach.",
+      "notes": ["Dazu eine Plattform mit fertigen Modellen – das bindet Kunden"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Team & nächste Schritte",
+      "items": [
+        { "date": "Aug 2020", "text": "Gründung in Shenzhen" },
+        { "date": "2021", "text": "Erste Investoren an Bord" },
+        {
+          "date": "Als Nächstes",
+          "text": "Crowdfunding-Start, dann Serienfertigung und weltweiter Versand"
+        }
+      ],
+      "notes": ["Die Kampagne ist unser Marktstart"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Drucker",
+      "bars": [
+        { "label": "1.000 Drucker", "value": 1000000, "text": "$1 Mio." },
+        { "label": "10.000 Drucker", "value": 10000000, "text": "$10 Mio." },
+        { "label": "100.000 Drucker", "value": 100000000, "text": "$100 Mio." }
+      ],
+      "footnote": "Annahme: $1.000 pro Drucker. Rechenbeispiel, keine Prognose.",
+      "notes": ["Und dann kommt das Filament dazu"]
+    }
+  ],
+  "reveal": {
+    "basis": "Bambu Lab (China)",
+    "headline": "In drei Jahren vom Kampagnen-Neuling zur Nummer eins der Heim-3D-Drucker.",
+    "timeline": [
+      { "date": "2022", "text": "5.575 Unterstützer geben RMB 47,28 Mio." },
+      {
+        "date": "Aug 2023",
+        "text": "Ein Cloud-Ausfall stört Drucker – Kritik an der Abhängigkeit vom Server."
+      },
+      { "date": "Apr 2024", "text": "RMB 150 Mio. in der Serie C." },
+      {
+        "date": "2025",
+        "text": "Über RMB 10 Mrd. Umsatz; weltweit 37 % Marktanteil bei Druckern unter $2.500."
+      },
+      { "date": "Juni 2026", "text": "Allein in China über 1 Mio. verkaufte Drucker." }
+    ],
+    "summary": "Die Firma ist Marktführer bei Heim-3D-Druckern und setzt über RMB 10 Mrd. im Jahr um.",
+    "art": "crown"
+  }
+}

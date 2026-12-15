@@ -1,0 +1,217 @@
+{
+  "name": "Heimwolke",
+  "tagline": "Deine eigene Cloud. Ohne Abo, ohne fremde Server.",
+  "pitchDate": "2013-08",
+  "origin": "crowd",
+  "tier": { "multiplier": 0, "label": "Pleite" },
+  "sources": {
+    "tc13": {
+      "title": "TechCrunch: „Dropbox Alternative Lima (Née Plug) Works With Chromecast, Breaks Into Kickstarter Tech Top 10“ (15. August 2013)",
+      "url": "https://techcrunch.com/?p=862256"
+    },
+    "tc14": {
+      "title": "TechCrunch: „Lima Raises $2.5 Million For Its Personal, Subscription-Free Dropbox“ (4. Juni 2014)",
+      "url": "https://techcrunch.com/2014/06/04/lima-raises-2-5-million-for-its-personal-subscription-free-dropbox/"
+    },
+    "tc15": {
+      "title": "TechCrunch: „Lima Finally Ships Its Dropbox Alternative To Its Kickstarter Backers, Sort Of“ (21. Juli 2015)",
+      "url": "https://techcrunch.com/2015/07/21/lima-finally-ships-its-dropbox-alternative-to-its-kickstarter-backers-sort-of/"
+    },
+    "bye": {
+      "title": "separateconcerns.com (Blog eines Ex-Mitarbeiters): „Goodbye Lima“ (15. Februar 2019)",
+      "url": "https://blog.separateconcerns.com/2019-02-15-goodbye-lima.html"
+    }
+  },
+  "facts": [
+    {
+      "value": "Router + USB-Festplatte",
+      "claim": "Kleiner Adapter am Router, an den man eine oder mehrere USB-Festplatten steckt",
+      "source": "tc13",
+      "via": "Artikeltext"
+    },
+    { "value": "$69", "claim": "Preis des Adapters", "source": "tc13", "via": "Artikeltext" },
+    {
+      "value": "$69.000",
+      "claim": "Ziel der Crowdfunding-Kampagne",
+      "source": "tc13",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "12 Stunden",
+      "claim": "Zeit bis zum Erreichen des Ziels",
+      "source": "tc13",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$858.000",
+      "claim": "Stand der Kampagne am 15.08.2013, noch 24 Tage Laufzeit",
+      "source": "tc13",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Streaming-Stick",
+      "claim": "Funktioniert mit einem neuen Streaming-Stick für den Fernseher",
+      "source": "tc13",
+      "via": "Artikeltext"
+    },
+    { "value": "Paris", "claim": "Sitz des Teams", "source": "tc13", "via": "Artikeltext" },
+    {
+      "value": "Dezember 2013",
+      "claim": "Geplante Auslieferung der Adapter",
+      "source": "tc13",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$69.000 – $3,45 Mio.",
+      "claim": "Geräteumsatz bei 1.000 bis 50.000 Adaptern",
+      "source": "calc",
+      "via": "1.000 / 10.000 / 50.000 × $69"
+    },
+    {
+      "value": "$1,2 Mio. / 12.840",
+      "claim": "Endergebnis der Kampagne und Zahl der Unterstützer",
+      "source": "tc15",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$2,5 Mio.",
+      "claim": "Risikokapital im Juni 2014",
+      "source": "tc14",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Juli 2015",
+      "claim": "Auslieferung zwei Jahre nach der Kampagne, Software noch nicht fertig",
+      "source": "tc15",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "billiger und besser",
+      "claim": "Große Cloud-Speicher wurden seit der Kampagne billiger und leistungsfähiger",
+      "source": "tc15",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Anfang 2017",
+      "claim": "Unerwartete Geldprobleme; Geld für Produktion und Versand fehlt trotz Nachfrage, ein Deal mit einem anderen Start-up platzt",
+      "source": "bye",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Feb 2019",
+      "claim": "Geld aufgebraucht, Firma schließt; Fernzugriff und Teilen funktionieren nach Abschaltung der Server nicht mehr",
+      "source": "bye",
+      "via": "Artikeltext"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Heimwolke",
+      "text": "Deine eigene Cloud. Ohne Abo, ohne fremde Server.",
+      "kicker": "Unterstütze uns – und hol deine Daten nach Hause.",
+      "art": ["plug"],
+      "notes": ["Begrüßen, Namen sagen", "Frage: Wer zahlt jeden Monat für Online-Speicher?"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Deine Dateien sind überall verstreut",
+      "bullets": [
+        "Fotos auf dem Handy, Musik auf dem Laptop",
+        "Online-Speicher kostet jeden Monat",
+        "Deine Daten liegen auf fremden Servern"
+      ],
+      "art": ["mess"],
+      "notes": ["Das kennt jeder", "Wem gehören eigentlich deine Fotos?"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Ein kleiner Adapter für den Router. Steck eine Festplatte an – und alle deine Geräte sehen die gleichen Dateien.",
+      "bullets": [
+        "Einmal $69, kein Abo",
+        "Daten bleiben zu Hause",
+        "Läuft mit Streaming-Sticks am Fernseher"
+      ],
+      "art": ["plug"],
+      "notes": ["Adapter hochhalten: so klein ist er", "Kein Monatsbeitrag – das laut sagen"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        { "art": "plug", "text": "Adapter an den Router stecken" },
+        { "art": "drive", "text": "USB-Festplatte anschließen" },
+        { "art": "devices", "text": "Alle Geräte sehen alle Dateien" }
+      ],
+      "notes": [
+        "Drei Handgriffe, kein Technikwissen nötig",
+        "Auch unterwegs auf die eigenen Daten zugreifen"
+      ]
+    },
+    {
+      "layout": "bullets",
+      "title": "Warum wir?",
+      "bullets": [
+        "Ziel von $69.000 nach 12 Stunden erreicht",
+        "Schon $858.000 zugesagt – und die Kampagne läuft noch",
+        "Ein Team aus Paris",
+        "Einmal zahlen statt jeden Monat"
+      ],
+      "notes": ["Die Nachfrage ist riesig", "Jetzt noch einsteigen"]
+    },
+    {
+      "layout": "model",
+      "title": "Geschäftsmodell",
+      "cards": [
+        { "value": "$69", "label": "pro Adapter" },
+        { "value": "$0", "label": "Abo pro Monat" }
+      ],
+      "text": "Wir verkaufen das Gerät. Die Festplatte hat der Kunde schon – oder kauft sie im Laden um die Ecke.",
+      "notes": ["Kein Abo ist unser Verkaufsargument", "Billiger als jeder Online-Speicher"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Nächste Schritte",
+      "items": [
+        { "date": "Aug 2013", "text": "Kampagne läuft" },
+        { "date": "Dez 2013", "text": "Auslieferung an alle Unterstützer" },
+        { "date": "Danach", "text": "Verkauf im Netz und im Handel" }
+      ],
+      "notes": ["Wofür ist das Geld?", "Hardware ist fast fertig, jetzt die Apps"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Adapter-Umsatz",
+      "bars": [
+        { "label": "1.000 Stück", "value": 69000, "text": "$0,07 Mio." },
+        { "label": "10.000 Stück", "value": 690000, "text": "$0,7 Mio." },
+        { "label": "50.000 Stück", "value": 3450000, "text": "$3,5 Mio." }
+      ],
+      "footnote": "Annahme: $69 pro Adapter. Rechenbeispiel, keine Prognose.",
+      "notes": ["Jeder Haushalt mit Router ist ein Kunde", "Groß denken!"]
+    }
+  ],
+  "reveal": {
+    "basis": "Lima (Frankreich)",
+    "headline": "Die Hardware war schnell fertig – die Software brauchte zwei Jahre.",
+    "timeline": [
+      { "date": "Sep 2013", "text": "12.840 Unterstützer geben $1,2 Mio." },
+      { "date": "Juni 2014", "text": "Ein Risikokapitalgeber steckt $2,5 Mio. hinein." },
+      {
+        "date": "Juli 2015",
+        "text": "Auslieferung zwei Jahre zu spät, die Software ist noch nicht fertig. Online-Speicher sind inzwischen billiger."
+      },
+      {
+        "date": "Anfang 2017",
+        "text": "Geldprobleme: Für Produktion und Versand fehlt das Geld, ein Deal platzt."
+      },
+      {
+        "date": "Feb 2019",
+        "text": "Das Geld ist weg, die Firma schließt. Ohne Server gehen Fernzugriff und Teilen nicht mehr."
+      }
+    ],
+    "summary": "2019 war die Firma pleite – die Adapter laufen nur noch im eigenen Heimnetz.",
+    "art": "offline"
+  }
+}

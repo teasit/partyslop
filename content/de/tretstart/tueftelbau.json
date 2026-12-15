@@ -1,0 +1,245 @@
+{
+  "name": "Tüftelbau",
+  "tagline": "Der Metallbaukasten für echte Roboter.",
+  "pitchDate": "2013",
+  "origin": "crowd",
+  "tier": {
+    "multiplier": 8,
+    "label": "Riesenerfolg"
+  },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „Makeblock“ (Version vom 11. Dezember 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Makeblock&oldid=1390954039"
+    }
+  },
+  "facts": [
+    {
+      "value": "März 2012",
+      "claim": "Gründung in Shenzhen",
+      "source": "wiki",
+      "via": "Free to Make (Buch, 2016)"
+    },
+    {
+      "value": "$23.000",
+      "claim": "Erste Finanzierung durch einen Hardware-Accelerator",
+      "source": "wiki",
+      "via": "Free to Make (Buch, 2016)"
+    },
+    {
+      "value": "Dez 2012",
+      "claim": "Vorstellung der Roboter-Bauplattform, internationale Berichte",
+      "source": "wiki",
+      "via": "Free to Make (Buch, 2016)"
+    },
+    {
+      "value": "Arduino",
+      "claim": "Elektronik auf Basis der offenen Arduino-Plattform",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "2013",
+      "claim": "Crowdfunding-Kampagne – als erste Firma aus China auf der Plattform",
+      "source": "wiki",
+      "via": "Free to Make (Buch, 2016)"
+    },
+    {
+      "value": "2013",
+      "claim": "Der Gründer steht auf einer Liste der 30 besten Gründer unter 30 in China",
+      "source": "wiki",
+      "via": "makeblock.com"
+    },
+    {
+      "value": "April 2015",
+      "claim": "Start eines Einsteiger-Lernroboters für Kinder und eines Zeichenroboters",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "80 Länder / 1.000",
+      "claim": "Ende 2015: Verkauf in über 80 Ländern, über 1.000 Bildungspartner",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "4,5 Mio.",
+      "claim": "Nutzer weltweit im Dezember 2017",
+      "source": "wiki",
+      "via": "Yahoo Finance, CES 2018"
+    },
+    {
+      "value": "$44 Mio. / $367 Mio.",
+      "claim": "Serie C 2018 bei $367 Mio. Bewertung",
+      "source": "wiki",
+      "via": "The Robot Report, 31.08.2018"
+    },
+    {
+      "value": "140 Länder / 10 Mio. / 20.000",
+      "claim": "Verkauf in über 140 Ländern, über 10 Mio. Nutzer an 20.000 Schulen",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "ca. 70 %",
+      "claim": "Anteil der Verkäufe außerhalb Chinas, größter Markt USA",
+      "source": "wiki",
+      "via": "EdSurge, 31.08.2018"
+    },
+    {
+      "value": "$100.000 / $1 Mio. / $10 Mio.",
+      "claim": "Umsatz bei 1.000 / 10.000 / 100.000 Baukästen à angenommenen $100",
+      "source": "calc",
+      "via": "Stückzahl × $100 (Annahme)"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Tüftelbau",
+      "text": "Der Metallbaukasten für echte Roboter.",
+      "kicker": "Schrauben, stecken, programmieren – fertig ist der Roboter.",
+      "art": ["robot"],
+      "notes": ["Begrüßen, Namen sagen", "Frage: Wer hat als Kind mit Baukästen gespielt?"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Roboter bauen ist zu schwer",
+      "bullets": [
+        "Spielzeugbaukästen sind zu wackelig",
+        "Profi-Teile sind teuer und kompliziert",
+        "Elektronik und Mechanik passen nicht zusammen"
+      ],
+      "art": ["mess"],
+      "notes": ["Bastler kaufen Teile bei zehn Händlern – und nichts passt"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Ein Baukasten aus stabilen Metallteilen, Motoren und Elektronik, die alle zusammenpassen.",
+      "bullets": [
+        "Elektronik auf Basis einer offenen Bastelplattform",
+        "Für Anfänger und Profis",
+        "Unbegrenzt erweiterbar"
+      ],
+      "art": ["parts", "robot"],
+      "notes": ["Ein System, ein Raster, alles passt"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        {
+          "art": "parts",
+          "text": "Teile zusammenschrauben"
+        },
+        {
+          "art": "board",
+          "text": "Elektronik anstecken und programmieren"
+        },
+        {
+          "art": "robot",
+          "text": "Der Roboter fährt los"
+        }
+      ],
+      "notes": ["Vom Bausatz zum fahrenden Roboter an einem Nachmittag"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Für wen?",
+      "bullets": [
+        "Schulen: Technik und Programmieren zum Anfassen",
+        "Maker und Bastler",
+        "Unis und Labore für schnelle Prototypen",
+        "Eltern und Kinder"
+      ],
+      "notes": ["Schulen sind der größte Markt"]
+    },
+    {
+      "layout": "model",
+      "title": "Geschäftsmodell",
+      "cards": [
+        {
+          "value": "Baukasten",
+          "label": "Einstieg"
+        },
+        {
+          "value": "Erweiterungen",
+          "label": "Motoren, Sensoren, Teile"
+        }
+      ],
+      "text": "Wer einmal baut, will mehr: Jeder Baukasten lässt sich mit neuen Teilen erweitern.",
+      "notes": ["Kleine Einstiegspreise, viele Nachkäufe"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Team & nächste Schritte",
+      "items": [
+        {
+          "date": "März 2012",
+          "text": "Gründung in Shenzhen, $23.000 vom Accelerator"
+        },
+        {
+          "date": "Dez 2012",
+          "text": "Vorstellung der Bauplattform"
+        },
+        {
+          "date": "Als Nächstes",
+          "text": "Crowdfunding, Verkauf weltweit, Bausätze für Schulen"
+        }
+      ],
+      "notes": ["Wir sind die erste Firma aus China, die es so versucht"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Baukästen",
+      "bars": [
+        {
+          "label": "1.000 Kästen",
+          "value": 100000,
+          "text": "$100.000"
+        },
+        {
+          "label": "10.000 Kästen",
+          "value": 1000000,
+          "text": "$1 Mio."
+        },
+        {
+          "label": "100.000 Kästen",
+          "value": 10000000,
+          "text": "$10 Mio."
+        }
+      ],
+      "footnote": "Annahme: $100 pro Baukasten. Rechenbeispiel, keine Prognose.",
+      "notes": ["Ohne Erweiterungen gerechnet!"]
+    }
+  ],
+  "reveal": {
+    "basis": "Makeblock (China)",
+    "headline": "Aus $23.000 Startkapital wurde ein Lernroboter für Millionen Schulkinder.",
+    "timeline": [
+      {
+        "date": "2013",
+        "text": "Als erste Firma aus China startet sie eine Kampagne auf der Plattform."
+      },
+      {
+        "date": "2015",
+        "text": "Ein Einsteiger-Roboter für Kinder; Verkauf in über 80 Ländern."
+      },
+      {
+        "date": "Dez 2017",
+        "text": "Über 4,5 Mio. Nutzer weltweit."
+      },
+      {
+        "date": "2018",
+        "text": "$44 Mio. in der Serie C bei $367 Mio. Bewertung."
+      },
+      {
+        "date": "Heute",
+        "text": "Über 10 Mio. Nutzer an 20.000 Schulen in über 140 Ländern."
+      }
+    ],
+    "summary": "Die Firma gehört zu den großen Anbietern von Lernrobotern; rund 70 % des Geschäfts liegt außerhalb Chinas.",
+    "art": "school"
+  }
+}

@@ -1,0 +1,185 @@
+{
+  "name": "Schlachtballade",
+  "tagline": "Taktik Zug um Zug – vom Meister des Genres.",
+  "pitchDate": "2014-01",
+  "origin": "crowd",
+  "tier": { "multiplier": 0, "label": "Pleite" },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „Unsung Story“ (Version vom 23. Oktober 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Unsung_Story&oldid=1381497090"
+    }
+  },
+  "facts": [
+    {
+      "value": "Sept. 2013",
+      "claim": "Bekannter Regisseur eines Taktik-Rollenspiel-Klassikers kündigt das Projekt an",
+      "source": "wiki",
+      "via": "USGamer, 14.01.2014"
+    },
+    {
+      "value": "Jan 2014",
+      "claim": "Start der Crowdfunding-Kampagne bei einem kleinen Spielestudio",
+      "source": "wiki",
+      "via": "USGamer, 14.01.2014"
+    },
+    {
+      "value": "Künstler + Komponist",
+      "claim": "Bekannter Zeichner und Komponist des Klassikers sind dabei",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "2015",
+      "claim": "Geplanter Erscheinungstermin",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$660.126",
+      "claim": "Ergebnis der Kampagne, Ziel einen Tag vor Schluss erreicht",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Sept. 2015",
+      "claim": "Verschiebung auf 2016",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Feb 2016",
+      "claim": "Entwicklung mangels Mitteln gestoppt",
+      "source": "wiki",
+      "via": "Polygon, 08.02.2016"
+    },
+    {
+      "value": "Aug 2017",
+      "claim": "Rechte an ein anderes Studio verkauft, das von vorn beginnt",
+      "source": "wiki",
+      "via": "Kickstarter-Update, 01.08.2017"
+    },
+    {
+      "value": "17.12.2020",
+      "claim": "Vorabversion mit Kapitel 1: 7 Missionen, ca. 4 Stunden, überwiegend negative Kritiken",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "2021",
+      "claim": "Letztes Update des Spiels",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$300.000 – $3 Mio.",
+      "claim": "Rechenbeispiel: 10.000 bis 100.000 Käufer zu $30",
+      "source": "calc",
+      "via": "10.000 × $30; 100.000 × $30"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Schlachtballade",
+      "text": "Taktik Zug um Zug – vom Meister des Genres.",
+      "kicker": "Ein Rollenspiel, in dem jede Schlacht eine Geschichte erzählt.",
+      "art": ["board"],
+      "notes": ["Begrüßen, Namen sagen", "Wer liebt Rundentaktik? Hände hoch!"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Ein Klassiker ohne Nachfolger",
+      "bullets": [
+        "Das große Taktik-Rollenspiel der 90er hat Millionen Fans",
+        "Einen echten Nachfolger gab es nie",
+        "Große Verlage setzen lieber auf Action"
+      ],
+      "art": ["scroll"],
+      "notes": ["Die Fans warten seit Jahren", "Wir holen den Meister zurück"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Ein neues Taktik-Rollenspiel: Figuren rücken auf einem Feldraster vor, jede Schlacht formt die Geschichte eines Krieges.",
+      "bullets": [
+        "Rundentaktik auf Höhenstufen",
+        "Viele Berufe und Fähigkeiten",
+        "Geschichte aus der Sicht einfacher Leute"
+      ],
+      "art": ["board", "knight"],
+      "notes": ["Tiefe statt Hektik", "Erwachsene Geschichte"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        { "art": "knight", "text": "Truppe zusammenstellen" },
+        { "art": "board", "text": "Zug um Zug kämpfen" },
+        { "art": "scroll", "text": "Die Geschichte weiterschreiben" }
+      ],
+      "notes": ["Einfach zu verstehen", "Jede Entscheidung zählt"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Unser Vorsprung",
+      "bullets": [
+        "Der Regisseur des Klassikers schreibt und leitet",
+        "Zeichner und Komponist des Klassikers sind dabei",
+        "Ein Studio mit Erfahrung in Taktik- und Kartenspielen",
+        "Angekündigt im September 2013 – die Fans jubeln"
+      ],
+      "notes": ["Das Traumteam des Genres", "Namen nicht nennen, nur andeuten"]
+    },
+    {
+      "layout": "model",
+      "title": "Geschäftsmodell",
+      "cards": [
+        { "value": "Jan 2014", "label": "Start der Kampagne" },
+        { "value": "2015", "label": "Erscheinen geplant" }
+      ],
+      "text": "Die Fans finanzieren die Entwicklung vor, danach verkaufen wir am PC und auf weiteren Geräten.",
+      "notes": ["Fans sind unsere ersten Kunden", "Mehr Geld = mehr Kapitel"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Nächste Schritte",
+      "items": [
+        { "date": "Sept. 2013", "text": "Projekt angekündigt" },
+        { "date": "Jan 2014", "text": "Kampagne startet" },
+        { "date": "2015", "text": "Das Spiel erscheint" }
+      ],
+      "notes": ["Rund ein Jahr Entwicklung", "Unterstützer bekommen das Spiel zuerst"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Verkäufe",
+      "bars": [
+        { "label": "10.000 Käufer", "value": 300000, "text": "$300.000" },
+        { "label": "30.000 Käufer", "value": 900000, "text": "$900.000" },
+        { "label": "100.000 Käufer", "value": 3000000, "text": "$3 Mio." }
+      ],
+      "footnote": "Annahme: $30 pro Spiel. Rechenbeispiel, keine Prognose.",
+      "notes": ["Der Klassiker verkaufte sich millionenfach", "Groß denken!"]
+    }
+  ],
+  "reveal": {
+    "basis": "Unsung Story von Playdek (USA)",
+    "headline": "Nach zwei Jahren ging das Geld aus – das Spiel wurde verkauft und nie fertig.",
+    "timeline": [
+      {
+        "date": "Feb 2014",
+        "text": "Die Kampagne bringt $660.126, das Ziel wird erst einen Tag vor Schluss erreicht."
+      },
+      { "date": "Sept. 2015", "text": "Das Spiel wird auf 2016 verschoben." },
+      { "date": "Feb 2016", "text": "Die Entwicklung stoppt mangels Mitteln." },
+      { "date": "Aug 2017", "text": "Ein anderes Studio kauft die Rechte und fängt von vorn an." },
+      {
+        "date": "Dez 2020",
+        "text": "Eine Vorabversion mit 7 Missionen erscheint und bekommt überwiegend schlechte Kritiken."
+      }
+    ],
+    "summary": "Das ursprüngliche Studio gab das Projekt auf; seit 2021 gab es kein Update mehr.",
+    "art": "ruin"
+  }
+}

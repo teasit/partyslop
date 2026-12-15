@@ -1,0 +1,207 @@
+{
+  "name": "Pulverrad",
+  "tagline": "Snowboarden auf der Straße – auf nur einem Rad.",
+  "pitchDate": "2014-01",
+  "origin": "crowd",
+  "tier": { "multiplier": 5, "label": "Starker Erfolg" },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „Onewheel“ (Version vom 11. Dezember 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Onewheel&oldid=1390941683"
+    },
+    "bridge": {
+      "title": "The Bridge, 27.01.2014",
+      "url": "https://thebridge.jp/2014/01/onewheel"
+    },
+    "abc": {
+      "title": "ABC13 (KTRK), 2014",
+      "url": "https://abc13.com/archive/9405471"
+    }
+  },
+  "facts": [
+    {
+      "value": "2013",
+      "claim": "Gründung der Firma in Kalifornien",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "06.01.2014",
+      "claim": "Start der Crowdfunding-Kampagne und Vorstellung auf einer Technikmesse",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$100.000",
+      "claim": "Finanzierungsziel der Kampagne",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    { "value": "ab $1.300", "claim": "Vorbestellpreis", "source": "abc", "via": "Artikeltext" },
+    {
+      "value": "ca. 19 km/h",
+      "claim": "Höchstgeschwindigkeit (12 mph)",
+      "source": "bridge",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "6,5–9,5 km",
+      "claim": "Reichweite pro Ladung (4–6 Meilen)",
+      "source": "bridge",
+      "via": "Artikeltext"
+    },
+    { "value": "ca. 20 Min.", "claim": "Ladezeit", "source": "bridge", "via": "Artikeltext" },
+    {
+      "value": "September",
+      "claim": "geplante Auslieferung der ersten Boards",
+      "source": "abc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "über $630.000",
+      "claim": "Crowdfunding-Ergebnis bis 27.01.2014",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    { "value": "9", "claim": "Modelle bis 2024", "source": "wiki", "via": "Artikeltext" },
+    {
+      "value": "Nov 2022",
+      "claim": "US-Verbraucherschutzbehörde rät, die Boards nicht mehr zu nutzen",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Sep 2023",
+      "claim": "Rückruf aller Boards per Software-Update",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "über 300.000",
+      "claim": "Fahrerinnen und Fahrer weltweit, in 139 Ländern",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$2.900–3.500",
+      "claim": "Preis des stärksten Modells ab 2023",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$1,3 Mio. / $6,5 Mio. / $13 Mio.",
+      "claim": "Rechenbeispiel Umsatz",
+      "source": "calc",
+      "via": "1.000 / 5.000 / 10.000 Boards × $1.300"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Pulverrad",
+      "text": "Snowboarden auf der Straße – auf nur einem Rad.",
+      "kicker": "Ein ganz neues Fahrgefühl. Seid die Ersten!",
+      "art": ["board"],
+      "notes": ["Begrüßen, Namen sagen", "Wer fährt hier Snowboard oder Surfbrett?"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Schnee gibt's nur im Winter",
+      "bullets": [
+        "Snowboarden geht nur ein paar Wochen im Jahr",
+        "Skateboards brauchen glatten Asphalt",
+        "Kieswege und Wiesen sind tabu"
+      ],
+      "art": ["snow"],
+      "notes": ["Das Gefühl im Tiefschnee – kennt ihr das?", "Wir holen es auf die Straße"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Ein Brett mit einem einzigen, dicken Reifen in der Mitte. Sensoren halten es im Gleichgewicht, ein Motor im Rad treibt es an.",
+      "bullets": [
+        "Nach vorn lehnen: Gas",
+        "Nach hinten lehnen: Bremsen",
+        "Fährt auch auf Gras und Kies"
+      ],
+      "art": ["board", "lean"],
+      "notes": ["Kein Knopf, keine Fernbedienung", "Der Körper steuert alles"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        { "art": "plug", "text": "Ca. 20 Minuten laden" },
+        { "art": "lean", "text": "Seitlich draufstellen, leicht nach vorn lehnen" },
+        { "art": "board", "text": "Bis zu 6,5–9,5 km über Straße und Wiese" }
+      ],
+      "notes": ["Kurze Ladezeit betonen", "Nach ein paar Minuten kann es jeder"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Technik",
+      "bullets": [
+        "Motor direkt im Reifen",
+        "Sensoren messen ständig die Lage des Bretts",
+        "Bis ca. 19 km/h",
+        "App über Bluetooth"
+      ],
+      "notes": ["Ingenieur aus einer bekannten Designfirma", "Wie ein Snowboard, nur mit Strom"]
+    },
+    {
+      "layout": "model",
+      "title": "Geschäftsmodell",
+      "cards": [
+        { "value": "ab $1.300", "label": "pro Board" },
+        { "value": "$100.000", "label": "Ziel der Kampagne" }
+      ],
+      "text": "Mit der Kampagne finanzieren wir die erste Serie. Danach: Händler und Sportläden.",
+      "notes": ["Unterstützer bekommen ihr Board zuerst", "Ein Sportgerät, kein Spielzeug"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Nächste Schritte",
+      "items": [
+        { "date": "2013", "text": "Gründung" },
+        {
+          "date": "Jan 2014",
+          "text": "Vorstellung auf einer großen Technikmesse und Start der Kampagne"
+        },
+        { "date": "September", "text": "Die ersten Boards gehen an die Unterstützer" }
+      ],
+      "notes": ["Messeauftritt erwähnen", "Termin selbstbewusst nennen"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz",
+      "bars": [
+        { "label": "1.000 Boards", "value": 1300000, "text": "$1,3 Mio." },
+        { "label": "5.000 Boards", "value": 6500000, "text": "$6,5 Mio." },
+        { "label": "10.000 Boards", "value": 13000000, "text": "$13 Mio." }
+      ],
+      "footnote": "Annahme: $1.300 pro Board. Rechenbeispiel, keine Prognose.",
+      "notes": ["Surfer, Snowboarder, Skater – alle sind Kunden", "Groß denken!"]
+    }
+  ],
+  "reveal": {
+    "basis": "Onewheel / Future Motion (USA)",
+    "headline": "Aus dem Brett mit einem Rad wurde eine eigene Sportart.",
+    "timeline": [
+      {
+        "date": "Jan 2014",
+        "text": "Die Kampagne bringt über $630.000 – mehr als sechsmal das Ziel."
+      },
+      {
+        "date": "2014–2024",
+        "text": "9 Modelle kommen auf den Markt; das stärkste kostet ab 2023 $2.900–3.500."
+      },
+      {
+        "date": "Nov 2022",
+        "text": "Die US-Verbraucherschutzbehörde rät, die Boards nicht mehr zu benutzen."
+      },
+      { "date": "Sep 2023", "text": "Rückruf aller Boards – gelöst per Software-Update." }
+    ],
+    "summary": "Über 300.000 Menschen in 139 Ländern fahren die Boards; die Firma ist weiter eigenständig.",
+    "art": "riders"
+  }
+}

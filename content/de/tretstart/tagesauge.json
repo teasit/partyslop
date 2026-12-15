@@ -1,0 +1,192 @@
+{
+  "name": "Tagesauge",
+  "tagline": "Die Kamera, die sich deinen Tag merkt.",
+  "pitchDate": "2012-10",
+  "origin": "crowd",
+  "tier": { "multiplier": 0, "label": "Pleite" },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „Narrative Clip“ (Version vom 26. November 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Narrative_Clip&oldid=1388129369"
+    }
+  },
+  "facts": [
+    {
+      "value": "2012",
+      "claim": "Entwicklungsstart bei einer schwedischen Firma",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "36 × 36 × 9 mm",
+      "claim": "Größe der Kamera",
+      "source": "wiki",
+      "via": "Memoto AB, 23.10.2012"
+    },
+    {
+      "value": "5 Megapixel",
+      "claim": "Auflösung der ersten Kamera",
+      "source": "wiki",
+      "via": "San Francisco Chronicle, 21.04.2016"
+    },
+    {
+      "value": "alle 30 Sekunden",
+      "claim": "Kamera macht automatisch ein Foto",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Cloud + App",
+      "claim": "Fotos werden abends hochgeladen und zu Momenten sortiert",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Frühjahr 2013",
+      "claim": "Geplanter Marktstart",
+      "source": "wiki",
+      "via": "SVT Nyheter"
+    },
+    {
+      "value": "1.200 / 8.400 / 438.000",
+      "claim": "Fotos pro Tag / Woche / Jahr bei 10 Stunden Tragezeit",
+      "source": "calc",
+      "via": "120 Fotos pro Stunde × 10 h; × 7; × 365"
+    },
+    {
+      "value": "$500.000",
+      "claim": "Ergebnis der Kampagne (Nov 2012)",
+      "source": "wiki",
+      "via": "Kickstarter; Memoto AB"
+    },
+    {
+      "value": "Herbst 2013",
+      "claim": "Erste Geräte an Unterstützer",
+      "source": "wiki",
+      "via": "Kickstarter-Update"
+    },
+    {
+      "value": "$3 Mio.",
+      "claim": "Risikokapital und neuer Firmenname (Okt 2013)",
+      "source": "wiki",
+      "via": "PetaPixel, 04.10.2013"
+    },
+    {
+      "value": "Jan 2015 / Anfang 2016",
+      "claim": "Zweites Modell vorgestellt / ausgeliefert",
+      "source": "wiki",
+      "via": "Narrative Blog, 03.09.2015"
+    },
+    {
+      "value": "Ende 2016",
+      "claim": "Firma schließt wegen Geldmangel und schwindendem Interesse der Investoren an Wearables",
+      "source": "wiki",
+      "via": "Narrative Blog, 10.10.2016"
+    },
+    {
+      "value": "Nov 2016",
+      "claim": "Reste übernimmt eine neue Firma früherer Gründer und Mitarbeiter",
+      "source": "wiki",
+      "via": "Narrative Blog, Nov 2016; TechCrunch, 31.10.2016"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Tagesauge",
+      "text": "Die Kamera, die sich deinen Tag merkt.",
+      "kicker": "Unterstützt uns beim Crowdfunding!",
+      "art": ["clip"],
+      "notes": ["Begrüßen, Namen sagen", "Die Kamera am Kragen zeigen"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Die schönsten Momente verpassen wir",
+      "bullets": [
+        "Wenn es schön ist, ist das Handy in der Tasche",
+        "Wer fotografiert, erlebt den Moment nicht",
+        "Woran erinnerst du dich vom letzten Dienstag?"
+      ],
+      "art": ["phone"],
+      "notes": ["Publikum fragen: Was habt ihr letzte Woche gegessen?"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Eine winzige Kamera zum Anklippen. Sie fotografiert ganz von allein.",
+      "bullets": ["Nur 36 × 36 × 9 mm", "Ein Foto alle 30 Sekunden", "Kein Knopf, kein Display"],
+      "art": ["clip", "album"],
+      "notes": ["Einfach anstecken und vergessen"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        { "art": "clip", "text": "Kamera an die Kleidung klippen" },
+        { "art": "cloud", "text": "Abends lädt sie alle Fotos hoch" },
+        { "art": "album", "text": "Die App sortiert den Tag in Momente" }
+      ],
+      "notes": ["Die Software macht die Arbeit, nicht du"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Warum jetzt?",
+      "bullets": [
+        "Kameras werden winzig und billig",
+        "Speicher in der Cloud kostet fast nichts",
+        "Alle teilen ihr Leben im Netz",
+        "5 Megapixel in einem Clip"
+      ],
+      "notes": ["Der Trend heißt Lifelogging", "Wir sind die Ersten für alle"]
+    },
+    {
+      "layout": "model",
+      "title": "Geschäftsmodell",
+      "cards": [
+        { "value": "Kamera", "label": "einmal kaufen" },
+        { "value": "Cloud", "label": "für alle Fotos und die App" }
+      ],
+      "text": "Erst das Gerät, dann der Dienst, der die Fotos speichert und ordnet.",
+      "notes": ["Wer seine Erinnerungen bei uns hat, bleibt"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Nächste Schritte",
+      "items": [
+        { "date": "2012", "text": "Entwicklung startet" },
+        { "date": "Okt 2012", "text": "Crowdfunding" },
+        { "date": "Frühjahr 2013", "text": "Marktstart" }
+      ],
+      "notes": ["In wenigen Monaten am Kragen"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: So viele Erinnerungen",
+      "bars": [
+        { "label": "pro Tag", "value": 1200, "text": "1.200 Fotos" },
+        { "label": "pro Woche", "value": 8400, "text": "8.400 Fotos" },
+        { "label": "pro Jahr", "value": 438000, "text": "438.000 Fotos" }
+      ],
+      "footnote": "Annahme: 10 Stunden am Tag getragen, ein Foto alle 30 Sekunden. Rechenbeispiel, keine Prognose.",
+      "notes": ["Nie wieder etwas vergessen"]
+    }
+  ],
+  "reveal": {
+    "basis": "Narrative / Memoto (Schweden)",
+    "headline": "Ein Foto alle 30 Sekunden – doch das Geld reichte nicht bis zum Durchbruch.",
+    "timeline": [
+      { "date": "Nov 2012", "text": "Die Kampagne bringt $500.000 ein." },
+      {
+        "date": "Herbst 2013",
+        "text": "Erste Kameras gehen raus, die Firma holt $3 Mio. Risikokapital."
+      },
+      { "date": "Anfang 2016", "text": "Das zweite Modell mit Video und WLAN wird ausgeliefert." },
+      {
+        "date": "Ende 2016",
+        "text": "Kein Geld mehr, Investoren verlieren das Interesse an Wearables: Die Firma schließt."
+      }
+    ],
+    "summary": "Die Firma schloss Ende 2016; Reste und Cloud-Dienst übernahm eine kleine Nachfolgefirma früherer Mitarbeiter.",
+    "art": "dark"
+  }
+}

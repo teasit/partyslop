@@ -1,0 +1,264 @@
+{
+  "name": "Drachenrunde",
+  "tagline": "Das Rollenspiel für zwei – Zug um Zug, wie früher am Tisch.",
+  "pitchDate": "2013",
+  "origin": "crowd",
+  "tier": {
+    "multiplier": 10,
+    "label": "Jackpot"
+  },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „Larian Studios“ (Version vom 10. Dezember 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Larian_Studios&oldid=1390711003"
+    },
+    "bg3": {
+      "title": "Wikipedia: „Baldur's Gate 3“ (Version vom 8. Dezember 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Baldur's_Gate_3&oldid=1390263202"
+    }
+  },
+  "facts": [
+    {
+      "value": "1996",
+      "claim": "Gründung des Studios in Belgien",
+      "source": "wiki",
+      "via": "IGN, 07.12.2003"
+    },
+    {
+      "value": "2002",
+      "claim": "Erstes eigenes Rollenspiel der Reihe, preisgekrönt",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "2010",
+      "claim": "Fortsetzung erscheint für Konsole und PC",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$400.000",
+      "claim": "Ziel der Crowdfunding-Kampagne für ein rundenbasiertes Rollenspiel",
+      "source": "wiki",
+      "via": "Kickstarter-Seite"
+    },
+    {
+      "value": "€3 Mio.",
+      "claim": "Geplantes Budget, doppelt so viel wie das Studio an Geld hatte",
+      "source": "wiki",
+      "via": "PC Gamer, 03.03.2015"
+    },
+    {
+      "value": "$944.282",
+      "claim": "Ergebnis der Kampagne",
+      "source": "wiki",
+      "via": "Kickstarter-Seite"
+    },
+    {
+      "value": "€4,5 Mio.",
+      "claim": "Tatsächliche Kosten; ohne Erfolg wäre das Studio pleite gewesen",
+      "source": "wiki",
+      "via": "PC Gamer, 03.03.2015"
+    },
+    {
+      "value": "Juni 2014",
+      "claim": "Spiel erscheint, schnellster Verkaufsstart der Firmengeschichte",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "14.09.2017",
+      "claim": "Nachfolger, ebenfalls per Crowdfunding in Stunden finanziert, erscheint",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "03.08.2023",
+      "claim": "Großes Lizenz-Rollenspiel erscheint, gewinnt den wichtigsten Spielepreis des Jahres",
+      "source": "wiki",
+      "via": "PC Gamer, 07.12.2023"
+    },
+    {
+      "value": "Minderheitsanteil",
+      "claim": "Ein großer Technologiekonzern steigt als Minderheitsgesellschafter ein",
+      "source": "wiki",
+      "via": "GameStar, 10.10.2023"
+    },
+    {
+      "value": "15 Mio.",
+      "claim": "Verkaufte Kopien des Lizenz-Rollenspiels bis November 2024",
+      "source": "bg3",
+      "via": "Irish Independent, Nov 2024"
+    },
+    {
+      "value": "€249 Mio.",
+      "claim": "Gewinn vor Steuern 2023, zwanzigmal so viel wie im Vorjahr",
+      "source": "bg3",
+      "via": "Irish Independent, Nov 2024"
+    },
+    {
+      "value": "6",
+      "claim": "Weitere Länder mit eigenen Studios",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$1,5 – 15 Mio.",
+      "claim": "Rechenbeispiel: 50.000 bis 500.000 Käufer zu $30",
+      "source": "calc",
+      "via": "50.000 × $30; 500.000 × $30"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Drachenrunde",
+      "text": "Das Rollenspiel für zwei – Zug um Zug, wie früher am Tisch.",
+      "kicker": "Ein großes Fantasy-Abenteuer, das man zu zweit spielt.",
+      "art": ["duo"],
+      "notes": ["Begrüßen, Namen sagen", "Wer hat früher Rollenspiele am Küchentisch gespielt?"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Große Rollenspiele sind Einzelgänger",
+      "bullets": [
+        "Moderne Rollenspiele setzen auf Action",
+        "Taktische Runden gibt es kaum noch",
+        "Gemeinsam spielen? Meist nur online mit Fremden"
+      ],
+      "art": ["common/tv"],
+      "notes": ["Die alten Fans fühlen sich vergessen", "Freunde wollen zusammen spielen"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Ein klassisches Rollenspiel mit Kämpfen in Runden, einer freien Welt und zwei Helden, die zwei Freunde gemeinsam steuern.",
+      "bullets": [
+        "Zug um Zug kämpfen",
+        "Die Welt reagiert auf alles",
+        "Zu zweit streiten, wer recht hat"
+      ],
+      "art": ["duo", "hourglass"],
+      "notes": ["Die zwei Helden können sich uneinig sein"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        {
+          "art": "duo",
+          "text": "Zwei Helden bauen"
+        },
+        {
+          "art": "hourglass",
+          "text": "In Runden kämpfen"
+        },
+        {
+          "art": "castle",
+          "text": "Die Welt erkunden"
+        }
+      ],
+      "notes": ["Wie ein Brettspiel am Bildschirm", "Jede Lösung ist erlaubt"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Unser Vorsprung",
+      "bullets": [
+        "Seit 1996 machen wir Spiele",
+        "Unser erstes Rollenspiel von 2002 wurde ausgezeichnet",
+        "Eigene Spielwelt mit treuen Fans",
+        "Ein Studio ohne Verlag – wir entscheiden selbst"
+      ],
+      "notes": [
+        "Kein Neuling, sondern ein erfahrenes Team",
+        "Unabhängig heißt: das Spiel, das wir wollen"
+      ]
+    },
+    {
+      "layout": "model",
+      "title": "Geschäftsmodell",
+      "cards": [
+        {
+          "value": "$400.000",
+          "label": "Ziel der Kampagne"
+        },
+        {
+          "value": "seit 1996",
+          "label": "Erfahrung im Studio"
+        }
+      ],
+      "text": "Die Fans zahlen vor, wir machen das Spiel fertig und verkaufen es weltweit als Download.",
+      "notes": ["Ohne Verlag bleibt mehr pro Kopie bei uns", "Die Fans testen mit"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Nächste Schritte",
+      "items": [
+        {
+          "date": "1996",
+          "text": "Studio gegründet"
+        },
+        {
+          "date": "2013",
+          "text": "Kampagne startet"
+        },
+        {
+          "date": "Als Nächstes",
+          "text": "Fertiges Spiel für alle Unterstützer"
+        }
+      ],
+      "notes": ["Wir haben schon viel geliefert", "Jetzt das Spiel unseres Lebens"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Verkäufe",
+      "bars": [
+        {
+          "label": "50.000 Käufer",
+          "value": 1500000,
+          "text": "$1,5 Mio."
+        },
+        {
+          "label": "200.000 Käufer",
+          "value": 6000000,
+          "text": "$6 Mio."
+        },
+        {
+          "label": "500.000 Käufer",
+          "value": 15000000,
+          "text": "$15 Mio."
+        }
+      ],
+      "footnote": "Annahme: $30 pro Spiel. Rechenbeispiel, keine Prognose.",
+      "notes": ["Ein Hit trägt das Studio für Jahre", "Groß denken!"]
+    }
+  ],
+  "reveal": {
+    "basis": "Larian Studios (Belgien), Divinity: Original Sin",
+    "headline": "Fast pleite – zehn Jahre später das Spiel des Jahres.",
+    "timeline": [
+      {
+        "date": "2013",
+        "text": "Die Kampagne bringt $944.282, mehr als doppelt so viel wie das Ziel."
+      },
+      {
+        "date": "Juni 2014",
+        "text": "Das Spiel kostet €4,5 Mio. statt €3 Mio. – ohne Erfolg wäre das Studio pleite gewesen. Es wird der schnellste Verkaufsstart der Firmengeschichte."
+      },
+      {
+        "date": "Sep 2017",
+        "text": "Der Nachfolger, wieder per Crowdfunding in Stunden finanziert, erscheint."
+      },
+      {
+        "date": "Aug 2023",
+        "text": "Ein großes Lizenz-Rollenspiel erscheint, wird Spiel des Jahres und verkauft sich bis Ende 2024 15 Mio. Mal."
+      },
+      {
+        "date": "2023",
+        "text": "Das Studio macht €249 Mio. Gewinn vor Steuern; ein großer Technologiekonzern ist mit einem Minderheitsanteil dabei."
+      }
+    ],
+    "summary": "Aus dem fast pleiten Studio wurde einer der bekanntesten Rollenspiel-Entwickler der Welt, mit Studios in 6 weiteren Ländern.",
+    "art": "trophy"
+  }
+}

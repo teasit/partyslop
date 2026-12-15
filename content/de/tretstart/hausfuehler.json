@@ -1,0 +1,215 @@
+{
+  "name": "Hausfühler",
+  "tagline": "Dein Zuhause meldet sich, bevor etwas passiert.",
+  "pitchDate": "2012-09",
+  "origin": "crowd",
+  "tier": { "multiplier": 8, "label": "Riesenerfolg" },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „SmartThings“ (Version vom 11. Dezember 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=SmartThings&oldid=1390925558"
+    },
+    "atd": {
+      "title": "AllThingsD: „SmartThings, a Kickstarter Hit, Raises $3M More From VCs and Angels“ (4. Dezember 2012)",
+      "url": "https://allthingsd.com/20121204/smartthings-a-kickstarter-hit-raises-3m-more-from-vcs-and-angels/"
+    },
+    "tc14": {
+      "title": "TechCrunch: „SmartThings Acquired By Samsung For Around $200 Million“ (14. August 2014)",
+      "url": "https://techcrunch.com/2014/08/14/smartthings-acquired-by-samsung-for-around-200-million/"
+    }
+  },
+  "facts": [
+    {
+      "value": "$80.000",
+      "claim": "Schaden durch geplatzte Wasserrohre im leerstehenden Ferienhaus des Gründers",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "2011–2012",
+      "claim": "Bau des Prototyps durch die Gründer",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Sep 2012",
+      "claim": "Start der Kickstarter-Kampagne",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Hub + Sensoren",
+      "claim": "Startset: Bewegungsmelder, Tür-Sensoren, Anwesenheits-Anhänger, Steckdosen-Aufsatz",
+      "source": "atd",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Ein Hub für alles",
+      "claim": "Viele Geräte laufen über denselben zentralen Hub; Entwickler bauen Apps dafür",
+      "source": "atd",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Schalter, Wassermelder, Schlösser",
+      "claim": "Lichtschalter, Wassersensoren und Türschlösser per App steuern und überwachen",
+      "source": "tc14",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$1,2 Mio. / 5.600",
+      "claim": "Kickstarter-Ergebnis und Unterstützer, mehr als das Vierfache des Ziels",
+      "source": "atd",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "ca. 750",
+      "claim": "Unterstützer, die selbst Entwickler oder Gerätehersteller sind",
+      "source": "atd",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$3 Mio.",
+      "claim": "Startkapital im Dezember 2012",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Aug 2013",
+      "claim": "Marktstart der Produkte",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$12,5 Mio.",
+      "claim": "Finanzierungsrunde Ende 2013",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "ca. $200 Mio.",
+      "claim": "Kaufpreis eines großen Elektronikkonzerns im August 2014 (geschätzt, nicht offiziell)",
+      "source": "tc14",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "2020",
+      "claim": "Wechsel zu reiner Software; Hardware bauen andere Hersteller",
+      "source": "wiki",
+      "via": "Artikeltext"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Hausfühler",
+      "text": "Dein Zuhause meldet sich, bevor etwas passiert.",
+      "kicker": "Unterstütze uns und mach dein Zuhause schlau.",
+      "art": ["hub"],
+      "notes": ["Begrüßen, Namen sagen", "Frage: Wisst ihr gerade, ob eure Haustür zu ist?"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Was zu Hause passiert, merkst du zu spät",
+      "bullets": [
+        "Im leeren Ferienhaus eines Gründers platzten im Winter die Rohre",
+        "Schaden: $80.000",
+        "Ein kleiner Sensor hätte rechtzeitig gewarnt"
+      ],
+      "art": ["pipe"],
+      "notes": ["Die Geschichte erzählen – sie ist echt", "Jeder hat Angst vor so einem Anruf"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Ein kleiner Hub und Sensoren, die du überall hinklebst. Alles meldet sich bei einer App auf deinem Handy.",
+      "bullets": [
+        "Tür offen? Du weißt es",
+        "Wasser am Boden? Du weißt es",
+        "Licht und Schlösser per App"
+      ],
+      "art": ["hub", "sensor"],
+      "notes": ["Kein Elektriker nötig", "Einstecken, ankleben, fertig"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        { "art": "sensor", "text": "Sensoren an Tür, Fenster, Boden" },
+        { "art": "hub", "text": "Der Hub sammelt alles ein" },
+        { "art": "phone", "text": "Die App meldet sich sofort" }
+      ],
+      "notes": ["Funk statt Kabel", "Auch von unterwegs"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Das Startset",
+      "bullets": [
+        "Bewegungsmelder",
+        "Sensoren für Türen und Fenster",
+        "Anhänger: Wer ist zu Hause?",
+        "Aufsatz für die Steckdose"
+      ],
+      "art": ["sensor"],
+      "notes": ["Alles in einer Kiste", "Später beliebig erweitern"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Unser Vorsprung",
+      "bullets": [
+        "Offen für alle: Jeder Entwickler kann Apps und Geräte bauen",
+        "Ein Hub für Geräte vieler Hersteller",
+        "Prototyp läuft seit 2011",
+        "Funk statt Kabel: kein Elektriker nötig"
+      ],
+      "notes": [
+        "Wir wollen die Plattform sein, nicht nur ein Gerät",
+        "Je mehr Geräte, desto wertvoller"
+      ]
+    },
+    {
+      "layout": "model",
+      "title": "Geschäftsmodell",
+      "cards": [
+        { "value": "Startset", "label": "Hub + Sensoren" },
+        { "value": "App-Markt", "label": "Apps und Geräte von Partnern" }
+      ],
+      "text": "Wir verkaufen das Startset, Kunden kaufen Sensoren nach – und Partner bringen ihre Geräte auf unsere Plattform.",
+      "notes": [
+        "Wie beim Smartphone: Wer die Plattform hat, gewinnt",
+        "Jedes neue Gerät macht das Set wertvoller"
+      ]
+    },
+    {
+      "layout": "timeline",
+      "title": "Nächste Schritte",
+      "items": [
+        { "date": "2011–2012", "text": "Prototyp gebaut und getestet" },
+        { "date": "Sep 2012", "text": "Kampagne startet" },
+        { "date": "Danach", "text": "Startsets an Unterstützer, dann Verkauf an alle" }
+      ],
+      "notes": ["Wofür ist das Geld?", "Erste Serie und die Entwickler-Plattform"]
+    }
+  ],
+  "reveal": {
+    "basis": "SmartThings (USA)",
+    "headline": "Zwei Jahre nach der Kampagne kaufte ein Elektronikriese die Firma.",
+    "timeline": [
+      {
+        "date": "Sep 2012",
+        "text": "5.600 Unterstützer geben $1,2 Mio. – mehr als das Vierfache des Ziels."
+      },
+      { "date": "Dez 2012", "text": "$3 Mio. Startkapital von Investoren." },
+      {
+        "date": "Aug 2013",
+        "text": "Marktstart, kurz danach $12,5 Mio. aus einer weiteren Runde."
+      },
+      {
+        "date": "Aug 2014",
+        "text": "Ein großer Elektronikkonzern kauft die Firma, geschätzt für rund $200 Mio."
+      },
+      { "date": "2020", "text": "Die Marke lebt weiter – jetzt als reine Software-Plattform." }
+    ],
+    "summary": "Vom Kickstarter-Projekt zum Kauf für geschätzt $200 Mio. in nur zwei Jahren.",
+    "art": "hub"
+  }
+}

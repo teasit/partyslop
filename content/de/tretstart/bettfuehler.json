@@ -1,0 +1,177 @@
+{
+  "name": "Bettfühler",
+  "tagline": "Dein Bett lernt, wie du schläfst.",
+  "pitchDate": "2015",
+  "origin": "crowd",
+  "tier": { "multiplier": 8, "label": "Riesenerfolg" },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „Eight Sleep“ (Version vom 11. Dezember 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Eight_Sleep&oldid=1390956666"
+    }
+  },
+  "facts": [
+    {
+      "value": "2014",
+      "claim": "Gründung in San Francisco",
+      "source": "wiki",
+      "via": "Infobox; Artikeltext"
+    },
+    { "value": "4", "claim": "Gründerinnen und Gründer", "source": "wiki", "via": "Infobox" },
+    {
+      "value": "2015",
+      "claim": "Erste Produkte per Crowdfunding finanziert",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Schlafphasen, Raumtemperatur, Atmung",
+      "claim": "Was die smarte Matratze misst",
+      "source": "wiki",
+      "via": "Electronics360"
+    },
+    {
+      "value": "0,73 / 7,3 / 73 Mio.",
+      "claim": "Gemessene Nächte pro Jahr bei 1.000 / 10.000 / 100.000 Betten mit 2 Schläfern",
+      "source": "calc",
+      "via": "Betten × 2 × 365"
+    },
+    {
+      "value": "ab 2016",
+      "claim": "Mehrere Runden Risikokapital",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$14 Mio.",
+      "claim": "Finanzierungsrunde 2018",
+      "source": "wiki",
+      "via": "MobiHealthNews, 08.03.2018"
+    },
+    {
+      "value": "$86 Mio. / fast $500 Mio.",
+      "claim": "Finanzierungsrunde 2021 / Bewertung",
+      "source": "wiki",
+      "via": "TechCrunch, 30.08.2021"
+    },
+    {
+      "value": "$180–288",
+      "claim": "Jahres-Abo ab Feb 2023 für die meisten Funktionen",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "20.10.2025",
+      "claim": "Cloud-Ausfall: Betten überhitzen oder kühlen nicht",
+      "source": "wiki",
+      "via": "Dexerto, 21.10.2025"
+    },
+    {
+      "value": "$50 Mio. / $1,5 Mrd.",
+      "claim": "Finanzierungsrunde März 2026 / Bewertung",
+      "source": "wiki",
+      "via": "TechCrunch, 04.03.2026"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Bettfühler",
+      "text": "Dein Bett lernt, wie du schläfst.",
+      "kicker": "Unterstützt uns beim Crowdfunding!",
+      "art": ["cover"],
+      "notes": ["Begrüßen, Namen sagen", "Fragen: Wer wacht morgens wie gerädert auf?"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Schlecht geschlafen – und keiner weiß, warum",
+      "bullets": [
+        "Zu warm? Zu unruhig? Zu spät ins Bett?",
+        "Ein Schlaflabor ist teuer und fremd",
+        "Fitnessarmbänder am Handgelenk stören"
+      ],
+      "art": ["tired"],
+      "notes": ["Schlaf ist die beste Medizin – aber wir messen ihn nicht"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Eine Matratzenauflage voller Sensoren. Sie misst jede Nacht, ohne dass du etwas tragen musst.",
+      "bullets": [
+        "Erkennt Schlafphasen",
+        "Misst Atmung und Raumtemperatur",
+        "Auswertung jeden Morgen in der App"
+      ],
+      "art": ["cover", "phone"],
+      "notes": ["Nichts am Körper, alles im Bett"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        { "art": "cover", "text": "Auflage aufs Bett legen" },
+        { "art": "common/team", "text": "Schlafen wie immer" },
+        { "art": "phone", "text": "Morgens sehen, was die Nacht gebracht hat" }
+      ],
+      "notes": ["Zwei Minuten Aufbau, danach nie wieder anfassen"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Warum wir?",
+      "bullets": [
+        "Gegründet 2014 von einem Team aus vier Leuten",
+        "Sitz mitten im Technik-Zentrum der USA",
+        "Matratze plus Software aus einer Hand",
+        "Schlaf als Fitness: messen, verstehen, verbessern"
+      ],
+      "notes": ["Wir sind nicht nur Matratze, wir sind Technik"]
+    },
+    {
+      "layout": "model",
+      "title": "Geschäftsmodell",
+      "cards": [
+        { "value": "Auflage", "label": "einmal kaufen" },
+        { "value": "App", "label": "jeden Tag nutzen" }
+      ],
+      "text": "Erst das Gerät im Bett, später immer neue Funktionen in der App.",
+      "notes": ["Wer einmal seine Schlafdaten hat, will sie behalten"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Nächste Schritte",
+      "items": [
+        { "date": "2014", "text": "Gründung" },
+        { "date": "2015", "text": "Crowdfunding für die erste Serie" },
+        { "date": "Danach", "text": "Eigene smarte Matratzen, Verkauf online" }
+      ],
+      "notes": ["Wofür ist das Geld? Die erste Serie"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Gemessene Nächte pro Jahr",
+      "bars": [
+        { "label": "1.000 Betten", "value": 730000, "text": "0,73 Mio." },
+        { "label": "10.000 Betten", "value": 7300000, "text": "7,3 Mio." },
+        { "label": "100.000 Betten", "value": 73000000, "text": "73 Mio." }
+      ],
+      "footnote": "Annahme: 2 Personen pro Bett, jede Nacht. Rechenbeispiel, keine Prognose.",
+      "notes": ["Der größte Schlaf-Datensatz der Welt"]
+    }
+  ],
+  "reveal": {
+    "basis": "Eight Sleep (USA)",
+    "headline": "Aus der Sensor-Auflage wurde ein Bett-System mit Abo – und ein Milliarden-Startup.",
+    "timeline": [
+      { "date": "2015", "text": "Crowdfunding für die ersten Produkte." },
+      { "date": "2018", "text": "$14 Mio. von Risikokapitalgebern." },
+      { "date": "Aug 2021", "text": "$86 Mio., Bewertung fast $500 Mio." },
+      {
+        "date": "Feb 2023",
+        "text": "Die meisten Funktionen gibt es nur noch im Abo: $180–288 pro Jahr."
+      },
+      { "date": "März 2026", "text": "$50 Mio. bei einer Bewertung von $1,5 Mrd." }
+    ],
+    "summary": "Zwölf Jahre nach der Gründung ist die Firma rund $1,5 Mrd. wert.",
+    "art": "trophy"
+  }
+}

@@ -1,0 +1,187 @@
+{
+  "name": "Höhlenpakt",
+  "tagline": "Gefangen in der Tiefe – nur zusammen findet ihr hinaus.",
+  "pitchDate": "2017",
+  "origin": "crowd",
+  "tier": { "multiplier": 0, "label": "Pleite" },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „Inside the Box Board Games“ (Version vom 11. Dezember 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Inside_the_Box_Board_Games&oldid=1390955122"
+    },
+    "zatu": {
+      "title": "Zatu Games, Interview, 29.10.2019",
+      "url": "https://zatu.com/blogs/interviews/inside-the-box-board-games-interview"
+    }
+  },
+  "facts": [
+    {
+      "value": "2015",
+      "claim": "Gründung durch zwei Studenten in Oxford",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "über £17.000",
+      "claim": "Crowdfunding für das erste Spiel",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "unter 600",
+      "claim": "Auflage des ersten Spiels",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "1–6",
+      "claim": "Spielerzahl des neuen Spiels, kooperativ, Überlebens-Horror",
+      "source": "zatu",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Plättchen legen",
+      "claim": "Spielprinzip: Höhle aus Plättchen, Aktionen planen, zufällige Gefahren",
+      "source": "zatu",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "über £350.000",
+      "claim": "Crowdfunding-Ergebnis für das dritte Spiel 2017",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "2017",
+      "claim": "Preis als bestes Euro-Spiel auf einer britischen Spielemesse",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "über £500.000",
+      "claim": "weitere Kampagnen für fünf Spiele, die meisten nie erschienen",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Jan 2023",
+      "claim": "Ehemalige Mitarbeitende melden über das Kampagnenkonto: ohne Lohn entlassen",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "2023",
+      "claim": "Firma stellt Betrieb ein, ein anderer Verlag kauft die Spielrechte",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "£50.000 / £250.000 / £500.000",
+      "claim": "Rechenbeispiel",
+      "source": "calc",
+      "via": "1.000 / 5.000 / 10.000 Spiele × £50 (Annahme)"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Höhlenpakt",
+      "text": "Gefangen in der Tiefe – nur zusammen findet ihr hinaus.",
+      "kicker": "Unser neues Brettspiel sucht Unterstützer.",
+      "art": ["box"],
+      "notes": ["Begrüßen, Namen sagen", "Licht aus, Taschenlampe an – wenn möglich"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Spieleabende ohne Gänsehaut",
+      "bullets": [
+        "Viele Spiele sind brav und berechenbar",
+        "Einer gewinnt, die anderen langweilen sich",
+        "Echte Spannung ist selten"
+      ],
+      "art": ["bored"],
+      "notes": ["Wann hattet ihr zuletzt Herzklopfen beim Spielen?", "Wir wollen Nervenkitzel"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Ein kooperatives Brettspiel: Ihr seid Höhlenforscher, tief unter der Erde eingeschlossen. Plättchen für Plättchen sucht ihr den Ausgang.",
+      "bullets": ["1–6 Personen", "Alle gegen die Höhle", "Gefahren kommen zufällig"],
+      "art": ["box", "lamp"],
+      "notes": ["Zusammenarbeit ist Pflicht", "Jede Partie ist anders"]
+    },
+    {
+      "layout": "steps",
+      "title": "So spielt man",
+      "steps": [
+        { "art": "tiles", "text": "Neue Höhlenplättchen aufdecken" },
+        { "art": "lamp", "text": "Aktionen im Team absprechen" },
+        { "art": "box", "text": "Vor Wasser, Einsturz und Schlimmerem fliehen" }
+      ],
+      "notes": ["Spannung im Tonfall", "Nicht verraten, was in der Höhle lauert"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Wer wir sind",
+      "bullets": [
+        "Gegründet 2015 von zwei Studenten",
+        "Erstes Spiel per Crowdfunding finanziert: über £17.000",
+        "Erste Auflage: unter 600 Stück, erschienen",
+        "Wir lieben Spiele – und kennen unsere Fans"
+      ],
+      "notes": ["Jung, aber erfahren", "Wir haben schon einmal geliefert"]
+    },
+    {
+      "layout": "model",
+      "title": "Die Kampagne",
+      "cards": [
+        { "value": "über £17.000", "label": "erstes Spiel" },
+        { "value": "1–6", "label": "Personen pro Spiel" }
+      ],
+      "text": "Wer jetzt unterstützt, bekommt das Spiel zuerst. Danach geht es in den Handel und auf Messen.",
+      "notes": ["Das Ziel ist bescheiden", "Mit mehr Geld kommen Extras"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Nächste Schritte",
+      "items": [
+        { "date": "2015", "text": "Gründung, erstes Spiel finanziert" },
+        { "date": "2017", "text": "Kampagne für das neue Spiel" },
+        { "date": "Danach", "text": "Mehr Spiele, eigener Verlag mit festem Team" }
+      ],
+      "notes": ["Wir wollen ein richtiger Verlag werden", "Jede Kampagne baut auf der letzten auf"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz",
+      "bars": [
+        { "label": "1.000 Spiele", "value": 50000, "text": "£50.000" },
+        { "label": "5.000 Spiele", "value": 250000, "text": "£250.000" },
+        { "label": "10.000 Spiele", "value": 500000, "text": "£500.000" }
+      ],
+      "footnote": "Annahme: £50 pro Spiel. Rechenbeispiel, keine Prognose.",
+      "notes": ["Brettspiele boomen", "Und dann die Fortsetzung!"]
+    }
+  ],
+  "reveal": {
+    "basis": "Inside the Box Board Games (Großbritannien)",
+    "headline": "Erst ein Preis, dann eine Kampagne zu viel.",
+    "timeline": [
+      {
+        "date": "2017",
+        "text": "Die Kampagne bringt über £350.000; das Spiel gewinnt einen Preis auf einer britischen Messe."
+      },
+      {
+        "date": "Danach",
+        "text": "Über £500.000 für fünf weitere Spiele – die meisten erscheinen nie."
+      },
+      { "date": "Jan 2023", "text": "Ehemalige Mitarbeitende melden: entlassen, ohne Lohn." },
+      {
+        "date": "2023",
+        "text": "Die Firma stellt den Betrieb ein; ein anderer Verlag kauft die Spielrechte."
+      }
+    ],
+    "summary": "Der Verlag ist aufgelöst; die meisten der später finanzierten Spiele erschienen nie.",
+    "art": "closed"
+  }
+}

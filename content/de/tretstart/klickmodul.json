@@ -1,0 +1,192 @@
+{
+  "name": "Klickmodul",
+  "tagline": "Der Kamera-Auslöser, der schneller ist als dein Finger.",
+  "pitchDate": "2013-11",
+  "origin": "crowd",
+  "tier": { "multiplier": 0, "label": "Pleite" },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „Triggertrap“ (Version vom 16. Mai 2025)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Triggertrap&oldid=1290648710"
+    }
+  },
+  "facts": [
+    {
+      "value": "Juli 2011",
+      "claim": "Erstes Crowdfunding für einen Kamera-Auslöser",
+      "source": "wiki",
+      "via": "TechRadar, 07.12.2011"
+    },
+    {
+      "value": "$25.000 → über $77.000",
+      "claim": "Ziel und Ergebnis der ersten Kampagne, fast 900 Unterstützer",
+      "source": "wiki",
+      "via": "TechRadar, 07.12.2011"
+    },
+    {
+      "value": "unter 1,6 ms",
+      "claim": "Reaktionszeit des ersten Auslösers (Blitz bis 1/640 s)",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Mai / Sep 2012",
+      "claim": "Handy-App für iOS / Android, Anschluss über die Kopfhörerbuchse",
+      "source": "wiki",
+      "via": "Cult of Mac, 04.05.2012; Engadget, 13.09.2012"
+    },
+    {
+      "value": "Geräusch, Bewegung, Erschütterung, Ort, Zeitraffer",
+      "claim": "Auslöse-Arten der App",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "modular",
+      "claim": "Neuer Auslöser als modulares Gerät",
+      "source": "wiki",
+      "via": "Kickstarter"
+    },
+    {
+      "value": "£50.000",
+      "claim": "Ziel der neuen Kampagne",
+      "source": "wiki",
+      "via": "Kickstarter"
+    },
+    {
+      "value": "£150.000",
+      "claim": "Dreifaches Ziel wie beim ersten Crowdfunding",
+      "source": "calc",
+      "via": "3 × £50.000"
+    },
+    {
+      "value": "£290.386",
+      "claim": "Ergebnis der neuen Kampagne (Nov 2013)",
+      "source": "wiki",
+      "via": "Kickstarter"
+    },
+    {
+      "value": "fast 6×",
+      "claim": "Ergebnis im Verhältnis zum Ziel",
+      "source": "calc",
+      "via": "£290.386 / £50.000 ≈ 5,8"
+    },
+    {
+      "value": "Mai 2014 → Mai 2015",
+      "claim": "Liefertermin um 12 Monate verschoben",
+      "source": "wiki",
+      "via": "Kickstarter-Update"
+    },
+    {
+      "value": "02.03.2015",
+      "claim": "Gerät geht nicht in Produktion; restliche 20 % der Gelder gehen an die Unterstützer zurück",
+      "source": "wiki",
+      "via": "Medium, 22.01.2015 / 01.11.2019"
+    },
+    {
+      "value": "31.01.2017",
+      "claim": "Firma stellt den Geschäftsbetrieb ein",
+      "source": "wiki",
+      "via": "Triggertrap Playbook, 31.01.2017; Popular Photography, Feb 2017"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Klickmodul",
+      "text": "Der Kamera-Auslöser, der schneller ist als dein Finger.",
+      "kicker": "Unterstützt uns beim Crowdfunding!",
+      "art": ["trigger"],
+      "notes": ["Begrüßen, Namen sagen", "Fragen: Wer fotografiert gern?"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Der beste Moment ist zu schnell",
+      "bullets": [
+        "Ein Tropfen, ein Blitz, ein Vogel – schon vorbei",
+        "Kein Finger drückt schnell genug ab",
+        "Nachts stundenlang neben der Kamera warten"
+      ],
+      "art": ["drop"],
+      "notes": ["Ein Bild von einem platzenden Wassertropfen beschreiben"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Ein Auslöser, der für dich lauscht, schaut und wartet – und dann die Kamera auslöst.",
+      "bullets": [
+        "Reagiert auf Geräusch, Licht und Bewegung",
+        "Modular: Sensoren nach Bedarf anstecken",
+        "Auch für Zeitraffer"
+      ],
+      "art": ["trigger", "camera"],
+      "notes": ["Das neue Gerät macht alles, was unsere Unterstützer sich gewünscht haben"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        { "art": "trigger", "text": "Auslöser an die Kamera stecken" },
+        { "art": "drop", "text": "Er wartet auf Geräusch, Licht oder Bewegung" },
+        { "art": "camera", "text": "Klick – im richtigen Moment" }
+      ],
+      "notes": ["Die Kamera macht das Foto, wir sagen ihr wann"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Wir haben schon geliefert",
+      "bullets": [
+        "Erstes Crowdfunding 2011: Ziel $25.000, Ergebnis über $77.000",
+        "Erster Auslöser reagiert in unter 1,6 ms",
+        "Handy-App seit 2012 für beide großen Systeme",
+        "Fast 900 Unterstützer beim ersten Mal"
+      ],
+      "notes": ["Wir sind keine Neulinge", "Vertrauen aufbauen"]
+    },
+    {
+      "layout": "model",
+      "title": "Unsere Kampagne",
+      "cards": [
+        { "value": "£50.000", "label": "Ziel" },
+        { "value": "3×", "label": "so viel beim letzten Mal" }
+      ],
+      "text": "Das Geld finanziert die erste Serie. Unterstützer bekommen das Gerät als Erste.",
+      "notes": ["Das letzte Mal haben wir das Ziel verdreifacht"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Nächste Schritte",
+      "items": [
+        { "date": "Nov 2013", "text": "Crowdfunding startet" },
+        { "date": "Mai 2014", "text": "Auslieferung an die Unterstützer" },
+        { "date": "Danach", "text": "Mehr Sensoren und Module" }
+      ],
+      "notes": ["Ein halbes Jahr bis zur Auslieferung"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Wenn es wieder so gut läuft",
+      "bars": [
+        { "label": "Ziel", "value": 50000, "text": "£50.000" },
+        { "label": "3× wie 2011", "value": 150000, "text": "£150.000" }
+      ],
+      "footnote": "Annahme: Wie beim ersten Crowdfunding das Dreifache des Ziels. Rechenbeispiel, keine Prognose.",
+      "notes": ["Jedes Pfund über dem Ziel macht das Gerät besser"]
+    }
+  ],
+  "reveal": {
+    "basis": "Triggertrap (Großbritannien)",
+    "headline": "Fast sechsmal so viel Geld wie geplant – und trotzdem kam das Gerät nie.",
+    "timeline": [
+      { "date": "Nov 2013", "text": "Die Kampagne bringt £290.386 ein, das Ziel war £50.000." },
+      { "date": "Winter 2014/15", "text": "Der Liefertermin rutscht von Mai 2014 auf Mai 2015." },
+      {
+        "date": "2. März 2015",
+        "text": "Aus: Das Gerät geht nicht in Produktion. Die restlichen 20 % der Gelder gehen an die Unterstützer zurück."
+      },
+      { "date": "31. Jan 2017", "text": "Die Firma stellt den Geschäftsbetrieb ein." }
+    ],
+    "summary": "Das modulare Gerät wurde nie gebaut, Anfang 2017 war die ganze Firma Geschichte.",
+    "art": "empty"
+  }
+}

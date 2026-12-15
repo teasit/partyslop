@@ -1,0 +1,192 @@
+{
+  "name": "Himmelsformer",
+  "tagline": "Du bist der Gott. Forme die Welt mit deinen Fingern.",
+  "pitchDate": "2012-11",
+  "origin": "crowd",
+  "tier": { "multiplier": 0.1, "label": "Fast alles weg" },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „Godus“ (Version vom 30. November 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Godus&oldid=1388824450"
+    }
+  },
+  "facts": [
+    {
+      "value": "März 2012",
+      "claim": "Bekannter Spieledesigner verlässt einen großen Konzern und gründet ein eigenes Studio",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    { "value": "20", "claim": "Mitarbeitende des Studios", "source": "wiki", "via": "Eurogamer" },
+    {
+      "value": "06.11.2012",
+      "claim": "Erstes Spiel des Studios erscheint",
+      "source": "wiki",
+      "via": "Eurogamer"
+    },
+    {
+      "value": "£450.000",
+      "claim": "Ziel der Crowdfunding-Kampagne",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "13.12.2012",
+      "claim": "Geplanter Prototyp während der Kampagne",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "20.12.2012",
+      "claim": "Ziel erreicht, nur zwei Tage vor Kampagnenende",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "£526.563",
+      "claim": "Endergebnis der Kampagne",
+      "source": "wiki",
+      "via": "Computer and Video Games, 21.12.2012"
+    },
+    {
+      "value": "13.09.2013",
+      "claim": "Unfertige Version erscheint im Vorabzugang",
+      "source": "wiki",
+      "via": "GamesBeat"
+    },
+    {
+      "value": "07.08.2014",
+      "claim": "Gratis-Version fürs Handy mit Käufen im Spiel",
+      "source": "wiki",
+      "via": "Kickstarter-Update, 07.08.2014"
+    },
+    {
+      "value": "Feb 2015",
+      "claim": "Studio wechselt zu einem anderen Spiel, Team kann nicht alle Versprechen liefern",
+      "source": "wiki",
+      "via": "Rock Paper Shotgun, 09.02.2015"
+    },
+    {
+      "value": "März 2017",
+      "claim": "Spiel hat laut Gründer keinen Gewinn gemacht",
+      "source": "wiki",
+      "via": "Rolling Stone"
+    },
+    {
+      "value": "14.12.2023",
+      "claim": "PC-Version nicht mehr zu kaufen, nie aus dem Vorabzugang",
+      "source": "wiki",
+      "via": "Steam"
+    },
+    {
+      "value": "£250.000 – £2,5 Mio.",
+      "claim": "Rechenbeispiel: 10.000 bis 100.000 Käufer zu £25",
+      "source": "calc",
+      "via": "10.000 × £25; 100.000 × £25"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Himmelsformer",
+      "text": "Du bist der Gott. Forme die Welt mit deinen Fingern.",
+      "kicker": "Vom Erfinder des Göttersimulations-Genres.",
+      "art": ["island"],
+      "notes": ["Begrüßen, Namen sagen", "Kurz: Wer hat früher Göttersimulationen gespielt?"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Große Konzerne wagen nichts",
+      "bullets": [
+        "Nur noch Fortsetzungen und sichere Hits",
+        "Kreative Designer werden ausgebremst",
+        "Das Göttersimulations-Genre ist fast vergessen"
+      ],
+      "art": ["common/store"],
+      "notes": ["Unser Gründer kennt das von innen", "Er hat den Konzern 2012 verlassen"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Ein Göttersimulationsspiel, in dem du das Land Schicht für Schicht mit dem Finger formst und dein Volk wachsen lässt.",
+      "bullets": [
+        "Land formen statt Knöpfe drücken",
+        "Ein Volk, das an dich glaubt",
+        "Am PC und später auf Tablets"
+      ],
+      "art": ["hand", "island"],
+      "notes": ["Das Gefühl, Gott zu sein", "Sanft und mächtig zugleich"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        { "art": "hand", "text": "Land formen" },
+        { "art": "common/team", "text": "Dein Volk siedelt und wächst" },
+        { "art": "island", "text": "Neue Inseln entdecken" }
+      ],
+      "notes": ["Jeder Schritt bringt neue Kräfte", "Einfach zu lernen, schwer zu meistern"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Unser Vorsprung",
+      "bullets": [
+        "Gründer mit Jahrzehnten an Hit-Spielen",
+        "Eigenes Studio mit 20 Leuten",
+        "Erstes eigenes Spiel schon am 6. November 2012 erschienen",
+        "Spielbarer Prototyp kommt noch während der Kampagne"
+      ],
+      "notes": ["Wir liefern schon jetzt", "Erfahrung ist unser Kapital"]
+    },
+    {
+      "layout": "model",
+      "title": "Geschäftsmodell",
+      "cards": [
+        { "value": "£450.000", "label": "Ziel der Kampagne" },
+        { "value": "20", "label": "Leute im Studio" }
+      ],
+      "text": "Die Fans finanzieren die Entwicklung, danach verkaufen wir das Spiel für PC und mobile Geräte.",
+      "notes": ["Zusatzziele bringen mehr Spielmodi", "Unterstützer spielen zuerst"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Nächste Schritte",
+      "items": [
+        { "date": "März 2012", "text": "Studio gegründet" },
+        { "date": "13. Dez 2012", "text": "Prototyp für Unterstützer" },
+        { "date": "Als Nächstes", "text": "Vorabversion, dann fertiges Spiel" }
+      ],
+      "notes": ["Schnell etwas Spielbares zeigen", "Fans formen das Spiel mit"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Verkäufe",
+      "bars": [
+        { "label": "10.000 Käufer", "value": 250000, "text": "£250.000" },
+        { "label": "50.000 Käufer", "value": 1250000, "text": "£1,25 Mio." },
+        { "label": "100.000 Käufer", "value": 2500000, "text": "£2,5 Mio." }
+      ],
+      "footnote": "Annahme: £25 pro Spiel. Rechenbeispiel, keine Prognose.",
+      "notes": ["Die alten Spiele des Gründers verkauften sich millionenfach", "Groß denken!"]
+    }
+  ],
+  "reveal": {
+    "basis": "Godus von 22cans (Großbritannien)",
+    "headline": "Knapp finanziert, nie fertig geworden.",
+    "timeline": [
+      { "date": "20. Dez 2012", "text": "Ziel zwei Tage vor Schluss erreicht, am Ende £526.563." },
+      { "date": "Sep 2013", "text": "Eine unfertige Vorabversion erscheint am PC." },
+      {
+        "date": "Aug 2014",
+        "text": "Eine Gratis-Version fürs Handy mit Käufen im Spiel erscheint."
+      },
+      {
+        "date": "Feb 2015",
+        "text": "Das Studio wechselt zu einem anderen Spiel; das Team sagt, es kann nicht alle Versprechen liefern."
+      },
+      { "date": "März 2017", "text": "Laut Gründer hat das Spiel keinen Gewinn gemacht." }
+    ],
+    "summary": "Das Studio gibt es noch, aber das Spiel blieb unfertig und ohne Gewinn; seit Dezember 2023 ist die PC-Version nicht mehr zu kaufen.",
+    "art": "gems"
+  }
+}

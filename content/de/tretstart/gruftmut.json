@@ -1,0 +1,203 @@
+{
+  "name": "Gruftmut",
+  "tagline": "Helden, die Angst haben. Ein Gruselabenteuer, bei dem die Nerven zählen.",
+  "pitchDate": "2014",
+  "origin": "crowd",
+  "tier": { "multiplier": 5, "label": "Starker Erfolg" },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „Darkest Dungeon“ (Version vom 7. Dezember 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Darkest_Dungeon&oldid=1390156042"
+    }
+  },
+  "facts": [
+    {
+      "value": "April 2013",
+      "claim": "Zwei befreundete Spieleentwickler gründen das Studio mit eigenem Ersparten",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "abgelehnt",
+      "claim": "Antrag auf staatliche Medienförderung abgelehnt",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "18 Monate",
+      "claim": "Ursprünglich geplante Entwicklungszeit",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Okt 2013",
+      "claim": "Erster Trailer, um vor der Kampagne Aufmerksamkeit zu wecken",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$75.000",
+      "claim": "Ziel der Crowdfunding-Kampagne",
+      "source": "wiki",
+      "via": "Kicktraq, 21.02.2014"
+    },
+    {
+      "value": "Stress",
+      "claim": "Helden bekommen Stress und Ängste, die ihr Verhalten ändern",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$313.000",
+      "claim": "Ergebnis der Kampagne, über 10.000 Unterstützer, Ziel in 2 Tagen erreicht",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "30.01.2015",
+      "claim": "Vorabversion erscheint",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "19.01.2016",
+      "claim": "Fertiges Spiel erscheint",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "650.000",
+      "claim": "Verkaufte Kopien eine Woche nach dem Start (inkl. Unterstützer und Vorabversion)",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "2 Mio.",
+      "claim": "Verkaufte Kopien bis Dezember 2017",
+      "source": "wiki",
+      "via": "Studio-Blog, 22.12.2017"
+    },
+    {
+      "value": "Mai 2023",
+      "claim": "Fortsetzung erscheint",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$200.000 – $2 Mio.",
+      "claim": "Rechenbeispiel: 10.000 bis 100.000 Käufer zu $20",
+      "source": "calc",
+      "via": "10.000 × $20; 100.000 × $20"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Gruftmut",
+      "text": "Helden, die Angst haben. Ein Gruselabenteuer, bei dem die Nerven zählen.",
+      "kicker": "Ein düsteres Rollenspiel von zwei Freunden.",
+      "art": ["torch"],
+      "notes": ["Begrüßen, Namen sagen", "Licht dimmen, wenn möglich – Stimmung!"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Helden ohne Gefühle",
+      "bullets": [
+        "In Rollenspielen sind Helden furchtlos",
+        "Verletzt? Ein Trank und alles ist gut",
+        "Echte Spannung fehlt"
+      ],
+      "art": ["common/tv"],
+      "notes": ["Kein Mensch bleibt nach einem Monsterkampf ruhig", "Genau da setzen wir an"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Ein Rollenspiel, in dem eine Heldentruppe in finstere Gewölbe zieht – und dabei Stress, Ängste und Macken bekommt.",
+      "bullets": [
+        "Helden können zusammenbrechen",
+        "Licht ist wertvoll: die Fackel brennt herunter",
+        "Wer stirbt, bleibt tot"
+      ],
+      "art": ["torch", "hero"],
+      "notes": [
+        "Die Nerven sind die zweite Lebensleiste",
+        "Jede Expedition erzählt eine Geschichte"
+      ]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        { "art": "hero", "text": "Truppe anheuern" },
+        { "art": "torch", "text": "Ins Gewölbe – solange das Licht reicht" },
+        { "art": "common/heart", "text": "Im Dorf Wunden und Nerven heilen" }
+      ],
+      "notes": ["Ein Kreislauf: Abenteuer und Erholung", "Man hängt an seinen Helden"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Unser Vorsprung",
+      "bullets": [
+        "Unverwechselbarer, handgezeichneter Stil",
+        "Zwei Gründer mit langer Branchenerfahrung",
+        "Trailer seit Oktober 2013 – die Fans warten",
+        "Kleines Team, sehr niedrige Kosten"
+      ],
+      "notes": [
+        "Wir finanzieren uns bisher selbst",
+        "Die Fördermittel wurden abgelehnt – jetzt erst recht"
+      ]
+    },
+    {
+      "layout": "model",
+      "title": "Geschäftsmodell",
+      "cards": [
+        { "value": "$75.000", "label": "Ziel der Kampagne" },
+        { "value": "18 Monate", "label": "Entwicklungszeit" }
+      ],
+      "text": "Mit dem Geld schaffen wir die volle Entwicklungszeit. Danach verkaufen wir als Download am PC, später auf weiteren Geräten.",
+      "notes": ["Kleines Ziel, großer Hebel", "Jede Kopie geht direkt an uns"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Nächste Schritte",
+      "items": [
+        { "date": "April 2013", "text": "Studio gegründet" },
+        { "date": "Okt 2013", "text": "Erster Trailer" },
+        { "date": "Als Nächstes", "text": "Vorabversion, dann das fertige Spiel" }
+      ],
+      "notes": ["Früh spielbar, mit den Fans verbessern", "Danach weitere Plattformen"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Verkäufe",
+      "bars": [
+        { "label": "10.000 Käufer", "value": 200000, "text": "$200.000" },
+        { "label": "50.000 Käufer", "value": 1000000, "text": "$1 Mio." },
+        { "label": "100.000 Käufer", "value": 2000000, "text": "$2 Mio." }
+      ],
+      "footnote": "Annahme: $20 pro Spiel. Rechenbeispiel, keine Prognose.",
+      "notes": ["Schon die erste Zahl trägt das Team", "Groß denken!"]
+    }
+  ],
+  "reveal": {
+    "basis": "Red Hook Studios (Kanada), Darkest Dungeon",
+    "headline": "Aus $75.000 Ziel wurden 2 Millionen verkaufte Spiele.",
+    "timeline": [
+      {
+        "date": "2014",
+        "text": "Ziel nach 2 Tagen erreicht, am Ende $313.000 von über 10.000 Unterstützern."
+      },
+      { "date": "Jan 2015", "text": "Die Vorabversion erscheint und wird von Streamern gefeiert." },
+      {
+        "date": "Jan 2016",
+        "text": "Das fertige Spiel erscheint: 650.000 Kopien in der ersten Woche."
+      },
+      { "date": "Dez 2017", "text": "2 Mio. verkaufte Kopien auf allen Plattformen." },
+      { "date": "Mai 2023", "text": "Die Fortsetzung erscheint." }
+    ],
+    "summary": "Zwei Freunde mit Erspartem bauten ein Studio mit einem Millionenhit und einer eigenen Spielereihe.",
+    "art": "chest"
+  }
+}

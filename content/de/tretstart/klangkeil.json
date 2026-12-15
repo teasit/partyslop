@@ -1,0 +1,209 @@
+{
+  "name": "Klangkeil",
+  "tagline": "Musik, wie sie im Studio klingt. Zum Mitnehmen.",
+  "pitchDate": "2014-03",
+  "origin": "crowd",
+  "tier": { "multiplier": 0, "label": "Pleite" },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „Pono (digital music service)“ (Version vom 10. September 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Pono_(digital_music_service)&oldid=1374231068"
+    }
+  },
+  "facts": [
+    { "value": "2012", "claim": "Gründungsjahr", "source": "wiki", "via": "ponomusic.com" },
+    {
+      "value": "Sep 2012",
+      "claim": "Prototyp gezeigt, Rückendeckung von drei großen Plattenfirmen",
+      "source": "wiki",
+      "via": "Engadget; Time, 01.10.2012"
+    },
+    {
+      "value": "24 Bit / 192 kHz",
+      "claim": "Hochauflösendes Audio statt komprimierter MP3s",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$399",
+      "claim": "Preis des Players",
+      "source": "wiki",
+      "via": "San Jose Mercury News, 11.03.2014"
+    },
+    {
+      "value": "64 GB + Speicherkarte bis 128 GB",
+      "claim": "Speicher des Players",
+      "source": "wiki",
+      "via": "ponomusic.com"
+    },
+    {
+      "value": "100–500 Alben",
+      "claim": "Platz auf dem Player in Hi-Res",
+      "source": "wiki",
+      "via": "Pitchfork"
+    },
+    {
+      "value": "12.03.2014",
+      "claim": "Start der Kampagne, Ziel nach einem Tag erreicht",
+      "source": "wiki",
+      "via": "Kickstarter; CNBC, 22.07.2014"
+    },
+    {
+      "value": "$6,2 Mio.",
+      "claim": "Ergebnis der Kampagne",
+      "source": "wiki",
+      "via": "Rolling Stone, 15.04.2014"
+    },
+    {
+      "value": "$4 Mio.",
+      "claim": "Beteiligungskapital per Crowdinvesting ab Aug 2014",
+      "source": "wiki",
+      "via": "Forbes, 17.12.2014"
+    },
+    {
+      "value": "Jan 2015",
+      "claim": "Offizieller Marktstart von Player und Musikladen",
+      "source": "wiki",
+      "via": "The Independent"
+    },
+    {
+      "value": "15",
+      "claim": "Testpersonen im Blindtest, die den Player nicht bevorzugten",
+      "source": "wiki",
+      "via": "Yahoo Tech, 29.01.2015"
+    },
+    {
+      "value": "Jun 2015",
+      "claim": "Bericht über Geldprobleme",
+      "source": "wiki",
+      "via": "Variety"
+    },
+    {
+      "value": "17.07.2016",
+      "claim": "Musikladen vorübergehend abgeschaltet, Partner insolvent",
+      "source": "wiki",
+      "via": "ponomusic.com"
+    },
+    {
+      "value": "Apr 2017",
+      "claim": "Musikladen endgültig eingestellt",
+      "source": "wiki",
+      "via": "The Verge, 22.04.2017"
+    },
+    {
+      "value": "$4 / 40 / 399 Mio.",
+      "claim": "Umsatz bei 10.000 / 100.000 / 1 Mio. Playern",
+      "source": "calc",
+      "via": "Stückzahl × $399"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Klangkeil",
+      "text": "Musik, wie sie im Studio klingt. Zum Mitnehmen.",
+      "kicker": "Unterstützt uns beim Crowdfunding!",
+      "art": ["player"],
+      "notes": [
+        "Begrüßen, Namen sagen",
+        "Frage ans Publikum: Wann habt ihr zuletzt richtig gute Musik gehört?"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Musik klingt heute flach",
+      "bullets": [
+        "Downloads und Streams sind stark komprimiert",
+        "Vom Studioklang bleibt nur ein Bruchteil",
+        "Gehört wird auf dem Handy"
+      ],
+      "art": ["phone"],
+      "notes": ["Das Problem dramatisch machen", "Musiker hassen, was aus ihren Aufnahmen wird"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Ein eigener Player und ein Musikladen mit Dateien in Studioqualität.",
+      "bullets": ["24 Bit / 192 kHz statt MP3", "Player für $399", "100–500 Alben passen drauf"],
+      "art": ["player", "wave"],
+      "notes": ["Gerät + Laden = ein System", "Die Zahlen nicht erklären, nur stolz sagen"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        { "art": "common/store", "text": "Alben im Klangkeil-Laden kaufen" },
+        { "art": "player", "text": "Auf den Player laden" },
+        { "art": "wave", "text": "Hören wie im Studio" }
+      ],
+      "notes": ["Ganz einfach, wie früher mit dem MP3-Player"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Warum wir?",
+      "bullets": [
+        "Gegründet von einem berühmten Musiker",
+        "Drei große Plattenfirmen sind schon an Bord",
+        "Player zusammen mit einer Hi-Fi-Manufaktur entwickelt",
+        "64 GB Speicher plus Karte bis 128 GB"
+      ],
+      "notes": ["Der Name des Gründers zieht", "Musik kommt direkt von den Labels"]
+    },
+    {
+      "layout": "model",
+      "title": "Geschäftsmodell",
+      "cards": [
+        { "value": "$399", "label": "Player, einmalig" },
+        { "value": "Hi-Res", "label": "Alben im eigenen Laden" }
+      ],
+      "text": "Erst das Gerät, dann jedes Album, das man darauf hören will.",
+      "notes": ["Wer den Player hat, kauft bei uns ein"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Nächste Schritte",
+      "items": [
+        { "date": "2012", "text": "Gründung, erster Prototyp" },
+        { "date": "März 2014", "text": "Crowdfunding startet" },
+        { "date": "Danach", "text": "Player bauen, Laden eröffnen, weltweit verkaufen" }
+      ],
+      "notes": ["Wofür ist das Geld?", "Die Unterstützer bekommen die ersten Geräte"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz mit Playern",
+      "bars": [
+        { "label": "10.000 Player", "value": 3990000, "text": "$4 Mio." },
+        { "label": "100.000 Player", "value": 39900000, "text": "$40 Mio." },
+        { "label": "1 Mio. Player", "value": 399000000, "text": "$399 Mio." }
+      ],
+      "footnote": "Annahme: $399 pro Player, ohne Musikverkäufe. Rechenbeispiel, keine Prognose.",
+      "notes": ["Jeder Musikfan ist ein Kunde"]
+    }
+  ],
+  "reveal": {
+    "basis": "Pono / PonoMusic (USA)",
+    "headline": "Im Blindtest hörte niemand den Unterschied – und alle hatten schon ein Handy.",
+    "timeline": [
+      {
+        "date": "März 2014",
+        "text": "Die Kampagne bringt $6,2 Mio. ein, das Ziel ist nach einem Tag erreicht."
+      },
+      {
+        "date": "Jan 2015",
+        "text": "Marktstart. Im Blindtest bevorzugen 15 Testpersonen den Player nicht."
+      },
+      { "date": "Jun 2015", "text": "Berichte über Geldprobleme bremsen die Expansion." },
+      {
+        "date": "Jul 2016",
+        "text": "Der Musikladen geht vom Netz: Der Technikpartner ist insolvent."
+      },
+      {
+        "date": "Apr 2017",
+        "text": "Der Laden wird endgültig eingestellt, ein Streaming-Nachfolger erscheint nie."
+      }
+    ],
+    "summary": "Trotz $6,2 Mio. von Unterstützern und $4 Mio. Beteiligungskapital wurde der Dienst 2017 eingestellt.",
+    "art": "blind"
+  }
+}

@@ -1,0 +1,202 @@
+{
+  "name": "Luftmaler",
+  "tagline": "Der Stift, der in die Luft zeichnet.",
+  "pitchDate": "2013-02",
+  "origin": "crowd",
+  "tier": { "multiplier": 3, "label": "Solide" },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „3Doodler“ (Version vom 9. Dezember 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=3Doodler&oldid=1390511468"
+    },
+    "press": {
+      "title": "3DPrint.com: Bericht über den millionsten 3D-Stift (29. September 2017)",
+      "url": "https://3dprint.com/189415/3doodler-one-million-pens/"
+    }
+  },
+  "facts": [
+    {
+      "value": "Anfang 2012",
+      "claim": "Erster Prototyp in einer Makerspace-Werkstatt",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "14 Stunden",
+      "claim": "So lange lief ein 3D-Druck, bei dem am Ende eine Linie fehlte – die Idee zum Stift",
+      "source": "wiki",
+      "via": "Make:, 14.06.2015"
+    },
+    {
+      "value": "ABS / PLA",
+      "claim": "Der Stift schmilzt Kunststoffstäbe, die sofort wieder fest werden",
+      "source": "wiki",
+      "via": "WIRED, Feb 2013"
+    },
+    {
+      "value": "1 Fuß → ca. 11 Fuß",
+      "claim": "Aus einem Fuß Kunststoffstab werden rund elf Fuß gezeichnete Linie",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "19.02.2013",
+      "claim": "Start der Crowdfunding-Kampagne",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    { "value": "$30.000", "claim": "Finanzierungsziel", "source": "wiki", "via": "Artikeltext" },
+    {
+      "value": "$50",
+      "claim": "Kleinste Unterstützung, für die es einen Stift gibt",
+      "source": "wiki",
+      "via": "The Mary Sue, 20.02.2013"
+    },
+    {
+      "value": "über $1 Mio.",
+      "claim": "Zugesagt bis zum 22. Februar 2013",
+      "source": "wiki",
+      "via": "CNN, 21.02.2013"
+    },
+    {
+      "value": "über $2 Mio.",
+      "claim": "Endergebnis der ersten Kampagne (Ende 25.03.2013)",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "über $1,5 Mio.",
+      "claim": "Zweite Kampagne für eine verbesserte Version im Januar 2015",
+      "source": "wiki",
+      "via": "Kickstarter"
+    },
+    {
+      "value": "Sep 2017",
+      "claim": "Der millionste Stift wird ausgeliefert",
+      "source": "press",
+      "via": "3DPrint.com, 29.09.2017"
+    },
+    {
+      "value": "60 Länder / über $20 Mio.",
+      "claim": "Verkauf in 60 Ländern, Jahresumsatz über $20 Mio.",
+      "source": "press",
+      "via": "3DPrint.com, 29.09.2017"
+    },
+    {
+      "value": "2025",
+      "claim": "Ein neuer Profi-Stift kommt auf den Markt; außerdem Kinder-, Schul- und Zucker-Versionen",
+      "source": "wiki",
+      "via": "Creative Bloq"
+    },
+    {
+      "value": "$50.000 / $500.000 / $5 Mio.",
+      "claim": "Umsatz bei 1.000 / 10.000 / 100.000 Stiften à $50",
+      "source": "calc",
+      "via": "Stückzahl × $50"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Luftmaler",
+      "text": "Der Stift, der in die Luft zeichnet.",
+      "kicker": "3D-Druck ohne Drucker. Ohne Computer. Ohne Warten.",
+      "art": ["pen"],
+      "notes": ["Begrüßen, Namen sagen", "Mit dem Finger einen Würfel in die Luft malen"]
+    },
+    {
+      "layout": "art-left",
+      "title": "3D-Drucker sind langsam",
+      "bullets": [
+        "Erst am Computer konstruieren",
+        "Dann stundenlang warten",
+        "Und am Ende fehlt eine Linie"
+      ],
+      "art": ["clock"],
+      "notes": ["Erzählen: Wir haben 14 Stunden auf einen Druck gewartet – und dann das"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Ein Stift, der Kunststoff schmilzt. Die Linie wird in der Luft sofort fest – du zeichnest direkt in 3D.",
+      "bullets": [
+        "Kein Computer, keine Software",
+        "Läuft mit normalem Druckerkunststoff",
+        "Aus 1 Fuß Stab werden rund 11 Fuß Linie"
+      ],
+      "art": ["pen"],
+      "notes": ["Wie eine Heißklebepistole, nur präzise"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        { "art": "rods", "text": "Kunststoffstab einstecken" },
+        { "art": "pen", "text": "Knopf drücken und zeichnen" },
+        { "art": "tower", "text": "Linien werden zur Figur" }
+      ],
+      "notes": ["Erst flach zeichnen, dann in die Höhe ziehen"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Für alle, die gern basteln",
+      "bullets": [
+        "Künstler und Designer",
+        "Bastler und Modellbauer",
+        "Schulen und Familien",
+        "Jeder, der Spaß am Ausprobieren hat"
+      ],
+      "notes": ["Kein Vorwissen nötig – in einer Minute verstanden"]
+    },
+    {
+      "layout": "model",
+      "title": "Geschäftsmodell",
+      "cards": [
+        { "value": "$50", "label": "Stift für die ersten Unterstützer" },
+        { "value": "Stäbe", "label": "Nachkauf in vielen Farben" }
+      ],
+      "text": "Der Stift ist der Einstieg, die bunten Kunststoffstäbe kauft man immer wieder nach.",
+      "notes": ["Stift und Nachfüller – ein bewährtes Modell"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Team & nächste Schritte",
+      "items": [
+        { "date": "Anfang 2012", "text": "Erster Prototyp in einer Makerspace-Werkstatt" },
+        { "date": "19. Feb 2013", "text": "Start der Kampagne, Ziel $30.000" },
+        { "date": "Als Nächstes", "text": "Fabrik finden, Stifte ausliefern, in den Handel gehen" }
+      ],
+      "notes": ["Das Geld deckt die Werkzeuge für die Serienfertigung"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Stifte",
+      "bars": [
+        { "label": "1.000 Stifte", "value": 50000, "text": "$50.000" },
+        { "label": "10.000 Stifte", "value": 500000, "text": "$500.000" },
+        { "label": "100.000 Stifte", "value": 5000000, "text": "$5 Mio." }
+      ],
+      "footnote": "Annahme: $50 pro Stift, ohne Nachfüller. Rechenbeispiel, keine Prognose.",
+      "notes": ["Und jeder Stift braucht Nachschub"]
+    }
+  ],
+  "reveal": {
+    "basis": "3Doodler / WobbleWorks (USA)",
+    "headline": "Eine Million Stifte in vier Jahren – aus einem 14-Stunden-Ärgernis.",
+    "timeline": [
+      { "date": "Feb 2013", "text": "Ziel in Stunden erreicht, nach drei Tagen über $1 Mio." },
+      { "date": "März 2013", "text": "Die Kampagne endet mit über $2 Mio." },
+      { "date": "Jan 2015", "text": "Zweite Kampagne für eine bessere Version: über $1,5 Mio." },
+      {
+        "date": "Sep 2017",
+        "text": "Der millionste Stift; Verkauf in 60 Ländern, über $20 Mio. Umsatz pro Jahr."
+      },
+      {
+        "date": "2025",
+        "text": "Neuer Profi-Stift; dazu Versionen für Kinder, Schulen und Zucker."
+      }
+    ],
+    "summary": "Die Firma ist bis heute eigenständig und verkauft eine ganze Familie von 3D-Stiften.",
+    "art": "million"
+  }
+}

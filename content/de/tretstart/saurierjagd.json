@@ -1,0 +1,190 @@
+{
+  "name": "Saurierjagd",
+  "tagline": "Ein Stamm, eine Insel, lauter Dinosaurier. Online mit Freunden.",
+  "pitchDate": "2013-05",
+  "origin": "crowd",
+  "tier": { "multiplier": 0, "label": "Pleite" },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „The Stomping Land“ (Version vom 9. November 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=The_Stomping_Land&oldid=1384606506"
+    }
+  },
+  "facts": [
+    {
+      "value": "3",
+      "claim": "Mitglieder des Entwicklerteams",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Hauptanimator",
+      "claim": "Gründer war zuvor Hauptanimator eines bekannten Indie-Spiels",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Mai 2013",
+      "claim": "Start der Crowdfunding-Kampagne",
+      "source": "wiki",
+      "via": "Polygon, 29.05.2013"
+    },
+    {
+      "value": "$20.000",
+      "claim": "Ziel der Kampagne",
+      "source": "wiki",
+      "via": "Polygon, 29.05.2013"
+    },
+    {
+      "value": "$114.000",
+      "claim": "Ergebnis der Kampagne",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "30.05.2014",
+      "claim": "Unfertige Version erscheint im Vorabzugang",
+      "source": "wiki",
+      "via": "Polygon, 30.05.2014"
+    },
+    {
+      "value": "6 von 15",
+      "claim": "Dinosaurierarten beim Start (15 geplant)",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "139.298",
+      "claim": "Besitzer des Spiels im Jahr 2014",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Juni 2014",
+      "claim": "Wöchentliche Updates hören auf",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "fast 3.000",
+      "claim": "Unterschriften einer Petition für Rückerstattung",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Feb 2015",
+      "claim": "Spiel endgültig aus dem Online-Shop entfernt",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "16",
+      "claim": "Spieler pro Server geplant",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$100.000 – $1 Mio.",
+      "claim": "Rechenbeispiel: 5.000 bis 50.000 Käufer zu $20",
+      "source": "calc",
+      "via": "5.000 × $20; 50.000 × $20"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Saurierjagd",
+      "text": "Ein Stamm, eine Insel, lauter Dinosaurier. Online mit Freunden.",
+      "kicker": "Jagen, zähmen, reiten – überleben.",
+      "art": ["dino"],
+      "notes": ["Begrüßen, Namen sagen", "Wer wollte als Kind einen Dinosaurier reiten?"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Überlebensspiele sind langweilig gleich",
+      "bullets": [
+        "Überall dieselben Zombies",
+        "Dinosaurier sieht man nur im Kino",
+        "Kaum ein Spiel lässt dich Tiere zähmen und reiten"
+      ],
+      "art": ["common/tv"],
+      "notes": ["Das Genre boomt gerade", "Wir bringen das, was fehlt"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Ein Online-Überlebensspiel: Du bist Jäger eines Steinzeitstamms auf einer Insel voller Dinosaurier.",
+      "bullets": ["Jagen oder zähmen", "Stamm gründen, Lager bauen", "Gegen andere Stämme kämpfen"],
+      "art": ["dino", "spear"],
+      "notes": ["Freiheit: allein oder im Team", "Jede Runde erzählt eine neue Geschichte"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        { "art": "spear", "text": "Mit dem Beil starten, Waffen bauen" },
+        { "art": "tent", "text": "Lager und Stamm gründen" },
+        { "art": "dino", "text": "Dinosaurier jagen oder zähmen" }
+      ],
+      "notes": ["Einfacher Einstieg", "Bis zu 16 Spieler pro Server"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Unser Vorsprung",
+      "bullets": [
+        "Gründer war Hauptanimator eines bekannten Indie-Spiels",
+        "Kleines Team mit 3 Leuten – schnell und günstig",
+        "Dinosaurier, die man sonst in keinem Spiel sieht",
+        "Spielspaß geht vor Lehrbuch"
+      ],
+      "notes": ["Wenig Geld reicht uns", "Animation ist unsere Stärke"]
+    },
+    {
+      "layout": "model",
+      "title": "Geschäftsmodell",
+      "cards": [
+        { "value": "$20.000", "label": "Ziel der Kampagne" },
+        { "value": "16", "label": "Spieler pro Server" }
+      ],
+      "text": "Mit dem Geld der Fans bauen wir eine erste Version und verkaufen sie früh im Vorabzugang. Updates halten die Spieler bei der Stange.",
+      "notes": ["Früh verkaufen, dann weiter ausbauen", "Kleines Ziel, großes Spiel"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Nächste Schritte",
+      "items": [
+        { "date": "Mai 2013", "text": "Kampagne startet" },
+        { "date": "Danach", "text": "Erste spielbare Version im Vorabzugang" },
+        { "date": "Als Nächstes", "text": "Regelmäßige Updates mit neuen Dinosauriern" }
+      ],
+      "notes": ["Die Fans spielen von Anfang an mit", "Jede Woche etwas Neues"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Verkäufe",
+      "bars": [
+        { "label": "5.000 Käufer", "value": 100000, "text": "$100.000" },
+        { "label": "20.000 Käufer", "value": 400000, "text": "$400.000" },
+        { "label": "50.000 Käufer", "value": 1000000, "text": "$1 Mio." }
+      ],
+      "footnote": "Annahme: $20 pro Spiel. Rechenbeispiel, keine Prognose.",
+      "notes": ["Schon wenige Tausend Käufer tragen ein kleines Team", "Groß denken!"]
+    }
+  ],
+  "reveal": {
+    "basis": "The Stomping Land von SuperCrit (USA)",
+    "headline": "Das Geld kam, die Spieler auch – dann kamen keine Updates mehr.",
+    "timeline": [
+      { "date": "2013", "text": "Die Kampagne bringt $114.000 statt der erhofften $20.000." },
+      {
+        "date": "30. Mai 2014",
+        "text": "Eine unfertige Version erscheint mit 6 von 15 Dinosaurierarten; 2014 haben sie 139.298 Leute."
+      },
+      { "date": "Juni 2014", "text": "Die wöchentlichen Updates hören auf, das Team zerfällt." },
+      { "date": "2014", "text": "Fast 3.000 Leute fordern per Petition ihr Geld zurück." },
+      { "date": "Feb 2015", "text": "Das Spiel verschwindet endgültig aus dem Online-Shop." }
+    ],
+    "summary": "Die Entwicklung wurde aufgegeben, das Spiel ist nicht mehr zu kaufen.",
+    "art": "bones"
+  }
+}

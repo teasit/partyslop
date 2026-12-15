@@ -1,0 +1,201 @@
+{
+  "name": "Blechheld",
+  "tagline": "Der Vater der Roboter-Klassiker ist zurück – diesmal ohne Verlag.",
+  "pitchDate": "2013-08",
+  "origin": "crowd",
+  "tier": { "multiplier": 0.1, "label": "Fast alles weg" },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „Mighty No. 9“ (Version vom 17. November 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Mighty_No._9&oldid=1386317602"
+    }
+  },
+  "facts": [
+    {
+      "value": "31.08.2013",
+      "claim": "Start der Crowdfunding-Kampagne nach Vorstellung auf einer Spielemesse",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$900.000",
+      "claim": "Ziel der Kampagne",
+      "source": "wiki",
+      "via": "Anime News Network, 02.09.2013"
+    },
+    {
+      "value": "Windows",
+      "claim": "Spiel war zuerst nur für Windows geplant, Konsolen erst als Zusatzziele",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$20",
+      "claim": "Unterstützung für eine digitale Kopie des Spiels",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "April 2015",
+      "claim": "Ursprünglich geplanter Erscheinungstermin",
+      "source": "wiki",
+      "via": "Destructoid, 28.04.2015"
+    },
+    {
+      "value": "2 Tage",
+      "claim": "Zeit bis das Ziel erreicht war (02.09.2013)",
+      "source": "wiki",
+      "via": "Anime News Network, 02.09.2013"
+    },
+    {
+      "value": "$4,05 Mio.",
+      "claim": "Gesamtsumme mit Zusatzspenden ($3,85 Mio. über die Plattform)",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "71.493",
+      "claim": "Unterstützer der Kampagne",
+      "source": "wiki",
+      "via": "GameSpot, 23.06.2016"
+    },
+    {
+      "value": "3×",
+      "claim": "Erscheinen dreimal verschoben (Sept. 2015, Anfang 2016, Juni 2016)",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    { "value": "21.06.2016", "claim": "Spiel erscheint", "source": "wiki", "via": "Infobox" },
+    {
+      "value": "5 von 10",
+      "claim": "Wertung großer Testmagazine, gemischte bis negative Kritiken",
+      "source": "wiki",
+      "via": "GameSpot, Polygon"
+    },
+    {
+      "value": "2017",
+      "claim": "Studio wird von einem größeren Spielehersteller übernommen",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "2026",
+      "claim": "Studio wird geschlossen",
+      "source": "wiki",
+      "via": "Gematsu, 29.01.2026"
+    },
+    {
+      "value": "$1–5 Mio.",
+      "claim": "Rechenbeispiel: 50.000 bis 250.000 verkaufte Kopien zu $20",
+      "source": "calc",
+      "via": "50.000 × $20; 250.000 × $20"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Blechheld",
+      "text": "Der Vater der Roboter-Klassiker ist zurück – diesmal ohne Verlag.",
+      "kicker": "Das Hüpf-und-Schieß-Spiel, auf das Fans seit Jahren warten.",
+      "art": ["robot"],
+      "notes": ["Begrüßen, Namen sagen", "Wer hat früher Roboter-Hüpfspiele gespielt? Hände hoch!"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Die Fans warten vergeblich",
+      "bullets": [
+        "Die beliebte Roboter-Reihe ruht seit Jahren",
+        "Große Verlage wollen keine neuen Teile",
+        "Fortsetzungen wurden sogar abgesagt"
+      ],
+      "art": ["cartridge"],
+      "notes": [
+        "Das Publikum ist da, nur keiner liefert",
+        "Unser Chefdesigner hat die alte Reihe mitgeprägt"
+      ]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Ein neues Spiel im Geist der alten Klassiker – vom erfahrenen Team, direkt von den Fans bezahlt.",
+      "bullets": [
+        "Klassisch springen und schießen",
+        "Gegner besiegen, ihre Kräfte übernehmen",
+        "Fans reden mit"
+      ],
+      "art": ["robot", "gamepad"],
+      "notes": ["Kein Verlag redet uns rein", "Die Fans sind unsere Geldgeber"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        { "art": "common/crowd", "text": "Fans geben ab $20 und bekommen das Spiel" },
+        { "art": "gamepad", "text": "Fans stimmen über Figuren und Ideen ab" },
+        { "art": "robot", "text": "Wir liefern im April 2015" }
+      ],
+      "notes": ["Mitmachen ist Teil des Spaßes", "Fester Termin – das sagen wir laut"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Unser Vorsprung",
+      "bullets": [
+        "Ein Chefdesigner mit Jahrzehnten Erfahrung",
+        "Ein erfahrenes Partnerstudio für die Umsetzung",
+        "Eine riesige, treue Fangemeinde weltweit",
+        "Bei mehr Geld: Konsolen und tragbare Geräte"
+      ],
+      "notes": ["Name zieht – aber den sagen wir nicht", "Zusatzziele halten die Kampagne spannend"]
+    },
+    {
+      "layout": "model",
+      "title": "Geschäftsmodell",
+      "cards": [
+        { "value": "$900.000", "label": "Ziel der Kampagne" },
+        { "value": "$20", "label": "pro Kopie für Unterstützer" }
+      ],
+      "text": "Die Fans bezahlen die Entwicklung, danach verkaufen wir das Spiel im Handel und als Download.",
+      "notes": ["Erst Windows, dann mehr Plattformen", "Jede Plattform bringt neue Käufer"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Nächste Schritte",
+      "items": [
+        { "date": "31. Aug 2013", "text": "Kampagne startet" },
+        { "date": "Danach", "text": "Fans stimmen über Figuren ab" },
+        { "date": "April 2015", "text": "Das Spiel erscheint" }
+      ],
+      "notes": ["Gut anderthalb Jahre Entwicklung", "Regelmäßige Videos aus dem Studio"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Verkäufe",
+      "bars": [
+        { "label": "50.000 Kopien", "value": 1000000, "text": "$1 Mio." },
+        { "label": "100.000 Kopien", "value": 2000000, "text": "$2 Mio." },
+        { "label": "250.000 Kopien", "value": 5000000, "text": "$5 Mio." }
+      ],
+      "footnote": "Annahme: $20 pro Kopie. Rechenbeispiel, keine Prognose.",
+      "notes": ["Die alten Spiele verkauften sich millionenfach", "Groß denken!"]
+    }
+  ],
+  "reveal": {
+    "basis": "Mighty No. 9 von Comcept (Japan)",
+    "headline": "Rekordkampagne, drei Verschiebungen – und dann ein mittelmäßiges Spiel.",
+    "timeline": [
+      {
+        "date": "Sep 2013",
+        "text": "Ziel nach 2 Tagen erreicht, am Ende $4,05 Mio. von 71.493 Unterstützern."
+      },
+      { "date": "2015–2016", "text": "Das Spiel wird dreimal verschoben." },
+      {
+        "date": "21. Jun 2016",
+        "text": "Das Spiel erscheint und bekommt meist um 5 von 10 Punkten."
+      },
+      { "date": "2017", "text": "Ein größerer Spielehersteller übernimmt das Studio." },
+      { "date": "2026", "text": "Das Studio wird geschlossen." }
+    ],
+    "summary": "Über $4 Mio. von Fans, ein enttäuschendes Spiel, keine Fortsetzung – das Studio ging in einem anderen Hersteller auf und wurde 2026 geschlossen.",
+    "art": "calendar"
+  }
+}

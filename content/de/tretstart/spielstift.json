@@ -1,0 +1,190 @@
+{
+  "name": "Spielstift",
+  "tagline": "Die Spielkonsole, die in die Hosentasche passt.",
+  "pitchDate": "2013-01",
+  "origin": "crowd",
+  "tier": { "multiplier": 0, "label": "Pleite" },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „GameStick“ (Version vom 17. November 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=GameStick&oldid=1386313319"
+    }
+  },
+  "facts": [
+    {
+      "value": "USB-Stick-Größe",
+      "claim": "Konsole steckt direkt im HDMI-Anschluss des Fernsehers",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    { "value": "$79", "claim": "Preis inkl. Controller", "source": "wiki", "via": "Infobox" },
+    {
+      "value": "8 GB / 1 GB",
+      "claim": "Speicher / Arbeitsspeicher",
+      "source": "wiki",
+      "via": "Infobox"
+    },
+    {
+      "value": "bis zu 4",
+      "claim": "Controller gleichzeitig per Bluetooth",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "über 1.000",
+      "claim": "Entwickler, die das Projekt vor dem Start unterstützten",
+      "source": "wiki",
+      "via": "Joystiq, 03.01.2013"
+    },
+    {
+      "value": "$500",
+      "claim": "Unterstützerstufe für Entwickler mit Prototyp und Entwicklerkit",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "ohne Lizenzgebühr",
+      "claim": "Jede Konsole ist zugleich ein Entwicklerkit",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "5.600 / ca. $650.000",
+      "claim": "Unterstützer und Summe der Kampagne (Feb 2013)",
+      "source": "wiki",
+      "via": "Kickstarter"
+    },
+    {
+      "value": "Juni 2013",
+      "claim": "Ursprünglicher Liefertermin, wegen Produktionsumstellung verschoben",
+      "source": "wiki",
+      "via": "BBC News, 08.04.2013"
+    },
+    {
+      "value": "Nov 2013",
+      "claim": "Erste Geräte im Handel",
+      "source": "wiki",
+      "via": "Kickstarter-Update; Infobox"
+    },
+    {
+      "value": "Nov 2013",
+      "claim": "Tests: wenige Spiele, zu schwacher Prozessor",
+      "source": "wiki",
+      "via": "The Verge, 01.11.2013; Engadget, 11.11.2013"
+    },
+    {
+      "value": "09.01.2017",
+      "claim": "Spiele-Laden abgeschaltet",
+      "source": "wiki",
+      "via": "Artikeltext; Infobox"
+    },
+    {
+      "value": "$0,8 / 7,9 / 79 Mio.",
+      "claim": "Umsatz bei 10.000 / 100.000 / 1 Mio. Konsolen",
+      "source": "calc",
+      "via": "Stückzahl × $79"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Spielstift",
+      "text": "Die Spielkonsole, die in die Hosentasche passt.",
+      "kicker": "Unterstützt uns beim Crowdfunding!",
+      "art": ["stick"],
+      "notes": ["Begrüßen, Namen sagen", "Den Stick hochhalten: Das ist die ganze Konsole!"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Konsolen sind teuer und klobig",
+      "bullets": [
+        "Große Kisten unter dem Fernseher",
+        "Hunderte Euro für Gerät und Spiele",
+        "Bei Freunden zocken? Alles umstecken"
+      ],
+      "art": ["bigbox"],
+      "notes": ["Wer hat schon mal eine Konsole zu Freunden geschleppt?"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Eine ganze Konsole in Größe eines USB-Sticks, mit eigenem Controller.",
+      "bullets": ["Steckt direkt am Fernseher", "Spiele kommen per WLAN", "Nur $79 mit Controller"],
+      "art": ["stick", "pad"],
+      "notes": ["Der Preis ist der Knaller", "Der Stick passt sogar in den Controller"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        { "art": "stick", "text": "Stick in den Fernseher stecken" },
+        { "art": "common/tv", "text": "Spiele aus dem Laden laden" },
+        { "art": "pad", "text": "Mit bis zu 4 Controllern spielen" }
+      ],
+      "notes": ["Kein Kabelsalat, kein Aufbau"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Unser Vorsprung",
+      "bullets": [
+        "Über 1.000 Entwickler unterstützen uns schon",
+        "Jede Konsole ist ein Entwicklerkit, ohne Lizenzgebühr",
+        "Läuft auf einem bekannten Handy-Betriebssystem",
+        "8 GB Speicher, 1 GB Arbeitsspeicher"
+      ],
+      "notes": ["Viele Entwickler = viele Spiele", "Handyspiele lassen sich leicht übertragen"]
+    },
+    {
+      "layout": "model",
+      "title": "Angebot",
+      "cards": [
+        { "value": "$79", "label": "Konsole + Controller" },
+        { "value": "$500", "label": "Entwicklerpaket mit Prototyp" }
+      ],
+      "text": "Wer jetzt unterstützt, spielt als Erster – und Entwickler bekommen vorab ein Testgerät.",
+      "notes": ["Zwei Zielgruppen: Spieler und Entwickler"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Nächste Schritte",
+      "items": [
+        { "date": "Jan 2013", "text": "Crowdfunding startet" },
+        { "date": "Juni 2013", "text": "Auslieferung an die Unterstützer" },
+        { "date": "Danach", "text": "Im Handel, Spiele-Laden wächst" }
+      ],
+      "notes": ["Nur ein halbes Jahr bis zur Auslieferung!"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz mit Konsolen",
+      "bars": [
+        { "label": "10.000 Konsolen", "value": 790000, "text": "$0,8 Mio." },
+        { "label": "100.000 Konsolen", "value": 7900000, "text": "$7,9 Mio." },
+        { "label": "1 Mio. Konsolen", "value": 79000000, "text": "$79 Mio." }
+      ],
+      "footnote": "Annahme: $79 pro Konsole, ohne Spieleverkäufe. Rechenbeispiel, keine Prognose.",
+      "notes": ["Plus Umsatz mit jedem Spiel im Laden"]
+    }
+  ],
+  "reveal": {
+    "basis": "GameStick (PlayJam)",
+    "headline": "Klein und billig reichte nicht: Es fehlten die Spiele.",
+    "timeline": [
+      { "date": "Feb 2013", "text": "Rund $650.000 von über 5.600 Unterstützern." },
+      {
+        "date": "Apr 2013",
+        "text": "Der Liefertermin Juni wird verschoben: Die Produktion wird umgestellt."
+      },
+      {
+        "date": "Nov 2013",
+        "text": "Endlich im Handel. Tests loben das Design, bemängeln aber wenige Spiele und schwache Technik."
+      },
+      {
+        "date": "Jan 2017",
+        "text": "Der Spiele-Laden wird abgeschaltet, die Konsole ist damit tot."
+      }
+    ],
+    "summary": "Nach gut drei Jahren am Markt wurde der Spiele-Laden abgeschaltet – ohne ihn gibt es keine neuen Spiele mehr.",
+    "art": "dead"
+  }
+}

@@ -1,0 +1,189 @@
+{
+  "name": "Schlüsselfrei",
+  "tagline": "Deine Tür öffnet sich für dein Handy.",
+  "pitchDate": "2015-06",
+  "origin": "crowd",
+  "tier": { "multiplier": 3, "label": "Solide" },
+  "sources": {
+    "sc": {
+      "title": "Silicon Canals: „Austria's Nuki wants to replace physical keys with smartphones; raises €20M and plans to hire 100+ people“ (9. August 2021)",
+      "url": "https://siliconcanals.com/nuki-raises-20m/"
+    },
+    "techeu": {
+      "title": "Tech.eu: „Austrian smart lock maker Nuki raises €2 million seed round“ (27. April 2016)",
+      "url": "https://tech.eu/2016/04/27/nuki-seed-round/"
+    },
+    "im": {
+      "title": "Industriemagazin: „Smart-Locks von Nuki: Wie das einstige Start-Up in die USA expandiert“ (30. Januar 2024)",
+      "url": "https://industriemagazin.at/industrie/nuki-smart-locks-wie-das-einstieg-start-up-in-die-usa-expandiert/"
+    },
+    "pr25": {
+      "title": "Nuki (Pressemitteilung): „Design That Opens Doors“ (12. Mai 2025)",
+      "url": "https://nuki.io/en/company/press-releases/10-years-nuki"
+    }
+  },
+  "facts": [
+    {
+      "value": "2014 / Graz",
+      "claim": "Gründung durch zwei Brüder in Graz",
+      "source": "sc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Nachrüsten",
+      "claim": "Das Schloss wird auf den vorhandenen Türzylinder montiert",
+      "source": "pr25",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "App + Bluetooth",
+      "claim": "Schloss und Schlüsselanhänger werden per App über Bluetooth oder WLAN bedient",
+      "source": "techeu",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "€125.000",
+      "claim": "Ziel der Kickstarter-Kampagne im Juni 2015",
+      "source": "sc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "5",
+      "claim": "Gründungsteam: fünf Leute",
+      "source": "im",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "ca. €385.000 / 45 Tage",
+      "claim": "Ergebnis der Kampagne",
+      "source": "sc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "€2 Mio.",
+      "claim": "Startkapital im April 2016; Auslieferung nach Verzögerungen ab Mai/Juni 2016",
+      "source": "techeu",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "€20 Mio. / über 150.000 / 100",
+      "claim": "Finanzierungsrunde 2021, verkaufte Zugangslösungen und Mitarbeitende",
+      "source": "sc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "+53 %",
+      "claim": "Umsatzwachstum 2023, ähnlich stark wie 2022",
+      "source": "im",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "über 300.000 / 500.000",
+      "claim": "Schlösser im Einsatz und aktive Nutzer Anfang 2024",
+      "source": "im",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "über 800.000 / 130",
+      "claim": "Menschen, die das Schloss zu Hause nutzen, und Mitarbeitende in Graz (Mai 2025)",
+      "source": "pr25",
+      "via": "Artikeltext"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Schlüsselfrei",
+      "text": "Deine Tür öffnet sich für dein Handy.",
+      "kicker": "Unterstütze uns und wirf deinen Schlüsselbund weg.",
+      "art": ["lock"],
+      "notes": [
+        "Begrüßen, Namen sagen",
+        "Frage: Wer hat schon mal vor der eigenen Tür gestanden – ohne Schlüssel?"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Schlüssel nerven",
+      "bullets": [
+        "Vergessen, verloren, verbogen",
+        "Nachschlüssel für Gäste und Putzhilfe",
+        "Ein neues Schloss heißt: Tür umbauen"
+      ],
+      "art": ["keys"],
+      "notes": ["Jeder hat schon mal einen Schlüssel gesucht", "Wer darf eigentlich alles rein?"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Ein elektronisches Schloss, das einfach auf deinen vorhandenen Türzylinder kommt. Kein neues Schloss, kein Umbau.",
+      "bullets": [
+        "Nachrüsten statt austauschen",
+        "Öffnen per App",
+        "Schlüsselanhänger für alle ohne Handy"
+      ],
+      "art": ["lock"],
+      "notes": ["Ideal für Mieter", "Die Tür bleibt, wie sie ist"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        { "art": "lock", "text": "Auf den Zylinder setzen" },
+        { "art": "phone", "text": "Mit der App verbinden" },
+        { "art": "door", "text": "Tür geht auf, wenn du kommst" }
+      ],
+      "notes": ["Das Handy ist der Schlüssel", "Gästen einfach Zugang aufs Handy schicken"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Warum wir?",
+      "bullets": [
+        "Zwei Brüder aus Graz, gegründet 2014",
+        "Ein kleines Team mit klarem Fokus: nur Türen",
+        "Für den riesigen Markt der Bestandstüren",
+        "Kein neues Schloss nötig: passt auf den vorhandenen Zylinder"
+      ],
+      "notes": [
+        "Die meisten Türen öffnet man noch mit Metall",
+        "Wir verkaufen an alle, nicht nur an Bauherren"
+      ]
+    },
+    {
+      "layout": "model",
+      "title": "Geschäftsmodell",
+      "cards": [
+        { "value": "Schloss", "label": "für jede Tür mit Zylinder" },
+        { "value": "Anhänger", "label": "Zubehör für die ganze Familie" }
+      ],
+      "text": "Wir verkaufen das Schloss und Zubehör – erst an unsere Unterstützer, dann im Elektronik- und Baumarkt.",
+      "notes": ["Eine Tür, viele Nutzer", "Zubehör bringt Nachkäufe"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Nächste Schritte",
+      "items": [
+        { "date": "2014", "text": "Gründung in Graz" },
+        { "date": "Juni 2015", "text": "Kampagne startet, Ziel €125.000" },
+        { "date": "Danach", "text": "Fertigung und Auslieferung in Europa" }
+      ],
+      "notes": ["Wofür ist das Geld?", "Werkzeuge für die Serienfertigung"]
+    }
+  ],
+  "reveal": {
+    "basis": "Nuki (Österreich)",
+    "headline": "Kein schneller Ausstieg – aber ein Schloss, das Jahr für Jahr mehr Türen öffnet.",
+    "timeline": [
+      { "date": "2015", "text": "Die Kampagne bringt rund €385.000 in 45 Tagen." },
+      { "date": "2016", "text": "€2 Mio. Startkapital, Auslieferung nach Verzögerungen." },
+      { "date": "2021", "text": "€20 Mio. aus einer neuen Runde, über 150.000 Lösungen verkauft." },
+      { "date": "2023", "text": "Umsatz wächst um 53 %, über 300.000 Schlösser sind im Einsatz." },
+      {
+        "date": "Mai 2025",
+        "text": "Über 800.000 Menschen nutzen das Schloss, 130 Leute arbeiten in Graz."
+      }
+    ],
+    "summary": "Bis heute nicht verkauft, aber kräftig gewachsen – ein solides Geschäft, aber noch kein großer Verkauf.",
+    "art": "doors"
+  }
+}
