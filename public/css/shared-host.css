@@ -472,7 +472,7 @@
     0 0 0 calc(var(--px) * 2) var(--panel3);
 }
 
-/* sound hint after skipping PRESS START (browsers need one key press for audio) */
+/* sound hint until the first key press or click (browsers need one for audio) */
 .sound-hint {
   position: fixed;
   left: 50%;
