@@ -1022,3 +1022,54 @@
     transform: scale(1.05);
   }
 }
+
+/* ---------------------------------------------------------------- reveal on the phone (client/js/ui/reveal.tsx) */
+.rv-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  margin-top: 8px;
+}
+.rv-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 10px;
+  text-align: left;
+}
+.rv-item.mine {
+  outline: 3px solid var(--yellow, #ffd23f);
+}
+.rv-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+.rv-text {
+  flex: 1;
+  font-size: 16px;
+}
+.rv-by,
+.rv-voters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 10px;
+  font-size: 12px;
+}
+.rv-who {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.rv-stamp {
+  flex: none;
+  font-family: var(--title);
+  font-size: 12px;
+  color: #ff5470;
+}
+.rv-stamp.good {
+  color: #3ddc84;
+}

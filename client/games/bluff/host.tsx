@@ -12,7 +12,12 @@ import {
 } from '/js/ui/components.js';
 import type { GamePart } from '/shared/protocol.js';
 import type { HostApi } from '/js/common/api.js';
-import type { BluffHostView, BluffTypes } from '/shared/games/bluff.js';
+import {
+  REVEAL_FIRST,
+  REVEAL_STEP,
+  type BluffHostView,
+  type BluffTypes,
+} from '/shared/games/bluff.js';
 
 type Api = HostApi<BluffTypes>;
 /** Fire-and-forget events of the game. */
@@ -206,8 +211,6 @@ function Vote({ data: x, api }: Props<'vote'>) {
 
 // ------------------------------------------------------------------- reveal
 
-const STEP = 3600;
-
 /** The answers one after the other: who fell for it, then whose lie it was (or the truth). */
 function Reveal({ data: d, api }: Props<'reveal'>) {
   const { t, audio } = api;
@@ -226,7 +229,7 @@ function Reveal({ data: d, api }: Props<'reveal'>) {
     const step = (i: number, change: Partial<NonNullable<typeof cur>>) =>
       setCur((c) => (c && c.i === i ? { ...c, ...change } : c));
     d.reveal.forEach((o, i) => {
-      later(600 + i * STEP, () => {
+      later(REVEAL_FIRST + i * REVEAL_STEP, () => {
         setCur({ i, voters: 0, audience: false, stamp: false });
         audio.flip?.();
         o.voters.forEach((_, k) =>
@@ -244,7 +247,7 @@ function Reveal({ data: d, api }: Props<'reveal'>) {
         });
       });
     });
-    later(600 + d.reveal.length * STEP, () => setInfo(!!d.info));
+    later(REVEAL_FIRST + d.reveal.length * REVEAL_STEP, () => setInfo(!!d.info));
     return () => timers.forEach(clearTimeout);
   }, []);
   const o = cur && d.reveal[cur.i];

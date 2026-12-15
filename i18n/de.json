@@ -68,7 +68,9 @@
       "title": "UPDATE AUSSTEHEND",
       "text": "Bitte lade das Fenster neu, um dein Gerät zu aktualisieren.",
       "refresh": "Neu laden"
-    }
+    },
+    "by": "von",
+    "pickedBy": "gewählt von"
   },
   "start": {
     "press": "PRESS START",

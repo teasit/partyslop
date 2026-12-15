@@ -236,6 +236,10 @@ test(
       { [lia.pid]: 3 + 2, [max.pid]: 3 + 2 },
       'both authors of the merged lie fooled Kim',
     );
+    // the phones get the whole reveal too (playable without a TV), the audience as well
+    const kimRv = await kim.ws.game('reveal');
+    assert.deepEqual(kimRv.reveal, rv.reveal, "Kim's phone shows every answer");
+    assert.deepEqual((await zoe.ws.game('reveal')).reveal, rv.reveal, 'the audience too');
     host.send({ t: 'next' });
     await host.game('scores');
     host.send({ t: 'next' });

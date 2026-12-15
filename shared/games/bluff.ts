@@ -79,6 +79,8 @@ export type BluffPlayerView =
       foundTruth: boolean;
       fooled: string[];
       votedFor: { text: string; authors: string[] } | null;
+      /** every answer, as the TV reveals it (the phone shows them too, in step) */
+      reveal: RevealedOption[];
     }
   | {
       screen: 'scores';
@@ -99,7 +101,7 @@ export type BluffAudienceView =
       options: { id: number; text: string }[];
       vote: number | null;
     })
-  | { screen: 'reveal'; key: string; truth: string; info: string }
+  | { screen: 'reveal'; key: string; truth: string; info: string; reveal: RevealedOption[] }
   | { screen: 'wait'; key: string };
 
 export type BluffTypes = {
@@ -111,3 +113,7 @@ export type BluffTypes = {
   playerMsg: { a: 'lie'; text: string } | { a: 'vote'; id: number };
   hostMsg: { a: 'censor'; id: number };
 };
+
+/** The reveal's pace on the TV and the phones: the first answer after FIRST ms, then one every STEP ms. */
+export const REVEAL_FIRST = 600;
+export const REVEAL_STEP = 3600;
