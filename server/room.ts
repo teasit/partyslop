@@ -865,6 +865,8 @@ export class Room {
       // the AI moderator settings are stored on the owner's profile
       msg.vip.moderator = this.moderatorInfo();
       if (this.music) msg.vip.music = this.music;
+      // no TV: this phone is the speaker (it runs the TV view for the sound, see isSpeaker)
+      if (!this.tvCount()) msg.vip.speaker = true;
     }
     return msg;
   }
@@ -937,15 +939,41 @@ export class Room {
     if (!ws.viewer) {
       this.hostAlive(ws);
       this.startLobbyTalk();
-      // the first TV gives the lobby its address (without PUBLIC_URL)
-      if (this.tvCount() === 1) this.notifyLobby();
+      // the first TV gives the lobby its address (without PUBLIC_URL) and takes over the sound
+      if (this.tvCount() === 1) {
+        this.notifyLobby();
+        this.speakerChanged();
+      }
     }
     this.send(ws, this.roomMsgForHost(ws));
     this.send(ws, { t: 'view', view: this.phase === 'lobby' ? null : this.hostView });
   }
 
   removeHost(ws: Socket) {
-    this.hosts.delete(ws);
+    if (!this.hosts.delete(ws) || ws.viewer || this.tvCount()) return;
+    // the last TV is gone: its music state with it, the owner's phone becomes the speaker
+    this.music = null;
+    this.speakerChanged();
+  }
+
+  /**
+   * The lobby's speaker: without a TV, nobody plays the game's sound – the owner's phone runs the
+   * TV view in the background (/tv/<CODE>?embed&speaker) and it passes the sound effects and the
+   * music on to the phones with sound on, like a TV. Only its first TV view, only without a TV.
+   */
+  isSpeaker(ws: Socket): boolean {
+    if (!ws.viewer || !this.owner || ws.devicePid !== this.owner || this.tvCount()) return false;
+    for (const h of this.hosts) if (h.viewer && h.devicePid === this.owner) return h === ws;
+    return false;
+  }
+
+  /** A TV came or the last one went: the owner's phone learns whether it is the speaker. */
+  speakerChanged() {
+    if (this.owner && this.socks.has(this.owner))
+      this.toPlayer(
+        this.owner,
+        this.roomMsgForPlayer(this.owner, this.playerList(), this.teamsInfo()),
+      );
   }
 
   /**
@@ -1238,6 +1266,8 @@ export class Room {
           this.musicPlay = play;
           this.toSoundPhones({ t: 'music', track: play });
         }
+        // the speaker's music (owner's phone, muted) is no TV music to control from the remote
+        if (ws.viewer) return;
         const music: MusicState = {
           vol: Math.round(Math.max(0, Math.min(100, vol))),
           muted: !!m.muted,

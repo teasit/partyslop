@@ -813,6 +813,11 @@ export interface PlayerRoomMsg {
     moderator?: ModeratorInfo;
     /** the TV's background music (once the TV reported it) */
     music?: MusicState;
+    /**
+     * no TV is connected: this phone is the lobby's speaker – it runs the TV view in the background
+     * (/tv/<CODE>?embed&speaker), which passes the game's sound on to the phones with sound on
+     */
+    speaker?: true;
   };
 }
 

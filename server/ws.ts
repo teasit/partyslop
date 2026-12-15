@@ -101,13 +101,17 @@ export function attachWs(server: Server, role: 'player' | 'host', deps: Deps): W
         ws.hostHeader = req.headers.host;
         ws.viewer = true;
         ws.sessionPid = auth.hostSession(req)?.rec.profileId;
+        ws.devicePid = dev.rec.profileId || undefined;
         room.addHost(ws);
         // read-only: only Kritzeln's canvas re-sync (needed to draw the picture so far) and the
-        // clock sync get through
+        // clock sync get through – and, from the lobby's speaker (no TV: the owner's phone), the
+        // sound the phones play
         ws.on(
           'message',
           handle((msg: HostToServer) => {
             if (msg.t === 'time' || (msg.t === 'game' && (msg as { a?: unknown }).a === 'sync'))
+              return room.onHostMessage(ws, msg);
+            if ((msg.t === 'sfx' || msg.t === 'audio') && room.isSpeaker(ws))
               return room.onHostMessage(ws, msg);
             return undefined;
           }),

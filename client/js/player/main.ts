@@ -1328,6 +1328,20 @@ function syncSound() {
   if (tvTrack && !audio.musicMuted) audio.playMusic(tvTrack);
   else audio.stopMusic();
 }
+/**
+ * No TV in the lobby: this phone (the owner's) is the speaker – the TV view runs hidden and passes
+ * the game's sound on. Without a TV nothing else plays it, so the sound is on here unless the
+ * player turned it off (an own choice is kept; with a TV the phone's default is off again).
+ */
+let isSpeaker = false;
+function setSpeaker(on: boolean) {
+  if (on === isSpeaker) return;
+  isSpeaker = on;
+  tvView.setSpeaker(on);
+  audio.storeAs('pp_phone_', { muted: !on });
+  sound.update();
+  syncSound();
+}
 // browsers allow sound only after a touch: the first one unlocks it (when it is on)
 const unlockSound = () => {
   if (soundOn() && !audio.ready && document.visibilityState === 'visible') audio.unlock();
@@ -1427,6 +1441,7 @@ function onMessage(m: ServerToPlayer) {
       const hostingChanged = !!state.room?.vip !== !!m.vip;
       state.room = m;
       tvView.setWanted(m.selectedScreen === 'shared');
+      setSpeaker(!!m.vip?.speaker);
       if (pauseChanged) renderView();
       updateGameBar();
       const me = m.players.find((p) => p.id === state.me?.id);

@@ -15,6 +15,11 @@ export interface TvView {
   setCode(code: string | null): void;
   /** the game shown or selected needs a shared screen: the button lights up while it is closed */
   setWanted(on: boolean): void;
+  /**
+   * no TV in the lobby, this is the owner's phone: the TV view runs even while it isn't shown
+   * (hidden, `?embed&speaker`) – it passes the game's sound on to the phones with 🔊 on
+   */
+  setSpeaker(on: boolean): void;
 }
 
 const SPLIT_KEY = 'pp_tv_split';
@@ -28,6 +33,7 @@ export function createTvView(): TvView {
   let code: string | null = null;
   let wanted = false;
   let fullOpen = false;
+  let speaker = false;
   const frame = h('iframe.tv-frame', { title: t('viewer.badge') }) as HTMLIFrameElement;
   const pane = h('div.tv-pane.hidden', frame);
   const closeBtn = h(
@@ -82,8 +88,9 @@ export function createTvView(): TvView {
     button.classList.toggle('yellow', wanted && !shown);
     button.classList.toggle('ghost', !(wanted && !shown));
     button.setAttribute('aria-pressed', String(shown));
-    // the frame only runs while it is seen (a 3D game in a hidden frame would cost battery)
-    const src = shown && code ? `/tv/${code}?embed` : '';
+    // the frame only runs while it is seen (a 3D game in a hidden frame would cost battery) – or
+    // while it is the lobby's speaker (hidden, it doesn't draw)
+    const src = (shown || speaker) && code ? `/tv/${code}?embed${speaker ? '&speaker' : ''}` : '';
     if (frame.getAttribute('src') !== src) {
       if (src) frame.setAttribute('src', src);
       else frame.removeAttribute('src');
@@ -109,6 +116,11 @@ export function createTvView(): TvView {
     setWanted(on) {
       if (on === wanted) return;
       wanted = on;
+      update();
+    },
+    setSpeaker(on) {
+      if (on === speaker) return;
+      speaker = on;
       update();
     },
   };

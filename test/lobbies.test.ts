@@ -13,6 +13,8 @@ import {
   hostCookie,
   adminReq,
   setVip,
+  sleep,
+  type Msg,
 } from './helpers.ts';
 
 let srv;
@@ -622,6 +624,59 @@ test("the lobby's VIP adds and removes bots and removes players from the phone r
     'the owner stays',
   );
   owner.close();
+});
+
+test("without a TV the owner's phone is the speaker: its TV view passes the sound on", async () => {
+  // a lobby hosted on a phone (no TV), and a guest with 🔊 on
+  const vip = await newHost(srv, 'Speaker');
+  const { code } = (await req('POST', `${srv.P}/api/host/lobby`, { cookie: vip.cookie })).json;
+  const auth = await req('POST', `${srv.P}/api/auth`, { cookie: vip.cookie, body: { code } });
+  const dev = (auth.headers.get('set-cookie') || '').split(';')[0];
+  const login = await req('POST', `${srv.P}/api/profile/vip`, {
+    cookie: `${vip.cookie}; ${dev}`,
+    body: { id: vip.id },
+  });
+  assert.equal(login.status, 200, login.text);
+  const owner = phoneWs(srv, dev, code);
+  const r = await owner.wait((m) => m.t === 'room' && m.vip, 3000, 'the remote');
+  assert.equal(r.vip.speaker, true, 'no TV: the owner is the speaker');
+  const guestDev = await newDevice(srv, code);
+  const prof = await req('POST', `${srv.P}/api/profiles`, {
+    cookie: guestDev,
+    body: { name: 'Hörer' },
+  });
+  assert.equal(prof.status, 200, prof.text);
+  const guest = phoneWs(srv, guestDev, code);
+  await guest.wait((m) => m.t === 'room');
+  guest.send({ t: 'sound', on: true });
+  await guest.wait((m) => m.t === 'music', 3000, 'nothing plays yet');
+  // the owner's TV view (hidden on the phone) passes its sound on; a guest's TV view can't
+  const tvView = (cookie: string) =>
+    new Client(`ws://127.0.0.1:${srv.PP}/ws/tv?room=${code}`, cookie);
+  const other = tvView(guestDev);
+  await other.wait((m) => m.t === 'room');
+  other.send({ t: 'sfx', name: 'buzzer', args: [] });
+  const speaker = tvView(`${vip.cookie}; ${dev}`);
+  await speaker.wait((m) => m.t === 'room');
+  speaker.send({ t: 'audio', music: { vol: 0, muted: true, track: null, play: 'lobby' } });
+  assert.equal((await guest.wait((m) => m.t === 'music', 3000, 'music')).track, 'lobby');
+  speaker.send({ t: 'sfx', name: 'ding', args: [] });
+  const sfx = await guest.wait((m) => m.t === 'sfx', 3000, 'sfx');
+  assert.equal(sfx.name, 'ding', "only the owner's TV view, not the guest's");
+  // … and its music is no TV music for the remote to control
+  await sleep(200);
+  assert.ok(!owner.msgs.some((m: Msg) => m.t === 'room' && m.vip?.music));
+  // a TV comes: it plays the sound, the owner's phone is no speaker anymore
+  const tv = await openHost(srv, code, vip.cookie);
+  await owner.wait((m) => m.t === 'room' && m.vip && !m.vip.speaker, 3000, 'TV here');
+  guest.msgs = [];
+  speaker.send({ t: 'sfx', name: 'pop', args: [] });
+  tv.send({ t: 'sfx', name: 'tick', args: [] });
+  assert.equal((await guest.wait((m) => m.t === 'sfx', 3000, 'tv sfx')).name, 'tick');
+  // the TV goes: the speaker again
+  tv.close();
+  await owner.wait((m) => m.t === 'room' && m.vip?.speaker, 3000, 'TV gone');
+  for (const c of [speaker, other, guest, owner]) c.close();
 });
 
 test('admin status: only lobbies with a connected phone are busy (for update scripts)', async () => {

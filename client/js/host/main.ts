@@ -78,6 +78,12 @@ if (!state.code) location.replace('/');
  * top bar, and silent by default (the player page has its own sound; own settings here).
  */
 const embed = new URLSearchParams(location.search).has('embed');
+/**
+ * `?embed&speaker`: the owner's phone in a lobby without a TV runs this view in the background –
+ * silent itself, it passes the sound effects and the music on to the phones with 🔊 on, like a TV
+ * (the server takes them only while no TV is connected, Room.isSpeaker)
+ */
+const speaker = embed && new URLSearchParams(location.search).has('speaker');
 if (embed) {
   document.body.classList.add('embed');
   audio.storeAs('pp_embed_', { muted: true });
@@ -259,7 +265,7 @@ const sound = soundButton(audio, {
 let musicReported = '';
 let musicReportTimer: ReturnType<typeof setTimeout> | null = null;
 function reportMusic(now = false) {
-  if (viewer) return;
+  if (viewer && !speaker) return;
   if (musicReportTimer) clearTimeout(musicReportTimer);
   musicReportTimer = setTimeout(
     () => {
@@ -283,8 +289,9 @@ audio.onTrackChange(() => reportMusic());
 // a game or the remote can change the music volume too (Song Quiz turns muted music back on)
 audio.onVolumeChange(() => reportMusic());
 reportMusic();
-// the phones with sound on play the TV's sound effects too (a viewer's TV passes on nothing)
-if (!viewer)
+// the phones with sound on play the TV's sound effects too (a viewer's TV passes on nothing,
+// except the speaker)
+if (!viewer || speaker)
   audio.relaySfx(SFX_NAMES, (name, args) => ws.send({ t: 'sfx', name: name as SfxName, args }));
 const skipBtn = h(
   'button.btn.ghost.small',
