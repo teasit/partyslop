@@ -73,11 +73,9 @@
     "pickedBy": "gewählt von"
   },
   "lobby": {
-    "join": "Mitspielen!",
     "untranslatedTitle": "Noch nicht übersetzt",
     "untranslatedText": "Für dieses Spiel gibt es noch keine Inhalte auf {language}. Hilf mit und übersetze es – Beiträge sind auf GitHub willkommen:",
     "untranslatedShort": "Noch nicht auf {language} übersetzt",
-    "code": "Raum-Code",
     "players": "Spieler",
     "noPlayers": "Noch niemand da… zückt eure Handys!",
     "chooseGame": "Spiel wählen",
