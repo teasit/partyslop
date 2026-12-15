@@ -20,6 +20,7 @@ import { createArcade } from './arcade/index.js';
 import { scanQrCode } from './qrscan.js';
 import { motionState, onMotionChange, probeMotion, requestMotion } from '../common/motion.js';
 import { keepScreenOn } from '../common/wakelock.js';
+import { isPhone } from '../common/device.js';
 import { trackAppHeight } from '../common/app-height.js';
 import { createAttention } from '../common/attention.js';
 import { attentionBuzz } from '../common/attention-fallback.js';
@@ -401,8 +402,21 @@ async function openLobbyAs(
     toast(t('errors.generic'), { cls: 'err' });
     return l;
   }
+  // a phone can't use the widescreen host screen: it plays in the lobby with the VIP remote (a TV,
+  // laptop or tablet can still show /tv/<CODE> with the VIP's login)
+  if (isPhone()) {
+    await joinAsVip(p, l.code);
+    return l;
+  }
   location.href = `/tv/${l.code}`;
   return l;
+}
+
+/** This phone plays in the lobby it just opened, with the VIP profile (its host login is the proof, no second PIN). */
+async function joinAsVip(p: PublicProfile, code: string) {
+  const a = await call('POST', '/api/auth', { code });
+  if (a.ok) await call('POST', '/api/profile/vip', { id: p.id });
+  location.href = `/${code}`;
 }
 
 function showHostPin(p: PublicProfile) {

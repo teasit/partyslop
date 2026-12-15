@@ -546,6 +546,33 @@ test(
   },
 );
 
+test('hosting from a phone: one PIN, then the phone plays in its lobby as the VIP', async () => {
+  // HOST on the phone: the PIN gives the host login, the lobby opens without a TV
+  const vip = await newHost(srv, 'PhoneHost');
+  const opened = await req('POST', `${srv.P}/api/host/lobby`, { cookie: vip.cookie });
+  assert.equal(opened.status, 200, opened.text);
+  const { code } = opened.json;
+  const auth = await req('POST', `${srv.P}/api/auth`, { cookie: vip.cookie, body: { code } });
+  assert.equal(auth.status, 200, auth.text);
+  const dev = (auth.headers.get('set-cookie') || '').split(';')[0];
+  assert.match(dev, /^pp_token=/);
+  const vipLogin = (cookie: string) =>
+    req('POST', `${srv.P}/api/profile/vip`, { cookie, body: { id: vip.id } });
+  // without the VIP's host login (none, or another VIP's) the PIN is still needed
+  const other = await newDevice(srv, code);
+  assert.equal((await vipLogin(other)).status, 403, 'no host login');
+  const someone = await newHost(srv, 'OtherPhoneHost');
+  assert.equal((await vipLogin(`${someone.cookie}; ${other}`)).status, 403, "another VIP's login");
+  // the same phone: its host login is the proof, no second PIN
+  const ok = await vipLogin(`${vip.cookie}; ${dev}`);
+  assert.equal(ok.status, 200, ok.text);
+  assert.equal(ok.json.profile.id, vip.id);
+  const phone = phoneWs(srv, dev, code);
+  const r = await phone.wait((m) => m.t === 'room' && m.vip, 3000, 'the remote');
+  assert.equal(r.vip.code, code);
+  phone.close();
+});
+
 test('admin status: only lobbies with a connected phone are busy (for update scripts)', async () => {
   // own server: the other tests leave lobbies open
   const s = await startServer();
