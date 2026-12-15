@@ -2,7 +2,14 @@ import { useEffect } from 'preact/hooks';
 import { useSignal } from '@preact/signals';
 import { useCss, screenRouter } from '/js/common/ui.js';
 import { screen, useOnce, type ScreenProps } from '/js/ui/screen.js';
-import { PlayerIntro, PlayerMessage, TimerBar, useMount, useWidget } from '/js/ui/components.js';
+import {
+  Face,
+  PlayerIntro,
+  PlayerMessage,
+  TimerBar,
+  useMount,
+  useWidget,
+} from '/js/ui/components.js';
 import { mapView } from './map.js';
 import type { GamePart } from '/shared/protocol.js';
 import type { PlayerApi } from '/js/common/api.js';
@@ -107,6 +114,9 @@ function Reveal({ data: d, api }: Props<'reveal'>) {
     () => {
       const m = mapView(d.map);
       m.addMarker(d.target, emojiImg('🚩', 28), 'flag');
+      // the others' pins too (as on the TV), mine with its line to the flag
+      for (const r of d.results)
+        if (r.pid !== d.mine?.pid) m.addMarker(r.xy, faceEl(api.player(r.pid), 18), 'face');
       if (d.mine) {
         m.addMarker(d.mine.xy, faceEl(api.me(), 22), 'face');
         m.line(d.mine.xy, d.target, '#ffd23f');
@@ -132,6 +142,17 @@ function Reveal({ data: d, api }: Props<'reveal'>) {
       {d.mine && <div class="center">{t('geo.player.distance', { n: fmt(d.mine.km) })}</div>}
       <div class="geo-map-wrap" ref={box} />
       {d.info && <div class="muted center">{d.info}</div>}
+      <div class="geo-presults">
+        {d.results.map((r, i) => (
+          <div class={r.pid === d.mine?.pid ? 'geo-pres mine' : 'geo-pres'} key={r.pid}>
+            <span>{`${i + 1}.`}</span>
+            <Face p={api.player(r.pid)} size={20} />
+            <span class="grow">{api.player(r.pid).name}</span>
+            <span>{t('geo.player.distance', { n: fmt(r.km) })}</span>
+            <b>{`+${r.points}`}</b>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }

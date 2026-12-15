@@ -208,3 +208,23 @@
 .geo-status {
   min-height: 1.2em;
 }
+
+/* the reveal on the phone: everybody's pins, closest first (no TV needed) */
+.geo-presults {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 13px;
+}
+.geo-pres {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 2px 4px;
+}
+.geo-pres.mine {
+  outline: 2px solid var(--yellow);
+}
+.geo-pres .grow {
+  flex: 1;
+}

@@ -568,6 +568,10 @@ test('kartenraten: pins, distances, map image', { timeout: 30_000 }, async () =>
   assert.equal(rv.results[0].pid, phones[0].pid);
   assert.equal(rv.results[0].points, 1000);
   assert.ok(rv.results[1].km > 50 && rv.results[1].points < 600);
+  // every phone gets all pins, as on the TV (no TV needed), and its own
+  const pr = await phones[1].ws.game('reveal');
+  assert.deepEqual(pr.results, rv.results);
+  assert.equal(pr.mine.pid, phones[1].pid);
   host.send({ t: 'abort' });
   for (const ph of phones) ph.ws.close();
   host.close();

@@ -259,6 +259,7 @@ class Geo extends RoundGame<GeoTypes, GeoSettings> {
       map: this.map,
       target,
       mine: by.get(pid) || null,
+      results,
     }));
     const round = this.round;
     const name = (pid: string) => ctx.profile(pid)?.name || '?';
@@ -344,7 +345,7 @@ const geo: GameDef<GeoSettings, GeoTypes> = {
   icon: '🗺️',
   minPlayers: 1,
   maxPlayers: 24,
-  screen: 'helps',
+  screen: 'own',
   achievements: [
     { id: 'bullseye', icon: '🎯' },
     { id: 'navi', icon: '🧭' },

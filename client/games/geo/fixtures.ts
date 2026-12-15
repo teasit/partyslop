@@ -114,11 +114,12 @@ export const phone: PhoneFixtures<GeoTypes> = {
       map,
       target,
       mine: results(ctx)[0],
+      results: results(ctx),
     }),
   },
   noPin: {
     title: 'Reveal: no pin',
-    view: () => ({
+    view: (ctx) => ({
       screen: 'reveal',
       key: 'r3reveal',
       name: 'Wien',
@@ -126,6 +127,7 @@ export const phone: PhoneFixtures<GeoTypes> = {
       map,
       target,
       mine: null,
+      results: results(ctx).slice(1),
     }),
   },
   scores: {

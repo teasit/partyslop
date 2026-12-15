@@ -81,6 +81,8 @@ export type GeoPlayerView =
       map: MapInfo;
       target: XY;
       mine: GeoResult | null;
+      /** everybody's pins, closest first (as on the TV – no TV needed) */
+      results: GeoResult[];
     }
   | (Scores & Partial<Standing> & { delta?: number; players: number });
 
