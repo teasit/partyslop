@@ -133,6 +133,11 @@ test(
         returns.set(s.pid, (returns.get(s.pid) ?? 0) + s.back);
       }
       bonus.set(rv.presenter, rv.bonus);
+      // every phone gets the TV's reveal: the story and everybody's stakes (no TV needed)
+      const pr = await phones[0].ws.game('reveal', (v) => v.key === `reveal${i}`);
+      assert.deepEqual(pr.reveal, rv.reveal);
+      assert.deepEqual(pr.stakes, rv.stakes);
+      assert.equal(pr.presenter, rv.presenter);
       host.send({ t: 'next' });
     }
 
@@ -178,6 +183,10 @@ test('tretstart: the real names stay hidden when switched off', { timeout: 30_00
   const rv = await host.game('reveal', (v) => v.key === 'reveal0');
   assert.equal(rv.reveal.basis, null);
   assert.deepEqual(rv.reveal.sources, []);
+  // the phones neither: no real names without the setting
+  const pr = await phones[0].ws.game('reveal', (v) => v.key === 'reveal0');
+  assert.equal(pr.reveal.basis, null);
+  assert.deepEqual(pr.reveal.sources, []);
   host.send({ t: 'abort' });
   for (const ph of phones) ph.ws.close();
   host.close();

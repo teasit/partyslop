@@ -208,14 +208,16 @@ export type TsPlayerView =
       tier: TsTier;
       mine: TsStake | null;
       bonus: number | null;
+      /** what the TV shows (no TV needed): what became of it, who pitched, everybody's stakes */
+      deck: string;
+      presenter: string;
+      reveal: TsReveal;
+      stakes: TsStake[];
     }
   | { screen: 'final'; key: string; row: TsFinalRow; rank: number };
 
 export type TsMsg =
-  | { a: 'ready' }
-  | { a: 'slide'; i: number }
-  | { a: 'end' }
-  | { a: 'invest'; amount: number };
+  { a: 'ready' } | { a: 'slide'; i: number } | { a: 'end' } | { a: 'invest'; amount: number };
 
 export type TsTypes = {
   host: TsHostView;

@@ -247,13 +247,19 @@ export const phone: PhoneFixtures<TsTypes> = {
   },
   reveal: {
     title: 'Reveal: lost it',
-    view: () => ({
+    view: (ctx) => ({
       screen: 'reveal',
       key: 'reveal0',
       name: 'Saftwerk',
       tier: { multiplier: 0, label: 'Pleite' },
       mine: { pid: 'x', amount: 250_000, back: 0 },
       bonus: null,
+      deck: ref.id,
+      presenter: pids(ctx)[0],
+      reveal,
+      stakes: pids(ctx)
+        .slice(1, 3)
+        .map((pid, i) => ({ pid, amount: (i + 1) * 120_000, back: 0 })),
     }),
   },
   final: {
