@@ -401,6 +401,13 @@ async function showHostLogin() {
   screen(h('div.muted.blink.center', t('common.loading')));
   const r = await call('GET', '/api/host/vips');
   const vips = (r.vips || []) as PublicProfile[];
+  // still logged in (host login or this device's VIP profile): no picker, no PIN – straight on.
+  // Another VIP hosts after a profile switch.
+  const mine = vips.find((p) => p.id === r.current);
+  if (mine) {
+    const o = await openLobbyAs(mine);
+    if (o.ok) return;
+  }
   const list = h('div.profile-list');
   for (const p of vips) {
     const current = p.id === r.current;
@@ -481,7 +488,7 @@ function showHostChoice(p: PublicProfile) {
         const code = await newLobby();
         if (code) await playAsVip(code, p.id);
       }),
-      h('button.btn.block.ghost.host-back', { onclick: () => showHostLogin() }, t('common.back')),
+      h('button.btn.block.ghost.host-back', { onclick: () => showLanding() }, t('common.back')),
     ),
   );
 }
