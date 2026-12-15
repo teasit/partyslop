@@ -248,6 +248,19 @@ h3 {
 .emote-row .emote-btn {
   flex: 0 0 calc((100% - 4 * var(--emote-gap)) / 5);
 }
+/* a PC (a big screen with a mouse, like the kit's useWide): every emote in the row, no pages –
+   as many as fit (all of them in a game's PC layout), the rest scroll with the wheel */
+@media (min-width: 900px) and (min-height: 600px) and (pointer: fine) {
+  .emote-row {
+    scroll-snap-type: none;
+  }
+  .emote-row .emote-btn {
+    flex: 0 0 56px;
+  }
+  .emote-row .emote-pad {
+    display: none;
+  }
+}
 .emote-btn {
   display: flex;
   align-items: center;

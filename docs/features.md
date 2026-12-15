@@ -75,6 +75,10 @@ outside SFW lobbies. All managed on the admin page, with a sticker editor for pi
 [Emotes](shares/emotes.md)). Emotes with an emotion make the sender's avatar act it out wherever it
 is visible on the TV (lobby, podium, game screens) – one reaction at a time.
 
+A phone's emote bar shows pages of five (swipe for more, pull it up for all). A PC (a big screen
+with a mouse) shows every emote in one row – all of them in a game's PC layout, the rest scroll
+with the mouse wheel.
+
 ## 8-bit everything
 
 Pixel fonts, pixel UI, and chiptune music/SFX synthesized live with WebAudio (no audio files). The

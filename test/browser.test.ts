@@ -610,6 +610,40 @@ test(
   },
 );
 
+test('browser: a PC shows every emote in the bar, a phone pages of 5', { skip }, async () => {
+  const { host, code, cookie } = await lobbyWithPlayer('EmoteDesk');
+  const shown = (page: Page) =>
+    page.evaluate<number[]>(
+      `[...document.querySelectorAll('.emote-row .emote-btn')].filter((b) => b.offsetWidth > 0).map((b) => Math.round(b.getBoundingClientRect().width))`,
+    );
+  const { page, errors, close } = await open(`/${code}`, cookie);
+  try {
+    await page.waitForSelector('.emote-bar:not(.hidden) .emote-btn', { timeout: 10_000 });
+    const real = await page.locator('.emote-row .emote-btn:not(.emote-pad)').count();
+    // the PC (1280×720, a mouse): only the real emotes, 56 px each – no empty places of a page
+    assert.deepEqual(await shown(page), Array(real).fill(56));
+    assert.deepEqual(errors, []);
+  } finally {
+    await close();
+  }
+  const ctx = await b.browser.newContext({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  const [name, value] = cookie.split('=');
+  await ctx.addCookies([{ name, value, url: b.srv.P }]);
+  try {
+    const phone = await b.openIn(ctx, `/${code}`);
+    await phone.page.waitForSelector('.emote-bar:not(.hidden) .emote-btn', { timeout: 10_000 });
+    // the phone: a page of 5 (empty places fill it)
+    assert.equal((await shown(phone.page)).length % 5, 0);
+  } finally {
+    await ctx.close();
+    host.close();
+  }
+});
+
 test(
   'browser: on a phone 📺 opens the TV picture full screen, lit for shared-screen games',
   { skip },
