@@ -775,6 +775,28 @@
   border-radius: 8px;
 }
 
+/* the lobby's players on the VIP remote: + Bot, ✕ removes (client/js/player/remote.ts) */
+.remote-players-box h3 {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.remote-players {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+.remote-player {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.remote-player .grow {
+  flex: 1;
+}
+
 /* ♥ favorite (top right of a remote game card) */
 .remote-game {
   position: relative;

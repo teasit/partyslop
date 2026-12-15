@@ -575,6 +575,55 @@ test('hosting from a phone: one PIN, then the phone plays in its lobby as the VI
   phone.close();
 });
 
+test("the lobby's VIP adds and removes bots and removes players from the phone remote", async () => {
+  // a lobby hosted on a phone (no TV), and a guest
+  const vip = await newHost(srv, 'RemoteBots');
+  const { code } = (await req('POST', `${srv.P}/api/host/lobby`, { cookie: vip.cookie })).json;
+  const auth = await req('POST', `${srv.P}/api/auth`, { cookie: vip.cookie, body: { code } });
+  const dev = (auth.headers.get('set-cookie') || '').split(';')[0];
+  const login = await req('POST', `${srv.P}/api/profile/vip`, {
+    cookie: `${vip.cookie}; ${dev}`,
+    body: { id: vip.id },
+  });
+  assert.equal(login.status, 200, login.text);
+  const owner = phoneWs(srv, dev, code);
+  await owner.wait((m) => m.t === 'room' && m.vip, 3000, 'the remote');
+  const guestDev = await newDevice(srv, code);
+  const prof = await req('POST', `${srv.P}/api/profiles`, {
+    cookie: guestDev,
+    body: { name: 'Kickbar' },
+  });
+  assert.equal(prof.status, 200, prof.text);
+  const guest = phoneWs(srv, guestDev, code);
+  await owner.wait((m) => m.t === 'room' && m.players.some((p) => p.id === prof.json.profile.id));
+  const remote = (c: typeof owner, cmd: object) => c.send({ t: 'vip', cmd });
+  const bots = (m: { players: { id: string; bot?: boolean }[] }) => m.players.filter((p) => p.bot);
+  // a guest's phone can't: no bot
+  remote(guest, { t: 'addBot' });
+  // the owner's remote: a bot comes and goes
+  remote(owner, { t: 'addBot' });
+  const withBot = await owner.wait((m) => m.t === 'room' && bots(m).length > 0, 3000, 'bot');
+  assert.equal(bots(withBot).length, 1, "only the owner's bot");
+  remote(owner, { t: 'removeBot', id: bots(withBot)[0].id });
+  await owner.wait((m) => m.t === 'room' && bots(m).length === 0, 3000, 'bot gone');
+  // a guest can't kick the owner, the owner can't kick their own phone
+  remote(guest, { t: 'kick', id: vip.id });
+  remote(owner, { t: 'kick', id: vip.id });
+  // … but signs the guest out
+  remote(owner, { t: 'kick', id: prof.json.profile.id });
+  assert.equal(await guest.closed, 4002, 'the guest is signed out');
+  const after = await owner.wait(
+    (m) => m.t === 'room' && !m.players.some((p) => p.id === prof.json.profile.id && p.online),
+    3000,
+    'guest gone',
+  );
+  assert.ok(
+    after.players.some((p) => p.id === vip.id && p.online),
+    'the owner stays',
+  );
+  owner.close();
+});
+
 test('admin status: only lobbies with a connected phone are busy (for update scripts)', async () => {
   // own server: the other tests leave lobbies open
   const s = await startServer();

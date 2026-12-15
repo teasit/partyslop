@@ -1,10 +1,11 @@
 import { h, clear, append, type Child } from '../common/dom.js';
 import { t } from '../common/i18n.js';
-import { emojiImg, gameIcon, iconText } from '../common/pixel.js';
+import { emojiImg, faceEl, gameIcon, iconText } from '../common/pixel.js';
 import { settingsForm, initialValues, settingsValid } from '../common/settings.js';
 import { confirmBtn, betaBadge, favButton, trackName } from '../common/ui.js';
 import { lobbyLink, qrSrc, shareLink } from '../common/share.js';
 import {
+  MAX_BOTS,
   nextRating,
   RATING_EMOJI,
   type HostToServer,
@@ -37,9 +38,12 @@ export interface Remote {
 export function createRemote({
   send,
   room,
+  me,
 }: {
   send: (m: PlayerToServer) => void;
   room: () => PlayerRoomMsg | null;
+  /** this phone's profile id (its own row gets no ✕) */
+  me: () => string | null;
 }): Remote {
   const vip = (cmd: RemoteCmd | HostToServer) => send({ t: 'vip', cmd });
   const schemas: Record<string, SchemaField[]> = {};
@@ -217,6 +221,49 @@ export function createRemote({
     );
   }
 
+  /**
+   * The lobby's players: "+ Bot" to try games out, ✕ removes a bot at once and signs a person out
+   * (after a second tap) – like the TV's kick mode. The VIP's own phone has no ✕.
+   */
+  function players(r: PlayerRoomMsg): HTMLElement {
+    const bots = r.players.filter((p) => p.bot).length;
+    const list = h('div.remote-players');
+    for (const p of r.players) {
+      const self = p.id === me();
+      list.append(
+        h(
+          'div.remote-player',
+          faceEl(p, 28),
+          h('span.grow', p.name),
+          self
+            ? null
+            : p.bot
+              ? h(
+                  'button.btn.small.ghost',
+                  {
+                    'aria-label': t('remote.removePlayer', { name: p.name }),
+                    onclick: () => vip({ t: 'removeBot', id: p.id }),
+                  },
+                  '✕',
+                )
+              : confirmBtn('btn.small.ghost', '✕', () => vip({ t: 'kick', id: p.id })),
+        ),
+      );
+    }
+    const addBot = h(
+      'button.btn.small.ghost',
+      { title: t('lobby.addBotHint'), onclick: () => vip({ t: 'addBot' }) },
+      emojiImg('🤖', 18),
+      t('remote.addBot'),
+    ) as HTMLButtonElement;
+    addBot.disabled = bots >= MAX_BOTS;
+    return h(
+      'div.remote-players-box',
+      h('h3', h('span', `${t('lobby.players')} (${r.players.length})`), addBot),
+      list,
+    );
+  }
+
   function render(): void {
     const r = room();
     if (!sheet || !r?.vip) return;
@@ -354,14 +401,14 @@ export function createRemote({
             );
       // append() skips the missing parts (the DOM's own append would print "null")
       append(body, [
+        // the code itself is in the invite above
         h(
           'div.remote-code',
-          h('span.muted', t('lobby.code')),
-          h('b', remote.code),
           h('button.btn.small.ghost', { onclick: () => vip({ t: 'newCode' }) }, t('lobby.newCode')),
         ),
         // the switches get their own (wrapping) row – on a phone they don't fit next to the code
         append(h('div.remote-switches'), [discord, newProfiles, rating]),
+        players(r),
         h('h3', t('lobby.chooseGame')),
         games,
         teamMode,

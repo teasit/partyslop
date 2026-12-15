@@ -1,3 +1,4 @@
+import { MAX_BOTS } from '../shared/protocol.ts';
 import { createBotBrain, type BotBrain } from './botbrain.ts';
 import { SLOTS, type Item, type Slot } from '../shared/items.ts';
 import { randomId } from './util.ts';
@@ -5,7 +6,7 @@ import type { Room } from './room.ts';
 import type { PlayerSocket, Profile } from './types.ts';
 
 /** At most this many bots per lobby. */
-export const MAX_BOTS = 8;
+export { MAX_BOTS };
 const NAMES = ['Bit', 'Byte', 'Pixel', 'Chip', 'Robo', 'Servo', 'Turbo', 'Gizmo'];
 const COLORS = [
   '#3ee0d0',
