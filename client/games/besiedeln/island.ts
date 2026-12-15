@@ -1072,6 +1072,8 @@ export class Island {
   zoom: ZoomView | null = null;
   wrap: HTMLElement | null = null;
   flash = 0;
+  /** the lightning bolt under the robber's cloud (s left) – only there, the screen stays as it is */
+  bolt = 0;
   t = 0;
   lastWater = -1;
   nextGull = 1;
@@ -1776,6 +1778,7 @@ export class Island {
       });
     }
     this.flash = 0.25;
+    this.bolt = 0.25;
   }
 
   tap = (e: MouseEvent) => {
@@ -1979,7 +1982,7 @@ export class Island {
             g: -1,
           });
       });
-    // rain under the robber's cloud, now and then a flash (Mars: dust blowing, no lightning)
+    // rain under the robber's cloud, now and then a bolt (Mars: dust blowing, no lightning)
     for (let k = 0; k < 2; k++) {
       this.particles.push(
         this.mars
@@ -2009,7 +2012,7 @@ export class Island {
     }
     if (!this.mars && (this.nextBolt -= dt) <= 0) {
       this.nextBolt = 3 + Math.random() * 7;
-      this.flash = 0.25;
+      this.bolt = 0.25;
     }
     for (const p of this.particles) {
       p.life += dt;
@@ -2020,6 +2023,7 @@ export class Island {
     this.particles = this.particles.filter((p) => p.life < p.max);
     this.popups = this.popups.filter((p) => this.t - p.at < 1.6);
     if (this.flash > 0) this.flash -= dt;
+    if (this.bolt > 0) this.bolt -= dt;
   }
 
   /** Mars: a shooting star now and then, high in the sky. */
@@ -2597,7 +2601,7 @@ export class Island {
     }
     ctx.globalAlpha = 1;
     // lightning
-    if (!this.mars && this.flash > 0.08) {
+    if (!this.mars && this.bolt > 0.08) {
       ctx.fillStyle = '#ffe866';
       let lx = x;
       for (let k = 0; k < 5; k++) {
