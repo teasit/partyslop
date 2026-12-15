@@ -233,8 +233,11 @@ const fight = (ctx: PreviewCtx, o: Partial<FighterPhone>) => ({
   text: null,
   canVote: false,
   turnN: 3,
+  turn: null,
   ...o,
 });
+/** the turn of the TV fixture (the phones show it too) */
+const turnOf = (ctx: PreviewCtx, t: Partial<Turn>) => match(ctx, t).turn;
 
 export const phone: PhoneFixtures<MutterTypes> = {
   intro: {
@@ -269,14 +272,28 @@ export const phone: PhoneFixtures<MutterTypes> = {
     title: 'Freestyle (without transcription)',
     view: (ctx) => fight(ctx, { state: 'freestyle', text: 'Deine Mutter ist so …' }),
   },
-  deliver: { title: 'My joke is read out', view: (ctx) => fight(ctx, { state: 'deliver' }) },
+  deliver: {
+    title: 'My joke is read out',
+    view: (ctx) => fight(ctx, { state: 'deliver', turn: turnOf(ctx, {}) }),
+  },
   opponent: {
     title: "The opponent's turn",
-    view: (ctx) => fight(ctx, { myTurn: false, state: 'deliver' }),
+    view: (ctx) =>
+      fight(ctx, {
+        myTurn: false,
+        state: 'deliver',
+        turn: turnOf(ctx, { pid: ctx.players[1].id, target: ctx.players[0].id }),
+      }),
   },
   rate: {
     title: "Rating the opponent's joke (a fighter, nobody else votes)",
-    view: (ctx) => fight(ctx, { myTurn: false, state: 'vote', canVote: true }),
+    view: (ctx) =>
+      fight(ctx, {
+        myTurn: false,
+        state: 'vote',
+        canVote: true,
+        turn: turnOf(ctx, { pid: ctx.players[1].id, target: ctx.players[0].id, state: 'vote' }),
+      }),
   },
   vote: {
     title: 'Audience: rating (one 🔥 given)',
@@ -294,6 +311,7 @@ export const phone: PhoneFixtures<MutterTypes> = {
       turnN: 3,
       attacker: ctx.players[0].id,
       endsAt: ctx.now + 8_000,
+      turn: turnOf(ctx, { state: 'vote', fire: 3, boo: 1 }),
     }),
     events: () => [{ e: 'reacted', fire: 1, boo: 0, n: 3 }],
   },
@@ -313,6 +331,7 @@ export const phone: PhoneFixtures<MutterTypes> = {
       turnN: 3,
       attacker: null,
       endsAt: 0,
+      turn: turnOf(ctx, { state: 'done', roast: 2, fire: 5, boo: 1, endsAt: 0 }),
     }),
   },
   next: {

@@ -486,6 +486,7 @@ class MutterBattle extends RoundGame<MutterTypes, MutterSettings> {
       turnN: t?.n ?? 0,
       attacker: t?.pid ?? null,
       endsAt: t?.endsAt ?? 0,
+      turn: t,
     };
     const head = { screen: 'battle' as const, ...base, round: L.round, bestOf: L.m.bestOf };
     this.ctx.allPlayers((pid) => {
@@ -506,6 +507,7 @@ class MutterBattle extends RoundGame<MutterTypes, MutterSettings> {
         text: mine ? t!.text : null,
         canVote: voteOpen && !mine && this.targetVotes(),
         turnN: t?.n ?? 0,
+        turn: t,
       };
     });
     this.ctx.audience({ ...head, ...voter });
@@ -1011,7 +1013,7 @@ const mutter: GameDef<MutterSettings, MutterTypes> = {
   icon: '👵',
   minPlayers: 2,
   maxPlayers: 12,
-  screen: 'helps',
+  screen: 'own',
   audience: true,
   pausable: true,
   achievements: [

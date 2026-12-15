@@ -5,6 +5,7 @@ import { Emoji, Face, PlayerIntro, PlayerMessage, TextEntry, TimerBar } from '/j
 import { useTimeLeft } from '/js/ui/time.js';
 import type { TextEntry as TextEntryWidget } from '/js/common/textinput.js';
 import { startMicStream } from '/js/common/micstream.js';
+import { JokeWords } from './joke.js';
 import type { GamePart } from '/shared/protocol.js';
 import type { PlayerApi } from '/js/common/api.js';
 import {
@@ -15,6 +16,8 @@ import {
   type MutterAudienceView,
   type MutterPlayerView,
   type MutterTypes,
+  type Roast,
+  type Turn,
   type VoterPhone,
 } from '/shared/games/mutter.js';
 
@@ -176,10 +179,51 @@ function Battle({ data: x, api }: Props<'battle'>) {
     if (e.e === 'reacted') setGiven({ n: e.n, fire: e.fire, boo: e.boo });
   });
   const mine = given && given.n === x.turnN ? given : null;
-  return x.role === 'voter' ? (
-    <VoterView api={api} x={x} given={mine} />
-  ) : (
-    <FighterView api={api} x={x} given={mine} />
+  return (
+    <div class="mu-pbattle">
+      {x.turn && <JokeCard api={api} tn={x.turn} />}
+      {x.role === 'voter' ? (
+        <VoterView api={api} x={x} given={mine} />
+      ) : (
+        <FighterView api={api} x={x} given={mine} />
+      )}
+    </div>
+  );
+}
+
+/**
+ * The joke now, as on the TV (without one the phones are enough): who roasts whom, the words as
+ * they are read out, then the 🔥/🍅 tally and the roast.
+ */
+function JokeCard({ api, tn }: { api: Api; tn: Turn }) {
+  const { t } = api;
+  if (tn.state === 'pick' || tn.state === 'countdown') return null;
+  const r = tn.roast as Roast;
+  const done = tn.state === 'done';
+  const label = !done ? null : r === -1 ? 'flop' : r ? `roast${r}` : null;
+  return (
+    <div class="panel mu-pjoke" style={{ '--c': api.player(tn.pid).color }}>
+      <div class="mu-pjoke-who">
+        <Face p={api.player(tn.pid)} size={24} />
+        <span>{'→'}</span>
+        <Face p={api.player(tn.target)} size={24} />
+        {tn.freestyle && <span class="chip">{t('mutter.battle.freestyle')}</span>}
+      </div>
+      {tn.freestyle ? (
+        <div class={tn.text ? 'mu-joke' : 'mu-joke muted'}>
+          {tn.text ??
+            (tn.state === 'freestyle' ? t('mutter.battle.listening') : t('mutter.battle.noText'))}
+        </div>
+      ) : (
+        <JokeWords key={tn.n} tn={tn} />
+      )}
+      {(tn.state === 'vote' || done) && (
+        <div class="mu-pjoke-tally">
+          <Emoji e="🔥" size={20} /> {tn.fire} <Emoji e="🍅" size={20} /> {tn.boo}
+          {label && <span class={`mu-stamp pop-in r${r}`}>{t(`mutter.battle.${label}`)}</span>}
+        </div>
+      )}
+    </div>
   );
 }
 

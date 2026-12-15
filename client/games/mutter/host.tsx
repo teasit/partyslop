@@ -1,9 +1,8 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { useComputed } from '@preact/signals';
 import { useCss, screenRouter } from '/js/common/ui.js';
 import { screen, useGameEvent, useOnce, type ScreenProps } from '/js/ui/screen.js';
 import { Avatar, Dom, Emoji, Face, HostIntro, Standings, TimerBar } from '/js/ui/components.js';
-import { serverClock } from '/js/ui/time.js';
+import { JokeWords } from './joke.js';
 import type { GamePart } from '/shared/protocol.js';
 import type { HostApi } from '/js/common/api.js';
 import type { Pose } from '/shared/items.js';
@@ -182,23 +181,6 @@ interface Float {
   n: number;
   kind: 'fire' | 'boo';
   left: number;
-}
-
-/** The joke in the bubble, its words popping in as it is read out. */
-function JokeWords({ tn }: { tn: Turn }) {
-  const words = (tn.text || '').split(/\s+/);
-  const shown = useComputed(() => {
-    if (!tn.readMs) return 0;
-    if (tn.state !== 'deliver') return words.length;
-    return Math.max(0, Math.ceil(((serverClock.value - tn.deliverAt) / tn.readMs) * words.length));
-  });
-  return (
-    <div class="mu-joke">
-      {words.map((w, i) => (
-        <span class={i < shown.value ? 'mu-w pop' : 'mu-w hide'}>{`${w} `}</span>
-      ))}
-    </div>
-  );
 }
 
 function Bubble({ api, tn, right, act }: { api: Api; tn: Turn | null; right: boolean; act: Act }) {
