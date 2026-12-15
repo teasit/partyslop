@@ -487,6 +487,10 @@ describe('tanks over the network', () => {
     assert.ok(fire.volley, 'the volley');
     assert.equal(fire.volley.shots.filter((s: Msg) => s.pid === ada.pid).length, 3, 'a triple');
     assert.equal(fire.tanks[me].angle, 77);
+    // the phones replay the same volley (the TV's battlefield on the phone – no TV needed)
+    const pf = await bo.ws.game('play', (d: Msg) => d.phase === 'fire', 3000);
+    assert.deepEqual(pf.volley, fire.volley);
+    assert.equal(pf.fireAt, fire.fireAt);
     // after the volley: the result on the phone, then turn 2 (or the round is over)
     const res = await ada.ws.event((e: Msg) => e.e === 'result', 20_000, 'result');
     assert.equal(typeof res.dealt, 'number');

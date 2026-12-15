@@ -421,6 +421,9 @@ function pad(
     fuel: 35,
     team: null,
     winners: p.winners,
+    // firing: the shells in the air, as on the TV
+    volley: p.phase === 'fire' ? (p.volley ?? volley(p)) : p.volley,
+    fireAt: p.phase === 'fire' && !p.volley ? ctx.now - 900 : p.fireAt,
   };
 }
 
