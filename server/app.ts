@@ -25,13 +25,13 @@ function notFound(res: ServerResponse) {
   res.end('Nicht gefunden');
 }
 
-/** /join/ABCDE – a phone joins the lobby (the QR code), /host/ABCDE – the host screen of its VIP. */
-const JOIN_PATH = /^\/join\/[A-Za-z]{5}$/;
-const HOST_PATH = /^\/host\/[A-Za-z]{5}$/;
-/** /tv/ABCDE – the read-only TV view for anyone who joined the lobby (watch the game on an own screen). */
+/** /ABCDE – the lobby: play in it (the QR code, the share link), for its VIP and the guests. */
+const LOBBY_PATH = /^\/[A-Za-z]{5}$/;
+/**
+ * /tv/ABCDE – a shared screen of the lobby: the host screen for its VIP (their host login), the
+ * read-only TV view for anyone else who entered the code (see GET /api/tv).
+ */
 const TV_PATH = /^\/tv\/[A-Za-z]{5}$/;
-/** /ABCDE – the old lobby address (QR codes printed before /join/…). */
-const OLD_LOBBY_PATH = /^\/([A-Za-z]{5})$/;
 
 /**
  * The HTTP app of a port: "player" is the public app (start page with HOST/JOIN, phones, host
@@ -52,17 +52,11 @@ export function createApp(role: 'player' | 'host', deps: Deps) {
       const p = url.pathname;
       const ip = clientIp(req, config.trustProxy);
       if (req.method === 'GET' || req.method === 'HEAD') {
-        if (p === '/' || p === '/index.html' || JOIN_PATH.test(p))
+        if (p === '/' || p === '/index.html' || LOBBY_PATH.test(p))
           return web.sendPage(req, res, 'player');
-        if (HOST_PATH.test(p) || TV_PATH.test(p)) return web.sendPage(req, res, 'host');
+        if (TV_PATH.test(p)) return web.sendPage(req, res, 'host');
         if (p === '/demo.html') return web.sendPage(req, res, 'demo');
         if (p === '/preview.html') return web.sendPage(req, res, 'preview');
-        const old = p.match(OLD_LOBBY_PATH);
-        if (old) {
-          res.writeHead(302, { Location: `/join/${old[1].toUpperCase()}` });
-          res.end();
-          return;
-        }
         if (p === '/i18n.json') return void web.sendI18n(req, res, url.searchParams.has('v'));
         if (p === '/healthz') return sendJson(res, 200, { ok: true });
         // songs, karaoke audio and the QR code only for host screens (a VIP's host login) and the
@@ -188,6 +182,15 @@ async function playerApi(
   const room = rooms;
   const m = req.method;
   const dev = auth.device(req);
+
+  // /tv/<CODE>: may this device show the host screen (/ws/host) – or only the read-only view (/ws/tv)?
+  // The lobby's VIP may – and any VIP for a code that is not open (it opens again, e.g. after a restart).
+  if (p === '/api/tv' && m === 'GET') {
+    const session = auth.hostSession(req);
+    const lobby = rooms.get(query.get('code'));
+    const host = !!session && (!lobby || lobby.owner === session.rec.profileId);
+    return sendJson(res, 200, { host });
+  }
 
   if (p === '/api/me' && m === 'GET') {
     // a device counts as signed in while the lobby it joined is open

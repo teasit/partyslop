@@ -32,7 +32,7 @@ test('browser: the phone page loads from the bundle', { skip }, async () => {
 
 test('browser: the TV page of a new lobby loads', { skip }, async () => {
   const { cookie } = await hostCookie(b.srv);
-  const { page, errors, close } = await open('/host/ABCDE', cookie);
+  const { page, errors, close } = await open('/tv/ABCDE', cookie);
   await page.waitForFunction(APP_READY, null, { timeout: 10_000 });
   await sleep(500);
   assert.deepEqual(errors, []);
@@ -57,7 +57,7 @@ const OLDER_PAGE = `if (!sessionStorage.getItem('older')) {
 
 test('browser: a page older than the running server asks for a refresh', { skip }, async () => {
   const { cookie } = await hostCookie(b.srv);
-  const { page, errors, close } = await open('/host/ABCDE', cookie, (p) =>
+  const { page, errors, close } = await open('/tv/ABCDE', cookie, (p) =>
     p.addInitScript(OLDER_PAGE),
   );
   await page.waitForSelector('.update-pending', { timeout: 10_000 });
@@ -323,7 +323,7 @@ test(
   { skip },
   async () => {
     const { cookie: tvCookie } = await hostCookie(b.srv);
-    const tv = await open('/host/ABCDE', tvCookie);
+    const tv = await open('/tv/ABCDE', tvCookie);
     await tv.page.waitForSelector('.topbar .sound-btn', { timeout: 10_000 });
     // no separate music and sound effect buttons any more
     assert.equal(await tv.page.locator('.topbar .sound-btn').count(), 1);

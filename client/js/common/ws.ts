@@ -29,7 +29,7 @@ export interface ConnectOptions {
   /** the server ended the connection for good (see FINAL_CODES) */
   onFinal?: (code: number, reason: string) => void;
   query?: (() => string | null) | null;
-  /** websocket path (default /ws; host screens use /ws/host) */
+  /** websocket path (default /ws; host screens use /ws/host, read-only TV views /ws/tv) */
   path?: string;
 }
 

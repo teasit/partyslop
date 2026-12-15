@@ -314,7 +314,7 @@ export function hostCookie(srv: TestServer): Promise<{ cookie: string; id: strin
   return p;
 }
 
-/** A host screen: the lobby `code` (/host/<code>) – or, without, a new lobby. */
+/** A host screen: the lobby `code` (/tv/<code> of its VIP) – or, without, a new lobby. */
 export async function openHost(
   srv: TestServer,
   code: string | null = null,

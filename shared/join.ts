@@ -1,8 +1,8 @@
 /** Lobby codes in join links: what the phone's QR scanner reads from the TV (client/js/player/qrscan.ts). */
 
 /**
- * The lobby code in the text of a QR code, upper case: the TV's join link (<joinUrl>/join/ABCDE),
- * the old address (<joinUrl>/ABCDE), ?k=ABCDE or the bare code. null: no lobby code in it (a QR
+ * The lobby code in the text of a QR code, upper case: the TV's join link (<joinUrl>/ABCDE),
+ * an older one (<joinUrl>/join/ABCDE), ?k=ABCDE or the bare code. null: no lobby code in it (a QR
  * code of something else). Any host is fine – the TV's join URL may be the public address while
  * the phone opened the LAN one.
  */

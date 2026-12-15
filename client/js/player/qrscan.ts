@@ -1,5 +1,5 @@
 /**
- * 📷 Joining by QR code: the camera reads the code on the TV (<joinUrl>/join/ABCDE) and hands the
+ * 📷 Joining by QR code: the camera reads the code on the TV (<joinUrl>/ABCDE) and hands the
  * lobby code to the code entry, as if it had been typed in.
  *
  * A live camera picture where the browser allows it (getUserMedia needs https or localhost);

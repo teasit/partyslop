@@ -77,11 +77,11 @@ test('card: join link button, game line, ≤ 40 components even with 24 players'
     `components: ${countComponents(card.components)}`,
   );
   assert.equal(card.flags, 1 << 15);
-  assert.equal(joinLink(s), 'https://party.example.com/join/ABCDE');
+  assert.equal(joinLink(s), 'https://party.example.com/ABCDE');
   const json = texts(card.components);
   assert.match(
     json,
-    /"style":5,"label":"discord\.join","emoji":\{"name":"🎮"\},"url":"https:\/\/party\.example\.com\/join\/ABCDE"/,
+    /"style":5,"label":"discord\.join","emoji":\{"name":"🎮"\},"url":"https:\/\/party\.example\.com\/ABCDE"/,
   );
   assert.match(json, /discord\.join"/);
   assert.equal(tvLink(s), 'https://party.example.com/tv/ABCDE');
@@ -365,7 +365,7 @@ test('sync: hide/unhide, rekey, lobby without address', async () => {
   await poster.idle();
   const [call] = tr.calls;
   assert.deepEqual(tr.take(), ['edit c1 m2']);
-  assert.match(texts(call[3]!.components), /\/join\/XYZAB/);
+  assert.match(texts(call[3]!.components), /example\.com\/XYZAB"/);
   assert.deepEqual(state.messages, { XYZAB: { c1: 'm2' } });
 });
 
@@ -418,7 +418,7 @@ test('sync: after a restart cards are adopted by reopened lobbies, the others go
   poster.attach(tr);
   await poster.idle();
   assert.deepEqual(tr.take(), [], 'nothing is deleted right after the start');
-  // the TV reloads /host/ABCDE: same code, the old card is edited (not posted again)
+  // the TV reloads /tv/ABCDE: same code, the old card is edited (not posted again)
   lobbies.set('ABCDE', snap());
   poster.onLobby({ type: 'open', code: 'ABCDE' });
   await poster.idle();

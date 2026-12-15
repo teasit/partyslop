@@ -10,6 +10,7 @@ import {
   schemaOf,
   openHost,
   newHost,
+  hostCookie,
   adminReq,
   setVip,
 } from './helpers.ts';
@@ -43,12 +44,24 @@ test('every TV gets its own lobby, its code is the address', async () => {
   const r1 = await h1.wait((m) => m.t === 'room');
   const r2 = await h2.wait((m) => m.t === 'room');
   assert.notEqual(r1.code, r2.code);
-  // the host screen lives at /host/<code>, phones join at /join/<code> (old /<code> links redirect)
-  assert.match((await req('GET', `${srv.P}/host/${r1.code}`)).text, /js\/host\/main\.js/);
-  assert.match((await req('GET', `${srv.P}/join/${r1.code}`)).text, /js\/player\/main\.js/);
-  const old = await fetch(`${srv.P}/${r1.code.toLowerCase()}`, { redirect: 'manual' });
-  assert.equal(old.status, 302);
-  assert.equal(old.headers.get('location'), `/join/${r1.code}`);
+  // the lobby is played at /<code>, its shared screen is /tv/<code> (the old /join/ and /host/ are gone)
+  assert.match((await req('GET', `${srv.P}/tv/${r1.code}`)).text, /js\/host\/main\.js/);
+  assert.match((await req('GET', `${srv.P}/${r1.code}`)).text, /js\/player\/main\.js/);
+  assert.match(
+    (await req('GET', `${srv.P}/${r1.code.toLowerCase()}`)).text,
+    /js\/player\/main\.js/,
+  );
+  assert.equal((await req('GET', `${srv.P}/join/${r1.code}`)).status, 404);
+  assert.equal((await req('GET', `${srv.P}/host/${r1.code}`)).status, 404);
+  // /tv/<code> is the host screen only on a device with the host login of the lobby's VIP
+  const role = async (code: string, cookie?: string) =>
+    (await req('GET', `${srv.P}/api/tv?code=${code}`, { cookie })).json.host;
+  const { cookie: vipCookie } = await hostCookie(srv);
+  assert.equal(await role(r1.code, vipCookie), true, "the lobby's VIP");
+  assert.equal(await role(r1.code), false, 'no host login: read-only');
+  const otherVip = await newHost(srv, 'OtherTV');
+  assert.equal(await role(r1.code, otherVip.cookie), false, "another VIP's lobby: read-only");
+  assert.equal(await role('QQQQQ', otherVip.cookie), true, 'a code that is not open: it opens');
 
   // a player in lobby 1 only shows up there
   const a = await player(srv, r1.code, 'Lobby1Anna');
@@ -327,7 +340,7 @@ test('admin page: LAN only, new VIPs, protected against cross-site requests', as
   // the admin page is not on the public port, the host screen not on the admin port
   assert.equal((await req('GET', `${srv.P}/admin.html`)).status, 404);
   assert.notEqual((await req('GET', `${srv.P}/api/admin/overview`)).status, 200);
-  assert.equal((await req('GET', `${srv.H}/host/ABCDE`)).status, 404);
+  assert.equal((await req('GET', `${srv.H}/tv/ABCDE`)).status, 404);
   const adminWs = new Client(`ws://127.0.0.1:${srv.HP}/ws/host`);
   adminWs.opened.catch(() => {});
   assert.equal(await adminWs.closed, 1006, 'no websockets on the admin port');
@@ -467,6 +480,15 @@ test(
       const vera = await join('Vera', true);
       const wim = await join('Wim', true);
       const paul = await join('Paul', false);
+      // the VIPs also watch on /tv/ (their phones carry their VIP login): read-only for now
+      const tvOf = (p: { cookie: string }) =>
+        new Client(`ws://127.0.0.1:${s.PP}/ws/tv?room=${code}`, p.cookie);
+      const veraTv = tvOf(vera);
+      const wimTv = tvOf(wim);
+      for (const tv of [veraTv, wimTv]) await tv.wait((m) => m.t === 'room', 3000, 'tv view');
+      const role = async (cookie: string) =>
+        (await req('GET', `${s.P}/api/tv?code=${code}`, { cookie })).json.host;
+      assert.equal(await role(vera.cookie), false, 'not the lobby of vera');
       await new Promise((r) => setTimeout(r, 3500));
       assert.equal(olga.ws.readyState, 1, "the VIP's phone is still connected");
       assert.equal(paul.ws.ws.readyState, 1, 'the lobby is still open');
@@ -490,6 +512,13 @@ test(
       await new Promise((r) => setTimeout(r, 300));
       assert.ok(!other.ws.msgs.some((m) => m.t === 'room' && m.vip), 'only one VIP takes over');
       assert.ok(!paul.ws.msgs.some((m) => m.t === 'room' && m.vip), 'never a normal player');
+      // the new VIP's /tv/ view may become the host screen now (the page reloads), the other's not
+      const [heirTv, otherTv] = heir === vera ? [veraTv, wimTv] : [wimTv, veraTv];
+      await heirTv.wait((m) => m.t === 'room' && m.hostable, 3000, 'hostable');
+      assert.ok(!otherTv.msgs.some((m) => m.t === 'room' && m.hostable), 'only the new VIP');
+      assert.equal(await role(heir.cookie), true, 'the new VIP hosts on /tv/');
+      heirTv.close();
+      otherTv.close();
       assert.equal(paul.ws.ws.readyState, 1, 'the lobby stays open');
 
       // the old VIP may not show the host screen any more, the new one may

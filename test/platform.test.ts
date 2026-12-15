@@ -463,7 +463,7 @@ test('teams in the lobby and audience mode', { timeout: 30_000 }, async () => {
 });
 
 test('web app manifest: linked from the pages, served, icons exist', async () => {
-  for (const page of ['/', '/join/ABCDE', '/host/ABCDE']) {
+  for (const page of ['/', '/ABCDE', '/tv/ABCDE']) {
     const html = await (await fetch(`${srv.P}${page}`)).text();
     assert.match(html, /<link rel="manifest" href="\/manifest\.webmanifest"\s*\/?>/, page);
     assert.match(
@@ -496,7 +496,7 @@ test('web app manifest: linked from the pages, served, icons exist', async () =>
 
 test('update pending: pages carry their version, every connection starts with the server’s', async () => {
   const versions = new Set<string>();
-  for (const page of ['/', '/join/ABCDE', '/host/ABCDE', '/tv/ABCDE']) {
+  for (const page of ['/', '/ABCDE', '/tv/ABCDE']) {
     const html = await (await fetch(`${srv.P}${page}`)).text();
     const v = html.match(/<meta name="ps-version" content="([^"]+)"/)?.[1];
     assert.ok(v, `${page}: ps-version`);

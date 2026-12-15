@@ -65,7 +65,7 @@ const state = {
   room: null as PlayerRoomMsg | null,
   view: null as PlayerView | null,
   ws: null as Connection<PlayerToServer> | null,
-  /** the lobby code (also the address: /join/ABCDE) */
+  /** the lobby code (also the address: /ABCDE) */
   code: null as string | null,
   /** the profile editor is open (game updates don't close it) */
   editing: false,
@@ -238,12 +238,12 @@ function screen(...children: Node[]) {
 // ===================================================================== boot
 
 async function boot(code: string | null = null) {
-  // the lobby code comes from the code entry, the address (/join/ABCDE, e.g. from the QR code) or ?k=ABCDE
+  // the lobby code comes from the code entry, the address (/ABCDE, e.g. from the QR code) or ?k=ABCDE
   const params = new URLSearchParams(location.search);
   const k =
     (
       code ||
-      location.pathname.match(/^\/join\/([A-Za-z]{5})$/)?.[1] ||
+      location.pathname.match(/^\/([A-Za-z]{5})$/)?.[1] ||
       params.get('k') ||
       ''
     ).toUpperCase() || null;
@@ -269,7 +269,7 @@ async function boot(code: string | null = null) {
   if (!k) return showLanding(me.room);
   // the address bar shows the lobby
   state.code = me.room;
-  history.replaceState(null, '', `/join/${me.room}`);
+  history.replaceState(null, '', `/${me.room}`);
   state.emotes = me.emotes || [];
   state.palette = me.palette || [];
   if (!me.profile) return showProfilePicker();
@@ -291,7 +291,7 @@ function showLanding(room: string | null = null) {
   const join = () => {
     // still in an open lobby: straight back into it
     if (room) {
-      history.replaceState(null, '', `/join/${room}`);
+      history.replaceState(null, '', `/${room}`);
       return boot();
     }
     showCodeEntry();
@@ -401,7 +401,7 @@ async function openLobbyAs(
     toast(t('errors.generic'), { cls: 'err' });
     return l;
   }
-  location.href = `/host/${l.code}`;
+  location.href = `/tv/${l.code}`;
   return l;
 }
 
@@ -523,7 +523,7 @@ function showCodeEntry(error: string | null = null, prefill = '') {
       return;
     }
     // straight into the lobby (the address bar is "/" here – boot() without a code would show the start page)
-    history.replaceState(null, '', `/join/${r.room}`);
+    history.replaceState(null, '', `/${r.room}`);
     boot(r.room);
   };
   input.addEventListener('input', () => {

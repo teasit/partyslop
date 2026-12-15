@@ -4,7 +4,7 @@
 
 ## Phones as controllers
 
-Everyone joins by scanning the QR code on the TV (`/join/ABCDE`) – no app. The phone shows what
+Everyone joins by scanning the QR code on the TV (`/ABCDE`) – no app. The phone shows what
 the current game needs: a keypad, a drawing pad, cards, a joystick, a microphone …
 
 ## Profiles and pixel avatars
@@ -102,10 +102,12 @@ on, and every phone synthesizes them itself (nothing is streamed).
 
 ## TV view
 
-`/tv/<code>` shows the TV picture read-only on any device that entered the lobby code – a second
-screen in another room, or a phone that would rather watch the TV picture (_Nur zuschauen (TV-Bild)_
-on the profile picker; the lobby shows the link too). No controls, only its own sound toggles; a
-viewer doesn't count as the lobby's TV.
+`/tv/<code>` is the lobby's shared screen. On a device with the host login of the lobby's VIP it is
+the host screen (with controls). On any other device that entered the lobby code it shows the TV
+picture read-only – a second screen in another room, or a phone that would rather watch the TV
+picture (_Nur zuschauen (TV-Bild)_ on the profile picker; the lobby shows the link too). No
+controls, only its own sound toggles; a viewer doesn't count as the lobby's TV. When a VIP takes
+the lobby over, their read-only view reloads as the host screen.
 
 ## Typed answers are never lost
 

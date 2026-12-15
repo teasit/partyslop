@@ -65,20 +65,26 @@ const state = {
   started: false,
   connected: false,
   closed: false,
-  // every lobby has its own address (/host/ABCDE) – a reload returns to it
-  code:
-    (location.pathname.match(/^\/(?:host|tv)\/([A-Za-z]{5})$/)?.[1] || '').toUpperCase() || null,
+  // every lobby has its own screen address (/tv/ABCDE) – a reload returns to it
+  code: (location.pathname.match(/^\/tv\/([A-Za-z]{5})$/)?.[1] || '').toUpperCase() || null,
 };
-/**
- * /tv/ABCDE: the read-only TV view – players watch the TV picture on their own screen (instead of
- * a laggy stream). It gets everything the TV gets but can't control anything: no buttons, nothing
- * is sent (except Kritzeln's canvas re-sync). Only sound on/off stays, that is local.
- */
-const viewer = location.pathname.startsWith('/tv/');
-if (viewer) document.body.classList.add('viewer');
 
-// without a lobby in the address: open one on the start page (HOST)
-if (!state.code) location.replace(viewer ? '/' : '/?host');
+// without a lobby in the address: back to the start page
+if (!state.code) location.replace('/');
+
+/**
+ * /tv/ABCDE is the host screen on a device with the host login of the lobby's VIP – anywhere else
+ * the read-only TV view: players watch the TV picture on their own screen (instead of a laggy
+ * stream). It gets everything the TV gets but can't control anything: no buttons, nothing is sent
+ * (except Kritzeln's canvas re-sync). Only sound on/off stays, that is local.
+ */
+const tvRole = state.code
+  ? ((await fetch(`/api/tv?code=${state.code}`)
+      .then((r) => r.json())
+      .catch(() => null)) as { host?: boolean } | null)
+  : null;
+const viewer = !tvRole?.host;
+if (viewer) document.body.classList.add('viewer');
 
 // the TV view needs the lobby code entered on this device (like a phone, without a profile)
 if (viewer && state.code) {
@@ -473,8 +479,10 @@ function onMessage(m: ServerToHost) {
       // the address bar shows the lobby code
       if (m.code && m.code !== state.code) {
         state.code = m.code;
-        history.replaceState(null, '', `/host/${m.code}`);
+        history.replaceState(null, '', `/tv/${m.code}`);
       }
+      // the VIP of this device took the lobby over: this screen becomes the host screen
+      if (viewer && m.hostable) return location.reload();
       state.room = m;
       // the selected game loads while the lobby fills up
       if (m.phase === 'lobby' && m.selectedGame)

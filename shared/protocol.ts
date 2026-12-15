@@ -697,6 +697,8 @@ type Stamped<T> = T & { now: number };
 export interface HostRoomMsg {
   t: 'room';
   code: string;
+  /** a read-only TV view whose device may now show the host screen (its VIP took the lobby over): reload */
+  hostable?: boolean;
   joinUrl: string;
   /** project page (REPORT_URL): where to help, e.g. with translations */
   repoUrl: string;
