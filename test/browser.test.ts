@@ -266,6 +266,60 @@ for (const [game, scene, stage, a] of [
     },
   );
 
+test(
+  'browser: a game pad on a PC – keys play, no touch stick; a phone keeps it',
+  { skip },
+  async () => {
+    const { page, errors, close } = await open('/preview.html?game=blast&phone=play&nosettle');
+    try {
+      await page.waitForSelector('html[data-preview="ready"]', { timeout: 30_000 });
+      await page.waitForSelector('.pad-desk', { timeout: 10_000 });
+      assert.equal(
+        await page.locator('pp-joystick').first().isVisible(),
+        false,
+        'no stick on a PC',
+      );
+      assert.equal(await page.locator('pp-button').first().isVisible(), false, 'no touch button');
+      assert.equal(await page.locator('.pp-pad-keys').count(), 1, 'the keys are shown');
+      assert.deepEqual(errors, []);
+    } finally {
+      await close();
+    }
+    const ctx = await b.browser.newContext({
+      viewport: { width: 844, height: 390 },
+      hasTouch: true,
+      isMobile: true,
+    });
+    try {
+      const phone = await b.openIn(ctx, '/preview.html?game=blast&phone=play&nosettle');
+      await phone.page.waitForSelector('html[data-preview="ready"]', { timeout: 30_000 });
+      await phone.page.waitForSelector('pp-joystick', { state: 'visible', timeout: 10_000 });
+      assert.equal(await phone.page.locator('.pad-desk').count(), 0);
+    } finally {
+      await ctx.close();
+    }
+  },
+);
+
+test(
+  'browser: Panzerschlacht on a PC – the battlefield big, the controls next to it',
+  { skip },
+  async () => {
+    const { page, errors, close } = await open('/preview.html?game=tanks&phone=aim&nosettle');
+    try {
+      await page.waitForSelector('html[data-preview="ready"]', { timeout: 30_000 });
+      await page.waitForSelector('.tk-pad.wf .tk-mapbox canvas', { timeout: 10_000 });
+      const map = (await page.locator('.tk-mapbox').boundingBox())!;
+      const ctl = (await page.locator('.tk-controls').boundingBox())!;
+      assert.ok(map.width > 700, `the map is big: ${map.width}px`);
+      assert.ok(ctl.x >= map.x + map.width, 'the controls are right of the map');
+      assert.deepEqual(errors, []);
+    } finally {
+      await close();
+    }
+  },
+);
+
 test('browser: Besiedeln – three taps on the kraken slay it', { skip }, async () => {
   // (1280×720: the big-screen layout of the phone page)
   const { page, errors, close } = await open('/preview.html?game=besiedeln&phone=kraken&nosettle');

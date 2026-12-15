@@ -176,7 +176,8 @@ function Pad({ data: x, api }: Props<'play'>) {
     btns.current!.prepend(itemBtn);
     btns.current!.append(shutter);
   }, []);
-  usePadSession(pad);
+  // its own camera view is the game: no column next to the TV picture on a PC
+  usePadSession(pad, { desk: false });
 
   /** the shutter is held: first person, through the camera */
   const aiming = useRef(false);

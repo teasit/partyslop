@@ -1123,3 +1123,25 @@
 .g-team.active {
   background: var(--panel3);
 }
+
+/* a pad on a PC (usePadSession → .pad-desk): the keys play – the pad is a column next to the TV
+   picture (the field), without the touch stick and buttons */
+body.tv-split #app:has(.pad-desk) {
+  position: relative;
+}
+body.tv-split .pad-desk {
+  position: absolute !important;
+  inset: 0 !important;
+}
+.pad-desk pp-joystick,
+.pad-desk pp-button,
+.pad-desk .pp-pad-left,
+.pad-desk .pp-pad-right > :not(.pp-pad-gear) {
+  display: none !important;
+}
+body.tv-split:has(.pad-desk) {
+  --tv-side: clamp(300px, 26vw, 400px);
+}
+.pp-pad.pad-desk.pad-desk {
+  --hud: 1;
+}
