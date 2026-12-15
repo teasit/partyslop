@@ -216,6 +216,19 @@ export function tankCenter(x: number, y: number, rot: number): [number, number] 
   return [x + ux * TANK_CY, y + uy * TANK_CY];
 }
 
+/** a crate (its foot point) this close to a tank's middle is driven over: the tank picks it up */
+export const PICKUP_R = 16;
+
+/** Does the tank (foot point, rotation) stand on – or drive over – the crate at (cx, cy)? */
+export function touchesCrate(
+  t: { x: number; y: number; rot: number },
+  cx: number,
+  cy: number,
+): boolean {
+  const [x, y] = tankCenter(t.x, t.y, t.rot);
+  return Math.hypot(cx - x, cy - 4 - y) <= PICKUP_R;
+}
+
 /** The tip of the barrel. */
 export function muzzle(
   x: number,
@@ -569,10 +582,14 @@ export type TanksMsg =
 export type TanksHostEvent =
   | { e: 'aim'; t: AimRow[] }
   /** a tank locked in its shot */
-  | { e: 'ready'; pid: string };
+  | { e: 'ready'; pid: string }
+  /** a tank drove over a crate while aiming: it's open, the gift is theirs */
+  | { e: 'crate'; id: number; pid: string; gift: Gift };
 
 export type TanksPlayerEvent =
   | { e: 'aim'; t: AimRow[] }
+  /** somebody drove over a crate while aiming (the gift is the driver's) */
+  | { e: 'crate'; id: number; pid: string; gift: Gift }
   /** after the volley: what my shot did and what I got */
   | {
       e: 'result';

@@ -565,6 +565,20 @@ function Play({ data: x, api }: Props<'play'>) {
       redraw();
       return;
     }
+    if (e.e === 'crate') {
+      // somebody drove over a crate: it opens on the map – mine says what I got
+      field.current?.apply({ t: 0, e: 'crate', id: e.id, pid: e.pid, gift: e.gift }, false);
+      if (e.pid !== c.me) return;
+      vibrate([30, 30, 60]);
+      setToast({
+        lines: [t('tanks.player.gift', { name: t(`tanks.weapon.${e.gift}`) })],
+        cls: 'good',
+        on: true,
+      });
+      clearTimeout(toastTimer.current);
+      toastTimer.current = setTimeout(() => setToast((o) => o && { ...o, on: false }), 2400);
+      return;
+    }
     const lines: string[] = [];
     for (const pid of e.kills) lines.push(t('tanks.player.kill', { name: api.player(pid).name }));
     if (e.dealt) lines.push(t('tanks.player.dealt', { n: e.dealt }));

@@ -41,8 +41,9 @@ is still driving at the end of the round wins it.
   sinks and is destroyed – the kill counts for whoever blew the ground away. Without the
   _Felsboden_ setting there is no indestructible floor: dig deep enough and tanks fall out of the
   map.
-- **Supply crates** float down on parachutes (how often: setting _Nachschubkisten_): blow one up
-  to get an extra special weapon or a repair (+30 armour). The strongest weapons (Sonnenauge,
+- **Supply crates** float down on parachutes (how often: setting _Nachschubkisten_): blow one up –
+  or simply drive over it (teleporting or hooking onto it works too) – to get an extra special
+  weapon or a repair (+30 armour). The strongest weapons (Sonnenauge,
   Dicker Brocken) only come from crates by default.
 - The round ends when only one tank (or team) is left – its destroyed members win with it – or
   after the last turn: then the side with the most armour left wins.
