@@ -782,24 +782,6 @@
 
 /* --- a big screen (a PC, a tablet; player.tsx useWide): the island big on the left like on the
    TV, your cards and moves on the right above everybody's seat and the log */
-#app:has(.bsp.wide) {
-  max-width: none;
-}
-.bsp.wide {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) clamp(400px, 34vw, 640px);
-  gap: 16px;
-  align-items: start;
-}
-.bsp-left {
-  position: sticky;
-  top: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 8px;
-}
-/* the island 4 : 3, as big as the screen's height allows (header, emotes and its head taken off) */
 .bsp.wide .bsp-sea {
   width: min(100%, calc((var(--app-h, 100dvh) - 250px) * 4 / 3));
   max-width: none;
@@ -824,32 +806,17 @@
 .bsp.wide .bsp-piece-img {
   height: 60px;
 }
-.bsp.wide .bsp-left {
+/* the stage column; .bsp-left alone is a build button's count */
+.bsp.wide .wf-stage {
   font-size: 0.6rem;
 }
 .bsp.wide .bsp-hand .bs-res b {
   font-size: 0.9rem;
 }
-.bsp-right {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  min-width: 0;
-}
-.bsp-mine {
-  display: flex;
-  flex-direction: column;
+.bsp.wide .wf-mine {
   align-items: center;
-  gap: 8px;
-  padding: 10px;
 }
-.bsp-table {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  padding: 10px;
-}
-.bsp-table .bs-log {
+.bsp.wide .wf-table .bs-log {
   flex: none;
   font-size: 1.05rem;
 }
