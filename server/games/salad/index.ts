@@ -765,7 +765,7 @@ const salad: GameDef<SaladSettings, SaladTypes> = {
   icon: '🥗',
   minPlayers: 3,
   maxPlayers: 10,
-  screen: 'helps',
+  screen: 'own',
   audience: true,
   achievements: [
     { id: 'volltreffer', icon: '🎯' },
