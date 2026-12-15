@@ -55,6 +55,8 @@ export function createApp(role: 'player' | 'host', deps: Deps) {
         if (p === '/' || p === '/index.html' || LOBBY_PATH.test(p))
           return web.sendPage(req, res, 'player');
         if (TV_PATH.test(p)) return web.sendPage(req, res, 'host');
+        // the Google Cast receiver (docs/chromecast.md)
+        if (p === '/cast') return web.sendPage(req, res, 'cast');
         if (p === '/demo.html') return web.sendPage(req, res, 'demo');
         if (p === '/preview.html') return web.sendPage(req, res, 'preview');
         if (p === '/i18n.json') return void web.sendI18n(req, res, url.searchParams.has('v'));
@@ -157,11 +159,62 @@ async function hostApi(
   if (p === '/api/host/logout' && m === 'POST')
     return sendJson(res, 200, { ok: true }, { 'Set-Cookie': auth.endHost(req) });
 
+  // A Chromecast trades the one-time token from a VIP phone for its own host login: from then on
+  // it is a host screen of that VIP's lobby (/tv/<CODE>, see docs/chromecast.md). A lobby that
+  // closed in the meantime opens again with its code.
+  if (p === '/api/host/cast/claim' && m === 'POST') {
+    const wait = Math.max(auth.lockedFor(`code-m:${ip}`), auth.lockedFor(`code-h:${ip}`));
+    if (wait) return sendJson(res, 429, { error: 'too_many', retry: Math.ceil(wait / 1000) });
+    const body = await readJson(req);
+    const claim = auth.takeCastToken(body.token);
+    if (!claim) {
+      auth.fail(`code-m:${ip}`, LOCK_RULES.codeMinute);
+      auth.fail(`code-h:${ip}`, LOCK_RULES.codeHour);
+      await failDelay();
+      return sendJson(res, 403, { error: 'bad_token' });
+    }
+    const room = rooms.forHost(claim.room, claim.profileId);
+    if (!room) return sendJson(res, 409, { error: 'not_owner' });
+    room.hostSeen = Date.now();
+    return sendJson(
+      res,
+      200,
+      { code: room.code },
+      { 'Set-Cookie': auth.issueHost(req, claim.profileId) },
+    );
+  }
+
   if (!session) return sendJson(res, 401, { error: 'host_login' });
 
   if (p === '/api/host/lobby' && m === 'POST') {
     const room = rooms.create(session.rec.profileId);
-    return sendJson(res, 200, { code: room.code });
+    // castAppId: a phone may stream this lobby to a Chromecast (docs/chromecast.md)
+    return sendJson(res, 200, { code: room.code, castAppId: deps.config.castAppId || null });
+  }
+
+  // A one-time token for the Chromecast the lobby's VIP picked on the phone (valid 2 minutes).
+  if (p === '/api/host/cast' && m === 'POST') {
+    if (!deps.config.castAppId) return sendJson(res, 404, { error: 'cast_off' });
+    const body = await readJson(req);
+    const room = rooms.forHost(
+      String(body.code || '').toUpperCase() || null,
+      session.rec.profileId,
+    );
+    if (!room) return sendJson(res, 403, { error: 'not_owner' });
+    // the TV is on its way: the lobby doesn't close while the Chromecast starts
+    room.hostSeen = Date.now();
+    return sendJson(res, 200, {
+      token: auth.castToken(session.rec.profileId, room.code),
+      code: room.code,
+    });
+  }
+
+  // "Exit lobby" in the phone's cast menu: only the lobby's VIP may close it.
+  if (p === '/api/host/lobby/close' && m === 'POST') {
+    const body = await readJson(req);
+    const room = rooms.get(String(body.code || '').toUpperCase());
+    if (room && room.owner === session.rec.profileId) rooms.close(room, 'closed');
+    return sendJson(res, 200, { ok: true });
   }
 
   return sendJson(res, 404, { error: 'not_found' });

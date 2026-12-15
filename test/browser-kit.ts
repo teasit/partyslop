@@ -36,12 +36,15 @@ export interface BrowserSession {
   context: () => Promise<BrowserContext>;
 }
 
-/** A server and a browser for the tests of one file: set in `before`, stopped in `after`. */
-export function useBrowser(): BrowserSession {
+/**
+ * A server and a browser for the tests of one file: set in `before`, stopped in `after`.
+ * `env`: extra environment of the server (e.g. `CAST_APP_ID`).
+ */
+export function useBrowser(opts: { env?: Record<string, string> } = {}): BrowserSession {
   const s = {} as BrowserSession;
   before(async () => {
     if (skip) return;
-    s.srv = await startServer();
+    s.srv = await startServer({ env: opts.env });
     s.browser = await chromium.launch({
       executablePath,
       args: [

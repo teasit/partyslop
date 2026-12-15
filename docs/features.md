@@ -164,6 +164,8 @@ picker with a ⭐ but can only be taken with their PIN.
 (no second PIN – the host login is the proof) and is the remote at `/<code>`; everybody else joins
 with the code. A TV can come later (`/tv/<code>` with the VIP's login). `?tv` in the address forces
 the big-screen behaviour on a phone. Games that need the big screen are up to the players.
+With `CAST_APP_ID` set, the phone first asks: _Nur auf Handys spielen_, _Auf TV streamen_ (to a
+Chromecast, then it joins as the remote) or _Lobby verlassen_ – see [Chromecast](chromecast.md).
 
 1. Admin page (`:8081`) → enter a 4–8 digit PIN next to a profile → **VIP** (or create a new VIP
    with name + PIN).

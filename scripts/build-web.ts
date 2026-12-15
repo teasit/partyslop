@@ -42,7 +42,7 @@ export interface WebManifest {
   previews: string[];
 }
 
-const PAGES = ['host', 'player', 'admin', 'demo', 'preview'];
+const PAGES = ['host', 'player', 'admin', 'demo', 'preview', 'cast'];
 /** Loaded by URL (AudioWorklet.addModule), not imported: their own entry points. */
 const WORKLETS = ['js/common/mic-worklet', 'js/common/pcm-worklet'];
 const GAME_PARTS = ['host', 'player', 'fixtures'];

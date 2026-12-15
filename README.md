@@ -112,6 +112,8 @@ Once you have a VIP-profile head to `http://<server>:8080` on the TV/laptop,
 choose **HOST**, tap your VIP profile and enter the PIN. The TV shows the new
 lobby at `/tv/<lobby-code>`; everybody plays at `/<lobby-code>`. The rest should be self-explanatory.
 More on hosting: [VIP hosting and Remote Control](docs/features.md#vips-hosting-and-remote-control)
+With a Chromecast and HTTPS, a VIP can open the lobby on the phone and stream the TV screen to it:
+see [Chromecast](docs/chromecast.md).
 
 See [`docker-compose.yml`](docker-compose.yml) for a complete example. To run it without Docker,
 see [Development](docs/development.md#running-without-docker).

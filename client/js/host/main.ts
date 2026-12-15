@@ -84,8 +84,14 @@ const tvRole = state.code
       .then((r) => r.json())
       .catch(() => null)) as { host?: boolean } | null)
   : null;
+/**
+ * /tv/ABCDE?cast=1: the host screen on a Chromecast (inside the receiver /cast, see
+ * client/js/cast/main.ts). Nobody can click there: no PRESS START, and a new lobby comes from
+ * casting again on the VIP phone.
+ */
+const castMode = new URLSearchParams(location.search).has('cast');
 // a phone shows the read-only picture even for the lobby's VIP: its remote is the lobby page (/<CODE>)
-const viewer = !tvRole?.host || isPhone();
+const viewer = !tvRole?.host || (isPhone() && !castMode);
 if (viewer) document.body.classList.add('viewer');
 
 // the TV view needs the lobby code entered on this device (like a phone, without a profile)
@@ -118,7 +124,7 @@ const ws = connect<ServerToHost, HostToServer>(onMessage, {
   onFinal: (code) => {
     if (viewer) return showClosed();
     // the host login expired (or the VIP status was removed): log in again on the start page
-    if (code === 4401) return location.replace('/?host');
+    if (code === 4401) return castMode ? showClosed() : location.replace('/?host');
     if (code === 4403) return showForeign();
     showClosed();
   },
@@ -134,16 +140,7 @@ function showForeign() {
       'div.screen.center-screen.closed-screen',
       wordmark('logo'),
       h('h2', t('lobby.notYours')),
-      h(
-        'button.btn.big.yellow',
-        {
-          onclick: () => {
-            location.href = '/?host';
-          },
-        },
-        emojiImg('🎉', 28),
-        t('lobby.openNew'),
-      ),
+      openNewBtn(),
     ),
   );
 }
@@ -166,17 +163,23 @@ function showClosed() {
       h('h2', t('lobby.closed')),
       viewer
         ? h('a.btn.big.yellow.viewer-exit', { href: '/' }, emojiImg('📱', 28), t('viewer.toStart'))
-        : h(
-            'button.btn.big.yellow',
-            {
-              onclick: () => {
-                location.href = '/?host';
-              },
-            },
-            emojiImg('🎉', 28),
-            t('lobby.openNew'),
-          ),
+        : openNewBtn(),
     ),
+  );
+}
+
+/** "Open a new lobby" – on a Chromecast that happens on the VIP phone (cast again). */
+function openNewBtn() {
+  if (castMode) return h('div.muted', emojiImg('📡', 28), ` ${t('cast.castAgain')}`);
+  return h(
+    'button.btn.big.yellow',
+    {
+      onclick: () => {
+        location.href = '/?host';
+      },
+    },
+    emojiImg('🎉', 28),
+    t('lobby.openNew'),
   );
 }
 if (state.closed) showClosed();
@@ -448,7 +451,12 @@ try {
 } catch {
   /* ignore */
 }
-if (state.started) soundHint.classList.remove('hidden');
+// a Chromecast plays sound without a click (autoplay is allowed there): no PRESS START
+if (castMode && !viewer) {
+  state.started = true;
+  audio.unlock();
+}
+if (state.started) setTimeout(() => soundHint.classList.toggle('hidden', audio.ready), 300);
 
 /** The VIP's remote sets the music volume (0–100); zero mutes. */
 function onRemoteVolume(vol: number) {
@@ -481,7 +489,7 @@ function onMessage(m: ServerToHost) {
       // the address bar shows the lobby code
       if (m.code && m.code !== state.code) {
         state.code = m.code;
-        history.replaceState(null, '', `/tv/${m.code}`);
+        history.replaceState(null, '', `/tv/${m.code}${location.search}`);
       }
       // the VIP of this device took the lobby over: this screen becomes the host screen
       if (viewer && m.hostable && !isPhone()) return location.reload();
