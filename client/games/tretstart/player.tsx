@@ -2,13 +2,14 @@ import { useState } from 'preact/hooks';
 import { useComputed } from '@preact/signals';
 import { useCss, screenRouter } from '/js/common/ui.js';
 import { screen, type ScreenProps } from '/js/ui/screen.js';
-import { PlayerIntro, PlayerMessage } from '/js/ui/components.js';
+import { Face, PlayerIntro, PlayerMessage } from '/js/ui/components.js';
 import { useTimeLeft } from '/js/ui/time.js';
 import { fmtClock } from '/shared/clock.js';
 import type { GamePart } from '/shared/protocol.js';
 import type { PlayerApi } from '/js/common/api.js';
 import {
   DEAL_CAP,
+  artUrl,
   FOUNDER_CUT,
   START_CASH,
   STEP,
@@ -321,6 +322,40 @@ function Reveal({ data: d, api }: Props<'reveal'>) {
             <span>{t('tretstart.player.yourBonus')}</span>
             <span>{taler(api, d.bonus)}</span>
           </div>
+        )}
+      </div>
+      {/* what the TV shows: what became of it and everybody's stakes (no TV needed) */}
+      <div class="tsp-story">
+        <div class="tsp-hl">{d.reveal.headline}</div>
+        <img class="tsp-art" src={artUrl(d.deck, d.reveal.art)} alt="" />
+        {d.reveal.timeline.map((x) => (
+          <div class="tsp-tl" key={x.date}>
+            <b>{x.date}</b> {x.text}
+          </div>
+        ))}
+        <div>{d.reveal.summary}</div>
+        {d.reveal.basis && (
+          <div class="muted tsp-src">
+            {t('tretstart.reveal.basis', { name: d.reveal.basis })}
+            <br />
+            {t('tretstart.reveal.sources', { list: d.reveal.sources.join(' · ') })}
+          </div>
+        )}
+        <div class="muted">
+          {t('tretstart.reveal.pitchedBy', { name: api.player(d.presenter).name })}
+        </div>
+        {d.stakes.length ? (
+          d.stakes.map((st) => (
+            <div class="tsp-stake" key={st.pid}>
+              <Face p={api.player(st.pid)} size={24} />
+              <span class="grow">{api.player(st.pid).name}</span>
+              <span>
+                {api.fmt(st.amount)} → {api.fmt(st.back)}
+              </span>
+            </div>
+          ))
+        ) : (
+          <div class="muted">{t('tretstart.reveal.noStakes')}</div>
         )}
       </div>
     </div>

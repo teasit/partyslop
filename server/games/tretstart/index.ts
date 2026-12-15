@@ -14,6 +14,7 @@ import {
   type TsHostView,
   type TsPlayerView,
   type TsSettings,
+  type TsReveal,
   type TsStake,
   type TsTypes,
 } from '../../../shared/games/tretstart.ts';
@@ -318,6 +319,18 @@ class Tretstart extends RoundGame<TsTypes, TsSettings> {
     return { id: this.pitch.product.id, name: this.pitch.product.name };
   }
 
+  /** What became of the product (the TV's reveal, and the phones' – no TV needed). */
+  revealOf(p: Pitch['product']): TsReveal {
+    return {
+      headline: p.reveal.headline,
+      timeline: p.reveal.timeline,
+      summary: p.reveal.summary,
+      art: p.reveal.art,
+      basis: this.s.realNames ? p.reveal.basis : null,
+      sources: this.s.realNames ? Object.values(p.sources).map((s) => s.title) : [],
+    };
+  }
+
   stakes(p: Pitch): TsStake[] {
     return [...p.stakes]
       .filter(([, a]) => a > 0)
@@ -397,14 +410,7 @@ class Tretstart extends RoundGame<TsTypes, TsSettings> {
           of: this.pitches.length,
           presenter: this.pitch.presenter,
           deck: { id: p.id, name: p.name, tagline: p.tagline },
-          reveal: {
-            headline: p.reveal.headline,
-            timeline: p.reveal.timeline,
-            summary: p.reveal.summary,
-            art: p.reveal.art,
-            basis: this.s.realNames ? p.reveal.basis : null,
-            sources: this.s.realNames ? Object.values(p.sources).map((s) => s.title) : [],
-          },
+          reveal: this.revealOf(p),
           tier: p.tier,
           stakes: this.stakes(this.pitch),
           raised: this.total(this.pitch),
@@ -498,6 +504,10 @@ class Tretstart extends RoundGame<TsTypes, TsSettings> {
           tier: this.pitch.product.tier,
           mine: amount > 0 ? { pid, amount, back: Math.round(amount * m) } : null,
           bonus: pid === this.pitch.presenter ? this.bonus(this.pitch) : null,
+          deck: this.pitch.product.id,
+          presenter: this.pitch.presenter,
+          reveal: this.revealOf(this.pitch.product),
+          stakes: this.stakes(this.pitch),
         };
       }
       default: {
@@ -531,7 +541,7 @@ const tretstart: GameDef<TsSettings, TsTypes> = {
   icon: '🚀',
   minPlayers: 2,
   maxPlayers: 10,
-  screen: 'helps',
+  screen: 'own',
   achievements: [
     { id: 'jackpot', icon: '🎰' },
     { id: 'holdout', icon: '🧊' },

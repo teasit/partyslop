@@ -546,3 +546,35 @@
   text-align: center;
   color: var(--yellow);
 }
+
+/* the reveal on the phone: what became of it, everybody's stakes (no TV needed) */
+.tsp-story {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 12px;
+  text-align: left;
+  font-size: 14px;
+}
+.tsp-hl {
+  font-family: var(--title);
+  font-size: 14px;
+  color: var(--yellow);
+}
+.tsp-art {
+  width: 100%;
+  max-height: 180px;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.tsp-src {
+  font-size: 11px;
+}
+.tsp-stake {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.tsp-stake .grow {
+  flex: 1;
+}
