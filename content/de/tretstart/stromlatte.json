@@ -1,0 +1,221 @@
+{
+  "name": "Stromlatte",
+  "tagline": "Das Skateboard mit Motor – und Fernbedienung.",
+  "pitchDate": "2012-09",
+  "origin": "crowd",
+  "tier": { "multiplier": 0, "label": "Pleite" },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „Boosted (company)“ (Version vom 11. Dezember 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Boosted_(company)&oldid=1390939675"
+    },
+    "tc": {
+      "title": "TechCrunch, 11.09.2012",
+      "url": "https://techcrunch.com/2012/09/11/boosted-boards/"
+    }
+  },
+  "facts": [
+    {
+      "value": "Mitte 2012",
+      "claim": "Gründung, unterstützt von einem Uni-Inkubator",
+      "source": "wiki",
+      "via": "TechCrunch, 06.09.2012"
+    },
+    {
+      "value": "$100.000",
+      "claim": "Finanzierungsziel der Crowdfunding-Kampagne",
+      "source": "wiki",
+      "via": "Kickstarter"
+    },
+    {
+      "value": "11.09.2012",
+      "claim": "Start der Crowdfunding-Kampagne",
+      "source": "wiki",
+      "via": "Kickstarter"
+    },
+    { "value": "$1.200", "claim": "Preis eines Boards", "source": "tc", "via": "Artikeltext" },
+    {
+      "value": "32 km/h",
+      "claim": "Höchstgeschwindigkeit (20 mph)",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "2.000 W",
+      "claim": "Leistung des Elektromotors",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    { "value": "5,5–7 kg", "claim": "Gewicht (12–15 Pfund)", "source": "tc", "via": "Artikeltext" },
+    {
+      "value": "ca. 10 km",
+      "claim": "Reichweite pro Ladung (6 Meilen)",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "2 Stunden",
+      "claim": "Ladezeit an der normalen Steckdose",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Sommer 2013",
+      "claim": "geplante Auslieferung der ersten Boards",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$467.167",
+      "claim": "Crowdfunding-Ergebnis von 1.110 Unterstützern",
+      "source": "wiki",
+      "via": "Kickstarter"
+    },
+    {
+      "value": "Feb 2014",
+      "claim": "tatsächliche Auslieferung der ersten Boards",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Dez 2018",
+      "claim": "über $60 Mio. neue Investitionen",
+      "source": "wiki",
+      "via": "Silicon Valley Business Journal, 20.12.2018"
+    },
+    {
+      "value": "Mai 2019",
+      "claim": "Elektro-Tretroller vorgestellt, gefertigt in China, von Strafzöllen getroffen",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "04.03.2020",
+      "claim": "großer Teil des Teams entlassen, Käufer gesucht",
+      "source": "wiki",
+      "via": "TechCrunch, 04.03.2020"
+    },
+    {
+      "value": "Apr 2020",
+      "claim": "ein Leihroller-Anbieter kauft Reste, darunter 5 Kernpatente",
+      "source": "wiki",
+      "via": "The Verge, 16.04.2020"
+    },
+    {
+      "value": "$1,2 Mio. / $6 Mio. / $12 Mio.",
+      "claim": "Rechenbeispiel Umsatz",
+      "source": "calc",
+      "via": "1.000 / 5.000 / 10.000 Boards × $1.200"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Stromlatte",
+      "text": "Das Skateboard mit Motor – und Fernbedienung.",
+      "kicker": "Unterstützt uns und fahrt als Erste!",
+      "art": ["board"],
+      "notes": ["Begrüßen, Namen sagen", "Ein Satz: ein Elektro-Skateboard für den Weg zur Arbeit"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Der letzte Kilometer nervt",
+      "bullets": [
+        "Zu weit zum Laufen",
+        "Zu kurz fürs Auto",
+        "Fahrrad passt nicht in den Bus",
+        "Bergauf schwitzt man"
+      ],
+      "art": ["hill"],
+      "notes": ["Wer kennt den Weg von der Haltestelle ins Büro?", "Bergauf mit Gesten zeigen"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Ein Longboard mit Elektromotor. Gas und Bremse sitzen in einer kleinen Fernbedienung in der Hand.",
+      "bullets": ["Bis 32 km/h", "Nur 5,5–7 kg", "Unter den Arm klemmen und mitnehmen"],
+      "art": ["board", "remote"],
+      "notes": ["Das Gewicht betonen: leichter als jedes Rad", "Daumen drücken = Gas"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        { "art": "plug", "text": "2 Stunden an der Steckdose laden" },
+        { "art": "remote", "text": "Draufstellen, Daumen nach vorn: Gas" },
+        { "art": "board", "text": "Rund 10 km weit gleiten" }
+      ],
+      "notes": ["Ganz normale Steckdose – kein Spezialkabel", "Daumen zurück = Bremse"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Technik",
+      "bullets": [
+        "Elektromotor mit 2.000 W",
+        "Akku unter dem Brett",
+        "Funk-Fernbedienung für Gas und Bremse",
+        "Fährt auch bergauf"
+      ],
+      "notes": ["Wir sind Ingenieure von einer Top-Uni", "Kein Spielzeug, ein echtes Fahrzeug"]
+    },
+    {
+      "layout": "model",
+      "title": "Geschäftsmodell",
+      "cards": [
+        { "value": "$1.200", "label": "pro Board" },
+        { "value": "$100.000", "label": "Ziel der Kampagne" }
+      ],
+      "text": "Mit dem Geld aus der Kampagne gehen wir in die erste Serienproduktion.",
+      "notes": [
+        "Unterstützer bekommen ein Board",
+        "Teurer als ein Skateboard – billiger als ein Roller"
+      ]
+    },
+    {
+      "layout": "timeline",
+      "title": "Team & nächste Schritte",
+      "items": [
+        { "date": "Mitte 2012", "text": "Gründung mit Hilfe eines Uni-Inkubators" },
+        { "date": "Sep 2012", "text": "Start der Crowdfunding-Kampagne" },
+        { "date": "Sommer 2013", "text": "Die ersten Boards kommen zu den Unterstützern" }
+      ],
+      "notes": ["Termin selbstbewusst nennen", "Danach: Läden und andere Länder"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz",
+      "bars": [
+        { "label": "1.000 Boards", "value": 1200000, "text": "$1,2 Mio." },
+        { "label": "5.000 Boards", "value": 6000000, "text": "$6 Mio." },
+        { "label": "10.000 Boards", "value": 12000000, "text": "$12 Mio." }
+      ],
+      "footnote": "Annahme: $1.200 pro Board. Rechenbeispiel, keine Prognose.",
+      "notes": ["Jede Großstadt hat Tausende Pendler", "Groß denken!"]
+    }
+  ],
+  "reveal": {
+    "basis": "Boosted (USA)",
+    "headline": "Erst ein Hit unter Pendlern – dann kam der Tretroller.",
+    "timeline": [
+      {
+        "date": "Okt 2012",
+        "text": "Die Kampagne bringt $467.167 von 1.110 Unterstützern – fast fünfmal das Ziel."
+      },
+      {
+        "date": "Feb 2014",
+        "text": "Die ersten Boards werden ausgeliefert, ein halbes Jahr später als geplant."
+      },
+      { "date": "Dez 2018", "text": "Über $60 Mio. neue Investitionen für weiteres Wachstum." },
+      {
+        "date": "Mai 2019",
+        "text": "Ein Elektro-Tretroller kommt; die Fertigung in China wird von Strafzöllen getroffen."
+      },
+      {
+        "date": "Mär 2020",
+        "text": "Ein großer Teil des Teams wird entlassen, die Firma sucht einen Käufer."
+      }
+    ],
+    "summary": "Im April 2020 kaufte ein Leihroller-Anbieter Reste der Firma samt 5 Kernpatenten; die Firma war am Ende.",
+    "art": "scooter"
+  }
+}

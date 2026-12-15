@@ -1,0 +1,256 @@
+{
+  "name": "Tischwunder",
+  "tagline": "Hologramme auf deinem Spieltisch.",
+  "pitchDate": "2013-10",
+  "origin": "crowd",
+  "tier": {
+    "multiplier": 0,
+    "label": "Pleite"
+  },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „CastAR“ (Version vom 11. Dezember 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=CastAR&oldid=1390923774"
+    }
+  },
+  "facts": [
+    {
+      "value": "März 2013",
+      "claim": "Gründung durch zwei Ingenieure, die vorher bei einem großen Spielestudio waren",
+      "source": "wiki",
+      "via": "The Verge, 18.05.2013"
+    },
+    {
+      "value": "über 1 Jahr",
+      "claim": "Entwicklungszeit noch beim früheren Arbeitgeber; die Rechte gehören jetzt den Gründern",
+      "source": "wiki",
+      "via": "The Verge, 18.05.2013"
+    },
+    {
+      "value": "Mai 2013",
+      "claim": "Zwei Auszeichnungen auf einer großen Maker-Messe in der Bay Area",
+      "source": "wiki",
+      "via": "Gizmag, 23.09.2013"
+    },
+    {
+      "value": "Mini-Projektoren + Reflexmatte",
+      "claim": "Projektoren an der Brille werfen Bilder auf eine Reflexfläche, die sie zum Auge zurückspiegelt",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Aufsteck-Teil",
+      "claim": "Mit einem Aufsatz wird die Brille auch zur VR-Brille",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Okt 2013",
+      "claim": "Start der Crowdfunding-Kampagne",
+      "source": "wiki",
+      "via": "Embedded Computing Design, 16.10.2013"
+    },
+    {
+      "value": "$400.000",
+      "claim": "Finanzierungsziel der Kampagne",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "über $1 Mio.",
+      "claim": "Crowdfunding-Ergebnis, Ziel nach zwei Tagen erreicht",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$15 Mio.",
+      "claim": "Risikokapital im August 2015",
+      "source": "wiki",
+      "via": "VentureBeat, 19.08.2015"
+    },
+    {
+      "value": "Geld zurück + Gutschein",
+      "claim": "Alle Unterstützer bekommen 2015 ihr Geld zurück und einen Gutschein für eine Brille",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "2016",
+      "claim": "Neue Chefs aus der Spielebranche, Kauf eines Spielestudios, neues Studio in Salt Lake City",
+      "source": "wiki",
+      "via": "Engadget, 15.09.2016"
+    },
+    {
+      "value": "Juni 2017 / 70",
+      "claim": "Firma schließt, 70 Mitarbeitende entlassen",
+      "source": "wiki",
+      "via": "Polygon, 26.06.2017"
+    },
+    {
+      "value": "Sep 2019",
+      "claim": "Eine Gründerin startet mit der gekauften Technik eine neue Firma",
+      "source": "wiki",
+      "via": "The Verge, 24.09.2019"
+    },
+    {
+      "value": "nie erschienen",
+      "claim": "Die Brille sollte das erste Produkt werden („was to be“) – zum Verkauf kam es nicht mehr",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$190.000 / $1,9 Mio. / $19 Mio.",
+      "claim": "Umsatz bei 1.000 / 10.000 / 100.000 Sets à angenommenen $190",
+      "source": "calc",
+      "via": "Stückzahl × $190 (Annahme)"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Tischwunder",
+      "text": "Hologramme auf deinem Spieltisch.",
+      "kicker": "Brett, Figuren und Monster – alles in 3D, mitten im Wohnzimmer.",
+      "art": ["specs"],
+      "notes": ["Begrüßen, Namen sagen", "Frage: Wer spielt gern Brettspiele mit Freunden?"]
+    },
+    {
+      "layout": "art-left",
+      "title": "VR macht einsam",
+      "bullets": [
+        "Mit VR-Brillen sieht man den Raum nicht mehr",
+        "Freunde am Tisch verschwinden",
+        "Vielen wird darin übel"
+      ],
+      "art": ["lonely"],
+      "notes": ["Spielen ist ein Gemeinschaftserlebnis", "Die Brille trennt uns"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Eine leichte Brille mit zwei Mini-Projektoren. Sie wirft Bilder auf eine Reflexmatte – und die Spielwelt steht in 3D auf dem Tisch.",
+      "bullets": [
+        "Du siehst Raum und Freunde weiter",
+        "Jeder sieht das Bild aus seinem Blickwinkel"
+      ],
+      "art": ["specs", "board"],
+      "notes": ["Erklären: Die Matte spiegelt das Licht genau zurück ins Auge"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        {
+          "art": "board",
+          "text": "Reflexmatte auf den Tisch legen"
+        },
+        {
+          "art": "specs",
+          "text": "Brille aufsetzen"
+        },
+        {
+          "art": "common/team",
+          "text": "Gemeinsam in 3D spielen"
+        }
+      ],
+      "notes": ["Kein Kabelsalat im Raum, keine Kameras an der Wand"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Unser Vorsprung",
+      "bullets": [
+        "Über ein Jahr Entwicklung bei einem großen Spielestudio",
+        "Die Rechte an der Technik gehören uns",
+        "Zwei Auszeichnungen auf einer Maker-Messe",
+        "Mit Aufsatz auch als VR-Brille nutzbar"
+      ],
+      "notes": ["Das Team kommt aus der Spielebranche", "Zwei Brillen in einer"]
+    },
+    {
+      "layout": "model",
+      "title": "Geschäftsmodell",
+      "cards": [
+        {
+          "value": "Brille + Matte",
+          "label": "Startset"
+        },
+        {
+          "value": "Spiele",
+          "label": "von uns und Partnern"
+        }
+      ],
+      "text": "Wir verkaufen das Startset und verdienen an jedem Spiel mit, das dafür erscheint.",
+      "notes": ["Wie bei einer Spielkonsole"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Team & nächste Schritte",
+      "items": [
+        {
+          "date": "März 2013",
+          "text": "Gründung"
+        },
+        {
+          "date": "Mai 2013",
+          "text": "Auszeichnungen auf der Maker-Messe"
+        },
+        {
+          "date": "Als Nächstes",
+          "text": "Crowdfunding mit $400.000 Ziel, dann Serienfertigung"
+        }
+      ],
+      "notes": ["Die Kampagne ist unser Marktstart"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Startsets",
+      "bars": [
+        {
+          "label": "1.000 Sets",
+          "value": 190000,
+          "text": "$190.000"
+        },
+        {
+          "label": "10.000 Sets",
+          "value": 1900000,
+          "text": "$1,9 Mio."
+        },
+        {
+          "label": "100.000 Sets",
+          "value": 19000000,
+          "text": "$19 Mio."
+        }
+      ],
+      "footnote": "Annahme: $190 pro Startset. Rechenbeispiel, keine Prognose.",
+      "notes": ["Ohne die Spiele mitzurechnen!"]
+    }
+  ],
+  "reveal": {
+    "basis": "castAR / Technical Illusions (USA)",
+    "headline": "Die Unterstützer bekamen ihr Geld zurück – die Investoren nicht.",
+    "timeline": [
+      {
+        "date": "Okt 2013",
+        "text": "Die Kampagne sammelt über $1 Mio. – Ziel nach zwei Tagen erreicht."
+      },
+      {
+        "date": "Aug 2015",
+        "text": "$15 Mio. Risikokapital; alle Unterstützer bekommen ihr Geld zurück."
+      },
+      {
+        "date": "2016",
+        "text": "Neue Chefs, Kauf eines Spielestudios, eigenes Studio in Salt Lake City."
+      },
+      {
+        "date": "Juni 2017",
+        "text": "Die Firma schließt, 70 Leute verlieren ihre Stelle."
+      },
+      {
+        "date": "Sep 2019",
+        "text": "Eine Gründerin macht mit der Technik in einer neuen Firma weiter."
+      }
+    ],
+    "summary": "Die Firma wurde 2017 geschlossen, ohne dass die Brille je in den Handel kam.",
+    "art": "dark"
+  }
+}

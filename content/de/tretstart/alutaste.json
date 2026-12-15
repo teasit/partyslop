@@ -1,0 +1,214 @@
+{
+  "name": "Alutaste",
+  "tagline": "Macht aus deinem Tablet einen Laptop.",
+  "pitchDate": "2012-04",
+  "origin": "crowd",
+  "tier": { "multiplier": 0, "label": "Pleite" },
+  "sources": {
+    "launch": {
+      "title": "9to5Mac: „'Brydge' MacBook-style iPad case with Apple quality aluminium“ (25. April 2012)",
+      "url": "https://9to5mac.com/2012/04/25/brydge-macbook-style-ipad-case-with-apple-quality-aluminum/"
+    },
+    "ms": {
+      "title": "MacStories: „Kickstarter: Do More with the iPad + Brydge“ (2012)",
+      "url": "https://www.macstories.net/news/kickstarter-do-more-with-the-ipad-brydge/"
+    },
+    "end": {
+      "title": "9to5Mac: „The downfall of Brydge: iPad keyboard company folds, leaving staff unpaid and customer orders unfulfilled“ (4. Mai 2023)",
+      "url": "https://9to5mac.com/2023/05/04/brydge-keyboards-out-of-business-update/"
+    }
+  },
+  "facts": [
+    {
+      "value": "Aluminium",
+      "claim": "Gehäuse aus Luftfahrt-Aluminium, gefräst und eloxiert, passend zum Tablet",
+      "source": "launch",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "fast 180°",
+      "claim": "Patentiertes Klemmscharnier, fast 180 Grad verstellbar",
+      "source": "launch",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Bluetooth",
+      "claim": "Tastatur verbindet sich per Bluetooth",
+      "source": "ms",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Lautsprecher",
+      "claim": "Optional mit Stereo-Lautsprechern, die dem Tablet fehlen",
+      "source": "ms",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$170 / $210",
+      "claim": "Preis ohne / mit Lautsprechern inkl. Versand",
+      "source": "ms",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$90.000",
+      "claim": "Ziel der Crowdfunding-Kampagne",
+      "source": "launch",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Oktober 2012",
+      "claim": "Geplante Auslieferung",
+      "source": "launch",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$0,17 – $8,5 Mio.",
+      "claim": "Umsatz bei 1.000 bis 50.000 Tastaturen",
+      "source": "calc",
+      "via": "1.000 / 10.000 / 50.000 × $170"
+    },
+    {
+      "value": "2019",
+      "claim": "Kauf eines Herstellers von Docking-Stationen",
+      "source": "end",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Jan 2020",
+      "claim": "Tablet-Tastatur mit Trackpad vorgestellt",
+      "source": "end",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$25 Mio.",
+      "claim": "Von der Firmenspitze geplanter Umsatz 2021",
+      "source": "end",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "ca. 20 % / über 50 %",
+      "claim": "Durchschnittliche Rücklaufquote / beim großen Modell in den Monaten nach Start",
+      "source": "end",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Nov 2022",
+      "claim": "Rund 20 % der Belegschaft entlassen; zwei Übernahmegespräche scheitern",
+      "source": "end",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Mai 2023",
+      "claim": "Marke und Patente per Zwangsverwertung an Dritte, Betrieb eingestellt; Gehälter seit Januar unbezahlt",
+      "source": "end",
+      "via": "Artikeltext"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Alutaste",
+      "text": "Macht aus deinem Tablet einen Laptop.",
+      "kicker": "Unterstütze uns und schreib bald wie auf einem echten Notebook.",
+      "art": ["keyboard"],
+      "notes": ["Begrüßen, Namen sagen", "Frage: Wer tippt lange Mails auf dem Tablet?"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Tippen auf Glas nervt",
+      "bullets": [
+        "Die Bildschirmtastatur verdeckt den halben Text",
+        "Billige Tastaturhüllen aus Plastik wackeln",
+        "Das Tablet hat keinen echten Stereoklang"
+      ],
+      "art": ["tablet"],
+      "notes": ["Das Tablet ist schön – die Zubehörteile nicht", "Jeder kennt die Wackelhülle"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Eine Tastatur aus massivem Aluminium. Das Tablet klickt ins Scharnier – fertig ist der Laptop.",
+      "bullets": [
+        "Gleiches Metall wie das Tablet",
+        "Verbindung per Bluetooth",
+        "Auf Wunsch mit Lautsprechern"
+      ],
+      "art": ["keyboard"],
+      "notes": ["Gerät zuklappen und aufklappen", "Es sieht aus wie ein teures Notebook"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        { "art": "tablet", "text": "Tablet ins Scharnier stecken" },
+        { "art": "hinge", "text": "Winkel bis fast 180° einstellen" },
+        { "art": "keyboard", "text": "Tippen wie am Laptop" }
+      ],
+      "notes": ["Das Scharnier ist zum Patent angemeldet", "Hält das Tablet in jedem Winkel"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Unser Vorsprung",
+      "bullets": [
+        "Gefräst und eloxiert wie das Tablet selbst",
+        "Eigenes, zum Patent angemeldetes Scharnier",
+        "Lautsprecher bringen echten Stereoklang",
+        "Wer ein teures Tablet hat, will kein Plastik"
+      ],
+      "notes": ["Premium-Zubehör für Premium-Geräte", "Die Konkurrenz ist Plastik"]
+    },
+    {
+      "layout": "model",
+      "title": "Geschäftsmodell",
+      "cards": [
+        { "value": "$170", "label": "ohne Lautsprecher" },
+        { "value": "$210", "label": "mit Lautsprechern" }
+      ],
+      "text": "Erst die Unterstützer, dann Onlineshop und Elektronikhandel. Jedes neue Tablet-Modell braucht eine neue Tastatur.",
+      "notes": ["Versand ist im Preis drin", "Neue Tablets = neue Verkäufe"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Nächste Schritte",
+      "items": [
+        { "date": "April 2012", "text": "Kampagne startet, Ziel $90.000" },
+        { "date": "Oktober 2012", "text": "Auslieferung an die Unterstützer" },
+        { "date": "Danach", "text": "Handel und Modelle für weitere Tablets" }
+      ],
+      "notes": ["Wofür ist das Geld?", "Fräsen kostet – aber die Qualität verkauft sich"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Tastatur-Umsatz",
+      "bars": [
+        { "label": "1.000 Stück", "value": 170000, "text": "$0,17 Mio." },
+        { "label": "10.000 Stück", "value": 1700000, "text": "$1,7 Mio." },
+        { "label": "50.000 Stück", "value": 8500000, "text": "$8,5 Mio." }
+      ],
+      "footnote": "Annahme: $170 pro Tastatur. Rechenbeispiel, keine Prognose.",
+      "notes": ["Millionen Tablets sind schon verkauft", "Jedes braucht eine Tastatur"]
+    }
+  ],
+  "reveal": {
+    "basis": "Brydge (USA)",
+    "headline": "Elf Jahre lang Tastaturen – am Ende holten sich die Gläubiger die Marke.",
+    "timeline": [
+      { "date": "2019", "text": "Kauf eines Herstellers von Docking-Stationen." },
+      {
+        "date": "Jan 2020",
+        "text": "Neue Tastatur mit Trackpad, für 2021 plant die Spitze $25 Mio. Umsatz."
+      },
+      {
+        "date": "2021–22",
+        "text": "Rücklaufquote im Schnitt rund 20 %, beim großen Modell zeitweise über 50 %."
+      },
+      { "date": "Nov 2022", "text": "Ein Fünftel der Leute muss gehen, zwei Übernahmen platzen." },
+      {
+        "date": "Mai 2023",
+        "text": "Der Hauptgläubiger lässt Marke und Patente verwerten, die Firma hört auf."
+      }
+    ],
+    "summary": "Im Mai 2023 war Schluss: Gehälter seit Januar unbezahlt, viele Vorbestellungen nie geliefert.",
+    "art": "crack"
+  }
+}

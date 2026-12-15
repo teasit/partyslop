@@ -1,0 +1,196 @@
+{
+  "name": "Ödlandfunk",
+  "tagline": "Das Kult-Rollenspiel nach dem Weltuntergang kehrt zurück – bezahlt von den Fans.",
+  "pitchDate": "2012-04",
+  "origin": "crowd",
+  "tier": { "multiplier": 2, "label": "Verdoppelt" },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „InXile Entertainment“ (Version vom 9. Dezember 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=InXile_Entertainment&oldid=1390443385"
+    }
+  },
+  "facts": [
+    {
+      "value": "2002",
+      "claim": "Gründung des Studios durch den Mitgründer eines legendären Spieleverlags",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Flash + iOS",
+      "claim": "Im ersten Jahrzehnt vor allem kleine Browser- und Handyspiele",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "April 2012",
+      "claim": "Kampagne für die Fortsetzung eines Kult-Rollenspiels, die meisten Macher des Originals sind dabei",
+      "source": "wiki",
+      "via": "Kickstarter-Seite"
+    },
+    {
+      "value": "$900.000",
+      "claim": "Ziel der Kampagne",
+      "source": "wiki",
+      "via": "Kickstarter-Seite"
+    },
+    {
+      "value": "5 %",
+      "claim": "Versprechen: Anteil vom Nettogewinn nach Start für andere Crowdfunding-Projekte",
+      "source": "wiki",
+      "via": "Kicking It Forward, 29.04.2012"
+    },
+    {
+      "value": "$2.933.252",
+      "claim": "Ergebnis der Kampagne, über 300 % des Ziels",
+      "source": "wiki",
+      "via": "Kickstarter-Seite"
+    },
+    {
+      "value": "7 Std. 2 Min.",
+      "claim": "Rekordzeit bis $1 Mio. bei der zweiten Kampagne im März 2013",
+      "source": "wiki",
+      "via": "The Escapist, 26.03.2013"
+    },
+    {
+      "value": "$4 Mio.",
+      "claim": "Damaliger Rekord der zweiten Kampagne",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "2014",
+      "claim": "Das Spiel erscheint und wird von der Kritik gelobt",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Okt 2015",
+      "claim": "Zweites Studio eröffnet",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Nov 2018",
+      "claim": "Ein großer Software- und Konsolenkonzern kauft das Studio, Preis nicht veröffentlicht",
+      "source": "wiki",
+      "via": "Engadget, 11.11.2018"
+    },
+    {
+      "value": "2020",
+      "claim": "Der dritte Teil erscheint",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$3 – 15 Mio.",
+      "claim": "Rechenbeispiel: 100.000 bis 500.000 Käufer zu $30",
+      "source": "calc",
+      "via": "100.000 × $30; 500.000 × $30"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Ödlandfunk",
+      "text": "Das Kult-Rollenspiel nach dem Weltuntergang kehrt zurück – bezahlt von den Fans.",
+      "kicker": "Die Macher von damals. Ohne Verlag.",
+      "art": ["radio"],
+      "notes": ["Begrüßen, Namen sagen", "Wer hat in den 80ern am PC Rollenspiele gespielt?"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Verlage wollen keine alten Helden",
+      "bullets": [
+        "Große Verlage lehnen klassische Rollenspiele ab",
+        "Zu nischig, zu altmodisch, zu riskant",
+        "Die Fans warten seit über zwanzig Jahren"
+      ],
+      "art": ["common/store"],
+      "notes": ["Wir haben jahrelang Verlagen vorgesprochen", "Immer dieselbe Antwort: Nein"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Die Fortsetzung des Kult-Klassikers: ein Trupp Wüstenranger zieht durch eine zerstörte Welt, Kämpfe laufen in Runden.",
+      "bullets": ["Taktische Rundenkämpfe", "Entscheidungen mit Folgen", "Für erwachsene Spieler"],
+      "art": ["radio", "ranger"],
+      "notes": ["Genau das Spiel, das die Fans wollen", "Kein Kompromiss für den Massenmarkt"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        { "art": "common/crowd", "text": "Fans finanzieren das Spiel" },
+        { "art": "ranger", "text": "Das alte Team baut es" },
+        { "art": "coins", "text": "5 % vom Gewinn helfen anderen Projekten" }
+      ],
+      "notes": ["Wir geben etwas zurück", "Ein Kreislauf für unabhängige Spiele"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Unser Vorsprung",
+      "bullets": [
+        "Gründer hat einen legendären Spieleverlag mitgegründet",
+        "Die meisten Macher des Originals sind dabei",
+        "Eigenes Studio seit 2002",
+        "Treue Fans, die seit Jahrzehnten fragen"
+      ],
+      "notes": ["Erfahrung und Nostalgie zugleich", "Das Team ist der Beweis"]
+    },
+    {
+      "layout": "model",
+      "title": "Geschäftsmodell",
+      "cards": [
+        { "value": "$900.000", "label": "Ziel der Kampagne" },
+        { "value": "5 %", "label": "vom Nettogewinn für andere Projekte" }
+      ],
+      "text": "Die Fans zahlen die Entwicklung, wir behalten die Rechte und verkaufen das Spiel danach weltweit als Download.",
+      "notes": ["Kein Verlag nimmt uns die Marke", "Die Rechte bleiben beim Studio"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Nächste Schritte",
+      "items": [
+        { "date": "2002", "text": "Studio gegründet" },
+        { "date": "April 2012", "text": "Kampagne startet" },
+        { "date": "Als Nächstes", "text": "Das Spiel für alle Unterstützer" }
+      ],
+      "notes": ["Gut ein Jahr Entwicklung geplant", "Unterstützer bekommen Testversionen"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Verkäufe",
+      "bars": [
+        { "label": "100.000 Käufer", "value": 3000000, "text": "$3 Mio." },
+        { "label": "250.000 Käufer", "value": 7500000, "text": "$7,5 Mio." },
+        { "label": "500.000 Käufer", "value": 15000000, "text": "$15 Mio." }
+      ],
+      "footnote": "Annahme: $30 pro Spiel. Rechenbeispiel, keine Prognose.",
+      "notes": ["Ein Erfolg öffnet die Tür für weitere Spiele", "Groß denken!"]
+    }
+  ],
+  "reveal": {
+    "basis": "inXile Entertainment (USA), Wasteland 2",
+    "headline": "Vom Nischenstudio zur Rollenspielschmiede eines Konsolenriesen.",
+    "timeline": [
+      {
+        "date": "2012",
+        "text": "Die Kampagne bringt $2.933.252, mehr als dreimal so viel wie geplant."
+      },
+      {
+        "date": "März 2013",
+        "text": "Die nächste Kampagne erreicht $1 Mio. in 7 Std. 2 Min. – Rekord – und endet bei $4 Mio."
+      },
+      { "date": "2014", "text": "Das Spiel erscheint und wird von der Kritik gelobt." },
+      {
+        "date": "Nov 2018",
+        "text": "Ein großer Software- und Konsolenkonzern kauft das Studio, Preis nicht veröffentlicht."
+      },
+      { "date": "2020", "text": "Der dritte Teil erscheint." }
+    ],
+    "summary": "Zwei erfolgreiche Kampagnen machten das Studio wieder groß genug für einen Verkauf an einen Konzern – zu einem unbekannten Preis.",
+    "art": "handshake"
+  }
+}

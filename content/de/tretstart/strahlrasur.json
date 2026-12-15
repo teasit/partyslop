@@ -1,0 +1,214 @@
+{
+  "name": "Strahlrasur",
+  "tagline": "Rasieren mit Licht statt mit Klinge.",
+  "pitchDate": "2015-09",
+  "origin": "crowd",
+  "tier": { "multiplier": 0, "label": "Pleite" },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „Skarp Technologies“ (Version vom 17. November 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Skarp_Technologies&oldid=1386207780"
+    },
+    "nbc": {
+      "title": "NBC News, 28.09.2015",
+      "url": "https://www.nbcnews.com/tech/gadgets/why-shave-steel-when-you-can-have-laser-razor-n435041"
+    }
+  },
+  "facts": [
+    {
+      "value": "12.08.2015",
+      "claim": "Gründung der Firma in Kalifornien",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$160.000",
+      "claim": "Finanzierungsziel der Crowdfunding-Kampagne",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Sep 2015",
+      "claim": "Start der Crowdfunding-Kampagne",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    { "value": "ca. $160", "claim": "Vorbestellpreis", "source": "nbc", "via": "Artikeltext" },
+    {
+      "value": "AAA-Batterien",
+      "claim": "Stromversorgung des Rasierers",
+      "source": "nbc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Licht zerstört Haar",
+      "claim": "Teilchen im Haar zerfallen bei einer bestimmten Wellenlänge",
+      "source": "nbc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$700.000",
+      "claim": "nach 8 Tagen erreicht",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "über $4 Mio.",
+      "claim": "Stand der ersten Kampagne vor dem Abbruch",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "12.10.2015",
+      "claim": "Plattform bricht Kampagne ab: kein funktionierender Prototyp gezeigt",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "über $500.000",
+      "claim": "zweite Kampagne auf einer anderen Plattform, Lieferung versprochen für März 2016",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Mai 2018",
+      "claim": "Rasierer immer noch in Entwicklung, nicht in Produktion",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Dez 2019",
+      "claim": "Rechtsstreit zwischen den Gründern",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "17.02.2023",
+      "claim": "ein Gründer meldet Privatinsolvenz an",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Dez 2025",
+      "claim": "Rasierer immer noch nicht offiziell erschienen",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$1,6 Mio. / $8 Mio. / $16 Mio.",
+      "claim": "Rechenbeispiel Umsatz",
+      "source": "calc",
+      "via": "10.000 / 50.000 / 100.000 Geräte × $160"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Strahlrasur",
+      "text": "Rasieren mit Licht statt mit Klinge.",
+      "kicker": "Der erste Rasierer mit Laser – jetzt vorbestellen!",
+      "art": ["razor"],
+      "notes": ["Begrüßen, Namen sagen", "Dramatische Pause vor dem Wort Laser"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Klingen nerven",
+      "bullets": [
+        "Schnitte und Rasurbrand",
+        "Gerötete, gereizte Haut",
+        "Ständig neue Klingen kaufen",
+        "Berge von Plastikmüll"
+      ],
+      "art": ["cuts"],
+      "notes": ["Wer hat sich heute früh geschnitten?", "Jeder kennt das Brennen danach"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Ein kleiner Laser am Kopf des Rasierers trennt das Haar direkt an der Haut ab.",
+      "bullets": ["Keine Klinge", "Kein Schaum, kein Wasser", "Läuft mit AAA-Batterien"],
+      "art": ["razor", "beam"],
+      "notes": ["Das Gerät sieht aus wie ein normaler Rasierer", "Betonen: nichts mehr nachkaufen"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        { "art": "beam", "text": "Licht einer bestimmten Wellenlänge trifft das Haar" },
+        { "art": "hair", "text": "Teilchen im Haar zerfallen – das Haar ist durch" },
+        { "art": "razor", "text": "Über die Haut gleiten wie mit einem normalen Rasierer" }
+      ],
+      "notes": [
+        "Wissenschaft klingt gut – sicher auftreten",
+        "Die Haut selbst wird nicht getroffen"
+      ]
+    },
+    {
+      "layout": "bullets",
+      "title": "Warum jetzt?",
+      "bullets": [
+        "Rasieren gibt es seit Jahrhunderten nur mit Klinge",
+        "Keine Ersatzklingen, kein Abo",
+        "Trocken rasieren – auch unterwegs",
+        "Ein riesiger Markt wartet auf etwas Neues"
+      ],
+      "notes": ["Die Klinge ist reif für die Rente", "Begeisterung zeigen"]
+    },
+    {
+      "layout": "model",
+      "title": "Geschäftsmodell",
+      "cards": [
+        { "value": "ca. $160", "label": "Vorbestellpreis" },
+        { "value": "$160.000", "label": "Ziel der Kampagne" }
+      ],
+      "text": "Mit dem Geld aus der Kampagne bringen wir den Rasierer in die Serienfertigung.",
+      "notes": ["Im Laden wird er teurer", "Wer jetzt bestellt, ist zuerst dran"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Nächste Schritte",
+      "items": [
+        { "date": "Aug 2015", "text": "Gründung der Firma" },
+        { "date": "Sep 2015", "text": "Start der Kampagne" },
+        { "date": "Als Nächstes", "text": "Serienfertigung und Auslieferung an alle Unterstützer" }
+      ],
+      "notes": ["Kurz und selbstbewusst", "Termin offen lassen"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz",
+      "bars": [
+        { "label": "10.000 Geräte", "value": 1600000, "text": "$1,6 Mio." },
+        { "label": "50.000 Geräte", "value": 8000000, "text": "$8 Mio." },
+        { "label": "100.000 Geräte", "value": 16000000, "text": "$16 Mio." }
+      ],
+      "footnote": "Annahme: $160 pro Gerät. Rechenbeispiel, keine Prognose.",
+      "notes": ["Fast jeder Erwachsene rasiert sich", "Groß denken!"]
+    }
+  ],
+  "reveal": {
+    "basis": "Skarp Technologies (USA)",
+    "headline": "Über $4 Mio. zugesagt – aber nie ein funktionierender Prototyp gezeigt.",
+    "timeline": [
+      { "date": "Sep 2015", "text": "Nach 8 Tagen sind $700.000 zugesagt, später über $4 Mio." },
+      {
+        "date": "12. Okt 2015",
+        "text": "Die Plattform bricht die Kampagne ab: Es fehlt ein funktionierender Prototyp."
+      },
+      {
+        "date": "Okt 2015",
+        "text": "Neue Kampagne woanders: über $500.000, Lieferung versprochen für März 2016."
+      },
+      {
+        "date": "Mai 2018",
+        "text": "Der Rasierer ist immer noch in Entwicklung, nicht in Produktion."
+      },
+      {
+        "date": "Feb 2023",
+        "text": "Nach Streit zwischen den Gründern meldet einer Privatinsolvenz an."
+      }
+    ],
+    "summary": "Bis Ende 2025 ist der Laser-Rasierer nie offiziell erschienen.",
+    "art": "empty"
+  }
+}

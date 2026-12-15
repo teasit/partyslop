@@ -1,0 +1,193 @@
+{
+  "name": "Prisenmeister",
+  "tagline": "Salz auf die Prise genau. Mit Musik und Licht.",
+  "pitchDate": "2017-08",
+  "origin": "crowd",
+  "tier": { "multiplier": 0, "label": "Pleite" },
+  "sources": {
+    "time": {
+      "title": "Time: „This Smart Salt Shaker Wants to Change the Way You Season Food“, 10.05.2017",
+      "url": "https://time.com/4773835/smalt-salt-shaker-bluetooth"
+    },
+    "dt17": {
+      "title": "Digital Trends: „Smalt smart salt dispenser is an interactive light and sound device, too“, 08.08.2017",
+      "url": "https://www.digitaltrends.com/?p=1221415"
+    },
+    "dt19": {
+      "title": "Digital Trends: „Whatever happened to those dumb smart products we wrote about in 2017?“, 18.03.2019",
+      "url": "https://www.digitaltrends.com/?p=1224606"
+    }
+  },
+  "facts": [
+    { "value": "2015", "claim": "Beginn der Entwicklung", "source": "time", "via": "Artikeltext" },
+    {
+      "value": "Aug 2017",
+      "claim": "Vorbestellung über eine Crowdfunding-Kampagne",
+      "source": "dt17",
+      "via": "Artikeltext"
+    },
+    { "value": "$99", "claim": "Vorbestellpreis", "source": "dt17", "via": "Artikeltext" },
+    {
+      "value": "$25.000",
+      "claim": "Finanzierungsziel der Kampagne",
+      "source": "dt19",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Bluetooth 4.0",
+      "claim": "Eingebauter Lautsprecher",
+      "source": "dt17",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "bis zu 4 Stunden",
+      "claim": "Akkulaufzeit",
+      "source": "dt17",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Schütteln, Kneifen, Gießen",
+      "claim": "Gesten zum Dosieren in der App",
+      "source": "dt17",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Sprachassistent",
+      "claim": "Steuerung per Sprachbefehl über einen Smart Speaker",
+      "source": "time",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "März 2018",
+      "claim": "Geplanter Liefertermin",
+      "source": "dt17",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "ca. 25 %",
+      "claim": "Anteil am Ziel nach wenigen Stunden",
+      "source": "dt17",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$9.426",
+      "claim": "Gesammelt bis 14.03.2019",
+      "source": "dt19",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "38 %",
+      "claim": "Anteil des Ziels bis März 2019",
+      "source": "calc",
+      "via": "$9.426 / $25.000"
+    },
+    {
+      "value": "$99.000 / $990.000 / $9,9 Mio.",
+      "claim": "Umsatz bei 1.000 / 10.000 / 100.000 Geräten",
+      "source": "calc",
+      "via": "Stückzahl × $99"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Prisenmeister",
+      "text": "Salz auf die Prise genau. Mit Musik und Licht.",
+      "kicker": "Der Mittelpunkt jedes Esstischs – jetzt vorbestellen.",
+      "art": ["streuer"],
+      "notes": ["Begrüßen, Namen sagen", "Frage ans Publikum: Wer salzt nach, ohne zu probieren?"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Wie viel ist eine Prise?",
+      "bullets": [
+        "Jeder salzt nach Gefühl",
+        "Niemand weiß, wie viel Salz im Essen landet",
+        "Wer auf den Blutdruck achten muss, rät trotzdem"
+      ],
+      "art": ["teller"],
+      "notes": ["Das Problem kennt jede Familie", "Ernst werden: Salz ist ein Gesundheitsthema"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Ein smarter Salzspender für die Tischmitte: Er gibt genau die Menge aus, die du willst.",
+      "bullets": [
+        "Knopfdruck, App oder Sprachbefehl",
+        "Das Salz landet in einer kleinen Schale",
+        "Die App zählt jede Prise mit"
+      ],
+      "art": ["streuer", "handy"],
+      "notes": ["Gerät hochhalten (gedanklich!)", "Betonen: endlich messbar"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        { "art": "handy", "text": "Menge wählen – per App, Knopf oder Stimme" },
+        { "art": "streuer", "text": "Der Prisenmeister dosiert aufs Korn genau" },
+        { "art": "teller", "text": "Salzen, genießen – die App merkt sich alles" }
+      ],
+      "notes": ["Langsam, Schritt für Schritt", "Die Gesten vormachen: schütteln, kneifen, gießen"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Mehr als ein Salzstreuer",
+      "bullets": [
+        "Lautsprecher mit Bluetooth 4.0",
+        "Stimmungslicht in allen Farben",
+        "Gesten in der App: schütteln, kneifen, gießen",
+        "Akku für bis zu 4 Stunden"
+      ],
+      "notes": ["Das ist der Partytrick des Abends", "Musik und Licht machen ihn zum Tischschmuck"]
+    },
+    {
+      "layout": "model",
+      "title": "Geschäftsmodell",
+      "cards": [
+        { "value": "$99", "label": "Vorbestellpreis" },
+        { "value": "$25.000", "label": "Ziel unserer Kampagne" }
+      ],
+      "text": "Mit dem Geld geht der Prisenmeister in Serie. Jede Vorbestellung zählt.",
+      "notes": ["Das Ziel ist klein – das schaffen wir", "Frühe Unterstützer zahlen am wenigsten"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Unser Weg",
+      "items": [
+        { "date": "2015", "text": "Die Entwicklung beginnt" },
+        { "date": "Aug 2017", "text": "Start der Vorbestellung" },
+        { "date": "März 2018", "text": "Auslieferung an die ersten Kunden" }
+      ],
+      "notes": ["Zwei Jahre Arbeit stecken drin", "Termin selbstbewusst nennen"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz mit Geräten",
+      "bars": [
+        { "label": "1.000 Geräte", "value": 99000, "text": "$99.000" },
+        { "label": "10.000 Geräte", "value": 990000, "text": "$990.000" },
+        { "label": "100.000 Geräte", "value": 9900000, "text": "$9,9 Mio." }
+      ],
+      "footnote": "Annahme: $99 pro Gerät. Rechenbeispiel, keine Prognose.",
+      "notes": ["Jeder Esstisch ist ein Kunde", "Groß denken!"]
+    }
+  ],
+  "reveal": {
+    "basis": "SMALT von Herb & Body (USA)",
+    "headline": "Kaum jemand wollte für einen Salzstreuer mit Lautsprecher bezahlen.",
+    "timeline": [
+      {
+        "date": "Aug 2017",
+        "text": "Die Crowdfunding-Kampagne startet: ein Viertel des Ziels in wenigen Stunden."
+      },
+      { "date": "März 2018", "text": "Geplanter Liefertermin für die ersten Geräte." },
+      {
+        "date": "März 2019",
+        "text": "Nach anderthalb Jahren sind erst $9.426 von $25.000 zusammengekommen – 38 % des Ziels."
+      }
+    ],
+    "summary": "Das Finanzierungsziel wurde nie erreicht; über eine Auslieferung an Unterstützer berichtete keine Quelle.",
+    "art": "balken"
+  }
+}

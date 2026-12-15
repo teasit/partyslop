@@ -1,0 +1,180 @@
+{
+  "name": "Rebenrunde",
+  "tagline": "Führe dein eigenes Weingut – am Küchentisch.",
+  "pitchDate": "2012",
+  "origin": "crowd",
+  "tier": { "multiplier": 5, "label": "Starker Erfolg" },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „Stonemaier Games“ (Version vom 11. Dezember 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Stonemaier_Games&oldid=1390988035"
+    },
+    "game": {
+      "title": "Wikipedia: „Viticulture (board game)“ (Version vom 23. August 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Viticulture_(board_game)&oldid=1370880875"
+    }
+  },
+  "facts": [
+    {
+      "value": "2012",
+      "claim": "Gründung durch einen Studenten und einen Partner",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    { "value": "2–6", "claim": "Spielerzahl", "source": "game", "via": "Infobox" },
+    { "value": "90 Min.", "claim": "Spieldauer", "source": "game", "via": "Infobox" },
+    {
+      "value": "4 Jahreszeiten",
+      "claim": "jede Runde ist ein Jahr mit vier Jahreszeiten",
+      "source": "game",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Arbeiter einsetzen",
+      "claim": "Spielprinzip: Arbeiter auf Aktionsfelder setzen",
+      "source": "game",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "ca. $65.000",
+      "claim": "Ergebnis der ersten Kampagne",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Mai 2013",
+      "claim": "Erscheinen des Spiels mit erster Erweiterung",
+      "source": "game",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "2019",
+      "claim": "ein Vogel-Brettspiel erscheint, die Nachfrage übersteigt alle Erwartungen",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "1,9 Mio.",
+      "claim": "verkaufte Exemplare dieses Spiels bis März 2024",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "8",
+      "claim": "Mitarbeitende 2023 (7 Vollzeit, 1 Teilzeit)",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$50.000 / $250.000 / $500.000",
+      "claim": "Rechenbeispiel",
+      "source": "calc",
+      "via": "1.000 / 5.000 / 10.000 Spiele × $50 (Annahme)"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Rebenrunde",
+      "text": "Führe dein eigenes Weingut – am Küchentisch.",
+      "kicker": "Unser erstes Brettspiel sucht Unterstützer.",
+      "art": ["box"],
+      "notes": ["Begrüßen, Namen sagen", "Wer trinkt gern Wein? Wer spielt gern?"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Zu viel Glück, zu wenig Planung",
+      "bullets": [
+        "Viele Familienspiele: würfeln und hoffen",
+        "Strategiespiele sind oft kalt und trocken",
+        "Wenig Stimmung auf dem Tisch"
+      ],
+      "art": ["dice"],
+      "notes": [
+        "Wer hat schon mal nur wegen eines Würfels verloren?",
+        "Wir wollen planen UND genießen"
+      ]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Ein Brettspiel, in dem jeder ein Weingut in der Toskana führt: Reben pflanzen, ernten, Wein keltern, Bestellungen erfüllen.",
+      "bullets": ["2–6 Personen", "Ca. 90 Minuten", "Jede Runde ist ein Jahr"],
+      "art": ["box", "worker"],
+      "notes": ["Das Thema ist der Star", "Planen wie ein echter Winzer"]
+    },
+    {
+      "layout": "steps",
+      "title": "So spielt man",
+      "steps": [
+        { "art": "worker", "text": "Arbeiter auf Felder setzen" },
+        { "art": "grapes", "text": "Im Sommer pflanzen, im Herbst ernten" },
+        { "art": "bottle", "text": "Im Winter Wein keltern und verkaufen" }
+      ],
+      "notes": ["Vier Jahreszeiten = vier Phasen", "Wer zuerst genug Punkte hat, gewinnt"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Wer wir sind",
+      "bullets": [
+        "Zwei Spielefans, frisch gegründet",
+        "Wir verlegen selbst – und später auch Spiele anderer",
+        "Wir sprechen direkt mit unseren Unterstützern",
+        "Jede Rückmeldung fließt ins Spiel"
+      ],
+      "notes": ["Klein, aber leidenschaftlich", "Unterstützer sind unsere Testspieler"]
+    },
+    {
+      "layout": "model",
+      "title": "Die Kampagne",
+      "cards": [
+        { "value": "2–6", "label": "Personen pro Spiel" },
+        { "value": "90 Min.", "label": "pro Partie" }
+      ],
+      "text": "Mit dem Geld der Kampagne drucken wir die erste Auflage. Unterstützer bekommen das Spiel zuerst.",
+      "notes": [
+        "Druck ist teuer – erst ab vielen Exemplaren lohnt es sich",
+        "Danach: Handel und Erweiterungen"
+      ]
+    },
+    {
+      "layout": "timeline",
+      "title": "Nächste Schritte",
+      "items": [
+        { "date": "2012", "text": "Gründung und Kampagne" },
+        { "date": "Danach", "text": "Druck und Versand an alle Unterstützer" },
+        { "date": "Später", "text": "Erweiterungen und neue Spiele" }
+      ],
+      "notes": ["Ein Spiel ist erst der Anfang", "Wir wollen ein Verlag werden"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz",
+      "bars": [
+        { "label": "1.000 Spiele", "value": 50000, "text": "$50.000" },
+        { "label": "5.000 Spiele", "value": 250000, "text": "$250.000" },
+        { "label": "10.000 Spiele", "value": 500000, "text": "$500.000" }
+      ],
+      "footnote": "Annahme: $50 pro Spiel. Rechenbeispiel, keine Prognose.",
+      "notes": ["Ein Hit kann Jahre verkaufen", "Groß denken!"]
+    }
+  ],
+  "reveal": {
+    "basis": "Stonemaier Games (USA)",
+    "headline": "Aus dem Weingut-Spiel wurde ein Verlag – mit einem Welt-Hit über Vögel.",
+    "timeline": [
+      { "date": "2012", "text": "Die erste Kampagne bringt rund $65.000." },
+      {
+        "date": "Mai 2013",
+        "text": "Das Spiel erscheint, später folgen Erweiterungen und Neuauflagen."
+      },
+      {
+        "date": "2019",
+        "text": "Ein Brettspiel über Vögel erscheint – die Nachfrage ist viel größer als erwartet."
+      },
+      { "date": "Mär 2024", "text": "1,9 Mio. Exemplare des Vogel-Spiels sind verkauft." }
+    ],
+    "summary": "Der kleine Verlag mit 8 Mitarbeitenden (2023) gehört weiter den beiden Gründern und lebt vor allem von seinem Millionen-Hit.",
+    "art": "bird"
+  }
+}

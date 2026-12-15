@@ -1,0 +1,177 @@
+{
+  "name": "Klötzchenreise",
+  "tagline": "Bau deine Welt – mit den Stars deines Lieblingskanals.",
+  "pitchDate": "2012",
+  "origin": "crowd",
+  "tier": { "multiplier": 0, "label": "Pleite" },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „Yogscast“ (Version vom 11. Dezember 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Yogscast&oldid=1390906295"
+    }
+  },
+  "facts": [
+    {
+      "value": "632 Mio.",
+      "claim": "Aufrufe des Hauptkanals im Januar 2012, viertbeliebtester Kanal Großbritanniens",
+      "source": "wiki",
+      "via": "Radio Times, 10.01.2012"
+    },
+    {
+      "value": "2012",
+      "claim": "Kleines Indie-Studio startet Crowdfunding für ein Spiel mit den Figuren des Kanals",
+      "source": "wiki",
+      "via": "Kickstarter-Seite"
+    },
+    {
+      "value": "$250.000",
+      "claim": "Ziel der Crowdfunding-Kampagne",
+      "source": "wiki",
+      "via": "Kickstarter-Seite"
+    },
+    {
+      "value": "$567.000",
+      "claim": "Ergebnis der Kampagne",
+      "source": "wiki",
+      "via": "Kickstarter-Seite"
+    },
+    {
+      "value": "13.647",
+      "claim": "Unterstützer der Kampagne",
+      "source": "wiki",
+      "via": "Kickstarter-Seite"
+    },
+    {
+      "value": "$150.000",
+      "claim": "Anteil des Kanals, ausgegeben für Belohnungen, Versand und Werbung",
+      "source": "wiki",
+      "via": "PC Gamer, 25.07.2014"
+    },
+    {
+      "value": "Juli 2014",
+      "claim": "Studio hat kein Geld mehr, Spiel wird eingestellt",
+      "source": "wiki",
+      "via": "Eurogamer, 17.07.2014"
+    },
+    {
+      "value": "Ersatzspiel",
+      "claim": "Unterstützer bekommen ein anderes Spiel, ein anderes Studio übernimmt Code und Grafik",
+      "source": "wiki",
+      "via": "Eurogamer, 17.07.2014"
+    },
+    {
+      "value": "$200.000 – $2 Mio.",
+      "claim": "Rechenbeispiel: 10.000 bis 100.000 Fans zahlen je $20",
+      "source": "calc",
+      "via": "10.000 × $20; 100.000 × $20"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Klötzchenreise",
+      "text": "Bau deine Welt – mit den Stars deines Lieblingskanals.",
+      "kicker": "Ein Klötzchen-Abenteuer für Millionen Fans.",
+      "art": ["world"],
+      "notes": ["Begrüßen, Namen sagen", "Frage ans Publikum: Wer schaut Spiele-Videos im Netz?"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Millionen schauen zu – aber spielen nicht mit",
+      "bullets": [
+        "Spiele-Videos sind riesig",
+        "Fans kennen jede Figur des Kanals",
+        "Ein eigenes Spiel mit diesen Figuren gibt es nicht"
+      ],
+      "art": ["screen"],
+      "notes": ["Das Publikum ist schon da", "Es fehlt nur das Spiel"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Eine offene Klötzchenwelt, in der man baut, kämpft und Abenteuer mit den bekannten Figuren des Kanals erlebt.",
+      "bullets": ["Bauen wie im Sandkasten", "Geschichten aus den Videos", "Mit Freunden online"],
+      "art": ["world", "pickaxe"],
+      "notes": [
+        "Fans spielen ihre Lieblingsgeschichten selbst",
+        "Bauen + Abenteuer = lange Spielzeit"
+      ]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        { "art": "screen", "text": "Fans sehen das Spiel im Kanal" },
+        { "art": "common/crowd", "text": "Sie unterstützen das Projekt vorab" },
+        { "art": "pickaxe", "text": "Sie bauen und spielen mit" }
+      ],
+      "notes": [
+        "Werbung kostet uns nichts – der Kanal macht sie",
+        "Vorab-Geld finanziert die Entwicklung"
+      ]
+    },
+    {
+      "layout": "bullets",
+      "title": "Unser Vorsprung",
+      "bullets": [
+        "Der Kanal hatte im Januar 2012 schon 632 Mio. Aufrufe",
+        "Einer der beliebtesten Kanäle des Landes",
+        "Fans warten auf jedes neue Video",
+        "Ein kleines, schnelles Indie-Studio"
+      ],
+      "notes": ["Die Zahl laut sagen", "Reichweite, von der andere Studios träumen"]
+    },
+    {
+      "layout": "model",
+      "title": "Geschäftsmodell",
+      "cards": [
+        { "value": "$250.000", "label": "Ziel der Vorfinanzierung" },
+        { "value": "632 Mio.", "label": "Aufrufe des Kanals" }
+      ],
+      "text": "Die Fans bezahlen die Entwicklung vorab, danach verkauft sich das Spiel über den Kanal weiter.",
+      "notes": ["Kein Verlag nötig", "Jedes neue Video ist Werbung"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Nächste Schritte",
+      "items": [
+        { "date": "2012", "text": "Kampagne startet" },
+        { "date": "Danach", "text": "Testversion für Unterstützer" },
+        { "date": "Als Nächstes", "text": "Fertiges Spiel und Belohnungen für alle" }
+      ],
+      "notes": ["Schnell spielbar sein", "Unterstützer sind die ersten Tester"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Vorverkauf",
+      "bars": [
+        { "label": "10.000 Fans", "value": 200000, "text": "$200.000" },
+        { "label": "50.000 Fans", "value": 1000000, "text": "$1 Mio." },
+        { "label": "100.000 Fans", "value": 2000000, "text": "$2 Mio." }
+      ],
+      "footnote": "Annahme: $20 pro Fan. Rechenbeispiel, keine Prognose.",
+      "notes": ["Schon ein winziger Teil der Zuschauer reicht", "Groß denken!"]
+    }
+  ],
+  "reveal": {
+    "basis": "Yogventures! von Winterkewl Games (USA), Spiel zum Kanal The Yogscast",
+    "headline": "Mehr als doppelt so viel Geld wie geplant – und trotzdem kein Spiel.",
+    "timeline": [
+      {
+        "date": "2012",
+        "text": "Die Kampagne sammelt $567.000 von 13.647 Unterstützern ein, Ziel waren $250.000."
+      },
+      {
+        "date": "2012–2014",
+        "text": "$150.000 gehen an den Kanal für Belohnungen, Versand und Werbung."
+      },
+      { "date": "Juli 2014", "text": "Dem Studio geht das Geld aus, das Spiel wird eingestellt." },
+      {
+        "date": "Juli 2014",
+        "text": "Die Unterstützer bekommen stattdessen ein anderes Spiel, ein anderes Studio übernimmt Code und Grafik."
+      }
+    ],
+    "summary": "Das Spiel erschien nie; vom Geld der 13.647 Unterstützer blieb nichts übrig.",
+    "art": "rubble"
+  }
+}

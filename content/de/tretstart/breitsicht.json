@@ -1,0 +1,210 @@
+{
+  "name": "Breitsicht",
+  "tagline": "Die VR-Brille, die so weit sieht wie du.",
+  "pitchDate": "2017-09",
+  "origin": "crowd",
+  "tier": { "multiplier": 3, "label": "Solide" },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „Pimax“ (Version vom 11. Dezember 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Pimax&oldid=1390959895"
+    }
+  },
+  "facts": [
+    {
+      "value": "Nov 2015",
+      "claim": "Gründung in China",
+      "source": "wiki",
+      "via": "Infobox; Artikeltext"
+    },
+    {
+      "value": "2016",
+      "claim": "Erste Brille: erstes käufliches Modell mit zusammen 4K Auflösung",
+      "source": "wiki",
+      "via": "China Daily; VR World, 10.11.2016"
+    },
+    {
+      "value": "CES 2016",
+      "claim": "Als bestes VR-Produkt Asiens ausgezeichnet",
+      "source": "wiki",
+      "via": "Business Insider, 19.09.2017"
+    },
+    {
+      "value": "2 × 4K",
+      "claim": "Neue Brille mit je einem 4K-Display pro Auge",
+      "source": "wiki",
+      "via": "Engadget, 12.10.2017"
+    },
+    {
+      "value": "200°",
+      "claim": "Beworbenes Sichtfeld",
+      "source": "wiki",
+      "via": "Engadget, 12.10.2017"
+    },
+    {
+      "value": "Jan 2018",
+      "claim": "Geplanter Lieferstart",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "8,3 / 16,6 Mio.",
+      "claim": "Bildpunkte eines 4K-Displays / von zwei",
+      "source": "calc",
+      "via": "3840 × 2160; × 2"
+    },
+    {
+      "value": "ca. $4,2 Mio.",
+      "claim": "Ergebnis der Kampagne, Rekord für ein VR-Crowdfunding",
+      "source": "wiki",
+      "via": "Kickstarter; techtrends.tech, 12.01.2019"
+    },
+    {
+      "value": "2560 × 1440",
+      "claim": "Wegen des Kabels kommt pro Display nur dieses Signal an, es wird hochgerechnet",
+      "source": "wiki",
+      "via": "Engadget, 12.10.2017"
+    },
+    {
+      "value": "$15 Mio.",
+      "claim": "Finanzierungsrunde im Dezember 2017",
+      "source": "wiki",
+      "via": "Road to VR, 21.12.2017"
+    },
+    {
+      "value": "Feb / Juli 2019",
+      "claim": "Meiste Unterstützer der kleineren Version / alle der großen Version beliefert",
+      "source": "wiki",
+      "via": "UploadVR, 31.01.2019; Artikeltext"
+    },
+    {
+      "value": "$20 Mio.",
+      "claim": "Weitere Finanzierungsrunde im Oktober 2020",
+      "source": "wiki",
+      "via": "Artikeltext, 18.10.2020"
+    },
+    {
+      "value": "$35 Mio.",
+      "claim": "Risikokapital aus beiden Runden",
+      "source": "calc",
+      "via": "$15 Mio. + $20 Mio."
+    },
+    {
+      "value": "Jan 2020",
+      "claim": "Nachfolger mit echter 4K-Auflösung pro Auge als Messe-Highlight ausgezeichnet",
+      "source": "wiki",
+      "via": "Digital Trends, 08.01.2020"
+    },
+    {
+      "value": "2023–2025",
+      "claim": "Neue Brillen-Generationen, u. a. für $1.599 (2023)",
+      "source": "wiki",
+      "via": "Road to VR, 01.06.2022; pimax.com"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Breitsicht",
+      "text": "Die VR-Brille, die so weit sieht wie du.",
+      "kicker": "Unterstützt uns beim Crowdfunding!",
+      "art": ["visor"],
+      "notes": ["Begrüßen, Namen sagen", "Arme ausbreiten: So weit seht ihr gerade!"]
+    },
+    {
+      "layout": "art-left",
+      "title": "VR wie durchs Schlüsselloch",
+      "bullets": [
+        "Heutige Brillen zeigen nur einen kleinen Ausschnitt",
+        "Man sieht die einzelnen Pixel",
+        "Am Rand: nur Schwarz"
+      ],
+      "art": ["tunnel"],
+      "notes": ["Wer VR probiert hat, kennt den Taucherbrillen-Effekt"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Eine Brille mit zwei 4K-Displays und einem riesigen Sichtfeld.",
+      "bullets": ["Ein 4K-Display pro Auge", "200° Sichtfeld", "Für Spiele am PC gemacht"],
+      "art": ["visor", "eye"],
+      "notes": ["Das Sichtfeld ist der Knaller", "Endlich sieht man auch aus dem Augenwinkel"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        { "art": "visor", "text": "Brille an den PC anschließen" },
+        { "art": "eye", "text": "Aufsetzen – das Bild füllt das ganze Blickfeld" },
+        { "art": "common/team", "text": "Mittendrin statt nur davor" }
+      ],
+      "notes": ["Keine neue Software nötig"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Wir können Hardware",
+      "bullets": [
+        "Gegründet 2015",
+        "2016: die erste käufliche Brille mit 4K-Auflösung",
+        "Als bestes VR-Produkt Asiens auf einer großen Messe ausgezeichnet",
+        "Zusätzlich eine günstigere Version mit kleineren Displays"
+      ],
+      "notes": ["Wir liefern schon, wir sind kein Bastelprojekt"]
+    },
+    {
+      "layout": "model",
+      "title": "Die Zahlen",
+      "cards": [
+        { "value": "2 × 4K", "label": "Displays" },
+        { "value": "200°", "label": "Sichtfeld" }
+      ],
+      "text": "Mehr Bild und mehr Blickfeld als jede andere Brille für Zuhause.",
+      "notes": ["Zahlen laut und stolz sagen"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Nächste Schritte",
+      "items": [
+        { "date": "Sep 2017", "text": "Crowdfunding startet" },
+        { "date": "Jan 2018", "text": "Auslieferung an Unterstützer" },
+        { "date": "Danach", "text": "Handel weltweit, neue Modelle" }
+      ],
+      "notes": ["In vier Monaten auf eurem Kopf"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Bildpunkte vor den Augen",
+      "bars": [
+        { "label": "1 × 4K", "value": 8294400, "text": "8,3 Mio." },
+        { "label": "Breitsicht: 2 × 4K", "value": 16588800, "text": "16,6 Mio." }
+      ],
+      "footnote": "Annahme: 3840 × 2160 Bildpunkte pro 4K-Display. Rechenbeispiel, keine Prognose.",
+      "notes": ["Doppelt so viele Pixel wie ein 4K-Fernseher"]
+    }
+  ],
+  "reveal": {
+    "basis": "Pimax (China)",
+    "headline": "Rekord-Crowdfunding, monatelange Verspätung – und trotzdem eine feste Größe für VR-Fans.",
+    "timeline": [
+      {
+        "date": "Herbst 2017",
+        "text": "Rund $4,2 Mio., Rekord für ein VR-Crowdfunding. Kritik: Pro Display kommt nur ein kleineres Signal an."
+      },
+      { "date": "Dez 2017", "text": "$15 Mio. von Investoren." },
+      {
+        "date": "Juli 2019",
+        "text": "Anderthalb Jahre nach Plan haben alle Unterstützer ihre Brille."
+      },
+      {
+        "date": "Okt 2020",
+        "text": "Weitere $20 Mio. von Investoren, der Nachfolger zeigt echtes 4K pro Auge."
+      },
+      {
+        "date": "2023–2025",
+        "text": "Jedes Jahr neue Brillen-Generationen für anspruchsvolle PC-Spieler."
+      }
+    ],
+    "summary": "Die Firma wuchs von einer Kampagne zu einer ganzen Produktfamilie und sammelte $35 Mio. Risikokapital ein.",
+    "art": "family"
+  }
+}

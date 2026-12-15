@@ -1,0 +1,205 @@
+{
+  "name": "Kerkerbund",
+  "tagline": "Ein Brettspiel wie ein Rollenspiel – fast hundert Abenteuer in einer Kiste.",
+  "pitchDate": "2015",
+  "origin": "crowd",
+  "tier": { "multiplier": 5, "label": "Starker Erfolg" },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „Gloomhaven“ (Version vom 30. Oktober 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Gloomhaven&oldid=1382868000"
+    },
+    "gd": {
+      "title": "GeekDad, 21.04.2017",
+      "url": "https://geekdad.com/2017/04/gloomhaven-2nd-kickstarter/"
+    },
+    "blog": {
+      "title": "Blog des Verlags, 19.10.2015",
+      "url": "https://cephalofair.com/blogs/blog/pre-baked-kickstarter"
+    }
+  },
+  "facts": [
+    {
+      "value": "2013",
+      "claim": "Beginn der Arbeit am Spiel",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Herbst 2015",
+      "claim": "erste Crowdfunding-Kampagne",
+      "source": "gd",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "4 Wochen",
+      "claim": "Laufzeit der ersten Kampagne",
+      "source": "blog",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "6–8 Monate",
+      "claim": "Wartezeit bis zur Lieferung an Unterstützer",
+      "source": "blog",
+      "via": "Artikeltext"
+    },
+    { "value": "1–4", "claim": "Spielerzahl", "source": "gd", "via": "Artikeltext" },
+    {
+      "value": "fast 100",
+      "claim": "Szenarien in der Kampagne",
+      "source": "gd",
+      "via": "Artikeltext"
+    },
+    { "value": "6", "claim": "Charakterklassen zum Start", "source": "gd", "via": "Artikeltext" },
+    {
+      "value": "$386.104",
+      "claim": "Ergebnis der ersten Kampagne, 4.904 Unterstützer",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "ca. $4 Mio.",
+      "claim": "zweite Kampagne ab 04.04.2017, über 40.000 Unterstützer",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$140",
+      "claim": "Ladenpreis nach dem Nachdruck",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "2017–2023",
+      "claim": "Platz 1 der Bestenliste einer großen Brettspiel-Website",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "fast $13 Mio.",
+      "claim": "Kampagne für die Fortsetzung 2020, über 83.000 Unterstützer",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "über $5 Mio.",
+      "claim": "Kampagne für ein weiteres Spiel der Reihe",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$100.000 / $500.000 / $1 Mio.",
+      "claim": "Rechenbeispiel",
+      "source": "calc",
+      "via": "1.000 / 5.000 / 10.000 Spiele × $100 (Annahme)"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Kerkerbund",
+      "text": "Ein Brettspiel wie ein Rollenspiel – fast hundert Abenteuer in einer Kiste.",
+      "kicker": "Unterstützt das größte Abenteuer auf eurem Spieltisch.",
+      "art": ["box"],
+      "notes": ["Begrüßen, Namen sagen", "Hände auf den Tisch: Wer spielt gern Brettspiele?"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Rollenspiel ist mühsam",
+      "bullets": [
+        "Einer muss immer Spielleiter sein",
+        "Vorbereitung kostet Stunden",
+        "Normale Brettspiele sind nach einem Abend vorbei"
+      ],
+      "art": ["tired"],
+      "notes": [
+        "Wer hat schon mal einen Spieleabend geleitet?",
+        "Wir wollen die Geschichte ohne die Arbeit"
+      ]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Ein Brettspiel, bei dem alle zusammenspielen. Die Geschichte geht über viele Abende weiter, Helden werden stärker, die Welt verändert sich.",
+      "bullets": ["1–4 Personen", "Fast 100 Szenarien", "Kein Spielleiter nötig"],
+      "art": ["box", "hero"],
+      "notes": ["Gemeinsam gegen das Spiel", "Jeder Abend schreibt die Geschichte weiter"]
+    },
+    {
+      "layout": "steps",
+      "title": "So spielt man",
+      "steps": [
+        { "art": "hero", "text": "Eine von 6 Heldenklassen wählen" },
+        { "art": "cards", "text": "Mit Karten Züge planen und Monster besiegen" },
+        { "art": "map", "text": "Neue Orte auf der Karte freischalten" }
+      ],
+      "notes": [
+        "Kurz halten – Regeln erklärt man am Tisch",
+        "Neue Klassen versteckt in der Kiste: Überraschung!"
+      ]
+    },
+    {
+      "layout": "bullets",
+      "title": "Warum es funktioniert",
+      "bullets": [
+        "Kampagnen-Spiele sind gefragt",
+        "Eine Kiste reicht für Monate",
+        "Auch allein spielbar",
+        "Seit 2013 entwickelt und getestet"
+      ],
+      "notes": ["Preis pro Spielstunde ist winzig", "Wir haben lange daran gefeilt"]
+    },
+    {
+      "layout": "model",
+      "title": "Die Kampagne",
+      "cards": [
+        { "value": "4 Wochen", "label": "Laufzeit" },
+        { "value": "6–8 Monate", "label": "bis zur Lieferung" }
+      ],
+      "text": "Unterstützer bekommen das Spiel als Erste. Danach geht es in den Handel.",
+      "notes": [
+        "Ehrlich sagen: Eine große Kiste braucht Zeit",
+        "Wer jetzt einsteigt, spielt zuerst"
+      ]
+    },
+    {
+      "layout": "timeline",
+      "title": "Nächste Schritte",
+      "items": [
+        { "date": "2013", "text": "Erste Ideen und Prototypen" },
+        { "date": "Herbst 2015", "text": "Start der Kampagne" },
+        { "date": "6–8 Monate später", "text": "Lieferung an alle Unterstützer" }
+      ],
+      "notes": ["Kleiner Verlag, großes Spiel", "Danach: Erweiterungen"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz",
+      "bars": [
+        { "label": "1.000 Spiele", "value": 100000, "text": "$100.000" },
+        { "label": "5.000 Spiele", "value": 500000, "text": "$500.000" },
+        { "label": "10.000 Spiele", "value": 1000000, "text": "$1 Mio." }
+      ],
+      "footnote": "Annahme: $100 pro Spiel. Rechenbeispiel, keine Prognose.",
+      "notes": ["Brettspiele boomen", "Jede Erweiterung bringt neues Geld"]
+    }
+  ],
+  "reveal": {
+    "basis": "Gloomhaven / Cephalofair Games (USA)",
+    "headline": "Aus einer kleinen Kampagne wurde das bestbewertete Brettspiel der Welt.",
+    "timeline": [
+      { "date": "2015", "text": "Die erste Kampagne bringt $386.104 von 4.904 Unterstützern." },
+      {
+        "date": "Apr 2017",
+        "text": "Nachdruck per Kampagne: rund $4 Mio. von über 40.000 Unterstützern. Im Laden kostet das Spiel $140."
+      },
+      { "date": "2017–2023", "text": "Platz 1 der Bestenliste einer großen Brettspiel-Website." },
+      {
+        "date": "2020",
+        "text": "Die Fortsetzung sammelt fast $13 Mio. von über 83.000 Unterstützern – ein Rekord für Spiele."
+      }
+    ],
+    "summary": "Aus einer Kampagne mit 4.904 Unterstützern wurde eine ganze Spielereihe, deren Kampagnen bis fast $13 Mio. sammeln.",
+    "art": "trophy"
+  }
+}

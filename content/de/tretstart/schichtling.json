@@ -1,0 +1,178 @@
+{
+  "name": "Schichtling",
+  "tagline": "Dein erster 3D-Drucker. Zum Selberbauen.",
+  "pitchDate": "2011-11",
+  "origin": "crowd",
+  "tier": { "multiplier": 0, "label": "Pleite" },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „Printrbot“ (Version vom 13. Dezember 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Printrbot&oldid=1391273257"
+    }
+  },
+  "facts": [
+    { "value": "2011", "claim": "Gründungsjahr", "source": "wiki", "via": "Infobox" },
+    {
+      "value": "17.11.2011",
+      "claim": "Start der Crowdfunding-Kampagne „Your First 3D Printer“",
+      "source": "wiki",
+      "via": "Kickstarter, 17.11.2011"
+    },
+    {
+      "value": "ABS + PLA",
+      "claim": "Druckt mit geschmolzenem Kunststoff-Filament",
+      "source": "wiki",
+      "via": "MIT Technology Review, 25.04.2012"
+    },
+    {
+      "value": "Open Source",
+      "claim": "Steuerplatine mit offener Firmware aus dem RepRap-Projekt, Anschluss per USB",
+      "source": "wiki",
+      "via": "Kickstarter, 17.11.2011"
+    },
+    {
+      "value": "$830.827",
+      "claim": "Crowdfunding-Ergebnis im Dezember 2011, damals das meistfinanzierte Technikprojekt der Plattform",
+      "source": "wiki",
+      "via": "Financial Post, 18.04.2012"
+    },
+    {
+      "value": "ca. 126",
+      "claim": "Schulen und Hochschulen mit den Druckern (August 2015)",
+      "source": "wiki",
+      "via": "printrbot.com, 2015"
+    },
+    {
+      "value": "14.05.2015",
+      "claim": "Vorstellung eines großen Profi-Modells",
+      "source": "wiki",
+      "via": "3ders.org, 15.05.2015"
+    },
+    {
+      "value": "Juli 2018",
+      "claim": "Betrieb eingestellt wegen „schwacher Verkäufe“",
+      "source": "wiki",
+      "via": "Hackaday, 19.07.2018"
+    },
+    {
+      "value": "08.08.2018",
+      "claim": "Bericht über den Insolvenzantrag",
+      "source": "wiki",
+      "via": "Sacramento Business Journal, 08.08.2018"
+    },
+    {
+      "value": "2020",
+      "claim": "Neustart als kleine Nachfolgefirma; Ende 2024 sind die Webseiten offline",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$500 / $5.000 / $50.000",
+      "claim": "Umsatz bei 1 / 10 / 100 verkauften Bausätzen à angenommenen $500",
+      "source": "calc",
+      "via": "Stückzahl × $500 (Annahme)"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Schichtling",
+      "text": "Dein erster 3D-Drucker. Zum Selberbauen.",
+      "kicker": "Die Fabrik für den Schreibtisch – für alle.",
+      "art": ["printer"],
+      "notes": [
+        "Begrüßen, Namen sagen",
+        "Frage ans Publikum: Wer hat schon mal etwas Gedrucktes in 3D in der Hand gehabt?"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "3D-Drucker sind Großgeräte",
+      "bullets": ["Stehen in Firmen und Unis", "Sind sehr teuer", "Nur für Fachleute bedienbar"],
+      "art": ["bigprinter"],
+      "notes": ["Das Problem: Die Technik gibt es, aber nicht für normale Leute"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Ein kleiner, günstiger 3D-Drucker als Bausatz. An einem Abend zusammengeschraubt.",
+      "bullets": ["Holzrahmen statt Metallgehäuse", "Wenige Teile", "Läuft am normalen Computer"],
+      "art": ["printer"],
+      "notes": ["Einfach und billig ist das Ziel, nicht perfekt", "Selberbauen macht Spaß"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        { "art": "kit", "text": "Bausatz auspacken und zusammenbauen" },
+        { "art": "common/chart", "text": "Modell am Computer laden, per USB senden" },
+        { "art": "vase", "text": "Der Drucker baut es Schicht für Schicht" }
+      ],
+      "notes": ["Schicht für Schicht – wie eine Heißklebepistole mit Robotersteuerung"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Offen für alle",
+      "bullets": [
+        "Druckt ABS und PLA – Filament gibt es überall",
+        "Platine und Firmware sind Open Source",
+        "Tausende fertige Modelle zum Herunterladen",
+        "Kaputte Teile kann man selbst nachdrucken"
+      ],
+      "notes": ["Keine Bindung an uns – das lieben Bastler", "Eine riesige Gemeinschaft hilft mit"]
+    },
+    {
+      "layout": "model",
+      "title": "Geschäftsmodell",
+      "cards": [
+        { "value": "Bausatz", "label": "günstiger Einstieg" },
+        { "value": "Filament", "label": "Nachkauf im Shop" }
+      ],
+      "text": "Erst der Drucker, dann Material und Zubehör. Später auch fertig gebaute Geräte.",
+      "notes": ["Wer druckt, braucht immer neues Material"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Team & nächste Schritte",
+      "items": [
+        { "date": "2011", "text": "Gründung, Prototyp in der Garage" },
+        { "date": "Nov 2011", "text": "Start der Crowdfunding-Kampagne" },
+        { "date": "Als Nächstes", "text": "Bausätze ausliefern, Schulen gewinnen, größere Modelle" }
+      ],
+      "notes": ["Jede Unterstützung ist eine Vorbestellung"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Bausätze",
+      "bars": [
+        { "label": "1 Bausatz", "value": 500, "text": "$500" },
+        { "label": "10 Bausätze", "value": 5000, "text": "$5.000" },
+        { "label": "100 Bausätze", "value": 50000, "text": "$50.000" }
+      ],
+      "footnote": "Annahme: $500 pro Bausatz. Rechenbeispiel, keine Prognose.",
+      "notes": ["Bald steht in jedem Haushalt ein Drucker – stellt euch das vor!"]
+    }
+  ],
+  "reveal": {
+    "basis": "Printrbot (USA)",
+    "headline": "Erst Rekordkampagne, dann zu wenig Käufer: 2018 kam die Insolvenz.",
+    "timeline": [
+      {
+        "date": "Dez 2011",
+        "text": "$830.827 eingesammelt – damals das meistfinanzierte Technikprojekt der Plattform."
+      },
+      { "date": "Aug 2015", "text": "Rund 126 Schulen und Hochschulen drucken mit den Geräten." },
+      {
+        "date": "Juli 2018",
+        "text": "Die Firma stellt den Betrieb ein – wegen schwacher Verkäufe."
+      },
+      { "date": "Aug 2018", "text": "Insolvenzantrag." },
+      {
+        "date": "2020",
+        "text": "Ein kleiner Neustart unter dem alten Namen; Ende 2024 sind die Webseiten offline."
+      }
+    ],
+    "summary": "Der Crowdfunding-Pionier ging 2018 in die Insolvenz; der spätere Neustart blieb klein.",
+    "art": "closed"
+  }
+}

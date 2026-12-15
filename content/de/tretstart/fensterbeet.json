@@ -1,0 +1,236 @@
+{
+  "name": "Fensterbeet",
+  "tagline": "Frische Kräuter auf der Küchenbank. Ohne grünen Daumen.",
+  "pitchDate": "2013-03",
+  "origin": "crowd",
+  "tier": { "multiplier": 3, "label": "Solide" },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „Click and Grow“ (Version vom 11. Dezember 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Click_and_Grow&oldid=1390982947"
+    },
+    "tc": {
+      "title": "TechCrunch: „Click & Grow Turns To Kickstarter To Seed Its 2nd Gen \"Smart Herb Garden\"“ (27. März 2013)",
+      "url": "https://techcrunch.com/?p=786363"
+    }
+  },
+  "facts": [
+    { "value": "2009", "claim": "Gründung in Estland", "source": "wiki", "via": "Artikeltext" },
+    {
+      "value": "2010",
+      "claim": "Gründer gewinnt einen Ideenwettbewerb mit dem schlauen Blumentopf",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "2011",
+      "claim": "Erster Topf: mit Batterie, ohne Gießen und Düngen",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "über 50.000",
+      "claim": "Verkaufte Exemplare des ersten Geräts",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "zu wenig Sonne",
+      "claim": "In nordischen Ländern reichte das Tageslicht für viele Pflanzen nicht",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "LED + Wassertank + Kapseln",
+      "claim": "Neues Modell mit eingebauter LED; Tank füllen, Kapseln einsetzen",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Samen + Erde + Dünger",
+      "claim": "Kapseln enthalten Samen, Nährboden und Langzeitdünger; das System gießt selbst",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Basilikum, Thymian, Zitronenmelisse",
+      "claim": "Kapseln im Startset",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    { "value": "3", "claim": "Pflanzen gleichzeitig", "source": "wiki", "via": "Artikeltext" },
+    {
+      "value": "$39 / $79",
+      "claim": "Preis in der Kampagne (weißes Modell) / geplanter Ladenpreis",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$75.000",
+      "claim": "Mindestziel der Kampagne",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Palo Alto + Estland",
+      "claim": "Firmensitz in Palo Alto, Entwicklungslabor in Estland",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "September 2013",
+      "claim": "Grob geplanter Versand",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$0,79 – $7,9 Mio.",
+      "claim": "Ladenumsatz bei 10.000 bis 100.000 Geräten",
+      "source": "calc",
+      "via": "10.000 / 50.000 / 100.000 × $79"
+    },
+    {
+      "value": "$625.000",
+      "claim": "Ergebnis der Kampagne",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Jan 2014",
+      "claim": "Verkaufsstart des Kräutergartens",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "2015–2016",
+      "claim": "Größere Geräte: bis 250 Pflanzen, eine Pflanzenwand mit 51 Plätzen, zweite Kampagne für 9 Pflanzen",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "450.000 / 42",
+      "claim": "Kunden und Mitarbeitende im Jahr 2018; Einstieg der Holding eines großen Möbelkonzerns",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "3–5 ×",
+      "claim": "Verkäufe März–Mai 2020 im Vergleich zu sonst",
+      "source": "wiki",
+      "via": "Artikeltext"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Fensterbeet",
+      "text": "Frische Kräuter auf der Küchenbank. Ohne grünen Daumen.",
+      "kicker": "Unterstütze uns und ernte dein erstes Basilikum selbst.",
+      "art": ["garden"],
+      "notes": [
+        "Begrüßen, Namen sagen",
+        "Frage: Wessen Basilikum aus dem Supermarkt ist schon mal eingegangen?"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Kräuter sterben in der Küche",
+      "bullets": [
+        "Zu viel gegossen, zu wenig gegossen",
+        "Im Winter fehlt das Licht",
+        "Der Supermarkt-Topf hält eine Woche"
+      ],
+      "art": ["common/wilted"],
+      "notes": ["Das hat jeder schon erlebt", "Im Norden ist es monatelang dunkel"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Ein kleiner Garten mit eigener Lampe und Wassertank. Kapsel rein, Wasser rein – der Rest passiert von allein.",
+      "bullets": [
+        "LED-Licht statt Fensterplatz",
+        "Gießt sich selbst",
+        "Drei Pflanzen gleichzeitig"
+      ],
+      "art": ["garden"],
+      "notes": ["Gerät zeigen", "Kein Gießen, kein Düngen"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        { "art": "pod", "text": "Kapsel mit Samen einsetzen" },
+        { "art": "can", "text": "Tank mit Wasser füllen" },
+        { "art": "garden", "text": "Lampe an, ernten" }
+      ],
+      "notes": [
+        "In jeder Kapsel: Samen, Erde und Dünger",
+        "Basilikum, Thymian, Zitronenmelisse im Set"
+      ]
+    },
+    {
+      "layout": "bullets",
+      "title": "Warum wir?",
+      "bullets": [
+        "Seit 2009 am Werk, Ideenwettbewerb 2010 gewonnen",
+        "Über 50.000 Exemplare vom ersten Gerät verkauft",
+        "Wir haben gelernt: Ohne Licht wächst im Winter nichts",
+        "Sitz in Palo Alto, Labor in Estland"
+      ],
+      "notes": ["Wir haben schon Kunden", "Das neue Gerät löst das Lichtproblem"]
+    },
+    {
+      "layout": "model",
+      "title": "Geschäftsmodell",
+      "cards": [
+        { "value": "$79", "label": "Garten im Laden" },
+        { "value": "Kapseln", "label": "immer wieder nachkaufen" }
+      ],
+      "text": "Das Gerät verkaufen wir einmal – die Kapseln immer wieder. Wie beim Drucker und der Tinte.",
+      "notes": [
+        "Unterstützer bekommen das Gerät schon für $39",
+        "Jede Ernte bringt neue Bestellungen"
+      ]
+    },
+    {
+      "layout": "timeline",
+      "title": "Nächste Schritte",
+      "items": [
+        { "date": "März 2013", "text": "Kampagne startet, Ziel $75.000" },
+        { "date": "Sep 2013", "text": "Versand an die Unterstützer" },
+        { "date": "Danach", "text": "Handel und mehr Sorten" }
+      ],
+      "notes": ["Wofür ist das Geld?", "Erste Serie und neue Kapseln"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz mit Geräten",
+      "bars": [
+        { "label": "10.000 Stück", "value": 790000, "text": "$0,8 Mio." },
+        { "label": "50.000 Stück", "value": 3950000, "text": "$4 Mio." },
+        { "label": "100.000 Stück", "value": 7900000, "text": "$7,9 Mio." }
+      ],
+      "footnote": "Annahme: $79 Ladenpreis, ohne Kapseln. Rechenbeispiel, keine Prognose.",
+      "notes": ["Und die Kapseln kommen noch obendrauf", "Wir haben schon über 50.000 verkauft"]
+    }
+  ],
+  "reveal": {
+    "basis": "Click & Grow (Estland)",
+    "headline": "Kein Hype, aber stetiges Wachstum – sogar ein Möbelriese stieg ein.",
+    "timeline": [
+      { "date": "2013", "text": "Die Kampagne bringt $625.000." },
+      { "date": "Jan 2014", "text": "Der Kräutergarten kommt in den Handel." },
+      { "date": "2015–16", "text": "Größere Geräte und eine zweite Kampagne." },
+      {
+        "date": "2018",
+        "text": "450.000 Kunden, 42 Leute – die Holding eines großen Möbelkonzerns steigt ein."
+      },
+      {
+        "date": "Frühjahr 2020",
+        "text": "In der Pandemie verkauft die Firma drei- bis fünfmal so viel wie sonst."
+      }
+    ],
+    "summary": "Kein Riesenausstieg, aber ein solides Geschäft mit Hunderttausenden Kunden.",
+    "art": "shelf"
+  }
+}

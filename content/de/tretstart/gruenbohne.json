@@ -1,0 +1,261 @@
+{
+  "name": "Grünbohne",
+  "tagline": "Rösten, mahlen, brühen. In einer Maschine.",
+  "pitchDate": "2013-11",
+  "origin": "crowd",
+  "tier": {
+    "multiplier": 0,
+    "label": "Pleite"
+  },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „Bonaverde“ (Version vom 11. Dezember 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Bonaverde&oldid=1390941669"
+    },
+    "tc": {
+      "title": "TechCrunch: „Help Make A Tabletop Coffee Brewer, Grinder, And Roaster A Reality“ (12. November 2013)",
+      "url": "https://techcrunch.com/?p=913551"
+    }
+  },
+  "facts": [
+    {
+      "value": "Rösten + Mahlen + Brühen",
+      "claim": "Tischgerät röstet grüne Bohnen, kühlt, mahlt und brüht sie",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "12–14 Min. / 2–12 Tassen",
+      "claim": "Dauer eines Durchgangs und Menge",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$250 / über $400",
+      "claim": "Preis für frühe Unterstützer / geplanter Ladenpreis",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "direkt vom Bauern",
+      "claim": "Käufer sollen grüne Bohnen direkt bei Kaffeebauern kaufen",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$135.000",
+      "claim": "Ziel der Kampagne",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "August 2014",
+      "claim": "Geplanter Versandstart",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "über 2 Jahre / 110 Entwürfe",
+      "claim": "Entwicklungszeit; Design aus über 110 Entwürfen einer Kreativ-Plattform",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "10 Röstprofile",
+      "claim": "Erster Entwurf: geschwungenes Holzgehäuse mit Drehregler für zehn Röstprofile",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "2010",
+      "claim": "Erster Anlauf des Gründers mit einer ähnlichen Idee, die Firma schloss wieder",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$0,4 – $8 Mio.",
+      "claim": "Ladenumsatz bei 1.000 bis 20.000 Maschinen",
+      "source": "calc",
+      "via": "1.000 / 5.000 / 20.000 × $400"
+    },
+    {
+      "value": "über $680.000 / über 2.200",
+      "claim": "Ergebnis der Kickstarter-Kampagne und Unterstützer",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Aug 2014 / über €1,5 Mio.",
+      "claim": "Dritte Kampagne auf einer Beteiligungsplattform",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Jan 2016",
+      "claim": "Zwei Jahre Verzug; fertiges Gerät mit ganz neuem Design auf einer Elektronikmesse",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Sep 2017 / über £1,3 Mio.",
+      "claim": "Vierte Kampagne; erste Lieferungen an frühe Unterstützer, Verkauf ab Ende 2017",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "2019",
+      "claim": "Firma aufgelöst; manche Unterstützer bekamen weder Maschine noch Geld zurück",
+      "source": "wiki",
+      "via": "Artikeltext"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Grünbohne",
+      "text": "Rösten, mahlen, brühen. In einer Maschine.",
+      "kicker": "Unterstütze uns und trink den frischesten Kaffee deines Lebens.",
+      "art": ["machine"],
+      "notes": ["Begrüßen, Namen sagen", "Frage: Wie alt ist der Kaffee in eurem Schrank?"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Dein Kaffee ist alt",
+      "bullets": [
+        "Geröstete Bohnen verlieren schnell ihr Aroma",
+        "Im Laden liegen sie oft wochenlang",
+        "Vom Preis kommt beim Bauern kaum etwas an"
+      ],
+      "art": ["bag"],
+      "notes": ["Frisch geröstet schmeckt ganz anders", "Viele Zwischenhändler verdienen mit"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Eine Maschine für die Küche: Grüne Bohnen rein – in einer Viertelstunde frischer Kaffee.",
+      "bullets": [
+        "Röstet, kühlt, mahlt und brüht",
+        "12–14 Minuten für 2–12 Tassen",
+        "Grüne Bohnen direkt vom Bauern"
+      ],
+      "art": ["machine"],
+      "notes": ["Der Duft beim Rösten verkauft sich von selbst", "Ein Gerät statt drei"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        {
+          "art": "beans",
+          "text": "Grüne Bohnen einfüllen"
+        },
+        {
+          "art": "machine",
+          "text": "Röstprofil wählen – zehn stehen bereit"
+        },
+        {
+          "art": "cup",
+          "text": "Frischer Kaffee"
+        }
+      ],
+      "notes": ["Wie beim Profi-Röster, nur zu Hause", "Am Drehregler das Röstprofil wählen"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Warum wir?",
+      "bullets": [
+        "Über zwei Jahre Entwicklung",
+        "Das Design wählte die Community aus über 110 Entwürfen",
+        "Der Gründer arbeitet seit 2010 an der Idee",
+        "Fairer: Bauern verkaufen direkt an dich"
+      ],
+      "notes": ["Wir haben schon einmal gelernt, was nicht funktioniert", "Die Community baut mit"]
+    },
+    {
+      "layout": "model",
+      "title": "Geschäftsmodell",
+      "cards": [
+        {
+          "value": "$250",
+          "label": "für frühe Unterstützer"
+        },
+        {
+          "value": "über $400",
+          "label": "später im Laden"
+        }
+      ],
+      "text": "Wir verkaufen die Maschine – und danach grüne Bohnen direkt von den Bauern, immer wieder.",
+      "notes": ["Wer jetzt kauft, spart viel", "Die Bohnen sind das Dauergeschäft"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Nächste Schritte",
+      "items": [
+        {
+          "date": "Nov 2013",
+          "text": "Kampagne startet, Ziel $135.000"
+        },
+        {
+          "date": "Aug 2014",
+          "text": "Versand der ersten Maschinen"
+        },
+        {
+          "date": "Danach",
+          "text": "Bohnen-Shop mit Bauern aus aller Welt"
+        }
+      ],
+      "notes": ["Wofür ist das Geld?", "Erste Serie in Produktion geben"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Maschinen-Umsatz",
+      "bars": [
+        {
+          "label": "1.000 Stück",
+          "value": 400000,
+          "text": "$0,4 Mio."
+        },
+        {
+          "label": "5.000 Stück",
+          "value": 2000000,
+          "text": "$2 Mio."
+        },
+        {
+          "label": "20.000 Stück",
+          "value": 8000000,
+          "text": "$8 Mio."
+        }
+      ],
+      "footnote": "Annahme: $400 pro Maschine, ohne Bohnen. Rechenbeispiel, keine Prognose.",
+      "notes": ["Und die Bohnen kommen jeden Monat dazu", "Groß denken!"]
+    }
+  ],
+  "reveal": {
+    "basis": "Bonaverde (Deutschland)",
+    "headline": "Viermal Geld von der Crowd – und trotzdem warteten viele vergeblich.",
+    "timeline": [
+      {
+        "date": "2013",
+        "text": "Die Kampagne bringt über $680.000 von über 2.200 Unterstützern."
+      },
+      {
+        "date": "Aug 2014",
+        "text": "Versand verschoben, dafür eine dritte Kampagne: über €1,5 Mio. für Firmenanteile."
+      },
+      {
+        "date": "Jan 2016",
+        "text": "Zwei Jahre zu spät: Das fertige Gerät sieht ganz anders aus."
+      },
+      {
+        "date": "2017",
+        "text": "Vierte Kampagne mit über £1,3 Mio., erste Lieferungen an frühe Unterstützer."
+      },
+      {
+        "date": "2019",
+        "text": "Die Firma wird aufgelöst – manche Unterstützer bekamen nie eine Maschine oder ihr Geld."
+      }
+    ],
+    "summary": "2019 war Schluss: Die Firma wurde aufgelöst, frühe Geldgeber gingen leer aus.",
+    "art": "empty"
+  }
+}

@@ -1,0 +1,259 @@
+{
+  "name": "Wohnfunk",
+  "tagline": "Sag es deinem Wohnzimmer – es hört zu.",
+  "pitchDate": "2014-05",
+  "origin": "crowd",
+  "tier": {
+    "multiplier": 5,
+    "label": "Starker Erfolg"
+  },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „Homey (smart hub)“ (Version vom 1. September 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Homey_(smart_hub)&oldid=1372659641"
+    },
+    "ut": {
+      "title": "Universität Twente: „UT Students introduce Homey the domestic talking robot“ (28. Mai 2014)",
+      "url": "https://www.utwente.nl/en/news/2014/5/349597/ut-students-introduce-homey-the-domestic-talking-robot"
+    },
+    "engadget": {
+      "title": "Engadget: „Homey gives your living room a voice“ (28. Mai 2014)",
+      "url": "https://www.engadget.com/2014/05/28/homey-gives-your-living-room-a-voice/"
+    }
+  },
+  "facts": [
+    {
+      "value": "2 Studenten",
+      "claim": "Gründer studieren Creative Technology; einer baut die Technik, einer macht das Marketing",
+      "source": "ut",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "8 Funkarten",
+      "claim": "Acht Funktechniken, u. a. WLAN, Bluetooth, Zigbee, Z-Wave und Infrarot",
+      "source": "ut",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Sprache",
+      "claim": "Das Gerät wird per Stimme gesteuert; mehrere Mikrofone filtern Hintergrundlärm",
+      "source": "ut",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Geräte, Musik, Online-Dienste",
+      "claim": "Steuert Funkgeräte, Musikanlagen und Fernseher, verbindet Kalender, Mail und Wetter",
+      "source": "ut",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Offene Plattform",
+      "claim": "Fremde Entwickler können Apps für das Gerät schreiben",
+      "source": "ut",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "€229",
+      "claim": "Vorbestellpreis in der Kampagne",
+      "source": "ut",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "€100.000",
+      "claim": "Ziel der Kampagne, läuft bis 27.06.2014",
+      "source": "ut",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Prototyp",
+      "claim": "Funktionierender Prototyp, Geld für Fertigung, Lizenzen und Zertifizierung",
+      "source": "engadget",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "€229.000 – €2,29 Mio.",
+      "claim": "Umsatz bei 1.000 bis 10.000 Geräten",
+      "source": "calc",
+      "via": "1.000 / 5.000 / 10.000 × €229"
+    },
+    {
+      "value": "€1 Mio.",
+      "claim": "Investition privater Geldgeber 2015",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "2016",
+      "claim": "Erstes Gerät kommt auf den Markt",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "2019",
+      "claim": "Zweite Generation ohne Mikrofon – die Spracherkennung war nicht gut genug",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "über 70.000 / 2.000",
+      "claim": "Unterstützte Geräte von Marken laut Hersteller",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Juli 2024 / ca. $61 Mio.",
+      "claim": "Ein großer Elektronikkonzern kauft 80 % der Firma bei einer Bewertung von rund $61 Mio.",
+      "source": "wiki",
+      "via": "Artikeltext"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Wohnfunk",
+      "text": "Sag es deinem Wohnzimmer – es hört zu.",
+      "kicker": "Unterstütze uns und sprich mit deinem Zuhause.",
+      "art": ["sphere"],
+      "notes": ["Begrüßen, Namen sagen", "Frage: Wie viele Fernbedienungen liegen bei euch rum?"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Zu viele Fernbedienungen, zu viele Apps",
+      "bullets": [
+        "Jedes Gerät hat seine eigene Fernbedienung",
+        "Jede Lampe ihre eigene App",
+        "Nichts redet miteinander"
+      ],
+      "art": ["remotes"],
+      "notes": ["Das Chaos zeigen", "Schlaues Zuhause? Eher anstrengendes Zuhause"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Eine Kugel für das Wohnzimmer, die alle Geräte verbindet – und die du einfach ansprichst.",
+      "bullets": [
+        "Acht Funkarten in einem Gerät",
+        "Steuerung per Stimme",
+        "Dazu App fürs Handy und Website"
+      ],
+      "art": ["sphere"],
+      "notes": ["Kein Knopf, kein Display – einfach reden", "Mehrere Mikrofone filtern Lärm raus"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        {
+          "art": "speech",
+          "text": "Du sagst: „Film-Abend!“"
+        },
+        {
+          "art": "sphere",
+          "text": "Die Kugel funkt an alle Geräte"
+        },
+        {
+          "art": "common/tv",
+          "text": "Licht dimmt, Fernseher geht an"
+        }
+      ],
+      "notes": ["Ein Satz statt fünf Fernbedienungen", "Auch Kalender, Mail und Wetter sind dabei"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Warum wir?",
+      "bullets": [
+        "Zwei Gründer aus dem Studium: Technik und Marketing",
+        "Der Prototyp läuft schon",
+        "Offene Plattform: Jeder kann Apps dafür schreiben",
+        "Funkt mit fast allem, was es gibt"
+      ],
+      "notes": ["Wir sind jung und schnell", "Die Bastler-Szene wird es lieben"]
+    },
+    {
+      "layout": "model",
+      "title": "Geschäftsmodell",
+      "cards": [
+        {
+          "value": "€229",
+          "label": "Vorbestellpreis"
+        },
+        {
+          "value": "8",
+          "label": "Funkarten in einem Gerät"
+        }
+      ],
+      "text": "Wir verkaufen die Kugel an alle, die ihr Zuhause vernetzen wollen – erst an Unterstützer, dann im Handel.",
+      "notes": ["Ein Gerät ersetzt viele", "Je mehr Geräte im Haus, desto wichtiger die Kugel"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Nächste Schritte",
+      "items": [
+        {
+          "date": "Mai 2014",
+          "text": "Kampagne startet, Ziel €100.000"
+        },
+        {
+          "date": "27. Juni 2014",
+          "text": "Kampagne endet"
+        },
+        {
+          "date": "Danach",
+          "text": "Fertigung, Zulassung, Versand"
+        }
+      ],
+      "notes": ["Wofür ist das Geld?", "Fertigung, Lizenzen, Zertifizierung"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Geräteumsatz",
+      "bars": [
+        {
+          "label": "1.000 Stück",
+          "value": 229000,
+          "text": "€0,23 Mio."
+        },
+        {
+          "label": "5.000 Stück",
+          "value": 1145000,
+          "text": "€1,1 Mio."
+        },
+        {
+          "label": "10.000 Stück",
+          "value": 2290000,
+          "text": "€2,3 Mio."
+        }
+      ],
+      "footnote": "Annahme: €229 pro Gerät. Rechenbeispiel, keine Prognose.",
+      "notes": ["Erst die Bastler, dann alle", "Groß denken!"]
+    }
+  ],
+  "reveal": {
+    "basis": "Athom / Homey (Niederlande)",
+    "headline": "Die Sprachsteuerung flog raus – übrig blieb eine Funkzentrale, die ein Konzern kaufte.",
+    "timeline": [
+      {
+        "date": "2015",
+        "text": "Private Geldgeber investieren €1 Mio."
+      },
+      {
+        "date": "2016",
+        "text": "Das erste Gerät kommt auf den Markt."
+      },
+      {
+        "date": "2019",
+        "text": "Zweite Generation ohne Mikrofon: Die Spracherkennung war nicht gut genug."
+      },
+      {
+        "date": "Juli 2024",
+        "text": "Ein großer Elektronikkonzern kauft 80 % – Bewertung rund $61 Mio."
+      },
+      {
+        "date": "2026",
+        "text": "Laut Hersteller laufen über 70.000 Geräte von 2.000 Marken mit der Zentrale."
+      }
+    ],
+    "summary": "Aus einer Studenten-Kampagne wurde eine Firma, die ein Elektronikriese für rund $61 Mio. übernahm.",
+    "art": "hubpro"
+  }
+}

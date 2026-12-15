@@ -1,0 +1,266 @@
+{
+  "name": "Schwertschmied",
+  "tagline": "Mittelalter ohne Drachen und Magie – so echt wie nie.",
+  "pitchDate": "2014-01",
+  "origin": "crowd",
+  "tier": {
+    "multiplier": 2,
+    "label": "Verdoppelt"
+  },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „Kingdom Come: Deliverance“ (Version vom 8. Dezember 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Kingdom_Come%3A_Deliverance&oldid=1390283777"
+    },
+    "studio": {
+      "title": "Wikipedia: „Warhorse Studios“ (Version vom 12. Dezember 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Warhorse_Studios&oldid=1391031693"
+    }
+  },
+  "facts": [
+    {
+      "value": "21.07.2011",
+      "claim": "Gründung des Studios in Prag, Prototyp von einem Privatinvestor bezahlt",
+      "source": "wiki",
+      "via": "Rock, Paper, Shotgun, 26.07.2011"
+    },
+    {
+      "value": "09.02.2012",
+      "claim": "Lizenz für eine moderne 3D-Grafik-Engine",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Großproduktionen",
+      "claim": "Gründer kommen aus großen Spieleproduktionen in Tschechien",
+      "source": "studio",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "17 Monate",
+      "claim": "Arbeit am Prototyp, danach Tour zu internationalen Investoren ohne Erfolg",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "22.01.2014",
+      "claim": "Start der Crowdfunding-Kampagne",
+      "source": "wiki",
+      "via": "Polygon, 21.02.2014"
+    },
+    {
+      "value": "£300.000",
+      "claim": "Ziel der Kampagne, 10 % des Budgets, als Beweis für Investoren",
+      "source": "wiki",
+      "via": "Polygon, 21.02.2014"
+    },
+    {
+      "value": "$5 Mio.",
+      "claim": "Geplantes Budget des Spiels",
+      "source": "wiki",
+      "via": "Polygon, 21.02.2014"
+    },
+    {
+      "value": "£1.106.371",
+      "claim": "Ergebnis der Kampagne am 20.02.2014",
+      "source": "wiki",
+      "via": "Polygon, 21.02.2014"
+    },
+    {
+      "value": "$2.002.547",
+      "claim": "Crowdfunding bis Oktober 2014 inkl. Website, 38.784 Unterstützer",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "13.02.2018",
+      "claim": "Spiel erscheint",
+      "source": "wiki",
+      "via": "Infobox"
+    },
+    {
+      "value": "$36,5 Mio.",
+      "claim": "Tatsächliche Kosten inkl. Marketing",
+      "source": "wiki",
+      "via": "Wccftech, 04.03.2018"
+    },
+    {
+      "value": "2 Mio.",
+      "claim": "Verkaufte Kopien ein Jahr nach Erscheinen",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "€42,8 Mio.",
+      "claim": "Kaufpreis, als ein Spielekonzern das Studio im Februar 2019 übernimmt",
+      "source": "studio",
+      "via": "PC Gamer, 13.02.2019"
+    },
+    {
+      "value": "über 10 Mio.",
+      "claim": "Verkaufte Kopien bis Mai 2025, Fortsetzung Februar 2025",
+      "source": "wiki",
+      "via": "CzechCrunch, 08.05.2025"
+    },
+    {
+      "value": "$3 – 15 Mio.",
+      "claim": "Rechenbeispiel: 100.000 bis 500.000 Käufer zu $30",
+      "source": "calc",
+      "via": "100.000 × $30; 500.000 × $30"
+    },
+    {
+      "value": "ca. 170.000",
+      "claim": "Rechenbeispiel: Käufer, bis $5 Mio. Budget wieder eingespielt sind",
+      "source": "calc",
+      "via": "$5 Mio. ÷ $30"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Schwertschmied",
+      "text": "Mittelalter ohne Drachen und Magie – so echt wie nie.",
+      "kicker": "Ein offenes Rollenspiel im echten Mittelalter.",
+      "art": ["sword"],
+      "notes": ["Begrüßen, Namen sagen", "Wer hat genug von Elfen und Drachen?"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Mittelalter-Spiele sind Fantasy",
+      "bullets": [
+        "Überall Magie, Drachen und Elfen",
+        "Echte Geschichte kommt kaum vor",
+        "Investoren glauben nicht an ein Nischenpublikum"
+      ],
+      "art": ["common/tv"],
+      "notes": [
+        "Wir waren bei vielen Investoren – alle zögern",
+        "Deshalb fragen wir jetzt die Spieler"
+      ]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Ein großes, offenes Rollenspiel im Böhmen des Mittelalters: echte Orte, echte Rüstungen, Schwertkampf mit Technik statt Zauber.",
+      "bullets": [
+        "Historisch genau",
+        "Kampf aus der Ich-Sicht",
+        "Eine freie Welt mit Burgen und Dörfern"
+      ],
+      "art": ["sword", "knight"],
+      "notes": ["Realismus ist unser Merkmal", "Die Geschichte eines einfachen Mannes"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        {
+          "art": "common/crowd",
+          "text": "Spieler beweisen: Wir wollen das"
+        },
+        {
+          "art": "common/money",
+          "text": "Investoren geben die restlichen 90 %"
+        },
+        {
+          "art": "knight",
+          "text": "Wir bauen das ganze Spiel"
+        }
+      ],
+      "notes": ["Die Kampagne ist der Beweis", "£300.000 sind nur 10 % des Budgets"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Unser Vorsprung",
+      "bullets": [
+        "Gründer mit Erfahrung aus großen Spieleproduktionen",
+        "Ein Prototyp nach 17 Monaten Arbeit",
+        "Lizenz für eine moderne Grafik-Engine",
+        "Ein Privatinvestor steht schon hinter uns"
+      ],
+      "notes": ["Wir zeigen keine Folien, sondern Spielszenen", "Grafik auf Höhe großer Studios"]
+    },
+    {
+      "layout": "model",
+      "title": "Geschäftsmodell",
+      "cards": [
+        {
+          "value": "£300.000",
+          "label": "Ziel der Kampagne"
+        },
+        {
+          "value": "$5 Mio.",
+          "label": "Budget des Spiels"
+        }
+      ],
+      "text": "Die Fans finanzieren 10 % und beweisen die Nachfrage, Investoren den Rest. Danach Verkauf für PC und Konsolen.",
+      "notes": ["Geld der Fans = Signal an die Investoren", "Konsolen bringen viele Käufer"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Nächste Schritte",
+      "items": [
+        {
+          "date": "Juli 2011",
+          "text": "Studio gegründet"
+        },
+        {
+          "date": "22. Jan 2014",
+          "text": "Kampagne startet"
+        },
+        {
+          "date": "Als Nächstes",
+          "text": "Testversion für Unterstützer, dann das fertige Spiel"
+        }
+      ],
+      "notes": ["Die Unterstützer spielen früh mit", "Ein großes Spiel braucht Zeit"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Verkäufe",
+      "bars": [
+        {
+          "label": "100.000 Käufer",
+          "value": 3000000,
+          "text": "$3 Mio."
+        },
+        {
+          "label": "250.000 Käufer",
+          "value": 7500000,
+          "text": "$7,5 Mio."
+        },
+        {
+          "label": "500.000 Käufer",
+          "value": 15000000,
+          "text": "$15 Mio."
+        }
+      ],
+      "footnote": "Annahme: $30 pro Spiel. Rechenbeispiel, keine Prognose.",
+      "notes": ["Ab etwa 170.000 Käufern ist das Budget wieder drin", "Groß denken!"]
+    }
+  ],
+  "reveal": {
+    "basis": "Warhorse Studios (Tschechien), Kingdom Come: Deliverance",
+    "headline": "Fast viermal so viel Geld wie erhofft – aber das Spiel kostete siebenmal so viel wie geplant.",
+    "timeline": [
+      {
+        "date": "Feb 2014",
+        "text": "Die Kampagne bringt £1.106.371, bis Oktober 2014 insgesamt $2.002.547 von 38.784 Unterstützern."
+      },
+      {
+        "date": "Feb 2018",
+        "text": "Das Spiel erscheint. Es kostete $36,5 Mio. statt $5 Mio."
+      },
+      {
+        "date": "Feb 2019",
+        "text": "2 Mio. verkaufte Kopien; ein Spielekonzern kauft das Studio für €42,8 Mio."
+      },
+      {
+        "date": "Mai 2025",
+        "text": "Nach der Fortsetzung: über 10 Mio. verkaufte Kopien – jetzt für den neuen Eigentümer."
+      }
+    ],
+    "summary": "Ein Hit, aber teuer: 2019 wurde das Studio für €42,8 Mio. verkauft – nicht viel mehr, als das Spiel gekostet hatte.",
+    "art": "castle"
+  }
+}

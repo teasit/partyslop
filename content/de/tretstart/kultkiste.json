@@ -1,0 +1,196 @@
+{
+  "name": "Kultkiste",
+  "tagline": "Der Heimcomputer deiner Kindheit – neu gebaut und stärker.",
+  "pitchDate": "2017-01",
+  "origin": "crowd",
+  "tier": { "multiplier": 2, "label": "Verdoppelt" },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „ZX Spectrum Next“ (Version vom 8. September 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=ZX_Spectrum_Next&oldid=1373891208"
+    }
+  },
+  "facts": [
+    {
+      "value": "1982",
+      "claim": "Erscheinungsjahr des Original-Heimcomputers",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "kompatibel",
+      "claim": "Läuft mit Software und Zubehör des Originals, dazu neue Fähigkeiten",
+      "source": "wiki",
+      "via": "Electronics Weekly, 28.04.2017; BoingBoing, 30.04.2017"
+    },
+    {
+      "value": "2010",
+      "claim": "Projektbeginn als Nachbau in Brasilien",
+      "source": "wiki",
+      "via": "Retro Gamer, 15.01.2020"
+    },
+    {
+      "value": "2016",
+      "claim": "Industriedesigner des Originals macht beim Gehäuse mit",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "£250.000",
+      "claim": "Ziel der ersten Kampagne (Jan 2017)",
+      "source": "wiki",
+      "via": "Metro, 24.04.2017"
+    },
+    {
+      "value": "Hobby-Programmierer",
+      "claim": "Ziel: eine neue Generation von Kinderzimmer-Programmierern",
+      "source": "wiki",
+      "via": "MagPi, Dez 2019"
+    },
+    {
+      "value": "£500.000 / £750.000",
+      "claim": "Doppeltes / dreifaches Ziel",
+      "source": "calc",
+      "via": "2 × / 3 × £250.000"
+    },
+    {
+      "value": "£723.390 / 3.113",
+      "claim": "Ergebnis und Unterstützer der ersten Kampagne",
+      "source": "wiki",
+      "via": "Metro, 24.04.2017"
+    },
+    {
+      "value": "Kosten statt Gewinn",
+      "claim": "Erste Serie wegen schlechter Steuerberatung kein kommerzieller Erfolg",
+      "source": "wiki",
+      "via": "The Register, 13.08.2020"
+    },
+    {
+      "value": "Dez 2017 / 2020",
+      "claim": "Platine / fertige Geräte an Unterstützer",
+      "source": "wiki",
+      "via": "Kickstarter; Infobox"
+    },
+    {
+      "value": "£1.847.106",
+      "claim": "Zweite Kampagne (Sep 2020), Ziel in Minuten erreicht",
+      "source": "wiki",
+      "via": "Kicktraq; BBC News, 13.08.2020"
+    },
+    {
+      "value": "£2.612.335",
+      "claim": "Dritte Kampagne (Juli 2025)",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "3.010 / 5.100 / 7.000+",
+      "claim": "Verkaufte Geräte der drei Kampagnen",
+      "source": "wiki",
+      "via": "Infobox"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Kultkiste",
+      "text": "Der Heimcomputer deiner Kindheit – neu gebaut und stärker.",
+      "kicker": "Unterstützt uns beim Crowdfunding!",
+      "art": ["computer"],
+      "notes": ["Begrüßen, Namen sagen", "Fragen: Wer hatte als Kind einen Heimcomputer?"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Die alten Kisten sterben aus",
+      "bullets": [
+        "Originale von 1982 gehen kaputt",
+        "Sie passen nicht an moderne Fernseher",
+        "Kinder lernen heute nicht mehr, wie Computer ticken"
+      ],
+      "art": ["broken"],
+      "notes": ["Nostalgie wecken", "Wer hat noch so eine Kiste auf dem Dachboden?"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Ein neuer Heimcomputer, der alte Programme und altes Zubehör versteht – mit mehr Leistung und moderner Technik.",
+      "bullets": [
+        "Alte Spiele laufen einfach",
+        "Neue Grafik-Fähigkeiten",
+        "Gehäuse vom Designer des Originals"
+      ],
+      "art": ["computer", "cassette"],
+      "notes": ["Wie früher, nur besser"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        { "art": "computer", "text": "Anschließen und einschalten" },
+        { "art": "cassette", "text": "Alte Spiele laden oder neue schreiben" },
+        { "art": "common/tv", "text": "Spielen wie 1982 – nur schöner" }
+      ],
+      "notes": ["Einfach wie damals"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Warum wir?",
+      "bullets": [
+        "Seit 2010 an der Technik dran",
+        "Der Designer des Originals ist im Team",
+        "Eine riesige Fangemeinde wartet",
+        "Für eine neue Generation von Hobby-Programmierern"
+      ],
+      "notes": ["Das ist kein Billig-Nachbau"]
+    },
+    {
+      "layout": "model",
+      "title": "Unsere Kampagne",
+      "cards": [
+        { "value": "£250.000", "label": "Ziel" },
+        { "value": "1982", "label": "Software seitdem läuft weiter" }
+      ],
+      "text": "Mit dem Geld bauen wir die erste Serie. Danach geht's in den Handel.",
+      "notes": ["Fans kaufen nicht nur einen Computer, sondern ein Stück Kindheit"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Nächste Schritte",
+      "items": [
+        { "date": "2016", "text": "Designer an Bord, Prototyp" },
+        { "date": "Jan 2017", "text": "Crowdfunding startet" },
+        { "date": "Danach", "text": "Platine, dann fertige Geräte für alle" }
+      ],
+      "notes": ["Erst die Platine für Bastler, dann das fertige Gerät"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Wenn die Fans zuschlagen",
+      "bars": [
+        { "label": "Ziel", "value": 250000, "text": "£250.000" },
+        { "label": "2× Ziel", "value": 500000, "text": "£500.000" },
+        { "label": "3× Ziel", "value": 750000, "text": "£750.000" }
+      ],
+      "footnote": "Annahme: Die Fans übertreffen das Ziel zwei- oder dreifach. Rechenbeispiel, keine Prognose.",
+      "notes": ["Jeder Fan von damals ist ein Kunde"]
+    }
+  ],
+  "reveal": {
+    "basis": "ZX Spectrum Next (Großbritannien)",
+    "headline": "Die erste Serie brachte Verlust – aber jede neue Kampagne wurde größer.",
+    "timeline": [
+      { "date": "2017", "text": "£723.390 von 3.113 Unterstützern, fast das Dreifache des Ziels." },
+      {
+        "date": "2017–2020",
+        "text": "Erst die Platine, drei Jahre später fertige Geräte. Wegen Steuerfehlern bringt die Serie Kosten statt Gewinn."
+      },
+      {
+        "date": "Sep 2020",
+        "text": "Zweite Kampagne: Ziel in Minuten erreicht, am Ende £1,85 Mio."
+      },
+      { "date": "Juli 2025", "text": "Dritte Kampagne: £2,61 Mio. und über 7.000 Geräte." }
+    ],
+    "summary": "Ein kleines, stabiles Geschäft: von 3.010 auf über 7.000 Geräte pro Serie.",
+    "art": "stack"
+  }
+}

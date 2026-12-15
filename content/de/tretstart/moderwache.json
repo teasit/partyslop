@@ -1,0 +1,179 @@
+{
+  "name": "Moderwache",
+  "tagline": "Gemeinsam gegen die Horde – das Brettspiel mit Hunderten Figuren.",
+  "pitchDate": "2012",
+  "origin": "crowd",
+  "tier": { "multiplier": 3, "label": "Solide" },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „CMON Limited“ (Version vom 11. Dezember 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=CMON_Limited&oldid=1390912982"
+    },
+    "game": {
+      "title": "Wikipedia: „Zombicide“",
+      "url": "https://en.wikipedia.org/wiki/Zombicide"
+    }
+  },
+  "facts": [
+    {
+      "value": "2001",
+      "claim": "Gründung als Community-Website für bemalte Miniaturfiguren",
+      "source": "wiki",
+      "via": "Infobox"
+    },
+    { "value": "1–6", "claim": "Spielerzahl", "source": "game", "via": "Infobox" },
+    {
+      "value": "20 Min. – 3 Std.",
+      "claim": "Spieldauer je nach Spielplan",
+      "source": "game",
+      "via": "Artikeltext"
+    },
+    { "value": "ca. 5 Min.", "claim": "Aufbauzeit", "source": "game", "via": "Artikeltext" },
+    {
+      "value": "1–4",
+      "claim": "Figuren pro Person (1 bei 6 Spielern, 4 allein)",
+      "source": "game",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "ca. $20.000",
+      "claim": "Finanzierungsziel der Kampagne",
+      "source": "calc",
+      "via": "$781.597 ÷ 39,07 (3.907 % finanziert, laut Kampagnentabelle)"
+    },
+    {
+      "value": "$781.597",
+      "claim": "Ergebnis der Kampagne bis 06.05.2012, 5.258 Unterstützer",
+      "source": "wiki",
+      "via": "Tabelle der Kampagnen"
+    },
+    { "value": "$17 Mio.", "claim": "Jahresumsatz 2015", "source": "wiki", "via": "Infobox" },
+    {
+      "value": "02.12.2016",
+      "claim": "Börsengang in Hongkong (Segment für Wachstumsfirmen)",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$34,5 Mio.",
+      "claim": "alle Kampagnen der Spielreihe zusammen bis Feb 2022",
+      "source": "game",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$108,6 Mio.",
+      "claim": "alle Kampagnen der Firma zusammen",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$100.000 / $500.000 / $1 Mio.",
+      "claim": "Rechenbeispiel",
+      "source": "calc",
+      "via": "1.000 / 5.000 / 10.000 Spiele × $100 (Annahme)"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Moderwache",
+      "text": "Gemeinsam gegen die Horde – das Brettspiel mit Hunderten Figuren.",
+      "kicker": "Unterstützt uns – jedes Ziel bringt neue Figuren in die Kiste.",
+      "art": ["box"],
+      "notes": ["Begrüßen, Namen sagen", "Gruselige Stimme erlaubt"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Brettspiele sind oft gegeneinander",
+      "bullets": [
+        "Einer gewinnt, alle anderen sind sauer",
+        "Wenig zum Anfassen",
+        "Figuren gibt es nur als teures Hobby"
+      ],
+      "art": ["grumpy"],
+      "notes": ["Wer hat schon mal einen Spieleabend im Streit beendet?", "Wir machen es anders"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Ein Brettspiel, in dem alle zusammen eine Stadt voller Untoter überleben. Mit vielen detaillierten Kunststofffiguren.",
+      "bullets": [
+        "1–6 Personen",
+        "Alle gewinnen oder verlieren zusammen",
+        "In ca. 5 Minuten aufgebaut"
+      ],
+      "art": ["box", "minis"],
+      "notes": ["Figuren auf den Tisch stellen, wenn es geht", "Kooperativ ist das Stichwort"]
+    },
+    {
+      "layout": "steps",
+      "title": "So spielt man",
+      "steps": [
+        { "art": "minis", "text": "Jeder führt 1–4 Überlebende" },
+        { "art": "map", "text": "Aufgaben auf dem Stadtplan erfüllen" },
+        { "art": "horde", "text": "Die Horde wächst jede Runde" }
+      ],
+      "notes": ["Spannung aufbauen", "Kurze Partie: 20 Minuten, lange: 3 Stunden"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Unser Vorsprung",
+      "bullets": [
+        "Seit 2001 eine große Community für Miniaturfiguren",
+        "Eigene Erfahrung mit Figuren und Bemalern",
+        "Ein Spiel für Gelegenheits- und Vielspieler",
+        "Stufenziele: Je mehr Geld, desto mehr Figuren für alle"
+      ],
+      "notes": [
+        "Wir kennen unsere Fans seit über zehn Jahren",
+        "Die Community macht Werbung für uns"
+      ]
+    },
+    {
+      "layout": "model",
+      "title": "Die Kampagne",
+      "cards": [
+        { "value": "ca. $20.000", "label": "Ziel der Kampagne" },
+        { "value": "1–6", "label": "Personen pro Spiel" }
+      ],
+      "text": "Das Geld finanziert die erste Auflage. Jedes übertroffene Ziel schaltet Bonusfiguren frei.",
+      "notes": [
+        "Das Ziel ist klein – wir wollen es weit übertreffen",
+        "Erweiterungen kommen später"
+      ]
+    },
+    {
+      "layout": "timeline",
+      "title": "Nächste Schritte",
+      "items": [
+        { "date": "2001", "text": "Start der Community-Website" },
+        { "date": "2012", "text": "Start der Kampagne" },
+        { "date": "Danach", "text": "Auslieferung, dann Erweiterungen und Handel" }
+      ],
+      "notes": ["Aus einer Website wird ein Verlag", "Wir planen schon die nächste Box"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz",
+      "bars": [
+        { "label": "1.000 Spiele", "value": 100000, "text": "$100.000" },
+        { "label": "5.000 Spiele", "value": 500000, "text": "$500.000" },
+        { "label": "10.000 Spiele", "value": 1000000, "text": "$1 Mio." }
+      ],
+      "footnote": "Annahme: $100 pro Spiel. Rechenbeispiel, keine Prognose.",
+      "notes": ["Plus Erweiterungen", "Groß denken!"]
+    }
+  ],
+  "reveal": {
+    "basis": "CMON / Zombicide (Hongkong/USA)",
+    "headline": "Das kleine Ziel wurde fast 40-mal übertroffen – der Anfang eines Spieleverlags.",
+    "timeline": [
+      { "date": "Mai 2012", "text": "Die Kampagne bringt $781.597 von 5.258 Unterstützern." },
+      { "date": "2015", "text": "Die Firma macht $17 Mio. Umsatz im Jahr." },
+      { "date": "Dez 2016", "text": "Börsengang in Hongkong, im Segment für Wachstumsfirmen." },
+      { "date": "Feb 2022", "text": "Alle Kampagnen der Spielreihe zusammen: $34,5 Mio." }
+    ],
+    "summary": "Über alle Spiele sammelte die Firma per Crowdfunding $108,6 Mio.; aus einer Website wurde ein börsennotierter Verlag.",
+    "art": "horde"
+  }
+}

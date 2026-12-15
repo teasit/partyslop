@@ -1,0 +1,206 @@
+{
+  "name": "Mondkapsel",
+  "tagline": "Bohr dein Andenken 100 Meter tief in den Mond.",
+  "pitchDate": "2014-11",
+  "origin": "crowd",
+  "tier": { "multiplier": 0, "label": "Pleite" },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „Lunar Mission One“ (Version vom 11. April 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Lunar_Mission_One&oldid=1348249298"
+    },
+    "sr": {
+      "title": "Silicon Republic, 19.11.2014",
+      "url": "https://www.siliconrepublic.com/innovation/fly-me-to-the-moon-just-pledge-on-kickstarter-for-lunar-mission-one"
+    }
+  },
+  "facts": [
+    {
+      "value": "19.11.2014",
+      "claim": "Start der Crowdfunding-Kampagne",
+      "source": "sr",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "£600.000",
+      "claim": "Mindestziel der Crowdfunding-Kampagne",
+      "source": "sr",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "£500 Mio.",
+      "claim": "Kosten der ganzen Mission, fast nur aus Beiträgen der Öffentlichkeit",
+      "source": "sr",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "100 m",
+      "claim": "Bohrtiefe am Südpol des Mondes",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "4,5 Mrd. Jahre",
+      "claim": "Alter des Gesteins, das die Bohrung erreichen soll",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "2024",
+      "claim": "geplante Landung auf dem Mond",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "ca. €60",
+      "claim": "Platz für eine Haarsträhne in der Zeitkapsel",
+      "source": "sr",
+      "via": "BBC"
+    },
+    {
+      "value": "ca. €250",
+      "claim": "Platz für ein kurzes Video in der Zeitkapsel",
+      "source": "sr",
+      "via": "BBC"
+    },
+    {
+      "value": "£672.447",
+      "claim": "Crowdfunding-Ergebnis am 17.12.2014",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "ca. $1 Mrd.",
+      "claim": "nötige Finanzierung für Entwicklung und Start, nie erreicht",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "2019",
+      "claim": "Ankündigung, die Betreiberfirma aufzulösen",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Mai 2023",
+      "claim": "Stiftung hinter der Mission geschlossen; Grund u. a. Steuerprobleme",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "€6 Mio. / €60 Mio. / €300 Mio.",
+      "claim": "Rechenbeispiel",
+      "source": "calc",
+      "via": "100.000 / 1 Mio. / 5 Mio. Haarsträhnen × €60"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Mondkapsel",
+      "text": "Bohr dein Andenken 100 Meter tief in den Mond.",
+      "kicker": "Die erste Mondmission, die allen gehört.",
+      "art": ["lander"],
+      "notes": ["Begrüßen, Namen sagen", "Langsam sprechen: Wir fliegen zum Mond. Mit euch."]
+    },
+    {
+      "layout": "art-left",
+      "title": "Raumfahrt ist für wenige",
+      "bullets": [
+        "Nur Staaten und Konzerne fliegen zum Mond",
+        "Die Öffentlichkeit schaut nur zu",
+        "Spuren der Menschheit verblassen"
+      ],
+      "art": ["flag"],
+      "notes": [
+        "Wer wollte als Kind Astronaut werden?",
+        "Jetzt kann jeder mitfliegen – zumindest ein Stück von sich"
+      ]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Ein Roboter landet am Südpol des Mondes und bohrt 100 Meter tief. Ins Bohrloch kommt eine Zeitkapsel – mit Andenken von euch.",
+      "bullets": [
+        "Gestein bis 4,5 Mrd. Jahre alt",
+        "Echte Wissenschaft",
+        "Landung geplant für 2024"
+      ],
+      "art": ["lander", "drill"],
+      "notes": ["Wissenschaft und Gefühl in einem", "Die Kapsel bleibt für immer im Mond"]
+    },
+    {
+      "layout": "steps",
+      "title": "So kommst du auf den Mond",
+      "steps": [
+        { "art": "hair", "text": "Haarsträhne, Foto oder Video einschicken" },
+        { "art": "capsule", "text": "Alles kommt in die Zeitkapsel" },
+        { "art": "drill", "text": "Die Kapsel wird tief im Mond versenkt" }
+      ],
+      "notes": ["Das ist der Moment zum Träumen", "Jeder Beitrag zählt"]
+    },
+    {
+      "layout": "model",
+      "title": "Wer zahlt die Mission?",
+      "cards": [
+        { "value": "ca. €60", "label": "eine Haarsträhne" },
+        { "value": "ca. €250", "label": "ein kurzes Video" }
+      ],
+      "text": "Die ganze Mission kostet £500 Mio. – fast alles soll aus Beiträgen der Öffentlichkeit kommen.",
+      "notes": [
+        "Keine Behörde, kein Konzern – ihr finanziert das",
+        "Die Kampagne ist nur der Anfang"
+      ]
+    },
+    {
+      "layout": "bullets",
+      "title": "Mehr als ein Andenken",
+      "bullets": [
+        "Ein Archiv über das Leben auf der Erde",
+        "Ein Lernprogramm für Schulen",
+        "Neue Daten über die Entstehung des Mondes",
+        "Gemeinnützige Stiftung als Aufsicht"
+      ],
+      "notes": ["Seriosität betonen", "Kinder und Schulen machen mit"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Der Plan",
+      "items": [
+        { "date": "Nov 2014", "text": "Start der Kampagne, Ziel £600.000" },
+        { "date": "Danach", "text": "Verkauf von Plätzen in der Zeitkapsel weltweit" },
+        { "date": "2024", "text": "Landung am Südpol des Mondes" }
+      ],
+      "notes": [
+        "Zehn Jahre sind in der Raumfahrt kurz",
+        "Das Geld der Kampagne ist der erste Schritt"
+      ]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Haarsträhnen für den Mond",
+      "bars": [
+        { "label": "100.000", "value": 6000000, "text": "€6 Mio." },
+        { "label": "1 Mio.", "value": 60000000, "text": "€60 Mio." },
+        { "label": "5 Mio.", "value": 300000000, "text": "€300 Mio." }
+      ],
+      "footnote": "Annahme: €60 pro Haarsträhne. Rechenbeispiel, keine Prognose.",
+      "notes": ["Die Welt hat Milliarden Menschen", "Wer will nicht auf den Mond?"]
+    }
+  ],
+  "reveal": {
+    "basis": "Lunar Mission One (Großbritannien)",
+    "headline": "Die Kampagne klappte – die Mission blieb ein Traum.",
+    "timeline": [
+      { "date": "17. Dez 2014", "text": "Die Kampagne bringt £672.447 – knapp über dem Ziel." },
+      {
+        "date": "Danach",
+        "text": "Die nötige Finanzierung von rund $1 Mrd. für Bau und Start kommt nie zusammen."
+      },
+      { "date": "2019", "text": "Die Stiftung kündigt an, die Betreiberfirma aufzulösen." },
+      { "date": "Mai 2023", "text": "Auch die Stiftung schließt, u. a. wegen Steuerproblemen." }
+    ],
+    "summary": "Es flog nie ein Roboter zum Mond; Firma und Stiftung sind aufgelöst.",
+    "art": "moon"
+  }
+}

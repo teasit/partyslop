@@ -1,0 +1,205 @@
+{
+  "name": "Schlafkugel",
+  "tagline": "Versteh endlich, warum du schlecht schläfst.",
+  "pitchDate": "2014-07",
+  "origin": "crowd",
+  "tier": { "multiplier": 0, "label": "Pleite" },
+  "sources": {
+    "tc14": {
+      "title": "TechCrunch: „Thiel Fellow's Elegant Sleep Tracker, Sense, Crushes Kickstarter With $120K In A Few Hours“ (23. Juli 2014)",
+      "url": "https://techcrunch.com/2014/07/23/thiel-fellows-elegant-sleep-sensor-the-sense-crushes-kickstarter-with-120k-in-a-few-hours/"
+    },
+    "tc17": {
+      "title": "TechCrunch: „Sense sleep tracker maker Hello is shutting down“ (12. Juni 2017)",
+      "url": "https://techcrunch.com/2017/06/12/sense-sleep-tracker-maker-hello-is-winding-down-and-looking-for-a-buyer/"
+    },
+    "fortune": {
+      "title": "Fortune: „Sleep Tracking Startup Hello to Shut Down After Fitbit Deal Falls Through“ (12. Juni 2017)",
+      "url": "https://fortune.com/2017/06/12/hello-sleep-tracking-shut-down/"
+    }
+  },
+  "facts": [
+    {
+      "value": "Temperatur, Feuchte, Licht, Staub",
+      "claim": "Kugel am Bett misst Temperatur, Luftfeuchte, Licht und kleine Partikel wie Pollen",
+      "source": "tc14",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Clip am Kissen",
+      "claim": "Kleiner Clip am Kopfkissen mit Bewegungssensoren",
+      "source": "tc14",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "0–100",
+      "claim": "App vergibt jede Nacht eine Schlafnote von 100",
+      "source": "tc14",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Schlauer Wecker",
+      "claim": "Weckt im passenden Moment der Schlafphase; Handbewegung über der Kugel stoppt den Alarm",
+      "source": "tc14",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$99 / $129",
+      "claim": "Preis in der Kampagne / späterer Vorbestellpreis",
+      "source": "tc14",
+      "via": "Artikeltext"
+    },
+    { "value": "$100.000", "claim": "Ziel der Kampagne", "source": "tc14", "via": "Artikeltext" },
+    {
+      "value": "$120.000",
+      "claim": "In wenigen Stunden nach Start zugesagt",
+      "source": "tc14",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$10,5 Mio.",
+      "claim": "Bereits eingesammeltes Kapital laut Behördenmeldung, Investoren ungenannt",
+      "source": "tc14",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Erfahrung bei Navi- und Elektronikherstellern",
+      "claim": "Team kommt u. a. von großen Navigations- und Elektronikfertigern",
+      "source": "tc14",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$1,29 – $25,8 Mio.",
+      "claim": "Umsatz bei 10.000 bis 200.000 Geräten",
+      "source": "calc",
+      "via": "10.000 / 50.000 / 200.000 × $129"
+    },
+    {
+      "value": "$2,4 Mio.",
+      "claim": "Endergebnis der Kickstarter-Kampagne",
+      "source": "tc17",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$40 Mio. / bis $300 Mio.",
+      "claim": "Finanzierungsrunde 2015, angeführt vom Staatsfonds Singapurs, Bewertung $250–300 Mio.",
+      "source": "tc17",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "2017",
+      "claim": "Großteil der Belegschaft entlassen; Verkauf an einen Fitnesstracker-Hersteller scheitert",
+      "source": "fortune",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "12.06.2017",
+      "claim": "Firma wird abgewickelt und sucht Käufer für ihre Reste",
+      "source": "tc17",
+      "via": "Artikeltext"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Schlafkugel",
+      "text": "Versteh endlich, warum du schlecht schläfst.",
+      "kicker": "Unterstütze uns und schlaf ab morgen besser.",
+      "art": ["orb"],
+      "notes": ["Begrüßen, Namen sagen", "Frage: Wer hat heute Nacht gut geschlafen?"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Schlecht geschlafen – aber warum?",
+      "bullets": [
+        "Zu warm? Zu hell? Zu viel Staub?",
+        "Fitnessbänder am Arm nerven im Bett",
+        "Der Wecker reißt dich aus dem Tiefschlaf"
+      ],
+      "art": ["tired"],
+      "notes": ["Jeder kennt müde Morgen", "Wir wissen nicht, was im Schlafzimmer passiert"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Eine leuchtende Kugel am Bett und ein kleiner Clip am Kissen. Zusammen verstehen sie deinen Schlaf.",
+      "bullets": [
+        "Nichts am Körper tragen",
+        "Misst Temperatur, Luftfeuchte, Licht und Staub",
+        "Schlafnote von 0 bis 100 in der App"
+      ],
+      "art": ["orb", "pill"],
+      "notes": ["Die Kugel ist schön genug fürs Schlafzimmer", "Der Clip spürt jede Bewegung"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        { "art": "pill", "text": "Clip ans Kissen" },
+        { "art": "orb", "text": "Kugel misst das Schlafzimmer" },
+        { "art": "phone", "text": "Morgens: Schlafnote und Tipps" }
+      ],
+      "notes": ["Abends nichts tun, einfach schlafen", "Wecker stoppen: Hand über die Kugel"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Warum wir?",
+      "bullets": [
+        "Ziel $100.000 – nach wenigen Stunden schon $120.000",
+        "Schon $10,5 Mio. Kapital an Bord",
+        "Team aus großen Elektronikfirmen",
+        "Der Wecker weckt im richtigen Moment"
+      ],
+      "notes": ["Die Leute wollen das", "Wir haben genug Geld für die Fabrik"]
+    },
+    {
+      "layout": "model",
+      "title": "Geschäftsmodell",
+      "cards": [
+        { "value": "$99", "label": "in der Kampagne" },
+        { "value": "$129", "label": "danach im Vorverkauf" }
+      ],
+      "text": "Erst die Unterstützer, dann Onlineshop und Handel. Jedes Schlafzimmer ist ein Kunde.",
+      "notes": ["Wer jetzt kauft, spart", "Später: mehr Clips pro Bett"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Nächste Schritte",
+      "items": [
+        { "date": "Juli 2014", "text": "Kampagne startet" },
+        { "date": "Danach", "text": "Produktion und Versand an die Unterstützer" },
+        { "date": "Als Nächstes", "text": "Handel, mehr Daten, bessere Tipps" }
+      ],
+      "notes": ["Wofür ist das Geld?", "Mit jeder Nacht wird die App schlauer"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Geräteumsatz",
+      "bars": [
+        { "label": "10.000 Stück", "value": 1290000, "text": "$1,3 Mio." },
+        { "label": "50.000 Stück", "value": 6450000, "text": "$6,5 Mio." },
+        { "label": "200.000 Stück", "value": 25800000, "text": "$25,8 Mio." }
+      ],
+      "footnote": "Annahme: $129 pro Gerät. Rechenbeispiel, keine Prognose.",
+      "notes": ["Alle schlafen – alle sind Kunden", "Groß denken!"]
+    }
+  ],
+  "reveal": {
+    "basis": "Hello (USA)",
+    "headline": "Bewertet mit bis zu $300 Mio. – zwei Jahre später war Schluss.",
+    "timeline": [
+      { "date": "2014", "text": "Die Kampagne endet bei $2,4 Mio." },
+      { "date": "2015", "text": "$40 Mio. von einem Staatsfonds, Bewertung $250–300 Mio." },
+      {
+        "date": "2017",
+        "text": "Die meisten Leute müssen gehen, ein Verkauf an einen Fitnesstracker-Hersteller platzt."
+      },
+      {
+        "date": "12. Juni 2017",
+        "text": "Die Firma wird abgewickelt und sucht Käufer für die Reste."
+      }
+    ],
+    "summary": "Über $40 Mio. Risikokapital, am Ende keine Käufer – Mitte 2017 hörte die Firma auf.",
+    "art": "dark"
+  }
+}

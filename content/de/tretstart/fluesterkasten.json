@@ -1,0 +1,241 @@
+{
+  "name": "Flüsterkasten",
+  "tagline": "Der Sprachassistent, der nichts weitererzählt.",
+  "pitchDate": "2018-01",
+  "origin": "crowd",
+  "tier": {
+    "multiplier": 0,
+    "label": "Pleite"
+  },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „Mycroft (software)“ (Version vom 28. November 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Mycroft_(software)&oldid=1388580015"
+    }
+  },
+  "facts": [
+    {
+      "value": "Open Source",
+      "claim": "Freie Software für den ganzen Sprachassistenten",
+      "source": "wiki",
+      "via": "CIO, 25.12.2015"
+    },
+    {
+      "value": "Offene Hardware",
+      "claim": "Baupläne der Lautsprecher unter einer offenen Hardware-Lizenz",
+      "source": "wiki",
+      "via": "GitHub"
+    },
+    {
+      "value": "Lokal",
+      "claim": "Verarbeitung auf dem Gerät statt auf Servern des Herstellers, auch ohne Internet",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "April 2016",
+      "claim": "Auslieferung des ersten, per Crowdfunding finanzierten Geräts für Entwickler",
+      "source": "wiki",
+      "via": "Mycroft-Blog, 04.04.2016"
+    },
+    {
+      "value": "2016",
+      "claim": "Sieg bei einem regionalen Start-up-Wettbewerb, Teilnahme an einem Accelerator",
+      "source": "wiki",
+      "via": "Techweek, 11.09.2017"
+    },
+    {
+      "value": "Feb 2017",
+      "claim": "Aufnahme in ein bekanntes Start-up-Programm; strategische Beteiligung eines Autoherstellers",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Mit Bildschirm",
+      "claim": "Das zweite Gerät zeigt Antworten auch auf einem Display",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "fast 8×",
+      "claim": "Zweite Kampagne endet im Februar 2018 bei fast dem Achtfachen des Ziels",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Ende 2022",
+      "claim": "Start der Auslieferung an die Unterstützer",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Feb 2023",
+      "claim": "Restliche Belohnungen können nicht mehr geliefert werden; Entwicklung eingestellt",
+      "source": "wiki",
+      "via": "The Register, 13.02.2023"
+    },
+    {
+      "value": "Patentklage",
+      "claim": "Der Firmenchef nennt die Kosten einer Patentklage als Grund für das Aus",
+      "source": "wiki",
+      "via": "The Register, 13.02.2023"
+    },
+    {
+      "value": "Gemeinschaft",
+      "claim": "Eine von der Community getragene Plattform führt die Software weiter",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$200.000 / $2 Mio. / $20 Mio.",
+      "claim": "Umsatz bei 1.000 / 10.000 / 100.000 Geräten à angenommenen $200",
+      "source": "calc",
+      "via": "Stückzahl × $200 (Annahme)"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Flüsterkasten",
+      "text": "Der Sprachassistent, der nichts weitererzählt.",
+      "kicker": "Offen. Privat. Deiner.",
+      "art": ["speaker"],
+      "notes": ["Begrüßen, Namen sagen", "Frage: Wer hat zu Hause einen Lautsprecher, der zuhört?"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Wer hört eigentlich mit?",
+      "bullets": [
+        "Sprachassistenten schicken alles in die Cloud",
+        "Große Konzerne werten die Daten aus",
+        "Niemand weiß, was gespeichert wird"
+      ],
+      "art": ["ear"],
+      "notes": ["Kurz Pause machen", "Das Unbehagen kennt jeder im Raum"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Ein smarter Lautsprecher mit Bildschirm, der deine Sprache auf dem Gerät selbst versteht.",
+      "bullets": [
+        "Funktioniert auch ohne Internet",
+        "Software und Baupläne sind offen",
+        "Keine Werbung, kein Datenhandel"
+      ],
+      "art": ["speaker"],
+      "notes": ["Offen heißt: Jeder kann prüfen, was das Gerät tut"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        {
+          "art": "wave",
+          "text": "Weckwort sagen"
+        },
+        {
+          "art": "chip",
+          "text": "Das Gerät versteht dich – lokal"
+        },
+        {
+          "art": "speaker",
+          "text": "Antwort per Stimme und Bildschirm"
+        }
+      ],
+      "notes": ["Betonen: Nichts verlässt das Haus, wenn du es nicht willst"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Wir haben schon geliefert",
+      "bullets": [
+        "Erstes Gerät für Entwickler seit April 2016 ausgeliefert",
+        "Preis bei einem Start-up-Wettbewerb 2016",
+        "Seit Februar 2017 in einem bekannten Start-up-Programm",
+        "Ein Autohersteller ist strategisch beteiligt"
+      ],
+      "notes": ["Wir sind keine Idee mehr – wir sind ein Team, das liefert"]
+    },
+    {
+      "layout": "model",
+      "title": "Geschäftsmodell",
+      "cards": [
+        {
+          "value": "Lautsprecher",
+          "label": "für Zuhause"
+        },
+        {
+          "value": "Lizenzen",
+          "label": "für Firmen und Autos"
+        }
+      ],
+      "text": "Wir verkaufen Geräte und bauen den offenen Assistenten in Produkte anderer Firmen ein.",
+      "notes": ["Autos, Hotels, Fabriken – überall, wo Daten privat bleiben sollen"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Team & nächste Schritte",
+      "items": [
+        {
+          "date": "April 2016",
+          "text": "Erstes Gerät ausgeliefert"
+        },
+        {
+          "date": "Feb 2017",
+          "text": "Start-up-Programm, Partner aus der Autoindustrie"
+        },
+        {
+          "date": "Als Nächstes",
+          "text": "Lautsprecher mit Bildschirm für alle bauen und ausliefern"
+        }
+      ],
+      "notes": ["Die Kampagne finanziert die Produktion"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Geräteumsatz",
+      "bars": [
+        {
+          "label": "1.000 Geräte",
+          "value": 200000,
+          "text": "$200.000"
+        },
+        {
+          "label": "10.000 Geräte",
+          "value": 2000000,
+          "text": "$2 Mio."
+        },
+        {
+          "label": "100.000 Geräte",
+          "value": 20000000,
+          "text": "$20 Mio."
+        }
+      ],
+      "footnote": "Annahme: $200 pro Gerät. Rechenbeispiel, keine Prognose.",
+      "notes": ["Plus Lizenzen – das ist das eigentliche Geschäft"]
+    }
+  ],
+  "reveal": {
+    "basis": "Mycroft AI (USA)",
+    "headline": "Die Unterstützer warteten fast fünf Jahre – dann war das Geld weg.",
+    "timeline": [
+      {
+        "date": "Feb 2018",
+        "text": "Die Kampagne endet bei fast dem Achtfachen des Ziels."
+      },
+      {
+        "date": "Ende 2022",
+        "text": "Die ersten Geräte gehen endlich an Unterstützer."
+      },
+      {
+        "date": "Feb 2023",
+        "text": "Die restlichen Belohnungen werden nicht mehr geliefert."
+      },
+      {
+        "date": "Anfang 2023",
+        "text": "Entwicklung eingestellt; der Chef nennt die Kosten einer Patentklage als Grund."
+      }
+    ],
+    "summary": "Die Firma gab 2023 auf; die offene Software lebt nur noch in einem Gemeinschaftsprojekt weiter.",
+    "art": "empty"
+  }
+}

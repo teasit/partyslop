@@ -1,0 +1,200 @@
+{
+  "name": "Sternenflucht",
+  "tagline": "Sei Kapitän, nicht Pilot. Jede Reise ist anders – und meist die letzte.",
+  "pitchDate": "2012-02",
+  "origin": "crowd",
+  "tier": { "multiplier": 3, "label": "Solide" },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „FTL: Faster Than Light“ (Version vom 30. Oktober 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=FTL%3A_Faster_Than_Light&oldid=1382866728"
+    }
+  },
+  "facts": [
+    {
+      "value": "2",
+      "claim": "Personen im Team, beide vorher bei einem großen Spielestudio angestellt",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "1 Jahr",
+      "claim": "Erspartes reicht für etwa ein Jahr Lebenskosten",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Aug 2011",
+      "claim": "Finalist eines Indie-Spiele-Wettbewerbs in China",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Finalist",
+      "claim": "Nominiert beim großen Indie-Spiele-Festival im März 2012",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$10.000",
+      "claim": "Ziel der Crowdfunding-Kampagne (Start Ende Februar 2012)",
+      "source": "wiki",
+      "via": "Kickstarter-Bericht, 27.02.2012"
+    },
+    {
+      "value": "10 %",
+      "claim": "Angepeilte Erfolgsquote pro Spieldurchgang",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "über $200.000",
+      "claim": "Ergebnis der Kampagne, rund 20× das Ziel",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Sept. 2012",
+      "claim": "Spiel erscheint, nur einen Monat später als geplant",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Kurzspiel des Jahres",
+      "claim": "Auszeichnung eines großen PC-Spielemagazins 2012",
+      "source": "wiki",
+      "via": "PC Gamer, 28.12.2012"
+    },
+    {
+      "value": "Bestes Debüt",
+      "claim": "Preis der Entwickler-Branche 2013, dazu Design- und Publikumspreis beim Indie-Festival",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "88/100",
+      "claim": "Wertung der Tablet-Version von 2014",
+      "source": "wiki",
+      "via": "Metacritic"
+    },
+    {
+      "value": "ohne Crowdfunding",
+      "claim": "Das nächste Spiel wird allein aus den Verkäufen bezahlt",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$100.000 – $1 Mio.",
+      "claim": "Rechenbeispiel: 10.000 bis 100.000 Käufer zu $10",
+      "source": "calc",
+      "via": "10.000 × $10; 100.000 × $10"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Sternenflucht",
+      "text": "Sei Kapitän, nicht Pilot. Jede Reise ist anders – und meist die letzte.",
+      "kicker": "Ein Raumschiff-Abenteuer von zwei Leuten mit großen Ideen.",
+      "art": ["ship"],
+      "notes": ["Begrüßen, Namen sagen", "Wer wollte schon mal ein Raumschiff kommandieren?"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Weltraumspiele machen dich zum Piloten",
+      "bullets": [
+        "Immer nur fliegen und schießen",
+        "Das Gefühl, Kapitän zu sein, fehlt",
+        "Große Studios wagen keine kleinen Ideen"
+      ],
+      "art": ["common/tv"],
+      "notes": ["Wir kennen die großen Studios von innen", "Dort hätte dieses Spiel keine Chance"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Du führst ein kleines Raumschiff mit Crew durch eine feindliche Galaxie. Du verteilst Energie, reparierst und entscheidest.",
+      "bullets": [
+        "Jede Reise wird neu erzeugt",
+        "Wer verliert, beginnt von vorn",
+        "Kurze Runden, endloser Spaß"
+      ],
+      "art": ["ship", "starmap"],
+      "notes": ["Wie ein Brettspiel im All", "Nur etwa jeder zehnte Flug soll gelingen"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        { "art": "starmap", "text": "Nächstes Sternsystem wählen" },
+        { "art": "ship", "text": "Energie verteilen, Gegner abwehren" },
+        { "art": "common/team", "text": "Crew anheuern, Schiff verbessern" }
+      ],
+      "notes": ["Pausieren erlaubt – Denken statt Hektik", "Jede Entscheidung zählt"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Unser Vorsprung",
+      "bullets": [
+        "Spiel ist schon fast fertig und spielbar",
+        "Finalist bei Indie-Wettbewerben 2011 und 2012",
+        "Fachpresse berichtet schon",
+        "Nur 2 Leute: sehr niedrige Kosten"
+      ],
+      "notes": ["Wir haben schon geliefert", "Das Geld ist für den letzten Schliff"]
+    },
+    {
+      "layout": "model",
+      "title": "Geschäftsmodell",
+      "cards": [
+        { "value": "$10.000", "label": "Ziel der Kampagne" },
+        { "value": "2", "label": "Leute im Team" }
+      ],
+      "text": "Mit dem Geld bezahlen wir Musik, Grafik und den Marktstart. Danach verkaufen wir das Spiel als Download.",
+      "notes": ["Kleines Ziel, kleines Risiko", "Jeder Verkauf ist fast reiner Gewinn"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Nächste Schritte",
+      "items": [
+        { "date": "Aug 2011", "text": "Finalist bei einem Indie-Wettbewerb" },
+        { "date": "März 2012", "text": "Finalist beim großen Indie-Festival" },
+        { "date": "Als Nächstes", "text": "Feinschliff und Verkaufsstart noch 2012" }
+      ],
+      "notes": ["Wir sind fast am Ziel", "Bald zu kaufen"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Verkäufe",
+      "bars": [
+        { "label": "10.000 Käufer", "value": 100000, "text": "$100.000" },
+        { "label": "50.000 Käufer", "value": 500000, "text": "$500.000" },
+        { "label": "100.000 Käufer", "value": 1000000, "text": "$1 Mio." }
+      ],
+      "footnote": "Annahme: $10 pro Spiel. Rechenbeispiel, keine Prognose.",
+      "notes": ["Für 2 Leute ist schon die erste Zahl viel", "Groß denken!"]
+    }
+  ],
+  "reveal": {
+    "basis": "Subset Games (USA/China), FTL: Faster Than Light",
+    "headline": "Zwanzigmal so viel Geld wie erhofft – und ein Hit, der das nächste Spiel bezahlte.",
+    "timeline": [
+      { "date": "2012", "text": "Die Kampagne bringt über $200.000 statt $10.000." },
+      { "date": "Sept. 2012", "text": "Das Spiel erscheint nur einen Monat später als geplant." },
+      {
+        "date": "2012–2013",
+        "text": "Kurzspiel des Jahres bei einem großen Magazin, bestes Debüt bei den Entwicklerpreisen."
+      },
+      {
+        "date": "Apr 2014",
+        "text": "Eine erweiterte Version erscheint, auch fürs Tablet (88/100 Punkte)."
+      },
+      {
+        "date": "Danach",
+        "text": "Das nächste Spiel bezahlt das Duo allein aus den Verkäufen, ganz ohne Crowdfunding."
+      }
+    ],
+    "summary": "Aus zwei Leuten mit Erspartem wurde ein kleines, gesundes Studio, das seine Spiele selbst finanziert.",
+    "art": "medal"
+  }
+}
