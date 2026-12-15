@@ -633,3 +633,38 @@ test('music: switchMusic cuts over to another playlist like a skip, the same one
   assert.ok(chip.music.next > ctx.currentTime && chip.music.next < ctx.currentTime + 0.1);
   chip.stopMusic();
 });
+
+test('music: switching to other music cuts the long notes of the track before', () => {
+  // Besiedeln → lobby: the Nordic drones last minutes and must not ring on under the menu music
+  const chip = new Chip();
+  const { ctx, node } = fakeAudio();
+  chip.ctx = ctx;
+  chip.musicGain = node();
+  chip.musicBus = node();
+  const faded: unknown[] = [];
+  const watch = () => {
+    const bus = chip.musicBus;
+    bus.gain.setTargetAtTime = (v: number) => {
+      if (v === 0) faded.push(bus);
+    };
+    return bus;
+  };
+  try {
+    chip.playMusic('nordic');
+    const nordicBus = watch();
+    chip.playMusic('menu');
+    assert.deepEqual(faded, [nordicBus], 'the Nordic track bus fades out');
+    assert.notEqual(chip.musicBus, nordicBus, 'the menu plays on a fresh bus');
+    // the same music again changes nothing
+    const menuBus = watch();
+    chip.playMusic('menu');
+    assert.equal(chip.musicBus, menuBus);
+    // stopping cuts it too
+    chip.stopMusic();
+    assert.deepEqual(faded, [nordicBus, menuBus]);
+    assert.equal(chip.music, null);
+  } finally {
+    // the scheduler is a timer: never leave it running
+    chip.stopMusic();
+  }
+});
