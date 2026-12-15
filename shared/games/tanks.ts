@@ -542,6 +542,9 @@ export type TanksPlayerView =
       fuel: number;
       team: TeamRef | null;
       winners: string[];
+      /** fire: the shots, started at fireAt (server time) – replayed as on the TV */
+      volley: Volley | null;
+      fireAt: number;
     }
   | {
       screen: 'break';

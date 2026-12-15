@@ -15,7 +15,7 @@
     "bedrock": "Bedrock (otherwise you can fall out of the map)",
     "weapons": "Starting weapons",
     "crateWeapons": "In the crates",
-    "how": "On the phone: set angle and power (drag along the bar or use the buttons), pick a weapon, drive a little, FIRE! Air strikes, dome, teleporter and Sun Eye: tap the map to mark the spot. Together: everybody aims at once, then all shots fly at the same time on the TV. One after another: one tank after the other aims and fires while the others watch."
+    "how": "On the phone: set angle and power (drag along the bar or use the buttons), pick a weapon, drive a little, FIRE! Air strikes, dome, teleporter and Sun Eye: tap the map to mark the spot. Together: everybody aims at once, then all shots fly at the same time. One after another: one tank after the other aims and fires while the others watch."
   },
   "wind": {
     "off": "No wind",
@@ -143,7 +143,7 @@
     "locked": "Shot locked – waiting for the others …",
     "drive": "Drive",
     "fuel": "Fuel",
-    "watchTv": "Shots in the air – watch the TV!",
+    "flying": "Shots in the air!",
     "destroyed": "Your tank is destroyed.",
     "destroyedBy": "{name} got you!",
     "destroyedSelf": "Own goal! Your own shell …",

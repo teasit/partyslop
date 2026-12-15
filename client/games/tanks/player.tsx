@@ -12,21 +12,12 @@ import {
   dropAt,
   flight,
   fromView,
-  gunSide,
   isTargeted,
-  pivot,
+  rotUp,
   shotFrom,
-  worldAngle,
-  AIR,
-  BARREL,
   BOMBERS,
   BOMB_GAP,
-  DIRT,
-  FLUID,
   FUEL,
-  GLASS,
-  ROCK,
-  STONE,
   WEAPONS,
   type TanksPlayerEvent,
   type TanksPlayerView,
@@ -34,7 +25,7 @@ import {
   type WeaponId,
   type World,
 } from '/shared/games/tanks.js';
-import { PALETTES } from './scene.js';
+import { Battlefield, type Look } from './scene.js';
 import { WEAPON_ICON, Wind } from './host.js';
 import type { PlayerApi } from '/js/common/api.js';
 
@@ -224,47 +215,6 @@ function groundAt(w: World, x: number): number {
   return (dropAt(w, x) ?? w.h) - 2;
 }
 
-/** the map's ground: one pixel per cell in the theme's colours */
-function paintMap(w: World): HTMLCanvasElement {
-  const cv = document.createElement('canvas');
-  cv.width = w.w;
-  cv.height = w.h;
-  const c = cv.getContext('2d')!;
-  const img = c.createImageData(w.w, w.h);
-  const d = new Uint32Array(img.data.buffer);
-  const pal = PALETTES[w.theme] ?? PALETTES.meadow;
-  const col = (hex: string, a = 255) => {
-    const n = parseInt(hex.slice(1, 7), 16);
-    return ((a << 24) | ((n & 0xff) << 16) | (n & 0xff00) | ((n >> 16) & 0xff)) >>> 0;
-  };
-  const top = col(pal.top),
-    body = col(pal.body),
-    rock = col(pal.rock),
-    stone = col(pal.stone),
-    glass = col('#bdeef0', 150),
-    fluid = col((pal.fluid ?? ['#bdf4ff', '#2f9ae0', '#1a5aa8'])[1]);
-  for (let i = 0; i < w.cells.length; i++) {
-    const k = w.cells[i];
-    if (k === AIR) continue;
-    d[i] =
-      k === DIRT
-        ? i >= w.w && w.cells[i - w.w] === AIR
-          ? top
-          : body
-        : k === ROCK
-          ? rock
-          : k === STONE
-            ? stone
-            : k === GLASS
-              ? glass
-              : k === FLUID
-                ? fluid
-                : body;
-  }
-  c.putImageData(img, 0, 0);
-  return cv;
-}
-
 /** What I am aiming – kept on the phone while I fiddle, taken from the server at a new turn. */
 interface Aim {
   angle: number;
@@ -412,14 +362,30 @@ function Play({ data: x, api }: Props<'play'>) {
     };
   }, []);
 
-  // ---- the map: pinch / wheel / + − ⟲ to zoom, drag to look around (the shared ZoomView)
-  // – a tap marks the spot for a strike from above (or where to teleport to)
+  // ---- the map: the TV's battlefield (Battlefield, ./scene.ts) in the shared ZoomView – pinch /
+  // wheel / + − ⟲ to zoom, drag to look around; a tap marks the spot for a strike from above (or
+  // where to teleport to). My aiming guide and marks are drawn on top of it (only here).
+  const field = useRef<Battlefield | null>(null);
+  const overlayFn = useRef<(mc: CanvasRenderingContext2D) => void>(() => {});
   useLayoutEffect(() => {
-    const c = document.createElement('canvas');
+    const first = cur.current;
+    const looks: Look[] = first.tanks.map((tk) => {
+      const p = api.player(tk.pid);
+      return { pid: tk.pid, color: p.color || '#ff4f9a', player: p };
+    });
+    const f = new Battlefield(document.createElement('div'), {
+      world: first.world,
+      maxHp: first.maxHp,
+      tanks: first.tanks,
+      looks,
+      crates: first.crates,
+      wind: first.wind,
+      now: () => api.serverNow(),
+      overlay: (mc) => overlayFn.current(mc),
+    });
+    field.current = f;
+    const c = f.canvas;
     c.className = 'tk-map';
-    c.width = a.world.w;
-    c.height = a.world.h;
-    map.current = c;
     const zoom = new ZoomView(c, { cls: 'tk-zoom' });
     mapBox.current!.prepend(zoom.wrap);
     zoom.wrap.addEventListener('click', (e) => {
@@ -431,50 +397,31 @@ function Play({ data: x, api }: Props<'play'>) {
         fy = ((e.clientY - r.top) / r.height) * w.h;
       setTargetFn.current(fx, aim.current!.weapon === 'teleport' ? fy : undefined);
     });
-    return () => zoom.wrap.remove();
+    return () => {
+      zoom.wrap.remove();
+      f.destroy();
+      field.current = null;
+    };
   }, []);
   const setTargetFn = useRef(setTarget);
   setTargetFn.current = setTarget;
-  // the ground of the map, painted when it changes
-  const groundImg = useRef<{ cells: string; cv: HTMLCanvasElement } | null>(null);
-  // everybody's face over their tank (loads once per player)
-  const faces = useRef(new Map<string, HTMLCanvasElement>()).current;
-  const faceOf = (pid: string) => {
-    let f = faces.get(pid);
-    if (!f) faces.set(pid, (f = api.faceEl(api.player(pid), 24, '', 'idle', { react: false })));
-    return f;
-  };
-
-  // ---- drawing the map (after every render)
+  // a new view: the field follows (a volley is replayed, a turn begins, the round is over)
   useLayoutEffect(() => {
-    const c = map.current;
-    if (!c) return;
-    const mc = c.getContext('2d')!;
+    field.current?.follow(x);
+  }, [x]);
+
+  // ---- my aiming guide and marks, over the battlefield (every frame)
+  overlayFn.current = (mc) => {
+    const x = cur.current;
     const wd = a.world;
-    const W = wd.w,
-      H = wd.h;
-    if (c.width !== W || c.height !== H) {
-      c.width = W;
-      c.height = H;
-    }
-    if (groundImg.current?.cells !== a.cells)
-      groundImg.current = { cells: a.cells, cv: paintMap(wd) };
-    mc.imageSmoothingEnabled = false;
-    // a dark sky on every theme, so the ground always stands out
-    mc.fillStyle = '#0d0820';
-    mc.fillRect(0, 0, W, H);
-    mc.fillStyle = '#1a1033';
-    mc.fillRect(0, H * 0.4, W, H * 0.6);
-    mc.drawImage(groundImg.current.cv, 0, 0);
-    for (const cr of x.crates) {
-      mc.fillStyle = '#140c1c';
-      mc.fillRect(cr.x - 5, cr.y - 9, 11, 10);
-      mc.fillStyle = '#c8965a';
-      mc.fillRect(cr.x - 4, cr.y - 8, 9, 8);
-    }
+    const W = wd.w;
+    const H = wd.h;
     const mine = me();
     const radial = wd.planets.length > 0;
     const mineAims = !!mine?.alive && x.phase === 'aim' && myGo();
+    // my barrel follows my fingers at once (the server's echo comes later)
+    const spr = field.current?.tanks.find((s) => s.look.pid === x.me);
+    if (spr && mineAims) spr.angle = a.angle;
     /** a line that fades out along points */
     const fade = (pts: [number, number][], color: string) => {
       mc.strokeStyle = color;
@@ -546,56 +493,15 @@ function Play({ data: x, api }: Props<'play'>) {
       mc.lineTo(tx, ty + 13);
       mc.stroke();
     }
-    for (const tk of x.tanks) {
-      const p = api.player(tk.pid);
-      const isMe = tk.pid === x.me;
-      const angle = isMe ? a.angle : tk.angle;
-      const side = gunSide(angle);
-      const fx = tk.x,
-        fy = tk.y;
-      if (tk.alive) {
-        const ang = (worldAngle(angle, tk.rot, radial) * Math.PI) / 180;
-        const [px, py] = pivot(fx, fy, tk.rot, side);
-        mc.strokeStyle = '#c9bfe8';
-        mc.lineWidth = 3;
-        mc.lineCap = 'butt';
-        mc.beginPath();
-        mc.moveTo(px, py);
-        mc.lineTo(px + Math.cos(ang) * BARREL, py - Math.sin(ang) * BARREL);
-        mc.stroke();
-      }
-      // the tank, turned with the ground
-      mc.save();
-      mc.translate(fx, fy);
-      mc.rotate((tk.rot * Math.PI) / 180);
-      mc.fillStyle = '#140c1c';
-      mc.fillRect(-14, -13, 28, 14);
-      mc.fillStyle = tk.alive ? p.color || '#ff4f9a' : '#4a4858';
-      mc.fillRect(-12, -12, 24, 7);
-      mc.fillStyle = '#2a2838';
-      mc.fillRect(-13, -4, 26, 4);
-      if (tk.alive) {
-        // the player in it: their face
-        const hx = -side * 3 - 9;
-        mc.fillStyle = '#140c1c';
-        mc.fillRect(hx - 1, -32, 20, 20);
-        try {
-          mc.drawImage(faceOf(tk.pid), hx, -31, 18, 18);
-        } catch {
-          /* not loaded yet */
-        }
-        if (isMe || x.active === tk.pid) {
-          // a box around it, an arrow above (mine: white, whose shot it is: yellow)
-          mc.strokeStyle = isMe ? '#ffffff' : '#ffd23f';
-          mc.lineWidth = 2;
-          mc.strokeRect(-17, -36, 34, 38);
-          mc.fillStyle = mc.strokeStyle;
-          for (let i = 0; i < 4; i++) mc.fillRect(-4 + i, -46 + i, 9 - i * 2, 1);
-        }
-      }
-      mc.restore();
+    // mine: a white arrow over my tank (whose shot it is: the field marks it)
+    if (spr?.alive) {
+      const [ux, uy] = rotUp(spr.rot);
+      const ax = Math.round(spr.dx + ux * 44),
+        ay = Math.round(spr.dy + uy * 44);
+      mc.fillStyle = '#ffffff';
+      for (let i = 0; i < 4; i++) mc.fillRect(ax - 4 + i, ay + i, 9 - i * 2, 1);
     }
-  });
+  };
 
   // ---- keyboard (computers)
   const keys = (e: KeyboardEvent) => {
@@ -704,7 +610,7 @@ function Play({ data: x, api }: Props<'play'>) {
     msg = won ? t('tanks.player.won') : t('tanks.player.lost');
     msgCls = won ? 'won' : '';
   } else if (!alive) msg = t('tanks.player.destroyed');
-  else if (x.phase === 'fire') msg = t('tanks.player.watchTv');
+  else if (x.phase === 'fire') msg = t('tanks.player.flying');
   else if (x.active && x.active !== x.me)
     msg = t('tanks.player.waitFor', { name: api.player(x.active).name });
   else if (x.active === x.me && !ready) {
@@ -733,8 +639,7 @@ function Play({ data: x, api }: Props<'play'>) {
   const done = ready && x.phase === 'aim';
   const targeted = isTargeted(a.weapon);
   // the angle bar: the barrel points left at the left end, right at the right end
-  const angleText =
-    a.angle === 90 ? '90°' : a.angle > 90 ? `◀ ${180 - a.angle}°` : `${a.angle}° ▶`;
+  const angleText = a.angle === 90 ? '90°' : a.angle > 90 ? `◀ ${180 - a.angle}°` : `${a.angle}° ▶`;
   const others = x.tanks.filter((tk) => tk.pid !== x.me);
   return (
     <div class={act ? 'g-col tk-pad' : 'g-col tk-pad locked'} ref={pad}>

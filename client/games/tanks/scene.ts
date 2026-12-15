@@ -331,6 +331,20 @@ export interface BattleEvents {
   onLaunch?(): void;
 }
 
+/** What `Battlefield.follow` takes from a view (the TV's and the phone's play view). */
+export interface FieldView {
+  phase: string;
+  turn: number;
+  active: string | null;
+  wind: number;
+  world: WorldView;
+  tanks: TankInfo[];
+  crates: CrateInfo[];
+  volley: Volley | null;
+  fireAt: number;
+  winners: string[];
+}
+
 export class Battlefield {
   canvas = document.createElement('canvas');
   ctx: CanvasRenderingContext2D;
@@ -371,6 +385,7 @@ export class Battlefield {
   time = 0;
   now: () => number;
   ev: BattleEvents;
+  overlay?: (c: CanvasRenderingContext2D) => void;
   destroyed = false;
 
   constructor(
@@ -384,6 +399,7 @@ export class Battlefield {
       maxHp = MAX_HP,
       wind = 0,
       events = {},
+      overlay,
     }: {
       world: WorldView;
       tanks: TankInfo[];
@@ -393,9 +409,13 @@ export class Battlefield {
       maxHp?: number;
       wind?: number;
       events?: BattleEvents;
+      /** drawn last, in the field's coordinates (the phone: my aiming guide and marks) */
+      overlay?: (c: CanvasRenderingContext2D) => void;
     },
   ) {
+    this.overlay = overlay;
     this.world = fromView(world);
+    this.followed.cells = world.cells;
     this.w = world.w;
     this.h = world.h;
     this.canvas.width = this.w * S;
@@ -471,6 +491,45 @@ export class Battlefield {
   /** Turns mode: whose shot it is (null: everybody aims at once). */
   setActive(pid: string | null) {
     this.active = pid;
+  }
+
+  private followed = { phase: '', turn: 0, cells: '', active: null as string | null };
+  /**
+   * A new view (TV or phone): the field follows – a volley starts (from the tanks before it; the
+   * same one again after a reconnect or pause goes on where the replay is), a turn begins
+   * (positions and health from the server), the round is over (the winners cheer).
+   * Says what began, for the screen's own effects.
+   */
+  follow(x: FieldView): { fire: boolean; turn: boolean; over: boolean } {
+    const last = this.followed;
+    this.setActive(x.active);
+    this.setWind(x.wind);
+    if (x.world.cells !== last.cells) {
+      last.cells = x.world.cells;
+      this.setWorld(x.world);
+    }
+    let fire = false,
+      turn = false;
+    if (x.phase === 'fire' && x.volley) {
+      fire = this.volley?.id !== x.volley.id;
+      if (fire) {
+        this.setTanks(x.tanks);
+        this.setCrates(x.crates, false);
+      }
+      this.play(x.volley, x.fireAt);
+    } else {
+      this.volley = null;
+      const fresh = last.phase !== 'aim' || x.turn !== last.turn || x.active !== last.active;
+      this.setTanks(x.tanks, fresh);
+      this.setCrates(x.crates);
+      turn = x.phase === 'aim' && fresh;
+    }
+    this.cheer(x.phase === 'over' ? x.winners : []);
+    const over = x.phase === 'over' && last.phase !== 'over';
+    last.phase = x.phase;
+    last.turn = x.turn;
+    last.active = x.active;
+    return { fire, turn, over };
   }
 
   /** The drivers of these tanks cheer (the round is won); [] stops it. */
@@ -1116,6 +1175,11 @@ export class Battlefield {
       c.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
     }
     c.globalAlpha = 1;
+    if (this.overlay) {
+      c.save();
+      this.overlay(c);
+      c.restore();
+    }
     if (this.flashScreen > 0) {
       c.setTransform(1, 0, 0, 1, 0, 0);
       c.globalAlpha = this.flashScreen * 0.7;

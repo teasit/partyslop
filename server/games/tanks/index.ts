@@ -687,13 +687,14 @@ class Tanks extends RoundGame<TanksTypes, TanksSettings> {
       tanks,
       crates,
       winners: this.winners,
+      // the phones replay the shots too (the same battlefield as the TV – no TV needed)
+      volley: firing ? this.volley : null,
+      fireAt: this.fireAt,
     };
     this.ctx.host({
       screen: 'play',
       key,
       ...common,
-      volley: firing ? this.volley : null,
-      fireAt: this.fireAt,
       scores,
       teams: this.teamInfo(),
     });

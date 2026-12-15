@@ -318,55 +318,26 @@ function Play({ data: x, api }: Props<'play'>) {
     x.teams.find((tm) => tm.members.includes(pid));
 
   // a new view: the field follows (a volley starts, a turn begins, the round is over)
-  const last = useRef({ phase: '', turn: 0, cells: x.world.cells, active: null as string | null });
   useLayoutEffect(() => {
-    const f = field.current!;
-    const { phase: prevPhase, turn: lastTurn, active: lastActive } = last.current;
-    // turns mode: whose shot it is (they think about it, their name lights up)
-    f.setActive(x.active);
-    f.setWind(x.wind);
-    if (x.world.cells !== last.current.cells) {
-      last.current.cells = x.world.cells;
-      f.setWorld(x.world);
+    const began = field.current!.follow(x);
+    if (began.fire) {
+      shout(t('tanks.board.fire'), 'fire', 1200);
+      audio.setIntensity(0.7);
     }
-    if (x.phase === 'fire' && x.volley) {
-      const fresh = f.volley?.id !== x.volley.id;
-      // a new volley starts from the tanks before it; the same one again (reconnect, after a
-      // pause) just goes on from where the replay is
-      if (fresh) {
-        f.setTanks(x.tanks);
-        f.setCrates(x.crates, false);
-      }
-      f.play(x.volley, x.fireAt);
-      if (fresh) {
-        shout(t('tanks.board.fire'), 'fire', 1200);
-        audio.setIntensity(0.7);
-      }
-    } else {
-      f.volley = null;
-      // a turn begins: positions and health from the server (the volley is over)
-      const fresh = prevPhase !== 'aim' || x.turn !== lastTurn || x.active !== lastActive;
-      f.setTanks(x.tanks, fresh);
-      f.setCrates(x.crates);
-      if (x.phase === 'aim' && fresh) {
-        audio.ding();
-        audio.setIntensity(0.25 + 0.5 * (x.turn / x.maxTurns));
-        shout(
-          x.active
-            ? t('tanks.board.turnOf', { name: api.player(x.active).name })
-            : x.turn === x.maxTurns
-              ? t('tanks.board.lastTurn')
-              : t('tanks.board.aim'),
-          'aim',
-          1400,
-        );
-      }
+    if (began.turn) {
+      audio.ding();
+      audio.setIntensity(0.25 + 0.5 * (x.turn / x.maxTurns));
+      shout(
+        x.active
+          ? t('tanks.board.turnOf', { name: api.player(x.active).name })
+          : x.turn === x.maxTurns
+            ? t('tanks.board.lastTurn')
+            : t('tanks.board.aim'),
+        'aim',
+        1400,
+      );
     }
-    f.cheer(x.phase === 'over' ? x.winners : []);
-    if (x.phase === 'over' && prevPhase !== 'over') audio.fanfare();
-    last.current.phase = x.phase;
-    last.current.turn = x.turn;
-    last.current.active = x.active;
+    if (began.over) audio.fanfare();
     redraw();
   }, [x]);
 
@@ -487,9 +458,7 @@ function Play({ data: x, api }: Props<'play'>) {
               </div>
               <div class="tk-pright">
                 <div class="tk-pscore">{String(x.scores[tk.pid] || 0)}</div>
-                <div class="tk-pstate">
-                  {!alive ? '💀' : ready && x.phase === 'aim' ? '✔' : ''}
-                </div>
+                <div class="tk-pstate">{!alive ? '💀' : ready && x.phase === 'aim' ? '✔' : ''}</div>
               </div>
             </div>
           );

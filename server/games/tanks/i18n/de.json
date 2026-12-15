@@ -15,7 +15,7 @@
     "bedrock": "Felsboden (sonst kann man aus der Karte fallen)",
     "weapons": "Startwaffen",
     "crateWeapons": "In den Kisten",
-    "how": "Auf dem Handy: Winkel und Kraft einstellen (am Balken ziehen oder mit den Knöpfen), Waffe wählen, ein Stück fahren, FEUER! Luftangriffe, Kuppel, Teleporter und Sonnenauge: auf die Karte tippen, um die Stelle zu markieren. Zusammen: Alle zielen gleichzeitig, dann fliegen alle Schüsse auf einmal über den Fernseher. Nacheinander: Einer nach dem anderen zielt und schießt, die anderen schauen zu."
+    "how": "Auf dem Handy: Winkel und Kraft einstellen (am Balken ziehen oder mit den Knöpfen), Waffe wählen, ein Stück fahren, FEUER! Luftangriffe, Kuppel, Teleporter und Sonnenauge: auf die Karte tippen, um die Stelle zu markieren. Zusammen: Alle zielen gleichzeitig, dann fliegen alle Schüsse auf einmal. Nacheinander: Einer nach dem anderen zielt und schießt, die anderen schauen zu."
   },
   "wind": {
     "off": "Windstill",
@@ -143,7 +143,7 @@
     "locked": "Schuss gesperrt – warte auf die anderen …",
     "drive": "Fahren",
     "fuel": "Sprit",
-    "watchTv": "Schüsse fliegen – schau auf den Fernseher!",
+    "flying": "Schüsse fliegen!",
     "destroyed": "Dein Panzer ist zerstört.",
     "destroyedBy": "{name} hat dich erwischt!",
     "destroyedSelf": "Eigentor! Deine eigene Granate …",
