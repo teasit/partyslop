@@ -896,3 +896,28 @@
     min-height: 48px;
   }
 }
+
+/* the PC layout (the kit's frame, as a grid: the map widget stays in its box) – the battlefield
+   big on the left, my tank, the others, the timer and the controls on the right */
+.tk-pad.wf {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(400px, 34vw, 640px);
+  grid-auto-rows: min-content;
+  column-gap: 16px;
+  align-content: start;
+}
+.tk-pad.wf .tk-pmain {
+  display: contents;
+}
+.tk-pad.wf .tk-mapbox {
+  grid-column: 1;
+  grid-row: 1 / span 6;
+  align-self: start;
+}
+.tk-pad.wf > :not(.tk-pmain):not(.tk-toast),
+.tk-pad.wf .tk-controls {
+  grid-column: 2;
+}
+.tk-pad.wf .tk-head {
+  flex-wrap: wrap;
+}

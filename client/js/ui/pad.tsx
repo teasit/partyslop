@@ -26,15 +26,27 @@ import { Controller, padSession, type ControllerOptions } from '../common/contro
 import { landscapeOnly } from '../common/landscape.js';
 import { wheelScrollsX } from '../common/dom.js';
 import { Emoji, IconText, useMount } from './components.js';
+import { WIDE_QUERY } from './wide.js';
 import type { PlayerApi } from '../common/api.js';
 
 /**
  * While the pad is shown: the screen stays on, full screen on the first touch and – with
- * `landscape` – held sideways only (see padSession, landscapeOnly).
+ * `landscape` – held sideways only (see padSession, landscapeOnly). On a PC it is `.pad-desk`:
+ * a column next to the TV picture (the field), played with the keys (`desk: false`: a pad that
+ * draws its own view stays as it is).
  */
-export function usePadSession(ref: RefObject<HTMLElement | null>, { landscape = true } = {}) {
+export function usePadSession(
+  ref: RefObject<HTMLElement | null>,
+  { landscape = true, desk = true } = {},
+) {
   useEffect(() => {
     const el = ref.current!;
+    // a PC (big screen, mouse and keyboard): the keys play, the TV picture next to the pad is the
+    // field – the pad becomes a column beside it, without the touch stick and buttons
+    el.classList.toggle(
+      'pad-desk',
+      desk && matchMedia(`${WIDE_QUERY} and (pointer: fine)`).matches,
+    );
     const release = padSession(el, { landscape });
     const gateOff = landscape ? landscapeOnly(el) : null;
     return () => {

@@ -5,6 +5,7 @@ import { padSession } from '/js/common/controller/index.js';
 import { screen, useGameEvent, type ScreenProps } from '/js/ui/screen.js';
 import { Emoji, Face, PlayerIntro, TimerBar } from '/js/ui/components.js';
 import { ZoomView } from '/js/common/zoom.js';
+import { useWide } from '/js/ui/wide.js';
 import {
   bomberRun,
   clampAngle,
@@ -350,6 +351,7 @@ function Play({ data: x, api }: Props<'play'>) {
   };
 
   const pad = useRef<HTMLDivElement>(null);
+  const wide = useWide();
   const mapBox = useRef<HTMLDivElement>(null);
   const map = useRef<HTMLCanvasElement | null>(null);
   useEffect(() => {
@@ -644,7 +646,9 @@ function Play({ data: x, api }: Props<'play'>) {
   const angleText = a.angle === 90 ? '90°' : a.angle > 90 ? `◀ ${180 - a.angle}°` : `${a.angle}° ▶`;
   const others = x.tanks.filter((tk) => tk.pid !== x.me);
   return (
-    <div class={act ? 'g-col tk-pad' : 'g-col tk-pad locked'} ref={pad}>
+    // a PC: the battlefield big on the left (clicked or dragged there), my tank, the controls and
+    // the others on the right – the frame's grid (.wf), the map widget stays where it is
+    <div class={`g-col tk-pad${act ? '' : ' locked'}${wide ? ' wf' : ''}`} ref={pad}>
       <div class="tk-head">
         <span class="tk-me" style={{ '--tc': x.team?.color || 'transparent' }}>
           <Face p={api.player(x.me)} size={26} />
