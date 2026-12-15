@@ -425,6 +425,7 @@ const zeitstrahl: GameDef<ZeitSettings, ZeitTypes> = {
   icon: '⏳',
   minPlayers: 1,
   maxPlayers: 16,
+  screen: 'own',
   achievements: [
     { id: 'exact', icon: '🎯' },
     { id: 'streak5', icon: '🔗' },

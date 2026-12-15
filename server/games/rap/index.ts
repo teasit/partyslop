@@ -903,6 +903,7 @@ const rap: GameDef<RapSettings, RapTypes> = {
   icon: '📻',
   minPlayers: 3,
   maxPlayers: 10,
+  screen: 'helps',
   audience: true,
   achievements: [
     { id: 'micdrop', icon: '🎤' },

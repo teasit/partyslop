@@ -539,6 +539,7 @@ const poker: GameDef<PokerSettings, PokerTypes> = {
   icon: '🃏',
   minPlayers: 2,
   maxPlayers: 8,
+  screen: 'own',
   achievements: [
     { id: 'bluff', icon: '😎' },
     { id: 'all_in_win', icon: '💥' },

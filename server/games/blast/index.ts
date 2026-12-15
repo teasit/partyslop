@@ -628,6 +628,7 @@ const blast: GameDef<BlastSettings, BlastTypes> = {
   emoteCooldown: 5000,
   minPlayers: 1,
   maxPlayers: ARENA_MAX * 2,
+  screen: 'shared',
   teams: { min: 2, max: 4, minPerTeam: 1, optional: true },
   achievements: [
     { id: 'chain', icon: '⛓️' },

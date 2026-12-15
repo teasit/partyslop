@@ -74,18 +74,29 @@ const state = {
 if (!state.code) location.replace('/');
 
 /**
+ * `?embed`: the TV picture inside the player page (tvView, /js/common/tvview.js) – read-only, no
+ * top bar, and silent by default (the player page has its own sound; own settings here).
+ */
+const embed = new URLSearchParams(location.search).has('embed');
+if (embed) {
+  document.body.classList.add('embed');
+  audio.storeAs('pp_embed_', { muted: true });
+}
+
+/**
  * /tv/ABCDE is the host screen on a device with the host login of the lobby's VIP – anywhere else
  * the read-only TV view: players watch the TV picture on their own screen (instead of a laggy
  * stream). It gets everything the TV gets but can't control anything: no buttons, nothing is sent
  * (except Kritzeln's canvas re-sync). Only sound on/off stays, that is local.
  */
-const tvRole = state.code
-  ? ((await fetch(`/api/tv?code=${state.code}`)
-      .then((r) => r.json())
-      .catch(() => null)) as { host?: boolean } | null)
-  : null;
+const tvRole =
+  state.code && !embed
+    ? ((await fetch(`/api/tv?code=${state.code}`)
+        .then((r) => r.json())
+        .catch(() => null)) as { host?: boolean } | null)
+    : null;
 // a phone shows the read-only picture even for the lobby's VIP: its remote is the lobby page (/<CODE>)
-const viewer = !tvRole?.host || isPhone();
+const viewer = embed || !tvRole?.host || isPhone();
 if (viewer) document.body.classList.add('viewer');
 
 // the TV view needs the lobby code entered on this device (like a phone, without a profile)
@@ -164,18 +175,25 @@ function showClosed() {
       'div.screen.center-screen.closed-screen',
       wordmark('logo'),
       h('h2', t('lobby.closed')),
-      viewer
-        ? h('a.btn.big.yellow.viewer-exit', { href: '/' }, emojiImg('📱', 28), t('viewer.toStart'))
-        : h(
-            'button.btn.big.yellow',
-            {
-              onclick: () => {
-                location.href = '/?host';
+      embed
+        ? null
+        : viewer
+          ? h(
+              'a.btn.big.yellow.viewer-exit',
+              { href: '/' },
+              emojiImg('📱', 28),
+              t('viewer.toStart'),
+            )
+          : h(
+              'button.btn.big.yellow',
+              {
+                onclick: () => {
+                  location.href = '/?host';
+                },
               },
-            },
-            emojiImg('🎉', 28),
-            t('lobby.openNew'),
-          ),
+              emojiImg('🎉', 28),
+              t('lobby.openNew'),
+            ),
     ),
   );
 }
@@ -284,7 +302,7 @@ pauseBtn.classList.add('hidden');
 const topbar = viewer
   ? h('div.topbar', h('span.chip.viewer-chip', emojiImg('📺', 18), t('viewer.badge')), sound.el)
   : h('div.topbar', pauseBtn, skipBtn, abortBtn, sound.el);
-document.body.append(topbar);
+if (!embed) document.body.append(topbar);
 publishTopbar(topbar);
 
 // ------------------------------------------------------------- screens
@@ -448,7 +466,9 @@ try {
 } catch {
   /* ignore */
 }
-if (state.started) soundHint.classList.remove('hidden');
+// the TV picture on the player page: no PRESS START and no sound hint (it stays silent)
+if (embed) state.started = true;
+else if (state.started) soundHint.classList.remove('hidden');
 
 /** The VIP's remote sets the music volume (0–100); zero mutes. */
 function onRemoteVolume(vol: number) {
@@ -484,7 +504,7 @@ function onMessage(m: ServerToHost) {
         history.replaceState(null, '', `/tv/${m.code}`);
       }
       // the VIP of this device took the lobby over: this screen becomes the host screen
-      if (viewer && m.hostable && !isPhone()) return location.reload();
+      if (viewer && m.hostable && !isPhone() && !embed) return location.reload();
       state.room = m;
       // the selected game loads while the lobby fills up
       if (m.phase === 'lobby' && m.selectedGame)

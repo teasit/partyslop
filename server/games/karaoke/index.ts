@@ -600,6 +600,7 @@ const karaoke: GameDef<KaraokeSettings, KaraokeTypes> = {
   pausable: false,
   minPlayers: 2,
   maxPlayers: 12,
+  screen: 'shared',
   audience: true,
   achievements: [
     { id: 'superstar', icon: '🌟' },

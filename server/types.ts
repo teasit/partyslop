@@ -21,6 +21,7 @@ import type { FaceEmotion, ItemPrices, SelfieView, Skin, Slot } from '../shared/
 import type {
   AdminDiscord,
   GameNeed,
+  GameScreen,
   GamePart,
   HostMsg,
   ModeratorPrefs,
@@ -392,6 +393,11 @@ export interface GameDef<S = any, G = any> {
   audience?: boolean;
   /** what the phones need (e.g. motion sensors): the lobby marks players whose phone lacks it */
   needs?: GameNeed[];
+  /**
+   * What it needs from a shared screen (`own`, `helps`, `shared`, see GameScreen): phones show
+   * the TV picture button highlighted for `shared` games; the remote marks them with 📺.
+   */
+  screen: GameScreen;
   /** false: the host can't pause it (real-time games: music, physics, live movement) */
   pausable?: boolean;
   /** ms between two emotes of a player while this game runs (e.g. emotes shown over the players' heads) */

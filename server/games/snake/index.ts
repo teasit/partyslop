@@ -339,6 +339,7 @@ const snake: GameDef<SnakeSettings, SnakeTypes> = {
   pausable: false,
   minPlayers: 1,
   maxPlayers: MAX_PLAYERS,
+  screen: 'shared',
   achievements: [
     { id: 'giant', icon: '🐉' },
     { id: 'hunter', icon: '🎯' },

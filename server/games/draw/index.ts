@@ -607,6 +607,7 @@ const draw: GameDef<DrawSettings, DrawTypes> = {
   icon: '🖍️',
   minPlayers: 2,
   maxPlayers: 16,
+  screen: 'own',
   audience: true,
   achievements: [
     { id: 'artist', icon: '🎨' },

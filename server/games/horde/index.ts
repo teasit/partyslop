@@ -372,6 +372,7 @@ const horde: GameDef<HordeSettings, HordeTypes> = {
   emoteCooldown: 5000,
   minPlayers: 1,
   maxPlayers: 8,
+  screen: 'shared',
   demo: { waves: 3, map: 'random', difficulty: 'easy' },
   moderator: {
     talk: 0.3,

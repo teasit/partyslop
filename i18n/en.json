@@ -954,7 +954,8 @@
     "badge": "TV view",
     "toStart": "To the start page",
     "open": "Just watch (TV picture)",
-    "hint": "Shows the TV picture on this device – for watching along without a Discord stream. Playing still works with your phone."
+    "hint": "Shows the TV picture on this device – for watching along without a Discord stream. Playing still works with your phone.",
+    "toggle": "Show or hide the TV picture"
   },
   "music": {
     "nowPlaying": "Now playing",

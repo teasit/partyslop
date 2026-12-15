@@ -351,6 +351,7 @@ const taboo: GameDef<TabooSettings, TabooTypes> = {
   icon: '🤐',
   minPlayers: 4,
   maxPlayers: 24,
+  screen: 'helps',
   teams: { min: 2, max: 4, minPerTeam: 2 },
   achievements: [
     { id: 'talker', icon: '🗣️' },

@@ -265,6 +265,7 @@ const muehle: GameDef<MuehleSettings, MuehleTypes> = {
   icon: '⚪',
   minPlayers: 2,
   maxPlayers: MAX_BOARDS * 2,
+  screen: 'own',
   achievements: [
     { id: 'zwickmuehle', icon: '🔁' },
     { id: 'flawless', icon: '💎' },
