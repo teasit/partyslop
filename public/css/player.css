@@ -1386,7 +1386,7 @@ body.pc .p-main:not(:has(.wf)) {
 body.pc .wf-side {
   padding-top: var(--topbar-h, 0px);
 }
-body.pc.tv-split .pad-desk {
+body.pc.tv-split .pad-desk:not(.pad-hud) {
   top: var(--topbar-h, 0px) !important;
 }
 /* the lobby (pc-solo), and a screen with nothing to do but watch (pc-watch: the game's intro, a pause):

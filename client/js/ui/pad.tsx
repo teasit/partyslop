@@ -34,20 +34,22 @@ import type { PlayerApi } from '../common/api.js';
  * While the pad is shown: the screen stays on, full screen on the first touch and – with
  * `landscape` – held sideways only (see padSession, landscapeOnly). On a PC it is `.pad-desk`:
  * a column next to the TV picture (the field), played with the keys (`desk: false`: a pad that
- * draws its own view stays as it is).
+ * draws its own view stays as it is). `desk: 'hud'`: no column – the TV picture fills the screen
+ * and the pad lies over it, see-through (`.pad-hud`): only what the TV doesn't show (the game's
+ * CSS keeps it in a corner).
  */
 export function usePadSession(
   ref: RefObject<HTMLElement | null>,
-  { landscape = true, desk = true } = {},
+  { landscape = true, desk = true }: { landscape?: boolean; desk?: boolean | 'hud' } = {},
 ) {
   useEffect(() => {
     const el = ref.current!;
     // a PC (big screen, mouse and keyboard): the keys play, the TV picture next to the pad is the
-    // field – the pad becomes a column beside it, without the touch stick and buttons
-    el.classList.toggle(
-      'pad-desk',
-      desk && matchMedia(`${WIDE_QUERY} and (pointer: fine)`).matches,
-    );
+    // field – the pad becomes a column beside it (or a HUD over it), without the touch stick and
+    // buttons
+    const pc = !!desk && matchMedia(`${WIDE_QUERY} and (pointer: fine)`).matches;
+    el.classList.toggle('pad-desk', pc);
+    el.classList.toggle('pad-hud', pc && desk === 'hud');
     const release = padSession(el, { landscape });
     const gateOff = landscape ? landscapeOnly(el) : null;
     return () => {
