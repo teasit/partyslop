@@ -130,6 +130,7 @@ function table(ctx: PreviewCtx, s: Setup = {}): Table {
     goal: 10,
     winner: s.winner ?? null,
     kraken: null,
+    egg: null,
     world: s.world ?? 'island',
   };
 }
@@ -316,6 +317,20 @@ export const fixtures: Fixtures<BesiedelnTypes> = {
       };
     },
   },
+  pearl: {
+    title: 'The easter egg: the Black Pearl sails by (tap it on a phone)',
+    min: 2,
+    max: 6,
+    view: (ctx) => {
+      const t = table(ctx, { per: 2, cities: 1, roads: 2 });
+      return {
+        screen: 'play',
+        key: 'play',
+        table: { ...t, egg: { id: 1, dead: null } },
+        log: log(t.seats.length),
+      };
+    },
+  },
   island: {
     title: 'Random island map',
     min: 2,
@@ -352,6 +367,20 @@ export const fixtures: Fixtures<BesiedelnTypes> = {
         key: 'play',
         table: t,
         log: [...l.slice(1), { id: 8, k: 'kraken', seat: 1 }],
+      };
+    },
+  },
+  marsSaucer: {
+    title: 'Mars: the easter egg, a flying saucer crosses (tap it on a phone)',
+    min: 2,
+    max: 6,
+    view: (ctx) => {
+      const t = table(ctx, { world: 'mars', per: 2, cities: 1, roads: 2 });
+      return {
+        screen: 'play',
+        key: 'play',
+        table: { ...t, egg: { id: 1, dead: null } },
+        log: log(t.seats.length),
       };
     },
   },
@@ -481,6 +510,25 @@ export const phone: PhoneFixtures<BesiedelnTypes> = {
         key: 'play',
         seat: 1,
         table: t,
+        hand: hand({ wood: 1, wool: 2, grain: 1 }),
+        devs: [],
+        can: can(t, 1),
+        log: log(t.seats.length),
+      };
+    },
+  },
+  pearl: {
+    title: 'The easter egg: the Black Pearl sails by – tap it',
+    min: 2,
+    max: 6,
+    me: 1,
+    view: (ctx) => {
+      const t = table(ctx, { per: 2, cities: 1, roads: 2 });
+      return {
+        screen: 'play',
+        key: 'play',
+        seat: 1,
+        table: { ...t, egg: { id: 1, dead: null } },
         hand: hand({ wood: 1, wool: 2, grain: 1 }),
         devs: [],
         can: can(t, 1),

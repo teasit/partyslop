@@ -117,7 +117,8 @@
     "short": "Die Bank hat zu wenig {res} – niemand bekommt welches",
     "auto": "Zeit um – der Zug von {name} wird beendet",
     "win": "{name} gewinnt!",
-    "kraken": "{name} erlegt den Kraken! 🦑"
+    "kraken": "{name} erlegt den Kraken! 🦑",
+    "egg": "{name} entert die Black Pearl! 🏴‍☠️"
   },
   "player": {
     "you": "Deine Farbe",
@@ -231,6 +232,14 @@
     "erstkontakt": {
       "name": "Erstkontakt",
       "desc": "Das UFO über dem Mars zuerst fotografiert."
+    },
+    "pirat": {
+      "name": "Pirat",
+      "desc": "Die Black Pearl geentert, als sie an der Insel vorbeisegelte."
+    },
+    "alien": {
+      "name": "Alien",
+      "desc": "Die fliegende Untertasse erwischt, als sie über den Mars flog."
     }
   },
   "costs": "Baukosten",
@@ -312,7 +321,8 @@
         "longestNone": "Das längste Trassennetz hat jetzt niemand",
         "armyNone": "Die größte Rover-Flotte hat jetzt niemand"
       },
-      "kraken": "{name} fotografiert das UFO! 👽"
+      "kraken": "{name} fotografiert das UFO! 👽",
+      "egg": "{name} erwischt die fliegende Untertasse! 🛸"
     },
     "player": {
       "setupSettlement": "Setze dein {n}. Habitat: tippe auf eine leuchtende Ecke.",

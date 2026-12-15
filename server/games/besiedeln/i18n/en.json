@@ -117,7 +117,8 @@
     "short": "The bank is short of {res} – nobody gets any",
     "auto": "Time's up – {name}'s turn ends",
     "win": "{name} wins!",
-    "kraken": "{name} slays the kraken! 🦑"
+    "kraken": "{name} slays the kraken! 🦑",
+    "egg": "{name} boards the Black Pearl! 🏴‍☠️"
   },
   "player": {
     "you": "Your colour",
@@ -231,6 +232,14 @@
     "erstkontakt": {
       "name": "First contact",
       "desc": "Snapped the UFO over Mars first."
+    },
+    "pirat": {
+      "name": "Pirate",
+      "desc": "Boarded the Black Pearl as it sailed past the island."
+    },
+    "alien": {
+      "name": "Alien",
+      "desc": "Caught the flying saucer as it crossed the sky over Mars."
     }
   },
   "costs": "Building costs",
@@ -312,7 +321,8 @@
         "longestNone": "Nobody has the longest track network now",
         "armyNone": "Nobody has the biggest rover fleet now"
       },
-      "kraken": "{name} snaps the UFO! 👽"
+      "kraken": "{name} snaps the UFO! 👽",
+      "egg": "{name} catches the flying saucer! 🛸"
     },
     "player": {
       "setupSettlement": "Place your habitat no. {n}: tap a glowing corner.",
