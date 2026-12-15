@@ -3,8 +3,10 @@
  * the others take their time. They run entirely on the phone; the server keeps the best score per
  * profile (shown in the profile) and hands out the hidden achievements.
  *
- * When the party needs the player, a "To the game" bar shows up. It pauses a running minigame
- * instead of ending it: the run waits behind 🕹️ (a ⏸ on the button) and goes on with "Continue".
+ * A running minigame is never thrown away by leaving it, only paused: "To the game" (shown when the
+ * party needs the player) and ✕ put the arcade away with the run waiting behind 🕹️ (a ⏸ on the
+ * button), ◀ shows the menu with the run waiting on top of the list. Either way it goes on with
+ * "Resume" – starting another minigame ends it.
  */
 import { h, clear } from '../../common/dom.js';
 import { t, fmt } from '../../common/i18n.js';
@@ -31,7 +33,7 @@ export interface Arcade {
   close(): void;
   /** the arcade is on the screen */
   isOpen(): boolean;
-  /** a run was paused by "To the game" and waits behind 🕹️ */
+  /** the arcade was put away (✕ or "To the game") and waits behind 🕹️ with a paused run */
   isPaused(): boolean;
   /** the party needs this player (a new screen in the game): show the way back */
   nudge(): void;
@@ -51,8 +53,10 @@ export function createArcade({
 }): Arcade {
   let root: HTMLElement | null = null;
   let stage: Stage | null = null;
+  /** the minigame of `stage` and its screen (top bar + canvas), kept while ◀ shows the menu */
+  let run: { g: (typeof GAMES)[number]; view: Node[] } | null = null;
   let best: Partial<Record<ArcadeGameId, number>> = {};
-  /** "To the game" put the arcade away with its run paused: the next open() brings it back */
+  /** ✕ or "To the game" put the arcade away with its run paused: the next open() brings it back */
   let waiting = false;
   const setWaiting = (on: boolean) => {
     if (waiting === on) return;
@@ -63,16 +67,23 @@ export function createArcade({
   function close() {
     stage?.destroy();
     stage = null;
+    run = null;
     root?.remove();
     root = null;
     setWaiting(false);
   }
 
-  /** "To the game": a running game is paused and kept for later, the menu just closes. */
-  function toGame() {
-    if (!root || !stage) return close();
+  /** The run stands still behind its "Paused" card (once, however often it is paused). */
+  function pauseRun() {
+    if (!stage || stage.el.querySelector('.arcade-paused')) return;
     stage.pause();
     stage.el.append(pausedCard(stage));
+  }
+
+  /** ✕ and "To the game": a running game is paused and kept for later, the arcade just closes. */
+  function putAway() {
+    if (!root || !stage) return close();
+    pauseRun();
     root.remove();
     setWaiting(true);
   }
@@ -120,15 +131,30 @@ export function createArcade({
     return h(
       'div.arcade-bar',
       ...center,
-      h('button.btn.ghost.small', { onclick: close, 'aria-label': t('common.close') }, '✕'),
+      h('button.btn.ghost.small', { onclick: putAway, 'aria-label': t('common.close') }, '✕'),
     );
   }
 
+  /** The menu; a run left with ◀ waits paused on top of it. */
   function showMenu() {
     if (!root) return;
-    stage?.destroy();
-    stage = null;
+    pauseRun();
     const list = h('div.arcade-list');
+    if (run) {
+      const { g, view } = run;
+      list.append(
+        h(
+          'button.card.arcade-game.arcade-resume',
+          { onclick: () => root && clear(root).append(...view, nudgeBar()) },
+          emojiImg('⏸', 40),
+          h(
+            'div.grow',
+            h('div.arcade-gname', t(`arcade.${g.id}.name`)),
+            h('div.muted', t('arcade.continue')),
+          ),
+        ),
+      );
+    }
     for (const g of GAMES) {
       list.append(
         h(
@@ -184,24 +210,25 @@ export function createArcade({
     stage = runGame(g.make(hooks), (n) => {
       scoreEl.textContent = fmt(n);
     });
-    clear(root).append(
+    const view = [
       h(
         'div.arcade-bar',
         h('button.btn.ghost.small', { onclick: showMenu, 'aria-label': t('common.back') }, '◀'),
         h('div.grow.arcade-title', emojiImg(g.icon, 18), ` ${t(`arcade.${g.id}.name`)}`),
         h('div.arcade-scores', scoreEl, bestEl),
-        h('button.btn.ghost.small', { onclick: close, 'aria-label': t('common.close') }, '✕'),
+        h('button.btn.ghost.small', { onclick: putAway, 'aria-label': t('common.close') }, '✕'),
       ),
       stage.el,
-      nudgeBar(),
-    );
+    ];
+    run = { g, view };
+    clear(root).append(...view, nudgeBar());
   }
 
   let nudged = false;
   function nudgeBar() {
     return h(
       `button.btn.block.yellow.arcade-nudge${nudged ? '' : '.hidden'}`,
-      { onclick: toGame },
+      { onclick: putAway },
       emojiImg('🎉', 18),
       ` ${t('arcade.gameWaiting')} ${t('arcade.toGame')} ▶`,
     );

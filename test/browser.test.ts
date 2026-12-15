@@ -201,7 +201,7 @@ test('browser: Besiedeln – three taps on the kraken slay it', { skip }, async 
 });
 
 test(
-  'browser: "To the game" pauses an arcade minigame until the player is back',
+  'browser: "To the game", ◀ and ✕ pause an arcade minigame until the player is back',
   { skip },
   async () => {
     const host = await openHost(b.srv);
@@ -247,13 +247,36 @@ test(
     assert.equal(await page.locator('.arcade-paused').count(), 0);
     assert.ok(await moving(), 'goes on');
 
-    // ✕ still ends it: 🕹️ opens the menu again
+    // ✕ pauses it too: the run waits behind 🕹️
     await page.click('.arcade-bar button[aria-label]:last-child');
     assert.equal(await page.locator('.arcade').count(), 0);
-    assert.equal(await page.locator('.arcade-btn.paused').count(), 0);
+    assert.ok(await page.locator('.arcade-btn.paused .arcade-badge').isVisible(), '⏸ after ✕');
     await page.click('.arcade-btn');
+    await page.waitForSelector('.arcade-paused');
+    assert.equal(await moving(), false, 'paused by ✕');
+    await page.click('.arcade-paused button');
+    assert.ok(await moving(), 'goes on after ✕');
+
+    // ◀ pauses it and shows the menu with the run waiting on top
+    await page.click('.arcade-bar button[aria-label]:first-child');
+    await page.waitForSelector('.arcade-list .arcade-resume');
+    assert.equal(await page.locator('.arcade-canvas').count(), 0, 'menu instead of the run');
+    await page.click('.arcade-resume');
+    await page.waitForSelector('.arcade-paused');
+    assert.equal(await moving(), false, 'paused by ◀');
+    await page.click('.arcade-paused button');
+    assert.ok(await moving(), 'goes on after ◀');
+
+    // another minigame ends the waiting run
+    await page.click('.arcade-bar button[aria-label]:first-child');
+    await page.click('.arcade-game:has(img[alt="🐸"])');
+    await page.waitForSelector('.arcade-canvas');
+    await page.click('.arcade-bar button[aria-label]:first-child');
     await page.waitForSelector('.arcade-list');
-    assert.equal(await page.locator('.arcade-canvas').count(), 0);
+    assert.equal(await page.locator('.arcade-resume').count(), 1, 'one run waits');
+    await page.click('.arcade-resume');
+    await page.waitForSelector('.arcade-paused');
+    assert.equal(await page.locator('.arcade-bar img[alt="🐸"]').count(), 1, 'the 🐸 run waits');
 
     assert.deepEqual(errors, []);
     await close();

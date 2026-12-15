@@ -64,8 +64,9 @@ or while the others take their time.
 They run on the phone only; the best score per game is kept in the profile, each has a hidden
 achievement. When the party needs the player again (a new game screen), the arcade shows a
 „Zum Spiel“ button. It pauses a running minigame instead of ending it: the run waits behind 🕹️
-(a ⏸ on the button), frozen with its timer, and goes on with „Weiterspielen“. ✕ or ◀ in the
-arcade still end the run.
+(a ⏸ on the button), frozen with its timer, and goes on with „Weiterspielen“. ✕ pauses the run
+the same way; ◀ pauses it and shows the menu with the run waiting on top of the list. Only starting
+another minigame ends a paused run.
 
 ## Emote spam
 

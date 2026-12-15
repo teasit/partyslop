@@ -761,6 +761,7 @@
     "miss": "Missed!",
     "gameWaiting": "The game continues – you're needed!",
     "toGame": "To the game",
+    "continue": "Paused – tap to continue",
     "hoops": {
       "name": "Hoops",
       "tagline": "Swipe the ball into the hoop. Miss = lose points!",
