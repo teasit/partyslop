@@ -13,7 +13,7 @@ import {
   TimerBar,
 } from '/js/ui/components.js';
 import { serverClock } from '/js/ui/time.js';
-import { PartEl, punchParts, setupParts, splitWords, Verse, type Part } from './lines.js';
+import { Lyrics, Verse } from './lines.js';
 import type { GamePart } from '/shared/protocol.js';
 import type { HostApi } from '/js/common/api.js';
 import type { RapHostView, RapTypes } from '/shared/games/rap.js';
@@ -157,100 +157,6 @@ function Prep({ data: d, api }: Props<'prep'>) {
 
 // ------------------------------------------------------------------- battle
 
-/** A line of the verse on stage: it appears at its bar, word by word. */
-function LyricLine({
-  api,
-  parts,
-  cls,
-  start,
-  lineMs,
-  rhyme,
-}: {
-  api: Api;
-  parts: Part[];
-  cls: string;
-  start: number;
-  lineMs: number;
-  rhyme: boolean;
-}) {
-  // words shown (-1: not yet), and whether it is the line being rapped – from the clock
-  const shown = useComputed(() => {
-    const now = serverClock.value;
-    if (now < start) return -1;
-    return Math.min(parts.length, Math.floor(((now - start) / (lineMs * 0.75)) * parts.length) + 1);
-  });
-  const current = useComputed(() => {
-    const now = serverClock.value;
-    return now >= start && now < start + lineMs;
-  });
-  const n = shown.value;
-  const rhymed = rhyme && n >= parts.length;
-  useEffect(() => {
-    if (rhymed) api.audio.coin();
-  }, [rhymed]);
-  return (
-    <div
-      class={`${cls}${n < 0 ? ' rp-hide' : ''}${current.value ? ' now' : ''}${rhymed ? ' rhymed' : ''}`}
-    >
-      {parts.map((p, i) => (
-        <PartEl p={p} w hide={i >= n} />
-      ))}
-      {rhymed && <span class="rp-rhyme pop-in">{api.t('rap.rhyme')}</span>}
-    </div>
-  );
-}
-
-/** The verse of rapper `active` on stage (or the call-out of the battle before the first one). */
-function Lyrics({ api, x }: { api: Api; x: V<'battle'> }) {
-  const { t } = api;
-  const tm = x.active >= 0 ? x.timing[x.active] : null;
-  const gone = useComputed(() => !!tm && serverClock.value >= tm.at);
-  if (x.active < 0 || !tm)
-    return (
-      <div class="rp-callout pop-in">
-        {x.rappers.map((pid, r) => (
-          <>
-            {r > 0 && <span class="rp-vs">{t('rap.vs')}</span>}
-            <span style={{ color: api.player(pid).color }}>{api.player(pid).name}</span>
-          </>
-        ))}
-      </div>
-    );
-  const v = x.verses[x.active];
-  const p = api.player(v.pid);
-  return (
-    <>
-      <div
-        class={gone.value ? 'rp-callout pop-in gone' : 'rp-callout pop-in'}
-        style={{ color: p.color }}
-      >
-        <Emoji e="🎤" size={16} cls="inline" />
-        {` ${p.name}`}
-      </div>
-      {v.bars.map((b, k) => (
-        <>
-          <LyricLine
-            api={api}
-            parts={splitWords(setupParts(api, b))}
-            cls="rp-line rp-setup"
-            start={tm.at + k * 2 * tm.lineMs}
-            lineMs={tm.lineMs}
-            rhyme={false}
-          />
-          <LyricLine
-            api={api}
-            parts={splitWords(punchParts(api, b))}
-            cls={b.punch ? 'rp-line rp-punch' : 'rp-line rp-punch stutter'}
-            start={tm.at + (k * 2 + 1) * tm.lineMs}
-            lineMs={tm.lineMs}
-            rhyme={b.rhymes}
-          />
-        </>
-      ))}
-    </>
-  );
-}
-
 interface Float {
   n: number;
   to: number;
@@ -356,7 +262,15 @@ function Battle({ data: x, api }: Props<'battle'>) {
         })}
       </div>
       <div class="panel rp-lyrics">
-        <Lyrics key={x.active} api={api} x={x} />
+        <Lyrics
+          key={x.active}
+          api={api}
+          rappers={x.rappers}
+          verses={x.verses}
+          timing={x.timing}
+          active={x.active}
+          onRhyme={() => api.audio.coin()}
+        />
       </div>
     </>
   );

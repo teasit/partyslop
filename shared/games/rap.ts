@@ -171,6 +171,11 @@ export interface PhoneBattle extends Base {
   /** the rapper on stage (null: intro) */
   active: string | null;
   canReact: boolean;
+  /** the verses and their beat, as on the TV (the phone shows the lines too: no TV needed) */
+  verses: Verse[];
+  timing: VerseTiming[];
+  /** the verse on stage (-1: the call-out) */
+  stage: number;
 }
 
 type PhoneVote = VoteView & { mine: number; canVote: boolean; vote: number | null };
@@ -203,11 +208,7 @@ export type RapPlayerView =
   | { screen: 'scores'; key: string; pid?: string; score?: number; rank?: number; players: number };
 
 export type RapAudienceView =
-  | Intro
-  | { screen: 'wait'; key: string }
-  | PhoneBattle
-  | PhoneVote
-  | ResultView;
+  Intro | { screen: 'wait'; key: string } | PhoneBattle | PhoneVote | ResultView;
 
 export type RapTypes = {
   host: RapHostView;
@@ -219,8 +220,9 @@ export type RapTypes = {
     /** a verse starts: the rapped voice as base64 MP3 (null: no voice) */
     | { e: 'verse'; i: number; audio: string | null };
   playerEvent: { e: 'voted'; id: number };
-  playerMsg: /** g: the gender of the word in a gendered slot (missing: from an article in text, else guessed) */
-  | { a: 'word'; i: number; text: string; g?: Gender }
+  playerMsg:
+    /** g: the gender of the word in a gendered slot (missing: from an article in text, else guessed) */
+    | { a: 'word'; i: number; text: string; g?: Gender }
     | { a: 'bar'; i: number; text: string }
     | { a: 'vote'; id: number }
     | { a: 'react'; kind: 'fire' | 'boo' };

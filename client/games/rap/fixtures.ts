@@ -234,6 +234,9 @@ const phoneBattle = (ctx: PreviewCtx, active: string | null, canReact: boolean) 
   rappers: ctx.players.slice(0, 2).map((p) => p.id),
   active,
   canReact,
+  // the verse of the TV fixture (the phone shows its lines too)
+  ...(({ verses, timing }) => ({ verses, timing }))(battleView(ctx, 2, active ? 0 : -1)),
+  stage: active ? 0 : -1,
 });
 
 export const phone: PhoneFixtures<RapTypes> = {
