@@ -679,6 +679,62 @@ test("without a TV the owner's phone is the speaker: its TV view passes the soun
   for (const c of [speaker, other, guest, owner]) c.close();
 });
 
+test("the owner's lobby control on a PC: TV lobby commands, no TV", async () => {
+  // "Hosten & Spielen" on a PC: the owner plays, its TV pane is the TV lobby with the buttons
+  const vip = await newHost(srv, 'PanelBoss');
+  const { code } = (await req('POST', `${srv.P}/api/host/lobby`, { cookie: vip.cookie })).json;
+  const auth = await req('POST', `${srv.P}/api/auth`, { cookie: vip.cookie, body: { code } });
+  const dev = (auth.headers.get('set-cookie') || '').split(';')[0];
+  const login = await req('POST', `${srv.P}/api/profile/vip`, {
+    cookie: `${vip.cookie}; ${dev}`,
+    body: { id: vip.id },
+  });
+  assert.equal(login.status, 200, login.text);
+  const owner = phoneWs(srv, dev, code);
+  await owner.wait((m) => m.t === 'room' && m.vip, 3000, 'the remote');
+  const guestDev = await newDevice(srv, code);
+  await req('POST', `${srv.P}/api/profiles`, { cookie: guestDev, body: { name: 'Gast' } });
+  const guest = phoneWs(srv, guestDev, code);
+  const r0 = await guest.wait((m) => m.t === 'room');
+  assert.equal(r0.tv, undefined, 'no TV: a PC plays the sound itself');
+  const panelOf = (cookie: string) =>
+    new Client(`ws://127.0.0.1:${srv.PP}/ws/tv?room=${code}&panel`, cookie);
+  const panel = panelOf(`${vip.cookie}; ${dev}`);
+  const sneaky = panelOf(guestDev);
+  await panel.wait((m) => m.t === 'room');
+  await sneaky.wait((m) => m.t === 'room');
+  // the owner's panel picks a game and adds a bot like the TV; a guest's panel can't
+  sneaky.send({ t: 'select', gameId: 'muehle' });
+  await sleep(200);
+  panel.send({ t: 'select', gameId: 'durak' });
+  const sel = await guest.wait((m) => m.t === 'room' && m.selectedGame !== r0.selectedGame);
+  assert.equal(sel.selectedGame, 'durak');
+  panel.send({ t: 'addBot' });
+  await guest.wait((m) => m.t === 'room' && m.players.some((p: Msg) => p.bot), 3000, 'a bot');
+  // … but the owner can't sign out the device it plays on
+  panel.send({ t: 'kick', id: vip.id });
+  await sleep(200);
+  assert.equal(owner.ws.readyState, 1, 'the owner is still here');
+  // it is no TV: the owner stays the speaker, and nothing says a TV is here
+  assert.ok(!guest.msgs.some((m: Msg) => m.t === 'room' && m.tv));
+  assert.equal(
+    owner.msgs.filter((m: Msg) => m.t === 'room' && m.vip).at(-1).vip.speaker,
+    true,
+    'the panel is no TV',
+  );
+  // a real TV: everybody learns it (the PCs turn quiet by default)
+  const tv = await openHost(srv, code, vip.cookie);
+  await guest.wait((m) => m.t === 'room' && m.tv, 3000, 'TV here');
+  tv.close();
+  await guest.wait((m) => m.t === 'room' && !m.tv, 3000, 'TV gone');
+  // the panel starts a game; one with a PC layout needs no TV picture next to it
+  assert.ok(!guest.msgs.some((m: Msg) => m.t === 'room' && m.wideGame), 'Dummkopf: no PC layout');
+  panel.send({ t: 'select', gameId: 'besiedeln' });
+  panel.send({ t: 'start', gameId: 'besiedeln' });
+  await guest.wait((m) => m.t === 'room' && m.phase !== 'lobby' && m.wideGame, 5000, 'Besiedeln');
+  for (const c of [panel, sneaky, guest, owner]) c.close();
+});
+
 test('admin status: only lobbies with a connected phone are busy (for update scripts)', async () => {
   // own server: the other tests leave lobbies open
   const s = await startServer();

@@ -20,6 +20,13 @@ export interface TvView {
    * (hidden, `?embed&speaker`) – it passes the game's sound on to the phones with 🔊 on
    */
   setSpeaker(on: boolean): void;
+  /**
+   * this is the lobby's owner: the picture is the TV lobby with the VIP's buttons
+   * (`?embed&control`) – on a PC the owner hosts and plays in one window
+   */
+  setControl(on: boolean): void;
+  /** the running game has its own PC layout (GameDef.wide): no picture next to it, 📺 opens it */
+  setNative(on: boolean): void;
 }
 
 const SPLIT_KEY = 'pp_tv_split';
@@ -34,6 +41,8 @@ export function createTvView(): TvView {
   let wanted = false;
   let fullOpen = false;
   let speaker = false;
+  let control = false;
+  let native = false;
   const frame = h('iframe.tv-frame', { title: t('viewer.badge') }) as HTMLIFrameElement;
   const pane = h('div.tv-pane.hidden', frame);
   const closeBtn = h(
@@ -56,7 +65,7 @@ export function createTvView(): TvView {
     'button.btn.ghost.nav-btn.tv-btn.hidden',
     {
       onclick: () => {
-        if (splitAllowed()) {
+        if (splitAllowed() && !native) {
           try {
             localStorage.setItem(SPLIT_KEY, splitPref() ? '0' : '1');
           } catch {
@@ -77,8 +86,8 @@ export function createTvView(): TvView {
   }
 
   function update() {
-    const split = !!code && splitAllowed() && splitPref();
-    const full = !!code && !splitAllowed() && fullOpen;
+    const split = !!code && splitAllowed() && splitPref() && !native;
+    const full = !!code && (!splitAllowed() || native) && fullOpen;
     const shown = split || full;
     document.body.classList.toggle('tv-split', split);
     pane.classList.toggle('hidden', !shown);
@@ -90,7 +99,10 @@ export function createTvView(): TvView {
     button.setAttribute('aria-pressed', String(shown));
     // the frame only runs while it is seen (a 3D game in a hidden frame would cost battery) – or
     // while it is the lobby's speaker (hidden, it doesn't draw)
-    const src = (shown || speaker) && code ? `/tv/${code}?embed${speaker ? '&speaker' : ''}` : '';
+    const src =
+      (shown || speaker) && code
+        ? `/tv/${code}?embed${speaker ? '&speaker' : ''}${control ? '&control' : ''}`
+        : '';
     if (frame.getAttribute('src') !== src) {
       if (src) frame.setAttribute('src', src);
       else frame.removeAttribute('src');
@@ -121,6 +133,17 @@ export function createTvView(): TvView {
     setSpeaker(on) {
       if (on === speaker) return;
       speaker = on;
+      update();
+    },
+    setControl(on) {
+      if (on === control) return;
+      control = on;
+      update();
+    },
+    setNative(on) {
+      if (on === native) return;
+      native = on;
+      if (!on) fullOpen = false;
       update();
     },
   };

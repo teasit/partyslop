@@ -79,6 +79,20 @@ const IN_DOCKER = fs.existsSync('/.dockerenv');
  * Host commands the lobby's VIP may send from their phone (the remote). Only the VIP who opened the
  * lobby (Room.owner) has a remote – other VIPs in the lobby play like everybody else.
  */
+/**
+ * What the owner's lobby control in the player page (a TV view with `panel`) may send: what the TV
+ * lobby's buttons send – not the TV's own heartbeat, sound or game messages.
+ */
+const PANEL_COMMANDS = new Set<string>([
+  'favorite',
+  'rating',
+  'sfw',
+  'newProfiles',
+  'discord',
+  'revokeAll',
+  'moderator',
+  'moderatorTest',
+]);
 const VIP_COMMANDS = new Set<string>([
   'settings',
   'kick',
@@ -846,6 +860,10 @@ export class Room {
       teams,
       paused: this.pausedAt !== null,
     };
+    // a TV plays the game's sound: the PCs are quiet by default
+    if (this.tvCount()) msg.tv = true;
+    // the running game is played in its own PC layout on a big screen (no TV picture next to it)
+    if (this.phase !== 'lobby' && this.gameDef()?.wide) msg.wideGame = true;
     // the VIP remote control needs what the TV lobby shows – only the lobby's own VIP has one
     if (pid === this.owner && this.d.store.profile(pid)?.vip) {
       msg.vip = {
@@ -967,13 +985,28 @@ export class Room {
     return false;
   }
 
-  /** A TV came or the last one went: the owner's phone learns whether it is the speaker. */
+  /**
+   * The owner's lobby control on a big screen (the TV lobby in the player page, see Socket.panel):
+   * the lobby commands of a TV, as long as its host login is the lobby's owner. It is no TV: it
+   * doesn't keep the lobby open and plays no sound.
+   */
+  async onPanelMessage(ws: Socket, msg: HostToServer) {
+    if (!ws.panel || !this.owner || ws.sessionPid !== this.owner) return;
+    if (!VIP_COMMANDS.has(msg.t) && !PANEL_COMMANDS.has(msg.t)) return;
+    // the owner plays on this device: no signing out itself
+    if (msg.t === 'kick' && msg.id === this.owner) return;
+    await this.onHostMessage(ws, msg);
+  }
+
+  /**
+   * A TV came or the last one went: the owner's phone learns whether it is the speaker, the PCs
+   * whether their sound is on by default (`tv`).
+   */
   speakerChanged() {
-    if (this.owner && this.socks.has(this.owner))
-      this.toPlayer(
-        this.owner,
-        this.roomMsgForPlayer(this.owner, this.playerList(), this.teamsInfo()),
-      );
+    const players = this.playerList();
+    const teams = this.teamsInfo();
+    for (const pid of this.socks.keys())
+      this.toPlayer(pid, this.roomMsgForPlayer(pid, players, teams));
   }
 
   /**

@@ -407,6 +407,10 @@ Phones light up their 📺 button while a `shared` game is selected. A game that
 sensors is `shared` (the throw is watched there). A game that is `helps` today can become `own` by
 showing on the phones what only the TV shows.
 
+`wide: true` says the phone page has a PC layout (`WideFrame`, see the kit table): while the game
+runs, a big screen shows no TV picture next to it (📺 still opens it). Without it a PC gets the
+phone layout with the TV picture beside it.
+
 ### Beta
 
 `beta: true` in the definition keeps a new game out of release images (`:latest`): it is only

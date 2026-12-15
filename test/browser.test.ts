@@ -411,6 +411,45 @@ test(
 );
 
 test(
+  'browser: HOST on a PC asks – Host & play runs the TV lobby with its buttons in the lobby page',
+  { skip },
+  async () => {
+    const { cookie } = await newHost(b.srv, 'DeskHost');
+    const ctx = await b.browser.newContext({ viewport: { width: 1440, height: 900 } });
+    const [name, value] = cookie.split('=');
+    await ctx.addCookies([{ name, value, url: b.srv.P }]);
+    try {
+      const { page, errors } = await b.openIn(ctx, '/?host');
+      await page.locator('.profile-item', { hasText: 'DeskHost' }).click();
+      // two ways to host: this is the TV, or play here too
+      await page.waitForSelector('.host-choice', { timeout: 10_000 });
+      assert.equal(await page.locator('.host-choice').count(), 2);
+      await page.click('.host-choice.yellow');
+      await page.waitForURL(/\/[A-Z]{5}$/, { timeout: 10_000 });
+      const code = new URL(page.url()).pathname.slice(1);
+      // the TV pane is the TV lobby with the VIP's buttons: a click there picks the game
+      await page.waitForSelector(`.tv-frame[src="/tv/${code}?embed&speaker&control"]`, {
+        state: 'attached',
+        timeout: 10_000,
+      });
+      const tv = page.frameLocator('.tv-frame');
+      await tv.locator('body.viewer.control .game-card').first().waitFor({ timeout: 10_000 });
+      await tv.locator('.game-card', { hasText: 'Mühle' }).click();
+      await tv.locator('.game-card.selected', { hasText: 'Mühle' }).waitFor({ timeout: 10_000 });
+      // the TV (Nur Hosten) can still turn into this page: 🎮 Mitspielen
+      const tvPage = await ctx.newPage();
+      await tvPage.goto(`${b.srv.P}/tv/${code}`);
+      await tvPage.click('.play-here', { timeout: 10_000 });
+      await tvPage.waitForURL(new RegExp(`/${code}$`), { timeout: 10_000 });
+      await tvPage.close();
+      assert.deepEqual(errors, []);
+    } finally {
+      await ctx.close();
+    }
+  },
+);
+
+test(
   'browser: HOST on a phone opens the lobby and plays in it with the remote',
   { skip },
   async () => {
@@ -493,16 +532,22 @@ test(
   },
 );
 
-test('browser: HOST on a big screen opens the host screen /tv/<CODE>', { skip }, async () => {
-  const { cookie } = await newHost(b.srv, 'BigScreenHost');
-  const { page, errors, close } = await open('/?host', cookie);
-  await page.locator('.profile-item', { hasText: 'BigScreenHost' }).click();
-  await page.waitForURL(/\/tv\/[A-Z]{5}$/, { timeout: 10_000 });
-  await page.waitForFunction(APP_READY, null, { timeout: 10_000 });
-  assert.equal(await page.evaluate(`document.body.classList.contains('viewer')`), false);
-  assert.deepEqual(errors, []);
-  await close();
-});
+test(
+  'browser: HOST on a big screen – Nur Hosten opens the host screen /tv/<CODE>',
+  { skip },
+  async () => {
+    const { cookie } = await newHost(b.srv, 'BigScreenHost');
+    const { page, errors, close } = await open('/?host', cookie);
+    await page.locator('.profile-item', { hasText: 'BigScreenHost' }).click();
+    // a big screen asks first: this is the TV (Nur Hosten) or play here too
+    await page.click('.host-choice:not(.yellow)', { timeout: 10_000 });
+    await page.waitForURL(/\/tv\/[A-Z]{5}$/, { timeout: 10_000 });
+    await page.waitForFunction(APP_READY, null, { timeout: 10_000 });
+    assert.equal(await page.evaluate(`document.body.classList.contains('viewer')`), false);
+    assert.deepEqual(errors, []);
+    await close();
+  },
+);
 
 /** A lobby with a TV and one player whose device cookie the browser gets. */
 async function lobbyWithPlayer(player: string) {

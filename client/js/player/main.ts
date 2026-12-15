@@ -20,6 +20,7 @@ import { createArcade } from './arcade/index.js';
 import { scanQrCode } from './qrscan.js';
 import { motionState, onMotionChange, probeMotion, requestMotion } from '../common/motion.js';
 import { keepScreenOn } from '../common/wakelock.js';
+import { playAsVip } from '../common/hosting.js';
 import { isPhone } from '../common/device.js';
 import { createTvView } from '../common/tvview.js';
 import { trackAppHeight } from '../common/app-height.js';
@@ -415,18 +416,35 @@ async function openLobbyAs(
   // a phone can't use the widescreen host screen: it plays in the lobby with the VIP remote (a TV,
   // laptop or tablet can still show /tv/<CODE> with the VIP's login)
   if (isPhone()) {
-    await joinAsVip(p, l.code);
+    await playAsVip(l.code, p.id);
     return l;
   }
-  location.href = `/tv/${l.code}`;
+  showHostChoice(p, l.code);
   return l;
 }
 
-/** This phone plays in the lobby it just opened, with the VIP profile (its host login is the proof, no second PIN). */
-async function joinAsVip(p: PublicProfile, code: string) {
-  const a = await call('POST', '/api/auth', { code });
-  if (a.ok) await call('POST', '/api/profile/vip', { id: p.id });
-  location.href = `/${code}`;
+/**
+ * HOSTEN on a big screen: this screen is the TV (Nur Hosten: /tv/<CODE>) or this device plays too
+ * (Hosten & Spielen: /<CODE> – the TV lobby with the VIP's buttons, the games in their PC layout).
+ */
+function showHostChoice(p: PublicProfile, code: string) {
+  const option = (cls: string, icon: string, title: string, hint: string, go: () => void) =>
+    h(
+      `button.card.host-choice${cls}`,
+      { onclick: go },
+      h('span.host-choice-title', emojiImg(icon, 28), ` ${title}`),
+      h('span.muted', hint),
+    );
+  screen(
+    h(
+      'div.col',
+      h('h2', t('host.how')),
+      option('', '📺', t('host.tvOnly'), t('host.tvOnlyHint'), () => {
+        location.href = `/tv/${code}`;
+      }),
+      option('.yellow', '🎮', t('host.play'), t('host.playHint'), () => void playAsVip(code, p.id)),
+    ),
+  );
 }
 
 function showHostPin(p: PublicProfile) {
@@ -1331,14 +1349,20 @@ function syncSound() {
 /**
  * No TV in the lobby: this phone (the owner's) is the speaker – the TV view runs hidden and passes
  * the game's sound on. Without a TV nothing else plays it, so the sound is on here unless the
- * player turned it off (an own choice is kept; with a TV the phone's default is off again).
+ * player turned it off (an own choice is kept; with a TV the phone's default is off again). A PC
+ * plays the game on its own screen: without a TV its sound is on by default too.
  */
 let isSpeaker = false;
-function setSpeaker(on: boolean) {
-  if (on === isSpeaker) return;
-  isSpeaker = on;
-  tvView.setSpeaker(on);
-  audio.storeAs('pp_phone_', { muted: !on });
+let soundDefault = false;
+function setSpeaker(on: boolean, tv: boolean) {
+  if (on !== isSpeaker) {
+    isSpeaker = on;
+    tvView.setSpeaker(on);
+  }
+  const def = on || (!tv && !isPhone());
+  if (def === soundDefault) return;
+  soundDefault = def;
+  audio.storeAs('pp_phone_', { muted: !def });
   sound.update();
   syncSound();
 }
@@ -1441,7 +1465,10 @@ function onMessage(m: ServerToPlayer) {
       const hostingChanged = !!state.room?.vip !== !!m.vip;
       state.room = m;
       tvView.setWanted(m.selectedScreen === 'shared');
-      setSpeaker(!!m.vip?.speaker);
+      setSpeaker(!!m.vip?.speaker, !!m.tv);
+      // the owner's picture is the TV lobby with its buttons; a game with a PC layout needs none
+      tvView.setControl(!!m.vip && !isPhone());
+      tvView.setNative(!!m.wideGame);
       if (pauseChanged) renderView();
       updateGameBar();
       const me = m.players.find((p) => p.id === state.me?.id);
