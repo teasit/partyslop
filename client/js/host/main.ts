@@ -14,7 +14,6 @@ import {
   chipStack,
   reactAvatars,
   refreshChangedPlayers,
-  type Pose,
 } from '../common/pixel.js';
 import { mountLobby } from './lobby.js';
 import { createModerator } from './moderator.js';
@@ -35,7 +34,7 @@ import type {
   SfxName,
 } from '/shared/protocol.js';
 import { SFX_NAMES } from '/shared/protocol.js';
-import { tvBuddy, wordmark } from '../common/brand.js';
+import { wordmark } from '../common/brand.js';
 import type { Rect } from '/shared/emote-layout.js';
 import { emoteSpot } from './emote-space.js';
 import { publishTopbar } from './topbar.js';
@@ -63,7 +62,6 @@ const state = {
   view: null as HostView | null,
   players: new Map<string, RoomPlayer>(),
   emotes: new Map<string, Emote>(),
-  started: false,
   connected: false,
   closed: false,
   // every lobby has its own screen address (/tv/ABCDE) – a reload returns to it
@@ -171,11 +169,6 @@ function showClosed() {
   current.inst?.destroy?.();
   current = { key: 'closed', inst: {} };
   audio.fadeOutMusic(0.5);
-  try {
-    sessionStorage.removeItem('pp_started');
-  } catch {
-    /* ignore */
-  }
   clear(app).append(
     h(
       'div.screen.center-screen.closed-screen',
@@ -337,10 +330,6 @@ let renderSeq = 0;
 async function render() {
   const seq = ++renderSeq;
   if (state.closed) return;
-  if (!state.started) {
-    mountScreen('start', mountStart);
-    return;
-  }
   const room = state.room;
   if (!room) return;
   const inGame = room.phase === 'game';
@@ -398,53 +387,8 @@ async function render() {
   }
 }
 
-function mountStart(el: HTMLElement): HostScreen {
-  el.classList.add('start-screen');
-  const demo: { color: string; pose: Pose }[] = [
-    { color: '#ff4f9a', pose: 'happy' },
-    { color: '#3ee0d0', pose: 'proud' },
-    { color: '#ffd23f', pose: 'idle' },
-    { color: '#6fdc4a', pose: 'disappointed' },
-    { color: '#4a8cff', pose: 'sad' },
-  ];
-  const tv = tvBuddy();
-  el.append(
-    wordmark('logo', tv.el),
-    h(
-      'div.avatars-row',
-      demo.map((d) => avatarEl(d, { pose: d.pose, scale: 5 })),
-    ),
-    h('div.press.blink', t('start.press')),
-    h('div.muted', t('start.hint')),
-  );
-  const go = () => {
-    window.removeEventListener('keydown', go);
-    audio.unlock();
-    audio.join();
-    markStarted();
-    render();
-  };
-  el.addEventListener('click', go);
-  window.addEventListener('keydown', go);
-  return {
-    destroy: () => {
-      window.removeEventListener('keydown', go);
-      tv.destroy();
-    },
-  };
-}
-
-function markStarted() {
-  state.started = true;
-  try {
-    sessionStorage.setItem('pp_started', '1');
-  } catch {
-    /* private mode */
-  }
-}
-
-// A TV browser may never get a click: the VIP remote wakes the screen up, and the first key press
-// or click at any time unlocks sound (browsers only allow audio after a user gesture).
+// Browsers only allow audio after a user gesture: the first key press or click at any time
+// unlocks sound, and until then a hint says so.
 const soundHint = h(
   'button.btn.yellow.small.sound-hint.hidden',
   { onclick: () => audio.unlock() },
@@ -454,28 +398,13 @@ const soundHint = h(
 document.body.append(soundHint);
 const unlockAudio = () => {
   audio.unlock();
-  setTimeout(() => soundHint.classList.toggle('hidden', audio.ready || !state.started), 50);
+  setTimeout(() => soundHint.classList.toggle('hidden', audio.ready), 50);
 };
 window.addEventListener('keydown', unlockAudio);
 window.addEventListener('pointerdown', unlockAudio);
 
-/** Skip PRESS START without a click (sound then needs one key press – the hint says so). */
-function wake() {
-  if (state.started) return;
-  markStarted();
-  render();
-  soundHint.classList.toggle('hidden', audio.ready);
-}
-
-// A reload of the same tab, a running game or a lobby that already has players: no start screen.
-try {
-  if (sessionStorage.getItem('pp_started') === '1') state.started = true;
-} catch {
-  /* ignore */
-}
-// the TV picture on the player page: no PRESS START and no sound hint (it stays silent)
-if (embed) state.started = true;
-else if (state.started) soundHint.classList.remove('hidden');
+// the TV picture on the player page stays silent: no sound hint there
+if (!embed) soundHint.classList.remove('hidden');
 
 /** The VIP's remote sets the music volume (0–100); zero mutes. */
 function onRemoteVolume(vol: number) {
@@ -484,7 +413,6 @@ function onRemoteVolume(vol: number) {
 }
 
 function onRemote(cmd: string) {
-  wake();
   if (cmd === 'music') {
     // unmuting at volume zero would stay silent (as with the TV's own switch)
     if (audio.musicMuted && audio.musicLevel === 0) audio.setMusicLevel(0.5);
@@ -521,7 +449,6 @@ function onMessage(m: ServerToHost) {
       state.players = new Map(m.players.map((p) => [p.id, p]));
       state.emotes = new Map((m.emotes || []).map((e) => [e.id, e]));
       if (m.phase === 'lobby') state.view = null;
-      if (m.phase !== 'lobby' || m.players.some((p) => p.online)) wake();
       render();
       break;
     case 'view':
@@ -538,7 +465,7 @@ function onMessage(m: ServerToHost) {
       spawnEmote(m);
       break;
     case 'joined':
-      if (state.started) audio.join();
+      audio.join();
       break;
     case 'achievement':
       showAchievement(m);
@@ -593,7 +520,7 @@ async function spawnEmote({ id, pid }: { id: string; pid: string }) {
   if (!e) return;
   // the game shows it itself (e.g. over the player's head)
   if (current.inst?.onEmote?.(pid, e)) {
-    if (state.started) audio.pop();
+    audio.pop();
     return;
   }
   if (shownEmotes.size > 80) return;
@@ -649,7 +576,7 @@ async function spawnEmote({ id, pid }: { id: string; pid: string }) {
     shownEmotes.delete(spot);
     if (objectUrl) URL.revokeObjectURL(objectUrl);
   };
-  if (state.started) audio.pop();
+  audio.pop();
   // the sender's avatar acts the emotion out – if the screen shows it and doesn't opt out
   // (a game module can return `reactions: false` from mount())
   if (e.emotion && current.inst?.reactions !== false) reactAvatars(pid, e.emotion);
@@ -667,7 +594,7 @@ function showAchievement({ pid, ach }: AchievementMsg) {
     h('div', h('div.ach-name', ach.name), h('div.who', `${p.name}${ach.first ? '' : ' (×)'}`)),
   );
   achLayer.append(el);
-  if (state.started) audio.achievement();
+  audio.achievement();
   setTimeout(() => el.classList.add('out'), 4200);
   setTimeout(() => el.remove(), 4700);
   while (achLayer.childElementCount > 5) achLayer.firstChild?.remove();

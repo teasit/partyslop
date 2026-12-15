@@ -72,10 +72,6 @@
     "by": "by",
     "pickedBy": "picked by"
   },
-  "start": {
-    "press": "PRESS START",
-    "hint": "Click or press a key to turn on sound & music"
-  },
   "lobby": {
     "join": "Join in!",
     "untranslatedTitle": "Not translated yet",

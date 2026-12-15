@@ -166,9 +166,13 @@ export function soundButton(audio: Chip, o: SoundPanelOptions = {}): SoundPanel 
     }
   }
 
+  // the icon is only swapped when it changes: a new <img> under the pointer between pointerdown
+  // and pointerup swallows the click (the first click unlocks audio, which starts the music)
+  let shownOff: boolean | null = null;
   function update() {
     const off = audio.musicMuted && audio.sfxMuted;
-    clear(button).append(emojiImg(off ? '🔇' : '🔊', size));
+    if (off !== shownOff) clear(button).append(emojiImg(off ? '🔇' : '🔊', size));
+    shownOff = off;
     button.classList.toggle('off', off);
     button.title = t(off ? 'sound.titleOff' : 'sound.title');
     button.setAttribute('aria-label', button.title);
