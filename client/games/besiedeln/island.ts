@@ -12,6 +12,8 @@
  *   new pieces drop in with a puff of dust
  * - the robber: a hooded figure under a storm cloud (rain, lightning) on its tile
  * - seagulls (with shadows), dolphins jumping out of the deep water
+ * - now and then a two-master sailing by, well off the coast and around the island's corners
+ *   (drawn in eight headings)
  * - a number chip in the middle of every tile (resource and number, 6 and 8 in red); chips with
  *   the rolled number flash after the dice, the harvest rises from the buildings
  * - the phone: corners, edges or tiles to tap glow; the chosen one shows the piece as a ghost;
@@ -21,7 +23,8 @@
  * the rim instead of the sea, red ground, rocks and craters, solar panels, ice, methane vents
  * (puffing) and rusty iron slopes; rovers instead of sheep; domes (a habitat, a glass dome city
  * with an antenna) and astronauts; a dust devil under a dust storm; landing pads with landers;
- * Phobos passing by, shooting stars, and a UFO instead of the kraken.
+ * Phobos passing by (on the ships' routes) and shooting stars, both well off the planet, and a UFO
+ * instead of the kraken.
  */
 import { ZoomView } from '/js/common/zoom.js';
 import {
@@ -47,6 +50,12 @@ import {
 const SQ3 = Math.sqrt(3);
 /** water animation frames per second (the rest runs at the display rate) */
 const WATER_FPS = 12;
+/** ships keep every pixel of their picture this far (px) off the coast … */
+const SHIP_CLEAR = 8;
+/** … and rather this far, where the sea allows (closer water costs more on the way) */
+const SHIP_ROOM = 18;
+/** the grid the ships' routes are found on (px) */
+const ROUTE_STEP = 4;
 
 // ------------------------------------------------------------------ helpers
 
@@ -312,6 +321,104 @@ const SHIP = outlined([
   '.ononnonnonnonnonoO..',
   '..OOOOOOOOOOOOOOOOO..',
 ]);
+/** the two-master sailing down-right (bow at the lower right) */
+const SHIP_SE = outlined([
+  '.....Txx............',
+  '.....Tx.............',
+  '.....T..............',
+  '...uuuuU............',
+  '..uuuuuuU...T.......',
+  '..uuuuuuU...T.......',
+  '...uuuuU..uuuuU.....',
+  '.....T...uuuuuuU....',
+  '..uuuuuuUuuuuuuU....',
+  '.uuuuuuuuUuuuuU.....',
+  '.uuuuuuuuU..T.......',
+  '..uuuuuuUuuuuuuU....',
+  '.oooOT..uuuuuuuuU...',
+  '.ooooTO.uuuuuuuuU...',
+  '..oooToouuuuuuuuU...',
+  '...oooooouuuuuuU....',
+  '.....ooonoOOT.......',
+  '.......oooooTO......',
+  '.........oooToOO....',
+  '...........oooooOO..',
+  '..............oooOO.',
+  '.................OO.',
+]);
+/** … towards the viewer (bow at the bottom) */
+const SHIP_S = outlined([
+  '.......Txx.....',
+  '.......Tx......',
+  '.......T.......',
+  '....uuuuuuU....',
+  '...uuuuuuuuU...',
+  '...uuuuuuuuU...',
+  '....uuuuuuU....',
+  '.......T.......',
+  '...uuuuuuuuU...',
+  '..uuuuuuuuuuU..',
+  '..uuuuuuuuuuU..',
+  '..uuuuuuuuuuU..',
+  '...uuuuuuuuU...',
+  '...ooooToooO...',
+  '...oonoTonoO...',
+  '....oooTooO....',
+  '....oooTooO....',
+  '.....ooooO.....',
+  '.....ooooO.....',
+  '......ooO......',
+  '.......O.......',
+]);
+/** … up-right (stern towards the viewer at the lower left) */
+const SHIP_NE = outlined([
+  '....................',
+  '....................',
+  '............xxT.....',
+  '.............xT.....',
+  '............uUUUU...',
+  '......T....uUUUUUU..',
+  '......T....uUUUUUU..',
+  '....uUUUU...uUUUU...',
+  '...uUUUUUU....T.....',
+  '...uUUUUUU.uUUUUUU..',
+  '....uUUUU.uUUUUUUUU.',
+  '......T...uUUUUUUUU.',
+  '...uUUUUUU.uUUUUUUo.',
+  '..uUUUUUUUUOooToooo.',
+  '..uUUUUUUUUooooooo..',
+  '...uUUUUUUnooooo....',
+  '.....OTooooooo......',
+  '...OooTooooo........',
+  '.Ooooooooo..........',
+  '.Oonoooo............',
+  '.Ooooo..............',
+  '.OOOOO..............',
+]);
+/** … away from the viewer (stern at the bottom) */
+const SHIP_N = outlined([
+  '.....xxT.......',
+  '......xT.......',
+  '.......T.......',
+  '....uUUUUUU....',
+  '...uUUUUUUUU...',
+  '...uUUUUUUUU...',
+  '....uUUUUUU....',
+  '.......T.......',
+  '...uUUUUUUUU...',
+  '..uUUUUUUUUUU..',
+  '..uUUUUUUUUUU..',
+  '..uUUUUUUUUUU..',
+  '...uUUUUUUUU...',
+  '....ooooooo....',
+  '...ooooooooo...',
+  '...ooooooooo...',
+  '...oonononoo...',
+  '...oOOOOOOOo...',
+  '....ooooooo....',
+  '....OOOOOOO....',
+  '...............',
+]);
 /** the kraken's head (framed: 17×18); its tentacles are drawn around it */
 const KRAKEN_ROWS = [
   '.......N.......',
@@ -547,7 +654,8 @@ interface Sprites {
   icon: Record<Res, HTMLCanvasElement>;
   hut: Map<string, HTMLCanvasElement>;
   boat: Map<string, HTMLCanvasElement>;
-  ship: { r: HTMLCanvasElement; l: HTMLCanvasElement };
+  /** by heading: 0 sailing right, 1 down-right, 2 down (towards the viewer) … 6 up, 7 up-right */
+  ship: HTMLCanvasElement[];
   kraken: { live: HTMLCanvasElement; dead: HTMLCanvasElement; hit: HTMLCanvasElement };
   /** Mars */
   dome: Map<string, HTMLCanvasElement>;
@@ -582,7 +690,11 @@ function marsSprites(): Sprites {
     hut: new Map(),
     boat: new Map(),
     dome: new Map(),
-    ship: { r: ship, l: flipX(ship) },
+    // Phobos only looks left or right
+    ship: (() => {
+      const l = flipX(ship);
+      return [ship, ship, ship, l, l, l, ship, ship];
+    })(),
     kraken: {
       live: sprite(UFO, P),
       dead: sprite(UFO_SNAPPED, P),
@@ -638,8 +750,10 @@ function islandSprites(): Sprites {
     hut: new Map(),
     boat: new Map(),
     ship: (() => {
-      const r = sprite(SHIP, PAL);
-      return { r, l: flipX(r) };
+      const [e, se, south, ne, north] = [SHIP, SHIP_SE, SHIP_S, SHIP_NE, SHIP_N].map((rows) =>
+        sprite(rows, PAL),
+      );
+      return [e, se, south, flipX(se), flipX(e), flipX(ne), north, ne];
     })(),
     kraken: {
       live: sprite(KRAKEN, { ...PAL, ...KRAKEN_PAL }),
@@ -958,12 +1072,20 @@ interface Meteor {
   at: number;
 }
 
-/** A ship passing by on the open sea (x: its middle, y: its keel; v px/s, dir: sailing right / left). */
+/**
+ * A ship passing by on the open sea (Mars: Phobos in the sky): it follows `path` from one edge of
+ * the picture to another, `s` px along it (x: its middle, y: its keel; v px/s; heading: see
+ * Sprites.ship).
+ */
 interface Ship {
+  path: [number, number][];
+  /** the path's length up to each point */
+  at: number[];
+  s: number;
   x: number;
   y: number;
-  dir: 1 | -1;
   v: number;
+  heading: number;
   wake: number;
 }
 /** The kraken on the island: where it rose (x, y: its middle at the waterline) and what it went through. */
@@ -1059,8 +1181,10 @@ export class Island {
   ships: Ship[] = [];
   meteors: Meteor[] = [];
   nextMeteor = 3;
-  /** keel rows where a ship can cross the whole picture on open water */
-  lanes: number[] = [];
+  /** where a ship (its whole picture) fits, on a grid of ROUTE_STEP px (gw × gh nodes) */
+  sea: Uint8Array | null = null;
+  gw = 0;
+  gh = 0;
   nextShip = 12 + Math.random() * 18;
   kraken: Kraken | null = null;
   /** the last kraken seen (one that sank stays gone while the table still has it) */
@@ -1156,7 +1280,7 @@ export class Island {
     this.paintLand();
     this.placeObjects();
     this.drawHarbors();
-    this.findLanes();
+    this.findSea();
     this.robber = table.robber;
     this.stormPos = [...this.robberSpot(table.robber, 'cloud')];
     this.robberPos = [...this.robberSpot(table.robber, 'figure')];
@@ -1563,19 +1687,184 @@ export class Island {
   }
 
   /**
-   * Where ships pass: keel rows from which a whole ship is open water all the way across (above
-   * or below the island, clear of piers and signs); the tops of its masts may stand above the picture.
+   * Where ships may sail: the nodes of a ROUTE_STEP grid where a whole ship (any heading) stays
+   * SHIP_CLEAR px or more off the coast, clear of piers and signs. Outside the picture is open sea
+   * (ships come in from there; the tops of their masts may stand above it).
    */
-  findLanes() {
+  findSea() {
     const { W, H } = this;
-    const h = sprites(this.world).ship.r.height;
-    const rowFree = new Uint8Array(H);
-    for (let y = 0; y < H; y++) rowFree[y] = this.free(0, y, W - 1, y, 4) ? 1 : 0;
-    for (let y = h - 7; y < H - 1; y++) {
-      let ok = true;
-      for (let r = Math.max(0, y - h + 1); r <= y + 1 && ok; r++) ok = rowFree[r] === 1;
-      if (ok) this.lanes.push(y);
+    const pics = sprites(this.world).ship;
+    const bw = Math.max(...pics.map((c) => c.width));
+    const bh = Math.max(...pics.map((c) => c.height));
+    // a summed table of the pixels a ship must stay off
+    const W1 = W + 1;
+    const sat = new Int32Array(W1 * (H + 1));
+    for (let y = 0; y < H; y++) {
+      let row = 0;
+      for (let x = 0; x < W; x++) {
+        const i = y * W + x;
+        if (this.land[i] || this.wdist[i] < SHIP_CLEAR || this.decoAt[i]) row++;
+        sat[(y + 1) * W1 + x + 1] = sat[y * W1 + x + 1] + row;
+      }
     }
+    const bad = (x0: number, y0: number, x1: number, y1: number) => {
+      x0 = Math.max(0, x0);
+      y0 = Math.max(0, y0);
+      x1 = Math.min(W - 1, x1);
+      y1 = Math.min(H - 1, y1);
+      if (x0 > x1 || y0 > y1) return 0;
+      return (
+        sat[(y1 + 1) * W1 + x1 + 1] -
+        sat[y0 * W1 + x1 + 1] -
+        sat[(y1 + 1) * W1 + x0] +
+        sat[y0 * W1 + x0]
+      );
+    };
+    const gw = (this.gw = Math.floor((W - 1) / ROUTE_STEP) + 1);
+    const gh = (this.gh = Math.floor((H - 1) / ROUTE_STEP) + 1);
+    const sea = (this.sea = new Uint8Array(gw * gh));
+    const half = Math.ceil(bw / 2);
+    for (let gy = 0; gy < gh; gy++)
+      for (let gx = 0; gx < gw; gx++) {
+        const x = gx * ROUTE_STEP;
+        const y = gy * ROUTE_STEP;
+        sea[gy * gw + gx] = bad(x - half, y - bh + 1, x + half, y + 1) ? 0 : 1;
+      }
+  }
+
+  /**
+   * A way across the open sea, from one edge of the picture to another (null: there is none):
+   * the cheapest on the grid, where water closer than SHIP_ROOM to the coast costs more – the
+   * ships keep well off the island and turn around its corners. Smoothed, and begun and ended
+   * outside the picture.
+   */
+  route(): [number, number][] | null {
+    const { gw, gh, sea, W, H } = this;
+    if (!sea) return null;
+    const n = gw * gh;
+    const pics = sprites(this.world).ship;
+    const bw = Math.max(...pics.map((c) => c.width));
+    const bh = Math.max(...pics.map((c) => c.height));
+    const side = (k: number) => {
+      const gx = k % gw;
+      const gy = Math.floor(k / gw);
+      return gx === 0 ? 0 : gx === gw - 1 ? 2 : gy === 0 ? 1 : gy === gh - 1 ? 3 : -1;
+    };
+    const edges: number[] = [];
+    for (let k = 0; k < n; k++) if (sea[k] && side(k) >= 0) edges.push(k);
+    if (edges.length < 2) return null;
+    const start = edges[Math.floor(Math.random() * edges.length)];
+    const pos = (k: number): [number, number] => [
+      (k % gw) * ROUTE_STEP,
+      Math.floor(k / gw) * ROUTE_STEP,
+    ];
+    const room = (k: number) => {
+      const [x, y] = pos(k);
+      return this.wdist[Math.min(H - 1, y) * W + Math.min(W - 1, x)];
+    };
+    // Dijkstra on the grid (8 neighbours, no cutting past a corner of land)
+    const dist = new Float32Array(n).fill(Infinity);
+    const from = new Int32Array(n).fill(-1);
+    const heap: number[] = [];
+    const push = (k: number) => {
+      heap.push(k);
+      for (let i = heap.length - 1; i > 0;) {
+        const p = (i - 1) >> 1;
+        if (dist[heap[p]] <= dist[heap[i]]) break;
+        [heap[p], heap[i]] = [heap[i], heap[p]];
+        i = p;
+      }
+    };
+    const pop = () => {
+      const top = heap[0];
+      const last = heap.pop()!;
+      if (heap.length) {
+        heap[0] = last;
+        for (let i = 0; ;) {
+          const a = 2 * i + 1;
+          const b = a + 1;
+          let m = i;
+          if (a < heap.length && dist[heap[a]] < dist[heap[m]]) m = a;
+          if (b < heap.length && dist[heap[b]] < dist[heap[m]]) m = b;
+          if (m === i) break;
+          [heap[m], heap[i]] = [heap[i], heap[m]];
+          i = m;
+        }
+      }
+      return top;
+    };
+    dist[start] = 0;
+    push(start);
+    const done = new Uint8Array(n);
+    while (heap.length) {
+      const k = pop();
+      if (done[k]) continue;
+      done[k] = 1;
+      const gx = k % gw;
+      const gy = Math.floor(k / gw);
+      for (let dy = -1; dy <= 1; dy++)
+        for (let dx = -1; dx <= 1; dx++) {
+          if (!dx && !dy) continue;
+          const x = gx + dx;
+          const y = gy + dy;
+          if (x < 0 || y < 0 || x >= gw || y >= gh) continue;
+          const j = y * gw + x;
+          if (!sea[j] || done[j]) continue;
+          if (dx && dy && !(sea[gy * gw + x] && sea[y * gw + gx])) continue;
+          const near = Math.max(0, SHIP_ROOM - room(j)) / SHIP_ROOM;
+          // close under the top edge the masts are cut off: a little dearer too
+          const cut = Math.max(0, bh - y * ROUTE_STEP) / bh;
+          const d = dist[k] + (dx && dy ? Math.SQRT2 : 1) * (1 + 4 * near + 2 * cut);
+          if (d < dist[j]) {
+            dist[j] = d;
+            from[j] = k;
+            push(j);
+          }
+        }
+    }
+    // the far end: another edge, a good way off
+    const [sx, sy] = pos(start);
+    const ends = edges.filter((k) => {
+      const [x, y] = pos(k);
+      return (
+        side(k) !== side(start) &&
+        dist[k] < Infinity &&
+        Math.hypot(x - sx, y - sy) > Math.min(W, H) * 0.6
+      );
+    });
+    if (!ends.length) return null;
+    const goal = ends[Math.floor(Math.random() * ends.length)];
+    const pts: [number, number][] = [];
+    for (let k = goal; k >= 0; k = from[k]) pts.unshift(pos(k));
+    // smoothed: no zigzag of grid steps (a moving average stays in the open water around it)
+    const out = pts.map((p, i): [number, number] => {
+      if (i < 2 || i > pts.length - 3) return p;
+      let x = 0;
+      let y = 0;
+      for (let d = -2; d <= 2; d++) {
+        x += pts[i + d][0];
+        y += pts[i + d][1];
+      }
+      return [x / 5, y / 5];
+    });
+    // in from outside the picture, out again
+    const outside = ([x, y]: [number, number], k: number): [number, number] => {
+      const sd = side(k);
+      return sd === 0 ? [-bw, y] : sd === 2 ? [W + bw, y] : sd === 1 ? [x, -2] : [x, H + bh];
+    };
+    return [outside(out[0], start), ...out, outside(out[out.length - 1], goal)];
+  }
+
+  /** Where a ship is `s` px along its path. */
+  along(sh: Ship, s: number): [number, number] {
+    const { path, at } = sh;
+    let i = 1;
+    while (i < at.length - 1 && at[i] < s) i++;
+    const f = Math.max(0, Math.min(1, (s - at[i - 1]) / (at[i] - at[i - 1] || 1)));
+    return [
+      path[i - 1][0] + (path[i][0] - path[i - 1][0]) * f,
+      path[i - 1][1] + (path[i][1] - path[i - 1][1]) * f,
+    ];
   }
 
   /** Where the kraken rises off coastal edge e: open water as near that coast as it fits. */
@@ -1926,29 +2215,46 @@ export class Island {
         this.splash(d.x + d.dir * 26, d.y);
       }
     }
-    // now and then a big ship passes by on the open sea (one at a time)
-    if (this.lanes.length && !this.ships.length && (this.nextShip -= dt) <= 0) {
-      const dir = Math.random() < 0.5 ? 1 : -1;
-      const w = sprites(this.world).ship.r.width;
-      this.ships.push({
-        x: dir > 0 ? -w : W + w,
-        y: this.lanes[Math.floor(Math.random() * this.lanes.length)],
-        dir,
-        v: 8 + Math.random() * 5,
-        wake: 0,
-      });
+    // now and then a big ship passes by on the open sea (one at a time), well off the coast
+    if (!this.ships.length && (this.nextShip -= dt) <= 0) {
       this.nextShip = 25 + Math.random() * 35;
+      const path = this.route();
+      if (path) {
+        const at = [0];
+        for (let i = 1; i < path.length; i++)
+          at.push(at[i - 1] + Math.hypot(path[i][0] - path[i - 1][0], path[i][1] - path[i - 1][1]));
+        this.ships.push({
+          path,
+          at,
+          s: 0,
+          x: path[0][0],
+          y: path[0][1],
+          v: 8 + Math.random() * 5,
+          heading: -1,
+          wake: 0,
+        });
+      }
     }
     for (const sh of this.ships) {
-      sh.x += sh.dir * sh.v * (this.mars ? 0.5 : 1) * dt;
+      sh.s += sh.v * (this.mars ? 0.5 : 1) * dt;
+      [sh.x, sh.y] = this.along(sh, sh.s);
+      // the heading (one of eight) from a little way ahead; it only turns once clearly off the old one
+      const [ax, ay] = this.along(sh, sh.s + 8);
+      const a = Math.atan2(ay - sh.y, ax - sh.x);
+      const off = (h: number) =>
+        Math.abs(((a - (h * Math.PI) / 4 + 3 * Math.PI) % (2 * Math.PI)) - Math.PI);
+      if (sh.heading < 0 || off(sh.heading) > Math.PI / 8 + 0.15)
+        sh.heading = (Math.round(a / (Math.PI / 4)) + 8) % 8;
       if (this.mars || (sh.wake -= dt) > 0) continue;
       sh.wake = 0.1;
       // foam trailing behind the stern
+      const cx = Math.cos((sh.heading * Math.PI) / 4);
+      const cy = Math.sin((sh.heading * Math.PI) / 4);
       this.particles.push({
-        x: sh.x - sh.dir * (9 + Math.random() * 3),
-        y: sh.y - Math.random() * 2,
-        vx: -sh.dir * (2 + Math.random() * 3),
-        vy: 0,
+        x: sh.x - cx * (9 + Math.random() * 3),
+        y: sh.y - cy * 5 - Math.random() * 2,
+        vx: -cx * (2 + Math.random() * 3),
+        vy: -cy * (1 + Math.random() * 2),
         life: 0,
         max: 1 + Math.random() * 0.6,
         color: Math.random() < 0.5 ? '#e8fbff' : '#a8e2ff',
@@ -1956,7 +2262,7 @@ export class Island {
         g: 0,
       });
     }
-    this.ships = this.ships.filter((sh) => sh.x > -40 && sh.x < W + 40);
+    this.ships = this.ships.filter((sh) => sh.s < sh.at[sh.at.length - 1]);
     // the kraken: bubbles while it sinks; gone once it is under
     const kr = this.kraken;
     if (kr) {
@@ -2044,19 +2350,31 @@ export class Island {
     if (this.bolt > 0) this.bolt -= dt;
   }
 
-  /** Mars: a shooting star now and then, high in the sky. */
+  /** Mars: a shooting star now and then, high in the sky – its whole streak well off the planet. */
   stepMeteors(dt: number) {
-    const { W } = this;
+    const { W, H } = this;
     if ((this.nextMeteor -= dt) <= 0) {
       this.nextMeteor = 4 + Math.random() * 7;
-      const dir = Math.random() < 0.5 ? 1 : -1;
-      this.meteors.push({
-        x: dir > 0 ? Math.random() * W * 0.6 : W * 0.4 + Math.random() * W * 0.6,
-        y: 4 + Math.random() * 30,
-        vx: dir * (70 + Math.random() * 40),
-        vy: 28 + Math.random() * 16,
-        at: this.t,
-      });
+      for (let tries = 0; tries < 8; tries++) {
+        const dir = Math.random() < 0.5 ? 1 : -1;
+        const m = {
+          x: dir > 0 ? Math.random() * W * 0.6 : W * 0.4 + Math.random() * W * 0.6,
+          y: 4 + Math.random() * 30,
+          vx: dir * (70 + Math.random() * 40),
+          vy: 28 + Math.random() * 16,
+          at: this.t,
+        };
+        let clear = true;
+        for (let k = 0; k <= 9 && clear; k++) {
+          const x = Math.round(m.x + m.vx * k * 0.1);
+          const y = Math.round(m.y + m.vy * k * 0.1);
+          if (x >= 0 && x < W && y >= 0 && y < H) clear = this.wdist[y * W + x] >= SHIP_CLEAR;
+        }
+        if (clear) {
+          this.meteors.push(m);
+          break;
+        }
+      }
     }
     this.meteors = this.meteors.filter((m) => this.t - m.at < 0.9);
   }
@@ -2290,7 +2608,7 @@ export class Island {
 
     // ships passing by, rocking a little
     for (const sh of this.ships) {
-      const img = sh.dir > 0 ? sp.ship.r : sp.ship.l;
+      const img = sp.ship[sh.heading];
       const bob = Math.round(Math.sin(t * 1.4 + sh.v) * 0.6);
       ctx.drawImage(img, Math.round(sh.x - img.width / 2), sh.y - img.height + 1 + bob);
     }
