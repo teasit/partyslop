@@ -178,6 +178,10 @@ the big-screen behaviour on a phone. Games that need the big screen are up to th
 the QR code to hold up for the others. The link is `<address>/<code>`, the same as the TV's QR
 code.
 
+**Players from the remote:** the remote's lobby view lists the players. **🤖 Bot** adds a bot (up
+to 8, to try games out), ✕ removes a bot at once and signs a person out after a second tap – like
+the TV's kick mode. The VIP's own phone has no ✕.
+
 1. Admin page (`:8081`) → enter a 4–8 digit PIN next to a profile → **VIP** (or create a new VIP
    with name + PIN).
 2. In the lobby that VIP opened, their phone has a 🎮 button: game selection, settings, start,

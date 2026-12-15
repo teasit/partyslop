@@ -163,7 +163,11 @@ const sound = soundButton(audio, {
   note: t('sound.phoneNote'),
   onChange: () => syncSound(),
 });
-const remote = createRemote({ send: (m) => state.ws?.send(m), room: () => state.room });
+const remote = createRemote({
+  send: (m) => state.ws?.send(m),
+  room: () => state.room,
+  me: () => state.me?.id ?? null,
+});
 // 🚩 for the lobby's VIP: problem reports as prefilled GitHub issues (the screen goes into the report)
 const reporter = createReporter({
   send: (m) => state.ws?.send({ t: 'vip', cmd: m }),

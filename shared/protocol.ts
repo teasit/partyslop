@@ -89,6 +89,9 @@ export interface RoomPlayer extends PublicProfile {
 export type MotionState = 'ok' | 'none' | 'ask' | 'denied' | 'insecure' | 'unknown';
 
 /** What a game needs from the phones (shown in the lobby next to players that lack it). */
+/** bots a lobby can have (server/lobbybots.ts; the TV and the remote grey out "+ Bot") */
+export const MAX_BOTS = 8;
+
 export type GameNeed = 'motion';
 
 /**

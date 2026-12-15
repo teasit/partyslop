@@ -12,11 +12,9 @@ import {
   type RoomPlayer,
   type SchemaField,
   type Settings,
+  MAX_BOTS,
 } from '/shared/protocol.js';
 import { wordmark } from '../common/brand.js';
-
-/** keep in sync with MAX_BOTS in server/lobbybots.ts */
-const MAX_BOTS = 8;
 
 /**
  * Lobby: join info (QR + code) on the left, the connected players on the right and in between two

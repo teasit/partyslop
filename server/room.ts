@@ -81,6 +81,9 @@ const IN_DOCKER = fs.existsSync('/.dockerenv');
  */
 const VIP_COMMANDS = new Set<string>([
   'settings',
+  'kick',
+  'addBot',
+  'removeBot',
   'select',
   'start',
   'again',
@@ -1420,6 +1423,8 @@ export class Room {
     const cmd = msg?.cmd;
     if (!this.owner || ws.pid !== this.owner || !this.d.store.profile(ws.pid)?.vip) return;
     if (typeof cmd?.t !== 'string') return;
+    // the remote can't sign out its own phone
+    if (cmd.t === 'kick' && (cmd as { id?: unknown }).id === ws.pid) return;
     if (REMOTE_ONLY.has(cmd.t)) {
       this.toHosts({ t: 'remote', cmd: cmd.t as 'music' | 'sfx' });
       return;
