@@ -1,0 +1,241 @@
+{
+  "name": "Blitzputzer",
+  "tagline": "Zähneputzen in 10 Sekunden.",
+  "pitchDate": "2017-07",
+  "origin": "crowd",
+  "tier": { "multiplier": 0, "label": "Pleite" },
+  "sources": {
+    "pcw17": {
+      "title": "PC-Welt: „Amabrush: Kickstarter-Projekt reinigt Zähne in 10 Sekunden“, 06.07.2017",
+      "url": "https://www.pcwelt.de/article/1165622/amabrush-kickstarter-projekt-reinigt-zaehne-in-10-sekunden.html"
+    },
+    "pcw19": {
+      "title": "PC-Welt: „Aus für 10-Sekunden-Zahnbürste: Amabrush pleite“, 05.06.2019",
+      "url": "https://www.pcwelt.de/article/1178114/aus-fuer-10-sekunden-zahnbuerste-amabrush-pleite.html"
+    }
+  },
+  "facts": [
+    {
+      "value": "10 Sekunden",
+      "claim": "versprochene Putzdauer",
+      "source": "pcw17",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "50.000 €",
+      "claim": "Ziel der Crowdfunding-Kampagne; Anfang Juli 2017 um mehr als das Dreifache übertroffen",
+      "source": "pcw17",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "79 €",
+      "claim": "Basis-Set in der Kampagne: Handstück, Mundstück, eine Zahnpasta-Kapsel, Ladestation",
+      "source": "pcw17",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "6 €",
+      "claim": "Ersatz-Mundstück, Wechsel alle drei bis sechs Monate",
+      "source": "pcw17",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "3 €",
+      "claim": "Zahnpasta-Kapsel, reicht laut Hersteller etwa einen Monat; nur eigene Kapseln passen",
+      "source": "pcw17",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "1 Monat",
+      "claim": "Mindestlaufzeit des Handstück-Akkus bei voller Ladung",
+      "source": "pcw17",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Vibration",
+      "claim": "Handstück vibriert, das flexible Mundstück überträgt die Schwingungen auf alle Zähne und verteilt die Zahnpasta",
+      "source": "pcw17",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Dezember 2017",
+      "claim": "angekündigter Beginn der Auslieferung, Betaversion im Oktober",
+      "source": "pcw17",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "48–60 €",
+      "claim": "Umsatz mit Verbrauchsteilen pro Kunde und Jahr: 12 Kapseln plus 2–4 Mundstücke",
+      "source": "calc",
+      "via": "12 × 3 € + 2–4 × 6 €"
+    },
+    {
+      "value": "0,5 / 4,8 / 48 Mio. €",
+      "claim": "Verbrauchsteile-Umsatz pro Jahr bei 10.000 / 100.000 / 1 Mio. Kunden",
+      "source": "calc",
+      "via": "Kunden × 48 €"
+    },
+    {
+      "value": "3,2 Mio. €",
+      "claim": "Crowdfunding-Ergebnis 2017",
+      "source": "pcw19",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "über 26.000",
+      "claim": "Unterstützer der Kampagne",
+      "source": "pcw19",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Ende 2018",
+      "claim": "erste Besteller werden beliefert, nach mehreren Verschiebungen; im Oktober 2018 musste ein neuer Hersteller für das Mundstück gesucht werden",
+      "source": "pcw19",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Kritik",
+      "claim": "Die Bürste reinigte laut Bericht nicht wie versprochen gründlich in so kurzer Zeit; viele Kunden tauschten um",
+      "source": "pcw19",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "April 2019",
+      "claim": "zwei Investoren springen ab, nachdem eine drohende Sammelklage von Verbraucherschützern bekannt wurde",
+      "source": "pcw19",
+      "via": "Mitteilung der Firma an Kunden"
+    },
+    {
+      "value": "05.06.2019",
+      "claim": "Bericht: Firma gibt ihre Insolvenz per E-Mail an die Kunden bekannt",
+      "source": "pcw19",
+      "via": "Artikeltext"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Blitzputzer",
+      "text": "Zähneputzen in 10 Sekunden.",
+      "kicker": "Die erste Zahnbürste, die alle Zähne gleichzeitig putzt.",
+      "art": ["brush"],
+      "notes": [
+        "Begrüßen, Namen sagen",
+        "Ein Satz: Mundstück rein, Knopf drücken, fertig",
+        "Frage: Wer putzt wirklich jedes Mal drei Minuten?"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Zähneputzen nervt",
+      "bullets": [
+        "Zweimal am Tag, minutenlang",
+        "Kaum jemand hält die Zeit ein",
+        "Die hinteren Zähne kommen zu kurz"
+      ],
+      "art": ["oldbrush"],
+      "notes": [
+        "Jeder weiß es, keiner macht's richtig",
+        "Seit Jahrzehnten dieselbe Bürste – nur mit Motor"
+      ]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Ein weiches Mundstück, das wie ein Zahnabdruck geformt ist. Es vibriert und putzt alle Zähne auf einmal.",
+      "bullets": [
+        "Fertig in 10 Sekunden",
+        "Kein Schrubben, keine Technik",
+        "Akku hält mindestens 1 Monat"
+      ],
+      "art": ["brush", "capsule"],
+      "notes": [
+        "Mundstück + Handstück halten magnetisch zusammen",
+        "Zahnpasta kommt automatisch aus der Kapsel"
+      ]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        { "art": "brush", "text": "Mundstück in den Mund" },
+        { "art": "timer", "text": "Antippen – 10 Sekunden vibrieren" },
+        { "art": "smile", "text": "Ausspülen, fertig" }
+      ],
+      "notes": [
+        "Drei Schritte, schnell erzählt – passt zum Produkt",
+        "Keine App, kein WLAN: einfach nur putzen"
+      ]
+    },
+    {
+      "layout": "model",
+      "title": "Geschäftsmodell",
+      "cards": [
+        { "value": "79 €", "label": "Basis-Set in der Kampagne" },
+        { "value": "48–60 €", "label": "Verbrauchsteile pro Kunde und Jahr" }
+      ],
+      "text": "Kapsel für 3 € pro Monat, neues Mundstück für 6 € alle drei bis sechs Monate. Nur unsere Kapseln passen.",
+      "notes": [
+        "Wie beim Rasierer: Gerät einmal, Klingen immer wieder",
+        "Die Zahl pro Kunde und Jahr laut sagen"
+      ]
+    },
+    {
+      "layout": "bullets",
+      "title": "Stand der Kampagne",
+      "bullets": [
+        "Ziel: 50.000 €",
+        "Schon mehr als das Dreifache erreicht",
+        "Betaversion im Oktober",
+        "Auslieferung ab Dezember 2017"
+      ],
+      "notes": ["Die Nachfrage ist riesig", "Liefertermin steht"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Fahrplan",
+      "items": [
+        { "date": "Juli 2017", "text": "Crowdfunding läuft" },
+        { "date": "Okt 2017", "text": "Betaversion" },
+        { "date": "Dez 2017", "text": "Auslieferung beginnt" }
+      ],
+      "notes": ["Wofür ist das Geld? Werkzeuge für das Mundstück", "In fünf Monaten beim Kunden"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Verbrauchsteile pro Jahr",
+      "bars": [
+        { "label": "10.000 Kunden", "value": 480000, "text": "0,5 Mio. €" },
+        { "label": "100.000 Kunden", "value": 4800000, "text": "4,8 Mio. €" },
+        { "label": "1 Mio. Kunden", "value": 48000000, "text": "48 Mio. €" }
+      ],
+      "footnote": "Annahme: 48 € Verbrauchsteile pro Kunde und Jahr. Rechenbeispiel, keine Prognose.",
+      "notes": [
+        "Jeder Mensch putzt Zähne – der Markt ist die ganze Welt",
+        "Das Gerät kommt noch obendrauf"
+      ]
+    }
+  ],
+  "reveal": {
+    "basis": "Amabrush (Österreich)",
+    "headline": "Die 10-Sekunden-Bürste putzte nicht so gründlich wie versprochen.",
+    "timeline": [
+      { "date": "2017", "text": "Die Kampagne bringt 3,2 Mio. € von über 26.000 Unterstützern." },
+      {
+        "date": "Okt 2018",
+        "text": "Der erste Hersteller liefert das Mundstück nicht in ausreichender Qualität – ein neuer muss her."
+      },
+      {
+        "date": "Ende 2018",
+        "text": "Erste Besteller erhalten ihr Gerät, ein Jahr später als geplant. Viele tauschen um."
+      },
+      {
+        "date": "April 2019",
+        "text": "Zwei Investoren springen ab, nachdem eine drohende Sammelklage bekannt wird."
+      },
+      { "date": "5. Juni 2019", "text": "Die Firma gibt ihre Insolvenz bekannt." }
+    ],
+    "summary": "3,2 Mio. € Crowdfunding, ein Jahr Verspätung, enttäuschte Kunden – im Juni 2019 war die Firma insolvent.",
+    "art": "common/wilted"
+  }
+}

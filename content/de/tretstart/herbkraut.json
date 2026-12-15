@@ -1,0 +1,183 @@
+{
+  "name": "Herbkraut",
+  "tagline": "Bitter ist das neue Süß.",
+  "pitchDate": "2019-10",
+  "origin": "tv",
+  "tier": { "multiplier": 8, "label": "Riesenerfolg" },
+  "sources": {
+    "dhdl": {
+      "title": "Wikipedia (de): Gründershow, Staffel 6 (Version vom 27. September 2025)",
+      "url": "https://de.wikipedia.org/w/index.php?title=Die_H%C3%B6hle_der_L%C3%B6wen%2FStaffel_6&oldid=260088354"
+    },
+    "omr": {
+      "title": "OMR, 27.01.2021",
+      "url": "https://omr.com/de/daily/judith-williams-bitterliebe-omr-podcast"
+    }
+  },
+  "facts": [
+    {
+      "value": "Bitterstoffe",
+      "claim": "Nahrungsergänzung auf Basis von Bitterstoffen; Bestseller sind die Tropfen",
+      "source": "omr",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "€100.000",
+      "claim": "Umsatz im dritten Monat nach dem Start",
+      "source": "omr",
+      "via": "Angabe eines Gründers"
+    },
+    {
+      "value": "€200.000 für 12,5 %",
+      "claim": "Angebot der Gründer in einer Gründershow",
+      "source": "dhdl",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "08.10.2019",
+      "claim": "Ausstrahlung des Auftritts",
+      "source": "dhdl",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "€240",
+      "claim": "Umsatz pro Kunde und Jahr bei 1 Fläschchen im Monat",
+      "source": "calc",
+      "via": "12 × €20 (Annahme)"
+    },
+    {
+      "value": "€200.000 für 20 %",
+      "claim": "Deal mit einer Investorin der Show",
+      "source": "dhdl",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "18–20 Mio. €",
+      "claim": "Erlös für 60 % der Firma beim Teilverkauf Ende Dezember 2020",
+      "source": "omr",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "knapp €10 Mio.",
+      "claim": "Jahresumsatz (Stand Januar 2021)",
+      "source": "omr",
+      "via": "Angabe eines Gründers"
+    },
+    { "value": "über €1 Mio.", "claim": "Gewinn", "source": "omr", "via": "Angabe eines Gründers" },
+    { "value": "5", "claim": "Leute im Team", "source": "omr", "via": "Artikeltext" },
+    {
+      "value": "25 %",
+      "claim": "Anteil des Umsatzes, der über Fernsehauftritte kommt",
+      "source": "omr",
+      "via": "Angabe eines Gründers"
+    },
+    {
+      "value": "€30–33 Mio.",
+      "claim": "Wert der ganzen Firma, hochgerechnet aus dem Teilverkauf",
+      "source": "calc",
+      "via": "18–20 Mio. € ÷ 0,6"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Herbkraut",
+      "text": "Bitter ist das neue Süß.",
+      "kicker": "Wir suchen Investoren für eine vergessene Zutat.",
+      "art": ["drops"],
+      "notes": ["Begrüßen, Namen sagen", "Frage: Wann habt ihr zuletzt etwas Bitteres gegessen?"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Alles schmeckt nur noch süß",
+      "bullets": [
+        "Süßes gibt es an jeder Ecke",
+        "Bitteres kommt kaum noch auf den Teller",
+        "Viele kennen den Geschmack gar nicht mehr"
+      ],
+      "art": ["sweets"],
+      "notes": ["Das Problem kurz und klar", "Wer mag eigentlich Chicorée?"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Tropfen aus bitteren Kräutern – ein paar davon nach dem Essen.",
+      "bullets": [
+        "Auf Basis von Bitterstoffen",
+        "Fläschchen für die Handtasche",
+        "Bald auch als Tee, Kapseln und Pulver"
+      ],
+      "art": ["drops", "herb"],
+      "notes": ["Keine Heilversprechen machen!", "Es geht um Geschmack und Gewohnheit"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        { "art": "drops", "text": "Fläschchen aufschrauben" },
+        { "art": "spoon", "text": "Ein paar Tropfen auf den Löffel" },
+        { "art": "common/heart", "text": "Bitter statt Nachtisch" }
+      ],
+      "notes": [
+        "Drei Schritte, langsam erklären",
+        "Die Jury probieren lassen – Gesichter beobachten"
+      ]
+    },
+    {
+      "layout": "bullets",
+      "title": "Unser Vorsprung",
+      "bullets": [
+        "Im dritten Monat schon €100.000 Umsatz",
+        "Verkauf direkt online, Werbung in sozialen Netzwerken",
+        "Kunden bestellen regelmäßig nach",
+        "Kleines Team, wenig Kosten"
+      ],
+      "notes": ["Die Zahl laut sagen", "Wir verdienen ab dem ersten Tag"]
+    },
+    {
+      "layout": "model",
+      "title": "Unser Angebot",
+      "cards": [
+        { "value": "€200.000", "label": "suchen wir" },
+        { "value": "12,5 %", "label": "der Firma bekommt ihr dafür" }
+      ],
+      "text": "Ein Fläschchen im Monat: im Rechenbeispiel €240 Umsatz pro Kunde und Jahr.",
+      "notes": ["Klar sagen, wie viel ihr wollt", "Wir suchen vor allem Reichweite"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Team & nächste Schritte",
+      "items": [
+        { "date": "Start", "text": "Zwei Gründer, ein Produkt: die Tropfen" },
+        { "date": "Heute", "text": "Online-Shop läuft, erste Stammkunden" },
+        { "date": "Als Nächstes", "text": "Drogerien, Fernsehen, neue Produkte" }
+      ],
+      "notes": ["Wofür ist das Geld?", "Fernsehen bringt neue Kunden"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz pro Jahr",
+      "bars": [
+        { "label": "5.000 Kunden", "value": 1200000, "text": "€1,2 Mio." },
+        { "label": "20.000 Kunden", "value": 4800000, "text": "€4,8 Mio." },
+        { "label": "50.000 Kunden", "value": 12000000, "text": "€12 Mio." }
+      ],
+      "footnote": "Annahme: 1 Fläschchen (€20) pro Monat. Rechenbeispiel, keine Prognose.",
+      "notes": ["Stammkunden sind Gold wert", "Groß denken!"]
+    }
+  ],
+  "reveal": {
+    "basis": "Bitterliebe (Deutschland)",
+    "headline": "Gut ein Jahr nach der Show wurde die Mehrheit für einen zweistelligen Millionenbetrag verkauft.",
+    "timeline": [
+      { "date": "Okt 2019", "text": "Auftritt in einer Gründershow: Deal über €200.000 für 20 %." },
+      { "date": "Dez 2020", "text": "Teilverkauf: 60 % der Firma bringen 18–20 Mio. €." },
+      {
+        "date": "Jan 2021",
+        "text": "Knapp €10 Mio. Jahresumsatz, über €1 Mio. Gewinn – mit 5 Leuten im Team."
+      }
+    ],
+    "summary": "Hochgerechnet war die ganze Firma beim Teilverkauf €30–33 Mio. wert – in der Show waren es €1 Mio.",
+    "art": "drops"
+  }
+}

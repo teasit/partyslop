@@ -1,0 +1,227 @@
+{
+  "name": "Flitzbrett",
+  "tagline": "Das Skateboard mit Motor in den Rollen.",
+  "pitchDate": "2016-12",
+  "origin": "tv",
+  "tier": { "multiplier": 0, "label": "Pleite" },
+  "sources": {
+    "show": {
+      "title": "Wikipedia: Gründershow, Staffel 8 (Version vom 17. Mai 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Shark_Tank_season_8&oldid=1354672683"
+    },
+    "tc": {
+      "title": "TechCrunch (Jonathan Shieber), 16. November 2017",
+      "url": "https://techcrunch.com/2017/11/16/inboard-technology-raises-8-million-to-be-the-tesla-of-electric-skateboards"
+    },
+    "electrek": {
+      "title": "Electrek (Micah Toll), 2. Dezember 2019",
+      "url": "https://electrek.co/?p=113330"
+    }
+  },
+  "facts": [
+    { "value": "2014", "claim": "Gründungsjahr", "source": "tc", "via": "Artikeltext" },
+    {
+      "value": "knapp $500.000",
+      "claim": "Per Crowdfunding eingesammelt",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Motoren in den Rollen",
+      "claim": "Antrieb sitzt in den Rädern, kein Riemen nötig",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Wechselakku",
+      "claim": "Der Akku lässt sich austauschen",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "02.12.2016",
+      "claim": "Ausstrahlung des Pitches in einer Gründershow, Deal",
+      "source": "show",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$3,7 Mio.",
+      "claim": "Erste Finanzierungsrunde",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$8 Mio.",
+      "claim": "Finanzierungsrunde im November 2017",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$1.399",
+      "claim": "Listenpreis des Boards (November 2017)",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "über 200",
+      "claim": "Filialen einer Elektronikmarktkette, die das Board führen (2017)",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "2018",
+      "claim": "Ankündigung eines eigenen E-Scooters, Vorbestellungen laufen ein",
+      "source": "electrek",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "storniert",
+      "claim": "Vorbestellungen der Kunden werden storniert; der Scooter soll an Verleihfirmen gehen",
+      "source": "electrek",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Liquidation",
+      "claim": "Laut Ex-Chef zahlten die Investoren trotz erreichter Ziele nicht; die Firma wird liquidiert, alle Mitarbeiter entlassen",
+      "source": "electrek",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$1000",
+      "claim": "Angenommener Preis pro Board (Rechenbeispiel)",
+      "source": "calc",
+      "via": "Annahme, keine Quelle"
+    },
+    {
+      "value": "$1 Mio.",
+      "claim": "Umsatz bei 1.000 verkauften Stück",
+      "source": "calc",
+      "via": "1.000 × $1000"
+    },
+    {
+      "value": "$10 Mio.",
+      "claim": "Umsatz bei 10.000 verkauften Stück",
+      "source": "calc",
+      "via": "10.000 × $1000"
+    },
+    {
+      "value": "$100 Mio.",
+      "claim": "Umsatz bei 100.000 verkauften Stück",
+      "source": "calc",
+      "via": "100.000 × $1000"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Flitzbrett",
+      "text": "Das Skateboard mit Motor in den Rollen.",
+      "kicker": "Die letzte Meile gehört uns – wir suchen Investoren.",
+      "art": ["board"],
+      "notes": [
+        "Begrüßen – am besten reinrollen",
+        "Ein Satz: ein Skateboard, das von allein fährt",
+        "Tempo machen, das Produkt ist schnell"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Die letzte Meile nervt",
+      "bullets": [
+        "Zu weit zum Laufen, zu kurz fürs Auto",
+        "Volle Busse und Bahnen",
+        "Fahrräder werden geklaut und passen nicht unter den Schreibtisch"
+      ],
+      "art": ["common/crowd"],
+      "notes": ["Jeder Pendler kennt das", "Städte werden immer voller"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Ein elektrisches Skateboard, das aussieht wie ein normales: Die Motoren stecken in den Rollen, der Akku im Brett.",
+      "bullets": [
+        "Kein Riemen, kein Kasten unter dem Brett",
+        "Steuerung mit einer kleinen Fernbedienung",
+        "Passt unter jeden Schreibtisch"
+      ],
+      "art": ["board", "remote"],
+      "notes": ["Die Technik ist unsichtbar", "Kein Riemen, der reißen kann"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        { "art": "remote", "text": "Mit dem Daumen Gas geben" },
+        { "art": "board", "text": "Die Motoren in den Rollen ziehen an" },
+        { "art": "akku", "text": "Akku leer? Einfach tauschen" }
+      ],
+      "notes": [
+        "Drei Schritte, der dritte ist der Clou",
+        "Mit einem zweiten Akku fährt man doppelt so weit"
+      ]
+    },
+    {
+      "layout": "model",
+      "title": "Wo wir stehen",
+      "cards": [
+        { "value": "2014", "label": "gegründet" },
+        { "value": "knapp $500.000", "label": "per Crowdfunding eingesammelt" }
+      ],
+      "text": "Die Fans haben das Board vorfinanziert. Jetzt wollen wir es in die Läden bringen.",
+      "notes": [
+        "Die Nachfrage ist bewiesen",
+        "Crowdfunding heißt: Leute zahlen, bevor es das Produkt gibt"
+      ]
+    },
+    {
+      "layout": "bullets",
+      "title": "Unser Vorsprung",
+      "bullets": [
+        "Eigener Antrieb in den Rädern",
+        "Wechselakku statt stundenlang laden",
+        "Sieht aus wie ein Skateboard, nicht wie ein Elektrogerät",
+        "Dieselbe Technik passt später auch in andere Fahrzeuge"
+      ],
+      "notes": [
+        "Warum kann uns niemand kopieren? Der Antrieb ist unsere Entwicklung",
+        "Das Board ist erst der Anfang"
+      ]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz mit Boards",
+      "bars": [
+        { "label": "1.000 Boards", "value": 1000000, "text": "$1 Mio." },
+        { "label": "10.000 Boards", "value": 10000000, "text": "$10 Mio." },
+        { "label": "100.000 Boards", "value": 100000000, "text": "$100 Mio." }
+      ],
+      "footnote": "Annahme: $1000 pro Board. Rechenbeispiel, keine Prognose.",
+      "notes": ["Ein teures Produkt: wenige Verkäufe, viel Umsatz", "Zahl groß aussprechen"]
+    }
+  ],
+  "reveal": {
+    "basis": "Inboard Technology (USA)",
+    "headline": "Das Skateboard lief – dann wollte die Firma auch E-Scooter bauen.",
+    "timeline": [
+      { "date": "Dez 2016", "text": "Der Pitch läuft im Fernsehen, Investoren der Show sagen zu." },
+      {
+        "date": "Nov 2017",
+        "text": "Risikokapitalgeber geben $8 Mio. Das Board kostet $1.399 und steht in über 200 Filialen einer Elektronikmarktkette."
+      },
+      {
+        "date": "2018",
+        "text": "Die Firma kündigt einen eigenen E-Scooter an und nimmt Vorbestellungen entgegen."
+      },
+      {
+        "date": "Danach",
+        "text": "Die Vorbestellungen werden storniert: Der Scooter soll stattdessen an Verleihfirmen gehen."
+      },
+      {
+        "date": "Ende 2019",
+        "text": "Laut dem Ex-Chef zahlen die Investoren das zugesagte Geld nicht. Die Firma wird liquidiert, alle Mitarbeiter sind entlassen."
+      }
+    ],
+    "summary": "Ende 2019 wurde die Firma liquidiert; alle Mitarbeiter wurden entlassen.",
+    "art": "common/wilted"
+  }
+}

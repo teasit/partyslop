@@ -1,0 +1,233 @@
+{
+  "name": "Kachelcode",
+  "tagline": "Ein Code, ein Blick durchs Handy – und du bist da.",
+  "pitchDate": "2013-10",
+  "origin": "tv",
+  "tier": { "multiplier": 2, "label": "Verdoppelt" },
+  "sources": {
+    "tc1": {
+      "title": "TechCrunch, 4. Februar 2014 (Matthew Panzarino)",
+      "url": "https://techcrunch.com/2014/02/04/how-a-startup-accidentally-hacked-shark-tank-with-a-qr-code/"
+    },
+    "tc2": {
+      "title": "TechCrunch: „Snapchat Plans Music Feature, Acquired QR Scan.me For $50M And Vergence Eyeglass Cam For $15M“ (16. Dezember 2014)",
+      "url": "https://techcrunch.com/?p=1095628"
+    },
+    "wiki": {
+      "title": "Wikipedia: „Scan (company)“ (Version vom 11. Dezember 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Scan_(company)&oldid=1390915142"
+    },
+    "staffel": {
+      "title": "Wikipedia: Episodenliste der Gründershow, Staffel 5 (Version vom 12. Juni 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Shark_Tank_season_5&oldid=1359045605"
+    }
+  },
+  "facts": [
+    {
+      "value": "QR-Code-App",
+      "claim": "App zum Lesen und Erstellen von QR-Codes",
+      "source": "tc2",
+      "via": "interne E-Mail des Käufers"
+    },
+    {
+      "value": "änderbares Ziel",
+      "claim": "Wohin ein Code führt, lässt sich nachträglich jederzeit ändern",
+      "source": "tc1",
+      "via": "Zitat des Gründers"
+    },
+    {
+      "value": "Profil-Codes",
+      "claim": "Neue Funktion: Firmen können per Code auf ihr Profil in einem Foto-Netzwerk leiten",
+      "source": "tc1",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Nr. 1",
+      "claim": "Meistverkaufte Bezahl-App ihrer Kategorie (nach der Sendung erneut)",
+      "source": "tc1",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$1 Mio. für 5 %",
+      "claim": "Forderung des Gründers in der Gründershow",
+      "source": "tc1",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$20 Mio.",
+      "claim": "Firmenbewertung, die sich aus der Forderung ergibt",
+      "source": "calc",
+      "via": "$1 Mio. ÷ 0,05"
+    },
+    {
+      "value": "11.10.2013",
+      "claim": "Ausstrahlung des Auftritts; kein Investor steigt ein",
+      "source": "staffel",
+      "via": "Episodenliste"
+    },
+    {
+      "value": "über 3.100",
+      "claim": "Scans des im Fernsehen gezeigten Codes bis zum nächsten Morgen",
+      "source": "tc1",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$7 Mio.",
+      "claim": "Finanzierungsrunde, bekannt gegeben einen Tag vor der Ausstrahlung",
+      "source": "tc1",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$50 Mio.",
+      "claim": "Kaufpreis 2014: $14 Mio. bar, $3 Mio. in gesperrten Aktien, $33 Mio. in Aktien des Käufers",
+      "source": "tc2",
+      "via": "interne E-Mails des Käufers, 2014 durch einen Hackerangriff bekannt geworden"
+    },
+    {
+      "value": "$54 Mio.",
+      "claim": "Spätere Berichte nennen $54 Mio., davon $30 Mio. bar",
+      "source": "wiki",
+      "via": "CNBC, 20.06.2016"
+    },
+    {
+      "value": "7 Entwickler",
+      "claim": "Team, das nach dem Kauf zum Käufer zieht",
+      "source": "tc2",
+      "via": "interne E-Mail des Käufers"
+    },
+    {
+      "value": "2,5-fach",
+      "claim": "Kaufpreis im Verhältnis zur Bewertung aus der Show",
+      "source": "calc",
+      "via": "$50 Mio. ÷ $20 Mio."
+    },
+    {
+      "value": "$120.000 / $1,2 Mio. / $12 Mio.",
+      "claim": "Rechenbeispiel: Jahresumsatz bei 1.000 / 10.000 / 100.000 Firmenkunden zu je $10 im Monat",
+      "source": "calc",
+      "via": "Kunden × $10 × 12 (angenommener Preis)"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Kachelcode",
+      "text": "Ein Code, ein Blick durchs Handy – und du bist da.",
+      "kicker": "Wir suchen $1 Mio. für den nächsten Schritt.",
+      "art": ["code"],
+      "notes": [
+        "Begrüßen, Namen sagen",
+        "Ein Satz: Wir verbinden Plakate, Verpackungen und Schaufenster mit dem Internet",
+        "Den Code auf der Folie hochhalten: Probiert es aus!"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Niemand tippt Internetadressen ab",
+      "bullets": [
+        "Plakate, Flyer, Verpackungen: überall stehen lange Adressen",
+        "Abtippen ist mühsam – also macht es keiner",
+        "Firmen wissen nicht, ob ihre Werbung wirkt"
+      ],
+      "art": ["plakat"],
+      "notes": [
+        "Wer hat zuletzt eine Adresse vom Plakat abgetippt?",
+        "Für Firmen ist das verschenktes Geld"
+      ]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Eine App, die QR-Codes liest – und ein Baukasten, mit dem Firmen eigene Codes erstellen.",
+      "bullets": [
+        "Code mit der Handykamera erfassen",
+        "Sofort auf der richtigen Seite",
+        "Firmen erstellen ihre Codes selbst"
+      ],
+      "art": ["handy", "code"],
+      "notes": ["Vormachen!", "Zwei Seiten: die App für alle, die Codes für Firmen"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert’s",
+      "steps": [
+        { "art": "code", "text": "Firma druckt ihren Code" },
+        { "art": "handy", "text": "Kunde hält das Handy drauf" },
+        { "art": "ziel", "text": "Er landet direkt am Ziel" }
+      ],
+      "notes": ["Kein Tippen, kein Suchen", "Funktioniert auf Papier, Stoff und Bildschirm"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Unser Vorsprung",
+      "bullets": [
+        "Das Ziel eines Codes lässt sich jederzeit ändern – auch nach dem Druck",
+        "Neu: Codes, die direkt auf das Profil im Foto-Netzwerk führen",
+        "Firmen sehen, wie oft ihr Code genutzt wird",
+        "Unsere App ist die Nr. 1 unter den Bezahl-Apps ihrer Kategorie"
+      ],
+      "notes": [
+        "Einmal drucken, immer wieder neu nutzen",
+        "Die Zahlen sind für Firmen das Wertvolle"
+      ]
+    },
+    {
+      "layout": "model",
+      "title": "Unser Angebot",
+      "cards": [
+        { "value": "$1 Mio.", "label": "suchen wir" },
+        { "value": "5 %", "label": "der Firma bekommt ihr dafür" }
+      ],
+      "text": "Das bewertet die Firma mit $20 Mio.",
+      "notes": [
+        "Selbstbewusst bleiben – die Bewertung ist hoch",
+        "Sagen, warum: Millionen Nutzer sind möglich"
+      ]
+    },
+    {
+      "layout": "timeline",
+      "title": "Nächste Schritte",
+      "items": [
+        { "date": "Bisher", "text": "App für alle, Code-Baukasten für Firmen" },
+        { "date": "Jetzt", "text": "Neue Funktionen für Firmen" },
+        { "date": "Dann", "text": "Codes überall: Läden, Verpackungen, Fernsehen" }
+      ],
+      "notes": ["Je mehr Codes, desto mehr Nutzer", "Und umgekehrt"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz mit Firmenkunden",
+      "bars": [
+        { "label": "1.000 Firmen", "value": 120000, "text": "$120.000" },
+        { "label": "10.000 Firmen", "value": 1200000, "text": "$1,2 Mio." },
+        { "label": "100.000 Firmen", "value": 12000000, "text": "$12 Mio." }
+      ],
+      "footnote": "Annahme: $10 pro Firma und Monat. Rechenbeispiel, keine Prognose.",
+      "notes": ["Jede Firma mit Werbung ist ein möglicher Kunde", "Abo statt Einmalkauf"]
+    }
+  ],
+  "reveal": {
+    "basis": "Scan.me (USA)",
+    "headline": "Kein Investor der Show stieg ein – ein Jahr später kaufte ein Foto-Messenger die Firma für $50 Mio.",
+    "timeline": [
+      {
+        "date": "Okt 2013",
+        "text": "Auftritt in einer Gründershow: $1 Mio. für 5 % gefordert. Alle Investoren lehnen ab. Kurz zuvor hat die Firma eine Runde über $7 Mio. bekannt gegeben."
+      },
+      {
+        "date": "Am Morgen danach",
+        "text": "Über 3.100 Zuschauer haben den Code vom Bildschirm gescannt. Die App ist wieder Nr. 1 ihrer Kategorie."
+      },
+      {
+        "date": "2014",
+        "text": "Ein Foto-Messenger kauft die Firma still und leise: laut internen E-Mails $14 Mio. bar und $36 Mio. in Aktien. Spätere Berichte nennen $54 Mio."
+      },
+      {
+        "date": "Dez 2014",
+        "text": "Der Kauf wird erst durch E-Mails bekannt, die nach einem Hackerangriff öffentlich wurden."
+      }
+    ],
+    "summary": "Bewertung in der Show: $20 Mio. Verkauf ein Jahr später: mindestens $50 Mio. in Geld und Aktien.",
+    "art": "code"
+  }
+}

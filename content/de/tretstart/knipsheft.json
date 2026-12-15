@@ -1,0 +1,210 @@
+{
+  "name": "Knipsheft",
+  "tagline": "Deine Handyfotos als Heft – jeden Monat im Briefkasten.",
+  "pitchDate": "2014-01",
+  "origin": "tv",
+  "tier": { "multiplier": 5, "label": "Starker Erfolg" },
+  "sources": {
+    "tc": {
+      "title": "TechCrunch, 17. November 2014 (Sarah Perez)",
+      "url": "https://techcrunch.com/?p=1084104"
+    },
+    "staffel": {
+      "title": "Wikipedia: Episodenliste der Gründershow, Staffel 5 (Version vom 12. Juni 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Shark_Tank_season_5&oldid=1359045605"
+    }
+  },
+  "facts": [
+    {
+      "value": "bis zu 100 Fotos",
+      "claim": "Ein Fotoheft pro Monat mit bis zu 100 eigenen Handyfotos",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$2,99 pro Monat",
+      "claim": "Preis des Abos, Heft wird monatlich verschickt",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "4,5 × 6,5 Zoll",
+      "claim": "Format der Hefte (ca. 11 × 17 cm)",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Rille im Rücken",
+      "claim": "Die Hefte haben seitlich eine Rille: Das macht sie biegsam und günstiger im Druck",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "über 18.000",
+      "claim": "Abonnenten in den 8 Monaten vor dem Auftritt in der Gründershow",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "10.01.2014",
+      "claim": "Ausstrahlung des Auftritts in der Gründershow",
+      "source": "staffel",
+      "via": "Episodenliste"
+    },
+    {
+      "value": "$150.000 für 80 % der Lizenzrechte",
+      "claim": "Deal mit zwei Investoren der Show – nur Lizenzrechte, keine Firmenanteile",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "500.000",
+      "claim": "zahlende Abonnenten nach der Show",
+      "source": "tc",
+      "via": "Angabe der Firma"
+    },
+    {
+      "value": "über 1 Mio. Downloads, 200 Mio. Fotos",
+      "claim": "Stand beim Verkauf; Abonnentenzahl seit der Show verfünfzehnfacht",
+      "source": "tc",
+      "via": "Angabe des Käufers"
+    },
+    {
+      "value": "$14,5 Mio.",
+      "claim": "Kaufpreis, den ein börsennotierter Fotodienst am 17.11.2014 zahlt",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "noch nicht profitabel",
+      "claim": "Laut Bericht deutet der Gründer an, dass die Firma beim Verkauf noch keinen Gewinn machte",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "ca. $646.000",
+      "claim": "Rechenbeispiel: Jahresumsatz mit 18.000 Abos",
+      "source": "calc",
+      "via": "18.000 × $2,99 × 12"
+    },
+    {
+      "value": "$0,65 Mio. / $3,6 Mio. / $35,9 Mio.",
+      "claim": "Rechenbeispiel: Jahresumsatz bei 18.000 / 100.000 / 1 Mio. Abos",
+      "source": "calc",
+      "via": "Abos × $2,99 × 12"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Knipsheft",
+      "text": "Deine Handyfotos als Heft – jeden Monat im Briefkasten.",
+      "kicker": "Wir suchen Investoren, um bekannt zu werden.",
+      "art": ["heft"],
+      "notes": [
+        "Begrüßen, Namen sagen",
+        "Ein Satz: Fotoheft im Abo, direkt vom Handy",
+        "Frage: Wie viele Fotos sind auf eurem Handy – und wie viele davon habt ihr je gedruckt?"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Fotos verstauben auf dem Handy",
+      "bullets": [
+        "Wir fotografieren mehr als je zuvor",
+        "Gedruckt wird fast nichts",
+        "Fotobücher gestalten kostet Stunden – und Geld"
+      ],
+      "art": ["handy"],
+      "notes": ["Jeder kennt das: Tausende Bilder, kein Album", "Oma hat kein Smartphone"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Eine App, die deine Handyfotos jeden Monat als kleines Heft nach Hause schickt.",
+      "bullets": [
+        "Bis zu 100 Fotos pro Heft",
+        "Jeden Monat ein neues Heft per Post",
+        "$2,99 im Monat"
+      ],
+      "art": ["heft", "handy"],
+      "notes": [
+        "Der Preis ist der Knaller – laut sagen",
+        "Kein Gestalten, kein Layout: einfach Fotos auswählen"
+      ]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert’s",
+      "steps": [
+        { "art": "handy", "text": "Fotos in der App auswählen" },
+        { "art": "heft", "text": "Wir drucken das Heft" },
+        { "art": "common/box", "text": "Jeden Monat im Briefkasten" }
+      ],
+      "notes": ["Drei Schritte, fertig", "Einmal anmelden, dann läuft es von allein"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Warum so günstig?",
+      "bullets": [
+        "Unser Heft hat eine Rille im Rücken",
+        "Dadurch ist es biegsam – und günstiger zu drucken",
+        "Kleines Format: 4,5 × 6,5 Zoll, passt in jeden Briefkasten",
+        "Ein Abo statt teurer Einzelbestellungen"
+      ],
+      "notes": ["Die Rille ist unsere Erfindung", "Biegsam heißt: billig verschicken"]
+    },
+    {
+      "layout": "model",
+      "title": "Wo wir stehen",
+      "cards": [
+        { "value": "über 18.000", "label": "Abonnenten in 8 Monaten" },
+        { "value": "$2,99", "label": "pro Abo und Monat" }
+      ],
+      "text": "Das sind rund $646.000 Umsatz im Jahr – ohne große Werbung.",
+      "notes": ["Echte Abonnenten, echte Zahlen", "Jeder Abonnent zahlt jeden Monat wieder"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Nächste Schritte",
+      "items": [
+        { "date": "Bisher", "text": "Über 18.000 Abonnenten in 8 Monaten" },
+        { "date": "Jetzt", "text": "Bekannt werden: Millionen Menschen haben Fotos auf dem Handy" },
+        { "date": "Dann", "text": "Druck und Versand für sehr viele Hefte ausbauen" }
+      ],
+      "notes": ["Wofür ist das Geld? Für Bekanntheit", "Die Technik steht schon"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Abo-Umsatz pro Jahr",
+      "bars": [
+        { "label": "18.000 Abos", "value": 645840, "text": "$0,65 Mio." },
+        { "label": "100.000 Abos", "value": 3588000, "text": "$3,6 Mio." },
+        { "label": "1 Mio. Abos", "value": 35880000, "text": "$35,9 Mio." }
+      ],
+      "footnote": "Annahme: $2,99 pro Abo und Monat. Rechenbeispiel, keine Prognose.",
+      "notes": ["Kleine Beträge, große Menge", "Ein Abo zahlt jeden Monat"]
+    }
+  ],
+  "reveal": {
+    "basis": "GrooveBook (USA)",
+    "headline": "Zehn Monate nach der Show kaufte ein großer Fotodienst die Firma für $14,5 Mio.",
+    "timeline": [
+      {
+        "date": "10. Jan 2014",
+        "text": "Auftritt in einer Gründershow. Zwei Investoren zahlen $150.000 – für 80 % der Lizenzrechte, nicht für Firmenanteile."
+      },
+      {
+        "date": "2014",
+        "text": "Nach der Sendung wächst die Zahl der Abonnenten auf das 15-Fache; die Firma meldet 500.000 zahlende Abonnenten."
+      },
+      {
+        "date": "17. Nov 2014",
+        "text": "Ein börsennotierter Fotodienst kauft die Firma für $14,5 Mio. Über 1 Mio. Downloads, 200 Mio. hochgeladene Fotos."
+      },
+      { "date": "Beim Verkauf", "text": "Gewinn machte die Firma laut Bericht noch nicht." }
+    ],
+    "summary": "Von gut 18.000 Abonnenten zum Verkauf für $14,5 Mio. in weniger als einem Jahr.",
+    "art": "heft"
+  }
+}

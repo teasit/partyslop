@@ -1,0 +1,243 @@
+{
+  "name": "Tellerpost",
+  "tagline": "Rezept und alle Zutaten in einer Kiste – du kochst nur noch.",
+  "pitchDate": "2014-04",
+  "origin": "tv",
+  "tier": { "multiplier": 8, "label": "Riesenerfolg" },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „Plated (meal kits)“ (Version vom 11. Dezember 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Plated_(meal_kits)&oldid=1390956410"
+    },
+    "tc": {
+      "title": "TechCrunch: „Albertsons snaps up meal kit startup Plated for $200 million“ (20. September 2017)",
+      "url": "https://techcrunch.com/2017/09/20/albertsons-snaps-up-meal-kit-startup-plated/"
+    }
+  },
+  "facts": [
+    {
+      "value": "2012",
+      "claim": "Gründung durch zwei Studienfreunde einer Business School; Start im November 2012",
+      "source": "wiki",
+      "via": "Inc., 12.05.2015; TechCrunch, 09.05.2013"
+    },
+    {
+      "value": "$1,4 Mio.",
+      "claim": "Erste Finanzierungsrunde im Mai 2013",
+      "source": "wiki",
+      "via": "TechCrunch, 09.05.2013"
+    },
+    {
+      "value": "über 100.000 Mahlzeiten",
+      "claim": "Bis Juli 2013 im Nordosten und Mittleren Westen der USA geliefert",
+      "source": "wiki",
+      "via": "TechCrunch, 09.05.2013"
+    },
+    {
+      "value": "$5 Mio.",
+      "claim": "Finanzierungsrunde (Series A) im Januar 2014",
+      "source": "wiki",
+      "via": "The Wall Street Journal, 07.01.2014"
+    },
+    {
+      "value": "$500.000 für 4 %",
+      "claim": "Angebot der Gründer in der Gründershow (Ausstrahlung 04.04.2014)",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$12,5 Mio.",
+      "claim": "Firmenbewertung, die sich aus dem Angebot ergibt",
+      "source": "calc",
+      "via": "$500.000 ÷ 0,04"
+    },
+    {
+      "value": "$500.000 für 5,56 %",
+      "claim": "In der Show vereinbarter Deal mit einem Investor – er kam nie zustande",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Vier Monate später",
+      "claim": "Ein anderer Investor der Show steigt mit einer nicht genannten Summe ein",
+      "source": "wiki",
+      "via": "Inc., 12.05.2015"
+    },
+    {
+      "value": "$15 Mio.",
+      "claim": "Weitere Finanzierung im August 2014",
+      "source": "wiki",
+      "via": "The Wall Street Journal, 09.08.2014"
+    },
+    {
+      "value": "14 Umzüge",
+      "claim": "In den ersten drei Jahren zieht die Firma 14-mal in größere Lager um",
+      "source": "wiki",
+      "via": "Inc., 12.05.2015"
+    },
+    {
+      "value": "über $100 Mio.",
+      "claim": "Für 2015 erwarteter Jahresumsatz (Stand Juni 2015)",
+      "source": "wiki",
+      "via": "Inc., 04.06.2015"
+    },
+    {
+      "value": "$35 Mio.",
+      "claim": "Finanzierungsrunde (Series B) im Juli 2015",
+      "source": "wiki",
+      "via": "TechCrunch, 16.07.2015"
+    },
+    {
+      "value": "$175–200 Mio.",
+      "claim": "Kaufpreis, zu dem eine Supermarktkette die Firma am 20.09.2017 übernimmt; durch erfolgsabhängige Nachzahlungen könnte es das Doppelte werden",
+      "source": "tc",
+      "via": "The Information"
+    },
+    {
+      "value": "27.11.2019",
+      "claim": "Letzte Lieferung: Die Supermarktkette stellt den Abo-Dienst im November 2019 ein",
+      "source": "wiki",
+      "via": "Idaho Statesman, 14.11.2019"
+    },
+    {
+      "value": "$6,4 Mio.",
+      "claim": "Bis zum Pitch eingesammeltes Kapital",
+      "source": "calc",
+      "via": "$1,4 Mio. + $5 Mio."
+    },
+    {
+      "value": "$62.400 / $6,2 Mio. / $125 Mio.",
+      "claim": "Rechenbeispiel: Jahresumsatz bei 100 / 10.000 / 200.000 Mahlzeiten pro Woche zu je $12",
+      "source": "calc",
+      "via": "Mahlzeiten × 52 × $12 (angenommener Preis), gerundet"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Tellerpost",
+      "text": "Rezept und alle Zutaten in einer Kiste – du kochst nur noch.",
+      "kicker": "Wir suchen $500.000 für 4 % der Firma.",
+      "art": ["kiste"],
+      "notes": [
+        "Begrüßen, Namen sagen",
+        "Ein Satz: Abendessen zum Selberkochen, geliefert",
+        "Frage: Wer hat heute schon überlegt, was es zum Abendessen gibt?"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Was koche ich heute?",
+      "bullets": [
+        "Nach der Arbeit noch einkaufen",
+        "Die halbe Packung landet im Müll",
+        "Am Ende wird doch wieder bestellt"
+      ],
+      "art": ["frage"],
+      "notes": [
+        "Das Problem kennt jeder um 18 Uhr",
+        "Kochen macht Spaß – Planen und Einkaufen nicht"
+      ]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Jede Woche eine Kiste: Rezepte Schritt für Schritt und genau abgemessene Zutaten.",
+      "bullets": ["Kein Einkaufen", "Keine Reste", "Jede Woche neue Gerichte"],
+      "art": ["kiste", "teller"],
+      "notes": [
+        "Alles ist abgewogen – nichts bleibt übrig",
+        "Man fühlt sich wie ein Koch, ohne einer zu sein"
+      ]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert’s",
+      "steps": [
+        { "art": "frage", "text": "Gerichte online aussuchen" },
+        { "art": "kiste", "text": "Gekühlte Kiste kommt per Post" },
+        { "art": "teller", "text": "Nach Rezept kochen" }
+      ],
+      "notes": ["Drei Schritte, langsam erklären", "Abo: Die Kiste kommt jede Woche wieder"]
+    },
+    {
+      "layout": "model",
+      "title": "Wo wir stehen",
+      "cards": [
+        { "value": "100.000+", "label": "Mahlzeiten bis Juli 2013 geliefert" },
+        { "value": "$6,4 Mio.", "label": "von Investoren eingesammelt" }
+      ],
+      "text": "Gegründet 2012 von zwei Studienfreunden. Wir liefern im Nordosten und Mittleren Westen der USA.",
+      "notes": [
+        "Wir sind kein Küchenprojekt mehr",
+        "Profi-Investoren sind schon an Bord: $1,4 Mio. und $5 Mio."
+      ]
+    },
+    {
+      "layout": "bullets",
+      "title": "Unser Vorsprung",
+      "bullets": [
+        "Abo-Modell: Kunden zahlen jede Woche",
+        "Eigene Versandlager",
+        "Wir wissen vorher, wie viel bestellt wird – kaum Abfall",
+        "Rezepte, die man im Restaurant erwarten würde"
+      ],
+      "notes": [
+        "Ein Supermarkt wirft viel weg – wir nicht",
+        "Jede Woche neue Gerichte hält die Kunden"
+      ]
+    },
+    {
+      "layout": "model",
+      "title": "Das Angebot",
+      "cards": [
+        { "value": "$500.000", "label": "suchen wir" },
+        { "value": "4 %", "label": "der Firma bieten wir" }
+      ],
+      "text": "Das bewertet die Firma mit $12,5 Mio. Mit dem Geld wollen wir in weitere Regionen liefern.",
+      "notes": [
+        "Die Bewertung ist hoch – erklären: Wachstum!",
+        "Ein Investor mit bekanntem Gesicht bringt uns Kunden"
+      ]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz pro Jahr",
+      "bars": [
+        { "label": "100 Mahlzeiten/Woche", "value": 62400, "text": "$62.400" },
+        { "label": "10.000/Woche", "value": 6240000, "text": "$6,2 Mio." },
+        { "label": "200.000/Woche", "value": 124800000, "text": "$125 Mio." }
+      ],
+      "footnote": "Annahme: $12 pro Mahlzeit. Rechenbeispiel, keine Prognose.",
+      "notes": ["Gegessen wird jeden Tag", "Groß denken!"]
+    }
+  ],
+  "reveal": {
+    "basis": "Plated (USA)",
+    "headline": "Der Deal aus der Show platzte – drei Jahre später zahlte eine Supermarktkette $175–200 Mio.",
+    "timeline": [
+      {
+        "date": "Apr 2014",
+        "text": "In der Show wird ein Deal vereinbart: $500.000 für 5,56 %. Er kommt nie zustande."
+      },
+      {
+        "date": "2014",
+        "text": "Vier Monate später steigt ein anderer Investor der Show ein; im August kommen weitere $15 Mio. von Geldgebern dazu."
+      },
+      {
+        "date": "2015",
+        "text": "Für das Jahr werden über $100 Mio. Umsatz erwartet. Weitere $35 Mio. Finanzierung."
+      },
+      {
+        "date": "20. Sep 2017",
+        "text": "Eine Supermarktkette übernimmt die Firma – laut einem Fachdienst für $175–200 Mio., mit Nachzahlungen womöglich das Doppelte."
+      },
+      {
+        "date": "Nov 2019",
+        "text": "Die Supermarktkette stellt den Abo-Dienst ein. Letzte Lieferung: 27. November."
+      }
+    ],
+    "summary": "Im Pitch mit $12,5 Mio. bewertet, 2017 für $175–200 Mio. verkauft – zwei Jahre danach stellte der Käufer den Abo-Dienst ein.",
+    "art": "kiste"
+  }
+}

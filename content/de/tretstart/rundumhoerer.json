@@ -1,0 +1,246 @@
+{
+  "name": "Rundumhörer",
+  "tagline": "Der Kopfhörer, der deine Ohren vermisst.",
+  "pitchDate": "2017-01",
+  "origin": "crowd",
+  "tier": { "multiplier": 0, "label": "Pleite" },
+  "sources": {
+    "pcw": {
+      "title": "PCWorld: „Ossic's amazingly immersive 3D headphones make other headsets sound like tin cans“, 11.01.2017",
+      "url": "https://www.pcworld.com/article/411662/ossics-amazingly-immersive-3d-headphones-make-other-headsets-sound-like-tin-cans.html"
+    },
+    "tc": {
+      "title": "TechCrunch: „After tens of thousands of pre-orders, 3D audio headphones startup Ossic disappears“, 20.05.2018",
+      "url": "https://techcrunch.com/?p=1642737"
+    },
+    "eng": {
+      "title": "Engadget: „Crowdfunded 3D headphone startup Ossic closes its doors“, 20.05.2018",
+      "url": "https://www.engadget.com/2018/05/20/crowdfunded-3d-headphone-startup-ossic-shuts-down/"
+    }
+  },
+  "facts": [
+    {
+      "value": "8",
+      "claim": "Lautsprecher-Treiber im Kopfhörer, abgestimmt auf die Ohrform",
+      "source": "pcw",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Kalibrierung",
+      "claim": "Kopfhörer stellt sich beim Aufsetzen auf Kopf- und Ohrgröße ein und verfolgt die Kopfbewegung",
+      "source": "pcw",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$100.000",
+      "claim": "Ziel der Crowdfunding-Kampagne",
+      "source": "pcw",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$2.708.472",
+      "claim": "Ergebnis der Crowdfunding-Kampagne",
+      "source": "pcw",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$300",
+      "claim": "Vorbestellpreis im Januar 2017, Versand für Juli angekündigt",
+      "source": "pcw",
+      "via": "Artikeltext"
+    },
+    { "value": "$500", "claim": "geplanter Ladenpreis", "source": "pcw", "via": "Artikeltext" },
+    {
+      "value": "Frühjahr 2017",
+      "claim": "angekündigter Versand an die Unterstützer",
+      "source": "pcw",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Innovationspreis",
+      "claim": "Auszeichnung auf einer großen Elektronikmesse im Januar 2017",
+      "source": "pcw",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Dutzende",
+      "claim": "Audio-Produkte, die ein Mitgründer zuvor für bekannte Hersteller entworfen hat",
+      "source": "pcw",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Stereo, 5.1, 7.1",
+      "claim": "vorhandene Inhalte, die der Kopfhörer räumlich aufbereitet; PC, Mac, Konsole, Handy",
+      "source": "pcw",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$5 / 25 / 50 Mio.",
+      "claim": "Umsatz bei 10.000 / 50.000 / 100.000 Kopfhörern zum Ladenpreis",
+      "source": "calc",
+      "via": "Stückzahl × $500"
+    },
+    {
+      "value": "über 22.000",
+      "claim": "Vorbestellungen bis Januar 2017",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "80",
+      "claim": "Unterstützer der Entwicklerstufe ($999), die im Januar 2018 erste Geräte erhielten",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "250",
+      "claim": "insgesamt gebaute Kopfhörer",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$3,2 Mio.",
+      "claim": "Crowdfunding-Summe über zwei Plattformen",
+      "source": "tc",
+      "via": "Auskunft einer der Plattformen"
+    },
+    {
+      "value": "über $2 Mio.",
+      "claim": "zusätzliches Geld, das laut Firma für die Auslieferung aller Bestellungen nötig gewesen wäre",
+      "source": "eng",
+      "via": "Brief der Firma an die Unterstützer"
+    },
+    {
+      "value": "Mai 2018",
+      "claim": "Firma gibt Schließung bekannt, keine Rückerstattung",
+      "source": "tc",
+      "via": "Artikeltext"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Rundumhörer",
+      "text": "Der Kopfhörer, der deine Ohren vermisst.",
+      "kicker": "Echter 3D-Klang – für Spiele, Filme und virtuelle Welten.",
+      "art": ["phones"],
+      "notes": [
+        "Begrüßen, Namen sagen",
+        "Ein Satz: Kopfhörer, der Klang um dich herum stellt",
+        "Frage ans Publikum: Wer hat schon mal gehört, woher ein Geräusch kommt – mit Kopfhörern?"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Kopfhörer klingen flach",
+      "bullets": [
+        "Der Klang sitzt mitten im Kopf",
+        "Jedes Ohr ist anders geformt",
+        "Virtuelle Welten sehen toll aus – und klingen wie Dosen"
+      ],
+      "art": ["flat"],
+      "notes": ["Problem: Bild ist 3D, Ton nicht", "Jeder Mensch hört wegen seiner Ohrform anders"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Ein Kopfhörer mit 8 Treibern, der sich beim Aufsetzen auf deinen Kopf und deine Ohren einstellt.",
+      "bullets": [
+        "Misst Kopf- und Ohrgröße",
+        "Verfolgt jede Kopfbewegung",
+        "Klang bleibt im Raum stehen"
+      ],
+      "art": ["phones", "around"],
+      "notes": ["8 Treiber statt 2", "Dreh den Kopf – das Geräusch bleibt, wo es ist"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        { "art": "phones", "text": "Aufsetzen" },
+        { "art": "flat", "text": "Kopfhörer misst Kopf und Ohren" },
+        { "art": "around", "text": "Klang kommt von überall" }
+      ],
+      "notes": ["Drei Schritte, keine Einrichtung nötig", "Sensoren stecken in den Hörmuscheln"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Für wen?",
+      "bullets": [
+        "Spieler am PC und an der Konsole",
+        "Besitzer von VR-Brillen",
+        "Film- und Musikfans",
+        "Funktioniert mit Stereo, 5.1 und 7.1"
+      ],
+      "notes": [
+        "Kein neuer Inhalt nötig: Vorhandenes klingt räumlich",
+        "VR ist der große Zukunftsmarkt"
+      ]
+    },
+    {
+      "layout": "model",
+      "title": "Die Zahlen",
+      "cards": [
+        { "value": "$2.708.472", "label": "von Unterstützern eingesammelt" },
+        { "value": "$500", "label": "geplanter Ladenpreis" }
+      ],
+      "text": "Ziel der Kampagne waren $100.000. Vorbesteller zahlen jetzt $300.",
+      "notes": [
+        "Ziel 27-fach übertroffen – das laut sagen",
+        "Vorbestellpreis steigt bis zum Ladenstart"
+      ]
+    },
+    {
+      "layout": "bullets",
+      "title": "Warum wir?",
+      "bullets": [
+        "Ein Mitgründer hat Dutzende Audio-Produkte für bekannte Hersteller entworfen",
+        "Innovationspreis einer großen Elektronikmesse",
+        "Werkzeuge für Spiele-Entwickler sind fertig"
+      ],
+      "notes": ["Erfahrung im Team betonen", "Der Preis zeigt: Die Branche nimmt uns ernst"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Fahrplan",
+      "items": [
+        { "date": "Geschafft", "text": "Crowdfunding: $2.708.472" },
+        { "date": "Frühjahr 2017", "text": "Versand an die Unterstützer" },
+        { "date": "Juli 2017", "text": "Versand der Vorbestellungen, danach Ladenstart" }
+      ],
+      "notes": ["Wofür ist das Geld? Serienfertigung", "Erst die Unterstützer, dann der Handel"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz",
+      "bars": [
+        { "label": "10.000 Stück", "value": 5000000, "text": "$5 Mio." },
+        { "label": "50.000 Stück", "value": 25000000, "text": "$25 Mio." },
+        { "label": "100.000 Stück", "value": 50000000, "text": "$50 Mio." }
+      ],
+      "footnote": "Annahme: Verkauf zum Ladenpreis von $500. Rechenbeispiel, keine Prognose.",
+      "notes": ["Jede VR-Brille braucht guten Ton", "Groß denken"]
+    }
+  ],
+  "reveal": {
+    "basis": "Ossic (USA)",
+    "headline": "Über 22.000 Vorbestellungen – gebaut wurden 250 Stück.",
+    "timeline": [
+      { "date": "Kampagne", "text": "Crowdfunding bringt $2.708.472, Ziel waren $100.000." },
+      {
+        "date": "Jan 2017",
+        "text": "Über 22.000 Vorbestellungen. Versand für Frühjahr angekündigt."
+      },
+      {
+        "date": "Jan 2018",
+        "text": "Erste Geräte gehen an 80 Unterstützer der teuersten Stufe ($999)."
+      },
+      {
+        "date": "Mai 2018",
+        "text": "Die Firma schließt. Für die Auslieferung hätten über $2 Mio. gefehlt. Kein Geld zurück."
+      }
+    ],
+    "summary": "$3,2 Mio. Crowdfunding, insgesamt 250 Kopfhörer gebaut – dann war Schluss.",
+    "art": "common/wilted"
+  }
+}

@@ -1,0 +1,207 @@
+{
+  "name": "Sturmblick",
+  "tagline": "Der Actionfilm, in dem DU der Held bist.",
+  "pitchDate": "2014-11",
+  "origin": "crowd",
+  "tier": { "multiplier": 5, "label": "Starker Erfolg" },
+  "sources": {
+    "col": {
+      "title": "Collider: Interview mit dem Regisseur (3. November 2014)",
+      "url": "https://collider.com/ilya-naishuller-hardcore-interview/"
+    },
+    "wiki": {
+      "title": "Wikipedia: „Hardcore Henry“ (Version vom 14. Dezember 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Hardcore_Henry&oldid=1391384991"
+    }
+  },
+  "facts": [
+    {
+      "value": "40 Mio.",
+      "claim": "Aufrufe des Kurzfilms im selben Stil",
+      "source": "col",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Sommer 2014",
+      "claim": "Die Dreharbeiten sind abgeschlossen",
+      "source": "col",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Tricks, Ton, Mischung",
+      "claim": "Dafür ist das Geld der Kampagne bestimmt",
+      "source": "col",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "80 %",
+      "claim": "Anteil der Aufnahmen mit Stunts",
+      "source": "col",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Helmkamera",
+      "claim": "Gefilmt mit kleinen Actionkameras an einer eigens gebauten Maske",
+      "source": "wiki",
+      "via": "fxguide"
+    },
+    {
+      "value": "$5 Mio. / $10 Mio. / $20 Mio.",
+      "claim": "Rechenbeispiel: Kinoeinnahmen bei 0,5 / 1 / 2 Mio. Besuchern",
+      "source": "calc",
+      "via": "Besucher × $10 (angenommener Ticketpreis)"
+    },
+    {
+      "value": "$2 Mio.",
+      "claim": "Budget des Films",
+      "source": "wiki",
+      "via": "Russia Beyond the Headlines, 07.04.2016"
+    },
+    {
+      "value": "12.09.2015",
+      "claim": "Premiere auf einem großen Filmfestival",
+      "source": "wiki",
+      "via": "The Hollywood Reporter, 13.09.2015"
+    },
+    {
+      "value": "$10 Mio.",
+      "claim": "Preis, den ein Filmverleih nach einem Bieterstreit für die weltweiten Rechte zahlte",
+      "source": "wiki",
+      "via": "Deadline, 18.09.2015"
+    },
+    {
+      "value": "fünffach",
+      "claim": "Verkaufspreis im Verhältnis zum Budget",
+      "source": "calc",
+      "via": "$10 Mio. ÷ $2 Mio."
+    },
+    {
+      "value": "$16,8 Mio.",
+      "claim": "Weltweite Kinoeinnahmen",
+      "source": "wiki",
+      "via": "Box Office Mojo"
+    },
+    {
+      "value": "Flop in den USA",
+      "claim": "Für den Käufer rechnete sich der Film wegen hoher Kauf- und Werbekosten nicht",
+      "source": "wiki",
+      "via": "Artikeltext"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Sturmblick",
+      "text": "Der Actionfilm, in dem DU der Held bist.",
+      "kicker": "Ein ganzer Kinofilm durch die Augen der Hauptfigur.",
+      "art": ["maske"],
+      "notes": [
+        "Begrüßen, Namen sagen",
+        "Ein Satz: ein Actionfilm, komplett aus der Ich-Perspektive",
+        "Hände wie eine Brille vor die Augen halten"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Im Kino schaut man nur zu",
+      "bullets": [
+        "Man sitzt immer vor dem Geschehen",
+        "In Videospielen ist man mittendrin",
+        "Das Kino hat das noch nicht geschafft"
+      ],
+      "art": ["common/tv"],
+      "notes": ["Spieler kennen die Ich-Perspektive", "Warum nicht auch im Kino?"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Die Kamera sitzt am Kopf des Helden. Du siehst, was er sieht.",
+      "bullets": [
+        "Eigens gebaute Kamera-Maske",
+        "Echte Stunts statt Computerfiguren",
+        "Von der ersten bis zur letzten Minute"
+      ],
+      "art": ["maske"],
+      "notes": ["So etwas gab es in dieser Form noch nicht", "Echte Menschen, echte Sprünge"]
+    },
+    {
+      "layout": "steps",
+      "title": "So entsteht der Film",
+      "steps": [
+        { "art": "maske", "text": "Stuntleute tragen die Kamera" },
+        { "art": "schnitt", "text": "Schnitt, Tricks und Ton" },
+        { "art": "common/crowd", "text": "Premiere vor Publikum" }
+      ],
+      "notes": ["Schritt 1 ist schon fertig!", "Für Schritt 2 brauchen wir Geld"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Warum wir?",
+      "bullets": [
+        "Unser Kurzfilm hat 40 Mio. Aufrufe",
+        "Der Film ist schon abgedreht",
+        "80 % der Aufnahmen mit Stunts",
+        "Bekannte Schauspieler sind dabei"
+      ],
+      "notes": ["Die 40 Millionen laut sagen", "Das größte Risiko – der Dreh – liegt hinter uns"]
+    },
+    {
+      "layout": "model",
+      "title": "Stand der Dinge",
+      "cards": [
+        { "value": "40 Mio.", "label": "Aufrufe des Kurzfilms" },
+        { "value": "100 %", "label": "der Aufnahmen im Kasten" }
+      ],
+      "text": "Das Geld fließt in Tricks, Ton und Mischung. Danach suchen wir einen Verleih.",
+      "notes": ["Wer jetzt einsteigt, sieht bald Ergebnisse", "Ein Verleih zahlt für fertige Filme"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Fahrplan",
+      "items": [
+        { "date": "Sommer 2014", "text": "Dreh abgeschlossen" },
+        { "date": "November 2014", "text": "Kampagne für Tricks und Ton" },
+        { "date": "Als Nächstes", "text": "Festivals und Verkauf an einen Verleih" }
+      ],
+      "notes": [
+        "Wofür ist das Geld? Nur noch für den Feinschliff",
+        "Festivals sind der Marktplatz für Filme"
+      ]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Kinoeinnahmen",
+      "bars": [
+        { "label": "0,5 Mio. Besucher", "value": 5000000, "text": "$5 Mio." },
+        { "label": "1 Mio. Besucher", "value": 10000000, "text": "$10 Mio." },
+        { "label": "2 Mio. Besucher", "value": 20000000, "text": "$20 Mio." }
+      ],
+      "footnote": "Annahme: $10 pro Ticket, vor Anteil der Kinos. Rechenbeispiel, keine Prognose.",
+      "notes": [
+        "40 Millionen haben den Kurzfilm gesehen",
+        "Davon muss nur ein kleiner Teil ins Kino gehen"
+      ]
+    }
+  ],
+  "reveal": {
+    "basis": "Hardcore Henry (USA/Russland)",
+    "headline": "Drei Filmfirmen boten – und eine zahlte das Fünffache des Budgets.",
+    "timeline": [
+      {
+        "date": "Sep 2015",
+        "text": "Premiere auf einem großen Festival. Mehrere Filmfirmen wollen den Film."
+      },
+      {
+        "date": "Sep 2015",
+        "text": "Ein Verleih kauft die weltweiten Rechte für $10 Mio. – das Budget lag bei $2 Mio."
+      },
+      { "date": "Apr 2016", "text": "Kinostart. Weltweit kommen $16,8 Mio. zusammen." },
+      {
+        "date": "Danach",
+        "text": "Für den Käufer rechnet sich der Film in den USA nicht: Kauf und Werbung waren zu teuer."
+      }
+    ],
+    "summary": "Gemacht für $2 Mio., verkauft für $10 Mio.",
+    "art": "maske"
+  }
+}

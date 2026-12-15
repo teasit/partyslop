@@ -1,0 +1,194 @@
+{
+  "name": "Bauchbrause",
+  "tagline": "Limo mit Apfelessig – schmeckt wie Brause, ist aber keine Zuckerbombe.",
+  "pitchDate": "2018",
+  "origin": "tv",
+  "tier": { "multiplier": 10, "label": "Jackpot" },
+  "sources": {
+    "ap": {
+      "title": "Associated Press: „PepsiCo buys prebiotic soda brand Poppi to gain a foothold in functional drinks“ (17. März 2025)",
+      "url": "https://www.yahoo.com/news/pepsico-buys-prebiotic-soda-brand-202854264.html"
+    },
+    "cnbc": {
+      "title": "CNBC (über NBC News): „PepsiCo buys prebiotic soda brand Poppi for nearly $2 billion“ (17. März 2025)",
+      "url": "https://www.nbcnews.com/business/business-news/pepsico-buys-prebiotic-soda-brand-poppi-nearly-2-billion-rcna196693"
+    }
+  },
+  "facts": [
+    {
+      "value": "2015",
+      "claim": "Die Gründerin entwickelt das Getränk in ihrer Küche",
+      "source": "ap",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Fruchtsaft, Apfelessig, Sprudelwasser, Präbiotika",
+      "claim": "Zutaten des ursprünglichen Rezepts",
+      "source": "ap",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Wochenmärkte",
+      "claim": "Erster Verkaufsweg: Bauernmärkte",
+      "source": "ap",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "2018",
+      "claim": "Die Gründerin und ihr Mann stellen das Getränk in einer Gründershow vor",
+      "source": "ap",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Einstieg + neuer Auftritt",
+      "claim": "Ein Investor der Show steigt ein und lässt Marke und Dose komplett neu gestalten",
+      "source": "ap",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "5 g Zucker",
+      "claim": "Zuckergehalt der Rezeptur im März 2025",
+      "source": "cnbc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$8,9 Mio.",
+      "claim": "Vergleichsfonds nach Sammelklagen von 2024 wegen der Werbung mit Darmgesundheit; die Firma wies die Vorwürfe zurück",
+      "source": "ap",
+      "via": "Gerichtsunterlagen"
+    },
+    {
+      "value": "$1,95 Mrd.",
+      "claim": "Kaufpreis, den ein Getränkekonzern am 17.03.2025 ankündigt",
+      "source": "cnbc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$1,65 Mrd.",
+      "claim": "Netto-Kaufpreis nach $300 Mio. erwarteten Steuervorteilen",
+      "source": "cnbc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$36.500 / $365.000 / $3,65 Mio.",
+      "claim": "Rechenbeispiel: Jahresumsatz bei 100 / 1.000 / 10.000 Flaschen am Tag zu je $1",
+      "source": "calc",
+      "via": "Flaschen × 365 × $1 (angenommener Erlös pro Flasche)"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Bauchbrause",
+      "text": "Limo mit Apfelessig – schmeckt wie Brause, ist aber keine Zuckerbombe.",
+      "kicker": "Wir suchen Investoren für den Sprung in die Supermärkte.",
+      "art": ["flasche"],
+      "notes": [
+        "Begrüßen, Namen sagen",
+        "Ein Satz: eine Limo, die man ohne schlechtes Gewissen trinkt",
+        "Frage: Wer trinkt gern Limo – und wer fühlt sich danach gut?"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Limo macht Spaß – und schlapp",
+      "bullets": [
+        "Normale Limo ist flüssiger Zucker",
+        "Nach dem Zuckerhoch kommt das Tief",
+        "Gesunde Getränke schmecken oft nach Verzicht"
+      ],
+      "art": ["zucker"],
+      "notes": [
+        "Die Gründerin liebte Limo, aber nicht, wie sie sich danach fühlte",
+        "Jeder kennt das Mittagstief"
+      ]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Eine Brause aus Fruchtsaft, Apfelessig, Sprudelwasser und Präbiotika.",
+      "bullets": ["Prickelt wie Limo", "Fruchtig statt pappsüß", "Rezept aus der eigenen Küche"],
+      "art": ["flasche", "apfel"],
+      "notes": [
+        "Apfelessig klingt komisch – schmeckt aber",
+        "Betonen: Es ist ein Genussgetränk, keine Medizin"
+      ]
+    },
+    {
+      "layout": "steps",
+      "title": "Was drin ist",
+      "steps": [
+        { "art": "apfel", "text": "Apfelessig und Fruchtsaft" },
+        { "art": "blasen", "text": "Sprudelwasser und Präbiotika" },
+        { "art": "flasche", "text": "Abfüllen, kühlen, trinken" }
+      ],
+      "notes": ["Vier Zutaten, die jeder versteht", "Kurz erklären: Präbiotika sind Ballaststoffe"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Was bisher geschah",
+      "items": [
+        { "date": "2015", "text": "Das Rezept entsteht in der Küche der Gründerin" },
+        { "date": "Danach", "text": "Verkauf auf Wochenmärkten" },
+        { "date": "2018", "text": "Jetzt soll es in die Supermärkte gehen" }
+      ],
+      "notes": ["Wir sind ein Ehepaar, kein Konzern", "Auf dem Markt kaufen die Leute immer wieder"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Warum jetzt?",
+      "bullets": [
+        "Immer mehr Menschen wollen weniger Zucker",
+        "Die großen Limo-Marken haben darauf keine gute Antwort",
+        "Getränke für den Bauch sind ein neuer Trend",
+        "Wer zuerst im Regal steht, prägt die Kategorie"
+      ],
+      "notes": [
+        "Der Markt für Limo ist riesig",
+        "Wir wollen die Limo für Leute sein, die keine Limo mehr trinken"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Wofür wir das Geld brauchen",
+      "bullets": [
+        "Größere Abfüllung",
+        "Listung in Supermarktketten",
+        "Eine Marke, die im Regal auffällt"
+      ],
+      "art": ["common/store"],
+      "notes": ["Vom Marktstand ins Kühlregal", "Ein erfahrener Getränke-Investor wäre Gold wert"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz pro Jahr",
+      "bars": [
+        { "label": "100 Flaschen/Tag", "value": 36500, "text": "$36.500" },
+        { "label": "1.000 Flaschen/Tag", "value": 365000, "text": "$365.000" },
+        { "label": "10.000 Flaschen/Tag", "value": 3650000, "text": "$3,65 Mio." }
+      ],
+      "footnote": "Annahme: $1 Erlös pro Flasche. Rechenbeispiel, keine Prognose.",
+      "notes": ["Vom Marktstand zur Kette", "Limo wird jeden Tag getrunken"]
+    }
+  ],
+  "reveal": {
+    "basis": "Poppi, damals Mother Beverage (USA)",
+    "headline": "Sieben Jahre später zahlte ein Getränkekonzern $1,95 Mrd. für die Marke.",
+    "timeline": [
+      {
+        "date": "2018",
+        "text": "Ein Investor der Gründershow steigt ein und lässt Name, Marke und Verpackung neu gestalten – mit bunten, fruchtigen Dosen."
+      },
+      {
+        "date": "2024",
+        "text": "Sammelklagen wegen der Werbung mit Darmgesundheit. Die Firma weist die Vorwürfe zurück; später einigt man sich auf einen Fonds von $8,9 Mio."
+      },
+      {
+        "date": "17. März 2025",
+        "text": "Ein Getränkekonzern kündigt den Kauf an: $1,95 Mrd., netto $1,65 Mrd."
+      }
+    ],
+    "summary": "Vom Marktstand zum Milliardenverkauf: $1,95 Mrd. Kaufpreis im Jahr 2025.",
+    "art": "dose"
+  }
+}

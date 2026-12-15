@@ -1,0 +1,203 @@
+{
+  "name": "Küchenbrauer",
+  "tagline": "Craft-Bier aus der eigenen Küche. Auf Knopfdruck.",
+  "pitchDate": "2016-09",
+  "origin": "crowd",
+  "tier": { "multiplier": 0, "label": "Pleite" },
+  "sources": {
+    "cw": {
+      "title": "Computerworld (IDG News Service): „Craft beer made in your kitchen is now possible with Pico“, 02.09.2016",
+      "url": "https://www.computerworld.com/article/1684003/craft-beer-made-in-your-kitchen-is-now-possible-with-pico.html"
+    },
+    "eng": {
+      "title": "Engadget: „Kickstarter darling PicoBrew may soon go out of business“, 01.05.2020",
+      "url": "https://www.engadget.com/picobrew-going-out-of-business-120554019.html"
+    }
+  },
+  "facts": [
+    { "value": "5 Liter", "claim": "Bier pro Brauvorgang", "source": "cw", "via": "Artikeltext" },
+    {
+      "value": "ca. 2 Stunden",
+      "claim": "Dauer eines Brauvorgangs",
+      "source": "cw",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "knapp 1 Woche",
+      "claim": "im Schnitt, bis das Bier trinkfertig ist",
+      "source": "cw",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$799",
+      "claim": "Vorbestellpreis des Geräts",
+      "source": "cw",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Funk-Etikett",
+      "claim": "Zutaten-Packs in kompostierbarem Behälter; das Gerät liest das Rezept vom RFID-Etikett",
+      "source": "cw",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Brauerei-Rezepte",
+      "claim": "Packs mit Rezepten bekannter Craft-Brauereien; im Artikel sind drei genannt",
+      "source": "cw",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "1. Oktober 2016",
+      "claim": "Start des allgemeinen Versands in den USA; Crowdfunding-Unterstützer werden bereits beliefert, Europa ab Mitte November",
+      "source": "cw",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$8 / 40 / 80 Mio.",
+      "claim": "Geräteumsatz bei 10.000 / 50.000 / 100.000 Stück",
+      "source": "calc",
+      "via": "Stückzahl × $799"
+    },
+    {
+      "value": "knapp $2 Mio.",
+      "claim": "Crowdfunding-Ergebnis eines späteren, günstigeren Modells",
+      "source": "eng",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Zwangsverwaltung",
+      "claim": "Die Firma stellte sich zum Verkauf und kam unter Zwangsverwaltung; ein früherer Kreditgeber kaufte alle Vermögenswerte und will die Betriebsausstattung verkaufen",
+      "source": "eng",
+      "via": "The Spoon, 2020"
+    },
+    {
+      "value": "Mai 2020",
+      "claim": "Bericht: Firma schließt voraussichtlich endgültig; Gründerteam samt Chef und Kundendienst entlassen",
+      "source": "eng",
+      "via": "The Spoon, 2020"
+    },
+    {
+      "value": "Ursache",
+      "claim": "Laut Bericht hat sich die Firma mit Kaffeemaschinen und Profi-Brauanlagen möglicherweise übernommen",
+      "source": "eng",
+      "via": "Artikeltext"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Küchenbrauer",
+      "text": "Craft-Bier aus der eigenen Küche. Auf Knopfdruck.",
+      "kicker": "So einfach wie Kaffee kochen.",
+      "art": ["brewer"],
+      "notes": [
+        "Begrüßen, Namen sagen",
+        "Ein Satz: eine Maschine, die zu Hause Bier braut",
+        "Frage: Wer hat schon mal selbst Bier gebraut?"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Selber brauen ist mühsam",
+      "bullets": [
+        "Töpfe, Schläuche, Thermometer",
+        "Stundenlang rühren und messen",
+        "Ein Fehler – und alles ist hin"
+      ],
+      "art": ["chaos"],
+      "notes": [
+        "Hobbybrauer brauchen Zeit, Platz und Geduld",
+        "Die meisten geben nach dem ersten Versuch auf"
+      ]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Eine Brau-Maschine für die Arbeitsplatte und fertige Zutaten-Packs.",
+      "bullets": [
+        "5 Liter Bier pro Durchgang",
+        "Brauen dauert ca. 2 Stunden",
+        "Trinkfertig nach knapp einer Woche"
+      ],
+      "art": ["brewer", "pack"],
+      "notes": ["Gerät + Packs = ein System", "Wie eine Kapselmaschine – nur für Bier"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        { "art": "pack", "text": "Pack einschieben" },
+        { "art": "brewer", "text": "Maschine liest das Rezept und braut" },
+        { "art": "glass", "text": "Gären lassen – Prost!" }
+      ],
+      "notes": [
+        "Jeder Pack trägt ein Funk-Etikett mit dem Rezept",
+        "Durch das Etikett weiß die Maschine, was sie brauen soll"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Die Packs",
+      "bullets": [
+        "Zutaten fertig abgemessen",
+        "Rezepte bekannter Craft-Brauereien",
+        "Behälter kompostierbar",
+        "Viele Biersorten möglich"
+      ],
+      "art": ["pack"],
+      "notes": ["Hier steckt das Dauergeschäft", "Brauereien liefern ihre Originalrezepte"]
+    },
+    {
+      "layout": "model",
+      "title": "Geschäftsmodell",
+      "cards": [
+        { "value": "$799", "label": "Gerät, Vorbestellpreis" },
+        { "value": "5 Liter", "label": "pro Pack – dann wird nachbestellt" }
+      ],
+      "text": "Das Gerät einmal, die Packs immer wieder.",
+      "notes": ["Wer das Gerät hat, kauft Packs", "Jeder Kunde bringt regelmäßig Umsatz"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Fahrplan",
+      "items": [
+        { "date": "Jetzt", "text": "Geräte gehen an die Crowdfunding-Unterstützer" },
+        { "date": "1. Okt 2016", "text": "Allgemeiner Versand in den USA" },
+        { "date": "Mitte Nov 2016", "text": "Versand nach Europa" }
+      ],
+      "notes": [
+        "Wir liefern bereits aus",
+        "Wofür ist das Geld? Produktion und mehr Brauerei-Partner"
+      ]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Geräteumsatz",
+      "bars": [
+        { "label": "10.000 Geräte", "value": 7990000, "text": "$8 Mio." },
+        { "label": "50.000 Geräte", "value": 39950000, "text": "$40 Mio." },
+        { "label": "100.000 Geräte", "value": 79900000, "text": "$80 Mio." }
+      ],
+      "footnote": "Annahme: Verkauf zum Vorbestellpreis von $799, ohne Packs. Rechenbeispiel, keine Prognose.",
+      "notes": ["Die Packs kommen noch obendrauf", "Craft-Bier boomt"]
+    }
+  ],
+  "reveal": {
+    "basis": "PicoBrew (USA)",
+    "headline": "Vom Crowdfunding-Liebling in die Zwangsverwaltung.",
+    "timeline": [
+      { "date": "2016", "text": "Die Küchenmaschine wird ausgeliefert." },
+      {
+        "date": "Später",
+        "text": "Ein günstigeres Modell sammelt knapp $2 Mio. per Crowdfunding. Dazu kommen Kaffeemaschinen und Anlagen für Profi-Brauer."
+      },
+      { "date": "2020", "text": "Die Firma sucht einen Käufer und kommt unter Zwangsverwaltung." },
+      {
+        "date": "Mai 2020",
+        "text": "Ein früherer Kreditgeber übernimmt alle Vermögenswerte. Das Gründerteam ist entlassen."
+      }
+    ],
+    "summary": "Laut Bericht vom Mai 2020 schließt die Firma voraussichtlich endgültig; der Kreditgeber will die Ausstattung verkaufen.",
+    "art": "common/wilted"
+  }
+}

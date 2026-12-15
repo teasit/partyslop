@@ -1,0 +1,181 @@
+{
+  "name": "Schwungbrett",
+  "tagline": "Draufstellen, drehen, fit werden.",
+  "pitchDate": "2015-11",
+  "origin": "tv",
+  "tier": { "multiplier": 8, "label": "Riesenerfolg" },
+  "sources": {
+    "show": {
+      "title": "Wikipedia: Gründershow, Staffel 7 (Version vom 23. August 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Shark_Tank_season_7&oldid=1370894722"
+    },
+    "cnbc": {
+      "title": "CNBC (Taylor Locke): Die zehn meistverkauften Produkte einer Gründershow, 14. Oktober 2019",
+      "url": "https://www.cnbc.com/2019/10/14/best-selling-shark-tank-products.html"
+    }
+  },
+  "facts": [
+    {
+      "value": "Balance-Board",
+      "claim": "Ein abgewandeltes Balance-Board für das Training",
+      "source": "show",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "06.11.2015",
+      "claim": "Ausstrahlung des Pitches in einer Gründershow, Deal",
+      "source": "show",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$125.000 für 20 %",
+      "claim": "Deal mit einer Investorin der Show",
+      "source": "cnbc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "2016",
+      "claim": "Eine große Supermarktkette nimmt das Brett landesweit in ihre Läden",
+      "source": "cnbc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$160 Mio.",
+      "claim": "Gesamtumsatz seit dem Start, Stand 10.09.2019",
+      "source": "cnbc",
+      "via": "USA Today"
+    },
+    {
+      "value": "Platz 4",
+      "claim": "Rang unter den meistverkauften Produkten der Show (Stand 2019)",
+      "source": "cnbc",
+      "via": "USA Today"
+    },
+    {
+      "value": "$40",
+      "claim": "Angenommener Preis pro Brett (Rechenbeispiel)",
+      "source": "calc",
+      "via": "Annahme, keine Quelle"
+    },
+    {
+      "value": "$400.000",
+      "claim": "Umsatz bei 10.000 verkauften Stück",
+      "source": "calc",
+      "via": "10.000 × $40"
+    },
+    {
+      "value": "$4 Mio.",
+      "claim": "Umsatz bei 100.000 verkauften Stück",
+      "source": "calc",
+      "via": "100.000 × $40"
+    },
+    {
+      "value": "$40 Mio.",
+      "claim": "Umsatz bei 1.000.000 verkauften Stück",
+      "source": "calc",
+      "via": "1.000.000 × $40"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Schwungbrett",
+      "text": "Draufstellen, drehen, fit werden.",
+      "kicker": "Das einfachste Fitnessgerät der Welt sucht Investoren.",
+      "art": ["board"],
+      "notes": [
+        "Begrüßen, Brett zeigen",
+        "Am besten: selbst draufstellen und drehen",
+        "Ein Satz: Training ohne Ausrede"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Das Sofa gewinnt immer",
+      "bullets": [
+        "Fitnessstudio: teuer und weit weg",
+        "Heimtrainer: groß und staubig",
+        "Keine Zeit, keine Lust, kein Platz"
+      ],
+      "art": ["sofa"],
+      "notes": [
+        "Jeder kennt die Ausreden",
+        "Fragen: Wer hat ein Sportgerät, das als Kleiderständer dient?"
+      ]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Ein gebogenes Brett. Wer draufsteht und die Hüfte dreht, trainiert Bauch, Beine und Gleichgewicht.",
+      "bullets": [
+        "Kein Strom, kein Aufbau",
+        "Passt unter jedes Sofa",
+        "Geht auch vor dem Fernseher"
+      ],
+      "art": ["twist"],
+      "notes": ["So einfach, dass es jeder sofort versteht", "Vormachen wirkt besser als erklären"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        { "art": "board", "text": "Brett auf den Boden legen" },
+        { "art": "twist", "text": "Draufstellen und drehen" },
+        { "art": "common/heart", "text": "Der Puls steigt – fertig" }
+      ],
+      "notes": [
+        "Drei Schritte, mehr gibt es nicht",
+        "Ein paar Minuten am Tag reichen für den Anfang"
+      ]
+    },
+    {
+      "layout": "bullets",
+      "title": "Für wen ist das?",
+      "bullets": [
+        "Alle, die zu Hause trainieren wollen",
+        "Jung und Alt – das Brett kennt kein Alter",
+        "Perfekt zum Vorführen im Fernsehen",
+        "Ein Geschenk, das jeder versteht"
+      ],
+      "notes": ["Ein Produkt, das man in zehn Sekunden zeigen kann", "Teleshopping liebt so etwas"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Wofür wir Geld brauchen",
+      "bullets": [
+        "Größere Stückzahlen bestellen",
+        "In die Regale der großen Ketten kommen",
+        "Fernsehwerbung und Verkaufssender"
+      ],
+      "notes": ["Noch sind wir klein", "Mit einem starken Partner geht es schneller"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz mit Brettern",
+      "bars": [
+        { "label": "10.000 Bretter", "value": 400000, "text": "$400.000" },
+        { "label": "100.000 Bretter", "value": 4000000, "text": "$4 Mio." },
+        { "label": "1.000.000 Bretter", "value": 40000000, "text": "$40 Mio." }
+      ],
+      "footnote": "Annahme: $40 pro Brett. Rechenbeispiel, keine Prognose.",
+      "notes": ["Ein Brett, ein Preis, einfache Rechnung", "Zahl groß aussprechen"]
+    }
+  ],
+  "reveal": {
+    "basis": "Simply Fit Board (USA)",
+    "headline": "Ein einfaches Brett zum Draufstellen – und $160 Mio. Umsatz bis 2019.",
+    "timeline": [
+      { "date": "Nov 2015", "text": "Deal in der Show: $125.000 für 20 % der Firma." },
+      {
+        "date": "2016",
+        "text": "Eine große Supermarktkette nimmt das Brett landesweit in ihre Läden."
+      },
+      {
+        "date": "Sep 2019",
+        "text": "Gesamtumsatz: $160 Mio. Platz 4 unter den meistverkauften Produkten der Show."
+      }
+    ],
+    "summary": "Bis September 2019 wurden Bretter für insgesamt $160 Mio. verkauft.",
+    "art": "twist"
+  }
+}

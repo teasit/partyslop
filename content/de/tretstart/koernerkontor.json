@@ -1,0 +1,186 @@
+{
+  "name": "Körnerkontor",
+  "tagline": "Reis kann mehr als Beilage.",
+  "pitchDate": "2016-09",
+  "origin": "tv",
+  "tier": { "multiplier": 3, "label": "Solide" },
+  "sources": {
+    "dhdl": {
+      "title": "Wikipedia (de): Gründershow, Staffel 3 (Version vom 22. Juni 2026)",
+      "url": "https://de.wikipedia.org/w/index.php?title=Die_H%C3%B6hle_der_L%C3%B6wen%2FStaffel_3&oldid=268143899"
+    },
+    "wk": {
+      "title": "Weser-Kurier, 07.09.2016",
+      "url": "https://www.weser-kurier.de/bremen/bremer-gruender-trauen-sich-in-die-hoehle-der-loewen-doc7e473xf1hnc5qgj7vp"
+    },
+    "wk26": {
+      "title": "Weser-Kurier, 09.03.2026",
+      "url": "https://www.weser-kurier.de/bremen/wirtschaft/reishunger-vom-bremer-start-up-zur-etablierten-marke-doc84mne4r9xyf5aql3llu"
+    },
+    "omr": { "title": "OMR, 02.10.2018", "url": "https://omr.com/de/daily/reishunger-seo-rezepte" }
+  },
+  "facts": [
+    {
+      "value": "22 Sorten",
+      "claim": "Reis aus 14 Ländern im Sortiment",
+      "source": "wk",
+      "via": "Artikeltext"
+    },
+    { "value": "50", "claim": "Beschäftigte", "source": "wk", "via": "Artikeltext" },
+    {
+      "value": "€5 Mio.",
+      "claim": "für 2016 erwarteter Umsatz",
+      "source": "wk",
+      "via": "Angabe der Gründer"
+    },
+    {
+      "value": "2010",
+      "claim": "Gründung mit 6 Reissorten",
+      "source": "wk26",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "eigener Reiskocher",
+      "claim": "selbst gestaltet, schon im Verkauf",
+      "source": "wk",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "€450.000 für 5 %",
+      "claim": "Angebot der Gründer in einer Gründershow",
+      "source": "dhdl",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "06.09.2016",
+      "claim": "Ausstrahlung des Auftritts",
+      "source": "dhdl",
+      "via": "Episodenliste"
+    },
+    { "value": "€10 Mio.", "claim": "doppelter Umsatz", "source": "calc", "via": "2 × €5 Mio." },
+    {
+      "value": "kein Deal",
+      "claim": "Ein Investor wollte für das Geld 20 %",
+      "source": "wk",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "ca. 20.000",
+      "claim": "Bestellungen nach der Show",
+      "source": "omr",
+      "via": "Artikeltext"
+    },
+    { "value": "€5 Mio.", "claim": "Umsatz 2017", "source": "omr", "via": "Artikeltext" },
+    { "value": "ca. €20 Mio.", "claim": "Umsatz 2025", "source": "wk26", "via": "Artikeltext" },
+    {
+      "value": "ca. 400",
+      "claim": "Artikel im Sortiment 2026, knapp 100 Beschäftigte",
+      "source": "wk26",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "eigenfinanziert",
+      "claim": "Die Firma wächst ohne fremdes Geld",
+      "source": "wk26",
+      "via": "Artikeltext"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Körnerkontor",
+      "text": "Der beste Reis der Welt, direkt nach Hause.",
+      "kicker": "Wir suchen €450.000 für 5 % der Firma.",
+      "art": ["sack"],
+      "notes": ["Begrüßen, Namen sagen", "Frage: Wie viele Reissorten kennst du?"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Reis ist hier langweilig",
+      "bullets": [
+        "Im Supermarkt: Kochbeutel",
+        "Niemand weiß, woher er kommt",
+        "Dabei isst ihn die halbe Welt täglich"
+      ],
+      "art": ["bag"],
+      "notes": ["Kochbeutel verächtlich anschauen", "Für Wein gibt es Sommeliers, für Reis nicht"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Ein Onlineshop nur für Reis und alles, was dazugehört.",
+      "bullets": ["22 Sorten aus 14 Ländern", "Eigener Reiskocher", "Rezepte dazu"],
+      "art": ["sack", "cooker"],
+      "notes": ["Spezialist statt Gemischtwaren", "Der Kocher ist selbst gestaltet"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        { "art": "sack", "text": "Sorte aussuchen" },
+        { "art": "cooker", "text": "Auf Knopfdruck kochen" },
+        { "art": "ricebowl", "text": "Genießen" }
+      ],
+      "notes": ["Drei Schritte", "Hunger machen"]
+    },
+    {
+      "layout": "model",
+      "title": "Ein echtes Geschäft",
+      "cards": [
+        { "value": "€5 Mio.", "label": "Umsatz 2016 erwartet" },
+        { "value": "50", "label": "Beschäftigte" }
+      ],
+      "text": "Angefangen haben wir 2010 mit 6 Sorten.",
+      "notes": ["Wir sind keine Bastler mehr", "Pause nach der ersten Zahl"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Unser Vorsprung",
+      "bullets": [
+        "Marke für ein ganzes Lebensmittel",
+        "Geräte und Zutaten aus einer Hand",
+        "Reis hält lange und lässt sich gut verschicken"
+      ],
+      "notes": ["Kein Verderb, einfache Logistik", "Das freut jeden Investor"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Unser Weg",
+      "items": [
+        { "date": "2010", "text": "Gründung mit 6 Sorten" },
+        { "date": "2016", "text": "22 Sorten, eigener Reiskocher" },
+        { "date": "Als Nächstes", "text": "Mehr Geräte, mehr Läden" }
+      ],
+      "notes": ["Wofür ist das Geld?", "Neue Produkte"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz",
+      "bars": [
+        { "label": "Heute", "value": 5000000, "text": "€5 Mio." },
+        { "label": "× 2", "value": 10000000, "text": "€10 Mio." },
+        { "label": "× 3", "value": 15000000, "text": "€15 Mio." }
+      ],
+      "footnote": "Annahme: erwarteter Umsatz 2016 als Basis. Rechenbeispiel, keine Prognose.",
+      "notes": ["Schritt für Schritt", "Kein Luftschloss"]
+    }
+  ],
+  "reveal": {
+    "basis": "Reishunger (Deutschland)",
+    "headline": "Kein Deal, kein fremdes Geld – und viermal so viel Umsatz.",
+    "timeline": [
+      {
+        "date": "Sep 2016",
+        "text": "Auftritt in einer Gründershow. Ein Investor will 20 %, die Gründer sagen Nein."
+      },
+      { "date": "2017", "text": "€5 Mio. Umsatz." },
+      {
+        "date": "Pandemie",
+        "text": "Der Umsatz wächst um mehr als 100 %, danach tritt die Firma auf die Bremse."
+      },
+      { "date": "2025", "text": "Rund €20 Mio. Umsatz mit knapp 100 Beschäftigten." }
+    ],
+    "summary": "Langsam und aus eigener Kraft: In acht Jahren hat sich der Umsatz vervierfacht.",
+    "art": "ricebowl"
+  }
+}

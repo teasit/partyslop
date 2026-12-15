@@ -1,0 +1,170 @@
+{
+  "name": "Hopfenhof",
+  "tagline": "Frisches Bier aus der Nachbarschaft.",
+  "pitchDate": "2015-04",
+  "origin": "crowd",
+  "tier": { "multiplier": 2, "label": "Verdoppelt" },
+  "sources": {
+    "brau": {
+      "title": "Brauwelt: „AB-InBev buys London craft brewer Camden Town“ (15.01.2016)",
+      "url": "https://brauwelt.com/en/international-report/europe-russia/622556-ab-inbev-buys-london-craft-brewer-camden-town-622556"
+    },
+    "city": {
+      "title": "City A.M.: „AB InBev buys London craft beer maker Camden Town Brewery“ (21.12.2015)",
+      "url": "https://www.cityam.com/ab-inbev-buys-london-craft-brewer-camden-town/"
+    },
+    "vice": {
+      "title": "Vice: Bericht über Crowdfunding bei britischen Brauereien (21.11.2019)",
+      "url": "https://www.vice.com/en/article/craft-beer-crowdfunding-bubble-uk"
+    }
+  },
+  "facts": [
+    { "value": "2010", "claim": "Gründungsjahr", "source": "brau", "via": "Brauwelt, 15.01.2016" },
+    {
+      "value": "über £9,5 Mio.",
+      "claim": "Umsatz 2014",
+      "source": "brau",
+      "via": "Brauwelt, 15.01.2016"
+    },
+    {
+      "value": "£319.000",
+      "claim": "Gewinn vor Steuern 2014",
+      "source": "brau",
+      "via": "Brauwelt, 15.01.2016"
+    },
+    {
+      "value": "£9,5 Mio. / £14,3 Mio. / £19 Mio.",
+      "claim": "Umsatz heute, bei +50 % und bei doppelter Menge",
+      "source": "calc",
+      "via": "£9,5 Mio. × 1 / 1,5 / 2"
+    },
+    {
+      "value": "£2,75 Mio.",
+      "claim": "Ergebnis der Crowdinvesting-Runde 2015",
+      "source": "vice",
+      "via": "Vice, 21.11.2019"
+    },
+    {
+      "value": "21.12.2015",
+      "claim": "Verkauf an einen Braukonzern bekanntgegeben",
+      "source": "brau",
+      "via": "Brauwelt, 15.01.2016"
+    },
+    {
+      "value": "ca. £85 Mio.",
+      "claim": "Wert der Brauerei beim Verkauf laut britischen Medien",
+      "source": "brau",
+      "via": "britische Medien, zitiert von Brauwelt, 15.01.2016"
+    },
+    {
+      "value": "fast 70 %",
+      "claim": "Gewinn der Crowd-Anleger nach acht Monaten",
+      "source": "vice",
+      "via": "Vice, 21.11.2019"
+    },
+    {
+      "value": "ca. 1,7-fach",
+      "claim": "Rückzahlung pro eingesetztem Pfund",
+      "source": "calc",
+      "via": "1 + 0,7"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Hopfenhof",
+      "text": "Frisches Bier aus der Nachbarschaft.",
+      "kicker": "Werde Miteigentümer einer Brauerei.",
+      "art": ["brewery"],
+      "notes": ["Begrüßen und Namen sagen", "Frage: Wer wollte schon immer eine Brauerei besitzen?"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Bier schmeckt überall gleich",
+      "bullets": [
+        "Riesige Fabriken, ein Geschmack",
+        "Wochenlang unterwegs im Lkw",
+        "Niemand kennt den Brauer",
+        "Junge Leute wollen Neues"
+      ],
+      "art": ["cans"],
+      "notes": ["Gelangweilt „Prost“ sagen"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Eine Stadtbrauerei mit eigenen Rezepten und buntem Design.",
+      "bullets": [
+        "Kurze Wege, frisches Bier",
+        "Helles, Dunkles, Besonderes",
+        "Besucher dürfen reinschauen"
+      ],
+      "art": ["brewery", "glass"],
+      "notes": ["Die Nachbarschaft ist die Marke"]
+    },
+    {
+      "layout": "steps",
+      "title": "Vom Korn ins Glas",
+      "steps": [
+        { "art": "hops", "text": "Hopfen und Malz" },
+        { "art": "kettle", "text": "Brauen in der Stadt" },
+        { "art": "glass", "text": "Zapfen um die Ecke" }
+      ],
+      "notes": ["Beim letzten Schritt genießen"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Warum das läuft",
+      "bullets": [
+        "Kneipen wollen besondere Biere",
+        "Supermärkte räumen Regale frei",
+        "Fans tragen unsere T-Shirts",
+        "Wir verdienen schon Geld"
+      ],
+      "notes": ["Der letzte Punkt ist selten bei Gründern!"]
+    },
+    {
+      "layout": "model",
+      "title": "Zahlen, die es schon gibt",
+      "cards": [
+        { "value": "£9,5 Mio.", "label": "Umsatz 2014" },
+        { "value": "£319.000", "label": "Gewinn vor Steuern 2014" }
+      ],
+      "text": "Mit eurem Geld bauen wir eine größere Brauerei.",
+      "notes": ["Echte Zahlen, kein Traum", "Langsam vorlesen"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Fahrplan",
+      "items": [
+        { "date": "2010", "text": "Gründung" },
+        { "date": "2014", "text": "Über £9,5 Mio. Umsatz" },
+        { "date": "Als Nächstes", "text": "Neue, größere Brauerei bauen" }
+      ],
+      "notes": ["Fünf Jahre Wachstum zeigen"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz",
+      "bars": [
+        { "label": "Heute", "value": 9500000, "text": "£9,5 Mio." },
+        { "label": "+50 % Menge", "value": 14250000, "text": "£14,3 Mio." },
+        { "label": "Doppelt so viel", "value": 19000000, "text": "£19 Mio." }
+      ],
+      "footnote": "Annahme: gleicher Preis pro Liter. Rechenbeispiel, keine Prognose.",
+      "notes": ["Mehr Kessel = mehr Umsatz"]
+    }
+  ],
+  "reveal": {
+    "basis": "Camden Town Brewery (Großbritannien)",
+    "headline": "Acht Monate später war sie verkauft.",
+    "timeline": [
+      { "date": "Frühjahr 2015", "text": "Die Crowd gibt £2,75 Mio." },
+      { "date": "21. Dez 2015", "text": "Ein großer Braukonzern kauft die Brauerei." },
+      { "date": "Dez 2015", "text": "Medien schätzen den Wert auf rund £85 Mio." },
+      { "date": "Danach", "text": "Die Anleger machen fast 70 % Gewinn." }
+    ],
+    "summary": "Fast 70 % Gewinn in acht Monaten – nicht jeder Fan mochte den Verkauf.",
+    "art": "glass"
+  }
+}

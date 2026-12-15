@@ -1,0 +1,224 @@
+{
+  "name": "Kofferfunk",
+  "tagline": "Der Koffer, der sich meldet.",
+  "pitchDate": "2014-10",
+  "origin": "crowd",
+  "tier": { "multiplier": 0, "label": "Pleite" },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „Bluesmart“ (Version vom 11. Dezember 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Bluesmart&oldid=1390928523"
+    },
+    "eng": {
+      "title": "Engadget: „Bluesmart wants to crowdfund the 'world's first' connected luggage“ (20. Oktober 2014)",
+      "url": "https://www.engadget.com/2014/10/20/bluesmart-connected-luggage-indiegogo-campaign/"
+    },
+    "tc": {
+      "title": "TechCrunch: „Bluesmart sells assets to Travelpro following smart luggage ban“ (1. Mai 2018)",
+      "url": "https://techcrunch.com/2018/05/01/bluesmart-sells-assets-to-travelpro-following-smart-luggage-ban/"
+    }
+  },
+  "facts": [
+    { "value": "2013", "claim": "Gründung", "source": "wiki", "via": "Infobox" },
+    {
+      "value": "Oktober 2014",
+      "claim": "Start der Crowdfunding-Kampagne für den Handgepäck-Koffer",
+      "source": "wiki",
+      "via": "Engadget, 20.10.2014"
+    },
+    {
+      "value": "Schloss per Handy",
+      "claim": "Zugelassenes Reiseschloss, das sich mit dem Smartphone steuern lässt",
+      "source": "eng",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Waage im Griff",
+      "claim": "Beim Anheben zeigt der Koffer sein Gewicht",
+      "source": "eng",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Abstandsalarm + Ortung",
+      "claim": "Meldung, wenn man sich vom Koffer entfernt; Ortung über ein Netz",
+      "source": "eng",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "eingebauter Akku",
+      "claim": "Lädt Handy und andere Geräte",
+      "source": "eng",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$235 (ab $195)",
+      "claim": "Preis in der Kampagne, günstiger für frühe Besteller",
+      "source": "eng",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$235.000 / $2,35 Mio. / $23,5 Mio.",
+      "claim": "Rechenbeispiel: Umsatz bei 1.000 / 10.000 / 100.000 Koffern",
+      "source": "calc",
+      "via": "Koffer × $235"
+    },
+    {
+      "value": "2 Stunden",
+      "claim": "Zeit bis zum Erreichen des Kampagnenziels",
+      "source": "wiki",
+      "via": "Kampagnenseite"
+    },
+    {
+      "value": "über $2,2 Mio.",
+      "claim": "Ergebnis der Kampagne: 10.000 Koffer in 114 Länder vorbestellt",
+      "source": "wiki",
+      "via": "Kampagnenseite"
+    },
+    {
+      "value": "August 2015",
+      "claim": "Beginn der Auslieferung",
+      "source": "wiki",
+      "via": "Kampagnenseite, 20.11.2015"
+    },
+    {
+      "value": "Juni 2017",
+      "claim": "Zweite Produktreihe mit mehreren Koffern und Taschen",
+      "source": "wiki",
+      "via": "Kampagnenseite"
+    },
+    {
+      "value": "Ende 2017",
+      "claim": "Große US-Fluggesellschaften kündigen ein Verbot von Koffern mit fest verbautem Akku an",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "1. Mai 2018",
+      "claim": "Die Firma stellt den Betrieb ein; Technik, Designs und Marke gehen an einen Kofferhersteller",
+      "source": "wiki",
+      "via": "The Verge, 01.05.2018; TechCrunch, 01.05.2018"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Kofferfunk",
+      "text": "Der Koffer, der sich meldet.",
+      "kicker": "Das erste vernetzte Handgepäck – jetzt vorbestellen.",
+      "art": ["koffer"],
+      "notes": [
+        "Begrüßen, Namen sagen",
+        "Ein Satz: ein Koffer mit Handy-Schloss, Waage, Ortung und Akku",
+        "Frage: Wessen Koffer ist schon mal verloren gegangen?"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Reisen nervt",
+      "bullets": [
+        "Koffer weg – und niemand weiß, wo",
+        "Übergepäck merkt man erst am Schalter",
+        "Handy leer am Gate",
+        "Kleine Schlüssel für kleine Schlösser"
+      ],
+      "art": ["band"],
+      "notes": [
+        "Jeder Vielflieger kennt alle vier Probleme",
+        "Der Koffer hat sich seit Jahrzehnten kaum verändert"
+      ]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Ein Handgepäck-Koffer, der mit deinem Smartphone verbunden ist.",
+      "bullets": [
+        "Schloss per Handy auf und zu",
+        "Waage im Griff",
+        "Alarm, wenn du dich entfernst",
+        "Akku lädt deine Geräte"
+      ],
+      "art": ["koffer", "handy"],
+      "notes": ["Vier Funktionen, ein Koffer", "Betonen: alles in einer App"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert’s",
+      "steps": [
+        { "art": "handy", "text": "App verbindet sich mit dem Koffer" },
+        { "art": "koffer", "text": "Anheben: Gewicht erscheint" },
+        { "art": "common/crowd", "text": "Verloren? Das Netz hilft orten" }
+      ],
+      "notes": ["Drei Schritte", "Je mehr Koffer unterwegs sind, desto besser die Ortung"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Für wen?",
+      "bullets": [
+        "Vielflieger und Geschäftsreisende",
+        "Alle, die schon mal am Gepäckband gewartet haben",
+        "Technik-Fans",
+        "Platz fürs Laptop mit Schnellzugriff"
+      ],
+      "notes": [
+        "Geschäftsreisende zahlen für Bequemlichkeit",
+        "Der Koffer ist ein Statussymbol am Flughafen"
+      ]
+    },
+    {
+      "layout": "model",
+      "title": "Preis",
+      "cards": [
+        { "value": "$235", "label": "pro Koffer" },
+        { "value": "$195", "label": "für frühe Besteller" }
+      ],
+      "text": "Verkauf direkt an Kunden über die Kampagne. Später: weitere Koffer und Taschen.",
+      "notes": ["Direktverkauf = keine Händlermarge", "Aus einem Koffer wird eine Produktfamilie"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Fahrplan",
+      "items": [
+        { "date": "2013", "text": "Gründung" },
+        { "date": "Oktober 2014", "text": "Start der Kampagne" },
+        { "date": "Als Nächstes", "text": "Serienfertigung und Auslieferung an die Unterstützer" }
+      ],
+      "notes": ["Wofür ist das Geld? Werkzeuge und erste Serie", "Ehrlich sein: Hardware dauert"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz",
+      "bars": [
+        { "label": "1.000 Koffer", "value": 235000, "text": "$235.000" },
+        { "label": "10.000 Koffer", "value": 2350000, "text": "$2,35 Mio." },
+        { "label": "100.000 Koffer", "value": 23500000, "text": "$23,5 Mio." }
+      ],
+      "footnote": "Annahme: $235 pro Koffer. Rechenbeispiel, keine Prognose.",
+      "notes": [
+        "Jedes Jahr werden Millionen Koffer verkauft",
+        "Wir wollen nur einen kleinen Teil davon"
+      ]
+    }
+  ],
+  "reveal": {
+    "basis": "Bluesmart (USA)",
+    "headline": "Der fest verbaute Akku wurde zum Problem: Fluggesellschaften verboten solche Koffer.",
+    "timeline": [
+      {
+        "date": "Okt 2014",
+        "text": "Kampagnenziel nach 2 Stunden erreicht; am Ende über $2,2 Mio. und 10.000 vorbestellte Koffer."
+      },
+      { "date": "Aug 2015", "text": "Die Auslieferung beginnt." },
+      { "date": "Juni 2017", "text": "Zweite Produktreihe mit mehreren Koffern und Taschen." },
+      {
+        "date": "Ende 2017",
+        "text": "Große US-Fluggesellschaften kündigen ein Verbot von Koffern mit fest verbautem Akku an."
+      },
+      {
+        "date": "1. Mai 2018",
+        "text": "Die Firma stellt den Betrieb ein und verkauft Technik und Marke an einen Kofferhersteller."
+      }
+    ],
+    "summary": "Am 1. Mai 2018 stellte die Firma den Betrieb ein; die Produkte werden nicht mehr unterstützt.",
+    "art": "koffer"
+  }
+}

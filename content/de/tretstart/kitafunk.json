@@ -1,0 +1,254 @@
+{
+  "name": "Kitafunk",
+  "tagline": "Die App, die Eltern zeigt, wie der Kita-Tag war.",
+  "pitchDate": "2016-04",
+  "origin": "tv",
+  "tier": { "multiplier": 10, "label": "Jackpot" },
+  "sources": {
+    "tc15": {
+      "title": "TechCrunch: „Brightwheel Brings Preschool Into The 21st Century With $2.2M In Seed Funding“ (17. Juni 2015)",
+      "url": "https://techcrunch.com/2015/06/17/brightwheel-preschool-funding"
+    },
+    "tc17": {
+      "title": "TechCrunch: „Brightwheel raises $10 million to keep parents in-the-know about their kids’ day at school“ (16. Februar 2017)",
+      "url": "https://techcrunch.com/2017/02/16/brightwheel-raises-10-million-to-keep-parents-in-the-know-about-their-kids-day-at-school/"
+    },
+    "cnbc": {
+      "title": "CNBC: „Want to know what your child is up to at preschool? There’s an app for that“ (2. Oktober 2018)",
+      "url": "https://www.cnbc.com/2018/10/02/brightwheel-connects-parents-with-teachers-for-updates-on-their-kids.html"
+    },
+    "forbes": {
+      "title": "Forbes: Firmenprofil Brightwheel (Stand 3. September 2025)",
+      "url": "https://www.forbes.com/companies/brightwheel/"
+    },
+    "staffel": {
+      "title": "Wikipedia: Episodenliste der Gründershow, Staffel 7 (Version vom 23. August 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Shark_Tank_season_7&oldid=1370894722"
+    },
+    "pymnts": {
+      "title": "PYMNTS: „Brightwheel Early Education Platform Raises $55 Million On $600 Million Valuation“ (3. Februar 2021)",
+      "url": "https://www.pymnts.com/news/investment-tracker/2021/brightwheel-early-education-platform-raises-55m/"
+    }
+  },
+  "facts": [
+    {
+      "value": "Juni 2015",
+      "claim": "Start der App für Kitas und Vorschulen",
+      "source": "tc15",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$2,2 Mio.",
+      "claim": "Startfinanzierung zum Marktstart",
+      "source": "tc15",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Tagesprotokoll, Elternkontakt",
+      "claim": "Erzieher erledigen mit der App die täglichen Aufzeichnungen und die Kommunikation mit den Eltern",
+      "source": "tc15",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "gesetzliche Pflicht",
+      "claim": "In den USA müssen Vorschulen für Kinder unter fünf Jahren u. a. Anwesenheit und Aktivitäten protokollieren",
+      "source": "tc15",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "rund 100 Einrichtungen in 30 Bundesstaaten",
+      "claim": "Verbreitung zum Marktstart",
+      "source": "tc15",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "kostenlos",
+      "claim": "Die App ist zum Start gratis; später sollen Einrichtungen eine Monatsgebühr zahlen können",
+      "source": "tc15",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$45 Mrd., über 12 Mio. Kinder",
+      "claim": "Markt für Bildung vor der Grundschule in den USA",
+      "source": "tc15",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "29.04.2016",
+      "claim": "Ausstrahlung des Auftritts in der Gründershow",
+      "source": "staffel",
+      "via": "Episodenliste"
+    },
+    {
+      "value": "2016",
+      "claim": "Zwei Investoren der Show steigen ein",
+      "source": "tc17",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$10 Mio.",
+      "claim": "Finanzierungsrunde (Series A) im Februar 2017; rund 12 Mitarbeitende",
+      "source": "tc17",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$21 Mio.",
+      "claim": "Finanzierungsrunde (Series B), gemeldet im Oktober 2018",
+      "source": "cnbc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "ca. $2,50",
+      "claim": "Preis pro Kind und Monat für Einrichtungen (2018)",
+      "source": "cnbc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$115 Mio.",
+      "claim": "Firmenbewertung 2018",
+      "source": "pymnts",
+      "via": "PitchBook"
+    },
+    {
+      "value": "$55 Mio. bei $600 Mio. Bewertung",
+      "claim": "Finanzierungsrunde (Series C) im Februar 2021",
+      "source": "pymnts",
+      "via": "Bloomberg, 03.02.2021"
+    },
+    {
+      "value": "$735 Mio.",
+      "claim": "Firmenbewertung im Forbes-Profil, Stand September 2025; insgesamt $158 Mio. Kapital",
+      "source": "forbes",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$3.000 / $300.000 / $30 Mio.",
+      "claim": "Rechenbeispiel: Jahresumsatz bei 100 / 10.000 / 1 Mio. Kindern zu je $2,50 im Monat",
+      "source": "calc",
+      "via": "Kinder × $2,50 × 12 (angenommener Preis)"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Kitafunk",
+      "text": "Die App, die Eltern zeigt, wie der Kita-Tag war.",
+      "kicker": "Wir suchen Investoren, um in jede Kita zu kommen.",
+      "art": ["tablet"],
+      "notes": [
+        "Begrüßen, Namen sagen",
+        "Ein Satz: eine App für Erzieher und Eltern",
+        "Frage an Eltern: Was hat dein Kind heute in der Kita gemacht?"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "„Wie war’s heute?“ – „Gut.“",
+      "bullets": [
+        "Eltern erfahren kaum, was in der Kita passiert",
+        "Erzieher führen Listen auf Papier",
+        "Anwesenheit und Aktivitäten zu protokollieren ist gesetzliche Pflicht"
+      ],
+      "art": ["zettel"],
+      "notes": [
+        "Jede Mutter, jeder Vater kennt die Antwort „gut“",
+        "Erzieher suchen ständig den richtigen Zettel"
+      ]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Eine App, mit der Erzieher den Tag festhalten – und Eltern ihn miterleben.",
+      "bullets": [
+        "Anwesenheit mit einem Tipp",
+        "Fotos und Nachrichten an die Eltern",
+        "Tagesprotokoll ohne Papier"
+      ],
+      "art": ["tablet", "common/team"],
+      "notes": [
+        "Zwei Gewinner: Erzieher sparen Zeit, Eltern sind dabei",
+        "Auf dem Handy zeigen, wenn möglich"
+      ]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert’s",
+      "steps": [
+        { "art": "tablet", "text": "Erzieherin hakt ab und knipst" },
+        { "art": "handy", "text": "Die App schickt es an die Eltern" },
+        { "art": "common/heart", "text": "Eltern sehen den Tag ihres Kindes" }
+      ],
+      "notes": ["Drei Schritte, kein Papier", "Eltern müssen abends nicht mehr nachfragen"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Der Markt",
+      "bullets": [
+        "Über 12 Mio. Kinder in Betreuung vor der Grundschule – allein in den USA",
+        "$45 Mrd. Markt",
+        "Vieles läuft noch auf Papier",
+        "Die Protokolle sind Pflicht: Jede Einrichtung braucht eine Lösung"
+      ],
+      "notes": ["Groß denken: jede Kita, jeder Hort", "Papier ist unser einziger echter Gegner"]
+    },
+    {
+      "layout": "model",
+      "title": "Wo wir stehen",
+      "cards": [
+        { "value": "rund 100", "label": "Einrichtungen in 30 Bundesstaaten zum Start" },
+        { "value": "$2,2 Mio.", "label": "Startkapital" }
+      ],
+      "text": "Die App ist kostenlos. Später können Einrichtungen eine Monatsgebühr zahlen.",
+      "notes": [
+        "Erst verbreiten, dann verdienen",
+        "Kostenlos heißt: Auch kleine Kitas können mitmachen"
+      ]
+    },
+    {
+      "layout": "timeline",
+      "title": "Nächste Schritte",
+      "items": [
+        { "date": "Juni 2015", "text": "Start der App" },
+        { "date": "Jetzt", "text": "Mehr Einrichtungen gewinnen" },
+        { "date": "Dann", "text": "Monatsgebühr für Einrichtungen einführen" }
+      ],
+      "notes": ["Wofür ist das Geld? Für Wachstum", "Wer die Kita hat, hat auch die Eltern"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz pro Jahr",
+      "bars": [
+        { "label": "100 Kinder", "value": 3000, "text": "$3.000" },
+        { "label": "10.000 Kinder", "value": 300000, "text": "$300.000" },
+        { "label": "1 Mio. Kinder", "value": 30000000, "text": "$30 Mio." }
+      ],
+      "footnote": "Annahme: $2,50 pro Kind und Monat. Rechenbeispiel, keine Prognose.",
+      "notes": ["Kleiner Betrag pro Kind, riesige Menge", "Und jeden Monat kommt der Betrag wieder"]
+    }
+  ],
+  "reveal": {
+    "basis": "Brightwheel (USA)",
+    "headline": "Fünf Jahre nach der Show war die Kita-App $600 Mio. wert.",
+    "timeline": [
+      {
+        "date": "29. Apr 2016",
+        "text": "Auftritt in einer Gründershow. Zwei Investoren der Show steigen ein."
+      },
+      {
+        "date": "Feb 2017",
+        "text": "$10 Mio. von Investoren; die Firma hat rund 12 Mitarbeitende."
+      },
+      {
+        "date": "2018",
+        "text": "Weitere $21 Mio. Einrichtungen zahlen rund $2,50 pro Kind und Monat. Bewertung: $115 Mio."
+      },
+      {
+        "date": "Feb 2021",
+        "text": "$55 Mio. in einer neuen Runde – bei einer Bewertung von $600 Mio."
+      },
+      { "date": "Sep 2025", "text": "Ein Wirtschaftsmagazin nennt $735 Mio. als Firmenwert." }
+    ],
+    "summary": "Gestartet 2015 mit $2,2 Mio. Startkapital – im September 2025 mit $735 Mio. bewertet.",
+    "art": "tablet"
+  }
+}

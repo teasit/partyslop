@@ -1,0 +1,176 @@
+{
+  "name": "Nusslaib",
+  "tagline": "Reift wie Käse. Kommt vom Baum.",
+  "pitchDate": "2017-11",
+  "origin": "tv",
+  "tier": { "multiplier": 0, "label": "Pleite" },
+  "sources": {
+    "dhdl": {
+      "title": "Wikipedia (de): Gründershow, Episodenliste (Version vom 10. Dezember 2026)",
+      "url": "https://de.wikipedia.org/w/index.php?title=Die_H%C3%B6hle_der_L%C3%B6wen&oldid=272944802"
+    },
+    "wiki": {
+      "title": "Wikipedia: „Dr Mannah’s“ (Version vom 11. Dezember 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Dr_Mannah's&oldid=1390987961"
+    },
+    "inf": {
+      "title": "inFranken.de, 07.09.2023",
+      "url": "https://www.infranken.de/deutschland/happy-cheeze-gmbh-ist-insolvent-bekannt-aus-hoehle-der-loewen-will-sich-neu-aufstellen-art-5764065,PRINT"
+    },
+    "jf": {
+      "title": "Just Food, 30.10.2023",
+      "url": "https://just-food.com/news/germanys-veganz-acquires-plant-based-brand-happy-cheeze"
+    }
+  },
+  "facts": [
+    {
+      "value": "2012",
+      "claim": "Gründung durch einen Arzt",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Cashewkerne",
+      "claim": "werden fermentiert – die Basis der Produkte",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "€200.000",
+      "claim": "EU-Förderung für Maschinen und Ausstattung, Juni 2016 bis September 2018",
+      "source": "wiki",
+      "via": "Projektatlas Europa für Niedersachsen"
+    },
+    {
+      "value": "14.11.2017",
+      "claim": "Ausstrahlung des Auftritts in einer Gründershow",
+      "source": "dhdl",
+      "via": "Episodenliste"
+    },
+    {
+      "value": "€50",
+      "claim": "Umsatz pro Kunde und Jahr bei 10 Packungen zu €5",
+      "source": "calc",
+      "via": "10 × €5 (Annahme)"
+    },
+    {
+      "value": "€500.000",
+      "claim": "In der Show vereinbarte Beteiligung, die später platzte",
+      "source": "wiki",
+      "via": "Der Spiegel, 16.11.2017"
+    },
+    {
+      "value": "Sep 2023",
+      "claim": "Bericht über die Insolvenz: teure Rohstoffe und Energie, sparsame Kunden",
+      "source": "inf",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "27",
+      "claim": "Beschäftigte bei der Insolvenz",
+      "source": "inf",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "13 Produkte und das Werk",
+      "claim": "kauft ein Wettbewerber im Oktober 2023, Preis nicht genannt",
+      "source": "jf",
+      "via": "Artikeltext"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Nusslaib",
+      "text": "Käsegenuss aus Cashewkernen, ganz ohne Milch.",
+      "kicker": "Wir suchen Kapital für mehr Produktion.",
+      "art": ["wheel"],
+      "notes": ["Begrüßen, Namen sagen", "Frage: Wer würde nie auf Käse verzichten?"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Vegan? Nur ohne Käse!",
+      "bullets": [
+        "Auf Fleisch verzichten geht noch",
+        "Aber Käse fehlt den meisten",
+        "Viele Ersatzprodukte schmecken fad"
+      ],
+      "art": ["cow"],
+      "notes": ["Den Satz kennt jeder Veganer", "Das Problem ist der Geschmack"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Wir lassen Cashewkerne reifen wie echten Käse.",
+      "bullets": [
+        "Fermentiert statt nur gemischt",
+        "Viele Sorten, auch mit Edelschimmel",
+        "Ohne Milch"
+      ],
+      "art": ["nut", "wheel"],
+      "notes": ["Reifen ist das Geheimnis", "Handwerk, keine Chemie-Show"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        { "art": "nut", "text": "Cashewkerne mahlen" },
+        { "art": "vat", "text": "Kulturen dazu, reifen lassen" },
+        { "art": "wheel", "text": "Fertig ist der Laib" }
+      ],
+      "notes": ["Drei Schritte", "Wie in einer Käserei"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Für wen?",
+      "bullets": [
+        "Veganer, die Käse vermissen",
+        "Menschen, die keine Milch vertragen",
+        "Neugierige Genießer"
+      ],
+      "notes": ["Nicht nur Veganer!", "Die dritte Gruppe ist die größte"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Unser Weg",
+      "items": [
+        { "date": "2012", "text": "Ein Arzt gründet die Firma" },
+        { "date": "Seit 2016", "text": "€200.000 EU-Förderung für Maschinen und Ausstattung" },
+        { "date": "Als Nächstes", "text": "Mehr Läden, mehr Menge" }
+      ],
+      "notes": ["Vom Arztkittel in die Käserei", "Förderung zeigt: andere glauben an uns"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz pro Jahr",
+      "bars": [
+        { "label": "10.000 Kunden", "value": 500000, "text": "€500.000" },
+        { "label": "50.000 Kunden", "value": 2500000, "text": "€2,5 Mio." },
+        { "label": "100.000 Kunden", "value": 5000000, "text": "€5 Mio." }
+      ],
+      "footnote": "Annahme: 10 Packungen zu €5 pro Kunde und Jahr. Rechenbeispiel, keine Prognose.",
+      "notes": ["Vorsichtig gerechnet", "Käse kauft man ständig nach"]
+    }
+  ],
+  "reveal": {
+    "basis": "Happy Cheeze (Deutschland)",
+    "headline": "Erst platzte der Deal, sechs Jahre später die Firma.",
+    "timeline": [
+      {
+        "date": "Nov 2017",
+        "text": "In einer Gründershow werden €500.000 vereinbart. Der Deal platzt später."
+      },
+      {
+        "date": "2018",
+        "text": "Weil milchfreie Produkte nicht „Käse“ heißen dürfen, ändert die Firma ihren Namen."
+      },
+      {
+        "date": "Sep 2023",
+        "text": "Insolvenz: Rohstoffe und Energie sind teuer, die Kunden sparen."
+      },
+      { "date": "Okt 2023", "text": "Ein Wettbewerber kauft 13 Produkte und das Werk." }
+    ],
+    "summary": "Die Produkte überlebten bei einem Wettbewerber, die Firma selbst wurde insolvent.",
+    "art": "wheel"
+  }
+}

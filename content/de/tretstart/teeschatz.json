@@ -1,0 +1,191 @@
+{
+  "name": "Teeschatz",
+  "tagline": "Feiner Tee in der Dose zum Verschenken.",
+  "pitchDate": "2011",
+  "origin": "tv",
+  "tier": { "multiplier": 1, "label": "Plus minus null" },
+  "sources": {
+    "fool": {
+      "title": "The Motley Fool: „Jamba Crashes the Tea Party“ (22. Februar 2012)",
+      "url": "https://www.fool.com/investing/general/2012/02/22/jamba-crashes-the-tea-party.aspx"
+    },
+    "sec": {
+      "title": "Jamba, Inc.: Jahresbericht 2013 (Form 10-K) an die US-Börsenaufsicht",
+      "url": "https://www.sec.gov/Archives/edgar/data/0001316898/000114420414014228/v369380_10k.htm"
+    }
+  },
+  "facts": [
+    { "value": "$100.000", "claim": "Umsatz 2009", "source": "fool", "via": "Artikeltext" },
+    { "value": "$350.000", "claim": "Umsatz 2010", "source": "fool", "via": "Artikeltext" },
+    {
+      "value": "$1 Mio.",
+      "claim": "erwarteter Umsatz 2011, Stand der Aufzeichnung",
+      "source": "fool",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "50 %",
+      "claim": "Marge vor Gehalt der Gründer",
+      "source": "fool",
+      "via": "Artikeltext"
+    },
+    { "value": "$10–15", "claim": "Ladenpreis pro Dose", "source": "fool", "via": "Artikeltext" },
+    {
+      "value": "2010",
+      "claim": "Auf der Lieblingsliste einer bekannten Talkmasterin",
+      "source": "fool",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "2011",
+      "claim": "Erfolgreicher Auftritt bei einem Shoppingsender, danach dort im Sortiment",
+      "source": "fool",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$250.000 für 20 %",
+      "claim": "Angebot der Gründer an die Investoren",
+      "source": "fool",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$1,25 Mio.",
+      "claim": "Firmenwert laut Angebot",
+      "source": "calc",
+      "via": "$250.000 ÷ 20 %"
+    },
+    {
+      "value": "$250.000 für 35 %",
+      "claim": "in der Sendung angenommenes Angebot",
+      "source": "fool",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "rund $0,7 Mio.",
+      "claim": "Firmenwert laut angenommenem Angebot",
+      "source": "calc",
+      "via": "$250.000 ÷ 35 %"
+    },
+    {
+      "value": "27.01.2012",
+      "claim": "Übernahme durch eine Saftbar-Kette",
+      "source": "sec",
+      "via": "Anhang, Abschnitt zur Übernahme"
+    },
+    {
+      "value": "$0,4 Mio.",
+      "claim": "Barzahlung beim Abschluss",
+      "source": "sec",
+      "via": "Anhang, Abschnitt zur Übernahme"
+    },
+    {
+      "value": "$1,4 Mio.",
+      "claim": "geschätzter Wert der erfolgsabhängigen Nachzahlung im Januar 2012",
+      "source": "sec",
+      "via": "Anhang, Abschnitt zur Übernahme"
+    },
+    {
+      "value": "$0,6 Mio.",
+      "claim": "geschätzter Wert dieser Nachzahlung Ende 2013",
+      "source": "sec",
+      "via": "Anhang, Abschnitt zur Übernahme"
+    },
+    {
+      "value": "rund $1 Mio.",
+      "claim": "Kaufpreis nach der neuen Schätzung",
+      "source": "calc",
+      "via": "$0,4 Mio. bar + $0,6 Mio. erwartete Nachzahlung"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Teeschatz",
+      "text": "Feiner Tee in der Dose zum Verschenken.",
+      "kicker": "Wir suchen Investoren für den nächsten Aufguss.",
+      "art": ["tin"],
+      "notes": ["Langsam sprechen, Tee braucht Zeit", "Fragen: Wer hat heute schon Tee getrunken?"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Tee ist oft langweilig",
+      "bullets": [
+        "Staubige Beutel im Pappkarton",
+        "Schmeckt nach nichts",
+        "Verschenken? Lieber nicht"
+      ],
+      "art": ["teabag"],
+      "notes": ["Gesicht verziehen beim Wort „Beutel“"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Hochwertige Tees in einer Dose, die man gern stehen lässt.",
+      "bullets": ["Besondere Mischungen", "Schöne Dosen", "$10–15 im Laden"],
+      "art": ["tin", "cup"],
+      "notes": ["Dose „hochhalten“ und daran riechen"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        { "art": "tin", "text": "Dose öffnen" },
+        { "art": "cup", "text": "Aufgießen" },
+        { "art": "common/heart", "text": "Freuen oder verschenken" }
+      ],
+      "notes": ["Kurz halten, jeder kann Tee kochen"]
+    },
+    {
+      "layout": "chart",
+      "title": "Unser Umsatz",
+      "bars": [
+        { "label": "2009", "value": 100000, "text": "$100.000" },
+        { "label": "2010", "value": 350000, "text": "$350.000" },
+        { "label": "2011", "value": 1000000, "text": "$1 Mio. (erwartet)" }
+      ],
+      "footnote": "2009 und 2010 erreicht, 2011 unsere Erwartung. 50 % Marge vor unserem eigenen Gehalt.",
+      "notes": ["Mehr als verdreifacht in einem Jahr!", "Ehrlich sagen: 2011 ist noch Erwartung"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Warum jetzt?",
+      "bullets": [
+        "2010: Eine bekannte Talkmasterin nimmt uns in ihre Lieblingsliste auf",
+        "2011: Ein Shoppingsender holt uns ins Programm",
+        "Teeläden gehen an die Börse: Tee ist heiß"
+      ],
+      "notes": ["Wortwitz „heiß“ betonen"]
+    },
+    {
+      "layout": "model",
+      "title": "Unser Angebot",
+      "cards": [
+        { "value": "$250.000", "label": "suchen wir" },
+        { "value": "20 %", "label": "der Firma gibt es dafür" }
+      ],
+      "text": "Wir brauchen mehr als Geld: Hilfe beim Vertrieb in große Läden.",
+      "notes": ["Nach guten Kontakten fragen"]
+    }
+  ],
+  "reveal": {
+    "basis": "Talbott Teas (USA)",
+    "headline": "Noch vor der Ausstrahlung war die Firma verkauft – für ungefähr ihren Wert.",
+    "timeline": [
+      {
+        "date": "2011",
+        "text": "Aufzeichnung: Die Gründer schlagen ein. $250.000 für 35 %, das sind rund $0,7 Mio. Firmenwert."
+      },
+      {
+        "date": "27. Jan 2012",
+        "text": "Eine Saftbar-Kette übernimmt die Firma: $0,4 Mio. sofort, der Rest je nach Erfolg."
+      },
+      { "date": "Feb 2012", "text": "Die Sendung läuft im Fernsehen." },
+      {
+        "date": "Ende 2013",
+        "text": "Die erwartete Nachzahlung schrumpft in der Bilanz von $1,4 auf $0,6 Mio."
+      }
+    ],
+    "summary": "Bar und erwartete Nachzahlung ergaben Ende 2013 rund $1 Mio., verlangt hatten die Gründer $1,25 Mio.",
+    "art": "cup"
+  }
+}

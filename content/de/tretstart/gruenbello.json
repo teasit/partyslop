@@ -1,0 +1,169 @@
+{
+  "name": "Grünbello",
+  "tagline": "Voller Napf. Kein Fleisch.",
+  "pitchDate": "2018-11",
+  "origin": "tv",
+  "tier": { "multiplier": 5, "label": "Starker Erfolg" },
+  "sources": {
+    "dhdl": {
+      "title": "Wikipedia (de): Gründershow, Staffel 5 (Version vom 21. Dezember 2025)",
+      "url": "https://de.wikipedia.org/w/index.php?title=Die_H%C3%B6hle_der_L%C3%B6wen%2FStaffel_5&oldid=262630795"
+    },
+    "ms": {
+      "title": "Munich Startup, 07.11.2018",
+      "url": "https://www.munich-startup.de/news/vegdog-hoehle-der-loewen"
+    },
+    "ut": {
+      "title": "Utopia, 10.10.2019",
+      "url": "https://utopia.de/hoehle-der-loewen-vegan-hundefutter-vegdog_111393/"
+    },
+    "lp": {
+      "title": "Lebensmittel Praxis, 03.06.2025",
+      "url": "https://lebensmittelpraxis.de/industrie-aktuell/44593-veganes-hundefutter-vegdog-sammelt-9-millionen-euro-ein.html"
+    }
+  },
+  "facts": [
+    { "value": "2015", "claim": "Gründung in München", "source": "lp", "via": "Artikeltext" },
+    {
+      "value": "Alleinfutter",
+      "claim": "vegan und ohne Getreide",
+      "source": "ut",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Rat einer Tierärztin",
+      "claim": "Der eigene Hund sollte kein tierisches Eiweiß mehr bekommen",
+      "source": "ut",
+      "via": "Artikeltext"
+    },
+    { "value": "€100.000", "claim": "Umsatz 2017", "source": "ms", "via": "Angabe der Firma" },
+    {
+      "value": "€150.000 für 10 %",
+      "claim": "Angebot der Gründerinnen in einer Gründershow",
+      "source": "dhdl",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "06.11.2018",
+      "claim": "Ausstrahlung des Auftritts",
+      "source": "dhdl",
+      "via": "Episodenliste"
+    },
+    {
+      "value": "€480",
+      "claim": "Umsatz pro Hund und Jahr",
+      "source": "calc",
+      "via": "12 × €40 (Annahme)"
+    },
+    {
+      "value": "€150.000 für 20 %",
+      "claim": "Deal mit einer Investorin der Show",
+      "source": "ms",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "über €700.000",
+      "claim": "Umsatz ein Jahr nach der Show",
+      "source": "ut",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "ca. €10 Mio.",
+      "claim": "Umsatz 2024, 66 % mehr als im Vorjahr",
+      "source": "lp",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "€9 Mio.",
+      "claim": "Finanzierungsrunde im Juni 2025",
+      "source": "lp",
+      "via": "Artikeltext"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Grünbello",
+      "text": "Komplettes Hundefutter aus Pflanzen.",
+      "kicker": "Wir suchen €150.000 für 10 % der Firma.",
+      "art": ["dog"],
+      "notes": ["Begrüßen, Namen sagen", "Frage: Wer hat einen Hund? Was frisst er?"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Wenn der Hund kein Fleisch verträgt",
+      "bullets": [
+        "Manche Hunde reagieren auf tierisches Eiweiß",
+        "Viele Besitzer essen selbst kein Fleisch",
+        "Das Regal bietet kaum etwas anderes"
+      ],
+      "art": ["meat"],
+      "notes": ["So fing es beim eigenen Hund an", "Eine Tierärztin gab den Rat"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Ein Alleinfutter ganz ohne Tier.",
+      "bullets": ["Vegan", "Ohne Getreide", "Zutaten aus der Region"],
+      "art": ["bowl"],
+      "notes": [
+        "Alleinfutter heißt: mehr braucht der Hund nicht",
+        "Auf skeptische Fragen vorbereitet sein"
+      ]
+    },
+    {
+      "layout": "steps",
+      "title": "Vom Feld in den Napf",
+      "steps": [
+        { "art": "plant", "text": "Gemüse aus der Region" },
+        { "art": "bowl", "text": "Fertiges Futter" },
+        { "art": "dog", "text": "Zufriedener Hund" }
+      ],
+      "notes": ["Drei Bilder", "Gern mit dem Schwanz wedeln"]
+    },
+    {
+      "layout": "model",
+      "title": "Es läuft schon",
+      "cards": [
+        { "value": "€100.000", "label": "Umsatz 2017" },
+        { "value": "2015", "label": "gegründet" }
+      ],
+      "text": "Hunde fressen jeden Tag – Kunden kommen immer wieder.",
+      "notes": ["Klein, aber echt", "Futter ist wie ein Abo"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Warum jetzt?",
+      "bullets": [
+        "Pflanzliches Essen wird normal",
+        "Hunde gehören zur Familie",
+        "In diesem Regal ist noch Platz"
+      ],
+      "notes": ["Trend trifft Tierliebe", "Wir sind früh dran"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz pro Jahr",
+      "bars": [
+        { "label": "1.000 Hunde", "value": 480000, "text": "€480.000" },
+        { "label": "5.000 Hunde", "value": 2400000, "text": "€2,4 Mio." },
+        { "label": "20.000 Hunde", "value": 9600000, "text": "€9,6 Mio." }
+      ],
+      "footnote": "Annahme: €40 Futter pro Hund und Monat. Rechenbeispiel, keine Prognose.",
+      "notes": ["Es braucht gar nicht viele Hunde", "Treue Kunden sind alles"]
+    }
+  ],
+  "reveal": {
+    "basis": "Vegdog (Deutschland)",
+    "headline": "Aus €100.000 Umsatz wurden zehn Millionen.",
+    "timeline": [
+      { "date": "2017", "text": "Umsatz: €100.000." },
+      { "date": "Nov 2018", "text": "Auftritt in einer Gründershow: €150.000 für 20 %." },
+      { "date": "2019", "text": "Ein Jahr später liegt der Umsatz über €700.000." },
+      { "date": "2024", "text": "Rund €10 Mio. Umsatz." },
+      { "date": "Juni 2025", "text": "Investoren geben weitere €9 Mio." }
+    ],
+    "summary": "Sieben Jahre nach den ersten €100.000 war der Umsatz rund hundertmal so hoch.",
+    "art": "dog"
+  }
+}

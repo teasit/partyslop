@@ -1,0 +1,227 @@
+{
+  "name": "Würfeltafel",
+  "tagline": "Der Tisch, an dem das Spiel stehen bleibt.",
+  "pitchDate": "2013-05",
+  "origin": "tv",
+  "tier": { "multiplier": 0, "label": "Pleite" },
+  "sources": {
+    "herald": {
+      "title": "The Daily Herald, Everett (Jim Davis), 16. Juni 2017",
+      "url": "https://www.heraldnet.com/business/geek-chic-maker-of-high-end-gaming-furniture-closes"
+    },
+    "show": {
+      "title": "Wikipedia: Gründershow, Staffel 4 (Version vom 1. Juni 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Shark_Tank_season_4&oldid=1357297865"
+    }
+  },
+  "facts": [
+    {
+      "value": "Möbel für Spieler",
+      "claim": "Tische und Möbel für Brett- und Rollenspielrunden, mit Getränkehaltern und abnehmbarer Platte",
+      "source": "herald",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Hunderte bis Tausende Dollar",
+      "claim": "Preisspanne der Tische",
+      "source": "herald",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$2 Mio.",
+      "claim": "Umsatz 2011 laut Gründer",
+      "source": "herald",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$100.000",
+      "claim": "Verlust 2011 laut Gründer",
+      "source": "herald",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$100.000 für 5 %",
+      "claim": "Forderung des Gründers in der Show",
+      "source": "herald",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$2 Mio.",
+      "claim": "Firmenwert, den diese Forderung bedeutet",
+      "source": "calc",
+      "via": "$100.000 ÷ 5 %"
+    },
+    {
+      "value": "17.05.2013",
+      "claim": "Ausstrahlung des Pitches in einer Gründershow",
+      "source": "show",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$300.000 für 25 %",
+      "claim": "Zusage eines Investors vor der Kamera",
+      "source": "herald",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "geplatzt",
+      "claim": "Der Deal kam nach der Aufzeichnung nicht zustande",
+      "source": "herald",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "ähnlicher Verlust",
+      "claim": "Auch 2012 schrieb die Firma Verlust in ähnlicher Höhe",
+      "source": "herald",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "rund 10 Jahre",
+      "claim": "So lange vor der Schließung hatte der Gründer die Firma gestartet",
+      "source": "herald",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Juni 2017",
+      "claim": "Die Firma teilt auf ihrer Website mit, dass sie den Betrieb eingestellt hat",
+      "source": "herald",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "keine Angaben",
+      "claim": "Die Mitteilung nennt keine Informationen für Kunden, die Tische bezahlt haben",
+      "source": "herald",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$2000",
+      "claim": "Angenommener Preis pro Tisch (Rechenbeispiel)",
+      "source": "calc",
+      "via": "Annahme, keine Quelle"
+    },
+    {
+      "value": "$2 Mio.",
+      "claim": "Umsatz bei 1.000 verkauften Stück",
+      "source": "calc",
+      "via": "1.000 × $2000"
+    },
+    {
+      "value": "$10 Mio.",
+      "claim": "Umsatz bei 5.000 verkauften Stück",
+      "source": "calc",
+      "via": "5.000 × $2000"
+    },
+    {
+      "value": "$40 Mio.",
+      "claim": "Umsatz bei 20.000 verkauften Stück",
+      "source": "calc",
+      "via": "20.000 × $2000"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Würfeltafel",
+      "text": "Der Tisch, an dem das Spiel stehen bleibt.",
+      "kicker": "Möbel für Spielerunden – wir suchen Investoren.",
+      "art": ["table"],
+      "notes": [
+        "Begrüßen wie ein Spielleiter",
+        "Ein Satz: Möbel für Leute, die Brettspiele lieben",
+        "Frage: Wer musste schon mal ein Spiel abbauen, weil es Abendessen gab?"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Der Esstisch ist kein Spieltisch",
+      "bullets": [
+        "Lange Spiele müssen vor dem Essen abgebaut werden",
+        "Würfel rollen vom Tisch, Gläser kippen auf die Karten",
+        "Spieler geben viel Geld für ihr Hobby aus – aber sitzen am Klapptisch"
+      ],
+      "art": ["dice"],
+      "notes": ["Wer spielt, kennt das", "Spielrunden dauern oft mehrere Abende"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Ein Tisch mit Spielfläche unter einer abnehmbaren Platte. Platte drauf – und es ist ein ganz normaler Esstisch.",
+      "bullets": [
+        "Getränkehalter am Rand",
+        "Abnehmbare Tischplatte",
+        "Das Spiel verschwindet darunter"
+      ],
+      "art": ["deckel"],
+      "notes": [
+        "Das Spiel bleibt aufgebaut, die Familie kann trotzdem essen",
+        "Jeder Tisch ist ein Möbelstück fürs Leben"
+      ]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        { "art": "table", "text": "Spiel im Tisch aufbauen" },
+        { "art": "deckel", "text": "Platte drauf – Abendessen" },
+        { "art": "dice", "text": "Morgen genau dort weiterspielen" }
+      ],
+      "notes": ["Drei Schritte, jeder Spieler nickt", "Nichts verrutscht, nichts geht verloren"]
+    },
+    {
+      "layout": "model",
+      "title": "Die Zahlen",
+      "cards": [
+        { "value": "$2 Mio.", "label": "Umsatz 2011" },
+        { "value": "$100.000 für 5 %", "label": "suchen wir" }
+      ],
+      "text": "2011 blieb unterm Strich noch ein Verlust von $100.000 – wir bauen alles in der eigenen Werkstatt. Mit Kapital wird sie schneller.",
+      "notes": [
+        "Ehrlich bleiben: viel Umsatz, noch kein Gewinn",
+        "Unsere Forderung bewertet die Firma mit $2 Mio."
+      ]
+    },
+    {
+      "layout": "bullets",
+      "title": "Warum wir?",
+      "bullets": [
+        "Eine treue Fangemeinde",
+        "Tische kosten Hunderte bis Tausende Dollar – und werden trotzdem bestellt",
+        "Niemand sonst baut solche Möbel in dieser Qualität",
+        "Brettspiele boomen"
+      ],
+      "notes": ["Die Kunden sind Fans, keine Käufer", "Luxus für ein Hobby, das wächst"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz mit Tischen",
+      "bars": [
+        { "label": "1.000 Tische", "value": 2000000, "text": "$2 Mio." },
+        { "label": "5.000 Tische", "value": 10000000, "text": "$10 Mio." },
+        { "label": "20.000 Tische", "value": 40000000, "text": "$40 Mio." }
+      ],
+      "footnote": "Annahme: $2000 pro Tisch. Rechenbeispiel, keine Prognose.",
+      "notes": ["Wenige Tische, hoher Preis", "Zahl groß aussprechen"]
+    }
+  ],
+  "reveal": {
+    "basis": "Geek Chic (USA)",
+    "headline": "Die Zusage vor der Kamera platzte – vier Jahre später war die Werkstatt zu.",
+    "timeline": [
+      {
+        "date": "2012",
+        "text": "Wie schon 2011 schreibt die Firma einen Verlust in ähnlicher Höhe."
+      },
+      {
+        "date": "Mai 2013",
+        "text": "Der Pitch läuft im Fernsehen. Ein Investor sagt $300.000 für 25 % zu – gefordert waren $100.000 für 5 %."
+      },
+      { "date": "Danach", "text": "Hinter den Kulissen kommt der Deal nicht zustande." },
+      {
+        "date": "Juni 2017",
+        "text": "Die Firma teilt auf ihrer Website mit, dass sie den Betrieb eingestellt hat. Für Kunden mit bezahlten Tischen nennt die Mitteilung keine Informationen."
+      }
+    ],
+    "summary": "Im Juni 2017 stellte die Firma nach rund zehn Jahren den Betrieb ein.",
+    "art": "common/wilted"
+  }
+}

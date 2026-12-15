@@ -1,0 +1,229 @@
+{
+  "name": "Wurfkugel",
+  "tagline": "Hochwerfen. Klick. Rundum-Foto.",
+  "pitchDate": "2013-12",
+  "origin": "crowd",
+  "tier": { "multiplier": 0, "label": "Pleite" },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia (de): „Panono Camera“ (Version vom 13. Oktober 2026)",
+      "url": "https://de.wikipedia.org/w/index.php?title=Panono_Camera&oldid=271296799"
+    },
+    "tc": {
+      "title": "TechCrunch: „Panono Spherical Camera Passes $1M On Indiegogo To Turn Panorama Photography Into A Ball Game“ (6. Januar 2014)",
+      "url": "https://techcrunch.com/2014/01/06/panono/"
+    },
+    "t3n": {
+      "title": "Horizont/t3n: „Crowdfunding-Pleite: 360-Grad-Kamera-Bauer Panono ist insolvent“ (19. Mai 2017)",
+      "url": "https://www.horizont.net/tech/nachrichten/Crowdfunding-Pleite-360-Grad-Kamera-Bauer-Panono-ist-insolvent-158251"
+    }
+  },
+  "facts": [
+    {
+      "value": "36 Kameras",
+      "claim": "Fest eingebaute Kameramodule in einer Kugel, die gleichzeitig auslösen",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    { "value": "11 cm", "claim": "Durchmesser der Kugel", "source": "tc", "via": "Artikeltext" },
+    {
+      "value": "108 Megapixel",
+      "claim": "Auflösung des fertigen Rundum-Fotos",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "höchster Punkt",
+      "claim": "Beim Hochwerfen löst die Kugel automatisch am höchsten Punkt der Flugbahn aus",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Mitte November 2013",
+      "claim": "Start der Crowdfunding-Kampagne",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    { "value": "$900.000", "claim": "Ziel der Kampagne", "source": "tc", "via": "Artikeltext" },
+    {
+      "value": "$500 / $600",
+      "claim": "Preis für Unterstützer / geplanter Ladenpreis",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "September 2014",
+      "claim": "Geplante Auslieferung an die Unterstützer",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$600.000 / $6 Mio. / $60 Mio.",
+      "claim": "Rechenbeispiel: Umsatz bei 1.000 / 10.000 / 100.000 Kameras",
+      "source": "calc",
+      "via": "Kameras × $600"
+    },
+    {
+      "value": "$1,25 Mio.",
+      "claim": "Ergebnis der Crowdfunding-Kampagne",
+      "source": "wiki",
+      "via": "Gründerszene; TechCrunch, 06.01.2014"
+    },
+    {
+      "value": "$1,7 Mio.",
+      "claim": "Weiteres Geld von Kleinanlegern über eine Crowdinvesting-Plattform",
+      "source": "t3n",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "September 2015",
+      "claim": "Beginn der Auslieferung – ein Jahr später als geplant",
+      "source": "t3n",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "2.140,81 €",
+      "claim": "Preis der Kamera im Shop der Firma im Mai 2017",
+      "source": "t3n",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Mai 2017",
+      "claim": "Die Firma beantragt beim Amtsgericht die Eröffnung des Insolvenzverfahrens",
+      "source": "t3n",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Juli 2017",
+      "claim": "Ein Schweizer Investor übernimmt Vermögenswerte, Marken und Patente",
+      "source": "wiki",
+      "via": "heise.de, 10.07.2017"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Wurfkugel",
+      "text": "Hochwerfen. Klick. Rundum-Foto.",
+      "kicker": "Die Kamera, die alles gleichzeitig sieht.",
+      "art": ["kugel"],
+      "notes": [
+        "Begrüßen, Namen sagen",
+        "Ein Satz: eine Kugel mit 36 Kameras, die man in die Luft wirft",
+        "Wurfbewegung vormachen!"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Ein Foto zeigt immer nur eine Richtung",
+      "bullets": [
+        "Panorama heißt bisher: langsam drehen und hoffen",
+        "Wer sich bewegt, wird verzerrt",
+        "Der schönste Moment ist vorbei, bevor man fertig ist"
+      ],
+      "art": ["rahmen"],
+      "notes": [
+        "Jeder hat schon mal ein verwackeltes Panorama gemacht",
+        "Ein echter Rundumblick braucht viele Kameras gleichzeitig"
+      ]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Eine Kugel mit 36 Kameras. Alle lösen im selben Moment aus.",
+      "bullets": [
+        "11 cm groß, passt in eine Hand",
+        "108 Megapixel im fertigen Bild",
+        "Löst am höchsten Punkt des Wurfs von selbst aus"
+      ],
+      "art": ["kugel"],
+      "notes": [
+        "Der Wurf ist der Clou – das merkt sich jeder",
+        "Alles in einem Moment: Niemand ist verzerrt"
+      ]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert’s",
+      "steps": [
+        { "art": "wurf", "text": "Kugel hochwerfen" },
+        { "art": "kugel", "text": "36 Kameras lösen gleichzeitig aus" },
+        { "art": "rahmen", "text": "Rundum-Foto ansehen und teilen" }
+      ],
+      "notes": ["Drei Schritte", "Das Zusammensetzen der Bilder erledigen unsere Server"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Für wen?",
+      "bullets": [
+        "Reisende und Abenteurer",
+        "Feste, Konzerte, Hochzeiten",
+        "Makler, Hotels, Museen",
+        "Alle, die „da musst du dabei gewesen sein“ zeigen wollen"
+      ],
+      "notes": [
+        "Privat und beruflich nutzbar",
+        "Rundum-Bilder sind der nächste Schritt nach dem Foto"
+      ]
+    },
+    {
+      "layout": "model",
+      "title": "Preis",
+      "cards": [
+        { "value": "$500", "label": "für Unterstützer" },
+        { "value": "$600", "label": "später im Laden" }
+      ],
+      "text": "Kampagnenziel: $900.000 für die Serienfertigung.",
+      "notes": [
+        "Das Ziel ist hoch – so viel kostet Hardware",
+        "Unterstützer sparen gegenüber dem Ladenpreis"
+      ]
+    },
+    {
+      "layout": "timeline",
+      "title": "Fahrplan",
+      "items": [
+        { "date": "November 2013", "text": "Start der Kampagne" },
+        { "date": "September 2014", "text": "Auslieferung an die Unterstützer" },
+        { "date": "Danach", "text": "Verkauf im Handel" }
+      ],
+      "notes": [
+        "Wofür ist das Geld? Vom Prototyp zur Serie",
+        "Ein funktionierender Prototyp existiert"
+      ]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz",
+      "bars": [
+        { "label": "1.000 Kameras", "value": 600000, "text": "$600.000" },
+        { "label": "10.000 Kameras", "value": 6000000, "text": "$6 Mio." },
+        { "label": "100.000 Kameras", "value": 60000000, "text": "$60 Mio." }
+      ],
+      "footnote": "Annahme: $600 pro Kamera. Rechenbeispiel, keine Prognose.",
+      "notes": ["Groß denken", "Jedes Jahr werden Millionen Kameras verkauft"]
+    }
+  ],
+  "reveal": {
+    "basis": "Panono (Deutschland)",
+    "headline": "Ein Jahr Verspätung – und am Ende kostete die Kamera über 2.000 Euro.",
+    "timeline": [
+      { "date": "Jan 2014", "text": "Die Kampagne endet mit $1,25 Mio." },
+      {
+        "date": "Später",
+        "text": "Kleinanleger geben über eine Crowdinvesting-Plattform weitere $1,7 Mio."
+      },
+      { "date": "Sep 2015", "text": "Die Auslieferung beginnt – ein Jahr später als geplant." },
+      {
+        "date": "Mai 2017",
+        "text": "Die Kamera kostet im Shop 2.140,81 €. Die Firma beantragt Insolvenz."
+      },
+      {
+        "date": "Juli 2017",
+        "text": "Ein Schweizer Investor übernimmt Vermögenswerte, Marken und Patente."
+      }
+    ],
+    "summary": "Fast $3 Mio. von Unterstützern und Kleinanlegern – im Mai 2017 meldete die Firma Insolvenz an.",
+    "art": "kugel"
+  }
+}

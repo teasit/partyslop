@@ -1,0 +1,233 @@
+{
+  "name": "Spickbörse",
+  "tagline": "Der Marktplatz für gute Mitschriften.",
+  "pitchDate": "2009-10",
+  "origin": "tv",
+  "tier": { "multiplier": 5, "label": "Starker Erfolg" },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „Notehall“ (Version vom 11. Dezember 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Notehall&oldid=1390836603"
+    },
+    "vb": {
+      "title": "VentureBeat, 8. Juli 2011 (Meghan Kelly)",
+      "url": "https://venturebeat.com/business/sec-filing-chegg-notehall"
+    },
+    "tc": {
+      "title": "TechCrunch: „DreamIt Releases Ten Startups Into The Wild“ (13. August 2009)",
+      "url": "https://techcrunch.com/2009/08/13/dreamit-releases-ten-startups-into-the-wild/"
+    },
+    "staffel": {
+      "title": "Wikipedia: Episodenliste der Gründershow, Staffel 1 (Version vom 17. Mai 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Shark_Tank_season_1&oldid=1354672552"
+    }
+  },
+  "facts": [
+    {
+      "value": "2008",
+      "claim": "Gründung durch Studierende der Universität von Arizona",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "40 %",
+      "claim": "Anteil der Studierenden an der Heimat-Uni, die den Dienst nach acht Monaten nutzten",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "50 %",
+      "claim": "Angenommener Anteil am Verkaufspreis (Rechenbeispiel)",
+      "source": "calc",
+      "via": "Annahme"
+    },
+    {
+      "value": "Guthaben",
+      "claim": "Käufer laden Guthaben auf und schalten damit Dokumente frei",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "3 Universitäten",
+      "claim": "Im August 2009 in Betrieb und mit Umsatz",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "über 13.000 Nutzer, über 5.500 Dokumente",
+      "claim": "Stand August 2009",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "über $13.000",
+      "claim": "Verdienst der Verkäufer insgesamt bis August 2009",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "06.10.2009",
+      "claim": "Ausstrahlung des Auftritts in der Gründershow",
+      "source": "staffel",
+      "via": "Episodenliste"
+    },
+    {
+      "value": "$90.000 für 25 %",
+      "claim": "Angebot einer Investorin, in der Show angenommen",
+      "source": "staffel",
+      "via": "Episodenliste"
+    },
+    {
+      "value": "$360.000",
+      "claim": "Firmenbewertung, die sich aus dem Angebot ergibt",
+      "source": "calc",
+      "via": "$90.000 ÷ 0,25"
+    },
+    {
+      "value": "abgelehnt",
+      "claim": "Wochen nach der Sendung lehnen die Gründer das Angebot doch ab",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$3,7 Mio. in Anteilen",
+      "claim": "Kaufpreis-Anteil in Firmenanteilen beim Verkauf im Juni 2011; ob und wie viel Bargeld floss, ist nicht bekannt",
+      "source": "vb",
+      "via": "Meldung an die US-Börsenaufsicht (Form D)"
+    },
+    {
+      "value": "Kritik von Hochschulen",
+      "claim": "Hochschulen und Lehrende kritisieren den Handel mit Mitschriften, u. a. wegen des Urheberrechts",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "10-fach",
+      "claim": "$3,7 Mio. im Verhältnis zur Bewertung aus der Show",
+      "source": "calc",
+      "via": "$3,7 Mio. ÷ $0,36 Mio."
+    },
+    {
+      "value": "$50.000 / $0,5 Mio. / $5 Mio.",
+      "claim": "Rechenbeispiel: unser Anteil bei 10.000 / 100.000 / 1 Mio. Käufern mit je $10 Ausgaben",
+      "source": "calc",
+      "via": "Käufer × $10 × 50 %"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Spickbörse",
+      "text": "Der Marktplatz für gute Mitschriften.",
+      "kicker": "Wir suchen Investoren, um an jede Uni zu kommen.",
+      "art": ["heft"],
+      "notes": [
+        "Begrüßen, Namen sagen",
+        "Ein Satz: Mitschriften kaufen und verkaufen",
+        "Frage: Wer hat schon mal eine Vorlesung verschlafen?"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Vorlesung verpasst – und jetzt?",
+      "bullets": [
+        "Morgens um acht ist der Hörsaal halb leer",
+        "Kurz vor der Prüfung fehlen die Notizen",
+        "Und wer gut mitschreibt, hat nichts davon"
+      ],
+      "art": ["schlaf"],
+      "notes": ["Jeder kennt beide Seiten", "Die Fleißigen und die Verschlafenen"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Ein Marktplatz für Mitschriften und Lernzettel – von Studierenden für Studierende.",
+      "bullets": [
+        "Mitschriften hochladen und verdienen",
+        "Vor dem Kauf nach Kurs suchen",
+        "Bezahlt wird mit Guthaben"
+      ],
+      "art": ["heft", "common/money"],
+      "notes": ["Beide Seiten gewinnen", "Wie ein Flohmarkt, nur für Notizen"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert’s",
+      "steps": [
+        { "art": "heft", "text": "Mitschrift hochladen" },
+        { "art": "laptop", "text": "Kommilitonen kaufen mit Guthaben" },
+        { "art": "common/money", "text": "Geld verdienen" }
+      ],
+      "notes": ["Drei Schritte", "Einmal hochladen, mehrmals verkaufen"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Warum das wächst",
+      "bullets": [
+        "An unserer Heimat-Uni nutzten uns nach acht Monaten 40 % der Studierenden",
+        "Jedes Semester kommen neue Kurse dazu",
+        "Gegründet von Studierenden – wir kennen das Problem",
+        "Schon an drei Universitäten aktiv"
+      ],
+      "notes": ["Die 40 % laut sagen!", "Wenn eine Uni klappt, klappt die nächste auch"]
+    },
+    {
+      "layout": "model",
+      "title": "Geschäftsmodell",
+      "cards": [
+        { "value": "50 %", "label": "vom Verkaufspreis für uns (Annahme)" },
+        { "value": "über 13.000", "label": "aktive Nutzer" }
+      ],
+      "text": "Über 5.500 Dokumente stehen schon zum Verkauf. Die Verkäufer haben zusammen über $13.000 verdient.",
+      "notes": ["Wir schreiben selbst keine Zeile", "Noch kleine Beträge – ehrlich dazu stehen"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Nächste Schritte",
+      "items": [
+        { "date": "2008", "text": "Gründung an der Uni" },
+        { "date": "Sommer 2009", "text": "Drei Universitäten, über 13.000 Nutzer" },
+        { "date": "Als Nächstes", "text": "Start an vielen weiteren Universitäten" }
+      ],
+      "notes": [
+        "Wofür ist das Geld? Für neue Unis",
+        "Frage der Hochschulen nach dem Urheberrecht nicht wegwischen"
+      ]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Unser Anteil",
+      "bars": [
+        { "label": "10.000 Käufer", "value": 50000, "text": "$50.000" },
+        { "label": "100.000 Käufer", "value": 500000, "text": "$0,5 Mio." },
+        { "label": "1 Mio. Käufer", "value": 5000000, "text": "$5 Mio." }
+      ],
+      "footnote": "Annahme: $10 Ausgaben pro Käufer, 50 % Anteil. Rechenbeispiel, keine Prognose.",
+      "notes": ["Millionen Studierende im Land", "Jedes Semester von vorn"]
+    }
+  ],
+  "reveal": {
+    "basis": "Notehall (USA)",
+    "headline": "Die Gründer lehnten das Geld aus der Show ab – und verkauften zwei Jahre später.",
+    "timeline": [
+      {
+        "date": "6. Okt 2009",
+        "text": "Auftritt in einer Gründershow: Eine Investorin bietet $90.000 für 25 %, die Gründer sagen zu."
+      },
+      {
+        "date": "Wochen später",
+        "text": "Sie überlegen es sich anders, lehnen ab und gehen in ein Förderprogramm für Start-ups."
+      },
+      {
+        "date": "2010",
+        "text": "Einige Hochschulen kritisieren den Handel mit Mitschriften, unter anderem wegen des Urheberrechts."
+      },
+      {
+        "date": "Juni 2011",
+        "text": "Ein Bildungsunternehmen kauft den Marktplatz. Allein in Firmenanteilen fließen $3,7 Mio."
+      }
+    ],
+    "summary": "Bewertung in der Show: $360.000. Verkauf 2011: $3,7 Mio. in Anteilen des Käufers.",
+    "art": "heft"
+  }
+}

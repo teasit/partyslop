@@ -1,0 +1,219 @@
+{
+  "name": "Kippflieger",
+  "tagline": "Die Drohne, die jeder fliegen kann.",
+  "pitchDate": "2014-11",
+  "origin": "crowd",
+  "tier": { "multiplier": 10, "label": "Jackpot" },
+  "sources": {
+    "tc": {
+      "title": "TechCrunch: „EHANG, Maker Of Ghost Drone, Raises $10M Series A Led By GGV Capital“ (30. Dezember 2014)",
+      "url": "https://techcrunch.com/2014/12/30/ehang-seriesa/"
+    },
+    "wiki": {
+      "title": "Wikipedia: „EHang“ (Version vom 9. Dezember 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=EHang&oldid=1390486938"
+    },
+    "sec": {
+      "title": "US-Börsenaufsicht SEC: Börsenprospekt der EHang Holdings (Form 424B4, Dezember 2019)",
+      "url": "https://www.sec.gov/Archives/edgar/data/1759783/000119312519312625/d515413d424b4.htm"
+    },
+    "ren": {
+      "title": "Renaissance Capital: „Chinese drone maker EHang prices IPO at $12.50, the low end of the range“ (12. Dezember 2019)",
+      "url": "https://www.renaissancecapital.com/IPO-Center/News/66409/Chinese-drone-maker-EHang-prices-IPO-at-$12.50-the-low-end-of-the-range"
+    },
+    "cx": {
+      "title": "Caixin Global: „EHang posts first-ever quarterly profit“ (13. März 2026)",
+      "url": "https://www.caixinglobal.com/2026-03-13/ehang-posts-first-ever-quarterly-profit-102422665.html"
+    }
+  },
+  "facts": [
+    {
+      "value": "April 2014",
+      "claim": "Offizieller Start der Firma",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "zwei Jahre",
+      "claim": "Entwicklungszeit der Technik",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "per Handy",
+      "claim": "Steuerung durch Kippen des Smartphones oder Tippen auf die Karte; folgt auf Wunsch dem Besitzer",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$500–1.000",
+      "claim": "Preisspanne der Drohne",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$100.000",
+      "claim": "Ziel der Crowdfunding-Kampagne",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Januar 2015",
+      "claim": "Geplanter Beginn der Auslieferung",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$500.000 / $5 Mio. / $50 Mio.",
+      "claim": "Rechenbeispiel: Umsatz bei 1.000 / 10.000 / 100.000 Drohnen",
+      "source": "calc",
+      "via": "Drohnen × $500"
+    },
+    {
+      "value": "über $640.000",
+      "claim": "Zwischenstand der Kampagne Ende Dezember 2014",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$10 Mio.",
+      "claim": "Geld von Risikokapitalgebern im Dezember 2014",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Januar 2016",
+      "claim": "Vorstellung einer Drohne, die einen Menschen tragen kann",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "nicht erfolgreich",
+      "claim": "So beschreibt die Firma selbst ihr Geschäft mit Freizeit-Drohnen",
+      "source": "sec",
+      "via": "Prospekttext"
+    },
+    {
+      "value": "$687 Mio.",
+      "claim": "Börsenwert zum Ausgabepreis im Dezember 2019",
+      "source": "ren",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "510 Mio. Yuan",
+      "claim": "Umsatz 2025, mit 221 ausgelieferten Fluggeräten",
+      "source": "cx",
+      "via": "Artikeltext"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Kippflieger",
+      "text": "Die Drohne, die jeder fliegen kann.",
+      "kicker": "Handy kippen – und los.",
+      "art": ["drohne"],
+      "notes": [
+        "Begrüßen, Namen sagen",
+        "Ein Satz: eine Drohne, die man mit dem Handy steuert",
+        "Handy in die Hand nehmen und kippen"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Drohnen sind zu kompliziert",
+      "bullets": [
+        "Fernbedienung mit zwei Hebeln und vielen Knöpfen",
+        "Wer nicht übt, stürzt ab",
+        "Schöne Luftbilder bleiben Profis vorbehalten"
+      ],
+      "art": ["fernbedienung"],
+      "notes": ["Wer hat schon mal eine Drohne zerlegt?", "Dabei will jeder solche Bilder"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Eine Drohne, die du mit deinem Smartphone lenkst.",
+      "bullets": [
+        "Handy kippen: Drohne fliegt mit",
+        "Auf die Karte tippen: sie fliegt hin",
+        "Auf Wunsch folgt sie dir"
+      ],
+      "art": ["drohne", "handy"],
+      "notes": ["Keine Fernbedienung nötig", "In fünf Minuten gelernt"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert’s",
+      "steps": [
+        { "art": "handy", "text": "App öffnen, starten" },
+        { "art": "drohne", "text": "Kippen oder auf die Karte tippen" },
+        { "art": "common/heart", "text": "Luftbilder ansehen" }
+      ],
+      "notes": ["Drei Schritte", "Eine Kamera lässt sich anbauen"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Für wen?",
+      "bullets": [
+        "Reisende und Sportler",
+        "Familien und Technik-Fans",
+        "Filmer ohne Flugschein",
+        "Alle, die sich Drohnen nie zugetraut haben"
+      ],
+      "notes": ["Der Markt ist viel größer als die Profis", "Einfachheit ist unser Vorsprung"]
+    },
+    {
+      "layout": "model",
+      "title": "Preis",
+      "cards": [
+        { "value": "ab $500", "label": "pro Drohne" },
+        { "value": "$100.000", "label": "Ziel der Kampagne" }
+      ],
+      "text": "Zwei Jahre Entwicklung sind geschafft, jetzt kommt die Serie.",
+      "notes": ["Teurer als Spielzeug, günstiger als Profi-Geräte", "Das Ziel ist bewusst niedrig"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Fahrplan",
+      "items": [
+        { "date": "April 2014", "text": "Offizieller Start der Firma" },
+        { "date": "November 2014", "text": "Start der Kampagne" },
+        { "date": "Januar 2015", "text": "Geplante Auslieferung" }
+      ],
+      "notes": ["Wofür ist das Geld? Serie und Marketing", "Wir liefern schnell"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz",
+      "bars": [
+        { "label": "1.000 Drohnen", "value": 500000, "text": "$500.000" },
+        { "label": "10.000 Drohnen", "value": 5000000, "text": "$5 Mio." },
+        { "label": "100.000 Drohnen", "value": 50000000, "text": "$50 Mio." }
+      ],
+      "footnote": "Annahme: $500 pro Drohne. Rechenbeispiel, keine Prognose.",
+      "notes": [
+        "Drohnen werden gerade massentauglich",
+        "Groß denken: Was könnte noch alles fliegen?"
+      ]
+    }
+  ],
+  "reveal": {
+    "basis": "EHang (China)",
+    "headline": "Die kleine Drohne floppte – dann baute die Firma Flugtaxis.",
+    "timeline": [
+      { "date": "Dez 2014", "text": "Über $640.000 in der Kampagne, dazu $10 Mio. Risikokapital." },
+      {
+        "date": "Jan 2016",
+        "text": "Die Firma zeigt eine Drohne, die einen Menschen tragen kann."
+      },
+      {
+        "date": "Dez 2019",
+        "text": "Börsengang in den USA, Börsenwert $687 Mio. Das Geschäft mit Freizeit-Drohnen nennt die Firma „nicht erfolgreich“."
+      },
+      { "date": "2025", "text": "510 Mio. Yuan Umsatz, 221 ausgelieferte Fluggeräte." }
+    ],
+    "summary": "Fünf Jahre nach der Kampagne war die Firma an der Börse $687 Mio. wert.",
+    "art": "taxi"
+  }
+}

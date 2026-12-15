@@ -1,0 +1,210 @@
+{
+  "name": "Frischwisch",
+  "tagline": "Feuchte Tücher für echte Kerle.",
+  "pitchDate": "2015-10",
+  "origin": "tv",
+  "tier": { "multiplier": 8, "label": "Riesenerfolg" },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „Dude Wipes“ (Version vom 11. Dezember 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Dude_Wipes&oldid=1390938186"
+    },
+    "forbes": {
+      "title": "Forbes (Jemima McEvoy, Forbes Staff), 20. Mai 2024",
+      "url": "https://www.forbes.com.au/?p=87002"
+    }
+  },
+  "facts": [
+    {
+      "value": "2010",
+      "claim": "Vier Jugendfreunde entwickeln die Tücher in ihrer Wohnung in Chicago",
+      "source": "wiki",
+      "via": "Chicago Tribune, 17.10.2015"
+    },
+    {
+      "value": "2012",
+      "claim": "Die Tücher kommen in den Handel",
+      "source": "wiki",
+      "via": "Bustle, 16.10.2015"
+    },
+    {
+      "value": "spülbar, für Männer",
+      "claim": "Vermarktet als spülbares Feuchttuch speziell für Männer, als Alternative zu Babytüchern",
+      "source": "wiki",
+      "via": "RedEye (Chicago Tribune), 16.10.2012"
+    },
+    {
+      "value": "$30.000",
+      "claim": "Ersparnisse der Gründer als Startkapital",
+      "source": "forbes",
+      "via": "Artikeltext"
+    },
+    { "value": "$20.000", "claim": "Umsatz 2013", "source": "forbes", "via": "Artikeltext" },
+    { "value": "$225.000", "claim": "Umsatz 2014", "source": "forbes", "via": "Artikeltext" },
+    {
+      "value": "mehr als das Elffache",
+      "claim": "Umsatzwachstum 2013 → 2014",
+      "source": "calc",
+      "via": "$225.000 ÷ $20.000 = 11,25"
+    },
+    {
+      "value": "$300.000 für 25 %",
+      "claim": "Deal mit einem Investor der Show (2015)",
+      "source": "wiki",
+      "via": "Chicago Tribune, 17.10.2015"
+    },
+    {
+      "value": "einziges Fremdkapital",
+      "claim": "Bis Mai 2024 das einzige Geld, das die Firma je aufgenommen hat",
+      "source": "forbes",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "2018",
+      "claim": "Eine große Supermarktkette nimmt die Tücher landesweit auf",
+      "source": "wiki",
+      "via": "WGN, 25.05.2018"
+    },
+    {
+      "value": "$9 Mio.",
+      "claim": "Vergleich in einer Sammelklage zur Spülbarkeit (2023); die Firma bestreitet ein Fehlverhalten",
+      "source": "wiki",
+      "via": "Washington Examiner, 26.10.2023"
+    },
+    { "value": "$70 Mio.", "claim": "Umsatz 2022", "source": "forbes", "via": "Artikeltext" },
+    { "value": "$110 Mio.", "claim": "Umsatz 2023", "source": "forbes", "via": "Artikeltext" },
+    {
+      "value": "über 20.000",
+      "claim": "Läden in den USA, die die Tücher führen (2024)",
+      "source": "forbes",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$5",
+      "claim": "Angenommener Preis pro Packung (Rechenbeispiel)",
+      "source": "calc",
+      "via": "Annahme, keine Quelle"
+    },
+    {
+      "value": "$500.000",
+      "claim": "Umsatz bei 100.000 verkauften Stück",
+      "source": "calc",
+      "via": "100.000 × $5"
+    },
+    {
+      "value": "$5 Mio.",
+      "claim": "Umsatz bei 1.000.000 verkauften Stück",
+      "source": "calc",
+      "via": "1.000.000 × $5"
+    },
+    {
+      "value": "$50 Mio.",
+      "claim": "Umsatz bei 10.000.000 verkauften Stück",
+      "source": "calc",
+      "via": "10.000.000 × $5"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Frischwisch",
+      "text": "Feuchte Tücher für echte Kerle.",
+      "kicker": "Vier Freunde wollen das Klopapier ablösen.",
+      "art": ["pack"],
+      "notes": [
+        "Locker bleiben – das Thema ist lustig",
+        "Ein Satz: Feuchttücher, aber für Männer",
+        "Humor ist hier Pflicht"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Trockenes Papier reicht nicht",
+      "bullets": [
+        "Babys bekommen Feuchttücher – Erwachsene nicht",
+        "Männer kaufen nichts mit Babys auf der Packung",
+        "Kein großer Hersteller denkt an sie"
+      ],
+      "art": ["roll"],
+      "notes": [
+        "Jeder weiß es, keiner sagt es",
+        "Frage: Würdet ihr euch die Hände nur mit trockenem Papier waschen?"
+      ]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Spülbare Feuchttücher in einer Packung, die ein Mann gern ins Bad stellt.",
+      "bullets": ["Statt Babytücher", "Spülbar wie Klopapier", "Mit Humor verkauft"],
+      "art": ["pack"],
+      "notes": ["Die Marke ist der Witz – und der Witz verkauft", "Keine Babys auf der Packung"]
+    },
+    {
+      "layout": "model",
+      "title": "Es läuft schon",
+      "cards": [
+        { "value": "$20.000", "label": "Umsatz 2013" },
+        { "value": "$225.000", "label": "Umsatz 2014" }
+      ],
+      "text": "Mehr als das Elffache in einem Jahr – gestartet mit $30.000 Erspartem.",
+      "notes": ["Klein, aber das Wachstum ist steil", "Betonen: alles aus eigener Tasche bezahlt"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Warum das groß wird",
+      "bullets": [
+        "Jeder Mensch braucht es jeden Tag",
+        "Wer einmal umsteigt, bleibt dabei",
+        "Der Markt für Männer ist frei",
+        "Lustige Werbung wird kostenlos geteilt"
+      ],
+      "notes": [
+        "Ein Verbrauchsprodukt: Kunden kaufen jede Woche nach",
+        "Die Großen trauen sich nicht an den Humor"
+      ]
+    },
+    {
+      "layout": "timeline",
+      "title": "Unser Weg",
+      "items": [
+        { "date": "2010", "text": "Idee in der gemeinsamen Wohnung in Chicago" },
+        { "date": "2012", "text": "Die Tücher kommen in den Handel" },
+        { "date": "Als Nächstes", "text": "Ins Klopapier-Regal der großen Supermärkte" }
+      ],
+      "notes": [
+        "Vier Jugendfreunde, eine Wohnung, eine Idee",
+        "Das Ziel: direkt neben dem Klopapier stehen"
+      ]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz mit Packungen",
+      "bars": [
+        { "label": "100.000 Packungen", "value": 500000, "text": "$500.000" },
+        { "label": "1.000.000 Packungen", "value": 5000000, "text": "$5 Mio." },
+        { "label": "10.000.000 Packungen", "value": 50000000, "text": "$50 Mio." }
+      ],
+      "footnote": "Annahme: $5 pro Packung. Rechenbeispiel, keine Prognose.",
+      "notes": ["Eine Packung ist schnell leer", "Wer wöchentlich kauft, kauft 52-mal im Jahr"]
+    }
+  ],
+  "reveal": {
+    "basis": "Dude Wipes (USA)",
+    "headline": "Von $225.000 auf $110 Mio. Jahresumsatz – mit einem einzigen Investor.",
+    "timeline": [
+      {
+        "date": "Okt 2015",
+        "text": "Deal in der Show: $300.000 für 25 % der Firma. Es bleibt das einzige fremde Geld."
+      },
+      { "date": "2018", "text": "Eine große Supermarktkette nimmt die Tücher landesweit auf." },
+      { "date": "2022", "text": "$70 Mio. Umsatz." },
+      {
+        "date": "2023",
+        "text": "$110 Mio. Umsatz. Im selben Jahr: Vergleich über $9 Mio. in einer Sammelklage zur Spülbarkeit; die Firma bestreitet ein Fehlverhalten."
+      },
+      { "date": "2024", "text": "Die Tücher stehen in über 20.000 Läden." }
+    ],
+    "summary": "2023 setzte die Firma $110 Mio. um – acht Jahre nach einem Deal über $300.000.",
+    "art": "pack"
+  }
+}

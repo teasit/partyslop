@@ -1,0 +1,182 @@
+{
+  "name": "Nebelnaht",
+  "tagline": "Kleidung aus der Sprühdüse. Ganz ohne Naht.",
+  "pitchDate": "2015-05",
+  "origin": "crowd",
+  "tier": { "multiplier": 0, "label": "Pleite" },
+  "sources": {
+    "tc": {
+      "title": "TechCrunch: „Electroloom’s 3D Printer For Fabric Creates Seamless Garments In Any Size“ (04.06.2015)",
+      "url": "https://techcrunch.com/2015/06/04/electrolooms-3d-printer-for-fabric-creates-seamless-garments-in-any-size"
+    },
+    "eng": {
+      "title": "Engadget: „How Electroloom’s clothes-printing revolution died“ (14.09.2017)",
+      "url": "https://www.engadget.com/2017/09/14/electroloom-clothes-printing-startup-death-aaron-rowley/"
+    },
+    "dpi": {
+      "title": "3D Printing Industry: „Electroloom closes down“ (12.08.2016)",
+      "url": "https://3dprintingindustry.com/news/electroloom-closes-down-93777/"
+    }
+  },
+  "facts": [
+    {
+      "value": "Ende 2013",
+      "claim": "Start des Projekts",
+      "source": "eng",
+      "via": "Engadget, 14.09.2017"
+    },
+    {
+      "value": "2014",
+      "claim": "Design-Förderpreis einer Modemarke",
+      "source": "eng",
+      "via": "Engadget, 14.09.2017"
+    },
+    {
+      "value": "Polyester + Baumwolle",
+      "claim": "flüssige Mischung wird auf eine Form gesprüht",
+      "source": "tc",
+      "via": "TechCrunch, 04.06.2015"
+    },
+    {
+      "value": "8–14 Stunden",
+      "claim": "Druckzeit für ein Kleidungsstück im Prototyp",
+      "source": "tc",
+      "via": "TechCrunch, 04.06.2015"
+    },
+    {
+      "value": "$50.000",
+      "claim": "Ziel der Kampagne",
+      "source": "dpi",
+      "via": "3D Printing Industry, 12.08.2016"
+    },
+    {
+      "value": "$4.700",
+      "claim": "Vorverkaufspreis für Drucker und zwei Formen",
+      "source": "dpi",
+      "via": "3D Printing Industry, 12.08.2016"
+    },
+    {
+      "value": "$47.000 / $470.000 / $4.700.000",
+      "claim": "Umsatz bei 10 / 100 / 1.000 Druckern",
+      "source": "calc",
+      "via": "10 / 100 / 1.000 × $4.700"
+    },
+    {
+      "value": "$82.344",
+      "claim": "Ergebnis der Kampagne",
+      "source": "dpi",
+      "via": "3D Printing Industry, 12.08.2016"
+    },
+    {
+      "value": "10.08.2016",
+      "claim": "Abschied: Das Geld ist aufgebraucht",
+      "source": "eng",
+      "via": "Engadget, 14.09.2017"
+    },
+    {
+      "value": "Gründe",
+      "claim": "langsamer technischer Fortschritt und ein unklarer Markt",
+      "source": "eng",
+      "via": "Engadget, 14.09.2017"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Nebelnaht",
+      "text": "Kleidung aus der Sprühdüse. Ganz ohne Naht.",
+      "kicker": "Der 3D-Drucker für Stoff.",
+      "art": ["printer"],
+      "notes": [
+        "Begrüßen und Namen sagen",
+        "Am eigenen Ärmel zupfen: Wie viele Nähte hast du heute an?"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Nähen ist von gestern",
+      "bullets": [
+        "Stoff weben, schneiden, nähen",
+        "Viel Verschnitt landet im Müll",
+        "Kleidung reist um die halbe Welt",
+        "Und am Ende kratzt die Naht"
+      ],
+      "art": ["scraps"],
+      "notes": ["Vier Punkte, zügig vorlesen", "Beim letzten kratzen"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Ein Gerät sprüht feinste Fasern auf eine Form – daraus wird ein fertiges Kleidungsstück.",
+      "bullets": ["Keine Nähte", "Kaum Abfall", "Jede Form möglich"],
+      "art": ["printer", "shirt"],
+      "notes": ["Wie Zuckerwatte, nur zum Anziehen"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert es",
+      "steps": [
+        { "art": "form", "text": "Form einsetzen" },
+        { "art": "printer", "text": "Fasern aufsprühen" },
+        { "art": "shirt", "text": "Abziehen, anziehen" }
+      ],
+      "notes": ["Drei Schritte, Hände benutzen"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Wer braucht das?",
+      "bullets": [
+        "Modeschulen und Designer",
+        "Werkstätten zum Basteln",
+        "Kleine Marken ohne Fabrik",
+        "Später: jedes Zuhause"
+      ],
+      "notes": ["Erst die Profis, dann die ganze Welt"]
+    },
+    {
+      "layout": "model",
+      "title": "Vorverkauf",
+      "cards": [
+        { "value": "$4.700", "label": "Drucker mit zwei Formen" },
+        { "value": "8–14 h", "label": "pro Kleidungsstück, Prototyp" }
+      ],
+      "text": "Mehr Düsen machen den Drucker später schneller.",
+      "notes": ["Druckzeit ehrlich sagen", "Über Nacht drucken, morgens anziehen"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Fahrplan",
+      "items": [
+        { "date": "Ende 2013", "text": "Start als Studentenprojekt" },
+        { "date": "2014", "text": "Design-Förderpreis" },
+        { "date": "Mai 2015", "text": "Kampagne, Ziel: $50.000" }
+      ],
+      "notes": ["Wofür ist das Geld? Erste Geräte für Entwickler"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz",
+      "bars": [
+        { "label": "10 Drucker", "value": 47000, "text": "$47.000" },
+        { "label": "100 Drucker", "value": 470000, "text": "$0,5 Mio." },
+        { "label": "1.000 Drucker", "value": 4700000, "text": "$4,7 Mio." }
+      ],
+      "footnote": "Annahme: $4.700 pro Drucker. Rechenbeispiel, keine Prognose.",
+      "notes": ["Stoff zum Nachkaufen kommt noch obendrauf"]
+    }
+  ],
+  "reveal": {
+    "basis": "Electroloom (USA)",
+    "headline": "Die Idee war schneller als die Technik.",
+    "timeline": [
+      { "date": "Frühjahr 2015", "text": "Die Kampagne bringt $82.344 – mehr als geplant." },
+      { "date": "2016", "text": "Der Stoff ist noch nicht haltbar und weich genug." },
+      {
+        "date": "10. Aug 2016",
+        "text": "Die Gründer verabschieden sich: Das Geld ist aufgebraucht."
+      }
+    ],
+    "summary": "Gut ein Jahr nach der Kampagne war Schluss – neue Geldgeber fanden sich nicht.",
+    "art": "scraps"
+  }
+}

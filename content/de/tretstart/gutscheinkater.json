@@ -1,0 +1,208 @@
+{
+  "name": "Gutscheinkater",
+  "tagline": "Wir machen ungeliebte Gutscheine zu Geld.",
+  "pitchDate": "2009-08",
+  "origin": "tv",
+  "tier": { "multiplier": 0, "label": "Pleite" },
+  "sources": {
+    "cbs": {
+      "title": "CBS News Baltimore / The Daily Record, 27. Dezember 2013 (Lizzy McLellan)",
+      "url": "https://www.cbsnews.com/baltimore/news/multimillion-dollar-idea-ellicott-city-business-buys-sells-unwanted-gift-cards/"
+    },
+    "pj": {
+      "title": "PaymentsJournal: „GiftCardRescue.com Closes Up Shop“ (27. Juli 2016, Ben Jackson)",
+      "url": "https://www.paymentsjournal.com/giftcardrescue-com-closes-up-shop/"
+    },
+    "staffel": {
+      "title": "Wikipedia: Episodenliste der Gründershow, Staffel 1 (Version vom 17. Mai 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Shark_Tank_season_1&oldid=1354672552"
+    }
+  },
+  "facts": [
+    { "value": "Juli 2008", "claim": "Start der Website", "source": "cbs", "via": "Artikeltext" },
+    {
+      "value": "Familie und Freunde",
+      "claim": "Geldgeber der ersten Stunde",
+      "source": "cbs",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Ankauf und Weiterverkauf",
+      "claim": "Gutscheinkarten werden unter Wert gekauft und unter Nennwert weiterverkauft",
+      "source": "cbs",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Ein-Mann-Betrieb im Keller",
+      "claim": "So fing die Firma an; 2013 waren es zehn Personen",
+      "source": "cbs",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "30.08.2009",
+      "claim": "Ausstrahlung des Auftritts in der Gründershow",
+      "source": "staffel",
+      "via": "Episodenliste"
+    },
+    {
+      "value": "$200.000 für 50 %",
+      "claim": "Angebot von zwei Investoren, in der Show angenommen",
+      "source": "staffel",
+      "via": "Episodenliste"
+    },
+    {
+      "value": "$400.000",
+      "claim": "Firmenbewertung, die sich aus dem Angebot ergibt",
+      "source": "calc",
+      "via": "$200.000 ÷ 0,5"
+    },
+    { "value": "$250.830", "claim": "Umsatz 2009", "source": "cbs", "via": "Artikeltext" },
+    { "value": "$6,6 Mio.", "claim": "Umsatz 2012", "source": "cbs", "via": "Artikeltext" },
+    {
+      "value": "Platz 151",
+      "claim": "Rangliste der am schnellsten wachsenden Firmen des Landes, 2013",
+      "source": "cbs",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Juli 2016",
+      "claim": "Schließung; der Gründer nennt fehlende Finanzierung als Grund",
+      "source": "pj",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Konto gesperrt",
+      "claim": "Ein Kreditgeber friert das Firmenkonto ohne Vorwarnung ein",
+      "source": "pj",
+      "via": "Brief des Gründers"
+    },
+    {
+      "value": "$5",
+      "claim": "Rechenbeispiel: Spanne pro Gutschein über $50",
+      "source": "calc",
+      "via": "Verkauf $45 − Ankauf $40 (angenommene Preise)"
+    },
+    {
+      "value": "$50.000 / $0,5 Mio. / $5 Mio.",
+      "claim": "Rechenbeispiel: Rohgewinn bei 10.000 / 100.000 / 1 Mio. Gutscheinen",
+      "source": "calc",
+      "via": "Gutscheine × $5"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Gutscheinkater",
+      "text": "Wir machen ungeliebte Gutscheine zu Geld.",
+      "kicker": "Wir suchen Investoren, um mehr Gutscheine ankaufen zu können.",
+      "art": ["gutschein"],
+      "notes": [
+        "Begrüßen, Namen sagen",
+        "Ein Satz: Du bekommst Geld für Gutscheine, die du nie einlöst",
+        "Frage: Wer hat gerade einen im Geldbeutel?"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Der falsche Gutschein",
+      "bullets": [
+        "Tante Erna schenkt einen Gutschein fürs Angelgeschäft",
+        "Du angelst nicht",
+        "Also liegt er in der Schublade, bis ihn alle vergessen"
+      ],
+      "art": ["schublade"],
+      "notes": ["Hand hoch: Wer hat so eine Schublade?", "Das ist echtes Geld, das dort liegt"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Eine Website, die ungenutzte Gutscheinkarten ankauft und weiterverkauft.",
+      "bullets": [
+        "Wir kaufen dir den Gutschein ab",
+        "Andere kaufen ihn günstiger als den Nennwert",
+        "Beide Seiten freuen sich"
+      ],
+      "art": ["gutschein", "common/money"],
+      "notes": ["Einer wird ihn los, einer spart", "Tante Erna muss nichts davon wissen"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert’s",
+      "steps": [
+        { "art": "gutschein", "text": "Gutschein an uns verkaufen" },
+        { "art": "common/money", "text": "Geld bekommen" },
+        { "art": "tuete", "text": "Jemand anderes kauft damit günstiger ein" }
+      ],
+      "notes": ["Drei Schritte", "Wir stehen in der Mitte"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Warum das funktioniert",
+      "bullets": [
+        "Verkäufer bekommen Geld statt Staub",
+        "Käufer sparen bei jedem Einkauf",
+        "Gutscheine brauchen kaum Lagerplatz",
+        "Nach jedem Fest gibt es Nachschub"
+      ],
+      "notes": [
+        "Weihnachten ist unsere Erntezeit",
+        "Einen Punkt herausgreifen, nicht alle vorlesen"
+      ]
+    },
+    {
+      "layout": "model",
+      "title": "Geschäftsmodell",
+      "cards": [
+        { "value": "$40", "label": "zahlen wir für einen $50-Gutschein" },
+        { "value": "$45", "label": "zahlt der nächste Käufer" }
+      ],
+      "text": "Rechenbeispiel: $5 bleiben pro Gutschein. Wir müssen ihn aber zuerst selbst bezahlen.",
+      "notes": [
+        "Die Preise sind ein Beispiel",
+        "Ehrlich sagen: Wachstum braucht Geld für den Ankauf"
+      ]
+    },
+    {
+      "layout": "timeline",
+      "title": "Nächste Schritte",
+      "items": [
+        { "date": "Juli 2008", "text": "Website geht online" },
+        { "date": "Bisher", "text": "Geld von Familie und Freunden" },
+        { "date": "Als Nächstes", "text": "Mehr Gutscheine ankaufen, mehr Läden anbieten" }
+      ],
+      "notes": ["Wofür ist das Geld? Für den Ankauf", "Angefangen hat alles im Keller"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Rohgewinn",
+      "bars": [
+        { "label": "10.000 Stück", "value": 50000, "text": "$50.000" },
+        { "label": "100.000 Stück", "value": 500000, "text": "$0,5 Mio." },
+        { "label": "1 Mio. Stück", "value": 5000000, "text": "$5 Mio." }
+      ],
+      "footnote": "Annahme: $5 Spanne pro Gutschein, vor Kosten. Rechenbeispiel, keine Prognose.",
+      "notes": ["Kleine Spanne, große Menge", "Miete, Personal und Betrug gehen noch ab"]
+    }
+  ],
+  "reveal": {
+    "basis": "GiftCardRescue (USA)",
+    "headline": "Der Umsatz wuchs rasant – bis ein Kreditgeber das Konto sperrte.",
+    "timeline": [
+      {
+        "date": "30. Aug 2009",
+        "text": "Auftritt in einer Gründershow: Zwei Investoren bieten $200.000 für 50 %, der Gründer sagt zu."
+      },
+      { "date": "2012", "text": "Der Umsatz steigt auf $6,6 Mio., nach $250.830 im Jahr 2009." },
+      {
+        "date": "2013",
+        "text": "Platz 151 unter den am schnellsten wachsenden Firmen des Landes."
+      },
+      {
+        "date": "Juli 2016",
+        "text": "Das Wachstum ist schneller als die Finanzierung. Ein Kreditgeber sperrt das Firmenkonto, die Website schließt."
+      }
+    ],
+    "summary": "Im Juli 2016 machte die Firma zu. Dem Gründer fehlte das Geld, um das Wachstum zu bezahlen.",
+    "art": "schublade"
+  }
+}

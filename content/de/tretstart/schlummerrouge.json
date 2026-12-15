@@ -1,0 +1,210 @@
+{
+  "name": "Schlummerrouge",
+  "tagline": "Make-up, mit dem du einschlafen darfst.",
+  "pitchDate": "2023-03",
+  "origin": "tv",
+  "tier": { "multiplier": 0, "label": "Pleite" },
+  "sources": {
+    "cnbc": {
+      "title": "CNBC Make It, 6. März 2023 (Megan Sauer)",
+      "url": "https://www.cnbc.com/make-it/2023/03/06/mark-cuban-shark-tank-deal-with-youthforia-is-for-daughters-wife.html"
+    },
+    "abc": {
+      "title": "ABC News / Good Morning America: „Makeup brand Youthforia announces closure 1 year after foundation controversy“ (4. August 2025)",
+      "url": "https://goodmorningamerica.com/news/story/makeup-brand-youthforia-announces-closure-1-year-after-124353148"
+    }
+  },
+  "facts": [
+    {
+      "value": "April 2021",
+      "claim": "Marktstart der Make-up-Marke aus San Francisco",
+      "source": "cnbc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$2 Mio.",
+      "claim": "Umsatz in rund einem Jahr, Stand bei der Aufzeichnung der Gründershow",
+      "source": "cnbc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Rouge-Öl mit Farbwechsel",
+      "claim": "Bekanntestes Produkt: ein Öl-Rouge, das auf der Haut die Farbe ändert",
+      "source": "cnbc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "über 123.000",
+      "claim": "Follower in einem Video-Netzwerk, über das die Marke ihre Produkte bewirbt (März 2023)",
+      "source": "cnbc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "pflanzlich, zum Drinschlafen",
+      "claim": "Die Marke bewarb ihr Make-up als pflanzlich und so verträglich, dass man damit schlafen kann",
+      "source": "abc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$400.000 für 5 %",
+      "claim": "Angebot der Gründerin in der Verhandlung",
+      "source": "cnbc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$400.000 für 8 %",
+      "claim": "Deal mit einem Investor der Show, ohne Umsatzbeteiligung",
+      "source": "cnbc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$5 Mio.",
+      "claim": "Firmenbewertung, die sich aus dem Deal ergibt",
+      "source": "calc",
+      "via": "$400.000 ÷ 0,08"
+    },
+    {
+      "value": "Kosmetikkette + Online-Händler",
+      "claim": "Die Produkte gab es bei einer großen Kosmetikkette und einem großen Online-Händler",
+      "source": "abc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Mai 2024",
+      "claim": "Öffentliche Kritik am dunkelsten Farbton einer neuen Foundation",
+      "source": "abc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "04.08.2025",
+      "claim": "Die Gründerin gibt die Schließung bekannt; Abverkauf mit 50 % Rabatt, keine Nachlieferungen. Einen Grund nennt sie nicht",
+      "source": "abc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$0,36 Mio. / $3,6 Mio. / $36 Mio.",
+      "claim": "Rechenbeispiel: Umsatz bei 10.000 / 100.000 / 1 Mio. verkauften Produkten zu je $36",
+      "source": "calc",
+      "via": "Stück × $36 (angenommener Preis)"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Schlummerrouge",
+      "text": "Make-up, mit dem du einschlafen darfst.",
+      "kicker": "Wir suchen $400.000 für den nächsten Wachstumsschritt.",
+      "art": ["flakon"],
+      "notes": [
+        "Begrüßen, Namen sagen",
+        "Ein Satz: Make-up, das die Haut pflegt statt belastet",
+        "Frage: Wer ist schon mal geschminkt eingeschlafen?"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Abschminken? Vergessen.",
+      "bullets": [
+        "Nach einem langen Abend fällt man einfach ins Bett",
+        "Herkömmliches Make-up ist dafür nicht gemacht",
+        "Viele wissen nicht, was in ihrer Schminke steckt"
+      ],
+      "art": ["kissen"],
+      "notes": ["Ehrlich sein: Das passiert allen", "Daraus machen wir ein Verkaufsargument"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Make-up, das wie Hautpflege gedacht ist.",
+      "bullets": [
+        "Pflanzliche Zutaten",
+        "So verträglich, dass man damit schlafen kann",
+        "Star: ein Rouge-Öl, das auf der Haut die Farbe ändert"
+      ],
+      "art": ["flakon", "wange"],
+      "notes": ["Das Rouge-Öl vorführen, wenn möglich", "Jede Haut bekommt ihren eigenen Ton"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert das Rouge-Öl",
+      "steps": [
+        { "art": "flakon", "text": "Fläschchen öffnen" },
+        { "art": "tropfen", "text": "Ein Tropfen genügt" },
+        { "art": "wange", "text": "Auf der Wange ändert sich die Farbe" }
+      ],
+      "notes": ["Der Farbwechsel ist der Aha-Moment", "Genau solche Videos gehen im Netz herum"]
+    },
+    {
+      "layout": "bullets",
+      "title": "So erreichen wir Kunden",
+      "bullets": [
+        "Kurze Videos im Netz: über 123.000 Follower",
+        "Der Farbwechsel ist wie gemacht für kurze Videos",
+        "Der Vorher-Nachher-Effekt lässt sich gut zeigen",
+        "Als Nächstes: in die Regale der großen Ketten"
+      ],
+      "notes": [
+        "Im Video sieht man sofort, was das Produkt kann",
+        "Einen Clip zeigen, wenn möglich"
+      ]
+    },
+    {
+      "layout": "model",
+      "title": "Wo wir stehen",
+      "cards": [
+        { "value": "$2 Mio.", "label": "Umsatz in rund einem Jahr" },
+        { "value": "April 2021", "label": "Marktstart" }
+      ],
+      "text": "Wir suchen $400.000 für 5 % der Firma.",
+      "notes": ["Echte Umsätze, noch junge Firma", "Die Bewertung selbstbewusst vertreten"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Nächste Schritte",
+      "items": [
+        { "date": "April 2021", "text": "Marktstart" },
+        { "date": "Heute", "text": "$2 Mio. Umsatz in rund einem Jahr" },
+        { "date": "Als Nächstes", "text": "Neue Produkte: vom Rouge zur ganzen Make-up-Linie" }
+      ],
+      "notes": [
+        "Wofür ist das Geld? Neue Produkte und Lagerbestand",
+        "Mehr Produkte, mehr Gründe wiederzukommen"
+      ]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz nach Stückzahl",
+      "bars": [
+        { "label": "10.000 Stück", "value": 360000, "text": "$0,36 Mio." },
+        { "label": "100.000 Stück", "value": 3600000, "text": "$3,6 Mio." },
+        { "label": "1 Mio. Stück", "value": 36000000, "text": "$36 Mio." }
+      ],
+      "footnote": "Annahme: $36 pro Produkt. Rechenbeispiel, keine Prognose.",
+      "notes": ["Kosmetik wird nachgekauft", "Jedes neue Produkt bringt neue Kundinnen"]
+    }
+  ],
+  "reveal": {
+    "basis": "Youthforia (USA)",
+    "headline": "Gut zwei Jahre nach dem Deal gab die Gründerin die Schließung bekannt.",
+    "timeline": [
+      {
+        "date": "März 2023",
+        "text": "Auftritt in einer Gründershow. Ein Investor gibt $400.000 für 8 % – ohne Umsatzbeteiligung."
+      },
+      {
+        "date": "Danach",
+        "text": "Die Produkte stehen bei einer großen Kosmetikkette und bei einem großen Online-Händler."
+      },
+      {
+        "date": "Mai 2024",
+        "text": "Der dunkelste Farbton einer neuen Foundation wird öffentlich kritisiert."
+      },
+      {
+        "date": "4. Aug 2025",
+        "text": "Die Gründerin gibt die Schließung bekannt: Abverkauf mit 50 % Rabatt, keine Nachlieferungen. Einen Grund nennt sie nicht."
+      }
+    ],
+    "summary": "Im August 2025, nach vier Jahren am Markt, wurde die Marke eingestellt.",
+    "art": "kissen"
+  }
+}

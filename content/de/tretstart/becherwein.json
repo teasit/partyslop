@@ -1,0 +1,226 @@
+{
+  "name": "Becherwein",
+  "tagline": "Ein Glas Wein zum Mitnehmen – Deckel ab und Prost.",
+  "pitchDate": "2011",
+  "origin": "tv",
+  "tier": { "multiplier": 2, "label": "Verdoppelt" },
+  "sources": {
+    "abc17": {
+      "title": "ABC News, 22. Februar 2017",
+      "url": "https://www.goodmorningamerica.com/news/story/sharks-shark-tanks-frustrating-successful-entrepreneur-bigger-fish-45631420"
+    },
+    "abc14": {
+      "title": "ABC News, 28. April 2014",
+      "url": "https://www.goodmorningamerica.com/news/story/multi-million-dollar-product-shark-tank-23051424"
+    },
+    "sec": {
+      "title": "US-Börsenaufsicht SEC: Pflichtmitteilung (Form 8-K) des Käufers vom 31. Dezember 2020",
+      "url": "https://www.sec.gov/Archives/edgar/data/1553788/000173112220001351/e2319_8k.htm"
+    }
+  },
+  "facts": [
+    {
+      "value": "Familienweingut in Oregon",
+      "claim": "Die Firma ist ein Familienweingut im US-Bundesstaat Oregon",
+      "source": "abc17",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "7 Weinsorten",
+      "claim": "Sieben Weine in einem patentierten Portionsbecher aus Kunststoff mit abziehbarem, wiederverschließbarem Deckel",
+      "source": "abc17",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "ca. $500.000",
+      "claim": "Umsatz bis zum ersten Auftritt in der Gründershow",
+      "source": "abc14",
+      "via": "Aussage des Gründers"
+    },
+    {
+      "value": "$600.000 für 30 %",
+      "claim": "Angebot des Gründers beim ersten Auftritt 2011",
+      "source": "abc17",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$2 Mio.",
+      "claim": "Firmenbewertung, die sich aus dem Angebot ergibt",
+      "source": "calc",
+      "via": "$600.000 ÷ 0,30"
+    },
+    {
+      "value": "Kein Deal",
+      "claim": "Ein Investor will den Becher getrennt vom Wein an andere Winzer lizenzieren; der Gründer lehnt ab",
+      "source": "abc17",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$600.000 → $5 Mio.",
+      "claim": "Umsatzsprung in einem Jahr laut Gründer beim zweiten Auftritt; wieder kein Deal",
+      "source": "abc17",
+      "via": "Aussage des Gründers"
+    },
+    {
+      "value": "150",
+      "claim": "Mitarbeitende im April 2014",
+      "source": "abc14",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$12 Mio.",
+      "claim": "Umsatz 2016 laut Firma",
+      "source": "abc17",
+      "via": "Firmenangabe"
+    },
+    {
+      "value": "38 Mio. Becher",
+      "claim": "Bis Februar 2017 verkauft",
+      "source": "abc17",
+      "via": "Firmenangabe"
+    },
+    {
+      "value": "$5,98 Mio.",
+      "claim": "Kaufpreis für das Vermögen der Firma laut Vertrag vom 24.12.2020: $2 Mio. bar, $2 Mio. als Wandelanleihe, $1,98 Mio. in Aktien des Käufers, an Umsatzziele geknüpft",
+      "source": "sec",
+      "via": "Form 8-K, Item 1.01"
+    },
+    {
+      "value": "28.12.2020",
+      "claim": "Abschluss des Verkaufs",
+      "source": "sec",
+      "via": "Form 8-K, Item 2.01"
+    },
+    {
+      "value": "$1,8 Mio.",
+      "claim": "Rechnerischer Anteil von 30 % am Kaufpreis (ohne Verwässerung und Schulden)",
+      "source": "calc",
+      "via": "$5,98 Mio. × 0,30"
+    },
+    {
+      "value": "$0,5 Mio. / $5 Mio. / $50 Mio.",
+      "claim": "Rechenbeispiel: Umsatz bei 250.000 / 2,5 Mio. / 25 Mio. Bechern zu je $2",
+      "source": "calc",
+      "via": "Becher × $2 (angenommener Erlös pro Becher)"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Becherwein",
+      "text": "Ein Glas Wein zum Mitnehmen – Deckel ab und Prost.",
+      "kicker": "Wir suchen $600.000 für mehr Ware.",
+      "art": ["becher"],
+      "notes": [
+        "Begrüßen, Namen sagen",
+        "Ein Satz: Wein, fertig eingeschenkt und versiegelt",
+        "Selbstbewusst auftreten – ihr habt ein Patent!"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Wein ist umständlich",
+      "bullets": [
+        "Eine ganze Flasche für ein Glas?",
+        "Korkenzieher und Gläser vergessen",
+        "Im Stadion und beim Konzert ist Glas verboten"
+      ],
+      "art": ["flasche"],
+      "notes": [
+        "Picknick, Zug, Stadion: überall dasselbe Problem",
+        "Bier gibt es in der Dose – Wein nicht"
+      ]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Guter Wein, portionsweise abgefüllt in einem Becher, der wie ein Weinglas aussieht.",
+      "bullets": ["Deckel abziehen, trinken", "Wieder verschließbar", "Sieben Weinsorten"],
+      "art": ["becher", "deckel"],
+      "notes": ["Der Becher ist patentiert", "Kein Glas, kein Korkenzieher, keine Scherben"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert’s",
+      "steps": [
+        { "art": "becher", "text": "Becher kaufen" },
+        { "art": "deckel", "text": "Deckel abziehen" },
+        { "art": "common/heart", "text": "Genießen – wo du willst" }
+      ],
+      "notes": ["Einfacher geht es nicht", "Passt in jede Jackentasche"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Wo wir verkaufen wollen",
+      "bullets": [
+        "Stadien, Konzerte, Festivals",
+        "Supermärkte und Tankstellen",
+        "Flugzeuge, Züge, Hotels",
+        "Überall, wo eine Flasche zu viel ist"
+      ],
+      "notes": [
+        "Der Markt ist überall dort, wo es heute keinen Wein gibt",
+        "Ein Becher – ein Kunde"
+      ]
+    },
+    {
+      "layout": "model",
+      "title": "Das Angebot",
+      "cards": [
+        { "value": "$600.000", "label": "suchen wir" },
+        { "value": "30 %", "label": "der Firma bieten wir" }
+      ],
+      "text": "Das bewertet die Firma mit $2 Mio. Bisheriger Umsatz: rund $500.000. Das Geld fließt in Ware.",
+      "notes": [
+        "Die Nachfrage ist da, uns fehlt die Ware",
+        "Wein und Becher gehören zusammen – wir geben nichts einzeln her"
+      ]
+    },
+    {
+      "layout": "bullets",
+      "title": "Unser Vorsprung",
+      "bullets": [
+        "Patentierter Becher mit Frischesiegel",
+        "Eigenes Weingut der Familie in Oregon",
+        "Abfüllung und Wein aus einer Hand"
+      ],
+      "notes": ["Warum kann uns niemand kopieren?", "Wir sind Winzer, keine Verpackungsfirma"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz",
+      "bars": [
+        { "label": "250.000 Becher", "value": 500000, "text": "$0,5 Mio." },
+        { "label": "2,5 Mio. Becher", "value": 5000000, "text": "$5 Mio." },
+        { "label": "25 Mio. Becher", "value": 50000000, "text": "$50 Mio." }
+      ],
+      "footnote": "Annahme: $2 Erlös pro Becher. Rechenbeispiel, keine Prognose.",
+      "notes": ["Ein Stadion hat Zehntausende Plätze", "Groß denken!"]
+    }
+  ],
+  "reveal": {
+    "basis": "Copa Di Vino (USA)",
+    "headline": "Der Gründer schlug zweimal alle Investoren aus – am Ende ging die Firma für knapp $6 Mio. weg.",
+    "timeline": [
+      {
+        "date": "2011",
+        "text": "Erster Auftritt: Ein Investor will nur den Becher lizenzieren. Der Gründer lehnt ab – kein Deal."
+      },
+      {
+        "date": "Ein Jahr später",
+        "text": "Zweiter Auftritt: Der Umsatz ist laut Gründer von $600.000 auf $5 Mio. gestiegen. Wieder kein Deal."
+      },
+      { "date": "2014", "text": "150 Mitarbeitende." },
+      {
+        "date": "2016",
+        "text": "$12 Mio. Umsatz laut Firma, bis Anfang 2017 sind 38 Mio. Becher verkauft."
+      },
+      {
+        "date": "28. Dez 2020",
+        "text": "Ein kleiner börsennotierter Getränkehersteller kauft das Vermögen der Firma für $5,98 Mio. – davon nur $2 Mio. in bar."
+      }
+    ],
+    "summary": "Im Pitch mit $2 Mio. bewertet, neun Jahre später für $5,98 Mio. verkauft – 30 % wären rechnerisch $1,8 Mio. gewesen, der Großteil davon nicht in bar.",
+    "art": "becher"
+  }
+}

@@ -1,0 +1,191 @@
+{
+  "name": "Fernradler",
+  "tagline": "Einmal laden, 350 Kilometer fahren.",
+  "pitchDate": "2023-04",
+  "origin": "crowd",
+  "tier": { "multiplier": 0, "label": "Pleite" },
+  "sources": {
+    "launch": {
+      "title": "Electrek: „FUELL Flluid-2 unveiled as world’s longest-range e-bikes“ (05.04.2023)",
+      "url": "https://electrek.co/2023/04/05/fuell-flluid-2-unveiled-as-worlds-longest-range-ebikes/"
+    },
+    "end": {
+      "title": "Electrek: „FUELL announces bankruptcy, offers cold comfort to stranded e-bike customers“ (17.10.2024)",
+      "url": "https://electrek.co/2024/10/17/fuell-announces-bankruptcy-offers-cold-comfort-to-stranded-e-bike-customers/"
+    },
+    "brain": {
+      "title": "Bicycle Retailer: „Fuell assets auction raises $170K“ (29.09.2025)",
+      "url": "https://bicycleretailer.com/industry-news/2025/09/29/fuell-assets-auction-raises-170k"
+    }
+  },
+  "facts": [
+    { "value": "2019", "claim": "Gründungsjahr", "source": "end", "via": "Electrek, 17.10.2024" },
+    {
+      "value": "362 km",
+      "claim": "angegebene Reichweite mit zwei Akkus (225 Meilen)",
+      "source": "launch",
+      "via": "Electrek, 05.04.2023"
+    },
+    {
+      "value": "177 km",
+      "claim": "angegebene Reichweite des Modells mit einem Akku (110 Meilen)",
+      "source": "launch",
+      "via": "Electrek, 05.04.2023"
+    },
+    {
+      "value": "2 kWh",
+      "claim": "zwei herausnehmbare Akkus zusammen",
+      "source": "launch",
+      "via": "Electrek, 05.04.2023"
+    },
+    {
+      "value": "Riemen + Automatik",
+      "claim": "Riemenantrieb statt Kette, automatische Schaltung",
+      "source": "launch",
+      "via": "Electrek, 05.04.2023"
+    },
+    {
+      "value": "$3.999 / $3.699",
+      "claim": "Frühbucherpreise der beiden Modelle",
+      "source": "launch",
+      "via": "Electrek, 05.04.2023"
+    },
+    {
+      "value": "$369.900 / $3.699.000 / $11.097.000",
+      "claim": "Umsatz bei 100 / 1.000 / 3.000 Rädern",
+      "source": "calc",
+      "via": "100 / 1.000 / 3.000 × $3.699"
+    },
+    {
+      "value": "über $1,5 Mio.",
+      "claim": "Ergebnis der Crowdfunding-Kampagne",
+      "source": "end",
+      "via": "Electrek, 17.10.2024"
+    },
+    {
+      "value": "16.10.2024",
+      "claim": "Insolvenzantrag zur Auflösung (Chapter 7)",
+      "source": "end",
+      "via": "Electrek, 17.10.2024"
+    },
+    {
+      "value": "Hunderte",
+      "claim": "Kunden, die ihr Rad wohl nie bekommen",
+      "source": "end",
+      "via": "Electrek, 17.10.2024"
+    },
+    {
+      "value": "ca. $170.000",
+      "claim": "Erlös der Versteigerung, September 2025",
+      "source": "brain",
+      "via": "Bicycle Retailer, 29.09.2025"
+    },
+    {
+      "value": "fast $7 Mio.",
+      "claim": "Schulden",
+      "source": "brain",
+      "via": "Bicycle Retailer, 29.09.2025"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Fernradler",
+      "text": "Einmal laden, 350 Kilometer fahren.",
+      "kicker": "Das E-Bike ohne Reichweitenangst.",
+      "art": ["bike"],
+      "notes": ["Begrüßen und Namen sagen", "Frage: Wessen Akku war schon mal leer?"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Akku leer – und jetzt?",
+      "bullets": [
+        "E-Bikes sind schwer, wenn der Strom ausgeht",
+        "Laden dauert Stunden",
+        "Ketten rosten und schmieren",
+        "Schalten nervt am Berg"
+      ],
+      "art": ["empty"],
+      "notes": ["Leiden: ein schweres Rad ohne Motor schieben", "Pause machen"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Ein E-Bike mit zwei Akkus im Rahmen.",
+      "bullets": [
+        "Bis zu 362 km mit einer Ladung",
+        "2 kWh Akku, herausnehmbar",
+        "Schaltet von selbst"
+      ],
+      "art": ["bike", "battery"],
+      "notes": ["362 km: das ist weiter als Hamburg–Berlin", "Akkus kann man drinnen laden"]
+    },
+    {
+      "layout": "steps",
+      "title": "So fährt es sich",
+      "steps": [
+        { "art": "battery", "text": "Zwei Akkus einstecken" },
+        { "art": "bike", "text": "Automatik schaltet mit" },
+        { "art": "map", "text": "Tagelang unterwegs" }
+      ],
+      "notes": ["Drei Schritte, langsam erklären"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Das können andere nicht",
+      "bullets": [
+        "Riemen statt Kette: kein Öl, kein Rost",
+        "Automatische Schaltung",
+        "Starker Mittelmotor",
+        "Team mit Erfahrung im Motorradbau"
+      ],
+      "notes": ["Technik kurz halten", "Der Riemen ist das schönste Detail"]
+    },
+    {
+      "layout": "model",
+      "title": "Geschäftsmodell",
+      "cards": [
+        { "value": "$3.999", "label": "zwei Akkus, 362 km" },
+        { "value": "$3.699", "label": "ein Akku, 177 km" }
+      ],
+      "text": "Frühbucher zahlen weniger als später im Laden – und finanzieren die Serie.",
+      "notes": ["Teuer? Es ersetzt den Zweitwagen"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Fahrplan",
+      "items": [
+        { "date": "2019", "text": "Gründung, erstes E-Bike" },
+        { "date": "April 2023", "text": "Vorverkauf der zweiten Generation" },
+        { "date": "Als Nächstes", "text": "Serie bauen und ausliefern" }
+      ],
+      "notes": ["Das erste Rad gibt es schon", "Jetzt kommt die große Version"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz",
+      "bars": [
+        { "label": "100 Räder", "value": 369900, "text": "$0,4 Mio." },
+        { "label": "1.000 Räder", "value": 3699000, "text": "$3,7 Mio." },
+        { "label": "3.000 Räder", "value": 11097000, "text": "$11 Mio." }
+      ],
+      "footnote": "Annahme: alle zum Preis von $3.699. Rechenbeispiel, keine Prognose.",
+      "notes": ["Schon 1.000 Räder sind ein gutes Geschäft"]
+    }
+  ],
+  "reveal": {
+    "basis": "Fuell (USA)",
+    "headline": "Die Reichweite war riesig – das Geld reichte nicht.",
+    "timeline": [
+      { "date": "Apr 2023", "text": "Start des Vorverkaufs." },
+      {
+        "date": "Danach",
+        "text": "Über $1,5 Mio. kommen zusammen, doch die Auslieferung in Serie gelingt nicht."
+      },
+      { "date": "16. Okt 2024", "text": "Insolvenzantrag: Die Firma wird aufgelöst." },
+      { "date": "Sep 2025", "text": "Die Reste bringen bei der Versteigerung rund $170.000." }
+    ],
+    "summary": "Fast $7 Mio. Schulden, rund $170.000 Erlös – Hunderte Kunden warten wohl vergeblich.",
+    "art": "empty"
+  }
+}

@@ -1,0 +1,203 @@
+{
+  "name": "Tintenrücken",
+  "tagline": "Ein zweiter Bildschirm auf der Rückseite deines Handys.",
+  "pitchDate": "2016-02",
+  "origin": "crowd",
+  "tier": { "multiplier": 0, "label": "Pleite" },
+  "sources": {
+    "eng": {
+      "title": "Engadget: „popSLATE 2 e-ink case can also charge your iPhone“ (1. Februar 2016, mit späterem Nachtrag)",
+      "url": "https://www.engadget.com/2016-02-01-popslate-2-e-ink-case-extra-battery.html"
+    },
+    "reg": {
+      "title": "The Register: „$1m Popslate e-ink screen venture tanks, Indiegogo backers flame out“ (21. März 2017)",
+      "url": "https://www.theregister.com/2017/03/21/popslate_indiegogo_fail/"
+    }
+  },
+  "facts": [
+    {
+      "value": "2012",
+      "claim": "Start der Community rund um das Projekt",
+      "source": "eng",
+      "via": "Mitteilung der Gründer"
+    },
+    {
+      "value": "4 Zoll",
+      "claim": "Erste Version: Handyhülle mit Bildschirm aus elektronischem Papier",
+      "source": "eng",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "4,3 und 4,7 Zoll",
+      "claim": "Bildschirmgrößen der zweiten Version für zwei Handygrößen; bruchfest und immer an",
+      "source": "eng",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "bis zu 9 Stunden",
+      "claim": "Zusätzliche Gesprächszeit durch den eingebauten Zusatzakku",
+      "source": "eng",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$69",
+      "claim": "Preis für Unterstützer – $80 unter dem späteren Ladenpreis",
+      "source": "eng",
+      "via": "Artikeltext"
+    },
+    { "value": "$149", "claim": "Geplanter Ladenpreis", "source": "calc", "via": "$69 + $80" },
+    {
+      "value": "Juli 2016",
+      "claim": "Geplanter Liefertermin",
+      "source": "eng",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$149.000 / $1,49 Mio. / $14,9 Mio.",
+      "claim": "Rechenbeispiel: Umsatz bei 1.000 / 10.000 / 100.000 Hüllen",
+      "source": "calc",
+      "via": "Hüllen × $149"
+    },
+    {
+      "value": "über $1 Mio.",
+      "claim": "Ergebnis der Crowdfunding-Kampagne",
+      "source": "reg",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "März 2017",
+      "claim": "Die Gründer sagen das Projekt ab: keine Lieferung, kein Geld für Rückzahlungen, die Firma wird aufgelöst",
+      "source": "reg",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Funkproblem",
+      "claim": "Das Gehäusematerial dämpfte die Funksignale und erfüllte die Vorgaben des Handyherstellers nicht; nötig wäre ein neues Design gewesen",
+      "source": "reg",
+      "via": "Mitteilung der Gründer"
+    },
+    {
+      "value": "ein halbes Jahr",
+      "claim": "Verspätung zum Zeitpunkt der Absage",
+      "source": "reg",
+      "via": "Artikeltext"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Tintenrücken",
+      "text": "Ein zweiter Bildschirm auf der Rückseite deines Handys.",
+      "kicker": "Immer an. Braucht fast keinen Strom.",
+      "art": ["huelle"],
+      "notes": [
+        "Begrüßen, Namen sagen",
+        "Ein Satz: eine Handyhülle mit Bildschirm aus elektronischem Papier",
+        "Handy umdrehen und die Rückseite zeigen"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Die Rückseite deines Handys kann nichts",
+      "bullets": [
+        "Bildschirm an, nachsehen, Bildschirm aus – hundertmal am Tag",
+        "Jedes Mal kostet es Akku",
+        "Am Nachmittag ist das Handy leer"
+      ],
+      "art": ["leer"],
+      "notes": [
+        "Wer hat heute schon aufs Handy geschaut, nur um die Uhrzeit zu sehen?",
+        "Der Bildschirm ist der größte Stromfresser"
+      ]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Eine Hülle mit einem Bildschirm aus elektronischem Papier – wie bei einem Lesegerät.",
+      "bullets": [
+        "Immer an, auch in der Sonne lesbar",
+        "Zum Beispiel für Tickets, Listen oder Lesestoff",
+        "Bruchfest",
+        "Zusatzakku: bis zu 9 Stunden mehr Gesprächszeit"
+      ],
+      "art": ["huelle"],
+      "notes": [
+        "Elektronisches Papier braucht nur beim Umschalten Strom",
+        "Neu in Version 2: der Akku"
+      ]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert’s",
+      "steps": [
+        { "art": "handy", "text": "Hülle aufstecken" },
+        { "art": "huelle", "text": "In der App wählen, was hinten steht" },
+        { "art": "leer", "text": "Handy schonen – Akku hält länger" }
+      ],
+      "notes": ["Drei Schritte", "Die Hülle ist Schutz, Bildschirm und Akku in einem"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Warum wir?",
+      "bullets": [
+        "Das ist schon unsere zweite Version",
+        "Die erste hatte 4 Zoll – jetzt 4,3 und 4,7 Zoll",
+        "Jetzt mit Akku und für zwei Handygrößen",
+        "Community seit 2012"
+      ],
+      "notes": ["Wir haben schon einmal geliefert", "Version 2 kann mehr als Version 1"]
+    },
+    {
+      "layout": "model",
+      "title": "Preis",
+      "cards": [
+        { "value": "$69", "label": "für Unterstützer" },
+        { "value": "$149", "label": "später im Laden" }
+      ],
+      "text": "Lieferung geplant für Juli 2016.",
+      "notes": ["Unterstützer sparen $80", "Liefertermin klar nennen"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Fahrplan",
+      "items": [
+        { "date": "2012", "text": "Start, danach erste Version" },
+        { "date": "Februar 2016", "text": "Kampagne für Version 2" },
+        { "date": "Juli 2016", "text": "Geplante Lieferung" }
+      ],
+      "notes": ["Wofür ist das Geld? Werkzeuge und Zulassung", "Ein halbes Jahr bis zur Lieferung"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz",
+      "bars": [
+        { "label": "1.000 Hüllen", "value": 149000, "text": "$149.000" },
+        { "label": "10.000 Hüllen", "value": 1490000, "text": "$1,49 Mio." },
+        { "label": "100.000 Hüllen", "value": 14900000, "text": "$14,9 Mio." }
+      ],
+      "footnote": "Annahme: $149 pro Hülle. Rechenbeispiel, keine Prognose.",
+      "notes": [
+        "Von diesem Handy werden jedes Jahr viele Millionen verkauft",
+        "Jeder Käufer braucht eine Hülle"
+      ]
+    }
+  ],
+  "reveal": {
+    "basis": "popSLATE (USA)",
+    "headline": "Das Gehäuse störte den Handy-Empfang – für ein neues Design fehlte das Geld.",
+    "timeline": [
+      { "date": "Feb 2016", "text": "Kampagne für die zweite Version; am Ende über $1 Mio." },
+      { "date": "Juli 2016", "text": "Der geplante Liefertermin verstreicht." },
+      {
+        "date": "Später",
+        "text": "Das Gehäusematerial dämpft die Funksignale. Nötig wäre ein neues Design."
+      },
+      {
+        "date": "März 2017",
+        "text": "Die Gründer sagen ab: keine Lieferung, kein Geld für Rückzahlungen. Die Firma wird aufgelöst."
+      }
+    ],
+    "summary": "Über $1 Mio. von Unterstützern – im März 2017 kündigten die Gründer die Auflösung der Firma an.",
+    "art": "huelle"
+  }
+}

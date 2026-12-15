@@ -1,0 +1,212 @@
+{
+  "name": "Abendbote",
+  "tagline": "Dein Paket kommt, wenn du zu Hause bist.",
+  "pitchDate": "2015-01",
+  "origin": "tv",
+  "tier": { "multiplier": 0, "label": "Pleite" },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „Doorman (company)“ (Version vom 25. November 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Doorman_(company)&oldid=1387675099"
+    },
+    "tc": {
+      "title": "TechCrunch: „Package delivery startup Doorman is shutting down“ (25. September 2017)",
+      "url": "https://techcrunch.com/2017/09/25/package-delivery-startup-doorman-is-shutting-down/"
+    },
+    "staffel": {
+      "title": "Wikipedia: Episodenliste der Gründershow, Staffel 6 (Version vom 17. Mai 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Shark_Tank_season_6&oldid=1354672664"
+    }
+  },
+  "facts": [
+    {
+      "value": "2013",
+      "claim": "Gründung in San Francisco",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "eigene Lieferadresse",
+      "claim": "Kunden bekommen eine Adresse im Lager der Firma und lassen Online-Bestellungen dorthin schicken",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Zeitfenster von 1–2 Stunden",
+      "claim": "Zustellung am Abend im gewählten Zeitfenster, gebucht per App",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Feb 2014",
+      "claim": "Aufnahme in ein Förderprogramm für Start-ups",
+      "source": "wiki",
+      "via": "500 Startups, 03.02.2014"
+    },
+    {
+      "value": "$19 und $29 pro Monat",
+      "claim": "Ursprüngliche Abo-Tarife",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "09.01.2015",
+      "claim": "Ausstrahlung des Auftritts in der Gründershow; ein Investor sagt zu",
+      "source": "staffel",
+      "via": "Episodenliste"
+    },
+    {
+      "value": "2 × $1,5 Mio.",
+      "claim": "Startfinanzierungen im Juni und September 2015",
+      "source": "wiki",
+      "via": "TechCrunch, 02.06.2015"
+    },
+    {
+      "value": "Okt/Nov 2015",
+      "claim": "Start in Chicago und New York",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "doppelt so viel",
+      "claim": "Kunden bestellten innerhalb von sechs Monaten nach der Anmeldung doppelt so viel im Netz – die alten Tarife brachten Verlust",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$89 pro Monat",
+      "claim": "Neuer Preis des Premium-Tarifs, dazu eine Gebühr pro Paket",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "06.10.2017",
+      "claim": "Letzter Betriebstag; ab 29.09.2017 wurden keine Pakete mehr angenommen",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$228 / $228.000 / $2,28 Mio.",
+      "claim": "Rechenbeispiel: Jahresumsatz bei 1 / 1.000 / 10.000 Kunden im Tarif zu $19",
+      "source": "calc",
+      "via": "Kunden × $19 × 12"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Abendbote",
+      "text": "Dein Paket kommt, wenn du zu Hause bist.",
+      "kicker": "Wir suchen Investoren für weitere Städte.",
+      "art": ["bote"],
+      "notes": [
+        "Begrüßen, Namen sagen",
+        "Ein Satz: Pakete abends statt mittags",
+        "Frage: Wer hatte schon mal einen gelben Zettel an der Tür?"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Das Paket kommt, wenn keiner da ist",
+      "bullets": [
+        "Paketboten klingeln tagsüber – da arbeiten wir",
+        "Zettel an der Tür, Schlange in der Filiale",
+        "Pakete vor der Haustür verschwinden"
+      ],
+      "art": ["zettel"],
+      "notes": [
+        "Das Problem kennt jeder Stadtmensch",
+        "Je mehr wir online bestellen, desto schlimmer wird es"
+      ]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Du lässt alles an unsere Adresse schicken – wir bringen es, wenn du da bist.",
+      "bullets": [
+        "Eigene Lieferadresse in unserem Lager",
+        "Zustellung am Abend",
+        "Zeitfenster von 1–2 Stunden, per App gebucht"
+      ],
+      "art": ["bote", "handy"],
+      "notes": [
+        "Wir sind der Pförtner, den nicht jedes Haus hat",
+        "Betonen: Der Kunde bestimmt die Uhrzeit"
+      ]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert’s",
+      "steps": [
+        { "art": "common/box", "text": "Paket geht an unser Lager" },
+        { "art": "handy", "text": "Du wählst dein Zeitfenster" },
+        { "art": "bote", "text": "Wir bringen es am Abend" }
+      ],
+      "notes": ["Drei Schritte", "Funktioniert mit jedem Online-Shop"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Warum Kunden uns lieben",
+      "bullets": [
+        "Nie wieder Zettel an der Tür",
+        "Nie wieder zur Filiale laufen",
+        "Funktioniert mit jedem Händler",
+        "Ein fester Preis im Monat"
+      ],
+      "notes": ["Bequemlichkeit verkauft sich", "Der feste Preis macht die Entscheidung leicht"]
+    },
+    {
+      "layout": "model",
+      "title": "Geschäftsmodell",
+      "cards": [
+        { "value": "$19", "label": "pro Monat, Basis-Abo" },
+        { "value": "$29", "label": "pro Monat, großes Abo" }
+      ],
+      "text": "Ein fester Monatspreis statt Gebühr pro Paket.",
+      "notes": ["Einfaches Preismodell", "Ein Abo bringt jeden Monat Geld"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Nächste Schritte",
+      "items": [
+        { "date": "2013", "text": "Gründung in San Francisco" },
+        { "date": "2014", "text": "Aufnahme in ein Förderprogramm für Start-ups" },
+        { "date": "Als Nächstes", "text": "Weitere Großstädte" }
+      ],
+      "notes": [
+        "Jede dicht bebaute Stadt hat dasselbe Problem",
+        "Wofür ist das Geld? Lager und Fahrer in neuen Städten"
+      ]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Abo-Umsatz pro Jahr",
+      "bars": [
+        { "label": "1 Kunde", "value": 228, "text": "$228" },
+        { "label": "1.000 Kunden", "value": 228000, "text": "$228.000" },
+        { "label": "10.000 Kunden", "value": 2280000, "text": "$2,28 Mio." }
+      ],
+      "footnote": "Annahme: Tarif zu $19 pro Monat. Rechenbeispiel, keine Prognose.",
+      "notes": ["Pro Stadt Tausende mögliche Kunden", "Online-Handel wächst jedes Jahr"]
+    }
+  ],
+  "reveal": {
+    "basis": "Doorman (USA)",
+    "headline": "Die Kunden bestellten plötzlich doppelt so viel – und jedes Paket kostete die Firma Geld.",
+    "timeline": [
+      { "date": "9. Jan 2015", "text": "Auftritt in einer Gründershow; ein Investor sagt zu." },
+      { "date": "2015", "text": "Zweimal $1,5 Mio. Startkapital. Start in Chicago und New York." },
+      {
+        "date": "Später",
+        "text": "Wer das Abo hat, bestellt binnen sechs Monaten doppelt so viel im Netz. Die Tarife zu $19 und $29 machen Verlust."
+      },
+      {
+        "date": "Vor dem Ende",
+        "text": "Der Premium-Tarif kostet jetzt $89 im Monat, dazu kommt eine Gebühr pro Paket."
+      },
+      { "date": "6. Okt 2017", "text": "Letzter Betriebstag. Die Firma stellt den Dienst ein." }
+    ],
+    "summary": "Im Oktober 2017 stellte die Firma den Betrieb ein – weniger als drei Jahre nach der Show.",
+    "art": "zettel"
+  }
+}

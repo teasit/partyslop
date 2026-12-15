@@ -1,0 +1,181 @@
+{
+  "name": "Kraftschale",
+  "tagline": "Fertiggerichte für alle, die trainieren.",
+  "pitchDate": "2017",
+  "origin": "tv",
+  "tier": { "multiplier": 0, "label": "Pleite" },
+  "sources": {
+    "t3n": {
+      "title": "t3n, 17.05.2019",
+      "url": "https://t3n.de/news/fittaste-dhdl-startup-mit-den-fertiggerichten-geht-insolvent-1164323/"
+    },
+    "t3n2": {
+      "title": "t3n, 03.09.2019",
+      "url": "https://t3n.de/news/die-hoehle-der-loewen-startups-pleite-1189118/"
+    }
+  },
+  "facts": [
+    {
+      "value": "2014",
+      "claim": "Gründung durch zwei Brüder",
+      "source": "t3n",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Sportler-Menüs",
+      "claim": "Fertiggerichte für Sportler, z. B. eiweißreiche Hähnchenpfannen; Versand per Box",
+      "source": "t3n",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "2017",
+      "claim": "Auftritt in einer Gründershow („vor zwei Jahren“)",
+      "source": "t3n",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "€2.000",
+      "claim": "Umsatz pro Kunde und Jahr bei 5 Gerichten pro Woche",
+      "source": "calc",
+      "via": "50 Wochen × 5 × €8 (Annahme)"
+    },
+    {
+      "value": "€300.000 für 25 %",
+      "claim": "Deal mit einem Investor der Show",
+      "source": "t3n",
+      "via": "Artikeltext"
+    },
+    { "value": "ca. €1,8 Mio.", "claim": "Umsatz 2017", "source": "t3n", "via": "Artikeltext" },
+    { "value": "€3 Mio.", "claim": "Umsatzziel für 2018", "source": "t3n", "via": "Artikeltext" },
+    {
+      "value": "33 %",
+      "claim": "Anteil des Investors nach einer Aufstockung 2018",
+      "source": "t3n",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "€1 Mio.",
+      "claim": "Investition in eine eigene Großküche",
+      "source": "t3n",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Mai 2019",
+      "claim": "Insolvenzantrag beim Amtsgericht Trier",
+      "source": "t3n",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Aug 2019",
+      "claim": "Eröffnung des Insolvenzverfahrens",
+      "source": "t3n2",
+      "via": "Artikeltext"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Kraftschale",
+      "text": "Fertiggerichte für alle, die trainieren.",
+      "kicker": "Wir suchen Investoren für Essen mit Plan.",
+      "art": ["meal"],
+      "notes": ["Begrüßen, Namen sagen", "Frage: Wer von euch geht ins Fitnessstudio?"]
+    },
+    {
+      "layout": "art-left",
+      "title": "Training ist nur die halbe Arbeit",
+      "bullets": [
+        "Wer Muskeln will, muss richtig essen",
+        "Einkaufen, abwiegen, vorkochen – jede Woche",
+        "Fertiggerichte aus dem Supermarkt passen nicht zum Plan"
+      ],
+      "art": ["cook"],
+      "notes": ["Sportler kennen das Vorkochen am Sonntag", "Das kostet Stunden"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Fertig gekochte Gerichte, die Sportlern bei der täglichen Ernährung helfen.",
+      "bullets": [
+        "Viel Eiweiß für den Muskelaufbau",
+        "Auch leichte Gerichte für die Diät",
+        "Nur noch warm machen"
+      ],
+      "art": ["meal", "dumbbell"],
+      "notes": ["Wie vom Ernährungsberater", "Schmeckt trotzdem"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        { "art": "dumbbell", "text": "Ziel wählen: Aufbau oder Diät" },
+        { "art": "common/box", "text": "Die Box kommt nach Hause" },
+        { "art": "meal", "text": "Warm machen, essen, fertig" }
+      ],
+      "notes": ["Drei Schritte, langsam erklären", "Eine Box reicht für mehrere Tage"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Unser Vorsprung",
+      "bullets": [
+        "Gegründet 2014 von zwei Brüdern",
+        "Rezepte genau auf Trainingsziele abgestimmt",
+        "Verkauf direkt im eigenen Online-Shop",
+        "Kunden bestellen jede Woche neu"
+      ],
+      "notes": ["Wir kennen unsere Kunden", "Wiederkäufer sind das Geschäft"]
+    },
+    {
+      "layout": "model",
+      "title": "Geschäftsmodell",
+      "cards": [
+        { "value": "Online", "label": "Bestellung im eigenen Shop" },
+        { "value": "Box", "label": "Lieferung nach Hause" }
+      ],
+      "text": "Wer 5 Gerichte pro Woche bestellt, bringt im Rechenbeispiel €2.000 Umsatz im Jahr.",
+      "notes": ["Die Zahl pro Kunde laut sagen", "Fitness boomt"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Team & nächste Schritte",
+      "items": [
+        { "date": "2014", "text": "Gründung" },
+        { "date": "Heute", "text": "Online-Shop mit Gerichten für Aufbau und Diät" },
+        { "date": "Als Nächstes", "text": "Mehr Gerichte, mehr Werbung, größere Küche" }
+      ],
+      "notes": ["Wofür ist das Geld?", "Wir wollen schnell wachsen"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz pro Jahr",
+      "bars": [
+        { "label": "500 Kunden", "value": 1000000, "text": "€1 Mio." },
+        { "label": "1.500 Kunden", "value": 3000000, "text": "€3 Mio." },
+        { "label": "5.000 Kunden", "value": 10000000, "text": "€10 Mio." }
+      ],
+      "footnote": "Annahme: 5 Gerichte zu €8 pro Woche, 50 Wochen. Rechenbeispiel, keine Prognose.",
+      "notes": ["Treue Kunden bringen viel Umsatz", "Groß denken!"]
+    }
+  ],
+  "reveal": {
+    "basis": "Fittaste (Deutschland)",
+    "headline": "Die eigene Großküche wurde zur teuren Fehlentscheidung.",
+    "timeline": [
+      {
+        "date": "2017",
+        "text": "Auftritt in einer Gründershow: ein Investor gibt €300.000 für 25 %. Umsatz im selben Jahr: ca. €1,8 Mio."
+      },
+      {
+        "date": "2018",
+        "text": "Ziel: €3 Mio. Umsatz. Der Investor stockt auf 33 % auf. €1 Mio. fließt in eine eigene Großküche."
+      },
+      {
+        "date": "Mai 2019",
+        "text": "Insolvenzantrag beim Amtsgericht Trier. Der Insolvenzverwalter nennt zu schnelles Wachstum als Grund."
+      },
+      { "date": "Aug 2019", "text": "Das Insolvenzverfahren wird eröffnet." }
+    ],
+    "summary": "Zwei Jahre nach dem Deal war die Firma zahlungsunfähig.",
+    "art": "factory"
+  }
+}

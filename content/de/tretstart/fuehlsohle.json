@@ -1,0 +1,208 @@
+{
+  "name": "Fühlsohle",
+  "tagline": "Fast barfuß. Überall.",
+  "pitchDate": "2013-02",
+  "origin": "tv",
+  "tier": { "multiplier": 5, "label": "Starker Erfolg" },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „Xero Shoes“ (Version vom 11. Dezember 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Xero_Shoes&oldid=1390919012"
+    }
+  },
+  "facts": [
+    {
+      "value": "2009",
+      "claim": "Gründung durch ein Ehepaar",
+      "source": "wiki",
+      "via": "Denver Business Journal, 28.11.2022"
+    },
+    {
+      "value": "Bausatz",
+      "claim": "Erstes Produkt: Sandalen zum Selbstbauen aus einer Gummisohle und Schnürbändern",
+      "source": "wiki",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Ende 2012",
+      "claim": "Umzug aus dem Heimbüro in ein eigenes Gebäude; ein Produktchef mit Erfahrung bei großen Schuhmarken kommt dazu",
+      "source": "wiki",
+      "via": "Daily Camera, 31.01.2013"
+    },
+    {
+      "value": "01.02.2013",
+      "claim": "Ausstrahlung des Pitches in einer Gründershow",
+      "source": "wiki",
+      "via": "Daily Camera, 31.01.2013"
+    },
+    {
+      "value": "$400.000 für 50 %",
+      "claim": "Angebot eines Investors der Show – abgelehnt",
+      "source": "wiki",
+      "via": "BizWest, 04.12.2022"
+    },
+    {
+      "value": "$800.000",
+      "claim": "Firmenwert, den dieses Angebot bedeutet",
+      "source": "calc",
+      "via": "$400.000 ÷ 50 %"
+    },
+    {
+      "value": "2016",
+      "claim": "Erste geschlossene Schuhe",
+      "source": "wiki",
+      "via": "Denver Business Journal, 28.11.2022"
+    },
+    {
+      "value": "über $1 Mio.",
+      "claim": "Per Crowdinvesting eingesammelt (April–September 2017)",
+      "source": "wiki",
+      "via": "BizWest, 01.09.2017"
+    },
+    {
+      "value": "$12,5 Mio.",
+      "claim": "Ein Finanzinvestor kauft einen Minderheitsanteil (Dezember 2020)",
+      "source": "wiki",
+      "via": "Daily Camera, 16.12.2020"
+    },
+    { "value": "$23,0 Mio.", "claim": "Umsatz 2020", "source": "wiki", "via": "Infobox" },
+    {
+      "value": "$33,6 Mio.",
+      "claim": "Umsatz 2021",
+      "source": "wiki",
+      "via": "Denver Business Journal, 28.11.2022"
+    },
+    {
+      "value": "$22 Mio.",
+      "claim": "Umsatz im ersten Halbjahr 2022",
+      "source": "wiki",
+      "via": "Denver Business Journal, 28.11.2022"
+    },
+    {
+      "value": "$30",
+      "claim": "Angenommener Preis pro Paar (Rechenbeispiel)",
+      "source": "calc",
+      "via": "Annahme, keine Quelle"
+    },
+    {
+      "value": "$300.000",
+      "claim": "Umsatz bei 10.000 verkauften Stück",
+      "source": "calc",
+      "via": "10.000 × $30"
+    },
+    {
+      "value": "$3 Mio.",
+      "claim": "Umsatz bei 100.000 verkauften Stück",
+      "source": "calc",
+      "via": "100.000 × $30"
+    },
+    {
+      "value": "$30 Mio.",
+      "claim": "Umsatz bei 1.000.000 verkauften Stück",
+      "source": "calc",
+      "via": "1.000.000 × $30"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Fühlsohle",
+      "text": "Fast barfuß. Überall.",
+      "kicker": "Die dünnste Sandale der Welt sucht Investoren.",
+      "art": ["sandal"],
+      "notes": [
+        "Begrüßen – am besten in Sandalen",
+        "Ein Satz: Schuhe, die man kaum spürt",
+        "Frage: Wer läuft zu Hause gern barfuß?"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Schuhe sind Klötze",
+      "bullets": [
+        "Dicke Sohlen, steife Polster",
+        "Der Fuß spürt den Boden nicht mehr",
+        "Viele Läufer klagen über Verletzungen"
+      ],
+      "art": ["klotz"],
+      "notes": ["Der Gründer hatte selbst Laufverletzungen", "Barfußlaufen liegt im Trend"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Eine dünne, biegsame Gummisohle und ein Band – mehr nicht. Schützt vor Steinen, fühlt sich an wie barfuß.",
+      "bullets": ["Federleicht", "Biegsam wie der Fuß", "Nur Sohle und Band"],
+      "art": ["sandal"],
+      "notes": ["So wenig Schuh wie möglich", "Sandale herumgeben und biegen lassen"]
+    },
+    {
+      "layout": "steps",
+      "title": "Der Bausatz",
+      "steps": [
+        { "art": "bausatz", "text": "Sohle nach dem eigenen Fuß zuschneiden" },
+        { "art": "sandal", "text": "Band einfädeln und knoten" },
+        { "art": "common/heart", "text": "Loslaufen" }
+      ],
+      "notes": [
+        "Angefangen haben wir mit Sandalen zum Selbstbauen",
+        "Jede Sandale passt genau, weil der Kunde sie selbst zuschneidet"
+      ]
+    },
+    {
+      "layout": "bullets",
+      "title": "Wer kauft das?",
+      "bullets": [
+        "Läufer, die barfuß laufen wollen",
+        "Wanderer und Camper",
+        "Alle, die im Sommer leichtes Gepäck wollen"
+      ],
+      "notes": [
+        "Barfußlaufen hat eine treue Fangemeinde",
+        "Ein Buch über Barfußläufer hat den Gründer auf die Idee gebracht"
+      ]
+    },
+    {
+      "layout": "timeline",
+      "title": "Unser Weg",
+      "items": [
+        { "date": "2009", "text": "Gründung als Ehepaar im Heimbüro" },
+        {
+          "date": "Ende 2012",
+          "text": "Eigenes Gebäude – und ein Produktchef, der von großen Schuhmarken kommt"
+        },
+        { "date": "Als Nächstes", "text": "Fertige Sandalen und geschlossene Schuhe" }
+      ],
+      "notes": ["Vom Heimbüro zur richtigen Firma", "Mit dem Geld: mehr Modelle als nur Sandalen"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz mit Sandalen",
+      "bars": [
+        { "label": "10.000 Paare", "value": 300000, "text": "$300.000" },
+        { "label": "100.000 Paare", "value": 3000000, "text": "$3 Mio." },
+        { "label": "1.000.000 Paare", "value": 30000000, "text": "$30 Mio." }
+      ],
+      "footnote": "Annahme: $30 pro Paar. Rechenbeispiel, keine Prognose.",
+      "notes": ["Jeder Mensch hat zwei Füße – der Markt ist groß", "Zahl groß aussprechen"]
+    }
+  ],
+  "reveal": {
+    "basis": "Xero Shoes (USA)",
+    "headline": "Die Gründer lehnten $400.000 für die halbe Firma ab – und behielten recht.",
+    "timeline": [
+      {
+        "date": "Feb 2013",
+        "text": "Ein Investor bietet $400.000 für 50 % – das entspräche einem Firmenwert von $800.000. Die Gründer lehnen ab."
+      },
+      { "date": "2016", "text": "Die ersten geschlossenen Schuhe kommen auf den Markt." },
+      { "date": "2017", "text": "Über $1 Mio. kommen per Crowdinvesting von den eigenen Fans." },
+      {
+        "date": "Dez 2020",
+        "text": "Ein Finanzinvestor zahlt $12,5 Mio. für einen Minderheitsanteil."
+      },
+      { "date": "2021", "text": "$33,6 Mio. Umsatz, nach $23,0 Mio. im Jahr davor." }
+    ],
+    "summary": "2021 setzte die Firma $33,6 Mio. um; schon ein Minderheitsanteil war einem Investor $12,5 Mio. wert.",
+    "art": "sandal"
+  }
+}

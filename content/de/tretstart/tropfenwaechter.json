@@ -1,0 +1,197 @@
+{
+  "name": "Tropfenwächter",
+  "tagline": "Die schlaue Flasche, in der Wein frisch bleibt.",
+  "pitchDate": "2016-03",
+  "origin": "crowd",
+  "tier": { "multiplier": 0, "label": "Pleite" },
+  "sources": {
+    "tc": {
+      "title": "TechCrunch: „Kuvée raises $6 million for smart wine bottles“ (28. März 2016)",
+      "url": "https://techcrunch.com/2016/03/28/kuvee-raises-6-million-for-smart-wine-bottles/"
+    },
+    "ti": {
+      "title": "Tech Insider/Yahoo Finance: „A $178 wine bottle that connects to Wi-Fi raised $6 million from investors, and now the startup is shutting down“ (22. März 2018)",
+      "url": "https://finance.yahoo.com/news/touchscreen-wine-bottle-startup-raised-144939672.html"
+    },
+    "eng": {
+      "title": "Engadget: „Smart wine bottle company Kuvee is going out of business“ (23. März 2018)",
+      "url": "https://engadget.com/2018/03/23/kuvee-going-out-of-business-smart-wine-bottle"
+    }
+  },
+  "facts": [
+    {
+      "value": "bis zu 30 Tage",
+      "claim": "So lange soll angebrochener Wein frisch bleiben",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$179",
+      "claim": "Vorverkaufspreis: Flasche und vier Weine",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    { "value": "$15–50", "claim": "Preis pro Wein (750 ml)", "source": "tc", "via": "Artikeltext" },
+    {
+      "value": "Herbst 2016",
+      "claim": "Geplante Auslieferung",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$6 Mio.",
+      "claim": "Geld von Risikokapitalgebern",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$360.000 / $3,6 Mio. / $36 Mio.",
+      "claim": "Rechenbeispiel: Wein-Umsatz pro Jahr bei 1.000 / 10.000 / 100.000 Haushalten",
+      "source": "calc",
+      "via": "Haushalte × 2 Weine im Monat × $15 × 12"
+    },
+    {
+      "value": "3 Stunden",
+      "claim": "Das günstigste Kampagnen-Angebot war nach drei Stunden ausverkauft",
+      "source": "ti",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "21.03.2018",
+      "claim": "Die Firma gibt bekannt, dass sie den Betrieb sofort einstellt",
+      "source": "ti",
+      "via": "Artikeltext (Mittwoch vor dem 22.03.2018)"
+    },
+    {
+      "value": "20",
+      "claim": "Mitarbeitende laut Abschiedsbrief",
+      "source": "ti",
+      "via": "Abschiedsbrief der Firma"
+    },
+    {
+      "value": "zu wenig Kapital und Kunden",
+      "claim": "Grund für das Ende; der Chef nannte auch die Waldbrände im Weingebiet",
+      "source": "eng",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "50 %",
+      "claim": "Rabatt beim Ausverkauf der letzten Weine",
+      "source": "eng",
+      "via": "Artikeltext"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Tropfenwächter",
+      "text": "Die schlaue Flasche, in der Wein frisch bleibt.",
+      "kicker": "Ein Glas heute, ein Glas in drei Wochen.",
+      "art": ["flasche"],
+      "notes": [
+        "Begrüßen, Namen sagen",
+        "Ein Satz: eine Flasche mit Bildschirm und wechselbaren Weinen",
+        "Frage: Wer hat schon mal Wein weggeschüttet?"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Offener Wein wird schlecht",
+      "bullets": [
+        "Ein Glas getrunken – der Rest kippt um",
+        "Er will Rot, sie will Weiß: zwei Flaschen offen",
+        "Guter Wein landet im Ausguss"
+      ],
+      "art": ["glas"],
+      "notes": [
+        "Das Problem kennt jedes Paar",
+        "Deshalb macht man die gute Flasche gar nicht erst auf"
+      ]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Eine Flasche mit Touchscreen. Der Wein steckt in luftdichten Kartuschen.",
+      "bullets": [
+        "Bis zu 30 Tage frisch",
+        "Jederzeit Sorte wechseln",
+        "Der Bildschirm erzählt etwas zum Wein"
+      ],
+      "art": ["flasche", "kartusche"],
+      "notes": ["Wie eine Kapselmaschine, nur für Wein", "Mehrere Weine offen – ohne Reue"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert’s",
+      "steps": [
+        { "art": "kartusche", "text": "Wein-Kartusche wählen" },
+        { "art": "flasche", "text": "In die Flasche schieben" },
+        { "art": "glas", "text": "Einschenken – der Rest bleibt frisch" }
+      ],
+      "notes": ["Drei Schritte", "Kartusche wechseln dauert Sekunden"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Warum das funktioniert",
+      "bullets": [
+        "Ausgesuchte Weingüter aus Kalifornien",
+        "Nachbestellen direkt am Bildschirm",
+        "Nur unsere Kartuschen passen hinein",
+        "Schon $6 Mio. von Risikokapitalgebern"
+      ],
+      "notes": ["Nachkaufen ist das eigentliche Geschäft", "Andere Investoren sind schon überzeugt"]
+    },
+    {
+      "layout": "model",
+      "title": "Geschäftsmodell",
+      "cards": [
+        { "value": "$179", "label": "Flasche und vier Weine" },
+        { "value": "$15–50", "label": "pro weiterem Wein" }
+      ],
+      "text": "Die Flasche kauft man einmal, den Wein immer wieder.",
+      "notes": ["Wiederkehrender Umsatz", "Die Preise sind wie im Weinladen"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Fahrplan",
+      "items": [
+        { "date": "März 2016", "text": "Start der Kampagne" },
+        { "date": "Herbst 2016", "text": "Auslieferung" },
+        { "date": "Danach", "text": "Mehr Weingüter, mehr Sorten" }
+      ],
+      "notes": ["Wofür ist das Geld? Produktion und Sortiment", "Der Liefertermin steht"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Wein-Umsatz pro Jahr",
+      "bars": [
+        { "label": "1.000 Haushalte", "value": 360000, "text": "$360.000" },
+        { "label": "10.000 Haushalte", "value": 3600000, "text": "$3,6 Mio." },
+        { "label": "100.000 Haushalte", "value": 36000000, "text": "$36 Mio." }
+      ],
+      "footnote": "Annahme: 2 Weine zu $15 im Monat. Rechenbeispiel, keine Prognose.",
+      "notes": ["Nur der Wein, ohne die Flasche", "Wer einmal kauft, kauft wieder"]
+    }
+  ],
+  "reveal": {
+    "basis": "Kuvée (USA)",
+    "headline": "Der Wein blieb frisch – aber Kunden und Kapital blieben aus.",
+    "timeline": [
+      {
+        "date": "März 2016",
+        "text": "Kampagnenstart: Das günstigste Angebot ist nach drei Stunden ausverkauft."
+      },
+      { "date": "2016", "text": "Risikokapitalgeber stecken $6 Mio. in die Firma." },
+      {
+        "date": "Ende 2017",
+        "text": "Waldbrände im Weingebiet bremsen laut Firmenchef das Weihnachtsgeschäft und die Suche nach Geld."
+      },
+      {
+        "date": "März 2018",
+        "text": "Die Firma stellt den Betrieb ein. Die letzten Weine gibt es zum halben Preis."
+      }
+    ],
+    "summary": "Nach zwei Jahren und $6 Mio. Risikokapital war im März 2018 Schluss.",
+    "art": "flasche"
+  }
+}

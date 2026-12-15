@@ -1,0 +1,230 @@
+{
+  "name": "Wachwürfel",
+  "tagline": "Die Überwachungskamera ohne Kabel – über ein Jahr mit einer Batterieladung.",
+  "pitchDate": "2014-07",
+  "origin": "crowd",
+  "tier": { "multiplier": 5, "label": "Starker Erfolg" },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „Blink Home“ (Version vom 11. Dezember 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=Blink_Home&oldid=1390959546"
+    },
+    "cnbc": {
+      "title": "CNBC/Reuters: „Amazon paid $90 million for camera maker's chip technology: Sources“, 12.02.2018",
+      "url": "https://www.cnbc.com/2018/02/12/amazon-paid-90-million-for-camera-makers-chip-technology-sources.html"
+    },
+    "tc": {
+      "title": "TechCrunch: „Blink Is An Affordable Wireless Security Cam For Your Home“, 24.07.2014",
+      "url": "https://techcrunch.com/2014/07/24/blink-kickstarter/"
+    }
+  },
+  "facts": [
+    {
+      "value": "Juli 2014",
+      "claim": "Crowdfunding-Kampagne für eine Überwachungskamera für Innenräume",
+      "source": "wiki",
+      "via": "Gigaom, 21.07.2014"
+    },
+    {
+      "value": "über 1 Jahr",
+      "claim": "versprochene Batterielaufzeit bei normaler Nutzung",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$69",
+      "claim": "regulärer Kampagnenpreis, frühe Unterstützer ab $49",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$200.000",
+      "claim": "Ziel der Kampagne, nach wenigen Tagen gut zur Hälfte erreicht",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    { "value": "Mai 2015", "claim": "geplante Auslieferung", "source": "tc", "via": "Artikeltext" },
+    {
+      "value": "HD 720p",
+      "claim": "Aufnahme in HD, dazu Nachtsicht, Mikrofon, Temperatur- und Bewegungssensor; Meldung aufs Handy",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "ohne Abo",
+      "claim": "Speicherplatz im Netz kostenlos",
+      "source": "tc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "1× / 4× / 12×",
+      "claim": "Batteriewechsel pro Jahr bei 12, 3 bzw. 1 Monat Laufzeit",
+      "source": "calc",
+      "via": "12 Monate ÷ Laufzeit"
+    },
+    {
+      "value": "eigener Chip",
+      "claim": "besonders stromsparender Chip aus eigener Entwicklung",
+      "source": "cnbc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "2008",
+      "claim": "Gründer verlassen einen Chipkonzern und gründen die Firma, zunächst für Videokonferenz-Chips, später für Laptops",
+      "source": "cnbc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "2004",
+      "claim": "Verkauf der früheren Chipfirma der Gründer an einen großen Chipkonzern",
+      "source": "cnbc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$1",
+      "claim": "Preis pro Chip, den Laptop-Hersteller nicht zahlen wollten – deshalb der Schwenk zur eigenen Kamera",
+      "source": "cnbc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "über $1 Mio.",
+      "claim": "Crowdfunding-Ergebnis",
+      "source": "wiki",
+      "via": "Gigaom, 21.07.2014"
+    },
+    {
+      "value": "ab $99",
+      "claim": "Preis beim Marktstart 2016",
+      "source": "cnbc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "ca. $90 Mio.",
+      "claim": "Kaufpreis, den ein großer Online-Händler Ende 2017 für die Firma zahlte",
+      "source": "cnbc",
+      "via": "Reuters, 12.02.2018 (mit Verweis auf Insider)"
+    },
+    {
+      "value": "21.12.2017",
+      "claim": "Bekanntgabe der Übernahme",
+      "source": "cnbc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Chip-Technik",
+      "claim": "Hauptinteresse des Käufers laut Insidern: die stromsparenden Chips, auch für eigene Geräte",
+      "source": "cnbc",
+      "via": "Reuters, 12.02.2018 (mit Verweis auf Insider)"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Wachwürfel",
+      "text": "Die Überwachungskamera ohne Kabel.",
+      "kicker": "Batterie rein, hinstellen, über ein Jahr Ruhe.",
+      "art": ["cam"],
+      "notes": [
+        "Begrüßen, Namen sagen",
+        "Ein Satz: kleine Kamera fürs Zuhause, komplett kabellos",
+        "Frage: Wer hat schon mal ein Kabel quer durchs Wohnzimmer gelegt?"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Kameras hängen am Kabel",
+      "bullets": [
+        "Steckdose muss in der Nähe sein",
+        "Kabel verlegen, bohren, fluchen",
+        "Oft kommt ein teures Abo dazu"
+      ],
+      "art": ["cable"],
+      "notes": [
+        "Problem: Sicherheit ist umständlich",
+        "Wo man die Kamera braucht, ist nie eine Steckdose"
+      ]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Eine kleine Kamera für Innenräume, die über ein Jahr mit Batterien läuft.",
+      "bullets": [
+        "HD-Video, auch nachts",
+        "Meldung aufs Handy bei Bewegung",
+        "Kein Kabel, kein Abo"
+      ],
+      "art": ["cam", "battery"],
+      "notes": ["Der Trick ist unser eigener Chip", "Über ein Jahr bei normaler Nutzung"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert's",
+      "steps": [
+        { "art": "battery", "text": "Batterien einlegen" },
+        { "art": "cam", "text": "Kamera aufstellen" },
+        { "art": "alert", "text": "Bewegung? Meldung aufs Handy" }
+      ],
+      "notes": ["Keine Steckdose nötig", "Der sparsame Chip macht die lange Laufzeit möglich"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Unser Vorsprung: der Chip",
+      "bullets": [
+        "Selbst entwickelt, extrem sparsam",
+        "Team aus erfahrenen Chip-Entwicklern",
+        "Die frühere Firma der Gründer wurde 2004 an einen Chipkonzern verkauft",
+        "Andere müssten so einen Chip erst bauen"
+      ],
+      "notes": [
+        "Wir sind eigentlich eine Chipfirma",
+        "Laptop-Hersteller wollten keinen $1 pro Chip zahlen – also bauen wir selbst ein Produkt"
+      ]
+    },
+    {
+      "layout": "model",
+      "title": "Angebot",
+      "cards": [
+        { "value": "$69", "label": "pro Kamera in der Kampagne" },
+        { "value": "kein Abo", "label": "Speicher im Netz inklusive" }
+      ],
+      "text": "Ziel: $200.000. Schon nach wenigen Tagen war gut die Hälfte erreicht.",
+      "notes": ["Andere verlangen jeden Monat Geld – wir nicht", "Frühe Unterstützer zahlen ab $49"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Team & Fahrplan",
+      "items": [
+        { "date": "2008", "text": "Gründer verlassen einen Chipkonzern, entwickeln Video-Chips" },
+        { "date": "Juli 2014", "text": "Crowdfunding für die Kamera" },
+        { "date": "Mai 2015", "text": "Auslieferung" }
+      ],
+      "notes": ["Sechs Jahre Chip-Entwicklung stecken drin", "Wofür ist das Geld? Die erste Serie"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Batteriewechsel pro Jahr",
+      "bars": [
+        { "label": "Wir", "value": 1, "text": "1×" },
+        { "label": "Akku für 3 Monate", "value": 4, "text": "4×" },
+        { "label": "Akku für 1 Monat", "value": 12, "text": "12×" }
+      ],
+      "footnote": "Annahme: Vergleichskameras halten 1 bzw. 3 Monate. Rechenbeispiel, keine Prognose.",
+      "notes": ["Je kürzer der Balken, desto besser", "Niemand will ständig auf die Leiter"]
+    }
+  ],
+  "reveal": {
+    "basis": "Blink / Immedia Semiconductor (USA)",
+    "headline": "Ein Online-Riese kaufte die Firma – vor allem wegen des Chips.",
+    "timeline": [
+      { "date": "2014", "text": "Die Kampagne bringt über $1 Mio. – geplant waren $200.000." },
+      { "date": "Danach", "text": "Marktstart 2016, Kameras ab $99." },
+      { "date": "21. Dez 2017", "text": "Ein großer Online-Händler gibt die Übernahme bekannt." },
+      {
+        "date": "Feb 2018",
+        "text": "Insider nennen den Preis: rund $90 Mio. Hauptinteresse seien die stromsparenden Chips."
+      }
+    ],
+    "summary": "Verkauf für rund $90 Mio. – die Marke besteht als Tochter des Käufers weiter.",
+    "art": "common/money"
+  }
+}

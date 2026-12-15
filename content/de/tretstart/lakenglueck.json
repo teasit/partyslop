@@ -1,0 +1,183 @@
+{
+  "name": "Lakenglück",
+  "tagline": "Schlafen wie im Luxushotel. Ohne Hotelpreis.",
+  "pitchDate": "2014-04",
+  "origin": "crowd",
+  "tier": { "multiplier": 8, "label": "Riesenerfolg" },
+  "sources": {
+    "beta": {
+      "title": "NYU Stern / Betabeat: Bericht über Brooklinen (28.04.2014)",
+      "url": "https://www.stern.nyu.edu/experience-stern/news/betabeat-brooklinen.md"
+    },
+    "fortune": {
+      "title": "Fortune: Bericht über Bettwäsche-Start-ups (08.06.2015)",
+      "url": "https://fortune.com/2015/06/08/bedding-startup"
+    },
+    "tc": {
+      "title": "TechCrunch: „Brooklinen tucks in $10M in Series A from FirstMark“ (16.03.2017)",
+      "url": "https://techcrunch.com/2017/03/16/brooklinen-tucks-in-10m-in-series-a-from-firstmark"
+    },
+    "mr": {
+      "title": "Modern Retail: „Brooklinen has relaunched 80% of its product line in a quest to build a more resilient brand“ (01.06.2026)",
+      "url": "https://www.modernretail.co/marketing/brooklinen-has-relaunched-80-of-its-product-line-in-a-quest-to-build-a-more-resilient-brand/"
+    },
+    "boh": {
+      "title": "Business of Home: „Inside Brooklinen’s next chapter“ (16.07.2026)",
+      "url": "https://businessofhome.com/articles/inside-brooklinen-s-next-chapter"
+    }
+  },
+  "facts": [
+    {
+      "value": "$100",
+      "claim": "Einstiegspreis pro Set",
+      "source": "beta",
+      "via": "Betabeat, 28.04.2014"
+    },
+    {
+      "value": "100 %",
+      "claim": "ägyptische Baumwolle",
+      "source": "beta",
+      "via": "Betabeat, 28.04.2014"
+    },
+    {
+      "value": "Hotelbett",
+      "claim": "Idee: Die Bettwäsche aus dem Hotel gab es nicht zu kaufen",
+      "source": "tc",
+      "via": "TechCrunch, 16.03.2017"
+    },
+    {
+      "value": "$100.000 / $1.000.000 / $10.000.000",
+      "claim": "Umsatz bei 1.000 / 10.000 / 100.000 Sets",
+      "source": "calc",
+      "via": "1.000 / 10.000 / 100.000 × $100"
+    },
+    {
+      "value": "über $200.000",
+      "claim": "Ergebnis der Kampagne 2014",
+      "source": "tc",
+      "via": "TechCrunch, 16.03.2017"
+    },
+    {
+      "value": "über $1 Mio.",
+      "claim": "Umsatz im ersten Jahr 2014",
+      "source": "fortune",
+      "via": "Fortune, 08.06.2015"
+    },
+    {
+      "value": "über 150.000",
+      "claim": "Kunden bis März 2017",
+      "source": "tc",
+      "via": "TechCrunch, 16.03.2017"
+    },
+    {
+      "value": "rund $200 Mio.",
+      "claim": "Jahresumsatz laut einem Bericht von 2025",
+      "source": "mr",
+      "via": "Inc., zitiert von Modern Retail, 01.06.2026"
+    },
+    {
+      "value": "über $200 Mio.",
+      "claim": "Umsatz laut Firmenchef, Juli 2026; profitabel und ohne Schulden",
+      "source": "boh",
+      "via": "Business of Home, 16.07.2026"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Lakenglück",
+      "text": "Schlafen wie im Luxushotel. Ohne Hotelpreis.",
+      "kicker": "Wir suchen Geld für die erste Produktion.",
+      "art": ["bed"],
+      "notes": [
+        "Begrüßen und Namen sagen",
+        "Frage: Wer hat schon mal im Hotel besser geschlafen als zu Hause?"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Gute Bettwäsche ist zu teuer",
+      "bullets": [
+        "Im Kaufhaus zahlt man drei Händler mit",
+        "Billige Laken kratzen",
+        "Fadenzahl? Versteht keiner",
+        "Hotels verkaufen ihre nicht"
+      ],
+      "art": ["price"],
+      "notes": ["Die Geschichte erzählen: Hotelbett geliebt, nirgends gefunden"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Bettwäsche in Hotelqualität, direkt aus der Fabrik zu dir.",
+      "bullets": ["100 % ägyptische Baumwolle", "Schlichtes Design", "Nur wenige gute Sorten"],
+      "art": ["bed", "stack"],
+      "notes": ["Weniger Auswahl = weniger Verwirrung"]
+    },
+    {
+      "layout": "steps",
+      "title": "So läuft es",
+      "steps": [
+        { "art": "factory", "text": "Fabrik näht" },
+        { "art": "common/truck", "text": "Wir liefern direkt" },
+        { "art": "bed", "text": "Du schläfst" }
+      ],
+      "notes": ["Beim dritten Schritt gähnen"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Warum wir gewinnen",
+      "bullets": [
+        "Kein Kaufhaus verdient mit",
+        "Jeder braucht ein Bett und Laken",
+        "Wer gut schläft, erzählt davon",
+        "Kissen und Decken kommen später"
+      ],
+      "notes": ["Der Markt ist: alle Menschen mit Bett"]
+    },
+    {
+      "layout": "model",
+      "title": "Preis",
+      "cards": [
+        { "value": "ab $100", "label": "pro Set" },
+        { "value": "0", "label": "Zwischenhändler" }
+      ],
+      "text": "Online statt Kaufhaus: gleiche Qualität, kleinerer Preis.",
+      "notes": ["$100 klingt viel – im Laden kostet das deutlich mehr"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Fahrplan",
+      "items": [
+        { "date": "Die Idee", "text": "Ein Hotelbett, das es nicht zu kaufen gab" },
+        { "date": "April 2014", "text": "Vorverkauf per Crowdfunding" },
+        { "date": "Als Nächstes", "text": "Erste Produktion, dann Kissen und Decken" }
+      ],
+      "notes": ["Kein Geld ohne Bestellung: wenig Risiko"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz",
+      "bars": [
+        { "label": "1.000 Sets", "value": 100000, "text": "$0,1 Mio." },
+        { "label": "10.000 Sets", "value": 1000000, "text": "$1 Mio." },
+        { "label": "100.000 Sets", "value": 10000000, "text": "$10 Mio." }
+      ],
+      "footnote": "Annahme: $100 pro Set. Rechenbeispiel, keine Prognose.",
+      "notes": ["Jeder hat mehr als ein Set im Schrank"]
+    }
+  ],
+  "reveal": {
+    "basis": "Brooklinen (USA)",
+    "headline": "Aus einem Hotelbesuch wurde eine Großmarke.",
+    "timeline": [
+      { "date": "Frühjahr 2014", "text": "Der Vorverkauf bringt über $200.000." },
+      { "date": "2014", "text": "Über $1 Mio. Umsatz im ersten Jahr." },
+      { "date": "März 2017", "text": "Mehr als 150.000 Kunden." },
+      { "date": "2025", "text": "Ein Bericht nennt rund $200 Mio. Jahresumsatz." },
+      { "date": "Jul 2026", "text": "Der Chef sagt: profitabel und ohne Schulden." }
+    ],
+    "summary": "Zwölf Jahre später: über $200 Mio. Umsatz im Jahr.",
+    "art": "stack"
+  }
+}

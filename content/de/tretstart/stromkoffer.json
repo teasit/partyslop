@@ -1,0 +1,199 @@
+{
+  "name": "Stromkoffer",
+  "tagline": "Die Steckdose zum Mitnehmen.",
+  "pitchDate": "2017-04",
+  "origin": "crowd",
+  "tier": { "multiplier": 10, "label": "Jackpot" },
+  "sources": {
+    "pm": {
+      "title": "Utility Dive (Mitteilung der Firma): „EcoFlow Tech launches RIVER“ (12. April 2017)",
+      "url": "https://www.utilitydive.com/press-release/20170412-ecoflow-tech-launches-river-a-revolutionary-portable-power-solution"
+    },
+    "tc18": {
+      "title": "TechCrunch: „EcoFlow raises $4M from unconventional investors to grow its mobile power business“ (27. April 2018)",
+      "url": "https://techcrunch.com/2018/04/27/ecoflow-raises-4m/"
+    },
+    "tc22": {
+      "title": "TechCrunch: „After ultracharged growth, battery maker EcoFlow comes for the glampers“ (2. Mai 2022)",
+      "url": "https://techcrunch.com/2022/05/02/ecoflow-glamping-portable-battery"
+    },
+    "kr": {
+      "title": "KrASIA/36Kr: „EcoFlow hires Huawei veteran Peter Tong ahead of US IPO push“ (29. Dezember 2025)",
+      "url": "https://kr-asia.com/ecoflow-hires-huawei-veteran-peter-tong-ahead-of-us-ipo-push"
+    }
+  },
+  "facts": [
+    {
+      "value": "412 Wh",
+      "claim": "Speicher des Akkus",
+      "source": "pm",
+      "via": "Mitteilung der Firma"
+    },
+    {
+      "value": "5 kg",
+      "claim": "Gewicht (11 Pfund)",
+      "source": "pm",
+      "via": "Mitteilung der Firma"
+    },
+    {
+      "value": "6 Stunden",
+      "claim": "Ladezeit an der Steckdose; im Auto 9 Stunden, mit Solarmodul 10–15 Stunden",
+      "source": "pm",
+      "via": "Mitteilung der Firma"
+    },
+    {
+      "value": "$499",
+      "claim": "Preis für frühe Besteller in der Kampagne",
+      "source": "pm",
+      "via": "Mitteilung der Firma"
+    },
+    {
+      "value": "$499.000 / $4,99 Mio. / $49,9 Mio.",
+      "claim": "Rechenbeispiel: Umsatz bei 1.000 / 10.000 / 100.000 Geräten",
+      "source": "calc",
+      "via": "Geräte × $499"
+    },
+    {
+      "value": "Drohnen-Ingenieure",
+      "claim": "Das Gerät wurde von früheren Ingenieuren eines Drohnenherstellers entwickelt",
+      "source": "tc18",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$1 Mio.",
+      "claim": "Ergebnis der Crowdfunding-Kampagne",
+      "source": "tc18",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "über $4 Mio.",
+      "claim": "Erste große Finanzierungsrunde im April 2018",
+      "source": "tc18",
+      "via": "Artikeltext"
+    },
+    { "value": "$1 Mrd.", "claim": "Bewertung 2021", "source": "tc22", "via": "Artikeltext" },
+    { "value": "$220 Mio.", "claim": "Umsatz 2021", "source": "tc22", "via": "Artikeltext" },
+    {
+      "value": "über $1 Mrd.",
+      "claim": "Jahresumsatz und Bewertung laut Bericht von Ende 2025",
+      "source": "kr",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "25,8 %",
+      "claim": "Weltweiter Marktanteil bei tragbaren Stromspeichern – Platz 1",
+      "source": "kr",
+      "via": "Frost & Sullivan, 2025"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Stromkoffer",
+      "text": "Die Steckdose zum Mitnehmen.",
+      "kicker": "Strom für Camping, Garten und Stromausfall.",
+      "art": ["koffer"],
+      "notes": [
+        "Begrüßen, Namen sagen",
+        "Ein Satz: ein tragbarer Akku mit echter Steckdose",
+        "Frage: Wer hatte schon mal einen Stromausfall?"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Draußen gibt es keine Steckdose",
+      "bullets": [
+        "Generatoren sind laut und stinken",
+        "Handy-Akkus schaffen keinen Kühlschrank",
+        "Bei Stromausfall ist alles aus"
+      ],
+      "art": ["generator"],
+      "notes": ["Camper kennen das Problem", "Der Generator des Nachbarn auch"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Ein starker Akku im Gehäuse mit Griff – und allen Anschlüssen.",
+      "bullets": [
+        "412 Wh Speicher, nur 5 kg",
+        "Steckdose, USB und 12 Volt",
+        "Leise und ohne Abgase"
+      ],
+      "art": ["koffer"],
+      "notes": ["Kühlbox, Laptop, Drohne – alles gleichzeitig", "Man hört ihn kaum"]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert’s",
+      "steps": [
+        { "art": "sonne", "text": "Laden: Steckdose, Auto oder Solar" },
+        { "art": "koffer", "text": "Mitnehmen" },
+        { "art": "common/tv", "text": "Geräte einstecken" }
+      ],
+      "notes": ["Drei Schritte", "An der Steckdose voll in 6 Stunden"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Warum wir?",
+      "bullets": [
+        "Team aus Ingenieuren der Drohnen-Branche",
+        "Wir kennen leichte, starke Akkus",
+        "Solar lädt kostenlos nach",
+        "Ein Gerät für Freizeit und Notfall"
+      ],
+      "notes": [
+        "Drohnen-Akkus müssen leicht und stark sein – genau unser Thema",
+        "Viele Einsatzzwecke = großer Markt"
+      ]
+    },
+    {
+      "layout": "model",
+      "title": "Preis",
+      "cards": [
+        { "value": "$499", "label": "für frühe Besteller" },
+        { "value": "412 Wh", "label": "Speicher" }
+      ],
+      "text": "Einmal kaufen, jahrelang nutzen. Solarmodule gibt es als Zubehör.",
+      "notes": ["Günstiger als viele denken", "Zubehör bringt weiteren Umsatz"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Fahrplan",
+      "items": [
+        { "date": "April 2017", "text": "Start der Kampagne" },
+        { "date": "Als Nächstes", "text": "Serienfertigung und Versand" },
+        { "date": "Danach", "text": "Größere Geräte für ganze Haushalte" }
+      ],
+      "notes": [
+        "Wofür ist das Geld? Die erste Serie",
+        "Die Idee wächst mit: vom Camping bis zum Haus"
+      ]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz",
+      "bars": [
+        { "label": "1.000 Geräte", "value": 499000, "text": "$499.000" },
+        { "label": "10.000 Geräte", "value": 4990000, "text": "$4,99 Mio." },
+        { "label": "100.000 Geräte", "value": 49900000, "text": "$49,9 Mio." }
+      ],
+      "footnote": "Annahme: $499 pro Gerät. Rechenbeispiel, keine Prognose.",
+      "notes": ["Millionen Menschen campen", "Und jeder Haushalt kennt Stromausfälle"]
+    }
+  ],
+  "reveal": {
+    "basis": "EcoFlow (China)",
+    "headline": "Vom Camping-Akku zum Weltmarktführer.",
+    "timeline": [
+      { "date": "2017", "text": "Die Kampagne bringt $1 Mio." },
+      { "date": "Apr 2018", "text": "Investoren geben über $4 Mio." },
+      { "date": "2021", "text": "$220 Mio. Umsatz und eine Bewertung von $1 Mrd." },
+      {
+        "date": "Ende 2025",
+        "text": "Laut Bericht über $1 Mrd. Jahresumsatz, Platz 1 weltweit. Ein Börsengang wird vorbereitet."
+      }
+    ],
+    "summary": "Vier Jahre nach der Kampagne war die Firma $1 Mrd. wert.",
+    "art": "koffer"
+  }
+}

@@ -1,0 +1,176 @@
+{
+  "name": "Drückeberger",
+  "tagline": "Der kleinste Roboter der Welt drückt für dich.",
+  "pitchDate": "2016-11",
+  "origin": "crowd",
+  "tier": { "multiplier": 10, "label": "Jackpot" },
+  "sources": {
+    "dt": {
+      "title": "Digital Trends: Bericht über den SwitchBot (23.11.2016)",
+      "url": "https://www.digitaltrends.com/?p=1084521"
+    },
+    "caixin": {
+      "title": "Caixin Global: „Smart Home Startup OneRobotics Lands $206 Million in HK IPO, Bets Big on AI Bots“ (31.12.2025)",
+      "url": "https://www.caixinglobal.com/2025-12-31/smart-home-startup-onerobotics-lands-206-million-in-hk-ipo-bets-big-on-ai-bots-102398920.html"
+    }
+  },
+  "facts": [
+    {
+      "value": "2015",
+      "claim": "Gründungsjahr",
+      "source": "caixin",
+      "via": "Caixin Global, 31.12.2025"
+    },
+    {
+      "value": "$49",
+      "claim": "Vorverkaufspreis für zwei Geräte",
+      "source": "dt",
+      "via": "Digital Trends, 23.11.2016"
+    },
+    {
+      "value": "Januar 2017",
+      "claim": "geplante Auslieferung",
+      "source": "dt",
+      "via": "Digital Trends, 23.11.2016"
+    },
+    {
+      "value": "Klebeband",
+      "claim": "Montage ohne Werkzeug, Steuerung per App",
+      "source": "dt",
+      "via": "Digital Trends, 23.11.2016"
+    },
+    {
+      "value": "$24.500 / $245.000 / $2.450.000",
+      "claim": "Umsatz bei 500 / 5.000 / 50.000 Doppelpacks",
+      "source": "calc",
+      "via": "1.000 / 10.000 / 100.000 Geräte ÷ 2 × $49"
+    },
+    {
+      "value": "275 Mio. Yuan",
+      "claim": "Umsatz 2022",
+      "source": "caixin",
+      "via": "Caixin Global, 31.12.2025"
+    },
+    {
+      "value": "610 Mio. Yuan",
+      "claim": "Umsatz 2024",
+      "source": "caixin",
+      "via": "Caixin Global, 31.12.2025"
+    },
+    {
+      "value": "$206 Mio.",
+      "claim": "Einnahmen aus dem Börsengang in Hongkong, Dezember 2025",
+      "source": "caixin",
+      "via": "Caixin Global, 31.12.2025"
+    },
+    {
+      "value": "HK$16,4 Mrd.",
+      "claim": "Börsenwert am ersten Handelstag",
+      "source": "caixin",
+      "via": "Caixin Global, 31.12.2025"
+    },
+    {
+      "value": "ca. $2,1 Mrd.",
+      "claim": "Börsenwert in US-Dollar",
+      "source": "calc",
+      "via": "HK$16,4 Mrd. × ($206 Mio. ÷ HK$1,64 Mrd.)"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Drückeberger",
+      "text": "Der kleinste Roboter der Welt drückt für dich.",
+      "kicker": "Faul sein war nie so schlau.",
+      "art": ["bot"],
+      "notes": [
+        "Begrüßen und Namen sagen",
+        "Frage: Wer liegt schon im Bett, und das Licht ist noch an?"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Der Schalter ist zu weit weg",
+      "bullets": [
+        "Das Bett ist warm, das Licht ist an",
+        "Smarte Schalter muss man einbauen",
+        "An Stromkabel traut sich nicht jeder",
+        "Mieter dürfen oft gar nicht"
+      ],
+      "art": ["lazy"],
+      "notes": ["Leidend aufs Licht zeigen"]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Ein winziger Roboter klebt neben dem Schalter und drückt ihn.",
+      "bullets": ["Ankleben statt einbauen", "Steuerung per App", "Passt auf fast jeden Knopf"],
+      "art": ["bot"],
+      "notes": ["Mit dem Finger vormachen: klick"]
+    },
+    {
+      "layout": "steps",
+      "title": "In einer Minute fertig",
+      "steps": [
+        { "art": "tape", "text": "Ankleben" },
+        { "art": "phone", "text": "App öffnen" },
+        { "art": "bot", "text": "Klick!" }
+      ],
+      "notes": ["Beim dritten Schritt „Klick!“ rufen"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Was er alles drückt",
+      "bullets": [
+        "Lichtschalter",
+        "Kaffeemaschine am Morgen",
+        "Heizung, Lüfter, Klimaanlage",
+        "Alte Geräte werden plötzlich schlau"
+      ],
+      "notes": ["Publikum fragen: Was würdest du drücken lassen?"]
+    },
+    {
+      "layout": "model",
+      "title": "Preis",
+      "cards": [
+        { "value": "$49", "label": "für zwei Stück" },
+        { "value": "0", "label": "Werkzeuge nötig" }
+      ],
+      "text": "Wer einen hat, will für jedes Zimmer einen.",
+      "notes": ["Zwei Stück: einer fürs Licht, einer für den Kaffee"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Fahrplan",
+      "items": [
+        { "date": "2015", "text": "Gründung" },
+        { "date": "Nov 2016", "text": "Vorverkauf läuft" },
+        { "date": "Januar 2017", "text": "Auslieferung" }
+      ],
+      "notes": ["Schon bald im Briefkasten"]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz",
+      "bars": [
+        { "label": "1.000 Stück", "value": 24500, "text": "$25.000" },
+        { "label": "10.000 Stück", "value": 245000, "text": "$0,2 Mio." },
+        { "label": "100.000 Stück", "value": 2450000, "text": "$2,5 Mio." }
+      ],
+      "footnote": "Annahme: $49 pro Doppelpack. Rechenbeispiel, keine Prognose.",
+      "notes": ["Kleiner Preis, viele Schalter auf der Welt"]
+    }
+  ],
+  "reveal": {
+    "basis": "SwitchBot / OneRobotics (China)",
+    "headline": "Vom Knopfdrücker an die Börse.",
+    "timeline": [
+      { "date": "Nov 2016", "text": "Der kleine Drücker startet per Crowdfunding." },
+      { "date": "2022", "text": "275 Mio. Yuan Umsatz mit Geräten fürs Zuhause." },
+      { "date": "2024", "text": "610 Mio. Yuan Umsatz." },
+      { "date": "Dez 2025", "text": "Börsengang in Hongkong: Die Firma ist rund $2,1 Mrd. wert." }
+    ],
+    "summary": "Neun Jahre nach dem ersten Knopfdruck: rund $2,1 Mrd. Börsenwert.",
+    "art": "bell"
+  }
+}

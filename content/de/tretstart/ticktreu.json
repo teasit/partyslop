@@ -1,0 +1,186 @@
+{
+  "name": "Ticktreu",
+  "tagline": "Schöne Uhren ohne den Luxus-Aufschlag.",
+  "pitchDate": "2013-06",
+  "origin": "crowd",
+  "tier": { "multiplier": 8, "label": "Riesenerfolg" },
+  "sources": {
+    "wiki": {
+      "title": "Wikipedia: „MVMT Watches“ (Version vom 22. September 2026)",
+      "url": "https://en.wikipedia.org/w/index.php?title=MVMT_Watches&oldid=1376118734"
+    },
+    "cnbc": {
+      "title": "CNBC: „How two 25-year-old college dropouts built a watch company that made $60 million this year“ (2. Dezember 2016)",
+      "url": "https://www.cnbc.com/2016/12/01/how-two-25-year-old-college-dropouts-built-a-watch-company-that-made-60-million-this-year.html"
+    },
+    "jck": {
+      "title": "JCK: „Movado to Pay More Than $100 Million for MVMT“ (16. August 2018)",
+      "url": "https://www.jckonline.com/editorial-article/movado-pays-100-million-for-mvmt/"
+    },
+    "tc": {
+      "title": "TechCrunch: „Movado Group acquires watch startup MVMT“ (17. August 2018)",
+      "url": "https://techcrunch.com/2018/08/17/movado-group-acquires-watch-startup-mvmt/"
+    }
+  },
+  "facts": [
+    { "value": "Juni 2013", "claim": "Gründung und Start", "source": "cnbc", "via": "Artikeltext" },
+    {
+      "value": "rund $300",
+      "claim": "Preis vergleichbarer Uhren im Kaufhaus",
+      "source": "cnbc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "ab $95",
+      "claim": "Einstiegspreis der eigenen Uhren",
+      "source": "jck",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "rund $200",
+      "claim": "Ersparnis pro Uhr",
+      "source": "calc",
+      "via": "$300 − $95 = $205"
+    },
+    {
+      "value": "$95.000 / $950.000 / $9,5 Mio.",
+      "claim": "Rechenbeispiel: Umsatz bei 1.000 / 10.000 / 100.000 Uhren",
+      "source": "calc",
+      "via": "Uhren × $95"
+    },
+    {
+      "value": "über $290.000",
+      "claim": "Ergebnis von zwei Crowdfunding-Kampagnen",
+      "source": "wiki",
+      "via": "CNBC, 02.12.2016"
+    },
+    {
+      "value": "über 20",
+      "claim": "Investoren, die anklopften; die Gründer nahmen kein fremdes Geld",
+      "source": "cnbc",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "über 600.000",
+      "claim": "Verkaufte Uhren bis Dezember 2016",
+      "source": "cnbc",
+      "via": "Artikeltext"
+    },
+    { "value": "$71 Mio.", "claim": "Umsatz 2017", "source": "tc", "via": "Artikeltext" },
+    {
+      "value": "$100 Mio.",
+      "claim": "Kaufpreis im August 2018, dazu bis zu $100 Mio. je nach Erfolg",
+      "source": "jck",
+      "via": "Artikeltext"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Ticktreu",
+      "text": "Schöne Uhren ohne den Luxus-Aufschlag.",
+      "kicker": "Sieht aus wie $300. Kostet ab $95.",
+      "art": ["uhr"],
+      "notes": [
+        "Begrüßen, Namen sagen",
+        "Ein Satz: schlichte, schöne Uhren direkt aus dem Netz",
+        "Auf das Handgelenk zeigen"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Gute Uhren sind zu teuer",
+      "bullets": [
+        "Im Kaufhaus kostet eine schicke Uhr rund $300",
+        "Zwischenhändler und Läden verdienen mit",
+        "Junge Leute können sich das nicht leisten"
+      ],
+      "art": ["schild"],
+      "notes": [
+        "Die Technik in der Uhr kostet nur einen Bruchteil",
+        "Wir sind selbst jung und kennen das Problem"
+      ]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Wir entwerfen die Uhren selbst und verkaufen sie nur im Internet.",
+      "bullets": ["Klares, schlichtes Design", "Zuverlässiges Quarz-Uhrwerk", "Ab $95 statt $300"],
+      "art": ["uhr"],
+      "notes": [
+        "Kein Händler, kein Laden – nur wir und der Kunde",
+        "Design ist unser Verkaufsargument"
+      ]
+    },
+    {
+      "layout": "steps",
+      "title": "So sparen wir",
+      "steps": [
+        { "art": "uhr", "text": "Eigenes Design, große Serie" },
+        { "art": "common/box", "text": "Versand direkt vom Lager" },
+        { "art": "common/money", "text": "Kunde spart rund $200" }
+      ],
+      "notes": ["Drei Schritte", "Die Ersparnis ist $300 minus $95"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Unsere Kunden",
+      "bullets": [
+        "Jung, stilbewusst, knapp bei Kasse",
+        "Ständig in sozialen Netzwerken",
+        "Kaufen gern mehrere Farben",
+        "Zeigen ihre Uhr auf Fotos"
+      ],
+      "notes": ["Jedes Foto ist kostenlose Werbung", "Große Uhrenmarken erreichen diese Leute kaum"]
+    },
+    {
+      "layout": "model",
+      "title": "Preis",
+      "cards": [
+        { "value": "$95", "label": "unser Einstiegspreis" },
+        { "value": "$300", "label": "vergleichbar im Kaufhaus" }
+      ],
+      "text": "Direktverkauf im Netz. Die Vorbestellungen bezahlen die erste Serie.",
+      "notes": ["Wir brauchen kein teures Ladennetz", "Vorbestellung = kein Lager-Risiko"]
+    },
+    {
+      "layout": "timeline",
+      "title": "Fahrplan",
+      "items": [
+        { "date": "Juni 2013", "text": "Gründung und Kampagne" },
+        { "date": "Als Nächstes", "text": "Erste Serie fertigen und verschicken" },
+        { "date": "Danach", "text": "Eigener Online-Shop, mehr Modelle" }
+      ],
+      "notes": [
+        "Wofür ist das Geld? Die erste Bestellung beim Hersteller",
+        "Danach wächst das Sortiment"
+      ]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz",
+      "bars": [
+        { "label": "1.000 Uhren", "value": 95000, "text": "$95.000" },
+        { "label": "10.000 Uhren", "value": 950000, "text": "$950.000" },
+        { "label": "100.000 Uhren", "value": 9500000, "text": "$9,5 Mio." }
+      ],
+      "footnote": "Annahme: $95 pro Uhr. Rechenbeispiel, keine Prognose.",
+      "notes": ["Uhren sind ein beliebtes Geschenk", "Viele Kunden kaufen mehr als eine"]
+    }
+  ],
+  "reveal": {
+    "basis": "MVMT (USA)",
+    "headline": "Fünf Jahre nach dem Start zahlte ein Uhrenkonzern $100 Mio.",
+    "timeline": [
+      { "date": "2013", "text": "Zwei Kampagnen bringen zusammen über $290.000." },
+      { "date": "Bis Ende 2016", "text": "Über 600.000 verkaufte Uhren – ohne fremdes Kapital." },
+      { "date": "2017", "text": "$71 Mio. Umsatz." },
+      {
+        "date": "Aug 2018",
+        "text": "Ein großer Uhrenkonzern kauft die Firma für $100 Mio., dazu bis zu $100 Mio. je nach Erfolg."
+      }
+    ],
+    "summary": "Aus unter $300.000 Startgeld wurde ein Verkauf für $100 Mio.",
+    "art": "uhr"
+  }
+}

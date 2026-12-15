@@ -1,0 +1,221 @@
+{
+  "name": "Bowlenkarton",
+  "tagline": "Fünf Liter Partybowle im Karton – aufreißen, zapfen, feiern.",
+  "pitchDate": "2014",
+  "origin": "tv",
+  "tier": { "multiplier": 10, "label": "Jackpot" },
+  "sources": {
+    "bd": {
+      "title": "BeverageDaily, 31. Mai 2017",
+      "url": "https://www.beveragedaily.com/Article/2017/05/31/BeatBox-Beverages-shifts-marketing-and-expands-single-serve-offering"
+    },
+    "fooddive": {
+      "title": "Food Dive, 5. Dezember 2025",
+      "url": "https://www.fooddive.com/news/beat-box-beverages-acquired-anheuser-busch-490m/806461/"
+    }
+  },
+  "facts": [
+    {
+      "value": "3 Gründer aus Austin",
+      "claim": "Drei Gründer aus Austin, Texas",
+      "source": "bd",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "Selbst gemischt",
+      "claim": "Erste Version: leere Weinschläuche, gefüllt mit Wodka, Getränkepulver und Cranberrysaft",
+      "source": "bd",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "5 Liter, ca. $20",
+      "claim": "Ursprüngliches Produkt: Fünf-Liter-Schlauch im Karton, Ladenpreis rund $20",
+      "source": "bd",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "11,1 % Alkohol",
+      "claim": "Rezeptur auf Weinbasis, weil Spirituosen nur in Gebinden bis 1,75 Liter verkauft werden dürfen",
+      "source": "bd",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$230.000",
+      "claim": "Umsatz in den ersten 14 Monaten",
+      "source": "bd",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "2014",
+      "claim": "Auftritt in einer Gründershow",
+      "source": "fooddive",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "$1 Mio.",
+      "claim": "Investition eines Investors nach dem Auftritt in der Show",
+      "source": "bd",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "über $2 Mio.",
+      "claim": "Umsatz bis Mai 2017",
+      "source": "bd",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "500 ml, $2,99–3,49",
+      "claim": "Neue Einzelportion im wiederverschließbaren Getränkekarton (2017)",
+      "source": "bd",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "bis zu $490 Mio. für 85 %",
+      "claim": "Ein Braukonzern kündigt am 05.12.2025 den Kauf der Mehrheit an; Abschluss für das 1. Quartal 2026 erwartet",
+      "source": "fooddive",
+      "via": "Artikeltext"
+    },
+    {
+      "value": "über $340 Mio.",
+      "claim": "Umsatz im US-Einzelhandel in den 12 Monaten bis 23.11.2025, über 50 % mehr als im Vorjahr",
+      "source": "fooddive",
+      "via": "Circana, zitiert vom Käufer"
+    },
+    {
+      "value": "ca. $576 Mio.",
+      "claim": "Rechnerischer Firmenwert bei vollem Kaufpreis",
+      "source": "calc",
+      "via": "$490 Mio. ÷ 0,85"
+    },
+    {
+      "value": "$4.000 / $40.000 / $400.000",
+      "claim": "Rechenbeispiel: Umsatz an einem Wochenende bei 200 / 2.000 / 20.000 Partys mit je einem Karton",
+      "source": "calc",
+      "via": "Partys × $20"
+    }
+  ],
+  "slides": [
+    {
+      "layout": "title",
+      "title": "Bowlenkarton",
+      "text": "Fünf Liter Partybowle im Karton – aufreißen, zapfen, feiern.",
+      "kicker": "Wir suchen Investoren, um in jeden Getränkemarkt zu kommen.",
+      "art": ["karton"],
+      "notes": [
+        "Begrüßen, Namen sagen",
+        "Ein Satz: fertige Bowle zum Zapfen",
+        "Stimmung machen – das ist ein Partyprodukt!"
+      ]
+    },
+    {
+      "layout": "art-left",
+      "title": "Vor jeder Party dasselbe",
+      "bullets": [
+        "Flaschen schleppen, Säfte kaufen, mischen",
+        "Am Ende klebt die ganze Küche",
+        "Wein aus dem Karton ist praktisch – schmeckt uns aber nicht"
+      ],
+      "art": ["chaos"],
+      "notes": [
+        "Jeder hat schon mal Bowle im Putzeimer gesehen",
+        "Wir haben früher selbst leere Weinschläuche neu befüllt"
+      ]
+    },
+    {
+      "layout": "art-right",
+      "title": "Unsere Lösung",
+      "text": "Fertig gemixte, fruchtige Bowle im Fünf-Liter-Karton mit Zapfhahn.",
+      "bullets": [
+        "11,1 % Alkohol, auf Weinbasis",
+        "Bunte Sorten statt Weinetikett",
+        "Rund $20 pro Karton"
+      ],
+      "art": ["karton", "becher"],
+      "notes": [
+        "Der Karton ist die Bühne: bunt, laut, auffällig",
+        "Ein Karton reicht für eine ganze Runde"
+      ]
+    },
+    {
+      "layout": "steps",
+      "title": "So funktioniert’s",
+      "steps": [
+        { "art": "karton", "text": "Karton kaufen und kühlen" },
+        { "art": "hahn", "text": "Zapfhahn rausziehen" },
+        { "art": "becher", "text": "Becher füllen – Party läuft" }
+      ],
+      "notes": ["Kein Mixen, kein Abwasch", "Passt in jeden Kühlschrank und an jeden See"]
+    },
+    {
+      "layout": "bullets",
+      "title": "Warum auf Weinbasis?",
+      "bullets": [
+        "Spirituosen dürfen nur in Gebinden bis 1,75 Liter verkauft werden",
+        "Mit Wein als Basis sind fünf Liter erlaubt",
+        "So stehen wir im Weinregal – und fallen dort sofort auf"
+      ],
+      "notes": ["Ein Kniff, den nicht jeder kennt", "Das Weinregal ist langweilig – wir nicht"]
+    },
+    {
+      "layout": "model",
+      "title": "Wo wir stehen",
+      "cards": [
+        { "value": "$230.000", "label": "Umsatz in den ersten 14 Monaten" },
+        { "value": "$20", "label": "pro Karton im Laden" }
+      ],
+      "text": "Drei Gründer aus Austin, Texas. Jetzt brauchen wir Geld und Kontakte für den Vertrieb im ganzen Land.",
+      "notes": [
+        "Ehrlich sagen: Wir stehen am Anfang",
+        "Getränke sind ein Vertriebsgeschäft – dafür brauchen wir Hilfe"
+      ]
+    },
+    {
+      "layout": "timeline",
+      "title": "Nächste Schritte",
+      "items": [
+        { "date": "Jetzt", "text": "Mehr Getränkegroßhändler gewinnen" },
+        { "date": "Dann", "text": "Supermärkte und Tankstellen in weiteren Bundesstaaten" },
+        { "date": "Später", "text": "Neue Sorten und Größen" }
+      ],
+      "notes": [
+        "Schritt für Schritt, Staat für Staat",
+        "Jeder Bundesstaat hat eigene Alkoholregeln"
+      ]
+    },
+    {
+      "layout": "chart",
+      "title": "Rechenbeispiel: Umsatz an einem Wochenende",
+      "bars": [
+        { "label": "200 Partys", "value": 4000, "text": "$4.000" },
+        { "label": "2.000 Partys", "value": 40000, "text": "$40.000" },
+        { "label": "20.000 Partys", "value": 400000, "text": "$400.000" }
+      ],
+      "footnote": "Annahme: ein Karton zu $20 pro Party. Rechenbeispiel, keine Prognose.",
+      "notes": ["Gefeiert wird jedes Wochenende", "Und das ist nur ein Karton pro Party"]
+    }
+  ],
+  "reveal": {
+    "basis": "BeatBox Beverages (USA)",
+    "headline": "Elf Jahre später bot ein Braukonzern bis zu $490 Mio. für 85 % der Firma.",
+    "timeline": [
+      {
+        "date": "2014",
+        "text": "Nach dem Auftritt in der Gründershow investiert ein Investor $1 Mio."
+      },
+      {
+        "date": "2017",
+        "text": "Über $2 Mio. Umsatz. Neu: die Einzelportion mit 500 ml für $2,99–3,49."
+      },
+      {
+        "date": "Nov 2025",
+        "text": "Über $340 Mio. Umsatz im US-Einzelhandel in zwölf Monaten – über 50 % mehr als im Vorjahr."
+      },
+      {
+        "date": "5. Dez 2025",
+        "text": "Ein Braukonzern kündigt an, 85 % der Firma für bis zu $490 Mio. zu kaufen."
+      }
+    ],
+    "summary": "Von $230.000 Umsatz zu einem rechnerischen Firmenwert von rund $576 Mio.",
+    "art": "karton"
+  }
+}
