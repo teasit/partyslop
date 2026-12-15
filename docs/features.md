@@ -189,6 +189,12 @@ opens none).
 with the code. A TV can come later (`/tv/<code>` with the VIP's login). `?tv` in the address forces
 the big-screen behaviour on a phone. Games that need the big screen are up to the players.
 
+**A PC and a phone with one profile:** motion games (Golf, Bowling) are played on a phone. In
+their lobby a PC shows **📱 Handy verbinden** – a QR code with a one-time link (2 minutes) that
+gives the phone the PC's profile. While the game runs the phone plays it and the PC shows the TV
+picture; afterwards the PC plays on. The host can only start a motion game once every player has
+a phone connected – the error names who hasn't.
+
 **Inviting without a TV:** in the lobby the VIP remote (🎮) shows the lobby code, **Invite**
 (the phone's share sheet – messenger, mail …; where there is none, the link is copied) and 🔳,
 the QR code to hold up for the others. The link is `<address>/<code>`, the same as the TV's QR

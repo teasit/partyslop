@@ -567,6 +567,14 @@
       "all": "All",
       "faved": "Added to favorites",
       "unfaved": "Removed from favorites"
+    },
+    "pair": {
+      "text": "This game is played with your phone: scan the code with it – it takes your profile, this screen shows the game.",
+      "button": "Connect phone",
+      "ready": "Your phone is connected – you play on it, this screen shows the game.",
+      "playing": "You play on your phone",
+      "playingText": "This screen shows the game. Afterwards you go on here.",
+      "expired": "The link has expired – get a new one on the PC."
     }
   },
   "editor": {
@@ -638,7 +646,8 @@
     "startFailed": "Couldn't start the game: {msg}",
     "generic": "Something went wrong.",
     "notEnoughForTeams": "The teams need at least {n} players!",
-    "untranslated": "This game hasn't been translated to {language} yet. Want to help? Contribute on GitHub: {url}"
+    "untranslated": "This game hasn't been translated to {language} yet. Want to help? Contribute on GitHub: {url}",
+    "needPhone": "Phones first: {names} – open the lobby on your phone and pick your profile."
   },
   "teams": {
     "names": {

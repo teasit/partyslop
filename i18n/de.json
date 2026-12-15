@@ -567,6 +567,14 @@
       "all": "Alle",
       "faved": "Favorit gemerkt",
       "unfaved": "Kein Favorit mehr"
+    },
+    "pair": {
+      "text": "Dieses Spiel spielst du mit dem Handy: Scanne den Code mit deinem Handy – es nimmt dein Profil, dieser Bildschirm zeigt das Spiel.",
+      "button": "Handy verbinden",
+      "ready": "Dein Handy ist verbunden – du spielst darauf, hier siehst du das Spiel.",
+      "playing": "Du spielst auf dem Handy",
+      "playingText": "Hier siehst du das Spiel. Danach geht es hier weiter.",
+      "expired": "Der Link ist abgelaufen – lass dir am PC einen neuen geben."
     }
   },
   "editor": {
@@ -638,7 +646,8 @@
     "startFailed": "Spiel konnte nicht gestartet werden: {msg}",
     "generic": "Da ist etwas schiefgelaufen.",
     "notEnoughForTeams": "Für die Teams sind mindestens {n} Spieler nötig!",
-    "untranslated": "Dieses Spiel gibt es noch nicht auf {language}. Hilf mit und übersetze es auf GitHub: {url}"
+    "untranslated": "Dieses Spiel gibt es noch nicht auf {language}. Hilf mit und übersetze es auf GitHub: {url}",
+    "needPhone": "Erst mit Handy: {names} – öffnet die Lobby auf dem Handy und nehmt euer Profil."
   },
   "teams": {
     "names": {

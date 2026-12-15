@@ -351,7 +351,8 @@ export async function setupTable(srv: TestServer, names: string[]) {
     const cookie = await newDevice(srv, room.code);
     const prof = (await req('POST', `${srv.P}/api/profiles`, { cookie, body: { name } })).json
       .profile;
-    const ws = new Client(`ws://127.0.0.1:${srv.PP}/ws`, cookie);
+    // the players at the table are phones (motion games need one – Room.hasPhone)
+    const ws = new Client(`ws://127.0.0.1:${srv.PP}/ws?dev=phone`, cookie);
     await ws.opened;
     phones.push({ name, cookie, prof, ws, pid: prof.id });
   }

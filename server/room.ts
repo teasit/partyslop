@@ -862,6 +862,8 @@ export class Room {
     };
     // a TV plays the game's sound: the PCs are quiet by default
     if (this.tvCount()) msg.tv = true;
+    // this profile has a phone connected (a PC next to it is the view of motion games)
+    if (this.hasPhone(pid)) msg.phone = true;
     // the VIP remote control needs what the TV lobby shows – only the lobby's own VIP has one
     if (pid === this.owner && this.d.store.profile(pid)?.vip) {
       msg.vip = {
@@ -1060,6 +1062,11 @@ export class Room {
     return true;
   }
 
+  /** Whether a player has a phone connected (bots always do: they need no sensors). */
+  hasPhone(pid: string): boolean {
+    return [...(this.socks.get(pid) || [])].some((ws) => ws.phone || ws.bot);
+  }
+
   addPlayer(socket: Socket, pid: string): PlayerSocket {
     const ws: PlayerSocket = Object.assign(socket, { pid });
     // idle detection (see RoomManager.sweep): phones send heartbeats with their visibility
@@ -1100,6 +1107,8 @@ export class Room {
     const set = this.socks.get(ws.pid);
     if (!set) return;
     set.delete(ws);
+    // the phone next to a PC left: motion games can't be started for them now
+    if (ws.phone && set.size) this.broadcastRoom();
     if (set.size === 0) {
       this.socks.delete(ws.pid);
       // lost connection (network, browser in the background …): the player keeps their place for a
@@ -1928,6 +1937,15 @@ export class Room {
     if (online.length < def.minPlayers) {
       this.send(ws, { t: 'error', key: 'errors.notEnoughPlayers', params: { n: def.minPlayers } });
       return;
+    }
+    // a motion game is played on phones: everybody who plays needs one (a PC is their view then)
+    if (def.needs?.includes('motion')) {
+      const without = online.slice(0, def.maxPlayers).filter((pid) => !this.hasPhone(pid));
+      if (without.length) {
+        const names = without.map((pid) => this.d.store.profile(pid)?.name || '?').join(', ');
+        this.send(ws, { t: 'error', key: 'errors.needPhone', params: { names } });
+        return;
+      }
     }
     const schema = this.ratedSchema(await def.settingsSchema(this.d));
     const settings = this.normalizeSettings(schema, raw);

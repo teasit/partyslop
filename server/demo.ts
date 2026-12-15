@@ -76,6 +76,8 @@ const NO_AUTH = {
 function botSocket(brainRef: { brain?: BotBrain }): PlayerSocket {
   const sock = {
     readyState: 1,
+    // it plays motion games too (Room.hasPhone)
+    phone: true,
     send(raw: string) {
       brainRef.brain?.onMessage(JSON.parse(raw));
     },

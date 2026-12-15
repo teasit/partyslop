@@ -774,3 +774,59 @@ test('admin status: only lobbies with a connected phone are busy (for update scr
     await s.stop();
   }
 });
+
+test('a PC and a phone with one profile: motion games start once every player has a phone', async () => {
+  const host = await openHost(srv);
+  const room = await host.wait((m) => m.t === 'room');
+  // a player on a PC only (no dev=phone)
+  const pcDev = await newDevice(srv, room.code);
+  const prof = (
+    await req('POST', `${srv.P}/api/profiles`, { cookie: pcDev, body: { name: 'Desk' } })
+  ).json.profile;
+  const pc = new Client(`ws://127.0.0.1:${srv.PP}/ws`, pcDev);
+  await host.wait(
+    (m) => m.t === 'room' && m.players.some((p: Msg) => p.id === prof.id),
+    3000,
+    'pc',
+  );
+  host.send({ t: 'select', gameId: 'golf' });
+  await host.wait((m) => m.t === 'room' && m.selectedGame === 'golf', 3000, 'golf selected');
+  host.send({ t: 'start', gameId: 'golf' });
+  const err = await host.wait((m) => m.t === 'error', 3000, 'refused');
+  assert.equal(err.key, 'errors.needPhone');
+  assert.match(err.params.names, /Desk/);
+  assert.ok(!pc.msgs.some((m: Msg) => m.t === 'room' && m.phone), 'no phone yet');
+
+  // the PC's one-time link: a phone takes the profile (online on the PC)
+  const pair = await req('POST', `${srv.P}/api/profile/pair`, { cookie: pcDev });
+  assert.equal(pair.status, 200);
+  assert.match(pair.json.url, new RegExp(`^/${room.code}\\?pair=`));
+  const phoneDev = await newDevice(srv, room.code);
+  const claim = await req('POST', `${srv.P}/api/profile/pair/claim`, {
+    cookie: phoneDev,
+    body: { token: pair.json.token },
+  });
+  assert.equal(claim.status, 200);
+  assert.equal(claim.json.profile.id, prof.id);
+  // once only – and not for a made-up token
+  const other = await newDevice(srv, room.code);
+  for (const token of [pair.json.token, 'made-up'])
+    assert.equal(
+      (await req('POST', `${srv.P}/api/profile/pair/claim`, { cookie: other, body: { token } }))
+        .status,
+      404,
+    );
+  // a plain claim of the online profile is still refused
+  assert.equal(
+    (await req('POST', `${srv.P}/api/profile/claim`, { cookie: other, body: { id: prof.id } }))
+      .status,
+    409,
+  );
+
+  // the phone connects: the PC learns it, the motion game starts
+  const phone = new Client(`ws://127.0.0.1:${srv.PP}/ws?dev=phone`, phoneDev);
+  await pc.wait((m) => m.t === 'room' && m.phone, 3000, 'the PC learns about its phone');
+  host.send({ t: 'start', gameId: 'golf' });
+  await host.wait((m) => m.t === 'room' && m.phase === 'game', 5000, 'golf runs');
+  for (const c of [pc, phone, host]) c.close();
+});

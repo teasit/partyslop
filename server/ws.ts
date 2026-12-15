@@ -3,7 +3,7 @@ import { WebSocketServer, type RawData } from 'ws';
 import { clientIp } from './util.ts';
 import { web } from './app.ts';
 import { frame } from './room.ts';
-import type { Deps, Socket } from './types.ts';
+import type { Deps, PlayerSocket, Socket } from './types.ts';
 import type { HostToServer, PlayerToServer, VersionMsg } from '../shared/protocol.ts';
 
 export function attachWs(server: Server, role: 'player' | 'host', deps: Deps): WebSocketServer {
@@ -135,6 +135,8 @@ export function attachWs(server: Server, role: 'player' | 'host', deps: Deps): W
       if (store.profile(pid)?.guest && !room.guests.has(pid)) return ws.close(4001, 'no_profile');
       // the address the phone uses: the VIP remote's invite link when there is no PUBLIC_URL
       ws.hostHeader = req.headers.host;
+      // a phone (motion sensors): next to a PC with the same profile it plays the motion games
+      (ws as PlayerSocket).phone = url.searchParams.get('dev') === 'phone';
       const player = room.addPlayer(ws, pid);
       ws.on(
         'message',
