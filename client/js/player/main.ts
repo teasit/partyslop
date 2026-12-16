@@ -124,7 +124,7 @@ function showAchievement(ach: AchievementInfo) {
 
 const header = h('header.p-header');
 /** the TV picture: next to the controls on wide screens, behind 📺 on phones */
-// (a click in it unlocks this page's sound too: the PC's sound plays here, not in the picture)
+// (a click in it unlocks this page's sound: the picture plays on this page's engine)
 const tvView = createTvView({ onInput: () => unlockSound() });
 const main = h('main.p-main');
 /** the emote bar: a grip (tap or pull up: the emote panel) over the row of emotes */
@@ -187,10 +187,11 @@ const arcade = createArcade({
 // 🔊 the TV's music and sound effects on the phone too – for a group away from the TV (Besiedeln
 // can be played without one). Off until the player turns it on; kept apart from the TV's settings.
 // A PC is one screen, hosting or playing: the TV's settings and the TV's 🔊 (the top bar's), with
-// ⏮ ⏭ while it picks the tracks itself (no TV in the lobby: the host screen it shows is silent,
-// only passes the playlist on)
+// ⏮ ⏭ while it picks the tracks itself (no TV in the lobby)
 const SOUND_STORE = isPhone() ? 'pp_phone_' : 'pp_';
 audio.storeAs(SOUND_STORE, { muted: true });
+// the host screen in this page plays on this engine (it has none of its own)
+window.psAudio = (frame) => audio.shareWith(frame, SFX_NAMES);
 const sound = soundButton(
   audio,
   isPhone()
@@ -1519,18 +1520,20 @@ let tvTrack: string | null = null;
 /** the TV's track ended by itself: the one here plays to its end first (see followMusic) */
 let tvEnded = false;
 function syncSound() {
-  const on = soundOn();
+  const on = soundOn() && !audio.leads;
   if (state.ws && on !== soundSent) {
     state.ws.send({ t: 'sound', on });
     soundSent = on;
   }
+  // the lobby's sound is made here: the host screen in this page starts and stops the music
+  if (audio.leads) return;
   // a muted track would still run its timers: only while the music is on
   if (tvTrack && !audio.musicMuted) audio.followMusic(tvTrack, { ended: tvEnded });
   else audio.stopMusic();
 }
 /**
- * No TV in the lobby: this phone (the owner's) is the speaker – the TV view runs hidden and passes
- * the game's sound on. Without a TV nothing else plays it, so the sound is on here unless the
+ * No TV in the lobby: this phone (the owner's) is the speaker – the TV view runs hidden, plays the
+ * game's sound on this page's engine and passes it on. Without a TV nothing else plays it, so the sound is on here unless the
  * player turned it off (an own choice is kept; with a TV the phone's default is off again). A PC
  * plays the game on its own screen: without a TV its sound is on by default too.
  */
@@ -1539,7 +1542,12 @@ let soundDefault = false;
 function setSpeaker(on: boolean, tv: boolean) {
   if (on !== isSpeaker) {
     isSpeaker = on;
+    // the music of the TV that came or went ends, the new one starts with the host screen
+    audio.stopMusic();
+    tvTrack = null;
+    audio.leads = on;
     tvView.setSpeaker(on);
+    syncSound();
   }
   const def = on || (!tv && !isPhone());
   if (def === soundDefault) return;
@@ -1547,11 +1555,14 @@ function setSpeaker(on: boolean, tv: boolean) {
   audio.storeAs(SOUND_STORE, { muted: !def });
   sound.update();
   syncSound();
+  // a PC opened by a click on our pages (🎮): its sound may start right away
+  if (!isPhone() && soundOn()) void audio.autostart();
 }
 // browsers allow sound only after a touch: the first one unlocks it (when it is on)
 function unlockSound() {
   if (soundOn() && !audio.ready && document.visibilityState === 'visible') audio.unlock();
 }
+if (!isPhone() && soundOn()) void audio.autostart();
 window.addEventListener('pointerdown', unlockSound, true);
 window.addEventListener('keydown', unlockSound, true);
 // in the background the phone stays quiet (Android keeps playing a hidden tab's sound) – a PC

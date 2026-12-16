@@ -110,8 +110,9 @@ export function mount(root: HTMLElement, api: Api) {
   document.body.append(ytBox);
   const player = new SongPlayer(ytBox);
   const { audio } = api;
-  // a music quiz needs sound: music muted in an earlier game comes back at 50 %
-  if (audio.musicMuted || audio.musicLevel === 0) {
+  // a music quiz needs sound: music muted in an earlier game comes back at 50 % – where the lobby's
+  // sound plays, not on a PC that shows the TV's picture
+  if (api.speaker && (audio.musicMuted || audio.musicLevel === 0)) {
     audio.setMusicLevel(0.5);
     audio.setMusicMuted(false);
   }
@@ -126,7 +127,8 @@ export function mount(root: HTMLElement, api: Api) {
   let current: View | null = null;
   /** turned to zero while a song plays: say so (like the autoplay block) */
   const checkMuted = () => {
-    muted.value = audio.externalVol === 0 && (current?.screen === 'listen' || player.playing);
+    muted.value =
+      api.speaker && audio.externalVol === 0 && (current?.screen === 'listen' || player.playing);
   };
   const offVolume = audio.onVolumeChange(() => {
     player.setGain(audio.externalVol);

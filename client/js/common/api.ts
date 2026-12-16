@@ -58,6 +58,11 @@ export interface HostApi<G = {}> extends BaseApi {
   players(): RoomPlayer[];
   room(): HostRoomMsg | null;
   audio: typeof audio;
+  /**
+   * this screen makes the lobby's sound (the TV; without one the owner's device) – a PC that only
+   * shows the TV's picture doesn't
+   */
+  speaker: boolean;
   crownEl: typeof crownEl;
   chipStack: typeof chipStack;
 }

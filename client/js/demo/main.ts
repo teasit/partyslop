@@ -44,6 +44,7 @@ const api: HostApi = {
   players: () => [...state.players.values()],
   room: () => null,
   audio,
+  speaker: true,
   t,
   fmt,
   points,

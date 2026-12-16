@@ -75,12 +75,12 @@ if (!state.code) location.replace('/');
 
 /**
  * `?embed`: the TV picture inside the player page (tvView, /js/common/tvview.js) – read-only, no
- * top bar, and silent by default (the player page has its own sound; own settings here).
+ * top bar, and no sound of its own: it plays on the page's engine (Chip.shareWith).
  */
 const embed = new URLSearchParams(location.search).has('embed');
 /**
- * `?embed&speaker`: the owner's phone in a lobby without a TV runs this view in the background –
- * silent itself, it passes the sound effects and the music on to the phones with 🔊 on, like a TV
+ * `?embed&speaker`: the owner's device in a lobby without a TV runs this view (a phone: in the
+ * background) – it makes the lobby's sound and passes it on to the phones with 🔊 on, like a TV
  * (the server takes them only while no TV is connected, Room.isSpeaker)
  */
 const speaker = embed && new URLSearchParams(location.search).has('speaker');
@@ -93,7 +93,6 @@ const control = embed && new URLSearchParams(location.search).has('control');
 if (control) document.body.classList.add('control');
 if (embed) {
   document.body.classList.add('embed');
-  audio.storeAs('pp_embed_', { muted: true });
 }
 
 /**
@@ -230,6 +229,7 @@ const api: HostApi = {
   players: () => [...state.players.values()],
   room: () => state.room,
   audio,
+  speaker: !viewer || speaker,
   t,
   fmt,
   points,
@@ -400,8 +400,8 @@ async function render() {
   }
 }
 
-// Browsers only allow audio after a user gesture: the first key press or click at any time
-// unlocks sound, and until then a hint says so.
+// Browsers only allow audio after a user gesture: where it can't start by itself, the first key press
+// or click at any time unlocks sound, and until then a hint says so.
 const soundHint = h(
   'button.btn.yellow.small.sound-hint.hidden',
   { onclick: () => audio.unlock() },
@@ -409,15 +409,18 @@ const soundHint = h(
   t('remote.pressForSound'),
 );
 document.body.append(soundHint);
-const unlockAudio = () => {
-  audio.unlock();
-  setTimeout(() => soundHint.classList.toggle('hidden', audio.ready), 50);
-};
-window.addEventListener('keydown', unlockAudio);
-window.addEventListener('pointerdown', unlockAudio);
-
-// the TV picture on the player page stays silent: no sound hint there
-if (!embed) soundHint.classList.remove('hidden');
+// (the TV picture on the player page has the page's sound: the page unlocks it, no hint there)
+if (!embed) {
+  const showHint = () => soundHint.classList.toggle('hidden', audio.ready);
+  const unlockAudio = () => {
+    audio.unlock();
+    setTimeout(showHint, 50);
+  };
+  window.addEventListener('keydown', unlockAudio);
+  window.addEventListener('pointerdown', unlockAudio);
+  // opened by a click on our pages (HOSTEN, 📺): the sound may start right away
+  void audio.autostart().then(showHint);
+}
 
 /** The VIP's remote sets the music volume (0–100); zero mutes. */
 function onRemoteVolume(vol: number) {

@@ -104,8 +104,8 @@ muted; the TV sends its track and the names of its sound effects only to the pho
 on, and every phone synthesizes them itself (nothing is streamed).
 
 Without a TV (a lobby hosted on a phone), the owner's phone is the **speaker**: it runs the TV view
-hidden in the background, and that view passes the game's music and sound effects on as a TV
-would. The owner's sound starts on (unless they turned it off); the other phones can turn theirs
+hidden in the background, and that view makes the game's music and sound effects (on the page's own
+engine, so nothing plays twice) and passes them on as a TV would. The owner's sound starts on (unless they turned it off); the other phones can turn theirs
 on. Once a TV connects, it takes over. A PC (not a phone) has its sound on by default while no TV
 is connected – it is where the game is seen.
 

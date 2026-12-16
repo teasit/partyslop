@@ -793,15 +793,9 @@ test(
     });
     const [name, value] = cookie.split('=');
     await ctx.addCookies([{ name, value, url: b.srv.P }]);
-    // what the phone's own socket gets (the lobby page's, not the hidden TV view's)
-    let ownMusic = false;
-    ctx.on('page', (p) =>
-      p.on('websocket', (ws) => {
-        if (!/\/ws\?/.test(ws.url())) return;
-        ws.on('framereceived', (f) => {
-          if (/"t":"music","track":"\w/.test(String(f.payload))) ownMusic = true;
-        });
-      }),
+    // which page starts an audio engine (the hidden TV view has none of its own)
+    await ctx.addInitScript(
+      `{ const A = AudioContext; window.AudioContext = class extends A { constructor() { super(); (window.top.__engines ??= []).push(location.pathname); } }; }`,
     );
     try {
       // still logged in: straight on, no profile picker
@@ -853,10 +847,14 @@ test(
       } finally {
         guest.close();
       }
-      // … and the speaker phone itself plays it: its 🔊 is on without a TV
-      await page.waitForFunction(() => true);
-      for (let i = 0; i < 50 && !ownMusic; i++) await new Promise((r) => setTimeout(r, 100));
-      assert.ok(ownMusic, 'the owner phone gets the music');
+      // … and the speaker phone itself plays it: its 🔊 is on without a TV. The TV view in it uses
+      // the page's engine – one music, not two copies
+      await page.waitForFunction(
+        `document.querySelector('.sound-track-name')?.textContent?.length > 1`,
+        null,
+        { timeout: 10_000 },
+      );
+      assert.deepEqual(await page.evaluate(`window.__engines`), [`/${code}`]);
       // the phone's /tv/ is the read-only picture – its remote is the lobby page
       const tv = await b.openIn(ctx, `/tv/${code}`);
       await tv.page.waitForFunction(`document.body.classList.contains('viewer')`, null, {

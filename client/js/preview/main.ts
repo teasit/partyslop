@@ -177,6 +177,7 @@ const api: HostApi = {
   players: () => players,
   room: () => null,
   audio,
+  speaker: true,
   t,
   fmt,
   points,
