@@ -346,12 +346,7 @@ function Lane({ data: x, api }: Props<'lane'>) {
             </>
           )}
         </div>
-        <TimerBar
-          endsAt={tn?.endsAt ?? null}
-          onSecond={(sec) => {
-            if (sec <= 5 && sec > 0) audio.tick(sec <= 3);
-          }}
-        />
+        <TimerBar endsAt={tn?.endsAt ?? null} tick />
       </div>
       <div class="bw-emotes">
         {floaters.map((f) => (

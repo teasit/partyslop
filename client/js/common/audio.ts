@@ -3334,10 +3334,20 @@ export class Chip {
   /**
    * This device makes the lobby's music: the host screen in the page starts and stops it (a TV has
    * no such page around it). Else the page plays what the lobby's TV plays (followMusic) and the
-   * host screen's music calls do nothing.
+   * host screen's music calls do nothing – until the TV goes and this device takes over: what the
+   * host screen asked for last starts then.
    */
-  leads = false;
-  private guest: { view: Chip; leave: () => void } | null = null;
+  get leads() {
+    return this.leading;
+  }
+  set leads(on: boolean) {
+    if (on === this.leading) return;
+    this.leading = on;
+    if (on) this.guest?.takeOver();
+    else if (this.guest) this.setExternalTrack(null);
+  }
+  private leading = false;
+  private guest: { view: Chip; leave: () => void; takeOver: () => void } | null = null;
 
   /**
    * This engine for the host screen in a frame of the page (`?embed`, see tvview.ts): one engine,
@@ -3350,6 +3360,18 @@ export class Chip {
     this.guest?.leave();
     const own = new Map<PropertyKey, unknown>();
     const offs: (() => void)[] = [];
+    /** the last music the host screen asked for, also while another device leads */
+    const asked: { name: string | null; intensity: number; external: string | null } = {
+      name: null,
+      intensity: 0,
+      external: null,
+    };
+    const note = (k: PropertyKey, [x]: unknown[]) => {
+      if (k === 'playMusic' || k === 'switchMusic') asked.name = x as string;
+      else if (k === 'stopMusic' || k === 'fadeOutMusic') asked.name = null;
+      else if (k === 'setIntensity') asked.intensity = x as number;
+      else if (k === 'setExternalTrack') asked.external = x as string | null;
+    };
     const musical = new Set<PropertyKey>([
       'playMusic',
       'switchMusic',
@@ -3375,7 +3397,10 @@ export class Chip {
         // relaySfx overrides methods of what it is called on: this view, not the page's engine
         const bound = v.bind(k === 'relaySfx' ? view : chip);
         const fn = musical.has(k)
-          ? (...a: unknown[]) => (chip.leads ? bound(...a) : undefined)
+          ? (...a: unknown[]) => {
+              note(k, a);
+              return chip.leads ? bound(...a) : undefined;
+            }
           : bound;
         own.set(k, fn);
         return fn;
@@ -3394,7 +3419,12 @@ export class Chip {
         this.stopMusic();
       }
     };
-    this.guest = { view, leave };
+    const takeOver = () => {
+      this.setIntensity(asked.intensity);
+      if (asked.external) this.setExternalTrack(asked.external);
+      if (asked.name) this.playMusic(asked.name);
+    };
+    this.guest = { view, leave, takeOver };
     win.addEventListener('pagehide', leave);
     return view;
   }

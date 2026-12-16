@@ -12,11 +12,10 @@
  */
 import type { ComponentChildren } from 'preact';
 import { useEffect, useState } from 'preact/hooks';
+import { WIDE_QUERY } from '../common/device.js';
 import { Face } from './components.js';
+import { usePageLayout } from './layout.js';
 import type { PublicProfile } from '/shared/protocol.js';
-
-/** From which size a page counts as a big screen (an iPad in landscape is one). */
-export const WIDE_QUERY = '(min-width: 900px) and (min-height: 600px)';
 
 /** Is the page big enough for the PC layout? Follows resizes and turning the tablet. */
 export function useWide(): boolean {
@@ -50,6 +49,7 @@ export function WideFrame({
   /** the stage is as high as the window allows (a board that sizes itself to its box grows into it) */
   fill?: boolean;
 }) {
+  usePageLayout('whole');
   return (
     <div class={['wf', fill ? 'fill' : '', cls || ''].filter(Boolean).join(' ')}>
       <div class="wf-stage">{stage}</div>

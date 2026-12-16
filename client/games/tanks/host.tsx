@@ -437,11 +437,7 @@ function Play({ data: x, api }: Props<'play'>) {
           {callout?.text ?? ''}
         </div>
         <div class={banner ? 'tk-banner' : 'tk-banner hidden'}>{banner}</div>
-        <TimerBar
-          endsAt={x.phase === 'aim' ? x.endsAt : null}
-          cls="tk-timer"
-          onSecond={(s) => s <= 5 && s > 0 && audio.tick(s <= 3)}
-        />
+        <TimerBar endsAt={x.phase === 'aim' ? x.endsAt : null} cls="tk-timer" tick />
       </div>
       <div class="tk-roster">
         {x.tanks.map((tk, i) => {

@@ -1,4 +1,5 @@
 import { RoundGame } from '../base.ts';
+import { Ballot } from '../../kit/ballot.ts';
 import {
   countEntries,
   builtinDir,
@@ -136,9 +137,7 @@ class Quip extends RoundGame<QuipTypes, QuipSettings> {
   endsAt = 0;
   duelNo = -1;
   /** voter → option id */
-  votes = new Map<string, number>();
-  audVotes = new Map<string, number>();
-  censored = new Set<number>();
+  ballot = new Ballot(() => this.voters());
   options: { pid: string; text: string | null }[] = [];
 
   constructor(ctx: Quip['ctx'], s: QuipSettings) {
@@ -238,7 +237,7 @@ class Quip extends RoundGame<QuipTypes, QuipSettings> {
 
   onPlayer(pid: string, msg: QuipMsg) {
     if (msg.a === 'answer' && this.phase === 'write') return this.onAnswer(pid, msg);
-    if (msg.a === 'vote' && this.phase === 'vote') return this.onVote(pid, msg, false);
+    if (msg.a === 'vote' && this.phase === 'vote') return this.onVote(pid, msg.id);
     return undefined;
   }
 
@@ -266,13 +265,11 @@ class Quip extends RoundGame<QuipTypes, QuipSettings> {
     this.duelNo++;
     if (this.duelNo >= this.duels.length) return this.showScores();
     this.phase = 'vote';
-    this.votes = new Map();
-    this.audVotes = new Map();
-    this.censored = new Set();
     const d = this.duels[this.duelNo];
     const ans = this.answers[this.duelNo];
     // the options: answers in random order, without names (missing answers are shown as such)
     this.options = shuffle(d.authors.map((pid) => ({ pid, text: ans[pid] ?? null })));
+    this.ballot.open(this.options.map((o) => ({ authors: [o.pid], empty: !o.text })));
     // without two real answers (or in a duel nobody can vote) there is nothing to vote on
     const voters = this.voters();
     const answered = this.options.filter((o) => o.text).length;
@@ -282,7 +279,7 @@ class Quip extends RoundGame<QuipTypes, QuipSettings> {
     this.broadcastVote();
     this.after(this.s.voteTime * 1000 + 300, () => this.result());
     this.waitFor(
-      (p) => this.votes.has(p),
+      (p) => this.ballot.has(p),
       800,
       () => this.result(),
       () => this.voters(),
@@ -306,8 +303,8 @@ class Quip extends RoundGame<QuipTypes, QuipSettings> {
   optionView(): VoteOption[] {
     return this.options.map((o, id) => ({
       id,
-      text: this.censored.has(id) ? null : o.text,
-      censored: this.censored.has(id),
+      text: this.ballot.censored.has(id) ? null : o.text,
+      censored: this.ballot.censored.has(id),
     }));
   }
 
@@ -326,69 +323,32 @@ class Quip extends RoundGame<QuipTypes, QuipSettings> {
     };
   }
 
-  hostVoteView() {
-    return {
-      ...this.voteBase(),
-      options: this.optionView(),
-      voters: this.voters(),
-      done: [...this.votes.keys()],
-      audience: this.audVotes.size,
-    };
+  /** `hostOnly`: the audience voted, nothing changes for the phones */
+  broadcastVote(hostOnly = false) {
+    const view = { ...this.voteBase(), options: this.optionView() };
+    this.ctx.host({ ...view, ...this.ballot.hostView() });
+    if (hostOnly) return;
+    this.ctx.allPlayers((pid) => ({ ...view, ...this.ballot.phoneView(pid) }));
+    this.ctx.audience({ ...view, ...this.ballot.phoneView(null) });
   }
 
-  broadcastVote() {
-    const base = this.voteBase();
-    this.ctx.host(this.hostVoteView());
-    this.ctx.allPlayers((pid) => {
-      const mine = this.options.findIndex((o) => o.pid === pid);
-      const canVote = this.voters().includes(pid);
-      return {
-        ...base,
-        options: this.optionView(),
-        mine,
-        canVote,
-        vote: this.votes.get(pid) ?? null,
-      };
-    });
-    this.ctx.audience({ ...base, options: this.optionView(), mine: -1, canVote: true, vote: null });
-  }
-
-  validVote(pid: string, id: number): boolean {
-    const o = this.options[id];
-    return !!o && !!o.text && !this.censored.has(id) && o.pid !== pid;
-  }
-
-  onVote(pid: string, msg: Extract<QuipMsg, { a: 'vote' }>, audience: boolean) {
-    const id = Number(msg.id);
-    if (!this.validVote(pid, id)) return;
-    if (audience) {
-      if (this.audVotes.has(pid)) return;
-      this.audVotes.set(pid, id);
-      this.ctx.playerEvent(pid, { e: 'voted', id });
-      this.ctx.host(this.hostVoteView());
-      return;
-    }
-    if (!this.voters().includes(pid) || this.votes.has(pid)) return;
-    this.votes.set(pid, id);
+  onVote(pid: string, id: number) {
+    if (!this.ballot.cast(pid, id)) return;
     this.ctx.hostEvent({ e: 'vote', pid });
     this.broadcastVote();
   }
 
   onAudience(pid: string, msg: QuipMsg) {
-    if (msg.a === 'vote' && this.phase === 'vote') this.onVote(pid, msg, true);
+    if (msg.a !== 'vote' || this.phase !== 'vote' || !this.ballot.cast(pid, msg.id, true)) return;
+    this.ctx.playerEvent(pid, { e: 'voted', id: msg.id });
+    this.broadcastVote(true);
   }
 
   override onHost(msg: HostMsg<QuipTypes>) {
     if (msg.a === 'next') return this.skip();
     // censor an answer during the vote: it can't get votes anymore (votes for it are dropped)
-    if (msg.a === 'censor' && this.phase === 'vote') {
-      const id = Number(msg.id);
-      if (!this.options[id] || this.censored.has(id)) return undefined;
-      this.censored.add(id);
-      for (const m of [this.votes, this.audVotes])
-        for (const [p, v] of m) if (v === id) m.delete(p);
+    if (msg.a === 'censor' && this.phase === 'vote' && this.ballot.censor(msg.id))
       this.broadcastVote();
-    }
     return undefined;
   }
 
@@ -401,13 +361,9 @@ class Quip extends RoundGame<QuipTypes, QuipSettings> {
     const { ctx } = this;
     const d = this.duels[this.duelNo];
     // votes are counted per author; censored answers get nothing
-    const votes = new Map(
-      [...this.votes]
-        .filter(([, id]) => !this.censored.has(id))
-        .map(([v, id]) => [v, this.options[id].pid]),
-    );
+    const votes = this.ballot.byAuthor();
     const answers = Object.fromEntries(
-      this.options.map((o, id) => [o.pid, this.censored.has(id) ? null : o.text]),
+      this.options.map((o, id) => [o.pid, this.ballot.censored.has(id) ? null : o.text]),
     );
     let res: DuelScore;
     if (this.isFinal) {
@@ -435,10 +391,10 @@ class Quip extends RoundGame<QuipTypes, QuipSettings> {
       options: this.options
         .map((o, id) => ({
           pid: o.pid,
-          text: this.censored.has(id) ? null : o.text,
-          censored: this.censored.has(id),
-          voters: [...votes].filter(([, p]) => p === o.pid).map(([v]) => v),
-          audience: [...this.audVotes.values()].filter((x) => x === id).length,
+          text: this.ballot.censored.has(id) ? null : o.text,
+          censored: this.ballot.censored.has(id),
+          voters: this.ballot.votersOf(id),
+          audience: this.ballot.audienceOf(id),
           points: res.points[o.pid] || 0,
         }))
         .sort((a, b) => b.voters.length - a.voters.length),
@@ -469,31 +425,14 @@ class Quip extends RoundGame<QuipTypes, QuipSettings> {
   }
 
   showScores() {
-    this.phase = 'scores';
-    const standings = this.standings();
-    const last = this.round >= this.totalRounds;
-    this.ctx.host({ screen: 'scores', key: `s${this.round}`, standings, last });
-    const by = new Map(standings.map((r) => [r.pid, r]));
-    this.ctx.allPlayers((pid) => ({
-      screen: 'scores',
-      key: `s${this.round}`,
-      ...(by.get(pid) || {}),
-      players: standings.length,
-    }));
-    this.ctx.audience({ screen: 'wait', key: `s${this.round}` });
+    this.sendStandings(`s${this.round}`, this.round >= this.totalRounds);
     this.after(SCORES_MS, () => this.nextRound());
     this.modStandings(this.round, this.totalRounds);
   }
 
   finish() {
-    this.phase = 'done';
-    const { ctx } = this;
-    const standings = this.standings();
-    const winners = standings.filter((r) => r.rank === 1 && r.score > 0);
-    if (standings.length >= 3 && winners.length === 1) ctx.unlock(winners[0].pid, 'comedian');
-    ctx.content().markUsed(this.usedKeys);
-    ctx.save();
-    ctx.finish(standings.map((r) => ({ id: r.pid, score: r.score })));
+    this.ctx.content().markUsed(this.usedKeys);
+    this.finishRanked('comedian');
   }
 
   report() {

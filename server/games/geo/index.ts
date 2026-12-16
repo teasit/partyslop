@@ -283,35 +283,15 @@ class Geo extends RoundGame<GeoTypes, GeoSettings> {
   }
 
   scoresView(deltas: Record<string, number>) {
-    this.phase = 'scores';
-    const standings = this.standings().map((r) => ({ ...r, delta: deltas[r.pid] || 0 }));
-    this.ctx.host({
-      screen: 'scores',
-      key: `s${this.round}`,
-      standings,
-      last: this.round >= this.rounds,
-    });
-    const by = new Map(standings.map((r) => [r.pid, r]));
-    this.ctx.allPlayers((pid) => ({
-      screen: 'scores',
-      key: `s${this.round}`,
-      ...(by.get(pid) || {}),
-      players: standings.length,
-    }));
+    this.sendStandings(`s${this.round}`, this.round >= this.rounds, deltas);
     this.after(SCORES_MS, () => this.question());
   }
 
   finish() {
-    this.phase = 'done';
-    const { ctx } = this;
-    const standings = this.standings();
-    const winners = standings.filter((r) => r.rank === 1 && r.score > 0);
-    if (standings.length >= 3 && winners.length === 1) ctx.unlock(winners[0].pid, 'globetrotter');
     if (this.rounds >= 5)
-      for (const [pid, n] of this.good) if (n === this.rounds) ctx.unlock(pid, 'cartographer');
-    ctx.content().markUsed(this.places.map((p) => p.key));
-    ctx.save();
-    ctx.finish(standings.map((r) => ({ id: r.pid, score: r.score })));
+      for (const [pid, n] of this.good) if (n === this.rounds) this.ctx.unlock(pid, 'cartographer');
+    this.ctx.content().markUsed(this.places.map((p) => p.key));
+    this.finishRanked('globetrotter');
   }
 
   report() {

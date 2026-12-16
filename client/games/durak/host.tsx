@@ -220,12 +220,7 @@ function TableScreen({ data: x, api }: Props<'table'>) {
           <div class={`dk-ev ${ev.e}`}>{s}</div>
         ))}
       </div>
-      <TimerBar
-        endsAt={x.closing ? null : x.endsAt}
-        onSecond={(s) => {
-          if (s <= 5 && s > 0) audio.tick(s <= 3);
-        }}
-      />
+      <TimerBar endsAt={x.closing ? null : x.endsAt} tick />
       <div class="dk-flash">
         {flash && (
           <div key={flash.n} class={`dk-flash-box pop-in ${flash.cls}`}>

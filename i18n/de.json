@@ -70,7 +70,19 @@
       "refresh": "Neu laden"
     },
     "by": "von",
-    "pickedBy": "gewählt von"
+    "pickedBy": "gewählt von",
+    "place": "Platz {rank} von {total}",
+    "totalPoints": "{n} Punkte insgesamt",
+    "vote": {
+      "count": "{n}/{total} haben abgestimmt",
+      "audience": "{n} aus dem Publikum",
+      "noAnswer": "(keine Antwort)",
+      "censored": "(zensiert)",
+      "censor": "Zensieren",
+      "mine": "deine",
+      "voted": "Stimme abgegeben!",
+      "allDone": "Alles abgeschickt! Warte auf die anderen…"
+    }
   },
   "lobby": {
     "untranslatedTitle": "Noch nicht übersetzt",
@@ -662,8 +674,7 @@
     "share": "Einladen",
     "shareText": "Komm in meine PARTYSLOP-Lobby {code}:",
     "qr": "QR-Code zeigen",
-    "addBot": "Bot",
-    "removePlayer": "{name} entfernen"
+    "addBot": "Bot"
   },
   "report": {
     "title": "Problem melden",

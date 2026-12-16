@@ -10,7 +10,8 @@
  *          the ball is shaded as a sphere: it rolls forward, spin turns it sideways
  * - after: the pins as they ended, one of the 10 pixel effects, the bowler turns around and reacts
  */
-import { Application, Container, Graphics, Sprite, Texture, TextureSource } from '/vendor/pixi.mjs';
+import { Container, Graphics, Sprite, Texture } from '/vendor/pixi.mjs';
+import { Stage2D } from '/js/common/stage2d.js';
 import type { AvatarSprite } from '/js/common/pixel.js';
 import { audio } from '/js/common/audio.js';
 import {
@@ -251,10 +252,7 @@ export interface Bowler {
 
 type Mode = 'idle' | 'aim' | 'runup' | 'roll' | 'after';
 
-export class BowlingStage {
-  app = new Application();
-  ready: Promise<void>;
-  destroyed = false;
+export class BowlingStage extends Stage2D {
   mode: Mode = 'idle';
   t = 0;
 
@@ -308,29 +306,11 @@ export class BowlingStage {
   texTick = 0;
 
   constructor(parent: HTMLElement) {
-    TextureSource.defaultOptions.scaleMode = 'nearest';
-    this.ready = this.app
-      .init({
-        width: W,
-        height: H,
-        background: 0x0b0420,
-        antialias: false,
-        resolution: 1,
-        roundPixels: true,
-        preference: 'webgl',
-      })
-      .then(() => {
-        if (this.destroyed) return;
-        const cv = this.app.canvas;
-        cv.classList.add('bw-canvas');
-        parent.append(cv);
-        this.pinTex = pinTexture();
-        this.build();
-        this.app.ticker.add((tk) => this.tick(tk.deltaMS / 1000));
-      });
+    super(parent, { width: W, height: H, cls: 'bw-canvas', textures: true });
   }
 
-  build() {
+  override start() {
+    this.pinTex = pinTexture();
     this.lane.addChild(this.laneG, this.shadowG, this.objects, this.aimG);
     this.objects.sortableChildren = true;
     for (let i = 0; i < 10; i++) {
@@ -468,11 +448,6 @@ export class BowlingStage {
     this.effectStep = null;
   }
 
-  destroy() {
-    this.destroyed = true;
-    this.ready.then(() => this.app.destroy(true, { children: true, texture: true }));
-  }
-
   /** The effect and the turn-around after the roll. */
   celebrate(effect: RollResult['effect'], label: string, pose: HTMLCanvasElement | null) {
     if (effect) {
@@ -484,7 +459,7 @@ export class BowlingStage {
 
   // ------------------------------------------------------------------ frame
 
-  tick(dt: number) {
+  override frame(dt: number) {
     this.t += dt;
     // avatars repaint when selfies/gear arrive: re-upload now and then
     if (++this.texTick % 20 === 0) {

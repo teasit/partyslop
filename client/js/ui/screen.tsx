@@ -16,6 +16,7 @@
 import { createContext, render, type ComponentType } from 'preact';
 import { useContext, useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { effect } from '@preact/signals';
+import type { Attention } from '../common/attention.js';
 import type { Chip } from '../common/audio.js';
 import type { SubScreen } from '../common/ui.js';
 import type { Emote } from '/shared/protocol.js';
@@ -140,6 +141,17 @@ export function useMusic(
     audio?.playMusic(name);
     if (fade) return () => audio?.fadeOutMusic(fade);
   });
+}
+
+/**
+ * Phone: 📳 the player still owes something (an answer, a vote, their turn) – null: no more. The
+ * phone buzzes shortly before `endsAt`, with `turn` at once (see `api.attention`).
+ */
+export function useAttention(api: { attention(a: Attention | null): void }, due: Attention | null) {
+  const { key, endsAt, turn } = due ?? {};
+  useEffect(() => {
+    api.attention(key ? { key, endsAt, turn } : null);
+  }, [key, endsAt, turn]);
 }
 
 /** `effect` once when the screen starts, its cleanup when it ends (music, sounds, timers). */

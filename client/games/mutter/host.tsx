@@ -79,13 +79,7 @@ function Write({ data: x, api }: Props<'write'>) {
         </div>
         <div class="mu-status blink">{t('mutter.write.hint')}</div>
       </div>
-      <TimerBar
-        endsAt={x.endsAt}
-        label
-        onSecond={(s) => {
-          if (s <= 5 && s > 0) audio.tick(s <= 3);
-        }}
-      />
+      <TimerBar endsAt={x.endsAt} label tick />
       <div class="mu-writers">
         {x.players.map((pid) => (
           <div class="mu-writer">

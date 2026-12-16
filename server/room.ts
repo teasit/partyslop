@@ -81,7 +81,7 @@ const IN_DOCKER = fs.existsSync('/.dockerenv');
  * lobby (Room.owner) has a remote – other VIPs in the lobby play like everybody else.
  */
 /**
- * What the owner's lobby control in the player page (a TV view with `panel`) may send: what the TV
+ * What the owner's lobby control in the player page (a TV view with their host login) may send: what the TV
  * lobby's buttons send – not the TV's own heartbeat, sound or game messages.
  */
 const PANEL_COMMANDS = new Set<string>([
@@ -994,7 +994,7 @@ export class Room {
 
   /**
    * The lobby's speaker: without a TV, nobody plays the game's sound – the owner's phone runs the
-   * TV view in the background (/tv/<CODE>?embed&speaker) and it passes the sound effects and the
+   * TV view in the background (/tv/<CODE>?embed) and it passes the sound effects and the
    * music on to the phones with sound on, like a TV. Only its first TV view, only without a TV.
    */
   isSpeaker(ws: Socket): boolean {
@@ -1004,12 +1004,12 @@ export class Room {
   }
 
   /**
-   * The owner's lobby control on a big screen (the TV lobby in the player page, see Socket.panel):
+   * The owner's lobby control on a big screen (the TV lobby in the player page: a TV view with their host login):
    * the lobby commands of a TV, as long as its host login is the lobby's owner. It is no TV: it
    * doesn't keep the lobby open and plays no sound.
    */
   async onPanelMessage(ws: Socket, msg: HostToServer) {
-    if (!ws.panel || !this.owner || ws.sessionPid !== this.owner) return;
+    if (!ws.viewer || !this.owner || ws.sessionPid !== this.owner) return;
     if (!VIP_COMMANDS.has(msg.t) && !PANEL_COMMANDS.has(msg.t)) return;
     // the owner plays on this device: no signing out itself
     if (msg.t === 'kick' && msg.id === this.owner) return;
@@ -1814,7 +1814,7 @@ export class Room {
       isAudience: (pid) => room.isAudience(pid),
       /** Set the view of all audience phones (game modules opt in with `audience: true`) */
       audience(data) {
-        if (ctx.disposed) return;
+        if (ctx.disposed || !room.d.games.get(gameId)?.audience) return;
         room.audienceView = { screen: 'game', game: gameId, data };
         for (const pid of room.audienceMembers()) room.sendPlayerView(pid);
       },

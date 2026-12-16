@@ -4,7 +4,8 @@
  * hill-shaded height map with contour lines, everything that stands (firs, the mansion, shacks,
  * hedges) is drawn upright and sorted by its foot point.
  */
-import { Application, Container, Graphics, Sprite, Texture, TextureSource } from '/vendor/pixi.mjs';
+import { Container, Graphics, Sprite, Texture } from '/vendor/pixi.mjs';
+import { Stage2D } from '/js/common/stage2d.js';
 import {
   buildMap,
   BOOSTS,
@@ -271,10 +272,7 @@ function drawRound(g: Graphics, c: Circle) {
  * manor, the creek and the pickups. The TV shows it as a preview (the intro; later the choice of
  * the map in the lobby) – during a round it shows the players' views instead (tv3d.ts).
  */
-export class MapView {
-  app = new Application();
-  ready: Promise<void>;
-  destroyed = false;
+export class MapView extends Stage2D {
   map: SnapMap;
   ground: HTMLCanvasElement;
   firs: HTMLCanvasElement[];
@@ -285,28 +283,10 @@ export class MapView {
   clock = 0;
 
   constructor(parent: HTMLElement, seed: number) {
+    super(parent, { width: W, height: H, background: 0x0d1a10, cls: 'sn-canvas', textures: true });
     this.map = buildMap(seed);
     this.ground = groundCanvas(this.map);
     this.firs = [0, 1, 2].map(firCanvas);
-    TextureSource.defaultOptions.scaleMode = 'nearest';
-    this.ready = this.app
-      .init({
-        width: W,
-        height: H,
-        background: 0x0d1a10,
-        antialias: false,
-        resolution: 1,
-        roundPixels: true,
-        preference: 'webgl',
-      })
-      .then(() => {
-        if (this.destroyed) return;
-        const cv = this.app.canvas;
-        cv.classList.add('sn-canvas');
-        parent.append(cv);
-        this.build();
-        this.app.ticker.add((tk) => this.frame(tk.deltaMS / 1000));
-      });
   }
 
   icon(kind: PickupKind): Texture {
@@ -318,7 +298,7 @@ export class MapView {
     return t;
   }
 
-  build() {
+  override start() {
     const ground = new Sprite(Texture.from(this.ground));
     ground.scale.set(PX / Q);
     this.objects.sortableChildren = true;
@@ -382,18 +362,13 @@ export class MapView {
     }
   }
 
-  frame(dt: number) {
+  override frame(dt: number) {
     this.clock += dt;
     // pickups bob
     for (const c of this.pickupSprites.values()) {
       const icon = c.getChildByLabel('icon');
       if (icon) icon.y = -2 - Math.abs(Math.sin(this.clock * 3 + c.x)) * 4;
     }
-  }
-
-  destroy() {
-    this.destroyed = true;
-    this.ready.then(() => this.app.destroy(true, { children: true, texture: true }));
   }
 }
 

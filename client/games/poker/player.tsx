@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useState } from 'preact/hooks';
 import { useComputed } from '@preact/signals';
 import { useCss, screenRouter } from '/js/common/ui.js';
 import { fmtAnswer } from '/js/common/i18n.js';
-import { screen, useOnce, type ScreenProps } from '/js/ui/screen.js';
+import { screen, type ScreenProps, useAttention, useOnce } from '/js/ui/screen.js';
 import { Emoji, GameIcon, NumberPad } from '/js/ui/components.js';
 import { useTimeLeft } from '/js/ui/time.js';
 import type { GamePart } from '/shared/protocol.js';
@@ -106,10 +106,7 @@ function Intro({ data, api }: Props<'intro'>) {
 
 function Guess({ data: d, api }: Props<'guess'>) {
   const { t, vibrate } = api;
-  const owes = d.guess == null;
-  useEffect(() => {
-    api.attention(owes ? { key: d.key, endsAt: d.endsAt } : null);
-  }, [owes, d.key, d.endsAt]);
+  useAttention(api, d.guess == null ? d : null);
   return (
     <div class="pkp">
       <Stats d={d} api={api} />
@@ -144,10 +141,12 @@ function Guess({ data: d, api }: Props<'guess'>) {
 function Bet({ data: d, api }: Props<'bet'>) {
   const { t, fmt, vibrate } = api;
   // 📳 your turn to bet: buzz now and shortly before the time is up
-  const owes = d.myTurn && !d.folded && !d.allIn;
-  useEffect(() => {
-    api.attention(owes ? { key: `${d.key}:${d.seq}`, endsAt: d.endsAt, turn: true } : null);
-  }, [owes, d.key, d.seq]);
+  useAttention(
+    api,
+    d.myTurn && !d.folded && !d.allIn
+      ? { key: `${d.key}:${d.seq}`, endsAt: d.endsAt, turn: true }
+      : null,
+  );
   // the raise slider starts over with every action
   const [raise, setRaise] = useState<{ seq: string; to: number } | null>(null);
 
