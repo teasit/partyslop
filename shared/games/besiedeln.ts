@@ -762,6 +762,8 @@ export type BesiedelnPlayerView =
       can: Can;
       /** the TV's log (a big screen shows it next to the island) */
       log: LogEntry[];
+      /** my switch "decline offers automatically" (off at the start of every game) */
+      autoDecline: boolean;
     };
 
 export type BesiedelnMsg =
@@ -775,6 +777,8 @@ export type BesiedelnMsg =
   | { a: 'bank'; give: Res; get: Res }
   | { a: 'offer'; give: Partial<Bag>; get: Partial<Bag> }
   | { a: 'answer'; ok: boolean }
+  /** decline every offer of the others at once (not a move: any time) */
+  | { a: 'autoDecline'; on: boolean }
   | { a: 'accept'; seat: number }
   | { a: 'cancel' }
   | { a: 'end' }

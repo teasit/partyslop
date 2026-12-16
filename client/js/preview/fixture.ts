@@ -58,6 +58,11 @@ export interface PhoneFixture<G> {
     | (GamePart<G, 'player'> | GamePart<G, 'audience'>)[];
   /** phone events fired right after the view */
   events?(ctx: PreviewCtx): GamePart<G, 'playerEvent'>[];
+  /**
+   * What the player tapped – CSS selectors clicked one after the other (a frame apart) once the
+   * view is on: for screens that are the phone's own state (a selected card, a tab)
+   */
+  taps?: string[];
 }
 
 export type PhoneFixtures<G> = Record<string, PhoneFixture<G>>;

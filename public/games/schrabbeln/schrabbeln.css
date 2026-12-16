@@ -557,6 +557,18 @@
   --sb-cell: min(11vw, 46px);
   font-size: calc(var(--sb-cell) * 0.6);
 }
+/* a phone held sideways (PictureColumns): the board left, square, as big as the height allows;
+   the rack in one row of 7 on the right */
+@media (orientation: landscape) and (max-height: 500px) {
+  .pcols.sbp .sbp-boardbox {
+    --sb-fit: max(160px, min(var(--pcols-h), var(--pcols-pic-max)));
+    align-self: center;
+    overscroll-behavior: contain;
+  }
+  .pcols.sbp .sbp-rack {
+    --sb-cell: min(52px, calc((100cqw - 6 * 5px) / 7));
+  }
+}
 /* short phones: the buttons in one or two tight rows, a smaller hint */
 @media (max-height: 700px) {
   .sb-status {

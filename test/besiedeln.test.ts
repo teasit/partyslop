@@ -282,6 +282,46 @@ test('besiedeln: trading – bank 4:1, offers only by the player on turn, accept
   assert.equal(g.offer, null);
 });
 
+test('besiedeln: "decline offers automatically" – a no at once, also for the open offer', () => {
+  const g = new Engine(3, { rng: seeded(5), first: 0 });
+  setupDone(g);
+  assert.ok(g.roll(0, [2, 3]).ok);
+  g.hands[0] = bagOf({ wool: 4 });
+  g.hands[1] = bagOf({ ore: 2 });
+  g.hands[2] = bagOf({ ore: 2 });
+  assert.deepEqual(g.autoDecline, [false, false, false], 'off at the start');
+  // junk is ignored
+  for (const on of [1, 'true', null, undefined, {}])
+    assert.equal(g.act(1, { a: 'autoDecline', on } as unknown as BesiedelnMsg).ok, false);
+  assert.equal(g.autoDecline[1], false);
+  // set, then an offer: declined at once
+  assert.ok(g.act(1, { a: 'autoDecline', on: true }).ok);
+  assert.ok(g.act(0, { a: 'offer', give: { wool: 1 }, get: { ore: 1 } }).ok);
+  assert.deepEqual(g.offer!.answers, [null, false, null]);
+  assert.equal(g.can(1).answer, true, 'answering is still allowed (a yes after all)');
+  assert.ok(g.act(0, { a: 'cancel' }).ok);
+  // set while an offer waits for my answer: declined
+  assert.ok(g.act(0, { a: 'offer', give: { wool: 1 }, get: { ore: 1 } }).ok);
+  assert.equal(g.offer!.answers[2], null);
+  assert.ok(g.act(2, { a: 'autoDecline', on: true }).ok);
+  assert.equal(g.offer!.answers[2], false);
+  // … an answer given already stays
+  assert.ok(g.act(0, { a: 'cancel' }).ok);
+  assert.ok(g.act(0, { a: 'offer', give: { wool: 1 }, get: { ore: 1 } }).ok);
+  assert.ok(g.act(2, { a: 'autoDecline', on: false }).ok);
+  assert.ok(g.act(0, { a: 'cancel' }).ok);
+  assert.ok(g.act(0, { a: 'offer', give: { wool: 1 }, get: { ore: 1 } }).ok);
+  assert.equal(g.offer!.answers[2], null, 'switched off: asked again');
+  assert.ok(g.act(2, { a: 'answer', ok: true }).ok);
+  assert.ok(g.act(2, { a: 'autoDecline', on: true }).ok);
+  assert.equal(g.offer!.answers[2], true, 'a yes given before stays');
+  // my own offers are not affected
+  assert.ok(g.act(0, { a: 'autoDecline', on: true }).ok);
+  assert.ok(g.act(0, { a: 'cancel' }).ok);
+  assert.ok(g.act(0, { a: 'offer', give: { wool: 1 }, get: { ore: 1 } }).ok);
+  assert.equal(g.offer!.answers[0], null);
+});
+
 test('besiedeln: 5–6 players – Stein 2 plays along three seats on, bank trades only', () => {
   const g = new Engine(6, { rng: seeded(6), first: 2 });
   assert.equal(g.stone2, 5);

@@ -589,6 +589,7 @@ class Besiedeln extends RoundGame<BesiedelnTypes, BesiedelnSettings> {
         devs: g.devs[seat].map((c) => ({ kind: c.kind, fresh: c.at >= g.no })),
         can: g.can(seat),
         log,
+        autoDecline: g.autoDecline[seat],
       };
     });
   }
@@ -601,6 +602,11 @@ class Besiedeln extends RoundGame<BesiedelnTypes, BesiedelnSettings> {
     if (seat === undefined) return;
     if (msg.a === 'kraken') return this.hitKraken(seat, Number(msg.id));
     if (msg.a === 'egg') return this.hitEgg(seat, Number(msg.id));
+    // a switch, not a move: counts while the dice tumble too
+    if (msg.a === 'autoDecline') {
+      if (this.g.setAutoDecline(seat, msg.on).ok) this.broadcast();
+      return;
+    }
     // nothing counts while the dice tumble
     if (this.holding) return;
     const r = this.g.act(seat, msg);

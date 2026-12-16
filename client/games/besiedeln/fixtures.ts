@@ -1,5 +1,6 @@
 /** Sample TV and phone screens for /preview.html?game=besiedeln (see client/js/preview/fixture.js). */
 import type { Fixtures, PhoneFixtures, PreviewCtx } from '/js/preview/fixture.js';
+import type { GamePart } from '/shared/protocol.js';
 import {
   BANK_RATE,
   PIECES,
@@ -328,6 +329,7 @@ export const fixtures: Fixtures<BesiedelnTypes> = {
         key: 'play',
         table: { ...t, egg: { id: 1, dead: null } },
         log: log(t.seats.length),
+        autoDecline: false,
       };
     },
   },
@@ -381,6 +383,7 @@ export const fixtures: Fixtures<BesiedelnTypes> = {
         key: 'play',
         table: { ...t, egg: { id: 1, dead: null } },
         log: log(t.seats.length),
+        autoDecline: false,
       };
     },
   },
@@ -413,6 +416,22 @@ export const fixtures: Fixtures<BesiedelnTypes> = {
   },
 };
 
+/** My turn in the middle of the game: build, trade, development cards. */
+const mainView = (ctx: PreviewCtx): GamePart<BesiedelnTypes, 'player'> => {
+  const t = table(ctx, { per: 2, cities: 1, roads: 2 });
+  return {
+    screen: 'play',
+    key: 'play',
+    seat: 0,
+    table: t,
+    hand: hand({ wood: 2, brick: 1, wool: 1, grain: 3, ore: 3 }),
+    devs,
+    can: can(t, 0, { play: ['knight'] }),
+    log: log(t.seats.length),
+    autoDecline: false,
+  };
+};
+
 export const phone: PhoneFixtures<BesiedelnTypes> = {
   intro: {
     title: 'Intro',
@@ -441,6 +460,7 @@ export const phone: PhoneFixtures<BesiedelnTypes> = {
         devs: [],
         can: can(t, me, { settlement: spots }),
         log: log(t.seats.length),
+        autoDecline: false,
       };
     },
   },
@@ -459,6 +479,7 @@ export const phone: PhoneFixtures<BesiedelnTypes> = {
         devs,
         can: can(t, 0, { roll: true, play: ['knight'] }),
         log: log(t.seats.length),
+        autoDecline: false,
       };
     },
   },
@@ -466,17 +487,45 @@ export const phone: PhoneFixtures<BesiedelnTypes> = {
     title: 'Your turn: build and trade',
     min: 2,
     max: 6,
+    view: mainView,
+  },
+  card: {
+    title: 'A development card tapped: its menu',
+    min: 2,
+    max: 6,
+    view: mainView,
+    taps: ['.bsp-dcard'],
+  },
+  trade: {
+    title: 'The Handeln tab: auto-decline switch, bank, offer',
+    min: 2,
+    max: 6,
+    view: mainView,
+    taps: ['.bsp-tabs button:nth-child(2)'],
+  },
+  declining: {
+    title: 'Waiting with "decline offers automatically" on',
+    min: 2,
+    max: 6,
+    me: 1,
     view: (ctx) => {
-      const t = table(ctx, { per: 2, cities: 1, roads: 2 });
+      const t = table(ctx, { per: 2, roads: 2 });
+      t.offer = {
+        from: 0,
+        give: { wool: 2 },
+        get: { ore: 1 },
+        answers: t.seats.map((_, i) => (i === 1 ? false : null)),
+      };
       return {
         screen: 'play',
         key: 'play',
-        seat: 0,
+        seat: 1,
         table: t,
-        hand: hand({ wood: 2, brick: 1, wool: 1, grain: 3, ore: 3 }),
+        hand: hand({ brick: 1, ore: 2, grain: 1 }),
         devs,
-        can: can(t, 0, { play: ['knight'] }),
+        can: can(t, 1),
         log: log(t.seats.length),
+        autoDecline: true,
       };
     },
   },
@@ -495,6 +544,7 @@ export const phone: PhoneFixtures<BesiedelnTypes> = {
         devs,
         can: can(t, 0, { play: ['knight'] }),
         log: log(t.seats.length),
+        autoDecline: false,
       };
     },
   },
@@ -514,6 +564,7 @@ export const phone: PhoneFixtures<BesiedelnTypes> = {
         devs: [],
         can: can(t, 1),
         log: log(t.seats.length),
+        autoDecline: false,
       };
     },
   },
@@ -533,6 +584,7 @@ export const phone: PhoneFixtures<BesiedelnTypes> = {
         devs: [],
         can: can(t, 1),
         log: log(t.seats.length),
+        autoDecline: false,
       };
     },
   },
@@ -553,6 +605,7 @@ export const phone: PhoneFixtures<BesiedelnTypes> = {
         devs: [],
         can: can(t, 1),
         log: log(t.seats.length),
+        autoDecline: false,
       };
     },
   },
@@ -574,6 +627,7 @@ export const phone: PhoneFixtures<BesiedelnTypes> = {
         devs: [],
         can: can(t, 1, { discard: 4 }),
         log: log(t.seats.length),
+        autoDecline: false,
       };
     },
   },
@@ -593,6 +647,7 @@ export const phone: PhoneFixtures<BesiedelnTypes> = {
         devs: [],
         can: can(t, 0, { robber: t.hexes.flatMap((_, i) => (i === t.robber ? [] : [i])) }),
         log: log(t.seats.length),
+        autoDecline: false,
       };
     },
   },
@@ -611,6 +666,7 @@ export const phone: PhoneFixtures<BesiedelnTypes> = {
         devs: [],
         can: can(t, 0, { steal: [1, 2] }),
         log: log(t.seats.length),
+        autoDecline: false,
       };
     },
   },
@@ -630,6 +686,7 @@ export const phone: PhoneFixtures<BesiedelnTypes> = {
         devs: [{ kind: 'point', fresh: false }],
         can: can(t, 1),
         log: log(t.seats.length),
+        autoDecline: false,
       };
     },
   },
@@ -648,6 +705,7 @@ export const phone: PhoneFixtures<BesiedelnTypes> = {
         devs: [{ kind: 'point', fresh: false }],
         can: can(t, 0, { end: false, buy: false, bank: false, offer: false }),
         log: log(t.seats.length),
+        autoDecline: false,
       };
     },
   },
