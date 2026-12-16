@@ -3,6 +3,7 @@ import { t } from './i18n.js';
 import { emojiImg } from './pixel.js';
 import { trackName } from './ui.js';
 import type { Chip } from './audio.js';
+import { dismissOutside } from './popover.js';
 
 export interface SoundPanelOptions {
   /** classes of the 🔊 button (the TV's top bar and the phone's header style it differently) */
@@ -162,6 +163,7 @@ export function soundButton(audio: Chip, o: SoundPanelOptions = {}): SoundPanel 
 
   function toggle(open = pop.classList.contains('hidden')) {
     pop.classList.toggle('hidden', !open);
+    setOpen(open);
     button.setAttribute('aria-expanded', String(open));
     if (open) {
       update();
@@ -186,13 +188,9 @@ export function soundButton(audio: Chip, o: SoundPanelOptions = {}): SoundPanel 
     if (prev && next) prev.disabled = next.disabled = !audio.canSkip;
   }
 
-  // a click anywhere else or Escape closes it; the window changing size moves it along
-  document.addEventListener('pointerdown', (e) => {
-    if (!el.contains(e.target as Node)) toggle(false);
-  });
-  document.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape') toggle(false);
-  });
+  // a click anywhere else (the host screen's iframe too) or Escape closes it; the window changing
+  // size moves it along
+  const setOpen = dismissOutside([el], () => toggle(false));
   window.addEventListener('resize', () => {
     if (!pop.classList.contains('hidden')) place();
   });
