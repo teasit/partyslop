@@ -3,7 +3,14 @@ import { useSignal } from '@preact/signals';
 import type { ComponentChildren } from 'preact';
 import { useCss, screenRouter } from '/js/common/ui.js';
 import { AvatarSprite, emoteImg } from '/js/common/pixel.js';
-import { screen, useEmote, useGameEvent, useOnce, type ScreenProps } from '/js/ui/screen.js';
+import {
+  screen,
+  useEmote,
+  useGameEvent,
+  useOnce,
+  type ScreenProps,
+  useMusic,
+} from '/js/ui/screen.js';
 import { Emoji, Face, HostIntro, IconText, TimerBar } from '/js/ui/components.js';
 import { BlastStage, type Look } from './scene.js';
 import { itemCanvas, themeOf, PORTAL_COLORS } from './sprites.js';
@@ -105,10 +112,7 @@ interface Label {
 
 function Play({ data: x, api }: Props<'play'>) {
   const { t, audio } = api;
-  useOnce(() => {
-    audio.playMusic('rave');
-    audio.setIntensity(0.3);
-  });
+  useMusic('rave', { intensity: 0.3 });
   const two = x.arenas.length > 1;
   const teamOf = (pid: string): TeamInfo | undefined =>
     x.teams.find((tm) => tm.members.includes(pid));

@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import { useCss, screenRouter } from '/js/common/ui.js';
-import { screen, useGameEvent, useOnce, type ScreenProps } from '/js/ui/screen.js';
+import { screen, useGameEvent, type ScreenProps, useMusic } from '/js/ui/screen.js';
 import { Avatar, Emoji, Face } from '/js/ui/components.js';
 import { useEverySecond, useTimeLeft } from '/js/ui/time.js';
 import type { GamePart } from '/shared/protocol.js';
@@ -28,7 +28,6 @@ export function mount(root: HTMLElement, api: Api) {
     { intro: screen(Intro), play: screen(Play), reveal: screen(Reveal) },
     {
       cls: 'whoami',
-      onDestroy: () => api.audio.setIntensity(0),
       keepOut: '.wa-figure, .wa-board-box',
     },
   );
@@ -122,10 +121,8 @@ function hintSize(n: number) {
 // -------------------------------------------------------------------- intro
 
 function Intro({ data: d, api }: Props<'intro'>) {
-  const { t, audio } = api;
-  useOnce(() => {
-    audio.playMusic('thinking');
-  });
+  const { t } = api;
+  useMusic('thinking');
   const left = useTimeLeft(d.endsAt);
   return (
     <div class="center-screen wa-intro">
@@ -209,9 +206,7 @@ function FeedItem({
 
 function Play({ data: x, api }: Props<'play'>) {
   const { t, audio } = api;
-  useOnce(() => {
-    audio.playMusic('thinking');
-  });
+  useMusic('thinking');
   useGameEvent<Ev>((e) => {
     if (e.e === 'hint') audio.ding();
     else if (e.e === 'letters') audio.whoosh();

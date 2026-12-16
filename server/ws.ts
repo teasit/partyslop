@@ -102,7 +102,6 @@ export function attachWs(server: Server, role: 'player' | 'host', deps: Deps): W
         ws.viewer = true;
         ws.sessionPid = auth.hostSession(req)?.rec.profileId;
         ws.devicePid = dev.rec.profileId || undefined;
-        ws.panel = url.searchParams.has('panel');
         room.addHost(ws);
         // read-only: only Kritzeln's canvas re-sync (needed to draw the picture so far) and the
         // clock sync get through – and, from the lobby's speaker (no TV: the owner's phone), the
@@ -115,8 +114,8 @@ export function attachWs(server: Server, role: 'player' | 'host', deps: Deps): W
             const playing = msg.t === 'game' && (msg as { a?: unknown }).a === 'playing';
             if ((msg.t === 'sfx' || msg.t === 'audio' || playing) && room.isSpeaker(ws))
               return room.onHostMessage(ws, msg);
-            if (ws.panel) return room.onPanelMessage(ws, msg);
-            return undefined;
+            // the lobby's owner in the player page on a PC: the TV lobby's buttons
+            return room.onPanelMessage(ws, msg);
           }),
         );
         ws.on('close', () => room.removeHost(ws));

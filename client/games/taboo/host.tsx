@@ -22,7 +22,7 @@ export function mount(root: HTMLElement, api: Api) {
     root,
     api,
     { intro: screen(Intro), turn: screen(Turn), summary: screen(Summary) },
-    { cls: 'taboo', onDestroy: () => api.audio.setIntensity(0) },
+    { cls: 'taboo' },
   );
 }
 
@@ -90,13 +90,7 @@ function Turn({ data: x, api }: Props<'turn'>) {
       <div class="tb-res-box">
         <Results api={api} results={x.results} />
       </div>
-      <TimerBar
-        endsAt={x.endsAt}
-        label
-        onSecond={(s) => {
-          if (s <= 10 && s > 0) audio.tick(s <= 3);
-        }}
-      />
+      <TimerBar endsAt={x.endsAt} label tick={10} />
     </>
   );
 }

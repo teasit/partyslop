@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'preact/hooks';
 import { useCss, screenRouter } from '/js/common/ui.js';
-import { screen, useGameEvent, useOnce, type ScreenProps } from '/js/ui/screen.js';
+import { screen, useGameEvent, type ScreenProps, useMusic } from '/js/ui/screen.js';
 import { Bust, Emoji, Face, HostIntro, TimerBar, useMoment } from '/js/ui/components.js';
 import { bustScale, type Mood } from '/js/common/bust.js';
 import { LANG_FLAG, setSize } from '/shared/games/schrabbeln.js';
@@ -219,9 +219,7 @@ function Play({ data: x, api }: Props<'play'>) {
   } | null>(null);
   const [moment, showMoment] = useMoment<Spot>();
   const scale = useMemo(() => bustScale(0.17), []);
-  useOnce(() => {
-    audio.playMusic('thinking');
-  });
+  useMusic('thinking');
   useGameEvent<Ev>((e) => {
     if (e.e === 'played') showMoment({ pid: e.pid, mood: 'scored' });
     else if (e.e === 'rejected') showMoment({ pid: e.pid, mood: 'lost' });

@@ -4,7 +4,14 @@ import { useSignal } from '@preact/signals';
 import type { ComponentChildren } from 'preact';
 import { useCss, screenRouter } from '/js/common/ui.js';
 import { emoteImg, reactAvatars } from '/js/common/pixel.js';
-import { screen, useEmote, useGameEvent, useOnce, type ScreenProps } from '/js/ui/screen.js';
+import {
+  screen,
+  useEmote,
+  useGameEvent,
+  useOnce,
+  type ScreenProps,
+  useMusic,
+} from '/js/ui/screen.js';
 import { Emoji, Face, HostIntro, TimerBar, useMount } from '/js/ui/components.js';
 import { Battlefield, type Look } from './scene.js';
 import {
@@ -166,10 +173,7 @@ const Names = memo(function Names({
 
 function Play({ data: x, api }: Props<'play'>) {
   const { t, audio } = api;
-  useOnce(() => {
-    audio.playMusic('rave');
-    audio.setIntensity(0.25);
-  });
+  useMusic('rave', { intensity: 0.25 });
   const stage = useRef<HTMLDivElement>(null);
   const field = useRef<Battlefield | null>(null);
   const [, bump] = useState(0);
@@ -433,11 +437,7 @@ function Play({ data: x, api }: Props<'play'>) {
           {callout?.text ?? ''}
         </div>
         <div class={banner ? 'tk-banner' : 'tk-banner hidden'}>{banner}</div>
-        <TimerBar
-          endsAt={x.phase === 'aim' ? x.endsAt : null}
-          cls="tk-timer"
-          onSecond={(s) => s <= 5 && s > 0 && audio.tick(s <= 3)}
-        />
+        <TimerBar endsAt={x.phase === 'aim' ? x.endsAt : null} cls="tk-timer" tick />
       </div>
       <div class="tk-roster">
         {x.tanks.map((tk, i) => {

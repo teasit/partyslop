@@ -839,11 +839,25 @@ export interface MusicState {
    * press, the music (track or playlist) it is going to play. Not sent to the phones as part of this.
    */
   play?: string | null;
+  /** where that music is (see MusicSync); missing while nothing plays yet */
+  sync?: MusicSync | null;
   /**
    * The track changed because the one before had ended (a playlist moving on by itself): the
    * phones play theirs to its end first. Else (a skip, a new round, other music) they cut over too.
    */
   ended?: boolean;
+}
+
+/**
+ * Where the lobby's music is, so that every device plays it in step: `step` (a 16th of the track)
+ * starts at the server time `at`, with this intensity from there on. `fade`: it fades out instead,
+ * over so many seconds.
+ */
+export interface MusicSync {
+  step: number;
+  at: number;
+  intensity: number;
+  fade?: number;
 }
 
 /**
@@ -963,7 +977,7 @@ export type ServerToPlayer = Stamped<
   | SfxMsg
   /** sound on: the track the TV plays (SONGS key), null when none – sent again when it changes */
   /** ended: the TV's track ended by itself – play the one here to its end first (followMusic) */
-  | { t: 'music'; track: string | null; ended?: boolean }
+  | { t: 'music'; track: string | null; ended?: boolean; sync?: MusicSync | null }
 >;
 
 // ------------------------------------------------------------------ messages: clients → server

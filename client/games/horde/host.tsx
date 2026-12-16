@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/ho
 import { useSignal, type Signal } from '@preact/signals';
 import { useCss, screenRouter } from '/js/common/ui.js';
 import { AvatarSprite, emoteImg } from '/js/common/pixel.js';
-import { screen, useEmote, useGameEvent, useOnce, type ScreenProps } from '/js/ui/screen.js';
+import { screen, useEmote, useGameEvent, type ScreenProps, useMusic } from '/js/ui/screen.js';
 import { Face, HostIntro, IconText } from '/js/ui/components.js';
 import { HordeStage, VIEW_H, VIEW_W, type Look } from './scene.js';
 import { weaponIcon } from './sprites.js';
@@ -191,10 +191,7 @@ interface Label {
 
 function Play({ data: x, api }: Props<'play'>) {
   const { t, audio } = api;
-  useOnce(() => {
-    audio.playMusic('rave');
-    audio.setIntensity(0.4);
-  });
+  useMusic('rave', { intensity: 0.4 });
   const lookOf = (pid: string): Look => {
     const p = api.player(pid);
     return { pid, color: p.color || '#ff4f9a', sprite: new AvatarSprite(p) };

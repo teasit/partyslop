@@ -61,6 +61,7 @@ import type {
   ServerToHost,
   ServerToPlayer,
   MusicState,
+  MusicSync,
   Settings,
   StatLine,
   StatsCard,
@@ -80,7 +81,7 @@ const IN_DOCKER = fs.existsSync('/.dockerenv');
  * lobby (Room.owner) has a remote – other VIPs in the lobby play like everybody else.
  */
 /**
- * What the owner's lobby control in the player page (a TV view with `panel`) may send: what the TV
+ * What the owner's lobby control in the player page (a TV view with their host login) may send: what the TV
  * lobby's buttons send – not the TV's own heartbeat, sound or game messages.
  */
 const PANEL_COMMANDS = new Set<string>([
@@ -180,6 +181,19 @@ export function frame(obj: object): string {
   return body === '{}' ? `{"now":${now}}` : `${body.slice(0, -1)},"now":${now}}`;
 }
 
+/** Where the music is, as the TV says it (checked); null when it doesn't (nothing plays). */
+function musicSync(raw: MusicSync | null | undefined): MusicSync | null {
+  const num = (v: unknown, min: number, max: number) =>
+    typeof v === 'number' && v >= min && v <= max ? v : null;
+  const step = num(raw?.step, 0, 1e7);
+  // the buffer ahead, and what a message may take
+  const at = num(raw?.at, Date.now() - 60_000, Date.now() + 60_000);
+  const intensity = num(raw?.intensity, 0, 1);
+  if (step === null || at === null || intensity === null) return null;
+  const fade = num(raw?.fade, 0.01, 10);
+  return { step: Math.floor(step), at, intensity, ...(fade === null ? {} : { fade }) };
+}
+
 export class Room {
   d: Deps;
   /** the lobby code, also the URL (/<code>) */
@@ -268,6 +282,8 @@ export class Room {
   music: MusicState | null = null;
   /** what the phones with sound on play: the TV's track or the music it is going to play */
   musicPlay: string | null = null;
+  /** … and where it is: phones that turn their sound on later join in step */
+  musicAt: MusicSync | null = null;
   /** the TV's sound effects passed on to the phones (token bucket, see SFX_RATE) */
   sfxBucket = { tokens: SFX_BURST, at: 0 };
   /** when the running game started (older timestamps are not shifted on resume) */
@@ -978,7 +994,7 @@ export class Room {
 
   /**
    * The lobby's speaker: without a TV, nobody plays the game's sound – the owner's phone runs the
-   * TV view in the background (/tv/<CODE>?embed&speaker) and it passes the sound effects and the
+   * TV view in the background (/tv/<CODE>?embed) and it passes the sound effects and the
    * music on to the phones with sound on, like a TV. Only its first TV view, only without a TV.
    */
   isSpeaker(ws: Socket): boolean {
@@ -988,12 +1004,12 @@ export class Room {
   }
 
   /**
-   * The owner's lobby control on a big screen (the TV lobby in the player page, see Socket.panel):
+   * The owner's lobby control on a big screen (the TV lobby in the player page: a TV view with their host login):
    * the lobby commands of a TV, as long as its host login is the lobby's owner. It is no TV: it
    * doesn't keep the lobby open and plays no sound.
    */
   async onPanelMessage(ws: Socket, msg: HostToServer) {
-    if (!ws.panel || !this.owner || ws.sessionPid !== this.owner) return;
+    if (!ws.viewer || !this.owner || ws.sessionPid !== this.owner) return;
     if (!VIP_COMMANDS.has(msg.t) && !PANEL_COMMANDS.has(msg.t)) return;
     // the owner plays on this device: no signing out itself
     if (msg.t === 'kick' && msg.id === this.owner) return;
@@ -1304,10 +1320,13 @@ export class Room {
         const track = typeof m.track === 'string' ? m.track.slice(0, 40) : null;
         const play = typeof m.play === 'string' ? m.play.slice(0, 40) : track;
         // the phones with sound on play what the TV plays
-        if (play !== this.musicPlay) {
-          this.musicPlay = play;
+        const sync = musicSync(m.sync);
+        if (play !== this.musicPlay || JSON.stringify(sync) !== JSON.stringify(this.musicAt)) {
           // the track ended by itself: the phones play theirs to its end (Chip.followMusic)
-          this.toSoundPhones({ t: 'music', track: play, ended: m.ended === true });
+          const ended = m.ended === true && play !== this.musicPlay;
+          this.musicPlay = play;
+          this.musicAt = sync;
+          this.toSoundPhones({ t: 'music', track: play, ended, ...(sync ? { sync } : {}) });
         }
         // the speaker's music (owner's phone, muted) is no TV music to control from the remote
         if (ws.viewer) return;
@@ -1657,7 +1676,8 @@ export class Room {
         const on = msg.on === true;
         if (!!ws.sound === on) return;
         ws.sound = on;
-        if (on) this.send(ws, { t: 'music', track: this.musicPlay });
+        const sync = this.musicAt;
+        if (on) this.send(ws, { t: 'music', track: this.musicPlay, ...(sync ? { sync } : {}) });
         break;
       }
       case 'caps': {
@@ -1794,7 +1814,7 @@ export class Room {
       isAudience: (pid) => room.isAudience(pid),
       /** Set the view of all audience phones (game modules opt in with `audience: true`) */
       audience(data) {
-        if (ctx.disposed) return;
+        if (ctx.disposed || !room.d.games.get(gameId)?.audience) return;
         room.audienceView = { screen: 'game', game: gameId, data };
         for (const pid of room.audienceMembers()) room.sendPlayerView(pid);
       },

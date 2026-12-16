@@ -403,6 +403,7 @@ function mars(
   });
   return {
     bars: total / 16,
+    drones: true,
     bpm: () => bpm,
     step(a, s, t, _i, d) {
       for (const cue of cues[s % total]) cue(a, t, d);
