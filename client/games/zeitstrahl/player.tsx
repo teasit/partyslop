@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { useCss, screenRouter } from '/js/common/ui.js';
 import { screen, useOnce, type ScreenProps } from '/js/ui/screen.js';
-import { Emoji, GameIcon, NumberPad } from '/js/ui/components.js';
+import { CoinButton, Emoji, GameIcon, NumberPad } from '/js/ui/components.js';
 import { useTimeLeft } from '/js/ui/time.js';
 import type { GamePart } from '/shared/protocol.js';
 import type { PlayerApi } from '/js/common/api.js';
@@ -141,23 +141,23 @@ function Place({ data: d, api }: Props<'place'>) {
       <div class="zsp-event">{d.event}</div>
       {!done && (
         <div class="sqp-joker">
-          <button
-            class="btn yellow"
+          <CoinButton
+            cls="btn yellow"
+            label={t('zeitstrahl.player.buy', { n: d.costs.buy })}
+            price={d.costs.buy}
             disabled={d.tokens < d.costs.buy}
             onClick={() => {
               vibrate(30);
               api.send({ a: 'buy' });
             }}
-          >
-            {t('zeitstrahl.player.buy', { n: d.costs.buy })}
-          </button>
-          <button
-            class="btn ghost"
+          />
+          <CoinButton
+            cls="btn ghost"
+            label={t('zeitstrahl.player.decade', { n: d.costs.decade })}
+            price={d.costs.decade}
             disabled={d.tokens < d.costs.decade || d.decade != null}
             onClick={() => api.send({ a: 'decade' })}
-          >
-            {t('zeitstrahl.player.decade', { n: d.costs.decade })}
-          </button>
+          />
         </div>
       )}
       {d.decade != null && (
