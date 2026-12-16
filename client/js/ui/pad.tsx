@@ -42,14 +42,18 @@ export function usePadSession(
   ref: RefObject<HTMLElement | null>,
   { landscape = true, desk = true }: { landscape?: boolean; desk?: boolean | 'hud' } = {},
 ) {
-  useEffect(() => {
+  // a PC (big screen, mouse and keyboard): the keys play, the TV picture next to the pad is the
+  // field – the pad becomes a column beside it (or a HUD over it), without the touch stick and
+  // buttons
+  const [pc] = useState(() => !!desk && matchMedia(`${WIDE_QUERY} and (pointer: fine)`).matches);
+  // after every render: a pad whose `class` changes (its player is out) loses what was added to it
+  useLayoutEffect(() => {
     const el = ref.current!;
-    // a PC (big screen, mouse and keyboard): the keys play, the TV picture next to the pad is the
-    // field – the pad becomes a column beside it (or a HUD over it), without the touch stick and
-    // buttons
-    const pc = !!desk && matchMedia(`${WIDE_QUERY} and (pointer: fine)`).matches;
     el.classList.toggle('pad-desk', pc);
     el.classList.toggle('pad-hud', pc && desk === 'hud');
+  });
+  useEffect(() => {
+    const el = ref.current!;
     const release = padSession(el, { landscape });
     const gateOff = landscape ? landscapeOnly(el) : null;
     return () => {

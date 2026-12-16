@@ -27,6 +27,8 @@ useCss('/games/snake/snake.css');
  * Phone of Schlangengrube: a game pad held sideways – the stick steers (the snake turns towards
  * where it points), the button on the right boosts while held. Above: length, place and the clock;
  * after a crash the seconds until the snake is back. The pit itself is on the TV.
+ * On a PC the TV picture fills the screen and the pad is only its HUD in the top left corner (ping,
+ * length, place, boost, what happened).
  */
 export function mount(root: HTMLElement, api: Api) {
   return screenRouter<View, Api, SnakePlayerEvent>(
@@ -71,7 +73,8 @@ function Play({ data: d, api }: Props<'play'>) {
   const left = useMount<HTMLDivElement>(stick);
   const right = useMount<HTMLDivElement>(boost);
   const hudC = useMount<HTMLDivElement>(ping.el, true);
-  usePadSession(pad);
+  // on a PC no column: the pit fills the screen, the HUD sits in its corner
+  usePadSession(pad, { desk: 'hud' });
   useListener(boost, 'press', () => vibrate(10));
   useController(() => ({
     send: (s) => api.send({ a: 'pad', ...s }),
