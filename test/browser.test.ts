@@ -802,6 +802,19 @@ test(
       assert.deepEqual(out, [], 'nothing sticks out of the window');
       const map = (await page.locator('.tk-mapbox').boundingBox())!;
       assert.ok(map.width > 600, `the battlefield is big: ${map.width}px`);
+      // the TV's line (round, turn, wind, clock) right above the battlefield, as on the TV
+      const top = (await page.locator('.tk-pad.wf > .tk-top').boundingBox())!;
+      assert.ok(
+        top.y + top.height <= map.y + 1 && top.y + top.height > map.y - 20,
+        'the line is above',
+      );
+      assert.ok(top.x >= map.x && top.x + top.width <= map.x + map.width, 'over the battlefield');
+      // my column starts below the top bar that hovers in the top right corner
+      const bar = await page.evaluate<number>(
+        `document.querySelector('.topbar').getBoundingClientRect().bottom`,
+      );
+      const head = (await page.locator('.tk-pad.wf .tk-head').boundingBox())!;
+      assert.ok(head.y >= bar, `my column at ${head.y}, the bar to ${bar}`);
       assert.deepEqual(errors, []);
     } finally {
       await close();

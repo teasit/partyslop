@@ -28,7 +28,7 @@ import {
   type World,
 } from '/shared/games/tanks.js';
 import { Battlefield, type Look } from './scene.js';
-import { WEAPON_ICON, Wind } from './host.js';
+import { Top, WEAPON_ICON, Wind } from './host.js';
 import type { PlayerApi } from '/js/common/api.js';
 
 type Api = PlayerApi<TanksTypes>;
@@ -664,8 +664,11 @@ function Play({ data: x, api }: Props<'play'>) {
   const others = x.tanks.filter((tk) => tk.pid !== x.me);
   return (
     // a PC: the battlefield big on the left (clicked or dragged there), my tank, the controls and
-    // the others on the right – the frame's grid (.wf), the map widget stays where it is
+    // the others on the right, below the hovering top bar – the frame's grid (.wf), the map widget
+    // stays where it is
     <div class={`g-col tk-pad${act ? '' : ' locked'}${wide ? ' wf' : ''}`} ref={pad}>
+      {/* a PC: the TV's line above the battlefield (round, turn, wind, clock) – it looks like the TV */}
+      {wide && <Top api={api} x={x} />}
       <div class="tk-head">
         <span class="tk-me" style={{ '--tc': x.team?.color || 'transparent' }}>
           <Face p={api.player(x.me)} size={26} />
