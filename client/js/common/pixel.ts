@@ -181,7 +181,8 @@ export function faceEl(
   canvas.style.height = `${size}px`;
   let current = pose;
   const paint = (img: Img | null, p: Pose) => {
-    const ctx = canvas.getContext('2d')!;
+    // every repaint reads the pixels back (outline)
+    const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     const headC = drawHead(player?.color || '#ff4f9a', img, K, headOf(player, 'face'), p, view);
     ctx.drawImage(
