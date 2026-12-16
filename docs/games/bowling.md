@@ -13,6 +13,10 @@ Needs the phones' **motion sensors** – browsers only deliver them on secure pa
 
 The phone is the ball (motion-controller bowling, without an IR camera – gyroscope and accelerometer only).
 
+The game is played with the phone **upright**: held sideways, the phone shows only "Hold your
+phone upright!" (where the browser can, a button locks the screen upright) – but never in the
+middle of a throw.
+
 1. Hold the phone upright in your throwing hand and press and hold the **red circle**. Hold still
    until it turns green.
 2. Swing back, swing forward and **let go when the arm points straight down**. Twist the wrist
