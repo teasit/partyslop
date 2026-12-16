@@ -1515,6 +1515,8 @@ const soundOn = () => !audio.musicMuted || !audio.sfxMuted;
 let soundSent = false;
 /** the music the TV plays (SONGS key or playlist), null: none */
 let tvTrack: string | null = null;
+/** the TV's track ended by itself: the one here plays to its end first (see followMusic) */
+let tvEnded = false;
 function syncSound() {
   const on = soundOn();
   if (state.ws && on !== soundSent) {
@@ -1522,7 +1524,7 @@ function syncSound() {
     soundSent = on;
   }
   // a muted track would still run its timers: only while the music is on
-  if (tvTrack && !audio.musicMuted) audio.playMusic(tvTrack);
+  if (tvTrack && !audio.musicMuted) audio.followMusic(tvTrack, { ended: tvEnded });
   else audio.stopMusic();
 }
 /**
@@ -1716,6 +1718,7 @@ function onMessage(m: ServerToPlayer) {
       break;
     case 'music':
       tvTrack = m.track;
+      tvEnded = m.ended === true;
       syncSound();
       break;
     case 'sfx':

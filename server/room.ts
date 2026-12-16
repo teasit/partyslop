@@ -1305,7 +1305,8 @@ export class Room {
         // the phones with sound on play what the TV plays
         if (play !== this.musicPlay) {
           this.musicPlay = play;
-          this.toSoundPhones({ t: 'music', track: play });
+          // the track ended by itself: the phones play theirs to its end (Chip.followMusic)
+          this.toSoundPhones({ t: 'music', track: play, ended: m.ended === true });
         }
         // the speaker's music (owner's phone, muted) is no TV music to control from the remote
         if (ws.viewer) return;

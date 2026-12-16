@@ -839,6 +839,11 @@ export interface MusicState {
    * press, the music (track or playlist) it is going to play. Not sent to the phones as part of this.
    */
   play?: string | null;
+  /**
+   * The track changed because the one before had ended (a playlist moving on by itself): the
+   * phones play theirs to its end first. Else (a skip, a new round, other music) they cut over too.
+   */
+  ended?: boolean;
 }
 
 /**
@@ -957,7 +962,8 @@ export type ServerToPlayer = Stamped<
   /** sound on (see { t: 'sound' }): a sound effect the TV played */
   | SfxMsg
   /** sound on: the track the TV plays (SONGS key), null when none – sent again when it changes */
-  | { t: 'music'; track: string | null }
+  /** ended: the TV's track ended by itself – play the one here to its end first (followMusic) */
+  | { t: 'music'; track: string | null; ended?: boolean }
 >;
 
 // ------------------------------------------------------------------ messages: clients → server

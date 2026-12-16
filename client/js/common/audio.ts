@@ -2292,6 +2292,17 @@ export interface Playlist {
   bars: number;
 }
 
+/**
+ * How many steps the track that `m` plays lasts before a playlist moves on: its own bars, else the
+ * bars of its playlist – a single track of a playlist (a phone playing the TV's track) too.
+ * 0: it only changes with the round.
+ */
+function trackSteps(m: { song: Song | null; list: Playlist | null; track?: string; name: string }) {
+  const name = m.track ?? m.name;
+  const list = m.list ?? Object.values(PLAYLISTS).find((l) => l.tracks.includes(name));
+  return (m.song?.bars ?? list?.bars ?? 0) * 16;
+}
+
 export const PLAYLISTS: Record<string, Playlist> = {
   menu: { tracks: ['sunny', 'groove', 'chase', 'dreamy', 'boogie', ...RAVE], bars: 40 },
   thinking: { tracks: ['think', 'ponder', 'tiptoe'], bars: 24 },
@@ -2482,6 +2493,8 @@ interface Music {
   skip?: boolean;
   /** fadeOutMusic() is about to stop it */
   fading?: boolean;
+  /** what plays once this track has ended (followMusic: the TV's track moved on) */
+  then?: string;
   /** stops the scheduler's ticks */
   stop?: () => void;
 }
@@ -2615,7 +2628,15 @@ export class Chip {
     };
   }
 
-  private emitTrack() {
+  /**
+   * Was the last track change a playlist moving on by itself (the track had ended)? Else it was
+   * cut: a skip, a new round, other music. The phones that play the TV's music go by it
+   * (followMusic).
+   */
+  trackEnded = false;
+
+  private emitTrack(ended = false) {
+    this.trackEnded = ended;
     for (const fn of this.trackListeners) fn();
   }
 
@@ -2990,6 +3011,32 @@ export class Chip {
     this.playMusic(name);
   }
 
+  /**
+   * Plays what another device plays (the phones and the PC play the TV's track). The TV's track
+   * moving on by itself (`ended`) doesn't cut the one playing here: it plays to its own end first.
+   * This copy seldom started with the TV's (sound turned on halfway, a reconnect, the TV's sound
+   * unlocked later), and the TV tells the next track ahead of time – cutting over at once cut
+   * the tracks short. A skip, a new round or other music cut over at once, as on the TV.
+   */
+  followMusic(name: string, { ended = false } = {}) {
+    const m = this.music;
+    if (
+      ended &&
+      this.ctx &&
+      m &&
+      !m.fading &&
+      m.name !== name &&
+      (PLAYLISTS[name] || SONGS[name])
+    ) {
+      const len = trackSteps(m);
+      if (len > 0 && m.step < len) {
+        m.then = name;
+        return;
+      }
+    }
+    this.playMusic(name);
+  }
+
   /** Fades out what the track played so far (long notes, a riser) and gives the next one a fresh bus. */
   private cutTrack() {
     const c = this.ctx;
@@ -3049,13 +3096,29 @@ export class Chip {
     if (m.next < c.currentTime) m.next = c.currentTime + 0.02;
     const ahead = globalThis.document?.hidden ? MUSIC_AHEAD_HIDDEN : MUSIC_AHEAD;
     while (m.next < c.currentTime + ahead) {
+      if (m.then && !m.skip && m.step >= trackSteps(m)) {
+        // the track that followMusic was waiting for: on with the next one, after a breath
+        const name = m.then;
+        m.then = undefined;
+        m.next += 0.35;
+        m.name = name;
+        m.list = PLAYLISTS[name] ?? null;
+        m.track = undefined;
+        m.song = m.list ? null : SONGS[name];
+        m.step = 0;
+        if (m.list) this.nextTrack(m);
+        this.emitTrack(true);
+      }
       const bars = m.song?.bars ?? m.list?.bars ?? 0;
       if (m.list && (m.skip || (m.list.bars > 0 && m.step >= bars * 16))) {
+        // a new round (nextRound) cuts over, the end of a track moves on by itself
+        const ended = !m.skip;
         m.skip = false;
+        m.then = undefined;
         // a short breath between two tracks
         m.next += 0.35;
         this.nextTrack(m);
-        this.emitTrack();
+        this.emitTrack(ended);
       }
       const song = m.song!;
       const d = 60 / song.bpm(this.intensity) / 4;

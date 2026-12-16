@@ -271,6 +271,7 @@ function reportMusic(now = false) {
         track: audio.currentTrack,
         // before a key press unlocked the TV's sound nothing plays here – the phones still can
         play: audio.currentTrack ?? audio.wanted,
+        ended: audio.trackEnded,
       };
       const s = JSON.stringify(music);
       if (s === musicReported) return;
