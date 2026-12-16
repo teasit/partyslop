@@ -984,6 +984,8 @@ export type TimeReply = { t: 'time'; c: number };
 
 export type HostToServer =
   | { t: 'settings'; gameId: string }
+  /** settings changed on this screen: the room keeps them and shows them on the other screens */
+  | { t: 'setValues'; gameId: string; values: Settings }
   | { t: 'select'; gameId: string }
   | { t: 'start'; gameId: string; settings?: Settings }
   | {

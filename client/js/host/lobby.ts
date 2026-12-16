@@ -435,7 +435,10 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
     }
     settingsForm(settingsEl, gid, schema, values[gid], {
       click: () => audio.click(),
-      onChange: updateStart,
+      onChange: () => {
+        api.send({ t: 'setValues', gameId: gid, values: values[gid] });
+        updateStart();
+      },
     });
     updateStart();
   }
@@ -622,13 +625,10 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
       const prevGame = room?.selectedGame;
       const prevRating = room?.rating;
       room = r;
-      // another rating: other content sets are offered and selected – the chosen ones start over
-      // from the new defaults (the server sends settingsChanged, the selected game reloads)
+      // another rating: other content sets are offered and selected (the server sends
+      // settingsChanged, the selected game reloads)
       if (prevRating && prevRating !== r.rating) {
-        for (const [gid, schema] of Object.entries(schemas)) {
-          for (const f of schema) if (f.type === 'multi' && values[gid]) delete values[gid][f.key];
-          if (gid !== r.selectedGame) delete schemas[gid];
-        }
+        for (const gid of Object.keys(schemas)) if (gid !== r.selectedGame) delete schemas[gid];
       }
       if (r.joinUrl !== lastQrUrl) {
         lastQrUrl = `${r.joinUrl}`;
@@ -687,18 +687,9 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
       else delete schemas[gameId];
     },
     onSettings(m) {
+      // the room has the settings, also the ones changed on the owner's phone
       schemas[m.gameId] = m.schema;
-      if (values[m.gameId]) {
-        const v = values[m.gameId];
-        for (const f of m.schema) {
-          if (v[f.key] === undefined && f.type !== 'info') v[f.key] = f.default;
-          // options can disappear (SFW and kids lobbies: no 18+ sets)
-          if (f.type === 'multi' && Array.isArray(v[f.key])) {
-            const kept = (v[f.key] as string[]).filter((x) => f.options.some((o) => o.value === x));
-            v[f.key] = kept.length ? kept : f.default;
-          }
-        }
-      } else values[m.gameId] = initialValues(m.schema, m.values);
+      values[m.gameId] = initialValues(m.schema, m.values);
       if (room?.selectedGame === m.gameId) renderSettings();
     },
     destroy() {

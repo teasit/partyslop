@@ -582,13 +582,11 @@ export class EpochenStage {
 
   destroy() {
     this.destroyed = true;
-    for (const t of this.tex.values()) t.destroy(true);
-    for (const t of this.owned) t.destroy(true);
-    try {
+    this.ready.then(() => {
       this.app.destroy(true, { children: true });
-    } catch {
-      // not initialised yet
-    }
+      for (const t of this.tex.values()) t.destroy(true);
+      for (const t of this.owned) t.destroy(true);
+    });
   }
 }
 

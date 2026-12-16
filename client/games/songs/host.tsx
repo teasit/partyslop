@@ -136,8 +136,8 @@ export function mount(root: HTMLElement, api: Api) {
   });
   player.onStart = () => (blocked.value = null);
   player.onBlocked = (resume) => (blocked.value = resume);
-  // the countdown on the phones starts once the clip is audible here (read-only TV views can't
-  // send – the server goes on after a while anyway)
+  // the countdown on the phones starts once the clip is audible here (only where the lobby's sound
+  // plays – from other TV views it isn't sent)
   player.onPlaying = () => {
     if (current?.screen === 'listen') api.game({ a: 'playing', round: current.round });
   };

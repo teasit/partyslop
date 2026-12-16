@@ -218,12 +218,14 @@ document.addEventListener('visibilitychange', heartbeat);
 
 /** API handed to screens and game modules */
 const api: HostApi = {
-  // the TV view sends nothing (the server would drop it anyway) – but Kritzeln needs its canvas
+  // the TV view sends nothing (the server would drop it anyway) – but Kritzeln needs its canvas,
+  // and the speaker tells Song Quiz that the clip is on
   send: (msg) => {
     if (!viewer || control) ws.send(msg);
   },
   game: (msg) => {
-    if (!viewer || (msg as { a?: string }).a === 'sync') ws.send({ t: 'game', ...msg });
+    const { a } = msg as { a?: string };
+    if (!viewer || a === 'sync' || (speaker && a === 'playing')) ws.send({ t: 'game', ...msg });
   },
   player: (pid) => state.players.get(pid) || unknownPlayer(pid),
   players: () => [...state.players.values()],

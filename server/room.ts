@@ -95,6 +95,7 @@ const PANEL_COMMANDS = new Set<string>([
 ]);
 const VIP_COMMANDS = new Set<string>([
   'settings',
+  'setValues',
   'kick',
   'addBot',
   'removeBot',
@@ -1353,6 +1354,21 @@ export class Room {
         });
         break;
       }
+      // one state of the settings: changed on the TV, the owner's phone shows it (and back), and
+      // whoever starts the game starts it with them
+      case 'setValues': {
+        const g = games.get(msg.gameId);
+        if (!g || !msg.values || typeof msg.values !== 'object') return;
+        const schema = this.ratedSchema(await g.settingsSchema(this.d));
+        const values = this.keepSettings(g.id, schema, msg.values);
+        const out = { t: 'settings' as const, gameId: g.id, schema, values };
+        const others = [...this.hosts, ...((this.owner && this.socks.get(this.owner)) || [])];
+        this.sendAll(
+          others.filter((s) => s !== ws),
+          out,
+        );
+        break;
+      }
       case 'select':
         if (games.has(msg.gameId)) {
           this.selectedGame = msg.gameId;
@@ -1659,6 +1675,17 @@ export class Room {
 
   // ------------------------------------------------------------- game flow
 
+  /** Checks the settings of a game and remembers them (see lastValues). */
+  keepSettings(gameId: string, schema: SchemaField[], raw: Record<string, unknown>): Settings {
+    const settings = this.normalizeSettings(schema, raw);
+    this.lastSettings[gameId] = settings;
+    this.lastRated[gameId] = {
+      rating: this.rating,
+      multi: schema.filter((f) => f.type === 'multi').map((f) => f.key),
+    };
+    return settings;
+  }
+
   normalizeSettings(schema: SchemaField[], raw: Record<string, unknown>): Settings {
     const out: Settings = {};
     for (const f of schema) {
@@ -1944,12 +1971,7 @@ export class Room {
       }
     }
     const schema = this.ratedSchema(await def.settingsSchema(this.d));
-    const settings = this.normalizeSettings(schema, raw);
-    this.lastSettings[gameId] = settings;
-    this.lastRated[gameId] = {
-      rating: this.rating,
-      multi: schema.filter((f) => f.type === 'multi').map((f) => f.key),
-    };
+    const settings = this.keepSettings(gameId, schema, raw);
     this.disposeGame();
     this.participants = new Set(online.slice(0, def.maxPlayers));
     this.dropped = new Set();

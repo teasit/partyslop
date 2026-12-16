@@ -325,7 +325,12 @@ export function createRemote({
           h('div.untranslated-hint', t('lobby.untranslatedText', { language: t('_language') })),
         );
       else if (schemas[gid])
-        settingsForm(form, gid, schemas[gid], values[gid], { onChange: refresh });
+        settingsForm(form, gid, schemas[gid], values[gid], {
+          onChange: () => {
+            vip({ t: 'setValues', gameId: gid, values: values[gid] });
+            refresh();
+          },
+        });
       else {
         form.append(h('div.muted.blink', t('common.loading')));
         vip({ t: 'settings', gameId: gid });
@@ -614,7 +619,7 @@ export function createRemote({
     },
     onSettings(m: SettingsMsg) {
       schemas[m.gameId] = m.schema;
-      values[m.gameId] = values[m.gameId] || initialValues(m.schema, m.values);
+      values[m.gameId] = initialValues(m.schema, m.values);
       if (view === 'main' && room()?.selectedGame === m.gameId) render();
     },
   };

@@ -2,6 +2,8 @@
 // the admin page.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import path from 'node:path';
 import {
   startServer,
   Client,
@@ -20,7 +22,17 @@ import {
 let srv;
 let idleSrv;
 before(async () => {
-  srv = await startServer();
+  srv = await startServer({
+    // a small song list (Song Quiz): the clips are never played here
+    prepare(tmp) {
+      const songs = Array.from(
+        { length: 8 },
+        (_, i) => `Band ${i} | Lied ${i} | ${1980 + i} | ${i}.mp3`,
+      );
+      for (let i = 0; i < 8; i++) fs.writeFileSync(path.join(tmp, 'music', `${i}.mp3`), 'x');
+      fs.writeFileSync(path.join(tmp, 'songs', 'mini.txt'), `@titel: Mini\n${songs.join('\n')}\n`);
+    },
+  });
   // a second server with short idle timeouts
   idleSrv = await startServer({ env: { IDLE_TIMEOUT: '2', AWAY_TIMEOUT: '3' } });
 });
@@ -677,6 +689,71 @@ test("without a TV the owner's phone is the speaker: its TV view passes the soun
   tv.close();
   await owner.wait((m) => m.t === 'room' && m.vip?.speaker, 3000, 'TV gone');
   for (const c of [speaker, other, guest, owner]) c.close();
+});
+
+test('Song Quiz without a TV: the speaker says that the clip plays, the countdown starts', async () => {
+  const vip = await newHost(srv, 'Plattenboss');
+  const { code } = (await req('POST', `${srv.P}/api/host/lobby`, { cookie: vip.cookie })).json;
+  const auth = await req('POST', `${srv.P}/api/auth`, { cookie: vip.cookie, body: { code } });
+  const dev = (auth.headers.get('set-cookie') || '').split(';')[0];
+  const cookie = `${vip.cookie}; ${dev}`;
+  await req('POST', `${srv.P}/api/profile/vip`, { cookie, body: { id: vip.id } });
+  const owner = phoneWs(srv, dev, code);
+  await owner.wait((m) => m.t === 'room' && m.vip, 3000, 'the remote');
+  const speaker = new Client(`ws://127.0.0.1:${srv.PP}/ws/tv?room=${code}&panel`, cookie);
+  await speaker.wait((m) => m.t === 'room');
+  for (let i = 0; i < 3; i++) speaker.send({ t: 'addBot' });
+  await owner.wait((m) => m.t === 'room' && m.players.length >= 4, 3000, 'bots');
+  const schema = await schemaOf(speaker, 'songs');
+  const sets = (schema.find((f) => f.key === 'sets') as Msg).options
+    .filter((o: Msg) => o.custom)
+    .map((o: Msg) => o.value);
+  speaker.send({ t: 'start', gameId: 'songs', settings: { sets, clipTime: 10 } });
+  await speaker.wait((m) => m.view?.data?.screen === 'intro', 5000, 'intro');
+  speaker.send({ t: 'next' });
+  const cue = await speaker.wait((m) => m.view?.data?.screen === 'listen', 8000, 'listen');
+  assert.equal(cue.view.data.endsAt, null, 'the countdown waits for the clip');
+  speaker.send({ t: 'game', a: 'playing', round: 1 });
+  // well before the fallback of 10 s
+  await speaker.wait((m) => !!m.view?.data?.endsAt, 3000, 'the countdown');
+  speaker.send({ t: 'lobby' });
+  for (const c of [speaker, owner]) c.close();
+});
+
+test('settings: changed on the TV or on the remote, every screen has them', async () => {
+  const vip = await newHost(srv, 'Regler');
+  const tv = await openHost(srv, null, vip.cookie);
+  const { code } = await tv.wait((m) => m.t === 'room');
+  const auth = await req('POST', `${srv.P}/api/auth`, { cookie: vip.cookie, body: { code } });
+  const dev = (auth.headers.get('set-cookie') || '').split(';')[0];
+  const login = { cookie: `${vip.cookie}; ${dev}`, body: { id: vip.id } };
+  await req('POST', `${srv.P}/api/profile/vip`, login);
+  const owner = phoneWs(srv, dev, code);
+  await owner.wait((m) => m.t === 'room' && m.vip, 3000, 'the remote');
+  const schema = await schemaOf(tv, 'quiz');
+  const rounds = schema.find((f) => f.key === 'rounds') as Msg;
+  const other = rounds.default + (rounds.step || 1);
+  // the TV changes them: the remote shows it, checked like everything else
+  tv.send({ t: 'setValues', gameId: 'quiz', values: { rounds: other, answerTime: 1e9 } });
+  const shown = await owner.wait((m) => m.t === 'settings' && m.gameId === 'quiz');
+  assert.equal(shown.values.rounds, other);
+  assert.ok(shown.values.answerTime < 1e9, 'bounded');
+  // and back
+  const vals = { ...shown.values, rounds: rounds.default };
+  owner.send({ t: 'vip', cmd: { t: 'setValues', gameId: 'quiz', values: vals } });
+  const back = await tv.wait((m) => m.t === 'settings' && m.values?.rounds === rounds.default);
+  assert.deepEqual(back.values, vals);
+  // nobody else can
+  const guestDev = await newDevice(srv, code);
+  await req('POST', `${srv.P}/api/profiles`, { cookie: guestDev, body: { name: 'Fremd' } });
+  const guest = phoneWs(srv, guestDev, code);
+  await guest.wait((m) => m.t === 'room');
+  guest.send({ t: 'vip', cmd: { t: 'setValues', gameId: 'quiz', values: { rounds: other } } });
+  await sleep(200);
+  tv.msgs = [];
+  tv.send({ t: 'settings', gameId: 'quiz' });
+  assert.equal((await tv.wait((m) => m.t === 'settings')).values.rounds, rounds.default);
+  for (const c of [guest, owner, tv]) c.close();
 });
 
 test("the owner's lobby control on a PC: TV lobby commands, no TV", async () => {
