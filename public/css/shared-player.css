@@ -753,26 +753,35 @@
   color: #fff;
 }
 
-/* "only playable sideways" (client/js/common/landscape.ts): touch devices held upright see only
-   this gate – there is no portrait layout to play with */
+/* "only playable sideways" / "only upright" (client/js/common/landscape.ts): a touch device held
+   the wrong way sees only this gate – there is no layout for it to play with */
 .pp-landscape-gate {
   display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 24px;
+  text-align: center;
+  background: var(--bg);
+  touch-action: none;
 }
 @media (orientation: portrait) and (pointer: coarse) {
-  .pp-landscape-gate {
-    position: fixed;
-    inset: 0;
-    z-index: 120;
+  .pp-gate-landscape {
     display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 18px;
-    padding: 24px;
-    text-align: center;
-    background: var(--bg);
-    touch-action: none;
   }
+}
+@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+  .pp-gate-portrait {
+    display: flex;
+  }
+}
+/* portraitOnly's busy(): never in the middle of a throw */
+.pp-landscape-gate.pp-gate-wait {
+  display: none;
 }
 .pp-landscape-phone {
   animation: pp-turn 2.4s steps(6) infinite;
@@ -800,10 +809,17 @@
     transform: rotate(0);
   }
 }
+/* the upright gate turns the phone back up */
+.pp-gate-portrait .pp-landscape-phone {
+  animation-direction: reverse;
+}
 @media (prefers-reduced-motion: reduce) {
   .pp-landscape-phone {
     animation: none;
     transform: rotate(-90deg);
+  }
+  .pp-gate-portrait .pp-landscape-phone {
+    transform: none;
   }
 }
 .pp-landscape-hint {

@@ -631,6 +631,66 @@ test(
   },
 );
 
+test(
+  'browser: Bowling – upright only on phones, and never a gate in the middle of a throw',
+  { skip },
+  async () => {
+    const ctx = await b.browser.newContext({
+      viewport: { width: 412, height: 915 },
+      hasTouch: true,
+      isMobile: true,
+    });
+    // no sensors: the ball is swiped (the same busy moment as a swing: pressed until thrown)
+    await ctx.addInitScript('delete window.DeviceMotionEvent');
+    const gate = '.pp-gate-portrait:visible';
+    try {
+      const { page, errors } = await b.openIn(ctx, '/preview.html?game=bowling&phone=aim&nosettle');
+      await page.waitForSelector('html[data-preview="ready"]', { timeout: 30_000 });
+      await page.waitForSelector('.bw-circle');
+      assert.equal(await page.locator(gate).count(), 0, 'upright: the game');
+      await page.setViewportSize({ width: 915, height: 412 });
+      await page.waitForSelector(gate, { timeout: 3000 });
+      await page.setViewportSize({ width: 412, height: 915 });
+      await page.waitForSelector(gate, { state: 'hidden', timeout: 3000 });
+      // press the ball, then the page turns mid-throw
+      await page.evaluate(`window.__ball = document.querySelector('.bw-circle')`);
+      const c = (await page.locator('.bw-circle').boundingBox())!;
+      await page.mouse.move(c.x + c.width / 2, c.y + c.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(c.x + c.width / 2, c.y + c.height / 2 - 20, { steps: 2 });
+      await page.setViewportSize({ width: 915, height: 412 });
+      await page.waitForTimeout(500);
+      assert.equal(await page.locator(gate).count(), 0, 'no gate while the ball is held');
+      assert.ok(
+        await page.evaluate<boolean>(`document.querySelector('.bw-circle') === window.__ball`),
+        'the ball is not rebuilt',
+      );
+      // the swipe goes on and is thrown
+      await page.mouse.move(c.x + c.width / 2, 20, { steps: 4 });
+      await page.mouse.up();
+      const throws = await page.evaluate<unknown[]>(
+        `window.__previewSent.filter((m) => m.a === 'throw')`,
+      );
+      assert.equal(throws.length, 1, 'the throw still counts');
+      // over, and still sideways: now the gate
+      await page.waitForSelector(gate, { timeout: 3000 });
+      assert.deepEqual(errors, []);
+      await page.close();
+      // a PC never sees it, whatever the window's shape
+      const pc = await b.browser.newContext({ viewport: { width: 915, height: 412 } });
+      try {
+        const { page: p2 } = await b.openIn(pc, '/preview.html?game=bowling&phone=aim');
+        await p2.waitForSelector('html[data-preview="ready"]', { timeout: 30_000 });
+        assert.equal(await p2.locator(gate).count(), 0, 'no gate on a PC');
+      } finally {
+        await pc.close();
+      }
+    } finally {
+      await ctx.close();
+    }
+  },
+);
+
 for (const [game, scene, stage, a] of [
   ['geo', 'guess', '.wf.geo-p .wf-stage .geo-map-wrap', 'pin'],
   ['wimmel', 'search', '.wf.wm-p .wf-stage .wm-pscene', 'lock'],
