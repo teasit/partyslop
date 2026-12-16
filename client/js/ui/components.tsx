@@ -388,6 +388,7 @@ export function DoneFaces({
  */
 export function PlayerIntro({
   game,
+  icon,
   rules,
   title = t('common.getReady'),
   landscape = false,
@@ -395,6 +396,8 @@ export function PlayerIntro({
   children,
 }: {
   game: string;
+  /** another icon for the game's picture (a quiz variant's own, see GameIcon) */
+  icon?: string;
   rules: ComponentChildren[];
   title?: ComponentChildren;
   landscape?: boolean;
@@ -410,7 +413,7 @@ export function PlayerIntro({
   return (
     <div class="p-center g-pintro" ref={box}>
       {before}
-      <GameIcon id={game} size={80} />
+      <GameIcon id={game} size={80} icon={icon} />
       <div class="qp-big">{title}</div>
       <div class="panel">
         <ol class="qp-rules">

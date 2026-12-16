@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useCss, screenRouter } from '/js/common/ui.js';
 import { screen, type ScreenProps, useAttention, useOnce } from '/js/ui/screen.js';
-import { CoinButton, Emoji, GameIcon, NumberPad } from '/js/ui/components.js';
+import { CoinButton, Emoji, NumberPad, PlayerIntro } from '/js/ui/components.js';
 import { useTimeLeft } from '/js/ui/time.js';
 import type { GamePart } from '/shared/protocol.js';
 import type { PlayerApi } from '/js/common/api.js';
@@ -116,6 +116,7 @@ function TopBar({ d, api }: { d: V<'place'> | V<'year'> | V<'reveal'>; api: Api 
 
 // ------------------------------------------------------------------ screens
 
+// the rules and my first card: a PC shows only the TV picture (PlayerIntro asks for 'watch')
 function Intro({ data: d, api }: Props<'intro'>) {
   const { t } = api;
   const rules =
@@ -123,25 +124,16 @@ function Intro({ data: d, api }: Props<'intro'>) {
       ? [1, 2, 3, 4].map((n) => t(`songs.intro.timeline${n}`, { target: d.target }))
       : [1, 2, 3].map((n) => t(`songs.intro.year${n}`));
   return (
-    <div class="p-center sqp">
-      <GameIcon id="songs" size={80} />
-      <div class="qp-big">{t('songs.name')}</div>
-      <div class="panel">
-        <ol class="qp-rules">
-          {rules.map((r) => (
-            <li>{r}</li>
-          ))}
-        </ol>
-      </div>
+    <PlayerIntro game="songs" title={t('songs.name')} rules={rules}>
       {d.timeline?.length ? (
-        <div>
+        <div class="sqp">
           <div class="sqp-head">{t('songs.player.start')}</div>
           {d.timeline.map((c) => (
             <Card c={c} />
           ))}
         </div>
       ) : null}
-    </div>
+    </PlayerIntro>
   );
 }
 

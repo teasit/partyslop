@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { useSignalEffect } from '@preact/signals';
 import { useCss, screenRouter } from '/js/common/ui.js';
 import { screen, useOnce, type ScreenProps } from '/js/ui/screen.js';
-import { GameIcon } from '/js/ui/components.js';
+import { PlayerIntro } from '/js/ui/components.js';
 import { useTimeLeft } from '/js/ui/time.js';
 import type { GamePart } from '/shared/protocol.js';
 import type { PlayerApi } from '/js/common/api.js';
@@ -36,24 +36,21 @@ export function mount(root: HTMLElement, api: Api) {
   );
 }
 
+// the rules, one panel: a PC shows only the TV picture (PlayerIntro asks for 'watch')
 function Intro({ data, api }: Props<'intro'>) {
   const { t } = api;
   const ns = data.ns || 'quiz';
   return (
-    <div class="p-center qp">
-      <GameIcon id={ns} size={80} icon={data.icon} />
-      <div class="qp-big">{t('quiz.player.getReady')}</div>
-      <div class="panel">
-        <ol class="qp-rules">
-          <li>{t(`${ns}.intro.rule1`)}</li>
-          <li>
-            {t(`${ns}.intro.rule3`, { closest: data.points.closest, second: data.points.second })}
-          </li>
-          <li>{t(`${ns}.intro.rule4`, { exact: data.points.exactBonus })}</li>
-        </ol>
-      </div>
-      <div class="muted">{t('quiz.player.watchScreen')}</div>
-    </div>
+    <PlayerIntro
+      game={ns}
+      icon={data.icon}
+      title={t('quiz.player.getReady')}
+      rules={[
+        t(`${ns}.intro.rule1`),
+        t(`${ns}.intro.rule3`, { closest: data.points.closest, second: data.points.second }),
+        t(`${ns}.intro.rule4`, { exact: data.points.exactBonus }),
+      ]}
+    />
   );
 }
 

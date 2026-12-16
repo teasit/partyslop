@@ -3,7 +3,7 @@ import { useComputed } from '@preact/signals';
 import { useCss, screenRouter } from '/js/common/ui.js';
 import { fmtAnswer } from '/js/common/i18n.js';
 import { screen, type ScreenProps, useAttention, useOnce } from '/js/ui/screen.js';
-import { Emoji, GameIcon, NumberPad } from '/js/ui/components.js';
+import { Emoji, NumberPad, PlayerIntro } from '/js/ui/components.js';
 import { useTimeLeft } from '/js/ui/time.js';
 import type { GamePart } from '/shared/protocol.js';
 import type { PlayerApi } from '/js/common/api.js';
@@ -86,21 +86,17 @@ const answer = (v: number, d: { year?: boolean; unit: string }) =>
 
 // ------------------------------------------------------------------ screens
 
+// the rules, one panel: a PC shows only the TV picture (PlayerIntro asks for 'watch')
 function Intro({ data, api }: Props<'intro'>) {
   const { t, fmt } = api;
   return (
-    <div class="p-center pkp">
-      <GameIcon id="poker" size={80} />
-      <div class="qp-big">{t('poker.name')}</div>
-      <div class="panel">
-        <ol class="qp-rules">
-          {[1, 2, 3, 4].map((n) => (
-            <li>{t(`poker.intro.rule${n}`)}</li>
-          ))}
-        </ol>
-      </div>
+    <PlayerIntro
+      game="poker"
+      title={t('poker.name')}
+      rules={[1, 2, 3, 4].map((n) => t(`poker.intro.rule${n}`))}
+    >
       <div class="chip">{`${fmt(data.startChips)} ${t('poker.player.chips')}`}</div>
-    </div>
+    </PlayerIntro>
   );
 }
 

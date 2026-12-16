@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { useCss, screenRouter } from '/js/common/ui.js';
 import { screen, useOnce, type ScreenProps } from '/js/ui/screen.js';
-import { CoinButton, Emoji, GameIcon, NumberPad } from '/js/ui/components.js';
+import { CoinButton, Emoji, NumberPad, PlayerIntro } from '/js/ui/components.js';
 import { useTimeLeft } from '/js/ui/time.js';
 import type { GamePart } from '/shared/protocol.js';
 import type { PlayerApi } from '/js/common/api.js';
@@ -94,28 +94,24 @@ function GuessForm({ api }: { api: Api }) {
 
 // ------------------------------------------------------------------ screens
 
+// the rules and my first card: a PC shows only the TV picture (PlayerIntro asks for 'watch')
 function Intro({ data: d, api }: Props<'intro'>) {
   const { t } = api;
   return (
-    <div class="p-center sqp">
-      <GameIcon id="zeitstrahl" size={80} />
-      <div class="qp-big">{t('zeitstrahl.name')}</div>
-      <div class="panel">
-        <ol class="qp-rules">
-          {[1, 2, 3, 4].map((n) => (
-            <li>{t(`zeitstrahl.intro.rule${n}`, { target: d.target })}</li>
-          ))}
-        </ol>
-      </div>
+    <PlayerIntro
+      game="zeitstrahl"
+      title={t('zeitstrahl.name')}
+      rules={[1, 2, 3, 4].map((n) => t(`zeitstrahl.intro.rule${n}`, { target: d.target }))}
+    >
       {d.timeline.length > 0 && (
-        <div>
+        <div class="sqp">
           <div class="sqp-head">{t('zeitstrahl.player.start')}</div>
           {d.timeline.map((c) => (
             <EventCard api={api} c={c} />
           ))}
         </div>
       )}
-    </div>
+    </PlayerIntro>
   );
 }
 
