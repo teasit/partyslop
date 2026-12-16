@@ -1462,7 +1462,7 @@ body.pc .arcade {
   display: none;
 }
 .emote-float[data-edge='bottom'] {
-  bottom: 10px;
+  bottom: calc(var(--dock-h, 0px) + 10px);
 }
 .emote-float[data-edge='top'] {
   top: calc(var(--topbar-h, 0px) + 10px);
@@ -1541,6 +1541,23 @@ body.pc .arcade {
 }
 .emote-float.open .ef-body {
   overflow-y: auto;
+}
+/* above a game's bar of buttons (.pad-dock) the folded emotes are one slim row in the corner, so
+   that they don't cover the field */
+body.tv-split:has(.pad-dock) .emote-float:not(.open) {
+  flex-direction: row;
+  max-width: 24vw;
+}
+body.tv-split:has(.pad-dock) .emote-float:not(.open) .ef-title {
+  display: none;
+}
+body.tv-split:has(.pad-dock) .emote-float:not(.open) .ef-body {
+  padding: 3px;
+  scrollbar-width: none;
+}
+body.tv-split:has(.pad-dock) .emote-float:not(.open) .ef-grid .emote-btn {
+  width: 36px;
+  padding: 3px;
 }
 /* the resize handles: the right side, the free edge, the corner between them (unfolded only) */
 .ef-rs {

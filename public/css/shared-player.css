@@ -1184,6 +1184,14 @@ body.tv-split .pad-hud {
 .pad-hud .pp-pad-gear {
   display: none;
 }
+/* `desk: 'dock'` (.pad-dock, also .pad-hud): the picture ends above a bar along the bottom, where
+   the game puts its buttons; the floating emotes stay above the bar (--dock-h) */
+body.tv-split:has(.pad-dock) {
+  --dock-h: clamp(112px, 16vh, 200px);
+}
+body.tv-split:has(.pad-dock) .tv-pane {
+  bottom: var(--dock-h);
+}
 
 /* the remote's game settings on a narrow phone: the head's buttons (Alle / Keine) wrap below the
    label instead of sticking out */

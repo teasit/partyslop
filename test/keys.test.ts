@@ -70,6 +70,7 @@ test('keys: typing, shortcuts, held Enter and unused keys are not taken', () => 
   assert.equal(run(press('Enter', { tag: 'TEXTAREA' })), false);
   assert.equal(run(press('1', { ctrlKey: true })), false, 'Ctrl+1 is the browser tab');
   assert.equal(run(press('Enter', { repeat: true })), false, 'a held Enter sends once');
+  assert.equal(run(press('1', { repeat: true })), false, 'a held number chooses once');
   assert.equal(run(press('0')), false);
   assert.equal(run(press('q')), false);
   // a map without moves leaves WASD alone

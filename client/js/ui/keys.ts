@@ -6,7 +6,7 @@ import { useEffect, useRef } from 'preact/hooks';
 export interface KeyMap {
   /** Enter or Space: the main action (play, lock in, send) */
   main?: () => void;
-  /** 1–9: the choice with this index (0 for key 1) */
+  /** 1–9: the choice with this index (0 for key 1); once per press, like `main` */
   choice?: (i: number) => void;
   /** arrows or WASD: −1/0/1 on each axis */
   move?: (dx: number, dy: number) => void;
@@ -48,7 +48,7 @@ export function keyAction(map: KeyMap, e: KeyboardEvent): (() => void) | null {
   if (k === 'escape' && map.back) return map.back;
   if (/^[1-9]$/.test(k) && map.choice) {
     const choice = map.choice;
-    return () => choice(Number(k) - 1);
+    return e.repeat ? null : () => choice(Number(k) - 1);
   }
   const mv = MOVES[k];
   if (mv && map.move) {

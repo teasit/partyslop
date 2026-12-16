@@ -616,7 +616,12 @@ test(
       state: 'visible',
       timeout: 5_000,
     });
-    assert.equal(await reach(), wide);
+    // (measured by a ResizeObserver: a frame after the buttons are back)
+    await tv.page.waitForFunction(
+      `parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--topbar-w')) === ${wide}`,
+      null,
+      { timeout: 5_000 },
+    );
     await tv.page.click('.topbar .sound-btn');
     assert.equal(await tv.page.locator('.sound-pop:not(.hidden) .music-slider').count(), 2);
 
@@ -1009,6 +1014,109 @@ test(
       if (process.env.PP_SHOT) await page.screenshot({ path: `${process.env.PP_SHOT}.dead.png` });
       await page.waitForSelector('.sg-pad:not(.dead)', { timeout: 10_000 });
       await pcLayout('back in the pit');
+      assert.deepEqual(errors, []);
+    } finally {
+      await close();
+      host.close();
+    }
+  },
+);
+
+test(
+  'browser: Epochenschlacht on a PC – the command bar under the battlefield, mouse and keys',
+  { skip },
+  async () => {
+    const { host, code, cookie } = await lobbyWithPlayer('PcGeneral');
+    const { page, errors, close } = await open(`/${code}`, cookie);
+    const shot = async (name: string) => {
+      if (process.env.PP_SHOT)
+        await page.screenshot({ path: `${process.env.PP_SHOT}.${name}.png` });
+    };
+    try {
+      await page.waitForSelector('.emote-float:not(.hidden) .emote-btn', { timeout: 10_000 });
+      host.send({ t: 'addBot' });
+      host.send({ t: 'select', gameId: 'epochen' });
+      await host.wait(
+        (m) => m.t === 'room' && m.selectedGame === 'epochen' && m.players?.length >= 2,
+        5_000,
+        'epochen selected with the player and a bot',
+      );
+      host.send({ t: 'start', gameId: 'epochen', settings: { length: 'normal', roles: true } });
+      await host.game('intro');
+      await page.waitForSelector('.ep-desk.pad-dock .ep-btn.role', { timeout: 10_000 });
+      // the roles load with the picture above them
+      await page.waitForTimeout(500);
+      await shot('intro');
+      // every role can be read and clicked: nothing sticks out of its button or the window
+      const roles = await page.evaluate<boolean>(
+        `[...document.querySelectorAll('.ep-btn.role')].every((b) => {
+          const o = b.getBoundingClientRect();
+          return o.bottom <= innerHeight && o.right <= innerWidth && [...b.children].every((el) => {
+            const r = el.getBoundingClientRect();
+            return r.left >= o.left - 1 && r.right <= o.right + 1 && r.bottom <= o.bottom + 1;
+          });
+        })`,
+      );
+      assert.ok(roles, 'the roles fit');
+      await page.locator('.ep-btn.role').nth(1).click();
+      await page.waitForSelector('.ep-btn.role:nth-of-type(2).on');
+      await page.keyboard.press('3');
+      await page.waitForSelector('.ep-btn.role:nth-of-type(3).on');
+      host.send({ t: 'next' });
+      await page.waitForSelector('.ep-desk.pad-dock .ep-dock', { timeout: 10_000 });
+
+      const layout = async (w: number, h: number) => {
+        await page.setViewportSize({ width: w, height: h });
+        await page.waitForTimeout(300);
+        await shot(`${w}x${h}`);
+        const s = await page.evaluate<Record<string, unknown>>(`(() => {
+          const r = (s) => document.querySelector(s).getBoundingClientRect();
+          const dock = r('.ep-dock'), tv = r('.tv-pane'), emotes = r('.emote-float');
+          const out = [...document.querySelectorAll('.ep-dock button')].filter((el) => {
+            const b = el.getBoundingClientRect();
+            return b.left < 0 || b.right > innerWidth + 1 || b.top < dock.top || b.bottom > innerHeight + 1 ||
+              b.width < 40 || b.height < 18 || el.scrollHeight > el.clientHeight + 2;
+          });
+          return { wide: dock.width === innerWidth && tv.width === innerWidth,
+            stacked: Math.abs(tv.bottom - dock.top) <= 1 && Math.abs(dock.bottom - innerHeight) <= 1,
+            emotesAbove: emotes.bottom <= dock.top, slim: emotes.height < 60 && emotes.right < innerWidth * 0.3,
+            out: out.map((el) => el.className), buttons: document.querySelectorAll('.ep-dock .ep-key').length };
+        })()`);
+        assert.deepEqual(
+          s,
+          { wide: true, stacked: true, emotesAbove: true, slim: true, out: [], buttons: 9 },
+          `${w}x${h}`,
+        );
+      };
+      for (const [w, h] of [
+        [2560, 1271],
+        [1600, 900],
+        [900, 600],
+        [1280, 720],
+      ])
+        await layout(w, h);
+
+      // the mouse and the keys send troops (kind 0 melee, 1 ranged; my team's on the road)
+      const marches = (kind: number) =>
+        host.event(
+          (e: Msg) => e.e === 'tick' && e.u.some((u: number[]) => u[2] === kind),
+          8_000,
+          `a troop of kind ${kind} marches`,
+        );
+      const last = (cls: string) =>
+        page.waitForSelector(`.ep-dock .ep-btn.${cls}.last`, { timeout: 8_000 });
+      await page.waitForSelector('.ep-dock .ranged:not(:disabled)', { timeout: 8_000 });
+      await page.locator('.ep-dock .ranged').click();
+      await Promise.all([marches(1), last('ranged')]);
+      // a click on the battlefield stays on the page: the keys still play
+      await page.mouse.click(640, 300);
+      await page.waitForSelector('.ep-dock .melee:not(:disabled)', { timeout: 8_000 });
+      await page.keyboard.press('1');
+      await last('melee');
+      // a ping by key reaches the TV
+      await page.keyboard.press('8');
+      await host.event((e: Msg) => e.e === 'ping' && e.p === 'hold', 5_000, 'key 8 pings');
+      await shot('play');
       assert.deepEqual(errors, []);
     } finally {
       await close();
