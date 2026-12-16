@@ -162,9 +162,11 @@
     6px 6px 0 var(--px) rgba(0, 0, 0, 0.35);
 }
 .bs-dicebox {
+  /* top right, next to the side panel's current player; anchored right so the box grows to the
+     left on a 7 ("7 – Räuber!") */
   position: absolute;
-  left: 2.5%;
-  bottom: 3%;
+  right: 1.9%;
+  top: 3.3%;
 }
 .bs-dicebox .bs-dice {
   padding: 1vh 1vw;
