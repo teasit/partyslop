@@ -15,12 +15,14 @@ Everybody steers a snake through one round pit on the TV at the same time.
   twice as fast, but it costs length (you leave a trail of food behind). Tiny snakes can't boost.
 - **On a PC** the pit fills the screen and the keys play: WASD or the arrows steer, Space boosts.
 - **Eat the glowing orbs** to grow longer and thicker. Big snakes turn a bit slower.
-- **Crash** with your head into another snake – or into the red wall – and you fall apart into a
+- **Crash** with your head into another snake – or, with a deadly wall, into the red wall – and you fall apart into a
   trail of big orbs in your colour, a feast for the others. After 3 seconds you are back as a small
   snake, blinking for a moment (while it blinks it can't crash and can't be crashed into).
-- **Your own body** is no danger: your head slides right over it. Unless the host switches
-  _Schlangen gleiten durch den eigenen Körper_ off – then running into yourself is a crash too
-  (nobody gets the kill). Turning around is always safe; only a loop into your own body crashes.
+- **Your own body** is a danger too: running into yourself is a crash (nobody gets the kill).
+  Turning around is always safe; only a loop into your own body crashes. The host can switch
+  _Schlangen gleiten durch den eigenen Körper_ on – then your head slides right over it.
+- **The edge is open** by default: out one side, in at the other. The host can make it a deadly
+  wall instead (_Rand der Arena_: _Tödliche Wand_).
 - **Cutting off** is the trick: get your body in front of somebody's head. If they run into you,
   it's your kill. Two heads that meet both go.
 - **The TV** shows the whole pit with everybody's name and face next to their head, the ranking by
@@ -58,6 +60,7 @@ place points.
 | Setting                                    | Default | Range                 |
 | ------------------------------------------ | ------- | --------------------- |
 | Runden                                     | 3       | 1–8                   |
-| Rundenzeit                                 | 150 s   | 60–300 s              |
+| Rundenzeit                                 | 60 s    | 60–300 s              |
 | Futter                                     | Normal  | Wenig / Normal / Viel |
-| Schlangen gleiten durch den eigenen Körper | on      |                       |
+| Schlangen gleiten durch den eigenen Körper | off     |                       |
+| Rand der Arena                             | Offen   | Offen / Tödliche Wand |
