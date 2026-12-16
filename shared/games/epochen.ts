@@ -323,6 +323,9 @@ export interface EpochenSettings {
   roles: boolean;
 }
 
+/** how long the players have to pick a role (the phase ends early once every human has one) */
+export const ROLES_MS = 15_000;
+
 export type EpochenHostView =
   | {
       screen: 'intro';
@@ -332,6 +335,8 @@ export type EpochenHostView =
       roles: boolean;
       teams: TeamInfo[];
     }
+  /** the roles are picked: the teams with their roles filling in, the countdown */
+  | { screen: 'roles'; key: string; endsAt: number; teams: TeamInfo[] }
   | {
       screen: 'play';
       key: string;
@@ -375,8 +380,26 @@ export interface Me {
   vote: Vote | null;
 }
 
+/** A role taken on my team, and by whom. */
+export interface TakenRole {
+  role: Role;
+  pid: string;
+}
+
 export type EpochenPlayerView =
-  | { screen: 'intro'; key: string; team: number; roles: boolean; taken: Role[]; role: Role | null }
+  /** the rules (key 'watch': a player beyond four per team, who only watches) */
+  | { screen: 'intro'; key: string; team: number }
+  /** pick a role: tap a free one (another free one switches); my own is `role` */
+  | {
+      screen: 'roles';
+      key: string;
+      endsAt: number;
+      team: number;
+      color: string;
+      teamName: string;
+      role: Role | null;
+      taken: TakenRole[];
+    }
   | { screen: 'play'; key: string; me: Me; color: string; winner: number | null; level: number };
 
 export type EpochenMsg =

@@ -41,6 +41,42 @@
   color: var(--ep-gold);
 }
 
+/* the roles: the teams side by side, filling in */
+.ep-tvroles {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3vh;
+  padding: 6vh 8vw;
+  box-sizing: border-box;
+}
+.ep-tvroles-title {
+  font-size: 5vh;
+  color: var(--ep-gold);
+}
+.ep-tvroles .tbar {
+  width: 60vw;
+}
+.ep-tvroles .ep-intro-teams {
+  flex-direction: row;
+  gap: 3vw;
+}
+.ep-tvroles .ep-intro-team {
+  min-width: 30vw;
+}
+.ep-tvroles .ep-intro-tname {
+  font-size: 4vh;
+}
+.ep-tvroles .ep-intro-cmd {
+  font-size: 3.2vh;
+}
+.ep-tvroles-hint {
+  font-size: 2.6vh;
+  opacity: 0.8;
+}
+
 /* ---------------------------------------------------------------- TV: the battle */
 .ep-play {
   position: relative;
@@ -291,56 +327,8 @@
   font-size: 1.3em;
   padding: 2em;
 }
-.ep-roles {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 0.5em;
-  margin-top: 0.8em;
-}
 .ep-roles-title {
   grid-column: 1 / -1;
-}
-.ep-role-btn {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0.2em;
-  padding: 0.5em 0.3em;
-  border-radius: 0.6em;
-  background: rgba(255, 255, 255, 0.08);
-  border: 2px solid transparent;
-  color: inherit;
-  font: inherit;
-}
-.ep-role-btn.on {
-  border-color: var(--ep-gold);
-  background: rgba(255, 210, 63, 0.18);
-}
-.ep-role-btn:disabled {
-  opacity: 0.35;
-}
-.ep-role-icon {
-  font-size: 1.6em;
-}
-.ep-role-desc {
-  font-size: 0.7em;
-  opacity: 0.8;
-}
-.ep-pad {
-  position: relative;
-  display: grid;
-  grid-template-columns: 1.2fr 1fr 1fr;
-  gap: 2.5vw;
-  height: 100%;
-  padding: 3vh 2.5vw;
-  box-sizing: border-box;
-  border-top: 1.2vh solid var(--team);
-}
-.ep-col {
-  display: flex;
-  flex-direction: column;
-  gap: 2vh;
-  min-height: 0;
 }
 .ep-row {
   display: flex;
@@ -372,21 +360,9 @@
 .ep-btn:disabled {
   opacity: 0.4;
 }
-.ep-big {
-  font-size: 9vh;
-  line-height: 1;
-}
 .ep-cost {
   font-size: 3.4vh;
   color: var(--ep-gold);
-}
-.ep-send {
-  flex: 1;
-  display: flex;
-  gap: 2vw;
-}
-.ep-send .ep-btn {
-  flex: 1;
 }
 .ep-btn.melee {
   background: #8a3a3a;
@@ -401,9 +377,6 @@
   background: #6a4a9a;
   flex-direction: row;
   gap: 2vw;
-}
-.ep-btn.special .ep-big {
-  font-size: 6vh;
 }
 .ep-btn.ageup {
   background: #a0701a;
@@ -444,38 +417,6 @@
 .ep-refill > div {
   height: 100%;
   background: #b8f0ff;
-}
-.ep-gold {
-  font-size: 7vh;
-  text-align: center;
-  color: var(--ep-gold);
-}
-.ep-cap {
-  font-size: 2.6vh;
-  color: #fff;
-  opacity: 0.8;
-}
-.ep-turret {
-  display: flex;
-  flex-direction: column;
-  gap: 1vh;
-}
-.ep-turret-title,
-.ep-age-now {
-  font-size: 3.6vh;
-  text-align: center;
-}
-.ep-age-now {
-  color: var(--ep-gold);
-  font-size: 4.6vh;
-}
-.ep-pad .ep-bar {
-  height: 4.6vh;
-  border-radius: 1vh;
-}
-.ep-pad .ep-bar > span {
-  line-height: 4.6vh;
-  font-size: 3vh;
 }
 .ep-pings {
   display: flex;
@@ -531,6 +472,331 @@
   border-radius: 2vh;
   font-size: 4vh;
   pointer-events: none;
+}
+/* the roles (a screen of their own): 2×2 cards upright, one row of four sideways */
+.ep-rolepick {
+  height: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  text-align: center;
+}
+.ep-rolepick .ep-roles-title {
+  font-size: 20px;
+  color: var(--ep-gold);
+}
+.ep-teamchip {
+  align-self: center;
+  padding: 2px 10px;
+  border-radius: 4px;
+  font-size: 12px;
+  background: var(--team);
+}
+.ep-rolegrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  min-height: 0;
+}
+.ep-rolecard {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 150px;
+  padding: 10px 6px;
+  border: 3px solid transparent;
+  border-radius: 6px;
+  font: inherit;
+  color: #fff;
+  background: #2e2458;
+  touch-action: manipulation;
+}
+.ep-rolecard.on {
+  border-color: var(--ep-gold);
+  background: #5a4818;
+}
+.ep-rolecard:disabled {
+  opacity: 0.5;
+}
+.ep-role-name {
+  font-size: 13px;
+  opacity: 0.85;
+}
+.ep-role-desc {
+  font-size: 16px;
+}
+.ep-role-by {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 16px;
+}
+.ep-autorole {
+  opacity: 0.75;
+  font-size: 15px;
+}
+
+/* the battle on a phone, upright: one column, 8 px gaps, no scrolling at 412×785 */
+.ep-pad {
+  position: relative;
+  height: 100%;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  border-top: 4px solid var(--team);
+  font-size: 15px;
+  line-height: 1.15;
+}
+.ep-pad .ep-btn {
+  min-height: 48px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  font-size: 15px;
+  gap: 2px;
+  box-shadow: 0 3px 0 rgba(0, 0, 0, 0.45);
+}
+.ep-pad .ep-btn:active:not(:disabled) {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.45);
+}
+.ep-pad .ep-cost {
+  font-size: 14px;
+}
+.ep-pad .ep-btn.last {
+  outline: 3px solid #fff;
+  outline-offset: -3px;
+}
+.ep-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ep-age-now {
+  color: #3fd8c8;
+  font-size: 16px;
+}
+.ep-gold {
+  color: var(--ep-gold);
+  font-size: 20px;
+  text-align: right;
+}
+.ep-gold.full {
+  color: var(--ep-hot);
+}
+.ep-cap {
+  display: block;
+  font-size: 11px;
+}
+.ep-pad .ep-stacks {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.ep-pad .ep-stack {
+  width: 18px;
+  height: 18px;
+  border-radius: 3px;
+  border-width: 2px;
+}
+.ep-pad .ep-refill {
+  height: 10px;
+  border-radius: 2px;
+}
+.ep-troops {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  height: 134px;
+  flex: none;
+}
+.ep-pad .ep-troop {
+  min-width: 0;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+.ep-troop .ep-art {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ep-troop .ep-art canvas {
+  max-height: 100%;
+  max-width: 100%;
+  image-rendering: pixelated;
+}
+.ep-card-name {
+  font-size: 14px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ep-pad .ep-wide {
+  flex: none;
+  height: 54px;
+  flex-direction: row;
+  justify-content: space-between;
+  background: #4a3a8a;
+}
+.ep-pad .ep-btn.ageup {
+  background: #a0701a;
+}
+.ep-turret {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+  height: 54px;
+  flex: none;
+}
+.ep-turret.empty {
+  grid-template-columns: 1fr 2fr;
+}
+.ep-tslot {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  font-size: 12px;
+}
+.ep-turret.empty .ep-tslot {
+  border: 2px dashed rgba(255, 255, 255, 0.3);
+  border-radius: 4px;
+}
+.ep-tslot .ep-art {
+  height: 46px;
+  width: 46px;
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ep-tslot .ep-art canvas {
+  max-height: 100%;
+  max-width: 100%;
+  image-rendering: pixelated;
+}
+.ep-turret .ep-btn {
+  min-width: 0;
+  height: 54px;
+  flex-direction: row;
+  flex-wrap: wrap;
+  align-content: center;
+  column-gap: 6px;
+  row-gap: 0;
+  line-height: 1.1;
+}
+.ep-pad .ep-btn.tur {
+  background: #4a3a8a;
+}
+.ep-pad .ep-bar {
+  flex: none;
+  height: 22px;
+  border-radius: 2px;
+}
+.ep-pad .ep-bar > span {
+  line-height: 22px;
+  font-size: 14px;
+}
+.ep-pad .ep-pings {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin-top: 0;
+}
+.ep-pad .ep-ping {
+  min-height: 48px;
+  flex-direction: row;
+  justify-content: center;
+  gap: 6px;
+  border-radius: 4px;
+  padding: 4px;
+  font-size: 18px;
+}
+.ep-pad .ep-ping span {
+  font-size: 14px;
+}
+/* the vote lies over the lower part, above the emote bar – never over the troops */
+.ep-pad .ep-vote {
+  inset: auto 8px 8px;
+  gap: 10px;
+  padding: 14px;
+  border-width: 3px;
+  border-radius: 6px;
+}
+.ep-pad .ep-vote-title {
+  font-size: 18px;
+}
+.ep-pad .ep-vote-time {
+  font-size: 16px;
+}
+.ep-pad .ep-vote .ep-btn {
+  font-size: 18px;
+  min-height: 56px;
+}
+.ep-pad .ep-toast {
+  bottom: auto;
+  top: 210px;
+  font-size: 16px;
+  padding: 8px 14px;
+  border-radius: 6px;
+}
+
+/* held sideways: the same controls in two columns – troops left; upgrades, turret and the next
+   age right; the pings along the bottom. Roles in one row of four. */
+@media (orientation: landscape) and (max-height: 500px) {
+  .ep-pad {
+    display: grid;
+    grid-template-columns: 1.35fr 1fr;
+    grid-template-rows: auto auto auto 1fr auto;
+    align-items: start;
+    grid-template-areas:
+      'head up'
+      'stacks tur'
+      'troops bar'
+      'troops age'
+      'pings pings';
+    align-content: start;
+  }
+  .ep-head {
+    grid-area: head;
+  }
+  .ep-pad .ep-stacks {
+    grid-area: stacks;
+  }
+  .ep-troops {
+    grid-area: troops;
+    height: 170px;
+  }
+  .ep-pad .ep-btn.upgrade {
+    grid-area: up;
+  }
+  .ep-turret {
+    grid-area: tur;
+  }
+  .ep-pad .ep-bar {
+    grid-area: bar;
+  }
+  .ep-pad .ep-btn.ageup {
+    grid-area: age;
+  }
+  .ep-pad .ep-pings {
+    grid-area: pings;
+  }
+  .ep-rolegrid {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .ep-rolecard {
+    min-height: 0;
+  }
 }
 .ep-over {
   height: 100%;

@@ -1,5 +1,5 @@
 /**
- * The bot of Epochenschlacht: picks a free role in the intro, then plays like the AIs the game
+ * The bot of Epochenschlacht: picks a free role on the roles screen, then plays like the AIs the game
  * adds to even out the teams (ai.ts) – from the phone view it gets. Like them it never asks for
  * an age-up and always votes yes.
  */
@@ -14,8 +14,12 @@ export function epochenBot(kit: BotKit): GameBot {
     view(d: EpochenPlayerView) {
       if (d.screen === 'intro') {
         me = null;
-        if (d.roles && !d.role && d.key === 'intro') {
-          const free = ROLES.filter((r) => !d.taken.includes(r));
+        return;
+      }
+      if (d.screen === 'roles') {
+        me = null;
+        if (!d.role) {
+          const free = ROLES.filter((r) => !d.taken.some((x) => x.role === r));
           if (free.length) kit.once('role', () => kit.send({ a: 'role', role: kit.pick(free) }));
         }
         return;
