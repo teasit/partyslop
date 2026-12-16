@@ -13,7 +13,7 @@ Everybody steers a snake through one round pit on the TV at the same time.
 - **The phone is a game pad** (held sideways): the stick on the left steers – your snake turns
   towards where it points and keeps going when you let go. Hold **⚡** on the right to boost:
   twice as fast, but it costs length (you leave a trail of food behind). Tiny snakes can't boost.
-  Keyboard on a computer: WASD/arrows, space.
+- **On a PC** the pit fills the screen and the keys play: WASD or the arrows steer, Space boosts.
 - **Eat the glowing orbs** to grow longer and thicker. Big snakes turn a bit slower.
 - **Crash** with your head into another snake – or into the red wall – and you fall apart into a
   trail of big orbs in your colour, a feast for the others. After 3 seconds you are back as a small

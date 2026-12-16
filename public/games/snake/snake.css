@@ -416,6 +416,69 @@
 }
 /* (no portrait layout: the pad is landscapeOnly) */
 
+/* a PC (usePadSession desk 'hud'): the TV picture fills the screen – the HUD in the top left corner,
+   the boost, the status and the toasts below it; the clock and the countdown are on the TV already */
+.sg-pad.pad-hud {
+  border-top: 0;
+}
+.sg-pad.pad-hud .sg-hud {
+  right: auto;
+  top: 8px;
+  padding: 0 10px;
+  align-items: center;
+}
+.sg-pad.pad-hud :is(.sg-hud-l, .sg-hud-c) {
+  zoom: 1;
+  flex: none;
+}
+.sg-pad.pad-hud .sg-hud .chip {
+  font-size: 15px;
+}
+.sg-pad.pad-hud :is(.sg-pclock, .sg-hud-r, .sg-pcount) {
+  display: none;
+}
+.sg-pad.pad-hud .sg-fuel {
+  left: 12px;
+  right: auto;
+  top: 50px;
+  bottom: auto;
+  width: 160px;
+}
+.sg-pad.pad-hud .sg-fuel span {
+  left: 0;
+  right: auto;
+  top: 14px;
+  bottom: auto;
+}
+.sg-pad.pad-hud :is(.sg-status, .sg-toast) {
+  left: 10px;
+  bottom: auto;
+  transform: none;
+  max-width: 32vw;
+  text-align: left;
+  font-size: 15px;
+}
+.sg-pad.pad-hud .sg-status {
+  top: 50px;
+}
+.sg-pad.pad-hud .sg-toast {
+  top: 100px;
+}
+/* the keys: while the countdown runs (the bottom edge belongs to the floating emotes) */
+.sg-pad.pad-hud .sg-keys {
+  left: 12px;
+  right: auto;
+  top: 74px;
+  bottom: auto;
+  max-width: 180px;
+  text-align: left;
+  font-size: 15px;
+  color: #fff;
+}
+.sg-pad.pad-hud .sg-pcount.hidden ~ .sg-keys {
+  display: none;
+}
+
 .sg-pbreak {
   gap: 12px;
   text-align: center;

@@ -951,6 +951,73 @@ test(
 );
 
 test(
+  'browser: Schlangengrube on a PC – the pit fills the screen, the keys steer, also after a crash',
+  { skip },
+  async () => {
+    const { host, code, cookie } = await lobbyWithPlayer('PcSnake');
+    const { page, errors, close } = await open(`/${code}`, cookie);
+    try {
+      await page.waitForSelector('.emote-float:not(.hidden) .emote-btn', { timeout: 10_000 });
+      host.send({ t: 'select', gameId: 'snake' });
+      await host.wait(
+        (m) => m.t === 'room' && m.selectedGame === 'snake' && m.players?.length >= 1,
+        5_000,
+        'snake selected with the player',
+      );
+      host.send({
+        t: 'start',
+        gameId: 'snake',
+        settings: { rounds: 1, roundTime: 120, walls: 'death' },
+      });
+      await host.game('intro');
+      host.send({ t: 'next' });
+      const { goAt } = await host.game('play');
+      // the picture as wide as the window, the pad see-through over it, nothing to touch
+      const pcLayout = async (when: string) => {
+        const s = await page.evaluate<Record<string, unknown>>(
+          `(() => { const el = document.querySelector('.sg-pad'), cs = getComputedStyle(el);
+            return { hud: el.matches('.pad-desk.pad-hud'), bg: cs.backgroundImage,
+              pad: el.getBoundingClientRect().width === innerWidth,
+              tv: document.querySelector('.tv-pane').getBoundingClientRect().width === innerWidth }; })()`,
+        );
+        assert.deepEqual(s, { hud: true, bg: 'none', pad: true, tv: true }, when);
+        assert.equal(await page.locator('pp-joystick').isVisible(), false, `${when}: no stick`);
+        assert.equal(await page.locator('pp-button').isVisible(), false, `${when}: no button`);
+      };
+      await page.waitForSelector('.sg-pad.pad-hud', { timeout: 10_000 });
+      await pcLayout('at the start');
+      await page.waitForSelector('.sg-keys', { state: 'visible', timeout: 2_000 });
+      if (process.env.PP_SHOT) await page.screenshot({ path: `${process.env.PP_SHOT}.count.png` });
+      const hud = (await page.locator('.sg-hud').boundingBox())!;
+      const vw = await page.evaluate<number>('innerWidth');
+      assert.ok(hud.x < 20 && hud.y < 40 && hud.x + hud.width < vw / 2, JSON.stringify(hud));
+      // a click on the picture stays on the page: the keys still play
+      await page.mouse.click(vw * 0.4, 400);
+      await page.waitForTimeout(Math.max(0, goAt - Date.now()) + 100);
+      // straight up until the wall ends it
+      await page.keyboard.down('ArrowUp');
+      await host.event(
+        (e: Msg) => e.e === 'tick' && Math.sin(e.p[0][2] / 100) < -0.98,
+        5_000,
+        'ArrowUp turns the snake up',
+      );
+      if (process.env.PP_SHOT) await page.screenshot({ path: `${process.env.PP_SHOT}.play.png` });
+      await page.waitForSelector('.sg-pad.dead', { timeout: 15_000 });
+      await page.keyboard.up('ArrowUp');
+      await pcLayout('crashed');
+      await page.waitForTimeout(400);
+      if (process.env.PP_SHOT) await page.screenshot({ path: `${process.env.PP_SHOT}.dead.png` });
+      await page.waitForSelector('.sg-pad:not(.dead)', { timeout: 10_000 });
+      await pcLayout('back in the pit');
+      assert.deepEqual(errors, []);
+    } finally {
+      await close();
+      host.close();
+    }
+  },
+);
+
+test(
   'browser: a PC player in the lobby sees the host screen under the top bar – no phone UI',
   { skip },
   async () => {
