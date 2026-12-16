@@ -881,6 +881,44 @@ test(
   },
 );
 
+test(
+  'browser: a PC – one grid: the TV picture is see-through, not a second grid with smaller squares',
+  { skip },
+  async () => {
+    const { host, code, cookie } = await lobbyWithPlayer('PcGrid');
+    const { page, errors, close } = await open(`/${code}`, cookie);
+    try {
+      await page.waitForSelector('.emote-float:not(.hidden) .emote-btn', { timeout: 10_000 });
+      const frame = page.frameLocator('iframe.tv-frame');
+      await frame.locator('body.embed.see-through').waitFor({ state: 'attached', timeout: 10_000 });
+      const bg = await page.evaluate<string[]>(`(() => {
+      const doc = document.querySelector('iframe.tv-frame').contentDocument;
+      const look = (el) => { const s = getComputedStyle(el); return s.backgroundColor + ' ' + s.backgroundImage; };
+      return [look(doc.documentElement), look(doc.body), look(document.querySelector('.tv-pane'))];
+    })()`);
+      assert.deepEqual(
+        bg,
+        Array(3).fill('rgba(0, 0, 0, 0) none'),
+        "nothing painted over the page's grid",
+      );
+      if (process.env.PP_SHOT) {
+        await page.screenshot({ path: `${process.env.PP_SHOT}.lobby.png` });
+        host.send({ t: 'addBot' });
+        host.send({ t: 'select', gameId: 'quiz' });
+        await host.wait((m) => m.t === 'room' && m.selectedGame === 'quiz', 5_000, 'quiz');
+        host.send({ t: 'start', gameId: 'quiz', settings: {} });
+        await host.game('intro');
+        await page.waitForTimeout(1500);
+        await page.screenshot({ path: `${process.env.PP_SHOT}.intro.png` });
+      }
+      assert.deepEqual(errors, []);
+    } finally {
+      await close();
+      host.close();
+    }
+  },
+);
+
 for (const [game, scene, stage, a] of [
   ['geo', 'guess', '.wf.geo-p .wf-stage .geo-map-wrap', 'pin'],
   ['wimmel', 'search', '.wf.wm-p .wf-stage .wm-pscene', 'lock'],
