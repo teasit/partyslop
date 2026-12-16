@@ -260,6 +260,72 @@
   flex: 1;
   min-height: 0;
 }
+
+/* PictureColumns (/js/ui/columns.tsx): upright one column, the wrappers aren't there … */
+.pcols-head,
+.pcols-pic,
+.pcols-controls {
+  display: contents;
+}
+/* … a phone held sideways: the picture left, the head right, the controls scroll below it */
+@media (orientation: landscape) and (max-height: 500px) {
+  .pcols {
+    /* the height of the game area (the shell's padding: 8px above, the home bar below) */
+    --pcols-h: calc(var(--app-h, 100dvh) - 8px - max(8px, env(safe-area-inset-bottom)));
+    --pcols-gap: 12px;
+    /* the widest the picture may be: the controls keep at least 260 px */
+    --pcols-pic-max: calc(100cqw - 260px - var(--pcols-gap));
+    container-type: inline-size;
+    display: grid;
+    grid-template:
+      'pic head' auto
+      'pic controls' minmax(0, 1fr)
+      / auto minmax(0, 1fr);
+    column-gap: var(--pcols-gap);
+    row-gap: 6px;
+    height: var(--pcols-h);
+    flex: none;
+  }
+  /* the game's own column may centre its items: the areas fill their cells */
+  .pcols > .pcols-pic,
+  .pcols > .pcols-head,
+  .pcols > .pcols-controls {
+    align-self: stretch;
+    justify-self: stretch;
+  }
+  .pcols > .pcols-pic {
+    grid-area: pic;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+    height: 100%;
+    overflow: hidden;
+  }
+  .pcols > .pcols-head {
+    grid-area: head;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+  .pcols > .pcols-controls {
+    grid-area: controls;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+    /* a size container: 100cqw inside is the column's width (e.g. a rack of tiles in one row) */
+    container-type: inline-size;
+    /* room for the rings of the buttons at the edge */
+    padding: 4px;
+    margin: -4px;
+  }
+}
 .g-prompt {
   font-size: 1.2em;
   line-height: 1.2;
