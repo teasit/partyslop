@@ -31,6 +31,7 @@ import {
 import { screen, type ScreenProps } from '/js/ui/screen.js';
 import { Emoji, Face, IconText, PlayerIntro, TimerBar } from '/js/ui/components.js';
 import { Pins } from './host.js';
+import { portraitOnly } from '/js/common/landscape.js';
 import type { PlayerApi } from '/js/common/api.js';
 import type {
   BowlingCard,
@@ -46,14 +47,27 @@ type Props<S extends View['screen']> = ScreenProps<V<S>, Api>;
 
 useCss('/games/bowling/bowling.css');
 
-/** Phone of Bowling: the phone is the ball. */
+/**
+ * From pressing the ball until the throw is sent (or called off): the phone is swung and the page
+ * may turn – portraitOnly's gate waits till it's over.
+ */
+let throwing = false;
+
+/** Phone of Bowling: the phone is the ball – played upright only (portraitOnly). */
 export function mount(root: HTMLElement, api: Api) {
   probeMotion();
+  const gateOff = portraitOnly(root, { busy: () => throwing });
   return screenRouter<View, Api>(
     root,
     api,
     { intro: screen(Intro), wait: screen(Wait), aim: screen(Aim), rolled: screen(Rolled) },
-    { cls: 'bowl-p' },
+    {
+      cls: 'bowl-p',
+      onDestroy: () => {
+        throwing = false;
+        gateOff();
+      },
+    },
   );
 }
 
@@ -242,6 +256,7 @@ function Aim({ data: x, api }: Props<'aim'>) {
     thrown.current = true;
     nudge();
     send({ a: 'throw', swing, swipe, rec });
+    throwing = false;
     circle.current!.classList.add('gone');
     setStatus(
       swipe ? '' : t(`bowling.timing.${timingClass(swing.timing)}`),
@@ -323,6 +338,7 @@ function Aim({ data: x, api }: Props<'aim'>) {
         e.preventDefault();
         if (thrown.current || ses || !recent.length) return;
         ses = new ThrowSession(recent, recent[recent.length - 1].t);
+        throwing = true;
         setCircle('settling');
         vibrate(20);
         send({ a: 'hold' });
@@ -337,6 +353,7 @@ function Aim({ data: x, api }: Props<'aim'>) {
         if (what === 'cancel') {
           // let go before the swing: nothing thrown, press again
           ses = null;
+          throwing = false;
           send({ a: 'cancel' });
           f().setStatus(
             t(state === 'settling' ? 'bowling.player.notReady' : 'bowling.player.cancelled'),
@@ -382,6 +399,7 @@ function Aim({ data: x, api }: Props<'aim'>) {
         }
         if (!r || (r.backswing < 15 && r.speed < 1)) {
           ses = null;
+          throwing = false;
           send({ a: 'cancel' });
           f().setStatus(t('bowling.player.noSwing'), 'err');
           return;
@@ -396,6 +414,7 @@ function Aim({ data: x, api }: Props<'aim'>) {
       return () => {
         stop();
         clearTimeout(fallback);
+        throwing = false;
         circleEl.removeEventListener('touchstart', down);
         circleEl.removeEventListener('touchend', up);
         circleEl.removeEventListener('touchcancel', up);
@@ -416,6 +435,7 @@ function Aim({ data: x, api }: Props<'aim'>) {
         e.preventDefault();
         if (thrown.current) return;
         pts = [at(e)];
+        throwing = true;
         circleEl.classList.add('held');
         send({ a: 'hold' });
       };
@@ -439,6 +459,7 @@ function Aim({ data: x, api }: Props<'aim'>) {
         const dist = a.y - z.y;
         pts = [];
         if (dist < 60 || vy < 0.3) {
+          throwing = false;
           send({ a: 'cancel' });
           f().setStatus(t('bowling.player.swipe'), 'err');
           return;
@@ -472,6 +493,8 @@ function Aim({ data: x, api }: Props<'aim'>) {
         circleEl.removeEventListener('mousedown', start);
         window.removeEventListener('mousemove', move);
         window.removeEventListener('mouseup', end);
+
+        throwing = false;
       };
     }
   }, [motion]);

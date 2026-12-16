@@ -31,6 +31,11 @@
       "button": "Vollbild & quer",
       "soon": "Gespielt wird mit dem Handy quer"
     },
+    "portrait": {
+      "title": "Handy hochkant halten!",
+      "text": "Dieses Spiel geht nur im Hochformat. Ist die Bildschirmdrehung gesperrt, entsperre sie kurz.",
+      "button": "Vollbild & hochkant"
+    },
     "ok": "OK",
     "cancel": "Abbrechen",
     "save": "Speichern",
