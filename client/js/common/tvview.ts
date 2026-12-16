@@ -40,6 +40,16 @@ export interface TvView {
   setPc(on: boolean): void;
 }
 
+/**
+ * A PC plays: its page is the host screen in a frame, with no team picker of its own – the player
+ * picks a team in the frame's team columns (js/host/lobby.tsx), the page sends it.
+ */
+declare global {
+  interface Window {
+    psTeam?: { on: () => boolean; pick: (team: number) => void };
+  }
+}
+
 const SPLIT_KEY = 'pp_tv_split';
 /** the narrowest window with the picture next to the controls (an iPad mini is 744 CSS px) */
 const SPLIT_MIN = 744;

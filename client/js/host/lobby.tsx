@@ -36,7 +36,10 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
   const settings = gameSettings((m) => api.send(m), { click: () => audio.click() });
   let room: HostRoomMsg | null = null;
   let shownPlayers = new Set<string>();
-  /** pick = the game list, setup = settings (+ teams) of the selected game */
+  /**
+   * pick = the game list, setup = settings (+ teams) of the selected game – the room's step
+   * (HostRoomMsg.setup): every screen shows the same, and the players pick teams only in setup
+   */
   let step: 'pick' | 'setup' = 'pick';
   /** the selected game's card in the picker, scrolled into view when the selection changes */
   let selectedCard: HTMLElement | null = null;
@@ -126,16 +129,23 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
 
   el.append(head, left, h('div.main', pickPanel, setupPanel), h('div.right', playersPanel));
 
+  /** "Weiter" / "Zurück" here: the room learns it (the other screens and the phones follow) */
   function setStep(s: 'pick' | 'setup') {
     if (s === step) return;
     audio.click();
+    api.send({ t: 'lobbyStep', setup: s === 'setup' });
+    showStep(s);
+    (s === 'setup' ? startBtn : nextBtn).focus({ preventScroll: true });
+  }
+
+  function showStep(s: 'pick' | 'setup') {
+    if (s === step) return;
     step = s;
     pickPanel.classList.toggle('hidden', s !== 'pick');
     setupPanel.classList.toggle('hidden', s !== 'setup');
     renderPlayers();
     if (s === 'setup') renderSettings();
     else updateStart();
-    (s === 'setup' ? startBtn : nextBtn).focus({ preventScroll: true });
   }
 
   // ------------------------------------------------------------ render
@@ -172,6 +182,22 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
     return row;
   }
 
+  /** this screen has the owner's buttons (a TV, or the owner's lobby in the player page) */
+  function controls(): boolean {
+    const b = document.body.classList;
+    return !b.contains('viewer') || b.contains('control');
+  }
+
+  /** The page around this screen when a PC plays there (window.psTeam, see tvview.ts). */
+  function pcTeam() {
+    try {
+      const pc = window.parent !== window ? window.parent.psTeam : null;
+      return pc?.on() ? pc : null;
+    } catch {
+      return null; // a page of another origin around us
+    }
+  }
+
   function needsMotion(): boolean {
     const g = room?.games.find((x) => x.id === room?.selectedGame);
     return !!g?.needs?.includes('motion');
@@ -196,18 +222,35 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
       step === 'setup' && !!teams && (teams.optional || (teams.enabled && !!list.length));
     teamTools.classList.toggle('hidden', !tools);
     draw(teamTools, tools && <TeamTools teams={teams} send={send} />);
-    // teams are decided on the settings page (step 2)
-    if (step === 'setup' && teams?.enabled && list.length) {
+    // teams are decided on the settings page (step 2) – or here at once when nobody has that
+    // step (the owner hosts with the phone's remote, see TeamsInfo.picking)
+    if ((step === 'setup' || teams?.picking) && teams?.enabled && list.length) {
       playersGrid.classList.add('teams');
+      // a PC plays: its page is this screen, the player joins a team with a click on it
+      const pc = teams.picking ? pcTeam() : null;
       const cols = teams.list.map((tm) =>
-        h('div.team-col', { style: { '--team': tm.color } }, h('div.team-name', tm.name)),
+        h(
+          `div.team-col${pc ? '.pickable' : ''}`,
+          {
+            style: { '--team': tm.color },
+            onclick: pc
+              ? () => {
+                  audio.click();
+                  pc.pick(tm.id);
+                }
+              : null,
+          },
+          h('div.team-name', tm.name),
+        ),
       );
       const free = h('div.team-col.free', h('div.team-name', t('lobby.noTeam')));
+      if (pc) playersGrid.append(h('div.team-hint', t('player.pickTeam')));
       for (const p of list) {
         const a = playerRow(p);
-        // click moves a player to the next team
+        // the owner's click moves a player to the next team (on a PC the column takes the others)
         a.addEventListener('click', (e) => {
-          if ((e.target as HTMLElement).closest('.kick')) return;
+          if ((e.target as HTMLElement).closest('.kick') || !controls()) return;
+          e.stopPropagation();
           audio.click();
           api.send({
             t: 'setTeam',
@@ -393,6 +436,7 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
       room = r;
       // another rating: other content sets are offered and selected
       if (prevRating && prevRating !== r.rating) settings.forget();
+      showStep(r.setup ? 'setup' : 'pick');
       // the QR code leads straight into this lobby: <joinUrl>/<code>
       const joinWithCode = lobbyLink(r.joinUrl, r.code);
       if (qrImg.dataset.url !== joinWithCode) {

@@ -420,6 +420,18 @@ test(
       'team game selected',
     );
     assert.equal(r.teams.count, 2);
+    // with a TV the players pick their teams once it went on to the settings ("Weiter")
+    assert.equal(r.setup, false);
+    assert.equal(r.teams.picking, false);
+    const pr = await phones[0].ws.wait(
+      (m) => m.t === 'room' && m.selectedGame === 'taboo',
+      3000,
+      'the phone sees the team game',
+    );
+    assert.equal(pr.teams.picking, false);
+    host.send({ t: 'lobbyStep', setup: true });
+    await host.wait((m) => m.t === 'room' && m.setup && m.teams.picking, 3000, 'setup step');
+    await phones[0].ws.wait((m) => m.t === 'room' && m.teams.picking, 3000, 'phones may pick');
     phones[0].ws.send({ t: 'team', team: 1 });
     phones[1].ws.send({ t: 'team', team: 1 });
     phones[2].ws.send({ t: 'team', team: 7 }); // invalid

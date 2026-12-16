@@ -9,9 +9,9 @@ import { skip, useBrowser } from './browser-kit.ts';
 const b = useBrowser({ MODERATOR_PROVIDER: 'mock' });
 
 /** A guest's phone in the lobby (its cookie). */
-async function guestOf(code: string) {
+async function guestOf(code: string, name = 'Gast') {
   const cookie = await newDevice(b.srv, code);
-  await req('POST', `${b.srv.P}/api/profiles`, { cookie, body: { name: 'Gast' } });
+  await req('POST', `${b.srv.P}/api/profiles`, { cookie, body: { name } });
   return cookie;
 }
 
@@ -148,6 +148,76 @@ test('browser: a TV comes and goes, the picture on a PC runs on', { skip }, asyn
     await ctx.close();
   }
 });
+
+test(
+  'browser: on PCs the teams are picked in the host screen after "Weiter"',
+  { skip },
+  async () => {
+    const { cookie } = await newHost(b.srv, 'PcHost');
+    const [name, value] = cookie.split('=');
+    // a low window: the lobby's three columns still end at the same height
+    const ctx = await b.browser.newContext({ viewport: { width: 1280, height: 640 } });
+    await ctx.addCookies([{ name, value, url: b.srv.P }]);
+    const guests = await b.browser.newContext({ viewport: { width: 1280, height: 640 } });
+    try {
+      const { page, errors } = await b.openIn(ctx, '/?host');
+      await page.waitForURL(/\/tv\/[A-Z]{5}$/, { timeout: 10_000 });
+      const code = page.url().slice(-5);
+      await page.click('.play-here', { timeout: 10_000 });
+      const host = page.frameLocator('.tv-frame');
+      await host.locator('.game-card').first().waitFor();
+      // a second player on a PC
+      const [gn, gv] = (await guestOf(code, 'PcGast')).split('=');
+      await guests.addCookies([{ name: gn, value: gv, url: b.srv.P }]);
+      const { page: pc, errors: pcErrors } = await b.openIn(guests, `/${code}`);
+      const view = pc.frameLocator('.tv-frame');
+      await view.locator('.game-card').first().waitFor({ timeout: 10_000 });
+
+      const bottoms = await host
+        .locator('.join-panel, .pick-panel, .players-panel')
+        .evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().bottom)));
+      assert.equal(new Set(bottoms).size, 1, `the columns end together: ${bottoms}`);
+
+      // a team game selected: nobody picks yet, there is no picker beside the host screen
+      await host.locator('.game-card', { hasText: 'Epochen' }).click();
+      await view.locator('.game-card.selected', { hasText: 'Epochen' }).waitFor();
+      assert.equal(await pc.locator('.team-picker').count(), 0);
+      assert.equal(await view.locator('.team-col').count(), 0);
+      // "Weiter": the teams take the place of the player list, on the other PC too
+      await host.locator('.pick-panel .start-row .btn.yellow').click();
+      await view.locator('.setup-panel:not(.hidden)').waitFor({ timeout: 5_000 });
+      const blue = view.locator('.team-col.pickable').nth(1);
+      await blue.waitFor({ timeout: 5_000 });
+      assert.equal(await pc.locator('.team-picker').count(), 0);
+      // the read-only screen shows the game's settings too
+      await view
+        .locator('.setup-panel .settings .btn.selected')
+        .first()
+        .waitFor({ timeout: 5_000 });
+      if (process.env.SHOTS) await pc.screenshot({ path: `${process.env.SHOTS}/pc-setup.png` });
+      await blue.click();
+      await host
+        .locator('.team-col')
+        .nth(1)
+        .locator('.player-row', { hasText: 'PcGast' })
+        .waitFor({ timeout: 5_000 });
+      // all players in the teams column are as wide as it
+      const widths = await host
+        .locator('.team-col .player-row')
+        .evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().width)));
+      assert.equal(new Set(widths).size, 1, `rows of one width: ${widths}`);
+      // "Zurück": the game list again, everywhere
+      // (dispatched: the floating emotes may lie over the button in this low window)
+      await host.locator('.setup-panel .start-row .btn.ghost').dispatchEvent('click');
+      await view.locator('.pick-panel:not(.hidden)').waitFor({ timeout: 5_000 });
+      if (process.env.SHOTS) await pc.screenshot({ path: `${process.env.SHOTS}/pc-teams.png` });
+      assert.deepEqual([...errors, ...pcErrors], []);
+    } finally {
+      await guests.close();
+      await ctx.close();
+    }
+  },
+);
 
 test(
   'browser: a host screen the browser keeps for "back" leaves the lobby at once',
