@@ -350,17 +350,8 @@ class Wimmel extends RoundGame<WimmelTypes, WimmelSettings> {
   }
 
   scoresView(deltas: Record<string, number>) {
-    this.phase = 'scores';
-    const standings = this.standings().map((r) => ({ ...r, delta: deltas[r.pid] || 0 }));
     const last = this.round >= this.rounds;
-    this.ctx.host({ screen: 'scores', key: `s${this.round}`, standings, last });
-    const by = new Map(standings.map((r) => [r.pid, r]));
-    this.ctx.allPlayers((pid) => ({
-      screen: 'scores',
-      key: `s${this.round}`,
-      ...(by.get(pid) || {}),
-      players: standings.length,
-    }));
+    this.sendStandings(`s${this.round}`, last, deltas);
     if (!last) this.modStandings(this.round, this.rounds, deltas);
     this.after(SCORES_MS, () => this.wanted());
   }

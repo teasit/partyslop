@@ -1,6 +1,6 @@
-import { useEffect, useState } from 'preact/hooks';
+import { useState } from 'preact/hooks';
 import { useCss, screenRouter } from '/js/common/ui.js';
-import { screen, useGameEvent, type ScreenProps } from '/js/ui/screen.js';
+import { screen, type ScreenProps, useAttention, useGameEvent } from '/js/ui/screen.js';
 import { Face, IconText, PlayerIntro, PlayerMessage, TimerBar } from '/js/ui/components.js';
 import { WideFrame, useWide } from '/js/ui/wide.js';
 import { Board, Hand, lost, phaseText, resultText } from './board.js';
@@ -109,12 +109,12 @@ function Play({ data: x, api }: Props<'play'>) {
   };
   // 📳 your move (every move has its own deadline): buzz now and shortly before the time is up;
   // taking a stone right after your own mill needs no extra buzz
-  const owes = !!a && !b.result;
-  useEffect(() => {
-    api.attention(
-      owes ? { key: `${x.key}:${b.endsAt}`, endsAt: b.endsAt, turn: a!.kind !== 'remove' } : null,
-    );
-  }, [owes, x.key, b.endsAt, a?.kind]);
+  useAttention(
+    api,
+    !!a && !b.result
+      ? { key: `${x.key}:${b.endsAt}`, endsAt: b.endsAt, turn: a!.kind !== 'remove' }
+      : null,
+  );
   const res = resultText(api, b);
   const w = b.result?.winner;
   const wide = useWide();

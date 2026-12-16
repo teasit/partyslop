@@ -1,13 +1,15 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useRef, useState } from 'preact/hooks';
 import { RevealList } from '/js/ui/reveal.js';
 import { useCss, screenRouter } from '/js/common/ui.js';
-import { screen, useGameEvent, useOnce, type ScreenProps } from '/js/ui/screen.js';
+import { screen, type ScreenProps, useAttention, useGameEvent, useOnce } from '/js/ui/screen.js';
 import { Face, PlayerIntro, PlayerMessage, TextEntry, TimerBar } from '/js/ui/components.js';
 import type { TextEntry as TextEntryWidget } from '/js/common/textinput.js';
-import { LETTERS, Words } from './words.js';
+import { Words } from './words.js';
 import type { GamePart } from '/shared/protocol.js';
 import type { PlayerApi } from '/js/common/api.js';
 import type { SaladAudienceView, SaladPlayerView, SaladTypes, Tile } from '/shared/games/salad.js';
+import { AllDone, PhoneVote } from '/js/ui/vote.js';
+import { PlayerScores, Points } from '/js/ui/scores.js';
 
 type Api = PlayerApi<SaladTypes>;
 type Ev = GamePart<SaladTypes, 'playerEvent'>;
@@ -31,7 +33,7 @@ export function mount(root: HTMLElement, api: Api) {
       build: screen(Build),
       vote: screen(Vote),
       result: screen(Result),
-      scores: screen(Scores),
+      scores: screen(PlayerScores),
     },
     { fallback: screen(Wait) },
   );
@@ -74,22 +76,6 @@ function TopRow({
   );
 }
 
-function AllDone({ api }: { api: Api }) {
-  return (
-    <div class="p-center">
-      <div class="qp-big">✔</div>
-      <div class="muted blink">{api.t('salad.player.allDone')}</div>
-    </div>
-  );
-}
-
-/** 📳 buzz shortly before the end while there is something to do. */
-function useOwes(api: Api, owes: boolean, x: { key: string; endsAt: number }) {
-  useEffect(() => {
-    api.attention(owes ? { key: x.key, endsAt: x.endsAt } : null);
-  }, [owes, x.key, x.endsAt]);
-}
-
 function Write({ data: x, api }: Props<'write'>) {
   const { t, vibrate } = api;
   const entry = useRef<TextEntryWidget | null>(null);
@@ -98,7 +84,7 @@ function Write({ data: x, api }: Props<'write'>) {
   useGameEvent<Ev>((e) => {
     if (e.e === 'short') entry.current?.setError(t('salad.player.short', { n: e.minWords }));
   });
-  useOwes(api, !!x.current, x);
+  useAttention(api, x.current ? x : null);
   return (
     <div class="g-col slp">
       <TopRow
@@ -133,7 +119,7 @@ function Write({ data: x, api }: Props<'write'>) {
             />
           </>
         ) : (
-          <AllDone api={api} />
+          <AllDone />
         )}
       </div>
     </div>
@@ -142,7 +128,7 @@ function Write({ data: x, api }: Props<'write'>) {
 
 function Build({ data: x, api }: Props<'build'>) {
   const { t } = api;
-  useOwes(api, !!x.current, x);
+  useAttention(api, x.current ? x : null);
   return (
     <div class="g-col slp">
       <TopRow
@@ -152,7 +138,7 @@ function Build({ data: x, api }: Props<'build'>) {
       />
       <TimerBar endsAt={x.endsAt} />
       <div class="g-col slp-build">
-        {x.current ? <Builder key={x.current.i} api={api} x={x} /> : <AllDone api={api} />}
+        {x.current ? <Builder key={x.current.i} api={api} x={x} /> : <AllDone />}
       </div>
     </div>
   );
@@ -240,49 +226,15 @@ function Builder({ api, x }: { api: Api; x: V<'build'> }) {
 }
 
 function Vote({ data: x, api }: Props<'vote'>) {
-  const { t, vibrate } = api;
-  const [picked, setPicked] = useState<number | null>(x.vote);
-  useGameEvent<Ev>((e) => {
-    if (e.e === 'voted') setPicked(e.id);
-  });
-  let mine = x.vote ?? picked;
-  if (mine != null && x.options[mine]?.censored) mine = null;
-  useOwes(api, x.canVote && mine == null, x);
   return (
-    <div class="g-col slp">
-      <TimerBar endsAt={x.endsAt} />
-      <div class="slp-prompt">{x.question}</div>
-      <div class="choices">
-        {!x.canVote && !api.audience ? (
-          <div class="p-center">
-            <div class="big">{t('salad.player.yourDuel')}</div>
-          </div>
-        ) : (
-          <>
-            <div class="lbl">{t(x.final ? 'salad.player.pickFinal' : 'salad.player.pick')}</div>
-            {x.options.map((o, i) =>
-              o.text == null && !o.censored ? null : (
-                <button
-                  key={o.id}
-                  class={mine === o.id ? 'card choice on' : 'card choice'}
-                  disabled={o.censored || x.mine === i || mine != null}
-                  onClick={() => {
-                    setPicked(o.id);
-                    vibrate(20);
-                    api.send({ a: 'vote', id: o.id });
-                  }}
-                >
-                  <span class="ck">{LETTERS[i]}</span>
-                  <span class="grow">{o.censored ? t('salad.censored') : o.text}</span>
-                  {x.mine === i && <span class="chip">{t('salad.player.mine')}</span>}
-                </button>
-              ),
-            )}
-          </>
-        )}
-      </div>
-      <div class="muted center">{mine != null ? t('salad.player.voted') : ''}</div>
-    </div>
+    <PhoneVote
+      api={api}
+      x={x}
+      cls="slp"
+      head={<div class="slp-prompt">{x.question}</div>}
+      label={api.t(x.final ? 'salad.player.pickFinal' : 'salad.player.pick')}
+      own={api.t('salad.player.yourDuel')}
+    />
   );
 }
 
@@ -295,9 +247,7 @@ function Result({ data: d, api }: Props<'result'>) {
   const best = d.options[0];
   return (
     <div class="p-center slp">
-      {mine != null && !api.audience && (
-        <div class={mine ? 'qp-points pop-in' : 'qp-points pop-in zero'}>{`+${mine}`}</div>
-      )}
+      {mine != null && !api.audience && <Points n={mine} />}
       <div class="slp-prompt">{d.question}</div>
       {best?.text && <Words api={api} words={best.words} cls="slp-best" />}
       {d.sweep && <div class="qp-big">{t('salad.sweep')}</div>}
@@ -306,7 +256,7 @@ function Result({ data: d, api }: Props<'result'>) {
         player={api.player}
         entries={d.options.map((o) => ({
           key: o.pid,
-          text: o.censored ? t('salad.censored') : <Words api={api} words={o.words} />,
+          text: o.censored ? t('common.vote.censored') : <Words api={api} words={o.words} />,
           authors: [o.pid],
           voters: o.voters,
           audience: o.audience,
@@ -331,19 +281,6 @@ function Result({ data: d, api }: Props<'result'>) {
         </div>
       )}
       {d.forfeit && <div class="muted">{t('salad.forfeit')}</div>}
-    </div>
-  );
-}
-
-function Scores({ data: d, api }: Props<'scores'>) {
-  const { t } = api;
-  return (
-    <div class="p-center">
-      {d.rank ? (
-        <div class="qp-big">{t('quiz.player.rank', { rank: d.rank, total: d.players })}</div>
-      ) : null}
-      <div class="title">{t('quiz.player.total', { n: d.score ?? 0 })}</div>
-      <div class="muted blink">{t('common.wait')}</div>
     </div>
   );
 }

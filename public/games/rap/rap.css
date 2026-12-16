@@ -240,7 +240,7 @@
   opacity: 0.5;
 }
 .rp-who,
-.rp-author {
+.rp-col .vt-author {
   display: flex;
   align-items: center;
   gap: 0.8vw;
@@ -248,16 +248,15 @@
   font-size: 0.9rem;
   color: var(--c);
 }
-.rp-author {
+.rp-col .vt-author {
   align-items: flex-end;
 }
-.rp-author b {
+.rp-col .vt-author b {
   margin-left: auto;
   font-size: 1rem;
-  color: var(--green);
 }
-.rp-author b.zero {
-  color: var(--muted);
+.rp-col .vt-voters {
+  justify-content: flex-start;
 }
 .rp-verse {
   display: flex;
@@ -287,15 +286,6 @@
 .rp-col .rp-punch {
   margin-bottom: 0.8vh;
 }
-.rp-censor {
-  position: absolute;
-  top: 0.6vh;
-  right: 0.4vw;
-  opacity: 0.35;
-}
-.rp-censor:hover {
-  opacity: 1;
-}
 .rp-badges {
   display: flex;
   gap: 1vw;
@@ -307,49 +297,6 @@
   display: inline-flex;
   align-items: center;
   gap: 0.3vw;
-}
-.rp-voters {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5vw;
-  min-height: 5vh;
-  align-items: center;
-}
-.rp-aud {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3vw;
-  color: var(--cyan);
-  font-size: 1.2rem;
-}
-.rp-stamp {
-  position: absolute;
-  top: -2vh;
-  right: -1vw;
-  font-family: var(--title);
-  font-size: 1.3rem;
-  color: var(--line);
-  background: var(--yellow);
-  padding: 0.8vh 1vw;
-  transform: rotate(8deg);
-  box-shadow: 0 0 0 var(--px) var(--line);
-}
-.rp-note {
-  text-align: center;
-  font-size: 1.5rem;
-  color: var(--orange);
-}
-.rp-foot {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 2vw;
-  min-height: 10vh;
-}
-.rp-count {
-  font-family: var(--title);
-  font-size: 0.6rem;
-  white-space: nowrap;
 }
 
 /* phone */

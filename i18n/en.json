@@ -70,7 +70,19 @@
       "refresh": "Refresh"
     },
     "by": "by",
-    "pickedBy": "picked by"
+    "pickedBy": "picked by",
+    "place": "Place {rank} of {total}",
+    "totalPoints": "{n} points in total",
+    "vote": {
+      "count": "{n}/{total} have voted",
+      "audience": "{n} from the audience",
+      "noAnswer": "(no answer)",
+      "censored": "(censored)",
+      "censor": "Censor",
+      "mine": "yours",
+      "voted": "Vote cast!",
+      "allDone": "All sent! Waiting for the others…"
+    }
   },
   "lobby": {
     "untranslatedTitle": "Not translated yet",

@@ -1,4 +1,5 @@
 import { RoundGame } from '../base.ts';
+import { Ballot } from '../../kit/ballot.ts';
 import {
   countEntries,
   builtinDir,
@@ -133,10 +134,7 @@ class Bluff extends RoundGame<BluffTypes, BluffSettings> {
   /** pid → lie */
   lies = new Map<string, string>();
   /** pid → option id */
-  votes = new Map<string, number>();
-  audVotes = new Map<string, number>();
-  /** option ids the host censored */
-  censored = new Set<number>();
+  ballot = new Ballot(() => this.ctx.participants());
   options: BluffOption[] = [];
   endsAt = 0;
 
@@ -171,9 +169,7 @@ class Bluff extends RoundGame<BluffTypes, BluffSettings> {
     this.q = this.questions[this.round++];
     this.phase = 'write';
     this.lies = new Map();
-    this.votes = new Map();
-    this.audVotes = new Map();
-    this.censored = new Set();
+    this.ballot.open([]);
     this.endsAt = Date.now() + this.s.writeTime * 1000;
     this.broadcast();
     this.after(this.s.writeTime * 1000 + 300, () => this.vote());
@@ -216,10 +212,10 @@ class Bluff extends RoundGame<BluffTypes, BluffSettings> {
       options: this.options.map((o) => ({
         id: o.id,
         text: o.text,
-        censored: this.censored.has(o.id),
+        censored: this.ballot.censored.has(o.id),
       })),
-      done: [...this.votes.keys()],
-      audience: this.audVotes.size,
+      done: [...this.ballot.votes.keys()],
+      audience: this.ballot.audience.size,
     };
   }
 
@@ -232,7 +228,7 @@ class Bluff extends RoundGame<BluffTypes, BluffSettings> {
       ...b,
       screen: 'vote',
       options: this.visibleOptions().map((o) => ({ id: o.id, text: o.text, mine: o === mine })),
-      vote: this.votes.get(pid) ?? null,
+      vote: this.ballot.votes.get(pid) ?? null,
     };
   }
 
@@ -243,12 +239,12 @@ class Bluff extends RoundGame<BluffTypes, BluffSettings> {
       ...b,
       screen: 'vote',
       options: this.visibleOptions().map((o) => ({ id: o.id, text: o.text })),
-      vote: pid ? (this.audVotes.get(pid) ?? null) : null,
+      vote: pid ? (this.ballot.audience.get(pid) ?? null) : null,
     };
   }
 
   visibleOptions() {
-    return this.options.filter((o) => !this.censored.has(o.id));
+    return this.options.filter((o) => !this.ballot.censored.has(o.id));
   }
 
   broadcast() {
@@ -294,49 +290,35 @@ class Bluff extends RoundGame<BluffTypes, BluffSettings> {
     }
     const opts = [{ text: this.q.a, truth: true, authors: [] as string[] }, ...groups.values()];
     this.options = shuffle(opts).map((o, i) => ({ ...o, id: i }));
+    this.ballot.open(this.options);
     this.endsAt = Date.now() + this.s.voteTime * 1000;
     this.broadcast();
     this.after(this.s.voteTime * 1000 + 300, () => this.reveal());
     this.waitFor(
-      (p) => this.votes.has(p),
+      (p) => this.ballot.votes.has(p),
       900,
       () => this.reveal(),
     );
   }
 
-  validVote(pid: string, id: number): boolean {
-    const o = this.options.find((x) => x.id === id);
-    return !!o && !this.censored.has(o.id) && !o.authors.includes(pid);
-  }
-
   onVote(pid: string, msg: Extract<BluffMsg, { a: 'vote' }>) {
-    const id = Number(msg.id);
-    if (this.votes.has(pid) || !this.validVote(pid, id)) return;
-    this.votes.set(pid, id);
+    if (!this.ballot.cast(pid, msg.id)) return;
     this.ctx.hostEvent({ e: 'done', pid });
     this.ctx.player(pid, this.playerView(pid));
     this.ctx.host(this.hostView());
   }
 
   onAudience(pid: string, msg: BluffMsg) {
-    if (msg.a !== 'vote' || this.phase !== 'vote' || this.audVotes.has(pid)) return;
-    const id = Number(msg.id);
-    if (!this.validVote(pid, id)) return;
-    this.audVotes.set(pid, id);
-    this.ctx.playerEvent(pid, { e: 'voted', id });
+    if (msg.a !== 'vote' || this.phase !== 'vote' || !this.ballot.cast(pid, msg.id, true)) return;
+    this.ctx.playerEvent(pid, { e: 'voted', id: msg.id });
     this.ctx.host(this.hostView());
   }
 
   override onHost(msg: HostMsg<BluffTypes>) {
     if (msg.a === 'next') return this.skip();
     // the host can censor an answer during the vote: it disappears, its votes are void
-    if (msg.a === 'censor' && this.phase === 'vote') {
-      const o = this.options.find((x) => x.id === Number(msg.id));
-      if (!o || o.truth || this.censored.has(o.id)) return;
-      this.censored.add(o.id);
-      for (const m of [this.votes, this.audVotes])
-        for (const [pid, id] of m) if (id === o.id) m.delete(pid);
-      this.broadcast();
+    if (msg.a === 'censor' && this.phase === 'vote' && !this.options[Number(msg.id)]?.truth) {
+      if (this.ballot.censor(msg.id)) this.broadcast();
     }
     return undefined;
   }
@@ -348,15 +330,15 @@ class Bluff extends RoundGame<BluffTypes, BluffSettings> {
     this.phase = 'reveal';
     const { ctx } = this;
     const opts = this.visibleOptions();
-    const res = scoreBluff(opts, this.votes, this.mult);
+    const res = scoreBluff(opts, this.ballot.votes, this.mult);
     const players = ctx.participants();
     for (const [pid, r] of res) {
       this.addScore(pid, r.points);
       if (r.fooled.length) ctx.stat(pid, 'fooled', r.fooled.length);
-      const others = players.filter((p) => p !== pid && this.votes.has(p));
+      const others = players.filter((p) => p !== pid && this.ballot.votes.has(p));
       if (others.length >= 2 && r.fooled.length === others.length) ctx.unlock(pid, 'pinocchio');
     }
-    for (const [pid, id] of this.votes) {
+    for (const [pid, id] of this.ballot.votes) {
       const o = opts.find((x) => x.id === id);
       if (o?.truth) {
         ctx.stat(pid, 'truths');
@@ -371,15 +353,15 @@ class Bluff extends RoundGame<BluffTypes, BluffSettings> {
     const order = [...opts].sort(
       (a, b) =>
         Number(a.truth) - Number(b.truth) ||
-        this.votersOf(a.id).length - this.votersOf(b.id).length,
+        this.ballot.votersOf(a.id).length - this.ballot.votersOf(b.id).length,
     );
     const reveal = order.map((o) => ({
       id: o.id,
       text: o.text,
       truth: o.truth,
       authors: o.authors,
-      voters: this.votersOf(o.id),
-      audience: [...this.audVotes.values()].filter((x) => x === o.id).length,
+      voters: this.ballot.votersOf(o.id),
+      audience: this.ballot.audienceOf(o.id),
       points: o.truth ? POINTS.truth * this.mult : POINTS.fooled * this.mult,
     }));
     const deltas = Object.fromEntries([...res].map(([pid, r]) => [pid, r.points]));
@@ -398,7 +380,7 @@ class Bluff extends RoundGame<BluffTypes, BluffSettings> {
     ctx.host(view);
     ctx.allPlayers((pid) => {
       const r = res.get(pid);
-      const voted = this.votes.get(pid);
+      const voted = this.ballot.votes.get(pid);
       const o = opts.find((x) => x.id === voted);
       return {
         screen: 'reveal',
@@ -437,23 +419,8 @@ class Bluff extends RoundGame<BluffTypes, BluffSettings> {
 
   modReveal: Record<string, unknown> | null = null;
 
-  votersOf(id: number): string[] {
-    return [...this.votes].filter(([, v]) => v === id).map(([pid]) => pid);
-  }
-
   showScores(deltas: Record<string, number>) {
-    this.phase = 'scores';
-    const standings = this.standings().map((r) => ({ ...r, delta: deltas[r.pid] || 0 }));
-    const last = this.round >= this.rounds;
-    this.ctx.host({ screen: 'scores', key: `scores${this.round}`, standings, last });
-    const by = new Map(standings.map((r) => [r.pid, r]));
-    this.ctx.allPlayers((pid) => ({
-      screen: 'scores',
-      key: `scores${this.round}`,
-      ...(by.get(pid) || {}),
-      players: standings.length,
-    }));
-    this.ctx.audience({ screen: 'wait', key: `scores${this.round}` });
+    this.sendStandings(`scores${this.round}`, this.round >= this.rounds, deltas);
     this.after(SCORES_MS, () => this.write());
     if (this.modReveal) {
       const round = this.round;
@@ -469,16 +436,11 @@ class Bluff extends RoundGame<BluffTypes, BluffSettings> {
   }
 
   finish() {
-    this.phase = 'done';
-    const { ctx } = this;
-    const standings = this.standings();
-    const winners = standings.filter((r) => r.rank === 1 && r.score > 0);
-    if (standings.length >= 3 && winners.length === 1) ctx.unlock(winners[0].pid, 'baron');
     if (this.rounds >= 3)
-      for (const [pid, n] of this.truthCount) if (n === this.rounds) ctx.unlock(pid, 'detector');
-    ctx.content().markUsed(this.questions.map((q) => q.key));
-    ctx.save();
-    ctx.finish(standings.map((r) => ({ id: r.pid, score: r.score })));
+      for (const [pid, n] of this.truthCount)
+        if (n === this.rounds) this.ctx.unlock(pid, 'detector');
+    this.ctx.content().markUsed(this.questions.map((q) => q.key));
+    this.finishRanked('baron');
   }
 
   // ---------------------------------------------------------------- plumbing

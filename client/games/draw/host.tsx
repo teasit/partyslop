@@ -186,13 +186,7 @@ function Turn({ data: x, api }: Props<'turn'>) {
               )}
             </div>
           </div>
-          <TimerBar
-            endsAt={x.endsAt}
-            label
-            onSecond={(s) => {
-              if (s <= 10 && s > 0) audio.tick(s <= 3);
-            }}
-          />
+          <TimerBar endsAt={x.endsAt} label tick={10} />
         </div>
         <div class="panel dr-side right">
           <div class="dr-feed-box">

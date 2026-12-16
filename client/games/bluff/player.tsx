@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import { useCss, screenRouter } from '/js/common/ui.js';
-import { screen, useGameEvent, useOnce, type ScreenProps } from '/js/ui/screen.js';
+import { screen, type ScreenProps, useAttention, useGameEvent, useOnce } from '/js/ui/screen.js';
 import { PlayerIntro, PlayerMessage, TextEntry, TimerBar } from '/js/ui/components.js';
 import type { TextEntry as TextEntryWidget } from '/js/common/textinput.js';
 import type { GamePart } from '/shared/protocol.js';
@@ -14,6 +14,8 @@ import {
   type BluffTypes,
 } from '/shared/games/bluff.js';
 import { RevealList } from '/js/ui/reveal.js';
+import { LETTERS } from '/js/ui/vote.js';
+import { PlayerScores, Points } from '/js/ui/scores.js';
 
 type Api = PlayerApi<BluffTypes>;
 /** Fire-and-forget events of the game. */
@@ -27,8 +29,6 @@ type PlayerWrite = Extract<V<'write'>, { lie: unknown }>;
 
 useCss('/games/bluff/bluff.css');
 
-const LETTERS = 'ABCDEFGHIJKLMNOP';
-
 /** Phone of "Lügenbaron" (also used by the audience: api.audience). */
 export function mount(root: HTMLElement, api: Api) {
   return screenRouter<View, Api, Ev>(
@@ -39,7 +39,7 @@ export function mount(root: HTMLElement, api: Api) {
       write: screen(Write),
       vote: screen(Vote),
       reveal: screen(Reveal),
-      scores: screen(Scores),
+      scores: screen(PlayerScores),
     },
     { fallback: screen(Wait) },
   );
@@ -96,10 +96,7 @@ function Write({ data, api }: Props<'write'>) {
       entry.current.setError(t('bluff.player.isTruth'));
     }
   });
-  const owes = !api.audience && !x.lie;
-  useEffect(() => {
-    if (!api.audience) api.attention(owes ? { key: x.key, endsAt: x.endsAt } : null);
-  }, [owes, x.key, x.endsAt]);
+  useAttention(api, !api.audience && !x.lie ? x : null);
   if (api.audience)
     return (
       <Top api={api} d={data}>
@@ -147,10 +144,7 @@ function Vote({ data: x, api }: Props<'vote'>) {
   let mine = x.vote ?? (picked && (api.audience || picked.on === x) ? picked.id : null);
   // a censored answer disappears together with its votes
   if (!x.options.some((o) => o.id === mine)) mine = null;
-  const owes = mine == null;
-  useEffect(() => {
-    api.attention(owes ? { key: x.key, endsAt: x.endsAt } : null);
-  }, [owes, x.key, x.endsAt]);
+  useAttention(api, mine == null ? x : null);
   return (
     <Top api={api} d={x}>
       <div class="lbl">
@@ -177,7 +171,7 @@ function Vote({ data: x, api }: Props<'vote'>) {
           );
         })}
       </div>
-      <div class="muted center">{mine != null ? t('bluff.player.voted') : ''}</div>
+      <div class="muted center">{mine != null ? t('common.vote.voted') : ''}</div>
     </Top>
   );
 }
@@ -194,9 +188,7 @@ function Reveal({ data: d, api }: Props<'reveal'>) {
     <div class="p-center bf-p">
       {mine && (
         <>
-          <div
-            class={mine.points ? 'qp-points pop-in' : 'qp-points pop-in zero'}
-          >{`+${mine.points}`}</div>
+          <Points n={mine.points} />
           <div class="muted">{points(mine.points)}</div>
           {mine.foundTruth ? (
             <div class="qp-big">{t('bluff.player.foundTruth')}</div>
@@ -243,20 +235,6 @@ function Reveal({ data: d, api }: Props<'reveal'>) {
               : null,
         }))}
       />
-    </div>
-  );
-}
-
-function Scores({ data: d, api }: Props<'scores'>) {
-  const { t } = api;
-  return (
-    <div class="p-center">
-      {d.rank ? (
-        <div class="qp-big">{t('quiz.player.rank', { rank: d.rank, total: d.players })}</div>
-      ) : null}
-      <div class="title">{t('quiz.player.total', { n: d.score ?? 0 })}</div>
-      {d.delta ? <div class="qp-points pop-in">{`+${d.delta}`}</div> : null}
-      <div class="muted blink">{t('common.wait')}</div>
     </div>
   );
 }
