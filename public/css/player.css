@@ -1389,8 +1389,8 @@ body.pc .wf-side {
 body.pc.tv-split .pad-desk:not(.pad-hud) {
   top: var(--topbar-h, 0px) !important;
 }
-/* the lobby (pc-solo), and a screen with nothing to do but watch (pc-watch: the game's intro, a pause):
-   only the host screen, full size */
+/* the lobby (pc-solo), and a screen with nothing to do but watch (pc-watch: the game's intro, a pause,
+   the result): only the host screen, full size */
 body.pc:is(.pc-solo, .pc-watch) .tv-pane {
   inset: 0;
 }
