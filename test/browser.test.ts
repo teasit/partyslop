@@ -704,7 +704,7 @@ test(
       });
       assert.equal(await page.locator('.tv-btn:visible, .emote-bar:visible').count(), 0);
       assert.equal(
-        await page.evaluate(`!!document.querySelector('.tv-frame').src.includes('control')`),
+        await page.evaluate(`!!document.querySelector('.tv-frame').hasAttribute('data-control')`),
         true,
       );
       assert.equal(await soundLook(), hostLook);
@@ -829,7 +829,7 @@ test(
       assert.match(shared.url, new RegExp(`/${code}$`));
       // no TV: the phone is the lobby's speaker – the TV view runs hidden and passes the lobby
       // music on to a guest with 🔊 on
-      await page.waitForSelector('.tv-pane.hidden iframe.tv-frame[src$="?embed&speaker"]', {
+      await page.waitForSelector('.tv-pane.hidden iframe.tv-frame[src][data-speaker]', {
         state: 'attached',
         timeout: 10_000,
       });
@@ -1136,7 +1136,7 @@ test(
       });
       // the read-only TV picture fills the page; no phone lobby, emote bar or 📺 toggle
       assert.equal(
-        await page.evaluate(`document.querySelector('.tv-frame').src.includes('control')`),
+        await page.evaluate(`document.querySelector('.tv-frame').hasAttribute('data-control')`),
         false,
       );
       assert.equal(

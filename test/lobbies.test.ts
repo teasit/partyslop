@@ -700,7 +700,7 @@ test('Song Quiz without a TV: the speaker says that the clip plays, the countdow
   await req('POST', `${srv.P}/api/profile/vip`, { cookie, body: { id: vip.id } });
   const owner = phoneWs(srv, dev, code);
   await owner.wait((m) => m.t === 'room' && m.vip, 3000, 'the remote');
-  const speaker = new Client(`ws://127.0.0.1:${srv.PP}/ws/tv?room=${code}&panel`, cookie);
+  const speaker = new Client(`ws://127.0.0.1:${srv.PP}/ws/tv?room=${code}`, cookie);
   await speaker.wait((m) => m.t === 'room');
   for (let i = 0; i < 3; i++) speaker.send({ t: 'addBot' });
   await owner.wait((m) => m.t === 'room' && m.players.length >= 4, 3000, 'bots');
@@ -775,7 +775,7 @@ test("the owner's lobby control on a PC: TV lobby commands, no TV", async () => 
   const r0 = await guest.wait((m) => m.t === 'room');
   assert.equal(r0.tv, undefined, 'no TV: a PC plays the sound itself');
   const panelOf = (cookie: string) =>
-    new Client(`ws://127.0.0.1:${srv.PP}/ws/tv?room=${code}&panel`, cookie);
+    new Client(`ws://127.0.0.1:${srv.PP}/ws/tv?room=${code}`, cookie);
   const panel = panelOf(`${vip.cookie}; ${dev}`);
   const sneaky = panelOf(guestDev);
   await panel.wait((m) => m.t === 'room');

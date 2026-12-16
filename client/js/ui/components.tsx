@@ -2,6 +2,7 @@
  * Shared Preact components for game screens (see ./screen.tsx). They render the same markup and
  * CSS classes as the DOM helpers in ../common/ui.ts, so they look the same and can be mixed.
  */
+import { usePageLayout } from './layout.js';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren, HTMLAttributes } from 'preact';
 import {
@@ -398,8 +399,11 @@ export function PlayerIntro({
   children?: ComponentChildren;
 }) {
   const hint = useMemo(() => (landscape ? landscapeHint() : null), [landscape]);
+  const box = useRef<HTMLDivElement>(null);
+  // a PC shows only the TV picture (it has the rules) – unless there is something to press here
+  usePageLayout('watch', () => !box.current!.querySelector('button, input, textarea, select'));
   return (
-    <div class="p-center g-pintro">
+    <div class="p-center g-pintro" ref={box}>
       {before}
       <GameIcon id={game} size={80} />
       <div class="qp-big">{title}</div>

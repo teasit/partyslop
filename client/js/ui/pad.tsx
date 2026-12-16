@@ -26,12 +26,8 @@ import { Controller, padSession, type ControllerOptions } from '../common/contro
 import { landscapeOnly } from '../common/landscape.js';
 import { wheelScrollsX } from '../common/dom.js';
 import { Emoji, IconText, useMount } from './components.js';
-import { WIDE_QUERY } from './wide.js';
-import { isPhone } from '../common/device.js';
+import { isPc } from '../common/device.js';
 import type { PlayerApi } from '../common/api.js';
-
-/** A PC (big screen, mouse and keyboard): a game pad is played with the keys there. */
-export const isPadDesk = () => matchMedia(`${WIDE_QUERY} and (pointer: fine)`).matches;
 
 /**
  * While the pad is shown: the screen stays on, full screen on the first touch and – with
@@ -41,8 +37,8 @@ export const isPadDesk = () => matchMedia(`${WIDE_QUERY} and (pointer: fine)`).m
  * and the pad lies over it, see-through (`.pad-hud`): only what the TV doesn't show (the game's
  * CSS keeps it in a corner). `desk: 'dock'`: the same, but the picture ends above a bar along the
  * bottom (`.pad-dock`, `--dock-h` high) where the game puts its buttons – for a game played with
- * many of them. `isPadDesk()` says whether to draw
- * them.
+ * many of them. `isPc()` (/js/common/device.js)
+ * says whether to draw them.
  */
 export function usePadSession(
   ref: RefObject<HTMLElement | null>,
@@ -51,7 +47,7 @@ export function usePadSession(
   // a PC (big screen, mouse and keyboard): the keys play, the TV picture next to the pad is the
   // field – the pad becomes a column beside it (or a HUD over it), without the touch stick and
   // buttons
-  const [pc] = useState(() => !!desk && isPadDesk());
+  const [pc] = useState(() => !!desk && isPc());
   // after every render: a pad whose `class` changes (its player is out) loses what was added to it
   useLayoutEffect(() => {
     const el = ref.current!;
@@ -120,7 +116,7 @@ export function EmoteStrip({
   cooldown: number;
   scroll?: boolean;
 }) {
-  const [list] = useState(() => (!isPhone() && isPadDesk() ? [] : api.emotes()));
+  const [list] = useState(() => (isPc() ? [] : api.emotes()));
   const strip = useRef<HTMLDivElement>(null);
   const until = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
