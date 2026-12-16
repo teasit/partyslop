@@ -1198,11 +1198,22 @@ body.pp-landscape #app {
 #app:has(.wf) {
   max-width: none;
 }
+/* the panels grow and shrink while playing: the scrollbar's room is always kept, so nothing moves
+   sideways when it comes and goes */
+.p-main:has(.wf) {
+  scrollbar-gutter: stable;
+}
 .wf {
   display: grid;
   grid-template-columns: minmax(0, 1fr) clamp(400px, 34vw, 640px);
   gap: 16px;
-  align-items: start;
+}
+/* on the columns, not `align-items` on the frame: a game's own class on it (its phone column) may
+   set that – a centred stage jumps whenever the panels change their height, a stretched one
+   doesn't stick */
+.wf-stage,
+.wf-side {
+  align-self: start;
 }
 .wf-stage {
   position: sticky;

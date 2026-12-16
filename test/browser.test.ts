@@ -157,6 +157,40 @@ test(
 );
 
 test(
+  'browser: the stage of a PC layout stays put when the panels next to it grow',
+  { skip },
+  async () => {
+    const { page, errors, close } = await open('/preview.html?game=besiedeln&phone=main&nosettle');
+    try {
+      await page.waitForSelector('html[data-preview="ready"]', { timeout: 30_000 });
+      await page.waitForSelector('.wf.bsp .wf-stage .bs-island', { timeout: 10_000 });
+      // the page that scrolls, the stage and the panels: where they are and how high
+      const at = () =>
+        page.evaluate<{ stage: number[]; side: number[]; sideH: number }>(`(() => {
+          const r = (s) => document.querySelector(s).getBoundingClientRect();
+          const a = r('.wf-stage'), b = r('.wf-side');
+          return { stage: [a.x, a.y, a.width], side: [b.x, b.y, b.width], sideH: b.height };
+        })()`);
+      const build = await at();
+      // "Handeln" is much higher than "Bauen"
+      await page.locator('.bsp-tabs button').nth(1).click();
+      await page.waitForSelector('.bsp-trade', { timeout: 5_000 });
+      const trade = await at();
+      assert.ok(trade.sideH > build.sideH + 100, `panels ${build.sideH} → ${trade.sideH}`);
+      assert.deepEqual(trade.stage, build.stage, 'the stage does not move');
+      assert.deepEqual(trade.side, build.side, 'the panels start where they were');
+      // scrolled down to the log, the stage stays in view
+      await page.evaluate(`document.querySelector('.p-main').scrollTop = 300`);
+      const y = (await at()).stage[1];
+      assert.ok(y >= 0 && y <= build.stage[1], `the stage sticks to the top: ${y}`);
+      assert.deepEqual(errors, []);
+    } finally {
+      await close();
+    }
+  },
+);
+
+test(
   'browser: Schrabbeln on a PC – keys, clicks, right click and drag lay the word',
   { skip },
   async () => {
