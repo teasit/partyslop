@@ -3,7 +3,7 @@ import { useCss, screenRouter } from '/js/common/ui.js';
 import { serverNow } from '/js/common/ws.js';
 import { mic, type MicFrame } from '/js/common/mic.js';
 import { noteName, pitchDistance, foldToOctave } from '/shared/pitch.js';
-import { screen, useGameEvent, type ScreenProps } from '/js/ui/screen.js';
+import { screen, type ScreenProps, useAttention, useGameEvent } from '/js/ui/screen.js';
 import {
   Emoji,
   Face,
@@ -340,9 +340,7 @@ function Rate({ data: x, api }: Props<'rate'>) {
   const [picked, setPicked] = useState<number | null>(x.role === 'rater' ? x.stars : null);
   const mine = (x.role === 'rater' && x.stars != null ? x.stars : null) ?? picked;
   const owes = x.role === 'rater' && mine == null;
-  useEffect(() => {
-    if (x.role === 'rater') api.attention(owes ? { key: x.key, endsAt: x.endsAt } : null);
-  }, [owes, x.key, x.endsAt]);
+  useAttention(api, owes ? { key: x.key, endsAt: x.endsAt } : null);
   if (x.role === 'wait')
     return (
       <div class="p-center">

@@ -90,13 +90,7 @@ function Turn({ data: x, api }: Props<'turn'>) {
       <div class="tb-res-box">
         <Results api={api} results={x.results} />
       </div>
-      <TimerBar
-        endsAt={x.endsAt}
-        label
-        onSecond={(s) => {
-          if (s <= 10 && s > 0) audio.tick(s <= 3);
-        }}
-      />
+      <TimerBar endsAt={x.endsAt} label tick={10} />
     </>
   );
 }

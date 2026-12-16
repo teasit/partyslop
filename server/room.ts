@@ -1814,7 +1814,7 @@ export class Room {
       isAudience: (pid) => room.isAudience(pid),
       /** Set the view of all audience phones (game modules opt in with `audience: true`) */
       audience(data) {
-        if (ctx.disposed) return;
+        if (ctx.disposed || !room.d.games.get(gameId)?.audience) return;
         room.audienceView = { screen: 'game', game: gameId, data };
         for (const pid of room.audienceMembers()) room.sendPlayerView(pid);
       },

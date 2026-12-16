@@ -411,12 +411,7 @@ function Field({ data: x, api }: Props<'field'>) {
       <div class="sn-side">
         <div class="sn-time">
           <SigText s={clock} cls="sn-clock" />
-          <TimerBar
-            endsAt={x.done ? null : x.endsAt}
-            onSecond={(sec) => {
-              if (sec <= 10 && sec > 0) audio.tick(sec <= 3);
-            }}
-          />
+          <TimerBar endsAt={x.done ? null : x.endsAt} tick={10} />
         </div>
         <Board api={api} x={x} />
         <div class="sn-feed-title">

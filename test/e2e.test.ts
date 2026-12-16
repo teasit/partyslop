@@ -145,13 +145,14 @@ test('static files & i18n are served', async () => {
 test('full game flow', { timeout: 60_000 }, async () => {
   const host = await openHost(srv);
   await host.opened;
-  const room = await host.wait((m) => m.t === 'room');
+  // the emote pictures load in the background: the server is open before they are ready
+  const room = await host.wait(
+    (m) => m.t === 'room' && m.emotes.some((e) => e.type === 'img'),
+    5000,
+    'the image emote',
+  );
   assert.match(room.code, /^[A-Z]{5}$/);
   assert.match(room.joinUrl, new RegExp(`:${PP}$`));
-  assert.ok(
-    room.emotes.some((e) => e.type === 'img'),
-    'image emote prepared',
-  );
   assert.equal(room.emotes.length, 3, '2 emoji + 1 valid image (broken one skipped)');
   assert.equal(room.games[0].id, 'quiz');
 

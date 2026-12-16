@@ -22,5 +22,3 @@ export function Prompt({
     </div>
   );
 }
-
-export const LETTERS = 'ABCDEFGHIJKLMNOP';

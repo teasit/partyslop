@@ -1,4 +1,5 @@
 import { RoundGame } from '../base.ts';
+import { Ballot } from '../../kit/ballot.ts';
 import {
   countEntries,
   builtinDir,
@@ -288,9 +289,7 @@ class Salad extends RoundGame<SaladTypes, SaladSettings> {
   answers: Record<string, Word[]>[] = [];
   endsAt = 0;
   duelNo = -1;
-  votes = new Map<string, number>();
-  audVotes = new Map<string, number>();
-  censored = new Set<number>();
+  ballot = new Ballot(() => this.voters());
   options: { pid: string; words: Word[] | null }[] = [];
   /** pid → how often their words were in a winning answer */
   supplied = new Map<string, number>();
@@ -498,7 +497,7 @@ class Salad extends RoundGame<SaladTypes, SaladSettings> {
   onPlayer(pid: string, msg: SaladMsg) {
     if (msg.a === 'write' && this.phase === 'write') return this.onWrite(pid, msg);
     if (msg.a === 'answer' && this.phase === 'build') return this.onAnswer(pid, msg);
-    if (msg.a === 'vote' && this.phase === 'vote') return this.onVote(pid, msg, false);
+    if (msg.a === 'vote' && this.phase === 'vote') return this.onVote(pid, msg.id);
     return undefined;
   }
 
@@ -514,19 +513,17 @@ class Salad extends RoundGame<SaladTypes, SaladSettings> {
     this.duelNo++;
     if (this.duelNo >= this.duels.length) return this.showScores();
     this.phase = 'vote';
-    this.votes = new Map();
-    this.audVotes = new Map();
-    this.censored = new Set();
     const d = this.duels[this.duelNo];
     const ans = this.answers[this.duelNo];
     this.options = shuffle(d.authors.map((pid) => ({ pid, words: ans[pid] ?? null })));
+    this.ballot.open(this.options.map((o) => ({ authors: [o.pid], empty: !o.words })));
     const answered = this.options.filter((o) => o.words).length;
     this.endsAt = Date.now() + this.s.voteTime * 1000;
     if (answered < 2 || (!this.isFinal && !this.voters().length)) return this.result();
     this.broadcastVote();
     this.after(this.s.voteTime * 1000 + 300, () => this.result());
     this.waitFor(
-      (p) => this.votes.has(p),
+      (p) => this.ballot.has(p),
       800,
       () => this.result(),
       () => this.voters(),
@@ -541,8 +538,8 @@ class Salad extends RoundGame<SaladTypes, SaladSettings> {
   optionView(): VoteOption[] {
     return this.options.map((o, id) => ({
       id,
-      text: this.censored.has(id) || !o.words ? null : joinWords(o.words.map((w) => w.text)),
-      censored: this.censored.has(id),
+      text: this.ballot.censored.has(id) || !o.words ? null : joinWords(o.words.map((w) => w.text)),
+      censored: this.ballot.censored.has(id),
     }));
   }
 
@@ -558,61 +555,31 @@ class Salad extends RoundGame<SaladTypes, SaladSettings> {
     };
   }
 
-  hostVoteView() {
-    return {
-      ...this.voteBase(),
-      options: this.optionView(),
-      voters: this.voters(),
-      done: [...this.votes.keys()],
-      audience: this.audVotes.size,
-    };
+  /** `hostOnly`: the audience voted, nothing changes for the phones */
+  broadcastVote(hostOnly = false) {
+    const view = { ...this.voteBase(), options: this.optionView() };
+    this.ctx.host({ ...view, ...this.ballot.hostView() });
+    if (hostOnly) return;
+    this.ctx.allPlayers((pid) => ({ ...view, ...this.ballot.phoneView(pid) }));
+    this.ctx.audience({ ...view, ...this.ballot.phoneView(null) });
   }
 
-  broadcastVote() {
-    const base = this.voteBase();
-    const voters = this.voters();
-    this.ctx.host(this.hostVoteView());
-    this.ctx.allPlayers((pid) => ({
-      ...base,
-      options: this.optionView(),
-      mine: this.options.findIndex((o) => o.pid === pid),
-      canVote: voters.includes(pid),
-      vote: this.votes.get(pid) ?? null,
-    }));
-    this.ctx.audience({ ...base, options: this.optionView(), mine: -1, canVote: true, vote: null });
-  }
-
-  onVote(pid: string, msg: Extract<SaladMsg, { a: 'vote' }>, audience: boolean) {
-    const id = Number(msg.id);
-    const o = this.options[id];
-    if (!o || !o.words || this.censored.has(id) || o.pid === pid) return;
-    if (audience) {
-      if (this.audVotes.has(pid)) return;
-      this.audVotes.set(pid, id);
-      this.ctx.playerEvent(pid, { e: 'voted', id });
-      this.ctx.host(this.hostVoteView());
-      return;
-    }
-    if (!this.voters().includes(pid) || this.votes.has(pid)) return;
-    this.votes.set(pid, id);
+  onVote(pid: string, id: number) {
+    if (!this.ballot.cast(pid, id)) return;
     this.ctx.hostEvent({ e: 'vote', pid });
     this.broadcastVote();
   }
 
   onAudience(pid: string, msg: SaladMsg) {
-    if (msg.a === 'vote' && this.phase === 'vote') this.onVote(pid, msg, true);
+    if (msg.a !== 'vote' || this.phase !== 'vote' || !this.ballot.cast(pid, msg.id, true)) return;
+    this.ctx.playerEvent(pid, { e: 'voted', id: msg.id });
+    this.broadcastVote(true);
   }
 
   override onHost(msg: HostMsg<SaladTypes>) {
     if (msg.a === 'next') return this.skip();
-    if (msg.a === 'censor' && this.phase === 'vote') {
-      const id = Number(msg.id);
-      if (!this.options[id] || this.censored.has(id)) return undefined;
-      this.censored.add(id);
-      for (const m of [this.votes, this.audVotes])
-        for (const [p, v] of m) if (v === id) m.delete(p);
+    if (msg.a === 'censor' && this.phase === 'vote' && this.ballot.censor(msg.id))
       this.broadcastVote();
-    }
     return undefined;
   }
 
@@ -624,13 +591,9 @@ class Salad extends RoundGame<SaladTypes, SaladSettings> {
     this.stopTimer();
     const { ctx } = this;
     const d = this.duels[this.duelNo];
-    const votes = new Map(
-      [...this.votes]
-        .filter(([, id]) => !this.censored.has(id))
-        .map(([v, id]) => [v, this.options[id].pid]),
-    );
+    const votes = this.ballot.byAuthor();
     const answers = Object.fromEntries(
-      this.options.map((o, id) => [o.pid, this.censored.has(id) ? null : o.words]),
+      this.options.map((o, id) => [o.pid, this.ballot.censored.has(id) ? null : o.words]),
     );
     const res = scoreDuel(d.authors, answers, votes, {
       mult: this.isFinal ? 1 : this.round,
@@ -659,14 +622,14 @@ class Salad extends RoundGame<SaladTypes, SaladSettings> {
       question: d.question.text,
       options: this.options
         .map((o, id) => {
-          const words = this.censored.has(id) ? [] : o.words || [];
+          const words = this.ballot.censored.has(id) ? [] : o.words || [];
           return {
             pid: o.pid,
             words,
             text: words.length ? joinWords(words.map((w) => w.text)) : null,
-            censored: this.censored.has(id),
-            voters: [...votes].filter(([, p]) => p === o.pid).map(([v]) => v),
-            audience: [...this.audVotes.values()].filter((x) => x === id).length,
+            censored: this.ballot.censored.has(id),
+            voters: this.ballot.votersOf(id),
+            audience: this.ballot.audienceOf(id),
             points: res.points[o.pid] || 0,
             mix: res.mix.includes(o.pid),
           };
@@ -699,32 +662,15 @@ class Salad extends RoundGame<SaladTypes, SaladSettings> {
   }
 
   showScores() {
-    this.phase = 'scores';
-    const standings = this.standings();
-    const last = this.round >= this.totalRounds;
-    this.ctx.host({ screen: 'scores', key: `s${this.round}`, standings, last });
-    const by = new Map(standings.map((r) => [r.pid, r]));
-    this.ctx.allPlayers((pid) => ({
-      screen: 'scores',
-      key: `s${this.round}`,
-      ...(by.get(pid) || {}),
-      players: standings.length,
-    }));
-    this.ctx.audience({ screen: 'wait', key: `s${this.round}` });
+    this.sendStandings(`s${this.round}`, this.round >= this.totalRounds);
     this.after(SCORES_MS, () => this.nextRound());
     this.modStandings(this.round, this.totalRounds);
   }
 
   finish() {
-    this.phase = 'done';
-    const { ctx } = this;
-    const standings = this.standings();
-    const winners = standings.filter((r) => r.rank === 1 && r.score > 0);
-    if (standings.length >= 3 && winners.length === 1) ctx.unlock(winners[0].pid, 'chefkoch');
-    ctx.content().markUsed(this.usedQ);
-    ctx.content('salad-ice').markUsed(this.usedIce);
-    ctx.save();
-    ctx.finish(standings.map((r) => ({ id: r.pid, score: r.score })));
+    this.ctx.content().markUsed(this.usedQ);
+    this.ctx.content('salad-ice').markUsed(this.usedIce);
+    this.finishRanked('chefkoch');
   }
 
   report() {

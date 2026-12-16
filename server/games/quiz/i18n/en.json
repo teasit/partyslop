@@ -37,9 +37,6 @@
     "yourAnswer": "Your answer:",
     "noAnswer": "You didn't answer.",
     "placeRound": "Place {n} this round",
-    "rank": "Place {rank} of {total}",
-    "total": "{n} points in total",
-    "wait": "Back in a moment…",
     "tooHigh": "Too high – no points!"
   },
   "stats": {

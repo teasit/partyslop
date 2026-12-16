@@ -1,15 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { useCss, screenRouter } from '/js/common/ui.js';
 import { screen, useGameEvent, type ScreenProps, useMusic } from '/js/ui/screen.js';
-import {
-  DoneFaces,
-  Emoji,
-  Face,
-  HostIntro,
-  IconText,
-  Standings,
-  TimerBar,
-} from '/js/ui/components.js';
+import { Emoji, Face, HostIntro, IconText } from '/js/ui/components.js';
 import type { GamePart } from '/shared/protocol.js';
 import type { HostApi } from '/js/common/api.js';
 import {
@@ -18,6 +10,8 @@ import {
   type BluffHostView,
   type BluffTypes,
 } from '/shared/games/bluff.js';
+import { CensorButton, LETTERS, VoteFoot, Writing } from '/js/ui/vote.js';
+import { Scores } from '/js/ui/scores.js';
 
 type Api = HostApi<BluffTypes>;
 /** Fire-and-forget events of the game. */
@@ -28,8 +22,6 @@ type V<S extends View['screen']> = Extract<View, { screen: S }>;
 type Props<S extends View['screen']> = ScreenProps<V<S>, Api>;
 
 useCss('/games/bluff/bluff.css');
-
-const LETTERS = 'ABCDEFGHIJKLMNOP';
 
 /** TV of "Lügenbaron". */
 export function mount(root: HTMLElement, api: Api) {
@@ -93,53 +85,19 @@ function qSize(text: string) {
   return n < 60 ? '2.1rem' : n < 100 ? '1.8rem' : '1.5rem';
 }
 
-function Timed({ api, endsAt }: { api: Api; endsAt: number }) {
-  return (
-    <TimerBar
-      endsAt={endsAt}
-      label
-      onSecond={(s) => {
-        if (s <= 5 && s > 0) api.audio.tick(s <= 3);
-      }}
-    />
-  );
-}
-
-function Foot({
-  api,
-  x,
-  count,
-}: {
-  api: Api;
-  x: { players: string[]; done: string[] };
-  count: string;
-}) {
-  const done = new Set(x.done);
-  return (
-    <div class="bf-foot">
-      <div>
-        <DoneFaces
-          players={x.players.map((pid) => api.player(pid))}
-          done={(pid) => done.has(pid)}
-        />
-      </div>
-      <div class="muted bf-count">{count}</div>
-    </div>
-  );
-}
-
 // -------------------------------------------------------------------- write
 
 function Write({ data: x, api }: Props<'write'>) {
-  const { t, audio } = api;
+  const { t } = api;
   useMusic('thinking', { intensity: 0.2 });
-  useGameEvent<Ev>((e) => {
-    if (e.e === 'done') audio.submit();
-  });
   return (
     <>
       <Header api={api} d={x} label={t('bluff.writeNow')} />
-      <div class="g-center">
+      <Writing
+        api={api}
+        x={x}
+        foot={t('bluff.lies', { n: x.done.length, total: x.players.length })}
+      >
         <div class="panel bf-q">
           <div class="g-big-text" style={{ fontSize: qSize(x.q) }}>
             {x.q}
@@ -148,13 +106,7 @@ function Write({ data: x, api }: Props<'write'>) {
         <div class="bf-hint blink">
           <IconText text={`🤥 ${t('bluff.writeNow')}`} />
         </div>
-      </div>
-      <Timed api={api} endsAt={x.endsAt} />
-      <Foot
-        api={api}
-        x={x}
-        count={t('bluff.lies', { n: x.done.length, total: x.players.length })}
-      />
+      </Writing>
     </>
   );
 }
@@ -183,23 +135,12 @@ function Vote({ data: x, api }: Props<'vote'>) {
               <div class="bf-letter">{LETTERS[i]}</div>
               <div class="bf-text">{o.text}</div>
               {/* the host (not the phones) may censor an inappropriate answer */}
-              <button
-                class="btn ghost small bf-censor"
-                title={t('bluff.censor')}
-                onClick={() => api.game({ a: 'censor', id: o.id })}
-              >
-                <Emoji e="🚫" size={16} />
-              </button>
+              <CensorButton onClick={() => api.game({ a: 'censor', id: o.id })} />
             </div>
           ),
         )}
       </div>
-      <Timed api={api} endsAt={x.endsAt} />
-      <Foot
-        api={api}
-        x={x}
-        count={`${t('bluff.votes', { n: x.done.length, total: x.players.length })}${x.audience ? ` · ${t('bluff.audienceVotes', { n: x.audience })}` : ''}`}
-      />
+      <VoteFoot api={api} x={{ ...x, voters: x.players }} tick />
     </>
   );
 }
@@ -314,13 +255,3 @@ function Reveal({ data: d, api }: Props<'reveal'>) {
 }
 
 // ------------------------------------------------------------------- scores
-
-function Scores({ data: d, api }: Props<'scores'>) {
-  return (
-    <Standings
-      api={api}
-      standings={d.standings}
-      title={api.t(d.last ? 'common.finalStandings' : 'common.standings')}
-    />
-  );
-}

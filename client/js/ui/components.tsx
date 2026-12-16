@@ -228,7 +228,8 @@ export function GameIcon({ id, size = 32, icon }: { id: string; size?: number; i
 export { timeColor };
 
 /**
- * Countdown bar that empties until `endsAt` (server time). `onSecond(sec)` once
+ * Countdown bar that empties until `endsAt` (server time). `tick`: the last 5 seconds (or so many)
+ * are heard on the TV, the last 3 louder. `onSecond(sec)` once
  * per remaining second (ticking sounds), `onEnd` at zero. Bar and seconds change without a
  * re-render (signals, see ./time.ts).
  */
@@ -236,17 +237,21 @@ export function TimerBar({
   endsAt,
   cls = 'tbar',
   label = false,
+  tick = false,
   onSecond,
   onEnd,
 }: {
   endsAt: number | null | undefined;
   cls?: string;
   label?: boolean;
+  tick?: boolean | number;
   onSecond?: (sec: number) => void;
   onEnd?: () => void;
 }) {
   const left = useTimeLeft(endsAt);
+  const from = tick === true ? 5 : Number(tick);
   useEverySecond(left, (sec) => {
+    if (sec > 0 && sec <= from) audio.tick(sec <= 3);
     onSecond?.(sec);
     if (sec === 0) onEnd?.();
   });

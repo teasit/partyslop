@@ -150,7 +150,7 @@ function Invest({ data: d, api }: Props<'invest'>) {
         <DoneFaces players={players} done={(pid) => d.done.includes(pid)} />
         <div>{t('tretstart.invest.done', { n: d.done.length, total: d.investors.length })}</div>
       </div>
-      <TimerBar endsAt={d.endsAt} onSecond={(s) => s <= 5 && s > 0 && audio.tick(true)} />
+      <TimerBar endsAt={d.endsAt} tick />
     </div>
   );
 }

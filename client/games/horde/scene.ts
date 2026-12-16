@@ -14,15 +14,8 @@
  * The guns are loud on purpose: glowing tracers with a fading trail, muzzle flashes, recoil, shell
  * casings bouncing on the floor, sparks where a bullet ends, a smoking grenade and a shock wave.
  */
-import {
-  Application,
-  Container,
-  Graphics,
-  Rectangle,
-  Sprite,
-  Texture,
-  TextureSource,
-} from '/vendor/pixi.mjs';
+import { Container, Graphics, Rectangle, Sprite, Texture } from '/vendor/pixi.mjs';
+import { Stage2D } from '/js/common/stage2d.js';
 import type { AvatarSprite } from '/js/common/pixel.js';
 import { viewFor } from '/shared/avatar/rig.js';
 import type { View } from '/shared/items.js';
@@ -179,10 +172,7 @@ const SHELL: Partial<Record<WeaponId, number>> = {
 
 const hex = (c: string) => parseInt((c || '#ffffff').replace('#', '').slice(0, 6), 16) || 0xffffff;
 
-export class HordeStage {
-  app = new Application();
-  ready: Promise<void>;
-  destroyed = false;
+export class HordeStage extends Stage2D {
   w: number;
   h: number;
   tiles: Uint8Array;
@@ -215,40 +205,26 @@ export class HordeStage {
   looksPending: Look[] = [];
   faceTimers: ReturnType<typeof setTimeout>[] = [];
   attached: { el: HTMLElement; pid: string; until: number }[] = [];
-  owned: Texture[] = [];
   built = false;
 
   constructor(
     parent: HTMLElement,
     { map, w, h, tiles, looks }: { map: MapId; w: number; h: number; tiles: string; looks: Look[] },
   ) {
+    super(parent, { width: VIEW_W, height: VIEW_H, background: 0x05050c, cls: 'hd-canvas' });
     this.w = w;
     this.h = h;
     this.map = map;
     this.tiles = decodeTiles(tiles);
     this.cam.x = (w * T) / 2;
     this.cam.y = (h * T) / 2;
-    TextureSource.defaultOptions.scaleMode = 'nearest';
-    this.ready = this.app
-      .init({
-        width: VIEW_W,
-        height: VIEW_H,
-        background: 0x05050c,
-        antialias: false,
-        resolution: 1,
-        roundPixels: true,
-        preference: 'webgl',
-      })
-      .then(() => {
-        if (this.destroyed) return;
-        const cv = this.app.canvas;
-        cv.classList.add('hd-canvas');
-        parent.append(cv);
-        this.build();
-        for (const l of [...looks, ...this.looksPending.splice(0)]) this.addHero(l);
-        for (const t of this.pending.splice(0)) this.push(t);
-        this.app.ticker.add((tk) => this.frame(tk.deltaMS / 1000));
-      });
+    this.looksPending = [...looks];
+  }
+
+  override start() {
+    this.build();
+    for (const l of this.looksPending.splice(0)) this.addHero(l);
+    for (const t of this.pending.splice(0)) this.push(t);
   }
 
   build() {
@@ -733,7 +709,7 @@ export class HordeStage {
 
   // ------------------------------------------------------------------ every frame
 
-  frame(dt: number) {
+  override frame(dt: number) {
     this.clock += dt;
     const k = Math.min(1, (performance.now() - this.tickAt) / TICK_MS);
     const lerp = (a: [number, number], b: [number, number]): [number, number] => [
@@ -1057,13 +1033,9 @@ export class HordeStage {
     if (this.particles.length > 900) this.particles.splice(0, this.particles.length - 900);
   }
 
-  destroy() {
-    this.destroyed = true;
+  override destroy() {
     for (const t of this.faceTimers) clearTimeout(t);
     for (const a of this.attached) a.el.remove();
-    this.ready.then(() => {
-      this.app.destroy(true, { children: true });
-      for (const t of this.owned) t.destroy(true);
-    });
+    super.destroy();
   }
 }
