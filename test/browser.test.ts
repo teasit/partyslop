@@ -958,6 +958,22 @@ test(
         5_000,
         'flipped',
       );
+      // paused: only the host screen's pause, full size – no second one in a phone column
+      host.send({ t: 'pause' });
+      await page.waitForFunction(`document.body.classList.contains('pc-watch')`, null, {
+        timeout: 5_000,
+      });
+      assert.equal(await page.locator('.p-main:visible').count(), 0);
+      assert.equal(
+        await page.evaluate<number>(
+          `document.querySelector('.tv-pane').getBoundingClientRect().width`,
+        ),
+        await page.evaluate<number>('innerWidth'),
+      );
+      // … and the board is back when it goes on
+      host.send({ t: 'resume' });
+      await page.waitForSelector('.wf.mmp .wf-stage .mm-board', { timeout: 10_000 });
+      assert.ok(await page.locator('.p-main').isVisible());
       assert.deepEqual(errors, []);
     } finally {
       await close();
