@@ -227,6 +227,13 @@ const reporter = createReporter({
 
 /** the page is in its PC layout (a lobby on a PC): body.pc */
 const pcOn = () => document.body.classList.contains('pc');
+// the host screen in this page has the team columns: a click there picks my team (tvview.ts)
+window.psTeam = {
+  on: () => pcOn(),
+  pick: (team) => {
+    state.ws?.send({ t: 'team', team });
+  },
+};
 /** going to the host screen ("Nur hosten"): the closed connection shows nothing any more */
 let leaving = false;
 
@@ -1911,7 +1918,9 @@ async function renderView() {
     const teams = state.room?.teams;
     const game = state.room?.selectedName ? { name: state.room.selectedName } : null;
     let teamPicker = null;
-    if (teams?.enabled) {
+    // the teams are picked once the host went on to the game's settings (TeamsInfo.picking); a PC
+    // picks in the host screen's team columns
+    if (teams?.enabled && teams.picking && !pcOn()) {
       teamPicker = h(
         'div.panel.team-picker',
         h('div.lbl', t('player.pickTeam')),
@@ -1940,11 +1949,10 @@ async function renderView() {
         ),
       );
     }
-    // a PC: the host screen is the lobby (no phone UI next to it) – only a team picker for a team
-    // game, beside it
+    // a PC: the host screen is the lobby (no phone UI next to it, the teams are picked there too)
     if (pcOn()) {
-      screen(h('div.p-center.lobby-view', teamPicker));
-      document.body.classList.toggle('pc-solo', !teamPicker);
+      screen(h('div.p-center.lobby-view'));
+      document.body.classList.add('pc-solo');
       return;
     }
     const avatarBox = h('div.lobby-avatar');

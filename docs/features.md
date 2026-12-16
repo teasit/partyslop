@@ -112,8 +112,11 @@ is connected – it is where the game is seen.
 
 ## Teams and audience
 
-- **Teams** for team games: players pick a team color on their phone; the host changes the number
-  of teams, shuffles, or clicks an avatar to move a player.
+- **Teams** for team games: once the host went on to the game's settings (**Weiter**), the
+  players pick a team color on their phone (on a PC: a click on the team in the host screen's
+  teams column, which takes the place of the player list); the host changes the number of teams,
+  shuffles, or clicks a player to move them. Without a TV and without the owner on a PC there is
+  no Weiter: the teams are picked right away.
 - **Audience**: who comes into a running game (or back after the grace period), and everyone
   above a game's player limit, watches. Games can let the audience vote or guess along without
   points. Watching is no choice: back in the lobby everybody plays the next game.
@@ -204,8 +207,9 @@ player's icons in front of its buttons: 📱 (a motion game is selected: the pai
 (pause, resume), ⏩ (skip) and a red 🏠 (end the game) in a game, 🔊 last – icons only, all the
 same height. The profile (its editor in the same place) and the 🕹️ arcade slide in from the
 right over the page. In the lobby
-the host screen fills the page (the owner's with its buttons, anybody else's read-only; a team
-game adds the team picker beside it) and keeps clear of the bar like on a TV. In a game the PC
+the host screen fills the page (the owner's with its buttons, anybody else's read-only; in a team
+game the player joins a team with a click on it in the teams column) and keeps clear of the bar
+like on a TV. In a game the PC
 stays on the page: a game with a PC layout (WideFrame) lays out its gameplay, its side panels
 below the bar; any other game shows the TV picture on the left and its phone screen as a column
 on the right. The emotes float above it all (see _Emote spam_).
