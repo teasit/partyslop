@@ -220,9 +220,10 @@ document.addEventListener('visibilitychange', heartbeat);
 /** API handed to screens and game modules */
 const api: HostApi = {
   // the TV view sends nothing (the server would drop it anyway) – but Kritzeln needs its canvas,
-  // and the speaker tells Song Quiz that the clip is on
+  // the speaker tells Song Quiz that the clip is on, and the lobby's settings step asks what the
+  // settings are
   send: (msg) => {
-    if (!viewer || hasControl()) ws.send(msg);
+    if (!viewer || hasControl() || msg.t === 'settings') ws.send(msg);
   },
   game: (msg) => {
     const { a } = msg as { a?: string };

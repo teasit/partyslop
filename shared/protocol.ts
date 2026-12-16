@@ -456,6 +456,11 @@ export interface TeamsInfo {
   list: TeamRef[];
   /** pid → team index */
   of: Record<string, number>;
+  /**
+   * the players pick their teams now: the host went on to the game's settings ("Weiter", see
+   * HostRoomMsg.setup) – or nobody can (no TV, the owner hosts with a phone's remote)
+   */
+  picking: boolean;
 }
 
 export interface Emote {
@@ -719,6 +724,8 @@ export interface HostRoomMsg {
   phase: Phase;
   gameId: string | null;
   selectedGame: string;
+  /** the lobby's step: false = the game list, true = the selected game's settings (+ teams) */
+  setup: boolean;
   players: RoomPlayer[];
   games: GameInfo[];
   teams: TeamsInfo;
@@ -1020,6 +1027,8 @@ export type HostToServer =
   | { t: 'removeBot'; id: string }
   | { t: 'teamCount'; n: number }
   | { t: 'teamMode'; on: boolean }
+  /** the lobby's step (HostRoomMsg.setup): "Weiter" to the settings, "Zurück" to the game list */
+  | { t: 'lobbyStep'; setup: boolean }
   /** hide this lobby from the Discord channels (or show it again) */
   | { t: 'discord'; hidden: boolean }
   /** allow or forbid creating new profiles in this lobby (guests are always possible) */

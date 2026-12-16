@@ -62,18 +62,24 @@ body.host {
   gap: 1.2vh;
   text-align: center;
   flex: 1;
+  min-height: 0;
   justify-content: flex-start;
 }
+/* the QR code gives way in a low window: the left column ends where the others do */
 .join-panel .qr {
-  width: min(20vw, 40vh);
+  flex: 0 1 auto;
+  min-height: 0;
+  height: min(20vw, 40vh);
+  max-width: 100%;
   aspect-ratio: 1;
   background: #fff;
   padding: calc(var(--px) * 2);
   image-rendering: pixelated;
 }
 .join-panel .qr img {
-  width: 100%;
+  width: auto;
   height: 100%;
+  aspect-ratio: 1;
   display: block;
   image-rendering: pixelated;
 }
@@ -118,6 +124,24 @@ body.host {
 }
 .lobby .team-col {
   min-height: 10vh;
+}
+/* a team's players one below the other, all as wide as the column */
+.lobby .team-col .player-row {
+  width: 100%;
+}
+/* a PC plays: a click on a team joins it (TeamsInfo.picking) */
+.lobby .team-col.pickable {
+  cursor: pointer;
+}
+.lobby .team-col.pickable:hover {
+  background: color-mix(in srgb, var(--team) 30%, transparent);
+}
+.viewer #app .team-col.pickable {
+  pointer-events: auto;
+}
+.lobby .team-hint {
+  font-size: 0.8rem;
+  color: var(--muted);
 }
 .players-panel h3 {
   font-size: 0.8rem;
@@ -904,6 +928,10 @@ body.focus .emote-pop img {
 }
 .viewer #app button {
   visibility: hidden;
+}
+/* the lobby's settings step: what is chosen shows */
+.viewer #app .settings .btn.selected {
+  visibility: visible;
 }
 /* the owner's lobby in the player page (?embed, data-control on the frame): the TV lobby with its buttons */
 .viewer.control #app {

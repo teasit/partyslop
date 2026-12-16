@@ -111,6 +111,7 @@ const VIP_COMMANDS = new Set<string>([
   'newCode',
   'teamCount',
   'teamMode',
+  'lobbyStep',
   'shuffleTeams',
   'setTeam',
   'closeLobby',
@@ -246,6 +247,8 @@ export class Room {
   /** what the phones were last told about the emotes (a new list or SFW switch: they get it again) */
   emoteState: { list: Emote[]; sfw: boolean } | null = null;
   teamCount = 2;
+  /** the lobby's step on the host screens: the selected game's settings (HostRoomMsg.setup) */
+  lobbySetup = false;
   /** pid → team index (lobby choice, kept between games) */
   teamOf = new Map<string, number>();
   /** game id → played in teams (only for games with optional teams) */
@@ -581,7 +584,18 @@ export class Room {
         name: this.teamName(id),
       })),
       of: Object.fromEntries(this.teamOf),
+      picking: this.lobbySetup || !this.canStep(),
     };
+  }
+
+  /**
+   * Somebody has the host screen's "Weiter": a TV, or the owner on a PC (its page is the TV lobby).
+   * Otherwise the owner hosts with the phone's remote, which has no steps.
+   */
+  canStep(): boolean {
+    if (this.tvCount()) return true;
+    const own = (this.owner && this.socks.get(this.owner)) || [];
+    return [...own].some((ws) => !ws.phone && !ws.bot);
   }
 
   /** Teams of the running game: [{ id, name, color, members }] (only teams with members). */
@@ -845,6 +859,7 @@ export class Room {
       phase: this.phase,
       gameId: this.gameId,
       selectedGame: this.selectedGame,
+      setup: this.lobbySetup,
       players: this.playerList(),
       games: this.gamesList(this.owner),
       teams: this.teamsInfo(),
@@ -1464,6 +1479,13 @@ export class Room {
         this.broadcastRoom();
         break;
       }
+      case 'lobbyStep': {
+        const setup = msg.setup === true;
+        if (this.phase !== 'lobby' || setup === this.lobbySetup) return;
+        this.lobbySetup = setup;
+        this.broadcastRoom();
+        break;
+      }
       case 'shuffleTeams':
         if (this.phase === 'game') return;
         this.teamOf = shuffleTeams(
@@ -2068,6 +2090,8 @@ export class Room {
   toLobby() {
     this.disposeGame();
     this.phase = 'lobby';
+    // back from a game: the game list again
+    this.lobbySetup = false;
     // who came in during the game plays the next one
     this.watchers.clear();
     this.lobbySince = Date.now();
