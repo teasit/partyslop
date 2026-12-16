@@ -662,8 +662,7 @@
     "share": "Invite",
     "shareText": "Join my PARTYSLOP lobby {code}:",
     "qr": "Show the QR code",
-    "addBot": "Bot",
-    "removePlayer": "Remove {name}"
+    "addBot": "Bot"
   },
   "report": {
     "title": "Report a problem",

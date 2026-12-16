@@ -104,6 +104,7 @@ body.host {
 }
 .players-panel .team-tools {
   flex: 0 0 auto;
+  flex-wrap: wrap;
   justify-content: space-between;
   margin-top: 1vh;
 }
@@ -805,7 +806,7 @@ body.focus .emote-pop img {
   gap: 0.3rem;
   color: var(--yellow);
 }
-/* the lobby's switches (client/js/host/lobby.ts): icon + label, two per row, then "Close lobby" */
+/* the lobby's switches (client/js/ui/lobby.tsx): icon + label, two per row, then "Close lobby" */
 .lobby-actions {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

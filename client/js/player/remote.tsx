@@ -1,20 +1,23 @@
-import { h, clear, append, type Child } from '../common/dom.js';
+import { h, clear, append } from '../common/dom.js';
 import { t } from '../common/i18n.js';
 import { emojiImg, faceEl, gameIcon, iconText } from '../common/pixel.js';
-import { settingsForm, initialValues, settingsValid } from '../common/settings.js';
 import { confirmBtn, betaBadge, favButton, trackName } from '../common/ui.js';
 import { lobbyLink, qrSrc, shareLink } from '../common/share.js';
 import {
+  draw,
+  gameSettings,
+  kickButton,
+  LobbySwitches,
+  ModeratorPanel,
+  ModeratorSwitch,
+  TeamTools,
+} from '../ui/lobby.js';
+import {
   MAX_BOTS,
-  nextRating,
-  RATING_EMOJI,
   type HostToServer,
-  type ModeratorPrefs,
   type PlayerRoomMsg,
   type PlayerToServer,
   type Rating,
-  type SchemaField,
-  type Settings,
   type SettingsMsg,
 } from '/shared/protocol.js';
 
@@ -46,8 +49,7 @@ export function createRemote({
   me: () => string | null;
 }): Remote {
   const vip = (cmd: RemoteCmd | HostToServer) => send({ t: 'vip', cmd });
-  const schemas: Record<string, SchemaField[]> = {};
-  const values: Record<string, Settings> = {};
+  const settings = gameSettings(vip);
   let sheet: HTMLElement | null = null;
   let body: HTMLElement = h('div');
   let lastPhase: string | null = null;
@@ -57,16 +59,9 @@ export function createRemote({
   let lastRating: Rating | null = null;
   /** main panel or the AI moderator submenu */
   let view: 'main' | 'mod' = 'main';
-  /** the moderator info the submenu shows (re-rendered only when it changes – keeps the typing) */
-  let lastMod = '';
-  const styleInput = h('textarea.input.mod-style', {
-    maxlength: '300',
-    rows: '2',
-    placeholder: t('moderator.stylePlaceholder'),
-    spellcheck: 'true',
-  }) as HTMLTextAreaElement;
-  styleInput.addEventListener('change', () => setMod({ style: styleInput.value }));
-  const setMod = (prefs: Partial<ModeratorPrefs>) => vip({ t: 'moderator', prefs });
+  /** the switches (or the moderator alone) and the moderator's settings: components, updated in place */
+  const switches = h('div.remote-switches');
+  const modPanel = h('div.mod-settings');
 
   // TV sound: built once and updated in place – the lobby panel re-renders often, a slider being
   // dragged must not be replaced (or moved) under the finger
@@ -144,28 +139,23 @@ export function createRemote({
     musicPct.textContent = `${m.vol}%`;
   }
 
-  /** a wish typed but not confirmed yet is kept (as on the TV) */
-  function flushStyle() {
-    const info = room()?.vip?.moderator;
-    if (view === 'mod' && info && styleInput.value !== info.prefs.style)
-      setMod({ style: styleInput.value });
-  }
+  /** (a wish for the moderator typed but not confirmed yet is sent) */
+  const leaveMod = () => draw(modPanel, null);
 
   function openMod() {
-    styleInput.value = room()?.vip?.moderator?.prefs.style || '';
     view = 'mod';
     render();
   }
 
   function closeMod() {
-    flushStyle();
+    leaveMod();
     view = 'main';
     lastPhase = null;
     render();
   }
 
   function close() {
-    flushStyle();
+    leaveMod();
     view = 'main';
     sheet?.remove();
     sheet = null;
@@ -235,18 +225,7 @@ export function createRemote({
           'div.remote-player',
           faceEl(p, 28),
           h('span.grow', p.name),
-          self
-            ? null
-            : p.bot
-              ? h(
-                  'button.btn.small.ghost',
-                  {
-                    'aria-label': t('remote.removePlayer', { name: p.name }),
-                    onclick: () => vip({ t: 'removeBot', id: p.id }),
-                  },
-                  '✕',
-                )
-              : confirmBtn('btn.small.ghost', '✕', () => vip({ t: 'kick', id: p.id })),
+          self ? null : kickButton(p, vip),
         ),
       );
     }
@@ -261,19 +240,6 @@ export function createRemote({
       'div.remote-players-box',
       h('h3', h('span', `${t('lobby.players')} (${r.players.length})`), addBot),
       list,
-    );
-  }
-
-  /** AI moderator (lobby owner only, server with an API key): its settings in a submenu */
-  function modBtn(): HTMLElement | null {
-    const mod = room()?.vip?.moderator;
-    if (!mod) return null;
-    return h(
-      `button.btn.small${mod.prefs.on ? '.cyan' : '.ghost'}.remote-mod`,
-      { onclick: openMod },
-      emojiImg('🎙️', 18),
-      ` ${t('moderator.title')}`,
-      mod.prefs.on ? ' ✓' : ' ✕',
     );
   }
 
@@ -312,133 +278,33 @@ export function createRemote({
       const startBtn = h(
         'button.btn.block.yellow',
         {
-          onclick: () => vip({ t: 'start', gameId: gid, settings: values[gid] }),
+          onclick: () => vip({ t: 'start', gameId: gid, settings: settings.values(gid) }),
         },
         emojiImg('▶️', 20),
         t('lobby.start'),
       );
       const refresh = () => {
-        startBtn.disabled = untranslated || !settingsValid(schemas[gid], values[gid]);
+        startBtn.disabled = untranslated || !settings.valid(gid);
       };
       if (untranslated)
         form.append(
           h('div.untranslated-hint', t('lobby.untranslatedText', { language: t('_language') })),
         );
-      else if (schemas[gid])
-        settingsForm(form, gid, schemas[gid], values[gid], {
-          onChange: () => {
-            vip({ t: 'setValues', gameId: gid, values: values[gid] });
-            refresh();
-          },
-        });
-      else {
-        form.append(h('div.muted.blink', t('common.loading')));
-        vip({ t: 'settings', gameId: gid });
-      }
+      else settings.form(form, gid, refresh);
       refresh();
-      const teams = r.teams;
-      const teamMode = teams?.optional
-        ? h(
-            'div.row.wrap',
-            [false, true].map((on) =>
-              h(
-                `button.btn.small${teams.enabled === on ? '.selected' : '.ghost'}`,
-                {
-                  onclick: () => vip({ t: 'teamMode', on }),
-                },
-                t(on ? 'lobby.modeTeams' : 'lobby.modeFfa'),
-              ),
-            ),
-          )
-        : null;
-      const teamTools = teams?.enabled
-        ? h(
-            'div.row.wrap',
-            h(
-              'button.btn.small.ghost',
-              {
-                onclick: () => vip({ t: 'teamCount', n: teams.count - 1 }),
-                disabled: teams.count <= teams.min,
-              },
-              '−',
-            ),
-            h('span', t('lobby.teamCount', { n: teams.count })),
-            h(
-              'button.btn.small.ghost',
-              {
-                onclick: () => vip({ t: 'teamCount', n: teams.count + 1 }),
-                disabled: teams.count >= teams.max,
-              },
-              '+',
-            ),
-            h(
-              'button.btn.small.ghost',
-              { onclick: () => vip({ t: 'shuffleTeams' }) },
-              emojiImg('🎲', 18),
-              t('lobby.shuffleTeams'),
-            ),
-          )
-        : null;
-      // Discord bot online: show/hide this lobby in the Discord channels
-      const discord = remote.discord
-        ? h(
-            `button.btn.small${remote.discord.hidden ? '.ghost' : '.selected'}`,
-            {
-              onclick: () => vip({ t: 'discord', hidden: !remote.discord!.hidden }),
-            },
-            emojiImg('📣', 18),
-            t('lobby.discordShow'),
-            remote.discord.hidden ? ' ✕' : ' ✓',
-          )
-        : null;
-      // big parties: lock new profiles (existing profiles and guests only)
-      const newProfiles = h(
-        `button.btn.small${remote.newProfiles ? '.selected' : '.ghost'}`,
-        {
-          onclick: () => vip({ t: 'newProfiles', on: !remote.newProfiles }),
-        },
-        emojiImg('🆕', 18),
-        t('lobby.newProfiles'),
-        remote.newProfiles ? ' ✓' : ' ✕',
-      );
-      // 18+ (default) → SFW → kids, like the TV's switch – not for VIPs the admin marked as a kid
-      const next = nextRating(remote.rating, remote.ratingFloor);
-      const rating =
-        remote.ratingFloor === 'kids'
-          ? null
-          : h(
-              `button.btn.small${{ adult: '.selected', sfw: '.ghost', kids: '.yellow' }[remote.rating]}`,
-              {
-                title: `${t(`lobby.rating.${remote.rating}`)} – ${t('lobby.rating.tapFor', {
-                  name: t(`lobby.ratingName.${next}`),
-                })}`,
-                onclick: () => vip({ t: 'rating', rating: next }),
-              },
-              emojiImg(RATING_EMOJI[remote.rating], 18),
-              t(`lobby.ratingMode.${remote.rating}`),
-            );
+      const teamTools = h('div.row.wrap');
+      draw(teamTools, <TeamTools teams={r.teams} send={vip} />);
+      draw(switches, <LobbySwitches lobby={remote} send={vip} onModerator={openMod} />);
       // append() skips the missing parts (the DOM's own append would print "null")
       append(body, [
         // the lobby's options in one group at the top, all the same size (the code itself is in
         // the invite above), the TV's sound right below
-        append(h('div.remote-switches'), [
-          h(
-            'button.btn.small.ghost',
-            { onclick: () => vip({ t: 'newCode' }) },
-            emojiImg('🔀', 18),
-            t('lobby.newCode'),
-          ),
-          discord,
-          newProfiles,
-          rating,
-          modBtn(),
-        ]),
+        switches,
         h('h3', t('remote.sound')),
         sound,
         players(r),
         h('h3', t('lobby.chooseGame')),
         games,
-        teamMode,
         teamTools,
         h('h3', t('lobby.settings')),
         form,
@@ -485,9 +351,8 @@ export function createRemote({
     // in a game and after it: the moderator and the sound below the game's buttons (in the lobby
     // they are with the lobby's options at the top)
     if (r.phase !== 'lobby') {
-      const mod = modBtn();
-      if (mod) body.append(mod);
-      body.append(h('h3', t('remote.sound')), sound);
+      draw(switches, <ModeratorSwitch info={remote.moderator} onClick={openMod} />);
+      body.append(switches, h('h3', t('remote.sound')), sound);
     }
     requestAnimationFrame(() => {
       body.scrollTop = keepScroll;
@@ -498,92 +363,17 @@ export function createRemote({
   function renderMod(): void {
     const info = room()?.vip?.moderator;
     if (!info) {
+      leaveMod();
       view = 'main';
       return render();
     }
-    lastMod = JSON.stringify(info);
-    const p = info.prefs;
-    // the TV (or another tab) changed the wish: show it – unless it is being typed right now
-    if (document.activeElement !== styleInput && styleInput.value !== p.style)
-      styleInput.value = p.style;
-    const choice = (on: boolean, label: Child, onclick: () => void) =>
-      h(`button.btn.small${on ? '.cyan' : '.ghost'}`, { onclick }, label);
-    clear(body).append(
-      h('button.btn.small.ghost', { onclick: closeMod }, `← ${t('common.back')}`),
-      h('h2', emojiImg('🎙️', 22), ` ${t('moderator.title')}`),
-      append(h('div.mod-settings'), [
-        h('div.muted', t('moderator.intro')),
-        info.limited ? h('div.warn', t('moderator.limited')) : null,
-        h(
-          'div.mod-row',
-          h('div.mod-label', t('moderator.title')),
-          h(
-            'div.row.wrap',
-            choice(p.on, t('moderator.on'), () => setMod({ on: true })),
-            choice(!p.on, t('moderator.off'), () => setMod({ on: false })),
-          ),
-        ),
-        h(
-          'div.mod-row',
-          h('div.mod-label', t('moderator.mood')),
-          h(
-            'div.row.wrap',
-            info.moods.map((m) => choice(p.mood === m.id, m.name, () => setMod({ mood: m.id }))),
-          ),
-        ),
-        h(
-          'div.mod-row',
-          h('div.mod-label', t('moderator.talk')),
-          h(
-            'div.row.wrap',
-            [1, 2, 3].map((n) =>
-              choice(p.talk === n, t(`moderator.talkLevels.${n}`), () => setMod({ talk: n })),
-            ),
-          ),
-        ),
-        info.voices
-          ? h(
-              'div.mod-row',
-              h('div.mod-label', t('moderator.voice')),
-              h(
-                'div.row.wrap',
-                info.voices.map((v) => choice(p.voice === v, v, () => setMod({ voice: v }))),
-              ),
-            )
-          : h(
-              'div.muted',
-              t(info.speech === 'browser' ? 'moderator.browserVoice' : 'moderator.noVoice'),
-            ),
-        // without any voice the bubble is all there is – no switch then
-        info.speech !== 'off'
-          ? h(
-              'div.mod-row',
-              h('div.mod-label', t('moderator.subtitles')),
-              h(
-                'div.row.wrap',
-                choice(p.subtitles, t('moderator.on'), () => setMod({ subtitles: true })),
-                choice(!p.subtitles, t('moderator.off'), () => setMod({ subtitles: false })),
-              ),
-            )
-          : null,
-        info.speech === 'browser' && !p.subtitles
-          ? h('div.warn', t('moderator.subtitlesHint'))
-          : null,
-        h('div.mod-row', h('div.mod-label', t('moderator.style')), styleInput),
-        h(
-          'button.btn.block.yellow',
-          {
-            disabled: !p.on || info.limited,
-            onclick: () => {
-              setMod({ style: styleInput.value });
-              vip({ t: 'moderatorTest' });
-            },
-          },
-          emojiImg('🎙️', 20),
-          t('moderator.test'),
-        ),
-      ]),
-    );
+    draw(modPanel, <ModeratorPanel info={info} send={vip} />);
+    if (!modPanel.isConnected)
+      clear(body).append(
+        h('button.btn.small.ghost', { onclick: closeMod }, `← ${t('common.back')}`),
+        h('h2', emojiImg('🎙️', 22), ` ${t('moderator.title')}`),
+        modPanel,
+      );
   }
 
   return {
@@ -594,8 +384,7 @@ export function createRemote({
       const r = room();
       if (r?.vip && lastRating !== null && r.vip.rating !== lastRating) {
         // the 18+ sets come or go, other sets are selected: fetch the settings again
-        for (const k of Object.keys(schemas)) delete schemas[k];
-        for (const k of Object.keys(values)) delete values[k];
+        settings.forget();
         lastGame = null;
       }
       if (r?.vip) lastRating = r.vip.rating;
@@ -605,10 +394,7 @@ export function createRemote({
       const key = roomKey(r);
       if (key === lastRoomKey) return;
       lastRoomKey = key;
-      if (view === 'mod') {
-        if (JSON.stringify(r.vip.moderator ?? null) !== lastMod) render();
-        return;
-      }
+      if (view === 'mod') return render();
       if (
         r.phase !== lastPhase ||
         r.selectedGame !== lastGame ||
@@ -618,8 +404,7 @@ export function createRemote({
         render();
     },
     onSettings(m: SettingsMsg) {
-      schemas[m.gameId] = m.schema;
-      values[m.gameId] = initialValues(m.schema, m.values);
+      settings.onSettings(m);
       if (view === 'main' && room()?.selectedGame === m.gameId) render();
     },
   };
