@@ -1137,6 +1137,59 @@ test(
 );
 
 test(
+  'browser: the victory ceremony on a PC is only the host screen – no result column next to it',
+  { skip },
+  async () => {
+    const { host, code, cookie } = await lobbyWithPlayer('PcWinner');
+    const { page, errors, close } = await open(`/${code}`, cookie);
+    try {
+      await page.waitForSelector('.emote-float:not(.hidden) .emote-btn', { timeout: 10_000 });
+      const sets = (await schemaOf(host, 'quiz'))
+        .find((f) => f.key === 'sets')!
+        .options!.filter((o) => !o.custom)
+        .map((o) => o.value);
+      host.send({ t: 'start', gameId: 'quiz', settings: { rounds: 1, answerTime: 10, sets } });
+      await host.game('intro');
+      const podium = () => host.msgs.some((m) => m.view?.screen === 'podium');
+      for (let i = 0; i < 20 && !podium(); i++) {
+        host.send({ t: 'next' });
+        await sleep(400);
+      }
+      assert.ok(podium(), 'the game is over');
+      const onlyHostScreen = async () => {
+        await page.waitForFunction(
+          `!!document.querySelector('.result-view') && document.body.classList.contains('pc-watch')`,
+          null,
+          { timeout: 5_000 },
+        );
+        assert.equal(await page.locator('.p-main:visible').count(), 0);
+        assert.equal(
+          await page.evaluate<number>(
+            `document.querySelector('.tv-pane').getBoundingClientRect().width`,
+          ),
+          await page.evaluate<number>('innerWidth'),
+        );
+      };
+      const tv = page.frameLocator('.tv-frame');
+      await tv.locator('.podium-screen').waitFor({ timeout: 10_000 });
+      await onlyHostScreen();
+      if (process.env.PP_SHOT) {
+        await sleep(4_000);
+        await page.screenshot({ path: process.env.PP_SHOT });
+      }
+      host.send({ t: 'next' });
+      // the stats (gold, achievements) follow on the same full-size host screen
+      await tv.locator('.stats-screen .stat-card').waitFor({ timeout: 10_000 });
+      await onlyHostScreen();
+      assert.deepEqual(errors, []);
+    } finally {
+      await close();
+      host.close();
+    }
+  },
+);
+
+test(
   'browser: a PC brings its phone for a motion game – 📱 shows the QR, then the TV picture',
   { skip },
   async () => {

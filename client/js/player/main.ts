@@ -162,9 +162,10 @@ app.append(header, main, emoteBar);
 // a screen in its PC layout (WideFrame) is the whole game: no TV picture next to it – intros,
 // standings or a bench without one show the TV picture as before
 // A PC: a screen with nothing to do but watch (the kit's intro – the rules, "look at the big
-// screen", a paused game) shows only the host screen, full size: no second copy next to it
+// screen", a paused game, the result – the podium, then the stats with gold and achievements)
+// shows only the host screen, full size: no second copy next to it
 const watchOnly = () =>
-  !!main.querySelector('.g-pintro, .p-paused') &&
+  !!main.querySelector('.g-pintro, .p-paused, .result-view') &&
   !main.querySelector('.g-pintro :is(button, input, textarea, select)');
 new MutationObserver(() => {
   tvView.setNative(!!main.querySelector('.wf'));
