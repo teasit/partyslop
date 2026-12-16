@@ -148,3 +148,48 @@ test('browser: a TV comes and goes, the picture on a PC runs on', { skip }, asyn
     await ctx.close();
   }
 });
+
+test(
+  'browser: a host screen the browser keeps for "back" leaves the lobby at once',
+  { skip },
+  async () => {
+    // 🎮 Mitspielen leaves the host screen for the lobby page. A browser that keeps the page frozen
+    // in its back-forward cache kept its socket open too: the lobby still had a TV for HOST_TIMEOUT,
+    // the PC page followed its music and had no sound effects of its own.
+    const { cookie, id } = await newHost(b.srv, 'CacheHost');
+    const [name, value] = cookie.split('=');
+    const ctx = await b.browser.newContext({ viewport: { width: 1440, height: 900 } });
+    await ctx.addCookies([{ name, value, url: b.srv.P }]);
+    try {
+      const { page, errors } = await b.openIn(ctx, '/?host');
+      await page.waitForURL(/\/tv\/[A-Z]{5}$/, { timeout: 10_000 });
+      const code = page.url().slice(-5);
+      // the owner joins as a player: without a TV their page is the lobby's speaker
+      const auth = await req('POST', `${b.srv.P}/api/auth`, { cookie, body: { code } });
+      const dev = (auth.headers.get('set-cookie') || '').split(';')[0];
+      const login = await req('POST', `${b.srv.P}/api/profile/vip`, {
+        cookie: `${cookie}; ${dev}`,
+        body: { id },
+      });
+      assert.equal(login.status, 200, login.text);
+      const owner = new Client(`ws://127.0.0.1:${b.srv.PP}/ws?room=${code}`, dev);
+      const speaker = (on: boolean, label: string) =>
+        owner.wait((m) => m.t === 'room' && !!m.vip && !!m.vip.speaker === on, 5_000, label);
+      await speaker(false, 'the TV plays the sound');
+      // into the cache: the page is hidden, not unloaded
+      await page.evaluate(
+        `dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true }))`,
+      );
+      await speaker(true, 'no TV any more: the owner plays the sound');
+      // back from the cache: the host screen is there again
+      await page.evaluate(
+        `dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }))`,
+      );
+      await speaker(false, 'the TV again');
+      owner.close();
+      assert.deepEqual(errors, []);
+    } finally {
+      await ctx.close();
+    }
+  },
+);
