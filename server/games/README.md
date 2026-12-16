@@ -370,6 +370,9 @@ preview finds the file on its own (the server lists the games that have one at
 - `/preview.html` lists every fixture; `/preview.html?game=<id>&fixture=<name>&players=8`
   renders a TV screen, `…&phone=<name>` a phone screen inside the phone app's frame (header,
   emote bar with two favourites) – reload after a change, `npm run dev` recompiles.
+  A screen that is only played sideways (`landscapeOnly`) opened in an upright mouse window is
+  shown in a 915×412 frame, as a phone held sideways shows it (a PC window keeps its own layout,
+  a touch device shows the real gate) – don't design a portrait layout for it.
 - `scripts/shoot.sh <id> --players 3,8 --size 16:9,4:3` screenshots every TV fixture into
   `shots/<id>/`, `--phone` the phone fixtures (390×844; `--size phone,phone-s` also 360×640); it
   fails on page errors (see `scripts/shoot.ts --help`).
@@ -471,7 +474,8 @@ browser can lock the orientation) – **don't build a portrait layout for such a
 browsers never see the gate. While it is active the player shell drops its width limit, slims the
 header and moves the emote bar to the right. Use `<PlayerIntro landscape …>` so the intro tells the players
 beforehand; `usePadSession(ref)` (`/js/ui/pad.js`) does both for a game pad. Used by Pärchenjagd (board), Bombenstimmung and Schnappschuss
-Spektakel (pads).
+Spektakel (pads). The preview page shows such a screen in a 915×412 frame when the window is an
+upright mouse window.
 
 ### Upright only
 
