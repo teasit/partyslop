@@ -30,6 +30,8 @@ const turn = (
   mask: phase === 'choose' ? null : mask,
   feed: feed(ctx),
   extra,
+  scores: scores(ctx),
+  guessed: [ctx.players[1].id],
 });
 const feed = (ctx: PreviewCtx): FeedEntry[] => [
   { pid: ctx.players[1].id, text: 'Hütte' },

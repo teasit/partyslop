@@ -413,40 +413,68 @@
   box-shadow: 0 0 0 2px var(--line);
 }
 
-/* the PC layout: the table fills the stage, my hand along its bottom */
+/* the PC layout (WideFrame corner): as the TV – the seats across the top, the discard pile above
+   the deck on the left, the table in the middle, my hand along the bottom, clear of my panel in
+   the bottom left corner */
 .dkp.wf .dkp-stage {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 1vh;
 }
-/* the deck with the trump left of the table, the discard pile right of it – as on the TV */
+.dkp.wf .dkp-seats-wide {
+  padding: 3vh 2vw 0;
+}
 .dkp.wf .dkp-board {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: 140px minmax(0, 1fr) 140px;
-  gap: 24px;
+  grid-template-columns: 13vw minmax(0, 1fr);
+  gap: 2vw;
+  align-items: center;
 }
-.dkp.wf .dkp-board .dk-side {
-  gap: 24px;
+.dkp-piles {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4vh;
 }
-.dkp.wf .dkp-board .dk-deck .dk-trumpcard {
+.dkp-piles .dk-side {
+  gap: 2vh;
+}
+.dkp-piles .dk-deck .dk-trumpcard {
   top: 12px;
-}
-.dkp.wf .dkp-board .dk-trump {
-  gap: 8px;
 }
 .dkp.wf .dkp-table {
   min-height: 0;
 }
+/* one row of six places, as on the TV */
+.dkp.wf .dkp-table .dk-table {
+  max-width: none;
+}
+/* a short window: the two piles side by side, above my panel */
+@media (max-height: 960px) {
+  .dkp-piles {
+    flex-direction: row;
+    align-items: flex-start;
+    gap: 1vw;
+  }
+  .dkp.wf .dkp-board {
+    align-items: start;
+  }
+}
 .dkp.wf .dkp-hand {
   flex: none;
+  padding: 0 var(--wf-corner);
 }
 .dkp.wf .wf-mine {
   align-items: stretch;
 }
 .dkp.wf .dkp-btns {
-  flex-direction: column;
+  flex-direction: row;
+  flex-wrap: wrap;
+}
+.dkp.wf .dkp-btns .btn {
+  flex: 1 1 40%;
 }
 .dkp-keys {
   font-size: 0.75rem;

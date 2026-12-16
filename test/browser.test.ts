@@ -730,6 +730,47 @@ test(
   },
 );
 
+test(
+  'browser: Durak and Kritzeln on a PC – laid out like the TV, no side panel',
+  { skip },
+  async () => {
+    const ctx = await b.browser.newContext({ viewport: { width: 1920, height: 1080 } });
+    try {
+      // Durak: the seats on the stage, my moves in the bottom left corner, no table panel
+      const d = await b.openIn(ctx, '/preview.html?game=durak&phone=defend&nosettle');
+      await d.page.waitForSelector('html[data-preview="ready"]', { timeout: 30_000 });
+      assert.equal(await d.page.locator('.wf.corner .wf-stage .dk-seat').count(), 4);
+      assert.equal(await d.page.locator('.wf-table').count(), 0, 'no table panel');
+      const side = (await d.page.locator('.wf.corner .wf-side').boundingBox())!;
+      const hand = (await d.page.locator('.dkp-hand .phand').boundingBox())!;
+      assert.ok(side.x < 40 && side.width < 500, 'my panel: bottom left, small');
+      assert.ok(hand.x >= side.x + side.width, 'my hand stays clear of my panel');
+      assert.deepEqual(d.errors, []);
+      await d.close();
+      // Kritzeln: the TV's turn, my guess field under the guesses, no panel at all
+      const k = await b.openIn(ctx, '/preview.html?game=draw&phone=guess&nosettle');
+      await k.page.waitForSelector('html[data-preview="ready"]', { timeout: 30_000 });
+      assert.equal(await k.page.locator('.wf-side').count(), 0, 'no side panel');
+      assert.equal(
+        await k.page.locator('.dr-scores .dr-score').count(),
+        4,
+        'the scores, as on the TV',
+      );
+      const input = k.page.locator('.dr-side.right .drp-guess input');
+      await input.fill('Haus am See');
+      await input.press('Enter');
+      assert.deepEqual(
+        await k.page.evaluate<unknown[]>(`window.__previewSent.filter((m) => m.a === 'guess')`),
+        [{ a: 'guess', text: 'Haus am See' }],
+      );
+      assert.deepEqual(k.errors, []);
+      await k.close();
+    } finally {
+      await ctx.close();
+    }
+  },
+);
+
 for (const [game, scene, stage, a] of [
   ['geo', 'guess', '.wf.geo-p .wf-stage .geo-map-wrap', 'pin'],
   ['wimmel', 'search', '.wf.wm-p .wf-stage .wm-pscene', 'lock'],

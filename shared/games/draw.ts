@@ -46,6 +46,9 @@ export interface TurnBase {
   feed: FeedEntry[];
   /** everybody guessed: "Let me Paint!" is offered / taken (while drawing) */
   extra: ExtraPhase | null;
+  /** everybody's points and who has guessed it (the TV's list – a PC guesser shows it too) */
+  scores: Standing[];
+  guessed: string[];
 }
 
 export interface TurnEnd {
@@ -71,9 +74,7 @@ interface Intro {
 }
 
 export type DrawHostView =
-  | (Intro & { endsAt: number })
-  | (TurnBase & { screen: 'turn'; scores: Standing[]; guessed: string[]; players: string[] })
-  | TurnEnd;
+  (Intro & { endsAt: number }) | (TurnBase & { screen: 'turn'; players: string[] }) | TurnEnd;
 
 export type DrawPlayerView =
   | Intro

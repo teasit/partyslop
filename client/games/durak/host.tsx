@@ -8,8 +8,8 @@ import { SUIT_NAME } from '/js/common/cards.js';
 import { reactAvatars, wearClownHat, type Pose } from '/js/common/pixel.js';
 import { Deck, Discard, eventText, Table } from './table.js';
 import type { GamePart } from '/shared/protocol.js';
-import type { HostApi } from '/js/common/api.js';
-import type { DurakHostView, DurakSeat, DurakTypes } from '/shared/games/durak.js';
+import type { BaseApi, HostApi } from '/js/common/api.js';
+import type { DurakHostView, DurakSeat, DurakTable, DurakTypes } from '/shared/games/durak.js';
 
 type Api = HostApi<DurakTypes>;
 /** Fire-and-forget events of the game. */
@@ -62,7 +62,7 @@ function stakes(x: V<'table'>, deckStart: number): number {
 }
 
 /** The resting face of a seat: relieved when out, pondering while defending, sad while taking. */
-function basePose(pid: string, x: V<'table'>): Pose {
+function basePose(pid: string, x: DurakTable): Pose {
   if (x.seats.find((q) => q.pid === pid)?.out) return 'proud';
   if (pid !== x.defender) return 'idle';
   if (x.taking) return 'sad';
@@ -99,8 +99,21 @@ function reactions(e: Ev): [string, Pose][] {
   }
 }
 
-/** A player's bust in a frame (frame = role), the hand as a fan of card backs above it. */
-function Seat({ api, st, x, scale }: { api: Api; st: DurakSeat; x: V<'table'>; scale: number }) {
+/**
+ * A player's bust in a frame (frame = role), the hand as a fan of card backs above it – the TV's
+ * row of seats, and the PC's (client/games/durak/player.tsx).
+ */
+export function Seat({
+  api,
+  st,
+  x,
+  scale,
+}: {
+  api: BaseApi;
+  st: DurakSeat;
+  x: DurakTable;
+  scale: number;
+}) {
   const { t } = api;
   const p = api.player(st.pid);
   const badge = st.out

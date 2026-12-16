@@ -1,10 +1,12 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { useCss, screenRouter } from '/js/common/ui.js';
 import { screen, useGameEvent, useScreenRoot, type ScreenProps } from '/js/ui/screen.js';
 import { Emoji, Face, IconText, PlayerIntro, PlayerMessage, TimerBar } from '/js/ui/components.js';
 import { Hand, PlayingCard, Suit } from '/js/ui/cards.js';
 import { rankOf, cardDrag, type CardDrag, type DropVerdict } from '/js/common/cards.js';
-import { WideFrame, WideTable, useWide } from '/js/ui/wide.js';
+import { WideFrame, useWide } from '/js/ui/wide.js';
+import { bustScale } from '/js/common/bust.js';
+import { Seat } from './host.js';
 import { useKeys } from '/js/ui/keys.js';
 import { Deck, Discard, Table } from './table.js';
 import type { GamePart } from '/shared/protocol.js';
@@ -203,6 +205,7 @@ function TableScreen({ data: x, api }: Props<'table'>) {
   const defendOk = isDef && sel.length > 0 && !x.taking && open.length === 1;
   const beatsIt = defendOk ? beats(x.table[open[0]].a, sel[0], x.trump) : false;
   const wide = useWide();
+  const scale = useMemo(() => bustScale(0.15), []);
   const attack = () => {
     send({ a: 'attack', cards: sel });
     setPicked(new Set());
@@ -287,22 +290,30 @@ function TableScreen({ data: x, api }: Props<'table'>) {
       )}
     </div>
   );
-  // a PC: the table big with my hand along its bottom (the same cards as on the TV), my moves and
-  // everybody's seat on the right. The deck (with the trump) and the discard pile flank the table as
-  // on the TV, so no small trump-and-deck counter in my panel
+  // a PC: the table as the TV shows it, the whole width – everybody's seat (with their hand as a
+  // fan) across the top, the discard pile above the deck (with the trump) on the left, the table in
+  // the middle, my hand along the bottom, my moves in a small panel in the bottom left corner
   if (wide)
     return (
       <WideFrame
         cls="dkp"
         fill
+        corner
         stage={
           <div class="dkp-stage">
-            <div class="dkp-board">
-              <Deck t={t} d={x} w="64px" suit={28} />
-              {table('72px')}
-              <Discard t={t} d={x} w="56px" />
+            <div class="dk-seats dkp-seats-wide">
+              {x.seats.map((st) => (
+                <Seat key={st.pid} api={api} st={st} x={x} scale={scale} />
+              ))}
             </div>
-            {handEl('76px')}
+            <div class="dkp-board">
+              <div class="dkp-piles">
+                <Discard t={t} d={x} w="3.6vw" />
+                <Deck t={t} d={x} w="4.2vw" suit={28} />
+              </div>
+              {table('6.2vw')}
+            </div>
+            {handEl('5.6vw')}
           </div>
         }
         mine={
@@ -311,21 +322,6 @@ function TableScreen({ data: x, api }: Props<'table'>) {
             {buttons}
             <div class="muted dkp-keys">{t('durak.player.keys')}</div>
           </>
-        }
-        table={
-          <WideTable
-            api={api}
-            rows={x.seats.map((s) => ({
-              pid: s.pid,
-              score: String(s.n),
-              active: !!s.role,
-              note: s.out
-                ? t('durak.player.out', { n: s.out })
-                : s.role
-                  ? t(`durak.role.${s.role}`)
-                  : undefined,
-            }))}
-          />
         }
       />
     );
