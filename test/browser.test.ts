@@ -349,6 +349,85 @@ for (const game of ['songs', 'zeitstrahl'] as const)
     }
   });
 
+test(
+  'browser: the drawing pad – Ctrl+Z undoes, Ctrl+Y and the redo button redo',
+  { skip },
+  async () => {
+    const { page, errors, close } = await open('/preview.html?game=draw&phone=drawing&nosettle');
+    try {
+      await page.waitForSelector('html[data-preview="ready"]', { timeout: 30_000 });
+      const cv = page.locator('.draw-pad canvas');
+      await cv.waitFor({ timeout: 10_000 });
+      const redo = page.locator('.draw-redo');
+      assert.equal(await page.locator('.draw-undo').isDisabled(), true, 'nothing to undo yet');
+      assert.equal(await redo.isDisabled(), true, 'nothing to redo yet');
+      assert.ok(await redo.getAttribute('aria-label'), 'the icon button has a name');
+      const box = (await cv.boundingBox())!;
+      const line = async (y: number) => {
+        await page.mouse.move(box.x + box.width * 0.2, box.y + box.height * y);
+        await page.mouse.down();
+        for (let i = 1; i <= 8; i++)
+          await page.mouse.move(box.x + box.width * (0.2 + i * 0.07), box.y + box.height * y);
+        await page.mouse.up();
+      };
+      type Op = { t: string; g?: number; p?: number[] };
+      // what reached the server
+      const ops = () =>
+        page.evaluate<Op[]>(
+          `window.__previewSent.filter((m) => m.a === 'draw').flatMap((m) => m.ops)`,
+        );
+      // the picture those ops make (undo takes the last group away), as the TV draws it
+      const picture = (list: Op[]) => {
+        const out: Op[] = [];
+        for (const op of list) {
+          if (op.t === 'c') out.length = 0;
+          else if (op.t === 'u') {
+            const g = out.at(-1)?.g;
+            while (out.length && out.at(-1)!.g === g) out.pop();
+          } else out.push(op);
+        }
+        return out.map((o) => `${o.t}:${JSON.stringify(o.p)}`);
+      };
+      // until everything sent has arrived (strokes go out in chunks)
+      const settle = async () => {
+        let n = -1;
+        for (let i = 0; i < 40; i++) {
+          await page.waitForTimeout(100);
+          const m = (await ops()).length;
+          if (m === n) return;
+          n = m;
+        }
+      };
+      await line(0.15);
+      await line(0.3);
+      await settle();
+      const drawn = picture(await ops());
+      assert.ok(drawn.length >= 2, 'two strokes went out');
+      await page.keyboard.press('Control+z');
+      await page.keyboard.press('Control+z');
+      await settle();
+      assert.deepEqual(picture(await ops()), [], 'two undos leave an empty board');
+      assert.equal(await redo.isDisabled(), false);
+      await page.keyboard.press('Control+y');
+      await redo.click();
+      await settle();
+      assert.deepEqual(picture(await ops()), drawn, 'two redos bring back the same picture');
+      assert.equal(await redo.isDisabled(), true);
+      // undo, a new stroke, redo: nothing comes back
+      await page.keyboard.press('Control+z');
+      await line(0.45);
+      await settle();
+      const before = (await ops()).length;
+      await page.keyboard.press('Control+Shift+z');
+      await settle();
+      assert.equal((await ops()).length, before, 'a new stroke empties the redo stack');
+      assert.deepEqual(errors, []);
+    } finally {
+      await close();
+    }
+  },
+);
+
 for (const [game, scene, stage, a] of [
   ['geo', 'guess', '.wf.geo-p .wf-stage .geo-map-wrap', 'pin'],
   ['wimmel', 'search', '.wf.wm-p .wf-stage .wm-pscene', 'lock'],

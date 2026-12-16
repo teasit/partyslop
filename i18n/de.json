@@ -704,6 +704,7 @@
   },
   "drawing": {
     "undo": "Zurück",
+    "redo": "Wiederholen",
     "clear": "Alles weg"
   },
   "emotions": {
