@@ -260,6 +260,72 @@
   flex: 1;
   min-height: 0;
 }
+
+/* PictureColumns (/js/ui/columns.tsx): upright one column, the wrappers aren't there … */
+.pcols-head,
+.pcols-pic,
+.pcols-controls {
+  display: contents;
+}
+/* … a phone held sideways: the picture left, the head right, the controls scroll below it */
+@media (orientation: landscape) and (max-height: 500px) {
+  .pcols {
+    /* the height of the game area (the shell's padding: 8px above, the home bar below) */
+    --pcols-h: calc(var(--app-h, 100dvh) - 8px - max(8px, env(safe-area-inset-bottom)));
+    --pcols-gap: 12px;
+    /* the widest the picture may be: the controls keep at least 260 px */
+    --pcols-pic-max: calc(100cqw - 260px - var(--pcols-gap));
+    container-type: inline-size;
+    display: grid;
+    grid-template:
+      'pic head' auto
+      'pic controls' minmax(0, 1fr)
+      / auto minmax(0, 1fr);
+    column-gap: var(--pcols-gap);
+    row-gap: 6px;
+    height: var(--pcols-h);
+    flex: none;
+  }
+  /* the game's own column may centre its items: the areas fill their cells */
+  .pcols > .pcols-pic,
+  .pcols > .pcols-head,
+  .pcols > .pcols-controls {
+    align-self: stretch;
+    justify-self: stretch;
+  }
+  .pcols > .pcols-pic {
+    grid-area: pic;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+    height: 100%;
+    overflow: hidden;
+  }
+  .pcols > .pcols-head {
+    grid-area: head;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+  }
+  .pcols > .pcols-controls {
+    grid-area: controls;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    min-width: 0;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+    /* a size container: 100cqw inside is the column's width (e.g. a rack of tiles in one row) */
+    container-type: inline-size;
+    /* room for the rings of the buttons at the edge */
+    padding: 4px;
+    margin: -4px;
+  }
+}
 .g-prompt {
   font-size: 1.2em;
   line-height: 1.2;
@@ -391,6 +457,11 @@
   background: var(--yellow);
   color: var(--line);
   text-shadow: none;
+}
+/* redo: the undo arrow, mirrored */
+.draw-redo img,
+.draw-redo .emoji {
+  transform: scaleX(-1);
 }
 .draw-size {
   display: inline-block;
@@ -682,26 +753,35 @@
   color: #fff;
 }
 
-/* "only playable sideways" (client/js/common/landscape.ts): touch devices held upright see only
-   this gate – there is no portrait layout to play with */
+/* "only playable sideways" / "only upright" (client/js/common/landscape.ts): a touch device held
+   the wrong way sees only this gate – there is no layout for it to play with */
 .pp-landscape-gate {
   display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  padding: 24px;
+  text-align: center;
+  background: var(--bg);
+  touch-action: none;
 }
 @media (orientation: portrait) and (pointer: coarse) {
-  .pp-landscape-gate {
-    position: fixed;
-    inset: 0;
-    z-index: 120;
+  .pp-gate-landscape {
     display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 18px;
-    padding: 24px;
-    text-align: center;
-    background: var(--bg);
-    touch-action: none;
   }
+}
+@media (orientation: landscape) and (max-height: 500px) and (pointer: coarse) {
+  .pp-gate-portrait {
+    display: flex;
+  }
+}
+/* portraitOnly's busy(): never in the middle of a throw */
+.pp-landscape-gate.pp-gate-wait {
+  display: none;
 }
 .pp-landscape-phone {
   animation: pp-turn 2.4s steps(6) infinite;
@@ -729,10 +809,17 @@
     transform: rotate(0);
   }
 }
+/* the upright gate turns the phone back up */
+.pp-gate-portrait .pp-landscape-phone {
+  animation-direction: reverse;
+}
 @media (prefers-reduced-motion: reduce) {
   .pp-landscape-phone {
     animation: none;
     transform: rotate(-90deg);
+  }
+  .pp-gate-portrait .pp-landscape-phone {
+    transform: none;
   }
 }
 .pp-landscape-hint {

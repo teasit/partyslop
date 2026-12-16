@@ -255,6 +255,12 @@ test(
         true,
       );
       assert.equal(await page.locator('.wf-side .dkp-table').count(), 0);
+      // the deck (with the trump) and the discard pile flank the table, as on the TV – no small
+      // trump-and-deck counter in my panel
+      assert.equal(await page.locator('.wf-stage .dk-deck').count(), 1);
+      assert.equal(await page.locator('.wf-stage .dk-trump').count(), 1);
+      assert.equal(await page.locator('.wf-stage .dk-discard').count(), 1);
+      assert.equal(await page.locator('.wf-side .dkp-trump').count(), 0);
       await page.keyboard.press('1');
       assert.equal(await page.locator('.wf-stage .dkp-hand .selected').count(), 1);
       await page.keyboard.press('Escape');
@@ -262,6 +268,653 @@ test(
       assert.deepEqual(errors, []);
     } finally {
       await close();
+    }
+  },
+);
+
+test(
+  'browser: Tretstart – the quick buttons only move the slider, confirm sends',
+  { skip },
+  async () => {
+    const { page, errors, close } = await open(
+      '/preview.html?game=tretstart&phone=invest&nosettle',
+    );
+    try {
+      await page.waitForSelector('html[data-preview="ready"]', { timeout: 30_000 });
+      await page.waitForSelector('.tsp-range', { timeout: 10_000 });
+      const sent = () =>
+        page.evaluate<unknown[]>(`window.__previewSent.filter((m) => m.a === 'invest')`);
+      const confirm = page.locator('.tsp-confirm');
+      assert.equal(await confirm.isDisabled(), true, 'nothing to confirm at 0');
+      const max = Number(await page.locator('.tsp-range').getAttribute('max'));
+      await page.locator('.tsp-quick .btn').nth(2).click(); // 50 %
+      const half = Number(await page.locator('.tsp-range').inputValue());
+      assert.ok(half > 0 && half <= max / 2, `50 % moves the slider: ${half} of ${max}`);
+      await page.locator('.tsp-quick .btn').nth(3).click(); // 100 %
+      assert.equal(Number(await page.locator('.tsp-range').inputValue()), max);
+      assert.deepEqual(await sent(), [], 'a quick button sends nothing');
+      // the keyboard still moves the slider
+      await page.locator('.tsp-range').focus();
+      await page.keyboard.press('ArrowLeft');
+      const fine = Number(await page.locator('.tsp-range').inputValue());
+      assert.ok(fine < max, 'an arrow key fine-tunes the amount');
+      await confirm.click();
+      assert.deepEqual(await sent(), [{ a: 'invest', amount: fine }]);
+      assert.deepEqual(errors, []);
+    } finally {
+      await close();
+    }
+  },
+);
+
+test('browser: Tretstart – "Nicht investieren" sends 0', { skip }, async () => {
+  const { page, errors, close } = await open('/preview.html?game=tretstart&phone=invest&nosettle');
+  try {
+    await page.waitForSelector('html[data-preview="ready"]', { timeout: 30_000 });
+    await page.locator('.tsp-quick .btn').nth(1).click(); // 25 %, then changing one's mind
+    await page.locator('.tsp-skip').click();
+    assert.deepEqual(
+      await page.evaluate<unknown[]>(`window.__previewSent.filter((m) => m.a === 'invest')`),
+      [{ a: 'invest', amount: 0 }],
+    );
+    assert.deepEqual(errors, []);
+  } finally {
+    await close();
+  }
+});
+
+for (const game of ['songs', 'zeitstrahl'] as const)
+  test(`browser: ${game} – prices are a number and a coin, on one line`, { skip }, async () => {
+    const { page, errors, close } = await open(`/preview.html?game=${game}&phone=place&nosettle`);
+    try {
+      await page.waitForSelector('html[data-preview="ready"]', { timeout: 30_000 });
+      await page.setViewportSize({ width: 360, height: 780 });
+      const btns = page.locator('.sqp-joker .coin-btn');
+      assert.equal(await btns.count(), 2);
+      for (let i = 0; i < 2; i++) {
+        const b = btns.nth(i);
+        const text = (await b.innerText()).trim();
+        assert.match(text, /\d$/, `the price is a number: ${text}`);
+        assert.equal(await b.locator('img.emoji').count(), 1, 'with the coin icon');
+        assert.match((await b.getAttribute('aria-label')) ?? '', /Münze/, 'the coins are named');
+        const fits = await page.evaluate<boolean>(
+          `[...document.querySelectorAll('.sqp-joker .coin-btn')][${i}]` +
+            `.scrollWidth <= document.querySelectorAll('.sqp-joker .coin-btn')[${i}].clientWidth`,
+        );
+        assert.ok(fits, `"${text}" fits at 360 px`);
+      }
+      assert.deepEqual(errors, []);
+    } finally {
+      await close();
+    }
+  });
+
+test(
+  'browser: the drawing pad – Ctrl+Z undoes, Ctrl+Y and the redo button redo',
+  { skip },
+  async () => {
+    const { page, errors, close } = await open('/preview.html?game=draw&phone=drawing&nosettle');
+    try {
+      await page.waitForSelector('html[data-preview="ready"]', { timeout: 30_000 });
+      const cv = page.locator('.draw-pad canvas');
+      await cv.waitFor({ timeout: 10_000 });
+      const redo = page.locator('.draw-redo');
+      assert.equal(await page.locator('.draw-undo').isDisabled(), true, 'nothing to undo yet');
+      assert.equal(await redo.isDisabled(), true, 'nothing to redo yet');
+      assert.ok(await redo.getAttribute('aria-label'), 'the icon button has a name');
+      const box = (await cv.boundingBox())!;
+      const line = async (y: number) => {
+        await page.mouse.move(box.x + box.width * 0.2, box.y + box.height * y);
+        await page.mouse.down();
+        for (let i = 1; i <= 8; i++)
+          await page.mouse.move(box.x + box.width * (0.2 + i * 0.07), box.y + box.height * y);
+        await page.mouse.up();
+      };
+      type Op = { t: string; g?: number; p?: number[] };
+      // what reached the server
+      const ops = () =>
+        page.evaluate<Op[]>(
+          `window.__previewSent.filter((m) => m.a === 'draw').flatMap((m) => m.ops)`,
+        );
+      // the picture those ops make (undo takes the last group away), as the TV draws it
+      const picture = (list: Op[]) => {
+        const out: Op[] = [];
+        for (const op of list) {
+          if (op.t === 'c') out.length = 0;
+          else if (op.t === 'u') {
+            const g = out.at(-1)?.g;
+            while (out.length && out.at(-1)!.g === g) out.pop();
+          } else out.push(op);
+        }
+        return out.map((o) => `${o.t}:${JSON.stringify(o.p)}`);
+      };
+      // until everything sent has arrived (strokes go out in chunks)
+      const settle = async () => {
+        let n = -1;
+        for (let i = 0; i < 40; i++) {
+          await page.waitForTimeout(100);
+          const m = (await ops()).length;
+          if (m === n) return;
+          n = m;
+        }
+      };
+      await line(0.15);
+      await line(0.3);
+      await settle();
+      const drawn = picture(await ops());
+      assert.ok(drawn.length >= 2, 'two strokes went out');
+      await page.keyboard.press('Control+z');
+      await page.keyboard.press('Control+z');
+      await settle();
+      assert.deepEqual(picture(await ops()), [], 'two undos leave an empty board');
+      assert.equal(await redo.isDisabled(), false);
+      await page.keyboard.press('Control+y');
+      await redo.click();
+      await settle();
+      assert.deepEqual(picture(await ops()), drawn, 'two redos bring back the same picture');
+      assert.equal(await redo.isDisabled(), true);
+      // undo, a new stroke, redo: nothing comes back
+      await page.keyboard.press('Control+z');
+      await line(0.45);
+      await settle();
+      const before = (await ops()).length;
+      await page.keyboard.press('Control+Shift+z');
+      await settle();
+      assert.equal((await ops()).length, before, 'a new stroke empties the redo stack');
+      assert.deepEqual(errors, []);
+    } finally {
+      await close();
+    }
+  },
+);
+
+for (const [game, scene, pic] of [
+  ['besiedeln', 'main', '.bsp-sea'],
+  ['schrabbeln', 'turn', '.sbp-boardbox'],
+] as const)
+  test(
+    `browser: ${game} on a phone held sideways – picture left, controls right`,
+    { skip },
+    async () => {
+      const { page, errors, close } = await open(
+        `/preview.html?game=${game}&phone=${scene}&nosettle`,
+      );
+      try {
+        await page.setViewportSize({ width: 915, height: 412 });
+        await page.waitForSelector('html[data-preview="ready"]', { timeout: 30_000 });
+        await page.waitForTimeout(300);
+        const box = (sel: string) => page.locator(sel).first().boundingBox();
+        const p = (await box(pic))!;
+        const head = (await box('.pcols-head'))!;
+        const ctl = (await box('.pcols-controls'))!;
+        assert.ok(
+          p.x + p.width <= head.x && p.x + p.width <= ctl.x,
+          'the picture is left of the rest',
+        );
+        assert.ok(p.height >= 330, `the picture takes the height: ${p.height}`);
+        assert.ok(ctl.width >= 260, `the controls keep 260 px: ${ctl.width}`);
+        assert.ok(ctl.y >= head.y + head.height - 1, 'the controls are below the head');
+        // the page itself doesn't scroll – only the controls column
+        const fits = await page.evaluate<boolean>(
+          `document.querySelector('.p-main').scrollHeight <= document.querySelector('.p-main').clientHeight + 1`,
+        );
+        assert.ok(fits, 'the page does not scroll');
+        // upright: one column again, the picture above the controls
+        await page.setViewportSize({ width: 412, height: 915 });
+        await page.waitForTimeout(300);
+        const p2 = (await box(pic))!;
+        const first = (await box('.pcols-controls > *'))!;
+        assert.ok(p2.y + p2.height <= first.y + 1, 'upright: the picture above the controls');
+        assert.deepEqual(errors, []);
+      } finally {
+        await close();
+      }
+    },
+  );
+
+test(
+  'browser: Besiedeln – development cards as a grid, a tap opens the menu',
+  { skip },
+  async () => {
+    const { page, errors, close } = await open('/preview.html?game=besiedeln&phone=main&nosettle');
+    try {
+      await page.setViewportSize({ width: 412, height: 915 });
+      await page.waitForSelector('html[data-preview="ready"]', { timeout: 30_000 });
+      const cards = page.locator('.bsp-dgrid .bsp-dcard');
+      assert.equal(await cards.count(), 3);
+      const h = (await cards.first().boundingBox())!.height;
+      assert.ok(Math.abs(h - 80) <= 1, `a card is 80 px high: ${h}`);
+      assert.equal(await page.locator('.bsp-devmenu').count(), 0);
+      // the knight: playable – its menu plays it
+      await cards.nth(0).click();
+      assert.equal(await page.locator('.bsp-devmenu').count(), 1);
+      await page.locator('.bsp-devplay').click();
+      assert.deepEqual(await page.evaluate(`window.__previewSent.filter((m) => m.a === 'play')`), [
+        { a: 'play', kind: 'knight' },
+      ]);
+      assert.equal(await page.locator('.bsp-devmenu').count(), 0, 'closed after playing');
+      // a fresh card: the button is there but disabled; tapped again, the menu closes
+      await cards.nth(1).click();
+      assert.equal(await page.locator('.bsp-devplay').isDisabled(), true);
+      await cards.nth(1).click();
+      assert.equal(await page.locator('.bsp-devmenu').count(), 0);
+      // victory points: only the text
+      await cards.nth(2).click();
+      assert.equal(await page.locator('.bsp-devmenu').count(), 1);
+      assert.equal(await page.locator('.bsp-devplay').count(), 0);
+      assert.deepEqual(errors, []);
+    } finally {
+      await close();
+    }
+  },
+);
+
+test(
+  'browser: Besiedeln – a trade offer shows who sends it, the switch declines all',
+  { skip },
+  async () => {
+    const { page, errors, close } = await open('/preview.html?game=besiedeln&phone=offer&nosettle');
+    try {
+      await page.setViewportSize({ width: 412, height: 915 });
+      await page.waitForSelector('html[data-preview="ready"]', { timeout: 30_000 });
+      assert.equal(
+        (await page
+          .locator('.bsp-offer .bsp-offer-who img, .bsp-offer .bsp-offer-who canvas')
+          .count()) > 0,
+        true,
+      );
+      const sw = page.locator('.bsp-offer [role="switch"]');
+      assert.equal(await sw.getAttribute('aria-checked'), 'false');
+      const h = (await sw.boundingBox())!.height;
+      assert.ok(h >= 44, `the switch is easy to hit: ${h}`);
+      await sw.click();
+      assert.deepEqual(
+        await page.evaluate(`window.__previewSent.filter((m) => m.a === 'autoDecline')`),
+        [{ a: 'autoDecline', on: true }],
+      );
+      assert.deepEqual(errors, []);
+    } finally {
+      await close();
+    }
+  },
+);
+
+test('browser: Pärchenjagd – the grid zooms, a drag never flips a card', { skip }, async () => {
+  const { page, errors, close } = await open('/preview.html?game=memory&phone=myTurn&nosettle');
+  try {
+    await page.setViewportSize({ width: 915, height: 412 });
+    await page.waitForSelector('html[data-preview="ready"]', { timeout: 30_000 });
+    const btns = page.locator('.mmp-zoomctl .zoom-btn');
+    assert.equal(await btns.count(), 3, '+ − ⟲ beside the grid');
+    const wrap = (await page.locator('.mmp-zoom').boundingBox())!;
+    const ctl = (await page.locator('.mmp-zoomctl').boundingBox())!;
+    assert.ok(ctl.x >= wrap.x + wrap.width, 'the buttons are not on top of the cards');
+    const b = (await btns.first().boundingBox())!;
+    assert.ok(b.width >= 44 && b.height >= 44, 'the buttons are 44 px');
+    const flips = () =>
+      page.evaluate<unknown[]>(`window.__previewSent.filter((m) => m.a === 'flip')`);
+    const transform = () =>
+      page.evaluate<string>(`document.querySelector('.mmp-zoom-el').style.transform`);
+    await btns.nth(0).click();
+    await btns.nth(0).click();
+    await btns.nth(0).click();
+    assert.match(await transform(), /scale\(3\)/, 'at most 3×');
+    // a drag across a card that is face down: no flip
+    const card = page.locator('.mm-card.down').first();
+    const c = (await card.boundingBox())!;
+    const x = Math.max(wrap.x + 20, Math.min(wrap.x + wrap.width - 20, c.x + c.width / 2));
+    const y = Math.max(wrap.y + 20, Math.min(wrap.y + wrap.height - 20, c.y + c.height / 2));
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x - 40, y - 30, { steps: 5 });
+    await page.mouse.up();
+    assert.deepEqual(await flips(), [], 'a pan is no tap');
+    // back to everything: a tap flips
+    await btns.nth(2).click();
+    assert.equal(await transform(), '');
+    await page.locator('.mm-card.down').first().click();
+    assert.equal((await flips()).length, 1, 'a tap flips the card');
+    assert.deepEqual(errors, []);
+  } finally {
+    await close();
+  }
+});
+
+test(
+  'browser: Epochenschlacht – an upright phone fits every control, no gate',
+  { skip },
+  async () => {
+    const ctx = await b.browser.newContext({
+      viewport: { width: 412, height: 785 },
+      hasTouch: true,
+      isMobile: true,
+    });
+    try {
+      for (const fx of ['play', 'rich', 'vote', 'last']) {
+        const { page, errors } = await b.openIn(ctx, `/preview.html?game=epochen&phone=${fx}`);
+        await page.waitForSelector('html[data-preview="ready"]', { timeout: 30_000 });
+        assert.equal(await page.locator('.pp-landscape-gate:visible').count(), 0, `${fx}: no gate`);
+        const m = await page.evaluate<{
+          over: boolean;
+          small: string[];
+          troopsBottom: number;
+          voteTop: number | null;
+          padBottom: number;
+        }>(`(() => {
+        const pad = document.querySelector('.ep-pad');
+        const main = pad.parentElement;
+        const r = (e) => e.getBoundingClientRect();
+        const small = [...pad.querySelectorAll('button')]
+          .filter((e) => !e.closest('.ep-vote') && r(e).height < 48)
+          .map((e) => e.className);
+        const vote = pad.querySelector('.ep-vote');
+        return {
+          over: pad.scrollHeight > pad.clientHeight + 1 || main.scrollHeight > main.clientHeight + 1,
+          small,
+          troopsBottom: r(pad.querySelector('.ep-troops')).bottom,
+          voteTop: vote ? r(vote).top : null,
+          padBottom: [...pad.children].filter((e) => !e.matches('.ep-vote, .ep-toast'))
+            .reduce((a, e) => Math.max(a, r(e).bottom), 0) - r(pad).bottom,
+        };
+      })()`);
+        assert.equal(m.over, false, `${fx}: no scrolling`);
+        assert.ok(m.padBottom <= 0, `${fx}: everything inside the pad (${m.padBottom})`);
+        assert.deepEqual(m.small, [], `${fx}: every button at least 48 px`);
+        if (m.voteTop !== null)
+          assert.ok(m.voteTop >= m.troopsBottom, 'the vote never covers the troops');
+        assert.deepEqual(errors, []);
+        await page.close();
+      }
+    } finally {
+      await ctx.close();
+    }
+  },
+);
+
+test(
+  'browser: Bowling – upright only on phones, and never a gate in the middle of a throw',
+  { skip },
+  async () => {
+    const ctx = await b.browser.newContext({
+      viewport: { width: 412, height: 915 },
+      hasTouch: true,
+      isMobile: true,
+    });
+    // no sensors: the ball is swiped (the same busy moment as a swing: pressed until thrown)
+    await ctx.addInitScript('delete window.DeviceMotionEvent');
+    const gate = '.pp-gate-portrait:visible';
+    try {
+      const { page, errors } = await b.openIn(ctx, '/preview.html?game=bowling&phone=aim&nosettle');
+      await page.waitForSelector('html[data-preview="ready"]', { timeout: 30_000 });
+      await page.waitForSelector('.bw-circle');
+      assert.equal(await page.locator(gate).count(), 0, 'upright: the game');
+      await page.setViewportSize({ width: 915, height: 412 });
+      await page.waitForSelector(gate, { timeout: 3000 });
+      await page.setViewportSize({ width: 412, height: 915 });
+      await page.waitForSelector(gate, { state: 'hidden', timeout: 3000 });
+      // press the ball, then the page turns mid-throw
+      await page.evaluate(`window.__ball = document.querySelector('.bw-circle')`);
+      const c = (await page.locator('.bw-circle').boundingBox())!;
+      await page.mouse.move(c.x + c.width / 2, c.y + c.height / 2);
+      await page.mouse.down();
+      await page.mouse.move(c.x + c.width / 2, c.y + c.height / 2 - 20, { steps: 2 });
+      await page.setViewportSize({ width: 915, height: 412 });
+      await page.waitForTimeout(500);
+      assert.equal(await page.locator(gate).count(), 0, 'no gate while the ball is held');
+      assert.ok(
+        await page.evaluate<boolean>(`document.querySelector('.bw-circle') === window.__ball`),
+        'the ball is not rebuilt',
+      );
+      // the swipe goes on and is thrown
+      await page.mouse.move(c.x + c.width / 2, 20, { steps: 4 });
+      await page.mouse.up();
+      const throws = await page.evaluate<unknown[]>(
+        `window.__previewSent.filter((m) => m.a === 'throw')`,
+      );
+      assert.equal(throws.length, 1, 'the throw still counts');
+      // over, and still sideways: now the gate
+      await page.waitForSelector(gate, { timeout: 3000 });
+      assert.deepEqual(errors, []);
+      await page.close();
+      // a PC never sees it, whatever the window's shape
+      const pc = await b.browser.newContext({ viewport: { width: 915, height: 412 } });
+      try {
+        const { page: p2 } = await b.openIn(pc, '/preview.html?game=bowling&phone=aim');
+        await p2.waitForSelector('html[data-preview="ready"]', { timeout: 30_000 });
+        assert.equal(await p2.locator(gate).count(), 0, 'no gate on a PC');
+      } finally {
+        await pc.close();
+      }
+    } finally {
+      await ctx.close();
+    }
+  },
+);
+
+test(
+  'browser: the preview shows a sideways-only phone screen in a 915×412 frame',
+  { skip },
+  async () => {
+    const frame = 'iframe.preview-sideways';
+    const at = async (
+      viewport: { width: number; height: number },
+      touch: boolean,
+      game: string,
+    ) => {
+      const ctx = await b.browser.newContext({ viewport, hasTouch: touch, isMobile: touch });
+      try {
+        const { page, errors } = await b.openIn(ctx, `/preview.html?game=${game}&nosettle`);
+        await page.waitForSelector('html[data-preview]', { timeout: 30_000 });
+        const framed = await page.locator(frame).count();
+        const size = framed
+          ? await page.evaluate<number[]>(
+              `[document.querySelector('${frame}').width, document.querySelector('${frame}').height, document.querySelector('${frame}').contentDocument.body.classList.contains('pp-landscape') ? 1 : 0]`,
+            )
+          : [];
+        return { framed, size, errors };
+      } finally {
+        await ctx.close();
+      }
+    };
+    // an upright mouse window: the board and a pad as a phone held sideways shows them
+    for (const game of ['memory&phone=myTurn', 'horde&phone=fight']) {
+      const r = await at({ width: 412, height: 915 }, false, game);
+      assert.equal(r.framed, 1, `${game}: framed`);
+      assert.deepEqual(r.size, ['915', '412', 1], `${game}: 915×412, the game inside`);
+      assert.deepEqual(r.errors, []);
+    }
+    // not for a screen made upright, a PC (its own layout) or a touch phone (the real gate)
+    assert.equal((await at({ width: 412, height: 915 }, false, 'bowling&phone=aim')).framed, 0);
+    assert.equal((await at({ width: 1280, height: 720 }, false, 'memory&phone=myTurn')).framed, 0);
+    assert.equal((await at({ width: 412, height: 915 }, true, 'memory&phone=myTurn')).framed, 0);
+  },
+);
+
+test(
+  'browser: Durak and Kritzeln on a PC – laid out like the TV, no side panel',
+  { skip },
+  async () => {
+    const ctx = await b.browser.newContext({ viewport: { width: 1920, height: 1080 } });
+    try {
+      // Durak: the seats on the stage, my moves in the bottom left corner, no table panel
+      const d = await b.openIn(ctx, '/preview.html?game=durak&phone=defend&nosettle');
+      await d.page.waitForSelector('html[data-preview="ready"]', { timeout: 30_000 });
+      assert.equal(await d.page.locator('.wf.corner .wf-stage .dk-seat').count(), 4);
+      assert.equal(await d.page.locator('.wf-table').count(), 0, 'no table panel');
+      const side = (await d.page.locator('.wf.corner .wf-side').boundingBox())!;
+      const hand = (await d.page.locator('.dkp-hand .phand').boundingBox())!;
+      assert.ok(side.x < 40 && side.width < 500, 'my panel: bottom left, small');
+      assert.ok(hand.x >= side.x + side.width, 'my hand stays clear of my panel');
+      assert.deepEqual(d.errors, []);
+      await d.close();
+      // Kritzeln: the TV's turn, my guess field under the guesses, no panel at all
+      const k = await b.openIn(ctx, '/preview.html?game=draw&phone=guess&nosettle');
+      await k.page.waitForSelector('html[data-preview="ready"]', { timeout: 30_000 });
+      assert.equal(await k.page.locator('.wf-side').count(), 0, 'no side panel');
+      assert.equal(
+        await k.page.locator('.dr-scores .dr-score').count(),
+        4,
+        'the scores, as on the TV',
+      );
+      const input = k.page.locator('.dr-side.right .drp-guess input');
+      await input.fill('Haus am See');
+      await input.press('Enter');
+      assert.deepEqual(
+        await k.page.evaluate<unknown[]>(`window.__previewSent.filter((m) => m.a === 'guess')`),
+        [{ a: 'guess', text: 'Haus am See' }],
+      );
+      assert.deepEqual(k.errors, []);
+      await k.close();
+    } finally {
+      await ctx.close();
+    }
+  },
+);
+
+test(
+  'browser: Panzerschlacht on a PC – its own layout is the whole page, nothing out of the window',
+  { skip },
+  async () => {
+    const { host, code, cookie } = await lobbyWithPlayer('PcTanker');
+    const { page, errors, close } = await open(`/${code}`, cookie);
+    try {
+      await page.waitForSelector('.emote-float:not(.hidden) .emote-btn', { timeout: 10_000 });
+      host.send({ t: 'addBot' });
+      host.send({ t: 'select', gameId: 'tanks' });
+      await host.wait(
+        (m) => m.t === 'room' && m.selectedGame === 'tanks' && m.players?.length >= 2,
+        5_000,
+        'tanks selected with the player and a bot',
+      );
+      host.send({ t: 'start', gameId: 'tanks', settings: {} });
+      await host.game('intro');
+      host.send({ t: 'next' });
+      await page.waitForSelector('.tk-pad.wf .tk-mapbox canvas', { timeout: 15_000 });
+      // no TV picture beside it: the battlefield and the controls are the whole game
+      await page.waitForFunction(`!document.body.classList.contains('tv-split')`, null, {
+        timeout: 5_000,
+      });
+      const out = await page.evaluate<string[]>(
+        `[...document.querySelectorAll('.tk-controls button, .tk-fire, .tk-mapbox')]
+          .filter((e) => e.offsetWidth && e.getBoundingClientRect().right > innerWidth + 1)
+          .map((e) => e.className)`,
+      );
+      assert.deepEqual(out, [], 'nothing sticks out of the window');
+      const map = (await page.locator('.tk-mapbox').boundingBox())!;
+      assert.ok(map.width > 600, `the battlefield is big: ${map.width}px`);
+      // the TV's line (round, turn, wind, clock) right above the battlefield, as on the TV
+      const top = (await page.locator('.tk-pad.wf > .tk-top').boundingBox())!;
+      assert.ok(
+        top.y + top.height <= map.y + 1 && top.y + top.height > map.y - 20,
+        'the line is above',
+      );
+      assert.ok(top.x >= map.x && top.x + top.width <= map.x + map.width, 'over the battlefield');
+      // my column starts below the top bar that hovers in the top right corner
+      const bar = await page.evaluate<number>(
+        `document.querySelector('.topbar').getBoundingClientRect().bottom`,
+      );
+      const head = (await page.locator('.tk-pad.wf .tk-head').boundingBox())!;
+      assert.ok(head.y >= bar, `my column at ${head.y}, the bar to ${bar}`);
+      assert.deepEqual(errors, []);
+    } finally {
+      await close();
+      host.close();
+    }
+  },
+);
+
+// (songs cannot start here without a playable song list; its intro is the same kit part, see below)
+for (const game of ['quiz', 'price', 'poker', 'zeitstrahl', 'whoami'])
+  test(
+    `browser: ${game} on a PC – one intro: only the TV picture, not the rules twice`,
+    { skip },
+    async () => {
+      const { host, code, cookie } = await lobbyWithPlayer(`Pc${game}`);
+      const { page, errors, close } = await open(`/${code}`, cookie);
+      try {
+        await page.waitForSelector('.emote-float:not(.hidden) .emote-btn', { timeout: 10_000 });
+        host.send({ t: 'addBot' });
+        host.send({ t: 'select', gameId: game });
+        await host.wait(
+          (m) => m.t === 'room' && m.selectedGame === game && m.players?.length >= 2,
+          5_000,
+          `${game} selected with the player and a bot`,
+        );
+        host.send({ t: 'start', gameId: game, settings: {} });
+        await host.game('intro');
+        // the intro is the kit's (nothing to press): a PC shows the TV picture alone, full size
+        await page.waitForSelector('.g-pintro', { state: 'attached', timeout: 10_000 });
+        await page.waitForFunction(`document.body.classList.contains('pc-watch')`, null, {
+          timeout: 10_000,
+        });
+        assert.equal(
+          await page.locator('.p-main:visible').count(),
+          0,
+          'no second copy of the rules',
+        );
+        assert.equal(
+          await page.evaluate<number>(
+            `document.querySelector('.tv-pane').getBoundingClientRect().width`,
+          ),
+          await page.evaluate<number>('innerWidth'),
+        );
+        assert.deepEqual(errors, []);
+      } finally {
+        await close();
+        host.close();
+      }
+    },
+  );
+
+test(
+  "browser: songs – the intro is the kit's (a PC shows only the TV picture)",
+  { skip },
+  async () => {
+    const { page, errors, close } = await open('/preview.html?game=songs&phone=intro&nosettle');
+    try {
+      await page.waitForSelector('html[data-preview="ready"]', { timeout: 30_000 });
+      assert.equal((await page.locator('.g-pintro .qp-rules li').count()) > 0, true);
+      assert.deepEqual(errors, []);
+    } finally {
+      await close();
+    }
+  },
+);
+
+test(
+  'browser: a PC – one grid: the TV picture is see-through, not a second grid with smaller squares',
+  { skip },
+  async () => {
+    const { host, code, cookie } = await lobbyWithPlayer('PcGrid');
+    const { page, errors, close } = await open(`/${code}`, cookie);
+    try {
+      await page.waitForSelector('.emote-float:not(.hidden) .emote-btn', { timeout: 10_000 });
+      const frame = page.frameLocator('iframe.tv-frame');
+      await frame.locator('body.embed.see-through').waitFor({ state: 'attached', timeout: 10_000 });
+      const bg = await page.evaluate<string[]>(`(() => {
+      const doc = document.querySelector('iframe.tv-frame').contentDocument;
+      const look = (el) => { const s = getComputedStyle(el); return s.backgroundColor + ' ' + s.backgroundImage; };
+      return [look(doc.documentElement), look(doc.body), look(document.querySelector('.tv-pane'))];
+    })()`);
+      assert.deepEqual(
+        bg,
+        Array(3).fill('rgba(0, 0, 0, 0) none'),
+        "nothing painted over the page's grid",
+      );
+      if (process.env.PP_SHOT) {
+        await page.screenshot({ path: `${process.env.PP_SHOT}.lobby.png` });
+        host.send({ t: 'addBot' });
+        host.send({ t: 'select', gameId: 'quiz' });
+        await host.wait((m) => m.t === 'room' && m.selectedGame === 'quiz', 5_000, 'quiz');
+        host.send({ t: 'start', gameId: 'quiz', settings: {} });
+        await host.game('intro');
+        await page.waitForTimeout(1500);
+        await page.screenshot({ path: `${process.env.PP_SHOT}.intro.png` });
+      }
+      assert.deepEqual(errors, []);
+    } finally {
+      await close();
+      host.close();
     }
   },
 );
@@ -1053,6 +1706,9 @@ test(
       );
       host.send({ t: 'start', gameId: 'epochen', settings: { length: 'normal', roles: true } });
       await host.game('intro');
+      // the roles come after the rules, on a screen of their own
+      host.send({ t: 'next' });
+      await host.game('roles');
       await page.waitForSelector('.ep-desk.pad-dock .ep-btn.role', { timeout: 10_000 });
       // the roles load with the picture above them
       await page.waitForTimeout(500);
@@ -1072,8 +1728,8 @@ test(
       await page.waitForSelector('.ep-btn.role:nth-of-type(2).on');
       await page.keyboard.press('3');
       await page.waitForSelector('.ep-btn.role:nth-of-type(3).on');
-      host.send({ t: 'next' });
-      await page.waitForSelector('.ep-desk.pad-dock .ep-dock', { timeout: 10_000 });
+      // everybody has a role: the battle starts by itself
+      await page.waitForSelector('.ep-desk.pad-dock .ep-dock:not(.roles)', { timeout: 10_000 });
 
       const layout = async (w: number, h: number) => {
         await page.setViewportSize({ width: w, height: h });

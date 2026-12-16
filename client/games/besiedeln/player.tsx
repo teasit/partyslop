@@ -4,6 +4,7 @@ import { useCss, screenRouter } from '/js/common/ui.js';
 import { screen, useGameEvent, type ScreenProps } from '/js/ui/screen.js';
 import { Emoji, Face, PlayerIntro, PlayerMessage, TimerBar } from '/js/ui/components.js';
 import { WideFrame, useWide } from '/js/ui/wide.js';
+import { PictureColumns } from '/js/ui/columns.js';
 import {
   Bank,
   Cost,
@@ -189,79 +190,142 @@ const DEV_ICON: Record<World, Record<DevKind, string>> = {
   mars: { knight: '🚙', roads: '🛤️', plenty: '🚀', monopoly: '📝', point: '🔭' },
 };
 
-/** The development cards in hand: play one (picking resources for cornucopia / monopoly). */
+/**
+ * The development cards in hand: a grid of cards (two columns) with icon, name and count. A tap
+ * selects one and opens its menu below the grid – what it does and "Ausspielen" (picking resources
+ * for cornucopia / monopoly). Victory points can't be played: only their text.
+ */
 function DevCards({ x, api, send }: { x: Play; api: Api; send: (m: BesiedelnMsg) => void }) {
   const { t } = api;
-  const [open, setOpen] = useState<DevKind | null>(null);
+  const [sel, setSel] = useState<DevKind | null>(null);
+  const [picking, setPicking] = useState(false);
   const [pick, setPick] = useState<Res[]>([]);
-  if (!x.devs.length) return null;
+  const menu = useRef<HTMLDivElement>(null);
   const kinds = [...new Set(x.devs.map((d) => d.kind))];
-  const need = open === 'plenty' ? 2 : open === 'monopoly' ? 1 : 0;
+  const close = () => {
+    setSel(null);
+    setPicking(false);
+    setPick([]);
+  };
+  // the kind left the hand (played, stolen by nobody – but monopoly'd cards are resources): close
+  useEffect(() => {
+    if (sel && !kinds.includes(sel)) close();
+  }, [kinds.join()]);
+  // the menu opens below the grid: show it
+  useEffect(() => {
+    if (sel) menu.current?.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+  }, [sel]);
+  if (!x.devs.length) return null;
+  const icons = DEV_ICON[x.table.world ?? 'island'];
+  const need = sel === 'plenty' ? 2 : sel === 'monopoly' ? 1 : 0;
+  const play = (k: DevKind) => {
+    if (need > 0) {
+      setPicking(true);
+      setPick([]);
+      return;
+    }
+    close();
+    send({ a: 'play', kind: k });
+  };
   return (
     <div class="bsp-devs">
       <div class="bsp-label">{t('besiedeln.player.devs')}</div>
-      {kinds.map((k) => {
-        const cards = x.devs.filter((d) => d.kind === k);
-        const fresh = cards.filter((d) => d.fresh).length;
-        const can = x.can.play.includes(k);
-        return (
-          <div class={can ? 'bsp-dev can' : 'bsp-dev'}>
-            <Emoji e={DEV_ICON[x.table.world ?? 'island'][k]} size={22} />
-            <div class="bsp-dev-mid">
-              <div>
-                {t(`besiedeln.dev.${k}`)}
-                {cards.length > 1 && <b> ×{cards.length}</b>}
-                {fresh > 0 && <span class="bs-tag">{t('besiedeln.player.fresh')}</span>}
-              </div>
-              <div class="muted small">{t(`besiedeln.dev.desc.${k}`)}</div>
-            </div>
-            {can && (
-              <button
-                class="btn small"
-                onClick={() => {
-                  if (k === 'plenty' || k === 'monopoly') {
-                    setOpen(open === k ? null : k);
-                    setPick([]);
-                  } else send({ a: 'play', kind: k });
-                }}
-              >
-                {t('besiedeln.player.play')}
-              </button>
-            )}
-          </div>
-        );
-      })}
-      {open && need > 0 && (
-        <div class="bsp-devpick">
-          <div>{t('besiedeln.player.pickRes', { n: need })}</div>
-          <div class="bsp-oneof">
-            {RES.map((r) => (
-              <button
-                class="bsp-rbtn"
-                disabled={
-                  open === 'plenty' && x.table.bank[r] <= pick.filter((p) => p === r).length
-                }
-                onClick={() => {
-                  const next = [...pick, r];
-                  if (next.length < need) return setPick(next);
-                  setOpen(null);
+      <div class="bsp-dgrid">
+        {kinds.map((k) => {
+          const cards = x.devs.filter((d) => d.kind === k);
+          const allFresh = cards.every((d) => d.fresh);
+          const can = x.can.play.includes(k);
+          return (
+            <button
+              class={['bsp-dcard', can ? 'can' : '', sel === k ? 'on' : ''].join(' ').trim()}
+              aria-pressed={sel === k}
+              onClick={() => {
+                if (sel === k) close();
+                else {
+                  setSel(k);
+                  setPicking(false);
                   setPick([]);
-                  send({ a: 'play', kind: open, res: next });
-                }}
-              >
-                <ResIcon res={r} size={26} />
-              </button>
-            ))}
+                }
+              }}
+            >
+              {allFresh && <span class="bsp-dcard-new">{t('besiedeln.player.fresh')}</span>}
+              <span class="bsp-dcard-n">×{cards.length}</span>
+              <Emoji e={icons[k]} size={30} />
+              <span class="bsp-dcard-name">{t(`besiedeln.dev.${k}`)}</span>
+            </button>
+          );
+        })}
+      </div>
+      {sel && (
+        <div class="bsp-devmenu" ref={menu}>
+          <div class="bsp-devmenu-head">
+            <Emoji e={icons[sel]} size={30} />
+            <b>{t(`besiedeln.dev.${sel}`)}</b>
           </div>
-          {pick.length > 0 && (
-            <ResRow
-              bag={pick.reduce((b, r) => ({ ...b, [r]: (b[r] || 0) + 1 }), {} as Partial<Bag>)}
-              zeros={false}
-            />
+          <div class="bsp-devmenu-desc">{t(`besiedeln.dev.desc.${sel}`)}</div>
+          {sel !== 'point' && !picking && (
+            <button
+              class="btn block bsp-devplay"
+              disabled={!x.can.play.includes(sel)}
+              onClick={() => play(sel)}
+            >
+              {t('besiedeln.player.play')}
+            </button>
+          )}
+          {picking && need > 0 && (
+            <div class="bsp-devpick">
+              <div>{t('besiedeln.player.pickRes', { n: need })}</div>
+              <div class="bsp-oneof">
+                {RES.map((r) => (
+                  <button
+                    class="bsp-rbtn"
+                    disabled={
+                      sel === 'plenty' && x.table.bank[r] <= pick.filter((p) => p === r).length
+                    }
+                    onClick={() => {
+                      const next = [...pick, r];
+                      if (next.length < need) return setPick(next);
+                      const kind = sel;
+                      close();
+                      send({ a: 'play', kind, res: next });
+                    }}
+                  >
+                    <ResIcon res={r} size={26} />
+                  </button>
+                ))}
+              </div>
+              {pick.length > 0 && (
+                <ResRow
+                  bag={pick.reduce((b, r) => ({ ...b, [r]: (b[r] || 0) + 1 }), {} as Partial<Bag>)}
+                  zeros={false}
+                />
+              )}
+            </div>
           )}
         </div>
       )}
     </div>
+  );
+}
+
+/** The switch "Angebote automatisch ablehnen" – the server declines every offer of the others. */
+function AutoDecline({ x, api }: { x: Play; api: Api }) {
+  const on = x.autoDecline;
+  return (
+    <button
+      class={on ? 'bsp-switch on' : 'bsp-switch'}
+      role="switch"
+      aria-checked={on}
+      onClick={() => {
+        api.vibrate(10);
+        api.send({ a: 'autoDecline', on: !on });
+      }}
+    >
+      <span class="bsp-switch-track" aria-hidden="true">
+        <span class="bsp-switch-knob" />
+      </span>
+      <span>{api.t('besiedeln.player.autoDecline')}</span>
+    </button>
   );
 }
 
@@ -278,6 +342,7 @@ function Trade({ x, api, send }: { x: Play; api: Api; send: (m: BesiedelnMsg) =>
   const mine = o && o.from === me;
   return (
     <div class="bsp-trade">
+      <AutoDecline x={x} api={api} />
       {c.bank && (
         <div class="bsp-box">
           <div class="bsp-label">{t('besiedeln.player.bank')}</div>
@@ -406,6 +471,8 @@ function PlayScreen({ data: x, api: base }: Props<'play'>) {
   const [rolled, setRolled] = useState<[number, number] | null>(null);
   useEffect(() => setRolled(null), [tb.dice?.join()]);
   const wide = useWide();
+  const autoRef = useRef(x.autoDecline);
+  autoRef.current = x.autoDecline;
 
   // the kraken: a buzz when it rises; three hits on it (counted here) slay it
   const kraken = tb.kraken;
@@ -480,7 +547,8 @@ function PlayScreen({ data: x, api: base }: Props<'play'>) {
         );
     } else if (e.e === 'drew')
       say(t('besiedeln.player.drew', { kind: t(`besiedeln.dev.${e.kind}`) }));
-    else if (e.e === 'offer' && e.seat !== me) vibrate(25);
+    // declined automatically: the offer never shows, no buzz
+    else if (e.e === 'offer' && e.seat !== me && !autoRef.current) vibrate(25);
     else if (e.e === 'win') vibrate(e.seat === me ? [60, 40, 60, 40, 200] : 300);
   });
 
@@ -592,18 +660,25 @@ function PlayScreen({ data: x, api: base }: Props<'play'>) {
     );
   } else if (answering && tb.offer) {
     const o = tb.offer;
+    // written from the sender's view: what they get is what I give
     action = (
-      <div class="bsp-box hot">
-        <div class="bsp-label">
-          {t('besiedeln.player.offerFrom', { name: seatName(api, tb, o.from) })}
-        </div>
-        <div class="bsp-offer-row">
-          <span class="bsp-sub">{t('besiedeln.player.youGive')}</span>
-          <ResRow bag={o.get} zeros={false} size={22} />
-        </div>
-        <div class="bsp-offer-row">
-          <span class="bsp-sub">{t('besiedeln.player.youGet')}</span>
-          <ResRow bag={o.give} zeros={false} size={22} />
+      <div class="bsp-box hot bsp-offer">
+        <div class="bsp-label">{t('besiedeln.player.offerTitle')}</div>
+        <div class="bsp-offer-grid">
+          <div class="bsp-offer-who">
+            <Face p={api.player(tb.seats[o.from].pid)} size={48} />
+            <span>{seatName(api, tb, o.from)}</span>
+          </div>
+          <div class="bsp-offer-rows">
+            <div class="bsp-offer-row">
+              <span class="bsp-sub">{t('besiedeln.player.youGive')}</span>
+              <ResRow bag={o.get} zeros={false} size={22} />
+            </div>
+            <div class="bsp-offer-row">
+              <span class="bsp-sub">{t('besiedeln.player.youGet')}</span>
+              <ResRow bag={o.give} zeros={false} size={22} />
+            </div>
+          </div>
         </div>
         <div class="bsp-btns">
           <button
@@ -617,6 +692,7 @@ function PlayScreen({ data: x, api: base }: Props<'play'>) {
             {t('besiedeln.player.decline')}
           </button>
         </div>
+        <AutoDecline x={x} api={api} />
       </div>
     );
   } else if (!myTurn) {
@@ -628,6 +704,8 @@ function PlayScreen({ data: x, api: base }: Props<'play'>) {
         {tb.offer && tb.offer.from !== me && tb.offer.answers[me] !== null && (
           <div class="muted">{t('besiedeln.player.answered')}</div>
         )}
+        {/* the Handeln tab is only there on my turn: switched on, it stays reachable */}
+        {x.autoDecline && <AutoDecline x={x} api={api} />}
       </div>
     );
   } else if (phase === 'setup') {
@@ -799,14 +877,21 @@ function PlayScreen({ data: x, api: base }: Props<'play'>) {
     </>
   );
   const timer = <TimerBar endsAt={over ? null : owes ? dueAt : turn.endsAt} />;
+  // a phone: one column upright; held sideways the map left, the rest right (PictureColumns)
   if (!wide)
     return (
-      <div class="g-col bsp">
-        {head}
-        {timer}
-        {sea}
-        {controls}
-      </div>
+      <PictureColumns
+        cls="g-col bsp"
+        head={
+          <>
+            {head}
+            {timer}
+          </>
+        }
+        picture={sea}
+        controls={controls}
+        top={selected ? `${selected.k}${selected.i}` : null}
+      />
     );
   // a big screen: the island like on the TV, your cards and moves next to everybody's seat
   return (

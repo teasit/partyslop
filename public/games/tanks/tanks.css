@@ -909,15 +909,38 @@
 .tk-pad.wf .tk-pmain {
   display: contents;
 }
+/* the TV's line (round, turn, wind, clock) right above the battlefield, as on the TV */
+.tk-pad.wf > .tk-top {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: end;
+  font-size: 15px;
+  min-height: 0;
+  padding-bottom: 6px;
+}
 .tk-pad.wf .tk-mapbox {
   grid-column: 1;
-  grid-row: 1 / span 6;
+  grid-row: 2 / span 6;
   align-self: start;
 }
-.tk-pad.wf > :not(.tk-pmain):not(.tk-toast),
+.tk-pad.wf > :not(.tk-pmain):not(.tk-toast):not(.tk-top),
 .tk-pad.wf .tk-controls {
   grid-column: 2;
 }
+/* my column starts below the top bar that hovers in the top right corner */
+body.pc .tk-pad.wf > .tk-head {
+  margin-top: var(--topbar-h, 0px);
+}
+/* wind and turn are in the line above the battlefield */
+.tk-pad.wf .tk-pwind,
+.tk-pad.wf .tk-pturn {
+  display: none;
+}
 .tk-pad.wf .tk-head {
   flex-wrap: wrap;
+}
+/* a PC: every weapon in sight (no strip to swipe – a mouse can't), in rows */
+.tk-pad.wf .tk-weapons {
+  flex-wrap: wrap;
+  overflow: visible;
 }

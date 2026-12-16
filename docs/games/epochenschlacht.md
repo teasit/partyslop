@@ -9,7 +9,8 @@
 ## How to play
 
 Each team has a **base** at one end of a road. Whoever **tears down the other base** wins. You hold
-the phone sideways and play your own part of the team: your own troops, your own gold, your own
+the phone upright (or sideways, as you like – everything fits on one screen) and play your own part
+of the team: your own troops, your own gold, your own
 turret.
 
 - **Melee and ranged troops are free.** They share your **stacks** (3 at the start), which refill
@@ -34,7 +35,7 @@ turret.
   furthest age on the field.
 - **Squads:** troops sent by two players within 1.5 seconds march as a squad (+15 % health, three
   or more players: +25 %).
-- **Pings:** _Angriff!_, _Halten!_ and _Spart fürs Zeitalter!_ show on the TV and your teammates'
+- **Pings:** _Angriff!_, _Halten!_ and _Sparen!_ show on the TV and your teammates'
   phones. "Save" makes the AI teammates keep their gold for the next age.
 
 ### On a PC
@@ -50,11 +51,14 @@ The battlefield fills the window, with a **command bar** below it. Click the but
 | 7 / 8 / 9     | the pings                                      |
 | J or Y / N    | vote for / against the next age                |
 
-During the intro, 1–4 pick the role. The turret is sold with the mouse only.
+On the roles screen, 1–4 pick the role. The turret is sold with the mouse only.
 
 ### Roles
 
-At the start everybody picks a role (each once per team; who doesn't gets a free one):
+After the rules the phones show a screen of its own for the roles: 15 seconds, or until every
+player has one. Tap a free role (another free one switches); a taken one shows who has it. Each
+role is there once per team; who picks nothing gets a free one. The TV shows the teams with the
+roles filling in:
 
 | Role            |                                |
 | --------------- | ------------------------------ |

@@ -235,28 +235,38 @@ function Invest({ data: d, api }: Props<'invest'>) {
         max={d.max}
         step={STEP}
         value={amount}
+        // the filled part of the track
+        style={{ '--fill': `${d.max ? (amount / d.max) * 100 : 0}%` }}
         aria-label={t('tretstart.player.investNow')}
         onInput={(e) => setAmount(Number((e.target as HTMLInputElement).value))}
       />
       <div class="muted" style={{ textAlign: 'center' }}>
         {t('tretstart.player.max', { n: taler(api, d.max) })}
       </div>
+      {/* the quick buttons only move the slider – nothing is sent until the amount is confirmed */}
       <div class="tsp-quick">
         {quick.map((f) => (
-          <button class="btn" onClick={() => setAmount(Math.floor((d.max * f) / STEP) * STEP)}>
+          <button
+            class="btn"
+            onClick={() => setAmount(Math.min(d.max, Math.floor((d.max * f) / STEP) * STEP))}
+          >
             {f ? `${f * 100} %` : '0'}
           </button>
         ))}
       </div>
       <div class="muted">{t('tretstart.player.noReturn')}</div>
       <button
-        class="btn green"
+        class="btn green tsp-confirm"
+        disabled={!amount}
         onClick={() => {
           vibrate([20, 20, 40]);
           api.send({ a: 'invest', amount });
         }}
       >
-        {amount ? t('tretstart.player.investNow') : t('tretstart.player.skip')}
+        {t('tretstart.player.confirm')}
+      </button>
+      <button class="btn ghost tsp-skip" onClick={() => api.send({ a: 'invest', amount: 0 })}>
+        {t('tretstart.player.skip')}
       </button>
     </div>
   );

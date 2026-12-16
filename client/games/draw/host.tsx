@@ -14,7 +14,8 @@ import {
 import { DrawBoard } from '/js/common/draw.js';
 import type { GamePart } from '/shared/protocol.js';
 import type { BaseApi, HostApi } from '/js/common/api.js';
-import type { DrawHostView, DrawTypes, FeedEntry } from '/shared/games/draw.js';
+import type { ComponentChildren } from 'preact';
+import type { DrawHostView, DrawTypes, FeedEntry, TurnBase } from '/shared/games/draw.js';
 import type { PaintOp } from '/shared/draw-core.js';
 
 type Api = HostApi<DrawTypes>;
@@ -110,7 +111,7 @@ function Feed({ api, feed }: { api: BaseApi; feed: FeedEntry[] }) {
 }
 
 function Turn({ data: x, api }: Props<'turn'>) {
-  const { t, audio } = api;
+  const { audio } = api;
   // a new, empty drawing (made at once: the 'sync' reply may come before the effects run)
   const board = useWidget(() => {
     api.shared.ops = [];
@@ -130,6 +131,26 @@ function Turn({ data: x, api }: Props<'turn'>) {
     } else if (e.e === 'solved') audio.coin();
     else if (e.e === 'hint') audio.blip();
   });
+  return <TurnTable api={api} x={x} canvas={board.canvas} />;
+}
+
+/**
+ * A turn as the TV shows it: the head (round, who draws), the scores left, the word and the
+ * drawing in the middle, the guesses right – with `foot` under the guesses (a PC guesser's own
+ * guess field, client/games/draw/player.tsx).
+ */
+export function TurnTable({
+  api,
+  x,
+  canvas,
+  foot,
+}: {
+  api: BaseApi;
+  x: TurnBase;
+  canvas: HTMLCanvasElement;
+  foot?: ComponentChildren;
+}) {
+  const { t } = api;
   const drawer = api.player(x.drawer);
   const guessed = new Set(x.guessed);
   const choosing = x.phase === 'choose';
@@ -175,7 +196,7 @@ function Turn({ data: x, api }: Props<'turn'>) {
           <div class="dr-mask-box">{x.mask && <Mask mask={x.mask} />}</div>
           <div class="dr-stage-wrap">
             <div class="dr-stage">
-              <Dom node={board.canvas} />
+              <Dom node={canvas} />
             </div>
             <div class={choosing ? 'dr-choosing' : 'dr-choosing hidden'}>
               {choosing && (
@@ -192,6 +213,7 @@ function Turn({ data: x, api }: Props<'turn'>) {
           <div class="dr-feed-box">
             <Feed api={api} feed={x.feed} />
           </div>
+          {foot}
         </div>
       </div>
     </>

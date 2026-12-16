@@ -87,6 +87,7 @@ const embed = new URLSearchParams(location.search).has('embed');
  * `data-control`: the owner plays on a big screen – the TV lobby in the player page with the VIP's
  * buttons (no TV of its own: the server takes the lobby commands from it while its host login is
  * the lobby's owner, Room.onPanelMessage).
+ * `data-pc`: on a PC – no background of its own (body.see-through), the page's grid shows through.
  */
 const frame = embed ? (window.frameElement as HTMLElement | null) : null;
 const isSpeaker = () => !!frame?.hasAttribute('data-speaker');
@@ -343,7 +344,11 @@ if (frame) {
   onRoles();
   new MutationObserver(onRoles).observe(frame, {
     attributeFilter: ['data-speaker', 'data-control'],
-  });
+  }); // `data-pc`: the picture beside a PC's own layout – see-through, so the page's grid goes on
+  // behind it instead of a scaled-down second grid with smaller squares
+  const onPc = () => document.body.classList.toggle('see-through', frame.hasAttribute('data-pc'));
+  onPc();
+  new MutationObserver(onPc).observe(frame, { attributeFilter: ['data-pc'] });
 }
 const topbar = createTopbar({
   send: (cmd) => ws.send({ t: cmd }),

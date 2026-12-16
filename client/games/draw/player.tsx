@@ -1,5 +1,7 @@
 import { useEffect, useLayoutEffect, useState } from 'preact/hooks';
 import { useCss, screenRouter } from '/js/common/ui.js';
+import { WideFrame, useWide } from '/js/ui/wide.js';
+import { TurnTable } from './host.js';
 import { screen, type ScreenProps, useAttention, useGameEvent, useOnce } from '/js/ui/screen.js';
 import {
   Dom,
@@ -198,6 +200,45 @@ function GuesserTurn({ x, api }: { x: WatcherTurn; api: Api }) {
       : api.audience && !choosing
         ? { cls: 'drp-status', text: t('draw.player.audience') }
         : { cls: 'drp-status', text: '' };
+  const entry = (
+    <TextEntry
+      hidden={choosing || !!solved}
+      placeholder={t('draw.player.placeholder')}
+      max={40}
+      sendLabel={t('draw.player.send')}
+      vibrate={vibrate}
+      autocapitalize="words"
+      onSubmit={(text) => api.send({ a: 'guess', text })}
+    />
+  );
+  // a PC: the turn as the TV shows it, the whole width – my guess field under the guesses, no
+  // panel beside it
+  const wide = useWide();
+  useLayoutEffect(() => {
+    board.canvas.classList.toggle('dr-board', wide);
+    board.canvas.classList.toggle('drp-view', !wide);
+  }, [wide]);
+  if (wide)
+    return (
+      <WideFrame
+        cls="draw drp-wide"
+        fill
+        corner
+        stage={
+          <TurnTable
+            api={api}
+            x={x}
+            canvas={board.canvas}
+            foot={
+              <div class="drp-guess">
+                <div class={status.cls}>{status.text}</div>
+                {entry}
+              </div>
+            }
+          />
+        }
+      />
+    );
   return (
     <div class="g-col drp">
       <div class="g-top">
@@ -220,15 +261,7 @@ function GuesserTurn({ x, api }: { x: WatcherTurn; api: Api }) {
         )}
       </div>
       <div class={status.cls}>{status.text}</div>
-      <TextEntry
-        hidden={choosing || !!solved}
-        placeholder={t('draw.player.placeholder')}
-        max={40}
-        sendLabel={t('draw.player.send')}
-        vibrate={vibrate}
-        autocapitalize="words"
-        onSubmit={(text) => api.send({ a: 'guess', text })}
-      />
+      {entry}
       <div class="drp-feed">
         {x.feed.slice(-5).map((f) => {
           const p = api.player(f.pid);

@@ -18,6 +18,7 @@ import {
   emoteImg,
 } from '../common/pixel.js';
 import { tvIcon } from '../common/brand.js';
+import { isPc } from '../common/device.js';
 import {
   unknownPlayer,
   type HostApi,
@@ -47,6 +48,9 @@ import { Golfer } from '/games/golf/golfer.js';
  *   …&seed=3                                         other fake players (outfits)
  *   …&still                                          clock stands still, no CSS animations, fixed
  *                                                    randomness: the same pixels on every load
+ *
+ * A phone screen only played sideways (landscapeOnly) in an upright mouse window is shown in a
+ * 915×412 frame, as a phone held sideways shows it (see sidewaysFrame).
  *
  * Fixtures: client/games/<id>/fixtures.ts (see ./fixture.ts). When the screen is ready,
  * <html data-preview="ready"> is set (or "error"), after flying chips & co. have landed
@@ -374,6 +378,74 @@ async function showPhone(gameId: string) {
     screen.update(v);
   }
   for (const e of f.events?.(ctx) || []) screen.onEvent?.(e);
+  for (const sel of f.taps || []) {
+    await frames(2);
+    const el = view.querySelector<HTMLElement>(sel);
+    if (!el) throw new Error(`fixture tap: nothing matches "${sel}"`);
+    el.click();
+  }
+  // landscapeOnly may come from an effect, after the first paint
+  await frames(2);
+  if (needsSidewaysFrame()) {
+    screen.destroy?.();
+    await sidewaysFrame();
+  }
+}
+
+/**
+ * A screen that is only played sideways on a phone (landscapeOnly – `body.pp-landscape`), opened
+ * in a mouse browser shaped like an upright phone: no phone ever shows it like that (a touch phone
+ * shows the "turn your phone" gate). The preview shows it as a phone held sideways does – a
+ * 915×412 frame (Pixel 9) – so nobody designs for a screen that doesn't exist. A PC (its own
+ * layout), a touch device (the real gate) and a window already shaped like a sideways phone see
+ * the page as it is.
+ */
+const SIDEWAYS = { w: 915, h: 412 };
+const needsSidewaysFrame = () =>
+  document.body.classList.contains('pp-landscape') &&
+  !q.has('framed') &&
+  window.top === window &&
+  !isPc() &&
+  !matchMedia('(pointer: coarse)').matches &&
+  !matchMedia('(orientation: landscape) and (max-height: 500px)').matches;
+
+/** The same page with `&framed` in a 915×412 iframe (scaled down to fit), ready when it is. */
+async function sidewaysFrame() {
+  const frame = h('iframe.preview-sideways', {
+    src: `${location.pathname}${location.search}&framed`,
+    width: SIDEWAYS.w,
+    height: SIDEWAYS.h,
+    title: 'phone held sideways',
+  }) as HTMLIFrameElement;
+  const scale = Math.min(1, (innerWidth - 16) / SIDEWAYS.w);
+  frame.style.cssText = `border:0;transform:scale(${scale});transform-origin:0 0;display:block`;
+  clear(app).append(
+    h(
+      'div.preview-sideways-label',
+      { style: { margin: '8px', color: 'var(--muted)' } },
+      `📱 ${SIDEWAYS.w}×${SIDEWAYS.h} – played sideways on a phone`,
+    ),
+    h(
+      'div.preview-sideways-box',
+      {
+        style: {
+          width: `${SIDEWAYS.w * scale}px`,
+          height: `${SIDEWAYS.h * scale}px`,
+          margin: '8px',
+          outline: '2px solid var(--panel2)',
+          overflow: 'hidden',
+        },
+      },
+      frame,
+    ),
+  );
+  await new Promise((r) => frame.addEventListener('load', r, { once: true }));
+  const inner = frame.contentWindow as (Window & typeof globalThis) | null;
+  // wait for the framed page, then take over what it collected
+  while (!inner?.document.documentElement.dataset.preview)
+    await new Promise((r) => setTimeout(r, 50));
+  window.__previewErrors.push(...(inner.__previewErrors ?? []));
+  window.__previewSent = inner.__previewSent;
 }
 
 const frames = (n: number) =>

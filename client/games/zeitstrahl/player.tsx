@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import { useCss, screenRouter } from '/js/common/ui.js';
 import { screen, useOnce, type ScreenProps } from '/js/ui/screen.js';
-import { Emoji, GameIcon, NumberPad } from '/js/ui/components.js';
+import { CoinButton, Emoji, NumberPad, PlayerIntro } from '/js/ui/components.js';
 import { useTimeLeft } from '/js/ui/time.js';
 import type { GamePart } from '/shared/protocol.js';
 import type { PlayerApi } from '/js/common/api.js';
@@ -94,28 +94,24 @@ function GuessForm({ api }: { api: Api }) {
 
 // ------------------------------------------------------------------ screens
 
+// the rules and my first card: a PC shows only the TV picture (PlayerIntro asks for 'watch')
 function Intro({ data: d, api }: Props<'intro'>) {
   const { t } = api;
   return (
-    <div class="p-center sqp">
-      <GameIcon id="zeitstrahl" size={80} />
-      <div class="qp-big">{t('zeitstrahl.name')}</div>
-      <div class="panel">
-        <ol class="qp-rules">
-          {[1, 2, 3, 4].map((n) => (
-            <li>{t(`zeitstrahl.intro.rule${n}`, { target: d.target })}</li>
-          ))}
-        </ol>
-      </div>
+    <PlayerIntro
+      game="zeitstrahl"
+      title={t('zeitstrahl.name')}
+      rules={[1, 2, 3, 4].map((n) => t(`zeitstrahl.intro.rule${n}`, { target: d.target }))}
+    >
       {d.timeline.length > 0 && (
-        <div>
+        <div class="sqp">
           <div class="sqp-head">{t('zeitstrahl.player.start')}</div>
           {d.timeline.map((c) => (
             <EventCard api={api} c={c} />
           ))}
         </div>
       )}
-    </div>
+    </PlayerIntro>
   );
 }
 
@@ -141,23 +137,23 @@ function Place({ data: d, api }: Props<'place'>) {
       <div class="zsp-event">{d.event}</div>
       {!done && (
         <div class="sqp-joker">
-          <button
-            class="btn yellow"
+          <CoinButton
+            cls="btn yellow"
+            label={t('zeitstrahl.player.buy', { n: d.costs.buy })}
+            price={d.costs.buy}
             disabled={d.tokens < d.costs.buy}
             onClick={() => {
               vibrate(30);
               api.send({ a: 'buy' });
             }}
-          >
-            {t('zeitstrahl.player.buy', { n: d.costs.buy })}
-          </button>
-          <button
-            class="btn ghost"
+          />
+          <CoinButton
+            cls="btn ghost"
+            label={t('zeitstrahl.player.decade', { n: d.costs.decade })}
+            price={d.costs.decade}
             disabled={d.tokens < d.costs.decade || d.decade != null}
             onClick={() => api.send({ a: 'decade' })}
-          >
-            {t('zeitstrahl.player.decade', { n: d.costs.decade })}
-          </button>
+          />
         </div>
       )}
       {d.decade != null && (
