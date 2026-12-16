@@ -259,6 +259,17 @@ img.emoji.inline {
   height: 1.15em;
   vertical-align: -0.2em;
 }
+/* CoinButton: label, price and coin on one line */
+.coin-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.coin-btn img.emoji {
+  flex: none;
+}
 
 /* --------------------------------------------------------------- checkbox */
 .check {

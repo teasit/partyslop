@@ -20,7 +20,7 @@ import {
 import { MoodBust, type Mood } from '../common/bust.js';
 import type { Pose } from '/shared/items.js';
 import { splitIcons, uiIconFor } from '/shared/ui-icons.js';
-import { points, t } from '../common/i18n.js';
+import { fmt, points, t } from '../common/i18n.js';
 import { audio } from '../common/audio.js';
 import { landscapeHint } from '../common/landscape.js';
 import {
@@ -533,6 +533,39 @@ export function TeamsBar({
         </div>
       ))}
     </div>
+  );
+}
+
+/**
+ * A button that costs coins: its label with the price, then the coin icon, on one line
+ * ("Karte kaufen 3 🪙" – the number and the coin need no words). The aria-label adds the word for
+ * coins. `label` already holds the price (e.g. t('songs.player.buy', { n: price })).
+ */
+export function CoinButton({
+  cls,
+  label,
+  price,
+  disabled,
+  onClick,
+}: {
+  /** classes, space-separated ("btn yellow") */
+  cls: string;
+  label: string;
+  price: number;
+  disabled?: boolean;
+  onClick: () => void;
+}) {
+  const coins = price === 1 ? t('common.coin') : t('common.coins', { n: fmt(price) });
+  return (
+    <button
+      class={`${cls} coin-btn`}
+      disabled={disabled}
+      onClick={onClick}
+      aria-label={`${label} (${coins})`}
+    >
+      <span>{label}</span>
+      <Emoji e="🪙" size={16} />
+    </button>
   );
 }
 

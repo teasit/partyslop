@@ -255,6 +255,12 @@ test(
         true,
       );
       assert.equal(await page.locator('.wf-side .dkp-table').count(), 0);
+      // the deck (with the trump) and the discard pile flank the table, as on the TV – no small
+      // trump-and-deck counter in my panel
+      assert.equal(await page.locator('.wf-stage .dk-deck').count(), 1);
+      assert.equal(await page.locator('.wf-stage .dk-trump').count(), 1);
+      assert.equal(await page.locator('.wf-stage .dk-discard').count(), 1);
+      assert.equal(await page.locator('.wf-side .dkp-trump').count(), 0);
       await page.keyboard.press('1');
       assert.equal(await page.locator('.wf-stage .dkp-hand .selected').count(), 1);
       await page.keyboard.press('Escape');
@@ -265,6 +271,83 @@ test(
     }
   },
 );
+
+test(
+  'browser: Tretstart – the quick buttons only move the slider, confirm sends',
+  { skip },
+  async () => {
+    const { page, errors, close } = await open(
+      '/preview.html?game=tretstart&phone=invest&nosettle',
+    );
+    try {
+      await page.waitForSelector('html[data-preview="ready"]', { timeout: 30_000 });
+      await page.waitForSelector('.tsp-range', { timeout: 10_000 });
+      const sent = () =>
+        page.evaluate<unknown[]>(`window.__previewSent.filter((m) => m.a === 'invest')`);
+      const confirm = page.locator('.tsp-confirm');
+      assert.equal(await confirm.isDisabled(), true, 'nothing to confirm at 0');
+      const max = Number(await page.locator('.tsp-range').getAttribute('max'));
+      await page.locator('.tsp-quick .btn').nth(2).click(); // 50 %
+      const half = Number(await page.locator('.tsp-range').inputValue());
+      assert.ok(half > 0 && half <= max / 2, `50 % moves the slider: ${half} of ${max}`);
+      await page.locator('.tsp-quick .btn').nth(3).click(); // 100 %
+      assert.equal(Number(await page.locator('.tsp-range').inputValue()), max);
+      assert.deepEqual(await sent(), [], 'a quick button sends nothing');
+      // the keyboard still moves the slider
+      await page.locator('.tsp-range').focus();
+      await page.keyboard.press('ArrowLeft');
+      const fine = Number(await page.locator('.tsp-range').inputValue());
+      assert.ok(fine < max, 'an arrow key fine-tunes the amount');
+      await confirm.click();
+      assert.deepEqual(await sent(), [{ a: 'invest', amount: fine }]);
+      assert.deepEqual(errors, []);
+    } finally {
+      await close();
+    }
+  },
+);
+
+test('browser: Tretstart – "Nicht investieren" sends 0', { skip }, async () => {
+  const { page, errors, close } = await open('/preview.html?game=tretstart&phone=invest&nosettle');
+  try {
+    await page.waitForSelector('html[data-preview="ready"]', { timeout: 30_000 });
+    await page.locator('.tsp-quick .btn').nth(1).click(); // 25 %, then changing one's mind
+    await page.locator('.tsp-skip').click();
+    assert.deepEqual(
+      await page.evaluate<unknown[]>(`window.__previewSent.filter((m) => m.a === 'invest')`),
+      [{ a: 'invest', amount: 0 }],
+    );
+    assert.deepEqual(errors, []);
+  } finally {
+    await close();
+  }
+});
+
+for (const game of ['songs', 'zeitstrahl'] as const)
+  test(`browser: ${game} – prices are a number and a coin, on one line`, { skip }, async () => {
+    const { page, errors, close } = await open(`/preview.html?game=${game}&phone=place&nosettle`);
+    try {
+      await page.waitForSelector('html[data-preview="ready"]', { timeout: 30_000 });
+      await page.setViewportSize({ width: 360, height: 780 });
+      const btns = page.locator('.sqp-joker .coin-btn');
+      assert.equal(await btns.count(), 2);
+      for (let i = 0; i < 2; i++) {
+        const b = btns.nth(i);
+        const text = (await b.innerText()).trim();
+        assert.match(text, /\d$/, `the price is a number: ${text}`);
+        assert.equal(await b.locator('img.emoji').count(), 1, 'with the coin icon');
+        assert.match((await b.getAttribute('aria-label')) ?? '', /Münze/, 'the coins are named');
+        const fits = await page.evaluate<boolean>(
+          `[...document.querySelectorAll('.sqp-joker .coin-btn')][${i}]` +
+            `.scrollWidth <= document.querySelectorAll('.sqp-joker .coin-btn')[${i}].clientWidth`,
+        );
+        assert.ok(fits, `"${text}" fits at 360 px`);
+      }
+      assert.deepEqual(errors, []);
+    } finally {
+      await close();
+    }
+  });
 
 for (const [game, scene, stage, a] of [
   ['geo', 'guess', '.wf.geo-p .wf-stage .geo-map-wrap', 'pin'],

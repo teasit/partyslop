@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useCss, screenRouter } from '/js/common/ui.js';
 import { screen, type ScreenProps, useAttention, useOnce } from '/js/ui/screen.js';
-import { Emoji, GameIcon, NumberPad } from '/js/ui/components.js';
+import { CoinButton, Emoji, GameIcon, NumberPad } from '/js/ui/components.js';
 import { useTimeLeft } from '/js/ui/time.js';
 import type { GamePart } from '/shared/protocol.js';
 import type { PlayerApi } from '/js/common/api.js';
@@ -198,23 +198,23 @@ function Place({ data: d, api }: Props<'place'>) {
       <Timer endsAt={d.endsAt} />
       {!done && (
         <div class="sqp-joker">
-          <button
-            class="btn yellow"
+          <CoinButton
+            cls="btn yellow"
+            label={t('songs.player.buy', { n: d.costs.buy })}
+            price={d.costs.buy}
             disabled={d.tokens < d.costs.buy}
             onClick={() => {
               vibrate(30);
               api.send({ a: 'buy' });
             }}
-          >
-            {t('songs.player.buy', { n: d.costs.buy })}
-          </button>
-          <button
-            class="btn ghost"
+          />
+          <CoinButton
+            cls="btn ghost"
+            label={t('songs.player.decade', { n: d.costs.decade })}
+            price={d.costs.decade}
             disabled={d.tokens < d.costs.decade || d.decade != null}
             onClick={() => api.send({ a: 'decade' })}
-          >
-            {t('songs.player.decade', { n: d.costs.decade })}
-          </button>
+          />
         </div>
       )}
       {d.decade != null && (
@@ -263,13 +263,13 @@ function Year({ data: d, api }: Props<'year'>) {
         d.guess == null && (
           <div class="sqp-joker">
             <div />
-            <button
-              class="btn ghost"
+            <CoinButton
+              cls="btn ghost"
+              label={t('songs.player.decade', { n: d.costs.decade })}
+              price={d.costs.decade}
               disabled={d.tokens < d.costs.decade}
               onClick={() => api.send({ a: 'decade' })}
-            >
-              {t('songs.player.decade', { n: d.costs.decade })}
-            </button>
+            />
           </div>
         )
       )}

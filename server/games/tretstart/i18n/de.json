@@ -66,6 +66,7 @@
     "cash": "Kontostand",
     "max": "höchstens {n}",
     "investNow": "Investieren",
+    "confirm": "Einsatz bestätigen",
     "skip": "Nicht investieren",
     "noReturn": "Wer jetzt nicht investiert, kann es später nicht mehr.",
     "sent": "Du hast {n} investiert.",
