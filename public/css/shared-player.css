@@ -392,6 +392,11 @@
   color: var(--line);
   text-shadow: none;
 }
+/* redo: the undo arrow, mirrored */
+.draw-redo img,
+.draw-redo .emoji {
+  transform: scaleX(-1);
+}
 .draw-size {
   display: inline-block;
   background: currentColor;
