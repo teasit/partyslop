@@ -112,7 +112,8 @@ function Intro({ data: d, api }: Props<'intro'>) {
   );
 }
 
-/** Your own deck before the game: page through it as often as you like. */
+/** Your own deck before the game: page through it as often as you like. The arrows sit right
+ * under the slide, so they stay put whatever the notes below say. */
 function Prep({ data: d, api }: Props<'prep'>) {
   const { t } = api;
   const [i, setI] = useState(0);
@@ -125,7 +126,6 @@ function Prep({ data: d, api }: Props<'prep'>) {
       </div>
       <Bar endsAt={d.endsAt} />
       <Slide s={s} deck={d.deck.id} name={d.deck.name} index={i} count={d.deck.slides.length} />
-      <Notes api={api} notes={s.notes} />
       <div class="tsp-nav">
         <button class="btn" disabled={i === 0} onClick={() => setI(i - 1)}>
           ◀
@@ -133,6 +133,9 @@ function Prep({ data: d, api }: Props<'prep'>) {
         <button class="btn" disabled={i === d.deck.slides.length - 1} onClick={() => setI(i + 1)}>
           ▶
         </button>
+      </div>
+      <Notes api={api} notes={s.notes} />
+      <div class="tsp-nav">
         {d.ready ? (
           <div class="wide muted" style={{ textAlign: 'center' }}>
             {t('tretstart.player.isReady')}
@@ -147,7 +150,8 @@ function Prep({ data: d, api }: Props<'prep'>) {
   );
 }
 
-/** The remote control while you pitch. */
+/** The remote control while you pitch. The arrows come before the title and notes, so they
+ * stay put however long those run. */
 function Present({ data: d, api }: Props<'present'>) {
   const { t, vibrate } = api;
   const s = d.deck.slides[d.index];
@@ -163,8 +167,6 @@ function Present({ data: d, api }: Props<'present'>) {
       </div>
       <Clock endsAt={d.endsAt} />
       <Dots deck={d.deck} index={d.index} seen={d.seen} />
-      <div class="tsp-big">{s.title}</div>
-      <Notes api={api} notes={s.notes} />
       <div class="tsp-nav">
         <button class="btn" disabled={d.index === 0} onClick={() => go(d.index - 1)}>
           ◀
@@ -176,6 +178,10 @@ function Present({ data: d, api }: Props<'present'>) {
         >
           ▶
         </button>
+      </div>
+      <div class="tsp-big">{s.title}</div>
+      <Notes api={api} notes={s.notes} />
+      <div class="tsp-nav">
         <button class="btn wide" onClick={() => api.send({ a: 'end' })}>
           {t('tretstart.player.end')}
         </button>
