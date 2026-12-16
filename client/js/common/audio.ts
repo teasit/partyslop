@@ -33,6 +33,8 @@ export interface Song {
   step(a: Chip, s: number, t: number, i: number, d: number): void;
   /** its length in bars when a playlist rotates (instead of the playlist's bars) */
   bars?: number;
+  /** its drones start with the track and last for minutes: who joins later plays it from the top */
+  drones?: boolean;
 }
 
 interface Chord {
@@ -1747,6 +1749,7 @@ function nordic(
   });
   return {
     bars: total / 16,
+    drones: true,
     bpm: () => bpm,
     step(a, s, t, _i, d) {
       for (const cue of cues[s % total]) cue(a, t, d);
@@ -2489,6 +2492,12 @@ export interface RiserOptions {
   bus?: AudioNode | null;
 }
 
+/** Where a track is: `step` starts at `t` (s on this device's clock, performance.now()). */
+interface Place {
+  step: number;
+  t: number;
+}
+
 /** The music that is playing: a song, or a playlist moving through its tracks. */
 interface Music {
   name: string;
@@ -2497,12 +2506,30 @@ interface Music {
   track?: string;
   step: number;
   next: number;
-  /** fadeOutMusic() is about to stop it */
-  fading?: boolean;
-  /** what plays once this track has ended (followMusic: the TV's track moved on) */
-  then?: string;
+  /** fadeOutMusic() is about to stop it: over so many seconds */
+  fading?: number;
+  /** what plays once this track has ended, and from where (followMusic: the TV's track moved on) */
+  then?: { name: string; at: Place | null };
+  /** it follows the TV's music: the end of the track waits for what the TV plays next */
+  follows?: boolean;
+  /** … since when it waits (ctx time) */
+  heldAt?: number;
   /** stops the scheduler's ticks */
   stop?: () => void;
+}
+
+/** Where the music is (Chip.position). */
+export interface MusicPosition {
+  step: number;
+  in: number;
+  intensity: number;
+  fade?: number;
+}
+
+/** Chip.followMusic: did the TV's last track end by itself, and where the new one is there. */
+export interface FollowOptions {
+  ended?: boolean;
+  sync?: MusicPosition | null;
 }
 
 export class Chip {
@@ -2539,6 +2566,8 @@ export class Chip {
   private trackListeners = new Set<() => void>();
   /** called whenever the music volume or its mute switch changes */
   private volumeListeners = new Set<() => void>();
+  /** called whenever the intensity changes or the music starts to fade out */
+  private moodListeners = new Set<() => void>();
   /**
    * Music a game plays itself (Song Quiz clips): shown as the track instead of the chiptune one –
    * a key for trackName(), never the real song title (that would spoil the answer).
@@ -2698,6 +2727,8 @@ export class Chip {
       if (!AC) return;
       this.ctx = new AC();
       const c = this.ctx;
+      // its clock stands still until it runs: only now is it known where the music is
+      c.addEventListener('statechange', () => c.state === 'running' && this.realign());
       this.master = c.createGain();
       this.master.gain.value = 0.6;
       const comp = c.createDynamicsCompressor();
@@ -2965,6 +2996,10 @@ export class Chip {
     this.musicGain.gain.setValueAtTime(this.musicVol, this.ctx.currentTime);
     const m: Music = { name, song, list, step: 0, next: this.ctx.currentTime + 0.06 };
     if (list) this.nextTrack(m);
+    if (this.following?.name === name) {
+      m.follows = true;
+      this.place(m, this.following.at, m.next);
+    }
     this.music = m;
     // the first notes right away: the scheduler's first tick waits until the page is done with what
     // it is doing – and the music often starts with a screen that takes a while to build
@@ -3047,8 +3082,18 @@ export class Chip {
    * unlocked later), and the TV tells the next track ahead of time – cutting over at once cut
    * the tracks short. A skip, a new round or other music cut over at once, as on the TV.
    */
-  followMusic(name: string, { ended = false } = {}) {
+  followMusic(name: string, { ended = false, sync = null }: FollowOptions = {}) {
     const m = this.music;
+    const at = sync && { step: sync.step, t: performance.now() / 1000 + sync.in };
+    this.following = { name, at };
+    if (sync) {
+      this.intensity = sync.intensity;
+      // it fades out there
+      if (sync.fade) {
+        if (m && !m.fading) this.fadeOutMusic(sync.fade);
+        return;
+      }
+    }
     if (
       ended &&
       this.ctx &&
@@ -3058,12 +3103,51 @@ export class Chip {
       (PLAYLISTS[name] || SONGS[name])
     ) {
       const len = trackSteps(m);
-      if (len > 0 && m.step < len) {
-        m.then = name;
+      if (len > 0 && m.step <= len) {
+        m.then = { name, at };
         return;
       }
     }
-    this.playMusic(name);
+    if (m?.name === name && !m.fading) this.realign();
+    else this.playMusic(name);
+  }
+
+  /** The same track: back in step (another tempo there, a clock that drifted or stood still). */
+  private realign() {
+    const m = this.music;
+    if (!m?.song) return;
+    if (m.follows && m.name === this.following?.name)
+      this.place(m, this.following.at, m.next - 30 / m.song.bpm(this.intensity) / 4);
+    else if (!m.follows) this.emitTrack(this.trackEnded);
+  }
+
+  /** the music this device follows (followMusic), also before its sound is unlocked */
+  private following: { name: string; at: Place | null } | null = null;
+
+  /** Sets a track to where it is elsewhere: its first step not before `from` (ctx time). */
+  private place(m: Music, at: Place | null, from: number) {
+    const c = this.ctx;
+    if (!at || !c || !m.song || m.song.drones) return;
+    const d = 60 / m.song.bpm(this.intensity) / 4;
+    const t = c.currentTime + at.t - performance.now() / 1000;
+    const n = Math.max(-at.step, Math.ceil((from - t) / d - 1e-6));
+    m.step = at.step + n;
+    m.next = t + n * d;
+  }
+
+  /**
+   * Where the music is, for the devices that follow it: `step` starts in `in` seconds, with this
+   * intensity from there on (`fade`: it fades out over so many seconds).
+   */
+  get position(): MusicPosition | null {
+    const m = this.music;
+    if (!m || !this.ctx) return null;
+    return {
+      step: m.step,
+      in: m.next - this.ctx.currentTime,
+      intensity: this.intensity,
+      ...(m.fading ? { fade: m.fading } : {}),
+    };
   }
 
   /** Fades out what the track played so far (long notes, a riser) and gives the next one a fresh bus. */
@@ -3125,10 +3209,16 @@ export class Chip {
     if (m.next < c.currentTime) m.next = c.currentTime + 0.02;
     const ahead = globalThis.document?.hidden ? MUSIC_AHEAD_HIDDEN : MUSIC_AHEAD;
     while (m.next < c.currentTime + ahead) {
+      // the track is over, the TV says what comes next (if it doesn't, the track goes on)
+      const over = m.follows && trackSteps(m) > 0 && m.step >= trackSteps(m);
+      if (over && !m.then) {
+        m.heldAt ??= m.next;
+        if (c.currentTime < m.heldAt + 1.5) return;
+      }
       if (m.then && m.step >= trackSteps(m)) {
         // the track that followMusic was waiting for: on with the next one, after a breath
-        const name = m.then;
-        m.then = undefined;
+        const { name, at } = m.then;
+        m.then = m.heldAt = undefined;
         m.next += 0.35;
         m.name = name;
         m.list = PLAYLISTS[name] ?? null;
@@ -3136,6 +3226,7 @@ export class Chip {
         m.song = m.list ? null : SONGS[name];
         m.step = 0;
         if (m.list) this.nextTrack(m);
+        this.place(m, at, m.next - 0.3);
         this.emitTrack(true);
       }
       const bars = m.song?.bars ?? m.list?.bars ?? 0;
@@ -3160,7 +3251,7 @@ export class Chip {
    */
   stopMusic(keepWanted = false) {
     const was = this.wanted;
-    if (!keepWanted) this.wanted = null;
+    if (!keepWanted) this.wanted = this.following = null;
     if (!this.music) {
       if (was !== this.wanted) this.emitTrack();
       return;
@@ -3177,7 +3268,8 @@ export class Chip {
     if (!this.music || !c) return this.stopMusic();
     const m = this.music;
     const t = c.currentTime;
-    m.fading = true;
+    m.fading = sec;
+    for (const fn of this.moodListeners) fn();
     this.musicGain.gain.setTargetAtTime(0.0001, t, sec / 4);
     setTimeout(() => {
       // stopMusic cuts the long notes: they must not come back with the volume
@@ -3242,10 +3334,20 @@ export class Chip {
   /**
    * This device makes the lobby's music: the host screen in the page starts and stops it (a TV has
    * no such page around it). Else the page plays what the lobby's TV plays (followMusic) and the
-   * host screen's music calls do nothing.
+   * host screen's music calls do nothing – until the TV goes and this device takes over: what the
+   * host screen asked for last starts then.
    */
-  leads = false;
-  private guest: { view: Chip; leave: () => void } | null = null;
+  get leads() {
+    return this.leading;
+  }
+  set leads(on: boolean) {
+    if (on === this.leading) return;
+    this.leading = on;
+    if (on) this.guest?.takeOver();
+    else if (this.guest) this.setExternalTrack(null);
+  }
+  private leading = false;
+  private guest: { view: Chip; leave: () => void; takeOver: () => void } | null = null;
 
   /**
    * This engine for the host screen in a frame of the page (`?embed`, see tvview.ts): one engine,
@@ -3258,6 +3360,18 @@ export class Chip {
     this.guest?.leave();
     const own = new Map<PropertyKey, unknown>();
     const offs: (() => void)[] = [];
+    /** the last music the host screen asked for, also while another device leads */
+    const asked: { name: string | null; intensity: number; external: string | null } = {
+      name: null,
+      intensity: 0,
+      external: null,
+    };
+    const note = (k: PropertyKey, [x]: unknown[]) => {
+      if (k === 'playMusic' || k === 'switchMusic') asked.name = x as string;
+      else if (k === 'stopMusic' || k === 'fadeOutMusic') asked.name = null;
+      else if (k === 'setIntensity') asked.intensity = x as number;
+      else if (k === 'setExternalTrack') asked.external = x as string | null;
+    };
     const musical = new Set<PropertyKey>([
       'playMusic',
       'switchMusic',
@@ -3269,7 +3383,7 @@ export class Chip {
       'setExternalTrack',
       ...relayed,
     ]);
-    for (const k of ['onTrackChange', 'onVolumeChange'] as const)
+    for (const k of ['onTrackChange', 'onVolumeChange', 'onMoodChange'] as const)
       own.set(k, (fn: () => void) => {
         const off = this[k](fn);
         offs.push(off);
@@ -3283,7 +3397,10 @@ export class Chip {
         // relaySfx overrides methods of what it is called on: this view, not the page's engine
         const bound = v.bind(k === 'relaySfx' ? view : chip);
         const fn = musical.has(k)
-          ? (...a: unknown[]) => (chip.leads ? bound(...a) : undefined)
+          ? (...a: unknown[]) => {
+              note(k, a);
+              return chip.leads ? bound(...a) : undefined;
+            }
           : bound;
         own.set(k, fn);
         return fn;
@@ -3302,13 +3419,28 @@ export class Chip {
         this.stopMusic();
       }
     };
-    this.guest = { view, leave };
+    const takeOver = () => {
+      this.setIntensity(asked.intensity);
+      if (asked.external) this.setExternalTrack(asked.external);
+      if (asked.name) this.playMusic(asked.name);
+    };
+    this.guest = { view, leave, takeOver };
     win.addEventListener('pagehide', leave);
     return view;
   }
 
   setIntensity(x: number) {
+    const was = this.intensity;
     this.intensity = Math.max(0, Math.min(1, x));
+    if (this.intensity !== was) for (const fn of this.moodListeners) fn();
+  }
+
+  /** Subscribes to the intensity changing and the music fading out; returns the unsubscribe function. */
+  onMoodChange(fn: () => void) {
+    this.moodListeners.add(fn);
+    return () => {
+      this.moodListeners.delete(fn);
+    };
   }
 
   // ---------------------------------------------------------------- sfx

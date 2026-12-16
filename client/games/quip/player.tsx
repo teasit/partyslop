@@ -1,12 +1,13 @@
-import { useEffect, useState } from 'preact/hooks';
 import { useCss, screenRouter } from '/js/common/ui.js';
-import { screen, useGameEvent, useOnce, type ScreenProps } from '/js/ui/screen.js';
+import { screen, type ScreenProps, useAttention, useOnce } from '/js/ui/screen.js';
 import { PlayerIntro, PlayerMessage, TextEntry, TimerBar } from '/js/ui/components.js';
-import { LETTERS, Prompt } from './prompt.js';
+import { Prompt } from './prompt.js';
 import { RevealList } from '/js/ui/reveal.js';
 import type { GamePart } from '/shared/protocol.js';
 import type { PlayerApi } from '/js/common/api.js';
 import type { QuipAudienceView, QuipPlayerView, QuipTypes } from '/shared/games/quip.js';
+import { AllDone, PhoneVote } from '/js/ui/vote.js';
+import { PlayerScores, Points } from '/js/ui/scores.js';
 
 type Api = PlayerApi<QuipTypes>;
 /** Fire-and-forget events of the game. */
@@ -28,7 +29,7 @@ export function mount(root: HTMLElement, api: Api) {
       write: screen(Write),
       vote: screen(Vote),
       result: screen(Result),
-      scores: screen(Scores),
+      scores: screen(PlayerScores),
     },
     { fallback: screen(Wait) },
   );
@@ -44,10 +45,7 @@ function Intro({ api }: Props<'intro'>) {
 
 function Write({ data: x, api }: Props<'write'>) {
   const { t, vibrate } = api;
-  const owes = !!x.current;
-  useEffect(() => {
-    api.attention(owes ? { key: x.key, endsAt: x.endsAt } : null);
-  }, [owes, x.key, x.endsAt]);
+  useAttention(api, x.current ? x : null);
   return (
     <div class="g-col qpp">
       <div class="g-top">
@@ -78,10 +76,7 @@ function Write({ data: x, api }: Props<'write'>) {
             />
           </>
         ) : (
-          <div class="p-center">
-            <div class="qp-big">✔</div>
-            <div class="muted blink">{t('quip.player.allDone')}</div>
-          </div>
+          <AllDone />
         )}
       </div>
     </div>
@@ -89,52 +84,15 @@ function Write({ data: x, api }: Props<'write'>) {
 }
 
 function Vote({ data: x, api }: Props<'vote'>) {
-  const { t, vibrate } = api;
-  const [picked, setPicked] = useState<number | null>(x.vote);
-  useGameEvent<Ev>((e) => {
-    if (e.e === 'voted') setPicked(e.id);
-  });
-  let mine = x.vote ?? picked;
-  if (mine != null && x.options[mine]?.censored) mine = null;
-  const owes = x.canVote && mine == null;
-  useEffect(() => {
-    api.attention(owes ? { key: x.key, endsAt: x.endsAt } : null);
-  }, [owes, x.key, x.endsAt]);
   return (
-    <div class="g-col qpp">
-      <TimerBar endsAt={x.endsAt} />
-      <Prompt text={x.prompt} cls="qpp-prompt" />
-      <div class="choices">
-        {!x.canVote && !api.audience ? (
-          <div class="p-center">
-            <div class="big">{t('quip.player.yourDuel')}</div>
-          </div>
-        ) : (
-          <>
-            <div class="lbl">{t(x.final ? 'quip.player.pickFinal' : 'quip.player.pick')}</div>
-            {x.options.map((o, i) =>
-              o.text == null && !o.censored ? null : (
-                <button
-                  key={o.id}
-                  class={mine === o.id ? 'card choice on' : 'card choice'}
-                  disabled={o.censored || x.mine === i || mine != null}
-                  onClick={() => {
-                    setPicked(o.id);
-                    vibrate(20);
-                    api.send({ a: 'vote', id: o.id });
-                  }}
-                >
-                  <span class="ck">{LETTERS[i]}</span>
-                  <span class="grow">{o.censored ? t('quip.censored') : o.text}</span>
-                  {x.mine === i && <span class="chip">{t('quip.player.mine')}</span>}
-                </button>
-              ),
-            )}
-          </>
-        )}
-      </div>
-      <div class="muted center">{mine != null ? t('quip.player.voted') : ''}</div>
-    </div>
+    <PhoneVote
+      api={api}
+      x={x}
+      cls="qpp"
+      head={<Prompt text={x.prompt} cls="qpp-prompt" />}
+      label={api.t(x.final ? 'quip.player.pickFinal' : 'quip.player.pick')}
+      own={api.t('quip.player.yourDuel')}
+    />
   );
 }
 
@@ -148,9 +106,7 @@ function Result({ data: d, api }: Props<'result'>) {
   const best = d.options[0];
   return (
     <div class="p-center qpp">
-      {mine != null && !api.audience && (
-        <div class={mine ? 'qp-points pop-in' : 'qp-points pop-in zero'}>{`+${mine}`}</div>
-      )}
+      {mine != null && !api.audience && <Points n={mine} />}
       <Prompt text={d.prompt} fill={best?.text || null} cls="qpp-prompt" />
       {d.sweep && <div class="qp-big">{t('quip.pointe')}</div>}
       {/* both answers of the duel, like on the TV: who wrote it, who voted for it */}
@@ -158,7 +114,7 @@ function Result({ data: d, api }: Props<'result'>) {
         player={api.player}
         entries={d.options.map((o) => ({
           key: o.pid,
-          text: o.censored ? t('quip.censored') : o.text,
+          text: o.censored ? t('common.vote.censored') : o.text,
           authors: [o.pid],
           voters: o.voters,
           audience: o.audience,
@@ -173,19 +129,6 @@ function Result({ data: d, api }: Props<'result'>) {
       />
       {d.jinx && <div class="muted">{t('quip.jinx')}</div>}
       {d.forfeit && <div class="muted">{t('quip.forfeit')}</div>}
-    </div>
-  );
-}
-
-function Scores({ data: d, api }: Props<'scores'>) {
-  const { t } = api;
-  return (
-    <div class="p-center">
-      {d.rank ? (
-        <div class="qp-big">{t('quiz.player.rank', { rank: d.rank, total: d.players })}</div>
-      ) : null}
-      <div class="title">{t('quiz.player.total', { n: d.score ?? 0 })}</div>
-      <div class="muted blink">{t('common.wait')}</div>
     </div>
   );
 }

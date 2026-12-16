@@ -9,3 +9,11 @@ export function isPhone(): boolean {
   // the short side of the screen: phones are well below an iPad mini (744 CSS px)
   return touch && Math.min(window.screen.width, window.screen.height) < 600;
 }
+
+/** From which size a page counts as a big screen (an iPad in landscape is one). */
+export const WIDE_QUERY = '(min-width: 900px) and (min-height: 600px)';
+/** … with a mouse: a PC (or a laptop). */
+export const PC_QUERY = `${WIDE_QUERY} and (pointer: fine)`;
+
+/** A PC: a big screen with a mouse and a keyboard – no phone UI there, the keys play. */
+export const isPc = () => !isPhone() && matchMedia(PC_QUERY).matches;

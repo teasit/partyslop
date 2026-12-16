@@ -1,19 +1,23 @@
 import { h, clear, toast, type Child } from '../common/dom.js';
 import { copyLink, lobbyLink, qrSrc } from '../common/share.js';
-import { settingsForm, initialValues, settingsValid } from '../common/settings.js';
-import { confirmBtn, betaBadge, favButton } from '../common/ui.js';
+import { betaBadge, confirmBtn, favButton } from '../common/ui.js';
 import type { HostApi } from '../common/api.js';
 import type { HostScreen } from './main.js';
 import {
-  nextRating,
-  RATING_EMOJI,
-  type HostRoomMsg,
-  type ModeratorPrefs,
-  type RoomPlayer,
-  type SchemaField,
-  type Settings,
   MAX_BOTS,
+  type HostRoomMsg,
+  type HostToServer,
+  type RoomPlayer,
 } from '/shared/protocol.js';
+import {
+  draw,
+  ExtraSwitch,
+  gameSettings,
+  kickButton,
+  LobbySwitches,
+  ModeratorPanel,
+  TeamTools,
+} from '../ui/lobby.js';
 import { wordmark } from '../common/brand.js';
 
 /**
@@ -25,10 +29,12 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
   const { t, audio, faceEl, emojiImg, gameIcon } = api;
   el.classList.add('lobby');
 
-  const values: Record<string, Settings> = {};
-  const schemas: Record<string, SchemaField[]> = {};
+  const send = (cmd: HostToServer) => {
+    audio.click();
+    api.send(cmd);
+  };
+  const settings = gameSettings((m) => api.send(m), { click: () => audio.click() });
   let room: HostRoomMsg | null = null;
-  let lastQrUrl: string | null = null;
   let shownPlayers = new Set<string>();
   /** pick = the game list, setup = settings (+ teams) of the selected game */
   let step: 'pick' | 'setup' = 'pick';
@@ -40,74 +46,7 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
   const urlEl = h('div.url');
   const codeEl = h('div.code');
   const warnEl = h('div.warn.hidden', t('lobby.localhostWarn'));
-  // the lobby's switches: icon + label, two per row (the label says what the button is, its title
-  // the current state)
-  const label = (text: string) => h('span.lobby-action-label', text);
-  const newCodeBtn = h(
-    'button.btn.ghost.small',
-    {
-      onclick: () => {
-        audio.click();
-        api.send({ t: 'newCode' });
-      },
-    },
-    emojiImg('🔀', 20),
-    label(t('lobby.newCode')),
-  );
-  // copies the join link incl. the lobby code (clipboard API needs HTTPS, which the deployment has)
-  const copyBtn = h(
-    'button.btn.ghost.small',
-    {
-      onclick: async () => {
-        if (!room) return;
-        audio.click();
-        await copyLink(lobbyLink(room.joinUrl, room.code));
-      },
-    },
-    emojiImg('📋', 20),
-    label(t('lobby.copyLink')),
-  );
-  // Discord bot online: show/hide this lobby in the Discord channels (server/discord/)
-  const discordBtn = h(
-    'button.btn.small.hidden',
-    {
-      onclick: () => {
-        audio.click();
-        if (room?.discord) api.send({ t: 'discord', hidden: !room.discord.hidden });
-      },
-    },
-    emojiImg('📣', 20),
-    label(t('lobby.discordShow')),
-  );
-  // AI moderator (only when the server has an API key): its settings
-  const modBtn = h(
-    'button.btn.small.hidden',
-    { title: t('moderator.title'), onclick: () => openMod() },
-    emojiImg('🎙️', 20),
-    label(t('lobby.moderator')),
-  );
-  // three states, tap for the next: 🔞 18+ (cyan, the default) → 🧸 SFW (ghost) → 🧒 kids
-  // (yellow). A VIP the admin limited to SFW only switches between 🧸 and 🧒; for a VIP marked as
-  // a kid it is hidden (always kids).
-  const ratingBtn = h('button.btn.small.hidden', {
-    onclick: () => {
-      audio.click();
-      if (room && room.ratingFloor !== 'kids')
-        api.send({ t: 'rating', rating: nextRating(room.rating, room.ratingFloor) });
-    },
-  });
-  // 🆕 on (cyan): phones may create new profiles – off (ghost, default): existing profiles and guests only
-  const newProfilesBtn = h(
-    'button.btn.small',
-    {
-      onclick: () => {
-        audio.click();
-        if (room) api.send({ t: 'newProfiles', on: !room.newProfiles });
-      },
-    },
-    emojiImg('🆕', 20),
-    label(t('lobby.newProfiles')),
-  );
+  const actions = h('div.lobby-actions');
   // closes this lobby: all phones are sent back to the code entry
   const closeBtn = confirmBtn('btn.red.small.lobby-close', t('lobby.close'), () =>
     api.send({ t: 'closeLobby' }),
@@ -123,7 +62,7 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
       h('div.qr', qrImg),
       urlEl,
       warnEl,
-      h('div.lobby-actions', newCodeBtn, copyBtn, discordBtn, modBtn, ratingBtn, newProfilesBtn),
+      actions,
       closeBtn,
     ),
   );
@@ -145,27 +84,6 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
     emojiImg('🤖', 18),
     '+',
   );
-  /** ✕ in a row: a bot goes at once, a person is signed out after a second click */
-  function kickBtn(p: RoomPlayer): HTMLElement {
-    const label = t('lobby.kickPlayer', { name: p.name });
-    if (p.bot)
-      return h(
-        'button.btn.ghost.small.kick',
-        {
-          title: label,
-          'aria-label': label,
-          onclick: () => {
-            audio.click();
-            api.send({ t: 'removeBot', id: p.id });
-          },
-        },
-        '✕',
-      );
-    const b = confirmBtn('btn.ghost.small.kick', '✕', () => api.send({ t: 'kick', id: p.id }));
-    b.title = label;
-    b.setAttribute('aria-label', label);
-    return b;
-  }
   const playersPanel = h(
     'div.panel.players-panel',
     h('h3', h('span', t('lobby.players')), h('span.row', playersCount, addBotBtn)),
@@ -248,7 +166,7 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
         h('div.player-row-name', h('span', p.name), ...badges),
         h('div.player-row-title', p.title?.text || ''),
       ),
-      p.id === room?.owner ? null : kickBtn(p),
+      p.id === room?.owner ? null : kickButton(p, send),
     );
     if (!shownPlayers.has(p.id)) row.classList.add('pop-in');
     return row;
@@ -270,72 +188,17 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
     playersCount.textContent = String(list.length);
     addBotBtn.disabled = list.filter((p) => p.bot).length >= MAX_BOTS;
     clear(playersGrid);
-    clear(teamTools);
-    teamTools.classList.add('hidden');
     if (!list.length) {
       playersGrid.append(h('div.empty.blink', t('lobby.noPlayers')));
     }
     const teams = room.teams;
-    // games with optional teams: free-for-all or teams
-    if (step === 'setup' && teams?.optional) {
-      teamTools.classList.remove('hidden');
-      teamTools.append(
-        h(
-          'div.stepper.wrap',
-          [false, true].map((on) =>
-            h(
-              `button.btn.small${teams.enabled === on ? '.selected' : '.ghost'}`,
-              {
-                onclick: () => {
-                  audio.click();
-                  api.send({ t: 'teamMode', on });
-                },
-              },
-              t(on ? 'lobby.modeTeams' : 'lobby.modeFfa'),
-            ),
-          ),
-        ),
-      );
-    }
+    const tools =
+      step === 'setup' && !!teams && (teams.optional || (teams.enabled && !!list.length));
+    teamTools.classList.toggle('hidden', !tools);
+    draw(teamTools, tools && <TeamTools teams={teams} send={send} />);
     // teams are decided on the settings page (step 2)
     if (step === 'setup' && teams?.enabled && list.length) {
       playersGrid.classList.add('teams');
-      teamTools.classList.remove('hidden');
-      teamTools.append(
-        teams.min === teams.max
-          ? ''
-          : h(
-              'div.stepper',
-              h(
-                'button.btn.ghost.icon.small',
-                {
-                  onclick: () => api.send({ t: 'teamCount', n: teams.count - 1 }),
-                  disabled: teams.count <= teams.min,
-                },
-                '−',
-              ),
-              h('span.val', t('lobby.teamCount', { n: teams.count })),
-              h(
-                'button.btn.ghost.icon.small',
-                {
-                  onclick: () => api.send({ t: 'teamCount', n: teams.count + 1 }),
-                  disabled: teams.count >= teams.max,
-                },
-                '+',
-              ),
-            ),
-        h(
-          'button.btn.ghost.small',
-          {
-            onclick: () => {
-              audio.click();
-              api.send({ t: 'shuffleTeams' });
-            },
-          },
-          emojiImg('🎲', 18),
-          t('lobby.shuffleTeams'),
-        ),
-      );
       const cols = teams.list.map((tm) =>
         h('div.team-col', { style: { '--team': tm.color } }, h('div.team-name', tm.name)),
       );
@@ -419,7 +282,6 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
   function renderSettings() {
     if (!room) return;
     const gid = room.selectedGame;
-    const schema = schemas[gid];
     const keepScroll = settingsEl.scrollTop;
     requestAnimationFrame(() => {
       settingsEl.scrollTop = keepScroll;
@@ -429,14 +291,7 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
       updateStart();
       return;
     }
-    if (!schema) {
-      clear(settingsEl).append(h('div.muted.blink', t('common.loading')));
-      return;
-    }
-    settingsForm(settingsEl, gid, schema, values[gid], {
-      click: () => audio.click(),
-      onChange: updateStart,
-    });
+    settings.form(settingsEl, gid, updateStart);
     updateStart();
   }
 
@@ -455,8 +310,7 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
           ? t('lobby.noMotionHint', { names: lacking.join(', ') })
           : '';
     nextHint.textContent = startHint.textContent;
-    if (!g?.untranslated && !settingsValid(schemas[room.selectedGame], values[room.selectedGame]))
-      ok = false;
+    if (!g?.untranslated && !settings.valid(room.selectedGame)) ok = false;
     startBtn.disabled = !ok;
   }
 
@@ -481,27 +335,19 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
     if (!room) return;
     audio.unlock();
     audio.blip();
-    api.send({ t: 'start', gameId: room.selectedGame, settings: values[room.selectedGame] });
+    api.send({
+      t: 'start',
+      gameId: room.selectedGame,
+      settings: settings.values(room.selectedGame),
+    });
   }
 
   // ------------------------------------------------------- AI moderator modal
   let modModal: HTMLElement | null = null;
   let modBody: HTMLElement | null = null;
-  const styleInput = h('textarea.input.mod-style', {
-    maxlength: '300',
-    rows: '2',
-    placeholder: t('moderator.stylePlaceholder'),
-    spellcheck: 'true',
-  });
-  styleInput.addEventListener('change', () => setMod({ style: styleInput.value }));
-  function setMod(p: Partial<ModeratorPrefs>) {
-    audio.click();
-    api.send({ t: 'moderator', prefs: p });
-  }
   function openMod() {
     audio.click();
     modBody = h('div.modal-body.mod-settings');
-    styleInput.value = room?.moderator?.prefs.style || '';
     const modal = h(
       'div.modal-bg',
       {
@@ -524,93 +370,16 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
     renderMod();
   }
   function closeMod() {
-    // a wish typed but not confirmed yet is kept
-    if (modModal && room?.moderator && styleInput.value !== room.moderator.prefs.style)
-      api.send({ t: 'moderator', prefs: { style: styleInput.value } });
+    // (a wish typed but not confirmed yet is sent)
+    if (modBody) draw(modBody, null);
     modModal?.remove();
-    modModal = null;
-    modBody = null;
+    modModal = modBody = null;
   }
   function renderMod() {
     const info = room?.moderator;
     if (!modBody) return;
     if (!info) return closeMod();
-    const p = info.prefs;
-    const choice = (on: boolean, label: Child, onclick: () => void) =>
-      h(`button.btn.small${on ? '.cyan' : '.ghost'}`, { onclick }, label);
-    clear(modBody).append(
-      h('div.muted', t('moderator.intro')),
-      info.limited ? h('div.warn', t('moderator.limited')) : '',
-      h(
-        'div.mod-row',
-        h('div.mod-label', t('moderator.title')),
-        h(
-          'div.row.wrap',
-          choice(p.on, t('moderator.on'), () => setMod({ on: true })),
-          choice(!p.on, t('moderator.off'), () => setMod({ on: false })),
-        ),
-      ),
-      h(
-        'div.mod-row',
-        h('div.mod-label', t('moderator.mood')),
-        h(
-          'div.row.wrap',
-          info.moods.map((m) => choice(p.mood === m.id, m.name, () => setMod({ mood: m.id }))),
-        ),
-      ),
-      h(
-        'div.mod-row',
-        h('div.mod-label', t('moderator.talk')),
-        h(
-          'div.row.wrap',
-          [1, 2, 3].map((n) =>
-            choice(p.talk === n, t(`moderator.talkLevels.${n}`), () => setMod({ talk: n })),
-          ),
-        ),
-      ),
-      info.voices
-        ? h(
-            'div.mod-row',
-            h('div.mod-label', t('moderator.voice')),
-            h(
-              'div.row.wrap',
-              info.voices.map((v) => choice(p.voice === v, v, () => setMod({ voice: v }))),
-            ),
-          )
-        : h(
-            'div.muted',
-            t(info.speech === 'browser' ? 'moderator.browserVoice' : 'moderator.noVoice'),
-          ),
-      // without any voice the bubble is all there is – no switch then
-      info.speech !== 'off'
-        ? h(
-            'div.mod-row',
-            h('div.mod-label', t('moderator.subtitles')),
-            h(
-              'div.row.wrap',
-              choice(p.subtitles, t('moderator.on'), () => setMod({ subtitles: true })),
-              choice(!p.subtitles, t('moderator.off'), () => setMod({ subtitles: false })),
-            ),
-          )
-        : '',
-      info.speech === 'browser' && !p.subtitles ? h('div.warn', t('moderator.subtitlesHint')) : '',
-      h('div.mod-row', h('div.mod-label', t('moderator.style')), styleInput),
-      h(
-        'div.row',
-        h(
-          'button.btn.yellow',
-          {
-            disabled: !p.on || info.limited,
-            onclick: () => {
-              setMod({ style: styleInput.value });
-              api.send({ t: 'moderatorTest' });
-            },
-          },
-          emojiImg('🎙️', 20),
-          t('moderator.test'),
-        ),
-      ),
-    );
+    draw(modBody, <ModeratorPanel info={info} send={send} />);
   }
 
   return {
@@ -622,17 +391,8 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
       const prevGame = room?.selectedGame;
       const prevRating = room?.rating;
       room = r;
-      // another rating: other content sets are offered and selected – the chosen ones start over
-      // from the new defaults (the server sends settingsChanged, the selected game reloads)
-      if (prevRating && prevRating !== r.rating) {
-        for (const [gid, schema] of Object.entries(schemas)) {
-          for (const f of schema) if (f.type === 'multi' && values[gid]) delete values[gid][f.key];
-          if (gid !== r.selectedGame) delete schemas[gid];
-        }
-      }
-      if (r.joinUrl !== lastQrUrl) {
-        lastQrUrl = `${r.joinUrl}`;
-      }
+      // another rating: other content sets are offered and selected
+      if (prevRating && prevRating !== r.rating) settings.forget();
       // the QR code leads straight into this lobby: <joinUrl>/<code>
       const joinWithCode = lobbyLink(r.joinUrl, r.code);
       if (qrImg.dataset.url !== joinWithCode) {
@@ -642,63 +402,35 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
       urlEl.textContent = r.joinUrl.replace(/^https?:\/\//, '');
       codeEl.textContent = r.code;
       warnEl.classList.toggle('hidden', !/\/\/(localhost|127\.)/.test(r.joinUrl));
-      discordBtn.classList.toggle('hidden', !r.discord);
-      discordBtn.classList.toggle('ghost', !!r.discord?.hidden);
-      discordBtn.classList.toggle('cyan', !!r.discord && !r.discord.hidden);
-      discordBtn.title = t(r.discord?.hidden ? 'lobby.discordOff' : 'lobby.discordOn');
-      ratingBtn.classList.toggle('hidden', r.ratingFloor === 'kids');
-      ratingBtn.classList.toggle('cyan', r.rating === 'adult');
-      ratingBtn.classList.toggle('ghost', r.rating === 'sfw');
-      ratingBtn.classList.toggle('yellow', r.rating === 'kids');
-      if (ratingBtn.dataset.rating !== r.rating) {
-        ratingBtn.dataset.rating = r.rating;
-        clear(ratingBtn).append(
-          emojiImg(RATING_EMOJI[r.rating], 20),
-          label(t(`lobby.ratingMode.${r.rating}`)),
-        );
-      }
-      ratingBtn.title = `${t(`lobby.rating.${r.rating}`)} – ${t('lobby.rating.tapFor', {
-        name: t(`lobby.ratingName.${nextRating(r.rating, r.ratingFloor)}`),
-      })}`;
-      modBtn.classList.toggle('hidden', !r.moderator);
-      modBtn.classList.toggle('cyan', !!r.moderator?.prefs.on);
-      modBtn.classList.toggle('ghost', !r.moderator?.prefs.on);
+      draw(
+        actions,
+        <LobbySwitches lobby={r} send={send} onModerator={openMod}>
+          <ExtraSwitch
+            icon="📋"
+            label={t('lobby.copyLink')}
+            onClick={() => {
+              audio.click();
+              void copyLink(lobbyLink(r.joinUrl, r.code));
+            }}
+          />
+        </LobbySwitches>,
+      );
       renderMod();
       renderPlayers();
       renderPicker();
-      newProfilesBtn.classList.toggle('cyan', r.newProfiles);
-      newProfilesBtn.classList.toggle('ghost', !r.newProfiles);
-      newProfilesBtn.title = t(r.newProfiles ? 'lobby.newProfilesOn' : 'lobby.newProfilesOff');
-      newProfilesBtn.setAttribute('aria-pressed', String(r.newProfiles));
-      if (first || prevGame !== r.selectedGame) {
+      if (first || prevGame !== r.selectedGame || prevRating !== r.rating) {
         const sel = r.games.find((g) => g.id === r.selectedGame);
         // picked (here or on the VIP remote) a game that has no content in this language yet
         if (!first && sel?.untranslated)
           toast(untranslatedText(), { cls: 'err', icon: emojiImg('🌍', 28), ms: 7000 });
-        if (!schemas[r.selectedGame] && !sel?.untranslated)
-          api.send({ t: 'settings', gameId: r.selectedGame });
         renderSettings();
         // picked on a phone (VIP remote): the TV list follows so everyone sees the choice
         selectedCard?.scrollIntoView({ behavior: first ? 'auto' : 'smooth', block: 'nearest' });
       } else updateStart();
     },
-    onSettingsChanged(gameId: string) {
-      if (room?.selectedGame === gameId) api.send({ t: 'settings', gameId });
-      else delete schemas[gameId];
-    },
+    onSettingsChanged: (gameId: string) => settings.changed(gameId, room?.selectedGame === gameId),
     onSettings(m) {
-      schemas[m.gameId] = m.schema;
-      if (values[m.gameId]) {
-        const v = values[m.gameId];
-        for (const f of m.schema) {
-          if (v[f.key] === undefined && f.type !== 'info') v[f.key] = f.default;
-          // options can disappear (SFW and kids lobbies: no 18+ sets)
-          if (f.type === 'multi' && Array.isArray(v[f.key])) {
-            const kept = (v[f.key] as string[]).filter((x) => f.options.some((o) => o.value === x));
-            v[f.key] = kept.length ? kept : f.default;
-          }
-        }
-      } else values[m.gameId] = initialValues(m.schema, m.values);
+      settings.onSettings(m);
       if (room?.selectedGame === m.gameId) renderSettings();
     },
     destroy() {

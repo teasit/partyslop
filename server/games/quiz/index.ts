@@ -440,18 +440,12 @@ export class Quiz extends RoundGame<QuizTypes, QuizSettings> {
   }
 
   finish() {
-    this.phase = 'done';
-    const { ctx } = this;
-    const standings = this.standings();
-    const winners = standings.filter((r) => r.rank === 1);
-    if (standings.length >= 3 && winners.length === 1) ctx.unlock(winners[0].pid, 'quiz_master');
     if (this.rounds >= 5) {
       for (const [pid, wins] of this.roundWins)
-        if (wins === this.rounds) ctx.unlock(pid, 'flawless');
+        if (wins === this.rounds) this.ctx.unlock(pid, 'flawless');
     }
-    ctx.content().markUsed(this.questions.map((q) => q.key));
-    ctx.save();
-    ctx.finish(standings.map((r) => ({ id: r.pid, score: r.score })));
+    this.ctx.content().markUsed(this.questions.map((q) => q.key));
+    this.finishRanked('quiz_master');
   }
 }
 

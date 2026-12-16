@@ -36,5 +36,3 @@ export function Words({
     </div>
   );
 }
-
-export const LETTERS = 'ABCDEFGHIJKLMNOP';

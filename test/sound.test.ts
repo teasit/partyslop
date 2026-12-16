@@ -63,6 +63,30 @@ test('sound: only phones with sound on get the TV music and sound effects, check
   assert.ok(!off.ws.msgs.some(isSound), 'never turned on: no sound messages');
 });
 
+test('sound: the phones hear where the music is, checked – also who turns the sound on later', async () => {
+  const { host, phones } = await setupTable(srv, ['Emil', 'Fips']);
+  const [a, b] = phones;
+  a.ws.send({ t: 'sound', on: true });
+  await a.ws.wait((m) => m.t === 'music');
+  const music = { vol: 50, muted: false, track: 'sunny', play: 'sunny' };
+  const sync = { step: 12, at: Date.now() + 900, intensity: 0.4 };
+  host.send({ t: 'audio', music: { ...music, sync } });
+  assert.deepEqual((await a.ws.wait((m) => m.t === 'music')).sync, sync);
+  // the suspense rises in the same track: news, but the volume is not
+  const up = { step: 40, at: Date.now() + 900, intensity: 0.9 };
+  host.send({ t: 'audio', music: { ...music, sync: up } });
+  assert.deepEqual((await a.ws.wait((m) => m.t === 'music')).sync, up);
+  host.send({ t: 'audio', music: { ...music, vol: 20, sync: up } });
+  b.ws.send({ t: 'sound', on: true });
+  assert.deepEqual((await b.ws.wait((m) => m.t === 'music')).sync, up, 'joins in step');
+  // nonsense is left out
+  const bad = { step: -1, at: 5, intensity: 'x' } as unknown as typeof sync;
+  host.send({ t: 'audio', music: { ...music, track: 'groove', play: 'groove', sync: bad } });
+  const m = await a.ws.wait((x) => x.t === 'music');
+  assert.equal(m.track, 'groove');
+  assert.equal(m.sync, undefined);
+});
+
 test('sound: the TV passes on at most a burst of sound effects, then a steady rate', async () => {
   const { host, phones } = await setupTable(srv, ['Cleo']);
   const [p] = phones;

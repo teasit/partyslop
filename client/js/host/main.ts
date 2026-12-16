@@ -28,6 +28,7 @@ import type {
   HostRoomMsg,
   HostToServer,
   HostView,
+  MusicSync,
   RoomPlayer,
   SchemaField,
   ServerToHost,
@@ -79,18 +80,17 @@ if (!state.code) location.replace('/');
  */
 const embed = new URLSearchParams(location.search).has('embed');
 /**
- * `?embed&speaker`: the owner's device in a lobby without a TV runs this view (a phone: in the
+ * Its roles, as attributes of the frame – they come and go while it runs:
+ * `data-speaker`: the owner's device in a lobby without a TV (a phone: this view runs in the
  * background) – it makes the lobby's sound and passes it on to the phones with 🔊 on, like a TV
- * (the server takes them only while no TV is connected, Room.isSpeaker)
+ * (the server takes them only while no TV is connected, Room.isSpeaker).
+ * `data-control`: the owner plays on a big screen – the TV lobby in the player page with the VIP's
+ * buttons (no TV of its own: the server takes the lobby commands from it while its host login is
+ * the lobby's owner, Room.onPanelMessage).
  */
-const speaker = embed && new URLSearchParams(location.search).has('speaker');
-/**
- * `?embed&control`: the owner plays on a big screen – the TV lobby in the player page with the
- * VIP's buttons (no TV of its own: the server takes the lobby commands from it while its host login
- * is the lobby's owner, Room.onPanelMessage)
- */
-const control = embed && new URLSearchParams(location.search).has('control');
-if (control) document.body.classList.add('control');
+const frame = embed ? (window.frameElement as HTMLElement | null) : null;
+const isSpeaker = () => !!frame?.hasAttribute('data-speaker');
+const hasControl = () => !!frame?.hasAttribute('data-control');
 if (embed) {
   document.body.classList.add('embed');
 }
@@ -128,10 +128,11 @@ if (viewer && state.code) {
 
 const ws = connect<ServerToHost, HostToServer>(onMessage, {
   path: viewer ? '/ws/tv' : '/ws/host',
-  query: () => (state.code ? `room=${state.code}${control ? '&panel' : ''}` : ''),
+  query: () => (state.code ? `room=${state.code}` : ''),
   onOpen: () => {
     state.connected = true;
     musicReported = '';
+    syncStale = true;
     reportMusic(true);
   },
   onClose: () => {
@@ -218,18 +219,22 @@ document.addEventListener('visibilitychange', heartbeat);
 
 /** API handed to screens and game modules */
 const api: HostApi = {
-  // the TV view sends nothing (the server would drop it anyway) – but Kritzeln needs its canvas
+  // the TV view sends nothing (the server would drop it anyway) – but Kritzeln needs its canvas,
+  // and the speaker tells Song Quiz that the clip is on
   send: (msg) => {
-    if (!viewer || control) ws.send(msg);
+    if (!viewer || hasControl()) ws.send(msg);
   },
   game: (msg) => {
-    if (!viewer || (msg as { a?: string }).a === 'sync') ws.send({ t: 'game', ...msg });
+    const { a } = msg as { a?: string };
+    if (!viewer || a === 'sync' || (isSpeaker() && a === 'playing')) ws.send({ t: 'game', ...msg });
   },
   player: (pid) => state.players.get(pid) || unknownPlayer(pid),
   players: () => [...state.players.values()],
   room: () => state.room,
   audio,
-  speaker: !viewer || speaker,
+  get speaker() {
+    return !viewer || isSpeaker();
+  },
   t,
   fmt,
   points,
@@ -255,16 +260,32 @@ const sound = soundButton(audio, {
   onChange: () => reportMusic(),
 });
 
-// the VIP remotes show the music volume and track, the phones with sound on play the track:
-// tell the server (debounced – the slider fires often)
+// the VIP remotes show the music volume and track, the phones and PCs with sound on play the track
+// in step: tell the server (debounced – the slider fires often)
 let musicReported = '';
 let musicReportTimer: ReturnType<typeof setTimeout> | null = null;
+/** where the music is, as told last: volume changes alone don't move it */
+let musicSync: MusicSync | null = null;
+let syncStale = true;
 function reportMusic(now = false) {
-  if (viewer && !speaker) return;
-  if (musicReportTimer) clearTimeout(musicReportTimer);
+  if (viewer && !isSpeaker()) return;
+  if (musicReportTimer) {
+    // a new track doesn't wait for the slider
+    if (!now) return;
+    clearTimeout(musicReportTimer);
+  }
   musicReportTimer = setTimeout(
     () => {
       musicReportTimer = null;
+      const p = syncStale ? audio.position : null;
+      if (syncStale)
+        musicSync = p && {
+          step: p.step,
+          at: Math.round(serverNow() + p.in * 1000),
+          intensity: p.intensity,
+          ...(p.fade ? { fade: p.fade } : {}),
+        };
+      syncStale = false;
       const music = {
         vol: audio.musicMuted ? 0 : Math.round(audio.musicLevel * 100),
         muted: audio.musicMuted,
@@ -272,6 +293,7 @@ function reportMusic(now = false) {
         // before a key press unlocked the TV's sound nothing plays here – the phones still can
         play: audio.currentTrack ?? audio.wanted,
         ended: audio.trackEnded,
+        sync: musicSync,
       };
       const s = JSON.stringify(music);
       if (s === musicReported) return;
@@ -281,14 +303,47 @@ function reportMusic(now = false) {
     now ? 0 : 150,
   );
 }
-audio.onTrackChange(() => reportMusic());
+audio.onTrackChange(() => {
+  syncStale = true;
+  reportMusic(true);
+});
+// tempo and suspense, or the music fades out (a countdown changes the intensity with every frame:
+// only a step one can hear is news)
+audio.onMoodChange(() => {
+  const p = audio.position;
+  if (!p || (!p.fade && Math.abs(p.intensity - (musicSync?.intensity ?? 0)) < 0.05)) return;
+  syncStale = true;
+  reportMusic(!!p.fade);
+});
+// again now and then: the clocks settle after connecting, the sound cards drift apart
+const resync = () => {
+  if (!audio.position) return;
+  syncStale = true;
+  reportMusic();
+};
+setTimeout(resync, 3_000);
+setInterval(resync, 15_000);
 // a game or the remote can change the music volume too (Song Quiz turns muted music back on)
 audio.onVolumeChange(() => reportMusic());
 reportMusic();
 // the phones with sound on play the TV's sound effects too (a viewer's TV passes on nothing,
 // except the speaker)
-if (!viewer || speaker)
-  audio.relaySfx(SFX_NAMES, (name, args) => ws.send({ t: 'sfx', name: name as SfxName, args }));
+audio.relaySfx(SFX_NAMES, (name, args) => {
+  if (!viewer || isSpeaker()) ws.send({ t: 'sfx', name: name as SfxName, args });
+});
+if (frame) {
+  const onRoles = () => {
+    document.body.classList.toggle('control', hasControl());
+    // the room forgot the music of the TV that went
+    musicReported = '';
+    syncStale = true;
+    reportMusic(true);
+  };
+  onRoles();
+  new MutationObserver(onRoles).observe(frame, {
+    attributeFilter: ['data-speaker', 'data-control'],
+  });
+}
 const topbar = createTopbar({
   send: (cmd) => ws.send({ t: cmd }),
   sound: sound.el,
@@ -337,6 +392,8 @@ async function loadGame(id: string): Promise<HostModule> {
 function mountScreen(key: string, factory: (el: HTMLElement) => HostScreen): HostScreen {
   if (current.key === key && current.inst) return current.inst;
   current.inst?.destroy?.();
+  // every screen starts calm: no leftover suspense from the game before
+  audio.setIntensity(0);
   clear(app);
   const el = h('div.screen');
   app.append(el);
@@ -357,8 +414,6 @@ async function render() {
   if (room.phase === 'lobby' || !state.view) {
     if (room.phase === 'lobby') {
       mountScreen('lobby', (el) => mountLobby(el, api)).update?.(room);
-      // the techno tracks of the menu react to intensity: no leftover "hot" from the last game
-      audio.setIntensity(0);
       audio.playMusic('menu');
     } else {
       mountScreen('loading', (el) => {

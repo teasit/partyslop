@@ -3,7 +3,9 @@ import { useCss, screenRouter } from '/js/common/ui.js';
 import { screen, useGameEvent, type ScreenProps } from '/js/ui/screen.js';
 import { PlayerIntro } from '/js/ui/components.js';
 import { useKeys } from '/js/ui/keys.js';
-import { isPadDesk, usePadSession } from '/js/ui/pad.js';
+import { isPc } from '/js/common/device.js';
+import { usePageLayout } from '/js/ui/layout.js';
+import { usePadSession } from '/js/ui/pad.js';
 import {
   AGES,
   LAST_AGE,
@@ -46,12 +48,16 @@ export function mount(root: HTMLElement, api: Api) {
   );
 }
 
+/** Only to watch: a PC shows just the host screen. */
+function Watch({ api }: { api: Api }) {
+  usePageLayout('watch');
+  return <div class="p-center g-pintro ep-watch">{api.t('epochen.player.watch')}</div>;
+}
+
 function Intro({ data: d, api }: Props<'intro'>) {
   const { t, send } = api;
-  const [pc] = useState(isPadDesk);
-  // (g-pintro: only to watch – a PC shows just the host screen)
-  if (d.key === 'watch')
-    return <div class="p-center g-pintro ep-watch">{t('epochen.player.watch')}</div>;
+  const [pc] = useState(isPc);
+  if (d.key === 'watch') return <Watch api={api} />;
   // a PC: the host screen has the rules, the bar below it only the roles
   if (pc && d.roles) return <RoleIntro d={d} api={api} />;
   const rules = [t('epochen.intro.rule1'), t('epochen.intro.rule2'), t('epochen.intro.rule4')];
@@ -105,7 +111,7 @@ function useNow(api: Api, ms = 100) {
 function Play({ data: x, api }: Props<'play'>) {
   const { t, vibrate } = api;
   const root = useRef<HTMLDivElement>(null);
-  const [pc] = useState(isPadDesk);
+  const [pc] = useState(isPc);
   usePadSession(root, { desk: 'dock' });
   const now = useNow(api);
   const me: Me = x.me;

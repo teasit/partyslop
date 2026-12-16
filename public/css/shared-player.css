@@ -58,6 +58,16 @@
   margin: 0;
   justify-content: center;
 }
+/* no tooltip on a phone: the label says whether it is on */
+.remote-switches .btn[aria-pressed='true'] .lobby-action-label::after {
+  content: ' ✓';
+}
+.remote-switches .btn[aria-pressed='false'] .lobby-action-label::after {
+  content: ' ✕';
+}
+.remote .mod-test {
+  width: 100%;
+}
 .remote-code b {
   font-family: var(--title);
   font-size: 18px;

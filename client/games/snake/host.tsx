@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { useSignal } from '@preact/signals';
 import { useCss, screenRouter } from '/js/common/ui.js';
-import { screen, useGameEvent, useOnce, type ScreenProps } from '/js/ui/screen.js';
+import { screen, useGameEvent, useOnce, type ScreenProps, useMusic } from '/js/ui/screen.js';
 import { Emoji, Face, HostIntro, TimerBar } from '/js/ui/components.js';
 import { SnakeStage, type Look } from './scene.js';
 import {
@@ -62,10 +62,7 @@ type FeedLine = { n: number; pid: string; by: string | null; how: string; mass: 
 
 function Play({ data: d, api }: Props<'play'>) {
   const { t, audio } = api;
-  useOnce(() => {
-    audio.playMusic('rave');
-    audio.setIntensity(0.35);
-  });
+  useMusic('rave', { intensity: 0.35 });
   const lookOf = (pid: string): Look => {
     const p = api.player(pid);
     return {

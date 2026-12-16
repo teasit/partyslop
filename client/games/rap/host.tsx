@@ -1,22 +1,14 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { useComputed } from '@preact/signals';
+import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import { useCss, screenRouter } from '/js/common/ui.js';
-import { screen, useGameEvent, useOnce, type ScreenProps } from '/js/ui/screen.js';
-import {
-  Avatar,
-  DoneFaces,
-  Emoji,
-  Face,
-  HostIntro,
-  Standings,
-  TimerBar,
-} from '/js/ui/components.js';
-import { serverClock } from '/js/ui/time.js';
+import { screen, useGameEvent, useOnce, type ScreenProps, useMusic } from '/js/ui/screen.js';
+import { Avatar, Emoji, Face, HostIntro } from '/js/ui/components.js';
 import { Lyrics, Verse } from './lines.js';
 import type { GamePart } from '/shared/protocol.js';
 import type { HostApi } from '/js/common/api.js';
 import type { RapHostView, RapTypes } from '/shared/games/rap.js';
+import { AnswerAuthor, CensorButton, useVotersIn, VoteFoot, Voters, Writing } from '/js/ui/vote.js';
+import { Scores } from '/js/ui/scores.js';
 
 type Api = HostApi<RapTypes>;
 /** Fire-and-forget events of the game. */
@@ -43,7 +35,7 @@ export function mount(root: HTMLElement, api: Api) {
       result: screen(Result),
       scores: screen(Scores),
     },
-    { cls: 'rap', onDestroy: () => api.audio.setIntensity(0), keepOut: '.rp-lyrics, .rp-col' },
+    { cls: 'rap', keepOut: '.rp-lyrics, .rp-col' },
   );
 }
 
@@ -92,36 +84,16 @@ function Waiting({
   icon: string;
   text: string;
 }) {
-  const { audio } = api;
-  useOnce(() => {
-    audio.playMusic('thinking');
-  });
-  useGameEvent<Ev>((e) => {
-    if (e.e === 'done') audio.submit();
-  });
-  const done = new Set(x.done);
+  useMusic('thinking');
   return (
     <>
       <Header api={api} d={x} />
-      <div class="g-center">
+      <Writing api={api} x={x}>
         <div class="rp-big-title">
           <Emoji e={icon} size={16} cls="inline" />
         </div>
         <div class="rp-status blink">{text}</div>
-      </div>
-      <TimerBar
-        endsAt={x.endsAt}
-        label
-        onSecond={(s) => {
-          if (s <= 5 && s > 0) audio.tick(s <= 3);
-        }}
-      />
-      <div>
-        <DoneFaces
-          players={x.players.map((pid) => api.player(pid))}
-          done={(pid) => done.has(pid)}
-        />
-      </div>
+      </Writing>
     </>
   );
 }
@@ -280,13 +252,10 @@ function Battle({ data: x, api }: Props<'battle'>) {
 
 function Vote({ data: x, api }: Props<'vote'>) {
   const { t, audio } = api;
-  useOnce(() => {
-    audio.playMusic(x.battle % 2 ? 'beatDusty' : 'beatStreet');
-  });
+  useMusic(x.battle % 2 ? 'beatDusty' : 'beatStreet');
   useGameEvent<Ev>((e) => {
     if (e.e === 'vote') audio.blip();
   });
-  const done = new Set(x.done);
   return (
     <>
       <Header api={api} d={x}>
@@ -307,30 +276,16 @@ function Vote({ data: x, api }: Props<'vote'>) {
                 <span>{p.name}</span>
               </div>
               {o.censored ? (
-                <div class="rp-line muted">{t('rap.censored')}</div>
+                <div class="rp-line muted">{t('common.vote.censored')}</div>
               ) : (
                 <Verse api={api} bars={o.bars} />
               )}
-              {!o.censored && (
-                <button
-                  class="btn ghost small rp-censor"
-                  title={t('rap.censor')}
-                  onClick={() => api.game({ a: 'censor', id: o.id })}
-                >
-                  <Emoji e="🚫" size={16} />
-                </button>
-              )}
+              {!o.censored && <CensorButton onClick={() => api.game({ a: 'censor', id: o.id })} />}
             </div>
           );
         })}
       </div>
-      <TimerBar endsAt={x.endsAt} label />
-      <div class="rp-foot">
-        <DoneFaces players={x.voters.map((pid) => api.player(pid))} done={(pid) => done.has(pid)} />
-        <div class="muted rp-count">
-          {`${t('rap.votes', { n: x.done.length, total: x.voters.length })}${x.audience ? ` · ${t('rap.audienceVotes', { n: x.audience })}` : ''}`}
-        </div>
-      </div>
+      <VoteFoot api={api} x={x} />
     </>
   );
 }
@@ -339,35 +294,8 @@ function Vote({ data: x, api }: Props<'vote'>) {
 
 function Result({ data: d, api }: Props<'result'>) {
   const { t, audio } = api;
-  // the voters' faces come in one after the other, then the audience
-  const [voters, setVoters] = useState<number[]>(() => d.options.map(() => 0));
-  const [audience, setAudience] = useState<boolean[]>(() => d.options.map(() => false));
-  useEffect(() => {
-    audio.fadeOutMusic(1.5);
-    const timers: ReturnType<typeof setTimeout>[] = [];
-    d.options.forEach((o, i) => {
-      o.voters.forEach((_, k) =>
-        timers.push(
-          setTimeout(
-            () => {
-              setVoters((v) => v.map((n, j) => (j === i ? k + 1 : n)));
-              audio.blip();
-            },
-            600 + k * 200,
-          ),
-        ),
-      );
-      if (o.audience)
-        timers.push(
-          setTimeout(
-            () => setAudience((a) => a.map((on, j) => on || j === i)),
-            700 + o.voters.length * 200,
-          ),
-        );
-    });
-    timers.push(setTimeout(() => (d.sweep ? audio.fanfare() : audio.ding()), 1000));
-    return () => timers.forEach(clearTimeout);
-  }, []);
+  const shown = useVotersIn(d.options, !!d.sweep, 600);
+  useOnce(() => audio.fadeOutMusic(1.5));
   return (
     <>
       <Header api={api} d={d}>
@@ -383,17 +311,9 @@ function Result({ data: d, api }: Props<'result'>) {
               class={`panel rp-col pop-in${won ? ' won' : ''}${o.censored ? ' censored' : ''}`}
               style={{ animationDelay: `${i * 0.2}s`, '--c': p.color }}
             >
-              <div class="rp-author">
-                <Avatar
-                  p={p}
-                  pose={won ? 'laughing' : o.points ? 'happy' : 'disappointed'}
-                  scale={2}
-                />
-                <span>{p.name}</span>
-                <b class={o.points ? undefined : 'zero'}>{`+${o.points}`}</b>
-              </div>
+              <AnswerAuthor api={api} o={o} won={won} />
               {o.censored ? (
-                <div class="rp-line muted">{t('rap.censored')}</div>
+                <div class="rp-line muted">{t('common.vote.censored')}</div>
               ) : (
                 <Verse api={api} bars={o.bars} />
               )}
@@ -408,39 +328,17 @@ function Result({ data: d, api }: Props<'result'>) {
                   {String(o.boo)}
                 </span>
               </div>
-              <div class="rp-voters">
-                {o.voters.slice(0, voters[i]).map((v) => (
-                  <span class="pop-in">
-                    <Face p={api.player(v)} size={34} />
-                  </span>
-                ))}
-                {audience[i] && (
-                  <span class="rp-aud">
-                    <Emoji e="👀" size={26} />
-                    {`×${o.audience}`}
-                  </span>
-                )}
-              </div>
-              {d.sweep === o.pid && <div class="rp-stamp pop-in">{t('rap.micdrop')}</div>}
+              <Voters api={api} o={o} shown={shown[i]} />
+              {d.sweep === o.pid && <div class="vt-stamp pop-in">{t('rap.micdrop')}</div>}
             </div>
           );
         })}
       </div>
       {d.forfeit ? (
-        <div class="rp-note">{t('rap.forfeit')}</div>
+        <div class="vt-note">{t('rap.forfeit')}</div>
       ) : (
-        !d.winner && <div class="rp-note">{t('rap.draw')}</div>
+        !d.winner && <div class="vt-note">{t('rap.draw')}</div>
       )}
     </>
-  );
-}
-
-function Scores({ data: d, api }: Props<'scores'>) {
-  return (
-    <Standings
-      api={api}
-      standings={d.standings}
-      title={api.t(d.last ? 'common.finalStandings' : 'common.standings')}
-    />
   );
 }

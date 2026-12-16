@@ -1,20 +1,21 @@
-import { useEffect, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import { useCss, screenRouter } from '/js/common/ui.js';
-import { screen, useGameEvent, useOnce, type ScreenProps } from '/js/ui/screen.js';
-import {
-  Avatar,
-  DoneFaces,
-  Emoji,
-  Face,
-  HostIntro,
-  Standings,
-  TimerBar,
-} from '/js/ui/components.js';
-import { LETTERS, Words } from './words.js';
+import { screen, type ScreenProps, useGameEvent, useMusic, useOnce } from '/js/ui/screen.js';
+import { Emoji, Face, HostIntro } from '/js/ui/components.js';
+import { Words } from './words.js';
 import type { GamePart } from '/shared/protocol.js';
 import type { HostApi } from '/js/common/api.js';
 import type { SaladHostView, SaladTypes } from '/shared/games/salad.js';
+import {
+  AnswerAuthor,
+  CensorButton,
+  LETTERS,
+  useVotersIn,
+  VoteFoot,
+  Voters,
+  Writing,
+} from '/js/ui/vote.js';
+import { Scores } from '/js/ui/scores.js';
 
 type Api = HostApi<SaladTypes>;
 type Ev = GamePart<SaladTypes, 'hostEvent'>;
@@ -37,7 +38,7 @@ export function mount(root: HTMLElement, api: Api) {
       result: screen(Result),
       scores: screen(Scores),
     },
-    { cls: 'salad', onDestroy: () => api.audio.setIntensity(0), keepOut: '.sl-card' },
+    { cls: 'salad', keepOut: '.vt-card' },
   );
 }
 
@@ -93,34 +94,14 @@ function Waiting({
   children: ComponentChildren;
   note?: string;
 }) {
-  const { audio } = api;
-  useOnce(() => {
-    audio.playMusic('thinking');
-  });
-  useGameEvent<Ev>((e) => {
-    if (e.e === 'done') audio.submit();
-  });
-  const done = new Set(x.done);
+  useMusic('thinking');
   return (
     <>
       <Header api={api} d={x} />
-      <div class="g-center">
+      <Writing api={api} x={x}>
         {children}
         <div class="muted sl-sub">{note}</div>
-      </div>
-      <TimerBar
-        endsAt={x.endsAt}
-        label
-        onSecond={(s) => {
-          if (s <= 5 && s > 0) audio.tick(s <= 3);
-        }}
-      />
-      <div>
-        <DoneFaces
-          players={x.players.map((pid) => api.player(pid))}
-          done={(pid) => done.has(pid)}
-        />
-      </div>
+      </Writing>
     </>
   );
 }
@@ -168,84 +149,42 @@ function Build({ data: x, api }: Props<'build'>) {
 
 function Vote({ data: x, api }: Props<'vote'>) {
   const { t, audio } = api;
-  useOnce(() => {
-    audio.setIntensity(0.3);
-  });
+  useMusic('thinking', { intensity: 0.3 });
   useGameEvent<Ev>((e) => {
     if (e.e === 'vote') audio.blip();
   });
-  const done = new Set(x.done);
   return (
     <>
       <Header api={api} d={x}>
         {!x.final && <div class="chip">{t('salad.duel', { n: x.duel, total: x.duels })}</div>}
       </Header>
       <div class="sl-question">{x.question}</div>
-      <div class={x.options.length > 2 ? 'sl-cards many' : 'sl-cards'}>
+      <div class={x.options.length > 2 ? 'vt-cards many' : 'vt-cards'}>
         {x.options.map((o, i) => (
           <div
             key={o.id}
-            class={o.censored ? 'panel sl-card slide-up censored' : 'panel sl-card slide-up'}
+            class={o.censored ? 'panel vt-card slide-up censored' : 'panel vt-card slide-up'}
             style={{ animationDelay: `${i * 0.15}s` }}
           >
-            <div class="sl-letter">{LETTERS[i]}</div>
-            <div class="sl-answer">
-              {o.censored ? t('salad.censored') : (o.text ?? t('salad.noAnswer'))}
+            <div class="vt-letter">{LETTERS[i]}</div>
+            <div class="vt-answer">
+              {o.censored ? t('common.vote.censored') : (o.text ?? t('common.vote.noAnswer'))}
             </div>
             {o.text && !o.censored && (
-              <button
-                class="btn ghost small sl-censor"
-                title={t('salad.censor')}
-                onClick={() => api.game({ a: 'censor', id: o.id })}
-              >
-                <Emoji e="🚫" size={16} />
-              </button>
+              <CensorButton onClick={() => api.game({ a: 'censor', id: o.id })} />
             )}
           </div>
         ))}
       </div>
-      <TimerBar endsAt={x.endsAt} label />
-      <div class="sl-foot">
-        <DoneFaces players={x.voters.map((pid) => api.player(pid))} done={(pid) => done.has(pid)} />
-        <div class="muted sl-count">
-          {`${t('salad.votes', { n: x.done.length, total: x.voters.length })}${x.audience ? ` · ${t('salad.audienceVotes', { n: x.audience })}` : ''}`}
-        </div>
-      </div>
+      <VoteFoot api={api} x={x} />
     </>
   );
 }
 
 function Result({ data: d, api }: Props<'result'>) {
   const { t, audio } = api;
-  // the voters' faces come in one after the other, then the audience
-  const [voters, setVoters] = useState<number[]>(() => d.options.map(() => 0));
-  const [audience, setAudience] = useState<boolean[]>(() => d.options.map(() => false));
-  useEffect(() => {
-    audio.setIntensity(0);
-    const timers: ReturnType<typeof setTimeout>[] = [];
-    d.options.forEach((o, i) => {
-      o.voters.forEach((_, k) =>
-        timers.push(
-          setTimeout(
-            () => {
-              setVoters((v) => v.map((n, j) => (j === i ? k + 1 : n)));
-              audio.blip();
-            },
-            500 + k * 200,
-          ),
-        ),
-      );
-      if (o.audience)
-        timers.push(
-          setTimeout(
-            () => setAudience((a) => a.map((on, j) => on || j === i)),
-            600 + o.voters.length * 200,
-          ),
-        );
-    });
-    timers.push(setTimeout(() => (d.sweep ? audio.fanfare() : audio.ding()), 900));
-    return () => timers.forEach(clearTimeout);
-  }, []);
+  const shown = useVotersIn(d.options, !!d.sweep);
+  useOnce(() => audio.setIntensity(0));
   const top = d.options[0];
   const won = (i: number) =>
     i === 0 && (d.forfeit ? !!top.text : top.voters.length > (d.options[1]?.voters.length ?? 0));
@@ -253,21 +192,20 @@ function Result({ data: d, api }: Props<'result'>) {
     <>
       <Header api={api} d={d} />
       <div class="sl-question">{d.question}</div>
-      <div class={d.options.length > 2 ? 'sl-cards results many' : 'sl-cards results'}>
+      <div class={d.options.length > 2 ? 'vt-cards results many' : 'vt-cards results'}>
         {d.options.map((o, i) => {
-          const p = api.player(o.pid);
           // the players whose words are in this answer
           const from = [...new Set(o.words.map((w) => w.by).filter((b): b is string => !!b))];
           return (
             <div
-              class={won(i) ? 'panel sl-card pop-in won' : 'panel sl-card pop-in'}
+              class={won(i) ? 'panel vt-card pop-in won' : 'panel vt-card pop-in'}
               style={{ animationDelay: `${i * 0.2}s` }}
             >
               {o.text ? (
-                <Words api={api} words={o.words} cls="sl-answer" />
+                <Words api={api} words={o.words} cls="vt-answer" />
               ) : (
-                <div class="sl-answer muted">
-                  {o.censored ? t('salad.censored') : t('salad.noAnswer')}
+                <div class="vt-answer muted">
+                  {o.censored ? t('common.vote.censored') : t('common.vote.noAnswer')}
                 </div>
               )}
               {from.length > 0 && (
@@ -279,30 +217,10 @@ function Result({ data: d, api }: Props<'result'>) {
                   ))}
                 </div>
               )}
-              <div class="sl-voters">
-                {o.voters.slice(0, voters[i]).map((v) => (
-                  <span class="pop-in">
-                    <Face p={api.player(v)} size={34} />
-                  </span>
-                ))}
-                {audience[i] && (
-                  <span class="sl-aud">
-                    <Emoji e="👀" size={26} />
-                    {`×${o.audience}`}
-                  </span>
-                )}
-              </div>
-              <div class="sl-author">
-                <Avatar
-                  p={p}
-                  pose={won(i) ? 'laughing' : o.points ? 'happy' : 'disappointed'}
-                  scale={2}
-                />
-                <span>{p.name}</span>
-                <b class={o.points ? undefined : 'zero'}>{`+${o.points}`}</b>
-              </div>
+              <Voters api={api} o={o} shown={shown[i]} />
+              <AnswerAuthor api={api} o={o} won={won(i)} />
               {o.mix && <div class="sl-mix pop-in">{t('salad.mix')}</div>}
-              {d.sweep === o.pid && <div class="sl-stamp pop-in">{t('salad.sweep')}</div>}
+              {d.sweep === o.pid && <div class="vt-stamp pop-in">{t('salad.sweep')}</div>}
             </div>
           );
         })}
@@ -318,17 +236,7 @@ function Result({ data: d, api }: Props<'result'>) {
           ))}
         </div>
       )}
-      {d.forfeit && <div class="sl-note">{t('salad.forfeit')}</div>}
+      {d.forfeit && <div class="vt-note">{t('salad.forfeit')}</div>}
     </>
-  );
-}
-
-function Scores({ data: d, api }: Props<'scores'>) {
-  return (
-    <Standings
-      api={api}
-      standings={d.standings}
-      title={api.t(d.last ? 'common.finalStandings' : 'common.standings')}
-    />
   );
 }

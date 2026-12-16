@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useCss, screenRouter } from '/js/common/ui.js';
-import { screen, useGameEvent, type ScreenProps } from '/js/ui/screen.js';
+import { screen, type ScreenProps, useAttention, useGameEvent } from '/js/ui/screen.js';
 import { Emoji, Face, PlayerIntro, PlayerMessage, TextEntry, TimerBar } from '/js/ui/components.js';
 import { useTimeLeft } from '/js/ui/time.js';
 import type { TextEntry as TextEntryWidget } from '/js/common/textinput.js';
@@ -67,9 +67,7 @@ function Write({ data: x, api }: Props<'write'>) {
   const { t, vibrate } = api;
   const entry = useRef<TextEntryWidget | null>(null);
   const owes = x.jokes.length < x.target;
-  useEffect(() => {
-    api.attention(owes ? { key: x.key, endsAt: x.endsAt } : null);
-  }, [owes, x.key, x.endsAt]);
+  useAttention(api, owes ? x : null);
   return (
     <div class="g-col mup">
       <TimerBar endsAt={x.endsAt} />
@@ -236,10 +234,10 @@ function VoterView({ api, x, given }: { api: Api; x: Vote; given: Given }) {
   const open = x.voteOpen && !!x.attacker;
   // 📳 until the first reaction to this joke
   const [rated, setRated] = useState(-1);
-  const owes = open && rated !== x.turnN && !given;
-  useEffect(() => {
-    api.attention(owes ? { key: `${x.key}-${x.turnN}`, endsAt: x.endsAt } : null);
-  }, [owes, x.key, x.turnN]);
+  useAttention(
+    api,
+    open && rated !== x.turnN && !given ? { key: `${x.key}-${x.turnN}`, endsAt: x.endsAt } : null,
+  );
   return (
     <div class="p-center mup">
       <div class="mu-vsline">

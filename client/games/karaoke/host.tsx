@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import { useCss, screenRouter } from '/js/common/ui.js';
-import { screen, useGameEvent, useOnce, type ScreenProps } from '/js/ui/screen.js';
+import { screen, useGameEvent, useOnce, type ScreenProps, useMusic } from '/js/ui/screen.js';
 import {
   Avatar,
   Emoji,
@@ -130,9 +130,7 @@ function backingFor(
 
 function Ready({ data: x, api, shared }: Props<'ready'>) {
   const { t, audio } = api;
-  useOnce(() => {
-    audio.playMusic('thinking');
-  });
+  useMusic('thinking');
   useState(() => backingFor(shared, x, null, 0.8));
   useGameEvent<Ev>((e) => {
     if (e.e === 'ready') audio.blip();
@@ -297,10 +295,8 @@ function Stars({ n, size = 'big' }: { n: number | null; size?: string }) {
 }
 
 function Rate({ data: x, api }: ScreenProps<V<'rate'>, Api>) {
-  const { t, audio } = api;
-  useOnce(() => {
-    audio.playMusic('thinking');
-  });
+  const { t } = api;
+  useMusic('thinking');
   return (
     <div class="k-rate center-screen">
       <SongHead api={api} d={x} />

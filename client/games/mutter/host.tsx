@@ -1,6 +1,6 @@
 import { useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { useCss, screenRouter } from '/js/common/ui.js';
-import { screen, useGameEvent, useOnce, type ScreenProps } from '/js/ui/screen.js';
+import { screen, useGameEvent, useOnce, type ScreenProps, useMusic } from '/js/ui/screen.js';
 import { Avatar, Dom, Emoji, Face, HostIntro, Standings, TimerBar } from '/js/ui/components.js';
 import { JokeWords } from './joke.js';
 import type { GamePart } from '/shared/protocol.js';
@@ -38,7 +38,7 @@ export function mount(root: HTMLElement, api: Api) {
       bracket: screen(Bracket),
       summary: screen(Summary),
     },
-    { cls: 'mutter', onDestroy: () => api.audio.setIntensity(0) },
+    { cls: 'mutter' },
   );
 }
 
@@ -66,9 +66,7 @@ function Intro({ data: d, api }: Props<'intro'>) {
 
 function Write({ data: x, api }: Props<'write'>) {
   const { t, audio } = api;
-  useOnce(() => {
-    audio.playMusic('thinking');
-  });
+  useMusic('thinking');
   useGameEvent<Ev>((e) => {
     if (e.e === 'written') audio.submit();
   });
@@ -81,13 +79,7 @@ function Write({ data: x, api }: Props<'write'>) {
         </div>
         <div class="mu-status blink">{t('mutter.write.hint')}</div>
       </div>
-      <TimerBar
-        endsAt={x.endsAt}
-        label
-        onSecond={(s) => {
-          if (s <= 5 && s > 0) audio.tick(s <= 3);
-        }}
-      />
+      <TimerBar endsAt={x.endsAt} label tick />
       <div class="mu-writers">
         {x.players.map((pid) => (
           <div class="mu-writer">
@@ -491,10 +483,8 @@ function StandingsScreen({ data: d, api }: Props<'standings'>) {
 }
 
 function Bracket({ data: d, api }: Props<'bracket'>) {
-  const { t, audio } = api;
-  useOnce(() => {
-    audio.playMusic('thinking');
-  });
+  const { t } = api;
+  useMusic('thinking');
   const slot = (pid: string | null, won: boolean, lost: boolean) => {
     if (!pid) return <div class="mu-slot empty">?</div>;
     const p = api.player(pid);
@@ -532,10 +522,8 @@ function Bracket({ data: d, api }: Props<'bracket'>) {
 }
 
 function Summary({ data: d, api }: Props<'summary'>) {
-  const { t, audio } = api;
-  useOnce(() => {
-    audio.playMusic('thinking');
-  });
+  const { t } = api;
+  useMusic('thinking');
   const card = (label: string, x: JokeHighlight | null, cls: string) => {
     if (!x) return null;
     const p = api.player(x.pid);

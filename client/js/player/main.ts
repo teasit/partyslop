@@ -1,4 +1,4 @@
-import { WIDE_QUERY } from '../ui/wide.js';
+import { claimLayout, hasLayout, onLayoutChange } from '../common/page-layout.js';
 import { achievementToast } from '../common/achievement-toast.js';
 import { pairPanel, phoneReady } from '../common/phone-pair.js';
 import { createEmoteButtons } from '../common/emote-buttons.js';
@@ -26,7 +26,7 @@ import { scanQrCode } from './qrscan.js';
 import { motionState, onMotionChange, probeMotion, requestMotion } from '../common/motion.js';
 import { keepScreenOn } from '../common/wakelock.js';
 import { playAsVip } from '../common/hosting.js';
-import { isPhone } from '../common/device.js';
+import { isPc, isPhone, PC_QUERY } from '../common/device.js';
 import { createTvView } from '../common/tvview.js';
 import { trackAppHeight } from '../common/app-height.js';
 import { createAttention } from '../common/attention.js';
@@ -44,6 +44,7 @@ import type {
   AchievementInfo,
   Emote,
   PlayerRoomMsg,
+  MusicSync,
   PlayerToServer,
   PlayerView,
   ProfileAchievement,
@@ -159,20 +160,10 @@ const emoteBar = h(
 // PCs: the mouse wheel turns the pages of the emote bar
 wheelScrollsX(emoteRow, { page: true });
 app.append(header, main, emoteBar);
-// a screen in its PC layout (WideFrame) is the whole game: no TV picture next to it – intros,
-// standings or a bench without one show the TV picture as before
-// A PC: a screen with nothing to do but watch (the kit's intro – the rules, "look at the big
-// screen", a paused game, the result – the podium, then the stats with gold and achievements)
-// shows only the host screen, full size: no second copy next to it
-const watchOnly = () =>
-  !!main.querySelector('.g-pintro, .p-paused, .result-view') &&
-  !main.querySelector('.g-pintro :is(button, input, textarea, select)');
-new MutationObserver(() => {
-  tvView.setNative(!!main.querySelector('.wf'));
-  document.body.classList.toggle('pc-watch', watchOnly());
-}).observe(main, {
-  childList: true,
-  subtree: true,
+// what the shown screen asks for (its kit parts do: WideFrame, PlayerIntro, screen() below)
+onLayoutChange(() => {
+  tvView.setNative(hasLayout('whole'));
+  document.body.classList.toggle('pc-watch', hasLayout('watch'));
 });
 
 // 🕹️ minigames for waiting times
@@ -234,9 +225,6 @@ const reporter = createReporter({
 // buttons) and the floating emotes (createEmoteFloat). Games only lay out their gameplay; nothing
 // of this is theirs.
 
-/** A PC: a big screen with a mouse (like the kit's useWide). */
-const pcQuery = matchMedia(`${WIDE_QUERY} and (pointer: fine)`);
-const pcScreen = () => !isPhone() && pcQuery.matches;
 /** the page is in its PC layout (a lobby on a PC): body.pc */
 const pcOn = () => document.body.classList.contains('pc');
 /** going to the host screen ("Nur hosten"): the closed connection shows nothing any more */
@@ -317,7 +305,7 @@ function setHeader(withProfile: boolean) {
   // in a lobby the 📺 button (the TV picture) takes the logo's place; elsewhere just the TV buddy
   // (the wordmark would crowd the buttons)
   const inLobby = withProfile && !!state.me && !!state.code;
-  const pc = inLobby && pcScreen();
+  const pc = inLobby && isPc();
   document.body.classList.toggle('pc', pc);
   pcBar.el.classList.toggle('hidden', !pc);
   tvView.setPc(pc);
@@ -385,7 +373,7 @@ function setHeader(withProfile: boolean) {
   }
 }
 // a window made narrower or wider: the PC layout comes or goes
-pcQuery.addEventListener('change', () => {
+matchMedia(PC_QUERY).addEventListener('change', () => {
   if (header.classList.contains('hidden') || state.idle || !state.ws) return;
   setHeader(!!state.me);
   if (state.view?.screen === 'lobby') renderView();
@@ -397,11 +385,19 @@ function hideHeader() {
   header.classList.add('hidden');
 }
 
+let releaseWatch: (() => void) | null = null;
 function screen(...children: Node[]) {
+  releaseWatch?.();
+  releaseWatch = null;
   // the lobby's host screen fills a PC's page only while it is shown (renderView)
   document.body.classList.remove('pc-solo');
   clear(main).append(...children);
   main.scrollTop = 0;
+}
+/** A screen with nothing to do but watch: a PC shows only the host screen. */
+function watchScreen(...children: Node[]) {
+  screen(...children);
+  releaseWatch = claimLayout('watch');
 }
 
 // ===================================================================== boot
@@ -1519,6 +1515,8 @@ let soundSent = false;
 let tvTrack: string | null = null;
 /** the TV's track ended by itself: the one here plays to its end first (see followMusic) */
 let tvEnded = false;
+/** where it is there: played in step here, with its intensity */
+let tvSync: MusicSync | null = null;
 function syncSound() {
   const on = soundOn() && !audio.leads;
   if (state.ws && on !== soundSent) {
@@ -1528,8 +1526,10 @@ function syncSound() {
   // the lobby's sound is made here: the host screen in this page starts and stops the music
   if (audio.leads) return;
   // a muted track would still run its timers: only while the music is on
-  if (tvTrack && !audio.musicMuted) audio.followMusic(tvTrack, { ended: tvEnded });
-  else audio.stopMusic();
+  if (tvTrack && !audio.musicMuted) {
+    const sync = tvSync && { ...tvSync, in: (tvSync.at - serverNow()) / 1000 };
+    audio.followMusic(tvTrack, { ended: tvEnded, sync });
+  } else audio.stopMusic();
 }
 /**
  * No TV in the lobby: this phone (the owner's) is the speaker – the TV view runs hidden, plays the
@@ -1545,8 +1545,9 @@ function setSpeaker(on: boolean, tv: boolean) {
     // the music of the TV that came or went ends, the new one starts with the host screen
     audio.stopMusic();
     tvTrack = null;
-    audio.leads = on;
+    // (the host screen learns it first: it reports the music that starts then)
     tvView.setSpeaker(on);
+    audio.leads = on;
     syncSound();
   }
   const def = on || (!tv && !isPhone());
@@ -1731,6 +1732,7 @@ function onMessage(m: ServerToPlayer) {
     case 'music':
       tvTrack = m.track;
       tvEnded = m.ended === true;
+      tvSync = m.sync ?? null;
       syncSound();
       break;
     case 'sfx':
@@ -1866,7 +1868,7 @@ async function renderView() {
     if (current.key === 'paused') return;
     leaveView();
     current = { key: 'paused', inst: {} };
-    screen(
+    watchScreen(
       h(
         'div.p-center.p-paused',
         emojiImg('☕', 96),
@@ -2040,7 +2042,7 @@ function showResult(v: Extract<PlayerView, { screen: 'result' }>) {
       ),
     );
   }
-  screen(
+  watchScreen(
     h(
       'div.p-center.result-view',
       won
