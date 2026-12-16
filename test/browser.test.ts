@@ -691,6 +691,45 @@ test(
   },
 );
 
+test(
+  'browser: the preview shows a sideways-only phone screen in a 915×412 frame',
+  { skip },
+  async () => {
+    const frame = 'iframe.preview-sideways';
+    const at = async (
+      viewport: { width: number; height: number },
+      touch: boolean,
+      game: string,
+    ) => {
+      const ctx = await b.browser.newContext({ viewport, hasTouch: touch, isMobile: touch });
+      try {
+        const { page, errors } = await b.openIn(ctx, `/preview.html?game=${game}&nosettle`);
+        await page.waitForSelector('html[data-preview]', { timeout: 30_000 });
+        const framed = await page.locator(frame).count();
+        const size = framed
+          ? await page.evaluate<number[]>(
+              `[document.querySelector('${frame}').width, document.querySelector('${frame}').height, document.querySelector('${frame}').contentDocument.body.classList.contains('pp-landscape') ? 1 : 0]`,
+            )
+          : [];
+        return { framed, size, errors };
+      } finally {
+        await ctx.close();
+      }
+    };
+    // an upright mouse window: the board and a pad as a phone held sideways shows them
+    for (const game of ['memory&phone=myTurn', 'horde&phone=fight']) {
+      const r = await at({ width: 412, height: 915 }, false, game);
+      assert.equal(r.framed, 1, `${game}: framed`);
+      assert.deepEqual(r.size, ['915', '412', 1], `${game}: 915×412, the game inside`);
+      assert.deepEqual(r.errors, []);
+    }
+    // not for a screen made upright, a PC (its own layout) or a touch phone (the real gate)
+    assert.equal((await at({ width: 412, height: 915 }, false, 'bowling&phone=aim')).framed, 0);
+    assert.equal((await at({ width: 1280, height: 720 }, false, 'memory&phone=myTurn')).framed, 0);
+    assert.equal((await at({ width: 412, height: 915 }, true, 'memory&phone=myTurn')).framed, 0);
+  },
+);
+
 for (const [game, scene, stage, a] of [
   ['geo', 'guess', '.wf.geo-p .wf-stage .geo-map-wrap', 'pin'],
   ['wimmel', 'search', '.wf.wm-p .wf-stage .wm-pscene', 'lock'],
