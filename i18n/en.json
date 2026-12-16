@@ -47,6 +47,8 @@
     "sure": "Sure?",
     "points": "{n} points",
     "point": "1 point",
+    "coins": "{n} coins",
+    "coin": "1 coin",
     "seconds": "{n} s",
     "connecting": "Connecting…",
     "reconnecting": "Connection lost – reconnecting…",
