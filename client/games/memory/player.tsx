@@ -1,6 +1,7 @@
-import { useEffect } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { useCss, screenRouter } from '/js/common/ui.js';
 import { landscapeOnly } from '/js/common/landscape.js';
+import { ZoomView } from '/js/common/zoom.js';
 import {
   screen,
   type ScreenProps,
@@ -68,6 +69,25 @@ function BoardScreen({ data: x, api }: Props<'board'>) {
   const root = useScreenRoot();
   const wide = useWide();
   useEffect(() => landscapeOnly(root), [root]);
+  // a phone: pinch, drag and + − ⟲ (beside the grid) zoom into the cards, at most 3×; the zoom
+  // stays while the cards change
+  const zoomWrap = useRef<HTMLDivElement>(null);
+  const zoomEl = useRef<HTMLDivElement>(null);
+  const zoomCtl = useRef<HTMLDivElement>(null);
+  const zoom = useRef<ZoomView | null>(null);
+  useLayoutEffect(() => {
+    if (wide || !zoomWrap.current || !zoomEl.current || !zoomCtl.current) return;
+    const z = new ZoomView(zoomEl.current, {
+      max: 3,
+      wrap: zoomWrap.current,
+      controls: zoomCtl.current,
+    });
+    zoom.current = z;
+    return () => {
+      zoom.current = null;
+      zoomCtl.current?.replaceChildren();
+    };
+  }, [wide]);
   useGameEvent<Ev>((e) => {
     if (e.e === 'yourTurn') vibrate([60, 40, 60]);
   });
@@ -100,6 +120,8 @@ function BoardScreen({ data: x, api }: Props<'board'>) {
         size={wide ? 48 : 32}
         active={x.myTurn}
         onFlip={(i) => {
+          // a pinch or a pan is no tap
+          if (zoom.current?.dragged) return;
           vibrate(15);
           api.send({ a: 'flip', i });
         }}
@@ -158,7 +180,14 @@ function BoardScreen({ data: x, api }: Props<'board'>) {
         </div>
         <span class="mmp-pairs">{t('memory.player.pairs', { n: mine })}</span>
       </div>
-      {board}
+      <div class="mmp-zoombox">
+        <div class="mmp-zoom" ref={zoomWrap}>
+          <div class="mmp-zoom-el" ref={zoomEl}>
+            {board}
+          </div>
+        </div>
+        <div class="mmp-zoomctl" ref={zoomCtl} />
+      </div>
     </div>
   );
 }
