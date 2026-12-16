@@ -539,6 +539,47 @@ test(
   },
 );
 
+test('browser: Pärchenjagd – the grid zooms, a drag never flips a card', { skip }, async () => {
+  const { page, errors, close } = await open('/preview.html?game=memory&phone=myTurn&nosettle');
+  try {
+    await page.setViewportSize({ width: 915, height: 412 });
+    await page.waitForSelector('html[data-preview="ready"]', { timeout: 30_000 });
+    const btns = page.locator('.mmp-zoomctl .zoom-btn');
+    assert.equal(await btns.count(), 3, '+ − ⟲ beside the grid');
+    const wrap = (await page.locator('.mmp-zoom').boundingBox())!;
+    const ctl = (await page.locator('.mmp-zoomctl').boundingBox())!;
+    assert.ok(ctl.x >= wrap.x + wrap.width, 'the buttons are not on top of the cards');
+    const b = (await btns.first().boundingBox())!;
+    assert.ok(b.width >= 44 && b.height >= 44, 'the buttons are 44 px');
+    const flips = () =>
+      page.evaluate<unknown[]>(`window.__previewSent.filter((m) => m.a === 'flip')`);
+    const transform = () =>
+      page.evaluate<string>(`document.querySelector('.mmp-zoom-el').style.transform`);
+    await btns.nth(0).click();
+    await btns.nth(0).click();
+    await btns.nth(0).click();
+    assert.match(await transform(), /scale\(3\)/, 'at most 3×');
+    // a drag across a card that is face down: no flip
+    const card = page.locator('.mm-card.down').first();
+    const c = (await card.boundingBox())!;
+    const x = Math.max(wrap.x + 20, Math.min(wrap.x + wrap.width - 20, c.x + c.width / 2));
+    const y = Math.max(wrap.y + 20, Math.min(wrap.y + wrap.height - 20, c.y + c.height / 2));
+    await page.mouse.move(x, y);
+    await page.mouse.down();
+    await page.mouse.move(x - 40, y - 30, { steps: 5 });
+    await page.mouse.up();
+    assert.deepEqual(await flips(), [], 'a pan is no tap');
+    // back to everything: a tap flips
+    await btns.nth(2).click();
+    assert.equal(await transform(), '');
+    await page.locator('.mm-card.down').first().click();
+    assert.equal((await flips()).length, 1, 'a tap flips the card');
+    assert.deepEqual(errors, []);
+  } finally {
+    await close();
+  }
+});
+
 for (const [game, scene, stage, a] of [
   ['geo', 'guess', '.wf.geo-p .wf-stage .geo-map-wrap', 'pin'],
   ['wimmel', 'search', '.wf.wm-p .wf-stage .wm-pscene', 'lock'],
