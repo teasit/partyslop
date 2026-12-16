@@ -771,6 +771,45 @@ test(
   },
 );
 
+test(
+  'browser: Panzerschlacht on a PC – its own layout is the whole page, nothing out of the window',
+  { skip },
+  async () => {
+    const { host, code, cookie } = await lobbyWithPlayer('PcTanker');
+    const { page, errors, close } = await open(`/${code}`, cookie);
+    try {
+      await page.waitForSelector('.emote-float:not(.hidden) .emote-btn', { timeout: 10_000 });
+      host.send({ t: 'addBot' });
+      host.send({ t: 'select', gameId: 'tanks' });
+      await host.wait(
+        (m) => m.t === 'room' && m.selectedGame === 'tanks' && m.players?.length >= 2,
+        5_000,
+        'tanks selected with the player and a bot',
+      );
+      host.send({ t: 'start', gameId: 'tanks', settings: {} });
+      await host.game('intro');
+      host.send({ t: 'next' });
+      await page.waitForSelector('.tk-pad.wf .tk-mapbox canvas', { timeout: 15_000 });
+      // no TV picture beside it: the battlefield and the controls are the whole game
+      await page.waitForFunction(`!document.body.classList.contains('tv-split')`, null, {
+        timeout: 5_000,
+      });
+      const out = await page.evaluate<string[]>(
+        `[...document.querySelectorAll('.tk-controls button, .tk-fire, .tk-mapbox')]
+          .filter((e) => e.offsetWidth && e.getBoundingClientRect().right > innerWidth + 1)
+          .map((e) => e.className)`,
+      );
+      assert.deepEqual(out, [], 'nothing sticks out of the window');
+      const map = (await page.locator('.tk-mapbox').boundingBox())!;
+      assert.ok(map.width > 600, `the battlefield is big: ${map.width}px`);
+      assert.deepEqual(errors, []);
+    } finally {
+      await close();
+      host.close();
+    }
+  },
+);
+
 for (const [game, scene, stage, a] of [
   ['geo', 'guess', '.wf.geo-p .wf-stage .geo-map-wrap', 'pin'],
   ['wimmel', 'search', '.wf.wm-p .wf-stage .wm-pscene', 'lock'],

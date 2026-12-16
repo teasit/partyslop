@@ -921,3 +921,8 @@
 .tk-pad.wf .tk-head {
   flex-wrap: wrap;
 }
+/* a PC: every weapon in sight (no strip to swipe – a mouse can't), in rows */
+.tk-pad.wf .tk-weapons {
+  flex-wrap: wrap;
+  overflow: visible;
+}

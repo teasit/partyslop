@@ -6,6 +6,7 @@ import { screen, type ScreenProps, useAttention, useGameEvent } from '/js/ui/scr
 import { Emoji, Face, PlayerIntro, TimerBar } from '/js/ui/components.js';
 import { ZoomView } from '/js/common/zoom.js';
 import { useWide } from '/js/ui/wide.js';
+import { usePageLayout } from '/js/ui/layout.js';
 import {
   bomberRun,
   clampAngle,
@@ -352,6 +353,10 @@ function Play({ data: x, api }: Props<'play'>) {
 
   const pad = useRef<HTMLDivElement>(null);
   const wide = useWide();
+  // the PC layout is the whole game (WideFrame does this for the other games): no TV picture
+  // beside it – squeezed into the column next to the picture, the controls ran out of the window
+  // and the keys went to the picture once it was clicked
+  usePageLayout('whole', () => wide);
   const mapBox = useRef<HTMLDivElement>(null);
   const map = useRef<HTMLCanvasElement | null>(null);
   useEffect(() => {
