@@ -22,7 +22,7 @@ export function mount(root: HTMLElement, api: Api) {
     root,
     api,
     { intro: screen(Intro), turn: screen(Turn), summary: screen(Summary) },
-    { cls: 'taboo', onDestroy: () => api.audio.setIntensity(0) },
+    { cls: 'taboo' },
   );
 }
 

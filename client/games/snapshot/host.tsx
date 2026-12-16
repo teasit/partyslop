@@ -1,7 +1,7 @@
 import { useComputed, useSignal, type ReadonlySignal } from '@preact/signals';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { useCss, screenRouter } from '/js/common/ui.js';
-import { screen, useGameEvent, useOnce, type ScreenProps } from '/js/ui/screen.js';
+import { screen, useGameEvent, type ScreenProps, useMusic } from '/js/ui/screen.js';
 import { Emoji, Face, HostIntro, TimerBar, useMount } from '/js/ui/components.js';
 import { serverClock } from '/js/ui/time.js';
 import { MapView, colorOf } from './map.js';
@@ -267,9 +267,7 @@ function ViewCell({
 
 function Field({ data: x, api }: Props<'field'>) {
   const { t, audio } = api;
-  useOnce(() => {
-    audio.playMusic('tension');
-  });
+  useMusic('tension');
   const views = useRef<HTMLDivElement>(null);
   const cur = useRef(x);
   cur.current = x;
@@ -533,9 +531,7 @@ function RateRows({
 
 function Show({ data: x, api }: Props<'show'>) {
   const { t, audio } = api;
-  useOnce(() => {
-    audio.playMusic('tension');
-  });
+  useMusic('tension');
   const cam = useMemo(() => photoCam(x.seed, runnersOf(api, x.order)), []);
   useEffect(() => () => cam.destroy(), []);
   const pic = useRef<HTMLCanvasElement>(null);

@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { useCss, screenRouter } from '/js/common/ui.js';
 import { AvatarSprite, emoteImg } from '/js/common/pixel.js';
-import { screen, useEmote, useGameEvent, useOnce, type ScreenProps } from '/js/ui/screen.js';
+import { screen, useEmote, useGameEvent, type ScreenProps, useMusic } from '/js/ui/screen.js';
 import { Face, HostIntro, IconText, TimerBar, useMount } from '/js/ui/components.js';
 import { BowlingStage, type Bowler } from './scene.js';
 import {
@@ -164,9 +164,7 @@ function FloaterEl({ api, f }: { api: Api; f: Floater }) {
 
 function Lane({ data: x, api }: Props<'lane'>) {
   const { t, audio } = api;
-  useOnce(() => {
-    audio.playMusic('thinking');
-  });
+  useMusic('thinking');
   const box = useRef<HTMLDivElement>(null);
   const stage = useRef<BowlingStage | null>(null);
   const cur = useRef(x);

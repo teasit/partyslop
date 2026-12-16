@@ -2,7 +2,7 @@ import { render } from 'preact';
 import { useEffect, useMemo, useRef } from 'preact/hooks';
 import { signal, type Signal } from '@preact/signals';
 import { useCss, screenRouter } from '/js/common/ui.js';
-import { screen, useGameEvent, type ScreenProps } from '/js/ui/screen.js';
+import { screen, useGameEvent, type ScreenProps, useMusic } from '/js/ui/screen.js';
 import { Dom, Emoji, Face, IconText, IntroBar } from '/js/ui/components.js';
 import { timeColor, useEverySecond, useTimeLeft } from '/js/ui/time.js';
 import { SongPlayer } from './song-player.js';
@@ -194,11 +194,8 @@ function Header({ api, d }: { api: Api; d: V<'listen'> | V<'reveal'> | V<'intro'
 }
 
 function Intro({ data: d, api }: ScreenProps<V<'intro'>, Api>) {
-  const { t, audio } = api;
-  useEffect(() => {
-    audio.playMusic('boogie');
-    return () => audio.fadeOutMusic(0.6);
-  }, []);
+  const { t } = api;
+  useMusic('boogie', { fade: 0.6 });
   const rules =
     d.mode === 'timeline'
       ? [1, 2, 3, 4].map((n) => t(`songs.intro.timeline${n}`, { target: d.target }))

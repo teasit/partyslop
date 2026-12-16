@@ -1,6 +1,6 @@
 import { useRef } from 'preact/hooks';
 import { useCss, screenRouter } from '/js/common/ui.js';
-import { screen, useGameEvent, useOnce, type ScreenProps } from '/js/ui/screen.js';
+import { screen, useGameEvent, type ScreenProps, useMusic } from '/js/ui/screen.js';
 import { Face, HostIntro, TeamsBar, TimerBar } from '/js/ui/components.js';
 import { Board } from './board.js';
 import type { GamePart } from '/shared/protocol.js';
@@ -85,9 +85,7 @@ function PlayersBar({
 
 function BoardScreen({ data: x, api }: Props<'board'>) {
   const { t, audio } = api;
-  useOnce(() => {
-    audio.playMusic('puzzle');
-  });
+  useMusic('puzzle');
   // the miss banner stays until the cards are turned back (= the next turn starts)
   const missing = useRef(false);
   const lastTurn = useRef('');

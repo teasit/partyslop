@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { useComputed } from '@preact/signals';
 import type { ComponentChildren } from 'preact';
 import { useCss, screenRouter } from '/js/common/ui.js';
-import { screen, useGameEvent, useOnce, type ScreenProps } from '/js/ui/screen.js';
+import { screen, useGameEvent, useOnce, type ScreenProps, useMusic } from '/js/ui/screen.js';
 import {
   Avatar,
   DoneFaces,
@@ -43,7 +43,7 @@ export function mount(root: HTMLElement, api: Api) {
       result: screen(Result),
       scores: screen(Scores),
     },
-    { cls: 'rap', onDestroy: () => api.audio.setIntensity(0), keepOut: '.rp-lyrics, .rp-col' },
+    { cls: 'rap', keepOut: '.rp-lyrics, .rp-col' },
   );
 }
 
@@ -93,9 +93,7 @@ function Waiting({
   text: string;
 }) {
   const { audio } = api;
-  useOnce(() => {
-    audio.playMusic('thinking');
-  });
+  useMusic('thinking');
   useGameEvent<Ev>((e) => {
     if (e.e === 'done') audio.submit();
   });
@@ -280,9 +278,7 @@ function Battle({ data: x, api }: Props<'battle'>) {
 
 function Vote({ data: x, api }: Props<'vote'>) {
   const { t, audio } = api;
-  useOnce(() => {
-    audio.playMusic(x.battle % 2 ? 'beatDusty' : 'beatStreet');
-  });
+  useMusic(x.battle % 2 ? 'beatDusty' : 'beatStreet');
   useGameEvent<Ev>((e) => {
     if (e.e === 'vote') audio.blip();
   });

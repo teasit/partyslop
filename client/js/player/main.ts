@@ -44,6 +44,7 @@ import type {
   AchievementInfo,
   Emote,
   PlayerRoomMsg,
+  MusicSync,
   PlayerToServer,
   PlayerView,
   ProfileAchievement,
@@ -1519,6 +1520,8 @@ let soundSent = false;
 let tvTrack: string | null = null;
 /** the TV's track ended by itself: the one here plays to its end first (see followMusic) */
 let tvEnded = false;
+/** where it is there: played in step here, with its intensity */
+let tvSync: MusicSync | null = null;
 function syncSound() {
   const on = soundOn() && !audio.leads;
   if (state.ws && on !== soundSent) {
@@ -1528,8 +1531,10 @@ function syncSound() {
   // the lobby's sound is made here: the host screen in this page starts and stops the music
   if (audio.leads) return;
   // a muted track would still run its timers: only while the music is on
-  if (tvTrack && !audio.musicMuted) audio.followMusic(tvTrack, { ended: tvEnded });
-  else audio.stopMusic();
+  if (tvTrack && !audio.musicMuted) {
+    const sync = tvSync && { ...tvSync, in: (tvSync.at - serverNow()) / 1000 };
+    audio.followMusic(tvTrack, { ended: tvEnded, sync });
+  } else audio.stopMusic();
 }
 /**
  * No TV in the lobby: this phone (the owner's) is the speaker – the TV view runs hidden, plays the
@@ -1731,6 +1736,7 @@ function onMessage(m: ServerToPlayer) {
     case 'music':
       tvTrack = m.track;
       tvEnded = m.ended === true;
+      tvSync = m.sync ?? null;
       syncSound();
       break;
     case 'sfx':

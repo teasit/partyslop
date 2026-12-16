@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import { useCss, screenRouter } from '/js/common/ui.js';
-import { screen, useGameEvent, useOnce, type ScreenProps } from '/js/ui/screen.js';
+import { screen, useGameEvent, type ScreenProps, useMusic } from '/js/ui/screen.js';
 import {
   Avatar,
   DoneFaces,
@@ -37,7 +37,7 @@ export function mount(root: HTMLElement, api: Api) {
       result: screen(Result),
       scores: screen(Scores),
     },
-    { cls: 'salad', onDestroy: () => api.audio.setIntensity(0), keepOut: '.sl-card' },
+    { cls: 'salad', keepOut: '.sl-card' },
   );
 }
 
@@ -94,9 +94,7 @@ function Waiting({
   note?: string;
 }) {
   const { audio } = api;
-  useOnce(() => {
-    audio.playMusic('thinking');
-  });
+  useMusic('thinking');
   useGameEvent<Ev>((e) => {
     if (e.e === 'done') audio.submit();
   });
@@ -168,9 +166,7 @@ function Build({ data: x, api }: Props<'build'>) {
 
 function Vote({ data: x, api }: Props<'vote'>) {
   const { t, audio } = api;
-  useOnce(() => {
-    audio.setIntensity(0.3);
-  });
+  useMusic('thinking', { intensity: 0.3 });
   useGameEvent<Ev>((e) => {
     if (e.e === 'vote') audio.blip();
   });

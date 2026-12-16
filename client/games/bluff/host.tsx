@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import { useCss, screenRouter } from '/js/common/ui.js';
-import { screen, useGameEvent, useOnce, type ScreenProps } from '/js/ui/screen.js';
+import { screen, useGameEvent, type ScreenProps, useMusic } from '/js/ui/screen.js';
 import {
   DoneFaces,
   Emoji,
@@ -43,7 +43,7 @@ export function mount(root: HTMLElement, api: Api) {
       reveal: screen(Reveal),
       scores: screen(Scores),
     },
-    { cls: 'bluff', onDestroy: () => api.audio.setIntensity(0) },
+    { cls: 'bluff' },
   );
 }
 
@@ -132,10 +132,7 @@ function Foot({
 
 function Write({ data: x, api }: Props<'write'>) {
   const { t, audio } = api;
-  useOnce(() => {
-    audio.playMusic('thinking');
-    audio.setIntensity(0.2);
-  });
+  useMusic('thinking', { intensity: 0.2 });
   useGameEvent<Ev>((e) => {
     if (e.e === 'done') audio.submit();
   });
@@ -166,9 +163,7 @@ function Write({ data: x, api }: Props<'write'>) {
 
 function Vote({ data: x, api }: Props<'vote'>) {
   const { t, audio } = api;
-  useOnce(() => {
-    audio.setIntensity(0.5);
-  });
+  useMusic('thinking', { intensity: 0.5 });
   useGameEvent<Ev>((e) => {
     if (e.e === 'done') audio.submit();
   });

@@ -1,7 +1,7 @@
 import { useMemo } from 'preact/hooks';
 import { useCss, screenRouter } from '/js/common/ui.js';
 import { bustScale, type Mood } from '/js/common/bust.js';
-import { screen, useGameEvent, useOnce, type ScreenProps } from '/js/ui/screen.js';
+import { screen, useGameEvent, type ScreenProps, useMusic } from '/js/ui/screen.js';
 import { Bust, Emoji, Face, HostIntro, TimerBar, useMoment } from '/js/ui/components.js';
 import { Board, Hand, lost, phaseText, resultText } from './board.js';
 import { QUIET_LIMIT } from '/shared/games/muehle.js';
@@ -165,9 +165,7 @@ function Panel({ api, b, n }: { api: Api; b: MuehleBoard; n: number }) {
 
 function Play({ data: x, api }: Props<'play'>) {
   const { t, audio } = api;
-  useOnce(() => {
-    audio.playMusic('puzzle');
-  });
+  useMusic('puzzle');
   useGameEvent<Ev>((e) => {
     if (e.e === 'place') audio.knock();
     else if (e.e === 'move') audio.click();

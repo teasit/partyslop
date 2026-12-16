@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useCss, screenRouter } from '/js/common/ui.js';
-import { screen, useGameEvent, useOnce, type ScreenProps } from '/js/ui/screen.js';
+import { screen, useGameEvent, type ScreenProps, useMusic } from '/js/ui/screen.js';
 import { Face, HostIntro, TimerBar } from '/js/ui/components.js';
 import {
   Bank,
@@ -73,11 +73,8 @@ function Play({ data: x, api: base }: Props<'play'>) {
   /** the last roll's dice: the table only has them once the dice landed */
   const [rolled, setRolled] = useState<[number, number] | null>(null);
   useEffect(() => setRolled(null), [t.dice?.join()]);
-  useOnce(() => {
-    // the island: Nordic ambience; Mars: electric ambience
-    if (t.world === 'mars') audio.playMusic('mars');
-    else audio.playMusic('nordic');
-  });
+  // the island: Nordic ambience; Mars: electric ambience
+  useMusic(t.world === 'mars' ? 'mars' : 'nordic');
   useGameEvent<Ev>((e) => {
     const i = island.current;
     if (e.e === 'roll') {

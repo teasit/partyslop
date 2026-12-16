@@ -43,8 +43,8 @@ test('music: every track the client asks for exists', () => {
   let found = 0;
   for (const f of files) {
     const src = fs.readFileSync(new URL(f, dir), 'utf8');
-    // playMusic('x'), playMusic(c ? 'x' : 'y') and <HostIntro music="x">
-    const calls = [...src.matchAll(/playMusic\(([^)]*)\)/g)].map((m) => m[1]);
+    // playMusic('x'), useMusic('x'), playMusic(c ? 'x' : 'y') and <HostIntro music="x">
+    const calls = [...src.matchAll(/(?:play|use)Music\(([^)]*)\)/g)].map((m) => m[1]);
     const names = calls.flatMap((c) => [...c.matchAll(/'(\w+)'/g)].map((m) => m[1]));
     names.push(...[...src.matchAll(/\bmusic="(\w+)"/g)].map((m) => m[1]));
     for (const name of names) {
@@ -137,7 +137,7 @@ test('music: ten techno tracks for the action games, in the lobby too', () => {
       new URL(`../client/games/${game}/host.tsx`, import.meta.url),
       'utf8',
     );
-    assert.match(src, /playMusic\('rave'\)/, `${game} plays the rave playlist`);
+    assert.match(src, /useMusic\('rave'[,)]/, `${game} plays the rave playlist`);
   }
 });
 
@@ -268,7 +268,7 @@ test('music: ten Nordic ambience tracks for Besiedeln, calm whatever the intensi
     new URL('../client/games/besiedeln/host.tsx', import.meta.url),
     'utf8',
   );
-  assert.match(host, /playMusic\('nordic'\)/, 'Besiedeln plays the Nordic playlist');
+  assert.match(host, /useMusic\(.*'nordic'\)/, 'Besiedeln plays the Nordic playlist');
   for (const key of list) {
     const song = songs[key] as Song & { bars?: number };
     assert.ok(song.bars, `${key}: a written-out arrangement`);
@@ -306,11 +306,7 @@ test('music: ten electric ambience tracks for Besiedeln on Mars, calm whatever t
     new URL('../client/games/besiedeln/host.tsx', import.meta.url),
     'utf8',
   );
-  assert.match(
-    host,
-    /world === 'mars'\) audio\.playMusic\('mars'\)/,
-    'Mars plays the Mars playlist',
-  );
+  assert.match(host, /useMusic\(\S+ === 'mars' \? 'mars' :/, 'Mars plays the Mars playlist');
   for (const key of list) {
     const song = songs[key] as Song & { bars?: number };
     assert.ok(song.bars, `${key}: a written-out arrangement`);
@@ -426,9 +422,9 @@ test('music: fifteen smooth thinking tracks for the puzzle games – jazz, lofi 
       new URL(`../client/games/${game}/host.tsx`, import.meta.url),
       'utf8',
     );
-    assert.match(src, /playMusic\('puzzle'\)/, `${game} plays the puzzle playlist`);
+    assert.match(src, /useMusic\('puzzle'/, `${game} plays the puzzle playlist`);
     assert.match(src, /music="puzzle"/, `${game}: its intro too`);
-    assert.doesNotMatch(src, /playMusic\('thinking'\)/, `${game}: no other thinking music`);
+    assert.doesNotMatch(src, /(play|use)Music\('thinking'/, `${game}: no other thinking music`);
   }
   for (const key of list) {
     const song = songs[key] as Song & { bars?: number };
@@ -827,7 +823,7 @@ test('music: a phone plays its copy of the TV track to its end when the TV moved
     assert.equal(chip.music, m, 'still the same music');
     assert.equal(m.name, a);
     assert.equal(chip.musicBus, bus, 'nothing cut');
-    assert.equal(m.then, b);
+    assert.equal(m.then.name, b);
     // at its end the next track begins (after a breath), on the same bus
     const played: string[] = [];
     chip.onTrackChange(() => played.push(chip.currentTrack));
@@ -853,6 +849,79 @@ test('music: a phone plays its copy of the TV track to its end when the TV moved
     assert.equal(chip.music.name, a);
   } finally {
     chip.stopMusic();
+    undo();
+  }
+});
+
+test('music: a phone plays in step with the TV – a late start, another tempo, the end, a fade', () => {
+  const [a, b] = playlists.menu.tracks.filter((n) => !(songs[n] as Song & { bars?: number }).bars);
+  const undo = silence(playlists.menu.tracks);
+  const device = () => {
+    const chip = new Chip();
+    const { ctx, node } = fakeAudio();
+    chip.ctx = ctx;
+    chip.musicGain = node();
+    chip.musicBus = node();
+    ctx.currentTime += Math.random() * 100; // every device has its own audio clock
+    return { chip, ctx };
+  };
+  const tv = device();
+  const phone = device();
+  const now = performance.now;
+  let clock = 1000;
+  performance.now = () => clock * 1000;
+  const pass = (sec: number) => {
+    for (let i = 0; i < sec * 40; i++) {
+      clock += 1 / 40;
+      for (const d of [tv, phone]) {
+        d.ctx.currentTime += 1 / 40;
+        if (d.chip.music) d.chip.schedule(d.chip.music);
+      }
+    }
+  };
+  /** how far the two are apart (s): when the phone's next step starts on the TV */
+  const apart = () => {
+    const [x, y] = [tv.chip.position, phone.chip.position];
+    const d = 60 / songs[a].bpm(x.intensity) / 4;
+    return Math.abs(y.in - (x.in + (y.step - x.step) * d));
+  };
+  const follow = (opts = {}) =>
+    phone.chip.followMusic(tv.chip.currentTrack, { ...opts, sync: tv.chip.position });
+  try {
+    tv.chip.playMusic(a);
+    pass(3.21);
+    follow();
+    assert.ok(phone.chip.position.step > 10, 'it joins in the middle');
+    assert.ok(apart() < 1e-6, `${apart()} s apart after a late start`);
+    // the suspense rises: the phone follows, in step with the new tempo
+    let moods = 0;
+    tv.chip.onMoodChange(() => moods++);
+    tv.chip.setIntensity(0.8);
+    assert.equal(moods, 1);
+    pass(0.05); // the message takes a moment: some steps have the old tempo here
+    follow();
+    assert.equal(phone.chip.intensity, 0.8);
+    assert.ok(apart() < 1e-6, `${apart()} s apart after a tempo change`);
+    // the end of the track: the phone waits for what comes next instead of starting over
+    const len = playlists.menu.bars * 16;
+    phone.chip.music.step = len;
+    pass(0.2);
+    assert.equal(phone.chip.music.step, len);
+    phone.chip.followMusic(b, { ended: true });
+    pass(0.1);
+    assert.equal(phone.chip.currentTrack, b);
+    // … but not for ever (the TV is gone)
+    phone.chip.music.step = len;
+    pass(4);
+    assert.ok(phone.chip.music.step > len);
+    // the TV fades out: the phone too, at the same time
+    tv.chip.fadeOutMusic(0.5);
+    follow();
+    assert.equal(phone.chip.music.fading, 0.5);
+  } finally {
+    performance.now = now;
+    tv.chip.stopMusic();
+    phone.chip.stopMusic();
     undo();
   }
 });

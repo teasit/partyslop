@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'preact/hooks';
 import { useCss, screenRouter } from '/js/common/ui.js';
-import { screen, useGameEvent, useOnce, type ScreenProps } from '/js/ui/screen.js';
+import { screen, useGameEvent, type ScreenProps, useMusic } from '/js/ui/screen.js';
 import {
   DoneFaces,
   Face,
@@ -31,7 +31,7 @@ export function mount(root: HTMLElement, api: Api) {
     root,
     api,
     { intro: screen(Intro), guess: screen(Guess), reveal: screen(Reveal), scores: screen(Scores) },
-    { cls: 'geo', onDestroy: () => api.audio.setIntensity(0) },
+    { cls: 'geo' },
   );
 }
 
@@ -77,10 +77,7 @@ function Prompt({ api, d }: { api: Api; d: { photo: string | null; name: string 
 
 function Guess({ data: x, api }: Props<'guess'>) {
   const { t, audio } = api;
-  useOnce(() => {
-    audio.playMusic('thinking');
-    audio.setIntensity(0.3);
-  });
+  useMusic('thinking', { intensity: 0.3 });
   useGameEvent<Ev>((e) => {
     if (e.e === 'done') audio.submit();
   });

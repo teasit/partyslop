@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import { useCss, screenRouter } from '/js/common/ui.js';
-import { screen, useGameEvent, useOnce, type ScreenProps } from '/js/ui/screen.js';
+import { screen, useGameEvent, useOnce, type ScreenProps, useMusic } from '/js/ui/screen.js';
 import { Face, HostIntro, Standings, TimerBar, useMount, useWidget } from '/js/ui/components.js';
 import { sceneView } from './view.js';
 import { markEl, Poster } from './poster.js';
@@ -34,7 +34,6 @@ export function mount(root: HTMLElement, api: Api) {
     },
     {
       cls: 'wimmel',
-      onDestroy: () => api.audio.setIntensity(0),
       keepOut: '.wm-poster, .wm-scene-box',
     },
   );
@@ -91,10 +90,7 @@ function Wanted({ data: d, api }: Props<'wanted'>) {
 
 function Search({ data: x, api }: Props<'search'>) {
   const { t, audio } = api;
-  useOnce(() => {
-    audio.playMusic('thinking');
-    audio.setIntensity(0.3);
-  });
+  useMusic('thinking', { intensity: 0.3 });
   const view = useWidget(
     () => sceneView(x.scene),
     (v) => v.destroy(),

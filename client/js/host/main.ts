@@ -28,6 +28,7 @@ import type {
   HostRoomMsg,
   HostToServer,
   HostView,
+  MusicSync,
   RoomPlayer,
   SchemaField,
   ServerToHost,
@@ -132,6 +133,7 @@ const ws = connect<ServerToHost, HostToServer>(onMessage, {
   onOpen: () => {
     state.connected = true;
     musicReported = '';
+    syncStale = true;
     reportMusic(true);
   },
   onClose: () => {
@@ -257,16 +259,32 @@ const sound = soundButton(audio, {
   onChange: () => reportMusic(),
 });
 
-// the VIP remotes show the music volume and track, the phones with sound on play the track:
-// tell the server (debounced – the slider fires often)
+// the VIP remotes show the music volume and track, the phones and PCs with sound on play the track
+// in step: tell the server (debounced – the slider fires often)
 let musicReported = '';
 let musicReportTimer: ReturnType<typeof setTimeout> | null = null;
+/** where the music is, as told last: volume changes alone don't move it */
+let musicSync: MusicSync | null = null;
+let syncStale = true;
 function reportMusic(now = false) {
   if (viewer && !speaker) return;
-  if (musicReportTimer) clearTimeout(musicReportTimer);
+  if (musicReportTimer) {
+    // a new track doesn't wait for the slider
+    if (!now) return;
+    clearTimeout(musicReportTimer);
+  }
   musicReportTimer = setTimeout(
     () => {
       musicReportTimer = null;
+      const p = syncStale ? audio.position : null;
+      if (syncStale)
+        musicSync = p && {
+          step: p.step,
+          at: Math.round(serverNow() + p.in * 1000),
+          intensity: p.intensity,
+          ...(p.fade ? { fade: p.fade } : {}),
+        };
+      syncStale = false;
       const music = {
         vol: audio.musicMuted ? 0 : Math.round(audio.musicLevel * 100),
         muted: audio.musicMuted,
@@ -274,6 +292,7 @@ function reportMusic(now = false) {
         // before a key press unlocked the TV's sound nothing plays here – the phones still can
         play: audio.currentTrack ?? audio.wanted,
         ended: audio.trackEnded,
+        sync: musicSync,
       };
       const s = JSON.stringify(music);
       if (s === musicReported) return;
@@ -283,7 +302,26 @@ function reportMusic(now = false) {
     now ? 0 : 150,
   );
 }
-audio.onTrackChange(() => reportMusic());
+audio.onTrackChange(() => {
+  syncStale = true;
+  reportMusic(true);
+});
+// tempo and suspense, or the music fades out (a countdown changes the intensity with every frame:
+// only a step one can hear is news)
+audio.onMoodChange(() => {
+  const p = audio.position;
+  if (!p || (!p.fade && Math.abs(p.intensity - (musicSync?.intensity ?? 0)) < 0.05)) return;
+  syncStale = true;
+  reportMusic(!!p.fade);
+});
+// again now and then: the clocks settle after connecting, the sound cards drift apart
+const resync = () => {
+  if (!audio.position) return;
+  syncStale = true;
+  reportMusic();
+};
+setTimeout(resync, 3_000);
+setInterval(resync, 15_000);
 // a game or the remote can change the music volume too (Song Quiz turns muted music back on)
 audio.onVolumeChange(() => reportMusic());
 reportMusic();
@@ -339,6 +377,8 @@ async function loadGame(id: string): Promise<HostModule> {
 function mountScreen(key: string, factory: (el: HTMLElement) => HostScreen): HostScreen {
   if (current.key === key && current.inst) return current.inst;
   current.inst?.destroy?.();
+  // every screen starts calm: no leftover suspense from the game before
+  audio.setIntensity(0);
   clear(app);
   const el = h('div.screen');
   app.append(el);
@@ -359,8 +399,6 @@ async function render() {
   if (room.phase === 'lobby' || !state.view) {
     if (room.phase === 'lobby') {
       mountScreen('lobby', (el) => mountLobby(el, api)).update?.(room);
-      // the techno tracks of the menu react to intensity: no leftover "hot" from the last game
-      audio.setIntensity(0);
       audio.playMusic('menu');
     } else {
       mountScreen('loading', (el) => {

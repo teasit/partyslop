@@ -61,6 +61,7 @@ import type {
   ServerToHost,
   ServerToPlayer,
   MusicState,
+  MusicSync,
   Settings,
   StatLine,
   StatsCard,
@@ -180,6 +181,19 @@ export function frame(obj: object): string {
   return body === '{}' ? `{"now":${now}}` : `${body.slice(0, -1)},"now":${now}}`;
 }
 
+/** Where the music is, as the TV says it (checked); null when it doesn't (nothing plays). */
+function musicSync(raw: MusicSync | null | undefined): MusicSync | null {
+  const num = (v: unknown, min: number, max: number) =>
+    typeof v === 'number' && v >= min && v <= max ? v : null;
+  const step = num(raw?.step, 0, 1e7);
+  // the buffer ahead, and what a message may take
+  const at = num(raw?.at, Date.now() - 60_000, Date.now() + 60_000);
+  const intensity = num(raw?.intensity, 0, 1);
+  if (step === null || at === null || intensity === null) return null;
+  const fade = num(raw?.fade, 0.01, 10);
+  return { step: Math.floor(step), at, intensity, ...(fade === null ? {} : { fade }) };
+}
+
 export class Room {
   d: Deps;
   /** the lobby code, also the URL (/<code>) */
@@ -268,6 +282,8 @@ export class Room {
   music: MusicState | null = null;
   /** what the phones with sound on play: the TV's track or the music it is going to play */
   musicPlay: string | null = null;
+  /** … and where it is: phones that turn their sound on later join in step */
+  musicAt: MusicSync | null = null;
   /** the TV's sound effects passed on to the phones (token bucket, see SFX_RATE) */
   sfxBucket = { tokens: SFX_BURST, at: 0 };
   /** when the running game started (older timestamps are not shifted on resume) */
@@ -1304,10 +1320,13 @@ export class Room {
         const track = typeof m.track === 'string' ? m.track.slice(0, 40) : null;
         const play = typeof m.play === 'string' ? m.play.slice(0, 40) : track;
         // the phones with sound on play what the TV plays
-        if (play !== this.musicPlay) {
-          this.musicPlay = play;
+        const sync = musicSync(m.sync);
+        if (play !== this.musicPlay || JSON.stringify(sync) !== JSON.stringify(this.musicAt)) {
           // the track ended by itself: the phones play theirs to its end (Chip.followMusic)
-          this.toSoundPhones({ t: 'music', track: play, ended: m.ended === true });
+          const ended = m.ended === true && play !== this.musicPlay;
+          this.musicPlay = play;
+          this.musicAt = sync;
+          this.toSoundPhones({ t: 'music', track: play, ended, ...(sync ? { sync } : {}) });
         }
         // the speaker's music (owner's phone, muted) is no TV music to control from the remote
         if (ws.viewer) return;
@@ -1657,7 +1676,8 @@ export class Room {
         const on = msg.on === true;
         if (!!ws.sound === on) return;
         ws.sound = on;
-        if (on) this.send(ws, { t: 'music', track: this.musicPlay });
+        const sync = this.musicAt;
+        if (on) this.send(ws, { t: 'music', track: this.musicPlay, ...(sync ? { sync } : {}) });
         break;
       }
       case 'caps': {
