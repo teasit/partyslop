@@ -334,7 +334,10 @@ first thing every frame (see tanks). Options passed as `undefined` keep their de
 
 **Zoom on the phone**: `new ZoomView(canvas)` (`/js/common/zoom.js`) wraps a picture so it can be
 pinched, wheeled and dragged, with + − ⟲ buttons; append `zoom.wrap`, and `zoom.dragged` tells a
-tap from a pan (Besiedeln's island, the Panzerschlacht map).
+tap from a pan (Besiedeln's island, the Panzerschlacht map). Markup rendered by Preact: pass the
+element that already wraps it as `wrap` (nothing moves in the DOM) and an element as `controls` to
+put the buttons in a column of their own beside the picture (Pärchenjagd's card grid). The pointer
+is captured only once it pans or pinches, so a tap reaches the element under it.
 
 Styling: the shared pixel CSS (`.panel`, `.btn`, `.chip`, `.card`, pixel fonts) is always loaded.
 Game CSS lives in `public/games/<id>/` and is loaded with `useCss(…)` – and stays in the page

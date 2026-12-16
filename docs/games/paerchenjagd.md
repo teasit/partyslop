@@ -4,12 +4,12 @@
 
 | Players | Teams             | Audience | Pause |
 | ------- | ----------------- | -------- | ----- |
-| 1–16    | optional: 2 teams | –        | ✔    |
+| 1–16    | optional: 2 teams | –        | ✔     |
 
 ## How to play
 
 The cards lie on the TV; you tap them on your phone, **held sideways** – it shows exactly the same
-grid as the TV (held upright it only asks you to turn it). Flip two cards: a **pair** stays open, scores
+grid as the TV (held upright it only asks you to turn it); pinch or + − zoom into it (up to 3×). Flip two cards: a **pair** stays open, scores
 and you go again; a **miss** is shown for a moment and turned back.
 
 - **Jeder gegen jeden** (free-for-all): the next player is at turn after a miss.

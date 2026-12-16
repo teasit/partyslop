@@ -737,6 +737,14 @@ img.emoji.inline {
 .zoom-btn:active {
   background: #4a3a80;
 }
+/* the buttons in a column of their own beside the picture (ZoomView's `controls`) */
+.zoom-ctl.side {
+  position: static;
+}
+.zoom-ctl.side .zoom-btn {
+  width: 44px;
+  height: 44px;
+}
 
 /* --------------------------------------------- bust (client/js/common/bust.ts) */
 /* the avatar cut off above the hips (its canvas is clipped at the waist, see bust.ts): the box is
