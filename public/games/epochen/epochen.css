@@ -535,3 +535,230 @@
 .ep-over {
   height: 100%;
 }
+
+/* ---------------------------------------------------------------- PC: the command bar under the
+   TV picture (usePadSession desk 'dock', dock.tsx). Everything scales with the bar's height. */
+.ep-key {
+  font: inherit;
+  font-size: 0.85em;
+  line-height: 1.2;
+  min-width: 1.3em;
+  padding: 0 0.2em;
+  box-sizing: border-box;
+  text-align: center;
+  color: #fff;
+  background: rgba(10, 8, 24, 0.75);
+  border-radius: 0.2em;
+}
+.ep-dock {
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--dock-h, 130px);
+  box-sizing: border-box;
+  display: flex;
+  justify-content: center;
+  gap: 0.9em;
+  padding: 0.5em 0.8em 0.6em;
+  font-size: min(calc(var(--dock-h, 130px) * 0.14), 1.5vw);
+  line-height: 1.1;
+  background: #140d2b;
+  border-top: 4px solid var(--team, var(--ep-gold));
+}
+.ep-dock.roles {
+  align-items: stretch;
+}
+.ep-dock .ep-roles-title {
+  align-self: center;
+  font-size: 1.2em;
+}
+.ep-dock .ep-btn.role {
+  max-width: 18em;
+}
+.ep-dock .ep-btn.role.on {
+  outline: 3px solid var(--ep-gold);
+  background: #6a5420;
+}
+.ep-dock > * {
+  min-width: 0;
+}
+.ep-group {
+  display: flex;
+  gap: 0.5em;
+  flex: 2 1 0;
+  max-width: 19em;
+}
+.ep-group.troops {
+  flex-grow: 3;
+  max-width: 29em;
+}
+.ep-dock .ep-btn {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  gap: 0.15em;
+  padding: 0.25em 0.3em;
+  font-size: 1em;
+  border-radius: 0.4em;
+  box-shadow: 0 0.2em 0 rgba(0, 0, 0, 0.45);
+  cursor: pointer;
+}
+.ep-dock .ep-btn.special {
+  flex-direction: column;
+}
+.ep-dock .ep-btn:disabled {
+  cursor: default;
+}
+.ep-dock :is(.ep-btn, .ep-ping):hover:not(:disabled) {
+  filter: brightness(1.2);
+}
+.ep-dock .ep-btn.last {
+  outline: 3px solid rgba(255, 255, 255, 0.6);
+}
+.ep-card > .ep-key {
+  position: absolute;
+  left: 0.3em;
+  top: 0.3em;
+}
+.ep-art {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  font-size: 1.8em;
+  line-height: 1;
+}
+.ep-art canvas {
+  height: 100%;
+  max-width: 100%;
+  object-fit: contain;
+  image-rendering: pixelated;
+}
+.ep-card-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ep-dock .ep-cost {
+  font-size: 1em;
+  white-space: nowrap;
+}
+.ep-purse {
+  flex: none;
+  width: 8.5em;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 0.45em;
+}
+.ep-purse-gold {
+  font-size: 1.7em;
+  color: var(--ep-gold);
+  white-space: nowrap;
+}
+.ep-purse-gold small {
+  font-size: 0.55em;
+  color: #fff;
+  opacity: 0.7;
+}
+.ep-purse-gold.full small {
+  color: var(--ep-hot);
+  opacity: 1;
+}
+.ep-dock .ep-stacks {
+  gap: 0.3em;
+}
+.ep-dock .ep-stack {
+  width: 1.2em;
+  height: 1.2em;
+  box-sizing: border-box;
+  border-width: 0.15em;
+}
+.ep-dock .ep-refill {
+  flex: none;
+  height: 0.5em;
+}
+.ep-slot {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.4em;
+}
+.ep-dock .ep-btn.sell {
+  flex: none;
+  font-size: 0.85em;
+  white-space: nowrap;
+}
+.ep-dock .ep-btn.ageup {
+  max-width: 13em;
+  flex-grow: 1.3;
+  justify-content: space-evenly;
+}
+.ep-dock .ep-bar {
+  width: 100%;
+  height: 1.4em;
+}
+.ep-dock .ep-bar > span {
+  font-size: 0.95em;
+  line-height: 1.5em;
+}
+.ep-dock .ep-pings {
+  flex: 1.5 1 0;
+  max-width: 13em;
+  margin: 0;
+  flex-direction: column;
+  gap: 0.35em;
+}
+.ep-dock .ep-ping {
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  flex-direction: row;
+  gap: 0.4em;
+  padding: 0 0.4em;
+  font-size: 1em;
+  border-radius: 0.3em;
+  cursor: pointer;
+}
+.ep-dock .ep-ping span {
+  font-size: 0.9em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* the vote and the toast lie over the lower half of the battlefield, never over the bar */
+.ep-desk .ep-vote {
+  inset: auto auto calc(var(--dock-h, 130px) + 24px) 50%;
+  transform: translateX(-50%);
+  width: min(560px, 60vw);
+  box-sizing: border-box;
+  gap: 12px;
+  padding: 16px 20px 20px;
+  border: 4px solid var(--ep-gold);
+  border-radius: 12px;
+  z-index: 1;
+}
+.ep-desk .ep-vote-title {
+  font-size: 26px;
+}
+.ep-desk .ep-vote-time {
+  font-size: 22px;
+}
+.ep-desk .ep-vote .ep-row {
+  gap: 16px;
+}
+.ep-desk .ep-vote .ep-btn {
+  flex-direction: row;
+  gap: 10px;
+  padding: 10px;
+  font-size: 24px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+.ep-desk .ep-toast {
+  bottom: calc(var(--dock-h, 130px) + 16px);
+  padding: 8px 20px;
+  font-size: 24px;
+  border-radius: 8px;
+}

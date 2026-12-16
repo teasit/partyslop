@@ -30,27 +30,34 @@ import { WIDE_QUERY } from './wide.js';
 import { isPhone } from '../common/device.js';
 import type { PlayerApi } from '../common/api.js';
 
+/** A PC (big screen, mouse and keyboard): a game pad is played with the keys there. */
+export const isPadDesk = () => matchMedia(`${WIDE_QUERY} and (pointer: fine)`).matches;
+
 /**
  * While the pad is shown: the screen stays on, full screen on the first touch and – with
  * `landscape` – held sideways only (see padSession, landscapeOnly). On a PC it is `.pad-desk`:
  * a column next to the TV picture (the field), played with the keys (`desk: false`: a pad that
  * draws its own view stays as it is). `desk: 'hud'`: no column – the TV picture fills the screen
  * and the pad lies over it, see-through (`.pad-hud`): only what the TV doesn't show (the game's
- * CSS keeps it in a corner).
+ * CSS keeps it in a corner). `desk: 'dock'`: the same, but the picture ends above a bar along the
+ * bottom (`.pad-dock`, `--dock-h` high) where the game puts its buttons – for a game played with
+ * many of them. `isPadDesk()` says whether to draw
+ * them.
  */
 export function usePadSession(
   ref: RefObject<HTMLElement | null>,
-  { landscape = true, desk = true }: { landscape?: boolean; desk?: boolean | 'hud' } = {},
+  { landscape = true, desk = true }: { landscape?: boolean; desk?: boolean | 'hud' | 'dock' } = {},
 ) {
   // a PC (big screen, mouse and keyboard): the keys play, the TV picture next to the pad is the
   // field – the pad becomes a column beside it (or a HUD over it), without the touch stick and
   // buttons
-  const [pc] = useState(() => !!desk && matchMedia(`${WIDE_QUERY} and (pointer: fine)`).matches);
+  const [pc] = useState(() => !!desk && isPadDesk());
   // after every render: a pad whose `class` changes (its player is out) loses what was added to it
   useLayoutEffect(() => {
     const el = ref.current!;
     el.classList.toggle('pad-desk', pc);
-    el.classList.toggle('pad-hud', pc && desk === 'hud');
+    el.classList.toggle('pad-hud', pc && (desk === 'hud' || desk === 'dock'));
+    el.classList.toggle('pad-dock', pc && desk === 'dock');
   });
   useEffect(() => {
     const el = ref.current!;
@@ -113,9 +120,7 @@ export function EmoteStrip({
   cooldown: number;
   scroll?: boolean;
 }) {
-  const [list] = useState(() =>
-    !isPhone() && matchMedia(`${WIDE_QUERY} and (pointer: fine)`).matches ? [] : api.emotes(),
-  );
+  const [list] = useState(() => (!isPhone() && isPadDesk() ? [] : api.emotes()));
   const strip = useRef<HTMLDivElement>(null);
   const until = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);

@@ -37,6 +37,21 @@ turret.
 - **Pings:** _Angriff!_, _Halten!_ and _Spart fürs Zeitalter!_ show on the TV and your teammates'
   phones. "Save" makes the AI teammates keep their gold for the next age.
 
+### On a PC
+
+The battlefield fills the window, with a **command bar** below it. Click the buttons or use the keys:
+
+| Key           |                                                |
+| ------------- | ---------------------------------------------- |
+| 1 / 2 / 3     | melee / ranged / special troop                 |
+| Space / Enter | send the last kind of troop again              |
+| 4 / 5         | upgrade the troops / buy or upgrade the turret |
+| 6             | propose the next age                           |
+| 7 / 8 / 9     | the pings                                      |
+| J or Y / N    | vote for / against the next age                |
+
+During the intro, 1–4 pick the role. The turret is sold with the mouse only.
+
 ### Roles
 
 At the start everybody picks a role (each once per team; who doesn't gets a free one):

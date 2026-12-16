@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import { useCss, screenRouter } from '/js/common/ui.js';
 import { screen, useGameEvent, type ScreenProps } from '/js/ui/screen.js';
 import { PlayerIntro } from '/js/ui/components.js';
-import { usePadSession } from '/js/ui/pad.js';
+import { useKeys } from '/js/ui/keys.js';
+import { isPadDesk, usePadSession } from '/js/ui/pad.js';
 import {
   AGES,
   LAST_AGE,
@@ -13,7 +14,10 @@ import {
   type EpochenPlayerView,
   type EpochenTypes,
   type Me,
+  type Role,
+  type Vote,
 } from '/shared/games/epochen.js';
+import { Dock, RoleDock } from './dock.js';
 import { ROLE_ICON } from './host.js';
 import type { PlayerApi } from '/js/common/api.js';
 
@@ -24,12 +28,14 @@ type Props<S extends View['screen']> = ScreenProps<V<S>, Api>;
 
 useCss('/games/epochen/epochen.css');
 
-const PING_ICON = { push: '⚔️', hold: '🛡️', save: '💰' } as const;
+export const PING_ICON = { push: '⚔️', hold: '🛡️', save: '💰' } as const;
 
 /**
  * Phone of Epochenschlacht, held sideways: on the left the troops (melee and ranged share the
  * stacks; the special costs gold), in the middle the gold with the troop upgrade and the own
  * turret, on the right the next age and the pings. A vote on an age-up covers the screen.
+ * On a PC the TV picture is the battlefield and the pad a command bar below it (./dock.tsx), played
+ * with the mouse or the keys.
  */
 export function mount(root: HTMLElement, api: Api) {
   return screenRouter<View, Api, EpochenPlayerEvent>(
@@ -42,7 +48,12 @@ export function mount(root: HTMLElement, api: Api) {
 
 function Intro({ data: d, api }: Props<'intro'>) {
   const { t, send } = api;
-  if (d.key === 'watch') return <div class="p-center ep-watch">{t('epochen.player.watch')}</div>;
+  const [pc] = useState(isPadDesk);
+  // (g-pintro: only to watch – a PC shows just the host screen)
+  if (d.key === 'watch')
+    return <div class="p-center g-pintro ep-watch">{t('epochen.player.watch')}</div>;
+  // a PC: the host screen has the rules, the bar below it only the roles
+  if (pc && d.roles) return <RoleIntro d={d} api={api} />;
   const rules = [t('epochen.intro.rule1'), t('epochen.intro.rule2'), t('epochen.intro.rule4')];
   return (
     <PlayerIntro game="epochen" rules={rules} landscape>
@@ -69,6 +80,18 @@ function Intro({ data: d, api }: Props<'intro'>) {
   );
 }
 
+function RoleIntro({ d, api }: { d: V<'intro'>; api: Api }) {
+  const root = useRef<HTMLDivElement>(null);
+  usePadSession(root, { desk: 'dock' });
+  const pick = (role: Role) => !d.taken.includes(role) && api.send({ a: 'role', role });
+  useKeys({ choice: (i) => ROLES[i] && pick(ROLES[i]) });
+  return (
+    <div class="ep-desk" ref={root}>
+      <RoleDock role={d.role} taken={d.taken} pick={pick} t={api.t} />
+    </div>
+  );
+}
+
 /** re-renders every `ms` (the cooldown bars) */
 function useNow(api: Api, ms = 100) {
   const [now, setNow] = useState(() => api.serverNow());
@@ -82,7 +105,8 @@ function useNow(api: Api, ms = 100) {
 function Play({ data: x, api }: Props<'play'>) {
   const { t, vibrate } = api;
   const root = useRef<HTMLDivElement>(null);
-  usePadSession(root);
+  const [pc] = useState(isPadDesk);
+  usePadSession(root, { desk: 'dock' });
   const now = useNow(api);
   const me: Me = x.me;
   const [toast, setToast] = useState<string | null>(null);
@@ -107,7 +131,40 @@ function Play({ data: x, api }: Props<'play'>) {
     vibrate?.(15);
   };
 
-  if (x.winner !== null)
+  const refill = Math.max(0, Math.min(1, 1 - (me.refillAt - now) / me.refillMs));
+  const specialLeft = me.specialAt - now;
+  const specialReady = specialLeft <= 0 && me.gold >= me.specialPrice;
+  const vote = me.vote;
+  const voting = !!vote && !(me.id in vote.votes);
+  const askWait = me.askAgainAt - now;
+  const over = x.winner !== null;
+
+  // the keys of a PC, in the order of the command bar: each does what its button does
+  const ask = (yes: boolean) => voting && send({ a: 'vote', yes });
+  const troop = (kind: 'melee' | 'ranged') => me.stacks > 0 && send({ a: 'send', kind });
+  const keys = [
+    () => troop('melee'),
+    () => troop('ranged'),
+    () => specialReady && send({ a: 'special' }),
+    () => me.upgradeCost !== null && me.gold >= me.upgradeCost && send({ a: 'upgrade' }),
+    () =>
+      me.turretCost !== null &&
+      me.gold >= me.turretCost &&
+      send({ a: 'turret', op: me.turret ? 'upgrade' : 'buy' }),
+    () => me.age < LAST_AGE && me.canAsk && send({ a: 'ageup' }),
+    ...PINGS.map((p) => () => send({ a: 'ping', p })),
+  ];
+  useKeys(
+    {
+      main: () => troop(me.last),
+      choice: (i) => keys[i]?.(),
+      // yes in German and in English, whatever the language
+      more: { j: () => ask(true), y: () => ask(true), n: () => ask(false) },
+    },
+    pc && !over,
+  );
+
+  if (over)
     return (
       <div class="p-center ep-over" ref={root}>
         <div class="qp-big">
@@ -116,12 +173,29 @@ function Play({ data: x, api }: Props<'play'>) {
       </div>
     );
 
-  const refill = Math.max(0, Math.min(1, 1 - (me.refillAt - now) / me.refillMs));
-  const specialLeft = me.specialAt - now;
-  const specialReady = specialLeft <= 0 && me.gold >= me.specialPrice;
-  const vote = me.vote;
-  const voted = vote ? me.id in vote.votes : false;
-  const askWait = me.askAgainAt - now;
+  const overlays = (
+    <>
+      {voting && <VotePanel vote={vote!} age={me.age} now={now} pc={pc} api={api} send={send} />}
+      {toast && <div class="ep-toast">{toast}</div>}
+    </>
+  );
+  if (pc)
+    return (
+      <div class="ep-desk" ref={root} style={{ '--team': x.color }}>
+        <Dock
+          me={me}
+          color={x.color}
+          refill={refill}
+          specialLeft={specialLeft}
+          specialReady={specialReady}
+          askWait={askWait}
+          act={(i) => keys[i]()}
+          sell={() => send({ a: 'turret', op: 'sell' })}
+          t={t}
+        />
+        {overlays}
+      </div>
+    );
   return (
     <div class="ep-pad" ref={root} style={{ '--team': x.color }}>
       <div class="ep-col troops">
@@ -235,26 +309,47 @@ function Play({ data: x, api }: Props<'play'>) {
           ))}
         </div>
       </div>
-      {vote && !voted && (
-        <div class="ep-vote">
-          <div class="ep-vote-title">
-            {t('epochen.player.voteTitle', {
-              name: vote.byName,
-              age: t(`epochen.age.${AGES[Math.min(LAST_AGE, me.age + 1)]}`),
-            })}
-          </div>
-          <div class="ep-vote-time">{Math.max(0, Math.ceil((vote.endsAt - now) / 1000))} s</div>
-          <div class="ep-row">
-            <button class="ep-btn yes" onClick={() => send({ a: 'vote', yes: true })}>
-              👍 {t('epochen.player.yes')}
-            </button>
-            <button class="ep-btn no" onClick={() => send({ a: 'vote', yes: false })}>
-              👎 {t('epochen.player.no')}
-            </button>
-          </div>
-        </div>
-      )}
-      {toast && <div class="ep-toast">{toast}</div>}
+      {overlays}
+    </div>
+  );
+}
+
+/** A teammate asks for the next age: yes or no (on a PC also with the keys on the buttons). */
+function VotePanel({
+  vote,
+  age,
+  now,
+  pc,
+  api,
+  send,
+}: {
+  vote: Vote;
+  age: number;
+  now: number;
+  pc: boolean;
+  api: Api;
+  send: (m: EpochenMsg) => void;
+}) {
+  const { t } = api;
+  return (
+    <div class="ep-vote">
+      <div class="ep-vote-title">
+        {t('epochen.player.voteTitle', {
+          name: vote.byName,
+          age: t(`epochen.age.${AGES[Math.min(LAST_AGE, age + 1)]}`),
+        })}
+      </div>
+      <div class="ep-vote-time">{Math.max(0, Math.ceil((vote.endsAt - now) / 1000))} s</div>
+      <div class="ep-row">
+        <button class="ep-btn yes" onClick={() => send({ a: 'vote', yes: true })}>
+          👍 {t('epochen.player.yes')}
+          {pc && <kbd class="ep-key">{t('epochen.player.yesKey')}</kbd>}
+        </button>
+        <button class="ep-btn no" onClick={() => send({ a: 'vote', yes: false })}>
+          👎 {t('epochen.player.no')}
+          {pc && <kbd class="ep-key">N</kbd>}
+        </button>
+      </div>
     </div>
   );
 }
