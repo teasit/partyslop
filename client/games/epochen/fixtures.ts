@@ -105,7 +105,7 @@ function tick(ages: [number, number]): EpochenHostEvent[] {
 
 export const fixtures: Fixtures<EpochenTypes> = {
   intro: {
-    title: 'Intro: teams and roles',
+    title: 'Intro: the rules and the teams',
     players: 3,
     min: 2,
     max: 8,
@@ -117,6 +117,18 @@ export const fixtures: Fixtures<EpochenTypes> = {
       roles: true,
       teams: teams(ctx, [0, 0]),
     }),
+  },
+  roles: {
+    title: 'The phones pick their roles',
+    players: 4,
+    min: 2,
+    max: 8,
+    view: (ctx) => {
+      const ts = teams(ctx, [0, 0]);
+      // half of them still pick
+      for (const tm of ts) for (const c of tm.commanders) if (c.slot % 2) c.role = null;
+      return { screen: 'roles', key: 'roles', endsAt: ctx.now + 11_000, teams: ts };
+    },
   },
   stone: {
     title: 'Stone age against the middle ages',
@@ -204,15 +216,24 @@ const pad = (ctx: PreviewCtx, v: Partial<Me> = {}): EpochenPlayerView => ({
 });
 
 export const phone: PhoneFixtures<EpochenTypes> = {
+  intro: {
+    title: 'The rules',
+    view: () => ({ screen: 'intro', key: 'intro', team: 0 }),
+  },
   roles: {
-    title: 'Intro: pick a role',
-    view: () => ({
-      screen: 'intro',
-      key: 'intro',
+    title: 'Pick a role (one is taken, mine is the vanguard)',
+    view: (ctx) => ({
+      screen: 'roles',
+      key: 'roles',
+      endsAt: ctx.now + 11_000,
       team: 0,
-      roles: true,
-      taken: ['marksman'],
+      color: COLORS[0],
+      teamName: 'Team Blau',
       role: 'vanguard',
+      taken: [
+        { role: 'vanguard', pid: ctx.players[0].id },
+        { role: 'marksman', pid: ctx.players[1].id },
+      ],
     }),
   },
   play: { title: 'Controls', view: (ctx) => pad(ctx) },
@@ -232,6 +253,22 @@ export const phone: PhoneFixtures<EpochenTypes> = {
         teamGold: 1400,
         ageUpPrice: 1200,
         canAsk: true,
+      }),
+  },
+  last: {
+    title: 'The last age, a full purse, nothing left to buy',
+    view: (ctx) =>
+      pad(ctx, {
+        age: 4,
+        gold: 1200,
+        cap: 1200,
+        stacks: 0,
+        last: 'ranged',
+        turret: { age: 4, level: 2 },
+        turretCost: null,
+        turretSell: 420,
+        upgrade: 5,
+        upgradeCost: null,
       }),
   },
   vote: {

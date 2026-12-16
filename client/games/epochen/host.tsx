@@ -3,7 +3,7 @@ import { useSignal } from '@preact/signals';
 import { useCss, screenRouter } from '/js/common/ui.js';
 import { emoteImg } from '/js/common/pixel.js';
 import { screen, useEmote, useGameEvent, type ScreenProps } from '/js/ui/screen.js';
-import { HostIntro } from '/js/ui/components.js';
+import { HostIntro, TimerBar } from '/js/ui/components.js';
 import { TickQueue } from '/js/common/ticks.js';
 import { EpochenStage, GY, H, W } from './scene.js';
 import {
@@ -46,7 +46,7 @@ export function mount(root: HTMLElement, api: Api) {
   return screenRouter<View, Api, EpochenHostEvent>(
     root,
     api,
-    { intro: screen(Intro), play: screen(Play) },
+    { intro: screen(Intro), roles: screen(Roles), play: screen(Play) },
     { cls: 'epochen', reactions: false },
   );
 }
@@ -62,27 +62,45 @@ function Intro({ data: d, api }: Props<'intro'>) {
       music={AGE_MUSIC[0]}
       rules={rules}
       info={info}
-      aside={
-        <div class="ep-intro-teams">
-          {d.teams.map((tm) => (
-            <div class="ep-intro-team" style={{ '--team': tm.color }}>
-              <div class="ep-intro-tname">{tm.name}</div>
-              {tm.commanders.map((c) => (
-                <div class={c.ai ? 'ep-intro-cmd ai' : 'ep-intro-cmd'}>
-                  <span>{c.ai ? '🤖' : '👤'}</span>
-                  <span class="ep-name">{c.name}</span>
-                  {d.roles && (
-                    <span class="ep-role">
-                      {c.role ? `${ROLE_ICON[c.role]} ${t(`epochen.role.${c.role}`)}` : '…'}
-                    </span>
-                  )}
-                </div>
-              ))}
+      aside={<IntroTeams teams={d.teams} roles={false} t={t} />}
+    />
+  );
+}
+
+/** The teams and their commanders – with `roles`, each one's role (… while not picked). */
+function IntroTeams({ teams, roles, t }: { teams: TeamInfo[]; roles: boolean; t: Api['t'] }) {
+  return (
+    <div class="ep-intro-teams">
+      {teams.map((tm) => (
+        <div class="ep-intro-team" style={{ '--team': tm.color }}>
+          <div class="ep-intro-tname">{tm.name}</div>
+          {tm.commanders.map((c) => (
+            <div class={c.ai ? 'ep-intro-cmd ai' : 'ep-intro-cmd'}>
+              <span>{c.ai ? '🤖' : '👤'}</span>
+              <span class="ep-name">{c.name}</span>
+              {roles && (
+                <span class="ep-role">
+                  {c.role ? `${ROLE_ICON[c.role]} ${t(`epochen.role.${c.role}`)}` : '…'}
+                </span>
+              )}
             </div>
           ))}
         </div>
-      }
-    />
+      ))}
+    </div>
+  );
+}
+
+/** The phones pick the roles: the teams fill in, the countdown runs. */
+function Roles({ data: d, api }: Props<'roles'>) {
+  const { t } = api;
+  return (
+    <div class="ep-tvroles">
+      <div class="ep-tvroles-title">{t('epochen.intro.rolesTv')}</div>
+      <TimerBar endsAt={d.endsAt} label />
+      <IntroTeams teams={d.teams} roles t={t} />
+      <div class="ep-tvroles-hint">{t('epochen.intro.autoRole')}</div>
+    </div>
   );
 }
 
