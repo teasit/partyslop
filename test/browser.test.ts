@@ -727,7 +727,19 @@ test(
       assert.equal(await page.locator('.sheet').count(), 1);
       assert.equal(await page.locator('.sheet .sheet-head').count(), 0);
       assert.equal(await page.evaluate(`document.body.classList.contains('pc-solo')`), true);
-      await page.locator('.sheet .btn.block.ghost').last().click();
+      // cancel and save stay at the bottom of the panel; save waits for a change
+      const save = page.locator('.sheet .editor-actions .btn.green');
+      assert.equal(await save.isDisabled(), true);
+      await page.fill('.sheet input.input', 'Umbenannt');
+      assert.equal(await save.isDisabled(), false);
+      await page.fill('.sheet input.input', 'PcHost');
+      assert.equal(await save.isDisabled(), true);
+      const barBottom = await page.evaluate(
+        `(() => { const s = document.querySelector('.sheet'), b = document.querySelector('.sheet .editor-actions');
+          return Math.round(s.getBoundingClientRect().bottom - b.getBoundingClientRect().bottom); })()`,
+      );
+      assert.ok(Number(barBottom) <= 24, `bar ${barBottom}px above the panel's bottom`);
+      await page.locator('.sheet .editor-actions .btn.ghost').click();
       await page.waitForSelector('.sheet .sheet-head', { timeout: 10_000 });
       await page.click('.sheet-close');
       // in a game: the owner's ⏸ ⏩ 🏠 are icons, every button of the bar as high as the others

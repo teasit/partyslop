@@ -1069,6 +1069,7 @@ function showProfileEditor(
 
   const previewBox = h('div.editor-preview-box');
   const drawPreview = () => {
+    refreshSave();
     const live = state.me;
     // no emotion selfies here: the "happy" one would hide the main picture being edited
     clear(previewBox).append(
@@ -1121,6 +1122,7 @@ function showProfileEditor(
   });
   nameInput.addEventListener('input', () => {
     draft.name = nameInput.value;
+    refreshSave();
   });
 
   const swatches = h('div.swatches');
@@ -1164,7 +1166,7 @@ function showProfileEditor(
 
   const err = h('div.err');
   const saveBtn = h(
-    'button.btn.block.green',
+    'button.btn.green',
     { onclick: save },
     t(
       mode === 'edit'
@@ -1175,14 +1177,28 @@ function showProfileEditor(
     ),
   );
 
+  let saving = false;
+  /** edit: something to save – the name, the color or the picture differs from the profile */
+  const changed = () =>
+    mode !== 'edit' ||
+    nameInput.value.trim() !== (base?.name || '') ||
+    draft.color !== base?.color ||
+    draft.image.kind === 'blob' ||
+    (draft.image.kind === 'none' && !!base?.avatar);
+  function refreshSave() {
+    saveBtn.disabled = saving || !changed();
+  }
+
   async function save() {
+    if (saving || !changed()) return;
     err.textContent = '';
     const name = nameInput.value.trim();
     if (!name) {
       err.textContent = t('player.nameEmpty');
       return;
     }
-    saveBtn.disabled = true;
+    saving = true;
+    refreshSave();
     try {
       let r;
       if (mode !== 'edit')
@@ -1217,7 +1233,8 @@ function showProfileEditor(
       if (mode === 'edit') done();
       else startPlaying();
     } finally {
-      saveBtn.disabled = false;
+      saving = false;
+      refreshSave();
     }
   }
 
@@ -1279,12 +1296,19 @@ function showProfileEditor(
       ),
       cameraInput,
       fileInput,
-      err,
-      saveBtn,
       ...extras,
-      mode === 'edit'
-        ? h('button.btn.block.ghost', { onclick: done }, t('common.cancel'))
-        : h('button.btn.block.ghost', { onclick: showProfilePicker }, t('common.back')),
+      // cancel and save stay at the bottom while the editor scrolls
+      h(
+        'div.editor-actions',
+        err,
+        h(
+          'div.row',
+          mode === 'edit'
+            ? h('button.btn.ghost', { onclick: done }, t('common.cancel'))
+            : h('button.btn.ghost', { onclick: showProfilePicker }, t('common.back')),
+          saveBtn,
+        ),
+      ),
     ),
   );
   if (!panel) updateGameBar();
