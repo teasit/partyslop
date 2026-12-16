@@ -715,3 +715,90 @@ test('every: without workers it falls back to an interval and stops', async () =
   await new Promise((r) => setTimeout(r, 30));
   assert.equal(n, seen, 'nothing after stop');
 });
+
+/** Silences the steps of these songs (the fake context makes no notes); returns the undo. */
+function silence(names: string[]) {
+  const was = names.map((n) => [n, songs[n].step] as const);
+  for (const n of names) songs[n].step = () => {};
+  return () => {
+    for (const [n, step] of was) songs[n].step = step;
+  };
+}
+
+test('music: a phone plays its copy of the TV track to its end when the TV moved on by itself', () => {
+  const chip = new Chip();
+  const { ctx, node } = fakeAudio();
+  chip.ctx = ctx;
+  chip.musicGain = node();
+  chip.musicBus = node();
+  const tracks = playlists.menu.tracks.filter((n) => !(songs[n] as Song & { bars?: number }).bars);
+  const [a, b, c] = tracks;
+  const len = playlists.menu.bars * 16;
+  const undo = silence(playlists.menu.tracks);
+  try {
+    // the TV's track: a single track of the menu playlist (it lasts the playlist's bars)
+    chip.followMusic(a);
+    const m = chip.music;
+    assert.equal(m.name, a);
+    m.step = len / 2;
+    // the TV's playlist moved on: no cut halfway, the next one waits for the end
+    const bus = chip.musicBus;
+    chip.followMusic(b, { ended: true });
+    assert.equal(chip.music, m, 'still the same music');
+    assert.equal(m.name, a);
+    assert.equal(chip.musicBus, bus, 'nothing cut');
+    assert.equal(m.then, b);
+    // at its end the next track begins (after a breath), on the same bus
+    const played: string[] = [];
+    chip.onTrackChange(() => played.push(chip.currentTrack));
+    m.step = len;
+    m.next = ctx.currentTime;
+    chip.schedule(m);
+    assert.deepEqual(played, [b]);
+    assert.equal(m.name, b);
+    assert.ok(m.step > 0 && m.step < 16);
+    assert.equal(chip.trackEnded, true);
+    // a skip (or a new round, other music) on the TV cuts over at once
+    m.step = 4;
+    chip.followMusic(c);
+    assert.notEqual(chip.music, m);
+    assert.equal(chip.music.name, c);
+    assert.notEqual(chip.musicBus, bus, 'the old track is cut');
+    assert.equal(chip.trackEnded, false);
+    // a track that already ran past its end (it loops on): the next one starts at once
+    chip.music.step = len + 3;
+    const looped = chip.music;
+    chip.followMusic(a, { ended: true });
+    assert.notEqual(chip.music, looped);
+    assert.equal(chip.music.name, a);
+  } finally {
+    chip.stopMusic();
+    undo();
+  }
+});
+
+test('music: the TV tells whether its playlist moved on by itself or a new round cut over', () => {
+  const chip = new Chip();
+  const { ctx, node } = fakeAudio();
+  chip.ctx = ctx;
+  chip.musicGain = node();
+  chip.musicBus = node();
+  const undo = silence(playlists.menu.tracks);
+  try {
+    chip.playMusic('menu');
+    assert.equal(chip.trackEnded, false, 'new music: a cut');
+    const m = chip.music;
+    m.step = playlists.menu.bars * 16 + 999; // past the end of any track
+    m.song = { ...m.song, bars: undefined };
+    m.next = ctx.currentTime;
+    chip.schedule(m);
+    assert.equal(chip.trackEnded, true, 'the track ended by itself');
+    chip.nextRound();
+    m.next = ctx.currentTime;
+    chip.schedule(m);
+    assert.equal(chip.trackEnded, false, 'a new round cuts over');
+  } finally {
+    chip.stopMusic();
+    undo();
+  }
+});

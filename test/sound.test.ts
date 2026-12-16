@@ -73,3 +73,25 @@ test('sound: the TV passes on at most a burst of sound effects, then a steady ra
   const got = p.ws.msgs.filter((m: Msg) => m.t === 'sfx').length;
   assert.ok(got >= 30 && got <= 40, `${got} of 200 sound effects passed on`);
 });
+
+test('sound: the phones hear whether the TV track ended by itself or was cut, checked', async () => {
+  const { host, phones } = await setupTable(srv, ['Dora']);
+  const [p] = phones;
+  p.ws.send({ t: 'sound', on: true });
+  await p.ws.wait((m) => m.t === 'music');
+  // the playlist moved on by itself: the phone plays its copy to its end first
+  host.send({
+    t: 'audio',
+    music: { vol: 50, muted: false, track: 'sunny', play: 'sunny', ended: true },
+  });
+  const ended = await p.ws.wait((m) => m.t === 'music' && m.track === 'sunny');
+  assert.equal(ended.ended, true);
+  // a skip: cut over – and only a real true counts
+  const bad = { vol: 50, muted: false, track: 'groove', play: 'groove', ended: 'yes' };
+  host.send({
+    t: 'audio',
+    music: bad as unknown as { vol: number; muted: boolean; track: string },
+  });
+  const cut = await p.ws.wait((m) => m.t === 'music' && m.track === 'groove');
+  assert.equal(cut.ended, false);
+});
