@@ -173,6 +173,44 @@ h3 {
   padding-right: 4px;
   justify-content: center;
 }
+/* the profile editor's cancel and save: always at the bottom of the page or the side panel */
+.editor-actions {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 8px;
+  padding: 10px 0;
+  background: var(--bg);
+  box-shadow:
+    -14px 0 0 var(--bg),
+    14px 0 0 var(--bg),
+    0 -4px 0 var(--line);
+}
+/* down into the scroller's bottom padding, or the page shows through under the bar */
+.p-main .editor-actions {
+  bottom: -16px;
+  padding-bottom: 26px;
+}
+.sheet .editor-actions {
+  bottom: -20px;
+  padding-bottom: 30px;
+  background: var(--panel);
+  box-shadow:
+    -20px 0 0 var(--panel),
+    20px 0 0 var(--panel),
+    0 -4px 0 var(--line);
+}
+.editor-actions .err:empty {
+  display: none;
+}
+.editor-actions .row .btn {
+  flex: 1;
+  min-width: 0;
+  justify-content: center;
+}
 
 /* emote bar: a grip (tap / pull up: the emote panel) over a row that always shows 5 emotes;
    swiping moves a whole page of 5 (empty .emote-pad places fill the last page) */
