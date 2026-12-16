@@ -428,6 +428,117 @@ test(
   },
 );
 
+for (const [game, scene, pic] of [
+  ['besiedeln', 'main', '.bsp-sea'],
+  ['schrabbeln', 'turn', '.sbp-boardbox'],
+] as const)
+  test(
+    `browser: ${game} on a phone held sideways – picture left, controls right`,
+    { skip },
+    async () => {
+      const { page, errors, close } = await open(
+        `/preview.html?game=${game}&phone=${scene}&nosettle`,
+      );
+      try {
+        await page.setViewportSize({ width: 915, height: 412 });
+        await page.waitForSelector('html[data-preview="ready"]', { timeout: 30_000 });
+        await page.waitForTimeout(300);
+        const box = (sel: string) => page.locator(sel).first().boundingBox();
+        const p = (await box(pic))!;
+        const head = (await box('.pcols-head'))!;
+        const ctl = (await box('.pcols-controls'))!;
+        assert.ok(
+          p.x + p.width <= head.x && p.x + p.width <= ctl.x,
+          'the picture is left of the rest',
+        );
+        assert.ok(p.height >= 330, `the picture takes the height: ${p.height}`);
+        assert.ok(ctl.width >= 260, `the controls keep 260 px: ${ctl.width}`);
+        assert.ok(ctl.y >= head.y + head.height - 1, 'the controls are below the head');
+        // the page itself doesn't scroll – only the controls column
+        const fits = await page.evaluate<boolean>(
+          `document.querySelector('.p-main').scrollHeight <= document.querySelector('.p-main').clientHeight + 1`,
+        );
+        assert.ok(fits, 'the page does not scroll');
+        // upright: one column again, the picture above the controls
+        await page.setViewportSize({ width: 412, height: 915 });
+        await page.waitForTimeout(300);
+        const p2 = (await box(pic))!;
+        const first = (await box('.pcols-controls > *'))!;
+        assert.ok(p2.y + p2.height <= first.y + 1, 'upright: the picture above the controls');
+        assert.deepEqual(errors, []);
+      } finally {
+        await close();
+      }
+    },
+  );
+
+test(
+  'browser: Besiedeln – development cards as a grid, a tap opens the menu',
+  { skip },
+  async () => {
+    const { page, errors, close } = await open('/preview.html?game=besiedeln&phone=main&nosettle');
+    try {
+      await page.setViewportSize({ width: 412, height: 915 });
+      await page.waitForSelector('html[data-preview="ready"]', { timeout: 30_000 });
+      const cards = page.locator('.bsp-dgrid .bsp-dcard');
+      assert.equal(await cards.count(), 3);
+      const h = (await cards.first().boundingBox())!.height;
+      assert.ok(Math.abs(h - 80) <= 1, `a card is 80 px high: ${h}`);
+      assert.equal(await page.locator('.bsp-devmenu').count(), 0);
+      // the knight: playable – its menu plays it
+      await cards.nth(0).click();
+      assert.equal(await page.locator('.bsp-devmenu').count(), 1);
+      await page.locator('.bsp-devplay').click();
+      assert.deepEqual(await page.evaluate(`window.__previewSent.filter((m) => m.a === 'play')`), [
+        { a: 'play', kind: 'knight' },
+      ]);
+      assert.equal(await page.locator('.bsp-devmenu').count(), 0, 'closed after playing');
+      // a fresh card: the button is there but disabled; tapped again, the menu closes
+      await cards.nth(1).click();
+      assert.equal(await page.locator('.bsp-devplay').isDisabled(), true);
+      await cards.nth(1).click();
+      assert.equal(await page.locator('.bsp-devmenu').count(), 0);
+      // victory points: only the text
+      await cards.nth(2).click();
+      assert.equal(await page.locator('.bsp-devmenu').count(), 1);
+      assert.equal(await page.locator('.bsp-devplay').count(), 0);
+      assert.deepEqual(errors, []);
+    } finally {
+      await close();
+    }
+  },
+);
+
+test(
+  'browser: Besiedeln – a trade offer shows who sends it, the switch declines all',
+  { skip },
+  async () => {
+    const { page, errors, close } = await open('/preview.html?game=besiedeln&phone=offer&nosettle');
+    try {
+      await page.setViewportSize({ width: 412, height: 915 });
+      await page.waitForSelector('html[data-preview="ready"]', { timeout: 30_000 });
+      assert.equal(
+        (await page
+          .locator('.bsp-offer .bsp-offer-who img, .bsp-offer .bsp-offer-who canvas')
+          .count()) > 0,
+        true,
+      );
+      const sw = page.locator('.bsp-offer [role="switch"]');
+      assert.equal(await sw.getAttribute('aria-checked'), 'false');
+      const h = (await sw.boundingBox())!.height;
+      assert.ok(h >= 44, `the switch is easy to hit: ${h}`);
+      await sw.click();
+      assert.deepEqual(
+        await page.evaluate(`window.__previewSent.filter((m) => m.a === 'autoDecline')`),
+        [{ a: 'autoDecline', on: true }],
+      );
+      assert.deepEqual(errors, []);
+    } finally {
+      await close();
+    }
+  },
+);
+
 for (const [game, scene, stage, a] of [
   ['geo', 'guess', '.wf.geo-p .wf-stage .geo-map-wrap', 'pin'],
   ['wimmel', 'search', '.wf.wm-p .wf-stage .wm-pscene', 'lock'],

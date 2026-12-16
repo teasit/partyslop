@@ -374,6 +374,12 @@ async function showPhone(gameId: string) {
     screen.update(v);
   }
   for (const e of f.events?.(ctx) || []) screen.onEvent?.(e);
+  for (const sel of f.taps || []) {
+    await frames(2);
+    const el = view.querySelector<HTMLElement>(sel);
+    if (!el) throw new Error(`fixture tap: nothing matches "${sel}"`);
+    el.click();
+  }
 }
 
 const frames = (n: number) =>

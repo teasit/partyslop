@@ -506,6 +506,13 @@
   width: 100%;
   max-width: min(460px, 46vh);
 }
+/* a phone held sideways (PictureColumns): the map as big as the height allows (320×300) */
+@media (orientation: landscape) and (max-height: 500px) {
+  .pcols.bsp .bsp-sea {
+    width: min(calc(var(--pcols-h) * 16 / 15), var(--pcols-pic-max));
+    max-width: none;
+  }
+}
 .bs-zoomwrap {
   box-shadow: 0 0 0 var(--px) var(--line);
 }
@@ -638,6 +645,73 @@
   align-items: center;
   gap: 8px;
 }
+/* a trade offer: the sender's face and name left, what I give and get on the right */
+.bsp-offer-grid {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+}
+.bsp-offer-who {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  font-size: 1.1rem;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.bsp-offer-rows {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+/* the switch "decline offers automatically" */
+.bsp-switch {
+  width: 100%;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border: none;
+  background: transparent;
+  color: var(--text);
+  font-family: var(--body);
+  font-size: 1.15rem;
+  text-align: left;
+  cursor: pointer;
+}
+.bsp-switch-track {
+  flex: none;
+  position: relative;
+  width: 44px;
+  height: 24px;
+  background: var(--panel2);
+  box-shadow: 0 0 0 2px var(--line);
+}
+.bsp-switch-knob {
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 18px;
+  height: 18px;
+  background: var(--muted);
+  transition: left 0.12s;
+}
+.bsp-switch.on .bsp-switch-track {
+  background: var(--red);
+}
+.bsp-switch.on .bsp-switch-knob {
+  left: 23px;
+  background: var(--text);
+}
+.bsp-switch:focus-visible {
+  outline: 3px solid var(--cyan);
+}
 .bsp-victims {
   display: flex;
   flex-direction: column;
@@ -758,20 +832,94 @@
   flex-direction: column;
   gap: 4px;
 }
-.bsp-dev {
+.bsp-dgrid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+/* a development card: light face, icon, name, count top right, "neu" top left */
+.bsp-dcard {
+  position: relative;
+  height: 80px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 14px 6px 6px;
+  border: none;
+  background: #f4ecff;
+  color: var(--line);
+  font-family: var(--body);
+  font-size: 1.15rem;
+  line-height: 1;
+  box-shadow:
+    0 0 0 2px var(--line),
+    3px 3px 0 2px rgba(0, 0, 0, 0.35);
+  cursor: pointer;
+}
+/* playable now: a yellow inner outline */
+.bsp-dcard.can {
+  box-shadow:
+    inset 0 0 0 3px var(--yellow),
+    0 0 0 2px var(--line),
+    3px 3px 0 2px rgba(0, 0, 0, 0.35);
+}
+.bsp-dcard.on {
+  box-shadow:
+    0 0 0 2px var(--line),
+    0 0 0 5px var(--cyan);
+  z-index: 1;
+}
+.bsp-dcard.can.on {
+  box-shadow:
+    inset 0 0 0 3px var(--yellow),
+    0 0 0 2px var(--line),
+    0 0 0 5px var(--cyan);
+}
+.bsp-dcard-name {
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bsp-dcard-n {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  font-family: var(--title);
+  font-size: 0.55rem;
+}
+.bsp-dcard-new {
+  position: absolute;
+  top: 3px;
+  left: 4px;
+  padding: 1px 4px;
+  font-family: var(--title);
+  font-size: 0.45rem;
+  color: var(--line);
+  background: var(--cyan);
+}
+/* the menu of the tapped card, below the grid */
+.bsp-devmenu {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 6px;
+  padding: 10px;
+  background: var(--panel);
+  box-shadow: 0 0 0 3px var(--cyan);
+  scroll-margin: 12px;
+}
+.bsp-devmenu-head {
   display: flex;
   align-items: center;
   gap: 8px;
-  padding: 4px 6px;
-  background: rgba(255, 255, 255, 0.04);
-  font-size: 1.15rem;
+  font-size: 1.3rem;
 }
-.bsp-dev.can {
-  box-shadow: inset 3px 0 0 var(--yellow);
-}
-.bsp-dev-mid {
-  flex: 1;
-  min-width: 0;
+.bsp-devmenu-desc {
+  font-size: 1.1rem;
+  color: var(--muted);
 }
 .bsp-devpick {
   display: flex;

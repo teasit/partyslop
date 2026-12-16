@@ -161,6 +161,8 @@ export class Engine {
   setupNeed: 'settlement' | 'road' = 'settlement';
   setupVertex = -1;
   offer: Offer | null = null;
+  /** per seat: every offer of another player counts as declined at once */
+  autoDecline: boolean[];
   winner: number | null = null;
   events: EngineEvent[] = [];
 
@@ -180,6 +182,7 @@ export class Engine {
     this.hands = Array.from({ length: seats }, emptyBag);
     this.devs = Array.from({ length: seats }, () => []);
     this.knights = Array(seats).fill(0);
+    this.autoDecline = Array(seats).fill(false);
     this.built = Array.from({ length: seats }, () => ({ road: 0, settlement: 0, city: 0 }));
     this.roadLen = Array(seats).fill(0);
     this.bank = { ...emptyBag() };
@@ -393,6 +396,8 @@ export class Engine {
         return this.makeOffer(seat, msg.give, msg.get);
       case 'answer':
         return this.answer(seat, msg.ok === true);
+      case 'autoDecline':
+        return this.setAutoDecline(seat, msg.on);
       case 'accept':
         return this.accept(seat, Number(msg.seat));
       case 'cancel':
@@ -708,7 +713,10 @@ export class Engine {
       from: seat,
       give: sparse(g),
       get: sparse(w),
-      answers: Array(this.n).fill(null),
+      // a seat with "decline automatically" has said no already
+      answers: Array.from({ length: this.n }, (_, s) =>
+        s !== seat && this.autoDecline[s] ? false : null,
+      ),
     };
     this.events.push({ e: 'offer', seat });
     return OK;
@@ -720,6 +728,15 @@ export class Engine {
     if (seat === o.from) return fail('illegal');
     if (ok && !affords(this.hands[seat], { ...emptyBag(), ...o.get })) return fail('cost');
     o.answers[seat] = ok;
+    return OK;
+  }
+
+  /** The switch "decline offers automatically"; switched on, it also declines the open offer. */
+  setAutoDecline(seat: number, on: unknown): Result {
+    if (typeof on !== 'boolean') return fail('illegal');
+    this.autoDecline[seat] = on;
+    const o = this.offer;
+    if (on && o && o.from !== seat && o.answers[seat] === null) o.answers[seat] = false;
     return OK;
   }
 
