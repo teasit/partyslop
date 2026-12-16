@@ -9,7 +9,7 @@ import type { PlayerApi } from '/js/common/api.js';
 type T = PlayerApi['t'];
 
 /** A troop or turret as it stands on the battlefield, in my team's colour. */
-function Art({ id, make, color }: { id: string; make: () => Pix; color: string }) {
+export function Art({ id, make, color }: { id: string; make: () => Pix; color: string }) {
   const box = useRef<HTMLSpanElement>(null);
   useLayoutEffect(() => box.current!.replaceChildren(canvas(make(), color)), [id, color]);
   return <span class="ep-art" ref={box} />;

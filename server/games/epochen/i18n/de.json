@@ -7,7 +7,7 @@
   "settings": {
     "length": "Spieldauer",
     "roles": "Rollen (Vorhut, Schütze, Ingenieur, Quartiermeister)",
-    "how": "Handy quer halten. Schick Truppen, kauf dein Geschütz, stimmt gemeinsam für die nächste Epoche. Ungleiche Teams füllt die KI auf. Schau auf den Fernseher!"
+    "how": "Handy hochkant oder quer halten. Schick Truppen, kauf dein Geschütz, stimmt gemeinsam für die nächste Epoche. Ungleiche Teams füllt die KI auf. Schau auf den Fernseher!"
   },
   "length": {
     "short": "Kurz (ca. 8 Min.)",
@@ -61,7 +61,7 @@
   "ping": {
     "push": "Angriff!",
     "hold": "Halten!",
-    "save": "Spart fürs Zeitalter!"
+    "save": "Sparen!"
   },
   "intro": {
     "rule1": "Schickt Truppen zur gegnerischen Basis – wer die andere Basis einreißt, gewinnt.",
@@ -69,6 +69,9 @@
     "rule3": "Gold kommt mit der Zeit, durch Abschüsse und schneller, wenn eure Front in der gegnerischen Hälfte steht.",
     "rule4": "Jeder hat einen Geschützplatz am Turm. Mit gemeinsamem Gold steigt das Team in die nächste Epoche auf – die Mehrheit entscheidet.",
     "pickRole": "Wähle deine Rolle:",
+    "rolesTv": "Wählt eure Rollen auf dem Handy!",
+    "autoRole": "Wer nichts wählt, bekommt eine freie Rolle.",
+    "you": "Du",
     "length": "Spieldauer: {l}"
   },
   "board": {
@@ -86,7 +89,7 @@
     "gold": "+{n}"
   },
   "player": {
-    "pad": "Halte dein Handy quer.",
+    "pad": "Hochkant oder quer – wie du magst.",
     "melee": "Nahkampf",
     "ranged": "Fernkampf",
     "again": "Leertaste: noch einmal",
@@ -95,6 +98,8 @@
     "buy": "Kaufen",
     "upgradeTurret": "Ausbauen",
     "sell": "Verkaufen (+{n})",
+    "sellShort": "Verkaufen",
+    "stackCost": "1 Stapel",
     "troops": "Truppen",
     "level": "Stufe {n}",
     "max": "Max",

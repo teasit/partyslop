@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useCss, screenRouter } from '/js/common/ui.js';
 import { screen, useGameEvent, type ScreenProps } from '/js/ui/screen.js';
-import { PlayerIntro } from '/js/ui/components.js';
+import { Emoji, Face, PlayerIntro, TimerBar } from '/js/ui/components.js';
 import { useKeys } from '/js/ui/keys.js';
 import { isPc } from '/js/common/device.js';
 import { usePageLayout } from '/js/ui/layout.js';
@@ -19,7 +19,8 @@ import {
   type Role,
   type Vote,
 } from '/shared/games/epochen.js';
-import { Dock, RoleDock } from './dock.js';
+import { Art, Dock, RoleDock } from './dock.js';
+import { turretPix, unitPix } from './sprites.js';
 import { ROLE_ICON } from './host.js';
 import type { PlayerApi } from '/js/common/api.js';
 
@@ -33,9 +34,11 @@ useCss('/games/epochen/epochen.css');
 export const PING_ICON = { push: '⚔️', hold: '🛡️', save: '💰' } as const;
 
 /**
- * Phone of Epochenschlacht, held sideways: on the left the troops (melee and ranged share the
- * stacks; the special costs gold), in the middle the gold with the troop upgrade and the own
- * turret, on the right the next age and the pings. A vote on an age-up covers the screen.
+ * Phone of Epochenschlacht, upright, everything on one screen, top to bottom: the age and my gold,
+ * the stacks, the troops (melee and ranged share the stacks; the special costs gold), the troop
+ * upgrade, the own turret, the team gold and the next age, the pings. Held sideways the same
+ * controls stand in two columns (CSS only). A vote on an age-up lies over the lower part. Before
+ * the battle the roles get a screen of their own.
  * On a PC the TV picture is the battlefield and the pad a command bar below it (./dock.tsx), played
  * with the mouse or the keys.
  */
@@ -43,7 +46,7 @@ export function mount(root: HTMLElement, api: Api) {
   return screenRouter<View, Api, EpochenPlayerEvent>(
     root,
     api,
-    { intro: screen(Intro), play: screen(Play) },
+    { intro: screen(Intro), roles: screen(Roles), play: screen(Play) },
     { cls: 'ep-p' },
   );
 }
@@ -55,45 +58,64 @@ function Watch({ api }: { api: Api }) {
 }
 
 function Intro({ data: d, api }: Props<'intro'>) {
+  const { t } = api;
+  if (d.key === 'watch') return <Watch api={api} />;
+  const rules = [t('epochen.intro.rule1'), t('epochen.intro.rule2'), t('epochen.intro.rule4')];
+  return <PlayerIntro game="epochen" rules={rules} />;
+}
+
+/**
+ * The roles, a screen of their own between the rules and the battle: tap a free one (another free
+ * one switches). Taken ones show who has them; mine says "you". A PC picks in its bar (RoleDock).
+ */
+function Roles({ data: d, api }: Props<'roles'>) {
   const { t, send } = api;
   const [pc] = useState(isPc);
-  if (d.key === 'watch') return <Watch api={api} />;
-  // a PC: the host screen has the rules, the bar below it only the roles
-  if (pc && d.roles) return <RoleIntro d={d} api={api} />;
-  const rules = [t('epochen.intro.rule1'), t('epochen.intro.rule2'), t('epochen.intro.rule4')];
+  if (pc) return <RoleIntro d={d} api={api} />;
   return (
-    <PlayerIntro game="epochen" rules={rules} landscape>
-      {d.roles && (
-        <div class="ep-roles">
-          <div class="ep-roles-title">{t('epochen.intro.pickRole')}</div>
-          {ROLES.map((r) => {
-            const taken = d.taken.includes(r);
-            return (
-              <button
-                class={d.role === r ? 'ep-role-btn on' : 'ep-role-btn'}
-                disabled={taken}
-                onClick={() => send({ a: 'role', role: r })}
-              >
-                <span class="ep-role-icon">{ROLE_ICON[r]}</span>
-                <span class="ep-role-name">{t(`epochen.role.${r}`)}</span>
-                <span class="ep-role-desc">{t(`epochen.role.${r}Desc`)}</span>
-              </button>
-            );
-          })}
-        </div>
-      )}
-    </PlayerIntro>
+    <div class="ep-rolepick" style={{ '--team': d.color }}>
+      <div class="ep-roles-title">{t('epochen.intro.pickRole')}</div>
+      <TimerBar endsAt={d.endsAt} />
+      <div class="ep-teamchip">{d.teamName}</div>
+      <div class="ep-rolegrid">
+        {ROLES.map((r) => {
+          const by = d.taken.find((x) => x.role === r);
+          const mine = d.role === r;
+          return (
+            <button
+              key={r}
+              class={mine ? 'ep-rolecard on' : 'ep-rolecard'}
+              disabled={!!by && !mine}
+              aria-pressed={mine}
+              onClick={() => !mine && send({ a: 'role', role: r })}
+            >
+              <Emoji e={ROLE_ICON[r]} size={32} />
+              <span class="ep-role-name">{t(`epochen.role.${r}`)}</span>
+              <span class="ep-role-desc">{t(`epochen.role.${r}Desc`)}</span>
+              {by && (
+                <span class="ep-role-by">
+                  <Face p={api.player(by.pid)} size={24} />
+                  {mine ? t('epochen.intro.you') : api.player(by.pid).name}
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+      <div class="ep-autorole">{t('epochen.intro.autoRole')}</div>
+    </div>
   );
 }
 
-function RoleIntro({ d, api }: { d: V<'intro'>; api: Api }) {
+function RoleIntro({ d, api }: { d: V<'roles'>; api: Api }) {
   const root = useRef<HTMLDivElement>(null);
-  usePadSession(root, { desk: 'dock' });
-  const pick = (role: Role) => !d.taken.includes(role) && api.send({ a: 'role', role });
+  usePadSession(root, { desk: 'dock', landscape: false });
+  const taken = d.taken.filter((x) => x.role !== d.role).map((x) => x.role);
+  const pick = (role: Role) => !taken.includes(role) && api.send({ a: 'role', role });
   useKeys({ choice: (i) => ROLES[i] && pick(ROLES[i]) });
   return (
     <div class="ep-desk" ref={root}>
-      <RoleDock role={d.role} taken={d.taken} pick={pick} t={api.t} />
+      <RoleDock role={d.role} taken={taken} pick={pick} t={api.t} />
     </div>
   );
 }
@@ -112,7 +134,7 @@ function Play({ data: x, api }: Props<'play'>) {
   const { t, vibrate } = api;
   const root = useRef<HTMLDivElement>(null);
   const [pc] = useState(isPc);
-  usePadSession(root, { desk: 'dock' });
+  usePadSession(root, { desk: 'dock', landscape: false });
   const now = useNow(api);
   const me: Me = x.me;
   const [toast, setToast] = useState<string | null>(null);
@@ -202,118 +224,124 @@ function Play({ data: x, api }: Props<'play'>) {
         {overlays}
       </div>
     );
+  const age = AGES[me.age];
+  const unit = (kind: number) => (
+    <Art id={`${me.age}:${kind}`} make={() => unitPix(me.age, kind)} color={x.color} />
+  );
+  const price = (p: number | null) => (p === null ? t('epochen.player.max') : `🪙 ${p}`);
+  const full = me.gold >= me.cap;
+  const turretAge = me.turret?.age ?? me.age;
   return (
     <div class="ep-pad" ref={root} style={{ '--team': x.color }}>
-      <div class="ep-col troops">
-        <div class="ep-stacks">
-          {Array.from({ length: me.maxStacks }, (_, i) => (
-            <span class={i < me.stacks ? 'ep-stack on' : 'ep-stack'} />
-          ))}
-          <div class="ep-refill">
-            <div style={{ width: `${refill * 100}%` }} />
-          </div>
+      <div class="ep-head">
+        <span class="ep-age-now">{t(`epochen.age.${age}`)}</span>
+        <span class={full ? 'ep-gold full' : 'ep-gold'}>
+          🪙 {me.gold}
+          {full && <span class="ep-cap">{t('epochen.player.cap')}</span>}
+        </span>
+      </div>
+      <div class="ep-stacks">
+        {Array.from({ length: me.maxStacks }, (_, i) => (
+          <span class={i < me.stacks ? 'ep-stack on' : 'ep-stack'} />
+        ))}
+        <div class="ep-refill">
+          <div style={{ width: `${refill * 100}%` }} />
         </div>
-        <div class="ep-send">
+      </div>
+      <div class="ep-troops">
+        {(['melee', 'ranged'] as const).map((kind, i) => (
           <button
-            class={me.last === 'melee' ? 'ep-btn melee last' : 'ep-btn melee'}
+            key={kind}
+            class={me.last === kind ? `ep-btn ep-troop ${kind} last` : `ep-btn ep-troop ${kind}`}
             disabled={me.stacks <= 0}
-            onClick={() => send({ a: 'send', kind: 'melee' })}
+            onClick={() => send({ a: 'send', kind })}
           >
-            <span class="ep-big">⚔️</span>
-            {t(`epochen.unit.${AGES[me.age]}.melee`)}
+            {unit(i)}
+            <span class="ep-card-name">{t(`epochen.unit.${age}.${kind}`)}</span>
+            <span class="ep-cost">{t('epochen.player.stackCost')}</span>
           </button>
-          <button
-            class={me.last === 'ranged' ? 'ep-btn ranged last' : 'ep-btn ranged'}
-            disabled={me.stacks <= 0}
-            onClick={() => send({ a: 'send', kind: 'ranged' })}
-          >
-            <span class="ep-big">🏹</span>
-            {t(`epochen.unit.${AGES[me.age]}.ranged`)}
-          </button>
-        </div>
+        ))}
         <button
-          class="ep-btn special"
+          class="ep-btn ep-troop special"
           disabled={!specialReady}
           onClick={() => send({ a: 'special' })}
         >
-          <span class="ep-big">⭐</span>
-          {t(`epochen.unit.${AGES[me.age]}.special`)}
+          {unit(2)}
+          <span class="ep-card-name">{t(`epochen.unit.${age}.special`)}</span>
           <span class="ep-cost">
-            {specialLeft > 0 ? `${Math.ceil(specialLeft / 1000)} s` : `🪙 ${me.specialPrice}`}
+            {specialLeft > 0 ? `${Math.ceil(specialLeft / 1000)} s` : price(me.specialPrice)}
           </span>
         </button>
       </div>
-      <div class="ep-col gold">
-        <div class="ep-gold">
-          🪙 {me.gold}
-          {me.gold >= me.cap && <div class="ep-cap">{t('epochen.player.cap')}</div>}
-        </div>
-        <button
-          class="ep-btn upgrade"
-          disabled={me.upgradeCost === null || me.gold < me.upgradeCost}
-          onClick={() => send({ a: 'upgrade' })}
-        >
-          {t('epochen.player.troops')} {t('epochen.player.level', { n: me.upgrade })}
-          <span class="ep-cost">
-            {me.upgradeCost === null ? t('epochen.player.max') : `🪙 ${me.upgradeCost}`}
-          </span>
-        </button>
-        <div class="ep-turret">
-          <div class="ep-turret-title">
-            {t('epochen.player.turret')}
-            {me.turret && (
+      <button
+        class="ep-btn ep-wide upgrade"
+        disabled={me.upgradeCost === null || me.gold < me.upgradeCost}
+        onClick={() => send({ a: 'upgrade' })}
+      >
+        <span>
+          ⚔️ {t('epochen.player.troops')} {t('epochen.player.level', { n: me.upgrade })}
+        </span>
+        <span class="ep-cost">{price(me.upgradeCost)}</span>
+      </button>
+      <div class={me.turret ? 'ep-turret' : 'ep-turret empty'}>
+        <div class="ep-tslot">
+          {me.turret && (
+            <>
+              <Art id={`t${turretAge}`} make={() => turretPix(turretAge)} color={x.color} />
               <span>
-                {' '}
-                · {t(`epochen.age.${AGES[me.turret.age]}`)}{' '}
+                {t('epochen.player.turret')}
+                <br />
                 {t('epochen.player.level', { n: me.turret.level + 1 })}
               </span>
-            )}
-          </div>
-          <div class="ep-row">
-            <button
-              class="ep-btn tur"
-              disabled={me.turretCost === null || me.gold < me.turretCost}
-              onClick={() => send({ a: 'turret', op: me.turret ? 'upgrade' : 'buy' })}
-            >
-              {me.turret ? t('epochen.player.upgradeTurret') : t('epochen.player.buy')}
-              <span class="ep-cost">
-                {me.turretCost === null ? t('epochen.player.max') : `🪙 ${me.turretCost}`}
-              </span>
-            </button>
-            {me.turret && (
-              <button class="ep-btn sell" onClick={() => send({ a: 'turret', op: 'sell' })}>
-                {t('epochen.player.sell', { n: me.turretSell })}
-              </button>
-            )}
-          </div>
+            </>
+          )}
         </div>
-      </div>
-      <div class="ep-col age">
-        <div class="ep-age-now">{t(`epochen.age.${AGES[me.age]}`)}</div>
-        {me.age < LAST_AGE && (
-          <>
-            <div class="ep-bar gold">
-              <div style={{ width: `${Math.min(100, (me.teamGold / me.ageUpPrice) * 100)}%` }} />
-              <span>{t('epochen.player.teamGold', { n: me.teamGold, p: me.ageUpPrice })}</span>
-            </div>
-            <button class="ep-btn ageup" disabled={!me.canAsk} onClick={() => send({ a: 'ageup' })}>
-              ⏫ {t(`epochen.age.${AGES[me.age + 1]}`)}
-              <span class="ep-cost">
-                {askWait > 0
-                  ? t('epochen.player.ageupWait', { s: Math.ceil(askWait / 1000) })
-                  : t('epochen.player.ageupAsk')}
-              </span>
-            </button>
-          </>
+        <button
+          class="ep-btn tur"
+          disabled={me.turretCost === null || me.gold < me.turretCost}
+          onClick={() => send({ a: 'turret', op: me.turret ? 'upgrade' : 'buy' })}
+        >
+          <span>
+            {me.turret
+              ? t('epochen.player.upgradeTurret')
+              : `${t('epochen.player.turret')}: ${t('epochen.player.buy')}`}
+          </span>
+          <span class="ep-cost">{price(me.turretCost)}</span>
+        </button>
+        {me.turret && (
+          <button class="ep-btn sell" onClick={() => send({ a: 'turret', op: 'sell' })}>
+            <span>{t('epochen.player.sellShort')}</span>
+            <span class="ep-cost">+{me.turretSell}</span>
+          </button>
         )}
-        <div class="ep-pings">
-          {PINGS.map((p) => (
-            <button class={`ep-ping ${p}`} onClick={() => send({ a: 'ping', p })}>
-              {PING_ICON[p]}
-              <span>{t(`epochen.ping.${p}`)}</span>
-            </button>
-          ))}
-        </div>
+      </div>
+      {me.age < LAST_AGE && (
+        <>
+          <div class="ep-bar gold">
+            <div style={{ width: `${Math.min(100, (me.teamGold / me.ageUpPrice) * 100)}%` }} />
+            <span>{t('epochen.player.teamGold', { n: me.teamGold, p: me.ageUpPrice })}</span>
+          </div>
+          <button
+            class="ep-btn ep-wide ageup"
+            disabled={!me.canAsk}
+            onClick={() => send({ a: 'ageup' })}
+          >
+            <span>⏫ {t(`epochen.age.${AGES[me.age + 1]}`)}</span>
+            <span class="ep-cost">
+              {askWait > 0
+                ? t('epochen.player.ageupWait', { s: Math.ceil(askWait / 1000) })
+                : t('epochen.player.ageupAsk')}
+            </span>
+          </button>
+        </>
+      )}
+      <div class="ep-pings">
+        {PINGS.map((p) => (
+          <button class={`ep-ping ${p}`} onClick={() => send({ a: 'ping', p })}>
+            {PING_ICON[p]}
+            <span>{t(`epochen.ping.${p}`)}</span>
+          </button>
+        ))}
       </div>
       {overlays}
     </div>

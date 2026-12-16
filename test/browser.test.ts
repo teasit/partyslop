@@ -580,6 +580,57 @@ test('browser: Pärchenjagd – the grid zooms, a drag never flips a card', { sk
   }
 });
 
+test(
+  'browser: Epochenschlacht – an upright phone fits every control, no gate',
+  { skip },
+  async () => {
+    const ctx = await b.browser.newContext({
+      viewport: { width: 412, height: 785 },
+      hasTouch: true,
+      isMobile: true,
+    });
+    try {
+      for (const fx of ['play', 'rich', 'vote', 'last']) {
+        const { page, errors } = await b.openIn(ctx, `/preview.html?game=epochen&phone=${fx}`);
+        await page.waitForSelector('html[data-preview="ready"]', { timeout: 30_000 });
+        assert.equal(await page.locator('.pp-landscape-gate:visible').count(), 0, `${fx}: no gate`);
+        const m = await page.evaluate<{
+          over: boolean;
+          small: string[];
+          troopsBottom: number;
+          voteTop: number | null;
+          padBottom: number;
+        }>(`(() => {
+        const pad = document.querySelector('.ep-pad');
+        const main = pad.parentElement;
+        const r = (e) => e.getBoundingClientRect();
+        const small = [...pad.querySelectorAll('button')]
+          .filter((e) => !e.closest('.ep-vote') && r(e).height < 48)
+          .map((e) => e.className);
+        const vote = pad.querySelector('.ep-vote');
+        return {
+          over: pad.scrollHeight > pad.clientHeight + 1 || main.scrollHeight > main.clientHeight + 1,
+          small,
+          troopsBottom: r(pad.querySelector('.ep-troops')).bottom,
+          voteTop: vote ? r(vote).top : null,
+          padBottom: [...pad.children].filter((e) => !e.matches('.ep-vote, .ep-toast'))
+            .reduce((a, e) => Math.max(a, r(e).bottom), 0) - r(pad).bottom,
+        };
+      })()`);
+        assert.equal(m.over, false, `${fx}: no scrolling`);
+        assert.ok(m.padBottom <= 0, `${fx}: everything inside the pad (${m.padBottom})`);
+        assert.deepEqual(m.small, [], `${fx}: every button at least 48 px`);
+        if (m.voteTop !== null)
+          assert.ok(m.voteTop >= m.troopsBottom, 'the vote never covers the troops');
+        assert.deepEqual(errors, []);
+        await page.close();
+      }
+    } finally {
+      await ctx.close();
+    }
+  },
+);
+
 for (const [game, scene, stage, a] of [
   ['geo', 'guess', '.wf.geo-p .wf-stage .geo-map-wrap', 'pin'],
   ['wimmel', 'search', '.wf.wm-p .wf-stage .wm-pscene', 'lock'],
@@ -1367,6 +1418,9 @@ test(
       );
       host.send({ t: 'start', gameId: 'epochen', settings: { length: 'normal', roles: true } });
       await host.game('intro');
+      // the roles come after the rules, on a screen of their own
+      host.send({ t: 'next' });
+      await host.game('roles');
       await page.waitForSelector('.ep-desk.pad-dock .ep-btn.role', { timeout: 10_000 });
       // the roles load with the picture above them
       await page.waitForTimeout(500);
@@ -1386,8 +1440,8 @@ test(
       await page.waitForSelector('.ep-btn.role:nth-of-type(2).on');
       await page.keyboard.press('3');
       await page.waitForSelector('.ep-btn.role:nth-of-type(3).on');
-      host.send({ t: 'next' });
-      await page.waitForSelector('.ep-desk.pad-dock .ep-dock', { timeout: 10_000 });
+      // everybody has a role: the battle starts by itself
+      await page.waitForSelector('.ep-desk.pad-dock .ep-dock:not(.roles)', { timeout: 10_000 });
 
       const layout = async (w: number, h: number) => {
         await page.setViewportSize({ width: w, height: h });

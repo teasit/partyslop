@@ -13,6 +13,7 @@ import {
   PHONE_MS,
   PINGS,
   ROLES,
+  ROLES_MS,
   TICK_MS,
   type EpochenMsg,
   type EpochenSettings,
@@ -36,7 +37,7 @@ const TEAM_COLOR_FALLBACK = ['#4a8cff', '#ff4057'];
 
 /**
  * Epochenschlacht: two teams, one lane. The battle itself (troops, turrets, gold, ages) is
- * world.ts; this class runs the intro (the roles), the realtime loop, the AIs that even out the
+ * world.ts; this class runs the intro, the roles, the realtime loop, the AIs that even out the
  * teams, and the views for the TV and the phones.
  */
 class Epochen extends RoundGame<EpochenTypes, EpochenSettings> {
@@ -52,6 +53,7 @@ class Epochen extends RoundGame<EpochenTypes, EpochenSettings> {
   phoneAt = 0;
   startedAt = 0;
   introEndsAt = 0;
+  rolesEndsAt = 0;
 
   constructor(ctx: Epochen['ctx'], s: EpochenSettings) {
     super(ctx, s);
@@ -117,20 +119,49 @@ class Epochen extends RoundGame<EpochenTypes, EpochenSettings> {
       teams: this.teams(),
     });
     this.introPhones();
-    this.after(INTRO_MS, () => this.begin());
+    this.after(INTRO_MS, () => (this.s.roles ? this.roles() : this.begin()));
   }
 
   introPhones() {
     this.ctx.allPlayers((pid) => {
       const c = this.world.byId.get(pid);
-      const team = c?.team ?? 0;
+      return { screen: 'intro', key: c ? 'intro' : 'watch', team: c?.team ?? 0 };
+    });
+  }
+
+  /** The roles: a screen of their own, ROLES_MS long or until every human has one. */
+  roles() {
+    this.phase = 'roles';
+    this.rolesEndsAt = Date.now() + ROLES_MS;
+    this.rolesViews();
+    this.after(ROLES_MS, () => this.begin());
+    const humans = () =>
+      this.world.sides.flatMap((s) => s.cmds.filter((c) => !c.ai).map((c) => c.id));
+    // everybody has one: a moment to see the roles (and still switch), then the battle
+    this.waitFor(
+      (pid) => !!this.world.byId.get(pid)?.role,
+      1500,
+      () => this.begin(),
+      humans,
+    );
+  }
+
+  rolesViews() {
+    const endsAt = this.rolesEndsAt;
+    this.ctx.host({ screen: 'roles', key: 'roles', endsAt, teams: this.teams() });
+    this.ctx.allPlayers((pid) => {
+      const c = this.world.byId.get(pid);
+      if (!c) return { screen: 'intro', key: 'watch', team: 0 };
+      const side = this.world.sides[c.team];
       return {
-        screen: 'intro',
-        key: 'intro',
-        team,
-        roles: this.s.roles,
-        taken: this.world.takenRoles(team).filter((r) => r !== c?.role),
-        role: c?.role ?? null,
+        screen: 'roles',
+        key: 'roles',
+        endsAt,
+        team: c.team,
+        color: this.teamMeta[c.team].color,
+        teamName: this.teamMeta[c.team].name,
+        role: c.role,
+        taken: side.cmds.flatMap((o) => (o.role ? [{ role: o.role, pid: o.id }] : [])),
       };
     });
   }
@@ -301,20 +332,10 @@ class Epochen extends RoundGame<EpochenTypes, EpochenSettings> {
     if (!msg || typeof msg !== 'object') return;
     const c = this.world.byId.get(pid);
     if (!c) return;
-    // the roles are picked in the intro
+    // the roles are picked on a screen of their own; another free one switches
     if (msg.a === 'role') {
-      if (this.phase !== 'intro' || !ROLES.includes(msg.role)) return;
-      if (this.world.pickRole(pid, msg.role)) {
-        this.introPhones();
-        this.ctx.host({
-          screen: 'intro',
-          key: 'intro',
-          endsAt: this.introEndsAt,
-          length: this.s.length,
-          roles: this.s.roles,
-          teams: this.teams(),
-        });
-      }
+      if (this.phase !== 'roles' || !ROLES.includes(msg.role)) return;
+      if (this.world.pickRole(pid, msg.role)) this.rolesViews();
       return;
     }
     if (this.phase !== 'play' || this.world.winner !== null) return;
@@ -346,7 +367,7 @@ class Epochen extends RoundGame<EpochenTypes, EpochenSettings> {
   }
 
   override onHost(msg: { a?: unknown }) {
-    if (msg?.a === 'next' && this.phase === 'intro') this.skip();
+    if (msg?.a === 'next' && (this.phase === 'intro' || this.phase === 'roles')) this.skip();
   }
 
   onLeave() {
@@ -356,6 +377,7 @@ class Epochen extends RoundGame<EpochenTypes, EpochenSettings> {
   override onReconnect() {
     if (this.phase === 'play') this.broadcast(true);
     else if (this.phase === 'intro') this.introPhones();
+    else if (this.phase === 'roles') this.rolesViews();
   }
 
   override dispose() {
@@ -428,14 +450,7 @@ class Epochen extends RoundGame<EpochenTypes, EpochenSettings> {
       for (const pid of this.ctx.participants())
         if (!w.byId.has(pid) && !this.phoneSent.has(pid)) {
           this.phoneSent.set(pid, 'intro');
-          this.ctx.player(pid, {
-            screen: 'intro',
-            key: 'watch',
-            team: 0,
-            roles: false,
-            taken: [],
-            role: null,
-          });
+          this.ctx.player(pid, { screen: 'intro', key: 'watch', team: 0 });
         }
     }
   }
