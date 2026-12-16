@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useState } from 'preact/hooks';
 import { useCss, screenRouter } from '/js/common/ui.js';
-import { screen, useGameEvent, useOnce, type ScreenProps } from '/js/ui/screen.js';
+import { screen, type ScreenProps, useAttention, useGameEvent, useOnce } from '/js/ui/screen.js';
 import {
   Dom,
   Emoji,
@@ -16,6 +16,7 @@ import type { DrawOp } from '/shared/draw-core.js';
 import type { GamePart } from '/shared/protocol.js';
 import type { PlayerApi } from '/js/common/api.js';
 import type { DrawAudienceView, DrawPlayerView, DrawTypes } from '/shared/games/draw.js';
+import { Points } from '/js/ui/scores.js';
 
 type Api = PlayerApi<DrawTypes>;
 /** Fire-and-forget events of the game. */
@@ -185,10 +186,7 @@ function GuesserTurn({ x, api }: { x: WatcherTurn; api: Api }) {
   const word = 'word' in x ? x.word : null;
   const choosing = x.phase === 'choose';
   // 📳 not guessed yet: buzz shortly before the time is up
-  const owes = !choosing && !solved;
-  useEffect(() => {
-    api.attention(owes ? { key: `${x.key}:guess`, endsAt: x.endsAt } : null);
-  }, [owes, x.key, x.endsAt]);
+  useAttention(api, !choosing && !solved ? { key: `${x.key}:guess`, endsAt: x.endsAt } : null);
   useLayoutEffect(() => {
     board.canvas.classList.toggle('hidden', choosing);
   }, [choosing]);
@@ -260,9 +258,7 @@ function End({ data: d, api }: Props<'end'>) {
     <div class="p-center">
       <div class="muted">{t('draw.wordWas')}</div>
       <div class="qp-big">{d.word || '–'}</div>
-      {'mine' in d && (
-        <div class={d.mine ? 'qp-points pop-in' : 'qp-points pop-in zero'}>{`+${d.mine || 0}`}</div>
-      )}
+      {'mine' in d && <Points n={d.mine || 0} />}
       {canSave && (
         <>
           <button

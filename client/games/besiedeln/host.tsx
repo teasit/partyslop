@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useCss, screenRouter } from '/js/common/ui.js';
-import { screen, useGameEvent, useOnce, type ScreenProps } from '/js/ui/screen.js';
+import { screen, useGameEvent, type ScreenProps, useMusic } from '/js/ui/screen.js';
 import { Face, HostIntro, TimerBar } from '/js/ui/components.js';
 import {
   Bank,
@@ -73,11 +73,8 @@ function Play({ data: x, api: base }: Props<'play'>) {
   /** the last roll's dice: the table only has them once the dice landed */
   const [rolled, setRolled] = useState<[number, number] | null>(null);
   useEffect(() => setRolled(null), [t.dice?.join()]);
-  useOnce(() => {
-    // the island: Nordic ambience; Mars: electric ambience
-    if (t.world === 'mars') audio.playMusic('mars');
-    else audio.playMusic('nordic');
-  });
+  // the island: Nordic ambience; Mars: electric ambience
+  useMusic(t.world === 'mars' ? 'mars' : 'nordic');
   useGameEvent<Ev>((e) => {
     const i = island.current;
     if (e.e === 'roll') {
@@ -148,12 +145,7 @@ function Play({ data: x, api: base }: Props<'play'>) {
           <span class="muted">{round}</span>
           <span class="bs-goal">{tr('besiedeln.goal', { n: t.goal })}</span>
         </div>
-        <TimerBar
-          endsAt={endsAt}
-          onSecond={(s) => {
-            if (s <= 5 && s > 0) audio.tick(s <= 3);
-          }}
-        />
+        <TimerBar endsAt={endsAt} tick />
         <div class="bs-seawrap">
           <div class="bs-seabox">
             <IslandView

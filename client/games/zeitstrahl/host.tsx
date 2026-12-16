@@ -1,5 +1,12 @@
 import { useCss, screenRouter } from '/js/common/ui.js';
-import { screen, useCountdown, useGameEvent, useOnce, type ScreenProps } from '/js/ui/screen.js';
+import {
+  screen,
+  useCountdown,
+  useGameEvent,
+  useOnce,
+  type ScreenProps,
+  useMusic,
+} from '/js/ui/screen.js';
 import { Emoji, Face, IntroBar, Rules } from '/js/ui/components.js';
 import { useEverySecond, useTimeLeft } from '/js/ui/time.js';
 import type { GamePart } from '/shared/protocol.js';
@@ -66,11 +73,8 @@ function Logo({ api }: { api: Api }) {
 }
 
 function Intro({ data: d, api }: Props<'intro'>) {
-  const { t, audio } = api;
-  useOnce(() => {
-    audio.playMusic('sunny');
-    return () => audio.fadeOutMusic(0.6);
-  });
+  const { t } = api;
+  useMusic('sunny', { fade: 0.6 });
   const rules = [1, 2, 3, 4].map((n) => t(`zeitstrahl.intro.rule${n}`, { target: d.target }));
   return (
     <div class="sq-intro">
@@ -108,10 +112,7 @@ function PlayerStrip({ players, api }: { players: ZeitPlayerInfo[]; api: Api }) 
 
 function Place({ data: d, api }: Props<'place'>) {
   const { t, audio } = api;
-  useOnce(() => {
-    audio.playMusic('thinking');
-    return () => audio.fadeOutMusic(0.4);
-  });
+  useMusic('thinking', { fade: 0.4 });
   useGameEvent<Ev>((e) => {
     if (e.e === 'place') audio.submit();
     if (e.e === 'buy') audio.coin();

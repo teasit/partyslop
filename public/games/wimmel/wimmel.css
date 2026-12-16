@@ -1,31 +1,6 @@
 /* ============================================================ Wimmelbild */
 .wm-scene {
-  position: relative;
-  overflow: hidden;
   background: #1b2140;
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
-  --zoom: 1;
-}
-.wm-inner {
-  position: relative;
-  width: 100%;
-  transform-origin: 0 0;
-}
-.wm-img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  image-rendering: pixelated;
-  pointer-events: none;
-}
-.wm-over {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
 }
 .wm-dim {
   fill: #0a0c1ccc;
@@ -51,20 +26,7 @@
     stroke: var(--yellow);
   }
 }
-.wm-markers {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-.wm-marker {
-  position: absolute;
-  transform: translate(-50%, -50%) scale(calc(1 / var(--zoom)));
-  line-height: 0;
-}
-.wm-marker.face canvas {
-  box-shadow: 0 0 0 2px var(--line);
-}
-.wm-marker.arrow {
+.wm-scene .pm-marker.arrow {
   transform: translate(-50%, -110%) scale(calc(1 / var(--zoom)));
   transform-origin: 50% 110%;
   z-index: 3;
@@ -81,8 +43,7 @@
     transform: translateY(-6px);
   }
 }
-.wm-pin {
-  position: absolute;
+.wm-scene .pm-pin {
   width: 12px;
   height: 12px;
   border-radius: 50%;
@@ -90,23 +51,22 @@
   box-shadow:
     0 0 0 2px var(--line),
     inset 0 0 0 2px var(--line);
-  transform: translate(-50%, -50%) scale(calc(1 / var(--zoom)));
 }
-.wm-pin::before,
-.wm-pin::after {
+.wm-scene .pm-pin::before,
+.wm-scene .pm-pin::after {
   content: '';
   position: absolute;
   background: var(--yellow);
   box-shadow: 0 0 0 1px var(--line);
 }
-.wm-pin::before {
+.wm-scene .pm-pin::before {
   left: 50%;
   top: -12px;
   bottom: -12px;
   width: 2px;
   transform: translateX(-50%);
 }
-.wm-pin::after {
+.wm-scene .pm-pin::after {
   top: 50%;
   left: -12px;
   right: -12px;

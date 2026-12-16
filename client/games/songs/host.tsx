@@ -2,7 +2,7 @@ import { render } from 'preact';
 import { useEffect, useMemo, useRef } from 'preact/hooks';
 import { signal, type Signal } from '@preact/signals';
 import { useCss, screenRouter } from '/js/common/ui.js';
-import { screen, useGameEvent, type ScreenProps } from '/js/ui/screen.js';
+import { screen, useGameEvent, type ScreenProps, useMusic } from '/js/ui/screen.js';
 import { Dom, Emoji, Face, IconText, IntroBar } from '/js/ui/components.js';
 import { timeColor, useEverySecond, useTimeLeft } from '/js/ui/time.js';
 import { SongPlayer } from './song-player.js';
@@ -110,8 +110,9 @@ export function mount(root: HTMLElement, api: Api) {
   document.body.append(ytBox);
   const player = new SongPlayer(ytBox);
   const { audio } = api;
-  // a music quiz needs sound: music muted in an earlier game comes back at 50 %
-  if (audio.musicMuted || audio.musicLevel === 0) {
+  // a music quiz needs sound: music muted in an earlier game comes back at 50 % – where the lobby's
+  // sound plays, not on a PC that shows the TV's picture
+  if (api.speaker && (audio.musicMuted || audio.musicLevel === 0)) {
     audio.setMusicLevel(0.5);
     audio.setMusicMuted(false);
   }
@@ -126,7 +127,8 @@ export function mount(root: HTMLElement, api: Api) {
   let current: View | null = null;
   /** turned to zero while a song plays: say so (like the autoplay block) */
   const checkMuted = () => {
-    muted.value = audio.externalVol === 0 && (current?.screen === 'listen' || player.playing);
+    muted.value =
+      api.speaker && audio.externalVol === 0 && (current?.screen === 'listen' || player.playing);
   };
   const offVolume = audio.onVolumeChange(() => {
     player.setGain(audio.externalVol);
@@ -134,8 +136,8 @@ export function mount(root: HTMLElement, api: Api) {
   });
   player.onStart = () => (blocked.value = null);
   player.onBlocked = (resume) => (blocked.value = resume);
-  // the countdown on the phones starts once the clip is audible here (read-only TV views can't
-  // send – the server goes on after a while anyway)
+  // the countdown on the phones starts once the clip is audible here (only where the lobby's sound
+  // plays – from other TV views it isn't sent)
   player.onPlaying = () => {
     if (current?.screen === 'listen') api.game({ a: 'playing', round: current.round });
   };
@@ -192,11 +194,8 @@ function Header({ api, d }: { api: Api; d: V<'listen'> | V<'reveal'> | V<'intro'
 }
 
 function Intro({ data: d, api }: ScreenProps<V<'intro'>, Api>) {
-  const { t, audio } = api;
-  useEffect(() => {
-    audio.playMusic('boogie');
-    return () => audio.fadeOutMusic(0.6);
-  }, []);
+  const { t } = api;
+  useMusic('boogie', { fade: 0.6 });
   const rules =
     d.mode === 'timeline'
       ? [1, 2, 3, 4].map((n) => t(`songs.intro.timeline${n}`, { target: d.target }))

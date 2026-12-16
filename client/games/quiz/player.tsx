@@ -8,6 +8,7 @@ import type { GamePart } from '/shared/protocol.js';
 import type { PlayerApi } from '/js/common/api.js';
 import { fmtAnswer } from '/js/common/i18n.js';
 import type { QuizPlayerView, QuizTypes } from '/shared/games/quiz.js';
+import { PlayerScores, Points } from '/js/ui/scores.js';
 
 type Api = PlayerApi<QuizTypes>;
 /** Fire-and-forget events of the game. */
@@ -28,7 +29,7 @@ export function mount(root: HTMLElement, api: Api) {
       intro: screen(Intro),
       question: screen(Question),
       reveal: screen(Reveal),
-      scores: screen(Scores),
+      scores: screen(PlayerScores),
       wait: screen(Wait),
     },
     { fallback: screen(Wait) },
@@ -191,7 +192,7 @@ function Reveal({ data, api }: Props<'reveal'>) {
   return (
     <div class="p-center qp">
       {m.exact && <div class="qp-big pop-in">{t('quiz.exact')}</div>}
-      <div class={m.points ? 'qp-points pop-in' : 'qp-points pop-in zero'}>{`+${m.points}`}</div>
+      <Points n={m.points} />
       <div class="muted">{points(m.points)}</div>
       <div class="panel qp-result">
         <div>{t('quiz.player.correct')}</div>
@@ -210,24 +211,10 @@ function Reveal({ data, api }: Props<'reveal'>) {
   );
 }
 
-function Scores({ data, api }: Props<'scores'>) {
-  const { t } = api;
-  return (
-    <div class="p-center qp">
-      {data.rank ? (
-        <div class="qp-big">{t('quiz.player.rank', { rank: data.rank, total: data.players })}</div>
-      ) : null}
-      <div class="title">{t('quiz.player.total', { n: data.score })}</div>
-      {data.delta ? <div class="qp-points pop-in">{`+${data.delta}`}</div> : null}
-      <div class="muted blink">{t('quiz.player.wait')}</div>
-    </div>
-  );
-}
-
 function Wait({ api }: ScreenProps<View, Api>) {
   return (
     <div class="p-center">
-      <div class="muted blink">{api.t('quiz.player.wait')}</div>
+      <div class="muted blink">{api.t('common.wait')}</div>
     </div>
   );
 }

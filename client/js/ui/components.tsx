@@ -2,6 +2,7 @@
  * Shared Preact components for game screens (see ./screen.tsx). They render the same markup and
  * CSS classes as the DOM helpers in ../common/ui.ts, so they look the same and can be mixed.
  */
+import { usePageLayout } from './layout.js';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren, HTMLAttributes } from 'preact';
 import {
@@ -227,7 +228,8 @@ export function GameIcon({ id, size = 32, icon }: { id: string; size?: number; i
 export { timeColor };
 
 /**
- * Countdown bar that empties until `endsAt` (server time). `onSecond(sec)` once
+ * Countdown bar that empties until `endsAt` (server time). `tick`: the last 5 seconds (or so many)
+ * are heard on the TV, the last 3 louder. `onSecond(sec)` once
  * per remaining second (ticking sounds), `onEnd` at zero. Bar and seconds change without a
  * re-render (signals, see ./time.ts).
  */
@@ -235,17 +237,21 @@ export function TimerBar({
   endsAt,
   cls = 'tbar',
   label = false,
+  tick = false,
   onSecond,
   onEnd,
 }: {
   endsAt: number | null | undefined;
   cls?: string;
   label?: boolean;
+  tick?: boolean | number;
   onSecond?: (sec: number) => void;
   onEnd?: () => void;
 }) {
   const left = useTimeLeft(endsAt);
+  const from = tick === true ? 5 : Number(tick);
   useEverySecond(left, (sec) => {
+    if (sec > 0 && sec <= from) audio.tick(sec <= 3);
     onSecond?.(sec);
     if (sec === 0) onEnd?.();
   });
@@ -398,8 +404,11 @@ export function PlayerIntro({
   children?: ComponentChildren;
 }) {
   const hint = useMemo(() => (landscape ? landscapeHint() : null), [landscape]);
+  const box = useRef<HTMLDivElement>(null);
+  // a PC shows only the TV picture (it has the rules) – unless there is something to press here
+  usePageLayout('watch', () => !box.current!.querySelector('button, input, textarea, select'));
   return (
-    <div class="p-center g-pintro">
+    <div class="p-center g-pintro" ref={box}>
       {before}
       <GameIcon id={game} size={80} />
       <div class="qp-big">{title}</div>

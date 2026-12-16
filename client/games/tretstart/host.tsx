@@ -1,5 +1,5 @@
 import { useCss, screenRouter } from '/js/common/ui.js';
-import { screen, useGameEvent, useOnce, type ScreenProps } from '/js/ui/screen.js';
+import { screen, useGameEvent, useOnce, type ScreenProps, useMusic } from '/js/ui/screen.js';
 import { DoneFaces, Face, HostIntro, TimerBar } from '/js/ui/components.js';
 import { useEverySecond, useTimeLeft } from '/js/ui/time.js';
 import type { GamePart } from '/shared/protocol.js';
@@ -84,10 +84,7 @@ function Intro({ data: d, api }: Props<'intro'>) {
 
 function Prep({ data: d, api }: Props<'prep'>) {
   const { t, audio } = api;
-  useOnce(() => {
-    audio.playMusic('puzzle');
-    return () => audio.fadeOutMusic(0.6);
-  });
+  useMusic('puzzle', { fade: 0.6 });
   useGameEvent<Ev>((e) => e.e === 'ready' && audio.submit());
   const players = d.order.map((pid) => api.player(pid));
   return (
@@ -134,10 +131,7 @@ function Pitch({ data: d, api }: Props<'pitch'>) {
 
 function Invest({ data: d, api }: Props<'invest'>) {
   const { t, audio } = api;
-  useOnce(() => {
-    audio.playMusic('tension');
-    return () => audio.fadeOutMusic(0.4);
-  });
+  useMusic('tension', { fade: 0.4 });
   useGameEvent<Ev>((e) => e.e === 'invest' && audio.coin());
   const players = d.investors.map((pid) => api.player(pid));
   return (
@@ -156,7 +150,7 @@ function Invest({ data: d, api }: Props<'invest'>) {
         <DoneFaces players={players} done={(pid) => d.done.includes(pid)} />
         <div>{t('tretstart.invest.done', { n: d.done.length, total: d.investors.length })}</div>
       </div>
-      <TimerBar endsAt={d.endsAt} onSecond={(s) => s <= 5 && s > 0 && audio.tick(true)} />
+      <TimerBar endsAt={d.endsAt} tick />
     </div>
   );
 }

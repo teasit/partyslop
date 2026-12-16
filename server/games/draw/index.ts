@@ -546,14 +546,8 @@ class Draw extends RoundGame<DrawTypes, DrawSettings> {
   }
 
   finish() {
-    this.phase = 'done';
-    const { ctx } = this;
-    const standings = this.standings();
-    const winners = standings.filter((r) => r.rank === 1 && r.score > 0);
-    if (standings.length >= 3 && winners.length === 1) ctx.unlock(winners[0].pid, 'picasso');
-    ctx.content().markUsed(this.used);
-    ctx.save();
-    ctx.finish(standings.map((r) => ({ id: r.pid, score: r.score })));
+    this.ctx.content().markUsed(this.used);
+    this.finishRanked('picasso');
   }
 
   // ---------------------------------------------------------------- plumbing

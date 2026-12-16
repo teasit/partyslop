@@ -12,10 +12,11 @@ import {
 } from '/js/ui/components.js';
 import { WideFrame, WideTable, useWide } from '/js/ui/wide.js';
 import { useKeys } from '/js/ui/keys.js';
-import { mapView } from './map.js';
+import { GeoMap } from './map.js';
 import type { GamePart } from '/shared/protocol.js';
 import type { PlayerApi } from '/js/common/api.js';
 import type { GeoPlayerView, GeoTypes, XY } from '/shared/games/geo.js';
+import { PlayerScores, Points } from '/js/ui/scores.js';
 
 type Api = PlayerApi<GeoTypes>;
 /** Fire-and-forget events of the game. */
@@ -32,7 +33,12 @@ export function mount(root: HTMLElement, api: Api) {
   return screenRouter<View, Api, Ev>(
     root,
     api,
-    { intro: screen(Intro), guess: screen(Guess), reveal: screen(Reveal), scores: screen(Scores) },
+    {
+      intro: screen(Intro),
+      guess: screen(Guess),
+      reveal: screen(Reveal),
+      scores: screen(PlayerScores),
+    },
     { fallback: screen(Wait) },
   );
 }
@@ -51,12 +57,13 @@ function Guess({ data: d, api }: Props<'guess'>) {
   const sent = useSignal(!!d.pin);
   const map = useWidget(
     () => {
-      const m = mapView(d.map, {
+      const m = new GeoMap(d.map, {
         interactive: true,
         onPin(xy: XY) {
           if (sent.value) return;
           vibrate(10);
           pin.value = xy;
+          m.setPin(xy);
         },
       });
       if (d.pin) m.setPin(d.pin);
@@ -145,7 +152,7 @@ function Reveal({ data: d, api }: Props<'reveal'>) {
   const { t, fmt, vibrate, faceEl, emojiImg } = api;
   const map = useWidget(
     () => {
-      const m = mapView(d.map);
+      const m = new GeoMap(d.map);
       m.addMarker(d.target, emojiImg('🚩', 28), 'flag');
       // the others' pins too (as on the TV), mine with its line to the flag
       for (const r of d.results)
@@ -172,13 +179,7 @@ function Reveal({ data: d, api }: Props<'reveal'>) {
         mine={
           <>
             <div class="geo-pname">{d.name}</div>
-            {d.mine ? (
-              <div class={d.mine.points ? 'qp-points pop-in' : 'qp-points pop-in zero'}>
-                +{d.mine.points}
-              </div>
-            ) : (
-              <div class="big">{t('geo.player.noPin')}</div>
-            )}
+            {d.mine ? <Points n={d.mine.points} /> : <div class="big">{t('geo.player.noPin')}</div>}
             {d.mine && <div class="center">{t('geo.player.distance', { n: fmt(d.mine.km) })}</div>}
             {d.info && <div class="muted center">{d.info}</div>}
           </>
@@ -198,13 +199,7 @@ function Reveal({ data: d, api }: Props<'reveal'>) {
   return (
     <div class="g-col geo-p">
       <div class="geo-pname">{d.name}</div>
-      {d.mine ? (
-        <div class={d.mine.points ? 'qp-points pop-in' : 'qp-points pop-in zero'}>
-          +{d.mine.points}
-        </div>
-      ) : (
-        <div class="big">{t('geo.player.noPin')}</div>
-      )}
+      {d.mine ? <Points n={d.mine.points} /> : <div class="big">{t('geo.player.noPin')}</div>}
       {d.mine && <div class="center">{t('geo.player.distance', { n: fmt(d.mine.km) })}</div>}
       <div class="geo-map-wrap" ref={box} />
       {d.info && <div class="muted center">{d.info}</div>}
@@ -219,20 +214,6 @@ function Reveal({ data: d, api }: Props<'reveal'>) {
           </div>
         ))}
       </div>
-    </div>
-  );
-}
-
-function Scores({ data: d, api }: Props<'scores'>) {
-  const { t, fmt } = api;
-  return (
-    <div class="p-center">
-      {d.rank && (
-        <div class="qp-big">{t('quiz.player.rank', { rank: d.rank, total: d.players })}</div>
-      )}
-      <div class="title">{fmt(d.score ?? 0)}</div>
-      {d.delta ? <div class="qp-points pop-in">+{d.delta}</div> : null}
-      <div class="muted blink">{t('common.wait')}</div>
     </div>
   );
 }

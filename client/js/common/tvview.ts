@@ -17,12 +17,12 @@ export interface TvView {
   setWanted(on: boolean): void;
   /**
    * no TV in the lobby, this is the owner's phone: the TV view runs even while it isn't shown
-   * (hidden, `?embed&speaker`) – it passes the game's sound on to the phones with 🔊 on
+   * (hidden, `data-speaker` on the frame) – it passes the game's sound on to the phones with 🔊 on
    */
   setSpeaker(on: boolean): void;
   /**
    * this is the lobby's owner: the picture is the TV lobby with the VIP's buttons
-   * (`?embed&control`) – on a PC the owner hosts and plays in one window
+   * (`data-control` on the frame) – on a PC the owner hosts and plays in one window
    */
   setControl(on: boolean): void;
   /** the page shows a game in its PC layout (WideFrame): no picture next to it, 📺 opens it */
@@ -121,10 +121,10 @@ export function createTvView({
     button.setAttribute('aria-pressed', String(shown));
     // the frame only runs while it is seen (a 3D game in a hidden frame would cost battery) – or
     // while it is the lobby's speaker (hidden, it doesn't draw)
-    const src =
-      (shown || speaker || pc) && code
-        ? `/tv/${code}?embed${speaker ? '&speaker' : ''}${control ? '&control' : ''}`
-        : '';
+    const src = (shown || speaker || pc) && code ? `/tv/${code}?embed` : '';
+    // its roles: the host screen follows them while it runs (a TV that joins doesn't reload it)
+    frame.toggleAttribute('data-speaker', speaker);
+    frame.toggleAttribute('data-control', control);
     if (frame.getAttribute('src') !== src) {
       if (src) frame.setAttribute('src', src);
       else frame.removeAttribute('src');

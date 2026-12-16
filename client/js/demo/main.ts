@@ -44,6 +44,7 @@ const api: HostApi = {
   players: () => [...state.players.values()],
   room: () => null,
   audio,
+  speaker: true,
   t,
   fmt,
   points,
@@ -92,6 +93,7 @@ let mod: HostModule | null = null;
 function mount(key: string, factory: (el: HTMLElement) => Screen | void): Screen {
   if (current.key === key && current.inst) return current.inst;
   current.inst?.destroy?.();
+  audio.setIntensity(0);
   clear(app);
   const el = h('div.screen');
   app.append(el);
@@ -132,6 +134,7 @@ function ranking(view: Extract<HostView, { screen: 'podium' }>) {
 
 function ended(reason: string) {
   current.inst?.destroy?.();
+  audio.setIntensity(0);
   current = { key: 'end', inst: {} };
   audio.fadeOutMusic(0.5);
   const texts: Record<string, string> = {

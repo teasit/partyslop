@@ -101,11 +101,12 @@ for the sound effects (zero mutes). On the TV it also shows the track and skips 
 (⏮ ⏭). On the phone it plays the TV's music and sound effects on the phone itself – for a group
 that isn't in the room with the TV, e.g. in Besiedeln, which can be played without one. Phones start
 muted; the TV sends its track and the names of its sound effects only to the phones whose sound is
-on, and every phone synthesizes them itself (nothing is streamed).
+on, and every phone synthesizes them itself (nothing is streamed). With the track it sends where the
+track is and how tense the music is: phones and PCs play in step with the TV.
 
 Without a TV (a lobby hosted on a phone), the owner's phone is the **speaker**: it runs the TV view
-hidden in the background, and that view passes the game's music and sound effects on as a TV
-would. The owner's sound starts on (unless they turned it off); the other phones can turn theirs
+hidden in the background, and that view makes the game's music and sound effects (on the page's own
+engine, so nothing plays twice) and passes them on as a TV would. The owner's sound starts on (unless they turned it off); the other phones can turn theirs
 on. Once a TV connects, it takes over. A PC (not a phone) has its sound on by default while no TV
 is connected – it is where the game is seen.
 

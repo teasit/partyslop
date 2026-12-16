@@ -9,7 +9,8 @@ import { Shake } from '/js/common/shake.js';
 
 /** the avatars at a quarter of their canvas: about one tile wide (the stage renders at 4×) */
 const AVATAR_SCALE = 0.25;
-import { Application, Container, Graphics, Sprite, Texture, TextureSource } from '/vendor/pixi.mjs';
+import { Container, Graphics, Sprite, Texture } from '/vendor/pixi.mjs';
+import { Stage2D } from '/js/common/stage2d.js';
 import {
   beltDir,
   decodeTiles,
@@ -107,10 +108,7 @@ interface Particle {
 
 const hex = (c: string) => parseInt((c || '#ffffff').replace('#', '').slice(0, 6), 16) || 0xffffff;
 
-export class BlastStage {
-  app = new Application();
-  ready: Promise<void>;
-  destroyed = false;
+export class BlastStage extends Stage2D {
   w: number;
   h: number;
   tiles: Uint8Array;
@@ -152,10 +150,9 @@ export class BlastStage {
   shake = new Shake(2.2);
   clock = 0;
   pending: ArenaTick[] = [];
+  looks: Look[];
   /** DOM elements that follow a bomber (emotes over the head) */
   attached: { el: HTMLElement; pid: string; until: number }[] = [];
-  /** the textures this stage made (destroyed with it – never Texture.EMPTY, the stages share it) */
-  owned: Texture[] = [];
 
   constructor(
     parent: HTMLElement,
@@ -168,32 +165,25 @@ export class BlastStage {
       looks,
     }: { w: number; h: number; tiles: string; feats?: string; theme: Theme; looks: Look[] },
   ) {
+    super(parent, {
+      width: w * T,
+      height: h * T,
+      background: 0x111111,
+      cls: 'bl-canvas',
+      // 4×: the avatars keep their pixels (the tiles are nearest-scaled pixel art anyway)
+      resolution: 4,
+    });
     this.w = w;
     this.h = h;
     this.tiles = decodeTiles(tiles);
     this.feats = feats ? decodeTiles(feats) : new Uint8Array(w * h);
     this.theme = theme;
-    TextureSource.defaultOptions.scaleMode = 'nearest';
-    this.ready = this.app
-      .init({
-        width: w * T,
-        height: h * T,
-        background: 0x111111,
-        antialias: false,
-        // 4×: the avatars keep their pixels (the tiles are nearest-scaled pixel art anyway)
-        resolution: 4,
-        roundPixels: true,
-        preference: 'webgl',
-      })
-      .then(() => {
-        if (this.destroyed) return;
-        const cv = this.app.canvas;
-        cv.classList.add('bl-canvas');
-        parent.append(cv);
-        this.build(looks);
-        for (const t of this.pending.splice(0)) this.push(t);
-        this.app.ticker.add((tk) => this.frame(tk.deltaMS / 1000));
-      });
+    this.looks = looks;
+  }
+
+  override start() {
+    this.build(this.looks);
+    for (const t of this.pending.splice(0)) this.push(t);
   }
 
   build(looks: Look[]) {
@@ -501,7 +491,7 @@ export class BlastStage {
 
   // ------------------------------------------------------------------ every frame
 
-  frame(dt: number) {
+  override frame(dt: number) {
     this.clock += dt;
     const k = Math.min(1, (performance.now() - this.tickAt) / TICK_MS);
     const blink = Math.floor(this.clock * 10) % 2 === 0;
@@ -629,12 +619,8 @@ export class BlastStage {
     this.world.position.set(Math.round(o.x * SHAKE_PX), Math.round(o.y * SHAKE_PX));
   }
 
-  destroy() {
-    this.destroyed = true;
+  override destroy() {
     for (const a of this.attached) a.el.remove();
-    this.ready.then(() => {
-      this.app.destroy(true, { children: true });
-      for (const t of this.owned) t.destroy(true);
-    });
+    super.destroy();
   }
 }

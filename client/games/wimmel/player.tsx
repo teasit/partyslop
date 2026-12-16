@@ -4,13 +4,14 @@ import { useCss, screenRouter } from '/js/common/ui.js';
 import { screen, useOnce, type ScreenProps } from '/js/ui/screen.js';
 import { PlayerIntro, PlayerMessage, TimerBar, useMount, useWidget } from '/js/ui/components.js';
 import { serverClock } from '/js/ui/time.js';
-import { sceneView } from './view.js';
+import { SceneView } from './view.js';
 import { markEl, Poster, Sprite } from './poster.js';
 import { MAX_MISSES } from '/shared/games/wimmel.js';
 import { WideFrame, useWide } from '/js/ui/wide.js';
 import { useKeys } from '/js/ui/keys.js';
 import type { PlayerApi } from '/js/common/api.js';
 import type { WimmelPlayerView, WimmelTypes, XY } from '/shared/games/wimmel.js';
+import { PlayerScores, Points } from '/js/ui/scores.js';
 
 type Api = PlayerApi<WimmelTypes>;
 type View = WimmelPlayerView;
@@ -31,7 +32,7 @@ export function mount(root: HTMLElement, api: Api) {
       wanted: screen(Wanted),
       search: screen(Search),
       reveal: screen(Reveal),
-      scores: screen(Scores),
+      scores: screen(PlayerScores),
     },
     { cls: 'wimmel', fallback: screen(Fallback) },
   );
@@ -85,7 +86,7 @@ function Search({ data: x, api }: Props<'search'>) {
   latest.current = { locked, frozen, sending };
   const view = useWidget(
     () =>
-      sceneView(x.scene, {
+      new SceneView(x.scene, {
         interactive: true,
         onPin(xy) {
           const s = latest.current;
@@ -239,7 +240,7 @@ function Search({ data: x, api }: Props<'search'>) {
 function Reveal({ data: d, api }: Props<'reveal'>) {
   const { t, fmt, vibrate } = api;
   const view = useWidget(
-    () => sceneView(d.scene, { interactive: true }),
+    () => new SceneView(d.scene, { interactive: true }),
     (v) => v.destroy(),
   );
   // the picture fits itself into its box (it measures its parent)
@@ -264,7 +265,7 @@ function Reveal({ data: d, api }: Props<'reveal'>) {
         mine={
           <>
             {m && m.ms != null ? (
-              <div class="qp-points pop-in">{`+${m.points}`}</div>
+              <Points n={m.points} />
             ) : (
               <div class="big">{t('wimmel.player.notFound')}</div>
             )}
@@ -278,7 +279,7 @@ function Reveal({ data: d, api }: Props<'reveal'>) {
   return (
     <div class="g-col wm-p">
       {m && m.ms != null ? (
-        <div class="qp-points pop-in">{`+${m.points}`}</div>
+        <Points n={m.points} />
       ) : (
         <div class="big">{t('wimmel.player.notFound')}</div>
       )}
@@ -286,20 +287,6 @@ function Reveal({ data: d, api }: Props<'reveal'>) {
         <div class="center">{t('wimmel.secs', { n: fmt(Math.round(m.ms / 100) / 10) })}</div>
       )}
       <div class="wm-pscene" ref={box} />
-    </div>
-  );
-}
-
-function Scores({ data: d, api }: Props<'scores'>) {
-  const { t, fmt } = api;
-  return (
-    <div class="p-center">
-      {d.rank ? (
-        <div class="qp-big">{t('quiz.player.rank', { rank: d.rank, total: d.players })}</div>
-      ) : null}
-      <div class="title">{fmt(d.score ?? 0)}</div>
-      {d.delta ? <div class="qp-points pop-in">{`+${d.delta}`}</div> : null}
-      <div class="muted blink">{t('common.wait')}</div>
     </div>
   );
 }

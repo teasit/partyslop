@@ -4,7 +4,7 @@ import type { ComponentChildren } from 'preact';
 import { useCss, screenRouter } from '/js/common/ui.js';
 import { chipStack } from '/js/common/pixel.js';
 import { fmtAnswer } from '/js/common/i18n.js';
-import { screen, useGameEvent, useOnce, type ScreenProps } from '/js/ui/screen.js';
+import { screen, useGameEvent, type ScreenProps, useMusic } from '/js/ui/screen.js';
 import { Dom, Emoji, Face, GameIcon, IconText, IntroBar } from '/js/ui/components.js';
 import { serverClock } from '/js/ui/time.js';
 import type { GamePart } from '/shared/protocol.js';
@@ -32,7 +32,6 @@ export function mount(root: HTMLElement, api: Api) {
       fallback: screen((p: ScreenProps<View, Api>) => (
         <Table data={p.data as V<'table'>} api={p.api} />
       )),
-      onDestroy: () => api.audio.setIntensity(0),
     },
   );
 }
@@ -57,10 +56,8 @@ function stakes(d: V<'table'>, clock: number): number {
 // --------------------------------------------------------------------- intro
 
 function Intro({ data, api }: Props<'intro'>) {
-  const { t, fmt, audio } = api;
-  useOnce(() => {
-    audio.playMusic('casino');
-  });
+  const { t, fmt } = api;
+  useMusic('casino');
   return (
     <div class="pk-intro">
       <div class="pk-logo">

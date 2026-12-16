@@ -3,7 +3,7 @@ import { useComputed, useSignal, useSignalEffect } from '@preact/signals';
 import type { ComponentChildren } from 'preact';
 import { sleep } from '/js/common/dom.js';
 import { useCss, screenRouter } from '/js/common/ui.js';
-import { screen, useGameEvent, useOnce, type ScreenProps } from '/js/ui/screen.js';
+import { screen, useGameEvent, useOnce, type ScreenProps, useMusic } from '/js/ui/screen.js';
 import { Emoji, Face, GameIcon } from '/js/ui/components.js';
 import { useEverySecond, useTimeLeft } from '/js/ui/time.js';
 import type { GamePart } from '/shared/protocol.js';
@@ -37,10 +37,7 @@ export function mount(root: HTMLElement, api: Api) {
     },
     {
       cls: 'quiz',
-      onDestroy() {
-        api.audio.setIntensity(0);
-        api.audio.fadeOutMusic(0.3);
-      },
+      onDestroy: () => api.audio.fadeOutMusic(0.3),
     },
   );
 }
@@ -105,10 +102,8 @@ function animateNumber(
 // -------------------------------------------------------------------- intro
 
 function Intro({ data, api }: Props<'intro'>) {
-  const { t, audio } = api;
-  useOnce(() => {
-    audio.playMusic('thinking');
-  });
+  const { t } = api;
+  useMusic('thinking');
   const p = data.points;
   const ns = data.ns || 'quiz';
   const left = useTimeLeft(data.endsAt);

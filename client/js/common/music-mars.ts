@@ -8,6 +8,10 @@
 import type { Chip, Song } from './audio.ts';
 import { note, phrase } from './music-puzzle.ts';
 
+/** The first note of a track: how fast it is there (seconds), and how loud (of the drone). */
+const OPENING = 0.15;
+const OPENING_LEVEL = 2;
+
 const midi = (m: number) => 440 * 2 ** ((m - 69) / 12);
 
 /** 'D3 A3 D4 F4' → MIDI notes */
@@ -248,6 +252,9 @@ function mars(
     drone(bar, len, notes, v = 1, fade = 3) {
       at(bar * S, (a, t, d) => {
         for (const n of notes) pad(a, 'drone', n, t, len * S * d, fade * S * d, 1 - 2 / len, v);
+        // the track opens with it: heard at once, making room while the long ones swell in
+        const top = notes.at(-1)!;
+        if (bar === 0) pad(a, 'drone', top, t, fade * S * d, OPENING, 0.1, OPENING_LEVEL * v);
       });
     },
     pads(bar, chords, each, kind, v = 1) {
@@ -396,6 +403,7 @@ function mars(
   });
   return {
     bars: total / 16,
+    drones: true,
     bpm: () => bpm,
     step(a, s, t, _i, d) {
       for (const cue of cues[s % total]) cue(a, t, d);

@@ -16,6 +16,8 @@
 import { createContext, render, type ComponentType } from 'preact';
 import { useContext, useEffect, useLayoutEffect, useRef } from 'preact/hooks';
 import { effect } from '@preact/signals';
+import type { Attention } from '../common/attention.js';
+import type { Chip } from '../common/audio.js';
 import type { SubScreen } from '../common/ui.js';
 import type { Emote } from '/shared/protocol.js';
 import { useTimeLeft } from './time.js';
@@ -30,6 +32,7 @@ type EmoteFn = (pid: string, emote: Emote) => boolean;
 
 interface ScreenCtx {
   root: HTMLElement;
+  audio?: Pick<Chip, 'playMusic' | 'setIntensity' | 'fadeOutMusic'>;
   listeners: Set<Listener>;
   emote: EmoteFn | null;
 }
@@ -39,7 +42,8 @@ const Ctx = createContext<ScreenCtx | null>(null);
 /** A component → a screen factory for screenRouter. */
 export function screen<D, A, E = unknown>(Component: ComponentType<ScreenProps<D, A>>) {
   return (root: HTMLElement, data: D, api: A): SubScreen<D, E> => {
-    const ctx: ScreenCtx = { root, listeners: new Set(), emote: null };
+    const { audio } = api as Pick<ScreenCtx, 'audio'>;
+    const ctx: ScreenCtx = { root, audio, listeners: new Set(), emote: null };
     const draw = (d: D) =>
       render(
         <Ctx.Provider value={ctx}>
@@ -119,6 +123,35 @@ export function useCountdown(
   latest.current = frame;
   const left = useTimeLeft(endsAt);
   useLayoutEffect(() => effect(() => latest.current(left.ms.value, left.fraction.value)), [left]);
+}
+
+/**
+ * TV: the music of this screen (a song or a playlist, see /js/common/audio.ts) and how tense it is
+ * (0..1) when the screen starts. The same music in the next screen plays on; `fade`: it fades out
+ * over so many seconds when this one ends. What happens in the game can change the intensity with
+ * `audio.setIntensity`; the app resets it after the game.
+ */
+export function useMusic(
+  name: string,
+  { intensity = 0, fade }: { intensity?: number; fade?: number } = {},
+) {
+  const { audio } = useScreen();
+  useOnce(() => {
+    audio?.setIntensity(intensity);
+    audio?.playMusic(name);
+    if (fade) return () => audio?.fadeOutMusic(fade);
+  });
+}
+
+/**
+ * Phone: 📳 the player still owes something (an answer, a vote, their turn) – null: no more. The
+ * phone buzzes shortly before `endsAt`, with `turn` at once (see `api.attention`).
+ */
+export function useAttention(api: { attention(a: Attention | null): void }, due: Attention | null) {
+  const { key, endsAt, turn } = due ?? {};
+  useEffect(() => {
+    api.attention(key ? { key, endsAt, turn } : null);
+  }, [key, endsAt, turn]);
 }
 
 /** `effect` once when the screen starts, its cleanup when it ends (music, sounds, timers). */

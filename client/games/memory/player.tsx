@@ -1,7 +1,13 @@
 import { useEffect } from 'preact/hooks';
 import { useCss, screenRouter } from '/js/common/ui.js';
 import { landscapeOnly } from '/js/common/landscape.js';
-import { screen, useGameEvent, useScreenRoot, type ScreenProps } from '/js/ui/screen.js';
+import {
+  screen,
+  type ScreenProps,
+  useAttention,
+  useGameEvent,
+  useScreenRoot,
+} from '/js/ui/screen.js';
 import { PlayerIntro, PlayerMessage } from '/js/ui/components.js';
 import { WideFrame, WideTable, useWide } from '/js/ui/wide.js';
 import { Board } from './board.js';
@@ -66,10 +72,10 @@ function BoardScreen({ data: x, api }: Props<'board'>) {
     if (e.e === 'yourTurn') vibrate([60, 40, 60]);
   });
   // 📳 the turn passes on at endsAt (a new one after every flip): buzz shortly before
-  const owes = x.myTurn && !!x.endsAt && !x.done;
-  useEffect(() => {
-    api.attention(owes ? { key: `${x.key}:${x.endsAt}`, endsAt: x.endsAt } : null);
-  }, [owes, x.key, x.endsAt]);
+  useAttention(
+    api,
+    x.myTurn && !!x.endsAt && !x.done ? { key: `${x.key}:${x.endsAt}`, endsAt: x.endsAt } : null,
+  );
   const me = api.me();
   const mine = x.players.find((p) => p.pid === me?.id)?.score || 0;
   const myTeam = x.teams.find((tm) => tm.id === x.myTeam);

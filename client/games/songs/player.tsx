@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { useCss, screenRouter } from '/js/common/ui.js';
-import { screen, useOnce, type ScreenProps } from '/js/ui/screen.js';
+import { screen, type ScreenProps, useAttention, useOnce } from '/js/ui/screen.js';
 import { Emoji, GameIcon, NumberPad } from '/js/ui/components.js';
 import { useTimeLeft } from '/js/ui/time.js';
 import type { GamePart } from '/shared/protocol.js';
@@ -252,10 +252,7 @@ function Place({ data: d, api }: Props<'place'>) {
 function Year({ data: d, api }: Props<'year'>) {
   const { t, vibrate } = api;
   const [named, setNamed] = useNamed(d);
-  const owes = d.guess == null;
-  useEffect(() => {
-    api.attention(owes ? { key: d.key, endsAt: d.endsAt } : null);
-  }, [owes, d.key, d.endsAt]);
+  useAttention(api, d.guess == null ? d : null);
   return (
     <div class="sqp">
       <TopBar d={d} api={api} />

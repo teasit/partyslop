@@ -3,7 +3,8 @@
  * pixelated. The sky, the mountains and the hills behind, the two bases with their turrets at the
  * ends, the troops in between (smoothed between the ticks), shots and puffs.
  */
-import { Application, Container, Graphics, Sprite, Texture, TextureSource } from 'pixi.js';
+import { Container, Graphics, Sprite, Texture } from '/vendor/pixi.mjs';
+import { Stage2D } from '/js/common/stage2d.js';
 import {
   BASE_FRONT,
   LANE_W,
@@ -252,10 +253,7 @@ interface Puff {
   size: number;
 }
 
-export class EpochenStage {
-  app = new Application();
-  ready: Promise<void>;
-  destroyed = false;
+export class EpochenStage extends Stage2D {
   bg = new Sprite();
   bases = [new Sprite(), new Sprite()];
   turrets: Sprite[][] = [[], []];
@@ -264,7 +262,6 @@ export class EpochenStage {
   fx = new Graphics();
   units = new Map<number, ShownUnit>();
   tex = new Map<string, Texture>();
-  owned: Texture[] = [];
   flights: Flight[] = [];
   puffs: Puff[] = [];
   colors: string[];
@@ -277,37 +274,23 @@ export class EpochenStage {
   ok = false;
 
   constructor(parent: HTMLElement, colors: string[]) {
+    super(parent, { width: W, height: H, cls: 'ep-canvas' });
     this.colors = colors;
-    TextureSource.defaultOptions.scaleMode = 'nearest';
-    this.ready = this.app
-      .init({
-        width: W,
-        height: H,
-        background: 0x0b0420,
-        antialias: false,
-        resolution: 1,
-        roundPixels: true,
-        preference: 'webgl',
-      })
-      .then(() => {
-        if (this.destroyed) return;
-        this.ok = true;
-        const cv = this.app.canvas;
-        cv.classList.add('ep-canvas');
-        parent.append(cv);
-        this.app.stage.addChild(this.bg, ...this.bases);
-        for (const team of [0, 1])
-          for (let i = 0; i < 4; i++) {
-            const s = new Sprite();
-            s.visible = false;
-            this.turrets[team].push(s);
-            this.app.stage.addChild(s);
-          }
-        this.app.stage.addChild(this.pips, this.unitLayer, this.fx);
-        this.unitLayer.sortableChildren = true;
-        this.app.ticker.add((tk) => this.frame(tk.deltaMS / 1000));
-        for (const f of this.pending.splice(0)) f();
-      });
+  }
+
+  override start() {
+    this.ok = true;
+    this.app.stage.addChild(this.bg, ...this.bases);
+    for (const team of [0, 1])
+      for (let i = 0; i < 4; i++) {
+        const s = new Sprite();
+        s.visible = false;
+        this.turrets[team].push(s);
+        this.app.stage.addChild(s);
+      }
+    this.app.stage.addChild(this.pips, this.unitLayer, this.fx);
+    this.unitLayer.sortableChildren = true;
+    for (const f of this.pending.splice(0)) f();
   }
 
   /** runs now when the stage is ready, else once it is */
@@ -500,7 +483,7 @@ export class EpochenStage {
     return [x / W, y / H];
   }
 
-  frame(dt: number) {
+  override frame(dt: number) {
     this.time += dt;
     const k = Math.min(1, dt * 10);
     // ranged troops stack on one spot: the pile fans out backwards and up a little
@@ -580,15 +563,9 @@ export class EpochenStage {
     });
   }
 
-  destroy() {
-    this.destroyed = true;
-    for (const t of this.tex.values()) t.destroy(true);
-    for (const t of this.owned) t.destroy(true);
-    try {
-      this.app.destroy(true, { children: true });
-    } catch {
-      // not initialised yet
-    }
+  override destroy() {
+    this.owned.push(...this.tex.values());
+    super.destroy();
   }
 }
 

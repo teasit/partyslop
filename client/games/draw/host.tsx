@@ -1,6 +1,6 @@
 import { useLayoutEffect, useRef } from 'preact/hooks';
 import { useCss, screenRouter } from '/js/common/ui.js';
-import { screen, useGameEvent, useOnce, type ScreenProps } from '/js/ui/screen.js';
+import { screen, useGameEvent, useOnce, useMusic, type ScreenProps } from '/js/ui/screen.js';
 import {
   Avatar,
   Dom,
@@ -37,7 +37,7 @@ export function mount(root: HTMLElement, api: Api) {
     root,
     { ...api, shared },
     { intro: screen(Intro), turn: screen(Turn), end: screen(End) },
-    { cls: 'draw', onDestroy: () => api.audio.setIntensity(0) },
+    { cls: 'draw' },
   );
 }
 
@@ -116,8 +116,8 @@ function Turn({ data: x, api }: Props<'turn'>) {
     api.shared.ops = [];
     return new DrawBoard({ cls: 'draw-canvas.dr-board' });
   });
+  useMusic('puzzle');
   useOnce(() => {
-    audio.playMusic('puzzle');
     api.game({ a: 'sync' });
   });
   useGameEvent<Ev>((e) => {
@@ -186,13 +186,7 @@ function Turn({ data: x, api }: Props<'turn'>) {
               )}
             </div>
           </div>
-          <TimerBar
-            endsAt={x.endsAt}
-            label
-            onSecond={(s) => {
-              if (s <= 10 && s > 0) audio.tick(s <= 3);
-            }}
-          />
+          <TimerBar endsAt={x.endsAt} label tick={10} />
         </div>
         <div class="panel dr-side right">
           <div class="dr-feed-box">
