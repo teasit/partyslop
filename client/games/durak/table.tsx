@@ -1,4 +1,4 @@
-import { PlayingCard } from '/js/ui/cards.js';
+import { Pile, PlayingCard, Suit } from '/js/ui/cards.js';
 import type { BaseApi } from '/js/common/api.js';
 import type { DurakEvent, DurakTable } from '/shared/games/durak.js';
 
@@ -64,6 +64,56 @@ export function Table({
           <div class="pcard empty" />
         </div>
       ))}
+    </div>
+  );
+}
+
+/**
+ * The deck with the trump card under it, its count and the trump suit – the left of the table on
+ * the TV and on a PC. `w` is a card's width, `suit` the trump icon's size in px.
+ */
+export function Deck({
+  t,
+  d,
+  w,
+  suit,
+}: {
+  t: BaseApi['t'];
+  d: Pick<DurakTable, 'trumpCard' | 'trump' | 'deck'>;
+  w: string;
+  suit: number;
+}) {
+  return (
+    <div class="dk-side">
+      <div class="dk-deck">
+        {d.deck > 0 && <PlayingCard card={d.trumpCard} cls="dk-trumpcard" w={w} />}
+        <Pile count={d.deck} w={w} />
+        <div class="muted">{t('durak.deck')}</div>
+      </div>
+      <div class="dk-trump">
+        <Suit suit={d.trump} size={suit} />
+        {t('durak.trump')}
+      </div>
+    </div>
+  );
+}
+
+/** The discard pile – the right of the table on the TV and on a PC. */
+export function Discard({
+  t,
+  d,
+  w,
+}: {
+  t: BaseApi['t'];
+  d: Pick<DurakTable, 'discard'>;
+  w: string;
+}) {
+  return (
+    <div class="dk-side">
+      <div class="dk-discard">
+        <Pile count={d.discard} w={w} />
+        <div class="muted">{t('durak.discard')}</div>
+      </div>
     </div>
   );
 }

@@ -6,7 +6,7 @@ import { Hand, PlayingCard, Suit } from '/js/ui/cards.js';
 import { rankOf, cardDrag, type CardDrag, type DropVerdict } from '/js/common/cards.js';
 import { WideFrame, WideTable, useWide } from '/js/ui/wide.js';
 import { useKeys } from '/js/ui/keys.js';
-import { Table } from './table.js';
+import { Deck, Discard, Table } from './table.js';
 import type { GamePart } from '/shared/protocol.js';
 import type { PlayerApi } from '/js/common/api.js';
 import {
@@ -288,7 +288,8 @@ function TableScreen({ data: x, api }: Props<'table'>) {
     </div>
   );
   // a PC: the table big with my hand along its bottom (the same cards as on the TV), my moves and
-  // everybody's seat on the right
+  // everybody's seat on the right. The deck (with the trump) and the discard pile flank the table as
+  // on the TV, so no small trump-and-deck counter in my panel
   if (wide)
     return (
       <WideFrame
@@ -296,14 +297,17 @@ function TableScreen({ data: x, api }: Props<'table'>) {
         fill
         stage={
           <div class="dkp-stage">
-            {table('72px')}
+            <div class="dkp-board">
+              <Deck t={t} d={x} w="64px" suit={28} />
+              {table('72px')}
+              <Discard t={t} d={x} w="56px" />
+            </div>
             {handEl('76px')}
           </div>
         }
         mine={
           <>
             <TimerBar endsAt={x.closing ? null : x.endsAt} />
-            {trump}
             {buttons}
             <div class="muted dkp-keys">{t('durak.player.keys')}</div>
           </>

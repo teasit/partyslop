@@ -419,8 +419,24 @@
   flex-direction: column;
   gap: 10px;
 }
-.dkp.wf .dkp-table {
+/* the deck with the trump left of the table, the discard pile right of it – as on the TV */
+.dkp.wf .dkp-board {
   flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 140px minmax(0, 1fr) 140px;
+  gap: 24px;
+}
+.dkp.wf .dkp-board .dk-side {
+  gap: 24px;
+}
+.dkp.wf .dkp-board .dk-deck .dk-trumpcard {
+  top: 12px;
+}
+.dkp.wf .dkp-board .dk-trump {
+  gap: 8px;
+}
+.dkp.wf .dkp-table {
   min-height: 0;
 }
 .dkp.wf .dkp-hand {

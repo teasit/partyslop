@@ -3,10 +3,10 @@ import { useCss, screenRouter } from '/js/common/ui.js';
 import { screen, useGameEvent, useOnce, type ScreenProps } from '/js/ui/screen.js';
 import { Bust, Dom, HostIntro, IconText, TimerBar } from '/js/ui/components.js';
 import { bustScale } from '/js/common/bust.js';
-import { Pile, PlayingCard, Suit } from '/js/ui/cards.js';
+import { PlayingCard, Suit } from '/js/ui/cards.js';
 import { SUIT_NAME } from '/js/common/cards.js';
 import { reactAvatars, wearClownHat, type Pose } from '/js/common/pixel.js';
-import { eventText, Table } from './table.js';
+import { Deck, Discard, eventText, Table } from './table.js';
 import type { GamePart } from '/shared/protocol.js';
 import type { HostApi } from '/js/common/api.js';
 import type { DurakHostView, DurakSeat, DurakTypes } from '/shared/games/durak.js';
@@ -189,17 +189,7 @@ function TableScreen({ data: x, api }: Props<'table'>) {
         ))}
       </div>
       <div class="dk-main">
-        <div class="dk-side">
-          <div class="dk-deck">
-            {x.deck > 0 && <PlayingCard card={x.trumpCard} cls="dk-trumpcard" w="5vw" />}
-            <Pile count={x.deck} w="5vw" />
-            <div class="muted">{t('durak.deck')}</div>
-          </div>
-          <div class="dk-trump">
-            <Suit suit={x.trump} size={36} />
-            {t('durak.trump')}
-          </div>
-        </div>
+        <Deck t={t} d={x} w="5vw" suit={36} />
         <div class="dk-center">
           <Table d={x} cw="6.8vw" />
           {x.taking && (
@@ -208,12 +198,7 @@ function TableScreen({ data: x, api }: Props<'table'>) {
             </div>
           )}
         </div>
-        <div class="dk-side">
-          <div class="dk-discard">
-            <Pile count={x.discard} w="4vw" />
-            <div class="muted">{t('durak.discard')}</div>
-          </div>
-        </div>
+        <Discard t={t} d={x} w="4vw" />
       </div>
       <div class="dk-ticker">
         {ticker.map(({ ev, s }) => (
