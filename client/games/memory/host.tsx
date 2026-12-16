@@ -136,12 +136,7 @@ function BoardScreen({ data: x, api }: Props<'board'>) {
           </>
         )}
       </div>
-      <TimerBar
-        endsAt={x.endsAt || null}
-        onSecond={(s) => {
-          if (s <= 5 && s > 0) audio.tick(s <= 2);
-        }}
-      />
+      <TimerBar endsAt={x.endsAt || null} tick />
       <div class="mm-board-wrap">
         <Board api={api} cards={x.cards} teams={x.teams} size={64} />
       </div>

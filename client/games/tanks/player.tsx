@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import { useCss, screenRouter } from '/js/common/ui.js';
 import { padSession } from '/js/common/controller/index.js';
-import { screen, useGameEvent, type ScreenProps } from '/js/ui/screen.js';
+import { screen, type ScreenProps, useAttention, useGameEvent } from '/js/ui/screen.js';
 import { Emoji, Face, PlayerIntro, TimerBar } from '/js/ui/components.js';
 import { ZoomView } from '/js/common/zoom.js';
 import { useWide } from '/js/ui/wide.js';
@@ -613,14 +613,12 @@ function Play({ data: x, api }: Props<'play'>) {
   const hp = mine ? Math.max(0, mine.hp) : 0;
   const noFuel = fuelLeft() <= 0;
   // 📳 my shot: buzz now (one after another) and shortly before the time is up
-  const owes = x.phase === 'aim' && alive && !ready && myGo();
-  useEffect(() => {
-    api.attention(
-      owes
-        ? { key: `${x.key}:${x.turn}:${x.active ?? ''}`, endsAt: x.endsAt, turn: !!x.active }
-        : null,
-    );
-  }, [owes, x.key, x.turn, x.active, x.endsAt]);
+  useAttention(
+    api,
+    x.phase === 'aim' && alive && !ready && myGo()
+      ? { key: `${x.key}:${x.turn}:${x.active ?? ''}`, endsAt: x.endsAt, turn: !!x.active }
+      : null,
+  );
   let msg = '';
   let msgCls = '';
   if (x.phase === 'over') {

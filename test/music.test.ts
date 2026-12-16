@@ -757,7 +757,9 @@ test('music: the host screen in a page plays on the page’s engine, only where 
   assert.equal(dings, 0);
   chip.ctx = null;
   // no TV: this device makes the sound – the same engine, the same volume
+  // (the TV went while the picture was on: what it asked for last starts by itself)
   chip.leads = true;
+  assert.equal(chip.wanted, 'menu');
   view.playMusic('menu');
   view.setIntensity(0.7);
   assert.equal(chip.wanted, 'menu');

@@ -1000,3 +1000,46 @@ img.emoji.inline {
 .topbar.folded > :not(.topbar-fold) {
   display: none !important;
 }
+
+/* a picture with pins (/js/common/pinmap.js) */
+.pm {
+  position: relative;
+  overflow: hidden;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  --zoom: 1;
+}
+.pm-inner {
+  position: relative;
+  width: 100%;
+  transform-origin: 0 0;
+}
+.pm-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.pm-over,
+.pm-markers {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+}
+/* the same size at every zoom */
+.pm-marker,
+.pm-pin {
+  position: absolute;
+  transform: translate(-50%, -50%) scale(calc(1 / var(--zoom)));
+}
+.pm-marker {
+  line-height: 0;
+}
+.pm-marker.face canvas {
+  box-shadow: 0 0 0 2px var(--line);
+}

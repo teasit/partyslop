@@ -80,18 +80,17 @@ if (!state.code) location.replace('/');
  */
 const embed = new URLSearchParams(location.search).has('embed');
 /**
- * `?embed&speaker`: the owner's device in a lobby without a TV runs this view (a phone: in the
+ * Its roles, as attributes of the frame – they come and go while it runs:
+ * `data-speaker`: the owner's device in a lobby without a TV (a phone: this view runs in the
  * background) – it makes the lobby's sound and passes it on to the phones with 🔊 on, like a TV
- * (the server takes them only while no TV is connected, Room.isSpeaker)
+ * (the server takes them only while no TV is connected, Room.isSpeaker).
+ * `data-control`: the owner plays on a big screen – the TV lobby in the player page with the VIP's
+ * buttons (no TV of its own: the server takes the lobby commands from it while its host login is
+ * the lobby's owner, Room.onPanelMessage).
  */
-const speaker = embed && new URLSearchParams(location.search).has('speaker');
-/**
- * `?embed&control`: the owner plays on a big screen – the TV lobby in the player page with the
- * VIP's buttons (no TV of its own: the server takes the lobby commands from it while its host login
- * is the lobby's owner, Room.onPanelMessage)
- */
-const control = embed && new URLSearchParams(location.search).has('control');
-if (control) document.body.classList.add('control');
+const frame = embed ? (window.frameElement as HTMLElement | null) : null;
+const isSpeaker = () => !!frame?.hasAttribute('data-speaker');
+const hasControl = () => !!frame?.hasAttribute('data-control');
 if (embed) {
   document.body.classList.add('embed');
 }
@@ -129,7 +128,7 @@ if (viewer && state.code) {
 
 const ws = connect<ServerToHost, HostToServer>(onMessage, {
   path: viewer ? '/ws/tv' : '/ws/host',
-  query: () => (state.code ? `room=${state.code}${control ? '&panel' : ''}` : ''),
+  query: () => (state.code ? `room=${state.code}` : ''),
   onOpen: () => {
     state.connected = true;
     musicReported = '';
@@ -223,17 +222,19 @@ const api: HostApi = {
   // the TV view sends nothing (the server would drop it anyway) – but Kritzeln needs its canvas,
   // and the speaker tells Song Quiz that the clip is on
   send: (msg) => {
-    if (!viewer || control) ws.send(msg);
+    if (!viewer || hasControl()) ws.send(msg);
   },
   game: (msg) => {
     const { a } = msg as { a?: string };
-    if (!viewer || a === 'sync' || (speaker && a === 'playing')) ws.send({ t: 'game', ...msg });
+    if (!viewer || a === 'sync' || (isSpeaker() && a === 'playing')) ws.send({ t: 'game', ...msg });
   },
   player: (pid) => state.players.get(pid) || unknownPlayer(pid),
   players: () => [...state.players.values()],
   room: () => state.room,
   audio,
-  speaker: !viewer || speaker,
+  get speaker() {
+    return !viewer || isSpeaker();
+  },
   t,
   fmt,
   points,
@@ -267,7 +268,7 @@ let musicReportTimer: ReturnType<typeof setTimeout> | null = null;
 let musicSync: MusicSync | null = null;
 let syncStale = true;
 function reportMusic(now = false) {
-  if (viewer && !speaker) return;
+  if (viewer && !isSpeaker()) return;
   if (musicReportTimer) {
     // a new track doesn't wait for the slider
     if (!now) return;
@@ -327,8 +328,22 @@ audio.onVolumeChange(() => reportMusic());
 reportMusic();
 // the phones with sound on play the TV's sound effects too (a viewer's TV passes on nothing,
 // except the speaker)
-if (!viewer || speaker)
-  audio.relaySfx(SFX_NAMES, (name, args) => ws.send({ t: 'sfx', name: name as SfxName, args }));
+audio.relaySfx(SFX_NAMES, (name, args) => {
+  if (!viewer || isSpeaker()) ws.send({ t: 'sfx', name: name as SfxName, args });
+});
+if (frame) {
+  const onRoles = () => {
+    document.body.classList.toggle('control', hasControl());
+    // the room forgot the music of the TV that went
+    musicReported = '';
+    syncStale = true;
+    reportMusic(true);
+  };
+  onRoles();
+  new MutationObserver(onRoles).observe(frame, {
+    attributeFilter: ['data-speaker', 'data-control'],
+  });
+}
 const topbar = createTopbar({
   send: (cmd) => ws.send({ t: cmd }),
   sound: sound.el,

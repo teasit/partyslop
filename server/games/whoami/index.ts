@@ -367,14 +367,8 @@ class WhoAmI extends RoundGame<WhoAmITypes, WhoAmISettings> {
   }
 
   finish() {
-    this.phase = 'done';
-    const { ctx } = this;
-    const standings = this.standings();
-    const winners = standings.filter((r) => r.rank === 1 && r.score > 0);
-    if (standings.length >= 3 && winners.length === 1) ctx.unlock(winners[0].pid, 'whoami_champ');
-    ctx.content().markUsed(this.figures.map((f) => f.key));
-    ctx.save();
-    ctx.finish(standings.map((r) => ({ id: r.pid, score: r.score })));
+    this.ctx.content().markUsed(this.figures.map((f) => f.key));
+    this.finishRanked('whoami_champ');
   }
 
   // ------------------------------------------------------------------ plumbing

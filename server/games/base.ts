@@ -3,6 +3,13 @@ import type { Standing } from '../../shared/games/common.ts';
 
 export type { Standing };
 
+/** The views of `sendStandings` (a game's own view types contain them). */
+interface StandingsTypes {
+  host: { screen: 'scores'; key: string; standings: Standing[]; last: boolean };
+  player: { screen: 'scores'; key: string; players: number } & Partial<Standing>;
+  audience: { screen: 'wait'; key: string };
+}
+
 /**
  * Small base class for round based games: one pending step at a time (`after`), which the host
  * can skip with "Weiter" (`skip`), "go on when everybody is done" (`waitFor`), plus score keeping
@@ -102,6 +109,36 @@ export class RoundGame<G = {}, S = Settings> implements GameInstance<G> {
 
   standings(): Standing[] {
     return rankScores([...this.scores].map(([pid, score]) => ({ pid, score })));
+  }
+
+  /**
+   * The standings between two rounds: on the TV, the own place on the phones (`Scores` /
+   * `PlayerScores` of /js/ui/scores.js), the audience waits. `deltas`: the points of this round.
+   */
+  sendStandings(key: string, last: boolean, deltas?: Record<string, number>): Standing[] {
+    this.phase = 'scores';
+    const standings = this.standings().map((r) =>
+      deltas ? { ...r, delta: deltas[r.pid] || 0 } : r,
+    );
+    const by = new Map(standings.map((r) => [r.pid, r]));
+    const ctx = this.ctx as unknown as GameCtx<StandingsTypes>;
+    ctx.host({ screen: 'scores', key, standings, last });
+    ctx.allPlayers((pid) => ({ screen: 'scores', key, ...by.get(pid), players: standings.length }));
+    ctx.audience({ screen: 'wait', key });
+    return standings;
+  }
+
+  /**
+   * The game is over: the winner alone at the top (of three or more) gets `achievement`. Saves and
+   * hands the scores to the podium.
+   */
+  finishRanked(achievement: string) {
+    this.phase = 'done';
+    const standings = this.standings();
+    const winners = standings.filter((r) => r.rank === 1 && r.score > 0);
+    if (standings.length >= 3 && winners.length === 1) this.ctx.unlock(winners[0].pid, achievement);
+    this.ctx.save();
+    this.ctx.finish(standings.map((r) => ({ id: r.pid, score: r.score })));
   }
 
   /** A player's name for the AI moderator. */

@@ -1,19 +1,12 @@
 import { useEffect, useState } from 'preact/hooks';
 import { useCss, screenRouter } from '/js/common/ui.js';
 import { screen, useGameEvent, type ScreenProps, useMusic } from '/js/ui/screen.js';
-import {
-  DoneFaces,
-  Face,
-  HostIntro,
-  Standings,
-  TimerBar,
-  useMount,
-  useWidget,
-} from '/js/ui/components.js';
-import { mapView } from './map.js';
+import { DoneFaces, Face, HostIntro, TimerBar, useMount, useWidget } from '/js/ui/components.js';
+import { GeoMap } from './map.js';
 import type { GamePart } from '/shared/protocol.js';
 import type { HostApi } from '/js/common/api.js';
 import type { GeoHostView, GeoTypes } from '/shared/games/geo.js';
+import { Scores } from '/js/ui/scores.js';
 
 type Api = HostApi<GeoTypes>;
 /** Fire-and-forget events of the game. */
@@ -82,7 +75,7 @@ function Guess({ data: x, api }: Props<'guess'>) {
     if (e.e === 'done') audio.submit();
   });
   const map = useWidget(
-    () => mapView(x.map),
+    () => new GeoMap(x.map),
     (m) => m.destroy(),
   );
   const box = useMount<HTMLDivElement>(map.el);
@@ -105,13 +98,7 @@ function Guess({ data: x, api }: Props<'guess'>) {
         </div>
         <div class="geo-map-box" ref={box} />
       </div>
-      <TimerBar
-        endsAt={x.endsAt}
-        label
-        onSecond={(s) => {
-          if (s <= 5 && s > 0) audio.tick(s <= 3);
-        }}
-      />
+      <TimerBar endsAt={x.endsAt} label tick />
     </>
   );
 }
@@ -119,7 +106,7 @@ function Guess({ data: x, api }: Props<'guess'>) {
 function Reveal({ data: d, api }: Props<'reveal'>) {
   const { t, audio, faceEl, emojiImg, fmt } = api;
   const map = useWidget(
-    () => mapView(d.map),
+    () => new GeoMap(d.map),
     (m) => m.destroy(),
   );
   const box = useMount<HTMLDivElement>(map.el);
@@ -182,16 +169,5 @@ function Reveal({ data: d, api }: Props<'reveal'>) {
         <div class="geo-map-box" ref={box} />
       </div>
     </>
-  );
-}
-
-function Scores({ data: d, api }: Props<'scores'>) {
-  return (
-    <Standings
-      api={api}
-      standings={d.standings}
-      title={api.t(d.last ? 'common.finalStandings' : 'common.standings')}
-      label={(s) => api.fmt(s)}
-    />
   );
 }

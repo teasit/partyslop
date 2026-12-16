@@ -109,7 +109,7 @@ function SideInfo({
 }
 
 function Panel({ api, b, n }: { api: Api; b: MuehleBoard; n: number }) {
-  const { t, audio } = api;
+  const { t } = api;
   const res = resultText(api, b);
   // for a moment: the side that lost a piece, and the end of the game
   const [moment, showMoment] = useMoment<{ pid: string; mood: Mood }>();
@@ -132,12 +132,7 @@ function Panel({ api, b, n }: { api: Api; b: MuehleBoard; n: number }) {
         <div class="mh-center">
           <Board b={b} />
         </div>
-        <TimerBar
-          endsAt={b.result ? null : b.endsAt}
-          onSecond={(s) => {
-            if (s <= 5 && s > 0) audio.tick(s <= 3);
-          }}
-        />
+        <TimerBar endsAt={b.result ? null : b.endsAt} tick />
         <div class="mh-status">
           {res ? (
             <>

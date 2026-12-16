@@ -3,10 +3,17 @@
 // test-impact: browser
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { newHost } from './helpers.ts';
+import { Client, newDevice, newHost, openHost, req } from './helpers.ts';
 import { skip, useBrowser } from './browser-kit.ts';
 
 const b = useBrowser({ MODERATOR_PROVIDER: 'mock' });
+
+/** A guest's phone in the lobby (its cookie). */
+async function guestOf(code: string) {
+  const cookie = await newDevice(b.srv, code);
+  await req('POST', `${b.srv.P}/api/profiles`, { cookie, body: { name: 'Gast' } });
+  return cookie;
+}
 
 test('browser: the TV lobby and the remote share their controls', { skip }, async () => {
   const { cookie } = await newHost(b.srv, 'LobbyHost');
@@ -96,5 +103,48 @@ test('browser: the TV lobby and the remote share their controls', { skip }, asyn
   } finally {
     await phones.close();
     await tvs.close();
+  }
+});
+
+test('browser: a TV comes and goes, the picture on a PC runs on', { skip }, async () => {
+  const { cookie } = await newHost(b.srv, 'DeskHost');
+  const [name, value] = cookie.split('=');
+  const ctx = await b.browser.newContext({ viewport: { width: 1440, height: 900 } });
+  await ctx.addCookies([{ name, value, url: b.srv.P }]);
+  try {
+    const { page, errors } = await b.openIn(ctx, '/?host');
+    await page.waitForURL(/\/tv\/[A-Z]{5}$/, { timeout: 10_000 });
+    const code = page.url().slice(-5);
+    await page.click('.play-here', { timeout: 10_000 });
+    const frame = (attr: string) => page.waitForSelector(`.tv-frame${attr}`, { timeout: 10_000 });
+    await frame('[data-speaker][data-control]');
+    await page.frameLocator('.tv-frame').locator('.game-card').first().waitFor();
+    await page.evaluate(`document.querySelector('.tv-frame').contentWindow.__same = true`);
+    const same = () =>
+      page.evaluate(`document.querySelector('.tv-frame').contentWindow.__same === true`);
+    const guest = new Client(`ws://127.0.0.1:${b.srv.PP}/ws?room=${code}`, await guestOf(code));
+    await guest.wait((m) => m.t === 'room');
+    guest.send({ t: 'sound', on: true });
+    await guest.wait((m) => m.t === 'music' && !!m.track, 10_000, 'the lobby music of the PC');
+    // a TV: it makes the sound now
+    const tv = await openHost(b.srv, code, cookie);
+    await frame(':not([data-speaker])[data-control]');
+    const music = { vol: 50, muted: false, track: 'mars', play: 'mars' };
+    tv.send({ t: 'audio', music });
+    await guest.wait((m) => m.t === 'music' && m.track === 'mars', 5_000, "the TV's music");
+    // … and off again: the PC's music is back by itself
+    guest.msgs.length = 0;
+    tv.close();
+    await frame('[data-speaker]');
+    await guest.wait(
+      (m) => m.t === 'music' && !!m.track && m.track !== 'mars',
+      5_000,
+      'the music of the PC again',
+    );
+    assert.equal(await same(), true, 'the host screen was not loaded again');
+    guest.close();
+    assert.deepEqual(errors, []);
+  } finally {
+    await ctx.close();
   }
 });

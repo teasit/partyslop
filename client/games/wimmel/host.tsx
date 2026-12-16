@@ -2,13 +2,14 @@ import { useEffect, useLayoutEffect, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import { useCss, screenRouter } from '/js/common/ui.js';
 import { screen, useGameEvent, useOnce, type ScreenProps, useMusic } from '/js/ui/screen.js';
-import { Face, HostIntro, Standings, TimerBar, useMount, useWidget } from '/js/ui/components.js';
-import { sceneView } from './view.js';
+import { Face, HostIntro, TimerBar, useMount, useWidget } from '/js/ui/components.js';
+import { SceneView } from './view.js';
 import { markEl, Poster } from './poster.js';
 import { MAX_MISSES } from '/shared/games/wimmel.js';
 import type { GamePart } from '/shared/protocol.js';
 import type { HostApi } from '/js/common/api.js';
 import type { WimmelHostView, WimmelTypes } from '/shared/games/wimmel.js';
+import { Scores } from '/js/ui/scores.js';
 
 type Api = HostApi<WimmelTypes>;
 /** Fire-and-forget events of the game. */
@@ -92,7 +93,7 @@ function Search({ data: x, api }: Props<'search'>) {
   const { t, audio } = api;
   useMusic('thinking', { intensity: 0.3 });
   const view = useWidget(
-    () => sceneView(x.scene),
+    () => new SceneView(x.scene),
     (v) => v.destroy(),
   );
   // the picture fits itself into its box (it measures its parent)
@@ -144,13 +145,7 @@ function Search({ data: x, api }: Props<'search'>) {
         </div>
         <div class="wm-scene-box" ref={box} />
       </div>
-      <TimerBar
-        endsAt={x.endsAt}
-        label
-        onSecond={(s) => {
-          if (s <= 5 && s > 0) audio.tick(s <= 3);
-        }}
-      />
+      <TimerBar endsAt={x.endsAt} label tick />
     </>
   );
 }
@@ -158,7 +153,7 @@ function Search({ data: x, api }: Props<'search'>) {
 function Reveal({ data: d, api }: Props<'reveal'>) {
   const { t, audio, fmt } = api;
   const view = useWidget(
-    () => sceneView(d.scene),
+    () => new SceneView(d.scene),
     (v) => v.destroy(),
   );
   // the picture fits itself into its box (it measures its parent)
@@ -228,16 +223,5 @@ function Reveal({ data: d, api }: Props<'reveal'>) {
         <div class="wm-scene-box" ref={box} />
       </div>
     </>
-  );
-}
-
-function Scores({ data: d, api }: Props<'scores'>) {
-  return (
-    <Standings
-      api={api}
-      standings={d.standings}
-      title={api.t(d.last ? 'common.finalStandings' : 'common.standings')}
-      label={(s) => api.fmt(s)}
-    />
   );
 }

@@ -905,7 +905,7 @@ body.focus .emote-pop img {
 .viewer #app button {
   visibility: hidden;
 }
-/* the owner's lobby in the player page (?embed&control): the TV lobby with its buttons */
+/* the owner's lobby in the player page (?embed, data-control on the frame): the TV lobby with its buttons */
 .viewer.control #app {
   pointer-events: auto;
 }

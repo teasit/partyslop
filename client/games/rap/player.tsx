@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import { useCss, screenRouter } from '/js/common/ui.js';
 import { Lyrics } from './lines.js';
-import { screen, useGameEvent, useOnce, type ScreenProps } from '/js/ui/screen.js';
+import { screen, type ScreenProps, useAttention, useOnce } from '/js/ui/screen.js';
 import {
   Emoji,
   Face,
@@ -25,7 +25,10 @@ import {
   type RapAudienceView,
   type RapPlayerView,
   type RapTypes,
+  type VoteOption,
 } from '/shared/games/rap.js';
+import { AllDone, PhoneVote } from '/js/ui/vote.js';
+import { PlayerScores, Points } from '/js/ui/scores.js';
 
 type Api = PlayerApi<RapTypes>;
 /** Fire-and-forget events of the game. */
@@ -50,7 +53,7 @@ export function mount(root: HTMLElement, api: Api) {
       battle: screen(Battle),
       vote: screen(Vote),
       result: screen(Result),
-      scores: screen(Scores),
+      scores: screen(PlayerScores),
     },
     { fallback: screen(Wait) },
   );
@@ -85,10 +88,7 @@ function TaskScreen({
   children: ComponentChildren;
 }) {
   const { t } = api;
-  const owes = !!x.current;
-  useEffect(() => {
-    api.attention(owes ? { key: x.key, endsAt: x.endsAt } : null);
-  }, [owes, x.key, x.endsAt]);
+  useAttention(api, x.current ? x : null);
   return (
     <div class="g-col rpp">
       <div class="g-top">
@@ -96,16 +96,7 @@ function TaskScreen({
         <span>{x.current ? label : ''}</span>
       </div>
       <TimerBar endsAt={x.endsAt} />
-      <div class="g-col">
-        {x.current ? (
-          children
-        ) : (
-          <div class="p-center">
-            <div class="qp-big">✔</div>
-            <div class="muted blink">{t('rap.player.allDone')}</div>
-          </div>
-        )}
-      </div>
+      <div class="g-col">{x.current ? children : <AllDone />}</div>
     </div>
   );
 }
@@ -321,65 +312,37 @@ function Battle({ data: x, api }: Props<'battle'>) {
   );
 }
 
+const punches = (o: VoteOption) => o.bars.map((b) => b.punch).filter(Boolean);
+
 function Vote({ data: x, api }: Props<'vote'>) {
-  const { t, vibrate } = api;
-  const [picked, setPicked] = useState<number | null>(x.vote);
-  useGameEvent<Ev>((e) => {
-    if (e.e === 'voted') setPicked(e.id);
-  });
-  let mine = x.vote ?? picked;
-  if (mine != null && x.options[mine]?.censored) mine = null;
-  const owes = x.canVote && mine == null;
-  useEffect(() => {
-    api.attention(owes ? { key: x.key, endsAt: x.endsAt } : null);
-  }, [owes, x.key, x.endsAt]);
+  const { t } = api;
   return (
-    <div class="g-col rpp">
-      <TimerBar endsAt={x.endsAt} />
-      <div class="chip center">{x.topic}</div>
-      <div class="choices">
-        {!x.canVote && !api.audience ? (
-          <div class="p-center">
-            <div class="big">{t('rap.player.yourBattle')}</div>
-          </div>
-        ) : (
-          <>
-            <div class="lbl">{t('rap.player.pick')}</div>
-            {x.options.map((o) => {
-              const p = api.player(o.pid);
-              const own = x.mine === o.id;
-              const punches = o.bars.map((b) => b.punch).filter(Boolean);
-              return (
-                <button
-                  key={o.id}
-                  class={mine === o.id ? 'card choice rpp-choice on' : 'card choice rpp-choice'}
-                  disabled={o.censored || own || mine != null || !punches.length}
-                  onClick={() => {
-                    setPicked(o.id);
-                    vibrate(20);
-                    api.send({ a: 'vote', id: o.id });
-                  }}
-                >
-                  <span class="rpp-choice-who">
-                    <Face p={p} size={30} />
-                    <b>{p.name}</b>
-                    {own && <span class="chip">{t('rap.player.mine')}</span>}
-                  </span>
-                  <span class="rpp-choice-lines">
-                    {o.censored
-                      ? t('rap.censored')
-                      : punches.length
-                        ? punches.map((s) => <span>{`„${s}“`}</span>)
-                        : t('rap.stutter')}
-                  </span>
-                </button>
-              );
-            })}
-          </>
-        )}
-      </div>
-      <div class="muted center">{mine != null ? t('rap.player.voted') : ''}</div>
-    </div>
+    <PhoneVote
+      api={api}
+      x={x}
+      cls="rpp"
+      head={<div class="chip center">{x.topic}</div>}
+      label={t('rap.player.pick')}
+      own={t('rap.player.yourBattle')}
+      choiceCls="rpp-choice"
+      off={(o) => !punches(o).length}
+      choice={(o, mine) => (
+        <>
+          <span class="rpp-choice-who">
+            <Face p={api.player(o.pid)} size={30} />
+            <b>{api.player(o.pid).name}</b>
+            {mine && <span class="chip">{t('rap.player.mine')}</span>}
+          </span>
+          <span class="rpp-choice-lines">
+            {o.censored
+              ? t('common.vote.censored')
+              : punches(o).length
+                ? punches(o).map((s) => <span>{`„${s}“`}</span>)
+                : t('rap.stutter')}
+          </span>
+        </>
+      )}
+    />
   );
 }
 
@@ -392,9 +355,7 @@ function Result({ data: d, api }: Props<'result'>) {
   const w = d.winner ? api.player(d.winner) : null;
   return (
     <div class="p-center rpp">
-      {mine != null && !api.audience && (
-        <div class={mine ? 'qp-points pop-in' : 'qp-points pop-in zero'}>{`+${mine}`}</div>
-      )}
+      {mine != null && !api.audience && <Points n={mine} />}
       {w ? (
         <div class="rpp-onstage">
           <Face p={w} size={48} />
@@ -404,19 +365,6 @@ function Result({ data: d, api }: Props<'result'>) {
         <div class="big">{t('rap.draw')}</div>
       )}
       {d.sweep && <div class="qp-big">{t('rap.micdrop')}</div>}
-    </div>
-  );
-}
-
-function Scores({ data: d, api }: Props<'scores'>) {
-  const { t } = api;
-  return (
-    <div class="p-center">
-      {d.rank ? (
-        <div class="qp-big">{t('quiz.player.rank', { rank: d.rank, total: d.players })}</div>
-      ) : null}
-      <div class="title">{t('quiz.player.total', { n: d.score ?? 0 })}</div>
-      <div class="muted blink">{t('common.wait')}</div>
     </div>
   );
 }

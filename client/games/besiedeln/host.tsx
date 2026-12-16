@@ -145,12 +145,7 @@ function Play({ data: x, api: base }: Props<'play'>) {
           <span class="muted">{round}</span>
           <span class="bs-goal">{tr('besiedeln.goal', { n: t.goal })}</span>
         </div>
-        <TimerBar
-          endsAt={endsAt}
-          onSecond={(s) => {
-            if (s <= 5 && s > 0) audio.tick(s <= 3);
-          }}
-        />
+        <TimerBar endsAt={endsAt} tick />
         <div class="bs-seawrap">
           <div class="bs-seabox">
             <IslandView

@@ -1,4 +1,5 @@
 import { RoundGame } from '../base.ts';
+import { Ballot } from '../../kit/ballot.ts';
 import {
   countEntries,
   builtinDir,
@@ -254,9 +255,7 @@ class Rap extends RoundGame<RapTypes, RapSettings> {
   endsAt = 0;
   voice: boolean;
   voiceOf = new Map<string, string>();
-  votes = new Map<string, number>();
-  audVotes = new Map<string, number>();
-  censored = new Set<number>();
+  ballot = new Ballot(() => this.voters());
   /** pid → reactions in the current verse */
   reacts = new Map<string, { n: number; at: number }>();
   sweeps = new Map<string, number>();
@@ -671,25 +670,21 @@ class Rap extends RoundGame<RapTypes, RapSettings> {
     return out.length ? out : [...bt.rappers];
   }
 
-  hasVerse(r: number): boolean {
-    return !this.censored.has(r) && this.battle.bars[r].some((b) => b.punch);
-  }
-
   startVote() {
     if (this.phase !== 'battle') return;
     const bt = this.battle;
     this.phase = 'vote';
-    this.votes = new Map();
-    this.audVotes = new Map();
-    this.censored = new Set();
+    this.ballot.open(
+      bt.rappers.map((pid, r) => ({ authors: [pid], empty: !bt.bars[r].some((b) => b.punch) })),
+    );
     this.active = -1;
     this.endsAt = Date.now() + this.s.voteTime * 1000;
     // a verse against silence needs no vote
-    if (bt.rappers.filter((_, r) => this.hasVerse(r)).length < 2) return this.result();
+    if (bt.rappers.filter((_, r) => this.ballot.stands(r)).length < 2) return this.result();
     this.broadcastVote();
     this.after(this.s.voteTime * 1000 + 300, () => this.result());
     this.waitFor(
-      (p) => this.votes.has(p),
+      (p) => this.ballot.has(p),
       800,
       () => this.result(),
       () => this.voters(),
@@ -701,8 +696,8 @@ class Rap extends RoundGame<RapTypes, RapSettings> {
     return bt.rappers.map((pid, id) => ({
       id,
       pid,
-      bars: this.censored.has(id) ? [] : bt.bars[id],
-      censored: this.censored.has(id),
+      bars: this.ballot.censored.has(id) ? [] : bt.bars[id],
+      censored: this.ballot.censored.has(id),
     }));
   }
 
@@ -716,32 +711,16 @@ class Rap extends RoundGame<RapTypes, RapSettings> {
     };
   }
 
-  broadcastVote() {
-    const base = this.voteBase();
-    const voters = this.voters();
-    this.ctx.host({ ...base, voters, done: [...this.votes.keys()], audience: this.audVotes.size });
-    this.ctx.allPlayers((pid) => ({
-      ...base,
-      mine: this.battle.rappers.indexOf(pid),
-      canVote: voters.includes(pid),
-      vote: this.votes.get(pid) ?? null,
-    }));
-    this.ctx.audience({ ...base, mine: -1, canVote: true, vote: null });
+  broadcastVote(hostOnly = false) {
+    const view = this.voteBase();
+    this.ctx.host({ ...view, ...this.ballot.hostView() });
+    if (hostOnly) return;
+    this.ctx.allPlayers((pid) => ({ ...view, ...this.ballot.phoneView(pid) }));
+    this.ctx.audience({ ...view, ...this.ballot.phoneView(null) });
   }
 
-  onVote(pid: string, msg: Extract<RapMsg, { a: 'vote' }>, audience: boolean) {
-    const id = Number(msg.id);
-    const bt = this.battle;
-    if (!bt?.rappers[id] || !this.hasVerse(id) || bt.rappers[id] === pid) return;
-    if (audience) {
-      if (this.audVotes.has(pid)) return;
-      this.audVotes.set(pid, id);
-      this.ctx.playerEvent(pid, { e: 'voted', id });
-      this.broadcastVote();
-      return;
-    }
-    if (!this.voters().includes(pid) || this.votes.has(pid)) return;
-    this.votes.set(pid, id);
+  onVote(pid: string, id: number) {
+    if (!this.ballot.cast(pid, id)) return;
     this.ctx.hostEvent({ e: 'vote', pid });
     this.broadcastVote();
   }
@@ -749,13 +728,9 @@ class Rap extends RoundGame<RapTypes, RapSettings> {
   override onHost(msg: HostMsg<RapTypes>) {
     if (msg.a === 'next') return this.skip();
     // censor a verse during the vote: it can't get votes anymore (votes for it are dropped)
-    if (msg.a === 'censor' && this.phase === 'vote') {
-      const id = Number(msg.id);
-      if (!this.battle.rappers[id] || this.censored.has(id)) return undefined;
-      this.censored.add(id);
-      for (const m of [this.votes, this.audVotes])
-        for (const [p, v] of m) if (v === id) m.delete(p);
-      if (this.battle.rappers.filter((_, r) => this.hasVerse(r)).length < 2) return this.result();
+    if (msg.a === 'censor' && this.phase === 'vote' && this.ballot.censor(msg.id)) {
+      if (this.battle.rappers.filter((_, r) => this.ballot.stands(r)).length < 2)
+        return this.result();
       this.broadcastVote();
     }
     return undefined;
@@ -764,13 +739,16 @@ class Rap extends RoundGame<RapTypes, RapSettings> {
   onPlayer(pid: string, msg: RapMsg) {
     if (msg.a === 'word' && this.phase === 'words') return this.onWord(pid, msg);
     if (msg.a === 'bar' && this.phase === 'write') return this.onBar(pid, msg);
-    if (msg.a === 'vote' && this.phase === 'vote') return this.onVote(pid, msg, false);
+    if (msg.a === 'vote' && this.phase === 'vote') return this.onVote(pid, msg.id);
     if (msg.a === 'react') return this.onReact(pid, msg.kind);
     return undefined;
   }
 
   onAudience(pid: string, msg: RapMsg) {
-    if (msg.a === 'vote' && this.phase === 'vote') this.onVote(pid, msg, true);
+    if (msg.a === 'vote' && this.phase === 'vote' && this.ballot.cast(pid, msg.id, true)) {
+      this.ctx.playerEvent(pid, { e: 'voted', id: msg.id });
+      this.broadcastVote(true);
+    }
     if (msg.a === 'react') this.onReact(pid, msg.kind);
   }
 
@@ -782,12 +760,8 @@ class Rap extends RoundGame<RapTypes, RapSettings> {
     this.stopTimer();
     const { ctx } = this;
     const bt = this.battle;
-    const verses = Object.fromEntries(bt.rappers.map((p, r) => [p, this.hasVerse(r)]));
-    const votes = new Map(
-      [...this.votes]
-        .filter(([, id]) => !this.censored.has(id))
-        .map(([v, id]) => [v, bt.rappers[id]]),
-    );
+    const verses = Object.fromEntries(bt.rappers.map((p, r) => [p, this.ballot.stands(r)]));
+    const votes = this.ballot.byAuthor();
     const rhymed = Object.fromEntries(
       bt.rappers.map((p, r) => [p, bt.bars[r].filter((b) => b.rhymes).length]),
     );
@@ -812,8 +786,8 @@ class Rap extends RoundGame<RapTypes, RapSettings> {
       ...this.battleBase(),
       options: this.options().map((o) => ({
         ...o,
-        voters: [...votes].filter(([, p]) => p === o.pid).map(([v]) => v),
-        audience: [...this.audVotes.values()].filter((x) => x === o.id).length,
+        voters: this.ballot.votersOf(o.id),
+        audience: this.ballot.audienceOf(o.id),
         points: res.points[o.pid] || 0,
         rhymes: verses[o.pid] ? rhymed[o.pid] : 0,
         fire: bt.fire[o.id],
@@ -849,30 +823,13 @@ class Rap extends RoundGame<RapTypes, RapSettings> {
   }
 
   showScores() {
-    this.phase = 'scores';
-    const standings = this.standings();
-    const last = this.round >= this.s.rounds;
-    this.ctx.host({ screen: 'scores', key: `s${this.round}`, standings, last });
-    const by = new Map(standings.map((r) => [r.pid, r]));
-    this.ctx.allPlayers((pid) => ({
-      screen: 'scores',
-      key: `s${this.round}`,
-      ...(by.get(pid) || {}),
-      players: standings.length,
-    }));
-    this.ctx.audience({ screen: 'wait', key: `s${this.round}` });
+    this.sendStandings(`s${this.round}`, this.round >= this.s.rounds);
     this.after(SCORES_MS, () => this.nextRound());
   }
 
   finish() {
-    this.phase = 'done';
-    const { ctx } = this;
-    const standings = this.standings();
-    const winners = standings.filter((r) => r.rank === 1 && r.score > 0);
-    if (standings.length >= 3 && winners.length === 1) ctx.unlock(winners[0].pid, 'champion');
-    ctx.content().markUsed(this.usedKeys);
-    ctx.save();
-    ctx.finish(standings.map((r) => ({ id: r.pid, score: r.score })));
+    this.ctx.content().markUsed(this.usedKeys);
+    this.finishRanked('champion');
   }
 
   report() {
