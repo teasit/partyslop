@@ -41,6 +41,7 @@ import {
   type SnapTypes,
 } from '/shared/games/snapshot.js';
 import { PhoneStage, frameSize, type PhoneRunner } from './phone3d.js';
+import { NEUTRAL_PAD } from '/shared/controller.js';
 import type { PlayerApi } from '/js/common/api.js';
 import { fmtClock } from '/shared/clock.js';
 
@@ -307,7 +308,8 @@ function Pad({ data: x, api }: Props<'play'>) {
       me: x.me,
       order: x.order,
       runners,
-      pad: () => ctl.current!.state,
+      // the controller comes with a later effect: a frame may be drawn before it
+      pad: () => ctl.current?.state ?? NEUTRAL_PAD,
       aiming: () => aiming.current,
       look: () => {
         const d = ctl.current?.takeLook();
