@@ -23,6 +23,7 @@ import {
   TALK,
   VOICES,
   gameProfile,
+  moodOf,
   normalizePrefs,
   spokenLanguage,
   splitDelivery,
@@ -34,7 +35,8 @@ import {
   type PlayerContext,
 } from './persona.ts';
 import { PlayerMemory, PROMPT_NOTES, cleanNote } from './memory.ts';
-import { CLONE_PREFIX, CloneLibrary, CloningTts, VoiceService } from './clone.ts';
+import { LOCAL_PREFIX, Speaker, VoiceLibrary, type Synth } from './local-voices.ts';
+import { PiperSynth } from './piper.ts';
 import { cleanComment, leaksSecret } from './spoiler.ts';
 import { ModeratorUsage, emptyCounters } from './usage.ts';
 import type { Config } from '../config.ts';
@@ -69,9 +71,8 @@ export class ModeratorService {
   cfg: Config['moderator'];
   store: Store;
   llm: Llm | null;
-  tts: CloningTts | null;
-  /** the cloned voices in the voices folder */
-  clones: CloneLibrary;
+  /** OpenAI and the local voices (which can be added while the server runs, see `tts`) */
+  speaker: Speaker;
   /** speech to text (freestyle in Deine Mutter Battle) – needs an OpenAI key */
   stt: Transcriber | null;
   usage: ModeratorUsage;
@@ -84,29 +85,33 @@ export class ModeratorService {
   constructor(
     cfg: Config['moderator'],
     store: Store,
-    { llm, tts }: { llm?: Llm | null; tts?: Tts | null } = {},
+    { llm, tts, synth }: { llm?: Llm | null; tts?: Tts | null; synth?: Synth | null } = {},
   ) {
     this.cfg = cfg;
     this.store = store;
     this.usage = new ModeratorUsage(cfg, store);
     this.memory = new PlayerMemory(store.dir);
     this.llm = llm !== undefined ? llm : createLlm(cfg);
-    this.clones = new CloneLibrary(cfg.voicesDir);
-    const speaker = tts !== undefined ? tts : createTts(cfg);
-    this.tts =
-      speaker &&
-      new CloningTts(
-        speaker,
-        this.clones,
-        cfg.voiceServiceUrl ? new VoiceService(cfg.voiceServiceUrl, cfg.timeoutMs) : null,
-      );
+    this.speaker = new Speaker(
+      tts !== undefined ? tts : createTts(cfg),
+      new VoiceLibrary(cfg.voicesDir),
+      !cfg.localVoices
+        ? null
+        : synth !== undefined
+          ? synth
+          : cfg.piperPython
+            ? new PiperSynth(cfg.piperPython, cfg.timeoutMs)
+            : null,
+    );
     this.stt = createTranscriber(cfg);
     if (this.llm) {
-      const speech = this.tts
+      const speech = this.speaker.inner
         ? `Sprache: OpenAI ${cfg.ttsModel}`
         : this.speech === 'browser'
           ? 'Sprache: Browser-Stimme'
-          : 'ohne Sprache (nur Untertitel – für Sprache OPENAI_API_KEY setzen)';
+          : this.speech === 'local'
+            ? 'Sprache: lokale Stimmen'
+            : 'ohne Sprache (nur Untertitel – für Sprache OPENAI_API_KEY setzen)';
       console.log(
         `[moderator] KI-Moderator aktiv: ${cfg.provider} ${cfg.model}, ${speech}, max. ${cfg.maxPerHour || '∞'}/h, ${cfg.maxPerDay || '∞'}/Tag`,
       );
@@ -117,9 +122,15 @@ export class ModeratorService {
     return !!this.llm;
   }
 
+  /** the server-side speech – null without any voice */
+  get tts(): Speaker | null {
+    return this.speaker.available ? this.speaker : null;
+  }
+
   /** how comments are heard */
-  get speech(): 'openai' | 'browser' | 'off' {
-    if (this.tts) return 'openai';
+  get speech(): 'openai' | 'local' | 'browser' | 'off' {
+    if (this.speaker.inner) return 'openai';
+    if (this.tts) return 'local';
     return this.cfg.tts === 'browser' ? 'browser' : 'off';
   }
 
@@ -141,14 +152,13 @@ export class ModeratorService {
   }
 
   info(prefs: ModeratorPrefs, moodName: (id: string) => string): ModeratorInfo {
+    // without OpenAI one of the local voices speaks, whatever was picked: show that one
+    const only = this.speaker.inner ? null : this.speaker.local(prefs.voice);
     return {
-      prefs,
+      prefs: only ? { ...prefs, voice: LOCAL_PREFIX + only.id } : prefs,
       moods: MOODS.map((m) => ({ id: m.id, name: moodName(m.id) })),
-      voices: this.tts ? VOICES : null,
-      clones: this.tts
-        ? this.clones.list().map((v) => ({ id: CLONE_PREFIX + v.id, name: v.name, base: v.base }))
-        : [],
-      cloneService: !!this.tts?.service,
+      voices: this.speaker.inner ? VOICES : null,
+      localVoices: this.speaker.voices(),
       speech: this.speech,
       limited: this.limited,
     };
@@ -175,7 +185,7 @@ export class ModeratorService {
         keyHint: hint(cfg.keys.openai),
         usedFor: [
           ...(textBy === 'openai' ? ['text' as const] : []),
-          ...(this.tts ? ['voice' as const] : []),
+          ...(this.speaker.inner ? ['voice' as const] : []),
         ],
       },
     ];
@@ -195,13 +205,17 @@ export class ModeratorService {
       model: this.enabled ? cfg.model : null,
       effort: this.enabled && cfg.provider === 'anthropic' ? cfg.effort : null,
       speech: this.enabled ? this.speech : 'off',
-      ttsModel: this.tts ? cfg.ttsModel : null,
-      clones: {
-        dir: this.clones.dir,
-        service: !!cfg.voiceServiceUrl,
-        voices: this.clones.list(),
-        loose: this.clones.loose(),
-        lastError: this.tts?.lastError ?? null,
+      ttsModel: this.speaker.inner ? cfg.ttsModel : null,
+      localVoices: {
+        dir: this.speaker.library.dir,
+        engine: !!cfg.piperPython,
+        voices: this.speaker.library.list().map((v) => ({
+          name: v.id,
+          lang: v.config.espeak.voice,
+          rate: v.config.audio.sample_rate,
+        })),
+        broken: this.speaker.library.broken(),
+        lastError: this.speaker.lastError,
       },
       prices: this.enabled ? usage.prices() : null,
       limit: {
@@ -308,12 +322,12 @@ export class ModeratorService {
       let ttsChars = 0;
       let audio: boolean | undefined;
       if (this.tts && r.text) {
-        await this.tts.speak(
+        const said = await this.tts.say(
           r.text.slice(0, 80),
           DEFAULT_PREFS.voice,
           `Sprich ${spokenLanguage()}.`,
         );
-        ttsChars = Math.min(80, r.text.length);
+        ttsChars = said.local ? 0 : Math.min(80, r.text.length);
         audio = true;
       }
       const ms = Date.now() - t0;
@@ -591,7 +605,8 @@ export class RoomModerator {
       const image = ev.image ? await ev.image() : undefined;
       const r = await svc.llm!.comment({
         system: systemPrompt(prefs, this.host.gameName(), this.host.gameId(), {
-          delivery: !!svc.tts,
+          // the acting note is for OpenAI – a local voice can't act
+          delivery: !!svc.tts && !svc.speaker.local(prefs.voice),
           sfw: this.host.sfw?.() ?? true,
           kids: this.host.kids?.() ?? false,
           memory: svc.cfg.memory && all.length > 0,
@@ -622,10 +637,11 @@ export class RoomModerator {
       let ttsError: string | undefined;
       if (svc.tts) {
         try {
-          audio = (
-            await svc.tts.speak(text, prefs.voice, voiceInstructions(prefs, delivery))
-          ).toString('base64');
-          ttsChars = text.length;
+          const said = await svc.tts.say(text, prefs.voice, voiceInstructions(prefs, delivery), {
+            rate: moodOf(prefs.mood).rate,
+          });
+          audio = said.audio.toString('base64');
+          ttsChars = said.local ? 0 : text.length;
         } catch (e) {
           // no voice this time: the TV shows the subtitle only
           ttsError = `Stimme: ${errorText(e)}`;

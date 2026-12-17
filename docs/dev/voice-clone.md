@@ -1,9 +1,11 @@
 # 🧬 Own voice for the AI moderator – architecture sketch
 
-Status: **sketch**. Built so far: approach A for existing RVC models – drop them into `/voices`, pick
-them in the 🎙️ settings ([Own voices](../shares/voices.md), `server/moderator/clone.ts`). It talks to
-[rvc-python](https://github.com/daswer123/rvc-python) as it is instead of the `/v1/…` API sketched
-below, and its `voice.json` has just `name`, `base` and `pitch`. Training and the admin page are open.
+Status: **early sketch, decided differently.** The RVC approach recommended below needs a strong machine
+for every comment, not just for the training. Built instead: Piper voices that run on the CPU inside the
+partyslop container ([Own voices](../shares/voices.md), `server/moderator/piper.ts`). What is still
+open, and why this page is kept: where a training pipeline could live
+([three options](#where-does-it-live-three-options)) – it would end in a `.onnx` + `.onnx.json`
+instead of the voice pack below.
 
 Goal: the [AI moderator](../ai-moderator.md) speaks with a cloned voice (your own, from recordings
 you upload) – ideally with your way of speaking too. Two separate problems:

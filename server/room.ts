@@ -521,7 +521,7 @@ export class Room {
     return normalizePrefs(
       this.d.store.profile(this.owner)?.moderator,
       DEFAULT_PREFS,
-      this.d.moderator?.clones.prefIds(),
+      this.d.moderator?.speaker.voices().map((v) => v.id),
     );
   }
 
@@ -1582,7 +1582,7 @@ export class Room {
         vip.moderator = normalizePrefs(
           msg.prefs,
           this.modPrefs(),
-          this.d.moderator?.clones.prefIds(),
+          this.d.moderator?.speaker.voices().map((v) => v.id),
         );
         store.save();
         this.broadcastRoom();
@@ -1945,7 +1945,8 @@ export class Room {
         // nothing of a game that has ended is said any more
         room.moderate({ ...ev, stale: () => ctx.disposed || !!ev.stale?.() });
       },
-      canSpeak: () => !!room.d.moderator?.tts && !!room.manager,
+      // games pick OpenAI voices of their own
+      canSpeak: () => !!room.d.moderator?.speaker.inner && !!room.manager,
       canTranscribe: () => !!room.d.moderator?.stt && !!room.manager,
       transcribe(h, opts) {
         const svc = room.d.moderator;
@@ -1992,7 +1993,7 @@ export class Room {
       },
       async speak(text, { voice, instructions, kind, banned }) {
         const svc = room.d.moderator;
-        if (!svc?.tts || !room.manager || ctx.disposed) return null;
+        if (!svc?.speaker.inner || !room.manager || ctx.disposed) return null;
         const vip = store.profile(room.owner);
         const rec = {
           lobby: room.code,
@@ -2006,7 +2007,7 @@ export class Room {
         };
         const t0 = Date.now();
         try {
-          const mp3 = await svc.tts.speak(text, voice, instructions, { banned });
+          const mp3 = await svc.speaker.inner.speak(text, voice, instructions, { banned });
           svc.usage.record({
             ...rec,
             outcome: 'said',

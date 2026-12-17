@@ -37,11 +37,18 @@ ENV NODE_ENV=production \
     FIGURES_DIR=/figures \
     CONTENT_DIR=/content \
     VOICES_DIR=/voices \
+    PIPER_PYTHON=/opt/piper/bin/python \
     YTDLP_PATH=/opt/yt-dlp/yt-dlp
 
 # ffmpeg: scales animated emote GIFs (server/ffmpeg.ts) – about twice as fast as sharp, better colours
 RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates ffmpeg && rm -rf /var/lib/apt/lists/*
 RUN mkdir -p /data /questions /emotes /figures /content /music /songs /drawings /voices && chown -R node:node /data /music /drawings /emotes
+
+# Piper (github.com/OHF-Voice/piper1-gpl): the AI moderator's own voices, on the CPU (server/moderator/piper.ts)
+ARG PIPER_VERSION=1.9.2
+RUN apt-get update && apt-get install -y --no-install-recommends python3 python3-venv && rm -rf /var/lib/apt/lists/* \
+  && python3 -m venv /opt/piper && /opt/piper/bin/pip install --no-cache-dir "piper-tts==$PIPER_VERSION" \
+  && /opt/piper/bin/python -c "import piper_tts"
 
 WORKDIR /app
 COPY package.json package-lock.json ./

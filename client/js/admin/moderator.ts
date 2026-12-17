@@ -49,9 +49,11 @@ export function renderModerator(el: HTMLElement, m: AdminModerator, call: Call) 
   const speech =
     m.speech === 'openai'
       ? t('moderator.admin.speechOpenai', { model: m.ttsModel ?? '' })
-      : m.speech === 'browser'
-        ? t('moderator.admin.speechBrowser')
-        : t('moderator.admin.speechOff');
+      : m.speech === 'local'
+        ? t('moderator.admin.speechLocal')
+        : m.speech === 'browser'
+          ? t('moderator.admin.speechBrowser')
+          : t('moderator.admin.speechOff');
   if (m.enabled) {
     el.append(
       h(
@@ -127,40 +129,31 @@ export function renderModerator(el: HTMLElement, m: AdminModerator, call: Call) 
   if (m.enabled && m.speech === 'off') el.append(h('div.muted', t('moderator.admin.voiceHint')));
   if (!m.enabled && !m.total) return void el.append(h('div.muted', t('moderator.admin.setupHint')));
 
-  // ------------------------------------------------ cloned voices
-  const c = m.clones;
-  el.append(h('h3', t('moderator.admin.clones')));
-  if (c.voices.length)
+  // ------------------------------------------------ local voices
+  const lv = m.localVoices;
+  el.append(h('h3', t('moderator.admin.localVoices')));
+  if (lv.voices.length)
     el.append(
       h(
         'table.admin-table',
         h(
           'tr',
-          ['name', 'folder', 'base', 'pitch', 'index'].map((k) =>
-            h('th', t(`moderator.admin.clone.${k}`)),
-          ),
+          ['name', 'lang', 'rate'].map((k) => h('th', t(`moderator.admin.local.${k}`))),
         ),
-        c.voices.map((v) =>
-          h(
-            'tr',
-            h('td', v.name),
-            h('td', h('code', v.id)),
-            h('td', v.base),
-            h('td', v.pitch > 0 ? `+${v.pitch}` : String(v.pitch)),
-            h('td', v.index ? '✓' : '–'),
-          ),
+        lv.voices.map((v) =>
+          h('tr', h('td', v.name), h('td', v.lang), h('td', `${num(v.rate)} Hz`)),
         ),
       ),
     );
-  else el.append(h('div.muted', t('moderator.admin.clonesNone', { dir: c.dir })));
-  if (c.loose.length)
-    el.append(h('div.err', t('moderator.admin.clonesLoose', { files: c.loose.join(', ') })));
-  if (c.voices.length && !c.service) el.append(h('div.err', t('moderator.admin.clonesNoService')));
-  if (c.lastError)
+  else el.append(h('div.muted', t('moderator.admin.localNone', { dir: lv.dir })));
+  if (lv.voices.length && !lv.engine) el.append(h('div.err', t('moderator.admin.localNoEngine')));
+  if (lv.broken.length)
+    el.append(h('div.err', t('moderator.admin.localBroken', { files: lv.broken.join(', ') })));
+  if (lv.lastError)
     el.append(
       h(
         'div.err',
-        `${t('moderator.admin.clonesError')} (${dateTime(c.lastError.at)}): ${c.lastError.message}`,
+        `${t('moderator.admin.localError')} (${dateTime(lv.lastError.at)}): ${lv.lastError.message}`,
       ),
     );
 

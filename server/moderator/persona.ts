@@ -116,11 +116,11 @@ export const VOICES = [
 
 export const moodOf = (id: string): Mood => MOODS.find((m) => m.id === id) || MOODS[0];
 
-/** Valid prefs from whatever was stored or sent (`clones`: the cloned voices there are, clone.ts). */
+/** Valid prefs from whatever was stored or sent (`local`: the local voices there are, local-voices.ts). */
 export function normalizePrefs(
   raw: Partial<ModeratorPrefs> | null | undefined,
   base: ModeratorPrefs = DEFAULT_PREFS,
-  clones: string[] = [],
+  local: string[] = [],
 ): ModeratorPrefs {
   const r = raw || {};
   const talk = Number(r.talk);
@@ -136,7 +136,7 @@ export function normalizePrefs(
             .slice(0, MAX_STYLE)
         : base.style,
     voice:
-      typeof r.voice === 'string' && (VOICES.includes(r.voice) || clones.includes(r.voice))
+      typeof r.voice === 'string' && (VOICES.includes(r.voice) || local.includes(r.voice))
         ? r.voice
         : base.voice,
     subtitles: typeof r.subtitles === 'boolean' ? r.subtitles : base.subtitles,

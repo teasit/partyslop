@@ -187,7 +187,6 @@ export function ModeratorPanel({ info, send }: { info: ModeratorInfo; send: Lobb
       if (el.value !== saved.current) set({ style: el.value });
     };
   }, []);
-  const clone = info.clones.find((c) => c.id === p.voice);
   const onOff: [boolean, string][] = [
     [true, t('moderator.on')],
     [false, t('moderator.off')],
@@ -222,20 +221,19 @@ export function ModeratorPanel({ info, send }: { info: ModeratorInfo; send: Lobb
           onPick={(voice) => set({ voice })}
         />
       ) : (
-        <div class="muted">
-          {t(info.speech === 'browser' ? 'moderator.browserVoice' : 'moderator.noVoice')}
-        </div>
+        info.speech !== 'local' && (
+          <div class="muted">
+            {t(info.speech === 'browser' ? 'moderator.browserVoice' : 'moderator.noVoice')}
+          </div>
+        )
       )}
-      {info.clones.length > 0 && (
+      {info.localVoices.length > 0 && (
         <Choices
-          label={t('moderator.clones')}
+          label={t('moderator.localVoices')}
           now={p.voice}
-          options={info.clones.map((c) => [c.id, c.name])}
+          options={info.localVoices.map((c) => [c.id, c.name])}
           onPick={(voice) => set({ voice })}
         />
-      )}
-      {clone && !info.cloneService && (
-        <div class="warn">{t('moderator.clonesNoService', { base: clone.base })}</div>
       )}
       {/* without any voice the bubble is all there is – no switch then */}
       {info.speech !== 'off' && (

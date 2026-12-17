@@ -1,69 +1,52 @@
 # Own voices (`/voices`)
 
-Voices for the [AI moderator](../ai-moderator.md), cloned with
-[RVC](https://github.com/RVC-Project/Retrieval-based-Voice-Conversion-WebUI). One folder per voice:
+Voices for the [AI moderator](../ai-moderator.md), trained with
+[Piper](https://github.com/OHF-Voice/piper1-gpl). Two files per voice, as Piper exports them:
 
 ```
 voices/
-  teasit/
-    model.pth      the RVC model (any file name, required)
-    added.index    its feature index (any file name, optional – sounds closer to the original)
-    voice.json     optional, see below
+  tom.onnx        the model
+  tom.onnx.json   its config (exactly this name: model file + .json)
 ```
-
-Every folder with a `.pth` file appears under 🎙️ → _Eigene Stimmen_ (TV and remote). The folder is
-rescanned every few seconds, no restart of partyslop needed. A `.pth` file directly in `/voices` is
-ignored; the admin page points it out.
-
-`voice.json` (all fields optional):
-
-```json
-{ "name": "Tom", "base": "ash", "pitch": 0 }
-```
-
-| Field   | Default         | Meaning                                                                                          |
-| ------- | --------------- | ------------------------------------------------------------------------------------------------ |
-| `name`  | the folder name | What the voice is called in the settings.                                                        |
-| `base`  | `marin`         | The OpenAI voice that speaks before the conversion. Pick one close to the pitch of the original. |
-| `pitch` | `0`             | Semitones up (`12` = one octave) or down, if the base voice is too low or too high (−24 … 24).   |
-
-## The voice service
-
-partyslop itself can't run RVC models. OpenAI speaks the line as usual (tempo, breaths, mood), then
-a **voice service** turns it into your voice:
-
-```
-comment ──▶ OpenAI (base voice) ──▶ voice service (RVC model) ──▶ TV
-```
-
-So you need an `OPENAI_API_KEY` and [rvc-python](https://github.com/daswer123/rvc-python) (MIT)
-running somewhere in your LAN, ideally on a machine with an NVIDIA GPU. It must see **the same
-folder**. Its README covers the installation (Python 3.10, CUDA build of PyTorch); then:
-
-```bash
-python -m rvc_python api -p 5050 -l -md /path/to/voices -de cuda:0   # or -de cpu:0 (slow)
-```
-
-and for partyslop:
 
 ```yaml
-environment:
-  VOICE_SERVICE_URL: 'http://192.168.1.50:5050'
 volumes:
   - ./voices:/voices:ro
 ```
 
-_Probe-Spruch_ in the 🎙️ settings tries it out.
+The file name is the name of the voice: `tom` appears under 🎙️ → _Eigene Stimmen_ (TV and remote).
+The folder is rescanned every few seconds, no restart needed; _Probe-Spruch_ tries the voice out.
 
-- **Restart rvc-python after adding or replacing a model** – it reads its folder only on start.
-- **Without the service, or when it fails,** the comment is spoken in the base voice. The admin page
-  (🎙️ KI-Moderator) shows the models found and the last error.
-- The conversion may take as long as `MODERATOR_TIMEOUT_MS` (default 15 s), then the base voice is
-  used. The service converts one line at a time; don't share it with other programs, they would
-  switch its model.
+- **No GPU, no other service:** Piper is part of the Docker image and runs on the CPU. A comment
+  takes a fraction of a second on a desktop CPU; the first one also loads the model. Piper takes about
+  250 MB of memory once a voice has spoken, more with a second voice.
+- **No OpenAI key needed:** with only an `ANTHROPIC_API_KEY` the own voices are the moderator's voice,
+  at no cost per comment. With an OpenAI key you choose between both, and OpenAI steps in when an own
+  voice fails.
+- **The mood only changes the tempo.** Piper reads the text; it can't act, sigh or whisper like the
+  OpenAI voices.
+- Reimschlacht and Deine Mutter Battle keep their OpenAI voices.
+- The admin page (🎙️ KI-Moderator) lists the voices found, models without their `.onnx.json` and the
+  last error.
 
-## Safety
+Ready-made voices to try: [Piper voices](https://huggingface.co/rhasspy/piper-voices/tree/main/de/de_DE)
+(check the licence of each). Voices whose config has a `phoneme_type` other than `espeak` or `text`
+(e.g. Chinese, Japanese) need extra packages and are not supported.
 
-- **Only use models you trust:** a `.pth` file can contain code that runs when the service loads it.
-- The API of rvc-python has no password. Keep it in your LAN, never on the internet.
-- Only clone people who agreed to it.
+## Training your own
+
+Training happens outside partyslop and does need a GPU, once:
+[Piper's training guide](https://github.com/OHF-Voice/piper1-gpl/blob/main/docs/TRAINING.md). Use
+`--data.espeak_voice de` for German and start from an existing German `medium` checkpoint
+(`--model.warmstart_ckpt`). Export the result to ONNX and put it here with its config.
+
+Only clone people who agreed to it.
+
+## Without Docker
+
+Set `PIPER_PYTHON` to a Python that has the package `piper-tts`:
+
+```bash
+python3 -m venv data/piper && data/piper/bin/pip install piper-tts==1.9.2
+PIPER_PYTHON=$PWD/data/piper/bin/python npm run dev
+```
