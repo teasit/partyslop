@@ -462,7 +462,6 @@ const epochen: GameDef<EpochenSettings, EpochenTypes> = {
   beta: true,
   icon: '🏰',
   pausable: false,
-  emoteCooldown: 5000,
   minPlayers: 2,
   maxPlayers: 8,
   screen: 'shared',

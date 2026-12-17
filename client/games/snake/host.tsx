@@ -39,7 +39,7 @@ export function mount(root: HTMLElement, api: Api) {
     root,
     api,
     { intro: screen(Intro), play: screen(Play), break: screen(Break) },
-    { cls: 'snake', keepOut: '.sg-stage, .sg-side' },
+    { cls: 'snake', keepOut: '.sg-stage' },
   );
 }
 

@@ -10,7 +10,6 @@ import {
   rawEmojiImg,
   iconText,
   gameIcon,
-  emoteImg,
   crownEl,
   chipStack,
   reactAvatars,
@@ -37,8 +36,7 @@ import type {
 } from '/shared/protocol.js';
 import { SFX_NAMES } from '/shared/protocol.js';
 import { wordmark } from '../common/brand.js';
-import type { Rect } from '/shared/emote-layout.js';
-import { emoteSpot } from './emote-space.js';
+import { createEmotePops } from '../common/emote-pop.js';
 import { createTopbar, publishTopbar } from '../common/topbar.js';
 import { preloadGame } from '../common/assets.js';
 import { readyFaces } from '../common/intro-ready.js';
@@ -576,91 +574,28 @@ function onMessage(m: ServerToHost) {
 
 // ---------------------------------------------------------------- emotes
 
-const emoteLayer = document.getElementById('emote-layer')!;
-const EMOTE_POP = 180;
-const EMOTE_FADE = 500;
-/** still emotes (emojis, pictures – not GIFs): drift up into their spot while turning solid */
-const EMOTE_RISE = 900;
-/** …from this far below it (a share of the screen height) */
-const EMOTE_RISE_FROM = 0.1;
-/** animated emotes: the GIF once, a fresh object URL per emote – so it starts at its first frame */
-const gifBlobs = new Map<string, Promise<Blob | null>>();
-function gifBlob(url: string) {
-  let p = gifBlobs.get(url);
-  if (!p)
-    gifBlobs.set(
-      url,
-      (p = fetch(url)
-        .then((r) => (r.ok ? r.blob() : null))
-        .catch(() => null)),
-    );
-  return p;
-}
+const emotePops = createEmotePops({
+  layer: document.getElementById('emote-layer')!,
+  screens: () => [current.inst],
+});
 
-/** Emotes on the TV right now, with their spots (new ones keep away from them). */
-const shownEmotes = new Set<Rect>();
-
-async function spawnEmote({ id, pid }: { id: string; pid: string }) {
+function spawnEmote({ id, pid }: { id: string; pid: string }) {
   const e = state.emotes.get(id);
   if (!e) return;
+  // a PC plays a game in its own PC layout: this host screen is hidden in its page – the page
+  // shows the emote (window.psEmote, tvview.ts), the sound stays here like the game's
+  const pc = window.parent !== window ? window.parent.psEmote : null;
+  if (pc?.on()) {
+    if (pc.show(pid, e)) audio.pop();
+    return;
+  }
   // the game shows it itself (e.g. over the player's head)
   if (current.inst?.onEmote?.(pid, e)) {
     audio.pop();
     return;
   }
-  if (shownEmotes.size > 80) return;
-  const size = e.size ?? 'S';
-  const spot = emoteSpot(current.inst, size, [...shownEmotes]);
   // no free room on the screen right now
-  if (!spot) return;
-  shownEmotes.add(spot);
-  let shown = e;
-  let objectUrl: string | null = null;
-  if (e.animated && e.url) {
-    const blob = await gifBlob(e.url);
-    if (blob) shown = { ...e, url: (objectUrl = URL.createObjectURL(blob)) };
-  }
-  // GIFs pop up right where they stay; still emotes rise into their spot from a bit below,
-  // slowly turning solid. Both hold, then fade out.
-  const rise = !e.animated;
-  const el = h(
-    `div.emote-pop.size-${size}`,
-    {
-      style: {
-        left: `${spot.x}px`,
-        top: `${spot.y}px`,
-        '--emote-side': `${spot.w}px`,
-      },
-    },
-    emoteImg(shown, 64, '', true),
-  );
-  emoteLayer.append(el);
-  const hold = e.hold ?? 2000;
-  const enter = rise ? EMOTE_RISE : EMOTE_POP;
-  const total = enter + hold + EMOTE_FADE;
-  const from = `translateY(${Math.round(window.innerHeight * EMOTE_RISE_FROM)}px)`;
-  const anim = el.animate(
-    rise
-      ? [
-          { transform: from, opacity: 0, offset: 0, easing: 'cubic-bezier(.25,.6,.3,1)' },
-          { transform: 'translateY(0)', opacity: 1, offset: enter / total },
-          { transform: 'translateY(0)', opacity: 1, offset: (enter + hold) / total },
-          { transform: 'translateY(0)', opacity: 0, offset: 1 },
-        ]
-      : [
-          { transform: 'scale(0.3)', opacity: 0, offset: 0, easing: 'cubic-bezier(.2,.9,.3,1)' },
-          { transform: 'scale(1.08)', opacity: 1, offset: (enter * 0.7) / total },
-          { transform: 'scale(1)', opacity: 1, offset: enter / total },
-          { transform: 'scale(1)', opacity: 1, offset: (enter + hold) / total },
-          { transform: 'scale(1)', opacity: 0, offset: 1 },
-        ],
-    { duration: total, fill: 'forwards' },
-  );
-  anim.onfinish = () => {
-    el.remove();
-    shownEmotes.delete(spot);
-    if (objectUrl) URL.revokeObjectURL(objectUrl);
-  };
+  if (!emotePops.show(e)) return;
   audio.pop();
   // the sender's avatar acts the emotion out – if the screen shows it and doesn't opt out
   // (a game module can return `reactions: false` from mount())

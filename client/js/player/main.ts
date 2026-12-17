@@ -3,6 +3,7 @@ import { achievementToast } from '../common/achievement-toast.js';
 import { pairPanel, phoneReady } from '../common/phone-pair.js';
 import { createEmoteButtons } from '../common/emote-buttons.js';
 import { createEmoteFloat } from '../common/emote-float.js';
+import { createEmotePops } from '../common/emote-pop.js';
 import { h, clear, toast, wheelScrollsX, type Child } from '../common/dom.js';
 import { loadI18n, t, fmt, points } from '../common/i18n.js';
 import { connect, serverNow } from '../common/ws.js';
@@ -2138,6 +2139,25 @@ const emoteFloat = createEmoteFloat({ button: (e) => emoteBtns.button(e) });
 function syncEmoteFloat() {
   emoteFloat.show(pcOn() && !emoteBar.classList.contains('hidden'));
 }
+/**
+ * a PC plays a game in its own PC layout (WideFrame): the TV picture is hidden, so its emotes pop
+ * up here (the host screen in the frame hands them over and plays the sound) – in the empty space,
+ * else over the stage, never over my panels, the top bar or the emotes
+ */
+const emoteLayer = h('div#emote-layer');
+document.body.append(emoteLayer);
+const emotePops = createEmotePops({
+  layer: emoteLayer,
+  screens: () => [null, { emoteScenery: () => [...document.querySelectorAll('.wf-stage')] }],
+});
+window.psEmote = {
+  on: () => pcOn() && hasLayout('whole'),
+  show: (pid, e) => {
+    if (!emotePops.show(e)) return false;
+    if (e.emotion) reactAvatars(pid, e.emotion);
+    return true;
+  },
+};
 const emoteButton = (e: Emote) => emoteBtns.button(e);
 const favEmotes = () => emoteBtns.split(state.emotes).favs;
 const otherEmotes = () => emoteBtns.split(state.emotes).others;
