@@ -59,7 +59,7 @@ export function mount(root: HTMLElement, api: Api) {
     root,
     api,
     { intro: screen(Intro), play: screen(Play), show: screen(Show) },
-    { cls: 'snap-p' },
+    { cls: 'snap-p', landscape: true },
   );
 }
 

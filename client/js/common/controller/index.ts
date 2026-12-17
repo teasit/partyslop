@@ -298,20 +298,15 @@ export class Controller {
   }
 }
 
-type OrientationLock = { lock?: (o: string) => Promise<void>; unlock?: () => void };
 type WakeLock = { release(): Promise<void> };
 type WakeLockApi = { request(type: 'screen'): Promise<WakeLock> };
 
 /**
- * What a game pad asks from the browser while it is used: the screen stays on, and on the first
- * touch (browsers only allow it from a gesture) full screen + landscape when `landscape` is set.
- * Everything is optional – browsers that say no simply keep the page as it is.
- * Returns the function that gives it all back.
+ * What a game pad asks from the browser while it is used: the screen stays on (full screen and
+ * sideways: lockOrientation, ../landscape.ts). Optional – browsers that say no simply keep the page
+ * as it is. Returns the function that gives it back.
  */
-export function padSession(
-  el: HTMLElement,
-  { landscape = true }: { landscape?: boolean } = {},
-): () => void {
+export function padSession(): () => void {
   let lock: WakeLock | null = null;
   let done = false;
   const wake = () => {
@@ -330,32 +325,9 @@ export function padSession(
   const vis = () => wake();
   document.addEventListener('visibilitychange', vis);
 
-  let asked = false;
-  const first = () => {
-    if (asked || !landscape) return;
-    asked = true;
-    const de = document.documentElement;
-    const orient = screen.orientation as unknown as OrientationLock | undefined;
-    // only phones: a desktop must not jump into full screen
-    if (
-      !matchMedia('(pointer: coarse)').matches ||
-      !de.requestFullscreen ||
-      document.fullscreenElement
-    )
-      return;
-    de.requestFullscreen({ navigationUI: 'hide' })
-      .then(() => orient?.lock?.('landscape'))
-      .catch(() => {});
-  };
-  el.addEventListener('pointerdown', first, { capture: true });
   return () => {
     done = true;
     document.removeEventListener('visibilitychange', vis);
-    el.removeEventListener('pointerdown', first, { capture: true });
     lock?.release().catch(() => {});
-    if (landscape && asked) {
-      (screen.orientation as unknown as OrientationLock | undefined)?.unlock?.();
-      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-    }
   };
 }

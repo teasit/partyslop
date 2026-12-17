@@ -950,3 +950,73 @@
   font-size: 28px;
   color: var(--yellow);
 }
+
+/* the phone held sideways (the only way to play, player.tsx): low and wide */
+@media (orientation: landscape) and (max-height: 500px) {
+  .kanu-p .kn-p {
+    gap: 6px;
+    padding: 0;
+  }
+  /* the calibration: the pose on the left, what to do and the ring beside it */
+  .kn-calib:has(.kn-ring) {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr auto;
+    gap: 6px 16px;
+  }
+  .kn-calib:has(.kn-ring) > .kn-dots,
+  .kn-calib:has(.kn-ring) > .kn-tobuttons {
+    grid-column: 1 / -1;
+    justify-self: center;
+  }
+  .kn-calib:has(.kn-ring) > .kn-pose {
+    grid-area: 2 / 1 / span 3;
+  }
+  .kn-calib:has(.kn-ring) > :is(.kn-calib-step, .kn-calib-text, .kn-calib-warn) {
+    grid-column: 2;
+  }
+  .kn-calib:has(.kn-ring) > .kn-ring {
+    grid-area: 2 / 3 / span 3;
+  }
+  .kn-race .kn-hud {
+    flex-direction: row;
+    align-items: center;
+  }
+  .kn-race .kn-hud .kn-team {
+    flex: 1;
+    width: auto;
+  }
+  .kn-race .kn-big {
+    min-height: 0;
+    font-size: 40px;
+  }
+  .kn-race .kn-big.done {
+    font-size: 18px;
+  }
+  .kn-paddle {
+    gap: 6px;
+  }
+  .kn-pads {
+    min-height: 90px;
+  }
+  /* the training mode: the movement beside the countdown */
+  .kanu-p .kn-race:has(> .kn-move) {
+    display: grid;
+    grid-template: auto auto auto minmax(0, 1fr) / auto 1fr;
+    gap: 4px 16px;
+  }
+  .kanu-p .kn-race > .kn-move {
+    grid-area: 1 / 1 / span 3;
+    font-size: 13px;
+  }
+  .kn-race:has(> .kn-move) > :is(.muted, .kn-do, .kn-big) {
+    grid-column: 2;
+    justify-self: center;
+  }
+  .kn-race:has(> .kn-move) > .kn-paddle {
+    grid-column: 1 / -1;
+    align-self: stretch;
+  }
+  .kn-review-btns .btn {
+    padding: 12px 4px;
+  }
+}

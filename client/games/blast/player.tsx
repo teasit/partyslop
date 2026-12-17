@@ -43,7 +43,7 @@ export function mount(root: HTMLElement, api: Api) {
     root,
     api,
     { intro: screen(Intro), play: screen(Play), watch: screen(Watch), break: screen(Break) },
-    { cls: 'blast-p' },
+    { cls: 'blast-p', landscape: true },
   );
 }
 

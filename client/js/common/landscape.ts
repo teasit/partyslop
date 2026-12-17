@@ -4,21 +4,98 @@ import { emojiImg } from './pixel.js';
 
 type OrientationLock = { lock?: (o: string) => Promise<void>; unlock?: () => void };
 
+/** Who wants the screen held the same way right now (the game, its gate): the last one gives it back. */
+const holders = new Set<object>();
+/** how the screen is locked at the moment */
+let locked: 'landscape' | 'portrait' | null = null;
+/** full screen was entered from here (not by the player): it ends with the last holder */
+let entered = false;
+let pending = false;
+
+const orientation = () => screen.orientation as unknown as OrientationLock | undefined;
+/** Only touch devices that can really lock: a PC or an iPad must not jump into full screen. */
+const canLock = () =>
+  'requestFullscreen' in document.documentElement &&
+  !!orientation()?.lock &&
+  matchMedia('(pointer: coarse)').matches;
+
+function giveBack() {
+  if (locked) orientation()?.unlock?.();
+  locked = null;
+  if (entered && document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  entered = false;
+}
+
+/** Full screen + lock, from a tap. Does nothing when it is locked already. */
+async function enter(want: 'landscape' | 'portrait') {
+  if (pending || !canLock() || (document.fullscreenElement && locked === want)) return;
+  pending = true;
+  try {
+    if (!document.fullscreenElement) {
+      locked = null;
+      await document.documentElement.requestFullscreen({ navigationUI: 'hide' });
+      entered = true;
+    }
+    await orientation()?.lock?.(want);
+    locked = want;
+  } catch {
+    // the browser said no: the next tap tries again
+  } finally {
+    pending = false;
+    // the game ended meanwhile
+    if (!holders.size) giveBack();
+  }
+}
+
+/**
+ * Keeps a phone in full screen, turned as `want`: every tap on `root` asks for it until the browser
+ * agrees, and again when the player has left full screen. (Not on pointerdown: browsers don't count
+ * a finger that goes down as a gesture, only one that goes up.) Not while `busy()`.
+ * May be held more than once – the returned function gives it back, the last one leaves full screen.
+ *
+ * A game played sideways holds it from its intro to its end: `screenRouter(…, { landscape: true })`.
+ */
+export function lockOrientation(
+  root: HTMLElement,
+  want: 'landscape' | 'portrait',
+  busy: () => boolean = () => false,
+): () => void {
+  const me = {};
+  holders.add(me);
+  const tap = () => {
+    if (!busy()) void enter(want);
+  };
+  root.addEventListener('pointerup', tap, true);
+  root.addEventListener('click', tap, true);
+  return () => {
+    root.removeEventListener('pointerup', tap, true);
+    root.removeEventListener('click', tap, true);
+    if (holders.delete(me) && !holders.size && !pending) giveBack();
+  };
+}
+
 /**
  * "Only playable with the phone sideways": for phone screens whose layout is made for landscape
  * (a game pad, or the same board as on the TV). While it is active:
  *
  * - a touch device held upright sees nothing of the game but a full-screen "turn your phone"
  *   gate – there is deliberately no portrait layout to play with;
- * - the gate's button (where the browser can) goes full screen and locks landscape;
+ * - a tap – also the gate's button – goes full screen and locks landscape where the browser can
+ *   (lockOrientation);
  * - `body.pp-landscape` lets the player shell use the whole width (player.css).
  *
  * Desktop browsers (`pointer: fine`) never see the gate, whatever their window shape.
  * Returns the function that gives it all back (call it from the screen's destroy()).
+ *
+ * `busy()`: for a game whose phone is moved (Kanu-Cup) – called once for the whole game, with the
+ * gate over all its screens but never in the middle of a movement, see portraitOnly.
  */
-export function landscapeOnly(root: HTMLElement): () => void {
+export function landscapeOnly(
+  root: HTMLElement,
+  { busy }: { busy?: () => boolean } = {},
+): () => void {
   document.body.classList.add('pp-landscape');
-  const off = orientationOnly(root, 'landscape');
+  const off = orientationOnly(root, 'landscape', busy);
   return () => {
     off();
     document.body.classList.remove('pp-landscape');
@@ -56,32 +133,19 @@ function orientationOnly(
   want: 'landscape' | 'portrait',
   busy?: () => boolean,
 ): () => void {
-  const de = document.documentElement;
-  const orient = screen.orientation as unknown as OrientationLock | undefined;
-  const canLock = 'requestFullscreen' in de && !!orient?.lock;
-  let asked = false;
-  const lock = () => {
-    if (asked || !de.requestFullscreen || document.fullscreenElement) {
-      // already full screen (e.g. by padSession): only the lock is missing
-      orient?.lock?.(want).catch(() => {});
-      return;
-    }
-    asked = true;
-    de.requestFullscreen({ navigationUI: 'hide' })
-      .then(() => orient?.lock?.(want))
-      .catch(() => {});
-  };
   const gate = h(
     `div.pp-landscape-gate.pp-gate-${want}`,
     h('div.pp-landscape-phone', emojiImg('📱', 72)),
     h('div.pp-landscape-title', t(`common.${want}.title`)),
     h('div.pp-landscape-text', t(`common.${want}.text`)),
-    canLock ? h('button.btn.yellow', { onclick: lock }, t(`common.${want}.button`)) : null,
+    canLock()
+      ? h('button.btn.yellow', { onclick: () => void enter(want) }, t(`common.${want}.button`))
+      : null,
   );
-  // landscapeOnly: inside its screen; portraitOnly: for the whole game, over every one of its
+  // without `busy`: inside its screen; with it: for the whole game, over every one of its
   // screens (a screenRouter empties `root` on each change)
-  (want === 'portrait' ? document.body : root).append(gate);
-  const offs: (() => void)[] = [];
+  (busy ? document.body : root).append(gate);
+  const offs = [lockOrientation(root, want, busy)];
   if (busy) {
     // the gate waits while the game is busy: checked when the phone turns, and again until the
     // game is no longer busy
@@ -109,20 +173,10 @@ function orientationOnly(
       root.removeEventListener('touchstart', pressed, true);
       clearInterval(poll);
     });
-    // a tap that isn't part of the game's busy moment locks the screen (a tap is needed for it)
-    if (canLock) {
-      const tap = () => !busy() && !document.fullscreenElement && lock();
-      root.addEventListener('click', tap, true);
-      offs.push(() => root.removeEventListener('click', tap, true));
-    }
   }
   return () => {
     for (const off of offs) off();
     gate.remove();
-    if (asked) {
-      orient?.unlock?.();
-      if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
-    }
   };
 }
 

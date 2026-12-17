@@ -40,7 +40,7 @@ export function mount(root: HTMLElement, api: Api) {
     root,
     api,
     { intro: screen(Intro), play: screen(Play) },
-    { cls: 'horde-p' },
+    { cls: 'horde-p', landscape: true },
   );
 }
 

@@ -17,7 +17,9 @@ import {
   sleep,
   type Msg,
 } from './helpers.ts';
+import * as esbuild from 'esbuild';
 import { skip, useBrowser } from './browser-kit.ts';
+import { buildOptions } from '../scripts/build-web.ts';
 
 const b = useBrowser();
 const open: typeof b.open = (...args) => b.open(...args);
@@ -685,6 +687,166 @@ test(
       } finally {
         await pc.close();
       }
+    } finally {
+      await ctx.close();
+    }
+  },
+);
+
+/** Full screen and the orientation lock as a phone has them: `window.__lock` says what was asked. */
+const FAKE_LOCK = `(() => {
+  const s = (window.__lock = { asked: 0, refuse: 0, lock: null });
+  let full = null;
+  Object.defineProperty(Document.prototype, 'fullscreenElement', { get: () => full });
+  Element.prototype.requestFullscreen = function () {
+    s.asked++;
+    if (s.refuse-- > 0) return Promise.reject(new TypeError('no gesture'));
+    full = this;
+    return Promise.resolve();
+  };
+  Document.prototype.exitFullscreen = () => ((full = null), (s.lock = null), Promise.resolve());
+  ScreenOrientation.prototype.lock = (o) =>
+    full ? ((s.lock = o), Promise.resolve()) : Promise.reject(new Error('not full screen'));
+  ScreenOrientation.prototype.unlock = () => { s.lock = null; };
+})()`;
+
+test(
+  'browser: games played sideways – the first tap locks the phone, from the intro on',
+  { skip },
+  async () => {
+    const ctx = await b.browser.newContext({
+      viewport: { width: 915, height: 412 },
+      hasTouch: true,
+      isMobile: true,
+    });
+    await ctx.addInitScript(FAKE_LOCK);
+    const lock = (page: Page) => page.evaluate<string | null>('window.__lock.lock');
+    try {
+      for (const at of [
+        'snake&phone=intro',
+        'snake&phone=play',
+        'blast&phone=intro',
+        'blast&phone=play',
+        'horde&phone=intro',
+        'horde&phone=fight',
+        'snapshot&phone=intro',
+        'snapshot&phone=play',
+        'memory&phone=intro',
+        'kanu&phone=intro',
+        'kanu&phone=race',
+      ]) {
+        const { page, errors } = await b.openIn(ctx, `/preview.html?game=${at}&nosettle`);
+        await page.waitForSelector('html[data-preview="ready"]', { timeout: 30_000 });
+        assert.equal(await lock(page), null, `${at}: not without a tap`);
+        // the browser says no: the next tap asks again
+        await page.evaluate('window.__lock.refuse = 99');
+        await page.touchscreen.tap(450, 200);
+        assert.equal(await lock(page), null, `${at}: refused`);
+        await page.evaluate('window.__lock.refuse = 0');
+        await page.touchscreen.tap(450, 200);
+        assert.equal(await lock(page), 'landscape', `${at}: locked`);
+        // the player leaves full screen: back with the next tap
+        await page.evaluate('document.exitFullscreen()');
+        await page.touchscreen.tap(450, 200);
+        assert.equal(await lock(page), 'landscape', `${at}: locked again`);
+        assert.deepEqual(errors, [], at);
+        await page.close();
+      }
+    } finally {
+      await ctx.close();
+    }
+  },
+);
+
+test(
+  'browser: the sideways lock stays between the screens of a game and ends with it',
+  { skip },
+  async () => {
+    const ctx = await b.browser.newContext({
+      viewport: { width: 915, height: 412 },
+      hasTouch: true,
+      isMobile: true,
+    });
+    await ctx.addInitScript(FAKE_LOCK);
+    try {
+      const { page, errors } = await b.openIn(ctx, '/preview.html?game=snake&phone=intro&nosettle');
+      await page.waitForSelector('html[data-preview="ready"]', { timeout: 30_000 });
+      const bundle = await esbuild.build({
+        stdin: {
+          contents: `export { screenRouter } from '/js/common/ui.js';
+            export { landscapeOnly } from '/js/common/landscape.js';`,
+        },
+        bundle: true,
+        write: false,
+        format: 'iife',
+        globalName: 'kit',
+        plugins: buildOptions(false).js.plugins,
+      });
+      await page.addScriptTag({ content: bundle.outputFiles[0].text });
+      const r = await page.evaluate<(string | null)[]>(`(async () => {
+        const { screenRouter, landscapeOnly } = kit;
+        const root = document.body.appendChild(document.createElement('div'));
+        const pad = (el) => ({ destroy: landscapeOnly(el) });
+        const game = screenRouter(root, {}, { play: pad, break: () => {} }, { landscape: true });
+        const out = [];
+        const note = () => new Promise((ok) => setTimeout(() => ok(out.push(window.__lock.lock)), 20));
+        game.update({ screen: 'play', key: '1' });
+        root.dispatchEvent(new Event('pointerup'));
+        await note();
+        game.update({ screen: 'break', key: '2' });
+        await note();
+        game.update({ screen: 'play', key: '3' });
+        await note();
+        game.destroy();
+        await note();
+        out.push(document.fullscreenElement ? 'full' : 'left');
+        return out;
+      })()`);
+      assert.deepEqual(r, ['landscape', 'landscape', 'landscape', null, 'left']);
+      assert.deepEqual(errors, []);
+    } finally {
+      await ctx.close();
+    }
+  },
+);
+
+test(
+  'browser: Kanu-Cup – sideways only on phones, and never a gate while the paddle moves',
+  { skip },
+  async () => {
+    const ctx = await b.browser.newContext({
+      viewport: { width: 412, height: 915 },
+      hasTouch: true,
+      isMobile: true,
+    });
+    await ctx.addInitScript(FAKE_LOCK);
+    // a phone with sensors that is never still: the calibration goes on and on
+    await ctx.addInitScript(`setInterval(() => {
+      const e = new Event('devicemotion');
+      const a = { x: Math.random() * 9, y: Math.random() * 9, z: 3 };
+      Object.assign(e, { acceleration: a, accelerationIncludingGravity: a, interval: 16 });
+      e.rotationRate = { alpha: 1, beta: 1, gamma: 1 };
+      window.dispatchEvent(e);
+    }, 50)`);
+    const gate = '.pp-gate-landscape:visible';
+    try {
+      const { page: intro } = await b.openIn(ctx, '/preview.html?game=kanu&phone=intro&nosettle');
+      await intro.waitForSelector(gate, { timeout: 30_000 });
+      await intro.close();
+      const { page, errors } = await b.openIn(ctx, '/preview.html?game=kanu&phone=calib&nosettle');
+      await page.waitForSelector('.kn-ring', { timeout: 30_000 });
+      await page.setViewportSize({ width: 915, height: 412 });
+      // a tap locks it, also while it is moved
+      await page.touchscreen.tap(450, 150);
+      assert.equal(await page.evaluate('window.__lock.lock'), 'landscape');
+      // the phone is moved, then the page turns in the middle of it
+      await page.setViewportSize({ width: 412, height: 915 });
+      await page.waitForTimeout(400);
+      assert.equal(await page.locator(gate).count(), 0, 'no gate while it is moved');
+      // paddling with the buttons: held still
+      await page.locator('.kn-tobuttons').click();
+      await page.waitForSelector(gate, { timeout: 3000 });
+      assert.deepEqual(errors, []);
     } finally {
       await ctx.close();
     }
