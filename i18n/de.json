@@ -219,6 +219,7 @@
       "none": "Noch keine Aufnahmen.",
       "count": "{n} Aufnahmen, {labelled} bewertet",
       "download": "Alle herunterladen (JSON)",
+      "deleteAll": "Alle löschen",
       "col": {
         "when": "Wann",
         "player": "Spieler",

@@ -219,6 +219,7 @@
       "none": "No recordings yet.",
       "count": "{n} recordings, {labelled} rated",
       "download": "Download all (JSON)",
+      "deleteAll": "Delete all",
       "col": {
         "when": "When",
         "player": "Player",

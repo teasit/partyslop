@@ -7,7 +7,7 @@
     "timeLimit": "Time limit per race",
     "how": "Every phone is a paddle: hold it across in front of your chest, tilt it left or right to paddle. A stroke on the left turns the boat to the right – alternate to go straight. Pick the teams in the lobby: one team = one boat (up to 8 people, or alone).",
     "training": "Training mode (collect paddle data)",
-    "trainingInfo": "Training mode: the phones record their raw sensor data in every race and save it on the server. “⚡ That was wrong” marks moments when the paddle did something else than you did; after the race everybody says how paddling felt. Download on the admin page."
+    "trainingInfo": "Training mode: no race and no teams, one person tests (the host if they play). The boat stays on its spot. An animation shows how to move the phone: left, right or taking turns. Meanwhile the phone records its sensor data. After each test you keep or delete the recording. Download on the admin page."
   },
   "noHttps": "Many phones only deliver motion sensors over HTTPS. Without HTTPS these players paddle with two buttons.",
   "intro": {
@@ -82,16 +82,7 @@
     "short": "{n} m short of the gate",
     "boomHits": "{n}× into the log",
     "nextRace": "The next race starts soon – watch the TV.",
-    "lastRace": "That was the last race!",
-    "glitch": "⚡ That was wrong!",
-    "feel": "How did paddling feel?",
-    "feels": {
-      "good": "👍 fine",
-      "missed": "strokes missing",
-      "extra": "strokes I didn’t make",
-      "late": "delayed"
-    },
-    "thanks": "Thanks – saved!"
+    "lastRace": "That was the last race!"
   },
   "stats": {
     "played": "Canoe Cup played",
@@ -114,14 +105,33 @@
     }
   },
   "training": {
+    "test": "Test {n}/{total}",
+    "do": {
+      "left": "Paddle on the left only",
+      "right": "Paddle on the right only",
+      "alternate": "Paddle left and right in turns"
+    },
+    "startsIn": "Watch – your turn in {n}",
+    "now": "Paddle now! {n} s left",
+    "reviewTitle": "Is the recording fine?",
+    "reviewOnPhone": "Confirm or delete it on the phone.",
+    "asked": "You were asked to:",
+    "reviewHint": "That is how many strokes the game detected. Confirm if you really paddled like that, even if the numbers are wrong.",
+    "keep": "Confirm",
+    "drop": "Delete",
+    "failed": "Saving did not work. Try again.",
+    "roundDone": "Round done!",
+    "saved": "{n} recordings saved",
+    "onPhone": "Go on with the phone.",
+    "more": "Another round",
+    "end": "End the training",
     "col": {
-      "race": "Race",
+      "test": "Test",
       "mode": "Controls",
       "seconds": "Seconds",
       "samples": "Samples",
       "detected": "Strokes (phone)",
-      "applied": "Strokes (server)",
-      "glitches": "⚡ marked"
+      "applied": "Strokes (server)"
     }
   }
 }

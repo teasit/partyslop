@@ -48,10 +48,14 @@ Without sensors (desktop, no HTTPS, permission denied) the phone shows two big b
 | Zeitlimit pro Rennen | 150 s   | 60–300 s |
 | Trainingsmodus       | off     |          |
 
-**Trainingsmodus:** the phones record their raw sensor data in every race (in
-`/data/kanu-training/`). With **⚡ Das war falsch!** a player marks the moments when the paddle did
-something else than they did; after each race everybody says how paddling felt. The admin page
-lists the races and downloads them all at once – to tune the stroke detection.
+**Trainingsmodus:** collects paddle data to tune the stroke detection. There is no race and there
+are no teams: **one person** tests (the host if they play, otherwise the first with a phone), the
+lobby hides the team selection and everybody else watches. After the usual setup the boat lies on
+its spot and only turns with the strokes. A round has three tests: **only left**, **only right**,
+**in turns**. For each one a small animation shows how to move the phone, then the tester paddles
+like that for 10 seconds. After each test they **confirm** the recording (it is saved in
+`/data/kanu-training/`) or **delete** it and do the test again. _Weiter_ on the TV goes on without
+saving. The admin page lists the recordings, downloads them all at once and can delete them all.
 
 ## Achievements
 
