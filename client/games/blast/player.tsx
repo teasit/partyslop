@@ -23,6 +23,7 @@ import { ItemIcon } from './host.js';
 import { itemCanvas } from './sprites.js';
 import type { PlayerApi } from '/js/common/api.js';
 import { fmtClock } from '/shared/clock.js';
+import { HOWTO } from './howto.js';
 
 type Api = PlayerApi<BlastTypes>;
 type View = BlastPlayerView;
@@ -54,6 +55,7 @@ function Intro({ data: d, api }: Props<'intro'>) {
       game="blast"
       rules={[1, 2, ...(d.ghosts ? [5] : [])].map((n) => t(`blast.intro.rule${n}`))}
       landscape
+      howto={HOWTO}
     />
   );
 }

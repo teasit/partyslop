@@ -133,5 +133,12 @@
       "detected": "Strokes (phone)",
       "applied": "Strokes (server)"
     }
+  },
+  "howto": {
+    "hold": "Hold it across in front of your chest – like a paddle",
+    "left": "Tilt it 45° to the left",
+    "right": "Now tilt it to the right",
+    "pull": "Pull it towards you, reach forward – pull!",
+    "level": "Level again"
   }
 }

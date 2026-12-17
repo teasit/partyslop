@@ -97,5 +97,9 @@
       "name": "Unberührbar",
       "desc": "Ab Welle 5 eine ganze Welle ohne einen einzigen Biss überstanden."
     }
+  },
+  "howto": {
+    "move": "Linker Daumen: laufen",
+    "aim": "Rechter Daumen: zielen und schießen"
   }
 }

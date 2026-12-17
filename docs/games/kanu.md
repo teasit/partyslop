@@ -15,6 +15,10 @@ buttons.
 Every team sits in one canoe, every phone is a paddle. The host sets the number of boats (1–4) in
 the lobby, every player picks their team there; one player alone in a boat is fine.
 
+The intro shows it as an animation on the TV and the phones: the phone turns sideways, both hands
+hold it across like a paddle's shaft, it tilts 45° to the left and is pulled towards you a few
+times – then the same on the right.
+
 1. **Set up the paddle.** Hold the phone **across in front of your chest**, like the shaft of a
    paddle, and hold still. Then tilt it to the **left** as for a stroke on the left and hold still,
    then the same to the **right**. Each pose is taken once the phone is held still (a ring fills

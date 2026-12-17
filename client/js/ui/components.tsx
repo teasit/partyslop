@@ -23,6 +23,8 @@ import { splitIcons, uiIconFor } from '/shared/ui-icons.js';
 import { fmt, points, t } from '../common/i18n.js';
 import { audio } from '../common/audio.js';
 import { landscapeHint } from '../common/landscape.js';
+import type { Script as HowToScript } from '../common/howto/script.js';
+import { HowTo } from './howto.js';
 import {
   textEntry,
   type TextEntry as TextEntryWidget,
@@ -291,7 +293,10 @@ export function Rules({ title, rules }: { title: ComponentChildren; rules: Compo
   );
 }
 
-/** TV intro: logo, tagline, rules, info chip, progress bar – and its music. */
+/**
+ * TV intro: logo, tagline, rules, info chip, progress bar – and its music. `howto`: how the phone
+ * is held and moved, as an animation next to the rules (/js/common/howto).
+ */
 export function HostIntro({
   game,
   logo,
@@ -301,6 +306,7 @@ export function HostIntro({
   music = 'thinking',
   afterRules,
   aside,
+  howto,
   children,
 }: {
   game: string;
@@ -310,6 +316,8 @@ export function HostIntro({
   afterRules?: ComponentChildren;
   /** next to the rules, on the right (a preview of the map …) */
   aside?: ComponentChildren;
+  /** how to hold and move the phone, next to the rules (under `aside`) */
+  howto?: HowToScript;
   info?: ComponentChildren;
   endsAt: number;
   /** null: no music of its own */
@@ -327,10 +335,15 @@ export function HostIntro({
         <h1>{t(`${game}.name`)}</h1>
       </div>
       <div class="muted tagline">{t(`${game}.tagline`)}</div>
-      {aside ? (
+      {aside || howto ? (
         <div class="g-intro-body">
           <Rules title={t('common.howTo')} rules={rules} />
-          <div class="g-intro-aside">{aside}</div>
+          <div class="g-intro-aside">
+            {aside}
+            {howto && (
+              <HowTo script={howto} class={aside ? 'g-intro-howto small' : 'g-intro-howto'} />
+            )}
+          </div>
         </div>
       ) : (
         <Rules title={t('common.howTo')} rules={rules} />
@@ -385,6 +398,7 @@ export function DoneFaces({
 /**
  * Phone intro: the game's icon, "get ready" and the rules. `landscape`: the
  * play screens of this game are landscape only – the intro tells the players beforehand.
+ * `howto`: how the phone is held and moved, as an animation under the rules (/js/common/howto).
  */
 export function PlayerIntro({
   game,
@@ -392,6 +406,7 @@ export function PlayerIntro({
   rules,
   title = t('common.getReady'),
   landscape = false,
+  howto,
   before,
   children,
 }: {
@@ -401,6 +416,7 @@ export function PlayerIntro({
   rules: ComponentChildren[];
   title?: ComponentChildren;
   landscape?: boolean;
+  howto?: HowToScript;
   /** above the icon (a team chip …) */
   before?: ComponentChildren;
   /** more at the end */
@@ -411,20 +427,34 @@ export function PlayerIntro({
   // a PC shows only the TV picture (it has the rules) – unless there is something to press here
   usePageLayout('watch', () => !box.current!.querySelector('button, input, textarea, select'));
   return (
-    <div class="p-center g-pintro" ref={box}>
+    <div class={howto ? 'p-center g-pintro with-howto' : 'p-center g-pintro'} ref={box}>
       {before}
       <GameIcon id={game} size={80} icon={icon} />
       <div class="qp-big">{title}</div>
-      <div class="panel">
-        <ol class="qp-rules">
-          {rules.map((r) => (
-            <li>{r}</li>
-          ))}
-        </ol>
-      </div>
+      {howto ? (
+        // upright: the animation first; sideways: next to the rules
+        <div class="g-pintro-body">
+          <HowTo script={howto} class="g-pintro-howto" />
+          <PlayerRules rules={rules} />
+        </div>
+      ) : (
+        <PlayerRules rules={rules} />
+      )}
       <div class="muted">{t('common.watchScreen')}</div>
       {hint && <Dom node={hint} />}
       {children}
+    </div>
+  );
+}
+
+function PlayerRules({ rules }: { rules: ComponentChildren[] }) {
+  return (
+    <div class="panel">
+      <ol class="qp-rules">
+        {rules.map((r) => (
+          <li>{r}</li>
+        ))}
+      </ol>
     </div>
   );
 }

@@ -94,5 +94,9 @@
       "name": "Unberührbar",
       "desc": "Eine Runde gegen mindestens zwei andere gewonnen, ohne einmal zu crashen."
     }
+  },
+  "howto": {
+    "steer": "Linker Daumen kreist: lenken",
+    "boost": "Rechter Daumen drückt: Turbo"
   }
 }

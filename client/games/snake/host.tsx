@@ -16,6 +16,7 @@ import {
 import type { HostApi } from '/js/common/api.js';
 import { fmtClock } from '/shared/clock.js';
 import { TickQueue } from '/js/common/ticks.js';
+import { HOWTO } from './howto.js';
 
 type Api = HostApi<SnakeTypes>;
 type View = SnakeHostView;
@@ -51,6 +52,7 @@ function Intro({ data: d, api }: Props<'intro'>) {
       music="rave"
       rules={introRules(d).map(([k, p]) => t(`snake.intro.${k}`, p))}
       info={t('snake.intro.mode', { rounds: d.rounds })}
+      howto={HOWTO}
     />
   );
 }

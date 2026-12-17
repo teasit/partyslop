@@ -21,6 +21,7 @@ import {
   type WeaponId,
 } from '/shared/games/horde.js';
 import type { HostApi } from '/js/common/api.js';
+import { HOWTO } from './howto.js';
 
 type Api = HostApi<HordeTypes>;
 type View = HordeHostView;
@@ -83,7 +84,16 @@ function Intro({ data: d, api }: Props<'intro'>) {
     t(`horde.map.${d.map}`),
     t(`horde.difficulty.${d.difficulty}`),
   ].join(' · ');
-  return <HostIntro game="horde" endsAt={d.endsAt} music="rave" rules={rules} info={info} />;
+  return (
+    <HostIntro
+      game="horde"
+      endsAt={d.endsAt}
+      music="rave"
+      rules={rules}
+      info={info}
+      howto={HOWTO}
+    />
+  );
 }
 
 // ------------------------------------------------------------------ the game

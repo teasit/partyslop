@@ -14,6 +14,9 @@ camera follows the middle of the group and zooms out when you spread out. The zo
 **waves** through the red gates. Beat every zombie of a wave and you get a short break; then the
 next one comes, bigger and faster. **Every fifth wave brings a boss.**
 
+The intro shows how on the TV and the phones: a phone held sideways in both hands, both thumbs
+circling on the sticks.
+
 - **The phone is a twin-stick pad** (held sideways): the **left stick walks**, the **right stick
   aims and shoots** (push it far enough and you keep firing). The **⇄ button** in the middle switches
   weapons. A little aim assist helps you hit the zombie you point at.

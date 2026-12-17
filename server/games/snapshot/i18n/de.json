@@ -126,5 +126,9 @@
       "name": "Unsichtbar",
       "desc": "Ein ganzes Spiel lang nicht fotografiert worden (mit mindestens drei Spielern)."
     }
+  },
+  "howto": {
+    "walk": "Linker Daumen kreist: laufen und drehen",
+    "shoot": "Rechter Daumen drückt: Foto!"
   }
 }

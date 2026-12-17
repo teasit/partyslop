@@ -15,6 +15,7 @@ import {
 } from '/shared/games/snake.js';
 import type { PlayerApi } from '/js/common/api.js';
 import { fmtClock } from '/shared/clock.js';
+import { HOWTO } from './howto.js';
 
 type Api = PlayerApi<SnakeTypes>;
 type View = SnakePlayerView;
@@ -51,6 +52,7 @@ function Intro({ data: d, api }: Props<'intro'>) {
       game="snake"
       rules={rules.slice(0, 3).map(([k, p]) => t(`snake.intro.${k}`, p))}
       landscape
+      howto={HOWTO}
     />
   );
 }

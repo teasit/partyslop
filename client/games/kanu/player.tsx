@@ -11,6 +11,7 @@ import type { BoatInfo, KanuPlayerEvent, KanuPlayerView, KanuTypes } from '/shar
 import { calibWidget, paddleControls, setButtons, withButtons } from './controls.js';
 import { moving, savedCalibration, setCalibration } from './paddle.js';
 import { paddleTest, Review, Trained } from './practice.js';
+import { paddleHowto } from './howto.js';
 
 type Api = PlayerApi<KanuTypes>;
 type View = KanuPlayerView;
@@ -56,11 +57,13 @@ function teamChip(team: BoatInfo | null, api: Api): HTMLElement | null {
 function Intro({ data: d, api }: ScreenProps<V<'intro'>, Api>) {
   const { t } = api;
   const chip = useMemo(() => teamChip(d.team, api), [d.team]);
+  const howto = useMemo(() => paddleHowto(d.team?.color), [d.team?.color]);
   return (
     <PlayerIntro
       game="kanu"
       rules={[1, 2, 3].map((n) => t(`kanu.player.rule${n}`))}
       before={chip && <Dom node={chip} />}
+      howto={howto}
     />
   );
 }

@@ -18,6 +18,7 @@ import type { Look } from '/js/common/pixel.js';
 import { BoatPoses } from './poses.js';
 import { training } from './practice-tv.js';
 import { BoatCam, RiverWorld, riverStage } from './scene.js';
+import { paddleHowto } from './howto.js';
 
 type Api = HostApi<KanuTypes>;
 type View = KanuHostView;
@@ -65,6 +66,8 @@ function boatCard(api: Api, b: BoatInfo, mark?: (pid: string) => Node | null) {
 
 // ------------------------------------------------------------------ intro
 
+const HOWTO = paddleHowto();
+
 function Intro({ data: d, api }: ScreenProps<V<'intro'>, Api>) {
   const { t } = api;
   const boats = useMemo(
@@ -81,6 +84,7 @@ function Intro({ data: d, api }: ScreenProps<V<'intro'>, Api>) {
       endsAt={d.endsAt}
       rules={[1, 2, 3, 4, 5].map((n) => t(`kanu.intro.rule${n}`))}
       afterRules={<Dom node={boats} />}
+      howto={HOWTO}
       info={t('kanu.intro.info', { n: d.races, m: d.length })}
     />
   );
