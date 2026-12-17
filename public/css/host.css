@@ -37,6 +37,17 @@ body.host {
   min-height: 3.2rem;
   padding: 0 12vw;
 }
+/* the running version (SHOW_VERSION): small and grey in the top-left corner, outside the grid */
+.lobby .lobby-version {
+  position: absolute;
+  top: 0.8vh;
+  left: 1vw;
+  font-size: 0.8rem;
+  color: var(--muted);
+  opacity: 0.8;
+  pointer-events: none;
+  user-select: none;
+}
 .lobby .left,
 .lobby .main,
 .lobby .right {
