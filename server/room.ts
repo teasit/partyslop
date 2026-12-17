@@ -876,6 +876,7 @@ export class Room {
       joinUrl: this.joinUrl(ws),
       owner: this.owner,
       repoUrl: this.d.config?.reportUrl || '',
+      ...(this.d.config?.showVersion ? { version: this.d.config.version } : {}),
       phase: this.phase,
       gameId: this.gameId,
       selectedGame: this.selectedGame,

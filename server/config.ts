@@ -170,6 +170,11 @@ export const config = {
     env.BETA_GAMES !== undefined && env.BETA_GAMES !== ''
       ? env.BETA_GAMES === '1'
       : channel === 'beta',
+  /** show `version` in grey in the lobby's top-left corner: SHOW_VERSION=1/0 overrides, otherwise only in the beta channel */
+  showVersion:
+    env.SHOW_VERSION !== undefined && env.SHOW_VERSION !== ''
+      ? env.SHOW_VERSION === '1'
+      : channel === 'beta',
   /** full commit the image was built from (empty outside of CI builds) */
   gitSha: env.GIT_SHA || '',
   /** Port for the admin page. Keep this LAN-only. */

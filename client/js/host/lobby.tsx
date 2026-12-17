@@ -56,6 +56,8 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
   );
 
   const head = h('div.lobby-head', wordmark('logo'), h('div.tagline', t('app.tagline')));
+  // the running version (image tag) in grey in the top-left corner – only with SHOW_VERSION
+  const versionEl = h('div.lobby-version.hidden');
   const left = h(
     'div.left',
     h(
@@ -127,7 +129,13 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
     h('div.start-row', backBtn, h('div.grow'), startHint, startBtn),
   );
 
-  el.append(head, left, h('div.main', pickPanel, setupPanel), h('div.right', playersPanel));
+  el.append(
+    versionEl,
+    head,
+    left,
+    h('div.main', pickPanel, setupPanel),
+    h('div.right', playersPanel),
+  );
 
   /** "Weiter" / "Zurück" here: the room learns it (the other screens and the phones follow) */
   function setStep(s: 'pick' | 'setup') {
@@ -445,6 +453,8 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
       }
       urlEl.textContent = r.joinUrl.replace(/^https?:\/\//, '');
       codeEl.textContent = r.code;
+      versionEl.textContent = r.version || '';
+      versionEl.classList.toggle('hidden', !r.version);
       warnEl.classList.toggle('hidden', !/\/\/(localhost|127\.)/.test(r.joinUrl));
       draw(
         actions,
