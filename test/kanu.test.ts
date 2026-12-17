@@ -369,6 +369,16 @@ describe('kanu over the network', () => {
       ph.ws.send({ t: 'game', a: 'stroke', side: -1 });
       ph.ws.send({ t: 'game', a: 'stroke', side: 1 });
       await host.event((e: Msg) => e.e === 'tick' && e.s.length > 0, 3000, 'the stroke');
+      // two strokes far enough apart on the phone that bunch up on the way: both count
+      await sleep(STROKE_GAP_MS + 120);
+      ph.ws.send({ t: 'game', a: 'stroke', side: 1 });
+      await sleep(170);
+      ph.ws.send({ t: 'game', a: 'stroke', side: -1, ts: Date.now() + 1000 });
+      await sleep(STROKE_GAP_MS + 120);
+      ph.ws.send({ t: 'game', a: 'stroke', side: 1, ts: Date.now() - 110 });
+      await sleep(170);
+      ph.ws.send({ t: 'game', a: 'stroke', side: -1, ts: Date.now() });
+      await sleep(50);
       // broken samples and a piece out of order are left out
       rec(1, 1, { samples: [[1, 'x', 0, 0, 0, 0, 0]] });
       rec(1, 300, {
@@ -399,7 +409,7 @@ describe('kanu over the network', () => {
           seconds: 2.3,
           samples: 720,
           detected: 2,
-          applied: 1,
+          applied: 4,
           glitches: 1,
         },
       );
@@ -434,6 +444,12 @@ describe('kanu over the network', () => {
         [
           [-1, 'ok'],
           [1, 'gap'],
+          [1, 'ok'],
+          // too soon, and a stamp from the future doesn't help
+          [-1, 'gap'],
+          // late on the way, but paddled in time
+          [1, 'ok'],
+          [-1, 'ok'],
         ],
       );
       // times in the recording's clock: the strokes come after the start
