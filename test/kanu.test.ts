@@ -8,6 +8,7 @@ import {
   boatLen,
   buildCourse,
   centreX,
+  drift,
   gateX,
   laneX,
   seats,
@@ -28,7 +29,7 @@ import {
   type Vec3,
 } from '../shared/games/kanu.ts';
 import { sampleOf, type ImuSample } from '../shared/bowling-swing.ts';
-import { PADDLE, PaddleTracker } from '../shared/kanu-paddle.ts';
+import { PaddleTracker } from '../shared/kanu-paddle.ts';
 import { PullLimit } from '../server/games/kanu/pulls.ts';
 import { aimOf } from '../server/games/kanu/index.ts';
 import { botSide } from '../server/games/kanu/bot.ts';
@@ -197,14 +198,16 @@ test('kanu: the aim points at the gate on the last metres, the bot paddles towar
 // ------------------------------------------------------------------ the phone
 
 /** What the paddle makes of samples: metres and strokes per side, in order. */
-function paddled(cal: Calibration, samples: ImuSample[]) {
+function paddled(cal: Calibration, samples: ImuSample[], from = 0, to = Infinity) {
   const p = new PaddleTracker(cal);
-  const out = { left: 0, right: 0, starts: '' };
+  const pulls: [number, -1 | 1, number][] = [];
+  const out = { left: 0, right: 0, starts: '', pulls };
   for (const s of samples) {
     const step = p.push(s);
+    if (s.t < from || s.t > to || !step.side) continue;
     if (step.start) out.starts += step.start < 0 ? 'L' : 'R';
-    if (step.side < 0) out.left += step.d;
-    if (step.side > 0) out.right += step.d;
+    out[step.side < 0 ? 'left' : 'right'] += step.d;
+    pulls.push([s.t - from, step.side, step.d]);
   }
   return out;
 }
@@ -213,8 +216,7 @@ test('kanu: the way of the paddle counts, on the side the phone is tilted to', (
   const left = paddler({ way: 0.5, T: 1, n: 10, side: () => -1 });
   const l = paddled(left.cal, left.samples);
   assert.equal(l.right, 0);
-  // the first 5 cm of a stroke don't count
-  const all = 10 * (0.5 - PADDLE.dead);
+  const all = 10 * 0.5;
   assert.ok(l.left > all * 0.8 && l.left < all * 1.2, `about ${all} m: ${l.left.toFixed(2)}`);
   const alt = paddler({ way: 0.4, T: 0.8, n: 12, side: (i) => (i % 2 ? 1 : -1) });
   const a = paddled(alt.cal, alt.samples);
@@ -237,30 +239,78 @@ test('kanu: short quick strokes go as far as long slow ones, long quick ones the
 
 test('kanu: without a tilt nothing counts, and shaking the phone hardly', () => {
   const mid = paddler({ way: 0.5, T: 1, n: 10, side: () => 0 });
-  assert.deepEqual(paddled(mid.cal, mid.samples), { left: 0, right: 0, starts: '' });
+  assert.deepEqual(paddled(mid.cal, mid.samples).pulls, []);
   const shake = paddler({ way: 0.06, T: 0.25, n: 40, side: () => -1, wobble: 2 });
   assert.ok(paddled(shake.cal, shake.samples).left < 1.2, 'a quarter of real strokes');
 });
 
-test('kanu: real recordings – tilting without pulling hardly moves the boat', () => {
-  // recorded when a tilt was a stroke: 10 s each, up to 21 tilts
-  const recs = JSON.parse(
-    gunzipSync(
-      readFileSync(new URL('./fixtures/kanu-strokes-2026-12-17.json.gz', import.meta.url)),
-    ).toString(),
-  ) as { test: string; cal: Calibration; goAt: number; samples: number[][] }[];
+/** Recordings of the training mode (without name and device), 10 s of paddling each. */
+function recordings(file: string) {
+  const raw = gunzipSync(readFileSync(new URL(`./fixtures/${file}`, import.meta.url))).toString();
+  const k = Math.PI / 180;
+  return (
+    JSON.parse(raw) as {
+      test: string;
+      cal: Calibration;
+      goAt: number;
+      endsAt: number;
+      samples: number[][];
+    }[]
+  ).map((r) => ({
+    test: r.test,
+    ...paddled(
+      r.cal,
+      r.samples.map(([t, ax, ay, az, a, b, c]) =>
+        sampleOf({ t, ax, ay, az, alpha: a * k, beta: b * k, gamma: c * k }, 'xyz'),
+      ),
+      r.goAt,
+      r.endsAt,
+    ),
+  }));
+}
+
+test('kanu: real recordings – every pull is a stroke on its side, with most of its way', () => {
+  // the metres: double integration with the drift taken off afterwards, over the whole recording
+  const real: Record<string, [string, number]> = {
+    alternate: ['LR'.repeat(5), 2.29],
+    right: ['R'.repeat(23), 6.31],
+    left: ['L'.repeat(17), 3.27],
+  };
+  const recs = recordings('kanu-pulls-2026-12-17.json.gz');
   assert.equal(recs.length, 3);
   for (const r of recs) {
-    const d = paddled(
-      r.cal,
-      r.samples.map(([t, ax, ay, az, a, b, c]) => {
-        const k = Math.PI / 180;
-        const raw = { t, ax, ay, az, alpha: a * k, beta: b * k, gamma: c * k };
-        return sampleOf(raw, 'xyz');
-      }),
-    );
-    assert.ok(d.left + d.right < 0.8, `${r.test}: ${(d.left + d.right).toFixed(2)} m`);
+    const [starts, way] = real[r.test];
+    assert.equal(r.starts, starts, r.test);
+    const d = r.left + r.right;
+    assert.ok(d > way * 0.75 && d < way * 1.35, `${r.test}: ${d.toFixed(2)} of ${way} m`);
   }
+});
+
+test('kanu: the boat gets going with the pace of a real player', () => {
+  const r = recordings('kanu-pulls-2026-12-17.json.gz').find((x) => x.test === 'alternate')!;
+  const c = buildCourse(1, 140, 1);
+  const b = boat(c, 0, 0);
+  // the same 10 s again and again
+  let t = 0;
+  let way = 0;
+  const pulls = r.pulls.slice();
+  for (let i = 0; way < 140 && t < 150_000; t += TICK_MS) {
+    for (; pulls[i % pulls.length][0] + 10_000 * Math.floor(i / pulls.length) <= t; i++) {
+      const [, side, d] = pulls[i % pulls.length];
+      pull(b, side, d, 1);
+    }
+    drift(b, DT);
+    way += b.v * DT;
+  }
+  assert.ok(t > 30_000 && t < 50_000, `140 m in ${t / 1000} s`);
+});
+
+test('kanu: real recordings – tilting without pulling hardly moves the boat', () => {
+  // recorded when a tilt was a stroke: up to 21 tilts
+  const recs = recordings('kanu-strokes-2026-12-17.json.gz');
+  assert.equal(recs.length, 3);
+  for (const r of recs)
+    assert.ok(r.left + r.right < 0.3, `${r.test}: ${(r.left + r.right).toFixed(2)} m`);
 });
 
 test('kanu: every metre pushes the same; the server only believes what hands can do', () => {

@@ -37,11 +37,11 @@ export const PADDLE = {
   /** a stroke starts when the hand moves back this fast (m/s) */
   startV: 0.25,
   /** the speed fades away slowly (s), so errors don't pile up */
-  fade: 1.5,
+  fade: 0.6,
   /** the mean acceleration over this time (s) is an error of the tilt: hands go back and forth */
-  bias: 1.5,
-  /** the first part of a stroke doesn't count (m): shaking the phone doesn't paddle */
-  dead: 0.05,
+  bias: 0.8,
+  /** a shorter stroke doesn't count (m), a longer one counts from its start: shaking is no paddling */
+  minWay: 0.08,
   /** a stroke ends after this long (ms) or this far (m, an arm's length) at the latest */
   pullMs: 1800,
   maxWay: 0.9,
@@ -75,7 +75,11 @@ export class PaddleTracker {
   lean = 0;
   /** speed along the stroke axis (m/s, + = back towards the player) */
   v = 0;
-  private bias = 0;
+  /** the hand's speed (level, in the world) and the mean acceleration that is taken off */
+  private vel: V3 = [0, 0, 0];
+  private bias: V3 = [0, 0, 0];
+  /** how far the hand has been going back on the tilted side (m): the start of a stroke */
+  private run = 0;
   /** how far the current stroke went (m) */
   way = 0;
 
@@ -118,12 +122,18 @@ export class PaddleTracker {
       const b = qrot(this.att.q, this.axis);
       this.world = norm([b[0], b[1], 0]);
     }
-    this.v *= Math.exp(-dt / p.fade);
     const before = this.v;
-    const acc = dot(qrot(this.att.q, [s.ax, s.ay, s.az]), this.world);
-    this.bias += (acc - this.bias) * Math.min(1, dt / p.bias);
-    this.v += (acc - this.bias) * dt;
-    if (this.still(s, acc - this.bias)) this.v = 0;
+    const a = qrot(this.att.q, [s.ax, s.ay, s.az]);
+    const acc: V3 = [0, 0, 0];
+    for (const i of [0, 1]) {
+      this.bias[i] += (a[i] - this.bias[i]) * Math.min(1, dt / p.bias);
+      acc[i] = a[i] - this.bias[i];
+      this.vel[i] = this.vel[i] * Math.exp(-dt / p.fade) + acc[i] * dt;
+    }
+    if (this.still(s, len(acc))) this.vel = [0, 0, 0];
+    this.v = dot(this.vel, this.world);
+    const d = Math.max(0, ((before + this.v) / 2) * dt);
+    this.run = this.tilt && this.v > 0 ? this.run + d : 0;
 
     const held = this.tilt !== 0 && t - this.tiltAt >= p.holdMs;
     const step: PaddleStep = { start: 0, side: 0, d: 0 };
@@ -136,18 +146,13 @@ export class PaddleTracker {
         else if (this.v > p.startV) {
           this.side = this.tilt;
           this.way = 0;
+          this.add(this.run, step);
           this.pullAt = t;
           this.go('pull', t);
         }
         break;
-      case 'pull': {
-        const counted = this.counts();
-        this.way = Math.min(p.maxWay, this.way + Math.max(0, ((before + this.v) / 2) * dt));
-        step.d = this.counts() - counted;
-        if (step.d > 0) {
-          step.side = this.side;
-          if (!counted) step.start = this.side;
-        }
+      case 'pull':
+        this.add(d, step);
         if (
           this.v <= 0 ||
           this.tilt === -this.side ||
@@ -159,19 +164,26 @@ export class PaddleTracker {
           this.go('return', t);
         }
         break;
-      }
       case 'return':
         this.came += Math.max(0, -this.v) * dt;
-        if (this.v > 0 && this.came >= this.way * p.back) this.go(held ? 'ready' : 'idle', t);
+        // the phone leaves the side: the hands are on their way to the next stroke
+        if (this.tilt !== this.side) this.go('idle', t);
+        else if (this.v > 0 && this.came >= this.way * p.back) this.go(held ? 'ready' : 'idle', t);
         else if (t - this.stateAt > p.returnMs) this.go(held ? 'ready' : 'idle', t);
         break;
     }
     return step;
   }
 
-  /** the part of the stroke that counts (m) */
-  private counts() {
-    return Math.max(0, this.way - this.p.dead);
+  /** The stroke goes on by `d` metres; they count once it is long enough. */
+  private add(d: number, step: PaddleStep) {
+    const { minWay, maxWay } = this.p;
+    const was = this.way;
+    this.way = Math.min(maxWay, was + d);
+    if (this.way < minWay) return;
+    step.side = this.side;
+    if (was < minWay) step.start = this.side;
+    step.d = this.way - (was < minWay ? 0 : was);
   }
 
   private go(state: PaddleState, t: number) {

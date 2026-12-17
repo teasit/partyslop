@@ -89,21 +89,27 @@ export function stroke(b: Boat, side: -1 | 1, power: number, crew: number) {
   push(b, side, Math.max(0.5, Math.min(1.2, power)) / Math.max(1, crew));
 }
 
-/** pulling the paddle this far (m) pushes as much as one button stroke */
-export const PULL_FULL = 0.3;
+/**
+ * Pulling the paddle this far (m) pushes as much as one button stroke. Real pulls are 15 – 30 cm, a
+ * bit more than one a second in turns (recordings): that is about 3.6 m/s.
+ */
+export const PULL_FULL = 0.12;
+/** … and turns the boat by this part of it, so a pull of 25 cm turns as much as a button stroke */
+export const PULL_TURN = 0.5;
 /** hands can't pull faster than this on average (m/s) … */
-export const PULL_SPEED = 2;
+export const PULL_SPEED = 1;
 /** … nor further than this at once (m) */
 export const PULL_MAX = 0.9;
 
 /** The paddle was pulled `metres` through the water: every metre pushes the same, fast or slow. */
 export function pull(b: Boat, side: -1 | 1, metres: number, crew: number) {
-  push(b, side, metres / PULL_FULL / Math.max(1, crew));
+  const k = metres / PULL_FULL / Math.max(1, crew);
+  push(b, side, k, k * PULL_TURN);
 }
 
-function push(b: Boat, side: -1 | 1, k: number) {
+function push(b: Boat, side: -1 | 1, k: number, turn = k) {
   b.v = Math.min(MAX_SPEED, b.v + STROKE_PUSH * k);
-  b.w -= side * STROKE_TURN * k;
+  b.w -= side * STROKE_TURN * turn;
 }
 
 /** Moves a boat freely for dt seconds (no walls). */

@@ -69,23 +69,25 @@ From pose to pose the calibration also checks how the browser orders the gyro's 
 **The tilt only chooses the side, the way of the hands moves the boat.** `PaddleTracker`
 ([`shared/kanu-paddle.ts`](../../../shared/kanu-paddle.ts)), every value in `PADDLE`:
 
-| State    | What happens                                                                              | Goes on when                                                                                                   |
-| -------- | ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `idle`   | no side                                                                                   | tilted 60 % of the way to a calibrated pose (85 % on the other side within 1 s of a stroke), held for `holdMs` |
-| `ready`  | waits for the pull                                                                        | the hand moves back faster than `startV` → `pull`; tilt gone → `idle`                                          |
-| `pull`   | the way back counts, after the first 5 cm (`dead`); the side stays as it was at the start | the hand turns round, the phone is tilted to the other side, `maxWay` or `pullMs`                              |
-| `return` | nothing counts                                                                            | the hand came forward by `back` of the stroke and turns round, or `returnMs` are over → `ready` / `idle`       |
+| State    | What happens                                                                                           | Goes on when                                                                                                                        |
+| -------- | ------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `idle`   | no side                                                                                                | tilted 60 % of the way to a calibrated pose (85 % on the other side within 1 s of a stroke), held for `holdMs`                      |
+| `ready`  | waits for the pull                                                                                     | the hand moves back faster than `startV` → `pull`; tilt gone → `idle`                                                               |
+| `pull`   | the way back counts, from its start, once it is 8 cm (`minWay`); the side stays as it was at the start | the hand turns round, the phone is tilted to the other side, `maxWay` or `pullMs`                                                   |
+| `return` | nothing counts                                                                                         | the hand came forward by `back` of the stroke and turns round, the phone leaves the side, or `returnMs` are over → `ready` / `idle` |
 
 - **Axis.** From the left to the right pose the phone turns about the forward/back axis, so
   `left × right` points back to the player in any grip. It is taken level and fixed in the world for
-  a stroke, so it contains no gravity.
+  a stroke, so it contains no gravity. The speed is kept as a vector: players turn the phone by about
+  45° from side to side.
 - **Way.** The acceleration along the axis is integrated twice. An error of the tilt grows with t²
   (2°: 4 cm after 0.5 s, 17 cm after 1 s), so the absolute position is never used: a stroke starts
   and ends at the hand's turning points, the mean acceleration (`bias`) is taken off and the speed
-  fades (`fade`). Very slow strokes (over 2 s there and back) are therefore measured too short.
+  fades (`fade`). Slow strokes are therefore measured too short
+  (2 s there and back: about 3/4).
 - **Push.** The phone sends the metres about 10×/s (`pull`), each metre pushes the same
-  (`PULL_FULL` = 0.3 m is one button stroke). Short quick strokes get as far as long slow ones, long
-  quick ones get the furthest. `PullLimit` on the server allows 0.9 m at once and 2 m/s on average.
+  (`PULL_FULL` = 0.12 m is one button stroke; real pulls are 15–30 cm). Short quick strokes get as far as long slow ones, long
+  quick ones get the furthest. `PullLimit` on the server allows 0.9 m at once and 1 m/s on average.
 
 Buttons and bots send whole strokes (`stroke`). The lean (−1.5 … 1.5) also goes to the server
 ~10×/s, so the avatar's paddle on the TV follows the phone.
@@ -136,6 +138,7 @@ how paddling felt) are still listed. The admin page's training panel downloads a
 
 Replaying a file: turn the samples into `ImuSample`s with `sampleOf` (degrees → radians, axis order
 `head.order`), feed them through `new PaddleTracker(head.cal)` and compare the strokes and metres
-between `goAt` and `endsAt` with `test`. `test/fixtures/kanu-strokes-2026-12-17.json.gz` has three
-recordings (without name and device) from before the way counted: only tilts, no pulls, so the boat
-must hardly move. `test/kanu.test.ts` also simulates a paddler with strokes of a known way.
+between `goAt` and `endsAt` with `test`. `test/kanu.test.ts` does that with two sets of real recordings
+(without name and device): `kanu-pulls-2026-12-17.json.gz` (pulls) and `kanu-strokes-2026-12-17.json.gz`
+(from before the way counted: only tilts, so the boat must hardly move). It also simulates a paddler
+with strokes of a known way.
