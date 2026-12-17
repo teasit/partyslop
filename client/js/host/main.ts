@@ -471,6 +471,8 @@ const soundHint = h(
 document.body.append(soundHint);
 // (the TV picture on the player page has the page's sound: the page unlocks it, no hint there)
 if (!embed) {
+  // the TV's sound needs no fast answer to a tap: larger buffers keep a slow TV box smooth
+  audio.latency = 'playback';
   const showHint = () => soundHint.classList.toggle('hidden', audio.ready);
   const unlockAudio = () => {
     audio.unlock();

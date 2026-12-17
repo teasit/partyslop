@@ -126,6 +126,10 @@ folders runs that game's tests, shared code runs every test that loads it, docs 
 [Tests: what runs when](dev/testing.md) has the rules. Pull requests run the same selection in CI,
 `main` runs everything. For TV and phone layouts there is `scripts/shoot.sh <id> [--phone]`.
 
+The music is synthesized live, so the audio thread pays for every note: on slow TV boxes that
+shows as lag. [Audio performance](dev/audio-performance.md) has the measurements and what to try
+next.
+
 Server code uses only TypeScript syntax that can simply be erased (no `enum`, `namespace` or
 constructor parameter properties – `erasableSyntaxOnly` enforces it). Server and test imports end
 in `.ts`; browser imports use logical URLs (`/js/common/dom.js`, `/shared/items.js`), which

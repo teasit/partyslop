@@ -22,6 +22,16 @@ export const MUSIC_AHEAD_HIDDEN = 2;
 /** how often the scheduler looks (ms; from a worker, see every()) */
 const MUSIC_TICK_MS = 25;
 
+/**
+ * The engine's sample rate (Hz). Everything it plays goes through a 9 kHz lowpass (see unlock), so
+ * 24 kHz – sound up to 12 kHz – loses nothing you hear and halves what the audio thread computes:
+ * a slow TV box (Android TV) lagged with the music on. Recorded audio played through the engine is
+ * cut at 12 kHz too (the Piper voices are 22 kHz anyway): clips that must sound like the original
+ * play in an <audio> element of their own, like the Song Quiz clips (song-player.ts).
+ * See docs/dev/audio-performance.md.
+ */
+export const MUSIC_RATE = 24000;
+
 const midi = (m: number) => 440 * 2 ** ((m - 69) / 12);
 
 type Wave = OscillatorType | PeriodicWave;
@@ -2593,6 +2603,13 @@ export class Chip {
   private rotation = new Map<string, { queue: string[]; last?: string; history: string[] }>();
   intensity = 0;
   lastPop = 0;
+  /**
+   * The context's latencyHint, set before unlock(). Phones keep 'interactive': a tap answers at
+   * once. The TV takes 'playback': larger buffers wake its audio thread less often – a slow TV box
+   * keeps up – and its sound lags a little (what the phones play along with allows for it, see
+   * heard).
+   */
+  latency: AudioContextLatencyCategory = 'interactive';
 
   constructor() {
     this.sfxMuted = this.musicMuted = false;
@@ -2737,7 +2754,12 @@ export class Chip {
         window.AudioContext ||
         (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
       if (!AC) return;
-      this.ctx = new AC();
+      try {
+        this.ctx = new AC({ sampleRate: MUSIC_RATE, latencyHint: this.latency });
+      } catch {
+        // an old browser that only plays at the device's rate
+        this.ctx = new AC();
+      }
       const c = this.ctx;
       // its clock stands still until it runs: only now is it known where the music is
       c.addEventListener('statechange', () => c.state === 'running' && this.realign());
@@ -3172,10 +3194,19 @@ export class Chip {
     const c = this.ctx;
     if (!at || !c || !m.song || m.song.drones) return;
     const d = 60 / m.song.bpm(this.intensity) / 4;
-    const t = c.currentTime + at.t - performance.now() / 1000;
+    const t = c.currentTime + at.t - performance.now() / 1000 - this.heard;
     const n = Math.max(-at.step, Math.ceil((from - t) / d - 1e-6));
     m.step = at.step + n;
     m.next = t + n * d;
+  }
+
+  /**
+   * How much later than the context's clock says the speaker plays it (s): the TV's larger buffers
+   * (latency). The phones that play along go by what is heard, not by what is scheduled.
+   */
+  private get heard(): number {
+    const c = this.ctx;
+    return (c && (c.outputLatency || c.baseLatency)) || 0;
   }
 
   /**
@@ -3187,7 +3218,7 @@ export class Chip {
     if (!m || !this.ctx) return null;
     return {
       step: m.step,
-      in: m.next - this.ctx.currentTime,
+      in: m.next - this.ctx.currentTime + this.heard,
       intensity: this.intensity,
       ...(m.fading ? { fade: m.fading } : {}),
     };
