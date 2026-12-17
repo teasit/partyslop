@@ -1,6 +1,7 @@
 import { h, clear } from './dom.js';
 import { t } from './i18n.js';
 import { emojiImg, iconText } from './pixel.js';
+import { splitIcons } from '/shared/ui-icons.js';
 import type { SchemaField, SettingValue, Settings } from '/shared/protocol.js';
 
 /**
@@ -70,7 +71,7 @@ export function settingsForm<E extends HTMLElement>(
                   changed();
                 },
               },
-              o.icon ? emojiImg(o.icon, iconOnly ? 28 : 20) : null,
+              o.icon ? (iconOnly ? optionIcons(o.icon) : emojiImg(o.icon, 20)) : null,
               iconOnly && o.icon ? null : o.label,
             ),
           );
@@ -173,3 +174,12 @@ export function initialValues(schema: SchemaField[], prev: Settings | null | und
 export const settingsValid = (schema: SchemaField[] | null | undefined, values: Settings) =>
   !!schema &&
   schema.every((f) => f.type !== 'multi' || (values[f.key] as string[] | undefined)?.length);
+
+/** The icon of an `iconOnly` option: one emoji (a flag …) big, or a row of them a bit smaller
+ *  (Bombenstimmung's start kits: 💣💣💣🔥🔥🔥⚡👢). */
+function optionIcons(icon: string): HTMLImageElement | HTMLImageElement[] {
+  const parts = splitIcons(icon);
+  const emojis = parts.flatMap((p) => (typeof p === 'string' ? [] : [p.emoji]));
+  if (emojis.length < 2 || parts.length !== emojis.length) return emojiImg(icon, 28);
+  return emojis.map((e) => emojiImg(e, 20));
+}

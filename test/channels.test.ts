@@ -29,6 +29,7 @@ const STABLE = [
   'snake',
   'tretstart',
   'kanu',
+  'blast',
 ];
 const BETA = [...allGames.keys()].filter((id) => !STABLE.includes(id));
 

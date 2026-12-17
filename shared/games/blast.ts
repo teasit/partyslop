@@ -81,11 +81,11 @@ export const ITEM_WEIGHT: Record<ItemKind, number> = {
   pierce: 1.5,
   bubble: 1.5,
   mystery: 2,
-  // rare – and not in the crates unless the lobby turns it on (DEFAULT_ITEMS)
+  // rare
   nuke: 0.5,
 };
-/** the items in the crates by default: all but the nuke */
-export const DEFAULT_ITEMS: ItemKind[] = ITEMS.filter((k) => k !== 'nuke');
+/** the items in the crates by default: all of them (the nuke included) */
+export const DEFAULT_ITEMS: ItemKind[] = [...ITEMS];
 
 export const CURSES = ['reverse', 'short', 'leaky', 'turbo', 'slow'] as const;
 export type Curse = (typeof CURSES)[number];
@@ -546,6 +546,8 @@ export interface BlastSettings {
   final: boolean;
   items: ItemKind[];
   startKit: 'basic' | 'loaded';
+  /** everybody starts every round with a bubble (for beginners) */
+  startBubble: boolean;
   ghosts: boolean;
   map: MapSetting;
 }
