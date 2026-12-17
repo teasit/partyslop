@@ -529,7 +529,6 @@ class Tretstart extends RoundGame<TsTypes, TsSettings> {
 const tretstart: GameDef<TsSettings, TsTypes> = {
   id: 'tretstart',
   order: 37,
-  beta: true,
   demo: { pitchTime: 30, investTime: 10, prepTime: 10, realNames: true },
   moderator: {
     talk: 0.5,
@@ -553,9 +552,9 @@ const tretstart: GameDef<TsSettings, TsTypes> = {
 
   async settingsSchema() {
     return [
-      { key: 'pitchTime', type: 'number', min: 60, max: 300, step: 15, default: 180, unit: 's' },
+      { key: 'pitchTime', type: 'number', min: 60, max: 300, step: 15, default: 120, unit: 's' },
       { key: 'investTime', type: 'number', min: 15, max: 90, step: 5, default: 30, unit: 's' },
-      { key: 'prepTime', type: 'number', min: 30, max: 300, step: 15, default: 120, unit: 's' },
+      { key: 'prepTime', type: 'number', min: 30, max: 300, step: 15, default: 45, unit: 's' },
       { key: 'realNames', type: 'bool', default: true },
     ];
   },
