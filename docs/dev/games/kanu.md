@@ -63,7 +63,9 @@ direction moved less than 6° for 0.9 s; the sides must be ≥ 18° from the oth
 
 `StrokeDetector` smooths gravity, normalises it and projects it onto the way from the middle to the
 left / right pose (`leanOf`: 0 = middle, 1 = the calibrated pose). Above 0.6 is a stroke on that
-side; that side is armed again below 0.3. The lean (−1.5 … 1.5) also goes to the server ~10×/s, so
+side; that side is armed again below 0.3. Within `SWITCH_MS` (1 s) after a stroke the **other** side
+needs 0.85 (`ENTER_SWITCH`): paddling fast on one side, the phone swings past the middle on the way
+back (about 0.7 in real recordings, real strokes reach 1.0 and more). The lean (−1.5 … 1.5) also goes to the server ~10×/s, so
 the avatar's paddle on the TV follows the phone.
 
 ## Server → TV
@@ -113,3 +115,5 @@ how paddling felt) are still listed. The admin page's training panel downloads a
 
 Replaying a file: feed `samples` (columns 1–3) through `new StrokeDetector(head.cal)` and compare
 its strokes between `goAt` and `endsAt` with `test`: only left, only right, or strictly in turns.
+`test/fixtures/kanu-strokes-2026-12-17.json.gz` has three real recordings (without name and device) that
+`test/kanu.test.ts` replays like this.

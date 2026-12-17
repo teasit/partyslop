@@ -2,6 +2,8 @@
 // the bot and a game over the network with two boats.
 import { test, describe, before, after } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
 import {
   boatLen,
   buildCourse,
@@ -244,6 +246,56 @@ test('kanu: shaking the phone does not paddle, strokes are rate limited', () => 
   assert.equal(got.length, 1, `two strokes within ${STROKE_GAP_MS} ms count once`);
 });
 
+test('kanu: swinging back too far is no stroke on the other side, a calm side change is', () => {
+  // about 0.75 of the way to the right pose
+  const half = tilt(23);
+  const det = new StrokeDetector(CAL, 1);
+  const seq: [number, Vec3][] = [
+    [0, tilt(0)],
+    [100, tilt(-32)],
+    [400, tilt(0)],
+    [600, half],
+    [750, tilt(0)],
+    [900, tilt(-32)], // the next stroke on the left still counts
+    [1200, tilt(0)],
+    [1400, tilt(32)], // a full tilt changes sides at once
+    [1700, tilt(0)],
+    [2500, tilt(-23)], // long after the last stroke: 60 % is enough
+  ];
+  assert.deepEqual(
+    seq.map(([t, g]) => det.push(t, g)),
+    [0, -1, 0, 0, 0, -1, 0, 1, 0, -1],
+  );
+});
+
+test('kanu: real recordings – only the side the tester paddled on', () => {
+  const recs = JSON.parse(
+    gunzipSync(
+      readFileSync(new URL('./fixtures/kanu-strokes-2026-12-17.json.gz', import.meta.url)),
+    ).toString(),
+  ) as {
+    test: string;
+    cal: Calibration;
+    goAt: number;
+    endsAt: number;
+    samples: [number, number, number, number][];
+  }[];
+  const got = recs.map((r) => {
+    const det = new StrokeDetector(r.cal);
+    let s = '';
+    for (const [t, x, y, z] of r.samples) {
+      const side = det.push(t, [x, y, z]);
+      if (side && t >= r.goAt && t <= r.endsAt) s += side < 0 ? 'L' : 'R';
+    }
+    return [r.test, s];
+  });
+  assert.deepEqual(got, [
+    ['alternate', 'LR'.repeat(10) + 'L'],
+    ['right', 'R'.repeat(10)],
+    ['left', 'L'.repeat(14)],
+  ]);
+});
+
 // ------------------------------------------------------------------ over the network
 
 describe('kanu over the network', () => {
@@ -388,7 +440,14 @@ describe('kanu over the network', () => {
         buttons: false,
         cal,
         clock,
-        detector: { alpha: 0.35, enter: 0.6, leave: 0.3, gap: 280 },
+        detector: {
+          alpha: 0.35,
+          enter: 0.6,
+          leave: 0.3,
+          gap: 280,
+          enterSwitch: 0.85,
+          switchMs: 1000,
+        },
       };
       const rec = (run: number, part: number, n: number, more: Msg = {}) =>
         send({

@@ -7,11 +7,13 @@
  */
 import {
   ENTER,
+  ENTER_SWITCH,
   LEAVE,
   REC_CHUNK,
   REC_MAX_SAMPLES,
   STROKE_ALPHA,
   STROKE_GAP_MS,
+  SWITCH_MS,
   StrokeDetector,
   type Calibration,
   type KanuMark,
@@ -92,7 +94,14 @@ export class MotionRecorder {
       buttons: opts.buttons,
       cal: opts.cal,
       clock: opts.clock,
-      detector: { alpha: STROKE_ALPHA, enter: ENTER, leave: LEAVE, gap: STROKE_GAP_MS },
+      detector: {
+        alpha: STROKE_ALPHA,
+        enter: ENTER,
+        leave: LEAVE,
+        gap: STROKE_GAP_MS,
+        enterSwitch: ENTER_SWITCH,
+        switchMs: SWITCH_MS,
+      },
     };
     const h = (e: DeviceMotionEvent) => {
       if (this.total >= REC_MAX_SAMPLES) return;

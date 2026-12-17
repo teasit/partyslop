@@ -338,17 +338,27 @@ export const STROKE_ALPHA = 0.35;
 export const ENTER = 0.6;
 /** … and the next stroke on that side needs it back below this */
 export const LEAVE = 0.3;
+/**
+ * Changing sides soon after a stroke needs a fuller tilt: coming back fast, the phone swings past
+ * the middle (0.7 in the recordings; real strokes reach 1.0 and more).
+ */
+export const ENTER_SWITCH = 0.85;
+/** for this long after a stroke the other side needs ENTER_SWITCH (ms), then ENTER is enough */
+export const SWITCH_MS = 1000;
 
 /**
  * Paddle strokes from the gravity vector: going over to a side (60 % of the way to the calibrated
  * pose) is one stroke on that side; the phone must come back (below 30 %) before that side counts
- * again. Gravity is smoothed, so shaking doesn't paddle.
+ * again. Within SWITCH_MS after a stroke the other side needs 85 %, so swinging back too far isn't
+ * a stroke there. Gravity is smoothed, so shaking doesn't paddle.
  */
 export class StrokeDetector {
   cal: Calibration;
   g: Vec3 | null = null;
   zone: -1 | 0 | 1 = 0;
   lastAt = -Infinity;
+  /** the side of the last stroke */
+  lastSide: -1 | 0 | 1 = 0;
   lean = 0;
   /** smoothing of the gravity vector (0 … 1, higher = faster) */
   alpha: number;
@@ -373,12 +383,15 @@ export class StrokeDetector {
     if (this.zone === -1 && l < LEAVE) this.zone = 0;
     if (this.zone === 1 && r < LEAVE) this.zone = 0;
     let side: -1 | 0 | 1 = 0;
-    if (l >= ENTER && l > r && this.zone !== -1) side = -1;
-    else if (r >= ENTER && r > l && this.zone !== 1) side = 1;
+    const enter = (s: -1 | 1) =>
+      this.lastSide === -s && t - this.lastAt < SWITCH_MS ? ENTER_SWITCH : ENTER;
+    if (l >= enter(-1) && l > r && this.zone !== -1) side = -1;
+    else if (r >= enter(1) && r > l && this.zone !== 1) side = 1;
     if (!side) return 0;
     this.zone = side;
     if (t - this.lastAt < STROKE_GAP_MS) return 0;
     this.lastAt = t;
+    this.lastSide = side;
     return side;
   }
 }
@@ -486,7 +499,15 @@ export interface KanuRecHead {
   /** the server's clock when the recording started (t = 0) */
   clock: number;
   /** the stroke detection's parameters (to replay the recording) */
-  detector: { alpha: number; enter: number; leave: number; gap: number };
+  detector: {
+    alpha: number;
+    enter: number;
+    leave: number;
+    gap: number;
+    /** 0: recorded before side changes had their own threshold */
+    enterSwitch: number;
+    switchMs: number;
+  };
 }
 
 export interface BoatInfo {

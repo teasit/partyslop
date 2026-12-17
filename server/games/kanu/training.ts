@@ -78,6 +78,8 @@ export function cleanHead(raw: unknown): KanuRecHead | null {
       enter: cleanNum(d.enter) ?? 0,
       leave: cleanNum(d.leave) ?? 0,
       gap: cleanNum(d.gap) ?? 0,
+      enterSwitch: cleanNum(d.enterSwitch) ?? 0,
+      switchMs: cleanNum(d.switchMs) ?? 0,
     },
   };
 }
