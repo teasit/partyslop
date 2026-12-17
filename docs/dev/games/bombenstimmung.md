@@ -6,7 +6,7 @@ Game id `blast` · [Player docs](../../games/bombenstimmung.md) · general modul
 A grid arena game in the spirit of the bomb-laying genre. The name, art, maps, items and rules are
 our own. Up to **8 players per arena**; with 9–16 players **two arenas run in parallel**, side by
 side on the TV. Server-side simulation at 30 ticks per second; the TV draws it, the phones are
-game pads. `pausable: false`, `beta: true`, `teams: { min: 2, max: 4, minPerTeam: 1, optional: true }`.
+game pads. `pausable: false`, `teams: { min: 2, max: 4, minPerTeam: 1, optional: true }`.
 
 ## Files
 
@@ -39,6 +39,12 @@ The server sends the **tiles themselves**, not the seed: views carry them as a s
 character per tile, `48 + code`), ticks carry the changed tiles `d: [index, code][]`, and every
 `FULL_EVERY` (60) ticks the whole string, so a reconnected TV catches up.
 
+## Start kit
+
+`startKit` (setting): `basic` (`BASIC_KIT`) or `loaded` (`LOADED_KIT`), shown in the lobby as
+icons only (`iconOnly`, `kitIcons()`: 💣 per bomb, 🔥 per range step, then ⚡/👢/…).
+`startBubble` (setting, off): every player starts every round with `kit.bubble`.
+
 ## Maps and their features
 
 `map` (setting): `classic` (default) / `industry` / `future` / `volcano` / `mix` (`Blast.nextMap`:
@@ -70,7 +76,7 @@ kept only if every open tile is still reachable (`connected`).
 
 ## The nuke
 
-Item `nuke` (weight 0.5, **not in `DEFAULT_ITEMS`**, so off unless the lobby ticks it): `kit.nuke`
+Item `nuke` (weight 0.5, in `DEFAULT_ITEMS` like every item; the lobby can untick it): `kit.nuke`
 turns every own bomb into a nuke (`Bomb.nuke`, the 6th field of `BombRow` = 1). Its flames are
 `nukeArea()` – the cross of `range` united with the diamond of `range − 1` (so range 2 is the
 plain cross), tiles by distance, not along rays: it reaches behind pillars and burns every crate;

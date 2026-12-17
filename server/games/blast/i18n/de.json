@@ -10,7 +10,8 @@
     "final": "Großes Finale (zwei Arenen)",
     "items": "Extras in den Kisten",
     "startKit": "Start mit",
-    "ghosts": "Geister (wer raus ist, darf noch ein Geschenk fallen lassen)",
+    "startBubble": "Start mit Blase",
+    "ghosts": "Geister",
     "how": "Handy quer halten: links der Joystick zum Laufen, rechts 💣 legt eine Bombe, der zweite Knopf zündet deine älteste Bombe (mit dem Zünder). Schau auf den Fernseher!",
     "map": "Karte"
   },
@@ -192,5 +193,9 @@
     "bubble": "Übersteht einen Treffer",
     "mystery": "Zufall: gut oder schlecht",
     "nuke": "Runde Explosion durch alles"
+  },
+  "howto": {
+    "walk": "Linker Daumen kreist: laufen",
+    "bomb": "Rechter Daumen drückt: Bombe legen"
   }
 }

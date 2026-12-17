@@ -13,6 +13,9 @@ Uses the accelerometer (tilt) – browsers only deliver it on secure pages, see
 
 Everybody runs through a Black Forest at the same time and photographs the others.
 
+The intro shows how on the TV and the phones: a phone held sideways in both hands, the left thumb
+circling on the stick, the right one pressing the shutter.
+
 - **The phone is a game pad** (held sideways): the joystick on the left walks forward and back
   (up/down) and turns you (left/right) – the camera is always behind your shoulder, so up is
   always "where I look". **Swiping** on the picture looks around (sideways turns, up and down tilts

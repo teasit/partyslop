@@ -44,8 +44,8 @@ How far each language is translated. To add or complete one, see
 
 | Language       | UI strings | Playable games |
 | -------------- | ---------- | -------------- |
-| Deutsch (`de`) | 100 %      | 21 / 21        |
-| English (`en`) | 99 %       | 20 / 21        |
+| Deutsch (`de`) | 100 %      | 22 / 22        |
+| English (`en`) | 99 %       | 21 / 22        |
 
 Playable games count the games of the release image (`:latest`). Missing UI strings fall back to German.
 
@@ -79,7 +79,7 @@ Playable games count the games of the release image (`:latest`). Missing UI stri
 | <img src="public/img/games/snapshot.svg" alt="" width="24" height="24">   | Schnappschuss Spektakel / Snapshot Spectacle (beta) | ✓     | ✓    |
 | <img src="public/img/games/salad.svg" alt="" width="24" height="24">      | Wortsalat / Word Salad                              | 180   | 90   |
 | <img src="public/img/games/rap.svg" alt="" width="24" height="24">        | Reimschlacht / Rhyme Battle                         | 48    | 50   |
-| <img src="public/img/games/blast.svg" alt="" width="24" height="24">      | Bombenstimmung / Blast Party (beta)                 | ✓     | ✓    |
+| <img src="public/img/games/blast.svg" alt="" width="24" height="24">      | Bombenstimmung / Blast Party                        | ✓     | ✓    |
 | <img src="public/img/games/horde.svg" alt="" width="24" height="24">      | Hordenalarm / Horde Alert (beta)                    | ✓     | ✓    |
 | <img src="public/img/games/snake.svg" alt="" width="24" height="24">      | Schlangengrube / Snake Pit                          | ✓     | ✓    |
 | <img src="public/img/games/epochen.svg" alt="" width="24" height="24">    | Epochenschlacht / Age Clash (beta)                  | ✓     | ✓    |

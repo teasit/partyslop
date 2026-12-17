@@ -92,6 +92,11 @@
       "mine": "yours",
       "voted": "Vote cast!",
       "allDone": "All sent! Waiting for the others…"
+    },
+    "howto": {
+      "sideways": "Turn your phone sideways",
+      "grip": "Hold it with both hands",
+      "both": "Both at once!"
     }
   },
   "lobby": {

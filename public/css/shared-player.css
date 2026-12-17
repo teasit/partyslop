@@ -1301,3 +1301,33 @@ body.tv-split:has(.pad-dock) .tv-pane {
 .remote .sets-head label {
   flex: 1 1 8em;
 }
+
+/* the how-to animation of PlayerIntro (`howto`): above the rules, next to them when sideways */
+.g-pintro-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+}
+.g-pintro-howto {
+  --howto-h: clamp(110px, 26vh, 220px);
+}
+@media (orientation: landscape) and (max-height: 500px) {
+  .g-pintro-body {
+    flex-direction: row-reverse;
+    align-items: center;
+  }
+  .g-pintro-body > .panel {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+  .g-pintro-howto {
+    --howto-h: 52vh;
+    flex: 0 0 44%;
+  }
+  /* low: the animation instead of the game's icon */
+  .g-pintro.with-howto > span > .game-icon {
+    display: none;
+  }
+}

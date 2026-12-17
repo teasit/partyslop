@@ -92,6 +92,11 @@
       "mine": "deine",
       "voted": "Stimme abgegeben!",
       "allDone": "Alles abgeschickt! Warte auf die anderen…"
+    },
+    "howto": {
+      "sideways": "Handy quer drehen",
+      "grip": "Mit beiden Händen festhalten",
+      "both": "Beides zugleich!"
     }
   },
   "lobby": {

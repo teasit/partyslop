@@ -3,6 +3,7 @@
 import { test, describe, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import {
+  F_BUBBLE,
   blastArea,
   buildArena,
   buildFeats,
@@ -779,11 +780,27 @@ test('blast: the nuke – a plain cross at range 2, a round blast through crates
   assert.equal(a.tiles[5 * a.w + 5], FLOOR);
   assert.equal(a.tiles[5 * a.w + 6], FLOOR);
   assert.equal(a.players[0].crates, 2);
-  // rare, and only in the crates when the lobby turns it on
-  assert.ok(!DEFAULT_ITEMS.includes('nuke'));
+  // rare, but in the crates by default (the lobby can turn it off)
+  assert.ok(DEFAULT_ITEMS.includes('nuke'));
   const schema = await blastDef.settingsSchema!({ i18n: { t: (k: string) => k } } as never);
   const items = schema.find((f) => f.key === 'items') as { default: string[] };
-  assert.ok(!items.default.includes('nuke'));
+  assert.ok(items.default.includes('nuke'));
+  // the start kits are shown as their items: a bomb per bomb, a flame per range step
+  const kit = schema.find((f) => f.key === 'startKit') as {
+    iconOnly?: boolean;
+    options: { value: string; icon?: string }[];
+  };
+  assert.equal(kit.iconOnly, true);
+  assert.deepEqual(
+    kit.options.map((o) => [o.value, o.icon]),
+    [
+      ['basic', '💣🔥🔥'],
+      ['loaded', '💣💣💣🔥🔥🔥⚡👢'],
+    ],
+  );
+  // starting with a bubble is for beginners: off by default
+  const bubble = schema.find((f) => f.key === 'startBubble') as { default: boolean };
+  assert.equal(bubble.default, false);
   const map = schema.find((f) => f.key === 'map') as { default: string };
   assert.equal(map.default, 'classic');
 });
@@ -799,7 +816,7 @@ test('blast: bots play every map – never into lava', () => {
         seed,
         pids,
         kit: { ...BASIC_KIT },
-        items: [...DEFAULT_ITEMS, 'nuke'],
+        items: [...DEFAULT_ITEMS],
         ghosts: true,
         endsAt: 60_000,
         suddenAt: 30_000,
@@ -888,6 +905,7 @@ describe('blast over the network', () => {
         final: false,
         items: ['bomb'],
         startKit: 'basic',
+        startBubble: true,
         ghosts: true,
       },
     });
@@ -904,6 +922,8 @@ describe('blast over the network', () => {
     assert.equal(pv.arenaName, 'A');
     const tick = await host.event((e: Msg) => e.e === 'tick', 3000, 'ticks on the TV');
     assert.equal(tick.t[0].p.length, 2);
+    // startBubble: everybody starts with a bubble
+    for (const row of tick.t[0].p) assert.ok(row[3] & F_BUBBLE, 'starts with a bubble');
     await me.ws.event((e: Msg) => e.e === 'tick', 3000, 'ticks on the phone');
     // after the countdown: drop a bomb
     await sleep(Math.max(0, pv.goAt - Date.now()) + 100);

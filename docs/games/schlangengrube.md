@@ -10,6 +10,9 @@
 
 Everybody steers a snake through one round pit on the TV at the same time.
 
+The intro shows how on the TV and the phones: a phone held sideways in both hands, the left thumb
+circling on the stick, the right one pressing ⚡.
+
 - **The phone is a game pad** (held sideways): the stick on the left steers – your snake turns
   towards where it points and keeps going when you let go. Hold **⚡** on the right to boost:
   twice as fast, but it costs length (you leave a trail of food behind). Tiny snakes can't boost.

@@ -748,6 +748,8 @@ export interface HostRoomMsg {
   owner: string | null;
   /** project page (REPORT_URL): where to help, e.g. with translations */
   repoUrl: string;
+  /** the running version ("0.9.0", "beta-abc1234" …) for the lobby's corner; only with SHOW_VERSION */
+  version?: string;
   phase: Phase;
   gameId: string | null;
   selectedGame: string;

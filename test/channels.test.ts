@@ -1,4 +1,5 @@
-// Release channels: beta games are only offered in the beta channel (:beta, dev) or with BETA_GAMES=1.
+// Release channels: beta games are only offered in the beta channel (:beta, dev) or with BETA_GAMES=1;
+// the version shows in the lobby's corner there too (or with SHOW_VERSION=1).
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { allGames, enabledGames } from '../server/games/index.ts';
@@ -29,6 +30,7 @@ const STABLE = [
   'snake',
   'tretstart',
   'kanu',
+  'blast',
 ];
 const BETA = [...allGames.keys()].filter((id) => !STABLE.includes(id));
 
@@ -46,12 +48,16 @@ test('enabledGames leaves out beta games unless they are on', () => {
 });
 
 async function lobbyGames(env: Record<string, string>) {
+  return (await lobbyRoom(env)).games as { id: string; beta: boolean }[];
+}
+
+async function lobbyRoom(env: Record<string, string>) {
   const srv = await startServer({ env });
   try {
     const host = await openHost(srv);
     const room = await host.wait((m: Msg) => m.t === 'room');
     host.close();
-    return room.games as { id: string; beta: boolean }[];
+    return room;
   } finally {
     await srv.stop();
   }
@@ -77,5 +83,24 @@ test(
       [...BETA].sort(),
     );
     assert.ok(optIn.find((g) => g.id === 'quiz')?.beta === false);
+  },
+);
+
+test(
+  'version in the lobby corner: on in the beta channel, off for releases, SHOW_VERSION overrides',
+  { timeout: 30_000 },
+  async () => {
+    const beta = await lobbyRoom({ RELEASE_CHANNEL: 'beta', GIT_SHA: '0123456789abcdef' });
+    assert.equal(beta.version, 'beta-0123456');
+    const release = await lobbyRoom({ RELEASE_CHANNEL: 'stable', APP_VERSION: '0.9.0' });
+    assert.equal(release.version, undefined);
+    const releaseOn = await lobbyRoom({
+      RELEASE_CHANNEL: 'stable',
+      APP_VERSION: '0.9.0',
+      SHOW_VERSION: '1',
+    });
+    assert.equal(releaseOn.version, '0.9.0');
+    const betaOff = await lobbyRoom({ RELEASE_CHANNEL: 'beta', SHOW_VERSION: '0' });
+    assert.equal(betaOff.version, undefined);
   },
 );

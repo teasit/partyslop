@@ -97,5 +97,9 @@
       "name": "Untouchable",
       "desc": "From wave 5 on, a whole wave without a single bite."
     }
+  },
+  "howto": {
+    "move": "Left thumb: walk",
+    "aim": "Right thumb: aim and shoot"
   }
 }

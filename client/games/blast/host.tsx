@@ -25,6 +25,7 @@ import type {
 } from '/shared/games/blast.js';
 import type { HostApi } from '/js/common/api.js';
 import { fmtClock } from '/shared/clock.js';
+import { HOWTO } from './howto.js';
 
 type Api = HostApi<BlastTypes>;
 type View = BlastHostView;
@@ -94,7 +95,14 @@ function Intro({ data: d, api }: Props<'intro'>) {
     mode.push(t(d.mix === 'ladder' && !d.teams ? 'blast.intro.two' : 'blast.intro.twoFixed'));
   if (d.final) mode.push(t('blast.intro.final'));
   return (
-    <HostIntro game="blast" endsAt={d.endsAt} music="rave" rules={rules} info={mode.join(' · ')} />
+    <HostIntro
+      game="blast"
+      endsAt={d.endsAt}
+      music="rave"
+      rules={rules}
+      info={mode.join(' · ')}
+      howto={HOWTO}
+    />
   );
 }
 
