@@ -397,6 +397,12 @@ export interface GameDef<S = any, G = any> {
   minPlayers: number;
   maxPlayers: number;
   teams?: TeamRule;
+  /**
+   * With these settings one person plays alone (e.g. a training mode): the lobby hides the teams,
+   * `ctx.teams()` is empty, the lobby's owner plays (or the first with a phone, never a bot) and
+   * the others watch. `settings`: the room's current ones, {} before anybody changed them.
+   */
+  solo?(settings: Settings): boolean;
   /** watching phones get their own view (`ctx.audience`) */
   audience?: boolean;
   /** what the phones need (e.g. motion sensors): the lobby marks players whose phone lacks it */
@@ -447,7 +453,7 @@ export interface GameDef<S = any, G = any> {
   achievements?: GameAchievement[];
   /**
    * Games with a training mode (raw sensor data saved with server/kit/training.ts): one saved
-   * record as a row of the admin page's training panel, which lists and downloads them.
+   * record as a row of the admin page's training panel, which lists, downloads and deletes them.
    */
   training?: { row(rec: any): TrainingRow };
   /** keys of profile.stats.games.<id> shown in the profile */

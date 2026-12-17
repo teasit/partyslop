@@ -19,10 +19,12 @@ the lobby, every player picks their team there; one player alone in a boat is fi
    paddle, and hold still. Then tilt it to the **left** as for a stroke on the left and hold still,
    then the same to the **right**. Each pose is taken once the phone is held still (a ring fills
    up). The race starts when everybody is ready (or when the host presses _Weiter_).
-2. **Paddle.** Tilting over to a side is one stroke on that side; bring the phone back towards the
-   middle before the same side counts again. A stroke on the **left turns the bow to the right**
+2. **Paddle.** Tilt the phone to a side, then **pull it back towards you** and reach forward again.
+   The tilt only chooses the side, the pull moves the boat: the further, the more. Short quick pulls
+   get as far as long slow ones, long quick pulls get the furthest. Held level, or just tilted, the
+   phone does nothing. A stroke on the **left turns the bow to the right**
    and vice versa – alone you have to alternate to go straight, a crew has to agree on who paddles
-   where. A crew isn't faster by numbers: every stroke moves the boat by 1/crew of a solo stroke,
+   where. A crew isn't faster by numbers: every pull moves the boat by 1/crew of a solo pull,
    so the rhythm counts.
 3. **Stay in your lane** between the red and white buoys – touching them slows you down.
 4. **Hit the gate.** A log boom blocks the river at the finish. Only a **3 m gate** per lane lets
@@ -39,6 +41,9 @@ in time. The host can end a race early with _Weiter_.
 Without sensors (desktop, no HTTPS, permission denied) the phone shows two big buttons **Links** /
 **Rechts** (on a computer also A/D or ←/→). _Neu einstellen_ repeats the setup at any time.
 
+The phone is held **sideways** the whole game: upright it only shows a hint to turn it (never in the
+middle of a stroke). On Android the first tap goes full screen and locks it that way.
+
 ## Settings
 
 | Setting              | Default | Range    |
@@ -48,10 +53,14 @@ Without sensors (desktop, no HTTPS, permission denied) the phone shows two big b
 | Zeitlimit pro Rennen | 150 s   | 60–300 s |
 | Trainingsmodus       | off     |          |
 
-**Trainingsmodus:** the phones record their raw sensor data in every race (in
-`/data/kanu-training/`). With **⚡ Das war falsch!** a player marks the moments when the paddle did
-something else than they did; after each race everybody says how paddling felt. The admin page
-lists the races and downloads them all at once – to tune the stroke detection.
+**Trainingsmodus:** collects paddle data to tune the paddle. There is no race and there
+are no teams: **one person** tests (the host if they play, otherwise the first with a phone), the
+lobby hides the team selection and everybody else watches. After the usual setup the boat lies on
+its spot and only turns with the strokes. A round has three tests: **only left**, **only right**,
+**in turns**. For each one a small animation shows how to move the phone, then the tester paddles
+like that for 10 seconds. After each test they **confirm** the recording (it is saved in
+`/data/kanu-training/`) or **delete** it and do the test again. _Weiter_ on the TV goes on without
+saving. The admin page lists the recordings, downloads them all at once and can delete them all.
 
 ## Achievements
 

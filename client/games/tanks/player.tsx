@@ -360,7 +360,7 @@ function Play({ data: x, api }: Props<'play'>) {
   const mapBox = useRef<HTMLDivElement>(null);
   const map = useRef<HTMLCanvasElement | null>(null);
   useEffect(() => {
-    const release = padSession(pad.current!, { landscape: false });
+    const release = padSession();
     return () => {
       if (aim.current?.driveDir) api.send({ a: 'drive', dir: 0 });
       if (aimTimer.current) clearTimeout(aimTimer.current);

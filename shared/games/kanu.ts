@@ -10,8 +10,7 @@
  *   grows to the right
  * - the course is built from a seed (`buildCourse`), so the TV draws exactly what the server
  *   simulates
- * - `StrokeDetector` turns the phone's gravity vector into paddle strokes (kept here so the tests
- *   can run it without a browser)
+ * - the paddle on the phone (sensors → the way of a stroke): shared/kanu-paddle.ts
  */
 
 export const TICK_MS = 50;
@@ -28,7 +27,7 @@ const STRAIGHT_END = 30;
 const STRAIGHT_START = 12;
 export const MAX_CREW = 8;
 export const MAX_BOATS = 4;
-/** a player can't paddle faster than this (ms between two strokes) */
+/** button strokes: a player can't paddle faster than this (ms between two strokes) */
 export const STROKE_GAP_MS = 280;
 
 // ------------------------------------------------------------------ boats
@@ -87,9 +86,30 @@ export interface Boat {
  * only by rhythm).
  */
 export function stroke(b: Boat, side: -1 | 1, power: number, crew: number) {
-  const k = Math.max(0.5, Math.min(1.2, power)) / Math.max(1, crew);
+  push(b, side, Math.max(0.5, Math.min(1.2, power)) / Math.max(1, crew));
+}
+
+/**
+ * Pulling the paddle this far (m) pushes as much as one button stroke. Real pulls are 15 – 30 cm, a
+ * bit more than one a second in turns (recordings): that is about 3.6 m/s.
+ */
+export const PULL_FULL = 0.12;
+/** … and turns the boat by this part of it, so a pull of 25 cm turns as much as a button stroke */
+export const PULL_TURN = 0.5;
+/** hands can't pull faster than this on average (m/s) … */
+export const PULL_SPEED = 1;
+/** … nor further than this at once (m) */
+export const PULL_MAX = 0.9;
+
+/** The paddle was pulled `metres` through the water: every metre pushes the same, fast or slow. */
+export function pull(b: Boat, side: -1 | 1, metres: number, crew: number) {
+  const k = metres / PULL_FULL / Math.max(1, crew);
+  push(b, side, k, k * PULL_TURN);
+}
+
+function push(b: Boat, side: -1 | 1, k: number, turn = k) {
   b.v = Math.min(MAX_SPEED, b.v + STROKE_PUSH * k);
-  b.w -= side * STROKE_TURN * k;
+  b.w -= side * STROKE_TURN * turn;
 }
 
 /** Moves a boat freely for dt seconds (no walls). */
@@ -331,55 +351,39 @@ export function leanOf(cal: Calibration, g: Vec3): { l: number; r: number; lean:
   return { l, r, lean: Math.round(lean * 100) / 100 };
 }
 
-/** how fast the stroke detection follows the gravity vector (0 … 1, higher = faster) */
-export const STROKE_ALPHA = 0.35;
-
-/** a stroke starts when the phone is this far on the way to a side pose … */
-export const ENTER = 0.6;
-/** … and the next stroke on that side needs it back below this */
-export const LEAVE = 0.3;
+/** how long the phone must be held still for a pose (ms) */
+const HOLD_MS = 900;
+/** still: the gravity direction moves less than this (degrees) within the hold time */
+const STILL_DEG = 6;
 
 /**
- * Paddle strokes from the gravity vector: going over to a side (60 % of the way to the calibrated
- * pose) is one stroke on that side; the phone must come back (below 30 %) before that side counts
- * again. Gravity is smoothed, so shaking doesn't paddle.
+ * Captures one pose: waits until the phone is held still for a moment (and, for the sides, far
+ * enough from the other poses). `progress` 0 … 1 fills a ring; `far` false: tilt further.
  */
-export class StrokeDetector {
-  cal: Calibration;
-  g: Vec3 | null = null;
-  zone: -1 | 0 | 1 = 0;
-  lastAt = -Infinity;
-  lean = 0;
-  /** smoothing of the gravity vector (0 … 1, higher = faster) */
-  alpha: number;
-
-  constructor(cal: Calibration, alpha = STROKE_ALPHA) {
-    this.cal = cal;
-    this.alpha = alpha;
+export class PoseCatcher {
+  buf: { t: number; g: Vec3 }[] = [];
+  away: Vec3[];
+  constructor(away: Vec3[]) {
+    this.away = away;
   }
 
-  /** A new sample (ms, gravity incl. hand acceleration); returns a stroke side or 0. */
-  push(t: number, raw: Vec3): -1 | 0 | 1 {
-    const a = this.alpha;
-    this.g = this.g
-      ? [
-          this.g[0] + (raw[0] - this.g[0]) * a,
-          this.g[1] + (raw[1] - this.g[1]) * a,
-          this.g[2] + (raw[2] - this.g[2]) * a,
-        ]
-      : raw;
-    const { l, r, lean } = leanOf(this.cal, this.g);
-    this.lean = lean;
-    if (this.zone === -1 && l < LEAVE) this.zone = 0;
-    if (this.zone === 1 && r < LEAVE) this.zone = 0;
-    let side: -1 | 0 | 1 = 0;
-    if (l >= ENTER && l > r && this.zone !== -1) side = -1;
-    else if (r >= ENTER && r > l && this.zone !== 1) side = 1;
-    if (!side) return 0;
-    this.zone = side;
-    if (t - this.lastAt < STROKE_GAP_MS) return 0;
-    this.lastAt = t;
-    return side;
+  push(t: number, g: Vec3): { progress: number; far: boolean; pose: Vec3 | null } {
+    this.buf.push({ t, g });
+    // the oldest sample stays until the next one is old enough too: the buffer spans the hold time
+    while (this.buf.length > 1 && t - this.buf[1].t >= HOLD_MS) this.buf.shift();
+    const first = this.buf[0];
+    const span = t - first.t;
+    const mean: Vec3 = [0, 0, 0];
+    for (const s of this.buf) for (let i = 0; i < 3; i++) mean[i] += s.g[i] / this.buf.length;
+    const far = this.away.every((a) => angleDeg(a, mean) >= MIN_CALIB_DEG);
+    // the still part from the end backwards
+    let stillFrom = t;
+    for (let i = this.buf.length - 1; i >= 0; i--) {
+      if (angleDeg(this.buf[i].g, g) > STILL_DEG) break;
+      stillFrom = this.buf[i].t;
+    }
+    const progress = far ? Math.min(1, (t - stillFrom) / HOLD_MS) : 0;
+    return { progress, far, pose: progress >= 1 && span >= HOLD_MS * 0.8 ? mean : null };
   }
 }
 
@@ -389,15 +393,38 @@ export interface KanuSettings {
   races: number;
   length: number;
   timeLimit: number;
-  /** training mode: the phones record their raw sensor data of every race (admin download) */
+  /** training mode: one tester paddles as told, the phone records its raw sensor data */
   training: boolean;
 }
 
 // ------------------------------------------------------------------ training mode
 
+/** What the tester is asked to do, in this order: only left, only right, taking turns. */
+export const KANU_TESTS = ['left', 'right', 'alternate'] as const;
+export type KanuTest = (typeof KANU_TESTS)[number];
+
+/** Where the boat lies in the training mode (a calm spot of a fixed course; x, y, heading). */
+export function trainingSpot(): { course: Course; x: number; y: number; h: number } {
+  const course = buildCourse(7, 140, 1);
+  const y = 45;
+  return { course, x: laneX(course, 0, y), y, h: riverHeading(course, y) };
+}
+
+/** Training mode: the boat turns with the strokes and surges a little, but stays on its spot. */
+export function stepOnSpot(b: Boat, home: { x: number; y: number }, dt: number) {
+  b.h += b.w * dt;
+  b.w *= Math.exp(-TURN_DRAG * dt);
+  b.v *= Math.exp(-2 * DRAG * dt);
+  // how far it is pushed ahead (m): fast out, slowly back
+  const ahead = Math.min(1.2, b.v * 0.35);
+  const k = Math.min(1, dt * 5);
+  b.x += (home.x + Math.sin(b.h) * ahead - b.x) * k;
+  b.y += (home.y + Math.cos(b.h) * ahead - b.y) * k;
+}
+
 /** samples per `rec` message (a message stays well below the 64 KB limit) */
 export const REC_CHUNK = 400;
-/** samples per race and player at most (about 6 minutes at 60 Hz) */
+/** samples per test at most (about 6 minutes at 60 Hz) */
 export const REC_MAX_SAMPLES = 24_000;
 /** markers per `rec` message at most */
 export const REC_MAX_EVENTS = 100;
@@ -405,16 +432,15 @@ export const REC_MAX_EVENTS = 100;
 /**
  * One motion sample of a recording: [ms since the recording started,
  * accelerationIncludingGravity x, y, z (m/s², phone axes), rotationRate alpha, beta, gamma (°/s)].
- * The stroke detection only uses the first three; the gyro is there to try better ones.
  */
 export type KanuSample = [number, number, number, number, number, number, number];
 
 /**
  * Markers in a recording (`t`: ms since the recording started): `go` the start, `strokeL` /
- * `strokeR` a stroke the phone detected and sent, `btnL` / `btnR` a button stroke, `glitch` the
- * player tapped "that was wrong", `recal` a new calibration (in the message's `cal`).
+ * `strokeR` a stroke the phone detected and sent, `btnL` / `btnR` a button stroke, `recal` a new
+ * calibration (in the message's `cal`).
  */
-export type KanuMark = 'go' | 'strokeL' | 'strokeR' | 'btnL' | 'btnR' | 'glitch' | 'recal';
+export type KanuMark = 'go' | 'strokeL' | 'strokeR' | 'btnL' | 'btnR' | 'recal';
 
 /** The start of a recording (in its first message). */
 export interface KanuRecHead {
@@ -426,13 +452,11 @@ export interface KanuRecHead {
   cal: Calibration | null;
   /** the server's clock when the recording started (t = 0) */
   clock: number;
-  /** the stroke detection's parameters (to replay the recording) */
-  detector: { alpha: number; enter: number; leave: number; gap: number };
+  /** which rotationRate value is which phone axis (shared/bowling-swing.ts) */
+  order?: string;
+  /** the parameters of the paddle (PADDLE in shared/kanu-paddle.ts) when it was recorded */
+  detector: Record<string, number>;
 }
-
-/** How paddling felt in a race (the player's label, after the race). */
-export const KANU_FEELS = ['good', 'missed', 'extra', 'late'] as const;
-export type KanuFeel = (typeof KANU_FEELS)[number];
 
 export interface BoatInfo {
   /** the team id */
@@ -480,7 +504,8 @@ export type KanuHostView =
   | {
       screen: 'calib';
       key: string;
-      endsAt: number;
+      /** null: no deadline (training mode) */
+      endsAt: number | null;
       boats: BoatInfo[];
       /** pids that are ready (calibrated or playing with buttons) */
       ready: string[];
@@ -513,6 +538,23 @@ export type KanuHostView =
       boats: BoatInfo[];
       last: boolean;
       endsAt: number;
+    }
+  | {
+      /** training mode: the boat on its spot; the same `key` for the whole training */
+      screen: 'training';
+      key: string;
+      step: 'test' | 'review' | 'done';
+      boat: BoatInfo;
+      row: BoatRow;
+      test: KanuTest;
+      /** the test's number in this round, from 1 */
+      n: number;
+      total: number;
+      /** the demo runs until `goAt`, then the tester paddles until `endsAt` */
+      goAt: number;
+      endsAt: number;
+      /** recordings kept so far */
+      saved: number;
     };
 
 export type KanuPlayerView =
@@ -534,8 +576,6 @@ export type KanuPlayerView =
       endsAt: number;
       /** ms after the start, once the own boat is through */
       finished: number | null;
-      /** training mode: record the sensors */
-      training: boolean;
     }
   | {
       screen: 'result';
@@ -544,26 +584,58 @@ export type KanuPlayerView =
       result: RaceResult | null;
       boats: number;
       last: boolean;
-      /** training mode: how paddling felt in this race (null: not said yet); null without it */
-      training: { race: number; feel: KanuFeel | null } | null;
-    };
+    }
+  | {
+      /** training mode: the demo until `goAt`, then paddling (recorded) until `endsAt` */
+      screen: 'test';
+      key: string;
+      team: BoatInfo;
+      test: KanuTest;
+      n: number;
+      total: number;
+      /** counts every attempt (the recording and the answer refer to it) */
+      run: number;
+      goAt: number;
+      endsAt: number;
+    }
+  | {
+      /** training mode: keep the recording or delete it */
+      screen: 'review';
+      key: string;
+      test: KanuTest;
+      n: number;
+      total: number;
+      run: number;
+      /** the strokes the boat took */
+      left: number;
+      right: number;
+      /** waiting: the recording is still on its way; failed: it could not be saved */
+      state: 'waiting' | 'ready' | 'saving' | 'failed';
+    }
+  /** training mode: a round is through – another one, or the end */
+  | { screen: 'trained'; key: string; saved: number };
 
 export type KanuMsg =
   /** calibration done (or skipped: paddling with buttons) */
   | { a: 'ready'; buttons?: boolean }
   /** back to the calibration (the TV shows the player as not ready while the race waits) */
   | { a: 'recal' }
-  /** one paddle stroke: -1 left, 1 right; power 0.5 … 1.2 */
+  /**
+   * sensors: the paddle was pulled `d` metres through the water since the last message (about 10×/s
+   * during a stroke); `start`: a new stroke begins with it
+   */
+  | { a: 'pull'; side: number; d: number; start?: boolean }
+  /** buttons and bots: one whole stroke: -1 left, 1 right; power 0.5 … 1.2 */
   | { a: 'stroke'; side: number; p?: number }
   /** how the paddle is held right now (-1.5 left … 1.5 right) – the avatar on the TV follows it */
   | { a: 'lean'; v: number }
   /**
-   * training mode: a piece of the race's recording (`part` 0, 1, … ; `head` in part 0, `last` in
-   * the final one, sent when the race screen ends)
+   * training mode: a piece of the test's recording (`part` 0, 1, … ; `head` in part 0, `last` in
+   * the final one, sent when the test's screen ends)
    */
   | {
       a: 'rec';
-      race: number;
+      run: number;
       part: number;
       last?: boolean;
       head?: KanuRecHead;
@@ -571,8 +643,12 @@ export type KanuMsg =
       samples: KanuSample[];
       events: { t: number; e: KanuMark }[];
     }
-  /** training mode: how paddling felt in that race */
-  | { a: 'label'; race: number; feel: KanuFeel };
+  /** training mode: the recording is fine (it is saved), or delete it and do the test again */
+  | { a: 'keep'; run: number }
+  | { a: 'drop'; run: number }
+  /** training mode, after a round: once more, or the end */
+  | { a: 'more' }
+  | { a: 'done' };
 
 export type KanuHostEvent =
   /**

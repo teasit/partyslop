@@ -3,6 +3,12 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   SwingSession,
+  stanceOf,
+  turnBetween,
+  headingOf,
+  headingDiff,
+} from '../shared/golf-swing.ts';
+import {
   orderErrors,
   qaxis,
   qconj,
@@ -10,13 +16,9 @@ import {
   qmul,
   qnorm,
   qrot,
-  stanceOf,
-  turnBetween,
-  headingOf,
-  headingDiff,
   type Quat,
   type V3,
-} from '../shared/golf-swing.ts';
+} from '../shared/attitude.ts';
 import type { ImuSample, RawSample } from '../shared/bowling-swing.ts';
 import {
   CLUBS,

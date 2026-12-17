@@ -565,8 +565,25 @@ export class Room {
 
   isTeamGame(id?: string): boolean {
     const def = this.gameDef(id);
-    if (!def?.teams) return false;
+    if (!def?.teams || this.isSolo(def)) return false;
     return !def.teams.optional || !!this.teamMode[def.id];
+  }
+
+  /** The game is played alone with the room's current settings (GameDef.solo). */
+  isSolo(def: GameDef): boolean {
+    return !!def.solo?.(this.lastValues(def.id) ?? {});
+  }
+
+  /** Who plays the game of those online: the first `maxPlayers`, or one person (GameDef.solo). */
+  lineUp(def: GameDef, online: string[]): string[] {
+    if (!this.isSolo(def)) return online.slice(0, def.maxPlayers);
+    const people = online.filter((pid) => !this.bots.has(pid));
+    const able = people.filter((pid) => this.hasPhone(pid));
+    const list = able.length ? able : people;
+    return list
+      .filter((pid) => pid === this.owner)
+      .concat(list)
+      .slice(0, 1);
   }
 
   teamName(i: number): string {
@@ -748,7 +765,7 @@ export class Room {
       name: t(`${g.id}.name`),
       tagline: t(`${g.id}.tagline`),
       minPlayers: g.minPlayers,
-      maxPlayers: g.maxPlayers,
+      maxPlayers: this.isSolo(g) ? 1 : g.maxPlayers,
       teams: g.teams || null,
       audience: !!g.audience,
       needs: g.needs || [],
@@ -1462,7 +1479,10 @@ export class Room {
         const g = games.get(msg.gameId);
         if (!g || !msg.values || typeof msg.values !== 'object') return;
         const schema = this.ratedSchema(await g.settingsSchema(this.d));
+        const wasSolo = this.isSolo(g);
         const values = this.keepSettings(g.id, schema, msg.values);
+        // the lobby shows or hides the teams
+        if (this.isSolo(g) !== wasSolo) this.broadcastRoom();
         const out = { t: 'settings' as const, gameId: g.id, schema, values };
         const others = [...this.hosts, ...((this.owner && this.socks.get(this.owner)) || [])];
         this.sendAll(
@@ -2075,23 +2095,24 @@ export class Room {
       return;
     }
     const online = [...this.socks.keys()].filter((pid) => !this.watchers.has(pid));
-    if (online.length < def.minPlayers) {
+    const schema = this.ratedSchema(await def.settingsSchema(this.d));
+    const settings = this.keepSettings(gameId, schema, raw);
+    const players = this.lineUp(def, online);
+    if (players.length < def.minPlayers) {
       this.send(ws, { t: 'error', key: 'errors.notEnoughPlayers', params: { n: def.minPlayers } });
       return;
     }
     // a motion game is played on phones: everybody who plays needs one (a PC is their view then)
     if (def.needs?.includes('motion')) {
-      const without = online.slice(0, def.maxPlayers).filter((pid) => !this.hasPhone(pid));
+      const without = players.filter((pid) => !this.hasPhone(pid));
       if (without.length) {
         const names = without.map((pid) => this.d.store.profile(pid)?.name || '?').join(', ');
         this.send(ws, { t: 'error', key: 'errors.needPhone', params: { names } });
         return;
       }
     }
-    const schema = this.ratedSchema(await def.settingsSchema(this.d));
-    const settings = this.keepSettings(gameId, schema, raw);
     this.disposeGame();
-    this.participants = new Set(online.slice(0, def.maxPlayers));
+    this.participants = new Set(players);
     this.dropped = new Set();
     this.teamsActive = this.isTeamGame(gameId);
     if (def.teams && this.teamsActive) {

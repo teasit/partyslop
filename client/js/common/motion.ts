@@ -14,8 +14,10 @@ import {
   AXIS_ORDERS,
   type AxisOrder,
   type ImuSample,
+  type RawSample,
   type MotionProbe,
 } from '/shared/bowling-swing.js';
+import { orderErrors } from '/shared/attitude.js';
 import type { MotionState } from '/shared/protocol.js';
 
 type PermissionApi = { requestPermission?: () => Promise<'granted' | 'denied'> };
@@ -65,6 +67,36 @@ export function setAxisOrder(o: AxisOrder) {
     localStorage.setItem(ORDER_KEY, o);
   } catch {
     // remembered for this page only
+  }
+}
+
+/**
+ * Checks the axis order with a movement from one still pose to another: only the right order turns
+ * gravity as the accelerometer saw it. Every movement adds to the judgement.
+ */
+export class AxisOrderCheck {
+  private sum = new Map<AxisOrder, number>();
+
+  /** The samples from pose to pose; true: the other order fits better and is used from now on. */
+  add(samples: ImuSample[]): boolean {
+    const raw: RawSample[] = samples
+      .filter((s) => s.raw)
+      .map((s) => ({
+        t: s.t,
+        alpha: s.raw![0],
+        beta: s.raw![1],
+        gamma: s.raw![2],
+        ax: s.ax,
+        ay: s.ay,
+        az: s.az,
+      }));
+    if (raw.length < 10) return false;
+    const err = orderErrors(raw, AXIS_ORDERS);
+    for (const o of AXIS_ORDERS) this.sum.set(o, (this.sum.get(o) ?? 0) + (err[o] ?? 999));
+    const [best, second] = [...this.sum].sort((a, b) => a[1] - b[1]);
+    if (best[0] === order || second[1] <= best[1] * 1.8 + 5) return false;
+    setAxisOrder(best[0]);
+    return true;
   }
 }
 

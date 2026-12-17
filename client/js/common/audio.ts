@@ -2402,23 +2402,34 @@ const SFX_VOL = 0.9;
 /** the hall of the Nordic tracks: reverb time (seconds) and the level of its tail */
 const HALL_SEC = 3.4;
 const HALL_WET = 0.55;
+/** the part of its tail that is convolved, the rest is its echo (see Chip.reverb) */
+const HALL_PART = 0.6;
 /** the small room of the jazz, lofi and puzzle tracks */
 const ROOM_SEC = 1.2;
 const ROOM_WET = 0.3;
+/** the echoes of the hall's tail get darker: the cutoff of what is fed back (Hz) */
+const ECHO_DAMP = 3500;
 
-/** A stereo impulse response: noise that dies away over `sec` and gets darker as it does. */
-function hallImpulse(c: BaseAudioContext, sec = HALL_SEC): AudioBuffer {
+/** The level of a reverb tail (1 at its start, −60 dB at its end) after the fraction `x` of it. */
+const tailLevel = (x: number) => Math.exp(-6.9 * x);
+
+/**
+ * The first `part` seconds of a stereo impulse response: noise that dies away over `sec` and gets
+ * darker as it does.
+ */
+function hallImpulse(c: BaseAudioContext, sec: number, part: number): AudioBuffer {
   const rate = c.sampleRate;
   const len = Math.floor(rate * sec);
-  const buf = c.createBuffer(2, len, rate);
+  const n = Math.floor(rate * part);
+  const buf = c.createBuffer(2, n, rate);
   for (let ch = 0; ch < 2; ch++) {
     const data = buf.getChannelData(ch);
     let lp = 0;
-    for (let i = 0; i < len; i++) {
+    for (let i = 0; i < n; i++) {
       const x = i / len;
       // a lowpass that closes over the tail (7 kHz → 400 Hz), -60 dB at the end, a soft onset
       lp += (0.6 - 0.55 * x) * (Math.random() * 2 - 1 - lp);
-      data[i] = lp * Math.exp(-6.9 * x) * Math.min(1, i / (rate * 0.012));
+      data[i] = lp * tailLevel(x) * Math.min(1, i / (rate * 0.012));
     }
   }
   return buf;
@@ -2627,6 +2638,7 @@ export class Chip {
     this.musicMuted = flag(get('muted_music') ?? legacy);
     this.musicLevel = level(get('music_vol'));
     this.sfxLevel = level(get('sfx_vol'));
+    this.applySilence();
   }
 
   private save(key: string, value: string) {
@@ -2792,7 +2804,38 @@ export class Chip {
     this.applyMusicVol();
   }
 
+  /** nobody hears the music: no notes are made, only the steps go on (see schedule) */
+  private silent = false;
+
+  /**
+   * The music went silent or is heard again. Silent: what is already scheduled goes too – notes
+   * nobody hears cost a slow TV PC as much as loud ones. Heard again: back to the step that is due
+   * now, not only to the next one to be scheduled (up to MUSIC_AHEAD later).
+   */
+  private applySilence() {
+    const silent = this.musicVol === 0;
+    if (silent === this.silent) return;
+    this.silent = silent;
+    const m = this.music;
+    const c = this.ctx;
+    if (!m?.song || !c || m.fading) return;
+    if (silent) return this.cutTrack();
+    if (m.song.drones) {
+      // its drones started with the track: from the top, as for a device that joins later
+      m.step = 0;
+      m.next = c.currentTime + 0.05;
+      this.emitTrack();
+    } else {
+      const d = 60 / m.song.bpm(this.intensity) / 4;
+      const n = Math.min(m.step, Math.max(0, Math.floor((m.next - c.currentTime) / d)));
+      m.step -= n;
+      m.next -= n * d;
+    }
+    this.schedule(m);
+  }
+
   private applyMusicVol() {
+    this.applySilence();
     for (const fn of this.volumeListeners) fn();
     if (!this.ctx) return;
     this.musicGain.gain.cancelScheduledValues(this.ctx.currentTime);
@@ -3178,7 +3221,7 @@ export class Chip {
    * and with a reverb tail. Made on first use, one per track bus, so a skip cuts the tail as well.
    */
   get hall(): AudioNode {
-    return this.reverb('hall', HALL_SEC, HALL_WET);
+    return this.reverb('hall', HALL_SEC, HALL_WET, HALL_PART);
   }
 
   /** The same with a small room (the jazz, lofi and puzzle tracks): a short, soft tail. */
@@ -3186,17 +3229,43 @@ export class Chip {
     return this.reverb('room', ROOM_SEC, ROOM_WET);
   }
 
-  private reverb(kind: 'hall' | 'room', sec: number, level: number): AudioNode {
+  /**
+   * Convolving seconds of tail costs a slow TV PC more than all notes of a track together. So of a
+   * long one only the first `part` is convolved; what comes after it is that part again – quieter,
+   * darker and with the sides swapped, from a delay that feeds back. The feedback is low: no ringing
+   * notes. (A short tail is convolved as a whole: there is little to save.)
+   */
+  private reverb(kind: 'hall' | 'room', sec: number, level: number, part = sec): AudioNode {
     const c = this.ctx!;
     const have = this.verbs[kind];
     if (have && have.of === this.musicBus) return have.input;
     const input = c.createGain();
     const verb = c.createConvolver();
-    verb.buffer = this.irs[kind] ??= hallImpulse(c, sec);
+    verb.buffer = this.irs[kind] ??= hallImpulse(c, sec, part);
+    const fed = tailLevel(part / sec);
     const wet = c.createGain();
-    wet.gain.value = level;
+    // the browser levels an impulse response by its mean power: as loud as the whole tail was
+    wet.gain.value = level * Math.sqrt((sec / part) * (1 - fed ** 2));
+    const tail = c.createGain();
+    if (part < sec) {
+      const echo = c.createDelay(part);
+      echo.delayTime.value = part;
+      const damp = c.createBiquadFilter();
+      damp.type = 'lowpass';
+      damp.frequency.value = ECHO_DAMP;
+      // no resonance at the cutoff (in dB)
+      damp.Q.value = -3;
+      const back = c.createGain();
+      back.gain.value = fed;
+      const sides = c.createChannelSplitter(2);
+      const swapped = c.createChannelMerger(2);
+      tail.connect(echo).connect(damp).connect(back).connect(sides);
+      sides.connect(swapped, 0, 1);
+      sides.connect(swapped, 1, 0);
+      swapped.connect(tail);
+    }
     input.connect(this.musicBus);
-    input.connect(verb).connect(wet).connect(this.musicBus);
+    input.connect(verb).connect(tail).connect(wet).connect(this.musicBus);
     this.verbs[kind] = { input, of: this.musicBus };
     return input;
   }
@@ -3239,7 +3308,8 @@ export class Chip {
       }
       const song = m.song!;
       const d = 60 / song.bpm(this.intensity) / 4;
-      song.step(this, m.step, m.next, this.intensity, d);
+      // muted: the track runs on (the phones play along with it), without notes
+      if (!this.silent) song.step(this, m.step, m.next, this.intensity, d);
       m.next += d;
       m.step++;
     }

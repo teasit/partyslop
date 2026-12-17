@@ -4,9 +4,12 @@ import {
   boatLen,
   buildCourse,
   laneX,
+  trainingSpot,
   type BoatInfo,
   type BoatRow,
   type KanuHostEvent,
+  type KanuHostView,
+  type KanuTest,
   type KanuTypes,
 } from '/shared/games/kanu.js';
 
@@ -63,6 +66,28 @@ function ticks(ctx: PreviewCtx, n: number, ys: number[]): KanuHostEvent[] {
     { e: 'tick', b, s: [], l: all.map((pid, i) => [pid, i % 2 ? 100 : -100]) },
     { e: 'tick', b, s: all.map((pid, i) => [pid, i % 2 ? 1 : -1]), l: [] },
   ];
+}
+
+function trainingView(
+  ctx: PreviewCtx,
+  step: 'test' | 'review' | 'done',
+  test: KanuTest,
+  n: number,
+): KanuHostView {
+  const { x, y, h } = trainingSpot();
+  return {
+    screen: 'training',
+    key: 'training',
+    step,
+    boat: boats(ctx, 1)[0],
+    row: [0, x, y, Math.round((h + 0.5) * 1000), 0, 0],
+    test,
+    n,
+    total: 3,
+    goAt: ctx.now - 2000,
+    endsAt: ctx.now + 8000,
+    saved: 3,
+  };
 }
 
 export const fixtures: Fixtures<KanuTypes> = {
@@ -165,11 +190,39 @@ export const fixtures: Fixtures<KanuTypes> = {
       };
     },
   },
+  training: {
+    title: 'Training: the boat on its spot, how to move the phone',
+    players: 1,
+    min: 1,
+    view: (ctx) => trainingView(ctx, 'test', 'left', 1),
+  },
+  trainingReview: {
+    title: 'Training: keep or delete the recording (on the phone)',
+    players: 1,
+    min: 1,
+    view: (ctx) => trainingView(ctx, 'review', 'alternate', 3),
+  },
+  trainingDone: {
+    title: 'Training: a round is through',
+    players: 1,
+    min: 1,
+    view: (ctx) => trainingView(ctx, 'done', 'alternate', 3),
+  },
 };
 
 export const phone: PhoneFixtures<KanuTypes> = {
+  intro: {
+    title: 'Intro',
+    players: 3,
+    view: (ctx) => ({ screen: 'intro', key: 'intro', team: boats(ctx, 1)[0] }),
+  },
+  calib: {
+    title: 'Calibration',
+    players: 3,
+    view: (ctx) => ({ screen: 'calib', key: 'calib', team: boats(ctx, 1)[0], ready: false }),
+  },
   race: {
-    title: 'Race (training mode: the "that was wrong" button)',
+    title: 'Race',
     players: 3,
     view: (ctx) => ({
       screen: 'race',
@@ -181,12 +234,11 @@ export const phone: PhoneFixtures<KanuTypes> = {
       goAt: ctx.now - 20_000,
       endsAt: ctx.now + 100_000,
       finished: null,
-      training: true,
     }),
     events: () => [{ e: 'boat', togo: 84, v: 2.8, place: 1, aim: 0.3 }],
   },
   result: {
-    title: 'Result (training mode: how paddling felt)',
+    title: 'Result',
     players: 3,
     view: (ctx) => ({
       screen: 'result',
@@ -195,7 +247,44 @@ export const phone: PhoneFixtures<KanuTypes> = {
       result: { team: 0, place: 1, time: 41_200, short: 0, pts: 10, boomHits: 1, buoyHits: 0 },
       boats: 1,
       last: false,
-      training: { race: 1, feel: 'missed' },
     }),
+  },
+  test: {
+    title: 'Training: paddle as shown',
+    players: 1,
+    min: 1,
+    view: (ctx) => ({
+      screen: 'test',
+      key: 'test3',
+      team: boats(ctx, 1)[0],
+      test: 'alternate',
+      n: 3,
+      total: 3,
+      run: 3,
+      goAt: ctx.now - 2000,
+      endsAt: ctx.now + 8000,
+    }),
+  },
+  review: {
+    title: 'Training: keep or delete',
+    players: 1,
+    min: 1,
+    view: () => ({
+      screen: 'review',
+      key: 'review3',
+      test: 'alternate',
+      n: 3,
+      total: 3,
+      run: 3,
+      left: 7,
+      right: 6,
+      state: 'ready',
+    }),
+  },
+  trained: {
+    title: 'Training: a round is through',
+    players: 1,
+    min: 1,
+    view: () => ({ screen: 'trained', key: 'trained3', saved: 3 }),
   },
 };
