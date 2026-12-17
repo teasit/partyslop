@@ -366,7 +366,7 @@ describe('kanu over the network', () => {
 
   test(
     'kanu: training mode – tests on the spot, keep or delete, admin download and delete',
-    { timeout: 90_000 },
+    { timeout: 60_000 },
     async () => {
       const { host, phones } = await setupTable(srv, ['Tia']);
       const [ph] = phones;
