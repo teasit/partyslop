@@ -4,7 +4,7 @@
 
 | Players | Teams | Audience    | Pause |
 | ------- | ----- | ----------- | ----- |
-| 2–12    | –     | votes along | ✔    |
+| 2–12    | –     | votes along | ✔     |
 
 ## How to play
 
@@ -70,16 +70,16 @@ At the end the AI moderator sums up the best and the worst joke of the night (al
 
 ## Settings
 
-| Setting                                        |                                                                     |
-| ---------------------------------------------- | ------------------------------------------------------------------- |
-| Modus                                          | Turnier / Quick Battle                                              |
-| Länge eines Battles                            | best of 3, 5, 7, 9 rounds                                           |
-| Turnier: Längere Battles jede Stufe            | each later stage best of 2 more (e.g. quarter 3 → semi 5 → final 7) |
-| Zeit zum Witzeschreiben (am Anfang)            | 60–600 s                                                            |
-| Zeit zum Witzeschreiben (zwischen den Battles) | 0–180 s between stages / matchdays (0: none)                        |
-| Zeit zum Abstimmen                             | 3–5 s per joke                                                      |
-| Präsentation durch KI                          | the TV reads the jokes (needs an OpenAI key, else a hint)           |
-| Satzanfänge                                    | Klassiker, Vergleiche & Übertreibungen, Alltag, Ab 18 (SFW: hidden) |
+| Setting                                        |                                                                         |
+| ---------------------------------------------- | ----------------------------------------------------------------------- |
+| Modus                                          | Turnier / Quick Battle                                                  |
+| Länge eines Battles                            | best of 3, 5, 7, 9 rounds                                               |
+| Turnier: Längere Battles jede Stufe            | each later stage best of 2 more (e.g. quarter 3 → semi 5 → final 7)     |
+| Zeit zum Witzeschreiben (am Anfang)            | 60–600 s                                                                |
+| Zeit zum Witzeschreiben (zwischen den Battles) | 0–180 s between stages / matchdays (0: none)                            |
+| Zeit zum Abstimmen                             | 3–5 s per joke                                                          |
+| Präsentation durch KI                          | the TV reads the jokes (needs an OpenAI key or own voices, else a hint) |
+| Satzanfänge                                    | Klassiker, Vergleiche & Übertreibungen, Alltag, Ab 18 (SFW: hidden)     |
 
 ## Own sentence starters (`/content/deinemutter/`)
 

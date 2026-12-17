@@ -1966,8 +1966,7 @@ export class Room {
         // nothing of a game that has ended is said any more
         room.moderate({ ...ev, stale: () => ctx.disposed || !!ev.stale?.() });
       },
-      // games pick OpenAI voices of their own
-      canSpeak: () => !!room.d.moderator?.speaker.inner && !!room.manager,
+      canSpeak: () => !!room.d.moderator?.tts && !!room.manager,
       canTranscribe: () => !!room.d.moderator?.stt && !!room.manager,
       transcribe(h, opts) {
         const svc = room.d.moderator;
@@ -2014,7 +2013,7 @@ export class Room {
       },
       async speak(text, { voice, instructions, kind, banned }) {
         const svc = room.d.moderator;
-        if (!svc?.speaker.inner || !room.manager || ctx.disposed) return null;
+        if (!svc?.tts || !room.manager || ctx.disposed) return null;
         const vip = store.profile(room.owner);
         const rec = {
           lobby: room.code,
@@ -2028,15 +2027,16 @@ export class Room {
         };
         const t0 = Date.now();
         try {
-          const mp3 = await svc.speaker.inner.speak(text, voice, instructions, { banned });
+          // the game's OpenAI voice – without OpenAI one of the own voices speaks
+          const said = await svc.tts.say(text, voice, instructions, { banned });
           svc.usage.record({
             ...rec,
             outcome: 'said',
             text,
             ms: Date.now() - t0,
-            ttsChars: text.length,
+            ttsChars: said.local ? 0 : text.length,
           });
-          return mp3;
+          return said.audio;
         } catch (e) {
           svc.usage.record({
             ...rec,

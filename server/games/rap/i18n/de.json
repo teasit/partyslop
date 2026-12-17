@@ -8,7 +8,7 @@
     "voteTime": "Zeit zum Abstimmen",
     "voice": "Der Fernseher rappt (KI-Stimme)",
     "voiceInfo": "Stimme",
-    "noVoice": "Ohne OpenAI-Key auf dem Server werden die Strophen nur angezeigt, nicht gerappt.",
+    "noVoice": "Ohne Stimme auf dem Server (OpenAI-Key oder eigene Stimmen) werden die Strophen nur angezeigt, nicht gerappt.",
     "sets": "Battle-Sammlungen",
     "words": "Reimwörter"
   },

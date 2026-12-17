@@ -18,7 +18,7 @@ import { moderatorConfig } from '../server/config.ts';
 import { Store } from '../server/store.ts';
 import { PiperSynth } from '../server/moderator/piper.ts';
 import { pcmToWav } from '../server/moderator/realtime.ts';
-import { adminReq, setupTable, startServer } from './helpers.ts';
+import { adminReq, schemaOf, setupTable, startServer } from './helpers.ts';
 
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ps-voices-'));
 after(() => fs.rmSync(tmp, { recursive: true, force: true }));
@@ -259,7 +259,7 @@ test('e2e: without an OpenAI key, a model in the folder speaks on the TV', async
     },
   });
   try {
-    const { host } = await setupTable(srv, ['Ada']);
+    const { host } = await setupTable(srv, ['Ada', 'Bo', 'Cy']);
     host.send({ t: 'moderator', prefs: { voice: 'local:tom' } });
     const room = await host.wait((m) => m.t === 'room' && m.moderator?.prefs.voice === 'local:tom');
     assert.deepEqual(room.moderator.localVoices, [{ id: 'local:tom', name: 'tom' }]);
@@ -271,6 +271,19 @@ test('e2e: without an OpenAI key, a model in the folder speaks on the TV', async
     const lv = json.moderator.localVoices;
     assert.deepEqual(lv.voices, [{ name: 'tom', lang: 'de', rate: 22050 }]);
     assert.deepEqual([lv.engine, lv.broken, lv.lastError], [true, [], null]);
+    // the games with a voice of their own speak with it too
+    for (const id of ['rap', 'mutter'])
+      assert.ok(
+        (await schemaOf(host, id)).some((f) => f.key === 'voice'),
+        `${id}: voice setting`,
+      );
+    const sets = (await schemaOf(host, 'rap')).find((f) => f.key === 'sets')!.options!;
+    host.send({
+      t: 'start',
+      gameId: 'rap',
+      settings: { rounds: 1, voice: true, sets: sets.map((o) => o.value) },
+    });
+    assert.equal((await host.game('intro')).voice, true, 'the TV raps');
   } finally {
     await srv.stop();
   }

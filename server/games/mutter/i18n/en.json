@@ -17,7 +17,7 @@
     "voteTime": "Voting time",
     "voice": "AI presentation",
     "voiceInfo": "AI presentation",
-    "noVoice": "Without an OpenAI key on the server the jokes pop in word by word at reading pace, so you can say them yourself.",
+    "noVoice": "Without a voice on the server (OpenAI key or own voices) the jokes pop in word by word at reading pace, so you can say them yourself.",
     "freestyleInfo": "Freestyle",
     "noTranscribe": "Without an OpenAI key freestyles aren't transcribed: say it out loud, everybody votes on what they heard.",
     "sets": "Sentence starters"
