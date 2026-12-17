@@ -670,3 +670,16 @@ body.embed .sound-hint {
   font-size: 0.7rem;
   padding: 0 0.2em;
 }
+
+/* the how-to animation next to the rules (HostIntro `howto`) */
+.g-intro-howto {
+  --howto-h: 34vh;
+  width: 34vw;
+  font-size: 1.6rem;
+}
+/* under another aside (a map preview): smaller */
+.g-intro-howto.small {
+  --howto-h: 20vh;
+  width: 24vw;
+  font-size: 1.3rem;
+}

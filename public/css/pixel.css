@@ -812,6 +812,41 @@ img.emoji.inline {
   image-rendering: crisp-edges;
 }
 
+/* ------------------------------------------------------------------ how-to (client/js/ui/howto.tsx) */
+/* a phone in 3D held the way the game is played, the step's caption below; --howto-h: its height */
+.pp-howto {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4em;
+  width: 100%;
+}
+.pp-howto-view {
+  position: relative;
+  width: 100%;
+  height: var(--howto-h, 30vh);
+  max-width: calc(var(--howto-h, 30vh) * 1.8);
+  background: var(--panel);
+  box-shadow: 0 0 0 var(--px, 2px) var(--panel2);
+  /* the 3D view fades in once it is there */
+  opacity: 0;
+  transition: opacity 0.3s;
+}
+.pp-howto-view.on {
+  opacity: 1;
+}
+.pp-howto-view.off {
+  display: none;
+}
+.pp-howto-say {
+  min-height: 1.3em;
+  color: var(--yellow);
+  text-align: center;
+}
+.pp-howto-say.pop {
+  animation: pop-in 0.35s steps(5);
+}
+
 /* pixel-style volume slider (sound panel, phone remote); --fill: the filled part in % */
 .music-slider {
   flex: 1;

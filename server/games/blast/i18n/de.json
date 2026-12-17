@@ -192,5 +192,9 @@
     "bubble": "Übersteht einen Treffer",
     "mystery": "Zufall: gut oder schlecht",
     "nuke": "Runde Explosion durch alles"
+  },
+  "howto": {
+    "walk": "Linker Daumen kreist: laufen",
+    "bomb": "Rechter Daumen drückt: Bombe legen"
   }
 }

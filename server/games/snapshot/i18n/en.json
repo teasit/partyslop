@@ -126,5 +126,9 @@
       "name": "Invisible",
       "desc": "Not photographed for an entire game (with at least three players)."
     }
+  },
+  "howto": {
+    "walk": "Left thumb circles: walk and turn",
+    "shoot": "Right thumb presses: take the photo"
   }
 }

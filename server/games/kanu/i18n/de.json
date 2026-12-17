@@ -133,5 +133,12 @@
       "detected": "Schläge (Handy)",
       "applied": "Schläge (Server)"
     }
+  },
+  "howto": {
+    "hold": "Quer vor der Brust halten – wie ein Paddel",
+    "left": "45° nach links kippen",
+    "right": "Jetzt nach rechts kippen",
+    "pull": "Zu dir ziehen, wieder vor – ziehen!",
+    "level": "Wieder gerade"
   }
 }

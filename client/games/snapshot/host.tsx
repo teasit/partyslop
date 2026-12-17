@@ -26,6 +26,7 @@ import {
 } from '/shared/games/snapshot.js';
 import type { HostApi } from '/js/common/api.js';
 import { fmtClock } from '/shared/clock.js';
+import { HOWTO } from './howto.js';
 
 type Api = HostApi<SnapTypes>;
 type View = SnapHostView;
@@ -75,6 +76,7 @@ function Intro({ data: d, api }: Props<'intro'>) {
         t(`snapshot.intro.rule${n}`, { cooldown: d.cooldown }),
       )}
       aside={<MapPreview seed={d.seed} pickups={previewPickups(d.pickups)} />}
+      howto={HOWTO}
       info={
         <div class="sn-intro-info">
           <div>{t('snapshot.intro.time', { n: d.duration })}</div>

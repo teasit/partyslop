@@ -11,6 +11,9 @@
 Everybody runs through a maze of crates at the same time, drops bombs and tries to be the last
 one standing.
 
+The intro shows how on the TV and the phones: a phone held sideways in both hands, the left thumb
+circling on the stick, the right one pressing 💣.
+
 - **The phone is a game pad** (held sideways): the joystick on the left walks, **💣** on the right
   drops a bomb, the small button sets off your oldest bomb at once (only with the _Zünder_). The
   phone buzzes when something explodes next to you, when you pick something up and when you're

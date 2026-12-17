@@ -192,5 +192,9 @@
     "bubble": "Survives one hit",
     "mystery": "Random: good or bad",
     "nuke": "Round blast through everything"
+  },
+  "howto": {
+    "walk": "Left thumb circles: walk",
+    "bomb": "Right thumb presses: drop a bomb"
   }
 }

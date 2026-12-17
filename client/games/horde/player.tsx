@@ -15,6 +15,7 @@ import {
 } from '/shared/games/horde.js';
 import { WeaponIcon } from './host.js';
 import type { PlayerApi } from '/js/common/api.js';
+import { HOWTO } from './howto.js';
 
 type Api = PlayerApi<HordeTypes>;
 type View = HordePlayerView;
@@ -47,7 +48,12 @@ export function mount(root: HTMLElement, api: Api) {
 function Intro({ api }: Props<'intro'>) {
   const { t } = api;
   return (
-    <PlayerIntro game="horde" rules={[t('horde.intro.rule1'), t('horde.player.pad')]} landscape />
+    <PlayerIntro
+      game="horde"
+      rules={[t('horde.intro.rule1'), t('horde.player.pad')]}
+      landscape
+      howto={HOWTO}
+    />
   );
 }
 

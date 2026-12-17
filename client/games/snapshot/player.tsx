@@ -44,6 +44,7 @@ import { PhoneStage, frameSize, type PhoneRunner } from './phone3d.js';
 import { NEUTRAL_PAD } from '/shared/controller.js';
 import type { PlayerApi } from '/js/common/api.js';
 import { fmtClock } from '/shared/clock.js';
+import { HOWTO } from './howto.js';
 
 type Api = PlayerApi<SnapTypes>;
 type View = SnapPlayerView;
@@ -82,6 +83,7 @@ function Intro({ data: d, api }: Props<'intro'>) {
       game="snapshot"
       rules={[2, 3, 4, 5].map((n) => t(`snapshot.intro.rule${n}`, { cooldown: d.cooldown }))}
       landscape
+      howto={HOWTO}
     >
       <div class="panel sn-try" ref={panel}>
         <div class="muted">{t('snapshot.player.tilt')}</div>

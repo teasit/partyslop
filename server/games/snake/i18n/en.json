@@ -94,5 +94,9 @@
       "name": "Untouchable",
       "desc": "Won a round against at least two others without crashing once."
     }
+  },
+  "howto": {
+    "steer": "Left thumb circles: steer",
+    "boost": "Right thumb presses: boost"
   }
 }
