@@ -619,6 +619,12 @@
   height: auto;
 }
 
+/* the TV picture beside a PC's own layout (data-pc on the frame): see-through – the player page's
+   grid goes on behind it, not a second one scaled down with the picture (smaller squares) */
+html:has(body.embed.see-through),
+body.embed.see-through {
+  background: transparent;
+}
 /* the TV picture inside the player page (/tv/<CODE>?embed, client/js/common/tvview.ts): silent */
 body.embed .sound-hint {
   display: none !important;

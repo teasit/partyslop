@@ -27,7 +27,6 @@
   "finalStandings": "Endstand",
   "player": {
     "getReady": "Gleich geht's los!",
-    "watchScreen": "Schau auf den großen Bildschirm.",
     "yourGuess": "Deine Schätzung",
     "send": "Abschicken",
     "sent": "Antwort abgegeben!",

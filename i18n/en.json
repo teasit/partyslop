@@ -31,6 +31,11 @@
       "button": "Full screen & sideways",
       "soon": "This game is played with your phone sideways"
     },
+    "portrait": {
+      "title": "Hold your phone upright!",
+      "text": "This game only works in portrait. If screen rotation is locked, unlock it for now.",
+      "button": "Full screen & upright"
+    },
     "ok": "OK",
     "cancel": "Cancel",
     "save": "Save",
@@ -47,6 +52,8 @@
     "sure": "Sure?",
     "points": "{n} points",
     "point": "1 point",
+    "coins": "{n} coins",
+    "coin": "1 coin",
     "seconds": "{n} s",
     "connecting": "Connecting…",
     "reconnecting": "Connection lost – reconnecting…",
@@ -705,6 +712,7 @@
   },
   "drawing": {
     "undo": "Undo",
+    "redo": "Redo",
     "clear": "Clear all"
   },
   "emotions": {

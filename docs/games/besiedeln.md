@@ -27,7 +27,8 @@ resource of each tile around it. No settlement may stand right next to another o
    landed on the screens: until then nobody gets cards, a 7 waits and nobody can act.
 2. **Trade**: with the bank 4 : 1, at a harbour 3 : 1 (or 2 : 1 for its resource), or offer a
    trade to everybody – the others answer yes or no on their phones, the player on turn picks one
-   of the yeses.
+   of the yeses. A switch on the phone ("Angebote automatisch ablehnen") answers no to every offer
+   at once; it is off at the start of every game.
 3. **Build**:
 
 | Piece            | Costs                       |                                         |

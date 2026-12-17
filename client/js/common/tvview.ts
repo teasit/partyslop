@@ -135,6 +135,7 @@ export function createTvView({
     // its roles: the host screen follows them while it runs (a TV that joins doesn't reload it)
     frame.toggleAttribute('data-speaker', speaker);
     frame.toggleAttribute('data-control', control);
+    frame.toggleAttribute('data-pc', pc);
     if (frame.getAttribute('src') !== src) {
       if (src) frame.setAttribute('src', src);
       else frame.removeAttribute('src');

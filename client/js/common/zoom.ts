@@ -9,17 +9,25 @@
  *   zoom.wrap.addEventListener('click', (e) => { if (!zoom.dragged) tapAt(e) });
  *
  * A tap stays a tap (`dragged` is false after it); a pinch or a pan sets `dragged` until the next
- * touch. Used by Besiedeln (the island) and Panzerschlacht (the battlefield map).
+ * touch. Used by Besiedeln (the island), Panzerschlacht (the battlefield map) and Pärchenjagd (the
+ * card grid, with `wrap` and `controls`: Preact renders the grid, the buttons stand beside it).
  */
 export interface ZoomOptions {
   /** the biggest zoom (default 4) */
   max?: number;
   /** extra classes of the wrapper */
   cls?: string;
+  /**
+   * an element that is the wrapper already (the parent of `el`, e.g. rendered by Preact) – then
+   * nothing is moved in the DOM
+   */
+  wrap?: HTMLElement;
+  /** where the + − ⟲ buttons go instead of the wrapper's corner: a column of their own beside it */
+  controls?: HTMLElement;
 }
 
 export class ZoomView {
-  readonly wrap: HTMLDivElement;
+  readonly wrap: HTMLElement;
   readonly el: HTMLElement;
   /** the zoom and the offset of the element (px of the wrapper) */
   s = 1;
@@ -32,11 +40,11 @@ export class ZoomView {
   private pinch: { d: number; s: number; mx: number; my: number; x: number; y: number } | null =
     null;
 
-  constructor(el: HTMLElement, { max = 4, cls = '' }: ZoomOptions = {}) {
+  constructor(el: HTMLElement, { max = 4, cls = '', wrap: given, controls }: ZoomOptions = {}) {
     this.el = el;
     this.max = max;
-    const wrap = document.createElement('div');
-    wrap.className = cls ? `zoomwrap ${cls}` : 'zoomwrap';
+    const wrap = given ?? document.createElement('div');
+    wrap.classList.add('zoomwrap', ...cls.split(' ').filter(Boolean));
     this.wrap = wrap;
     el.style.transformOrigin = '0 0';
     const btn = (label: string, title: string, fn: () => void) => {
@@ -53,14 +61,15 @@ export class ZoomView {
       return b;
     };
     const ctl = document.createElement('div');
-    ctl.className = 'zoom-ctl';
+    ctl.className = controls ? 'zoom-ctl side' : 'zoom-ctl';
     const mid = () => [wrap.clientWidth / 2, wrap.clientHeight / 2] as const;
     ctl.append(
       btn('+', 'Zoom in', () => this.zoomAt(this.s * 1.6, ...mid())),
       btn('−', 'Zoom out', () => this.zoomAt(this.s / 1.6, ...mid())),
       btn('⟲', 'Reset', () => this.reset()),
     );
-    wrap.append(el, ctl);
+    if (!given) wrap.append(el);
+    (controls ?? wrap).append(ctl);
 
     const local = (e: PointerEvent | WheelEvent) => {
       const r = wrap.getBoundingClientRect();
@@ -74,8 +83,10 @@ export class ZoomView {
         downAt = local(e);
       }
       this.pointers.set(e.pointerId, local(e));
-      wrap.setPointerCapture?.(e.pointerId);
+      // the pointer is captured only once it pans or pinches: a tap reaches what is under it
+      // (a card of a grid), not the wrapper
       if (this.pointers.size === 2) {
+        for (const id of this.pointers.keys()) wrap.setPointerCapture?.(id);
         const [a, b] = [...this.pointers.values()];
         this.pinch = {
           d: Math.hypot(a.x - b.x, a.y - b.y) || 1,
@@ -93,7 +104,10 @@ export class ZoomView {
       const p = local(e);
       this.pointers.set(e.pointerId, p);
       // a drag of more than a few pixels is not a tap
-      if (downAt && Math.hypot(p.x - downAt.x, p.y - downAt.y) > 8) this.dragged = true;
+      if (downAt && !this.dragged && Math.hypot(p.x - downAt.x, p.y - downAt.y) > 8) {
+        this.dragged = true;
+        wrap.setPointerCapture?.(e.pointerId);
+      }
       if (this.pinch && this.pointers.size >= 2) {
         const [a, b] = [...this.pointers.values()];
         const d = Math.hypot(a.x - b.x, a.y - b.y);

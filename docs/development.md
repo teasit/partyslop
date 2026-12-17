@@ -271,6 +271,10 @@ to GHCR:
 
 `:latest` only ever moves with a release.
 
+The image builds (`docker.yml`, `pr-image.yml`) pull Docker Hub images (BuildKit, binfmt, `node`)
+through Google's copy `mirror.gcr.io`: Docker Hub limits anonymous pulls from GitHub's shared
+runners, and a build that hit the limit failed in "set up buildx".
+
 ## Beta games
 
 A game with `beta: true` in its `GameDef` (`server/games/<id>/index.ts`) is only offered in the

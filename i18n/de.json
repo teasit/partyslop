@@ -31,6 +31,11 @@
       "button": "Vollbild & quer",
       "soon": "Gespielt wird mit dem Handy quer"
     },
+    "portrait": {
+      "title": "Handy hochkant halten!",
+      "text": "Dieses Spiel geht nur im Hochformat. Ist die Bildschirmdrehung gesperrt, entsperre sie kurz.",
+      "button": "Vollbild & hochkant"
+    },
     "ok": "OK",
     "cancel": "Abbrechen",
     "save": "Speichern",
@@ -47,6 +52,8 @@
     "sure": "Sicher?",
     "points": "{n} Punkte",
     "point": "1 Punkt",
+    "coins": "{n} Münzen",
+    "coin": "1 Münze",
     "seconds": "{n} s",
     "connecting": "Verbinde…",
     "reconnecting": "Verbindung verloren – verbinde neu…",
@@ -705,6 +712,7 @@
   },
   "drawing": {
     "undo": "Zurück",
+    "redo": "Wiederholen",
     "clear": "Alles weg"
   },
   "emotions": {

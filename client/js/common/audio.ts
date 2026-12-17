@@ -3660,6 +3660,15 @@ export class Chip {
     return sec;
   }
 
+  /** A dull, heavy thud: something soft hits the ground (a low sine drop plus a muffled bump). */
+  thud() {
+    if (!this.ctx) return;
+    const t0 = this.ctx.currentTime;
+    this.tone({ freq: 110, slide: 40, t: t0, dur: 0.22, vol: 0.45, wave: 'sine' });
+    this.tone({ freq: 70, slide: 35, t: t0, dur: 0.3, vol: 0.25, wave: 'triangle' });
+    this.noise({ t: t0, dur: 0.08, vol: 0.18, hp: 30, lp: 400 });
+  }
+
   knock() {
     if (!this.ctx) return;
     const t0 = this.ctx.currentTime;

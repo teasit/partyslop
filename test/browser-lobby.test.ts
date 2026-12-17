@@ -218,3 +218,88 @@ test(
     }
   },
 );
+
+test(
+  'browser: a host screen the browser keeps for "back" leaves the lobby at once',
+  { skip },
+  async () => {
+    // 🎮 Mitspielen leaves the host screen for the lobby page. A browser that keeps the page frozen
+    // in its back-forward cache kept its socket open too: the lobby still had a TV for HOST_TIMEOUT,
+    // the PC page followed its music and had no sound effects of its own.
+    const { cookie, id } = await newHost(b.srv, 'CacheHost');
+    const [name, value] = cookie.split('=');
+    const ctx = await b.browser.newContext({ viewport: { width: 1440, height: 900 } });
+    await ctx.addCookies([{ name, value, url: b.srv.P }]);
+    try {
+      const { page, errors } = await b.openIn(ctx, '/?host');
+      await page.waitForURL(/\/tv\/[A-Z]{5}$/, { timeout: 10_000 });
+      const code = page.url().slice(-5);
+      // the owner joins as a player: without a TV their page is the lobby's speaker
+      const auth = await req('POST', `${b.srv.P}/api/auth`, { cookie, body: { code } });
+      const dev = (auth.headers.get('set-cookie') || '').split(';')[0];
+      const login = await req('POST', `${b.srv.P}/api/profile/vip`, {
+        cookie: `${cookie}; ${dev}`,
+        body: { id },
+      });
+      assert.equal(login.status, 200, login.text);
+      const owner = new Client(`ws://127.0.0.1:${b.srv.PP}/ws?room=${code}`, dev);
+      const speaker = (on: boolean, label: string) =>
+        owner.wait((m) => m.t === 'room' && !!m.vip && !!m.vip.speaker === on, 5_000, label);
+      await speaker(false, 'the TV plays the sound');
+      // into the cache: the page is hidden, not unloaded
+      await page.evaluate(
+        `dispatchEvent(new PageTransitionEvent('pagehide', { persisted: true }))`,
+      );
+      await speaker(true, 'no TV any more: the owner plays the sound');
+      // back from the cache: the host screen is there again
+      await page.evaluate(
+        `dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }))`,
+      );
+      await speaker(false, 'the TV again');
+      owner.close();
+      assert.deepEqual(errors, []);
+    } finally {
+      await ctx.close();
+    }
+  },
+);
+
+test('browser: on a PC a click on the host screen closes 🔊 and 🕹️', { skip }, async () => {
+  const { cookie } = await newHost(b.srv, 'PcPanels');
+  const [name, value] = cookie.split('=');
+  const ctx = await b.browser.newContext({ viewport: { width: 1440, height: 900 } });
+  await ctx.addCookies([{ name, value, url: b.srv.P }]);
+  try {
+    const { page, errors } = await b.openIn(ctx, '/?host');
+    await page.waitForURL(/\/tv\/[A-Z]{5}$/, { timeout: 10_000 });
+    await page.click('.play-here', { timeout: 10_000 });
+    await page.frameLocator('.tv-frame').locator('.game-card').first().waitFor();
+    // a point of the host screen, left of the arcade's side panel
+    const inFrame = async () => {
+      const r = (await page.locator('.tv-frame').boundingBox())!;
+      return { x: r.x + 40, y: r.y + r.height / 2 };
+    };
+
+    // 🔊: the click on the iframe reaches the page and closes the popover
+    await page.click('.topbar .sound-btn');
+    await page.waitForSelector('.sound-pop:not(.hidden)');
+    const p = await inFrame();
+    await page.mouse.click(p.x, p.y);
+    await page.waitForSelector('.sound-pop.hidden', { state: 'attached', timeout: 2_000 });
+    // … and the host screen takes clicks again
+    assert.equal(
+      await page.evaluate(`getComputedStyle(document.querySelector('.tv-frame')).pointerEvents`),
+      'auto',
+    );
+
+    // 🕹️: the dimmed page around the side panel puts it away
+    await page.click('.arcade-btn');
+    await page.waitForSelector('.arcade');
+    await page.mouse.click(p.x, p.y);
+    await page.waitForSelector('.arcade', { state: 'detached', timeout: 2_000 });
+    assert.equal(await page.locator('.arcade-bg').count(), 0);
+    assert.deepEqual(errors, []);
+  } finally {
+    await ctx.close();
+  }
+});

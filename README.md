@@ -4,32 +4,34 @@
 ![Docker Build Status](https://img.shields.io/github/actions/workflow/status/teasit/partyslop/docker.yml?logo=docker&label=beta%20build&branch=main)
 ![Tests](https://img.shields.io/github/actions/workflow/status/teasit/partyslop/tests.yml?logo=nodedotjs&label=tests&branch=main)
 
-<a href="docs/features.md"><img src="docs/partyslop.svg" alt="PARTYSLOP – friendslop for parties: phones as game pads, 17 games, pixel avatars, gold and shop, achievements, chiptune, AI moderator, arcade, VIP remote, teams and audience, Discord bot, self-hosted" width="100%"></a>
+<a href="docs/features.md"><img src="docs/partyslop.svg" alt="PARTYSLOP – friendslop for parties: phones as game pads, 19 games, pixel avatars, gold and shop, achievements, chiptune, AI moderator, arcade, VIP remote, teams and audience, Discord bot, self-hosted" width="100%"></a>
 All features in detail: [docs/features.md](docs/features.md).
 
 ## Games
 
 <img src="https://raw.githubusercontent.com/teasit/partyslop/media/partyslop.gif" alt="Bots playing a few of the games on the PARTYSLOP TV buddy's screen, channel after channel with TV static in between, ending on the PARTYSLOP wordmark" width="100%">
 
-|                                                                          | Game                                 | Docs                                                        |
-| ------------------------------------------------------------------------ | ------------------------------------ | ----------------------------------------------------------- |
-| <img src="public/img/games/quiz.svg" alt="" width="24" height="24">      | Schätzomat / Guesstimator            | [schaetzomat.md](docs/games/schaetzomat.md)                 |
-| <img src="public/img/games/poker.svg" alt="" width="24" height="24">     | Quiz Poker                           | [quiz-poker.md](docs/games/quiz-poker.md)                   |
-| <img src="public/img/games/songs.svg" alt="" width="24" height="24">     | Song Quiz                            | [song-quiz.md](docs/games/song-quiz.md)                     |
-| <img src="public/img/games/bluff.svg" alt="" width="24" height="24">     | Lügenbaron / Baron of Lies           | [luegenbaron.md](docs/games/luegenbaron.md)                 |
-| <img src="public/img/games/price.svg" alt="" width="24" height="24">     | Preisfieber / Price Fever            | [preisfieber.md](docs/games/preisfieber.md)                 |
-| <img src="public/img/games/draw.svg" alt="" width="24" height="24">      | Kritzeln / Doodle                    | [kritzeln.md](docs/games/kritzeln.md)                       |
-| <img src="public/img/games/taboo.svg" alt="" width="24" height="24">     | Wortverbot / Forbidden Words         | [wortverbot.md](docs/games/wortverbot.md)                   |
-| <img src="public/img/games/geo.svg" alt="" width="24" height="24">       | Kartenraten / Map Guess              | [kartenraten.md](docs/games/kartenraten.md)                 |
-| <img src="public/img/games/durak.svg" alt="" width="24" height="24">     | Dummkopf / Durak                     | [dummkopf.md](docs/games/dummkopf.md)                       |
-| <img src="public/img/games/quip.svg" alt="" width="24" height="24">      | Pointen Duell / Punchline Duel       | [pointen-duell.md](docs/games/pointen-duell.md)             |
-| <img src="public/img/games/mutter.svg" alt="" width="24" height="24">    | Deine Mutter Battle / Yo Mama Battle | [deine-mutter-battle.md](docs/games/deine-mutter-battle.md) |
-| <img src="public/img/games/muehle.svg" alt="" width="24" height="24">    | Mühle / Nine Men's Morris            | [muehle.md](docs/games/muehle.md)                           |
-| <img src="public/img/games/salad.svg" alt="" width="24" height="24">     | Wortsalat / Word Salad               | [wortsalat.md](docs/games/wortsalat.md)                     |
-| <img src="public/img/games/rap.svg" alt="" width="24" height="24">       | Reimschlacht / Rhyme Battle          | [reimschlacht.md](docs/games/reimschlacht.md)               |
-| <img src="public/img/games/whoami.svg" alt="" width="24" height="24">    | Wer bin ich? / Who Am I?             | [wer-bin-ich.md](docs/games/wer-bin-ich.md)                 |
-| <img src="public/img/games/memory.svg" alt="" width="24" height="24">    | Pärchenjagd / Pair Hunt              | [paerchenjagd.md](docs/games/paerchenjagd.md)               |
-| <img src="public/img/games/besiedeln.svg" alt="" width="24" height="24"> | Besiedeln / Colonize                 | [besiedeln.md](docs/games/besiedeln.md)                     |
+|                                                                           | Game                                 | Docs                                                        |
+| ------------------------------------------------------------------------- | ------------------------------------ | ----------------------------------------------------------- |
+| <img src="public/img/games/quiz.svg" alt="" width="24" height="24">       | Schätzomat / Guesstimator            | [schaetzomat.md](docs/games/schaetzomat.md)                 |
+| <img src="public/img/games/poker.svg" alt="" width="24" height="24">      | Quiz Poker                           | [quiz-poker.md](docs/games/quiz-poker.md)                   |
+| <img src="public/img/games/songs.svg" alt="" width="24" height="24">      | Song Quiz                            | [song-quiz.md](docs/games/song-quiz.md)                     |
+| <img src="public/img/games/bluff.svg" alt="" width="24" height="24">      | Lügenbaron / Baron of Lies           | [luegenbaron.md](docs/games/luegenbaron.md)                 |
+| <img src="public/img/games/price.svg" alt="" width="24" height="24">      | Preisfieber / Price Fever            | [preisfieber.md](docs/games/preisfieber.md)                 |
+| <img src="public/img/games/draw.svg" alt="" width="24" height="24">       | Kritzeln / Doodle                    | [kritzeln.md](docs/games/kritzeln.md)                       |
+| <img src="public/img/games/taboo.svg" alt="" width="24" height="24">      | Wortverbot / Forbidden Words         | [wortverbot.md](docs/games/wortverbot.md)                   |
+| <img src="public/img/games/geo.svg" alt="" width="24" height="24">        | Kartenraten / Map Guess              | [kartenraten.md](docs/games/kartenraten.md)                 |
+| <img src="public/img/games/durak.svg" alt="" width="24" height="24">      | Dummkopf / Durak                     | [dummkopf.md](docs/games/dummkopf.md)                       |
+| <img src="public/img/games/quip.svg" alt="" width="24" height="24">       | Pointen Duell / Punchline Duel       | [pointen-duell.md](docs/games/pointen-duell.md)             |
+| <img src="public/img/games/mutter.svg" alt="" width="24" height="24">     | Deine Mutter Battle / Yo Mama Battle | [deine-mutter-battle.md](docs/games/deine-mutter-battle.md) |
+| <img src="public/img/games/muehle.svg" alt="" width="24" height="24">     | Mühle / Nine Men's Morris            | [muehle.md](docs/games/muehle.md)                           |
+| <img src="public/img/games/salad.svg" alt="" width="24" height="24">      | Wortsalat / Word Salad               | [wortsalat.md](docs/games/wortsalat.md)                     |
+| <img src="public/img/games/rap.svg" alt="" width="24" height="24">        | Reimschlacht / Rhyme Battle          | [reimschlacht.md](docs/games/reimschlacht.md)               |
+| <img src="public/img/games/whoami.svg" alt="" width="24" height="24">     | Wer bin ich? / Who Am I?             | [wer-bin-ich.md](docs/games/wer-bin-ich.md)                 |
+| <img src="public/img/games/memory.svg" alt="" width="24" height="24">     | Pärchenjagd / Pair Hunt              | [paerchenjagd.md](docs/games/paerchenjagd.md)               |
+| <img src="public/img/games/besiedeln.svg" alt="" width="24" height="24">  | Besiedeln / Colonize                 | [besiedeln.md](docs/games/besiedeln.md)                     |
+| <img src="public/img/games/zeitstrahl.svg" alt="" width="24" height="24"> | Zeitstrahl / Timeline                | [zeitstrahl.md](docs/games/zeitstrahl.md)                   |
+| <img src="public/img/games/snake.svg" alt="" width="24" height="24">      | Schlangengrube / Snake Pit           | [schlangengrube.md](docs/games/schlangengrube.md)           |
 
 See also the game specific documentation: [docs/games/](docs/games/)
 
@@ -42,8 +44,8 @@ How far each language is translated. To add or complete one, see
 
 | Language       | UI strings | Playable games |
 | -------------- | ---------- | -------------- |
-| Deutsch (`de`) | 100 %      | 17 / 17        |
-| English (`en`) | 99 %       | 16 / 17        |
+| Deutsch (`de`) | 100 %      | 19 / 19        |
+| English (`en`) | 99 %       | 18 / 19        |
 
 Playable games count the games of the release image (`:latest`). Missing UI strings fall back to German.
 
@@ -55,7 +57,7 @@ Playable games count the games of the release image (`:latest`). Missing UI stri
 | <img src="public/img/games/quiz.svg" alt="" width="24" height="24">       | Schätzomat / Guesstimator                           | 3,825 | 100  |
 | <img src="public/img/games/poker.svg" alt="" width="24" height="24">      | Quiz Poker                                          | 3,825 | 100  |
 | <img src="public/img/games/songs.svg" alt="" width="24" height="24">      | Song Quiz                                           | 609   | –    |
-| <img src="public/img/games/zeitstrahl.svg" alt="" width="24" height="24"> | Zeitstrahl / Timeline (beta)                        | 212   | 100  |
+| <img src="public/img/games/zeitstrahl.svg" alt="" width="24" height="24"> | Zeitstrahl / Timeline                               | 212   | 100  |
 | <img src="public/img/games/tretstart.svg" alt="" width="24" height="24">  | Tretstart / Seed Money (beta)                       | 180   | 50   |
 | <img src="public/img/games/whoami.svg" alt="" width="24" height="24">     | Wer bin ich? / Who Am I?                            | 406   | 38   |
 | <img src="public/img/games/bluff.svg" alt="" width="24" height="24">      | Lügenbaron / Baron of Lies                          | 545   | 100  |
@@ -78,7 +80,7 @@ Playable games count the games of the release image (`:latest`). Missing UI stri
 | <img src="public/img/games/rap.svg" alt="" width="24" height="24">        | Reimschlacht / Rhyme Battle                         | 48    | 50   |
 | <img src="public/img/games/blast.svg" alt="" width="24" height="24">      | Bombenstimmung / Blast Party (beta)                 | ✓     | ✓    |
 | <img src="public/img/games/horde.svg" alt="" width="24" height="24">      | Hordenalarm / Horde Alert (beta)                    | ✓     | ✓    |
-| <img src="public/img/games/snake.svg" alt="" width="24" height="24">      | Schlangengrube / Snake Pit (beta)                   | ✓     | ✓    |
+| <img src="public/img/games/snake.svg" alt="" width="24" height="24">      | Schlangengrube / Snake Pit                          | ✓     | ✓    |
 | <img src="public/img/games/epochen.svg" alt="" width="24" height="24">    | Epochenschlacht / Age Clash (beta)                  | ✓     | ✓    |
 | <img src="public/img/games/wimmel.svg" alt="" width="24" height="24">     | Wimmelbild / Seek & Find (beta)                     | ✓     | ✓    |
 | <img src="public/img/games/tanks.svg" alt="" width="24" height="24">      | Panzerschlacht / Tank Clash (beta)                  | ✓     | ✓    |

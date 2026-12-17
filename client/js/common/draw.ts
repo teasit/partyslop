@@ -89,8 +89,12 @@ export class DrawBoard {
 }
 
 /**
- * Drawing pad for phones: board + palette, brush sizes, fill bucket, undo and clear.
+ * Drawing pad for phones: board + palette, brush sizes, fill bucket, undo, redo and clear.
  * Every change is reported with onOp(op); strokes are streamed in chunks every ~60 ms.
+ * Keys (a PC): Ctrl+Z undoes, Ctrl+Y and Ctrl+Shift+Z redo (Cmd on a Mac) – not in a text field,
+ * not while the pad is disabled or off the page, not in the middle of a stroke.
+ * Redo needs no op of its own: undo keeps the ops of the group it takes away, redo sends them
+ * again under a new group number.
  */
 export interface DrawPadOptions {
   onOp?: (op: DrawOp) => void;
@@ -124,11 +128,55 @@ export function drawPad({
   /** the stroke being drawn: its points and how many of them were sent already */
   let stroke: { g: number; pts: number[]; sent: number } | null = null;
   let flushTimer: ReturnType<typeof setInterval> | undefined;
+  /** the groups undo took away, newest last: their ops, for redo */
+  let redoStack: PaintOp[][] = [];
 
   const emit = (op: DrawOp) => {
     board.apply(op);
     onOp(op);
+    if (op.t !== 'l') updateButtons();
   };
+
+  function undo() {
+    if (!enabled || stroke || !board.ops.length) return;
+    const g = board.ops[board.ops.length - 1].g;
+    let i = board.ops.length;
+    while (i > 0 && board.ops[i - 1].g === g) i--;
+    redoStack.push(board.ops.slice(i));
+    vibrate(8);
+    emit({ t: 'u' });
+  }
+  function redo() {
+    if (!enabled || stroke || !redoStack.length) return;
+    const ops = redoStack.pop()!;
+    group++;
+    vibrate(8);
+    for (const op of ops) emit({ ...op, g: group });
+    updateButtons();
+  }
+  /** something new was drawn (or the drawing replaced): nothing to redo any more */
+  function forgetRedo() {
+    if (!redoStack.length) return;
+    redoStack = [];
+    updateButtons();
+  }
+
+  const onKey = (e: KeyboardEvent) => {
+    if (!(e.ctrlKey || e.metaKey) || e.altKey) return;
+    const key = e.key.toLowerCase();
+    const isUndo = key === 'z' && !e.shiftKey;
+    const isRedo = key === 'y' || (key === 'z' && e.shiftKey);
+    if (!isUndo && !isRedo) return;
+    const target = e.target as HTMLElement | null;
+    const typing =
+      !!target &&
+      (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName ?? ''));
+    if (typing || !enabled || !el.isConnected) return;
+    e.preventDefault();
+    if (isUndo) undo();
+    else redo();
+  };
+  window.addEventListener('keydown', onKey);
 
   const pos = (e: PointerEvent): [number, number] => {
     const r = cv.getBoundingClientRect();
@@ -161,6 +209,7 @@ export function drawPad({
     cv.setPointerCapture(e.pointerId);
     const [x, y] = pos(e);
     group++;
+    forgetRedo();
     if (tool === 'fill') {
       if (x >= 0 && y >= 0 && x < DRAW_W && y < DRAW_H) {
         vibrate(8);
@@ -189,6 +238,7 @@ export function drawPad({
     clearInterval(flushTimer);
     flushStroke(true);
     stroke = null;
+    updateButtons();
   };
   cv.addEventListener('pointerup', end);
   cv.addEventListener('pointercancel', end);
@@ -198,6 +248,21 @@ export function drawPad({
   const sizes = h('div.draw-row');
   const tools = h('div.draw-row');
   const icon = (e: string, fallback: string) => (emojiImg ? emojiImg(e, 20) : fallback);
+  // undo and redo: only an icon (redo the mirrored arrow), the word in aria-label and title
+  const undoBtn = h(
+    'button.btn.ghost.small.draw-undo',
+    { 'aria-label': t('drawing.undo'), title: t('drawing.undo'), onclick: undo },
+    icon('↩️', '↶'),
+  ) as HTMLButtonElement;
+  const redoBtn = h(
+    'button.btn.ghost.small.draw-redo',
+    { 'aria-label': t('drawing.redo'), title: t('drawing.redo'), onclick: redo },
+    icon('↩️', '↷'),
+  ) as HTMLButtonElement;
+  function updateButtons() {
+    undoBtn.disabled = !board.ops.length;
+    redoBtn.disabled = !redoStack.length;
+  }
   function drawTools() {
     clear(palette);
     PALETTE.forEach((c, i) =>
@@ -248,25 +313,15 @@ export function drawPad({
       ),
     );
     clear(tools).append(
-      h(
-        'button.btn.ghost.small',
-        {
-          onclick: () => {
-            if (enabled) {
-              vibrate(8);
-              emit({ t: 'u' });
-            }
-          },
-        },
-        icon('↩️', '↶'),
-        t('drawing.undo'),
-      ),
+      undoBtn,
+      redoBtn,
       h(
         'button.btn.red.small',
         {
           onclick: () => {
             if (enabled && board.ops.length) {
               vibrate(20);
+              redoStack = [];
               emit({ t: 'c' });
             }
           },
@@ -277,6 +332,7 @@ export function drawPad({
     );
   }
   drawTools();
+  updateButtons();
 
   const el = h('div.draw-pad', cv, h('div.draw-tools', palette, sizes, tools));
   return {
@@ -288,7 +344,14 @@ export function drawPad({
       if (!on) end();
       el.classList.toggle('disabled', !on);
     },
-    replay: (ops: DrawOp[]) => board.replay(ops),
-    destroy: () => clearInterval(flushTimer),
+    replay: (ops: DrawOp[]) => {
+      board.replay(ops);
+      redoStack = [];
+      updateButtons();
+    },
+    destroy: () => {
+      clearInterval(flushTimer);
+      window.removeEventListener('keydown', onKey);
+    },
   };
 }

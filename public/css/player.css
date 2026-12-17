@@ -1277,6 +1277,19 @@ body.pp-landscape #app {
   gap: 12px;
   min-width: 0;
 }
+/* WideFrame `corner`: the stage is the whole width, my panel lies in its bottom left corner */
+.wf.corner {
+  --wf-corner: clamp(300px, 24vw, 460px);
+  position: relative;
+  grid-template-columns: minmax(0, 1fr);
+}
+.wf.corner .wf-side {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  z-index: 2;
+  width: var(--wf-corner);
+}
 .wf-mine {
   display: flex;
   flex-direction: column;
@@ -1340,6 +1353,10 @@ body.pp-landscape #app {
 }
 .tv-pane {
   overflow: hidden;
+}
+/* a PC: the picture is see-through (data-pc), the page's grid shows behind it */
+body.pc .tv-pane {
+  background: transparent;
 }
 /* laid out like a TV (1280×720), scaled into the pane by tvview.ts */
 .tv-frame {
@@ -1459,8 +1476,18 @@ body.pc .arcade {
   max-width: none;
   margin: 0;
   z-index: 220;
-  box-shadow: 0 0 0 100vmax rgba(13, 8, 32, 0.8);
   animation: slide-in-right 0.25s steps(4);
+}
+/* the dimmed page around it: a click there puts the arcade away (like the profile's) */
+.arcade-bg {
+  display: none;
+}
+body.pc .arcade-bg {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 219;
+  background: rgba(13, 8, 32, 0.8);
 }
 @keyframes slide-in-right {
   from {

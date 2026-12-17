@@ -49,6 +49,9 @@ export function connect<In extends { now?: number }, Out = unknown>(
   let ws: WebSocket;
   let retry = 0;
   let stopped = false;
+  /** the page went (pagehide): no reconnecting until it is shown again */
+  let away = false;
+  let reconnect: ReturnType<typeof setTimeout> | undefined;
   let stopSync = () => {};
   const queue: string[] = [];
 
@@ -88,10 +91,28 @@ export function connect<In extends { now?: number }, Out = unknown>(
         return;
       }
       onClose?.();
-      setTimeout(open, Math.min(4000, 300 * 2 ** retry++));
+      if (!away) reconnect = setTimeout(open, Math.min(4000, 300 * 2 ** retry++));
     };
   }
   open();
+
+  // The page goes (another page, 🎮 Mitspielen, 📺): the connection goes with it at once. A page the
+  // browser keeps for "back" (bfcache) is frozen with its socket open – the server would still count
+  // it (a TV that holds the sound of the PC page for HOST_TIMEOUT) until its heartbeats are missed.
+  // Back again from that cache: a new connection.
+  globalThis.addEventListener?.('pagehide', () => {
+    if (stopped || away) return;
+    away = true;
+    clearTimeout(reconnect);
+    stopSync();
+    ws.close();
+  });
+  globalThis.addEventListener?.('pageshow', () => {
+    if (!away || stopped) return;
+    away = false;
+    retry = 0;
+    open();
+  });
 
   return {
     send(obj: Out) {

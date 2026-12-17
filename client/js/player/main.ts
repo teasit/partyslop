@@ -61,6 +61,7 @@ import { createTopbar, publishTopbar } from '../common/topbar.js';
 import { preloadGame } from '../common/assets.js';
 import { audio } from '../common/audio.js';
 import { soundButton } from '../common/sound-panel.js';
+import { dismissOutside } from '../common/popover.js';
 import { readyButton } from '../common/intro-ready.js';
 
 await loadI18n();
@@ -273,11 +274,7 @@ publishTopbar(pcBar.el);
 const pairBtn = h(
   'button.btn.ghost.icon.pc-pair.hidden',
   {
-    onclick: (ev: Event) => {
-      ev.stopPropagation();
-      pairPop.classList.toggle('hidden');
-      renderPairPop();
-    },
+    onclick: () => showPairPop(pairPop.classList.contains('hidden')),
     'aria-label': t('pc.pair'),
     title: t('pc.pair'),
   },
@@ -285,12 +282,13 @@ const pairBtn = h(
 );
 const pairPop = h('div.panel.pc-pop.hidden');
 document.body.append(pairPop);
-document.addEventListener('click', (ev) => {
-  if (!pairPop.contains(ev.target as Node)) pairPop.classList.add('hidden');
-});
-document.addEventListener('keydown', (ev) => {
-  if (ev.key === 'Escape') pairPop.classList.add('hidden');
-});
+// a click anywhere else (the host screen's iframe too) or Escape closes it
+const setPairOpen = dismissOutside([pairBtn, pairPop], () => showPairPop(false));
+function showPairPop(open: boolean) {
+  pairPop.classList.toggle('hidden', !open);
+  setPairOpen(open);
+  renderPairPop();
+}
 function renderPairPop() {
   if (pairPop.classList.contains('hidden')) return;
   clear(pairPop).append(state.room?.phone ? phoneReady() : pairPanel());
@@ -303,7 +301,7 @@ function renderPcBar() {
   pairBtn.classList.toggle('hidden', !motion);
   pairBtn.classList.toggle('yellow', motion && !r?.phone);
   pairBtn.classList.toggle('ghost', !(motion && !r?.phone));
-  if (!motion) pairPop.classList.add('hidden');
+  if (!motion) showPairPop(false);
   renderPairPop();
   // the game buttons only for the lobby's owner (the server takes VIP commands only from it)
   pcBar.update(r?.vip ? { phase: r.phase, paused: r.paused, pausable: !!r.vip.pausable } : null);

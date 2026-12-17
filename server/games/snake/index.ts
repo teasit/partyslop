@@ -334,7 +334,6 @@ const snake: GameDef<SnakeSettings, SnakeTypes> = {
     about:
       'Schlangengrube: Alle steuern gleichzeitig eine Schlange durch eine runde Arena, fressen leuchtende Kugeln und wachsen. Wer mit dem Kopf in eine andere Schlange kracht, zerfällt zu Futter und startet klein neu. Am Ende jeder Runde gewinnt die längste Schlange, jeder Abschuss gibt Extrapunkte.',
   },
-  beta: true,
   icon: '🐍',
   pausable: false,
   minPlayers: 1,
@@ -352,7 +351,7 @@ const snake: GameDef<SnakeSettings, SnakeTypes> = {
     const t = i18n.t;
     return [
       { key: 'rounds', type: 'number', min: 1, max: 8, step: 1, default: 3 },
-      { key: 'roundTime', type: 'number', min: 60, max: 300, step: 30, default: 150, unit: 's' },
+      { key: 'roundTime', type: 'number', min: 60, max: 300, step: 30, default: 60, unit: 's' },
       {
         key: 'food',
         type: 'select',
@@ -362,7 +361,7 @@ const snake: GameDef<SnakeSettings, SnakeTypes> = {
           label: t(`snake.food.${v}`),
         })),
       },
-      { key: 'passthrough', type: 'bool', default: true },
+      { key: 'passthrough', type: 'bool', default: false },
       {
         key: 'shape',
         type: 'select',
@@ -375,7 +374,7 @@ const snake: GameDef<SnakeSettings, SnakeTypes> = {
       {
         key: 'walls',
         type: 'select',
-        default: 'death',
+        default: 'wrap',
         options: (['death', 'wrap'] as const).map((v) => ({
           value: v,
           label: t(`snake.walls.${v}`),
@@ -399,9 +398,9 @@ const snake: GameDef<SnakeSettings, SnakeTypes> = {
     return new Snake(ctx, {
       ...settings,
       food,
-      passthrough: settings.passthrough !== false,
+      passthrough: settings.passthrough === true,
       shape: settings.shape === 'rect' ? 'rect' : 'round',
-      walls: settings.walls === 'wrap' ? 'wrap' : 'death',
+      walls: settings.walls === 'death' ? 'death' : 'wrap',
       boost: BOOST_TIMES.includes(settings.boost) ? settings.boost : '3',
     });
   },

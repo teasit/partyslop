@@ -266,6 +266,8 @@ class Draw extends RoundGame<DrawTypes, DrawSettings> {
       mask: this.phase === 'draw' ? this.mask() : null,
       feed: this.feed.slice(-12),
       extra: this.phase === 'draw' ? this.extra : null,
+      scores: this.standings(),
+      guessed: [...this.guessed.keys()],
     };
   }
 
@@ -273,8 +275,6 @@ class Draw extends RoundGame<DrawTypes, DrawSettings> {
     return {
       screen: 'turn',
       ...this.base(),
-      scores: this.standings(),
-      guessed: [...this.guessed.keys()],
       players: this.ctx.participants(),
     };
   }
