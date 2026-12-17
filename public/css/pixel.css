@@ -866,6 +866,11 @@ img.emoji.inline {
   position: relative;
   display: flex;
 }
+/* while a popover is open (client/js/common/popover.ts) a click on an iframe – a PC's host screen,
+   the TV picture – reaches the page and closes it */
+html.popover-open iframe {
+  pointer-events: none;
+}
 .sound-pop {
   position: fixed;
   width: min(max(15rem, 18vw), calc(100vw - 16px));

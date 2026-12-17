@@ -52,6 +52,13 @@ export function createArcade({
   onPaused?: (paused: boolean) => void;
 }): Arcade {
   let root: HTMLElement | null = null;
+  /** a PC's dimmed page around the side panel: a click on it puts the arcade away */
+  const backdrop = h('div.arcade-bg', { onclick: () => putAway() });
+  const show = (el: HTMLElement) => document.body.append(backdrop, el);
+  const hide = () => {
+    backdrop.remove();
+    root?.remove();
+  };
   let stage: Stage | null = null;
   /** the minigame of `stage` and its screen (top bar + canvas), kept while ◀ shows the menu */
   let run: { g: (typeof GAMES)[number]; view: Node[] } | null = null;
@@ -68,7 +75,7 @@ export function createArcade({
     stage?.destroy();
     stage = null;
     run = null;
-    root?.remove();
+    hide();
     root = null;
     setWaiting(false);
   }
@@ -84,7 +91,7 @@ export function createArcade({
   function putAway() {
     if (!root || !stage) return close();
     pauseRun();
-    root.remove();
+    hide();
     setWaiting(true);
   }
 
@@ -112,13 +119,13 @@ export function createArcade({
     if (root && waiting) {
       // back from the party: the paused run as it was left
       root.querySelector('.arcade-nudge')?.classList.add('hidden');
-      document.body.append(root);
+      show(root);
       setWaiting(false);
       return;
     }
     if (root) return;
     root = h('div.arcade');
-    document.body.append(root);
+    show(root);
     showMenu();
     call('GET', '/api/arcade').then((r) => {
       if (!r.ok) return;

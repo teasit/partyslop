@@ -263,3 +263,43 @@ test(
     }
   },
 );
+
+test('browser: on a PC a click on the host screen closes 🔊 and 🕹️', { skip }, async () => {
+  const { cookie } = await newHost(b.srv, 'PcPanels');
+  const [name, value] = cookie.split('=');
+  const ctx = await b.browser.newContext({ viewport: { width: 1440, height: 900 } });
+  await ctx.addCookies([{ name, value, url: b.srv.P }]);
+  try {
+    const { page, errors } = await b.openIn(ctx, '/?host');
+    await page.waitForURL(/\/tv\/[A-Z]{5}$/, { timeout: 10_000 });
+    await page.click('.play-here', { timeout: 10_000 });
+    await page.frameLocator('.tv-frame').locator('.game-card').first().waitFor();
+    // a point of the host screen, left of the arcade's side panel
+    const inFrame = async () => {
+      const r = (await page.locator('.tv-frame').boundingBox())!;
+      return { x: r.x + 40, y: r.y + r.height / 2 };
+    };
+
+    // 🔊: the click on the iframe reaches the page and closes the popover
+    await page.click('.topbar .sound-btn');
+    await page.waitForSelector('.sound-pop:not(.hidden)');
+    const p = await inFrame();
+    await page.mouse.click(p.x, p.y);
+    await page.waitForSelector('.sound-pop.hidden', { state: 'attached', timeout: 2_000 });
+    // … and the host screen takes clicks again
+    assert.equal(
+      await page.evaluate(`getComputedStyle(document.querySelector('.tv-frame')).pointerEvents`),
+      'auto',
+    );
+
+    // 🕹️: the dimmed page around the side panel puts it away
+    await page.click('.arcade-btn');
+    await page.waitForSelector('.arcade');
+    await page.mouse.click(p.x, p.y);
+    await page.waitForSelector('.arcade', { state: 'detached', timeout: 2_000 });
+    assert.equal(await page.locator('.arcade-bg').count(), 0);
+    assert.deepEqual(errors, []);
+  } finally {
+    await ctx.close();
+  }
+});

@@ -1476,8 +1476,18 @@ body.pc .arcade {
   max-width: none;
   margin: 0;
   z-index: 220;
-  box-shadow: 0 0 0 100vmax rgba(13, 8, 32, 0.8);
   animation: slide-in-right 0.25s steps(4);
+}
+/* the dimmed page around it: a click there puts the arcade away (like the profile's) */
+.arcade-bg {
+  display: none;
+}
+body.pc .arcade-bg {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: 219;
+  background: rgba(13, 8, 32, 0.8);
 }
 @keyframes slide-in-right {
   from {
