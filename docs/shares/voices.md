@@ -25,7 +25,8 @@ The folder is rescanned every few seconds, no restart needed; _Probe-Spruch_ tri
   voice fails.
 - **The mood only changes the tempo.** Piper reads the text; it can't act, sigh or whisper like the
   OpenAI voices.
-- Reimschlacht and Deine Mutter Battle keep their OpenAI voices.
+- Reimschlacht and Deine Mutter Battle keep their own OpenAI voices; without an OpenAI key the first
+  own voice (by name) raps and reads there.
 - The admin page (🎙️ KI-Moderator) lists the voices found, models without their `.onnx.json` and the
   last error.
 

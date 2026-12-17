@@ -4,7 +4,7 @@
 
 | Players | Teams | Audience    | Pause |
 | ------- | ----- | ----------- | ----- |
-| 3–10    | –     | votes along | ✔    |
+| 3–10    | –     | votes along | ✔     |
 
 ## How to play
 
@@ -22,8 +22,8 @@ battle has three rappers.
    whether a line rhymes. Typed but unsent words and lines are sent automatically when the time
    runs out.
 3. **Battle:** the TV performs the battles over a chiptune boom-bap beat, word by word, with the
-   avatars on a stage – and **raps them out loud** if the server has an OpenAI key (see
-   [AI moderator](../ai-moderator.md)). The voice raps exactly the lines – a take with ad-libs
+   avatars on a stage – and **raps them out loud** if the server has a voice – an OpenAI key or
+   [own voices](../shares/voices.md) (see [AI moderator](../ai-moderator.md)). The voice raps exactly the lines – a take with ad-libs
    (like a shouted "Reim!") is thrown away and tried once more. Without a punchline the rapper
    stutters.
 4. Everybody else throws 🔥 and 🍅 during the verse and then votes for the better verse.
@@ -42,15 +42,15 @@ Everything is multiplied by the round number. The rhyme check is forgiving: "Ham
 
 ## Settings
 
-| Setting                         | Default          | Range                                 |
-| ------------------------------- | ---------------- | ------------------------------------- |
-| Runden                          | 2                | 1–3                                   |
-| Reimwörter                      | Selbst aussuchen | Selbst aussuchen / Vom Gegner         |
-| Zeit für die Reimwörter         | 40 s             | 20–90 s                               |
-| Zeit für die Punchlines         | 90 s             | 45–180 s                              |
-| Zeit zum Abstimmen              | 20 s             | 10–60 s                               |
-| Der Fernseher rappt (KI-Stimme) | on               | only with an OpenAI key on the server |
-| Battle-Sammlungen               | all              | built-in and own sets                 |
+| Setting                         | Default          | Range                                                      |
+| ------------------------------- | ---------------- | ---------------------------------------------------------- |
+| Runden                          | 2                | 1–3                                                        |
+| Reimwörter                      | Selbst aussuchen | Selbst aussuchen / Vom Gegner                              |
+| Zeit für die Reimwörter         | 40 s             | 20–90 s                                                    |
+| Zeit für die Punchlines         | 90 s             | 45–180 s                                                   |
+| Zeit zum Abstimmen              | 20 s             | 10–60 s                                                    |
+| Der Fernseher rappt (KI-Stimme) | on               | only with a voice on the server (OpenAI key or own voices) |
+| Battle-Sammlungen               | all              | built-in and own sets                                      |
 
 ## Own battles (`/content/reimschlacht/`)
 

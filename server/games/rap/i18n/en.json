@@ -8,7 +8,7 @@
     "voteTime": "Voting time",
     "voice": "The TV raps (AI voice)",
     "voiceInfo": "Voice",
-    "noVoice": "Without an OpenAI key on the server the verses are only shown, not rapped.",
+    "noVoice": "Without a voice on the server (OpenAI key or own voices) the verses are only shown, not rapped.",
     "sets": "Battle collections",
     "words": "Rhyme words"
   },

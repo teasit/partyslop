@@ -17,7 +17,7 @@
     "voteTime": "Zeit zum Abstimmen",
     "voice": "Präsentation durch KI",
     "voiceInfo": "Präsentation durch KI",
-    "noVoice": "Ohne OpenAI-Key auf dem Server werden die Witze nur Wort für Wort eingeblendet – im Tempo des Vorlesens, damit ihr selbst mitsprechen könnt.",
+    "noVoice": "Ohne Stimme auf dem Server (OpenAI-Key oder eigene Stimmen) werden die Witze nur Wort für Wort eingeblendet – im Tempo des Vorlesens, damit ihr selbst mitsprechen könnt.",
     "freestyleInfo": "Freestyle",
     "noTranscribe": "Ohne OpenAI-Key wird Freestyle nicht mitgeschrieben: Wer freestylt, spricht laut, alle stimmen über das Gehörte ab.",
     "sets": "Satzanfänge"

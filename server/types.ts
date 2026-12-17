@@ -334,9 +334,9 @@ export interface GameCtx<G = {}> {
   saveDrawing(ops: DrawOp[], meta: { word: string; artist: string }): Promise<string>;
   /** Offer a moment to the AI moderator (no-op when it is off). */
   moderate(ev: ModEvent): void;
-  /** The server has a voice (OpenAI TTS of the AI moderator) and this lobby may use it (not in demo rooms). */
+  /** The server has a voice (OpenAI TTS or an own voice of the AI moderator) and this lobby may use it (not in demo rooms). */
   canSpeak(): boolean;
-  /** Text → audio (WAV / MP3) with the server's voice (null: no voice or it failed). Shown on the admin usage panel as `kind`. */
+  /** Text → audio (WAV / MP3) with the server's voice: `voice` is an OpenAI voice, without OpenAI an own voice speaks (null: no voice or it failed). Shown on the admin usage panel as `kind`. */
   speak(
     text: string,
     opts: { voice: string; instructions: string; kind: string; banned?: RegExp },
