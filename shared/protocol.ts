@@ -256,6 +256,16 @@ export interface AdminModerator {
   effort: string | null;
   speech: 'openai' | 'browser' | 'off';
   ttsModel: string | null;
+  /** cloned voices: the folder, what is in it and whether a voice service is set up */
+  clones: {
+    dir: string;
+    service: boolean;
+    voices: { id: string; name: string; base: string; pitch: number; index: boolean }[];
+    /** *.pth files that are not in a folder of their own (ignored) */
+    loose: string[];
+    /** the last conversion failed (the base voice was heard) */
+    lastError: { at: number; message: string } | null;
+  };
   /** USD per million input / output tokens and per million speech characters (null: unknown model) */
   prices: { in: number; out: number; tts: number } | null;
   limit: { perHour: number; perDay: number; hour: number; day: number; reached: boolean };
@@ -776,7 +786,7 @@ export interface ModeratorPrefs {
   talk: number;
   /** free text: extra wishes for its behaviour ("calls everybody 'Schatzi'") */
   style: string;
-  /** voice of the server-side speech (ModeratorInfo.voices); ignored for the browser voice */
+  /** voice of the server-side speech (ModeratorInfo.voices or .clones); ignored for the browser voice */
   voice: string;
   /** show the comment as a text bubble on the TV (off: voice only) */
   subtitles: boolean;
@@ -787,6 +797,10 @@ export interface ModeratorInfo {
   moods: { id: string; name: string }[];
   /** voices to choose from (server speech only) */
   voices: string[] | null;
+  /** cloned voices (RVC models in the voices folder) – `id` is the value for ModeratorPrefs.voice */
+  clones: { id: string; name: string; base: string }[];
+  /** a voice service converts the speech – otherwise cloned voices sound like their base voice */
+  cloneService: boolean;
   /** how it is heard: server speech (OpenAI), the TV browser's own voice, or subtitles only */
   speech: 'openai' | 'browser' | 'off';
   /** the comment limit of the server is used up (for now) */

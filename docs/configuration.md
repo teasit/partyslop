@@ -40,12 +40,13 @@ listed in the [README](../README.md#environment-variables).
 | `REPORT_URL`                                         | `https://github.com/teasit/partyslop` | GitHub repository for problem reports from the phone of the lobby's VIP (🚩). Empty = no report button.                                                                                                                                                                                                                              |
 | `DISCORD`, `DISCORD_*`                               | `0`                                   | The optional [Discord bot](discord-bot.md#environment-variables).                                                                                                                                                                                                                                                                    |
 | `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`, `MODERATOR_*` | –                                     | The optional [AI moderator](ai-moderator.md#environment-variables).                                                                                                                                                                                                                                                                  |
+| `VOICE_SERVICE_URL`                                  | –                                     | Voice service for the moderator's [own voices](shares/voices.md#the-voice-service).                                                                                                                                                                                                                                                  |
 
 ## Mount folders
 
 The folders of the [mounts](../README.md#mounts) can be moved with `DATA_DIR`, `QUESTIONS_DIR`,
-`EMOTES_DIR`, `MUSIC_DIR`, `DRAWINGS_DIR`, `SONGS_DIR`, `FIGURES_DIR` and
-`CONTENT_DIR`.
+`EMOTES_DIR`, `MUSIC_DIR`, `DRAWINGS_DIR`, `SONGS_DIR`, `FIGURES_DIR`,
+`CONTENT_DIR` and `VOICES_DIR`.
 
 ## Automatic updates
 

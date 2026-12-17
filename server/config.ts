@@ -123,6 +123,10 @@ export function moderatorConfig(e: NodeJS.ProcessEnv) {
     ttsKey,
     /** gpt-realtime-* over the Realtime API; tts-1 / gpt-4o-mini-tts over /v1/audio/speech (shut down 2027-01-06) */
     ttsModel: (e.MODERATOR_TTS_MODEL || '').trim() || 'gpt-realtime-2.1-mini',
+    /** cloned voices: RVC models, one folder each (server/moderator/clone.ts) */
+    voicesDir: path.resolve(e.VOICES_DIR || 'mounts/voices'),
+    /** … and the rvc-python API that converts the speech ('': the base voice is heard) */
+    voiceServiceUrl: serviceUrl(e.VOICE_SERVICE_URL),
     /** at most this many comments per hour / per day – all lobbies together (0 = no limit) */
     maxPerHour: int(e.MODERATOR_MAX_PER_HOUR, 120),
     maxPerDay: int(e.MODERATOR_MAX_PER_DAY, 600),
@@ -153,6 +157,15 @@ export function moderatorConfig(e: NodeJS.ProcessEnv) {
     /** tests: the mock provider transcribes everything as this text (MODERATOR_MOCK_STT) */
     mockStt: e.MODERATOR_MOCK_STT || '',
   };
+}
+
+/** VOICE_SERVICE_URL without trailing slashes; '' when unset or not an http(s) address. */
+function serviceUrl(v: string | undefined): string {
+  const url = (v || '').trim().replace(/\/+$/, '');
+  if (!url) return '';
+  if (/^https?:\/\//i.test(url) && URL.canParse(url)) return url;
+  console.warn(`[partyslop] VOICE_SERVICE_URL ist keine http(s)-Adresse und wird ignoriert: ${v}`);
+  return '';
 }
 
 /** Custom content of the newer games: one folder with a sub folder per game. */

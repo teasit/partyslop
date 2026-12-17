@@ -518,7 +518,11 @@ export class Room {
 
   /** The moderator settings of the VIP hosting this lobby. */
   modPrefs() {
-    return normalizePrefs(this.d.store.profile(this.owner)?.moderator, DEFAULT_PREFS);
+    return normalizePrefs(
+      this.d.store.profile(this.owner)?.moderator,
+      DEFAULT_PREFS,
+      this.d.moderator?.clones.prefIds(),
+    );
   }
 
   /** The players of the lobby as the moderator sees them: name, worn items, title, profile picture. */
@@ -1575,7 +1579,11 @@ export class Room {
       case 'moderator': {
         const vip = store.profile(this.owner);
         if (!this.mod || !vip || vip.guest) return;
-        vip.moderator = normalizePrefs(msg.prefs, this.modPrefs());
+        vip.moderator = normalizePrefs(
+          msg.prefs,
+          this.modPrefs(),
+          this.d.moderator?.clones.prefIds(),
+        );
         store.save();
         this.broadcastRoom();
         break;

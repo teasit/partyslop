@@ -7,6 +7,8 @@ mounts/music/*
 !mounts/music/.gitkeep
 dist/
 mounts/drawings/
+mounts/voices/*
+!mounts/voices/.gitkeep
 .claude/*
 !.claude/skills/
 shots/

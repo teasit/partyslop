@@ -127,6 +127,43 @@ export function renderModerator(el: HTMLElement, m: AdminModerator, call: Call) 
   if (m.enabled && m.speech === 'off') el.append(h('div.muted', t('moderator.admin.voiceHint')));
   if (!m.enabled && !m.total) return void el.append(h('div.muted', t('moderator.admin.setupHint')));
 
+  // ------------------------------------------------ cloned voices
+  const c = m.clones;
+  el.append(h('h3', t('moderator.admin.clones')));
+  if (c.voices.length)
+    el.append(
+      h(
+        'table.admin-table',
+        h(
+          'tr',
+          ['name', 'folder', 'base', 'pitch', 'index'].map((k) =>
+            h('th', t(`moderator.admin.clone.${k}`)),
+          ),
+        ),
+        c.voices.map((v) =>
+          h(
+            'tr',
+            h('td', v.name),
+            h('td', h('code', v.id)),
+            h('td', v.base),
+            h('td', v.pitch > 0 ? `+${v.pitch}` : String(v.pitch)),
+            h('td', v.index ? '✓' : '–'),
+          ),
+        ),
+      ),
+    );
+  else el.append(h('div.muted', t('moderator.admin.clonesNone', { dir: c.dir })));
+  if (c.loose.length)
+    el.append(h('div.err', t('moderator.admin.clonesLoose', { files: c.loose.join(', ') })));
+  if (c.voices.length && !c.service) el.append(h('div.err', t('moderator.admin.clonesNoService')));
+  if (c.lastError)
+    el.append(
+      h(
+        'div.err',
+        `${t('moderator.admin.clonesError')} (${dateTime(c.lastError.at)}): ${c.lastError.message}`,
+      ),
+    );
+
   // ------------------------------------------------ limit
   const lim = m.limit;
   const limitRow = (label: string, used: number, max: number) =>

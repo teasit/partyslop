@@ -1,6 +1,9 @@
 # 🧬 Own voice for the AI moderator – architecture sketch
 
-Status: **sketch / proposal**, nothing of this is built yet.
+Status: **sketch**. Built so far: approach A for existing RVC models – drop them into `/voices`, pick
+them in the 🎙️ settings ([Own voices](../shares/voices.md), `server/moderator/clone.ts`). It talks to
+[rvc-python](https://github.com/daswer123/rvc-python) as it is instead of the `/v1/…` API sketched
+below, and its `voice.json` has just `name`, `base` and `pitch`. Training and the admin page are open.
 
 Goal: the [AI moderator](../ai-moderator.md) speaks with a cloned voice (your own, from recordings
 you upload) – ideally with your way of speaking too. Two separate problems:
@@ -87,10 +90,10 @@ flowchart LR
 - **Latency:** A adds one conversion step after OpenAI (RVC on a consumer GPU: well under a
   second for a sentence; on CPU several seconds). The moderator's existing stale check already
   drops comments that come too late, and the admin page's latency column will show it.
-- **Fallback:** sidecar down or slow → speak with the pack's `base` voice, log it on the usage
-  panel (new usage kind `clone`).
-- Reimschlacht raps and Deine-Mutter-Battle readings go through the same `Tts`, so they get the
-  voice for free.
+- **Fallback:** sidecar down or slow → speak with the pack's `base` voice, show the
+  error on the admin page.
+- Reimschlacht raps and Deine-Mutter-Battle readings go through the same `Tts`, but with fixed
+  voices of their own: they would have to ask for the cloned one.
 
 partyslop itself stays Node; the sidecar is a separate process/container reached over HTTP
 (`VOICE_SERVICE_URL`). That keeps house rule 1 (no new server framework in partyslop) and keeps

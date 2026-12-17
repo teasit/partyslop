@@ -34,6 +34,7 @@ import {
   type PlayerContext,
 } from './persona.ts';
 import { PlayerMemory, PROMPT_NOTES, cleanNote } from './memory.ts';
+import { CLONE_PREFIX, CloneLibrary, CloningTts, VoiceService } from './clone.ts';
 import { cleanComment, leaksSecret } from './spoiler.ts';
 import { ModeratorUsage, emptyCounters } from './usage.ts';
 import type { Config } from '../config.ts';
@@ -68,7 +69,9 @@ export class ModeratorService {
   cfg: Config['moderator'];
   store: Store;
   llm: Llm | null;
-  tts: Tts | null;
+  tts: CloningTts | null;
+  /** the cloned voices in the voices folder */
+  clones: CloneLibrary;
   /** speech to text (freestyle in Deine Mutter Battle) – needs an OpenAI key */
   stt: Transcriber | null;
   usage: ModeratorUsage;
@@ -88,7 +91,15 @@ export class ModeratorService {
     this.usage = new ModeratorUsage(cfg, store);
     this.memory = new PlayerMemory(store.dir);
     this.llm = llm !== undefined ? llm : createLlm(cfg);
-    this.tts = tts !== undefined ? tts : createTts(cfg);
+    this.clones = new CloneLibrary(cfg.voicesDir);
+    const speaker = tts !== undefined ? tts : createTts(cfg);
+    this.tts =
+      speaker &&
+      new CloningTts(
+        speaker,
+        this.clones,
+        cfg.voiceServiceUrl ? new VoiceService(cfg.voiceServiceUrl, cfg.timeoutMs) : null,
+      );
     this.stt = createTranscriber(cfg);
     if (this.llm) {
       const speech = this.tts
@@ -134,6 +145,10 @@ export class ModeratorService {
       prefs,
       moods: MOODS.map((m) => ({ id: m.id, name: moodName(m.id) })),
       voices: this.tts ? VOICES : null,
+      clones: this.tts
+        ? this.clones.list().map((v) => ({ id: CLONE_PREFIX + v.id, name: v.name, base: v.base }))
+        : [],
+      cloneService: !!this.tts?.service,
       speech: this.speech,
       limited: this.limited,
     };
@@ -181,6 +196,13 @@ export class ModeratorService {
       effort: this.enabled && cfg.provider === 'anthropic' ? cfg.effort : null,
       speech: this.enabled ? this.speech : 'off',
       ttsModel: this.tts ? cfg.ttsModel : null,
+      clones: {
+        dir: this.clones.dir,
+        service: !!cfg.voiceServiceUrl,
+        voices: this.clones.list(),
+        loose: this.clones.loose(),
+        lastError: this.tts?.lastError ?? null,
+      },
       prices: this.enabled ? usage.prices() : null,
       limit: {
         perHour: cfg.maxPerHour,
