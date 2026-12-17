@@ -551,8 +551,6 @@ const kanu: GameDef<KanuSettings, KanuTypes> = {
   id: 'kanu',
   order: 155,
   icon: '🛶',
-  /** BETA: only in :beta images (or with BETA_GAMES=1), marked with a badge */
-  beta: true,
   // boats on the water in real time: no pause
   pausable: false,
   minPlayers: 1,
