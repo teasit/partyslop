@@ -1,6 +1,7 @@
 /**
- * Countdowns as signals (Preact signals): one animation-frame loop for every countdown on the
- * screen – and only while one is shown and still running. Put the signals straight into JSX: the
+ * Countdowns as signals (Preact signals): one clock for every countdown on the screen – and only
+ * while one is shown and still running. It ticks 20 times a second, not with every animation frame:
+ * a slow TV PC has the music to play meanwhile. Put the signals straight into JSX: the
  * text or the style then changes on its own, without re-rendering the component.
  *
  *   const left = useTimeLeft(d.endsAt);
@@ -13,22 +14,21 @@ import { computed, effect, signal, type ReadonlySignal } from '@preact/signals';
 import { useLayoutEffect, useMemo, useRef } from 'preact/hooks';
 import { serverNow } from '../common/ws.js';
 
-let raf = 0;
-/** a tick every animation frame while something reads it */
+/** ms between two ticks of the clock */
+export const CLOCK_MS = 50;
+
+let timer: ReturnType<typeof setInterval> | undefined;
+/** a tick every CLOCK_MS while something reads it */
 const frame = signal(0, {
   watched() {
-    const tick = () => {
-      frame.value++;
-      raf = requestAnimationFrame(tick);
-    };
-    raf = requestAnimationFrame(tick);
+    timer = setInterval(() => frame.value++, CLOCK_MS);
   },
   unwatched() {
-    cancelAnimationFrame(raf);
+    clearInterval(timer);
   },
 });
 
-/** The server's time (ms) – new every animation frame while something reads it. */
+/** The server's time (ms) – new every CLOCK_MS while something reads it. */
 export const serverClock: ReadonlySignal<number> = computed(() => {
   void frame.value;
   return serverNow();
@@ -38,6 +38,20 @@ export const serverClock: ReadonlySignal<number> = computed(() => {
 export const timeColor = (fraction: number) =>
   fraction < 0.2 ? 'var(--red)' : fraction < 0.5 ? 'var(--yellow)' : 'var(--cyan)';
 
+/** steps of a bar from empty to full */
+const BAR_STEPS = 200;
+
+/**
+ * The style of a bar filled to `fraction` (and its colour, else from CSS). It is scaled, not resized:
+ * a new width makes the browser lay out the page again. In BAR_STEPS steps: between two of them
+ * nothing is painted.
+ */
+export function barStyle(fraction: number, color?: string): string {
+  const f = Math.ceil(Math.max(0, Math.min(1, fraction)) * BAR_STEPS) / BAR_STEPS;
+  const size = `width:100%;transform-origin:0 0;transform:scaleX(${f})`;
+  return color ? `${size};background:${color}` : size;
+}
+
 export interface TimeLeft {
   /** ms left, 0 at the end (and without an end) */
   ms: ReadonlySignal<number>;
@@ -45,9 +59,9 @@ export interface TimeLeft {
   fraction: ReadonlySignal<number>;
   /** whole seconds left, rounded up */
   seconds: ReadonlySignal<number>;
-  /** the style of a bar that empties: width and colour (see timeColor) */
+  /** the style of a bar that empties: size and colour (see barStyle, timeColor) */
   bar: ReadonlySignal<string>;
-  /** the style of a bar that empties, its width only (the colour from CSS) */
+  /** the style of a bar that empties, its size only (the colour from CSS) */
   width: ReadonlySignal<string>;
   /** the style of a bar that fills up until the end */
   fill: ReadonlySignal<string>;
@@ -68,9 +82,9 @@ export function timeLeft(endsAt: number | null | undefined): TimeLeft {
     ms,
     fraction,
     seconds: computed(() => Math.ceil(ms.value / 1000)),
-    bar: computed(() => `width:${fraction.value * 100}%;background:${timeColor(fraction.value)}`),
-    width: computed(() => `width:${fraction.value * 100}%`),
-    fill: computed(() => `width:${100 - fraction.value * 100}%`),
+    bar: computed(() => barStyle(fraction.value, timeColor(fraction.value))),
+    width: computed(() => barStyle(fraction.value)),
+    fill: computed(() => barStyle(1 - fraction.value)),
   };
 }
 

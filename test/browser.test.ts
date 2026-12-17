@@ -2338,3 +2338,27 @@ test(
     }
   },
 );
+
+test(
+  'browser: a running countdown never lays the TV page out again (slow TV PCs, the music)',
+  { skip },
+  async () => {
+    const { page, errors, close } = await open('/preview.html?game=quiz&fixture=intro&nosettle');
+    await page.waitForSelector('html[data-preview="ready"]', { timeout: 20_000 });
+    // the rules have slid in
+    await sleep(3000);
+    const fill = `getComputedStyle(document.querySelector('.intro-bar-fill')).transform`;
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send('Performance.enable');
+    const layouts = async () =>
+      (await cdp.send('Performance.getMetrics')).metrics.find((m) => m.name === 'LayoutCount')!
+        .value;
+    const [before, at] = [await layouts(), await page.evaluate(fill)];
+    await sleep(1500);
+    const n = (await layouts()) - before;
+    assert.notEqual(await page.evaluate(fill), at, 'the bar moves');
+    assert.ok(n <= 5, `${n} layouts in 1.5 s`);
+    assert.deepEqual(errors, []);
+    await close();
+  },
+);
