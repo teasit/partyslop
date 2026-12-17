@@ -6,7 +6,7 @@ import { chipStack } from '/js/common/pixel.js';
 import { fmtAnswer } from '/js/common/i18n.js';
 import { screen, useGameEvent, type ScreenProps, useMusic } from '/js/ui/screen.js';
 import { Dom, Emoji, Face, GameIcon, IconText, IntroBar } from '/js/ui/components.js';
-import { serverClock } from '/js/ui/time.js';
+import { barStyle, serverClock } from '/js/ui/time.js';
 import type { GamePart } from '/shared/protocol.js';
 import type { HostApi } from '/js/common/api.js';
 import type { PokerHostView, PokerTypes } from '/shared/games/poker.js';
@@ -418,17 +418,15 @@ function Table({ data: d, api }: { data: V<'table'>; api: Api }) {
   const turnBar = useComputed(() => {
     const f = frac.value;
     if (f === null || d.phase !== 'bet') return 'width:0';
-    return `width:${f * 100}%;background:${f < 0.25 ? 'var(--red)' : f < 0.5 ? 'var(--yellow)' : 'var(--green)'}`;
+    return barStyle(f, f < 0.25 ? 'var(--red)' : f < 0.5 ? 'var(--yellow)' : 'var(--green)');
   });
-  const statusBar = useComputed(() =>
-    frac.value === null ? 'width:0' : `width:${frac.value * 100}%`,
-  );
+  const statusBar = useComputed(() => (frac.value === null ? 'width:0' : barStyle(frac.value)));
   // the music follows the stakes, gliding (no jumps in tempo)
   const level = useRef(0);
   useSignalEffect(() => {
     const f = frac.value;
     void serverClock.value;
-    level.current += (stakes(d, f === null ? 0 : 1 - f) - level.current) * 0.03;
+    level.current += (stakes(d, f === null ? 0 : 1 - f) - level.current) * 0.087;
     audio.setIntensity(level.current);
   });
 
