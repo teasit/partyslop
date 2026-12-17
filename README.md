@@ -4,7 +4,7 @@
 ![Docker Build Status](https://img.shields.io/github/actions/workflow/status/teasit/partyslop/docker.yml?logo=docker&label=beta%20build&branch=main)
 ![Tests](https://img.shields.io/github/actions/workflow/status/teasit/partyslop/tests.yml?logo=nodedotjs&label=tests&branch=main)
 
-<a href="docs/features.md"><img src="docs/partyslop.svg" alt="PARTYSLOP – friendslop for parties: phones as game pads, 18 games, pixel avatars, gold and shop, achievements, chiptune, AI moderator, arcade, VIP remote, teams and audience, Discord bot, self-hosted" width="100%"></a>
+<a href="docs/features.md"><img src="docs/partyslop.svg" alt="PARTYSLOP – friendslop for parties: phones as game pads, 19 games, pixel avatars, gold and shop, achievements, chiptune, AI moderator, arcade, VIP remote, teams and audience, Discord bot, self-hosted" width="100%"></a>
 All features in detail: [docs/features.md](docs/features.md).
 
 ## Games
@@ -31,6 +31,7 @@ All features in detail: [docs/features.md](docs/features.md).
 | <img src="public/img/games/memory.svg" alt="" width="24" height="24">     | Pärchenjagd / Pair Hunt              | [paerchenjagd.md](docs/games/paerchenjagd.md)               |
 | <img src="public/img/games/besiedeln.svg" alt="" width="24" height="24">  | Besiedeln / Colonize                 | [besiedeln.md](docs/games/besiedeln.md)                     |
 | <img src="public/img/games/zeitstrahl.svg" alt="" width="24" height="24"> | Zeitstrahl / Timeline                | [zeitstrahl.md](docs/games/zeitstrahl.md)                   |
+| <img src="public/img/games/snake.svg" alt="" width="24" height="24">      | Schlangengrube / Snake Pit           | [schlangengrube.md](docs/games/schlangengrube.md)           |
 
 See also the game specific documentation: [docs/games/](docs/games/)
 
@@ -43,8 +44,8 @@ How far each language is translated. To add or complete one, see
 
 | Language       | UI strings | Playable games |
 | -------------- | ---------- | -------------- |
-| Deutsch (`de`) | 100 %      | 18 / 18        |
-| English (`en`) | 99 %       | 17 / 18        |
+| Deutsch (`de`) | 100 %      | 19 / 19        |
+| English (`en`) | 99 %       | 18 / 19        |
 
 Playable games count the games of the release image (`:latest`). Missing UI strings fall back to German.
 
@@ -79,7 +80,7 @@ Playable games count the games of the release image (`:latest`). Missing UI stri
 | <img src="public/img/games/rap.svg" alt="" width="24" height="24">        | Reimschlacht / Rhyme Battle                         | 48    | 50   |
 | <img src="public/img/games/blast.svg" alt="" width="24" height="24">      | Bombenstimmung / Blast Party (beta)                 | ✓     | ✓    |
 | <img src="public/img/games/horde.svg" alt="" width="24" height="24">      | Hordenalarm / Horde Alert (beta)                    | ✓     | ✓    |
-| <img src="public/img/games/snake.svg" alt="" width="24" height="24">      | Schlangengrube / Snake Pit (beta)                   | ✓     | ✓    |
+| <img src="public/img/games/snake.svg" alt="" width="24" height="24">      | Schlangengrube / Snake Pit                          | ✓     | ✓    |
 | <img src="public/img/games/epochen.svg" alt="" width="24" height="24">    | Epochenschlacht / Age Clash (beta)                  | ✓     | ✓    |
 | <img src="public/img/games/wimmel.svg" alt="" width="24" height="24">     | Wimmelbild / Seek & Find (beta)                     | ✓     | ✓    |
 | <img src="public/img/games/tanks.svg" alt="" width="24" height="24">      | Panzerschlacht / Tank Clash (beta)                  | ✓     | ✓    |
