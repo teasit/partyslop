@@ -32,7 +32,7 @@ export function mount(root: HTMLElement, api: Api) {
     root,
     api,
     { intro: screen(Intro), board: screen(BoardScreen) },
-    { fallback: screen(Wait) },
+    { fallback: screen(Wait), landscape: true },
   );
 }
 

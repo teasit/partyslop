@@ -28,6 +28,11 @@ export const setCalibration = (c: Calibration | null) => {
   saved = c;
 };
 
+/** the running gravity streams */
+const streams = new Set<object>();
+/** The phone is being moved as a paddle (calibration, paddling): nothing may cover the screen. */
+export const moving = () => streams.size > 0;
+
 /** Gravity samples (m/s², phone axes); returns the function that stops listening. */
 export function gravityStream(fn: (t: number, g: Vec3) => void): () => void {
   const h = (e: DeviceMotionEvent) => {
@@ -36,7 +41,11 @@ export function gravityStream(fn: (t: number, g: Vec3) => void): () => void {
     fn(e.timeStamp || performance.now(), [a.x, a.y, a.z]);
   };
   window.addEventListener('devicemotion', h);
-  return () => window.removeEventListener('devicemotion', h);
+  streams.add(h);
+  return () => {
+    streams.delete(h);
+    window.removeEventListener('devicemotion', h);
+  };
 }
 
 export type CalibStep = 'mid' | 'left' | 'right';

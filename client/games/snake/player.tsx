@@ -35,7 +35,7 @@ export function mount(root: HTMLElement, api: Api) {
     root,
     api,
     { intro: screen(Intro), play: screen(Play), break: screen(Break) },
-    { cls: 'snake-p' },
+    { cls: 'snake-p', landscape: true },
   );
 }
 

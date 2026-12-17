@@ -1,5 +1,6 @@
 import { h, clear } from './dom.js';
 import { asset } from './assets.js';
+import { lockOrientation } from './landscape.js';
 import { t } from './i18n.js';
 import { emojiImg } from './pixel.js';
 import type { GameScreen } from './api.js';
@@ -41,6 +42,8 @@ export interface RouterOptions<D, A, E> {
   keepOut?: string;
   /** pictures that are only a backdrop (a 3D world): emotes may cover them – see emoteScenery */
   scenery?: string;
+  /** phone: played sideways – full screen and locked from the first tap to the end of the game */
+  landscape?: boolean;
 }
 
 /** Loads a game stylesheet once. */
@@ -64,9 +67,11 @@ export function screenRouter<D extends View, A, E = unknown>(
     reactions = true,
     keepOut = '',
     scenery = '',
+    landscape = false,
   }: RouterOptions<D, A, E> = {},
 ): GameScreen<D, E> {
   let sub: (SubScreen<D, E> & View) | null = null;
+  const unlock = landscape ? lockOrientation(root, 'landscape') : null;
   return {
     // false: avatars on this game's TV screens don't act out the emotions of emotes
     reactions,
@@ -97,6 +102,7 @@ export function screenRouter<D extends View, A, E = unknown>(
     destroy() {
       sub?.destroy?.();
       onDestroy?.();
+      unlock?.();
     },
   };
 }

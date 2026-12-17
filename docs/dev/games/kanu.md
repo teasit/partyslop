@@ -68,6 +68,10 @@ needs 0.85 (`ENTER_SWITCH`): paddling fast on one side, the phone swings past th
 back (about 0.7 in real recordings, real strokes reach 1.0 and more). The lean (−1.5 … 1.5) also goes to the server ~10×/s, so
 the avatar's paddle on the TV follows the phone.
 
+Played sideways only: `landscapeOnly(root, { busy: moving })` in `mount`. `moving()` (`paddle.ts`) is
+true while the sensors are read (calibration, paddling), so the gate never covers a stroke that turns
+the page; a tap locks the phone sideways even then (`landscape: true`). `kanu.css` has the low, wide layout.
+
 ## Server → TV
 
 `tick` 20×/s: `[team, x, y, h×1000, v×100, finished]` per boat, the strokes since the last tick

@@ -211,6 +211,16 @@ export const fixtures: Fixtures<KanuTypes> = {
 };
 
 export const phone: PhoneFixtures<KanuTypes> = {
+  intro: {
+    title: 'Intro',
+    players: 3,
+    view: (ctx) => ({ screen: 'intro', key: 'intro', team: boats(ctx, 1)[0] }),
+  },
+  calib: {
+    title: 'Calibration',
+    players: 3,
+    view: (ctx) => ({ screen: 'calib', key: 'calib', team: boats(ctx, 1)[0], ready: false }),
+  },
   race: {
     title: 'Race',
     players: 3,
