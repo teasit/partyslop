@@ -7,6 +7,7 @@
 import { RoundGame } from '../base.ts';
 import type { HostMsg } from '../../types.ts';
 import {
+  pull,
   stepOnSpot,
   stroke,
   trainingSpot,
@@ -24,6 +25,7 @@ import {
   type KanuTypes,
 } from '../../../shared/games/kanu.ts';
 import { saveTraining } from '../../kit/training.ts';
+import { PullLimit } from './pulls.ts';
 import { cleanPiece, type KanuTrainingFile, type StrokeFate } from './training.ts';
 
 /** the paddle is set up: a moment to read it */
@@ -66,6 +68,9 @@ export class KanuTraining extends RoundGame<KanuTypes, KanuSettings> {
   saved = 0;
   strokeCount = 0;
   lastStroke = 0;
+  limit = new PullLimit();
+  /** every pull the boat took: [when, side, metres] */
+  pulled: [number, number, number][] = [];
   strokes: [string, number][] = [];
   lean = 0;
   saveState: 'idle' | 'saving' | 'failed' = 'idle';
@@ -109,6 +114,8 @@ export class KanuTraining extends RoundGame<KanuTypes, KanuSettings> {
     this.run++;
     this.rec = null;
     this.log = [];
+    this.pulled = [];
+    this.limit = new PullLimit();
     this.lastStroke = 0;
     this.saveState = 'idle';
     this.goAt = Date.now() + DEMO_MS;
@@ -219,6 +226,9 @@ export class KanuTraining extends RoundGame<KanuTypes, KanuSettings> {
       case 'stroke':
         this.onStroke(Number(msg.side) < 0 ? -1 : 1, Number(msg.p));
         break;
+      case 'pull':
+        this.onPull(Number(msg.side) < 0 ? -1 : 1, msg.d, msg.start === true);
+        break;
       case 'lean': {
         const v = Number(msg.v);
         if (Number.isFinite(v)) this.lean = Math.max(-1.5, Math.min(1.5, v));
@@ -265,6 +275,22 @@ export class KanuTraining extends RoundGame<KanuTypes, KanuSettings> {
     this.strokeCount++;
   }
 
+  /** A part of a stroke from the sensors; its beginning is logged as the stroke. */
+  onPull(side: -1 | 1, metres: unknown, start: boolean) {
+    if (this.phase !== 'test') return;
+    const at = this.ctx.actedAt(this.tester);
+    const fate: StrokeFate = at < this.goAt ? 'early' : at > this.endsAt ? 'late' : 'ok';
+    if (start && this.log.length < MAX_MARKS) this.log.push([at, side, fate]);
+    if (fate !== 'ok') return;
+    const d = this.limit.take(metres, at);
+    if (!d) return;
+    pull(this.boat, side, d, 1);
+    if (this.pulled.length < MAX_MARKS) this.pulled.push([at, side, d]);
+    if (!start) return;
+    this.strokes.push([this.tester, side]);
+    this.strokeCount++;
+  }
+
   /** A piece of the recording; the last one comes when the phone has left the test's screen. */
   onPiece(msg: Record<string, unknown>) {
     const piece = cleanPiece(msg);
@@ -305,6 +331,7 @@ export class KanuTraining extends RoundGame<KanuTypes, KanuSettings> {
       samples: rec.samples,
       events: rec.events,
       strokes: this.log.map(([t, side, fate]) => [t - clock, side, fate]),
+      pulls: this.pulled.map(([t, side, d]) => [t - clock, side, Math.round(d * 1000) / 1000]),
       cut: clock > this.goAt,
       label: { confirmed: true },
     };

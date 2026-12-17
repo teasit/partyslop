@@ -5,14 +5,14 @@
     "races": "Rennen",
     "length": "Streckenlänge",
     "timeLimit": "Zeitlimit pro Rennen",
-    "how": "Jedes Handy ist ein Paddel: quer vor die Brust halten, zum Paddeln nach links oder rechts kippen. Ein Schlag links dreht das Boot nach rechts – abwechseln fährt geradeaus. Die Teams legt ihr in der Lobby fest: ein Team = ein Boot (bis zu 8 Leute, auch allein).",
+    "how": "Jedes Handy ist ein Paddel: quer vor die Brust halten, nach links oder rechts kippen und zu dir ziehen. Lange, schnelle Züge schieben am meisten. Ein Schlag links dreht das Boot nach rechts – abwechseln fährt geradeaus. Die Teams legt ihr in der Lobby fest: ein Team = ein Boot (bis zu 8 Leute, auch allein).",
     "training": "Trainingsmodus (Paddeldaten sammeln)",
     "trainingInfo": "Trainingsmodus: Kein Rennen und keine Teams, nur eine Person testet (der Host, wenn er mitspielt). Das Boot liegt auf der Stelle. Eine Animation zeigt, wie man das Handy bewegt: links, rechts oder abwechselnd. Das Handy zeichnet dabei seine Sensordaten auf. Nach jedem Test behält oder löscht man die Aufnahme. Download auf der Admin-Seite."
   },
   "noHttps": "Bewegungssensoren gibt es auf vielen Handys nur über HTTPS. Ohne HTTPS paddeln diese Spieler mit zwei Tasten.",
   "intro": {
     "rule1": "Jedes Team sitzt in einem Kanu – jedes Handy ist ein Paddel.",
-    "rule2": "Halte dein Handy quer vor die Brust wie den Schaft eines Paddels. Kipp es nach links oder rechts für einen Paddelschlag.",
+    "rule2": "Halte dein Handy quer vor die Brust wie den Schaft eines Paddels. Kipp es zur Seite und zieh es zu dir – immer wieder.",
     "rule3": "Ein Schlag links dreht das Boot nach rechts und umgekehrt. Allein musst du abwechseln – im Team müsst ihr euch absprechen!",
     "rule4": "Bleibt in eurer Bahn zwischen den Bojen. Am Ende sperrt ein Baumstamm den Fluss: Nur durch das enge Tor (3 m) kommt ihr ins Ziel.",
     "rule5": "Je schneller ihr durchs Tor seid, desto mehr Punkte bekommt euer Team.",
@@ -45,7 +45,7 @@
   "label": "{n} Punkte",
   "player": {
     "rule1": "Dein Handy ist dein Paddel.",
-    "rule2": "Gleich stellst du es ein: quer vor der Brust, dann links und rechts kippen.",
+    "rule2": "Gleich stellst du es ein: quer vor der Brust, dann links und rechts kippen. Zum Paddeln: kippen und zu dir ziehen.",
     "rule3": "Schlag links → das Boot dreht nach rechts. Abwechseln fährt geradeaus.",
     "useButtons": "Mit Tasten paddeln",
     "calib": {
@@ -63,7 +63,7 @@
     "denied": "Ohne Erlaubnis gibt es keine Sensoren – du paddelst mit zwei Tasten.",
     "insecure": "Bewegungssensoren gibt es nur über HTTPS – du paddelst mit zwei Tasten.",
     "ready": "Bereit!",
-    "readyMotion": "Kipp das Handy nach links und rechts zum Paddeln.",
+    "readyMotion": "Kipp das Handy zur Seite, streck es nach vorn und zieh es zu dir. Lange, schnelle Züge schieben am meisten.",
     "readyButtons": "Du paddelst mit den Tasten links und rechts.",
     "again": "Neu einstellen",
     "left": "Links",
@@ -107,9 +107,9 @@
   "training": {
     "test": "Test {n}/{total}",
     "do": {
-      "left": "Nur links paddeln",
-      "right": "Nur rechts paddeln",
-      "alternate": "Abwechselnd links und rechts paddeln"
+      "left": "Nach links kippen und zu dir ziehen, immer wieder",
+      "right": "Nach rechts kippen und zu dir ziehen, immer wieder",
+      "alternate": "Kippen und zu dir ziehen – abwechselnd links und rechts"
     },
     "startsIn": "Schau zu – gleich bist du dran: {n}",
     "now": "Jetzt paddeln! Noch {n} s",

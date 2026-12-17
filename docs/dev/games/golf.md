@@ -8,19 +8,19 @@ Bowling. `pausable: false`, `needs: ['motion']`, `beta: true`.
 
 ## Files
 
-| File                                                                  |                                                                                                                               |
-| --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-| [`shared/golf-swing.ts`](../../../shared/golf-swing.ts)               | the swing model: attitude filter, address, swing plane, impact, face/path/contact/tempo, calibration helpers, compass heading |
-| [`shared/games/golf.ts`](../../../shared/games/golf.ts)               | clubs, the course generator (seeded holes), surfaces and heights, scores, the contract                                        |
-| [`server/games/golf/sim.ts`](../../../server/games/golf/sim.ts)       | swing → launch, the ball physics (flight, bounces, roll, cup), automatic swings                                               |
-| [`server/games/golf/index.ts`](../../../server/games/golf/index.ts)   | `Golf`: calibration phase, holes, turn order, shots, penalties, score cards, achievements                                     |
-| [`server/games/golf/bot.ts`](../../../server/games/golf/bot.ts)       | the demo bot                                                                                                                  |
-| [`client/games/golf/player.ts`](../../../client/games/golf/player.ts) | the phone: calibration wizard, club/aim, the grip circle with the live swing, swing meter fallback                            |
-| [`client/games/golf/scene.ts`](../../../client/games/golf/scene.ts)   | the TV stage (3D kit, about 640 px wide scaled up pixelated): terrain, trees, ball, cameras                                   |
-| [`client/games/golf/golfer.ts`](../../../client/games/golf/golfer.ts) | the golfer sprite: the player's avatar with painted arms and club for a swing angle                                           |
-| [`client/games/golf/range.ts`](../../../client/games/golf/range.ts)   | the driving range on the TV: a 2D pixel lane per player, live golfers, practice balls, the steps acted out                    |
-| [`client/games/golf/host.ts`](../../../client/games/golf/host.ts)     | the TV: calibration screen, HUD, minimap, shot banners, scorecard, sounds                                                     |
-| [`test/golf.test.ts`](../../../test/golf.test.ts)                     | synthetic swings (sensor streams of a generated golfer), course, physics                                                      |
+| File                                                                  |                                                                                                                                                      |
+| --------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`shared/golf-swing.ts`](../../../shared/golf-swing.ts)               | the swing model (attitude filter: `shared/attitude.ts`): address, swing plane, impact, face/path/contact/tempo, calibration helpers, compass heading |
+| [`shared/games/golf.ts`](../../../shared/games/golf.ts)               | clubs, the course generator (seeded holes), surfaces and heights, scores, the contract                                                               |
+| [`server/games/golf/sim.ts`](../../../server/games/golf/sim.ts)       | swing → launch, the ball physics (flight, bounces, roll, cup), automatic swings                                                                      |
+| [`server/games/golf/index.ts`](../../../server/games/golf/index.ts)   | `Golf`: calibration phase, holes, turn order, shots, penalties, score cards, achievements                                                            |
+| [`server/games/golf/bot.ts`](../../../server/games/golf/bot.ts)       | the demo bot                                                                                                                                         |
+| [`client/games/golf/player.ts`](../../../client/games/golf/player.ts) | the phone: calibration wizard, club/aim, the grip circle with the live swing, swing meter fallback                                                   |
+| [`client/games/golf/scene.ts`](../../../client/games/golf/scene.ts)   | the TV stage (3D kit, about 640 px wide scaled up pixelated): terrain, trees, ball, cameras                                                          |
+| [`client/games/golf/golfer.ts`](../../../client/games/golf/golfer.ts) | the golfer sprite: the player's avatar with painted arms and club for a swing angle                                                                  |
+| [`client/games/golf/range.ts`](../../../client/games/golf/range.ts)   | the driving range on the TV: a 2D pixel lane per player, live golfers, practice balls, the steps acted out                                           |
+| [`client/games/golf/host.ts`](../../../client/games/golf/host.ts)     | the TV: calibration screen, HUD, minimap, shot banners, scorecard, sounds                                                                            |
+| [`test/golf.test.ts`](../../../test/golf.test.ts)                     | synthetic swings (sensor streams of a generated golfer), course, physics                                                                             |
 
 ## The swing
 

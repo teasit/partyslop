@@ -2,19 +2,24 @@
 // the bot and a game over the network with two boats.
 import { test, describe, before, after } from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { gunzipSync } from 'node:zlib';
 import {
   boatLen,
   buildCourse,
   centreX,
+  drift,
   gateX,
   laneX,
   seats,
   stepBoat,
+  pull,
   stroke,
   toGo,
   PoseCatcher,
-  StrokeDetector,
   GATE_W,
+  PULL_MAX,
+  PULL_SPEED,
   LANE_W,
   STROKE_GAP_MS,
   TICK_MS,
@@ -23,9 +28,13 @@ import {
   type Course,
   type Vec3,
 } from '../shared/games/kanu.ts';
+import { sampleOf, type ImuSample } from '../shared/bowling-swing.ts';
+import { PaddleTracker } from '../shared/kanu-paddle.ts';
+import { PullLimit } from '../server/games/kanu/pulls.ts';
 import { aimOf } from '../server/games/kanu/index.ts';
 import { botSide } from '../server/games/kanu/bot.ts';
 import { trainingRow } from '../server/games/kanu/training.ts';
+import { paddler } from './fixtures/kanu-paddler.ts';
 import {
   adminReq,
   startServer,
@@ -188,30 +197,137 @@ test('kanu: the aim points at the gate on the last metres, the bot paddles towar
 
 // ------------------------------------------------------------------ the phone
 
-const CAL: Calibration = { mid: [0, 0, 9.81], left: [-5, 0, 8.4], right: [5, 0, 8.4] };
-const tilt = (deg: number): Vec3 => [
-  Math.sin((deg * Math.PI) / 180) * 9.81,
-  0,
-  Math.cos((deg * Math.PI) / 180) * 9.81,
-];
+/** What the paddle makes of samples: metres and strokes per side, in order. */
+function paddled(cal: Calibration, samples: ImuSample[], from = 0, to = Infinity) {
+  const p = new PaddleTracker(cal);
+  const pulls: [number, -1 | 1, number][] = [];
+  const out = { left: 0, right: 0, starts: '', pulls };
+  for (const s of samples) {
+    const step = p.push(s);
+    if (s.t < from || s.t > to || !step.side) continue;
+    if (step.start) out.starts += step.start < 0 ? 'L' : 'R';
+    out[step.side < 0 ? 'left' : 'right'] += step.d;
+    pulls.push([s.t - from, step.side, step.d]);
+  }
+  return out;
+}
 
-test('kanu: strokes from the tilt – over to a side is a stroke, back to the middle re-arms it', () => {
-  const det = new StrokeDetector(CAL, 1);
-  const seq: [number, number][] = [
-    [0, 0],
-    [100, -32],
-    [400, -5],
-    [700, 32],
-    [1000, 0],
-    [1300, 32],
-    [1600, 0],
-  ];
-  const got = seq.map(([t, a]) => det.push(t, tilt(a))).filter((s) => s);
-  assert.deepEqual(got, [-1, 1, 1]);
-  // staying over on one side is one stroke, not many
-  const stay = new StrokeDetector(CAL, 1);
-  const n = [0, 1, 2, 3, 4, 5].map((i) => stay.push(i * 300, tilt(-30))).filter((s) => s);
-  assert.deepEqual(n, [-1]);
+test('kanu: the way of the paddle counts, on the side the phone is tilted to', () => {
+  const left = paddler({ way: 0.5, T: 1, n: 10, side: () => -1 });
+  const l = paddled(left.cal, left.samples);
+  assert.equal(l.right, 0);
+  const all = 10 * 0.5;
+  assert.ok(l.left > all * 0.8 && l.left < all * 1.2, `about ${all} m: ${l.left.toFixed(2)}`);
+  const alt = paddler({ way: 0.4, T: 0.8, n: 12, side: (i) => (i % 2 ? 1 : -1) });
+  const a = paddled(alt.cal, alt.samples);
+  // when the hands stop at the end the filter may see one tiny stroke more
+  assert.match(a.starts, /^(LR){6}[LR]?$/);
+  assert.ok(Math.abs(a.left - a.right) < 0.4, `both sides the same: ${a.left} ${a.right}`);
+});
+
+test('kanu: short quick strokes go as far as long slow ones, long quick ones the furthest', () => {
+  const far = (way: number, T: number) => {
+    const p = paddler({ way, T, n: Math.round(12 / T), side: () => 1 });
+    return paddled(p.cal, p.samples).right;
+  };
+  const short = far(0.3, 0.8);
+  const slow = far(0.6, 1.6);
+  const best = far(0.6, 0.8);
+  assert.ok(Math.abs(short - slow) < 0.35 * slow, `${short.toFixed(2)} and ${slow.toFixed(2)} m`);
+  assert.ok(best > 1.6 * Math.max(short, slow), `${best.toFixed(2)} m`);
+});
+
+test('kanu: without a tilt nothing counts, and shaking the phone hardly', () => {
+  const mid = paddler({ way: 0.5, T: 1, n: 10, side: () => 0 });
+  assert.deepEqual(paddled(mid.cal, mid.samples).pulls, []);
+  const shake = paddler({ way: 0.06, T: 0.25, n: 40, side: () => -1, wobble: 2 });
+  assert.ok(paddled(shake.cal, shake.samples).left < 1.2, 'a quarter of real strokes');
+});
+
+/** Recordings of the training mode (without name and device), 10 s of paddling each. */
+function recordings(file: string) {
+  const raw = gunzipSync(readFileSync(new URL(`./fixtures/${file}`, import.meta.url))).toString();
+  const k = Math.PI / 180;
+  return (
+    JSON.parse(raw) as {
+      test: string;
+      cal: Calibration;
+      goAt: number;
+      endsAt: number;
+      samples: number[][];
+    }[]
+  ).map((r) => ({
+    test: r.test,
+    ...paddled(
+      r.cal,
+      r.samples.map(([t, ax, ay, az, a, b, c]) =>
+        sampleOf({ t, ax, ay, az, alpha: a * k, beta: b * k, gamma: c * k }, 'xyz'),
+      ),
+      r.goAt,
+      r.endsAt,
+    ),
+  }));
+}
+
+test('kanu: real recordings – every pull is a stroke on its side, with most of its way', () => {
+  // the metres: double integration with the drift taken off afterwards, over the whole recording
+  const real: Record<string, [string, number]> = {
+    alternate: ['LR'.repeat(5), 2.29],
+    right: ['R'.repeat(23), 6.31],
+    left: ['L'.repeat(17), 3.27],
+  };
+  const recs = recordings('kanu-pulls-2026-12-17.json.gz');
+  assert.equal(recs.length, 3);
+  for (const r of recs) {
+    const [starts, way] = real[r.test];
+    assert.equal(r.starts, starts, r.test);
+    const d = r.left + r.right;
+    assert.ok(d > way * 0.75 && d < way * 1.35, `${r.test}: ${d.toFixed(2)} of ${way} m`);
+  }
+});
+
+test('kanu: the boat gets going with the pace of a real player', () => {
+  const r = recordings('kanu-pulls-2026-12-17.json.gz').find((x) => x.test === 'alternate')!;
+  const c = buildCourse(1, 140, 1);
+  const b = boat(c, 0, 0);
+  // the same 10 s again and again
+  let t = 0;
+  let way = 0;
+  const pulls = r.pulls.slice();
+  for (let i = 0; way < 140 && t < 150_000; t += TICK_MS) {
+    for (; pulls[i % pulls.length][0] + 10_000 * Math.floor(i / pulls.length) <= t; i++) {
+      const [, side, d] = pulls[i % pulls.length];
+      pull(b, side, d, 1);
+    }
+    drift(b, DT);
+    way += b.v * DT;
+  }
+  assert.ok(t > 30_000 && t < 50_000, `140 m in ${t / 1000} s`);
+});
+
+test('kanu: real recordings – tilting without pulling hardly moves the boat', () => {
+  // recorded when a tilt was a stroke: up to 21 tilts
+  const recs = recordings('kanu-strokes-2026-12-17.json.gz');
+  assert.equal(recs.length, 3);
+  for (const r of recs)
+    assert.ok(r.left + r.right < 0.3, `${r.test}: ${(r.left + r.right).toFixed(2)} m`);
+});
+
+test('kanu: every metre pushes the same; the server only believes what hands can do', () => {
+  const c = buildCourse(1, 140, 1);
+  const one = boat(c, 0, 0);
+  const many = boat(c, 0, 0);
+  pull(one, -1, 0.4, 1);
+  for (let i = 0; i < 4; i++) pull(many, -1, 0.1, 1);
+  assert.ok(Math.abs(one.v - many.v) < 1e-9 && Math.abs(one.w - many.w) < 1e-9);
+  assert.ok(one.w > 0, 'a pull on the left turns to the right');
+  const limit = new PullLimit();
+  for (const bad of ['x', NaN, Infinity, -1, null, undefined]) assert.equal(limit.take(bad, 0), 0);
+  assert.equal(limit.take(50, 1000), PULL_MAX);
+  assert.equal(limit.take(0.2, 1000), 0);
+  assert.ok(Math.abs(limit.take(5, 1100) - 0.1 * PULL_SPEED) < 1e-9);
+  // an older time gives nothing back
+  assert.equal(limit.take(1, 500), 0);
 });
 
 test('kanu: a pose is taken once the phone was still for 0.9 s, whatever the sample times are', () => {
@@ -231,17 +347,6 @@ test('kanu: a pose is taken once the phone was still for 0.9 s, whatever the sam
     assert.equal(m.push(t, [Math.sin(t / 100) * 9.8, Math.cos(t / 100) * 9.8, 0]).pose, null);
   const near = new PoseCatcher([still]);
   for (let t = 0; t < 3000; t += 16) assert.equal(near.push(t, still).pose, null);
-});
-
-test('kanu: shaking the phone does not paddle, strokes are rate limited', () => {
-  const det = new StrokeDetector(CAL);
-  let n = 0;
-  // small, fast jitter around the middle (smoothed away)
-  for (let t = 0; t < 2000; t += 16) n += det.push(t, tilt(Math.sin(t / 10) * 12)) ? 1 : 0;
-  assert.equal(n, 0);
-  const fast = new StrokeDetector(CAL, 1);
-  const got = [0, 60, 120].map((t, i) => fast.push(t, tilt(i % 2 ? -30 : 30))).filter((s) => s);
-  assert.equal(got.length, 1, `two strokes within ${STROKE_GAP_MS} ms count once`);
 });
 
 // ------------------------------------------------------------------ over the network
@@ -303,6 +408,25 @@ describe('kanu over the network', () => {
       'the boat moves',
     );
     assert.ok(moved);
+    // Bo pulls the paddle (sensors): a stroke on the TV when it begins, the boat moves with every part
+    phones[1].ws.send({ t: 'game', a: 'pull', side: 1, d: 'far', start: true });
+    phones[1].ws.send({ t: 'game', a: 'pull', side: 1, d: 0.02, start: true });
+    for (let i = 0; i < 3; i++) phones[1].ws.send({ t: 'game', a: 'pull', side: 1, d: 0.2 });
+    const begun = await host.event(
+      (e: Msg) => e.e === 'tick' && e.s.some((x: Msg) => x[0] === phones[1].pid),
+      3000,
+      'the stroke of the sensors on the TV',
+    );
+    assert.deepEqual(
+      begun.s.filter((x: Msg) => x[0] === phones[1].pid),
+      [[phones[1].pid, 1]],
+    );
+    const crewTeam = race.boats.find((b: Msg) => b.crew.length === 2).team;
+    await host.event(
+      (e: Msg) => e.e === 'tick' && e.b.some((r: Msg) => r[0] === crewTeam && r[4] > 80),
+      3000,
+      'the boat moves with the pull',
+    );
     const boatEv = await phones[0].ws.event((e: Msg) => e.e === 'boat', 3000, 'the phone tick');
     assert.ok(boatEv.togo > 50 && boatEv.togo <= 60);
     assert.equal(typeof boatEv.aim, 'number');
@@ -388,7 +512,8 @@ describe('kanu over the network', () => {
         buttons: false,
         cal,
         clock,
-        detector: { alpha: 0.35, enter: 0.6, leave: 0.3, gap: 280 },
+        order: 'xyz',
+        detector: { enter: 0.6, holdMs: 80, 'no-name': 1, text: 'x' },
       };
       const rec = (run: number, part: number, n: number, more: Msg = {}) =>
         send({
@@ -432,6 +557,9 @@ describe('kanu over the network', () => {
       await sleep(170);
       send({ a: 'stroke', side: -1, ts: Date.now() });
       await sleep(50);
+      // the sensors' way to paddle: every part that moved the boat is in the file
+      send({ a: 'pull', side: -1, d: 0.1234 });
+      send({ a: 'pull', side: 1, d: -3 });
       // broken samples and a piece out of order are left out
       rec(1, 1, 1, { samples: [[1, 'x', 0, 0, 0, 0, 0]] });
       rec(1, 1, 300, {
@@ -521,6 +649,12 @@ describe('kanu over the network', () => {
       // times in the recording's clock: the strokes come after the start
       assert.ok(Math.abs(file.goAt - (pv.goAt - clock)) < 1);
       assert.ok(file.strokes[1][0] >= file.goAt - 50);
+      assert.deepEqual(
+        file.pulls.map((p: Msg) => p.slice(1)),
+        [[-1, 0.123]],
+      );
+      assert.equal(file.head.order, 'xyz');
+      assert.deepEqual(file.head.detector, { enter: 0.6, holdMs: 80 });
       assert.equal(file.cut, false);
       assert.deepEqual(file.label, { confirmed: true });
 

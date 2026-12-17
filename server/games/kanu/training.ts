@@ -4,7 +4,7 @@
  * the server saves one file per test (server/kit/training.ts, in <DATA_DIR>/kanu-training/) – the
  * raw samples, what the tester was asked to do, the calibration, what the phone detected and what
  * the server did with every stroke. The admin page lists them (`trainingRow`), downloads and
- * deletes them, to tune the stroke detection (StrokeDetector in shared/games/kanu.ts).
+ * deletes them, to tune the paddle (PADDLE in shared/kanu-paddle.ts).
  */
 import { cleanEvents, cleanNum, cleanSamples, type TrainingBase } from '../../kit/training.ts';
 import type { TrainingRow } from '../../types.ts';
@@ -37,6 +37,8 @@ export interface KanuTrainingFile extends TrainingBase {
   events: { t: number; e: string }[];
   /** every stroke message as the server saw it: [t (recording time, ms), side, fate] */
   strokes: [number, number, StrokeFate][];
+  /** sensors: every piece of a stroke that moved the boat: [t, side, metres] (not in old files) */
+  pulls?: [number, number, number][];
   /** true: the recording started after `goAt` (the page was reloaded), the beginning is missing */
   cut: boolean;
   /** only confirmed recordings are saved */
@@ -66,19 +68,19 @@ export function cleanHead(raw: unknown): KanuRecHead | null {
   if (!r || typeof r !== 'object') return null;
   const clock = cleanNum(r.clock);
   if (clock === null) return null;
-  const d = (r.detector ?? {}) as Record<string, unknown>;
+  const detector: Record<string, number> = {};
+  for (const [k, v] of Object.entries((r.detector ?? {}) as object).slice(0, 30)) {
+    const n = cleanNum(v);
+    if (n !== null && /^[a-z]{1,20}$/i.test(k)) detector[k] = n;
+  }
   return {
     ua: typeof r.ua === 'string' ? r.ua.slice(0, 300) : '',
     interval: cleanNum(r.interval) ?? 0,
     buttons: r.buttons === true,
     cal: cleanCal(r.cal),
     clock,
-    detector: {
-      alpha: cleanNum(d.alpha) ?? 0,
-      enter: cleanNum(d.enter) ?? 0,
-      leave: cleanNum(d.leave) ?? 0,
-      gap: cleanNum(d.gap) ?? 0,
-    },
+    order: r.order === 'spec' || r.order === 'xyz' ? r.order : undefined,
+    detector,
   };
 }
 

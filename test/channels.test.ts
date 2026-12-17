@@ -28,6 +28,7 @@ const STABLE = [
   'zeitstrahl',
   'snake',
   'tretstart',
+  'kanu',
 ];
 const BETA = [...allGames.keys()].filter((id) => !STABLE.includes(id));
 

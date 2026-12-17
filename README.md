@@ -44,8 +44,8 @@ How far each language is translated. To add or complete one, see
 
 | Language       | UI strings | Playable games |
 | -------------- | ---------- | -------------- |
-| Deutsch (`de`) | 100 %      | 20 / 20        |
-| English (`en`) | 99 %       | 19 / 20        |
+| Deutsch (`de`) | 100 %      | 21 / 21        |
+| English (`en`) | 99 %       | 20 / 21        |
 
 Playable games count the games of the release image (`:latest`). Missing UI strings fall back to German.
 
@@ -74,7 +74,7 @@ Playable games count the games of the release image (`:latest`). Missing UI stri
 | <img src="public/img/games/schrabbeln.svg" alt="" width="24" height="24"> | Schrabbeln (beta)                                   | ✓     | ✓    |
 | <img src="public/img/games/memory.svg" alt="" width="24" height="24">     | Pärchenjagd / Pair Hunt                             | ✓     | ✓    |
 | <img src="public/img/games/bowling.svg" alt="" width="24" height="24">    | Bowling (beta)                                      | ✓     | ✓    |
-| <img src="public/img/games/kanu.svg" alt="" width="24" height="24">       | Kanu-Cup / Canoe Cup (beta)                         | ✓     | ✓    |
+| <img src="public/img/games/kanu.svg" alt="" width="24" height="24">       | Kanu-Cup / Canoe Cup                                | ✓     | ✓    |
 | <img src="public/img/games/golf.svg" alt="" width="24" height="24">       | Golf (beta)                                         | ✓     | ✓    |
 | <img src="public/img/games/snapshot.svg" alt="" width="24" height="24">   | Schnappschuss Spektakel / Snapshot Spectacle (beta) | ✓     | ✓    |
 | <img src="public/img/games/salad.svg" alt="" width="24" height="24">      | Wortsalat / Word Salad                              | 180   | 90   |

@@ -1,23 +1,20 @@
 /**
- * The phone as a paddle: gravity from the motion sensors (accelerationIncludingGravity, the phone's
- * own axes – it doesn't matter how the screen is turned), a calibration of three poses (in front of
- * the chest, stroke left, stroke right) and the stroke detection of shared/games/kanu.ts.
+ * The phone as a paddle: the motion sensors (gyro and acceleration incl. gravity, the phone's own
+ * axes – it doesn't matter how the screen is turned), a calibration of three poses (in front of the
+ * chest, stroke left, stroke right) and the live strokes (shared/kanu-paddle.ts).
  *
  * The calibration is kept for the page (all races of a game, and the next game).
  */
+import { axisOrder, motionStream } from '/js/common/motion.js';
+import type { ImuSample } from '/shared/bowling-swing.js';
+import { PADDLE, PaddleTracker } from '/shared/kanu-paddle.js';
 import {
-  ENTER,
-  LEAVE,
   REC_CHUNK,
   REC_MAX_SAMPLES,
-  STROKE_ALPHA,
-  STROKE_GAP_MS,
-  StrokeDetector,
   type Calibration,
   type KanuMark,
   type KanuRecHead,
   type KanuSample,
-  type Vec3,
 } from '/shared/games/kanu.js';
 
 let saved: Calibration | null = null;
@@ -26,38 +23,53 @@ export const setCalibration = (c: Calibration | null) => {
   saved = c;
 };
 
-/** the running gravity streams */
+/** the running sensor streams */
 const streams = new Set<object>();
 /** The phone is being moved as a paddle (calibration, paddling): nothing may cover the screen. */
 export const moving = () => streams.size > 0;
 
-/** Gravity samples (m/s², phone axes); returns the function that stops listening. */
-export function gravityStream(fn: (t: number, g: Vec3) => void): () => void {
-  const h = (e: DeviceMotionEvent) => {
-    const a = e.accelerationIncludingGravity;
-    if (!a || a.x == null || a.y == null || a.z == null) return;
-    fn(e.timeStamp || performance.now(), [a.x, a.y, a.z]);
-  };
-  window.addEventListener('devicemotion', h);
-  streams.add(h);
+/** The sensors while the phone is a paddle; returns the function that stops listening. */
+export function paddleSensors(fn: (s: ImuSample) => void): () => void {
+  const stop = motionStream(fn);
+  streams.add(stop);
   return () => {
-    streams.delete(h);
-    window.removeEventListener('devicemotion', h);
+    streams.delete(stop);
+    stop();
   };
 }
 
 export type CalibStep = 'mid' | 'left' | 'right';
 
-/** Live strokes from the sensors with a calibration; returns the stop function. */
+/** the pieces of a stroke go to the server this often (ms) */
+const PULL_EVERY = 100;
+
+/**
+ * Live strokes from the sensors with a calibration; returns the stop function. `pull`: the paddle
+ * went `d` metres through the water (about 10×/s during a stroke, at once when it begins or ends).
+ */
 export function paddleStream(
   cal: Calibration,
-  on: { stroke(side: -1 | 1): void; lean(v: number): void },
+  on: { pull(side: -1 | 1, d: number, start: boolean): void; lean(v: number): void },
 ): () => void {
-  const det = new StrokeDetector(cal);
-  return gravityStream((t, g) => {
-    const s = det.push(t, g);
-    on.lean(det.lean);
-    if (s) on.stroke(s);
+  const tracker = new PaddleTracker(cal);
+  let side: -1 | 0 | 1 = 0;
+  let sum = 0;
+  let sentAt = 0;
+  const flush = (t: number, start = false) => {
+    if (side && sum > 0) on.pull(side, Math.round(sum * 1000) / 1000, start);
+    sum = 0;
+    sentAt = t;
+  };
+  return paddleSensors((s) => {
+    const step = tracker.push(s);
+    on.lean(tracker.lean);
+    if (step.start) {
+      flush(s.t);
+      side = step.start;
+    }
+    sum += step.d;
+    if (step.start) flush(s.t, true);
+    else if (sum > 0 && (tracker.state !== 'pull' || s.t - sentAt >= PULL_EVERY)) flush(s.t);
   });
 }
 
@@ -101,7 +113,8 @@ export class MotionRecorder {
       buttons: opts.buttons,
       cal: opts.cal,
       clock: opts.clock,
-      detector: { alpha: STROKE_ALPHA, enter: ENTER, leave: LEAVE, gap: STROKE_GAP_MS },
+      order: axisOrder(),
+      detector: { ...PADDLE },
     };
     const h = (e: DeviceMotionEvent) => {
       if (this.total >= REC_MAX_SAMPLES) return;
