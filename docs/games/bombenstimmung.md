@@ -28,6 +28,8 @@ one standing.
   first crate they hit. Every bomb a flame reaches goes off at once, so chains are possible. You
   can walk off your own bomb but not back onto it.
 - **Crates** sometimes leave an extra behind (see below).
+- **Beginners?** With _Start mit Blase_ on, everybody starts every round with a bubble that
+  survives one hit.
 - **Out?** With _Geister_ on, you float over the arena as a ghost and may drop **one gift** (a
   random extra, sometimes a mystery) on a free tile.
 - **Sudden death**: in the last 60 seconds walls close in from the edges in a spiral and crush
@@ -98,7 +100,7 @@ unlocks an arm skin: a bomb with a burning fuse in your hand.
 | Bohrflamme        | your flames burn through whole rows of crates                                                                             |
 | Blase             | survives one hit                                                                                                          |
 | Wundertüte        | 10 seconds of something random: reversed controls, tiny flames, bombs that drop by themselves, super speed or slow motion |
-| Atombombe         | rare, **off by default**: your bombs explode in a round blast (see below) through crates and behind pillars               |
+| Atombombe         | rare: your bombs explode in a round blast (see below) through crates and behind pillars                                   |
 
 **The nuke** fills the cross of a normal bomb with a diamond one tile smaller. With the starting
 range 2 that is just the normal cross (only with a mushroom cloud); every _Größere Explosion_
@@ -119,17 +121,18 @@ burns.
 
 ## Settings
 
-| Setting              | Default          | Range                                                              |
-| -------------------- | ---------------- | ------------------------------------------------------------------ |
-| Runden               | 5                | 1–10                                                               |
-| Rundenzeit           | 150 s            | 90–300 s (sudden death in the last 60)                             |
-| Arenen               | Automatisch      | Automatisch / Eine Arena / Zwei Arenen                             |
-| Zwischen den Runden  | Auf- und Abstieg | Auf- und Abstieg / Mischen / Fest                                  |
-| Großes Finale        | on               |                                                                    |
-| Extras in den Kisten | all but the nuke | any of the nine above                                              |
-| Start mit            | 1 bomb, range 2  | or 3 bombs, range 3, speed and kick boots                          |
-| Geister              | on               |                                                                    |
-| Karte                | Klassisch        | Klassisch / Fabrik / Raumstation / Vulkan / Jede Runde eine andere |
+| Setting              | Default                 | Range                                                              |
+| -------------------- | ----------------------- | ------------------------------------------------------------------ |
+| Runden               | 5                       | 1–10                                                               |
+| Rundenzeit           | 150 s                   | 90–300 s (sudden death in the last 60)                             |
+| Arenen               | Automatisch             | Automatisch / Eine Arena / Zwei Arenen                             |
+| Zwischen den Runden  | Auf- und Abstieg        | Auf- und Abstieg / Mischen / Fest                                  |
+| Großes Finale        | on                      |                                                                    |
+| Extras in den Kisten | all nine                | any of the nine above                                              |
+| Start mit            | 💣🔥🔥: 1 bomb, range 2 | or 💣💣💣🔥🔥🔥⚡👢: 3 bombs, range 3, speed and kick boots        |
+| Start mit Blase      | off                     | for beginners: everybody starts every round with a bubble          |
+| Geister              | on                      |                                                                    |
+| Karte                | Klassisch               | Klassisch / Fabrik / Raumstation / Vulkan / Jede Runde eine andere |
 
 ---
 

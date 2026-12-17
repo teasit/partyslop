@@ -10,7 +10,8 @@
     "final": "Grand final (two arenas)",
     "items": "Power-ups in the crates",
     "startKit": "Start with",
-    "ghosts": "Ghosts (players who are out can still drop one gift)",
+    "startBubble": "Start with a bubble",
+    "ghosts": "Ghosts",
     "how": "Hold your phone sideways: the joystick on the left walks, 💣 on the right drops a bomb, the second button sets off your oldest bomb (with the detonator). Watch the TV!",
     "map": "Map"
   },

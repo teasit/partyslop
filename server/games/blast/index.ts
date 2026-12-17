@@ -24,6 +24,7 @@ import {
   type BlastSettings,
   type BlastTypes,
   type ItemKind,
+  type Kit,
   type Layout,
   type MapKind,
   type MapSetting,
@@ -194,7 +195,11 @@ class Blast extends RoundGame<BlastTypes, BlastSettings> {
         map: this.map,
         seed: seed + id * 7919,
         pids: shuffle(pids),
-        kit: this.s.startKit === 'loaded' ? LOADED_KIT : BASIC_KIT,
+        kit: {
+          ...(this.s.startKit === 'loaded' ? LOADED_KIT : BASIC_KIT),
+          // for beginners: everybody starts with a bubble, it survives one hit
+          bubble: this.s.startBubble === true,
+        },
         items: this.s.items,
         ghosts: this.s.ghosts,
         endsAt: this.endsAt,
@@ -601,6 +606,19 @@ class Blast extends RoundGame<BlastTypes, BlastSettings> {
   }
 }
 
+/** A start kit as icons: 💣 per bomb, 🔥 per range step, then ⚡ / 👢 / … for what else it has. */
+function kitIcons(kit: Kit, icons: Record<ItemKind, string>): string {
+  return (
+    icons.bomb.repeat(kit.bombs) +
+    icons.range.repeat(kit.range) +
+    icons.speed.repeat(kit.speed) +
+    (['boots', 'fuse', 'pierce', 'bubble', 'nuke'] as const)
+      .filter((k) => kit[k])
+      .map((k) => icons[k])
+      .join('')
+  );
+}
+
 const blast: GameDef<BlastSettings, BlastTypes> = {
   id: 'blast',
   bot: blastBot,
@@ -613,6 +631,7 @@ const blast: GameDef<BlastSettings, BlastTypes> = {
     final: false,
     items: ['bomb', 'range', 'speed', 'boots', 'fuse', 'pierce', 'bubble', 'mystery', 'nuke'],
     startKit: 'loaded',
+    startBubble: false,
     ghosts: true,
     map: 'mix',
   },
@@ -621,7 +640,6 @@ const blast: GameDef<BlastSettings, BlastTypes> = {
     about:
       'Bombenstimmung: Alle laufen gleichzeitig durch ein Labyrinth aus Kisten, legen Bomben, sprengen Kisten und einander und sammeln Extras. Wer zuletzt steht, gewinnt die Runde. Ab neun Spielern laufen zwei Arenen gleichzeitig nebeneinander, die Besten steigen von Arena B in Arena A auf.',
   },
-  beta: true,
   icon: '💣',
   pausable: false,
   // emotes appear over the heads in the arena: one every 5 s per player
@@ -693,11 +711,15 @@ const blast: GameDef<BlastSettings, BlastTypes> = {
         key: 'startKit',
         type: 'select',
         default: 'basic',
+        // the kit as its items: one icon per bomb and per range step (the label is the tooltip)
+        iconOnly: true,
         options: (['basic', 'loaded'] as const).map((v) => ({
           value: v,
           label: t(`blast.kit.${v}`),
+          icon: kitIcons(v === 'loaded' ? LOADED_KIT : BASIC_KIT, icons),
         })),
       },
+      { key: 'startBubble', type: 'bool', default: false },
       { key: 'ghosts', type: 'bool', default: true },
       {
         key: 'map',
