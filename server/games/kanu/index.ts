@@ -495,17 +495,18 @@ class Kanu extends RoundGame<KanuTypes, KanuSettings> {
       case 'stroke': {
         if (this.phase !== 'race') return;
         const side = Number(msg.side) < 0 ? -1 : 1;
+        // when the player paddled, not when it arrived: strokes that bunch up on the way still count
+        const at = this.ctx.actedAt(pid);
         const fate = (f: StrokeFate) => {
           if (!this.s.training) return;
           const log = this.strokeLog.get(pid) ?? [];
-          if (log.length < REC_MAX_MARKS) log.push([this.ctx.actedAt(pid), side, f]);
+          if (log.length < REC_MAX_MARKS) log.push([at, side, f]);
           this.strokeLog.set(pid, log);
         };
-        if (Date.now() < this.goAt) return fate('early');
+        if (at < this.goAt) return fate('early');
         const p = Number(msg.p);
-        const now = Date.now();
-        if (now - (this.lastStroke.get(pid) || 0) < STROKE_GAP_MS - 30) return fate('gap');
-        this.lastStroke.set(pid, now);
+        if (at - (this.lastStroke.get(pid) || 0) < STROKE_GAP_MS - 30) return fate('gap');
+        this.lastStroke.set(pid, at);
         const b = crew.boat;
         if (b.finished !== null) return fate('finished');
         fate('ok');
