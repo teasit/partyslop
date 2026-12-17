@@ -4,7 +4,7 @@ import { useCss, screenRouter } from '/js/common/ui.js';
 import { fmtAnswer } from '/js/common/i18n.js';
 import { screen, type ScreenProps, useAttention, useOnce } from '/js/ui/screen.js';
 import { Emoji, NumberPad, PlayerIntro } from '/js/ui/components.js';
-import { useTimeLeft } from '/js/ui/time.js';
+import { barStyle, useTimeLeft } from '/js/ui/time.js';
 import type { GamePart } from '/shared/protocol.js';
 import type { PlayerApi } from '/js/common/api.js';
 import type {
@@ -72,7 +72,7 @@ function Timer({ endsAt }: { endsAt: number }) {
   const left = useTimeLeft(endsAt);
   const style = useComputed(() => {
     const f = left.fraction.value;
-    return `width:${f * 100}%;background:${f < 0.25 ? 'var(--red)' : f < 0.5 ? 'var(--yellow)' : 'var(--cyan)'}`;
+    return barStyle(f, f < 0.25 ? 'var(--red)' : f < 0.5 ? 'var(--yellow)' : 'var(--cyan)');
   });
   return (
     <div class="pkp-timer">

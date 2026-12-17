@@ -348,6 +348,11 @@ test('music: the hall belongs to the track bus – made once, a new one after a 
       const data = Array.from({ length: channels }, () => new Float32Array(len));
       return { getChannelData: (i: number) => data[i] };
     },
+    // what the tail's echo is made of
+    createDelay: () => ({ ...node(), delayTime: { value: 0 } }),
+    createBiquadFilter: () => ({ ...node(), frequency: { value: 0 }, Q: { value: 0 } }),
+    createChannelSplitter: node,
+    createChannelMerger: node,
   });
   chip.ctx = ctx;
   chip.musicGain = node();
@@ -952,4 +957,67 @@ test('music: the TV tells whether its playlist moved on by itself or a new round
     chip.stopMusic();
     undo();
   }
+});
+
+/** An engine that plays `song` without WebAudio; `played`: the steps it made notes for. */
+function playing(song: object) {
+  const chip = new Chip();
+  const { ctx, node } = fakeAudio();
+  chip.ctx = ctx;
+  chip.musicGain = node();
+  chip.musicBus = node();
+  const played: number[] = [];
+  const m = {
+    name: 'test',
+    song: { bpm: () => 150, step: (_a: unknown, s: number) => played.push(s), ...song },
+    list: null,
+    step: 0,
+    next: ctx.currentTime,
+  };
+  chip.music = m;
+  return { chip, ctx, m, played };
+}
+
+test('music: muted, the track runs on without making notes and is back in step at once', () => {
+  // a 16th at 150 bpm: 0.1 s
+  const { chip, ctx, m, played } = playing({});
+  chip.schedule(m);
+  assert.ok(played.length >= 10, 'a second ahead');
+  const bus = chip.musicBus;
+  chip.setMusicMuted(true);
+  assert.notEqual(chip.musicBus, bus, 'what was scheduled is cut');
+  played.length = 0;
+  ctx.currentTime += 4;
+  m.next = ctx.currentTime - 0.01;
+  const before = m.step;
+  chip.schedule(m);
+  assert.deepEqual(played, [], 'no notes');
+  assert.ok(m.step >= before + 10, 'the steps go on (the phones follow them)');
+  // where the track is at a time doesn't change by turning it on again
+  const start = m.next - m.step * 0.1;
+  chip.setMusicMuted(false);
+  assert.ok(Math.abs(m.next - m.step * 0.1 - start) < 1e-6, 'the same place in the track');
+  assert.ok(played[0] <= before + 1, `from now on (${played[0]}), not only a second later`);
+  assert.equal(new Set(played).size, played.length, 'no note twice');
+  // the slider at zero is silence, too
+  played.length = 0;
+  chip.setMusicLevel(0);
+  ctx.currentTime += 1;
+  chip.schedule(m);
+  assert.deepEqual(played, []);
+  chip.setMusicLevel(0.5);
+  assert.ok(played.length > 0);
+});
+
+test('music: a track with drones starts over when it is turned on again', () => {
+  const { chip, m, played } = playing({ drones: true });
+  m.step = 100;
+  chip.setMusicMuted(true);
+  chip.schedule(m);
+  assert.deepEqual(played, []);
+  let changes = 0;
+  chip.onTrackChange(() => changes++);
+  chip.setMusicMuted(false);
+  assert.equal(played[0], 0);
+  assert.equal(changes, 1, 'the phones hear about it');
 });

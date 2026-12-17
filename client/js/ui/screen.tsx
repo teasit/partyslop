@@ -111,8 +111,8 @@ export function useScreenRoot(): HTMLElement {
 }
 
 /**
- * Runs `frame(left, fraction)` on every animation frame until `endsAt` (server time) – for
- * pictures that count down (a canvas). Text and bars: useTimeLeft (./time.ts) in the JSX.
+ * Runs `frame(left, fraction)` with every tick of the countdown clock (./time.ts, 20 a second) until
+ * `endsAt` (server time) – for what isn't JSX (how tense the music is, a canvas). Text and bars: useTimeLeft (./time.ts) in the JSX.
  * `fraction`: 1 at the start, 0 at the end.
  */
 export function useCountdown(
