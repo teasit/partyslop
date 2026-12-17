@@ -1,5 +1,35 @@
 # Changelog
 
+## [0.15.0](https://github.com/teasit/partyslop/compare/v0.14.0...v0.15.0) (2026-12-17)
+
+
+### Features
+
+* **blast:** out of beta – nuke on by default, start with a bubble, kit icons ([#253](https://github.com/teasit/partyslop/issues/253)) ([3a54c69](https://github.com/teasit/partyslop/commit/3a54c69535c5718f80a9818623df16e813b1a68a))
+* **game:** Kanu-Cup – paddle a canoe with your phone, up to 8 per boat ([456c785](https://github.com/teasit/partyslop/commit/456c785ebd29f9bcd52941f2a60aed9b32f407ae))
+* **howto:** 3D how-to animations of holding and moving the phone in the intros ([8b66078](https://github.com/teasit/partyslop/commit/8b66078be0ba10ef147f0f9b95385b9c94aba6e9))
+* **kanu:** out of beta – pulling the phone moves the boat, the tilt chooses the side ([#250](https://github.com/teasit/partyslop/issues/250)) ([b0003ec](https://github.com/teasit/partyslop/commit/b0003ec76f10194fdb7a47f2a27c30ad9c84eee2))
+* **kanu:** training mode – record the phones' sensors per race, admin download ([a7373f3](https://github.com/teasit/partyslop/commit/a7373f362082bb1b91930e347802d632ed40b552))
+* **kanu:** training mode for one tester – paddle as shown, keep or delete ([#246](https://github.com/teasit/partyslop/issues/246)) ([d6b57eb](https://github.com/teasit/partyslop/commit/d6b57eba034c7fe326115152a803986849b87251))
+* **lobby:** show the image's version tag in the top-left corner ([#254](https://github.com/teasit/partyslop/issues/254)) ([7b364d5](https://github.com/teasit/partyslop/commit/7b364d5ab5b2f3bce54ee14c31ef5b6975b21141))
+* **moderator:** own voices from Piper models ([#245](https://github.com/teasit/partyslop/issues/245)) ([9480a07](https://github.com/teasit/partyslop/commit/9480a071298c8bfdf29046d8cba862707ac2a158))
+* **phone:** games played sideways stay locked in landscape for the whole game ([#249](https://github.com/teasit/partyslop/issues/249)) ([5dd2e20](https://github.com/teasit/partyslop/commit/5dd2e207b39d1034ffcaee7e1d4d14c3ac05a1cb))
+
+
+### Bug fixes
+
+* **emotes:** every player's emotes show on a PC, in every game ([#255](https://github.com/teasit/partyslop/issues/255)) ([b64451d](https://github.com/teasit/partyslop/commit/b64451d455c56c978657757e4876b26cd7a673ad))
+* **kanu:** declare the shared screen the game needs ([2b92219](https://github.com/teasit/partyslop/commit/2b92219742abe371a4b25e4c2081e85d14014a6c))
+* **kanu:** move to the Preact kit and the avatar rig after the merge of main ([8d3d13c](https://github.com/teasit/partyslop/commit/8d3d13c2acbc0ff55c925cedd1e1e4eefae61b67))
+* **kanu:** strokes count by when the player paddled, not when they arrived ([600b9ff](https://github.com/teasit/partyslop/commit/600b9fff8bb3d9f3d7764762e7c43fe786f8cd02))
+* **moderator:** games speak with the own voices too ([2a2c22e](https://github.com/teasit/partyslop/commit/2a2c22e5faa06e926c5c2c17a467c3ab2173e5ec))
+* **snapshot:** no crash when a frame is drawn before the controller is there ([e3d57a3](https://github.com/teasit/partyslop/commit/e3d57a3d15c60e45ba190ba1190f6eaf948e96e0))
+
+
+### Performance
+
+* **tv:** countdowns without layouts, a cheaper hall and no notes while muted ([#251](https://github.com/teasit/partyslop/issues/251)) ([10fcdad](https://github.com/teasit/partyslop/commit/10fcdad4b6e9f5c06da8021290f7ae804bd67a6c))
+
 ## [0.14.0](https://github.com/teasit/partyslop/compare/v0.13.0...v0.14.0) (2026-12-17)
 
 
