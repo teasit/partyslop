@@ -2,6 +2,7 @@ import { h, clear } from '/js/common/dom.js';
 import { useCss, screenRouter } from '/js/common/ui.js';
 import { timerBar } from './timer.js';
 import {
+  AxisOrderCheck,
   axisOrder,
   motionState,
   motionStream,
@@ -10,20 +11,16 @@ import {
   requestMotion,
   setAxisOrder,
 } from '/js/common/motion.js';
-import { AXIS_ORDERS, G, type ImuSample, type RawSample } from '/shared/bowling-swing.js';
+import { G, type ImuSample } from '/shared/bowling-swing.js';
 import {
-  STILL_RATE,
   SwingSession,
   headingDiff,
   headingOf,
-  orderErrors,
-  qconj,
-  qrot,
   stanceOf,
   type GolfSwing,
   type SwingEvent,
-  type V3,
 } from '/shared/golf-swing.js';
+import { STILL_RATE, qconj, qrot, type V3 } from '/shared/attitude.js';
 import {
   CALIB_SWINGS,
   CLUBS,
@@ -437,7 +434,7 @@ function swingPad(
   }
   const swings: Learnt[] = [];
   const orients: Orient[] = [];
-  const orderErr = new Map<string, number>();
+  const orderCheck = new AxisOrderCheck();
   const buf: ImuSample[] = [];
   let ses: SwingSession | null = null;
   let startedAt = 0;
@@ -453,33 +450,6 @@ function swingPad(
   const idle = () => {
     setGrip(grip, 'idle');
     setBig(t('golf.calib.start'));
-  };
-
-  /** The browser's gyro axis order: only the right one turns gravity as the accelerometer saw it. */
-  const checkOrder = (from: number): boolean => {
-    const raw: RawSample[] = buf
-      .filter((s) => s.t >= from && s.raw)
-      .map((s) => ({
-        t: s.t,
-        alpha: s.raw![0],
-        beta: s.raw![1],
-        gamma: s.raw![2],
-        ax: s.ax,
-        ay: s.ay,
-        az: s.az,
-      }));
-    if (raw.length < 10) return false;
-    const err = orderErrors(raw, AXIS_ORDERS);
-    for (const o of AXIS_ORDERS) orderErr.set(o, (orderErr.get(o) ?? 0) + (err[o] ?? 999));
-    const ranked = AXIS_ORDERS.map((o) => [o, orderErr.get(o)!] as const).sort(
-      (a, b) => a[1] - b[1],
-    );
-    const [best, second] = ranked;
-    if (best[0] !== axisOrder() && second[1] > best[1] * 1.8 + 5) {
-      setAxisOrder(best[0]);
-      return true;
-    }
-    return false;
   };
 
   const learnt = (): Calib => {
@@ -537,7 +507,7 @@ function swingPad(
       vibrate([40, 30, 40]);
       return;
     }
-    if (checkOrder(startedAt)) {
+    if (orderCheck.add(buf.filter((s) => s.t >= startedAt))) {
       setGrip(grip, 'idle');
       setBig(t('golf.calib.axes'), 'err');
       return;

@@ -19,10 +19,12 @@ the lobby, every player picks their team there; one player alone in a boat is fi
    paddle, and hold still. Then tilt it to the **left** as for a stroke on the left and hold still,
    then the same to the **right**. Each pose is taken once the phone is held still (a ring fills
    up). The race starts when everybody is ready (or when the host presses _Weiter_).
-2. **Paddle.** Tilting over to a side is one stroke on that side; bring the phone back towards the
-   middle before the same side counts again. A stroke on the **left turns the bow to the right**
+2. **Paddle.** Tilt the phone to a side, then **pull it back towards you** and reach forward again.
+   The tilt only chooses the side, the pull moves the boat: the further, the more. Short quick pulls
+   get as far as long slow ones, long quick pulls get the furthest. Held level, or just tilted, the
+   phone does nothing. A stroke on the **left turns the bow to the right**
    and vice versa – alone you have to alternate to go straight, a crew has to agree on who paddles
-   where. A crew isn't faster by numbers: every stroke moves the boat by 1/crew of a solo stroke,
+   where. A crew isn't faster by numbers: every pull moves the boat by 1/crew of a solo pull,
    so the rhythm counts.
 3. **Stay in your lane** between the red and white buoys – touching them slows you down.
 4. **Hit the gate.** A log boom blocks the river at the finish. Only a **3 m gate** per lane lets
@@ -51,7 +53,7 @@ middle of a stroke). On Android the first tap goes full screen and locks it that
 | Zeitlimit pro Rennen | 150 s   | 60–300 s |
 | Trainingsmodus       | off     |          |
 
-**Trainingsmodus:** collects paddle data to tune the stroke detection. There is no race and there
+**Trainingsmodus:** collects paddle data to tune the paddle. There is no race and there
 are no teams: **one person** tests (the host if they play, otherwise the first with a phone), the
 lobby hides the team selection and everybody else watches. After the usual setup the boat lies on
 its spot and only turns with the strokes. A round has three tests: **only left**, **only right**,

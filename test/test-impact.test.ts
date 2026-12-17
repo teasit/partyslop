@@ -37,7 +37,13 @@ test('test impact: shared code runs every test that loads it – also through th
 });
 
 test('test impact: client code runs the browser tests and its unit tests', () => {
-  const browser = ['browser', 'browser-lobby', 'browser-previews-1', 'browser-previews-2'];
+  const browser = [
+    'browser',
+    'browser-kanu',
+    'browser-lobby',
+    'browser-previews-1',
+    'browser-previews-2',
+  ];
   assert.deepEqual(names(pick('client/js/common/attention.ts')).sort(), ['attention', ...browser]);
   // public/ too: the pages, the stylesheets (with the delivery tests)
   const pub = names(pick('public/css/pixel.css'));

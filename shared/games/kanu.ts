@@ -10,8 +10,7 @@
  *   grows to the right
  * - the course is built from a seed (`buildCourse`), so the TV draws exactly what the server
  *   simulates
- * - `StrokeDetector` turns the phone's gravity vector into paddle strokes (kept here so the tests
- *   can run it without a browser)
+ * - the paddle on the phone (sensors → the way of a stroke): shared/kanu-paddle.ts
  */
 
 export const TICK_MS = 50;
@@ -28,7 +27,7 @@ const STRAIGHT_END = 30;
 const STRAIGHT_START = 12;
 export const MAX_CREW = 8;
 export const MAX_BOATS = 4;
-/** a player can't paddle faster than this (ms between two strokes) */
+/** button strokes: a player can't paddle faster than this (ms between two strokes) */
 export const STROKE_GAP_MS = 280;
 
 // ------------------------------------------------------------------ boats
@@ -87,7 +86,22 @@ export interface Boat {
  * only by rhythm).
  */
 export function stroke(b: Boat, side: -1 | 1, power: number, crew: number) {
-  const k = Math.max(0.5, Math.min(1.2, power)) / Math.max(1, crew);
+  push(b, side, Math.max(0.5, Math.min(1.2, power)) / Math.max(1, crew));
+}
+
+/** pulling the paddle this far (m) pushes as much as one button stroke */
+export const PULL_FULL = 0.3;
+/** hands can't pull faster than this on average (m/s) … */
+export const PULL_SPEED = 2;
+/** … nor further than this at once (m) */
+export const PULL_MAX = 0.9;
+
+/** The paddle was pulled `metres` through the water: every metre pushes the same, fast or slow. */
+export function pull(b: Boat, side: -1 | 1, metres: number, crew: number) {
+  push(b, side, metres / PULL_FULL / Math.max(1, crew));
+}
+
+function push(b: Boat, side: -1 | 1, k: number) {
   b.v = Math.min(MAX_SPEED, b.v + STROKE_PUSH * k);
   b.w -= side * STROKE_TURN * k;
 }
@@ -331,71 +345,6 @@ export function leanOf(cal: Calibration, g: Vec3): { l: number; r: number; lean:
   return { l, r, lean: Math.round(lean * 100) / 100 };
 }
 
-/** how fast the stroke detection follows the gravity vector (0 … 1, higher = faster) */
-export const STROKE_ALPHA = 0.35;
-
-/** a stroke starts when the phone is this far on the way to a side pose … */
-export const ENTER = 0.6;
-/** … and the next stroke on that side needs it back below this */
-export const LEAVE = 0.3;
-/**
- * Changing sides soon after a stroke needs a fuller tilt: coming back fast, the phone swings past
- * the middle (0.7 in the recordings; real strokes reach 1.0 and more).
- */
-export const ENTER_SWITCH = 0.85;
-/** for this long after a stroke the other side needs ENTER_SWITCH (ms), then ENTER is enough */
-export const SWITCH_MS = 1000;
-
-/**
- * Paddle strokes from the gravity vector: going over to a side (60 % of the way to the calibrated
- * pose) is one stroke on that side; the phone must come back (below 30 %) before that side counts
- * again. Within SWITCH_MS after a stroke the other side needs 85 %, so swinging back too far isn't
- * a stroke there. Gravity is smoothed, so shaking doesn't paddle.
- */
-export class StrokeDetector {
-  cal: Calibration;
-  g: Vec3 | null = null;
-  zone: -1 | 0 | 1 = 0;
-  lastAt = -Infinity;
-  /** the side of the last stroke */
-  lastSide: -1 | 0 | 1 = 0;
-  lean = 0;
-  /** smoothing of the gravity vector (0 … 1, higher = faster) */
-  alpha: number;
-
-  constructor(cal: Calibration, alpha = STROKE_ALPHA) {
-    this.cal = cal;
-    this.alpha = alpha;
-  }
-
-  /** A new sample (ms, gravity incl. hand acceleration); returns a stroke side or 0. */
-  push(t: number, raw: Vec3): -1 | 0 | 1 {
-    const a = this.alpha;
-    this.g = this.g
-      ? [
-          this.g[0] + (raw[0] - this.g[0]) * a,
-          this.g[1] + (raw[1] - this.g[1]) * a,
-          this.g[2] + (raw[2] - this.g[2]) * a,
-        ]
-      : raw;
-    const { l, r, lean } = leanOf(this.cal, this.g);
-    this.lean = lean;
-    if (this.zone === -1 && l < LEAVE) this.zone = 0;
-    if (this.zone === 1 && r < LEAVE) this.zone = 0;
-    let side: -1 | 0 | 1 = 0;
-    const enter = (s: -1 | 1) =>
-      this.lastSide === -s && t - this.lastAt < SWITCH_MS ? ENTER_SWITCH : ENTER;
-    if (l >= enter(-1) && l > r && this.zone !== -1) side = -1;
-    else if (r >= enter(1) && r > l && this.zone !== 1) side = 1;
-    if (!side) return 0;
-    this.zone = side;
-    if (t - this.lastAt < STROKE_GAP_MS) return 0;
-    this.lastAt = t;
-    this.lastSide = side;
-    return side;
-  }
-}
-
 /** how long the phone must be held still for a pose (ms) */
 const HOLD_MS = 900;
 /** still: the gravity direction moves less than this (degrees) within the hold time */
@@ -477,7 +426,6 @@ export const REC_MAX_EVENTS = 100;
 /**
  * One motion sample of a recording: [ms since the recording started,
  * accelerationIncludingGravity x, y, z (m/s², phone axes), rotationRate alpha, beta, gamma (°/s)].
- * The stroke detection only uses the first three; the gyro is there to try better ones.
  */
 export type KanuSample = [number, number, number, number, number, number, number];
 
@@ -498,16 +446,10 @@ export interface KanuRecHead {
   cal: Calibration | null;
   /** the server's clock when the recording started (t = 0) */
   clock: number;
-  /** the stroke detection's parameters (to replay the recording) */
-  detector: {
-    alpha: number;
-    enter: number;
-    leave: number;
-    gap: number;
-    /** 0: recorded before side changes had their own threshold */
-    enterSwitch: number;
-    switchMs: number;
-  };
+  /** which rotationRate value is which phone axis (shared/bowling-swing.ts) */
+  order?: string;
+  /** the parameters of the paddle (PADDLE in shared/kanu-paddle.ts) when it was recorded */
+  detector: Record<string, number>;
 }
 
 export interface BoatInfo {
@@ -672,7 +614,12 @@ export type KanuMsg =
   | { a: 'ready'; buttons?: boolean }
   /** back to the calibration (the TV shows the player as not ready while the race waits) */
   | { a: 'recal' }
-  /** one paddle stroke: -1 left, 1 right; power 0.5 … 1.2 */
+  /**
+   * sensors: the paddle was pulled `d` metres through the water since the last message (about 10×/s
+   * during a stroke); `start`: a new stroke begins with it
+   */
+  | { a: 'pull'; side: number; d: number; start?: boolean }
+  /** buttons and bots: one whole stroke: -1 left, 1 right; power 0.5 … 1.2 */
   | { a: 'stroke'; side: number; p?: number }
   /** how the paddle is held right now (-1.5 left … 1.5 right) – the avatar on the TV follows it */
   | { a: 'lean'; v: number }

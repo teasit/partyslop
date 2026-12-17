@@ -102,7 +102,7 @@
 .kn-move .kn-pose::before,
 .kn-move .kn-pose::after {
   transition: none;
-  animation: 1.2s ease-in-out infinite;
+  animation: 1.4s ease-in-out infinite;
 }
 .kn-move-water {
   position: absolute;
@@ -128,35 +128,41 @@
 }
 .kn-move.alternate .kn-pose::before {
   animation-name: kn-tilt-lr;
-  animation-duration: 2s;
+  animation-duration: 2.8s;
 }
 .kn-move.alternate .kn-pose::after {
   animation-name: kn-dip-lr;
-  animation-duration: 2s;
+  animation-duration: 2.8s;
 }
+/* tilted, reached forward (small), then pulled back towards the player (big) */
 @keyframes kn-tilt-l {
-  45%,
+  20% {
+    transform: rotate(-35deg) scale(0.75);
+  }
   60% {
-    transform: rotate(-35deg);
+    transform: rotate(-35deg) scale(1.2);
   }
 }
 @keyframes kn-tilt-r {
-  45%,
+  20% {
+    transform: rotate(35deg) scale(0.75);
+  }
   60% {
-    transform: rotate(35deg);
+    transform: rotate(35deg) scale(1.2);
   }
 }
 @keyframes kn-tilt-lr {
-  20%,
+  10% {
+    transform: rotate(-35deg) scale(0.75);
+  }
   30% {
-    transform: rotate(-35deg);
+    transform: rotate(-35deg) scale(1.2);
   }
-  50% {
-    transform: none;
+  60% {
+    transform: rotate(35deg) scale(0.75);
   }
-  70%,
   80% {
-    transform: rotate(35deg);
+    transform: rotate(35deg) scale(1.2);
   }
 }
 @keyframes kn-dip-l {

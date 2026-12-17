@@ -3,11 +3,12 @@
  * buttons without sensors, "Neu einstellen") – for the race and the training mode.
  */
 import { h } from '/js/common/dom.js';
-import { probeMotion, requestMotion } from '/js/common/motion.js';
+import { AxisOrderCheck, probeMotion, requestMotion } from '/js/common/motion.js';
 import type { PlayerApi } from '/js/common/api.js';
+import type { ImuSample } from '/shared/bowling-swing.js';
 import { PoseCatcher, type Calibration, type KanuTypes, type Vec3 } from '/shared/games/kanu.js';
 import {
-  gravityStream,
+  paddleSensors,
   paddleStream,
   savedCalibration,
   setCalibration,
@@ -87,14 +88,20 @@ export function calibWidget(api: Api, done: (buttons: boolean) => void) {
     };
     setStep();
     let any = false;
-    stop = gravityStream((tm, g) => {
+    // the way from pose to pose also shows how this browser orders the gyro's axes
+    const order = new AxisOrderCheck();
+    let way: ImuSample[] = [];
+    stop = paddleSensors((s) => {
       any = true;
-      const r = catcher.push(tm, g);
+      way.push(s);
+      const r = catcher.push(s.t, [s.ax, s.ay, s.az]);
       ring.style.setProperty('--p', String(r.progress));
       warn.textContent = r.far ? '' : t('kanu.player.calib.further');
       if (!r.pose) return;
       api.vibrate(60);
       cal[STEPS[step]] = r.pose;
+      if (step > 0) order.add(way);
+      way = [];
       step++;
       if (step < STEPS.length) return setStep();
       stop?.();
@@ -192,15 +199,25 @@ export function paddleControls(
     x.classList.add('hit');
   };
   const byButtons = () => el.classList.contains('buttons');
-  const doStroke = (side: -1 | 1) => {
-    if (!on.active()) return;
-    api.send({ a: 'stroke', side, p: 1 });
+  /** A stroke began (sensors) or was made (button). */
+  const showStroke = (side: -1 | 1) => {
     on.onStroke?.(side, byButtons());
     strokes++;
     count.textContent = String(strokes);
     vibrate(25);
     flash(side < 0 ? sideL : sideR);
     flash(side < 0 ? zoneL : zoneR);
+  };
+
+  const doStroke = (side: -1 | 1) => {
+    if (!on.active()) return;
+    api.send({ a: 'stroke', side, p: 1 });
+    showStroke(side);
+  };
+  const doPull = (side: -1 | 1, d: number, start: boolean) => {
+    if (!on.active()) return;
+    api.send({ a: 'pull', side, d, start });
+    if (start) showStroke(side);
   };
 
   // paddling: the sensors, or buttons (and the keyboard on a desktop)
@@ -211,7 +228,7 @@ export function paddleControls(
     const cal = savedCalibration();
     const useButtons = buttons || !cal;
     el.classList.toggle('buttons', useButtons);
-    if (!useButtons && cal) stopSensors = paddleStream(cal, { stroke: doStroke, lean: setLean });
+    if (!useButtons && cal) stopSensors = paddleStream(cal, { pull: doPull, lean: setLean });
   };
   setMode();
   const press = (side: -1 | 1) => (e: Event) => {

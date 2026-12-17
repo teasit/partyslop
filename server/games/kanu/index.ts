@@ -7,6 +7,7 @@ import {
   gateX,
   laneX,
   placePoints,
+  pull,
   stepBoat,
   stroke,
   toGo,
@@ -26,6 +27,7 @@ import {
   type TeamScore,
 } from '../../../shared/games/kanu.ts';
 import { kanuBot } from './bot.ts';
+import { PullLimit } from './pulls.ts';
 import { KanuTraining } from './practice.ts';
 import { trainingRow } from './training.ts';
 
@@ -66,6 +68,7 @@ class Kanu extends RoundGame<KanuTypes, KanuSettings> {
   calibEndsAt = 0;
   results: RaceResult[] = [];
   lastStroke = new Map<string, number>();
+  pulls = new Map<string, PullLimit>();
   strokes: [string, number][] = [];
   lean = new Map<string, number>();
   tickN = 0;
@@ -461,13 +464,25 @@ class Kanu extends RoundGame<KanuTypes, KanuSettings> {
         const p = Number(msg.p);
         if (at - (this.lastStroke.get(pid) || 0) < STROKE_GAP_MS - 30) return;
         this.lastStroke.set(pid, at);
-        const b = crew.boat;
-        if (b.finished !== null) return;
-        // the crew are those still online (a dropped phone doesn't slow the boat)
-        const aboard = crew.info.crew.filter((m) => this.ctx.isOnline(m)).length;
-        stroke(b, side, Number.isFinite(p) ? p : 1, Math.max(1, aboard));
-        this.strokes.push([pid, side]);
-        this.strokeCount.set(pid, (this.strokeCount.get(pid) || 0) + 1);
+        if (crew.boat.finished !== null) return;
+        stroke(crew.boat, side, Number.isFinite(p) ? p : 1, this.aboard(crew));
+        this.countStroke(pid, side);
+        break;
+      }
+      case 'pull': {
+        if (this.phase !== 'race') return;
+        const side = Number(msg.side) < 0 ? -1 : 1;
+        const at = this.ctx.actedAt(pid);
+        if (at < this.goAt || crew.boat.finished !== null) return;
+        let limit = this.pulls.get(pid);
+        if (!limit) this.pulls.set(pid, (limit = new PullLimit()));
+        const d = limit.take(msg.d, at);
+        if (!d) return;
+        pull(crew.boat, side, d, this.aboard(crew));
+        // the TV shows and the stats count a stroke when it begins
+        if (msg.start !== true || at - (this.lastStroke.get(pid) || 0) < STROKE_GAP_MS - 30) return;
+        this.lastStroke.set(pid, at);
+        this.countStroke(pid, side);
         break;
       }
       case 'lean': {
@@ -477,6 +492,16 @@ class Kanu extends RoundGame<KanuTypes, KanuSettings> {
       }
       default:
     }
+  }
+
+  /** The paddlers who are online (a dropped phone doesn't slow the boat). */
+  aboard(crew: Crew) {
+    return Math.max(1, crew.info.crew.filter((m) => this.ctx.isOnline(m)).length);
+  }
+
+  countStroke(pid: string, side: -1 | 1) {
+    this.strokes.push([pid, side]);
+    this.strokeCount.set(pid, (this.strokeCount.get(pid) || 0) + 1);
   }
 
   override onHost(msg: HostMsg<KanuTypes>) {
