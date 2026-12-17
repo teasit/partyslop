@@ -56,6 +56,7 @@ import type {
   PublicProfile,
   RankEntry,
   RankingInput,
+  IntroReadyMsg,
   RoomPlayer,
   SchemaField,
   ServerToHost,
@@ -234,6 +235,8 @@ export class Room {
    */
   dropped = new Set<string>();
   hostView: HostView | null = null;
+  /** the game's intro is on the TV (its view's key): who pressed "Bereit" (see IntroReady) */
+  intro: { key: string; ready: Set<string> } | null = null;
   playerViews = new Map<string, PlayerView>();
   /** pid → achievement key → { first, count } (this game) */
   earned = new Map<string, Map<string, { first: boolean; count: number }>>();
@@ -973,6 +976,58 @@ export class Room {
 
   sendHostView() {
     this.toHosts({ t: 'view', view: this.phase === 'lobby' ? null : this.hostView });
+    this.trackIntro();
+  }
+
+  // ------------------------------------------------------------ "Bereit" on intros
+
+  /** A new intro on the TV starts with nobody ready; any other screen ends it. */
+  trackIntro() {
+    const v = this.phase === 'game' && this.hostView?.screen === 'game' ? this.hostView : null;
+    const data = v?.data as { screen?: unknown; key?: unknown } | null | undefined;
+    const key = data?.screen === 'intro' ? `${v!.game}/${String(data.key ?? '')}` : null;
+    if (key === (this.intro?.key ?? null)) return;
+    this.intro = key === null ? null : { key, ready: new Set() };
+    this.sendIntroReady();
+  }
+
+  /** The players an intro waits for: online, playing, no bots. */
+  introNeed(): string[] {
+    return [...this.participants].filter((pid) => this.playsOnline(pid) && !this.bots.has(pid));
+  }
+
+  introReadyMsg(): IntroReadyMsg {
+    const r = this.intro;
+    return {
+      t: 'introReady',
+      state: r ? { ready: [...r.ready], need: this.introNeed() } : null,
+    };
+  }
+
+  sendIntroReady() {
+    const msg = this.introReadyMsg();
+    this.toHosts(msg);
+    this.toPlayers(msg);
+  }
+
+  /** A player pressed "Bereit": everybody ready (and not paused) – on as with "Weiter". */
+  onReady(pid: string) {
+    const r = this.intro;
+    if (!r || r.ready.has(pid) || !this.plays(pid) || this.bots.has(pid)) return;
+    r.ready.add(pid);
+    this.sendIntroReady();
+    this.checkIntroReady();
+  }
+
+  /** Checked after "Bereit", when somebody leaves and when the game goes on after a pause. */
+  checkIntroReady() {
+    const r = this.intro;
+    if (!r || this.pausedAt !== null) return;
+    const need = this.introNeed();
+    if (!need.length || !need.every((pid) => r.ready.has(pid))) return;
+    this.intro = null;
+    this.sendIntroReady();
+    this.game?.onHost?.({ a: 'next' });
   }
 
   // ------------------------------------------------------------ connections
@@ -998,6 +1053,7 @@ export class Room {
     }
     this.send(ws, this.roomMsgForHost(ws));
     this.send(ws, { t: 'view', view: this.phase === 'lobby' ? null : this.hostView });
+    if (this.intro) this.send(ws, this.introReadyMsg());
   }
 
   removeHost(ws: Socket) {
@@ -1133,6 +1189,8 @@ export class Room {
     }
     this.broadcastRoom();
     this.send(ws, { t: 'view', view: this.playerView(pid) });
+    // the intro waits for one more (or for this one again)
+    if (this.intro) this.sendIntroReady();
     return ws;
   }
 
@@ -1150,6 +1208,11 @@ export class Room {
       this.game?.onLeave?.(ws.pid);
       this.game?.settle?.();
       this.broadcastRoom();
+      // the intro no longer waits for them
+      if (this.intro) {
+        this.sendIntroReady();
+        this.checkIntroReady();
+      }
     }
   }
 
@@ -1227,6 +1290,7 @@ export class Room {
     this.sendHostView();
     for (const pid of this.socks.keys()) this.sendPlayerView(pid);
     this.broadcastRoom();
+    this.checkIntroReady();
   }
 
   /**
@@ -1678,6 +1742,9 @@ export class Room {
         if (this.plays(pid)) this.game?.onPlayer?.(pid, msg);
         else if (this.isAudience(pid)) this.game?.onAudience?.(pid, msg);
         this.game?.settle?.();
+        break;
+      case 'ready':
+        if (this.pausedAt === null) this.onReady(pid);
         break;
       case 'team': {
         // lobby: pick a team for the selected team game

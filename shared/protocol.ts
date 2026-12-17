@@ -918,8 +918,20 @@ export type VersionMsg = { t: 'version'; v: string };
 export type ErrorMsg = { t: 'error'; key: string; params?: Record<string, string | number> };
 export type AchievementMsg = { t: 'achievement'; pid?: string; ach: AchievementInfo };
 
+/**
+ * A game's intro (its TV view has `screen: 'intro'`): the players who pressed "Bereit" (`ready`) of
+ * those it waits for (`need`: the online players, bots left out). Everybody ready: the game goes on
+ * as if the host pressed "Weiter". null: no intro shown.
+ */
+export interface IntroReady {
+  ready: string[];
+  need: string[];
+}
+export type IntroReadyMsg = { t: 'introReady'; state: IntroReady | null };
+
 export type ServerToHost = Stamped<
   | HostRoomMsg
+  | IntroReadyMsg
   | { t: 'view'; view: HostView | null }
   | { t: 'joined'; pid: string }
   | SettingsMsg
@@ -966,6 +978,7 @@ export type SettingsMsg = {
 
 export type ServerToPlayer = Stamped<
   | PlayerRoomMsg
+  | IntroReadyMsg
   | { t: 'view'; view: PlayerView }
   /** VIP phones: the settings of a game (remote control) */
   | SettingsMsg
@@ -1059,6 +1072,8 @@ export type PlayerToServer =
   | TimeRequest
   | { t: 'emote'; id: string }
   | { t: 'team'; team: number }
+  /** "Bereit" on a game's intro (see IntroReady) */
+  | { t: 'ready' }
   /** the phone's sensors (sent after connecting and when they change) */
   | { t: 'caps'; motion: MotionState }
   /** the phone plays music or sound effects itself: send it the TV's (sent after connecting and on change) */
