@@ -52,6 +52,7 @@ import type {
   PublicProfile,
   ServerToPlayer,
   StatLine,
+  IntroReady,
 } from '/shared/protocol.js';
 import { SFX_NAMES } from '/shared/protocol.js';
 import { tvIcon, wordmark } from '../common/brand.js';
@@ -61,6 +62,7 @@ import { preloadGame } from '../common/assets.js';
 import { audio } from '../common/audio.js';
 import { soundButton } from '../common/sound-panel.js';
 import { dismissOutside } from '../common/popover.js';
+import { readyButton } from '../common/intro-ready.js';
 
 await loadI18n();
 // the phone is the controller: its screen should not go dark during a game
@@ -129,6 +131,24 @@ const header = h('header.p-header');
 // (a click in it unlocks this page's sound: the picture plays on this page's engine)
 const tvView = createTvView({ onInput: () => unlockSound() });
 const main = h('main.p-main');
+/**
+ * "Bereit!" on a game's intro: under the screen – over the TV picture when a PC shows nothing else
+ * (pc-watch: PlayerIntro with nothing to press)
+ */
+const ready = readyButton({
+  me: () => state.me?.id ?? null,
+  send: () => {
+    vibrate(10);
+    state.ws?.send({ t: 'ready' });
+  },
+});
+let readyState: IntroReady | null = null;
+function placeReady() {
+  const float = document.body.classList.contains('pc') && hasLayout('watch');
+  const parent = float ? document.body : main;
+  if (ready.el.parentNode !== parent || ready.el.nextSibling) parent.append(ready.el);
+  ready.update(readyState);
+}
 /** the emote bar: a grip (tap or pull up: the emote panel) over the row of emotes */
 const emoteRow = h('div.emote-row');
 // a mouse wheel scrolls the row sideways (a PC shows every emote in one row)
@@ -165,6 +185,7 @@ app.append(header, main, emoteBar);
 onLayoutChange(() => {
   tvView.setNative(hasLayout('whole'));
   document.body.classList.toggle('pc-watch', hasLayout('watch'));
+  placeReady();
 });
 
 // 🕹️ minigames for waiting times
@@ -312,6 +333,7 @@ function setHeader(withProfile: boolean) {
   const inLobby = withProfile && !!state.me && !!state.code;
   const pc = inLobby && isPc();
   document.body.classList.toggle('pc', pc);
+  placeReady();
   pcBar.el.classList.toggle('hidden', !pc);
   tvView.setPc(pc);
   tvView.setCode(inLobby ? state.code : null);
@@ -398,6 +420,7 @@ function screen(...children: Node[]) {
   document.body.classList.remove('pc-solo');
   clear(main).append(...children);
   main.scrollTop = 0;
+  placeReady();
 }
 /** A screen with nothing to do but watch: a PC shows only the host screen. */
 function watchScreen(...children: Node[]) {
@@ -1734,6 +1757,10 @@ function onMessage(m: ServerToPlayer) {
       break;
     case 'gameEvent':
       current.inst?.onEvent?.(m.data, m.now);
+      break;
+    case 'introReady':
+      readyState = m.state;
+      placeReady();
       break;
     case 'emotes':
       // the admin changed the emotes

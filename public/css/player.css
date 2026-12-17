@@ -1669,3 +1669,18 @@ body.tv-split:has(.pad-dock) .emote-float:not(.open) .ef-grid .emote-btn {
   cursor: nwse-resize;
   clip-path: polygon(100% 0, 100% 100%, 0 100%);
 }
+
+/* "Bereit!" on a game's intro (client/js/common/intro-ready.ts): under the screen, or hovering
+   over the TV picture when a PC shows only that (pc-watch) */
+.intro-ready {
+  padding: 8px 0 4px;
+}
+/* the bottom right corner: the emotes float in the bottom left one */
+body.pc > .intro-ready {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 40;
+  width: min(320px, 40vw);
+  padding: 0;
+}

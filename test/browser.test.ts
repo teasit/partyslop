@@ -1828,6 +1828,58 @@ test(
 );
 
 test(
+  'browser: "Bereit!" on a PC hovers over the intro – one click and the game goes on (bots aside)',
+  { skip },
+  async () => {
+    const { host, code, cookie } = await lobbyWithPlayer('ReadyPc');
+    const { page, errors, close } = await open(`/${code}`, cookie);
+    const shot = async (name: string) => {
+      if (process.env.PP_SHOT)
+        await page.screenshot({ path: `${process.env.PP_SHOT}.${name}.png` });
+    };
+    try {
+      await page.waitForSelector('.emote-float:not(.hidden) .emote-btn', { timeout: 10_000 });
+      host.send({ t: 'addBot' });
+      host.send({ t: 'select', gameId: 'memory' });
+      await host.wait(
+        (m) => m.t === 'room' && m.selectedGame === 'memory' && m.players?.length >= 2,
+        5_000,
+        'memory selected with the player and a bot',
+      );
+      host.send({ t: 'start', gameId: 'memory', settings: { pairs: 4, turnTime: 30 } });
+      await host.game('intro');
+      // only the TV picture: the button hovers over it, outside the hidden column
+      await page.waitForFunction(`document.body.classList.contains('pc-watch')`, null, {
+        timeout: 10_000,
+      });
+      const btn = page.locator('body > .intro-ready:not(.hidden) button');
+      await btn.waitFor({ state: 'visible', timeout: 5_000 });
+      // the TV picture shows who is ready
+      await page
+        .frameLocator('.tv-pane iframe')
+        .locator('.intro-ready-faces:not(.hidden) .irf-face')
+        .first()
+        .waitFor({ timeout: 10_000 });
+      await shot('ready');
+      await btn.click();
+      // the bot is not waited for: the board comes long before the intro's timer
+      await host.wait(
+        (m) => m.t === 'view' && m.view?.data?.screen && m.view.data.screen !== 'intro',
+        3_000,
+        'the game goes on',
+      );
+      await page
+        .locator('.intro-ready:not(.hidden)')
+        .waitFor({ state: 'detached', timeout: 5_000 });
+      assert.deepEqual(errors, []);
+    } finally {
+      await close();
+      host.close();
+    }
+  },
+);
+
+test(
   'browser: a PC stays on its page into the game – the PC layout hides the TV picture, an intro shows it',
   { skip },
   async () => {

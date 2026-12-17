@@ -41,6 +41,7 @@ import type { Rect } from '/shared/emote-layout.js';
 import { emoteSpot } from './emote-space.js';
 import { createTopbar, publishTopbar } from '../common/topbar.js';
 import { preloadGame } from '../common/assets.js';
+import { readyFaces } from '../common/intro-ready.js';
 import { isPhone } from '../common/device.js';
 import { playAsVip } from '../common/hosting.js';
 
@@ -507,6 +508,8 @@ const moderator = createModerator({
   subtitles: () => state.room?.moderator?.prefs.subtitles !== false,
 });
 
+const introFaces = readyFaces((pid) => state.players.get(pid));
+
 function onMessage(m: ServerToHost) {
   switch (m.t) {
     case 'room':
@@ -531,6 +534,11 @@ function onMessage(m: ServerToHost) {
     case 'view':
       state.view = m.view;
       render();
+      break;
+    // "Bereit" on a game's intro: who is ready (in a corner, over every game's intro)
+    case 'introReady':
+      if (!introFaces.el.isConnected) document.body.append(introFaces.el);
+      introFaces.update(m.state);
       break;
     case 'settings':
       current.inst?.onSettings?.(m);
