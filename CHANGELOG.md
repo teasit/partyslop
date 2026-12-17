@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.15.1](https://github.com/teasit/partyslop/compare/v0.15.0...v0.15.1) (2026-12-17)
+
+
+### Bug fixes
+
+* **audio:** lighter music engine for slow TV boxes ([#257](https://github.com/teasit/partyslop/issues/257)) ([3e238cd](https://github.com/teasit/partyslop/commit/3e238cdbe9512430557577a39bdac3dfb18511f6))
+
 ## [0.15.0](https://github.com/teasit/partyslop/compare/v0.14.0...v0.15.0) (2026-12-17)
 
 
