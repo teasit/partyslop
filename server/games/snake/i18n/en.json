@@ -23,10 +23,10 @@
   },
   "walls": {
     "death": "Deadly wall",
-    "wrap": "Open: out one side, in the other"
+    "wrap": "Open"
   },
   "boost": {
-    "s": "{n} s (then recharges)",
+    "s": "{n} s",
     "inf": "Unlimited"
   },
   "intro": {

@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { useCss, screenRouter } from '/js/common/ui.js';
 import { screen, useOnce, type ScreenProps } from '/js/ui/screen.js';
-import { Avatar } from '/js/ui/components.js';
+import { Avatar, PlayerIntro } from '/js/ui/components.js';
 import { useTimeLeft } from '/js/ui/time.js';
 import type { GamePart } from '/shared/protocol.js';
 import type { PlayerApi } from '/js/common/api.js';
@@ -27,20 +27,15 @@ export function mount(root: HTMLElement, api: Api) {
   );
 }
 
+// the rules, one panel: a PC shows only the TV picture (PlayerIntro asks for 'watch')
 function Intro({ api }: Props<'intro'>) {
   const { t } = api;
   return (
-    <div class="p-center wap">
-      <Avatar p={{ color: '#7b6cc0' }} scale={4} hd={4} head="mystery" />
-      <div class="qp-big">{t('whoami.player.getReady')}</div>
-      <div class="panel">
-        <ol class="qp-rules">
-          {[1, 2, 3, 4].map((n) => (
-            <li>{t(`whoami.intro.rule${n}`)}</li>
-          ))}
-        </ol>
-      </div>
-    </div>
+    <PlayerIntro
+      game="whoami"
+      title={t('whoami.player.getReady')}
+      rules={[1, 2, 3, 4].map((n) => t(`whoami.intro.rule${n}`))}
+    />
   );
 }
 

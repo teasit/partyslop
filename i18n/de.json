@@ -31,6 +31,11 @@
       "button": "Vollbild & quer",
       "soon": "Gespielt wird mit dem Handy quer"
     },
+    "portrait": {
+      "title": "Handy hochkant halten!",
+      "text": "Dieses Spiel geht nur im Hochformat. Ist die Bildschirmdrehung gesperrt, entsperre sie kurz.",
+      "button": "Vollbild & hochkant"
+    },
     "ok": "OK",
     "cancel": "Abbrechen",
     "save": "Speichern",
@@ -47,11 +52,16 @@
     "sure": "Sicher?",
     "points": "{n} Punkte",
     "point": "1 Punkt",
+    "coins": "{n} Münzen",
+    "coin": "1 Münze",
     "seconds": "{n} s",
     "connecting": "Verbinde…",
     "reconnecting": "Verbindung verloren – verbinde neu…",
     "howTo": "So geht's",
     "getReady": "Gleich geht's los!",
+    "ready": "Bereit!",
+    "readyWaiting": "✔ Bereit – {n} von {total}",
+    "readyCount": "Bereit: {n}/{total}",
     "watchScreen": "Schau auf den großen Bildschirm.",
     "standings": "Zwischenstand",
     "finalStandings": "Endstand",
@@ -204,18 +214,15 @@
       "lastReset": "zuletzt zurückgesetzt vor {since}"
     },
     "training": {
-      "title": "Bowling-Trainingsdaten",
-      "hint": "Würfe aus dem Trainingsmodus (Bowling-Einstellung): rohe Sensordaten der Handys, das Ziel, was gemessen wurde und wie es sich für den Spieler angefühlt hat – zum Abstimmen der Wurferkennung.",
-      "none": "Noch keine Würfe im Trainingsmodus.",
-      "count": "{n} Würfe, {labelled} bewertet",
+      "title": "Trainingsdaten",
+      "hint": "Aufnahmen aus dem Trainingsmodus der Spiele mit Bewegungssteuerung (Einstellung im Spiel): rohe Sensordaten der Handys, was das Spiel daraus gemacht hat und wie es sich für den Spieler angefühlt hat – zum Abstimmen der Erkennung.",
+      "none": "Noch keine Aufnahmen.",
+      "count": "{n} Aufnahmen, {labelled} bewertet",
       "download": "Alle herunterladen (JSON)",
       "col": {
         "when": "Wann",
         "player": "Spieler",
-        "target": "Ziel",
-        "measured": "Gemessen",
-        "label": "Gefühlt",
-        "pins": "Pins"
+        "felt": "Gefühlt"
       }
     },
     "music": {
@@ -702,6 +709,7 @@
   },
   "drawing": {
     "undo": "Zurück",
+    "redo": "Wiederholen",
     "clear": "Alles weg"
   },
   "emotions": {

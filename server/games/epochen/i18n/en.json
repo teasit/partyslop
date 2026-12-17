@@ -7,7 +7,7 @@
   "settings": {
     "length": "Game length",
     "roles": "Roles (vanguard, marksman, engineer, quartermaster)",
-    "how": "Hold your phone sideways. Send troops, buy your turret, vote together for the next age. The AI fills up uneven teams. Watch the TV!"
+    "how": "Hold your phone upright or sideways. Send troops, buy your turret, vote together for the next age. The AI fills up uneven teams. Watch the TV!"
   },
   "length": {
     "short": "Short (about 8 min)",
@@ -61,7 +61,7 @@
   "ping": {
     "push": "Attack!",
     "hold": "Hold!",
-    "save": "Save for the age!"
+    "save": "Save!"
   },
   "intro": {
     "rule1": "Send troops to the enemy base – whoever tears down the other base wins.",
@@ -69,6 +69,9 @@
     "rule3": "Gold comes over time, from kills, and faster while your front line stands on the enemy half.",
     "rule4": "Everyone has a turret slot on the tower. Pool your gold to reach the next age – the majority decides.",
     "pickRole": "Pick your role:",
+    "rolesTv": "Pick your roles on your phones!",
+    "autoRole": "Pick nothing and you get a free role.",
+    "you": "You",
     "length": "Length: {l}"
   },
   "board": {
@@ -86,7 +89,7 @@
     "gold": "+{n}"
   },
   "player": {
-    "pad": "Hold your phone sideways.",
+    "pad": "Upright or sideways – as you like.",
     "melee": "Melee",
     "ranged": "Ranged",
     "again": "Space: send again",
@@ -95,6 +98,8 @@
     "buy": "Buy",
     "upgradeTurret": "Upgrade",
     "sell": "Sell (+{n})",
+    "sellShort": "Sell",
+    "stackCost": "1 stack",
     "troops": "Troops",
     "level": "Level {n}",
     "max": "Max",

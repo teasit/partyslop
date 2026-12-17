@@ -25,6 +25,9 @@ const STABLE = [
   'muehle',
   'mutter',
   'besiedeln',
+  'zeitstrahl',
+  'snake',
+  'tretstart',
 ];
 const BETA = [...allGames.keys()].filter((id) => !STABLE.includes(id));
 

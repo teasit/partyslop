@@ -21,6 +21,7 @@ import {
 import { Board, ReviewWords, Tile, clock, langLabel, reviewGhosts, type Ghost } from './board.js';
 import { flagEmoji } from '/shared/ui-icons.js';
 import { WideFrame, WideTable, useWide } from '/js/ui/wide.js';
+import { PictureColumns } from '/js/ui/columns.js';
 import { useKeys } from '/js/ui/keys.js';
 import type { GamePart } from '/shared/protocol.js';
 import type { PlayerApi } from '/js/common/api.js';
@@ -625,21 +626,31 @@ function Play({ data: x, api }: Props<'play'>) {
         }
       />
     );
+  // a phone: one column upright; held sideways the board left, the rest right (PictureColumns)
   return (
-    <div class="g-col sbp">
-      {turnLine}
-      {timer}
-      {boardBox}
-      {verdict ? (
-        <Verdict key={`${r!.stage}:${r!.endsAt}`} x={x} api={api} />
-      ) : (
+    <PictureColumns
+      cls="g-col sbp"
+      head={
         <>
-          {rackEl}
-          {status()}
-          {buttons}
+          {turnLine}
+          {timer}
         </>
-      )}
-      {blankPicker}
-    </div>
+      }
+      picture={boardBox}
+      controls={
+        <>
+          {verdict ? (
+            <Verdict key={`${r!.stage}:${r!.endsAt}`} x={x} api={api} />
+          ) : (
+            <>
+              {rackEl}
+              {status()}
+              {buttons}
+            </>
+          )}
+          {blankPicker}
+        </>
+      }
+    />
   );
 }

@@ -319,3 +319,19 @@
 .dr-head .chip.round {
   white-space: nowrap;
 }
+
+/* a PC guesser (WideFrame corner, the TV's layout): my guess field under the guesses */
+.drp-guess {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding-top: 8px;
+  border-top: 2px solid var(--line);
+}
+.drp-wide .dr-head {
+  padding-right: 0;
+}
+.drp-wide .dr-layout {
+  grid-template-columns: minmax(220px, 17vw) minmax(0, 1fr) minmax(280px, 22vw);
+}

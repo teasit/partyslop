@@ -4,7 +4,7 @@
 
 | Players | Teams | Audience | Pause |
 | ------- | ----- | -------- | ----- |
-| 2–10    | –     | –        | ✔    |
+| 2–10    | –     | –        | ✔     |
 
 ## How to play
 
@@ -31,9 +31,9 @@ everybody else backs the losers.
 
 | Setting                | Default | Range    |
 | ---------------------- | ------- | -------- |
-| Zeit pro Pitch         | 180 s   | 60–300 s |
+| Zeit pro Pitch         | 120 s   | 60–300 s |
 | Zeit zum Investieren   | 30 s    | 15–90 s  |
-| Vorbereitungszeit      | 120 s   | 30–300 s |
+| Vorbereitungszeit      | 45 s    | 30–300 s |
 | Echte Vorbilder nennen | on      | on/off   |
 
 With _Echte Vorbilder nennen_ off, the reveal hides the real company's name and the sources.

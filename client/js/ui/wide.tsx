@@ -34,6 +34,11 @@ export function useWide(): boolean {
  * The PC layout: `stage` left (sticky, as high as the screen), `mine` and `table` as panels on
  * the right. `cls` is the game's own class on the frame, for its sizes; `fill` makes the stage as
  * high as the window.
+ *
+ * `corner`: no column on the right – the stage is the whole width (a table game laid out like the
+ * TV: the seats are on the stage) and `mine`, if any, is a small panel in its bottom left corner
+ * (`--wf-corner` wide; keep the stage's own bottom row clear of it). Without `mine` the stage holds
+ * its own controls (Kritzeln's guess field under the guesses).
  */
 export function WideFrame({
   cls,
@@ -41,22 +46,32 @@ export function WideFrame({
   mine,
   table,
   fill,
+  corner,
 }: {
   cls?: string;
   stage: ComponentChildren;
-  mine: ComponentChildren;
+  mine?: ComponentChildren;
   table?: ComponentChildren;
   /** the stage is as high as the window allows (a board that sizes itself to its box grows into it) */
   fill?: boolean;
+  /** no side column: the stage is the whole width, `mine` in the bottom left corner */
+  corner?: boolean;
 }) {
   usePageLayout('whole');
+  const has = (c: ComponentChildren) => c != null && c !== false;
   return (
-    <div class={['wf', fill ? 'fill' : '', cls || ''].filter(Boolean).join(' ')}>
+    <div
+      class={['wf', fill ? 'fill' : '', corner ? 'corner' : '', cls || '']
+        .filter(Boolean)
+        .join(' ')}
+    >
       <div class="wf-stage">{stage}</div>
-      <div class="wf-side">
-        <div class="wf-mine panel">{mine}</div>
-        {table != null && table !== false && <div class="wf-table panel">{table}</div>}
-      </div>
+      {(has(mine) || (!corner && has(table))) && (
+        <div class="wf-side">
+          {has(mine) && <div class="wf-mine panel">{mine}</div>}
+          {!corner && has(table) && <div class="wf-table panel">{table}</div>}
+        </div>
+      )}
     </div>
   );
 }

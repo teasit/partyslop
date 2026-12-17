@@ -4,32 +4,34 @@
 ![Docker Build Status](https://img.shields.io/github/actions/workflow/status/teasit/partyslop/docker.yml?logo=docker&label=beta%20build&branch=main)
 ![Tests](https://img.shields.io/github/actions/workflow/status/teasit/partyslop/tests.yml?logo=nodedotjs&label=tests&branch=main)
 
-<a href="docs/features.md"><img src="docs/partyslop.svg" alt="PARTYSLOP – friendslop for parties: phones as game pads, 17 games, pixel avatars, gold and shop, achievements, chiptune, AI moderator, arcade, VIP remote, teams and audience, Discord bot, self-hosted" width="100%"></a>
+<a href="docs/features.md"><img src="docs/partyslop.svg" alt="PARTYSLOP – friendslop for parties: phones as game pads, 19 games, pixel avatars, gold and shop, achievements, chiptune, AI moderator, arcade, VIP remote, teams and audience, Discord bot, self-hosted" width="100%"></a>
 All features in detail: [docs/features.md](docs/features.md).
 
 ## Games
 
 <img src="https://raw.githubusercontent.com/teasit/partyslop/media/partyslop.gif" alt="Bots playing a few of the games on the PARTYSLOP TV buddy's screen, channel after channel with TV static in between, ending on the PARTYSLOP wordmark" width="100%">
 
-|                                                                          | Game                                 | Docs                                                        |
-| ------------------------------------------------------------------------ | ------------------------------------ | ----------------------------------------------------------- |
-| <img src="public/img/games/quiz.svg" alt="" width="24" height="24">      | Schätzomat / Guesstimator            | [schaetzomat.md](docs/games/schaetzomat.md)                 |
-| <img src="public/img/games/poker.svg" alt="" width="24" height="24">     | Quiz Poker                           | [quiz-poker.md](docs/games/quiz-poker.md)                   |
-| <img src="public/img/games/songs.svg" alt="" width="24" height="24">     | Song Quiz                            | [song-quiz.md](docs/games/song-quiz.md)                     |
-| <img src="public/img/games/bluff.svg" alt="" width="24" height="24">     | Lügenbaron / Baron of Lies           | [luegenbaron.md](docs/games/luegenbaron.md)                 |
-| <img src="public/img/games/price.svg" alt="" width="24" height="24">     | Preisfieber / Price Fever            | [preisfieber.md](docs/games/preisfieber.md)                 |
-| <img src="public/img/games/draw.svg" alt="" width="24" height="24">      | Kritzeln / Doodle                    | [kritzeln.md](docs/games/kritzeln.md)                       |
-| <img src="public/img/games/taboo.svg" alt="" width="24" height="24">     | Wortverbot / Forbidden Words         | [wortverbot.md](docs/games/wortverbot.md)                   |
-| <img src="public/img/games/geo.svg" alt="" width="24" height="24">       | Kartenraten / Map Guess              | [kartenraten.md](docs/games/kartenraten.md)                 |
-| <img src="public/img/games/durak.svg" alt="" width="24" height="24">     | Dummkopf / Durak                     | [dummkopf.md](docs/games/dummkopf.md)                       |
-| <img src="public/img/games/quip.svg" alt="" width="24" height="24">      | Pointen Duell / Punchline Duel       | [pointen-duell.md](docs/games/pointen-duell.md)             |
-| <img src="public/img/games/mutter.svg" alt="" width="24" height="24">    | Deine Mutter Battle / Yo Mama Battle | [deine-mutter-battle.md](docs/games/deine-mutter-battle.md) |
-| <img src="public/img/games/muehle.svg" alt="" width="24" height="24">    | Mühle / Nine Men's Morris            | [muehle.md](docs/games/muehle.md)                           |
-| <img src="public/img/games/salad.svg" alt="" width="24" height="24">     | Wortsalat / Word Salad               | [wortsalat.md](docs/games/wortsalat.md)                     |
-| <img src="public/img/games/rap.svg" alt="" width="24" height="24">       | Reimschlacht / Rhyme Battle          | [reimschlacht.md](docs/games/reimschlacht.md)               |
-| <img src="public/img/games/whoami.svg" alt="" width="24" height="24">    | Wer bin ich? / Who Am I?             | [wer-bin-ich.md](docs/games/wer-bin-ich.md)                 |
-| <img src="public/img/games/memory.svg" alt="" width="24" height="24">    | Pärchenjagd / Pair Hunt              | [paerchenjagd.md](docs/games/paerchenjagd.md)               |
-| <img src="public/img/games/besiedeln.svg" alt="" width="24" height="24"> | Besiedeln / Colonize                 | [besiedeln.md](docs/games/besiedeln.md)                     |
+|                                                                           | Game                                 | Docs                                                        |
+| ------------------------------------------------------------------------- | ------------------------------------ | ----------------------------------------------------------- |
+| <img src="public/img/games/quiz.svg" alt="" width="24" height="24">       | Schätzomat / Guesstimator            | [schaetzomat.md](docs/games/schaetzomat.md)                 |
+| <img src="public/img/games/poker.svg" alt="" width="24" height="24">      | Quiz Poker                           | [quiz-poker.md](docs/games/quiz-poker.md)                   |
+| <img src="public/img/games/songs.svg" alt="" width="24" height="24">      | Song Quiz                            | [song-quiz.md](docs/games/song-quiz.md)                     |
+| <img src="public/img/games/bluff.svg" alt="" width="24" height="24">      | Lügenbaron / Baron of Lies           | [luegenbaron.md](docs/games/luegenbaron.md)                 |
+| <img src="public/img/games/price.svg" alt="" width="24" height="24">      | Preisfieber / Price Fever            | [preisfieber.md](docs/games/preisfieber.md)                 |
+| <img src="public/img/games/draw.svg" alt="" width="24" height="24">       | Kritzeln / Doodle                    | [kritzeln.md](docs/games/kritzeln.md)                       |
+| <img src="public/img/games/taboo.svg" alt="" width="24" height="24">      | Wortverbot / Forbidden Words         | [wortverbot.md](docs/games/wortverbot.md)                   |
+| <img src="public/img/games/geo.svg" alt="" width="24" height="24">        | Kartenraten / Map Guess              | [kartenraten.md](docs/games/kartenraten.md)                 |
+| <img src="public/img/games/durak.svg" alt="" width="24" height="24">      | Dummkopf / Durak                     | [dummkopf.md](docs/games/dummkopf.md)                       |
+| <img src="public/img/games/quip.svg" alt="" width="24" height="24">       | Pointen Duell / Punchline Duel       | [pointen-duell.md](docs/games/pointen-duell.md)             |
+| <img src="public/img/games/mutter.svg" alt="" width="24" height="24">     | Deine Mutter Battle / Yo Mama Battle | [deine-mutter-battle.md](docs/games/deine-mutter-battle.md) |
+| <img src="public/img/games/muehle.svg" alt="" width="24" height="24">     | Mühle / Nine Men's Morris            | [muehle.md](docs/games/muehle.md)                           |
+| <img src="public/img/games/salad.svg" alt="" width="24" height="24">      | Wortsalat / Word Salad               | [wortsalat.md](docs/games/wortsalat.md)                     |
+| <img src="public/img/games/rap.svg" alt="" width="24" height="24">        | Reimschlacht / Rhyme Battle          | [reimschlacht.md](docs/games/reimschlacht.md)               |
+| <img src="public/img/games/whoami.svg" alt="" width="24" height="24">     | Wer bin ich? / Who Am I?             | [wer-bin-ich.md](docs/games/wer-bin-ich.md)                 |
+| <img src="public/img/games/memory.svg" alt="" width="24" height="24">     | Pärchenjagd / Pair Hunt              | [paerchenjagd.md](docs/games/paerchenjagd.md)               |
+| <img src="public/img/games/besiedeln.svg" alt="" width="24" height="24">  | Besiedeln / Colonize                 | [besiedeln.md](docs/games/besiedeln.md)                     |
+| <img src="public/img/games/zeitstrahl.svg" alt="" width="24" height="24"> | Zeitstrahl / Timeline                | [zeitstrahl.md](docs/games/zeitstrahl.md)                   |
+| <img src="public/img/games/snake.svg" alt="" width="24" height="24">      | Schlangengrube / Snake Pit           | [schlangengrube.md](docs/games/schlangengrube.md)           |
 
 See also the game specific documentation: [docs/games/](docs/games/)
 
@@ -42,8 +44,8 @@ How far each language is translated. To add or complete one, see
 
 | Language       | UI strings | Playable games |
 | -------------- | ---------- | -------------- |
-| Deutsch (`de`) | 100 %      | 17 / 17        |
-| English (`en`) | 99 %       | 16 / 17        |
+| Deutsch (`de`) | 100 %      | 20 / 20        |
+| English (`en`) | 99 %       | 19 / 20        |
 
 Playable games count the games of the release image (`:latest`). Missing UI strings fall back to German.
 
@@ -55,8 +57,8 @@ Playable games count the games of the release image (`:latest`). Missing UI stri
 | <img src="public/img/games/quiz.svg" alt="" width="24" height="24">       | Schätzomat / Guesstimator                           | 3,825 | 100  |
 | <img src="public/img/games/poker.svg" alt="" width="24" height="24">      | Quiz Poker                                          | 3,825 | 100  |
 | <img src="public/img/games/songs.svg" alt="" width="24" height="24">      | Song Quiz                                           | 609   | –    |
-| <img src="public/img/games/zeitstrahl.svg" alt="" width="24" height="24"> | Zeitstrahl / Timeline (beta)                        | 212   | 100  |
-| <img src="public/img/games/tretstart.svg" alt="" width="24" height="24">  | Tretstart / Seed Money (beta)                       | 180   | 50   |
+| <img src="public/img/games/zeitstrahl.svg" alt="" width="24" height="24"> | Zeitstrahl / Timeline                               | 212   | 100  |
+| <img src="public/img/games/tretstart.svg" alt="" width="24" height="24">  | Tretstart / Seed Money                              | 180   | 50   |
 | <img src="public/img/games/whoami.svg" alt="" width="24" height="24">     | Wer bin ich? / Who Am I?                            | 406   | 38   |
 | <img src="public/img/games/bluff.svg" alt="" width="24" height="24">      | Lügenbaron / Baron of Lies                          | 545   | 100  |
 | <img src="public/img/games/price.svg" alt="" width="24" height="24">      | Preisfieber / Price Fever                           | 223   | 100  |
@@ -72,13 +74,14 @@ Playable games count the games of the release image (`:latest`). Missing UI stri
 | <img src="public/img/games/schrabbeln.svg" alt="" width="24" height="24"> | Schrabbeln (beta)                                   | ✓     | ✓    |
 | <img src="public/img/games/memory.svg" alt="" width="24" height="24">     | Pärchenjagd / Pair Hunt                             | ✓     | ✓    |
 | <img src="public/img/games/bowling.svg" alt="" width="24" height="24">    | Bowling (beta)                                      | ✓     | ✓    |
+| <img src="public/img/games/kanu.svg" alt="" width="24" height="24">       | Kanu-Cup / Canoe Cup (beta)                         | ✓     | ✓    |
 | <img src="public/img/games/golf.svg" alt="" width="24" height="24">       | Golf (beta)                                         | ✓     | ✓    |
 | <img src="public/img/games/snapshot.svg" alt="" width="24" height="24">   | Schnappschuss Spektakel / Snapshot Spectacle (beta) | ✓     | ✓    |
 | <img src="public/img/games/salad.svg" alt="" width="24" height="24">      | Wortsalat / Word Salad                              | 180   | 90   |
 | <img src="public/img/games/rap.svg" alt="" width="24" height="24">        | Reimschlacht / Rhyme Battle                         | 48    | 50   |
 | <img src="public/img/games/blast.svg" alt="" width="24" height="24">      | Bombenstimmung / Blast Party (beta)                 | ✓     | ✓    |
 | <img src="public/img/games/horde.svg" alt="" width="24" height="24">      | Hordenalarm / Horde Alert (beta)                    | ✓     | ✓    |
-| <img src="public/img/games/snake.svg" alt="" width="24" height="24">      | Schlangengrube / Snake Pit (beta)                   | ✓     | ✓    |
+| <img src="public/img/games/snake.svg" alt="" width="24" height="24">      | Schlangengrube / Snake Pit                          | ✓     | ✓    |
 | <img src="public/img/games/epochen.svg" alt="" width="24" height="24">    | Epochenschlacht / Age Clash (beta)                  | ✓     | ✓    |
 | <img src="public/img/games/wimmel.svg" alt="" width="24" height="24">     | Wimmelbild / Seek & Find (beta)                     | ✓     | ✓    |
 | <img src="public/img/games/tanks.svg" alt="" width="24" height="24">      | Panzerschlacht / Tank Clash (beta)                  | ✓     | ✓    |
@@ -156,16 +159,16 @@ listed in [Configuration](docs/configuration.md).
 Folders mounted into the container to share content with partyslop. Everything except `/data` is
 optional. The format of each share is described in its own document:
 
-| Path         | Content                                                                                                                                                                                                                          | Format                                                                                                                                        |
-| ------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| `/data`      | Database (`db.json`: profiles, stats, achievements, devices), uploaded avatars, image and map cache, TLS certificate, Bowling training data. **Back this up.** Writable; the container fixes its owner on start (`PUID`/`PGID`). | managed by partyslop                                                                                                                          |
-| `/questions` | Your own estimation questions (Schätzomat, Quiz Poker).                                                                                                                                                                          | [Question files](docs/shares/questions.md)                                                                                                    |
-| `/emotes`    | Emotes: your pictures plus the emoji list and settings from the admin page (writable).                                                                                                                                           | [Emotes](docs/shares/emotes.md)                                                                                                               |
-| `/music`     | Downloaded songs + `library.json`, and your own audio files (Song Quiz). Writable.                                                                                                                                               | [Song Quiz → Music](docs/games/song-quiz.md#music-music)                                                                                      |
-| `/drawings`  | Kritzeln pictures saved by VIPs. Writable (e.g. a NAS share).                                                                                                                                                                    | [Kritzeln → Saved pictures](docs/games/kritzeln.md#saved-pictures-drawings)                                                                   |
-| `/songs`     | Your own song lists (Song Quiz).                                                                                                                                                                                                 | [Song Quiz → Song lists](docs/games/song-quiz.md#song-lists-songs)                                                                            |
-| `/figures`   | Your own figures for „Wer bin ich?“ (`*.txt` + pictures).                                                                                                                                                                        | [Wer bin ich? → Own figures](docs/games/wer-bin-ich.md#own-figures-figures)                                                                   |
-| `/content`   | Your own content for the other games (one sub folder per game), Karaoke songs and shop items.                                                                                                                                    | [Content files](docs/shares/content.md), [Karaoke songs](docs/games/karaoke.md#songs-contentkaraoke), [Shop items](docs/shares/shop-items.md) |
+| Path         | Content                                                                                                                                                                                                                                                          | Format                                                                                                                                        |
+| ------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| `/data`      | Database (`db.json`: profiles, stats, achievements, devices), uploaded avatars, image and map cache, TLS certificate, training data of the motion games (Bowling, Kanu-Cup). **Back this up.** Writable; the container fixes its owner on start (`PUID`/`PGID`). | managed by partyslop                                                                                                                          |
+| `/questions` | Your own estimation questions (Schätzomat, Quiz Poker).                                                                                                                                                                                                          | [Question files](docs/shares/questions.md)                                                                                                    |
+| `/emotes`    | Emotes: your pictures plus the emoji list and settings from the admin page (writable).                                                                                                                                                                           | [Emotes](docs/shares/emotes.md)                                                                                                               |
+| `/music`     | Downloaded songs + `library.json`, and your own audio files (Song Quiz). Writable.                                                                                                                                                                               | [Song Quiz → Music](docs/games/song-quiz.md#music-music)                                                                                      |
+| `/drawings`  | Kritzeln pictures saved by VIPs. Writable (e.g. a NAS share).                                                                                                                                                                                                    | [Kritzeln → Saved pictures](docs/games/kritzeln.md#saved-pictures-drawings)                                                                   |
+| `/songs`     | Your own song lists (Song Quiz).                                                                                                                                                                                                                                 | [Song Quiz → Song lists](docs/games/song-quiz.md#song-lists-songs)                                                                            |
+| `/figures`   | Your own figures for „Wer bin ich?“ (`*.txt` + pictures).                                                                                                                                                                                                        | [Wer bin ich? → Own figures](docs/games/wer-bin-ich.md#own-figures-figures)                                                                   |
+| `/content`   | Your own content for the other games (one sub folder per game), Karaoke songs and shop items.                                                                                                                                                                    | [Content files](docs/shares/content.md), [Karaoke songs](docs/games/karaoke.md#songs-contentkaraoke), [Shop items](docs/shares/shop-items.md) |
 
 Text content is rescanned whenever the lobby is opened (or shows the game) – no restart needed.
 Images (emotes, shop items) are read on start; emotes are also managed on the admin page (upload, sticker editor, rescan). Examples of every share:

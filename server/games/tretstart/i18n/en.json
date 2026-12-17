@@ -66,6 +66,7 @@
     "cash": "Balance",
     "max": "at most {n}",
     "investNow": "Invest",
+    "confirm": "Confirm investment",
     "skip": "Don't invest",
     "noReturn": "If you don't invest now, you can't later.",
     "sent": "You invested {n}.",

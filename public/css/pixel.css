@@ -259,6 +259,17 @@ img.emoji.inline {
   height: 1.15em;
   vertical-align: -0.2em;
 }
+/* CoinButton: label, price and coin on one line */
+.coin-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  white-space: nowrap;
+}
+.coin-btn img.emoji {
+  flex: none;
+}
 
 /* --------------------------------------------------------------- checkbox */
 .check {
@@ -726,6 +737,14 @@ img.emoji.inline {
 .zoom-btn:active {
   background: #4a3a80;
 }
+/* the buttons in a column of their own beside the picture (ZoomView's `controls`) */
+.zoom-ctl.side {
+  position: static;
+}
+.zoom-ctl.side .zoom-btn {
+  width: 44px;
+  height: 44px;
+}
 
 /* --------------------------------------------- bust (client/js/common/bust.ts) */
 /* the avatar cut off above the hips (its canvas is clipped at the waist, see bust.ts): the box is
@@ -846,6 +865,11 @@ img.emoji.inline {
 .sound-wrap {
   position: relative;
   display: flex;
+}
+/* while a popover is open (client/js/common/popover.ts) a click on an iframe – a PC's host screen,
+   the TV picture – reaches the page and closes it */
+html.popover-open iframe {
+  pointer-events: none;
 }
 .sound-pop {
   position: fixed;

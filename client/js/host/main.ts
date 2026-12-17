@@ -41,6 +41,7 @@ import type { Rect } from '/shared/emote-layout.js';
 import { emoteSpot } from './emote-space.js';
 import { createTopbar, publishTopbar } from '../common/topbar.js';
 import { preloadGame } from '../common/assets.js';
+import { readyFaces } from '../common/intro-ready.js';
 import { isPhone } from '../common/device.js';
 import { playAsVip } from '../common/hosting.js';
 
@@ -87,6 +88,7 @@ const embed = new URLSearchParams(location.search).has('embed');
  * `data-control`: the owner plays on a big screen – the TV lobby in the player page with the VIP's
  * buttons (no TV of its own: the server takes the lobby commands from it while its host login is
  * the lobby's owner, Room.onPanelMessage).
+ * `data-pc`: on a PC – no background of its own (body.see-through), the page's grid shows through.
  */
 const frame = embed ? (window.frameElement as HTMLElement | null) : null;
 const isSpeaker = () => !!frame?.hasAttribute('data-speaker');
@@ -343,7 +345,11 @@ if (frame) {
   onRoles();
   new MutationObserver(onRoles).observe(frame, {
     attributeFilter: ['data-speaker', 'data-control'],
-  });
+  }); // `data-pc`: the picture beside a PC's own layout – see-through, so the page's grid goes on
+  // behind it instead of a scaled-down second grid with smaller squares
+  const onPc = () => document.body.classList.toggle('see-through', frame.hasAttribute('data-pc'));
+  onPc();
+  new MutationObserver(onPc).observe(frame, { attributeFilter: ['data-pc'] });
 }
 const topbar = createTopbar({
   send: (cmd) => ws.send({ t: cmd }),
@@ -502,6 +508,8 @@ const moderator = createModerator({
   subtitles: () => state.room?.moderator?.prefs.subtitles !== false,
 });
 
+const introFaces = readyFaces((pid) => state.players.get(pid));
+
 function onMessage(m: ServerToHost) {
   switch (m.t) {
     case 'room':
@@ -526,6 +534,11 @@ function onMessage(m: ServerToHost) {
     case 'view':
       state.view = m.view;
       render();
+      break;
+    // "Bereit" on a game's intro: who is ready (in a corner, over every game's intro)
+    case 'introReady':
+      if (!introFaces.el.isConnected) document.body.append(introFaces.el);
+      introFaces.update(m.state);
       break;
     case 'settings':
       current.inst?.onSettings?.(m);

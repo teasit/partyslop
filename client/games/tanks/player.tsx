@@ -6,6 +6,7 @@ import { screen, type ScreenProps, useAttention, useGameEvent } from '/js/ui/scr
 import { Emoji, Face, PlayerIntro, TimerBar } from '/js/ui/components.js';
 import { ZoomView } from '/js/common/zoom.js';
 import { useWide } from '/js/ui/wide.js';
+import { usePageLayout } from '/js/ui/layout.js';
 import {
   bomberRun,
   clampAngle,
@@ -27,7 +28,7 @@ import {
   type World,
 } from '/shared/games/tanks.js';
 import { Battlefield, type Look } from './scene.js';
-import { WEAPON_ICON, Wind } from './host.js';
+import { Top, WEAPON_ICON, Wind } from './host.js';
 import type { PlayerApi } from '/js/common/api.js';
 
 type Api = PlayerApi<TanksTypes>;
@@ -352,6 +353,10 @@ function Play({ data: x, api }: Props<'play'>) {
 
   const pad = useRef<HTMLDivElement>(null);
   const wide = useWide();
+  // the PC layout is the whole game (WideFrame does this for the other games): no TV picture
+  // beside it – squeezed into the column next to the picture, the controls ran out of the window
+  // and the keys went to the picture once it was clicked
+  usePageLayout('whole', () => wide);
   const mapBox = useRef<HTMLDivElement>(null);
   const map = useRef<HTMLCanvasElement | null>(null);
   useEffect(() => {
@@ -659,8 +664,11 @@ function Play({ data: x, api }: Props<'play'>) {
   const others = x.tanks.filter((tk) => tk.pid !== x.me);
   return (
     // a PC: the battlefield big on the left (clicked or dragged there), my tank, the controls and
-    // the others on the right – the frame's grid (.wf), the map widget stays where it is
+    // the others on the right, below the hovering top bar – the frame's grid (.wf), the map widget
+    // stays where it is
     <div class={`g-col tk-pad${act ? '' : ' locked'}${wide ? ' wf' : ''}`} ref={pad}>
+      {/* a PC: the TV's line above the battlefield (round, turn, wind, clock) – it looks like the TV */}
+      {wide && <Top api={api} x={x} />}
       <div class="tk-head">
         <span class="tk-me" style={{ '--tc': x.team?.color || 'transparent' }}>
           <Face p={api.player(x.me)} size={26} />

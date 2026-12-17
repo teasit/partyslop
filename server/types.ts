@@ -35,7 +35,8 @@ import type {
 import type { ModeratorService } from './moderator/index.ts';
 import type { StoredUsage } from './moderator/usage.ts';
 
-export type { GamePart, GameTypes, HostMsg } from '../shared/protocol.ts';
+export type { GamePart, GameTypes, HostMsg, TrainingRow } from '../shared/protocol.ts';
+import type { TrainingRow } from '../shared/protocol.ts';
 
 // ------------------------------------------------------------------ stored data (data/db.json)
 
@@ -444,6 +445,11 @@ export interface GameDef<S = any, G = any> {
    */
   countContent?(lang: string): number;
   achievements?: GameAchievement[];
+  /**
+   * Games with a training mode (raw sensor data saved with server/kit/training.ts): one saved
+   * record as a row of the admin page's training panel, which lists and downloads them.
+   */
+  training?: { row(rec: any): TrainingRow };
   /** keys of profile.stats.games.<id> shown in the profile */
   stats?: string[];
   settingsSchema(deps: Deps): SchemaField[] | Promise<SchemaField[]>;

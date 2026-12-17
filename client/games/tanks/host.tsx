@@ -171,6 +171,47 @@ const Names = memo(function Names({
   );
 });
 
+/** the line above the battlefield: round, turn, wind and the aiming clock – on the TV, and above
+ *  the battlefield of a PC that plays without one (player.tsx), so both look alike */
+export function Top({
+  api,
+  x,
+}: {
+  api: { t: Api['t']; serverNow(): number };
+  x: Pick<
+    Extract<TanksHostView, { screen: 'play' }>,
+    'round' | 'rounds' | 'turn' | 'maxTurns' | 'wind' | 'phase' | 'endsAt'
+  >;
+}) {
+  const { t } = api;
+  const cur = useRef(x);
+  cur.current = x;
+  const clock = useSignal('');
+  const hot = useSignal(false);
+  useLayoutEffect(() => {
+    const step = () => {
+      const c = cur.current;
+      const left = Math.max(0, c.endsAt - api.serverNow());
+      clock.value = c.phase === 'aim' ? `⏱ ${Math.ceil(left / 1000)}` : '⏱ –';
+      hot.value = c.phase === 'aim' && left < 5000;
+    };
+    const loop = setInterval(step, 200);
+    return () => clearInterval(loop);
+  }, []);
+  return (
+    <div class="tk-top">
+      <span class="chip tk-round">{t('tanks.board.round', { n: x.round, total: x.rounds })}</span>
+      <span class={x.turn === x.maxTurns ? 'chip tk-turn last' : 'chip tk-turn'}>
+        {t('tanks.board.turn', { n: x.turn, total: x.maxTurns })}
+      </span>
+      <span class="tk-windbox">
+        <Wind api={api} wind={x.wind} />
+      </span>
+      <span class={hot.value ? 'chip tk-clock hot' : 'chip tk-clock'}>{clock}</span>
+    </div>
+  );
+}
+
 function Play({ data: x, api }: Props<'play'>) {
   const { t, audio } = api;
   useMusic('rave', { intensity: 0.25 });
@@ -345,19 +386,6 @@ function Play({ data: x, api }: Props<'play'>) {
     redraw();
   }, [x]);
 
-  const clock = useSignal('');
-  const hot = useSignal(false);
-  useLayoutEffect(() => {
-    const step = () => {
-      const c = cur.current;
-      const left = Math.max(0, c.endsAt - api.serverNow());
-      clock.value = c.phase === 'aim' ? `⏱ ${Math.ceil(left / 1000)}` : '⏱ –';
-      hot.value = c.phase === 'aim' && left < 5000;
-    };
-    const loop = setInterval(step, 200);
-    return () => clearInterval(loop);
-  }, []);
-
   useGameEvent<TanksHostEvent>((e) => {
     if (e.e === 'aim') {
       field.current?.aim(e.t);
@@ -410,16 +438,7 @@ function Play({ data: x, api }: Props<'play'>) {
   const sprites = field.current?.tanks;
   return (
     <div class="tk-play">
-      <div class="tk-top">
-        <span class="chip tk-round">{t('tanks.board.round', { n: x.round, total: x.rounds })}</span>
-        <span class={x.turn === x.maxTurns ? 'chip tk-turn last' : 'chip tk-turn'}>
-          {t('tanks.board.turn', { n: x.turn, total: x.maxTurns })}
-        </span>
-        <span class="tk-windbox">
-          <Wind api={api} wind={x.wind} />
-        </span>
-        <span class={hot.value ? 'chip tk-clock hot' : 'chip tk-clock'}>{clock}</span>
-      </div>
+      <Top api={api} x={x} />
       <div class="tk-stage" ref={stage}>
         <Names api={api} tanks={first.tanks} els={nameEls} />
         <div class="tk-labels">

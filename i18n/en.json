@@ -31,6 +31,11 @@
       "button": "Full screen & sideways",
       "soon": "This game is played with your phone sideways"
     },
+    "portrait": {
+      "title": "Hold your phone upright!",
+      "text": "This game only works in portrait. If screen rotation is locked, unlock it for now.",
+      "button": "Full screen & upright"
+    },
     "ok": "OK",
     "cancel": "Cancel",
     "save": "Save",
@@ -47,11 +52,16 @@
     "sure": "Sure?",
     "points": "{n} points",
     "point": "1 point",
+    "coins": "{n} coins",
+    "coin": "1 coin",
     "seconds": "{n} s",
     "connecting": "Connecting…",
     "reconnecting": "Connection lost – reconnecting…",
     "howTo": "How to play",
     "getReady": "Get ready!",
+    "ready": "Ready!",
+    "readyWaiting": "✔ Ready – {n} of {total}",
+    "readyCount": "Ready: {n}/{total}",
     "watchScreen": "Look at the big screen.",
     "standings": "Standings",
     "finalStandings": "Final standings",
@@ -204,18 +214,15 @@
       "lastReset": "last reset {since} ago"
     },
     "training": {
-      "title": "Bowling training data",
-      "hint": "Throws from training mode (a Bowling setting): raw sensor data of the phones, the target, what was measured and how it felt to the player – for tuning the throw detection.",
-      "none": "No throws in training mode yet.",
-      "count": "{n} throws, {labelled} rated",
+      "title": "Training data",
+      "hint": "Recordings from the training mode of the motion-controlled games (a game setting): raw sensor data of the phones, what the game made of it and how it felt to the player – for tuning the detection.",
+      "none": "No recordings yet.",
+      "count": "{n} recordings, {labelled} rated",
       "download": "Download all (JSON)",
       "col": {
         "when": "When",
         "player": "Player",
-        "target": "Target",
-        "measured": "Measured",
-        "label": "Felt",
-        "pins": "Pins"
+        "felt": "Felt"
       }
     },
     "music": {
@@ -702,6 +709,7 @@
   },
   "drawing": {
     "undo": "Undo",
+    "redo": "Redo",
     "clear": "Clear all"
   },
   "emotions": {

@@ -140,6 +140,12 @@
     "method": {
       "position": "Positionen",
       "plane": "Schwungebene"
+    },
+    "col": {
+      "target": "Ziel",
+      "measured": "Gemessen",
+      "pins": "Pins",
+      "samples": "Samples"
     }
   }
 }

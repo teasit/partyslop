@@ -329,19 +329,44 @@ describe('epochen over the network', () => {
         lone.commanders.some((c: Msg) => c.ai),
         'an AI joined the smaller team',
       );
-      // roles: once per team
+      // the intro has no roles: a role sent now is ignored
+      phones[0].ws.send({ t: 'game', a: 'role', role: 'marksman' });
+      const ph = await phones[0].ws.game('intro');
+      assert.equal(ph.role, undefined, 'the intro view carries no roles');
+      host.send({ t: 'next' });
+      // the roles: a screen of their own, about 15 s
+      const roles = await host.game('roles');
+      assert.ok(roles.endsAt - Date.now() > 10_000 && roles.endsAt - Date.now() <= 15_500);
+      const pr = await phones[0].ws.game('roles');
+      assert.equal(pr.role, null, 'the role sent in the intro was ignored');
+      assert.equal(typeof pr.color, 'string');
+      assert.equal(typeof pr.teamName, 'string');
+      // once per team; another free one switches; nonsense is refused
+      phones[0].ws.send({ t: 'game', a: 'role', role: 'marksman' });
+      await phones[0].ws.game('roles', (d: Msg) => d.role === 'marksman');
       phones[0].ws.send({ t: 'game', a: 'role', role: 'engineer' });
+      await phones[0].ws.game('roles', (d: Msg) => d.role === 'engineer');
       phones[1].ws.send({ t: 'game', a: 'role', role: 'engineer' });
       phones[1].ws.send({ t: 'game', a: 'role', role: 'nonsense' });
-      const after = await host.game('intro', (d: Msg) =>
+      const seen = await phones[1].ws.game('roles', (d: Msg) =>
+        d.taken.some((x: Msg) => x.role === 'engineer'),
+      );
+      assert.deepEqual(seen.taken, [{ role: 'engineer', pid: phones[0].pid }]);
+      assert.equal(seen.role, null, 'a taken role is refused');
+      const after = await host.game('roles', (d: Msg) =>
         d.teams.some((t: Msg) => t.commanders.some((c: Msg) => c.role === 'engineer')),
       );
       const team0 = after.teams.find((t: Msg) =>
         t.commanders.some((c: Msg) => c.id === phones[0].pid),
       );
       assert.equal(team0.commanders.filter((c: Msg) => c.role === 'engineer').length, 1);
-      host.send({ t: 'next' });
-      await host.game('play');
+      // everybody has one: the battle starts before the time is up, the AI got a free role
+      phones[1].ws.send({ t: 'game', a: 'role', role: 'vanguard' });
+      phones[2].ws.send({ t: 'game', a: 'role', role: 'vanguard' });
+      const play = await host.game('play', undefined, 5000);
+      assert.ok(play.teams.every((t: Msg) => t.commanders.every((c: Msg) => c.role)));
+      // a role in the battle is ignored
+      phones[0].ws.send({ t: 'game', a: 'role', role: 'quartermaster' });
       const pv = await phones[0].ws.game('play');
       assert.equal(pv.me.role, 'engineer');
       assert.equal(pv.me.stacks, 3);
@@ -362,6 +387,25 @@ describe('epochen over the network', () => {
       // too poor for the next age
       phones[0].ws.send({ t: 'game', a: 'ageup' });
       await phones[0].ws.event((e: Msg) => e.e === 'denied', 3000, 'denied');
+      host.send({ t: 'abort' });
+      await sleep(200);
+      host.close();
+      for (const p of phones) p.ws.close();
+    },
+  );
+  test(
+    'epochen: without roles the intro leads straight into the battle',
+    { timeout: 20_000 },
+    async () => {
+      const { host, phones } = await setupTable(srv, ['Dee', 'Eli']);
+      host.send({ t: 'select', gameId: 'epochen' });
+      await host.wait((m) => m.t === 'room' && m.selectedGame === 'epochen');
+      host.send({ t: 'start', gameId: 'epochen', settings: { length: 'short', roles: false } });
+      await host.game('intro');
+      host.send({ t: 'next' });
+      await host.game('play');
+      const pv = await phones[0].ws.game('play');
+      assert.equal(pv.me.role, null);
       host.send({ t: 'abort' });
       await sleep(200);
       host.close();

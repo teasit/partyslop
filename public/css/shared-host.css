@@ -619,7 +619,54 @@
   height: auto;
 }
 
+/* the TV picture beside a PC's own layout (data-pc on the frame): see-through – the player page's
+   grid goes on behind it, not a second one scaled down with the picture (smaller squares) */
+html:has(body.embed.see-through),
+body.embed.see-through {
+  background: transparent;
+}
 /* the TV picture inside the player page (/tv/<CODE>?embed, client/js/common/tvview.ts): silent */
 body.embed .sound-hint {
   display: none !important;
+}
+
+/* who pressed "Bereit" on a game's intro (client/js/common/intro-ready.ts): the top left corner
+   (the top bar has the right one, a PC's emotes the bottom left one) */
+.intro-ready-faces {
+  position: fixed;
+  left: 1.5vw;
+  top: 2vh;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 0.8vw;
+  padding: 0.6vh 0.8vw;
+  background: var(--panel);
+  box-shadow: 0 0 0 4px var(--line);
+  pointer-events: none;
+}
+.irf-label {
+  font-size: 1rem;
+}
+.irf-faces {
+  display: flex;
+  gap: 0.5vw;
+}
+.irf-face {
+  position: relative;
+  opacity: 0.4;
+  filter: grayscale(0.8);
+}
+.irf-face.done {
+  opacity: 1;
+  filter: none;
+}
+.irf-face .tick {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  background: var(--green);
+  color: var(--line);
+  font-size: 0.7rem;
+  padding: 0 0.2em;
 }
