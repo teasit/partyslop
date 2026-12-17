@@ -674,6 +674,7 @@ const kanu: GameDef<KanuSettings, KanuTypes> = {
   maxPlayers: MAX_BOATS * MAX_CREW,
   teams: { min: 1, max: MAX_BOATS, minPerTeam: 1 },
   needs: ['motion'],
+  screen: 'shared',
   moderator: {
     talk: 0.3,
     about:
