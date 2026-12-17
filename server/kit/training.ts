@@ -2,8 +2,8 @@
  * Training data of the games with sensor controls (Bowling, Kanu-Cup …): in a game's training
  * mode every throw / race is saved as one JSON file in <DATA_DIR>/<game>-training/ – the raw
  * sensor data from the phone with what the game made of it and (later) how the player felt it
- * went. The admin page lists them per game (GameDef.training) and downloads them all at once, to
- * tune the detection; test fixtures can be made from them.
+ * went. The admin page lists them per game (GameDef.training), downloads them all at once, to
+ * tune the detection, and deletes them; test fixtures can be made from them.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -97,6 +97,20 @@ export function exportTraining(dataDir: string, game: string): string {
     fs.readFileSync(path.join(dir, s.file), 'utf8'),
   );
   return `[${parts.join(',\n')}]`;
+}
+
+/** Deletes all saved records of a game (nothing else in the folder); how many there were. */
+export async function clearTraining(dataDir: string, game: string): Promise<number> {
+  const dir = trainingDir(dataDir, game);
+  let files: string[];
+  try {
+    files = (await fs.promises.readdir(dir)).filter((f) => FILE_RE.test(f));
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code === 'ENOENT') return 0;
+    throw e;
+  }
+  await Promise.all(files.map((f) => fs.promises.rm(path.join(dir, f), { force: true })));
+  return files.length;
 }
 
 // ------------------------------------------------------------------ checking phone data

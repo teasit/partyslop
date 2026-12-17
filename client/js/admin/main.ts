@@ -499,6 +499,12 @@ function drawTraining(games: AdminTrainingGame[]) {
             ` ${t('admin.training.download')}`,
           )
         : null,
+      g.count
+        ? confirmBtn('btn.red.small', t('admin.training.deleteAll'), async () => {
+            await call('DELETE', `/api/admin/training/${g.id}`);
+            renderTraining();
+          })
+        : null,
     );
     el.append(h('div.admin-training-game', { 'data-game': g.id }, head));
     if (!g.rows.length) continue;

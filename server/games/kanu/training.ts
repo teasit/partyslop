@@ -1,49 +1,53 @@
 /**
- * Kanu-Cup training data: in training mode every phone records its motion sensors during a race
- * and sends them in pieces; at the end of the race the server saves one file per player and race
- * (server/kit/training.ts, in <DATA_DIR>/kanu-training/) – the raw samples, the calibration, what
- * the phone detected, what the server did with every stroke, how the boat did and (later) how
- * paddling felt to the player. The admin page lists them (`trainingRow`) and downloads them all,
- * to tune the stroke detection (StrokeDetector in shared/games/kanu.ts).
+ * Kanu-Cup training data: in training mode (practice.ts) the tester's phone records its motion
+ * sensors during a test ("paddle left") and sends them in pieces; once the tester has confirmed it
+ * the server saves one file per test (server/kit/training.ts, in <DATA_DIR>/kanu-training/) – the
+ * raw samples, what the tester was asked to do, the calibration, what the phone detected and what
+ * the server did with every stroke. The admin page lists them (`trainingRow`), downloads and
+ * deletes them, to tune the stroke detection (StrokeDetector in shared/games/kanu.ts).
  */
 import { cleanEvents, cleanNum, cleanSamples, type TrainingBase } from '../../kit/training.ts';
 import type { TrainingRow } from '../../types.ts';
 import {
-  KANU_FEELS,
   REC_CHUNK,
   REC_MAX_EVENTS,
   type Calibration,
-  type KanuFeel,
   type KanuRecHead,
-  type KanuSettings,
-  type RaceResult,
+  type KanuTest,
   type Vec3,
 } from '../../../shared/games/kanu.ts';
 
 /** What the server did with a stroke message: applied, or why not. */
-export type StrokeFate = 'ok' | 'early' | 'gap' | 'finished';
+export type StrokeFate = 'ok' | 'early' | 'gap' | 'late';
 
 export interface KanuTrainingFile extends TrainingBase {
-  v: 1;
+  v: 2;
   game: 'kanu';
   device: { ua: string };
-  race: number;
-  settings: KanuSettings;
-  /** the boat: its crew size and how the race went for it */
-  boat: { team: number; crew: number; result: RaceResult | null };
+  /** what the tester was asked to do, and which attempt of this training it was */
+  test: KanuTest;
+  run: number;
   head: KanuRecHead;
-  /** new calibrations during the race (`t` as the samples) */
+  /** new calibrations during the test (`t` as the samples) */
   cals: { t: number; cal: Calibration }[];
-  /** the start, in the recording's time (ms) */
+  /** the tester paddles between these, in the recording's time (ms) */
   goAt: number;
+  endsAt: number;
   samples: number[][];
   events: { t: number; e: string }[];
   /** every stroke message as the server saw it: [t (recording time, ms), side, fate] */
   strokes: [number, number, StrokeFate][];
-  /** true: the race ended before the phone's last piece came (the end is missing) */
+  /** true: the recording started after `goAt` (the page was reloaded), the beginning is missing */
   cut: boolean;
-  label: { feel: KanuFeel } | null;
+  /** only confirmed recordings are saved */
+  label: { confirmed: true };
 }
+
+/** A file of the first training mode (v 1: one per race, labelled with how paddling felt). */
+type OldFile = Omit<KanuTrainingFile, 'v' | 'test' | 'label'> & {
+  v: 1;
+  label: { feel: string } | null;
+};
 
 const vec = (v: unknown): Vec3 | null =>
   Array.isArray(v) && v.length === 3 && v.every((x) => cleanNum(x) !== null) ? (v as Vec3) : null;
@@ -81,15 +85,15 @@ export function cleanHead(raw: unknown): KanuRecHead | null {
 /** A piece of a recording from a phone, checked; null: broken. */
 export function cleanPiece(msg: Record<string, unknown>) {
   const part = cleanNum(msg.part);
-  const race = cleanNum(msg.race);
-  if (part === null || race === null || part < 0 || !Number.isInteger(part)) return null;
+  const run = cleanNum(msg.run);
+  if (part === null || run === null || part < 0 || !Number.isInteger(part)) return null;
   const samples = Array.isArray(msg.samples) && msg.samples.length === 0 ? [] : null;
   const rows = samples ?? cleanSamples(msg.samples, 7, REC_CHUNK);
   if (!rows) return null;
   const head = part === 0 ? cleanHead(msg.head) : null;
   if (part === 0 && !head) return null;
   return {
-    race,
+    run,
     part,
     last: msg.last === true,
     head,
@@ -99,22 +103,19 @@ export function cleanPiece(msg: Record<string, unknown>) {
   };
 }
 
-export const isFeel = (v: unknown): v is KanuFeel => KANU_FEELS.includes(v as KanuFeel);
-
-/** A race on the admin page. */
-export function trainingRow(r: KanuTrainingFile): TrainingRow {
+/** A recording on the admin page. */
+export function trainingRow(r: KanuTrainingFile | OldFile): TrainingRow {
   const count = (...e: string[]) => r.events.filter((x) => e.includes(x.e)).length;
   const last = r.samples.length ? r.samples[r.samples.length - 1][0] : 0;
   return {
     cols: {
-      race: r.race,
+      test: r.v === 1 ? 'race' : r.test,
       mode: r.head.buttons ? 'buttons' : 'sensors',
       seconds: Math.round(last / 100) / 10,
       samples: r.samples.length,
       detected: count('strokeL', 'strokeR', 'btnL', 'btnR'),
       applied: r.strokes.filter((s) => s[2] === 'ok').length,
-      glitches: count('glitch'),
     },
-    felt: r.label?.feel ?? null,
+    felt: r.v === 1 ? (r.label?.feel ?? null) : 'confirmed',
   };
 }

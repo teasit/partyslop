@@ -12,6 +12,7 @@ import {
   stepBoat,
   stroke,
   toGo,
+  PoseCatcher,
   StrokeDetector,
   GATE_W,
   LANE_W,
@@ -24,7 +25,9 @@ import {
 } from '../shared/games/kanu.ts';
 import { aimOf } from '../server/games/kanu/index.ts';
 import { botSide } from '../server/games/kanu/bot.ts';
+import { trainingRow } from '../server/games/kanu/training.ts';
 import {
+  adminReq,
   startServer,
   setupTable,
   sleep,
@@ -211,6 +214,25 @@ test('kanu: strokes from the tilt – over to a side is a stroke, back to the mi
   assert.deepEqual(n, [-1]);
 });
 
+test('kanu: a pose is taken once the phone was still for 0.9 s, whatever the sample times are', () => {
+  const still: Vec3 = [0, 9.8, 0.3];
+  for (const gap of [10, 16, 16.7, 20.3, 33.4]) {
+    const c = new PoseCatcher([]);
+    let t = 5;
+    while (!c.push(t, still).pose) {
+      t += gap;
+      assert.ok(t < 5 + 900 + 2 * gap, `taken in time with a sample every ${gap} ms`);
+    }
+    assert.ok(t - 5 >= 900, `not too early with a sample every ${gap} ms`);
+  }
+  // moving: not taken; too close to another pose: not taken
+  const m = new PoseCatcher([]);
+  for (let t = 0; t < 3000; t += 16)
+    assert.equal(m.push(t, [Math.sin(t / 100) * 9.8, Math.cos(t / 100) * 9.8, 0]).pose, null);
+  const near = new PoseCatcher([still]);
+  for (let t = 0; t < 3000; t += 16) assert.equal(near.push(t, still).pose, null);
+});
+
 test('kanu: shaking the phone does not paddle, strokes are rate limited', () => {
   const det = new StrokeDetector(CAL);
   let n = 0;
@@ -285,11 +307,10 @@ describe('kanu over the network', () => {
     assert.ok(boatEv.togo > 50 && boatEv.togo <= 60);
     assert.equal(typeof boatEv.aim, 'number');
     // without training mode a recording is ignored
-    assert.equal(pv.training, false);
     phones[0].ws.send({
       t: 'game',
       a: 'rec',
-      race: 1,
+      run: 1,
       part: 0,
       last: true,
       head: { clock: Date.now() },
@@ -304,7 +325,6 @@ describe('kanu over the network', () => {
     assert.equal(res.last, true);
     const pres = await phones[1].ws.game('result');
     assert.ok(pres.result);
-    assert.equal(pres.training, null);
     assert.equal((await trainingRows(srv, 'kanu')).length, 0);
     host.send({ t: 'next' });
     await host.view('podium', 8000);
@@ -312,28 +332,53 @@ describe('kanu over the network', () => {
     for (const p of phones) p.ws.close();
   });
 
+  test('kanu: training mode – the lobby has no teams, one person plays', async () => {
+    const { host, phones } = await setupTable(srv, ['Uli', 'Vera']);
+    const room = (pred: (r: Msg) => boolean) =>
+      host.wait((m: Msg) => m.t === 'room' && pred(m), 3000, 'the lobby');
+    host.send({ t: 'select', gameId: 'kanu' });
+    await room((r: Msg) => r.selectedGame === 'kanu' && r.teams.enabled);
+    const set = (training: boolean) =>
+      host.send({ t: 'setValues', gameId: 'kanu', values: { training } });
+    set(true);
+    const solo = await room((r: Msg) => r.selectedGame === 'kanu' && !r.teams.enabled);
+    assert.equal(solo.teams.optional, false);
+    assert.equal(solo.games.find((g: Msg) => g.id === 'kanu').maxPlayers, 1);
+    set(false);
+    await room((r: Msg) => r.selectedGame === 'kanu' && r.teams.enabled);
+    // the team count of the race doesn't matter
+    host.send({ t: 'teamCount', n: 4 });
+    host.send({ t: 'start', gameId: 'kanu', settings: { training: true } });
+    const c = await host.game('calib');
+    assert.equal(c.boats.length, 1);
+    assert.equal(c.boats[0].crew.length, 1);
+    assert.equal(c.endsAt, null);
+    const tester = phones.find((p) => p.pid === c.boats[0].crew[0])!;
+    assert.ok(await tester.ws.game('calib'));
+    // the other one can't take part
+    phones.find((p) => p !== tester)!.ws.send({ t: 'game', a: 'ready' });
+    await sleep(200);
+    assert.ok(!host.msgs.some((m: Msg) => m.view?.data?.ready?.length || m.view?.data?.step));
+    host.send({ t: 'abort' });
+    for (const p of phones) p.ws.close();
+    host.close();
+  });
+
   test(
-    "kanu: training mode – the phone's recording in pieces, saved with the server's strokes, label, admin download",
-    { timeout: 60_000 },
+    'kanu: training mode – tests on the spot, keep or delete, admin download and delete',
+    { timeout: 90_000 },
     async () => {
       const { host, phones } = await setupTable(srv, ['Tia']);
       const [ph] = phones;
+      const send = (m: Msg) => ph.ws.send({ t: 'game', ...m });
       host.send({ t: 'select', gameId: 'kanu' });
-      host.send({ t: 'teamCount', n: 1 });
-      ph.ws.send({ t: 'team', team: 0 });
-      await sleep(200);
-      host.send({
-        t: 'start',
-        gameId: 'kanu',
-        settings: { races: 1, length: 60, timeLimit: 60, training: true },
-      });
-      await host.game('intro');
-      host.send({ t: 'next' });
+      host.send({ t: 'start', gameId: 'kanu', settings: { training: true } });
       await host.game('calib');
-      ph.ws.send({ t: 'game', a: 'ready' });
-      const race = await host.game('race', undefined, 6000);
-      const pv = await ph.ws.game('race');
-      assert.equal(pv.training, true);
+      send({ a: 'ready' });
+      const tv = await host.game('training', (v: Msg) => v.step === 'test', 6000);
+      const pv = await ph.ws.game('test');
+      assert.equal(pv.test, 'left');
+      assert.equal(pv.run, 1);
       const clock = Date.now();
       const sample = (t: number) => [t, 0.1, 9.7, 0.4, 1.5, -2, 0.25];
       const cal = { mid: [0, 1, 0], left: [-0.6, 0.8, 0], right: [0.6, 0.8, 0] };
@@ -345,91 +390,111 @@ describe('kanu over the network', () => {
         clock,
         detector: { alpha: 0.35, enter: 0.6, leave: 0.3, gap: 280 },
       };
-      const rec = (part: number, n: number, more: Msg = {}) =>
-        ph.ws.send({
-          t: 'game',
+      const rec = (run: number, part: number, n: number, more: Msg = {}) =>
+        send({
           a: 'rec',
-          race: pv.race,
+          run,
           part,
           samples: Array.from({ length: n }, (_, i) => sample(part * 1000 + i * 16)),
           events: [],
           ...more,
         });
-      // a broken first piece is not taken (no head), then the real one
-      rec(0, 5);
-      rec(0, 400, {
+      // a broken first piece is not taken (no head), one of another run neither, then the real one
+      rec(1, 0, 5);
+      rec(7, 0, 5, { head });
+      rec(1, 0, 400, {
         head,
         events: [
           { t: 10, e: 'go' },
           { t: 'x', e: 'go' },
         ],
       });
-      await sleep(Math.max(0, race.goAt - Date.now()) + 50);
+      // during the demo a stroke doesn't move the boat
+      send({ a: 'stroke', side: -1 });
+      await sleep(Math.max(0, pv.goAt - Date.now()) + 50);
       // one stroke the boat takes, one too soon after it
-      ph.ws.send({ t: 'game', a: 'stroke', side: -1 });
-      ph.ws.send({ t: 'game', a: 'stroke', side: 1 });
-      await host.event((e: Msg) => e.e === 'tick' && e.s.length > 0, 3000, 'the stroke');
+      send({ a: 'stroke', side: -1 });
+      send({ a: 'stroke', side: 1 });
+      // the boat turns, but stays where it is
+      const turned = await host.event(
+        (e: Msg) => e.e === 'tick' && Math.abs(e.b[0][3] - tv.row[3]) > 80,
+        3000,
+        'the boat turns',
+      );
+      assert.ok(Math.hypot(turned.b[0][1] - tv.row[1], turned.b[0][2] - tv.row[2]) < 1.5);
       // two strokes far enough apart on the phone that bunch up on the way: both count
       await sleep(STROKE_GAP_MS + 120);
-      ph.ws.send({ t: 'game', a: 'stroke', side: 1 });
+      send({ a: 'stroke', side: 1 });
       await sleep(170);
-      ph.ws.send({ t: 'game', a: 'stroke', side: -1, ts: Date.now() + 1000 });
+      send({ a: 'stroke', side: -1, ts: Date.now() + 1000 });
       await sleep(STROKE_GAP_MS + 120);
-      ph.ws.send({ t: 'game', a: 'stroke', side: 1, ts: Date.now() - 110 });
+      send({ a: 'stroke', side: 1, ts: Date.now() - 110 });
       await sleep(170);
-      ph.ws.send({ t: 'game', a: 'stroke', side: -1, ts: Date.now() });
+      send({ a: 'stroke', side: -1, ts: Date.now() });
       await sleep(50);
       // broken samples and a piece out of order are left out
-      rec(1, 1, { samples: [[1, 'x', 0, 0, 0, 0, 0]] });
-      rec(1, 300, {
+      rec(1, 1, 1, { samples: [[1, 'x', 0, 0, 0, 0, 0]] });
+      rec(1, 1, 300, {
         events: [
           { t: 1100, e: 'strokeL' },
           { t: 1120, e: 'strokeR' },
-          { t: 1500, e: 'glitch' },
         ],
       });
-      rec(5, 10);
+      rec(1, 5, 10);
+      // an answer before the test is over doesn't count
+      send({ a: 'keep', run: 1 });
       host.send({ t: 'next' });
-      const res = await ph.ws.game('result', undefined, 3000);
-      assert.deepEqual(res.training, { race: pv.race, feel: null });
-      // the race screen ends: the last piece (a new calibration on the way)
-      rec(2, 20, { last: true, cal, events: [{ t: 2100, e: 'recal' }] });
-      let rows: Msg[] = [];
-      for (let i = 0; i < 30 && !rows.length; i++) {
-        rows = await trainingRows(srv, 'kanu');
-        if (!rows.length) await sleep(100);
-      }
+      const open = await ph.ws.game('review', undefined, 3000);
+      assert.equal(open.state, 'waiting');
+      assert.deepEqual([open.left, open.right], [2, 2]);
+      // nothing is saved before the whole recording is there and the tester has confirmed it
+      send({ a: 'keep', run: 1 });
+      rec(1, 2, 20, { last: true, cal, events: [{ t: 2100, e: 'recal' }] });
+      await ph.ws.game('review', (v: Msg) => v.state === 'ready', 3000);
+      assert.equal((await trainingRows(srv, 'kanu')).length, 0);
+      send({ a: 'keep', run: 1 });
+      const second = await ph.ws.game('test', (v: Msg) => v.run === 2, 3000);
+      assert.equal(second.test, 'right');
+
+      const rows = await trainingRows(srv, 'kanu');
       assert.equal(rows.length, 1);
       assert.equal(rows[0].player, 'Tia');
       assert.deepEqual(
         { ...rows[0].cols },
-        {
-          race: 1,
-          mode: 'sensors',
-          seconds: 2.3,
-          samples: 720,
-          detected: 2,
-          applied: 4,
-          glitches: 1,
-        },
+        { test: 'left', mode: 'sensors', seconds: 2.3, samples: 720, detected: 2, applied: 4 },
       );
-      assert.equal(rows[0].felt, null);
+      assert.equal(rows[0].felt, 'confirmed');
 
-      // the label: on the phone and in the file
-      ph.ws.send({ t: 'game', a: 'label', race: pv.race, feel: 'nonsense' });
-      ph.ws.send({ t: 'game', a: 'label', race: pv.race, feel: 'missed' });
-      const labelled = await ph.ws.game('result', (v: Msg) => v.training?.feel === 'missed', 3000);
-      assert.ok(labelled);
-      for (let i = 0; i < 30 && rows[0].felt !== 'missed'; i++) {
-        await sleep(100);
-        rows = await trainingRows(srv, 'kanu');
-      }
-      assert.equal(rows[0].felt, 'missed');
+      // deleted: nothing is saved, the same test again
+      rec(2, 0, 10, { head, last: true });
+      host.send({ t: 'next' });
+      await ph.ws.game('review', (v: Msg) => v.run === 2 && v.state === 'ready', 3000);
+      send({ a: 'drop', run: 1 });
+      send({ a: 'drop', run: 2 });
+      const again = await ph.ws.game('test', (v: Msg) => v.run === 3, 3000);
+      assert.equal(again.test, 'right');
+      assert.equal((await trainingRows(srv, 'kanu')).length, 1);
+      // "Weiter" on the TV goes on without saving, then the last test
+      host.send({ t: 'next' });
+      await ph.ws.game('review', (v: Msg) => v.run === 3, 3000);
+      host.send({ t: 'next' });
+      const third = await ph.ws.game('test', (v: Msg) => v.run === 4, 3000);
+      assert.equal(third.test, 'alternate');
+      host.send({ t: 'next' });
+      await ph.ws.game('review', (v: Msg) => v.run === 4, 3000);
+      host.send({ t: 'next' });
+      const done = await ph.ws.game('trained', undefined, 3000);
+      assert.equal(done.saved, 1);
+      // another round, and the end
+      send({ a: 'more' });
+      const more = await ph.ws.game('test', (v: Msg) => v.run === 5, 3000);
+      assert.equal(more.test, 'left');
 
-      // everything as one download: the samples, the calibration, the server's strokes, the boat
+      // everything as one download: the samples, the calibration, the server's strokes
       const all = await fetch(`${srv.H}/api/admin/training/kanu/export`);
       assert.match(all.headers.get('content-disposition') || '', /kanu-training/);
       const [file] = (await all.json()) as Msg[];
+      assert.equal(file.test, 'left');
       assert.equal(file.samples.length, 720);
       assert.deepEqual(file.samples[0], sample(0));
       assert.deepEqual(file.head.cal, cal);
@@ -437,11 +502,12 @@ describe('kanu over the network', () => {
       assert.equal(file.cals[0].t, 2100);
       assert.deepEqual(
         file.events.map((e: Msg) => e.e),
-        ['go', 'strokeL', 'strokeR', 'glitch', 'recal'],
+        ['go', 'strokeL', 'strokeR', 'recal'],
       );
       assert.deepEqual(
         file.strokes.map((s: Msg) => [s[1], s[2]]),
         [
+          [-1, 'early'],
           [-1, 'ok'],
           [1, 'gap'],
           [1, 'ok'],
@@ -453,17 +519,35 @@ describe('kanu over the network', () => {
         ],
       );
       // times in the recording's clock: the strokes come after the start
-      assert.ok(Math.abs(file.goAt - (race.goAt - clock)) < 1);
-      assert.ok(file.strokes[0][0] >= file.goAt - 50);
+      assert.ok(Math.abs(file.goAt - (pv.goAt - clock)) < 1);
+      assert.ok(file.strokes[1][0] >= file.goAt - 50);
       assert.equal(file.cut, false);
-      assert.equal(file.boat.crew, 1);
-      assert.equal(file.boat.result.place, 1);
-      assert.deepEqual(file.label, { feel: 'missed' });
-      // an unknown game has no download
+      assert.deepEqual(file.label, { confirmed: true });
+
+      // the admin page deletes everything of one game – not from another site
+      const url = `${srv.H}/api/admin/training/kanu`;
+      const evil = { 'Content-Type': 'application/json', Origin: 'http://evil.example' };
+      assert.equal((await fetch(url, { method: 'DELETE', headers: evil })).status, 403);
+      assert.equal((await trainingRows(srv, 'kanu')).length, 1);
+      const gone = await adminReq(srv, 'DELETE', '/api/admin/training/kanu');
+      assert.deepEqual(gone.json, { ok: true, deleted: 1 });
+      assert.equal((await trainingRows(srv, 'kanu')).length, 0);
+      // nothing there: fine; an unknown game has no data and no download
+      assert.equal((await adminReq(srv, 'DELETE', '/api/admin/training/kanu')).json.deleted, 0);
+      assert.equal((await adminReq(srv, 'DELETE', '/api/admin/training/nope')).status, 404);
       assert.equal((await fetch(`${srv.H}/api/admin/training/nope/export`)).status, 404);
       host.send({ t: 'abort' });
       ph.ws.close();
       host.close();
     },
   );
+});
+
+test('kanu: recordings of the first training mode still have a row on the admin page', () => {
+  const old = { v: 1, head: { buttons: false }, samples: [], events: [], strokes: [] };
+  const row = (label: Msg) =>
+    trainingRow({ ...old, label } as unknown as Parameters<typeof trainingRow>[0]);
+  assert.equal(row({ feel: 'missed' }).felt, 'missed');
+  assert.equal(row(null).felt, null);
+  assert.equal(row(null).cols.test, 'race');
 });

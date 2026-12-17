@@ -9,18 +9,24 @@ the number of boats, players pick their team).
 
 ## Files
 
-| File                                                                      |                                                                                                                                        |
-| ------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
-| [`shared/games/kanu.ts`](../../../shared/games/kanu.ts)                   | course from a seed (bends, lanes, gate, decoration), boat physics, `stepBoat` (lane buoys, log boom, gate), `StrokeDetector`, contract |
-| [`server/games/kanu/index.ts`](../../../server/games/kanu/index.ts)       | `Kanu`: boats from the teams, calibration phase, races (20 Hz ticks), results, scores                                                  |
-| [`server/games/kanu/bot.ts`](../../../server/games/kanu/bot.ts)           | the bot: paddles on the side that turns towards `aim`, alternates on course                                                            |
-| [`server/games/kanu/training.ts`](../../../server/games/kanu/training.ts) | training mode: the file of a recorded race, checks of the phone's pieces, the row on the admin page                                    |
-| [`client/games/kanu/paddle.ts`](../../../client/games/kanu/paddle.ts)     | gravity stream, `PoseCatcher` (a pose = held still), live strokes, `MotionRecorder` (training mode)                                    |
-| [`client/games/kanu/player.tsx`](../../../client/games/kanu/player.tsx)   | the phone: calibration, paddle gauge or buttons, steering hint, training mode (⚡ marker, how it felt)                                 |
-| [`client/games/kanu/scene.ts`](../../../client/games/kanu/scene.ts)       | the 3D river (3D kit): water, banks, props, buoys, boom and gates, boats with seated avatars and paddles, chase camera                 |
-| [`client/games/kanu/host.tsx`](../../../client/games/kanu/host.tsx)       | the TV: intro, calibration overview, split screen (one `Stage3D` per boat), results                                                    |
-| [`client/games/kanu/dev3d.ts`](../../../client/games/kanu/dev3d.ts)       | camera poses for `scripts/scene3d.ts kanu`                                                                                             |
-| [`client/games/kanu/fixtures.ts`](../../../client/games/kanu/fixtures.ts) | TV preview: intro, calibration, 1–4 boats, result; phone: race and result in training mode                                             |
+| File                                                                              |                                                                                                                                                                             |
+| --------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`shared/games/kanu.ts`](../../../shared/games/kanu.ts)                           | course from a seed (bends, lanes, gate, decoration), boat physics, `stepBoat` (lane buoys, log boom, gate), `PoseCatcher` (a pose = held still), `StrokeDetector`, contract |
+| [`server/games/kanu/index.ts`](../../../server/games/kanu/index.ts)               | `Kanu`: boats from the teams, calibration phase, races (20 Hz ticks), results, scores                                                                                       |
+| [`server/games/kanu/bot.ts`](../../../server/games/kanu/bot.ts)                   | the bot: paddles on the side that turns towards `aim`, alternates on course                                                                                                 |
+| [`server/games/kanu/training.ts`](../../../server/games/kanu/training.ts)         | training mode: the file of a recording, checks of the phone's pieces, the row on the admin page                                                                             |
+| [`client/games/kanu/paddle.ts`](../../../client/games/kanu/paddle.ts)             | gravity stream, live strokes, `MotionRecorder` (training mode)                                                                                                              |
+| [`client/games/kanu/player.tsx`](../../../client/games/kanu/player.tsx)           | the phone: calibration screen, race with steering hint, result                                                                                                              |
+| [`server/games/kanu/practice.ts`](../../../server/games/kanu/practice.ts)         | `KanuTraining`: the training mode (no race, one tester)                                                                                                                     |
+| [`client/games/kanu/controls.ts`](../../../client/games/kanu/controls.ts)         | calibration widget and the paddle (gauge, buttons, strokes) for race and training                                                                                           |
+| [`client/games/kanu/practice.tsx`](../../../client/games/kanu/practice.tsx)       | the phone in training mode: test, keep or delete, end of a round                                                                                                            |
+| [`client/games/kanu/practice-tv.tsx`](../../../client/games/kanu/practice-tv.tsx) | the TV in training mode: the boat on its spot, the movement to do                                                                                                           |
+| [`client/games/kanu/movement.ts`](../../../client/games/kanu/movement.ts)         | the animation of a paddling movement (TV and phone)                                                                                                                         |
+| [`client/games/kanu/poses.ts`](../../../client/games/kanu/poses.ts)               | `BoatPoses`: the boats between the last two ticks                                                                                                                           |
+| [`client/games/kanu/scene.ts`](../../../client/games/kanu/scene.ts)               | the 3D river (3D kit): water, banks, props, buoys, boom and gates, boats with seated avatars and paddles, chase camera                                                      |
+| [`client/games/kanu/host.tsx`](../../../client/games/kanu/host.tsx)               | the TV: intro, calibration overview, split screen (one `Stage3D` per boat), results                                                                                         |
+| [`client/games/kanu/dev3d.ts`](../../../client/games/kanu/dev3d.ts)               | camera poses for `scripts/scene3d.ts kanu`                                                                                                                                  |
+| [`client/games/kanu/fixtures.ts`](../../../client/games/kanu/fixtures.ts)         | previews: TV (intro, calibration, 1–4 boats, result, training) and phone (race, result, training)                                                                           |
 
 ## Course
 
@@ -82,24 +88,28 @@ sweeps back on a stroke (with a splash).
 
 ## Training mode
 
-To tune the stroke detection with real phones. With `training: true` the phone's race screen runs
-a `MotionRecorder`: every `devicemotion` event as `[t, ax, ay, az, rα, rβ, rγ]`
-(`accelerationIncludingGravity` – what `StrokeDetector` uses – and the gyro, to try better
-detectors), plus markers: `go`, every stroke it sent (`strokeL`/`strokeR`, `btnL`/`btnR`), `recal`
-with the new calibration, and `glitch` – the player taps **⚡ Das war falsch!** when the paddle did
-something else than they did. It goes to the server in pieces of `REC_CHUNK` samples (`rec`
-messages, well below the 64 KB limit); the last one when the race screen ends. `t` is ms since the
-recording started, `head.clock` the server's clock then.
+To tune the stroke detection with real phones. With `training: true` the game is `KanuTraining`
+(`practice.ts`) instead of `Kanu`; `GameDef.solo` tells the lobby that one person plays (no teams).
+After the calibration the tester does one test of each kind in `KANU_TESTS` (`left`, `right`,
+`alternate`): 5 s animation of the movement, 10 s paddling. The boat lies at `trainingSpot()`;
+`stepOnSpot` lets it turn and surge a little, the TV's camera stays.
 
-The server checks every piece (`training.ts`: shape, finite numbers, in order, at most
-`REC_MAX_SAMPLES` per race), logs every stroke message with what it did with it (`ok`, `early`,
-`gap`, `finished`, at `ctx.actedAt` in the recording's clock) and saves one file per player and
-race with the kit (`server/kit/training.ts`, `<DATA_DIR>/kanu-training/`): the samples, the
-calibrations, the detector's parameters, the start (`goAt`), the server's strokes and the boat's
-result. A recording that didn't end before the next race (or the end of the game) is saved as it
-is (`cut: true`). After the race the phone asks how paddling felt (`good`, `missed`, `extra`,
-`late`); the label goes into the file. The admin page's training panel lists the races and
-downloads them all as one JSON file.
+During a test the phone runs a `MotionRecorder`: every `devicemotion` event as
+`[t, ax, ay, az, rα, rβ, rγ]` (`accelerationIncludingGravity` – what `StrokeDetector` uses – and the
+gyro, to try better detectors), plus markers: `go`, every stroke it sent (`strokeL`/`strokeR`,
+`btnL`/`btnR`) and `recal` with the new calibration. It goes to the server in pieces of `REC_CHUNK`
+samples (`rec` messages, well below the 64 KB limit); the last one when the test's screen ends. `t`
+is ms since the recording started, `head.clock` the server's clock then. Every attempt has its own
+number (`run`), pieces and answers of another one are ignored.
+
+The server checks every piece (`training.ts`: shape, finite numbers, in order) and logs every stroke
+message with what it did with it (`ok`, `early`, `gap`, `late`, at `ctx.actedAt` in the recording's
+clock). The recording stays in memory until the tester has decided: `keep` (possible once the last
+piece is there) saves one file with the kit (`server/kit/training.ts`, `<DATA_DIR>/kanu-training/`),
+`drop` forgets it and starts the same test again. A file (`v: 2`) has what the tester was asked to do
+(`test`), the samples, the calibrations, the detector's parameters, when they paddled (`goAt`,
+`endsAt`) and the server's strokes. Files of the first version (`v: 1`, one per race, labelled with
+how paddling felt) are still listed. The admin page's training panel downloads and deletes them all.
 
 Replaying a file: feed `samples` (columns 1–3) through `new StrokeDetector(head.cal)` and compare
-its strokes with `events`, `strokes` and the `glitch` marks.
+its strokes between `goAt` and `endsAt` with `test`: only left, only right, or strictly in turns.

@@ -7,9 +7,7 @@ import { Stage3D } from '/js/common/3d/index.js';
 import {
   buildCourse,
   toGo,
-  TICK_MS,
   type BoatInfo,
-  type BoatRow,
   type Course,
   type KanuHostEvent,
   type KanuHostView,
@@ -17,7 +15,9 @@ import {
 } from '/shared/games/kanu.js';
 import type { HostApi } from '/js/common/api.js';
 import type { Look } from '/js/common/pixel.js';
-import { BoatCam, RiverWorld, riverStage, type BoatPose } from './scene.js';
+import { BoatPoses } from './poses.js';
+import { training } from './practice-tv.js';
+import { BoatCam, RiverWorld, riverStage } from './scene.js';
 
 type Api = HostApi<KanuTypes>;
 type View = KanuHostView;
@@ -30,7 +30,7 @@ export function mount(root: HTMLElement, api: Api) {
   return screenRouter<View, Api, KanuHostEvent>(
     root,
     api,
-    { intro: screen(Intro), calib: screen(Calib), race, result: screen(Result) },
+    { intro: screen(Intro), calib: screen(Calib), race, result: screen(Result), training },
     { cls: 'kanu', keepOut: '.kn-split, .kn-boats, .kn-results' },
   );
 }
@@ -120,7 +120,7 @@ function Calib({ data: v, api }: ScreenProps<V<'calib'>, Api>) {
       </div>
       <p class="muted">{t('kanu.calib.hint')}</p>
       <Dom node={boats} />
-      <TimerBar endsAt={v.endsAt} />
+      {v.endsAt !== null && <TimerBar endsAt={v.endsAt} />}
     </div>
   );
 }
@@ -163,23 +163,7 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
   const avatars = new Map<string, Look>();
   for (const b of d.boats) for (const pid of b.crew) avatars.set(pid, api.player(pid));
 
-  // the latest two ticks: the boats are drawn between them
-  const rowsOf = (rows: BoatRow[]) =>
-    new Map<number, BoatPose & { fin: boolean }>(
-      rows.map((r) => [r[0], { x: r[1], y: r[2], h: r[3] / 1000, v: r[4] / 100, fin: !!r[5] }]),
-    );
-  let prev = { t: performance.now(), rows: rowsOf(d.rows) };
-  let cur = prev;
-  const poseOf = (team: number, now: number): BoatPose | null => {
-    const b = cur.rows.get(team);
-    if (!b) return null;
-    const a = prev.rows.get(team) ?? b;
-    const span = Math.max(1, cur.t - prev.t);
-    const k = Math.max(0, Math.min(1.25, (now - TICK_MS - prev.t) / span));
-    let dh = b.h - a.h;
-    dh = Math.atan2(Math.sin(dh), Math.cos(dh));
-    return { x: a.x + (b.x - a.x) * k, y: a.y + (b.y - a.y) * k, h: a.h + dh * k, v: b.v };
-  };
+  const poses = new BoatPoses(d.rows);
 
   const cells: Cell[] = d.boats.map((info) => {
     const stageEl = h('div.kn-stage');
@@ -244,11 +228,11 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
   function frame(cell: Cell, dt: number) {
     const world = cell.world!;
     const now = performance.now();
-    const own = poseOf(cell.team, now);
+    const own = poses.at(cell.team, now);
     if (!own) return;
     const eye = cell.cam.update(cell.stage.view, own, cell.info.crew.length, dt);
     for (const [team, viz] of world.boats) {
-      const p = team === cell.team ? own : poseOf(team, now);
+      const p = team === cell.team ? own : poses.at(team, now);
       if (!p) continue;
       viz.set(p, eye, dt, world.clock);
       if (team !== cell.team)
@@ -305,7 +289,7 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
     Object.entries(d.finished).map(([k, v], i) => [Number(k), { time: v, place: i + 1 }]),
   );
   function hud() {
-    const order = [...cur.rows.entries()].sort(([ta, a], [tb, b]) => {
+    const order = [...poses.rows.entries()].sort(([ta, a], [tb, b]) => {
       const fa = finished.get(ta),
         fb = finished.get(tb);
       if (fa && fb) return fa.time - fb.time;
@@ -314,7 +298,7 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
       return b.y - a.y;
     });
     for (const c of cells) {
-      const b = cur.rows.get(c.team);
+      const b = poses.rows.get(c.team);
       if (!b) continue;
       const crew = c.info.crew.length;
       const fin = finished.get(c.team);
@@ -360,8 +344,7 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
     },
     onEvent(e: KanuHostEvent) {
       if (e.e === 'tick') {
-        prev = cur;
-        cur = { t: performance.now(), rows: rowsOf(e.b) };
+        poses.push(e.b);
         for (const [pid, v] of e.l)
           for (const c of cells)
             for (const b of c.world?.boats.values() ?? []) b.setLean(pid, v / 100);
@@ -381,7 +364,7 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
         if (e.kind === 'boom') {
           api.audio.knock();
           showBanner(c, t('kanu.race.boom'), 'boom', 1300);
-          const b = cur.rows.get(e.team);
+          const b = poses.rows.get(e.team);
           if (b && c.world) c.world.splash(b.x, 0.1, -b.y - 1, true);
         } else {
           c.el.classList.remove('bump');
@@ -402,7 +385,7 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
           'fin',
         );
         if (c.world) {
-          const b = cur.rows.get(e.team);
+          const b = poses.rows.get(e.team);
           if (b) c.world.splash(b.x, 0.5, -b.y, true);
         }
       }

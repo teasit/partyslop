@@ -1,5 +1,5 @@
 import fs from 'node:fs';
-import { exportTraining, readTraining, type TrainingBase } from './kit/training.ts';
+import { clearTraining, exportTraining, readTraining, type TrainingBase } from './kit/training.ts';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import {
   sendJson,
@@ -126,6 +126,12 @@ export function createAdminApp(deps: Deps, { web, notFound }: StaticHelpers) {
       });
       res.end(body);
       return;
+    }
+    const tr = /^\/api\/admin\/training\/([a-z0-9-]+)$/.exec(p);
+    if (tr && m === 'DELETE') {
+      if (!sameOrigin(req)) return sendJson(res, 403, { error: 'forbidden' });
+      if (!deps.games.get(tr[1])?.training) return sendJson(res, 404, { error: 'not found' });
+      return sendJson(res, 200, { ok: true, deleted: await clearTraining(config.dataDir, tr[1]) });
     }
     // Song Quiz: yt-dlp downloads, YouTube cookies, every song's state
     if (p === '/api/admin/music' && m === 'GET') {

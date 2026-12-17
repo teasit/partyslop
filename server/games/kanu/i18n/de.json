@@ -7,7 +7,7 @@
     "timeLimit": "Zeitlimit pro Rennen",
     "how": "Jedes Handy ist ein Paddel: quer vor die Brust halten, zum Paddeln nach links oder rechts kippen. Ein Schlag links dreht das Boot nach rechts – abwechseln fährt geradeaus. Die Teams legt ihr in der Lobby fest: ein Team = ein Boot (bis zu 8 Leute, auch allein).",
     "training": "Trainingsmodus (Paddeldaten sammeln)",
-    "trainingInfo": "Trainingsmodus: Die Handys zeichnen in jedem Rennen ihre rohen Sensordaten auf und speichern sie auf dem Server. Mit „⚡ Das war falsch“ markiert man Momente, in denen das Paddel etwas anderes gemacht hat als man selbst; nach dem Rennen sagt jeder, wie sich das Paddeln angefühlt hat. Download auf der Admin-Seite."
+    "trainingInfo": "Trainingsmodus: Kein Rennen und keine Teams, nur eine Person testet (der Host, wenn er mitspielt). Das Boot liegt auf der Stelle. Eine Animation zeigt, wie man das Handy bewegt: links, rechts oder abwechselnd. Das Handy zeichnet dabei seine Sensordaten auf. Nach jedem Test behält oder löscht man die Aufnahme. Download auf der Admin-Seite."
   },
   "noHttps": "Bewegungssensoren gibt es auf vielen Handys nur über HTTPS. Ohne HTTPS paddeln diese Spieler mit zwei Tasten.",
   "intro": {
@@ -82,16 +82,7 @@
     "short": "{n} m vor dem Tor",
     "boomHits": "{n}× gegen den Baumstamm",
     "nextRace": "Gleich geht’s weiter – schau auf den Fernseher.",
-    "lastRace": "Das war das letzte Rennen!",
-    "glitch": "⚡ Das war falsch!",
-    "feel": "Wie hat sich das Paddeln angefühlt?",
-    "feels": {
-      "good": "👍 passt",
-      "missed": "Schläge fehlten",
-      "extra": "Schläge, die ich nicht gemacht hab",
-      "late": "verzögert"
-    },
-    "thanks": "Danke – gespeichert!"
+    "lastRace": "Das war das letzte Rennen!"
   },
   "stats": {
     "played": "Kanu-Cup gespielt",
@@ -114,14 +105,33 @@
     }
   },
   "training": {
+    "test": "Test {n}/{total}",
+    "do": {
+      "left": "Nur links paddeln",
+      "right": "Nur rechts paddeln",
+      "alternate": "Abwechselnd links und rechts paddeln"
+    },
+    "startsIn": "Schau zu – gleich bist du dran: {n}",
+    "now": "Jetzt paddeln! Noch {n} s",
+    "reviewTitle": "Passt die Aufnahme?",
+    "reviewOnPhone": "Bestätige oder lösche sie auf dem Handy.",
+    "asked": "Die Aufgabe war:",
+    "reviewHint": "So viele Schläge hat das Spiel erkannt. Bestätige, wenn du wirklich so gepaddelt hast, auch wenn die Zahlen nicht stimmen.",
+    "keep": "Bestätigen",
+    "drop": "Löschen",
+    "failed": "Das Speichern hat nicht geklappt. Versuch es noch einmal.",
+    "roundDone": "Runde geschafft!",
+    "saved": "{n} Aufnahmen gespeichert",
+    "onPhone": "Auf dem Handy geht es weiter.",
+    "more": "Noch eine Runde",
+    "end": "Training beenden",
     "col": {
-      "race": "Rennen",
+      "test": "Test",
       "mode": "Steuerung",
       "seconds": "Sekunden",
       "samples": "Samples",
       "detected": "Schläge (Handy)",
-      "applied": "Schläge (Server)",
-      "glitches": "⚡ markiert"
+      "applied": "Schläge (Server)"
     }
   }
 }

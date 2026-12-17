@@ -6,10 +6,8 @@
  * The calibration is kept for the page (all races of a game, and the next game).
  */
 import {
-  angleDeg,
   ENTER,
   LEAVE,
-  MIN_CALIB_DEG,
   REC_CHUNK,
   REC_MAX_SAMPLES,
   STROKE_ALPHA,
@@ -41,41 +39,6 @@ export function gravityStream(fn: (t: number, g: Vec3) => void): () => void {
 
 export type CalibStep = 'mid' | 'left' | 'right';
 
-/** how long the phone must be held still for a pose (ms) */
-const HOLD_MS = 900;
-/** still: the gravity direction moves less than this (degrees) within the hold time */
-const STILL_DEG = 6;
-
-/**
- * Captures one pose: waits until the phone is held still for a moment (and, for the sides, far
- * enough from the other poses). `progress` 0 … 1 fills a ring; `far` false: tilt further.
- */
-export class PoseCatcher {
-  buf: { t: number; g: Vec3 }[] = [];
-  away: Vec3[];
-  constructor(away: Vec3[]) {
-    this.away = away;
-  }
-
-  push(t: number, g: Vec3): { progress: number; far: boolean; pose: Vec3 | null } {
-    this.buf.push({ t, g });
-    while (this.buf.length && t - this.buf[0].t > HOLD_MS) this.buf.shift();
-    const first = this.buf[0];
-    const span = t - first.t;
-    const mean: Vec3 = [0, 0, 0];
-    for (const s of this.buf) for (let i = 0; i < 3; i++) mean[i] += s.g[i] / this.buf.length;
-    const far = this.away.every((a) => angleDeg(a, mean) >= MIN_CALIB_DEG);
-    // the still part from the end backwards
-    let stillFrom = t;
-    for (let i = this.buf.length - 1; i >= 0; i--) {
-      if (angleDeg(this.buf[i].g, g) > STILL_DEG) break;
-      stillFrom = this.buf[i].t;
-    }
-    const progress = far ? Math.min(1, (t - stillFrom) / HOLD_MS) : 0;
-    return { progress, far, pose: progress >= 1 && span >= HOLD_MS * 0.8 ? mean : null };
-  }
-}
-
 /** Live strokes from the sensors with a calibration; returns the stop function. */
 export function paddleStream(
   cal: Calibration,
@@ -89,7 +52,7 @@ export function paddleStream(
   });
 }
 
-/** A piece of a recording, as sent to the server (KanuMsg 'rec' without `a` and `race`). */
+/** A piece of a recording, as sent to the server (KanuMsg 'rec' without `a` and `run`). */
 export interface RecPiece {
   part: number;
   last?: boolean;
@@ -153,7 +116,7 @@ export class MotionRecorder {
     this.stop = () => window.removeEventListener('devicemotion', h);
   }
 
-  /** A marker now (a stroke, "that was wrong" …); `cal`: a new calibration. */
+  /** A marker now (a stroke …); `cal`: a new calibration. */
   mark(e: KanuMark, cal?: Calibration) {
     if (this.ended) return;
     this.events.push({ t: Math.round((performance.now() - this.t0) * 10) / 10, e });
