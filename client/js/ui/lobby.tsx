@@ -221,9 +221,19 @@ export function ModeratorPanel({ info, send }: { info: ModeratorInfo; send: Lobb
           onPick={(voice) => set({ voice })}
         />
       ) : (
-        <div class="muted">
-          {t(info.speech === 'browser' ? 'moderator.browserVoice' : 'moderator.noVoice')}
-        </div>
+        info.speech !== 'local' && (
+          <div class="muted">
+            {t(info.speech === 'browser' ? 'moderator.browserVoice' : 'moderator.noVoice')}
+          </div>
+        )
+      )}
+      {info.localVoices.length > 0 && (
+        <Choices
+          label={t('moderator.localVoices')}
+          now={p.voice}
+          options={info.localVoices.map((c) => [c.id, c.name])}
+          onPick={(voice) => set({ voice })}
+        />
       )}
       {/* without any voice the bubble is all there is – no switch then */}
       {info.speech !== 'off' && (

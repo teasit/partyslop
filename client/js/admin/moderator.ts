@@ -49,9 +49,11 @@ export function renderModerator(el: HTMLElement, m: AdminModerator, call: Call) 
   const speech =
     m.speech === 'openai'
       ? t('moderator.admin.speechOpenai', { model: m.ttsModel ?? '' })
-      : m.speech === 'browser'
-        ? t('moderator.admin.speechBrowser')
-        : t('moderator.admin.speechOff');
+      : m.speech === 'local'
+        ? t('moderator.admin.speechLocal')
+        : m.speech === 'browser'
+          ? t('moderator.admin.speechBrowser')
+          : t('moderator.admin.speechOff');
   if (m.enabled) {
     el.append(
       h(
@@ -126,6 +128,34 @@ export function renderModerator(el: HTMLElement, m: AdminModerator, call: Call) 
   );
   if (m.enabled && m.speech === 'off') el.append(h('div.muted', t('moderator.admin.voiceHint')));
   if (!m.enabled && !m.total) return void el.append(h('div.muted', t('moderator.admin.setupHint')));
+
+  // ------------------------------------------------ local voices
+  const lv = m.localVoices;
+  el.append(h('h3', t('moderator.admin.localVoices')));
+  if (lv.voices.length)
+    el.append(
+      h(
+        'table.admin-table',
+        h(
+          'tr',
+          ['name', 'lang', 'rate'].map((k) => h('th', t(`moderator.admin.local.${k}`))),
+        ),
+        lv.voices.map((v) =>
+          h('tr', h('td', v.name), h('td', v.lang), h('td', `${num(v.rate)} Hz`)),
+        ),
+      ),
+    );
+  else el.append(h('div.muted', t('moderator.admin.localNone', { dir: lv.dir })));
+  if (lv.voices.length && !lv.engine) el.append(h('div.err', t('moderator.admin.localNoEngine')));
+  if (lv.broken.length)
+    el.append(h('div.err', t('moderator.admin.localBroken', { files: lv.broken.join(', ') })));
+  if (lv.lastError)
+    el.append(
+      h(
+        'div.err',
+        `${t('moderator.admin.localError')} (${dateTime(lv.lastError.at)}): ${lv.lastError.message}`,
+      ),
+    );
 
   // ------------------------------------------------ limit
   const lim = m.limit;

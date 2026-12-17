@@ -123,6 +123,12 @@ export function moderatorConfig(e: NodeJS.ProcessEnv) {
     ttsKey,
     /** gpt-realtime-* over the Realtime API; tts-1 / gpt-4o-mini-tts over /v1/audio/speech (shut down 2027-01-06) */
     ttsModel: (e.MODERATOR_TTS_MODEL || '').trim() || 'gpt-realtime-2.1-mini',
+    /** local voices: Piper models, *.onnx + *.onnx.json (server/moderator/local-voices.ts) */
+    voicesDir: path.resolve(e.VOICES_DIR || 'mounts/voices'),
+    /** … spoken by this Python, which has the package piper-tts (set in the Docker image; '': no local voices) */
+    piperPython: (e.PIPER_PYTHON || '').trim(),
+    /** … not with MODERATOR_TTS=off or =browser */
+    localVoices: !['off', '0', 'browser'].includes(ttsWanted),
     /** at most this many comments per hour / per day – all lobbies together (0 = no limit) */
     maxPerHour: int(e.MODERATOR_MAX_PER_HOUR, 120),
     maxPerDay: int(e.MODERATOR_MAX_PER_DAY, 600),

@@ -254,8 +254,19 @@ export interface AdminModerator {
   provider: string | null;
   model: string | null;
   effort: string | null;
-  speech: 'openai' | 'browser' | 'off';
+  speech: 'openai' | 'local' | 'browser' | 'off';
   ttsModel: string | null;
+  /** local voices: the folder and what is in it */
+  localVoices: {
+    dir: string;
+    /** Piper is there (PIPER_PYTHON) – otherwise the voices can't be picked */
+    engine: boolean;
+    voices: { name: string; lang: string; rate: number }[];
+    /** *.onnx files without a usable *.onnx.json (ignored) */
+    broken: string[];
+    /** the last local speech failed */
+    lastError: { at: number; message: string } | null;
+  };
   /** USD per million input / output tokens and per million speech characters (null: unknown model) */
   prices: { in: number; out: number; tts: number } | null;
   limit: { perHour: number; perDay: number; hour: number; day: number; reached: boolean };
@@ -778,7 +789,7 @@ export interface ModeratorPrefs {
   talk: number;
   /** free text: extra wishes for its behaviour ("calls everybody 'Schatzi'") */
   style: string;
-  /** voice of the server-side speech (ModeratorInfo.voices); ignored for the browser voice */
+  /** voice of the server-side speech (ModeratorInfo.voices or .localVoices); ignored for the browser voice */
   voice: string;
   /** show the comment as a text bubble on the TV (off: voice only) */
   subtitles: boolean;
@@ -789,8 +800,10 @@ export interface ModeratorInfo {
   moods: { id: string; name: string }[];
   /** voices to choose from (server speech only) */
   voices: string[] | null;
-  /** how it is heard: server speech (OpenAI), the TV browser's own voice, or subtitles only */
-  speech: 'openai' | 'browser' | 'off';
+  /** local voices (Piper models in the voices folder) – `id` is the value for ModeratorPrefs.voice */
+  localVoices: { id: string; name: string }[];
+  /** how it is heard: server speech (OpenAI or local voices), the TV browser's own voice, or subtitles only */
+  speech: 'openai' | 'local' | 'browser' | 'off';
   /** the comment limit of the server is used up (for now) */
   limited: boolean;
 }

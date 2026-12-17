@@ -57,9 +57,10 @@ Outside Docker the server uses folders in the repository instead of the containe
 | `/songs`        | `mounts/songs/`     | `SONGS_DIR`     |
 | `/figures`      | `mounts/figures/`   | `FIGURES_DIR`   |
 | `/content`      | `mounts/content/`   | `CONTENT_DIR`   |
+| `/voices`       | `mounts/voices/`    | `VOICES_DIR`    |
 
 Paths are relative to the working directory (start the server from the repository root).
-`data/`, `dist/`, `mounts/music/` and `mounts/drawings/` are gitignored.
+`data/`, `dist/`, `mounts/music/`, `mounts/drawings/` and `mounts/voices/` are gitignored.
 
 ### Configuration
 

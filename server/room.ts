@@ -518,7 +518,11 @@ export class Room {
 
   /** The moderator settings of the VIP hosting this lobby. */
   modPrefs() {
-    return normalizePrefs(this.d.store.profile(this.owner)?.moderator, DEFAULT_PREFS);
+    return normalizePrefs(
+      this.d.store.profile(this.owner)?.moderator,
+      DEFAULT_PREFS,
+      this.d.moderator?.speaker.voices().map((v) => v.id),
+    );
   }
 
   /** The players of the lobby as the moderator sees them: name, worn items, title, profile picture. */
@@ -1596,7 +1600,11 @@ export class Room {
       case 'moderator': {
         const vip = store.profile(this.owner);
         if (!this.mod || !vip || vip.guest) return;
-        vip.moderator = normalizePrefs(msg.prefs, this.modPrefs());
+        vip.moderator = normalizePrefs(
+          msg.prefs,
+          this.modPrefs(),
+          this.d.moderator?.speaker.voices().map((v) => v.id),
+        );
         store.save();
         this.broadcastRoom();
         break;
@@ -1958,7 +1966,8 @@ export class Room {
         // nothing of a game that has ended is said any more
         room.moderate({ ...ev, stale: () => ctx.disposed || !!ev.stale?.() });
       },
-      canSpeak: () => !!room.d.moderator?.tts && !!room.manager,
+      // games pick OpenAI voices of their own
+      canSpeak: () => !!room.d.moderator?.speaker.inner && !!room.manager,
       canTranscribe: () => !!room.d.moderator?.stt && !!room.manager,
       transcribe(h, opts) {
         const svc = room.d.moderator;
@@ -2005,7 +2014,7 @@ export class Room {
       },
       async speak(text, { voice, instructions, kind, banned }) {
         const svc = room.d.moderator;
-        if (!svc?.tts || !room.manager || ctx.disposed) return null;
+        if (!svc?.speaker.inner || !room.manager || ctx.disposed) return null;
         const vip = store.profile(room.owner);
         const rec = {
           lobby: room.code,
@@ -2019,7 +2028,7 @@ export class Room {
         };
         const t0 = Date.now();
         try {
-          const mp3 = await svc.tts.speak(text, voice, instructions, { banned });
+          const mp3 = await svc.speaker.inner.speak(text, voice, instructions, { banned });
           svc.usage.record({
             ...rec,
             outcome: 'said',
