@@ -30,8 +30,9 @@ import { isPc } from '../common/device.js';
 import type { PlayerApi } from '../common/api.js';
 
 /**
- * While the pad is shown: the screen stays on, full screen on the first touch and – with
- * `landscape` – held sideways only (see padSession, landscapeOnly). On a PC it is `.pad-desk`:
+ * While the pad is shown: the screen stays on and – with `landscape` – it is played in full screen,
+ * held sideways only (see padSession, landscapeOnly; the game itself keeps that between its screens:
+ * `screenRouter(…, { landscape: true })`). On a PC it is `.pad-desk`:
  * a column next to the TV picture (the field), played with the keys (`desk: false`: a pad that
  * draws its own view stays as it is). `desk: 'hud'`: no column – the TV picture fills the screen
  * and the pad lies over it, see-through (`.pad-hud`): only what the TV doesn't show (the game's
@@ -57,7 +58,7 @@ export function usePadSession(
   });
   useEffect(() => {
     const el = ref.current!;
-    const release = padSession(el, { landscape });
+    const release = padSession();
     const gateOff = landscape ? landscapeOnly(el) : null;
     return () => {
       release();

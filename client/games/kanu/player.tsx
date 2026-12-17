@@ -4,11 +4,12 @@ import { useCss, screenRouter } from '/js/common/ui.js';
 import { screen, type ScreenProps } from '/js/ui/screen.js';
 import { Dom, PlayerIntro } from '/js/ui/components.js';
 import { probeMotion } from '/js/common/motion.js';
+import { landscapeOnly } from '/js/common/landscape.js';
 import { keepScreenOn } from '/js/common/wakelock.js';
 import type { PlayerApi } from '/js/common/api.js';
 import type { BoatInfo, KanuPlayerEvent, KanuPlayerView, KanuTypes } from '/shared/games/kanu.js';
 import { calibWidget, paddleControls, setButtons, withButtons } from './controls.js';
-import { savedCalibration, setCalibration } from './paddle.js';
+import { moving, savedCalibration, setCalibration } from './paddle.js';
 import { paddleTest, Review, Trained } from './practice.js';
 
 type Api = PlayerApi<KanuTypes>;
@@ -17,10 +18,12 @@ type V<S extends View['screen']> = Extract<View, { screen: S }>;
 
 useCss('/games/kanu/kanu.css');
 
-/** Phone of Kanu-Cup: the calibration, then the phone is a paddle (or two big buttons). */
+/** Phone of Kanu-Cup: the calibration, then the phone is a paddle (or two big buttons) – held across, sideways only. */
 export function mount(root: HTMLElement, api: Api) {
   probeMotion();
   keepScreenOn();
+  // the page may turn in the middle of a stroke: the gate waits (a tap locks it even then: landscape)
+  const gateOff = landscapeOnly(root, { busy: moving });
   return screenRouter<View, Api, KanuPlayerEvent>(
     root,
     api,
@@ -33,7 +36,7 @@ export function mount(root: HTMLElement, api: Api) {
       review: screen(Review),
       trained: screen(Trained),
     },
-    { cls: 'kanu-p' },
+    { cls: 'kanu-p', landscape: true, onDestroy: gateOff },
   );
 }
 

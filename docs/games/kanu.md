@@ -39,6 +39,9 @@ in time. The host can end a race early with _Weiter_.
 Without sensors (desktop, no HTTPS, permission denied) the phone shows two big buttons **Links** /
 **Rechts** (on a computer also A/D or ←/→). _Neu einstellen_ repeats the setup at any time.
 
+The phone is held **sideways** the whole game: upright it only shows a hint to turn it (never in the
+middle of a stroke). On Android the first tap goes full screen and locks it that way.
+
 ## Settings
 
 | Setting              | Default | Range    |
