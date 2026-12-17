@@ -486,27 +486,12 @@ body.host {
 }
 
 /* ------------------------------------------------------------- emote layer */
+/* emotes over everything on the TV (the layer and .emote-pop: pixel.css) */
 #emote-layer {
-  position: fixed;
-  inset: 0;
-  pointer-events: none;
   z-index: 300;
-  overflow: hidden;
 }
 body.focus .emote-pop img {
   opacity: 0.4;
-}
-/* GIFs pop up at their spot, still emotes rise into it; then hold, fade (placed and animated in client/js/host/main.ts) */
-.emote-pop {
-  position: absolute;
-  opacity: 0;
-  will-change: transform, opacity;
-}
-.emote-pop img {
-  width: var(--emote-side, 7vh);
-  height: var(--emote-side, 7vh);
-  display: block;
-  filter: drop-shadow(4px 4px 0 rgba(13, 8, 32, 0.6));
 }
 
 /* ------------------------------------------------------ achievement toasts */

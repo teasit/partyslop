@@ -1,5 +1,5 @@
 import { h, clear } from '../common/dom.js';
-import { showEmoteSpace } from '../host/emote-space.js';
+import { showEmoteSpace } from '../common/emote-space.js';
 import { loadI18n, t, fmt, points } from '../common/i18n.js';
 import { serverNow, syncClock } from '../common/ws.js';
 import { syncOver } from '../common/clock.js';

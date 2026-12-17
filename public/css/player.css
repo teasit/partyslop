@@ -353,6 +353,11 @@ h3 {
   transform: scale(0.88);
   background: var(--panel3);
 }
+/* a PC: the players' emotes over a game in its own PC layout (client/js/player/main.ts), below the
+   floating emote bar */
+#emote-layer {
+  z-index: 30;
+}
 .emote-local {
   position: fixed;
   transform: translate(-50%, 0);

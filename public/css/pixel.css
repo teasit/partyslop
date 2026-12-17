@@ -1102,3 +1102,24 @@ html.popover-open iframe {
 .pm-marker.face canvas {
   box-shadow: 0 0 0 2px var(--line);
 }
+
+/* Players' emotes popping up in free space: the TV, and a PC's page while a game shows its own PC
+   layout. GIFs pop up at their spot, still emotes rise into it; then hold, fade (placed and
+   animated in client/js/common/emote-pop.ts). Each page sets the layer's z-index. */
+#emote-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+.emote-pop {
+  position: absolute;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+.emote-pop img {
+  width: var(--emote-side, 7vh);
+  height: var(--emote-side, 7vh);
+  display: block;
+  filter: drop-shadow(4px 4px 0 rgba(13, 8, 32, 0.6));
+}

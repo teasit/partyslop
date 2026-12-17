@@ -272,14 +272,14 @@
 }
 .ep-emote {
   position: absolute;
-  top: 6%;
+  top: calc(4% + var(--ep-dy, 0px));
   animation: ep-rise 2.6s ease-out forwards;
 }
 .ep-emote.side0 {
-  left: 8%;
+  left: calc(4% + var(--ep-dx, 0px));
 }
 .ep-emote.side1 {
-  right: 8%;
+  right: calc(4% + var(--ep-dx, 0px));
 }
 .ep-banner {
   position: absolute;

@@ -1,5 +1,6 @@
 // Where emotes may pop up on a TV screen (shared/emote-layout.ts does the placing) – used by the
-// TV and, with &emotes=1, by the preview and the demo viewer to show it.
+// TV (createEmotePops), a PC's page showing a game in its own PC layout, and, with &emotes=1, by
+// the preview and the demo viewer to show it.
 import { EMOTE_SCREEN, placeEmote, type Rect } from '/shared/emote-layout.js';
 import type { EmoteSize } from '/shared/protocol.js';
 
@@ -7,7 +8,8 @@ import type { EmoteSize } from '/shared/protocol.js';
 export const EMOTE_VH: Record<EmoteSize, number> = { S: 7, M: 14, L: 28 };
 
 /** The screen on the TV (a game's GameScreen): what emotes must not cover, what they may. */
-type EmoteScreen = { emoteKeepOut?(): Element[]; emoteScenery?(): Element[] } | null | undefined;
+export type EmoteScreen =
+  { emoteKeepOut?(): Element[]; emoteScenery?(): Element[] } | null | undefined;
 
 const px = (r: Rect, W: number, H: number): Rect => ({
   x: r.x * W,

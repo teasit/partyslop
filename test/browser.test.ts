@@ -2362,3 +2362,129 @@ test(
     await close();
   },
 );
+
+// ------------------------------------------------------------------ emotes on a PC
+// Whatever the game shows, every player's emote pops up on a PC's page – in the TV picture, or on
+// the page itself while a game shows its own PC layout (WideFrame) and the picture is hidden
+// (client/js/common/emote-pop.ts).
+
+/** A lobby (a TV) with one player, whose page is opened on a PC (1280×720). */
+async function pcInLobby(name: string) {
+  const host = await openHost(b.srv);
+  const room = await host.wait((m) => m.t === 'room');
+  const code = room.code as string;
+  const cookie = await newDevice(b.srv, code);
+  const r = await req('POST', `${b.srv.P}/api/profiles`, { cookie, body: { name } });
+  assert.equal(r.status, 200, r.text);
+  const pc = await b.open(`/${code}`, cookie);
+  await pc.page.waitForSelector('.emote-float:not(.hidden) .emote-btn', { timeout: 10_000 });
+  return { host, code, ...pc };
+}
+
+/** A second player on a phone. */
+async function phoneIn(code: string, name: string) {
+  const cookie = await newDevice(b.srv, code);
+  await req('POST', `${b.srv.P}/api/profiles`, { cookie, body: { name } });
+  const ws = new Client(`ws://127.0.0.1:${b.srv.PP}/ws?dev=phone`, cookie);
+  await ws.opened;
+  return ws;
+}
+/** 🔥, one of the default emotes */
+const FIRE = 'emoji-1f525';
+
+async function startGame(host: Client, gameId: string, players: number, settings = {}) {
+  host.send({ t: 'select', gameId });
+  await host.wait(
+    (m) => m.t === 'room' && m.selectedGame === gameId && m.players?.length >= players,
+    5_000,
+    `${gameId} selected with ${players} players`,
+  );
+  host.send({ t: 'start', gameId, settings });
+  await host.game('intro');
+  host.send({ t: 'next' });
+}
+
+const PAGE_POPS = '#emote-layer .emote-pop';
+const pops = (page: Page) => page.locator(PAGE_POPS).count();
+
+test(
+  "browser: a game's own PC layout shows every player's emotes (Mühle: TV picture hidden)",
+  { skip },
+  async () => {
+    const { host, code, page, errors, close } = await pcInLobby('PcMuehle');
+    const phone = await phoneIn(code, 'PhoneMuehle');
+    try {
+      await startGame(host, 'muehle', 2);
+      await page.waitForSelector('.wf .wf-stage', { timeout: 15_000 });
+      await page.waitForFunction(`!document.body.classList.contains('tv-split')`, null, {
+        timeout: 5_000,
+      });
+      assert.equal(await pops(page), 0);
+      // the other player's emote
+      phone.send({ t: 'emote', id: FIRE });
+      await page.waitForSelector(PAGE_POPS, { state: 'attached', timeout: 5_000 });
+      // … and my own
+      const before = await pops(page);
+      await page.locator('.emote-float .emote-btn').first().click();
+      await page.waitForFunction(
+        `document.querySelectorAll(${JSON.stringify(PAGE_POPS)}).length > ${before}`,
+        null,
+        { timeout: 5_000 },
+      );
+      // they never take a click away from the game
+      assert.equal(
+        await page.evaluate<string>(
+          `getComputedStyle(document.getElementById('emote-layer')).pointerEvents`,
+        ),
+        'none',
+      );
+      assert.deepEqual(errors, []);
+    } finally {
+      phone.close();
+      await close();
+      host.close();
+    }
+  },
+);
+
+test(
+  'browser: a game that shows emotes itself on the TV (Panzerschlacht) – on a PC its own layout shows them',
+  { skip },
+  async () => {
+    const { host, page, errors, close } = await pcInLobby('PcTankEmote');
+    try {
+      host.send({ t: 'addBot' });
+      await startGame(host, 'tanks', 2);
+      await page.waitForSelector('.tk-pad.wf .tk-mapbox canvas', { timeout: 15_000 });
+      await page.locator('.emote-float .emote-btn').first().click();
+      await page.waitForSelector(PAGE_POPS, { state: 'attached', timeout: 5_000 });
+      assert.deepEqual(errors, []);
+    } finally {
+      await close();
+      host.close();
+    }
+  },
+);
+
+test(
+  'browser: Schlangengrube – emotes find room in the TV picture next to the pit',
+  { skip },
+  async () => {
+    const { host, page, errors, close } = await pcInLobby('PcSnakeEmote');
+    try {
+      await startGame(host, 'snake', 1, { rounds: 1, roundTime: 120, walls: 'death' });
+      await page.waitForSelector('.pad-hud', { timeout: 15_000 });
+      await page.frameLocator('.tv-frame').locator('.sg-stage').waitFor({ timeout: 10_000 });
+      await page.locator('.emote-float .emote-btn').first().click();
+      await page
+        .frameLocator('.tv-frame')
+        .locator(PAGE_POPS)
+        .first()
+        .waitFor({ state: 'attached', timeout: 5_000 });
+      assert.deepEqual(errors, []);
+    } finally {
+      await close();
+      host.close();
+    }
+  },
+);

@@ -2,6 +2,7 @@ import { h } from './dom.js';
 import { t } from './i18n.js';
 import { emojiImg } from './pixel.js';
 import { isPhone } from './device.js';
+import type { Emote } from '/shared/protocol.js';
 
 /**
  * The TV picture on a player's own screen: the lobby's read-only TV view (/tv/<CODE>?embed, silent)
@@ -42,11 +43,18 @@ export interface TvView {
 
 /**
  * A PC plays: its page is the host screen in a frame, with no team picker of its own – the player
- * picks a team in the frame's team columns (js/host/lobby.tsx), the page sends it.
+ * picks a team in the frame's team columns (js/host/lobby.tsx), the page sends it. The frame's
+ * emotes go to the page while it hides the frame (js/host/main.ts).
  */
 declare global {
   interface Window {
     psTeam?: { on: () => boolean; pick: (team: number) => void };
+    /**
+     * A PC plays a game in its own PC layout (WideFrame): the host screen in the frame is hidden,
+     * the page shows the players' emotes itself while `on()` (`show`: false – no room), and the
+     * sender's avatars there act the emotion out.
+     */
+    psEmote?: { on: () => boolean; show: (pid: string, emote: Emote) => boolean };
   }
 }
 

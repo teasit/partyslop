@@ -324,6 +324,9 @@ function Play({ data: x, api }: Props<'play'>) {
     if (tm < 0) return false;
     const el = document.createElement('div');
     el.className = `ep-emote side${tm}`;
+    // scattered around the team's corner: emotes sent quickly one after another don't hide each other
+    el.style.setProperty('--ep-dx', `${Math.round(Math.random() * 10)}vw`);
+    el.style.setProperty('--ep-dy', `${Math.round(Math.random() * 14)}vh`);
     el.append(emoteImg(emote, 56));
     emotesEl.current!.append(el);
     setTimeout(() => el.remove(), EMOTE_MS);
