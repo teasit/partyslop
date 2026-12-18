@@ -370,9 +370,9 @@ function Reveal({ data, api }: Props<'reveal'>) {
             </div>
           ))}
           {s.flag && (
-            <div class="flag pop-in" style={{ left: `${pos(data.correct)}%` }}>
-              <div class="flag-label">{`★ ${fmtAnswer(data.correct, data.year)}`}</div>
-              <div class="flag-pole" />
+            <div class="quiz-flag pop-in" style={{ left: `${pos(data.correct)}%` }}>
+              <div class="quiz-flag-label">{`★ ${fmtAnswer(data.correct, data.year)}`}</div>
+              <div class="quiz-flag-pole" />
             </div>
           )}
         </div>

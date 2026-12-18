@@ -127,7 +127,7 @@ function Reveal({ data: d, api }: Props<'reveal'>) {
     );
     later(600 + d.results.length * 150, () => {
       audio.ding();
-      map.addMarker(d.target, emojiImg('🚩', 40), 'flag pop-in');
+      map.addMarker(d.target, emojiImg('🚩', 40), 'geo-flag pop-in');
       setFlag(true);
       order.forEach((r, i) =>
         later(500 + i * 380, () => {

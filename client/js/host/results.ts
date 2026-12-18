@@ -1,4 +1,4 @@
-import { h, sleep } from '../common/dom.js';
+import { clear, h, sleep } from '../common/dom.js';
 import { HEAD_Y, wearClownHat } from '../common/pixel.js';
 import type { HostApi } from '../common/api.js';
 import type { HostScreen } from './main.js';
@@ -45,41 +45,68 @@ export function mountPodium(
   // order on the podium: 4th.. | 2nd | 1st | 3rd | 5th..
   const top = onPodium.slice(0, 3);
   const rest = onPodium.slice(3);
-  const order = [];
+  const order: typeof ranking = [];
   if (top[1]) order.push(top[1]);
   if (top[0]) order.push(top[0]);
   if (top[2]) order.push(top[2]);
   rest.forEach((r, i) => (i % 2 ? order.push(r) : order.unshift(r)));
 
+  // Avatars have fixed pixel sizes, the blocks and texts grow with the screen: on a short (wide)
+  // screen the podium would reach below the bottom edge. So: build it, measure, and if it does not
+  // fit, build it again with avatars that are smaller by what is missing (half-pixel steps).
   const slots = new Map();
-  for (const r of order) {
-    const p = api.player(r.id);
-    const scale = r.rank === 1 ? 6 : many ? 3 : 4;
-    const av = avatarEl(p, { pose: r.pose, scale, name: true });
-    const blockCls = r.rank <= 3 ? `r${r.rank}` : 'rx';
-    // everything beyond the first three slots is narrow (ties can put several players on rank 3)
-    const slot = h(
-      `div.podium-slot${rest.includes(r) ? '.small' : ''}`,
-      av,
-      h('div.score', r.label || api.points(r.score)),
-      h(`div.podium-block.${blockCls}`, String(r.rank)),
-    );
-    slots.set(r, { slot, av, scale });
-    podium.append(slot);
-  }
-  if (below.length) {
-    const strip = h('div.podium-rest');
-    for (const r of below) {
-      const av = avatarEl(api.player(r.id), { pose: r.pose, scale: 2, name: true });
+  const build = (fit: number) => {
+    clear(podium);
+    el.querySelector('.podium-rest')?.remove();
+    slots.clear();
+    const px = (scale: number) => Math.max(1, Math.floor(scale * fit * 2) / 2);
+    for (const r of order) {
+      const p = api.player(r.id);
+      const scale = px(r.rank === 1 ? 6 : many ? 3 : 4);
+      const av = avatarEl(p, { pose: r.pose, scale, name: true });
+      const blockCls = r.rank <= 3 ? `r${r.rank}` : 'rx';
+      // everything beyond the first three slots is narrow (ties can put several players on rank 3)
       const slot = h(
-        'div.podium-slot.rest-slot',
+        `div.podium-slot${rest.includes(r) ? '.small' : ''}`,
         av,
-        h('div.score', `${r.rank}. · ${r.label || api.points(r.score)}`),
+        h('div.score', r.label || api.points(r.score)),
+        h(`div.podium-block.${blockCls}`, String(r.rank)),
       );
-      slots.set(r, { slot, av, scale: 2 });
-      strip.append(slot);
+      slots.set(r, { slot, av, scale });
+      podium.append(slot);
     }
-    el.append(strip);
+    if (below.length) {
+      const strip = h('div.podium-rest');
+      for (const r of below) {
+        const scale = px(2);
+        const av = avatarEl(api.player(r.id), { pose: r.pose, scale, name: true });
+        const slot = h(
+          'div.podium-slot.rest-slot',
+          av,
+          h('div.score', `${r.rank}. · ${r.label || api.points(r.score)}`),
+        );
+        slots.set(r, { slot, av, scale });
+        strip.append(slot);
+      }
+      el.append(strip);
+    }
+  };
+  build(1);
+  const over = el.scrollHeight - el.clientHeight;
+  if (over > 0 && el.clientHeight) {
+    // the tallest slot (the winner's) gives it all back from its avatar
+    const tallest = Math.max(
+      ...[...slots.values()].map((s) => s.av.querySelector('canvas').offsetHeight),
+    );
+    build(Math.max(0.3, (tallest - over) / tallest));
+    // still too tall (a very wide screen: the texts grow with its width): shrink it all to fit
+    const room = el.clientHeight;
+    const full = el.scrollHeight;
+    if (full > room) {
+      el.style.height = `${full}px`;
+      el.style.transformOrigin = 'top center';
+      el.style.transform = `scale(${room / full})`;
+    }
   }
 
   /** shows a slot – and drops the hat its player gets (once) */
