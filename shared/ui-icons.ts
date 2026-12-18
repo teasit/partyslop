@@ -25,6 +25,8 @@ export const UI_ICONS = {
   pause: ['⏸'],
   skip: ['⏭'],
   back: ['⏮'],
+  'fast-forward': ['⏩'],
+  home: ['🏠'],
   stopwatch: ['⏱'],
   repeat: ['🔁'],
   shuffle: ['🔀'],

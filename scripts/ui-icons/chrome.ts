@@ -270,6 +270,45 @@ export const CHROME: Record<string, string[]> = {
   ),
 
   // skip, mirrored
+  'fast-forward': ROWS(
+    '................',
+    '................',
+    '................',
+    '...w....w.......',
+    '...ww...ww......',
+    '...www..www.....',
+    '...wwww.wwww....',
+    '...wwwwwwwwww...',
+    '...mmmmmmmmmm...',
+    '...mmmm.mmmm....',
+    '...mmm..mmm.....',
+    '...mm...mm......',
+    '...m....m.......',
+    '................',
+    '................',
+    '................',
+  ),
+
+  // the top bar's "end the game, back to the lobby"
+  home: ROWS(
+    '................',
+    '.......yy.......',
+    '......yyyy......',
+    '.....yyyyyy.....',
+    '....yyyyyyyy....',
+    '...yyyyyyyyyy...',
+    '..YYYYYYYYYYYY..',
+    '...wwwwwwwwmm...',
+    '...wwbbwwwwmm...',
+    '...wwbbwnnwmm...',
+    '...wwwwwnnwmm...',
+    '...wwwwwnNwmm...',
+    '...MMMMMNNMMM...',
+    '................',
+    '................',
+    '................',
+  ),
+
   back: ROWS(
     '................',
     '................',
