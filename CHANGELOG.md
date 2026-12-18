@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.15.2](https://github.com/teasit/partyslop/compare/v0.15.1...v0.15.2) (2026-12-18)
+
+
+### Bug fixes
+
+* **host:** podium and geo flag on beamers with unusual aspect ratios ([#262](https://github.com/teasit/partyslop/issues/262)) ([a89ded9](https://github.com/teasit/partyslop/commit/a89ded9c8b278e7722536b00edf3d87671b6c990))
+* **ui:** pixel-art icons for the top bar's skip and quit buttons ([#260](https://github.com/teasit/partyslop/issues/260)) ([3e0bc1e](https://github.com/teasit/partyslop/commit/3e0bc1e82141a8e04752006a688c4063ddd2f594))
+
 ## [0.15.1](https://github.com/teasit/partyslop/compare/v0.15.0...v0.15.1) (2026-12-17)
 
 
