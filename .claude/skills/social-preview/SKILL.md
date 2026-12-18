@@ -39,4 +39,8 @@ changes (sizes, positions, wordmark scale) are constants at the top of the scrip
    the PNG under GitHub *Settings → General → Social preview* (it can't be set from the API).
    If the image content changed, update the `alt` text of the `<img>` in `README.md` too.
 
+The Discord bot banner (`docs/discord-banner.svg` + `.png`, 680×240, `scripts/discord-banner.ts`)
+reuses the wordmark, tagline, colours and game count: after a branding or game-count change
+re-run `node scripts/discord-banner.ts` too and look at its PNG.
+
 Docs for humans: `docs/development.md#social-preview`.

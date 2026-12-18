@@ -26,6 +26,7 @@ import { withDefaults } from '../shared/itemfiles.ts';
 import { tvFavicon, tvFrame, tvSvg, TV_FRAMES, TV_PALETTE } from '../shared/tvbuddy.ts';
 import { itemFileMeta, itemPrice } from '../shared/itemfiles.ts';
 import { socialPreviewSvg, SVG_FILE } from '../scripts/social-preview.ts';
+import { discordBannerSvg, BANNER_SVG } from '../scripts/discord-banner.ts';
 import { parseEmojiEmote, imageEmoteEmotion, imageEmoteName } from '../server/emotes.ts';
 
 let srv;
@@ -545,6 +546,14 @@ test('social preview: docs/partyslop.svg is up to date (branding, tagline, game 
     fs.readFileSync(SVG_FILE, 'utf8'),
     socialPreviewSvg(),
     'stale docs/partyslop.svg: run node scripts/social-preview.ts',
+  );
+});
+
+test('Discord bot banner: docs/discord-banner.svg is up to date (branding, tagline, game count)', () => {
+  assert.equal(
+    fs.readFileSync(BANNER_SVG, 'utf8'),
+    discordBannerSvg(),
+    'stale docs/discord-banner.svg: run node scripts/discord-banner.ts',
   );
 });
 
