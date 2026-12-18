@@ -99,24 +99,30 @@ export function fontFace(family: string, pkg: string, file: string): string {
   return `    @font-face { font-family: '${family}'; src: url(data:font/woff2;base64,${b64}) format('woff2'); }`;
 }
 
-function wordmark(): string {
-  const total = wordW('PARTY') + GAP + TV + GAP + wordW('SLOP');
-  const x0 = Math.round((W - total) / 2);
-  const tvX = x0 + wordW('PARTY') + GAP;
-  const slopX = tvX + TV + GAP;
+/** The PARTY📺SLOP wordmark, centred on cx with its baseline at baseline. */
+export function wordmark(cx: number, baseline: number, font = FONT, tvScale = TV_SCALE): string {
+  const spacing = Math.round(font * 0.05);
+  const tv = 16 * tvScale;
+  const gap = Math.round(font * 0.12);
+  const ww = (s: string) => s.length * (font + spacing) - spacing;
+  const shadow = Math.max(2, Math.round(font / 24));
+  const total = ww('PARTY') + gap + tv + gap + ww('SLOP');
+  const x0 = Math.round(cx - total / 2);
+  const tvX = x0 + ww('PARTY') + gap;
+  const slopX = tvX + tv + gap;
   // vertically: the TV's middle a bit above the letters' middle (margin-top: -.25em in pixel.css)
-  const capTop = BASELINE - (FONT * 7) / 8;
-  const tvY = Math.round(capTop + (FONT * 7) / 8 / 2 - TV / 2 - FONT * 0.12);
+  const capTop = baseline - (font * 7) / 8;
+  const tvY = Math.round(capTop + (font * 7) / 8 / 2 - tv / 2 - font * 0.12);
   const word = (s: string, x: number) =>
     [
-      `    <text class="wm wm-line" x="${x + 8}" y="${BASELINE + 8}">${s}</text>`,
-      `    <text class="wm wm-pink" x="${x + 4}" y="${BASELINE + 4}">${s}</text>`,
-      `    <text class="wm" x="${x}" y="${BASELINE}">${s}</text>`,
+      `    <text class="wm wm-line" x="${x + 2 * shadow}" y="${baseline + 2 * shadow}">${s}</text>`,
+      `    <text class="wm wm-pink" x="${x + shadow}" y="${baseline + shadow}">${s}</text>`,
+      `    <text class="wm" x="${x}" y="${baseline}">${s}</text>`,
     ].join('\n');
   return [
     `  <g id="wordmark" role="img" aria-label="PARTYSLOP">`,
     word('PARTY', x0),
-    `    <g transform="translate(${tvX} ${tvY}) scale(${TV_SCALE})" shape-rendering="crispEdges">${tvRects(tvFavicon())}</g>`,
+    `    <g transform="translate(${tvX} ${tvY}) scale(${tvScale})" shape-rendering="crispEdges">${tvRects(tvFavicon())}</g>`,
     word('SLOP', slopX),
     `  </g>`,
   ].join('\n');
@@ -180,7 +186,7 @@ ${accents}
   <rect fill="url(#stars)" width="${W}" height="${H}"/>
 
   <!-- PARTY📺SLOP wordmark (client/js/common/brand.ts), TV buddy from shared/tvbuddy.ts -->
-${wordmark()}
+${wordmark(W / 2, BASELINE)}
   <text class="tagline" x="${W / 2}" y="262" text-anchor="middle">${esc(en.app.tagline)} · <tspan class="hl">${esc(TAGLINE_HL)}</tspan></text>
 
   <!-- feature tiles -->
@@ -197,6 +203,35 @@ ${fontFace('VT323', 'vt323', 'vt323-latin-400-normal.woff2')}
 `;
 }
 
+/** Renders an SVG file to a PNG of w×h with headless Chromium (CHROMIUM=… or found on PATH). */
+export function renderPng(svgFile: string, pngFile: string, w: number, h: number): void {
+  const bin =
+    process.env.CHROMIUM ??
+    ['chromium', 'chromium-browser', 'google-chrome'].find((b) => {
+      try {
+        execFileSync('which', [b], { stdio: 'ignore' });
+        return true;
+      } catch {
+        return false;
+      }
+    });
+  if (!bin) {
+    console.error('no chromium found (set CHROMIUM=…, or pass --no-png)');
+    process.exit(1);
+  }
+  execFileSync(
+    bin,
+    [
+      '--headless',
+      '--hide-scrollbars',
+      `--window-size=${w},${h}`,
+      `--screenshot=${pngFile}`,
+      `file://${svgFile}`,
+    ],
+    { stdio: 'ignore' },
+  );
+}
+
 if (import.meta.main) {
   const svg = socialPreviewSvg();
   const rel = (f: string) => path.relative(ROOT, f);
@@ -209,31 +244,7 @@ if (import.meta.main) {
     fs.writeFileSync(SVG_FILE, svg);
     console.log(`wrote ${rel(SVG_FILE)}`);
     if (!process.argv.includes('--no-png')) {
-      const bin =
-        process.env.CHROMIUM ??
-        ['chromium', 'chromium-browser', 'google-chrome'].find((b) => {
-          try {
-            execFileSync('which', [b], { stdio: 'ignore' });
-            return true;
-          } catch {
-            return false;
-          }
-        });
-      if (!bin) {
-        console.error('no chromium found (set CHROMIUM=…, or pass --no-png)');
-        process.exit(1);
-      }
-      execFileSync(
-        bin,
-        [
-          '--headless',
-          '--hide-scrollbars',
-          `--window-size=${W},${H}`,
-          `--screenshot=${PNG_FILE}`,
-          `file://${SVG_FILE}`,
-        ],
-        { stdio: 'ignore' },
-      );
+      renderPng(SVG_FILE, PNG_FILE, W, H);
       console.log(`wrote ${rel(PNG_FILE)} – upload it under Settings → General → Social preview`);
     }
   }

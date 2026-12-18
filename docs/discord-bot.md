@@ -21,6 +21,11 @@ come and go or a game starts, and is deleted when the lobby closes.
    it (and removes its cards). Both commands need _Manage Channels_ by default (server settings →
    Integrations to change that). The bot needs _View Channel_, _Send Messages_ and _Attach Files_
    in the channel.
+5. Optional: give the bot the PARTYSLOP look. In the Developer Portal → _Bot_ upload
+   [`discord-banner.png`](discord-banner.png) (680×240) as _Banner_ and
+   [`icon-512.png`](../public/img/icon-512.png) as _Icon_.
+
+   ![PARTYSLOP Discord bot banner](discord-banner.png)
 
 ## Usage
 

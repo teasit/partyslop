@@ -231,7 +231,8 @@ scripts/           bots.ts (simulated players), dev.ts (npm run dev), shoot.ts/.
                    check-content.ts (content checks), lang-status.ts (README language table),
                    avatars.ts (contact sheet of avatars wearing items),
                    build-web.ts (bundles), test.ts + test-impact.ts (test runner, docs/dev/testing.md),
-                   social-preview.ts + demo-reel.ts (README image, promo clip – see below)
+                   social-preview.ts + discord-banner.ts + demo-reel.ts (README image, Discord
+                   bot banner, promo clip – see below)
 docs/              this documentation
 ```
 
@@ -471,6 +472,21 @@ _Settings → General → Social preview_:
 node scripts/social-preview.ts            # SVG + PNG (set CHROMIUM=… if it isn't on PATH)
 node scripts/social-preview.ts --no-png   # SVG only
 node scripts/social-preview.ts --check    # fails if the SVG is out of date
+```
+
+### Discord bot banner
+
+[`docs/discord-banner.svg`](discord-banner.svg) (680×240) is the banner hosts can give their
+[Discord bot](discord-bot.md), generated the same way by
+[`scripts/discord-banner.ts`](../scripts/discord-banner.ts) from the same branding (wordmark,
+tagline, stable game count, colours, fonts) plus the `CHIPS` list. Discord lays the bot's avatar
+over the bottom left corner, so that stays empty. It also renders
+[`docs/discord-banner.png`](discord-banner.png) (Discord takes no SVG), and a test fails when the
+SVG is stale – so adding a stable game means re-running both scripts:
+
+```bash
+node scripts/discord-banner.ts            # SVG + PNG
+node scripts/discord-banner.ts --check    # fails if the SVG is out of date
 ```
 
 ### Promo reel
