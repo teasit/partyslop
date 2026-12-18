@@ -8,9 +8,11 @@
   stroke-dasharray: 8 6;
   filter: drop-shadow(1px 1px 0 #000);
 }
-.geo-map .pm-marker.flag {
-  transform: translate(-20%, -95%) scale(calc(1 / var(--zoom)));
-  transform-origin: 20% 95%;
+/* the foot of the pole stands on the spot: in the 16×16 icon (img/icons/flag.svg) the pole is
+   column 3 (middle 3.5/16) and its foot ends at row 15 (15/16) */
+.geo-map .pm-marker.geo-flag {
+  transform: translate(-21.875%, -93.75%) scale(calc(1 / var(--zoom)));
+  transform-origin: 21.875% 93.75%;
   z-index: 3;
 }
 .geo-map .pm-pin {

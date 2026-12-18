@@ -250,7 +250,7 @@
   color: #fff;
   text-shadow: 2px 2px 0 #000;
 }
-.flag {
+.quiz-flag {
   position: absolute;
   bottom: 0;
   transform: translateX(-50%);
@@ -259,12 +259,12 @@
   align-items: center;
   z-index: 1;
 }
-.flag-pole {
+.quiz-flag-pole {
   width: 6px;
   height: 11vh;
   background: var(--yellow);
 }
-.flag-label {
+.quiz-flag-label {
   font-family: var(--title);
   font-size: 0.8rem;
   background: var(--yellow);

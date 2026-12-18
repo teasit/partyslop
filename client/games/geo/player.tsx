@@ -153,7 +153,7 @@ function Reveal({ data: d, api }: Props<'reveal'>) {
   const map = useWidget(
     () => {
       const m = new GeoMap(d.map);
-      m.addMarker(d.target, emojiImg('🚩', 28), 'flag');
+      m.addMarker(d.target, emojiImg('🚩', 28), 'geo-flag');
       // the others' pins too (as on the TV), mine with its line to the flag
       for (const r of d.results)
         if (r.pid !== d.mine?.pid) m.addMarker(r.xy, faceEl(api.player(r.pid), 18), 'face');
