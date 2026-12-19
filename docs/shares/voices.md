@@ -36,6 +36,7 @@ The folder is rescanned every few seconds, no restart needed; _Probe-Spruch_ tri
 - Reimschlacht and Deine Mutter Battle keep their own OpenAI voices; without an OpenAI key the first
   own voice (by name) raps and reads there.
 - The admin page (🎙️ KI-Moderator) lists the voices found, files it ignores and the last error.
+- The server must be allowed to read the files. Copied with `scp` they may belong to root only: `chmod 644` them.
 
 Ready-made Piper voices to try: [Piper voices](https://huggingface.co/rhasspy/piper-voices/tree/main/de/de_DE)
 (check the licence of each). Voices whose config has a `phoneme_type` other than `espeak` or `text`

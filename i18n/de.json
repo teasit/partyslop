@@ -936,6 +936,7 @@
       "localNone": "Keine Stimmen in {dir}. Pocket TTS: name.german.safetensors. Piper: name.onnx und name.onnx.json.",
       "localNoEngine": "{name} fehlt ({env}) – diese Stimmen sind nicht auswählbar.",
       "localBroken": "Wird ignoriert – Piper ohne passende .onnx.json oder Pocket TTS ohne Sprache im Namen (name.german.safetensors): {files}",
+      "localUnreadable": "Wird ignoriert – keine Leserechte (chmod 644): {files}",
       "localError": "Lokale Stimme fehlgeschlagen",
       "local": {
         "name": "Name",

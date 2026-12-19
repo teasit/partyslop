@@ -935,6 +935,7 @@
       "localNone": "No voices in {dir}. Pocket TTS: name.german.safetensors. Piper: name.onnx and name.onnx.json.",
       "localNoEngine": "{name} is missing ({env}) – these voices can't be picked.",
       "localBroken": "Ignored – Piper without a matching .onnx.json or Pocket TTS without a language in the name (name.german.safetensors): {files}",
+      "localUnreadable": "Ignored – no permission to read (chmod 644): {files}",
       "localError": "Local voice failed",
       "local": {
         "name": "Name",

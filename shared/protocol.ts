@@ -264,6 +264,8 @@ export interface AdminModerator {
     voices: { name: string; engine: 'piper' | 'pocket'; lang: string; rate: number }[];
     /** *.onnx files without a usable *.onnx.json, *.safetensors without a language in the name (ignored) */
     broken: string[];
+    /** voice files the server may not read (ignored) */
+    unreadable: string[];
     /** the last local speech failed */
     lastError: { at: number; message: string } | null;
   };

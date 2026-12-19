@@ -72,11 +72,25 @@ export function parseConfig(text: string): PiperConfig | null {
   return ok ? c : null;
 }
 
+function readable(file: string): boolean {
+  try {
+    fs.accessSync(file, fs.constants.R_OK);
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /** The voices in the voices folder (rescanned every few seconds at most, no restart needed). */
 export class VoiceLibrary {
   dir: string;
   rescanMs = 5000;
-  private scanned: { at: number; voices: LocalVoice[]; broken: string[] } | null = null;
+  private scanned: {
+    at: number;
+    voices: LocalVoice[];
+    broken: string[];
+    unreadable: string[];
+  } | null = null;
 
   constructor(dir: string) {
     this.dir = dir;
@@ -86,6 +100,7 @@ export class VoiceLibrary {
     if (this.scanned && Date.now() - this.scanned.at < this.rescanMs) return this.scanned;
     const voices: LocalVoice[] = [];
     const broken: string[] = [];
+    const unreadable: string[] = [];
     let files: string[] = [];
     try {
       files = fs.readdirSync(this.dir).sort((a, b) => a.localeCompare(b));
@@ -95,6 +110,11 @@ export class VoiceLibrary {
     for (const f of files) {
       if (f.startsWith('.')) continue;
       const file = path.join(this.dir, f);
+      if (!f.endsWith('.safetensors') && !f.endsWith('.onnx')) continue;
+      if (!readable(file)) {
+        unreadable.push(f);
+        continue;
+      }
       if (f.endsWith('.safetensors')) {
         const [, name, lang] = POCKET_FILE.exec(f) ?? [];
         const id = f.slice(0, -'.safetensors'.length);
@@ -102,7 +122,6 @@ export class VoiceLibrary {
         else broken.push(f);
         continue;
       }
-      if (!f.endsWith('.onnx')) continue;
       let config: PiperConfig | null = null;
       try {
         config = parseConfig(fs.readFileSync(`${file}.json`, 'utf8'));
@@ -121,7 +140,7 @@ export class VoiceLibrary {
         });
       else broken.push(f);
     }
-    this.scanned = { at: Date.now(), voices, broken };
+    this.scanned = { at: Date.now(), voices, broken, unreadable };
     return this.scanned;
   }
 
@@ -132,6 +151,11 @@ export class VoiceLibrary {
   /** Piper models without a usable .onnx.json, Pocket TTS voices without a language in the name */
   broken(): string[] {
     return this.scan().broken;
+  }
+
+  /** voices this server may not read (copied with scp, they often keep the mode 600) */
+  unreadable(): string[] {
+    return this.scan().unreadable;
   }
 }
 
