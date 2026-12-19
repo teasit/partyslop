@@ -19,7 +19,7 @@ environment:
 | OpenAI only | OpenAI              | OpenAI                |
 | both        | Claude              | OpenAI                |
 
-With [own voices](shares/voices.md) (Piper models in `/voices`) it also speaks without an OpenAI key.
+With [own voices](shares/voices.md) (Pocket TTS or Piper, in `/voices`) it also speaks without an OpenAI key.
 
 **Without own voices, the voice needs an OpenAI key.** `MODERATOR_TTS=browser` tries the TV browser's own speech
 synthesis instead – many browsers have none (Linux Firefox/Chromium without speech-dispatcher,
@@ -33,7 +33,7 @@ Under 🎙️ the VIP picks:
   _Gelangweilt_, _Chaotisch_
 - how much it talks
 - the voice (OpenAI voices: marin (default), cedar, ash, ballad, coral, sage, verse, echo, alloy,
-  shimmer) – or one of your [own voices](shares/voices.md) (Piper models)
+  shimmer) – or one of your [own voices](shares/voices.md) (Pocket TTS or Piper)
 - subtitles on/off
 - free-text wishes ("calls everybody Schatzi", up to 300 characters)
 
@@ -141,6 +141,7 @@ price table (`MODERATOR_PRICE_*`); the real bill is at the provider.
 | `MODERATOR_TTS`                              | `auto`                             | Voice: `openai` (needs an OpenAI key), `browser` (the TV browser's speech synthesis), `off` (subtitles only). `auto` = OpenAI if there is an OpenAI key, otherwise subtitles only. |
 | `MODERATOR_TTS_MODEL`                        | `gpt-realtime-2.1-mini`            | OpenAI speech model. `gpt-realtime-*` speaks over the Realtime API; `gpt-4o-mini-tts` / `tts-1` use the old speech API (shut down by OpenAI on 2027-01-06).                        |
 | `PIPER_PYTHON`                               | set in the image                   | Python with the package `piper-tts`, speaks the [own voices](shares/voices.md). Empty = no own voices.                                                                             |
+| `POCKET_TTS_PATH`                            | set in the image                   | The program `pocket-tts`, speaks the Pocket TTS [own voices](shares/voices.md). Empty = none of them.                                                                              |
 | `MODERATOR_LOBBY_SECONDS`                    | `60`                               | In the lobby the moderator makes a remark this often (about the players or the wait); `0` = off. At most 20 in a row.                                                              |
 | `MODERATOR_PRICE_IN` / `MODERATOR_PRICE_OUT` | price table                        | Cost estimate: USD per million input / output tokens (needed for models the table doesn't know).                                                                                   |
 | `MODERATOR_TTS_PRICE`                        | `15`                               | … and USD per million characters of speech.                                                                                                                                        |
@@ -165,7 +166,7 @@ game ── ctx.moderate(event) ──▶ RoomModerator (one per lobby)
 
 The code lives in [`server/moderator/`](../server/moderator/): `index.ts` (when to speak,
 limits), `persona.ts` (moods, prompts, per-game chattiness), `providers.ts` (Claude / OpenAI /
-mock, speech over the Realtime API or the speech API), `local-voices.ts` and `piper.ts` (own voices: the `/voices`
-folder and the Piper process), `spoiler.ts` (solution filter), `memory.ts` (notes about players), `usage.ts` (the admin page's numbers). Games offer moments
+mock, speech over the Realtime API or the speech API), `local-voices.ts`, `piper.ts` and `pocket.ts` (own voices: the `/voices`
+folder, the Piper process and the Pocket TTS program), `spoiler.ts` (solution filter), `memory.ts` (notes about players), `usage.ts` (the admin page's numbers). Games offer moments
 with `ctx.moderate({ kind, what, facts, secrets, weight, image, stale })`, see
 [Writing a game](../server/games/README.md#ctx-api-gamectxdrawingtypes).

@@ -35,8 +35,9 @@ import {
   type PlayerContext,
 } from './persona.ts';
 import { PlayerMemory, PROMPT_NOTES, cleanNote } from './memory.ts';
-import { LOCAL_PREFIX, Speaker, VoiceLibrary, type Synth } from './local-voices.ts';
+import { LOCAL_PREFIX, Speaker, VoiceLibrary, type Synths } from './local-voices.ts';
 import { PiperSynth } from './piper.ts';
+import { PocketSynth } from './pocket.ts';
 import { cleanComment, leaksSecret } from './spoiler.ts';
 import { ModeratorUsage, emptyCounters } from './usage.ts';
 import type { Config } from '../config.ts';
@@ -85,26 +86,33 @@ export class ModeratorService {
   constructor(
     cfg: Config['moderator'],
     store: Store,
-    { llm, tts, synth }: { llm?: Llm | null; tts?: Tts | null; synth?: Synth | null } = {},
+    { llm, tts, synths }: { llm?: Llm | null; tts?: Tts | null; synths?: Synths } = {},
   ) {
     this.cfg = cfg;
     this.store = store;
     this.usage = new ModeratorUsage(cfg, store);
     this.memory = new PlayerMemory(store.dir);
     this.llm = llm !== undefined ? llm : createLlm(cfg);
+    const pocket = cfg.pocketPath
+      ? new PocketSynth(cfg.pocketPath, cfg.pocketDir, cfg.timeoutMs)
+      : undefined;
     this.speaker = new Speaker(
       tts !== undefined ? tts : createTts(cfg),
       new VoiceLibrary(cfg.voicesDir),
       !cfg.localVoices
-        ? null
-        : synth !== undefined
-          ? synth
-          : cfg.piperPython
-            ? new PiperSynth(cfg.piperPython, cfg.timeoutMs)
-            : null,
+        ? {}
+        : (synths ?? {
+            piper: cfg.piperPython ? new PiperSynth(cfg.piperPython, cfg.timeoutMs) : undefined,
+            pocket,
+          }),
     );
     this.stt = createTranscriber(cfg);
     if (this.llm) {
+      // a Pocket TTS model may have to be downloaded: not only when the first comment waits for it
+      if (pocket && this.speaker.synths.pocket === pocket)
+        for (const v of this.speaker.library.list())
+          if (v.engine === 'pocket')
+            pocket.prepare(v).catch((e) => console.warn(`[moderator] ${v.id}: ${errorText(e)}`));
       const speech = this.speaker.inner
         ? `Sprache: OpenAI ${cfg.ttsModel}`
         : this.speech === 'browser'
@@ -208,11 +216,12 @@ export class ModeratorService {
       ttsModel: this.speaker.inner ? cfg.ttsModel : null,
       localVoices: {
         dir: this.speaker.library.dir,
-        engine: !!cfg.piperPython,
-        voices: this.speaker.library.list().map((v) => ({
-          name: v.id,
-          lang: v.config.espeak.voice,
-          rate: v.config.audio.sample_rate,
+        engines: { piper: !!cfg.piperPython, pocket: !!cfg.pocketPath },
+        voices: this.speaker.library.list().map(({ name, engine, lang, rate }) => ({
+          name,
+          engine,
+          lang,
+          rate,
         })),
         broken: this.speaker.library.broken(),
         lastError: this.speaker.lastError,

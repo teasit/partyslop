@@ -1,10 +1,12 @@
 /**
- * Local voices for the moderator: Piper models (ONNX) in the /voices mount (VOICES_DIR).
+ * Local voices for the moderator in the /voices mount (VOICES_DIR): Piper models (ONNX) and voices
+ * exported by Pocket TTS.
  *
- *   voices/tom.onnx        the model
- *   voices/tom.onnx.json   its config, as Piper's export writes it (sample rate, phoneme ids)
+ *   voices/tom.onnx                  Piper: the model
+ *   voices/tom.onnx.json             its config, as Piper's export writes it (sample rate, phoneme ids)
+ *   voices/anna.german.safetensors   Pocket TTS: the voice, with the model it was exported with
  *
- * They are spoken on this machine's CPU (piper.ts), without OpenAI: with only a Claude key the
+ * They are spoken on this machine's CPU (piper.ts, pocket.ts), without OpenAI: with only a Claude key the
  * moderator gets a voice too. When a local voice fails, OpenAI speaks (if there is a key).
  */
 import fs from 'node:fs';
@@ -23,18 +25,36 @@ export interface PiperConfig {
   phoneme_type?: string;
 }
 
+export type Engine = 'piper' | 'pocket';
+
 export interface LocalVoice {
-  /** file name without .onnx */
+  /** file name without .onnx / .safetensors */
   id: string;
-  /** the model file */
+  /** shown to the players: without the language of a Pocket TTS voice */
+  name: string;
+  engine: Engine;
+  /** the model (Piper) or voice (Pocket TTS) file */
   file: string;
-  config: PiperConfig;
+  /** Piper: the eSpeak voice ("de"); Pocket TTS: its model ("german") */
+  lang: string;
+  /** sample rate in Hz */
+  rate: number;
 }
 
-/** Speaks with a Piper model; `rate` > 1 is faster. */
+/** Speaks with a local voice; `rate` > 1 is faster. */
 export interface Synth {
   speak(voice: LocalVoice, text: string, rate: number): Promise<Buffer>;
 }
+/** The engines that are installed. */
+export type Synths = Partial<Record<Engine, Synth>>;
+
+/**
+ * A Pocket TTS voice only works with the model that exported it – with another one it speaks
+ * gibberish without an error –, so the file name has to say which: name.<language>.safetensors
+ */
+const POCKET_FILE =
+  /^(.+)\.(english|(?:german|french|italian|spanish|portuguese|dutch)(?:_24l)?)\.safetensors$/;
+const POCKET_RATE = 24_000;
 
 /** A Piper config that can be used – null if it is none, or needs more than the base package. */
 export function parseConfig(text: string): PiperConfig | null {
@@ -52,7 +72,7 @@ export function parseConfig(text: string): PiperConfig | null {
   return ok ? c : null;
 }
 
-/** The models in the voices folder (rescanned every few seconds at most, no restart needed). */
+/** The voices in the voices folder (rescanned every few seconds at most, no restart needed). */
 export class VoiceLibrary {
   dir: string;
   rescanMs = 5000;
@@ -73,15 +93,32 @@ export class VoiceLibrary {
       // no folder: no local voices
     }
     for (const f of files) {
-      if (!f.endsWith('.onnx') || f.startsWith('.')) continue;
+      if (f.startsWith('.')) continue;
       const file = path.join(this.dir, f);
+      if (f.endsWith('.safetensors')) {
+        const [, name, lang] = POCKET_FILE.exec(f) ?? [];
+        const id = f.slice(0, -'.safetensors'.length);
+        if (name) voices.push({ id, name, engine: 'pocket', file, lang, rate: POCKET_RATE });
+        else broken.push(f);
+        continue;
+      }
+      if (!f.endsWith('.onnx')) continue;
       let config: PiperConfig | null = null;
       try {
         config = parseConfig(fs.readFileSync(`${file}.json`, 'utf8'));
       } catch {
         // no config next to the model
       }
-      if (config) voices.push({ id: f.slice(0, -'.onnx'.length), file, config });
+      const id = f.slice(0, -'.onnx'.length);
+      if (config)
+        voices.push({
+          id,
+          name: id,
+          engine: 'piper',
+          file,
+          lang: config.espeak.voice,
+          rate: config.audio.sample_rate,
+        });
       else broken.push(f);
     }
     this.scanned = { at: Date.now(), voices, broken };
@@ -92,7 +129,7 @@ export class VoiceLibrary {
     return this.scan().voices;
   }
 
-  /** models without a usable .onnx.json next to them */
+  /** Piper models without a usable .onnx.json, Pocket TTS voices without a language in the name */
   broken(): string[] {
     return this.scan().broken;
   }
@@ -102,21 +139,29 @@ export class VoiceLibrary {
 export class Speaker implements Tts {
   inner: Tts | null;
   library: VoiceLibrary;
-  synth: Synth | null;
+  synths: Synths;
   /** the last local speech failed (admin page); null again after one that worked */
   lastError: { at: number; message: string } | null = null;
 
-  constructor(inner: Tts | null, library: VoiceLibrary, synth: Synth | null) {
+  constructor(inner: Tts | null, library: VoiceLibrary, synths: Synths = {}) {
     this.inner = inner;
     this.library = library;
-    this.synth = synth;
+    this.synths = synths;
+  }
+
+  /** the voices whose engine is there */
+  private playable(): LocalVoice[] {
+    return this.library.list().filter((v) => this.synths[v.engine]);
   }
 
   /** the local voices that can be heard */
   voices(): { id: string; name: string }[] {
-    return this.synth
-      ? this.library.list().map((v) => ({ id: LOCAL_PREFIX + v.id, name: v.id.slice(0, MAX_NAME) }))
-      : [];
+    const list = this.playable();
+    return list.map((v) => {
+      // the same name twice (Piper and Pocket TTS, or two languages): the file names tell them apart
+      const twice = list.some((o) => o !== v && o.name === v.name);
+      return { id: LOCAL_PREFIX + v.id, name: (twice ? v.id : v.name).slice(0, MAX_NAME) };
+    });
   }
 
   get available(): boolean {
@@ -125,8 +170,7 @@ export class Speaker implements Tts {
 
   /** The local voice that speaks for this setting – null: OpenAI does. */
   local(voice: string): LocalVoice | null {
-    if (!this.synth) return null;
-    const list = this.library.list();
+    const list = this.playable();
     return (
       list.find((v) => LOCAL_PREFIX + v.id === voice) ?? (this.inner ? null : (list[0] ?? null))
     );
@@ -142,7 +186,7 @@ export class Speaker implements Tts {
     const local = this.local(voice);
     if (local) {
       try {
-        const audio = await this.synth!.speak(local, text, rate);
+        const audio = await this.synths[local.engine]!.speak(local, text, rate);
         this.lastError = null;
         return { audio, local: true };
       } catch (e) {
