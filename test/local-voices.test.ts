@@ -286,6 +286,31 @@ test('voices folder: Pocket TTS voices say their language, next to Piper models'
   assert.equal(only.local('local:anna.german_24l')?.id, 'tom');
 });
 
+test(
+  'voices folder: files the server may not read are listed, not offered',
+  { skip: process.getuid?.() === 0 ? 'root reads everything' : false },
+  () => {
+    const dir = folder('unreadable', {
+      ...voice('tom'),
+      ...voice('ok'),
+      'anna.german.safetensors': '',
+    });
+    for (const f of ['tom.onnx', 'anna.german.safetensors']) fs.chmodSync(path.join(dir, f), 0);
+    const lib = new VoiceLibrary(dir);
+    lib.rescanMs = 0;
+    assert.deepEqual(
+      lib.list().map((v) => v.id),
+      ['ok'],
+    );
+    assert.deepEqual(lib.unreadable(), ['anna.german.safetensors', 'tom.onnx']);
+    assert.deepEqual(lib.broken(), []);
+    // after a chmod they show up without a restart
+    for (const f of lib.unreadable()) fs.chmodSync(path.join(dir, f), 0o644);
+    assert.equal(lib.list().length, 3);
+    assert.deepEqual(lib.unreadable(), []);
+  },
+);
+
 /** Stands in for the pocket-tts program: writes its arguments as the "WAV"; the text picks what happens. */
 function fakePocket(dir: string): string {
   const file = path.join(dir, 'fake-pocket');

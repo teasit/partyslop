@@ -163,6 +163,10 @@ export function renderModerator(el: HTMLElement, m: AdminModerator, call: Call) 
       el.append(h('div.err', t('moderator.admin.localNoEngine', ENGINES[id])));
   if (lv.broken.length)
     el.append(h('div.err', t('moderator.admin.localBroken', { files: lv.broken.join(', ') })));
+  if (lv.unreadable.length)
+    el.append(
+      h('div.err', t('moderator.admin.localUnreadable', { files: lv.unreadable.join(', ') })),
+    );
   if (lv.lastError)
     el.append(
       h(

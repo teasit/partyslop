@@ -224,6 +224,7 @@ export class ModeratorService {
           rate,
         })),
         broken: this.speaker.library.broken(),
+        unreadable: this.speaker.library.unreadable(),
         lastError: this.speaker.lastError,
       },
       prices: this.enabled ? usage.prices() : null,
