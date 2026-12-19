@@ -1,4 +1,4 @@
-// Local voices (Piper models): the voices folder, phoneme ids, who speaks – and the settings.
+// Local voices (Piper models, Pocket TTS voices): the voices folder, who speaks – and the settings.
 import { test, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
@@ -17,6 +17,7 @@ import { DEFAULT_PREFS, normalizePrefs } from '../server/moderator/persona.ts';
 import { moderatorConfig } from '../server/config.ts';
 import { Store } from '../server/store.ts';
 import { PiperSynth } from '../server/moderator/piper.ts';
+import { PocketSynth } from '../server/moderator/pocket.ts';
 import { pcmToWav } from '../server/moderator/realtime.ts';
 import { adminReq, schemaOf, setupTable, startServer } from './helpers.ts';
 
@@ -88,7 +89,7 @@ test('who speaks: the picked local voice, else OpenAI – which also steps in wh
   const lib = new VoiceLibrary(folder('speak', voice('tom')));
   const openai = new MockTts();
   const synth = new FakeSynth();
-  const s = new Speaker(openai, lib, synth);
+  const s = new Speaker(openai, lib, { piper: synth });
   assert.equal((await s.say('Hallo', 'local:tom', '', { rate: 1.2 })).local, true);
   assert.deepEqual(synth.said, [{ id: 'tom', text: 'Hallo', rate: 1.2 }]);
   assert.equal((await s.say('Hallo', 'cedar', '')).local, false);
@@ -99,11 +100,11 @@ test('who speaks: the picked local voice, else OpenAI – which also steps in wh
     openai.requests.map((r) => r.voice),
     ['cedar', 'marin'],
   );
-  const alone = new Speaker(null, lib, synth);
+  const alone = new Speaker(null, lib, { piper: synth });
   await assert.rejects(alone.say('Hallo', 'local:tom', ''), /kaputt/);
   synth.fail = false;
   assert.equal((await alone.say('Hallo', 'marin', '')).local, true, 'no OpenAI key');
-  assert.equal(new Speaker(null, lib, null).available, false);
+  assert.equal(new Speaker(null, lib, {}).available, false);
 });
 
 test('moderator without an OpenAI key speaks with a local voice, at no speech cost', async () => {
@@ -120,7 +121,7 @@ test('moderator without an OpenAI key speaks with a local voice, at no speech co
     new ModeratorService(
       moderatorConfig({ MODERATOR_PROVIDER: 'mock', VOICES_DIR: dir, ...env }),
       new Store(null),
-      { llm, tts: null, synth },
+      { llm, tts: null, synths: { piper: synth } },
     );
   const svc = make();
   const info = svc.info(DEFAULT_PREFS, (id) => id);
@@ -248,6 +249,101 @@ class PiperVoice:
   },
 );
 
+// ------------------------------------------------------------------ Pocket TTS
+
+test('voices folder: Pocket TTS voices say their language, next to Piper models', async () => {
+  const lib = new VoiceLibrary(
+    folder('pocket', {
+      ...voice('tom'),
+      'tom.german.safetensors': '',
+      'anna.german_24l.safetensors': '',
+      'nolang.safetensors': '',
+      'x.klingon.safetensors': '',
+    }),
+  );
+  assert.deepEqual(
+    lib.list().map((v) => [v.id, v.name, v.engine, v.lang]),
+    [
+      ['anna.german_24l', 'anna', 'pocket', 'german_24l'],
+      ['tom.german', 'tom', 'pocket', 'german'],
+      ['tom', 'tom', 'piper', 'de'],
+    ],
+  );
+  assert.deepEqual(lib.broken(), ['nolang.safetensors', 'x.klingon.safetensors']);
+  const [piper, pocket] = [new FakeSynth(), new FakeSynth()];
+  const both = new Speaker(null, lib, { piper, pocket });
+  assert.deepEqual(
+    both.voices().map((v) => v.name),
+    ['anna', 'tom.german', 'tom'],
+    'the same name twice: the file names',
+  );
+  await both.say('A', 'local:tom', '');
+  await both.say('B', 'local:tom.german', '');
+  assert.deepEqual([piper.said[0].text, pocket.said[0].text], ['A', 'B']);
+  // without the program its voices can't be picked, and none of them steps in
+  const only = new Speaker(null, lib, { piper });
+  assert.deepEqual(only.voices(), [{ id: 'local:tom', name: 'tom' }]);
+  assert.equal(only.local('local:anna.german_24l')?.id, 'tom');
+});
+
+/** Stands in for the pocket-tts program: writes its arguments as the "WAV"; the text picks what happens. */
+function fakePocket(dir: string): string {
+  const file = path.join(dir, 'fake-pocket');
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(
+    file,
+    `#!${process.execPath}
+const fs = require('node:fs');
+const a = process.argv.slice(2);
+const of = (k) => a[a.indexOf(k) + 1];
+const text = a.find((x) => x.startsWith('--text=')).slice(7);
+const dir = process.env.HF_HOME;
+fs.appendFileSync(dir + '/log', text + '\\n');
+if (text === 'Hallo.' && fs.existsSync(dir + '/broken')) { console.error('INFO: x\\nERROR: no network'); process.exit(1); }
+if (text === 'hang') return setTimeout(() => {}, 60000);
+if (text === 'error') { console.error('ERROR: not a voice'); process.exit(1); }
+fs.writeFileSync(of('--output-path'), JSON.stringify({ cmd: a[0], lang: of('--language'), voice: of('--voice'), text, key: process.env.OPENAI_API_KEY }));
+`,
+    { mode: 0o755 },
+  );
+  return file;
+}
+
+test('pocket program: gets the model once, one process per line, errors and timeouts', async () => {
+  const [v] = new VoiceLibrary(folder('pocket2', { 'tom.german.safetensors': '' })).list();
+  const home = folder('pocket-home', {});
+  const bin = fakePocket(path.join(tmp, 'bin3'));
+  const log = () => fs.readFileSync(path.join(home, 'log'), 'utf8').trim().split('\n');
+  const key = process.env.OPENAI_API_KEY;
+  process.env.OPENAI_API_KEY = 'secret';
+  try {
+    const synth = new PocketSynth(bin, home, 5000);
+    fs.writeFileSync(path.join(home, 'broken'), '');
+    await assert.rejects(synth.speak(v, 'zu früh', 1), /ERROR: no network/);
+    fs.rmSync(path.join(home, 'broken'));
+    const said = await Promise.all([synth.speak(v, '--Hi "du"', 1), synth.speak(v, 'zwei', 1)]);
+    assert.deepEqual(JSON.parse(String(said[0])), {
+      cmd: 'generate',
+      lang: 'german',
+      voice: v.file,
+      text: '--Hi "du"',
+    });
+    assert.deepEqual(log(), ['Hallo.', 'Hallo.', '--Hi "du"', 'zwei'], 'asked again, then once');
+    await assert.rejects(synth.speak(v, 'error', 1), /Pocket TTS: ERROR: not a voice/);
+    // not a real WAV: ffmpeg fails (or is missing) and the line keeps its tempo
+    assert.equal(JSON.parse(String(await synth.speak(v, 'schnell', 1.2))).text, 'schnell');
+    synth.timeoutMs = 400;
+    const late = await Promise.allSettled([synth.speak(v, 'hang', 1), synth.speak(v, 'nie', 1)]);
+    for (const l of late)
+      assert.match(String((l as PromiseRejectedResult).reason), /keine Antwort/);
+    assert.ok(!log().includes('nie'), 'too late to start');
+    await assert.rejects(new PocketSynth('/nonexistent', home, 2000).speak(v, 'x', 1), /ENOENT/);
+  } finally {
+    if (key === undefined) delete process.env.OPENAI_API_KEY;
+    else process.env.OPENAI_API_KEY = key;
+  }
+});
+
 test('e2e: without an OpenAI key, a model in the folder speaks on the TV', async () => {
   const srv = await startServer({
     env: { MODERATOR_PROVIDER: 'mock', PIPER_PYTHON: fakePython(path.join(tmp, 'bin2')) },
@@ -269,8 +365,11 @@ test('e2e: without an OpenAI key, a model in the folder speaks on the TV', async
     assert.deepEqual(Buffer.from(say.audio, 'base64'), WAV);
     const { json } = await adminReq(srv, 'GET', '/api/admin/overview');
     const lv = json.moderator.localVoices;
-    assert.deepEqual(lv.voices, [{ name: 'tom', lang: 'de', rate: 22050 }]);
-    assert.deepEqual([lv.engine, lv.broken, lv.lastError], [true, [], null]);
+    assert.deepEqual(lv.voices, [{ name: 'tom', engine: 'piper', lang: 'de', rate: 22050 }]);
+    assert.deepEqual(
+      [lv.engines, lv.broken, lv.lastError],
+      [{ piper: true, pocket: false }, [], null],
+    );
     // the games with a voice of their own speak with it too
     for (const id of ['rap', 'mutter'])
       assert.ok(

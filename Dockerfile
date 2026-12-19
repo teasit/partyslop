@@ -38,6 +38,7 @@ ENV NODE_ENV=production \
     CONTENT_DIR=/content \
     VOICES_DIR=/voices \
     PIPER_PYTHON=/opt/piper/bin/python \
+    POCKET_TTS_PATH=/opt/pocket-tts/pocket-tts \
     YTDLP_PATH=/opt/yt-dlp/yt-dlp
 
 # ffmpeg: scales animated emote GIFs (server/ffmpeg.ts) – about twice as fast as sharp, better colours
@@ -49,6 +50,24 @@ ARG PIPER_VERSION=1.9.2
 RUN apt-get update && apt-get install -y --no-install-recommends python3 python3-venv && rm -rf /var/lib/apt/lists/* \
   && python3 -m venv /opt/piper && /opt/piper/bin/pip install --no-cache-dir "piper-tts==$PIPER_VERSION" \
   && /opt/piper/bin/python -c "import piper_tts"
+
+# Pocket TTS (github.com/kyutai-labs/pocket-tts): more own voices (server/moderator/pocket.ts). The
+# standalone program, about 25 MB; it downloads its speech model to /data when there is such a voice.
+# The files of release 4.0.1 are named 3.3.0. A new version needs its SHA256SUMS here.
+ARG POCKET_TTS_RELEASE=v4.0.1
+ARG POCKET_TTS_VERSION=3.3.0
+RUN mkdir -p /opt/pocket-tts && node -e "\
+  const [arch, sum] = { \
+    x64: ['x86_64', '9abff0aa138a804e44052952d8c3bdaae247fb267ca8f4b83fe178897d1a0559'], \
+    arm64: ['aarch64', '2b9a727bffd86ea6d73370d675cbd91a7db118f11b7f5a60343c2d5da12b187a'] }[process.arch]; \
+  const { POCKET_TTS_RELEASE: r, POCKET_TTS_VERSION: v } = process.env; \
+  fetch('https://github.com/kyutai-labs/pocket-tts/releases/download/' + r + '/pocket-tts-' + v + '-' + arch + '-unknown-linux-gnu.tar.gz').then(async (res) => { \
+    if (!res.ok) throw new Error('download failed: ' + res.status); \
+    const file = Buffer.from(await res.arrayBuffer()); \
+    if (require('crypto').createHash('sha256').update(file).digest('hex') !== sum) throw new Error('wrong checksum'); \
+    require('fs').writeFileSync('/tmp/pocket-tts.tar.gz', file); \
+  });" && tar xzf /tmp/pocket-tts.tar.gz -C /opt/pocket-tts --strip-components=1 --no-same-owner \
+  && rm /tmp/pocket-tts.tar.gz && /opt/pocket-tts/pocket-tts --version
 
 WORKDIR /app
 COPY package.json package-lock.json ./

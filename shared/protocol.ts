@@ -259,10 +259,10 @@ export interface AdminModerator {
   /** local voices: the folder and what is in it */
   localVoices: {
     dir: string;
-    /** Piper is there (PIPER_PYTHON) – otherwise the voices can't be picked */
-    engine: boolean;
-    voices: { name: string; lang: string; rate: number }[];
-    /** *.onnx files without a usable *.onnx.json (ignored) */
+    /** Piper (PIPER_PYTHON) and Pocket TTS (POCKET_TTS_PATH) are there – otherwise their voices can't be picked */
+    engines: { piper: boolean; pocket: boolean };
+    voices: { name: string; engine: 'piper' | 'pocket'; lang: string; rate: number }[];
+    /** *.onnx files without a usable *.onnx.json, *.safetensors without a language in the name (ignored) */
     broken: string[];
     /** the last local speech failed */
     lastError: { at: number; message: string } | null;
@@ -800,7 +800,7 @@ export interface ModeratorInfo {
   moods: { id: string; name: string }[];
   /** voices to choose from (server speech only) */
   voices: string[] | null;
-  /** local voices (Piper models in the voices folder) – `id` is the value for ModeratorPrefs.voice */
+  /** local voices (Piper and Pocket TTS, from the voices folder) – `id` is the value for ModeratorPrefs.voice */
   localVoices: { id: string; name: string }[];
   /** how it is heard: server speech (OpenAI or local voices), the TV browser's own voice, or subtitles only */
   speech: 'openai' | 'local' | 'browser' | 'off';

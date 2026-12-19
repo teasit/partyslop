@@ -16,6 +16,12 @@ let check: {
 } = { running: false };
 let lastData: AdminModerator | null = null;
 
+/** what speaks the local voices, and the setting that says where it is */
+const ENGINES = {
+  piper: { name: 'Piper', env: 'PIPER_PYTHON' },
+  pocket: { name: 'Pocket TTS', env: 'POCKET_TTS_PATH' },
+};
+
 const num = (n: number) => n.toLocaleString(locale());
 const usd = (n: number) =>
   n === 0
@@ -138,15 +144,23 @@ export function renderModerator(el: HTMLElement, m: AdminModerator, call: Call) 
         'table.admin-table',
         h(
           'tr',
-          ['name', 'lang', 'rate'].map((k) => h('th', t(`moderator.admin.local.${k}`))),
+          ['name', 'engine', 'lang', 'rate'].map((k) => h('th', t(`moderator.admin.local.${k}`))),
         ),
         lv.voices.map((v) =>
-          h('tr', h('td', v.name), h('td', v.lang), h('td', `${num(v.rate)} Hz`)),
+          h(
+            'tr',
+            h('td', v.name),
+            h('td', ENGINES[v.engine].name),
+            h('td', v.lang),
+            h('td', `${num(v.rate)} Hz`),
+          ),
         ),
       ),
     );
   else el.append(h('div.muted', t('moderator.admin.localNone', { dir: lv.dir })));
-  if (lv.voices.length && !lv.engine) el.append(h('div.err', t('moderator.admin.localNoEngine')));
+  for (const id of ['piper', 'pocket'] as const)
+    if (!lv.engines[id] && lv.voices.some((v) => v.engine === id))
+      el.append(h('div.err', t('moderator.admin.localNoEngine', ENGINES[id])));
   if (lv.broken.length)
     el.append(h('div.err', t('moderator.admin.localBroken', { files: lv.broken.join(', ') })));
   if (lv.lastError)

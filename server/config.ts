@@ -123,10 +123,14 @@ export function moderatorConfig(e: NodeJS.ProcessEnv) {
     ttsKey,
     /** gpt-realtime-* over the Realtime API; tts-1 / gpt-4o-mini-tts over /v1/audio/speech (shut down 2027-01-06) */
     ttsModel: (e.MODERATOR_TTS_MODEL || '').trim() || 'gpt-realtime-2.1-mini',
-    /** local voices: Piper models, *.onnx + *.onnx.json (server/moderator/local-voices.ts) */
+    /** local voices: Piper models and Pocket TTS voices (server/moderator/local-voices.ts) */
     voicesDir: path.resolve(e.VOICES_DIR || 'mounts/voices'),
-    /** … spoken by this Python, which has the package piper-tts (set in the Docker image; '': no local voices) */
+    /** … spoken by this Python, which has the package piper-tts (set in the Docker image; '': no Piper voices) */
     piperPython: (e.PIPER_PYTHON || '').trim(),
+    /** … and by this program of kyutai-labs/pocket-tts (set in the Docker image; '': no Pocket TTS voices) */
+    pocketPath: (e.POCKET_TTS_PATH || '').trim(),
+    /** the speech models it downloads */
+    pocketDir: path.resolve(e.DATA_DIR || 'data', 'pocket-tts'),
     /** … not with MODERATOR_TTS=off or =browser */
     localVoices: !['off', '0', 'browser'].includes(ttsWanted),
     /** at most this many comments per hour / per day – all lobbies together (0 = no limit) */
