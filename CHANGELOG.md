@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.16.0](https://github.com/teasit/partyslop/compare/v0.15.2...v0.16.0) (2026-12-19)
+
+
+### Features
+
+* **moderator:** own voices with Pocket TTS ([#263](https://github.com/teasit/partyslop/issues/263)) ([0829c38](https://github.com/teasit/partyslop/commit/0829c384d74e78e6eaca5827517792a85f2dc82e))
+
+
+### Bug fixes
+
+* **moderator:** don't offer voice files the server can't read ([#265](https://github.com/teasit/partyslop/issues/265)) ([4724c93](https://github.com/teasit/partyslop/commit/4724c93eef93109db486ec2d0e3971e11869af3e))
+
 ## [0.15.2](https://github.com/teasit/partyslop/compare/v0.15.1...v0.15.2) (2026-12-18)
 
 
