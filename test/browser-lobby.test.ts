@@ -303,3 +303,25 @@ test('browser: on a PC a click on the host screen closes 🔊 and 🕹️', { sk
     await ctx.close();
   }
 });
+
+test(
+  'browser: the screen of a lobby that is not open leads to the start page',
+  { skip },
+  async () => {
+    const { page, close } = await b.open('/tv/QQQQQ');
+    try {
+      await page.waitForURL(`${b.srv.P}/`, { timeout: 10_000 });
+      await page.locator('#app .btn').first().waitFor({ timeout: 10_000 });
+    } finally {
+      await close();
+    }
+    // embedded in the player page it stays where it is and says so
+    const embedded = await b.open('/tv/QQQQQ?embed');
+    try {
+      await embedded.page.locator('.closed-screen').waitFor({ timeout: 10_000 });
+      assert.equal(new URL(embedded.page.url()).pathname, '/tv/QQQQQ');
+    } finally {
+      await embedded.close();
+    }
+  },
+);

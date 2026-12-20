@@ -123,7 +123,14 @@ if (viewer && state.code) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ code: state.code }),
     }).catch(() => null);
-    if (!r?.ok) state.closed = true;
+    if (!r?.ok) {
+      state.closed = true;
+      // an old link (no such lobby, or closed by now): the start page, and nothing below runs
+      if (!embed) {
+        location.replace('/');
+        await new Promise(() => {});
+      }
+    }
   }
 }
 
@@ -206,7 +213,6 @@ function showClosed() {
     ),
   );
 }
-if (state.closed) showClosed();
 
 // ------------------------------------------------------------- heartbeat
 // The server closes a lobby that hears nothing from its TV for HOST_TIMEOUT (no AI moderator
@@ -623,3 +629,6 @@ function showAchievement({ pid, ach }: AchievementMsg) {
 }
 
 render();
+
+// the embedded view of a lobby that is gone (last: showClosed needs everything above)
+if (state.closed) showClosed();
