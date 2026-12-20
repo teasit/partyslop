@@ -589,6 +589,59 @@ test('music: a tap wakes the audio that the phone stopped (suspended or interrup
   wakeAudio({ state: 'interrupted', resume: () => Promise.reject(new Error('NotAllowedError')) });
 });
 
+test('music: the end of a tap starts the sound too (iPhone and iPad refuse pointerdown)', async () => {
+  // Safari on a touch screen lets sound start only at the end of a tap: listening to pointerdown
+  // alone left the phones and an iPad TV silent
+  const { onGesture, GESTURE_EVENTS } = await import('../client/js/common/audio-wake.ts');
+  for (const ev of ['pointerup', 'touchend', 'pointerdown', 'keydown'])
+    assert.ok((GESTURE_EVENTS as readonly string[]).includes(ev), `${ev} counts as a gesture`);
+  const target = new EventTarget();
+  let calls = 0;
+  const off = onGesture(() => calls++, target);
+  for (const ev of GESTURE_EVENTS) target.dispatchEvent(new Event(ev));
+  assert.equal(calls, GESTURE_EVENTS.length);
+  off();
+  target.dispatchEvent(new Event('pointerup'));
+  assert.equal(calls, GESTURE_EVENTS.length, 'removed');
+  // every page that starts sound on a tap goes through onGesture, none listens to pointerdown alone
+  for (const file of ['js/player/main.ts', 'js/host/main.ts', 'js/common/attention-fallback.ts']) {
+    const src = fs.readFileSync(new URL(`../client/${file}`, import.meta.url), 'utf8');
+    assert.match(src, /onGesture\(/, `${file} uses onGesture`);
+  }
+});
+
+test('music: the sound plays through Silent Mode on iPhone and iPad while it is on', async () => {
+  // Safari plays Web Audio as "ambient": Silent Mode muted the game entirely
+  const { playThroughSilentMode } = await import('../client/js/common/audio-wake.ts');
+  playThroughSilentMode(true, {}); // other browsers: no audioSession, nothing happens
+  playThroughSilentMode(true, undefined);
+  const nav = { audioSession: { type: 'auto' } };
+  const had = Object.getOwnPropertyDescriptor(globalThis, 'navigator');
+  Object.defineProperty(globalThis, 'navigator', { value: nav, configurable: true });
+  try {
+    const chip = new Chip();
+    chip.setMusicMuted(true);
+    chip.setSfxMuted(true);
+    assert.equal(nav.audioSession.type, 'auto', 'before the sound started: left alone');
+    const { ctx, node } = fakeAudio();
+    chip.ctx = Object.assign(ctx, { state: 'running' });
+    // what unlock() sets up
+    chip.musicGain = node();
+    chip.sfxBus = node();
+    chip.unlock();
+    assert.equal(nav.audioSession.type, 'auto', 'all muted: other apps keep the audio');
+    chip.setMusicMuted(false);
+    assert.equal(nav.audioSession.type, 'playback', 'music on: through Silent Mode');
+    chip.setMusicMuted(true);
+    assert.equal(nav.audioSession.type, 'auto');
+    chip.setSfxMuted(false);
+    assert.equal(nav.audioSession.type, 'playback', 'sound effects on too');
+  } finally {
+    if (had) Object.defineProperty(globalThis, 'navigator', had);
+    else delete (globalThis as { navigator?: unknown }).navigator;
+  }
+});
+
 test('music: five tracks for every age of Epochenschlacht, the future plays the techno', async () => {
   const mod = await import('../client/js/common/music-ages.ts');
   const ages = ['stoneAge', 'medieval', 'gunpowder', 'modern'];
