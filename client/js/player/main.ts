@@ -61,6 +61,7 @@ import { betaBadge } from '../common/ui.js';
 import { createTopbar, publishTopbar } from '../common/topbar.js';
 import { preloadGame } from '../common/assets.js';
 import { audio } from '../common/audio.js';
+import { onGesture } from '../common/audio-wake.js';
 import { soundButton } from '../common/sound-panel.js';
 import { dismissOutside } from '../common/popover.js';
 import { readyButton } from '../common/intro-ready.js';
@@ -1617,8 +1618,7 @@ function unlockSound() {
   if (soundOn() && !audio.ready && document.visibilityState === 'visible') audio.unlock();
 }
 if (!isPhone() && soundOn()) void audio.autostart();
-window.addEventListener('pointerdown', unlockSound, true);
-window.addEventListener('keydown', unlockSound, true);
+onGesture(unlockSound);
 // in the background the phone stays quiet (Android keeps playing a hidden tab's sound) – a PC
 // plays on in a background tab, like the TV
 document.addEventListener('visibilitychange', () => {

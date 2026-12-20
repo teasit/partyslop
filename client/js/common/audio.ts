@@ -6,7 +6,7 @@
 import { PUZZLE_CAFE, PUZZLE_JAZZ, PUZZLE_LOFI, PUZZLE_SONGS } from './music-puzzle.ts';
 import { MARS_SONGS, MARS_TRACKS } from './music-mars.ts';
 import { AGE_BARS, AGE_PLAYLISTS, AGE_SONGS } from './music-ages.ts';
-import { wakeAudio } from './audio-wake.ts';
+import { playThroughSilentMode, wakeAudio } from './audio-wake.ts';
 import { every } from './every.ts';
 
 /**
@@ -2789,8 +2789,18 @@ export class Chip {
       const data = this.noiseBuf.getChannelData(0);
       for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
     }
+    this.applySession();
     wakeAudio(this.ctx);
     if (this.wanted && !this.music) this.playMusic(this.wanted);
+  }
+
+  /**
+   * While any sound is on, it plays through the iPhone's / iPad's Silent Mode (see
+   * playThroughSilentMode) – only once the sound was started, a page that stays silent leaves the
+   * phone's audio alone.
+   */
+  private applySession() {
+    if (this.ctx) playThroughSilentMode(!(this.sfxMuted && this.musicMuted));
   }
 
   /** Mutes the sound effects (blips, dings, fanfares …). */
@@ -2798,6 +2808,7 @@ export class Chip {
     this.sfxMuted = m;
     this.save('muted_sfx', m ? '1' : '0');
     this.applySfxVol();
+    this.applySession();
   }
 
   /** Sets the sound effect volume (0..1) and remembers it. */
@@ -2817,6 +2828,7 @@ export class Chip {
     this.musicMuted = m;
     this.save('muted_music', m ? '1' : '0');
     this.applyMusicVol();
+    this.applySession();
   }
 
   /** Sets the music volume (0..1) and remembers it. */

@@ -2,6 +2,7 @@ import { h, clear, toast } from '../common/dom.js';
 import { loadI18n, t, fmt, points } from '../common/i18n.js';
 import { connect, serverNow } from '../common/ws.js';
 import { audio } from '../common/audio.js';
+import { onGesture } from '../common/audio-wake.js';
 import { every } from '../common/every.js';
 import {
   avatarEl,
@@ -478,8 +479,7 @@ if (!embed) {
     audio.unlock();
     setTimeout(showHint, 50);
   };
-  window.addEventListener('keydown', unlockAudio);
-  window.addEventListener('pointerdown', unlockAudio);
+  onGesture(unlockAudio);
   // opened by a click on our pages (HOSTEN, 📺): the sound may start right away
   void audio.autostart().then(showHint);
 }

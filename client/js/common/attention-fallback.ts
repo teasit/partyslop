@@ -1,6 +1,6 @@
 // 📳 The fallback for phones that can't vibrate (browser only – attention.ts stays testable in node).
 import { HURRY_BUZZ, vibrationWorks } from './attention.js';
-import { wakeAudio } from './audio-wake.js';
+import { onGesture, wakeAudio } from './audio-wake.js';
 
 /**
  * The buzz for attention nudges: on phones that can't vibrate, a short chime and a flash of the
@@ -20,8 +20,7 @@ export function attentionBuzz(
       /* no audio */
     }
   };
-  for (const ev of ['pointerdown', 'touchend', 'keydown'])
-    window.addEventListener(ev, unlock, { capture: true, passive: true });
+  onGesture(unlock);
   return (p) => {
     const pattern = Array.isArray(p) ? p : [p];
     flash(p === HURRY_BUZZ);
