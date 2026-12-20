@@ -1187,6 +1187,13 @@
     ],
     "WORDS": ["House", "Cat", "Car", "Tree", "Pizza", "Sun", "Dog", "Rocket", "Giraffe", "Banana"]
   },
+  "kiosk": {
+    "offline": "📡 Server not reachable – trying again …",
+    "restart": "🔄 Back in a moment …",
+    "login": "🔑 No host login: open the address with ?kiosk=host#vip=NAME&pin=PIN",
+    "badPin": "🔑 The PIN of {name} in the kiosk address is wrong",
+    "start": "This lobby's VIP starts the game on their phone with 🎮"
+  },
   "pc": {
     "hostOnly": "Host only",
     "hostOnlyHint": "Host only – you stop playing, this screen stays the TV.",

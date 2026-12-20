@@ -1120,6 +1120,13 @@
     "hint": "Zeigt das TV-Bild auf diesem Gerät – zum Mitschauen ohne Discord-Stream. Mitspielen geht weiter mit dem Handy.",
     "toggle": "Fernsehbild zeigen oder ausblenden"
   },
+  "kiosk": {
+    "offline": "📡 Server nicht erreichbar – neuer Versuch …",
+    "restart": "🔄 Gleich geht es weiter …",
+    "login": "🔑 Kein Host-Login: Adresse mit ?kiosk=host#vip=NAME&pin=PIN öffnen",
+    "badPin": "🔑 Die PIN von {name} in der Kiosk-Adresse stimmt nicht",
+    "start": "Der VIP dieser Lobby startet das Spiel am Handy mit 🎮"
+  },
   "pc": {
     "hostOnly": "Nur hosten",
     "hostOnlyHint": "Nur hosten – du spielst nicht mehr mit, dieser Bildschirm bleibt der Fernseher.",

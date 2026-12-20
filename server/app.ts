@@ -165,7 +165,10 @@ async function hostApi(
   if (!session) return sendJson(res, 401, { error: 'host_login' });
 
   if (p === '/api/host/lobby' && m === 'POST') {
-    const room = rooms.create(session.rec.profileId);
+    // a kiosk after a reboot (client/js/common/kiosk.ts): back to the VIP's own lobby
+    const rejoin = (await readJson(req))?.rejoin;
+    const owner = session.rec.profileId;
+    const room = (rejoin === true && rooms.ofOwner(owner)) || rooms.create(owner);
     return sendJson(res, 200, { code: room.code });
   }
 

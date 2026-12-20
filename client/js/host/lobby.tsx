@@ -19,6 +19,7 @@ import {
   TeamTools,
 } from '../ui/lobby.js';
 import { wordmark } from '../common/brand.js';
+import { kiosk } from '../common/kiosk.js';
 
 /**
  * Lobby: join info (QR + code) on the left, the connected players on the right and in between two
@@ -359,7 +360,9 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
         ? t('lobby.needPlayers', { n: g.minPlayers })
         : lacking.length
           ? t('lobby.noMotionHint', { names: lacking.join(', ') })
-          : '';
+          : kiosk
+            ? t('kiosk.start')
+            : '';
     nextHint.textContent = startHint.textContent;
     if (!g?.untranslated && !settings.valid(room.selectedGame)) ok = false;
     startBtn.disabled = !ok;

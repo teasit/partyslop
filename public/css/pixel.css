@@ -1123,3 +1123,25 @@ html.popover-open iframe {
   display: block;
   filter: drop-shadow(4px 4px 0 rgba(13, 8, 32, 0.6));
 }
+
+/* ---------------------------------------------- kiosk: a screen without hands (common/kiosk.ts) */
+.kiosk,
+.kiosk * {
+  cursor: none !important;
+}
+.kiosk-status {
+  position: fixed;
+  left: 50%;
+  bottom: 4vh;
+  transform: translateX(-50%);
+  z-index: 10000;
+  max-width: 90vw;
+  font-size: max(1.4rem, 2vw);
+  text-align: center;
+}
+.kiosk .topbar,
+.kiosk .demo-close,
+.kiosk .demo-after,
+.kiosk .demo-banner .btn {
+  display: none;
+}

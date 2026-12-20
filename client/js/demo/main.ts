@@ -17,6 +17,7 @@ import {
 import { unknownPlayer, type GameScreen, type HostApi, type HostModule } from '../common/api.js';
 import type { HostView, RoomPlayer, ServerToHost } from '/shared/protocol.js';
 import { wordmark } from '../common/brand.js';
+import { kiosk, kioskSound } from '../common/kiosk.js';
 
 /**
  * Demo viewer (/demo.html?game=<id>): shows the TV screens of a demo game played by bots
@@ -77,6 +78,7 @@ const titleEl = h('span.demo-title');
 document.body.append(
   h('div.demo-banner', h('span.demo-badge', 'DEMO'), titleEl, h('span.grow'), soundBtn, timeEl),
 );
+if (kiosk) kioskSound(audio);
 setInterval(() => {
   if (!state.endsAt) return;
   timeEl.textContent = `${Math.max(0, Math.ceil((state.endsAt - serverNow()) / 1000))} s`;
@@ -167,6 +169,8 @@ ws.addEventListener('open', () => {
   ws.addEventListener('close', stop);
 });
 ws.onmessage = async (e) => {
+  // the kiosk around this page moves on when a demo falls silent
+  if (kiosk) window.parent?.postMessage({ partyslopDemo: 'alive' }, location.origin);
   let m: ServerToHost;
   try {
     m = JSON.parse(e.data);

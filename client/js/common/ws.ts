@@ -31,6 +31,8 @@ export interface ConnectOptions {
   query?: (() => string | null) | null;
   /** websocket path (default /ws; host screens use /ws/host, read-only TV views /ws/tv) */
   path?: string;
+  /** nothing from the server for this long (it answers the clock every 4 s): connect anew */
+  staleMs?: number;
 }
 
 export interface Connection<Out> {
@@ -44,7 +46,7 @@ export interface Connection<Out> {
  */
 export function connect<In extends { now?: number }, Out = unknown>(
   onMsg: (m: In) => void,
-  { onOpen, onClose, onFinal, query = null, path = '/ws' }: ConnectOptions = {},
+  { onOpen, onClose, onFinal, query = null, path = '/ws', staleMs = 0 }: ConnectOptions = {},
 ): Connection<Out> {
   let ws: WebSocket;
   let retry = 0;
@@ -53,10 +55,12 @@ export function connect<In extends { now?: number }, Out = unknown>(
   let away = false;
   let reconnect: ReturnType<typeof setTimeout> | undefined;
   let stopSync = () => {};
+  let heard = 0;
   const queue: string[] = [];
 
   function open() {
     const q = query?.();
+    heard = performance.now();
     ws = new WebSocket(
       `${location.protocol === 'https:' ? 'wss' : 'ws'}://${location.host}${path}${q ? `?${q}` : ''}`,
     );
@@ -70,6 +74,7 @@ export function connect<In extends { now?: number }, Out = unknown>(
       onOpen?.();
     };
     ws.onmessage = (e) => {
+      heard = performance.now();
       let m: In;
       try {
         m = JSON.parse(e.data);
@@ -95,6 +100,15 @@ export function connect<In extends { now?: number }, Out = unknown>(
     };
   }
   open();
+  // a server without power or Wi-Fi says no goodbye, and close() alone waits another minute for it
+  if (staleMs)
+    setInterval(() => {
+      if (ws.readyState > 1 || performance.now() - heard < staleMs) return;
+      const closed = ws.onclose;
+      ws.onclose = ws.onmessage = ws.onopen = null;
+      ws.close();
+      closed?.call(ws, new CloseEvent('close', { code: 1006 }));
+    }, 1_000);
 
   // The page goes (another page, 🎮 Mitspielen, 📺): the connection goes with it at once. A page the
   // browser keeps for "back" (bfcache) is frozen with its socket open – the server would still count
