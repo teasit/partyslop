@@ -54,6 +54,12 @@ export class RoomManager {
     return this.rooms.get(String(code || '').toUpperCase()) || null;
   }
 
+  /** The lobby a VIP opened (or took over) last, if it is still open. */
+  ofOwner(owner: string): Room | null {
+    // (a Map keeps the order of opening)
+    return [...this.rooms.values()].filter((r) => r.owner === owner).pop() ?? null;
+  }
+
   newCode(): string {
     let code: string;
     do code = genCode();

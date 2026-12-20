@@ -1,6 +1,7 @@
 import { h } from './dom.js';
 import { t } from './i18n.js';
 import { pageVersion } from './assets.js';
+import { kiosk, kioskUpdate } from './kiosk.js';
 
 /**
  * UPDATE PENDING: every websocket connection starts with the version of the running server
@@ -10,23 +11,23 @@ import { pageVersion } from './assets.js';
  * image in the registry, not running yet) changes nothing here: only the running server counts.
  */
 let shown = false;
+const refresh = () => location.reload();
 
 /** The server's version, told on every (re)connect (./ws.ts). */
 export function checkVersion(server: unknown) {
   const own = pageVersion();
   // outside a built page (dev pages without a build) there is nothing to compare
-  if (shown || typeof server !== 'string' || !server || !own || server === own) return;
+  if (typeof server !== 'string' || !server || !own) return;
+  // nobody there to press the button: the kiosk does it between two games
+  if (kiosk) return kioskUpdate(server === own ? null : server, refresh);
+  if (shown || server === own) return;
   shown = true;
   showUpdatePending();
 }
 
 function showUpdatePending() {
   const title = t('common.update.title');
-  const btn = h(
-    'button.btn.big.yellow',
-    { onclick: () => location.reload() },
-    t('common.update.refresh'),
-  );
+  const btn = h('button.btn.big.yellow', { onclick: refresh }, t('common.update.refresh'));
   document.body.append(
     h(
       'div.update-pending',

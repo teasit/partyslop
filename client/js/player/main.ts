@@ -27,6 +27,15 @@ import { scanQrCode } from './qrscan.js';
 import { motionState, onMotionChange, probeMotion, requestMotion } from '../common/motion.js';
 import { keepScreenOn } from '../common/wakelock.js';
 import { playAsVip } from '../common/hosting.js';
+import {
+  kiosk,
+  kioskDemo,
+  kioskHost,
+  kioskRetry,
+  kioskUrl,
+  type KioskMode,
+} from '../common/kiosk.js';
+import { checkVersion } from '../common/update.js';
 import { isPc, isPhone, PC_QUERY } from '../common/device.js';
 import { createTvView } from '../common/tvview.js';
 import { trackAppHeight } from '../common/app-height.js';
@@ -66,7 +75,7 @@ import { soundButton } from '../common/sound-panel.js';
 import { dismissOutside } from '../common/popover.js';
 import { readyButton } from '../common/intro-ready.js';
 
-await loadI18n();
+await (kiosk ? kioskRetry(loadI18n) : loadI18n());
 // the phone is the controller: its screen should not go dark during a game
 keepScreenOn();
 // header, screen and emote bar exactly fill the window (100dvh alone can be too tall on load)
@@ -206,7 +215,8 @@ const arcade = createArcade({
 const SOUND_STORE = isPhone() ? 'pp_phone_' : 'pp_';
 audio.storeAs(SOUND_STORE, { muted: true });
 // the host screen in this page plays on this engine (it has none of its own)
-window.psAudio = (frame) => audio.shareWith(frame, SFX_NAMES);
+// (a kiosk's demo is a TV: its own engine, not this page's, which starts muted)
+if (!kiosk) window.psAudio = (frame) => audio.shareWith(frame, SFX_NAMES);
 const sound = soundButton(
   audio,
   isPhone()
@@ -433,6 +443,7 @@ function watchScreen(...children: Node[]) {
 // ===================================================================== boot
 
 async function boot(code: string | null = null) {
+  if (kiosk) return bootKiosk(kiosk);
   // the lobby code comes from the code entry, the address (/ABCDE, e.g. from the QR code) or ?k=ABCDE
   const params = new URLSearchParams(location.search);
   const k =
@@ -477,6 +488,16 @@ async function boot(code: string | null = null) {
   if (!me.profile) return showProfilePicker();
   state.me = me.profile;
   startPlaying();
+}
+
+/** A screen without hands (/js/common/kiosk.js): HOST or DEMO at once, never the start page. */
+function bootKiosk(mode: KioskMode) {
+  hideHeader();
+  emoteBar.classList.add('hidden');
+  screen(h('div.p-center', wordmark('big-logo')));
+  return mode === 'host'
+    ? kioskHost(() => call('GET', '/api/host/vips'), openLobbyAs)
+    : kioskDemo<DemoGame>(() => call('GET', '/api/demo'), openDemo, checkVersion);
 }
 
 // ================================================================ start page
@@ -600,9 +621,9 @@ async function showHostLogin() {
 
 /** Logs in as the VIP (with the PIN, unless the session is still valid) and opens a new lobby. */
 async function openLobbyAs(
-  p: PublicProfile,
+  p: Pick<PublicProfile, 'id'>,
   pin?: string,
-): Promise<{ ok: boolean; error?: string; retry?: number }> {
+): Promise<{ ok: boolean; error?: string; retry?: number; code?: string }> {
   const r = await call('POST', '/api/host/login', { id: p.id, pin });
   if (!r.ok) return r;
   // a phone can't use the widescreen host screen: it plays in the lobby with the VIP remote (a TV,
@@ -611,13 +632,16 @@ async function openLobbyAs(
   if (!l) return r;
   if (isPhone()) await playAsVip(l, p.id);
   // a PC hosts on its own screen – 🎮 Mitspielen there plays on this page in its PC layout
-  else location.href = `/tv/${l}`;
-  return r;
+  else location.href = kioskUrl(`/tv/${l}`);
+  return { ...r, code: l };
 }
 
-/** Opens a new lobby for the logged-in VIP: its code (null: it failed, the player was told). */
+/**
+ * Opens a new lobby for the logged-in VIP: its code (null: it failed, the player was told). A kiosk
+ * that was switched off and on goes back to the VIP's lobby if it is still open.
+ */
 async function newLobby(): Promise<string | null> {
-  const l = await call('POST', '/api/host/lobby');
+  const l = await call('POST', '/api/host/lobby', kiosk ? { rejoin: true } : undefined);
   if (!l.ok) {
     toast(t('errors.generic'), { cls: 'err' });
     return null;
@@ -830,7 +854,7 @@ interface DemoGame {
 /** The demo runs in an iframe at TV size (1600×900) that is scaled to fit the screen. */
 function openDemo(g: DemoGame) {
   const frame = h('iframe.demo-frame', {
-    src: `/demo.html?game=${encodeURIComponent(g.id)}`,
+    src: `/demo.html?game=${encodeURIComponent(g.id)}${kiosk ? '&kiosk=demo' : ''}`,
     title: g.name,
     allow: 'autoplay',
   });
@@ -880,6 +904,7 @@ function openDemo(g: DemoGame) {
   window.addEventListener('message', onMsg);
   document.body.append(overlay);
   fit();
+  return { frame, close };
 }
 
 // ============================================================ profile picker

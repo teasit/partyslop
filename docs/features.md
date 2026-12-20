@@ -259,6 +259,30 @@ lobby's owner has no ✕. **🤖 +** adds a bot.
    first in the game selection, sorted by name, the other games follow in their usual order. They
    are stored per VIP: the TV and the remote show the favorites of the VIP who opened the lobby.
 
+## Kiosk mode
+
+`?kiosk=host` (or `1`) and `?kiosk=demo` run a screen nobody can touch, e.g. a Raspberry Pi on the
+TV. An unknown value shows the normal start page.
+
+- **Login:** hosting needs a VIP's PIN, in the kiosk too. `#vip=<name>&pin=<PIN>` in the address
+  hands it over; the part after `#` is never sent to the server or a proxy as part of the address,
+  but it is readable for whoever can read the kiosk's start script. Give the kiosk **a VIP profile of
+  its own**. Without it the kiosk uses a host login the browser still has. A wrong PIN is only tried
+  again every 10 minutes (five failures lock the VIP).
+- **Who plays host:** the phone that joins with the kiosk's VIP profile has the 🎮 remote: it picks,
+  starts, pauses and ends games. Guests alone can't start one.
+- **After a game** the podium (30 s) and the stats (45 s) go on by themselves, back to the lobby. A
+  team game opens the step in which the phones pick their teams.
+- **Back after a reload or reboot:** into the VIP's last opened lobby if it is still open
+  (`HOST_TIMEOUT` closes it 30 s after the TV went, unless the VIP's phone is there), otherwise into
+  a new one. Nothing is kept on the device.
+- **Updates** reload the page by themselves, never during a game. One that stays offered after the
+  reload is tried again after 1, 2, 4 … 60 minutes.
+- **Connection lost:** a short status, and the kiosk tries until the server is back. Only the very
+  first load is the browser's: let the start script wait for the server
+  (`until curl -fs http://<server>:8080/healthz; do sleep 2; done`).
+- **Demo:** every game in turn. Its length is `DEMO_SECONDS`.
+
 ## AI moderator and Discord bot
 
 - [AI moderator](ai-moderator.md): a voice that comments on the games (Claude or OpenAI).
