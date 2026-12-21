@@ -5,8 +5,11 @@ name: Tests
 # everything else runs all of them – see docs/dev/testing.md.
 #
 #   select ─┬─ games      one job per game's test file (test/snake.test.ts …)
-#           └─ platform   one job per other test file (e2e, browser, browser-previews-1 …)
+#   music  ─┴─ platform   one job per other test file (e2e, browser, browser-previews-1 …)
 #   build                 type check, bundle, formatting of the changed files
+#
+# music (music.yml) renders the songs to audio files – cached, so usually it only restores them –
+# and every test job gets them in public/music/.
 #
 # Every test file is its own job (test-file.yml), so the run graph shows which file failed; the
 # files a change cannot affect are listed too, as skipped. The run's summary page says why each
@@ -81,9 +84,13 @@ jobs:
             node scripts/test.ts --matrix --all
           fi
 
+  # the pre-rendered music (public/music/) for the test jobs
+  music:
+    uses: ./.github/workflows/music.yml
+
   games:
     name: ${{ matrix.name }}
-    needs: select
+    needs: [select, music]
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.select.outputs.games) }}
@@ -96,7 +103,7 @@ jobs:
 
   platform:
     name: ${{ matrix.name }}
-    needs: select
+    needs: [select, music]
     strategy:
       fail-fast: false
       matrix: ${{ fromJSON(needs.select.outputs.platform) }}
@@ -113,7 +120,7 @@ jobs:
   # merges a cancelled run. Skipped test files (run: false) count as passed.
   passed:
     name: Tests passed
-    needs: [build, select, games, platform]
+    needs: [build, select, music, games, platform]
     if: always()
     runs-on: ubuntu-latest
     steps:

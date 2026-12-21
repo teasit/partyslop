@@ -40,11 +40,19 @@ jobs:
           echo "sha=$(printf '%s' "$HEAD_SHA" | cut -c1-7)" >> "$GITHUB_OUTPUT"
           echo "image tag: $tag"
 
+  # the pre-rendered music of the branch for the image (cached: usually it is only restored)
+  music:
+    needs: tag
+    if: github.event.action != 'closed'
+    uses: ./.github/workflows/music.yml
+    with:
+      ref: ${{ github.event.pull_request.head.sha }}
+
   build:
     # a required check in the main ruleset: renaming it means updating the ruleset. Skipped for
     # pull requests from forks (no tag job), which counts as passed.
     name: PR image
-    needs: tag
+    needs: [tag, music]
     if: github.event.action != 'closed'
     runs-on: ubuntu-latest
     permissions:
@@ -56,6 +64,11 @@ jobs:
         with:
           # the branch itself, not the merge commit GitHub makes for the PR
           ref: ${{ github.event.pull_request.head.sha }}
+      # into the build context: the Dockerfile copies public/ with it
+      - uses: actions/download-artifact@v8
+        with:
+          name: music
+          path: public/music
       # Docker Hub limits anonymous pulls from GitHub's shared runners (429, or a bogus "incorrect
       # username or password"): the build's images come from Google's copy of Docker Hub instead
       - uses: docker/setup-qemu-action@v4

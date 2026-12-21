@@ -90,6 +90,7 @@ RUN mkdir -p /opt/yt-dlp && node -e "\
 # the server runs its TypeScript directly (Node strips the types); the browser code comes compiled
 COPY server ./server
 COPY shared ./shared
+# with the pre-rendered music in public/music/ when CI put it into the build context (music.yml)
 COPY public ./public
 COPY --from=build /app/dist ./dist
 COPY i18n ./i18n

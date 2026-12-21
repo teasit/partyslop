@@ -1,0 +1,66 @@
+name: Music
+
+# Renders the chiptune songs to audio files (npm run music, see docs/dev/audio-performance.md) and
+# hands public/music/ on as an artifact of the calling run: tests.yml gives it to every test job,
+# docker.yml and pr-image.yml put it into the image, docker.yml attaches it to a release as a ZIP.
+# The files depend only on the engine, the songs and the render settings: they are cached under
+# their input hash (`npm run music -- --hash`), so a commit that changes none of them renders
+# nothing.
+
+on:
+  workflow_call:
+    inputs:
+      artifact:
+        description: Name of the artifact (unique per workflow run)
+        type: string
+        default: music
+      ref:
+        description: The commit to render ('' = the one the run is for)
+        type: string
+        default: ''
+    outputs:
+      hash:
+        description: The input hash of the music
+        value: ${{ jobs.render.outputs.hash }}
+
+permissions:
+  contents: read
+
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      hash: ${{ steps.hash.outputs.hash }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - id: hash
+        run: echo "hash=$(node scripts/render-music.ts --hash)" >> "$GITHUB_OUTPUT"
+      - id: cache
+        uses: actions/cache@v6
+        with:
+          path: public/music
+          key: music-${{ steps.hash.outputs.hash }}
+      # the runner's Google Chrome renders (scripts/chromium.ts), ffmpeg encodes
+      - name: Render
+        if: steps.cache.outputs.cache-hit != 'true'
+        run: |
+          if ! command -v ffmpeg >/dev/null; then
+            sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          npm run music
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ${{ inputs.artifact }}
+          path: public/music
+          if-no-files-found: error
+          # Opus and AAC do not compress any further
+          compression-level: 0
+          retention-days: 7
