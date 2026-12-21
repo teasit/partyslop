@@ -71,5 +71,67 @@ function returning an `OfflineAudioContext`, call `new Chip().unlock()`, feed `s
    vibrato, cached pre-filtered noise buffers, a feedback delay instead of the convolver, no
    compressor, no oversampling. Switch it on automatically, from a short offline test render at
    unlock or frame drops while music plays, with an override in the sound panel.
-4. **Not an option:** pre-rendering the tracks to audio files. Tempo and suspense follow the
-   intensity, and the phones play along in sync.
+4. ~~**Not an option:** pre-rendering the tracks to audio files.~~ Decided otherwise (Dec 2026):
+   the music is pre-rendered, see below. Tempo following the intensity note by note and step-exact
+   phone sync are no longer requirements.
+
+## Pre-rendered music
+
+Every song is rendered to audio files at build time; the client will play them in `<audio>`
+elements, and the live engine keeps only the sound effects (this switch is in progress: so far the
+files are made, served and shipped, the client still synthesizes live).
+
+```bash
+npm run music                      # every song – only what changed since the last run
+npm run music -- tension hotSeat   # only these songs
+npm run music -- --force           # everything again
+npm run music -- --zip music.zip   # afterwards the files and the manifest in a ZIP
+npm run music -- --hash            # the input hash (CI's cache key)
+```
+
+[`scripts/render-music.ts`](../../scripts/render-music.ts) bundles the songs and the synth
+([`client/js/common/audio/`](../../client/js/common/audio/): `songs.ts`, `synth.ts`, and `plan.ts`
+for what is rendered how long) into a blank page of headless Chromium (playwright-core; the
+browser of the tests, `CHROMIUM_PATH`) and renders each song in an `OfflineAudioContext` at
+**48 kHz stereo**, through the engine's whole chain (music volume, master gain, 9 kHz lowpass,
+compressor). ffmpeg (on the `PATH`, with libopus) encodes **Opus in WebM** (96 kbit/s constrained
+VBR; Chrome, Firefox and Safari play Opus in WebM, and Safari did so years before Ogg) and
+**AAC in MP4** (`.m4a`, 128 kbit/s, ffmpeg's own encoder) for the browsers without Opus. Out come
+`public/music/<song>[.<variant>].<hash>.webm|m4a` and `public/music/manifest.json` – the type is
+`MusicManifest` in [`shared/music-manifest.ts`](../../shared/music-manifest.ts), which also
+describes the layout of a file. The server serves them at `/music/` (`serveMusic` in
+`server/web.ts`): the audio with HTTP ranges and cached for good (the hash is in the name), the
+manifest revalidated. `public/music/` is not in git.
+
+- **Length:** a song lasts as long as it plays before its playlist moves on (`Song.bars` or the
+  playlist's `bars`, as `trackSteps` counts), else (standalone songs, `stakes`, `countdown`) 32
+  bars – a whole number of every such song's patterns. After a pre-roll of 50 ms (some songs play a
+  note a little before its step) the music runs from `loopStart` to `loopEnd`, then only its tail
+  rings out (cut where it stays below −70 dBFS, at most 8 s, faded out at the end).
+- **Loops:** any file can loop: a second element starts the file when the first is at
+  `loopEnd − loopStart` and the first plays its tail out underneath. The overlap means no gap and
+  no click, even if the second one starts a little late.
+- **Intensity:** fixed-tempo songs are rendered once. The suspense songs (`stakes`, `countdown`,
+  including `tension`) build up layer by layer, so they get a `calm` (intensity 0.35, used from 0) and a `tense` render (0.9, used from 0.6). The techno songs (tempo + 10 bpm × i², a few
+  layers) are rendered once at intensity 0.3. Every track records its tempo at intensity 0, 0.1, …
+  1 (`bpm`), every render its own: playbackRate = bpm(intensity) / render bpm follows the tempo.
+- **Level:** the files are the engine's output × `gain` (1: the engine's level). A render that
+  peaks above −1 dBFS fails the run instead of being written (the loudest is at about −6 dBFS);
+  lower `RENDER.gain` in `plan.ts` then – one gain for every song keeps their balance.
+- **Incremental:** each render stores the hash of its input (the bundled, comment-free page code:
+  songs, synth, settings – plus the encoder settings). Unchanged renders are skipped, files of old
+  renders deleted. The Nordic and Mars tracks are seeded, other randomness (noise, the reverb's
+  impulse) differs from run to run: a new render is never bit-identical.
+- **Cost:** all 88 songs (99 renders, about 172 minutes of music) take about 2 minutes on 16 cores
+  (Dec 2026); Opus 122 MB, AAC 161 MB in all.
+- **CI:** [`music.yml`](../../.github/workflows/music.yml) renders (cached by the input hash with
+  `actions/cache`, so usually it only restores) and hands `public/music/` on as an artifact: to
+  every test job (`tests.yml` → `test-file.yml`), into the build context of the images
+  (`docker.yml`, `pr-image.yml`; the Dockerfile copies `public/`), and to every release as
+  `partyslop-music-<version>.zip` (`docker.yml`, job `music-release`). An image built without it
+  (`docker build` of a fresh checkout) has no music files.
+
+The notes are handed to the `OfflineAudioContext` a second ahead, between `suspend()` points, like
+the live engine does: a note's nodes are processed from the moment they are connected, so handing
+over a whole track up front made a two-minute techno track take minutes instead of a second. The
+benchmark above fed 20 s at once, so its absolute times are on the high side.

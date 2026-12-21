@@ -42,6 +42,14 @@ Then:
 
 For a production-like run without the watchers: `npm run build && npm start`.
 
+#### Pre-rendered music
+
+The chiptune songs are also rendered to audio files, which are not in git: `npm run music` writes
+them to `public/music/` (served at `/music/`). It needs Chromium (`CHROMIUM_PATH`, or chromium /
+google-chrome in the usual places) and ffmpeg with libopus on the `PATH`; the first run takes a few
+minutes, later runs render only what changed (`npm run music -- <song> …` renders some songs).
+[Audio performance](dev/audio-performance.md#pre-rendered-music) has the details.
+
 ### Folders
 
 Outside Docker the server uses folders in the repository instead of the container mounts – the
@@ -276,6 +284,11 @@ to GHCR:
 | a release (release-please) | `:latest`, `:<version>` (e.g. `0.1.0`), `:<major>.<minor>` | `RELEASE_CHANNEL=stable`: beta games hidden |
 
 `:latest` only ever moves with a release.
+
+Every image contains the [pre-rendered music](dev/audio-performance.md#pre-rendered-music):
+[`music.yml`](../.github/workflows/music.yml) renders it (cached by its input hash, so usually it
+is only restored) and the image build gets `public/music/` as an artifact in its build context.
+The tests get the same files. Every release also has it as `partyslop-music-<version>.zip`.
 
 The image builds (`docker.yml`, `pr-image.yml`) pull Docker Hub images (BuildKit, binfmt, `node`)
 through Google's copy `mirror.gcr.io`: Docker Hub limits anonymous pulls from GitHub's shared
