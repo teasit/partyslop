@@ -417,7 +417,14 @@ export class WebApp {
  */
 export function serveMusic(req: IncomingMessage, res: ServerResponse, pathname: string): boolean {
   const name = pathname.slice(MUSIC_URL.length);
-  if (name === MUSIC_MANIFEST) return sendFile(req, res, path.join(MUSIC, name));
+  if (name === MUSIC_MANIFEST) {
+    if (sendFile(req, res, path.join(MUSIC, name))) return true;
+    // not rendered (npm run music): an answer the player takes as "no music", instead of a 404
+    // that every page would log as an error
+    res.writeHead(200, { 'content-type': 'application/json', 'cache-control': 'no-store' });
+    res.end('{"version":0}');
+    return true;
+  }
   if (!/^[\w-]+(\.[\w-]+)*\.(webm|m4a)$/.test(name)) return false;
   const file = path.join(MUSIC, name);
   if (!fs.existsSync(file)) return false;
