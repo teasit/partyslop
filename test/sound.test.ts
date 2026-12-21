@@ -69,22 +69,39 @@ test('sound: the phones hear where the music is, checked – also who turns the 
   a.ws.send({ t: 'sound', on: true });
   await a.ws.wait((m) => m.t === 'music');
   const music = { vol: 50, muted: false, track: 'sunny', play: 'sunny' };
-  const sync = { step: 12, at: Date.now() + 900, intensity: 0.4 };
+  const sync = { track: 'sunny', variant: 'main', pos: 12.5, at: Date.now() - 20, intensity: 0.4 };
   host.send({ t: 'audio', music: { ...music, sync } });
   assert.deepEqual((await a.ws.wait((m) => m.t === 'music')).sync, sync);
   // the suspense rises in the same track: news, but the volume is not
-  const up = { step: 40, at: Date.now() + 900, intensity: 0.9 };
+  const up = { ...sync, pos: 20.25, at: Date.now(), intensity: 0.9 };
   host.send({ t: 'audio', music: { ...music, sync: up } });
   assert.deepEqual((await a.ws.wait((m) => m.t === 'music')).sync, up);
   host.send({ t: 'audio', music: { ...music, vol: 20, sync: up } });
   b.ws.send({ t: 'sound', on: true });
   assert.deepEqual((await b.ws.wait((m) => m.t === 'music')).sync, up, 'joins in step');
-  // nonsense is left out
-  const bad = { step: -1, at: 5, intensity: 'x' } as unknown as typeof sync;
-  host.send({ t: 'audio', music: { ...music, track: 'groove', play: 'groove', sync: bad } });
-  const m = await a.ws.wait((x) => x.t === 'music');
-  assert.equal(m.track, 'groove');
-  assert.equal(m.sync, undefined);
+  // nonsense is left out – every field is checked
+  const groove = { ...music, track: 'groove', play: 'groove' };
+  const fine = { ...sync, track: 'groove', at: Date.now() };
+  const bad = [
+    { ...fine, track: 'x y' },
+    { ...fine, track: 7 },
+    { ...fine, variant: 'loud' },
+    { ...fine, pos: -1 },
+    { ...fine, pos: 'x' },
+    { ...fine, at: 5 },
+    { ...fine, intensity: 2 },
+    { ...fine, intensity: Number.NaN },
+  ];
+  for (const [k, s] of bad.entries()) {
+    const play = k % 2 ? 'groove' : 'sunny';
+    host.send({ t: 'audio', music: { ...groove, play, sync: s as unknown as typeof sync } });
+    const m = await a.ws.wait((x) => x.t === 'music');
+    assert.equal(m.track, play);
+    assert.equal(m.sync, undefined, JSON.stringify(s));
+  }
+  // a fade out of range is dropped, the rest stays
+  host.send({ t: 'audio', music: { ...groove, sync: { ...fine, fade: 99 } } });
+  assert.deepEqual((await a.ws.wait((x) => x.t === 'music')).sync, fine);
 });
 
 test('sound: the TV passes on at most a burst of sound effects, then a steady rate', async () => {

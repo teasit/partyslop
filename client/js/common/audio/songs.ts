@@ -16,7 +16,11 @@ export interface Song {
   step(a: Chip, s: number, t: number, i: number, d: number): void;
   /** its length in bars when a playlist rotates (instead of the playlist's bars) */
   bars?: number;
-  /** its drones start with the track and last for minutes: who joins later plays it from the top */
+  /**
+   * its drones start with the track and last for minutes. Nothing reads it any more (the files hold
+   * the drones at every position); it stays because removing it changes the music's input hash,
+   * which renders every track again – drop it with the next change that does that anyway.
+   */
   drones?: boolean;
 }
 
