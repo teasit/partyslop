@@ -665,6 +665,7 @@
     "notEnoughPlayers": "At least {n} players needed!",
     "startFailed": "Couldn't start the game: {msg}",
     "generic": "Something went wrong.",
+    "adultOnly": "Adults only – needs an 18+ lobby",
     "notEnoughForTeams": "The teams need at least {n} players!",
     "untranslated": "This game hasn't been translated to {language} yet. Want to help? Contribute on GitHub: {url}",
     "needPhone": "Phones first: {names} – open the lobby on your phone and pick your profile."

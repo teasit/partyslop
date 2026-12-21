@@ -60,6 +60,7 @@ Playable games count the games of the release image (`:latest`). Missing UI stri
 | <img src="public/img/games/zeitstrahl.svg" alt="" width="24" height="24"> | Zeitstrahl / Timeline                               | 212   | 100  |
 | <img src="public/img/games/tretstart.svg" alt="" width="24" height="24">  | Tretstart / Seed Money                              | 180   | 50   |
 | <img src="public/img/games/whoami.svg" alt="" width="24" height="24">     | Wer bin ich? / Who Am I?                            | 406   | 38   |
+| <img src="public/img/games/zivten.svg" alt="" width="24" height="24">     | Zivtenalarm (beta)                                  | ✓     | ✓    |
 | <img src="public/img/games/bluff.svg" alt="" width="24" height="24">      | Lügenbaron / Baron of Lies                          | 545   | 100  |
 | <img src="public/img/games/price.svg" alt="" width="24" height="24">      | Preisfieber / Price Fever                           | 223   | 100  |
 | <img src="public/img/games/draw.svg" alt="" width="24" height="24">       | Kritzeln / Doodle                                   | 1,021 | 316  |

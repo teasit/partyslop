@@ -34,6 +34,7 @@ Several games are often developed in parallel branches. Everything a game needs 
 | TV and phone preview                                  | `client/games/<id>/fixtures.ts`                                              |
 | pixel-art icon                                        | `scripts/game-icons/<id>.ts`, then `node scripts/game-icons.ts`              |
 | beta                                                  | `beta: true` – new games start in beta                                       |
+| for adults only                                       | `adult: true` – locked in SFW and kids lobbies; no `demo` then               |
 
 Don't add the game to shared lists: the README's games table and the "N games" in
 `docs/partyslop.svg` only count released games, and `STABLE` in `test/channels.test.ts` only
