@@ -9,6 +9,9 @@ dist/
 mounts/drawings/
 mounts/voices/*
 !mounts/voices/.gitkeep
+# rendered by npm run music (scripts/render-music.ts), not committed
+public/music/*
+!public/music/.gitkeep
 .claude/*
 !.claude/skills/
 shots/

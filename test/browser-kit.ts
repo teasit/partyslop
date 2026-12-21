@@ -4,18 +4,11 @@
 // google-chrome on the PATH).
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
-import fs from 'node:fs';
 import { chromium, type Browser, type BrowserContext, type Page } from 'playwright-core';
+import { findChromium } from '../scripts/chromium.ts';
 import { startServer, type TestServer } from './helpers.ts';
 
-const CANDIDATES = [
-  process.env.CHROMIUM_PATH,
-  '/usr/bin/chromium-browser',
-  '/usr/bin/chromium',
-  '/usr/bin/google-chrome',
-  '/usr/bin/google-chrome-stable',
-].filter(Boolean) as string[];
-const executablePath = CANDIDATES.find((p) => fs.existsSync(p));
+const executablePath = findChromium();
 export const skip = executablePath ? false : 'no Chromium found (set CHROMIUM_PATH)';
 
 export interface BrowserSession {
