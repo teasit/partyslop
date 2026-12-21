@@ -88,9 +88,10 @@ device.
 
 ## 8-bit everything
 
-Pixel fonts, pixel UI, and chiptune music/SFX synthesized live with WebAudio (no audio files). The
-action games (Bombenstimmung, Hordenalarm, Schlangengrube, Panzerschlacht) run on ten synthesized
-techno tracks that get harder with the action; they rotate in the lobby too. Besiedeln gets ten
+Pixel fonts, pixel UI, and chiptune music and sound effects, all made by the game's own synth: the
+sound effects live with WebAudio, the music rendered from the same synth into audio files at build
+time (light on a slow TV box; it still speeds up and gets tenser with the game). The action games
+(Bombenstimmung, Hordenalarm, Schlangengrube, Panzerschlacht) run on ten chiptune techno tracks that get harder with the action; they rotate in the lobby too. Besiedeln gets ten
 slow Nordic ambience tracks instead: drones, choir, chanting voices, flute, fiddle, horn, lyre,
 waves and wind in a long hall – from a ritual by the runestone to a harvest dance. On Mars it plays
 ten electric ambience tracks instead: analog pads, sequencers with an echo, a theremin, a synth lead,
@@ -101,8 +102,9 @@ for the sound effects (zero mutes). On the TV it also shows the track and skips 
 (⏮ ⏭). On the phone it plays the TV's music and sound effects on the phone itself – for a group
 that isn't in the room with the TV, e.g. in Besiedeln, which can be played without one. Phones start
 muted; the TV sends its track and the names of its sound effects only to the phones whose sound is
-on, and every phone synthesizes them itself (nothing is streamed). With the track it sends where the
-track is and how tense the music is: phones and PCs play in step with the TV.
+on: every phone plays the same music files and makes the sound effects itself (nothing is
+streamed). With the track it sends where the track is and how tense the music is: phones and PCs
+play along with the TV, within a fraction of a second.
 
 Without a TV (a lobby hosted on a phone), the owner's phone is the **speaker**: it runs the TV view
 hidden in the background, and that view makes the game's music and sound effects (on the page's own
