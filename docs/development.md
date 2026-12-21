@@ -134,9 +134,9 @@ folders runs that game's tests, shared code runs every test that loads it, docs 
 [Tests: what runs when](dev/testing.md) has the rules. Pull requests run the same selection in CI,
 `main` runs everything. For TV and phone layouts there is `scripts/shoot.sh <id> [--phone]`.
 
-The music is synthesized live, so the audio thread pays for every note: on slow TV boxes that
-shows as lag. [Audio performance](dev/audio-performance.md) has the measurements and what to try
-next.
+The music plays from pre-rendered files in `<audio>` elements, the sound effects are synthesized
+live: [Audio performance](dev/audio-performance.md) has why (slow TV boxes lagged with the live
+music), how the player works and what to measure on a device.
 
 Server code uses only TypeScript syntax that can simply be erased (no `enum`, `namespace` or
 constructor parameter properties – `erasableSyntaxOnly` enforces it). Server and test imports end
@@ -217,7 +217,7 @@ shared/            code and types for server and browser
   itemfiles.ts     the item JSON (name, price, placement …): what is valid
   draw-core.ts     drawing operations (Kritzeln)
 client/            browser code (bundled to dist/web/assets; imports use the URLs /js/…, /games/…)
-  js/common/       pixel renderer (avatars, crown, emoji), chiptune engine, websocket, i18n,
+  js/common/       pixel renderer (avatars, crown, emoji), sound (music player, sound effects), websocket, i18n,
                    ui.ts (screens, timers, intros, standings), api.ts (what game screens get),
                    clock.ts (server clock sync), ticks.ts (smooth realtime ticks),
                    drawing pad, cards (hands, piles, touch drag & drop), text input, settings form
