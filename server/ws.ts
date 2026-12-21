@@ -2,9 +2,15 @@ import type { Server } from 'node:http';
 import { WebSocketServer, type RawData } from 'ws';
 import { clientIp } from './util.ts';
 import { web } from './app.ts';
-import { frame } from './room.ts';
+import { frame, type Unstamped } from './room.ts';
+import { qrSvg } from './qr.ts';
 import type { Deps, PlayerSocket, Socket } from './types.ts';
-import type { HostToServer, PlayerToServer, VersionMsg } from '../shared/protocol.ts';
+import type {
+  HostToServer,
+  PlayerToServer,
+  ServerToPairing,
+  VersionMsg,
+} from '../shared/protocol.ts';
 
 export function attachWs(server: Server, role: 'player' | 'host', deps: Deps): WebSocketServer {
   const { config, auth, store } = deps;
@@ -19,8 +25,10 @@ export function attachWs(server: Server, role: 'player' | 'host', deps: Deps): W
     const hosting = url.pathname === '/ws/host';
     // the read-only TV view (/tv/<CODE>): any device that entered the lobby code
     const viewing = url.pathname === '/ws/tv';
+    // a TV without a lobby (/tv): gets a code to show and hears when a VIP opened the lobby with it
+    const pairing = url.pathname === '/ws/pair';
     // the admin port has no websockets (the admin page polls its overview)
-    if (role !== 'player' || (url.pathname !== '/ws' && !demo && !hosting && !viewing))
+    if (role !== 'player' || (url.pathname !== '/ws' && !demo && !hosting && !viewing && !pairing))
       return socket.destroy();
     // Block cross-site websocket hijacking
     const origin = req.headers.origin;
@@ -71,8 +79,47 @@ export function attachWs(server: Server, role: 'player' | 'host', deps: Deps): W
           }
         };
 
+      if (pairing) {
+        const tv = auth.tv(req);
+        if (!tv) return ws.close(4401, 'no_cookie');
+        const send = (m: Unstamped<ServerToPairing>) => ws.readyState === 1 && ws.send(frame(m));
+        const code = rooms.reserve({
+          tv,
+          ip: clientIp(req, config.trustProxy),
+          opened: () => send({ t: 'paired', code: code! }),
+        });
+        if (!code) return ws.close(1013, 'too_many');
+        ws.on('close', () => rooms.release(code));
+        ws.hostHeader = req.headers.host;
+        const url = `${rooms.profiles.joinUrl(ws)}/${code}`;
+        send({ t: 'pairing', code, url, qr: qrSvg(url) });
+        ws.on(
+          'message',
+          handle((msg: HostToServer) => {
+            if (msg.t === 'time' && Number.isFinite(msg.c)) send({ t: 'time', c: msg.c });
+          }),
+        );
+        return;
+      }
+
       if (hosting) {
         const session = auth.hostSession(req);
+        // paired with this lobby: its TV without a host login (the owner's own login beats it)
+        const own = rooms.ofTv(auth.tv(req), url.searchParams.get('room'));
+        if (own && session?.rec.profileId !== own.owner) {
+          ws.hostHeader = req.headers.host;
+          ws.paired = true;
+          own.addHost(ws);
+          ws.on(
+            'message',
+            handle((msg: HostToServer) => {
+              own.hostAlive(ws);
+              return own.onPairedMessage(ws, msg);
+            }),
+          );
+          ws.on('close', () => own.removeHost(ws));
+          return;
+        }
         if (!session) return ws.close(4401, 'host_login');
         // the lobby in the URL (/tv/ABCDE) – only its VIP may show it
         const room = rooms.forHost(url.searchParams.get('room'), session.rec.profileId);

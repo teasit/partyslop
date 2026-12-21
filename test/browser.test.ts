@@ -69,8 +69,12 @@ const OLDER_PAGE = `if (!sessionStorage.getItem('older')) {
 }`;
 
 test('browser: a page older than the running server asks for a refresh', { skip }, async () => {
-  const { cookie } = await hostCookie(b.srv);
-  const { page, errors, close } = await open('/tv/ABCDE', cookie, (p) =>
+  // a phone in a lobby (the TV refreshes by itself: browser-pairing.test.ts)
+  const host = await openHost(b.srv);
+  const { code } = await host.wait((m) => m.t === 'room');
+  const cookie = await newDevice(b.srv, code);
+  await req('POST', `${b.srv.P}/api/profiles`, { cookie, body: { name: 'Aelter' } });
+  const { page, errors, close } = await open(`/${code}`, cookie, (p) =>
     p.addInitScript(OLDER_PAGE),
   );
   await page.waitForSelector('.update-pending', { timeout: 10_000 });
@@ -82,6 +86,7 @@ test('browser: a page older than the running server asks for a refresh', { skip 
   assert.equal(await page.locator('.update-pending').count(), 0);
   assert.deepEqual(errors, []);
   await close();
+  host.close();
 });
 
 test('browser: a demo game (bots) runs on the demo page', { skip }, async () => {

@@ -943,26 +943,39 @@ body.focus .emote-pop img {
   font-size: 0.9rem;
 }
 
-/* ------------------------------------------------------------------ kiosk */
-/* nobody presses its buttons (see .viewer above): the room goes to the code and the QR code, which
-   are read from the other end of the room */
-.kiosk .lobby {
+/* ------------------------------------------------------------ a paired TV */
+/* without a lobby (/tv) and with one: no buttons (see .viewer above), so the room goes to the code
+   and the QR code, which are read from the other end of the room */
+.pairing #app,
+.paired #app {
+  cursor: none;
+}
+.pair-screen {
+  gap: 2vh;
+}
+.pair-screen .join-panel {
+  flex: 0 0 auto;
+}
+.paired .lobby {
   grid-template-columns: minmax(0, 40fr) minmax(0, 38fr) minmax(0, 22fr);
 }
-.kiosk .lobby .lobby-actions,
-.kiosk .lobby .lobby-close,
-.kiosk .lobby .start-row .btn {
+.paired .lobby .lobby-actions,
+.paired .lobby .lobby-close,
+.paired .lobby .start-row .btn {
   display: none;
 }
-.kiosk .join-panel {
+.paired .join-panel {
   justify-content: space-evenly;
 }
-.kiosk .join-panel .code {
+.pairing .join-panel .code,
+.paired .join-panel .code {
   font-size: 4.6rem;
 }
-.kiosk .join-panel .qr {
-  height: min(36vw, 60vh);
+.pairing .join-panel .qr,
+.paired .join-panel .qr {
+  height: min(36vw, 52vh);
 }
-.kiosk .join-panel .url {
+.pairing .join-panel .url,
+.paired .join-panel .url {
   font-size: 2rem;
 }

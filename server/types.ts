@@ -206,6 +206,11 @@ export type Socket = WebSocket & {
   hostPid?: string;
   /** a read-only TV view (/tv/<CODE>): gets everything a host screen gets, may send nothing */
   viewer?: boolean;
+  /**
+   * a paired TV (/tv, RoomManager.reserve): the lobby's TV – sound, heartbeat – without a host login
+   * and without any control
+   */
+  paired?: boolean;
   /** read-only TV views: the VIP whose host login this device has (it may host once it owns the lobby) */
   sessionPid?: string;
   /** read-only TV views: the profile of the device (the owner's phone may be the lobby's speaker) */

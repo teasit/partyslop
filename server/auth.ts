@@ -9,6 +9,8 @@ const CODE_ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ';
 export const COOKIE = 'pp_token';
 /** Host login (a VIP hosting lobbies) – separate from the player login of the same device. */
 export const HOST_COOKIE = 'pp_host';
+/** A TV that was paired (/tv): only says which TV it is, what it may show is in Room.tvs. */
+export const TV_COOKIE = 'pp_tv';
 const HOST_MAX_AGE = 30 * 86400;
 
 export function genCode(len = 5) {
@@ -154,6 +156,18 @@ export class Auth {
     this.store.save();
     const secure = isHttps(req, this.config.trustProxy) ? '; Secure' : '';
     return `${HOST_COOKIE}=${tok}; Path=/; Max-Age=${HOST_MAX_AGE}; HttpOnly; SameSite=Lax${secure}`;
+  }
+
+  /** Which TV this is (the hash of its cookie) – null: never paired. It is no login by itself. */
+  tv(req: IncomingMessage): string | null {
+    const tok = parseCookies(req.headers.cookie)[TV_COOKIE];
+    return tok ? sha256(tok) : null;
+  }
+
+  /** The Set-Cookie header value for a new TV. */
+  issueTv(req: IncomingMessage): string {
+    const secure = isHttps(req, this.config.trustProxy) ? '; Secure' : '';
+    return `${TV_COOKIE}=${randomId(32)}; Path=/; Max-Age=${400 * 86400}; HttpOnly; SameSite=Lax${secure}`;
   }
 
   /** Ends the host session of this request; returns the Set-Cookie header that clears the cookie. */

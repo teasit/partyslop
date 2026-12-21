@@ -35,8 +35,9 @@ const LOBBY_PATH = /^\/[A-Za-z]{5}$/;
 /**
  * /tv/ABCDE – a shared screen of the lobby: the host screen for its VIP (their host login), the
  * read-only TV view for anyone else who entered the code (see GET /api/tv).
+ * /tv – a TV that waits for a host: shows a code to scan (RoomManager.reserve).
  */
-const TV_PATH = /^\/tv\/[A-Za-z]{5}$/;
+const TV_PATH = /^\/tv(\/[A-Za-z]{5})?$/;
 
 /**
  * The HTTP app of a port: "player" is the public app (start page with HOST/JOIN, phones, host
@@ -70,7 +71,12 @@ export function createApp(role: 'player' | 'host', deps: Deps) {
           p.startsWith('/media/songs/') ||
           p.startsWith('/media/karaoke/') ||
           p === '/api/host/qr.svg';
-        if (hostMedia && !auth.hostSession(req) && !inOpenLobby(req))
+        if (
+          hostMedia &&
+          !auth.hostSession(req) &&
+          !inOpenLobby(req) &&
+          !deps.rooms?.ofTv(auth.tv(req))
+        )
           return sendJson(res, 401, { error: 'host_login' });
         if (p.startsWith('/media/songs/')) {
           if (deps.music?.serve(req, res, p)) return;
@@ -165,10 +171,11 @@ async function hostApi(
   if (!session) return sendJson(res, 401, { error: 'host_login' });
 
   if (p === '/api/host/lobby' && m === 'POST') {
-    // a kiosk after a reboot (client/js/common/kiosk.ts): back to the VIP's own lobby
-    const rejoin = (await readJson(req))?.rejoin;
-    const owner = session.rec.profileId;
-    const room = (rejoin === true && rooms.ofOwner(owner)) || rooms.create(owner);
+    // `code`: the one a TV shows (/tv) – gone when another VIP was faster or the TV left
+    const code = (await readJson(req))?.code;
+    if (code !== undefined && !rooms.reserved.has(String(code)))
+      return sendJson(res, 404, { error: 'gone' });
+    const room = rooms.create(session.rec.profileId, code === undefined ? null : String(code));
     return sendJson(res, 200, { code: room.code });
   }
 
@@ -197,7 +204,21 @@ async function playerApi(
     const session = auth.hostSession(req);
     const lobby = rooms.get(query.get('code'));
     const host = !!session && (!lobby || lobby.owner === session.rec.profileId);
-    return sendJson(res, 200, { host });
+    const tv = auth.tv(req);
+    return sendJson(res, 200, {
+      host,
+      // paired with this lobby: its TV, without a login
+      paired: !host && !!rooms.ofTv(tv, query.get('code')),
+      // … with one that is gone (e.g. the server restarted): it needs a new code
+      lost: !host && !!tv && !lobby,
+    });
+  }
+
+  // /tv: which TV this is – and the lobby it was paired with, if that is still open (a reboot)
+  if (p === '/api/tv' && m === 'POST') {
+    const tv = auth.tv(req);
+    if (tv) return sendJson(res, 200, { code: rooms.ofTv(tv)?.code ?? null });
+    return sendJson(res, 200, { code: null }, { 'Set-Cookie': auth.issueTv(req) });
   }
 
   if (p === '/api/me' && m === 'GET') {
@@ -231,6 +252,8 @@ async function playerApi(
       .toUpperCase()
       .replace(/[^A-Z]/g, '');
     const lobby = code && rooms.get(code);
+    // the code of a TV that waits for its host (/tv): right, but nothing to join yet
+    if (!lobby && rooms.reserved.has(code)) return sendJson(res, 409, { error: 'reserved' });
     if (!lobby) {
       // only wrong codes count (a whole party behind one IP can join)
       auth.fail(`code-m:${ip}`, LOCK_RULES.codeMinute);

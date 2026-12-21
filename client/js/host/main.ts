@@ -1,4 +1,4 @@
-import { h, clear, toast } from '../common/dom.js';
+import { h, clear, sleep, toast } from '../common/dom.js';
 import { loadI18n, t, fmt, points } from '../common/i18n.js';
 import { connect, serverNow } from '../common/ws.js';
 import { audio } from '../common/audio.js';
@@ -43,15 +43,9 @@ import { preloadGame } from '../common/assets.js';
 import { readyFaces } from '../common/intro-ready.js';
 import { isPhone } from '../common/device.js';
 import { playAsVip } from '../common/hosting.js';
-import {
-  kiosk,
-  kioskRestart,
-  kioskRetry,
-  kioskRoom,
-  kioskSound,
-  kioskStatus,
-  kioskUrl,
-} from '../common/kiosk.js';
+import { goTo, tvStatus, untilWorks } from '../common/unattended.js';
+import { refreshAlone } from '../common/update.js';
+import { pairTv } from './pair.js';
 
 /** A mounted TV screen: the lobby, a game, the podium … (every hook is optional). */
 export interface HostScreen {
@@ -66,7 +60,7 @@ export interface HostScreen {
   onSettingsChanged?(gameId: string): void;
 }
 
-await (kiosk ? kioskRetry(loadI18n) : loadI18n());
+await untilWorks(loadI18n);
 
 const app = document.getElementById('app')!;
 const state = {
@@ -80,8 +74,8 @@ const state = {
   code: (location.pathname.match(/^\/tv\/([A-Za-z]{5})$/)?.[1] || '').toUpperCase() || null,
 };
 
-// without a lobby in the address: back to the start page
-if (!state.code) location.replace(kioskUrl('/'));
+// without a lobby in the address (/tv): wait for a host
+if (!state.code) await pairTv();
 
 /**
  * `?embed`: the TV picture inside the player page (tvView, /js/common/tvview.js) – read-only, no
@@ -110,17 +104,22 @@ if (embed) {
  * the read-only TV view: players watch the TV picture on their own screen (instead of a laggy
  * stream). It gets everything the TV gets but can't control anything: no buttons, nothing is sent
  * (except Kritzeln's canvas re-sync). Only sound on/off stays, that is local.
+ *
+ * `paired`: the lobby's TV without a host login (./pair.ts) – the picture without buttons, but its
+ * sound is the lobby's and the VIP's remote controls it.
  */
-const askRole = async (): Promise<{ host?: boolean }> =>
-  (await fetch(`/api/tv?code=${state.code}`)).json();
-const tvRole =
-  state.code && !embed ? await (kiosk ? kioskRetry(askRole) : askRole().catch(() => null)) : null;
+const tvRole = embed
+  ? null
+  : await untilWorks<{ host?: boolean; paired?: boolean; lost?: boolean }>(async () =>
+      (await fetch(`/api/tv?code=${state.code}`)).json(),
+    );
+// this TV's lobby is gone (e.g. the server restarted): the next host
+if (tvRole?.lost) await goTo('/tv');
+const paired = !!tvRole?.paired;
+if (paired) document.body.classList.add('paired');
 // a phone shows the read-only picture even for the lobby's VIP: its remote is the lobby page (/<CODE>)
-const viewer = embed || !tvRole?.host || isPhone();
-// a kiosk only hosts: logged out, or somebody else's lobby – log in again, on to a lobby of its own
-if (kiosk && viewer) await kioskRestart();
-// (and nobody can press its buttons: the picture without them)
-if (viewer || kiosk) document.body.classList.add('viewer');
+const viewer = embed || (!paired && (!tvRole?.host || isPhone()));
+if (viewer || paired) document.body.classList.add('viewer');
 
 // the TV view needs the lobby code entered on this device (like a phone, without a profile)
 if (viewer && state.code) {
@@ -144,24 +143,29 @@ if (viewer && state.code) {
   }
 }
 
+// a TV refreshes by itself after an update of the server, once no game runs
+if (!embed) refreshAlone(state.closed);
+
 const ws = connect<ServerToHost, HostToServer>(onMessage, {
   path: viewer ? '/ws/tv' : '/ws/host',
-  staleMs: kiosk ? 15_000 : 0,
+  staleMs: paired ? 15_000 : 0,
   query: () => (state.code ? `room=${state.code}` : ''),
   onOpen: () => {
     state.connected = true;
-    if (kiosk) kioskStatus(null);
+    if (paired) tvStatus(null);
     musicReported = '';
     syncStale = true;
     reportMusic(true);
   },
   onClose: () => {
-    if (kiosk) kioskStatus(t('kiosk.offline'));
+    if (paired) tvStatus(t('pair.offline'));
     else if (state.connected) toast(t('common.reconnecting'), { cls: 'err', ms: 2000 });
     state.connected = false;
   },
   onFinal: (code) => {
-    if (kiosk) return void kioskRestart();
+    // the lobby closed: ready for the next host
+    if (paired) return void goTo('/tv');
+    if (!embed) refreshAlone(true);
     if (viewer) return showClosed();
     // the host login expired (or the VIP status was removed): log in again on the start page
     if (code === 4401) return location.replace('/?host');
@@ -375,7 +379,7 @@ const topbar = createTopbar({
   sound: sound.el,
 });
 // 🎮 play too: in front, where a PC that plays has its 📺 (only host again)
-if (!viewer) topbar.setLead([playBtn()]);
+if (!viewer && !paired) topbar.setLead([playBtn()]);
 // the read-only view: a 📺 badge instead of the game buttons (the player page that embeds it has
 // its own bar, see client/js/player/main.ts)
 if (viewer) topbar.setLead([h('span.chip.viewer-chip', emojiImg('📺', 18), t('viewer.badge'))]);
@@ -435,7 +439,8 @@ async function render() {
   const room = state.room;
   if (!room) return;
   const paused = room.phase === 'game' && room.paused;
-  if (!viewer) topbar.update({ phase: room.phase, paused: room.paused, pausable: room.pausable });
+  if (!viewer && !paired)
+    topbar.update({ phase: room.phase, paused: room.paused, pausable: room.pausable });
 
   if (room.phase === 'lobby' || !state.view) {
     if (room.phase === 'lobby') {
@@ -465,9 +470,11 @@ async function render() {
   }
   const v = state.view;
   if (v.screen === 'game') {
-    // (a kiosk whose game didn't load – the connection was gone: the page again)
+    // (a paired TV whose game didn't load – the connection was gone: the page again, after a moment)
     const load = loadGame(v.game);
-    const mod = await (kiosk ? load.catch(() => kioskRestart()) : load);
+    const mod = await (paired
+      ? load.catch(() => sleep(3_000).then(() => goTo(location.href)))
+      : load);
     if (seq !== renderSeq) return;
     mountScreen(`game:${v.game}`, (el) => mod.mount(el, api)).update?.(v.data);
   } else if (v.screen === 'podium') {
@@ -493,11 +500,7 @@ const soundHint = h(
 );
 document.body.append(soundHint);
 // (the TV picture on the player page has the page's sound: the page unlocks it, no hint there)
-if (kiosk) {
-  soundHint.remove();
-  audio.latency = 'playback';
-  kioskSound(audio);
-} else if (!embed) {
+if (!embed) {
   // the TV's sound needs no fast answer to a tap: larger buffers keep a slow TV box smooth
   audio.latency = 'playback';
   const showHint = () => soundHint.classList.toggle('hidden', audio.ready);
@@ -542,12 +545,12 @@ function onMessage(m: ServerToHost) {
       // the address bar shows the lobby code
       if (m.code && m.code !== state.code) {
         state.code = m.code;
-        history.replaceState(null, '', kioskUrl(`/tv/${m.code}`));
+        history.replaceState(null, '', `/tv/${m.code}`);
       }
       // the VIP of this device took the lobby over: this screen becomes the host screen
       if (viewer && m.hostable && !isPhone() && !embed) return location.reload();
       state.room = m;
-      if (kiosk) kioskRoom(m, (cmd) => ws.send(cmd));
+      if (!embed) refreshAlone(m.phase === 'lobby');
       // the selected game loads while the lobby fills up
       if (m.phase === 'lobby' && m.selectedGame)
         preloadGame(m.selectedGame, gameModules, (id) => import(`/games/${id}/host.js`));

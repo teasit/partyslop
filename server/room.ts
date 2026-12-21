@@ -71,16 +71,12 @@ import type {
 } from '../shared/protocol.ts';
 
 /** Messages without the server clock (send() adds it). */
-type Unstamped<T> = T extends unknown ? Omit<T, 'now'> : never;
+export type Unstamped<T> = T extends unknown ? Omit<T, 'now'> : never;
 type HostOut = Unstamped<ServerToHost>;
 type PlayerOut = Unstamped<ServerToPlayer>;
 
 const IN_DOCKER = fs.existsSync('/.dockerenv');
 
-/**
- * Host commands the lobby's VIP may send from their phone (the remote). Only the VIP who opened the
- * lobby (Room.owner) has a remote – other VIPs in the lobby play like everybody else.
- */
 /**
  * What the owner's lobby control in the player page (a TV view with their host login) may send: what the TV
  * lobby's buttons send – not the TV's own heartbeat, sound or game messages.
@@ -95,6 +91,12 @@ const PANEL_COMMANDS = new Set<string>([
   'moderator',
   'moderatorTest',
 ]);
+/** What a paired TV may send (see onPairedMessage). */
+const PAIRED_MESSAGES = new Set<string>(['hb', 'time', 'audio', 'sfx', 'settings']);
+/**
+ * Host commands the lobby's VIP may send from their phone (the remote). Only the VIP who opened the
+ * lobby (Room.owner) has a remote – other VIPs in the lobby play like everybody else.
+ */
 const VIP_COMMANDS = new Set<string>([
   'settings',
   'setValues',
@@ -213,6 +215,10 @@ export class Room {
    * here – see RoomManager.sweep / HOST_TIMEOUT
    */
   hostSeen = Date.now();
+  /** … themselves: not a paired TV that stands in for them (hostAlive) */
+  ownerSeen = Date.now();
+  /** the TVs paired with this lobby (Auth.tv): its TV without a host login, see RoomManager.reserve */
+  tvs = new Set<string>();
   hosts = new Set<Socket>();
   /** profileId → its sockets (a phone may be connected twice for a moment) */
   socks = new Map<string, Set<PlayerSocket>>();
@@ -613,11 +619,11 @@ export class Room {
   }
 
   /**
-   * Somebody has the host screen's "Weiter": a TV, or the owner on a PC (its page is the TV lobby).
+   * Somebody has the host screen's "Weiter": a TV (a paired one has no buttons), or the owner on a PC (its page is the TV lobby).
    * Otherwise the owner hosts with the phone's remote, which has no steps.
    */
   canStep(): boolean {
-    if (this.tvCount()) return true;
+    if ([...this.hosts].some((ws) => !ws.viewer && !ws.paired)) return true;
     const own = (this.owner && this.socks.get(this.owner)) || [];
     return [...own].some((ws) => !ws.phone && !ws.bot);
   }
@@ -1127,7 +1133,24 @@ export class Room {
   hostAlive(ws: Socket) {
     if (ws.viewer) return;
     ws.lastHb = Date.now();
-    if (ws.hostPid === this.owner) this.hostSeen = ws.lastHb;
+    const waits = ws.lastHb - this.ownerSeen < this.d.config.pairedTimeout * 1000;
+    if (ws.paired ? waits : ws.hostPid === this.owner) this.hostSeen = ws.lastHb;
+  }
+
+  /** The VIP is here, or their game goes on without them: a paired TV may keep the lobby open. */
+  checkOwner(now: number) {
+    const playing = this.phase === 'game' && this.socks.size > this.bots.size;
+    if (playing || this.ownerPhone() || this.ownerTv()) this.ownerSeen = now;
+  }
+
+  /**
+   * A paired TV sends what a TV without buttons has to say: its heartbeat and clock, its sound, the
+   * question for a game's settings, Kritzeln's canvas re-sync and that Song Quiz' clip is on.
+   */
+  async onPairedMessage(ws: Socket, msg: HostToServer) {
+    const a = msg.t === 'game' ? (msg as { a?: unknown }).a : null;
+    if (!PAIRED_MESSAGES.has(msg.t) && a !== 'sync' && a !== 'playing') return;
+    await this.onHostMessage(ws, msg);
   }
 
   /** The lobby's VIP has a host screen open (not a read-only TV view). */
@@ -1160,9 +1183,9 @@ export class Room {
     const before = this.rating;
     const old = this.owner;
     this.owner = vips[Math.floor(Math.random() * vips.length)];
-    this.hostSeen = Date.now();
+    this.hostSeen = this.ownerSeen = Date.now();
     for (const ws of [...this.hosts])
-      if (!ws.viewer && ws.hostPid !== this.owner) ws.close(4403, 'not_owner');
+      if (!ws.viewer && !ws.paired && ws.hostPid !== this.owner) ws.close(4403, 'not_owner');
     const name = (pid: string | null) => (pid && store.profile(pid)?.name) || '?';
     console.log(
       `[partyslop] Lobby ${this.code}: ${name(old)} ist weg, ${name(this.owner)} übernimmt`,
