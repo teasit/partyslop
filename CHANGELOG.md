@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.16.1](https://github.com/teasit/partyslop/compare/v0.16.0...v0.16.1) (2026-12-21)
+
+
+### Bug fixes
+
+* **deps:** Bump the minor-and-patch group with 5 updates ([#270](https://github.com/teasit/partyslop/issues/270)) ([bb7cf2f](https://github.com/teasit/partyslop/commit/bb7cf2f2677bfd6fdc1a1d277ade23cae7d2f262))
+
 ## [0.16.0](https://github.com/teasit/partyslop/compare/v0.15.2...v0.16.0) (2026-12-21)
 
 
