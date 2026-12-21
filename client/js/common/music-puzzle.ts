@@ -7,7 +7,8 @@
  * Every track is written out bar by bar with chord symbols ('Dm9 G13 | Cmaj9') and melodies as text
  * (see phrase), and plays the same whatever the intensity.
  */
-import type { Chip, Song } from './audio.ts';
+import type { Synth as Chip } from './audio/synth.ts';
+import type { Song } from './audio/songs.ts';
 
 const midi = (m: number) => 440 * 2 ** ((m - 69) / 12);
 
@@ -801,15 +802,7 @@ type Cue = (a: Chip, t: number, d: number) => void;
 
 type KeysStyle = 'hold' | 'pad' | 'comp' | 'bossa' | 'waltz' | 'offbeat' | 'oompah';
 type BassStyle =
-  | 'walk'
-  | 'two'
-  | 'bossa'
-  | 'lofi'
-  | 'waltz'
-  | 'oompah'
-  | 'pizz'
-  | 'sixEight'
-  | 'hold';
+  'walk' | 'two' | 'bossa' | 'lofi' | 'waltz' | 'oompah' | 'pizz' | 'sixEight' | 'hold';
 
 interface PartOptions {
   voice?: VoiceName;
