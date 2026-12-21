@@ -2,12 +2,11 @@
 
 > Frankfurt's station quarter: everybody is up to no good – but who is the undercover cop?
 
-| Players | Teams | Audience | Pause | Lobby    |
-| ------- | ----- | -------- | ----- | -------- |
-| 4–16    | –     | –        | –     | 18+ only |
+| Players | Teams | Audience | Pause |
+| ------- | ----- | -------- | ----- |
+| 4–16    | –     | –        | –     |
 
-Social deduction in a cartoon red-light district, with drugs, sex work and guns as slapstick. It
-can't be started in SFW and kids lobbies.
+Social deduction in a cartoon red-light district, with drugs, sex work and guns as slapstick.
 
 ## How to play
 

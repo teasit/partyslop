@@ -778,8 +778,7 @@ export class Room {
       id: g.id,
       icon: g.icon,
       name: t(`${g.id}.name`),
-      // a locked adults-only game doesn't advertise what it is about
-      tagline: this.adultLocked(g) ? t('errors.adultOnly') : t(`${g.id}.tagline`),
+      tagline: t(`${g.id}.tagline`),
       minPlayers: g.minPlayers,
       maxPlayers: this.isSolo(g) ? 1 : g.maxPlayers,
       teams: g.teams || null,
@@ -788,7 +787,6 @@ export class Room {
       screen: g.screen,
       beta: !!g.beta,
       untranslated: this.untranslated(g),
-      adultLocked: this.adultLocked(g),
       favorite: favs.has(g.id),
     }));
     const byName = new Intl.Collator(this.d.config?.lang || undefined).compare;
@@ -814,11 +812,6 @@ export class Room {
   /** A content game without any content in the configured language (and no custom content). */
   untranslated(g: GameDef): boolean {
     return isUntranslated(g, this.d.config);
-  }
-
-  /** An adults-only game in a SFW or kids lobby: can't be started. */
-  adultLocked(g: GameDef): boolean {
-    return !!g.adult && this.sfw;
   }
 
   joinUrl(ws?: Socket): string {
@@ -2132,10 +2125,6 @@ export class Room {
         key: 'errors.untranslated',
         params: { language: this.d.i18n.t('_language'), url: this.d.config.reportUrl },
       });
-      return;
-    }
-    if (this.adultLocked(def)) {
-      this.send(ws, { t: 'error', key: 'errors.adultOnly' });
       return;
     }
     const online = [...this.socks.keys()].filter((pid) => !this.watchers.has(pid));

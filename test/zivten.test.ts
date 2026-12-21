@@ -1,4 +1,4 @@
-// Zivtenalarm: the map, the rules, the 18+ lock and bots over the network.
+// Zivtenalarm: the map, the rules, the lobby ratings and bots over the network.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { Zivten } from '../server/games/zivten/index.ts';
@@ -55,20 +55,17 @@ test('zivten: the crooks start as the majority', () => {
   assert.equal(copCount(16, 4), 4);
 });
 
-test('zivten: only in 18+ lobbies', { timeout: 20_000 }, async () => {
-  const { host, phones } = await setupTable(srv, ['Ka', 'Kb', 'Kc', 'Kd']);
-  for (const rating of ['kids', 'sfw']) {
+test('zivten: can be started in every lobby', { timeout: 20_000 }, async () => {
+  for (const rating of ['kids', 'sfw', 'adult']) {
+    const names = [1, 2, 3, 4].map((n) => `${rating}${n}`);
+    const { host, phones } = await setupTable(srv, names);
     host.send({ t: 'rating', rating });
-    const room = await host.wait((m: Msg) => m.t === 'room' && m.rating === rating, 3000, rating);
-    assert.equal(room.games.find((g: Msg) => g.id === 'zivten').adultLocked, true);
-    assert.equal(room.games.find((g: Msg) => g.id === 'quiz').adultLocked, false);
-    host.msgs.length = 0;
+    await host.wait((m: Msg) => m.t === 'room' && m.rating === rating, 3000, rating);
     host.send({ t: 'start', gameId: 'zivten', settings: {} });
-    const err = await host.wait((m: Msg) => m.t === 'error', 3000, 'refused');
-    assert.equal(err.key, 'errors.adultOnly');
+    await host.game('intro');
+    host.close();
+    for (const p of phones) p.ws.close();
   }
-  host.close();
-  for (const p of phones) p.ws.close();
 });
 
 /** The game without a room: what it sends is kept, its timers never fire (the tests step it). */

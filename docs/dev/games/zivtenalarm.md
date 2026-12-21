@@ -11,5 +11,4 @@
 - **Selling:** `talk` when haggling starts (next to the customer), `sell` or `done` at the end. The
   customer may stroll on, the seller has to stay. The order office is checked at both ends.
 - **Mini games** run on the phone; the server checks place, order and a minimum time.
-- **Adults only:** `adult: true` in the `GameDef`; no `demo`, because the join page is public.
 - **Preview:** `/preview.html?game=zivten&phone=games` opens every mini game.

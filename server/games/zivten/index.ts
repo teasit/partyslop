@@ -797,8 +797,6 @@ const zivten: GameDef<ZivtenSettings, ZivtenTypes> = {
   // every phone shows its own view, the TV adds the map and the rumours
   screen: 'helps',
   beta: true,
-  // drugs, sex work, guns: only in 18+ lobbies (and no demo on the public join page)
-  adult: true,
   icon: '🚨',
   pausable: false,
   minPlayers: 4,
