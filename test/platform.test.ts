@@ -1182,3 +1182,27 @@ test(
     host.close();
   },
 );
+
+test('pre-rendered music: audio files with ranges, cached for good; unknown names are 404', async () => {
+  // a file as npm run music writes it (public/music is not in git: the folder may be empty)
+  const dir = path.join(import.meta.dirname, '..', 'public', 'music');
+  const name = `zzTest${process.pid}.0123456789.webm`;
+  const file = path.join(dir, name);
+  fs.mkdirSync(dir, { recursive: true });
+  fs.writeFileSync(file, Buffer.from('0123456789'));
+  try {
+    const part = await fetch(`${srv.P}/music/${name}`, { headers: { range: 'bytes=2-5' } });
+    assert.equal(part.status, 206);
+    assert.equal(part.headers.get('content-type'), 'audio/webm');
+    assert.equal(part.headers.get('content-range'), 'bytes 2-5/10');
+    assert.match(part.headers.get('cache-control') ?? '', /immutable/);
+    assert.equal(await part.text(), '2345');
+    const whole = await fetch(`${srv.P}/music/${name}`);
+    assert.equal(whole.status, 200);
+    assert.equal(await whole.text(), '0123456789');
+  } finally {
+    fs.rmSync(file);
+  }
+  for (const bad of ['nothere.0123456789.webm', '..%2Fpackage.json', '.gitkeep', 'x.mp3'])
+    assert.equal((await fetch(`${srv.P}/music/${bad}`)).status, 404, bad);
+});

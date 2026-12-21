@@ -21,9 +21,13 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { allGames } from './games/index.ts';
+import { sendAudio } from './music.ts';
+import { MUSIC_MANIFEST, MUSIC_URL } from '../shared/music-manifest.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 export const PUBLIC = path.join(ROOT, 'public');
+/** The pre-rendered music (npm run music, scripts/render-music.ts), served at MUSIC_URL. */
+export const MUSIC = path.join(PUBLIC, 'music');
 const WEB = path.join(ROOT, 'dist', 'web');
 /** The pixel fonts (bundled into the build as /assets/files/…; /fonts/<name> for older pages). */
 const FONT_DIRS = [
@@ -404,4 +408,19 @@ export class WebApp {
     const versioned = rel.startsWith('/img/') && !!m && search === `?v=${m.build}`;
     return sendFile(req, res, file, versioned ? IMMUTABLE : REVALIDATE);
   }
+}
+
+/**
+ * The pre-rendered music at MUSIC_URL (public/music, see shared/music-manifest.ts): the manifest is
+ * revalidated on every load, the audio files carry their hash in the name and are cached for good,
+ * with HTTP ranges (an <audio> element asks for them). False: no such file (not rendered).
+ */
+export function serveMusic(req: IncomingMessage, res: ServerResponse, pathname: string): boolean {
+  const name = pathname.slice(MUSIC_URL.length);
+  if (name === MUSIC_MANIFEST) return sendFile(req, res, path.join(MUSIC, name));
+  if (!/^[\w-]+(\.[\w-]+)*\.(webm|m4a)$/.test(name)) return false;
+  const file = path.join(MUSIC, name);
+  if (!fs.existsSync(file)) return false;
+  sendAudio(req, res, file, IMMUTABLE);
+  return true;
 }

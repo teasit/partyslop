@@ -14,7 +14,8 @@ import { verifyPin, hashPin, PIN_RE, LOCK_RULES, failDelay } from './auth.ts';
 import { isFaceEmotion, isSelfieView, glassesYOf } from '../shared/items.ts';
 import type { Deps } from './types.ts';
 import { arcadeBest, arcadeGame, recordArcade } from './arcade.ts';
-import { WebApp } from './web.ts';
+import { WebApp, serveMusic } from './web.ts';
+import { MUSIC_URL } from '../shared/music-manifest.ts';
 import { qrSvg } from './qr.ts';
 import { randomBytes } from 'node:crypto';
 
@@ -88,6 +89,10 @@ export function createApp(role: 'player' | 'host', deps: Deps) {
         }
         if (p.startsWith('/media/')) {
           if (media.serve(res, p, req)) return;
+          return notFound(res);
+        }
+        if (p.startsWith(MUSIC_URL)) {
+          if (serveMusic(req, res, p)) return;
           return notFound(res);
         }
         if (p === '/api/host/qr.svg') {
