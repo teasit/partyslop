@@ -5,7 +5,8 @@
  * electronic beat, telemetry beeps, radio static, the hum of the habitat and thin dust wind. No sea:
  * no waves, no gulls. The intensity changes nothing: this is the background of a long, calm game.
  */
-import type { Chip, Song } from './audio.ts';
+import type { Synth as Chip } from './audio/synth.ts';
+import type { Song } from './audio/songs.ts';
 import { note, phrase } from './music-puzzle.ts';
 
 /** The first note of a track: how fast it is there (seconds), and how loud (of the drone). */

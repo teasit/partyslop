@@ -11,7 +11,8 @@
  * its melody); an age's band plays it. Every track has the same form: four bars of drums, then
  * the tune A A B A over the chords, then four bars to close – 40 bars.
  */
-import type { Chip, Song } from './audio.ts';
+import type { Synth as Chip } from './audio/synth.ts';
+import type { Song } from './audio/songs.ts';
 
 const midi = (m: number) => 440 * 2 ** ((m - 69) / 12);
 
