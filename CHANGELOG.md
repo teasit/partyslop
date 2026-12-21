@@ -1,5 +1,25 @@
 # Changelog
 
+## [0.16.0](https://github.com/teasit/partyslop/compare/v0.15.2...v0.16.0) (2026-12-21)
+
+
+### Features
+
+* **audio:** play the music from the rendered files in &lt;audio&gt; elements ([e41c032](https://github.com/teasit/partyslop/commit/e41c032cb6896afc0fb92ae72871e818ade7b6d4))
+* **audio:** render the music to audio files (npm run music) ([42a5121](https://github.com/teasit/partyslop/commit/42a5121e5971a6f1e5a67cd548911c30c5d481ed))
+* **audio:** serve the rendered music at /music/ ([20d29ca](https://github.com/teasit/partyslop/commit/20d29ca91bf8f71fe8b849875bfab1de0006303d))
+* **host:** kiosk mode for a TV without mouse and keyboard ([59c0e53](https://github.com/teasit/partyslop/commit/59c0e53fc3cbe304f68209d100cb0a93de4b2385))
+* **host:** pair a TV by QR code instead of the kiosk mode ([63a1d15](https://github.com/teasit/partyslop/commit/63a1d15ff9f849f434df7d20df9ab2ad2820a3a0))
+* **moderator:** own voices with Pocket TTS ([#263](https://github.com/teasit/partyslop/issues/263)) ([0829c38](https://github.com/teasit/partyslop/commit/0829c384d74e78e6eaca5827517792a85f2dc82e))
+
+
+### Bug fixes
+
+* **audio:** no 404 for the music manifest when nothing is rendered ([822fe1b](https://github.com/teasit/partyslop/commit/822fe1b09dff97ecf657a2209d43c838fa0c0673))
+* **audio:** sound on iPhone and iPad – start on the end of a tap, play through Silent Mode ([dada8ef](https://github.com/teasit/partyslop/commit/dada8efe47b6e78076fe08211254aae04f6e1544))
+* **host:** the screen of a closed lobby leads to the start page, not a blank page ([39c83b8](https://github.com/teasit/partyslop/commit/39c83b84fcf9390e5d02c70d7067ff763ea7b563))
+* **moderator:** don't offer voice files the server can't read ([#265](https://github.com/teasit/partyslop/issues/265)) ([4724c93](https://github.com/teasit/partyslop/commit/4724c93eef93109db486ec2d0e3971e11869af3e))
+
 ## [0.15.2](https://github.com/teasit/partyslop/compare/v0.15.1...v0.15.2) (2026-12-18)
 
 
