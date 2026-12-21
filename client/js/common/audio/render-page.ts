@@ -41,7 +41,7 @@ window.psRender = async (plan) => {
   const synth = new Synth<OfflineAudioContext>();
   synth.ctx = ctx;
   synth.build();
-  // The notes are handed over a little ahead, as the live engine does (MUSIC_AHEAD): every note's
+  // The notes are handed over a little ahead (as the old live engine did): every note's
   // nodes are processed from the moment they are connected, so a whole track handed over up front
   // costs time × notes (minutes for a techno track instead of seconds). One intensity throughout,
   // step 0 at loopStart.

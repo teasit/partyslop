@@ -15,6 +15,7 @@ import type {
   Skin,
   Slot,
 } from './items.ts';
+import type { MusicVariant } from './music-manifest.ts';
 
 export type Phase = 'lobby' | 'game' | 'podium' | 'stats';
 
@@ -889,12 +890,16 @@ export interface MusicState {
 }
 
 /**
- * Where the lobby's music is, so that every device plays it in step: `step` (a 16th of the track)
- * starts at the server time `at`, with this intensity from there on. `fade`: it fades out instead,
- * over so many seconds.
+ * Where the lobby's music is, so that the phones and PCs play it along: at the server time `at` the
+ * TV's track was `pos` seconds into the file of its render `variant` (shared/music-manifest.ts),
+ * with this intensity (its tempo) from there on. `fade`: it fades out instead, over so many seconds.
+ * The phones seek once per track and again only when they drift apart (Chip.followMusic).
  */
 export interface MusicSync {
-  step: number;
+  /** SONGS key of the track */
+  track: string;
+  variant: MusicVariant;
+  pos: number;
   at: number;
   intensity: number;
   fade?: number;

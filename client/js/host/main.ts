@@ -287,7 +287,7 @@ const sound = soundButton(audio, {
 });
 
 // the VIP remotes show the music volume and track, the phones and PCs with sound on play the track
-// in step: tell the server (debounced – the slider fires often)
+// along (from where it is here): tell the server (debounced – the slider fires often)
 let musicReported = '';
 let musicReportTimer: ReturnType<typeof setTimeout> | null = null;
 /** where the music is, as told last: volume changes alone don't move it */
@@ -306,8 +306,10 @@ function reportMusic(now = false) {
       const p = syncStale ? audio.position : null;
       if (syncStale)
         musicSync = p && {
-          step: p.step,
-          at: Math.round(serverNow() + p.in * 1000),
+          track: p.track,
+          variant: p.variant,
+          pos: p.pos,
+          at: Math.round(serverNow()),
           intensity: p.intensity,
           ...(p.fade ? { fade: p.fade } : {}),
         };
@@ -341,7 +343,8 @@ audio.onMoodChange(() => {
   syncStale = true;
   reportMusic(!!p.fade);
 });
-// again now and then: the clocks settle after connecting, the sound cards drift apart
+// again now and then: the clocks settle after connecting, the devices drift apart (the phones seek
+// only when they are more than a moment apart)
 const resync = () => {
   if (!audio.position) return;
   syncStale = true;

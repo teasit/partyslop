@@ -1,36 +1,20 @@
 /**
- * Tiny procedural chiptune engine (WebAudio). No audio files – everything is synthesized
- * with pulse/triangle oscillators and noise, NES style (the techno tracks add filtered saws and a
- * distorted kick, the Nordic ambience of Besiedeln a long hall).
- */
-import { MUSIC_VOL, Synth, midi } from './audio/synth.ts';
-import { PLAYLISTS, SONGS, trackSteps, type Playlist, type Song } from './audio/songs.ts';
-import { playThroughSilentMode, wakeAudio } from './audio-wake.ts';
-import { every } from './every.ts';
-
-/**
- * How far ahead the music is scheduled (seconds). WebAudio plays the notes on time, but the
- * scheduler that hands them over runs on the page's main thread: a game loading its screen, a
- * busy render or the PC's TV picture in a frame can hold it up for a moment, and whatever wasn't
- * handed over by then comes too late. The price: tempo and suspense follow the intensity up to this
- * much later. A hidden tab gets the scheduler's ticks late (the browser
- * throttles it): a long buffer keeps it playing on.
- */
-export const MUSIC_AHEAD = 1;
-export const MUSIC_AHEAD_HIDDEN = 2;
-/** how often the scheduler looks (ms; from a worker, see every()) */
-const MUSIC_TICK_MS = 25;
-
-/**
- * The engine's sample rate (Hz). Everything it plays goes through a 9 kHz lowpass (see
- * Synth.build), so 24 kHz – sound up to 12 kHz – loses nothing you hear and halves what the audio
- * thread computes: a slow TV box (Android TV) lagged with the music on. Recorded audio played
- * through the engine is cut at 12 kHz too (the Piper voices are 22 kHz anyway): clips that must
- * sound like the original play in an <audio> element of their own, like the Song Quiz clips
- * (song-player.ts).
+ * The game's sound: the music – pre-rendered chiptune tracks (`npm run music`) played in <audio>
+ * elements by the music player (audio/music-player.ts) – and the sound effects, synthesized live
+ * with WebAudio on the synth (audio/synth.ts): pulse/triangle oscillators and noise, NES style.
  * See docs/dev/audio-performance.md.
  */
-export const MUSIC_RATE = 24000;
+import { MUSIC_VOL, Synth, midi } from './audio/synth.ts';
+import { PLAYLISTS, SONGS, trackSteps, type Playlist } from './audio/songs.ts';
+import {
+  MusicPlayer,
+  type Advance,
+  type PlayerDeps,
+  type PlayerPosition,
+  type PlayerSync,
+  SILENCE,
+} from './audio/music-player.ts';
+import { playThroughSilentMode, wakeAudio } from './audio-wake.ts';
 
 // the songs and the synth live in audio/ (the music renderer uses them without the engine)
 export { PLAYLISTS, SONGS } from './audio/songs.ts';
@@ -42,60 +26,56 @@ export type { NoiseOptions, RiserOptions, SynthOptions, ToneOptions } from './au
 
 /** tracks remembered per playlist for skipping back */
 const HISTORY = 20;
-/** speech of the AI moderator (straight to the speakers, not through the master bus) */
+/** speech of the AI moderator (its own <audio> element, at full level) */
 const VOICE_VOL = 1;
 const SFX_VOL = 0.9;
-
-/** Where a track is: `step` starts at `t` (s on this device's clock, performance.now()). */
-interface Place {
-  step: number;
-  t: number;
-}
+/** how long ducking for speech takes (seconds) */
+const DUCK_SEC = 0.3;
 
 /** The music that is playing: a song, or a playlist moving through its tracks. */
 interface Music {
   name: string;
-  song: Song | null;
   list: Playlist | null;
-  track?: string;
-  step: number;
-  next: number;
+  /** the song (SONGS key) that plays */
+  track: string;
   /** fadeOutMusic() is about to stop it: over so many seconds */
   fading?: number;
-  /** what plays once this track has ended, and from where (followMusic: the TV's track moved on) */
-  then?: { name: string; at: Place | null };
+  /** what plays once this track has ended (followMusic: the TV's track moved on) */
+  then?: string;
   /** it follows the TV's music: the end of the track waits for what the TV plays next */
   follows?: boolean;
-  /** … since when it waits (ctx time) */
-  heldAt?: number;
-  /** stops the scheduler's ticks */
-  stop?: () => void;
 }
 
-/** Where the music is (Chip.position). */
-export interface MusicPosition {
-  step: number;
-  in: number;
+/**
+ * Where the music is (Chip.position): this file position (seconds) of this render of the track
+ * that plays, at this intensity (`fade`: it fades out over so many seconds).
+ */
+export interface MusicPosition extends PlayerPosition {
   intensity: number;
   fade?: number;
 }
 
-/** Chip.followMusic: did the TV's last track end by itself, and where the new one is there. */
+/**
+ * Chip.followMusic: did the TV's last track end by itself, and where the TV's track is (`ago`:
+ * seconds since it was there).
+ */
 export interface FollowOptions {
   ended?: boolean;
-  sync?: MusicPosition | null;
+  sync?: (MusicPosition & { ago: number }) | null;
 }
 
 export class Chip extends Synth<AudioContext> {
   sfxMuted: boolean;
   musicMuted: boolean;
-  /** music volume, 0..1 (scales MUSIC_VOL; the mute switch is separate so unmuting restores it) */
+  /** music volume, 0..1 (the element volume of the music files; the mute switch is separate) */
   musicLevel: number;
   /** sound effect volume, 0..1 (scales SFX_VOL; like musicLevel) */
   sfxLevel: number;
   /** where the settings are kept in localStorage (see storeAs) */
   private prefix = 'pp_';
   music: Music | null = null;
+  /** plays the music files */
+  readonly player: MusicPlayer;
   /** called whenever the playing track changes (or the music stops) */
   private trackListeners = new Set<() => void>();
   /** called whenever the music volume or its mute switch changes */
@@ -117,24 +97,37 @@ export class Chip extends Synth<AudioContext> {
   intensity = 0;
   lastPop = 0;
   /**
-   * The context's latencyHint, set before unlock(). Phones keep 'interactive': a tap answers at
-   * once. The TV takes 'playback': larger buffers wake its audio thread less often – a slow TV box
-   * keeps up – and its sound lags a little (what the phones play along with allows for it, see
-   * heard).
+   * The sound effects context's latencyHint, set before unlock(). Phones keep 'interactive': a tap
+   * answers at once. The TV takes 'playback': larger buffers wake its audio thread less often.
    */
   latency: AudioContextLatencyCategory = 'interactive';
+  /** the music is turned down for speech (the factor) */
+  private ducked = 1;
+  /** a phone in the background: no sound (see hold) */
+  private held = false;
+  /** <audio> elements for speech, started in unlock() like the music's */
+  private speech: HTMLAudioElement[] = [];
 
-  constructor() {
+  /** `deps`: the music player's world (the tests pass fakes). */
+  constructor(deps?: PlayerDeps) {
     super();
     this.sfxMuted = this.musicMuted = false;
     this.musicLevel = this.sfxLevel = 1;
+    this.player = new MusicPlayer(
+      {
+        upcoming: () => this.upcoming(),
+        advance: () => this.advance(),
+        moved: () => this.emitTrack(true),
+      },
+      deps,
+    );
     this.load(false);
     // back from another app or the lock screen: the phone may have stopped the audio meanwhile –
     // try to play on at once (without a gesture this can be refused, then the next tap does it)
     globalThis.document?.addEventListener('visibilitychange', () => {
-      if (!document.hidden) wakeAudio(this.ctx);
-      // going to the background: fill the long buffer now, before the ticks slow down
-      else if (this.music) this.schedule(this.music);
+      if (document.hidden) return;
+      wakeAudio(this.ctx);
+      this.player.resume();
     });
   }
 
@@ -169,7 +162,8 @@ export class Chip extends Synth<AudioContext> {
     this.musicMuted = flag(get('muted_music') ?? legacy);
     this.musicLevel = level(get('music_vol'));
     this.sfxLevel = level(get('sfx_vol'));
-    this.applySilence();
+    this.player.setVolume(this.musicVol * this.ducked, 0);
+    this.player.setSilent(this.musicVol === 0 || this.held);
   }
 
   private save(key: string, value: string) {
@@ -180,9 +174,12 @@ export class Chip extends Synth<AudioContext> {
     }
   }
 
-  /** Target gain of the music bus, respecting the mute setting and the volume. */
+  /**
+   * Volume of the music elements, respecting the mute setting (the files are at the level the
+   * music had in the old live engine, so 1 keeps its balance with the sound effects).
+   */
   get musicVol() {
-    return this.musicMuted ? 0 : MUSIC_VOL * this.musicLevel;
+    return this.musicMuted ? 0 : this.musicLevel;
   }
 
   /** Target gain of the sound effect bus, respecting the mute setting and the volume. */
@@ -193,9 +190,7 @@ export class Chip extends Synth<AudioContext> {
   /** Name (SONGS key) of the track that is playing right now, or null. */
   get currentTrack(): string | null {
     if (this.externalTrack) return this.externalTrack;
-    const m = this.music;
-    if (!m) return null;
-    return m.track ?? m.name;
+    return this.music?.track ?? null;
   }
 
   /** Subscribes to track changes; returns the unsubscribe function. */
@@ -261,7 +256,10 @@ export class Chip extends Synth<AudioContext> {
     return allowed;
   }
 
-  /** Must be called from a user gesture (or see autostart). */
+  /**
+   * Must be called from a user gesture (or see autostart): makes the sound effects' context and
+   * lets the music's and the speech's <audio> elements play.
+   */
   unlock() {
     if (!this.ctx) {
       const AC =
@@ -269,21 +267,46 @@ export class Chip extends Synth<AudioContext> {
         (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
       if (!AC) return;
       try {
-        this.ctx = new AC({ sampleRate: MUSIC_RATE, latencyHint: this.latency });
+        // the device's own sample rate: no resampling, the sound effects are cheap
+        this.ctx = new AC({ latencyHint: this.latency });
       } catch {
-        // an old browser that only plays at the device's rate
         this.ctx = new AC();
       }
-      const c = this.ctx;
-      // its clock stands still until it runs: only now is it known where the music is
-      c.addEventListener('statechange', () => c.state === 'running' && this.realign());
       this.build();
-      this.musicGain.gain.value = this.musicVol;
       this.sfxBus.gain.value = this.sfxVol;
     }
     this.applySession();
     wakeAudio(this.ctx);
+    this.blessSpeech();
+    // a gesture: the page is in front
+    if (this.held) this.hold(false);
+    this.player.unlock(this.ctx);
     if (this.wanted && !this.music) this.playMusic(this.wanted);
+  }
+
+  /**
+   * Only the sound effects' part of the synth: the master gain, a 9 kHz lowpass and a compressor
+   * (as the sound effects always had), the effect bus, the pulse waves and the noise. The music's
+   * buses and reverbs of Synth.build are for the renderer (scripts/render-music.ts); Synth stays
+   * as it is, its code is part of the music's input hash.
+   */
+  override build() {
+    const c = this.ctx!;
+    this.master = c.createGain();
+    this.master.gain.value = 0.6;
+    const lp = c.createBiquadFilter();
+    lp.type = 'lowpass';
+    lp.frequency.value = 9000;
+    const comp = c.createDynamicsCompressor();
+    this.master.connect(lp).connect(comp).connect(c.destination);
+    this.sfxBus = c.createGain();
+    this.sfxBus.connect(this.master);
+    this.pulse25 = this.makePulse(0.25);
+    this.pulse12 = this.makePulse(0.125);
+    const len = c.sampleRate;
+    this.noiseBuf = c.createBuffer(1, len, c.sampleRate);
+    const data = this.noiseBuf.getChannelData(0);
+    for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
   }
 
   /**
@@ -330,42 +353,27 @@ export class Chip extends Synth<AudioContext> {
     this.applyMusicVol();
   }
 
-  /** nobody hears the music: no notes are made, only the steps go on (see schedule) */
-  private silent = false;
-
   /**
-   * The music went silent or is heard again. Silent: what is already scheduled goes too – notes
-   * nobody hears cost a slow TV PC as much as loud ones. Heard again: back to the step that is due
-   * now, not only to the next one to be scheduled (up to MUSIC_AHEAD later).
+   * Muted (or at zero) the music's elements pause instead of playing at volume 0 – a slow TV box
+   * decodes nothing nobody hears. Its track's clock runs on: turned on again, it plays from where
+   * it would be by now (and the phones that follow it stay where the TV is).
    */
-  private applySilence() {
-    const silent = this.musicVol === 0;
-    if (silent === this.silent) return;
-    this.silent = silent;
-    const m = this.music;
-    const c = this.ctx;
-    if (!m?.song || !c || m.fading) return;
-    if (silent) return this.cutTrack();
-    if (m.song.drones) {
-      // its drones started with the track: from the top, as for a device that joins later
-      m.step = 0;
-      m.next = c.currentTime + 0.05;
-      this.emitTrack();
-    } else {
-      const d = 60 / m.song.bpm(this.intensity) / 4;
-      const n = Math.min(m.step, Math.max(0, Math.floor((m.next - c.currentTime) / d)));
-      m.step -= n;
-      m.next -= n * d;
-    }
-    this.schedule(m);
+  private applyMusicVol() {
+    for (const fn of this.volumeListeners) fn();
+    if (!this.music?.fading) this.player.setVolume(this.musicVol * this.ducked, 0.05);
+    this.player.setSilent(this.musicVol === 0 || this.held);
   }
 
-  private applyMusicVol() {
-    this.applySilence();
-    for (const fn of this.volumeListeners) fn();
+  /**
+   * A phone in the background stays quiet (Android plays a hidden tab's sound on): the music
+   * pauses and the sound effects' context is suspended; false: both again (if they are on).
+   */
+  hold(on: boolean) {
+    this.held = on;
+    this.player.setSilent(this.musicVol === 0 || on);
     if (!this.ctx) return;
-    this.musicGain.gain.cancelScheduledValues(this.ctx.currentTime);
-    this.musicGain.gain.setTargetAtTime(this.musicVol, this.ctx.currentTime, 0.05);
+    if (on) void this.ctx.suspend().catch(() => {});
+    else wakeAudio(this.ctx);
   }
 
   // ------------------------------------------------------------- music
@@ -381,43 +389,59 @@ export class Chip extends Synth<AudioContext> {
     }
     if (this.music?.name === name && !this.music.fading) return;
     this.stopMusic(true);
-    const list = PLAYLISTS[name];
-    const song = list ? null : SONGS[name];
-    if (!list && !song) return;
-    this.musicGain.gain.cancelScheduledValues(this.ctx.currentTime);
-    this.musicGain.gain.setValueAtTime(this.musicVol, this.ctx.currentTime);
-    const m: Music = { name, song, list, step: 0, next: this.ctx.currentTime + 0.06 };
+    const list = PLAYLISTS[name] ?? null;
+    if (!list && !SONGS[name]) return;
+    this.player.setVolume(this.musicVol * this.ducked, 0);
+    const m: Music = { name, list, track: name };
     if (list) this.nextTrack(m);
-    if (this.following?.name === name) {
-      m.follows = true;
-      this.place(m, this.following.at, m.next);
-    }
+    const f = this.following;
+    if (f?.name === name) m.follows = true;
     this.music = m;
-    // the first notes right away: the scheduler's first tick waits until the page is done with what
-    // it is doing – and the music often starts with a screen that takes a while to build
-    this.schedule(m);
-    m.stop = every(MUSIC_TICK_MS, () => this.schedule(m));
+    this.player.follows = !!m.follows;
+    this.player.play(m.track, {
+      loops: this.loops(m),
+      sync: m.follows ? this.syncFor(m.track) : null,
+    });
     this.emitTrack();
+  }
+
+  /**
+   * Does the track loop until the round ends (a song, a playlist with `bars: 0`)? Else it moves on
+   * at its end: a playlist to its next track, a phone to the TV's next one.
+   */
+  private loops(m: Music) {
+    if (m.follows)
+      return trackSteps({ song: SONGS[m.track], list: null, track: m.track, name: m.track }) === 0;
+    return !(m.list && m.list.bars > 0);
+  }
+
+  /** where the TV's track is now (followMusic), if it is `track` */
+  private syncFor(track: string): PlayerSync | null {
+    const s = this.following?.sync;
+    if (!s || s.track !== track) return null;
+    return { ...s, ago: s.ago + (performance.now() / 1000 - this.following!.got) };
+  }
+
+  /** Refills a playlist's shuffled round: all tracks, never the last one first. */
+  private refill(r: { queue: string[]; last?: string }, list: Playlist) {
+    if (r.queue.length) return;
+    r.queue = [...list.tracks].sort(() => Math.random() - 0.5);
+    if (r.queue[0] === r.last && r.queue.length > 1) r.queue.push(r.queue.shift()!);
   }
 
   /**
    * Next track of a playlist: a shuffled round through all tracks, never the same one twice in a
    * row – also across playMusic calls (each round of a game gets the next track).
    */
-  nextTrack(m: Music) {
+  nextTrack(m: Pick<Music, 'name' | 'list' | 'track'>) {
     if (!m.list) return;
     let r = this.rotation.get(m.name);
     if (!r) this.rotation.set(m.name, (r = { queue: [], history: [] }));
     // the track that played until now (a new round: the one of the last round) – for skipping back
-    const before = m.track ?? r.last;
+    const before = m.track !== m.name ? m.track : r.last;
     if (before) r.history = [...r.history, before].slice(-HISTORY);
-    if (!r.queue.length) {
-      r.queue = [...m.list.tracks].sort(() => Math.random() - 0.5);
-      if (r.queue[0] === r.last && r.queue.length > 1) r.queue.push(r.queue.shift()!);
-    }
+    this.refill(r, m.list);
     m.track = r.last = r.queue.shift()!;
-    m.song = SONGS[m.track];
-    m.step = 0;
   }
 
   /** Back to the track before (it comes next again afterwards); none: this one from the start. */
@@ -425,11 +449,43 @@ export class Chip extends Synth<AudioContext> {
     const r = this.rotation.get(m.name);
     const prev = r?.history.pop();
     if (r && prev) {
-      if (m.track) r.queue.unshift(m.track);
+      r.queue.unshift(m.track);
       m.track = r.last = prev;
-      m.song = SONGS[prev];
     }
-    m.step = 0;
+  }
+
+  /** The track a playlist plays next (its element is loaded early). */
+  private upcoming(): string | null {
+    const m = this.music;
+    if (!m) return null;
+    if (m.then) return PLAYLISTS[m.then] ? null : m.then;
+    const r = this.rotation.get(m.name);
+    if (!m.list || !(m.list.bars > 0) || !r) return null;
+    this.refill(r, m.list);
+    return r.queue[0];
+  }
+
+  /** The track that doesn't loop has ended (MusicPlayer): what comes next. */
+  private advance(): Advance {
+    const m = this.music;
+    if (!m) return 'loop';
+    if (m.then) {
+      // the track that followMusic was waiting for
+      const name = m.then;
+      m.then = undefined;
+      m.name = name;
+      m.list = PLAYLISTS[name] ?? null;
+      m.track = name;
+      if (m.list) this.nextTrack(m);
+      return { track: m.track, loops: this.loops(m), sync: this.syncFor(m.track) };
+    }
+    // a phone: the TV says what comes next (if it doesn't, the track starts over)
+    if (m.follows) return 'hold';
+    if (m.list && m.list.bars > 0) {
+      this.nextTrack(m);
+      return { track: m.track, loops: false };
+    }
+    return 'loop';
   }
 
   /** A new round: a playing playlist cuts over to its next track. */
@@ -452,8 +508,7 @@ export class Chip extends Synth<AudioContext> {
     if (dir > 0) this.nextTrack(m);
     else this.prevTrack(m);
     m.then = undefined;
-    this.cutTrack();
-    m.next = this.ctx!.currentTime + 0.05;
+    this.player.play(m.track, { loops: this.loops(m) });
     this.emitTrack();
   }
 
@@ -468,18 +523,19 @@ export class Chip extends Synth<AudioContext> {
   }
 
   /**
-   * Plays what another device plays (the phones and the PC play the TV's track). The TV's track
-   * moving on by itself (`ended`) doesn't cut the one playing here: it plays to its own end first.
-   * This copy seldom started with the TV's (sound turned on halfway, a reconnect, the TV's sound
-   * unlocked later), and the TV tells the next track ahead of time – cutting over at once cut
-   * the tracks short. A skip, a new round or other music cut over at once, as on the TV.
+   * Plays what another device plays (the phones and the PC play the TV's track), from where it is
+   * there. The TV's track moving on by itself (`ended`) doesn't cut the one playing here: it plays
+   * to its own end first (the two are seldom more than a moment apart). A skip, a new round or
+   * other music cut over at once, as on the TV. The same track again: back in step only if the two
+   * are more than DRIFT apart, never for the tempo alone.
    */
   followMusic(name: string, { ended = false, sync = null }: FollowOptions = {}) {
     const m = this.music;
-    const at = sync && { step: sync.step, t: performance.now() / 1000 + sync.in };
-    this.following = { name, at };
+    this.following = { name, sync, got: performance.now() / 1000 };
     if (sync) {
+      // (no mood change: that is the TV's)
       this.intensity = sync.intensity;
+      this.player.setIntensity(sync.intensity);
       // it fades out there
       if (sync.fade) {
         if (m && !m.fading) this.fadeOutMusic(sync.fade);
@@ -492,200 +548,106 @@ export class Chip extends Synth<AudioContext> {
       m &&
       !m.fading &&
       m.name !== name &&
-      (PLAYLISTS[name] || SONGS[name])
+      (PLAYLISTS[name] || SONGS[name]) &&
+      !this.player.loopsNow &&
+      !this.player.pastEnd
     ) {
-      const len = trackSteps(m);
-      if (len > 0 && m.step <= len) {
-        m.then = { name, at };
-        return;
-      }
+      m.then = name;
+      return;
     }
-    if (m?.name === name && !m.fading) this.realign();
-    else this.playMusic(name);
-  }
-
-  /** The same track: back in step (another tempo there, a clock that drifted or stood still). */
-  private realign() {
-    const m = this.music;
-    if (!m?.song) return;
-    if (m.follows && m.name === this.following?.name)
-      this.place(m, this.following.at, m.next - 30 / m.song.bpm(this.intensity) / 4);
-    else if (!m.follows) this.emitTrack(this.trackEnded);
+    if (m?.name === name && !m.fading) {
+      if (sync && m.follows) this.player.follow(sync);
+    } else this.playMusic(name);
   }
 
   /** the music this device follows (followMusic), also before its sound is unlocked */
-  private following: { name: string; at: Place | null } | null = null;
+  private following: {
+    name: string;
+    sync: (MusicPosition & { ago: number }) | null;
+    /** when it came (performance.now() in seconds) */
+    got: number;
+  } | null = null;
 
-  /** Sets a track to where it is elsewhere: its first step not before `from` (ctx time). */
-  private place(m: Music, at: Place | null, from: number) {
-    const c = this.ctx;
-    if (!at || !c || !m.song || m.song.drones) return;
-    const d = 60 / m.song.bpm(this.intensity) / 4;
-    const t = c.currentTime + at.t - performance.now() / 1000 - this.heard;
-    const n = Math.max(-at.step, Math.ceil((from - t) / d - 1e-6));
-    m.step = at.step + n;
-    m.next = t + n * d;
-  }
-
-  /**
-   * How much later than the context's clock says the speaker plays it (s): the TV's larger buffers
-   * (latency). The phones that play along go by what is heard, not by what is scheduled.
-   */
-  private get heard(): number {
-    const c = this.ctx;
-    return (c && (c.outputLatency || c.baseLatency)) || 0;
-  }
-
-  /**
-   * Where the music is, for the devices that follow it: `step` starts in `in` seconds, with this
-   * intensity from there on (`fade`: it fades out over so many seconds).
-   */
+  /** Where the music is, for the devices that follow it (null: nothing plays). */
   get position(): MusicPosition | null {
     const m = this.music;
-    if (!m || !this.ctx) return null;
-    return {
-      step: m.step,
-      in: m.next - this.ctx.currentTime + this.heard,
-      intensity: this.intensity,
-      ...(m.fading ? { fade: m.fading } : {}),
-    };
+    const w = m && this.ctx ? this.player.where() : null;
+    if (!m || !w) return null;
+    return { ...w, intensity: this.intensity, ...(m.fading ? { fade: m.fading } : {}) };
   }
 
-  /** Fades out what the track played so far (long notes, a riser) and gives the next one a fresh bus. */
-  private cutTrack() {
-    const c = this.ctx;
-    const old = this.musicBus;
-    if (!c || !old) return;
-    old.gain.setTargetAtTime(0, c.currentTime, 0.02);
-    setTimeout(() => old.disconnect(), 300);
-    this.newTrackBus();
-  }
-
-  schedule(m: Music) {
-    const c = this.ctx;
-    if (this.music !== m || !c) return;
-    // the page was held up and the next step is already due: play on from now instead of
-    // handing over the missed notes at once (a burst of notes, the track jumps)
-    if (m.next < c.currentTime) m.next = c.currentTime + 0.02;
-    const ahead = globalThis.document?.hidden ? MUSIC_AHEAD_HIDDEN : MUSIC_AHEAD;
-    while (m.next < c.currentTime + ahead) {
-      // the track is over, the TV says what comes next (if it doesn't, the track goes on)
-      const over = m.follows && trackSteps(m) > 0 && m.step >= trackSteps(m);
-      if (over && !m.then) {
-        m.heldAt ??= m.next;
-        if (c.currentTime < m.heldAt + 1.5) return;
-      }
-      if (m.then && m.step >= trackSteps(m)) {
-        // the track that followMusic was waiting for: on with the next one, after a breath
-        const { name, at } = m.then;
-        m.then = m.heldAt = undefined;
-        m.next += 0.35;
-        m.name = name;
-        m.list = PLAYLISTS[name] ?? null;
-        m.track = undefined;
-        m.song = m.list ? null : SONGS[name];
-        m.step = 0;
-        if (m.list) this.nextTrack(m);
-        this.place(m, at, m.next - 0.3);
-        this.emitTrack(true);
-      }
-      const bars = m.song?.bars ?? m.list?.bars ?? 0;
-      if (m.list && m.list.bars > 0 && m.step >= bars * 16) {
-        m.then = undefined;
-        // a short breath between two tracks
-        m.next += 0.35;
-        this.nextTrack(m);
-        this.emitTrack(true);
-      }
-      const song = m.song!;
-      const d = 60 / song.bpm(this.intensity) / 4;
-      // muted: the track runs on (the phones play along with it), without notes
-      if (!this.silent) song.step(this, m.step, m.next, this.intensity, d);
-      m.next += d;
-      m.step++;
-    }
-  }
-
-  /**
-   * Stops the music and cuts what it played so far: long notes (the Nordic drones last minutes)
-   * must not ring on under the music that comes next.
-   */
+  /** Stops the music: what played is cut with a short fade. */
   stopMusic(keepWanted = false) {
     const was = this.wanted;
-    if (!keepWanted) this.wanted = this.following = null;
+    if (!keepWanted) {
+      this.wanted = null;
+      this.following = null;
+    }
     if (!this.music) {
       if (was !== this.wanted) this.emitTrack();
       return;
     }
-    this.music.stop?.();
     this.music = null;
-    this.cutTrack();
+    this.player.stop();
     this.emitTrack();
   }
 
   fadeOutMusic(sec = 0.6) {
-    const c = this.ctx;
     // nothing plays (yet): it isn't wanted any more either
-    if (!this.music || !c) return this.stopMusic();
+    if (!this.music || !this.ctx) return this.stopMusic();
     const m = this.music;
-    const t = c.currentTime;
     m.fading = sec;
     for (const fn of this.moodListeners) fn();
-    this.musicGain.gain.setTargetAtTime(0.0001, t, sec / 4);
+    this.player.setVolume(0, sec);
     setTimeout(() => {
-      // stopMusic cuts the long notes: they must not come back with the volume
       if (this.music === m) this.stopMusic();
-      this.musicGain.gain.cancelScheduledValues(c.currentTime);
-      this.musicGain.gain.setValueAtTime(this.musicVol, c.currentTime);
+      if (!this.music?.fading) this.player.setVolume(this.musicVol * this.ducked, 0);
     }, sec * 1000);
     this.wanted = null;
   }
 
   /** Turns the music down while somebody talks (the AI moderator) – and back up. */
   duck(on: boolean, level = 0.25) {
-    const c = this.ctx;
-    if (!c || !this.music) return;
-    this.musicGain.gain.cancelScheduledValues(c.currentTime);
-    this.musicGain.gain.setTargetAtTime(
-      on ? this.musicVol * level : this.musicVol,
-      c.currentTime,
-      0.15,
-    );
+    this.ducked = on ? level : 1;
+    if (!this.music?.fading) this.player.setVolume(this.musicVol * this.ducked, DUCK_SEC);
   }
 
-  /** Plays speech (MP3 or WAV of the AI moderator) past the chiptune filter; the music ducks. Resolves when done. */
-  async playVoice(mp3: ArrayBuffer, duck = 0.25): Promise<void> {
-    const c = this.ctx;
-    if (!c || c.state !== 'running') {
-      // audio not unlocked yet: try a plain <audio> (may be blocked by autoplay rules)
-      const el = new Audio(
-        URL.createObjectURL(
-          new Blob([mp3], {
-            type: new TextDecoder().decode(mp3.slice(0, 4)) === 'RIFF' ? 'audio/wav' : 'audio/mpeg',
-          }),
-        ),
+  /** Lets the speech elements play later without a gesture (like the music's, see unlock). */
+  private blessSpeech() {
+    if (this.speech.length || typeof Audio === 'undefined') return;
+    for (let i = 0; i < 2; i++) {
+      const el = new Audio();
+      el.src = SILENCE;
+      el.play().then(
+        () => el.src === SILENCE && el.pause(),
+        () => {},
       );
+      this.speech.push(el);
+    }
+  }
+
+  /**
+   * Plays speech (MP3 or WAV of the AI moderator, a game's recordings) in an <audio> element of its
+   * own, at full quality; the music ducks meanwhile. Resolves when done (or when it can't play).
+   */
+  async playVoice(mp3: ArrayBuffer, duck = 0.25): Promise<void> {
+    const type = new TextDecoder().decode(mp3.slice(0, 4)) === 'RIFF' ? 'audio/wav' : 'audio/mpeg';
+    const url = URL.createObjectURL(new Blob([mp3], { type }));
+    // a free one of the elements started in unlock(), else a new one (it may be refused then)
+    const el = this.speech.find((e) => e.paused || e.ended) ?? new Audio();
+    el.src = url;
+    el.volume = VOICE_VOL;
+    this.duck(true, duck);
+    try {
       await new Promise<void>((res) => {
         el.onended = () => res();
         el.onerror = () => res();
         el.play().catch(() => res());
       });
-      URL.revokeObjectURL(el.src);
-      return;
-    }
-    const buf = await c.decodeAudioData(mp3);
-    const src = c.createBufferSource();
-    src.buffer = buf;
-    const g = c.createGain();
-    g.gain.value = VOICE_VOL;
-    src.connect(g).connect(c.destination);
-    this.duck(true, duck);
-    try {
-      await new Promise<void>((res) => {
-        src.onended = () => res();
-        src.start();
-      });
     } finally {
+      el.onended = el.onerror = null;
+      el.pause();
+      URL.revokeObjectURL(url);
       this.duck(false);
     }
   }
@@ -790,9 +752,11 @@ export class Chip extends Synth<AudioContext> {
     return view;
   }
 
+  /** How tense the music is (0..1): the tempo, and the calm or tense render of a suspense track. */
   setIntensity(x: number) {
     const was = this.intensity;
     this.intensity = Math.max(0, Math.min(1, x));
+    this.player.setIntensity(this.intensity);
     if (this.intensity !== was) for (const fn of this.moodListeners) fn();
   }
 
@@ -839,6 +803,14 @@ export class Chip extends Synth<AudioContext> {
     if (typeof f !== 'function') return;
     const nums = args.slice(0, 2).map((x) => (Number.isFinite(x) ? x : 0));
     (f as (...a: unknown[]) => unknown).apply(this, nums);
+  }
+
+  /**
+   * The drum kick of the synth plays on the music's bus, which the live engine has no more: here it
+   * is a sound effect (drumroll), at the level it had on the music bus.
+   */
+  override kick(t: number, vol = 0.5) {
+    super.kick(t, (vol * MUSIC_VOL) / SFX_VOL);
   }
 
   seq(

@@ -42,10 +42,11 @@ export interface MusicManifest {
   /** channels of every file (stereo) */
   channels: number;
   /**
-   * The files are the live engine's output × `gain`: the music at full volume (MUSIC_VOL, the
-   * master gain, lowpass and compressor of Synth.build), scaled by this one factor for every track.
-   * Relative loudness between tracks is as in the engine; a sound effect that should keep its level
-   * against the music plays at its engine level × `gain`.
+   * The files are the synth's output × `gain`: the music at full volume (MUSIC_VOL, the master
+   * gain, lowpass and compressor of Synth.build), scaled by this one factor for every track – the
+   * level the music had when it was synthesized live, so at element volume 1 it keeps its balance
+   * with the live sound effects (SFX_VOL through the same master chain); with another `gain` the
+   * sound effects would need the same factor.
    */
   gain: number;
   /** the encodings, in order of preference: play the first one the browser can play */
@@ -71,7 +72,9 @@ export interface MusicTrack {
   renders: MusicRender[];
 }
 
-export type MusicVariant = 'main' | 'calm' | 'tense';
+/** The renders of a track: one (`main`), or `calm` and `tense` for the suspense tracks. */
+export const MUSIC_VARIANTS = ['main', 'calm', 'tense'] as const;
+export type MusicVariant = (typeof MUSIC_VARIANTS)[number];
 
 export interface MusicRender {
   variant: MusicVariant;

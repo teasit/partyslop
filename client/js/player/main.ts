@@ -1611,7 +1611,8 @@ document.addEventListener('visibilitychange', () => {
 
 // ------------------------------------------------------------------ sound
 // With music or sound effects on, the server sends the TV's track and sound effects; the phone
-// plays them with its own copy of the chiptune engine (nothing is streamed).
+// plays the same music files from where the TV is and synthesizes the sound effects itself
+// (nothing is streamed).
 const soundOn = () => !audio.musicMuted || !audio.sfxMuted;
 /** what the server knows: does this phone want the TV's sound? (per connection) */
 let soundSent = false;
@@ -1619,7 +1620,7 @@ let soundSent = false;
 let tvTrack: string | null = null;
 /** the TV's track ended by itself: the one here plays to its end first (see followMusic) */
 let tvEnded = false;
-/** where it is there: played in step here, with its intensity */
+/** where it is there: played along here from there, with its intensity */
 let tvSync: MusicSync | null = null;
 function syncSound() {
   const on = soundOn() && !audio.leads;
@@ -1631,7 +1632,7 @@ function syncSound() {
   if (audio.leads) return;
   // a muted track would still run its timers: only while the music is on
   if (tvTrack && !audio.musicMuted) {
-    const sync = tvSync && { ...tvSync, in: (tvSync.at - serverNow()) / 1000 };
+    const sync = tvSync && { ...tvSync, ago: (serverNow() - tvSync.at) / 1000 };
     audio.followMusic(tvTrack, { ended: tvEnded, sync });
   } else audio.stopMusic();
 }
@@ -1674,8 +1675,8 @@ onGesture(unlockSound);
 document.addEventListener('visibilitychange', () => {
   if (!audio.ctx || !isPhone()) return;
   if (document.visibilityState === 'visible') {
-    if (soundOn()) audio.ctx.resume();
-  } else audio.ctx.suspend();
+    if (soundOn()) audio.hold(false);
+  } else audio.hold(true);
 });
 
 // ------------------------------------------------------------------ sensors

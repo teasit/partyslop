@@ -27,6 +27,7 @@ import {
   type Stamps,
 } from './kit/timing.ts';
 import { isRating, stricter, SFX_NAMES, type Rating, type SfxName } from '../shared/protocol.ts';
+import { MUSIC_VARIANTS } from '../shared/music-manifest.ts';
 import type { RoomManager } from './rooms.ts';
 import type { LobbySnapshot } from './discord/card.ts';
 import type {
@@ -185,17 +186,25 @@ export function frame(obj: object): string {
   return body === '{}' ? `{"now":${now}}` : `${body.slice(0, -1)},"now":${now}}`;
 }
 
-/** Where the music is, as the TV says it (checked); null when it doesn't (nothing plays). */
+/**
+ * Where the music is, as the TV says it (checked); null when it doesn't (nothing plays) or any
+ * field is wrong: the track (a SONGS key), its render, the position in its file, the server time
+ * of that position, the intensity and an optional fade.
+ */
 function musicSync(raw: MusicSync | null | undefined): MusicSync | null {
   const num = (v: unknown, min: number, max: number) =>
-    typeof v === 'number' && v >= min && v <= max ? v : null;
-  const step = num(raw?.step, 0, 1e7);
-  // the buffer ahead, and what a message may take
+    typeof v === 'number' && Number.isFinite(v) && v >= min && v <= max ? v : null;
+  const track = typeof raw?.track === 'string' && /^\w{1,40}$/.test(raw.track) ? raw.track : null;
+  const variant = MUSIC_VARIANTS.find((v) => v === raw?.variant) ?? null;
+  // a file is a few minutes long
+  const pos = num(raw?.pos, 0, 3600);
+  // what a message may take, and clocks a little apart
   const at = num(raw?.at, Date.now() - 60_000, Date.now() + 60_000);
   const intensity = num(raw?.intensity, 0, 1);
-  if (step === null || at === null || intensity === null) return null;
+  if (track === null || variant === null || pos === null || at === null || intensity === null)
+    return null;
   const fade = num(raw?.fade, 0.01, 10);
-  return { step: Math.floor(step), at, intensity, ...(fade === null ? {} : { fade }) };
+  return { track, variant, pos, at, intensity, ...(fade === null ? {} : { fade }) };
 }
 
 export class Room {
@@ -294,7 +303,7 @@ export class Room {
   music: MusicState | null = null;
   /** what the phones with sound on play: the TV's track or the music it is going to play */
   musicPlay: string | null = null;
-  /** … and where it is: phones that turn their sound on later join in step */
+  /** … and where it is: phones that turn their sound on later join it there */
   musicAt: MusicSync | null = null;
   /** the TV's sound effects passed on to the phones (token bucket, see SFX_RATE) */
   sfxBucket = { tokens: SFX_BURST, at: 0 };

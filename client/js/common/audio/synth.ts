@@ -3,8 +3,10 @@
  * tracks add filtered saws and a distorted kick, the Nordic ambience of Besiedeln a long hall), the
  * track buses, the reverbs and the master chain. The songs (songs.ts) play their notes on it.
  *
- * It knows nothing about scheduling, playlists or sync: Chip (../audio.ts) builds the live engine on
- * it, scripts/render-music.ts renders the songs with it into audio files (OfflineAudioContext).
+ * It knows nothing about scheduling, playlists or sync: scripts/render-music.ts renders the songs
+ * with it into audio files (OfflineAudioContext, `npm run music`); Chip (../audio.ts) plays the
+ * sound effects live on its instruments (and builds only their part of the chain, see Chip.build).
+ * Its code is part of the music's input hash: a change here renders every track again.
  */
 export const midi = (m: number) => 440 * 2 ** ((m - 69) / 12);
 
@@ -120,18 +122,18 @@ export interface RiserOptions {
 
 /**
  * The instruments, buses and master chain on one audio context: `ctx` is set, then build() makes
- * the nodes. Generic over the context: the live engine runs on an AudioContext, the renderer on an
- * OfflineAudioContext.
+ * the nodes. Generic over the context: the renderer runs on an OfflineAudioContext, the sound
+ * effects on an AudioContext.
  */
 export class Synth<C extends BaseAudioContext = BaseAudioContext> {
   ctx: C | null = null;
   // the nodes below exist once build() made them on the context (every method checks ctx first)
   master!: GainNode;
-  /** all music goes through it: volume, mute, ducking and fades */
+  /** all music goes through it (the renderer: the music's level) */
   musicGain!: GainNode;
   /**
-   * Where the songs play their notes. One per track (see cutTrack): a skipped track is cut off at
-   * once instead of its long notes ringing on into the next one.
+   * Where the songs play their notes. Its reverbs (hall, room) belong to it: a new bus gets new
+   * ones.
    */
   musicBus!: GainNode;
   /** the same through a distortion: the kick and rumble of the techno tracks */
