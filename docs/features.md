@@ -138,6 +138,33 @@ read-only TV view, scaled from 1280×720 and silent (the phone's own sound setti
 or tablet needs no TV at all; phones light up 📺 while a game is selected that happens on the
 shared screen (`screen: 'shared'` in its definition).
 
+## Pairing a TV
+
+`/tv` turns any screen into a lobby's TV without a login on it – made for a box without mouse and
+keyboard, handy on every other TV too.
+
+1. The TV shows a lobby code and its QR code. The lobby doesn't exist yet: the code is only reserved,
+   for as long as the TV is connected, and gives nobody any rights.
+2. A VIP scans it. Logged in as a host on that phone, the lobby opens at once; otherwise
+   _Ich bin der Host_ → VIP profile → PIN. It is always a new lobby. Somebody else who scans first
+   waits and is in as soon as it opens.
+3. The TV goes on to `/tv/<code>`: picture and sound of the lobby, no buttons. The VIP's phone is the
+   remote. When the lobby closes, the TV shows a new code for the next host.
+
+- **What the TV may do:** it counts as the lobby's TV (the remote controls its volume, it keeps the
+  lobby open while the VIP's phone is locked), but the server takes no commands from it. After
+  `PAIRED_TIMEOUT` (10 minutes) without the VIP, outside of a running game, another VIP in the lobby
+  takes over or the lobby closes.
+- **Switched off and on:** back into the lobby if it is still open and the browser kept its cookie.
+  With a read-only disk it shows a new code.
+- **Connection lost:** the TV tries until the server is back. A restarted server has no lobbies any
+  more: a new code. Only the first load is the browser's own – a start script can wait for the
+  server: `until curl -fs http://<server>:8080/healthz; do sleep 2; done`.
+
+**Updates:** after an update of the server every TV screen (`/tv` and `/tv/<code>`) refreshes by
+itself, never during a game. Should the update still be offered after that, it tries again after 1,
+2, 4 … 60 minutes. Phones and PCs that play ask with a button.
+
 ## Typed answers are never lost
 
 When the time runs out, text that was typed but not sent is sent automatically (Pointen Duell,
@@ -259,30 +286,6 @@ lobby's owner has no ✕. **🤖 +** adds a bot.
    first in the game selection, sorted by name, the other games follow in their usual order. They
    are stored per VIP: the TV and the remote show the favorites of the VIP who opened the lobby.
 
-## Kiosk mode
-
-`?kiosk=host` (or `1`) and `?kiosk=demo` run a screen nobody can touch, e.g. a Raspberry Pi on the
-TV. An unknown value shows the normal start page.
-
-- **Login:** hosting needs a VIP's PIN, in the kiosk too. `#vip=<name>&pin=<PIN>` in the address
-  hands it over; the part after `#` is never sent to the server or a proxy as part of the address,
-  but it is readable for whoever can read the kiosk's start script. Give the kiosk **a VIP profile of
-  its own**. Without it the kiosk uses a host login the browser still has. A wrong PIN is only tried
-  again every 10 minutes (five failures lock the VIP).
-- **Who plays host:** the phone that joins with the kiosk's VIP profile has the 🎮 remote: it picks,
-  starts, pauses and ends games. Guests alone can't start one.
-- **After a game** the podium (30 s) and the stats (45 s) go on by themselves, back to the lobby. A
-  team game opens the step in which the phones pick their teams.
-- **Back after a reload or reboot:** into the VIP's last opened lobby if it is still open
-  (`HOST_TIMEOUT` closes it 30 s after the TV went, unless the VIP's phone is there), otherwise into
-  a new one. Nothing is kept on the device.
-- **Updates** reload the page by themselves, never during a game. One that stays offered after the
-  reload is tried again after 1, 2, 4 … 60 minutes.
-- **Connection lost:** a short status, and the kiosk tries until the server is back. Only the very
-  first load is the browser's: let the start script wait for the server
-  (`until curl -fs http://<server>:8080/healthz; do sleep 2; done`).
-- **Demo:** every game in turn. Its length is `DEMO_SECONDS`.
-
 ## AI moderator and Discord bot
 
 - [AI moderator](ai-moderator.md): a voice that comments on the games (Claude or OpenAI).
@@ -304,6 +307,7 @@ room (no room code, nothing is stored; `DEMO=0` switches it off).
   seconds, or they play on a phone (without a TV that phone isn't taken out for being in the
   background). When neither was seen for `HOST_TIMEOUT` seconds, a random VIP still in the lobby
   takes it over (remote, host screen, their rating limit and AI moderator settings); without one the
-  lobby ends. Other phones and read-only TV views don't keep it open.
+  lobby ends. Other phones and read-only TV views don't keep it open; a [paired TV](#pairing-a-tv)
+  does for `PAIRED_TIMEOUT` seconds.
 - One Docker image, **two ports**: the app (start page, phones, host screens – internet OK) and the
   admin page (LAN only). See [Ports & security](../README.md#ports--security).

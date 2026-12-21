@@ -16,6 +16,18 @@ export const CODE_RE = /^[A-Z]{5}$/;
 /** Lobbies without any connection are removed after this long. */
 const ABANDONED_MS = 30 * 60_000;
 const SWEEP_MS = 2_000;
+/** TVs waiting for a host (reserve): per IP and in total. */
+const MAX_WAITING_IP = 20;
+const MAX_WAITING = 500;
+
+/** A lobby code a TV shows as a QR code (/tv) before the lobby exists. */
+interface Reservation {
+  /** the TV (Auth.tv) */
+  tv: string;
+  ip: string;
+  /** a VIP opened the lobby */
+  opened: () => void;
+}
 
 /**
  * All lobbies of the server. A VIP opens a lobby from the start page (HOST); the lobby code is its
@@ -37,6 +49,8 @@ const SWEEP_MS = 2_000;
 export class RoomManager {
   deps: Deps;
   rooms = new Map<string, Room>();
+  /** codes of TVs that wait for a host – as long as they are connected (/ws/pair) */
+  reserved = new Map<string, Reservation>();
   /** room-independent helpers (public profile, stats …): a room that is never opened */
   profiles: Room;
   timer: NodeJS.Timeout;
@@ -54,17 +68,40 @@ export class RoomManager {
     return this.rooms.get(String(code || '').toUpperCase()) || null;
   }
 
-  /** The lobby a VIP opened (or took over) last, if it is still open. */
-  ofOwner(owner: string): Room | null {
-    // (a Map keeps the order of opening)
-    return [...this.rooms.values()].filter((r) => r.owner === owner).pop() ?? null;
-  }
-
   newCode(): string {
     let code: string;
     do code = genCode();
-    while (this.rooms.has(code));
+    while (this.rooms.has(code) || this.reserved.has(code));
     return code;
+  }
+
+  /**
+   * PAIRING: a TV at /tv shows a code nobody hosts yet. A VIP who scans it opens the lobby with it
+   * (POST /api/host/lobby { code }), and the TV becomes that lobby's TV (Room.tvs). The code alone
+   * gives no rights. Null: too many TVs are waiting.
+   */
+  reserve(r: Reservation): string | null {
+    const waiting = [...this.reserved.values()];
+    if (waiting.length >= MAX_WAITING) return null;
+    if (waiting.filter((x) => x.ip === r.ip).length >= MAX_WAITING_IP) return null;
+    const code = this.newCode();
+    this.reserved.set(code, r);
+    return code;
+  }
+
+  /** The TV is gone (or got its lobby). */
+  release(code: string) {
+    this.reserved.delete(code);
+  }
+
+  /** The open lobby this TV was paired with (`code`: only that one). */
+  ofTv(tv: string | null, code?: string | null): Room | null {
+    if (!tv) return null;
+    if (code !== undefined) {
+      const room = this.get(code);
+      return room?.tvs.has(tv) ? room : null;
+    }
+    return [...this.rooms.values()].filter((r) => r.tvs.has(tv)).pop() ?? null;
   }
 
   /** Opens a lobby for a VIP – with the given code when it is free (a TV reloading /tv/<code> after a restart). */
@@ -75,6 +112,12 @@ export class RoomManager {
     this.rooms.set(c, room);
     console.log(`[partyslop] Lobby ${c} geöffnet (${this.rooms.size} offen)`);
     this.events.emit('lobby', { type: 'open', code: c });
+    const waiting = this.reserved.get(c);
+    if (waiting) {
+      this.release(c);
+      room.tvs.add(waiting.tv);
+      waiting.opened();
+    }
     return room;
   }
 
@@ -304,6 +347,7 @@ export class RoomManager {
       if (hostTimeout) {
         const limit = hostTimeout * 1000;
         if (room.ownerPhone()) room.hostSeen = now;
+        room.checkOwner(now);
         if (now - room.hostSeen > limit && !room.handOver()) {
           this.close(room, 'host_gone');
           continue;

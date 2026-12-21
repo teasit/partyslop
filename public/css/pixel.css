@@ -1124,12 +1124,8 @@ html.popover-open iframe {
   filter: drop-shadow(4px 4px 0 rgba(13, 8, 32, 0.6));
 }
 
-/* ---------------------------------------------- kiosk: a screen without hands (common/kiosk.ts) */
-.kiosk,
-.kiosk * {
-  cursor: none !important;
-}
-.kiosk-status {
+/* -------------------------------- a TV page without hands says what it waits for (unattended.ts) */
+.tv-status {
   position: fixed;
   left: 50%;
   bottom: 4vh;
@@ -1138,10 +1134,4 @@ html.popover-open iframe {
   max-width: 90vw;
   font-size: max(1.4rem, 2vw);
   text-align: center;
-}
-.kiosk .topbar,
-.kiosk .demo-close,
-.kiosk .demo-after,
-.kiosk .demo-banner .btn {
-  display: none;
 }

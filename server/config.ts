@@ -262,6 +262,11 @@ export const config = {
    * a forgotten lobby must not keep the AI moderator (and its API costs) running.
    */
   hostTimeout: int(env.HOST_TIMEOUT, 30),
+  /**
+   * Seconds a paired TV (/tv, see RoomManager.reserve) keeps its lobby open without the lobby's VIP:
+   * their phone may be locked for a while, but a TV left on must not hold a lobby for ever.
+   */
+  pairedTimeout: int(env.PAIRED_TIMEOUT, 600),
   /** Seconds a phone that lost its connection keeps its place in the lobby list (0 = removed at once). */
   reconnectGrace: int(env.RECONNECT_GRACE, 90),
   /** Demo mode on the join page (bots play a short demo of a game). DEMO=0 switches it off. */

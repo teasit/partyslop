@@ -40,8 +40,8 @@ test('test impact: client code runs the browser tests and its unit tests', () =>
   const browser = [
     'browser',
     'browser-kanu',
-    'browser-kiosk',
     'browser-lobby',
+    'browser-pairing',
     'browser-previews-1',
     'browser-previews-2',
   ];

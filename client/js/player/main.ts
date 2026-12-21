@@ -4,7 +4,7 @@ import { pairPanel, phoneReady } from '../common/phone-pair.js';
 import { createEmoteButtons } from '../common/emote-buttons.js';
 import { createEmoteFloat } from '../common/emote-float.js';
 import { createEmotePops } from '../common/emote-pop.js';
-import { h, clear, toast, wheelScrollsX, type Child } from '../common/dom.js';
+import { h, clear, toast, wheelScrollsX, type Child, sleep } from '../common/dom.js';
 import { loadI18n, t, fmt, points } from '../common/i18n.js';
 import { connect, serverNow } from '../common/ws.js';
 import {
@@ -27,15 +27,6 @@ import { scanQrCode } from './qrscan.js';
 import { motionState, onMotionChange, probeMotion, requestMotion } from '../common/motion.js';
 import { keepScreenOn } from '../common/wakelock.js';
 import { playAsVip } from '../common/hosting.js';
-import {
-  kiosk,
-  kioskDemo,
-  kioskHost,
-  kioskRetry,
-  kioskUrl,
-  type KioskMode,
-} from '../common/kiosk.js';
-import { checkVersion } from '../common/update.js';
 import { isPc, isPhone, PC_QUERY } from '../common/device.js';
 import { createTvView } from '../common/tvview.js';
 import { trackAppHeight } from '../common/app-height.js';
@@ -75,7 +66,7 @@ import { soundButton } from '../common/sound-panel.js';
 import { dismissOutside } from '../common/popover.js';
 import { readyButton } from '../common/intro-ready.js';
 
-await (kiosk ? kioskRetry(loadI18n) : loadI18n());
+await loadI18n();
 // the phone is the controller: its screen should not go dark during a game
 keepScreenOn();
 // header, screen and emote bar exactly fill the window (100dvh alone can be too tall on load)
@@ -215,8 +206,7 @@ const arcade = createArcade({
 const SOUND_STORE = isPhone() ? 'pp_phone_' : 'pp_';
 audio.storeAs(SOUND_STORE, { muted: true });
 // the host screen in this page plays on this engine (it has none of its own)
-// (a kiosk's demo is a TV: its own engine, not this page's, which starts muted)
-if (!kiosk) window.psAudio = (frame) => audio.shareWith(frame, SFX_NAMES);
+window.psAudio = (frame) => audio.shareWith(frame, SFX_NAMES);
 const sound = soundButton(
   audio,
   isPhone()
@@ -442,8 +432,7 @@ function watchScreen(...children: Node[]) {
 
 // ===================================================================== boot
 
-async function boot(code: string | null = null) {
-  if (kiosk) return bootKiosk(kiosk);
+async function boot(code: string | null = null): Promise<void> {
   // the lobby code comes from the code entry, the address (/ABCDE, e.g. from the QR code) or ?k=ABCDE
   const params = new URLSearchParams(location.search);
   const k =
@@ -463,6 +452,7 @@ async function boot(code: string | null = null) {
   let codeError: string | null = null;
   if (k && (!me.authed || me.room !== k)) {
     const r = await call('POST', '/api/auth', { code: k });
+    if (r.error === 'reserved') return showReserved(k);
     if (r.ok) me = await call('GET', '/api/me');
     else codeError = r.error || null;
   }
@@ -488,16 +478,6 @@ async function boot(code: string | null = null) {
   if (!me.profile) return showProfilePicker();
   state.me = me.profile;
   startPlaying();
-}
-
-/** A screen without hands (/js/common/kiosk.js): HOST or DEMO at once, never the start page. */
-function bootKiosk(mode: KioskMode) {
-  hideHeader();
-  emoteBar.classList.add('hidden');
-  screen(h('div.p-center', wordmark('big-logo')));
-  return mode === 'host'
-    ? kioskHost(() => call('GET', '/api/host/vips'), openLobbyAs)
-    : kioskDemo<DemoGame>(() => call('GET', '/api/demo'), openDemo, checkVersion);
 }
 
 // ================================================================ start page
@@ -578,8 +558,11 @@ function showLanding(room: string | null = null) {
 
 // ================================================================ host login
 
-/** HOST: pick your VIP profile – a host login that is still valid needs no PIN. */
-async function showHostLogin() {
+/**
+ * HOST: pick your VIP profile – a host login that is still valid needs no PIN. `code`: the lobby
+ * opens with the code a TV shows (showReserved).
+ */
+async function showHostLogin(code?: string) {
   hideHeader();
   emoteBar.classList.add('hidden');
   screen(h('div.muted.blink.center', t('common.loading')));
@@ -589,7 +572,7 @@ async function showHostLogin() {
   // Another VIP hosts after a profile switch.
   const mine = vips.find((p) => p.id === r.current);
   if (mine) {
-    const o = await openLobbyAs(mine);
+    const o = await openLobbyAs(mine, undefined, code);
     if (o.ok) return;
   }
   const list = h('div.profile-list');
@@ -598,7 +581,7 @@ async function showHostLogin() {
     list.append(
       h(
         'button.card.profile-item',
-        { onclick: () => (current ? openLobbyAs(p) : showHostPin(p)) },
+        { onclick: () => (current ? openLobbyAs(p, undefined, code) : showHostPin(p, code)) },
         faceEl(p, 44),
         h('span', p.name),
         current
@@ -614,34 +597,76 @@ async function showHostLogin() {
       h('h2', emojiImg('📺', 22), ` ${t('host.title')}`),
       h('div.muted', t('host.hint')),
       list,
-      h('button.btn.block.ghost', { onclick: () => showLanding() }, t('common.back')),
+      h(
+        'button.btn.block.ghost',
+        { onclick: () => (code ? boot(code) : showLanding()) },
+        t('common.back'),
+      ),
     ),
   );
 }
 
-/** Logs in as the VIP (with the PIN, unless the session is still valid) and opens a new lobby. */
+/**
+ * The code of a TV that waits for its host (/tv, scanned or typed): a VIP who is logged in here opens
+ * the lobby at once and has its remote; everybody else waits for one – and is in as soon as it opens.
+ */
+async function showReserved(code: string): Promise<void> {
+  hideHeader();
+  emoteBar.classList.add('hidden');
+  history.replaceState(null, '', `/${code}`);
+  screen(h('div.muted.blink.center', t('common.loading')));
+  const { vips, current } = await call('GET', '/api/host/vips');
+  const mine = (vips as PublicProfile[] | undefined)?.find((p) => p.id === current);
+  if (mine) return void openLobbyAs(mine, undefined, code);
+  const page = h(
+    'div.p-center',
+    wordmark('big-logo'),
+    h(
+      'div.panel.col',
+      h('h2', emojiImg('📺', 22), ` ${t('pair.waitTitle')}`),
+      h('div.muted.blink', t('pair.wait', { code })),
+      h('button.btn.block.yellow', { onclick: () => showHostLogin(code) }, t('pair.iAmHost')),
+    ),
+    h('button.btn.block.ghost', { onclick: () => showLanding() }, t('common.back')),
+  );
+  screen(page);
+  while (page.isConnected) {
+    await sleep(2_000);
+    const r = await call('POST', '/api/auth', { code }).catch(() => null);
+    if (!page.isConnected) return;
+    if (r?.ok) return boot(code);
+    // the TV went (or shows another code)
+    if (r?.error === 'bad_code') return showCodeEntry('bad_code');
+  }
+}
+
+/** Logs in as the VIP (with the PIN, unless the session is still valid) and opens a new lobby (`code`: a waiting TV's). */
 async function openLobbyAs(
-  p: Pick<PublicProfile, 'id'>,
+  p: PublicProfile,
   pin?: string,
-): Promise<{ ok: boolean; error?: string; retry?: number; code?: string }> {
+  code?: string,
+): Promise<{ ok: boolean; error?: string; retry?: number }> {
   const r = await call('POST', '/api/host/login', { id: p.id, pin });
   if (!r.ok) return r;
   // a phone can't use the widescreen host screen: it plays in the lobby with the VIP remote (a TV,
   // laptop or tablet can still show /tv/<CODE> with the VIP's login)
-  const l = await newLobby();
-  if (!l) return r;
-  if (isPhone()) await playAsVip(l, p.id);
+  const l = await newLobby(code);
+  if (!l) {
+    // somebody was faster, or the TV went: join – or the code entry says so
+    if (code) void boot(code);
+    return r;
+  }
+  // (with a TV that shows the lobby this device plays, whatever it is)
+  if (isPhone() || code) await playAsVip(l, p.id);
   // a PC hosts on its own screen – 🎮 Mitspielen there plays on this page in its PC layout
-  else location.href = kioskUrl(`/tv/${l}`);
-  return { ...r, code: l };
+  else location.href = `/tv/${l}`;
+  return r;
 }
 
-/**
- * Opens a new lobby for the logged-in VIP: its code (null: it failed, the player was told). A kiosk
- * that was switched off and on goes back to the VIP's lobby if it is still open.
- */
-async function newLobby(): Promise<string | null> {
-  const l = await call('POST', '/api/host/lobby', kiosk ? { rejoin: true } : undefined);
+/** Opens a new lobby for the logged-in VIP: its code (null: it failed, the player was told). */
+async function newLobby(code?: string): Promise<string | null> {
+  const l = await call('POST', '/api/host/lobby', code ? { code } : undefined);
+  if (l.error === 'gone') return null;
   if (!l.ok) {
     toast(t('errors.generic'), { cls: 'err' });
     return null;
@@ -649,12 +674,12 @@ async function newLobby(): Promise<string | null> {
   return l.code as string;
 }
 
-function showHostPin(p: PublicProfile) {
+function showHostPin(p: PublicProfile, code?: string) {
   const pin = pinInput('current-password');
   const err = h('div.err');
   const submit = async () => {
     err.textContent = '';
-    const r = await openLobbyAs(p, pin.value);
+    const r = await openLobbyAs(p, pin.value, code);
     if (!r.ok) {
       err.textContent = pinError(r);
       pin.value = '';
@@ -673,7 +698,7 @@ function showHostPin(p: PublicProfile) {
       h('button.btn.block.yellow', { type: 'submit' }, t('host.open')),
       h(
         'button.btn.block.ghost',
-        { type: 'button', onclick: () => showHostLogin() },
+        { type: 'button', onclick: () => showHostLogin(code) },
         t('common.back'),
       ),
     ),
@@ -759,6 +784,7 @@ function showCodeEntry(error: string | null = null, prefill = '') {
     const code = input.value.trim().toUpperCase();
     if (!code) return;
     const r = await call('POST', '/api/auth', { code });
+    if (r.error === 'reserved') return showReserved(code);
     if (!r.ok) {
       err.textContent = t(r.error === 'too_many' ? 'player.tooMany' : 'player.badCode');
       input.classList.add('shake');
@@ -854,7 +880,7 @@ interface DemoGame {
 /** The demo runs in an iframe at TV size (1600×900) that is scaled to fit the screen. */
 function openDemo(g: DemoGame) {
   const frame = h('iframe.demo-frame', {
-    src: `/demo.html?game=${encodeURIComponent(g.id)}${kiosk ? '&kiosk=demo' : ''}`,
+    src: `/demo.html?game=${encodeURIComponent(g.id)}`,
     title: g.name,
     allow: 'autoplay',
   });
@@ -904,7 +930,6 @@ function openDemo(g: DemoGame) {
   window.addEventListener('message', onMsg);
   document.body.append(overlay);
   fit();
-  return { frame, close };
 }
 
 // ============================================================ profile picker

@@ -984,6 +984,17 @@ export type ServerToHost = Stamped<
   | ModeratorSay
 >;
 
+/**
+ * To a TV that waits for a host (/tv, websocket /ws/pair): the code it shows, with the link and its
+ * QR code (SVG) – then, once a VIP opened the lobby with it, that it is this lobby's TV now.
+ */
+export type ServerToPairing = Stamped<
+  | { t: 'pairing'; code: string; url: string; qr: string }
+  | { t: 'paired'; code: string }
+  | TimeReply
+  | VersionMsg
+>;
+
 export type ReportKind = 'ui' | 'bug' | 'content';
 
 /** 🚩 on VIP phones: the category and what the phone shows (for display and function reports). */

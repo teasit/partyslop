@@ -1120,12 +1120,15 @@
     "hint": "Zeigt das TV-Bild auf diesem Gerät – zum Mitschauen ohne Discord-Stream. Mitspielen geht weiter mit dem Handy.",
     "toggle": "Fernsehbild zeigen oder ausblenden"
   },
-  "kiosk": {
+  "pair": {
+    "title": "Host gesucht!",
+    "hint": "Code mit dem Handy scannen – ein VIP eröffnet damit die Lobby auf diesem Bildschirm.",
     "offline": "📡 Server nicht erreichbar – neuer Versuch …",
-    "restart": "🔄 Gleich geht es weiter …",
-    "login": "🔑 Kein Host-Login: Adresse mit ?kiosk=host#vip=NAME&pin=PIN öffnen",
-    "badPin": "🔑 Die PIN von {name} in der Kiosk-Adresse stimmt nicht",
-    "start": "Der VIP dieser Lobby startet das Spiel am Handy mit 🎮"
+    "cookies": "🍪 Dieser Browser speichert keine Cookies – ohne sie geht es hier nicht weiter.",
+    "start": "Der Host startet das Spiel am Handy mit 🎮",
+    "waitTitle": "Gleich geht's los",
+    "wait": "Lobby {code} wartet auf ihren Host. Sobald sie eröffnet ist, bist du dabei.",
+    "iAmHost": "Ich bin der Host"
   },
   "pc": {
     "hostOnly": "Nur hosten",

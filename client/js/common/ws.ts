@@ -103,6 +103,8 @@ export function connect<In extends { now?: number }, Out = unknown>(
   // a server without power or Wi-Fi says no goodbye, and close() alone waits another minute for it
   if (staleMs)
     setInterval(() => {
+      // (a hidden tab's timers sleep: it asks too rarely to tell)
+      if (document.hidden) heard = performance.now();
       if (ws.readyState > 1 || performance.now() - heard < staleMs) return;
       const closed = ws.onclose;
       ws.onclose = ws.onmessage = ws.onopen = null;

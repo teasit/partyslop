@@ -1187,12 +1187,15 @@
     ],
     "WORDS": ["House", "Cat", "Car", "Tree", "Pizza", "Sun", "Dog", "Rocket", "Giraffe", "Banana"]
   },
-  "kiosk": {
+  "pair": {
+    "title": "Host wanted!",
+    "hint": "Scan the code with a phone – a VIP opens the lobby on this screen with it.",
     "offline": "📡 Server not reachable – trying again …",
-    "restart": "🔄 Back in a moment …",
-    "login": "🔑 No host login: open the address with ?kiosk=host#vip=NAME&pin=PIN",
-    "badPin": "🔑 The PIN of {name} in the kiosk address is wrong",
-    "start": "This lobby's VIP starts the game on their phone with 🎮"
+    "cookies": "🍪 This browser stores no cookies – it can't go on without them.",
+    "start": "The host starts the game on their phone with 🎮",
+    "waitTitle": "Almost there",
+    "wait": "Lobby {code} is waiting for its host. You're in as soon as it opens.",
+    "iAmHost": "I'm the host"
   },
   "pc": {
     "hostOnly": "Host only",
