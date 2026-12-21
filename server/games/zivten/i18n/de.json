@@ -1,0 +1,502 @@
+{
+  "name": "Zivtenalarm",
+  "tagline": "Bahnhofsviertel Frankfurt: Alle machen krumme Dinger – aber wer ist der Zivte?",
+  "label": "{n} Punkte",
+  "copsAuto": "Automatisch",
+  "settings": {
+    "rounds": "Runden",
+    "roundTime": "Zeit bis zur Gentrifizierung",
+    "cops": "Zivilbeamte",
+    "tasks": "Krumme Dinger pro Nase",
+    "bustCd": "Pause zwischen zwei Festnahmen",
+    "meetTime": "Krisensitzung",
+    "reveal": "Nach der Abstimmung verraten, ob es ein Zivte war",
+    "oma": "Oma Gerda und die Überwachungskamera helfen am Fernseher",
+    "how": "Handy quer halten und niemandem zeigen! Jeder läuft auf dem eigenen Handy durchs Viertel, der Fernseher zeigt nur Karte und Gerüchte."
+  },
+  "intro": {
+    "rule1": "Ihr seid Ganoven im Bahnhofsviertel. Ware verticken, Wände besprühen, Geld waschen: Erledigt eure Liste, bevor das Viertel gentrifiziert wird.",
+    "rule2": "Aber: Unter euch sind Zivilbeamte. Die tun nur so – und verhaften jeden, der allein im Eck steht.",
+    "rule3": "Von Verhafteten bleibt nur eine einsame Badelatsche. Wer eine findet, trommelt alle am Wasserhäuschen zusammen.",
+    "rule4": "Diskutieren, abstimmen – und wer die meisten Stimmen hat, wird nach Offenbach versetzt. Die Höchststrafe.",
+    "rule5": "Im Kittchen gilt: Klappe halten! Deine Aufträge machst du per Schmuggelhandy fertig.",
+    "mode": "{rounds} Runden · Handy verdeckt halten!"
+  },
+  "job": {
+    "1": "Taschendieb mit Rückenproblemen",
+    "2": "Türsteher, der niemanden reinlässt – auch nicht sich selbst",
+    "3": "Pfandflaschen-Oligarch",
+    "4": "Chantals Steuerberater",
+    "5": "Hütchenspieler mit nur einem Hütchen",
+    "6": "Waffenhändler (nur Wasserpistolen, aber mit Attitüde)",
+    "7": "Rauschgift-Sommelier",
+    "8": "E-Scooter-Hehler",
+    "9": "Gigolo im Vorruhestand",
+    "10": "Panzerknacker mit Höhenangst",
+    "11": "Fälscher von Payback-Karten",
+    "12": "Freier Mitarbeiter. Ganz freier Mitarbeiter.",
+    "13": "Auftragskiller (tötet nur die Stimmung)",
+    "14": "Schmuggler von Offenbacher Leitungswasser"
+  },
+  "room": {
+    "hbf": "Hauptbahnhof",
+    "club": "Club Banane",
+    "hotel": "Hotel Viertelstündchen",
+    "gym": "Muckibude Testo-Toni",
+    "schrauber": "Schrauberhölle",
+    "wasch": "Die Geldwäscherei",
+    "casino": "Casino Pleitegeier",
+    "apotheke": "Apotheke Dr. Schnee",
+    "doener": "Döner-Kartell",
+    "kiosk": "Wasserhäuschen",
+    "pfand": "Pfand & Schande",
+    "tattoo": "Tattoo Tippfehler",
+    "hof": "Hinterhof",
+    "parkhaus": "Parkhaus Uringold",
+    "street": "Straße",
+    "wache": "Polizeirevier",
+    "main": "Mainufer",
+    "taunus": "Taunusstraße",
+    "kaiser": "Kaiserstraße",
+    "muenchen": "Münchener Straße"
+  },
+  "task": {
+    "weigh": {
+      "name": "„Mehl“ abwiegen"
+    },
+    "wash": {
+      "name": "Geld waschen"
+    },
+    "gun": {
+      "name": "Wumme zusammenstecken"
+    },
+    "neon": {
+      "name": "Rotlicht reparieren"
+    },
+    "keys": {
+      "name": "Stundenzimmer vergeben"
+    },
+    "cash": {
+      "name": "Mit Madame Chantal abrechnen"
+    },
+    "cups": {
+      "name": "Hütchenspiel gewinnen"
+    },
+    "sauce": {
+      "name": "Döner mit Spezialsoße"
+    },
+    "lookout": {
+      "name": "Schmiere stehen"
+    },
+    "watch": {
+      "name": "Gefälschte Uhr finden"
+    },
+    "slots": {
+      "name": "Automaten manipulieren"
+    },
+    "bouncer": {
+      "name": "Tür machen"
+    },
+    "pump": {
+      "name": "Einschüchternd pumpen"
+    },
+    "ink": {
+      "name": "Knast-Tattoo stechen"
+    },
+    "plate": {
+      "name": "Kennzeichen fälschen"
+    },
+    "snow": {
+      "name": "Schnee in den Club bringen"
+    },
+    "iron": {
+      "name": "Geigenkoffer ohne Geige verticken"
+    },
+    "rubber": {
+      "name": "Blaue Pillen & Gummis ins Hotel"
+    },
+    "hot": {
+      "name": "Heiße Ware verzocken"
+    },
+    "files": {
+      "name": "Akten verschwinden lassen"
+    },
+    "rug": {
+      "name": "Teppich mit Füßen versenken"
+    },
+    "coke": {
+      "name": "Nasenpuder für Björn"
+    },
+    "pills": {
+      "name": "Bunte Smarties für Tobi"
+    },
+    "weed": {
+      "name": "Kräutertee für Klaus"
+    },
+    "blue": {
+      "name": "Blaue Pillen für Manfred"
+    },
+    "oregano": {
+      "name": "Oregano an Kevin andrehen"
+    },
+    "tag1": {
+      "name": "Graffiti: Bankfiliale"
+    },
+    "tag2": {
+      "name": "Graffiti: Hotelwand"
+    },
+    "tag3": {
+      "name": "Graffiti: Wäscherei"
+    },
+    "tag4": {
+      "name": "Graffiti: Apotheke"
+    },
+    "tag5": {
+      "name": "Graffiti: Dönerbude"
+    },
+    "tag6": {
+      "name": "Graffiti: Pfandhaus"
+    }
+  },
+  "game": {
+    "weigh": {
+      "do": "Drück und halte, bis genau {n} g auf der Waage liegen. Nicht niesen!",
+      "pour": "SCHÜTTEN",
+      "over": "Zu viel! Der Kunde riecht schon Lunte. Nochmal."
+    },
+    "wash": {
+      "do": "Rubbel den Dreck von den Scheinen. Chantal nimmt nur sauberes Geld."
+    },
+    "gun": {
+      "do": "Steck die Wumme in der richtigen Reihenfolge zusammen:",
+      "p1": "Griff",
+      "p2": "Abzug",
+      "p3": "Lauf",
+      "p4": "Banane",
+      "p5": "Glitzer"
+    },
+    "plate": {
+      "do": "Präge das neue Kennzeichen. Buchstabe für Buchstabe:"
+    },
+    "neon": {
+      "do": "Verbinde die Kabel: links antippen, dann rechts die gleiche Farbe."
+    },
+    "keys": {
+      "do": "Merk dir die Zimmer der drei Pärchen!",
+      "tap": "Schlüssel raus – in der richtigen Reihenfolge!",
+      "couple": "Herr Müller & „Frau Müller“",
+      "wrong": "Falsches Zimmer. Da war besetzt. Das kannst du nicht mehr vergessen."
+    },
+    "cash": {
+      "do": "Chantal bekommt genau {n} €. Leg passend hin – sie zählt nach.",
+      "reset": "Zurücknehmen",
+      "over": "Trinkgeld gibt's extra. Nochmal!"
+    },
+    "cups": {
+      "watch": "Augen auf die Banane …",
+      "do": "Wo ist die Banane?",
+      "wrong": "Haha! Nochmal, fünfzig Euro bitte."
+    },
+    "sauce": {
+      "do": "Einmal {a}, {b} und {c}. Ohne alles andere, Chef!",
+      "submit": "Bidde schön",
+      "wrong": "Das hat der Kunde nicht bestellt. Er weint.",
+      "i1": "Scharf",
+      "i2": "Zwiebeln",
+      "i3": "Kräuter",
+      "i4": "Schnee",
+      "i5": "Banane",
+      "i6": "Bargeld"
+    },
+    "lookout": {
+      "do": "Pfeif bei jedem Streifenwagen! Taxis und Roller in Ruhe lassen. ({n}/4)"
+    },
+    "watch": {
+      "do": "Eine ist gefälscht. Tipp auf den Schreibfehler! ({n}/2)"
+    },
+    "slots": {
+      "do": "Stopp alle drei Walzen auf der Banane."
+    },
+    "bouncer": {
+      "do": "Heute kommt hier keiner rein mit: {rule}",
+      "in": "Rein",
+      "out": "Raus",
+      "wrong": "Falsch! Der Chef guckt böse. Von vorn.",
+      "n1": "Fußballtrikot",
+      "n2": "Sandalen mit Socken",
+      "n3": "Clownsnase",
+      "n4": "Bademantel",
+      "n5": "Krawatte",
+      "g": "„Digga, ich steh auf der Liste!“"
+    },
+    "pump": {
+      "do": "Abwechselnd links und rechts drücken. Toni schaut zu.",
+      "l": "LINKS",
+      "r": "RECHTS"
+    },
+    "ink": {
+      "do": "Tipp die Punkte der Reihe nach an. Rechtschreibung egal.",
+      "t1": "NUR GOT KAN MICH RICHTEN",
+      "t2": "MAMMA ICH LIBE DICH",
+      "t3": "NO RAGRETS",
+      "t4": "CHANTALL 4 EVER"
+    },
+    "deal": {
+      "do": "Verhandeln! Schlag zu, wenn der Zeiger im grünen Bereich ist. ({n}/3)",
+      "hit": "DEAL!",
+      "miss": "„Willst du mich verarschen?!“"
+    },
+    "hold": {
+      "do": "Gedrückt halten. Und ganz unauffällig gucken.",
+      "btn": "HALTEN"
+    },
+    "done": "Läuft bei dir!",
+    "close": "Weg hier",
+    "spray": {
+      "do": "Sprüh das Motiv aus, bevor einer guckt! ({n} %)",
+      "other": "Anderes Motiv",
+      "color": "Farbe"
+    },
+    "files": {
+      "do": "Lass alle vier Bananen-Akten verschwinden!",
+      "wrong": "Die brauchen wir noch. Da steht der Chef drin.",
+      "f0": "Banane",
+      "f1": "Falschparker",
+      "f2": "Taubenkot",
+      "f3": "Ruhestörung",
+      "f4": "Handkäs",
+      "f5": "Offenbach"
+    }
+  },
+  "sab": {
+    "dark": "Stromausfall",
+    "raid": "Großrazzia",
+    "doves": "Taubenplage",
+    "darkDo": "Stromausfall! Sicherungskasten im Parkhaus Uringold reparieren!",
+    "raidDo": "GROSSRAZZIA! Türen im Döner-Kartell UND in der Apotheke verrammeln!",
+    "dovesDo": "Taubenplage! Alle sehen gleich aus. Gurr.",
+    "fixDark": "Sicherungskasten",
+    "fixRaid": "Tür verrammeln",
+    "fixed": "Nochmal gut gegangen!"
+  },
+  "roles": {
+    "title": "Handy verdecken!",
+    "sub": "Auf dem Handy steht, wer du bist. Zeig es NIEMANDEM.",
+    "copsOne": "Unter euch ist 1 Zivilbeamter.",
+    "copsMany": "Unter euch sind {n} Zivilbeamte.",
+    "hold": "Gedrückt halten, um deine Rolle zu sehen",
+    "crook": "GANOVE",
+    "cop": "ZIVILBEAMTER",
+    "crookText": "Erledige deine krummen Dinger und finde die Zivten.",
+    "copText": "Tu so, als wärst du kriminell. Verhafte alle, die allein sind.",
+    "cover": "Deine Tarnung:",
+    "mates": "Deine Kollegen:"
+  },
+  "tv": {
+    "round": "Runde {n}/{total}",
+    "done": "Krumme Dinger",
+    "oma": "Oma Gerda, 3. Stock:",
+    "cam": "LIVE: {room}",
+    "wanted": "Im Viertel",
+    "shush": "Kittchen = Klappe halten!"
+  },
+  "oma": {
+    "count1": "Im „{room}“ steht einer ganz allein rum. Der hat doch was vor.",
+    "count": "Im „{room}“ sind grad {n} Leute. Und keiner davon grüßt!",
+    "seen": "{name} schleicht im „{room}“ rum. Ich sag ja nix. Ich sag's nur.",
+    "smell": "Aus dem „{room}“ riecht's nach nasser Badelatsche …"
+  },
+  "nonsense": {
+    "1": "Der Tauber auf Nummer 12 hat jetzt auch eine Neue.",
+    "2": "Früher war hier alles Rotlicht. Heute ist nur noch die Ampel rot.",
+    "3": "Einer hat grad einem E-Scooter eine geklebt. Der Scooter hat angefangen.",
+    "4": "Die Chantal hat neue Vorhänge. Leopard. Kann man tragen.",
+    "5": "Der vom Döner-Kartell singt wieder. Es ist sehr schlimm.",
+    "6": "Ein Banker sucht sein Gewissen. Ich hab gesagt: andere Straßenseite.",
+    "7": "Ich hab heut schon drei Päckchen angenommen. Eins tickt.",
+    "8": "Der Zuhälter von gegenüber macht jetzt Yoga. Er ist viel ausgeglichener.",
+    "9": "Da unten verkauft einer Koks. Ist aber Puderzucker. Lecker auf Waffeln.",
+    "10": "Mein Handkäs ist weg. Ich habe einen Verdacht.",
+    "11": "Zwei Tauben haben grad einen Deal gemacht. Sah professionell aus.",
+    "12": "Junger Mann, Ihr Hosenstall! … Ach so, das ist Ihr Beruf."
+  },
+  "headline": {
+    "1": "EILMELDUNG: Mann findet im Bahnhofsviertel kostenlosen Parkplatz – Polizei ermittelt",
+    "2": "Handkäs als Waffe eingestuft",
+    "3": "Hotel Viertelstündchen führt Frühstück ein – niemand war je so lange da",
+    "4": "Koks im Mainwasser: Karpfen gründen Start-up",
+    "5": "Eintracht-Fan umarmt Laternenpfahl, Hochzeit im Mai",
+    "6": "Taube schließt Ausbildung zur Türsteherin ab",
+    "7": "Studie: 9 von 10 Rolexen heißen eigentlich Rolecks",
+    "8": "Sexshop wegen Inventur geschlossen – „Es ist wirklich sehr viel“",
+    "9": "Hafermilch-Alarm: Drittes Café in einer Stunde eröffnet",
+    "10": "Drogenhund kündigt: „Ich brauche mal Abstand“",
+    "11": "Bankräuber verlangt Kontoauszug, scheitert am Drucker",
+    "12": "Offenbach dementiert seine Existenz",
+    "13": "Madame Chantal gewinnt Unternehmerpreis, dankt „allen Müllers“",
+    "14": "Zivilpolizist seit elf Jahren undercover – inzwischen Filialleiter",
+    "15": "Apfelwein-Preis steigt, Ausschreitungen im Seniorenheim",
+    "16": "E-Scooter-Rudel gesichtet: Bitte nicht füttern",
+    "17": "Geldwäscherei bekommt Umweltsiegel für 30-Grad-Programm",
+    "18": "Mann gibt zu: „Ich war wirklich nur zum Döneressen hier“"
+  },
+  "meet": {
+    "title": "KRISENSITZUNG AM WASSERHÄUSCHEN",
+    "found": "{name} hat die Badelatsche von {victim} gefunden!",
+    "where": "Fundort: {room}",
+    "button": "{name} hat einfach mal auf den Krisenknopf gehauen!",
+    "talk": "Wer ist der Zivte? Redet! Und stimmt am Handy ab.",
+    "voted": "hat gewählt",
+    "jail": "Kittchen",
+    "out": "Offenbach"
+  },
+  "verdict": {
+    "nobody": "Keine Einigung. Alle bleiben. Alle schwitzen.",
+    "out": "{name} wird nach OFFENBACH versetzt!",
+    "wasCop": "{name} war ein ZIVILBEAMTER!",
+    "wasCrook": "{name} war ein ehrlicher Ganove. Upsi.",
+    "secret": "Zivte oder nicht? Offenbach schweigt.",
+    "skip": "Enthaltung"
+  },
+  "end": {
+    "crook": "DIE GANOVEN GEWINNEN!",
+    "cop": "DIE ZIVTEN GEWINNEN!",
+    "tasks": "Alle krummen Dinger sind gedreht. Chantal gibt einen aus!",
+    "votes": "Alle Zivten sitzen in Offenbach. Das Viertel ist wieder sauber. Also dreckig.",
+    "busts": "Das Kittchen ist voll. Jemand hat Jenga mitgebracht.",
+    "raid": "Die Großrazzia hat alle erwischt. Sogar die Tauben.",
+    "time": "Zu langsam: Das Viertel wurde gentrifiziert. Überall Hafermilch.",
+    "cops": "Zivilbeamte",
+    "crooks": "Ganoven",
+    "tasksN": "{n} Dinger",
+    "bustsN": "{n} Festnahmen",
+    "total": "gesamt {n}",
+    "next": "Gleich werden die Rollen neu verteilt …",
+    "last": "Das war die letzte Runde!"
+  },
+  "player": {
+    "stick": "Laufen",
+    "use": "Anpacken",
+    "bust": "Verhaften",
+    "report": "Latsche!",
+    "button": "Krise!",
+    "gully": "Gully",
+    "gullyNext": "Nächster",
+    "gullyOut": "Raus",
+    "sab": "Funk",
+    "list": "Krumme Dinger",
+    "fake": "Nur zur Tarnung",
+    "keys": "WASD laufen · Leertaste anpacken · E verticken · F verhaften · R melden",
+    "buttonWait": "Krisenknopf in {n} s",
+    "buttonNone": "Du hattest deine Krise schon.",
+    "bustedBy": "VERHAFTET! {name} war's!",
+    "busted": "{name} sitzt.",
+    "jailTitle": "Kittchen",
+    "jailText": "Klappe halten! Aber dein Schmuggelhandy geht noch:",
+    "outTitle": "Offenbach",
+    "outText": "Du wurdest versetzt. Homeoffice geht:",
+    "outCop": "Enttarnt! Aber dein Funkgerät geht noch:",
+    "jailDone": "Alles erledigt. Grab einen Tunnel mit dem Löffel.",
+    "dig": "Graben ({n} cm)",
+    "cell": "Wärter guckt … {n}",
+    "do": "Los",
+    "all": "Alles erledigt! Bleib in Gesellschaft.",
+    "voteTitle": "Wer ist der Zivte?",
+    "skip": "Enthalten",
+    "vote": "{name} nach Offenbach!",
+    "voteSkip": "Enthalten",
+    "voteDone": "Stimme abgegeben. Schau unschuldig.",
+    "voteWatch": "Du hast hier nichts mehr zu melden. Schweig und genieße.",
+    "youOut": "Du ziehst nach Offenbach. Mein Beileid.",
+    "won": "GEWONNEN!",
+    "lost": "Verloren …",
+    "pts": "+{n} Punkte",
+    "total": "{n} Punkte insgesamt",
+    "sell": "Verticken",
+    "sold": "Verkauft! +{n} €",
+    "amt": "ORDNUNGSAMT! 50 € Strafe – erst mal untertauchen!"
+  },
+  "stats": {
+    "played": "Zivtenalarm gespielt",
+    "won": "Zivtenalarm gewonnen",
+    "crookWins": "Runden als Ganove gewonnen",
+    "copWins": "Runden als Zivte gewonnen",
+    "errands": "Krumme Dinger gedreht",
+    "busts": "Festnahmen",
+    "nose": "Zivten richtig verdächtigt",
+    "sales": "Geschäfte auf der Straße"
+  },
+  "ach": {
+    "supercop": {
+      "name": "Super-Zivte",
+      "desc": "Als Zivte mit mindestens drei Festnahmen gewonnen, ohne aufzufliegen."
+    },
+    "gentrified": {
+      "name": "Hafermilch-Kommissar",
+      "desc": "Als Zivte gewonnen, weil das Viertel gentrifiziert wurde."
+    },
+    "cellphone": {
+      "name": "Schmuggelhandy",
+      "desc": "Aus dem Kittchen alle krummen Dinger erledigt und gewonnen."
+    },
+    "nose": {
+      "name": "Spürnase",
+      "desc": "In einer Runde zweimal für einen echten Zivten gestimmt."
+    }
+  },
+  "npc": {
+    "banker": {
+      "name": "Börsen-Björn",
+      "want": "Björn will Nasenpuder",
+      "s1": "Hast du was für die Nase?",
+      "s2": "Ich hab seit Dienstag nicht geschlafen!",
+      "s3": "Das setz ich ab."
+    },
+    "techno": {
+      "name": "Techno-Tobi",
+      "want": "Tobi will Pillen",
+      "s1": "Ist noch Samstag?",
+      "s2": "UNZ UNZ UNZ UNZ",
+      "s3": "Ich liebe euch alle!"
+    },
+    "hippie": {
+      "name": "Kräuter-Klaus",
+      "want": "Klaus will Gras",
+      "s1": "Langsam, Bruder …",
+      "s2": "Ist rein medizinisch.",
+      "s3": "Hast du Kekse?"
+    },
+    "messe": {
+      "name": "Messe-Manfred",
+      "want": "Manfred will blaue Pillen",
+      "s1": "Meine Frau denkt, ich bin in Hannover.",
+      "s2": "Gibt's da 'ne Quittung?",
+      "s3": "Ich frag für einen Freund."
+    },
+    "tourist": {
+      "name": "Kevin aus Kassel",
+      "want": "Kevin nimmt, was er kriegt",
+      "s1": "Wo geht's zum Zoo?",
+      "s2": "Ist das hier sicher?",
+      "s3": "Boah, wie im Fernsehen!"
+    },
+    "amt": {
+      "name": "Ordnungsamt",
+      "s1": "Haben Sie dafür eine Genehmigung?",
+      "s2": "Das macht 35 Euro.",
+      "s3": "Ich seh alles. Alles!"
+    },
+    "chantal": {
+      "name": "Madame Chantal",
+      "s1": "Na, Schätzchen? Stunde oder Viertel?",
+      "s2": "Bei mir gibt's Treuepunkte.",
+      "s3": "Ohne Moos nix los."
+    },
+    "kalle": {
+      "name": "Kiosk-Kalle",
+      "s1": "Bier? Kippen? Alibi?",
+      "s2": "Ich hab nix gesehen.",
+      "s3": "Ei Gude, wie immer?"
+    }
+  }
+}

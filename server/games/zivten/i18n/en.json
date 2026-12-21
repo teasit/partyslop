@@ -1,0 +1,502 @@
+{
+  "name": "Zivtenalarm",
+  "tagline": "Frankfurt's red-light district: everybody is up to no good – but who is the cop?",
+  "label": "{n} points",
+  "copsAuto": "Automatic",
+  "settings": {
+    "rounds": "Rounds",
+    "roundTime": "Time until gentrification",
+    "cops": "Undercover cops",
+    "tasks": "Shady errands per crook",
+    "bustCd": "Break between two busts",
+    "meetTime": "Crisis meeting",
+    "reveal": "Tell after a vote whether it was a cop",
+    "oma": "Granny Gerda and the surveillance camera help on the TV",
+    "how": "Hold your phone sideways and show it to nobody! Everybody walks the quarter on their own phone, the TV only shows the map and rumours."
+  },
+  "intro": {
+    "rule1": "You are crooks in Frankfurt's station quarter. Deal, spray walls, launder money: finish your list before the quarter is gentrified.",
+    "rule2": "But: some of you are undercover cops. They only pretend – and bust whoever stands alone in a corner.",
+    "rule3": "All that remains of the busted is one lonely slipper. Whoever finds one calls everybody to the kiosk.",
+    "rule4": "Discuss, vote – and whoever gets the most votes is transferred to Offenbach. The maximum penalty.",
+    "rule5": "In the slammer: shut up! You finish your errands on a smuggled phone.",
+    "mode": "{rounds} rounds · keep your phone hidden!"
+  },
+  "job": {
+    "1": "Pickpocket with back problems",
+    "2": "Bouncer who lets nobody in – not even himself",
+    "3": "Bottle deposit oligarch",
+    "4": "Chantal's tax adviser",
+    "5": "Shell game hustler with only one shell",
+    "6": "Arms dealer (water pistols only, but with attitude)",
+    "7": "Narcotics sommelier",
+    "8": "Fence for e-scooters",
+    "9": "Gigolo in early retirement",
+    "10": "Safe cracker with a fear of heights",
+    "11": "Forger of loyalty cards",
+    "12": "Freelancer. Very free lancer.",
+    "13": "Hitman (only kills the mood)",
+    "14": "Smuggler of Offenbach tap water"
+  },
+  "room": {
+    "hbf": "Central Station",
+    "club": "Club Banana",
+    "hotel": "Hotel Quarter Hour",
+    "gym": "Testo Toni's Gym",
+    "schrauber": "Wrench Hell",
+    "wasch": "The Money Laundry",
+    "casino": "Casino Broke Vulture",
+    "apotheke": "Dr. Snow's Pharmacy",
+    "doener": "The Kebab Cartel",
+    "kiosk": "The Kiosk",
+    "pfand": "Pawn & Shame",
+    "tattoo": "Typo Tattoo",
+    "hof": "Backyard",
+    "parkhaus": "Car Park Pee Gold",
+    "street": "Street",
+    "wache": "Police Station",
+    "main": "River Bank",
+    "taunus": "Taunusstraße",
+    "kaiser": "Kaiserstraße",
+    "muenchen": "Münchener Straße"
+  },
+  "task": {
+    "weigh": {
+      "name": "Weigh the “flour”"
+    },
+    "wash": {
+      "name": "Launder money"
+    },
+    "gun": {
+      "name": "Assemble the shooter"
+    },
+    "neon": {
+      "name": "Repair the red light"
+    },
+    "keys": {
+      "name": "Hand out hourly rooms"
+    },
+    "cash": {
+      "name": "Settle up with Madame Chantal"
+    },
+    "cups": {
+      "name": "Win the shell game"
+    },
+    "sauce": {
+      "name": "Kebab with special sauce"
+    },
+    "lookout": {
+      "name": "Be the lookout"
+    },
+    "watch": {
+      "name": "Find the fake watch"
+    },
+    "slots": {
+      "name": "Rig the slot machine"
+    },
+    "bouncer": {
+      "name": "Work the door"
+    },
+    "pump": {
+      "name": "Pump menacingly"
+    },
+    "ink": {
+      "name": "Ink a prison tattoo"
+    },
+    "plate": {
+      "name": "Forge a number plate"
+    },
+    "snow": {
+      "name": "Bring snow to the club"
+    },
+    "iron": {
+      "name": "Sell a violin case, no violin"
+    },
+    "rubber": {
+      "name": "Blue pills & rubbers to the hotel"
+    },
+    "hot": {
+      "name": "Gamble away hot goods"
+    },
+    "files": {
+      "name": "Make files disappear"
+    },
+    "rug": {
+      "name": "Sink a carpet with feet"
+    },
+    "coke": {
+      "name": "Nose powder for Björn"
+    },
+    "pills": {
+      "name": "Colourful sweets for Tobi"
+    },
+    "weed": {
+      "name": "Herbal tea for Klaus"
+    },
+    "blue": {
+      "name": "Blue pills for Manfred"
+    },
+    "oregano": {
+      "name": "Sell oregano to Kevin"
+    },
+    "tag1": {
+      "name": "Graffiti: the bank"
+    },
+    "tag2": {
+      "name": "Graffiti: hotel wall"
+    },
+    "tag3": {
+      "name": "Graffiti: the laundry"
+    },
+    "tag4": {
+      "name": "Graffiti: the pharmacy"
+    },
+    "tag5": {
+      "name": "Graffiti: kebab shop"
+    },
+    "tag6": {
+      "name": "Graffiti: pawn shop"
+    }
+  },
+  "game": {
+    "weigh": {
+      "do": "Press and hold until there are exactly {n} g on the scales. Don't sneeze!",
+      "pour": "POUR",
+      "over": "Too much! The customer smells a rat. Again."
+    },
+    "wash": {
+      "do": "Rub the dirt off the notes. Chantal only takes clean money."
+    },
+    "gun": {
+      "do": "Put the shooter together in the right order:",
+      "p1": "Grip",
+      "p2": "Trigger",
+      "p3": "Barrel",
+      "p4": "Banana",
+      "p5": "Glitter"
+    },
+    "plate": {
+      "do": "Stamp the new number plate. Letter by letter:"
+    },
+    "neon": {
+      "do": "Connect the wires: tap one on the left, then the same colour on the right."
+    },
+    "keys": {
+      "do": "Remember the rooms of the three couples!",
+      "tap": "Hand out the keys – in the right order!",
+      "couple": "Mr Smith & “Mrs Smith”",
+      "wrong": "Wrong room. It was occupied. You can't unsee that."
+    },
+    "cash": {
+      "do": "Chantal gets exactly €{n}. She will count it.",
+      "reset": "Take back",
+      "over": "Tips are extra. Again!"
+    },
+    "cups": {
+      "watch": "Eyes on the banana …",
+      "do": "Where is the banana?",
+      "wrong": "Haha! Again, fifty euros please."
+    },
+    "sauce": {
+      "do": "One with {a}, {b} and {c}. Nothing else, boss!",
+      "submit": "There you go",
+      "wrong": "That's not what they ordered. They are crying.",
+      "i1": "Hot sauce",
+      "i2": "Onions",
+      "i3": "Herbs",
+      "i4": "Snow",
+      "i5": "Banana",
+      "i6": "Cash"
+    },
+    "lookout": {
+      "do": "Whistle at every police car! Leave taxis and scooters alone. ({n}/4)"
+    },
+    "watch": {
+      "do": "One is a fake. Tap the typo! ({n}/2)"
+    },
+    "slots": {
+      "do": "Stop all three reels on the banana."
+    },
+    "bouncer": {
+      "do": "Nobody gets in today with: {rule}",
+      "in": "In",
+      "out": "Out",
+      "wrong": "Wrong! The boss looks angry. From the top.",
+      "n1": "Football shirt",
+      "n2": "Socks in sandals",
+      "n3": "Clown nose",
+      "n4": "Bathrobe",
+      "n5": "Tie",
+      "g": "“Dude, I'm on the list!”"
+    },
+    "pump": {
+      "do": "Press left and right in turns. Toni is watching.",
+      "l": "LEFT",
+      "r": "RIGHT"
+    },
+    "ink": {
+      "do": "Tap the dots in order. Spelling doesn't matter.",
+      "t1": "ONLY GOT CAN JUGDE ME",
+      "t2": "I LOVE YOU MOMM",
+      "t3": "NO RAGRETS",
+      "t4": "CHANTALL 4 EVER"
+    },
+    "deal": {
+      "do": "Haggle! Strike when the needle is in the green. ({n}/3)",
+      "hit": "DEAL!",
+      "miss": "“Are you kidding me?!”"
+    },
+    "hold": {
+      "do": "Keep pressing. And look very inconspicuous.",
+      "btn": "HOLD"
+    },
+    "done": "Smooth!",
+    "close": "Get out",
+    "spray": {
+      "do": "Spray the motif before anybody looks! ({n}%)",
+      "other": "Another motif",
+      "color": "Colour"
+    },
+    "files": {
+      "do": "Make all four banana files disappear!",
+      "wrong": "We still need that one. The boss is in it.",
+      "f0": "Banana",
+      "f1": "Parking",
+      "f2": "Pigeon poo",
+      "f3": "Noise",
+      "f4": "Cheese",
+      "f5": "Offenbach"
+    }
+  },
+  "sab": {
+    "dark": "Blackout",
+    "raid": "Big raid",
+    "doves": "Pigeon plague",
+    "darkDo": "Blackout! Repair the fuse box in the car park!",
+    "raidDo": "BIG RAID! Bar the doors in the Kebab Cartel AND in the pharmacy!",
+    "dovesDo": "Pigeon plague! Everybody looks the same. Coo.",
+    "fixDark": "Fuse box",
+    "fixRaid": "Bar the door",
+    "fixed": "That was close!"
+  },
+  "roles": {
+    "title": "Hide your phone!",
+    "sub": "Your phone says who you are. Show it to NOBODY.",
+    "copsOne": "There is 1 undercover cop among you.",
+    "copsMany": "There are {n} undercover cops among you.",
+    "hold": "Press and hold to see your role",
+    "crook": "CROOK",
+    "cop": "UNDERCOVER COP",
+    "crookText": "Finish your shady errands and find the cops.",
+    "copText": "Pretend to be a criminal. Bust everybody who is alone.",
+    "cover": "Your cover:",
+    "mates": "Your colleagues:"
+  },
+  "tv": {
+    "round": "Round {n}/{total}",
+    "done": "Shady errands",
+    "oma": "Granny Gerda, 3rd floor:",
+    "cam": "LIVE: {room}",
+    "wanted": "In the quarter",
+    "shush": "In the slammer = shut up!"
+  },
+  "oma": {
+    "count1": "Somebody is all alone in “{room}”. Up to something, surely.",
+    "count": "There are {n} people in “{room}”. And none of them says hello!",
+    "seen": "{name} is sneaking around in “{room}”. I'm not saying anything. Just saying.",
+    "smell": "It smells of wet slipper from “{room}” …"
+  },
+  "nonsense": {
+    "1": "The pigeon at number 12 has a new girlfriend too.",
+    "2": "It used to be all red lights here. Now only the traffic light is red.",
+    "3": "Somebody just slapped an e-scooter. The scooter started it.",
+    "4": "Chantal has new curtains. Leopard print. Brave.",
+    "5": "The kebab man is singing again. It is very bad.",
+    "6": "A banker is looking for his conscience. I said: other side of the street.",
+    "7": "I took in three parcels today. One is ticking.",
+    "8": "The pimp across the street does yoga now. He is much calmer.",
+    "9": "Somebody sells coke down there. It's icing sugar though. Lovely on waffles.",
+    "10": "My cheese is gone. I have a suspicion.",
+    "11": "Two pigeons just made a deal. Looked professional.",
+    "12": "Young man, your fly! … Oh, that's your job."
+  },
+  "headline": {
+    "1": "BREAKING: man finds free parking in the station quarter – police investigate",
+    "2": "Hand cheese classified as a weapon",
+    "3": "Hotel Quarter Hour introduces breakfast – nobody ever stayed that long",
+    "4": "Cocaine in the river: carp found a start-up",
+    "5": "Football fan hugs lamp post, wedding in May",
+    "6": "Pigeon completes training as a bouncer",
+    "7": "Study: 9 out of 10 luxury watches have a typo",
+    "8": "Sex shop closed for stocktaking – “It really is a lot”",
+    "9": "Oat milk alert: third café opened within an hour",
+    "10": "Sniffer dog quits: “I need some distance”",
+    "11": "Bank robber demands account statement, defeated by printer",
+    "12": "Offenbach denies its existence",
+    "13": "Madame Chantal wins business award, thanks “all the Smiths”",
+    "14": "Cop undercover for eleven years – now branch manager",
+    "15": "Cider price rises, riots in retirement home",
+    "16": "Pack of e-scooters sighted: please do not feed",
+    "17": "Money laundry gets eco label for 30-degree cycle",
+    "18": "Man admits: “I really only came for the kebab”"
+  },
+  "meet": {
+    "title": "CRISIS MEETING AT THE KIOSK",
+    "found": "{name} found the slipper of {victim}!",
+    "where": "Found at: {room}",
+    "button": "{name} just hit the crisis button!",
+    "talk": "Who is the cop? Talk! And vote on your phone.",
+    "voted": "has voted",
+    "jail": "Slammer",
+    "out": "Offenbach"
+  },
+  "verdict": {
+    "nobody": "No agreement. Everybody stays. Everybody sweats.",
+    "out": "{name} is transferred to OFFENBACH!",
+    "wasCop": "{name} was an UNDERCOVER COP!",
+    "wasCrook": "{name} was an honest crook. Oops.",
+    "secret": "Cop or not? Offenbach stays silent.",
+    "skip": "Abstained"
+  },
+  "end": {
+    "crook": "THE CROOKS WIN!",
+    "cop": "THE COPS WIN!",
+    "tasks": "Every shady errand is done. Drinks are on Chantal!",
+    "votes": "All the cops are in Offenbach. The quarter is clean again. Well, dirty.",
+    "busts": "The slammer is full. Somebody brought Jenga.",
+    "raid": "The big raid got everybody. Even the pigeons.",
+    "time": "Too slow: the quarter was gentrified. Oat milk everywhere.",
+    "cops": "Undercover cops",
+    "crooks": "Crooks",
+    "tasksN": "{n} errands",
+    "bustsN": "{n} busts",
+    "total": "total {n}",
+    "next": "New roles in a moment …",
+    "last": "That was the last round!"
+  },
+  "player": {
+    "stick": "Walk",
+    "use": "Do it",
+    "bust": "Bust",
+    "report": "Slipper!",
+    "button": "Crisis!",
+    "gully": "Manhole",
+    "gullyNext": "Next",
+    "gullyOut": "Out",
+    "sab": "Radio",
+    "list": "Shady errands",
+    "fake": "Just your cover",
+    "keys": "WASD walk · Space do it · E sell · F bust · R report",
+    "buttonWait": "Crisis button in {n} s",
+    "buttonNone": "You already had your crisis.",
+    "bustedBy": "BUSTED! It was {name}!",
+    "busted": "{name} is locked up.",
+    "jailTitle": "Slammer",
+    "jailText": "Shut up! But your smuggled phone still works:",
+    "outTitle": "Offenbach",
+    "outText": "You were transferred. You can work from home:",
+    "outCop": "Exposed! But your radio still works:",
+    "jailDone": "All done. Dig a tunnel with your spoon.",
+    "dig": "Dig ({n} cm)",
+    "cell": "The guard is looking … {n}",
+    "do": "Go",
+    "all": "All done! Stay in company.",
+    "voteTitle": "Who is the cop?",
+    "skip": "Abstain",
+    "vote": "{name} to Offenbach!",
+    "voteSkip": "Abstain",
+    "voteDone": "You voted. Look innocent.",
+    "voteWatch": "You have no say any more. Be quiet and enjoy.",
+    "youOut": "You are moving to Offenbach. My condolences.",
+    "won": "YOU WIN!",
+    "lost": "You lose …",
+    "pts": "+{n} points",
+    "total": "{n} points in total",
+    "sell": "Sell",
+    "sold": "Sold! +€{n}",
+    "amt": "PUBLIC ORDER OFFICE! €50 fine – lie low for a bit!"
+  },
+  "stats": {
+    "played": "Zivtenalarm played",
+    "won": "Zivtenalarm won",
+    "crookWins": "Rounds won as a crook",
+    "copWins": "Rounds won as a cop",
+    "errands": "Shady errands done",
+    "busts": "Busts",
+    "nose": "Cops rightly suspected",
+    "sales": "Street deals"
+  },
+  "ach": {
+    "supercop": {
+      "name": "Super Cop",
+      "desc": "Won as a cop with at least three busts and without being found out."
+    },
+    "gentrified": {
+      "name": "Oat Milk Inspector",
+      "desc": "Won as a cop because the quarter was gentrified."
+    },
+    "cellphone": {
+      "name": "Smuggled Phone",
+      "desc": "Finished every errand from the slammer and won."
+    },
+    "nose": {
+      "name": "Good Nose",
+      "desc": "Voted for a real cop twice in one round."
+    }
+  },
+  "npc": {
+    "banker": {
+      "name": "Broker Björn",
+      "want": "Björn wants nose powder",
+      "s1": "Got something for the nose?",
+      "s2": "I haven't slept since Tuesday!",
+      "s3": "It's tax deductible."
+    },
+    "techno": {
+      "name": "Techno Tobi",
+      "want": "Tobi wants pills",
+      "s1": "Is it still Saturday?",
+      "s2": "UNTZ UNTZ UNTZ",
+      "s3": "I love you all!"
+    },
+    "hippie": {
+      "name": "Herbal Klaus",
+      "want": "Klaus wants weed",
+      "s1": "Easy, brother …",
+      "s2": "Purely medicinal.",
+      "s3": "Got any cookies?"
+    },
+    "messe": {
+      "name": "Trade Fair Manfred",
+      "want": "Manfred wants blue pills",
+      "s1": "My wife thinks I'm in Hanover.",
+      "s2": "Can I get a receipt?",
+      "s3": "Asking for a friend."
+    },
+    "tourist": {
+      "name": "Kevin from Kassel",
+      "want": "Kevin takes anything",
+      "s1": "Which way to the zoo?",
+      "s2": "Is it safe here?",
+      "s3": "Wow, just like on TV!"
+    },
+    "amt": {
+      "name": "Public Order Office",
+      "s1": "Do you have a permit for that?",
+      "s2": "That's 35 euros.",
+      "s3": "I see everything. Everything!"
+    },
+    "chantal": {
+      "name": "Madame Chantal",
+      "s1": "Hey sweetie, hour or quarter?",
+      "s2": "I do loyalty points.",
+      "s3": "No money, no honey."
+    },
+    "kalle": {
+      "name": "Kiosk Kalle",
+      "s1": "Beer? Smokes? Alibi?",
+      "s2": "I saw nothing.",
+      "s3": "The usual, mate?"
+    }
+  }
+}

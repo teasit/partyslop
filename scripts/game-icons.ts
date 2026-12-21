@@ -10,6 +10,7 @@
 //   node scripts/game-icons.ts --check    fails if a committed SVG is out of date
 import fs from 'node:fs';
 import path from 'node:path';
+import { pathToFileURL } from 'node:url';
 
 const ROOT = path.resolve(import.meta.dirname, '..');
 const OUT = path.join(ROOT, 'public/img/games');
@@ -590,7 +591,7 @@ const ICONS: Record<string, () => Grid> = {
 export function toSvg(g: Grid, title: string): string {
   const byColor = new Map<string, string[]>();
   for (let y = 0; y < N; y++) {
-    for (let x = 0; x < N; ) {
+    for (let x = 0; x < N;) {
       const ch = g[y][x];
       let w = 1;
       while (x + w < N && g[y][x + w] === ch) w++;
@@ -620,8 +621,9 @@ for (const file of fs.existsSync(ICON_DIR)
   const id = file.slice(0, -3);
   if (ICONS[id])
     throw new Error(`game icon "${id}" is both in ICONS and in scripts/game-icons/${file}`);
-  const draw: ((kit: IconKit) => Grid) | undefined = (await import(path.join(ICON_DIR, file)))
-    .default;
+  const draw: ((kit: IconKit) => Grid) | undefined = (
+    await import(pathToFileURL(path.join(ICON_DIR, file)).href)
+  ).default;
   if (typeof draw !== 'function')
     throw new Error(`scripts/game-icons/${file}: default export must be (kit) => Grid`);
   ICONS[id] = () => draw(ICON_KIT);

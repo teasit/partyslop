@@ -262,7 +262,7 @@ export function createRemote({
         // no content in this language yet: greyed out (the TV explains it when picked)
         games.append(
           h(
-            `button.card.remote-game${g.id === r.selectedGame ? '.selected' : ''}${g.untranslated ? '.untranslated' : ''}`,
+            `button.card.remote-game${g.id === r.selectedGame ? '.selected' : ''}${g.untranslated || g.adultLocked ? '.untranslated' : ''}`,
             {
               onclick: () => vip({ t: 'select', gameId: g.id }),
             },
@@ -274,6 +274,7 @@ export function createRemote({
       }
       const gid = r.selectedGame;
       const untranslated = !!remote.games.find((g) => g.id === gid)?.untranslated;
+      const adultLocked = !!remote.games.find((g) => g.id === gid)?.adultLocked;
       const form = h('div.settings');
       const startBtn = h(
         'button.btn.block.yellow',
@@ -284,7 +285,7 @@ export function createRemote({
         t('lobby.start'),
       );
       const refresh = () => {
-        startBtn.disabled = untranslated || !settings.valid(gid);
+        startBtn.disabled = untranslated || adultLocked || !settings.valid(gid);
       };
       if (untranslated)
         form.append(

@@ -665,6 +665,7 @@
     "notEnoughPlayers": "Mindestens {n} Spieler nötig!",
     "startFailed": "Spiel konnte nicht gestartet werden: {msg}",
     "generic": "Da ist etwas schiefgelaufen.",
+    "adultOnly": "Ab 18 – nur in 18+-Lobbys spielbar",
     "notEnoughForTeams": "Für die Teams sind mindestens {n} Spieler nötig!",
     "untranslated": "Dieses Spiel gibt es noch nicht auf {language}. Hilf mit und übersetze es auf GitHub: {url}",
     "needPhone": "Erst mit Handy: {names} – öffnet die Lobby auf dem Handy und nehmt euer Profil."

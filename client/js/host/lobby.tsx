@@ -289,7 +289,7 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
       // no content in this language yet: greyed out, still selectable (shows why it can't start)
       const card = picker.appendChild(
         h(
-          `div.card.game-card${selected ? '.selected' : ''}${g.untranslated ? '.untranslated' : ''}`,
+          `div.card.game-card${selected ? '.selected' : ''}${g.untranslated || g.adultLocked ? '.untranslated' : ''}`,
           {
             title: g.untranslated ? untranslatedText() : null,
             onclick: () => {
@@ -342,6 +342,13 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
       updateStart();
       return;
     }
+    if (room.games.find((g) => g.id === gid)?.adultLocked) {
+      clear(settingsEl).append(
+        h('div.untranslated-note', emojiImg('🔞', 48), h('h3', t('errors.adultOnly'))),
+      );
+      updateStart();
+      return;
+    }
     settings.form(settingsEl, gid, updateStart);
     updateStart();
   }
@@ -351,18 +358,20 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
     const r = room;
     const g = r.games.find((x) => x.id === r.selectedGame);
     const online = room.players.filter((p) => p.online && !p.watching).length;
-    let ok = !!g && online >= g.minPlayers && !g.untranslated;
+    let ok = !!g && online >= g.minPlayers && !g.untranslated && !g.adultLocked;
     const lacking = room.players.filter((p) => p.online && lacksMotion(p)).map((p) => p.name);
     startHint.textContent = g?.untranslated
       ? t('lobby.untranslatedShort', { language: t('_language') })
-      : g && online < g.minPlayers
-        ? t('lobby.needPlayers', { n: g.minPlayers })
-        : lacking.length
-          ? t('lobby.noMotionHint', { names: lacking.join(', ') })
-          : // a TV without buttons (./pair.ts): where the game starts instead
-            document.body.classList.contains('paired')
-            ? t('pair.start')
-            : '';
+      : g?.adultLocked
+        ? t('errors.adultOnly')
+        : g && online < g.minPlayers
+          ? t('lobby.needPlayers', { n: g.minPlayers })
+          : lacking.length
+            ? t('lobby.noMotionHint', { names: lacking.join(', ') })
+            : // a TV without buttons (./pair.ts): where the game starts instead
+              document.body.classList.contains('paired')
+              ? t('pair.start')
+              : '';
     nextHint.textContent = startHint.textContent;
     if (!g?.untranslated && !settings.valid(room.selectedGame)) ok = false;
     startBtn.disabled = !ok;

@@ -427,6 +427,12 @@ export interface GameDef<S = any, G = any> {
    */
   beta?: boolean;
   /**
+   * For adults only (drugs, sex, crime as the theme itself – not just one content set): the game
+   * can only be started in 18+ lobbies. SFW and kids lobbies show it locked. No `demo` then: the
+   * join page is open to everybody.
+   */
+  adult?: boolean;
+  /**
    * Demo mode (server/demo.ts): short settings for the 60-second bot demo on the join page (the
    * rest are the game's defaults). Without it the game has no demo.
    */

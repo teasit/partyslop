@@ -199,7 +199,8 @@ A kids lobby is SFW – everything above applies – and picks simpler content:
   of Schätzomat/Quiz Poker, the _Kinder_ word lists of Kritzeln, and your own files with that
   header) are the **only ones selected** and listed first; the other categories (not the 18+ ones)
   can still be ticked by hand,
-- a game without any kids category keeps its usual SFW selection, so every game stays playable,
+- a game without any kids category keeps its usual SFW selection, so it stays playable,
+- games for adults only ([Zivtenalarm](games/zivtenalarm.md)) are locked, here and in SFW lobbies,
 - the AI moderator talks to children: short sentences, simple words, encouraging.
 
 In 18+ and SFW lobbies the kids categories are offered but always **deselected** by default (with a
