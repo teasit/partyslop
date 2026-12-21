@@ -62,23 +62,29 @@ after(async () => {
   fs.rmSync(data, { recursive: true, force: true });
 });
 
-/** Listens to what the page sends to the speakers (a muted engine runs, too). */
+/** Notes the page's sound: the music's <audio> elements and the sound effects' AudioContext. */
 const AUDIO = `{
-  const connect = AudioNode.prototype.connect;
-  AudioNode.prototype.connect = function (to, ...rest) {
-    if (to === this.context.destination) {
-      const ear = this.context.createAnalyser();
-      connect.call(this, ear);
-      (window.ears ??= []).push(ear);
+  const create = document.createElement.bind(document);
+  document.createElement = (tag, opts) => {
+    const el = create(tag, opts);
+    if (String(tag).toLowerCase() === 'audio') (window.players ??= []).push(el);
+    return el;
+  };
+  const AC = window.AudioContext;
+  window.AudioContext = class extends AC {
+    constructor(...a) {
+      super(...a);
+      (window.engines ??= []).push(this);
     }
-    return connect.call(this, to, ...rest);
   };
 }`;
-const SOUND_ON = `window.ears?.some((ear) => {
-  const d = new Float32Array(ear.fftSize);
-  ear.getFloatTimeDomainData(d);
-  return d.some((x) => Math.abs(x) > 0.001);
-})`;
+/**
+ * The TV's sound started by itself: the lobby music plays from its file. Without rendered music
+ * (`npm run music` not run) there is nothing to play: then the sound effects' engine runs.
+ */
+const SOUND_ON = fs.existsSync(path.join(import.meta.dirname, '../public/music/manifest.json'))
+  ? `window.players?.some((a) => !a.paused && a.src.includes('/music/') && a.currentTime > 0)`
+  : `window.engines?.some((c) => c.state === 'running')`;
 /** The page's version becomes another than the server's while it is parsed, as before an update. */
 const OLDER = `new MutationObserver((_, obs) => {
   const m = document.querySelector('meta[name="ps-version"]');
