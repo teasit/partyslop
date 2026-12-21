@@ -39,6 +39,11 @@ jobs:
           node-version: 24
           cache: npm
       - run: npm ci
+      # the pre-rendered music of this run (music.yml, called by tests.yml)
+      - uses: actions/download-artifact@v8
+        with:
+          name: music
+          path: public/music
       # the bundle the server serves (the type check runs once, in tests.yml's build job)
       - run: node scripts/build-web.ts
       - name: node --test ${{ inputs.file }}
