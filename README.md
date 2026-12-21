@@ -84,6 +84,7 @@ Playable games count the games of the release image (`:latest`). Missing UI stri
 | <img src="public/img/games/snake.svg" alt="" width="24" height="24">      | Schlangengrube / Snake Pit                          | ✓     | ✓    |
 | <img src="public/img/games/epochen.svg" alt="" width="24" height="24">    | Epochenschlacht / Age Clash (beta)                  | ✓     | ✓    |
 | <img src="public/img/games/wimmel.svg" alt="" width="24" height="24">     | Wimmelbild / Seek & Find (beta)                     | ✓     | ✓    |
+| <img src="public/img/games/ludo.svg" alt="" width="24" height="24">       | Rauswurf! / Knock Out! (beta)                       | ✓     | ✓    |
 | <img src="public/img/games/tanks.svg" alt="" width="24" height="24">      | Panzerschlacht / Tank Clash (beta)                  | ✓     | ✓    |
 
 ✓ needs no content · – not translated yet (greyed out in the lobby, or not enough to start)
