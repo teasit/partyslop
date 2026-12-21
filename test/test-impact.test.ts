@@ -41,6 +41,7 @@ test('test impact: client code runs the browser tests and its unit tests', () =>
     'browser',
     'browser-kanu',
     'browser-lobby',
+    'browser-music',
     'browser-pairing',
     'browser-previews-1',
     'browser-previews-2',
