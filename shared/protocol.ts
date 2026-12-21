@@ -461,8 +461,6 @@ export interface GameInfo {
   beta: boolean;
   /** no content in the server's language yet (GAME_LANG): greyed out, can't be started */
   untranslated: boolean;
-  /** an adults-only game (GameDef.adult) in a SFW or kids lobby: greyed out, can't be started */
-  adultLocked: boolean;
   /** a favorite of the VIP this list is for (TV: the lobby owner, remote: the VIP's own) – listed first */
   favorite: boolean;
 }
