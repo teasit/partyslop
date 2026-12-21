@@ -816,7 +816,12 @@ export class MusicLibrary {
 }
 
 /** Streams an audio file with HTTP range support (seeking in <audio>). */
-export function sendAudio(req: IncomingMessage, res: ServerResponse, file: string) {
+export function sendAudio(
+  req: IncomingMessage,
+  res: ServerResponse,
+  file: string,
+  cacheControl = 'no-cache',
+) {
   {
     const size = fs.statSync(file).size;
     const type = MIME[path.extname(file).toLowerCase()] || 'application/octet-stream';
@@ -836,7 +841,7 @@ export function sendAudio(req: IncomingMessage, res: ServerResponse, file: strin
         'Content-Length': end - start + 1,
         'Content-Range': `bytes ${start}-${end}/${size}`,
         'Accept-Ranges': 'bytes',
-        'Cache-Control': 'no-cache',
+        'Cache-Control': cacheControl,
       });
       fs.createReadStream(file, { start, end }).pipe(res);
     } else {
@@ -844,7 +849,7 @@ export function sendAudio(req: IncomingMessage, res: ServerResponse, file: strin
         'Content-Type': type,
         'Content-Length': size,
         'Accept-Ranges': 'bytes',
-        'Cache-Control': 'no-cache',
+        'Cache-Control': cacheControl,
       });
       fs.createReadStream(file).pipe(res);
     }
