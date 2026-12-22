@@ -96,6 +96,11 @@
     "aimLeft": "{n}° left",
     "aimRight": "{n}° right"
   },
+  "relief": {
+    "drop": "Drop on the fairway",
+    "cost": "+1 penalty stroke",
+    "free": "no extra stroke"
+  },
   "shot": {
     "carry": "{n} m carry",
     "total": "{n} m total",

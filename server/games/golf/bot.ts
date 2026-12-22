@@ -40,6 +40,8 @@ export function golfBot(kit: BotKit): GameBot {
         kit.once(
           d.key,
           () => {
+            // the fairway for free: a new turn starts there
+            if (t.relief?.cost === 0) return kit.send({ a: 'drop' });
             const swing = autoSwing(t.club, t.dist, 0.55 + Math.random() * 0.35);
             const putt = CLUBS[t.club].putter;
             // a little practice waggle on the TV first

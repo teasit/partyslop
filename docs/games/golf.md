@@ -45,6 +45,20 @@ What counts, as on a real course:
 On the green the putter swings like a pendulum: the speed of the putter head is the speed of the
 ball. Balls closer than 60 cm are given. After par + 4 the ball is picked up.
 
+**Penalties and the drop on the fairway.** A ball in the water costs one stroke and is dropped behind
+the water; a ball out of bounds costs one stroke and is played again from the old spot. At the next
+turn the phone offers **Drop on the fairway** instead – in the middle of the fairway, never nearer
+to the hole:
+
+| The ball is …              | Penalty for the drop, in all | After                     |
+| -------------------------- | ---------------------------- | ------------------------- |
+| in the water               | 1 stroke (already counted)   | Rule 17 (penalty areas)   |
+| out of bounds              | 2 strokes (1 more)           | Model Local Rule E-5      |
+| in the deep rough (forest) | 1 stroke                     | Rule 19 (unplayable ball) |
+
+The real rules measure the drop area in club lengths; here it is always the middle of the fairway.
+There is no offer short of the start of the fairway, or when the extra stroke would end the hole.
+
 Phones without sensors play with the classic three-tap **swing meter** (start, power, accuracy).
 Offline players shoot automatically. When the shot clock runs out, the shot is played
 automatically too (a bit worse than a good swing).

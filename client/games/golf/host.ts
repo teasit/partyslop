@@ -215,7 +215,8 @@ function course(root: HTMLElement, d: V<'course'>, api: Api) {
   let cur = d;
   let loaded = '';
   let lastShot = 0;
-  let turnPid = '';
+  /** whose turn it is and where their ball lies (a drop moves it within the turn) */
+  let turnAt = '';
   let poseSt: PoseState = 'idle';
   let aimNow = 0;
   let playingShot: ShotResult | null = null;
@@ -452,7 +453,7 @@ function course(root: HTMLElement, d: V<'course'>, api: Api) {
       loaded = holeKey;
       map.load(hole);
       playingShot = null;
-      turnPid = '';
+      turnAt = '';
       hideBanner();
       stage.ready.then(() => {
         stage.loadHole(x.seed, x.hole);
@@ -469,14 +470,16 @@ function course(root: HTMLElement, d: V<'course'>, api: Api) {
     }
     if (x.phase === 'flyover' && prev.phase !== 'flyover' && holeKey === loaded)
       stage.ready.then(() => stage.flyover(FLYOVER_MS));
-    if (x.phase === 'aim' && x.turn) {
-      if (x.turn.pid !== turnPid || prev.phase !== 'aim') {
+    const up = x.phase === 'aim' ? x.balls.find((b) => b.pid === x.turn?.pid) : undefined;
+    const at = up ? `${up.pid}:${up.x}:${up.y}` : '';
+    if (up && x.turn) {
+      if (at !== turnAt || prev.phase !== 'aim') {
         poseSt = 'idle';
         aimNow = x.turn.aim;
         stage.ready.then(() => aimTurn(cur));
       }
     }
-    turnPid = x.phase === 'aim' && x.turn ? x.turn.pid : '';
+    turnAt = at;
     stage.ready.then(() =>
       stage.setOthers(cur.balls, colors, cur.turn?.pid ?? playingShot?.pid ?? null),
     );

@@ -32,8 +32,15 @@ import {
   diagnose,
   makeRange,
 } from '../shared/games/golf.ts';
-import { FULL_SPEED, autoSwing, launchOf, simulate, dropFrom } from '../server/games/golf/sim.ts';
-import { cleanSwing, cleanTrace } from '../server/games/golf/index.ts';
+import {
+  FULL_SPEED,
+  autoSwing,
+  launchOf,
+  simulate,
+  dropFrom,
+  fairwayDrop,
+} from '../server/games/golf/sim.ts';
+import golf, { cleanSwing, cleanTrace } from '../server/games/golf/index.ts';
 
 // ------------------------------------------------------------------ a synthetic golfer
 
@@ -454,4 +461,109 @@ test('the shot feedback names the fault that explains the miss', () => {
     ['good'],
     JSON.stringify(good),
   );
+});
+
+// ------------------------------------------------------------------ the drop on the fairway
+
+test('the fairway drop is on the fairway and never nearer to the hole', () => {
+  let found = 0;
+  for (let seed = 1; seed < 40; seed++)
+    for (let n = 0; n < 9; n++) {
+      const h = makeHole(seed, n);
+      for (let y = -20; y < h.length + 40; y += 15)
+        for (const x of [-90, -45, 45, 90]) {
+          const d = fairwayDrop(h, [x, y]);
+          if (!d) continue;
+          found++;
+          assert.equal(surfaceAt(h, d[0], d[1]), 'fairway');
+          const toPin = (p: number[]) => Math.hypot(h.pin[0] - p[0], h.pin[1] - p[1]);
+          assert.ok(toPin(d) >= toPin([x, y]), `seed ${seed} hole ${n}: ${x}, ${y}`);
+        }
+      // no fairway behind the tee
+      assert.equal(fairwayDrop(h, [0, -30]), null);
+    }
+  assert.ok(found > 1000);
+});
+
+/** A running round of one player on a par 4, their ball at (x, y) after `strokes`. */
+function round() {
+  const ctx: any = {
+    participants: () => ['a'],
+    isOnline: () => true,
+    profile: () => ({ name: 'a' }),
+    timer: () => () => {},
+    host() {},
+    hostEvent() {},
+    allPlayers(f: (pid: string) => any) {
+      ctx.view = f('a');
+    },
+    stat() {},
+    unlock() {},
+    moderate() {},
+  };
+  const g: any = golf.create(ctx, { holes: 1, shotTime: 45, wind: false, compass: false });
+  for (g.seed = 1; makeHole(g.seed, 0).par !== 4; g.seed++);
+  g.startHole(0);
+  const b = g.balls.get('a');
+  /** the ball came to rest at (x, y), then it is the player's turn */
+  const lie = (strokes: number, penalty: 'water' | 'oob' | null, x: number, y: number) => {
+    Object.assign(b, { strokes, x, y, lie: surfaceAt(g.hole, x, y) });
+    g.offerRelief(b, penalty, [x, y]);
+    g.nextTurn();
+    return ctx.view.turn;
+  };
+  return { ctx, g, b, lie };
+}
+
+test('drop: water costs nothing more, out of bounds and the woods one stroke', () => {
+  for (const [why, x, strokes, cost] of [
+    ['water', 30, 2, 0],
+    ['oob', 95, 2, 1],
+    ['deep', 60, 1, 1],
+  ] as const) {
+    const { ctx, g, b, lie } = round();
+    const t = lie(strokes, why === 'deep' ? null : why, x, 130);
+    assert.equal(t.relief?.why, why);
+    assert.equal(t.relief.cost, cost);
+    const key = ctx.view.key;
+    g.onPlayer('b', { a: 'drop' });
+    assert.equal(b.strokes, strokes, 'only the player at turn drops');
+    g.onPlayer('a', { a: 'drop' });
+    assert.equal(b.strokes, strokes + cost);
+    assert.equal(b.lie, 'fairway');
+    assert.equal(ctx.view.turn.lie, 'fairway');
+    assert.equal(ctx.view.turn.strokes, strokes + cost);
+    assert.equal(ctx.view.turn.dist, Math.round(g.dist(b) * 10) / 10);
+    assert.notEqual(ctx.view.key, key, 'a new screen on the phone');
+    // once only
+    assert.equal(ctx.view.turn.relief, null);
+    g.onPlayer('a', { a: 'drop' });
+    assert.equal(b.strokes, strokes + cost);
+  }
+});
+
+test('drop: no offer from the fairway, nor when the penalty would end the hole', () => {
+  const { g, b, lie } = round();
+  const [fx, fy] = fairwayDrop(g.hole, [60, 130])!;
+  assert.equal(lie(1, null, fx, fy).relief, null);
+  g.onPlayer('a', { a: 'drop' });
+  assert.deepEqual([b.strokes, b.x, b.y], [1, fx, fy]);
+  assert.ok(lie(6, null, 60, 130).relief);
+  assert.equal(lie(7, null, 60, 130).relief, null);
+});
+
+test('a shot out of bounds offers the drop at the next turn, a new hole forgets it', () => {
+  const { ctx, g, b } = round();
+  g.nextTurn();
+  assert.equal(ctx.view.turn.relief, null);
+  g.hole.trees = []; // no crown in the way
+  g.turn.aim = 45;
+  g.shoot('a', { ...autoSwing(0, 300, 1), rate: 13 }, null);
+  assert.equal(g.shot.penalty, 'oob');
+  assert.deepEqual([b.strokes, b.x, b.y], [2, 0, 0]);
+  g.nextTurn();
+  assert.equal(ctx.view.turn.relief?.why, 'oob');
+  g.startHole(0);
+  g.nextTurn();
+  assert.equal(ctx.view.turn.relief, null);
 });

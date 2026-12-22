@@ -771,11 +771,31 @@ function turn(root: HTMLElement, d: V<'turn'>, api: Api) {
         : null,
     ),
   );
+  // water, out of bounds, woods: play it from there or drop it on the fairway
+  const relief = d.turn.relief;
+  const dropBtn = relief
+    ? h(
+        'button.btn.gf-drop',
+        {
+          onclick: () => {
+            if (busy()) return;
+            vibrate(20);
+            send({ a: 'drop' });
+          },
+        },
+        h('b', t('golf.relief.drop')),
+        h(
+          'span',
+          `${t(relief.cost ? 'golf.relief.cost' : 'golf.relief.free')} · ${t('golf.board.toPin', { n: relief.dist })}`,
+        ),
+      )
+    : null;
   root.append(
     h(
       'div.g-col.gf-turn',
       head,
       bar.el,
+      dropBtn,
       h(
         'div.gf-row',
         h('button.btn.gf-arrow', { onclick: () => stepClub(-1), 'aria-label': '◀' }, '◀'),
@@ -813,8 +833,10 @@ function turn(root: HTMLElement, d: V<'turn'>, api: Api) {
   let shot = false;
   let swinging = false;
   const busy = () => shot || swinging;
-  const nudge = () =>
+  const nudge = () => {
+    if (dropBtn) dropBtn.disabled = busy();
     api.attention(shot || swinging ? null : { key: cur.key, endsAt: cur.turn.endsAt, turn: true });
+  };
   const setStatus = (text: string, cls = '') => {
     status.className = `gf-status ${cls}`;
     status.textContent = text;
@@ -881,12 +903,14 @@ function turn(root: HTMLElement, d: V<'turn'>, api: Api) {
         } else if (e === 'top') setStatus(t('golf.turn.down'), 'live');
         else if (e === 'waggle') {
           swinging = false;
+          nudge();
           setGrip(grip, 'ready');
           setStatus(t('golf.turn.waggle'), 'err');
         } else if (e === 'done' && ses) {
           const r = ses.result();
           if (!r) {
             swinging = false;
+            nudge();
             ses = null;
             setGrip(grip, 'idle');
             setStatus(t('golf.calib.noShot'), 'err');

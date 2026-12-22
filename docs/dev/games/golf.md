@@ -50,6 +50,8 @@ Bowling. `pausable: false`, `needs: ['motion']`, `beta: true`.
 `simulate` steps at 240 Hz: gravity, drag, Magnus lift from the backspin, a tilted spin axis for
 the curve, wind; bounces per surface (spin bites on the green), rolling resistance and slope,
 trees, the pin, cup capture and lip-outs, water (drop) and out of bounds (stroke and distance).
+After a penalty or from the deep rough `offerRelief` puts a `relief` into the player's next turn;
+the message `drop` moves the ball to `fairwayDrop` (sim.ts), adds the cost and starts the turn anew.
 The TV replays the frames (30 fps) – the server alone keeps the score.
 
 ## The TV
