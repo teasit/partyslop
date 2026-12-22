@@ -1,15 +1,41 @@
 /** Sample TV and phone screens for /preview.html?game=songs (see client/js/preview/fixture.ts). */
 import type { Fixtures, PhoneFixtures, PreviewCtx } from '/js/preview/fixture.js';
 import type { SongCard, SongHostView, SongPlayerInfo, SongTypes } from '/shared/games/songs.js';
+import type { Team } from '/shared/protocol.js';
 
 type Reveal = Extract<SongHostView, { screen: 'reveal' }>;
 
 const base = { mode: 'timeline' as const, round: 4, rounds: 10, target: 8 };
 const LIST = { title: 'Welthits', icon: '🌍' };
 
+/** Two teams, the players split between them. */
+const teams = (ctx: PreviewCtx): Team[] =>
+  [
+    { id: 0, name: 'Team Rot', color: '#ff4057' },
+    { id: 1, name: 'Team Blau', color: '#4a8cff' },
+  ].map((tm) => ({
+    ...tm,
+    members: ctx.players.filter((_, i) => i % 2 === tm.id).map((p) => p.id),
+  }));
+
+function teamInfos(ctx: PreviewCtx): SongPlayerInfo[] {
+  return teams(ctx).map((team, i) => ({
+    pid: `team${team.id}`,
+    team,
+    cards: 4 + i,
+    timeline: [],
+    tokens: 2 + i,
+    points: 0,
+    answered: i === 0,
+    named: false,
+    result: null,
+  }));
+}
+
 function players(ctx: PreviewCtx, done: (i: number) => boolean): SongPlayerInfo[] {
   return ctx.players.map((p, i) => ({
     pid: p.id,
+    team: null,
     cards: 3 + ((i * 2) % 5),
     timeline: [],
     tokens: (i + 2) % 4,
@@ -29,6 +55,7 @@ function reveal(ctx: PreviewCtx, winners = false): Reveal {
     list: LIST,
     song: { key: 'x', artist: 'OutKast', title: 'Hey Ya!', year: 2003 },
     winners: winners ? [ctx.players[0].id] : [],
+    turn: null,
     next: null,
     players: players(ctx, () => true).map((p, i) => ({
       ...p,
@@ -56,6 +83,62 @@ export const fixtures: Fixtures<SongTypes> = {
       key: 'intro',
       endsAt: ctx.now + 14_000,
       next: null,
+      teams: [],
+      steal: false,
+    }),
+  },
+  teamIntro: {
+    title: 'Rules (teams, with stealing)',
+    view: (ctx) => ({
+      ...base,
+      round: 0,
+      screen: 'intro',
+      key: 'intro',
+      endsAt: ctx.now + 14_000,
+      next: null,
+      teams: teams(ctx),
+      steal: true,
+    }),
+  },
+  teamListen: {
+    title: 'Teams: the red team has placed its song, blue bets on another gap',
+    view: (ctx) => ({
+      ...base,
+      screen: 'listen',
+      key: 'listen-4',
+      list: LIST,
+      source: null,
+      startAt: null,
+      clip: 30,
+      endsAt: ctx.now + 9_000,
+      players: teamInfos(ctx),
+      turn: {
+        pid: 'team0',
+        team: teams(ctx)[0],
+        timeline: [1965, 1983, 1993, 2008],
+        placed: 2,
+        bought: false,
+        closing: true,
+        steals: [{ team: teams(ctx)[1], slot: 3 }],
+      },
+    }),
+  },
+  teamReveal: {
+    title: 'Teams: red was wrong, blue stole the card',
+    view: (ctx) => ({
+      ...reveal(ctx),
+      turn: 'team0',
+      players: teamInfos(ctx).map((p, i) => ({
+        ...p,
+        result: {
+          correct: i === 1,
+          points: 0,
+          token: i === 1,
+          named: i === 1 ? { title: true, artist: true, typedTitle: '', typedArtist: '' } : null,
+          bought: false,
+          ...(i === 0 ? { slot: 2, between: [1983, 1993] } : { steal: true }),
+        },
+      })),
     }),
   },
   listen: {
@@ -69,6 +152,7 @@ export const fixtures: Fixtures<SongTypes> = {
       startAt: null,
       clip: 30,
       endsAt: ctx.now + 22_000,
+      turn: null,
       players: players(ctx, (i) => i < 2),
     }),
   },
@@ -83,6 +167,7 @@ export const fixtures: Fixtures<SongTypes> = {
       startAt: null,
       clip: 30,
       endsAt: null,
+      turn: null,
       players: players(ctx, () => false),
     }),
   },
@@ -114,8 +199,36 @@ const answer = (ctx: PreviewCtx, o: object = {}) => ({
   bought: false,
   decade: null,
   named: false,
-  costs: { buy: 3, decade: 1 },
+  costs: { buy: 3, decade: 1, skip: 1 },
+  canSkip: false,
+  closing: false,
+  passed: false,
+  teams: null,
   ...o,
+});
+
+/** Team mode: my team is red; whose turn it is. */
+const TEAMS = (turn: 0 | 1) => {
+  const mine = { id: 0, name: 'Team Rot', color: '#ff4057' };
+  const rival = { id: 1, name: 'Team Blau', color: '#4a8cff' };
+  return { mine, turn: turn ? rival : mine };
+};
+
+const rivalView = (ctx: PreviewCtx) => ({
+  ...base,
+  screen: 'rival' as const,
+  key: 'listen-4',
+  tokens: 3,
+  timeline: TIMELINE,
+  points: 0,
+  teams: TEAMS(1),
+  endsAt: ctx.now + 9_000,
+  closing: true,
+  passed: false,
+  named: false,
+  theirs: TIMELINE,
+  placed: 1,
+  steal: { cost: 1, mine: null, taken: [] },
 });
 
 export const phone: PhoneFixtures<SongTypes> = {
@@ -128,7 +241,32 @@ export const phone: PhoneFixtures<SongTypes> = {
       target: 8,
       timeline: TIMELINE.slice(0, 1),
       tokens: 2,
+      team: null,
+      steal: false,
     }),
+  },
+  teamPlace: {
+    title: "Teams: my team's song",
+    view: (ctx) => ({
+      ...answer(ctx, { teams: TEAMS(0), canSkip: true }),
+      screen: 'place',
+    }),
+  },
+  teamYear: {
+    title: "Teams, year mode: my team's song",
+    view: (ctx) => ({
+      ...answer(ctx, { mode: 'year', teams: TEAMS(0), canSkip: true }),
+      screen: 'year',
+    }),
+  },
+  rival: {
+    title: "Teams: another team's song, name it for a coin",
+    view: (ctx) => ({ ...rivalView(ctx), closing: false, placed: null }),
+  },
+  steal: {
+    title: 'Teams: the other team has placed the song – steal it',
+    view: (ctx) => rivalView(ctx),
+    taps: ['.sqp-slot:last-child'],
   },
   place: { title: 'Place the song', view: (ctx) => ({ ...answer(ctx), screen: 'place' }) },
   placed: {
@@ -156,6 +294,8 @@ export const phone: PhoneFixtures<SongTypes> = {
       timeline: [...TIMELINE.slice(0, 2), SONG, TIMELINE[2]],
       points: 0,
       song: SONG,
+      teams: null,
+      turnResult: null,
       result: {
         correct: true,
         points: 0,
@@ -178,6 +318,8 @@ export const phone: PhoneFixtures<SongTypes> = {
       timeline: [],
       points: 1700,
       song: SONG,
+      teams: null,
+      turnResult: null,
       result: {
         correct: false,
         points: 500,

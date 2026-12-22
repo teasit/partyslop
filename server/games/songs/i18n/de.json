@@ -8,7 +8,8 @@
     "clipTime": "Hörzeit",
     "startAt": "Ausschnitt",
     "library": "Musik",
-    "sets": "Songlisten"
+    "sets": "Songlisten",
+    "steal": "Karten klauen (nur Teams, Zeitstrahl)"
   },
   "modes": {
     "timeline": "Zeitstrahl",
@@ -42,7 +43,15 @@
     "timeline4": "Titel UND Interpret erkannt? +1 Münze. 3 Münzen kaufen eine Karte, 1 Münze verrät das Jahrzehnt.",
     "year1": "Ein Song läuft – tippe das Jahr, in dem er erschienen ist.",
     "year2": "Exakt: 5 Punkte · ±1: 3 · ±3: 2 · ±5: 1 Punkt.",
-    "year3": "Titel oder Interpret erkannt? Je +1 Punkt extra!"
+    "year3": "Titel oder Interpret erkannt? Je +1 Punkt extra!",
+    "team1": "Die Teams sind abwechselnd dran. Jedes Team hat einen gemeinsamen Zeitstrahl mit einer Startkarte.",
+    "team2": "Euer Song? Beratet euch und sortiert ihn ein – ein Handy genügt. Richtig: Karte behalten! {target} Karten gewinnen.",
+    "team3": "Die anderen raten mit: Titel UND Interpret erkannt? +1 Münze, egal wer dran ist.",
+    "team4": "Wer dran ist, zahlt mit Münzen: 1 = anderer Song, 1 = Jahrzehnt, 3 = Karte kaufen.",
+    "team5": "Falsch einsortiert? Die anderen setzen 1 Münze auf eine andere Stelle – wer richtig liegt, klaut die Karte!",
+    "teamYear1": "Die Teams sind abwechselnd dran. Nur das Team, das dran ist, tippt das Jahr und bekommt Punkte.",
+    "teamYear3": "Titel oder Interpret erkannt? Je +1 Punkt für das Team, das dran ist.",
+    "teamYear4": "Die anderen raten mit: Titel UND Interpret bringen ihnen +1 Münze."
   },
   "round": "Song {n}/{total}",
   "listen": "Hör genau hin…",
@@ -87,7 +96,25 @@
     "before": "früher",
     "later": "später",
     "wait": "Gleich geht's weiter…",
-    "target": "Ziel: {n} Karten"
+    "target": "Ziel: {n} Karten",
+    "teamTimeline": "Euer Zeitstrahl",
+    "theirTimeline": "Zeitstrahl von {team}",
+    "yourTurn": "{team}: Ihr seid dran!",
+    "rivalTurn": "{team} ist dran",
+    "rivalHint": "Ratet mit: Titel und Interpret bringen euch eine Münze.",
+    "skip": "Anderer Song {n}",
+    "pass": "Weiter",
+    "passed": "Gleich kommt die Auflösung…",
+    "placedTeam": "Eingeordnet!",
+    "stealHint": "Falsch einsortiert? Tippt auf die richtige Stelle!",
+    "steal": "Karte klauen {n}",
+    "stealSent": "Münze gesetzt!",
+    "taken": "vergeben",
+    "stolen": "Karte geklaut!",
+    "stealMissed": "Nicht geklaut – die Münze ist weg.",
+    "rivalRight": "{team} lag richtig.",
+    "rivalWrong": "{team} lag daneben.",
+    "rivalPoints": "{team}: +{n} Punkte"
   },
   "stats": {
     "played": "Song Quiz gespielt",
@@ -116,5 +143,9 @@
   "errors": {
     "notEnough": "Zu wenige abspielbare Songs. Wähle mehr Listen oder prüfe die Musik-Einstellungen.",
     "downloading": "Die Songs werden gerade heruntergeladen – bitte gleich nochmal starten (Fortschritt siehe Songlisten)."
-  }
+  },
+  "turn": "{team} ist dran",
+  "closing": "Letzte Chance für die anderen!",
+  "stolen": "geklaut!",
+  "stealMissed": "Klauversuch daneben"
 }

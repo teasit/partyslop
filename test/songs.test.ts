@@ -18,6 +18,7 @@ import songsGame, { slotCorrect, yearPoints } from '../server/games/songs/index.
 import type { Song } from '../server/music.ts';
 import type { GameCtx } from '../server/types.ts';
 import type { SongSettings, SongTypes } from '../shared/games/songs.ts';
+import type { RankingInput } from '../shared/protocol.ts';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 
@@ -126,6 +127,7 @@ test('downloaded songs come first, the TV gets the first clip during the intro',
   const ctx = {
     music,
     participants: () => ['p1'],
+    teams: () => [],
     content: () => ({ addPool() {}, isUsed: () => false }),
     timer: () => () => {},
     host: (v: SongTypes['host']) => views.push(v),
@@ -137,6 +139,7 @@ test('downloaded songs come first, the TV gets the first clip during the intro',
     target: 8,
     clipTime: 30,
     startAt: 'auto',
+    steal: false,
     sets: ['l'],
   };
   const game = songsGame.create(ctx, settings) as unknown as { deck: Song[]; start(): void };
@@ -150,6 +153,235 @@ test('downloaded songs come first, the TV gets the first clip during the intro',
   // auto: a third into the song (200 s → 60 s), fixed when the song is drawn
   assert.equal(intro.next?.startAt, 60);
   assert.equal(game.deck.length, 4, 'the next song is no longer in the deck');
+});
+
+// ------------------------------------------------------------------ team mode
+
+type SongMsg = SongTypes['playerMsg'];
+
+/** A running game of team 0 (a1, a2) against team 1 (b1), every song from 2000. */
+function teamGame(over: Partial<SongSettings> = {}) {
+  const songs: Song[] = Array.from({ length: 20 }, (_, i) => ({
+    key: `s${i}`,
+    artist: `Artist ${i}`,
+    title: `Title ${i}`,
+    year: 2000,
+    source: `s${i}.mp3`,
+    start: 0,
+  }));
+  const teams = [
+    { id: 0, name: 'Rot', color: '#f00', members: ['a1', 'a2'] },
+    { id: 1, name: 'Blau', color: '#00f', members: ['b1'] },
+  ];
+  const pids = teams.flatMap((tm) => tm.members);
+  const views = new Map<string, SongTypes['player']>();
+  const offline = new Set<string>();
+  const unlocked: string[] = [];
+  let host!: SongTypes['host'];
+  let finished: { ranking: RankingInput[]; teams?: { id: number; score: number }[] } | null = null;
+  const ctx = {
+    music: {
+      loadLists: () => [{ id: 'l', title: 'L', icon: '🎵', custom: false, songs }],
+      playable: (s: Song) => ({ type: 'file', url: `/media/songs/${s.key}.mp3`, duration: 200 }),
+    },
+    participants: () => pids,
+    teams: () => teams,
+    teamOf: (pid: string) => teams.find((tm) => tm.members.includes(pid))?.id ?? null,
+    isOnline: (pid: string) => !offline.has(pid),
+    content: () => ({ addPool() {}, isUsed: () => false, markUsed() {} }),
+    timer: () => () => {},
+    elapsed: () => 0,
+    host: (v: SongTypes['host']) => (host = v),
+    hostEvent() {},
+    player: (pid: string, v: SongTypes['player']) => views.set(pid, v),
+    unlock: (pid: string, id: string) => unlocked.push(`${pid}:${id}`),
+    stat() {},
+    moderate() {},
+    save() {},
+    t: (k: string) => k,
+    finish: (ranking: RankingInput[], extra: { teams?: { id: number; score: number }[] } = {}) =>
+      (finished = { ranking, ...extra }),
+  } as unknown as GameCtx<SongTypes>;
+  const game = songsGame.create(ctx, {
+    mode: 'timeline',
+    rounds: 5,
+    target: 8,
+    clipTime: 30,
+    startAt: 'auto',
+    steal: false,
+    sets: ['l'],
+    ...over,
+  }) as unknown as {
+    start(): void;
+    skip(): void;
+    song: Song;
+    players: Map<string, { timeline: { year: number }[]; tokens: number; points: number }>;
+    onPlayer(pid: string, msg: SongMsg): void;
+    onHost(msg: { a: 'playing'; round: number }): void;
+  };
+  game.start();
+  return {
+    game,
+    views,
+    offline,
+    unlocked,
+    host: () => host,
+    finished: () => finished,
+    red: () => game.players.get('team0')!,
+    blue: () => game.players.get('team1')!,
+    send: (pid: string, msg: SongMsg) => game.onPlayer(pid, msg),
+    /** to the next song, the clip plays */
+    next() {
+      game.skip();
+      if (host.screen === 'listen') game.onHost({ a: 'playing', round: host.round });
+    },
+    listen() {
+      assert.ok(host.screen === 'listen' && host.turn);
+      return { ...host, turn: host.turn };
+    },
+  };
+}
+
+test('teams take turns: one timeline per team, only the team at turn may place', () => {
+  const g = teamGame();
+  assert.equal(g.game.players.size, 2, 'one entry per team');
+  g.next();
+  assert.equal(g.listen().turn.pid, 'team0');
+  assert.equal(g.listen().rounds, 10, 'a round is one song per team');
+  assert.equal(g.views.get('a1')!.screen, 'place');
+  assert.equal(g.views.get('a2')!.screen, 'place');
+  assert.equal(g.views.get('b1')!.screen, 'rival');
+
+  for (const msg of [
+    { a: 'place', slot: 0 },
+    { a: 'buy' },
+    { a: 'decade' },
+    { a: 'skip' },
+  ] as const)
+    g.send('b1', msg);
+  assert.equal(g.listen().turn.placed, null, 'the others may not answer');
+  assert.equal(g.blue().tokens, 2, 'nor spend coins on it');
+
+  g.send('b1', { a: 'name', title: g.game.song.title, artist: g.game.song.artist });
+  g.send('a2', { a: 'place', slot: 1 });
+  g.send('a1', { a: 'place', slot: 0 });
+  assert.equal(g.listen().turn.placed, 1, "a teammate's answer counts, once");
+  assert.equal(g.listen().turn.closing, true);
+  g.game.skip();
+  assert.equal(g.host().screen, 'reveal');
+  assert.equal(g.red().timeline.length, 2);
+  assert.equal(g.blue().timeline.length, 1, 'no card for the others');
+  assert.equal(g.blue().tokens, 3, 'but a coin for naming the song');
+
+  g.next();
+  assert.equal(g.listen().turn.pid, 'team1');
+  assert.equal(g.views.get('a1')!.screen, 'rival');
+  // nobody of the blue team is there: red is at turn again
+  g.game.skip();
+  g.next();
+  assert.equal(g.listen().turn.pid, 'team0');
+  g.offline.add('b1');
+  g.game.skip();
+  g.next();
+  assert.equal(g.listen().turn.pid, 'team0');
+});
+
+test('teams: another song costs a coin, the turn stays', () => {
+  const g = teamGame();
+  g.next();
+  const before = g.listen();
+  const song = g.game.song.key;
+  g.send('a1', { a: 'skip' });
+  assert.notEqual(g.game.song.key, song);
+  assert.equal(g.views.get('a1')!.screen, 'wait', 'until the new clip plays');
+  g.game.onHost({ a: 'playing', round: 1 });
+  const after = g.listen();
+  assert.equal(after.turn.pid, 'team0');
+  assert.equal(after.round, before.round);
+  assert.notEqual(after.key, before.key, 'the TV starts the new clip');
+  assert.equal(g.red().tokens, 1);
+});
+
+test('teams: stealing (Hitster) – a coin on the right gap takes a misplaced card', () => {
+  const g = teamGame({ steal: true });
+  g.red().timeline = [{ year: 1980 }, { year: 1990 }, { year: 2010 }];
+  g.next();
+  g.send('b1', { a: 'steal', slot: 2 });
+  assert.equal(g.blue().tokens, 2, 'not before the team has answered');
+  g.send('a1', { a: 'place', slot: 0 });
+  g.send('b1', { a: 'steal', slot: 0 });
+  g.send('b1', { a: 'steal', slot: 9 });
+  g.send('b1', { a: 'steal', slot: Number.NaN });
+  g.send('a2', { a: 'steal', slot: 2 });
+  assert.equal(g.blue().tokens, 2, 'only a free gap of the timeline');
+  assert.equal(g.listen().turn.steals.length, 0, 'and not the own card');
+  g.send('b1', { a: 'steal', slot: 2 });
+  assert.equal(g.blue().tokens, 1);
+  g.game.skip();
+  assert.equal(g.red().timeline.length, 3);
+  assert.equal(g.blue().timeline.length, 2, 'the card is stolen');
+
+  // the team at turn was right (2000 next to 2000 fits on both sides): the coin is lost
+  g.next();
+  g.send('b1', { a: 'place', slot: 0 });
+  g.send('a1', { a: 'steal', slot: 1 });
+  g.game.skip();
+  assert.equal(g.blue().timeline.length, 3);
+  assert.equal(g.red().timeline.length, 3);
+  assert.equal(g.red().tokens, 1);
+});
+
+test('teams: without the setting nobody steals', () => {
+  const g = teamGame();
+  g.red().timeline = [{ year: 1980 }, { year: 2010 }];
+  g.next();
+  g.send('a1', { a: 'place', slot: 0 });
+  g.send('b1', { a: 'steal', slot: 1 });
+  g.game.skip();
+  assert.equal(g.blue().timeline.length, 1);
+  assert.equal(g.blue().tokens, 2);
+});
+
+test('teams, year mode: points only for the team at turn, a coin for the others', () => {
+  const g = teamGame({ mode: 'year' });
+  g.next();
+  const { title, artist } = g.game.song;
+  g.send('b1', { a: 'year', value: 2000 });
+  g.send('b1', { a: 'name', title, artist });
+  g.send('a1', { a: 'name', title, artist });
+  g.send('a1', { a: 'year', value: 2000 });
+  g.game.skip();
+  assert.equal(g.red().points, 7);
+  assert.equal(g.red().tokens, 2);
+  assert.equal(g.blue().points, 0);
+  assert.equal(g.blue().tokens, 3);
+});
+
+test('teams: everybody in the winning team wins', () => {
+  const g = teamGame({ target: 3 });
+  g.red().timeline = [{ year: 1980 }, { year: 1990 }];
+  g.next();
+  g.send('a1', { a: 'place', slot: 2 });
+  g.game.skip();
+  const v = g.host();
+  assert.ok(v.screen === 'reveal');
+  assert.deepEqual(v.winners, ['team0']);
+  g.game.skip();
+  const end = g.finished()!;
+  assert.deepEqual(end.teams, [
+    { id: 0, score: 32 },
+    { id: 1, score: 12 },
+  ]);
+  assert.deepEqual(
+    end.ranking.map((r) => [r.id, r.score]),
+    [
+      ['a1', 32],
+      ['a2', 32],
+      ['b1', 12],
+    ],
+  );
+  assert.ok(g.unlocked.includes('a2:historian'));
+  assert.ok(!g.unlocked.includes('a1:song_champ'), 'only one opponent');
 });
 
 // ------------------------------------------------------------ admin: YouTube cookies + songs
