@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.17.0](https://github.com/teasit/partyslop/compare/v0.16.1...v0.17.0) (2026-12-22)
+
+
+### Features
+
+* **game:** Rauswurf! – classic race game (Mensch-ärgere-dich-nicht rules), up to 2×4 players ([3e1f7e8](https://github.com/teasit/partyslop/commit/3e1f7e881cce1d165a097ac6ca12ba85b37e77e8))
+* **golf:** drop the ball on the fairway after water, out of bounds or the woods ([#276](https://github.com/teasit/partyslop/issues/276)) ([a2e0549](https://github.com/teasit/partyslop/commit/a2e054962d37ecba255d51999a280a893c1171ba))
+* **songs:** team mode – teams take turns, the others guess along for coins ([#275](https://github.com/teasit/partyslop/issues/275)) ([9db1aa2](https://github.com/teasit/partyslop/commit/9db1aa2e418e9683aaa4f092972974f0134e8015))
+* **zivten:** Zivtenalarm – social deduction in Frankfurt's Bahnhofsviertel, 18+ only ([0389aca](https://github.com/teasit/partyslop/commit/0389aca2d3dedcf31be91f9e30be2b81e96a9d09))
+
+
+### Bug fixes
+
+* **zivten:** playable in every lobby, no 18+ lock ([#274](https://github.com/teasit/partyslop/issues/274)) ([d257118](https://github.com/teasit/partyslop/commit/d2571181aca2aee118b19a4ad34aec29e560c3d5))
+
 ## [0.16.1](https://github.com/teasit/partyslop/compare/v0.16.0...v0.16.1) (2026-12-21)
 
 
