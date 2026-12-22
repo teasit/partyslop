@@ -106,6 +106,92 @@ test('browser: the TV lobby and the remote share their controls', { skip }, asyn
   }
 });
 
+test(
+  "browser: the remote has the TV's sound sliders, disabled without a TV",
+  { skip },
+  async () => {
+    const { cookie } = await newHost(b.srv, 'SoundHost');
+    const [name, value] = cookie.split('=');
+    const cookies = [{ name, value, url: b.srv.P }];
+    const tvs = await b.browser.newContext({ viewport: { width: 1280, height: 720 } });
+    const phones = await b.browser.newContext({
+      viewport: { width: 390, height: 844 },
+      hasTouch: true,
+      isMobile: true,
+    });
+    await tvs.addCookies(cookies);
+    await phones.addCookies(cookies);
+    try {
+      const { page: phone, errors } = await b.openIn(phones, '/?host');
+      await phone.waitForURL(/\/[A-Z]{5}$/, { timeout: 10_000 });
+      const { page: tv, errors: tvErrors } = await b.openIn(tvs, `/tv/${phone.url().slice(-5)}`);
+      await phone.click('.nav-btn.yellow');
+      const row = (i: number) => phone.locator('.remote-sound .sound-row').nth(i);
+      const slider = (i: number) => row(i).locator('.music-slider');
+      const onTv = (i: number, pct: string) =>
+        tv.waitForFunction(
+          `document.querySelectorAll('.sound-pop .sound-pct')[${i}].textContent === '${pct}'`,
+          null,
+          { timeout: 5_000 },
+        );
+      const onPhone = (i: number, pct: string) =>
+        row(i).locator('.sound-pct', { hasText: pct }).waitFor({ timeout: 5_000 });
+      // music and effects: each set and switched on its own, the TV follows and answers
+      for (const [i, vol] of [
+        [0, 30],
+        [1, 60],
+      ]) {
+        await onPhone(i, '100%');
+        await slider(i).fill(String(vol));
+        await onTv(i, `${vol}%`);
+        await row(i).locator('.btn').click();
+        await onTv(i, '0%');
+        await onPhone(i, '0%');
+        await row(i).locator('.btn').click();
+        await onTv(i, `${vol}%`);
+        await onPhone(i, `${vol}%`);
+      }
+      // changed on the TV: the remote shows it
+      await tv.click('.topbar .sound-btn');
+      await tv.locator('.sound-pop .music-slider').nth(1).fill('80');
+      await onPhone(1, '80%');
+      if (process.env.SHOTS)
+        await phone.screenshot({ path: `${process.env.SHOTS}/remote-sound.png` });
+      // in a game: the moderator's button is as big as the game's own
+      await phone.locator('.remote-game', { hasText: 'Mühle' }).click();
+      await phone.locator('.remote-players-box h3 .btn').click();
+      await phone.locator('.remote > .btn.yellow').click();
+      await phone
+        .locator('.remote > .btn.red', { hasText: 'Beenden' })
+        .waitFor({ timeout: 10_000 });
+      const boxes = await phone.evaluate<{ x: number; y: number; w: number; h: number }[]>(
+        `[...document.querySelectorAll('.remote > .btn.block, .remote-switches .btn')].map((e) => {
+          const r = e.getBoundingClientRect();
+          return { x: Math.round(r.x), y: Math.round(r.y), w: Math.round(r.width), h: Math.round(r.height) };
+        })`,
+      );
+      if (process.env.SHOTS)
+        await phone.screenshot({ path: `${process.env.SHOTS}/remote-game.png` });
+      assert.ok(boxes.length >= 3, JSON.stringify(boxes));
+      const size = ({ x, w, h }: (typeof boxes)[0]) => ({ x, w, h });
+      for (const box of boxes) assert.deepEqual(size(box), size(boxes[0]), JSON.stringify(boxes));
+      const gaps = boxes.slice(1).map((box, i) => box.y - boxes[i].y);
+      assert.equal(new Set(gaps).size, 1, `evenly spaced: ${gaps}`);
+      // the TV goes: nothing to control
+      await tv.close();
+      await phone.locator('.remote-sound .sound-note:not(.hidden)').waitFor({ timeout: 10_000 });
+      assert.equal(await slider(0).isDisabled(), true);
+      assert.equal(await slider(1).isDisabled(), true);
+      if (process.env.SHOTS)
+        await phone.screenshot({ path: `${process.env.SHOTS}/remote-no-tv.png` });
+      assert.deepEqual([...errors, ...tvErrors], []);
+    } finally {
+      await phones.close();
+      await tvs.close();
+    }
+  },
+);
+
 test('browser: a TV comes and goes, the picture on a PC runs on', { skip }, async () => {
   const { cookie } = await newHost(b.srv, 'DeskHost');
   const [name, value] = cookie.split('=');

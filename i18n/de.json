@@ -680,8 +680,7 @@
   "remote": {
     "title": "Fernbedienung",
     "sound": "Ton am Fernseher",
-    "music": "Musik an/aus",
-    "sfx": "Effekte an/aus",
+    "noTv": "Kein TV verbunden – den Ton dieses Handys stellst du oben am Lautsprecher ein.",
     "pressForSound": "Für Ton einmal eine Taste drücken oder klicken",
     "inviteCode": "Lobby-Code",
     "share": "Einladen",
@@ -1004,9 +1003,6 @@
   "music": {
     "nowPlaying": "Läuft gerade",
     "nothing": "Gerade keine Musik",
-    "volume": "Musiklautstärke",
-    "mute": "Musik stummschalten",
-    "unmute": "Musik einschalten",
     "prev": "Vorheriger Titel",
     "next": "Nächster Titel",
     "tracks": {

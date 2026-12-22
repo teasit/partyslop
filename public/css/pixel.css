@@ -958,8 +958,13 @@ html.popover-open iframe {
   align-items: center;
   gap: calc(var(--px) * 2);
 }
-.sound-pop .btn.icon {
+.sound-ctl .btn.icon,
+.sound-skip .btn.icon {
   min-width: 0;
+}
+/* the remote without a TV: nothing to control */
+.sound-row.disabled {
+  opacity: 0.45;
 }
 .sound-pct {
   font-family: var(--title);

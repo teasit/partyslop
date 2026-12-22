@@ -4,6 +4,7 @@ import { emojiImg } from './pixel.js';
 import { trackName } from './ui.js';
 import type { Chip } from './audio.js';
 import { dismissOutside } from './popover.js';
+import type { VolumeState } from '/shared/protocol.js';
 
 export interface SoundPanelOptions {
   /** classes of the 🔊 button (the TV's top bar and the phone's header style it differently) */
@@ -30,6 +31,78 @@ export interface SoundPanel {
   close(): void;
 }
 
+export type SoundKind = 'music' | 'sfx';
+
+/** What a sound row does: switched by its button, set by its slider (0–100, zero mutes). */
+export interface SoundControl {
+  toggle(): void;
+  setVolume(vol: number): void;
+}
+
+/**
+ * The music or the sound effects of this screen's engine. A volume of zero mutes; unmuting at
+ * zero would stay silent, so it brings the volume back to half.
+ */
+export function chipSound(audio: Chip, kind: SoundKind): SoundControl & { state(): VolumeState } {
+  const music = kind === 'music';
+  const muted = () => (music ? audio.musicMuted : audio.sfxMuted);
+  const level = () => (music ? audio.musicLevel : audio.sfxLevel);
+  const setMuted = (m: boolean) => (music ? audio.setMusicMuted(m) : audio.setSfxMuted(m));
+  const setLevel = (v: number) => (music ? audio.setMusicLevel(v) : audio.setSfxLevel(v));
+  return {
+    state: () => ({ vol: muted() ? 0 : Math.round(level() * 100), muted: muted() }),
+    toggle() {
+      if (muted() && level() === 0) setLevel(0.5);
+      setMuted(!muted());
+    },
+    setVolume(vol) {
+      setLevel(vol / 100);
+      if (muted() !== (vol === 0)) setMuted(vol === 0);
+    },
+  };
+}
+
+/**
+ * One row of sound settings: label, mute switch, slider and percentage – in the 🔊 popover and,
+ * for the TV's sound, in the VIP remote. `show(null)`: nothing to control, the row is disabled.
+ */
+export function soundRow(kind: SoundKind, ctl: SoundControl) {
+  const mute = h('button.btn.ghost.icon.small', {
+    type: 'button',
+    onclick: () => ctl.toggle(),
+  }) as HTMLButtonElement;
+  const slider = h('input.music-slider', {
+    type: 'range',
+    min: '0',
+    max: '100',
+    step: '10',
+    'aria-label': t(`sound.${kind}Volume`),
+    oninput: () => {
+      const vol = Number(slider.value);
+      show({ vol, muted: vol === 0 });
+      ctl.setVolume(vol);
+    },
+  }) as HTMLInputElement;
+  const pct = h('span.sound-pct');
+  const el = h(
+    'div.sound-row',
+    h('div.sound-label', emojiImg(kind === 'music' ? '🎵' : '🔔', 16), t(`sound.${kind}`)),
+    h('div.sound-ctl', mute, slider, pct),
+  );
+  function show(s: VolumeState | null) {
+    const { vol, muted } = s ?? { vol: 0, muted: true };
+    el.classList.toggle('disabled', !s);
+    mute.disabled = slider.disabled = !s;
+    clear(mute).append(emojiImg(muted ? '🔇' : '🔊', 18));
+    mute.title = t(`sound.${kind}${muted ? 'Unmute' : 'Mute'}`);
+    mute.setAttribute('aria-label', mute.title);
+    slider.value = String(vol);
+    slider.style.setProperty('--fill', `${vol}%`);
+    pct.textContent = s ? `${vol}%` : '–';
+  }
+  return { el, slider, show };
+}
+
 /**
  * The one 🔊 button of a screen: a popover with a slider for the music and one for the sound
  * effects, each with its mute switch – the same on the TV and on the phone. A slider at zero
@@ -45,53 +118,21 @@ export function soundButton(audio: Chip, o: SoundPanelOptions = {}): SoundPanel 
     o.onChange?.();
   };
 
-  const row = (kind: 'music' | 'sfx') => {
-    const muted = () => (kind === 'music' ? audio.musicMuted : audio.sfxMuted);
-    const level = () => (kind === 'music' ? audio.musicLevel : audio.sfxLevel);
-    const setMuted = (m: boolean) =>
-      kind === 'music' ? audio.setMusicMuted(m) : audio.setSfxMuted(m);
-    const setLevel = (v: number) =>
-      kind === 'music' ? audio.setMusicLevel(v) : audio.setSfxLevel(v);
-    const mute = h('button.btn.ghost.icon.small', {
-      type: 'button',
-      onclick: () => {
+  const row = (kind: SoundKind) => {
+    const ctl = chipSound(audio, kind);
+    const r = soundRow(kind, {
+      toggle: () => {
         audio.unlock();
-        // unmuting with the slider at zero would stay silent: bring the volume back up
-        if (muted() && level() === 0) setLevel(0.5);
-        setMuted(!muted());
+        ctl.toggle();
+        changed();
+      },
+      setVolume: (vol) => {
+        audio.unlock();
+        ctl.setVolume(vol);
         changed();
       },
     });
-    const slider = h('input.music-slider', {
-      type: 'range',
-      min: '0',
-      max: '100',
-      step: '10',
-      'aria-label': t(`sound.${kind}Volume`),
-      oninput: () => {
-        audio.unlock();
-        const v = Number(slider.value);
-        setLevel(v / 100);
-        if (muted() !== (v === 0)) setMuted(v === 0);
-        changed();
-      },
-    }) as HTMLInputElement;
-    const pct = h('span.sound-pct');
-    const el = h(
-      'div.sound-row',
-      h('div.sound-label', emojiImg(kind === 'music' ? '🎵' : '🔔', 16), t(`sound.${kind}`)),
-      h('div.sound-ctl', mute, slider, pct),
-    );
-    const show = () => {
-      const p = muted() ? 0 : Math.round(level() * 100);
-      clear(mute).append(emojiImg(muted() ? '🔇' : '🔊', 18));
-      mute.title = t(`sound.${kind}${muted() ? 'Unmute' : 'Mute'}`);
-      mute.setAttribute('aria-label', mute.title);
-      slider.value = String(p);
-      slider.style.setProperty('--fill', `${p}%`);
-      pct.textContent = `${p}%`;
-    };
-    return { el, show };
+    return { el: r.el, show: () => r.show(ctl.state()) };
   };
 
   const music = row('music');

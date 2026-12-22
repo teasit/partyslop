@@ -58,6 +58,18 @@
   margin: 0;
   justify-content: center;
 }
+/* in a game and after it: as big as the game's own buttons (.btn.block) above */
+.remote > .btn.block,
+.remote-switches.large .btn {
+  min-height: 48px;
+}
+.remote-switches.large {
+  margin: 10px var(--px) 0;
+}
+.remote-switches.large .btn {
+  font-size: 0.8rem;
+  padding: calc(var(--px) * 3) calc(var(--px) * 5);
+}
 /* no tooltip on a phone: the label says whether it is on */
 .remote-switches .btn[aria-pressed='true'] .lobby-action-label::after {
   content: ' ✓';
@@ -828,45 +840,15 @@
   gap: 6px;
 }
 
-/* remote: the TV's music – track, on/off, volume */
+/* remote: the TV's sound – the rows of the 🔊 popover (common/sound-panel.ts) */
 .remote-sound {
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 12px;
 }
-.remote-track {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  min-width: 0;
-}
-.remote-track-name {
-  color: var(--cyan);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  min-width: 0;
-}
-.remote-music-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-/* a narrow phone: the sound buttons wrap their text instead of sticking out of the remote */
-.remote-sound .btn {
-  min-width: 0;
-  max-width: 100%;
-  white-space: normal;
-}
-.remote-music-row .music-slider {
+.remote-sound .music-slider {
   --px: 5px;
   height: 32px;
-}
-.remote-music-pct {
-  font-family: var(--title);
-  font-size: 10px;
-  min-width: 3.4em;
-  text-align: right;
 }
 
 /* inviting from the VIP remote: the code, the share sheet, the QR code (client/js/player/remote.ts) */

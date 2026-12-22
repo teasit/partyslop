@@ -680,8 +680,7 @@
   "remote": {
     "title": "Remote",
     "sound": "TV sound",
-    "music": "Music on/off",
-    "sfx": "Effects on/off",
+    "noTv": "No TV connected – set this phone's sound with the speaker button at the top.",
     "pressForSound": "Press a key or click once for sound",
     "inviteCode": "Lobby code",
     "share": "Invite",
@@ -1010,9 +1009,6 @@
   "music": {
     "nowPlaying": "Now playing",
     "nothing": "No music playing",
-    "volume": "Music volume",
-    "mute": "Mute music",
-    "unmute": "Unmute music",
     "prev": "Previous track",
     "next": "Next track",
     "tracks": {
