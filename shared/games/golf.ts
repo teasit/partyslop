@@ -50,15 +50,7 @@ export const GIMME = 0.6;
 export const MAX_OVER = 4;
 
 export type Lie =
-  | 'tee'
-  | 'fairway'
-  | 'rough'
-  | 'deep'
-  | 'bunker'
-  | 'fringe'
-  | 'green'
-  | 'water'
-  | 'oob';
+  'tee' | 'fairway' | 'rough' | 'deep' | 'bunker' | 'fringe' | 'green' | 'water' | 'oob';
 
 /** How a lie takes power from a full swing (and how hard it is to spin the ball from it). */
 export const LIE_POWER: Record<Lie, number> = {
@@ -581,6 +573,15 @@ export interface GolfCard {
   toPar: number;
 }
 
+/** The choice to drop the ball on the fairway instead of playing it from where it is. */
+export interface GolfRelief {
+  why: 'water' | 'oob' | 'deep';
+  /** strokes it costs on top of those already counted */
+  cost: 0 | 1;
+  /** metres to the pin from the drop */
+  dist: number;
+}
+
 export interface GolfTurn {
   pid: string;
   endsAt: number;
@@ -595,6 +596,8 @@ export interface GolfTurn {
   /** the player's correction (◀ ▶ and the compass) */
   aim: number;
   lefty: boolean;
+  /** the ball went into the water, out of bounds or into the woods: it may go to the fairway */
+  relief: GolfRelief | null;
 }
 
 /** One frame of the ball: x, y, z in cm. */
@@ -948,6 +951,8 @@ export type GolfMsg =
   /** live: the club angle (deg) and the state of the swing */
   | { a: 'pose'; th: number; st: PoseState }
   | { a: 'swing'; swing: GolfSwing; trace?: SwingTrace | null }
+  /** take the relief of the turn: drop the ball on the fairway */
+  | { a: 'drop' }
   /** how far the calibration is (for the TV) */
   | { a: 'progress'; n: number; cal: boolean; meter?: boolean }
   /** a practice shot on the range */

@@ -96,6 +96,11 @@
     "aimLeft": "{n}° links",
     "aimRight": "{n}° rechts"
   },
+  "relief": {
+    "drop": "Ball aufs Fairway legen",
+    "cost": "+1 Strafschlag",
+    "free": "ohne Extraschlag"
+  },
   "shot": {
     "carry": "{n} m Flug",
     "total": "{n} m gesamt",

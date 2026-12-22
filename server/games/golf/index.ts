@@ -1,6 +1,6 @@
 import { RoundGame } from '../base.ts';
 import { shuffle } from '../../util.ts';
-import { autoSwing, dropFrom, launchOf, simulate } from './sim.ts';
+import { autoSwing, dropFrom, fairwayDrop, launchOf, simulate } from './sim.ts';
 import { golfBot } from './bot.ts';
 import {
   CALIB_SWINGS,
@@ -23,6 +23,7 @@ import {
   type GolfCard,
   type GolfMsg,
   type GolfPhase,
+  type GolfRelief,
   type GolfSettings,
   type GolfTurn,
   type GolfTypes,
@@ -88,6 +89,10 @@ class Golf extends RoundGame<GolfTypes, GolfSettings> {
   /** the tee order of the current hole */
   teeOrder: string[];
   water = new Map<string, number>();
+  /** who may drop on the fairway at their next turn, and where */
+  relief = new Map<string, { why: GolfRelief['why']; cost: 0 | 1; to: [number, number] }>();
+  /** counts the drops: a turn after a drop is a new screen on the phone */
+  drops = 0;
   endsAt: number | null = null;
   /** the range: the last practice shot of each player, when they last shot or swung */
   practice = new Map<string, PracticeShot>();
@@ -127,6 +132,7 @@ class Golf extends RoundGame<GolfTypes, GolfSettings> {
     this.phase = 'flyover';
     this.turn = null;
     this.shot = null;
+    this.relief.clear();
     const r = Math.random();
     this.wind = this.s.wind
       ? { speed: Math.round(r * r * 8 * 10) / 10, dir: Math.round(Math.random() * 360 - 180) }
@@ -179,6 +185,7 @@ class Golf extends RoundGame<GolfTypes, GolfSettings> {
     const b = this.balls.get(pid)!;
     const dist = this.dist(b);
     const club = recommendClub(dist, b.lie);
+    const relief = this.relief.get(pid);
     const ms = this.ctx.isOnline(pid) ? this.s.shotTime * 1000 : OFFLINE_MS;
     this.turn = {
       pid,
@@ -191,11 +198,50 @@ class Golf extends RoundGame<GolfTypes, GolfSettings> {
       aimBase: Math.round(aimFrom(this.hole, b.x, b.y, club) * 10) / 10,
       aim: 0,
       lefty: this.lefty.get(pid) ?? false,
+      relief: relief
+        ? {
+            why: relief.why,
+            cost: relief.cost,
+            dist: Math.round(this.dist({ x: relief.to[0], y: relief.to[1] })),
+          }
+        : null,
     };
     this.endsAt = this.turn.endsAt;
     this.swingingAt = 0;
     this.armTimer(ms);
     this.broadcast();
+  }
+
+  /**
+   * After a shot: may the ball go to the fairway? By the Rules of Golf the water (rule 17) and an
+   * unplayable ball (rule 19) cost one stroke, a ball out of bounds two when it is dropped at the
+   * fairway instead of played again (model local rule E-5). `shoot` has counted the first stroke
+   * of the water and of out of bounds already.
+   */
+  offerRelief(b: BallState, penalty: ShotResult['penalty'], ref: [number, number]) {
+    this.relief.delete(b.pid);
+    if (b.holed || b.picked) return;
+    const why = penalty ?? (b.lie === 'deep' ? 'deep' : null);
+    // the drop beside the water may be on the fairway already
+    if (!why || b.lie === 'fairway') return;
+    const cost = why === 'water' ? 0 : 1;
+    // the extra stroke would end the hole: nothing to gain
+    if (b.strokes + cost >= this.hole.par + MAX_OVER) return;
+    const to = fairwayDrop(this.hole, ref);
+    if (to) this.relief.set(b.pid, { why, cost, to });
+  }
+
+  /** The player at turn drops the ball on the fairway and plays on from there. */
+  drop(pid: string) {
+    const r = this.relief.get(pid);
+    if (!r) return;
+    this.relief.delete(pid);
+    const b = this.balls.get(pid)!;
+    b.strokes += r.cost;
+    [b.x, b.y] = r.to;
+    b.lie = surfaceAt(this.hole, b.x, b.y);
+    this.drops++;
+    this.beginTurn(pid);
   }
 
   armTimer(ms: number) {
@@ -266,6 +312,7 @@ class Golf extends RoundGame<GolfTypes, GolfSettings> {
     b.y = holed ? h.pin[1] : next[1];
     b.lie = holed ? 'green' : surfaceAt(h, b.x, b.y);
     if (holed || picked) this.scores2.get(pid)![this.holeN] = b.strokes;
+    this.offerRelief(b, res.penalty, res.splash ?? res.to);
 
     // stats and achievements
     ctx.stat(pid, 'shots');
@@ -465,7 +512,7 @@ class Golf extends RoundGame<GolfTypes, GolfSettings> {
       if (this.turn?.pid === pid)
         return {
           screen: 'turn',
-          key: `turn-${this.holeN}-${this.shotId}`,
+          key: `turn-${this.holeN}-${this.shotId}-${this.drops}`,
           hole: this.holeN,
           par,
           turn: this.turn,
@@ -556,6 +603,9 @@ class Golf extends RoundGame<GolfTypes, GolfSettings> {
         if (s) this.shoot(pid, s, cleanTrace(msg.trace));
         break;
       }
+      case 'drop':
+        this.drop(pid);
+        break;
       default:
     }
   }

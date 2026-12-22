@@ -1,5 +1,5 @@
 /** Sample TV screens for /preview.html?game=golf (see client/js/preview/fixture.ts). */
-import type { Fixtures, PreviewCtx } from '/js/preview/fixture.js';
+import type { Fixtures, PhoneFixtures, PreviewCtx } from '/js/preview/fixture.js';
 import {
   SHOT_FPS,
   aimFrom,
@@ -10,6 +10,8 @@ import {
   type BallState,
   type GolfCard,
   type GolfHostView,
+  type GolfPlayerView,
+  type GolfRelief,
   type GolfTypes,
   type PracticeShot,
   type ShotResult,
@@ -79,6 +81,7 @@ function course(ctx: PreviewCtx, v: Partial<Course> = {}): Course {
       aimBase: aimFrom(h, 0, 0, 0),
       aim: 0,
       lefty: false,
+      relief: null,
     },
     shot: null,
     cards: cards(ctx, 0),
@@ -267,7 +270,28 @@ export const fixtures: Fixtures<GolfTypes> = {
           aimBase: aimFrom(h, far.x, far.y, 4),
           aim: 0,
           lefty: true,
+          relief: null,
         },
+      });
+    },
+  },
+  drop: {
+    title: 'A drop within the turn: the golfer goes from the woods to the fairway',
+    view: (ctx) => {
+      const h = makeHole(SEED, 0);
+      const at = pointAt(h.path, 150);
+      return [55, 0].map((off) => {
+        const x = at.x + at.nx * off;
+        const y = at.y + at.ny * off;
+        const c = course(ctx);
+        const lie = off ? 'deep' : 'fairway';
+        const strokes = off ? 1 : 2;
+        const dist = Math.round(Math.hypot(h.pin[0] - x, h.pin[1] - y));
+        return {
+          ...c,
+          balls: c.balls.map((b, i) => (i ? b : { ...b, x, y, lie, strokes })),
+          turn: { ...c.turn!, strokes, lie, dist, club: 3, aimBase: aimFrom(h, x, y, 3) },
+        };
       });
     },
   },
@@ -286,5 +310,43 @@ export const fixtures: Fixtures<GolfTypes> = {
         cards: cards(ctx, HOLES),
         endsAt: null,
       }),
+  },
+};
+
+/** The phone of the player at turn, in the deep rough or back on the tee, with a drop on offer. */
+function dropTurn(ctx: PreviewCtx, relief: GolfRelief): GolfPlayerView {
+  const oob = relief.why === 'oob';
+  const club = oob ? 0 : 3;
+  return {
+    screen: 'turn',
+    key: 'turn',
+    hole: 0,
+    par: 4,
+    turn: {
+      pid: pids(ctx)[0],
+      endsAt: ctx.now + 40_000,
+      strokes: oob ? 2 : 1,
+      lie: oob ? 'tee' : 'deep',
+      dist: oob ? 320 : 150,
+      club,
+      recommended: club,
+      aimBase: 0,
+      aim: 0,
+      lefty: false,
+      relief,
+    },
+    wind: { speed: 3.4, dir: 60 },
+    compass: false,
+  };
+}
+
+export const phone: PhoneFixtures<GolfTypes> = {
+  'drop-oob': {
+    title: 'After a ball out of bounds: again from the tee, or drop on the fairway',
+    view: (ctx) => dropTurn(ctx, { why: 'oob', cost: 1, dist: 180 }),
+  },
+  'drop-water': {
+    title: 'After the water: the drop on the fairway costs nothing more',
+    view: (ctx) => dropTurn(ctx, { why: 'water', cost: 0, dist: 165 }),
   },
 };

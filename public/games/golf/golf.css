@@ -752,6 +752,20 @@ td.gf-sc.dbl {
   font-size: 1rem;
   color: #bfe8ff;
 }
+/* the drop on the fairway: small, the grip keeps its place */
+.btn.gf-drop {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.1rem;
+  padding: 0.3rem 0.8rem;
+  font-family: var(--body);
+  font-size: 1.3rem;
+  line-height: 1;
+}
+.gf-drop span {
+  font-size: 1.1rem;
+}
 .gf-row {
   display: flex;
   align-items: center;

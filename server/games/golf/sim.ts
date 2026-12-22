@@ -12,8 +12,10 @@ import {
   PUTT_K,
   SHOT_FPS,
   heightAt,
+  pointAt,
   slopeAt,
   surfaceAt,
+  toPath,
   type Hole,
   type Lie,
   type ShotEvent,
@@ -514,4 +516,18 @@ export function dropFrom(
     }
   }
   return from;
+}
+
+/**
+ * The middle of the fairway level with `ref` (where the ball got lost or lies), never nearer to the
+ * hole than `ref`. null: there is no fairway that far back (short of its start).
+ */
+export function fairwayDrop(h: Hole, ref: [number, number]): [number, number] | null {
+  const toPin = (x: number, y: number) => Math.hypot(h.pin[0] - x, h.pin[1] - y);
+  const min = toPin(ref[0], ref[1]);
+  for (let s = toPath(h.path, ref[0], ref[1]).s; s >= h.fwStart; s -= 0.5) {
+    const { x, y } = pointAt(h.path, s);
+    if (toPin(x, y) >= min && surfaceAt(h, x, y) === 'fairway') return [x, y];
+  }
+  return null;
 }
