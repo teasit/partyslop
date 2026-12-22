@@ -83,6 +83,7 @@ Playable games count the games of the release image (`:latest`). Missing UI stri
 | <img src="public/img/games/blast.svg" alt="" width="24" height="24">      | Bombenstimmung / Blast Party                        | ✓     | ✓    |
 | <img src="public/img/games/horde.svg" alt="" width="24" height="24">      | Hordenalarm / Horde Alert (beta)                    | ✓     | ✓    |
 | <img src="public/img/games/snake.svg" alt="" width="24" height="24">      | Schlangengrube / Snake Pit                          | ✓     | ✓    |
+| <img src="public/img/games/kart.svg" alt="" width="24" height="24">       | Vollgas (beta)                                      | ✓     | ✓    |
 | <img src="public/img/games/epochen.svg" alt="" width="24" height="24">    | Epochenschlacht / Age Clash (beta)                  | ✓     | ✓    |
 | <img src="public/img/games/wimmel.svg" alt="" width="24" height="24">     | Wimmelbild / Seek & Find (beta)                     | ✓     | ✓    |
 | <img src="public/img/games/ludo.svg" alt="" width="24" height="24">       | Rauswurf! / Knock Out! (beta)                       | ✓     | ✓    |
