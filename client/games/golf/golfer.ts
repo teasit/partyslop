@@ -141,6 +141,9 @@ function thick(
   }
 }
 
+/** how fast the club on the TV follows the live club of the phone (share per second) */
+export const LIVE_K = 24;
+
 /** The usual club angle over time when no trace was recorded (automatic shots, the meter). */
 export function standardTrace(putt: boolean): { th: number[]; impact: number } {
   const top = putt ? 18 : 220;

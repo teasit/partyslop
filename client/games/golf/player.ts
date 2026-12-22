@@ -14,6 +14,7 @@ import {
 import { G, type ImuSample } from '/shared/bowling-swing.js';
 import {
   SwingSession,
+  followMin,
   headingDiff,
   headingOf,
   stanceOf,
@@ -188,6 +189,11 @@ function setGrip(el: HTMLElement, state: 'idle' | 'settle' | 'ready' | 'swing' |
 }
 
 const signed = (n: number) => (n > 0 ? `+${n}` : String(n));
+
+/** the live club goes to the TV this often (ms; the server takes one every 35 ms) */
+const POSE_MS = 40;
+/** The live club: it waits at the ball until the shot is sure – the shot swings it on. */
+const clubDeg = (ses: SwingSession) => (ses.state === 'follow' ? Math.max(0, ses.deg) : ses.deg);
 
 /** Face and path in words. */
 function faceText(api: Api, s: GolfSwing): string {
@@ -481,6 +487,17 @@ function swingPad(
     };
   };
 
+  /** A ball on the range: it goes out at the impact and leaves the live swing on the TV. */
+  const onStrike = (r: NonNullable<ReturnType<SwingSession['strike']>>) => {
+    ses = null;
+    send({ a: 'practice', club, swing: r.swing, trace: r.trace });
+    pose(0, 'idle');
+    setGrip(grip, 'idle');
+    setBig(t('golf.turn.measuring'), 'go');
+    vibrate([30, 40, 80]);
+  };
+
+  // the calibration measures the whole swing, up to the still phone after it
   const onDone = () => {
     const s = ses!;
     ses = null;
@@ -491,13 +508,6 @@ function swingPad(
       setGrip(grip, 'idle');
       setBig(t('golf.calib.noShot'), 'err');
       vibrate([40, 30, 40]);
-      return;
-    }
-    if (mode === 'practice') {
-      setGrip(grip, 'idle');
-      setBig(t('golf.turn.measuring'), 'go');
-      vibrate([30, 40, 80]);
-      send({ a: 'practice', club, swing: r.swing, trace: r.trace });
       return;
     }
     // the calibration: every good swing is also a ball on the range
@@ -552,16 +562,21 @@ function swingPad(
       else if (e === 'waggle') {
         setGrip(grip, 'ready');
         setBig(t('golf.turn.waggle'), 'err');
-      } else if (e === 'done') {
+      } else if (e === 'done' && (mode !== 'practice' || !ses.strike())) {
         onDone();
         return;
       }
     }
+    const r = mode === 'practice' ? ses.strike() : null;
+    if (r) {
+      onStrike(r);
+      return;
+    }
     // the club on the TV, live
-    if (ses && s.t - lastPose > 60) {
+    if (ses && s.t - lastPose > POSE_MS) {
       lastPose = s.t;
       pose(
-        ses.deg,
+        mode === 'practice' ? clubDeg(ses) : ses.deg,
         ses.state === 'settling' ? 'settle' : ses.state === 'address' ? 'address' : 'swing',
       );
     }
@@ -883,30 +898,30 @@ function turn(root: HTMLElement, d: V<'turn'>, api: Api) {
           swinging = false;
           setGrip(grip, 'ready');
           setStatus(t('golf.turn.waggle'), 'err');
-        } else if (e === 'done' && ses) {
-          const r = ses.result();
-          if (!r) {
-            swinging = false;
-            ses = null;
-            setGrip(grip, 'idle');
-            setStatus(t('golf.calib.noShot'), 'err');
-            pose(0, 'idle');
-            continue;
-          }
-          shot = true;
-          setGrip(grip, 'done');
-          setStatus(t('golf.turn.measuring'), 'go');
-          send({ a: 'swing', swing: r.swing, trace: r.trace });
-          vibrate([30, 40, 80]);
-          nudge();
         }
       }
+      // the shot goes out at the impact, so that the ball leaves the live swing on the TV
+      const r = ses.strike(putt());
+      if (r) {
+        shot = true;
+        setGrip(grip, 'done');
+        setStatus(t('golf.turn.measuring'), 'go');
+        send({ a: 'swing', swing: r.swing, trace: r.trace });
+        vibrate([30, 40, 80]);
+        nudge();
+      } else if (ses.state === 'done') {
+        swinging = false;
+        ses = null;
+        setGrip(grip, 'idle');
+        setStatus(t('golf.calib.noShot'), 'err');
+        pose(0, 'idle');
+      }
       // the club for the TV, live
-      if (ses && !shot && x.t - lastPose > 60) {
+      if (ses && !shot && x.t - lastPose > POSE_MS) {
         lastPose = x.t;
         const st: PoseState =
           ses.state === 'settling' ? 'settle' : ses.state === 'address' ? 'address' : 'swing';
-        pose(ses.deg, st);
+        pose(clubDeg(ses), st);
       }
     });
     const offPress = press(
@@ -1054,11 +1069,7 @@ function shotEl(api: Api, s: ShotLite): HTMLElement[] {
     chips.push(t(`golf.shot.${s.swing.strike}`), t('golf.shot.tempo', { n: s.swing.tempo }));
     if (!CLUBS[s.club].putter)
       chips.push(
-        t(
-          s.swing.follow >= Math.max(25, 0.25 * s.swing.top)
-            ? 'golf.shot.follow'
-            : 'golf.shot.stopped',
-        ),
+        t(s.swing.follow >= followMin(s.swing.top) ? 'golf.shot.follow' : 'golf.shot.stopped'),
       );
   }
   return [

@@ -6,7 +6,7 @@
  * Course coordinates (metres): x to the right, y forward (tee → green), z up. The tee is at (0, 0).
  */
 import type { Pose } from '../items.ts';
-import type { GolfSwing, SwingTrace } from '../golf-swing.ts';
+import { followMin, type GolfSwing, type SwingTrace } from '../golf-swing.ts';
 
 // ------------------------------------------------------------------ clubs
 
@@ -50,15 +50,7 @@ export const GIMME = 0.6;
 export const MAX_OVER = 4;
 
 export type Lie =
-  | 'tee'
-  | 'fairway'
-  | 'rough'
-  | 'deep'
-  | 'bunker'
-  | 'fringe'
-  | 'green'
-  | 'water'
-  | 'oob';
+  'tee' | 'fairway' | 'rough' | 'deep' | 'bunker' | 'fringe' | 'green' | 'water' | 'oob';
 
 /** How a lie takes power from a full swing (and how hard it is to spin the ball from it). */
 export const LIE_POWER: Record<Lie, number> = {
@@ -839,7 +831,7 @@ export function diagnose(w: WhyInput): ShotWhy {
     if (w.power < 0.9) {
       const capped = s.top < 150 && !s.meter;
       if (capped) add('shortBack', (1 - w.power) * 20, s.top);
-      else if (s.follow < Math.max(25, 0.25 * s.top) && !s.meter) add('stopped', 6);
+      else if (s.follow < followMin(s.top) && !s.meter) add('stopped', 6);
       else add('slow', (1 - w.power) * 20, w.power * 100);
     } else if (c.carry * 1.08 < w.dist) {
       // full power, but the club doesn't reach: no fault, a longer club

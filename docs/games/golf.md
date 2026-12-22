@@ -25,8 +25,8 @@ The phone is the grip of the club (gyroscope, accelerometer and compass).
    reach). The TV looks down the target line with the landing zone marked, the minimap shows the
    line too. With _Kompass-Zielen_ on, turning your body turns the aim as well. Thumb on the circle,
    hold still until it turns green (the address), then swing back and **through the ball**.
-3. The TV shows your own pixel avatar on a 3D pixel course swinging the club live with your phone,
-   then follows the ball: flight with backspin, slice and hook, wind, bounces, rolling on slopes,
+3. The TV shows your own pixel avatar on a 3D pixel course swinging the club live with your phone –
+   the ball leaves with your swing – then follows the ball: flight with backspin, slice and hook, wind, bounces, rolling on slopes,
    trees, bunkers, water and out of bounds, the cup (lip-outs included).
 
 After every shot the phone and the TV say how far off the ball is (right/left, short/long) and

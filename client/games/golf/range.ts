@@ -6,7 +6,7 @@
  */
 import { h, clear } from '/js/common/dom.js';
 import { timerBar } from './timer.js';
-import { Golfer, GOLFER_H, GOLFER_W, standardTrace } from './golfer.js';
+import { Golfer, GOLFER_H, GOLFER_W, LIVE_K, standardTrace } from './golfer.js';
 import {
   CALIB_SWINGS,
   CLUBS,
@@ -18,7 +18,7 @@ import {
   type PracticeShot,
   type ShotWhy,
 } from '/shared/games/golf.js';
-import { TRACE_MS } from '/shared/golf-swing.js';
+import { TRACE_MS, swingOut, takeOver } from '/shared/golf-swing.js';
 import type { HostApi } from '/js/common/api.js';
 
 type Api = HostApi<GolfTypes>;
@@ -61,6 +61,8 @@ class Lane {
   info: HTMLElement;
   theta = 0;
   goal = 0;
+  /** how far back the live club went */
+  top = 0;
   st: PoseState = 'idle';
   /** the practice shot playing */
   shot: {
@@ -94,15 +96,22 @@ class Lane {
   setPose(th: number, st: PoseState) {
     this.st = st;
     this.goal = st === 'swing' ? th : 0;
+    if (st !== 'swing') this.top = 0;
   }
 
   play(s: PracticeShot) {
-    const trace = s.trace && s.trace.th.length > 2 ? s.trace : standardTrace(false);
-    let from = 0;
-    for (let i = 0; i <= trace.impact; i++) if (trace.th[i] > trace.th[from]) from = i;
+    const recorded = s.trace && s.trace.th.length > 2;
+    const trace = recorded ? swingOut(s.trace!, false) : standardTrace(false);
+    const from = takeOver(trace, this.theta, recorded ? this.top : 0);
     this.shot = { s, trace, from, t: 0 };
     this.trail = [];
     this.landed = null;
+  }
+
+  /** The club follows the phone. */
+  follow(dt: number) {
+    this.theta += (this.goal - this.theta) * Math.min(1, dt * LIVE_K);
+    this.top = Math.max(this.top, this.theta);
   }
 
   frame(dt: number, clock: number) {
@@ -115,7 +124,10 @@ class Lane {
       const i = sh.from + (sh.t * 1000) / TRACE_MS;
       const tr = sh.trace.th;
       const j = Math.min(tr.length - 1, Math.floor(i));
-      this.theta = j >= tr.length - 1 ? tr[tr.length - 1] : tr[j] + (tr[j + 1] - tr[j]) * (i - j);
+      // the ball may still fly when the next swing begins: the club is live again
+      if (j < tr.length - 1) this.theta = tr[j] + (tr[j + 1] - tr[j]) * (i - j);
+      else if (this.st !== 'idle') this.follow(dt);
+      else this.theta = tr[tr.length - 1];
       const since = (i - sh.trace.impact) * (TRACE_MS / 1000);
       if (since >= 0) {
         const n = sh.s.frames.length / 3;
@@ -137,7 +149,7 @@ class Lane {
           this.landed = { x: BALL_X + sh.s.carry * K, carry: sh.s.carry };
         if (f >= n - 1 && since > (n - 1) / SHOT_FPS + 1.5) this.shot = null;
       }
-    } else this.theta += (this.goal - this.theta) * Math.min(1, dt * 14);
+    } else this.follow(dt);
 
     // sky, trees, grass with mowing stripes
     const sky = c.createLinearGradient(0, 0, 0, 50);

@@ -109,12 +109,55 @@ export interface GolfSwing {
   meter?: boolean;
 }
 
-/** The swing for the TV replay: the club angle (deg) every TRACE_MS, and where the impact is. */
+/** The swing for the TV, which plays it on from the live club: the club angle (deg) every TRACE_MS, and where the impact is. */
 export interface SwingTrace {
   th: number[];
   impact: number;
 }
 export const TRACE_MS = 25;
+
+/** A swing with this backswing counts as "followed through" from here on (deg past the impact). */
+export const followMin = (top: number) => Math.max(25, 0.25 * top);
+
+/**
+ * A recorded swing for the TV that ends while the club still moves (the shot goes out right after
+ * the impact): lets the club swing on and come to rest. Finished swings stay as they are.
+ */
+export function swingOut(tr: SwingTrace, putt: boolean): SwingTrace {
+  const n = tr.th.length;
+  if (n < 3) return tr;
+  const last = tr.th[n - 1];
+  // degrees per step at the end
+  const v = (tr.th[n - 3] - last) / 2;
+  const top = Math.max(...tr.th.slice(0, tr.impact + 1));
+  const way = last + (putt ? top : clamp(top, 60, 200));
+  if (v < (putt ? 0.5 : 1.5) || way < 3) return tr;
+  const th = [...tr.th];
+  for (let i = 1; i <= 60; i++) {
+    const left = way * Math.exp((-v * i) / way);
+    th.push(Math.round(last - way + left));
+    if (left < 1) break;
+  }
+  return { th, impact: tr.impact };
+}
+
+/**
+ * Where the TV takes over from the live club: the (fractional) place in the downswing of the trace
+ * at which the club is right now, so that the live swing runs on into the ball. `liveTop`: how far
+ * the live club went back; if the TV hardly saw the backswing, the swing starts from its top.
+ */
+export function takeOver(tr: SwingTrace, live: number, liveTop: number): number {
+  let top = 0;
+  for (let i = 0; i <= tr.impact; i++) if (tr.th[i] > tr.th[top]) top = i;
+  if (liveTop < tr.th[top] * 0.4) return top;
+  for (let i = tr.impact; i > top; i--) {
+    const a = tr.th[i - 1];
+    const b = tr.th[i];
+    if (live <= b) return i;
+    if (live < a) return i - (live - b) / (a - b);
+  }
+  return top;
+}
 
 export type SwingState = 'settling' | 'address' | 'back' | 'down' | 'follow' | 'done' | 'cancelled';
 export type SwingEvent = 'address' | 'back' | 'top' | 'impact' | 'done' | 'waggle';
@@ -300,8 +343,7 @@ export class SwingSession {
     if (this.theta < this.thetaMin) this.thetaMin = this.theta;
     const since = s.t - (this.impactAt ?? s.t);
     if (since > FOLLOW_MAX_MS || (since > 250 && Math.abs(dth) < 1)) {
-      const need = Math.min(0.17, 0.3 * this.thetaMax);
-      if (this.impactRate >= SURE_RATE || -this.thetaMin >= need) {
+      if (this.impactRate >= SURE_RATE || -this.thetaMin >= this.shotRad()) {
         this.state = 'done';
         out.push('done');
       } else {
@@ -321,6 +363,27 @@ export class SwingSession {
       return true;
     }
     return false;
+  }
+
+  /**
+   * The shot as early as possible: right after the impact, as soon as the rest of the follow-through
+   * can't change it any more (it is a shot, and – except for a putt – followed through). null: not
+   * yet; a club that is stopped at the ball is only decided with 'done'.
+   */
+  strike(putt = false): { swing: GolfSwing; trace: SwingTrace } | null {
+    if (this.state === 'done') return this.result();
+    if (this.state !== 'follow' || this.impactAt === null) return null;
+    const past = -this.thetaMin;
+    if (putt) {
+      if (this.impactRate < SURE_RATE && past < this.shotRad()) return null;
+    } else if (past * DEG < followMin(this.thetaMax * DEG)) return null;
+    const r = analyseSwing(this.q0, this.snaps, this.axis);
+    return r && (putt || r.swing.follow >= followMin(r.swing.top)) ? r : null;
+  }
+
+  /** a slow club is a shot once it is this far (rad) past the ball */
+  private shotRad() {
+    return Math.min(0.17, 0.3 * this.thetaMax);
   }
 
   /** The measured swing (after 'done'), computed again from the snapshots with the final axis. */
@@ -437,7 +500,7 @@ export function analyseSwing(
       tempo: r1(backMs / downMs),
       lefty,
     },
-    trace: { th: trace, impact: Math.max(0, Math.round((tImp - t0ms) / TRACE_MS)) },
+    trace: { th: trace, impact: clamp(Math.round((tImp - t0ms) / TRACE_MS), 0, trace.length - 1) },
   };
 }
 

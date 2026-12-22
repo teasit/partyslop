@@ -19,7 +19,7 @@ import {
   type ShotEvent,
   type Wind,
 } from '../../../shared/games/golf.ts';
-import type { GolfSwing } from '../../../shared/golf-swing.ts';
+import { followMin, type GolfSwing } from '../../../shared/golf-swing.ts';
 
 const G = 9.81;
 const D2R = Math.PI / 180;
@@ -132,7 +132,7 @@ export function launchOf(s: GolfSwing, club: number, lie: Lie, aim: number): Lau
   let power = clamp(s.rate / FULL_RATE, 0, 1.2);
   power = Math.min(power, cap);
   // no follow-through: the swing was slowed down before the ball
-  if (s.follow < Math.max(25, 0.25 * s.top)) power *= 0.93;
+  if (s.follow < followMin(s.top)) power *= 0.93;
   let speed = FULL_SPEED[club] * power;
   let vAngle = launchAngle(c.loft);
   let spin = c.spin * (0.55 + 0.45 * power);

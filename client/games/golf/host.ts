@@ -521,7 +521,7 @@ function course(root: HTMLElement, d: V<'course'>, api: Api) {
           poseSt = e.st;
           drawUp();
         }
-        stage.setTheta(e.st === 'swing' ? e.th : 0);
+        stage.setTheta(e.st === 'swing' ? e.th : 0, e.st === 'swing');
         // thumb on the grip: from down the line to face-on at the golfer
         stage.setView(e.st === 'idle' ? 'line' : 'face');
       } else if (e.e === 'aim') {

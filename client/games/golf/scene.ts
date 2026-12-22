@@ -46,8 +46,8 @@ import {
   type ShotEvent,
   type ShotResult,
 } from '/shared/games/golf.js';
-import { TRACE_MS } from '/shared/golf-swing.js';
-import { Golfer, GOLFER_H, standardTrace } from './golfer.js';
+import { TRACE_MS, swingOut, takeOver } from '/shared/golf-swing.js';
+import { Golfer, GOLFER_H, LIVE_K, standardTrace } from './golfer.js';
 import { viewFor } from '/shared/avatar/rig.js';
 import type { View } from '/shared/items.js';
 import type { Look } from '/js/common/pixel.js';
@@ -197,7 +197,7 @@ export interface ShotPlayback {
 interface Playing {
   shot: ShotResult;
   trace: { th: number[]; impact: number };
-  /** the club swings from here (the top of the backswing) */
+  /** the club swings on from here (where the live club is, else the top of the backswing) */
   from: number;
   t: number;
   flying: boolean;
@@ -259,6 +259,8 @@ export class GolfStage {
   /** the live club angle from the phone, smoothed */
   liveTheta = 0;
   liveGoal = 0;
+  /** how far back the live club went */
+  liveTop = 0;
   playing: Playing | null = null;
   ballPos = { x: 0, y: 0, z: 0 };
   trailAt = 0;
@@ -573,7 +575,7 @@ export class GolfStage {
     this.club = club;
     this.playing = null;
     this.hideTrail();
-    this.liveTheta = this.liveGoal = 0;
+    this.liveTheta = this.liveGoal = this.liveTop = 0;
     this.ball.visible = true;
     this.shadow.visible = true;
     this.putBall(at.x, at.y, this.ground(at.x, at.y) + 0.0214);
@@ -602,8 +604,9 @@ export class GolfStage {
   }
 
   /** The live club from the phone. */
-  setTheta(th: number) {
+  setTheta(th: number, swinging: boolean) {
     this.liveGoal = th;
+    if (!swinging) this.liveTop = 0;
   }
 
   /** Dots along the aim on the ground, and a ring where a full swing would land. */
@@ -730,13 +733,12 @@ export class GolfStage {
 
   // ------------------------------------------------------------------ the shot
 
-  /** Plays a shot: the rest of the swing from the top, the ball, the cameras. */
+  /** Plays a shot: the live swing runs on into the ball, then the flight and the cameras. */
   playShot(shot: ShotResult, cb: ShotPlayback = {}) {
     const putt = !!CLUBS[shot.club].putter;
-    const trace = shot.trace && shot.trace.th.length > 2 ? shot.trace : standardTrace(putt);
-    // swing from the top of the backswing (live it went there already)
-    let from = 0;
-    for (let i = 0; i <= trace.impact; i++) if (trace.th[i] > trace.th[from]) from = i;
+    const recorded = shot.trace && shot.trace.th.length > 2;
+    const trace = recorded ? swingOut(shot.trace!, putt) : standardTrace(putt);
+    const from = takeOver(trace, this.liveTheta, recorded ? this.liveTop : 0);
     this.club = shot.club;
     this.at = { x: shot.from[0], y: shot.from[1] };
     this.view = 'face';
@@ -838,7 +840,8 @@ export class GolfStage {
       }
       if (p.flying) this.flyBall(p, dt);
     } else {
-      this.liveTheta += (this.liveGoal - this.liveTheta) * Math.min(1, dt * 14);
+      this.liveTheta += (this.liveGoal - this.liveTheta) * Math.min(1, dt * LIVE_K);
+      this.liveTop = Math.max(this.liveTop, this.liveTheta);
       theta = this.liveTheta;
     }
     if (this.golfer && this.golferSprite) {

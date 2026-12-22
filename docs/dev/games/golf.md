@@ -3,8 +3,8 @@
 Game id `golf` · [Player docs](../../games/golf.md) · general module contract:
 [Writing a game](../../../server/games/README.md)
 
-The swing is **measured on the phone, simulated on the server and replayed on the TV**, like
-Bowling. `pausable: false`, `needs: ['motion']`, `beta: true`.
+The swing is **measured on the phone, simulated on the server and played on the TV**, like
+Bowling; the TV joins the live swing and the shot into one. `pausable: false`, `needs: ['motion']`, `beta: true`.
 
 ## Files
 
@@ -30,11 +30,17 @@ Bowling. `pausable: false`, `needs: ['motion']`, `beta: true`.
    address (the phone's top edge, pointing at the ball).
 3. **Swing plane** – the rotation axis N of the swing (from the calibration; live from the
    principal axis of the first motion). θ = the angle turned about N since the address
-   (+ = backswing). The phone streams θ to the TV (about 16 Hz) – the avatar swings with it.
+   (+ = backswing). The phone streams θ to the TV (about 20 Hz) – the avatar swings with it.
 4. **Impact** – θ crosses 0 on the way down: club speed = angular rate × shaft length; face =
    twist of the phone about the shaft relative to the address; path = direction of the motion at
    the impact relative to the target line; contact from the shaft angle; tempo from the times of
-   backswing and downswing; the follow-through is measured for another 650 ms.
+   backswing and downswing; the follow-through is measured for another 650 ms at most.
+   The shot goes out as soon as the rest of the follow-through can't change it (`strike()`: past
+   `followMin`, a putt once it is surely a shot) – a few hundredths of a second after the impact.
+   The TV takes over the live club where it is in the downswing (`takeOver`), so the live swing
+   runs on into the ball, and lets it swing out (`swingOut`). Only a club stopped at the ball
+   waits for the end of the swing. The calibration swings are measured to the end (the axis check
+   needs the still phone after the swing) and are replayed from the top.
 5. **Calibration** – three ordinary swings: after each, the swing axis and "up" at the address
    are taken into phone coordinates (q0⁻¹) and averaged; they give the handedness and the target
    direction. The raw gyro samples of each swing decide the browser's axis order (only the right

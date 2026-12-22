@@ -39,6 +39,7 @@ test('test impact: shared code runs every test that loads it – also through th
 test('test impact: client code runs the browser tests and its unit tests', () => {
   const browser = [
     'browser',
+    'browser-golf',
     'browser-kanu',
     'browser-lobby',
     'browser-music',
