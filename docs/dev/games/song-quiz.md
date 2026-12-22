@@ -5,13 +5,13 @@ Game id `songs` · [Player docs](../../games/song-quiz.md) · general module con
 
 ## Files
 
-| File                                                                  |                                                                                                                                  |
-| --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------- |
-| [`shared/games/songs.ts`](../../../shared/games/songs.ts)             | contract: `SongHostView` (`intro`, `listen`, `reveal`), `SongPlayerView` (`place`, `year`, `reveal` …), `SongSource`, `SongCard` |
-| [`server/games/songs/index.ts`](../../../server/games/songs/index.ts) | `SongQuiz`, `slotCorrect`, `yearPoints`                                                                                          |
-| [`server/games/songs/match.ts`](../../../server/games/songs/match.ts) | forgiving title/artist matching                                                                                                  |
-| [`server/music.ts`](../../../server/music.ts)                         | `MusicLibrary` (`ctx.music`): song lists, yt-dlp downloads, `library.json`                                                       |
-| [`client/games/songs/`](../../../client/games/songs/)                 | `host.ts`, `player.ts` (timeline / year input), `song-player.ts` (audio file or YouTube embed)                                   |
+| File                                                                  |                                                                                                                                           |
+| --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------- |
+| [`shared/games/songs.ts`](../../../shared/games/songs.ts)             | contract: `SongHostView` (`intro`, `listen`, `reveal`), `SongPlayerView` (`place`, `year`, `rival`, `reveal` …), `SongSource`, `SongCard` |
+| [`server/games/songs/index.ts`](../../../server/games/songs/index.ts) | `SongQuiz`, `slotCorrect`, `yearPoints`                                                                                                   |
+| [`server/games/songs/match.ts`](../../../server/games/songs/match.ts) | forgiving title/artist matching                                                                                                           |
+| [`server/music.ts`](../../../server/music.ts)                         | `MusicLibrary` (`ctx.music`): song lists, yt-dlp downloads, `library.json`                                                                |
+| [`client/games/songs/`](../../../client/games/songs/)                 | `host.ts`, `player.ts` (timeline / year input), `song-player.ts` (audio file or YouTube embed)                                            |
 
 ## The music library
 
@@ -45,7 +45,23 @@ intro (14 s) → listen: cue (≤ 10 s) → clip (clipTime) ─(all done)→ rev
 - `startOffset()`: the song file's start, or `auto` ≈ a third into the song (usually the chorus),
   `start` or `random`.
 - Phone messages: `place` (slot in the timeline) or `year`, `name` (title + artist, once), `buy`
-  (3 coins, timeline only), `decade` (1 coin hint).
+  (3 coins, timeline only), `decade` (1 coin hint); with teams also `skip`, `steal` and `pass`.
+
+## Teams
+
+`teams: { optional: true }`: with teams in the lobby, `players` holds one `SongPlayer` per team
+(key `team<id>`, `unitId(pid)`) instead of one per person, so timeline, coins and answers are shared.
+
+- `turn` is the key of the team whose song it is (`nextTurn()` skips teams with nobody online). Its
+  phones show `place` / `year`, the others `rival`; `onPlayer` ignores everything but `name`,
+  `steal` and `pass` from the others.
+- The answer of the team at turn starts the **closing** phase (`CLOSING_MS`, 12 s, still the `listen`
+  screen): the last chance to name or steal. It ends early when every online team is done (named
+  and nothing left to bet, or `pass`).
+- `skip` (1 coin) draws another song for the same turn and round; the view keys count `played`
+  songs, so the TV starts the new clip.
+- `steal` (setting, timeline mode): bets are kept in `steals`, one per gap. At the reveal the first
+  bet on a right gap gets the card, but only if the team at turn was wrong.
 
 ## Rules in code
 
@@ -65,5 +81,5 @@ intro (14 s) → listen: cue (≤ 10 s) → clip (clipTime) ─(all done)→ rev
 ## Tests
 
 [`test/songs.test.ts`](../../../test/songs.test.ts) (song file parsing, YouTube ids, fuzzy
-matching, timeline slots and year points), plus the e2e and demo suites
+matching, timeline slots and year points, team mode), plus the e2e and demo suites
 ([`test/helpers.ts`](../../../test/helpers.ts) starts servers with temporary mount folders).

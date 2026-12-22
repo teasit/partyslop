@@ -743,6 +743,82 @@ test('song quiz: timeline mode with local files, tokens, buying', { timeout: 90_
   host.close();
 });
 
+test('song quiz in teams: the lobby picks them, they take turns', { timeout: 60_000 }, async () => {
+  const { host, phones } = await setupTable(['Ria', 'Bob', 'Tea']);
+  host.send({ t: 'select', gameId: 'songs' });
+  await host.wait((m) => m.t === 'room' && m.selectedGame === 'songs' && m.teams.optional);
+  host.send({ t: 'teamMode', on: true });
+  await host.wait((m) => m.t === 'room' && m.teams.enabled, 3000, 'teams on');
+  for (const [i, ph] of phones.entries()) ph.ws.send({ t: 'team', team: i === 1 ? 1 : 0 });
+  await host.wait(
+    (m) => m.t === 'room' && phones.every((p, i) => m.teams.of[p.pid] === (i === 1 ? 1 : 0)),
+    3000,
+    'teams picked',
+  );
+  host.send({ t: 'settings', gameId: 'songs' });
+  const settings = await host.wait((m) => m.t === 'settings' && m.gameId === 'songs');
+  const custom = settings.schema.find((f) => f.key === 'sets').options.find((o) => o.custom);
+  host.send({
+    t: 'start',
+    gameId: 'songs',
+    settings: { mode: 'timeline', rounds: 3, target: 3, clipTime: 10, sets: [custom.value] },
+  });
+  const intro = (await host.view('intro')).view.data;
+  assert.equal(intro.teams.length, 2);
+  assert.equal(intro.steal, false, 'stealing is off by default');
+  host.send({ t: 'next' });
+
+  const byFile = new Map(SONGS.map((s) => [s.file, s]));
+  // red (Ria, Tea) knows every song, blue never answers
+  for (let round = 1; round <= 3; round++) {
+    const l = await host.wait(
+      (m) => m.t === 'view' && m.view?.data?.screen === 'listen' && m.view.data.round === round,
+      8000,
+      `listen ${round}`,
+    );
+    const d = l.view.data;
+    const red = round % 2 === 1;
+    assert.equal(d.turn.team.id, red ? 0 : 1);
+    host.send({ t: 'game', a: 'playing', round });
+    const seen = (i: number, screen: string) =>
+      phones[i].ws.wait(
+        (m) => m.t === 'view' && m.view?.data?.screen === screen && m.view.data.round === round,
+        5000,
+        `${screen} ${round}`,
+      );
+    const mine = (await seen(2, red ? 'place' : 'rival')).view.data;
+    await seen(1, red ? 'rival' : 'place');
+    if (red) {
+      const song = byFile.get(decodeURIComponent(d.source.url.split('/').pop()))!;
+      const at = mine.timeline.findIndex((c) => c.year > song.year);
+      phones[2].ws.send({ t: 'game', a: 'place', slot: at < 0 ? mine.timeline.length : at });
+      await host.wait(
+        (m) => m.view?.data?.turn?.closing && m.view.data.round === round,
+        3000,
+        'closing',
+      );
+      // everybody is done: the reveal comes at once
+      phones[0].ws.send({ t: 'game', a: 'pass' });
+      phones[1].ws.send({ t: 'game', a: 'pass' });
+    } else host.send({ t: 'next' });
+    await host.wait(
+      (m) => m.view?.data?.screen === 'reveal' && m.view.data.round === round,
+      5000,
+      `reveal ${round}`,
+    );
+    host.send({ t: 'next' });
+  }
+  const pod = await host.view('podium', 15000);
+  assert.equal(pod.view.teams.find((tm) => tm.id === 0).score, 32);
+  assert.deepEqual(
+    pod.view.ranking.map((r) => r.rank),
+    [1, 1, 3],
+  );
+  host.send({ t: 'lobby' });
+  for (const ph of phones) ph.ws.close();
+  host.close();
+});
+
 test(
   'wer bin ich: one guess per hint, first correct guess wins, letters, no winner',
   { timeout: 90_000 },

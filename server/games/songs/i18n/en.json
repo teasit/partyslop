@@ -8,7 +8,8 @@
     "clipTime": "Listening time",
     "startAt": "Excerpt",
     "library": "Music",
-    "sets": "Song lists"
+    "sets": "Song lists",
+    "steal": "Steal cards (teams, timeline only)"
   },
   "modes": {
     "timeline": "Timeline",
@@ -42,7 +43,15 @@
     "timeline4": "Recognized the title AND the artist? +1 coin. 3 coins buy a card, 1 coin reveals the decade.",
     "year1": "A song plays – type the year it came out.",
     "year2": "Exact: 5 points · ±1: 3 · ±3: 2 · ±5: 1 point.",
-    "year3": "Recognized the title or the artist? +1 extra point each!"
+    "year3": "Recognized the title or the artist? +1 extra point each!",
+    "team1": "The teams take turns. Each team shares one timeline with a starting card.",
+    "team2": "Your song? Talk it over and slot it in – one phone is enough. Correct: keep the card! {target} cards win.",
+    "team3": "The others guess along: recognized the title AND the artist? +1 coin, whoever's turn it is.",
+    "team4": "The team at turn can spend coins: 1 = another song, 1 = the decade, 3 = buy the card.",
+    "team5": "Placed wrongly? The others bet 1 coin on another spot – whoever is right steals the card!",
+    "teamYear1": "The teams take turns. Only the team at turn types the year and scores points.",
+    "teamYear3": "Recognized the title or the artist? +1 point each for the team at turn.",
+    "teamYear4": "The others guess along: title AND artist earn them +1 coin."
   },
   "round": "Song {n}/{total}",
   "listen": "Listen closely…",
@@ -87,7 +96,25 @@
     "before": "earlier",
     "later": "later",
     "wait": "Back in a moment…",
-    "target": "Goal: {n} cards"
+    "target": "Goal: {n} cards",
+    "teamTimeline": "Your team's timeline",
+    "theirTimeline": "Timeline of {team}",
+    "yourTurn": "{team}: your turn!",
+    "rivalTurn": "It's {team}'s turn",
+    "rivalHint": "Guess along: title and artist earn you a coin.",
+    "skip": "Another song {n}",
+    "pass": "Continue",
+    "passed": "The answer is coming…",
+    "placedTeam": "Placed!",
+    "stealHint": "Placed wrongly? Tap the right spot!",
+    "steal": "Steal card {n}",
+    "stealSent": "Coin placed!",
+    "taken": "taken",
+    "stolen": "Card stolen!",
+    "stealMissed": "Not stolen – the coin is gone.",
+    "rivalRight": "{team} got it right.",
+    "rivalWrong": "{team} got it wrong.",
+    "rivalPoints": "{team}: +{n} points"
   },
   "stats": {
     "played": "Song Quiz played",
@@ -110,5 +137,9 @@
   "errors": {
     "notEnough": "Too few playable songs. Pick more lists or check the music settings.",
     "downloading": "The songs are being downloaded right now – please start again in a moment (see the song lists for progress)."
-  }
+  },
+  "turn": "{team}: your turn",
+  "closing": "Last chance for the others!",
+  "stolen": "stolen!",
+  "stealMissed": "failed to steal"
 }

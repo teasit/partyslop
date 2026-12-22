@@ -4,7 +4,7 @@ import { countEntries, builtinDir, gameError, freshFirst, loadTextSets } from '.
 import { parseSongFile, type MusicLibrary, type Song } from '../../music.ts';
 import type { GameDef, HostMsg } from '../../types.ts';
 import type { ContentReport } from '../../report.ts';
-import type { SchemaField, SettingOption } from '../../../shared/protocol.ts';
+import type { SchemaField, SettingOption, Team } from '../../../shared/protocol.ts';
 import type {
   Named,
   SongCard,
@@ -14,14 +14,17 @@ import type {
   SongResult,
   SongSettings,
   SongSource,
+  SongTurn,
   SongTypes,
 } from '../../../shared/games/songs.ts';
 import { songsBot } from './bot.ts';
 
 type DeckSong = Song & { listTitle: string; listIcon: string; listCustom: boolean };
 
-/** A player's state during the game. */
+/** A player's state during the game – in team mode a team's: they share timeline, coins and points. */
 interface SongPlayer {
+  /** null: a single player */
+  team: Team | null;
   timeline: SongCard[];
   tokens: number;
   points: number;
@@ -29,8 +32,14 @@ interface SongPlayer {
   streak: number;
   answer: { slot?: number; year?: number; at: number; bought?: boolean } | null;
   named: Named | null;
+  /** who typed it */
+  namedBy: string | null;
   decade: number | null;
   bought: boolean;
+  /** team mode, another team's song: the gap the coin is on */
+  steal: number | null;
+  /** team mode: no more time needed */
+  passed: boolean;
   result?: SongResult | null;
 }
 
@@ -45,6 +54,10 @@ const MAX_TOKENS = 5;
 const START_TOKENS = 2;
 const BUY_COST = 3;
 const DECADE_COST = 1;
+const SKIP_COST = 1;
+const STEAL_COST = 1;
+/** Team mode: after the team at turn has answered, the others have this long to name or steal. */
+const CLOSING_MS = 12_000;
 
 /** Is `year` correct between the neighbours of `slot` in a sorted timeline? */
 export function slotCorrect(timeline: { year: number }[], slot: number, year: number): boolean {
@@ -79,7 +92,16 @@ class SongQuiz extends RoundGame<SongTypes, SongSettings> {
   round = 0;
   /** keys of the songs played */
   played: string[] = [];
+  /** by player id, in team mode by team key (`unitId`) */
   players = new Map<string, SongPlayer>();
+  /** the teams, empty: everybody plays for themselves */
+  teams: Team[];
+  /** team mode: the key of the team whose song it is */
+  turn: string | null = null;
+  /** team mode: the team at turn has answered (CLOSING_MS runs) */
+  closing = false;
+  /** team mode: who bet on which gap, first come first served */
+  steals: { id: string; slot: number }[] = [];
   song!: DeckSong;
   source: SongSource | null = null;
   startAt: number | null = null;
@@ -94,6 +116,7 @@ class SongQuiz extends RoundGame<SongTypes, SongSettings> {
   constructor(ctx: SongQuiz['ctx'], s: SongSettings, music: MusicLibrary) {
     super(ctx, s);
     this.music = music;
+    this.teams = ctx.teams();
     const lists = music.loadLists().filter((l) => s.sets.includes(l.id));
     const seen = new Set<string>();
     // downloaded songs first: streaming depends on the TV's line and on YouTube (ads without Premium)
@@ -112,7 +135,7 @@ class SongQuiz extends RoundGame<SongTypes, SongSettings> {
         });
       }
     }
-    const players = ctx.participants().length;
+    const players = this.teams.length || ctx.participants().length;
     const needed = s.mode === 'timeline' ? players + 3 : 3;
     if (files.length + streams.length < needed) {
       // kick off downloads for the selected lists so the next attempt works
@@ -134,26 +157,49 @@ class SongQuiz extends RoundGame<SongTypes, SongSettings> {
     return this.deck.shift() || null;
   }
 
-  addPlayer(pid: string) {
+  /** Who a phone plays for: the player, or their team. */
+  unitId(pid: string): string {
+    return this.teams.length ? `team${this.ctx.teamOf(pid)}` : pid;
+  }
+
+  /** The people behind an entry of `players`. */
+  members(id: string): string[] {
+    return this.players.get(id)?.team?.members ?? [id];
+  }
+
+  online(id: string): boolean {
+    return this.members(id).some((pid) => this.ctx.isOnline(pid));
+  }
+
+  unitName(id: string): string {
+    return this.players.get(id)?.team?.name ?? this.pname(id);
+  }
+
+  addPlayer(id: string, team: Team | null = null) {
     const st: SongPlayer = {
+      team,
       timeline: [],
       tokens: START_TOKENS,
       points: 0,
       streak: 0,
       answer: null,
       named: null,
+      namedBy: null,
       decade: null,
       bought: false,
+      steal: null,
+      passed: false,
     };
     if (this.s.mode === 'timeline') {
       const c = this.draw();
       if (c) st.timeline.push(card(c));
     }
-    this.players.set(pid, st);
+    this.players.set(id, st);
   }
 
   override start() {
-    for (const pid of this.ctx.participants()) this.addPlayer(pid);
+    if (this.teams.length) for (const tm of this.teams) this.addPlayer(`team${tm.id}`, tm);
+    else for (const pid of this.ctx.participants()) this.addPlayer(pid);
     this.phase = 'intro';
     this.introEndsAt = Date.now() + INTRO_MS;
     this.queueNext();
@@ -161,13 +207,18 @@ class SongQuiz extends RoundGame<SongTypes, SongSettings> {
     this.after(INTRO_MS, () => this.nextRound());
   }
 
+  /** The most songs of a game – with teams a round is one song for each of them. */
+  maxSongs(): number {
+    return this.s.rounds * (this.teams.length || 1);
+  }
+
   rounds(): number {
-    return Math.min(this.s.rounds, this.round + this.deck.length + (this.next ? 1 : 0));
+    return Math.min(this.maxSongs(), this.round + this.deck.length + (this.next ? 1 : 0));
   }
 
   /** Is the game over after this round? */
   over(): boolean {
-    return this.round >= this.s.rounds || this.winners().length > 0;
+    return this.round >= this.maxSongs() || this.winners().length > 0;
   }
 
   /**
@@ -177,6 +228,10 @@ class SongQuiz extends RoundGame<SongTypes, SongSettings> {
   queueNext() {
     this.next = null;
     if (this.over()) return;
+    this.prepareNext();
+  }
+
+  prepareNext() {
     const song = this.draw();
     if (!song) return;
     const source = this.music.playable(song);
@@ -188,6 +243,16 @@ class SongQuiz extends RoundGame<SongTypes, SongSettings> {
     return n?.source ? { source: n.source, startAt: n.startAt } : null;
   }
 
+  /** The team after the current one; teams without anybody online are skipped. */
+  nextTurn(): string | null {
+    if (!this.teams.length) return null;
+    const ids = [...this.players.keys()];
+    const from = this.turn === null ? 0 : ids.indexOf(this.turn) + 1;
+    const order = ids.map((_, i) => ids[(from + i) % ids.length]);
+    return order.find((id) => this.online(id)) ?? order[0];
+  }
+
+  /** The keys of those who have enough cards. */
   winners(): string[] {
     if (this.s.mode !== 'timeline') return [];
     return [...this.players]
@@ -195,10 +260,13 @@ class SongQuiz extends RoundGame<SongTypes, SongSettings> {
       .map(([pid]) => pid);
   }
 
-  nextRound(): void {
+  nextRound(turn = this.nextTurn()): void {
     const next = this.next;
     if (this.over() || !next) return this.finish();
     this.next = null;
+    this.turn = turn;
+    this.closing = false;
+    this.steals = [];
     this.song = next.song;
     this.round++;
     this.played.push(this.song.key);
@@ -210,7 +278,16 @@ class SongQuiz extends RoundGame<SongTypes, SongSettings> {
         : this.startOffset(this.song, this.source);
     this.phase = 'listen';
     for (const st of this.players.values())
-      Object.assign(st, { answer: null, named: null, decade: null, bought: false, result: null });
+      Object.assign(st, {
+        answer: null,
+        named: null,
+        namedBy: null,
+        decade: null,
+        bought: false,
+        steal: null,
+        passed: false,
+        result: null,
+      } satisfies Partial<SongPlayer>);
     // the TV starts the clip; the phones stay on the last screen until it plays
     this.cueing = true;
     this.ctx.host(this.hostView());
@@ -244,7 +321,49 @@ class SongQuiz extends RoundGame<SongTypes, SongSettings> {
     return dur ? Math.round(Math.min(Math.max(dur * 0.3, 20), 75)) : null;
   }
 
+  /** Team mode: the team at turn pays for another song, it stays their turn. */
+  skipSong() {
+    this.round--;
+    this.prepareNext();
+    this.nextRound(this.turn);
+    // the clip was not loaded ahead: nobody should look at the old song's screen meanwhile
+    this.pushViews();
+  }
+
+  canSkip(id: string): boolean {
+    const st = this.players.get(id);
+    return !!st && id === this.turn && !st.answer && st.tokens >= SKIP_COST && this.deck.length > 0;
+  }
+
+  /** Team mode: the song may be stolen now (by a team other than the one at turn). */
+  stealable(): boolean {
+    const turn = this.turn === null ? null : this.players.get(this.turn);
+    return this.s.steal && this.s.mode === 'timeline' && !!turn && !turn.bought;
+  }
+
+  /** The team at turn has answered: the others get a last chance to name or steal the song. */
+  startClosing() {
+    this.closing = true;
+    this.endsAt = Date.now() + CLOSING_MS;
+    this.after(CLOSING_MS + 300, () => this.reveal());
+  }
+
   checkAllDone() {
+    if (this.teams.length) {
+      if (!this.closing) return;
+      const canBet = this.stealable();
+      const open = [...this.players].some(
+        ([id, st]) =>
+          this.online(id) &&
+          !st.passed &&
+          !(
+            st.named &&
+            (id === this.turn || !canBet || st.steal !== null || st.tokens < STEAL_COST)
+          ),
+      );
+      if (!open) this.after(1500, () => this.reveal());
+      return;
+    }
     const open = this.ctx
       .onlineParticipants()
       .filter((pid) => this.players.get(pid)?.answer == null);
@@ -252,9 +371,32 @@ class SongQuiz extends RoundGame<SongTypes, SongSettings> {
   }
 
   onPlayer(pid: string, msg: SongTypes['playerMsg']) {
-    const st = this.players.get(pid);
+    const id = this.unitId(pid);
+    const st = this.players.get(id);
     if (!st || this.phase !== 'listen' || this.cueing) return;
-    if (msg.a === 'place' && this.s.mode === 'timeline' && st.answer == null) {
+    // another team's song: name it, bet on another gap, or wait
+    const rival = this.turn !== null && id !== this.turn;
+    if (rival && !['name', 'steal', 'pass'].includes(msg.a)) return;
+    if (msg.a === 'skip') {
+      if (!this.canSkip(id)) return;
+      st.tokens -= SKIP_COST;
+      this.ctx.hostEvent({ e: 'skip', pid });
+      return this.skipSong();
+    }
+    if (msg.a === 'pass') {
+      if (!this.closing || st.passed) return;
+      st.passed = true;
+    } else if (msg.a === 'steal') {
+      const turn = this.turn === null ? null : this.players.get(this.turn)!;
+      const slot = Math.floor(Number(msg.slot));
+      if (!rival || !turn || !this.closing || !this.stealable()) return;
+      if (st.steal !== null || st.passed || st.tokens < STEAL_COST) return;
+      if (!(slot >= 0 && slot <= turn.timeline.length) || slot === turn.answer?.slot) return;
+      if (this.steals.some((x) => x.slot === slot)) return;
+      st.tokens -= STEAL_COST;
+      st.steal = slot;
+      this.steals.push({ id, slot });
+    } else if (msg.a === 'place' && this.s.mode === 'timeline' && st.answer == null) {
       const slot = Math.floor(Number(msg.slot));
       if (!(slot >= 0 && slot <= st.timeline.length)) return;
       st.answer = { slot, at: this.ctx.elapsed(pid, this.startedAt) };
@@ -271,6 +413,7 @@ class SongQuiz extends RoundGame<SongTypes, SongSettings> {
         typedTitle: String(msg.title || '').slice(0, 60),
         typedArtist: String(msg.artist || '').slice(0, 60),
       };
+      st.namedBy = pid;
     } else if (
       msg.a === 'buy' &&
       this.s.mode === 'timeline' &&
@@ -295,8 +438,13 @@ class SongQuiz extends RoundGame<SongTypes, SongSettings> {
       st.tokens -= DECADE_COST;
       st.decade = Math.floor(this.song.year / 10) * 10;
     } else return;
-    this.ctx.player(pid, this.playerView(pid));
-    this.ctx.host(this.hostView());
+    if (id === this.turn && st.answer && !this.closing) this.startClosing();
+    // teammates share the screen's state, the others see where the song was put
+    if (this.teams.length) this.pushViews();
+    else {
+      this.ctx.player(pid, this.playerView(pid));
+      this.ctx.host(this.hostView());
+    }
     this.ctx.hostEvent({ e: msg.a, pid });
     this.checkAllDone();
   }
@@ -305,7 +453,16 @@ class SongQuiz extends RoundGame<SongTypes, SongSettings> {
     if (this.phase !== 'listen') return;
     this.phase = 'reveal';
     const { ctx, song } = this;
-    for (const [pid, st] of this.players) {
+    // before the timelines change: who found the right gap if the team at turn did not
+    const turn = this.turn === null ? null : this.players.get(this.turn)!;
+    const missed =
+      turn?.answer?.slot !== undefined && !slotCorrect(turn.timeline, turn.answer.slot, song.year);
+    const thief = missed
+      ? this.steals.find((x) => slotCorrect(turn!.timeline, x.slot, song.year))?.id
+      : undefined;
+    for (const [id, st] of this.players) {
+      const members = this.members(id);
+      const rival = turn !== null && st !== turn;
       const r: SongResult = {
         correct: false,
         points: 0,
@@ -313,7 +470,13 @@ class SongQuiz extends RoundGame<SongTypes, SongSettings> {
         named: st.named,
         bought: st.bought,
       };
-      if (this.s.mode === 'timeline') {
+      if (rival) {
+        if (st.steal !== null) r.correct = r.steal = id === thief;
+        if (r.steal) {
+          const slot = st.timeline.findIndex((c) => c.year > song.year);
+          st.timeline.splice(slot < 0 ? st.timeline.length : slot, 0, card(song));
+        }
+      } else if (this.s.mode === 'timeline') {
         if (st.answer?.slot !== undefined) {
           const slot = st.answer.slot;
           r.slot = slot;
@@ -323,31 +486,34 @@ class SongQuiz extends RoundGame<SongTypes, SongSettings> {
             st.timeline.splice(slot, 0, card(song));
             if (!st.bought) {
               st.streak++;
-              ctx.stat(pid, 'placed');
-              if (st.streak === 5) ctx.unlock(pid, 'streak5');
-              if (song.year < 1970) ctx.unlock(pid, 'oldie');
+              for (const pid of members) {
+                ctx.stat(pid, 'placed');
+                if (st.streak === 5) ctx.unlock(pid, 'streak5');
+                if (song.year < 1970) ctx.unlock(pid, 'oldie');
+              }
             }
           } else st.streak = 0;
         } else st.streak = 0;
-        if (st.named?.title && st.named?.artist && st.tokens < MAX_TOKENS) {
-          st.tokens++;
-          r.token = true;
-        }
       } else {
         if (st.answer?.year !== undefined) {
           r.guess = st.answer.year;
           r.diff = Math.abs(st.answer.year - song.year);
           r.points = yearPoints(r.diff);
           r.correct = r.diff === 0;
-          if (r.correct) ctx.unlock(pid, 'perfect_year');
+          if (r.correct) for (const pid of members) ctx.unlock(pid, 'perfect_year');
         }
         if (st.named?.title) r.points += 1;
         if (st.named?.artist) r.points += 1;
         st.points += r.points;
       }
       if (st.named?.title && st.named?.artist) {
-        ctx.unlock(pid, 'name_that_tune');
-        ctx.stat(pid, 'named');
+        // year mode: naming gives points, but only to those whose song it is
+        if ((rival || this.s.mode === 'timeline') && st.tokens < MAX_TOKENS) {
+          st.tokens++;
+          r.token = true;
+        }
+        ctx.unlock(st.namedBy!, 'name_that_tune');
+        ctx.stat(st.namedBy!, 'named');
       }
       st.result = r;
     }
@@ -364,23 +530,25 @@ class SongQuiz extends RoundGame<SongTypes, SongSettings> {
         song: `${song.artist} – ${song.title}`,
         jahr: song.year,
         tipps: [...this.players]
-          .filter(([, st]) => st.result)
-          .map(([pid, st]) => {
+          // team mode: only the team at turn has a guess
+          .filter(([id, st]) => st.result && (this.turn === null || id === this.turn))
+          .map(([id, st]) => {
             const r = st.result!;
             return timeline
               ? {
-                  name: this.pname(pid),
+                  name: this.unitName(id),
                   richtigEinsortiert: r.correct,
                   titelUndInterpret: !!(r.named?.title && r.named?.artist) || undefined,
                 }
               : {
-                  name: this.pname(pid),
+                  name: this.unitName(id),
                   jahr: r.guess,
                   abweichung: r.diff,
                   titel: !!r.named?.title || undefined,
                   interpret: !!r.named?.artist || undefined,
                 };
           }),
+        geklautVon: thief && this.unitName(thief),
       },
       weight: 0.8,
       stale: () => this.round !== round,
@@ -391,9 +559,10 @@ class SongQuiz extends RoundGame<SongTypes, SongSettings> {
     const { ctx } = this;
     this.phase = 'done';
     const timeline = this.s.mode === 'timeline';
-    const ranking = [...this.players].map(([pid, st]) => ({
-      id: pid,
-      score: timeline ? st.timeline.length * 10 + st.tokens : st.points,
+    const score = (st: SongPlayer) => (timeline ? st.timeline.length * 10 + st.tokens : st.points);
+    const ranking = [...this.players].map(([id, st]) => ({
+      id,
+      score: score(st),
       label: timeline
         ? ctx.t('songs.cardsLabel', { n: st.timeline.length })
         : ctx.t('common.points', { n: st.points }),
@@ -401,13 +570,23 @@ class SongQuiz extends RoundGame<SongTypes, SongSettings> {
     ranking.sort((a, b) => b.score - a.score);
     const best = ranking[0];
     if (best && ranking.filter((r) => r.score === best.score).length === 1) {
-      if (ranking.length >= 3) ctx.unlock(best.id, 'song_champ');
-      if (timeline && this.players.get(best.id)!.timeline.length >= this.s.target)
-        ctx.unlock(best.id, 'historian');
+      const members = this.members(best.id);
+      const people = ranking.reduce((n, r) => n + this.members(r.id).length, 0);
+      for (const pid of members) {
+        if (people - members.length >= 2) ctx.unlock(pid, 'song_champ');
+        if (timeline && this.players.get(best.id)!.timeline.length >= this.s.target)
+          ctx.unlock(pid, 'historian');
+      }
     }
     ctx.content().markUsed(this.played);
     ctx.save();
-    ctx.finish(ranking);
+    if (!this.teams.length) return ctx.finish(ranking);
+    ctx.finish(
+      ranking.flatMap((r) => this.members(r.id).map((id) => ({ ...r, id }))),
+      {
+        teams: [...this.players.values()].map((st) => ({ id: st.team!.id, score: score(st) })),
+      },
+    );
   }
 
   report() {
@@ -435,6 +614,20 @@ class SongQuiz extends RoundGame<SongTypes, SongSettings> {
     for (const pid of this.ctx.participants()) this.ctx.player(pid, this.playerView(pid));
   }
 
+  hostTurn(): SongTurn | null {
+    if (this.turn === null) return null;
+    const st = this.players.get(this.turn)!;
+    return {
+      pid: this.turn,
+      team: st.team!,
+      timeline: st.timeline.map((c) => c.year),
+      placed: st.answer?.slot ?? null,
+      bought: st.bought,
+      closing: this.closing,
+      steals: this.steals.map((x) => ({ team: this.players.get(x.id)!.team!, slot: x.slot })),
+    };
+  }
+
   hostView(): SongHostView {
     const base = {
       mode: this.s.mode,
@@ -449,9 +642,12 @@ class SongQuiz extends RoundGame<SongTypes, SongSettings> {
         key: 'intro',
         endsAt: this.introEndsAt,
         next: this.cue(),
+        teams: this.teams,
+        steal: this.s.steal,
       };
     const players = [...this.players].map(([pid, st]) => ({
       pid,
+      team: st.team,
       cards: st.timeline.length,
       timeline: st.timeline.map((c) => c.year),
       tokens: st.tokens,
@@ -462,7 +658,8 @@ class SongQuiz extends RoundGame<SongTypes, SongSettings> {
     }));
     const shared = {
       ...base,
-      key: `${this.phase}${this.round}`,
+      // a skipped song has the same round
+      key: `${this.phase}${this.played.length}`,
       players,
       list: { title: this.song.listTitle, icon: this.song.listIcon },
     };
@@ -473,6 +670,7 @@ class SongQuiz extends RoundGame<SongTypes, SongSettings> {
         source: this.source,
         startAt: this.startAt,
         clip: this.s.clipTime,
+        turn: this.hostTurn(),
         endsAt: this.cueing ? null : this.endsAt,
       };
     }
@@ -481,12 +679,14 @@ class SongQuiz extends RoundGame<SongTypes, SongSettings> {
       screen: 'reveal',
       song: card(this.song),
       winners: this.winners(),
+      turn: this.turn,
       next: this.cue(),
     };
   }
 
   playerView(pid: string): SongPlayerView {
-    const st = this.players.get(pid);
+    const id = this.unitId(pid);
+    const st = this.players.get(id);
     if (!st) return { screen: 'wait', key: 'wait' };
     if (this.phase === 'intro')
       return {
@@ -496,7 +696,11 @@ class SongQuiz extends RoundGame<SongTypes, SongSettings> {
         target: this.s.target,
         timeline: st.timeline,
         tokens: st.tokens,
+        team: st.team,
+        steal: this.s.steal,
       };
+    const turn = this.turn === null ? null : this.players.get(this.turn)!;
+    const rival = turn !== null && st !== turn;
     const base = {
       round: this.round,
       rounds: this.rounds(),
@@ -505,21 +709,41 @@ class SongQuiz extends RoundGame<SongTypes, SongSettings> {
       points: st.points,
       target: this.s.target,
       mode: this.s.mode,
+      teams: turn && { mine: st.team!, turn: turn.team! },
     };
     // a late joiner while the TV starts the clip
     if (this.phase === 'listen' && this.cueing) return { screen: 'wait', key: 'wait' };
+    if (this.phase === 'listen' && rival) {
+      return {
+        ...base,
+        screen: 'rival',
+        key: `l${this.played.length}`,
+        endsAt: this.endsAt,
+        closing: this.closing,
+        passed: st.passed,
+        named: st.named != null,
+        theirs: turn.timeline,
+        placed: turn.answer?.slot ?? null,
+        steal: this.stealable()
+          ? { cost: STEAL_COST, mine: st.steal, taken: this.steals.map((x) => x.slot) }
+          : null,
+      };
+    }
     if (this.phase === 'listen') {
       return {
         ...base,
         screen: this.s.mode === 'timeline' ? 'place' : 'year',
-        key: `l${this.round}`,
+        key: `l${this.played.length}`,
+        closing: this.closing,
+        passed: st.passed,
         endsAt: this.endsAt,
         placed: st.answer?.slot ?? null,
         guess: st.answer?.year ?? null,
         bought: st.bought,
         decade: st.decade,
         named: st.named != null,
-        costs: { buy: BUY_COST, decade: DECADE_COST },
+        costs: { buy: BUY_COST, decade: DECADE_COST, skip: SKIP_COST },
+        canSkip: this.canSkip(id),
       };
     }
     return {
@@ -528,6 +752,7 @@ class SongQuiz extends RoundGame<SongTypes, SongSettings> {
       key: `r${this.round}`,
       song: card(this.song),
       result: st.result ?? null,
+      turnResult: rival ? (turn.result ?? null) : null,
     };
   }
 }
@@ -553,6 +778,8 @@ const songs: GameDef<SongSettings, SongTypes> = {
   icon: '🎵',
   minPlayers: 1,
   maxPlayers: 16,
+  // everybody for themselves by default; the lobby can switch to teams that take turns
+  teams: { min: 2, max: 4, minPerTeam: 1, optional: true },
   screen: 'shared',
   achievements: [
     { id: 'name_that_tune', icon: '🎤' },
@@ -619,6 +846,7 @@ const songs: GameDef<SongSettings, SongTypes> = {
           { value: 'random', label: t('songs.startAt.random') },
         ],
       },
+      { key: 'steal', type: 'bool', default: false },
       {
         key: 'library',
         type: 'info',

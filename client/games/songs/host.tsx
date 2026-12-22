@@ -3,10 +3,11 @@ import { useEffect, useMemo, useRef } from 'preact/hooks';
 import { signal, type Signal } from '@preact/signals';
 import { useCss, screenRouter } from '/js/common/ui.js';
 import { screen, useGameEvent, type ScreenProps, useMusic } from '/js/ui/screen.js';
-import { Dom, Emoji, Face, IconText, IntroBar } from '/js/ui/components.js';
+import { Dom, Emoji, Face, IconText, IntroBar, TeamsBar } from '/js/ui/components.js';
 import { timeColor, useEverySecond, useTimeLeft } from '/js/ui/time.js';
 import { SongPlayer } from './song-player.js';
-import type { SongPlayerInfo, SongResult } from '/shared/games/songs.js';
+import { introRules } from './rules.js';
+import type { SongPlayerInfo, SongResult, SongTurn } from '/shared/games/songs.js';
 import type { GamePart } from '/shared/protocol.js';
 import type { HostApi } from '/js/common/api.js';
 import type { SongHostView, SongTypes } from '/shared/games/songs.js';
@@ -196,10 +197,7 @@ function Header({ api, d }: { api: Api; d: V<'listen'> | V<'reveal'> | V<'intro'
 function Intro({ data: d, api }: ScreenProps<V<'intro'>, Api>) {
   const { t } = api;
   useMusic('boogie', { fade: 0.6 });
-  const rules =
-    d.mode === 'timeline'
-      ? [1, 2, 3, 4].map((n) => t(`songs.intro.timeline${n}`, { target: d.target }))
-      : [1, 2, 3].map((n) => t(`songs.intro.year${n}`));
+  const rules = introRules(t, d, d.teams.length > 0);
   return (
     <div class="sq-intro">
       <div class="sq-logo">
@@ -217,6 +215,13 @@ function Intro({ data: d, api }: ScreenProps<V<'intro'>, Api>) {
           ))}
         </ol>
       </div>
+      {/* the starting cards */}
+      {d.teams.length > 0 && (
+        <TeamsBar
+          api={api}
+          teams={d.teams.map((tm) => ({ ...tm, score: d.mode === 'timeline' ? 1 : 0 }))}
+        />
+      )}
       <IntroBar endsAt={d.endsAt} />
     </div>
   );
@@ -255,6 +260,28 @@ function PlayerStrip({
   );
 }
 
+/** Team mode: the timeline of the team at turn, where it put the song and the others' bets. */
+function TurnTimeline({ turn }: { turn: SongTurn }) {
+  const row = [];
+  for (let i = 0; i <= turn.timeline.length; i++) {
+    const bet = turn.steals.find((s) => s.slot === i);
+    if (turn.placed === i)
+      row.push(
+        <div class="sq-year mine pop-in" style={{ '--team': turn.team.color }}>
+          ?
+        </div>,
+      );
+    else if (bet)
+      row.push(
+        <div class="sq-year bet pop-in" style={{ '--team': bet.team.color }}>
+          <Emoji e="🪙" size={24} />
+        </div>,
+      );
+    if (i < turn.timeline.length) row.push(<div class="sq-year">{String(turn.timeline[i])}</div>);
+  }
+  return <div class="sq-years">{row}</div>;
+}
+
 function Listen({ data: d, api, player }: Props<'listen'>) {
   const { t, audio } = api;
   const left = useTimeLeft(d.endsAt);
@@ -263,7 +290,7 @@ function Listen({ data: d, api, player }: Props<'listen'>) {
   });
   useGameEvent<Ev>((e) => {
     if (e.e === 'place' || e.e === 'year') audio.submit();
-    if (e.e === 'buy') audio.coin();
+    if (e.e === 'buy' || e.e === 'steal' || e.e === 'skip') audio.coin();
   });
   // the equalizer jumps while the song plays (~9 times a second)
   const bars = useRef<HTMLDivElement[]>([]);
@@ -294,6 +321,11 @@ function Listen({ data: d, api, player }: Props<'listen'>) {
           <Vinyl scale={9} label={LABEL_COLORS[d.round % LABEL_COLORS.length]} />
         </div>
         <div class="sq-side">
+          {d.turn && (
+            <div class="sq-turn" style={{ '--team': d.turn.team.color }}>
+              {d.turn.closing ? t('songs.closing') : t('songs.turn', { team: d.turn.team.name })}
+            </div>
+          )}
           <div class="sq-listen blink">{d.source ? t('songs.listen') : t('songs.noSource')}</div>
           {/* until the clip plays (endsAt null) the countdown stands still */}
           <div class="sq-num">{d.endsAt ? left.seconds : d.clip}</div>
@@ -312,15 +344,29 @@ function Listen({ data: d, api, player }: Props<'listen'>) {
           </div>
         </div>
       </div>
-      <div>
-        <PlayerStrip api={api} players={d.players} mode={d.mode} />
-        <div class="sq-answered">
-          {t('songs.answered', {
-            n: d.players.filter((p) => p.answered).length,
-            total: d.players.length,
-          })}
+      {d.turn ? (
+        <div class="sq-teams">
+          {d.mode === 'timeline' && <TurnTimeline turn={d.turn} />}
+          <TeamsBar
+            api={api}
+            active={d.turn.team.id}
+            teams={d.players.map((p) => ({
+              ...p.team!,
+              score: d.mode === 'timeline' ? p.cards : p.points,
+            }))}
+          />
         </div>
-      </div>
+      ) : (
+        <div>
+          <PlayerStrip api={api} players={d.players} mode={d.mode} />
+          <div class="sq-answered">
+            {t('songs.answered', {
+              n: d.players.filter((p) => p.answered).length,
+              total: d.players.length,
+            })}
+          </div>
+        </div>
+      )}
     </>
   );
 }
@@ -354,10 +400,14 @@ function Reveal({ data: d, api, player }: Props<'reveal'>) {
       </div>
       <div class={d.players.length > 6 ? 'sq-results many' : 'sq-results'}>
         {d.players.map((p, i) => {
-          const prof = api.player(p.pid);
+          const prof = p.team ?? api.player(p.pid);
           const r: Partial<SongResult> = p.result || {};
+          // team mode: only the team at turn (and whoever bet on another gap) was right or wrong
+          const rival = d.turn !== null && p.pid !== d.turn;
           let detail: string;
-          if (timeline) {
+          if (rival)
+            detail = r.steal === undefined ? '' : t(r.steal ? 'songs.stolen' : 'songs.stealMissed');
+          else if (timeline) {
             if (r.slot == null) detail = t('songs.noAnswer');
             else {
               const [a, b] = r.between || [];
@@ -369,9 +419,15 @@ function Reveal({ data: d, api, player }: Props<'reveal'>) {
               class={r.correct ? 'sq-res slide-up ok' : 'sq-res slide-up'}
               style={{ animationDelay: `${0.8 + i * 0.12}s` }}
             >
-              <Face p={prof} size={44} />
+              {p.team ? (
+                <div class="sq-res-team" style={{ background: p.team.color }} />
+              ) : (
+                <Face p={api.player(p.pid)} size={44} />
+              )}
               <div class="sq-res-name">{prof.name}</div>
-              <div class="sq-res-mark">{r.correct ? '✔' : '✘'}</div>
+              <div class="sq-res-mark">
+                {rival && r.steal === undefined ? '' : r.correct ? '✔' : '✘'}
+              </div>
               <div class="sq-res-detail">
                 {r.bought ? `${detail} (${t('songs.bought')})` : detail}
               </div>
@@ -389,7 +445,15 @@ function Reveal({ data: d, api, player }: Props<'reveal'>) {
                   {` ${p.tokens}${r.token ? ' (+1)' : ''}`}
                 </div>
               ) : (
-                <div class="sq-res-pts">{`+${r.points || 0}`}</div>
+                <div class="sq-res-pts">
+                  {!rival ? (
+                    `+${r.points || 0}`
+                  ) : r.token ? (
+                    <>
+                      +1 <Emoji e="🪙" size={18} />
+                    </>
+                  ) : null}
+                </div>
               )}
               {timeline ? (
                 <div class="sq-res-cards">
@@ -413,7 +477,9 @@ function Reveal({ data: d, api, player }: Props<'reveal'>) {
       {d.winners?.length ? (
         <div class="sq-win pop-in">
           {t('songs.winner', {
-            name: d.winners.map((pid) => api.player(pid).name).join(' & '),
+            name: d.winners
+              .map((id) => d.players.find((p) => p.pid === id)?.team?.name ?? api.player(id).name)
+              .join(' & '),
             n: d.target,
           })}
         </div>

@@ -180,6 +180,44 @@
   margin-top: 1vh;
 }
 
+/* team mode: whose song it is, and that team's timeline */
+.sq-turn {
+  font-family: var(--title);
+  font-size: 1.3rem;
+  padding: 1vh 1.2vw;
+  color: var(--line);
+  background: var(--team);
+}
+.sq-teams {
+  display: flex;
+  flex-direction: column;
+  gap: 2vh;
+}
+.sq-years {
+  display: flex;
+  justify-content: center;
+  gap: 0.6vw;
+}
+.sq-year {
+  min-width: 0;
+  padding: 1.2vh 0.8vw;
+  font-family: var(--title);
+  font-size: min(1.1rem, 1.4vw);
+  background: #f4f0ff;
+  color: #b8233a;
+  box-shadow: 0 0 0 var(--px) var(--line);
+}
+.sq-year.mine,
+.sq-year.bet {
+  background: var(--team);
+  color: var(--line);
+}
+.sq-res-team {
+  width: 44px;
+  height: 44px;
+  box-shadow: inset 0 0 0 var(--px) var(--line);
+}
+
 /* the covered YouTube player (bottom right, tiny) */
 .sq-yt:not(.active) {
   display: none;
@@ -372,6 +410,7 @@
   font-size: 12px;
 }
 .sqp-timer {
+  flex: none;
   height: 8px;
   background: var(--line);
   margin: 4px;
@@ -388,6 +427,21 @@
 .sqp-joker .btn {
   font-size: 9px;
   padding: 10px 4px;
+}
+.sqp-turn {
+  text-align: center;
+}
+.sqp-turn .team-chip {
+  display: inline-block;
+  font-size: 13px;
+  padding: 8px 10px;
+}
+/* the third button (team mode: another song) */
+.sqp-joker .btn:nth-child(3) {
+  grid-column: 1 / -1;
+}
+.sqp-slot:disabled {
+  opacity: 0.5;
 }
 .sqp-decade {
   text-align: center;

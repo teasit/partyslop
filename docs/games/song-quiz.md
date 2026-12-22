@@ -2,9 +2,9 @@
 
 > A song plays on the TV – sort it into your timeline or guess the release year.
 
-| Players | Teams | Audience | Pause |
-| ------- | ----- | -------- | ----- |
-| 1–16    | –     | –        | ✔    |
+| Players | Teams               | Audience | Pause |
+| ------- | ------------------- | -------- | ----- |
+| 1–16    | optional: 2–4 teams | –        | ✔     |
 
 ## How to play
 
@@ -28,6 +28,24 @@ Sieg_ cards wins (otherwise most cards after _Max. Runden_).
 | ±5 years             | 1       |
 | title / artist right | +1 each |
 
+### Teams
+
+The lobby chooses free-for-all or **teams** (2–4); everybody picks their team there. The rules
+follow the board game Hitster:
+
+- The teams **take turns**, each song belongs to one team. A team shares one timeline (or score) and
+  its coins. Talk it over: any phone of the team can answer, the first answer counts. Teams without
+  anybody online are skipped.
+- Only the team at turn gets the card (or, in _Jahr schätzen_, the points).
+- The **other teams guess along**: naming title _and_ artist earns them a coin. Each team has one try
+  per song. After the team at turn has answered, everybody has 12 more seconds; _Weiter_ on the phone
+  of every team ends them early.
+- The team at turn can spend 1 coin on **another song**, besides the decade hint and buying the card.
+- **Karten klauen** (setting, off by default, timeline mode only): once the card is placed, another
+  team can bet a coin on a different gap, one team per gap. If the card was misplaced and their gap
+  is right, they get it. The coin is gone either way.
+- _Max. Runden_ counts one song per team as a round.
+
 Typed titles and artists are matched forgivingly: case, accents, small typos, bracket parts
 ("(I Can't Get No) Satisfaction") and long enough partial titles count.
 
@@ -40,6 +58,7 @@ Typed titles and artists are matched forgivingly: case, accents, small typos, br
 | Karten zum Sieg (Zeitstrahl) | 8          | 3–20                                                                    |
 | Hörzeit                      | 30 s       | 10–90 s                                                                 |
 | Ausschnitt                   | auto       | auto (about a third into the song, usually the chorus) / start / random |
+| Karten klauen (Teams)        | off        | on / off                                                                |
 | Songlisten                   | all        | built-in and own lists                                                  |
 
 The _Musik_ line shows how many songs are playable per list (`ready/total`) and the download
