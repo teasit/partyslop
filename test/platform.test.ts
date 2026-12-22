@@ -178,6 +178,18 @@ test('VIP profiles: hidden, PIN login, remote control', { timeout: 30_000 }, asy
     'music state on the remote',
   );
   assert.deepEqual(vm.vip.music, { vol: 40, muted: false, track: 'sunny' });
+  // the sound effects the same way: volume and switch
+  nils.ws.send({ t: 'vip', cmd: { t: 'sfxVol', vol: 10 } });
+  boss.ws.send({ t: 'vip', cmd: { t: 'sfxVol', vol: -5 } });
+  const sv = await host.wait((m) => m.t === 'remote' && m.cmd === 'sfxVol', 3000, 'sfx volume');
+  assert.equal(sv.vol, 0, "clamped, and nils' command was dropped");
+  host.send({
+    t: 'audio',
+    music: { vol: 40, muted: false, track: 'sunny' },
+    sfx: { vol: 130, muted: false },
+  });
+  const vs = await boss.ws.wait((m) => m.t === 'room' && m.vip?.sfx, 3000, 'sfx on the remote');
+  assert.deepEqual(vs.vip.sfx, { vol: 100, muted: false });
   // a VIP phone can't fake the TV's report
   boss.ws.send({ t: 'vip', cmd: { t: 'audio', music: { vol: 1, muted: true, track: 'x' } } });
   await new Promise((res) => setTimeout(res, 200));

@@ -20,7 +20,7 @@ import { mountLobby } from './lobby.js';
 import { createModerator } from './moderator.js';
 import { mountPodium, mountStats } from './results.js';
 import { confirmBtn } from '../common/ui.js';
-import { soundButton } from '../common/sound-panel.js';
+import { chipSound, soundButton } from '../common/sound-panel.js';
 import { unknownPlayer, type HostApi, type HostModule } from '../common/api.js';
 import type {
   AchievementMsg,
@@ -286,7 +286,7 @@ const sound = soundButton(audio, {
   onChange: () => reportMusic(),
 });
 
-// the VIP remotes show the music volume and track, the phones and PCs with sound on play the track
+// the VIP remotes show the volume of music and effects, the phones and PCs with sound on play the track
 // along (from where it is here): tell the server (debounced – the slider fires often)
 let musicReported = '';
 let musicReportTimer: ReturnType<typeof setTimeout> | null = null;
@@ -315,18 +315,18 @@ function reportMusic(now = false) {
         };
       syncStale = false;
       const music = {
-        vol: audio.musicMuted ? 0 : Math.round(audio.musicLevel * 100),
-        muted: audio.musicMuted,
+        ...chipSound(audio, 'music').state(),
         track: audio.currentTrack,
         // before a key press unlocked the TV's sound nothing plays here – the phones still can
         play: audio.currentTrack ?? audio.wanted,
         ended: audio.trackEnded,
         sync: musicSync,
       };
-      const s = JSON.stringify(music);
+      const sfx = chipSound(audio, 'sfx').state();
+      const s = JSON.stringify([music, sfx]);
       if (s === musicReported) return;
       musicReported = s;
-      ws.send({ t: 'audio', music });
+      ws.send({ t: 'audio', music, sfx });
     },
     now ? 0 : 150,
   );
@@ -352,7 +352,7 @@ const resync = () => {
 };
 setTimeout(resync, 3_000);
 setInterval(resync, 15_000);
-// a game or the remote can change the music volume too (Song Quiz turns muted music back on)
+// a game or the remote can change the volume too (Song Quiz turns muted music back on)
 audio.onVolumeChange(() => reportMusic());
 reportMusic();
 // the phones with sound on play the TV's sound effects too (a viewer's TV passes on nothing,
@@ -516,22 +516,6 @@ if (!embed) {
   void audio.autostart().then(showHint);
 }
 
-/** The VIP's remote sets the music volume (0–100); zero mutes. */
-function onRemoteVolume(vol: number) {
-  audio.setMusicLevel(vol / 100);
-  if (audio.musicMuted !== (vol === 0)) audio.setMusicMuted(vol === 0);
-}
-
-function onRemote(cmd: string) {
-  if (cmd === 'music') {
-    // unmuting at volume zero would stay silent (as with the TV's own switch)
-    if (audio.musicMuted && audio.musicLevel === 0) audio.setMusicLevel(0.5);
-    audio.setMusicMuted(!audio.musicMuted);
-  } else if (cmd === 'sfx') {
-    audio.setSfxMuted(!audio.sfxMuted);
-  }
-}
-
 // ------------------------------------------------------------- messages
 
 // the AI moderator (only talks when the server has an API key and the VIP switched it on)
@@ -594,8 +578,9 @@ function onMessage(m: ServerToHost) {
     case 'remote':
       // the VIP's remote controls the TV's sound – a TV view keeps its own settings
       if (viewer) break;
-      if (m.cmd === 'musicVol') onRemoteVolume(m.vol);
-      else onRemote(m.cmd);
+      if (m.cmd === 'music' || m.cmd === 'sfx') chipSound(audio, m.cmd).toggle();
+      else if (m.cmd === 'musicVol') chipSound(audio, 'music').setVolume(m.vol);
+      else if (m.cmd === 'sfxVol') chipSound(audio, 'sfx').setVolume(m.vol);
       break;
     case 'mod':
       moderator.say(m);

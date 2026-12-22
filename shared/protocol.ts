@@ -860,6 +860,8 @@ export interface PlayerRoomMsg {
     moderator?: ModeratorInfo;
     /** the TV's background music (once the TV reported it) */
     music?: MusicState;
+    /** the volume of the TV's sound effects (once the TV reported it) */
+    sfx?: VolumeState;
     /**
      * no TV is connected: this phone is the lobby's speaker – it runs the TV view in the background
      * (/tv/<CODE>?embed&speaker), which passes the game's sound on to the phones with sound on
@@ -868,11 +870,15 @@ export interface PlayerRoomMsg {
   };
 }
 
-/** The TV's background music as the remote shows it. */
-export interface MusicState {
+/** How loud the TV's music or its sound effects are. */
+export interface VolumeState {
   /** volume 0–100 (0 when muted) */
   vol: number;
   muted: boolean;
+}
+
+/** The TV's background music: its volume (the remote shows it) and what plays. */
+export interface MusicState extends VolumeState {
   /** SONGS key of the playing track, null when none plays */
   track: string | null;
   /**
@@ -976,8 +982,8 @@ export type ServerToHost = Stamped<
   | { t: 'settingsChanged'; gameId: string }
   | { t: 'emote'; id: string; pid: string }
   | { t: 'remote'; cmd: 'music' | 'sfx' | 'wake' }
-  /** the VIP's remote sets the music volume (0–100) */
-  | { t: 'remote'; cmd: 'musicVol'; vol: number }
+  /** the VIP's remote sets the volume of the music or the sound effects (0–100) */
+  | { t: 'remote'; cmd: 'musicVol' | 'sfxVol'; vol: number }
   /** demo mode (the viewer is a host screen) */
   | { t: 'demo'; gameId: string; endsAt: number }
   | { t: 'demoEnd'; reason: string }
@@ -1108,7 +1114,7 @@ export type HostToServer =
   /** heartbeat of the host screen (every 5 s): without one for HOST_TIMEOUT the lobby is closed */
   | { t: 'hb' }
   /** the TV's music volume / track changed (shown on the VIP remote) */
-  | { t: 'audio'; music: MusicState }
+  | { t: 'audio'; music: MusicState; sfx?: VolumeState }
   /** a sound effect the TV played: passed on to the phones with sound on */
   | SfxMsg
   | TimeRequest
@@ -1129,7 +1135,11 @@ export type PlayerToServer =
   | { t: 'sound'; on: boolean }
   | {
       t: 'vip';
-      cmd: HostToServer | { t: 'music' | 'sfx' } | { t: 'musicVol'; vol: number } | ReportRequest;
+      cmd:
+        | HostToServer
+        | { t: 'music' | 'sfx' }
+        | { t: 'musicVol' | 'sfxVol'; vol: number }
+        | ReportRequest;
     }
   | GameMsg;
 

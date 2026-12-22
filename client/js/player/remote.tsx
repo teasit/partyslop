@@ -1,7 +1,8 @@
 import { h, clear, append } from '../common/dom.js';
 import { t } from '../common/i18n.js';
 import { emojiImg, faceEl, gameIcon, iconText } from '../common/pixel.js';
-import { confirmBtn, betaBadge, favButton, trackName } from '../common/ui.js';
+import { confirmBtn, betaBadge, favButton } from '../common/ui.js';
+import { soundRow, type SoundKind } from '../common/sound-panel.js';
 import { lobbyLink, qrSrc, shareLink } from '../common/share.js';
 import {
   draw,
@@ -21,7 +22,7 @@ import {
   type SettingsMsg,
 } from '/shared/protocol.js';
 
-/** What the remote can send to the TV: host commands plus the sound toggles. */
+/** What the remote can send to the TV: host commands plus its sound. */
 type RemoteCmd = Extract<PlayerToServer, { t: 'vip' }>['cmd'];
 
 export interface Remote {
@@ -65,78 +66,56 @@ export function createRemote({
 
   // TV sound: built once and updated in place – the lobby panel re-renders often, a slider being
   // dragged must not be replaced (or moved) under the finger
-  const musicTrack = h('span.remote-track-name');
-  const musicToggle = h('button.btn.small.ghost', { onclick: () => vip({ t: 'music' }) });
-  const musicPct = h('span.remote-music-pct');
-  let dragging = false;
-  let volTimer: ReturnType<typeof setTimeout> | null = null;
-  let volSentAt = 0;
-  const sendVol = () => {
-    volTimer = null;
-    volSentAt = Date.now();
-    vip({ t: 'musicVol', vol: Number(musicSlider.value) });
-  };
-  const musicSlider = h('input.music-slider', {
-    type: 'range',
-    min: '0',
-    max: '100',
-    step: '10',
-    'aria-label': t('music.volume'),
-    oninput: () => {
-      const v = Number(musicSlider.value);
-      musicSlider.style.setProperty('--fill', `${v}%`);
-      musicPct.textContent = `${v}%`;
+  const tvSound = (kind: SoundKind) => {
+    let dragging = false;
+    let timer: ReturnType<typeof setTimeout> | null = null;
+    let sentAt = 0;
+    const row = soundRow(kind, {
+      toggle: () => vip({ t: kind }),
       // at most ~8 commands a second while dragging, the last value always goes out
-      if (!volTimer) volTimer = setTimeout(sendVol, Math.max(0, 120 - (Date.now() - volSentAt)));
-    },
-  }) as HTMLInputElement;
-  musicSlider.addEventListener('pointerdown', () => {
-    dragging = true;
-  });
-  for (const ev of ['pointerup', 'pointercancel', 'change'])
-    musicSlider.addEventListener(ev, () => {
-      dragging = false;
-      updateSound();
+      setVolume: () => {
+        timer ??= setTimeout(
+          () => {
+            timer = null;
+            sentAt = Date.now();
+            vip({ t: `${kind}Vol`, vol: Number(row.slider.value) });
+          },
+          Math.max(0, 120 - (Date.now() - sentAt)),
+        );
+      },
     });
-  const sfxToggle = h(
-    'button.btn.small.ghost',
-    { onclick: () => vip({ t: 'sfx' }) },
-    emojiImg('🔊', 18),
-    t('remote.sfx'),
-  );
-  const trackLine = h(
-    'div.remote-track',
-    emojiImg('🎶', 18),
-    h('span.muted', t('music.nowPlaying')),
-    musicTrack,
-  );
-  const sound = h(
-    'div.remote-sound',
-    trackLine,
-    h('div.remote-music-row', musicToggle, musicSlider, musicPct),
-    h('div.row.wrap', sfxToggle),
-  );
-  /** the room message without the music state: a volume echo alone doesn't re-render the panel */
+    row.slider.addEventListener('pointerdown', () => {
+      dragging = true;
+    });
+    // (the slider stays where it was let go: the TV answers with its new volume)
+    for (const ev of ['pointerup', 'pointercancel', 'change'])
+      row.slider.addEventListener(ev, () => {
+        dragging = false;
+      });
+    return {
+      el: row.el,
+      show() {
+        const state = room()?.vip?.[kind];
+        // without a TV there is nothing to drag either
+        if (state && (dragging || timer)) return;
+        row.show(state ?? null);
+      },
+    };
+  };
+  const tvMusic = tvSound('music');
+  const tvSfx = tvSound('sfx');
+  const noTv = h('div.sound-note', t('remote.noTv'));
+  const sound = h('div.remote-sound', tvMusic.el, tvSfx.el, noTv);
+  /** the room message without the sound state: a volume echo alone doesn't re-render the panel */
   let lastRoomKey = '';
   const roomKey = (r: PlayerRoomMsg) =>
-    JSON.stringify({ ...r, vip: r.vip && { ...r.vip, music: undefined } });
+    JSON.stringify({ ...r, vip: r.vip && { ...r.vip, music: undefined, sfx: undefined } });
 
-  /** Shows the TV's music as it reported it (until it did: just the on/off switch). */
+  /** Shows the TV's sound as it reported it (without a TV: disabled, with a hint). */
   function updateSound() {
-    const m = room()?.vip?.music;
-    for (const el of [trackLine, musicSlider, musicPct]) el.classList.toggle('hidden', !m);
-    if (!m) {
-      clear(musicToggle).append(emojiImg('🎵', 18), t('remote.music'));
-      return;
-    }
-    musicTrack.textContent = trackName(m.track);
-    clear(musicToggle).append(emojiImg(m.muted ? '🔇' : '🎵', 18));
-    musicToggle.title = t(m.muted ? 'music.unmute' : 'music.mute');
-    musicToggle.setAttribute('aria-label', musicToggle.title);
-    if (dragging || volTimer) return;
-    musicSlider.value = String(m.vol);
-    musicSlider.style.setProperty('--fill', `${m.vol}%`);
-    musicPct.textContent = `${m.vol}%`;
+    tvMusic.show();
+    tvSfx.show();
+    noTv.classList.toggle('hidden', !!room()?.tv);
   }
 
   /** (a wish for the moderator typed but not confirmed yet is sent) */
@@ -350,6 +329,7 @@ export function createRemote({
     }
     // in a game and after it: the moderator and the sound below the game's buttons (in the lobby
     // they are with the lobby's options at the top)
+    switches.classList.toggle('large', r.phase !== 'lobby');
     if (r.phase !== 'lobby') {
       draw(switches, <ModeratorSwitch info={remote.moderator} onClick={openMod} />);
       body.append(switches, h('h3', t('remote.sound')), sound);

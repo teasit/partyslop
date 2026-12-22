@@ -63,6 +63,7 @@ import type {
   ServerToHost,
   ServerToPlayer,
   MusicState,
+  VolumeState,
   MusicSync,
   Settings,
   StatLine,
@@ -127,8 +128,12 @@ const VIP_COMMANDS = new Set<string>([
   'moderator',
   'moderatorTest',
 ]);
-/** Remote commands that only the TV can execute (sound toggles; musicVol is checked separately). */
+/** Remote commands that only the TV can execute (sound toggles; VOLUME is checked separately). */
 const REMOTE_ONLY = new Set<string>(['music', 'sfx']);
+/** Remote commands that set a volume of the TV. */
+const VOLUME = new Set<string>(['musicVol', 'sfxVol']);
+
+const clampVol = (vol: number) => Math.round(Math.max(0, Math.min(100, vol)));
 
 /** Game timers that can be frozen while the host pauses the game. */
 interface GameClock {
@@ -301,6 +306,8 @@ export class Room {
   pausedAt: number | null = null;
   /** the TV's music (volume, track) as it last reported it – for the VIP remotes */
   music: MusicState | null = null;
+  /** … and the volume of its sound effects */
+  sfx: VolumeState | null = null;
   /** what the phones with sound on play: the TV's track or the music it is going to play */
   musicPlay: string | null = null;
   /** … and where it is: phones that turn their sound on later join it there */
@@ -956,6 +963,7 @@ export class Room {
       // the AI moderator settings are stored on the owner's profile
       msg.vip.moderator = this.moderatorInfo();
       if (this.music) msg.vip.music = this.music;
+      if (this.sfx) msg.vip.sfx = this.sfx;
       // no TV: this phone is the speaker (it runs the TV view for the sound, see isSpeaker)
       if (!this.tvCount()) msg.vip.speaker = true;
     }
@@ -1095,8 +1103,8 @@ export class Room {
 
   removeHost(ws: Socket) {
     if (!this.hosts.delete(ws) || ws.viewer || this.tvCount()) return;
-    // the last TV is gone: its music state with it, the owner's phone becomes the speaker
-    this.music = null;
+    // the last TV is gone: its sound state with it, the owner's phone becomes the speaker
+    this.music = this.sfx = null;
     this.speakerChanged();
   }
 
@@ -1445,7 +1453,7 @@ export class Room {
       case 'time':
         if (Number.isFinite(msg.c)) this.send(ws, { t: 'time', c: msg.c });
         break;
-      // the TV's music changed: the VIP remote shows volume and track (VIP phones can't send it)
+      // the TV's sound changed: the VIP remote shows the volumes (VIP phones can't send it)
       case 'audio': {
         const m = msg.music;
         const vol = Number(m?.vol);
@@ -1461,15 +1469,20 @@ export class Room {
           this.musicAt = sync;
           this.toSoundPhones({ t: 'music', track: play, ended, ...(sync ? { sync } : {}) });
         }
-        // the speaker's music (owner's phone, muted) is no TV music to control from the remote
+        // the speaker's sound (owner's phone, muted) is no TV sound to control from the remote
         if (ws.viewer) return;
         const music: MusicState = {
-          vol: Math.round(Math.max(0, Math.min(100, vol))),
+          vol: clampVol(vol),
           muted: !!m.muted,
           track,
         };
-        if (JSON.stringify(music) === JSON.stringify(this.music)) return;
+        const sfxVol = Number(msg.sfx?.vol);
+        const sfx = Number.isFinite(sfxVol)
+          ? { vol: clampVol(sfxVol), muted: !!msg.sfx?.muted }
+          : this.sfx;
+        if (JSON.stringify([music, sfx]) === JSON.stringify([this.music, this.sfx])) return;
         this.music = music;
+        this.sfx = sfx;
         const players = this.playerList();
         const teams = this.teamsInfo();
         if (this.owner && this.socks.has(this.owner))
@@ -1683,13 +1696,13 @@ export class Room {
       this.toHosts({ t: 'remote', cmd: cmd.t as 'music' | 'sfx' });
       return;
     }
-    if (cmd.t === 'musicVol') {
+    if (VOLUME.has(cmd.t)) {
       const vol = Number((cmd as { vol?: unknown }).vol);
       if (Number.isFinite(vol))
         this.toHosts({
           t: 'remote',
-          cmd: 'musicVol',
-          vol: Math.round(Math.max(0, Math.min(100, vol))),
+          cmd: cmd.t as 'musicVol' | 'sfxVol',
+          vol: clampVol(vol),
         });
       return;
     }
