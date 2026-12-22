@@ -21,6 +21,7 @@ import {
   type Geometry3D,
   type RGB,
 } from '/js/common/3d/index.js';
+import type { Look } from '/js/common/pixel.js';
 import { DS, newFrame, F_LOOP, type Track } from '/shared/games/kart/track.js';
 import { newPose, poseOf, type Kart } from '/shared/games/kart/physics.js';
 import { hazardAt, type Hazard } from '/shared/games/kart.js';
@@ -29,8 +30,7 @@ export interface Driver3D {
   pid: string;
   name: string;
   color: number;
-  front: HTMLCanvasElement;
-  back: HTMLCanvasElement;
+  look: Look;
 }
 
 const MT_COLORS = [0xf4f0ff, 0x4a8cff, 0xff9a3c, 0xb36bff];
@@ -434,18 +434,11 @@ export class KartScene {
       shield.visible = false;
       node.addChild(body, flame, ...sparks, shield);
       root.addChild(node);
-      const driver = new Billboard(d.front, d.back, 0.95);
+      const driver = new Billboard(d.look, 0.95);
       root.addChild(driver.node);
       this.karts.set(d.pid, { node, flame, sparks, sparkMat, shield, driver, wheelSpin: 0 });
       if (d.pid !== this.o.me) this.stage.tags.add(d.pid, d.name, { color: d.color });
     }
-    // avatars are painted late
-    setTimeout(() => this.refreshDrivers(), 800);
-    setTimeout(() => this.refreshDrivers(), 3000);
-  }
-
-  refreshDrivers() {
-    for (const k of this.karts.values()) k.driver.refresh();
   }
 
   /** Puts a kart where the physics says (null: hidden). `eye` for the driver sprite. */

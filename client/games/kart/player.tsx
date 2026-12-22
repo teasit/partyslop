@@ -1,5 +1,7 @@
 import { h, clear } from '/js/common/dom.js';
-import { useCss, screenRouter, playerIntro } from '/js/common/ui.js';
+import { useCss, screenRouter } from '/js/common/ui.js';
+import { screen, type ScreenProps } from '/js/ui/screen.js';
+import { PlayerIntro } from '/js/ui/components.js';
 import { probeMotion } from '/js/common/motion.js';
 import { landscapeOnly } from '/js/common/landscape.js';
 import { joystick, padButton, padSession, type PpJoystick } from '/js/common/controller/index.js';
@@ -47,19 +49,20 @@ export function mount(root: HTMLElement, api: Api) {
   return screenRouter<View, Api, KartPlayerEvent>(
     root,
     api,
-    { intro, race, watch, results },
-    { cls: 'kart-p' },
+    { intro: screen(Intro), race, watch, results },
+    { cls: 'kart-p', landscape: true },
   );
 }
 
-function intro(root: HTMLElement, d: V<'intro'>, api: Api) {
+function Intro({ data: d, api }: ScreenProps<V<'intro'>, Api>) {
   const { t } = api;
-  playerIntro(root, api, {
-    game: 'kart',
-    rules: [t(`kart.intro.${d.steer}`), t('kart.intro.rule2'), t('kart.intro.rule4')],
-    landscape: true,
-  });
-  return {};
+  return (
+    <PlayerIntro
+      game="kart"
+      rules={[t(`kart.intro.${d.steer}`), t('kart.intro.rule2'), t('kart.intro.rule4')]}
+      landscape
+    />
+  );
 }
 
 function watch(root: HTMLElement, _d: V<'watch'>, api: Api) {
@@ -131,7 +134,7 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
     fine ? h('div.kt-keys', t('kart.hud.keys')) : null,
   );
   root.append(pad);
-  const release = padSession(pad);
+  const release = padSession();
   const gateOff = landscapeOnly(pad);
 
   // ---- steering: wheel or stick
@@ -226,14 +229,11 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
   const auto = new Driver({ skill: 0.8, line: 0, drifts: false });
   const drivers: Driver3D[] = d.order.map((pid) => {
     const p = api.player(pid);
-    const canvas = (facing: 'front' | 'back') =>
-      api.avatarEl(p, { scale: 1, react: false, facing }).querySelector('canvas')!;
     return {
       pid,
       name: p.name,
       color: parseInt((p.color || '#ff4f9a').slice(1, 7), 16),
-      front: canvas('front'),
-      back: canvas('back'),
+      look: p,
     };
   });
   const scene = new KartScene({ parent: view, track, drivers, me: d.me, items: d.items });

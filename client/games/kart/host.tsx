@@ -1,5 +1,7 @@
 import { h, clear } from '/js/common/dom.js';
-import { useCss, screenRouter, hostIntro } from '/js/common/ui.js';
+import { useCss, screenRouter } from '/js/common/ui.js';
+import { screen, type ScreenProps } from '/js/ui/screen.js';
+import { HostIntro } from '/js/ui/components.js';
 import { KartScene, type Driver3D } from './scene.js';
 import {
   type Hazard,
@@ -32,25 +34,27 @@ export function mount(root: HTMLElement, api: Api) {
   return screenRouter<View, Api, KartEvent>(
     root,
     api,
-    { intro, race, results },
+    { intro: screen(Intro), race, results },
     { cls: 'kart', keepOut: '.kt-tv, .kt-side, .kt-map' },
   );
 }
 
-function intro(root: HTMLElement, d: V<'intro'>, api: Api) {
+function Intro({ data: d, api }: ScreenProps<V<'intro'>, Api>) {
   const { t } = api;
-  return hostIntro(root, api, {
-    game: 'kart',
-    endsAt: d.endsAt,
-    music: 'tension',
-    rules: [
-      t(`kart.intro.${d.steer}`),
-      t('kart.intro.rule2'),
-      t('kart.intro.rule3'),
-      t('kart.intro.rule4'),
-    ],
-    info: t('kart.intro.mode', { races: d.races, laps: d.laps }),
-  });
+  return (
+    <HostIntro
+      game="kart"
+      endsAt={d.endsAt}
+      music="tension"
+      rules={[
+        t(`kart.intro.${d.steer}`),
+        t('kart.intro.rule2'),
+        t('kart.intro.rule3'),
+        t('kart.intro.rule4'),
+      ]}
+      info={t('kart.intro.mode', { races: d.races, laps: d.laps })}
+    />
+  );
 }
 
 const fmtTime = (ms: number) => {
@@ -119,14 +123,11 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
 
   const drivers: Driver3D[] = d.order.map((pid) => {
     const p = api.player(pid);
-    const canvas = (facing: 'front' | 'back') =>
-      api.avatarEl(p, { scale: 1, react: false, facing }).querySelector('canvas')!;
     return {
       pid,
       name: p.name,
       color: parseInt((p.color || '#ff4f9a').slice(1, 7), 16),
-      front: canvas('front'),
-      back: canvas('back'),
+      look: p,
     };
   });
   const scene = new KartScene({ parent: stageBox, track, drivers, items: d.items, scale: 'auto' });

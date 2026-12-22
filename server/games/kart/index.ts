@@ -510,6 +510,7 @@ const kart: GameDef<KartSettings, KartTypes> = {
       'Vollgas: ein Kart-Rennen. Jeder fährt sein eigenes Kart auf dem Handy (geneigt wie ein Lenkrad oder mit dem Daumen), der Fernseher zeigt das Rennen. Driften lädt einen Mini-Turbo, Boost-Felder geben Schub, es gibt Sprünge und einen Looping. In Itemboxen stecken Turbos, Raketen, Ölflecken und Schutzschilde.',
   },
   beta: true,
+  screen: 'own',
   icon: '🏎️',
   pausable: false,
   minPlayers: 1,
