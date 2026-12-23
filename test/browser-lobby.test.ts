@@ -86,11 +86,35 @@ test('browser: the TV lobby and the remote share their controls', { skip }, asyn
 
     // a game with teams: how many is decided on either screen
     await phone.locator('.remote-game', { hasText: 'Bomben' }).click();
+    await phone.locator('.remote-game.selected', { hasText: 'Bomben' }).waitFor();
+    // the settings come after "Weiter", docked at the bottom of the screen – the TV goes along
+    const dock = phone.locator('.remote-dock .btn');
+    const inView = async () => {
+      const box = (await phone.locator('.remote-dock').boundingBox())!;
+      assert.ok(box.y > 600 && Math.round(box.y + box.height) <= 844, JSON.stringify(box));
+    };
+    assert.equal(await phone.locator('.remote .settings').count(), 0);
+    assert.deepEqual(await dock.count(), 1);
+    await inView();
+    if (process.env.SHOTS) {
+      await phone.screenshot({ path: `${process.env.SHOTS}/phone-pick.png` });
+      await tv.screenshot({ path: `${process.env.SHOTS}/tv-pick.png` });
+    }
+    await dock.filter({ hasText: 'Weiter' }).click();
+    await dock.filter({ hasText: 'Spiel starten' }).waitFor({ timeout: 5_000 });
+    await tv.locator('.setup-panel:not(.hidden)').waitFor({ timeout: 5_000 });
+    assert.equal(await phone.locator('.remote-games').count(), 0);
+    await inView();
+    // back to the list, on both
+    await dock.filter({ hasText: 'Zurück' }).click();
+    await phone.locator('.remote-games').waitFor({ timeout: 5_000 });
+    await tv.locator('.pick-panel:not(.hidden)').waitFor({ timeout: 5_000 });
+    // "Weiter" on the TV: the phone shows the settings too
+    await tv.locator('.start-row .btn.yellow:visible').click();
     await phone.locator('.remote .stepper .btn', { hasText: 'Teams' }).click();
     await phone
       .locator('.remote .stepper .val', { hasText: '2 Teams' })
       .waitFor({ timeout: 5_000 });
-    await tv.locator('.start-row .btn.yellow:visible').click();
     await tv.locator('.team-tools .stepper .btn', { hasText: '+' }).click();
     await phone
       .locator('.remote .stepper .val', { hasText: '3 Teams' })
@@ -160,7 +184,8 @@ test(
       // in a game: the moderator's button is as big as the game's own
       await phone.locator('.remote-game', { hasText: 'Mühle' }).click();
       await phone.locator('.remote-players-box h3 .btn').click();
-      await phone.locator('.remote > .btn.yellow').click();
+      await phone.locator('.remote-dock .btn.yellow', { hasText: 'Weiter' }).click();
+      await phone.locator('.remote-dock .btn.yellow', { hasText: 'Spiel starten' }).click();
       await phone
         .locator('.remote > .btn.red', { hasText: 'Beenden' })
         .waitFor({ timeout: 10_000 });

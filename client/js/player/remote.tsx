@@ -14,8 +14,10 @@ import {
   ModeratorSwitch,
   TeamTools,
 } from '../ui/lobby.js';
+import { Emoji } from '../ui/components.js';
 import {
   MAX_BOTS,
+  type GameInfo,
   type HostToServer,
   type PlayerRoomMsg,
   type PlayerToServer,
@@ -37,6 +39,9 @@ export interface Remote {
 /**
  * VIP remote control: a VIP profile can run the evening from their phone (pick a game, change
  * settings, start, skip, abort, toggle the TV's sound) – handy when the TV browser has no mouse.
+ * In the lobby it has the TV's two steps (HostRoomMsg.setup, the same on every screen): the lobby
+ * with the game list, then the selected game's settings – the buttons between them stay docked at
+ * the bottom.
  * The lobby owner also gets a submenu with the AI moderator settings (like the TV's 🎙️ modal),
  * in every phase, so it can be tuned while playing.
  */
@@ -56,6 +61,8 @@ export function createRemote({
   const vip = (cmd: RemoteCmd | HostToServer) => send({ t: 'vip', cmd });
   const settings = gameSettings(vip);
   let sheet: HTMLElement | null = null;
+  /** the scrolling panel in it */
+  let sheetEl: HTMLElement = h('div');
   let body: HTMLElement = h('div');
   let lastPhase: string | null = null;
   let lastGame: string | null = null;
@@ -67,6 +74,11 @@ export function createRemote({
   /** the switches (or the moderator alone) and the moderator's settings: components, updated in place */
   const switches = h('div.remote-switches');
   const modPanel = h('div.mod-settings');
+  /** "Weiter" or "Zurück" + "Spiel starten": always in reach at the bottom of the sheet */
+  const dock = h('div.remote-dock.dock-row');
+  /** the lobby's step on screen, and where the game list was scrolled to when it was left */
+  let lastSetup = false;
+  let pickScroll = 0;
 
   // TV sound: built once and updated in place – the lobby panel re-renders often, a slider being
   // dragged must not be replaced (or moved) under the finger
@@ -146,6 +158,12 @@ export function createRemote({
 
   function open() {
     body = h('div.sheet-body.remote');
+    sheetEl = h(
+      'div.panel.sheet',
+      h('button.btn.ghost.small.sheet-close', { onclick: close }, '✕'),
+      body,
+      dock,
+    );
     const bg = h(
       'div.sheet-bg',
       {
@@ -153,13 +171,69 @@ export function createRemote({
           if (e.target === bg) close();
         },
       },
-      h('div.panel.sheet', h('button.btn.ghost.small.sheet-close', { onclick: close }, '✕'), body),
+      sheetEl,
     );
     sheet = bg;
     document.body.append(bg);
     lastPhase = null;
     view = 'main';
+    pickScroll = 0;
     render();
+  }
+
+  /** The lobby's docked buttons (updated in place: a tap during a room message still counts). */
+  function renderDock(setup: boolean, gameId: string, ready: boolean) {
+    const step = (on: boolean) => vip({ t: 'lobbyStep', setup: on });
+    draw(
+      dock,
+      setup ? (
+        <>
+          <button key="back" class="btn ghost" onClick={() => step(false)}>
+            ◀ {t('common.back')}
+          </button>
+          <button
+            key="start"
+            class="btn yellow"
+            disabled={!ready}
+            onClick={() => vip({ t: 'start', gameId, settings: settings.values(gameId) })}
+          >
+            <Emoji e="▶️" size={20} /> {t('lobby.start')}
+          </button>
+        </>
+      ) : (
+        <button key="next" class="btn yellow" onClick={() => step(true)}>
+          {t('lobby.next')} <Emoji e="▶️" size={20} />
+        </button>
+      ),
+    );
+  }
+
+  /** Step 2: the selected game, its teams and settings. */
+  function setupStep(r: PlayerRoomMsg, games: GameInfo[]): (HTMLElement | null)[] {
+    const gid = r.selectedGame;
+    const game = games.find((g) => g.id === gid);
+    const form = h('div.settings');
+    const refresh = () => renderDock(true, gid, !game?.untranslated && settings.valid(gid));
+    if (game?.untranslated)
+      form.append(
+        h('div.untranslated-hint', t('lobby.untranslatedText', { language: t('_language') })),
+      );
+    else settings.form(form, gid, refresh);
+    refresh();
+    const teamTools = h('div.row.wrap');
+    draw(teamTools, <TeamTools teams={r.teams} send={vip} />);
+    return [
+      game
+        ? h(
+            'div.remote-setup-title',
+            gameIcon(game.id, 40, game.icon),
+            h('div', h('h2', game.name, betaBadge(game.beta)), h('div.muted', game.tagline)),
+          )
+        : null,
+      teamTools,
+      h('h3', t('lobby.settings')),
+      form,
+    ];
   }
 
   /**
@@ -232,14 +306,25 @@ export function createRemote({
     if (!sheet || !r?.vip) return;
     if (view === 'mod') return renderMod();
     const remote = r.vip;
-    const keepScroll = body.scrollTop;
+    const setup = r.phase === 'lobby' && remote.setup;
+    // the sheet scrolls: another step starts at its top, back in the list it is where it was
+    let scroll = sheetEl.scrollTop;
+    if (setup !== lastSetup) {
+      if (setup) pickScroll = scroll;
+      scroll = !setup && r.phase === 'lobby' ? pickScroll : 0;
+      lastSetup = setup;
+    }
+    dock.classList.toggle('hidden', r.phase !== 'lobby');
     lastPhase = r.phase;
     lastGame = r.selectedGame;
     lastPaused = r.paused;
-    clear(body).append(h('h2', emojiImg('⭐', 22), ` ${t('remote.title')}`));
+    clear(body);
+    if (!setup) body.append(h('h2', emojiImg('⭐', 22), ` ${t('remote.title')}`));
     updateSound();
 
-    if (r.phase === 'lobby') {
+    if (setup) append(body, setupStep(r, remote.games));
+    else if (r.phase === 'lobby') {
+      renderDock(false, r.selectedGame, true);
       body.append(invite(r, remote.joinUrl, remote.code));
       const games = h('div.remote-games');
       for (const g of remote.games) {
@@ -256,28 +341,6 @@ export function createRemote({
           ),
         );
       }
-      const gid = r.selectedGame;
-      const untranslated = !!remote.games.find((g) => g.id === gid)?.untranslated;
-      const form = h('div.settings');
-      const startBtn = h(
-        'button.btn.block.yellow',
-        {
-          onclick: () => vip({ t: 'start', gameId: gid, settings: settings.values(gid) }),
-        },
-        emojiImg('▶️', 20),
-        t('lobby.start'),
-      );
-      const refresh = () => {
-        startBtn.disabled = untranslated || !settings.valid(gid);
-      };
-      if (untranslated)
-        form.append(
-          h('div.untranslated-hint', t('lobby.untranslatedText', { language: t('_language') })),
-        );
-      else settings.form(form, gid, refresh);
-      refresh();
-      const teamTools = h('div.row.wrap');
-      draw(teamTools, <TeamTools teams={r.teams} send={vip} />);
       draw(switches, <LobbySwitches lobby={remote} send={vip} onModerator={openMod} />);
       // append() skips the missing parts (the DOM's own append would print "null")
       append(body, [
@@ -289,10 +352,6 @@ export function createRemote({
         players(r),
         h('h3', t('lobby.chooseGame')),
         games,
-        teamTools,
-        h('h3', t('lobby.settings')),
-        form,
-        startBtn,
         confirmBtn('btn.block.red', t('lobby.close'), () => vip({ t: 'closeLobby' })),
       ]);
     } else if (r.phase === 'game') {
@@ -339,9 +398,7 @@ export function createRemote({
       draw(switches, <ModeratorSwitch info={remote.moderator} onClick={openMod} />);
       append(body, [tvButton(r, true), switches, h('h3', t('remote.sound')), sound]);
     }
-    requestAnimationFrame(() => {
-      body.scrollTop = keepScroll;
-    });
+    sheetEl.scrollTop = scroll;
   }
 
   /**
@@ -376,6 +433,7 @@ export function createRemote({
       view = 'main';
       return render();
     }
+    dock.classList.add('hidden');
     draw(modPanel, <ModeratorPanel info={info} send={vip} />);
     if (!modPanel.isConnected)
       clear(body).append(

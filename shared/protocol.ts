@@ -487,8 +487,8 @@ export interface TeamsInfo {
   /** pid → team index */
   of: Record<string, number>;
   /**
-   * the players pick their teams now: the host went on to the game's settings ("Weiter", see
-   * HostRoomMsg.setup) – or nobody can (no TV, the owner hosts with a phone's remote)
+   * the players pick their teams now: the host went on to the game's settings ("Weiter" on the TV
+   * or the phone's remote, see HostRoomMsg.setup)
    */
   picking: boolean;
 }
@@ -860,6 +860,8 @@ export interface PlayerRoomMsg {
     /** the address phones join at (PUBLIC_URL or the guessed LAN address): the invite is <joinUrl>/<code> */
     joinUrl: string;
     games: GameInfo[];
+    /** the lobby's step (HostRoomMsg.setup) */
+    setup: boolean;
     canAgain: boolean;
     canReport: boolean;
     discord?: { hidden: boolean };

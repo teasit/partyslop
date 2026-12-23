@@ -694,18 +694,8 @@ export class Room {
         name: this.teamName(id),
       })),
       of: Object.fromEntries(this.teamOf),
-      picking: this.lobbySetup || !this.canStep(),
+      picking: this.lobbySetup,
     };
-  }
-
-  /**
-   * Somebody has the host screen's "Weiter": a TV (a paired one has no buttons), or the owner on a PC (its page is the TV lobby).
-   * Otherwise the owner hosts with the phone's remote, which has no steps.
-   */
-  canStep(): boolean {
-    if ([...this.hosts].some((ws) => !ws.viewer && !ws.paired)) return true;
-    const own = (this.owner && this.socks.get(this.owner)) || [];
-    return [...own].some((ws) => !ws.phone && !ws.bot);
   }
 
   /** Teams of the running game: [{ id, name, color, members }] (only teams with members). */
@@ -1016,6 +1006,7 @@ export class Room {
         code: this.code,
         joinUrl: this.joinUrl([...(this.socks.get(pid) || [])][0]),
         games: this.gamesList(pid),
+        setup: this.lobbySetup,
         canAgain: !!this.result,
         canReport: !!this.d.config.reportUrl,
         discord: this.discordInfo(),
