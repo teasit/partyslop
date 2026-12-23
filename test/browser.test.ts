@@ -1220,6 +1220,68 @@ test('browser: Besiedeln – three taps on the kraken slay it', { skip }, async 
 });
 
 test(
+  'browser: a pinch never zooms the phone page, so ✕ of the arcade stays on the screen',
+  { skip },
+  async () => {
+    const host = await openHost(b.srv);
+    const room = await host.wait((m) => m.t === 'room');
+    const cookie = await newDevice(b.srv, room.code);
+    await req('POST', `${b.srv.P}/api/profiles`, { cookie, body: { name: 'Pia' } });
+    const ctx = await b.browser.newContext({
+      viewport: { width: 390, height: 664 },
+      hasTouch: true,
+      isMobile: true,
+    });
+    try {
+      const [name, value] = cookie.split('=');
+      await ctx.addCookies([{ name, value, url: b.srv.P }]);
+      // Safari on iPhone ignores user-scalable=no: Chromium must not see it either
+      await ctx.route(`**/${room.code}`, async (route) => {
+        const response = await route.fetch();
+        const html = await response.text();
+        assert.match(html, /, user-scalable=no/);
+        await route.fulfill({ response, body: html.replace(', user-scalable=no', '') });
+      });
+      const { page, errors } = await b.openIn(ctx, `/${room.code}`);
+      await page.waitForSelector('.arcade-btn');
+      const cdp = await ctx.newCDPSession(page);
+      const touch = (type: 'touchStart' | 'touchMove' | 'touchEnd', xs: number[], y: number) =>
+        cdp.send('Input.dispatchTouchEvent', {
+          type,
+          touchPoints: xs.map((x, id) => ({ x, y, id })),
+        });
+      /** Two fingers move apart around (x, y). */
+      const pinch = async (x: number, y: number) => {
+        await touch('touchStart', [x - 40, x + 40], y);
+        for (let d = 44; d <= 76; d += 4) {
+          await touch('touchMove', [x - d, x + d], y);
+          await sleep(16);
+        }
+        await touch('touchEnd', [], y);
+        await sleep(300);
+      };
+      const scale = () => page.evaluate<number>('visualViewport.scale');
+      await pinch(270, 60); // the header
+      assert.equal(await scale(), 1, 'header');
+      await pinch(195, 400); // the lobby
+      assert.equal(await scale(), 1, 'lobby');
+
+      await page.tap('.arcade-btn');
+      await page.tap('.arcade-game:has(img[alt="🏀"])');
+      await page.waitForSelector('.arcade-canvas');
+      await pinch(195, 400);
+      assert.equal(await scale(), 1, 'arcade');
+      await page.tap('.arcade-bar button[aria-label]:last-child');
+      assert.equal(await page.locator('.arcade').count(), 0, 'out of the arcade');
+      assert.deepEqual(errors, []);
+    } finally {
+      await ctx.close();
+      host.close();
+    }
+  },
+);
+
+test(
   'browser: "To the game", ◀ and ✕ pause an arcade minigame until the player is back',
   { skip },
   async () => {

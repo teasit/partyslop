@@ -2,6 +2,10 @@
 body.player {
   --px: 4px;
   overscroll-behavior: none;
+  /* no pinch and no double-tap zoom: Safari on iPhone ignores the viewport's user-scalable=no. On a
+     zoomed page the 🕹️ arcade's ✕ can lie off the screen, and nothing in there scrolls or zooms
+     back (touch-action: none) */
+  touch-action: pan-x pan-y;
 }
 #app {
   display: flex;
