@@ -8,6 +8,7 @@ import {
 } from '/shared/games/kart.js';
 import { Kart, placeKart } from '/shared/games/kart/physics.js';
 import { packKart } from '/shared/games/kart/remote.js';
+import { DS, F_LOOP } from '/shared/games/kart/track.js';
 import { getTrack } from '/shared/games/kart/tracks.js';
 
 type Race = Extract<KartHostView, { screen: 'race' }>;
@@ -30,8 +31,13 @@ function raceView(ctx: PreviewCtx, track: string, goIn: number): Race {
   };
 }
 
-/** A tick with every kart on the grid (spread = 0) or spread along the first stretch. */
-function tick(ctx: PreviewCtx, track: string, goIn: number, spread: number): KartEvent {
+/** Where the track's loop starts (m). */
+function loopStart(track: string): number {
+  return getTrack(track).flags.findIndex((f) => (f & F_LOOP) !== 0) * DS;
+}
+
+/** A tick with every kart on the grid (spread = 0) or spread along the stretch from `from` (m). */
+function tick(ctx: PreviewCtx, track: string, goIn: number, spread: number, from = 30): KartEvent {
   const t = getTrack(track);
   const n = ctx.players.length;
   return {
@@ -42,7 +48,7 @@ function tick(ctx: PreviewCtx, track: string, goIn: number, spread: number): Kar
       const g = t.grid(i);
       placeKart(
         k,
-        spread ? t.wrap(30 + (n - i) * spread) : g.s,
+        spread ? t.wrap(from + (n - i) * spread) : g.s,
         spread ? ((i % 3) - 1) * 2.5 : g.d,
       );
       k.vx = spread ? 22 : 0;
@@ -80,6 +86,12 @@ export const fixtures: Fixtures<KartTypes> = {
     players: 8,
     view: (ctx) => raceView(ctx, 'sonnenring', -40_000),
     events: (ctx) => [tick(ctx, 'sonnenring', -40_000, 6)],
+  },
+  loop: {
+    title: 'In the loop (Looping-Allee)',
+    players: 8,
+    view: (ctx) => raceView(ctx, 'looping', -40_000),
+    events: (ctx) => [tick(ctx, 'looping', -40_000, 6, loopStart('looping'))],
   },
   results: {
     title: 'After a race',

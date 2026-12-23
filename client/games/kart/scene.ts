@@ -490,7 +490,7 @@ export class KartScene {
     }
     if (sp) n.sparkMat.baseColor = MT_COLORS[k.driftLvl];
     n.shield.visible = k.shieldT > 0;
-    // the driver sits in the seat
+    // the driver sits in the seat and tilts with it (upside down in a loop)
     const seat = {
       x: x + ux * 0.32 - fx * 0.2,
       y: y + uy * 0.32 - fy * 0.2,
@@ -501,8 +501,8 @@ export class KartScene {
       x: seat.x,
       y: seat.y,
       z: seat.z,
-      yaw: (Math.atan2(fz, fx) * 180) / Math.PI,
-      eye: { x: cam.x, z: cam.z },
+      yaw: { fwd: { x: fx, y: fy, z: fz }, up: { x: ux, y: uy, z: uz } },
+      eye: cam,
       dt,
     });
     const dist = Math.hypot(cam.x - x, cam.y - y, cam.z - z);

@@ -407,9 +407,10 @@ export function reach(view: View, a: Arm, target: V2, side: Side, stretch = 0): 
   const cosA = Math.max(-1, Math.min(1, (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d)));
   const A = Math.acos(cosA);
   const base = Math.atan2(dy, dx);
-  const elbows = [base + A, base - A].map(
-    (ea): V2 => [S[0] + Math.cos(ea) * l1, S[1] + Math.sin(ea) * l1],
-  );
+  const elbows = [base + A, base - A].map((ea): V2 => [
+    S[0] + Math.cos(ea) * l1,
+    S[1] + Math.sin(ea) * l1,
+  ]);
   // outwards (away from the body's middle) – from the side: downwards
   const score = ([ex, ey]: V2) => (view === 'side' ? ey : Math.abs(ex - MID) + ey * 0.01);
   const E = score(elbows[0]) >= score(elbows[1]) ? elbows[0] : elbows[1];
@@ -442,6 +443,27 @@ export function blend(a: Body, b: Body, t: number): Body {
       out.legs[s][k] = lerp3(a.legs[s][k], b.legs[s][k], t);
   }
   return out;
+}
+
+interface Vec3 {
+  x: number;
+  y: number;
+  z: number;
+}
+
+/**
+ * The angle for viewFor() of a figure that faces `fwd` with its head towards `up` (unit vectors at
+ * right angles, any orientation: upside down in a loop too); `eye` = from the figure to the camera.
+ */
+export function eyeAngle(fwd: Vec3, up: Vec3, eye: Vec3): number {
+  // the figure's left = up × fwd
+  const lx = up.y * fwd.z - up.z * fwd.y,
+    ly = up.z * fwd.x - up.x * fwd.z,
+    lz = up.x * fwd.y - up.y * fwd.x;
+  return Math.atan2(
+    -(eye.x * lx + eye.y * ly + eye.z * lz),
+    eye.x * fwd.x + eye.y * fwd.y + eye.z * fwd.z,
+  );
 }
 
 /**

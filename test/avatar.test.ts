@@ -12,6 +12,7 @@ import {
   reach,
   REST,
   unproject,
+  eyeAngle,
   viewFor,
   type V3,
 } from '../shared/avatar/rig.ts';
@@ -72,6 +73,31 @@ test('rig: the view of a figure by angle, with hysteresis at the borders', () =>
   const front = { view: 'front' as const, mirror: false };
   assert.deepEqual(viewFor(deg(50), front), front, 'just past the border: stays');
   assert.equal(viewFor(deg(60), front).view, 'side', 'clearly past: turns');
+});
+
+test('rig: the angle to the eye is measured in the seat, also upside down (kart in a loop)', () => {
+  const v = (x: number, y: number, z: number) => ({ x, y, z });
+  const same = (a: number, b: number, what: string) =>
+    assert.ok(
+      Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b))) < 1e-9,
+      `${what}: ${a} ≠ ${b}`,
+    );
+  // upright: facing `yaw`, the camera at the compass angle `at`
+  for (const yaw of [0, 0.7, 2.5, -2])
+    for (const at of [0, 1.2, 3, -1.5])
+      same(
+        eyeAngle(v(Math.cos(yaw), 0, Math.sin(yaw)), v(0, 1, 0), v(Math.cos(at), 3, Math.sin(at))),
+        at - yaw,
+        `yaw ${yaw}, eye ${at}`,
+      );
+  // through a loop in the x-y plane the camera behind stays behind, the one on the right on the right
+  for (let a = 0; a < 2 * Math.PI; a += Math.PI / 6) {
+    const fwd = v(Math.cos(a), Math.sin(a), 0);
+    const up = v(-Math.sin(a), Math.cos(a), 0);
+    const behind = v(-5 * fwd.x + 2 * up.x, -5 * fwd.y + 2 * up.y, 0);
+    assert.equal(viewFor(eyeAngle(fwd, up, behind)).view, 'back', `behind at ${a}`);
+    same(eyeAngle(fwd, up, v(0, 0, 4)), Math.PI / 2, `right at ${a}`);
+  }
 });
 
 test('item format 1 is translated to format 2', () => {
