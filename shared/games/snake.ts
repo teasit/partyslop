@@ -189,10 +189,43 @@ export function wrapAngle(d: number): number {
   return ((((d + Math.PI) % TAU) + TAU) % TAU) - Math.PI;
 }
 
+/** A head: where it is, where it looks and where its stick points. */
+export interface Head {
+  x: number;
+  y: number;
+  angle: number;
+  want: number;
+}
+
+/**
+ * A head `dt` seconds later: it turns towards its stick as fast as a snake of this mass can and
+ * moves on. The server's step and the TV's prediction (client/js/common/predict.ts) are this one
+ * rule; with an open edge the head comes back in on the other side.
+ */
+export function moveHead(
+  h: Head,
+  mass: number,
+  boosting: boolean,
+  dt: number,
+  arena?: Arena,
+): Head {
+  const angle = turnTo(h.angle, h.want, turnOf(widthOf(mass)) * dt);
+  const v = boosting ? BOOST_SPEED : SPEED;
+  let x = h.x + Math.cos(angle) * v * dt;
+  let y = h.y + Math.sin(angle) * v * dt;
+  if (arena?.wrap) [x, y] = wrapPoint(arena, x, y) ?? [x, y];
+  return { x, y, angle, want: h.want };
+}
+
+/** A heading that turns towards `want` by at most `max` radians. */
+export function turnTo(angle: number, want: number, max: number): number {
+  return wrapAngle(angle + Math.max(-max, Math.min(max, wrapAngle(want - angle))));
+}
+
 // ------------------------------------------------------------------ the wire
 
-/** [x×10, y×10, angle×100, mass, flags] per snake, in the round's `order` */
-export type SnakeRow = [number, number, number, number, number];
+/** [x×10, y×10, angle×100, mass, flags, stick×100] per snake, in the round's `order` */
+export type SnakeRow = [number, number, number, number, number, number];
 export const F_ALIVE = 1;
 export const F_BOOST = 2;
 /** just respawned: blinking, can't crash */

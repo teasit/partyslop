@@ -17,10 +17,12 @@ import {
   SPAWN_SAFE_MS,
   START_MASS,
   TICK_MS,
+  turnOf,
   widthOf,
   type PhoneTick,
 } from '../shared/games/snake.ts';
 import { World, trim, type WorldEvent } from '../server/games/snake/world.ts';
+import { MAX_CREDIT } from '../server/kit/timing.ts';
 import { botSteer } from '../server/games/snake/bot.ts';
 import { createBotBrain, type BotMsg } from '../server/botbrain.ts';
 import {
@@ -312,6 +314,31 @@ test('snake: open edge – out at one side, in at the other, the body keeps its 
   assert.ok(p[0] < 0 && Math.abs(p[1]) < 1e-9);
   assert.equal(wrapPoint(makeArena('round', 4), 10, 0), null);
   assert.deepEqual(wrapPoint({ shape: 'rect', w: 100, h: 50, wrap: true }, 103, -52), [-97, 48]);
+});
+
+test('snake: a late stick counts from when it was moved – the turn starts back then', () => {
+  const turned = (ago: number | null) => {
+    const w = world([[0, 0, 0]]);
+    const s = w.snakes[0];
+    w.pad('p0', 1, 0, false);
+    const { now } = run(w, 0, 500);
+    // the stick goes down; the message took `ago` ms
+    w.pad('p0', 0, 1, false, ago === null ? 0 : now - ago);
+    w.step(DT, now + TICK_MS);
+    return s.angle;
+  };
+  const rate = turnOf(widthOf(START_MASS));
+  const plain = turned(null);
+  assert.ok(Math.abs(plain - rate * DT) < 1e-6, 'without a time: one step of turning');
+  const made = turned(100);
+  assert.ok(Math.abs(made - rate * (DT + 0.1)) < 0.01, `100 ms made up for (${made})`);
+  // never more than the kit allows (MAX_CREDIT), however old the stamp
+  const capped = turned(5000);
+  assert.ok(Math.abs(capped - rate * (DT + MAX_CREDIT / 1000)) < 0.01, `capped (${capped})`);
+  // the same stick again is no new input
+  const w = world([[0, 0, 0]]);
+  w.pad('p0', 1, 0, false, 1);
+  assert.equal(w.snakes[0].wantAt, 0);
 });
 
 test('snake: limited boost – lasts its seconds, recharges what was used, emptied it waits', () => {

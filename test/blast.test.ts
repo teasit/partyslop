@@ -217,6 +217,55 @@ test('blast: tile by tile – a nudge walks one tile, turning back, holding goes
   assert.ok(p.y > 2.3, `went down the column instead (${p.y})`);
 });
 
+test('blast: a late stick counts from when it was turned – the corner, the stop, the bomb', () => {
+  // walking right along the top corridor; `ago` ms before the message arrives the player …
+  const walkTo = (x: number) => {
+    const a = arena([[1, 1]]);
+    const p = a.players[0];
+    let now = 1e6;
+    a.pad('p0', 1, 0, 0);
+    while (p.x < x) a.step(DT, (now += TICK_MS));
+    return { a, p, now };
+  };
+  // … pushed the stick down, just before the middle of tile 3 (a free column): with the way the
+  // message took, the figure is past it by now – and would only turn at tile 5
+  {
+    const { a, p, now } = walkTo(3.15);
+    a.pad('p0', 0, 1, 0, now - 100);
+    const { now: t } = run(a, now, 400);
+    assert.equal(p.x, 3, 'took the corner it was steered into');
+    assert.ok(p.y > 1.5, `and walked on down (${p.y})`);
+    // the same message without its time: past the corner
+    const late = walkTo(3.15);
+    late.a.pad('p0', 0, 1, 0);
+    run(late.a, late.now, 400);
+    assert.ok(late.p.x > 3, 'without the time of the turn the corner is missed');
+    assert.ok(t > now);
+  }
+  // … let go: the figure stops on the tile it was on, not one further
+  {
+    const { a, p, now } = walkTo(3.15);
+    a.pad('p0', 0, 0, 0, now - 100);
+    run(a, now, 400);
+    assert.equal(p.x, 3, 'stopped where the stick was let go');
+  }
+  // … an input far in the past is only made up for as far as MAX_CREDIT goes
+  {
+    const { a, p, now } = walkTo(4.9);
+    a.pad('p0', 0, 1, 0, now - 5000);
+    run(a, now, 600);
+    assert.equal(p.x, 5, 'no way back over a whole tile');
+  }
+  // … pressed A on tile 3 and walked on: the bomb lies where the button was pressed
+  {
+    const { a, now } = walkTo(3.55);
+    a.pad('p0', 1, 0, BTN_A, now - 100);
+    a.step(DT, now + TICK_MS);
+    assert.deepEqual([a.bombs[0]?.x, a.bombs[0]?.y], [3, 1], 'where the player stood');
+    assert.ok(a.bombs[0].inside.has('p0'), 'and they may walk off it');
+  }
+});
+
 test('blast: bombs – walk off the own bomb, never back on, it goes off in a cross', () => {
   // r stands two tiles below the bomb, q four tiles to the right
   const a = arena(

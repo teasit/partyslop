@@ -72,6 +72,7 @@ function snake(i: number, n: number, r: number, dead = false): { row: SnakeRow; 
       Math.round(heading * 100),
       dead ? 0 : mass,
       flags,
+      Math.round(heading * 100),
     ],
     body: dead ? [] : body,
   };

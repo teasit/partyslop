@@ -471,8 +471,66 @@ export function blastArea(
 
 // ------------------------------------------------------------------ the wire
 
-/** [x×100, y×100, dir, flags] per player, in the arena's `order` */
-export type PlayerRow = [number, number, number, number];
+/**
+ * [x×100, y×100, dir, flags, go, speed×10] per player, in the arena's `order`. `go` says where
+ * they are going (packGo): the move to the next tile and where the stick points – with the speed
+ * (tiles per second) all the TV needs to draw them where they are now (coast).
+ */
+export type PlayerRow = [number, number, number, number, number, number];
+
+/** The move to the next tile and the stick's direction (DIRS indices, -1: none) in one number. */
+export const packGo = (move: number, stick: number) => move + 1 + 5 * (stick + 1);
+export const unpackGo = (go: number): [move: number, stick: number] => [
+  (go % 5) - 1,
+  Math.floor(go / 5) - 1,
+];
+
+/** A walker between ticks: where, the move to the next tile, the stick, tiles per second. */
+export interface Walker {
+  x: number;
+  y: number;
+  move: number;
+  stick: number;
+  v: number;
+}
+
+/**
+ * A walker `dt` seconds later, as far as the TV can tell (the server's Arena.walk is the rule –
+ * belts, kicks and teleporters are its business): on to the middle of the next tile, and from
+ * there where the stick points while that tile is free. `free`: may they walk onto tile (x, y)?
+ */
+export function coast(
+  w: Walker,
+  dt: number,
+  free: (x: number, y: number) => boolean,
+  dirs: readonly (readonly [number, number])[],
+): Walker {
+  let { x, y, move } = w;
+  let time = dt;
+  for (let guard = 0; guard < 4 && time > 1e-6 && w.v > 0; guard++) {
+    const cx = Math.round(x),
+      cy = Math.round(y);
+    if (Math.abs(x - cx) < 1e-4 && Math.abs(y - cy) < 1e-4) {
+      // in the middle of a tile: on with the stick, or stay
+      x = cx;
+      y = cy;
+      const d = dirs[w.stick];
+      if (!d || !free(cx + d[0], cy + d[1])) return { ...w, x, y, move: -1 };
+      move = w.stick;
+    }
+    const d = dirs[move];
+    if (!d) break;
+    const horiz = d[0] !== 0;
+    const a = horiz ? x : y;
+    const s = horiz ? d[0] : d[1];
+    const to = s > 0 ? Math.floor(a + 1e-4) + 1 : Math.ceil(a - 1e-4) - 1;
+    const m = Math.min(time * w.v, Math.abs(to - a));
+    if (horiz) x = a + s * m;
+    else y = a + s * m;
+    time -= m / w.v;
+  }
+  return { ...w, x, y, move };
+}
 export const F_ALIVE = 1;
 export const F_MOVING = 2;
 export const F_BUBBLE = 4;

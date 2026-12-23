@@ -27,7 +27,7 @@ useCss('/games/horde/horde.css');
 /** the emote cooldown of the game (server/games/horde emoteCooldown) */
 const EMOTE_CD = 5000;
 /** at most this often a message with the sticks (ms), and at least this often (heartbeat) */
-const RATE = 50;
+const RATE = 16;
 const HEARTBEAT = 1000;
 
 /**

@@ -14,6 +14,8 @@ import {
 import { History, lerp, lerpDeg } from '../server/kit/history.ts';
 import { ClockSync } from '../client/js/common/clock.ts';
 import { TickQueue } from '../client/js/common/ticks.ts';
+import { Predictor } from '../client/js/common/predict.ts';
+import { credit, MAX_CREDIT } from '../server/kit/timing.ts';
 
 test('timing: an action is placed by its stamp, but never before the network allows', () => {
   const arrival = 10_000;
@@ -147,4 +149,55 @@ test('lag compensation: poses of the last second, interpolated; what the shooter
   // a phone 200 ms away that acted 60 ms ago saw the others 60 + 100 + one tick (50) ago
   assert.equal(viewAge({ arrival: 5000, ts: 4940 }, 200, 50, 5000), 210);
   assert.equal(viewAge({ arrival: 5000 }, 200, 50, 5000), 0, 'bots see the live state');
+});
+
+test('credit: how long ago an input was made, capped', () => {
+  assert.equal(credit(900, 1000), 100);
+  assert.equal(credit(1100, 1000), 0, 'not from the future');
+  assert.equal(credit(0, 1000), MAX_CREDIT);
+  assert.equal(credit(undefined, 1000), 0);
+  assert.equal(credit(400, 1000, 250), 250);
+});
+
+test('predictor: a tick is drawn as of now, a correction glides, a jump jumps', () => {
+  let server = 1000;
+  // something that moves right at 100 units per second
+  const pre = new Predictor<{ x: number; v: number }>(() => server, {
+    advance: (s, dt) => ({ ...s, x: s.x + s.v * dt }),
+    pos: (s) => [s.x, 0],
+    maxAhead: 250,
+    halfLife: 50,
+    snap: 40,
+  });
+  assert.equal(pre.get(0), null);
+  pre.set(0, { x: 0, v: 100 }, 1000, {}, 0);
+  server = 1080;
+  assert.ok(Math.abs(pre.get(0, 80)!.x - 8) < 1e-9, 'moved on by the age of the tick');
+  assert.equal(pre.last(0)!.x, 0);
+  // the next tick agrees with the prediction: nothing to correct
+  pre.set(0, { x: 5, v: 100 }, 1050, {}, 80);
+  assert.ok(Math.abs(pre.get(0, 80)!.x - 8) < 1e-9);
+  // it stopped (v = 0) at x = 6: the picture is at 10 by now – it glides back, half every 50 ms
+  server = 1100;
+  assert.ok(Math.abs(pre.get(0, 100)!.x - 10) < 1e-9);
+  pre.set(0, { x: 6, v: 0 }, 1090, {}, 100);
+  assert.ok(Math.abs(pre.get(0, 100)!.x - 10) < 1e-9, 'no jump when the tick arrives');
+  assert.ok(Math.abs(pre.get(0, 150)!.x - 8) < 1e-9, 'half of the difference after 50 ms');
+  assert.ok(Math.abs(pre.get(0, 600)!.x - 6) < 0.01, 'and gone soon after');
+  assert.equal(pre.get(0, 150)!.s.x, 6, 'the state itself is the true one');
+  // a stalled connection: no further than maxAhead
+  pre.set(1, { x: 0, v: 100 }, 1100, {}, 0);
+  server = 5000;
+  assert.ok(Math.abs(pre.get(1, 0)!.x - 25) < 1e-9);
+  // an older tick changes nothing
+  pre.set(1, { x: 999, v: 0 }, 1000, {}, 0);
+  assert.equal(pre.last(1)!.x, 0);
+  // further than `snap`, or a jump on purpose: there at once
+  server = 6000;
+  pre.set(1, { x: 500, v: 0 }, 6000, {}, 0);
+  assert.equal(pre.get(1, 0)!.x, 500);
+  pre.set(1, { x: 510, v: 0 }, 6001, { jump: true }, 0);
+  assert.equal(pre.get(1, 0)!.x, 510);
+  pre.delete(1);
+  assert.equal(pre.get(1), null);
 });

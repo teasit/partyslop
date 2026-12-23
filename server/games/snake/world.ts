@@ -20,15 +20,15 @@ import {
   randomIn,
   segLen,
   wallGap,
-  wrapPoint,
   lengthOf,
+  moveHead,
   rng,
   turnOf,
+  turnTo,
   widthOf,
   wrapAngle,
   BOOST_COST,
   BOOST_MIN,
-  BOOST_SPEED,
   DEADZONE,
   F_ALIVE,
   F_ASLEEP,
@@ -39,7 +39,6 @@ import {
   NEAR,
   RESPAWN_MS,
   SPAWN_SAFE_MS,
-  SPEED,
   START_MASS,
   type Arena,
   type ArenaShape,
@@ -51,6 +50,8 @@ import {
   type SnakeTick,
   type Walls,
 } from '../../../shared/games/snake.ts';
+import { History } from '../../kit/history.ts';
+import { credit } from '../../kit/timing.ts';
 
 /** grid cell for the food lookup */
 const CELL = 64;
@@ -80,6 +81,8 @@ export interface Snake {
   angle: number;
   /** where the stick points (the snake turns towards it) */
   want: number;
+  /** when the player pointed it there (0: made up for, or not known) – see step() */
+  wantAt: number;
   boost: boolean;
   /** boosting in the last step */
   boosting: boolean;
@@ -141,6 +144,8 @@ export class World {
   target: number;
   nextFood = 1;
   rnd: () => number;
+  /** where every snake looked in the last moments (the turn of a late input starts there) */
+  headings = new History<number>((a, b, k) => a + wrapAngle(b - a) * k, 400);
   /** food changes since the last tick() */
   added: FoodRow[] = [];
   removed: number[] = [];
@@ -186,6 +191,7 @@ export class World {
       pts: [],
       angle: 0,
       want: 0,
+      wantAt: 0,
       boost: false,
       boosting: false,
       fuel: 0,
@@ -234,6 +240,8 @@ export class World {
     s.mass = START_MASS;
     s.peak = Math.max(s.peak, s.mass);
     s.angle = s.want = angle;
+    s.wantAt = 0;
+    this.headings.delete(s.pid);
     s.boost = s.boosting = false;
     s.fuel = this.boostMax;
     s.cool = false;
@@ -245,11 +253,19 @@ export class World {
     for (let d = 0; d <= len; d += 6) s.pts.push(x - Math.cos(angle) * d, y - Math.sin(angle) * d);
   }
 
-  /** The stick and the boost button of a player. */
-  pad(pid: string, x: number, y: number, boost: boolean) {
+  /**
+   * The stick and the boost button of a player. `at`: when the player moved the stick (ctx.actedAt) – the next step lets
+   * the turn begin there, not when the message arrived.
+   */
+  pad(pid: string, x: number, y: number, boost: boolean, at = 0) {
     const s = this.byPid.get(pid);
     if (!s) return;
-    if (Math.hypot(x, y) >= DEADZONE) s.want = Math.atan2(y, x);
+    if (Math.hypot(x, y) >= DEADZONE) {
+      const want = Math.atan2(y, x);
+      // (the oldest input that waits counts: the turn began with it)
+      if (Math.abs(wrapAngle(want - s.want)) > 0.02) s.wantAt ||= at;
+      s.want = want;
+    }
     s.boost = boost;
   }
 
@@ -375,18 +391,31 @@ export class World {
     // move
     for (const s of this.snakes) {
       if (!s.alive) continue;
-      const w = widthOf(s.mass);
-      const turn = turnOf(w) * dt;
-      const d = wrapAngle(s.want - s.angle);
-      s.angle = wrapAngle(s.angle + Math.max(-turn, Math.min(turn, d)));
+      // The stick was moved a while before its message got here (the way up, the wait for this
+      // step): the turn starts where the snake looked back then, and has turned since – as if
+      // the phone were next to the server. Only the heading is made up for; the head stays.
+      if (s.wantAt) {
+        const before = now - dt * 1000;
+        const ago = credit(s.wantAt, before);
+        if (ago > 0) {
+          const then = this.headings.at(s.pid, before - ago) ?? s.angle;
+          s.angle = turnTo(then, s.want, (turnOf(widthOf(s.mass)) * ago) / 1000);
+        }
+        s.wantAt = 0;
+      }
       const boosting = s.boost && s.mass >= BOOST_MIN && (!this.boostMax || !s.cool);
       s.boosting = boosting;
       if (this.boostMax) this.fuel(s, boosting, dt);
-      const v = boosting ? BOOST_SPEED : SPEED;
-      let x = s.pts[0] + Math.cos(s.angle) * v * dt;
-      let y = s.pts[1] + Math.sin(s.angle) * v * dt;
-      if (this.arena.wrap) [x, y] = wrapPoint(this.arena, x, y) ?? [x, y];
-      s.pts.unshift(x, y);
+      const h = moveHead(
+        { x: s.pts[0], y: s.pts[1], angle: s.angle, want: s.want },
+        s.mass,
+        boosting,
+        dt,
+        this.arena,
+      );
+      s.angle = h.angle;
+      this.headings.record(s.pid, s.angle, now);
+      s.pts.unshift(h.x, h.y);
       if (boosting) {
         s.mass = Math.max(BOOST_MIN - 1, s.mass - BOOST_COST * dt);
         s.dropT += dt;
@@ -494,6 +523,7 @@ export class World {
       Math.round(s.angle * 100),
       Math.round(s.mass),
       f,
+      Math.round(s.want * 100),
     ];
   }
 

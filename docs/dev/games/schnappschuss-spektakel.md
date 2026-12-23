@@ -38,7 +38,7 @@ view. Nothing but the seed travels over the network.
 
 ```
 phones ── PadState { x, y, p, b } ──▶ server tick (50 ms) ──▶ { e: 'tick' }: TickRow per player ──▶ phones
-          (every 50 ms when changed,          step() for every runner,
+          (every 16 ms when changed,          step() for every runner,
            at once on buttons, 1/s heartbeat)  pickups, traps, grenades
 ```
 
