@@ -10,6 +10,8 @@ export interface PokerSettings {
   maxHands: number;
   guessTime: number;
   actionTime: number;
+  /** after hint 2 the answer is revealed and there is one last betting round before the showdown */
+  answerRound: boolean;
   sets: string[];
 }
 
@@ -60,15 +62,7 @@ export interface SeatView {
 }
 
 export type PokerPhase =
-  | 'init'
-  | 'intro'
-  | 'guess'
-  | 'bet'
-  | 'runout'
-  | 'reveal'
-  | 'showdown'
-  | 'win'
-  | 'done';
+  'init' | 'intro' | 'guess' | 'bet' | 'runout' | 'reveal' | 'showdown' | 'win' | 'done';
 
 /** The last action at the table. */
 export interface ActionLog {
@@ -124,7 +118,7 @@ export interface PokerHandInfo {
 }
 
 export type PokerPlayerView =
-  | { screen: 'intro'; key: string; startChips: number }
+  | { screen: 'intro'; key: string; startChips: number; answerRound: boolean }
   | { screen: 'out'; key: string; outHand: number | null }
   | { screen: 'wait'; key: string }
   | (PokerHandInfo & { screen: 'guess'; key: string; endsAt: number })
@@ -143,6 +137,8 @@ export type PokerPlayerView =
       endsAt: number | null;
       options: BetOptions | null;
       bb: number;
+      /** known in the last betting round (setting `answerRound`) */
+      answer: number | null;
       error: string | null;
       /** changes with every action (the phone rebuilds its buttons) */
       seq: string;
@@ -151,13 +147,13 @@ export type PokerPlayerView =
 export type PokerHostEvent =
   | { e: 'blinds'; bb: number }
   | { e: 'action'; pid: string; action: PokerAction; amount: number }
+  /** a hint is turned up (3 = the answer, before the last betting round) */
   | { e: 'hint'; n: number }
   | { e: 'busted'; pid: string }
   | { e: 'guessed'; pid: string };
 
 export type PokerMsg =
-  | { a: 'guess'; value: number }
-  | { a: 'act'; action: PokerAction; amount?: number };
+  { a: 'guess'; value: number } | { a: 'act'; action: PokerAction; amount?: number };
 
 export type PokerTypes = {
   host: PokerHostView;

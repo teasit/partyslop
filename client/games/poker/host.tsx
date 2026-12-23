@@ -38,7 +38,7 @@ export function mount(root: HTMLElement, api: Api) {
 
 /**
  * How much is at stake right now (0..1) – drives the suspense music: the pot's share of all chips
- * at the table, the hints already turned up and the turn clock. Somebody all-in = near the top,
+ * at the table, the hints (and the answer) already turned up and the turn clock. Somebody all-in = near the top,
  * cards running out = the top. clock: how much of the current countdown has run (0..1).
  */
 function stakes(d: V<'table'>, clock: number): number {
@@ -47,7 +47,7 @@ function stakes(d: V<'table'>, clock: number): number {
   if (d.phase !== 'bet' && d.phase !== 'reveal') return 0;
   const chips = d.seats.reduce((a, s) => a + s.chips, 0) + d.pot;
   const share = chips > 0 ? d.pot / chips : 0;
-  let x = 0.2 + 0.6 * Math.sqrt(share) + 0.06 * d.hints.length;
+  let x = 0.2 + 0.6 * Math.sqrt(share) + 0.06 * (d.hints.length + (d.answer != null ? 1 : 0));
   if (d.phase === 'bet') x += 0.1 * clock;
   if (d.seats.some((s) => s.inHand && !s.folded && s.allIn)) x = Math.max(x, 0.82);
   return Math.max(0, Math.min(1, x));
@@ -68,9 +68,9 @@ function Intro({ data, api }: Props<'intro'>) {
       <div class="panel rules">
         <h2>{t('poker.intro.title')}</h2>
         <ol>
-          {[1, 2, 3, 4].map((n, i) => (
+          {['rule1', 'rule2', data.s.answerRound ? 'rule3Answer' : 'rule3', 'rule4'].map((k, i) => (
             <li class="slide-up" style={{ animationDelay: `${i * 0.7}s` }}>
-              {t(`poker.intro.rule${n}`)}
+              {t(`poker.intro.${k}`)}
             </li>
           ))}
         </ol>
@@ -486,6 +486,8 @@ function Table({ data: d, api }: { data: V<'table'>; api: Api }) {
     status = `${t('poker.guessPhase')} ${t('poker.guessed', { n: guessed, total })}`;
   } else if (d.phase === 'bet' && d.turn) {
     status = t('poker.turn', { name: api.player(d.turn.pid).name });
+  } else if (d.phase === 'reveal' && d.answer != null) {
+    status = t('poker.answerRound');
   } else if (d.phase === 'runout') {
     status = t('poker.runout');
     banner = { text: t('poker.runout'), cls: 'runout' };
@@ -541,7 +543,13 @@ function Table({ data: d, api }: { data: V<'table'>; api: Api }) {
             <div class="pk-felt-line" />
             {/* the pot has the middle of the felt; the answer pops up above it once revealed */}
             <div class="pk-centre">
-              <div class={texts[2] != null ? 'pk-answer pop-in' : 'pk-answer hidden'}>
+              <div
+                class={
+                  texts[2] == null
+                    ? 'pk-answer hidden'
+                    : `pk-answer pop-in${d.phase === 'bet' || d.phase === 'reveal' ? ' line' : ''}`
+                }
+              >
                 <div class="pk-answer-label">{labels[2]}</div>
                 <div class="pk-answer-num">{texts[2] ?? ''}</div>
               </div>

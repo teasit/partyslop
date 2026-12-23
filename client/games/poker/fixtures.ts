@@ -107,6 +107,7 @@ export const fixtures: Fixtures<PokerTypes> = {
         maxHands: 15,
         guessTime: 30,
         actionTime: 20,
+        answerRound: true,
         sets: [],
       },
     }),
@@ -141,6 +142,18 @@ export const fixtures: Fixtures<PokerTypes> = {
     min: 2,
     max: 8,
     view: (ctx) => betting(ctx, HINTS),
+  },
+  'bet-answer': {
+    title: 'the last betting round: the answer is known, the guesses are not',
+    players: 8,
+    min: 2,
+    max: 8,
+    view: (ctx) => ({
+      ...betting(ctx, HINTS),
+      // a long answer: it must stay clear of the bets
+      question: { ...QUESTION, text: 'Wie weit ist der Mond im Mittel entfernt?', unit: 'km' },
+      answer: 384_400,
+    }),
   },
   'long-hints': {
     title: 'two very long hand-written hints (layout stress test)',
@@ -252,13 +265,17 @@ const betView = (ctx: PreviewCtx, o: object = {}) => ({
     chips: 900,
   },
   bb: 100,
+  answer: null,
   error: null,
   seq: 's1',
   ...o,
 });
 
 export const phone: PhoneFixtures<PokerTypes> = {
-  intro: { title: 'Intro', view: () => ({ screen: 'intro', key: 'intro', startChips: 1000 }) },
+  intro: {
+    title: 'Intro',
+    view: () => ({ screen: 'intro', key: 'intro', startChips: 1000, answerRound: true }),
+  },
   guess: {
     title: 'Secret guess',
     view: (ctx) => ({ screen: 'guess', key: 'h3', ...hand, guess: null, endsAt: ctx.now + 25_000 }),
@@ -268,6 +285,10 @@ export const phone: PhoneFixtures<PokerTypes> = {
     view: (ctx) => ({ screen: 'guess', key: 'h3', ...hand, endsAt: ctx.now + 25_000 }),
   },
   bet: { title: 'My turn: call / raise', view: (ctx) => betView(ctx) },
+  betAnswer: {
+    title: 'My turn, the answer is known',
+    view: (ctx) => betView(ctx, { hints: HINTS, answer: 19 }),
+  },
   check: {
     title: 'My turn: check, an error',
     view: (ctx) =>

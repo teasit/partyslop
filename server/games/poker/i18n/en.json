@@ -8,6 +8,7 @@
     "maxHands": "Max. hands",
     "guessTime": "Estimation time",
     "actionTime": "Time per move",
+    "answerRound": "Final betting round after the answer",
     "sets": "Question categories"
   },
   "intro": {
@@ -15,6 +16,7 @@
     "rule1": "Every hand is an estimation question. Type your estimate secretly into your phone – that's your hand.",
     "rule2": "Then you bet like in poker: check, call, raise or fold.",
     "rule3": "After every betting round there's a clue – after the second one the answer is revealed.",
+    "rule3Answer": "After every betting round there's a clue, and finally the answer – then you bet one last time.",
     "rule4": "Whoever is closest wins the pot. So does whoever bluffs everyone else out!",
     "info": "{chips} starting chips · Blinds {sb}/{bb} · max. {hands} hands"
   },
@@ -30,6 +32,7 @@
   "guessPhase": "Everyone is estimating in secret…",
   "guessed": "{n}/{total} have estimated",
   "turn": "It's {name}'s turn",
+  "answerRound": "The answer is out – final betting round!",
   "runout": "Everyone is all-in – reveal!",
   "showdown": "Showdown!",
   "wins": "{name} wins {n}",
@@ -68,7 +71,7 @@
     "bet": "Your bet",
     "yourTurn": "YOUR TURN!",
     "waitFor": "It's {name}'s turn…",
-    "waitReveal": "The next clue is coming…",
+    "waitReveal": "Going on in a moment…",
     "fold": "Fold",
     "check": "Check",
     "call": "Call {n}",

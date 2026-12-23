@@ -13,7 +13,10 @@ Every hand:
 1. Blinds are posted, a question appears and everybody **secretly types an estimate**.
 2. Betting round (fold, check, call, raise, all-in – no limit).
 3. **Hint 1** is revealed → betting round → **hint 2** → betting round.
-4. Answer and showdown: the closest estimate wins the pot (side pots and splits are handled).
+4. The **answer** is revealed, the estimates stay secret → last betting round: raise, call or
+   fold now that you know how good your estimate is (or bluff). Can be switched off
+   (_Letzte Setzrunde nach der Lösung_): then the answer only comes with the showdown.
+5. Showdown: the closest estimate wins the pot (side pots and splits are handled).
    If everybody else folds, the last player wins without showing their estimate – a bluff.
 
 - No estimate = folded for this hand. Players with 0 chips are out.
@@ -38,6 +41,7 @@ question are respected (percentages stay ≤ 100, "Stunden pro Tag" ≤ 24 …).
 | Max. Hände                           | 15      | 3–60                           |
 | Schätzzeit                           | 40 s    | 15–120 s                       |
 | Zeit pro Zug                         | 30 s    | 10–120 s                       |
+| Letzte Setzrunde nach der Lösung     | on      | on / off                       |
 | Fragenkategorien                     | all     | built-in and own question sets |
 
 The built-in _Ab 18_ sets are hidden in [SFW lobbies](../features.md#18-and-sfw-lobbies); mark own 18+ files with `@nsfw: ja`.
