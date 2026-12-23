@@ -1,0 +1,16 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Cheerleader-Uniform",
+    "en": "Cheerleader uniform"
+  },
+  "gender": "female",
+  "order": 2520,
+  "wrap": 3,
+  "skirt": 4,
+  "limb": {
+    "sleeve": "#ffffff",
+    "hand": "#ff80ff",
+    "legs": "#ff80ff"
+  }
+}

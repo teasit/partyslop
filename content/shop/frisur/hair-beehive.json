@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Bienenkorb",
+    "en": "Beehive"
+  },
+  "gender": "female",
+  "order": 2160,
+  "bevel": true,
+  "offset": [0, 25]
+}

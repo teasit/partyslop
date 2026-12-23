@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Glockenhut mit Rose",
+    "en": "Cloche hat with a rose"
+  },
+  "gender": "female",
+  "order": 2350,
+  "bevel": true,
+  "offset": [0, 14]
+}

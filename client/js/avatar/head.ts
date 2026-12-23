@@ -3,7 +3,7 @@
  * a pixel profile (side, facing right) and the top of the head – or a selfie in front, side and
  * back views, a robot head (bots) or the mystery head ("Wer bin ich?").
  */
-import type { Pose, View } from '/shared/items.js';
+import type { Gender, Pose, View } from '/shared/items.js';
 import { HEAD, HEAD_DEPTH } from '/shared/avatar/rig.js';
 import { bevel, shade, type Img, type Look, type Rect } from './core.js';
 
@@ -137,6 +137,190 @@ const FACES: Record<Pose, FaceArt> = {
     f(24, 30, 2, 2, ink);
   },
 };
+
+// ------------------------------------------------------------------ characters
+
+/** Where the eyes of each front face are: the left edge of the left one, its width (mirrored), the top. */
+const EYES: Record<Pose, [x: number, w: number, y: number]> = {
+  idle: [12, 5, 15],
+  happy: [11, 7, 15],
+  laughing: [11, 4, 15],
+  proud: [10, 8, 16],
+  thinking: [12, 4, 13],
+  surprised: [11, 6, 13],
+  angry: [12, 4, 16],
+  disappointed: [11, 6, 16],
+  sad: [12, 4, 16],
+};
+/** … and in profile. */
+const EYE_SIDE: Record<Pose, [x: number, w: number, y: number]> = {
+  idle: [27, 4, 15],
+  happy: [26, 6, 16],
+  laughing: [27, 4, 15],
+  proud: [25, 7, 16],
+  thinking: [28, 3, 13],
+  surprised: [26, 5, 13],
+  angry: [27, 4, 16],
+  disappointed: [26, 6, 16],
+  sad: [27, 4, 16],
+};
+/** The closed mouths that get lipstick: front [x, y, w, h], profile [x, y, w, h]. */
+const LIPS: Partial<Record<Pose, [number, number, number, number][]>> = {
+  happy: [
+    [16, 29, 8, 2],
+    [30, 27, 4, 2],
+  ],
+  proud: [
+    [19, 28, 6, 2],
+    [31, 27, 4, 2],
+  ],
+  thinking: [
+    [22, 28, 4, 2],
+    [31, 28, 3, 2],
+  ],
+  angry: [
+    [17, 28, 6, 2],
+    [31, 28, 4, 2],
+  ],
+  disappointed: [
+    [17, 28, 6, 2],
+    [31, 28, 4, 2],
+  ],
+  sad: [
+    [17, 28, 6, 2],
+    [31, 28, 4, 2],
+  ],
+};
+/** These faces already have eyebrows of their own. */
+const BROWS = new Set<Pose>(['proud', 'thinking', 'angry', 'disappointed', 'sad']);
+const LIP = '#d83a6e';
+const LIP_DARK = '#a82a58';
+
+/** The neutral look of a character: her small painted mouth, his crooked grin. */
+const IDLE_FACE: Record<Gender, Record<'front' | 'side', FaceArt>> = {
+  female: {
+    front(f, ink, cheek, mouth, white) {
+      eye(f, 12, 15, 5, 7, ink, white);
+      eye(f, 23, 15, 5, 7, ink, white);
+      f(17, 27, 6, 1, LIP_DARK);
+      f(18, 26, 4, 1, LIP);
+      f(17, 28, 6, 1, LIP);
+      f(16, 26, 1, 1, ink);
+      f(23, 26, 1, 1, ink);
+      f(8, 24, 5, 2, cheek);
+      f(27, 24, 5, 2, cheek);
+    },
+    side(f, ink, cheek, mouth, white) {
+      f(27, 15, 4, 7, ink);
+      f(28, 16, 2, 2, white);
+      f(32, 26, 3, 3, LIP);
+      f(31, 27, 4, 1, LIP_DARK);
+      f(25, 24, 4, 2, cheek);
+    },
+  },
+  male: {
+    front(f, ink, cheek, mouth, white) {
+      eye(f, 12, 16, 5, 6, ink, white);
+      eye(f, 23, 16, 5, 6, ink, white);
+      f(15, 28, 9, 2, ink);
+      f(24, 26, 2, 2, ink);
+    },
+    side(f, ink, cheek, mouth, white) {
+      f(27, 16, 4, 6, ink);
+      f(28, 17, 2, 2, white);
+      f(29, 28, 6, 2, ink);
+      f(28, 26, 1, 2, ink);
+    },
+  },
+};
+
+/** What a character adds to the face of a pose: lashes and lipstick, or thick eyebrows. */
+function drawFeatures(f: Rect, gender: Gender, pose: Pose, view: 'front' | 'side', ink: string) {
+  const [x, w, y] = (view === 'front' ? EYES : EYE_SIDE)[pose];
+  // the outer corner of the eye points to the side of the head: left, and mirrored on the right
+  const both = (px: number, py: number, pw: number, ph: number) => {
+    f(px, py, pw, ph, ink);
+    if (view === 'front') f(HEAD - px - pw, py, pw, ph, ink);
+  };
+  if (gender === 'male') {
+    if (!BROWS.has(pose)) both(x - 1, y - (pose === 'idle' ? 3 : 4), w + 2, 2);
+    return;
+  }
+  if (view === 'front') {
+    both(x - 1, y - 1, w + 1, 1);
+    both(x - 2, y - 2, 1, 1);
+    both(x - 2, y + 1, 2, 1);
+  } else {
+    f(x, y - 1, w + 1, 1, ink);
+    f(x + w + 1, y - 2, 1, 1, ink);
+    f(x + w, y + 1, 2, 1, ink);
+  }
+  const lips = LIPS[pose]?.[view === 'front' ? 0 : 1];
+  if (lips) f(...lips, LIP);
+}
+
+/**
+ * The hairdo a character has from the start – until one from the shop is worn: her chin-long bob
+ * with a side fringe and a clip, his short crop with sideburns. In a dark shade of the player's
+ * colour, within the outline of the head.
+ */
+function drawDefaultHair(f: Rect, gender: Gender, view: View, color: string) {
+  const hair = shade(color, -0.55);
+  const dark = shade(color, -0.7);
+  const light = shade(color, -0.35);
+  const w = headSize(view)[0];
+  const her = gender === 'female';
+  /** a column of hair from the top down to `y`, with strands */
+  const col = (x: number, y: number, from = 0) => {
+    if (y <= from) return;
+    f(x, from, 1, y - from, hair);
+    if (x % 5 === 2) f(x, Math.max(from, 3), 1, Math.max(1, y - Math.max(from, 3) - 1), dark);
+  };
+  if (view === 'top') {
+    // the face looks down: the forehead shows at the lower edge
+    for (let x = 0; x < w; x++) col(x, her ? 23 : 21 + (x % 4 < 2 ? 1 : 0));
+    f(6, 5, 12, 2, light);
+    if (her) f(20, 2, 1, 19, dark);
+    return;
+  }
+  if (view === 'back') {
+    for (let x = 0; x < HEAD; x++)
+      col(x, her ? 38 + (x % 4 < 2 ? 1 : 0) : 27 + (x % 6 < 3 ? 1 : 0) - (x < 3 || x > 36 ? 5 : 0));
+    f(8, 5, 24, 2, light);
+    return;
+  }
+  if (view === 'side') {
+    for (let x = 0; x < HEAD_DEPTH; x++)
+      if (her) {
+        // the fringe at the front, the bob down to the neck at the back (over the ear)
+        const back = x < 17 ? 38 + (x % 4 < 2 ? 1 : 0) : 0;
+        col(x, Math.max(back, 9 + Math.max(0, Math.round((x - 24) * 0.35))));
+      } else
+        col(
+          x,
+          x < 9 ? 25 - Math.round(x / 3) : x < 13 ? 18 : x < 18 ? 15 : 7 + (x % 5 < 2 ? 1 : 0),
+        );
+    f(8, 5, 18, 2, light);
+    if (her) f(20, 9, 5, 2, '#ff6aa8');
+    return;
+  }
+  for (let x = 0; x < HEAD; x++) {
+    const edge = Math.min(x, HEAD - 1 - x);
+    if (her) {
+      // the fringe falls from the parting (x = 27) to both sides
+      const fringe = x < 27 ? 7 + Math.round((27 - x) * 0.24) : 7 + Math.round((x - 27) * 0.5);
+      col(x, edge < 6 ? 39 : fringe);
+      // the tips curl in towards the chin
+      if (edge >= 6 && edge < 9) col(x, 39 - (edge - 6), 32 + (edge - 6) * 2);
+    } else {
+      const quiff = [8, 9, 9, 8, 7, 7, 8, 8, 7, 6][x % 10] - (x > 24 ? 1 : 0);
+      col(x, edge < 2 ? 20 : edge < 4 ? 15 : quiff);
+    }
+  }
+  f(8, 3, 14, 2, light);
+  f(7, 5, 5, 1, light);
+  if (her) f(30, 9, 5, 2, '#ff6aa8');
+}
 
 /** Per row from the top: how many art pixels the head's corners are rounded off. */
 const HEAD_ROUND = [6, 4, 3, 2, 1, 1];
@@ -298,7 +482,8 @@ function selfieHead(ctx: CanvasRenderingContext2D, img: Img, w: number, hh: numb
  * art pixel; see headSize). head: 'face' (selfie or pixel face for the emotion) | 'mystery'
  * (question mark) | 'robot' (metal head, the emotion glows on its visor; a selfie still wins).
  * k > 2 pixelates a photo on a 10*k grid (used for the "Wer bin ich?" faces). The selfie of the
- * view (front: the emotion's, side / back: Look.views) comes as `faceImg`.
+ * view (front: the emotion's, side / back: Look.views) comes as `faceImg`. `gender`: the pixel
+ * face of that character with its default hairdo (`hair: false`: one from the shop is worn).
  */
 export function drawHead(
   color: string,
@@ -307,6 +492,7 @@ export function drawHead(
   head: HeadKind = 'face',
   emotion: Pose = 'idle',
   view: View = 'front',
+  { gender, hair = true }: { gender?: Gender; hair?: boolean } = {},
 ): HTMLCanvasElement {
   const [w, hh] = headSize(view);
   const c = document.createElement('canvas');
@@ -324,6 +510,9 @@ export function drawHead(
     );
   };
   const skin = shade(color, 0.55);
+  const ink = shade(color, -0.75);
+  /** the pixel face of the player's character (selfies, robots and the mystery head have none) */
+  const who = head === 'face' && !faceImg ? gender : undefined;
   if (view === 'side' || view === 'top') {
     const robot = head === 'robot' && !faceImg;
     const base = robot ? ROBOT.metal : head === 'mystery' ? shade(color, -0.2) : skin;
@@ -333,6 +522,7 @@ export function drawHead(
       f(0, 10, 1, 6, robot ? ROBOT.frame : shade(color, 0.4));
       f(29, 10, 1, 6, robot ? ROBOT.frame : shade(color, 0.4));
       if (robot) f(13, 22, 4, 4, ROBOT.frame);
+      else if (who && hair) drawDefaultHair(f, who, view, color);
       else f(10, 6, 8, 4, shade(color, 0.68));
       roundCorners(ctx, 30, 26, s, [5, 3, 2, 1, 1]);
       bevel(ctx, c.width, c.height, Math.max(1, Math.round(s)), 0.32, 0.2);
@@ -368,13 +558,21 @@ export function drawHead(
       f(14, 19, 2, 4, shade(color, 0.3));
       f(0, 33, 14, 7, shade(color, 0.42));
       f(36, 21, 2, 5, skin);
-      (PROFILE[emotion] || PROFILE.idle)(
+      // his bigger nose and a shadow of a beard
+      if (who === 'male') {
+        f(36, 20, 2, 7, skin);
+        f(20, 33, 16, 7, shade(color, 0.44));
+      }
+      const idle = who && emotion === 'idle' ? IDLE_FACE[who].side : PROFILE.idle;
+      (emotion === 'idle' ? idle : PROFILE[emotion] || idle)(
         f,
-        shade(color, -0.75),
+        ink,
         shade(color, 0.2),
         '#ff7aa8',
         '#ffffff',
       );
+      if (who) drawFeatures(f, who, emotion, 'side', ink);
+      if (who && hair) drawDefaultHair(f, who, view, color);
     }
     // round the head (not the nose)
     const nose = ctx.getImageData(Math.round(36 * s), 0, Math.max(1, Math.round(2 * s)), c.height);
@@ -405,6 +603,7 @@ export function drawHead(
     f(4, 33, 32, 7, shade(color, 0.42));
     f(0, 16, 2, 9, shade(color, 0.4));
     f(38, 16, 2, 9, shade(color, 0.4));
+    if (who && hair) drawDefaultHair(f, who, view, color);
   } else {
     if (!custom) f(0, 0, 40, 40, skin);
     if (head === 'mystery') {
@@ -431,13 +630,18 @@ export function drawHead(
       // ears, a little nose shadow, then the face
       f(0, 18, 1, 6, shade(color, 0.35));
       f(39, 18, 1, 6, shade(color, 0.35));
-      (FACES[emotion] || FACES.idle)(
+      // the shadow of a beard on his chin
+      if (who === 'male') f(7, 33, 26, 7, shade(color, 0.44));
+      const idle = who && emotion === 'idle' ? IDLE_FACE[who].front : FACES.idle;
+      (emotion === 'idle' ? idle : FACES[emotion] || idle)(
         f,
-        shade(color, -0.75),
+        ink,
         shade(color, 0.2),
         '#ff7aa8',
         '#ffffff',
       );
+      if (who) drawFeatures(f, who, emotion, 'front', ink);
+      if (who && hair) drawDefaultHair(f, who, view, color);
     }
   }
   if (custom) return c;

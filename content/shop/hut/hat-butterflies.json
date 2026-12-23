@@ -1,0 +1,14 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Flatternde Schmetterlinge",
+    "en": "Fluttering butterflies"
+  },
+  "tier": "rare",
+  "gender": "female",
+  "order": 2300,
+  "bevel": true,
+  "frames": 4,
+  "frameMs": 150,
+  "offset": [0, 8]
+}

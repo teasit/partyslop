@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Blumenkranz",
+    "en": "Flower crown"
+  },
+  "gender": "female",
+  "order": 2210,
+  "bevel": true,
+  "offset": [0, 9]
+}

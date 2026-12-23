@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Korkenzieherlocken",
+    "en": "Ringlet curls"
+  },
+  "gender": "female",
+  "order": 2090,
+  "bevel": true,
+  "offset": [0, 47]
+}

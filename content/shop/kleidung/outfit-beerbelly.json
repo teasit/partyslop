@@ -4,6 +4,7 @@
     "de": "Bierbauch-Shirt",
     "en": "Beer belly shirt"
   },
+  "gender": "male",
   "order": 850,
   "limb": {
     "sleeve": "#8a8a98",

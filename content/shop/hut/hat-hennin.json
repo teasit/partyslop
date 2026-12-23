@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Burgfräulein-Spitzhut",
+    "en": "Damsel’s pointed hat"
+  },
+  "gender": "female",
+  "order": 2290,
+  "bevel": true,
+  "offset": [0, 26]
+}

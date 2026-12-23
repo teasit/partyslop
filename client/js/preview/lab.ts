@@ -10,7 +10,7 @@ import { AvatarSprite, animateSprite } from '../avatar/sprite.js';
 import { BustSprite, MoodBust, TURN_MOODS, type Facing, type Mood } from '../common/bust.js';
 import { Golfer } from '/games/golf/golfer.js';
 import { CLIPS, GRID_W, type Clip, type Side, type V2 } from '/shared/avatar/rig.js';
-import { SLOTS, VIEWS, type Slot } from '/shared/items.js';
+import { GENDERS, SLOTS, VIEWS, isGender, type Slot } from '/shared/items.js';
 import type { Look } from '../avatar/core.js';
 
 const SCALE = 3;
@@ -163,6 +163,17 @@ export async function lab(root: HTMLElement) {
     golfer.look = look;
     relook();
   });
+  const genderSel = h(
+    'select.input',
+    h('option', { value: '' }, 'character: –'),
+    GENDERS.map((g) => h('option', { value: g }, g)),
+  ) as HTMLSelectElement;
+  genderSel.addEventListener('change', () => {
+    look.gender = isGender(genderSel.value) ? genderSel.value : undefined;
+    golfer.look = look;
+    relook();
+  });
+  pickers.append(genderSel);
   for (const slot of SLOTS) {
     const items = [...catalog.values()].filter((it) => it.slot === slot);
     const sel = h(

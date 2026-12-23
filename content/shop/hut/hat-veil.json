@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Brautschleier",
+    "en": "Bridal veil"
+  },
+  "tier": "rare",
+  "gender": "female",
+  "order": 2250,
+  "bevel": true,
+  "offset": [0, 42]
+}

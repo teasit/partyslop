@@ -1,0 +1,14 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Beautymaske mit Gurken",
+    "en": "Spa mask with cucumbers"
+  },
+  "gender": "female",
+  "order": 2420,
+  "bevel": true,
+  "views": {
+    "back": false
+  },
+  "offset": [0, 7]
+}

@@ -4,6 +4,7 @@
     "de": "Boyband-Frosted-Tips",
     "en": "Boy band frosted tips"
   },
+  "gender": "male",
   "order": 610,
   "bevel": true,
   "offset": [0, 16]

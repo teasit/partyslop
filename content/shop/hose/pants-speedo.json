@@ -4,6 +4,7 @@
     "de": "Knappe Badehose",
     "en": "Tiny swim briefs"
   },
+  "gender": "male",
   "order": 1010,
   "offset": [0, 22],
   "limb": {

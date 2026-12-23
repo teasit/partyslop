@@ -1,0 +1,16 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Blümchen-Sommerkleid",
+    "en": "Floral summer dress"
+  },
+  "gender": "female",
+  "order": 2490,
+  "wrap": 4,
+  "skirt": 8,
+  "limb": {
+    "sleeve": "#ff80ff",
+    "hand": "#ff80ff",
+    "legs": "#ff80ff"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Retro-Rollschuhe",
+    "en": "Retro roller skates"
+  },
+  "gender": "female",
+  "order": 2990,
+  "bevel": true,
+  "pivot": [3, 15]
+}

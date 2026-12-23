@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Chihuahua in der Handtasche",
+    "en": "Chihuahua in a handbag"
+  },
+  "tier": "epic",
+  "gender": "female",
+  "order": 2830,
+  "bevel": true,
+  "frames": 4,
+  "attach": "grip",
+  "pivot": [12, 18],
+  "frameMs": 420
+}

@@ -4,6 +4,7 @@
     "de": "Dirndl",
     "en": "Dirndl"
   },
+  "gender": "female",
   "order": 930,
   "limb": {
     "sleeve": "#ffffff",

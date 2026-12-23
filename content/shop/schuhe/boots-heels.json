@@ -4,6 +4,7 @@
     "de": "High Heels",
     "en": "High heels"
   },
+  "gender": "female",
   "order": 1300,
   "bevel": true,
   "pivot": [3, 10]

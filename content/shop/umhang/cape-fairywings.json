@@ -1,0 +1,14 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Feenflügel",
+    "en": "Fairy wings"
+  },
+  "tier": "epic",
+  "gender": "female",
+  "order": 2860,
+  "bevel": true,
+  "frames": 4,
+  "frameMs": 140,
+  "offset": [0, -14]
+}

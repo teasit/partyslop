@@ -1,0 +1,17 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Brautkleid",
+    "en": "Wedding dress"
+  },
+  "tier": "epic",
+  "gender": "female",
+  "order": 2480,
+  "wrap": 8,
+  "skirt": 17,
+  "limb": {
+    "sleeve": "#f4f0fa",
+    "hand": "#ff80ff",
+    "legs": "#ff80ff"
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Flechtkranz mit Blümchen",
+    "en": "Crown braid with flowers"
+  },
+  "gender": "female",
+  "order": 2080,
+  "bevel": true,
+  "offset": [0, 29]
+}

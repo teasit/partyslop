@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Das kleine Schwarze",
+    "en": "Little black dress"
+  },
+  "gender": "female",
+  "order": 2470,
+  "skirt": 6,
+  "limb": {
+    "sleeve": "#ff80ff",
+    "hand": "#ff80ff",
+    "legs": "#ff80ff"
+  }
+}

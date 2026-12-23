@@ -8,6 +8,7 @@
 import type {
   Emotion,
   FaceEmotion,
+  Gender,
   Item,
   ItemPrices,
   Pose,
@@ -61,6 +62,8 @@ export interface PublicProfile {
   title: Title | null;
   /** head skin instead of the pixel face (only when set; bots: robot) */
   skin?: Skin;
+  /** the character: default face and hairdo, the shop's filter (only when picked) */
+  gender?: Gender;
   /** glasses moved up (−) or down (+), art pixels (only when not 0) */
   glassesY?: number;
   vip: boolean;

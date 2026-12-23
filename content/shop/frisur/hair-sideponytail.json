@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Achtziger-Seitenzopf",
+    "en": "Eighties side ponytail"
+  },
+  "gender": "female",
+  "order": 2130,
+  "bevel": true,
+  "offset": [0, 35]
+}

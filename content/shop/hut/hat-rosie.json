@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "name": {
+    "de": "„Wir schaffen das“-Kopftuch",
+    "en": "“We can do it” bandana"
+  },
+  "gender": "female",
+  "order": 2280,
+  "bevel": true,
+  "offset": [0, 9]
+}

@@ -1,0 +1,14 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Cat-Eye-Brille",
+    "en": "Cat eye glasses"
+  },
+  "gender": "female",
+  "order": 2360,
+  "bevel": true,
+  "views": {
+    "back": false
+  },
+  "offset": [0, 12]
+}

@@ -1,0 +1,14 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Chefinnen-Anzug",
+    "en": "Boss lady suit"
+  },
+  "gender": "female",
+  "order": 2570,
+  "limb": {
+    "sleeve": "#f04a8a",
+    "hand": "#ff80ff",
+    "legs": "#f04a8a"
+  }
+}

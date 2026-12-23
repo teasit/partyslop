@@ -1,0 +1,16 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Superheldin",
+    "en": "Superheroine"
+  },
+  "gender": "female",
+  "order": 2610,
+  "wrap": 3,
+  "skirt": 4,
+  "limb": {
+    "sleeve": "#2a5ad0",
+    "hand": "#e0263a",
+    "legs": "#ff80ff"
+  }
+}

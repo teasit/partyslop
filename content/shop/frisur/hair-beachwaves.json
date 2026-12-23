@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Strandwellen",
+    "en": "Beach waves"
+  },
+  "gender": "female",
+  "order": 2030,
+  "bevel": true,
+  "offset": [0, 51]
+}

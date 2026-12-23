@@ -1,0 +1,14 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Bleistiftrock mit Laufmasche",
+    "en": "Pencil skirt with laddered tights"
+  },
+  "gender": "female",
+  "order": 2690,
+  "offset": [0, 20],
+  "skirt": 11,
+  "limb": {
+    "legs": "#4a3a48"
+  }
+}

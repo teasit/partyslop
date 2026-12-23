@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Pferderennen-Fascinator",
+    "en": "Race day fascinator"
+  },
+  "gender": "female",
+  "order": 2270,
+  "bevel": true,
+  "offset": [0, 5]
+}

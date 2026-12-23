@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Go-go-Plateaustiefel",
+    "en": "Go-go platform boots"
+  },
+  "gender": "female",
+  "order": 2980,
+  "bevel": true,
+  "pivot": [3, 17]
+}

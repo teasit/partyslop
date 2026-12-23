@@ -1,0 +1,14 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Gläserne Schuhe",
+    "en": "Glass slippers"
+  },
+  "tier": "rare",
+  "gender": "female",
+  "order": 2970,
+  "bevel": true,
+  "frames": 4,
+  "frameMs": 200,
+  "pivot": [3, 8]
+}

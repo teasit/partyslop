@@ -17,7 +17,7 @@ import type { AchievementDef } from './achievements.ts';
 import type { DrawOp } from '../shared/draw-core.ts';
 import type { ContentReport } from './report.ts';
 import type { ContentTrack } from './tracking.ts';
-import type { FaceEmotion, ItemPrices, SelfieView, Skin, Slot } from '../shared/items.ts';
+import type { FaceEmotion, Gender, ItemPrices, SelfieView, Skin, Slot } from '../shared/items.ts';
 import type {
   AdminDiscord,
   GameNeed,
@@ -62,6 +62,8 @@ export interface Profile {
   title?: string;
   /** head skin instead of the pixel face (bots: robot) */
   skin?: Skin;
+  /** the character: default face and hairdo, the shop's filter (unset: neutral) */
+  gender?: Gender;
   /** glasses moved up (−) or down (+) by this many art pixels (GLASSES_Y_MAX) */
   glassesY?: number;
   /** VIP profiles are protected by a PIN */

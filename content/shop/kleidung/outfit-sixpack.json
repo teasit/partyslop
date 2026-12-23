@@ -4,6 +4,7 @@
     "de": "Fake-Sixpack",
     "en": "Fake six-pack"
   },
+  "gender": "male",
   "order": 380,
   "limb": {
     "sleeve": "#f2c79b"

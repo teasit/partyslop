@@ -564,6 +564,13 @@
       "top": "Oben",
       "walk": "Laufen"
     },
+    "character": {
+      "title": "Charakter",
+      "male": "Männlich",
+      "female": "Weiblich",
+      "any": "Egal",
+      "hint": "Bestimmt Gesicht und Frisur ohne Selfie und welche Ausrüstung du zuerst siehst."
+    },
     "moreAfterCreate": "Gesichter für Gefühle, Hüte, Umhänge & Titel gibt's im Profil, sobald es erstellt ist.",
     "backToGame": "Zurück zum Spiel",
     "lobbyClosed": "Die Lobby wurde geschlossen.",
@@ -738,6 +745,12 @@
       "pants": "Hosen",
       "arms": "Arme"
     },
+    "groups": {
+      "male": "Männer",
+      "female": "Frauen",
+      "any": "Für alle"
+    },
+    "noneInGroup": "Hier gibt's gerade nichts – unter ❓ liegen die Sachen für alle.",
     "none": "Nichts",
     "titles": "Titel (freigeschaltete Erfolge)",
     "noTitle": "Kein Titel",

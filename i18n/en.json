@@ -564,6 +564,13 @@
       "top": "Top",
       "walk": "Walk"
     },
+    "character": {
+      "title": "Character",
+      "male": "Male",
+      "female": "Female",
+      "any": "Either",
+      "hint": "Sets the face and hairdo without a selfie, and which gear you see first."
+    },
     "moreAfterCreate": "Faces for feelings, hats, capes & titles are in your profile once it's created.",
     "backToGame": "Back to the game",
     "lobbyClosed": "The lobby has been closed.",
@@ -738,6 +745,12 @@
       "pants": "Pants",
       "arms": "Arms"
     },
+    "groups": {
+      "male": "Men",
+      "female": "Women",
+      "any": "Everybody"
+    },
+    "noneInGroup": "Nothing here right now – ❓ has the items for everybody.",
     "none": "Nothing",
     "titles": "Titles (unlocked achievements)",
     "noTitle": "No title",

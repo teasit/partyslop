@@ -17,7 +17,8 @@ background in one sub folder per slot of `/content/shop/`. The file name is the 
 - Images are scaled down to pixel size on start. One image pixel is one art pixel of the 16-bit
   avatar (head 40×40, torso 24×28) – draw them that small for crisp results.
 - **Player colour:** pixels in pure magenta are painted in the wearer's colour – `#ff00ff` the
-  colour itself, `#800080` a darker and `#ff80ff` a lighter shade of it (any opacity).
+  colour itself, `#800080` a darker and `#ff80ff` a lighter shade of it (any opacity). The lighter
+  one is bare skin. The colours in `limb` (settings below) understand the same three.
 - **18+ items:** put them into a sub folder `ab18/` of the slot (e.g. `/content/shop/kleidung/ab18/`).
   They are hidden in [SFW lobbies](../features.md#18-and-sfw-lobbies) and taken off there.
 - **Boots** are drawn for the left foot (toe pointing left) and mirrored for the right one.
@@ -57,6 +58,7 @@ Every key is optional; what is wrong is skipped (the server log says why).
 | `tier`              | all    | `rare`, `epic` or `legendary`: coloured border and the tier's price           |
 | `unlock`            | all    | `"<game>:<achievement>"` – not for sale, the reward for that achievement      |
 | `nsfw`              | all    | `true`: an 18+ item (like the `ab18/` folder)                                 |
+| `gender`            | all    | `male` or `female`: under ♂ or ♀ in the shop; without: for everybody, under ? |
 | `order`             | all    | position in the shop (lower first; items without come last, by name)          |
 | `frames`, `frameMs` | all    | animated: that many frames side by side, shown `frameMs` each                 |
 | `bevel`             | all    | `true`: light top and dark bottom edges (the look of the built-in items)      |
@@ -70,7 +72,11 @@ Every key is optional; what is wrong is skipped (the server log says why).
 | `depth`, `rest`     | arms   | held things: `"front"` = drawn over the hand; `"high"` = the hand is raised   |
 | `limb`              | arms,  | colours and shape of the limbs: `sleeve`, `hand`, `radius` (wider), `stretch` |
 |                     | outfit | (longer forearms), `muscle`; trousers: `legs`, `shorts`, `stripe`, `skin`     |
-| `hidesArms`, `wrap` | outfit | the outfit draws the arms itself and is `wrap` pixels wider on each side      |
+| `hidesArms`         | outfit | the outfit draws the arms itself                                              |
+| `wrap`              | outfit,| the picture is this many pixels wider than the body on each side              |
+|                     | pants  |                                                                               |
+| `skirt`             | outfit,| this many rows of the picture hang down over the legs (a dress: 28 + `skirt`  |
+|                     | pants  | rows tall; own pictures may be that much taller than the slot's maximum)      |
 | `patternBevel`      | arms,  | edges on the tiles of the pattern                                             |
 |                     | pants  |                                                                               |
 
@@ -92,3 +98,6 @@ The built-in items are the same kind of files, shipped with the app in
 `/content/shop/<folder>/`, give it a new name, edit it in any pixel editor (Aseprite, Piskel,
 GIMP …) and restart. Built-in pictures are used as they are; own ones are trimmed and scaled down
 to the slot's size.
+
+The items for women (`"order"` 2000 and up) are drawn in code: `scripts/shop-art/*.ts`, written by
+`node scripts/shop-art.ts` (`node scripts/shop-art.ts hair-pixie` draws one of them again).

@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Karierter Faltenrock",
+    "en": "Pleated plaid skirt"
+  },
+  "gender": "female",
+  "order": 2660,
+  "offset": [0, 20],
+  "wrap": 3,
+  "skirt": 7,
+  "limb": {
+    "legs": "#ff80ff"
+  }
+}

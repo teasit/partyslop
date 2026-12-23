@@ -1,0 +1,19 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Pailletten-Abendkleid",
+    "en": "Red carpet sequins"
+  },
+  "tier": "legendary",
+  "gender": "female",
+  "order": 2630,
+  "frames": 4,
+  "frameMs": 160,
+  "wrap": 3,
+  "skirt": 14,
+  "limb": {
+    "sleeve": "#ff80ff",
+    "hand": "#ff80ff",
+    "legs": "#ff80ff"
+  }
+}

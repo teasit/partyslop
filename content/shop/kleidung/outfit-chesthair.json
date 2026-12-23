@@ -4,6 +4,7 @@
     "de": "Brusthaar & Goldkettchen",
     "en": "Chest hair & gold chain"
   },
+  "gender": "male",
   "order": 820,
   "limb": {
     "sleeve": "#f2c79b"

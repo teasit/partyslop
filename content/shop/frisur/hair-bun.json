@@ -4,6 +4,7 @@
     "de": "Dutt",
     "en": "Bun"
   },
+  "gender": "female",
   "order": 220,
   "bevel": true,
   "offset": [0, 22]

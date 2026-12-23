@@ -55,6 +55,9 @@ export const UI_ICONS = {
   eyes: ['👀'],
   user: ['👤'],
   users: ['👥'],
+  // the character of a profile and the shop's filter (for everybody: ❓)
+  male: ['♂'],
+  female: ['♀'],
   star: ['⭐'],
   'star-glow': ['🌟'],
   gamepad: ['🎮'],

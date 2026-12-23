@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Hoher Pferdeschwanz",
+    "en": "High ponytail"
+  },
+  "gender": "female",
+  "order": 2000,
+  "bevel": true,
+  "offset": [0, 38]
+}

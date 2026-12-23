@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Curtain Bangs",
+    "en": "Curtain bangs"
+  },
+  "gender": "female",
+  "order": 2170,
+  "bevel": true,
+  "offset": [0, 47]
+}

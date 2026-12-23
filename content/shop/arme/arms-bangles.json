@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Klimper-Armreifen",
+    "en": "Jingling bangles"
+  },
+  "gender": "female",
+  "order": 2810,
+  "bevel": true,
+  "attach": "forearm",
+  "sides": "both"
+}

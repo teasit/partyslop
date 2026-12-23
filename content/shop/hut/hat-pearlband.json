@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Perlen-Haarreif",
+    "en": "Pearl headband"
+  },
+  "gender": "female",
+  "order": 2320,
+  "bevel": true,
+  "offset": [0, 6]
+}

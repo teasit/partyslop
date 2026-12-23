@@ -173,6 +173,7 @@ h3 {
     0 0 0 3px var(--line),
     0 0 0 7px var(--yellow);
 }
+.characters,
 .pic-buttons {
   gap: 6px;
 }

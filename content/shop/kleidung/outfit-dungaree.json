@@ -1,0 +1,16 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Latzkleid mit Ringelshirt",
+    "en": "Dungaree dress"
+  },
+  "gender": "female",
+  "order": 2590,
+  "wrap": 2,
+  "skirt": 6,
+  "limb": {
+    "sleeve": "#f4f4fa",
+    "hand": "#ff80ff",
+    "legs": "#ff80ff"
+  }
+}

@@ -58,11 +58,12 @@ export class Store {
     return this.profiles().find((p) => p.name.toLocaleLowerCase('de') === n) || null;
   }
 
-  createProfile({ name, color }: { name: string; color: string }): Profile {
+  createProfile({ name, color, gender }: Pick<Profile, 'name' | 'color' | 'gender'>): Profile {
     const p: Profile = {
       id: randomId(9),
       name,
       color,
+      ...(gender ? { gender } : {}),
       image: 0,
       createdAt: Date.now(),
       stats: { gamesPlayed: 0, gamesWon: 0, games: {} },

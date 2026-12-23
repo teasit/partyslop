@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "name": {
+    "de": "E-Girl-Strähnen",
+    "en": "E-girl streaks"
+  },
+  "gender": "female",
+  "order": 2150,
+  "bevel": true,
+  "offset": [0, 48]
+}

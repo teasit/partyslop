@@ -104,6 +104,16 @@ test('item format 1 is translated to format 2', () => {
   assert.deepEqual(withDefaults('pants', {}).offset, [0, 20]);
 });
 
+test('item settings: who it is made for, and skirts', () => {
+  const ok = itemFileMeta({ version: 2, gender: 'female', skirt: 18, wrap: 6 }, 'outfit', 'de');
+  assert.deepEqual(ok.problems, []);
+  assert.equal(ok.meta.gender, 'female');
+  assert.deepEqual(ok.meta.anchors, { skirt: 18, wrap: 6 });
+  const bad = itemFileMeta({ version: 2, gender: 'both', skirt: 40 }, 'pants', 'de');
+  assert.deepEqual(bad.meta, { anchors: {} });
+  assert.equal(bad.problems.length, 2);
+});
+
 const CANDIDATES = [
   process.env.CHROMIUM_PATH,
   '/usr/bin/chromium-browser',
@@ -116,9 +126,8 @@ test(
   'the painted avatars match their golden hashes',
   { skip: chromium ? false : 'no Chromium found (set CHROMIUM_PATH)', timeout: 240_000 },
   async () => {
-    const { renderGoldens, builtinItems, pixelHash, MANIFEST } = await import(
-      '../scripts/avatar-goldens.ts'
-    );
+    const { renderGoldens, builtinItems, pixelHash, MANIFEST } =
+      await import('../scripts/avatar-goldens.ts');
     const { goldenCases } = await import('./avatar-cases.ts');
     const want = JSON.parse(fs.readFileSync(MANIFEST, 'utf8')) as Record<string, string>;
     const shots = await renderGoldens(goldenCases(builtinItems()));

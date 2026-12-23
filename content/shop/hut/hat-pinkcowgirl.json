@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "name": {
+    "de": "JGA-Cowgirlhut",
+    "en": "Bachelorette cowgirl hat"
+  },
+  "gender": "female",
+  "order": 2340,
+  "bevel": true,
+  "offset": [0, 6]
+}

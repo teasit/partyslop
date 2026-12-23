@@ -1,9 +1,13 @@
+import type { Gender } from '../shared/items.ts';
+
 /**
  * What the avatar golden pictures show (scripts/avatar-goldens.ts, test/avatar-golden.test.ts):
- * the plain avatar in every view and clip, and every built-in item in a few of them.
+ * the plain avatar (neutral, male and female) in every view and clip, and every built-in item in a
+ * few of them.
  */
 export interface GoldenCase {
   file: string;
+  gender?: Gender;
   equip: Record<string, string>;
   view: 'front' | 'back' | 'side' | 'top';
   clip: string;
@@ -32,6 +36,10 @@ export function goldenCases(
   for (const view of views)
     for (const clip of PLAIN_CLIPS)
       out.push({ file: `plain--${view}--${clip}.png`, equip: {}, view, clip });
+  for (const gender of ['male', 'female'] as const)
+    for (const view of views)
+      for (const clip of PLAIN_CLIPS)
+        out.push({ file: `${gender}--${view}--${clip}.png`, gender, equip: {}, view, clip });
   for (const it of items)
     for (const view of views)
       for (const clip of ITEM_CLIPS)

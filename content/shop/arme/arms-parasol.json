@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Spitzen-Sonnenschirm",
+    "en": "Lace parasol"
+  },
+  "gender": "female",
+  "order": 2820,
+  "bevel": true,
+  "attach": "grip",
+  "pivot": [20, 37],
+  "rest": "high"
+}

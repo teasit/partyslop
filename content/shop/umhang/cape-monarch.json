@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Schmetterlingsflügel",
+    "en": "Butterfly wings"
+  },
+  "tier": "rare",
+  "gender": "female",
+  "order": 2870,
+  "bevel": true,
+  "offset": [0, -14]
+}

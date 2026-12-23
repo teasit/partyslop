@@ -1,0 +1,16 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Kuscheliges Strickkleid",
+    "en": "Cosy knit dress"
+  },
+  "gender": "female",
+  "order": 2620,
+  "wrap": 1,
+  "skirt": 6,
+  "limb": {
+    "sleeve": "#d8a878",
+    "hand": "#ff80ff",
+    "legs": "#4a3a4a"
+  }
+}

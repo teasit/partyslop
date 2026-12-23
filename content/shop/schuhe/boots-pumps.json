@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Pinke Pumps",
+    "en": "Pink pumps"
+  },
+  "gender": "female",
+  "order": 2920,
+  "bevel": true,
+  "pivot": [3, 8]
+}

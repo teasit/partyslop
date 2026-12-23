@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Space Buns",
+    "en": "Space buns"
+  },
+  "gender": "female",
+  "order": 2010,
+  "bevel": true,
+  "offset": [0, 33]
+}

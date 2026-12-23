@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Hime-Schnitt",
+    "en": "Hime cut"
+  },
+  "gender": "female",
+  "order": 2100,
+  "bevel": true,
+  "offset": [0, 57]
+}

@@ -2,7 +2,14 @@
  * Low-level helpers of the avatar painter: pictures (loaded once, recoloured in a player's colour),
  * shades, the outline and the light from the top left. Used by paint.ts, head.ts and pixel.ts.
  */
-import { PLAYER_MARKS, type FaceEmotion, type Item, type Skin, type Slot } from '/shared/items.js';
+import {
+  PLAYER_MARKS,
+  type FaceEmotion,
+  type Gender,
+  type Item,
+  type Skin,
+  type Slot,
+} from '/shared/items.js';
 import type { Title } from '/shared/protocol.js';
 
 /** What it takes to draw a player: any part of a public profile (missing parts get defaults). */
@@ -18,6 +25,8 @@ export interface Look {
   title?: Title | null;
   /** glasses moved up (−) or down (+), art pixels */
   glassesY?: number;
+  /** the character: the default face and hairdo (unset: neutral, no hair) */
+  gender?: Gender;
   /** head skin instead of the pixel face (bots: robot) */
   skin?: Skin;
 }

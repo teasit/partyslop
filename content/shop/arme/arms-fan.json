@@ -1,0 +1,14 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Spitzen-Fächer",
+    "en": "Lace fan"
+  },
+  "gender": "female",
+  "order": 2790,
+  "bevel": true,
+  "attach": "grip",
+  "pivot": [16, 17],
+  "rest": "high",
+  "depth": "front"
+}

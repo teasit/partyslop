@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Riemchen-Stilettos",
+    "en": "Strappy stilettos"
+  },
+  "gender": "female",
+  "order": 2930,
+  "bevel": true,
+  "pivot": [3, 11]
+}

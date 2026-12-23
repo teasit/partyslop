@@ -8,14 +8,14 @@
  *          front of the face · hair · glasses · arm items · hat
  *   back   arms in front of the belly · body · arms · boots · cape · head · hair · glasses ·
  *          arm items · hat
- *   side   cape · far arm · body (far leg, torso, outfit, near leg) · boots · far arm items ·
- *          prop · head · hair · glasses · hat · near arm · near arm items   (facing right; `mirror`
+ *   side   cape · far arm · body (far leg, torso, outfit, near leg – a skirt hangs over it) ·
+ *          boots · far arm items · prop · head · hair · glasses · hat · near arm · near arm items   (facing right; `mirror`
  *          flips the whole picture: facing left)
  *   top    legs · body (shoulders, outfit) · cape · arms · arm items · head · hair · glasses · hat
  * Each group of limbs and the body are painted on their own layer and lit as a whole (bevel), then
  * everything gets a 1-art-pixel outline.
  */
-import type { Pose, View } from '/shared/items.js';
+import { PLAYER_MARKS, type Gender, type Pose, type View } from '/shared/items.js';
 import {
   ARM_W,
   GRID_W,
@@ -73,6 +73,9 @@ export interface PaintOptions {
   view?: View;
   /** side view facing left */
   mirror?: boolean;
+  /** the character: its default face and (`hair`, default: on) hairdo */
+  gender?: Gender;
+  hair?: boolean;
   /** the player's glasses offset (Look.glassesY) */
   glassesY?: number;
   /** what the body does (default: the pose's emotion, standing still) */
@@ -227,6 +230,8 @@ export function paintAvatar(
     view = 'front',
     mirror = false,
     glassesY = 0,
+    gender,
+    hair = true,
     motion,
     body: given,
     hands: targets,
@@ -301,6 +306,15 @@ export function paintAvatar(
     delete gear.arms;
   }
   const armsItem = gear.arms?.item;
+  /** a limb colour of an item: the marker colours stand for the player's colour and its shades */
+  const own = (c?: string) =>
+    c === PLAYER_MARKS.C
+      ? color
+      : c === PLAYER_MARKS.D
+        ? shade(color, -0.35)
+        : c === PLAYER_MARKS.E
+          ? shade(color, 0.3)
+          : c;
   const limb = { ...outfit?.limb, ...gear.pants?.item.limb, ...armsItem?.limb };
   const gadget = armsItem?.attach === 'grip';
   // a held gadget: the left arm holds it in every pose (unless a game moves that hand); from the
@@ -326,9 +340,12 @@ export function paintAvatar(
 
   // ---- colours
   const dark = shade(color, -0.35);
-  const handColor = limb.hand || (outfit?.limb?.sleeve ? shade(color, 0.45) : shade(color, 0.3));
-  const sleeve = limb.sleeve || shade(color, -0.12);
-  const legColor = gear.pants?.item.limb?.legs || outfit?.limb?.legs || dark;
+  const handColor =
+    own(limb.hand) || (outfit?.limb?.sleeve ? shade(color, 0.45) : shade(color, 0.3));
+  const sleeve = own(limb.sleeve) || shade(color, -0.12);
+  const legColor = own(gear.pants?.item.limb?.legs || outfit?.limb?.legs) || dark;
+  /** a skirt hangs over the legs (from the side: over the near one too) */
+  const skirt = !!(outfit?.skirt || gear.pants?.item.skirt);
   const armW = ARM_W + 2 * Math.max(armsItem?.limb?.radius || 0, (2 - ARM_W) / 2);
 
   // ---- where things are in this view
@@ -430,7 +447,7 @@ export function paintAvatar(
           leg.beginPath();
           leg.rect(0, 0, canvas.width, (cut + FOY) * s);
           leg.clip();
-          tube(r2, shifted, 1, pspec.stripe);
+          tube(r2, shifted, 1, own(pspec.stripe)!);
           leg.restore();
         }
       }
@@ -439,7 +456,7 @@ export function paintAvatar(
       // bare legs below shorts
       leg.save();
       leg.globalCompositeOperation = 'source-atop';
-      leg.fillStyle = pspec.skin || handColor;
+      leg.fillStyle = own(pspec.skin) || handColor;
       leg.fillRect(0, (cut + FOY) * s, canvas.width, canvas.height);
       leg.restore();
     }
@@ -561,7 +578,7 @@ export function paintAvatar(
   };
   const paintHead = () => {
     ctx.drawImage(
-      drawHead(color, faceImg, k, head, face, view),
+      drawHead(color, faceImg, k, head, face, view, { gender, hair }),
       (headTL[0] + FOX) * s,
       (headTL[1] + FOY) * s,
     );
@@ -682,8 +699,9 @@ export function paintAvatar(
     armsLayer([far], { dark: true });
     const bctx = newLayer();
     paintLegs(bctx, [legFar], true);
+    if (skirt) paintLegs(bctx, [legNear]);
     paintTorso(bctx);
-    paintLegs(bctx, [legNear]);
+    if (!skirt) paintLegs(bctx, [legNear]);
     finishLayer(bctx);
     paintBoots([legFar, legNear]);
     paintArmItems([far]);

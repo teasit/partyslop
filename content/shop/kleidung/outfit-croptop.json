@@ -1,0 +1,14 @@
+{
+  "version": 2,
+  "name": {
+    "de": "„Girls Night“-Croptop",
+    "en": "“Girls night” crop top"
+  },
+  "gender": "female",
+  "order": 2580,
+  "limb": {
+    "sleeve": "#ff80ff",
+    "hand": "#ff80ff",
+    "legs": "#5a8ad8"
+  }
+}

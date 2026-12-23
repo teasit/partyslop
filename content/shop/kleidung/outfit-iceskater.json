@@ -1,0 +1,16 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Eiskunstlauf-Kleid",
+    "en": "Figure skating dress"
+  },
+  "gender": "female",
+  "order": 2650,
+  "wrap": 4,
+  "skirt": 2,
+  "limb": {
+    "sleeve": "#a8d8ff",
+    "hand": "#ff80ff",
+    "legs": "#ff80ff"
+  }
+}

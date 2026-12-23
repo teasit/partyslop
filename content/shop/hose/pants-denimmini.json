@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Jeans-Minirock",
+    "en": "Denim mini skirt"
+  },
+  "gender": "female",
+  "order": 2680,
+  "offset": [0, 20],
+  "wrap": 1,
+  "skirt": 5,
+  "limb": {
+    "legs": "#ff80ff"
+  }
+}

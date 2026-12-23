@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Hula-Bastrock",
+    "en": "Hula skirt"
+  },
+  "gender": "female",
+  "order": 2740,
+  "offset": [0, 20],
+  "wrap": 4,
+  "skirt": 12,
+  "limb": {
+    "legs": "#ff80ff"
+  }
+}
