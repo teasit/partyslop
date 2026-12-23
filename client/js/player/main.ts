@@ -468,6 +468,11 @@ async function boot(code: string | null = null): Promise<void> {
     history.replaceState(null, '', '/');
     return showHostLogin();
   }
+  // /?closed: the lobby this phone was in has closed (startPlaying sends us here)
+  if (!k && params.has('closed')) {
+    history.replaceState(null, '', '/');
+    toast(t('player.lobbyClosed'));
+  }
   let me = await call('GET', '/api/me');
   repoUrl = me.repoUrl ?? '';
   let codeError: string | null = null;
@@ -1677,9 +1682,8 @@ function startPlaying() {
         showIdle();
         if (document.visibilityState === 'visible') rejoin();
       } else if (code === 4004) {
-        toast(t('player.lobbyClosed'), { cls: 'err' });
-        history.replaceState(null, '', '/');
-        showCodeEntry();
+        // a fresh start page: nothing of the lobby stays (the remote, open sheets, a game, its music)
+        location.replace('/?closed');
       } else if (code === 4002) {
         toast(t(reason === 'other_lobby' ? 'player.otherLobby' : 'player.kicked'), { cls: 'err' });
         showCodeEntry();

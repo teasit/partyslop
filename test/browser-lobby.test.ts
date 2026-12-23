@@ -217,6 +217,56 @@ test(
   },
 );
 
+test(
+  'browser: a lobby closed with the remote leads every phone to the start page',
+  { skip },
+  async () => {
+    const { cookie } = await newHost(b.srv, 'CloseHost');
+    const phoneOf = async (cookie: string) => {
+      const ctx = await b.browser.newContext({
+        viewport: { width: 390, height: 844 },
+        hasTouch: true,
+        isMobile: true,
+      });
+      const [name, value] = cookie.split('=');
+      await ctx.addCookies([{ name, value, url: b.srv.P }]);
+      return ctx;
+    };
+    const owners = await phoneOf(cookie);
+    let guests: typeof owners | null = null;
+    try {
+      const { page: owner, errors } = await b.openIn(owners, '/?host');
+      await owner.waitForURL(/\/[A-Z]{5}$/, { timeout: 10_000 });
+      const code = owner.url().slice(-5);
+      guests = await phoneOf(await guestOf(code, 'CloseGast'));
+      const { page: guest, errors: guestErrors } = await b.openIn(guests, `/${code}`);
+      // the guest looks at their profile meanwhile
+      await guest.click('.profile-btn');
+      await guest.locator('.sheet-who').waitFor({ timeout: 10_000 });
+      await owner.click('.remote-fab');
+      const close = owner.locator('.remote .btn.red', { hasText: 'Lobby schließen' });
+      await close.click();
+      // (the second tap confirms it)
+      await owner.locator('.remote > .btn.red').click();
+      for (const page of [owner, guest]) {
+        await page.locator('.landing-page').waitFor({ timeout: 10_000 });
+        assert.equal(new URL(page.url()).pathname + new URL(page.url()).search, '/');
+        // nothing of the lobby is left over the start page
+        assert.equal(await page.locator('.sheet-bg').count(), 0);
+        assert.equal(await page.locator('.remote-fab:visible').count(), 0);
+        assert.equal(await page.locator('.landing-hint').count(), 0, 'no way back into it');
+        await page.locator('.toast', { hasText: 'Lobby wurde geschlossen' }).waitFor();
+      }
+      if (process.env.SHOTS)
+        await owner.screenshot({ path: `${process.env.SHOTS}/lobby-closed.png` });
+      assert.deepEqual([...errors, ...guestErrors], []);
+    } finally {
+      await guests?.close();
+      await owners.close();
+    }
+  },
+);
+
 test('browser: a TV comes and goes, the picture on a PC runs on', { skip }, async () => {
   const { cookie } = await newHost(b.srv, 'DeskHost');
   const [name, value] = cookie.split('=');
