@@ -5,6 +5,8 @@
 import {
   PLAYER_MARKS,
   type FaceEmotion,
+  type FaceFit,
+  type FitFace,
   type Gender,
   type Item,
   type Skin,
@@ -23,7 +25,9 @@ export interface Look {
   views?: { side?: string; back?: string };
   equip?: Partial<Record<Slot, string>>;
   title?: Title | null;
-  /** glasses moved up (−) or down (+), art pixels */
+  /** where the eyes and the mouth are on the selfies: glasses, hair and hats line up with them */
+  fits?: Partial<Record<FitFace, FaceFit>>;
+  /** glasses moved up (−) or down (+), art pixels (not on lined up selfies) */
   glassesY?: number;
   /** the character: the default face and hairdo (unset: neutral, no hair) */
   gender?: Gender;

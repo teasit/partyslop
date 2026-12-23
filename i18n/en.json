@@ -516,6 +516,23 @@
     "uploadPicture": "Upload picture",
     "gallery": "Gallery",
     "noPicture": "None",
+    "pictureChoice": {
+      "title": "You already have a picture here",
+      "text": "Do you want to edit it or take a new one?",
+      "edit": "Edit picture",
+      "camera": "New selfie",
+      "gallery": "New picture from the gallery"
+    },
+    "align": {
+      "title": "Line up your eyes",
+      "step": "Optional",
+      "eyes": "Drag the crosses onto your pupils.",
+      "eye": "Drag the cross onto your eye.",
+      "mouth": "And one onto your mouth (for moustaches & co.).",
+      "hint": "Glasses, hair and hats line up with them.",
+      "skip": "Later",
+      "done": "Looks good!"
+    },
     "taken": "This profile is in use right now.",
     "inLobby": "You're in!",
     "waitHost": "Waiting for the host to start a game…",

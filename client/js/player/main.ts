@@ -19,7 +19,7 @@ import {
   refreshChangedPlayers,
   reactAvatars,
 } from '../common/pixel.js';
-import { cutoutEditor } from './editor.js';
+import { pickSelfie, selfieEditor } from './editor.js';
 import { createFab } from './fab.js';
 import { createRemote } from './remote.js';
 import { createReporter } from './report.js';
@@ -34,7 +34,7 @@ import { createTvView } from '../common/tvview.js';
 import { trackAppHeight } from '../common/app-height.js';
 import { createAttention } from '../common/attention.js';
 import { attentionBuzz } from '../common/attention-fallback.js';
-import { angleFaces, emotionFaces, GROUP_ICON, GROUPS, wardrobe } from './wardrobe.js';
+import { angleFaces, emotionFaces, GROUP_ICON, GROUPS, saveSelfie, wardrobe } from './wardrobe.js';
 import {
   unknownPlayer,
   type ApiCall,
@@ -58,6 +58,7 @@ import type {
   IntroReady,
 } from '/shared/protocol.js';
 import { SFX_NAMES } from '/shared/protocol.js';
+import type { FaceFit } from '/shared/items.js';
 import { tvIcon, wordmark } from '../common/brand.js';
 import { betaBadge } from '../common/ui.js';
 import { createTopbar, publishTopbar } from '../common/topbar.js';
@@ -1168,6 +1169,9 @@ function showProfileEditor(
     gender: base?.gender,
     image: { kind: 'keep' } as DraftImage,
     previewUrl: base?.avatar || null,
+    /** the eyes and the mouth on the picture; `fitChanged`: not saved yet */
+    fit: (base?.fits?.idle ?? null) as FaceFit | null,
+    fitChanged: false,
   };
 
   const previewBox = h('div.editor-preview-box');
@@ -1182,6 +1186,7 @@ function showProfileEditor(
           color: draft.color,
           gender: draft.gender,
           avatar: draft.previewUrl,
+          fits: draft.fit ? { idle: draft.fit } : undefined,
           equip: live?.equip,
           title: live?.title,
         },
@@ -1289,14 +1294,34 @@ function showProfileEditor(
       const f = input.files?.[0];
       input.value = '';
       if (!f) return;
-      const blob = await cutoutEditor(f);
-      if (!blob) return;
-      draft.image = { kind: 'blob', blob };
-      if (draft.previewUrl?.startsWith('blob:')) URL.revokeObjectURL(draft.previewUrl);
-      draft.previewUrl = URL.createObjectURL(blob);
-      drawPreview();
+      await editPicture(f);
     });
   }
+  const editPicture = async (source: Blob, existing = false) => {
+    const look = {
+      ...state.me,
+      name: draft.name,
+      color: draft.color,
+      gender: draft.gender,
+    };
+    const fit = existing ? draft.fit : null;
+    const selfie = await selfieEditor({ source, face: 'idle', look, existing, fit });
+    if (!selfie) return;
+    draft.fitChanged ||= JSON.stringify(selfie.fit) !== JSON.stringify(draft.fit);
+    draft.fit = selfie.fit;
+    if (selfie.blob) {
+      draft.image = { kind: 'blob', blob: selfie.blob };
+      if (draft.previewUrl?.startsWith('blob:')) URL.revokeObjectURL(draft.previewUrl);
+      draft.previewUrl = URL.createObjectURL(selfie.blob);
+    }
+    drawPreview();
+  };
+  /** 📷 / 📁: a new picture – or, if there is one, first the question which */
+  const pickPicture = (from: 'camera' | 'gallery') =>
+    pickSelfie(draft.previewUrl, from, {
+      fresh: () => (from === 'camera' ? cameraInput : fileInput).click(),
+      edit: (blob) => void editPicture(blob, true),
+    });
 
   const err = h('div.err');
   const saveBtn = h(
@@ -1319,6 +1344,7 @@ function showProfileEditor(
     draft.color !== base?.color ||
     draft.gender !== base?.gender ||
     draft.image.kind === 'blob' ||
+    draft.fitChanged ||
     (draft.image.kind === 'none' && !!base?.avatar);
   function refreshSave() {
     saveBtn.disabled = saving || !changed();
@@ -1364,9 +1390,11 @@ function showProfileEditor(
       state.me = r.profile;
       let ir = null;
       if (draft.image.kind === 'blob')
-        ir = await call('POST', '/api/profile/image', draft.image.blob, true);
+        ir = await saveSelfie(call, '', 'idle', { blob: draft.image.blob, fit: draft.fit });
       else if (draft.image.kind === 'none' && mode === 'edit')
         ir = await call('DELETE', '/api/profile/image');
+      else if (draft.fitChanged)
+        ir = await saveSelfie(call, '', 'idle', { blob: null, fit: draft.fit });
       if (ir) {
         if (ir.ok) state.me = ir.profile;
         else toast(t('player.uploadFailed'), { cls: 'err' });
@@ -1417,13 +1445,13 @@ function showProfileEditor(
         'div.row.pic-buttons',
         h(
           'button.btn.small',
-          { onclick: () => cameraInput.click() },
+          { onclick: () => pickPicture('camera') },
           emojiImg('📷', 20),
           t('player.selfie'),
         ),
         h(
           'button.btn.small',
-          { onclick: () => fileInput.click() },
+          { onclick: () => pickPicture('gallery') },
           emojiImg('📁', 20),
           t('player.gallery'),
         ),
@@ -1433,6 +1461,8 @@ function showProfileEditor(
             onclick: () => {
               draft.image = { kind: 'none' };
               draft.previewUrl = null;
+              draft.fit = null;
+              draft.fitChanged = false;
               drawPreview();
             },
           },
@@ -1819,6 +1849,7 @@ const looks = (p: PublicProfile | null) =>
     p?.vip,
     p?.faces,
     p?.views,
+    p?.fits,
     p?.equip,
     p?.title,
     p?.glassesY,

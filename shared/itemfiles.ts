@@ -19,6 +19,7 @@
  *     "pivot": [3, 12],               the pixel of the picture on the anchor
  *     "offset": [0, 4],               moves the picture (art pixels, y down)
  *     "viewOffset": { "side": [1, 0] }  … in one view only
+ *     "fit": "mouth",                 glasses: lines up with the mouth of a selfie, not the eyes
  *     "sides": "one",                 forearm / hand / upperArm: one arm only
  *     "depth": "front",               grip: drawn over the hand
  *     "rest": "high",                 grip: the holding hand raised ("cheers!")
@@ -259,6 +260,7 @@ const V2_RULES: Record<string, Rule> = {
   attach: oneOfRule(ATTACHES),
   pivot: pairRule(-60, 99),
   offset: pairRule(-60, 60),
+  fit: oneOfRule(['mouth']),
   sides: oneOfRule(['both', 'one']),
   depth: oneOfRule(['front', 'behind']),
   rest: oneOfRule(['low', 'high']),

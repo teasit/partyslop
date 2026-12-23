@@ -78,6 +78,38 @@ export type FaceEmotion = (typeof FACE_EMOTIONS)[number];
 export const SELFIE_VIEWS = ['side', 'back'] as const;
 export type SelfieView = (typeof SELFIE_VIEWS)[number];
 export const isSelfieView = (x: unknown): x is SelfieView => SELFIE_VIEWS.includes(x as SelfieView);
+/** A point on a selfie, in art pixels of the head (0 … 40, quarter steps). */
+export type FitPoint = [number, number];
+/**
+ * Where the eyes (left and right in the picture; from the side: the one that shows) and the mouth
+ * are on a selfie: glasses, hair and hats line up with them (shared/avatar/fit.ts).
+ */
+export interface FaceFit {
+  eyes: [FitPoint] | [FitPoint, FitPoint];
+  mouth: FitPoint;
+}
+/** The selfies with a face to line up: the normal one, the emotions' and the one from the side. */
+export type FitFace = 'idle' | FaceEmotion | 'side';
+export const isFitFace = (x: unknown): x is FitFace =>
+  x === 'idle' || x === 'side' || FACE_EMOTIONS.includes(x as FaceEmotion);
+/** A valid fit of a selfie from untrusted input, or null. */
+export function faceFitOf(x: unknown, face: FitFace): FaceFit | null {
+  if (!x || typeof x !== 'object') return null;
+  const { eyes, mouth } = x as { eyes?: unknown; mouth?: unknown };
+  const point = (p: unknown): FitPoint | null =>
+    Array.isArray(p) && p.length === 2 && p.every((v) => typeof v === 'number' && v >= 0 && v <= 40)
+      ? [Math.round(p[0] * 4) / 4, Math.round(p[1] * 4) / 4]
+      : null;
+  const m = point(mouth);
+  if (!m || !Array.isArray(eyes) || eyes.length !== (face === 'side' ? 1 : 2)) return null;
+  const a = point(eyes[0]);
+  if (!a) return null;
+  if (face === 'side') return { eyes: [a], mouth: m };
+  const b = point(eyes[1]);
+  // next to each other, the head tilted by 45° at most
+  if (!b || b[0] - a[0] < 3 || Math.abs(b[1] - a[1]) > b[0] - a[0]) return null;
+  return { eyes: [a, b], mouth: m };
+}
 /** Emotions an emote can trigger on the sender's avatar (every pose except idle). */
 export const EMOTE_EMOTIONS = [...FACE_EMOTIONS, 'disappointed'] as const;
 export type Emotion = (typeof EMOTE_EMOTIONS)[number];
@@ -150,6 +182,8 @@ export interface ItemAnchors {
   offset?: [number, number];
   /** … and only in one view */
   viewOffset?: Partial<Record<View, [number, number]>>;
+  /** glasses: on a selfie it lines up with the mouth (a moustache), not with the eyes */
+  fit?: 'mouth';
   /** forearm, hand, upperArm: on both arms (default) or one */
   sides?: 'both' | 'one';
   /** grip: drawn over the hand (front) or held from the front (behind, default) */

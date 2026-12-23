@@ -7,6 +7,7 @@ import {
   isSelfieView,
   SELFIE_VIEWS,
   type FaceEmotion,
+  type FaceFit,
   type SelfieView,
 } from '../shared/items.ts';
 import { prepareItems, type ItemDef } from './items.ts';
@@ -92,17 +93,29 @@ export class Media {
     this.store.save();
   }
 
+  /** Saves a picture; `fit`: where the eyes and the mouth are on it (the old one's are gone). */
   async saveAvatar(
     profile: Profile,
     buffer: Buffer,
     emotion: FaceEmotion | SelfieView | null = null,
+    fit: FaceFit | null = null,
   ) {
     await sharp(buffer, { limitInputPixels: 40e6 })
       .rotate()
       .resize(128, 128, { fit: 'contain', background: TRANSPARENT })
       .png()
       .toFile(this.avatarPath(profile.id, emotion || null));
+    this.setFit(profile, emotion, fit);
     this.bump(profile, emotion || null);
+  }
+
+  /** Where the eyes and the mouth are on a picture of the profile (null: not lined up). */
+  setFit(profile: Profile, emotion: FaceEmotion | SelfieView | null, fit: FaceFit | null) {
+    if (emotion === 'back') return;
+    const face = emotion ?? 'idle';
+    if (fit) (profile.fits ??= {})[face] = fit;
+    else if (profile.fits) delete profile.fits[face];
+    this.store.save();
   }
 
   /** Removes one picture (emotion / view) or – with all = true – every picture of the profile. */
@@ -111,6 +124,8 @@ export class Media {
     emotion: FaceEmotion | SelfieView | null = null,
     { all = false } = {},
   ) {
+    if (all) delete profile.fits;
+    else this.setFit(profile, emotion, null);
     if (isSelfieView(emotion) && !all) {
       fs.rmSync(this.avatarPath(profile.id, emotion), { force: true });
       if (profile.views) delete profile.views[emotion];

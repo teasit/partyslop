@@ -547,6 +547,23 @@
 .emo-btns .btn {
   padding: 6px 6px;
 }
+/* 📷 / 📁 on a picture that is already there: edit it or take a new one? */
+.picture-choice .sheet-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: center;
+}
+.picture-choice h2 {
+  /* room for the ✕ */
+  padding-inline: 40px;
+}
+.picture-choice-img {
+  align-self: center;
+  width: 128px;
+  height: 128px;
+  object-fit: contain;
+}
 .shop-tabs,
 .shop-groups {
   gap: 4px;

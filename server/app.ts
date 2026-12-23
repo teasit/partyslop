@@ -11,7 +11,16 @@ import {
 } from './util.ts';
 import { createAdminApp } from './admin.ts';
 import { verifyPin, hashPin, PIN_RE, LOCK_RULES, failDelay } from './auth.ts';
-import { isFaceEmotion, isGender, isSelfieView, glassesYOf } from '../shared/items.ts';
+import {
+  faceFitOf,
+  isFaceEmotion,
+  isFitFace,
+  isGender,
+  isSelfieView,
+  glassesYOf,
+  type FaceFit,
+  type FitFace,
+} from '../shared/items.ts';
 import type { Deps } from './types.ts';
 import { arcadeBest, arcadeGame, recordArcade } from './arcade.ts';
 import { WebApp, serveMusic } from './web.ts';
@@ -457,13 +466,38 @@ async function playerApi(
     if (rawView && !isSelfieView(rawView)) return sendJson(res, 400, { error: 'bad_view' });
   }
 
+  // ?fit=<JSON>: where the eyes and the mouth are on the new picture (optional, see FaceFit)
   if (p === '/api/profile/image' && m === 'POST') {
+    const rawFit = query.get('fit');
+    let fit: FaceFit | null = null;
+    if (rawFit && face !== 'back')
+      try {
+        fit = faceFitOf(JSON.parse(rawFit), face ?? 'idle');
+      } catch {
+        /* not JSON: bad_fit */
+      }
+    if (rawFit && !fit) return sendJson(res, 400, { error: 'bad_fit' });
     const buf = await readBody(req, 6 * 1024 * 1024);
     try {
-      await media.saveAvatar(prof, buf, face);
+      await media.saveAvatar(prof, buf, face, fit);
     } catch {
       return sendJson(res, 400, { error: 'bad_image' });
     }
+    room.profileChanged(prof.id);
+    return sendJson(res, 200, { profile: room.publicProfile(prof, !!lobby?.sfw) });
+  }
+
+  // the eyes and the mouth of a picture that is already there
+  if (p === '/api/profile/fit' && m === 'POST') {
+    const body = await readJson(req);
+    if (!isFitFace(body.face)) return sendJson(res, 400, { error: 'bad_face' });
+    const which: FitFace = body.face;
+    const fit = faceFitOf(body.fit, which);
+    if (!fit) return sendJson(res, 400, { error: 'bad_fit' });
+    const has =
+      which === 'idle' ? prof.image : which === 'side' ? prof.views?.side : prof.faces?.[which];
+    if (!has) return sendJson(res, 409, { error: 'no_picture' });
+    media.setFit(prof, which === 'idle' ? null : which, fit);
     room.profileChanged(prof.id);
     return sendJson(res, 200, { profile: room.publicProfile(prof, !!lobby?.sfw) });
   }

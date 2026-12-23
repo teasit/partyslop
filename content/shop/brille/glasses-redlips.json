@@ -10,5 +10,6 @@
   "views": {
     "back": false
   },
-  "offset": [0, 23]
+  "offset": [0, 23],
+  "fit": "mouth"
 }
