@@ -7,10 +7,12 @@
  */
 import { t } from '../../common/i18n.js';
 import {
+  AGAIN_AFTER,
   W,
   H,
   clamp,
   disc,
+  gameOverCard,
   rand,
   text,
   textBlock,
@@ -175,7 +177,7 @@ export function bat(hooks: ArcadeHooks): MiniGame {
   function tap() {
     if (state === 'ready') start();
     else if (state === 'play') flap();
-    else if (state === 'over' && overT >= 0.7) start();
+    else if (state === 'over' && overT >= AGAIN_AFTER) start();
   }
 
   reset();
@@ -283,14 +285,7 @@ export function bat(hooks: ArcadeHooks): MiniGame {
         textBlock(ctx, t('arcade.bat.help'), W / 2, 220, { size: 8 });
         if (Math.sin(clock * 5) > -0.3) text(ctx, '▲', BX, H / 2 - 34, { size: 8 });
       }
-      if (state === 'over') {
-        ctx.fillStyle = 'rgba(13, 8, 32, .7)';
-        ctx.fillRect(0, 100, W, 110);
-        text(ctx, t('arcade.gameOver'), W / 2, 122, { size: 12, color: '#ff4057' });
-        text(ctx, String(score), W / 2, 150, { size: 16, color: '#ffd23f' });
-        if (record) text(ctx, t('arcade.newRecord'), W / 2, 174, { size: 8, color: '#3ee0d0' });
-        if (overT > 0.7) text(ctx, `▶ ${t('arcade.again')}`, W / 2, 196, { size: 8 });
-      }
+      if (state === 'over') gameOverCard(ctx, { score, record, since: overT });
     },
 
     down: tap,

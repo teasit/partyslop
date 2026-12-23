@@ -828,6 +828,11 @@
       "tagline": "Tap to flap – squeeze between the stalactites!",
       "help": "Tap to flap. Don't touch the rocks!"
     },
+    "duck": {
+      "name": "Duck & Dive",
+      "tagline": "Swipe your way down the canal: dodge, flutter, dive!",
+      "help": "Left/right = change lane. Up = flutter over logs. Down = dive under laundry."
+    },
     "ach": {
       "hoops_20": {
         "name": "Hoop hunter",
@@ -844,6 +849,10 @@
       "bat_50": {
         "name": "Night flyer",
         "desc": "Made it past 50 stalactites in Flutter Bat."
+      },
+      "duck_1500": {
+        "name": "Water off a duck's back",
+        "desc": "1,500 points in Duck & Dive."
       }
     }
   },

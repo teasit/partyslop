@@ -41,6 +41,12 @@ export const ARCADE_GAMES: ArcadeGame[] = [
     max: 10_000,
     ach: { id: 'bat_50', icon: '🦇', secret: true, score: 50 },
   },
+  {
+    id: 'duck',
+    icon: '🦆',
+    max: 100_000,
+    ach: { id: 'duck_1500', icon: '🦆', secret: true, score: 1500 },
+  },
 ];
 
 export const ARCADE_ACHIEVEMENTS: GameAchievement[] = ARCADE_GAMES.map((g) => g.ach);

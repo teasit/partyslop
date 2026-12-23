@@ -16,6 +16,7 @@ import { hoops } from './hoops.js';
 import { jump } from './jump.js';
 import { chickens } from './chickens.js';
 import { bat } from './bat.js';
+import { duck } from './duck.js';
 import type { ApiCall } from '../../common/api.js';
 import type { AchievementInfo, ArcadeGameId, ArcadeScoreResult } from '/shared/protocol.js';
 
@@ -24,6 +25,7 @@ const GAMES: { id: ArcadeGameId; icon: string; make: (hooks: ArcadeHooks) => Min
   { id: 'jump', icon: '🐸', make: jump },
   { id: 'chickens', icon: '🐔', make: chickens },
   { id: 'bat', icon: '🦇', make: bat },
+  { id: 'duck', icon: '🦆', make: duck },
 ];
 
 export interface Arcade {

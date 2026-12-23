@@ -4,7 +4,18 @@
  * platforms move or crumble. Falling off the screen ends the run.
  */
 import { t } from '../../common/i18n.js';
-import { W, H, clamp, rand, text, textBlock, type ArcadeHooks, type MiniGame } from './engine.js';
+import {
+  AGAIN_AFTER,
+  W,
+  H,
+  clamp,
+  gameOverCard,
+  rand,
+  text,
+  textBlock,
+  type ArcadeHooks,
+  type MiniGame,
+} from './engine.js';
 
 const G = 900;
 const JUMP = 470;
@@ -219,20 +230,13 @@ export function jump(hooks: ArcadeHooks): MiniGame {
         text(ctx, '◀', W / 4, 220, { size: 16 });
         text(ctx, '▶', (3 * W) / 4, 220, { size: 16 });
       }
-      if (state === 'over') {
-        ctx.fillStyle = 'rgba(13, 8, 32, .7)';
-        ctx.fillRect(0, 100, W, 110);
-        text(ctx, t('arcade.gameOver'), W / 2, 122, { size: 12, color: '#ff4057' });
-        text(ctx, String(score), W / 2, 150, { size: 16, color: '#ffd23f' });
-        if (record) text(ctx, t('arcade.newRecord'), W / 2, 174, { size: 8, color: '#3ee0d0' });
-        if (overT > 0.7) text(ctx, `▶ ${t('arcade.again')}`, W / 2, 196, { size: 8 });
-      }
+      if (state === 'over') gameOverCard(ctx, { score, record, since: overT });
     },
 
     down(x, _y, id) {
       if (state === 'ready') state = 'play';
       else if (state === 'over') {
-        if (overT < 0.7) return;
+        if (overT < AGAIN_AFTER) return;
         reset();
         state = 'play';
       }
@@ -251,7 +255,7 @@ export function jump(hooks: ArcadeHooks): MiniGame {
       if (!dir) return;
       if (down) {
         if (state === 'ready') state = 'play';
-        else if (state === 'over' && overT >= 0.7) {
+        else if (state === 'over' && overT >= AGAIN_AFTER) {
           reset();
           state = 'play';
         }

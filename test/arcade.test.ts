@@ -20,6 +20,7 @@ test('arcade: best scores, hidden achievements, profile', async () => {
     jump: 0,
     chickens: 0,
     bat: 0,
+    duck: 0,
   });
 
   // the hidden achievements show as "???" until they are unlocked
@@ -56,11 +57,16 @@ test('arcade: best scores, hidden achievements, profile', async () => {
   r = (await score('bat', 50)).json;
   assert.equal(r.ach.key, 'arcade:bat_50');
   assert.equal((await score('bat', 20_000)).status, 400, 'nobody flies that far');
+  assert.equal((await score('duck', 1499)).json.ach, undefined);
+  r = (await score('duck', 1600)).json;
+  assert.equal(r.ach.key, 'arcade:duck_1500');
+  assert.equal((await score('duck', 200_000)).status, 400, 'nobody swims that far');
   assert.deepEqual((await req('GET', `${srv.P}/api/arcade`, { cookie })).json.best, {
     hoops: 21,
     jump: 1234,
     chickens: 800,
     bat: 50,
+    duck: 1600,
   });
 
   // the records are part of the profile, the achievements are revealed
@@ -68,7 +74,7 @@ test('arcade: best scores, hidden achievements, profile', async () => {
   const lines = det.stats.filter((l: { game?: string }) => l.game === 'Arcade');
   assert.deepEqual(
     lines.map((l: { value: number }) => l.value),
-    [21, 1234, 800, 50],
+    [21, 1234, 800, 50, 1600],
   );
   assert.match(lines[0].label, /Korbwurf/);
   const ach = det.achievements.find((a: { key: string }) => a.key === 'arcade:hoops_20');

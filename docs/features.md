@@ -70,6 +70,10 @@ or while the others take their time.
 - _Flattermaus_: tap to flap a bat through a cave, between stalactites and stalagmites; each
   pillar passed is a point. The cave speeds up and the gaps narrow, and from 15 points some gaps
   drift up and down. Touching rock, floor or ceiling ends the run.
+- _Tauchente_: a duck races down a canal with three lanes at night. Swipe left/right to change the
+  lane (barges), up to flutter over logs, down to dive under laundry (arrow keys on a keyboard).
+  Every metre is a point, every firefly five; a bubble takes one crash. The canal gets faster and
+  fuller up to 1,400 m, but every row can be passed.
 
 They run on the phone only; the best score per game is kept in the profile, each has a hidden
 achievement. When the party needs the player again (a new game screen), the arcade shows a
