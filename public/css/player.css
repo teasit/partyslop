@@ -540,6 +540,30 @@ h3 {
   right: 10px;
   top: 10px;
 }
+/* 🎙️ let the moderator say something (client/js/player/say.tsx) */
+.say-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.say-body h2 {
+  font-size: 14px;
+  line-height: 1.4;
+  /* clear of the ✕ */
+  padding-right: 48px;
+}
+.say-modes {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+.say-modes .btn {
+  margin: 0;
+  padding-inline: 4px;
+}
+.say-poor {
+  color: var(--orange);
+}
 .sheet-head {
   display: flex;
   gap: 14px;

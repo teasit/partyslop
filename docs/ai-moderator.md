@@ -83,6 +83,22 @@ same settings and _Probe-Spruch_ – also while a game runs. Other VIPs in the l
 
 The music ducks while it talks. Demo games stay silent.
 
+## Players can have it say something
+
+While the moderator is on, every player has a 🎙️ button – on the phone in the header, on a PC in the
+top bar, on the lobby owner's phone in the 🎮 remote. For gold (`MODERATOR_SAY_PRICE`, default 50) it
+says a text of up to 200 characters on the TV:
+
+- **Vorlesen:** word for word, straight to the voice – the AI model isn't asked.
+- **An den Moderator:** a wish ("roast Ada") that the model works into a comment in its own style.
+  Its rules of taste still apply.
+
+Paid texts wait until the moderator has finished speaking and come before its own comments, in any
+phase and whatever its chattiness. Each player has one text waiting at a time, a lobby at most five.
+If a text can't be said (API error, limit reached, moderator switched off meanwhile), the gold comes
+back. In SFW lobbies texts with swear words are refused. Each text counts against the comment limit
+and is logged on the admin page (`say` / `wish`).
+
 ## It remembers the players
 
 - **Notes:** when something memorable happens – somebody misses a Schätzomat question by
@@ -125,7 +141,7 @@ price table (`MODERATOR_PRICE_*`); the real bill is at the provider.
 ## Privacy
 
 - The key never leaves the server; phones get nothing from the moderator.
-- What the moderator comments on goes to the AI provider – player names, guesses and answers,
+- What the moderator comments on goes to the AI provider – player names, the texts players pay it to say, guesses and answers,
   Kritzeln drawings, the notes about the players and what they wear. Switch it off per VIP
   (🎙️ → _Aus_) or leave the key unset.
 - **Profile pictures** (selfies!) are sent to the AI provider once each so it can describe them.
@@ -148,6 +164,7 @@ price table (`MODERATOR_PRICE_*`); the real bill is at the provider.
 | `MODERATOR_TTS_PRICE`                        | `15`                               | … and USD per million characters of speech.                                                                                                                                        |
 | `MODERATOR_MAX_PER_HOUR`                     | `120`                              | At most this many comments per hour – all lobbies together, `0` = no limit.                                                                                                        |
 | `MODERATOR_MAX_PER_DAY`                      | `600`                              | At most this many comments per day (stored in `db.json`, survives restarts), `0` = no limit.                                                                                       |
+| `MODERATOR_SAY_PRICE`                        | `50`                               | Gold a player pays to [have it say something](#players-can-have-it-say-something); `0` = free, `off` = not offered.                                                                |
 | `MODERATOR_MEMORY`                           | `1`                                | `0`: no notes about players (no files written or read).                                                                                                                            |
 | `MODERATOR_PICTURES`                         | `1`                                | `0`: profile pictures are never sent to the AI provider (gear and titles are still known).                                                                                         |
 | `MODERATOR`                                  | `1`                                | `0` switches the moderator off although a key is set.                                                                                                                              |

@@ -43,11 +43,14 @@ export function createRemote({
   send,
   room,
   me,
+  say,
 }: {
   send: (m: PlayerToServer) => void;
   room: () => PlayerRoomMsg | null;
   /** this phone's profile id (its own row gets no ✕) */
   me: () => string | null;
+  /** opens "let the moderator say something" (the owner's header has no room for the button) */
+  say: () => void;
 }): Remote {
   const vip = (cmd: RemoteCmd | HostToServer) => send({ t: 'vip', cmd });
   const settings = gameSettings(vip);
@@ -279,6 +282,7 @@ export function createRemote({
         // the lobby's options in one group at the top, all the same size (the code itself is in
         // the invite above), the TV's sound right below
         switches,
+        sayButton(r),
         h('h3', t('remote.sound')),
         sound,
         players(r),
@@ -332,12 +336,28 @@ export function createRemote({
     switches.classList.toggle('large', r.phase !== 'lobby');
     if (r.phase !== 'lobby') {
       draw(switches, <ModeratorSwitch info={remote.moderator} onClick={openMod} />);
-      body.append(switches, h('h3', t('remote.sound')), sound);
+      append(body, [switches, sayButton(r), h('h3', t('remote.sound')), sound]);
     }
     requestAnimationFrame(() => {
       body.scrollTop = keepScroll;
     });
   }
+
+  /** 🎙️ like every player's header button – null where the moderator takes no texts. */
+  const sayButton = (r: PlayerRoomMsg) =>
+    r.say
+      ? h(
+          'button.btn.small.ghost.say-btn',
+          {
+            onclick: () => {
+              close();
+              say();
+            },
+          },
+          emojiImg('🎙️', 20),
+          ` ${t('moderator.say.title')}`,
+        )
+      : null;
 
   /** The AI moderator submenu: everything the TV's 🎙️ modal offers. */
   function renderMod(): void {

@@ -35,6 +35,9 @@ place (4 players: 36 / 29 / 21 / 14 – the last place always gets something, ti
 cost 30 gold, rare 100, epic 250 and legendary 500 – changeable in the admin panel (**Items**, which
 also shows every item). One win ≈ one common item. `START_GOLD` gives new profiles a head start.
 
+Gold also buys airtime: players can [have the AI moderator say something](ai-moderator.md#players-can-have-it-say-something)
+on the TV (50 gold).
+
 The shop shows 🪙 prices, ✔ bought items and 🏆 achievement rewards; rewards stay a secret „?“
 until unlocked (the propeller hat: play your first game). Achievements that follow from the stats
 (e.g. 10 games) are also granted when a phone connects – so new ones reach old profiles, with their

@@ -823,6 +823,17 @@ export interface ModeratorSay {
   mood: string;
 }
 
+/** What a player pays the AI moderator for: `read` – the text word for word, `wish` – it works it in. */
+export const SAY_MODES = ['read', 'wish'] as const;
+export type SayMode = (typeof SAY_MODES)[number];
+/** Longest text a player can give the moderator. */
+export const MAX_SAY = 200;
+/** Why the moderator didn't take a text (or, `failed`, couldn't say it: the gold is back). */
+export type SayError =
+  'off' | 'limited' | 'text' | 'profane' | 'pending' | 'full' | 'gold' | 'failed';
+/** The answer to { t: 'modSay' }: taken (paid) or why not, and the player's gold now. */
+export type SayResult = { t: 'modSay'; error?: SayError; gold: number };
+
 export interface PlayerRoomMsg {
   t: 'room';
   phase: Phase;
@@ -841,6 +852,8 @@ export interface PlayerRoomMsg {
   tv?: true;
   /** this profile has a phone connected: on a PC, motion games are played on it */
   phone?: true;
+  /** players can have the AI moderator say something, for this much gold (missing: not possible) */
+  say?: { price: number };
   /** VIP phones: what the TV lobby shows (remote control) */
   vip?: {
     code: string;
@@ -1039,6 +1052,7 @@ export type ServerToPlayer = Stamped<
   | SettingsMsg
   /** VIP phones: the link to a prefilled GitHub issue, or why there is none */
   | ReportResult
+  | SayResult
   | ErrorMsg
   | AchievementMsg
   | GameEventMsg
@@ -1127,6 +1141,8 @@ export type PlayerToServer =
   | TimeRequest
   | { t: 'emote'; id: string }
   | { t: 'team'; team: number }
+  /** pays the AI moderator to say this on the TV (answered with SayResult) */
+  | { t: 'modSay'; mode: SayMode; text: string }
   /** "Bereit" on a game's intro (see IntroReady) */
   | { t: 'ready' }
   /** the phone's sensors (sent after connecting and when they change) */

@@ -914,6 +914,28 @@
     "test": "Test line",
     "saved": "Saved",
     "limited": "The server's comment limit has been reached – the moderator is taking a break.",
+    "say": {
+      "title": "Moderator shout-out",
+      "read": "Read aloud",
+      "wish": "To the moderator",
+      "readHint": "The moderator reads your text word for word.",
+      "wishHint": "The moderator works your wish in, in its own style.",
+      "readPlaceholder": "Your text …",
+      "wishPlaceholder": "e.g. “Roast Tom for coming last”",
+      "send": "For {n} gold",
+      "sendFree": "Send",
+      "sent": "The moderator has it – listen up!",
+      "error": {
+        "off": "The moderator isn't listening right now.",
+        "limited": "The server's comment limit has been reached.",
+        "text": "Write something that can be spoken first.",
+        "profane": "No swear words in this lobby.",
+        "pending": "Your last text hasn't been said yet.",
+        "full": "Too many texts are waiting – try again in a moment.",
+        "gold": "You don't have enough gold for that.",
+        "failed": "The moderator couldn't say that – you got your gold back."
+      }
+    },
     "moods": {
       "zynisch": "Cynical",
       "freundlich": "Friendly",

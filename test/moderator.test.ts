@@ -641,6 +641,80 @@ test('moderator: MODERATOR_PICTURES=0 → profile pictures are never sent', asyn
   assert.ok(!llm.requests[0].image);
 });
 
+test('ENV: the price of a text players pay for', () => {
+  const price = (v?: string) => moderatorConfig({ MODERATOR_SAY_PRICE: v }).sayPrice;
+  assert.deepEqual([price(), price('20'), price('0'), price('off')], [50, 20, 0, null]);
+  assert.equal(price('-5'), 0, 'never pays the player');
+});
+
+test('paid texts: read out without the model, wishes through it, in order, refund if it fails', async () => {
+  const llm = new FakeLlm(['Ada, der Hut war ein Fehler.\nMerken: Ada: trägt Hüte']);
+  const spoken: string[] = [];
+  let broken = false;
+  const tts = {
+    speak: async (text: string) => {
+      if (broken) throw new Error('kaputt');
+      spoken.push(text);
+      return Buffer.from('mp3');
+    },
+  };
+  const svc = new ModeratorService(
+    moderatorConfig({ MODERATOR_PROVIDER: 'mock', MODERATOR_MAX_PER_HOUR: '3' }),
+    new Store(null),
+    { llm, tts },
+  );
+  const said: string[] = [];
+  const mod = new RoomModerator(svc, {
+    prefs: () => ({ ...DEFAULT_PREFS, talk: 1 }),
+    gameId: () => null,
+    gameName: () => 'Lobby',
+    send: (m) => {
+      said.push(m.text);
+    },
+    alive: () => true,
+    lobby: () => 'ABCDE',
+    vip: () => null,
+  });
+  const results: string[] = [];
+  const say = (mode: 'read' | 'wish', text: string) =>
+    mod.say({ mode, text, by: 'Bob', done: (ok) => results.push(`${text}: ${ok}`) });
+  /** waits for the next result; the TV is quick today */
+  const next = async (n: number) => {
+    for (let i = 0; i < 100 && results.length < n; i++) {
+      mod.speakingUntil = 0;
+      clearTimeout(mod.queueTimer!);
+      mod.queueTimer = null;
+      mod.scheduleQueued();
+      await sleep(350);
+    }
+    assert.equal(results.length, n);
+  };
+  say('read', 'Bob ist der Beste');
+  say('wish', 'roaste Ada');
+  await next(1);
+  assert.deepEqual(said, ['Bob ist der Beste']);
+  assert.equal(llm.requests.length, 0, 'reading needs no model');
+  assert.deepEqual(mod.history, [], 'not its own line');
+  await next(2);
+  assert.deepEqual(said[1], 'Ada, der Hut war ein Fehler.');
+  assert.deepEqual(spoken, said);
+  assert.match(llm.requests[0].user, /Ereignis-Art: wish/);
+  assert.match(llm.requests[0].user, /Bob hat dir .*„roaste Ada“/);
+  assert.doesNotMatch(llm.requests[0].system, /Merken/, 'no notes about players to order');
+  broken = true;
+  say('read', 'ohne Stimme');
+  await next(3);
+  say('read', 'über dem Limit');
+  await next(4);
+  assert.deepEqual(results, [
+    'Bob ist der Beste: true',
+    'roaste Ada: true',
+    'ohne Stimme: false',
+    'über dem Limit: false',
+  ]);
+  assert.equal(said.length, 2);
+});
+
 // ------------------------------------------------------------------ end to end (mock provider)
 
 let srv: TestServer;
@@ -872,5 +946,66 @@ test(
     } finally {
       await lobbySrv.stop();
     }
+  },
+);
+
+test(
+  'e2e: a player pays gold to have the moderator say something',
+  { timeout: 30_000 },
+  async () => {
+    const { host, phones } = await setupTable(srv, ['Ida', 'Jan']);
+    const [ida, jan] = phones;
+    const answer = (ph: (typeof phones)[number], what: string) =>
+      ph.ws.wait((m) => m.t === 'modSay', 5000, what);
+    // (START_GOLD is 100)
+    ida.ws.send({ t: 'modSay', mode: 'read', text: '  Hallo   <b> „Welt“ 😂 ' });
+    assert.deepEqual(
+      await answer(ida, 'paid').then((m) => [m.error, m.gold]),
+      [undefined, 50],
+      '50 gold',
+    );
+    ida.ws.send({ t: 'modSay', mode: 'read', text: 'noch was' });
+    assert.equal((await answer(ida, 'pending')).error, 'pending', 'one at a time');
+    jan.ws.send({ t: 'modSay', mode: 'wish', text: 'roaste Ida' });
+    assert.equal((await answer(jan, 'wish')).gold, 50);
+    const read = await host.wait((m) => m.t === 'mod', 5000, 'read out');
+    assert.equal(read.text, 'Hallo b „Welt');
+    const wish = await host.wait((m) => m.t === 'mod', 8000, 'wish');
+    assert.match(wish.text, /^Mock \d+: wish$/);
+
+    // nothing of this costs gold
+    for (const [msg, error] of [
+      [{ mode: 'read', text: ' 😂 ' }, 'text'],
+      [{ mode: 'read', text: 7 }, 'text'],
+      [{ mode: 'shout', text: 'Hallo' }, 'text'],
+    ] as const) {
+      jan.ws.send({ t: 'modSay', ...msg });
+      assert.deepEqual(await answer(jan, error).then((m) => [m.error, m.gold]), [error, 50]);
+    }
+    host.send({ t: 'rating', rating: 'sfw' });
+    await host.wait((m) => m.t === 'room' && m.sfw);
+    jan.ws.send({ t: 'modSay', mode: 'read', text: 'du Arschloch' });
+    assert.equal((await answer(jan, 'SFW')).error, 'profane');
+
+    // the last 50 gold, then none is left
+    jan.ws.send({ t: 'modSay', mode: 'read', text: 'Tschüss' });
+    assert.equal((await answer(jan, 'second')).gold, 0);
+    await host.wait((m) => m.t === 'mod' && m.text === 'Tschüss', 8000, 'second text');
+    await sleep(50);
+    jan.ws.send({ t: 'modSay', mode: 'read', text: 'umsonst' });
+    assert.equal((await answer(jan, 'poor')).error, 'gold');
+
+    // the host switches the moderator off: no button, and what was waiting is paid back
+    ida.ws.send({ t: 'modSay', mode: 'read', text: 'zu spät' });
+    assert.equal((await answer(ida, 'waiting')).gold, 0);
+    host.send({ t: 'moderator', prefs: { on: false } });
+    await ida.ws.wait((m) => m.t === 'room' && !m.say, 3000, 'no button');
+    const back = await answer(ida, 'refund');
+    assert.deepEqual([back.error, back.gold], ['failed', 50]);
+    ida.ws.send({ t: 'modSay', mode: 'read', text: 'hallo?' });
+    assert.equal((await answer(ida, 'off')).error, 'off');
+    host.send({ t: 'moderator', prefs: { on: true } });
+    for (const ph of phones) ph.ws.close();
+    host.close();
   },
 );

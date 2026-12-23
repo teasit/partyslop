@@ -142,6 +142,13 @@ export function moderatorConfig(e: NodeJS.ProcessEnv) {
     pictures: !isOff(e.MODERATOR_PICTURES),
     /** in the lobby (no game running) a remark every this many seconds – about the players or the wait (0 = off) */
     lobbySeconds: int(e.MODERATOR_LOBBY_SECONDS, 60),
+    /** gold a player pays to have the moderator say something (0 = free, null = "off": not offered) */
+    sayPrice:
+      String(e.MODERATOR_SAY_PRICE ?? '')
+        .trim()
+        .toLowerCase() === 'off'
+        ? null
+        : Math.max(0, int(e.MODERATOR_SAY_PRICE, 50)),
     /** give up on a comment after this many ms (the moment would be gone) */
     timeoutMs: int(e.MODERATOR_TIMEOUT_MS, 15_000),
     /** cost estimate on the admin page: USD per million input / output tokens (default: price table) */

@@ -411,3 +411,91 @@ test(
     }
   },
 );
+
+test(
+  'browser: players pay the moderator to say something, on the phone and on a PC',
+  { skip },
+  async () => {
+    const host = await openHost(b.srv);
+    const { code } = await host.wait((m) => m.t === 'room');
+    const shot = async (page: { screenshot(o: { path: string }): Promise<unknown> }, n: string) =>
+      process.env.SHOTS && (await page.screenshot({ path: `${process.env.SHOTS}/${n}.png` }));
+    const devices = [
+      {
+        who: 'Handy',
+        o: { viewport: { width: 360, height: 740 }, hasTouch: true, isMobile: true },
+      },
+      { who: 'Rechner', o: { viewport: { width: 1280, height: 720 } } },
+    ];
+    try {
+      for (const { who, o } of devices) {
+        const [name, value] = (await guestOf(code, who)).split('=');
+        const ctx = await b.browser.newContext(o);
+        await ctx.addCookies([{ name, value, url: b.srv.P }]);
+        const { page, errors } = await b.openIn(ctx, `/${code}`);
+        await page.locator('.say-btn').waitFor({ timeout: 10_000 });
+        assert.ok(
+          await page.evaluate<boolean>(
+            `document.documentElement.scrollWidth <= innerWidth && [...document.querySelectorAll('.p-header button, .topbar button')].every((e) => !e.offsetWidth || (e.getBoundingClientRect().left >= 0 && e.getBoundingClientRect().right <= innerWidth))`,
+          ),
+          `${who}: the buttons fit`,
+        );
+        await shot(page, `say-${who}-lobby`);
+        await page.click('.say-btn');
+        const sheet = page.locator('.say-sheet');
+        await sheet.locator('.shop-gold', { hasText: '100' }).waitFor();
+        await sheet.locator('textarea').fill(`Grüße vom ${who}`);
+        // the other way to say it keeps what was typed
+        await sheet.locator('.say-modes .btn').nth(1).click();
+        assert.equal(await sheet.locator('textarea').inputValue(), `Grüße vom ${who}`);
+        assert.ok(
+          await page.evaluate<boolean>(
+            `(() => { const e = document.querySelector('.say-sheet .sheet'); return e.scrollWidth <= e.clientWidth; })()`,
+          ),
+          `${who}: the panel fits`,
+        );
+        // (after its slide-in)
+        await page.waitForTimeout(500);
+        await shot(page, `say-${who}-wish`);
+        await sheet.locator('.say-modes .btn').nth(0).click();
+        await sheet.locator('.te-row .btn', { hasText: '50' }).click();
+        await sheet.waitFor({ state: 'detached' });
+        await host.wait((m) => m.t === 'mod' && m.text === `Grüße vom ${who}`, 10_000, who);
+        // opened again: the gold is less
+        await page.click('.say-btn');
+        await sheet.locator('.shop-gold', { hasText: '50' }).waitFor();
+        await page.keyboard.press('Escape');
+        await sheet.waitFor({ state: 'detached' });
+        assert.deepEqual(errors, []);
+        await ctx.close();
+      }
+    } finally {
+      host.close();
+    }
+  },
+);
+
+test("browser: the owner's phone has the moderator's texts in the remote", { skip }, async () => {
+  const { cookie } = await newHost(b.srv, 'SayHost');
+  const [name, value] = cookie.split('=');
+  const ctx = await b.browser.newContext({
+    viewport: { width: 390, height: 844 },
+    hasTouch: true,
+    isMobile: true,
+  });
+  await ctx.addCookies([{ name, value, url: b.srv.P }]);
+  try {
+    const { page, errors } = await b.openIn(ctx, '/?host');
+    await page.waitForURL(/\/[A-Z]{5}$/, { timeout: 10_000 });
+    await page.click('.nav-btn.yellow');
+    await page.locator('.remote .say-btn').waitFor();
+    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/say-remote.png` });
+    assert.equal(await page.locator('.p-header .say-btn').count(), 0);
+    await page.click('.remote .say-btn');
+    await page.locator('.say-sheet textarea').waitFor();
+    assert.equal(await page.locator('.remote').count(), 0, 'the remote made room');
+    assert.deepEqual(errors, []);
+  } finally {
+    await ctx.close();
+  }
+});

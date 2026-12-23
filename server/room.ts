@@ -10,6 +10,8 @@ import { ARCADE_GAMES } from './arcade.ts';
 import { issueUrl, isReportKind, type ContentReport } from './report.ts';
 import { LobbyBots } from './lobbybots.ts';
 import { RoomModerator, normalizePrefs, DEFAULT_PREFS, type ModPlayer } from './moderator/index.ts';
+import { cleanComment } from './moderator/spoiler.ts';
+import { cleanText, isProfane } from './text.ts';
 import type { Slot } from '../shared/items.ts';
 
 const MOTION_STATES: MotionState[] = ['ok', 'none', 'ask', 'denied', 'insecure', 'unknown'];
@@ -26,7 +28,15 @@ import {
   DEFAULT_RTT,
   type Stamps,
 } from './kit/timing.ts';
-import { isRating, stricter, SFX_NAMES, type Rating, type SfxName } from '../shared/protocol.ts';
+import {
+  isRating,
+  stricter,
+  MAX_SAY,
+  SAY_MODES,
+  SFX_NAMES,
+  type Rating,
+  type SfxName,
+} from '../shared/protocol.ts';
 import { MUSIC_VARIANTS } from '../shared/music-manifest.ts';
 import type { RoomManager } from './rooms.ts';
 import type { LobbySnapshot } from './discord/card.ts';
@@ -62,6 +72,7 @@ import type {
   SchemaField,
   ServerToHost,
   ServerToPlayer,
+  SayError,
   MusicState,
   VolumeState,
   MusicSync,
@@ -149,6 +160,8 @@ const EMOTE_BURST = 10;
 /** sound effects the TV passes on to the phones: at most this many per second (and in a burst) */
 const SFX_RATE = 20;
 const SFX_BURST = 30;
+/** at most this many texts players paid for wait for the moderator */
+const MAX_PAID_SAYS = 5;
 /** At most this many guest profiles per lobby. */
 export const MAX_GUESTS = 200;
 
@@ -575,6 +588,57 @@ export class Room {
     this.mod?.offer(ev, opts);
   }
 
+  /** Players may pay the moderator to say something here, for this price. */
+  sayInfo(): { price: number } | undefined {
+    const price = this.d.moderator?.cfg.sayPrice ?? null;
+    return price !== null && this.mod?.active ? { price } : undefined;
+  }
+
+  /** pids whose paid text is not said yet: one at a time each */
+  saying = new Set<string>();
+
+  /** A player pays the moderator to say something (refunded if it can't). */
+  modSay(ws: PlayerSocket, msg: Extract<PlayerToServer, { t: 'modSay' }>) {
+    const { store } = this.d;
+    const pid = ws.pid;
+    const p = store.profile(pid);
+    if (!p) return;
+    const answer = (error?: SayError) =>
+      this.send(ws, { t: 'modSay', ...(error ? { error } : {}), gold: p.gold || 0 });
+    const mod = this.mod;
+    const price = this.sayInfo()?.price;
+    const mode = SAY_MODES.find((m) => m === msg.mode);
+    if (!mode || typeof msg.text !== 'string') return answer('text');
+    // without any screen of the lobby nobody would hear it
+    if (!mod || price === undefined || !this.hosts.size) return answer('off');
+    if (this.d.moderator!.limited) return answer('limited');
+    const text = cleanComment(cleanText(msg.text, MAX_SAY));
+    if (!/[\p{L}\p{N}]/u.test(text)) return answer('text');
+    // masked words can't be spoken: the player may change the text
+    if (this.sfw && isProfane(text)) return answer('profane');
+    if (this.saying.has(pid)) return answer('pending');
+    if (mod.paid.length >= MAX_PAID_SAYS) return answer('full');
+    if ((p.gold || 0) < price) return answer('gold');
+    p.gold = (p.gold || 0) - price;
+    store.save();
+    this.saying.add(pid);
+    mod.say({
+      mode,
+      text,
+      by: p.name,
+      done: (said) => {
+        this.saying.delete(pid);
+        if (said) return;
+        const now = store.profile(pid);
+        if (!now) return;
+        now.gold = (now.gold || 0) + price;
+        store.save();
+        this.toPlayer(pid, { t: 'modSay', error: 'failed', gold: now.gold });
+      },
+    });
+    answer();
+  }
+
   nameOf(pid: string): string {
     return this.d.store.profile(pid)?.name || '?';
   }
@@ -940,6 +1004,8 @@ export class Room {
       teams,
       paused: this.pausedAt !== null,
     };
+    const say = this.sayInfo();
+    if (say) msg.say = say;
     // a TV plays the game's sound: the PCs are quiet by default
     if (this.tvCount()) msg.tv = true;
     // this profile has a phone connected (a PC next to it is the view of motion games)
@@ -1816,6 +1882,9 @@ export class Room {
         if (this.plays(pid)) this.game?.onPlayer?.(pid, msg);
         else if (this.isAudience(pid)) this.game?.onAudience?.(pid, msg);
         this.game?.settle?.();
+        break;
+      case 'modSay':
+        this.modSay(ws, msg);
         break;
       case 'ready':
         if (this.pausedAt === null) this.onReady(pid);
