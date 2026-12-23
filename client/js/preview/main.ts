@@ -329,6 +329,7 @@ async function showPhone(gameId: string) {
     points,
     h,
     serverNow,
+    audio,
     vibrate: () => {},
     attention: () => {},
     ping: async () => 42,

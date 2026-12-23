@@ -17,14 +17,15 @@
   "track": {
     "random": "Random",
     "sonnenring": "Sun Ring",
-    "looping": "Loop Lane"
+    "looping": "Loop Lane",
+    "neon": "Neon Eight"
   },
   "intro": {
     "tilt": "Hold the phone sideways and turn it like a steering wheel. The kart accelerates by itself.",
     "touch": "Left thumb steers (pull down = brake). The kart accelerates by itself.",
-    "rule2": "Hold DRIFT while steering: the kart slides – the longer, the stronger the mini turbo when you let go (blue, orange, purple).",
-    "rule3": "Arrows on the road boost you. You only make the loop with enough speed!",
-    "rule4": "Drive through the ❓ boxes: boost, rocket, oil slick or shield.",
+    "rule2": "Hold DRIFT while steering: the kart slides – the longer, the stronger the mini turbo when you let go (blue, orange, purple). DRIFT in the air is a trick with an extra boost.",
+    "rule3": "Glowing arrows on the road boost you, and so does the slipstream. You only make the loop with enough speed!",
+    "rule4": "Drive through the ❓ boxes: boost, rocket, oil slick, shield or star.",
     "mode": "{races} races · {laps} laps"
   },
   "hud": {
@@ -48,7 +49,11 @@
     "noSensor": "No motion sensors – touch steering on.",
     "keys": "Keyboard: ←/→ steer, ↓ brake, space = drift, E = item",
     "watch": "You'll race from the next race on – watch the TV!",
-    "honour": "Lap of honour …"
+    "honour": "Lap of honour …",
+    "hurtStar": "{name} has a star!",
+    "trick": "Trick!",
+    "slipstream": "Slipstream!",
+    "wrongWay": "Wrong way!"
   },
   "board": {
     "race": "Race {n}/{total}",

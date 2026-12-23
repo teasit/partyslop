@@ -11,6 +11,7 @@
 //     sh -c "npm i --no-save playwright-core@1.49.1 && node scripts/build-web.ts --dev && node scripts/scene3d.ts snapshot"
 import { mkdirSync } from 'node:fs';
 import { startServer } from '../test/helpers.ts';
+import { findChromium } from './chromium.ts';
 
 const [game, ...want] = process.argv.slice(2);
 if (!game) {
@@ -27,6 +28,7 @@ const { chromium } = (await import('playwright-core' as string)) as { chromium: 
 const errors: string[] = [];
 const srv = await startServer();
 const browser = await chromium.launch({
+  executablePath: findChromium(),
   args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
 });
 try {

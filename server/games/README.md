@@ -312,10 +312,11 @@ return true), `useCountdown`, `useMusic` (the screen's music), `useOnce` (sounds
 
 Useful parts of `api` (`client/js/common/api.ts`): `send(msg)` (phone → `onPlayer`; host:
 `api.game(msg)` → `onHost`), `player(pid)`, `t`, `fmt`, `points`, `serverNow()` (for timers),
-`audio` (host: chiptune engine with `playMusic('tension')`, `setIntensity(0..1)`, `ding()`,
-`fanfare()` …), `avatarEl`, `faceEl`, `emojiImg`, `crownEl`, `vibrate` (phone), `audience`
-(phone: watching instead of playing). `avatarEl(p, { hd: 4, head: 'mystery' })` draws a
-higher-res head (for real faces) or a question-mark head (see `client/games/whoami`).
+`audio` (chiptune engine with `playMusic('tension')`, `setIntensity(0..1)`, `ding()`, `fanfare()` …
+– the TV plays a game's sound; a phone only what belongs to its own player, with its sound effects
+off until the player turns them on: Vollgas' `sound.ts` hears the race from the own kart),
+`avatarEl`, `faceEl`, `emojiImg`, `crownEl`, `vibrate` (phone), `audience` (phone: watching instead
+of playing). `avatarEl(p, { hd: 4, head: 'mystery' })` draws a higher-res head (for real faces) or a question-mark head (see `client/games/whoami`).
 
 **Moods in turn-based games**: `<Bust p={p} mood={…} />` (components) or `new MoodBust(p)`
 (`/js/common/bust.js`) draws a player's avatar from the waist up, showing how they feel: `turn`

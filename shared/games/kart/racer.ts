@@ -1,8 +1,9 @@
 /**
  * Vollgas – the own kart of a phone (or of a bot, which is a virtual phone): steps the physics at
  * a fixed rate from the frame time, bumps into the other karts, drives through item boxes, gets
- * hit by rockets and oil, uses items, counts its own laps (for the display – the server counts
- * the ones that matter) and sends its row ~20 times a second.
+ * hit by rockets, oil and karts with a star, gets pulled along in a slipstream, uses items, counts
+ * its own laps (for the display – the server counts the ones that matter) and sends its row ~20
+ * times a second.
  *
  * Everything that only concerns the own kart happens here at once; the server is told afterwards.
  */
@@ -18,13 +19,31 @@ import {
   type KartMsg,
   type KartPlayerEvent,
 } from '../kart.ts';
-import { bump, DT, hurt, ITEM_BOOST, Kart, placeKart, step, type Input } from './physics.ts';
+import {
+  bump,
+  DT,
+  hurt,
+  ITEM_BOOST,
+  Kart,
+  placeKart,
+  STAR_T,
+  step,
+  type Input,
+} from './physics.ts';
 import { packKart, RemoteKart } from './remote.ts';
 import type { Track } from './track.ts';
 
 /** a rocket start: the drift button in the last moment before the start signal */
 const ROCKET_START_MS = 450;
 const ROCKET_START_BOOST = 1.0;
+/** slipstream: this close behind a kart (m), this well in its track (m), at this speed (m/s) … */
+const TOW_NEAR = 2;
+const TOW_FAR = 13;
+const TOW_SIDE = 1.5;
+const TOW_MIN_V = 15;
+/** … for this long (s) gives a boost (s) */
+const TOW_S = 1.3;
+const TOW_BOOST = 0.8;
 
 export interface RacerOptions {
   track: Track;
@@ -64,7 +83,7 @@ export class Racer {
   /** collected events of the own kart (physics EV_*, plus HIT_* below) for sounds and the HUD */
   ev = 0;
   /** what hit us last */
-  lastHit: { kind: 'rocket' | 'oil'; by: string } | null = null;
+  lastHit: { kind: 'rocket' | 'oil' | 'star'; by: string } | null = null;
   send: (msg: KartMsg) => void;
 
   constructor(o: RacerOptions) {
@@ -109,7 +128,9 @@ export class Racer {
       this.acc -= DT;
       step(t, k, input);
     }
-    for (const r of this.others.values()) if (r.has) bump(t, k, r.shown);
+    for (const [pid, r] of this.others)
+      if (r.has && bump(t, k, r.shown) && r.shown.starT > 0) this.rammed(pid);
+    this.slipstream(Math.min(dt, 0.1));
     if (!k.air && k.fallT <= 0) {
       if (this.items) this.checkBoxes(now);
       this.checkHazards(now);
@@ -120,6 +141,31 @@ export class Racer {
     this.ev |= k.ev;
     k.ev = 0;
     this.maybeSend(now);
+  }
+
+  /** Touched a kart with a star. */
+  rammed(by: string) {
+    const k = this.k;
+    if (k.starT > 0 || k.spinT > 0 || k.tumbleT > 0) return;
+    this.ev |= hurt(k, 'spin') ? HIT_HURT : HIT_BLOCKED;
+    this.lastHit = { kind: 'star', by };
+  }
+
+  /** Close behind another kart: the pull charges, then it lets go with a boost. */
+  slipstream(dt: number) {
+    const k = this.k;
+    let on = false;
+    if (!k.air && k.fallT <= 0 && k.vx > TOW_MIN_V && k.boostT <= 0)
+      for (const { has, shown: o } of this.others.values()) {
+        if (!has || o.fallT > 0 || o.vx < TOW_MIN_V) continue;
+        const ahead = this.track.delta(k.s, o.s);
+        if (ahead > TOW_NEAR && ahead < TOW_FAR && Math.abs(o.d - k.d) < TOW_SIDE) on = true;
+      }
+    k.tow = Math.max(0, Math.min(1, k.tow + (on ? dt / TOW_S : -dt * 1.5)));
+    if (k.tow < 1) return;
+    k.tow = 0;
+    k.boostT = TOW_BOOST;
+    this.ev |= HIT_TOW;
   }
 
   maybeSend(now: number) {
@@ -161,6 +207,7 @@ export class Racer {
     const it = this.item;
     if (it === 'boost' || it === 'boost3') k.boostT = Math.max(k.boostT, ITEM_BOOST);
     if (it === 'shield') k.shieldT = SHIELD_S;
+    if (it === 'star') k.starT = STAR_T;
     this.uses--;
     if (this.uses <= 0) this.item = null;
     this.ev |= HIT_USE;
@@ -198,3 +245,4 @@ export const HIT_BOX = 1 << 16;
 export const HIT_HURT = 1 << 17;
 export const HIT_BLOCKED = 1 << 18;
 export const HIT_USE = 1 << 19;
+export const HIT_TOW = 1 << 20;

@@ -46,6 +46,8 @@ const PAGES = ['host', 'player', 'admin', 'demo', 'preview'];
 /** Loaded by URL (AudioWorklet.addModule), not imported: their own entry points. */
 const WORKLETS = ['js/common/mic-worklet', 'js/common/pcm-worklet'];
 const GAME_PARTS = ['host', 'player', 'fixtures'];
+/** only in --dev builds: the scenes of scripts/scene3d.ts */
+const DEV_PARTS = ['dev3d'];
 
 const FONT_DIRS = [
   path.join(ROOT, 'node_modules/@fontsource/press-start-2p/files'),
@@ -82,13 +84,13 @@ const urlAliases: esbuild.Plugin = {
   },
 };
 
-function entries() {
+function entries(dev = false) {
   const js: Record<string, string> = {};
   for (const p of PAGES) js[`js/${p}/main`] = path.join(CLIENT, 'js', p, 'main.ts');
   for (const w of WORKLETS) js[w] = path.join(CLIENT, `${w}.ts`);
   const previews: string[] = [];
   for (const id of fs.readdirSync(path.join(CLIENT, 'games')).sort()) {
-    for (const part of GAME_PARTS) {
+    for (const part of dev ? [...GAME_PARTS, ...DEV_PARTS] : GAME_PARTS) {
       // TypeScript or TSX (Preact components, see client/js/ui/)
       const f = ['.ts', '.tsx']
         .map((ext) => path.join(CLIENT, 'games', id, part + ext))
@@ -114,7 +116,7 @@ export function buildOptions(dev: boolean): {
   js: esbuild.BuildOptions;
   css: esbuild.BuildOptions;
 } {
-  const { js, css } = entries();
+  const { js, css } = entries(dev);
   const common: esbuild.BuildOptions = {
     bundle: true,
     outdir: ASSETS,

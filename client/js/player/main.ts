@@ -217,14 +217,12 @@ const sound = soundButton(
         buttonClass: 'btn.ghost.nav-btn',
         track: true,
         note: t('sound.phoneNote'),
-        onChange: () => syncSound(),
       }
     : {
         buttonClass: 'btn.ghost.icon',
         track: true,
         skip: true,
         canSkip: () => !!state.room && !state.room.tv,
-        onChange: () => syncSound(),
       },
 );
 const remote = createRemote({
@@ -1765,6 +1763,8 @@ function unlockSound() {
 }
 if (!isPhone() && soundOn()) void audio.autostart();
 onGesture(unlockSound);
+// the 🔊 here, or a game's own sound button (Vollgas has one in the race)
+audio.onVolumeChange(syncSound);
 // in the background the phone stays quiet (Android keeps playing a hidden tab's sound) – a PC
 // plays on in a background tab, like the TV
 document.addEventListener('visibilitychange', () => {
@@ -1990,6 +1990,7 @@ const gameApi: PlayerApi = {
       ts: Math.round(serverNow()),
       shown: Math.round(shownAt),
     }),
+  audio,
   me: () => state.me,
   player: (pid) => state.room?.players.find((p) => p.id === pid) || unknownPlayer(pid),
   room: () => state.room,

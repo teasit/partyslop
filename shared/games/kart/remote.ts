@@ -26,6 +26,8 @@ export const K_GHOST = 256;
 /** drift level: 2 bits from here */
 export const K_LVL_SHIFT = 9;
 export const K_OFF = 2048;
+export const K_TRICK = 4096;
+export const K_STAR = 8192;
 
 /**
  * [t, s, d, ψ, vx, vy, r, flags, hop, spin] (+ in the air: p xyz, v xyz, f xyz, u xyz)
@@ -48,6 +50,8 @@ export function flagsOf(k: Kart): number {
   if (k.fallT > 0) f |= K_FALL;
   if (k.ghostT > 0) f |= K_GHOST;
   if (k.offroad) f |= K_OFF;
+  if (k.trick) f |= K_TRICK;
+  if (k.starT > 0) f |= K_STAR;
   f |= (k.driftLvl & 3) << K_LVL_SHIFT;
   return f;
 }
@@ -107,6 +111,8 @@ export function unpackKart(row: KartRow, k: Kart): Kart {
   k.fallT = f & K_FALL ? 1 : 0;
   k.ghostT = f & K_GHOST ? 1 : 0;
   k.offroad = (f & K_OFF) !== 0;
+  k.trick = (f & K_TRICK) !== 0;
+  k.starT = f & K_STAR ? 1 : 0;
   k.hop = row[8] / 100;
   k.spinA = row[9] / 100;
   if (k.air) {

@@ -8,7 +8,17 @@
  * - speed: brakes when the curve ahead is faster than the grip allows
  * - drifts through long curves
  */
-import { G, LF, LR, MU, steerMax, type Input, type Kart } from './physics.ts';
+import {
+  DRIFT_G,
+  DRIFT_G_STEER,
+  G,
+  LF,
+  LR,
+  MU_SIDE,
+  steerMax,
+  type Input,
+  type Kart,
+} from './physics.ts';
 import { newFrame, type Track } from './track.ts';
 
 export interface DriverStyle {
@@ -65,7 +75,7 @@ export class Driver {
     let steer = clamp(-delta / steerMax(k.vx), -1, 1);
 
     // speed for the sharpest curve ahead
-    const vMax = Math.sqrt((MU * G * 0.92 * st.skill) / Math.max(worst, 1e-4));
+    const vMax = Math.sqrt((MU_SIDE * G * 1.15 * st.skill) / Math.max(worst, 1e-4));
     let gas = st.skill;
     let brake = false;
     if (k.vx > vMax + 3) {
@@ -76,7 +86,8 @@ export class Driver {
     // drifting through long curves: idle → hop (button down, steer in) → slide → let go
     let drift = false;
     this.timer -= dt;
-    t.frame(k.s + 6, FR);
+    // (not before the curve: a slide turns at once, and from its first metre)
+    t.frame(k.s + 2, FR);
     const long =
       Math.abs(kgFar) > 0.018 && Math.abs(FR.kg) > 0.015 && Math.sign(kgFar) === Math.sign(FR.kg);
     const dir = kgFar > 0 ? 1 : -1;
@@ -95,16 +106,17 @@ export class Driver {
       }
     }
     if (this.mode === 'slide') {
-      if (!k.drift || Math.abs(kgFar) < 0.008 || Math.sign(kgFar) !== k.drift) {
+      const here = FR.kg;
+      t.frame(k.s + v * 0.2, FR);
+      if (!k.drift || FR.kg * k.drift < 0.008) {
         this.mode = 'idle';
         this.timer = 0.4;
       } else {
         drift = true;
-        const into = clamp(
-          0.25 + 2.5 * (psiWant - k.psi) * k.drift + (0.5 * k.d * -k.drift) / room,
-          -1,
-          1,
-        );
+        // the arc of the road here, corrected towards the line (the way counts, not the nose)
+        const way = k.psi + Math.atan2(k.vy, v);
+        const g = (v * v * (here + (1.4 * (psiWant - way)) / look)) / G;
+        const into = clamp((g * k.drift - DRIFT_G) / DRIFT_G_STEER, -1, 1);
         steer = -into * k.drift;
       }
     }

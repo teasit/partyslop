@@ -6,7 +6,9 @@ import { probeMotion } from '/js/common/motion.js';
 import { landscapeOnly } from '/js/common/landscape.js';
 import { joystick, padButton, padSession, type PpJoystick } from '/js/common/controller/index.js';
 import { pingMeter } from '/js/common/ping.js';
+import { chipSound } from '/js/common/sound-panel.js';
 import { KartScene, type Driver3D } from './scene.js';
+import { KartSound } from './sound.js';
 import { Wheel } from './wheel.js';
 import {
   ITEM_ICON,
@@ -18,7 +20,7 @@ import {
 } from '/shared/games/kart.js';
 import { getTrack } from '/shared/games/kart/tracks.js';
 import { newFrame } from '/shared/games/kart/track.js';
-import { Racer, HIT_BOX, HIT_BLOCKED, HIT_HURT } from '/shared/games/kart/racer.js';
+import { Racer, HIT_BOX, HIT_BLOCKED, HIT_HURT, HIT_TOW } from '/shared/games/kart/racer.js';
 import { Driver } from '/shared/games/kart/driver.js';
 import {
   EV_BUMP,
@@ -27,9 +29,11 @@ import {
   EV_LEVEL,
   EV_MT,
   EV_PAD,
+  EV_TRICK,
   EV_WALL,
   speedOf,
   type Input,
+  type Kart,
 } from '/shared/games/kart/physics.js';
 import type { PlayerApi } from '/js/common/api.js';
 
@@ -38,6 +42,16 @@ type View = KartPlayerView;
 type V<S extends View['screen']> = Extract<View, { screen: S }>;
 
 useCss('/games/kart/kart.css');
+
+/** other karts a phone hears besides its own */
+const HEAR_OTHERS = 2;
+/** driving the wrong way for this long (s) shows a hint */
+const WRONG_WAY_S = 1.5;
+const HURT_TEXT = {
+  rocket: 'kart.hud.hurtRocket',
+  oil: 'kart.hud.hurtOil',
+  star: 'kart.hud.hurtStar',
+} as const;
 
 /**
  * Phone of Vollgas: the own kart in 3D from behind, driven right here (no waiting for the
@@ -96,7 +110,7 @@ function results(root: HTMLElement, d: V<'results'>, api: Api) {
 // ------------------------------------------------------------------ the race
 
 function race(root: HTMLElement, d: V<'race'>, api: Api) {
-  const { t, vibrate } = api;
+  const { t, vibrate, audio } = api;
   const track = getTrack(d.track);
   const fine = matchMedia('(pointer: fine)').matches;
 
@@ -109,6 +123,24 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
   const itemSlot = h('div.kt-item', itemIcon, itemUses);
   const speedEl = h('div.kt-speed');
   const ping = pingMeter(api);
+  const rushEl = h('div.kt-rush');
+  // the kart sounds are this phone's sound effects: one tap turns them on and off
+  const sfx = chipSound(audio, 'sfx');
+  const soundBtn = h('button.kt-sound', {
+    type: 'button',
+    onclick: () => {
+      audio.unlock();
+      sfx.toggle();
+    },
+  });
+  const drawSound = () => {
+    clear(soundBtn).append(api.emojiImg(audio.sfxMuted ? '🔇' : '🔊', 24));
+    const label = t(audio.sfxMuted ? 'sound.sfxUnmute' : 'sound.sfxMute');
+    soundBtn.title = label;
+    soundBtn.setAttribute('aria-label', label);
+  };
+  drawSound();
+  const soundOff = audio.onVolumeChange(drawSound);
   const big = h('div.kt-big');
   const toast = h('div.kt-toast');
   const driftBtn = padButton(
@@ -125,7 +157,12 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
     'div.kt-pad',
     { style: { '--c': d.color } },
     view,
-    h('div.kt-hud', h('div.kt-hud-l', placeEl, lapEl), h('div.kt-hud-r', speedEl, ping.el)),
+    rushEl,
+    h(
+      'div.kt-hud',
+      h('div.kt-hud-l', placeEl, lapEl),
+      h('div.kt-hud-r', h('div.kt-hud-row', speedEl, soundBtn), ping.el),
+    ),
     big,
     toast,
     left,
@@ -237,6 +274,12 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
     };
   });
   const scene = new KartScene({ parent: view, track, drivers, me: d.me, items: d.items });
+  const sound = new KartSound({
+    audio,
+    hear: (k) => scene.hear(k),
+    me: d.me,
+    voices: 1 + HEAR_OTHERS,
+  });
 
   const useItem = () => {
     racer.useItem(now());
@@ -272,22 +315,32 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
   let shownLap = -2;
   let honour = false;
   let goShown = false;
-  const hud = (n: number) => {
+  let counted = 4;
+  let wrongWay = 0;
+  let rushing = 0;
+  const hud = (n: number, dt: number) => {
     // countdown
     if (n < 0) {
-      big.textContent = n > -3000 ? String(Math.ceil(-n / 1000)) : '';
+      const sec = Math.ceil(-n / 1000);
+      if (sec < counted) sound.count((counted = sec));
+      big.textContent = n > -3000 ? String(sec) : '';
       big.className = 'kt-big count';
     } else if (!goShown) {
       goShown = true;
       big.textContent = t('kart.hud.go');
       big.className = 'kt-big go';
       setTimeout(() => (big.textContent = ''), 900);
+      if (n < 500) sound.count(0);
       if (racer.startTry === 'good') say(t('kart.hud.rocketStart'), 'good');
       else if (racer.startTry === 'early') say(t('kart.hud.early'), 'bad');
     }
     const lap = Math.max(0, Math.min(d.laps - 1, racer.laps.lap));
     if (lap !== shownLap) {
-      if (shownLap >= 0 && lap === d.laps - 1 && d.laps > 1) say(t('kart.hud.final'), 'good');
+      if (shownLap >= 0 && lap > shownLap) {
+        const last = lap === d.laps - 1;
+        if (last) say(t('kart.hud.final'), 'good');
+        sound.lap(last);
+      }
       shownLap = lap;
     }
     const place = standing ? standing[1] : myIdx + 1;
@@ -301,8 +354,19 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
     pad.dataset.lvl = String(racer.k.drift ? racer.k.driftLvl : -1);
     if (wheel) wheelIcon.style.setProperty('--a', `${Math.max(-90, Math.min(90, wheel.angle))}deg`);
     if (racer.rolling) {
+      const face = Math.floor(roll);
       roll += 0.3;
+      if (Math.floor(roll) !== face) sound.dice();
       drawItem();
+    }
+    const k = racer.k;
+    // speed lines: a boost, and a hint of them while the slipstream charges
+    const rush = k.boostT > 0 || k.starT > 0 ? 1 : Math.round(k.tow * 5) / 10;
+    if (rush !== rushing) rushEl.style.opacity = String((rushing = rush));
+    wrongWay = !k.air && k.fallT <= 0 && k.vx > 3 && Math.cos(k.psi) < -0.3 ? wrongWay + dt : 0;
+    if (wrongWay > WRONG_WAY_S) {
+      wrongWay = 0;
+      say(t('kart.hud.wrongWay'), 'bad');
     }
   };
 
@@ -313,22 +377,42 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
     if (ev & EV_MT) vibrate(40);
     if (ev & EV_LEVEL) vibrate(12);
     if (ev & EV_PAD) vibrate(25);
-    if (ev & (EV_WALL | EV_BUMP)) vibrate(Math.min(80, 15 + racer.k.hit * 6));
-    if (ev & EV_LAND && racer.k.hit > 4) vibrate(30);
+    if (ev & (EV_WALL | EV_BUMP)) {
+      vibrate(Math.min(80, 15 + racer.k.hit * 6));
+      scene.jolt(Math.min(0.5, racer.k.hit / 14));
+      sound.crash(racer.k.hit);
+    }
+    if (ev & EV_LAND && racer.k.hit > 4) {
+      vibrate(30);
+      scene.jolt(0.2);
+    }
+    if (ev & EV_TRICK) {
+      vibrate([20, 30, 40]);
+      say(t('kart.hud.trick'), 'good');
+    }
+    if (ev & HIT_TOW) {
+      vibrate(30);
+      say(t('kart.hud.slipstream'), 'good');
+    }
     if (ev & EV_FALL) {
       vibrate([120, 60, 120]);
       say(t('kart.hud.fell'), 'bad');
     }
-    if (ev & HIT_BOX) vibrate(15);
+    if (ev & HIT_BOX) {
+      vibrate(15);
+      sound.box();
+    }
     if (ev & HIT_HURT && racer.lastHit) {
       vibrate([200, 60, 120]);
-      const name = api.player(racer.lastHit.by).name;
-      say(
-        t(racer.lastHit.kind === 'rocket' ? 'kart.hud.hurtRocket' : 'kart.hud.hurtOil', { name }),
-        'bad',
-      );
+      scene.jolt(0.6);
+      const { kind, by } = racer.lastHit;
+      if (kind === 'rocket') sound.boom(scene.boom(racer.k));
+      say(t(HURT_TEXT[kind], { name: api.player(by).name }), 'bad');
     }
-    if (ev & HIT_BLOCKED) say(t('kart.hud.blocked'), 'good');
+    if (ev & HIT_BLOCKED) {
+      sound.blocked();
+      if (racer.k.starT <= 0) say(t('kart.hud.blocked'), 'good');
+    }
     drawItem();
   };
 
@@ -354,7 +438,14 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
       const v = speedOf(racer.k);
       scene.chase(racer.k, dt, { fov: 60 + Math.min(14, v * 0.3) + (racer.k.boostT > 0 ? 6 : 0) });
       events();
-      hud(n);
+      sound.frame(dt, [
+        [d.me, racer.k],
+        ...[...racer.others].map(([pid, r]): [string, Kart | null] => [
+          pid,
+          r.has ? r.shown : null,
+        ]),
+      ]);
+      hud(n, dt);
     });
   });
 
@@ -364,16 +455,20 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
     },
     onEvent(e: KartPlayerEvent) {
       const n = now();
+      const gone = e.e === 'gone' ? racer.hazards.get(e.id) : undefined;
       racer.onEvent(e, n);
       if (e.e === 'tick' && e.st) standing = e.st[myIdx] ?? standing;
-      else if (e.e === 'item') drawItem();
-      else if (e.e === 'gone' && e.victim) {
-        const k = e.victim === d.me ? racer.k : racer.others.get(e.victim)?.shown;
-        if (k) {
-          const p = track.toWorld(k.air ? k.lastS : k.s, k.d, 0.6, newFrame());
-          scene.boom(p.x, p.y, p.z);
-        }
+      else if (e.e === 'item') {
+        drawItem();
+        if (e.item) sound.item();
+      } else if (e.e === 'shot') {
+        sound.shot(e.h.kind, scene.hearAt(track.toWorld(e.h.s, e.h.d, 0.5, newFrame())));
+      } else if (gone?.kind === 'rocket' && e.e === 'gone' && e.victim && e.victim !== d.me) {
+        // (the own kart has blown up already: events())
+        const k = racer.others.get(e.victim)?.shown;
+        if (k) sound.boom(scene.boom(k));
       } else if (e.e === 'fin' && e.pid === d.me) {
+        if (e.place > 1) sound.finish();
         vibrate([60, 40, 60, 40, 200]);
         big.textContent = t('kart.hud.finish', { place: e.place });
         big.className = 'kt-big fin';
@@ -381,6 +476,8 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
     },
     destroy() {
       alive = false;
+      sound.destroy();
+      soundOff();
       scene.destroy();
       wheel?.destroy();
       ping.stop();

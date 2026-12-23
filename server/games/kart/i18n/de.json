@@ -17,14 +17,15 @@
   "track": {
     "random": "Zufällig",
     "sonnenring": "Sonnenring",
-    "looping": "Looping-Allee"
+    "looping": "Looping-Allee",
+    "neon": "Neon-Acht"
   },
   "intro": {
     "tilt": "Handy quer halten und wie ein Lenkrad drehen. Gas gibt das Kart von selbst.",
     "touch": "Daumen links lenkt (nach unten ziehen = bremsen). Gas gibt das Kart von selbst.",
-    "rule2": "DRIFT halten und dabei lenken: Das Kart rutscht – je länger, desto stärker der Mini-Turbo beim Loslassen (blau, orange, lila).",
-    "rule3": "Pfeile auf der Straße geben Schub. Den Looping schaffst du nur mit genug Tempo!",
-    "rule4": "Fahr durch die ❓-Boxen: Turbo, Rakete, Ölfleck oder Schild.",
+    "rule2": "DRIFT halten und dabei lenken: Das Kart rutscht – je länger, desto stärker der Mini-Turbo beim Loslassen (blau, orange, lila). In der Luft gedrückt gibt DRIFT einen Trick mit Extra-Schub.",
+    "rule3": "Leuchtende Pfeile auf der Straße geben Schub, der Windschatten auch. Den Looping schaffst du nur mit genug Tempo!",
+    "rule4": "Fahr durch die ❓-Boxen: Turbo, Rakete, Ölfleck, Schild oder Stern.",
     "mode": "{races} Rennen · {laps} Runden"
   },
   "hud": {
@@ -48,7 +49,11 @@
     "noSensor": "Keine Bewegungssensoren – Touch-Steuerung an.",
     "keys": "Tastatur: ←/→ lenken, ↓ bremsen, Leertaste = Drift, E = Item",
     "watch": "Du fährst ab dem nächsten Rennen mit – schau auf den Fernseher!",
-    "honour": "Ehrenrunde …"
+    "honour": "Ehrenrunde …",
+    "hurtStar": "{name} hat einen Stern!",
+    "trick": "Trick!",
+    "slipstream": "Windschatten!",
+    "wrongWay": "Falsche Richtung!"
   },
   "board": {
     "race": "Rennen {n}/{total}",

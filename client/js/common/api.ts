@@ -47,6 +47,11 @@ export interface BaseApi {
   /** text whose emoji become inline UI icons */
   iconText: typeof iconText;
   gameIcon: typeof gameIcon;
+  /**
+   * the page's sound engine. The TV plays the game's sound; on a phone the sound effects are muted
+   * until the player turns them on, and a game only adds what belongs to that player (its own kart)
+   */
+  audio: typeof audio;
 }
 
 /** The TV. */
@@ -57,7 +62,6 @@ export interface HostApi<G = {}> extends BaseApi {
   game(msg: HostMsg<G>): void;
   players(): RoomPlayer[];
   room(): HostRoomMsg | null;
-  audio: typeof audio;
   /**
    * this screen makes the lobby's sound (the TV; without one the owner's device) – a PC that only
    * shows the TV's picture doesn't
