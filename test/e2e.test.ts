@@ -467,6 +467,8 @@ test('quiz poker: showdown, fold-out win, side effects', { timeout: 90_000 }, as
     const answer = answers.get(g.view.data.question.text);
     assert.ok(answer !== undefined);
     for (const ph of phones) ph.ws.send({ t: 'game', a: 'guess', value: guessFor(ph, answer) });
+    /** turns taken after the answer was revealed (the last betting round) */
+    let answerTurns = 0;
     const done = new Set();
     for (;;) {
       const m = await table(
@@ -478,7 +480,8 @@ test('quiz poker: showdown, fold-out win, side effects', { timeout: 90_000 }, as
         'turn or result',
       );
       const d = m.view.data;
-      if (d.phase === 'showdown' || d.phase === 'win') return { d, answer };
+      if (d.phase === 'showdown' || d.phase === 'win') return { d, answer, answerTurns };
+      if (d.answer != null) answerTurns++;
       done.add(`${d.turn.pid}${d.turn.endsAt}`);
       const ph = by(d.turn.pid);
       ph.ws.send({ t: 'game', a: 'act', ...policy(ph, d) });
@@ -494,6 +497,7 @@ test('quiz poker: showdown, fold-out win, side effects', { timeout: 90_000 }, as
   assert.equal(h1.d.phase, 'showdown');
   assert.equal(h1.d.answer, h1.answer);
   assert.equal(h1.d.hints.length, 2);
+  assert.equal(h1.answerTurns, 3, 'everybody acts once more after the answer');
   const pia = phones[0];
   assert.deepEqual(Object.keys(h1.d.result.won), [pia.pid]);
   assert.equal(h1.d.result.won[pia.pid], 150);

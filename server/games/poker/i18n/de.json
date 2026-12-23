@@ -8,6 +8,7 @@
     "maxHands": "Max. Hände",
     "guessTime": "Schätzzeit",
     "actionTime": "Zeit pro Zug",
+    "answerRound": "Letzte Setzrunde nach der Lösung",
     "sets": "Fragenkategorien"
   },
   "intro": {
@@ -15,6 +16,7 @@
     "rule1": "Jede Hand ist eine Schätzfrage. Tippe deine Schätzung geheim ins Handy – das ist dein Blatt.",
     "rule2": "Dann wird gesetzt wie beim Poker: Schieben, Mitgehen, Erhöhen oder Aussteigen.",
     "rule3": "Nach jeder Setzrunde gibt es einen Hinweis – nach dem zweiten wird aufgelöst.",
+    "rule3Answer": "Nach jeder Setzrunde gibt es einen Hinweis, zum Schluss die Lösung – dann wird ein letztes Mal gesetzt.",
     "rule4": "Wer am nächsten dran ist, gewinnt den Pott. Wer alle anderen rausblufft, auch!",
     "info": "{chips} Startchips · Blinds {sb}/{bb} · max. {hands} Hände"
   },
@@ -30,6 +32,7 @@
   "guessPhase": "Alle schätzen geheim…",
   "guessed": "{n}/{total} haben geschätzt",
   "turn": "{name} ist dran",
+  "answerRound": "Die Lösung ist da – letzte Setzrunde!",
   "runout": "Alle sind all-in – aufdecken!",
   "showdown": "Showdown!",
   "wins": "{name} gewinnt {n}",
@@ -68,7 +71,7 @@
     "bet": "Dein Einsatz",
     "yourTurn": "DU BIST DRAN!",
     "waitFor": "{name} ist dran…",
-    "waitReveal": "Gleich gibt es den nächsten Hinweis…",
+    "waitReveal": "Gleich geht es weiter…",
     "fold": "Aussteigen",
     "check": "Schieben",
     "call": "Mitgehen {n}",

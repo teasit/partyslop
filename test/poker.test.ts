@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { PokerTable } from '../server/games/poker/engine.ts';
+import poker from '../server/games/poker/index.ts';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -254,4 +255,140 @@ test('every built-in question has two hand-written hints that do not state the a
       }
     }
   }
+});
+
+const schema: any[] = await poker.settingsSchema!({ config: { questionsDir: null } } as any);
+const field = (key: string) => schema.find((f) => f.key === key);
+
+/** The game on a fake context: `next()` runs the pending step, views and moderator moments are kept. */
+function fakeGame(answerRound: boolean) {
+  const pids = ['a', 'b', 'c'];
+  const log = { host: null as any, phones: {} as Record<string, any>, said: [] as any[] };
+  let timer = () => {};
+  const next = () => timer();
+  const ctx: any = {
+    config: { questionsDir: null },
+    content: () => [], // nothing played before
+    t: (k: string) => k,
+    participants: () => pids,
+    isOnline: () => true,
+    everyOnline: () => true,
+    profile: (pid: string) => ({ name: pid }),
+    host: (d: any) => (log.host = d),
+    player: (pid: string, d: any) => (log.phones[pid] = d),
+    hostEvent() {},
+    timer: (_ms: number, fn: () => void) => {
+      timer = fn;
+      return () => {};
+    },
+    unlock() {},
+    stat() {},
+    getStat: () => 0,
+    moderate: (m: any) => log.said.push(m),
+  };
+  const g: any = poker.create(ctx, {
+    startChips: 1000,
+    bigBlind: 50,
+    blindEvery: 0,
+    maxHands: 3,
+    guessTime: 15,
+    actionTime: 10,
+    answerRound,
+    sets: field('sets').default,
+  });
+  g.start();
+  next(); // intro
+  // a is spot on, b close, c far off
+  g.onPlayer('a', { a: 'guess', value: g.q.a });
+  g.onPlayer('b', { a: 'guess', value: g.q.a + 1 });
+  g.onPlayer('c', { a: 'guess', value: g.q.a + 5000 });
+  next();
+  const act = (action: string, amount?: number) =>
+    g.onPlayer(log.host.turn.pid, { a: 'act', action, amount });
+  /** everybody calls or checks until the street is over, then the next one starts */
+  const street = () => {
+    while (log.host.turn) act('call');
+    next();
+  };
+  return { g, log, act, street, next };
+}
+
+test('the answer is revealed before a last betting round, the guesses only at the showdown', () => {
+  const { g, log, act, street, next } = fakeGame(true);
+  for (let i = 0; i < 2; i++) {
+    street();
+    assert.equal(log.host.answer, null, 'still secret');
+    assert.equal(log.phones.a.answer, null);
+  }
+  assert.equal(log.host.hints.length, 2);
+  while (log.host.turn) act('call');
+  assert.equal(log.host.phase, 'reveal');
+  assert.equal(log.host.answer, g.q.a);
+  next();
+  assert.equal(log.host.phase, 'bet');
+  assert.equal(log.host.turn.pid, 'b', 'first after the dealer');
+  assert.equal(log.phones.b.answer, g.q.a, 'the phones know the answer');
+  assert.ok(log.phones.b.options, 'and can bet');
+  assert.ok(
+    log.host.seats.every((s) => s.guess === null),
+    'the guesses stay secret',
+  );
+  act('check');
+  act('fold');
+  act('raise', 300);
+  assert.equal(log.host.turn.pid, 'b', 'b has to answer the raise');
+  act('call');
+  next();
+  assert.equal(log.host.phase, 'showdown');
+  assert.deepEqual(log.host.result.won, { a: 750 });
+  assert.match(log.said.at(-1).what, /schon bekannt/);
+});
+
+test('a bluff in the last betting round wins without a showdown', () => {
+  const { g, log, act, street, next } = fakeGame(true);
+  for (let i = 0; i < 3; i++) street();
+  act('check'); // b
+  act('allin'); // c, far off
+  act('fold'); // a
+  act('fold'); // b
+  assert.equal(log.host.phase, 'win');
+  assert.deepEqual(log.host.result.won, { c: 1100 });
+  assert.ok(log.host.seats.every((s) => s.guess === null));
+  assert.equal(log.said.at(-1).facts.antwort, g.q.a, 'the answer is no secret any more');
+  // the next hand starts with everything face down
+  next();
+  assert.equal(log.host.phase, 'guess');
+  assert.equal(log.host.answer, null);
+});
+
+test('answer round switched off: the answer comes with the showdown', () => {
+  const { g, log, street, next } = fakeGame(false);
+  for (let i = 0; i < 2; i++) street();
+  while (log.host.turn) {
+    assert.equal(log.host.answer, null);
+    g.onPlayer(log.host.turn.pid, { a: 'act', action: 'call' });
+  }
+  assert.equal(log.host.answer, null);
+  next();
+  assert.equal(log.host.phase, 'showdown');
+  assert.equal(log.host.answer, g.q.a);
+});
+
+test('everybody all-in: no last betting round, the showdown reveals the answer', () => {
+  const { log, act, next } = fakeGame(true);
+  act('allin');
+  act('call');
+  act('call');
+  const phases: string[] = [];
+  for (let i = 0; i < 10 && log.host.phase !== 'showdown'; i++) {
+    assert.equal(log.host.answer, null);
+    phases.push(log.host.phase);
+    next();
+  }
+  assert.equal(log.host.phase, 'showdown');
+  assert.ok(phases.every((p) => p === 'runout'));
+});
+
+test('the answer round is on by default', () => {
+  assert.deepEqual(field('answerRound'), { key: 'answerRound', type: 'bool', default: true });
 });

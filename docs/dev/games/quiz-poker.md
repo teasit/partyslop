@@ -24,7 +24,8 @@ rules unit-testable without a room.
 
 Engine notes:
 
-- Streets: 0 = after the question, 1 = after hint 1, 2 = after hint 2, then showdown.
+- Streets: 0 = after the question, 1 = after hint 1, 2 = after hint 2, 3 = after the answer
+  (setting `answerRound`, on by default), then showdown.
 - Preflop the first player after the big blind acts, later streets start after the dealer;
   heads-up the dealer posts the small blind.
 - An all-in that doesn't reach the current bet is a partial call; a raise reopens the action.
@@ -35,11 +36,14 @@ Engine notes:
 ## Flow (`PokerPhase`)
 
 ```
-intro → [hand: blinds → guess → bet(street 0) → hint 1 → bet → hint 2 → bet → showdown] → … → done
+intro → [hand: blinds → guess → bet(street 0) → hint 1 → bet → hint 2 → bet → answer → bet → showdown] → … → done
                                      └─ everybody else folded → win (no showdown, "bluff")
                                      └─ nobody can act any more → runout (hints shown one by one)
 ```
 
+- `answerRound` (`lastStreet` = 3): the answer goes to the TV and all phones (`answer`) before the
+  last betting round; the guesses stay secret until the showdown. In a runout nobody can bet any
+  more, so this step is left out and the showdown reveals the answer.
 - One hand per question; enough questions for `maxHands` plus spares are picked at the start.
 - Blinds rise every `blindEvery` hands (`roundBlind` keeps them round).
 - `autoAct` checks or folds for a player who is offline when it is their turn (after 6 s) or whose

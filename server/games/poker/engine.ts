@@ -2,7 +2,8 @@
  * No-limit hold'em betting engine without cards: hands are numeric guesses, the closest guess
  * wins at showdown. Pure logic, no I/O – driven by server/games/poker/index.ts.
  *
- * Streets: 0 = after the question, 1 = after hint 1, 2 = after hint 2, then showdown.
+ * Streets: 0 = after the question, 1 = after hint 1, 2 = after hint 2, 3 = after the answer
+ * (optional), then showdown.
  */
 import type { BetOptions, Pot, PotResult } from '../../../shared/games/poker.ts';
 

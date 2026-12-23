@@ -52,7 +52,7 @@ class QuizPoker extends RoundGame<PokerTypes, PokerSettings> {
   table!: PokerTable;
   q!: Picked<Question>;
   hints: string[] = [];
-  /** hints shown (0–2; 3 = showdown) */
+  /** hints shown (0–2; 3 = the answer) */
   revealed = 0;
   introEndsAt = 0;
   guessEndsAt = 0;
@@ -89,6 +89,16 @@ class QuizPoker extends RoundGame<PokerTypes, PokerSettings> {
     this.introEndsAt = Date.now() + INTRO_MS;
     this.pushViews();
     this.after(INTRO_MS, () => this.nextHand());
+  }
+
+  /** The last betting round: after hint 2, or after the answer (setting `answerRound`). */
+  get lastStreet() {
+    return this.s.answerRound ? 3 : 2;
+  }
+
+  /** The answer is on the table: in the last betting round and once the hand is over. */
+  get answerShown() {
+    return this.revealed >= 3 || this.phase === 'showdown' || this.phase === 'win';
   }
 
   // --------------------------------------------------------------------- hand
@@ -184,13 +194,14 @@ class QuizPoker extends RoundGame<PokerTypes, PokerSettings> {
     const { table } = this;
     if (table.contenders().length <= 1) return this.noShowdown();
     const runout = table.active().length <= 1;
-    if (table.street >= 2) {
+    // nobody left to bet: the showdown itself reveals the answer
+    if (table.street >= (runout ? 2 : this.lastStreet)) {
       this.phase = runout ? 'runout' : 'bet';
       this.pushViews();
       this.after(fromAction ? 1200 : 400, () => this.showdown());
       return;
     }
-    // reveal the next hint
+    // reveal the next hint (or, before the last betting round, the answer)
     this.phase = runout ? 'runout' : 'reveal';
     this.revealed = table.street + 1;
     for (const s of table.seats) s.bet = 0;
@@ -203,6 +214,7 @@ class QuizPoker extends RoundGame<PokerTypes, PokerSettings> {
 
   showdown() {
     const { table, ctx, q } = this;
+    const known = this.answerShown;
     this.phase = 'showdown';
     this.revealed = 3;
     const contenders = table.contenders();
@@ -238,7 +250,7 @@ class QuizPoker extends RoundGame<PokerTypes, PokerSettings> {
     const hand = table.handNo;
     ctx.moderate({
       kind: 'showdown',
-      what: 'Showdown: Die richtige Antwort wird aufgedeckt und der Pot verteilt. Kommentiere das Highlight kurz (z. B. ein mutiges All-in oder ein Tipp weit daneben).',
+      what: `Showdown: ${known ? 'Die richtige Antwort war schon bekannt, jetzt werden die Tipps' : 'Die richtige Antwort wird'} aufgedeckt und der Pot verteilt. Kommentiere das Highlight kurz (z. B. ein mutiges All-in oder ein Tipp weit daneben).`,
       facts: {
         frage: q.q,
         antwort: q.a,
@@ -256,6 +268,7 @@ class QuizPoker extends RoundGame<PokerTypes, PokerSettings> {
 
   noShowdown() {
     const { table, ctx, q } = this;
+    const known = this.answerShown;
     this.phase = 'win';
     const winner = table.contenders()[0];
     if (!winner) return this.endHand();
@@ -281,9 +294,9 @@ class QuizPoker extends RoundGame<PokerTypes, PokerSettings> {
     const hand = table.handNo;
     ctx.moderate({
       kind: 'win',
-      what: `Alle anderen haben aufgegeben – ${this.pname(winner.pid)} kassiert ${amount} Chips ohne Showdown. Die richtige Antwort bleibt geheim, also kein Wort dazu.`,
-      facts: { frage: q.q },
-      hidden: [String(q.a)],
+      what: `Alle anderen haben aufgegeben – ${this.pname(winner.pid)} kassiert ${amount} Chips ohne Showdown. ${known ? 'Die richtige Antwort war schon aufgedeckt, der Tipp bleibt geheim.' : 'Die richtige Antwort bleibt geheim, also kein Wort dazu.'}`,
+      facts: known ? { frage: q.q, antwort: q.a } : { frage: q.q },
+      hidden: known ? [] : [String(q.a)],
       weight: 0.55,
       stale: () => table.handNo !== hand,
     });
@@ -462,7 +475,7 @@ class QuizPoker extends RoundGame<PokerTypes, PokerSettings> {
         set: { title: q.setTitle, icon: q.setIcon },
       },
       hints: this.hints.slice(0, Math.min(this.revealed, 2)),
-      answer: this.phase === 'showdown' || this.phase === 'win' ? q.a : null,
+      answer: this.answerShown ? q.a : null,
       info: this.phase === 'showdown' || this.phase === 'win' ? q.info : null,
       seats: table.seats.map((s) => this.seatView(s)),
       pot: this.result ? this.result.pots.reduce((a, p) => a + p.amount, 0) : table.pot(),
@@ -477,7 +490,12 @@ class QuizPoker extends RoundGame<PokerTypes, PokerSettings> {
     const { table, q } = this;
     const seat = table.seat(pid)!;
     if (this.phase === 'intro')
-      return { screen: 'intro', key: 'intro', startChips: this.s.startChips };
+      return {
+        screen: 'intro',
+        key: 'intro',
+        startChips: this.s.startChips,
+        answerRound: this.s.answerRound,
+      };
     const base = {
       hand: table.handNo,
       chips: seat.chips,
@@ -519,6 +537,7 @@ class QuizPoker extends RoundGame<PokerTypes, PokerSettings> {
       endsAt: this.phase === 'bet' ? this.turnEndsAt : null,
       options: myTurn ? table.options(pid) : null,
       bb: table.bb,
+      answer: this.answerShown ? q.a : null,
       error,
       seq: `${table.street}-${table.toAct}-${table.highest}-${this.log?.pid}-${this.log?.action}`,
     };
@@ -561,6 +580,7 @@ const poker: GameDef<PokerSettings, PokerTypes> = {
       { key: 'maxHands', type: 'number', min: 3, max: 60, step: 1, default: 15 },
       { key: 'guessTime', type: 'number', min: 15, max: 120, step: 5, default: 40, unit: 's' },
       { key: 'actionTime', type: 'number', min: 10, max: 120, step: 5, default: 30, unit: 's' },
+      { key: 'answerRound', type: 'bool', default: true },
       {
         key: 'sets',
         type: 'multi',

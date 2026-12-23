@@ -93,7 +93,9 @@ function Intro({ data, api }: Props<'intro'>) {
     <PlayerIntro
       game="poker"
       title={t('poker.name')}
-      rules={[1, 2, 3, 4].map((n) => t(`poker.intro.rule${n}`))}
+      rules={['rule1', 'rule2', data.answerRound ? 'rule3Answer' : 'rule3', 'rule4'].map((k) =>
+        t(`poker.intro.${k}`),
+      )}
     >
       <div class="chip">{`${fmt(data.startChips)} ${t('poker.player.chips')}`}</div>
     </PlayerIntro>
@@ -156,12 +158,20 @@ function Bet({ data: d, api }: Props<'bet'>) {
         <div class="v">{d.guess != null ? answer(d.guess, d) : '–'}</div>
       </div>
       <div class="pkp-hints">
-        {d.hints.map((x, i) => (
-          <div class="pkp-hint">
-            <b>{t('poker.hint', { n: i + 1 })}</b>
-            {x}
+        {/* once the answer is known the hints say nothing new – the buttons need the room */}
+        {d.answer != null ? (
+          <div class="pkp-hint answer">
+            <b>{t('poker.answer')}</b>
+            {answer(d.answer, d)}
           </div>
-        ))}
+        ) : (
+          d.hints.map((x, i) => (
+            <div class="pkp-hint">
+              <b>{t('poker.hint', { n: i + 1 })}</b>
+              {x}
+            </div>
+          ))
+        )}
       </div>
       {d.error && <div class="pkp-err">{t(`poker.player.errors.${d.error}`)}</div>}
     </>
