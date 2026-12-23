@@ -50,7 +50,7 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
   const codeEl = h('div.code');
   const warnEl = h('div.warn.hidden', t('lobby.localhostWarn'));
   const actions = h('div.lobby-actions');
-  // closes this lobby: all phones are sent back to the code entry
+  // closes this lobby: all phones are sent back to the start page
   const closeBtn = confirmBtn('btn.red.small.lobby-close', t('lobby.close'), () =>
     api.send({ t: 'closeLobby' }),
   );
