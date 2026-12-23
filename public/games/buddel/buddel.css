@@ -1,0 +1,439 @@
+/* ============================================================ Buddelfunk */
+/* the field – TV, phone and PC layout; sizes come from --bd-font and --bd-gap */
+.bd-art {
+  display: inline-block;
+  width: 1.1em;
+  height: 0.9em;
+  vertical-align: -0.08em;
+  flex: none;
+}
+.bd-field {
+  --bd-font: 16px;
+  --bd-gap: 5px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  gap: var(--bd-gap);
+  padding: var(--bd-gap);
+  background-color: #3f7d3a;
+  background-image: repeating-linear-gradient(90deg, #478a41 0 12px, #3f7d3a 12px 24px);
+  min-height: 0;
+}
+.bd-hill {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3em;
+  min-width: 0;
+  min-height: 0;
+  padding: 0 0.25em;
+  border: 0;
+  margin: 0;
+  font-family: inherit;
+  font-size: var(--bd-font);
+  line-height: 1;
+  color: #fff4e2;
+  /* a mound of earth: lighter on top, its corners cut in steps */
+  background: linear-gradient(#8d5a35 0 28%, #7a4b2b 28% 76%, #5a3520 76%);
+  clip-path: polygon(
+    8px 0,
+    calc(100% - 8px) 0,
+    calc(100% - 8px) 4px,
+    calc(100% - 4px) 4px,
+    calc(100% - 4px) 8px,
+    100% 8px,
+    100% 100%,
+    0 100%,
+    0 8px,
+    4px 8px,
+    4px 4px,
+    8px 4px
+  );
+}
+button.bd-hill {
+  cursor: pointer;
+  touch-action: manipulation;
+}
+.bd-hill.long {
+  font-size: calc(var(--bd-font) * 0.86);
+}
+.bd-word {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-shadow: 1px 1px 0 #2b1709;
+}
+.bd-no {
+  position: absolute;
+  left: 0.75em;
+  top: 0.3em;
+  font-size: 0.6em;
+  color: #e3bd94;
+}
+.bd-marks {
+  position: absolute;
+  right: 3px;
+  bottom: 2px;
+  display: flex;
+}
+.bd-marks > * + * {
+  margin-left: -6px;
+}
+/* dug up (everybody sees it) or on the navigator's map */
+.bd-hill.u-treasure {
+  background: linear-gradient(
+    color-mix(in srgb, var(--team) 60%, #1a1033),
+    color-mix(in srgb, var(--team) 40%, #1a1033)
+  );
+}
+.bd-hill.u-stone {
+  background: #5d5768;
+}
+.bd-hill.u-badger {
+  background: #17121f;
+  box-shadow: inset 0 0 0 3px var(--orange);
+}
+.bd-hill.open {
+  color: #cfc6e6;
+}
+.bd-field:not(.over) .bd-hill.open {
+  opacity: 0.62;
+}
+.bd-field:not(.over) .bd-hill.open .bd-word {
+  text-decoration: line-through;
+}
+.bd-field:not(.over) .bd-hill.last {
+  opacity: 1;
+}
+.bd-hill.last .bd-art {
+  animation: bd-pop 0.4s steps(5);
+}
+@keyframes bd-pop {
+  from {
+    transform: translateY(80%) scale(0.4);
+  }
+}
+@media (hover: hover) {
+  button.bd-hill:hover {
+    filter: brightness(1.2);
+  }
+}
+.bd-hill.mine {
+  box-shadow: inset 0 0 0 3px var(--yellow);
+}
+.bd-hill.cursor,
+button.bd-hill:focus-visible {
+  outline: 0;
+  box-shadow: inset 0 0 0 3px #fff;
+}
+.bd-hill.mine.cursor {
+  box-shadow:
+    inset 0 0 0 3px #fff,
+    inset 0 0 0 6px var(--yellow);
+}
+
+/* tall hills (TV, PC, a phone held sideways): the picture above the word, which gets all the width */
+.bd-tv .bd-hill,
+.bd-wide .bd-hill {
+  flex-direction: column;
+}
+
+/* crews, clue, log */
+.bd-crew {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  min-width: 0;
+  padding: 4px 8px;
+  background: var(--panel);
+  border-left: 5px solid var(--team);
+}
+.bd-crew.on {
+  background: var(--panel3);
+  box-shadow: inset 0 0 0 2px var(--team);
+}
+.bd-crew-name {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+}
+.bd-crew-name b {
+  color: var(--team);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.bd-crew-name small {
+  white-space: nowrap;
+}
+.bd-crew-score {
+  font-family: var(--title);
+}
+.bd-crew-score small {
+  color: var(--yellow);
+  margin-left: 0.4em;
+}
+.bd-clue {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5em;
+  padding: 0.3em 0.7em;
+  background: var(--line);
+  box-shadow: inset 0 0 0 2px var(--team);
+  font-size: 1.4em;
+  line-height: 1.1;
+}
+.bd-clue-word {
+  overflow-wrap: anywhere;
+}
+.bd-clue-n {
+  font-family: var(--title);
+  font-size: 0.8em;
+  color: var(--yellow);
+}
+.bd-status {
+  text-align: center;
+  color: color-mix(in srgb, var(--team, #fff) 60%, #fff);
+}
+.bd-log {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-height: 0;
+}
+.bd-log > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6em;
+  padding: 1px 8px;
+  border-left: 4px solid var(--team);
+}
+.bd-log b {
+  font-weight: normal;
+}
+.bd-log-dug {
+  display: flex;
+  gap: 4px;
+}
+
+/* TV */
+.bd-tv {
+  gap: 1.6vh;
+}
+.bd-head {
+  display: flex;
+  align-items: center;
+  gap: 1.5vw;
+  padding-right: var(--topbar-room);
+  flex: none;
+}
+.bd-head .bd-crew {
+  flex: 1;
+  font-size: 1.3rem;
+}
+.bd-head .bd-crew-score {
+  font-size: 1.7rem;
+}
+.bd-round {
+  color: var(--muted);
+  white-space: nowrap;
+  font-size: 1.2rem;
+}
+.bd-tv .bd-field {
+  --bd-font: 1.95rem;
+  --bd-gap: 0.9vh;
+  flex: 1;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+}
+.bd-bottom {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 26vw;
+  gap: 2vw;
+  align-items: center;
+  flex: none;
+  height: 13vh;
+}
+.bd-now {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 1vh 1.5vw;
+  font-size: 1.6rem;
+}
+.bd-status.big {
+  font-family: var(--title);
+  font-size: 1.6rem;
+}
+.bd-digs {
+  color: var(--muted);
+  font-size: 1.3rem;
+}
+.bd-tv .bd-log {
+  font-size: 1.2rem;
+}
+
+/* phone */
+.bdp {
+  gap: 8px;
+}
+.bd-crews {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+}
+.bdp .bd-field {
+  flex: 1 0 auto;
+  grid-auto-rows: minmax(34px, 1fr);
+  width: 100%;
+}
+.bdp .bd-field .bd-no {
+  left: 0.5em;
+  top: 0.25em;
+}
+.bd-role {
+  font-family: var(--title);
+  font-size: 11px;
+  text-align: center;
+  color: var(--muted);
+}
+.bd-role.on {
+  color: var(--yellow);
+}
+.bd-label {
+  font-size: 0.9em;
+  color: var(--muted);
+}
+.bd-radio,
+.bd-dig {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.bd-ns {
+  display: flex;
+  gap: 8px;
+}
+.bd-ns .btn {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  padding: 9px 0;
+}
+.bd-error {
+  color: var(--red);
+  text-align: center;
+}
+.bd-dig .btn.block {
+  margin: 0;
+  width: 100%;
+  padding: 14px 6px;
+  font-size: 14px;
+  line-height: 1.4;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.bd-dig-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.bd-keys {
+  font-size: 0.85em;
+}
+/* the clue and its button in one row: the field keeps the room */
+.bd-radio .text-entry {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+}
+.bd-radio .text-entry .te-count,
+.bd-radio .text-entry .te-err:empty {
+  display: none;
+}
+.bd-radio .text-entry .te-err {
+  grid-column: 1 / -1;
+}
+/* low hills: the faces in the corner, off the word */
+@media (orientation: portrait) {
+  .bdp:not(.bd-wide) .bd-marks {
+    top: 1px;
+    bottom: auto;
+  }
+}
+/* a small phone: the field, the numbers and the clue fit without scrolling */
+@media (orientation: portrait) and (max-height: 720px) {
+  .bdp {
+    gap: 5px;
+  }
+  .bdp .bd-field {
+    --bd-gap: 4px;
+    grid-auto-rows: minmax(28px, 1fr);
+  }
+  .bdp .bd-label,
+  .bdp .bd-role {
+    display: none;
+  }
+  .bdp .bd-crew {
+    padding: 2px 6px;
+  }
+  .bd-ns .btn {
+    padding: 6px 0;
+  }
+  .bdp .bd-clue {
+    padding: 0.1em 0.5em;
+  }
+  .bd-error {
+    font-size: 0.8em;
+    line-height: 1;
+  }
+  .bd-radio .text-entry .input {
+    padding-block: 6px;
+  }
+  .bd-dig .btn.block {
+    padding: 9px 6px;
+    font-size: 12px;
+  }
+}
+/* a phone held sideways: four wide columns */
+@media (orientation: landscape) and (max-height: 500px) {
+  .bdp .bd-field {
+    --bd-font: 16px;
+    width: var(--pcols-pic-max);
+    height: 100%;
+    flex: none;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-auto-rows: minmax(0, 1fr);
+  }
+  .bdp .bd-crew > :first-child {
+    display: none;
+  }
+  .bdp .bd-crew {
+    gap: 4px;
+    padding: 2px 6px;
+  }
+  .bdp .bd-crew-score {
+    font-size: 14px;
+  }
+}
+
+/* PC layout: the field fills the window beside the panels */
+.bd-wide .bd-field {
+  --bd-font: clamp(15px, 1.55vw, 34px);
+  --bd-gap: clamp(5px, 0.6vw, 12px);
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+}
+.bd-wide .bd-crews {
+  grid-template-columns: 1fr;
+}
+.bd-wide .bd-log {
+  max-height: 30vh;
+  overflow-y: auto;
+}

@@ -1,0 +1,172 @@
+# Mole Radio: word | keywords (comma separated – the bots' clues, optional)
+@title: Mixed Bag
+@description: Home, nature, trips and tales
+@icon: ⛏️
+@order: 1
+
+# kitchen & home
+Toaster | kitchen, breakfast, electric
+Teapot | kitchen, hot, handle
+Honey | sweet, breakfast, insect
+Lemon | sour, yellow, fruit
+Mustard | yellow, spicy, sausage
+Onion | vegetable, layer, tears
+Pumpkin | vegetable, autumn, orange
+Pepper | spicy, kitchen, vegetable
+Waffle | breakfast, sweet, pattern
+Corkscrew | wine, bottle, spiral
+Fork | kitchen, metal, garden
+Popcorn | cinema, salt, corn
+Pillow | sleep, soft, feather
+Blanket | sleep, warm, picnic
+Curtain | window, theatre, fabric
+Carpet | floor, fabric, pattern
+Candle | wax, fire, birthday
+Chimney | smoke, roof, fire
+Cellar | dark, below, wine
+Attic | dust, roof, storage
+Mirror | glass, bathroom, face
+Towel | bathroom, beach, fabric
+Doorbell | noise, button, visitor
+Broom | dust, witch, handle
+Drawer | furniture, handle, wood
+Bookshelf | furniture, wood, library
+Light bulb | electric, glass, idea
+
+# garden & nature
+Shovel | garden, dig, handle
+Hedge | garden, green, border
+Cactus | desert, plant, spike
+Tulip | plant, spring, garden
+Ivy | plant, green, wall
+Mushroom | forest, autumn, poison
+Oak | tree, forest, wood
+Acorn | tree, autumn, squirrel
+Root | tree, tooth, earth
+Swamp | wet, frog, mud
+Waterfall | river, noise, wet
+Glacier | ice, mountain, cold
+Volcano | mountain, fire, island
+Cave | dark, bear, mountain
+Canyon | river, deep, desert
+Oasis | desert, palm, wet
+Island | palm, sea, holiday
+Tide | sea, moon, beach
+Pebble | river, round, beach
+Avalanche | snow, mountain, danger
+Rainbow | weather, sky, colour
+Thunder | weather, noise, sky
+Fog | weather, grey, autumn
+Puddle | rain, wet, mud
+
+# animals
+Hedgehog | spike, garden, autumn
+Owl | night, wing, wise
+Woodpecker | tree, wing, noise
+Swan | lake, wing, white
+Seagull | beach, wing, sea
+Penguin | ice, wing, suit
+Walrus | ice, tooth, sea
+Octopus | sea, arm, ink
+Starfish | sea, beach, star
+Lobster | sea, claw, red
+Trout | river, fish, dinner
+Snail | slow, garden, shell
+Wasp | insect, yellow, spike
+Dragonfly | insect, lake, wing
+Spider | insect, web, cellar
+Camel | desert, hump, rider
+Giraffe | neck, tall, Africa
+Sloth | slow, sleep, tree
+Kangaroo | jump, pouch, Australia
+Donkey | farm, ear, stubborn
+Goat | farm, beard, milk
+Parrot | pirate, wing, colour
+
+# clothes & things
+Slipper | shoe, soft, home
+Shoelace | shoe, knot, string
+Necktie | neck, office, knot
+Scarf | neck, winter, wool
+Mitten | winter, hand, wool
+Button | shirt, round, press
+Zipper | jacket, tooth, trousers
+Backpack | hiking, school, shoulder
+Suitcase | holiday, handle, travel
+Umbrella | rain, handle, beach
+Wig | hair, head, theatre
+Crown | king, head, gold
+Pearl | sea, round, jewel
+Compass | north, ship, hiking
+Lantern | light, camping, handle
+
+# town, travel & jobs
+Traffic jam | car, holiday, waiting
+Tunnel | dark, train, mountain
+Bridge | river, road, tooth
+Tractor | farm, slow, wheel
+Crane | building, tall, harbour
+Tent | camping, circus, fabric
+Campfire | camping, fire, guitar
+Anchor | ship, heavy, harbour
+Lighthouse | light, sea, harbour
+Sail | ship, wind, fabric
+Parachute | jump, sky, fabric
+Rocket | space, sky, fast
+Passport | border, photo, travel
+Hammock | sleep, palm, garden
+Postcard | holiday, paper, stamp
+Fountain | town, wet, coin
+Museum | art, dinosaur, quiet
+Library | quiet, book, town
+Barber | job, hair, scissors
+Plumber | job, pipe, bathroom
+Beekeeper | job, insect, sweet
+Pilot | job, sky, uniform
+Detective | job, riddle, hat
+Dentist | job, tooth, drill
+Prison | bars, thief, wall
+Factory | smoke, machine, job
+Vault | bank, metal, gold
+
+# school, tools & fun
+Hammer | tool, nail, heavy
+Saw | tool, wood, tooth
+Ladder | tool, step, tall
+Magnet | metal, attract, fridge
+Paintbrush | art, colour, bristle
+Chalk | school, white, board
+Eraser | school, pencil, mistake
+Ruler | school, straight, king
+Calendar | time, paper, office
+Stapler | office, paper, metal
+Dice | game, number, cube
+Puzzle | game, riddle, piece
+Swing | playground, garden, rope
+Kite | wind, string, sky
+Trampoline | jump, garden, bounce
+Clown | circus, nose, funny
+Goalkeeper | football, glove, net
+Medal | sport, gold, neck
+Dumbbell | sport, heavy, muscle
+Drum | music, noise, beat
+Violin | music, bow, wood
+Piano | music, key, heavy
+Confetti | party, paper, colour
+Balloon | party, birthday, air
+
+# tales & space
+Witch | tale, broom, spell
+Dwarf | tale, small, mine
+Giant | tale, tall, strong
+Knight | castle, sword, horse
+Moat | castle, wet, border
+Ghost | night, white, castle
+Vampire | night, tooth, blood
+Pirate | ship, treasure, island
+Mummy | Egypt, tomb, bandage
+Pyramid | Egypt, triangle, desert
+Comet | space, sky, tail
+Astronaut | space, job, helmet
+Robot | machine, metal, future
+Maze | riddle, hedge, lost

@@ -10,6 +10,7 @@ built-in ones in the game's settings.
 | `preisfieber/`              | [Preisfieber](../games/preisfieber.md#own-prices-contentpreisfieber)       | `Produkt \| Preis \| Einheit \| Info`                                       |
 | `kritzeln/`                 | [Kritzeln](../games/kritzeln.md#own-words-contentkritzeln)                 | `Wort \| weitere richtige Antworten (Komma)`                                |
 | `wortverbot/`               | [Wortverbot](../games/wortverbot.md#own-cards-contentwortverbot)           | `Begriff \| verbotenes Wort, verbotenes Wort, …` (3–6)                      |
+| `buddelfunk/`               | [Buddelfunk](../games/buddelfunk.md#own-words-contentbuddelfunk)           | `Wort \| Stichwort, Stichwort, …` (keywords optional)                       |
 | `kartenraten/`              | [Kartenraten](../games/kartenraten.md#own-places-contentkartenraten)       | `Ort \| Breite \| Länge \| Info \| Wikipedia-Artikel` + `@karte:` header    |
 | `pointenduell/`             | [Pointen Duell](../games/pointen-duell.md#own-prompts-contentpointenduell) | one sentence per line, `___` marks the gap                                  |
 | `wortsalat/`, `eisbrecher/` | [Wortsalat](../games/wortsalat.md#own-questions-and-icebreakers)           | one question / icebreaker per line                                          |

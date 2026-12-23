@@ -1,0 +1,89 @@
+{
+  "name": "Mole Radio",
+  "tagline": "One word, one number – and don't wake the badger!",
+  "settings": {
+    "rounds": "Rounds",
+    "clueTime": "Time for the radio call",
+    "digTime": "Time to dig",
+    "sets": "Words"
+  },
+  "intro": {
+    "rule1": "Two crews of moles, 24 hills with words. Your treasures are under some of them.",
+    "rule2": "Only the navigator sees the treasure map. They radio a single word and how many hills it fits.",
+    "rule3": "Their crew points at hills and digs. A stone or the others' treasure: the other crew's turn.",
+    "rule4": "The badger sleeps under one hill. Wake it and you lose 3 points and end the round!",
+    "info": "{rounds} rounds · treasure +1 · all treasures found +3"
+  },
+  "round": "Round {n}/{total}",
+  "left": "{n} to go",
+  "navigator": "Navigator",
+  "navigates": "{name} navigates",
+  "status": {
+    "clue": "{name} is looking for the right word …",
+    "dig": "{team} is digging!",
+    "digs": "{n} digs left"
+  },
+  "noClue": "Radio silence",
+  "log": "Radio log",
+  "over": {
+    "clear": "{team} found every treasure!",
+    "badger": "{team} woke the badger!",
+    "left": "{team} is missing players."
+  },
+  "under": {
+    "own": "Treasure",
+    "stone": "Stone",
+    "badger": "Badger"
+  },
+  "player": {
+    "youNavigate": "You navigate!",
+    "youDig": "You dig!",
+    "navigatorHint": "Only you see the treasure map. Don't give it away!",
+    "clueHint": "One word that fits as many of your treasures as possible:",
+    "cluePlaceholder": "Your word",
+    "howMany": "How many hills does it fit?",
+    "send": "Send!",
+    "watchDig": "Your crew is digging – poker face!",
+    "waitClue": "{name} is thinking of a word …",
+    "waitOther": "It's {team}'s turn.",
+    "point": "Point at a hill!",
+    "dig": "Dig up “{word}”",
+    "pass": "Stop",
+    "passHint": "Dig at least once.",
+    "keys": "Arrow keys: choose a hill · Enter: point, then dig · Esc: never mind · P: stop",
+    "errors": {
+      "empty": "Type a word first!",
+      "oneWord": "Only a single word (20 characters at most)!",
+      "onField": "That word is part of a hill – take another one!",
+      "number": "You don't have that many treasures left."
+    }
+  },
+  "stats": {
+    "played": "Mole Radio played",
+    "won": "Mole Radio won",
+    "clues": "Radio calls sent",
+    "treasures": "Treasures dug up"
+  },
+  "ach": {
+    "clear_channel": {
+      "name": "Loud and Clear",
+      "desc": "Had 4 treasures dug up with a single radio call."
+    },
+    "fine_nose": {
+      "name": "Fine Nose",
+      "desc": "Found all treasures of a round with your crew without a single wrong dig."
+    },
+    "badger": {
+      "name": "Good Morning, Badger!",
+      "desc": "Woke the badger."
+    },
+    "team_win": {
+      "name": "Mole Gang",
+      "desc": "Won Mole Radio with your crew."
+    }
+  },
+  "errors": {
+    "noWords": "Not enough words. Choose word lists with at least 24 words in total.",
+    "teams": "Mole Radio needs two teams of at least 2 players each."
+  }
+}

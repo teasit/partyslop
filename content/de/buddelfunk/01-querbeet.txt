@@ -1,0 +1,152 @@
+# Buddelfunk: Wort | Stichwörter (Komma getrennt – die Hinweise der Bots, freiwillig)
+@titel: Querbeet
+@beschreibung: Alltag, Natur und alles dazwischen
+@icon: ⛏️
+@reihenfolge: 1
+
+# Küche & Essen
+Pfanne | Küche, Metall, Hitze
+Toaster | Küche, Strom, Frühstück
+Marmelade | Frühstück, süß, Glas
+Honig | süß, Frühstück, Insekt
+Essig | sauer, Küche, Flasche
+Zitrone | sauer, gelb, Obst
+Knoblauch | Geruch, Küche, Gemüse
+Zwiebel | Gemüse, Schicht, Tränen
+Senf | gelb, scharf, Wurst
+Brezel | Bäcker, Salz, Bayern
+Waffel | süß, Muster, Jahrmarkt
+Suppe | Löffel, Hitze, Flüssigkeit
+Nudelholz | Küche, Holz, Teig
+Korkenzieher | Flasche, Wein, Spirale
+Teebeutel | Hitze, Faden, Tasse
+Eiswürfel | kalt, Getränk, Würfel
+Lakritz | süß, schwarz, Nordsee
+Popcorn | Kino, Mais, Salz
+Kürbis | Gemüse, Herbst, orange
+Pfeffer | scharf, Küche, Mühle
+Gabel | Küche, Metall, Spitze
+Kochlöffel | Küche, Holz, Suppe
+Rührei | Frühstück, Pfanne, gelb
+Himbeere | Obst, rot, süß
+Trichter | Flüssigkeit, Küche, Form
+
+# Haus & Haushalt
+Teppich | Boden, Muster, Stoff
+Vorhang | Fenster, Stoff, Theater
+Kissen | Schlaf, weich, Feder
+Wecker | Schlaf, Zeit, Lärm
+Treppe | Haus, Stufe, Holz
+Keller | Haus, dunkel, unten
+Dachboden | Haus, Staub, oben
+Schornstein | Rauch, Haus, oben
+Kamin | Feuer, Rauch, Winter
+Kerze | Feuer, Wachs, Geburtstag
+Besen | Hexe, Staub, Stiel
+Staubsauger | Staub, Strom, Lärm
+Bügeleisen | Hitze, Strom, Stoff
+Schublade | Möbel, Holz, Griff
+Spiegel | Glas, Bad, Gesicht
+Badewanne | Bad, Wasser, Schaum
+Zahnbürste | Bad, Zahn, Borste
+Handtuch | Bad, Stoff, Strand
+Steckdose | Strom, Wand, Loch
+Glühbirne | Strom, Licht, Glas
+Türklinke | Griff, Metall, Haus
+Schlüssel | Metall, Schloss, Tresor
+Briefkasten | Post, gelb, Metall
+Klingel | Lärm, Fahrrad, Haus
+Regal | Möbel, Buch, Holz
+Sofa | Möbel, weich, Fernsehen
+Wäscheleine | Garten, Seil, Stoff
+Fernbedienung | Fernsehen, Knopf, Batterie
+
+# Garten & Natur
+Gießkanne | Garten, Wasser, Pflanze
+Schaufel | Garten, graben, Stiel
+Rasenmäher | Garten, Lärm, Wiese
+Komposthaufen | Garten, Geruch, Erde
+Vogelhaus | Garten, Winter, Holz
+Hecke | Garten, Grenze, grün
+Kaktus | Pflanze, Wüste, Stachel
+Löwenzahn | Pflanze, gelb, Wiese
+Efeu | Pflanze, grün, Wand
+Tulpe | Pflanze, Frühling, Holland
+Moos | grün, Wald, weich
+Pilz | Wald, Herbst, Gift
+Tannenzapfen | Wald, Baum, Herbst
+Eiche | Baum, Wald, Holz
+Birke | Baum, weiß, Wald
+Wurzel | Baum, Erde, Zahn
+Lichtung | Wald, Wiese, Licht
+Sumpf | nass, Moor, Mücke
+Wasserfall | Wasser, Lärm, Fluss
+Gletscher | Eis, Berg, kalt
+Vulkan | Berg, Feuer, Lava
+Höhle | dunkel, Bär, Berg
+Schlucht | Berg, tief, Fluss
+Düne | Sand, Strand, Wüste
+Oase | Wüste, Wasser, Palme
+Insel | Meer, Palme, Urlaub
+Ebbe | Meer, Mond, Nordsee
+Kieselstein | Fluss, rund, hart
+Lawine | Schnee, Berg, Gefahr
+Regenbogen | Wetter, Farbe, Himmel
+Gewitter | Wetter, Lärm, Himmel
+Nebel | Wetter, grau, Herbst
+Hagel | Wetter, Eis, Himmel
+Pfütze | Regen, nass, Stiefel
+
+# Tiere
+Igel | Stachel, Herbst, Garten
+Eichhörnchen | Baum, Nuss, Pelz
+Fledermaus | Nacht, Höhle, Flügel
+Eule | Nacht, Flügel, Weisheit
+Specht | Baum, Klopfen, Flügel
+Storch | Baby, Nest, Flügel
+Schwan | See, weiß, Flügel
+Möwe | Meer, Strand, Flügel
+Pinguin | Eis, Frack, Flügel
+Robbe | Meer, Eis, Zirkus
+Qualle | Meer, Gift, weich
+Krake | Meer, Arm, Tinte
+Seestern | Meer, Stern, Strand
+Hummer | Meer, Schere, rot
+Forelle | Fluss, Fisch, Angel
+Frosch | grün, See, Prinz
+Schnecke | langsam, Haus, Garten
+Ameise | Insekt, fleißig, klein
+Wespe | Insekt, Stachel, gelb
+Libelle | Insekt, See, Flügel
+Spinne | Netz, Bein, Keller
+Dromedar | Wüste, Höcker, Reiter
+Giraffe | Hals, Afrika, hoch
+Nashorn | Afrika, Horn, schwer
+Faultier | langsam, Schlaf, Baum
+Känguru | Sprung, Beutel, Australien
+Esel | Ohr, stur, Bauernhof
+Ziege | Bauernhof, Milch, Bart
+Gans | Bauernhof, Feder, Weihnachten
+Papagei | bunt, Pirat, Flügel
+
+# Kleidung & Kram
+Gummistiefel | Regen, Schuh, Garten
+Hausschuh | Schuh, weich, Winter
+Schnürsenkel | Schuh, Schleife, Faden
+Krawatte | Hals, Büro, Stoff
+Schal | Hals, Winter, Wolle
+Handschuh | Winter, Finger, Boxen
+Mütze | Kopf, Winter, Wolle
+Strumpf | Fuß, Wolle, Loch
+Gürtel | Hose, Leder, Loch
+Knopf | Hemd, rund, Loch
+Reißverschluss | Hose, Jacke, Zahn
+Sonnenbrille | Sommer, Gesicht, dunkel
+Rucksack | Wandern, Schule, Rücken
+Koffer | Urlaub, Griff, Rolle
+Regenschirm | Regen, Griff, Stoff
+Perücke | Kopf, Haar, Theater
+Lippenstift | Gesicht, rot, Kuss
+Ohrring | Ohr, Schmuck, Loch
+Perle | Schmuck, Meer, rund
+Krone | Kopf, König, Zahn

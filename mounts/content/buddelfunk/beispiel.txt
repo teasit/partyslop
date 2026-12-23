@@ -1,0 +1,8 @@
+# Eigene Wörter für Buddelfunk: Wort | Stichwörter (freiwillig, die Hinweise der Bots)
+# Höchstens 14 Zeichen pro Wort; ein Feld hat 24 Wörter.
+@titel: Beispiel: Unsere WG
+@icon: 🏠
+Putzplan | Küche, Streit
+Spülberg | Küche, Geschirr
+Balkon | Sommer, Pflanze
+Mitbewohner | Miete, Freund

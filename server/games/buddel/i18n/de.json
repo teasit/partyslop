@@ -1,0 +1,89 @@
+{
+  "name": "Buddelfunk",
+  "tagline": "Ein Wort, eine Zahl – und bloß nicht den Dachs wecken!",
+  "settings": {
+    "rounds": "Runden",
+    "clueTime": "Zeit für den Funkspruch",
+    "digTime": "Zeit zum Buddeln",
+    "sets": "Wörter"
+  },
+  "intro": {
+    "rule1": "Zwei Maulwurf-Teams, 24 Hügel mit Wörtern. Unter manchen liegen eure Schätze.",
+    "rule2": "Nur der Lotse sieht die Schatzkarte. Er funkt ein einziges Wort und wie viele Hügel dazu passen.",
+    "rule3": "Sein Team zeigt auf Hügel und gräbt. Stein oder fremder Schatz: Die anderen sind dran.",
+    "rule4": "Unter einem Hügel schläft der Dachs. Wer ihn weckt, verliert 3 Punkte und beendet die Runde!",
+    "info": "{rounds} Runden · Schatz +1 · alle Schätze gefunden +3"
+  },
+  "round": "Runde {n}/{total}",
+  "left": "noch {n}",
+  "navigator": "Lotse",
+  "navigates": "{name} lotst",
+  "status": {
+    "clue": "{name} sucht einen Funkspruch …",
+    "dig": "{team} buddelt!",
+    "digs": "noch {n}× graben"
+  },
+  "noClue": "Funkstille",
+  "log": "Funkprotokoll",
+  "over": {
+    "clear": "{team} hat alle Schätze!",
+    "badger": "{team} hat den Dachs geweckt!",
+    "left": "{team} ist nicht mehr vollzählig."
+  },
+  "under": {
+    "own": "Schatz",
+    "stone": "Stein",
+    "badger": "Dachs"
+  },
+  "player": {
+    "youNavigate": "Du bist Lotse!",
+    "youDig": "Du buddelst!",
+    "navigatorHint": "Nur du siehst die Schatzkarte. Nichts verraten!",
+    "clueHint": "Ein Wort, das zu möglichst vielen eurer Schätze passt:",
+    "cluePlaceholder": "Dein Wort",
+    "howMany": "Passt zu wie vielen Hügeln?",
+    "send": "Funken!",
+    "watchDig": "Dein Team gräbt – Pokerface!",
+    "waitClue": "{name} überlegt sich einen Funkspruch …",
+    "waitOther": "{team} ist dran.",
+    "point": "Zeig auf einen Hügel!",
+    "dig": "„{word}“ ausgraben",
+    "pass": "Aufhören",
+    "passHint": "Mindestens einmal graben.",
+    "keys": "Pfeiltasten: Hügel wählen · Enter: zeigen, dann graben · Esc: doch nicht · P: aufhören",
+    "errors": {
+      "empty": "Erst ein Wort eintippen!",
+      "oneWord": "Nur ein einziges Wort (höchstens 20 Zeichen)!",
+      "onField": "Das Wort steckt in einem Hügel – nimm ein anderes!",
+      "number": "So viele Schätze habt ihr nicht mehr."
+    }
+  },
+  "stats": {
+    "played": "Buddelfunk gespielt",
+    "won": "Buddelfunk gewonnen",
+    "clues": "Funksprüche gesendet",
+    "treasures": "Schätze ausgegraben"
+  },
+  "ach": {
+    "clear_channel": {
+      "name": "Klarer Empfang",
+      "desc": "Mit einem einzigen Funkspruch 4 Schätze ausgraben lassen."
+    },
+    "fine_nose": {
+      "name": "Feines Näschen",
+      "desc": "Mit deinem Team alle Schätze einer Runde gefunden, ohne einmal danebenzugraben."
+    },
+    "badger": {
+      "name": "Guten Morgen, Dachs!",
+      "desc": "Den Dachs geweckt."
+    },
+    "team_win": {
+      "name": "Maulwurfsbande",
+      "desc": "Mit deinem Team Buddelfunk gewonnen."
+    }
+  },
+  "errors": {
+    "noWords": "Zu wenige Wörter. Wähle Wortlisten mit zusammen mindestens 24 Wörtern.",
+    "teams": "Buddelfunk braucht zwei Teams mit je mindestens 2 Spielern."
+  }
+}
