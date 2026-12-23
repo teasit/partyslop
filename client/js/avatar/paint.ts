@@ -15,7 +15,7 @@
  * Each group of limbs and the body are painted on their own layer and lit as a whole (bevel), then
  * everything gets a 1-art-pixel outline.
  */
-import { PLAYER_MARKS, type Gender, type Pose, type View } from '/shared/items.js';
+import { PLAYER_MARKS, type FaceFit, type Gender, type Pose, type View } from '/shared/items.js';
 import {
   ARM_W,
   GRID_W,
@@ -38,6 +38,7 @@ import {
   type V3,
 } from '/shared/avatar/rig.js';
 import { bevel, canvas2d, outline, patternOf, shade, type Img, type Rect } from './core.js';
+import { fitItem } from './fit.js';
 import { drawHead, headSize, type HeadKind } from './head.js';
 import { frameOf, type Gear, type GearPiece } from './gear.js';
 
@@ -78,6 +79,8 @@ export interface PaintOptions {
   hair?: boolean;
   /** the player's glasses offset (Look.glassesY) */
   glassesY?: number;
+  /** where the eyes and the mouth are on `faceImg`: glasses, hair and hat line up with them */
+  fit?: FaceFit;
   /** what the body does (default: the pose's emotion, standing still) */
   motion?: ClipState;
   /** … or the body itself (AvatarSprite: an emote over a walk) */
@@ -230,6 +233,7 @@ export function paintAvatar(
     view = 'front',
     mirror = false,
     glassesY = 0,
+    fit,
     gender,
     hair = true,
     motion,
@@ -583,18 +587,36 @@ export function paintAvatar(
       (headTL[1] + FOY) * s,
     );
   };
+  /** an item on the head: lined up with the selfie, or where it sits on the pixel face */
+  const placeOnHead = (slot: 'hat' | 'hair' | 'glasses', img: Img, extraY = 0) => {
+    const g = gear[slot];
+    if (!g) return;
+    const attach = slot === 'glasses' ? 'face' : 'head';
+    if (fit && faceImg && head !== 'mystery' && (view === 'front' || view === 'side')) {
+      const [ax, ay] = anchorOf(attach);
+      const [px, py] = pivotOf(g, img, view);
+      const [ox, oy] = offsetOf(g, view);
+      const x = Math.round(ax - headTL[0] - px + ox);
+      const y = Math.round(ay - headTL[1] - py + oy);
+      const r = fitItem(slot, g, img, x, y, fit, faceImg, view);
+      if (r) {
+        put(ctx, r.img, Math.round(headTL[0] + r.x), Math.round(headTL[1] + r.y));
+        return;
+      }
+    }
+    placeItem(ctx, g, img, attach, extraY);
+  };
   const paintHair = () => {
     const img = frameOf(gear.hair, now);
-    if (img && gear.hair && head !== 'mystery') placeItem(ctx, gear.hair, img, 'head');
+    if (img && head !== 'mystery') placeOnHead('hair', img);
   };
   const paintGlasses = () => {
     const img = frameOf(gear.glasses, now);
-    if (img && gear.glasses && head !== 'mystery')
-      placeItem(ctx, gear.glasses, img, 'face', view === 'top' ? 0 : glassesY);
+    if (img && head !== 'mystery') placeOnHead('glasses', img, view === 'top' ? 0 : glassesY);
   };
   const paintHat = () => {
     const img = frameOf(gear.hat, now);
-    if (img && gear.hat) placeItem(ctx, gear.hat, img, 'head');
+    if (img) placeOnHead('hat', img);
   };
   /** hands in front of the face (thinking: the hand on the chin), front view only */
   const overHands = SIDES.filter(

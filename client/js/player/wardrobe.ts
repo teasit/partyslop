@@ -1,7 +1,7 @@
 import { h, clear, toast } from '../common/dom.js';
 import { t } from '../common/i18n.js';
 import { avatarEl, emojiImg, iconText, FACE_EMOTIONS } from '../common/pixel.js';
-import { cutoutEditor } from './editor.js';
+import { mirroredFit, pickSelfie, selfieEditor, type Selfie } from './editor.js';
 import type { ApiCall } from '../common/api.js';
 import type { Look } from '../common/pixel.js';
 import type { PublicProfile, ShopListing } from '/shared/protocol.js';
@@ -9,6 +9,8 @@ import {
   GLASSES_Y_MAX,
   SELFIE_VIEWS,
   VIEWS,
+  type FaceEmotion,
+  type FitFace,
   type Gender,
   type SelfieView,
   type Slot,
@@ -20,6 +22,22 @@ interface SectionOptions {
   /** the profile as it looks right now (color/build may be unsaved) */
   me: () => PublicProfile;
   onProfile: (p: PublicProfile) => void;
+}
+
+/**
+ * Saves an edited selfie: the picture with its eyes and mouth, or only these when the picture
+ * itself didn't change. Returns the answer, or null when nothing had to be saved.
+ */
+export function saveSelfie(
+  call: ApiCall,
+  /** which picture: `face=<emotion>`, `view=<view>` or nothing (the normal one) */
+  query: string,
+  face: FitFace | 'back',
+  { blob, fit }: Selfie,
+) {
+  if (!blob) return fit ? call('POST', '/api/profile/fit', { face, fit }) : null;
+  const q = [query, fit ? `fit=${encodeURIComponent(JSON.stringify(fit))}` : ''].filter(Boolean);
+  return call('POST', `/api/profile/image${q.length ? `?${q.join('&')}` : ''}`, blob, true);
 }
 
 /**
@@ -41,11 +59,12 @@ export function emotionFaces({ call, me, onProfile }: SectionOptions): HTMLEleme
     class: 'hidden',
   });
   const fileInput = h('input', { type: 'file', accept: 'image/*', class: 'hidden' });
-  let target: string | null = null;
+  let target: FaceEmotion | null = null;
   let profile = me();
 
-  const upload = async (blob: Blob) => {
-    const r = await call('POST', `/api/profile/image?face=${target}`, blob, true);
+  const save = async (face: FaceEmotion, selfie: Selfie) => {
+    const r = await saveSelfie(call, `face=${face}`, face, selfie);
+    if (!r) return;
     if (!r.ok) {
       toast(t('player.uploadFailed'), { cls: 'err' });
       return;
@@ -59,10 +78,23 @@ export function emotionFaces({ call, me, onProfile }: SectionOptions): HTMLEleme
       const f = input.files?.[0];
       input.value = '';
       if (!f || !target) return;
-      const blob = await cutoutEditor(f);
-      if (blob) upload(blob);
+      await edit(target, f);
     });
   }
+  const edit = async (face: FaceEmotion, source: Blob, existing = false) => {
+    const fit = existing ? profile.fits?.[face] : undefined;
+    const selfie = await selfieEditor({ source, face, look: me(), existing, fit });
+    if (selfie) await save(face, selfie);
+  };
+  /** 📷 / 📁 of an emotion: a new picture – or, if there is one, first the question which */
+  const pick = (face: FaceEmotion, input: HTMLInputElement) =>
+    pickSelfie(profile.faces?.[face], input === cameraInput ? 'camera' : 'gallery', {
+      fresh: () => {
+        target = face;
+        input.click();
+      },
+      edit: (blob) => void edit(face, blob, true),
+    });
 
   function draw() {
     clear(grid);
@@ -78,10 +110,7 @@ export function emotionFaces({ call, me, onProfile }: SectionOptions): HTMLEleme
             h(
               'button.btn.small',
               {
-                onclick: () => {
-                  target = emo;
-                  cameraInput.click();
-                },
+                onclick: () => pick(emo, cameraInput),
                 title: t('player.selfie'),
                 'aria-label': t('player.selfie'),
               },
@@ -90,10 +119,7 @@ export function emotionFaces({ call, me, onProfile }: SectionOptions): HTMLEleme
             h(
               'button.btn.small',
               {
-                onclick: () => {
-                  target = emo;
-                  fileInput.click();
-                },
+                onclick: () => pick(emo, fileInput),
                 title: t('player.uploadPicture'),
                 'aria-label': t('player.uploadPicture'),
               },
@@ -199,8 +225,9 @@ export function angleFaces({ call, me, onProfile }: SectionOptions): HTMLElement
   let target: SelfieView = 'side';
   let profile = me();
 
-  const upload = async (blob: Blob, view: SelfieView) => {
-    const r = await call('POST', `/api/profile/image?view=${view}`, blob, true);
+  const save = async (view: SelfieView, selfie: Selfie) => {
+    const r = await saveSelfie(call, `view=${view}`, view, selfie);
+    if (!r) return;
     if (!r.ok) {
       toast(t('player.uploadFailed'), { cls: 'err' });
       return;
@@ -214,11 +241,22 @@ export function angleFaces({ call, me, onProfile }: SectionOptions): HTMLElement
       const f = input.files?.[0];
       input.value = '';
       if (!f) return;
-      const view = target;
-      const blob = await cutoutEditor(f);
-      if (blob) upload(blob, view);
+      await edit(target, f);
     });
   }
+  const edit = async (view: SelfieView, source: Blob, existing = false) => {
+    const fit = existing && view === 'side' ? profile.fits?.side : undefined;
+    const selfie = await selfieEditor({ source, face: view, look: me(), existing, fit });
+    if (selfie) await save(view, selfie);
+  };
+  const pick = (view: SelfieView, input: HTMLInputElement) =>
+    pickSelfie(profile.views?.[view], input === inputs.file ? 'gallery' : 'camera', {
+      fresh: () => {
+        target = view;
+        input.click();
+      },
+      edit: (blob) => void edit(view, blob, true),
+    });
 
   function draw() {
     clear(grid);
@@ -235,10 +273,7 @@ export function angleFaces({ call, me, onProfile }: SectionOptions): HTMLElement
             h(
               'button.btn.small',
               {
-                onclick: () => {
-                  target = view;
-                  inputs[view].click();
-                },
+                onclick: () => pick(view, inputs[view]),
                 title: t('player.selfie'),
                 'aria-label': t('player.selfie'),
               },
@@ -247,10 +282,7 @@ export function angleFaces({ call, me, onProfile }: SectionOptions): HTMLElement
             h(
               'button.btn.small',
               {
-                onclick: () => {
-                  target = view;
-                  inputs.file.click();
-                },
+                onclick: () => pick(view, inputs.file),
                 title: t('player.uploadPicture'),
                 'aria-label': t('player.uploadPicture'),
               },
@@ -264,7 +296,8 @@ export function angleFaces({ call, me, onProfile }: SectionOptions): HTMLElement
                     'aria-label': t('player.view.mirror'),
                     onclick: async () => {
                       const blob = await mirrored(own);
-                      if (blob) upload(blob, view);
+                      const fit = profile.fits?.side;
+                      if (blob) save(view, { blob, fit: fit ? mirroredFit(fit) : null });
                     },
                   },
                   '⇋',
@@ -367,7 +400,8 @@ export function wardrobe({ call, me, onProfile }: SectionOptions): {
   /** glasses tab: a slider moves the glasses up or down on the face (saved per profile) */
   let glassesTimer: ReturnType<typeof setTimeout> | undefined;
   function glassesSlider(): HTMLElement | null {
-    if (slot !== 'glasses' || !shop?.equip.glasses) return null;
+    // glasses on a lined up selfie find the eyes by themselves
+    if (slot !== 'glasses' || !shop?.equip.glasses || (me().avatar && me().fits?.idle)) return null;
     let y = me().glassesY || 0;
     const preview = h('div.glasses-preview');
     const paint = () =>

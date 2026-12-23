@@ -15,6 +15,10 @@ the current game needs: a keypad, a drawing pad, cards, a joystick, a microphone
   disappointed, sad) with arm/body motion and a matching pixel face, a crown animation for the
   winner. Optionally an **own selfie per emotion**; without it the normal selfie is used, and
   without any selfie the pixel face.
+- **Lined up selfies:** after cutting a selfie out, the player can (optional) drag three marks onto
+  the eyes and the mouth. Glasses, hair and hats then move, scale and tilt to match that picture –
+  every selfie has its own marks (from the side: one eye and the mouth). A tap on 📷 or 📁 where
+  there already is a picture asks whether to edit it – that is also how older selfies get lined up.
 - **Guests and new profiles:** by default a lobby doesn't let phones create new profiles – players
   pick an existing one or play as a **guest**. The VIP switches new profiles on per lobby with 🆕 on
   the TV (`NEW_PROFILES=1` makes that the default).
@@ -24,8 +28,8 @@ the current game needs: a keypad, a drawing pad, cards, a joystick, a microphone
 In the profile editor: hats (incl. halo, devil horns, unicorn horn), hairstyles (afro, golden
 spikes, mohawk, mullet …), glasses, outfits (six-pack, knight armour, fast-food uniform, pastor,
 straitjacket …), pants, arms (incl. huge inflatable muscle arms), capes and boots, plus **titles** (any
-unlocked achievement shown under the name). The height of the glasses can be adjusted per profile (a
-slider in the glasses tab). Own pixel art: see [Own shop items](shares/shop-items.md). 18+ items are
+unlocked achievement shown under the name). Without a lined up selfie, the height of the glasses can be
+adjusted per profile (a slider in the glasses tab). Own pixel art: see [Own shop items](shares/shop-items.md). 18+ items are
 hidden in [SFW lobbies](#18-and-sfw-lobbies).
 
 **Character:** the profile editor also asks for the character – ♂ male, ♀ female or ? (none). It sets

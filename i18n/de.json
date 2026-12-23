@@ -516,6 +516,23 @@
     "uploadPicture": "Bild hochladen",
     "gallery": "Galerie",
     "noPicture": "Keins",
+    "pictureChoice": {
+      "title": "Du hast hier schon ein Bild",
+      "text": "Möchtest du es bearbeiten oder ein neues nehmen?",
+      "edit": "Bild bearbeiten",
+      "camera": "Neues Selfie",
+      "gallery": "Neues Bild aus der Galerie"
+    },
+    "align": {
+      "title": "Augen ausrichten",
+      "step": "Optional",
+      "eyes": "Zieh die Kreuze auf deine Pupillen.",
+      "eye": "Zieh das Kreuz auf dein Auge.",
+      "mouth": "Und eins auf den Mund (für Schnurrbart & Co.).",
+      "hint": "Brille, Haare und Hut richten sich danach aus.",
+      "skip": "Später",
+      "done": "Passt!"
+    },
     "taken": "Dieses Profil ist gerade belegt.",
     "inLobby": "Du bist drin!",
     "waitHost": "Warte, bis der Host ein Spiel startet…",

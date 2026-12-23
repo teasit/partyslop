@@ -230,6 +230,7 @@ export const looksOf = (p: Look | null | undefined) =>
     p?.color,
     p?.faces,
     p?.views,
+    p?.fits,
     p?.equip,
     p?.title,
     p?.glassesY,

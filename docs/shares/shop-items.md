@@ -68,6 +68,8 @@ Every key is optional; what is wrong is skipped (the server log says why).
 | `pivot`             | all    | the pixel of the picture that sits on that point, e.g. `[7, 9]` (the grip)    |
 | `offset`            | all    | moves it, art pixels, `[x, y]` (y down) – e.g. a hat's rows over the head     |
 | `viewOffset`        | all    | the same for one view only: `{ "side": [1, 0] }`                              |
+| `fit`               | glasses| `"mouth"`: on a lined up selfie it follows the mouth (a moustache), not the   |
+|                     |        | eyes                                                                          |
 | `sides`             | arms   | `"one"`: on one arm only                                                      |
 | `depth`, `rest`     | arms   | held things: `"front"` = drawn over the hand; `"high"` = the hand is raised   |
 | `limb`              | arms,  | colours and shape of the limbs: `sleeve`, `hand`, `radius` (wider), `stretch` |

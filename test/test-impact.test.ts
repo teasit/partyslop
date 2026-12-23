@@ -46,6 +46,7 @@ test('test impact: client code runs the browser tests and its unit tests', () =>
     'browser-pairing',
     'browser-previews-1',
     'browser-previews-2',
+    'browser-selfie',
   ];
   assert.deepEqual(names(pick('client/js/common/attention.ts')).sort(), ['attention', ...browser]);
   // public/ too: the pages, the stylesheets (with the delivery tests)

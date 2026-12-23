@@ -3,7 +3,14 @@
  * a pixel profile (side, facing right) and the top of the head – or a selfie in front, side and
  * back views, a robot head (bots) or the mystery head ("Wer bin ich?").
  */
-import type { Gender, Pose, View } from '/shared/items.js';
+import {
+  isFaceEmotion,
+  type FaceEmotion,
+  type FaceFit,
+  type Gender,
+  type Pose,
+  type View,
+} from '/shared/items.js';
 import { HEAD, HEAD_DEPTH } from '/shared/avatar/rig.js';
 import { bevel, shade, type Img, type Look, type Rect } from './core.js';
 
@@ -659,15 +666,26 @@ export function selfieFor(player: Look | null | undefined, pose: Pose, view: Vie
   return faceFor(player, pose);
 }
 
-const FACE_OF_POSE: Partial<Record<Pose, string>> = { disappointed: 'sad' };
+const FACE_OF_POSE: Partial<Record<Pose, Pose>> = { disappointed: 'sad' };
+/** Which selfie a pose shows: the emotion's own one, else the normal one (null → pixel face). */
+function selfieKey(player: Look | null | undefined, pose: Pose): 'idle' | FaceEmotion | null {
+  const emo = FACE_OF_POSE[pose] || pose;
+  if (isFaceEmotion(emo) && player?.faces?.[emo]) return emo;
+  return player?.avatar ? 'idle' : null;
+}
 /** The selfie for a pose: the emotion's own picture, else the normal one (else null → pixel face). */
 export function faceFor(player: Look | null | undefined, pose: Pose = 'idle'): string | null {
-  const emo = (FACE_OF_POSE[pose] || pose) as keyof NonNullable<Look['faces']>;
-  return (
-    (emo !== ('idle' as string) && emo !== ('disappointed' as string)
-      ? player?.faces?.[emo]
-      : null) ||
-    player?.avatar ||
-    null
-  );
+  const key = selfieKey(player, pose);
+  if (!key) return null;
+  return (key === 'idle' ? player?.avatar : player?.faces?.[key]) || null;
+}
+/** Where the eyes and the mouth are on the selfie a view shows (unset: nobody lined it up). */
+export function fitFor(
+  player: Look | null | undefined,
+  pose: Pose,
+  view: View,
+): FaceFit | undefined {
+  if (view === 'side') return player?.views?.side ? player.fits?.side : undefined;
+  const key = view === 'front' ? selfieKey(player, pose) : null;
+  return key ? player?.fits?.[key] : undefined;
 }

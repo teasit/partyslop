@@ -919,6 +919,43 @@ test('emotion selfies, accessory shop, custom items and titles', { timeout: 30_0
   });
   assert.equal(noSide.json.profile.views, undefined, 'no views without pictures');
 
+  // where the eyes and the mouth are on a selfie: with the upload, or later for the same picture
+  const fit = {
+    eyes: [
+      [14, 18.1],
+      [25, 19],
+    ],
+    mouth: [20, 28],
+  };
+  const saved = {
+    eyes: [
+      [14, 18],
+      [25, 19],
+    ],
+    mouth: [20, 28],
+  };
+  const upload = (query: string) =>
+    req('POST', `${srv.P}/api/profile/image?${query}`, { cookie: ph.cookie, raw: true, body: png });
+  const setFit = (body: unknown) =>
+    req('POST', `${srv.P}/api/profile/fit`, { cookie: ph.cookie, body });
+  const q = (x: unknown) => encodeURIComponent(JSON.stringify(x));
+  assert.equal((await setFit({ face: 'happy', fit })).status, 409, 'no such picture');
+  assert.equal((await upload(`face=happy&fit=${q({ eyes: [], mouth: [1, 1] })}`)).status, 400);
+  assert.equal((await upload('face=happy&fit=nonsense')).status, 400);
+  const lined = await upload(`face=happy&fit=${q(fit)}`);
+  assert.deepEqual(lined.json.profile.fits, { happy: saved }, 'rounded to quarter pixels');
+  assert.equal((await setFit({ face: '__proto__', fit })).status, 400);
+  assert.equal((await setFit({ face: 'back', fit })).status, 400);
+  assert.equal((await setFit({ face: 'happy', fit: { ...fit, mouth: [99, 0] } })).status, 400);
+  const moved = await setFit({ face: 'happy', fit: { ...fit, mouth: [21, 30] } });
+  assert.deepEqual(moved.json.profile.fits.happy.mouth, [21, 30]);
+  assert.equal(moved.json.profile.faces.happy, lined.json.profile.faces.happy, 'same picture');
+  const fresh = await upload('face=happy');
+  assert.equal(fresh.json.profile.fits, undefined, 'a new picture forgets the old marks');
+  await setFit({ face: 'happy', fit });
+  const gone = await req('DELETE', `${srv.P}/api/profile/image?face=happy`, { cookie: ph.cookie });
+  assert.equal(gone.json.profile.fits, undefined, 'gone with the picture');
+
   // the shop: built-in + custom items for gold, the propeller hat is a secret achievement reward
   const shop = (await req('GET', `${srv.P}/api/shop`, { cookie: ph.cookie })).json;
   assert.deepEqual(shop.slots, SLOTS);

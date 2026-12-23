@@ -22,7 +22,7 @@ import {
 } from '/shared/avatar/rig.js';
 import { loadImg, type Img, type Look } from './core.js';
 import { animatedGear, frameOf, gearOf, hasGear, type Gear } from './gear.js';
-import { headOf, selfieFor, type HeadKind } from './head.js';
+import { fitFor, headOf, selfieFor, type HeadKind } from './head.js';
 import { K, paintAvatar, type PaintInfo, type PaintOptions } from './paint.js';
 
 export interface SpriteState {
@@ -210,6 +210,7 @@ export class AvatarSprite {
     const look = this.look;
     const color = look?.color || '#ff4f9a';
     const head = headOf(look, this.head);
+    const fit = faceImg ? fitFor(look, st.emote || st.pose, st.view) : undefined;
     // which frame of every animated item shows now
     const itemFrames = Object.values(gear)
       .map((g) => (g?.frames ? g.frames.indexOf(frameOf(g, now) as Img) : ''))
@@ -225,6 +226,7 @@ export class AvatarSprite {
       Object.keys(gear).join(),
       color,
       look?.glassesY,
+      fit,
       look?.gender,
       look?.equip?.hair,
       head,
@@ -254,6 +256,7 @@ export class AvatarSprite {
         view: st.view,
         mirror: st.mirror,
         glassesY: look?.glassesY || 0,
+        fit,
         gender: look?.gender,
         // the default hairdo makes room for the one from the shop
         hair: !(this.withGear && look?.equip?.hair),

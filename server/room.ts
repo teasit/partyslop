@@ -799,6 +799,8 @@ export class Room {
             ),
           }
         : {}),
+      // where the eyes and the mouth are on them (FaceFit)
+      ...(Object.keys(p.fits || {}).length ? { fits: p.fits } : {}),
       equip: this.d.shop ? this.d.shop.equipOf(p, { sfw }) : {},
       title: this.d.shop ? this.d.shop.titleOf(p, { sfw }) : null,
       ...(p.skin ? { skin: p.skin } : {}),

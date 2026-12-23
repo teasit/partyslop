@@ -8,6 +8,8 @@
 import type {
   Emotion,
   FaceEmotion,
+  FaceFit,
+  FitFace,
   Gender,
   Item,
   ItemPrices,
@@ -64,6 +66,8 @@ export interface PublicProfile {
   skin?: Skin;
   /** the character: default face and hairdo, the shop's filter (only when picked) */
   gender?: Gender;
+  /** where the eyes and the mouth are on the selfies (only the lined up ones) */
+  fits?: Partial<Record<FitFace, FaceFit>>;
   /** glasses moved up (−) or down (+), art pixels (only when not 0) */
   glassesY?: number;
   vip: boolean;
