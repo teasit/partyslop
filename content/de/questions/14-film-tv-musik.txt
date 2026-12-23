@@ -1,0 +1,283 @@
+# Eingebaute Fragen – Format: Frage | Antwort | Einheit | Info | Hinweis 1 | Hinweis 2
+# Hinweis 1 gibt Kontext oder einen Vergleich, Hinweis 2 grenzt deutlicher ein (beide nur für Quiz Poker).
+@titel: Popcorn & Plattenteller
+@beschreibung: Kino, Serien, Fernsehen, Comics, Musik und Bühne
+@icon: 🎬
+@reihenfolge: 14
+
+# Film, Fernsehen, Musik und Bücher
+In welchem Jahr kam der erste „Star Wars“-Film in die Kinos? | 1977 | | Heute heißt er „Episode IV – Eine neue Hoffnung“. | Ende der 1970er. | Im selben Jahr starb Elvis Presley.
+In welchem Jahr kam „Titanic“ von James Cameron in die Kinos? | 1997 | | Er gewann 11 Oscars – Rekord, gemeinsam mit „Ben Hur“ und „Der Herr der Ringe: Die Rückkehr des Königs“. | Ende der 1990er. | Im selben Jahr erschien der erste Harry-Potter-Band.
+Wie viele Oscars gewann „Titanic“? | 11 | Oscars | Rekord – gemeinsam mit „Ben Hur“ und „Die Rückkehr des Königs“. | Mehr als zehn. | Ein Rekord, den sich drei Filme teilen.
+Wie viele Minuten dauert „Titanic“ ungefähr? | 194 | Minuten | Mehr als drei Stunden – die Titanic selbst sank in 2 Stunden 40 Minuten. | Länger als drei Stunden. | Länger als das echte Sinken der Titanic (160 Minuten).
+Wie viele Minuten dauern alle drei „Der Herr der Ringe“-Kinofassungen zusammen ungefähr? | 558 | Minuten | Die Extended Editions kommen auf über 11 Stunden. | Mehr als neun Stunden. | Zwischen 500 und 600 Minuten.
+Wie viele James-Bond-Filme der offiziellen Eon-Reihe gibt es (Stand 2025)? | 25 | Filme | Der letzte war „Keine Zeit zu sterben“ (2021) mit Daniel Craig. | Seit „James Bond jagt Dr. No“ von 1962. | Mehr als 20.
+Wie viele Schauspieler haben James Bond in der offiziellen Filmreihe gespielt? | 6 | Schauspieler | Connery, Lazenby, Moore, Dalton, Brosnan und Craig. | Roger Moore spielte ihn am häufigsten (7-mal). | Einstellig, mehr als fünf.
+Wie viele Folgen hat die Serie „Friends“? | 236 | Folgen | Verteilt auf zehn Staffeln von 1994 bis 2004. | Zehn Staffeln. | Mehr als 200.
+Wie viele Staffeln hat „Die Simpsons“ ungefähr (Stand 2025)? | 37 | Staffeln | Die am längsten laufende Zeichentrickserie der USA – seit 1989. | Seit 1989 im Fernsehen. | Mehr als 35.
+Wie viele Folgen „Tatort“ gibt es ungefähr (Stand 2025)? | 1300 | Folgen | Seit 1970 – die langlebigste Krimireihe im deutschen Fernsehen. | Seit 1970, rund 30 neue Folgen pro Jahr. | Vierstellig.
+In welchem Jahr lief die erste Folge der „Sendung mit der Maus“? | 1971 | | Damals noch unter dem Titel „Lach- und Sachgeschichten“. | Anfang der 1970er. | Ein Jahr nach dem ersten Tatort.
+In welchem Jahr lief die erste „Tagesschau“? | 1952 | | Am 26. Dezember 1952 – damals sahen nur wenige Tausend Haushalte zu. | Anfang der 1950er. | Drei Jahre nach der Gründung der Bundesrepublik.
+Wie viele Minuten dauert die 20-Uhr-Tagesschau normalerweise? | 15 | Minuten | Seit 1961 beginnt sie um 20 Uhr. | Mehr als zehn. | Weniger als 20.
+Wie viele Exemplare wurden von „Thriller“ (Michael Jackson) ungefähr verkauft (in Millionen)? | 70 | Millionen | Das meistverkaufte Album aller Zeiten. | Mehr als 50 Millionen. | Weniger als 100 Millionen.
+In welchem Jahr erschien das Album „Thriller“ von Michael Jackson? | 1982 | | Sieben Singles daraus kamen in die US-Top-10. | Anfang der 1980er. | Ein Jahr nach dem Start von MTV (1981).
+Wie viele Nummer-1-Hits hatten die Beatles in den US-Charts? | 20 | Hits | Rekord bis heute. | Mehr als Elvis (18). | Eine runde Zahl.
+In welchem Jahr lösten sich die Beatles auf? | 1970 | | Paul McCartney gab im April 1970 die Trennung bekannt. | Gerade noch rechtzeitig vor einem neuen Jahrzehnt – oder knapp danach? | Anfang eines Jahrzehnts.
+Wie alt wurde Wolfgang Amadeus Mozart? | 35 | Jahre | Er starb 1791 in Wien. | Er komponierte trotzdem über 600 Werke. | Mitte dreißig.
+Wie viele Sinfonien hat Ludwig van Beethoven komponiert? | 9 | Sinfonien | Die Neunte mit der „Ode an die Freude“ ist heute die Europahymne. | Die letzte enthält die Europahymne. | Einstellig.
+Wie viele Saiten hat eine normale Gitarre? | 6 | Saiten | Es gibt auch 7-, 8- und 12-saitige Gitarren. | Weniger als eine Harfe, mehr als eine Geige. | Einstellig.
+Wie viele Saiten hat eine Konzertharfe ungefähr? | 47 | Saiten | Dazu kommen sieben Pedale zum Umstimmen. | Mehr als 40. | Weniger als 50.
+Wie viele Saiten hat eine Geige? | 4 | Saiten | G, D, A und E. | Weniger als eine Gitarre. | Einstellig, weniger als fünf.
+Wie viele Länder nahmen am Eurovision Song Contest 2025 teil? | 37 | Länder | Gewonnen hat JJ aus Österreich mit „Wasted Love“. | Weniger als 40. | Mehr als 35.
+In welchem Jahr gewann Lena für Deutschland den Eurovision Song Contest? | 2010 | | Mit „Satellite“ in Oslo. | Der Song hieß „Satellite“. | Im ersten Jahr eines neuen Jahrzehnts.
+In welchem Jahr gewann Nicole für Deutschland den Grand Prix Eurovision mit „Ein bißchen Frieden“? | 1982 | | Der erste deutsche Sieg überhaupt. | Anfang der 1980er. | Im selben Jahr erschien „Thriller“.
+Wie viele Punkte bekam Deutschland beim ESC 2015 in Wien? | 0 | Punkte | Ann Sophie mit „Black Smoke“ – gemeinsam mit Österreich auf dem letzten Platz. | Ein trauriger Rekord. | Weniger als zehn.
+Wie viele Dalmatiner gibt es im Disney-Klassiker? | 101 | Hunde | Der Film kam 1961 ins Kino. | Mehr als 100. | Dreistellig.
+In welchem Jahr kam „Schneewittchen und die sieben Zwerge“, Disneys erster abendfüllender Zeichentrickfilm, in die Kinos? | 1937 | | Viele hielten das Projekt damals für Wahnsinn. | In den 1930ern. | Zwei Jahre vor Beginn des Zweiten Weltkriegs.
+Wie viele Bilder pro Sekunde zeigt ein klassischer Kinofilm? | 24 | Bilder | Der Standard stammt aus der Tonfilmzeit Ende der 1920er. | Weniger als 30. | Mehr als 20.
+Wie viele Oscars gewann Walt Disney persönlich? | 22 | Oscars | Dazu vier Ehren-Oscars – Rekord. | Rekord für eine einzelne Person. | Mehr als 20.
+Wie viele Minuten lang ist „Avatar“ (2009) ungefähr? | 162 | Minuten | Lange der erfolgreichste Film aller Zeiten. | Mehr als zweieinhalb Stunden. | Zwischen 150 und 170 Minuten.
+Wie viele Milliarden US-Dollar spielte „Avatar“ (2009) weltweit ungefähr ein? | 2,9 | Mrd. $ | Der erfolgreichste Film aller Zeiten (nach Einspielergebnis). | Knapp unter drei Milliarden. | Mehr als „Avengers: Endgame“ (2,8).
+Wie viele Filme hat das Marvel Cinematic Universe ungefähr (Stand Ende 2025)? | 37 | Filme | Angefangen hat alles 2008 mit „Iron Man“. | Seit „Iron Man“ 2008. | Mehr als 35.
+Wie viele Sekunden lang ist „Bohemian Rhapsody“ von Queen ungefähr? | 355 | Sekunden | Rund 5:55 Minuten – zu lang fürs Radio, dachte die Plattenfirma. | Fast sechs Minuten. | Mehr als 300 Sekunden.
+Wie alt war Heintje bei seinem Hit „Mama“ (1967)? | 12 | Jahre | Der Kinderstar aus den Niederlanden verkaufte Millionen Platten. | Noch ein Kind. | Noch kein Teenager.
+
+# Filme, Serien und Fernsehgeschichte
+Wie viele Staffeln hat „Game of Thrones“? | 8 | Staffeln | Die letzte lief 2019 – und spaltete die Fans. | Einstellig. | Mehr als sieben.
+Wie viele Folgen hat „Breaking Bad“? | 62 | Folgen | In fünf Staffeln von 2008 bis 2013. | Mehr als 60. | Weniger als 70.
+Wie viele Staffeln hat „The Big Bang Theory“? | 12 | Staffeln | 279 Folgen von 2007 bis 2019. | Zweistellig. | Mehr als zehn.
+Wie viele Staffeln hat „Stranger Things“? | 5 | Staffeln | Die letzte Staffel erschien 2025. | Einstellig. | Weniger als sechs.
+Wie viele Folgen hat „Lindenstraße“ insgesamt? | 1758 | Folgen | Von 1985 bis 2020 jeden Sonntag. | Vierstellig. | Weniger als 1.800.
+Wie viele Jahre lief die „Lindenstraße“? | 34 | Jahre | Von Dezember 1985 bis März 2020. | Mehr als 30 Jahre. | Weniger als 35 Jahre.
+Wie viele Folgen hat „Derrick“? | 281 | Folgen | Horst Tappert spielte den Oberinspektor 24 Jahre lang. | Dreistellig. | Weniger als 300.
+In welchem Jahr lief die erste Folge von „Gute Zeiten, schlechte Zeiten“? | 1992 | | Seitdem läuft die Soap fast jeden Werktag. | Anfang der 1990er. | Zwei Jahre nach der Wiedervereinigung.
+Wie viele Staffeln hat „Friends“? | 10 | Staffeln | Von 1994 bis 2004. | Zweistellig. | Eine runde Zahl.
+Wie viele Finger haben Simpsons-Figuren an jeder Hand? | 4 | Finger | Nur Gott hat in der Serie fünf Finger. | Einstellig. | Weniger als fünf.
+Wie viele Oscars gewann „Der Herr der Ringe: Die Rückkehr des Königs“? | 11 | Oscars | In allen elf Kategorien, für die er nominiert war. | Zweistellig. | Genauso viele wie „Titanic“.
+Wie viele Oscars gewann „Oppenheimer“ (2024)? | 7 | Oscars | Darunter bester Film, beste Regie und bester Hauptdarsteller. | Einstellig. | Mehr als fünf.
+Wie viele Stunden dauert „Oppenheimer“ ungefähr? | 3 | Stunden | Genau 180 Minuten. | Einstellig. | Eine runde Zahl.
+Wie viele Minuten dauert der Disney-Klassiker „Dumbo“ ungefähr? | 64 | Minuten | Einer der kürzesten Disney-Klassiker – kürzer als ein Fußballspiel. | Etwa eine Stunde. | Weniger als 70 Minuten.
+Wie viele Oscars bekam „Parasite“ (2020) – der erste nicht-englischsprachige Gewinner als bester Film? | 4 | Oscars | Ein Film aus Südkorea von Bong Joon-ho. | Einstellig. | Weniger als fünf.
+Wie viele Oscars gewann der deutsche Film „Im Westen nichts Neues“ (2023)? | 4 | Oscars | Darunter bester internationaler Film. | Einstellig. | So viele wie „Parasite“.
+Wie viele Oscars hat ein deutscher Film als bester fremdsprachiger/internationaler Film insgesamt gewonnen (Stand 2025)? | 4 | Oscars | „Die Blechtrommel“, „Nirgendwo in Afrika“, „Das Leben der Anderen“ und „Im Westen nichts Neues“. | Einstellig. | Weniger als fünf.
+Wie viele Zuschauer sahen den erfolgreichsten deutschen Film „Der Schuh des Manitu“ im Kino ungefähr (in Millionen)? | 11,7 | Millionen | Michael „Bully“ Herbig drehte 2025 eine Fortsetzung. | Mehr als zehn Millionen. | Weniger als zwölf Millionen.
+Wie viele Kinobesucher gab es in Deutschland 2024 ungefähr (in Millionen)? | 90 | Millionen | Vor Corona waren es über 100 Millionen. | Zweistellig, in Millionen. | Eine runde Zahl.
+Wie viel kostete eine Kinokarte in Deutschland 2024 im Schnitt ungefähr? | 9,8 | € | 2010 waren es noch rund 7 Euro. | Fast zehn Euro. | Weniger als zehn Euro.
+Wie viele Kinos (Spielstätten) gibt es in Deutschland ungefähr? | 1700 | Kinos | Mit rund 4.900 Leinwänden. | Vierstellig. | Weniger als 2.000.
+Wie viele Kinofilme werden in Indien ungefähr pro Jahr produziert (alle Sprachen)? | 1800 | Filme | Indien produziert mehr Filme als jedes andere Land. | Vierstellig. | Weniger als 2.000.
+Wie viele Minuten dauert „Avengers: Endgame“ ungefähr? | 181 | Minuten | Der längste Film des Marvel-Universums. | Etwas über drei Stunden. | Mehr als 180 Minuten.
+Wie viele Milliarden Dollar spielte „Avengers: Endgame“ ungefähr ein? | 2,8 | Milliarden $ | Lange der erfolgreichste Film aller Zeiten. | Knapp unter drei Milliarden. | Weniger als „Avatar“.
+Wie viele Infinity-Steine gibt es im Marvel-Universum? | 6 | Steine | Raum, Geist, Realität, Kraft, Zeit und Seele. | Einstellig. | Mehr als fünf.
+Wie viele Horkruxe erschuf Voldemort absichtlich? | 6 | Horkruxe | Harry selbst war ein unbeabsichtigter siebter. | Einstellig. | Mehr als fünf.
+Wie viele Häuser gibt es in Hogwarts? | 4 | Häuser | Gryffindor, Hufflepuff, Ravenclaw und Slytherin. | Einstellig. | Weniger als fünf.
+Wie viele Ringe der Macht gibt es bei Tolkien insgesamt (inklusive des Einen Rings)? | 20 | Ringe | Drei für die Elben, sieben für die Zwerge, neun für die Menschen – und der Eine. | Zweistellig. | Mehr als 15.
+Wie viele Gefährten hat die Gemeinschaft des Rings? | 9 | Gefährten | Als Gegenstück zu den neun Ringgeistern. | Einstellig. | Genauso viele wie Ringgeister.
+Wie viele Zwerge hat Schneewittchen im Disney-Film? | 7 | Zwerge | Darunter Brummbär, Happy und Seppl. | Einstellig. | Mehr als fünf.
+Wie viele Ninja Turtles gibt es? | 4 | Schildkröten | Leonardo, Michelangelo, Donatello und Raphael – benannt nach Künstlern. | Einstellig. | Weniger als fünf.
+Wie viele Ghostbusters gibt es im Original-Film von 1984? | 4 | Geisterjäger | Venkman, Stantz, Spengler und Zeddemore. | Einstellig. | Weniger als fünf.
+Wie viele Teletubbies gibt es? | 4 | Teletubbies | Tinky Winky, Dipsy, Laa-Laa und Po. | Einstellig. | Weniger als fünf.
+Wie viele „Fluch der Karibik“-Filme gibt es (Stand 2025)? | 5 | Filme | Johnny Depp spielte in allen Jack Sparrow. | Einstellig. | Mehr als vier.
+Wie viele „Fast & Furious“-Hauptfilme gibt es (Stand 2025)? | 10 | Filme | Der elfte soll das Finale werden. | Zweistellig. | Eine runde Zahl.
+Wie viele „Toy Story“-Filme gibt es (Stand 2025)? | 4 | Filme | Der fünfte Teil kam erst 2026 ins Kino. | Einstellig. | Weniger als fünf.
+Wie viele Jahre liegen zwischen „Top Gun“ (1986) und „Top Gun: Maverick“ (2022)? | 36 | Jahre | Tom Cruise flog in beiden mit. | Mehr als 30 Jahre. | Weniger als 40 Jahre.
+Wie viele „Rocky“-Filme gibt es (ohne die „Creed“-Reihe)? | 6 | Filme | Von 1976 bis 2006. | Einstellig. | Mehr als fünf.
+
+# Musik, Instrumente, Bands und Charts
+Wie viele Pfeifen hat die größte Orgel Deutschlands (Passauer Dom) ungefähr? | 17974 | Pfeifen | Die größte katholische Kirchenorgel der Welt. | Fünfstellig. | Knapp 18.000.
+Wie viele Musiker spielen in einem klassischen Streichquartett? | 4 | Musiker | Zwei Geigen, eine Bratsche und ein Cello. | Einstellig. | Steht im Namen.
+Wie viele Saiten hat ein E-Bass normalerweise? | 4 | Saiten | Es gibt auch Fünf- und Sechssaiter. | Einstellig. | Weniger als eine Gitarre.
+Wie viele Saiten hat eine Ukulele? | 4 | Saiten | Sie stammt ursprünglich aus Portugal und wurde auf Hawaii berühmt. | Einstellig. | Weniger als eine Gitarre.
+Wie viele Mitglieder hatten die Beatles in ihrer berühmten Besetzung? | 4 | Musiker | John, Paul, George und Ringo. | Einstellig. | Weniger als fünf.
+Wie viele Studioalben veröffentlichten die Beatles (offizielle britische Alben)? | 12 | Alben | In nur sieben Jahren, von 1963 bis 1970. | Zweistellig. | Mehr als zehn.
+Wie viele Grammys hat Beyoncé gewonnen (Stand 2025)? | 35 | Grammys | Rekord – mehr als jede andere Person. | Mehr als 30. | Weniger als 40.
+Wie viele Grammys hat Taylor Swift gewonnen (Stand 2025)? | 14 | Grammys | Darunter viermal „Album des Jahres“ – Rekord. | Zweistellig. | Mehr als zwölf.
+Wie viele Konzerte gab Taylor Swift auf ihrer „Eras Tour“ (2023–2024)? | 149 | Konzerte | Die umsatzstärkste Tour aller Zeiten – über zwei Milliarden Dollar. | Knapp 150. | Dreistellig.
+Wie viele Milliarden Dollar spielte die „Eras Tour“ von Taylor Swift ungefähr ein? | 2 | Milliarden $ | Mehr als doppelt so viel wie der bisherige Rekord. | Einstellig. | Mehr als 1,5 Milliarden.
+Wie viele Nummer-1-Hits hatte Elvis Presley in den USA? | 18 | Hits | Nur die Beatles (20) und Mariah Carey (19) hatten mehr. | Weniger als die Beatles (20). | Zweistellig.
+Wie viele Jahre lagen zwischen ABBAs letztem Album 1981 und „Voyage“ (2021)? | 40 | Jahre | Mit Avatar-Konzerten in London. | Zweistellig. | Eine runde Zahl.
+Wie viele Mitglieder hat ABBA? | 4 | Mitglieder | Agnetha, Björn, Benny und Anni-Frid. | Einstellig. | Zwei Paare.
+Wie viele Zuschauer kamen 1985 ungefähr zum „Live Aid“-Konzert ins Wembley-Stadion? | 72000 | Zuschauer | Weltweit sahen rund 1,5 Milliarden Menschen zu. | Fünfstellig. | Mehr als 70.000.
+Wie viele Minuten dauerte der legendäre Auftritt von Queen bei „Live Aid“ ungefähr? | 21 | Minuten | Oft als bester Live-Auftritt der Rockgeschichte bezeichnet. | Etwa 20 Minuten. | Zweistellig.
+Wie viele Besucher hatte das Woodstock-Festival 1969 ungefähr? | 400000 | Besucher | Geplant war mit rund 50.000. | Sechsstellig. | Fast eine halbe Million.
+Wie viele Tage dauerte das Woodstock-Festival 1969 offiziell? | 3 | Tage | „Three Days of Peace and Music“ – tatsächlich wurde es ein vierter Tag. | Einstellig. | Ein langes Wochenende.
+Wie viele Besucher hat das Wacken Open Air ungefähr pro Jahr? | 85000 | Besucher | Das berühmteste Metal-Festival der Welt in einem 2.000-Einwohner-Dorf. | Fünfstellig. | Mehr als 80.000.
+Wie viele Besucher kamen zum Silvesterkonzert von Rod Stewart an der Copacabana 1994 ungefähr? | 3500000 | Besucher | Kostenlos am Strand – eines der größten Konzerte aller Zeiten. | Siebenstellig. | Mehr als drei Millionen.
+Wie viele Songs gibt es ungefähr auf Spotify (in Millionen)? | 100 | Millionen | Jeden Tag kommen über 100.000 neue Titel dazu. | Dreistellig, in Millionen. | Eine runde Zahl.
+Wie viele Milliarden Mal wurde „Blinding Lights“ von The Weeknd auf Spotify ungefähr gestreamt (Stand 2025)? | 5 | Milliarden | Der meistgestreamte Song auf Spotify. | Einstellig, in Milliarden. | Eine runde Zahl.
+Wie viele Milliarden Aufrufe hat „Despacito“ auf YouTube ungefähr (Stand 2025)? | 8,8 | Milliarden | Lange das meistgesehene Musikvideo. | Mehr als acht Milliarden. | Weniger als neun Milliarden.
+Wie viele Schläge pro Minute (BPM) hat ein typischer Housetrack ungefähr? | 125 | BPM | Etwa doppelt so schnell wie ein ruhiger Herzschlag. | Dreistellig. | Zwischen 120 und 130.
+Wie viele Schläge pro Minute braucht ein Lied für eine Herzdruckmassage („Stayin' Alive“)? | 100 | BPM | Empfohlen sind 100 bis 120 Kompressionen pro Minute. | Dreistellig. | Eine runde Zahl.
+Wie viele Töne hat eine Tonleiter in Dur (ohne Wiederholung des Grundtons)? | 7 | Töne | Do, Re, Mi, Fa, So, La, Ti. | Einstellig. | Wie Tage in der Woche.
+Wie viele Mitglieder haben die Wiener Philharmoniker ungefähr? | 145 | Musiker | Erst seit 1997 dürfen Frauen Mitglied werden. | Dreistellig. | Weniger als 150.
+Wie viele Zuschauer verfolgen das Neujahrskonzert der Wiener Philharmoniker ungefähr im Fernsehen (in Millionen)? | 50 | Millionen | In über 90 Ländern. | Zweistellig, in Millionen. | Eine runde Zahl.
+Wie viele Opern schrieb Giuseppe Verdi ungefähr? | 28 | Opern | Darunter „Aida“ und „La Traviata“. | Zweistellig. | Weniger als 30.
+Wie viele Sinfonien komponierte Joseph Haydn ungefähr? | 104 | Sinfonien | Man nennt ihn den „Vater der Sinfonie“. | Dreistellig. | Etwas mehr als 100.
+Wie viele Sinfonien komponierte Wolfgang Amadeus Mozart ungefähr? | 41 | Sinfonien | Die Zählung geht bis Nr. 41 („Jupiter“). | Mehr als 40. | Etwas mehr als 40.
+Wie alt war Mozart, als er seine erste Sinfonie schrieb? | 8 | Jahre | In London, im Jahr 1764. | Einstellig. | Noch ein Kind.
+Wie viele Werke umfasst das Köchelverzeichnis von Mozart ungefähr? | 626 | Werke | Das letzte ist sein unvollendetes Requiem. | Dreistellig. | Mehr als 600.
+Wie viele Mal gewann Irland den Eurovision Song Contest? | 7 | Siege | Rekord – gemeinsam mit Schweden. | Einstellig. | Genauso oft wie Schweden.
+Wie viele Mal gewann Deutschland den Eurovision Song Contest? | 2 | Siege | 1982 mit Nicole, 2010 mit Lena. | Einstellig. | Weniger als drei.
+In welchem Jahr fand der erste Eurovision Song Contest statt? | 1956 | | In Lugano in der Schweiz – mit nur sieben Ländern. | Mitte der 1950er. | Ein Jahr nach der ersten Documenta.
+Wie viele Länder nahmen am ersten Eurovision Song Contest 1956 teil? | 7 | Länder | Gewonnen hat die Gastgeberin Schweiz. | Einstellig. | Weniger als zehn.
+
+# Deutsches Fernsehen von Tagesschau bis Dschungelcamp
+Wie viele Fragen muss man bei „Wer wird Millionär?“ für die Million richtig beantworten? | 15 | Fragen | Mit drei (heute oft vier) Jokern. | Zweistellig. | Mehr als zwölf.
+Wie viele Euro gewinnt man bei „Wer wird Millionär?“ mit der fünften richtigen Frage (erste Sicherheitsstufe)? | 500 | € | Die zweite Sicherheitsstufe liegt bei 16.000 Euro. | Dreistellig. | Eine runde Zahl.
+In welchem Jahr lief die erste Folge von „Wer wird Millionär?“ in Deutschland? | 1999 | | Damals noch mit D-Mark-Gewinnen. | Ende der 1990er. | Ein Jahr vor der Jahrtausendwende.
+Wie viele Ausgaben von „Wetten, dass..?“ moderierte Thomas Gottschalk ungefähr? | 150 | Sendungen | Von 1987 bis 2011 – mit Unterbrechung. | Dreistellig. | Eine runde Zahl.
+Wie viele Zuschauer hatte „Wetten, dass..?“ zu Spitzenzeiten ungefähr (in Millionen)? | 23 | Millionen | Heute erreicht kaum eine Unterhaltungsshow solche Quoten. | Mehr als 20 Millionen. | Weniger als 25 Millionen.
+Wie viele Zuschauer schalten die 20-Uhr-„Tagesschau“ ungefähr ein (in Millionen, alle Sender)? | 9 | Millionen | Sie läuft gleichzeitig auf mehreren Dritten Programmen. | Einstellig, in Millionen. | Weniger als zehn Millionen.
+Wie viele Menschen sahen das WM-Finale 2014 in Deutschland ungefähr im Fernsehen (in Millionen)? | 34,6 | Millionen | Die meistgesehene Sendung seit Beginn der Messung. | Mehr als 30 Millionen. | Weniger als 35 Millionen.
+Wie viele Staffeln hat „Ich bin ein Star – Holt mich hier raus!“ ungefähr (Stand 2025)? | 18 | Staffeln | Seit 2004 im australischen Dschungel. | Zweistellig. | Weniger als 20.
+Wie viele Staffeln hat „Germany's Next Topmodel“ ungefähr (Stand 2025)? | 20 | Staffeln | Seit 2006 mit Heidi Klum. | Zweistellig. | Eine runde Zahl.
+Wie viele Minuten dauert eine Folge „Die Sendung mit der Maus“ ungefähr? | 30 | Minuten | Mit Lach- und Sachgeschichten. | Weniger als eine Stunde. | Zweistellig.
+Wie viele Jahre läuft „Sesamstraße“ in Deutschland ungefähr (Stand 2025)? | 52 | Jahre | Seit 1973 – zuerst mit amerikanischen Folgen. | Mehr als 50 Jahre. | Ein halbes Jahrhundert und etwas mehr.
+Wie viele Folgen „Löwenzahn“ moderierte Peter Lustig ungefähr? | 200 | Folgen | Von 1981 bis 2005 – mit Bauwagen und Latzhose. | Dreistellig. | Eine runde Zahl.
+In welchem Jahr startete der Privatsender RTL (damals RTLplus) in Deutschland? | 1984 | | Der Startschuss für das Privatfernsehen. | Mitte der 1980er. | Im selben Jahr startete auch Sat.1.
+Wie viele Tage lebten die Bewohner der ersten deutschen „Big Brother“-Staffel ungefähr im Container? | 100 | Tage | Gewonnen hat John Milz. | Dreistellig. | Eine runde Zahl.
+Wie viele Mal pro Woche läuft „GZSZ“? | 5 | Folgen | Montag bis Freitag im Vorabendprogramm. | Einstellig. | Mehr als drei.
+Wie viele Jahre spielte Wolfgang Stumph den „Stubbe“ ungefähr? | 19 | Jahre | Von 1995 bis 2014. | Zweistellig. | Weniger als 20.
+In welchem Jahr lief die erste Folge des „Traumschiffs“? | 1981 | | Das Schiff war zuerst die „Vistafjord“. | Anfang der 1980er. | Im selben Jahr startete in den USA der Musiksender MTV.
+Wie viele Zuschauer sieht der „Tatort“ an einem Sonntag ungefähr (in Millionen)? | 9 | Millionen | Manche Folgen aus Münster kommen auf über 13 Millionen. | Einstellig, in Millionen. | Fast zehn Millionen.
+Wie viele Minuten dauert „Dinner for One“ ungefähr? | 18 | Minuten | „The same procedure as every year, James!“ | Weniger als 20 Minuten. | Mehr als 15 Minuten.
+Wie viele imaginäre Gäste sitzen bei „Dinner for One“ am Tisch? | 4 | Gäste | Sir Toby, Admiral von Schneider, Mr. Pomeroy und Mr. Winterbottom. | Einstellig. | Weniger als fünf.
+Wie oft stolpert Butler James bei „Dinner for One“ über den Tigerkopf? | 11 | Mal | Einmal steigt er am Ende darüber. | Zweistellig. | Mehr als zehn.
+
+# Comics, Zeichentrick und Animationsfilme
+In welchem Jahr hatte Micky Maus ihren ersten Auftritt („Steamboat Willie“)? | 1928 | | Seit 2024 ist diese Fassung von Micky in den USA gemeinfrei. | Ende der 1920er. | Ein Jahr vor dem großen Börsencrash.
+In welchem Jahr erschien das erste „Micky Maus“-Heft in Deutschland? | 1951 | | Im September 1951 – zuerst monatlich. | Anfang der 1950er. | Zwei Jahre nach Gründung der Bundesrepublik.
+In welchem Jahr erschien Superman zum ersten Mal? | 1938 | | Im Heft „Action Comics #1“ – heute Millionen wert. | Ende der 1930er. | Ein Jahr vor dem Zweiten Weltkrieg.
+In welchem Jahr erschien Batman zum ersten Mal? | 1939 | | Ein Jahr nach Superman, in „Detective Comics #27“. | Ende der 1930er. | Ein Jahr nach Superman.
+In welchem Jahr erschien Spider-Man zum ersten Mal? | 1962 | | Erfunden von Stan Lee und Steve Ditko. | Anfang der 1960er. | Ein Jahr nach dem Mauerbau.
+Wie alt wurde Stan Lee, der Erfinder vieler Marvel-Helden? | 95 | Jahre | Er hatte in fast jedem Marvel-Film einen Kurzauftritt. | Älter als 90. | Weniger als 100.
+In welchem Jahr erschien der erste Asterix-Band auf Französisch? | 1961 | | „Asterix der Gallier“ von René Goscinny und Albert Uderzo. | Anfang der 1960er. | Im Jahr des Mauerbaus.
+Wie viele Exemplare wurden von Asterix weltweit ungefähr verkauft (in Millionen)? | 400 | Millionen | Übersetzt in über 100 Sprachen und Dialekte. | Dreistellig. | Mehr als 350 Millionen.
+Wie viele Tim-und-Struppi-Bände stellte Hergé fertig? | 23 | Bände | Ein 24. Band blieb unvollendet. | Zweistellig. | Weniger als zwei Dutzend.
+Wie viele Bände hat „One Piece“ ungefähr (Stand Ende 2025)? | 113 | Bände | Der meistverkaufte Manga aller Zeiten. | Mehr als 100. | Dreistellig.
+Wie viele Exemplare wurden von „One Piece“ ungefähr verkauft (Stand 2026, in Millionen)? | 600 | Millionen | Mehr als jeder andere Comic eines einzelnen Autors. | Mehr als eine halbe Milliarde. | Dreistellig.
+In welchem Jahr erschien „Die Simpsons“ als eigene Serie zum ersten Mal? | 1989 | | Vorher liefen kurze Clips in der „Tracey Ullman Show“. | Ende der 1980er. | Im Jahr des Mauerfalls.
+Wie viele Kinder haben Homer und Marge Simpson? | 3 | Kinder | Bart, Lisa und Maggie. | Einstellig. | Weniger als vier.
+Wie viele Haare hat Homer Simpson auf dem Kopf? | 2 | Haare | Dazu kommt ein Haarkranz am Hinterkopf. | Einstellig. | Weniger als drei.
+In welchem Jahr kam „Toy Story“ ins Kino – der erste komplett computeranimierte Kinofilm? | 1995 | | Produziert von Pixar. | Mitte der 1990er. | Im selben Jahr startete Windows 95.
+In welchem Jahr kam „Der König der Löwen“ (Zeichentrick) ins Kino? | 1994 | | Elton John schrieb die Songs. | Mitte der 1990er. | Ein Jahr vor „Toy Story“.
+Wie viele Milliarden Dollar spielte „Die Eiskönigin 2“ ungefähr ein? | 1,45 | Milliarden $ | Lange der erfolgreichste Animationsfilm. | Mehr als eine Milliarde. | Weniger als 1,5 Milliarden.
+Wie viele Milliarden Dollar spielte „Ne Zha 2“ (2025) ungefähr ein – der erfolgreichste Animationsfilm aller Zeiten? | 2,2 | Milliarden $ | Ein chinesischer Film, der fast nur in China lief. | Mehr als zwei Milliarden. | Weniger als 2,5 Milliarden.
+Wie viele Zeichentrick-Klassiker zählt Disney offiziell ungefähr (Meisterwerke, Stand 2025)? | 64 | Filme | Von „Schneewittchen“ (1937) bis heute. | Mehr als 60. | Weniger als 65.
+Wie viele Schlümpfe wohnen ungefähr im Schlumpfdorf? | 100 | Schlümpfe | Und nur eine Schlumpfine – zumindest am Anfang. | Dreistellig. | Weniger als 200.
+In welchem Jahr erschien das Buch „Die Biene Maja und ihre Abenteuer“ von Waldemar Bonsels? | 1912 | | Die bekannte Zeichentrickserie kam erst 1975. | Anfang des 20. Jahrhunderts. | Zwei Jahre vor dem Ersten Weltkrieg.
+Wie viele Folgen hat die Zeichentrickserie „Die Biene Maja“ (1975)? | 104 | Folgen | Eine deutsch-japanische Koproduktion. | Dreistellig. | Etwas mehr als 100.
+Wie viele Folgen hat „SpongeBob Schwammkopf“ ungefähr (Stand 2025)? | 300 | Folgen | Seit 1999 – er wohnt in einer Ananas unter dem Meer. | Dreistellig. | Eine runde Zahl.
+In welchem Jahr erschien „Shrek“ im Kino? | 2001 | | Er gewann den ersten Oscar für den besten Animationsfilm. | Anfang der 2000er. | Im Jahr der Anschläge vom 11. September.
+Wie viele Oscars für den besten Animationsfilm hat Pixar ungefähr gewonnen (Stand 2025)? | 11 | Oscars | Darunter „Findet Nemo“, „WALL-E“ und „Oben“. | Zweistellig. | Mehr als zehn.
+Wie viele Bilder pro Sekunde haben klassische Zeichentrickfilme meist (gezeichnet)? | 12 | Bilder | Jedes Bild wird zweimal gezeigt – „on twos“. | Zweistellig. | Weniger als 20.
+In welchem Jahr kam „Werner – Beinhart!“ ins Kino? | 1990 | | Nach den Comics von Rötger Feldmann alias Brösel. | Im Jahr der Fußball-WM in Italien. | Im Jahr der Wiedervereinigung.
+
+# Komponisten, Instrumente und Konzertsäle
+In welchem Jahr wurde Beethovens Neunte Sinfonie uraufgeführt? | 1824 | | Beethoven war da schon fast völlig taub. | Im 19. Jahrhundert. | Drei Jahre vor seinem Tod.
+Wie alt war Mozart, als er seine erste Komposition schrieb? | 5 | Jahre | Ein kleines Andante für Klavier. | Einstellig. | Noch nicht im Schulalter.
+Wie viele Konzerte gehören zu Vivaldis „Die vier Jahreszeiten“? | 4 | Konzerte | Für jede Jahreszeit eines. | Einstellig. | Steht im Titel.
+In welchem Jahr fanden die ersten Bayreuther Festspiele statt? | 1876 | | Mit der Uraufführung des kompletten „Rings“. | Im 19. Jahrhundert. | Fünf Jahre nach der Reichsgründung.
+Wie viele Minuten dauert John Cages Stück „4′33″“? | 4,55 | Minuten | Der Pianist spielt keinen einzigen Ton. | Fast fünf Minuten. | Steht im Titel.
+Wie viele Musiker hat ein großes Sinfonieorchester ungefähr? | 100 | Musiker | Davon sind die meisten Streicher. | Dreistellig. | Eine runde Zahl.
+Wie viele Pedale hat ein Konzertflügel? | 3 | Pedale | Das rechte lässt die Töne nachklingen. | Einstellig. | Weniger als vier.
+Wie viele Meter Rohr hat ein Waldhorn ungefähr (ausgerollt)? | 3,7 | m | Aufgewickelt passt es in die Hände. | Mehr als drei Meter. | Weniger als vier Meter.
+In welchem Jahr wurde die Elbphilharmonie eröffnet? | 2017 | | Geplant waren Kosten von 77 Millionen Euro – am Ende waren es 866 Millionen. | Ende der 2010er. | Drei Jahre vor der Corona-Pandemie.
+Wie viele Jahre alt wurde Giuseppe Verdi? | 87 | Jahre | Er komponierte unter anderem „Aida“ und „La Traviata“. | Zweistellig. | Weniger als 90.
+Wie viele Walzer komponierte Johann Strauss (Sohn) ungefähr? | 150 | Walzer | Der bekannteste: „An der schönen blauen Donau“. | Dreistellig. | Mehr als 100.
+Wie viele Ungarische Tänze schrieb Johannes Brahms? | 21 | Tänze | Ursprünglich für Klavier zu vier Händen. | Zweistellig. | Mehr als 20.
+
+# Bands, Festivals und Rekorde der Musikgeschichte
+In welchem Jahr gründeten sich die Rolling Stones? | 1962 | | Mick Jagger und Keith Richards kannten sich schon aus der Grundschule. | Anfang der 1960er. | Ein Jahr nach dem Mauerbau.
+Wie alt war Mick Jagger, als er 2016 zum achten Mal Vater wurde? | 73 | Jahre | Die Rolling Stones touren bis heute. | Zweistellig. | Mehr als 70.
+In welchem Jahr gründeten sich Rammstein? | 1994 | | In Berlin – Sänger Till Lindemann war früher Leistungsschwimmer. | Mitte der 1990er. | Vier Jahre nach der Wiedervereinigung.
+In welchem Jahr gründeten sich Die Toten Hosen? | 1982 | | In Düsseldorf – ihr größter Hit wurde „Tage wie diese“. | Anfang der 1980er. | Im Jahr der ersten Kanzlerschaft Helmut Kohls.
+In welchem Jahr gründeten sich Die Ärzte? | 1982 | | In Berlin – „Die beste Band der Welt“, wie sie selbst sagen. | Anfang der 1980er. | Im selben Jahr wie Die Toten Hosen.
+In welchem Jahr gründeten sich die Scorpions? | 1965 | | In Hannover – „Wind of Change“ wurde zur Hymne der Wende. | Mitte der 1960er. | Noch vor 1970.
+Wie viele Exemplare verkaufte „Wind of Change“ von den Scorpions ungefähr (in Millionen)? | 14 | Millionen | Eine der meistverkauften Singles eines deutschen Künstlers. | Zweistellig. | Mehr als zwölf.
+In welchem Jahr erschien Nirvanas „Nevermind“? | 1991 | | Mit „Smells Like Teen Spirit“ – das Album verdrängte Michael Jackson von Platz eins. | Anfang der 1990er. | Ein Jahr nach der Wiedervereinigung.
+Wie alt wurde Kurt Cobain? | 27 | Jahre | Wie Jimi Hendrix, Janis Joplin, Jim Morrison und Amy Winehouse – der „Club 27“. | Zweistellig. | Mehr als 25.
+Wie viele Mitglieder hatten Led Zeppelin? | 4 | Mitglieder | Robert Plant, Jimmy Page, John Paul Jones und John Bonham. | Einstellig. | Weniger als fünf.
+In welchem Jahr gründete sich U2 in Dublin? | 1976 | | Damals waren die Mitglieder noch Schüler. | Mitte der 1970er. | Noch vor 1980.
+In welchem Jahr gründete sich Metallica? | 1981 | | In Los Angeles. | Anfang der 1980er. | Noch vor 1985.
+Wie viele Menschen sahen Coldplays „Music of the Spheres“-Tour ungefähr (in Millionen)? | 13 | Millionen | Eine der erfolgreichsten Tourneen aller Zeiten. | Zweistellig. | Mehr als zwölf.
+In welchem Jahr fand das erste Rock am Ring statt? | 1985 | | Auf dem Nürburgring in der Eifel. | Mitte der 1980er. | Noch vor 1990.
+In welchem Jahr fand das erste Wacken Open Air statt? | 1990 | | Damals mit rund 800 Besuchern – heute sind es über 80.000. | Eine runde Jahreszahl. | Im Jahr der Wiedervereinigung.
+Wie viele Tonträger haben die Beatles ungefähr verkauft (in Millionen)? | 600 | Millionen | Die erfolgreichste Band aller Zeiten. | Dreistellig. | Eine runde Zahl.
+
+# Musical, Theater, Oper und Ballett
+In welchem Jahr hatte „Cats“ in London Premiere? | 1981 | | Nach Gedichten von T. S. Eliot. | Anfang der 1980er. | Im selben Jahr startete im ZDF das „Traumschiff“.
+Wie viele Jahre lief „Cats“ ununterbrochen im Londoner West End? | 21 | Jahre | Bis 2002 – fast 9.000 Vorstellungen. | Zweistellig. | Mehr als 20.
+In welchem Jahr hatte „Das Phantom der Oper“ in London Premiere? | 1986 | | Es läuft dort bis heute. | Mitte der 1980er. | Im Jahr der Tschernobyl-Katastrophe.
+In welchem Jahr hatte „Der König der Löwen“ in Hamburg Premiere? | 2001 | | Seitdem läuft es ununterbrochen im Theater im Hafen. | Anfang der 2000er. | Ein Jahr nach der Jahrtausendwende.
+In welchem Jahr hatte „Starlight Express“ in Bochum Premiere? | 1988 | | Die Darsteller fahren auf Rollschuhen – es läuft bis heute. | Ende der 1980er. | Ein Jahr vor dem Mauerfall.
+In welchem Jahr hatte das Musical „Mamma Mia!“ in London Premiere? | 1999 | | Mit den Songs von ABBA. | Ende der 1990er. | Ein Jahr vor der Jahrtausendwende.
+In welchem Jahr wurde Mozarts „Die Zauberflöte“ uraufgeführt? | 1791 | | Wenige Wochen vor Mozarts Tod. | Ende des 18. Jahrhunderts. | Im Todesjahr Mozarts.
+In welchem Jahr wurde Tschaikowskis „Schwanensee“ uraufgeführt? | 1877 | | Die Premiere in Moskau war zunächst ein Misserfolg. | Im 19. Jahrhundert. | Sechs Jahre nach der Reichsgründung.
+In welchem Jahr wurde „Der Nussknacker“ uraufgeführt? | 1892 | | In Sankt Petersburg – heute ein Weihnachtsklassiker. | Ende des 19. Jahrhunderts. | In den 1890ern.
+Wie viele Akte hat Shakespeares „Hamlet“? | 5 | Akte | Sein längstes Theaterstück. | Einstellig. | Weniger als sieben.
+Wie viele Stunden dauert eine ungekürzte „Hamlet“-Aufführung ungefähr? | 4 | Stunden | Deshalb wird meist gekürzt. | Einstellig. | Weniger als fünf.
+Wie viele Opern schrieb Mozart ungefähr? | 22 | Opern | Darunter „Don Giovanni“ und „Die Hochzeit des Figaro“. | Zweistellig. | Mehr als 20.
+Wie viele öffentlich getragene Theater gibt es in Deutschland ungefähr? | 140 | Theater | Dazu kommen rund 200 Privattheater – eine der dichtesten Theaterlandschaften der Welt. | Dreistellig. | Mehr als 100.
+Wie viele Plätze hat die Mailänder Scala ungefähr? | 2000 | Plätze | Eines der berühmtesten Opernhäuser der Welt. | Vierstellig. | Eine runde Zahl.
+In welchem Jahr wurde die Semperoper in Dresden (in ihrer heutigen Form) eröffnet? | 1878 | | Nach der Zerstörung 1945 erst 1985 wiedereröffnet. | Im 19. Jahrhundert. | Sieben Jahre nach der Reichsgründung.
+Wie viele Pirouetten dreht der schwarze Schwan in „Schwanensee“ im berühmten Solo? | 32 | Fouettés | Die „32 Fouettés“ sind eine der schwersten Stellen im Ballett. | Zweistellig. | Mehr als 30.
+In welchem Jahr hatte das Musical „Hamilton“ am Broadway Premiere? | 2015 | | Über die Gründerväter der USA – mit Hip-Hop. | Mitte der 2010er. | Ein Jahr nach der Fußball-WM in Brasilien.
+Wie viele Tony Awards gewann „Hamilton“? | 11 | Tonys | Bei 16 Nominierungen – ein Rekord. | Zweistellig. | Mehr als zehn.
+Wie viele Oberammergauer Bürger wirken ungefähr bei den Passionsspielen mit? | 2000 | Mitwirkende | Seit 1634 – alle zehn Jahre. | Vierstellig. | Eine runde Zahl.
+Seit welchem Jahr finden die Oberammergauer Passionsspiele statt? | 1634 | | Ein Gelübde nach einer Pestwelle. | Im 17. Jahrhundert. | Mitten im Dreißigjährigen Krieg.
+Wie viele Stunden dauert eine Aufführung der Oberammergauer Passionsspiele ungefähr (reine Spielzeit)? | 5 | Stunden | Dazwischen gibt es eine lange Abendessen-Pause. | Einstellig. | Mehr als drei.
+
+# Manga, Anime, Comics und Zeichentrickserien
+In welchem Jahr erschien das erste Kapitel von „One Piece“? | 1997 | | Der Manga läuft bis heute und ist der meistverkaufte aller Zeiten. | Ende der 1990er. | Im selben Jahr erschien der erste Harry-Potter-Band.
+In welchem Jahr startete der Manga „Dragon Ball“? | 1984 | | Von Akira Toriyama – inspiriert von der chinesischen „Reise nach Westen“. | Mitte der 1980er. | Im Jahr der ersten E-Mail in Deutschland.
+Wie viele Dragon Balls muss man sammeln, um den Drachen Shenlong zu rufen? | 7 | Kugeln | Dann darf man sich etwas wünschen. | Einstellig. | Mehr als sechs.
+Wie viele Bände hat der Manga „Naruto“? | 72 | Bände | Erschienen von 1999 bis 2014. | Zweistellig. | Mehr als 70.
+In welchem Jahr gewann „Chihiros Reise ins Zauberland“ den Oscar als bester Animationsfilm? | 2003 | | Bis heute einer der erfolgreichsten Filme Japans. | Anfang der 2000er. | Im Jahr des Irakkriegs.
+In welchem Jahr wurde das japanische Studio Ghibli gegründet? | 1985 | | Mitgegründet von Hayao Miyazaki. | Mitte der 1980er. | Im Jahr, in dem Michail Gorbatschow an die Macht kam.
+In welchem Jahr erschien das erste „Lustige Taschenbuch“ in Deutschland? | 1967 | | Mit Geschichten von Donald Duck und Micky Maus. | Ende der 1960er. | Zwei Jahre vor der Mondlandung.
+Wie viele Folgen haben „Die Simpsons“ ungefähr (Stand 2025)? | 790 | Folgen | Die am längsten laufende Zeichentrickserie der USA. | Dreistellig. | Weniger als 800.
+In welchem Jahr startete „SpongeBob Schwammkopf“? | 1999 | | Erfunden von einem Meeresbiologen. | Ende der 1990er. | Im Jahr, in dem der Euro als Buchgeld eingeführt wurde.
+In welchem Jahr startete „South Park“? | 1997 | | Die erste Folge wurde mit Papier-Ausschnitten animiert. | Ende der 1990er. | Im selben Jahr starb Prinzessin Diana.
+In welchem Jahr kam „Pokémon“ als Anime-Serie in Japan ins Fernsehen? | 1997 | | Eine Folge löste bei Hunderten Kindern Anfälle aus. | Ende der 1990er. | Ein Jahr nach den ersten Pokémon-Spielen für den Game Boy.
+
+# Trompete, Saxofon, Schlagzeug, Dudelsack und Co.
+Wie viele Ventile hat eine klassische Trompete? | 3 | Ventile | Damit lassen sich alle Töne der Tonleiter spielen. | Einstellig. | Weniger als vier.
+Wie viele Meter Rohr hat eine Trompete ungefähr (ausgerollt)? | 1,4 | m | Gewickelt passt sie in einen kleinen Koffer. | Mehr als ein Meter. | Weniger als anderthalb Meter.
+Wie viele Meter Rohr hat eine Tuba ungefähr (ausgerollt)? | 5,5 | m | Das tiefste Blechblasinstrument im Orchester. | Mehr als fünf Meter. | Weniger als sechs Meter.
+In welchem Jahr ließ Adolphe Sax das Saxofon patentieren? | 1846 | | Obwohl aus Metall, zählt es zu den Holzblasinstrumenten. | Mitte des 19. Jahrhunderts. | Noch vor 1850.
+Wie viele Saiten hat ein Kontrabass meistens? | 4 | Saiten | Er ist rund zwei Meter groß. | Einstellig. | Weniger als fünf.
+Wie viele Pfeifen hat ein schottischer Dudelsack (Great Highland Bagpipe)? | 4 | Pfeifen | Drei Bordunpfeifen und eine Spielpfeife. | Einstellig. | Weniger als fünf.
+Wie viele Bassknöpfe hat ein großes Akkordeon? | 120 | Knöpfe | Daher spricht man von einem „120-Bass-Akkordeon“. | Dreistellig. | Mehr als 100.
+Wie viele Löcher hat eine klassische Blockflöte (inklusive Daumenloch)? | 8 | Löcher | Das meistgelernte Instrument an deutschen Grundschulen. | Einstellig. | Mehr als sieben.
+Wie viele Saiten hat ein Klavier ungefähr? | 230 | Saiten | Viele Töne werden von zwei oder drei Saiten gleichzeitig gespielt. | Dreistellig. | Mehr als 200.
+Wie viele Zentimeter lang ist eine Sopranblockflöte ungefähr? | 32 | cm | Die Bassblockflöte ist fast einen Meter lang. | Zweistellig. | Mehr als 30.
+In welchem Jahr baute Bartolomeo Cristofori ungefähr das erste Klavier (Pianoforte)? | 1700 | | Anders als das Cembalo konnte es laut und leise spielen – daher der Name. | Eine runde Jahreszahl. | Um die Jahrhundertwende.
+
+# Verschiedenes
+Wie viele Tasten hat ein klassisches Klavier? | 88 | Tasten | 52 weiße und 36 schwarze. | Die Tastatur umfasst gut sieben Oktaven. | Davon sind 52 weiß.
+Wie viele Jahre lief „Wetten, dass..?“ in seiner ursprünglichen Ära (1981 bis 2014)? | 33 | Jahre | | Moderiert haben u. a. Frank Elstner, Thomas Gottschalk und Markus Lanz. | Mehr als drei Jahrzehnte.
+Wie viele Werke komponierte Johann Sebastian Bach ungefähr (laut BWV-Verzeichnis)? | 1100 | Werke | Das Bach-Werke-Verzeichnis umfasst über 1.000 Nummern. | Vierstellig. | Knapp über 1.000.
+Wie viele Kinder hatte Johann Sebastian Bach? | 20 | Kinder | Nur zehn davon erreichten das Erwachsenenalter. | Zweistellig. | Eine runde Zahl.
+Wie viele Opern schrieb Richard Wagner für den „Ring des Nibelungen“? | 4 | Opern | Zusammen dauern sie rund 15 Stunden. | Der Zyklus ist eine Tetralogie. | Einstellig.
+Wie viele Stunden dauert der komplette „Ring des Nibelungen“ ungefähr? | 15 | Stunden | Aufgeführt an vier Abenden. | Verteilt auf vier Abende. | Zweistellig.
+Wie viele Noten hat eine Oktave in der westlichen Musik (Halbtöne)? | 12 | Halbtöne | Auf dem Klavier: sieben weiße und fünf schwarze Tasten. | Sieben weiße plus fünf schwarze Tasten. | Ein Dutzend.
+Wie viele Linien hat ein Notensystem? | 5 | Linien | Die Noten sitzen auf und zwischen den Linien. | Einstellig. | Mehr als vier.
+Wie viele Oscars hat Meryl Streep gewonnen? | 3 | Oscars | Bei 21 Nominierungen – Rekord. | Einstellig. | Weniger als fünf.
+Wie oft wurde Meryl Streep für den Oscar nominiert? | 21 | Nominierungen | Mehr als jede andere Schauspielerin oder jeder Schauspieler. | Mehr als 20. | Gewonnen hat sie nur dreimal.
+Wie viele Oscars hat Katharine Hepburn als Hauptdarstellerin gewonnen? | 4 | Oscars | Rekord für Schauspielerinnen und Schauspieler. | Einstellig. | Einer mehr als Meryl Streep.
+Wie viele Kilogramm wiegt eine Oscar-Statuette ungefähr? | 3,9 | kg | Sie ist 34 cm hoch und vergoldet. | Fast vier Kilogramm. | Mehr als 3,5 kg.
+Wie viele Zentimeter ist eine Oscar-Statuette hoch? | 34 | cm | Sie wiegt fast vier Kilogramm. | Etwa so hoch wie ein Lineal lang ist – etwas mehr. | Weniger als 40 cm.
+Wie viele Vorstellungen hatte „Das Phantom der Oper“ am Broadway insgesamt? | 13981 | Vorstellungen | Von 1988 bis 2023 – das am längsten gespielte Broadway-Musical. | Fünfstellig. | Weniger als 15.000.
+Wie viele Luftballons besingt Nena in ihrem Hit? | 99 | Luftballons | Auf ihrem Weg zum Horizont. | Zweistellig. | Knapp unter 100.
+Wie viele Brücken muss man laut Peter Maffay überqueren? | 7 | Brücken | „Über sieben Brücken musst du gehn“. | Einstellig. | Mehr als fünf.
+Wie alt ist man laut Udo Jürgens, wenn das Leben anfängt? | 66 | Jahre | „Mit 66 Jahren, da fängt das Leben an.“ | Zweistellig. | Zweimal dieselbe Ziffer.
+Wie viele Folgen hat eine Staffel der Serie „24“ mit Jack Bauer? | 24 | Folgen | Jede Folge entspricht einer Stunde. | Steht im Titel. | Zwei Dutzend.
+Wie viele kleine Jägermeister gibt es im Lied der Toten Hosen zu Beginn? | 10 | Jägermeister | Am Ende bleibt keiner übrig. | Zweistellig. | Eine runde Zahl.
+Wie viele Kilogramm wiegt ein Klavier ungefähr (aufrecht)? | 250 | kg | Ein Konzertflügel wiegt rund 500 kg. | Dreistellig. | Weniger als 300 kg.
+Wie viele Kilogramm wiegt ein Konzertflügel ungefähr? | 500 | kg | Seine Saiten stehen unter rund 20 Tonnen Zugspannung. | Dreistellig. | Weniger als 600 kg.
+Wie viele Minuten dauert ein Kinofilm im Schnitt ungefähr? | 120 | Minuten | Filme werden in den letzten Jahrzehnten immer länger. | Dreistellig. | Weniger als zweieinhalb Stunden.
+Wie viele Stunden dauert die Oscar-Verleihung im Fernsehen ungefähr? | 3,5 | Stunden | Die längste Show 2002 dauerte über vier Stunden. | Mehr als drei Stunden. | Weniger als vier Stunden.
+In welchem Jahr lief die erste Folge des „Sandmännchens“ im DDR-Fernsehen? | 1959 | | Wenige Tage vor dem westdeutschen Sandmann. | Ende der 1950er. | Kurz vor 1960.
+In welchem Jahr startete der „Tigerenten Club“ in der ARD? | 1996 | | Benannt nach Janoschs Tigerente. | Mitte der 1990er. | In der zweiten Hälfte der 1990er.
+In welchem Jahr lief die erste Folge der „Teletubbies“ in Großbritannien? | 1997 | | Ah-oh! | Ende der 1990er. | Kurz vor der Jahrtausendwende.
+In welchem Jahr erschien der Spielfilm „Pokémon – Der Film“ in den deutschen Kinos? | 2000 | | Mit Mewtu als Gegenspieler. | Eine runde Jahreszahl. | Kurz nach dem Deutschlandstart der Game-Boy-Spiele.

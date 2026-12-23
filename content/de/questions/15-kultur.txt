@@ -1,0 +1,272 @@
+# Eingebaute Fragen – Format: Frage | Antwort | Einheit | Info | Hinweis 1 | Hinweis 2
+# Hinweis 1 gibt Kontext oder einen Vergleich, Hinweis 2 grenzt deutlicher ein (beide nur für Quiz Poker).
+@titel: Kunst & Kultur
+@beschreibung: Bücher, Malerei, Sprache, Märchen, Religion und Feste
+@icon: 🎨
+@reihenfolge: 15
+
+# Museen, Bauwerke, Bücher und Sprache
+Wie viele Zentimeter ist die Mona Lisa hoch? | 77 | cm | Sie ist nur 77 × 53 cm groß – viele Besucher sind enttäuscht. | Kleiner, als die meisten denken. | Weniger als 80 cm.
+In welchem Jahr wurde die Mona Lisa aus dem Louvre gestohlen? | 1911 | | Erst danach wurde sie richtig weltberühmt – zurück kam sie 1913. | Anfang des 20. Jahrhunderts. | Drei Jahre vor dem Ersten Weltkrieg.
+Wie viele Besucher hatte der Louvre 2024 ungefähr (in Millionen)? | 8,7 | Millionen | Das meistbesuchte Kunstmuseum der Welt. | Mehr als acht Millionen. | Weniger als neun Millionen.
+Wie viele Bilder malte Vincent van Gogh ungefähr? | 860 | Gemälde | Zu Lebzeiten verkaufte er angeblich nur ein einziges. | Dreistellig. | Mehr als 800.
+Wie viele Gemälde verkaufte Vincent van Gogh zu Lebzeiten nachweislich? | 1 | Gemälde | „Der rote Weinberg“ – für 400 Francs. | Ein trauriger Rekord. | Weniger als zwei.
+Wie viele Jahre arbeitete Michelangelo ungefähr an der Decke der Sixtinischen Kapelle? | 4 | Jahre | Von 1508 bis 1512 – meist im Stehen, nicht im Liegen. | Einstellig. | Weniger als fünf Jahre.
+Wie viele Theaterstücke schrieb William Shakespeare ungefähr? | 37 | Stücke | Dazu kommen 154 Sonette. | Mehr als 30. | Weniger als 40.
+Wie viele Sonette schrieb Shakespeare? | 154 | Sonette | Das berühmteste beginnt mit „Shall I compare thee to a summer's day?“ | Dreistellig. | Mehr als 150.
+Wie viele Märchen enthält die letzte Ausgabe der Grimm'schen Kinder- und Hausmärchen (1857)? | 200 | Märchen | Dazu kommen zehn Kinderlegenden. | Dreistellig und rund. | Mehr als 150.
+Wie viele Bücher hat die Bibel (evangelische Ausgabe, ohne Apokryphen)? | 66 | Bücher | 39 im Alten und 27 im Neuen Testament. | Mehr als 60. | Weniger als 70.
+Wie viele Seiten hat „Krieg und Frieden“ von Tolstoi in einer üblichen Ausgabe ungefähr? | 1500 | Seiten | Je nach Ausgabe 1.200 bis 2.000 Seiten. | Vierstellig. | Weniger als 2.000.
+Wie viele Exemplare wurden vom „Kleinen Prinzen“ ungefähr verkauft (in Millionen)? | 200 | Millionen | Übersetzt in über 500 Sprachen – mehr als jedes andere Buch außer der Bibel. | Dreistellig. | Eine runde Zahl.
+In wie viele Sprachen wurde „Der kleine Prinz“ ungefähr übersetzt? | 600 | Sprachen und Dialekte | Das meistübersetzte Buch nach der Bibel. | Dreistellig. | Mehr als 500.
+Wie viele Bände hat die Brockhaus Enzyklopädie in ihrer letzten gedruckten Auflage (21. Auflage)? | 30 | Bände | Gedruckt 2005/2006 – danach gab es nur noch digitale Ausgaben. | Eine runde Zahl. | Zweistellig.
+Wie viele Artikel hat die deutschsprachige Wikipedia ungefähr (Stand 2025, in Millionen)? | 3 | Millionen | Die englische Wikipedia hat mehr als doppelt so viele. | Weniger als die englische (7 Millionen). | Einstellig.
+Wie viele Artikel hat die englischsprachige Wikipedia ungefähr (Stand 2025, in Millionen)? | 7 | Millionen | Die größte Sprachversion. | Mehr als doppelt so viele wie die deutsche. | Einstellig.
+Wie viele Muttersprachler hat Deutsch weltweit ungefähr (in Millionen)? | 95 | Millionen | Vor allem in Deutschland, Österreich, der Schweiz, Liechtenstein und Luxemburg. | Mehr als Einwohner in Deutschland. | Knapp unter 100 Millionen.
+Wie viele Schriftzeichen muss man in China ungefähr kennen, um eine Zeitung lesen zu können? | 3000 | Zeichen | Insgesamt gibt es über 50.000 Zeichen. | Vierstellig. | Eine runde Zahl.
+Wie viele Buchstaben hat das hawaiische Alphabet? | 13 | Buchstaben | Fünf Vokale und acht Konsonanten (inklusive Glottisschlag). | Halb so viele wie das deutsche. | Eine Unglückszahl.
+Wie viele Buchstaben hat der längste Ortsname der Welt (in Neuseeland, Kurzform)? | 85 | Buchstaben | Taumatawhakatangihangakoauauotamateaturipukakapikimaungahoronukupokaiwhenuakitanatahu. | Zweistellig. | Mehr als 80.
+Wie viele Besucher hat die Documenta in Kassel ungefähr (2022)? | 738000 | Besucher | Die Weltkunstausstellung findet alle fünf Jahre statt. | Sechsstellig. | Weniger als eine Million.
+Alle wie viele Jahre findet die Documenta in Kassel statt? | 5 | Jahre | Die erste war 1955. | Einstellig. | Seltener als alle vier Jahre.
+
+# Sprachen, Wörter, Buchstaben und Schriften
+Wie viele Sprachen gibt es weltweit ungefähr (laut Ethnologue, 2025)? | 7100 | Sprachen | Fast die Hälfte davon ist vom Aussterben bedroht. | Vierstellig. | Mehr als 7.000.
+Wie viele Menschen sprechen Englisch ungefähr (Mutter- und Fremdsprache, in Milliarden)? | 1,5 | Milliarden | Die meistgesprochene Sprache der Welt, wenn man Fremdsprachler mitzählt. | Mehr als eine Milliarde. | Weniger als zwei Milliarden.
+Wie viele Menschen sprechen Mandarin als Muttersprache ungefähr (in Millionen)? | 940 | Millionen | Die Sprache mit den meisten Muttersprachlern. | Fast eine Milliarde. | Dreistellig.
+Wie viele Menschen lernen weltweit ungefähr Deutsch als Fremdsprache (in Millionen)? | 15 | Millionen | Laut Goethe-Institut. | Zweistellig, in Millionen. | Mehr als zehn Millionen.
+In wie vielen Ländern ist Deutsch Amtssprache? | 6 | Länder | Deutschland, Österreich, Schweiz, Liechtenstein, Luxemburg und Belgien. | Einstellig. | Mehr als fünf.
+In wie vielen Ländern ist Englisch Amtssprache ungefähr? | 59 | Länder | Mehr als jede andere Sprache. | Mehr als 50. | Weniger als 60.
+In wie vielen Ländern ist Spanisch Amtssprache? | 20 | Länder | Dazu kommt Puerto Rico als US-Außengebiet. | Zweistellig. | Eine runde Zahl.
+Wie viele Buchstaben hat das russische (kyrillische) Alphabet? | 33 | Buchstaben | Sieben mehr als das lateinische Alphabet. | Mehr als 30. | Weniger als 35.
+Wie viele Buchstaben hat das griechische Alphabet? | 24 | Buchstaben | Von Alpha bis Omega. | Weniger als das deutsche (26). | Mehr als 20.
+Wie viele Zeichen hat die japanische Silbenschrift Hiragana ungefähr (Grundzeichen)? | 46 | Zeichen | Dazu kommen Katakana und Tausende Kanji. | Mehr als 40. | Weniger als 50.
+Wie viele Wörter versteht ein durchschnittlicher deutscher Erwachsener ungefähr (passiver Wortschatz)? | 50000 | Wörter | Aktiv benutzt man nur einen Bruchteil davon. | Fünfstellig. | Eine runde Zahl.
+Wie viele neue Wörter kamen 2024 ungefähr in den Rechtschreib-Duden (29. Auflage)? | 3000 | Wörter | Zum Beispiel „Ampelkoalition“ und „Klimakleber“. | Vierstellig. | Eine runde Zahl.
+In welchem Jahr erschien der erste Duden? | 1880 | | Konrad Duden verzeichnete damals rund 27.000 Wörter. | Ende des 19. Jahrhunderts. | Eine runde Jahreszahl.
+In welchem Jahr wurde die große deutsche Rechtschreibreform beschlossen? | 1996 | | Aus „daß“ wurde „dass“ – nach langen Streitigkeiten. | Mitte der 1990er. | Noch vor der Jahrtausendwende.
+Wie oft kommt der Buchstabe E in deutschen Texten ungefähr vor (in Prozent)? | 17 | % | Der häufigste Buchstabe im Deutschen. | Zweistellig. | Mehr als 15 Prozent.
+In wie viele Sprachen wurde die Bibel ganz übersetzt (Stand 2024)? | 750 | Sprachen | Teile davon gibt es in über 3.700 Sprachen. | Dreistellig. | Weniger als 1.000.
+Wie viele Wörter hat „Harry Potter und der Stein der Weisen“ im Original ungefähr? | 77000 | Wörter | Der längste Band, „Orden des Phönix“, hat mehr als dreimal so viele. | Fünfstellig. | Weniger als 80.000.
+Wie viele Wörter schrieb Shakespeare ungefähr insgesamt (in seinen Werken)? | 885000 | Wörter | Er verwendete rund 30.000 verschiedene Wörter. | Sechsstellig. | Weniger als eine Million.
+Wie viele Wörter benutzt ein Mensch ungefähr in einer Minute normaler Sprache? | 130 | Wörter | Nachrichtensprecher etwas schneller. | Dreistellig. | Mehr als 100.
+Wie viele Wörter liest ein geübter Erwachsener ungefähr pro Minute? | 250 | Wörter | Schnellleser schaffen deutlich mehr – verstehen aber weniger. | Dreistellig. | Weniger als 300.
+Wie viele Punkte hat ein Zeichen in der Blindenschrift (Braille) maximal? | 6 | Punkte | Damit lassen sich 64 Kombinationen bilden. | Einstellig. | Weniger als acht.
+Wie viele Zeichen kann man in der Brailleschrift mit sechs Punkten darstellen (inklusive Leerzeichen)? | 64 | Kombinationen | Zwei hoch sechs. | Zweistellig. | Mehr als 50.
+Wie viel Prozent der Deutschen sprechen laut Umfragen ungefähr einen Dialekt? | 50 | % | Am meisten in Bayern, am wenigsten in Norddeutschland. | Etwa die Hälfte. | Eine runde Zahl.
+Wie viele Menschen sprechen ungefähr Plattdeutsch (in Millionen)? | 2,5 | Millionen | Plattdeutsch ist als Regionalsprache anerkannt. | Einstellig, in Millionen. | Weniger als drei Millionen.
+Wie viele Menschen sprechen ungefähr Sorbisch? | 60000 | Menschen | Eine slawische Sprache in der Lausitz. | Fünfstellig. | Weniger als 100.000.
+Wie viele Muttersprachler hat das Rätoromanische ungefähr? | 40000 | Menschen | Eine der vier Landessprachen der Schweiz. | Fünfstellig. | Eine runde Zahl.
+
+# Bücher, Autoren und Literatur
+In welchem Jahr erschien Goethes „Faust. Der Tragödie erster Teil“? | 1808 | | Goethe arbeitete fast 60 Jahre an seinem Faust. | Anfang des 19. Jahrhunderts. | Kurz nach 1800.
+Wie alt wurde Johann Wolfgang von Goethe? | 82 | Jahre | Er starb 1832 in Weimar. | Älter als 80. | Weniger als 85.
+In welchem Jahr erschien „Die Leiden des jungen Werthers“? | 1774 | | Der Roman löste eine regelrechte Werther-Mode aus. | Im 18. Jahrhundert. | Zwei Jahre vor der US-Unabhängigkeit.
+In welchem Jahr veröffentlichten die Brüder Grimm den ersten Band ihrer Märchen? | 1812 | | Die „Kinder- und Hausmärchen“. | Anfang des 19. Jahrhunderts. | Drei Jahre vor der Schlacht von Waterloo.
+In welchem Jahr erschien „Max und Moritz“ von Wilhelm Busch? | 1865 | | Eine Bildergeschichte in sieben Streichen. | Mitte des 19. Jahrhunderts. | Sechs Jahre vor der Reichsgründung.
+Wie viele Streiche spielen Max und Moritz? | 7 | Streiche | Der letzte endet in der Mühle. | Einstellig. | Mehr als sechs.
+In welchem Jahr bekam Thomas Mann den Literaturnobelpreis? | 1929 | | Vor allem für „Die Buddenbrooks“. | Ende der 1920er. | Im Jahr des großen Börsencrashs.
+Wie viele deutschsprachige Literaturnobelpreisträger gibt es ungefähr (Stand 2025)? | 14 | Preisträger | Zuletzt Peter Handke 2019. | Zweistellig. | Mehr als zwölf.
+In welchem Jahr erschien „Die unendliche Geschichte“ von Michael Ende? | 1979 | | Das Buch ist zum Teil in roter und grüner Schrift gedruckt. | Ende der 1970er. | Im selben Jahr kam der erste Walkman auf den Markt.
+In welchem Jahr erschien „Momo“ von Michael Ende? | 1973 | | Die grauen Herren stehlen den Menschen die Zeit. | Anfang der 1970er. | Sechs Jahre vor „Die unendliche Geschichte“.
+In welchem Jahr erschien „Pippi Langstrumpf“ zum ersten Mal? | 1945 | | Auf Schwedisch – geschrieben für Astrid Lindgrens kranke Tochter. | Im letzten Kriegsjahr. | Mitte der 1940er.
+In welchem Jahr erschien „Der Herr der Ringe“ (erster Band)? | 1954 | | Tolkien arbeitete über zwölf Jahre daran. | Mitte der 1950er. | Im Jahr des „Wunders von Bern“.
+In welchem Jahr erschien „Der kleine Prinz“? | 1943 | | Zuerst in New York – auf Englisch und Französisch. | Während des Zweiten Weltkriegs. | Zwei Jahre vor Kriegsende.
+In welchem Jahr erschien George Orwells „1984“? | 1949 | | Er schrieb es auf einer schottischen Insel. | Ende der 1940er. | Im Jahr der Gründung der Bundesrepublik.
+In welchem Jahr erschien „Don Quijote“ (erster Teil)? | 1605 | | Gilt als erster moderner Roman. | Anfang des 17. Jahrhunderts. | Kurz nach 1600.
+Wie viele „Fünf Freunde“-Bücher schrieb Enid Blyton? | 21 | Bücher | Die Reihe wurde später von anderen Autoren fortgesetzt. | Zweistellig. | Mehr als 20.
+Wie viele Bücher schrieb Enid Blyton ungefähr insgesamt? | 700 | Bücher | Eine der produktivsten Autorinnen aller Zeiten. | Dreistellig. | Eine runde Zahl.
+Wie viele Bücher hat Agatha Christie ungefähr verkauft (in Milliarden)? | 2 | Milliarden | Nur Shakespeare und die Bibel verkauften sich öfter. | Einstellig, in Milliarden. | Mehr als eine Milliarde.
+Wie viele Kriminalromane schrieb Agatha Christie ungefähr? | 66 | Romane | Dazu viele Kurzgeschichten und Theaterstücke. | Mehr als 60. | Weniger als 70.
+Wie viele Jahre lief Agatha Christies Theaterstück „Die Mausefalle“ in London ununterbrochen (bis 2020)? | 67 | Jahre | Das am längsten gespielte Theaterstück der Welt. | Mehr als 60 Jahre. | Fast 70 Jahre.
+Wie viele Bücher werden in Deutschland ungefähr pro Jahr neu veröffentlicht (Erstauflagen, in Tausend)? | 60 | Tausend | Laut Börsenverein des Deutschen Buchhandels. | Zweistellig, in Tausend. | Eine runde Zahl.
+Wie viele Besucher hat die Frankfurter Buchmesse ungefähr? | 230000 | Besucher | Die größte Buchmesse der Welt. | Sechsstellig. | Mehr als 200.000.
+Wie viele Bücher besitzt die Deutsche Nationalbibliothek ungefähr (Medien, in Millionen)? | 50 | Millionen | Von jedem deutschen Buch müssen zwei Exemplare abgegeben werden. | Zweistellig, in Millionen. | Eine runde Zahl.
+Wie viele Medien besitzt die Library of Congress in Washington ungefähr (in Millionen)? | 178 | Millionen | Die größte Bibliothek der Welt. | Dreistellig. | Weniger als 200 Millionen.
+Wie viele Exemplare wurden von „Das Parfum“ ungefähr verkauft (in Millionen)? | 20 | Millionen | Patrick Süskinds Roman stand neun Jahre auf der Bestsellerliste. | Zweistellig, in Millionen. | Eine runde Zahl.
+Wie viele Exemplare wurden von „Der Name der Rose“ ungefähr verkauft (in Millionen)? | 50 | Millionen | Umberto Ecos Klosterkrimi von 1980. | Zweistellig, in Millionen. | Eine runde Zahl.
+Wie viele Jahre arbeitete J. R. R. Tolkien ungefähr an „Der Herr der Ringe“? | 12 | Jahre | Von 1937 bis 1949. | Zweistellig. | Mehr als zehn.
+Wie viele Jahre alt war Mary Shelley, als sie „Frankenstein“ schrieb? | 18 | Jahre | Die Idee kam ihr bei einem Gruselwettbewerb am Genfer See. | Zweistellig. | Gerade volljährig.
+Wie viele Tage dauert die Reise in Jules Vernes berühmtem Roman um die Welt? | 80 | Tage | Phileas Fogg gewinnt seine Wette nur dank der Datumsgrenze. | Eine runde Zahl. | Zweistellig.
+Wie viele Meilen unter dem Meer reist Kapitän Nemo bei Jules Verne? | 20000 | Meilen | Gemeint ist die zurückgelegte Strecke, nicht die Tiefe. | Eine runde Zahl. | Fünfstellig.
+
+# Weihnachten, Ostern, Karneval und andere Feste
+Wie viele Türchen hat ein klassischer Adventskalender? | 24 | Türchen | Vom 1. bis zum 24. Dezember. | Zweistellig. | Mehr als 20.
+In welchem Jahr gab es den ersten gedruckten Adventskalender? | 1904 | | Er erschien als Beilage einer Zeitung in Stuttgart. | Anfang des 20. Jahrhunderts. | Kurz nach 1900.
+Wie viele Kerzen hat ein klassischer Adventskranz? | 4 | Kerzen | Der erste Kranz von Johann Hinrich Wichern hatte sogar 24 Kerzen. | Einstellig. | Weniger als fünf.
+Wie viele Kerzen hatte der erste Adventskranz von Johann Hinrich Wichern (1839)? | 24 | Kerzen | 20 kleine rote für die Werktage und vier große weiße für die Sonntage. | Zweistellig. | Für jeden Tag bis Weihnachten eine.
+Wie viele Tage dauert die Fastenzeit vor Ostern (ohne Sonntage)? | 40 | Tage | Von Aschermittwoch bis Karsamstag. | Eine runde Zahl. | Zweistellig.
+An welchem Datum im November beginnt traditionell die Karnevalssession? | 11 | November | Um 11:11 Uhr. | Zweistellig. | Eine Schnapszahl.
+Wie viele Menschen besuchen ungefähr den Kölner Rosenmontagszug (in Millionen)? | 1,5 | Millionen | Dabei fliegen rund 300 Tonnen Kamelle. | Mehr als eine Million. | Weniger als zwei Millionen.
+Wie viele Tonnen Süßigkeiten (Kamelle) werden beim Kölner Rosenmontagszug ungefähr geworfen? | 300 | Tonnen | Dazu Hunderttausende Blumen („Strüssjer“). | Dreistellig. | Eine runde Zahl.
+Wie viele Tage nach Ostern ist Pfingsten? | 49 | Tage | Pfingsten ist der 50. Tag der Osterzeit. | Mehr als sechs Wochen. | Weniger als 50.
+Wie viele Tage nach Ostern ist Christi Himmelfahrt? | 39 | Tage | Deshalb ist Himmelfahrt immer ein Donnerstag. | Weniger als 40. | Zweistellig.
+An welchem Datum ist der Tag der Deutschen Einheit (Tag im Oktober)? | 3 | Oktober | Seit 1990 der Nationalfeiertag. | Einstellig. | Weniger als fünf.
+An welchem Datum ist Nikolaus (Tag im Dezember)? | 6 | Dezember | Am Vorabend stellen Kinder ihre Stiefel vor die Tür. | Einstellig. | Mehr als fünf.
+An welchem Datum ist Sankt Martin (Tag im November)? | 11 | November | Am selben Tag beginnt die Karnevalssession. | Zweistellig. | Eine Schnapszahl.
+An welchem Datum ist der Reformationstag (Tag im Oktober)? | 31 | Oktober | Gleichzeitig mit Halloween. | Zweistellig. | In der zweiten Monatshälfte.
+Wie viele gesetzliche Feiertage gibt es in Berlin (Stand 2025)? | 10 | Feiertage | Seit 2019 gehört auch der Frauentag am 8. März dazu. | Zweistellig. | Weniger als in Bayern.
+Wie viele bundesweite gesetzliche Feiertage gibt es in Deutschland? | 9 | Feiertage | Alle anderen sind Sache der Länder. | Einstellig. | Weniger als zehn.
+Für wie viele Millionen Euro wird in Deutschland ungefähr pro Jahr Silvesterfeuerwerk verkauft? | 190 | Millionen € | Der Rekord lag beim Jahreswechsel 2024/25 bei 197 Millionen Euro. | Dreistellig. | Mehr als 150 Millionen.
+Wie viele Tonnen Feinstaub entstehen in Deutschland ungefähr in der Silvesternacht? | 2000 | Tonnen | Ein großer Teil davon in der ersten Stunde des neuen Jahres. | Vierstellig. | Eine runde Zahl.
+Wie viele Grad Celsius heiß kann eine Wunderkerze ungefähr werden? | 1000 | °C | Trotzdem verbrennt man sich an den Funken kaum. | Vierstellig. | Eine runde Zahl.
+Wie viele Rentiere ziehen den Schlitten des Weihnachtsmanns (inklusive Rudolph)? | 9 | Rentiere | Rudolph mit der roten Nase führt das Gespann an. | Einstellig. | Mehr als sechs.
+Wie viele Meter hoch ist der Weihnachtsbaum am Rockefeller Center in New York ungefähr? | 25 | m | Er trägt über 50.000 Lichter. | Zweistellig. | Weniger als 30.
+Wie viele Meter hoch war der höchste je aufgestellte Weihnachtsbaum (Seattle, 1950) ungefähr? | 67 | m | Eine Douglasie. | Zweistellig. | Mehr als 60 Meter.
+
+# Zeitrechnung, Kalender und Weltreligionen
+Wie viele Tage hatte ein Jahr im alten römischen Kalender von Romulus ungefähr? | 304 | Tage | Nur zehn Monate – der Winter wurde einfach nicht gezählt. | Dreistellig. | Weniger als 365.
+In welchem Jahr (v. Chr.) führte Julius Caesar den Julianischen Kalender ein? | 45 | v. Chr. | Ein Jahr vor seiner Ermordung. | Zweistellig. | Weniger als 50.
+In welchem Jahr wurde der Gregorianische Kalender eingeführt? | 1582 | | Auf den 4. Oktober folgte direkt der 15. Oktober. | Im 16. Jahrhundert. | Spätes 16. Jahrhundert.
+Wie viele Tage wurden bei der Einführung des Gregorianischen Kalenders 1582 übersprungen? | 10 | Tage | Auf den 4. folgte direkt der 15. Oktober. | Zweistellig. | Eine runde Zahl.
+In welchem Jahr übernahm Russland den Gregorianischen Kalender? | 1918 | | Deshalb fand die „Oktoberrevolution“ nach unserem Kalender im November statt. | Nach der Revolution. | Im letzten Jahr des Ersten Weltkriegs.
+Wie viele Tage hat ein Jahr im islamischen Mondkalender ungefähr? | 354 | Tage | Deshalb wandert der Ramadan jedes Jahr um etwa elf Tage nach vorne. | Dreistellig. | Weniger als 365.
+Wie viele Tage dauert der Fastenmonat Ramadan ungefähr? | 30 | Tage | Je nach Mondsichtung 29 oder 30 Tage. | Eine runde Zahl. | Etwa ein Monat.
+Wie viele Tiere gibt es im chinesischen Tierkreis? | 12 | Tiere | Von der Ratte bis zum Schwein. | Zweistellig. | Weniger als 15.
+Wie viele Sternzeichen gibt es in der westlichen Astrologie? | 12 | Sternzeichen | Vom Widder bis zu den Fischen. | Zweistellig. | Weniger als 15.
+Wie viele Tage dauert ein Jahr auf der Erde genau gerechnet ungefähr? | 365,24 | Tage | Deshalb braucht es alle vier Jahre einen Schalttag. | Etwas mehr als 365. | Ein Vierteltag zu viel.
+Wie viele Schaltsekunden wurden seit 1972 ungefähr eingefügt? | 27 | Sekunden | Ab 2035 soll es keine neuen Schaltsekunden mehr geben. | Zweistellig. | Weniger als 30.
+Wie viele Christen gibt es ungefähr auf der Welt (in Milliarden)? | 2,4 | Milliarden | Die größte Religionsgemeinschaft der Welt. | Mehr als zwei Milliarden. | Weniger als 2,5 Milliarden.
+Wie viele Muslime gibt es ungefähr auf der Welt (in Milliarden)? | 2 | Milliarden | Die am schnellsten wachsende große Religion. | Einstellig, in Milliarden. | Etwa ein Viertel der Menschheit.
+Wie viele Hindus gibt es ungefähr auf der Welt (in Milliarden)? | 1,2 | Milliarden | Die allermeisten leben in Indien und Nepal. | Mehr als eine Milliarde. | Weniger als 1,5 Milliarden.
+Wie viele Buddhisten gibt es ungefähr auf der Welt (in Millionen)? | 500 | Millionen | Vor allem in Ost- und Südostasien. | Dreistellig. | Eine halbe Milliarde.
+Wie viele Juden gibt es ungefähr auf der Welt (in Millionen)? | 15,8 | Millionen | Rund die Hälfte lebt in Israel. | Mehr als 15 Millionen. | Weniger als 16 Millionen.
+Wie viel Prozent der Menschen in Deutschland gehören ungefähr einer der beiden großen christlichen Kirchen an (2024)? | 45 | % | 1990 waren es noch über 70 Prozent. | Weniger als die Hälfte. | Mehr als 40 Prozent.
+Wie viele Menschen traten 2023 in Deutschland ungefähr aus der katholischen Kirche aus (in Tausend)? | 400 | Tausend | Im Rekordjahr 2022 waren es über eine halbe Million. | Dreistellig, in Tausend. | Eine runde Zahl.
+Wie viele Päpste gab es ungefähr bisher (bis Leo XIV.)? | 267 | Päpste | Leo XIV. wurde 2025 gewählt – der erste Papst aus den USA. | Dreistellig. | Weniger als 300.
+In welchem Jahr wurde Leo XIV. zum Papst gewählt? | 2025 | | Er ist der erste Papst aus den USA. | Mitte der 2020er. | Nach dem Tod von Papst Franziskus.
+Wie viele Kardinäle wählen den Papst höchstens (unter 80 Jahren)? | 120 | Kardinäle | Die Regel stammt von Papst Paul VI. | Dreistellig. | Eine runde Zahl.
+Welche Mehrheit (in Prozent, gerundet) braucht ein Kandidat bei der Papstwahl? | 67 | % | Eine Zweidrittelmehrheit. | Mehr als die Hälfte. | Zwischen 60 und 70 Prozent.
+Wie viele Gebote stehen in der Bibel auf den Steintafeln? | 10 | Gebote | Laut der Bibel bekam Mose sie auf dem Berg Sinai. | Zweistellig. | Eine runde Zahl.
+Wie viele Apostel hatte Jesus? | 12 | Apostel | Nach dem Verrat des Judas wurde Matthias nachgewählt. | Zweistellig. | Weniger als 15.
+Wie viele Säulen des Islam gibt es? | 5 | Säulen | Glaubensbekenntnis, Gebet, Almosen, Fasten und Pilgerfahrt. | Einstellig. | Weniger als sechs.
+Wie oft betet ein gläubiger Muslim täglich? | 5 | Mal | Zu festen Zeiten in Richtung Mekka. | Einstellig. | Weniger als sechs.
+Wie viele Arme hat die hinduistische Göttin Durga häufig in Darstellungen? | 10 | Arme | In jeder Hand hält sie eine Waffe. | Zweistellig. | Eine runde Zahl.
+Wie viele Kerzen hat ein jüdischer Chanukka-Leuchter? | 9 | Kerzen | Acht für die Festtage und eine zum Anzünden. | Einstellig. | Mehr als sieben.
+Wie viele Tage dauert das jüdische Lichterfest Chanukka? | 8 | Tage | Jeden Abend wird eine Kerze mehr angezündet. | Einstellig. | Weniger als neun.
+
+# Zahlen in Redewendungen, Märchen, Filmen und Liedern
+Wie viele Leben hat eine Katze laut deutschem Sprichwort? | 7 | Leben | Im Englischen sind es sogar neun. | Einstellig. | Weniger als im Englischen (9).
+Auf welcher Wolke schwebt man, wenn man sehr verliebt ist? | 7 | | „Auf Wolke sieben“. | Einstellig. | Dieselbe Zahl wie beim „Himmel“.
+In welchem Himmel ist man, wenn man überglücklich ist? | 7 | | „Im siebten Himmel“. | Einstellig. | Dieselbe Zahl wie bei der Wolke.
+Wie viele Sachen fährt man, wenn man „mit … Sachen“ zu schnell unterwegs ist (Redewendung für Tempo 100)? | 100 | Sachen | „Mit hundert Sachen“ – Sachen steht für km/h. | Dreistellig. | Eine runde Zahl.
+Wie viele Geißlein hat die Geiß im Märchen „Der Wolf und die sieben jungen Geißlein“? | 7 | Geißlein | Das jüngste versteckt sich im Uhrkasten. | Steht im Titel. | Einstellig.
+Wie viele Raben gibt es im Grimm-Märchen „Die … Raben“? | 7 | Raben | Ihre Schwester rettet sie. | Einstellig. | Mehr als fünf.
+Wie viele Jahre schläft Dornröschen? | 100 | Jahre | Bis ein Prinz sie wachküsst. | Dreistellig. | Eine runde Zahl.
+Wie viele Bremer Stadtmusikanten gibt es? | 4 | Tiere | Esel, Hund, Katze und Hahn. | Einstellig. | Weniger als fünf.
+Wie viele Wünsche hat man traditionell bei einer guten Fee frei? | 3 | Wünsche | Auch beim Flaschengeist sind es meist drei. | Einstellig. | Weniger als vier.
+Wie viele Musketiere gibt es im Titel des Romans von Alexandre Dumas? | 3 | Musketiere | Eigentlich sind es mit d'Artagnan vier. | Einstellig. | Steht im Titel.
+Wie viele Nächte erzählt Scheherazade ihre Geschichten? | 1001 | Nächte | „Tausendundeine Nacht“. | Vierstellig. | Etwas mehr als 1.000.
+Wie viele Räuber gibt es bei Ali Baba? | 40 | Räuber | „Sesam, öffne dich!“ | Zweistellig. | Eine runde Zahl.
+Wie viele Jahre dauerte die Reise der Israeliten durch die Wüste laut Bibel? | 40 | Jahre | Bis sie das Gelobte Land erreichten. | Zweistellig. | Eine runde Zahl.
+Wie viele Todsünden gibt es laut katholischer Lehre? | 7 | Todsünden | Darunter Hochmut, Gier und Neid. | Einstellig. | Mehr als sechs.
+Wie viele Kardinaltugenden gibt es in der christlichen Lehre? | 4 | Tugenden | Klugheit, Gerechtigkeit, Tapferkeit und Mäßigung. | Einstellig. | Weniger als fünf.
+Wie viele apokalyptische Reiter gibt es? | 4 | Reiter | Sie stehen für Krieg, Hunger, Pest und Tod. | Einstellig. | Weniger als fünf.
+Wie viele Plagen kamen laut Bibel über Ägypten? | 10 | Plagen | Darunter Frösche, Heuschrecken und Finsternis. | Zweistellig. | Eine runde Zahl.
+Wie viele Tage dauerte die Erschaffung der Welt laut Bibel (inklusive Ruhetag)? | 7 | Tage | Am siebten Tag ruhte Gott. | Einstellig. | Eine Woche.
+Wie viele Freunde gibt es bei Enid Blyton? | 5 | Freunde | Inklusive des Hundes Timmy. | Einstellig. | Weniger als sechs.
+Wie viele Detektive sind „Die drei ???“? | 3 | Detektive | Justus, Peter und Bob. | Einstellig. | Steht im Titel.
+
+# Maler, Gemälde und Museen
+In welchem Jahr malte Leonardo da Vinci ungefähr die Mona Lisa (Beginn)? | 1503 | | Er arbeitete viele Jahre daran. | Anfang des 16. Jahrhunderts. | Kurz nach 1500.
+In welchem Jahr vollendete Leonardo da Vinci „Das Abendmahl“ ungefähr? | 1498 | | Ein Wandgemälde in Mailand – es begann schon zu seinen Lebzeiten zu zerfallen. | Ende des 15. Jahrhunderts. | Kurz vor 1500.
+Wie viele Personen sind auf Leonardos „Abendmahl“ zu sehen? | 13 | Personen | Jesus und seine zwölf Jünger. | Zweistellig. | Mehr als zehn.
+In welchem Jahr malte Vincent van Gogh „Die Sternennacht“? | 1889 | | In der Nervenheilanstalt von Saint-Rémy. | Ende des 19. Jahrhunderts. | Im selben Jahr wurde der Eiffelturm eröffnet.
+Wie viele Sonnenblumen-Bilder malte Vincent van Gogh ungefähr (große Vasenbilder)? | 7 | Bilder | Eines davon wurde 1945 in Japan zerstört. | Einstellig. | Mehr als fünf.
+Wie viele Selbstporträts malte Vincent van Gogh ungefähr? | 35 | Selbstporträts | Modelle konnte er sich oft nicht leisten. | Zweistellig. | Mehr als 30.
+In welchem Jahr malte Edvard Munch „Der Schrei“ (erste Fassung)? | 1893 | | Es gibt mehrere Versionen – eine wurde 2012 für fast 120 Millionen Dollar versteigert. | Ende des 19. Jahrhunderts. | Sieben Jahre vor 1900.
+In welchem Jahr malte Picasso „Guernica“? | 1937 | | Als Reaktion auf die Bombardierung der baskischen Stadt im Spanischen Bürgerkrieg. | In den 1930ern. | Zwei Jahre vor dem Zweiten Weltkrieg.
+Wie viele Meter breit ist Picassos „Guernica“ ungefähr? | 7,8 | m | Es hängt heute im Museo Reina Sofía in Madrid. | Mehr als sieben Meter. | Weniger als acht Meter.
+Wie viele Werke schuf Pablo Picasso ungefähr insgesamt (Gemälde, Zeichnungen, Skulpturen …)? | 50000 | Werke | Darunter rund 1.900 Gemälde. | Fünfstellig. | Eine runde Zahl.
+Wie viele Quadratmeter groß ist das Deckengemälde der Sixtinischen Kapelle ungefähr? | 500 | m² | Michelangelo malte es fast allein. | Dreistellig. | Eine runde Zahl.
+Wie viele Jahre arbeitete Michelangelo an der David-Statue? | 3 | Jahre | Von 1501 bis 1504 – aus einem einzigen Marmorblock. | Einstellig. | Weniger als vier.
+Wie viele Meter hoch ist Michelangelos David (ohne Sockel)? | 5,17 | m | Das Original steht heute in der Galleria dell'Accademia in Florenz. | Mehr als fünf Meter. | Weniger als sechs Meter.
+Wie viele Museen gibt es ungefähr in Deutschland? | 6800 | Museen | Vom Kunstmuseum bis zum Currywurst-Museum. | Vierstellig. | Weniger als 7.000.
+Wie viele Jahre alt sind die ältesten bekannten Höhlenmalereien ungefähr (in Tausend)? | 68 | Tausend Jahre | Eine Handschablone auf der Insel Muna bei Sulawesi (Indonesien), mindestens 67.800 Jahre alt – datiert 2026. | Zweistellig, in Tausend. | Mehr als 60.000 Jahre.
+Wie viele Jahre alt ist die „Venus vom Hohle Fels“ ungefähr (in Tausend)? | 40 | Tausend Jahre | Die älteste bekannte Darstellung eines Menschen – gefunden auf der Schwäbischen Alb. | Zweistellig, in Tausend. | Eine runde Zahl.
+Wie viele Jahre alt sind die Höhlenmalereien von Lascaux ungefähr (in Tausend)? | 17 | Tausend Jahre | Die Originalhöhle ist für Besucher gesperrt. | Zweistellig, in Tausend. | Weniger als 20.000 Jahre.
+Wie viele Gemälde von Johannes Vermeer sind ungefähr erhalten? | 37 | Gemälde | Darunter „Das Mädchen mit dem Perlenohrgehänge“. | Weniger als 40. | Mehr als 35.
+Wie viele Jahre alt war Pablo Picasso, als er sein erstes großes Gemälde malte („Der Picador“)? | 8 | Jahre | Er soll gesagt haben: „Ich male nicht, was ich sehe, sondern was ich denke.“ | Einstellig. | Noch ein Kind.
+In welchem Jahr wurde Gustav Klimts „Der Kuss“ fertiggestellt? | 1908 | | Mit echtem Blattgold. | Anfang des 20. Jahrhunderts. | Im selben Jahr wie Melittas Kaffeefilter.
+Wie viele Bilder malte Bob Ross ungefähr in seiner Fernsehsendung? | 400 | Bilder | Insgesamt malte er über 30.000 Bilder. | Dreistellig. | Eine runde Zahl.
+Wie viele Minuten dauerte eine Folge „The Joy of Painting“ mit Bob Ross ungefähr? | 30 | Minuten | In dieser Zeit entstand ein ganzes Bild. | Weniger als eine Stunde. | Zweistellig.
+Wie viele Farben verwendete Bob Ross in seiner Sendung meistens? | 13 | Farben | Immer dieselbe Grundpalette. | Zweistellig. | Weniger als 15.
+In welchem Jahr wurde das Bauhaus in Weimar gegründet? | 1919 | | Von Walter Gropius. | Kurz nach dem Ersten Weltkrieg. | Im Jahr des Versailler Vertrags.
+
+# Märchen, Sagen und Fabeln in Zahlen
+Wie alt ist Dornröschen, als sie sich an der Spindel sticht? | 15 | Jahre | So hatte es die dreizehnte Fee verflucht. | Zweistellig. | Mehr als 14.
+Wie viele weise Frauen (Feen) lädt der König zu Dornröschens Taufe ein? | 12 | Feen | Weil er nur zwölf goldene Teller hatte. | Zweistellig. | Mehr als zehn.
+Wie viele Brüder hat die Schwester im Märchen „Die sechs Schwäne“? | 6 | Brüder | Sie muss sechs Jahre schweigen und Hemden aus Sternblumen nähen. | Einstellig. | Steht im Titel.
+Wie viele Fliegen erschlägt das tapfere Schneiderlein auf einen Streich? | 7 | Fliegen | Er stickt sich das stolz auf einen Gürtel. | Einstellig. | Mehr als sechs.
+Wie viele Nächte muss die Müllerstochter bei Rumpelstilzchen Stroh zu Gold spinnen lassen? | 3 | Nächte | In der dritten verspricht sie ihr erstes Kind. | Einstellig. | Weniger als vier.
+Wie viele Tage Zeit hat die Königin, um Rumpelstilzchens Namen zu erraten? | 3 | Tage | Ein Bote belauscht das Männchen am Feuer. | Einstellig. | Weniger als vier.
+Wie viele Wünsche hat der Fischer bei „Der Fischer und seine Frau“, bevor alles verloren ist? | 6 | Wünsche | Zuletzt will die Frau wie der liebe Gott werden. | Einstellig. | Mehr als fünf.
+Wie viele Meilen schafft man mit einem Schritt in Siebenmeilenstiefeln? | 7 | Meilen | Steht schon im Namen. | Einstellig. | Mehr als sechs.
+Wie viele Jahre dient Hans in „Hans im Glück“ seinem Herrn? | 7 | Jahre | Als Lohn bekommt er einen Goldklumpen – und tauscht ihn immer schlechter ein. | Einstellig. | Mehr als sechs.
+Wie viele Erbsen liegen unter den Matratzen bei „Die Prinzessin auf der Erbse“? | 1 | Erbse | Auf zwanzig Matratzen und zwanzig Daunendecken. | Einstellig. | Weniger als zwei.
+Auf wie vielen Matratzen schläft die Prinzessin auf der Erbse? | 20 | Matratzen | Dazu kommen noch zwanzig Daunendecken. | Zweistellig. | Eine runde Zahl.
+Wie viele Zinnsoldaten wurden aus einem alten Zinnlöffel gegossen (Andersen)? | 25 | Soldaten | Der letzte hatte nur ein Bein, weil das Zinn nicht reichte. | Zweistellig. | Mehr als 20.
+Wie viele Jahre alt muss die kleine Meerjungfrau werden, bevor sie an die Oberfläche darf? | 15 | Jahre | So lautet die Regel bei Hans Christian Andersen. | Zweistellig. | Mehr als 14.
+Wie viele Schwestern hat Aschenputtel? | 2 | Stiefschwestern | Eine schneidet sich die Zehe ab, die andere die Ferse. | Einstellig. | Weniger als drei.
+Wie viele Nächte geht Aschenputtel auf den Ball des Königs (bei den Grimms)? | 3 | Nächte | In der dritten Nacht verliert sie ihren goldenen Schuh. | Einstellig. | Weniger als vier.
+Wie viele Märchen schrieb Hans Christian Andersen ungefähr? | 160 | Märchen | Darunter „Das hässliche Entlein“ und „Des Kaisers neue Kleider“. | Dreistellig. | Mehr als 150.
+Wie viele Reisen unternimmt Sindbad der Seefahrer? | 7 | Reisen | Auf einer begegnet er dem Riesenvogel Roch. | Einstellig. | Mehr als sechs.
+Wie viele Köpfe hat die Hydra zu Beginn ihres Kampfes mit Herakles (nach den meisten Erzählungen)? | 9 | Köpfe | Für jeden abgeschlagenen wuchsen zwei neue nach. | Einstellig. | Weniger als zehn.
+Wie viele Aufgaben musste Herakles erfüllen? | 12 | Aufgaben | Darunter das Ausmisten der Ställe des Augias. | Zweistellig. | Weniger als 15.
+Wie viele Köpfe hat Zerberus, der Höllenhund der griechischen Sage? | 3 | Köpfe | Er bewacht den Eingang zur Unterwelt. | Einstellig. | Weniger als vier.
+Wie viele Kinder lockte der Rattenfänger von Hameln der Sage nach fort? | 130 | Kinder | Im Jahr 1284 – so steht es in alten Quellen. | Dreistellig. | Mehr als 100.
+
+# Religionen, Bibel und Mythologie in Zahlen
+Wie viele Bücher hat das Neue Testament? | 27 | Bücher | Von Matthäus bis zur Offenbarung. | Zweistellig. | Mehr als 25.
+Wie viele Evangelien gibt es im Neuen Testament? | 4 | Evangelien | Matthäus, Markus, Lukas und Johannes. | Einstellig. | Weniger als fünf.
+Wie viele Tage und Nächte regnete es bei der Sintflut? | 40 | Tage | Noah hatte vorher die Arche gebaut. | Zweistellig. | Eine runde Zahl.
+Wie viele Jahre alt wurde Methusalem laut Bibel? | 969 | Jahre | Der älteste Mensch der Bibel. | Dreistellig. | Knapp unter 1.000.
+Wie viele Silberlinge bekam Judas für seinen Verrat? | 30 | Silberlinge | Später warf er sie in den Tempel. | Zweistellig. | Eine runde Zahl.
+Wie viele Brote hatte Jesus bei der Speisung der Fünftausend? | 5 | Brote | Dazu zwei Fische. | Einstellig. | Mehr als drei.
+Wie viele Tage fastete Jesus in der Wüste? | 40 | Tage | Darauf geht die Fastenzeit vor Ostern zurück. | Zweistellig. | Eine runde Zahl.
+Wie viele Thesen schlug Martin Luther der Überlieferung nach an? | 95 | Thesen | An die Schlosskirche in Wittenberg. | Zweistellig. | Weniger als 100.
+Wie viele Suren hat der Koran? | 114 | Suren | Die erste heißt Al-Fatiha. | Dreistellig. | Mehr als 100.
+Wie viele Arme hat der Leuchter Menora im Judentum (Tempelleuchter)? | 7 | Arme | Der Chanukka-Leuchter hat neun. | Einstellig. | Mehr als sechs.
+Wie viele Perlen hat eine buddhistische Gebetskette (Mala) traditionell? | 108 | Perlen | Die 108 ist im Buddhismus eine heilige Zahl. | Dreistellig. | Etwas mehr als 100.
+Wie viele Musen gibt es in der griechischen Mythologie? | 9 | Musen | Die Töchter von Zeus und Mnemosyne. | Einstellig. | Weniger als zehn.
+Wie viele Augen hat ein Zyklop? | 1 | Auge | Odysseus blendete den Zyklopen Polyphem. | Einstellig. | Weniger als zwei.
+Wie viele Beine hat Sleipnir, das Pferd des Gottes Odin? | 8 | Beine | Es gilt als das schnellste Pferd der nordischen Sagenwelt. | Einstellig. | Mehr als sieben.
+Wie viele Welten gibt es in der nordischen Mythologie? | 9 | Welten | Verbunden durch die Weltesche Yggdrasil. | Einstellig. | Weniger als zehn.
+Wie viele Tage hat ein Jahr im Maya-Kalender „Haab“? | 365 | Tage | 18 Monate zu je 20 Tagen plus fünf Unglückstage. | Dreistellig. | Mehr als 350.
+Wie viele Schweizergardisten bewachen den Papst ungefähr? | 135 | Gardisten | Die kleinste Armee der Welt – seit 1506. | Dreistellig. | Mehr als 130.
+
+# Hochzeiten, Jubiläen und große Lebensmomente
+Nach wie vielen Ehejahren feiert man die Silberne Hochzeit? | 25 | Jahre | Die Goldene Hochzeit folgt nach 50 Jahren. | Zweistellig. | Mehr als 20.
+Nach wie vielen Ehejahren feiert man die Diamantene Hochzeit? | 60 | Jahre | Nach 65 Jahren folgt die Eiserne Hochzeit. | Zweistellig. | Eine runde Zahl.
+Nach wie vielen Ehejahren feiert man die Eiserne Hochzeit? | 65 | Jahre | Eisen gilt als besonders beständig. | Zweistellig. | Mehr als 60.
+Nach wie vielen Ehejahren feiert man die Rubinhochzeit? | 40 | Jahre | Rot wie die Liebe. | Zweistellig. | Eine runde Zahl.
+Nach wie vielen Ehejahren feiert man die Hölzerne Hochzeit? | 5 | Jahre | Holz soll für Beständigkeit stehen. | Einstellig. | Mehr als drei.
+Nach wie vielen Ehejahren feiert man die Rosenhochzeit? | 10 | Jahre | Manche nennen sie auch Zinnerne Hochzeit. | Zweistellig. | Eine runde Zahl.
+Wie viele Ehen werden in Deutschland pro Jahr ungefähr geschlossen (in Tausend)? | 350 | Tausend | Der Mai und der August sind besonders beliebt. | Dreistellig. | Mehr als 300.000.
+Wie alt sind Frauen in Deutschland bei der ersten Heirat im Durchschnitt ungefähr? | 32 | Jahre | Männer sind im Schnitt etwa zwei Jahre älter. | Zweistellig. | Mehr als 30.
+Wie viel Prozent der Ehen in Deutschland werden ungefähr geschieden? | 35 | % | Die Quote ist seit Jahren rückläufig. | Mehr als ein Viertel. | Weniger als 40 Prozent.
+Wie viele Jahre dauert eine Ehe in Deutschland bis zur Scheidung im Durchschnitt ungefähr? | 15 | Jahre | Das verflixte siebte Jahr ist also eher ein Mythos. | Zweistellig. | Mehr als zwölf.
+In welchem Jahr wurde in Deutschland die „Ehe für alle“ eingeführt? | 2017 | | Gleichgeschlechtliche Paare dürfen seitdem heiraten. | Ende der 2010er. | Drei Jahre vor der Corona-Pandemie.
+Wie viele Euro kostet eine Hochzeit in Deutschland im Durchschnitt ungefähr? | 15000 | € | Die größten Posten: Location und Essen. | Fünfstellig. | Mehr als 10.000 Euro.
+Wie viele Gäste kommen zu einer deutschen Hochzeit im Durchschnitt ungefähr? | 70 | Gäste | Dabei wird es seit Jahren eher kleiner. | Zweistellig. | Eine runde Zahl.
+Wie viele Meter lang war die Schleppe von Prinzessin Dianas Brautkleid ungefähr? | 7,6 | m | Rund 750 Millionen Menschen sahen die Hochzeit 1981 im Fernsehen. | Mehr als sieben Meter. | Weniger als acht Meter.
+In welchem Jahr heirateten Prinz William und Kate Middleton? | 2011 | | In der Westminster Abbey. | Anfang der 2010er. | Im Jahr der Fukushima-Katastrophe.
+Wie viele Paare heiraten in Las Vegas ungefähr pro Jahr (in Tausend)? | 80 | Tausend | Las Vegas gilt als Hochzeitshauptstadt der Welt. | Zweistellig. | Eine runde Zahl.
+
+# Verschiedenes
+In welchem Jahr erschien der erste Harry-Potter-Roman im englischen Original? | 1997 | | | Die Verfilmung kam 2001 ins Kino. | In den späten 1990ern – im selben Jahr starb Prinzessin Diana.
+Wie viele Harry-Potter-Bücher gibt es in der Hauptreihe? | 7 | Bücher | Verfilmt wurden sie in acht Filmen – der letzte Band wurde geteilt. | Für jedes Schuljahr in Hogwarts eins. | Einstellig.
+Wie viele Exemplare wurden von „Harry Potter“ weltweit ungefähr verkauft (alle Bände, in Millionen)? | 600 | Millionen | Die Bücher wurden in über 80 Sprachen übersetzt. | Mehr als eine halbe Milliarde. | Dreistellig und rund.
+Wie viele Bände hat die Asterix-Hauptreihe ungefähr (Stand 2025)? | 41 | Bände | Der erste Band erschien 1961. | Seit 1961. | Etwas mehr als 40.
+Wie viele Zwerge kommen in „Der Hobbit“ mit Bilbo auf die Reise? | 13 | Zwerge | Angeführt von Thorin Eichenschild. | Eine Unglückszahl. | Mehr als bei Schneewittchen (7).
+Wie viele Buchstaben hat das deutsche Alphabet (ohne Umlaute und ß)? | 26 | Buchstaben | Mit Ä, Ö, Ü und ß sind es 30. | Genau wie im Englischen. | Mehr als 25.
+Wie viele Wörter umfasst der aktuelle Rechtschreib-Duden ungefähr (29. Auflage, 2024)? | 151000 | Wörter | Mit jeder Auflage kommen Tausende neue Wörter dazu. | Sechsstellig. | Etwas mehr als 150.000.
+Wie viele Wörter benutzt ein Mensch im Alltag im aktiven Wortschatz ungefähr? | 12000 | Wörter | Verstehen kann man ein Vielfaches davon. | Fünfstellig. | Mehr als 10.000.
+Wie viele Wörter spricht ein Mensch im Schnitt ungefähr pro Tag? | 16000 | Wörter | Laut einer Studie von 2007 sprechen Frauen und Männer etwa gleich viel. | Fünfstellig. | Mehr als 15.000.
+In welchem Jahr bekam Günter Grass den Literaturnobelpreis? | 1999 | | Sein bekanntestes Buch: „Die Blechtrommel“. | Ende der 1990er. | Noch vor der Jahrtausendwende.
+In welchem Jahr bekam Herta Müller den Literaturnobelpreis? | 2009 | | Sie wurde in Rumänien geboren. | Ende der 2000er. | Noch vor 2010.
+Wie viele Jahre blieb die gestohlene Mona Lisa verschwunden? | 2 | Jahre | Erst durch den Diebstahl wurde sie weltberühmt. | Einstellig. | Weniger als drei.
+Wie oft wurde Edvard Munchs „Der Schrei“ bisher gestohlen (verschiedene Fassungen)? | 2 | Mal | 1994 und 2004 – beide Male tauchte das Bild wieder auf. | Einstellig. | Weniger als drei.
+Welche Hausnummer hat Sherlock Holmes in der Baker Street? | 221 | | Mit dem Zusatz „B“. | Dreistellig. | Mehr als 200.
+In welchem Jahr erschien die erste Sherlock-Holmes-Geschichte? | 1887 | | „Eine Studie in Scharlachrot“ von Arthur Conan Doyle. | Ende des 19. Jahrhunderts. | Ein Jahr nach dem Benz-Automobil.
+Wie viele Millionen Dollar brachte das teuerste je versteigerte Foto ungefähr (Man Ray, 2022)? | 12,4 | Millionen $ | „Le Violon d'Ingres“ – eine Frau als Geige. | Mehr als zwölf Millionen. | Weniger als 13 Millionen.
+An wie vielen Tagen vor Silvester darf in Deutschland Feuerwerk an Privatleute verkauft werden? | 3 | Tage | Vom 29. bis 31. Dezember. | Einstellig. | Weniger als vier.

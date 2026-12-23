@@ -1,0 +1,301 @@
+# Eingebaute Fragen – Format: Frage | Antwort | Einheit | Info | Hinweis 1 | Hinweis 2
+# Hinweis 1 gibt Kontext oder einen Vergleich, Hinweis 2 grenzt deutlicher ein (beide nur für Quiz Poker).
+@titel: Sport frei!
+@beschreibung: Fußball, Olympia, Wintersport, Motorsport und Rekorde
+@icon: ⚽
+@reihenfolge: 13
+
+# Rekorde, Regeln und Kurioses aus dem Sport
+Wie lang ist eine Marathonstrecke? | 42,195 | km | Die krumme Zahl stammt von den Olympischen Spielen 1908 in London. | Etwas mehr als 42 km. | Die Nachkommastellen stammen aus London 1908.
+Wie viele Meter ist ein olympisches Schwimmbecken lang? | 50 | m | Die Kurzbahn misst 25 Meter. | Doppelt so lang wie eine Kurzbahn. | Eine runde Zahl.
+Wie viele Spieler stehen bei einer Rugby-Union-Mannschaft auf dem Feld? | 15 | Spieler | In der Variante Rugby League sind es 13, beim 7er-Rugby sieben. | Mehr als beim Fußball. | Weniger als 20.
+Wie viele Spieler hat eine Volleyballmannschaft auf dem Feld? | 6 | Spieler | Beim Beachvolleyball sind es zwei. | Weniger als beim Handball (7). | Einstellig.
+Wie viele Minuten dauert ein Eishockeyspiel (reine Spielzeit, ohne Verlängerung)? | 60 | Minuten | Drei Drittel zu je 20 Minuten. | Gespielt wird in Dritteln. | Kürzer als ein Fußballspiel.
+Wie viele Minuten dauert ein Handballspiel bei den Erwachsenen? | 60 | Minuten | Zwei Halbzeiten zu je 30 Minuten. | Kürzer als ein Fußballspiel. | Mehr als 45 Minuten.
+Wie viele Punkte sind beim Darts mit drei Pfeilen maximal möglich? | 180 | Punkte | Dreimal die Triple-20. | Das höchste Feld ist die Triple-20. | Dreistellig, weniger als 200.
+Wie viele Punkte bringt das Bullseye (das innerste Feld) beim Darts? | 50 | Punkte | Der grüne Ring drumherum zählt 25. | Mehr als die einfache 20, weniger als die Triple-20 (60). | Eine runde Zahl.
+Wie viele Löcher hat eine normale Golfrunde? | 18 | Löcher | Die Zahl wurde 1764 in St Andrews festgelegt. | Weniger als 20. | Mehr als 15.
+Wie viele Dimples (Dellen) hat ein Golfball ungefähr? | 350 | Dellen | Je nach Modell 300 bis 500 – sie lassen den Ball weiter fliegen. | Die Dellen verringern den Luftwiderstand. | Dreistellig, zwischen 300 und 400.
+Wie viele Gramm wiegt ein Tischtennisball? | 2,7 | g | Seit 2000 sind die Bälle 40 mm groß (vorher 38 mm). | Weniger als drei Gramm. | Mehr als zwei Gramm.
+Wie viele Gramm wiegt ein offizieller Fußball (Größe 5) ungefähr? | 430 | g | Erlaubt sind 410 bis 450 Gramm. | Weniger als ein halbes Kilo. | Mehr als 400 Gramm.
+Wie viele Meter ist ein Fußball-Tor breit? | 7,32 | m | Das sind genau 8 Yards. | Mehr als sieben Meter. | Die Maße stammen aus England: 8 Yards.
+Wie viele Meter ist ein Fußball-Tor hoch? | 2,44 | m | Das sind genau 8 Fuß. | Höher als zwei Meter. | Weniger als 2,50 m.
+Wie viele Meter hoch hängt das Volleyballnetz bei den Männern? | 2,43 | m | Bei den Frauen sind es 2,24 Meter. | Fast so hoch wie ein Fußballtor. | Knapp unter 2,50 m.
+Wie viele Kilometer lang ist die Tour de France ungefähr (Gesamtstrecke)? | 3400 | km | Gefahren in 21 Etappen über drei Wochen. | Die Strecke ändert sich jedes Jahr. | Mehr als 3.000 km.
+Wie viele Etappen hat die Tour de France normalerweise? | 21 | Etappen | Dazu kommen zwei Ruhetage. | Drei Wochen lang. | Etwas mehr als 20.
+In welchem Jahr fanden die ersten Olympischen Spiele der Neuzeit statt? | 1896 | | In Athen, organisiert von Pierre de Coubertin. | Ende des 19. Jahrhunderts. | Noch vor 1900.
+Wie viele Ringe hat das olympische Symbol? | 5 | Ringe | Sie stehen für die fünf Kontinente. | Sie stehen für Kontinente. | Einstellig.
+In welchem Jahr wurde Deutschland zum ersten Mal Fußball-Weltmeister? | 1954 | | Das „Wunder von Bern“ – 3:2 gegen Ungarn. | Das „Wunder von Bern“. | Mitte der 1950er.
+Wie viele Fußball-WM-Titel hat Brasilien gewonnen (Stand 2025)? | 5 | Titel | 1958, 1962, 1970, 1994 und 2002 – Rekord. | Rekordweltmeister – einer mehr als Deutschland und Italien. | Deutschland hat vier.
+Wie viele Tore schoss Miroslav Klose bei Fußball-Weltmeisterschaften insgesamt? | 16 | Tore | Lange WM-Rekord, verteilt auf vier Turniere (2002 bis 2014) – bei der WM 2026 zog Kylian Mbappé an ihm vorbei. | Er löste 2014 Ronaldo (Brasilien, 15 Tore) als Rekordhalter ab. | Mehr als 15.
+Wie viele Tore schoss Gerd Müller in der Bundesliga-Saison 1971/72? | 40 | Tore | Der Rekord hielt fast 50 Jahre, bis Robert Lewandowski 2020/21 41 Tore schoss. | Lewandowski brach den Rekord mit einem Tor mehr. | Eine runde Zahl.
+Wie viele Mannschaften spielen in der Fußball-Bundesliga? | 18 | Mannschaften | Jede spielt 34 Spiele pro Saison. | Pro Saison gibt es 34 Spieltage. | Weniger als 20.
+Wie viele Spieltage hat eine Bundesliga-Saison? | 34 | Spieltage | Hin- und Rückrunde mit je 17 Spieltagen. | Hin- und Rückrunde. | Mehr als 30.
+Wie viele Mannschaften nehmen an der Fußball-WM 2026 teil? | 48 | Mannschaften | Erstmals – vorher waren es seit 1998 32 Teams. | Mehr als bei der WM 2022 (32). | Anderthalbmal so viele wie früher.
+Wie viele Meter misst eine Runde auf der Leichtathletik-Bahn (Innenbahn)? | 400 | m | Gemessen 30 cm von der Innenkante. | Eine Stadionrunde. | Dreistellig und rund.
+Wie viele Meter weit sprang Mike Powell 1991 beim noch gültigen Weitsprung-Weltrekord? | 8,95 | m | Er übertraf damit Bob Beamons legendären Sprung von 1968 (8,90 m). | Fast neun Meter. | Knapp unter neun Meter.
+Wie hoch liegt der Hochsprung-Weltrekord der Männer (Javier Sotomayor, 1993)? | 2,45 | m | Der Rekord hält seit über 30 Jahren. | Höher als jede normale Zimmerdecke. | Höher als ein Fußballtor (2,44 m).
+Wie hoch liegt der Stabhochsprung-Weltrekord der Männer (Mondo Duplantis, Stand 2025)? | 6,30 | m | Duplantis verbessert ihn gern zentimeterweise – 2025 bei der WM in Tokio. | Mehr als sechs Meter. | Zwischen 6,20 und 6,40 m.
+Wie viele Sekunden lief Florence Griffith-Joyner 1988 beim 100-m-Weltrekord der Frauen? | 10,49 | s | Der Rekord steht bis heute. | Weniger als 10,5 Sekunden. | Mehr als 10,4 Sekunden.
+Wie viele Sekunden blieb Eliud Kipchoge 2019 in Wien unter der Zwei-Stunden-Marke im Marathon? | 20 | Sekunden | 1:59:40 – mit wechselnden Tempomachern, daher kein offizieller Rekord. | Der erste Marathon unter zwei Stunden – aber knapp. | Weniger als eine halbe Minute.
+Wie viele olympische Goldmedaillen gewann Michael Phelps insgesamt? | 23 | Goldmedaillen | Dazu 3 Silber und 2 Bronze – 28 Medaillen insgesamt. | Allein 2008 in Peking gewann er acht. | Mehr als 20.
+Wie viele Grand-Slam-Einzeltitel gewann Novak Djokovic (Stand 2025)? | 24 | Titel | Rekord bei den Männern. | Mehr als Rafael Nadal (22) und Roger Federer (20). | Mehr als 20.
+Wie viele Wimbledon-Einzeltitel gewann Steffi Graf? | 7 | Titel | Insgesamt gewann sie 22 Grand-Slam-Turniere. | 1988 gewann sie den „Golden Slam“. | Einstellig, mehr als fünf.
+Wie alt war Boris Becker bei seinem ersten Wimbledonsieg 1985? | 17 | Jahre | Er ist bis heute der jüngste Sieger im Wimbledon-Herreneinzel. | Er war noch nicht volljährig. | Jünger als 18.
+Wie viele Formel-1-Weltmeistertitel gewann Michael Schumacher? | 7 | Titel | Lewis Hamilton zog 2020 mit ihm gleich. | Fünf davon in Folge mit Ferrari (2000 bis 2004). | Einstellig, mehr als fünf.
+Wie viele Runden hat der Große Preis von Monaco in der Formel 1 ungefähr? | 78 | Runden | Die Strecke ist nur 3,3 km lang – die kürzeste im Kalender. | Mehr Runden als bei fast allen anderen Rennen. | Knapp unter 80.
+Wie viele Meter ist eine Kegelbahn (Bowling) von der Foullinie bis zum ersten Pin lang? | 18,29 | m | Das sind 60 Fuß. | Etwas mehr als 18 Meter. | Weniger als 20 Meter.
+Wie viele Pins stehen beim Bowling? | 10 | Pins | Beim Kegeln sind es nur neun. | Im Dreieck aufgestellt. | Zweistellig.
+Wie viele Punkte sind beim Bowling in einem Spiel maximal möglich? | 300 | Punkte | Das „Perfect Game“: zwölf Strikes in Folge. | Zwölf Strikes hintereinander. | Dreistellig und rund.
+Wie lang ist ein Sumo-Kampf im Durchschnitt ungefähr? | 10 | Sekunden | Viele Kämpfe sind nach wenigen Sekunden vorbei – die Rituale davor dauern viel länger. | Die Rituale vor dem Kampf dauern deutlich länger als der Kampf selbst. | Weniger als eine halbe Minute.
+Wie viele Kilogramm wog der Rekord im Gewichtheben im Stoßen der Männer ungefähr (Lasha Talakhadze, 2021)? | 267 | kg | Im Zweikampf kam er auf 492 kg. | Mehr als das Dreifache eines durchschnittlichen Mannes. | Mehr als 250 kg.
+Wie viele Meter weit warf Jan Železný 1996 beim Speerwurf-Weltrekord? | 98,48 | m | Der Rekord gilt seit 1996. | Fast 100 Meter. | Knapp unter 100 Meter.
+Wie viele Sekunden dauerte der 400-m-Weltrekord von Wayde van Niekerk 2016? | 43,03 | s | Er lief damals auf der Außenbahn 8 – ohne Sichtkontakt zur Konkurrenz. | Knapp über 43 Sekunden. | Michael Johnson lief 1999 noch 43,18.
+Nach wie vielen Stunden ist bei einem Ironman-Triathlon normalerweise Zielschluss? | 17 | Stunden | 3,86 km Schwimmen, 180,2 km Radfahren und ein Marathon. | Die Profis brauchen weniger als die Hälfte der Zeit. | Weniger als ein Tag, mehr als 15 Stunden.
+Wie viele Kilometer Radstrecke hat ein Ironman-Triathlon? | 180 | km | Genau sind es 180,2 km. | Die Strecke zwischen Schwimmen und Laufen. | Weniger als 200 km.
+Wie viele Zuschauer passen ungefähr in den Signal Iduna Park in Dortmund (bei Ligaspielen)? | 81000 | Plätze | Das größte Fußballstadion Deutschlands. | Die Südtribüne allein fasst rund 25.000 Menschen. | Mehr als 80.000.
+Wie viele Zuschauer fasst ungefähr das Rungrado-Stadion in Pjöngjang, lange das größte Stadion der Welt (offiziell)? | 114000 | Plätze | Offiziell nach Umbau 2014 – frühere Angaben lagen bei 150.000. Heute ist das Narendra-Modi-Stadion in Indien mit rund 132.000 Plätzen größer. | Mehr als 100.000. | Sechsstellig.
+In welchem Jahr wurde der FC Bayern München gegründet? | 1900 | | Im Café Gisela in München. | Um die Jahrhundertwende. | Genau zur Jahrhundertwende.
+Wie viele Deutsche Meisterschaften hat der FC Bayern München ungefähr gewonnen (Stand Saison 2024/25)? | 34 | Titel | Rekordmeister mit großem Abstand. | Allein von 2013 bis 2023 elf in Folge. | Mehr als 30.
+Wie viele Kilometer läuft ein Bundesliga-Profi im Schnitt pro Spiel ungefähr? | 11 | km | Mittelfeldspieler laufen am meisten, Torhüter am wenigsten. | Etwas mehr als ein Viertel Marathon. | Zweistellig, knapp über 10.
+Wie viele Kilometer pro Stunde erreichte der schnellste gemessene Aufschlag im Tennis (Sam Groth, 2012) ungefähr? | 263 | km/h | Offiziell anerkannt ist nur der schnellste ATP-Aufschlag von John Isner mit 253 km/h. | Schneller als ein ICE auf vielen Strecken. | Mehr als 250 km/h.
+
+# Fußball – WM, Bundesliga und Rekorde
+Wie viele Länder haben bisher eine Fußball-WM der Männer gewonnen (Stand 2025)? | 8 | Länder | Brasilien, Deutschland, Italien, Argentinien, Frankreich, Uruguay, England und Spanien. | Einstellig. | Weniger als zehn.
+In welchem Jahr wurde Deutschland zum vierten Mal Fußball-Weltmeister? | 2014 | | 1:0 nach Verlängerung gegen Argentinien – Tor durch Mario Götze. | In Brasilien. | Mitte der 2010er.
+Wie viele Tore schoss Deutschland im WM-Halbfinale 2014 gegen Brasilien? | 7 | Tore | 7:1 in Belo Horizonte – eines der denkwürdigsten Spiele der WM-Geschichte. | Einstellig. | Brasilien schoss ein Tor.
+In welchem Jahr wurde Deutschland zum dritten Mal Fußball-Weltmeister? | 1990 | | In Rom gegen Argentinien, Elfmetertor von Andreas Brehme. | Im Jahr der Wiedervereinigung. | Eine runde Zahl.
+In welchem Jahr gewann die deutsche Nationalmannschaft der Frauen ihre erste WM? | 2003 | | 2007 verteidigte sie den Titel. | Anfang der 2000er. | Vier Jahre vor ihrem zweiten WM-Titel.
+Wie viele Europameistertitel hat die deutsche Männer-Nationalmannschaft? | 3 | Titel | 1972, 1980 und 1996. | Einstellig. | Genauso viele wie Spanien bis 2012.
+Wie viele Europameistertitel haben die deutschen Fußballfrauen gewonnen? | 8 | Titel | Rekord – zuletzt 2013. | Mehr als die Männer. | Einstellig.
+Wie viele Länderspiele bestritt Lothar Matthäus für Deutschland? | 150 | Spiele | Deutscher Rekord – über 20 Jahre lang. | Dreistellig. | Eine runde Zahl.
+Wie viele Tore schoss Miroslav Klose für die deutsche Nationalmannschaft? | 71 | Tore | Deutscher Rekord. | Mehr als Gerd Müller (68). | Mehr als 70.
+Wie viele Tore schoss Gerd Müller für die deutsche Nationalmannschaft? | 68 | Tore | In nur 62 Spielen. | Mehr Tore als Spiele. | Knapp unter 70.
+Wie viele Bundesliga-Tore schoss Gerd Müller insgesamt? | 365 | Tore | Bundesliga-Rekord bis heute. | Dreistellig. | Mehr als 350.
+Wie viele Bundesliga-Spiele bestritt Rekordspieler Charly Körbel? | 602 | Spiele | Alle für Eintracht Frankfurt. | Mehr als 600. | Weniger als 650.
+In welchem Jahr startete die Fußball-Bundesliga? | 1963 | | Erster Meister wurde der 1. FC Köln. | Anfang der 1960er. | Im Jahr von Kennedys Berlin-Besuch.
+Wie viele Tore fielen im torreichsten Bundesligaspiel (Gladbach gegen Dortmund, 1978)? | 12 | Tore | Gladbach gewann 12:0 – bis heute Rekord. | Ein Team schoss alle. | Zweistellig.
+Wie viele Punkte holte der FC Bayern in seiner Rekordsaison 2012/13? | 91 | Punkte | Damals gewann Bayern das Triple. | Mehr als 90. | Weniger als 95.
+Wie viele Meistertitel holte der FC Bayern von 2013 bis 2023 in Folge? | 11 | Titel | Rekord in den europäischen Top-Ligen. | Zweistellig. | Mehr als zehn.
+In welchem Jahr wurde Bayer Leverkusen erstmals Deutscher Meister? | 2024 | | Ohne eine einzige Niederlage – unter Trainer Xabi Alonso. | Vor kurzem. | Mitte der 2020er.
+Wie viele Spiele blieb Bayer Leverkusen 2023/24 in allen Wettbewerben ungeschlagen (bis zum Europa-League-Finale)? | 51 | Spiele | Erst im Europa-League-Finale gegen Bergamo gab es die erste Niederlage. | Mehr als 50. | Etwas über 50.
+Wie viele Champions-League-Titel (inkl. Europapokal der Landesmeister) hat Real Madrid (Stand 2025)? | 15 | Titel | Mit Abstand Rekord. | Zweistellig. | Mehr als doppelt so viele wie der AC Mailand (7).
+Wie viele Champions-League-Titel (inkl. Landesmeister-Pokal) hat der FC Bayern? | 6 | Titel | Zuletzt 2020 im Finale gegen Paris. | Einstellig. | Weniger als der AC Mailand (7).
+Wie viele Ballon-d'Or-Titel hat Lionel Messi gewonnen? | 8 | Titel | Rekord – zuletzt 2023. | Einstellig. | Drei mehr als Cristiano Ronaldo.
+Wie viele Ballon-d'Or-Titel hat Cristiano Ronaldo gewonnen? | 5 | Titel | Drei weniger als Messi. | Einstellig. | Drei weniger als Messi.
+Wie viele Tore schoss Cristiano Ronaldo ungefähr in offiziellen Pflichtspielen insgesamt (Stand Ende 2025)? | 950 | Tore | Er will als Erster die 1.000 knacken. | Dreistellig. | Knapp unter 1.000.
+Wie viele Tore schoss Pelé nach eigenen Angaben in seiner Karriere insgesamt ungefähr? | 1280 | Tore | Inklusive vieler Freundschaftsspiele. | Vierstellig. | Mehr als 1.200.
+Wie viele Tore schoss Robert Lewandowski in der Bundesliga-Saison 2020/21? | 41 | Tore | Er brach damit Gerd Müllers Rekord von 1972. | Mehr als 40. | Einer mehr als Gerd Müller.
+Wie viele Minuten brauchte Lewandowski 2015 gegen Wolfsburg für seine fünf Tore? | 9 | Minuten | Er war erst zur Halbzeit eingewechselt worden. | Einstellig. | Weniger als zehn Minuten.
+Wie viele Minuten dauert eine Verlängerung im Fußball? | 30 | Minuten | Zweimal 15 Minuten. | Zwei Halbzeiten. | Weniger als 45 Minuten.
+Wie viele Auswechslungen sind seit 2022 pro Team in einem Pflichtspiel erlaubt (ohne Verlängerung)? | 5 | Wechsel | Vorher waren es lange Zeit drei. | Einstellig. | Mehr als drei.
+Wie viele Meter muss die Mauer bei einem Freistoß vom Ball entfernt stehen? | 9,15 | m | Das sind genau 10 Yards. | Mehr als neun Meter. | Weniger als zehn Meter.
+Wie viele Meter ist ein Fußballfeld laut FIFA-Empfehlung für Länderspiele lang? | 105 | m | Und 68 Meter breit. | Mehr als 100 Meter. | Etwas mehr als 100.
+Wie viele Meter breit ist ein Fußballfeld laut FIFA-Empfehlung für Länderspiele? | 68 | m | Und 105 Meter lang. | Weniger als 70 Meter. | Mehr als 65 Meter.
+Wie viele Zentimeter Umfang hat ein Fußball der Größe 5? | 69 | cm | Erlaubt sind 68 bis 70 cm. | Knapp unter 70 cm. | Mehr als 65 cm.
+Wie viele Zuschauer kamen zum WM-Finale 1950 ins Maracanã-Stadion ungefähr? | 200000 | Zuschauer | Uruguay schlug Brasilien – das „Maracanaço“. | Sechsstellig. | Eine runde Zahl.
+Wie viele Länder nahmen an der Fußball-EM 2024 in Deutschland teil? | 24 | Mannschaften | Spanien wurde Europameister. | Zweistellig. | Mehr als 20.
+Wie viele Tore fielen bei der EM 2024 insgesamt? | 117 | Tore | In 51 Spielen. | Mehr als 100. | Weniger als 120.
+Wie viele Spiele gibt es bei der WM 2026 insgesamt? | 104 | Spiele | Durch die Aufstockung auf 48 Teams – vorher waren es 64. | Mehr als 100. | Dreistellig.
+Wie viele Mannschaften spielen in der englischen Premier League? | 20 | Mannschaften | Zwei mehr als in der Bundesliga. | Mehr als in der Bundesliga. | Eine runde Zahl.
+Wie viele Meisterschaften gewann Manchester United unter Sir Alex Ferguson? | 13 | Titel | In 27 Jahren als Trainer. | Zweistellig. | Weniger als 15.
+Wie viele Jahre war Sir Alex Ferguson Trainer von Manchester United? | 27 | Jahre | Von 1986 bis 2013. | Mehr als ein Vierteljahrhundert. | Weniger als 30.
+Wie viele Jahre war Joachim Löw Bundestrainer? | 15 | Jahre | Von 2006 bis 2021 – mit dem WM-Titel 2014. | Zweistellig. | Mehr als zwölf.
+Wie viele Bundestrainer hatte die Männer-Nationalmannschaft bis Julian Nagelsmann (einschließlich)? | 12 | Trainer | Von Otto Nerz bis Julian Nagelsmann. | Zweistellig. | Mehr als zehn.
+Wie viele Zuschauer passen ungefähr in das größte Stadion Europas, das Camp Nou? | 105000 | Plätze | So viele Plätze soll es nach dem großen Umbau haben. | Sechsstellig. | Mehr als 100.000.
+Wie viele Zuschauer kommen im Schnitt ungefähr zu einem Bundesligaspiel? | 39000 | Zuschauer | In Europa hat nur die Premier League einen ähnlich hohen Schnitt. | Fünfstellig. | Weniger als 40.000.
+Wie viele Mitglieder hat der FC Bayern München ungefähr (Stand 2025)? | 430000 | Mitglieder | Der mitgliederstärkste Sportverein der Welt – 2025 waren es rund 432.500. | Sechsstellig. | Mehr als 400.000.
+
+# Olympische Spiele in Zahlen
+In welchem Jahr fanden Olympische Sommerspiele in Berlin statt? | 1936 | | Jesse Owens gewann dort vier Goldmedaillen. | In den 1930ern. | Drei Jahre vor dem Zweiten Weltkrieg.
+Wie viele Goldmedaillen gewann Jesse Owens 1936 in Berlin? | 4 | Goldmedaillen | 100 m, 200 m, Weitsprung und 4×100-m-Staffel. | Einstellig. | Weniger als fünf.
+In welchem Jahr fanden die ersten Olympischen Winterspiele statt? | 1924 | | In Chamonix in Frankreich. | In den 1920ern. | Sechs Jahre nach dem Ersten Weltkrieg.
+Wie viele Länder nahmen an den Olympischen Sommerspielen 2024 in Paris teil (Nationale Komitees)? | 204 | Teams | Dazu kamen neutrale Athleten (AIN) und ein Flüchtlingsteam. | Mehr als 200. | Dreistellig.
+Wie viele Athletinnen und Athleten nahmen ungefähr an den Sommerspielen 2024 in Paris teil? | 10500 | Sportler | Erstmals genauso viele Frauen wie Männer. | Fünfstellig. | Mehr als 10.000.
+Wie viele Sportarten standen 2024 in Paris auf dem Programm? | 32 | Sportarten | Neu dabei war Breaking (Breakdance). | Mehr als 30. | Weniger als 35.
+Wie viele Goldmedaillen gewannen deutsche Sportler 2024 in Paris? | 12 | Goldmedaillen | Insgesamt waren es 33 Medaillen. | Zweistellig. | Mehr als zehn.
+Wie viele Medaillen gewann Deutschland 2024 in Paris insgesamt? | 33 | Medaillen | Darunter zwölf Goldmedaillen. | Mehr als 30. | Weniger als 35.
+Wie viele Goldmedaillen gewannen die USA 2024 in Paris? | 40 | Goldmedaillen | Genauso viele wie China – die USA lagen wegen mehr Silber vorn. | Zweistellig. | Eine runde Zahl.
+Wie viele Gramm Gold enthält eine olympische Goldmedaille mindestens? | 6 | g | Der Rest ist Silber – reine Goldmedaillen gab es zuletzt 1912. | Einstellig. | Mehr als fünf Gramm.
+Wie viele Gramm wiegt eine olympische Goldmedaille von Paris 2024 ungefähr? | 529 | g | In jeder Medaille steckt ein Stück Eisen vom Eiffelturm. | Mehr als 500 Gramm. | Weniger als 550 Gramm.
+Wie viele Olympische Sommerspiele fanden bisher in Deutschland statt? | 2 | Spiele | 1936 in Berlin und 1972 in München. | Einstellig. | Weniger als drei.
+Wie viele olympische Goldmedaillen gewann die Eisschnellläuferin Claudia Pechstein insgesamt? | 5 | Goldmedaillen | Sie nahm an acht Winterspielen teil. | Einstellig. | Weniger als sechs.
+Wie viele Olympiateilnahmen hatte Claudia Pechstein (Winterspiele)? | 8 | Teilnahmen | Von 1992 bis 2022 – Rekord für eine Frau. | Einstellig. | Mehr als sieben.
+Wie viele Goldmedaillen gewann die Kanutin Birgit Fischer bei Olympia insgesamt? | 8 | Goldmedaillen | Über einen Zeitraum von 24 Jahren. | Einstellig. | Mehr als sieben.
+Wie viele Medaillen gewann die Turnerin Simone Biles bei Olympia insgesamt (Stand 2024)? | 11 | Medaillen | Davon sieben Goldmedaillen. | Zweistellig. | Mehr als zehn.
+Wie viele Medaillen gewann Michael Phelps insgesamt? | 28 | Medaillen | Davon 23 Goldmedaillen – Rekord. | Mehr als 25. | Weniger als 30.
+Wie viele Goldmedaillen gewann Usain Bolt bei Olympia? | 8 | Goldmedaillen | Eine weitere wurde ihm wegen Dopings eines Staffelkollegen aberkannt. | Einstellig. | Mehr als sieben.
+Wie viele Sekunden brauchte Usain Bolt für seinen 200-m-Weltrekord (2009)? | 19,19 | s | Bei der WM in Berlin – zusammen mit dem 100-m-Rekord. | Weniger als 20 Sekunden. | Mehr als 19 Sekunden.
+Wie viele Punkte hat der Zehnkampf-Weltrekord (Kevin Mayer, 2018) ungefähr? | 9126 | Punkte | Der Franzose stellte ihn in Talence auf. | Mehr als 9.000. | Vierstellig.
+Wie viele Kilogramm wiegt die Kugel beim Kugelstoßen der Männer? | 7,26 | kg | Bei den Frauen sind es 4 kg. | Mehr als sieben Kilogramm. | Weniger als acht Kilogramm.
+Wie viele Meter weit stieß Ryan Crouser 2023 die Kugel beim Weltrekord? | 23,56 | m | Der US-Amerikaner ist dreifacher Olympiasieger. | Mehr als 23 Meter. | Weniger als 24 Meter.
+Wie viele Meter lang ist die Hindernisstrecke beim Hindernislauf (Steeple) der Männer? | 3000 | m | Mit Wassergraben. | Vierstellig. | Eine runde Zahl.
+Wie viele Farben haben die olympischen Ringe (ohne den weißen Hintergrund)? | 5 | Farben | Blau, Gelb, Schwarz, Grün und Rot. | Einstellig. | Mehr als drei.
+Wie viele Tage dauern Olympische Sommerspiele ungefähr? | 17 | Tage | Etwas mehr als zwei Wochen. | Mehr als zwei Wochen. | Weniger als drei Wochen.
+Wie viele Milliarden Euro kosteten die Sommerspiele 2024 in Paris ungefähr? | 9 | Milliarden € | Deutlich weniger als London 2012 oder Tokio 2021. | Einstellig. | Weniger als zehn Milliarden.
+In welchem Jahr finden die nächsten Olympischen Sommerspiele in Los Angeles statt? | 2028 | | Zum dritten Mal nach 1932 und 1984. | Ende der 2020er. | Vier Jahre nach Paris.
+Wie viele Olympische Spiele hat Los Angeles schon ausgerichtet (vor 2028)? | 2 | Spiele | 1932 und 1984. | Einstellig. | Weniger als drei.
+In welchem Jahr wurden die Olympischen Spiele wegen Corona verschoben? | 2020 | | Tokio 2020 fand erst 2021 statt – unter dem alten Namen. | Im Jahr, in dem die Spiele eigentlich stattfinden sollten. | Eine runde Jahreszahl.
+
+# Wie groß, lang oder breit ist eigentlich …?
+Wie viele Zentimeter Durchmesser hat ein Basketball ungefähr? | 24 | cm | Er passt gerade so durch den Korb (45 cm). | Zweistellig. | Weniger als 25 cm.
+Wie viele Zentimeter Durchmesser hat ein Basketballkorb (Ring)? | 45 | cm | Fast doppelt so groß wie der Ball. | Zweistellig. | Weniger als 50 cm.
+Wie viele Millimeter Durchmesser hat ein Tennisball ungefähr? | 67 | mm | Er muss zwischen 6,54 und 6,86 cm groß sein. | Zweistellig. | Weniger als 70 mm.
+Wie viele Zentimeter hoch ist ein Tischtennisnetz? | 15,25 | cm | Die Platte ist 2,74 Meter lang. | Mehr als 15 cm. | Weniger als 16 cm.
+Wie viele Meter lang ist eine Tischtennisplatte? | 2,74 | m | Sie ist 1,525 Meter breit. | Weniger als drei Meter. | Mehr als 2,5 Meter.
+Wie viele Meter lang ist ein Tennisplatz (Grundlinie bis Grundlinie)? | 23,77 | m | Das sind 78 Fuß. | Mehr als 20 Meter. | Weniger als 25 Meter.
+Wie viele Meter lang ist ein Basketballfeld (FIBA)? | 28 | m | Und 15 Meter breit. | Zweistellig. | Weniger als 30 Meter.
+Wie viele Meter lang ist ein Handballfeld? | 40 | m | Und 20 Meter breit. | Zweistellig. | Eine runde Zahl.
+Wie viele Kilometer lang sind die Spielbahnen eines 18-Loch-Golfplatzes zusammen ungefähr? | 6,5 | km | Je nach Platz 5,5 bis 7 Kilometer. | Mehr als sechs Kilometer. | Weniger als sieben Kilometer.
+Wie viele Zentimeter Durchmesser hat ein Golfloch? | 10,8 | cm | Gerade groß genug für etwa zweieinhalb Bälle nebeneinander. | Mehr als zehn Zentimeter. | Weniger als elf Zentimeter.
+
+# Biathlon, Darts, Eishockey, Handball und mehr
+Wie viele Scheiben muss ein Biathlet pro Schießeinlage treffen? | 5 | Scheiben | Für jeden Fehler gibt es eine Strafrunde oder Strafminute. | Einstellig. | Mehr als drei.
+Wie viele Meter ist eine Strafrunde im Biathlon lang? | 150 | m | Sie kostet etwa 20 bis 30 Sekunden. | Dreistellig. | Mehr als 100 Meter.
+Wie viele Meter sind die Scheiben beim Biathlon vom Schützen entfernt? | 50 | m | Die Trefferfläche im Stehendschießen ist so groß wie ein Bierdeckel. | Zweistellig. | Eine runde Zahl.
+Wie viele Weltcup-Siege holte Magdalena Neuner ungefähr in ihrer Karriere? | 34 | Siege | Sie beendete ihre Karriere mit nur 25 Jahren. | Zweistellig. | Mehr als 30.
+Wie viele Meter weit sprang Ryōyū Kobayashi 2024 beim Weltrekord-Skisprung (inoffiziell)? | 291 | m | Auf einer eigens gebauten Schanze in Island. | Dreistellig. | Knapp unter 300 Meter.
+Wie viele Springen umfasst die Vierschanzentournee? | 4 | Springen | Oberstdorf, Garmisch-Partenkirchen, Innsbruck und Bischofshofen. | Einstellig. | Steht im Namen.
+In welchem Jahr gewann Sven Hannawald als Erster alle vier Springen der Vierschanzentournee? | 2002 | | Erst 2018 schaffte Kamil Stoch dasselbe. | Anfang der 2000er. | Kurz nach der Jahrtausendwende.
+Wie viele Punkte muss man bei einem Standard-Leg im Darts herunterspielen? | 501 | Punkte | Der letzte Wurf muss ein Doppel sein. | Dreistellig. | Etwas mehr als 500.
+Wie viele Zentimeter hoch hängt die Mitte der Dartscheibe über dem Boden? | 173 | cm | Abgeworfen wird aus 2,37 Metern Entfernung. | Dreistellig. | Mehr als 170 Zentimeter.
+Wie viele Weltmeistertitel holte Phil Taylor im Darts? | 16 | Titel | Sein Spitzname: „The Power“. | Zweistellig. | Mehr als 15.
+Wie viele Punkte bringt ein maximales Break im Snooker? | 147 | Punkte | Alle 15 Roten mit Schwarz, dann alle Farben. | Dreistellig. | Weniger als 150.
+Wie viele rote Kugeln liegen zu Beginn beim Snooker auf dem Tisch? | 15 | Kugeln | Dazu kommen sechs farbige Kugeln. | Zweistellig. | Mehr als zwölf.
+Wie viele Spieler pro Team stehen beim Eishockey auf dem Eis (inklusive Torwart)? | 6 | Spieler | Fünf Feldspieler und ein Torhüter. | Einstellig. | Mehr als fünf.
+Wie viele Minuten dauert ein Drittel im Eishockey? | 20 | Minuten | Gespielt wird reine Spielzeit – die Uhr stoppt bei jeder Unterbrechung. | Zweistellig. | Eine runde Zahl.
+Wie viele Zentimeter Durchmesser hat ein Eishockey-Puck? | 7,62 | cm | Genau drei Zoll. | Mehr als sieben. | Weniger als acht.
+Wie viele Spieler pro Team stehen beim Handball auf dem Feld (inklusive Torwart)? | 7 | Spieler | Sechs Feldspieler und ein Torwart. | Einstellig. | Mehr als sechs.
+In welchem Jahr wurde Deutschland zuletzt Handball-Weltmeister der Männer (Stand 2025)? | 2007 | | Im eigenen Land – das „Wintermärchen“. | Mitte der 2000er. | Im selben Jahr kam das erste iPhone.
+Wie viele Meter ist die Wurflinie (Siebenmeter) im Handball vom Tor entfernt? | 7 | m | Steht schon im Namen. | Einstellig. | Mehr als sechs.
+Wie viele Ruderer sitzen in einem Achter (inklusive Steuermann)? | 9 | Personen | Acht Ruderer und ein Steuermann. | Einstellig. | Mehr als sieben.
+Wie viele Meter lang ist die olympische Ruderstrecke? | 2000 | m | Ein Achter schafft sie in rund fünfeinhalb Minuten. | Vierstellig. | Eine runde Zahl.
+Wie viele Geräte gibt es beim Gerätturnen der Männer? | 6 | Geräte | Boden, Pauschenpferd, Ringe, Sprung, Barren und Reck. | Einstellig. | Mehr als fünf.
+Wie viele Geräte gibt es beim Gerätturnen der Frauen? | 4 | Geräte | Sprung, Stufenbarren, Schwebebalken und Boden. | Einstellig. | Weniger als fünf.
+Wie viele Zentimeter breit ist ein Schwebebalken? | 10 | cm | Und fünf Meter lang. | Zweistellig. | Eine runde Zahl.
+Wie viele Meter hoch ist die Speed-Kletterwand bei Olympia? | 15 | m | Die Besten schaffen sie in unter fünf Sekunden. | Zweistellig. | Mehr als zwölf.
+Wie viele Disziplinen hat ein Zehnkampf? | 10 | Disziplinen | Verteilt auf zwei Tage. | Zweistellig. | Steht im Namen.
+Wie viele Disziplinen hat der Siebenkampf der Frauen? | 7 | Disziplinen | Er dauert zwei Tage. | Einstellig. | Steht im Namen.
+Wie viele Hindernisse muss man beim 3000-Meter-Hindernislauf pro Runde überwinden? | 5 | Hindernisse | Eines davon ist der Wassergraben. | Einstellig. | Mehr als drei.
+
+# Radsport, Marathon, Triathlon und andere Quälereien
+In welchem Jahr fand die erste Tour de France statt? | 1903 | | Sie wurde von einer Sportzeitung erfunden, um mehr Zeitungen zu verkaufen. | Anfang des 20. Jahrhunderts. | Im Jahr des ersten Motorflugs.
+In welchem Jahr gewann Jan Ullrich die Tour de France? | 1997 | | Als bislang einziger Deutscher. | Ende der 1990er. | Kurz vor der Jahrtausendwende.
+Wie viele Kilokalorien verbraucht ein Radprofi bei einer schweren Bergetappe ungefähr? | 7000 | kcal | Drei- bis viermal so viel wie ein normaler Erwachsener. | Vierstellig. | Eine runde Zahl.
+Wie viele Kilometer fuhr Filippo Ganna beim Stundenweltrekord 2022 ungefähr? | 56,8 | km | Auf einer Radrennbahn in der Schweiz. | Mehr als 56 Kilometer. | Weniger als 57 Kilometer.
+Wie viele Kilometer schwimmt man beim Ironman? | 3,86 | km | Danach geht es weiter aufs Rad. | Fast vier Kilometer. | Mehr als dreieinhalb Kilometer.
+Wie viele Stunden brauchte der schnellste Triathlet bisher für eine Langdistanz ungefähr (Rekord in Roth)? | 7,4 | Stunden | Der Rekord wurde im fränkischen Roth aufgestellt. | Mehr als sieben Stunden. | Weniger als siebeneinhalb Stunden.
+Wie viele Teilnehmer laufen beim Berlin-Marathon ungefähr mit (in Tausend)? | 50 | Tausend | Einer der schnellsten Kurse der Welt – viele Weltrekorde fielen hier. | Zweistellig. | Eine runde Zahl.
+Wie viele Kilometer ist der Rennsteiglauf (Supermarathon) lang ungefähr? | 74 | km | Der größte Crosslauf Europas – durch den Thüringer Wald. | Zweistellig. | Mehr als 70.
+Wie viele Kilometer lang ist der Spartathlon von Athen nach Sparta ungefähr? | 246 | km | Nach dem Lauf des Boten Pheidippides. | Dreistellig. | Weniger als 250.
+Wie viele Minuten brauchte Paula Radcliffe für ihren Marathon-Weltrekord 2003 ungefähr? | 135 | Minuten | Er hielt 16 Jahre lang. | Dreistellig. | Mehr als 130.
+Wie viele Kilometer lang ist die Strecke beim Engadiner Skimarathon? | 42 | km | Über zugefrorene Seen im Oberengadin. | Zweistellig. | Mehr als 40.
+Wie viele Kilometer lang ist der Wasalauf in Schweden? | 90 | km | Das größte Skilanglauf-Rennen der Welt. | Zweistellig. | Weniger als 100.
+
+# Tennis, Basketball, Football, Golf und Badminton
+Wie viele Grand-Slam-Turniere gibt es im Tennis pro Jahr? | 4 | Turniere | Australian Open, French Open, Wimbledon und US Open. | Einstellig. | Weniger als fünf.
+Wie viele Wimbledon-Einzeltitel gewann Roger Federer? | 8 | Titel | Rekord bei den Männern. | Einstellig. | Mehr als sieben.
+Wie viele French-Open-Titel gewann Rafael Nadal? | 14 | Titel | Auf Sand war er fast unschlagbar. | Zweistellig. | Mehr als zwölf.
+Wie viele Punkte braucht man im Tischtennis, um einen Satz zu gewinnen? | 11 | Punkte | Mit mindestens zwei Punkten Vorsprung. | Zweistellig. | Mehr als zehn.
+Wie viele Punkte braucht man im Volleyball, um einen normalen Satz zu gewinnen? | 25 | Punkte | Im Entscheidungssatz reichen 15 Punkte. | Zweistellig. | Mehr als 20.
+Wie viele Punkte braucht man im Badminton, um einen Satz zu gewinnen? | 21 | Punkte | Bei 29:29 entscheidet der nächste Punkt. | Zweistellig. | Mehr als 20.
+Wie viele Gramm wiegt ein Federball ungefähr? | 5 | g | Er hat 16 Federn – meist von Gänsen. | Einstellig. | Leichter als eine Zwei-Euro-Münze (8,5 g).
+Wie viele Sekunden hat ein Basketball-Team in der NBA höchstens für einen Angriff? | 24 | Sekunden | Danach muss ein Wurf den Ring berühren. | Zweistellig. | Weniger als 30.
+Wie viele NBA-Meisterschaften gewann Michael Jordan? | 6 | Titel | Alle mit den Chicago Bulls. | Einstellig. | Mehr als fünf.
+Wie viele Punkte erzielte Wilt Chamberlain 1962 in einem einzigen NBA-Spiel? | 100 | Punkte | Ein Rekord, der bis heute steht. | Dreistellig. | Eine runde Zahl.
+Wie viele Spieler stehen beim Baseball pro Team auf dem Feld? | 9 | Spieler | Gespielt werden auch neun Innings. | Einstellig. | Weniger als zehn.
+Wie viele Yards misst ein American-Football-Feld zwischen den Endzonen? | 100 | Yards | Mit Endzonen sind es 120 Yards. | Dreistellig. | Eine runde Zahl.
+Wie viele Punkte gibt es im American Football für einen Touchdown? | 6 | Punkte | Danach kann man mit einem Kick noch einen Extrapunkt holen. | Einstellig. | Mehr als fünf.
+Wie viele Super-Bowl-Siege hat Tom Brady? | 7 | Siege | Mehr als jedes einzelne NFL-Team. | Einstellig. | Mehr als sechs.
+Wie viele Schläge sind auf einem Standard-Golfplatz mit 18 Löchern meist „Par“? | 72 | Schläge | Wer weniger braucht, spielt „unter Par“. | Zweistellig. | Mehr als 70.
+Wie viele Major-Turniere gewann Tiger Woods? | 15 | Majors | Nur Jack Nicklaus hat mehr (18). | Zweistellig. | Mehr als zwölf.
+Wie viele Minuten dauert ein Viertel beim Wasserball? | 8 | Minuten | Reine Spielzeit – die Uhr stoppt bei Unterbrechungen. | Einstellig. | Mehr als sieben.
+Wie viele Spieler hat eine Feldhockey-Mannschaft auf dem Platz (inklusive Torwart)? | 11 | Spieler | So viele wie beim Fußball. | Zweistellig. | Mehr als zehn.
+
+# Ski alpin, Rodeln, Bob, Eiskunstlauf und Winterspiele
+Wie viele Prozent Gefälle hat die steilste Stelle der Streif in Kitzbühel ungefähr? | 85 | % | Die „Mausefalle“ gleich nach dem Start. | Zweistellig. | Mehr als 80 Prozent.
+Welchen Weltcupsieg feierte Mikaela Shiffrin im Februar 2025 als historischen Meilenstein? | 100 | Siege | Rekord bei Frauen und Männern. | Dreistellig. | Eine runde Zahl.
+Wie viele Kilometer pro Stunde schnell ist ein Viererbob ungefähr in der Spitze? | 150 | km/h | Die Fahrer spüren dabei die vierfache Erdbeschleunigung. | Dreistellig. | Eine runde Zahl.
+Wie viele Kilogramm darf ein Viererbob mit Besatzung höchstens wiegen? | 630 | kg | Deshalb sind Bobfahrer oft ziemlich kräftig. | Dreistellig. | Weniger als 700.
+Wie viele Olympiasiege im Rodeln hat Georg Hackl? | 3 | Siege | Dazu kamen zwei Silbermedaillen. | Einstellig. | Weniger als vier.
+Wie viele Umdrehungen hat ein Vierfach-Axel im Eiskunstlauf? | 4,5 | Umdrehungen | Der Axel wird vorwärts abgesprungen – daher die halbe Drehung mehr. | Mehr als vier. | Weniger als fünf.
+In welchem Jahr sprang Ilia Malinin als Erster einen Vierfach-Axel im Wettkampf? | 2022 | | Bis dahin galt der Sprung als unmöglich. | In den 2020ern. | Im Jahr der Fußball-WM in Katar.
+Wie viele Goldmedaillen holte Katarina Witt bei Olympia? | 2 | Goldmedaillen | 1984 und 1988 – für die DDR. | Einstellig. | Weniger als drei.
+In welchem Jahr fanden die Olympischen Winterspiele in Mailand und Cortina statt? | 2026 | | Zum ersten Mal teilen sich zwei Städte offiziell die Ausrichtung. | Mitte der 2020er. | Vier Jahre nach Peking.
+Wie viele Pistenkilometer hat das größte zusammenhängende Skigebiet der Welt (Les 3 Vallées) ungefähr? | 600 | km | In den französischen Alpen. | Dreistellig. | Eine runde Zahl.
+
+# Schwimmen, Tauchen, Springen und Segeln
+Wie viele Sekunden dauerte der Weltrekord über 100 Meter Freistil der Männer (Pan Zhanle, 2024)? | 46,4 | Sekunden | Aufgestellt bei Olympia in Paris. | Mehr als 46 Sekunden. | Weniger als 47 Sekunden.
+Wie viele Minuten dauerte der Weltrekord über 1.500 Meter Freistil der Männer (Bobby Finke, 2024) ungefähr? | 14,5 | Minuten | Die längste Beckenstrecke bei Olympia. | Mehr als 14 Minuten. | Weniger als 15 Minuten.
+Wie viele Meter tief tauchte Herbert Nitsch beim Weltrekord im Apnoetauchen (No Limits, 2007) ungefähr? | 214 | m | Mit nur einem Atemzug – mit Hilfe eines Schlittens. | Dreistellig. | Mehr als 200.
+Wie viele Meter hoch ist der höchste Sprungturm bei Olympia? | 10 | m | Die Springer treffen mit rund 50 km/h auf das Wasser. | Zweistellig. | Eine runde Zahl.
+Wie viele Meter hoch ist die Plattform beim Klippenspringen der Männer (Red Bull Cliff Diving)? | 27 | m | So hoch wie ein neunstöckiges Haus. | Zweistellig. | Mehr als 25.
+Wie viele Stunden dauerte die schnellste Durchschwimmung des Ärmelkanals ungefähr? | 7 | Stunden | Rund 34 Kilometer Luftlinie – mit Strömung deutlich mehr. | Einstellig. | Weniger als acht.
+Wie viele Tage dauerte der Rekord bei der Vendée Globe, der Segelregatta allein um die Welt (2025), ungefähr? | 65 | Tage | Ohne Stopp und ohne fremde Hilfe. | Zweistellig. | Mehr als 60.
+In welchem Jahr wurde der America's Cup zum ersten Mal ausgesegelt? | 1851 | | Die älteste noch ausgetragene internationale Sporttrophäe. | Mitte des 19. Jahrhunderts. | Im Jahr der ersten Weltausstellung in London.
+Wie viele Bahnen hat ein olympisches Schwimmbecken? | 10 | Bahnen | Im Finale werden nur die mittleren acht genutzt. | Zweistellig. | Eine runde Zahl.
+Wie viele Schwimmstile gibt es beim Lagenschwimmen? | 4 | Stile | Schmetterling, Rücken, Brust und Freistil. | Einstellig. | Weniger als fünf.
+Wie viel Grad Celsius muss das Wasser bei olympischen Schwimmwettbewerben ungefähr haben? | 26 | °C | Zwischen 25 und 28 Grad sind vorgeschrieben. | Zweistellig. | Mehr als 25.
+
+# Weltrekorde und Regeln der Leichtathletik
+Wie viele Meter weit warf Juri Sedych 1986 beim Hammerwurf-Weltrekord? | 86,74 | m | Einer der ältesten Weltrekorde der Leichtathletik. | Mehr als 86 Meter. | Weniger als 87 Meter.
+Wie viele Kilogramm wiegt der Hammer beim Hammerwurf der Männer? | 7,26 | kg | Genauso viel wie die Kugel beim Kugelstoßen. | Mehr als sieben. | Weniger als siebeneinhalb.
+Wie viele Sekunden dauerte David Rudishas 800-Meter-Weltrekord von 2012 ungefähr? | 100,91 | Sekunden | Er lief ihn bei Olympia in London – ohne Tempomacher. | Etwas mehr als 100 Sekunden. | Weniger als 101 Sekunden.
+Wie viele Minuten brauchte Hicham El Guerrouj für seinen Weltrekord über eine Meile (1999) ungefähr? | 3,7 | Minuten | 3:43,13 Minuten – bis heute unerreicht. | Mehr als dreieinhalb Minuten. | Weniger als vier Minuten.
+Wie viele Hürden stehen beim 110-Meter-Hürdenlauf auf der Strecke? | 10 | Hürden | Sie sind 1,067 Meter hoch. | Zweistellig. | Eine runde Zahl.
+Wie viele Meter weit sprang Jonathan Edwards 1995 beim Dreisprung-Weltrekord? | 18,29 | m | Als erster Mensch über 18 Meter. | Mehr als 18 Meter. | Weniger als 18,5 Meter.
+Wie viele Meter hoch sprang Jaroslawa Mahutschich 2024 beim Hochsprung-Weltrekord der Frauen? | 2,1 | m | Sie brach einen Rekord von 1987. | Mehr als zwei Meter. | Weniger als 2,2 Meter.
+Wie viele Sekunden lief Marita Koch 1985 beim 400-Meter-Weltrekord der Frauen? | 47,6 | Sekunden | Der Rekord der DDR-Läuferin steht bis heute. | Mehr als 47 Sekunden. | Weniger als 48 Sekunden.
+Wie viele Meter weit warf Gabriele Reinsch 1988 beim Diskus-Weltrekord der Frauen? | 76,8 | m | Ein Rekord, der seit Jahrzehnten Bestand hat. | Mehr als 76 Meter. | Weniger als 77 Meter.
+In welchem Jahr lief Roger Bannister als erster Mensch eine Meile unter vier Minuten? | 1954 | | Viele hielten das vorher für körperlich unmöglich. | Mitte der 1950er. | Im Jahr des „Wunders von Bern“.
+
+# Verschiedenes
+Wie viele Minuten dauerte das längste Tennismatch der Geschichte (Isner gegen Mahut, Wimbledon 2010)? | 665 | Minuten | Elf Stunden und fünf Minuten, verteilt auf drei Tage. | Das Match zog sich über drei Tage. | Allein der letzte Satz (70:68) dauerte über acht Stunden.
+Wie viele Sekunden brauchte Usain Bolt für seinen 100-m-Weltrekord? | 9,58 | Sekunden | Aufgestellt 2009 in Berlin. | Unter 10 Sekunden laufen nur absolute Weltklasse-Sprinter. | Er verbesserte seinen eigenen Rekord aus Peking 2008 (9,69 s) um gut eine Zehntelsekunde.
+Wie viele Minuten reine Spielzeit hat ein reguläres NBA-Basketballspiel? | 48 | Minuten | Vier Viertel à 12 Minuten. | Gespielt wird in vier Vierteln. | Jedes Viertel ist länger als im europäischen Basketball (10 Minuten).
+Wie viele Meter ist der Elfmeterpunkt von der Torlinie entfernt? | 11 | m | | Der Strafraum ist 16,5 m tief – der Punkt liegt mittendrin. | Der Name ist wörtlich gemeint.
+Wie hoch hängt ein Basketballkorb? | 305 | cm | Genau 10 Fuß. | Die Höhe legte Erfinder James Naismith 1891 fest – sie wurde nie geändert. | Genau 10 Fuß (1 Fuß = 30,48 cm).
+In welchem Jahr wurde der erste Fußball-Weltmeister gekürt? | 1930 | | Uruguay gewann im eigenen Land. | Zwischen den beiden Weltkriegen. | Rund 15 Jahre vor dem Ende des Zweiten Weltkriegs.
+Wie viele Meter tief ist der tiefste Pool der Welt (Deep Dive Dubai) ungefähr? | 60 | m | Darin liegt eine versunkene Stadt zum Tauchen. | Tiefer als ein 15-stöckiges Haus hoch ist. | Eine runde Zahl.
+Wie viele Minuten hielt der Rekordhalter mit Sauerstoff-Voratmung unter Wasser die Luft an (Vitomir Maričić, 2025)? | 29 | Minuten | Genau 29 Minuten und 3 Sekunden – vorher atmete er reinen Sauerstoff ein. | Mehr als 25 Minuten. | Weniger als eine halbe Stunde.
+Aus wie vielen Kilometern Höhe sprang Felix Baumgartner 2012 mit dem Fallschirm ab? | 39 | km | Er durchbrach dabei im freien Fall die Schallmauer. | Mehr als 35 km. | Weniger als 40 km.
+Wie viele Kilometer pro Stunde schnell war Felix Baumgartner bei seinem Sprung höchstens? | 1357 | km/h | Schneller als der Schall – ohne Flugzeug. | Vierstellig. | Mehr als 1.300 km/h.
+Wie viele Kilometer pro Stunde fuhr ein Fahrradfahrer beim Weltrekord hinter einem Windschatten-Fahrzeug (Denise Mueller-Korenek, 2018)? | 296 | km/h | Im Windschatten eines Dragsters in der Salzwüste. | Fast 300 km/h. | Weniger als 300 km/h.
+Wie viele Meter hoch war die höchste je gesurfte Welle (Weltrekord in Nazaré)? | 26 | m | Der Surfer Sebastian Steudtner ritt sie 2020 in Portugal. | Mehr als 25 Meter. | So hoch wie ein achtstöckiges Haus.
+Wie viele Liter Wasser fasst ein olympisches Schwimmbecken ungefähr (in Millionen)? | 2,5 | Millionen Liter | 50 × 25 × 2 Meter. | Mehr als zwei Millionen. | Weniger als drei Millionen.
+Wie viele Schwimmbäder gibt es in Deutschland ungefähr? | 6000 | Bäder | Viele davon sind von der Schließung bedroht. | Vierstellig. | Eine runde Zahl.
+Wie viel Prozent der Zehnjährigen in Deutschland können laut DLRG ungefähr nicht sicher schwimmen? | 60 | % | Vor 20 Jahren war es nicht mal die Hälfte. | Mehr als die Hälfte. | Weniger als zwei Drittel.
+Wie viele Kilometer lang ist die Strecke beim Ärmelkanal-Schwimmen (Dover–Cap Gris-Nez, Luftlinie)? | 34 | km | Wegen der Strömung schwimmen die meisten deutlich mehr. | Mehr als 30 km. | Weniger als 40 km.
+Wie viele Kilometer lang ist die Nordschleife des Nürburgrings ungefähr? | 20,8 | km | Jackie Stewart nannte sie die „Grüne Hölle“. | Mehr als 20 Kilometer. | Weniger als 21 Kilometer.
+Wie viele Kurven hat die Nordschleife des Nürburgrings ungefähr? | 73 | Kurven | Je nach Zählweise auch mehr. | Zweistellig. | Mehr als 70.
+Wie viele Sekunden dauert ein Boxenstopp in der Formel 1 ungefähr (Rekord)? | 1,8 | Sekunden | McLaren schaffte 2023 1,80 Sekunden. | Weniger als zwei Sekunden. | Mehr als 1,5 Sekunden.
+Wie viele Mechaniker arbeiten ungefähr bei einem Formel-1-Boxenstopp mit? | 20 | Mechaniker | Jeder hat eine genau festgelegte Aufgabe. | Zweistellig. | Eine runde Zahl.
+Wie viele Rennen hat eine Formel-1-Saison 2025? | 24 | Rennen | So viele wie noch nie. | Mehr als 20. | Weniger als 25.
+Wie viele Rennsiege hat Lewis Hamilton in der Formel 1 ungefähr (Stand 2025)? | 105 | Siege | Rekord – vor Michael Schumacher (91). | Mehr als 100. | Dreistellig.
+Wie viele Rennsiege hat Michael Schumacher in der Formel 1? | 91 | Siege | Lange Rekord, bis Lewis Hamilton ihn 2020 überholte. | Mehr als 90. | Weniger als 100.
+Wie viele Formel-1-Weltmeistertitel hat Max Verstappen (Stand 2024)? | 4 | Titel | Von 2021 bis 2024 in Folge. | Einstellig. | Weniger als fünf.
+Wie viele Kilometer pro Stunde fährt ein Formel-1-Auto maximal ungefähr? | 370 | km/h | In Monza werden die höchsten Geschwindigkeiten erreicht. | Dreistellig. | Weniger als 400 km/h.
+Wie viele Kilogramm wiegt ein Formel-1-Auto mindestens (2025, mit Fahrer)? | 800 | kg | Inklusive Fahrer, aber ohne Treibstoff. | Dreistellig. | Eine runde Zahl.
+Wie viele Stunden dauert das berühmte Rennen in Le Mans? | 24 | Stunden | Drei Fahrer wechseln sich ab. | Zweistellig. | Mehr als 20.
+Wie viele Kilometer fuhr das Siegerauto in Le Mans beim Rekord (2010) ungefähr? | 5410 | km | Weiter als von Lissabon nach Moskau (Luftlinie rund 3.900 km). | Vierstellig. | Mehr als 5.000 km.
+Wie schnell war Usain Bolt bei seinem 100-m-Weltrekord in der Spitze ungefähr? | 44,7 | km/h | Zwischen 60 und 80 Metern war er am schnellsten. | Mehr als 40 km/h. | Weniger als 45 km/h.
+Wie schnell fährt ein Radprofi bei einer flachen Tour-de-France-Etappe im Schnitt ungefähr? | 45 | km/h | Im Zielsprint deutlich über 60 km/h. | Zweistellig. | Mehr als 40 km/h.
+Wie schnell ist ein Weltklasse-Schwimmer über 50 m Freistil ungefähr? | 8,6 | km/h | Viel langsamer, als es im Fernsehen aussieht. | Einstellig. | Weniger als zehn km/h.
+Wie schnell fliegt ein Ball beim härtesten gemessenen Fußballschuss ungefähr? | 211 | km/h | Ronny Heberson 2006 in Portugal. | Dreistellig. | Mehr als 200 km/h.
+Wie schnell fliegt ein Federball beim Rekordschmetterschlag ungefähr? | 565 | km/h | Der schnellste Ball aller Sportarten – bremst aber auch schnell ab. | Dreistellig. | Mehr als 500 km/h.
+Wie schnell fliegt ein Golfball beim Abschlag eines Profis ungefähr? | 290 | km/h | Die Rekorde liegen über 330 km/h. | Dreistellig. | Weniger als 300 km/h.
+Wie schnell ist ein Skirennfahrer bei der Abfahrt in Wengen maximal ungefähr? | 160 | km/h | Die schnellste Stelle im Weltcup. | Dreistellig. | Mehr als 150 km/h.
+Wie schnell ist ein Fallschirmspringer im freien Fall (Bauchlage) ungefähr? | 200 | km/h | Kopfüber geht es noch schneller. | Dreistellig. | Eine runde Zahl.
+Wie viele Kilogramm wiegt ein Bowlingball maximal? | 7,26 | kg | Genau 16 Pfund – genauso schwer wie die Männer-Kugel beim Kugelstoßen. | Mehr als sieben Kilogramm. | Weniger als acht Kilogramm.
+Wie viele Mitglieder hatten Fitnessstudios in Deutschland 2025 ungefähr (in Millionen)? | 12,4 | Millionen | So viele wie nie zuvor. | Mehr als zehn Millionen. | Weniger als 13 Millionen.
+Wie viele Mitglieder haben Sportvereine in Deutschland ungefähr (in Millionen, DOSB)? | 28 | Millionen | Mehrfachmitgliedschaften mitgezählt. | Zweistellig. | Mehr als 25 Millionen.
+Wie viele Sportvereine gibt es in Deutschland ungefähr? | 86000 | Vereine | Der größte ist der FC Bayern München. | Fünfstellig. | Mehr als 80.000.
+Wie viele Stunden hielt der Weltrekordhalter im Plank (Unterarmstütz) ungefähr durch? | 9,5 | Stunden | Ein Tscheche stellte den Rekord 2023 auf. | Mehr als neun Stunden. | Weniger als zehn Stunden.
+Wie viele Kilogramm wiegt eine olympische Langhantelstange der Männer (ohne Gewichte)? | 20 | kg | Bei den Frauen sind es 15 Kilogramm. | Zweistellig. | Eine runde Zahl.
+Wie viele Kilogramm wiegt die schwerste olympische Hantelscheibe (rot)? | 25 | kg | Die blaue wiegt 20, die gelbe 15 Kilogramm. | Zweistellig. | Mehr als 20.
+Wie viele Tage dauerte die schnellste Weltumsegelung (Jules-Verne-Trophäe, 2017) ungefähr? | 41 | Tage | Mit einem Trimaran – Phileas Fogg brauchte im Roman noch 80 Tage. | Zweistellig. | Etwas mehr als 40 Tage.
+Wie viele Minuten brauchte Kelvin Kiptum für seinen Marathon-Weltrekord 2023 ungefähr? | 121 | Minuten | 2:00:35 Stunden in Chicago. | Etwas mehr als zwei Stunden. | Dreistellig.
+Wie viele Stunden fuhr der Sieger der Tour de France 2024 insgesamt ungefähr? | 84 | Stunden | Verteilt auf drei Wochen. | Zweistellig. | Mehr als 80 Stunden.
+Wie viele Minuten dauert ein Fußballspiel inklusive Halbzeitpause ungefähr (ohne Nachspielzeit)? | 105 | Minuten | 90 Minuten Spielzeit plus 15 Minuten Pause. | Dreistellig. | Mehr als 100.
+Wie viele Meter weit sprang Bob Beamon 1968 in Mexiko-Stadt beim Weitsprung-Weltrekord? | 8,9 | m | Er verbesserte den Rekord um 55 Zentimeter. | Fast neun Meter. | Mehr als achteinhalb Meter.
+Wie viele Fußball-WM-Titel hat Argentinien gewonnen (Stand 2025)? | 3 | Titel | 1978, 1986 und 2022. | Einstellig. | Weniger als vier.

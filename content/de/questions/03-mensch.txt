@@ -1,0 +1,208 @@
+# Eingebaute Fragen – Format: Frage | Antwort | Einheit | Info | Hinweis 1 | Hinweis 2
+# Hinweis 1 gibt Kontext oder einen Vergleich, Hinweis 2 grenzt deutlicher ein (beide nur für Quiz Poker).
+@titel: Menschenskinder
+@beschreibung: Körper, Gesundheit, Medizin, Sinne und Gehirn
+@icon: 🫀
+@reihenfolge: 3
+
+# Körper, Gesundheit und Biologie
+Wie viele Knochen hat ein erwachsener Mensch? | 206 | Knochen | | Allein jede Hand hat 27 Knochen, jeder Fuß 26. | Hände und Füße machen zusammen gut die Hälfte aller Knochen aus.
+Wie viele Knochen hat ein Neugeborenes ungefähr? | 300 | Knochen | Viele davon wachsen später zusammen. | Ein Baby hat mehr Knochen als ein Erwachsener. | Etwa ein Drittel davon verwächst später, z. B. im Schädel und im Becken.
+Wie viele Zähne hat ein Erwachsener inklusive Weisheitszähnen? | 32 | Zähne | | Vier davon sind Weisheitszähne. | Mehr als 30.
+Wie viele Zähne hat ein vollständiges Milchgebiss? | 20 | Zähne | | Weniger als bei Erwachsenen – vordere Backenzähne und Weisheitszähne fehlen ganz. | Weniger als 25.
+Wie viele Liter Blut hat ein erwachsener Mensch ungefähr? | 5 | Liter | Etwa 7 bis 8 % des Körpergewichts. | Blut macht etwa 7 bis 8 % des Körpergewichts aus. | Bei einer Blutspende gibt man einen halben Liter – nur ein kleiner Teil davon.
+Wie viele Muskeln hat der menschliche Körper ungefähr? | 650 | Muskeln | | Allein im Gesicht sind es über 40. | Es gibt gut dreimal so viele Muskeln wie Knochen.
+Wie oft blinzelt ein Mensch ungefähr pro Minute? | 15 | Mal | | Beim konzentrierten Lesen oder am Bildschirm blinzeln wir deutlich seltener. | Im Schnitt etwa alle drei bis sechs Sekunden.
+Wie viele Haare hat ein Mensch durchschnittlich auf dem Kopf? | 100000 | Haare | Blonde Menschen haben meist mehr, Rothaarige weniger. | Jeden Tag fallen 50 bis 100 Haare aus – das fällt bei der Menge gar nicht auf. | Die Zahl ist sechsstellig.
+Wie viele Kilometer lang sind alle Blutgefäße eines Erwachsenen zusammen ungefähr? | 100000 | km | Das reicht rund zweieinhalb Mal um die Erde. | Die allermeisten davon sind hauchdünne Kapillaren. | Aneinandergelegt reichen sie mehr als zweimal um die Erde (40.000 km).
+Wie viele Gramm wiegt ein menschliches Gehirn ungefähr? | 1350 | g | | Es macht nur rund 2 % des Körpergewichts aus, verbraucht aber ein Fünftel der Energie. | Mehr als ein Kilo, aber weniger als anderthalb.
+Wie viele Millimeter wachsen Kopfhaare ungefähr pro Monat? | 10 | mm | Etwa 0,3 bis 0,4 mm pro Tag. | Kopfhaare wachsen schneller als Fingernägel (ca. 3 mm im Monat). | Pro Tag etwa ein Drittel Millimeter.
+Wie oft schlägt ein menschliches Herz ungefähr pro Tag? | 100000 | Mal | | In Ruhe schlägt das Herz etwa 60- bis 80-mal pro Minute. | Ein Tag hat 1.440 Minuten.
+Wie viele Quadratmeter Haut hat ein Erwachsener ungefähr? | 1,8 | m² | Die Haut ist das größte Organ des Menschen. | Die Haut ist das größte Organ des Menschen. | Weniger als zwei Quadratmeter.
+Wie viele Atemzüge macht ein Erwachsener ungefähr pro Tag? | 20000 | Atemzüge | | In Ruhe atmen Erwachsene etwa 12- bis 16-mal pro Minute. | Fünfstellig – aber deutlich weniger als Herzschläge.
+Wie viele Rippen hat ein Mensch normalerweise insgesamt? | 24 | Rippen | Zwölf Paare. | Männer und Frauen haben gleich viele – auch wenn sich der Mythos hartnäckig hält. | Rippen gibt es paarweise, je eine pro Brustwirbel.
+
+# Körper, Gesundheit und Lebenslauf
+Wie viele Liter Blut pumpt das Herz eines Erwachsenen in Ruhe ungefähr pro Minute? | 5 | Liter | Etwa die gesamte Blutmenge – einmal pro Minute durch den Körper. | Ungefähr die gesamte Blutmenge des Körpers. | Einstellig.
+Wie viele Liter Luft atmet ein Erwachsener ungefähr pro Tag ein? | 12000 | Liter | In Ruhe etwa ein halber Liter pro Atemzug. | Fünfstellig. | Mehr als 10.000 Liter.
+Wie viele Liter Speichel produziert ein Mensch ungefähr pro Tag? | 1,5 | Liter | Im Schlaf fast gar nichts – beim Essen besonders viel. | Mehr als ein Liter. | Weniger als zwei Liter.
+Wie viele Geschmacksknospen hat ein Mensch ungefähr? | 8000 | Knospen | Sie erneuern sich etwa alle zwei Wochen. | Vierstellig. | Weniger als 10.000.
+Wie viele Riechzellen hat ein Mensch ungefähr (in Millionen)? | 20 | Millionen | Ein Schäferhund hat über 200 Millionen. | Zweistellig, in Millionen. | Ein Zehntel eines Schäferhunds.
+Wie viele Farben kann das menschliche Auge ungefähr unterscheiden (in Millionen)? | 1 | Million | Manche Frauen mit einem vierten Zapfentyp (Tetrachromaten) sogar mehr. | Einstellig, in Millionen. | Eine runde Zahl.
+Wie viele Zentimeter wachsen Fingernägel ungefähr pro Jahr? | 3,5 | cm | Fußnägel wachsen nur etwa halb so schnell. | Etwa 3 mm pro Monat. | Zwischen 3 und 4 cm.
+Wie viele Haare verliert ein Mensch ungefähr pro Tag? | 80 | Haare | 50 bis 100 Haare am Tag sind normal. | Zweistellig. | Weniger als 100.
+Wie viele Schweißdrüsen hat ein Mensch ungefähr (in Millionen)? | 3 | Millionen | Am dichtesten sitzen sie an den Fußsohlen und Handflächen. | Einstellig, in Millionen. | Mehr als zwei Millionen.
+Wie viele Zentimeter ist ein Mensch morgens ungefähr größer als abends? | 1,5 | cm | Tagsüber werden die Bandscheiben zusammengedrückt. | Mehr als ein Zentimeter. | Weniger als zwei Zentimeter.
+Wie viele Zentimeter ist der durchschnittliche Mann in Deutschland ungefähr groß? | 179 | cm | Frauen kommen im Schnitt auf etwa 166 cm. | Knapp unter 1,80 m. | Mehr als 1,75 m.
+Wie viele Zentimeter ist die durchschnittliche Frau in Deutschland ungefähr groß? | 166 | cm | Männer kommen im Schnitt auf etwa 179 cm. | Weniger als 1,70 m. | Mehr als 1,60 m.
+Wie viele Zentimeter maß der größte Mensch der Geschichte, Robert Wadlow? | 272 | cm | Er starb 1940 mit nur 22 Jahren. | Mehr als 2,50 Meter. | Weniger als 2,80 Meter.
+Wie viele Zentimeter ist ein Neugeborenes in Deutschland im Schnitt ungefähr groß? | 51 | cm | Bis zum ersten Geburtstag wächst es noch einmal um rund 25 cm. | Etwa ein halber Meter. | Etwas mehr als 50 cm.
+Wie viele Gramm wiegt ein Neugeborenes in Deutschland im Schnitt ungefähr? | 3400 | g | Jungen etwas mehr als Mädchen. | Vierstellig. | Zwischen 3 und 3,5 kg.
+Wie viele Kinder werden in Deutschland ungefähr pro Jahr geboren (2024)? | 677000 | Kinder | So wenige wie seit über zehn Jahren nicht. | Sechsstellig. | Weniger als 700.000.
+Wie viele Kinder bekommt eine Frau in Deutschland im Schnitt (2024)? | 1,35 | Kinder | Für eine stabile Bevölkerung wären etwa 2,1 nötig. | Deutlich weniger als zwei. | Zwischen 1,3 und 1,4.
+Wie alt sind Frauen in Deutschland im Schnitt bei der Geburt ihres ersten Kindes ungefähr? | 30 | Jahre | 1970 waren es noch rund 24 Jahre. | Älter als vor 50 Jahren. | Eine runde Zahl.
+Wie hoch ist die Lebenserwartung neugeborener Mädchen in Deutschland ungefähr? | 83 | Jahre | Jungen kommen auf etwa 79 Jahre. | Etwa fünf Jahre mehr als bei Jungen. | Mehr als 80.
+Wie hoch ist die Lebenserwartung neugeborener Jungen in Deutschland ungefähr? | 79 | Jahre | Mädchen kommen auf etwa 83 Jahre. | Etwa fünf Jahre weniger als bei Mädchen. | Weniger als 80.
+Wie viele Menschen in Deutschland sind ungefähr 100 Jahre oder älter? | 17000 | Menschen | Die allermeisten davon sind Frauen. | Fünfstellig. | Weniger als 20.000.
+Wie alt wird ein Mensch in Japan im Schnitt ungefähr? | 84 | Jahre | Japan hat eine der höchsten Lebenserwartungen der Welt. | Mehr als in Deutschland. | Mehr als 80.
+Wie viele Jahre seines Lebens verbringt ein Mensch ungefähr mit Schlafen? | 25 | Jahre | Etwa ein Drittel des Lebens. | Etwa ein Drittel des Lebens. | Mehr als 20 Jahre.
+Wie viele Jahre seines Lebens verbringt ein Mensch ungefähr auf der Toilette? | 1,5 | Jahre | Rund 30 Minuten pro Tag ergeben anderthalb Jahre. | Etwa eine halbe Stunde pro Tag. | Weniger als zwei Jahre.
+Wie viele Träume hat ein Mensch ungefähr pro Nacht? | 5 | Träume | Die meisten vergessen wir sofort wieder. | Einstellig. | Mehr als drei.
+Wie viele Minuten dauert eine Schlafphase (Schlafzyklus) ungefähr? | 90 | Minuten | Eine Nacht hat vier bis sechs solcher Zyklen. | Mehr als eine Stunde. | Weniger als zwei Stunden.
+Wie viele Kilokalorien verbraucht ein Erwachsener ungefähr im Ruhezustand pro Tag (Grundumsatz)? | 1600 | kcal | Bei Männern etwas mehr, bei Frauen etwas weniger. | Vierstellig. | Weniger als 2.000 kcal.
+Wie viel Prozent des Energieverbrauchs geht ungefähr auf das Konto des Gehirns? | 20 | % | Dabei macht es nur etwa 2 Prozent des Körpergewichts aus. | Viel mehr als sein Gewichtsanteil (2 %). | Zweistellig.
+Wie viele Nervenzellen hat das menschliche Gehirn ungefähr (in Milliarden)? | 86 | Milliarden | Lange hieß es 100 Milliarden – genauere Zählungen ergaben weniger. | Zweistellig, in Milliarden. | Weniger als 100 Milliarden.
+Wie viele Muskeln braucht man ungefähr für einen Schritt? | 200 | Muskeln | Gehen ist eine erstaunlich komplexe Bewegung. | Dreistellig. | Eine runde Zahl.
+Wie viele Muskeln hat das menschliche Gesicht ungefähr? | 43 | Muskeln | Für ein Lächeln braucht man deutlich weniger als für ein Stirnrunzeln – behauptet man. | Mehr als 40. | Weniger als 50.
+Wie lang ist der menschliche Darm insgesamt ungefähr? | 7,5 | m | Dünndarm rund 6 m, Dickdarm rund 1,5 m. | Länger als ein Bus. | Mehr als sieben Meter.
+Wie viele Quadratmeter Oberfläche hat die menschliche Lunge ungefähr? | 100 | m² | Dank rund 300 Millionen Lungenbläschen. | So groß wie eine Dreizimmerwohnung. | Eine runde Zahl.
+Wie viele Kilogramm wiegt die Haut eines Erwachsenen ungefähr? | 10 | kg | Das größte Organ des Körpers. | Das größte Organ. | Zweistellig, rund.
+Wie viele Hautzellen verliert ein Mensch ungefähr pro Minute? | 40000 | Zellen | Ein großer Teil des Hausstaubs besteht aus Hautschuppen. | Fünfstellig. | Mehr als 30.000.
+Wie viele Jahre wächst ein Kopfhaar ungefähr, bevor es ausfällt? | 5 | Jahre | Je nach Mensch zwei bis sieben Jahre. | Einstellig. | Mehr als drei Jahre.
+Wie viele Jahre dauert es ungefähr, bis sich alle Knochen des Skeletts einmal erneuert haben? | 10 | Jahre | Knochen werden ständig ab- und wieder aufgebaut. | Weniger als 15 Jahre. | Zweistellig.
+Wie viel Grad Celsius beträgt die normale Körpertemperatur eines Menschen ungefähr? | 37 | °C | Eine neuere Studie fand im Schnitt eher 36,6 Grad. | Ab 38 Grad spricht man von Fieber. | Mehr als 36.
+Ab wie viel Grad Celsius Körpertemperatur spricht man von Fieber? | 38 | °C | Darunter spricht man von erhöhter Temperatur. | Mehr als die normale Körpertemperatur. | Weniger als 39.
+Wie viele Herzschläge hat ein Mensch ungefähr im ganzen Leben (in Milliarden)? | 3 | Milliarden | Bei rund 80 Lebensjahren und 70 Schlägen pro Minute. | Einstellig, in Milliarden. | Mehr als zwei Milliarden.
+Wie viele Liter Urin produziert ein Erwachsener ungefähr pro Tag? | 1,5 | Liter | Je nachdem, wie viel man trinkt. | Mehr als ein Liter. | Weniger als zwei Liter.
+Wie viele Liter Wasser sollte ein Erwachsener laut DGE ungefähr pro Tag trinken? | 1,5 | Liter | Dazu kommt Wasser aus der Nahrung. | Mehr als ein Liter. | Weniger als zwei Liter.
+Wie viele Kilogramm wiegt ein menschliches Skelett ungefähr? | 10 | kg | Etwa 15 Prozent des Körpergewichts. | Weniger als ein Fünftel des Körpergewichts. | Zweistellig, rund.
+Wie viele Prozent der Menschen sind Linkshänder ungefähr? | 10 | % | Bei Männern etwas mehr als bei Frauen. | Weniger als jeder Fünfte. | Zweistellig, rund.
+Wie viel Prozent der Männer haben ungefähr eine Rot-Grün-Sehschwäche? | 8 | % | Bei Frauen sind es weniger als ein Prozent. | Bei Frauen viel seltener. | Einstellig.
+Wie viele Blutgruppen gibt es im AB0-System? | 4 | Blutgruppen | A, B, AB und 0. | Einstellig. | Weniger als fünf.
+Wie viel Prozent der Deutschen haben ungefähr die Blutgruppe A? | 43 | % | Die häufigste Blutgruppe in Deutschland. | Mehr als 40 %. | Weniger als die Hälfte.
+Wie viele Milliliter Blut werden bei einer Blutspende ungefähr abgenommen? | 500 | ml | Männer dürfen sechsmal im Jahr spenden, Frauen viermal. | Weniger als ein Liter. | Dreistellig.
+
+# Medizin, Ärzte, Krankenhaus und Gesundheit
+Wie viele Ärztinnen und Ärzte arbeiten ungefähr in Deutschland (berufstätig, in Tausend)? | 430 | Tausend | Laut Bundesärztekammer – Tendenz steigend. | Dreistellig, in Tausend. | Mehr als 400.000.
+Wie viele Krankenhäuser gibt es in Deutschland ungefähr? | 1870 | Krankenhäuser | Durch die Krankenhausreform sollen es weniger werden. | Vierstellig. | Weniger als 2.000.
+Wie viele Krankenhausbetten gibt es in Deutschland ungefähr (in Tausend)? | 480 | Tausend | Mehr pro Einwohner als in fast allen anderen EU-Ländern. | Dreistellig, in Tausend. | Fast eine halbe Million.
+Wie viele Apotheken gibt es in Deutschland ungefähr? | 17000 | Apotheken | Vor 15 Jahren waren es noch über 21.000. | Fünfstellig. | Weniger als 18.000.
+Wie viele Tage liegt ein Patient in Deutschland im Schnitt ungefähr im Krankenhaus? | 7 | Tage | 1991 waren es noch rund 14 Tage. | Einstellig. | Etwa eine Woche.
+Wie oft geht ein Mensch in Deutschland ungefähr pro Jahr zum Arzt? | 10 | Arztbesuche | Deutschland liegt damit weit über dem EU-Schnitt. | Zweistellig. | Eine runde Zahl.
+Wie viele Tage war ein Arbeitnehmer in Deutschland 2024 im Schnitt ungefähr krankgeschrieben? | 15 | Tage | Ein Rekordwert – auch wegen der elektronischen Krankmeldung. | Zweistellig. | Etwa drei Arbeitswochen.
+Wie viele Menschen spenden in Deutschland ungefähr regelmäßig Blut (Prozent der Bevölkerung)? | 3 | % | Gebraucht werden täglich rund 15.000 Blutspenden. | Einstellig. | Weniger als fünf Prozent.
+Wie viele Organspender gab es in Deutschland 2024 ungefähr? | 950 | Spender | Rund 8.000 Menschen warten auf ein Spenderorgan. | Dreistellig. | Weniger als 1.000.
+Wie viele Stunden kann ein Spenderherz ungefähr außerhalb des Körpers transportiert werden? | 4 | Stunden | Nieren halten deutlich länger – bis zu 24 Stunden. | Einstellig. | Weniger als sechs Stunden.
+Wie viele Jahre dauert die Entwicklung eines neuen Medikaments ungefähr? | 12 | Jahre | Von der Idee bis zur Zulassung. | Zweistellig. | Mehr als zehn Jahre.
+Wie viele Milliarden Euro kostet die Entwicklung eines neuen Medikaments ungefähr? | 2 | Milliarden € | Inklusive aller gescheiterten Versuche. | Einstellig. | Mehr als eine Milliarde.
+Wie viele Jahre dauert ein Medizinstudium in Deutschland mindestens (Regelstudienzeit)? | 6 | Jahre | Genauer: sechs Jahre und drei Monate. | Einstellig. | Mehr als fünf Jahre.
+Wie viele Jahre dauert die Weiterbildung zum Facharzt in Deutschland ungefähr? | 5 | Jahre | Je nach Fachgebiet fünf bis sechs Jahre. | Einstellig. | Mehr als vier.
+Wie viele verschiedene medizinische Fachrichtungen (Facharztbezeichnungen) gibt es ungefähr? | 50 | Fachrichtungen | Von der Allgemeinmedizin bis zur Urologie. | Zweistellig. | Eine runde Zahl.
+Wie viele Knochen hat die menschliche Hand? | 27 | Knochen | Beide Hände zusammen haben über ein Viertel aller Knochen. | Zweistellig. | Mehr als 25.
+Wie viele Knochen hat der menschliche Fuß? | 26 | Knochen | Zusammen mit den Händen mehr als die Hälfte aller Knochen des Körpers. | Zweistellig. | Einer weniger als die Hand.
+Wie viele Wirbel hat die menschliche Wirbelsäule ungefähr (frei bewegliche)? | 24 | Wirbel | Dazu kommen Kreuz- und Steißbein. | Zweistellig. | Mehr als 20.
+Wie viele Paar Hirnnerven hat der Mensch? | 12 | Paare | Darunter der Sehnerv und der Riechnerv. | Zweistellig. | Zwischen 10 und 15.
+Wie viele Herzkammern hat das menschliche Herz? | 2 | Kammern | Dazu kommen zwei Vorhöfe. | Einstellig. | Weniger als drei.
+Wie viele Gramm wiegt ein menschliches Herz ungefähr? | 300 | g | Etwa so groß wie eine Faust. | Dreistellig. | Eine runde Zahl.
+Wie viele Kilogramm wiegt die Leber eines Erwachsenen ungefähr? | 1,5 | kg | Das größte innere Organ. | Mehr als ein Kilogramm. | Weniger als zwei Kilogramm.
+Wie viele Liter Blut filtern die Nieren ungefähr pro Tag? | 1800 | Liter | Daraus entstehen nur etwa 1,5 Liter Urin. | Vierstellig. | Fast 2.000 Liter.
+Wie viele rote Blutkörperchen hat ein Mensch ungefähr (in Billionen)? | 25 | Billionen | Sie leben nur etwa 120 Tage. | Zweistellig, in Billionen. | Zwischen 20 und 30.
+Wie viele Tage lebt ein rotes Blutkörperchen ungefähr? | 120 | Tage | Danach wird es in Milz und Leber abgebaut. | Dreistellig. | Etwa vier Monate.
+Wie viele Mikrometer misst ein rotes Blutkörperchen ungefähr im Durchmesser? | 7,5 | µm | Es ist kleiner als ein Hundertstel Millimeter. | Einstellig. | Mehr als sieben Mikrometer.
+Wie viele Meter kann ein Nieser ungefähr weit fliegen (Tröpfchen)? | 8 | m | Laut Studien des MIT – mit über 100 km/h. | Einstellig. | Mehr als sechs Meter.
+Wie viele Kilometer pro Stunde schnell ist ein Nieser ungefähr? | 160 | km/h | Je nach Studie zwischen 50 und 160 km/h. | Dreistellig. | Schneller als auf der Landstraße erlaubt.
+Wie viele Erkältungen bekommt ein Erwachsener ungefähr pro Jahr? | 3 | Erkältungen | Kleinkinder bekommen bis zu zehn. | Einstellig. | Weniger als fünf.
+Wie viele verschiedene Erkältungsviren gibt es ungefähr? | 200 | Viren | Deshalb gibt es keine Impfung gegen Schnupfen. | Dreistellig. | Eine runde Zahl.
+In welchem Jahr wurde die Pocken-Krankheit offiziell für ausgerottet erklärt? | 1980 | | Die einzige ausgerottete Krankheit beim Menschen. | Zwei Jahre nach der Geburt des ersten Retortenbabys. | Eine runde Jahreszahl.
+In welchem Jahr erklärte die WHO Covid-19 zur Pandemie? | 2020 | | Am 11. März. | Im Jahr der ersten Lockdowns. | Eine runde Jahreszahl.
+In welchem Jahr wurde in Deutschland die gesetzliche Krankenversicherung eingeführt? | 1883 | | Unter Otto von Bismarck – die erste der Welt. | Im 19. Jahrhundert. | Zwölf Jahre nach der Reichsgründung.
+Wie viel Prozent der Menschen in Deutschland sind ungefähr gesetzlich krankenversichert? | 88 | % | Der Rest ist privat versichert. | Fast neun von zehn. | Mehr als 85 Prozent.
+Wie viel Prozent des Bruttolohns beträgt der allgemeine Beitragssatz der gesetzlichen Krankenversicherung (ohne Zusatzbeitrag)? | 14,6 | % | Arbeitgeber und Arbeitnehmer zahlen je die Hälfte. | Mehr als 14 Prozent. | Weniger als 15 Prozent.
+Wie viele Gramm wiegt eine Niere ungefähr? | 150 | g | Sie ist etwa so groß wie eine Faust. | Dreistellig. | Weniger als 200.
+Wie viele Stunden braucht Essen ungefähr für den Weg durch den ganzen Verdauungstrakt? | 40 | Stunden | Je nach Mahlzeit zwischen einem und drei Tagen. | Zweistellig. | Eine runde Zahl.
+Wie viele Liter Magensaft bildet der Magen ungefähr pro Tag? | 2 | Liter | Die Magensäure ist so sauer, dass sie Metall angreifen kann. | Einstellig. | Weniger als drei.
+Wie viele Nierenkörperchen (Nephrone) hat eine Niere ungefähr (in Millionen)? | 1 | Million | Jedes davon ist ein winziger Filter. | Einstellig. | Weniger als zwei.
+
+# Sport, Bewegung und Ernährung im Alltag
+Wie viele Schritte pro Tag werden oft als Ziel empfohlen? | 10000 | Schritte | Studien zeigen: Schon 7.000 Schritte bringen viel. | Fünfstellig. | Eine runde Zahl.
+Wie viele Minuten Bewegung pro Woche empfiehlt die WHO Erwachsenen mindestens (moderate Intensität)? | 150 | Minuten | Also etwa eine halbe Stunde an fünf Tagen. | Dreistellig. | Mehr als zwei Stunden.
+Wie viele Kilokalorien verbrennt ein 75 kg schwerer Mensch ungefähr bei einer Stunde Joggen? | 600 | kcal | Je nach Tempo auch deutlich mehr. | Dreistellig. | Eine runde Zahl.
+Wie viele Kilokalorien verbrennt man ungefähr bei einer Stunde Spazierengehen? | 250 | kcal | Etwa so viel, wie ein Schokoriegel hat. | Dreistellig. | Weniger als 300.
+Wie viele Kilokalorien hat ein Kilogramm Körperfett ungefähr? | 7000 | kcal | Deshalb dauert Abnehmen so lange. | Vierstellig. | Eine runde Zahl.
+Wie viele Kilometer müsste man ungefähr joggen, um ein Kilogramm Fett zu verbrennen? | 100 | km | Grob gerechnet etwa 70 kcal pro Kilometer. | Dreistellig. | Eine runde Zahl.
+Wie viele Kilokalorien braucht eine erwachsene Frau ungefähr pro Tag (bei wenig Bewegung)? | 2000 | kcal | Männer brauchen im Schnitt etwa 2.400 kcal. | Vierstellig. | Eine runde Zahl.
+Wie viele Gramm Eiweiß pro Kilogramm Körpergewicht empfiehlt die DGE Erwachsenen ungefähr pro Tag? | 0,8 | g | Kraftsportler brauchen mehr. | Weniger als ein Gramm. | Mehr als ein halbes Gramm.
+Wie viele Kilometer läuft ein Mensch ungefähr in seinem Leben (zu Fuß)? | 150000 | km | Das sind fast vier Erdumrundungen. | Sechsstellig. | Mehr als 100.000 km.
+Wie viele Schläge pro Minute ist die maximale Herzfrequenz eines 40-Jährigen laut Faustregel (220 minus Alter)? | 180 | Schläge | Die Formel ist nur eine grobe Schätzung. | Dreistellig. | Weniger als 200.
+Wie viele Schläge pro Minute hat ein trainierter Ausdauersportler in Ruhe ungefähr? | 45 | Schläge | Spitzensportler haben teilweise unter 40. | Zweistellig. | Weniger als 50.
+Wie viele Stunden Schlaf brauchen Jugendliche laut Empfehlungen ungefähr pro Nacht? | 9 | Stunden | Zwischen acht und zehn Stunden. | Einstellig. | Mehr als acht.
+Wie viele Jahre leben Menschen ungefähr länger, wenn sie regelmäßig Sport treiben (laut Studien)? | 3 | Jahre | Je nach Studie zwei bis sieben Jahre. | Einstellig. | Weniger als fünf.
+
+# Zeiten aus Küche, Reise, Natur und Rekorden
+Wie viele Wochen dauert eine Schwangerschaft beim Menschen ungefähr? | 40 | Wochen | Gerechnet ab dem ersten Tag der letzten Periode. | Zweistellig. | Eine runde Zahl.
+Wie viele Monate dauert es ungefähr, bis ein Fingernagel komplett nachgewachsen ist? | 6 | Monate | Fußnägel brauchen etwa doppelt so lange. | Einstellig. | Weniger als ein Jahr.
+Wie viele Tage braucht die menschliche Haut ungefähr, um sich komplett zu erneuern? | 28 | Tage | Mit dem Alter dauert es länger. | Zweistellig. | Weniger als 30.
+Wie viele Sekunden braucht das Blut ungefähr für eine Runde durch den Körper? | 60 | Sekunden | Bei Anstrengung geht es deutlich schneller. | Zweistellig. | Weniger als 100.
+
+# Sehen, Hören, Riechen, Schmecken und Fühlen
+Wie viele Sinne hat der Mensch klassischerweise? | 5 | Sinne | Sehen, Hören, Riechen, Schmecken, Tasten – dazu kommen Gleichgewicht, Temperatur und mehr. | Einstellig. | Mehr als drei.
+Wie viele Grundgeschmacksrichtungen unterscheidet man heute? | 5 | Geschmacksrichtungen | Süß, sauer, salzig, bitter und umami. | Einstellig. | Mehr als drei.
+Wie viele verschiedene Gerüche kann der Mensch laut einer Studie von 2014 ungefähr unterscheiden (in Billionen)? | 1 | Billion | Laut der Studie sogar über eine Billion – die Zahl ist umstritten. | Eine riesige Zahl. | Mehr als eine Milliarde.
+Wie viele Zapfentypen (Farbsinneszellen) hat das menschliche Auge? | 3 | Typen | Für Rot, Grün und Blau. | Einstellig. | Weniger als vier.
+Wie viele Stäbchen (für Hell-Dunkel) hat die menschliche Netzhaut ungefähr (in Millionen)? | 120 | Millionen | Dagegen nur rund sechs Millionen Zapfen. | Dreistellig. | Mehr als 100 Millionen.
+Wie viele Megapixel hätte das menschliche Auge ungefähr, wenn man es mit einer Kamera vergleicht? | 576 | Megapixel | Eine beliebte Schätzung – das Gehirn rechnet allerdings viel nach. | Dreistellig. | Mehr als 500.
+Wie viele Millisekunden dauert ein Wimpernschlag ungefähr? | 150 | Millisekunden | Zusammen verbringen wir rund zehn Prozent des Tages mit geschlossenen Augen. | Dreistellig. | Weniger als 200.
+Wie viele Dezibel hat ein Flüstern ungefähr? | 30 | dB | Normale Unterhaltung liegt bei etwa 60 dB. | Zweistellig. | Eine runde Zahl.
+Ab wie vielen Dezibel kann Lärm auf Dauer das Gehör schädigen? | 85 | dB | Ein Presslufthammer hat über 100 dB. | Zweistellig. | Mehr als 80.
+Wie viele Dezibel hat ein Rockkonzert in der Nähe der Boxen ungefähr? | 110 | dB | Gehörschutz ist dort eine gute Idee. | Dreistellig. | Mehr als 100.
+Wie viele Hertz ist der tiefste Ton, den Menschen hören können, ungefähr? | 20 | Hertz | Tiefere Töne nennt man Infraschall – Elefanten nutzen ihn. | Zweistellig. | Eine runde Zahl.
+Wie viele Knochen hat das menschliche Ohr (Gehörknöchelchen)? | 3 | Knochen | Hammer, Amboss und Steigbügel. | Einstellig. | Weniger als vier.
+Wie viele Tastrezeptoren hat eine Fingerspitze ungefähr pro Quadratzentimeter? | 250 | Rezeptoren | Deshalb können Blinde mit den Fingern Braille lesen. | Dreistellig. | Weniger als 300.
+Wie viele Millimeter muss der Abstand zweier Punkte auf der Fingerkuppe mindestens sein, damit man sie getrennt spürt? | 2 | mm | Auf dem Rücken sind es mehrere Zentimeter. | Einstellig. | Weniger als drei.
+Wie viel Prozent der Informationen nimmt der Mensch ungefähr über die Augen auf? | 80 | % | Das Sehen ist unser wichtigster Sinn. | Die große Mehrheit. | Eine runde Zahl.
+Wie viele Kilometer weit kann man eine Kerzenflamme in völliger Dunkelheit ungefähr sehen? | 2,6 | km | Das ergab ein Experiment von 2015. | Mehr als zwei Kilometer. | Weniger als drei Kilometer.
+
+# Gehirn, Gedächtnis, Gefühle und Psychologie
+Wie viel Prozent des Gehirns nutzen wir laut dem bekannten Mythos nur? | 10 | % | Falsch – tatsächlich sind über den Tag fast alle Bereiche aktiv. | Zweistellig. | Eine runde Zahl.
+Wie viele Dinge kann man sich laut der klassischen Faustregel gleichzeitig im Kurzzeitgedächtnis merken? | 7 | Dinge | Plus oder minus zwei – die „magische Zahl Sieben“. | Einstellig. | Mehr als sechs.
+Wie viele Tage hielt Randy Gardner 1964 ohne Schlaf durch? | 11 | Tage | Ein Rekord, der heute aus Sicherheitsgründen nicht mehr anerkannt wird. | Zweistellig. | Mehr als zehn.
+Wie viele Millisekunden dauert eine typische menschliche Reaktion auf ein Lichtsignal ungefähr? | 250 | ms | Auf Geräusche reagieren wir etwas schneller. | Dreistellig. | Weniger als eine halbe Sekunde.
+Wie viele Kilometer pro Stunde schnell sind die schnellsten Nervensignale ungefähr? | 430 | km/h | Schmerzsignale sind deutlich langsamer. | Dreistellig. | Mehr als 400 km/h.
+Wie viele Tage braucht es laut einer Studie im Durchschnitt ungefähr, bis eine neue Gewohnheit automatisch wird? | 66 | Tage | Die bekannten „21 Tage“ sind ein Mythos. | Zweistellig. | Mehr als 60.
+Wie hoch ist der durchschnittliche Intelligenzquotient per Definition? | 100 | IQ-Punkte | Rund zwei Drittel der Menschen liegen zwischen 85 und 115. | Dreistellig. | Eine runde Zahl.
+Wie viel Prozent des Gehirns bestehen ungefähr aus Wasser? | 75 | % | Schon leichter Flüssigkeitsmangel kann die Konzentration verschlechtern. | Der Großteil. | Mehr als 70 Prozent.
+Wie viele Gramm wiegt das Gehirn eines Neugeborenen ungefähr? | 380 | g | Bis zum dritten Geburtstag verdreifacht es sich fast. | Dreistellig. | Weniger als 400 Gramm.
+Mit wie vielen Jahren ist das menschliche Gehirn ungefähr vollständig ausgereift? | 25 | Jahre | Als Letztes reift der Stirnlappen – zuständig für Planung und Selbstkontrolle. | Zweistellig. | Mehr als 20.
+
+# Impfungen, Seuchen und Erfindungen, die Leben retten
+In welchem Jahr entdeckte Robert Koch den Erreger der Cholera? | 1883 | | Ein Jahr nach dem Tuberkulose-Erreger. | Anfang der 1880er. | Noch vor 1885.
+In welchem Jahr wurde Insulin zum ersten Mal einem Menschen gespritzt? | 1922 | | Ein 14-jähriger Junge mit Diabetes überlebte dadurch. | Anfang der 1920er. | Noch vor 1925.
+In welchem Jahr wurde der erste Herzschrittmacher eingesetzt? | 1958 | | In Schweden – der Patient wurde 86 Jahre alt. | Ende der 1950er. | Noch vor 1960.
+Wie viele Tage überlebte der erste Mensch mit einem transplantierten Herzen? | 18 | Tage | Er starb an einer Lungenentzündung. | Zweistellig. | Weniger als 20.
+In welchem Jahr erfand René Laennec das Stethoskop? | 1816 | | Anfangs war es nur eine gerollte Papierröhre. | Anfang des 19. Jahrhunderts. | Ein Jahr nach der Schlacht von Waterloo.
+Wie viele Menschen starben ungefähr an der Spanischen Grippe 1918–1920 (in Millionen)? | 50 | Millionen | Mehr als im gesamten Ersten Weltkrieg. | Zweistellig. | Eine runde Zahl.
+Wie viele Menschen sterben weltweit ungefähr pro Jahr an Malaria (in Tausend)? | 600 | Tausend | Die meisten davon Kinder in Afrika. | Dreistellig. | Eine runde Zahl.
+Wie viele Menschen in Deutschland ab 16 Jahren tragen ungefähr eine Brille (in Millionen, Stand 2024)? | 39 | Millionen | Fast zwei Drittel der Menschen ab 16 Jahren. 2019 waren es noch rund 41 Millionen. | Zweistellig. | Weniger als 40.
+In welchem Jahr wurden die ersten weichen Kontaktlinsen entwickelt? | 1961 | | Der Tscheche Otto Wichterle baute sie mit einem Kinderbaukasten. | Anfang der 1960er. | Im Jahr des Mauerbaus.
+Wie viele Monate brauchte BioNTech ungefähr von der Gensequenz des Coronavirus bis zur ersten Zulassung seines Impfstoffs? | 11 | Monate | Normalerweise dauert die Entwicklung eines Impfstoffs viele Jahre. | Zweistellig. | Weniger als ein Jahr.
+
+# Verschiedenes
+Wie alt wurde Jeanne Calment, der älteste dokumentierte Mensch? | 122 | Jahre | | Sie lebte in Arles und soll als Kind noch Vincent van Gogh begegnet sein. | Geboren wurde sie 1875 – gestorben ist sie in den späten 1990ern.
+Bis zu welcher Frequenz kann ein junger Mensch ungefähr hören? | 20000 | Hertz | Mit dem Alter sinkt die Grenze deutlich. | Fünfstellig. | Eine runde Zahl.
+Wie viel Prozent des menschlichen Körpers bestehen ungefähr aus Wasser (Erwachsener)? | 60 | % | Bei Babys sind es bis zu 75 %. | Mehr als die Hälfte. | Weniger als zwei Drittel.
+Wie viele Basenpaare hat das menschliche Erbgut ungefähr (in Milliarden)? | 3,1 | Milliarden | Ausgedruckt füllte es rund 200 Telefonbücher. | Mehr als drei Milliarden. | Etwas mehr als drei.
+Wie viele Gene hat der Mensch ungefähr (proteinkodierend)? | 20000 | Gene | Weniger als manche Pflanzen – Reis hat zum Beispiel mehr. | Fünfstellig. | Eine runde Zahl.
+Wie viele Chromosomen hat ein Mensch normalerweise? | 46 | Chromosomen | 23 Paare – je eins von Mutter und Vater. | 23 Paare. | Mehr als 40.
+Wie viele Meter DNA stecken ungefähr in einer einzigen menschlichen Zelle (ausgerollt)? | 2 | m | Und das in einem Zellkern von wenigen Mikrometern. | Mehr als ein Mensch groß ist. | Einstellig.
+Wie viele Bakterien leben ungefähr im menschlichen Darm (in Billionen)? | 38 | Billionen | Etwa so viele wie der Körper eigene Zellen hat. | Ungefähr so viele wie der Körper eigene Zellen hat. | Zweistellig.
+In welchem Jahr entdeckte Alexander Fleming das Penicillin? | 1928 | | Zufällig – auf einer vergessenen Bakterienkultur wuchs Schimmel. | Ende der 1920er. | Ein Jahr vor dem großen Börsencrash.
+Wie viele Stunden schläft ein Erwachsener in Deutschland im Schnitt pro Nacht ungefähr? | 7 | Stunden | Empfohlen werden sieben bis neun Stunden. | Etwas weniger als empfohlen. | Einstellig.
+Wie viele Minuten braucht ein Erwachsener im Schnitt ungefähr zum Einschlafen? | 15 | Minuten | Wer sofort einschläft, hat oft Schlafmangel. | Eine Viertelstunde. | Weniger als 20.
+Wie viele Schritte geht ein Mensch in Deutschland im Schnitt ungefähr pro Tag? | 5000 | Schritte | Empfohlen sind oft 7.000 bis 10.000. | Deutlich weniger als die oft empfohlenen 10.000. | Vierstellig und rund.
+In welchem Jahr wurde das Penicillin erstmals in großen Mengen hergestellt? | 1943 | | Während des Zweiten Weltkriegs rettete es unzählige Soldaten. | Während des Zweiten Weltkriegs. | 15 Jahre nach seiner Entdeckung.
+In welchem Jahr wurde das Aspirin von Bayer patentiert? | 1899 | | Eines der meistverkauften Medikamente der Welt. | Ende des 19. Jahrhunderts. | Kurz vor 1900.
+In welchem Jahr wurde die erste Pockenimpfung durchgeführt (Edward Jenner)? | 1796 | | Mit Kuhpocken – daher das Wort „Vakzin“ (von lateinisch vacca = Kuh). | Ende des 18. Jahrhunderts. | Sieben Jahre nach der Französischen Revolution.
+In welchem Jahr gelang die erste Herztransplantation (Christiaan Barnard)? | 1967 | | In Kapstadt – der Patient überlebte 18 Tage. | Ende der 1960er. | Zwei Jahre vor der Mondlandung.
+In welchem Jahr kam das erste Retortenbaby, Louise Brown, zur Welt? | 1978 | | Durch künstliche Befruchtung in England. | Ende der 1970er. | Im selben Jahr flog Sigmund Jähn ins All.
+Wie viele Kilogramm wog der schwerste Mensch der Geschichte, Jon Brower Minnoch, ungefähr? | 635 | kg | So wurde es geschätzt – gewogen werden konnte er nicht. | Mehr als 600 kg. | Dreistellig.
+Wie viele Zentimeter ist der kleinste erwachsene Mensch der Welt (Chandra Bahadur Dangi) groß gewesen? | 54,6 | cm | Er stammte aus Nepal. | Weniger als 60 cm. | Mehr als ein halber Meter.
+Wie viele Meter lang waren die Rekord-Fingernägel von Lee Redmond (alle zusammen, 2008) ungefähr? | 8,6 | m | Sie verlor sie 2009 bei einem Autounfall – 2022 übertraf Diana Armstrong ihren Rekord. | Mehr als acht Meter. | Weniger als neun Meter.
+Wie viele Meter lang ist der längste Bart der Welt (Hans Langseth, gemessen nach seinem Tod)? | 5,33 | m | Er liegt heute im Smithsonian-Museum. | Mehr als fünf Meter. | Weniger als sechs Meter.
+Wie viele Kinder bekam die Frau mit den meisten Geburten (Walentina Wassiljewa, 18. Jahrhundert) laut Überlieferung? | 69 | Kinder | 16 Zwillings-, 7 Drillings- und 4 Vierlingsgeburten. | Mehr als 60. | Weniger als 70.
+Wie viele Tage blieb Michel Siffre ohne Uhr in einer Höhle (Experiment 1972)? | 205 | Tage | Er wollte herausfinden, wie die innere Uhr funktioniert. | Mehr als ein halbes Jahr. | Dreistellig.
+Wie viele Stunden schläft ein Neugeborenes ungefähr pro Tag? | 16 | Stunden | Aber selten länger als drei, vier Stunden am Stück. | Mehr als 12 Stunden. | Weniger als 20 Stunden.
+Mit wie vielen Monaten machen Babys im Schnitt ihre ersten Schritte? | 12 | Monate | Manche mit neun Monaten, manche erst mit 18. | Etwa zum ersten Geburtstag. | Weniger als 15.
+Wie viele Haare hat eine Augenbraue ungefähr? | 250 | Haare | Ein Haar wird etwa vier Monate alt. | Dreistellig. | Weniger als 300.
+Wie viele Wimpern hat ein Mensch ungefähr pro Oberlid? | 150 | Wimpern | Am Unterlid sind es nur etwa 80. | Dreistellig. | Eine runde Zahl.
+Wie schnell geht ein Mensch im Schnitt ungefähr? | 5 | km/h | Ältere Menschen gehen etwas langsamer. | Einstellig. | Weniger als sechs km/h.
+Wie viel Prozent aller Babys kommen ungefähr am errechneten Geburtstermin zur Welt? | 4 | % | Die meisten kommen in den zwei Wochen davor oder danach. | Einstellig. | Weniger als fünf Prozent.

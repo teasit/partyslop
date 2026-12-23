@@ -1,0 +1,345 @@
+# Eingebaute Fragen – Format: Frage | Antwort | Einheit | Info | Hinweis 1 | Hinweis 2
+# Hinweis 1 gibt Kontext oder einen Vergleich, Hinweis 2 grenzt deutlicher ein (beide nur für Quiz Poker).
+@titel: Weltreise
+@beschreibung: Amerika, Afrika, Asien, Ozeanien, Flaggen und Metropolen
+@icon: 🌍
+@reihenfolge: 9
+
+# Weltrekorde und Kurioses
+Wie hoch ist der Mount Everest? | 8849 | m | Gemessen 2020: 8.848,86 m. | Er ist einer von 14 Achttausendern – und der höchste. | Bis zur 9.000-m-Marke fehlt weniger als die Höhe des Berliner Fernsehturms (368 m).
+Wie hoch ist der Burj Khalifa in Dubai? | 828 | m | | Seit 2010 das höchste Gebäude der Welt. | Mehr als doppelt so hoch wie der Berliner Fernsehturm (368 m).
+Wie lang ist die Chinesische Mauer inklusive aller Abschnitte laut Vermessung von 2012? | 21196 | km | | Mitgezählt werden alle Abschnitte aus über 2.000 Jahren, inklusive Gräben und natürlicher Barrieren. | Mehr als der halbe Erdumfang (40.000 km).
+Wie lang ist der Nil ungefähr? | 6650 | km | Ob Nil oder Amazonas länger ist, ist unter Forschenden umstritten. | Er fließt durch elf Länder bis ins Mittelmeer. | Mehr als fünfmal so lang wie der Rhein (1.233 km).
+
+# Länder, Flüsse, Berge und Meere
+Wie viele Länder gibt es auf der Welt (UN-Mitgliedstaaten)? | 193 | Länder | Dazu kommen zwei Beobachterstaaten: der Vatikan und Palästina. | Der jüngste Mitgliedstaat ist der Südsudan (2011). | Knapp unter 200.
+Wie viele Zeitzonen hat Russland? | 11 | Zeitzonen | Von Kaliningrad bis Kamtschatka. | Russland hat mehr Zeitzonen als jedes andere zusammenhängende Land. | Zweistellig.
+Wie viele Zeitzonen nutzt China offiziell? | 1 | Zeitzone | Ganz China läuft nach Pekinger Zeit – obwohl das Land fünf geografische Zeitzonen überspannt. | Die Antwort ist überraschend niedrig. | Weniger als drei.
+Wie hoch ist der Kilimandscharo ungefähr? | 5895 | m | Der höchste Berg Afrikas. | Der höchste freistehende Berg der Welt. | Knapp unter 6.000 Meter.
+Wie hoch ist der Aconcagua in Argentinien ungefähr? | 6961 | m | Der höchste Berg außerhalb Asiens. | Der höchste Berg Amerikas. | Knapp unter 7.000 Meter.
+Wie lang ist der Amazonas ungefähr? | 6400 | km | Ob er länger ist als der Nil, ist unter Forschern umstritten. | Er führt mehr Wasser als die nächsten sieben größten Flüsse zusammen. | Mehr als 6.000 km.
+Wie tief ist der Baikalsee an seiner tiefsten Stelle ungefähr? | 1642 | m | Der tiefste See der Erde – er enthält rund ein Fünftel des flüssigen Süßwassers der Welt. | Er liegt in Sibirien. | Mehr als 1,5 Kilometer.
+Wie viele Quadratkilometer ist das Kaspische Meer ungefähr groß? | 371000 | km² | Trotz des Namens ist es der größte See der Erde. | Größer als Deutschland (357.000 km²). | Sechsstellig.
+Wie viele Quadratkilometer ist Russland ungefähr groß (in Millionen)? | 17,1 | Mio. km² | Das größte Land der Erde – fast doppelt so groß wie Kanada. | Russland ist fast 50-mal so groß wie Deutschland. | Mehr als 15 Millionen.
+Wie viele Inseln gehören ungefähr zu Indonesien? | 17000 | Inseln | Je nach Zählweise 13.000 bis 18.000 Inseln. | Der größte Inselstaat der Welt. | Fünfstellig.
+Wie viele Einwohner hat Indien ungefähr (Stand 2025, in Milliarden)? | 1,46 | Milliarden | Seit 2023 hat Indien China als bevölkerungsreichstes Land überholt. | Mehr Menschen als in China. | Knapp unter 1,5 Milliarden.
+Wie viele Einwohner hat Tokio im Großraum ungefähr (in Millionen)? | 37 | Millionen | Der Großraum Tokio-Yokohama gilt als größte Metropolregion der Welt. | Fast halb so viele Menschen wie in ganz Deutschland. | Mehr als 30 Millionen.
+Wie viele Kilometer lang ist die Transsibirische Eisenbahn von Moskau nach Wladiwostok ungefähr? | 9288 | km | Die Fahrt dauert ohne Unterbrechung rund sieben Tage. | Die längste Eisenbahnstrecke der Welt. | Knapp unter 10.000 km.
+Wie viele Meter liegt das Ufer des Toten Meeres ungefähr unter dem Meeresspiegel? | 430 | m | Der tiefste Punkt an Land – und er sinkt jedes Jahr um etwa einen Meter. | Mehr als 400 Meter unter Null. | Ungefähr so tief wie der Fernsehturm in Berlin hoch ist, plus 60 Meter.
+Wie viel Prozent der Fläche Ägyptens ist ungefähr Wüste? | 95 | % | Fast alle Ägypter leben im schmalen Niltal und im Delta. | Bewohnt ist fast nur der Streifen entlang des Nils. | Mehr als 90 Prozent.
+Wie viele Quadratkilometer ist die Sahara ungefähr groß (in Millionen)? | 9,2 | Mio. km² | Die größte Trockenwüste der Erde – fast so groß wie die USA. | Die Antarktis ist als Kältewüste noch größer. | Zwischen 9 und 10 Millionen.
+Wie viele Meter hoch sind die Victoriafälle ungefähr? | 108 | m | Sie liegen an der Grenze zwischen Sambia und Simbabwe. | Die Einheimischen nennen sie „Rauch, der donnert“. | Etwas mehr als 100 Meter.
+Wie hoch ist der Salto Ángel in Venezuela, der höchste Wasserfall der Welt, ungefähr? | 979 | m | Er stürzt von einem Tafelberg im Regenwald. | Fast einen Kilometer. | Knapp unter 1.000 Meter.
+Wie viele Meter hoch sind die Niagarafälle (Horseshoe Falls) ungefähr? | 57 | m | Berühmt sind sie eher für ihre Breite und Wassermenge als für ihre Höhe. | Niedriger als die Victoriafälle. | Etwas über 50 Meter.
+Wie viele Länder grenzen an China? | 14 | Länder | Gleichauf mit Russland – zusammen die meisten Nachbarn der Welt. | Darunter Indien, Russland, die Mongolei und Vietnam. | Mehr als Deutschland (9).
+Wie viele Bundesstaaten haben die USA? | 50 | Bundesstaaten | Zuletzt kamen 1959 Alaska und Hawaii dazu. | Für jeden gibt es einen Stern auf der Flagge. | Eine runde Zahl.
+Wie viele Kilometer misst die Grenze zwischen den USA und Kanada ungefähr? | 8891 | km | Die längste Grenze zwischen zwei Staaten der Welt. | Dabei ist die Grenze zu Alaska mitgezählt. | Knapp unter 9.000 km.
+Wie lang ist der Panamakanal ungefähr? | 82 | km | Ein Schiff braucht für die Durchfahrt etwa 8 bis 10 Stunden. | Er verbindet Atlantik und Pazifik. | Kürzer als der Nord-Ostsee-Kanal (98 km).
+Wie lang ist der Suezkanal ungefähr? | 193 | km | 1869 eröffnet – er verbindet Mittelmeer und Rotes Meer. | Etwa doppelt so lang wie der Nord-Ostsee-Kanal. | Knapp unter 200 km.
+Auf welcher Höhe liegt La Paz, der Regierungssitz Boliviens, ungefähr? | 3640 | m | Der höchstgelegene Regierungssitz der Welt – Neuankömmlinge kämpfen oft mit Höhenkrankheit. | Höher als die Zugspitze. | Mehr als 3.500 Meter.
+Wie viele Sprachen sind in Indien ungefähr als Muttersprache verbreitet (laut Volkszählung 2011)? | 121 | Sprachen | Die Verfassung erkennt 22 Sprachen offiziell an. | Nur 22 davon sind in der Verfassung als Amtssprachen gelistet. | Dreistellig, aber weniger als 150.
+Wie viele Amtssprachen hat Südafrika (Stand 2023)? | 12 | Sprachen | 2023 kam die Gebärdensprache als zwölfte dazu. | Mehr als jedes andere Land Afrikas. | Zweistellig.
+Wie viele Länder gibt es in Afrika? | 54 | Länder | So viele Länder wie auf keinem anderen Kontinent. | Mehr als in Europa. | Mehr als 50.
+
+# Höher, schneller, weiter, verrückter
+Wie viele Meter hoch ist der Merdeka 118 in Kuala Lumpur, das zweithöchste Gebäude der Welt? | 679 | m | Eröffnet 2023 – nur der Burj Khalifa ist höher. | Weniger als der Burj Khalifa (828 m). | Mehr als 650 Meter.
+Wie viele Stockwerke hat der Burj Khalifa? | 163 | Stockwerke | Dazu kommen noch technische Etagen in der Spitze. | Mehr als 150. | Weniger als 170.
+Wie viele Meter hoch ist der Tokyo Skytree, der höchste Turm der Welt? | 634 | m | Eröffnet 2012. | Mehr als 600 Meter. | Weniger als 650 Meter.
+Wie viele Stunden sprach US-Senator Cory Booker 2025 bei der längsten Rede in der Geschichte des US-Senats ungefähr? | 25 | Stunden | Cory Booker sprach 25 Stunden und 5 Minuten am Stück. | Mehr als einen ganzen Tag. | Etwas mehr als 24 Stunden.
+
+# Amerika, Asien, Afrika und Ozeanien in Zahlen
+Wie viele Einwohner haben die USA ungefähr (in Millionen)? | 340 | Millionen | Das drittbevölkerungsreichste Land der Welt. | Mehr als 300 Millionen. | Weniger als 350 Millionen.
+Wie viele Einwohner hat China ungefähr (in Milliarden)? | 1,41 | Milliarden | Seit 2023 knapp hinter Indien. | Etwas weniger als Indien. | Mehr als 1,4 Milliarden.
+Wie viele Einwohner hat Brasilien ungefähr (in Millionen)? | 212 | Millionen | Das größte Land Südamerikas. | Mehr als 200 Millionen. | Weniger als 250 Millionen.
+Wie viele Einwohner hat Nigeria ungefähr (in Millionen)? | 230 | Millionen | Das bevölkerungsreichste Land Afrikas. | Mehr als 200 Millionen. | Weniger als 250 Millionen.
+Wie viele Einwohner hat Japan ungefähr (in Millionen)? | 124 | Millionen | Die Bevölkerung schrumpft seit Jahren. | Mehr als 120 Millionen. | Weniger als 130 Millionen.
+Wie viele Einwohner hat Australien ungefähr (in Millionen)? | 27 | Millionen | Die meisten leben an der Küste. | Weniger als 30 Millionen. | Mehr als 25 Millionen.
+Wie viele Einwohner hat Kanada ungefähr (in Millionen)? | 41 | Millionen | Das zweitgrößte Land der Welt nach Fläche. | Etwa halb so viele wie Deutschland. | Mehr als 40 Millionen.
+Wie viele Einwohner hat Mexiko-Stadt im Großraum ungefähr (in Millionen)? | 22 | Millionen | Die Stadt sinkt jedes Jahr um bis zu 50 cm ab. | Mehr als 20 Millionen. | Weniger als 25 Millionen.
+Wie viele Bundesstaaten hat Brasilien? | 26 | Bundesstaaten | Dazu kommt der Bundesdistrikt mit der Hauptstadt Brasília. | Mehr als 25. | Weniger als 30.
+Wie viele Provinzen hat Kanada? | 10 | Provinzen | Dazu kommen drei Territorien im Norden. | Zweistellig. | Eine runde Zahl.
+Wie viele Bundesstaaten hat Australien? | 6 | Bundesstaaten | Dazu kommen zwei Territorien. | Einstellig. | Mehr als fünf.
+Wie viele Inseln gehören ungefähr zu den Philippinen? | 7600 | Inseln | Nur etwa 2.000 davon sind bewohnt. | Vierstellig. | Mehr als 7.000.
+Wie viele Inseln gehören zu Japan ungefähr? | 14000 | Inseln | 2023 neu gezählt – vorher ging man von 6.852 aus. | Fünfstellig. | Mehr als 10.000.
+Wie viele Meter hoch ist der Mount Fuji? | 3776 | m | Der letzte Ausbruch war 1707. | Höher als die Zugspitze. | Weniger als 4.000 Meter.
+Wie viele Meter hoch ist der Denali in Alaska, der höchste Berg Nordamerikas? | 6190 | m | Von 1917 bis 2015 hieß er offiziell Mount McKinley – seit 2025 nennt ihn die US-Regierung wieder so. | Mehr als 6.000 Meter. | Weniger als 6.500 Meter.
+Wie viele Meter tief ist der Grand Canyon an seiner tiefsten Stelle ungefähr? | 1800 | m | Der Colorado River hat ihn in Millionen Jahren gegraben. | Vierstellig. | Weniger als 2.000 Meter.
+Wie viele Kilometer lang ist der Grand Canyon ungefähr? | 446 | km | An manchen Stellen ist er fast 30 km breit. | Dreistellig. | Weniger als 500 km.
+Wie viele Kilometer lang ist der Mississippi (mit Missouri) ungefähr? | 6275 | km | Das längste Flusssystem Nordamerikas. | Mehr als 6.000 km. | Weniger als 6.500 km.
+Wie viele Kilometer lang ist der Jangtse ungefähr? | 6300 | km | Der längste Fluss Asiens. | Mehr als 6.000 km. | Weniger als der Amazonas.
+Wie viele Kilometer lang ist der Ganges ungefähr? | 2500 | km | Der heiligste Fluss der Hindus. | Vierstellig. | Eine runde Zahl.
+Wie viele Quadratkilometer ist Grönland ungefähr groß (in Millionen)? | 2,2 | Mio. km² | Die größte Insel der Welt – zu 80 Prozent von Eis bedeckt. | Mehr als zwei Millionen. | Mehr als sechsmal so groß wie Deutschland.
+Wie viele Einwohner hat Grönland ungefähr? | 57000 | Einwohner | Weniger als in vielen deutschen Kleinstädten. | Fünfstellig. | Weniger als 60.000.
+Wie viele Länder gibt es in Südamerika? | 12 | Länder | Dazu kommt Französisch-Guayana als Teil Frankreichs. | Zweistellig. | Weniger als 15.
+Wie viele Länder gibt es in Asien ungefähr? | 48 | Länder | Je nach Zählweise (Russland, Türkei) etwas mehr oder weniger. | Weniger als 50. | Mehr als 45.
+Wie viele Länder gibt es in Europa ungefähr? | 44 | Länder | Je nach Zählweise (Russland, Türkei, Kosovo) etwas mehr oder weniger. | Mehr als 40. | Weniger als 50.
+Wie viele Sprachen werden in Papua-Neuguinea ungefähr gesprochen? | 840 | Sprachen | Das Land mit den meisten Sprachen der Welt. | Dreistellig. | Mehr als 800.
+Wie viele Amtssprachen hat Indien auf Bundesebene? | 2 | Sprachen | Hindi und Englisch – die Verfassung nennt zusätzlich 22 anerkannte Sprachen. | Einstellig. | Weniger als drei.
+Wie viele Meter über dem Meer liegt der Titicacasee ungefähr? | 3812 | m | Der höchstgelegene schiffbare See der Welt. | Höher als die Zugspitze. | Mehr als 3.800 Meter.
+Wie viele Kilometer lang ist die Panamericana ungefähr? | 30000 | km | Von Alaska bis Feuerland – nur im Darién-Dschungel unterbrochen. | Fünfstellig. | Eine runde Zahl.
+Wie viele Kilometer lang ist die Route 66 ungefähr? | 3940 | km | Von Chicago nach Santa Monica. | Vierstellig. | Fast 4.000 km.
+Wie viele Stufen hat die Treppe zum Gipfel der Sonnenpyramide in Teotihuacán ungefähr? | 248 | Stufen | Die drittgrößte Pyramide der Welt. | Dreistellig. | Weniger als 250.
+Wie viele Tempel gibt es in Kyoto ungefähr? | 1600 | Tempel | Dazu kommen rund 400 Schreine. | Vierstellig. | Weniger als 2.000.
+Wie viele Kilometer lang ist der Mekong ungefähr? | 4900 | km | Er fließt durch sechs Länder. | Vierstellig. | Knapp unter 5.000 km.
+Wie viele Kilometer misst Afrika von Nord nach Süd ungefähr? | 8000 | km | Von Tunesien bis zum Kap Agulhas. | Vierstellig. | Eine runde Zahl.
+Wie viele Länder Afrikas haben keinen Zugang zum Meer? | 16 | Länder | Darunter Äthiopien, Uganda und Mali. | Zweistellig. | Mehr als 15.
+Wie viele Gnus ziehen bei der großen Gnuwanderung in der Serengeti ungefähr mit (in Millionen)? | 1,5 | Millionen | Dazu kommen Hunderttausende Zebras und Gazellen. | Mehr als eine Million. | Weniger als zwei Millionen.
+Wie viele Kilometer lang ist das Great Barrier Reef ungefähr? | 2300 | km | Das größte Korallenriff der Welt – vom Weltall aus sichtbar. | Vierstellig. | Mehr als 2.000 km.
+Wie viele Schafe kommen in Neuseeland ungefähr auf einen Menschen? | 4,4 | Schafe | Früher waren es sogar mehr als 20. | Einstellig. | Mehr als vier.
+Wie viele Kängurus leben ungefähr in Australien (in Millionen)? | 40 | Millionen | Je nach Jahr und Dürre schwankt die Zahl stark. | Mehr Kängurus als Menschen. | Zweistellig, in Millionen.
+Wie viele Zeitzonen haben die USA ungefähr (mit Alaska und Hawaii, ohne Außengebiete)? | 6 | Zeitzonen | Mit allen Außengebieten sind es elf. | Einstellig. | Mehr als vier.
+
+# Metropolen der Welt in Zahlen
+Wie viele Einwohner hat New York City ungefähr (in Millionen)? | 8,3 | Millionen | Verteilt auf fünf Stadtbezirke (Boroughs). | Mehr als acht Millionen. | Weniger als neun Millionen.
+Wie viele Stadtbezirke (Boroughs) hat New York City? | 5 | Bezirke | Manhattan, Brooklyn, Queens, die Bronx und Staten Island. | Einstellig. | Weniger als sechs.
+Wie viele Hektar groß ist der Central Park in New York ungefähr? | 341 | Hektar | Größer als das Fürstentum Monaco. | Dreistellig. | Mehr als 300 Hektar.
+Wie viele Meter hoch ist das One World Trade Center (mit Antenne)? | 541 | m | Genau 1.776 Fuß – das Jahr der amerikanischen Unabhängigkeit. | Mehr als 500 Meter. | Weniger als 550 Meter.
+Wie viele Einwohner hat Istanbul ungefähr (in Millionen)? | 15,7 | Millionen | Die einzige Millionenstadt, die auf zwei Kontinenten liegt. | Mehr als 15 Millionen. | Weniger als 16 Millionen.
+Wie viele Einwohner hat Moskau ungefähr (in Millionen)? | 13 | Millionen | Die größte Stadt Europas. | Zweistellig, in Millionen. | Mehr als zwölf Millionen.
+Wie viele Einwohner hat Kairo im Großraum ungefähr (in Millionen)? | 22 | Millionen | Die größte Metropolregion Afrikas – neben Lagos. | Mehr als 20 Millionen. | Weniger als 25 Millionen.
+Wie viele Einwohner hat Shanghai ungefähr (in Millionen)? | 25 | Millionen | Die bevölkerungsreichste Stadt Chinas. | Mehr als 20 Millionen. | Weniger als 30 Millionen.
+Wie viele Einwohner hat Singapur ungefähr (in Millionen)? | 6 | Millionen | Ein Stadtstaat auf rund 730 km². | Einstellig, in Millionen. | Mehr als fünf Millionen.
+Wie viele Einwohner hat Dubai ungefähr (in Millionen)? | 4,8 | Millionen | Stand Ende 2026 – 1960 waren es nur rund 40.000. | Mehr als vier Millionen. | Weniger als fünf Millionen.
+Wie viele Menschen leben in Dubai, die keine Staatsbürger der Emirate sind (Prozent)? | 90 | % | Die meisten kommen aus Indien und Pakistan. | Die große Mehrheit. | Eine runde Zahl.
+Wie viele Meter über dem Meer liegt Mexiko-Stadt ungefähr? | 2240 | m | Höher als die meisten Alpenpässe. | Vierstellig. | Mehr als 2.000 Meter.
+Wie viele Kilometer lang ist die Copacabana in Rio ungefähr? | 4 | km | Der berühmteste Strand Brasiliens. | Einstellig. | Weniger als fünf Kilometer.
+Wie viele Meter hoch ist der Zuckerhut in Rio de Janeiro? | 396 | m | Eine Seilbahn fährt seit 1912 hinauf. | Dreistellig. | Weniger als 400 Meter.
+Wie viele Tonnen wiegt die Christusstatue in Rio de Janeiro ungefähr? | 635 | Tonnen | Aus Stahlbeton und Speckstein. | Dreistellig. | Mehr als 600 Tonnen.
+Wie viele Einwohner hat Tokio als Stadt ungefähr (Präfektur, in Millionen)? | 14 | Millionen | Im Großraum sind es fast dreimal so viele. | Zweistellig, in Millionen. | Mehr als 13 Millionen.
+Wie viele Fahrgäste nutzen den Bahnhof Shinjuku in Tokio ungefähr pro Tag (in Millionen)? | 3,5 | Millionen | Der verkehrsreichste Bahnhof der Welt. | Mehr als drei Millionen. | Weniger als vier Millionen.
+Wie viele Ausgänge hat der Bahnhof Shinjuku ungefähr? | 200 | Ausgänge | Selbst Einheimische verlaufen sich dort. | Dreistellig. | Eine runde Zahl.
+Wie viele Einwohner hat Sydney ungefähr (in Millionen)? | 5,5 | Millionen | Die größte Stadt Australiens – aber nicht die Hauptstadt. | Mehr als fünf Millionen. | Weniger als sechs Millionen.
+
+# Gebäude, Brücken, Türme und Tunnel
+Wie viele Meter hoch soll der Jeddah Tower in Saudi-Arabien werden? | 1000 | m | Er soll das erste Gebäude mit einem Kilometer Höhe werden. | Vierstellig. | Eine runde Zahl.
+Wie viele Aufzüge hat der Burj Khalifa ungefähr? | 57 | Aufzüge | Die schnellsten fahren rund 36 km/h. | Zweistellig. | Mehr als 50.
+Wie viele Fenster hat das Empire State Building ungefähr? | 6500 | Fenster | Sie werden jeden Monat geputzt. | Vierstellig. | Mehr als 6.000.
+Wie viele Meter lang ist die Golden Gate Bridge zwischen den Pfeilern (Spannweite)? | 1280 | m | Bei ihrer Eröffnung 1937 die größte Spannweite der Welt. | Vierstellig. | Weniger als 1.300 Meter.
+Wie viele Meter Spannweite hat die längste Hängebrücke der Welt (Çanakkale-Brücke, Türkei)? | 2023 | m | Eröffnet 2022 – die Zahl ist eine Anspielung auf das 100-jährige Bestehen der Türkei. | Vierstellig. | Mehr als 2.000 Meter.
+Wie viele Kilometer lang ist die Hongkong-Zhuhai-Macau-Brücke ungefähr? | 55 | km | Mit Tunnelabschnitt unter dem Meer. | Zweistellig. | Mehr als 50 km.
+Wie viele Kilometer lang ist der Seikan-Tunnel in Japan ungefähr? | 54 | km | Er führt unter dem Meer zur Insel Hokkaido. | Mehr als 50 km. | Weniger als der Gotthard-Basistunnel (57 km).
+Wie viele Meter hoch ist der Drei-Schluchten-Damm in China? | 181 | m | Das größte Wasserkraftwerk der Welt. | Dreistellig. | Weniger als 200 Meter.
+Wie viele Meter hoch ist der Hoover-Damm ungefähr? | 221 | m | Er staut den Colorado River zum Lake Mead. | Dreistellig. | Mehr als 200 Meter.
+Wie viele Jahre dauerte der Bau des Hoover-Damms ungefähr? | 5 | Jahre | Von 1931 bis 1936 – zwei Jahre schneller als geplant. | Einstellig. | Weniger als sechs.
+Wie viele Kubikmeter Beton stecken ungefähr im Hoover-Damm (in Millionen)? | 2,5 | Millionen m³ | Genug für eine Straße von San Francisco nach New York. | Mehr als zwei Millionen. | Weniger als drei Millionen.
+Wie viele Meter hoch ist die Statue of Unity in Indien, die höchste Statue der Welt? | 182 | m | Sie zeigt den Politiker Vallabhbhai Patel. | Dreistellig. | Weniger als 200 Meter.
+Wie viele Zimmer hat das Weiße Haus? | 132 | Räume | Dazu 35 Badezimmer und sechs Stockwerke. | Dreistellig. | Mehr als 130.
+Wie viele Kilometer lang ist die Chinesische Mauer aus der Ming-Zeit ungefähr? | 8850 | km | Mit allen Abschnitten sind es über 21.000 km. | Vierstellig. | Weniger als 9.000 km.
+
+# Flaggen, Wappen und Nationalsymbole zum Zählen
+Wie viele Sterne hat die Flagge der USA? | 50 | Sterne | Einer für jeden Bundesstaat. | Zweistellig. | Eine runde Zahl.
+Wie viele Streifen hat die Flagge der USA? | 13 | Streifen | Für die 13 Gründungskolonien. | Zweistellig. | Weniger als 15.
+Wie viele Sterne hat die Flagge Brasiliens? | 27 | Sterne | Einer für jeden Bundesstaat und den Hauptstadtdistrikt. | Zweistellig. | Mehr als 25.
+Wie viele Sterne sind auf der Flagge Chinas? | 5 | Sterne | Ein großer und vier kleine. | Einstellig. | Weniger als sechs.
+Wie viele Sterne hat die Flagge Australiens? | 6 | Sterne | Fünf für das Kreuz des Südens und ein großer „Commonwealth-Stern“. | Einstellig. | Mehr als fünf.
+Wie viele Zacken hat das Ahornblatt auf der Flagge Kanadas? | 11 | Zacken | Die Flagge gibt es erst seit 1965. | Zweistellig. | Mehr als zehn.
+Wie viele Ecken hat die Flagge Nepals? | 5 | Ecken | Die einzige Nationalflagge, die nicht rechteckig ist. | Einstellig. | Mehr als vier.
+Wie viele Farben hat die deutsche Flagge? | 3 | Farben | Schwarz, Rot und Gold. | Einstellig. | Weniger als vier.
+In welchem Jahr wurde Schwarz-Rot-Gold zur Flagge der Bundesrepublik? | 1949 | | Die Farben stammen aus den Befreiungskriegen gegen Napoleon. | Ende der 1940er. | Mit dem Grundgesetz.
+Wie viele Farben hat die Flagge Südafrikas? | 6 | Farben | Eine der buntesten Flaggen der Welt. | Einstellig. | Mehr als fünf.
+Wie viele Streifen hat die Flagge Griechenlands? | 9 | Streifen | Angeblich für die neun Silben des Freiheitsrufs „Eleftheria i Thanatos“. | Einstellig. | Weniger als zehn.
+Wie viele Köpfe hat der Adler im Wappen von Albanien? | 2 | Köpfe | Ein Doppeladler – wie früher in Russland und Österreich. | Einstellig. | Weniger als drei.
+Wie viele Jahre alt ist die Flagge Dänemarks ungefähr (älteste noch genutzte Nationalflagge)? | 800 | Jahre | Der „Dannebrog“ soll 1219 vom Himmel gefallen sein. | Dreistellig. | Eine runde Zahl.
+Wie viele Länder haben einen Drachen auf der Flagge? | 1 | Land | Bhutan – Wales ist kein eigener Staat. | Kleiner geht kaum. | Weniger als zwei.
+Wie viele Länder haben eine quadratische Flagge? | 2 | Länder | Die Schweiz und der Vatikan. | Einstellig. | Weniger als drei.
+Wie viele Strophen hat das „Lied der Deutschen“? | 3 | Strophen | Nur die dritte ist die Nationalhymne. | Einstellig. | Weniger als vier.
+Welche Strophe des „Lieds der Deutschen“ ist die Nationalhymne? | 3 | Strophe | „Einigkeit und Recht und Freiheit …“ | Einstellig. | Die letzte.
+In welchem Jahr schrieb Hoffmann von Fallersleben das „Lied der Deutschen“? | 1841 | | Auf der damals britischen Insel Helgoland. | Mitte des 19. Jahrhunderts. | Kurz nach 1840.
+Wie viele Strophen hat die griechische Nationalhymne? | 158 | Strophen | Die längste Hymne der Welt – gesungen werden nur die ersten beiden. | Dreistellig. | Mehr als 150.
+
+# Fläche und Einwohner der Länder der Welt
+Wie viele Millionen Quadratkilometer ist Kanada ungefähr groß? | 9,98 | Mio. km² | Das zweitgrößte Land der Welt nach Russland. | Fast zehn Millionen. | Etwas größer als die USA.
+Wie viele Millionen Quadratkilometer ist China ungefähr groß? | 9,6 | Mio. km² | Etwas kleiner als die USA. | Mehr als neun Millionen. | Weniger als zehn Millionen.
+Wie viele Millionen Quadratkilometer ist Brasilien ungefähr groß? | 8,5 | Mio. km² | Fast halb Südamerika. | Mehr als acht Millionen. | Weniger als neun Millionen.
+Wie viele Millionen Quadratkilometer ist Australien ungefähr groß? | 7,7 | Mio. km² | Ein ganzer Kontinent – und doch das sechstgrößte Land. | Mehr als sieben Millionen. | Weniger als acht Millionen.
+Wie viele Millionen Quadratkilometer ist Indien ungefähr groß? | 3,3 | Mio. km² | Fast zehnmal so groß wie Deutschland. | Mehr als drei Millionen. | Weniger als vier Millionen.
+Wie viele Millionen Quadratkilometer ist Algerien, das größte Land Afrikas, ungefähr groß? | 2,4 | Mio. km² | Zum größten Teil Sahara. | Mehr als zwei Millionen. | Weniger als 2,5 Millionen.
+Wie viele Quadratkilometer ist Frankreich (ohne Überseegebiete) ungefähr groß (in Tausend)? | 552 | Tausend km² | Das größte Land der EU. | Mehr als 500.000 km². | Weniger als 600.000 km².
+Wie viele Quadratkilometer ist Spanien ungefähr groß (in Tausend)? | 506 | Tausend km² | Das zweitgrößte Land der EU. | Mehr als 500.000 km². | Etwas kleiner als Frankreich.
+Wie viele Quadratkilometer ist Italien ungefähr groß (in Tausend)? | 302 | Tausend km² | Kleiner als Deutschland (357.000 km²). | Mehr als 300.000 km². | Weniger als Deutschland.
+Wie viele Quadratkilometer ist Österreich ungefähr groß (in Tausend)? | 84 | Tausend km² | Kleiner als Bayern und Baden-Württemberg zusammen. | Zweistellig, in Tausend. | Mehr als 80.000 km².
+Wie viele Quadratkilometer ist die Schweiz ungefähr groß (in Tausend)? | 41 | Tausend km² | Etwa so groß wie Niedersachsen – etwas kleiner. | Mehr als 40.000 km². | Weniger als 45.000 km².
+Wie viele Quadratkilometer ist Luxemburg ungefähr groß? | 2586 | km² | Etwa so groß wie das Saarland. | Vierstellig. | Mehr als 2.500 km².
+Wie viele Quadratkilometer ist Malta ungefähr groß? | 316 | km² | Der kleinste EU-Staat. | Dreistellig. | Weniger als 400 km².
+Wie viele Quadratkilometer ist Monaco ungefähr groß? | 2 | km² | Der zweitkleinste Staat der Welt. | Einstellig. | Weniger als drei.
+Wie viele Quadratkilometer ist Liechtenstein ungefähr groß? | 160 | km² | Kleiner als Bremen. | Dreistellig. | Weniger als 200 km².
+Wie viele Einwohner hat Indonesien ungefähr (in Millionen)? | 280 | Millionen | Das bevölkerungsreichste mehrheitlich muslimische Land. | Dreistellig. | Weniger als 300 Millionen.
+Wie viele Einwohner hat Pakistan ungefähr (in Millionen)? | 255 | Millionen | Das fünftbevölkerungsreichste Land der Welt. | Dreistellig. | Mehr als 250 Millionen.
+Wie viele Einwohner hat Russland ungefähr (in Millionen)? | 144 | Millionen | Trotz der riesigen Fläche weniger als Bangladesch. | Dreistellig. | Weniger als 150 Millionen.
+Wie viele Einwohner hat Mexiko ungefähr (in Millionen)? | 130 | Millionen | Das bevölkerungsreichste spanischsprachige Land. | Dreistellig. | Eine runde Zahl.
+Wie viele Einwohner hat Ägypten ungefähr (in Millionen)? | 115 | Millionen | Fast alle leben am Nil. | Dreistellig. | Mehr als 100 Millionen.
+Wie viele Einwohner hat die Türkei ungefähr (in Millionen)? | 85 | Millionen | Etwa so viele wie Deutschland. | Zweistellig, in Millionen. | Mehr als 80 Millionen.
+Wie viele Einwohner hat Italien ungefähr (in Millionen)? | 59 | Millionen | Die Bevölkerung schrumpft seit Jahren. | Weniger als 60 Millionen. | Mehr als 55 Millionen.
+Wie viele Einwohner hat Spanien ungefähr (in Millionen)? | 48 | Millionen | Madrid ist die größte Stadt. | Zweistellig, in Millionen. | Weniger als 50 Millionen.
+Wie viele Einwohner haben die Niederlande ungefähr (in Millionen)? | 18 | Millionen | Eines der am dichtesten besiedelten Länder Europas. | Zweistellig, in Millionen. | Weniger als 20 Millionen.
+Wie viele Einwohner hat Schweden ungefähr (in Millionen)? | 10,5 | Millionen | Mehr als Norwegen und Dänemark. | Mehr als zehn Millionen. | Weniger als elf Millionen.
+Wie viele Einwohner hat Norwegen ungefähr (in Millionen)? | 5,6 | Millionen | Auf einer Fläche größer als Deutschland. | Einstellig, in Millionen. | Mehr als fünf Millionen.
+Wie viele Einwohner hat Irland ungefähr (in Millionen)? | 5,3 | Millionen | Vor der Hungersnot 1845 waren es über acht Millionen. | Mehr als fünf Millionen. | Weniger als sechs Millionen.
+Wie viele Einwohner hat Neuseeland ungefähr (in Millionen)? | 5,3 | Millionen | Und rund 23 Millionen Schafe. | Mehr als fünf Millionen. | Weniger als sechs Millionen.
+Wie viele Einwohner hat Grönland pro Quadratkilometer ungefähr (Bevölkerungsdichte)? | 0,03 | Einwohner/km² | Das am dünnsten besiedelte Land der Welt. | Weniger als eins. | Fast null.
+Wie viele Einwohner pro Quadratkilometer hat Monaco ungefähr? | 19000 | Einwohner/km² | Das am dichtesten besiedelte Land der Welt. | Fünfstellig. | Weniger als 20.000.
+Wie viele Einwohner pro Quadratkilometer hat Deutschland ungefähr? | 235 | Einwohner/km² | In den Niederlanden sind es über 500. | Dreistellig. | Weniger als 250.
+
+# Berühmte Bauwerke und Welterbestätten
+In welchem Jahr wurden die „Neuen sieben Weltwunder“ per Abstimmung gekürt? | 2007 | | Über 100 Millionen Stimmen wurden abgegeben. | In den 2000ern. | Im selben Jahr kam das erste iPhone.
+Wie viele Welterbestätten hat die UNESCO ungefähr ernannt (Stand 2025)? | 1250 | Stätten | In über 160 Ländern. | Vierstellig. | Mehr als 1.200.
+Auf welcher Höhe liegt Machu Picchu ungefähr? | 2430 | m | Die Inka-Stadt wurde 1911 für die Welt wiederentdeckt. | Vierstellig. | Weniger als 2.500 Meter.
+In welchem Jahr machte Hiram Bingham Machu Picchu weltberühmt? | 1911 | | Einheimische Bauern kannten die Ruinen natürlich längst. | Anfang des 20. Jahrhunderts. | Drei Jahre vor dem Ersten Weltkrieg.
+In welchem Jahr entdeckte der Schweizer Johann Ludwig Burckhardt die Felsenstadt Petra für Europa? | 1812 | | Er hatte sich als arabischer Gelehrter verkleidet. | Anfang des 19. Jahrhunderts. | Drei Jahre vor der Schlacht von Waterloo.
+Wie viele Stufen hat die Pyramide von Chichén Itzá insgesamt? | 365 | Stufen | So viele wie das Jahr Tage hat – kein Zufall. | Dreistellig. | Mehr als 300.
+Wie viele Moai-Statuen gibt es auf der Osterinsel ungefähr? | 900 | Statuen | Die meisten blicken ins Landesinnere. | Dreistellig. | Weniger als 1.000.
+Wie viele Meter hoch sind die Moai-Statuen im Schnitt ungefähr? | 4 | m | Die größte ist fast zehn Meter hoch. | Einstellig. | Weniger als fünf.
+Wie viele Jahre dauerte der Bau der Hagia Sophia in Istanbul ungefähr? | 5 | Jahre | Fertiggestellt 537 – fast 1.000 Jahre lang die größte Kirche der Welt. | Einstellig. | Erstaunlich schnell.
+Wie viele Tonsoldaten zählt die Terrakotta-Armee in China ungefähr? | 8000 | Figuren | Jedes Gesicht ist anders. | Vierstellig. | Eine runde Zahl.
+In welchem Jahr wurde die Terrakotta-Armee entdeckt? | 1974 | | Bauern stießen beim Brunnenbohren darauf. | Mitte der 1970er. | Im Jahr des ersten VW Golf.
+Wie viele Meter hoch sind die Präsidentenköpfe am Mount Rushmore ungefähr? | 18 | m | Washington, Jefferson, Roosevelt und Lincoln. | Zweistellig. | Weniger als 20 Meter.
+Wie viele Jahre dauerte die Arbeit am Mount Rushmore? | 14 | Jahre | Von 1927 bis 1941. | Zweistellig. | Mehr als zehn Jahre.
+Wie viele Hektar groß ist die Tempelanlage von Angkor Wat ungefähr? | 162 | Hektar | Das größte religiöse Bauwerk der Welt. | Dreistellig. | Mehr als 150 Hektar.
+Wie viele Jahre alt ist die Stadt Jericho ungefähr – eine der ältesten Städte der Welt? | 11000 | Jahre | Die Mauern gehören zu den ältesten der Menschheit. | Fünfstellig. | Mehr als 10.000 Jahre.
+Wie viele Jahre alt ist der Tempel von Göbekli Tepe in der Türkei ungefähr? | 11500 | Jahre | Älter als Stonehenge und die Pyramiden – er veränderte das Bild der Steinzeit. | Fünfstellig. | Mehr als 11.000 Jahre.
+Wie viele Meter hoch ist die Sphinx von Gizeh ungefähr? | 20 | m | Und rund 73 Meter lang. | Zweistellig. | Eine runde Zahl.
+Wie viele Meter lang ist die Sphinx von Gizeh ungefähr? | 73 | m | Aus einem einzigen Kalksteinfelsen gehauen. | Zweistellig. | Mehr als 70 Meter.
+
+# Länder, Natur und Geschichte des Kontinents
+Wie viele Menschen leben ungefähr in Afrika (in Milliarden, 2025)? | 1,5 | Milliarden | Der Kontinent mit der jüngsten Bevölkerung der Welt. | Mehr als eine Milliarde. | Weniger als zwei Milliarden.
+Wie alt ist der Mensch in Niger im Durchschnitt ungefähr (Medianalter)? | 15 | Jahre | In Deutschland liegt es bei rund 45 Jahren. | Zweistellig. | Weniger als 20.
+Wie viele Einwohner hat Lagos, die größte Stadt Nigerias, ungefähr (in Millionen, Metropolregion)? | 16 | Millionen | Eine der am schnellsten wachsenden Städte der Welt. | Zweistellig. | Mehr als 15 Millionen.
+Wie viele Hauptstädte hat Südafrika? | 3 | Hauptstädte | Pretoria, Kapstadt und Bloemfontein. | Einstellig. | Weniger als vier.
+In welchem Jahr wurde Nelson Mandela aus der Haft entlassen? | 1990 | | Nach 27 Jahren im Gefängnis. | Eine runde Jahreszahl. | Im Jahr der Wiedervereinigung.
+Wie viele Quadratkilometer groß ist der Victoriasee ungefähr? | 68800 | km² | Der größte See Afrikas – fast so groß wie Bayern. | Fünfstellig. | Weniger als 70.000.
+Wie viele Länder hat die Sahara ungefähr auf ihrem Gebiet? | 11 | Länder | Von Marokko bis zum Sudan. | Zweistellig. | Mehr als zehn.
+Wie viele Afrikanische Elefanten leben ungefähr noch in freier Wildbahn (in Tausend)? | 415 | Tausend | Vor 100 Jahren waren es noch Millionen. | Dreistellig. | Mehr als 400.000.
+Wie viele Berggorillas gibt es ungefähr noch? | 1060 | Gorillas | Ihre Zahl steigt dank Schutzprogrammen langsam wieder. | Vierstellig. | Etwas mehr als 1.000.
+Wie viele Meter tief ist der Tanganjikasee an seiner tiefsten Stelle ungefähr? | 1470 | m | Der zweittiefste See der Welt. | Vierstellig. | Weniger als 1.500 Meter.
+In welchem Jahr wurde der Suezkanal eröffnet? | 1869 | | Er verkürzte den Seeweg nach Indien um Tausende Kilometer. | Im 19. Jahrhundert. | Ein Jahr vor dem Deutsch-Französischen Krieg.
+Wie viele Pyramiden gibt es in Ägypten ungefähr? | 120 | Pyramiden | Im Sudan stehen sogar noch mehr – rund 250. | Dreistellig. | Mehr als 100.
+Wie viele Pyramiden gibt es im Sudan ungefähr? | 250 | Pyramiden | Mehr als in Ägypten – aber kleiner. | Dreistellig. | Mehr als 200.
+Wie viele Sprachen werden in Afrika ungefähr gesprochen? | 2000 | Sprachen | Rund ein Drittel aller Sprachen der Welt. | Vierstellig. | Eine runde Zahl.
+Wie viele Medaillen gewann Kenia bei Olympia 2024 in Paris? | 11 | Medaillen | Vor allem im Langstreckenlauf. | Zweistellig. | Mehr als zehn.
+In welchem Jahr wurde Ghana als erstes Land südlich der Sahara unabhängig? | 1957 | | Viele weitere Länder folgten im „Afrikanischen Jahr“ 1960. | Ende der 1950er. | Noch vor 1960.
+Wie viele Länder wurden im „Afrikanischen Jahr“ 1960 unabhängig? | 17 | Länder | Die meisten von Frankreich. | Zweistellig. | Mehr als 15.
+Wie viele Kilometer lang ist der Kongo ungefähr? | 4700 | km | Der tiefste Fluss der Welt – über 220 Meter. | Vierstellig. | Weniger als 5.000 Kilometer.
+
+# Von Mexiko bis Feuerland
+Wie viele Kilometer lang ist Chile ungefähr von Nord nach Süd? | 4300 | km | Aber im Schnitt nur rund 180 Kilometer breit. | Vierstellig. | Mehr als 4.000 Kilometer.
+Wie viele Kilometer lang sind die Anden ungefähr? | 7000 | km | Das längste Gebirge der Welt an Land. | Vierstellig. | Eine runde Zahl.
+Wie viele Quadratkilometer groß ist die Salzwüste Salar de Uyuni ungefähr? | 10500 | km² | Bei Regen wird sie zum größten Spiegel der Welt. | Fünfstellig. | Mehr als 10.000.
+In welchem Jahr wurde die Christus-Statue in Rio eingeweiht? | 1931 | | Sie gehört zu den „Neuen sieben Weltwundern“. | Anfang der 1930er. | Im selben Jahr wurde in New York das Empire State Building eröffnet.
+In welchem Jahr wurde Brasília als neue Hauptstadt Brasiliens eingeweiht? | 1960 | | Aus dem Nichts in nur vier Jahren gebaut. | Eine runde Jahreszahl. | Neun Jahre vor der Mondlandung.
+Wie viele Wasserfälle gehören ungefähr zu den Iguazú-Fällen? | 275 | Fälle | An der Grenze zwischen Brasilien und Argentinien. | Dreistellig. | Mehr als 250.
+Wie viele Kilogramm Rindfleisch isst ein Mensch in Argentinien ungefähr pro Jahr? | 48 | kg | Asado – das Grillen – ist dort Nationalkultur. | Zweistellig. | Weniger als 50.
+Wie viele Einwohner hat Buenos Aires im Großraum ungefähr (in Millionen)? | 15 | Millionen | Rund ein Drittel aller Argentinier lebt dort. | Zweistellig. | Mehr als zwölf.
+In welchem Jahr wurde der Panamakanal eröffnet? | 1914 | | Nur wenige Tage nach Beginn des Ersten Weltkriegs. | Anfang des 20. Jahrhunderts. | Im Jahr des Kriegsbeginns.
+Wie viele Inseln gehören zu den Galápagos-Inseln ungefähr (größere Inseln)? | 13 | Inseln | Dazu kommen über 100 kleine Eilande. | Zweistellig. | Mehr als zwölf.
+In welchem Jahr besuchte Charles Darwin die Galápagos-Inseln? | 1835 | | Mit dem Schiff „Beagle“. | Im 19. Jahrhundert. | Mitte der 1830er.
+Wie viele Einwohner hat Kuba ungefähr (in Millionen)? | 10 | Millionen | Seit Jahren sinkt die Zahl durch Auswanderung. | Mehr als acht Millionen. | Eine runde Zahl.
+Wie viele Jahre regierte Fidel Castro Kuba ungefähr? | 49 | Jahre | Von 1959 bis 2008 – danach übernahm sein Bruder Raúl. | Zweistellig. | Fast ein halbes Jahrhundert.
+
+# Australien, Neuseeland und die Südsee
+In welchem Jahr wurde Canberra Hauptstadt Australiens (Parlament zog ein)? | 1927 | | Ein Kompromiss zwischen Sydney und Melbourne. | Ende der 1920er. | Zwei Jahre vor dem Börsencrash.
+In welchem Jahr wurde das Opernhaus von Sydney eröffnet? | 1973 | | Der Bau dauerte 14 Jahre statt der geplanten vier. | Anfang der 1970er. | Ein Jahr nach Olympia in München.
+Wie viele Kilometer lang ist der „Dingo-Zaun“ in Australien ungefähr? | 5600 | km | Er soll Schafherden vor Dingos schützen. | Vierstellig. | Mehr als 5.000 Kilometer.
+Wie viele Meter hoch ist der Uluru (Ayers Rock) über der Ebene ungefähr? | 348 | m | Ein heiliger Ort der Aborigines – Klettern ist seit 2019 verboten. | Dreistellig. | Weniger als 350 Meter.
+Wie viele Kilometer Fahrt sind es von Sydney nach Perth ungefähr (Straße)? | 3900 | km | Quer über den Kontinent, vorbei an der Nullarbor-Ebene. | Vierstellig. | Weniger als 4.000 Kilometer.
+Wie viele Schafe gibt es in Australien ungefähr (in Millionen)? | 75 | Millionen | Fast dreimal so viele wie Menschen. | Zweistellig. | Mehr als 70 Millionen.
+In welchem Jahr erhielten Frauen in Neuseeland als erstem Land das Wahlrecht? | 1893 | | Deutschland folgte erst 1918. | Ende des 19. Jahrhunderts. | In den 1890er-Jahren.
+Wie viele Meter hoch ist der Mount Cook (Aoraki), Neuseelands höchster Berg, ungefähr? | 3724 | m | Edmund Hillary übte hier, bevor er den Everest bestieg. | Vierstellig. | Mehr als 3.700 Meter.
+Wie viele Drehorte gab es für „Der Herr der Ringe“ in Neuseeland ungefähr? | 150 | Drehorte | Hobbingen kann man bis heute besuchen. | Dreistellig. | Mehr als 100.
+Wie viele Stunden Zeitunterschied hat Neuseeland zu Deutschland im deutschen Winter? | 12 | Stunden | Genau auf der anderen Seite der Welt. | Zweistellig. | Mehr als zehn.
+Wie viele Kiwis (Vögel) gibt es in Neuseeland ungefähr noch (in Tausend)? | 70 | Tausend | Jedes Jahr gehen etwa zwei Prozent verloren. | Zweistellig. | Eine runde Zahl.
+Wie viele Inseln hat Fidschi ungefähr? | 330 | Inseln | Nur rund 110 sind bewohnt. | Dreistellig. | Mehr als 300.
+Wie viele Länder gehören zu Ozeanien (unabhängige Staaten)? | 14 | Länder | Darunter Tuvalu, Nauru und Samoa. | Zweistellig. | Mehr als zwölf.
+Wie viele Einwohner hat Tuvalu ungefähr (in Tausend)? | 11 | Tausend | Einer der kleinsten Staaten der Welt – bedroht vom Meeresspiegel. | Zweistellig. | Mehr als zehn.
+Wie viele Meter liegt Tuvalu an seiner höchsten Stelle ungefähr über dem Meer? | 4,6 | m | Steigt der Meeresspiegel weiter, verschwindet das Land. | Weniger als fünf Meter. | Mehr als vier Meter.
+Wie viele Statuen auf der Osterinsel stehen heute noch aufrecht ungefähr? | 50 | Statuen | Die meisten wurden einst umgestürzt und später teils wieder aufgerichtet. | Zweistellig. | Eine runde Zahl.
+In welchem Jahr erreichte James Cook mit der „Endeavour“ die Ostküste Australiens? | 1770 | | In der Botany Bay bei Sydney. | Im 18. Jahrhundert. | Sechs Jahre vor der US-Unabhängigkeit.
+In welchem Jahr fanden die Olympischen Sommerspiele in Sydney statt? | 2000 | | Cathy Freeman entzündete das Feuer und gewann Gold. | Eine runde Jahreszahl. | Vier Jahre nach Atlanta.
+
+# Japan, Korea, China, Südostasien und Indien
+Wie viele Kilometer pro Stunde fährt der Shinkansen im Regelbetrieb höchstens? | 320 | km/h | Seit 1964 gab es keinen tödlichen Unfall durch Entgleisung oder Zusammenstoß. | Dreistellig. | Mehr als 300 km/h.
+In welchem Jahr fuhr der erste Shinkansen? | 1964 | | Pünktlich zu den Olympischen Spielen in Tokio. | Mitte der 1960er. | Im Jahr der Olympischen Spiele in Tokio.
+Wie viele Sekunden Verspätung hat ein Shinkansen im Durchschnitt ungefähr? | 60 | Sekunden | Pro Zug und Jahr gerechnet – Unwetter inklusive. | Zweistellig. | Weniger als zwei Minuten.
+Wie viele Getränkeautomaten gibt es in Japan ungefähr (in Millionen)? | 4 | Millionen | Etwa einer für 30 Menschen. | Einstellig. | Weniger als fünf.
+Wie viele Schriftzeichen muss ein japanisches Kind bis zum Ende der Schulzeit ungefähr lernen (Jōyō-Kanji)? | 2136 | Zeichen | Dazu kommen zwei Silbenschriften. | Vierstellig. | Mehr als 2.000.
+Wie viele Einwohner hat Südkorea ungefähr (in Millionen)? | 52 | Millionen | Die Hälfte davon lebt im Großraum Seoul. | Zweistellig. | Mehr als 50 Millionen.
+Wie viele Kinder bekommt eine Frau in Südkorea im Durchschnitt ungefähr (2024)? | 0,75 | Kinder | Die niedrigste Geburtenrate der Welt. | Weniger als eins. | Mehr als ein halbes Kind.
+In welchem Jahr fanden die Olympischen Sommerspiele in Seoul statt? | 1988 | | Ein Jahr später fiel die Berliner Mauer. | Ende der 1980er. | Ein Jahr vor dem Mauerfall.
+Wie viele Buchstaben hat das koreanische Alphabet Hangul (Grundzeichen)? | 24 | Buchstaben | Erfunden im 15. Jahrhundert von König Sejong. | Zweistellig. | Weniger als 30.
+Wie viele Einwohner hat Vietnam ungefähr (in Millionen)? | 101 | Millionen | Der zweitgrößte Kaffeeproduzent der Welt. | Dreistellig. | Etwas mehr als 100 Millionen.
+Wie viele Einwohner hat Thailand ungefähr (in Millionen)? | 71 | Millionen | Das einzige Land Südostasiens, das nie Kolonie war. | Zweistellig. | Mehr als 70 Millionen.
+Wie viele Buchstaben hat der volle zeremonielle Name von Bangkok ungefähr? | 168 | Buchstaben | Der längste Ortsname der Welt – Einheimische sagen „Krung Thep“. | Dreistellig. | Mehr als 150.
+Wie viele Einwohner hat Singapur pro Quadratkilometer ungefähr (in Tausend)? | 8 | Tausend | Einer der am dichtesten besiedelten Staaten der Welt. | Einstellig. | Mehr als sieben.
+In welchem Jahr wurde Singapur unabhängig? | 1965 | | Nach der Trennung von Malaysia. | Mitte der 1960er. | Kurz nach dem Beitritt zu Malaysia 1963.
+Wie viele Amtssprachen erkennt die indische Verfassung an (Liste der Sprachen)? | 22 | Sprachen | Hindi und Englisch sind Amtssprachen des Bundes. | Zweistellig. | Mehr als 20.
+Wie viele Einwohner hat die Mongolei pro Quadratkilometer ungefähr? | 2 | Einwohner | Der am dünnsten besiedelte Staat der Welt. | Einstellig. | Weniger als drei.
+
+# Ahornsirup, Elche, Eishockey und endlose Weiten
+Wie viele Seen gibt es in Kanada ungefähr (in Tausend, größer als drei Quadratkilometer)? | 31 | Tausend | Mehr als in jedem anderen Land der Welt. | Zweistellig. | Mehr als 30.
+Wie viele Kilometer Küste hat Kanada ungefähr (in Tausend)? | 243 | Tausend km | Die längste Küstenlinie der Welt. | Dreistellig. | Mehr als 200.000 Kilometer.
+Wie viel Prozent des weltweiten Ahornsirups kommen ungefähr aus Kanada? | 70 | % | Der allergrößte Teil davon aus Québec. | Mehr als zwei Drittel. | Eine runde Zahl.
+In welchem Jahr wurde Kanada (als Dominion) gegründet? | 1867 | | Der 1. Juli ist heute „Canada Day“. | Im 19. Jahrhundert. | Vier Jahre vor der Reichsgründung.
+Wie viele Meter hoch ist der CN Tower in Toronto ungefähr? | 553 | m | Lange das höchste freistehende Bauwerk der Welt. | Dreistellig. | Mehr als 550.
+Wie viele Amtssprachen hat Kanada? | 2 | Sprachen | Englisch und Französisch. | Einstellig. | Weniger als drei.
+Wie viele Eisbären leben ungefähr in Kanada (in Tausend)? | 16 | Tausend | Rund zwei Drittel aller Eisbären der Welt. | Zweistellig. | Mehr als 15.
+Wie viele Stanley Cups gewannen die Montréal Canadiens? | 24 | Titel | Rekord in der NHL. | Zweistellig. | Mehr als 20.
+Wie viele Kilometer lang ist der Trans-Canada Highway ungefähr? | 7800 | km | Eine der längsten Nationalstraßen der Welt. | Vierstellig. | Weniger als 8.000.
+Wie viele Zeitzonen hat Kanada? | 6 | Zeitzonen | Darunter eine mit halber Stunde Verschiebung (Neufundland). | Einstellig. | Mehr als fünf.
+
+# Russland, Sibirien und Zentralasien in Zahlen
+Wie viele Tage dauert eine Fahrt mit der Transsibirischen Eisenbahn ohne Unterbrechung ungefähr? | 7 | Tage | Von Moskau bis Wladiwostok. | Einstellig. | Mehr als fünf.
+In welchem Jahr wurde die erste Matrjoschka gefertigt? | 1890 | | Vorbild war vermutlich eine japanische Holzpuppe. | Ende des 19. Jahrhunderts. | Kurz vor 1900.
+In welchem Jahr wurde Sankt Petersburg gegründet? | 1703 | | Von Zar Peter dem Großen. | Anfang des 18. Jahrhunderts. | Kurz nach 1700.
+Wie viele Ausstellungsstücke besitzt die Eremitage in Sankt Petersburg ungefähr (in Millionen)? | 3 | Millionen | Eines der größten Museen der Welt. | Einstellig. | Weniger als vier.
+Wie viele Meter lang ist der Rote Platz in Moskau ungefähr? | 330 | m | Er ist rund 70 Meter breit. | Dreistellig. | Weniger als 350.
+Wie viele Staaten entstanden aus der Sowjetunion? | 15 | Staaten | Darunter Russland, die Ukraine und die baltischen Staaten. | Zweistellig. | Mehr als zwölf.
+Wie viele Quadratkilometer groß ist Kasachstan ungefähr (in Millionen)? | 2,7 | Mio. km² | Das größte Binnenland der Welt. | Mehr als zweieinhalb Millionen. | Weniger als drei Millionen.
+Wie viele Kilometer lang ist der Baikalsee ungefähr? | 636 | km | Er enthält rund ein Fünftel des flüssigen Süßwassers der Erde. | Dreistellig. | Mehr als 600.
+In welchem Jahr begann der Bau der Transsibirischen Eisenbahn? | 1891 | | Rund 25 Jahre später war die Strecke durchgehend befahrbar. | Ende des 19. Jahrhunderts. | Kurz nach 1890.
+Wie viele Tonnen wiegt die Zarenglocke im Moskauer Kreml ungefähr? | 200 | Tonnen | Die größte Glocke der Welt – sie hat nie geläutet. | Dreistellig. | Eine runde Zahl.
+
+# Türkei, Naher Osten und Arabische Halbinsel
+Wie viele Minarette hat die Blaue Moschee in Istanbul? | 6 | Minarette | Damals hatte sonst nur die Moschee in Mekka so viele. | Einstellig. | Mehr als fünf.
+Wie viele Läden hat der Große Basar in Istanbul ungefähr (in Tausend)? | 4 | Tausend | Einer der ältesten überdachten Märkte der Welt. | Einstellig. | Weniger als fünf.
+Wie viele Menschen mit türkischen Wurzeln leben ungefähr in Deutschland (in Millionen)? | 3 | Millionen | Die größte Einwanderergruppe in Deutschland. | Einstellig. | Weniger als vier.
+In welchem Jahr wurde das Anwerbeabkommen zwischen Deutschland und der Türkei geschlossen? | 1961 | | Viele „Gastarbeiter“ blieben für immer. | Anfang der 1960er. | Im Jahr des Mauerbaus.
+Wie viele Pilger kommen ungefähr jedes Jahr zum Hadsch nach Mekka (in Millionen)? | 2 | Millionen | Die Pilgerfahrt ist eine der fünf Säulen des Islam. | Einstellig. | Weniger als drei.
+Wie viele Emirate bilden die Vereinigten Arabischen Emirate? | 7 | Emirate | Darunter Abu Dhabi und Dubai. | Einstellig. | Mehr als sechs.
+In welchem Jahr wurden die Vereinigten Arabischen Emirate gegründet? | 1971 | | Vorher waren sie britisches Protektorat. | Anfang der 1970er. | Noch vor 1975.
+Wie viele Jahre alt ist die Stadt Damaskus ungefähr – eine der ältesten dauerhaft bewohnten Städte der Welt? | 4000 | Jahre | Manche Forscher schätzen sie sogar noch älter. | Vierstellig. | Eine runde Zahl.
+Wie viele Meter liegt Jerusalem ungefähr über dem Meeresspiegel? | 750 | m | Das nahe Tote Meer liegt über 400 Meter unter dem Meeresspiegel. | Dreistellig. | Weniger als 800.
+Wie viele Einwohner hat Ankara, die Hauptstadt der Türkei, ungefähr (in Millionen)? | 5,8 | Millionen | Istanbul ist fast dreimal so groß. | Mehr als fünf Millionen. | Weniger als sechs Millionen.
+Wie viele Meter hoch ist der Ararat, der höchste Berg der Türkei? | 5137 | m | Laut Bibel landete dort die Arche Noah. | Vierstellig. | Mehr als 5.000 Meter.
+
+# Bundesstaaten, Bahn, Cricket, Feste und Raumfahrt
+Wie viele Bundesstaaten hat Indien? | 28 | Bundesstaaten | Dazu kommen acht Unionsterritorien. | Zweistellig. | Mehr als 25.
+Wie viele Menschen arbeiten ungefähr bei der staatlichen indischen Eisenbahn (in Millionen)? | 1,2 | Millionen | Einer der größten Arbeitgeber der Welt. | Mehr als eine Million. | Weniger als anderthalb Millionen.
+Wie viele Fahrgäste befördert die indische Eisenbahn ungefähr pro Tag (in Millionen)? | 20 | Millionen | Mehr Menschen, als die Niederlande Einwohner haben. | Zweistellig. | Weniger als 25.
+Wie viele Kilometer legte Mahatma Gandhi beim Salzmarsch 1930 ungefähr zurück? | 385 | km | Ein friedlicher Protest gegen die britische Salzsteuer. | Dreistellig. | Weniger als 400.
+Wie viele Tage dauerte Gandhis Salzmarsch ungefähr? | 24 | Tage | Am Ende hob er am Meer symbolisch Salz auf. | Zweistellig. | Mehr als drei Wochen.
+Wie viele Tage dauert das Lichterfest Diwali normalerweise? | 5 | Tage | Das wichtigste Fest der Hindus. | Einstellig. | Weniger als eine Woche.
+In welchem Jahr landete die indische Sonde Chandrayaan-3 in der Nähe des Mond-Südpols? | 2023 | | Als erste Mission überhaupt in dieser Region. | In den 2020ern. | Ein Jahr nach der Fußball-WM in Katar.
+Wie viele Spieler hat eine Cricket-Mannschaft auf dem Feld? | 11 | Spieler | Cricket ist in Indien der mit Abstand beliebteste Sport. | Zweistellig. | Mehr als zehn.
+Wie viele Mittagessen liefern die Dabbawalas in Mumbai ungefähr pro Tag aus (in Tausend)? | 200 | Tausend | Fast ohne Fehler – mit einem Code-System aus Farben und Zeichen. | Dreistellig. | Eine runde Zahl.
+Wie viele Jahre wurde Indien direkt von der britischen Krone regiert? | 89 | Jahre | Davor herrschte die Britische Ostindien-Kompanie. | Zweistellig. | Weniger als 90.
+Wie viele Meter hoch ist der Kangchendzönga, der höchste Berg Indiens? | 8586 | m | Der dritthöchste Berg der Welt. | Vierstellig. | Mehr als 8.500 Meter.
+
+# Verschiedenes
+Wie viele Kilometer lang ist die Golden Gate Bridge ungefähr (Gesamtlänge)? | 2,7 | km | Bei ihrer Eröffnung 1937 hatte sie die größte Spannweite der Welt. | Mehr als 2 km. | Weniger als 3 km.
+Wie viele Menschen leben ungefähr auf der Erde (Stand 2025, in Milliarden)? | 8,2 | Milliarden | Die 8-Milliarden-Marke wurde laut UN im November 2022 überschritten. | Mehr als 8 Milliarden. | Weniger als 9 Milliarden.
+Wie viele Meter hoch ist das höchste Riesenrad der Welt, das „Ain Dubai“? | 250 | m | Eröffnet 2021 – und schon 2022 wieder geschlossen. | Dreistellig. | Eine runde Zahl.
+Wie viele Meter hoch ist die Freiheitsstatue (ohne Sockel) ungefähr? | 46 | m | Mit Sockel sind es 93 Meter – sie war ein Geschenk Frankreichs. | Mit Sockel ist sie etwa doppelt so hoch. | Weniger als 50 Meter.
+Wie viele Meter hoch ist die Christusstatue in Rio de Janeiro (ohne Sockel) ungefähr? | 30 | m | Mit Sockel sind es 38 Meter. | Eine runde Zahl. | Weniger als die Freiheitsstatue.
+Wie viele Jahre wurde am Taj Mahal ungefähr gebaut? | 22 | Jahre | Rund 20.000 Arbeiter bauten das Grabmal für die Frau des Großmoguls. | Mehr als 20 Jahre. | Weniger als 25 Jahre.
+Wie viele Stockwerke hat das Empire State Building? | 102 | Stockwerke | Eröffnet 1931 nach nur 410 Tagen Bauzeit. | Mehr als 100. | Knapp über 100.
+Wie viele Tage dauerte der Bau des Empire State Buildings ungefähr? | 410 | Tage | Rund vier Stockwerke pro Woche. | Mehr als ein Jahr. | Weniger als anderthalb Jahre.
+Wie viele Kubikmeter Wasser fließen pro Sekunde ungefähr durch die Mündung des Amazonas? | 209000 | m³/s | Rund ein Fünftel des Süßwassers, das weltweit ins Meer fließt. | Sechsstellig. | Mehr als 200.000.
+Wie viele Liter Wasser fließen pro Sekunde ungefähr über die Niagarafälle (Hauptsaison)? | 2800000 | Liter | Nachts wird ein Teil für Kraftwerke abgeleitet. | Siebenstellig. | Fast drei Millionen.
+Wie viele Tonnen wiegt die Freiheitsstatue ungefähr? | 225 | Tonnen | Die Kupferhaut ist nur 2,4 Millimeter dick. | Dreistellig. | Weniger als 250 Tonnen.
+Wie viele ständige Mitglieder hat der UN-Sicherheitsrat? | 5 | Mitglieder | USA, Russland, China, Großbritannien und Frankreich – jeder hat ein Vetorecht. | Einstellig. | Weniger als zehn.
+Wie viele Mitglieder hat der UN-Sicherheitsrat insgesamt? | 15 | Mitglieder | Zehn davon werden für zwei Jahre gewählt. | Zweistellig. | Mehr als zwölf.
+Wie viele Senatoren hat der US-Senat? | 100 | Senatoren | Zwei pro Bundesstaat. | Dreistellig. | Eine runde Zahl.
+Wie viele Abgeordnete hat das US-Repräsentantenhaus? | 435 | Abgeordnete | Verteilt nach Einwohnerzahl der Bundesstaaten. | Dreistellig. | Mehr als 400.
+Wie viele Wahlleute wählen den US-Präsidenten? | 538 | Wahlleute | Wer 270 Stimmen hat, gewinnt. | Dreistellig. | Mehr als 500.
+Wie alt muss man mindestens sein, um US-Präsident zu werden? | 35 | Jahre | Außerdem muss man in den USA geboren sein. | Zweistellig. | Mehr als 30.
+In welchem Jahr wurde die Türkische Republik gegründet? | 1923 | | Unter Mustafa Kemal Atatürk. | Anfang der 1920er. | Im Jahr der Hyperinflation in Deutschland.
+Wie viele Kilometer lang ist der Bosporus ungefähr? | 30 | km | Er trennt Europa und Asien. | Zweistellig. | Eine runde Zahl.

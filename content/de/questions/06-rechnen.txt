@@ -1,0 +1,154 @@
+# Eingebaute Fragen – Format: Frage | Antwort | Einheit | Info | Hinweis 1 | Hinweis 2
+# Hinweis 1 gibt Kontext oder einen Vergleich, Hinweis 2 grenzt deutlicher ein (beide nur für Quiz Poker).
+@titel: Rechenkünstler
+@beschreibung: Kopfrechnen, Mathe, Zeit und römische Zahlen
+@icon: 🧮
+@reihenfolge: 6
+
+# Zahlen, Zeit und Kopfrechnen ohne Taschenrechner
+Wie viele Sekunden hat ein Tag? | 86400 | Sekunden | 24 × 60 × 60. | Fünfstellig. | Mehr als 80.000.
+Wie viele Minuten hat eine Woche? | 10080 | Minuten | 7 × 24 × 60. | Fünfstellig. | Knapp über 10.000.
+Wie viele Stunden hat ein normales Jahr? | 8760 | Stunden | 365 × 24 – im Schaltjahr sind es 8.784. | Vierstellig. | Weniger als 9.000.
+Wie viele Sekunden hat ein Jahr ungefähr (in Millionen)? | 31,5 | Millionen | Genau sind es 31.536.000 Sekunden. | Mehr als 30 Millionen. | Weniger als 32 Millionen.
+Wie viele Jahre dauert es ungefähr, bis eine Milliarde Sekunden vergangen sind? | 31,7 | Jahre | Eine Million Sekunden sind dagegen nur gut elf Tage. | Mehr als 30 Jahre. | Weniger als 32 Jahre.
+Wie viele Tage dauert es, bis eine Million Sekunden vergangen sind (ungefähr)? | 11,6 | Tage | Eine Milliarde Sekunden dauert knapp 32 Jahre. | Weniger als zwei Wochen. | Mehr als elf Tage.
+Wie viele Wochen hat ein Jahr? | 52 | Wochen | Plus ein Tag – im Schaltjahr plus zwei Tage. | Mehr als 50. | Zweistellig.
+Wie viele Tage hat ein Schaltjahr? | 366 | Tage | Der 29. Februar ist der Extratag. | Ein Tag mehr als sonst. | Dreistellig.
+Wie viele Schaltjahre gibt es in einem Jahrhundert normalerweise? | 24 | Schaltjahre | Volle Jahrhunderte sind nur Schaltjahre, wenn sie durch 400 teilbar sind (wie 2000). | Zweistellig. | Weniger als 25.
+Wie viele Freitage, der 13., kann es in einem Jahr höchstens geben? | 3 | Tage | Mindestens gibt es jedes Jahr einen. | Einstellig. | Weniger als vier.
+Wie viele verschiedene Kombinationen gibt es beim Lotto 6 aus 49 (in Millionen)? | 14 | Millionen | Genau 13.983.816 – ohne Superzahl. | Zweistellig, in Millionen. | Mehr als 13 Millionen.
+Wie viele Möglichkeiten gibt es, einen vierstelligen Zahlen-PIN zu wählen? | 10000 | PINs | Von 0000 bis 9999. | Fünfstellig. | Eine Zehnerpotenz.
+Wie viele Ziffern hat eine Billion? | 13 | Ziffern | Eine 1 mit zwölf Nullen. | Mehr Ziffern als eine Milliarde (zehn). | Zweistellig.
+Wie viele Nullen hat eine Milliarde? | 9 | Nullen | Im Englischen heißt sie „billion“. | Einstellig. | Drei mehr als eine Million.
+Wie viele Millionen sind eine Billion? | 1000000 | Millionen | Eine Billion ist eine Million Millionen. | Mehr als tausend. | Siebenstellig.
+Wie viel ist 2 hoch 10? | 1024 | | Deshalb hat ein Kilobyte oft 1.024 Byte. | Etwas mehr als 1.000. | Vierstellig.
+Wie viel ist 2 hoch 20 (ungefähr in Millionen)? | 1,05 | Millionen | Genau 1.048.576. | Etwas mehr als eine Million. | Weniger als 1,1 Millionen.
+Wie viel ist 11 × 11 × 11? | 1331 | | Elf hoch drei. | Vierstellig. | Weniger als 1.500.
+Wie viele Primzahlen gibt es unter 100? | 25 | Primzahlen | Von 2 bis 97. | Weniger als 30. | Zweistellig.
+Wie viel ist die Summe aller Zahlen von 1 bis 100? | 5050 | | Der junge Carl Friedrich Gauß soll das als Schüler blitzschnell gerechnet haben. | Vierstellig. | Mehr als 5.000.
+Wie viele Diagonalen hat ein Sechseck? | 9 | Diagonalen | Allgemein: n × (n − 3) ÷ 2. | Einstellig. | Mehr als sechs.
+Wie viele Grad ergeben alle Innenwinkel eines Dreiecks zusammen? | 180 | Grad | Egal, wie das Dreieck aussieht. | Weniger als 200. | Dreistellig.
+Wie viele Grad ergeben alle Innenwinkel eines Sechsecks zusammen? | 720 | Grad | Viermal 180 Grad. | Mehr als 500. | Dreistellig.
+Wie viele Kanten hat ein Würfel? | 12 | Kanten | Dazu kommen acht Ecken und sechs Flächen. | Mehr als Ecken (8). | Weniger als 15.
+Wie viele Flächen hat ein Ikosaeder? | 20 | Flächen | Bekannt aus Rollenspielen als W20. | Gibt es auch als Rollenspielwürfel. | Zweistellig.
+Wie viele Nachkommastellen von Pi kennt man ungefähr (Rekord Stand Ende 2025, in Billionen)? | 314 | Billionen | Für die meisten Berechnungen reichen 15 Stellen völlig aus. | Dreistellig. | Mehr als 300.
+Wie viel ist Pi auf zwei Nachkommastellen gerundet? | 3,14 | | Der Pi-Tag wird am 14. März gefeiert (3/14). | Etwas mehr als drei. | Weniger als 3,2.
+Wie viel ist die Wurzel aus 2 auf zwei Nachkommastellen? | 1,41 | | Ein DIN-A4-Blatt hat genau dieses Seitenverhältnis. | Mehr als 1,4. | Weniger als 1,5.
+Wie viel ist der Goldene Schnitt (Phi) auf zwei Nachkommastellen? | 1,62 | | Er gilt als besonders harmonisches Verhältnis. | Mehr als 1,6. | Weniger als 1,7.
+Wie viele Kombinationen hat ein 3×3-Zauberwürfel (in Trillionen)? | 43 | Trillionen | Genau 43.252.003.274.489.856.000 Stellungen. | Zweistellig, in Trillionen. | Mehr als 40.
+Wie viele Züge braucht man höchstens, um jeden Zauberwürfel zu lösen („Gottes Zahl“)? | 20 | Züge | 2010 mit Hilfe von Google-Rechnern bewiesen. | Zweistellig. | Eine runde Zahl.
+Wie viele verschiedene Pokerhände mit fünf Karten gibt es (in Millionen)? | 2,6 | Millionen | Genau 2.598.960. | Mehr als zwei Millionen. | Weniger als drei Millionen.
+Wie viele Sekunden hat eine Stunde? | 3600 | Sekunden | 60 × 60. | Vierstellig. | Mehr als 3.000.
+Wie viele Tage dauert ein Mondmonat (von Neumond zu Neumond) ungefähr? | 29,5 | Tage | Deshalb gibt es im Jahr manchmal zwei Vollmonde in einem Monat. | Weniger als 30 Tage. | Mehr als 29 Tage.
+Wie viele Vollmonde gibt es ungefähr pro Jahr? | 12,4 | Vollmonde | Deshalb gibt es alle zwei bis drei Jahre einen 13. Vollmond. | Etwas mehr als zwölf. | Weniger als 13.
+
+# Schnell geschätzt oder genau gerechnet – ohne Taschenrechner!
+Wie viel ist 17 × 23? | 391 | | Trick: 20 × 20 = 400, minus 3 × 3 = 9. | Knapp unter 400. | Dreistellig.
+Wie viel ist 25 × 48? | 1200 | | Trick: 25 × 4 = 100, also 100 × 12. | Vierstellig. | Eine runde Zahl.
+Wie viel ist 99 × 99? | 9801 | | Trick: 100 × 99 minus 99. | Knapp unter 10.000. | Vierstellig.
+Wie viel ist 12 × 12 × 12? | 1728 | | Ein „Gros“ mal zwölf – ein „Großgros“. | Vierstellig. | Weniger als 2.000.
+Wie viel ist 2 hoch 16? | 65536 | | So viele Werte passen in zwei Byte. | Fünfstellig. | Mehr als 60.000.
+Wie viel ist die Quadratwurzel aus 1.444? | 38 | | 38 × 38 = 1.444. | Zweistellig. | Weniger als 40.
+Wie viel ist 15 Prozent von 240? | 36 | | 10 % sind 24, 5 % sind 12. | Zweistellig. | Weniger als 40.
+Wie viel sind 19 Prozent Mehrwertsteuer auf 250 Euro? | 47,5 | € | Der Bruttopreis wäre dann 297,50 Euro. | Weniger als 50. | Mehr als 45.
+Wie viele Sekunden hat ein Tag mit 25 Stunden (Zeitumstellung im Herbst)? | 90000 | Sekunden | Ein normaler Tag hat 86.400 Sekunden. | Fünfstellig. | Eine runde Zahl.
+Wie viele Minuten sind 3,75 Stunden? | 225 | Minuten | Drei Stunden und 45 Minuten. | Dreistellig. | Mehr als 200.
+Wie viele Tage alt ist man ungefähr an seinem 30. Geburtstag? | 10957 | Tage | Mit sieben bis acht Schalttagen. | Fünfstellig. | Knapp unter 11.000.
+Wie viele Stunden hat ein Monat mit 30 Tagen? | 720 | Stunden | 30 × 24. | Dreistellig. | Mehr als 700.
+Wie viele Kilometer fährt ein Auto mit 120 km/h in 25 Minuten? | 50 | km | 120 km pro Stunde sind 2 km pro Minute. | Zweistellig. | Eine runde Zahl.
+Wie viele Minuten braucht man für 10 Kilometer mit 6 Minuten pro Kilometer? | 60 | Minuten | Genau eine Stunde. | Zweistellig. | Eine runde Zahl.
+Wie viele Euro sind 100 Euro nach zwei Jahren mit 5 Prozent Zinsen (Zinseszins)? | 110,25 | € | Im zweiten Jahr gibt es Zinsen auf die Zinsen. | Etwas mehr als 110. | Weniger als 111.
+Wie viele Jahre dauert es ungefähr, bis sich Geld bei 7 Prozent Zinsen verdoppelt? | 10 | Jahre | Faustregel: 72 geteilt durch den Zinssatz. | Zweistellig. | Eine runde Zahl.
+Wie viele Händedrücke gibt es, wenn sich zehn Personen gegenseitig je einmal die Hand geben? | 45 | Händedrücke | 10 × 9 ÷ 2. | Zweistellig. | Weniger als 50.
+Wie viele Spiele gibt es in einer Liga mit 18 Teams (Hin- und Rückrunde)? | 306 | Spiele | So viele Partien hat eine Bundesliga-Saison. | Dreistellig. | Mehr als 300.
+Wie viele Möglichkeiten gibt es, vier verschiedene Bücher nebeneinander ins Regal zu stellen? | 24 | Möglichkeiten | 4 × 3 × 2 × 1. | Zweistellig. | Weniger als 30.
+Wie viele Möglichkeiten gibt es, 10 Personen in einer Reihe aufzustellen (in Millionen)? | 3,6 | Millionen | 10! = 3.628.800. | Mehr als drei Millionen. | Weniger als vier Millionen.
+Wie viele Personen braucht man mindestens, damit zwei mit über 50 Prozent Wahrscheinlichkeit am selben Tag Geburtstag haben? | 23 | Personen | Das Geburtstagsparadoxon – die meisten schätzen viel zu hoch. | Zweistellig. | Weniger als 30.
+Wie hoch ist die Wahrscheinlichkeit, mit zwei Würfeln eine Doppelsechs zu werfen (in Prozent)? | 2,78 | % | Eins zu 36. | Weniger als drei Prozent. | Mehr als zwei Prozent.
+Wie hoch ist die Wahrscheinlichkeit, beim Münzwurf fünfmal hintereinander Kopf zu werfen (in Prozent)? | 3,125 | % | Eins zu 32. | Weniger als vier Prozent. | Mehr als drei Prozent.
+Wie viele Quadratmeter hat ein Fußballfeld (105 × 68 Meter)? | 7140 | m² | Etwa ein Hektar ist 10.000 m². | Vierstellig. | Mehr als 7.000.
+Wie viele Liter passen in einen Würfel mit einem Meter Kantenlänge? | 1000 | Liter | Ein Liter ist ein Kubikdezimeter. | Vierstellig. | Eine runde Zahl.
+Wie viele Zentimeter Umfang hat ein Kreis mit 10 Zentimeter Durchmesser ungefähr? | 31,4 | cm | Durchmesser mal Pi. | Mehr als 30. | Weniger als 32.
+Wie viele Grad Fahrenheit sind 37 Grad Celsius (Körpertemperatur) ungefähr? | 98,6 | °F | Celsius mal 1,8 plus 32. | Fast 100. | Weniger als 100.
+Wie viele Euro sind 1 Million Cent? | 10000 | € | 100 Cent sind ein Euro. | Fünfstellig. | Eine runde Zahl.
+Wie viele Sekunden sind eine Million Millisekunden? | 1000 | Sekunden | Etwas mehr als eine Viertelstunde. | Vierstellig. | Eine runde Zahl.
+Wie viele Gigabyte sind 2,5 Terabyte? | 2500 | GB | Im Dezimalsystem, wie es Festplattenhersteller rechnen. | Vierstellig. | Mehr als 2.000.
+
+# Rechnen, schätzen, knobeln – Taschenrechner verboten!
+Wie viel ist 13 × 13? | 169 | | Die Quadratzahl von 13. | Dreistellig. | Weniger als 200.
+Wie viel ist 125 × 8? | 1000 | | Ein Achtel von 1.000 ist 125. | Vierstellig. | Eine runde Zahl.
+Wie viel ist 999 + 999? | 1998 | | Zwei mal 1.000, minus zwei. | Vierstellig. | Knapp unter 2.000.
+Wie viel ist 1.001 × 7? | 7007 | | Trick: Jede dreistellige Zahl mal 1.001 wiederholt sich. | Vierstellig. | Mehr als 7.000.
+Wie viel ist 3 hoch 5? | 243 | | 3 × 3 × 3 × 3 × 3. | Dreistellig. | Weniger als 250.
+Wie viel ist 5 hoch 4? | 625 | | 25 × 25. | Dreistellig. | Mehr als 600.
+Wie viel ist 7 × 8 × 9? | 504 | | 56 × 9. | Dreistellig. | Etwas mehr als 500.
+Wie viel ist die Hälfte von einem Viertel von 1.000? | 125 | | Ein Achtel von 1.000. | Dreistellig. | Weniger als 200.
+Wie viel ist 20 Prozent von 20 Prozent von 1.000? | 40 | | 20 % von 1.000 sind 200, davon 20 % sind 40. | Zweistellig. | Eine runde Zahl.
+Wie viel kostet ein Artikel für 80 Euro nach 25 Prozent Rabatt? | 60 | € | Ein Viertel von 80 ist 20. | Zweistellig. | Eine runde Zahl.
+Ein Preis steigt um 50 Prozent und fällt dann um 50 Prozent. Wie viel Prozent des Ursprungspreises bleiben übrig? | 75 | % | 100 → 150 → 75. | Weniger als 100 Prozent. | Mehr als die Hälfte.
+Wie viele Tage sind 1.000 Stunden ungefähr? | 41,7 | Tage | Etwas weniger als sechs Wochen. | Mehr als 40 Tage. | Weniger als 42 Tage.
+Wie viele Wochen sind 1.000 Tage ungefähr? | 143 | Wochen | Fast drei Jahre. | Dreistellig. | Weniger als 150.
+Wie viele Sekunden hat eine Woche? | 604800 | Sekunden | 7 × 86.400. | Sechsstellig. | Mehr als 600.000.
+Wie viele Herzschläge hat ein Mensch mit Puls 70 an einem Tag ungefähr? | 100800 | Schläge | 70 × 60 × 24. | Sechsstellig. | Etwas mehr als 100.000.
+Wie viele Ecken hat ein Würfel? | 8 | Ecken | Dazu kommen 12 Kanten und 6 Flächen. | Einstellig. | Mehr als sechs.
+Wie viele Flächen hat eine Pyramide mit quadratischer Grundfläche (inklusive Boden)? | 5 | Flächen | Vier Dreiecke und ein Quadrat. | Einstellig. | Weniger als sechs.
+Wie viele Diagonalen hat ein Achteck? | 20 | Diagonalen | n × (n − 3) ÷ 2 = 8 × 5 ÷ 2. | Zweistellig. | Eine runde Zahl.
+Wie viele Quadrate (aller Größen) gibt es auf einem Schachbrett? | 204 | Quadrate | 64 + 49 + 36 + 25 + 16 + 9 + 4 + 1. | Dreistellig. | Mehr als 200.
+Wie viele Rechtecke kann man auf einem 2×2-Raster ungefähr finden (inklusive Quadrate)? | 9 | Rechtecke | Vier kleine, vier halbe und ein großes. | Einstellig. | Weniger als zehn.
+Wie viele Mal schlägt eine Kuckucksuhr an einem Tag, wenn sie jede volle Stunde die Stundenzahl ruft (12-Stunden-Uhr)? | 156 | Rufe | Zweimal 1 + 2 + … + 12 = 2 × 78. | Dreistellig. | Weniger als 200.
+Wie viele Mal decken sich der Stunden- und der Minutenzeiger einer Uhr an einem Tag? | 22 | Mal | Nicht 24 – zwischen 11 und 1 Uhr gibt es nur ein Treffen. | Zweistellig. | Weniger als 24.
+Wie viele Geburtstagskerzen braucht man insgesamt, wenn man vom 1. bis zum 50. Geburtstag jedes Jahr so viele Kerzen anzündet, wie man alt ist? | 1275 | Kerzen | Die Summe der Zahlen von 1 bis 50. | Vierstellig. | Mehr als 1.000.
+Wie viele Mal muss man ein Blatt Papier ungefähr falten, damit es bis zum Mond reicht (rein rechnerisch)? | 42 | Mal | Jedes Falten verdoppelt die Dicke. | Zweistellig. | Weniger als 50.
+Wie viele Reiskörner liegen auf dem letzten Feld des Schachbretts, wenn man mit einem Korn beginnt und jedes Feld verdoppelt (2 hoch 63, in Trillionen)? | 9,2 | Trillionen | Mehr Reis, als jemals auf der Erde geerntet wurde. | Einstellig, in Trillionen. | Mehr als neun Trillionen.
+Wie viele Nullen hat eine Trillion? | 18 | Nullen | Im Englischen heißt sie „quintillion“. | Zweistellig. | Mehr als 15.
+Wie viele Nullen hat ein Googol? | 100 | Nullen | Davon leitet sich der Name „Google“ ab. | Dreistellig. | Eine runde Zahl.
+Wie viele Würfelwürfe braucht man im Schnitt, bis man eine Sechs würfelt? | 6 | Würfe | Bei Wahrscheinlichkeit 1/6 im Schnitt sechs Versuche. | Einstellig. | Mehr als fünf.
+Wie viele Kilometer fährt ein Auto mit 7 Litern Verbrauch auf 100 km mit einer 56-Liter-Tankfüllung? | 800 | km | 56 ÷ 7 × 100. | Dreistellig. | Eine runde Zahl.
+
+# Wie gut kannst du wie ein Römer rechnen?
+Welche Zahl ist die römische XIV? | 14 | | X = 10, IV = 4. | Zweistellig. | Weniger als 15.
+Welche Zahl ist die römische XL? | 40 | | L = 50, davor ein X = 50 − 10. | Zweistellig. | Weniger als 50.
+Welche Zahl ist die römische XC? | 90 | | C = 100, davor ein X = 100 − 10. | Zweistellig. | Weniger als 100.
+Welche Zahl ist die römische CD? | 400 | | D = 500, davor ein C = 500 − 100. | Dreistellig. | Weniger als 500.
+Welche Zahl ist die römische CM? | 900 | | M = 1.000, davor ein C = 1.000 − 100. | Dreistellig. | Weniger als 1.000.
+Welche Zahl ist die römische LXXXVIII? | 88 | | L = 50, XXX = 30, VIII = 8. | Zweistellig. | Weniger als 90.
+Welche Zahl ist die römische XCIX? | 99 | | XC = 90, IX = 9. | Zweistellig. | Weniger als 100.
+Welche Zahl ist die römische CDXLIV? | 444 | | CD = 400, XL = 40, IV = 4. | Dreistellig. | Weniger als 500.
+Welche Zahl ist die römische DCCC? | 800 | | D = 500 plus drei mal C = 100. | Dreistellig. | Mehr als 500.
+Welche Zahl ist die römische MDCLXVI? | 1666 | | Jedes Zeichen von M bis I kommt genau einmal vor – absteigend. | Vierstellig. | Weniger als 2.000.
+Welches Jahr ist MCMLIV – das Jahr des „Wunders von Bern“? | 1954 | | M = 1.000, CM = 900, L = 50, IV = 4. | Vierstellig. | Mitte der 1950er.
+Welches Jahr ist MCMLXXXIX – das Jahr des Mauerfalls? | 1989 | | MCM = 1.900, LXXX = 80, IX = 9. | Vierstellig. | Ende der 1980er.
+Welches Jahr ist MMXXIV? | 2024 | | MM = 2.000, XX = 20, IV = 4. | Vierstellig. | Mitte der 2020er.
+Welches Jahr ist MDCCLXXVI – das Jahr der US-Unabhängigkeit? | 1776 | | M = 1.000, DCC = 700, LXX = 70, VI = 6. | Vierstellig. | Im 18. Jahrhundert.
+Welches Jahr ist MCDXCII – das Jahr, in dem Kolumbus Amerika erreichte? | 1492 | | M = 1.000, CD = 400, XC = 90, II = 2. | Vierstellig. | Im 15. Jahrhundert.
+Welche Zahl ist die römische MMM? | 3000 | | Dreimal M. | Vierstellig. | Eine runde Zahl.
+Welche ist die größte Zahl, die man mit normalen römischen Zahlen schreiben kann (MMMCMXCIX)? | 3999 | | Für größere Zahlen setzte man einen Strich über die Zeichen. | Vierstellig. | Knapp unter 4.000.
+Welche Zahl hat der Super Bowl LX (2026)? | 60 | | Der Super Bowl wird traditionell mit römischen Zahlen nummeriert. | Zweistellig. | Eine runde Zahl.
+Welcher Papst-Nummer entspricht „Leo XIV.“? | 14 | | Der erste Papst aus den USA. | Zweistellig. | Weniger als 15.
+Welche Zahl steht als Ziffer „IIII“ auf vielen Uhren statt „IV“? | 4 | | Auf Uhren sieht man oft „IIII“ – wohl aus optischen Gründen. | Einstellig. | Weniger als fünf.
+Welche Zahl ist die römische LIX? | 59 | | L = 50, IX = 9. | Zweistellig. | Weniger als 60.
+Welche Zahl ist die römische CCCXLV? | 345 | | CCC = 300, XL = 40, V = 5. | Dreistellig. | Weniger als 350.
+Wie viele verschiedene Zeichen haben die römischen Zahlen (I, V, X, L, C, D, M)? | 7 | Zeichen | Eine Null kannten die Römer nicht. | Einstellig. | Mehr als sechs.
+
+# Zahlen, Formen und Rätsel der Mathematik
+Wie lautet die kleinste Primzahl? | 2 | | Sie ist auch die einzige gerade Primzahl. | Einstellig. | Weniger als drei.
+Wie viele platonische Körper gibt es? | 5 | Körper | Tetraeder, Würfel, Oktaeder, Dodekaeder und Ikosaeder. | Einstellig. | Mehr als vier.
+Wie viele Flächen hat ein klassischer Fußball (Fünf- und Sechsecke zusammen)? | 32 | Flächen | Zwölf Fünfecke und 20 Sechsecke. | Zweistellig. | Mehr als 30.
+Welche Zahl ist die nächste in der Fibonacci-Folge 1, 1, 2, 3, 5, 8, 13, …? | 21 | | Jede Zahl ist die Summe der beiden davor. | Zweistellig. | Mehr als 20.
+Was ist 0! (null Fakultät)? | 1 | | Klingt komisch, ist aber per Definition so. | Einstellig. | Nicht null.
+Was ist 5! (fünf Fakultät)? | 120 | | 1 · 2 · 3 · 4 · 5. | Dreistellig. | Mehr als 100.
+Wie viele Stellen hat die Zahl der Möglichkeiten, 52 Spielkarten anzuordnen? | 68 | Stellen | Eine Zahl mit 68 Stellen – jede gut gemischte Reihenfolge gab es vermutlich noch nie. | Zweistellig. | Weniger als 70.
+Wie viele Farben braucht man höchstens, um jede Landkarte so einzufärben, dass Nachbarländer verschieden sind? | 4 | Farben | Der Vierfarbensatz wurde 1976 mit Computerhilfe bewiesen. | Einstellig. | Weniger als fünf.
+Wie viele Millennium-Probleme der Mathematik gibt es? | 7 | Probleme | Für jedes ist eine Million Dollar ausgesetzt – nur eines ist gelöst. | Einstellig. | Mehr als sechs.
+Wie hoch ist das Preisgeld für die Lösung eines Millennium-Problems (in Millionen Dollar)? | 1 | Million $ | Grigori Perelman lehnte es ab. | Einstellig. | Weniger als zwei.
+Wie viel ist die Eulersche Zahl e, auf zwei Nachkommastellen gerundet? | 2,72 | | Sie steckt im Zinseszins und in jedem natürlichen Wachstum. | Mehr als zweieinhalb. | Weniger als drei.
+Wie viele Flächen hat ein Dodekaeder? | 12 | Flächen | Alles regelmäßige Fünfecke. | Zweistellig. | Weniger als 15.
+Wie viele Teiler hat die Zahl 12 (inklusive 1 und 12)? | 6 | Teiler | 1, 2, 3, 4, 6 und 12. | Einstellig. | Mehr als fünf.
+Welche ist die kleinste vollkommene Zahl (Summe ihrer echten Teiler)? | 6 | | 1 + 2 + 3 ergibt wieder die Zahl selbst. | Einstellig. | Mehr als fünf.
+Welche ist die zweitkleinste vollkommene Zahl? | 28 | | 1 + 2 + 4 + 7 + 14. | Zweistellig. | Weniger als 30.
+Wie viele Quadratzahlen gibt es von 1 bis 100 (einschließlich)? | 10 | Quadratzahlen | Von 1 · 1 bis 10 · 10. | Zweistellig. | Eine runde Zahl.
+Was ist die Quersumme von 999? | 27 | | Ein Vielfaches von neun. | Zweistellig. | Weniger als 30.
+Welche ist die kleinste Zahl, die sich auf zwei Arten als Summe zweier Kubikzahlen schreiben lässt (Taxi-Zahl)? | 1729 | | Der Mathematiker Ramanujan erkannte das sofort an einer Taxinummer. | Vierstellig. | Weniger als 2.000.
+Mit wie vielen Nachkommastellen von Pi rechnet die NASA für Raumfahrtberechnungen? | 15 | Stellen | Das reicht für Flüge durchs ganze Sonnensystem. | Zweistellig. | Mehr als zwölf.
+Wie viel Prozent sind ein Achtel? | 12,5 | % | Die Hälfte von einem Viertel. | Mehr als zwölf. | Weniger als 13.
+Wie viele Ecken hat ein Ikosaeder? | 12 | Ecken | Dazu 20 Flächen und 30 Kanten. | Zweistellig. | Weniger als 15.

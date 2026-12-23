@@ -1,0 +1,213 @@
+# Eingebaute Fragen – Format: Frage | Antwort | Einheit | Info | Hinweis 1 | Hinweis 2
+# Hinweis 1 gibt Kontext oder einen Vergleich, Hinweis 2 grenzt deutlicher ein (beide nur für Quiz Poker).
+@titel: Typisch deutsch
+@beschreibung: Städte, Bundesländer, Küste, Bauwerke, Politik und Oktoberfest
+@icon: 🥨
+@reihenfolge: 7
+
+# Deutschland zum Nachrechnen
+Wie viele Bundesländer hat Deutschland? | 16 | Bundesländer | | Drei davon sind Stadtstaaten. | Mit der Wiedervereinigung 1990 kamen fünf neue Länder dazu.
+Wie hoch ist die Zugspitze? | 2962 | m | Deutschlands höchster Berg. | Deutschlands höchster Berg, direkt an der Grenze zu Österreich. | Knapp unter 3.000 m.
+Wie lang ist der Rhein insgesamt ungefähr? | 1233 | km | Je nach Messung zwischen 1.230 und 1.240 km. | Er entspringt in den Schweizer Alpen und mündet in den Niederlanden in die Nordsee. | Länger als die Elbe (ca. 1.090 km), aber nicht einmal halb so lang wie die Donau (2.850 km).
+In welchem Jahr fiel die Berliner Mauer? | 1989 | | Am 9. November 1989. | Gebaut wurde sie im August 1961. | Die Wiedervereinigung folgte knapp ein Jahr später.
+Wie viele Stufen führen im Kölner Dom hinauf zur Aussichtsplattform? | 533 | Stufen | | Die Plattform liegt in rund 100 m Höhe im Südturm. | Ein Stockwerk hat etwa 17 Stufen – der Aufstieg entspricht gut 30 Stockwerken.
+Wie hoch ist der Berliner Fernsehturm? | 368 | m | Das höchste Bauwerk Deutschlands. | Das höchste Bauwerk Deutschlands, eröffnet 1969 in Ost-Berlin. | Höher als der Eiffelturm ohne Antennen (300 m), aber unter 400 m.
+Wie viele Brücken hat Hamburg ungefähr? | 2500 | Brücken | Mehr als Venedig und Amsterdam zusammen. | Hamburg gilt als brückenreichste Stadt Europas. | Mehr als Venedig (ca. 400) und Amsterdam (ca. 1.500) zusammen.
+Wie viele Sitze hat der Bundestag seit der Wahlrechtsreform (Wahl 2025)? | 630 | Sitze | | Vor der Reform war der Bundestag auf 736 Sitze angewachsen. | Es gibt 299 Wahlkreise – die Sitzzahl ist gut doppelt so groß.
+Wie viele Nachbarländer hat Deutschland? | 9 | Länder | Dänemark, Polen, Tschechien, Österreich, Schweiz, Frankreich, Luxemburg, Belgien, Niederlande. | Kein anderes Land der EU hat in Europa mehr Nachbarn. | Allein im Westen grenzen vier Länder an: die Niederlande, Belgien, Luxemburg und Frankreich.
+In welchem Jahr wurde das Grundgesetz verkündet? | 1949 | | | Die Bundesrepublik wurde im selben Jahr gegründet – die DDR ein paar Monate später. | Weniger als fünf Jahre nach Kriegsende (1945).
+Wie hoch ist der Turm des Ulmer Münsters? | 161,5 | m | Bis 2025 der höchste Kirchturm der Welt – dann überholte ihn die Sagrada Família. | Lange der höchste Kirchturm der Welt – fertiggestellt erst 1890. | Er überragt die Türme des Kölner Doms (157 m) um wenige Meter.
+Wie lang ist der Nord-Ostsee-Kanal ungefähr? | 98 | km | Die meistbefahrene künstliche Wasserstraße der Welt. | Er führt quer durch Schleswig-Holstein, von Brunsbüttel an der Elbe bis nach Kiel. | Knapp unter 100 km.
+Wie viele Jahre lagen zwischen der Grundsteinlegung (1248) und der Fertigstellung (1880) des Kölner Doms? | 632 | Jahre | | Ab 1560 ruhten die Bauarbeiten fast 300 Jahre lang. | Mehr als sechs Jahrhunderte.
+Wie viele Kilometer lang ist das deutsche Autobahnnetz ungefähr? | 13200 | km | | Eines der dichtesten Netze der Welt – in Europa hat nur Spanien mehr Autobahnkilometer. | Einmal alles abfahren entspricht etwa einem Drittel des Erdumfangs (40.000 km).
+Wie viele Brotsorten sind im Deutschen Brotregister ungefähr eingetragen? | 3200 | Sorten | Die deutsche Brotkultur ist sogar immaterielles UNESCO-Kulturerbe. | Deutschland gilt als das Land mit der größten Brotvielfalt der Welt. | Wer jeden Tag ein neues Brot probiert, ist fast neun Jahre beschäftigt.
+Wie viele Brauereien gibt es in Deutschland ungefähr? | 1500 | Brauereien | 2023 waren es rund 1.460 Braustätten. | Fast die Hälfte davon steht in Bayern. | Vierstellig – aber deutlich unter 2.000.
+
+# Städte, Bräuche und Kurioses zwischen Flensburg und Garmisch
+Wie viele Einwohner hat Berlin ungefähr (Stand 2024, in Millionen)? | 3,7 | Millionen | Die größte Stadt der EU. | Mehr als Hamburg und München zusammen. | Zwischen 3,5 und 4 Millionen.
+Wie viele Einwohner hat Hamburg ungefähr (in Millionen)? | 1,9 | Millionen | Die zweitgrößte Stadt Deutschlands. | Weniger als zwei Millionen. | Mehr als München (1,5 Millionen).
+Wie viele Städte in Deutschland haben mehr als eine Million Einwohner? | 4 | Städte | Berlin, Hamburg, München und Köln. | Einstellig. | Mit Köln als kleinster davon.
+Wie viele Großstädte (über 100.000 Einwohner) gibt es in Deutschland ungefähr? | 80 | Städte | Die kleinste wechselt immer mal wieder. | Zweistellig. | Eine runde Zahl.
+Wie viele Gemeinden gibt es in Deutschland ungefähr? | 10750 | Gemeinden | Durch Zusammenlegungen werden es jedes Jahr etwas weniger. | Fünfstellig. | Etwas mehr als 10.000.
+Wie viele Kilometer misst Deutschland ungefähr von Nord nach Süd (Luftlinie, List auf Sylt bis Oberstdorf)? | 876 | km | Von Ost nach West sind es etwa 640 km. | Weniger als 1.000 km. | Mehr als 850 km.
+Wie viele Quadratkilometer ist Rügen ungefähr groß? | 926 | km² | Deutschlands größte Insel. | Kleiner als 1.000 km². | Mehr als 900 km².
+Wie viele Meter lang ist die Seebrücke Heringsdorf auf Usedom? | 508 | m | Die längste Seebrücke Deutschlands. | Weniger als ein Kilometer. | Ungefähr ein halber Kilometer.
+Wie viele Jahre alt ist das Oktoberfest ungefähr (2025)? | 215 | Jahre | Es begann 1810 mit der Hochzeit von Kronprinz Ludwig und Therese. | Seit einer königlichen Hochzeit Anfang des 19. Jahrhunderts. | Mehr als 200 Jahre.
+Wie viele Besucher hatte das Oktoberfest 2025 ungefähr (in Millionen)? | 6,5 | Millionen | Das größte Volksfest der Welt. | Mehr als sechs Millionen. | Weniger als sieben Millionen.
+Wie viele Liter Bier wurden auf dem Oktoberfest 2024 ungefähr ausgeschenkt (in Millionen)? | 7 | Millionen Liter | Eine Maß kostete 2024 bis zu 15,30 €. | Etwa so viel wie Besucher. | Einstellig, in Millionen.
+Wie viel kostete eine Maß Bier auf dem Oktoberfest 2025 höchstens ungefähr? | 15,80 | € | 1950 kostete die Maß umgerechnet rund 0,87 €. | Mehr als 15 Euro. | Weniger als 16 Euro.
+Wie viele Weihnachtsmärkte gibt es in Deutschland ungefähr? | 3000 | Märkte | Einer der ältesten ist der Dresdner Striezelmarkt von 1434. | Vierstellig. | Eine runde Zahl.
+Seit welchem Jahr gibt es den Dresdner Striezelmarkt? | 1434 | | Einer der ältesten Weihnachtsmärkte Deutschlands. | Im 15. Jahrhundert. | Weniger als 20 Jahre vor der Eroberung Konstantinopels.
+Wie viele Sorten Wurst gibt es in Deutschland ungefähr? | 1500 | Sorten | Je nach Zählweise auch mehr. | Vierstellig. | Mehr als 1.000.
+Wie viele Kleingärten gibt es in Deutschland ungefähr? | 900000 | Gärten | Organisiert in rund 13.000 Vereinen. | Sechsstellig. | Knapp unter einer Million.
+Wie viele Vereine gibt es in Deutschland ungefähr? | 600000 | Vereine | Die Deutschen lieben ihre Vereine. | Sechsstellig. | Mehr als eine halbe Million.
+Wie viele Mitglieder hat der Deutsche Fußball-Bund ungefähr (in Millionen)? | 8,2 | Millionen | Der größte Sportfachverband der Welt. | Mehr als acht Millionen. | Weniger als neun Millionen.
+Wie viele Schlösser und Burgen gibt es in Deutschland ungefähr? | 25000 | Bauten | Viele davon sind nur noch Ruinen. | Fünfstellig. | Zwischen 20.000 und 30.000.
+Wie viele UNESCO-Welterbestätten hat Deutschland ungefähr (Stand 2025)? | 55 | Stätten | Zuletzt kamen 2025 die Schlösser König Ludwigs II. dazu. | Mehr als 50. | Weniger als 60.
+Wie viele Brücken hat Berlin ungefähr? | 1700 | Brücken | Mehr als Venedig (rund 400). | Vierstellig. | Weniger als Hamburg (ca. 2.500).
+Wie viele Meter hoch ist der Kölner Dom? | 157 | m | Von 1880 bis 1884 war er das höchste Gebäude der Welt. | Mehr als 150 Meter. | Weniger als das Ulmer Münster (162 m).
+Wie viele Meter hoch ist der Brocken im Harz? | 1141 | m | Der höchste Berg Norddeutschlands – Treffpunkt der Hexen in der Walpurgisnacht. | Mehr als 1.000 Meter. | Weniger als 1.200 Meter.
+Wie viele Meter hoch ist der Feldberg im Schwarzwald? | 1493 | m | Der höchste Berg Deutschlands außerhalb der Alpen. | Knapp unter 1.500 Meter. | Höher als der Brocken (1.141 m).
+Wie viele Meter tief ist der Bodensee an seiner tiefsten Stelle ungefähr? | 251 | m | Er versorgt rund vier Millionen Menschen mit Trinkwasser. | Mehr als 200 Meter. | Etwas über 250 Meter.
+Wie viele Kilometer lang ist die Romantische Straße ungefähr? | 460 | km | Von Würzburg bis Füssen. | Von Würzburg bis Füssen. | Weniger als 500 km.
+Wie viele Kilometer lang ist die längste Autobahn Deutschlands, die A7? | 963 | km | Von Flensburg an der dänischen Grenze bis Füssen. | Fast 1.000 km. | Mehr als 950 km.
+Wie viele Autobahn-Raststätten (bewirtschaftet) gibt es in Deutschland ungefähr? | 430 | Raststätten | Die meisten betreibt Tank & Rast. | Dreistellig. | Mehr als 400.
+Wie viele Ampeln gibt es in Deutschland ungefähr? | 100000 | Ampelanlagen | Das Ost-Ampelmännchen mit Hut ist Kult geworden. | Sechsstellig. | Eine sehr runde Zahl.
+Wie viele Jahre gibt es das Ampelmännchen der DDR schon (Stand 2025)? | 64 | Jahre | Entworfen 1961 von Karl Peglau. | Entworfen im Jahr des Mauerbaus. | Mehr als 60 Jahre.
+Wie viele Postfilialen und Partnerfilialen gibt es in Deutschland ungefähr? | 12500 | Filialen | Die Post ist gesetzlich verpflichtet, ein dichtes Netz zu betreiben. | Fünfstellig. | Mehr als 12.000.
+Wie viele Bahnhöfe und Haltepunkte hat die Deutsche Bahn ungefähr? | 5400 | Stationen | Der größte ist der Hamburger Hauptbahnhof (nach Fahrgästen). | Vierstellig. | Mehr als 5.000.
+Wie viele Fahrgäste nutzen den Hamburger Hauptbahnhof ungefähr pro Tag? | 550000 | Reisende | Der meistfrequentierte Bahnhof Deutschlands. | Sechsstellig. | Mehr als eine halbe Million.
+Wie viele Minuten Verspätung darf ein Fernzug haben, um bei der DB noch als pünktlich zu gelten? | 5 | Minuten | Genau genommen: weniger als sechs Minuten. | Einstellig. | Weniger als zehn Minuten.
+Wie viel Prozent der Fernzüge der Deutschen Bahn waren 2024 ungefähr pünktlich? | 62 | % | Ein Tiefstwert der letzten Jahrzehnte. | Knapp zwei Drittel. | Zwischen 60 und 65 Prozent.
+Wie viele verschiedene Biersorten gibt es in Deutschland ungefähr? | 6000 | Sorten | Gebraut von rund 1.500 Brauereien. | Vierstellig. | Mehr als 5.000.
+In welchem Jahr wurde das Bayerische Reinheitsgebot erlassen? | 1516 | | Erlaubt waren nur Gerste, Hopfen und Wasser – Hefe kannte man noch nicht. | Anfang des 16. Jahrhunderts. | Ein Jahr vor Luthers Thesen.
+Wie viele Zutaten erlaubte das ursprüngliche Reinheitsgebot von 1516? | 3 | Zutaten | Gerste, Hopfen und Wasser. | Hefe war noch nicht dabei. | Einstellig, weniger als vier.
+Wie viele Kilometer lang ist die Berliner Mauer gewesen (Grenze um West-Berlin) ungefähr? | 155 | km | Davon rund 43 km mitten durch die Stadt. | Mehr als 150 km. | Weniger als 160 km.
+Wie viele Meter hoch ist die Kuppel des Reichstagsgebäudes ungefähr? | 23,5 | m | Besucher können über eine Rampe bis nach oben laufen. | Mehr als 20 Meter. | Weniger als 25 Meter.
+Wie viele Abgeordnete hatte der Bundestag nach der Wahl 2021 (Rekord)? | 736 | Abgeordnete | Durch Überhang- und Ausgleichsmandate – deshalb kam die Wahlrechtsreform. | Mehr als 700. | Weniger als 750.
+Wie viele Sitze hat der Bundesrat? | 69 | Sitze | Jedes Land hat je nach Einwohnerzahl drei bis sechs Stimmen. | Jedes Land hat mindestens drei. | Weniger als 70.
+Wie viele Stimmen hat Bayern im Bundesrat? | 6 | Stimmen | Das Maximum – genau wie NRW, Baden-Württemberg und Niedersachsen. | Das Maximum. | Einstellig.
+
+# Die 16 Bundesländer in Zahlen
+Wie viele Einwohner hat Nordrhein-Westfalen ungefähr (in Millionen)? | 18 | Millionen | Das bevölkerungsreichste Bundesland. | Etwa so viele Einwohner wie die Niederlande. | Zweistellig, in Millionen.
+Wie viele Einwohner hat Bayern ungefähr (in Millionen)? | 13,2 | Millionen | Das zweitbevölkerungsreichste Bundesland. | Mehr als 13 Millionen. | Weniger als 14 Millionen.
+Wie viele Einwohner hat Bremen (Bundesland) ungefähr? | 700000 | Einwohner | Das kleinste Bundesland – inklusive Bremerhaven. | Sechsstellig. | Mehr als 600.000.
+Wie viele Einwohner hat das Saarland ungefähr (in Millionen)? | 1 | Million | Das kleinste Flächenland. | Einstellig, in Millionen. | Eine runde Zahl.
+Wie viele Quadratkilometer ist Bayern ungefähr groß? | 70550 | km² | Das flächenmäßig größte Bundesland – fast ein Fünftel Deutschlands. | Fünfstellig. | Mehr als 70.000 km².
+Wie viele Quadratkilometer ist Niedersachsen ungefähr groß? | 47600 | km² | Das zweitgrößte Bundesland. | Fünfstellig. | Weniger als 50.000 km².
+Wie viele Quadratkilometer ist das Saarland ungefähr groß? | 2570 | km² | Oft als Vergleichsgröße benutzt: „So groß wie das Saarland“. | Vierstellig. | Mehr als 2.500 km².
+Wie viele Quadratkilometer ist das Bundesland Bremen ungefähr groß? | 420 | km² | Das kleinste Bundesland. | Dreistellig. | Weniger als 500 km².
+Wie viele Quadratkilometer ist Berlin ungefähr groß? | 891 | km² | Größer als München, Frankfurt und Stuttgart zusammen. | Dreistellig. | Weniger als 900 km².
+Wie viele Bundesländer gehörten bis 1990 zur DDR (als „neue Länder“ wieder gegründet)? | 5 | Länder | Brandenburg, Mecklenburg-Vorpommern, Sachsen, Sachsen-Anhalt und Thüringen. | Einstellig. | Dazu kommt Ost-Berlin.
+Wie viele Bundesländer sind Stadtstaaten? | 3 | Länder | Berlin, Hamburg und Bremen. | Einstellig. | Weniger als vier.
+Wie viele Bundesländer grenzen an Bayern? | 4 | Länder | Baden-Württemberg, Hessen, Thüringen und Sachsen. | Einstellig. | Weniger als fünf.
+Wie viele Bundesländer grenzen an Niedersachsen? | 9 | Länder | Rekord – inklusive Bremen, das ganz von Niedersachsen umschlossen ist. | Einstellig. | Mehr als sechs.
+Wie viele Landkreise gibt es in Bayern? | 71 | Landkreise | Dazu kommen 25 kreisfreie Städte. | Mehr als 70. | Weniger als 80.
+Wie viele Landkreise gibt es in ganz Deutschland ungefähr? | 294 | Landkreise | Dazu kommen 106 kreisfreie Städte. | Dreistellig. | Weniger als 300.
+In welchem Jahr wurde Baden-Württemberg gegründet? | 1952 | | Durch den Zusammenschluss von drei Ländern nach einer Volksabstimmung. | Anfang der 1950er. | Drei Jahre nach der Bundesrepublik.
+In welchem Jahr trat das Saarland der Bundesrepublik bei? | 1957 | | Vorher stand es unter französischer Verwaltung. | Ende der 1950er. | Zwölf Jahre nach Kriegsende.
+Wie viele Mitglieder hat der Bayerische Landtag (Wahl 2023)? | 203 | Abgeordnete | Durch Überhang- und Ausgleichsmandate mehr als die Sollgröße von 180. | Mehr als 200. | Dreistellig.
+Wie viele Jahre regierte die CSU in Bayern ununterbrochen (Stand 2025)? | 68 | Jahre | Seit 1957 stellt sie den Ministerpräsidenten. | Mehr als 60 Jahre. | Fast 70 Jahre.
+Wie viele Seen hat Mecklenburg-Vorpommern ungefähr (größer als ein Hektar)? | 2000 | Seen | Das „Land der tausend Seen“ – und sogar mehr. | Vierstellig. | Eine runde Zahl.
+Wie viele Einwohner pro Quadratkilometer hat Mecklenburg-Vorpommern ungefähr? | 68 | Einwohner/km² | Das am dünnsten besiedelte Bundesland. | Zweistellig. | Weniger als 70.
+Wie viele Einwohner pro Quadratkilometer hat Berlin ungefähr? | 4200 | Einwohner/km² | Das am dichtesten besiedelte Bundesland. | Vierstellig. | Mehr als 4.000.
+Wie viele Weinbaugebiete hat Rheinland-Pfalz? | 6 | Gebiete | Unter anderem Mosel, Pfalz und Rheinhessen. | Einstellig. | Fast die Hälfte der deutschen Gebiete (13).
+Wie viel Prozent der Fläche Hessens sind ungefähr Wald? | 42 | % | Zusammen mit Rheinland-Pfalz das waldreichste Bundesland. | Mehr als 40 Prozent. | Weniger als die Hälfte.
+Wie viele Burgen und Schlösser hat allein Sachsen-Anhalt ungefähr? | 1000 | Burgen und Schlösser | Dazu gehört zum Beispiel die Burg Falkenstein. | Vierstellig. | Eine runde Zahl.
+Wie viele Meter hoch ist der höchste Berg Thüringens, der Große Beerberg? | 983 | m | Im Thüringer Wald. | Knapp unter 1.000 Meter. | Mehr als 950 Meter.
+Wie viele Meter hoch ist der höchste Berg Sachsens, der Fichtelberg? | 1215 | m | Im Erzgebirge – an der Grenze zu Tschechien. | Mehr als 1.200 Meter. | Höher als der Brocken (1.141 m).
+Wie viele Meter hoch ist der höchste Berg Nordrhein-Westfalens, der Langenberg? | 843 | m | Im Rothaargebirge im Sauerland. | Weniger als 900 Meter. | Mehr als 800 Meter.
+Wie viele Meter hoch ist die höchste Erhebung Schleswig-Holsteins, der Bungsberg? | 168 | m | Er hat sogar einen kleinen Skilift. | Dreistellig. | Weniger als 200 Meter.
+Wie viele Meter hoch ist die höchste Erhebung Hamburgs, der Hasselbrack? | 116 | m | In den Harburger Bergen. | Dreistellig. | Weniger als 120 Meter.
+Wie viele Meter hoch ist die höchste Erhebung Bremens ungefähr? | 33 | m | Eine Bodenerhebung im Friedehorstpark. | Zweistellig. | Weniger als 40 Meter.
+Wie viele Brauereien gibt es allein in Bayern ungefähr? | 600 | Brauereien | Fast die Hälfte aller deutschen Brauereien. | Dreistellig. | Eine runde Zahl.
+Wie viele Gemeinden hat Rheinland-Pfalz ungefähr? | 2300 | Gemeinden | So viele wie kein anderes Bundesland – viele davon winzig. | Vierstellig. | Mehr als 2.000.
+
+# Deutsche Städte und ihre Zahlen
+Wie viele Einwohner hat München ungefähr (in Millionen)? | 1,5 | Millionen | Die drittgrößte Stadt Deutschlands. | Weniger als zwei Millionen. | Mehr als 1,4 Millionen.
+Wie viele Einwohner hat Köln ungefähr (in Millionen)? | 1,1 | Millionen | Die viertgrößte Stadt und die größte in NRW. | Etwas mehr als eine Million. | Weniger als 1,2 Millionen.
+Wie viele Einwohner hat Frankfurt am Main ungefähr? | 775000 | Einwohner | Tagsüber sind es durch Pendler deutlich mehr. | Sechsstellig. | Weniger als 800.000.
+Wie viele Einwohner hat Leipzig ungefähr? | 620000 | Einwohner | Die am schnellsten wachsende Großstadt Ostdeutschlands. | Sechsstellig. | Mehr als 600.000.
+Wie viele Einwohner hat Dresden ungefähr? | 570000 | Einwohner | Die Landeshauptstadt Sachsens. | Sechsstellig. | Weniger als 600.000.
+Wie viele Einwohner hat Bonn ungefähr? | 335000 | Einwohner | Bis 1990 Hauptstadt der Bundesrepublik. | Sechsstellig. | Mehr als 300.000.
+Wie viele Einwohner hat Heidelberg ungefähr? | 160000 | Einwohner | Rund jeder Fünfte ist Studentin oder Student. | Sechsstellig. | Weniger als 200.000.
+Wie viele Meter hoch ist der Olympiaturm in München? | 291 | m | Mit Antenne – oben gibt es ein Drehrestaurant. | Weniger als 300 Meter. | Mehr als 250 Meter.
+Wie viele Stufen hat das Ulmer Münster bis zur höchsten Aussichtsplattform? | 768 | Stufen | Bis 2025 der höchste Kirchturm der Welt – dann überholte ihn die Sagrada Família. | Dreistellig. | Mehr als 750.
+Wie viele Meter lang ist die Königsallee in Düsseldorf ungefähr? | 1000 | m | Die „Kö“ ist eine der teuersten Einkaufsstraßen Deutschlands. | Vierstellig. | Eine runde Zahl.
+Wie viele Kilometer lang ist der Kurfürstendamm in Berlin ungefähr? | 3,5 | km | Der „Ku'damm“ – Berlins berühmteste Einkaufsstraße. | Weniger als fünf Kilometer. | Mehr als drei Kilometer.
+Wie viele Meter hoch ist das Hamburger Rathaus (Turm) ungefähr? | 112 | m | Es wurde 1897 fertig – auf über 4.000 Eichenpfählen. | Dreistellig. | Mehr als 100 Meter.
+Wie viele Räume hat das Hamburger Rathaus ungefähr? | 647 | Räume | Damit hat es fast so viele Räume wie der Buckingham Palace. | Dreistellig. | Mehr als 600.
+Wie viele Sitzplätze hat die Elbphilharmonie im Großen Saal ungefähr? | 2100 | Plätze | Kein Platz ist mehr als 30 Meter vom Dirigenten entfernt. | Vierstellig. | Mehr als 2.000.
+Wie viele Meter lang ist die Hamburger Speicherstadt ungefähr? | 1500 | m | Der größte zusammenhängende Lagerhauskomplex der Welt. | Vierstellig. | Mehr als einen Kilometer.
+Wie viele Kilometer Gleise hat das Miniatur Wunderland in Hamburg ungefähr? | 16 | km | Die größte Modelleisenbahn der Welt. | Zweistellig. | Mehr als 15 km.
+Wie viele Besucher hat das Miniatur Wunderland ungefähr pro Jahr (in Millionen)? | 1,4 | Millionen | Eine der beliebtesten Sehenswürdigkeiten Deutschlands. | Mehr als eine Million. | Weniger als 1,5 Millionen.
+Wie viele Besucher hat Schloss Neuschwanstein ungefähr pro Jahr (in Millionen)? | 1,4 | Millionen | Im Sommer bis zu 6.000 am Tag. | Mehr als eine Million. | Weniger als 1,5 Millionen.
+Wie viele Besucher hat der Europa-Park in Rust ungefähr pro Jahr (in Millionen)? | 6 | Millionen | Der größte Freizeitpark Deutschlands. | Einstellig, in Millionen. | Mehr als fünf Millionen.
+Wie viele Achterbahnen hat der Europa-Park ungefähr? | 13 | Achterbahnen | Die höchste ist der „Silver Star“ mit 73 Metern. | Zweistellig. | Mehr als zehn.
+Wie viele Tiere leben ungefähr im Zoo Berlin (Arten)? | 1200 | Arten | Der artenreichste Zoo der Welt. | Vierstellig. | Mehr als 1.000.
+In welchem Jahr wurde der Zoo Berlin eröffnet? | 1844 | | Der älteste Zoo Deutschlands. | Im 19. Jahrhundert. | Mitte des 19. Jahrhunderts.
+Wie viele Meter hoch ist die Siegessäule in Berlin? | 67 | m | Oben thront die goldene Victoria – die „Goldelse“. | Zweistellig. | Weniger als 70 Meter.
+Wie viele Stufen führen auf die Siegessäule? | 285 | Stufen | Einen Aufzug gibt es nicht. | Dreistellig. | Weniger als 300.
+Wie viele Meter hoch ist das Leipziger City-Hochhaus („Uni-Riese“) ungefähr? | 142 | m | Es soll an ein aufgeschlagenes Buch erinnern. | Dreistellig. | Mehr als 140 Meter.
+Wie viele Jahre dauerte der Bau des Ulmer Münsters ungefähr? | 513 | Jahre | Von 1377 bis 1890. | Mehr als 500 Jahre. | Dreistellig.
+Wie viele Meter hoch ist der Turm der Frauenkirche in München ungefähr? | 99 | m | Kein Gebäude in der Innenstadt darf höher sein. | Fast 100 Meter. | Zweistellig.
+Wie viele Liter fasst das „Große Fass“ im Keller des Heidelberger Schlosses ungefähr? | 220000 | Liter | Ein Weinfass – eines der größten der Welt. | Sechsstellig. | Mehr als 200.000.
+
+# Regeln, Ämter und Parlamente in Zahlen
+Wie alt muss man mindestens sein, um Bundespräsident zu werden? | 40 | Jahre | So steht es in Artikel 54 des Grundgesetzes. | Zweistellig. | Eine runde Zahl.
+Wie viele Jahre dauert eine Amtszeit des Bundespräsidenten? | 5 | Jahre | Eine Wiederwahl ist nur einmal direkt möglich. | Einstellig. | Länger als eine Wahlperiode des Bundestags.
+Wie viele Jahre dauert eine Wahlperiode des Bundestags? | 4 | Jahre | In fast allen Bundesländern sind es fünf. | Einstellig. | Weniger als fünf.
+Ab wie vielen Jahren darf man bei der Europawahl in Deutschland seit 2024 wählen? | 16 | Jahre | Bei der Bundestagswahl liegt die Grenze bei 18. | Zweistellig. | Jünger als volljährig.
+Wie viel Prozent der Zweitstimmen braucht eine Partei normalerweise für den Einzug in den Bundestag? | 5 | % | Ausnahmen gelten für Parteien nationaler Minderheiten wie den SSW. | Einstellig. | Weniger als zehn.
+Wie viele Stimmen hat man bei der Bundestagswahl? | 2 | Stimmen | Erststimme für eine Person, Zweitstimme für eine Partei. | Einstellig. | Weniger als drei.
+In welchem Jahr wurde die Volljährigkeit in der Bundesrepublik von 21 auf 18 Jahre gesenkt? | 1975 | | Vorher durfte man mit 18 schon wählen, war aber nicht volljährig. | Mitte der 1970er. | Während der Kanzlerschaft von Helmut Schmidt.
+In welchem Jahr wurde das Bundesverfassungsgericht gegründet? | 1951 | | Es hat seinen Sitz in Karlsruhe. | Anfang der 1950er. | Zwei Jahre nach dem Grundgesetz.
+Wie viele Richter hat das Bundesverfassungsgericht? | 16 | Richter | Verteilt auf zwei Senate zu je acht. | Zweistellig. | Mehr als 15.
+Wie viele Jahre dauert die Amtszeit eines Richters am Bundesverfassungsgericht? | 12 | Jahre | Eine Wiederwahl ist ausgeschlossen. | Zweistellig. | Länger als zehn Jahre.
+
+# Deutsche Inseln, Halligen und Küsten
+Wie viele Quadratkilometer groß ist Usedom ungefähr (deutscher und polnischer Teil)? | 445 | km² | Die zweitgrößte Insel Deutschlands – teilweise polnisch. | Dreistellig. | Mehr als 400.
+Wie viele Quadratkilometer groß ist Fehmarn ungefähr? | 185 | km² | Verbunden mit dem Festland über die Fehmarnsundbrücke. | Dreistellig. | Mehr als 150.
+Wie viele Quadratkilometer groß ist Sylt ungefähr? | 99 | km² | Die größte nordfriesische Insel. | Zweistellig. | Knapp unter 100.
+Wie viele Kilometer lang ist der Hindenburgdamm nach Sylt ungefähr? | 11 | km | Über ihn fahren nur Züge – Autos werden verladen. | Zweistellig. | Mehr als zehn.
+In welchem Jahr wurde der Hindenburgdamm nach Sylt eröffnet? | 1927 | | Vorher erreichte man Sylt nur mit dem Schiff. | Ende der 1920er. | Zwei Jahre vor dem Börsencrash.
+Wie viele Ostfriesische Inseln sind dauerhaft bewohnt? | 7 | Inseln | Von Borkum bis Wangerooge. | Einstellig. | Mehr als sechs.
+Wie viele Quadratkilometer groß ist Borkum ungefähr, die größte Ostfriesische Insel? | 31 | km² | Sie liegt am weitesten westlich. | Zweistellig. | Mehr als 30.
+In welchem Jahr wurde Norderney Seebad – das erste Seebad an der Nordsee? | 1797 | | Heute eines der bekanntesten Ferienziele Deutschlands. | Ende des 18. Jahrhunderts. | Kurz vor 1800.
+In welchem Jahr wurde Heiligendamm als erstes deutsches Seebad gegründet? | 1793 | | An der Ostsee – „die weiße Stadt am Meer“. | Ende des 18. Jahrhunderts. | Vier Jahre nach der Französischen Revolution.
+Wie viele Halligen gibt es im nordfriesischen Wattenmeer? | 10 | Halligen | Bei Sturmflut stehen sie bis auf die Warften unter Wasser. | Zweistellig. | Eine runde Zahl.
+Wie viele Einwohner hat Helgoland ungefähr? | 1300 | Einwohner | Dazu kommen jedes Jahr Hunderttausende Tagesgäste. | Vierstellig. | Weniger als 1.500.
+In welchem Jahr tauschte das Deutsche Reich Helgoland gegen Sansibar (Helgoland-Sansibar-Vertrag)? | 1890 | | Eigentlich war es ein Tausch von Ansprüchen in Afrika. | Eine runde Jahreszahl. | 100 Jahre vor der Wiedervereinigung.
+In welchem Jahr wurde Helgoland mit der „Big Bang“-Sprengung fast zerstört? | 1947 | | Die britische Armee sprengte Tausende Tonnen Munition. | Ende der 1940er. | Zwei Jahre nach Kriegsende.
+Wie viele Meter hoch ist die Lange Anna, der berühmte Felsen auf Helgoland, ungefähr? | 47 | m | Sie steht frei in der Brandung. | Zweistellig. | Weniger als 50 Meter.
+Wie viele Kilometer Küste hat Deutschland insgesamt ungefähr (Festland, Nord- und Ostsee)? | 2400 | km | Mit allen Inseln ist es deutlich mehr. | Vierstellig. | Weniger als 2.500.
+In welchem Jahr gab es die große Hamburger Sturmflut? | 1962 | | Helmut Schmidt koordinierte damals die Rettung. | Anfang der 1960er. | Ein Jahr nach dem Mauerbau.
+
+# Ritterburgen, Märchenschlösser und Königspaläste
+Wie viele Tage wohnte Ludwig II. ungefähr in Schloss Neuschwanstein? | 172 | Tage | Einen Tag nachdem er von dort abgeführt wurde, starb er im Starnberger See. | Dreistellig. | Weniger als 200.
+In welchem Jahr wurde die Wartburg der Sage nach gegründet? | 1067 | | „Wart', Berg, du sollst mir eine Burg werden!“ | Im 11. Jahrhundert. | Ein Jahr nach der Schlacht von Hastings.
+In welchem Jahr wurde Schloss Sanssouci fertiggestellt? | 1747 | | „Sans souci“ heißt „ohne Sorge“. | Mitte des 18. Jahrhunderts. | Kurz vor 1750.
+Wie viele Generationen gehört Burg Eltz schon derselben Familie ungefähr? | 33 | Generationen | Seit über 850 Jahren. | Zweistellig. | Mehr als 30.
+Auf welchem D-Mark-Schein war Burg Eltz abgebildet (Wert in Mark)? | 500 | DM | Auf der Rückseite des 500-Mark-Scheins. | Dreistellig. | Einer der größten Scheine.
+Wie viele Burgen stehen ungefähr im Oberen Mittelrheintal zwischen Bingen und Koblenz? | 40 | Burgen | Die Burgendichte ist dort einzigartig in der Welt. | Zweistellig. | Eine runde Zahl.
+In welchem Jahr wurde die heutige Burg Hohenzollern fertiggestellt? | 1867 | | Sie wurde im neugotischen Stil wieder aufgebaut. | Im 19. Jahrhundert. | Vier Jahre vor der Reichsgründung.
+
+# Verschiedenes
+Wie viele Jahre dauerte der Bau des Berliner Flughafens BER (vom Spatenstich 2006 bis zur Eröffnung)? | 14 | Jahre | Die Eröffnung war ursprünglich für 2011 geplant. | Mehr als ein Jahrzehnt. | Weniger als 15 Jahre.
+Wie lang ist die Elbe ungefähr? | 1094 | km | Sie entspringt im Riesengebirge in Tschechien. | Sie mündet bei Cuxhaven in die Nordsee. | Etwas mehr als 1.000 km.
+Wie viele Quadratkilometer ist der Bodensee ungefähr groß? | 536 | km² | Deutschland, Österreich und die Schweiz grenzen an ihn. | Der größte See, der (auch) zu Deutschland gehört. | Mehr als 500 km².
+Wie viele Quadratkilometer ist Deutschland ungefähr groß? | 357000 | km² | Genau sind es rund 357.600 km². | Kleiner als Frankreich, größer als Italien. | Mehr als 350.000 km².
+Wie viele Einwohner hat Deutschland ungefähr (in Millionen, Stand 2024)? | 83,6 | Millionen | Das bevölkerungsreichste Land der EU. | Mehr als 80 Millionen. | Weniger als 85 Millionen.
+Wie viele Kilometer ist Sylt von Nord nach Süd ungefähr lang? | 38 | km | Die größte nordfriesische Insel. | Vom Lister Ellenbogen bis zur Hörnum-Odde. | Weniger als 40 km.
+In welchem Jahr wurde das Brandenburger Tor fertiggestellt? | 1791 | | Die Quadriga kam 1793 dazu. | Ende des 18. Jahrhunderts. | Zwei Jahre nach dem Sturm auf die Bastille.
+In welchem Jahr begann der Bau von Schloss Neuschwanstein? | 1869 | | König Ludwig II. erlebte die Fertigstellung nicht mehr. | Zwei Jahre vor der Reichsgründung. | Ende der 1860er.
+Wie viele Meter hoch ist das höchste Gebäude Deutschlands, der Commerzbank Tower in Frankfurt (mit Antenne)? | 300 | m | Ohne Antenne 259 Meter. | Eine runde Zahl. | Dreistellig.
+Wie viele Seen gibt es in Deutschland ungefähr (größer als ein Hektar)? | 12000 | Seen | Die meisten in Mecklenburg-Vorpommern und Brandenburg. | Fünfstellig. | Mehr als 10.000.
+Wie viele Quadratkilometer ist die Müritz, der größte See ganz in Deutschland, ungefähr groß? | 117 | km² | Der Name kommt aus dem Slawischen und bedeutet „kleines Meer“. | Dreistellig. | Mehr als 100 km².
+Wie viele Meter tief ist der Königssee ungefähr? | 190 | m | Einer der saubersten Seen Deutschlands. | Dreistellig. | Weniger als 200 Meter.
+Wie viele Kilometer lang ist der Main ungefähr? | 527 | km | Er entspringt im Fichtelgebirge und mündet bei Mainz. | Dreistellig. | Mehr als 500 km.
+Wie viele Kilometer lang ist die Weser ungefähr (ab Hann. Münden)? | 452 | km | Sie entsteht dort aus Werra und Fulda. | Dreistellig. | Weniger als 500 km.
+Wie viele Kilometer lang ist die Spree ungefähr? | 400 | km | Sie fließt mitten durch Berlin. | Dreistellig. | Eine runde Zahl.
+Wie viele Kubikmeter Wasser fließen pro Sekunde ungefähr durch den Rhein bei Köln? | 2100 | m³/s | Bei Hochwasser auch fünfmal so viel. | Vierstellig. | Mehr als 2.000.
+Wie viele Artikel hat das Grundgesetz ungefähr (ohne Buchstaben-Artikel wie 16a)? | 146 | Artikel | Artikel 1: „Die Würde des Menschen ist unantastbar.“ | Dreistellig. | Weniger als 150.
+Wie viele Weihnachtsmärkte gibt es allein in Berlin ungefähr? | 80 | Weihnachtsmärkte | Vom großen Gendarmenmarkt bis zum kleinen Kiezmarkt. | Zweistellig. | Eine runde Zahl.
+Wie viele Tage dauerte das Oktoberfest 2025? | 16 | Tage | Plus einen Zusatztag, wenn der 3. Oktober direkt danach kommt. | Zweistellig. | Mehr als zwei Wochen.
+Wie viele große Festzelte stehen ungefähr auf dem Oktoberfest? | 17 | Festzelte | Dazu kommen über 20 kleinere Zelte. | Zweistellig. | Weniger als 20.
+Wie viele Plätze hat das größte Oktoberfestzelt ungefähr (Schottenhamel oder Hofbräu)? | 10000 | Plätze | Innen und im Biergarten zusammen. | Fünfstellig. | Eine runde Zahl.
+Wie viele Brathendl werden auf dem Oktoberfest ungefähr verspeist (in Tausend)? | 500 | Tausend | Dazu Hunderttausende Schweinswürstl. | Dreistellig, in Tausend. | Eine halbe Million.
+Wie viele Schüsse fallen beim Anstich des Oktoberfests mit Böllern ungefähr? | 12 | Schüsse | „O'zapft is!“ – der Oberbürgermeister zapft das erste Fass an. | Zweistellig. | Zwischen 10 und 15.
+Mit wie wenigen Schlägen schaffte ein Münchner Oberbürgermeister den Wiesn-Anstich am schnellsten? | 2 | Schläge | Thomas Wimmer brauchte 1950 noch 19 Schläge. | Einstellig. | Weniger als drei.
+Wie viele Jahre dauerte der Bau der Elbphilharmonie in Hamburg ungefähr? | 10 | Jahre | Von 2007 bis 2017 – statt geplanter drei Jahre. | Zweistellig. | Mehr als acht Jahre.
+Wie viele Millionen Euro kostete die Elbphilharmonie am Ende ungefähr? | 866 | Millionen € | Geplant waren ursprünglich 77 Millionen Euro. | Dreistellig. | Mehr als 800 Millionen.
+Wie viele Meter hoch ist die Elbphilharmonie? | 110 | m | Das höchste bewohnte Gebäude Hamburgs. | Dreistellig. | Etwas mehr als 100 Meter.
+Wie viele Milliarden Euro kostete der Flughafen BER ungefähr? | 7 | Milliarden € | Geplant waren rund zwei Milliarden. | Einstellig. | Mehr als sechs Milliarden.
+Wie viele Jahre später als geplant öffnete der Flughafen BER? | 9 | Jahre | Geplant war 2011 – eröffnet wurde im Oktober 2020. | Einstellig. | Fast ein Jahrzehnt.
+Wie viele Milliarden Euro soll das Bahnprojekt „Stuttgart 21“ ungefähr kosten (Stand 2024)? | 11 | Milliarden € | Anfangs war von rund 2,5 Milliarden die Rede. | Zweistellig. | Mehr als zehn Milliarden.
+Wie viele Meter hoch ist das Hermannsdenkmal (mit Sockel) ungefähr? | 53 | m | Bis 1886 die höchste Statue der westlichen Welt. | Zweistellig. | Mehr als 50 Meter.
+Wie viele Meter hoch ist das Völkerschlachtdenkmal in Leipzig? | 91 | m | Eingeweiht 1913, zum 100. Jahrestag der Schlacht. | Zweistellig. | Weniger als 100 Meter.
+Wie viele Stufen führen auf das Völkerschlachtdenkmal? | 500 | Stufen | Oben hat man einen weiten Blick über Leipzig. | Dreistellig. | Eine runde Zahl.
+Wie viele Meter hoch ist der Hamburger Michel (Kirchturm)? | 132 | m | Das Wahrzeichen Hamburgs. | Dreistellig. | Mehr als 130 Meter.
+Wie viele Meter hoch ist die Frauenkirche in Dresden ungefähr? | 91 | m | 1945 zerstört, 2005 wiedereröffnet. | Zweistellig. | Weniger als 100 Meter.
+In welchem Jahr wurde die wiederaufgebaute Frauenkirche in Dresden geweiht? | 2005 | | Spenden aus aller Welt finanzierten den Wiederaufbau. | Mitte der 2000er. | 60 Jahre nach ihrer Zerstörung.
+Wie schnell fließt der Rhein ungefähr? | 6 | km/h | Bei Hochwasser auch deutlich schneller. | Einstellig. | Etwas schneller als ein Fußgänger.
+Wie viele Tonnen wiegt die größte Kirchenglocke Deutschlands, der „Dicke Pitter“ im Kölner Dom, ungefähr? | 24 | Tonnen | Die größte freischwingende Glocke Westeuropas. | Zweistellig. | Mehr als 20 Tonnen.
