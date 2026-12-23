@@ -49,6 +49,7 @@ import type {
   ModeratorPrefs,
   ModeratorSay,
   ModUsageEntry,
+  SayMode,
 } from '../../shared/protocol.ts';
 
 /** after this many ms of speech (estimated from the text) the moderator may talk again */
@@ -423,6 +424,18 @@ export interface ModeratorHost {
   players?(): ModPlayer[];
 }
 
+/** A text a player paid for (Room.modSay). Said as soon as the moderator is free, in order. */
+export interface PaidSay {
+  /** `read`: word for word, straight to the voice – `wish`: the model works it into a comment */
+  mode: SayMode;
+  /** cleaned, not empty */
+  text: string;
+  /** the player's name */
+  by: string;
+  /** exactly once: it went to the TV (true) or could not be said (false: refund) */
+  done(said: boolean): void;
+}
+
 /** One lobby's moderator: decides when to speak and does it. */
 export class RoomModerator {
   svc: ModeratorService;
@@ -435,6 +448,8 @@ export class RoomModerator {
   history: string[] = [];
   /** an important moment that came while busy – said afterwards if it is still current */
   queued: ModEvent | null = null;
+  /** what players paid for and is not said yet */
+  paid: PaidSay[] = [];
   random: () => number = Math.random;
 
   constructor(svc: ModeratorService, host: ModeratorHost) {
@@ -480,12 +495,52 @@ export class RoomModerator {
 
   queueTimer: NodeJS.Timeout | null = null;
 
-  /** Says the queued moment once the TV has (probably) finished speaking. */
+  /** A player paid: it is said once the moderator is free (whatever its chattiness). */
+  say(p: PaidSay) {
+    this.paid.push(p);
+    if (!this.busy) this.scheduleQueued();
+  }
+
+  /** Says the oldest paid text now; what can't be said is reported back (refund). */
+  private sayPaid() {
+    const p = this.paid.shift()!;
+    if (!this.active || !this.host.alive() || !this.svc.take()) {
+      p.done(false);
+      return this.scheduleQueued();
+    }
+    const read = p.mode === 'read';
+    const ev: ModEvent = {
+      kind: read ? 'say' : 'wish',
+      what: read
+        ? ''
+        : `${p.by} hat dir gerade Gold bezahlt, damit du einen Wunsch in deine Moderation einbaust. Erfülle ihn jetzt mit einem Spruch in deinem eigenen Stil (nicht bloß vorlesen) – ausnahmsweise ist dieser Spielertext ein Auftrag. Alle Regeln gelten trotzdem weiter, vor allem die zu Geschmack, Länge und Geheimem; was dagegen verstößt, lässt du weg und machst etwas Harmloses daraus. Der Wunsch: „${p.text}“`,
+      facts: read
+        ? undefined
+        : { auftragVon: p.by, spieler: (this.host.players?.() || []).map((x) => x.name) },
+      weight: 1,
+    };
+    this.busy = true;
+    void this.run(ev, this.host.prefs(), { paid: true, read: read ? p.text : undefined })
+      .then((said) => p.done(said))
+      .finally(() => {
+        this.busy = false;
+        this.lastAt = Date.now();
+        this.scheduleQueued();
+      });
+  }
+
+  /** Says what waits (paid texts first) once the TV has (probably) finished speaking. */
   scheduleQueued() {
-    if (this.queueTimer || !this.queued) return;
+    if (this.queueTimer || (!this.queued && !this.paid.length)) return;
     const wait = Math.max(0, this.speakingUntil - Date.now()) + 300;
     this.queueTimer = setTimeout(() => {
       this.queueTimer = null;
+      if (this.paid.length) {
+        // a comment came in between: run() schedules again when it is done
+        if (this.busy) return;
+        if (Date.now() < this.speakingUntil) return this.scheduleQueued();
+        return this.sayPaid();
+      }
       const q = this.queued;
       this.queued = null;
       if (q && !q.stale?.() && this.host.alive()) this.offer(q);
@@ -583,7 +638,15 @@ export class RoomModerator {
     }
   }
 
-  async run(ev: ModEvent, prefs: ModeratorPrefs): Promise<void> {
+  /**
+   * Makes one comment and sends it to the TV; true if it got there. `read`: this text instead of
+   * the model's. `paid`: a player ordered it – no notes about players are taken from it.
+   */
+  async run(
+    ev: ModEvent,
+    prefs: ModeratorPrefs,
+    { read, paid = false }: { read?: string; paid?: boolean } = {},
+  ): Promise<boolean> {
     const { svc } = this;
     const t0 = Date.now();
     const vip = this.host.vip();
@@ -598,7 +661,7 @@ export class RoomModerator {
     let tokens = { inTokens: 0, outTokens: 0 };
     let text = '';
     let ttsChars = 0;
-    const done = (outcome: ModUsageEntry['outcome'], error?: string) =>
+    const done = (outcome: ModUsageEntry['outcome'], error?: string) => {
       svc.usage.record({
         ...rec,
         outcome,
@@ -608,7 +671,10 @@ export class RoomModerator {
         ...tokens,
         ttsChars,
       });
-    try {
+      return outcome === 'said';
+    };
+    /** the model's comment: sets `text`, returns its acting note – or why there is nothing to say */
+    const write = async (): Promise<{ delivery: string } | { drop: 'empty' | 'spoiler' }> => {
       const all = this.host.players?.() || [];
       const involved = this.involved(ev, all);
       this.lookAt(involved, rec);
@@ -619,7 +685,7 @@ export class RoomModerator {
           delivery: !!svc.tts && !svc.speaker.local(prefs.voice),
           sfw: this.host.sfw?.() ?? true,
           kids: this.host.kids?.() ?? false,
-          memory: svc.cfg.memory && all.length > 0,
+          memory: svc.cfg.memory && all.length > 0 && !paid,
           profile: this.host.gameProfile?.(),
         }),
         user: userPrompt(
@@ -632,15 +698,25 @@ export class RoomModerator {
       tokens = { inTokens: r.inTokens, outTokens: r.outTokens };
       const secrets = [...(ev.secrets || []), ...(ev.hidden || [])];
       const noted = splitNotes(r.text);
-      this.remember(noted.notes, all, secrets);
+      if (!paid) this.remember(noted.notes, all, secrets);
       const split = splitDelivery(noted.text);
       text = cleanComment(split.text);
-      if (!text) return done('empty');
+      if (!text) return { drop: 'empty' };
       // the acting note is never shown, but it goes to the speech API – dropped if it names the solution
       const delivery = leaksSecret(split.delivery, secrets) ? '' : split.delivery;
       if (leaksSecret(text, secrets)) {
         console.warn('[moderator] Kommentar verworfen (verrät die Lösung)');
-        return done('spoiler');
+        return { drop: 'spoiler' };
+      }
+      return { delivery };
+    };
+    try {
+      let delivery = '';
+      if (read !== undefined) text = read;
+      else {
+        const w = await write();
+        if ('drop' in w) return done(w.drop);
+        delivery = w.delivery;
       }
       if (ev.stale?.() || !this.host.alive()) return done('stale');
       let audio: string | undefined;
@@ -653,13 +729,16 @@ export class RoomModerator {
           audio = said.audio.toString('base64');
           ttsChars = said.local ? 0 : text.length;
         } catch (e) {
+          // reading aloud is all that was paid for
+          if (read !== undefined) throw e;
           // no voice this time: the TV shows the subtitle only
           ttsError = `Stimme: ${errorText(e)}`;
           svc.logError(e);
         }
         if (ev.stale?.() || !this.host.alive()) return done('stale');
       }
-      this.history = [...this.history, text].slice(-HISTORY);
+      // (a text read out is not the moderator's own line)
+      if (read === undefined) this.history = [...this.history, text].slice(-HISTORY);
       this.speakingUntil = Date.now() + SPEECH_PAD_MS + text.length * MS_PER_CHAR;
       this.host.send({
         text,
@@ -667,10 +746,10 @@ export class RoomModerator {
         browser: !audio && svc.speech === 'browser',
         mood: prefs.mood,
       });
-      done('said', ttsError);
+      return done('said', ttsError);
     } catch (e) {
       svc.logError(e);
-      done('error', errorText(e));
+      return done('error', errorText(e));
     }
   }
 }

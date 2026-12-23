@@ -915,6 +915,28 @@
     "test": "Probe-Spruch",
     "saved": "Gespeichert",
     "limited": "Das Kommentar-Limit des Servers ist erreicht – der Moderator macht Pause.",
+    "say": {
+      "title": "Moderator-Ansage",
+      "read": "Vorlesen",
+      "wish": "An den Moderator",
+      "readHint": "Der Moderator liest deinen Text Wort für Wort vor.",
+      "wishHint": "Der Moderator baut deinen Wunsch in seinem Stil ein.",
+      "readPlaceholder": "Dein Text …",
+      "wishPlaceholder": "z. B. „Roaste Tom für seinen letzten Platz“",
+      "send": "Für {n} Gold",
+      "sendFree": "Senden",
+      "sent": "Ist beim Moderator – gleich zu hören!",
+      "error": {
+        "off": "Der Moderator hört gerade nicht zu.",
+        "limited": "Das Kommentar-Limit des Servers ist erreicht.",
+        "text": "Schreib erst etwas, das man sprechen kann.",
+        "profane": "Schimpfwörter gehen in dieser Lobby nicht.",
+        "pending": "Dein letzter Text ist noch nicht dran gewesen.",
+        "full": "Gerade warten schon zu viele Texte – gleich nochmal versuchen.",
+        "gold": "Dafür reicht dein Gold nicht.",
+        "failed": "Das konnte der Moderator nicht sagen – du hast dein Gold zurück."
+      }
+    },
     "moods": {
       "zynisch": "Zynisch",
       "freundlich": "Freundlich",

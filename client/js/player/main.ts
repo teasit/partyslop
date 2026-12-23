@@ -22,6 +22,7 @@ import {
 import { cutoutEditor } from './editor.js';
 import { createRemote } from './remote.js';
 import { createReporter } from './report.js';
+import { createSaySheet } from './say.js';
 import { createArcade } from './arcade/index.js';
 import { scanQrCode } from './qrscan.js';
 import { motionState, onMotionChange, probeMotion, requestMotion } from '../common/motion.js';
@@ -228,6 +229,21 @@ const remote = createRemote({
   send: (m) => state.ws?.send(m),
   room: () => state.room,
   me: () => state.me?.id ?? null,
+  say: () => saySheet.open(),
+});
+// 🎙️ pay the AI moderator to say something (only when the server and the host have one)
+const saySheet = createSaySheet({
+  send: (m) => state.ws?.send(m),
+  price: () => state.room?.say?.price ?? null,
+  loadGold: async () => {
+    await loadDetails();
+    return state.details?.gold ?? null;
+  },
+  onGold: (gold) => {
+    if (state.details) state.details.gold = gold;
+    showLobbyInfo();
+  },
+  vibrate,
 });
 // 🚩 for the lobby's VIP: problem reports as prefilled GitHub issues (the screen goes into the report)
 const reporter = createReporter({
@@ -370,6 +386,19 @@ function setHeader(withProfile: boolean) {
       emojiImg('🕹️', 28),
       emojiImg('⏸', 16, 'arcade-badge'),
     );
+    // (the owner's phone has it in the remote: its header is full)
+    const sayBtn =
+      state.room?.say && (pc || !hosting)
+        ? h(
+            `button.${look}.say-btn`,
+            {
+              onclick: () => saySheet.open(),
+              'aria-label': t('moderator.say.title'),
+              title: t('moderator.say.title'),
+            },
+            emojiImg('🎙️', 28),
+          )
+        : null;
     const profile = h(
       pc ? 'button.btn.ghost.icon.pc-profile' : 'button.profile-btn',
       { onclick: openProfileSheet, 'aria-label': t('player.stats'), title: t('player.stats') },
@@ -380,7 +409,7 @@ function setHeader(withProfile: boolean) {
     // VIP's buttons (no remote).
     if (pc) {
       renderPcBar();
-      pcBar.setLead([pairBtn, hosting ? hostOnlyBtn() : null, arcadeBtn, report, profile]);
+      pcBar.setLead([pairBtn, hosting ? hostOnlyBtn() : null, arcadeBtn, sayBtn, report, profile]);
       pcBar.el.append(sound.el);
     } else
       header.append(
@@ -395,6 +424,7 @@ function setHeader(withProfile: boolean) {
               )
             : null,
           sound.el,
+          sayBtn,
           arcadeBtn,
           profile,
         ),
@@ -1774,7 +1804,7 @@ function onMessage(m: ServerToPlayer) {
         preloadGame(m.selectedGame, gameModules, (id) => import(`/games/${id}/player.js`));
       const pauseChanged =
         isPaused() !== (m.phase === 'game' && m.paused) || !!state.room?.phone !== !!m.phone;
-      const hostingChanged = !!state.room?.vip !== !!m.vip;
+      const buttonsChanged = !!state.room?.vip !== !!m.vip || !!state.room?.say !== !!m.say;
       state.room = m;
       tvView.setWanted(m.selectedScreen === 'shared');
       setSpeaker(!!m.vip?.speaker, !!m.tv);
@@ -1789,9 +1819,10 @@ function onMessage(m: ServerToPlayer) {
       if (me && looks(me) !== looks(state.me)) {
         state.me = me;
         setHeader(true);
-      } else if (hostingChanged && state.me) setHeader(true);
+      } else if (buttonsChanged && state.me) setHeader(true);
       if (state.view?.screen === 'lobby') renderView();
       remote.onRoom();
+      saySheet.onRoom();
       break;
     }
     case 'view':
@@ -1830,6 +1861,9 @@ function onMessage(m: ServerToPlayer) {
       break;
     case 'report':
       reporter.onResult(m);
+      break;
+    case 'modSay':
+      saySheet.onResult(m);
       break;
     case 'error':
       toast(t(m.key, m.params || {}), { cls: 'err', icon: emojiImg('⚠️', 24) });
@@ -2085,6 +2119,11 @@ async function loadDetails() {
   const r = await call('GET', '/api/profile/details');
   if (!r.ok) return;
   state.details = r as unknown as ProfileDetails;
+  showLobbyInfo();
+}
+
+/** Draws the lobby's info line again (if the lobby is on screen). */
+function showLobbyInfo() {
   const el = document.querySelector('.lobby-info');
   if (!el) return;
   el.replaceWith(lobbyInfo());
