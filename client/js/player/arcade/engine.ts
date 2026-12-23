@@ -4,6 +4,7 @@
  * back to the party (Stage.pause), and pointer / keyboard input in logical coordinates.
  */
 import { h } from '../../common/dom.js';
+import { t } from '../../common/i18n.js';
 
 export const W = 180;
 export const H = 320;
@@ -193,6 +194,22 @@ export function textBlock(
   }
   if (cur) lines.push(cur);
   lines.forEach((l, i) => text(ctx, l, x, y + (i - (lines.length - 1) / 2) * (size + 4), opts));
+}
+
+/** Seconds the end of a run stays before a tap starts the next one (nobody skips it by accident). */
+export const AGAIN_AFTER = 0.7;
+
+/** The card at the end of a run: its score, a new record, and "Again" once a tap restarts. */
+export function gameOverCard(
+  ctx: CanvasRenderingContext2D,
+  { score, record, since }: { score: number; record: boolean; since: number },
+) {
+  ctx.fillStyle = 'rgba(13, 8, 32, .7)';
+  ctx.fillRect(0, 100, W, 110);
+  text(ctx, t('arcade.gameOver'), W / 2, 122, { size: 12, color: '#ff4057' });
+  text(ctx, String(score), W / 2, 150, { size: 16, color: '#ffd23f' });
+  if (record) text(ctx, t('arcade.newRecord'), W / 2, 174, { size: 8, color: '#3ee0d0' });
+  if (since > AGAIN_AFTER) text(ctx, `▶ ${t('arcade.again')}`, W / 2, 196, { size: 8 });
 }
 
 export function disc(

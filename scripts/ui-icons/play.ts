@@ -791,4 +791,23 @@ export const PLAY: Record<string, string[]> = {
     '................',
     '................',
   ),
+
+  duck: ROWS(
+    '................',
+    '.....ggg........',
+    '....ggggg.......',
+    '....gwkgg.......',
+    '.yyygkkgg.......',
+    '..yyggggg.......',
+    '.....ggg........',
+    '.....www.....m..',
+    '....wwwwwwwwwm..',
+    '...wwwwmmmmwww..',
+    '...wwwwwmmwwwm..',
+    '...mwwwwwwwwmm..',
+    '....mmmmmmmmm...',
+    '.bbbbb.bbbb.bbb.',
+    '................',
+    '................',
+  ),
 };

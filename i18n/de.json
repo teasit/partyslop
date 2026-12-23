@@ -828,6 +828,11 @@
       "tagline": "Tippen zum Flattern – zwischen den Tropfsteinen durch!",
       "help": "Tippen = flattern. Nirgends anstoßen!"
     },
+    "duck": {
+      "name": "Tauchente",
+      "tagline": "Wisch dich den Kanal hinunter: ausweichen, flattern, abtauchen!",
+      "help": "Links/rechts = Spur wechseln. Hoch = über Stämme flattern. Runter = unter Wäsche tauchen."
+    },
     "ach": {
       "hoops_20": {
         "name": "Korbjäger",
@@ -844,6 +849,10 @@
       "bat_50": {
         "name": "Nachtschwärmer",
         "desc": "50 Tropfsteine geschafft bei der Flattermaus."
+      },
+      "duck_1500": {
+        "name": "Mit allen Wassern gewaschen",
+        "desc": "1.500 Punkte bei der Tauchente."
       }
     }
   },

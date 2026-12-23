@@ -422,7 +422,7 @@ export interface ProfileDetails {
 
 // ------------------------------------------------------------------ arcade (minigames on the phone)
 
-export type ArcadeGameId = 'hoops' | 'jump' | 'chickens' | 'bat';
+export type ArcadeGameId = 'hoops' | 'jump' | 'chickens' | 'bat' | 'duck';
 
 /** GET /api/arcade */
 export interface ArcadeInfo {
