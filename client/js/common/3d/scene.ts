@@ -10,7 +10,7 @@
  */
 import { Rectangle, Texture } from '/vendor/pixi.mjs';
 import { AvatarSprite, type Look } from '../pixel.js';
-import { viewFor } from '/shared/avatar/rig.js';
+import { eyeAngle, viewFor } from '/shared/avatar/rig.js';
 import type { View } from '/shared/items.js';
 import {
   BatchedMesh3D,
@@ -40,6 +40,12 @@ export interface XZ {
   x: number;
   z: number;
 }
+
+export interface XYZ extends XZ {
+  y: number;
+}
+
+const UP: XYZ = { x: 0, y: 1, z: 0 };
 
 // ------------------------------------------------------------------ props
 
@@ -141,10 +147,11 @@ export interface BillboardPose {
   /** the ground under the feet */
   y: number;
   z: number;
-  /** degrees; 0 looks along +x, 90 along +z */
-  yaw: number;
+  /** degrees; 0 looks along +x, 90 along +z. Or, in a seat that tilts (a kart in a loop), the
+   * seat's directions: unit vectors at right angles; `eye` then needs its `y` */
+  yaw: number | { fwd: XYZ; up: XYZ };
   /** where the viewing camera is (picks the front or the back of the avatar) */
-  eye: XZ;
+  eye: XZ & { y?: number };
   moving?: boolean;
   dt?: number;
   /** walking bobs faster */
@@ -159,8 +166,8 @@ export interface BillboardPose {
 }
 
 /**
- * A player's avatar (an AvatarSprite of the platform) always facing the camera around its vertical
- * axis, seen from the side it shows the camera: front, back or the side (facing left or right),
+ * A player's avatar (an AvatarSprite of the platform) always facing the camera around its own up
+ * axis (vertical, or the seat's: see `yaw`), seen from the side it shows the camera: front, back or the side (facing left or right),
  * walking while it moves. `node` turns with the yaw: attachments look along local +z. `crop`: only
  * the top part of the figure (0.62: from the waist up, sitting in a boat); `height` is then the
  * height of that part.
@@ -228,12 +235,16 @@ export class Billboard {
     this.walk = p.moving ? this.walk + (p.dt ?? 0) : 0;
     this.node.position.set(p.x, p.y, p.z);
     this.node.scale.set(s);
-    const rad = p.yaw * D2R;
-    this.node.lookAt({ x: p.x + Math.cos(rad), y: p.y, z: p.z + Math.sin(rad) });
-    let rel = rad - Math.atan2(p.eye.z - p.z, p.eye.x - p.x);
-    rel = Math.atan2(Math.sin(rel), Math.cos(rel));
-    // rel 0: the camera is in front; the figure faces the camera's right when sin(rel) < 0
-    this.view = viewFor(-rel, this.view);
+    let fwd: XYZ,
+      up = UP;
+    if (typeof p.yaw === 'number') {
+      const rad = p.yaw * D2R;
+      fwd = { x: Math.cos(rad), y: 0, z: Math.sin(rad) };
+    } else ({ fwd, up } = p.yaw);
+    // the sprite's billboard turns around the node's up axis
+    this.node.lookAt({ x: p.x + fwd.x, y: p.y + fwd.y, z: p.z + fwd.z }, up);
+    const eye = { x: p.eye.x - p.x, y: (p.eye.y ?? p.y) - p.y, z: p.eye.z - p.z };
+    this.view = viewFor(eyeAngle(fwd, up, eye), this.view);
     const fall = p.lying ? 1 : Math.max(0, Math.min(1, p.fall ?? 0));
     const down = fall > 0.001;
     if (down) {
