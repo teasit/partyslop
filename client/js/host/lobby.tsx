@@ -108,7 +108,7 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
   const pickPanel = h(
     'div.panel.game-panel.pick-panel',
     picker,
-    h('div.start-row', nextHint, nextBtn),
+    h('div.start-row.dock-row', nextHint, nextBtn),
   );
 
   // ----------------------------------------------- middle, step 2: settings (+ teams)
@@ -126,7 +126,7 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
     'div.panel.game-panel.setup-panel.hidden',
     h('div.setup-head', setupTitle),
     settingsEl,
-    h('div.start-row', backBtn, h('div.grow'), startHint, startBtn),
+    h('div.start-row.dock-row', backBtn, h('div.grow'), startHint, startBtn),
   );
 
   el.append(
@@ -230,9 +230,8 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
       step === 'setup' && !!teams && (teams.optional || (teams.enabled && !!list.length));
     teamTools.classList.toggle('hidden', !tools);
     draw(teamTools, tools && <TeamTools teams={teams} send={send} />);
-    // teams are decided on the settings page (step 2) – or here at once when nobody has that
-    // step (the owner hosts with the phone's remote, see TeamsInfo.picking)
-    if ((step === 'setup' || teams?.picking) && teams?.enabled && list.length) {
+    // teams are decided on the settings page (step 2)
+    if (step === 'setup' && teams?.enabled && list.length) {
       playersGrid.classList.add('teams');
       // a PC plays: its page is this screen, the player joins a team with a click on it
       const pc = teams.picking ? pcTeam() : null;

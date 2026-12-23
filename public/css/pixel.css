@@ -152,6 +152,15 @@ img.px {
 .panel.dark {
   background: var(--line);
 }
+/* the docked buttons at the bottom of a .panel (the TV lobby's steps, the phone's remote): a
+   lighter band from edge to edge, set off from what scrolls above it */
+.dock-row {
+  margin-inline: calc(var(--px) * -4);
+  padding: calc(var(--px) * 3) calc(var(--px) * 4);
+  background: var(--panel2);
+  border-top: var(--px) solid var(--panel3);
+  box-shadow: 0 calc(var(--px) * -1) 0 var(--line);
+}
 .card {
   background: var(--panel2);
   padding: calc(var(--px) * 3);

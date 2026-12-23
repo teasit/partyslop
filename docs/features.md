@@ -258,6 +258,11 @@ gives the phone the PC's profile. While the game runs the phone plays it and the
 picture; afterwards the PC plays on. The host can only start a motion game once every player has
 a phone connected – the error names who hasn't.
 
+**Two steps, like on the TV:** in the lobby the remote first shows the lobby and the game list;
+**Weiter**, docked at the bottom of the phone, leads to the selected game's settings and teams,
+where the docked row has **Zurück** and **Spiel starten**. The step is the room's: the TV and the
+remote always show the same one, and in a team game the players pick their teams in the second.
+
 **Inviting without a TV:** in the lobby the VIP remote shows the lobby code, **Invite**
 (the phone's share sheet – messenger, mail …; where there is none, the link is copied) and 🔳,
 the QR code to hold up for the others. The link is `<address>/<code>`, the same as the TV's QR

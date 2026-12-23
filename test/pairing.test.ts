@@ -118,9 +118,14 @@ test("a paired TV is the lobby's TV, but controls nothing", async () => {
   assert.equal(r.players.length, 1);
   phone.send({ t: 'vip', cmd: { t: 'musicVol', vol: 70 } });
   assert.equal((await screen.wait((m) => m.t === 'remote' && m.cmd === 'musicVol')).vol, 70);
-  // no "Weiter" on this TV: the phones pick their teams right away
+  // no "Weiter" on this TV: the remote has it, then the phones pick their teams
   phone.send({ t: 'vip', cmd: { t: 'select', gameId: 'taboo' } });
-  await phone.wait((m) => m.t === 'room' && m.teams?.enabled && m.teams.picking);
+  const listed = await phone.wait((m) => m.t === 'room' && m.teams?.enabled);
+  assert.equal(listed.teams.picking, false);
+  assert.equal(listed.vip.setup, false);
+  phone.send({ t: 'vip', cmd: { t: 'lobbyStep', setup: true } });
+  await phone.wait((m) => m.t === 'room' && m.vip?.setup && m.teams.picking);
+  await screen.wait((m) => m.t === 'room' && m.setup);
   // its songs and QR code without a login
   const qr = (cookie?: string) =>
     req('GET', `${srv.P}/api/host/qr.svg?url=http://x/${t.code}`, { cookie });

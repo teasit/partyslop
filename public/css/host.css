@@ -422,7 +422,9 @@ body.host {
   align-items: center;
   justify-content: space-between;
   gap: 1vw;
-  margin-top: 1vh;
+  /* down to the panel's edge */
+  margin-top: var(--px);
+  margin-bottom: calc(var(--px) * -4);
 }
 .setup-head {
   margin-bottom: 1.2vh;
@@ -926,6 +928,12 @@ body.focus .emote-pop img {
   visibility: hidden;
 }
 /* the lobby's settings step: what is chosen shows */
+/* … and no band where the buttons would be */
+.viewer:not(.control) #app .dock-row {
+  background: none;
+  border-color: transparent;
+  box-shadow: none;
+}
 .viewer #app .settings .btn.selected {
   visibility: visible;
 }
