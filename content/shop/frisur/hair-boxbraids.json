@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Box Braids mit Perlen",
+    "en": "Box braids with beads"
+  },
+  "gender": "female",
+  "order": 2070,
+  "bevel": true,
+  "offset": [0, 51]
+}

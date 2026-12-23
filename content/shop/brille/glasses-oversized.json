@@ -1,0 +1,14 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Diva-Sonnenbrille",
+    "en": "Diva sunglasses"
+  },
+  "gender": "female",
+  "order": 2370,
+  "bevel": true,
+  "views": {
+    "back": false
+  },
+  "offset": [0, 11]
+}

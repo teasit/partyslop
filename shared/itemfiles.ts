@@ -10,6 +10,7 @@
  *     "tier": "epic",                 rare | epic | legendary – border colour and price
  *     "unlock": "quiz:streak",        not for sale: the reward for this achievement
  *     "nsfw": true,                   18+ (like the ab18/ folder)
+ *     "gender": "female",             male | female – the shop's ♂ / ♀ filter (default: everybody)
  *     "order": 120,                   position in the shop (lower first)
  *     "frames": 4, "frameMs": 150     animated: 4 pictures side by side, 150 ms each
  *     "bevel": true,                  light top and dark bottom edges (the built-in look)
@@ -22,6 +23,7 @@
  *     "depth": "front",               grip: drawn over the hand
  *     "rest": "high",                 grip: the holding hand raised ("cheers!")
  *     "hidesArms": true, "wrap": 2    outfits that draw the arms themselves
+ *     "skirt": 8,                     outfits, pants: 8 rows hang over the legs
  *     "limb": { "sleeve": "#…", "hand": "#…", "radius": 2, "stretch": 10, "muscle": 1.35,
  *               "legs": "#3a5aa8", "shorts": 9, "stripe": "#ffffff", "skin": "#f2c79b" }
  *     "patternBevel": true            arms, pants: edges on the tiles of "<name>.pattern.png"
@@ -35,10 +37,12 @@
  */
 import {
   ATTACHES,
+  GENDERS,
   SLOT_DEFAULTS,
   TIERS,
   VIEWS,
   type Attach,
+  type Gender,
   type ItemAnchors,
   type ItemPrices,
   type LimbSpec,
@@ -54,6 +58,7 @@ export interface ItemFileMeta {
   tier?: Tier;
   unlock?: { achievement: string } | null;
   nsfw?: boolean;
+  gender?: Gender;
   order?: number;
   /** views the item can't be seen in */
   hidden?: Partial<Record<Exclude<View, 'front'>, true>>;
@@ -259,6 +264,7 @@ const V2_RULES: Record<string, Rule> = {
   rest: oneOfRule(['low', 'high']),
   hidesArms: boolRule,
   wrap: intRule(0, 8),
+  skirt: intRule(1, 20),
   frames: intRule(1, 32),
   frameMs: intRule(20, 10_000),
   bevel: boolRule,
@@ -320,6 +326,10 @@ export function itemFileMeta(
       case 'nsfw':
         if (typeof v === 'boolean') meta.nsfw = v;
         else problems.push('nsfw: true or false');
+        break;
+      case 'gender':
+        if (GENDERS.includes(v as Gender)) meta.gender = v as Gender;
+        else problems.push(`gender: one of ${GENDERS.join(', ')} (leave it out for everybody)`);
         break;
       case 'views': {
         const views = nested<Record<string, false>>('views', v, VIEWS_RULES, problems);

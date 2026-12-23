@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Lack-Spangenschuhe",
+    "en": "Patent Mary Janes"
+  },
+  "gender": "female",
+  "order": 2960,
+  "bevel": true,
+  "pivot": [3, 9]
+}

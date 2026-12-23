@@ -4,6 +4,7 @@
     "de": "Haarkranz",
     "en": "Monk's ring"
   },
+  "gender": "male",
   "order": 230,
   "bevel": true,
   "offset": [0, 28]

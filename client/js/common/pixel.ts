@@ -184,7 +184,10 @@ export function faceEl(
     // every repaint reads the pixels back (outline)
     const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
     ctx.clearRect(0, 0, canvas.width, canvas.height);
-    const headC = drawHead(player?.color || '#ff4f9a', img, K, headOf(player, 'face'), p, view);
+    const headC = drawHead(player?.color || '#ff4f9a', img, K, headOf(player, 'face'), p, view, {
+      gender: player?.gender,
+      hair: !player?.equip?.hair,
+    });
     ctx.drawImage(
       headC,
       Math.round((canvas.width - headC.width) / 2),
@@ -230,6 +233,7 @@ export const looksOf = (p: Look | null | undefined) =>
     p?.equip,
     p?.title,
     p?.glassesY,
+    p?.gender,
   ]);
 
 /**

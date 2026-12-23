@@ -12,7 +12,7 @@ import { LobbyBots } from './lobbybots.ts';
 import { RoomModerator, normalizePrefs, DEFAULT_PREFS, type ModPlayer } from './moderator/index.ts';
 import { cleanComment } from './moderator/spoiler.ts';
 import { cleanText, isProfane } from './text.ts';
-import type { Slot } from '../shared/items.ts';
+import type { Gender, Slot } from '../shared/items.ts';
 
 const MOTION_STATES: MotionState[] = ['ok', 'none', 'ask', 'denied', 'insecure', 'unknown'];
 import { ContentTrack } from './tracking.ts';
@@ -802,6 +802,7 @@ export class Room {
       equip: this.d.shop ? this.d.shop.equipOf(p, { sfw }) : {},
       title: this.d.shop ? this.d.shop.titleOf(p, { sfw }) : null,
       ...(p.skin ? { skin: p.skin } : {}),
+      ...(p.gender ? { gender: p.gender } : {}),
       ...(p.glassesY ? { glassesY: p.glassesY } : {}),
       vip: !!p.vip,
       ...(p.guest ? { guest: true } : {}),
@@ -1463,13 +1464,14 @@ export class Room {
   }
 
   /** Creates a guest profile that only exists for this lobby (never saved). Null: too many guests. */
-  addGuest(name: string, color: string): Profile | null {
+  addGuest(name: string, color: string, gender?: Gender): Profile | null {
     if (this.guests.size >= MAX_GUESTS) return null;
     const id = `guest-${randomId(8)}`;
     const p: Profile = {
       id,
       name,
       color,
+      ...(gender ? { gender } : {}),
       image: 0,
       guest: true,
       createdAt: Date.now(),

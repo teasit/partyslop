@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Prüfungsphasen-Dutt mit Bleistift",
+    "en": "Finals week bun with a pencil"
+  },
+  "gender": "female",
+  "order": 2120,
+  "bevel": true,
+  "offset": [0, 25]
+}

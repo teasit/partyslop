@@ -4,6 +4,7 @@
     "de": "E-Boy-Mittelscheitel",
     "en": "E-boy middle part"
   },
+  "gender": "male",
   "order": 640,
   "bevel": true,
   "offset": [0, 26]

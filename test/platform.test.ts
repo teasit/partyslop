@@ -630,9 +630,11 @@ test('built-in items: valid pictures and settings (content/shop/)', async () => 
     const front = await size(it.url);
     assert.equal(front.w % n, 0, `${it.id}: ${n} frames of equal width`);
     const fw = front.w / n;
-    // outfits cover the 24 × 28 torso (+ wrap columns), trousers its width
-    if (it.slot === 'outfit') assert.deepEqual([fw, front.h], [24 + 2 * (it.wrap || 0), 28], it.id);
-    if (it.slot === 'pants') assert.equal(fw, 24, it.id);
+    // outfits cover the 24 × 28 torso (+ wrap columns, + the rows of a skirt), trousers its width
+    const wide = 24 + 2 * (it.wrap || 0);
+    if (it.slot === 'outfit')
+      assert.deepEqual([fw, front.h], [wide, 28 + (it.skirt || 0)], `${it.id}: size`);
+    if (it.slot === 'pants') assert.equal(fw, wide, `${it.id}: width`);
     // hats must fit into the 16 art rows above the head
     if (it.slot === 'hat')
       assert.ok(front.h - withDefaults('hat', it).offset![1] <= 16, `${it.id} too tall`);
@@ -662,6 +664,13 @@ test('built-in items: valid pictures and settings (content/shop/)', async () => 
       assert.ok(!back.data.equals(front.data), `${it.id}: hair looks different from behind`);
   }
   assert.equal(en.size, items.length, 'English names');
+  // the shop's filters: every slot has something for women, for men and for everybody
+  const women = items.filter((it) => it.gender === 'female');
+  assert.ok(women.length >= 100, `${women.length} items for women`);
+  for (const slot of SLOTS) {
+    assert.ok(women.filter((it) => it.slot === slot).length >= 4, `${slot}: for women`);
+    assert.ok(items.filter((it) => it.slot === slot && !it.gender).length >= 4, `${slot}: for all`);
+  }
   for (const slot of SLOTS) assert.ok(items.filter((it) => it.slot === slot).length >= 4, slot);
   fs.rmSync(tmp, { recursive: true, force: true });
 });
@@ -695,6 +704,46 @@ test('custom items as files: a JSON next to the picture sets name, price and pla
   assert.match(inCatalog.url!, /\?v=[0-9a-f]{10}$/);
   assert.match(pic.headers.get('cache-control')!, /immutable/);
   phones[0].ws.close();
+});
+
+test('the character: picked with the profile, changed and cleared, seen by everybody', async () => {
+  const { host, phones } = await setupTable(srv, ['Charlie']);
+  const [ph] = phones;
+  assert.equal(ph.prof.gender, undefined, 'nothing picked: neutral');
+  const patch = async (gender: unknown) => {
+    const r = await req('PATCH', `${srv.P}/api/profile`, { cookie: ph.cookie, body: { gender } });
+    assert.equal(r.status, 200);
+    return r.json.profile.gender;
+  };
+  assert.equal(await patch('female'), 'female');
+  await host.wait(
+    (m) =>
+      m.t === 'room' && m.players.some((p: any) => p.name === 'Charlie' && p.gender === 'female'),
+    3000,
+    'the TV knows the character',
+  );
+  for (const bad of ['robot', 1, {}, ['male'], ''])
+    assert.equal(await patch(bad), 'female', `${JSON.stringify(bad)} is ignored`);
+  assert.equal(await patch('male'), 'male');
+  assert.equal(await patch(null), undefined, 'neutral again');
+  // straight with the new profile
+  const create = async (body: Record<string, unknown>) =>
+    (
+      await req('POST', `${srv.P}/api/profiles`, {
+        cookie: await newDevice(srv, (await host.wait((m) => m.t === 'room')).code),
+        body,
+      })
+    ).json.profile;
+  assert.equal((await create({ name: 'Frauke', gender: 'female' })).gender, 'female');
+  assert.equal((await create({ name: 'Unfug', gender: 'x' })).gender, undefined);
+  assert.equal((await create({ name: 'Gast', guest: true, gender: 'male' })).gender, 'male');
+  // the shop says who an item is made for; it only sorts: everybody can buy everything
+  const shop = (await req('GET', `${srv.P}/api/shop`, { cookie: ph.cookie })).json;
+  const genderOf = (id: string) => shop.items.find((it: Item) => it.id === id).gender;
+  assert.equal(genderOf('hair-pixie'), 'female');
+  assert.equal(genderOf('hair-manbun'), 'male');
+  assert.equal(genderOf('hat-party'), undefined);
+  ph.ws.close();
 });
 
 test('admin: item gallery and prices of common items and tiers', async () => {

@@ -4,6 +4,7 @@
     "de": "Zöpfe",
     "en": "Pigtails"
   },
+  "gender": "female",
   "order": 270,
   "bevel": true,
   "offset": [0, 46]

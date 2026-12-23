@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Riesenschleife",
+    "en": "Giant bow"
+  },
+  "gender": "female",
+  "order": 2220,
+  "bevel": true,
+  "offset": [0, 5]
+}

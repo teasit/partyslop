@@ -1,0 +1,17 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Festival-Glitzer",
+    "en": "Festival glitter"
+  },
+  "tier": "rare",
+  "gender": "female",
+  "order": 2430,
+  "bevel": false,
+  "frames": 3,
+  "views": {
+    "back": false
+  },
+  "frameMs": 200,
+  "offset": [0, 11]
+}

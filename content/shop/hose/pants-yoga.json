@@ -1,0 +1,14 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Yogahose",
+    "en": "Yoga pants"
+  },
+  "gender": "female",
+  "order": 2720,
+  "offset": [0, 20],
+  "limb": {
+    "legs": "#5a3a7a",
+    "stripe": "#ff8ac0"
+  }
+}

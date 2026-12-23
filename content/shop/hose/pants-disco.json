@@ -1,0 +1,18 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Disco-Glitzerrock",
+    "en": "Disco glitter skirt"
+  },
+  "tier": "rare",
+  "gender": "female",
+  "order": 2750,
+  "frames": 3,
+  "frameMs": 180,
+  "offset": [0, 20],
+  "wrap": 2,
+  "skirt": 6,
+  "limb": {
+    "legs": "#ff80ff"
+  }
+}

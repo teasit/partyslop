@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Designer-Handtasche",
+    "en": "Designer handbag"
+  },
+  "gender": "female",
+  "order": 2760,
+  "bevel": true,
+  "attach": "grip",
+  "pivot": [8, 2]
+}

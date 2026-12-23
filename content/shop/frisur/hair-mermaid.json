@@ -1,0 +1,14 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Schillernde Meerjungfrau",
+    "en": "Shimmering mermaid"
+  },
+  "tier": "epic",
+  "gender": "female",
+  "order": 2140,
+  "bevel": true,
+  "frames": 6,
+  "frameMs": 170,
+  "offset": [0, 55]
+}

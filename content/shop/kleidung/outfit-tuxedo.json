@@ -4,6 +4,7 @@
     "de": "Smoking-T-Shirt (Abiball-Edition)",
     "en": "Tuxedo T-shirt (prom edition)"
   },
+  "gender": "male",
   "order": 890,
   "limb": {
     "sleeve": "#1a1820"

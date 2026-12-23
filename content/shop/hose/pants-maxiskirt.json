@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Boho-Maxirock",
+    "en": "Boho maxi skirt"
+  },
+  "gender": "female",
+  "order": 2700,
+  "offset": [0, 20],
+  "wrap": 4,
+  "skirt": 15,
+  "limb": {
+    "legs": "#ff80ff"
+  }
+}

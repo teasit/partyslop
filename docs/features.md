@@ -28,6 +28,13 @@ unlocked achievement shown under the name). The height of the glasses can be adj
 slider in the glasses tab). Own pixel art: see [Own shop items](shares/shop-items.md). 18+ items are
 hidden in [SFW lobbies](#18-and-sfw-lobbies).
 
+**Character:** the profile editor also asks for the character – ♂ male, ♀ female or ? (none). It sets
+the default look (hairdo, eyes, mouth, face) and what the shop shows: with a character picked only the
+items made for it. The filters ♂ / ♀ / ? above the items (? = everything that is for everybody) switch
+each group on and off; without a character everything is shown. They only sort – anybody may buy and
+wear any item, and what you wear always stays visible. A selfie or a hairstyle from the shop replaces
+the default face or hairdo.
+
 ## Gold
 
 Every finished game with 2+ players pays out a prize pool of 25 gold per player, split by final

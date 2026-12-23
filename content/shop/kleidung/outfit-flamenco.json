@@ -1,0 +1,16 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Flamenco-Kleid",
+    "en": "Flamenco dress"
+  },
+  "gender": "female",
+  "order": 2600,
+  "wrap": 6,
+  "skirt": 15,
+  "limb": {
+    "sleeve": "#ff80ff",
+    "hand": "#ff80ff",
+    "legs": "#ff80ff"
+  }
+}

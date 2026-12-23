@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "name": {
+    "de": "French Bob",
+    "en": "French bob"
+  },
+  "gender": "female",
+  "order": 2040,
+  "bevel": true,
+  "offset": [0, 34]
+}

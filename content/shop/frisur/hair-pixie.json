@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Pixie-Cut",
+    "en": "Pixie cut"
+  },
+  "gender": "female",
+  "order": 2050,
+  "bevel": true,
+  "offset": [0, 31]
+}

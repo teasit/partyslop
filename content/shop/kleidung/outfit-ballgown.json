@@ -1,0 +1,17 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Ballkleid",
+    "en": "Ball gown"
+  },
+  "tier": "rare",
+  "gender": "female",
+  "order": 2460,
+  "wrap": 8,
+  "skirt": 16,
+  "limb": {
+    "sleeve": "#ff80ff",
+    "hand": "#ffffff",
+    "legs": "#ff80ff"
+  }
+}

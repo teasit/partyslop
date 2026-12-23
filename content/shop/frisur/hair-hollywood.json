@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Hollywood-Wellen",
+    "en": "Hollywood waves"
+  },
+  "gender": "female",
+  "order": 2060,
+  "bevel": true,
+  "offset": [0, 49]
+}

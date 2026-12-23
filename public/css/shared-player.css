@@ -547,7 +547,8 @@
 .emo-btns .btn {
   padding: 6px 6px;
 }
-.shop-tabs {
+.shop-tabs,
+.shop-groups {
   gap: 4px;
 }
 .shop-grid {

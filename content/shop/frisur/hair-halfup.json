@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Halboffen mit Schleife",
+    "en": "Half up with a bow"
+  },
+  "gender": "female",
+  "order": 2110,
+  "bevel": true,
+  "offset": [0, 49]
+}

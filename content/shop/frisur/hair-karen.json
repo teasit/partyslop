@@ -4,6 +4,7 @@
     "de": "Ich-will-den-Chef-sprechen-Bob",
     "en": "Let-me-speak-to-the-manager bob"
   },
+  "gender": "female",
   "order": 630,
   "bevel": true,
   "offset": [0, 36]

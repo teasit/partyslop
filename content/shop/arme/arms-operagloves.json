@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Opernhandschuhe mit Perlen",
+    "en": "Opera gloves with pearls"
+  },
+  "gender": "female",
+  "order": 2800,
+  "attach": "forearm",
+  "sides": "both",
+  "limb": {
+    "sleeve": "#2a2238",
+    "hand": "#2a2238"
+  }
+}

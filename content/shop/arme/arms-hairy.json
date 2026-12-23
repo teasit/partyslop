@@ -4,6 +4,7 @@
     "de": "Affenarme",
     "en": "Monkey arms"
   },
+  "gender": "male",
   "order": 1070,
   "attach": "forearm",
   "limb": {

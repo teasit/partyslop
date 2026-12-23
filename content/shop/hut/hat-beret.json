@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Baskenmütze",
+    "en": "Beret"
+  },
+  "gender": "female",
+  "order": 2240,
+  "bevel": true,
+  "offset": [0, 6]
+}

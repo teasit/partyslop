@@ -11,7 +11,7 @@ import {
 } from './util.ts';
 import { createAdminApp } from './admin.ts';
 import { verifyPin, hashPin, PIN_RE, LOCK_RULES, failDelay } from './auth.ts';
-import { isFaceEmotion, isSelfieView, glassesYOf } from '../shared/items.ts';
+import { isFaceEmotion, isGender, isSelfieView, glassesYOf } from '../shared/items.ts';
 import type { Deps } from './types.ts';
 import { arcadeBest, arcadeGame, recordArcade } from './arcade.ts';
 import { WebApp, serveMusic } from './web.ts';
@@ -315,10 +315,11 @@ async function playerApi(
     if (!name) return sendJson(res, 400, { error: 'name_empty' });
     if (nameTaken(name)) return sendJson(res, 409, { error: 'name_taken' });
     const color = PALETTE.includes(body.color) ? body.color : PALETTE[0];
+    const gender = isGender(body.gender) ? body.gender : undefined;
     if (body.guest) {
       // a guest profile only lives in this lobby (no IP limit: a big party shares one Wi-Fi)
       if (!lobby) return sendJson(res, 409, { error: 'no_lobby' });
-      const guest = lobby.addGuest(name, color);
+      const guest = lobby.addGuest(name, color, gender);
       if (!guest) return sendJson(res, 429, { error: 'too_many_guests' });
       if (deps.config.startGold > 0) guest.gold = deps.config.startGold;
       store.bindDevice(dev.hash, guest.id);
@@ -329,7 +330,7 @@ async function playerApi(
     const wait = auth.lockedFor(`profiles:${ip}`);
     if (wait) return sendJson(res, 429, { error: 'too_many', retry: Math.ceil(wait / 1000) });
     auth.fail(`profiles:${ip}`, LOCK_RULES.profiles);
-    const created = store.createProfile({ name, color });
+    const created = store.createProfile({ name, color, gender });
     if (deps.config.startGold > 0) created.gold = deps.config.startGold;
     store.bindDevice(dev.hash, created.id);
     return sendJson(res, 200, { profile: room.publicProfile(created, !!lobby?.sfw) });
@@ -435,6 +436,9 @@ async function playerApi(
       prof.name = name;
     }
     if (body.color !== undefined && PALETTE.includes(body.color)) prof.color = body.color;
+    // the character (null: neutral again)
+    if (body.gender === null) delete prof.gender;
+    else if (isGender(body.gender)) prof.gender = body.gender;
     // glasses higher or lower on the face (wardrobe slider)
     const gy = glassesYOf(body.glassesY);
     if (gy !== null) prof.glassesY = gy || undefined;

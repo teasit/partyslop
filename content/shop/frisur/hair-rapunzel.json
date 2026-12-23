@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Turmzopf mit Blüten",
+    "en": "Tower braid with blossoms"
+  },
+  "tier": "rare",
+  "gender": "female",
+  "order": 2190,
+  "bevel": true,
+  "offset": [0, 60]
+}

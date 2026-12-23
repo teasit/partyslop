@@ -5,6 +5,7 @@
     "en": "Mankini (Very nice!)"
   },
   "nsfw": true,
+  "gender": "male",
   "order": 870,
   "limb": {
     "sleeve": "#f2c79b",

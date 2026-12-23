@@ -1,0 +1,14 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Funkel-Tiara",
+    "en": "Sparkling tiara"
+  },
+  "tier": "rare",
+  "gender": "female",
+  "order": 2200,
+  "bevel": true,
+  "frames": 4,
+  "frameMs": 220,
+  "offset": [0, 5]
+}

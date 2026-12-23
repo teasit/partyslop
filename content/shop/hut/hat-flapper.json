@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Zwanziger-Federband",
+    "en": "Roaring twenties headband"
+  },
+  "gender": "female",
+  "order": 2310,
+  "bevel": true,
+  "offset": [0, 10]
+}

@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Brautstrauß",
+    "en": "Bridal bouquet"
+  },
+  "gender": "female",
+  "order": 2770,
+  "bevel": true,
+  "attach": "grip",
+  "pivot": [10, 21],
+  "rest": "high"
+}

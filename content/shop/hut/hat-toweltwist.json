@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Handtuch-Turban",
+    "en": "Towel turban"
+  },
+  "gender": "female",
+  "order": 2330,
+  "bevel": true,
+  "offset": [0, 9]
+}

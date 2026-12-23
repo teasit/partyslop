@@ -9,7 +9,7 @@
 //   node scripts/avatar-goldens.ts --compare /tmp/a  compares with such a folder (prints the files
 //                                                  that differ)
 //
-// File names: <item or "plain">--<view>--<clip>.png
+// File names: <item, "plain", "male" or "female">--<view>--<clip>.png
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -49,7 +49,7 @@ export async function renderGoldens(cases: GoldenCase[]): Promise<Map<string, Bu
         .__previewPixel;
       const els = cases.map((c) => {
         const el = avatarEl(
-          { id: 'g', name: 'g', color: '#3a8aff', equip: c.equip },
+          { id: 'g', name: 'g', color: '#3a8aff', gender: c.gender, equip: c.equip },
           {
             pose: c.clip,
             facing: c.view,

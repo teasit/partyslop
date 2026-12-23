@@ -1,0 +1,16 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Petticoat mit Punkten",
+    "en": "Polka dot petticoat"
+  },
+  "gender": "female",
+  "order": 2500,
+  "wrap": 6,
+  "skirt": 7,
+  "limb": {
+    "sleeve": "#ff80ff",
+    "hand": "#ff80ff",
+    "legs": "#ff80ff"
+  }
+}

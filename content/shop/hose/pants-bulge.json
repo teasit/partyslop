@@ -5,6 +5,7 @@
     "en": "Pants with a statement"
   },
   "nsfw": true,
+  "gender": "male",
   "order": 950,
   "offset": [0, 20],
   "limb": {

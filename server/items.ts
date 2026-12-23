@@ -57,11 +57,7 @@ function collect(dir: string): Files[] {
   for (const file of walk(dir)) {
     const base = path.basename(file).replace(/\.[^.]+$/, '');
     const view = /\.(back|side|top|pattern)$/i.exec(base)?.[1].toLowerCase() as
-      | 'back'
-      | 'side'
-      | 'top'
-      | 'pattern'
-      | undefined;
+      'back' | 'side' | 'top' | 'pattern' | undefined;
     const kind = /\.json$/i.test(file) ? 'json' : (view ?? 'picture');
     const name = view && kind !== 'json' ? base.replace(/\.[^.]+$/, '') : base;
     const key = name.toLowerCase();
@@ -94,9 +90,13 @@ function slug(s: string): string {
 const version = (file: string) =>
   crypto.createHash('sha1').update(fs.readFileSync(file)).digest('hex').slice(0, 10);
 
-/** A custom picture made to fit the slot: trimmed (single pictures) and scaled down, pixel-sharp. */
-async function fitPicture(src: string, dest: string, slot: Slot, frames: number) {
-  const [mw, mh] = SLOT_MAX[slot];
+/**
+ * A custom picture made to fit the slot: trimmed (single pictures) and scaled down, pixel-sharp.
+ * A skirt may be taller by the rows that hang over the legs.
+ */
+async function fitPicture(src: string, dest: string, slot: Slot, { frames = 1, skirt = 0 }) {
+  const mw = SLOT_MAX[slot][0];
+  const mh = SLOT_MAX[slot][1] + skirt;
   const img = sharp(src, { animated: false, limitInputPixels: 20e6 });
   if (frames <= 1) {
     await img
@@ -164,7 +164,6 @@ export async function prepareItems({
           }
         const { meta, problems } = itemFileMeta(raw, slot, lang);
         if (problems.length) log(`[items] ${label}.json: ${problems.join('; ')}`);
-        const frames = meta.anchors.frames ?? 1;
         const out = (suffix: string) => path.join(dest, `${id}${suffix}.png`);
         const url = (suffix: string) => `/media/items/${id}${suffix}.png?v=${version(out(suffix))}`;
         const pictures: Partial<Pick<Item, 'url' | 'back' | 'side' | 'top' | 'pattern'>> = {};
@@ -183,7 +182,7 @@ export async function prepareItems({
                 .resize(32, 32, { fit: 'inside', kernel: 'nearest', withoutEnlargement: true })
                 .png()
                 .toFile(out(suffix));
-            else await fitPicture(src, out(suffix), slot, frames);
+            else await fitPicture(src, out(suffix), slot, meta.anchors);
             pictures[key] = url(suffix);
           }
         } catch (e) {
@@ -206,6 +205,7 @@ export async function prepareItems({
           unlock: meta.unlock ?? null,
           ...(meta.tier ? { tier: meta.tier } : {}),
           ...((meta.nsfw ?? f.adult) ? { nsfw: true } : {}),
+          ...(meta.gender ? { gender: meta.gender } : {}),
           ...(meta.order !== undefined ? { order: meta.order } : {}),
         });
       }

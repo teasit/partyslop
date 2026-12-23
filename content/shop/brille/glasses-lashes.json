@@ -1,0 +1,14 @@
+{
+  "version": 2,
+  "name": {
+    "de": "XXL-Wimpern",
+    "en": "XXL lashes"
+  },
+  "gender": "female",
+  "order": 2390,
+  "bevel": true,
+  "views": {
+    "back": false
+  },
+  "offset": [0, 9]
+}

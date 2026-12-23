@@ -34,7 +34,7 @@ import { createTvView } from '../common/tvview.js';
 import { trackAppHeight } from '../common/app-height.js';
 import { createAttention } from '../common/attention.js';
 import { attentionBuzz } from '../common/attention-fallback.js';
-import { angleFaces, emotionFaces, wardrobe } from './wardrobe.js';
+import { angleFaces, emotionFaces, GROUP_ICON, GROUPS, wardrobe } from './wardrobe.js';
 import {
   unknownPlayer,
   type ApiCall,
@@ -1165,6 +1165,7 @@ function showProfileEditor(
     name: base?.name || '',
     color:
       base?.color || state.palette[Math.floor(Math.random() * state.palette.length)] || '#ff4f9a',
+    gender: base?.gender,
     image: { kind: 'keep' } as DraftImage,
     previewUrl: base?.avatar || null,
   };
@@ -1179,6 +1180,7 @@ function showProfileEditor(
         {
           name: draft.name,
           color: draft.color,
+          gender: draft.gender,
           avatar: draft.previewUrl,
           equip: live?.equip,
           title: live?.title,
@@ -1192,27 +1194,31 @@ function showProfileEditor(
     state.me = p;
     drawPreview();
   };
+  const shop =
+    mode === 'edit'
+      ? wardrobe({
+          call,
+          me: () => ({ ...state.me!, color: draft.color, gender: draft.gender }),
+          onProfile,
+        })
+      : null;
   const extras =
     mode === 'edit'
       ? [
           h('h3', t('player.emotions')),
           emotionFaces({
             call,
-            me: () => ({ ...state.me!, color: draft.color }),
+            me: () => ({ ...state.me!, color: draft.color, gender: draft.gender }),
             onProfile,
           }),
           h('h3', t('player.view.title')),
           angleFaces({
             call,
-            me: () => ({ ...state.me!, color: draft.color }),
+            me: () => ({ ...state.me!, color: draft.color, gender: draft.gender }),
             onProfile,
           }),
           h('h3', t('shop.title')),
-          wardrobe({
-            call,
-            me: () => ({ ...state.me!, color: draft.color }),
-            onProfile,
-          }),
+          shop!.el,
         ]
       : [h('div.muted.small-hint', t('player.moreAfterCreate'))];
 
@@ -1240,6 +1246,32 @@ function showProfileEditor(
             drawPreview();
           },
         }),
+      );
+    }
+  };
+
+  // the character: the default face and hairdo, and what the shop shows first
+  const characters = h('div.row.wrap.characters');
+  const drawCharacters = () => {
+    clear(characters);
+    for (const g of GROUPS) {
+      const gender = g === 'any' ? undefined : g;
+      const on = draft.gender === gender;
+      characters.append(
+        h(
+          `button.btn.small${on ? '.selected' : '.ghost'}`,
+          {
+            'aria-pressed': String(on),
+            onclick: () => {
+              draft.gender = gender;
+              drawCharacters();
+              drawPreview();
+              shop?.refresh();
+            },
+          },
+          emojiImg(GROUP_ICON[g], 18),
+          t(`player.character.${g}`),
+        ),
       );
     }
   };
@@ -1285,6 +1317,7 @@ function showProfileEditor(
     mode !== 'edit' ||
     nameInput.value.trim() !== (base?.name || '') ||
     draft.color !== base?.color ||
+    draft.gender !== base?.gender ||
     draft.image.kind === 'blob' ||
     (draft.image.kind === 'none' && !!base?.avatar);
   function refreshSave() {
@@ -1307,9 +1340,15 @@ function showProfileEditor(
         r = await call('POST', '/api/profiles', {
           name,
           color: draft.color,
+          gender: draft.gender,
           guest: mode === 'guest',
         });
-      else r = await call('PATCH', '/api/profile', { name, color: draft.color });
+      else
+        r = await call('PATCH', '/api/profile', {
+          name,
+          color: draft.color,
+          gender: draft.gender ?? null,
+        });
       if (!r.ok) {
         err.textContent = t(
           r.error === 'name_taken'
@@ -1341,6 +1380,7 @@ function showProfileEditor(
   }
 
   drawSwatches();
+  drawCharacters();
   drawPreview();
   const show = (el: HTMLElement) => {
     if (!panel) return screen(el);
@@ -1369,6 +1409,9 @@ function showProfileEditor(
       nameInput,
       h('label.lbl', t('player.color')),
       swatches,
+      h('label.lbl', t('player.character.title')),
+      characters,
+      h('div.muted.small-hint', t('player.character.hint')),
       h('label.lbl', t('player.picture')),
       h(
         'div.row.pic-buttons',
@@ -1779,6 +1822,7 @@ const looks = (p: PublicProfile | null) =>
     p?.equip,
     p?.title,
     p?.glassesY,
+    p?.gender,
   ]);
 
 const viewKey = (v: PlayerView | null) =>

@@ -4,6 +4,7 @@
     "de": "Feinripp mit Ketchupfleck",
     "en": "Undershirt with ketchup stain"
   },
+  "gender": "male",
   "order": 810,
   "limb": {
     "sleeve": "#f2c79b",

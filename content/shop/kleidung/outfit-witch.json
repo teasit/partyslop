@@ -1,0 +1,16 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Hexenkleid",
+    "en": "Witch dress"
+  },
+  "gender": "female",
+  "order": 2560,
+  "wrap": 5,
+  "skirt": 13,
+  "limb": {
+    "sleeve": "#3a2458",
+    "hand": "#ff80ff",
+    "legs": "#6a3a9a"
+  }
+}

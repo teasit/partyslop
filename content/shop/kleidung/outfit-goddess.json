@@ -1,0 +1,16 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Griechische Göttin",
+    "en": "Greek goddess"
+  },
+  "gender": "female",
+  "order": 2640,
+  "wrap": 2,
+  "skirt": 15,
+  "limb": {
+    "sleeve": "#ff80ff",
+    "hand": "#ff80ff",
+    "legs": "#ff80ff"
+  }
+}

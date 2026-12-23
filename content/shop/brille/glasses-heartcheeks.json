@@ -1,0 +1,14 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Herzchen-Wangen",
+    "en": "Heart cheeks"
+  },
+  "gender": "female",
+  "order": 2450,
+  "bevel": true,
+  "views": {
+    "back": false
+  },
+  "offset": [0, 20]
+}

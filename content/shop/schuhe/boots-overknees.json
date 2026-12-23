@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Overknee-Stiefel",
+    "en": "Over-the-knee boots"
+  },
+  "gender": "female",
+  "order": 2940,
+  "bevel": true,
+  "pivot": [3, 18]
+}

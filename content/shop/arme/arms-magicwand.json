@@ -1,0 +1,16 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Feen-Zauberstab",
+    "en": "Fairy wand"
+  },
+  "tier": "rare",
+  "gender": "female",
+  "order": 2780,
+  "bevel": true,
+  "frames": 4,
+  "attach": "grip",
+  "pivot": [10, 27],
+  "rest": "high",
+  "frameMs": 150
+}

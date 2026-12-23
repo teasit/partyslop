@@ -1,0 +1,16 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Sari",
+    "en": "Sari"
+  },
+  "gender": "female",
+  "order": 2540,
+  "wrap": 1,
+  "skirt": 15,
+  "limb": {
+    "sleeve": "#ff80ff",
+    "hand": "#ff80ff",
+    "legs": "#c8286a"
+  }
+}

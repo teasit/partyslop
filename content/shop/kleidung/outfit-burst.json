@@ -4,6 +4,7 @@
     "de": "Geplatztes Muskelshirt",
     "en": "Burst muscle shirt"
   },
+  "gender": "male",
   "order": 940,
   "limb": {
     "sleeve": "#f2c79b"

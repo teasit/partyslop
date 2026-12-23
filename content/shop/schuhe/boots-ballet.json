@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Spitzenschuhe",
+    "en": "Pointe shoes"
+  },
+  "gender": "female",
+  "order": 2950,
+  "bevel": true,
+  "pivot": [3, 13]
+}

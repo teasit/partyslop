@@ -4,6 +4,7 @@
     "de": "Kamm-drüber-Glatze",
     "en": "Comb-over"
   },
+  "gender": "male",
   "order": 620,
   "bevel": true,
   "offset": [0, 30]

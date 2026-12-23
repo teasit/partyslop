@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Ringelstrümpfe mit Rüschenrock",
+    "en": "Striped tights and ruffle skirt"
+  },
+  "gender": "female",
+  "order": 2730,
+  "offset": [0, 20],
+  "wrap": 4,
+  "skirt": 4,
+  "limb": {
+    "legs": "#ffffff"
+  }
+}

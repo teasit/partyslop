@@ -4,6 +4,7 @@
     "de": "Männerdutt mit Hipsterbart",
     "en": "Man bun with hipster beard"
   },
+  "gender": "male",
   "order": 600,
   "bevel": true,
   "offset": [0, 46]

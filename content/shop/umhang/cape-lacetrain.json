@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Spitzen-Schleppe",
+    "en": "Lace train"
+  },
+  "tier": "rare",
+  "gender": "female",
+  "order": 2890,
+  "bevel": true,
+  "offset": [0, 0]
+}

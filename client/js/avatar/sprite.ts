@@ -225,6 +225,8 @@ export class AvatarSprite {
       Object.keys(gear).join(),
       color,
       look?.glassesY,
+      look?.gender,
+      look?.equip?.hair,
       head,
       st.stow,
     ]);
@@ -252,6 +254,9 @@ export class AvatarSprite {
         view: st.view,
         mirror: st.mirror,
         glassesY: look?.glassesY || 0,
+        gender: look?.gender,
+        // the default hairdo makes room for the one from the shop
+        hair: !(this.withGear && look?.equip?.hair),
         body,
         hands: st.hands ?? undefined,
         prop: st.prop ?? undefined,

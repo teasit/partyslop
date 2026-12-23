@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Leo-Leggings",
+    "en": "Leopard leggings"
+  },
+  "gender": "female",
+  "order": 2710,
+  "offset": [0, 20],
+  "limb": {
+    "legs": "#e0a850"
+  }
+}

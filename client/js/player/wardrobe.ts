@@ -9,6 +9,7 @@ import {
   GLASSES_Y_MAX,
   SELFIE_VIEWS,
   VIEWS,
+  type Gender,
   type SelfieView,
   type Slot,
   type View,
@@ -311,10 +312,22 @@ const SLOT_ICON: Record<Slot, string> = {
   boots: '👢',
 };
 
-export function wardrobe({ call, me, onProfile }: SectionOptions): HTMLElement {
+/** The groups of the shop's filter: items made for men, for women, and for everybody. */
+type Group = Gender | 'any';
+export const GROUPS: readonly Group[] = ['male', 'female', 'any'];
+export const GROUP_ICON: Record<Group, string> = { male: '♂', female: '♀', any: '❓' };
+
+/** The shop, and `refresh` for when the character changed: filters for it again. */
+export function wardrobe({ call, me, onProfile }: SectionOptions): {
+  el: HTMLElement;
+  refresh: () => void;
+} {
   const box = h('div.col.wardrobe', h('div.muted.blink', t('common.loading')));
   let shop: ShopListing | null = null;
   let slot: Slot = 'hat';
+  /** the groups on show: the ones of the player's character (nobody picked yet: everything) */
+  const ownGroups = () => new Set<Group>(me().gender ? [me().gender!] : GROUPS);
+  let groups = ownGroups();
   /** a gold item tapped once – the second tap buys it */
   let confirm: string | null = null;
 
@@ -438,6 +451,28 @@ export function wardrobe({ call, me, onProfile }: SectionOptions): HTMLElement {
       ),
     );
 
+  /** Switches for the groups; the last one stays on. */
+  const groupBar = () =>
+    h(
+      'div.row.wrap.shop-groups',
+      GROUPS.map((g) =>
+        h(
+          `button.btn.small${groups.has(g) ? '.selected' : '.ghost'}`,
+          {
+            title: t(`shop.groups.${g}`),
+            'aria-pressed': String(groups.has(g)),
+            onclick: () => {
+              if (!groups.delete(g)) groups.add(g);
+              else if (!groups.size) groups.add(g);
+              draw();
+            },
+          },
+          emojiImg(GROUP_ICON[g], 18),
+          t(`shop.groups.${g}`),
+        ),
+      ),
+    );
+
   function draw() {
     if (!shop) return;
     const s = shop;
@@ -467,7 +502,11 @@ export function wardrobe({ call, me, onProfile }: SectionOptions): HTMLElement {
         h('div.shop-name', t('shop.none')),
       ),
     );
-    for (const it of s.items.filter((x) => x.slot === slot)) {
+    // what the player wears stays on show, whatever the filter says
+    const shown = s.items.filter(
+      (x) => x.slot === slot && (groups.has(x.gender ?? 'any') || s.equip[slot] === x.id),
+    );
+    for (const it of shown) {
       // achievement rewards stay a secret until they are unlocked
       if (it.hidden) {
         grid.append(
@@ -542,6 +581,7 @@ export function wardrobe({ call, me, onProfile }: SectionOptions): HTMLElement {
     box.append(
       h('div.shop-gold', emojiImg('🪙', 20), h('b', t('shop.gold', { n: s.gold }))),
       h('div.muted.small-hint', ...iconText(t('shop.legend'))),
+      groupBar(),
       tabs,
       viewBar(),
     );
@@ -549,10 +589,17 @@ export function wardrobe({ call, me, onProfile }: SectionOptions): HTMLElement {
     if (slider) box.append(slider);
     box.append(
       grid,
+      ...(shown.length ? [] : [h('div.muted.small-hint', ...iconText(t('shop.noneInGroup')))]),
       h('label.lbl', t('shop.titles')),
       s.titles.length ? titles : h('div.muted', t('shop.noTitles')),
     );
   }
   load();
-  return box;
+  return {
+    el: box,
+    refresh: () => {
+      groups = ownGroups();
+      draw();
+    },
+  };
 }

@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Boxer Braids",
+    "en": "Boxer braids"
+  },
+  "gender": "female",
+  "order": 2020,
+  "bevel": true,
+  "offset": [0, 49]
+}

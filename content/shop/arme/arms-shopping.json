@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Shoppingtüten",
+    "en": "Shopping bags"
+  },
+  "gender": "female",
+  "order": 2850,
+  "bevel": true,
+  "attach": "grip",
+  "pivot": [12, 2]
+}

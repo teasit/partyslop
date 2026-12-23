@@ -1,0 +1,14 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Blümchen-Sonnenbrille",
+    "en": "Daisy sunglasses"
+  },
+  "gender": "female",
+  "order": 2440,
+  "bevel": true,
+  "views": {
+    "back": false
+  },
+  "offset": [0, 10]
+}

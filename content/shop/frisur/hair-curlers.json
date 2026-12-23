@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Lockenwickler",
+    "en": "Hair curlers"
+  },
+  "gender": "female",
+  "order": 2180,
+  "bevel": true,
+  "offset": [0, 31]
+}

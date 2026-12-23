@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Pfauenrad",
+    "en": "Peacock fan"
+  },
+  "tier": "epic",
+  "gender": "female",
+  "order": 2900,
+  "bevel": true,
+  "offset": [0, -20]
+}

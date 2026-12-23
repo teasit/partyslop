@@ -1,0 +1,14 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Sommersprossen & Rouge",
+    "en": "Freckles & blush"
+  },
+  "gender": "female",
+  "order": 2410,
+  "bevel": false,
+  "views": {
+    "back": false
+  },
+  "offset": [0, 21]
+}

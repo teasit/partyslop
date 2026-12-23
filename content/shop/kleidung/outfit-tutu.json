@@ -1,0 +1,16 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Ballerina mit Tutu",
+    "en": "Ballerina tutu"
+  },
+  "gender": "female",
+  "order": 2530,
+  "wrap": 8,
+  "skirt": 1,
+  "limb": {
+    "sleeve": "#ff80ff",
+    "hand": "#ff80ff",
+    "legs": "#ffd8e4"
+  }
+}

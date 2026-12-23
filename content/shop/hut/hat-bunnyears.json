@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Plüsch-Hasenohren",
+    "en": "Plush bunny ears"
+  },
+  "gender": "female",
+  "order": 2260,
+  "bevel": true,
+  "offset": [0, 5]
+}

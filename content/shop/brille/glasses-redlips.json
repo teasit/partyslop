@@ -1,0 +1,14 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Knallroter Kussmund",
+    "en": "Bright red lips"
+  },
+  "gender": "female",
+  "order": 2400,
+  "bevel": true,
+  "views": {
+    "back": false
+  },
+  "offset": [0, 23]
+}

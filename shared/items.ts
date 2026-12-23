@@ -53,6 +53,13 @@ export const GLASSES_Y_MAX = 8;
 /** A valid glasses offset from untrusted input, or null. */
 export const glassesYOf = (x: unknown): number | null =>
   Number.isInteger(x) && Math.abs(x as number) <= GLASSES_Y_MAX ? (x as number) : null;
+/**
+ * The character a player picked: decides the default face and hairdo of the avatar and which items
+ * the shop shows first. Unset: the neutral face, no hair. Items made for one of them carry the same
+ * key; everything else is for everybody. It only sorts the shop – anybody may wear any item.
+ */
+export const GENDERS = ['male', 'female'] as const;
+export type Gender = (typeof GENDERS)[number];
 /** Head skins instead of the pixel face (robot: the default look of bots). */
 export const SKINS = ['robot'] as const;
 export type Skin = (typeof SKINS)[number];
@@ -83,6 +90,7 @@ const oneOf =
   (x: unknown): x is T =>
     list.includes(x as T);
 export const isSlot = oneOf(SLOTS);
+export const isGender = oneOf(GENDERS);
 export const isFaceEmotion = oneOf(FACE_EMOTIONS);
 export const isEmotion = oneOf(EMOTE_EMOTIONS);
 
@@ -118,7 +126,8 @@ export type Facing = View;
  * / `hand` colour the arms and hands, `radius` makes the arms thicker (negative: thinner),
  * `stretch` longer, `muscle` muscle arms (big shoulders, biceps and forearms, n times the normal
  * size). Trousers / outfits: `legs` colours the legs, `shorts` = only the top n rows are covered
- * (the rest is bare `skin`), `stripe` a stripe down the outside of each leg.
+ * (the rest is bare `skin`), `stripe` a stripe down the outside of each leg. The colours of
+ * PLAYER_MARKS stand for the player's colour and its shades here too (#ff80ff: bare skin).
  */
 export interface LimbSpec {
   sleeve?: string;
@@ -147,14 +156,17 @@ export interface ItemAnchors {
   depth?: 'front' | 'behind';
   /** grip: where the holding hand rests when no game moves it */
   rest?: 'low' | 'high';
-  /** outfits that draw the arms themselves (straitjacket) – `wrap` pixels wider on each side */
+  /** outfits that draw the arms themselves (straitjacket) */
   hidesArms?: boolean;
+  /** the picture is this many pixels wider than the torso on each side (straitjacket, skirts) */
   wrap?: number;
   limb?: LimbSpec;
   /** animated items: the picture holds this many frames side by side … */
   frames?: number;
   /** … and the avatar flips through them every frameMs */
   frameMs?: number;
+  /** a skirt: this many rows hang below the torso, over the legs (outfits, trousers) */
+  skirt?: number;
   /** light top and dark bottom edges added by the client (built-in items) */
   bevel?: boolean;
   /** the same for the pattern picture */
@@ -197,6 +209,8 @@ export interface Item extends ItemAnchors {
   tier?: Tier;
   /** adult item (18+): hidden in SFW lobbies and taken off when its wearer joins one */
   nsfw?: boolean;
+  /** made for this character (the shop's ♂ / ♀ filters; absent: for everybody, the ? filter) */
+  gender?: Gender;
   /** position in the shop (lower first; items without come last, by name) */
   order?: number;
 }

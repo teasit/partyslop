@@ -1,0 +1,16 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Charleston-Fransenkleid",
+    "en": "Fringed flapper dress"
+  },
+  "gender": "female",
+  "order": 2510,
+  "wrap": 1,
+  "skirt": 7,
+  "limb": {
+    "sleeve": "#ff80ff",
+    "hand": "#ff80ff",
+    "legs": "#ff80ff"
+  }
+}

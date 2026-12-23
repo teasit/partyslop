@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Seidenschal mit Fransen",
+    "en": "Silk shawl with fringes"
+  },
+  "gender": "female",
+  "order": 2910,
+  "bevel": true,
+  "offset": [0, -1]
+}

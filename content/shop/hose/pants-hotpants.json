@@ -4,6 +4,7 @@
     "de": "Hotpants",
     "en": "Hot pants"
   },
+  "gender": "female",
   "order": 1000,
   "offset": [0, 20],
   "limb": {

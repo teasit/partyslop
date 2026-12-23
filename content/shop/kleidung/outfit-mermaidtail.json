@@ -1,0 +1,17 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Meerjungfrauen-Kostüm",
+    "en": "Mermaid costume"
+  },
+  "tier": "rare",
+  "gender": "female",
+  "order": 2550,
+  "wrap": 4,
+  "skirt": 16,
+  "limb": {
+    "sleeve": "#ff80ff",
+    "hand": "#ff80ff",
+    "legs": "#2a9a90"
+  }
+}

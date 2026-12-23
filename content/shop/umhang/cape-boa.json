@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Federboa",
+    "en": "Feather boa"
+  },
+  "gender": "female",
+  "order": 2880,
+  "bevel": true,
+  "offset": [0, -4]
+}
