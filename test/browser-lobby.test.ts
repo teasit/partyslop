@@ -33,7 +33,7 @@ test('browser: the TV lobby and the remote share their controls', { skip }, asyn
     const { page: phone, errors } = await b.openIn(phones, '/?host');
     await phone.waitForURL(/\/[A-Z]{5}$/, { timeout: 10_000 });
     const { page: tv, errors: tvErrors } = await b.openIn(tvs, `/tv/${phone.url().slice(-5)}`);
-    await phone.click('.nav-btn.yellow');
+    await phone.click('.remote-fab');
     const onPhone = phone.locator('.remote-switches .btn');
     const onTv = tv.locator('.lobby-actions .btn');
     await onPhone.first().waitFor();
@@ -125,7 +125,7 @@ test(
       const { page: phone, errors } = await b.openIn(phones, '/?host');
       await phone.waitForURL(/\/[A-Z]{5}$/, { timeout: 10_000 });
       const { page: tv, errors: tvErrors } = await b.openIn(tvs, `/tv/${phone.url().slice(-5)}`);
-      await phone.click('.nav-btn.yellow');
+      await phone.click('.remote-fab');
       const row = (i: number) => phone.locator('.remote-sound .sound-row').nth(i);
       const slider = (i: number) => row(i).locator('.music-slider');
       const onTv = (i: number, pct: string) =>
@@ -475,27 +475,84 @@ test(
   },
 );
 
-test("browser: the owner's phone has the moderator's texts in the remote", { skip }, async () => {
-  const { cookie } = await newHost(b.srv, 'SayHost');
-  const [name, value] = cookie.split('=');
-  const ctx = await b.browser.newContext({
-    viewport: { width: 390, height: 844 },
-    hasTouch: true,
-    isMobile: true,
-  });
-  await ctx.addCookies([{ name, value, url: b.srv.P }]);
-  try {
-    const { page, errors } = await b.openIn(ctx, '/?host');
-    await page.waitForURL(/\/[A-Z]{5}$/, { timeout: 10_000 });
-    await page.click('.nav-btn.yellow');
-    await page.locator('.remote .say-btn').waitFor();
-    if (process.env.SHOTS) await page.screenshot({ path: `${process.env.SHOTS}/say-remote.png` });
-    assert.equal(await page.locator('.p-header .say-btn').count(), 0);
-    await page.click('.remote .say-btn');
-    await page.locator('.say-sheet textarea').waitFor();
-    assert.equal(await page.locator('.remote').count(), 0, 'the remote made room');
-    assert.deepEqual(errors, []);
-  } finally {
-    await ctx.close();
-  }
-});
+test(
+  "browser: the owner's remote floats and can be moved, the header is everybody's",
+  { skip },
+  async () => {
+    const { cookie } = await newHost(b.srv, 'FabHost');
+    const [name, value] = cookie.split('=');
+    const ctx = await b.browser.newContext({
+      viewport: { width: 360, height: 740 },
+      hasTouch: true,
+      isMobile: true,
+    });
+    await ctx.addCookies([{ name, value, url: b.srv.P }]);
+    try {
+      const { page, errors } = await b.openIn(ctx, '/?host');
+      await page.waitForURL(/\/[A-Z]{5}$/, { timeout: 10_000 });
+      const fab = page.locator('.remote-fab');
+      await fab.waitFor();
+      await page.locator('.p-header .say-btn').waitFor();
+      await page.locator('.emote-bar:not(.hidden) .emote-btn').first().waitFor();
+      const shot = async (n: string) =>
+        process.env.SHOTS && (await page.screenshot({ path: `${process.env.SHOTS}/${n}.png` }));
+      const box = async (sel: string) => (await page.locator(sel).boundingBox())!;
+      // no 📺 and no 🎮 in the header, and all of it fits
+      assert.equal(await page.locator('.p-header .tv-btn, .p-header .btn.yellow').count(), 0);
+      const last = await box('.p-header .profile-btn');
+      assert.ok(last.x + last.width <= 360, 'the header fits');
+      await shot('fab-lobby');
+
+      // bottom right, above the emotes
+      const at = await box('.remote-fab');
+      const emotes = await box('.emote-bar');
+      assert.ok(at.x + at.width > 360 - 20 && at.x + at.width <= 360, `x ${at.x}`);
+      assert.ok(at.y + at.height <= emotes.y && at.y + at.height > emotes.y - 20, `y ${at.y}`);
+
+      // dragged to the top left: it stops below the header, opens nothing, and stays there
+      await page.mouse.move(at.x + 30, at.y + 30);
+      await page.mouse.down();
+      await page.mouse.move(150, 300, { steps: 4 });
+      await page.mouse.move(2, 2, { steps: 4 });
+      await page.mouse.up();
+      const header = await box('.p-header');
+      const moved = await box('.remote-fab');
+      assert.ok(moved.x >= 0 && moved.x < 30 && moved.y >= header.y + header.height, 'moved');
+      assert.equal(await page.locator('.remote').count(), 0, 'a drag is no tap');
+      await page.reload();
+      await fab.waitFor();
+      await page.waitForFunction(
+        `document.querySelector('.remote-fab').getBoundingClientRect().x < 30`,
+        null,
+        { timeout: 5_000 },
+      );
+
+      // held sideways it is still on the screen, clear of both columns
+      await page.setViewportSize({ width: 740, height: 360 });
+      await page.waitForFunction(
+        `(() => { const f = document.querySelector('.remote-fab').getBoundingClientRect(), m = document.querySelector('.p-main').getBoundingClientRect(); return f.left >= m.left && f.right <= m.right && f.top >= m.top && f.bottom <= m.bottom; })()`,
+        null,
+        { timeout: 5_000 },
+      );
+      await page.setViewportSize({ width: 360, height: 740 });
+
+      // 📺 is next to the QR code, and opens the picture instead of the remote
+      await fab.click();
+      await page.locator('.remote-invite .tv-btn').waitFor();
+      await page.waitForTimeout(500);
+      await shot('fab-remote');
+      const fits = await page.evaluate<boolean>(
+        `(() => { const s = document.querySelector('.remote').closest('.sheet'); return s.scrollWidth <= s.clientWidth; })()`,
+      );
+      assert.ok(fits, 'the remote fits');
+      await page.click('.remote-invite .tv-btn');
+      await page.waitForSelector('.tv-pane.tv-full:not(.hidden)');
+      assert.equal(await page.locator('.remote').count(), 0);
+      await page.click('.tv-close');
+      await page.waitForSelector('.tv-pane.hidden', { state: 'attached' });
+      assert.deepEqual(errors, []);
+    } finally {
+      await ctx.close();
+    }
+  },
+);

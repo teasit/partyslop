@@ -146,7 +146,7 @@ async function host(code: string, name: string) {
   await p.page.click(`.profile-item:has-text("${name}")`);
   await p.page.fill('input[type=password], input[inputmode=numeric]', '2468');
   await p.page.click('button[type=submit]');
-  await p.page.waitForSelector('.remote-btn, button:has(img[src*="remote"]), .nav-btn');
+  await p.page.waitForSelector('.remote-fab');
   return p;
 }
 /** What a tap in the VIP's remote sends – over the phone page's own connection. */

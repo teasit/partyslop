@@ -135,13 +135,14 @@ picture (_Nur zuschauen (TV-Bild)_ on the profile picker; the lobby shows the li
 controls, only its own sound toggles; a viewer doesn't count as the lobby's TV. When a VIP takes
 the lobby over, their read-only view reloads as the host screen.
 
-**The TV picture on the player page:** in a lobby the 📺 button takes the logo's place in the
-header (a phone's or a tablet's; a PC has its own layout, see _A PC plays_ below). From iPad mini width up (744 px, a laptop or PC too) the TV picture sits next to the
-controls (portrait: above them) – on by default, 📺 hides it and the choice is remembered. On a
-phone 📺 opens it full screen (✕ closes it); turn the phone sideways for a bigger picture. It is the
-read-only TV view, scaled from 1280×720 and silent (the phone's own sound settings apply). So a PC
-or tablet needs no TV at all; phones light up 📺 while a game is selected that happens on the
-shared screen (`screen: 'shared'` in its definition).
+**The TV picture on the player page:** from iPad mini width up (744 px) the TV picture sits next to
+the controls (portrait: above them); a PC has its own layout, see _A PC plays_ below. It is the
+read-only TV view, scaled from 1280×720 and silent (the device's own sound settings apply), so a PC
+or tablet needs no TV at all. The lobby owner has a 📺 button in the remote (in the lobby next to
+the QR code): on a tablet it hides the picture (the choice is remembered), on a phone it opens it
+full screen (✕ closes it; turn the phone sideways for a bigger picture). It lights up while a game
+is selected that happens on the shared screen (`screen: 'shared'` in its definition). Other players
+on a phone can watch at `/tv/<CODE>`.
 
 ## Pairing a TV
 
@@ -257,7 +258,7 @@ gives the phone the PC's profile. While the game runs the phone plays it and the
 picture; afterwards the PC plays on. The host can only start a motion game once every player has
 a phone connected – the error names who hasn't.
 
-**Inviting without a TV:** in the lobby the VIP remote (🎮) shows the lobby code, **Invite**
+**Inviting without a TV:** in the lobby the VIP remote shows the lobby code, **Invite**
 (the phone's share sheet – messenger, mail …; where there is none, the link is copied) and 🔳,
 the QR code to hold up for the others. The link is `<address>/<code>`, the same as the TV's QR
 code.
@@ -272,7 +273,8 @@ lobby's owner has no ✕. **🤖 +** adds a bot.
 
 1. Admin page (`:8081`) → enter a 4–8 digit PIN next to a profile → **VIP** (or create a new VIP
    with name + PIN).
-2. In the lobby that VIP opened, their phone has a 🎮 button: game selection, settings, start,
+2. In the lobby that VIP opened, their phone has the remote, a round button that floats above the
+   emotes (drag it anywhere, the place is remembered): game selection, settings, start,
    skip, abort, pause, _Nochmal_, sound on the TV, the lobby switches (_Ab 18_, Discord …) – so the
    TV browser needs no mouse. Only the VIP who opened the lobby has the remote: another VIP who
    joins it plays like everybody else.

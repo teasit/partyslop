@@ -1635,9 +1635,9 @@ test(
       // not the widescreen host screen: the lobby page with the VIP remote (🎮)
       await page.waitForURL(/\/[A-Z]{5}$/, { timeout: 10_000 });
       const code = new URL(page.url()).pathname.slice(1);
-      await page.waitForSelector('.nav-btn.yellow', { timeout: 10_000 });
+      await page.waitForSelector('.remote-fab', { timeout: 10_000 });
       // inviting without a TV: the remote shows the code, the QR code and shares the link
-      await page.click('.nav-btn.yellow');
+      await page.click('.remote-fab');
       await page.waitForSelector('.remote-invite', { timeout: 10_000 });
       assert.equal(await page.textContent('.remote-invite-code b'), code);
       // the lobby's options in one group (Neue Lobby with them), the games in two columns that
@@ -2309,10 +2309,10 @@ test(
 );
 
 test(
-  'browser: on a phone 📺 opens the TV picture full screen, lit for shared-screen games',
+  'browser: 📺 in the remote opens the TV picture full screen, lit for shared-screen games',
   { skip },
   async () => {
-    const { host, code, cookie } = await lobbyWithPlayer('PhoneView');
+    const { cookie } = await newHost(b.srv, 'PhoneView');
     const ctx = await b.browser.newContext({
       viewport: { width: 390, height: 844 },
       hasTouch: true,
@@ -2321,14 +2321,15 @@ test(
     const [name, value] = cookie.split('=');
     await ctx.addCookies([{ name, value, url: b.srv.P }]);
     try {
-      const { page, errors } = await b.openIn(ctx, `/${code}`);
-      await page.waitForSelector('.tv-btn:not(.hidden)', { timeout: 10_000 });
+      const { page, errors } = await b.openIn(ctx, '/?host');
+      await page.waitForURL(/\/[A-Z]{5}$/, { timeout: 10_000 });
+      await page.click('.remote-fab');
       assert.equal(await page.evaluate(`document.body.classList.contains('tv-split')`), false);
-      host.send({ t: 'select', gameId: 'songs' });
-      await page.waitForSelector('.tv-btn.yellow', { timeout: 10_000 });
-      host.send({ t: 'select', gameId: 'quiz' });
-      await page.waitForSelector('.tv-btn.ghost', { timeout: 10_000 });
-      await page.click('.tv-btn');
+      await page.locator('.remote-game', { hasText: 'Song Quiz' }).click();
+      await page.waitForSelector('.remote-invite .tv-btn.yellow', { timeout: 10_000 });
+      await page.locator('.remote-game', { hasText: 'Schätzomat' }).click();
+      await page.waitForSelector('.remote-invite .tv-btn.ghost', { timeout: 10_000 });
+      await page.click('.remote-invite .tv-btn');
       await page.waitForSelector('.tv-pane.tv-full:not(.hidden)');
       await page
         .frameLocator('.tv-frame')
@@ -2336,6 +2337,32 @@ test(
         .waitFor({ state: 'attached', timeout: 10_000 });
       await page.click('.tv-close');
       await page.waitForSelector('.tv-pane.hidden', { state: 'attached' });
+      assert.deepEqual(errors, []);
+    } finally {
+      await ctx.close();
+    }
+  },
+);
+
+test(
+  'browser: a player on a tablet always has the TV picture, there is no button to hide it',
+  { skip },
+  async () => {
+    const { host, code, cookie } = await lobbyWithPlayer('TabletView');
+    const ctx = await b.browser.newContext({
+      viewport: { width: 800, height: 1100 },
+      screen: { width: 800, height: 1100 },
+      hasTouch: true,
+      isMobile: true,
+    });
+    const [name, value] = cookie.split('=');
+    await ctx.addCookies([{ name, value, url: b.srv.P }]);
+    // hidden back when every player had the button
+    await ctx.addInitScript(`localStorage.setItem('pp_tv_split', '0')`);
+    try {
+      const { page, errors } = await b.openIn(ctx, `/${code}`);
+      await page.waitForSelector('body.tv-split .tv-pane:not(.hidden)', { timeout: 10_000 });
+      assert.equal(await page.locator('.tv-btn, .remote-fab:visible').count(), 0);
       assert.deepEqual(errors, []);
     } finally {
       await ctx.close();

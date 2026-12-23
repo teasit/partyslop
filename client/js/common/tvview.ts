@@ -1,21 +1,23 @@
 import { h } from './dom.js';
 import { t } from './i18n.js';
-import { emojiImg } from './pixel.js';
 import { isPhone } from './device.js';
 import type { Emote } from '/shared/protocol.js';
 
 /**
  * The TV picture on a player's own screen: the lobby's read-only TV view (/tv/<CODE>?embed, silent)
  * in a frame. From iPad mini width up it sits next to the controls (`split`, on by default and
- * remembered); on a phone the 📺 button opens it full screen. A PC client needs no TV at all.
+ * remembered); on a phone it opens full screen. The lobby owner switches it with 📺 in the remote
+ * (`toggle`), other players have no button for it. A PC client needs no TV at all.
  */
 export interface TvView {
-  /** the 📺 button for the header (hidden outside a lobby) */
-  button: HTMLButtonElement;
+  /** shows or hides the picture (📺 in the owner's remote) */
+  toggle(): void;
+  /** the picture is on screen */
+  shown(): boolean;
+  /** this is the lobby's owner, who can hide the picture: only then the stored choice counts */
+  setOwner(on: boolean): void;
   /** the lobby changed (null: none) */
   setCode(code: string | null): void;
-  /** the game shown or selected needs a shared screen: the button lights up while it is closed */
-  setWanted(on: boolean): void;
   /**
    * no TV in the lobby, this is the owner's phone: the TV view runs even while it isn't shown
    * (hidden, `data-speaker` on the frame) – it passes the game's sound on to the phones with 🔊 on
@@ -26,7 +28,7 @@ export interface TvView {
    * (`data-control` on the frame) – on a PC the owner hosts and plays in one window
    */
   setControl(on: boolean): void;
-  /** the page shows a game in its PC layout (WideFrame): no picture next to it, 📺 opens it */
+  /** the page shows a game in its PC layout (WideFrame): no picture next to it, `toggle` opens it */
   setNative(on: boolean): void;
   /**
    * the lobby: the TV page is laid out to the pane's own shape (no black bars) – games keep the
@@ -75,7 +77,7 @@ export function createTvView({
   onInput?: () => void;
 } = {}): TvView {
   let code: string | null = null;
-  let wanted = false;
+  let owner = false;
   let fullOpen = false;
   let speaker = false;
   let control = false;
@@ -94,31 +96,24 @@ export function createTvView({
 
   const splitAllowed = () => !isPhone() && window.innerWidth >= SPLIT_MIN;
   const splitPref = () => {
-    if (pc) return true;
+    // nobody else could bring a hidden picture back
+    if (pc || !owner) return true;
     try {
       return localStorage.getItem(SPLIT_KEY) !== '0';
     } catch {
       return true;
     }
   };
-  const button = h(
-    'button.btn.ghost.nav-btn.tv-btn.hidden',
-    {
-      onclick: () => {
-        if (splitAllowed() && !native) {
-          try {
-            localStorage.setItem(SPLIT_KEY, splitPref() ? '0' : '1');
-          } catch {
-            /* private mode */
-          }
-        } else fullOpen = !fullOpen;
-        update();
-      },
-      'aria-label': t('viewer.toggle'),
-      title: t('viewer.toggle'),
-    },
-    emojiImg('📺', 28),
-  ) as HTMLButtonElement;
+  function toggle() {
+    if (splitAllowed() && !native) {
+      try {
+        localStorage.setItem(SPLIT_KEY, splitPref() ? '0' : '1');
+      } catch {
+        /* private mode */
+      }
+    } else fullOpen = !fullOpen;
+    update();
+  }
 
   function setFull(on: boolean) {
     fullOpen = on;
@@ -133,10 +128,6 @@ export function createTvView({
     pane.classList.toggle('hidden', !shown);
     pane.classList.toggle('tv-full', full);
     closeBtn.classList.toggle('hidden', !full);
-    button.classList.toggle('hidden', !code || pc);
-    button.classList.toggle('yellow', wanted && !shown);
-    button.classList.toggle('ghost', !(wanted && !shown));
-    button.setAttribute('aria-pressed', String(shown));
     // the frame only runs while it is seen (a 3D game in a hidden frame would cost battery) – or
     // while it is the lobby's speaker (hidden, it doesn't draw)
     const src = (shown || speaker || pc) && code ? `/tv/${code}?embed` : '';
@@ -195,16 +186,17 @@ export function createTvView({
   new ResizeObserver(fit).observe(pane);
   window.addEventListener('resize', update);
   return {
-    button,
+    toggle,
+    shown: () => !pane.classList.contains('hidden'),
+    setOwner(on) {
+      if (on === owner) return;
+      owner = on;
+      update();
+    },
     setCode(c) {
       if (c === code) return;
       code = c;
       if (!c) fullOpen = false;
-      update();
-    },
-    setWanted(on) {
-      if (on === wanted) return;
-      wanted = on;
       update();
     },
     setSpeaker(on) {

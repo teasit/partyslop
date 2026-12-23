@@ -2,6 +2,7 @@ import { h, clear, append } from '../common/dom.js';
 import { t } from '../common/i18n.js';
 import { emojiImg, faceEl, gameIcon, iconText } from '../common/pixel.js';
 import { confirmBtn, betaBadge, favButton } from '../common/ui.js';
+import type { TvView } from '../common/tvview.js';
 import { soundRow, type SoundKind } from '../common/sound-panel.js';
 import { lobbyLink, qrSrc, shareLink } from '../common/share.js';
 import {
@@ -43,14 +44,14 @@ export function createRemote({
   send,
   room,
   me,
-  say,
+  tv,
 }: {
   send: (m: PlayerToServer) => void;
   room: () => PlayerRoomMsg | null;
   /** this phone's profile id (its own row gets no ✕) */
   me: () => string | null;
-  /** opens "let the moderator say something" (the owner's header has no room for the button) */
-  say: () => void;
+  /** the TV picture on this screen: 📺 shows or hides it */
+  tv: Pick<TvView, 'toggle' | 'shown'>;
 }): Remote {
   const vip = (cmd: RemoteCmd | HostToServer) => send({ t: 'vip', cmd });
   const settings = gameSettings(vip);
@@ -165,7 +166,7 @@ export function createRemote({
    * Inviting from the phone (no TV with its QR code needed): the code, the share sheet (or copying
    * the link) and the QR code to show around the table.
    */
-  function invite(joinUrl: string, code: string): HTMLElement {
+  function invite(r: PlayerRoomMsg, joinUrl: string, code: string): HTMLElement {
     const link = lobbyLink(joinUrl, code);
     const qr = h('img.remote-qr.hidden', { alt: link, src: qrSrc(link) });
     return h(
@@ -188,6 +189,7 @@ export function createRemote({
           },
           emojiImg('🔳', 18),
         ),
+        tvButton(r),
       ),
       qr,
     );
@@ -238,7 +240,7 @@ export function createRemote({
     updateSound();
 
     if (r.phase === 'lobby') {
-      body.append(invite(remote.joinUrl, remote.code));
+      body.append(invite(r, remote.joinUrl, remote.code));
       const games = h('div.remote-games');
       for (const g of remote.games) {
         // no content in this language yet: greyed out (the TV explains it when picked)
@@ -282,7 +284,6 @@ export function createRemote({
         // the lobby's options in one group at the top, all the same size (the code itself is in
         // the invite above), the TV's sound right below
         switches,
-        sayButton(r),
         h('h3', t('remote.sound')),
         sound,
         players(r),
@@ -336,28 +337,36 @@ export function createRemote({
     switches.classList.toggle('large', r.phase !== 'lobby');
     if (r.phase !== 'lobby') {
       draw(switches, <ModeratorSwitch info={remote.moderator} onClick={openMod} />);
-      append(body, [switches, sayButton(r), h('h3', t('remote.sound')), sound]);
+      append(body, [tvButton(r, true), switches, h('h3', t('remote.sound')), sound]);
     }
     requestAnimationFrame(() => {
       body.scrollTop = keepScroll;
     });
   }
 
-  /** 🎙️ like every player's header button – null where the moderator takes no texts. */
-  const sayButton = (r: PlayerRoomMsg) =>
-    r.say
-      ? h(
-          'button.btn.small.ghost.say-btn',
-          {
-            onclick: () => {
-              close();
-              say();
-            },
-          },
-          emojiImg('🎙️', 20),
-          ` ${t('moderator.say.title')}`,
-        )
-      : null;
+  /**
+   * 📺 the TV picture on this screen: next to the QR code in the lobby, a `large` button in a game.
+   * Yellow while the game happens on a shared screen and the picture isn't shown.
+   */
+  function tvButton(r: PlayerRoomMsg, large = false): HTMLElement {
+    const on = tv.shown();
+    const look = r.selectedScreen === 'shared' && !on ? 'yellow' : on ? 'cyan' : 'ghost';
+    return h(
+      `button.btn.${large ? 'block' : 'small'}.${look}.tv-btn`,
+      {
+        'aria-label': t('viewer.toggle'),
+        title: t('viewer.toggle'),
+        'aria-pressed': String(on),
+        // the picture would open behind the remote
+        onclick: () => {
+          close();
+          tv.toggle();
+        },
+      },
+      emojiImg('📺', large ? 20 : 18),
+      large ? ` ${t('viewer.badge')}` : null,
+    );
+  }
 
   /** The AI moderator submenu: everything the TV's 🎙️ modal offers. */
   function renderMod(): void {

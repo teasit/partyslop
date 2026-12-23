@@ -1210,7 +1210,7 @@
     "hint": "Scan the code with a phone – a VIP opens the lobby on this screen with it.",
     "offline": "📡 Server not reachable – trying again …",
     "cookies": "🍪 This browser stores no cookies – it can't go on without them.",
-    "start": "The host starts the game on their phone with 🎮",
+    "start": "The host starts the game on their phone with the remote",
     "waitTitle": "Almost there",
     "wait": "Lobby {code} is waiting for its host. You're in as soon as it opens.",
     "iAmHost": "I'm the host"
