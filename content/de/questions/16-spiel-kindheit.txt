@@ -1,0 +1,178 @@
+# Eingebaute Fragen – Format: Frage | Antwort | Einheit | Info | Hinweis 1 | Hinweis 2
+# Hinweis 1 gibt Kontext oder einen Vergleich, Hinweis 2 grenzt deutlicher ein (beide nur für Quiz Poker).
+@titel: Spiel & Kindheit
+@beschreibung: Brettspiele, Videospiele, Spielzeug, Kirmes und Nostalgie
+@icon: 🎲
+@reihenfolge: 16
+
+# Brettspiele, Sport und Popkultur
+Wie viele Felder hat ein Schachbrett? | 64 | Felder | | Das Brett ist quadratisch, die Felder abwechselnd hell und dunkel. | Zu Beginn belegen die 32 Figuren genau die Hälfte der Felder.
+Wie viele Augen hat ein normaler Spielwürfel insgesamt? | 21 | Augen | | Gegenüberliegende Seiten ergeben zusammen immer 7. | Ein Würfel hat drei Paare gegenüberliegender Seiten.
+Wie viele Karten hat ein Skatblatt? | 32 | Karten | | Vier Farben: Kreuz, Pik, Herz und Karo. | Pro Farbe gibt es die Karten von der Sieben bis zum Ass.
+Wie viele Kugeln liegen beim 8-Ball-Pool zu Beginn auf dem Tisch (inklusive weißer Kugel)? | 16 | Kugeln | | Es gibt Volle, Halbe und die schwarze 8 – dazu die weiße. | Die höchste Nummer auf einer Kugel ist die 15.
+Wie viele Felder hat ein klassisches Monopoly-Spielbrett? | 40 | Felder | | Vier Eckfelder: Los, Gefängnis, Frei Parken und „Gehe in das Gefängnis“. | Zwischen zwei Ecken liegen jeweils neun Felder.
+In welchem Jahr erschien der erste Game Boy in Japan? | 1989 | | | Außerhalb Japans lag ihm Tetris bei. | Ende der 1980er – im selben Jahr fiel die Berliner Mauer.
+Wie viele Steine hat ein klassisches Domino-Spiel (Doppel-Sechs)? | 28 | Steine | | Jede Kombination zweier Augenzahlen von 0 bis 6 kommt genau einmal vor. | Sieben davon sind „Pasche“ mit zwei gleichen Hälften.
+Wie viele Spielfiguren hat jeder Spieler bei „Mensch ärgere Dich nicht“? | 4 | Figuren | | Das Spiel gibt es seit über 100 Jahren. | Genauso viele Figuren wie Spieler am klassischen Brett.
+Wie viele Quadrate (einzelne Sticker) hat ein klassischer 3×3-Zauberwürfel? | 54 | Sticker | Sechs Seiten mit je neun Feldern. | Jede Seite hat ihre eigene Farbe. | Sechs Seiten mit je 3 × 3 Feldern.
+
+# Schule, Kindheit, Spielzeug und Süßigkeiten
+Wie alt sind Kinder in Deutschland normalerweise bei der Einschulung? | 6 | Jahre | Stichtage regeln, wer schon mit fünf in die Schule darf. | Einstellig. | Mehr als fünf.
+Wie viele Buchstaben lernt ein Kind in der Grundschule mit Umlauten und ß insgesamt? | 30 | Buchstaben | 26 Grundbuchstaben plus Ä, Ö, Ü und ß. | Zweistellig. | Eine runde Zahl.
+Wie viele Wörter versteht ein Kind ungefähr mit sechs Jahren? | 14000 | Wörter | Aktiv benutzt es nur einen Teil davon. | Fünfstellig. | Mehr als 10.000.
+Wie viel Taschengeld empfiehlt das Jugendamt ungefähr pro Monat für zwölfjährige Kinder? | 25 | € | Unter zehn Jahren gibt es Taschengeld eher pro Woche. | Zweistellig. | Weniger als 30.
+In welchem Alter bekommen Kinder in Deutschland im Schnitt ihr erstes Smartphone? | 10 | Jahre | Oft zum Wechsel auf die weiterführende Schule. | Zweistellig, aber knapp. | Eine runde Zahl.
+Wie viele Spielfiguren hat ein Schachspiel insgesamt? | 32 | Figuren | Jeder Spieler hat 16. | Zweistellig. | Mehr als 30.
+Wie viele Felder hat ein „Mensch ärgere Dich nicht“-Spielbrett (Laufbahn)? | 40 | Felder | Dazu kommen Start- und Zielfelder. | Zweistellig. | Eine runde Zahl.
+Wie viele Karten hat ein UNO-Kartenspiel? | 108 | Karten | Inklusive Aktions- und Jokerkarten (neuere Ausgaben haben 112). | Dreistellig. | Mehr als 100.
+Wie viele Spielsteine hat jeder Spieler beim Mühlespiel? | 9 | Steine | Daher heißt es auf Englisch „Nine Men's Morris“. | Einstellig. | Steht im englischen Namen.
+Wie viele Rohstoffe gibt es bei „Catan“? | 5 | Rohstoffe | Holz, Lehm, Wolle, Getreide und Erz. | Einstellig. | Weniger als sechs.
+Wie viele Siegpunkte braucht man bei „Catan“, um zu gewinnen? | 10 | Punkte | Städte zählen doppelt. | Zweistellig. | Eine runde Zahl.
+Wie viele Buchstabensteine gibt es bei „Scrabble“ (deutsche Ausgabe)? | 102 | Steine | Inklusive zwei Blanko-Steinen. | Dreistellig. | Etwas mehr als 100.
+Wie viele Punkte bringt das „Q“ bei der deutschen Scrabble-Ausgabe? | 10 | Punkte | Genauso viel wie das Y. | Zweistellig. | Der Höchstwert.
+Wie viele Felder hat ein Scrabble-Spielbrett? | 225 | Felder | 15 × 15. | Dreistellig. | Mehr als 200.
+Wie viele Würfel braucht man für Kniffel (Yahtzee)? | 5 | Würfel | Und drei Würfe pro Runde. | Einstellig. | Weniger als sechs.
+Wie viele Punkte gibt es für einen Kniffel (fünf gleiche Würfel)? | 50 | Punkte | Der Traum jedes Spielers. | Zweistellig. | Eine runde Zahl.
+
+# Videospiele, Konsolen und Spieleklassiker
+In welchem Jahr erschien „Pac-Man“ in den Spielhallen? | 1980 | | Der Name kommt vom japanischen „paku paku“ – das Geräusch beim Mampfen. | Ein Jahr nach dem ersten Walkman. | Eine runde Jahreszahl.
+Wie viele Geister jagen Pac-Man im Original? | 4 | Geister | Blinky, Pinky, Inky und Clyde. | Einstellig. | Weniger als fünf.
+Wie viele Punkte bringt ein perfektes Pac-Man-Spiel maximal? | 3333360 | Punkte | Billy Mitchell schaffte es 1999 als Erster. | Siebenstellig. | Mehr als drei Millionen.
+In welchem Jahr erschien „Tetris“ zum ersten Mal (in der Sowjetunion)? | 1984 | | Entwickelt von Alexei Paschitnow in Moskau. | Mitte der 1980er. | Im selben Jahr kam der erste Apple Macintosh.
+Wie viele Steinformen (Tetrominos) gibt es bei Tetris? | 7 | Formen | I, O, T, S, Z, J und L. | Einstellig. | Mehr als sechs.
+In welchem Jahr kam die erste PlayStation in Japan auf den Markt? | 1994 | | Ursprünglich sollte sie ein CD-Laufwerk für Nintendo werden. | Mitte der 1990er. | Ein Jahr vor Windows 95.
+Wie viele Nintendo-DS-Konsolen wurden ungefähr verkauft (in Millionen)? | 154 | Millionen | Lange Nintendos meistverkaufte Konsole – erst die Switch zog vorbei. | Mehr als 150 Millionen. | Weniger als die PS2.
+Wie viele Game Boys (inklusive Game Boy Color) wurden ungefähr verkauft (in Millionen)? | 119 | Millionen | Erschienen 1989. | Dreistellig. | Weniger als 120 Millionen.
+In welchem Jahr erschien „The Legend of Zelda“ zum ersten Mal? | 1986 | | Der Held heißt Link – nicht Zelda. | Mitte der 1980er. | Ein Jahr nach Super Mario Bros.
+In welchem Jahr erschien „Pokémon Rot und Blau“ in Japan (als „Rot und Grün“)? | 1996 | | In Deutschland kamen die Spiele erst 1999. | Mitte der 1990er. | Drei Jahre vor dem Start in Deutschland.
+Wie viele Pokémon gibt es ungefähr (Stand 2025)? | 1025 | Pokémon | Mit jeder Generation kommen neue dazu. | Vierstellig. | Etwas mehr als 1.000.
+Wie viele Exemplare wurden von „GTA V“ ungefähr verkauft (Stand 2026, in Millionen)? | 230 | Millionen | Erschienen 2013 – eines der meistverkauften Spiele aller Zeiten. | Mehr als 200 Millionen. | Dreistellig.
+Wie viele Millionen Dollar kostete die Entwicklung von „GTA V“ ungefähr (inklusive Marketing)? | 265 | Millionen $ | Nach drei Tagen hatte es eine Milliarde Dollar eingespielt. | Dreistellig. | Mehr als 250 Millionen.
+Wie viele Exemplare wurden von „Mario Kart 8 (Deluxe)“ ungefähr verkauft (in Millionen)? | 70 | Millionen | Das meistverkaufte Switch-Spiel. | Zweistellig, in Millionen. | Eine runde Zahl.
+Wie viele Spieler gibt es bei einer Runde „Fortnite“ im Battle-Royale-Modus? | 100 | Spieler | Nur einer (oder ein Team) bleibt übrig. | Dreistellig. | Eine runde Zahl.
+Bei welcher Höhe (Y-Koordinate) liegt in Minecraft die Bauhöhengrenze (Java Edition, seit 2021)? | 320 | Blöcke | Vorher war bei 256 Schluss. | Dreistellig. | Mehr als 300.
+In welchem Jahr erschien „World of Warcraft“? | 2004 | | Zu Spitzenzeiten hatte es über zwölf Millionen Abonnenten. | Mitte der 2000er. | Im selben Jahr startete Facebook.
+In welchem Jahr erschien „Die Sims“? | 2000 | | Eines der erfolgreichsten PC-Spiele aller Zeiten. | Um die Jahrtausendwende. | Im Jahr der Olympischen Spiele in Sydney.
+Wie viele Besucher hatte die Gamescom in Köln 2025 ungefähr? | 357000 | Besucher | Die größte Spielemesse der Welt. | Sechsstellig. | Mehr als 300.000.
+Wie alt sind Videospielende in Deutschland im Schnitt ungefähr? | 38 | Jahre | Längst nicht nur Kinder und Jugendliche. | Älter als 35. | Weniger als 40.
+Wie viele Millionen Dollar betrug das Preisgeld beim größten E-Sport-Turnier (The International 2021, Dota 2) ungefähr? | 40 | Millionen $ | Das Siegerteam bekam allein über 18 Millionen. | Zweistellig, in Millionen. | Eine runde Zahl.
+Wie viele Felder hat ein Mühlebrett? | 24 | Felder | Drei ineinanderliegende Quadrate. | Zweistellig. | Weniger als 30.
+Wie viele Steine hat jeder Spieler beim Go-Spiel ungefähr zur Verfügung (Standardsatz)? | 180 | Steine | Schwarz hat 181, Weiß 180. | Dreistellig. | Weiß bekommt einen Stein weniger als Schwarz.
+In welchem Jahr besiegte das Programm AlphaGo den Go-Weltmeister Lee Sedol? | 2016 | | Ein Meilenstein der künstlichen Intelligenz. | Mitte der 2010er. | Im selben Jahr wie „Pokémon Go“.
+In welchem Jahr besiegte der Computer „Deep Blue“ Schachweltmeister Garri Kasparow? | 1997 | | Im Rückkampf – ein Jahr zuvor hatte Kasparow noch gewonnen. | Ende der 1990er. | Im selben Jahr erschien der erste Harry-Potter-Band.
+Wie viele Züge kann Weiß im Schach als Allererstes machen? | 20 | Züge | 16 Bauernzüge und 4 Springerzüge. | Zweistellig. | Eine runde Zahl.
+Wie alt war Magnus Carlsen, als er Schachweltmeister wurde? | 22 | Jahre | 2013 gegen Viswanathan Anand. | Älter als 20. | Weniger als 25.
+Wie viele Würfel braucht man für „Mensch ärgere Dich nicht“? | 1 | Würfel | Mit einer Sechs darf man herauskommen. | Weniger als zwei. | Kleiner geht nicht.
+Wie viele Spielkarten hat ein Doppelkopf-Blatt? | 48 | Karten | Jede Karte von Neun bis Ass gibt es zweimal. | Zweistellig. | Weniger als 50.
+Wie viele Spieler braucht man mindestens für eine Partie Skat? | 3 | Spieler | Zu viert setzt einer pro Runde aus. | Einstellig. | Weniger als vier.
+
+# Brett-, Karten- und Würfelspiele in Zahlen
+Wie viele Figuren hat jeder Spieler zu Beginn einer Schachpartie? | 16 | Figuren | Acht Bauern und acht Offiziere. | Zweistellig. | Mehr als 15.
+Wie viele Felder hat ein Damebrett im internationalen Spiel? | 100 | Felder | Zehn mal zehn – in Deutschland spielt man oft auf 64 Feldern. | Dreistellig. | Eine runde Zahl.
+Wie viele Spielsteine hat jeder Spieler beim Backgammon? | 15 | Steine | Gespielt wird auf 24 Zungen. | Zweistellig. | Weniger als 16.
+Wie viele Häuser muss man bei Monopoly auf einer Straße haben, bevor man ein Hotel bauen darf? | 4 | Häuser | Das Hotel ersetzt dann die Häuser. | Einstellig. | Weniger als fünf.
+Wie viel Startgeld bekommt man bei Monopoly, wenn man über „Los“ zieht (Euro-Ausgabe)? | 200 | € | In der Mark-Ausgabe waren es 4.000 Mark. | Dreistellig. | Eine runde Zahl.
+Wie viele Punkte ist ein „Y“ im deutschen Scrabble wert? | 10 | Punkte | Ebenso wie das „Q“. | Zweistellig. | Eine runde Zahl.
+Wie viele Karten bekommt jeder Spieler zu Beginn bei Uno? | 7 | Karten | Wer nur noch eine hat, muss „Uno“ rufen. | Einstellig. | Mehr als sechs.
+Wie viele Karten liegen beim Skat im „Skat“? | 2 | Karten | Der Alleinspieler darf sie aufnehmen. | Einstellig. | Weniger als drei.
+Wie viele Augen braucht der Alleinspieler beim Skat mindestens zum Gewinnen? | 61 | Augen | Von insgesamt 120 – also mehr als die Hälfte. | Zweistellig. | Mehr als 60.
+Wie viele Augen gibt es beim Skat insgesamt? | 120 | Augen | Ass zählt elf, Zehn zählt zehn. | Dreistellig. | Mehr als 100.
+Wie viele Karten hat ein Tarot-Deck? | 78 | Karten | 22 große und 56 kleine Arkana. | Zweistellig. | Weniger als 80.
+Aus wie vielen Steinen besteht ein Jenga-Turm zu Beginn? | 54 | Steine | 18 Lagen mit je drei Steinen. | Zweistellig. | Mehr als 50.
+Wie viele Ländergebiete gibt es auf dem Spielplan von „Risiko“? | 42 | Länder | Auf sechs Kontinente verteilt. | Zweistellig. | Mehr als 40.
+Wie viele Steine hat ein Rummikub-Spiel? | 106 | Steine | Zahlen von 1 bis 13 in vier Farben, zweimal – plus zwei Joker. | Dreistellig. | Etwas mehr als 100.
+Wie viele Karten hat ein „Wizard“-Spiel? | 60 | Karten | 52 Zahlenkarten, vier Zauberer und vier Narren. | Zweistellig. | Eine runde Zahl.
+Wie viele Augen braucht eine Partei beim Doppelkopf mindestens zum Gewinnen (Re-Partei)? | 121 | Augen | Von insgesamt 240 – die Kontra-Partei gewinnt schon mit 120. | Dreistellig. | Mehr als die Hälfte von 240.
+Wie viele Karten hat beim Kartenspiel „Schwimmen“ jeder Spieler auf der Hand? | 3 | Karten | Ziel sind 31 Punkte in einer Farbe. | Einstellig. | Weniger als vier.
+Wie viele Punkte sind beim Kartenspiel „Schwimmen“ (auch „31“) das Höchste in einer Farbe? | 31 | Punkte | Ass, König und Zehn – oder eine andere Bildkarte. | Zweistellig. | Mehr als 30.
+Wie viele Fragekarten-Kategorien gibt es bei „Trivial Pursuit“? | 6 | Kategorien | Für jede gibt es ein farbiges Wissensteil. | Einstellig. | Mehr als fünf.
+Wie viele Sekunden zeigt die Sanduhr bei „Activity“ ungefähr an? | 60 | Sekunden | Erklären, zeichnen oder pantomimisch darstellen. | Zweistellig. | Eine runde Zahl.
+In welchem Jahr erschien das Spiel „Monopoly“ bei Parker Brothers? | 1935 | | Die Idee stammt von Lizzie Magie und ihrem „Landlord's Game“. | Mitte der 1930er. | Ein Jahr vor den Olympischen Spielen in Berlin.
+
+# Zirkus, Kirmes, Freizeitparks und Zauberkunst
+Wie viele Meter Durchmesser hat eine klassische Zirkusmanege? | 13 | m | Dieses Maß gilt weltweit fast überall. | Zweistellig. | Mehr als zehn Meter.
+In welchem Jahr gründete Philip Astley in London den ersten modernen Zirkus? | 1768 | | Seine Vorführungen waren vor allem Reitkunst. | Im 18. Jahrhundert. | Acht Jahre vor der US-Unabhängigkeit.
+In welchem Jahr wurde der Circus Krone gegründet? | 1905 | | Heute einer der größten Zirkusse Europas – mit Sitz in München. | Anfang des 20. Jahrhunderts. | Zwei Jahre nach dem ersten Motorflug der Brüder Wright.
+In welchem Jahr gab der Circus Roncalli seine erste Vorstellung? | 1976 | | Gegründet von Bernhard Paul und André Heller. | Mitte der 1970er. | Im Jahr der Olympischen Sommerspiele in Montreal.
+Wie viele Bälle jonglierte der Weltrekordhalter gleichzeitig ungefähr (Flash)? | 14 | Bälle | Ein „Flash“ heißt: jeder Ball wird einmal geworfen und gefangen. | Zweistellig. | Mehr als zwölf.
+Wie viele Meter hoch hing das Seil bei Philippe Petits Lauf zwischen den Türmen des World Trade Centers ungefähr? | 417 | m | Er lief 1974 ohne Sicherung achtmal hin und her. | Dreistellig. | Mehr als 400 Meter.
+In welchem Jahr starb der Entfesselungskünstler Harry Houdini? | 1926 | | An einer Bauchfellentzündung – an Halloween. | Mitte der 1920er. | Im selben Jahr wurde Queen Elizabeth II. geboren.
+Wie viele Meter hoch ist das Riesenrad auf dem Oktoberfest ungefähr? | 50 | m | Es hat 36 Gondeln. | Zweistellig. | Eine runde Zahl.
+In welchem Jahr wurde das erste Riesenrad der Welt in Chicago gebaut? | 1893 | | Erfunden von George Ferris für die Weltausstellung. | Ende des 19. Jahrhunderts. | In den 1890ern.
+In welchem Jahr wurde das Wiener Riesenrad im Prater gebaut? | 1897 | | Bekannt aus dem Film „Der dritte Mann“. | Ende des 19. Jahrhunderts. | Vier Jahre nach dem ersten Riesenrad in Chicago.
+In welchem Jahr eröffnete der Europa-Park in Rust? | 1975 | | Die Familie Mack baut seit 1780 Fahrgeschäfte. | Mitte der 1970er. | Ein Jahr nach der Fußball-WM in Deutschland.
+In welchem Jahr eröffnete das erste Disneyland in Kalifornien? | 1955 | | Walt Disney war bei der Eröffnung live im Fernsehen zu sehen. | Mitte der 1950er. | Ein Jahr nach dem „Wunder von Bern“.
+In welchem Jahr eröffnete Disneyland Paris? | 1992 | | Damals noch unter dem Namen „Euro Disney“. | Anfang der 1990er. | Zwei Jahre nach der Wiedervereinigung.
+Wie viele Besucher hat Disneyland Paris (beide Parks) ungefähr pro Jahr (in Millionen)? | 16 | Millionen | Der meistbesuchte Freizeitpark Europas. | Zweistellig. | Mehr als 15 Millionen.
+Wie viele Schausteller-Betriebe gibt es in Deutschland ungefähr? | 5000 | Betriebe | Viele davon sind Familienunternehmen seit Generationen. | Vierstellig. | Eine runde Zahl.
+Wie viele Volksfeste gibt es in Deutschland pro Jahr ungefähr? | 9750 | Feste | Von der Dorfkirmes bis zur Wiesn. | Vierstellig. | Knapp unter 10.000.
+
+# Kult aus Kinderzimmer, Schulhof und Wohnzimmer
+In welchem Jahr kam das Tamagotchi in Japan auf den Markt? | 1996 | | Weltweit wurden über 100 Millionen verkauft. | Mitte der 1990er. | In der zweiten Hälfte der 1990er.
+Wie viele Tamagotchis wurden ungefähr weltweit verkauft (Stand 2025, in Millionen)? | 100 | Millionen | Viele Schulen verboten die piependen Eier. | Mehr als 50 Millionen. | Weniger als 150 Millionen.
+In welchem Jahr kam der Furby auf den Markt? | 1998 | | Er sprach zuerst „Furbisch“ und lernte dann angeblich Deutsch. | Ende der 1990er. | Kurz vor der Jahrtausendwende.
+In welchem Jahr erfand Thomas Goletz die Comic-Maus „Diddl“? | 1990 | | Auf Briefpapier, Blöcken und Tassen ein Riesenerfolg. | Eine runde Jahreszahl. | Im Jahr der Wiedervereinigung.
+In welchem Jahr erschien die erste „Bravo“? | 1956 | | Auf dem ersten Titelbild war Marilyn Monroe. | Mitte der 1950er. | Ein Jahr nach dem ersten Disneyland.
+In welchem Jahr erschien die erste „Bravo Hits“-CD? | 1992 | | Die Reihe ist bis heute eine der erfolgreichsten Compilations. | Anfang der 1990er. | Zwei Jahre nach der Wiedervereinigung.
+In welchem Jahr kam das erste Yps-Heft mit Gimmick heraus? | 1975 | | Berühmt wurden die Urzeitkrebse. | Mitte der 1970er. | Zwischen 1970 und 1980.
+In welchem Jahr kam der Gameboy Color auf den Markt? | 1998 | | Endlich in Farbe! | Ende der 1990er. | Kurz vor der Jahrtausendwende.
+
+# LEGO, Playmobil, Puzzles und Kinderzimmer-Klassiker
+Wie viele LEGO-Minifiguren gibt es ungefähr auf der Welt (in Milliarden)? | 8 | Milliarden | Damit gibt es etwa so viele Minifiguren wie Menschen. | Einstellig. | Mehr als sieben.
+Aus wie vielen Teilen besteht das LEGO-Set „Eiffelturm“ (2022) ungefähr (in Tausend)? | 10 | Tausend | Mit rund 1,5 Metern eines der höchsten LEGO-Sets überhaupt. | Zweistellig. | Eine runde Zahl.
+Wie viele Zentimeter groß ist eine klassische Playmobil-Figur ungefähr? | 7,5 | cm | Erfunden von Hans Beck. | Mehr als sieben. | Weniger als acht.
+In welchem Jahr kam das Spielzeug „Slinky“ (Treppenläufer-Spirale) auf den Markt? | 1945 | | Erfunden von einem Marineingenieur. | Mitte der 1940er. | Im Jahr des Kriegsendes.
+In welchem Jahr kam „Play-Doh“ (Knete) als Spielzeug auf den Markt? | 1956 | | Ursprünglich war es eine Tapetenreinigungsmasse. | Mitte der 1950er. | Ein Jahr nach dem ersten Disneyland.
+In welchem Jahr kam das erste Matchbox-Auto auf den Markt? | 1953 | | Klein genug, um in eine Streichholzschachtel zu passen. | Anfang der 1950er. | Ein Jahr vor dem „Wunder von Bern“.
+In welchem Jahr kam die erste Carrera-Autorennbahn auf den Markt? | 1963 | | Aus Fürth – heute gehört die Marke einer Firma aus Salzburg. | Anfang der 1960er. | Im Jahr, in dem Kennedy ermordet wurde.
+In welchem Jahr erfand Artur Fischer den Fischertechnik-Baukasten? | 1965 | | Ursprünglich ein Weihnachtsgeschenk für Geschäftskunden. | Mitte der 1960er. | Nach dem Mauerbau, vor der Mondlandung.
+Wie viele Jahre alt ist das Jojo ungefähr – eines der ältesten Spielzeuge der Welt? | 2500 | Jahre | Schon im antiken Griechenland spielten Kinder damit. | Vierstellig. | Mehr als 2.000 Jahre.
+Wie viele Hot-Wheels-Autos wurden ungefähr bisher produziert (in Milliarden)? | 8 | Milliarden | Damit ist Mattel einer der größten Autohersteller der Welt – gemessen an Stückzahlen. | Einstellig. | Mehr als sieben.
+
+# Hörspiele, Kinderserien und Figuren aus der Kindheit
+In welchem Jahr erschien die erste Folge der Hörspielserie „Die drei ???“? | 1979 | | „… und der Superpapagei“. | Ende der 1970er. | Kurz vor 1980.
+Wie viele Folgen der „Drei ???“-Hörspiele gibt es ungefähr (Stand 2025)? | 235 | Folgen | Die erfolgreichste Hörspielserie Deutschlands. | Dreistellig. | Mehr als 200.
+In welchem Jahr erschien die erste Folge von „TKKG“ als Hörspiel? | 1981 | | Tim, Karl, Klößchen und Gaby. | Anfang der 1980er. | Kurz nach 1980.
+In welchem Jahr erschien die erste „Benjamin Blümchen“-Kassette? | 1977 | | Der sprechende Elefant aus dem Neustädter Zoo. | Ende der 1970er. | Zwei Jahre vor den „Drei ???“.
+In welchem Jahr erschien die erste „Bibi Blocksberg“-Kassette? | 1980 | | „Hex-hex!“ | Eine runde Jahreszahl. | Zehn Jahre vor der Wiedervereinigung.
+In welchem Jahr lief die erste Fernsehfolge von „Meister Eder und sein Pumuckl“? | 1982 | | Der Pumuckl war vorher schon ein Hörspiel-Star. | Anfang der 1980er. | Im Jahr der Fußball-WM in Spanien.
+In welchem Jahr wurde die Augsburger Puppenkiste gegründet? | 1948 | | Berühmt wurde sie mit „Urmel aus dem Eis“ und „Jim Knopf“. | Ende der 1940er. | Ein Jahr vor Gründung der Bundesrepublik.
+In welchem Jahr ging der Kinderkanal KiKA auf Sendung? | 1997 | | Gemeinsam betrieben von ARD und ZDF. | Ende der 1990er. | Kurz vor der Jahrtausendwende.
+In welchem Jahr lief „Die Biene Maja“ zum ersten Mal im deutschen Fernsehen? | 1976 | | Nach dem Buch von Waldemar Bonsels aus dem Jahr 1912. | Mitte der 1970er. | Zwei Jahre nach der Fußball-WM in Deutschland.
+In welchem Jahr erschien das erste Buch über „Pippi Langstrumpf“ auf Deutsch? | 1949 | | Auf Schwedisch erschien es schon 1945. | Ende der 1940er. | Im Gründungsjahr der Bundesrepublik.
+
+# Verschiedenes
+Wie viele Felder hat ein Go-Brett (19×19)? | 361 | Schnittpunkte | Gespielt wird auf den Schnittpunkten der Linien. | 19 mal 19. | Etwas mehr als 350.
+Wie viele Pokémon gab es in der allerersten Generation (Rot/Blau)? | 151 | Pokémon | Mew war eine geheime Nummer 151. | Mew war das letzte. | Etwas mehr als 150.
+In welchem Jahr erschien „Super Mario Bros.“ für das NES? | 1985 | | In Japan im September 1985. | Mitte der 1980er. | Im selben Jahr wurde Boris Becker Wimbledonsieger.
+Wie viele Exemplare wurden von „Minecraft“ ungefähr verkauft (Stand 2025, in Millionen)? | 350 | Millionen | Das meistverkaufte Videospiel aller Zeiten. | Mehr als 300 Millionen. | Weniger als 400 Millionen.
+Wie viele Exemplare wurden vom „Tetris“-Spiel für den Game Boy ungefähr verkauft (in Millionen)? | 35 | Millionen | Es lag vielen Game Boys bei. | Es lag in vielen Ländern dem Game Boy bei. | Mehr als 30.
+Wie viele Felder hat ein Sudoku? | 81 | Felder | 9 mal 9. | Eine Quadratzahl. | Zwischen 60 und 90.
+Wie viele Exemplare wurden von der PlayStation 2 ungefähr verkauft (in Millionen)? | 160 | Millionen | Die meistverkaufte Spielkonsole aller Zeiten. | Mehr als 150 Millionen. | Dreistellig.
+In welchem Jahr kam die Nintendo Switch auf den Markt? | 2017 | | Ihre Nachfolgerin, die Switch 2, erschien 2025. | Ende der 2010er. | Zehn Jahre nach dem ersten iPhone.
+In welchem Jahr wurde Lego gegründet? | 1932 | | In Dänemark – zuerst mit Holzspielzeug. | In den 1930ern. | Sieben Jahre vor dem Zweiten Weltkrieg.
+Auf wie viele Arten kann man zwei 2×4-Legosteine derselben Farbe zusammenstecken? | 24 | Arten | Mit sechs Steinen sind es schon über 900 Millionen Möglichkeiten. | Zweistellig. | Weniger als 30.
+Wie viele Sekunden dauerte der Weltrekord im Lösen eines Zauberwürfels (Xuanyi Geng, 2025)? | 3,05 | Sekunden | Schneller, als man „Zauberwürfel“ sagen kann. | Weniger als vier Sekunden. | Etwas mehr als drei.
+Wie viele Zahlen zählt man auf einem Roulette-Kessel (europäisch)? | 37 | Felder | 1 bis 36 plus die grüne Null. | Mehr als 36. | Weniger als 40.
+Wie viel ergeben alle Zahlen auf einem Roulette-Kessel zusammengezählt? | 666 | | Daher wird Roulette auch „Spiel des Teufels“ genannt. | Dreistellig. | Eine berüchtigte Zahl.
+Wie viele Karten hat ein Pokerblatt (französisches Blatt ohne Joker)? | 52 | Karten | Vier Farben mit je 13 Karten. | Zweistellig. | Mehr als 50.
+Wie viele Royal Flushs gibt es unter allen Pokerhänden? | 4 | Hände | Einer pro Farbe. | Einstellig. | Weniger als zehn.
+In welchem Jahr wurde das erste Lego-Steinchen mit Noppen und Röhren patentiert? | 1958 | | Bis heute passen die Steine von damals auf die von heute. | Ende der 1950er. | Ein Jahr vor der ersten Barbie.
+In welchem Jahr wurde der Teddybär erfunden? | 1902 | | Margarete Steiff und Morris Michtom hatten fast gleichzeitig die Idee. | Anfang des 20. Jahrhunderts. | Benannt nach US-Präsident Theodore Roosevelt.
+In welchem Jahr kam die erste Barbie-Puppe auf den Markt? | 1959 | | Vorbild war die deutsche Puppe „Bild-Lilli“. | Ende der 1950er. | Kurz vor 1960.
+In welchem Jahr wurde der Zauberwürfel erfunden? | 1974 | | Der ungarische Architekt Ernő Rubik nutzte ihn im Unterricht. | Mitte der 1970er. | Im selben Jahr kam der erste VW Golf.
+In welchem Jahr erschien das Brettspiel „Die Siedler von Catan“? | 1995 | | Erfunden von Klaus Teuber – heute heißt es nur noch „Catan“. | Mitte der 1990er. | Im selben Jahr startete Windows 95.
+In welchem Jahr wurde „Mensch ärgere Dich nicht“ erfunden? | 1907 | | Von Josef Friedrich Schmidt aus München. | Anfang des 20. Jahrhunderts. | Kurz nach 1905.
+In welchem Jahr erschien das Kartenspiel UNO? | 1971 | | Erfunden von einem Friseur aus Ohio. | Anfang der 1970er. | Kurz nach 1970.
+In welchem Jahr wurde Playmobil erfunden? | 1974 | | Die ersten Figuren waren Ritter, Indianer und Bauarbeiter. | Mitte der 1970er. | Im selben Jahr wie der Zauberwürfel.
+In welchem Jahr wurde das Kreuzworträtsel erfunden (erste Veröffentlichung)? | 1913 | | In der New York World – von Arthur Wynne. | Kurz vor dem Ersten Weltkrieg. | Ein Jahr vor dem Ersten Weltkrieg.
+In welchem Jahr wurde das Sudoku in Japan populär (Name „Sudoku“ eingeführt)? | 1984 | | Erfunden wurde es aber in den USA. | In den 1980ern. | Ein Jahr vor Super Mario Bros.
+Wie viele Kilometer pro Stunde schnell ist die Achterbahn Formula Rossa in Abu Dhabi, bis Ende 2025 die schnellste der Welt? | 240 | km/h | In 4,9 Sekunden auf Höchsttempo. | Schneller als die meisten Autos fahren können. | Dreistellig.
+Wie viele Meter hoch ist die höchste Achterbahn der Welt (Falcon's Flight in Saudi-Arabien)? | 195 | m | Seit Ende 2025 in Betrieb, gemessen inklusive des Sturzes über eine Klippe – mit 250 km/h auch die schnellste und mit über 4 km die längste. | Mehr als 150 Meter. | Höher als der Kölner Dom (157 m).
+Wie viele Loopings hat die Achterbahn mit den meisten Überschlägen (The Smiler, England)? | 14 | Inversionen | Eröffnet 2013 im Alton Towers Resort. | Zweistellig. | Mehr als zwölf.
+Wie viele Dominosteine fielen beim Weltrekord im Domino-Day 2009 ungefähr (in Millionen)? | 4,5 | Millionen | Live im Fernsehen von RTL übertragen. | Mehr als vier Millionen. | Weniger als fünf Millionen.
+Wie viele Menschen machten beim größten Schneeballschlacht-Weltrekord mit (Saskatoon, Kanada, 2016)? | 7681 | Teilnehmer | Bei −20 Grad. | Vierstellig. | Mehr als 7.500.
+Wie viele Menschen küssten sich beim Weltrekord im Massenküssen ungefähr gleichzeitig? | 39879 | Menschen | 2009 in Mexiko-Stadt am Valentinstag. | Fünfstellig. | Knapp unter 40.000.
+Wie viele Stunden dauerte die längste Schachpartie bei einer Weltmeisterschaft ungefähr (Carlsen gegen Nepomnjaschtschi, 2021)? | 8 | Stunden | 136 Züge – Rekord in der WM-Geschichte. | Einstellig. | Fast so lang wie ein ganzer Arbeitstag.
+In welchem Jahr gründete Margarete Steiff ihre Spielwarenfirma? | 1880 | | Angefangen hat sie mit einem Nadelkissen in Elefantenform. | Ende des 19. Jahrhunderts. | Neun Jahre nach der Reichsgründung.
+In welchem Jahr wurde in Deutschland der erste Kindergarten gegründet (Friedrich Fröbel)? | 1840 | | In Bad Blankenburg in Thüringen. | Mitte des 19. Jahrhunderts. | Eine runde Jahreszahl.

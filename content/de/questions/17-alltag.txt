@@ -1,0 +1,290 @@
+# Eingebaute Fragen – Format: Frage | Antwort | Einheit | Info | Hinweis 1 | Hinweis 2
+# Hinweis 1 gibt Kontext oder einen Vergleich, Hinweis 2 grenzt deutlicher ein (beide nur für Quiz Poker).
+@titel: Alltag & Moneten
+@beschreibung: Haushalt, Wohnen, Arbeit, Schule, Geld, Marken und Mode
+@icon: 🏠
+@reihenfolge: 17
+
+# Haushalt, Verkehr, Geld und Gewohnheiten
+Wie viele Minuten sollte man laut Zahnärzten pro Tag insgesamt Zähne putzen? | 4 | Minuten | Empfohlen sind zweimal täglich zwei Minuten. | Zweimal am Tag. | Einstellig.
+Wie viele Blätter hat eine handelsübliche Rolle Toilettenpapier in Deutschland ungefähr? | 150 | Blatt | Je nach Marke 120 bis 250 Blatt. | Dreistellig. | Zwischen 100 und 200.
+Wie viele Rollen Toilettenpapier verbraucht ein Mensch in Deutschland ungefähr pro Jahr? | 46 | Rollen | Etwa 134 Blatt pro Tag und Haushalt – je nach Studie. | Fast eine Rolle pro Woche. | Mehr als 40.
+Wie viele Liter Wasser verbraucht ein Mensch in Deutschland ungefähr pro Tag im Haushalt? | 125 | Liter | Das meiste geht für Duschen, Baden und die Toilettenspülung drauf. | Mehr als 100 Liter. | Etwas mehr als eine volle Badewanne (ca. 120 Liter).
+Wie viele Liter fasst eine normale Badewanne ungefähr? | 150 | Liter | Je nach Größe 120 bis 200 Liter. | Dreistellig. | Weniger als 200 Liter.
+Wie viele Liter Wasser verbraucht eine Toilettenspülung (große Taste) ungefähr? | 6 | Liter | Ältere Spülkästen brauchen bis zu 14 Liter. | Moderne Spülkästen sparen Wasser. | Einstellig.
+Wie viele Kilowattstunden Strom verbraucht ein Zwei-Personen-Haushalt in Deutschland ungefähr pro Jahr? | 2500 | kWh | Ohne Elektroheizung und Wärmepumpe. | Vierstellig. | Zwischen 2.000 und 3.000.
+Wie viele Tage im Jahr hat ein Vollzeit-Arbeitnehmer in Deutschland gesetzlich mindestens Urlaub (bei einer 5-Tage-Woche)? | 20 | Tage | Das Gesetz spricht von 24 Werktagen bei einer 6-Tage-Woche. | Vier Wochen. | Eine runde Zahl.
+Wie viele gesetzliche Feiertage gibt es in Bayern ungefähr (je nach Ort)? | 13 | Feiertage | In Augsburg kommt noch das Friedensfest dazu – das macht 14. | Mehr als in Berlin (10). | Die meisten in Deutschland.
+Wie viele Stunden verbringt ein Mensch in Deutschland im Schnitt pro Tag ungefähr vor dem Fernseher (linear)? | 3 | Stunden | Ältere schauen deutlich mehr, Jüngere viel weniger. | Ältere Menschen ziehen den Schnitt hoch. | Einstellig, weniger als vier.
+Wie viel Euro geben die Deutschen pro Kopf ungefähr im Jahr für Weihnachtsgeschenke aus? | 300 | € | Je nach Umfrage zwischen 250 und 500 Euro. | Dreistellig. | Eine runde Zahl.
+Wie viele Weihnachtsbäume werden in Deutschland pro Jahr ungefähr verkauft (in Millionen)? | 24 | Millionen | Die meisten sind Nordmanntannen. | Mehr als 20 Millionen. | Weniger als 30 Millionen.
+Wie viele Jahre wächst eine Nordmanntanne ungefähr, bis sie als Weihnachtsbaum verkauft wird? | 10 | Jahre | Für einen zwei Meter hohen Baum braucht es 8 bis 12 Jahre. | Länger als ein Grundschulkind alt ist. | Zweistellig, rund.
+Wie viele Gramm wiegt ein 2-Euro-Stück? | 8,5 | g | Die schwerste Euromünze. | Weniger als zehn Gramm. | Mehr als acht Gramm.
+Wie viele Gramm wiegt ein 1-Cent-Stück? | 2,3 | g | Die Herstellung kostet in manchen Ländern mehr als einen Cent. | Weniger als drei Gramm. | Mehr als zwei Gramm.
+Wie viele Millimeter dick ist eine 1-Euro-Münze ungefähr? | 2,33 | mm | Zehn übereinander gestapelt sind etwa 2,3 cm hoch. | Mehr als zwei Millimeter. | Weniger als 2,5 Millimeter.
+Wie viele verschiedene Euro-Banknoten-Werte gibt es (inklusive der nicht mehr gedruckten 500er)? | 7 | Scheine | 5, 10, 20, 50, 100, 200 und 500 Euro. | Der größte ist der 500er. | Einstellig.
+Wie viele Euro-Münzen-Werte gibt es? | 8 | Münzen | 1, 2, 5, 10, 20 und 50 Cent sowie 1 und 2 Euro. | Von 1 Cent bis 2 Euro. | Einstellig.
+Wie viele Zeichen hat eine deutsche IBAN? | 22 | Zeichen | DE, zwei Prüfziffern und 18 Stellen für Bankleitzahl und Kontonummer. | Mehr als 20. | Zweistellig.
+Wie viele Stellen hat eine deutsche Postleitzahl? | 5 | Stellen | Seit 1993 – vorher waren es vier. | Einstellig. | Mehr als vier.
+Wie viele Ziffern hat eine Barcode-Nummer (EAN) auf normalen Produkten? | 13 | Ziffern | Die ersten Ziffern geben das Land der Registrierung an – 40 bis 44 steht für Deutschland. | Zweistellig. | Zwischen 10 und 15.
+Wie viele Treppenstufen hat eine durchschnittliche Etage im Mehrfamilienhaus ungefähr? | 18 | Stufen | Bei etwa 17 cm Stufenhöhe und 3 m Geschosshöhe. | Zwei Treppenläufe zu je etwa neun Stufen. | Weniger als 20.
+Wie viele Zentimeter hoch ist eine normale Zimmertür in Deutschland? | 201 | cm | Das Rohbaumaß liegt bei 2,01 m, die Tür selbst bei 1,985 m. | Etwas mehr als zwei Meter – im Rohbau. | Knapp über 200.
+Wie viele Millimeter misst ein DIN-A4-Blatt in der Breite? | 210 | mm | Die Höhe beträgt 297 mm. | Mehr als 20 Zentimeter. | Die Länge ist 297 mm.
+Wie viele DIN-A4-Blätter ergeben zusammen ein DIN-A0-Blatt? | 16 | Blätter | A0 hat genau einen Quadratmeter. | Bei jeder Stufe verdoppelt sich die Fläche. | Zweistellig.
+Wie viele Gramm wiegt ein normales Blatt Druckerpapier (DIN A4, 80 g/m²) ungefähr? | 5 | g | 80 g pro Quadratmeter, ein A4-Blatt ist 1/16 Quadratmeter. | Ein A4-Blatt ist ein Sechzehntel Quadratmeter. | Einstellig.
+Wie viele Blatt Papier enthält ein normales Paket Druckerpapier? | 500 | Blatt | Ein solches Paket heißt auch „Ries“. | Dreistellig und rund. | Mehr als 400.
+Wie viele Minuten muss man in Deutschland ungefähr arbeiten, um sich einen Liter Milch leisten zu können (Durchschnittslohn)? | 3 | Minuten | 1960 waren es noch etwa 11 Minuten. | Weniger als fünf Minuten. | Einstellig.
+Wie viele Kilogramm Verpackungsmüll erzeugt ein Mensch in Deutschland ungefähr pro Jahr (alle Verpackungen)? | 230 | kg | Deutschland liegt damit deutlich über dem EU-Schnitt. | Mehr als 200 kg. | Weniger als 250 kg.
+Wie viele Pfandflaschen und -dosen werden in Deutschland ungefähr pro Jahr zurückgegeben (in Milliarden)? | 18 | Milliarden | Die Rücklaufquote liegt bei rund 98 Prozent. | Mehr als 200 pro Einwohner. | Zweistellig.
+Wie viele Cent Pfand gibt es in Deutschland auf eine Einwegflasche? | 25 | Cent | Seit 2003 gibt es das Einwegpfand. | Mehr als bei Mehrwegflaschen (8 oder 15 Cent). | Mehr als 20 Cent.
+Wie viele Paketsendungen werden in Deutschland ungefähr pro Jahr verschickt (in Milliarden)? | 4,2 | Milliarden | Rund 50 pro Einwohner. | Mehr als vier Milliarden. | Weniger als fünf Milliarden.
+
+# Firmen, Produkte und das liebe Geld
+In welchem Jahr wurde Coca-Cola erfunden? | 1886 | | Von dem Apotheker John Pemberton in Atlanta. | Ende des 19. Jahrhunderts. | Im selben Jahr meldete Carl Benz sein Automobil zum Patent an.
+In welchem Jahr wurde die Firma Haribo gegründet? | 1920 | | Von Hans Riegel in Bonn – daher der Name. | Nach dem Ersten Weltkrieg. | Eine runde Jahreszahl.
+In welchem Jahr kamen die Haribo-Goldbären (damals Tanzbären) auf den Markt? | 1922 | | Zwei Jahre nach der Firmengründung. | In den 1920ern. | Zwei Jahre nach der Gründung von Haribo.
+In welchem Jahr wurde Ikea gegründet? | 1943 | | Ingvar Kamprad war damals erst 17 Jahre alt. | Während des Zweiten Weltkriegs. | Mitte der 1940er.
+Wie viele Ikea-Kataloge wurden 2016 ungefähr gedruckt (in Millionen)? | 200 | Millionen | 2021 wurde der Katalog eingestellt. | Dreistellig. | Eine runde Zahl.
+In welchem Jahr eröffnete McDonald's die erste Filiale in Deutschland? | 1971 | | In München. | Anfang der 1970er. | Ein Jahr vor den Olympischen Spielen in München.
+Wie viele McDonald's-Restaurants gibt es weltweit ungefähr? | 43000 | Restaurants | In über 100 Ländern. | Fünfstellig. | Mehr als 40.000.
+Wie viele Filialen hat Aldi (Nord und Süd) in Deutschland ungefähr? | 4000 | Filialen | Aldi Süd etwas weniger als Aldi Nord. | Vierstellig. | Eine runde Zahl.
+In welchem Jahr wurde Apple gegründet? | 1976 | | Von Steve Jobs, Steve Wozniak und Ronald Wayne – in einer Garage. | Mitte der 1970er. | Im Jahr des 200. Geburtstags der USA.
+Für wie viele Dollar verkaufte Apple-Mitgründer Ronald Wayne seinen 10-Prozent-Anteil 1976? | 800 | $ | Heute wäre der Anteil Hunderte Milliarden wert. | Dreistellig. | Weniger als 1.000 Dollar.
+In welchem Jahr wurde Amazon gegründet? | 1994 | | Zuerst als Online-Buchhandlung. | Mitte der 1990er. | Ein Jahr vor dem Start von Windows 95.
+In welchem Jahr kam Nutella auf den Markt? | 1964 | | Von Ferrero in Alba, Italien. | Mitte der 1960er. | Ein Jahr nach dem Tod von John F. Kennedy.
+In welchem Jahr gründete Adi Dassler seine Schuhfabrik Adidas? | 1949 | | Sein Bruder Rudolf hatte ein Jahr zuvor Puma gegründet – beide in Herzogenaurach. | Kurz nach dem Zweiten Weltkrieg. | Im selben Jahr wurde die Bundesrepublik gegründet.
+Wie viele Streifen hat das Adidas-Logo auf den Schuhen? | 3 | Streifen | „Die Marke mit den drei Streifen.“ | Einstellig. | Weniger als vier.
+Wie viele Euro-Banknoten sind ungefähr im Umlauf (in Milliarden Stück)? | 30 | Milliarden | Am häufigsten ist der 50-Euro-Schein. | Zweistellig, in Milliarden. | Eine runde Zahl.
+Welchen Wert hat der häufigste Euro-Schein im Umlauf? | 50 | € | Fast die Hälfte aller Euro-Banknoten. | Ein orangefarbener Schein. | Zweistellig.
+Wie viel Prozent der Zahlungen an der Ladenkasse in Deutschland erfolgten 2023 ungefähr in bar? | 51 | % | Erstmals knapp über der Hälfte – Tendenz sinkend. | Gut die Hälfte. | Zwischen 50 und 55 Prozent.
+Wie viele Gramm Gold stecken ungefähr in einem Smartphone? | 0,03 | g | Aus einer Tonne Smartphones lässt sich mehr Gold gewinnen als aus einer Tonne Golderz. | Weniger als ein Zehntel Gramm. | Weniger als 0,05 g.
+Wie viele Euro kostete ein Kilogramm Gold Ende 2025 ungefähr? | 115000 | € | Gold war 2025 so teuer wie nie zuvor. | Sechsstellig. | Mehr als 100.000 Euro.
+Wie viele Tonnen Goldreserven besitzt die Deutsche Bundesbank ungefähr? | 3350 | Tonnen | Die zweitgrößten der Welt nach den USA. | Vierstellig. | Mehr als 3.000 Tonnen.
+Wie viele Tonnen Goldreserven besitzen die USA ungefähr? | 8133 | Tonnen | Die größten der Welt – ein großer Teil lagert in Fort Knox. | Mehr als doppelt so viel wie Deutschland. | Mehr als 8.000 Tonnen.
+Wie viel Euro beträgt die Bundesschuld Deutschlands ungefähr (öffentliche Schulden, in Billionen)? | 2,5 | Billionen | Rund 30.000 Euro pro Einwohner. | Mehr als zwei Billionen. | Weniger als drei Billionen.
+Wie viele Euro Steuern nimmt der deutsche Staat ungefähr pro Jahr ein (2024, in Milliarden)? | 950 | Milliarden | Die Umsatzsteuer bringt am meisten, knapp vor der Lohnsteuer. | Dreistellig. | Knapp unter einer Billion.
+Wie viele Euro Mehrwertsteuer zahlt man auf ein Produkt für 100 € netto (Regelsatz)? | 19 | € | Für Lebensmittel und Bücher gilt der ermäßigte Satz von 7 %. | Zweistellig. | Weniger als 20.
+Wie hoch ist der ermäßigte Mehrwertsteuersatz in Deutschland? | 7 | % | Er gilt zum Beispiel für Lebensmittel, Bücher und Bahntickets im Fernverkehr. | Einstellig. | Mehr als fünf.
+Wie viele Euro bekommt ein Bundestagsabgeordneter ungefähr pro Monat als Diät (Stand 2025)? | 11800 | € | Dazu kommt eine steuerfreie Kostenpauschale. | Fünfstellig. | Mehr als 11.000 Euro.
+Wie viele Milliardäre (in Euro oder Dollar) leben ungefähr in Deutschland (Forbes 2025)? | 170 | Milliardäre | Nur in den USA, China und Indien leben mehr. | Dreistellig. | Weniger als 200.
+Wie viele Mitarbeiter hat Amazon weltweit ungefähr (in Millionen)? | 1,5 | Millionen | Einer der größten privaten Arbeitgeber der Welt. | Mehr als eine Million. | Weniger als zwei Millionen.
+Wie viele Kaffeefilialen hat Starbucks weltweit ungefähr? | 40000 | Filialen | Die erste eröffnete 1971 in Seattle. | Fünfstellig. | Eine runde Zahl.
+
+# Strom, Wärme und Technik im Haushalt
+Wie viele Watt hat ein typischer Wasserkocher ungefähr? | 2000 | Watt | Deshalb kocht er Wasser schneller als der Herd. | Vierstellig. | Eine runde Zahl.
+Wie viele Watt hat eine moderne LED-Lampe, die so hell ist wie eine 60-Watt-Glühbirne, ungefähr? | 8 | Watt | Sie spart rund 85 Prozent Strom. | Einstellig. | Weniger als zehn Watt.
+Wie viele Stunden hält eine LED-Lampe ungefähr? | 25000 | Stunden | Eine Glühbirne hielt etwa 1.000 Stunden. | Fünfstellig. | Mehr als 20.000.
+Wie viele Kilowattstunden verbraucht ein moderner Kühlschrank ungefähr pro Jahr? | 150 | kWh | Alte Geräte brauchen oft dreimal so viel. | Dreistellig. | Weniger als 200 kWh.
+Wie viele Liter Wasser verbraucht eine moderne Spülmaschine ungefähr pro Spülgang? | 10 | Liter | Weniger als beim Spülen von Hand. | Zweistellig, rund. | Weniger als ein Eimer.
+Wie viele Liter Wasser verbraucht eine moderne Waschmaschine ungefähr pro Waschgang? | 45 | Liter | Vor 40 Jahren war es mehr als das Dreifache. | Zweistellig. | Weniger als 50 Liter.
+Wie viele Umdrehungen pro Minute schleudert eine gute Waschmaschine maximal ungefähr? | 1400 | U/min | Manche schaffen sogar 1.600. | Vierstellig. | Mehr als 1.000.
+Wie viele Minuten braucht ein Wasserkocher ungefähr für einen Liter Wasser? | 2,5 | Minuten | Mit 2.000 Watt. | Weniger als drei Minuten. | Mehr als zwei Minuten.
+Wie viele Grad Celsius hat das Wasser in einem Haushalts-Boiler ungefähr mindestens (gegen Legionellen)? | 60 | °C | Darunter können sich gefährliche Bakterien vermehren. | Eine runde Zahl. | Mehr als 50 Grad.
+Bei wie viel Grad Celsius sollte ein Kühlschrank ungefähr eingestellt sein? | 7 | °C | Jedes Grad weniger braucht rund sechs Prozent mehr Strom. | Einstellig. | Mehr als fünf Grad.
+Bei wie viel Grad Celsius friert ein Gefrierschrank normalerweise? | -18 | °C | Bei dieser Temperatur halten Lebensmittel monatelang. | Unter null. | Kälter als -15 Grad.
+Wie viele Watt hat ein typischer Staubsauger seit der EU-Regel 2017 höchstens? | 900 | Watt | Vorher waren 2.000 Watt und mehr üblich. | Dreistellig. | Weniger als 1.000 Watt.
+Wie viele Watt verbraucht ein Fernseher im Stand-by-Modus laut EU-Regel höchstens? | 0,5 | Watt | Früher waren es oft über 10 Watt. | Weniger als ein Watt. | Mehr als 0,1 Watt.
+Wie viel Euro kostet eine Kilowattstunde Strom für Haushalte in Deutschland 2025 ungefähr (Durchschnitt)? | 0,40 | € | Deutschland hat einen der höchsten Strompreise Europas. | Weniger als 50 Cent. | Mehr als 30 Cent.
+Wie viele Stunden muss man ungefähr Fahrrad fahren (mit 100 Watt), um eine Kilowattstunde zu erzeugen? | 10 | Stunden | Strom aus der Steckdose ist erstaunlich günstig. | Zweistellig, rund. | Länger als ein normaler Arbeitstag.
+Wie viele Kilowattstunden Strom erzeugt eine Solaranlage auf einem Einfamilienhaus (10 kWp) in Deutschland ungefähr pro Jahr? | 9500 | kWh | Pro Kilowatt-Peak rund 900 bis 1.000 kWh. | Vierstellig. | Fast 10.000 kWh.
+Wie viele Wärmepumpen wurden 2024 in Deutschland ungefähr verkauft (in Tausend)? | 193 | Tausend | Nach dem Rekordjahr 2023 brach der Absatz ein. | Dreistellig, in Tausend. | Weniger als 200.000.
+Wie viele Liter Heizöl verbraucht ein Einfamilienhaus (älter, 150 m²) ungefähr pro Jahr? | 3000 | Liter | Neubauten brauchen nur einen Bruchteil davon. | Vierstellig. | Eine runde Zahl.
+Wie viel Prozent der Heizkosten kann man ungefähr sparen, wenn man die Raumtemperatur um ein Grad senkt? | 6 | % | Eine Faustregel der Verbraucherzentralen. | Einstellig. | Mehr als fünf Prozent.
+Wie viel Grad Celsius gilt als empfohlene Raumtemperatur im Wohnzimmer? | 20 | °C | Im Schlafzimmer reichen 16 bis 18 Grad. | Eine runde Zahl. | Zweistellig.
+Wie viel Prozent Luftfeuchtigkeit sind in Wohnräumen ideal ungefähr? | 50 | % | Zwischen 40 und 60 Prozent – darüber droht Schimmel. | Eine runde Zahl. | Zwischen 40 und 60 Prozent.
+Wie viele Minuten sollte man laut Faustregel stoßlüften (im Winter)? | 5 | Minuten | Lieber mehrmals täglich kurz als dauernd gekippt. | Einstellig. | Weniger als zehn Minuten.
+Wie viele Minuten Mikrowelle (800 Watt) braucht man ungefähr, um eine Tasse Wasser zu erhitzen? | 2 | Minuten | Achtung: Ohne Löffel kann das Wasser beim Herausnehmen explodieren – Siedeverzug! | Einstellig. | Weniger als drei.
+Wie viel Grad Celsius heiß wird ein Bügeleisen ungefähr maximal (Leinen-Stufe)? | 220 | °C | Bei Seide reicht etwa die Hälfte davon. | Dreistellig. | Mehr als 200 Grad.
+Wie viele Grad Celsius heiß wird die Kochplatte eines Elektroherds ungefähr maximal? | 500 | °C | Induktionsfelder selbst bleiben dagegen recht kühl. | Dreistellig. | Eine runde Zahl.
+Wie viele Kilogramm Wäsche passen in eine normale Waschmaschine ungefähr? | 8 | kg | Trockene Wäsche – nass wiegt sie viel mehr. | Einstellig. | Mehr als sechs Kilogramm.
+Wie viel Gramm Waschpulver braucht man ungefähr für eine Maschine (normale Verschmutzung, mittelhartes Wasser)? | 75 | g | Die meisten Menschen nehmen zu viel. | Zweistellig. | Weniger als 100 Gramm.
+Wie viele Jahre hält eine Waschmaschine im Schnitt ungefähr? | 11 | Jahre | Hochwertige Geräte halten oft viel länger. | Zweistellig. | Etwas mehr als ein Jahrzehnt.
+
+# Arbeit, Beruf und Büroalltag in Zahlen
+Wie viele Menschen sind in Deutschland ungefähr erwerbstätig (2024, in Millionen)? | 46 | Millionen | So viele wie nie zuvor. | Mehr als 45 Millionen. | Weniger als 50 Millionen.
+Wie viele Stunden arbeitet ein Vollzeitbeschäftigter in Deutschland im Schnitt ungefähr pro Woche? | 40 | Stunden | Laut Tarifverträgen oft 37 bis 40 Stunden. | Eine runde Zahl. | Zweistellig.
+Wie viele Stunden darf man in Deutschland laut Arbeitszeitgesetz normalerweise höchstens pro Tag arbeiten? | 8 | Stunden | Ausnahmsweise bis zu zehn Stunden. | Einstellig. | Weniger als zehn.
+Wie viele Minuten Pause stehen einem in Deutschland bei mehr als sechs Stunden Arbeit mindestens zu? | 30 | Minuten | Ab neun Stunden sind es 45 Minuten. | Weniger als eine Stunde. | Zweistellig.
+Wie viele Stunden Ruhezeit muss zwischen zwei Arbeitstagen mindestens liegen? | 11 | Stunden | Laut Arbeitszeitgesetz – mit Ausnahmen für Krankenhäuser und Gastronomie. | Zweistellig. | Mehr als zehn.
+Wie viele Ausbildungsberufe gibt es in Deutschland ungefähr (staatlich anerkannt)? | 325 | Berufe | Am beliebtesten sind Kaufleute im Büromanagement und Kfz-Mechatroniker. | Dreistellig. | Mehr als 300.
+Wie viele Jahre dauert eine Ausbildung in Deutschland meistens? | 3 | Jahre | Manche dauern zwei oder dreieinhalb Jahre. | Einstellig. | Weniger als vier.
+Wie viele Studierende gibt es in Deutschland ungefähr (in Millionen)? | 2,9 | Millionen | An rund 420 Hochschulen. | Fast drei Millionen. | Mehr als 2,5 Millionen.
+Wie viele Hochschulen gibt es in Deutschland ungefähr? | 420 | Hochschulen | Darunter rund 110 Universitäten. | Dreistellig. | Mehr als 400.
+Wie viel Prozent der Erwerbstätigen in Deutschland arbeiten ungefähr zumindest teilweise im Homeoffice? | 24 | % | Vor Corona waren es nur rund 13 Prozent. | Etwa ein Viertel. | Weniger als 25 Prozent.
+Wie viele Stunden Überstunden leisteten Beschäftigte in Deutschland 2024 ungefähr (in Milliarden)? | 1,2 | Milliarden | Rund die Hälfte davon unbezahlt. | Mehr als eine Milliarde. | Weniger als 1,5 Milliarden.
+Wie viel Euro verdiente ein Vollzeitbeschäftigter in Deutschland 2024 ungefähr im Schnitt brutto pro Monat? | 4630 | € | Der Median liegt deutlich niedriger, bei rund 3.900 Euro. | Vierstellig. | Mehr als 4.500 Euro.
+Ab welchem Alter liegt in Deutschland ab 2031 die Regelaltersgrenze für die Rente? | 67 | Jahre | Sie steigt seit 2012 schrittweise von 65 an. | Mehr als 65. | Weniger als 70.
+Wie viele Rentner gibt es in Deutschland ungefähr (in Millionen)? | 21 | Millionen | Etwa jeder Vierte in Deutschland bekommt eine Rente. | Mehr als 20 Millionen. | Zweistellig.
+Wie viel Prozent der Erwerbstätigen in Deutschland sind ungefähr selbstständig? | 9 | % | Darunter viele Solo-Selbstständige ohne Angestellte. | Einstellig. | Weniger als zehn Prozent.
+Wie viele Unternehmen gibt es in Deutschland ungefähr (in Millionen)? | 3,4 | Millionen | Über 99 Prozent davon sind kleine und mittlere Unternehmen. | Mehr als drei Millionen. | Weniger als vier Millionen.
+Wie viele Menschen arbeiten ungefähr bei der Deutschen Bahn (weltweit, Stand Ende 2025)? | 227000 | Beschäftigte | Einer der größten Arbeitgeber Deutschlands – mit DB Schenker (2025 verkauft) waren es über 330.000. | Sechsstellig. | Mehr als 200.000.
+Wie viele Menschen arbeiten ungefähr bei der Deutschen Post / DHL (weltweit)? | 600000 | Beschäftigte | Davon rund 190.000 in Deutschland. | Sechsstellig. | Mehr als eine halbe Million.
+Wie viele Ärztinnen und Ärzte arbeiten ungefähr als Hausärzte in Deutschland? | 51000 | Hausärzte | Tausende Praxen suchen eine Nachfolge. | Fünfstellig. | Mehr als 50.000.
+Wie viele Pflegekräfte gibt es in Deutschland ungefähr (in Millionen)? | 1,7 | Millionen | Trotzdem fehlen überall Fachkräfte. | Mehr als 1,5 Millionen. | Weniger als zwei Millionen.
+Wie viele Polizistinnen und Polizisten gibt es in Deutschland ungefähr? | 330000 | Polizisten | Bei Bund und Ländern zusammen. | Sechsstellig. | Mehr als 300.000.
+Wie viele Soldatinnen und Soldaten hat die Bundeswehr ungefähr (aktiv, 2025)? | 182000 | Soldaten | Ziel sind 203.000 bis 2031. | Sechsstellig. | Weniger als 200.000.
+Wie viele Freiwillige Feuerwehrleute gibt es in Deutschland ungefähr (in Millionen)? | 1 | Million | Nur rund 4 Prozent der Feuerwehrleute sind Berufsfeuerwehr. | Einstellig, in Millionen. | Eine runde Zahl.
+Wie viele Kilometer pendelt ein Arbeitnehmer in Deutschland im Schnitt ungefähr einfach zur Arbeit? | 17 | km | Etwa jeder Fünfte fährt mehr als 25 Kilometer. | Zweistellig. | Weniger als 20 km.
+
+# Mode, Kleidung und Schönheit in Zahlen
+Wie viele Kleidungsstücke kauft ein Mensch in Deutschland ungefähr pro Jahr? | 60 | Kleidungsstücke | Rund 40 Prozent davon werden selten oder nie getragen. | Zweistellig. | Eine runde Zahl.
+Wie viele Kleidungsstücke besitzt ein Erwachsener in Deutschland im Schnitt ungefähr? | 95 | Kleidungsstücke | Ohne Socken und Unterwäsche. | Fast 100. | Zweistellig.
+Wie viele Liter Wasser braucht man ungefähr für die Herstellung einer Jeans? | 8000 | Liter | Vor allem für den Baumwollanbau. | Vierstellig. | Mehr als 5.000.
+Wie viele Liter Wasser braucht man ungefähr für ein Baumwoll-T-Shirt? | 2700 | Liter | So viel trinkt ein Mensch in etwa zweieinhalb Jahren. | Vierstellig. | Weniger als 3.000.
+Wie viele Paar Schuhe werden weltweit ungefähr pro Jahr hergestellt (in Milliarden)? | 23 | Milliarden | Fast drei Paar pro Mensch. | Zweistellig, in Milliarden. | Mehr als 20 Milliarden.
+In welchem Jahr wurde der Bikini vorgestellt? | 1946 | | Benannt nach dem Bikini-Atoll, auf dem gerade Atombombentests stattfanden. | Kurz nach dem Zweiten Weltkrieg. | Ein Jahr nach Kriegsende.
+In welchem Jahr kamen die ersten Nylonstrümpfe auf den Markt? | 1940 | | Am ersten Tag wurden in den USA vier Millionen Paar verkauft. | Zu Beginn des Zweiten Weltkriegs. | Eine runde Jahreszahl.
+Wie viele Knöpfe hat ein klassischer Herrenanzug am Sakkoärmel meist? | 4 | Knöpfe | Bei Maßanzügen lassen sie sich sogar öffnen. | Einstellig. | Weniger als fünf.
+Welche Schuhgröße hat ein durchschnittlicher Mann in Deutschland ungefähr? | 43 | | Frauen tragen im Schnitt etwa Größe 39. | Mehr als 40. | Weniger als 45.
+Wie viele Zentimeter misst eine Schuhgröße (Pariser Stich) ungefähr? | 0,67 | cm | Zwei Drittel Zentimeter – deshalb sind die Größen so fein. | Weniger als ein Zentimeter. | Mehr als ein halber Zentimeter.
+Wie viele Euro gibt ein Mensch in Deutschland ungefähr pro Jahr für Kleidung und Schuhe aus? | 1000 | € | Rund 80 Euro im Monat. | Vierstellig. | Eine runde Zahl.
+Wie viele Tonnen Altkleider werden in Deutschland ungefähr pro Jahr gesammelt (in Tausend)? | 1000 | Tausend Tonnen | Viele davon landen später im Ausland. | Mehr als 500.000 Tonnen. | Eine runde Zahl.
+Wie viele Jahre alt ist die älteste erhaltene Hose der Welt ungefähr? | 3000 | Jahre | Gefunden in einem Grab in China – sie gehörte einem Reiter. | Vierstellig. | Eine runde Zahl.
+Wie viele Jahre alt ist der älteste bekannte Schuh der Welt ungefähr? | 5500 | Jahre | Ein Lederschuh, gefunden in einer Höhle in Armenien. | Vierstellig. | Mehr als 5.000 Jahre.
+Wie viele Friseursalons gibt es in Deutschland ungefähr? | 80000 | Salons | Damit mehr als Bäckereien und Metzgereien zusammen. | Fünfstellig. | Eine runde Zahl.
+Wie viel Prozent der Deutschen haben ungefähr mindestens ein Tattoo? | 25 | % | Bei den 20- bis 30-Jährigen ist es fast jeder Zweite. | Weniger als ein Drittel. | Mehr als 20 Prozent.
+Alle wie viele Sekunden wird laut Chanel ungefähr eine Flasche „Chanel N°5“ verkauft? | 30 | Sekunden | So wirbt Chanel seit Jahrzehnten. | Zweistellig. | Weniger als eine Minute.
+In welchem Jahr kam „Chanel N°5“ auf den Markt? | 1921 | | Marilyn Monroe trug angeblich nichts anderes im Bett. | In den 1920ern. | Kurz nach 1920.
+Wie viele Shows zeigen die großen Modewochen in Paris ungefähr pro Saison? | 100 | Shows | Dazu kommen unzählige Präsentationen. | Dreistellig. | Eine runde Zahl.
+
+# Polizei, Feuerwehr, Rettung und Recht
+Welche Notrufnummer hat die Polizei in Deutschland? | 110 | | Die Feuerwehr und der Rettungsdienst haben die 112. | Dreistellig. | Mehr als 100.
+Welche Notrufnummer gilt in der ganzen EU für Feuerwehr und Rettungsdienst? | 112 | | Sie ist in allen EU-Ländern kostenlos erreichbar. | Dreistellig. | Etwas mehr als 110.
+Welche Nummer hat der ärztliche Bereitschaftsdienst in Deutschland? | 116117 | | Für Notfälle, die nicht lebensbedrohlich sind. | Sechsstellig. | Mehr als 116.000.
+Wie viele Minuten soll die Feuerwehr in Deutschland meist spätestens nach dem Notruf vor Ort sein (Hilfsfrist)? | 10 | Minuten | Die genaue Frist legt jedes Bundesland selbst fest. | Zweistellig. | Eine runde Zahl.
+Wie viele Meter lang ist die Drehleiter eines typischen Feuerwehr-Leiterwagens (DLK 23/12)? | 30 | m | Die Rettungshöhe liegt bei 23 Metern. | Zweistellig. | Eine runde Zahl.
+In welchem Jahr wurde die erste Berufsfeuerwehr Deutschlands gegründet (Berlin)? | 1851 | | Nach einem großen Brand in der Stadt. | Mitte des 19. Jahrhunderts. | Zwischen 1845 und 1855.
+Ab wie vielen Jahren ist man in Deutschland strafmündig? | 14 | Jahre | Bis 21 kann noch Jugendstrafrecht gelten. | Zweistellig. | Mehr als zwölf.
+Wie viele Schöffen sitzen bei einem großen Strafverfahren am Landgericht in der Kammer? | 2 | Schöffen | Dazu kommen zwei oder drei Berufsrichter. | Einstellig. | Weniger als drei.
+Wie viele Jahre dauert eine lebenslange Freiheitsstrafe in Deutschland mindestens, bevor man entlassen werden kann? | 15 | Jahre | Bei besonderer Schwere der Schuld deutlich länger. | Zweistellig. | Mehr als zwölf.
+Wie viele Gefangene sitzen in Deutschland ungefähr in Haft (in Tausend)? | 56 | Tausend | Die meisten Haftanstalten sind voll belegt. | Zweistellig. | Mehr als 50.000.
+Wie viele Paragraphen hat das Bürgerliche Gesetzbuch (BGB) ungefähr? | 2385 | Paragraphen | Viele davon mit Buchstaben-Zusätzen. | Vierstellig. | Mehr als 2.300.
+In welchem Jahr trat das Bürgerliche Gesetzbuch in Kraft? | 1900 | | Pünktlich zum Jahrhundertwechsel. | Im Deutschen Kaiserreich. | Um die Jahrhundertwende.
+Wie viele Rettungshubschrauber gibt es in Deutschland ungefähr? | 90 | Hubschrauber | Fast jeder Ort ist so in 15 Minuten aus der Luft erreichbar. | Zweistellig. | Weniger als 100.
+Wie viele Einsätze hat der Rettungsdienst in Deutschland ungefähr pro Jahr (in Millionen)? | 14 | Millionen | Tendenz steigend. | Zweistellig. | Mehr als zwölf Millionen.
+
+# Aktien, Konzerne, Geld und Wirtschaft
+In welchem Jahr wurde der Aktienindex DAX eingeführt? | 1988 | | Startwert waren 1.000 Punkte. | Ende der 1980er. | Ein Jahr vor dem Mauerfall.
+Wie viele Unternehmen sind seit 2021 im DAX gelistet? | 40 | Unternehmen | Vorher waren es nur 30. | Zweistellig. | Eine runde Zahl.
+Mit wie vielen Punkten startete der DAX 1988? | 1000 | Punkte | Inzwischen liegt er weit über 20.000 Punkten. | Vierstellig. | Eine runde Zahl.
+In welchem Jahr wurde die Frankfurter Wertpapierbörse gegründet (erste Erwähnung)? | 1585 | | Damals legten Kaufleute Wechselkurse fest. | Ende des 16. Jahrhunderts. | Im 16. Jahrhundert.
+In welchem Jahr wurde die erste Bitcoin geschürft (Genesis-Block)? | 2009 | | Der Erfinder nennt sich Satoshi Nakamoto – wer das ist, weiß niemand. | Ende der 2000er. | Ein Jahr nach der Finanzkrise.
+Wie viele Bitcoins kann es höchstens geben (in Millionen)? | 21 | Millionen | Diese Grenze ist fest im Programm eingebaut. | Zweistellig. | Mehr als 20 Millionen.
+Wie viele Bitcoins bezahlte ein Programmierer 2010 für zwei Pizzen? | 10000 | Bitcoins | Heute wären sie Hunderte Millionen Euro wert. | Fünfstellig. | Eine runde Zahl.
+Wie hoch war die Inflation in Deutschland 2022 ungefähr (in Prozent)? | 6,9 | % | So hoch war die Teuerung zuletzt Anfang der 1970er-Jahre. | Fast sieben Prozent. | Mehr als sechs Prozent.
+Welche Inflationsrate strebt die Europäische Zentralbank mittelfristig an (in Prozent)? | 2 | % | Weder zu viel noch zu wenig Preissteigerung. | Einstellig. | Weniger als drei.
+Wie viele Mitarbeiter hat der Volkswagen-Konzern weltweit ungefähr (in Tausend)? | 680 | Tausend | Einer der größten Arbeitgeber der Welt. | Dreistellig. | Weniger als 700.000.
+In welchem Jahr wurde Microsoft gegründet? | 1975 | | Von Bill Gates und Paul Allen. | Mitte der 1970er. | Ein Jahr vor Apple.
+In welchem Jahr wurde SAP gegründet? | 1972 | | Von fünf ehemaligen IBM-Mitarbeitern in Weinheim. | Anfang der 1970er. | Im Jahr der Olympischen Spiele in München.
+Wie viele Filialen hat Lidl weltweit ungefähr (in Tausend)? | 12,5 | Tausend | In über 30 Ländern. | Mehr als zwölf Tausend. | Weniger als 13 Tausend.
+In welchem Jahr eröffneten die Brüder Albrecht den ersten Aldi-Discounter? | 1962 | | In Dortmund. | Anfang der 1960er. | Ein Jahr nach dem Mauerbau.
+Wie viele Milliardäre gibt es weltweit ungefähr (Forbes 2025)? | 3000 | Milliardäre | Ein neuer Rekord. | Vierstellig. | Eine runde Zahl.
+Wie viel Euro beträgt die durchschnittliche Altersrente in Deutschland ungefähr pro Monat (2024, brutto)? | 1100 | € | Männer bekommen im Schnitt deutlich mehr als Frauen. | Vierstellig. | Etwas mehr als 1.000 Euro.
+Wie viel Euro verdient ein Vollzeit-Angestellter in Deutschland im Mittel ungefähr pro Monat (Median, brutto)? | 3950 | € | Der Durchschnitt liegt höher, weil wenige sehr viel verdienen. | Vierstellig. | Weniger als 4.000 Euro.
+Wie viele Euro Kaltmiete pro Quadratmeter zahlt man in München bei Neuvermietung ungefähr? | 22 | € | Die teuerste Großstadt Deutschlands. | Zweistellig. | Mehr als 20 Euro.
+
+# Werkzeug, Handwerk und Baumarkt-Wissen
+Wie viele Zentimeter misst ein klassischer Zollstock ausgeklappt? | 200 | cm | Er hat meist zehn Glieder zu je 20 Zentimetern. | Dreistellig. | Mehr als 150 cm.
+Wie viele Glieder hat ein klassischer Zwei-Meter-Zollstock? | 10 | Glieder | Jedes Glied ist 20 Zentimeter lang. | Zweistellig. | Eine runde Zahl.
+Wie viele Ziegelsteine braucht man ungefähr für einen Quadratmeter Wand (normale Mauer, 24 cm dick)? | 96 | Steine | Normalformat-Ziegel, mit Mörtelfugen gerechnet. | Zweistellig. | Weniger als 100.
+Wie viele Jahre muss ein Geselle traditionell auf Wanderschaft gehen („Walz“)? | 3 | Jahre | Plus einen Tag – und er darf sich der Heimat nicht auf 50 Kilometer nähern. | Einstellig. | Weniger als vier.
+Wie viele Kilometer darf sich ein Wandergeselle auf der Walz seinem Heimatort nicht nähern? | 50 | km | Das Gebot gilt für die ganze Wanderzeit. | Zweistellig. | Eine runde Zahl.
+Wie viele Handwerksberufe gibt es in Deutschland ungefähr (zulassungspflichtig und -frei)? | 130 | Berufe | Vom Bäcker bis zum Zweiradmechaniker. | Dreistellig. | Mehr als 100.
+Wie viele Baumärkte gibt es in Deutschland ungefähr? | 2000 | Märkte | Kaum ein Land hat so viele Baumärkte pro Kopf. | Vierstellig. | Eine runde Zahl.
+Wie viele Volt haben die meisten Akkuwerkzeuge für Heimwerker? | 18 | Volt | Kleinere Geräte haben oft 12 Volt. | Zweistellig. | Weniger als 20.
+Wie viele Liter Farbe braucht man ungefähr für 50 Quadratmeter Wand (ein Anstrich)? | 7 | Liter | Ein Liter reicht für rund sieben Quadratmeter. | Einstellig. | Mehr als sechs.
+Wie viele Stunden muss frischer Beton ungefähr aushärten, bevor man ihn begehen kann? | 24 | Stunden | Voll belastbar ist er erst nach rund vier Wochen. | Zweistellig. | Weniger als zwei Tage.
+Wie viele Tage braucht Beton, bis er seine Normfestigkeit erreicht? | 28 | Tage | Deshalb wird die Festigkeit nach vier Wochen geprüft. | Zweistellig. | Weniger als 30.
+
+# Wohnen, Möbel, Miete und Umzug
+Wie viel Prozent der Menschen in Deutschland wohnen ungefähr zur Miete? | 53 | % | Ein Spitzenwert in Europa – nur in der Schweiz sind es mehr. | Etwas mehr als die Hälfte. | Mehr als 50 Prozent.
+Wie viele Euro Kaltmiete pro Quadratmeter zahlt man in Deutschland im Durchschnitt ungefähr (Bestand)? | 7,5 | € | Bei Neuvermietungen in Großstädten oft das Doppelte. | Mehr als sieben Euro. | Weniger als acht Euro.
+Wie viele Mal zieht ein Mensch in Deutschland im Laufe seines Lebens ungefähr um? | 5 | Mal | In den USA sind es mehr als doppelt so viele Umzüge. | Einstellig. | Mehr als drei.
+Wie viele Haushalte gibt es in Deutschland ungefähr (in Millionen)? | 41 | Millionen | Davon sind rund 40 Prozent Single-Haushalte. | Zweistellig. | Mehr als 40 Millionen.
+Wie viel Prozent der Haushalte in Deutschland sind ungefähr Single-Haushalte? | 41 | % | In Großstädten ist es mehr als die Hälfte. | Mehr als ein Drittel. | Weniger als die Hälfte.
+In welchem Jahr kam das IKEA-Regal „Billy“ auf den Markt? | 1979 | | Weltweit wird ungefähr alle paar Sekunden eines verkauft. | Ende der 1970er. | Noch vor 1980.
+Wie viele Jahre hält eine gute Matratze ungefähr? | 10 | Jahre | Danach lässt die Stützkraft deutlich nach. | Zweistellig. | Eine runde Zahl.
+Wie viele Zentimeter breit ist ein Standard-Einzelbett in Deutschland? | 90 | cm | Ein Doppelbett ist meist 180 oder 160 Zentimeter breit. | Zweistellig. | Weniger als 100.
+Wie viele Zentimeter lang ist ein Standardbett in Deutschland? | 200 | cm | Für große Menschen gibt es Überlänge mit 220 Zentimetern. | Dreistellig. | Eine runde Zahl.
+Wie viele Zentimeter hoch ist eine Standard-Arbeitsplatte in der Küche ungefähr? | 90 | cm | Ideal ist etwa 15 Zentimeter unter dem Ellenbogen. | Zweistellig. | Weniger als 100.
+Wie viele Zentimeter breit ist eine Standard-Innentür in Deutschland ungefähr (Türblatt)? | 86 | cm | Für Rollstühle braucht man mindestens 90 Zentimeter Durchgang. | Zweistellig. | Weniger als 90.
+
+# Universitäten, Studium und Wissenschaftsbetrieb
+In welchem Jahr wurde die Universität Heidelberg gegründet – die älteste Deutschlands? | 1386 | | Gegründet von Kurfürst Ruprecht I. | Im 14. Jahrhundert. | Ende des 14. Jahrhunderts.
+In welchem Jahr wurde die Universität Bologna gegründet – die älteste Europas? | 1088 | | Ursprünglich vor allem eine Rechtsschule. | Im 11. Jahrhundert. | Ende des 11. Jahrhunderts.
+In welchem Jahr wurde die Harvard University gegründet? | 1636 | | Die älteste Hochschule der USA. | Im 17. Jahrhundert. | Mitten im Dreißigjährigen Krieg.
+Wie viele Semester dauert ein Bachelorstudium in Deutschland meistens? | 6 | Semester | Danach kann ein Master mit meist vier Semestern folgen. | Einstellig. | Mehr als fünf.
+Wie viele ECTS-Punkte braucht man ungefähr für einen Bachelor (sechs Semester)? | 180 | Punkte | Ein Punkt entspricht etwa 25 bis 30 Arbeitsstunden. | Dreistellig. | Weniger als 200.
+In welchem Jahr startete das Erasmus-Austauschprogramm der EU? | 1987 | | Inzwischen haben über 15 Millionen Menschen teilgenommen. | Ende der 1980er. | Zwei Jahre vor dem Mauerfall.
+In welchem Jahr wurde die Bologna-Reform (Bachelor und Master) beschlossen? | 1999 | | In der Stadt mit der ältesten Universität Europas. | Ende der 1990er. | Ein Jahr vor der Jahrtausendwende.
+Wie viele Euro kostet ein Hauptgericht in der Mensa für Studierende ungefähr? | 4 | € | Gäste zahlen meist deutlich mehr. | Einstellig. | Weniger als fünf.
+Wie viele Professorinnen und Professoren gibt es in Deutschland ungefähr (in Tausend)? | 51 | Tausend | Der Frauenanteil liegt bei rund 30 Prozent. | Zweistellig. | Mehr als 50.000.
+Wie viele Doktortitel (Promotionen) werden in Deutschland ungefähr pro Jahr verliehen (in Tausend)? | 28 | Tausend | Besonders viele in der Medizin. | Zweistellig. | Weniger als 30.000.
+Wie viel Prozent eines Jahrgangs beginnen in Deutschland ungefähr ein Studium? | 55 | % | Vor 30 Jahren war es nur rund ein Drittel. | Mehr als die Hälfte. | Weniger als 60 Prozent.
+
+# Zahnbürste, Seife, Parfüm, Bleistift und andere Alltagsdinge
+Wie viele Minuten sollte man laut Zahnärzten mindestens Zähne putzen? | 2 | Minuten | Zweimal am Tag. | Einstellig. | Weniger als drei.
+Nach wie vielen Monaten sollte man die Zahnbürste ungefähr wechseln? | 3 | Monate | Spätestens wenn die Borsten auseinanderstehen. | Einstellig. | Weniger als vier.
+In welchem Jahr kam die erste elektrische Zahnbürste auf den Markt? | 1954 | | Erfunden in der Schweiz. | Mitte der 1950er. | Im Jahr des „Wunders von Bern“.
+Wie viele Sekunden sollte man sich laut Empfehlung mindestens die Hände waschen? | 20 | Sekunden | Etwa so lange, wie man zweimal „Happy Birthday“ singt. | Zweistellig. | Eine runde Zahl.
+Wie viele Jahre alt ist das älteste bekannte Seifenrezept ungefähr (aus Mesopotamien)? | 4500 | Jahre | Es stand auf einer Tontafel. | Vierstellig. | Mehr als 4.000 Jahre.
+Wie viele Kilometer lang ist ungefähr die Linie, die man mit einem einzigen Bleistift ziehen kann? | 56 | km | Ein Bleistift enthält gar kein Blei, sondern Grafit. | Zweistellig. | Mehr als 50.
+Wie viele Kilometer kann man ungefähr mit einem Kugelschreiber schreiben? | 3 | km | Je nach Mine auch deutlich mehr. | Einstellig. | Weniger als vier.
+In welchem Jahr wurde der Radiergummi aus Kautschuk erfunden? | 1770 | | Vorher radierte man mit Brotkrumen. | Im 18. Jahrhundert. | Sechs Jahre vor der US-Unabhängigkeit.
+Wie viele Mal kann man ein Blatt Papier höchstens zur Hälfte falten (Rekord von 2002 mit sehr langem Papier)? | 12 | Mal | Aufgestellt von Britney Gallivan. Mit normalem Papier schafft man meist nur sieben. | Zweistellig. | Mehr als zehn.
+Wie viele Liter Wasser fließen ungefähr pro Minute aus einem normalen Duschkopf? | 12 | Liter | Ein Sparduschkopf schafft es mit rund sechs Litern. | Zweistellig. | Weniger als 15.
+
+# Werbespots, Litfaßsäulen, Slogans und Maskottchen
+In welchem Jahr lief im deutschen Fernsehen der erste Werbespot? | 1956 | | Für Persil – mit Liesl Karlstadt und Beppo Brem. | Mitte der 1950er. | Zwei Jahre nach dem „Wunder von Bern“.
+In welchem Jahr stellte Ernst Litfaß in Berlin die erste Litfaßsäule auf? | 1855 | | Vorher wurden Plakate wild an Hauswände geklebt. | Mitte des 19. Jahrhunderts. | Kurz nach 1850.
+Wie viele Sekunden dauert ein typischer Werbespot im Fernsehen ungefähr? | 30 | Sekunden | Kürzere Spots mit 15 Sekunden werden immer häufiger. | Zweistellig. | Eine runde Zahl.
+Wie viele Minuten Werbung pro Stunde dürfen private Fernsehsender in Deutschland zur Hauptsendezeit im Schnitt höchstens zeigen? | 12 | Minuten | Zwischen 18 und 24 Uhr gilt die Grenze von 20 Prozent der Sendezeit. | Zweistellig. | Weniger als 15.
+Ab wie viel Uhr darf bei ARD und ZDF werktags keine Werbung mehr laufen? | 20 | Uhr | Deshalb läuft die Werbung vor der Tagesschau. | Zweistellig. | Eine runde Zahl.
+In welchem Jahr wurde der Michelin-Mann „Bibendum“ erfunden? | 1898 | | Eines der ältesten Werbemaskottchen der Welt. | Ende des 19. Jahrhunderts. | Kurz vor der Jahrhundertwende.
+In welchem Jahr erschien der Marlboro-Mann zum ersten Mal in der Werbung? | 1954 | | Später wurde Zigarettenwerbung im Fernsehen verboten. | Mitte der 1950er. | Im Jahr des „Wunders von Bern“.
+In welchem Jahr wurde Tabakwerbung im deutschen Fernsehen verboten? | 1975 | | Plakatwerbung für Tabak ist erst seit 2022 weitgehend verboten. | Mitte der 1970er. | Ein Jahr nach dem deutschen WM-Titel von 1974.
+In welchem Jahr gab es die erste Werbung für Coca-Cola mit dem Weihnachtsmann in Rot? | 1931 | | Gezeichnet von Haddon Sundblom – den roten Mantel gab es aber schon vorher. | Anfang der 1930er. | Zur Zeit der Weltwirtschaftskrise.
+In welchem Jahr ging das „HB-Männchen“ zum ersten Mal in der Fernsehwerbung in die Luft? | 1957 | | „Wer wird denn gleich in die Luft gehen?“ | Ende der 1950er. | Ein Jahr nach dem ersten Werbespot im deutschen Fernsehen.
+
+# Verschiedenes
+Wie viele Schülerinnen und Schüler gibt es in Deutschland ungefähr (allgemeinbildende Schulen, in Millionen)? | 8,9 | Millionen | Dazu kommen rund 2,4 Millionen an Berufsschulen. | Fast neun Millionen. | Mehr als acht Millionen.
+Wie viele Schulen gibt es in Deutschland ungefähr (allgemeinbildend)? | 32500 | Schulen | Darunter rund 15.000 Grundschulen. | Fünfstellig. | Mehr als 30.000.
+Wie viele Lehrkräfte gibt es in Deutschland ungefähr (in Tausend)? | 800 | Tausend | Und trotzdem fehlen überall Lehrerinnen und Lehrer. | Dreistellig, in Tausend. | Eine runde Zahl.
+Wie viele Tage Sommerferien haben Schulkinder in Deutschland ungefähr? | 42 | Tage | Etwa sechs Wochen – die Termine wechseln je nach Bundesland. | Weniger als 50. | Mehr als 40.
+Wie viele Schuljahre braucht man in den meisten Bundesländern bis zum Abitur? | 13 | Schuljahre | In einigen Ländern sind es zwölf (G8). | Zweistellig. | Mehr als zehn.
+Wie viele Punkte kann man im Abitur maximal erreichen? | 900 | Punkte | Ab 823 Punkten gibt es die Note 1,0. | Dreistellig. | Eine runde Zahl.
+Wie viele Punkte sind in der Oberstufe die beste Note? | 15 | Punkte | 15 Punkte entsprechen einer glatten 1+. | Zweistellig. | Weniger als 20.
+Wie viel Prozent eines Jahrgangs machen in Deutschland ungefähr Abitur oder Fachabitur? | 50 | % | 1970 waren es nur rund 11 Prozent. | Etwa die Hälfte. | Eine runde Zahl.
+Wie viele Gramm wiegt eine 1-Euro-Münze? | 7,5 | g | Die 2-Euro-Münze wiegt 8,5 Gramm. | Weniger als acht Gramm. | Mehr als sieben Gramm.
+Wie viele Gramm wiegt ein 500-Euro-Schein? | 1,1 | g | Alle Euroscheine wiegen etwa gleich viel – rund ein Gramm. | Etwas mehr als ein Gramm. | Weniger als zwei Gramm.
+Wie viele Kilogramm wiegen eine Million Euro in 500-Euro-Scheinen ungefähr? | 2,2 | kg | In 10-Euro-Scheinen wären es über 70 Kilogramm. | Mehr als zwei Kilogramm. | Weniger als drei Kilogramm.
+Wie viele Kilogramm wiegt eine Waschmaschine ungefähr? | 70 | kg | Schwer wegen des Betongewichts, das sie beim Schleudern ruhig hält. | Zweistellig. | Eine runde Zahl.
+Wie viele Zentimeter lang ist ein Euro-Geldschein über 50 Euro? | 14 | cm | Je größer der Wert, desto größer der Schein. | Zweistellig. | Weniger als 15 cm.
+Wie viele Millimeter Durchmesser hat eine 2-Euro-Münze? | 25,75 | mm | Die größte Euromünze. | Mehr als 25 Millimeter. | Weniger als 26 Millimeter.
+Wie viele Zentimeter lang ist ein Bleistift (neu, ungespitzt) ungefähr? | 17,5 | cm | Damit kann man eine rund 56 km lange Linie ziehen. | Mehr als 15 cm. | Weniger als 20 cm.
+Wie viele Zentimeter lang ist ein Standard-Lineal in der Schule meist? | 30 | cm | Für das Federmäppchen gibt es auch 15-cm-Lineale. | Zweistellig. | Eine runde Zahl.
+Wie viele Meter hoch ist eine normale Zimmerdecke in einer Neubauwohnung ungefähr? | 2,5 | m | In Altbauten sind es oft über drei Meter. | Mehr als zwei Meter. | Weniger als drei Meter.
+Wie viele Quadratmeter hat eine durchschnittliche Wohnung in Deutschland ungefähr? | 92 | m² | Pro Kopf sind es rund 47 Quadratmeter. | Zweistellig. | Mehr als 90.
+Wie viele Quadratmeter Wohnfläche hat ein Mensch in Deutschland im Schnitt ungefähr? | 47 | m² | 1990 waren es nur rund 35 Quadratmeter. | Zweistellig. | Weniger als 50.
+Wie viele Zentimeter Seitenlänge hat ein Post-it-Zettel (Standard)? | 7,6 | cm | Genau drei Zoll. | Weniger als zehn Zentimeter. | Mehr als sieben Zentimeter.
+Wie viele Millimeter dick ist eine Kreditkarte? | 0,76 | mm | Alle Bankkarten haben genau dieselbe Größe. | Weniger als ein Millimeter. | Drei Viertel Millimeter – ungefähr.
+Wie viele Millimeter breit ist eine Kreditkarte? | 85,6 | mm | Und 53,98 mm hoch – genormt nach ISO. | Mehr als 80 mm. | Weniger als 90 mm.
+Wie viele Minuten braucht ein Mensch im Schnitt zum Duschen ungefähr? | 8 | Minuten | Pro Minute fließen rund zehn Liter Wasser. | Einstellig. | Weniger als zehn Minuten.
+Wie viele Minuten pro Tag verbringen Menschen in Deutschland im Schnitt ungefähr mit Essen? | 100 | Minuten | Inklusive aller Mahlzeiten. | Dreistellig. | Eine runde Zahl.
+Wie viele Wochen Mutterschutz gibt es in Deutschland nach der Geburt normalerweise? | 8 | Wochen | Vor der Geburt sind es sechs Wochen. | Einstellig. | Mehr als sieben.
+Wie viele Monate Elterngeld können Eltern zusammen höchstens bekommen (Basiselterngeld)? | 14 | Monate | Wenn beide Elternteile sich beteiligen. | Zweistellig. | Mehr als ein Jahr.
+Wie viele Kilogramm Haushaltsabfall erzeugt ein Mensch in Deutschland ungefähr pro Jahr? | 430 | kg | Inklusive Biomüll, Papier und Verpackungen. | Dreistellig. | Mehr als 400.
+Wie viel Prozent der Einwegflaschen mit Pfand werden in Deutschland ungefähr zurückgegeben? | 98 | % | Ein Spitzenwert in Europa. | Fast alle. | Mehr als 95 Prozent.
+In welchem Jahr wurde das Einwegpfand in Deutschland eingeführt? | 2003 | | Damals noch unter großem Protest des Handels. | Anfang der 2000er. | Drei Jahre nach der Jahrtausendwende.
+Wie oft kann eine Glas-Mehrwegflasche ungefähr wiederbefüllt werden? | 50 | Mal | Plastik-Mehrwegflaschen schaffen rund 20 Durchgänge. | Zweistellig. | Eine runde Zahl.
+Wie viele Jahre braucht eine Aluminiumdose ungefähr, um in der Natur zu zerfallen? | 200 | Jahre | Dabei lässt sich Aluminium fast unendlich oft recyceln. | Dreistellig. | Eine runde Zahl.
+Wie viel Prozent Energie spart recyceltes Aluminium gegenüber neuem ungefähr? | 95 | % | Deshalb lohnt sich das Sammeln von Dosen besonders. | Fast alles. | Mehr als 90 Prozent.
+Wie oft kann Papier ungefähr recycelt werden, bevor die Fasern zu kurz sind? | 7 | Mal | Danach wird frisches Holz gebraucht. | Einstellig. | Mehr als fünf.
+In welchem Jahr wurden in Deutschland die heutigen Postleitzahlen eingeführt? | 1993 | | Nach der Wiedervereinigung mussten alle Postleitzahlen neu vergeben werden. | Anfang der 1990er. | Drei Jahre nach der Wiedervereinigung.
+Wie viele Briefe stellt die Deutsche Post ungefähr pro Werktag zu (in Millionen)? | 45 | Millionen | Die Zahl sinkt seit Jahren durch E-Mails. | Zweistellig. | Mehr als 40 Millionen.
+Wie viele Pakete stellt DHL in Deutschland an einem normalen Werktag ungefähr zu (in Millionen)? | 6 | Millionen | In der Vorweihnachtszeit deutlich mehr. | Einstellig. | Mehr als fünf Millionen.
+Wie viele Briefkästen gibt es in Deutschland ungefähr (in Tausend)? | 108 | Tausend | Die meisten sind gelb – in Bayern früher auch blau. | Dreistellig. | Mehr als 100.000.
+Wie viele Briefe bekommt das Weihnachtspostamt in Himmelpfort ungefähr pro Jahr (in Tausend)? | 300 | Tausend | Jeder Brief mit Absender bekommt eine Antwort vom Weihnachtsmann. | Dreistellig. | Eine runde Zahl.
+Wie viele Minuten hören Menschen in Deutschland pro Tag ungefähr Radio? | 180 | Minuten | Drei Stunden – vor allem im Auto und bei der Arbeit. | Dreistellig. | Mehr als zwei Stunden.
+Wie viele Tageszeitungen gibt es in Deutschland ungefähr? | 300 | Zeitungen | Viele davon sind regionale Ausgaben derselben Verlage. | Dreistellig. | Eine runde Zahl.
+Wie viele Tage braucht ein Brief in Deutschland seit 2025 laut Vorgabe höchstens in 95 Prozent der Fälle? | 3 | Tage | Vorher sollte er meist schon am nächsten Werktag ankommen. | Einstellig. | Weniger als vier.

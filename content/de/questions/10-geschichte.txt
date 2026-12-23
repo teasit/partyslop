@@ -1,0 +1,281 @@
+# Eingebaute Fragen – Format: Frage | Antwort | Einheit | Info | Hinweis 1 | Hinweis 2
+# Hinweis 1 gibt Kontext oder einen Vergleich, Hinweis 2 grenzt deutlicher ein (beide nur für Quiz Poker).
+@titel: Geschichtsstunde
+@beschreibung: Von der Antike bis heute, berühmte Leute und Kriminalfälle
+@icon: ⏳
+@reihenfolge: 10
+
+# Erfindungen, Bauwerke und große Momente in Zahlen
+In welchem Jahr sank die Titanic? | 1912 | | Sie sank in der Nacht zum 15. April auf ihrer Jungfernfahrt. | Vor dem Ersten Weltkrieg. | Zwischen 1910 und 1915.
+Wie viele Jahre dauerte der Hundertjährige Krieg zwischen England und Frankreich tatsächlich? | 116 | Jahre | Von 1337 bis 1453 – mit langen Pausen. | Mehr als 100 Jahre. | Weniger als 120 Jahre.
+In welchem Jahr druckte Gutenberg seine berühmte Bibel ungefähr fertig? | 1454 | | Rund 180 Exemplare wurden gedruckt, knapp 50 existieren noch. | Im 15. Jahrhundert. | Wenige Jahrzehnte vor der Entdeckung Amerikas (1492).
+Wie viele Jahre stand die Berliner Mauer? | 28 | Jahre | Vom 13. August 1961 bis zum 9. November 1989. | Weniger als 30 Jahre. | Mehr als 25 Jahre.
+Wie hoch war die Cheops-Pyramide ursprünglich ungefähr? | 147 | m | Heute misst sie noch etwa 139 m. | Fast 4.000 Jahre lang das höchste Bauwerk der Welt. | Knapp 150 m.
+Wie viele Steinblöcke wurden für die Cheops-Pyramide ungefähr verbaut? | 2300000 | Blöcke | Im Schnitt wiegt jeder Block rund 2,5 Tonnen. | Mehr als eine Million. | Weniger als drei Millionen.
+Wie viele Tage dauerte die Reise von Kolumbus' erster Überfahrt nach Amerika (von den Kanaren bis zur Landung)? | 36 | Tage | Er legte am 6. September 1492 auf La Gomera ab und landete am 12. Oktober. | Mehr als ein Monat. | Weniger als sechs Wochen.
+In welchem Jahr wurde der Euro als Bargeld in Deutschland eingeführt? | 2002 | | Als Buchgeld gab es ihn schon seit 1999. | Anfang der 2000er. | Am 1. Januar.
+Wie viele Jahre regierte Queen Elizabeth II.? | 70 | Jahre | Von 1952 bis 2022 – die längste Regentschaft der britischen Geschichte. | Mehr als 60 Jahre. | Weniger als 75 Jahre.
+Wie viele Sitzplätze hat das Kolosseum in Rom ungefähr gehabt? | 50000 | Plätze | Fertiggestellt im Jahr 80 n. Chr. | Mehr als 30.000. | Etwa so viele wie ein großes Fußballstadion heute.
+
+# Jahreszahlen und Zahlen aus der Geschichte
+In welchem Jahr entdeckte Christoph Kolumbus Amerika? | 1492 | | Er landete auf einer Insel der Bahamas und glaubte, in Indien zu sein. | Ende des 15. Jahrhunderts. | In den 1490ern.
+In welchem Jahr schlug Martin Luther der Überlieferung nach seine Thesen an? | 1517 | | Daran erinnert der Reformationstag am 31. Oktober. | Anfang des 16. Jahrhunderts. | Gut eine Generation nach der Entdeckung Amerikas.
+In welchem Jahr wurde Karl der Große zum Kaiser gekrönt? | 800 | | In Rom, am ersten Weihnachtstag. | Am Weihnachtstag in Rom. | Eine sehr runde Zahl.
+In welchem Jahr brach der Vesuv aus und begrub Pompeji? | 79 | | Die Stadt wurde erst im 18. Jahrhundert wiederentdeckt. | Im ersten Jahrhundert nach Christus. | Zweistellig.
+In welchem Jahr endete der Dreißigjährige Krieg? | 1648 | | Mit dem Westfälischen Frieden in Münster und Osnabrück. | Er begann 1618. | Mitte des 17. Jahrhunderts.
+In welchem Jahr begann die Französische Revolution mit dem Sturm auf die Bastille? | 1789 | | Der 14. Juli ist bis heute Frankreichs Nationalfeiertag. | Ende des 18. Jahrhunderts. | In den 1780ern.
+In welchem Jahr unterzeichneten die USA ihre Unabhängigkeitserklärung? | 1776 | | Am 4. Juli – dem heutigen Nationalfeiertag. | Im letzten Viertel des 18. Jahrhunderts. | 13 Jahre vor der Französischen Revolution.
+In welchem Jahr wurde das Deutsche Kaiserreich gegründet? | 1871 | | Wilhelm I. wurde im Spiegelsaal von Versailles zum Kaiser ausgerufen. | Nach dem Deutsch-Französischen Krieg. | Im letzten Drittel des 19. Jahrhunderts.
+In welchem Jahr begann der Erste Weltkrieg? | 1914 | | Auslöser war das Attentat von Sarajevo im Juni. | Vor über 100 Jahren. | Kurz nach 1910.
+In welchem Jahr endete der Zweite Weltkrieg in Europa? | 1945 | | Am 8. Mai mit der bedingungslosen Kapitulation Deutschlands. | Mitte des 20. Jahrhunderts. | Kurz vor 1950.
+In welchem Jahr trat die DDR der Bundesrepublik bei? | 1990 | | Am 3. Oktober – dem Tag der Deutschen Einheit. | Ein Jahr nach dem Mauerfall. | Eine runde Zahl.
+In welchem Jahr wurde die DDR gegründet? | 1949 | | Am 7. Oktober, wenige Monate nach der Bundesrepublik. | Im selben Jahr wie die Bundesrepublik. | Kurz vor 1950.
+In welchem Jahr begann der Bau der Berliner Mauer? | 1961 | | In der Nacht zum 13. August. | Anfang der 1960er. | Im selben Jahr flog Gagarin als erster Mensch ins All.
+In welchem Jahr wurde John F. Kennedy ermordet? | 1963 | | Am 22. November in Dallas. | Wenige Monate nach seiner Berlin-Rede („Ich bin ein Berliner“). | Anfang der 1960er.
+In welchem Jahr fiel die Atombombe auf Hiroshima? | 1945 | | Am 6. August, drei Tage später folgte Nagasaki. | Kurz vor dem Ende des Zweiten Weltkriegs. | Mitte des 20. Jahrhunderts.
+In welchem Jahr ereignete sich die Reaktorkatastrophe von Tschernobyl? | 1986 | | Am 26. April in der heutigen Ukraine. | Mitte der 1980er. | Im selben Jahr war der Halleysche Komet zu sehen.
+In welchem Jahr ereignete sich die Atomkatastrophe von Fukushima? | 2011 | | Ausgelöst durch ein Erdbeben und einen Tsunami am 11. März. | Danach beschloss Deutschland den Atomausstieg. | Anfang der 2010er.
+In welchem Jahr wurden die letzten drei deutschen Atomkraftwerke abgeschaltet? | 2023 | | Am 15. April: Isar 2, Emsland und Neckarwestheim 2. | Später als ursprünglich geplant (Ende 2022). | Im 2020er-Jahrzehnt.
+In welchem Jahr wurde Angela Merkel zum ersten Mal Bundeskanzlerin? | 2005 | | Sie regierte 16 Jahre lang bis Dezember 2021. | Mitte der 2000er. | Sie regierte 16 Jahre.
+Wie viele Jahre war Helmut Kohl Bundeskanzler? | 16 | Jahre | Von 1982 bis 1998 – länger als alle anderen. | Genauso lang wie Angela Merkel. | Mehr als 15.
+Wie viele Bundeskanzler hatte die Bundesrepublik Deutschland bis Friedrich Merz (einschließlich)? | 10 | Kanzler | Adenauer, Erhard, Kiesinger, Brandt, Schmidt, Kohl, Schröder, Merkel, Scholz und Merz. | Die erste Kanzlerin war die achte Person im Amt. | Zweistellig.
+Wie viele Jahre war Konrad Adenauer bei seinem Amtsantritt als Bundeskanzler alt? | 73 | Jahre | Er blieb 14 Jahre im Amt, bis er 87 war. | Älter als jeder spätere Kanzler beim Amtsantritt. | Über 70.
+Wie viele Tage dauerte die Berliner Luftbrücke ungefähr? | 462 | Tage | Vom Juni 1948 bis September 1949 versorgten „Rosinenbomber“ West-Berlin aus der Luft. | Mehr als ein Jahr. | Etwa 15 Monate.
+Wie viele Menschen starben ungefähr beim Untergang der Titanic? | 1500 | Menschen | Von rund 2.200 Menschen an Bord überlebten etwa 700. | Mehr als 1.000. | Etwa zwei Drittel der Menschen an Bord.
+Wie viele Rettungsboote hatte die Titanic? | 20 | Boote | Platz für nur etwa 1.180 Menschen – das war damals sogar legal. | Zu wenig für alle an Bord. | Eine runde Zahl.
+Wie viele Meter lang war die Titanic ungefähr? | 269 | m | Damals das größte bewegliche von Menschen gebaute Objekt. | Länger als zweieinhalb Fußballfelder. | Weniger als 300 Meter.
+Wie viele Jahre dauerte der Bau der Cheops-Pyramide ungefähr? | 20 | Jahre | So schätzte es schon der griechische Geschichtsschreiber Herodot. | Weniger als ein Vierteljahrhundert. | Eine runde Zahl.
+Wie viele Jahre regierte Ludwig XIV., der „Sonnenkönig“? | 72 | Jahre | Länger als jeder andere Monarch eines großen europäischen Staates. | Er wurde schon mit vier Jahren König. | Mehr als 70 Jahre.
+Wie viele Jahre regierte Kaiser Franz Joseph I. von Österreich? | 68 | Jahre | Von 1848 bis zu seinem Tod 1916 – „Sisi“ war seine Frau. | Mehr als 60 Jahre. | Weniger als Ludwig XIV. (72).
+Wie viele Frauen hatte König Heinrich VIII. von England? | 6 | Frauen | Zwei davon ließ er hinrichten. | Für eine Scheidung brach er sogar mit dem Papst. | Mehr als vier.
+In welchem Jahr fand die Schlacht von Waterloo statt? | 1815 | | Napoleons endgültige Niederlage gegen Wellington und Blücher. | Anfang des 19. Jahrhunderts. | Im selben Jahr endete der Wiener Kongress.
+In welchem Jahr landeten die Alliierten in der Normandie (D-Day)? | 1944 | | Am 6. Juni – die größte Landungsoperation der Geschichte. | Ein Jahr vor Kriegsende. | Mitte der 1940er.
+In welchem Jahr wurde die UNO gegründet? | 1945 | | Gründungsmitglieder waren 51 Staaten. | Direkt nach dem Zweiten Weltkrieg. | Mitte des 20. Jahrhunderts.
+In welchem Jahr wurde die Europäische Union mit dem Vertrag von Maastricht gegründet? | 1993 | | Der Vertrag wurde 1992 unterschrieben und trat im November 1993 in Kraft. | Anfang der 1990er. | Im selben Jahr bekam Deutschland fünfstellige Postleitzahlen.
+In welchem Jahr endete die Apartheid in Südafrika mit der Wahl Nelson Mandelas zum Präsidenten? | 1994 | | Mandela hatte zuvor 27 Jahre im Gefängnis gesessen. | Mitte der 1990er. | Vier Jahre nach Mandelas Freilassung.
+Wie viele Jahre saß Nelson Mandela im Gefängnis? | 27 | Jahre | Davon 18 Jahre auf der Gefängnisinsel Robben Island. | Mehr als ein Vierteljahrhundert. | Weniger als 30.
+In welchem Jahr endete der Vietnamkrieg mit dem Fall Saigons? | 1975 | | Saigon heißt heute Ho-Chi-Minh-Stadt. | Mitte der 1970er. | Im selben Jahrzehnt wie der erste Star-Wars-Film.
+In welchem Jahr brach die Sowjetunion auseinander? | 1991 | | Am 25. Dezember trat Michail Gorbatschow zurück. | Kurz nach der deutschen Wiedervereinigung. | Anfang der 1990er.
+In welchem Jahr wurde Rom der Legende nach gegründet (vor Christus)? | 753 | v. Chr. | Merkspruch: „Sieben-fünf-drei – Rom schlüpft aus dem Ei.“ | Es gibt einen bekannten Merkspruch mit einem Ei. | Dreistellig.
+In welchem Jahr wurde Julius Caesar ermordet (vor Christus)? | 44 | v. Chr. | An den Iden des März – dem 15. März. | Weniger als 50 Jahre vor Christi Geburt. | Zweistellig.
+In welchem Jahr fand die Varusschlacht im Teutoburger Wald statt? | 9 | n. Chr. | Germanen unter Arminius besiegten drei römische Legionen. | Kurz nach Christi Geburt. | Einstellig.
+Wie viele Kilometer lang war der Limes, die Grenze des Römischen Reichs in Deutschland, ungefähr? | 550 | km | Der Obergermanisch-Raetische Limes ist heute UNESCO-Welterbe. | Mehr als 500 km. | Ungefähr von Koblenz bis Regensburg.
+Wie viele Jahre bestand das Weströmische Reich nach der Reichsteilung von 395 noch? | 81 | Jahre | 476 setzte Odoaker den letzten Kaiser Romulus Augustulus ab. | Weniger als ein Jahrhundert. | Mehr als 75 Jahre.
+In welchem Jahr eroberten die Osmanen Konstantinopel? | 1453 | | Das Ende des Byzantinischen Reichs – heute heißt die Stadt Istanbul. | Mitte des 15. Jahrhunderts. | Kurz bevor Gutenberg seine Bibel fertig druckte.
+Wie viele Jahre dauerte der Siebenjährige Krieg tatsächlich? | 7 | Jahre | Von 1756 bis 1763 – anders als beim Hundertjährigen Krieg passt der Name. | Er begann 1756. | Einstellig.
+In welchem Jahr wurde die erste Eisenbahnstrecke Deutschlands eröffnet (Nürnberg–Fürth)? | 1835 | | Die Lok hieß „Adler“. | Die Lok hieß „Adler“. | In den 1830ern.
+Wie viele Kilometer lang war die erste deutsche Eisenbahnstrecke von Nürnberg nach Fürth ungefähr? | 6 | km | Die Fahrt dauerte etwa neun Minuten. | Weniger als zehn Kilometer. | Einstellig.
+In welchem Jahr fuhr Bertha Benz die erste Fernfahrt mit einem Automobil? | 1888 | | Von Mannheim nach Pforzheim – rund 106 km, Benzin kaufte sie in der Apotheke. | Zwei Jahre nach dem Patent ihres Mannes Carl (1886). | Ende der 1880er.
+In welchem Jahr fand der erste Flug eines Zeppelins statt? | 1900 | | Am Bodensee bei Friedrichshafen. | Um die Jahrhundertwende. | Kurz vor dem ersten Motorflug der Brüder Wright (1903).
+In welchem Jahr explodierte das Luftschiff „Hindenburg“ in Lakehurst? | 1937 | | Das Unglück beendete die Ära der großen Passagier-Luftschiffe. | In den 1930ern. | Zwei Jahre vor dem Zweiten Weltkrieg.
+
+# Antike, Mittelalter und frühe Neuzeit
+Wie viele Weltwunder der Antike gab es? | 7 | Weltwunder | Nur die Pyramiden von Gizeh stehen heute noch. | Einstellig. | Mehr als sechs.
+Wie viele Jahre ist die Cheops-Pyramide ungefähr alt? | 4500 | Jahre | Sie war fast 4.000 Jahre lang das höchste Bauwerk der Welt. | Vierstellig. | Mehr als 4.000 Jahre.
+Wie viele Jahre war die Cheops-Pyramide ungefähr das höchste Bauwerk der Welt? | 3800 | Jahre | Erst die Kathedrale von Lincoln war um 1311 höher. | Vierstellig. | Fast 4.000 Jahre.
+Wie viele Jahre alt wurde Tutanchamun ungefähr? | 19 | Jahre | Berühmt wurde er erst durch sein fast unversehrtes Grab, entdeckt 1922. | Noch ein Teenager. | Weniger als 20 Jahre.
+In welchem Jahr entdeckte Howard Carter das Grab des Tutanchamun? | 1922 | | Im Tal der Könige – mit über 5.000 Grabbeigaben. | In den 1920ern. | Kurz nach dem Ersten Weltkrieg.
+Wie viele Kilogramm wiegt die goldene Totenmaske des Tutanchamun ungefähr? | 10 | kg | Aus massivem Gold, mit Edelsteinen besetzt. | Zweistellig. | Eine runde Zahl.
+Wie viele Götter hatte der griechische Olymp (die Olympischen Götter)? | 12 | Götter | Angeführt von Zeus. | Zweistellig. | Weniger als 15.
+Wie viele Jahre dauerte der Trojanische Krieg laut der Sage? | 10 | Jahre | Er endete mit dem Trick des hölzernen Pferdes. | Zweistellig. | Eine runde Zahl.
+Wie viele Jahre irrte Odysseus nach dem Trojanischen Krieg umher? | 10 | Jahre | Genauso lange, wie der Krieg selbst gedauert hatte. | Zweistellig. | So lange wie der Trojanische Krieg.
+In welchem Jahr fanden laut Überlieferung die ersten Olympischen Spiele der Antike statt (v. Chr.)? | 776 | v. Chr. | Damals gab es nur einen Wettkampf: einen Lauf über rund 192 Meter. | Dreistellig. | Im 8. Jahrhundert vor Christus.
+Wie viele Zuschauer passten ungefähr in den Circus Maximus in Rom? | 150000 | Zuschauer | Hier fanden Wagenrennen statt. | Sechsstellig. | Mehr als im Kolosseum.
+Wie viele Jahre dauerte der Bau des Kolosseums ungefähr? | 8 | Jahre | Eröffnet im Jahr 80 n. Chr. mit 100 Tagen Spielen. | Einstellig. | Weniger als zehn Jahre.
+Wie viele Kilometer Straßen hatte das Römische Reich ungefähr (befestigte Straßen)? | 80000 | km | „Alle Wege führen nach Rom.“ | Fünfstellig. | Eine runde Zahl.
+Wie viele Kilometer lang war der Hadrianswall in England ungefähr? | 117 | km | Er sollte die Pikten im Norden fernhalten. | Dreistellig. | Mehr als 100 km.
+Wie viele Soldaten hatte eine römische Legion ungefähr? | 5000 | Soldaten | Unterteilt in Kohorten und Zenturien. | Vierstellig. | Eine runde Zahl.
+Wie viele Soldaten führte ein römischer Zenturio ungefähr? | 80 | Soldaten | Trotz des Namens nicht hundert. | Zweistellig. | Weniger als der Name vermuten lässt.
+Wie viele Jahre regierte Kaiser Augustus ungefähr? | 41 | Jahre | Von 27 v. Chr. bis 14 n. Chr. – nach ihm ist der August benannt. | Mehr als 40 Jahre. | Weniger als 45 Jahre.
+In welchem Jahr endete das Weströmische Reich? | 476 | | Der letzte Kaiser Romulus Augustulus wurde abgesetzt. | Im 5. Jahrhundert. | Dreistellig.
+In welchem Jahr wurde Otto der Große zum Kaiser gekrönt? | 962 | | Damit begann das Heilige Römische Reich. | Im 10. Jahrhundert. | Dreistellig.
+Wie viele Jahre bestand das Heilige Römische Reich Deutscher Nation ungefähr? | 844 | Jahre | Von 962 bis 1806 – aufgelöst unter dem Druck Napoleons. | Dreistellig. | Mehr als 800 Jahre.
+In welchem Jahr begann der erste Kreuzzug? | 1096 | | Er endete 1099 mit der Eroberung Jerusalems. | Ende des 11. Jahrhunderts. | Kurz vor 1100.
+Wie viele große Kreuzzüge zählt man üblicherweise? | 7 | Kreuzzüge | Je nach Zählweise auch acht oder neun. | Einstellig. | Weniger als zehn.
+In welchem Jahr unterzeichnete der englische König die Magna Carta? | 1215 | | Sie gilt als Vorläufer moderner Grundrechte. | Anfang des 13. Jahrhunderts. | Kurz nach 1200.
+Wie viel Prozent der Bevölkerung Europas starb ungefähr an der Pest (1347–1351)? | 40 | % | Je nach Schätzung ein Drittel bis die Hälfte. | Etwa ein Drittel bis die Hälfte. | Eine runde Zahl.
+In welchem Jahr erreichte die Pest Europa? | 1347 | | Mit Schiffen aus dem Schwarzen Meer nach Sizilien. | Mitte des 14. Jahrhunderts. | Kurz vor 1350.
+Wie viele Kilogramm wog eine Ritterrüstung im Spätmittelalter ungefähr? | 25 | kg | Leichter als viele denken – Ritter konnten darin sogar rennen. | Zweistellig. | Weniger als 30 kg.
+Wie viele Jahre dauerte die Ausbildung zum Ritter ungefähr (vom Pagen an)? | 14 | Jahre | Mit sieben Page, mit 14 Knappe, mit 21 Ritterschlag. | Zweistellig. | Ritterschlag mit etwa 21 Jahren.
+Wie viele Burgen gab es im mittelalterlichen Deutschland ungefähr? | 20000 | Burgen | Viele sind heute Ruinen oder ganz verschwunden. | Fünfstellig. | Eine runde Zahl.
+Wie viele Jahre dauerte der Bau des Straßburger Münsters ungefähr? | 424 | Jahre | Von 1015 bis 1439 – es war über 200 Jahre das höchste Gebäude der Welt. | Dreistellig. | Mehr als 400 Jahre.
+Wie viele Meter hoch ist das Straßburger Münster? | 142 | m | Von 1647 bis 1874 das höchste Gebäude der Welt. | Mehr als 140 Meter. | Weniger als 150 Meter.
+In welchem Jahr segelte Vasco da Gama als erster Europäer auf dem Seeweg nach Indien? | 1498 | | Um die Südspitze Afrikas herum. | Ende des 15. Jahrhunderts. | Sechs Jahre nach Kolumbus' erster Fahrt.
+Wie viele Jahre dauerte die erste Weltumsegelung (Magellan-Expedition)? | 3 | Jahre | Von 1519 bis 1522 – Magellan selbst kam unterwegs ums Leben. | Einstellig. | Weniger als vier Jahre.
+Wie viele der rund 270 Seeleute der Magellan-Expedition kehrten ungefähr zurück? | 18 | Seeleute | Mit nur einem von fünf Schiffen, der „Victoria“. | Zweistellig. | Weniger als 20.
+In welchem Jahr eroberte Hernán Cortés das Aztekenreich? | 1521 | | Die Hauptstadt Tenochtitlán ist das heutige Mexiko-Stadt. | Anfang des 16. Jahrhunderts. | Vier Jahre nach Luthers Thesen.
+In welchem Jahr fand der Bauernkrieg in Deutschland seinen Höhepunkt? | 1525 | | Rund 70.000 Bauern verloren ihr Leben. | Anfang des 16. Jahrhunderts. | Acht Jahre nach Luthers Thesen.
+In welchem Jahr starb Leonardo da Vinci? | 1519 | | In Frankreich, im Schloss Clos Lucé bei Amboise. | Anfang des 16. Jahrhunderts. | Zwei Jahre nach Luthers Thesen.
+Wie viele Jahre arbeitete Leonardo da Vinci ungefähr an der Mona Lisa? | 16 | Jahre | Er trug das Bild bis zu seinem Tod mit sich herum. | Zweistellig. | Mehr als 15 Jahre.
+Wie viele Jahre regierte Elisabeth I. von England? | 44 | Jahre | Von 1558 bis 1603 – das „Elisabethanische Zeitalter“. | Mehr als 40 Jahre. | Weniger als 45 Jahre.
+In welchem Jahr besiegte England die spanische Armada? | 1588 | | Ein Sturm half den Engländern zusätzlich. | Ende des 16. Jahrhunderts. | Zwischen 1580 und 1590.
+Wie viele Hexenprozesse gab es in Europa ungefähr (15. bis 18. Jahrhundert)? | 100000 | Prozesse | Etwa die Hälfte endete mit einer Hinrichtung. | Sechsstellig. | Eine runde Zahl.
+
+# Deutsche Geschichte von 1945 bis heute
+In welchem Jahr wurde die D-Mark eingeführt? | 1948 | | Mit der Währungsreform in den Westzonen am 20. Juni. | Kurz nach dem Zweiten Weltkrieg. | Ein Jahr vor der Gründung der Bundesrepublik.
+Wie viele Deutsche Mark bekam jeder Bürger bei der Währungsreform 1948 als „Kopfgeld“ zuerst? | 40 | DM | Später kamen noch einmal 20 DM dazu. | Zweistellig. | Eine runde Zahl.
+In welchem Jahr gab es den Volksaufstand in der DDR? | 1953 | | Am 17. Juni – bis 1990 war das im Westen Feiertag. | Anfang der 1950er. | Vier Jahre nach der Gründung der DDR.
+In welchem Jahr trat die Bundesrepublik der NATO bei? | 1955 | | Im selben Jahr wurde die Bundeswehr gegründet. | Mitte der 1950er. | Zehn Jahre nach Kriegsende.
+In welchem Jahr kehrten die letzten deutschen Kriegsgefangenen aus der Sowjetunion zurück? | 1956 | | Nach Verhandlungen von Konrad Adenauer in Moskau 1955. | Mitte der 1950er. | Elf Jahre nach Kriegsende.
+In welchem Jahr wurden die Römischen Verträge unterzeichnet – der Beginn der EWG? | 1957 | | Gründungsmitglieder waren sechs Länder, darunter die Bundesrepublik. | Ende der 1950er. | Im selben Jahr startete Sputnik.
+Wie viele Gründungsmitglieder hatte die Europäische Wirtschaftsgemeinschaft (EWG)? | 6 | Länder | Deutschland, Frankreich, Italien, Belgien, Niederlande und Luxemburg. | Einstellig. | Mehr als fünf.
+Wie viele Menschen flohen ungefähr von 1949 bis zum Mauerbau 1961 aus der DDR in den Westen (in Millionen)? | 2,7 | Millionen | Vor allem junge, gut ausgebildete Menschen. | Mehr als zwei Millionen. | Weniger als drei Millionen.
+Wie viele Menschen starben nach heutigem Forschungsstand an der Berliner Mauer ungefähr? | 140 | Menschen | Laut Zentrum für Zeithistorische Forschung mindestens 140. | Dreistellig. | Weniger als 150.
+Wie viele Meter hoch war die Berliner Mauer ungefähr (Grenzmauer 75)? | 3,6 | m | Oben war ein Rohr, damit man sich nicht festhalten konnte. | Mehr als drei Meter. | Weniger als vier Meter.
+Wie viele Kilometer lang war die innerdeutsche Grenze ungefähr? | 1400 | km | Von der Ostsee bis zur tschechoslowakischen Grenze. | Vierstellig. | Weniger als 1.500 km.
+In welchem Jahr hielt John F. Kennedy seine „Ich bin ein Berliner“-Rede? | 1963 | | Vor dem Rathaus Schöneberg. | Anfang der 1960er. | Zwei Jahre nach dem Mauerbau.
+In welchem Jahr kniete Willy Brandt in Warschau? | 1970 | | Vor dem Denkmal für die Helden des Ghettos. | Ein Jahr nach seinem Amtsantritt als Kanzler. | Eine runde Jahreszahl.
+In welchem Jahr fanden die Olympischen Sommerspiele in München statt? | 1972 | | Überschattet vom Attentat auf die israelische Mannschaft. | Anfang der 1970er. | Zwei Jahre vor der Fußball-WM in Deutschland.
+In welchem Jahr traten beide deutschen Staaten der UNO bei? | 1973 | | Gemeinsam am 18. September. | Anfang der 1970er. | Ein Jahr nach den Spielen von München.
+In welchem Jahr endete die Entführung der „Landshut“ in Mogadischu? | 1977 | | Im „Deutschen Herbst“ – die GSG 9 befreite alle Geiseln. | Ende der 1970er. | Fünf Jahre nach den Spielen in München.
+In welchem Jahr gab es in der Bundesrepublik den ersten autofreien Sonntag (Ölkrise)? | 1973 | | Insgesamt gab es vier autofreie Sonntage. | Anfang der 1970er. | Im selben Jahr wie der UNO-Beitritt.
+In welchem Jahr zogen die Grünen zum ersten Mal in den Bundestag ein? | 1983 | | Mit Strickpullovern und Sonnenblumen. | In den 1980ern. | Ein Jahr nach Helmut Kohls Amtsantritt.
+An welchem Tag im November 1989 fiel die Berliner Mauer? | 9 | November | Am 9. November 1989 – ein Schicksalstag der deutschen Geschichte. | Einstellig. | Kurz nach Monatsanfang.
+Wie viele Menschen demonstrierten am 9. Oktober 1989 in Leipzig ungefähr? | 70000 | Menschen | „Wir sind das Volk!“ – die Polizei griff nicht ein. | Fünfstellig. | Eine runde Zahl.
+Wie viele Menschen demonstrierten am 4. November 1989 auf dem Berliner Alexanderplatz ungefähr? | 500000 | Menschen | Die größte nicht staatlich gelenkte Demonstration der DDR. | Sechsstellig. | Mehr als 300.000.
+Wie viele D-Mark „Begrüßungsgeld“ bekamen DDR-Bürger beim Besuch im Westen? | 100 | DM | Einmal pro Jahr – nach dem Mauerfall standen Tausende vor den Banken. | Dreistellig. | Eine runde Zahl.
+In welchem Jahr kam die Währungsunion – die D-Mark in die DDR? | 1990 | | Am 1. Juli, drei Monate vor der Einheit. | Im Jahr der Einheit. | Eine runde Jahreszahl.
+Wie viele Jahre bestand die DDR ungefähr? | 41 | Jahre | Vom 7. Oktober 1949 bis zum 3. Oktober 1990. | Mehr als 40 Jahre. | Weniger als 45.
+Wie viele Einwohner hatte die DDR 1989 ungefähr (in Millionen)? | 16,4 | Millionen | Die Bundesrepublik hatte damals rund 62 Millionen. | Mehr als 15 Millionen. | Weniger als 17 Millionen.
+Wie viele Jahre wartete man in der DDR ungefähr auf einen Trabant? | 12 | Jahre | Manche bestellten gleich bei der Geburt ihrer Kinder einen. | Zweistellig. | Mehr als zehn Jahre.
+Wie viele PS hatte ein Trabant 601 ungefähr? | 26 | PS | Mit Zweitaktmotor und Karosserie aus Duroplast. | Zweistellig. | Weniger als 30.
+Wie viele Trabis wurden ungefähr gebaut (in Millionen)? | 3 | Millionen | Von 1957 bis 1991 in Zwickau. | Einstellig, in Millionen. | Mehr als zwei Millionen.
+Wie viele inoffizielle Mitarbeiter hatte die Stasi 1989 ungefähr (in Tausend)? | 189 | Tausend | Dazu kamen über 90.000 hauptamtliche Mitarbeiter. | Dreistellig, in Tausend. | Weniger als 200.000.
+Wie viele Kilometer Akten hinterließ die Stasi ungefähr? | 111 | km | Dazu kommen Millionen Fotos und Tonbänder. | Dreistellig. | Mehr als 100 km.
+In welchem Jahr zog der Bundestag von Bonn nach Berlin um? | 1999 | | Die Entscheidung fiel bereits 1991 – mit knapper Mehrheit. | Ende der 1990er. | Ein Jahr vor der Jahrtausendwende.
+In welchem Jahr fand die Fußball-WM in Deutschland statt („Sommermärchen“)? | 2006 | | Deutschland wurde Dritter. | Mitte der 2000er. | Ein Jahr nach Merkels Amtsantritt.
+In welchem Jahr wurde die Wehrpflicht in Deutschland ausgesetzt? | 2011 | | Nach 55 Jahren. | Anfang der 2010er. | Im Jahr der Atomkatastrophe von Fukushima.
+In welchem Jahr kamen rund 890.000 Geflüchtete nach Deutschland („Wir schaffen das“)? | 2015 | | Angela Merkel sagte den berühmten Satz im August 2015. | Mitte der 2010er. | Ein Jahr nach dem WM-Titel in Brasilien.
+Wie viele Bundespräsidenten hatte die Bundesrepublik bis Frank-Walter Steinmeier (einschließlich)? | 12 | Bundespräsidenten | Der erste war Theodor Heuss. | Zweistellig. | Mehr als zehn.
+
+# Wie alt wurden berühmte Menschen?
+Wie alt wurde Albert Einstein? | 76 | Jahre | Er starb 1955 in Princeton. | Älter als 70. | Weniger als 80.
+Wie alt wurde Elvis Presley? | 42 | Jahre | Er starb 1977 in Graceland. | Älter als 40. | Weniger als 45.
+Wie alt wurde Freddie Mercury? | 45 | Jahre | Er starb 1991, einen Tag nachdem er seine Krankheit öffentlich gemacht hatte. | Älter als 40. | Weniger als 50.
+Wie alt wurde Michael Jackson? | 50 | Jahre | Er starb 2009 kurz vor einer großen Comeback-Tour. | Älter als 45. | Weniger als 55.
+Wie alt wurde Marilyn Monroe? | 36 | Jahre | Sie starb 1962 in Los Angeles. | Älter als 35. | Weniger als 40.
+Wie alt wurde Prinzessin Diana? | 36 | Jahre | Sie starb 1997 bei einem Autounfall in Paris. | Älter als 35. | Weniger als 40.
+Wie alt wurde Queen Elizabeth II.? | 96 | Jahre | Sie starb 2022 auf Schloss Balmoral. | Älter als 95. | Weniger als 100.
+Wie alt wurde Pablo Picasso? | 91 | Jahre | Er malte bis kurz vor seinem Tod 1973. | Älter als 90. | Weniger als 95.
+Wie alt wurde Ludwig van Beethoven? | 56 | Jahre | In seinen letzten Jahren war er fast völlig taub. | Älter als 50. | Weniger als 60.
+Wie alt wurde Franz Schubert? | 31 | Jahre | Trotzdem hinterließ er über 600 Lieder. | Älter als 30. | Weniger als 35.
+Wie alt wurde Vincent van Gogh? | 37 | Jahre | Sein künstlerisches Werk entstand in nur zehn Jahren. | Älter als 35. | Weniger als 40.
+Wie alt wurde Jimi Hendrix? | 27 | Jahre | Wie Janis Joplin, Jim Morrison, Kurt Cobain und Amy Winehouse – der „Club 27“. | Weniger als 30. | Mehr als 25.
+Wie alt wurde James Dean? | 24 | Jahre | Er starb 1955 bei einem Autounfall – nach nur drei großen Filmen. | Weniger als 25. | Mehr als 20.
+Wie alt wurde Heath Ledger? | 28 | Jahre | Seinen Oscar für den Joker bekam er nach seinem Tod. | Weniger als 30. | Mehr als 25.
+Wie alt wurde Whitney Houston? | 48 | Jahre | Sie starb 2012 am Abend vor den Grammys. | Weniger als 50. | Mehr als 45.
+Wie alt wurde David Bowie? | 69 | Jahre | Zwei Tage vorher erschien sein letztes Album „Blackstar“. | Weniger als 70. | Mehr als 65.
+Wie alt wurde Karl Lagerfeld? | 85 | Jahre | Sein genaues Geburtsjahr hielt er lange geheim. | Älter als 80. | Weniger als 90.
+Wie alt wurde Helmut Schmidt? | 96 | Jahre | Er rauchte bis zuletzt. | Älter als 95. | Weniger als 100.
+Wie alt wurde Nelson Mandela? | 95 | Jahre | Er starb 2013 in Johannesburg. | Älter als 90. | Weniger als 100.
+Wie alt wurde Martin Luther King? | 39 | Jahre | Er wurde 1968 in Memphis erschossen. | Weniger als 40. | Mehr als 35.
+Wie alt wurde John Lennon? | 40 | Jahre | Er wurde 1980 in New York erschossen. | Eine runde Zahl. | Er wurde nicht älter als Kennedy (46).
+Wie alt wurde John F. Kennedy? | 46 | Jahre | Er war der jüngste gewählte US-Präsident. | Älter als 45. | Weniger als 50.
+Wie alt wurde Abraham Lincoln? | 56 | Jahre | Er wurde 1865 im Theater erschossen. | Älter als 50. | Weniger als 60.
+Wie alt wurde Napoleon Bonaparte? | 51 | Jahre | Er starb 1821 im Exil auf St. Helena. | Älter als 50. | Weniger als 55.
+Wie alt wurde Mutter Teresa? | 87 | Jahre | Sie starb 1997 in Kalkutta – wenige Tage nach Diana. | Älter als 85. | Weniger als 90.
+Wie alt wurde Papst Franziskus? | 88 | Jahre | Er starb am Ostermontag 2025. | Älter als 85. | Weniger als 90.
+Wie alt wurde Stephen Hawking? | 76 | Jahre | Ärzte hatten ihm nach der Diagnose nur wenige Jahre gegeben. | Älter als 70. | Weniger als 80.
+Wie alt wurde Marie Curie? | 66 | Jahre | Sie starb an den Folgen der radioaktiven Strahlung. | Älter als 60. | Weniger als 70.
+Wie alt wurde Charles Darwin? | 73 | Jahre | Er ist in der Westminster Abbey begraben. | Älter als 70. | Weniger als 75.
+Wie alt wurde Isaac Newton? | 84 | Jahre | Er starb 1727 in London. | Älter als 80. | Weniger als 85.
+Wie alt wurde Leonardo da Vinci? | 67 | Jahre | Er starb 1519 in Frankreich. | Älter als 65. | Weniger als 70.
+Wie alt wurde Michelangelo? | 88 | Jahre | Für seine Zeit ein biblisches Alter. | Älter als 85. | Weniger als 90.
+Wie alt wurde William Shakespeare? | 52 | Jahre | Angeblich starb er an seinem Geburtstag. | Älter als 50. | Weniger als 55.
+Wie alt wurde Loriot? | 87 | Jahre | Vicco von Bülow starb 2011 am Starnberger See. | Älter als 85. | Weniger als 90.
+Wie alt wurde Bud Spencer? | 86 | Jahre | Er war auch Olympia-Schwimmer für Italien. | Älter als 85. | Weniger als 90.
+Wie alt wurde Diego Maradona? | 60 | Jahre | Er starb 2020 – Argentinien rief drei Tage Staatstrauer aus. | Eine runde Zahl. | Zweistellig.
+Wie alt wurde Pelé? | 82 | Jahre | Er starb 2022 in São Paulo. | Älter als 80. | Weniger als 85.
+Wie alt wurde Franz Beckenbauer? | 78 | Jahre | Er starb im Januar 2024. | Älter als 75. | Weniger als 80.
+Wie alt wurde Gerd Müller? | 75 | Jahre | Der „Bomber der Nation“ starb 2021. | Älter als 70. | Weniger als 80.
+Wie alt wurde Kobe Bryant? | 41 | Jahre | Er starb 2020 mit seiner Tochter bei einem Hubschrauberabsturz. | Älter als 40. | Weniger als 45.
+
+# In welchem Jahr wurden berühmte Menschen geboren?
+In welchem Jahr wurde Wolfgang Amadeus Mozart geboren? | 1756 | | In Salzburg, das damals noch nicht zu Österreich gehörte. | Mitte des 18. Jahrhunderts. | 20 Jahre vor der US-Unabhängigkeit.
+In welchem Jahr wurde Johann Wolfgang von Goethe geboren? | 1749 | | In Frankfurt am Main. | Mitte des 18. Jahrhunderts. | Sieben Jahre vor Mozart.
+In welchem Jahr wurde Ludwig van Beethoven geboren? | 1770 | | In Bonn. | Im 18. Jahrhundert. | Eine runde Jahreszahl.
+In welchem Jahr wurde Johann Sebastian Bach geboren? | 1685 | | In Eisenach. | Ende des 17. Jahrhunderts. | Im selben Jahr wie Georg Friedrich Händel.
+In welchem Jahr wurde Martin Luther geboren? | 1483 | | In Eisleben. | Ende des 15. Jahrhunderts. | Neun Jahre bevor Kolumbus Amerika erreichte.
+In welchem Jahr wurde Leonardo da Vinci geboren? | 1452 | | In Vinci bei Florenz. | Mitte des 15. Jahrhunderts. | Ein Jahr vor der Eroberung Konstantinopels.
+In welchem Jahr wurde William Shakespeare geboren? | 1564 | | In Stratford-upon-Avon. | Im 16. Jahrhundert. | Im selben Jahr wie Galileo Galilei.
+In welchem Jahr wurde Napoleon Bonaparte geboren? | 1769 | | Auf Korsika – ein Jahr nachdem die Insel französisch wurde. | Im 18. Jahrhundert. | Ein Jahr vor Beethoven.
+In welchem Jahr wurde Albert Einstein geboren? | 1879 | | In Ulm. | Ende des 19. Jahrhunderts. | Im selben Jahr brachte Edison seine erste Glühbirne lange zum Leuchten.
+In welchem Jahr wurde Angela Merkel geboren? | 1954 | | In Hamburg – sie wuchs aber in der DDR auf. | In den 1950ern. | Im Jahr des „Wunders von Bern“.
+In welchem Jahr wurde Barack Obama geboren? | 1961 | | Auf Hawaii. | Anfang der 1960er. | Im Jahr des Mauerbaus.
+In welchem Jahr wurde Donald Trump geboren? | 1946 | | In New York. | Kurz nach dem Zweiten Weltkrieg. | Ein Jahr nach Kriegsende.
+In welchem Jahr wurde Queen Elizabeth II. geboren? | 1926 | | In London. | In den 1920ern. | Mitte der 1920er.
+In welchem Jahr wurde König Charles III. geboren? | 1948 | | Er wurde mit 73 Jahren König – so alt wie keiner vor ihm. | Kurz nach dem Zweiten Weltkrieg. | Im Jahr der Währungsreform in Deutschland.
+In welchem Jahr wurde Elvis Presley geboren? | 1935 | | In Tupelo, Mississippi. | In den 1930ern. | Mitte der 1930er.
+In welchem Jahr wurde Madonna geboren? | 1958 | | Im selben Jahr wie Michael Jackson und Prince. | Ende der 1950er. | Im selben Jahr wie Michael Jackson.
+In welchem Jahr wurde Taylor Swift geboren? | 1989 | | Ihr Album „1989“ trägt ihr Geburtsjahr im Titel. | Ende der 1980er. | Im Jahr des Mauerfalls.
+In welchem Jahr wurde Beyoncé geboren? | 1981 | | In Houston, Texas. | Anfang der 1980er. | Im selben Jahr wie Roger Federer.
+In welchem Jahr wurde Lionel Messi geboren? | 1987 | | In Rosario, Argentinien. | Ende der 1980er. | Zwei Jahre nach Cristiano Ronaldo.
+In welchem Jahr wurde Cristiano Ronaldo geboren? | 1985 | | Auf Madeira. | Mitte der 1980er. | Zwei Jahre vor Messi.
+In welchem Jahr wurde Michael Schumacher geboren? | 1969 | | In Hürth bei Köln. | Ende der 1960er. | Im Jahr der Mondlandung.
+In welchem Jahr wurde Steffi Graf geboren? | 1969 | | In Mannheim. | Ende der 1960er. | Im selben Jahr wie Michael Schumacher.
+In welchem Jahr wurde Boris Becker geboren? | 1967 | | In Leimen. | Ende der 1960er. | Zwei Jahre vor Steffi Graf.
+In welchem Jahr wurde Helene Fischer geboren? | 1984 | | In Krasnojarsk in Sibirien. | Mitte der 1980er. | Im selben Jahr wie Mark Zuckerberg.
+In welchem Jahr wurde Heidi Klum geboren? | 1973 | | In Bergisch Gladbach. | Anfang der 1970er. | Ein Jahr nach den Olympischen Spielen in München.
+In welchem Jahr wurde Thomas Gottschalk geboren? | 1950 | | In Bamberg. | Mitte des 20. Jahrhunderts. | Eine runde Jahreszahl.
+In welchem Jahr wurde Bill Gates geboren? | 1955 | | Im selben Jahr wie Steve Jobs. | Mitte der 1950er. | Im selben Jahr wie Steve Jobs.
+In welchem Jahr wurde Elon Musk geboren? | 1971 | | In Pretoria, Südafrika. | Anfang der 1970er. | Im Jahr der Eröffnung von Walt Disney World in Florida.
+In welchem Jahr wurde Mark Zuckerberg geboren? | 1984 | | Er gründete Facebook mit 19 Jahren. | Mitte der 1980er. | Im selben Jahr wie Helene Fischer.
+In welchem Jahr wurde Prinz William geboren? | 1982 | | Der älteste Sohn von Charles und Diana. | Anfang der 1980er. | Im selben Jahr wie der Commodore 64.
+
+# Weltgeschichte von 1900 bis heute
+In welchem Jahr fand die Oktoberrevolution in Russland statt? | 1917 | | Nach unserem Kalender eigentlich im November. | Während des Ersten Weltkriegs. | Ein Jahr vor Kriegsende.
+In welchem Jahr wurde der Vertrag von Versailles unterzeichnet? | 1919 | | Er beendete offiziell den Ersten Weltkrieg. | Kurz nach dem Ersten Weltkrieg. | Ein Jahr nach Kriegsende.
+In welchem Jahr kamen die Nationalsozialisten in Deutschland an die Macht? | 1933 | | Am 30. Januar wurde Hitler zum Reichskanzler ernannt. | Anfang der 1930er. | Ein Jahr nach der Eröffnung der ersten Autobahn.
+In welchem Jahr wurde Indien unabhängig? | 1947 | | Am 15. August – gleichzeitig entstand Pakistan. | Kurz nach dem Zweiten Weltkrieg. | Zwei Jahre nach Kriegsende.
+In welchem Jahr wurde der Staat Israel gegründet? | 1948 | | Am 14. Mai, durch David Ben-Gurion. | Kurz nach dem Zweiten Weltkrieg. | Im Jahr der D-Mark-Einführung.
+In welchem Jahr wurde die Volksrepublik China gegründet? | 1949 | | Mao Zedong rief sie am 1. Oktober aus. | Ende der 1940er. | Im selben Jahr wie die Bundesrepublik.
+In welchem Jahr begann der Koreakrieg? | 1950 | | Er endete 1953 mit einem Waffenstillstand – nicht mit Frieden. | Mitte des 20. Jahrhunderts. | Eine runde Jahreszahl.
+In welchem Jahr gab es die Kubakrise? | 1962 | | 13 Tage lang stand die Welt am Rand eines Atomkriegs. | Anfang der 1960er. | Ein Jahr nach dem Mauerbau.
+In welchem Jahr hielt Martin Luther King seine Rede „I have a dream“? | 1963 | | Vor über 250.000 Menschen in Washington. | Anfang der 1960er. | Im selben Jahr wie Kennedys Berlin-Besuch.
+In welchem Jahr beendeten sowjetische Panzer den „Prager Frühling“? | 1968 | | Im August marschierten Truppen des Warschauer Pakts ein. | Ende der 1960er. | Ein Jahr vor der Mondlandung.
+In welchem Jahr trat US-Präsident Richard Nixon wegen der Watergate-Affäre zurück? | 1974 | | Der bislang einzige Rücktritt eines US-Präsidenten. | Mitte der 1970er. | Im Jahr der Fußball-WM in Deutschland.
+In welchem Jahr gab es die Islamische Revolution im Iran? | 1979 | | Ajatollah Chomeini kehrte aus dem Exil zurück. | Ende der 1970er. | Im selben Jahr wurde Margaret Thatcher britische Premierministerin.
+In welchem Jahr explodierte die Raumfähre Challenger kurz nach dem Start? | 1986 | | Alle sieben Astronauten kamen ums Leben. | Mitte der 1980er. | Im selben Jahr wie die Katastrophe von Tschernobyl.
+In welchem Jahr gab es das Massaker auf dem Platz des Himmlischen Friedens in Peking? | 1989 | | Im selben Jahr fiel in Berlin die Mauer. | Ende der 1980er. | Im Jahr des Mauerfalls.
+In welchem Jahr wurde Hongkong an China zurückgegeben? | 1997 | | Nach 156 Jahren britischer Herrschaft. | Ende der 1990er. | Im selben Jahr starb Prinzessin Diana.
+In welchem Jahr fanden die Anschläge vom 11. September in den USA statt? | 2001 | | Rund 3.000 Menschen starben. | Anfang der 2000er. | Ein Jahr nach der Jahrtausendwende.
+In welchem Jahr begann der Irakkrieg? | 2003 | | Unter Führung der USA und Großbritanniens. | Anfang der 2000er. | Zwei Jahre nach dem 11. September.
+In welchem Jahr gab es den großen Tsunami im Indischen Ozean? | 2004 | | Am zweiten Weihnachtstag – über 220.000 Menschen starben. | Mitte der 2000er. | Ein Jahr vor Merkels erster Kanzlerschaft.
+In welchem Jahr ging die Bank Lehman Brothers pleite? | 2008 | | Der Auslöser der weltweiten Finanzkrise. | Ende der 2000er. | Im Jahr, in dem Obama zum Präsidenten gewählt wurde.
+In welchem Jahr wurde Barack Obama zum ersten Mal zum US-Präsidenten gewählt? | 2008 | | Der erste schwarze Präsident der USA. | Ende der 2000er. | Im Jahr der Lehman-Pleite.
+In welchem Jahr wurde das Pariser Klimaabkommen beschlossen? | 2015 | | Ziel: die Erderwärmung auf deutlich unter 2 Grad begrenzen. | Mitte der 2010er. | Ein Jahr nach dem WM-Titel in Brasilien.
+In welchem Jahr stimmten die Briten für den Brexit? | 2016 | | Mit knapp 52 Prozent. | Mitte der 2010er. | Vier Jahre vor dem tatsächlichen Austritt.
+In welchem Jahr begann Russlands großangelegter Angriff auf die Ukraine? | 2022 | | Am 24. Februar. | In den 2020ern. | Zwei Jahre nach Beginn der Corona-Pandemie.
+In welchem Jahr starb Queen Elizabeth II.? | 2022 | | Nach 70 Jahren auf dem Thron. | In den 2020ern. | Im selben Jahr begann Russlands Großangriff auf die Ukraine.
+In welchem Jahr erhielten Frauen in Deutschland das Wahlrecht? | 1918 | | Bei der Wahl im Januar 1919 durften sie zum ersten Mal wählen. | Am Ende des Ersten Weltkriegs. | Im letzten Kriegsjahr.
+In welchem Jahr erhielten Frauen in der Schweiz auf Bundesebene das Wahlrecht? | 1971 | | Im Kanton Appenzell Innerrhoden sogar erst 1990. | Anfang der 1970er. | Im selben Jahr wurde Erich Honecker SED-Chef.
+In welchem Jahr wurde die Todesstrafe in der Bundesrepublik abgeschafft? | 1949 | | Mit dem Grundgesetz – in der DDR erst 1987. | Ende der 1940er. | Mit dem Grundgesetz.
+
+# Berühmte Diebstähle, Ausbrüche und Kriminalfälle
+In welchem Jahr gab es den Einbruch ins Grüne Gewölbe in Dresden? | 2019 | | Die Täter erbeuteten historische Juwelen. | Ende der 2010er. | Ein Jahr vor der Corona-Pandemie.
+Wie viele Kilogramm wog die Goldmünze „Big Maple Leaf“, die 2017 aus dem Berliner Bode-Museum gestohlen wurde? | 100 | kg | Die Diebe transportierten sie mit einer Schubkarre ab. | Dreistellig. | Eine runde Zahl.
+Wie viele Minuten brauchten die Diebe beim Juwelenraub im Louvre im Oktober 2025 ungefähr? | 7 | Minuten | Sie kamen mit einem Möbellift durchs Fenster. | Einstellig. | Weniger als zehn.
+Wie hoch wurde der Wert der im Louvre 2025 gestohlenen Kronjuwelen geschätzt (in Millionen Euro)? | 88 | Millionen € | Darunter Schmuckstücke von Kaiserin Eugénie. | Zweistellig. | Weniger als 90.
+In welchem Jahr fand der große Postzugraub in England statt? | 1963 | | Die Bande erbeutete rund 2,6 Millionen Pfund. | Anfang der 1960er. | Im Jahr, in dem Kennedy ermordet wurde.
+Wie viele Kunstwerke wurden 1990 aus dem Isabella Stewart Gardner Museum in Boston gestohlen? | 13 | Werke | Darunter ein Vermeer – bis heute fehlt jede Spur. | Zweistellig. | Mehr als zwölf.
+Wie hoch ist die Belohnung für Hinweise auf die Gardner-Kunstwerke (in Millionen Dollar)? | 10 | Millionen $ | Die Rahmen hängen bis heute leer im Museum. | Zweistellig. | Eine runde Zahl.
+In welchem Jahr gelang drei Häftlingen die berühmte Flucht aus Alcatraz? | 1962 | | Ob sie überlebten, ist bis heute ungeklärt. | Anfang der 1960er. | Ein Jahr nach dem Mauerbau.
+Wie viele Jahre Haft bekam Al Capone 1931 – wegen Steuerhinterziehung? | 11 | Jahre | Für seine anderen Verbrechen konnte man ihm nichts nachweisen. | Zweistellig. | Mehr als zehn.
+In welchem Jahr mordete „Jack the Ripper“ in London? | 1888 | | Seine Identität ist bis heute ungeklärt. | Ende des 19. Jahrhunderts. | Im Dreikaiserjahr.
+Wie viele Opfer werden „Jack the Ripper“ klassisch zugeschrieben? | 5 | Opfer | Die sogenannten „kanonischen Fünf“. | Einstellig. | Weniger als zehn.
+
+# Verschiedenes
+Wie viele Minuten dauerte der kürzeste Krieg der Geschichte (Britisch-Sansibarischer Krieg, 1896) ungefähr? | 38 | Minuten | Je nach Quelle 38 bis 45 Minuten. | Großbritannien gegen das Sultanat Sansibar – es war nicht einmal ein ganzer Vormittag nötig. | Kürzer als eine Halbzeit Fußball (45 Minuten).
+Wie viele Tonnen wiegt die Cheops-Pyramide ungefähr (in Millionen)? | 6 | Millionen Tonnen | Aus rund 2,3 Millionen Steinblöcken. | Einstellig. | Mehr als fünf Millionen.
+Wie viele Jahre ist Ötzi ungefähr alt? | 5300 | Jahre | Die Gletschermumie wurde 1991 in den Ötztaler Alpen gefunden. | Vierstellig. | Mehr als 5.000 Jahre.
+Wie viele Tätowierungen hat Ötzi ungefähr? | 61 | Tattoos | Vermutlich zur Schmerzbehandlung. | Zweistellig. | Mehr als 60.
+In welchem Jahr wurde der Neandertaler im Neandertal bei Düsseldorf gefunden? | 1856 | | Zuerst hielt man die Knochen für die eines Höhlenbären. | Mitte des 19. Jahrhunderts. | Drei Jahre vor Darwins Hauptwerk.
+Vor wie vielen Jahren starben die Neandertaler ungefähr aus? | 40000 | Jahre | Ein wenig Neandertaler-Erbgut steckt in den meisten Menschen bis heute. | Fünfstellig. | Eine runde Zahl.
+Wie viel Prozent ihres Erbguts haben heutige Europäer ungefähr vom Neandertaler? | 2 | % | Es beeinflusst sogar unser Immunsystem. | Einstellig. | Weniger als drei.
+In welchem Jahr wurde die Höhle von Lascaux entdeckt? | 1940 | | Von vier Jugendlichen, die ihren Hund suchten. | Mitten im Zweiten Weltkrieg. | Eine runde Jahreszahl.
+Wie viele Jahre alt ist „Lucy“, das berühmte Vormenschen-Skelett, ungefähr (in Millionen)? | 3,2 | Millionen Jahre | Benannt nach dem Beatles-Song „Lucy in the Sky with Diamonds“. | Mehr als drei Millionen. | Weniger als vier Millionen.
+Wie viele Zentimeter groß war „Lucy“ ungefähr? | 110 | cm | Etwa so groß wie ein heutiges sechsjähriges Kind. | Dreistellig. | Etwas mehr als ein Meter.
+Wie viele Nobelpreise hat das Internationale Komitee vom Roten Kreuz gewonnen? | 3 | Friedensnobelpreise | 1917, 1944 und 1963. | Einstellig. | Weniger als vier.
+Wie alt war Malala Yousafzai, als sie den Friedensnobelpreis bekam? | 17 | Jahre | Die jüngste Preisträgerin aller Zeiten. | Zweistellig. | Weniger als 18.
+In welchem Jahr bekam Willy Brandt den Friedensnobelpreis? | 1971 | | Für seine Ostpolitik. | Anfang der 1970er. | Ein Jahr nach dem Kniefall von Warschau.
+In welchem Jahr brach Alexander von Humboldt zu seiner großen Amerika-Reise auf? | 1799 | | Die Reise dauerte fünf Jahre. | Ende des 18. Jahrhunderts. | Noch vor 1800.

@@ -1,0 +1,225 @@
+# Eingebaute Fragen – Format: Frage | Antwort | Einheit | Info | Hinweis 1 | Hinweis 2
+# Hinweis 1 gibt Kontext oder einen Vergleich, Hinweis 2 grenzt deutlicher ein (beide nur für Quiz Poker).
+@titel: Quer durch Europa
+@beschreibung: Länder, Städte, Bauwerke und Eigenheiten unserer Nachbarn
+@icon: 🇪🇺
+@reihenfolge: 8
+
+# Nachbarländer, Hauptstädte und europäische Eigenheiten
+Wie viele Einwohner hat Österreich ungefähr (in Millionen)? | 9,2 | Millionen | Fast ein Viertel davon lebt in Wien. | Mehr als neun Millionen. | Weniger als zehn Millionen.
+Wie viele Einwohner hat die Schweiz ungefähr (in Millionen)? | 9 | Millionen | Etwa ein Viertel hat keinen Schweizer Pass. | Einstellig, in Millionen. | Etwa so viele wie Österreich.
+Wie viele Einwohner hat Luxemburg ungefähr? | 670000 | Einwohner | Täglich pendeln rund 230.000 Menschen aus den Nachbarländern ein. | Sechsstellig. | Weniger als 700.000.
+Wie viele Einwohner hat Liechtenstein ungefähr? | 40000 | Einwohner | Ein Fürstentum zwischen Österreich und der Schweiz. | Fünfstellig. | Eine runde Zahl.
+Wie viele Einwohner hat Monaco ungefähr? | 39000 | Einwohner | Auf nur gut zwei Quadratkilometern – das am dichtesten besiedelte Land der Welt. | Fünfstellig. | Weniger als 40.000.
+Wie viele Einwohner hat der Vatikan ungefähr? | 800 | Einwohner | Der kleinste Staat der Welt – auch nach Einwohnern. | Dreistellig. | Weniger als 1.000.
+Wie viele Einwohner hat Frankreich ungefähr (in Millionen)? | 68 | Millionen | Inklusive der Überseegebiete. | Weniger als Deutschland. | Zwischen 65 und 70 Millionen.
+Wie viele Einwohner hat Polen ungefähr (in Millionen)? | 37 | Millionen | Das fünftgrößte Land der EU nach Einwohnern. | Weniger als 40 Millionen. | Mehr als 35 Millionen.
+Wie viele Einwohner hat Paris (Stadtgebiet) ungefähr (in Millionen)? | 2,1 | Millionen | Im Großraum sind es über zwölf Millionen. | Mehr als zwei Millionen. | Etwas mehr als Hamburg (1,9 Millionen).
+Wie viele Einwohner hat London ungefähr (in Millionen)? | 9 | Millionen | Die größte Stadt Westeuropas. | Einstellig, in Millionen. | Mehr als doppelt so viele wie Berlin.
+Wie viele Kilometer sind es von Berlin nach Paris (Luftlinie) ungefähr? | 880 | km | Mit dem Zug dauert es rund acht Stunden. | Weniger als 1.000 km. | Mehr als 800 km.
+Wie viele Kilometer sind es von München nach Rom (Luftlinie) ungefähr? | 700 | km | Mit dem Auto über den Brenner etwa neun Stunden. | Dreistellig. | Eine runde Zahl.
+Wie viele Brücken gibt es in Venedig ungefähr? | 400 | Brücken | Die Stadt liegt auf 118 kleinen Inseln. | Dreistellig. | Eine runde Zahl.
+Auf wie vielen Inseln liegt Venedig ungefähr? | 118 | Inseln | Verbunden durch rund 400 Brücken. | Dreistellig. | Weniger als 150.
+Wie viele Kanäle hat Amsterdam ungefähr (Grachten)? | 165 | Grachten | Der Grachtengürtel ist UNESCO-Welterbe. | Dreistellig. | Mehr als 150.
+Wie viele Stufen hat der Eiffelturm bis zur zweiten Etage? | 674 | Stufen | Bis ganz nach oben sind es 1.665 – aber die sind gesperrt. | Dreistellig. | Weniger als 700.
+In welchem Jahr wurde der Eiffelturm fertiggestellt? | 1889 | | Zur Weltausstellung – zum 100. Jahrestag der Französischen Revolution. | Ende des 19. Jahrhunderts. | 100 Jahre nach dem Sturm auf die Bastille.
+Wie viele Tonnen Stahl stecken ungefähr im Eiffelturm? | 7300 | Tonnen | Insgesamt wiegt er rund 10.000 Tonnen. | Vierstellig. | Mehr als 7.000 Tonnen.
+Wie viele Zentimeter kann der Eiffelturm bei Hitze ungefähr wachsen? | 15 | cm | Das Metall dehnt sich in der Sonne aus. | Zweistellig. | Weniger als 20 cm.
+Wie viele Jahre sollte der Eiffelturm ursprünglich nur stehen bleiben? | 20 | Jahre | Er wurde gerettet, weil man ihn als Funkturm brauchte. | Zweistellig. | Eine runde Zahl.
+Wie viele Meter hoch ist der Big-Ben-Turm (Elizabeth Tower) ungefähr? | 96 | m | „Big Ben“ ist eigentlich nur der Name der großen Glocke. | Weniger als 100 Meter. | Mehr als 90 Meter.
+Wie viele Tonnen wiegt die Glocke „Big Ben“ ungefähr? | 13,7 | Tonnen | Sie hat einen Riss und klingt deshalb leicht schief. | Mehr als 13 Tonnen. | Weniger als 15 Tonnen.
+Wie viele Meter hoch ist der Varso Tower in Warschau, das höchste Gebäude der EU? | 310 | m | Mit Spitze – eröffnet 2022. | Mehr als 300 Meter. | Weniger als 320 Meter.
+Wie viele Länder sind Mitglied im Schengen-Raum (Stand 2025)? | 29 | Länder | Seit 2025 sind auch Rumänien und Bulgarien vollständig dabei. | Weniger als 30. | Mehr als 25.
+Wie viele Länder sind Mitglied der NATO (Stand 2025)? | 32 | Länder | Zuletzt kamen Finnland (2023) und Schweden (2024) dazu. | Mehr als 30. | Weniger als 35.
+In welchem Jahr trat Großbritannien aus der EU aus? | 2020 | | Am 31. Januar – das Referendum war 2016. | Vier Jahre nach dem Referendum. | Eine runde Jahreszahl.
+Wie viele Abgeordnete hat das Europäische Parlament (Wahl 2024)? | 720 | Abgeordnete | Deutschland stellt mit 96 die meisten. | Mehr als 700. | Weniger als 750.
+Wie viele Abgeordnete stellt Deutschland im Europäischen Parlament? | 96 | Abgeordnete | Das Maximum für ein Land. | Weniger als 100. | Zweistellig.
+Wie viele Sterne hat die Europaflagge? | 12 | Sterne | Die Zahl hat nichts mit der Zahl der Mitglieder zu tun – sie steht für Vollkommenheit. | Zweistellig. | Weniger als 15.
+Wie viele Kilometer lang ist die Öresundbrücke zwischen Dänemark und Schweden ungefähr? | 8 | km | Danach geht es im Tunnel weiter nach Kopenhagen. | Einstellig. | Mehr als sieben Kilometer.
+Wie viele Kilometer lang ist die Vasco-da-Gama-Brücke in Lissabon ungefähr? | 17 | km | Eine der längsten Brücken Europas. | Zweistellig. | Weniger als 20 km.
+Wie viele Meter hoch ist der höchste Berg Österreichs, der Großglockner? | 3798 | m | Die Großglockner-Hochalpenstraße führt bis fast an seinen Fuß. | Knapp unter 3.800 Meter. | Höher als die Zugspitze.
+Wie viele Meter hoch ist der höchste Berg der Schweiz, die Dufourspitze? | 4634 | m | Im Monte-Rosa-Massiv an der Grenze zu Italien. | Mehr als 4.500 Meter. | Weniger als der Mont Blanc (4.806 m).
+Wie viele Viertausender gibt es in den Alpen ungefähr? | 82 | Gipfel | So zählt es die offizielle Liste der UIAA. | Zweistellig. | Mehr als 80.
+Wie viele Kilometer lang sind die Alpen ungefähr? | 1200 | km | Sie erstrecken sich von Nizza bis Wien. | Vierstellig. | Mehr als 1.000 km.
+Wie viele Länder haben Anteil an den Alpen? | 8 | Länder | Frankreich, Monaco, Italien, Schweiz, Liechtenstein, Deutschland, Österreich, Slowenien. | Einstellig. | Mehr als sechs.
+Wie viele Länder grenzen an die Ostsee? | 9 | Länder | Deutschland, Dänemark, Schweden, Finnland, Russland, Estland, Lettland, Litauen und Polen. | Einstellig. | Mehr als acht.
+Wie viele Länder grenzen ans Mittelmeer ungefähr? | 21 | Länder | Von Spanien bis zur Türkei, von Marokko bis Ägypten. | Mehr als 20. | Zweistellig.
+Wie viele Sprachen werden in Europa ungefähr gesprochen (inklusive Regionalsprachen)? | 200 | Sprachen | Allein die EU hat 24 Amtssprachen. | Dreistellig. | Eine runde Zahl.
+Wie viele Tage im Jahr regnet es in Bergen (Norwegen) ungefähr? | 230 | Tage | Bergen gilt als regenreichste Stadt Europas. | Mehr als jeden zweiten Tag. | Dreistellig.
+Wie viele Sonnenstunden hat Malaga ungefähr pro Jahr? | 2900 | Stunden | Fast doppelt so viele wie Hamburg. | Vierstellig. | Fast 3.000.
+Wie viele Stunden ist es in Island im Juni ungefähr hell? | 24 | Stunden | Die Mitternachtssonne geht kaum unter. | Fast den ganzen Tag. | Zweistellig.
+Wie viele Pubs gibt es in Irland ungefähr? | 7000 | Pubs | Viele kleine Dörfer haben mehr Pubs als Kirchen. | Vierstellig. | Weniger als 10.000.
+Wie viele Liter Wein trinkt ein Mensch in Frankreich ungefähr pro Jahr? | 40 | Liter | Vor 60 Jahren war es mehr als das Dreifache. | Zweistellig. | Eine runde Zahl.
+Wie viele Tassen Kaffee trinkt ein Mensch in Finnland ungefähr pro Tag? | 4 | Tassen | Die Finnen gehören zu den größten Kaffeetrinkern der Welt. | Einstellig. | Mehr als in Deutschland (3).
+Wie viele Saunen gibt es in Finnland ungefähr (in Millionen)? | 3 | Millionen | Bei 5,6 Millionen Einwohnern. | Einstellig, in Millionen. | Mehr als jede zweite Person hat eine.
+Wie viele Rentiere leben ungefähr in Finnland? | 200000 | Rentiere | Alle gehören jemandem – wilde Rentiere gibt es kaum. | Sechsstellig. | Eine runde Zahl.
+
+# Griechenland, Türkei, Italien, Spanien und ihre Inseln
+Wie viele Inseln hat Griechenland ungefähr (inklusive kleiner Felsen)? | 6000 | Inseln | Nur rund 200 davon sind bewohnt. | Vierstellig. | Eine runde Zahl.
+Wie viele griechische Inseln sind ungefähr bewohnt? | 200 | Inseln | Die größte ist Kreta. | Dreistellig. | Eine runde Zahl.
+Wie viele Meter hoch ist der Olymp, der höchste Berg Griechenlands, ungefähr? | 2918 | m | Der Sitz der Götter in der Sage. | Vierstellig. | Knapp unter 3.000 Meter.
+Wie viele Einwohner hat Griechenland ungefähr (in Millionen)? | 10,4 | Millionen | Rund ein Drittel davon lebt im Großraum Athen. | Mehr als zehn Millionen. | Weniger als elf Millionen.
+In welchem Jahr fanden in Athen die Olympischen Sommerspiele zuletzt statt? | 2004 | | Schon 1896 war Athen Gastgeber der ersten Spiele der Neuzeit. | Mitte der 2000er. | Im Jahr der Fußball-EM in Portugal.
+In welchem Jahr wurde Griechenland Fußball-Europameister? | 2004 | | Unter dem deutschen Trainer Otto Rehhagel. | Mitte der 2000er. | Im selben Jahr wie Olympia in Athen.
+Wie viele Quadratkilometer ist Sizilien ungefähr groß? | 25700 | km² | Die größte Insel im Mittelmeer. | Fünfstellig. | Mehr als 25.000.
+Wie viele Einwohner hat Mallorca ungefähr (in Tausend)? | 950 | Tausend | Dazu kommen über zwölf Millionen Urlauber pro Jahr. | Dreistellig. | Weniger als eine Million.
+Wie viele Urlauber besuchen Mallorca ungefähr pro Jahr (in Millionen)? | 12 | Millionen | Rund ein Drittel davon aus Deutschland. | Zweistellig. | Mehr als zehn Millionen.
+Wie viele Balearen-Hauptinseln gibt es? | 4 | Inseln | Mallorca, Menorca, Ibiza und Formentera. | Einstellig. | Weniger als fünf.
+Wie viele Kanarische Hauptinseln gibt es? | 8 | Inseln | Seit 2018 zählt La Graciosa offiziell dazu. | Einstellig. | Mehr als sieben.
+Wie viele Meter hoch ist der Teide auf Teneriffa ungefähr? | 3715 | m | Der höchste Berg Spaniens. | Vierstellig. | Mehr als 3.700 Meter.
+Wie viele Kilometer breit ist die Straße von Gibraltar an ihrer engsten Stelle ungefähr? | 14 | km | Zwischen Spanien und Marokko. | Zweistellig. | Mehr als zwölf.
+Wie viele Meter tief ist das Mittelmeer an seiner tiefsten Stelle ungefähr? | 5267 | m | Das Calypsotief vor Griechenland. | Vierstellig. | Mehr als 5.000 Meter.
+Wie viele Einwohner hat Malta ungefähr (in Tausend)? | 540 | Tausend | Der kleinste EU-Staat – und einer der am dichtesten besiedelten. | Dreistellig. | Mehr als eine halbe Million.
+Wie viele Einwohner hat Zypern ungefähr (in Tausend, Republik)? | 930 | Tausend | Die Insel ist seit 1974 geteilt. | Dreistellig. | Weniger als eine Million.
+
+# Skandinavien, Island, Grönland und die Arktis
+Wie viele Kilometer lang ist der Sognefjord, der längste Fjord Norwegens, ungefähr? | 205 | km | Er ist bis zu 1.300 Meter tief. | Dreistellig. | Mehr als 200 Kilometer.
+Wie viel Prozent der Neuwagen in Norwegen waren 2024 ungefähr Elektroautos? | 89 | % | Weltrekord – Verbrenner sind dort fast verschwunden. | Fast neun von zehn. | Mehr als 85 Prozent.
+Wie viel Geld hatte der norwegische Staatsfonds Ende 2025 ungefähr (in Billionen Euro)? | 1,7 | Billionen € | Der größte Staatsfonds der Welt – gespeist aus Öleinnahmen. | Mehr als anderthalb Billionen. | Weniger als zwei Billionen.
+Wie viele Inseln hat Schweden ungefähr (in Tausend)? | 267 | Tausend | Mehr als jedes andere Land der Welt. | Dreistellig. | Mehr als 250.000.
+In welchem Jahr gewann ABBA den Eurovision Song Contest mit „Waterloo“? | 1974 | | In Brighton, England. | Mitte der 1970er. | Im Jahr der Fußball-WM in Deutschland.
+Wie viele Einwohner hat Dänemark ungefähr (in Millionen)? | 6 | Millionen | Grönland und die Färöer gehören zum Königreich. | Einstellig. | Mehr als fünf Millionen.
+Wie viele Inseln hat Dänemark ungefähr? | 440 | Inseln | Nur rund 70 davon sind bewohnt. | Dreistellig. | Mehr als 400.
+Wie viele Einwohner hat Finnland ungefähr (in Millionen)? | 5,6 | Millionen | Fast so viele wie Norwegen. | Mehr als fünf Millionen. | Weniger als sechs Millionen.
+Wie viel Prozent von Island sind ungefähr von Gletschern bedeckt? | 11 | % | Der größte ist der Vatnajökull. | Zweistellig. | Mehr als zehn Prozent.
+In welchem Jahr gründete sich das isländische Parlament Althing – eines der ältesten der Welt? | 930 | | Es tagte unter freiem Himmel in Þingvellir. | Dreistellig. | Im 10. Jahrhundert.
+Wie viel Prozent von Grönland sind ungefähr mit Eis bedeckt? | 80 | % | Der Eisschild ist bis zu drei Kilometer dick. | Die große Mehrheit. | Eine runde Zahl.
+Wie viele Tage geht die Sonne am Nordkap im Sommer ungefähr nicht unter? | 77 | Tage | Von Mitte Mai bis Ende Juli – die Mitternachtssonne. | Zweistellig. | Mehr als 70.
+Wie viele Rentiere leben in Norwegen ungefähr (in Tausend)? | 210 | Tausend | Vor allem in der Finnmark, gehütet von den Samen. | Dreistellig. | Mehr als 200.000.
+Wie viele Eisbären leben ungefähr auf Spitzbergen und in der Barentssee? | 3000 | Eisbären | Auf Spitzbergen gibt es mehr Eisbären als Einwohner. | Vierstellig. | Eine runde Zahl.
+In welchem Jahr erreichte Roald Amundsen als Erster den Südpol? | 1911 | | Einen Monat vor dem Briten Robert Falcon Scott. | Anfang des 20. Jahrhunderts. | Ein Jahr vor dem Untergang der Titanic.
+
+# Von Polen bis Bulgarien, vom Baltikum bis zur Adria
+Wie viele Einwohner hat Warschau ungefähr (in Millionen)? | 1,9 | Millionen | Die Altstadt wurde nach dem Zweiten Weltkrieg originalgetreu wieder aufgebaut. | Fast zwei Millionen. | Mehr als anderthalb Millionen.
+In welchem Jahr trat Polen der EU bei? | 2004 | | Zusammen mit neun weiteren Ländern – die größte Erweiterung der EU. | Mitte der 2000er. | Im Jahr der Olympischen Spiele in Athen.
+Wie viele Länder traten bei der großen EU-Osterweiterung 2004 bei? | 10 | Länder | Darunter Polen, Tschechien, Ungarn und die baltischen Staaten. | Zweistellig. | Eine runde Zahl.
+Wie viele Meter tief reicht das Salzbergwerk Wieliczka bei Krakau ungefähr? | 327 | m | Mit einer Kapelle ganz aus Salz. | Dreistellig. | Mehr als 300 Meter.
+Wie viele Einwohner hat Tschechien ungefähr (in Millionen)? | 10,9 | Millionen | Weltmeister im Biertrinken pro Kopf. | Mehr als zehn Millionen. | Weniger als elf Millionen.
+Wie viele Jahre ist die Prager Rathausuhr (Aposteluhr) ungefähr alt? | 616 | Jahre | 1410 eingebaut – die älteste noch funktionierende astronomische Uhr. | Dreistellig. | Mehr als 600 Jahre.
+In welchem Jahr teilte sich die Tschechoslowakei in Tschechien und die Slowakei? | 1993 | | Friedlich – man spricht von der „samtenen Scheidung“. | Anfang der 1990er. | Drei Jahre nach der Wiedervereinigung.
+Wie viele Einwohner hat Ungarn ungefähr (in Millionen)? | 9,6 | Millionen | Rund ein Fünftel davon lebt in Budapest. | Fast zehn Millionen. | Weniger als zehn Millionen.
+In welchem Jahr wurden Buda und Pest zu Budapest vereinigt? | 1873 | | Zusammen mit dem Stadtteil Óbuda. | Im 19. Jahrhundert. | Zwei Jahre nach der Reichsgründung.
+Wie viele Quadratkilometer groß ist der Plattensee (Balaton) ungefähr? | 592 | km² | Der größte See Mitteleuropas. | Dreistellig. | Mehr als 500.
+Wie viele Brücken überspannen in Budapest die Donau ungefähr? | 9 | Brücken | Die berühmteste ist die Kettenbrücke. | Einstellig. | Weniger als zehn.
+Wie viele Einwohner hat Rumänien ungefähr (in Millionen)? | 19 | Millionen | Die Hauptstadt ist Bukarest. | Zweistellig. | Weniger als 20 Millionen.
+Wie viele Räume hat der Parlamentspalast in Bukarest ungefähr? | 1100 | Räume | Eines der größten Verwaltungsgebäude der Welt. | Vierstellig. | Mehr als 1.000.
+Wie viele Einwohner hat Bulgarien ungefähr (in Millionen)? | 6,4 | Millionen | Die Bevölkerung schrumpft stark durch Abwanderung. | Mehr als sechs Millionen. | Weniger als sieben Millionen.
+Wie viele Länder entstanden aus dem ehemaligen Jugoslawien (inklusive Kosovo)? | 7 | Länder | Slowenien, Kroatien, Bosnien und Herzegowina, Serbien, Montenegro, Nordmazedonien und Kosovo. | Einstellig. | Mehr als sechs.
+Wie viele Inseln hat Kroatien ungefähr? | 1200 | Inseln | Nur rund 50 sind bewohnt. | Vierstellig. | Mehr als 1.000.
+In welchem Jahr führte Kroatien den Euro ein? | 2023 | | Als 20. Land der Eurozone. | In den 2020ern. | Ein Jahr nach der Fußball-WM in Katar.
+Wie viele Seen gibt es im Nationalpark Plitvicer Seen? | 16 | Seen | Verbunden durch zahlreiche Wasserfälle. | Zweistellig. | Mehr als 15.
+Wie viele Einwohner hat Slowenien ungefähr (in Millionen)? | 2,1 | Millionen | Mehr als die Hälfte des Landes ist bewaldet. | Mehr als zwei Millionen. | Weniger als drei Millionen.
+Wie viele Einwohner haben Estland, Lettland und Litauen zusammen ungefähr (in Millionen)? | 6 | Millionen | Weniger als in der Schweiz. | Einstellig. | Mehr als fünf.
+In welchem Jahr bildeten rund zwei Millionen Menschen eine Menschenkette durch das Baltikum („Baltischer Weg“)? | 1989 | | Über 600 Kilometer lang – von Tallinn bis Vilnius. | Ende der 1980er. | Im Jahr des Mauerfalls.
+Wie viele Kilometer lang war die Menschenkette des „Baltischen Wegs“ ungefähr? | 675 | km | Ein friedlicher Protest für die Unabhängigkeit. | Dreistellig. | Mehr als 600 Kilometer.
+Wie viele Einwohner hatte die Ukraine vor dem Krieg ungefähr (2021, in Millionen)? | 41 | Millionen | Flächenmäßig das größte Land, das ganz in Europa liegt. | Zweistellig. | Mehr als 40 Millionen.
+
+# Österreich, die Schweiz und Liechtenstein in Zahlen
+Wie viele Einwohner hat Zürich ungefähr (in Tausend)? | 440 | Tausend | Die größte Stadt der Schweiz – aber nicht die Hauptstadt. | Dreistellig. | Weniger als eine halbe Million.
+Wie viele Kilometer lang ist Liechtenstein ungefähr von Nord nach Süd? | 25 | km | Das viertkleinste Land Europas. | Zweistellig. | Weniger als 30.
+In welchem Jahr wurde die Schweizerische Eidgenossenschaft der Überlieferung nach gegründet (Rütlischwur)? | 1291 | | Der 1. August ist heute Nationalfeiertag. | Ende des 13. Jahrhunderts. | Im 13. Jahrhundert.
+In welchem Jahr trat Österreich der EU bei? | 1995 | | Zusammen mit Schweden und Finnland. | Mitte der 1990er. | Ein Jahr nach der Volksabstimmung von 1994.
+In welchem Jahr trat die Schweiz den Vereinten Nationen bei? | 2002 | | Nach einer Volksabstimmung. | Anfang der 2000er. | Kurz nach der Jahrtausendwende.
+Wie viele Kilogramm Schokolade isst ein Mensch in der Schweiz ungefähr pro Jahr? | 11 | kg | Weltrekord. | Zweistellig. | Mehr als zehn.
+Wie viele Kilometer lang ist der Gotthard-Straßentunnel ungefähr? | 17 | km | Im Sommer stehen davor oft lange Staus. | Zweistellig. | Weniger als 20.
+Wie viele Tage dauern die Salzburger Festspiele ungefähr? | 45 | Tage | Gegründet 1920 – mit dem „Jedermann“ auf dem Domplatz. | Zweistellig. | Mehr als sechs Wochen.
+In welchem Jahr erhielt Österreich mit dem Staatsvertrag seine volle Unabhängigkeit zurück? | 1955 | | Außenminister Figl zeigte den Vertrag vom Balkon des Belvedere – „Österreich ist frei!“ | Mitte der 1950er. | Ein Jahr nach dem „Wunder von Bern“.
+Wie viel Prozent Steigung hat die Pilatusbahn bei Luzern maximal – die steilste Zahnradbahn der Welt? | 48 | % | Seit 1889 in Betrieb. | Zweistellig. | Fast die Hälfte.
+
+# Großbritannien, das Königshaus und die britischen Eigenheiten
+Wie viele Einwohner hat das Vereinigte Königreich ungefähr (in Millionen)? | 69 | Millionen | England, Schottland, Wales und Nordirland zusammen. | Zweistellig. | Weniger als 70.
+Aus wie vielen Landesteilen besteht das Vereinigte Königreich? | 4 | Landesteile | England, Schottland, Wales und Nordirland. | Einstellig. | Weniger als fünf.
+In welchem Jahr wurde Charles III. gekrönt? | 2023 | | König wurde er schon 2022 beim Tod seiner Mutter. | In den 2020ern. | Ein Jahr nach dem Tod der Queen.
+Wie viele Tassen Tee trinken die Briten ungefähr pro Tag (in Millionen)? | 100 | Millionen | Meist mit einem Schuss Milch. | Dreistellig. | Eine runde Zahl.
+Wie viele Raben müssen laut Legende immer im Tower of London leben? | 6 | Raben | Sonst würde das Königreich untergehen – heute leben dort sogar sieben. | Einstellig. | Mehr als fünf.
+In welchem Jahr wurde die Tower Bridge in London eröffnet? | 1894 | | Ihre Klappen öffnen sich noch heute für große Schiffe. | Ende des 19. Jahrhunderts. | In den 1890ern.
+Wie viele Meter hoch ist das London Eye? | 135 | m | Eine Runde dauert rund 30 Minuten. | Dreistellig. | Mehr als 130.
+Wie viele Stationen hat die Londoner U-Bahn ungefähr? | 272 | Stationen | Die „Tube“ ist die älteste U-Bahn der Welt. | Dreistellig. | Mehr als 250.
+Wie viele Glocken hat das Geläut von Big Ben insgesamt (Stundenglocke und Viertelglocken)? | 5 | Glocken | „Big Ben“ ist eigentlich nur der Name der großen Glocke. | Einstellig. | Mehr als drei.
+Wie viele Meter hoch ist Ben Nevis, der höchste Berg Großbritanniens? | 1345 | m | Er liegt in Schottland. | Vierstellig. | Weniger als 1.400 Meter.
+Wie viele Whisky-Brennereien gibt es in Schottland ungefähr? | 150 | Brennereien | Scotch muss mindestens drei Jahre im Fass reifen. | Dreistellig. | Mehr als 100.
+
+# Frankreich, Paris und das savoir-vivre in Zahlen
+Wie viele Baguettes werden in Frankreich ungefähr pro Tag gebacken (in Millionen)? | 16 | Millionen | Seit 2022 ist das Baguette UNESCO-Kulturerbe. | Zweistellig. | Mehr als 15 Millionen.
+Wie viele Gramm wiegt ein klassisches Baguette ungefähr? | 250 | g | Es ist rund 65 Zentimeter lang. | Dreistellig. | Weniger als 300 Gramm.
+Wie viele Arrondissements (Bezirke) hat Paris? | 20 | Arrondissements | Sie sind spiralförmig wie ein Schneckenhaus nummeriert. | Zweistellig. | Eine runde Zahl.
+Wie viele Departements hat Frankreich ungefähr (inklusive Übersee)? | 101 | Departements | Ihre Nummern stehen auf alten Autokennzeichen. | Dreistellig. | Etwas mehr als 100.
+Wie viele Michelin-Sterne-Restaurants gibt es in Frankreich ungefähr? | 650 | Restaurants | Mehr als in jedem anderen Land Europas. | Dreistellig. | Mehr als 600.
+In welchem Jahr wurde das Centre Pompidou in Paris eröffnet? | 1977 | | Die Rohre und Leitungen liegen außen am Gebäude. | Ende der 1970er. | Im Jahr, in dem Elvis Presley starb.
+Wie viele Kilometer lang ist die Avenue des Champs-Élysées ungefähr? | 1,9 | km | Sie führt von der Place de la Concorde zum Arc de Triomphe. | Fast zwei Kilometer. | Mehr als anderthalb Kilometer.
+Wie viele Meter hoch ist der Arc de Triomphe in Paris ungefähr? | 50 | m | Napoleon gab ihn 1806 in Auftrag. | Zweistellig. | Eine runde Zahl.
+Wie viele Jahre dauerte der ursprüngliche Bau von Notre-Dame de Paris ungefähr? | 180 | Jahre | Von 1163 bis etwa 1345. | Dreistellig. | Weniger als 200.
+Wie viele Zeitzonen hat Frankreich mit allen Überseegebieten? | 12 | Zeitzonen | Mehr als jedes andere Land der Welt. | Zweistellig. | Mehr als zehn.
+
+# Italien und Spanien in Zahlen
+Wie viele Regionen hat Italien? | 20 | Regionen | Darunter Sizilien, Sardinien und die Toskana. | Zweistellig. | Eine runde Zahl.
+Wie viele autonome Gemeinschaften hat Spanien? | 17 | Gemeinschaften | Dazu kommen die Städte Ceuta und Melilla in Afrika. | Zweistellig. | Mehr als 15.
+Wie viele Stufen hat der Schiefe Turm von Pisa ungefähr? | 294 | Stufen | Oben hängen sieben Glocken. | Dreistellig. | Weniger als 300.
+Wie viele Kilogramm Pasta isst ein Mensch in Italien ungefähr pro Jahr? | 23 | kg | Fast dreimal so viel wie in Deutschland. | Zweistellig. | Mehr als 20.
+Wie viele Meter hoch ist das Kolosseum in Rom ungefähr? | 48 | m | Es fasste rund 50.000 Zuschauer. | Zweistellig. | Weniger als 50.
+Wie viele Kilogramm Tomaten werden bei der „Tomatina“ in Buñol ungefähr geworfen (in Tausend)? | 120 | Tausend kg | Die Tomaten werden extra dafür angebaut. | Dreistellig. | Mehr als 100.000 Kilogramm.
+Wie viele Tage dauert das Stierlauf-Fest San Fermín in Pamplona? | 9 | Tage | Vom 6. bis 14. Juli. | Einstellig. | Weniger als zehn.
+Wie viele Meter lang ist die Strecke beim Stierlauf in Pamplona ungefähr? | 850 | m | Der Lauf dauert nur wenige Minuten. | Dreistellig. | Weniger als 900.
+Wie viele Kilometer misst Italien ungefähr vom Brenner bis zur Stiefelspitze (Luftlinie)? | 1200 | km | Der „Stiefel“ ist an keiner Stelle mehr als 250 Kilometer breit. | Vierstellig. | Mehr als 1.000 Kilometer.
+In welchem Jahr starb der spanische Diktator Franco – der Beginn des Wegs zur Demokratie? | 1975 | | Danach wurde Juan Carlos König. | Mitte der 1970er. | Ein Jahr nach der Fußball-WM in Deutschland.
+
+# Verschiedenes
+Wie hoch ist der Eiffelturm ungefähr (mit Antennen)? | 330 | m | Bei seiner Eröffnung 1889 war er das höchste Bauwerk der Welt. | Mehr als 300 m. | Etwas niedriger als der Berliner Fernsehturm (368 m).
+Wie viele Länder gehören zur Europäischen Union (Stand 2025)? | 27 | Länder | Seit dem Brexit 2020 sind es 27. | Bis Anfang 2020 waren es 28. | Mehr als 25, weniger als 30.
+Wie viele Länder haben den Euro als offizielle Währung (Stand 2025)? | 20 | Länder | Zuletzt kam 2023 Kroatien dazu, Anfang 2026 folgte Bulgarien. | Nicht alle EU-Länder – Dänemark, Schweden und Polen zum Beispiel nicht. | Eine runde Zahl.
+Wie hoch ist der Mont Blanc ungefähr? | 4806 | m | Die Höhe schwankt je nach Schneeauflage um ein paar Meter. | Der höchste Berg der Alpen. | Gut 1.800 Meter höher als die Zugspitze (2.962 m).
+Wie lang ist die Donau ungefähr? | 2850 | km | Sie fließt durch zehn Länder – mehr als jeder andere Fluss. | Sie entspringt im Schwarzwald und mündet ins Schwarze Meer. | Mehr als doppelt so lang wie der Rhein.
+Wie viele Quadratkilometer ist der Vatikanstaat ungefähr groß? | 0,44 | km² | Der kleinste Staat der Welt – kleiner als viele Stadtparks. | Weniger als ein Quadratkilometer. | Etwas weniger als ein halber Quadratkilometer.
+Wie viele Seen gibt es in Finnland ungefähr? | 188000 | Seen | Gezählt werden alle Seen ab 5 Ar Fläche. | Finnland wird „Land der tausend Seen“ genannt – die Untertreibung des Jahrhunderts. | Sechsstellig.
+Wie viele Kilometer Küste hat Norwegen ungefähr (mit allen Fjorden und Inseln)? | 100000 | km | Ohne Fjorde und Inseln wären es nur etwa 2.500 km. | Die Fjorde machen die Küste sehr lang. | Sechsstellig – mehr als zweimal um die Erde.
+Wie viele Einwohner hat Island ungefähr? | 390000 | Einwohner | Rund zwei Drittel davon leben im Großraum Reykjavík. | Etwas mehr Einwohner als Bochum. | Knapp unter 400.000.
+Wie viele Kantone hat die Schweiz? | 26 | Kantone | Darunter sechs sogenannte Halbkantone. | Mehr als 20. | Weniger als 30.
+Wie viele Bundesländer hat Österreich? | 9 | Bundesländer | Das größte ist Niederösterreich, das kleinste Wien. | Weniger als Deutschland (16). | Einstellig.
+Wie viele Amtssprachen hat die Schweiz? | 4 | Sprachen | Deutsch, Französisch, Italienisch und Rätoromanisch. | Mehr als Belgien (3). | Weniger als fünf.
+Wie viele Amtssprachen hat die Europäische Union? | 24 | Sprachen | Alle Dokumente werden in jede davon übersetzt. | Weniger als es Mitgliedsländer gibt (27). | Mehr als 20.
+Wie viele Meter hoch ist der höchste Punkt der Niederlande (Vaalserberg)? | 322 | m | Er liegt im Dreiländereck mit Deutschland und Belgien. | Die Niederlande sind sehr flach – aber nicht ganz. | Mehr als 300 Meter.
+Wie viel Prozent der Niederlande liegen ungefähr unter dem Meeresspiegel? | 26 | % | Ohne Deiche stünden große Teile des Landes regelmäßig unter Wasser. | Etwa ein Viertel. | Mehr als 20, weniger als 30 Prozent.
+Wie viele Vulkane gibt es auf Island ungefähr, die als aktiv gelten? | 32 | Vulkansysteme | Im Schnitt bricht alle vier bis fünf Jahre einer aus. | Island liegt auf dem Mittelatlantischen Rücken. | Etwas mehr als 30.
+Wie viele Meter hoch ist der Schiefe Turm von Pisa ungefähr? | 56 | m | Er neigt sich um knapp vier Grad. | Mehr als 50 Meter. | Weniger als 60 Meter.
+Seit wie vielen Jahren wird ungefähr an der Sagrada Família in Barcelona gebaut (Stand 2025)? | 143 | Jahre | Baubeginn war 1882 – 2026 erreichte der Jesus-Turm seine volle Höhe, ganz fertig ist sie aber noch nicht. | Mehr als 100 Jahre. | Baubeginn in den 1880ern.
+Wie viele Meter hoch wird die Sagrada Família nach Fertigstellung des Mittelturms? | 172,5 | m | Gaudí wollte bewusst etwas niedriger bleiben als der Montjuïc-Hügel. | Mehr als 170 Meter. | Höher als das Ulmer Münster (162 m).
+Wie viele Stufen hat die Spanische Treppe in Rom? | 135 | Stufen | Seit 2019 ist das Sitzen auf den Stufen verboten. | Dreistellig. | Weniger als 150.
+Wie viele Münzen werden ungefähr pro Tag in den Trevi-Brunnen in Rom geworfen (Wert in Euro)? | 3000 | € | Das Geld geht an die Caritas. | Vierstellig. | Eine runde Zahl.
+Wie viele Einwohner hat Wien ungefähr (in Millionen)? | 2 | Millionen | Vor dem Ersten Weltkrieg waren es schon über zwei Millionen. | Einstellig, in Millionen. | Etwa so viele wie Hamburg.
+Wie viele Einwohner hat Rom ungefähr (in Millionen)? | 2,8 | Millionen | In der Antike lebten dort vermutlich schon über eine Million Menschen. | Mehr als 2,5 Millionen. | Weniger als drei Millionen.
+Wie viele Einwohner hat Madrid ungefähr (in Millionen)? | 3,4 | Millionen | Die größte Stadt Spaniens. | Mehr als drei Millionen. | Weniger als Berlin (3,7 Millionen).
+Wie viele Brücken überqueren die Seine in Paris? | 37 | Brücken | Die älteste ist ausgerechnet der Pont Neuf („Neue Brücke“). | Mehr als 35. | Weniger als 40.
+Wie viele Metrostationen hat die Pariser Métro ungefähr? | 300 | Stationen | Fast nirgends in Paris ist man weiter als 500 Meter von einer Station entfernt. | Dreistellig. | Eine runde Zahl.
+Wie viele Linien hat die Londoner U-Bahn („Tube“)? | 11 | Linien | Die älteste U-Bahn der Welt, seit 1863. | Zweistellig. | Mehr als zehn.
+Wie viele Stufen hat der Uhrturm Big Ben bis zur Glocke ungefähr? | 334 | Stufen | Besucher dürfen seit der Renovierung wieder hinauf. | Dreistellig. | Mehr als 300.
+Wie viele Taxis gibt es ungefähr in London (Black Cabs)? | 15000 | Taxis | Fahrer müssen „The Knowledge“ bestehen – 25.000 Straßen auswendig. | Fünfstellig. | Eine runde Zahl.
+Wie viele Jahre dauert es ungefähr, „The Knowledge“ für Londoner Taxifahrer zu lernen? | 4 | Jahre | Danach kennen sie rund 25.000 Straßen auswendig. | Einstellig. | Mehr als drei Jahre.
+Wie viele Kanäle hat Venedig ungefähr? | 150 | Kanäle | Der Canal Grande ist knapp vier Kilometer lang. | Dreistellig. | Eine runde Zahl.
+Wie viele Gondeln fahren ungefähr noch in Venedig? | 400 | Gondeln | Im 18. Jahrhundert waren es mehrere Tausend. | Dreistellig. | Eine runde Zahl.
+Wie viele Einwohner hat die Altstadt von Venedig noch ungefähr (in Tausend)? | 49 | Tausend | 1951 waren es noch rund 175.000. | Weniger als 50.000. | Zweistellig, in Tausend.
+Wie viele Einwohner hat Reykjavík ungefähr? | 140000 | Einwohner | Die nördlichste Hauptstadt eines souveränen Staates. | Sechsstellig. | Weniger als 150.000.
+Wie viele Tonnen wiegt der Eiffelturm insgesamt ungefähr? | 10100 | Tonnen | Davon rund 7.300 Tonnen Schmiedeeisen. | Fünfstellig. | Mehr als 10.000 Tonnen.
+Wie viele Tonnen Farbe braucht man ungefähr für einen Anstrich des Eiffelturms? | 60 | Tonnen | Er wird etwa alle sieben Jahre neu gestrichen. | Zweistellig. | Eine runde Zahl.
+Wie viele Nieten halten den Eiffelturm zusammen ungefähr (in Millionen)? | 2,5 | Millionen | Jede wurde von Hand eingesetzt. | Mehr als zwei Millionen. | Weniger als drei Millionen.
+Wie viele Zimmer hat der Buckingham Palace ungefähr? | 775 | Zimmer | Darunter 78 Badezimmer. | Dreistellig. | Weniger als 800.
+Wie viele Zimmer hat das Schloss Versailles ungefähr? | 2300 | Räume | Der Spiegelsaal ist 73 Meter lang. | Vierstellig. | Mehr als 2.000.
+Wie viele Spiegel hängen im Spiegelsaal von Versailles? | 357 | Spiegel | Dort wurde 1871 das Deutsche Kaiserreich ausgerufen. | Dreistellig. | Mehr als 350.
+Wie viele Räume hat der Vatikanpalast ungefähr? | 1400 | Räume | Dazu gehört die Sixtinische Kapelle. | Vierstellig. | Weniger als 1.500.
+Wie viele Jahre ist Stonehenge ungefähr alt? | 5000 | Jahre | Die großen Steine wurden vor rund 4.500 Jahren aufgestellt. | Vierstellig. | Eine runde Zahl.
+Wie viele Tonnen wiegt einer der großen Sarsen-Steine von Stonehenge ungefähr? | 25 | Tonnen | Sie wurden rund 25 Kilometer weit transportiert. | Zweistellig. | Weniger als 30.
+Wie viele Jahre dauerte der Bau des Parthenon in Athen ungefähr? | 15 | Jahre | Von 447 bis 432 vor Christus. | Zweistellig. | Weniger als 20 Jahre.
+Wie viele Meter hoch ist die Kuppel des Petersdoms in Rom (mit Kreuz)? | 136 | m | Michelangelo entwarf die Kuppel. | Dreistellig. | Weniger als 150 Meter.
+In welchem Jahr brannte der Dachstuhl von Notre-Dame in Paris? | 2019 | | Im Dezember 2024 wurde die Kathedrale wiedereröffnet. | Ende der 2010er. | Ein Jahr vor der Corona-Pandemie.
+Wie viele Meter hoch ist das Atomium in Brüssel ungefähr? | 102 | m | Es stellt einen Eisenkristall dar – 165-milliardenfach vergrößert. | Dreistellig. | Etwas mehr als 100 Meter.
+Wie viele Kugeln hat das Atomium? | 9 | Kugeln | Wie die Atome eines Eisenkristalls. | Einstellig. | Weniger als zehn.
+Durch wie viele Länder fließt die Donau? | 10 | Länder | Von Deutschland bis Rumänien und die Ukraine – mehr als jeder andere Fluss. | Zweistellig. | Eine runde Zahl.
+Wie viele Sitze hat das britische Unterhaus? | 650 | Sitze | Aber nur für rund 430 gibt es Sitzplätze im Saal. | Dreistellig. | Mehr als 600.
+Wie viele Mitglieder hat die Schweizer Regierung (Bundesrat)? | 7 | Mitglieder | Der Bundespräsident wechselt jedes Jahr. | Einstellig. | Mehr als sechs.
+Wie viele Jahre amtiert der Schweizer Bundespräsident? | 1 | Jahr | Das Amt wechselt reihum unter den Bundesräten. | Einstellig. | Weniger als zwei.
+Wie viele Unterschriften braucht man in der Schweiz für eine Volksinitiative? | 100000 | Unterschriften | Gesammelt innerhalb von 18 Monaten. | Sechsstellig. | Eine runde Zahl.
+Wie viele Kommissare hat die EU-Kommission (inklusive Präsidentin)? | 27 | Kommissare | Einer pro Mitgliedsstaat. | Zweistellig. | Mehr als 25.
+In welchem Jahr wurde Scotland Yard gegründet? | 1829 | | Die Londoner Polizei gilt als erste moderne Polizei. | Im 19. Jahrhundert. | Zwischen 1825 und 1835.
+Wie viele Jahre alt ist Windsor Castle ungefähr? | 950 | Jahre | Das älteste bewohnte Schloss der Welt. | Dreistellig. | Knapp unter 1.000.
+Wie viele Räume hat Schloss Schönbrunn in Wien ungefähr? | 1441 | Räume | Nur ein kleiner Teil ist für Besucher geöffnet. | Vierstellig. | Mehr als 1.400.
+Wie viele Meter lang ist die Prager Burg ungefähr – laut Guinness das größte geschlossene Burgareal der Welt? | 570 | m | Sie ist rund 130 Meter breit. | Dreistellig. | Mehr als 500 Meter.
+In welchem Jahr zerstörte ein Großbrand Teile von Windsor Castle? | 1992 | | Die Queen nannte es ihr „annus horribilis“. | Anfang der 1990er. | Zwei Jahre nach der Wiedervereinigung.

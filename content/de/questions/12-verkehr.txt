@@ -1,0 +1,175 @@
+# Eingebaute Fragen – Format: Frage | Antwort | Einheit | Info | Hinweis 1 | Hinweis 2
+# Hinweis 1 gibt Kontext oder einen Vergleich, Hinweis 2 grenzt deutlicher ein (beide nur für Quiz Poker).
+@titel: Unterwegs
+@beschreibung: Autos, Bahn, Flugzeuge, Schiffe und Straßenverkehr
+@icon: 🚆
+@reihenfolge: 12
+
+# Reisen, Verkehr, Straßen und Schienen
+Wie viele Kilometer lang ist das Schienennetz der Deutschen Bahn ungefähr? | 33000 | km | Damit eines der längsten in Europa. | Fünfstellig. | Mehr als 30.000 km.
+Wie viele Fahrgäste befördert die Deutsche Bahn ungefähr pro Tag (alle Züge, in Millionen)? | 5,4 | Millionen | Der Großteil fährt im Regionalverkehr. | Mehr als fünf Millionen. | Weniger als sechs Millionen.
+Wie viele Kilometer lang ist die Rügenbrücke bei Stralsund ungefähr? | 4,1 | km | Seit 2007 verbindet sie Rügen mit dem Festland. | Mehr als vier Kilometer. | Weniger als fünf Kilometer.
+Wie viele Meter hoch ist die höchste Brücke Deutschlands, die Kochertalbrücke? | 185 | m | Sie trägt die A6 bei Schwäbisch Hall. | Höher als der Kölner Dom (157 m). | Weniger als 200 Meter.
+Wie viele Kilometer lang ist die längste Brücke der Welt (Danyang–Kunshan-Viadukt in China)? | 164 | km | Eine Eisenbahnbrücke für die Hochgeschwindigkeitsstrecke Peking–Shanghai. | Dreistellig. | Weniger als 200 km.
+Wie viele Kilometer lang ist der Eurotunnel unter dem Ärmelkanal ungefähr? | 50 | km | 38 km davon liegen unter dem Meer. | Etwas kürzer als der Gotthard-Basistunnel (57 km). | Eine runde Zahl.
+Wie viele Minuten dauert eine Fahrt mit dem Eurostar von London nach Paris ungefähr? | 135 | Minuten | Ohne Umsteigen durch den Tunnel. | Mehr als zwei Stunden. | Weniger als zweieinhalb Stunden.
+Wie viele Stunden dauert die schnellste Zugfahrt von Berlin nach München ungefähr? | 4 | Stunden | Mit dem ICE-Sprinter über die Neubaustrecke durch Thüringen. | Einstellig. | Weniger als fünf Stunden.
+Wie schnell fährt der Shanghai-Transrapid heute im Linienbetrieb maximal? | 300 | km/h | Früher fuhr er sogar 431 km/h – damals der schnellste Zug im Linienbetrieb. | Dreistellig. | Eine runde Zahl.
+Wie schnell fuhr der schnellste Rad-Schiene-Zug der Welt bei einer Rekordfahrt (TGV, 2007)? | 574,8 | km/h | Auf einer Neubaustrecke in Frankreich. | Mehr als 550 km/h. | Weniger als 600 km/h.
+Wie viele Kilometer lang ist das Netz der Berliner U-Bahn ungefähr? | 155 | km | Mit neun Linien und 175 Bahnhöfen. | Dreistellig. | Mehr als 150 km.
+In welchem Jahr fuhr die erste U-Bahn der Welt in London? | 1863 | | Damals noch mit Dampflokomotiven. | Mitte des 19. Jahrhunderts. | Zwei Jahre nach Beginn des US-Bürgerkriegs.
+Wie viele Stationen hat die U-Bahn in New York ungefähr? | 472 | Stationen | Das größte U-Bahn-Netz der Welt nach Zahl der Stationen. | Dreistellig. | Weniger als 500.
+Wie viele Taxis gibt es ungefähr in New York (gelbe Taxis mit Lizenz)? | 13500 | Taxis | Die Lizenzen („Medallions“) waren mal über eine Million Dollar wert. | Fünfstellig. | Mehr als 13.000.
+Wie viele Passagiere hatte der Frankfurter Flughafen 2024 ungefähr (in Millionen)? | 61,6 | Millionen | Der größte Flughafen Deutschlands. | Mehr als 60 Millionen. | Weniger als 65 Millionen.
+Wie viele Passagiere hatte der größte Flughafen der Welt (Atlanta) 2024 ungefähr (in Millionen)? | 108 | Millionen | Seit Jahren die Nummer eins. | Dreistellig. | Mehr als 100 Millionen.
+Wie viele Kilometer lang ist der längste Nonstop-Linienflug der Welt (Singapur–New York) ungefähr? | 15300 | km | Der Flug dauert rund 18 Stunden. | Fünfstellig. | Mehr als 15.000 km.
+Wie viele Stunden dauert der längste Nonstop-Linienflug (Singapur–New York) ungefähr? | 18,5 | Stunden | Mit einem Airbus A350-900ULR. | Mehr als 18 Stunden. | Weniger als 19 Stunden.
+Wie viele Sekunden dauerte der kürzeste Linienflug der Welt (Westray–Papa Westray, Orkney) beim Rekord? | 53 | Sekunden | Normalerweise dauert er etwa 90 Sekunden. | Weniger als eine Minute. | Mehr als 50 Sekunden.
+Wie viele Meter lang ist das größte Kreuzfahrtschiff der Welt (Icon of the Seas)? | 365 | m | Es hat Platz für fast 10.000 Menschen inklusive Crew. | Mehr als dreimal ein Fußballfeld. | Weniger als 400 Meter.
+Wie viele Passagiere passen maximal auf die „Icon of the Seas“ ungefähr? | 7600 | Passagiere | Dazu kommen rund 2.350 Crewmitglieder. | Vierstellig. | Mehr als 7.000.
+Wie viele Container passen auf die größten Containerschiffe ungefähr (Standardcontainer, TEU)? | 24000 | Container | Aneinandergereiht ergäbe das rund 145 km. | Fünfstellig. | Mehr als 20.000.
+Wie viele Meter lang ist ein Standard-Schiffscontainer (20 Fuß)? | 6,1 | m | Die 40-Fuß-Variante ist doppelt so lang. | Mehr als sechs Meter. | 20 Fuß.
+Wie viele Schiffe fahren ungefähr pro Jahr durch den Nord-Ostsee-Kanal? | 27000 | Schiffe | Die meistbefahrene künstliche Wasserstraße der Welt. | Fünfstellig. | Weniger als 30.000.
+Wie viele Ampelphasen (Farben) hat eine normale Verkehrsampel in Deutschland? | 4 | Phasen | Rot, Rot-Gelb, Grün, Gelb. | Mehr als drei Farben-Kombinationen. | Einstellig.
+Wie viele Verkehrszeichen gibt es ungefähr in Deutschland (in Millionen)? | 20 | Millionen | Viele Experten meinen, die Hälfte wäre überflüssig. | Zweistellig, in Millionen. | Eine runde Zahl.
+Wie viele Kilometer Fahrradwege gibt es an Bundesstraßen ungefähr? | 19000 | km | Insgesamt gibt es in Deutschland viel mehr Radwege. | Fünfstellig. | Weniger als 20.000 km.
+Wie viele Fahrräder gibt es in Deutschland ungefähr (in Millionen)? | 84 | Millionen | Mehr als es Einwohner gibt. | Etwa eines pro Einwohner. | Mehr als 80 Millionen.
+Wie viele E-Bikes wurden 2024 in Deutschland ungefähr verkauft (in Millionen)? | 2 | Millionen | Mehr als normale Fahrräder. | Einstellig, in Millionen. | Mehr als die Hälfte aller verkauften Räder.
+Wie viele Verkehrstote gab es in Deutschland 2024 ungefähr? | 2770 | Menschen | 1970 waren es in Westdeutschland noch über 19.000. | Vierstellig. | Weniger als 3.000.
+Wie viele Punkte in Flensburg führen zum Entzug der Fahrerlaubnis? | 8 | Punkte | Seit der Reform 2014. | Einstellig. | Mehr als sechs.
+Wie viele Jahre dauert die Probezeit für Fahranfänger in Deutschland? | 2 | Jahre | Bei Verstößen wird sie auf vier Jahre verlängert. | Einstellig. | Weniger als drei.
+Ab wie viel Promille gilt man in Deutschland am Steuer als absolut fahruntüchtig? | 1,1 | Promille | Radfahrer ab 1,6 Promille. | Mehr als ein Promille. | Weniger als 1,5.
+Wie viele Kilometer pro Stunde beträgt die Richtgeschwindigkeit auf deutschen Autobahnen? | 130 | km/h | Ein generelles Tempolimit gibt es nicht. | Dreistellig. | Weniger als 150.
+Wie viel Prozent der deutschen Autobahnen haben ungefähr kein Tempolimit? | 70 | % | Auf dem Rest gibt es feste oder variable Begrenzungen. | Mehr als die Hälfte. | Etwa zwei Drittel – etwas mehr.
+Wie viele Tankstellen gibt es ungefähr in Deutschland? | 14400 | Tankstellen | 1970 waren es noch über 46.000. | Fünfstellig. | Weniger als 15.000.
+Wie viele Länder kann man mit einem deutschen Reisepass ungefähr visumfrei besuchen? | 190 | Länder | Einer der „stärksten“ Pässe der Welt. | Dreistellig. | Weniger als 200.
+
+# Autos, Motoren und Rennsport
+Wie viele PS hatte der Benz Patent-Motorwagen ungefähr? | 0,75 | PS | Er fuhr damit rund 16 km/h schnell. | Weniger als ein PS. | Mehr als ein halbes PS.
+Wie schnell fuhr der Benz Patent-Motorwagen ungefähr? | 16 | km/h | Etwa so schnell wie ein gemütlicher Radfahrer. | Zweistellig. | Weniger als 20 km/h.
+Wie viele Exemplare des Ford Model T wurden ungefähr gebaut (in Millionen)? | 15 | Millionen | Von 1908 bis 1927 – das erste Auto vom Fließband. | Zweistellig, in Millionen. | Mehr als zehn Millionen.
+Wie viele Minuten brauchte Ford ungefähr, um ein Model T am Fließband zu bauen (1914)? | 93 | Minuten | Vorher dauerte es über zwölf Stunden. | Weniger als zwei Stunden. | Mehr als 90 Minuten.
+Wie viele PS hatte ein VW Käfer der 1950er Jahre ungefähr? | 30 | PS | Höchstgeschwindigkeit: rund 110 km/h. | Zweistellig. | Eine runde Zahl.
+Wie viele PS hat der Bugatti Chiron ungefähr? | 1500 | PS | Mit 16 Zylindern und vier Turboladern. | Vierstellig. | Eine runde Zahl.
+Wie viele Zylinder hat der Motor des Bugatti Chiron? | 16 | Zylinder | Angeordnet in W-Form. | Zweistellig. | Mehr als zwölf.
+Wie viele Autos wurden 2024 in Deutschland ungefähr neu zugelassen (in Millionen)? | 2,8 | Millionen | Vor Corona waren es über drei Millionen. | Weniger als drei Millionen. | Mehr als 2,5 Millionen.
+Wie viel Prozent der Neuzulassungen in Deutschland entfielen 2024 ungefähr auf die Marke VW? | 20 | % | Weit vor Mercedes und BMW. | Zweistellig. | Eine runde Zahl.
+Wie viele Autos gibt es weltweit ungefähr (in Milliarden)? | 1,5 | Milliarden | Etwa eins auf fünf Menschen. | Mehr als eine Milliarde. | Weniger als zwei Milliarden.
+Wie viele Autos produziert die Welt ungefähr pro Jahr (in Millionen)? | 90 | Millionen | China baut davon rund ein Drittel. | Zweistellig, in Millionen. | Eine runde Zahl.
+Wie viele Kilometer hat das Auto mit der höchsten Laufleistung (Volvo P1800, Irv Gordon) ungefähr zurückgelegt (in Millionen)? | 5,2 | Millionen km | Das entspricht rund 130 Erdumrundungen. | Mehr als fünf Millionen. | Weniger als sechs Millionen.
+Wie viele Kilogramm wiegt ein durchschnittliches neues Auto in Deutschland ungefähr? | 1600 | kg | Vor 40 Jahren waren es eher 1.000 kg. | Vierstellig. | Weniger als 2.000 kg.
+Wie viele Liter Benzin verbraucht ein durchschnittlicher Benziner in Deutschland ungefähr auf 100 km (real)? | 7,5 | Liter | Im Prüfstand sind es meist weniger. | Einstellig. | Zwischen sieben und acht.
+Wie viele Kilowattstunden verbraucht ein Elektroauto ungefähr auf 100 km? | 17 | kWh | Je nach Auto, Tempo und Temperatur 13 bis 25 kWh. | Zweistellig. | Weniger als 20.
+In welchem Jahr wurde die erste Autobahn Deutschlands eröffnet (Köln–Bonn)? | 1932 | | Unter Oberbürgermeister Konrad Adenauer – vor den Nationalsozialisten. | In den 1930ern. | Ein Jahr vor der Machtergreifung.
+In welchem Jahr wurde der Sicherheitsgurt auf den Vordersitzen in Deutschland Pflicht (Benutzung)? | 1976 | | Bußgeld gab es erst ab 1984. | Mitte der 1970er. | Zwei Jahre nach dem ersten VW Golf.
+In welchem Jahr wurde in Deutschland das Punktesystem in Flensburg eingeführt? | 1974 | | Seit 2014 gibt es die Reform mit acht Punkten. | Mitte der 1970er. | Im selben Jahr kam der erste Golf.
+Wie viele Ampeln hat die Stadt mit den meisten Ampeln Deutschlands, Berlin, ungefähr? | 2100 | Ampeln | Viele davon werden zentral gesteuert. | Vierstellig. | Mehr als 2.000.
+Wie viele Kilometer lang war der längste Stau der Welt (China, 2010)? | 100 | km | Auf der Autobahn zwischen Peking und Tibet – er dauerte fast zwei Wochen. | Dreistellig. | Eine runde Zahl.
+
+# Wie schnell ist eigentlich …?
+Wie schnell fliegt ein Verkehrsflugzeug auf Reiseflughöhe ungefähr? | 900 | km/h | Mit Rückenwind über dem Atlantik auch über 1.100 km/h über Grund. | Dreistellig. | Weniger als 1.000 km/h.
+Wie schnell fliegt ein Airbus A380 beim Start ungefähr (Abhebegeschwindigkeit)? | 280 | km/h | Er braucht dafür rund drei Kilometer Startbahn. | Dreistellig. | Weniger als 300 km/h.
+Wie schnell fährt der schnellste Rad-Schiene-Zug im Linienbetrieb in China ungefähr? | 350 | km/h | Der Fuxing-Hochgeschwindigkeitszug. | Dreistellig. | Mehr als 300 km/h.
+Wie schnell darf ein E-Scooter in Deutschland maximal fahren? | 20 | km/h | Auf Gehwegen ist er verboten. | Zweistellig. | Eine runde Zahl.
+Wie schnell darf ein Pedelec (E-Bike ohne Zulassung) maximal mit Motorunterstützung fahren? | 25 | km/h | Schnellere S-Pedelecs brauchen ein Kennzeichen. | Zweistellig. | Weniger als 30.
+Wie schnell darf ein Traktor in Deutschland ohne besondere Zulassung ungefähr fahren? | 40 | km/h | Neuere Modelle mit Zulassung dürfen 60 km/h. | Zweistellig. | Eine runde Zahl.
+Wie schnell darf ein Lkw über 7,5 Tonnen auf deutschen Autobahnen maximal fahren? | 80 | km/h | Viele fahren trotzdem schneller – und machen Elefantenrennen. | Zweistellig. | Eine runde Zahl.
+Wie schnell darf ein Auto mit Anhänger auf der Autobahn ungefähr maximal fahren (ohne Tempo-100-Plakette)? | 80 | km/h | Mit Plakette sind 100 km/h erlaubt. | Zweistellig. | Eine runde Zahl.
+
+# Wie schwer ist eigentlich …?
+Wie viele Tonnen wiegt ein VW Golf ungefähr? | 1,3 | Tonnen | Der erste Golf von 1974 wog nur rund 800 Kilogramm. | Mehr als eine Tonne. | Weniger als 1,5 Tonnen.
+Wie viele Tonnen wiegt ein Tesla Model Y ungefähr? | 2 | Tonnen | Elektroautos sind wegen des Akkus schwer. | Einstellig. | Eine runde Zahl.
+Wie viele Tonnen wiegt ein Linienbus (Solobus, leer) ungefähr? | 12 | Tonnen | Voll besetzt rund 18 Tonnen. | Zweistellig. | Mehr als zehn Tonnen.
+Wie viele Tonnen wiegt ein ICE 4 (13 Wagen) ungefähr? | 670 | Tonnen | Ohne Fahrgäste. | Dreistellig. | Mehr als 600 Tonnen.
+Wie viele Tonnen wiegt ein Airbus A380 beim Start maximal? | 575 | Tonnen | Davon sind fast die Hälfte Kerosin. | Dreistellig. | Mehr als eine halbe Million Kilogramm.
+
+# Seefahrt, Häfen, Leuchttürme und Piraten
+Wie viele Meter hoch ist der Leuchtturm Westerhever ungefähr? | 40 | m | Das wohl meistfotografierte Leuchtfeuer Deutschlands – samt Warften. | Zweistellig. | Eine runde Zahl.
+Wie viele Meter hoch ist der höchste Leuchtturm der Welt in Dschidda (Saudi-Arabien) ungefähr? | 133 | m | Er steht im Hafen von Dschidda. | Dreistellig. | Mehr als 130 Meter.
+Wie viele Meter hoch war der Leuchtturm von Alexandria ungefähr? | 120 | m | Eines der sieben antiken Weltwunder. | Dreistellig. | Mehr als 100 Meter.
+Wie viele Meter lang sind die größten Containerschiffe der Welt ungefähr? | 400 | m | Fast so lang wie vier Fußballfelder. | Dreistellig. | Eine runde Zahl.
+Wie viele Tage blockierte die „Ever Given“ 2021 den Suezkanal? | 6 | Tage | Hunderte Schiffe stauten sich. | Einstellig. | Weniger als eine Woche.
+Wie viele Millionen Container schlägt der Hamburger Hafen pro Jahr ungefähr um (TEU)? | 8 | Millionen | Der größte Hafen Deutschlands. | Einstellig. | Weniger als zehn Millionen.
+In welchem Jahr wurde das Wrack der „Titanic“ entdeckt? | 1985 | | In fast 4.000 Metern Tiefe. | Mitte der 1980er. | Fünf Jahre vor der Wiedervereinigung.
+Wie viele Meter lang ist die „Gorch Fock“ ungefähr? | 89 | m | Das Segelschulschiff der Deutschen Marine. | Zweistellig. | Weniger als 90 Meter.
+Wie viele Masten hat die „Gorch Fock“? | 3 | Masten | Eine Bark mit 23 Segeln. | Einstellig. | Weniger als vier.
+In welchem Jahr umsegelte die Expedition von Ferdinand Magellan als erste die Welt (Rückkehr)? | 1522 | | Magellan selbst starb unterwegs auf den Philippinen. | Im 16. Jahrhundert. | Anfang der 1520er.
+Wie viele Schiffe brachen zu Magellans Weltumsegelung auf? | 5 | Schiffe | Nur eines kam zurück. | Einstellig. | Mehr als drei.
+Wie viele Schiffe hatte Kolumbus bei seiner ersten Reise 1492? | 3 | Schiffe | Santa María, Pinta und Niña. | Einstellig. | Weniger als vier.
+In welchem Jahr wurde der Pirat Klaus Störtebeker hingerichtet (laut Überlieferung)? | 1401 | | In Hamburg – der Sage nach lief er nach seiner Enthauptung noch an Männern vorbei. | Anfang des 15. Jahrhunderts. | Vor 1405.
+Wie viele Kanonen hatte Blackbeards Schiff „Queen Anne's Revenge“ ungefähr? | 40 | Kanonen | Das Wrack wurde 1996 vor North Carolina gefunden. | Zweistellig. | Eine runde Zahl.
+Wie viele Schleusenstufen hat der Panamakanal auf jeder Seite (alte Schleusen)? | 3 | Stufen | Die Schiffe werden rund 26 Meter angehoben. | Einstellig. | Weniger als vier.
+Wie viele Kreuzfahrtpassagiere gab es weltweit 2024 ungefähr (in Millionen)? | 35 | Millionen | Ein neuer Rekord. | Zweistellig. | Mehr als 30 Millionen.
+Wie viele Seenotretter-Stationen hat die DGzRS an Nord- und Ostsee ungefähr? | 55 | Stationen | Die Arbeit wird ausschließlich durch Spenden finanziert. | Zweistellig. | Mehr als 50.
+
+# Flugzeuge, Flughäfen und Luftfahrtgeschichte
+In welchem Jahr überquerte Charles Lindbergh als Erster allein und nonstop den Atlantik? | 1927 | | Von New York nach Paris in rund 33,5 Stunden. | Ende der 1920er. | Zwei Jahre vor dem Börsencrash.
+Wie viele Stunden dauerte Lindberghs Atlantikflug ungefähr? | 33,5 | Stunden | Er hatte kaum Sicht nach vorn – ein Zusatztank versperrte sie. | Mehr als 30 Stunden. | Weniger als 35 Stunden.
+Wie viele Meter lang war das Luftschiff „Hindenburg“ ungefähr? | 245 | m | Fast so lang wie die Titanic. | Dreistellig. | Weniger als 250 Meter.
+In welchem Jahr flog die Concorde zum letzten Mal? | 2003 | | Sie flog mit doppelter Schallgeschwindigkeit. | Anfang der 2000er. | Zwei Jahre nach den Anschlägen vom 11. September.
+Wie viele Stunden brauchte die Concorde ungefähr von London nach New York? | 3,5 | Stunden | Normale Flugzeuge brauchen rund acht Stunden. | Mehr als drei Stunden. | Weniger als vier Stunden.
+Wie viele Meter Spannweite hat das größte Flugzeug der Welt, die „Stratolaunch“, ungefähr? | 117 | m | Es hat zwei Rümpfe und sechs Triebwerke. | Dreistellig. | Mehr als 110 Meter.
+Wie viele Boeing 737 wurden ungefähr gebaut (in Tausend)? | 12 | Tausend | Jahrzehntelang das meistgebaute Verkehrsflugzeug – 2025 überholte es die Airbus-A320-Familie. | Zweistellig. | Mehr als zehn Tausend.
+Wie viel Grad Celsius ist es in Reiseflughöhe ungefähr draußen? | -55 | °C | Die Fenster haben deshalb mehrere Scheiben. | Unter minus 50 Grad. | Nicht kälter als minus 60 Grad.
+In welchem Jahr wurde der Flughafen Berlin-Tegel geschlossen? | 2020 | | Nach der Eröffnung des BER. | Im Jahr der Corona-Pandemie. | 30 Jahre nach der Wiedervereinigung.
+In welchem Jahr wurde die Lufthansa (heutiges Unternehmen) gegründet? | 1953 | | Den Namen gab es schon 1926 – der Flugbetrieb startete 1955 neu. | Anfang der 1950er. | Ein Jahr vor dem „Wunder von Bern“.
+Wie viele Kilogramm Freigepäck hat man in der Economy-Klasse auf Langstrecken meist? | 23 | kg | Auf manchen Strecken auch zwei Koffer. | Zweistellig. | Weniger als 25 Kilogramm.
+
+# Gründungsjahre, Kultmodelle und Rekorde der Autohersteller
+In welchem Jahr wurde BMW gegründet? | 1916 | | Zuerst baute die Firma Flugzeugmotoren. | Mitten im Ersten Weltkrieg. | Zwei Jahre nach Kriegsbeginn.
+In welchem Jahr wurde Porsche gegründet (als Konstruktionsbüro)? | 1931 | | Ferdinand Porsche entwarf später den VW Käfer. | Anfang der 1930er. | Zwei Jahre vor der Machtergreifung.
+In welchem Jahr kam der erste Porsche 911 auf den Markt? | 1964 | | Ursprünglich sollte er „901“ heißen. | Mitte der 1960er. | Im Jahr der Olympischen Spiele in Tokio.
+In welchem Jahr baute Opel sein erstes Auto? | 1899 | | Vorher stellte die Firma Nähmaschinen und Fahrräder her. | Ende des 19. Jahrhunderts. | Kurz vor 1900.
+In welchem Jahr wurde Ferrari gegründet (als Autohersteller)? | 1947 | | Enzo Ferrari war vorher Rennfahrer für Alfa Romeo. | Ende der 1940er. | Zwei Jahre nach Kriegsende.
+In welchem Jahr wurde Lamborghini gegründet? | 1963 | | Ferruccio Lamborghini baute vorher Traktoren. | Anfang der 1960er. | Im Jahr, in dem Kennedy ermordet wurde.
+In welchem Jahr wurde Toyota als Autohersteller gegründet? | 1937 | | Ursprünglich stellte die Familie Webstühle her. | Ende der 1930er. | Im selben Jahr wie Volkswagen.
+In welchem Jahr wurde Tesla gegründet? | 2003 | | Elon Musk kam erst ein Jahr später als Investor dazu. | Anfang der 2000er. | Kurz nach der Jahrtausendwende.
+In welchem Jahr kam der erste Smart Fortwo auf den Markt? | 1998 | | Eine Idee des Swatch-Erfinders Nicolas Hayek. | Ende der 1990er. | Kurz vor der Jahrtausendwende.
+In welchem Jahr kam der erste Mini auf den Markt? | 1959 | | Er wurde wegen der Suezkrise als Spritsparer entworfen. | Ende der 1950er. | Kurz vor 1960.
+In welchem Jahr endete die Produktion des VW Käfers in Mexiko? | 2003 | | Der letzte Käfer steht heute in einem Museum in Wolfsburg. | Anfang der 2000er. | Kurz nach der Jahrtausendwende.
+Wie viele Exemplare des Toyota Corolla wurden ungefähr gebaut (in Millionen)? | 50 | Millionen | Das meistverkaufte Auto der Welt. | Zweistellig. | Eine runde Zahl.
+Wie viele Ringe hat das Audi-Logo? | 4 | Ringe | Sie stehen für vier Firmen: Audi, DKW, Horch und Wanderer. | Einstellig. | Weniger als fünf.
+Wie viele Zacken hat der Mercedes-Stern? | 3 | Zacken | Für Land, Wasser und Luft. | Einstellig. | Weniger als vier.
+
+# Verschiedenes
+Wie viele Kilometer lang ist der Gotthard-Basistunnel? | 57 | km | Seit 2016 der längste Eisenbahntunnel der Welt. | Mehr als 50 km. | Weniger als 60 km.
+Wie schnell flog die Concorde maximal ungefähr? | 2180 | km/h | Doppelte Schallgeschwindigkeit: Paris–New York in etwa 3,5 Stunden. | Mehr als 2.000 km/h. | Etwa Mach 2.
+Wie viele Exemplare wurden vom VW Käfer insgesamt ungefähr gebaut? | 21500000 | Stück | Der letzte lief 2003 in Mexiko vom Band. | Mehr als 20 Millionen. | Weniger als 25 Millionen.
+Wie viele Kilometer fährt ein Pkw in Deutschland im Schnitt pro Jahr ungefähr? | 12500 | km | Laut Kraftfahrt-Bundesamt ist der Wert in den letzten Jahren leicht gesunken. | Fünfstellig. | Mehr als 10.000 km.
+Wie viele Pkw sind in Deutschland ungefähr zugelassen (Stand 2025, in Millionen)? | 49 | Millionen | Mehr als je zuvor – fast 600 Autos pro 1.000 Einwohner. | Auf zwei Einwohner kommt mehr als ein Auto. | Knapp unter 50 Millionen.
+Wie viele Stunden steht ein Auto in Deutschland im Schnitt pro Tag ungefähr still? | 23 | Stunden | Gefahren wird im Schnitt weniger als eine Stunde am Tag. | Fast den ganzen Tag. | Mehr als 22.
+Wie viele Meter lang ist der ICE 4 in der langen Version (13 Wagen) ungefähr? | 374 | m | Die längste Variante bietet über 900 Sitzplätze. | Mehr als 350 m. | Etwas länger als der Berliner Fernsehturm hoch ist.
+Wie schnell darf ein ICE in Deutschland maximal fahren (planmäßig)? | 300 | km/h | Zum Beispiel auf der Strecke Köln–Frankfurt. | Dreistellig. | Eine runde Zahl.
+Wie schnell fuhr der Magnetschwebezug „Transrapid“ bei seiner Rekordfahrt 1993 ungefähr? | 450 | km/h | Gebaut wurde er in Deutschland – fahren tut er nur in Shanghai. | Viel schneller als ein ICE. | Mehr als 400 km/h.
+Wie viele Passagiere passen maximal in einen Airbus A380? | 853 | Passagiere | In der Praxis sind es mit mehreren Klassen meist rund 500. | Mehr als 800. | Weniger als 900.
+Wie viele Liter Kerosin fasst der Tank eines Airbus A380 ungefähr? | 320000 | Liter | Das reicht für etwa 15.000 km. | Sechsstellig. | Mehr als 300.000 Liter.
+Wie hoch fliegt ein Verkehrsflugzeug auf Reiseflughöhe ungefähr? | 11000 | m | Das sind etwa 36.000 Fuß. | Höher als der Mount Everest (8.849 m). | Fünfstellig.
+Wie viele Flugzeuge sind ungefähr gleichzeitig weltweit in der Luft (zu Spitzenzeiten)? | 20000 | Flugzeuge | Inklusive Privat- und Frachtflugzeugen. | Fünfstellig. | Eine runde Zahl.
+Wie viele Flugbewegungen hatte der Frankfurter Flughafen 2024 ungefähr pro Tag? | 1200 | Starts und Landungen | Rund 440.000 im ganzen Jahr. | Vierstellig. | Weniger als 1.500.
+Wie viele Kilometer hat ein Tesla Model 3 (Long Range) nach WLTP ungefähr Reichweite? | 630 | km | Je nach Modelljahr und Ausstattung etwas mehr oder weniger. | Mehr als 500 km. | Weniger als 700 km.
+Wie viele Elektroautos waren Anfang 2025 in Deutschland ungefähr zugelassen (in Millionen)? | 1,65 | Millionen | Rund 3 Prozent aller Pkw. | Mehr als eine Million. | Weniger als zwei Millionen.
+Wie viele Ladepunkte für E-Autos gab es Anfang 2025 in Deutschland ungefähr (öffentlich)? | 150000 | Ladepunkte | Laut Bundesnetzagentur – die Zahl wächst schnell. | Sechsstellig. | Weniger als 200.000.
+In welchem Jahr wurde Volkswagen gegründet? | 1937 | | In Wolfsburg wurde später der Käfer gebaut. | In den 1930ern. | Zwei Jahre vor dem Zweiten Weltkrieg.
+Wie viele Autos baut Volkswagen (Konzern) ungefähr pro Jahr (in Millionen)? | 9 | Millionen | Einer der größten Autohersteller der Welt. | Einstellig, in Millionen. | Fast zehn Millionen.
+Wie viele Exemplare des Golf wurden ungefähr gebaut (Stand 2025, in Millionen)? | 37 | Millionen | Seit 1974 – Deutschlands meistverkauftes Auto. | Mehr als der Käfer (21,5 Millionen). | Mehr als 35 Millionen.
+In welchem Jahr kam der erste VW Golf auf den Markt? | 1974 | | Er löste den Käfer ab. | Mitte der 1970er. | Im selben Jahr wurde Deutschland zum zweiten Mal Fußballweltmeister.
+Wie viele Kilometer pro Stunde erreichte das schnellste Auto an Land (Thrust SSC, 1997)? | 1228 | km/h | Als erstes Auto durchbrach es die Schallmauer. | Vierstellig. | Mehr als 1.200 km/h.
+Wie viele Kilometer pro Stunde erreichte das schnellste Serienauto der Welt ungefähr (Rekordfahrt 2025, BYD Yangwang U9 Xtreme)? | 472 | km/h | Ein Elektroauto aus China. | Mehr als 450 km/h. | Weniger als 500 km/h.
+Wie viele Kilometer pro Stunde schnell war das schnellste bemannte Flugzeug (X-15, 1967)? | 7274 | km/h | Fast siebenmal so schnell wie der Schall. | Vierstellig. | Mehr als 7.000 km/h.
+Wie viele Quadratmeter hat ein Parkplatz ungefähr (Standard)? | 12,5 | m² | Meist 2,5 × 5 Meter. | Mehr als zehn. | Weniger als 15.
+Wie viele Meter lang ist ein Standard-Container (40 Fuß) ungefähr? | 12,2 | m | Doppelt so lang wie ein 20-Fuß-Container. | Mehr als zwölf Meter. | Weniger als 13 Meter.
+Wie viele Meter lang darf ein Lkw mit Anhänger in Deutschland maximal sein? | 18,75 | m | Ein Sattelzug darf 16,5 Meter lang sein. | Weniger als 20 Meter. | Mehr als 18 Meter.
+Wie viele Meter breit darf ein Lkw in Deutschland maximal sein? | 2,55 | m | Kühlfahrzeuge dürfen 2,60 Meter breit sein. | Mehr als 2,5 Meter. | Weniger als drei Meter.
+Wie viele Meter hoch darf ein Lkw in Deutschland maximal sein? | 4 | m | Höhere Transporte brauchen eine Sondergenehmigung. | Einstellig. | Eine runde Zahl.
+Wie viele Millimeter Spurweite hat die Normalspur der Eisenbahn? | 1435 | mm | Angeblich geht sie auf die Achsbreite römischer Wagen zurück. | Vierstellig. | Mehr als 1.400 mm.
+Wie viele Meter breit ist eine Autobahnspur in Deutschland ungefähr? | 3,75 | m | Baustellenspuren sind oft nur 2,5 Meter breit. | Weniger als vier Meter. | Mehr als 3,5 Meter.
+Wie viele Meter lang ist ein Airbus A380? | 73 | m | Die Spannweite beträgt fast 80 Meter. | Zweistellig. | Mehr als 70 Meter.
+Wie viele Meter Spannweite hat ein Airbus A380 ungefähr? | 80 | m | Größer als ein Fußballfeld breit ist. | Zweistellig. | Eine runde Zahl.
+Wie viele Milliliter darf man im Handgepäck pro Flüssigkeitsbehälter höchstens mitnehmen? | 100 | ml | Alle in einem durchsichtigen Ein-Liter-Beutel. | Dreistellig. | Eine runde Zahl.
+Wie viele Stunden dauert ein Flug von Frankfurt nach New York ungefähr? | 8,5 | Stunden | Zurück geht es dank Rückenwind schneller. | Mehr als acht Stunden. | Weniger als neun Stunden.
+Wie viele Stunden dauert ein Flug von Frankfurt nach Mallorca ungefähr? | 2 | Stunden | Mallorca ist das beliebteste Ziel deutscher Urlauber. | Einstellig. | Weniger als drei Stunden.
+Wie viele Stunden dauert ein Flug von Frankfurt nach Tokio ungefähr? | 13 | Stunden | Wegen des Krieges in der Ukraine fliegen viele Airlines einen Umweg. | Zweistellig. | Mehr als zwölf Stunden.
+Wie viele Stunden braucht ein ICE ungefähr von Hamburg nach München? | 6 | Stunden | Mit dem Auto ist man ähnlich lange unterwegs. | Einstellig. | Mehr als fünf Stunden.
+Wie viele Promille sind für Autofahrer in Deutschland die Grenze für eine Ordnungswidrigkeit? | 0,5 | Promille | Für Fahranfänger gilt 0,0. | Weniger als eins. | Mehr als 0,3.
+Wie viele Kilometer pro Stunde dürfen Autos in Deutschland außerorts höchstens fahren (ohne Schild)? | 100 | km/h | Auf Autobahnen gibt es oft kein Tempolimit, nur eine Richtgeschwindigkeit. | Dreistellig. | Eine runde Zahl.
+Wie viele Kilometer kommt ein modernes Elektroauto mit einer Akkuladung ungefähr (Durchschnitt)? | 400 | km | Im Winter deutlich weniger. | Dreistellig. | Eine runde Zahl.
