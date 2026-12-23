@@ -20,6 +20,7 @@ import {
   reactAvatars,
 } from '../common/pixel.js';
 import { cutoutEditor } from './editor.js';
+import { createFab } from './fab.js';
 import { createRemote } from './remote.js';
 import { createReporter } from './report.js';
 import { createSaySheet } from './say.js';
@@ -130,7 +131,7 @@ function showAchievement(ach: AchievementInfo) {
 }
 
 const header = h('header.p-header');
-/** the TV picture: next to the controls on wide screens, behind 📺 on phones */
+/** the TV picture: next to the controls on wide screens, behind 📺 in the owner's remote on phones */
 // (a click in it unlocks this page's sound: the picture plays on this page's engine)
 const tvView = createTvView({ onInput: () => unlockSound() });
 const main = h('main.p-main');
@@ -229,7 +230,16 @@ const remote = createRemote({
   send: (m) => state.ws?.send(m),
   room: () => state.room,
   me: () => state.me?.id ?? null,
-  say: () => saySheet.open(),
+  tv: tvView,
+});
+/** the owner's phone: the remote floats over the screen (the header is the same for everybody) */
+const remoteFab = createFab({
+  cls: 'remote-fab',
+  icon: iconImg('remote', 36),
+  label: t('remote.title'),
+  area: main,
+  storageKey: 'pp_remote_fab',
+  onClick: () => remote.open(),
 });
 // 🎙️ pay the AI moderator to say something (only when the server and the host have one)
 const saySheet = createSaySheet({
@@ -346,8 +356,7 @@ function hostOnlyBtn() {
 
 function setHeader(withProfile: boolean) {
   header.classList.remove('hidden');
-  // in a lobby the 📺 button (the TV picture) takes the logo's place; elsewhere just the TV buddy
-  // (the wordmark would crowd the buttons)
+  // just the TV buddy (the wordmark would crowd the buttons)
   const inLobby = withProfile && !!state.me && !!state.code;
   const pc = inLobby && isPc();
   document.body.classList.toggle('pc', pc);
@@ -356,12 +365,14 @@ function setHeader(withProfile: boolean) {
   tvView.setPc(pc);
   tvView.setCode(inLobby ? state.code : null);
   clear(header);
-  if (!pc) header.append(inLobby ? tvView.button : h('div.p-logo', tvIcon(t('app.name'))));
+  if (!pc) header.append(h('div.p-logo', tvIcon(t('app.name'))));
+  // the remote: only on the phone of the VIP who opened the lobby (a PC has the host screen's buttons)
+  remoteFab.show(inLobby && !pc && !!state.room?.vip);
   syncEmoteFloat();
   // signed out, other profile, idle …: the arcade closes with the profile
   if (!withProfile) arcade.close();
   if (withProfile && state.me) {
-    // 🚩 and the remote: only on the phone of the VIP who opened the lobby (the server sends it the remote data)
+    // 🚩 only on the phone of the VIP who opened the lobby (the server sends it the remote data)
     const hosting = !!state.room?.vip;
     // a PC's icons look like the host screen's buttons next to them
     const look = pc ? 'btn.ghost.icon' : 'btn.ghost.nav-btn';
@@ -386,19 +397,17 @@ function setHeader(withProfile: boolean) {
       emojiImg('🕹️', 28),
       emojiImg('⏸', 16, 'arcade-badge'),
     );
-    // (the owner's phone has it in the remote: its header is full)
-    const sayBtn =
-      state.room?.say && (pc || !hosting)
-        ? h(
-            `button.${look}.say-btn`,
-            {
-              onclick: () => saySheet.open(),
-              'aria-label': t('moderator.say.title'),
-              title: t('moderator.say.title'),
-            },
-            emojiImg('🎙️', 28),
-          )
-        : null;
+    const sayBtn = state.room?.say
+      ? h(
+          `button.${look}.say-btn`,
+          {
+            onclick: () => saySheet.open(),
+            'aria-label': t('moderator.say.title'),
+            title: t('moderator.say.title'),
+          },
+          emojiImg('🎙️', 28),
+        )
+      : null;
     const profile = h(
       pc ? 'button.btn.ghost.icon.pc-profile' : 'button.profile-btn',
       { onclick: openProfileSheet, 'aria-label': t('player.stats'), title: t('player.stats') },
@@ -411,24 +420,7 @@ function setHeader(withProfile: boolean) {
       renderPcBar();
       pcBar.setLead([pairBtn, hosting ? hostOnlyBtn() : null, arcadeBtn, sayBtn, report, profile]);
       pcBar.el.append(sound.el);
-    } else
-      header.append(
-        h(
-          'div.row',
-          report,
-          hosting
-            ? h(
-                'button.btn.yellow.nav-btn',
-                { onclick: () => remote.open(), 'aria-label': t('remote.title') },
-                iconImg('remote', 28),
-              )
-            : null,
-          sound.el,
-          sayBtn,
-          arcadeBtn,
-          profile,
-        ),
-      );
+    } else header.append(h('div.row', report, sound.el, sayBtn, arcadeBtn, profile));
   }
 }
 // a window made narrower or wider: the PC layout comes or goes
@@ -1806,7 +1798,7 @@ function onMessage(m: ServerToPlayer) {
         isPaused() !== (m.phase === 'game' && m.paused) || !!state.room?.phone !== !!m.phone;
       const buttonsChanged = !!state.room?.vip !== !!m.vip || !!state.room?.say !== !!m.say;
       state.room = m;
-      tvView.setWanted(m.selectedScreen === 'shared');
+      tvView.setOwner(!!m.vip);
       setSpeaker(!!m.vip?.speaker, !!m.tv);
       // the owner's picture is the TV lobby with its buttons
       tvView.setControl(!!m.vip && !isPhone());

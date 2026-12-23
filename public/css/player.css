@@ -47,6 +47,12 @@ body.player {
   padding: 0;
   margin: 0;
 }
+/* a very narrow phone: the buttons need the room */
+@media (max-width: 359px) {
+  .p-logo {
+    display: none;
+  }
+}
 .profile-btn:active {
   transform: translateY(2px);
 }
@@ -539,6 +545,39 @@ h3 {
   position: absolute;
   right: 10px;
   top: 10px;
+}
+/* a round button floating over the screen: the VIP's remote (client/js/player/fab.ts) */
+.fab {
+  position: fixed;
+  z-index: 45;
+  width: 60px;
+  height: 60px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 4px solid var(--line);
+  border-radius: 50%;
+  background: var(--yellow);
+  box-shadow: 0 4px 0 rgba(13, 8, 32, 0.6);
+  cursor: pointer;
+  /* a drag moves it, never the page */
+  touch-action: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+.fab.hidden {
+  display: none;
+}
+.fab img {
+  pointer-events: none;
+}
+.fab:active:not(.dragging) {
+  transform: translateY(2px);
+}
+.fab.dragging {
+  opacity: 0.85;
+  cursor: grabbing;
 }
 /* 🎙️ let the moderator say something (client/js/player/say.tsx) */
 .say-body {
@@ -1374,7 +1413,7 @@ body.pp-landscape #app {
 
 /* ---------------------------------------------------------------- the TV picture (client/js/common/tvview.ts)
  * `body.tv-split`: the read-only TV view next to the controls (landscape: left of them; portrait:
- * above them), from iPad mini width up. `.tv-full`: full screen on a phone, behind 📺. */
+ * above them), from iPad mini width up. `.tv-full`: full screen on a phone, behind 📺 in the owner's remote. */
 .tv-pane {
   position: fixed;
   z-index: 5;

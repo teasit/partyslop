@@ -1143,7 +1143,7 @@
     "hint": "Code mit dem Handy scannen – ein VIP eröffnet damit die Lobby auf diesem Bildschirm.",
     "offline": "📡 Server nicht erreichbar – neuer Versuch …",
     "cookies": "🍪 Dieser Browser speichert keine Cookies – ohne sie geht es hier nicht weiter.",
-    "start": "Der Host startet das Spiel am Handy mit 🎮",
+    "start": "Der Host startet das Spiel am Handy mit der Fernbedienung",
     "waitTitle": "Gleich geht's los",
     "wait": "Lobby {code} wartet auf ihren Host. Sobald sie eröffnet ist, bist du dabei.",
     "iAmHost": "Ich bin der Host"

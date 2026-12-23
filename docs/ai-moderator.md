@@ -39,7 +39,7 @@ Under 🎙️ the VIP picks:
 
 The settings are stored per VIP. _Probe-Spruch_ tries it out; _Aus_ switches it off for this VIP.
 
-The lobby owner can change all of this from the phone too: the 🎮 remote has a 🎙️ submenu with the
+The lobby owner can change all of this from the phone too: the remote has a 🎙️ submenu with the
 same settings and _Probe-Spruch_ – also while a game runs. Other VIPs in the lobby don't get it
 (the settings belong to the owner's profile).
 
@@ -86,7 +86,7 @@ The music ducks while it talks. Demo games stay silent.
 ## Players can have it say something
 
 While the moderator is on, every player has a 🎙️ button – on the phone in the header, on a PC in the
-top bar, on the lobby owner's phone in the 🎮 remote. For gold (`MODERATOR_SAY_PRICE`, default 50) it
+top bar. For gold (`MODERATOR_SAY_PRICE`, default 50) it
 says a text of up to 200 characters on the TV:
 
 - **Vorlesen:** word for word, straight to the voice – the AI model isn't asked.
