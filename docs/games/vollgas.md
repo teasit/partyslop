@@ -19,6 +19,8 @@ from behind in 3D. The TV shows the race behind the leader, the live order and a
   - Keyboard on a computer: ←/→ steer, ↓ brake, space drift, E item.
 - **The kart accelerates by itself.** Brake (button bottom left in tilt mode) to take a tight
   corner or to reverse.
+- **Too fast for the corner?** The kart pushes wide, it doesn't spin. It only slides while you hold
+  DRIFT.
 - **Drift**: press **DRIFT** – the kart hops – and steer while it is in the air: it slides. Steer
   into the slide to tighten it, away from it to widen it. The longer you slide, the bigger the
   **mini turbo** when you let go: the sparks (and the button) go white → blue → orange → purple.
@@ -87,11 +89,13 @@ The game is built for real party Wi-Fi with high and jittery ping:
   lives in track coordinates (s along, d across), which makes curves, banking and loops exact
   and cheap.
 - **Physics** (`shared/games/kart/physics.ts`): a dynamic single-track model with magic-formula
-  tyres (stiffer at the rear: the kart understeers at the limit), friction circle, normal load
+  tyres (stiffer and with more grip at the rear: the kart understeers at the limit, even though
+  the gas is always on), friction circle, normal load
   from gravity and the bend of the road (the bottom of the loop presses with ~6 g, a crest makes
   the kart weightless), gravity along and across the road, engine with force and power limits,
   drag, rolling resistance, grass. Drifting is a hop plus less rear grip with automatic
-  counter-steering; a small counter-steer reflex also catches the rear in normal driving.
+  counter-steering, which stops turning in at a deep slip angle; without the drift button a
+  stability control damps the yaw rate above what the tyres carry.
 - **Network** (`shared/games/kart/remote.ts`): a phone sends its kart ~20×/s stamped with the
   server clock; others coast it to "now" along the track and fade corrections out over 150 ms.
 - **Bots** are virtual phones on the server: the same `Racer` (`shared/games/kart/racer.ts`) with

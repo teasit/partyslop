@@ -13,6 +13,8 @@
  *   too slow → it falls
  * - gravity along the road (hills, loops) and across it (banked turns)
  * - engine with a force limit and a power limit, rolling resistance, air drag, brakes, reverse
+ * - without the drift button the kart never slides: grip in reserve at the rear and a stability
+ *   control make it push wide at the limit
  * - drifting: a hop, less rear grip and a yaw assist that holds the slide; the longer the slide,
  *   the bigger the mini turbo when you let go (3 levels)
  * - barriers bounce, kart against kart bounce (each side pushes itself → no server round trip)
@@ -36,13 +38,28 @@ export const KART_R = 0.85;
 export const MU = 1.3;
 /**
  * magic formula: stiffness and shape. The rear tyres are stiffer than the front ones: the kart
- * understeers at the limit (pushes wide) instead of spinning – like a real kart, and kind to thumbs.
+ * understeers (pushes wide) – kind to thumbs. At the limit GRIP_REAR and the ESC below see to it.
  */
 const PAC_BF = 7;
 const PAC_BR = 11;
 const PAC_C = 1.45;
 /** how much of the rear grip the engine can take away (friction circle) */
 const CIRCLE = 0.6;
+/**
+ * Not drifting: the rear axle has grip in reserve and gives up little of it to the engine. The gas
+ * is always on, so with an honest friction circle the rear would let go first at every limit and
+ * the kart would spin; like this the front gives up first and the kart pushes wide.
+ */
+const GRIP_REAR = 1.2;
+const GRIP_CIRCLE = 0.3;
+/**
+ * Not drifting: stability control. Quick left-right steering would swing the kart round faster than
+ * the tyres can follow; it damps the yaw rate above what the grip carries (1/s) and turns the nose
+ * back towards the way the kart moves once it slides more than ESC_SLIP (rad/s² per rad).
+ */
+const ESC_YAW = 25;
+const ESC_SLIP = 0.08;
+const ESC_ALIGN = 40;
 const CRR = 0.015;
 const CRR_GRASS = 0.35;
 const MU_GRASS = 0.8;
@@ -64,6 +81,8 @@ const BOOST_F = 1.5;
 /** drifting */
 const DRIFT_REAR = 0.8;
 const DRIFT_MIN_V = 8;
+/** from this slip angle on (rad) the slide stops turning in further */
+const DRIFT_DEEP = 0.4;
 /** seconds of sliding for mini turbo level 1, 2, 3 and how long each boosts */
 export const MT_CHARGE = [1.0, 2.0, 3.2];
 export const MT_BOOST = [0.6, 1.1, 1.7];
@@ -280,9 +299,11 @@ function stepRoad(t: Track, k: Kart, steer: number, gas: number, brake: boolean,
 
   // ---- steering
   const dmax = steerMax(k.vx);
-  /** drifting: the yaw rate the thumb asks for (a bit above what grip alone gives) */
+  /** drifting: the yaw rate the thumb asks for (a bit above what grip alone gives), less and less
+   * the further the kart is turned in – full lock holds a deep slide instead of spinning round */
+  const deep = clamp((-beta * k.drift - DRIFT_DEEP) * 2, 0, 0.8);
   const rWant = k.drift
-    ? k.drift * Math.min(2.2, ((mu * G) / Math.max(k.vx, 8)) * (0.6 + 0.7 * into))
+    ? k.drift * Math.min(2.2, ((mu * G) / Math.max(k.vx, 8)) * (0.6 + 0.7 * into) * (1 - deep))
     : 0;
   let want: number;
   let rate = STEER_RATE;
@@ -291,15 +312,7 @@ function stepRoad(t: Track, k: Kart, steer: number, gas: number, brake: boolean,
     const along = Math.atan2(k.vy + LF * k.r, Math.max(3, k.vx));
     want = clamp(along + 0.5 * (rWant - k.r) + k.drift * 0.03, -0.6, 0.6);
     rate = 8;
-  } else {
-    want = -steer * dmax;
-    // the rear steps out: catch it (the reflex of a driver, and a help for thumbs)
-    const slip = Math.atan2(k.vy + LF * k.r, Math.max(3, Math.abs(k.vx)));
-    if (Math.abs(slip) > 0.07 && k.vx > 3) {
-      want = clamp(want + (slip - Math.sign(slip) * 0.07) * 1.1, -0.6, 0.6);
-      rate = 8;
-    }
-  }
+  } else want = -steer * dmax;
   k.delta += clamp(want - k.delta, -rate * DT, rate * DT);
   const delta = k.delta;
 
@@ -331,8 +344,9 @@ function stepRoad(t: Track, k: Kart, steer: number, gas: number, brake: boolean,
   const Nf = N / 2,
     Nr = N / 2;
   const Fyf = -mu * Nf * tyre(af, PAC_BF);
-  const muR = mu * (k.drift ? DRIFT_REAR : 1) * Nr;
-  const used = muR > 1 ? Math.min(0.75, ((CIRCLE * Fx) / muR) ** 2) : 0;
+  const muR = mu * (k.drift ? DRIFT_REAR : GRIP_REAR) * Nr;
+  const circle = k.drift ? CIRCLE : GRIP_CIRCLE;
+  const used = muR > 1 ? Math.min(0.75, ((circle * Fx) / muR) ** 2) : 0;
   const Fyr = -muR * Math.sqrt(1 - used) * tyre(ar, PAC_BR);
 
   // ---- gravity in the body frame
@@ -348,6 +362,11 @@ function stepRoad(t: Track, k: Kart, steer: number, gas: number, brake: boolean,
   let rd = (LF * Fyf * cd - LR * Fyr) / IZ;
   // a little help on top of the counter-steering (what a good driver's hands do faster)
   if (k.drift) rd += clamp((rWant - k.r) * 10, -10, 10);
+  else if (k.vx > 3) {
+    const rMax = (mu * gN) / k.vx;
+    rd -= (k.r - clamp(k.r, -rMax, rMax)) * ESC_YAW;
+    rd += (beta - clamp(beta, -ESC_SLIP, ESC_SLIP)) * ESC_ALIGN;
+  }
   if (k.tumbleT > 0) ax -= k.vx * 2.2;
   if (k.spinT > 0) {
     ax -= k.vx * 1.2;
