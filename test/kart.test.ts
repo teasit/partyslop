@@ -168,6 +168,78 @@ test('kart: a long drift charges a mini turbo; letting go boosts', () => {
   assert.ok(k.boostT > 0.5, 'boosting');
 });
 
+/** an endless flat plane: only the kart and its tyres */
+const plane = (): Track =>
+  Object.assign(Object.create(getTrack('sonnenring')) as Track, {
+    road: 1e6,
+    wall: 1e6,
+    wrap: (s: number) => s,
+    padAt: () => false,
+    frame: (s: number, f = newFrame()) =>
+      Object.assign(f, {
+        ...{ x: s, y: 0, z: 0, kg: 0, kn: 0 },
+        ...{ tx: 1, ty: 0, tz: 0, ux: 0, uy: 1, uz: 0, bx: 0, by: 0, bz: 1 },
+      }),
+  });
+
+/** slip angle in degrees: where the kart moves against where it points */
+const slipOf = (k: Kart) => Math.abs((Math.atan2(k.vy, k.vx) * 180) / Math.PI);
+
+test('kart: without drift it pushes wide and never spins, however you steer', () => {
+  const t = plane();
+  const patterns: [string, (time: number) => number][] = [
+    ['half lock', () => 0.5],
+    ['full lock', () => 1],
+    ['left-right', (s) => (Math.floor(s / 0.6) % 2 ? 1 : -1)],
+    ['quick left-right', (s) => (Math.floor(s / 0.25) % 2 ? 1 : -1)],
+  ];
+  for (const boost of [false, true])
+    for (const v of [10, 15, 20, 26])
+      for (const [name, steer] of patterns) {
+        const k = new Kart();
+        placeKart(k, 0, 0);
+        k.vx = v;
+        let time = 0,
+          slip = 0;
+        run(t, k, 4, () => {
+          if (boost) k.boostT = 1;
+          slip = Math.max(slip, slipOf(k));
+          return { ...GAS, steer: steer((time += DT)) };
+        });
+        const what = `${name} at ${v} m/s${boost ? ' with boost' : ''}`;
+        assert.ok(slip < 10, `${what}: the rear stays behind (${slip.toFixed(0)}°)`);
+        assert.ok(k.vx > 15, `${what}: still fast (${k.vx.toFixed(1)} m/s)`);
+        run(t, k, 0.6, GAS);
+        assert.ok(Math.abs(k.r) < 0.05, `${what}: let go and it runs straight (${k.r.toFixed(2)})`);
+      }
+});
+
+test('kart: full lock still turns as tight as the tyres allow', () => {
+  const k = new Kart();
+  placeKart(k, 0, 0);
+  k.vx = 15;
+  run(plane(), k, 2, { ...GAS, steer: 1 });
+  const g = (Math.abs(k.r) * k.vx) / 9.81;
+  assert.ok(g > 1.15, `cornering at ${g.toFixed(2)} g`);
+});
+
+test('kart: a drift on full lock is a deep slide, not a spin', () => {
+  const t = plane();
+  const k = new Kart();
+  placeKart(k, 0, 0);
+  k.vx = 20;
+  let slip = 0;
+  run(t, k, 3, () => {
+    slip = Math.max(slip, slipOf(k));
+    return { ...GAS, steer: 1, drift: true };
+  });
+  assert.ok(slip > 20 && slip < 50, `sliding (${slip.toFixed(0)}°)`);
+  assert.ok(k.vx > 14, `still fast (${k.vx.toFixed(1)} m/s)`);
+  assert.equal(k.driftLvl, 3, 'fully charged');
+  run(t, k, 0.8, GAS);
+  assert.ok(slipOf(k) < 3, 'let go: it catches itself');
+});
+
 test('kart: the AI driver laps both tracks cleanly', () => {
   for (const id of TRACK_IDS) {
     const t = getTrack(id);
