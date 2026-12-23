@@ -135,7 +135,7 @@ if (import.meta.main) {
     const hashes: Record<string, string> = {};
     for (const [f, png] of [...shots].sort(([a], [b]) => a.localeCompare(b)))
       hashes[f] = await pixelHash(png);
-    fs.writeFileSync(MANIFEST, JSON.stringify(hashes, null, 1) + '\n');
+    fs.writeFileSync(MANIFEST, JSON.stringify(hashes, null, 2) + '\n');
     console.log(`${shots.size} hashes in ${path.relative(ROOT, MANIFEST)}`);
   }
 }
