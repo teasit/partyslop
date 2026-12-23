@@ -10,7 +10,8 @@
  * | own kart: physics, drift, boost pads   | own phone, 240 Hz           | no input lag at any ping                |
  * | kart vs kart                           | each phone for its own kart | both push themselves apart, no wait     |
  * | other karts                            | coasted along the track     | smooth despite 20 rows/s and ping       |
- * | hit by a rocket / oil                  | the victim's phone          | it knows where it really was            |
+ * | hit by a rocket / oil / a star         | the victim's phone          | it knows where it really was            |
+ * | slipstream                             | the phone behind            | nobody else has to know                 |
  * | rocket flight                          | everybody, from the shot    | deterministic: no position stream       |
  * | laps, places, finish, item boxes, dice | server                      | one truth; checkpoints stop cheats      |
  *
@@ -43,14 +44,15 @@ export type SteerMode = 'tilt' | 'touch';
 
 // ------------------------------------------------------------------ items
 
-export type Item = 'boost' | 'boost3' | 'rocket' | 'oil' | 'shield';
-export const ITEMS: Item[] = ['boost', 'boost3', 'rocket', 'oil', 'shield'];
+export type Item = 'boost' | 'boost3' | 'rocket' | 'oil' | 'shield' | 'star';
+export const ITEMS: Item[] = ['boost', 'boost3', 'rocket', 'oil', 'shield', 'star'];
 export const ITEM_ICON: Record<Item, string> = {
   boost: '⚡',
   boost3: '⚡',
   rocket: '🚀',
   oil: '🛢️',
   shield: '🛡️',
+  star: '⭐',
 };
 /** uses of an item */
 export const ITEM_USES: Record<Item, number> = {
@@ -59,6 +61,7 @@ export const ITEM_USES: Record<Item, number> = {
   rocket: 1,
   oil: 1,
   shield: 1,
+  star: 1,
 };
 export const SHIELD_S = 8;
 
@@ -83,12 +86,14 @@ export function rollItem(place: number, n: number, rnd: number): Item {
             ['oil', 20],
             ['shield', 10],
             ['boost3', 10],
+            ['star', 5],
           ]
         : [
-            ['boost3', 35],
-            ['rocket', 35],
-            ['boost', 20],
-            ['shield', 10],
+            ['boost3', 30],
+            ['rocket', 30],
+            ['star', 18],
+            ['boost', 14],
+            ['shield', 8],
           ];
   const sum = odds.reduce((a, [, w]) => a + w, 0);
   let x = rnd * sum;

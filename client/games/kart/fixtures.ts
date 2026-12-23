@@ -57,6 +57,7 @@ function tick(ctx: PreviewCtx, track: string, goIn: number, spread: number, from
         k.driftLvl = 2;
       }
       if (spread && i === 0) k.boostT = 1;
+      if (spread && i === 2) k.starT = 1;
       return packKart(k, -goIn);
     }),
     st: ctx.players.map((_, i) => [spread ? 1 : 0, i + 1, 0]),
@@ -86,6 +87,12 @@ export const fixtures: Fixtures<KartTypes> = {
     players: 8,
     view: (ctx) => raceView(ctx, 'sonnenring', -40_000),
     events: (ctx) => [tick(ctx, 'sonnenring', -40_000, 6)],
+  },
+  night: {
+    title: 'Racing at night (Neon-Acht)',
+    players: 8,
+    view: (ctx) => raceView(ctx, 'neon', -40_000),
+    events: (ctx) => [tick(ctx, 'neon', -40_000, 6, 210)],
   },
   loop: {
     title: 'In the loop (Looping-Allee)',

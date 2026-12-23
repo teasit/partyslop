@@ -10,6 +10,9 @@ import {
   EV_MT,
   EV_RESPAWN,
   EV_TAKEOFF,
+  EV_TRICK,
+  EV_WALL,
+  hurt,
   Kart,
   NO_INPUT,
   placeKart,
@@ -18,9 +21,10 @@ import {
   type Input,
 } from '../shared/games/kart/physics.ts';
 import { Driver } from '../shared/games/kart/driver.ts';
-import { Racer } from '../shared/games/kart/racer.ts';
+import { HIT_HURT, HIT_TOW, Racer } from '../shared/games/kart/racer.ts';
 import { cleanRow, coast, packKart, unpackKart } from '../shared/games/kart/remote.ts';
 import { hazardHits, Laps, rollItem, SECTORS, type Hazard } from '../shared/games/kart.ts';
+import { engineHz, happened, loudness, marksOf } from '../shared/games/kart/noise.ts';
 import { createBotBrain, type BotMsg } from '../server/botbrain.ts';
 import { startServer, setupTable, sleep, type Msg, type TestServer } from './helpers.ts';
 
@@ -156,13 +160,15 @@ test('kart: a long drift charges a mini turbo; letting go boosts', () => {
   assert.ok(s0 > 0, 'the hairpin');
   const k = new Kart();
   placeKart(k, s0, 0);
-  k.vx = 18;
+  k.vx = 22;
   // press drift and steer left (into the curve) …
   let ev = run(t, k, 0.1, { steer: -0.8, gas: 1, brake: false, drift: true });
   assert.equal(k.drift, 1, 'sliding left');
-  ev |= run(t, k, 2.4, { steer: -0.6, gas: 1, brake: false, drift: true });
+  // … then a thumb that keeps it on the road: into the arc when it drifts wide, out of it else
+  ev |= run(t, k, 2.4, (kk) => ({ ...GAS, steer: kk.d > 0 ? 0.4 : -0.4, drift: true }));
   assert.ok(k.driftLvl >= 2, `charged (level ${k.driftLvl})`);
-  assert.ok(k.vx > 10, 'still fast, not spun');
+  assert.equal(k.offroad, false, 'on the road all the way');
+  assert.ok(k.vx > 20, `a drift keeps the speed (${k.vx.toFixed(1)} m/s)`);
   ev |= run(t, k, 0.05, GAS);
   assert.ok(ev & EV_MT, 'mini turbo');
   assert.ok(k.boostT > 0.5, 'boosting');
@@ -263,6 +269,84 @@ test('kart: the AI driver laps both tracks cleanly', () => {
   }
 });
 
+test('kart: nobody has to brake: a lap on full gas without a drift, off every wall', () => {
+  for (const id of TRACK_IDS) {
+    const t = getTrack(id);
+    const k = new Kart();
+    const g = t.grid(0);
+    placeKart(k, g.s, g.d);
+    const d = new Driver({ skill: 1, line: 0, drifts: false });
+    const laps = new Laps(t.L);
+    let time = 0,
+      walls = 0,
+      grass = 0;
+    while (laps.lap < 1 && time < 60) {
+      step(t, k, { ...d.drive(t, k, DT), gas: 1, brake: false });
+      if (k.ev & (EV_WALL | EV_FALL)) walls++;
+      if (k.offroad) grass += DT;
+      k.ev = 0;
+      laps.see(k.air ? k.lastS : k.s);
+      time += DT;
+    }
+    assert.equal(laps.lap, 1, `${id}: a lap done`);
+    assert.equal(walls, 0, `${id}: no wall, no fall`);
+    assert.ok(grass < 0.5, `${id}: on the road (${grass.toFixed(1)} s of grass)`);
+  }
+});
+
+test('kart: out of a drift it goes where the nose points', () => {
+  const t = plane();
+  const k = new Kart();
+  placeKart(k, 0, 0);
+  k.vx = 22;
+  run(t, k, 1.5, { ...GAS, steer: 1, drift: true });
+  assert.ok(slipOf(k) > 15, `sliding (${slipOf(k).toFixed(0)}°)`);
+  const nose = k.psi;
+  const v = speedOf(k);
+  run(t, k, 0.45, GAS);
+  assert.ok(slipOf(k) < 4, `the way follows (${slipOf(k).toFixed(1)}°)`);
+  // full right: the nose is right of the way and must not swing back to it
+  const back = Math.atan2(Math.sin(k.psi - nose), Math.cos(k.psi - nose));
+  assert.ok(back < 0.1, `the nose stays (${back.toFixed(2)} rad to the left)`);
+  assert.ok(speedOf(k) > v, `and it speeds up (${v.toFixed(1)} → ${speedOf(k).toFixed(1)} m/s)`);
+});
+
+test('kart: DRIFT in the air is a trick: a boost on landing', () => {
+  const t = getTrack('sonnenring');
+  const jump = (trick: boolean) => {
+    const k = new Kart();
+    placeKart(k, 1, 0);
+    const d = new Driver({ skill: 1, line: 0, drifts: false });
+    let ev = 0,
+      air = 0;
+    // until the first real jump is over (the crest makes the kart skip before)
+    for (let i = 0; i < 40 / DT && !(ev & EV_LAND && air > 0.25); i++) {
+      if (k.air) air = k.airT;
+      step(t, k, { ...d.drive(t, k, DT), drift: trick && k.air && k.airT > 0.1 });
+      ev = k.ev;
+      k.ev = 0;
+    }
+    assert.ok(ev & EV_LAND, 'jumped and landed');
+    return { ev, boost: k.boostT };
+  };
+  const plain = jump(false),
+    trick = jump(true);
+  assert.equal(plain.ev & EV_TRICK, 0);
+  assert.ok(trick.ev & EV_TRICK, 'a trick');
+  assert.ok(trick.boost > plain.boost + 0.5, `boosts (${trick.boost.toFixed(2)} s)`);
+  // a skip over a bump is no jump
+  const k = new Kart();
+  placeKart(k, 1, 0);
+  k.vx = 20;
+  Object.assign(k, { air: true, airT: 0.05, trick: true });
+  const f = t.frame(k.s, newFrame());
+  k.p = [f.x, f.y + 0.02, f.z];
+  k.v = [f.tx * 20, -1, f.tz * 20];
+  k.f = [f.tx, f.ty, f.tz];
+  const ev = run(t, k, 0.1, GAS);
+  assert.ok(ev & EV_LAND && !(ev & EV_TRICK), 'no trick without a jump');
+});
+
 test('kart: laps count only with all checkpoints in order', () => {
   const L = 800;
   const l = new Laps(L);
@@ -299,6 +383,8 @@ test('kart: rows survive the wire; coasting follows the curve', () => {
   k.psi = 0.1;
   k.drift = -1;
   k.driftLvl = 2;
+  k.trick = true;
+  k.starT = 3;
   const row = packKart(k, 1234);
   assert.deepEqual(cleanRow(row), row);
   assert.equal(cleanRow([1, 2, 3]), null);
@@ -310,6 +396,7 @@ test('kart: rows survive the wire; coasting follows the curve', () => {
   assert.equal(u.d, 1.5);
   assert.equal(u.drift, -1);
   assert.equal(u.driftLvl, 2);
+  assert.ok(u.trick && u.starT > 0, 'the trick and the star');
   // a kart in a curve coasted for half a second stays on the road
   let s0 = 0;
   for (let i = 0; i < t.n; i++)
@@ -334,7 +421,9 @@ test('kart: items and hazards', () => {
   }
   assert.ok(!counts.oil, 'the last place gets no oil');
   assert.ok(counts.boost3 > 200, 'but speed');
+  assert.ok(counts.star > 100, 'and stars');
   assert.notEqual(rollItem(1, 8, 0.01), 'boost3', 'the leader gets defence');
+  for (let i = 0; i < 100; i++) assert.notEqual(rollItem(1, 8, i / 100), 'star', 'no star');
   const t = getTrack('sonnenring');
   const rocket: Hazard = {
     id: 1,
@@ -443,4 +532,84 @@ test('kart: with items off a phone never claims a box', () => {
     assert.equal(sent.includes('box'), items, `items ${items ? 'on' : 'off'}`);
     assert.equal(r.rolling, items);
   }
+});
+
+/** two karts on the straight: `a` is driven here, `b` comes over the network */
+function duel(gap: number, setB: (k: Kart) => void = () => {}) {
+  const t = getTrack('sonnenring');
+  const r = new Racer({
+    track: t,
+    me: 'a',
+    order: ['a', 'b'],
+    laps: 1,
+    items: false,
+    boxes: {},
+    hazards: [],
+    send: () => {},
+  });
+  placeKart(r.k, 5, 0);
+  r.k.vx = 24;
+  let ev = 0;
+  const b = new Kart();
+  /** b keeps the gap; returns the events so far */
+  const go = (secs: number) => {
+    for (let time = 0; time < secs; time += 0.05) {
+      placeKart(b, t.wrap(r.k.s + gap), r.k.d);
+      b.vx = r.k.vx;
+      setB(b);
+      const now = time * 1000 + 1;
+      r.onEvent({ e: 'tick', t: now, k: [null, packKart(b, now)] }, now);
+      r.frame(now, 0.05, GAS);
+      ev |= r.ev;
+      r.ev = 0;
+    }
+    return ev;
+  };
+  return { r, go };
+}
+
+test('kart: the slipstream of a kart ahead charges a boost', () => {
+  const { r, go } = duel(6);
+  assert.equal(go(0.7) & HIT_TOW, 0, 'not at once');
+  assert.ok(r.k.tow > 0.3, `charging (${r.k.tow.toFixed(2)})`);
+  assert.ok(go(1) & HIT_TOW, 'then it pulls past');
+  assert.equal(duel(25).go(1.7) & HIT_TOW, 0, 'not from far behind');
+});
+
+test('kart: a star spins out whoever touches it and shrugs off every hit', () => {
+  const hit = duel(1, (b) => (b.starT = 1));
+  assert.ok(hit.go(0.3) & HIT_HURT, 'rammed');
+  assert.deepEqual(hit.r.lastHit, { kind: 'star', by: 'b' });
+  const both = duel(1, (b) => (b.starT = 1));
+  both.r.k.starT = 3;
+  assert.equal(both.go(0.3) & HIT_HURT, 0, 'star against star: nothing');
+  assert.equal(hurt(both.r.k, 'tumble'), false, 'no rocket hurts it');
+});
+
+test('kart: the sound follows the driving', () => {
+  // the revs climb in a gear, drop at the shift, and every gear ends higher than the last begins
+  let shifts = 0;
+  for (let v = 0.5; v < 30; v += 0.5) {
+    const hz = engineHz(v);
+    assert.ok(hz > 50 && hz < 260, `${v} m/s: ${hz.toFixed(0)} Hz`);
+    if (hz < engineHz(v - 0.5)) shifts++;
+  }
+  assert.equal(shifts, 3, 'four gears');
+  assert.ok(engineHz(20, true) > engineHz(20), 'a boost howls');
+  assert.ok(loudness(6) > loudness(15) && loudness(15) > loudness(40), 'further is quieter');
+  assert.equal(loudness(80), 0);
+  // what happens is read off two states of a kart
+  const k = new Kart();
+  const a = marksOf(k);
+  k.drift = 1;
+  k.driftLvl = 1;
+  k.boostT = 1;
+  assert.deepEqual(happened(a, marksOf(k)), ['slide', 'level', 'boost']);
+  assert.deepEqual(happened(marksOf(k), marksOf(k)), [], 'nothing twice');
+  k.air = true;
+  const up = marksOf(k);
+  k.air = false;
+  assert.deepEqual(happened(up, marksOf(k)), ['land']);
+  k.fallT = 1;
+  assert.deepEqual(happened(up, marksOf(k)), ['fall'], 'only the fall');
 });

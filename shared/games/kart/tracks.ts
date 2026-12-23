@@ -1,6 +1,6 @@
 /**
  * Vollgas – the tracks. See track.ts for how a track is written (turtle segments).
- * Turns sum to 360°, pitches to 0 (a loop counts as 0), turns never on a slope.
+ * Turns sum to 360° (or 0: a figure of eight), pitches to 0 (a loop counts as 0), turns never on a slope.
  */
 import { Track, type TrackDef } from './track.ts';
 
@@ -59,7 +59,44 @@ const loopingAllee: TrackDef = {
   ],
 };
 
-export const TRACK_DEFS: TrackDef[] = [sonnenring, loopingAllee];
+/** Neon-Acht: a figure of eight at night; its bridge crosses over the start straight. */
+const neonAcht: TrackDef = {
+  id: 'neon',
+  road: 6,
+  wall: 8,
+  theme: {
+    sky: 0x1b1240,
+    ground: 0x1d1a45,
+    grass: 0x2b2a6a,
+    wall: [0xff4f9a, 0x3ef2ff],
+    night: true,
+  },
+  segs: [
+    { len: 100, adjust: true, boost: -3 },
+    { len: 50, turn: 90, bank: 8 },
+    { len: 40, items: true },
+    { len: 50, turn: 90, bank: 8 },
+    { len: 26, boost: 0 },
+    { len: 70, turn: 90, bank: 10 },
+    // up, over the start straight, down
+    { len: 6 },
+    { len: 16, pitch: 12 },
+    { len: 14 },
+    { len: 16, pitch: -12 },
+    { len: 20 },
+    { len: 16, pitch: -12 },
+    { len: 14 },
+    { len: 16, pitch: 12 },
+    { len: 50, turn: -90, bank: -8 },
+    { len: 40, items: true },
+    { len: 70, turn: -90, bank: -10 },
+    { len: 20, adjust: true },
+    { len: 45, turn: -90, bank: -8 },
+    { len: 50 },
+  ],
+};
+
+export const TRACK_DEFS: TrackDef[] = [sonnenring, loopingAllee, neonAcht];
 export const TRACK_IDS = TRACK_DEFS.map((t) => t.id);
 
 const cache = new Map<string, Track>();

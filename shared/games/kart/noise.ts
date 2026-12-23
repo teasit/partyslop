@@ -1,0 +1,88 @@
+/**
+ * Vollgas – what a kart sounds like, without making a sound: the engine's tone, the tyres and the
+ * wind, how loud it is from where, and what just happened to it. The screens play it
+ * (client/games/kart/sound.ts).
+ */
+import type { Kart } from './physics.ts';
+
+/** the top of each gear (m/s); the last one is never reached */
+const GEARS = [8, 14.5, 21, 36];
+/** the engine's tone (Hz) at idle and at full revs */
+export const IDLE_HZ = 62;
+const FULL_HZ = 205;
+/** a kart further away than this isn't heard (m) */
+export const FAR = 60;
+/** The engine's tone at speed v (m/s): the revs climb through each gear and drop at the shift. */
+export function engineHz(v: number, boost = false): number {
+  const x = Math.min(GEARS[GEARS.length - 1], Math.abs(v));
+  const g = GEARS.findIndex((top) => x <= top);
+  const lo = g ? GEARS[g - 1] : 0;
+  const k = (x - lo) / (GEARS[g] - lo);
+  // the first gear starts at idle, the others where the shift lands
+  const from = g ? 0.42 + g * 0.07 : 0;
+  return (IDLE_HZ + (FULL_HZ - IDLE_HZ) * (from + (1 - from) * k)) * (boost ? 1.18 : 1);
+}
+
+/** How loud something `dist` metres from the camera is (0 … 1); the own kart is ~6 m away. */
+export function loudness(dist: number): number {
+  if (dist >= FAR) return 0;
+  const x = Math.max(0, dist - 6) / 11;
+  return (1 - dist / FAR) ** 0.5 / (1 + x * x);
+}
+
+/** What the tyres and the air do: the noise band of a kart (Hz, its level). */
+export function rush(k: Kart): { hz: number; q: number; vol: number } {
+  const v = Math.min(1.2, Math.max(0, k.vx) / 27);
+  if (k.fallT > 0) return { hz: 700, q: 0.7, vol: 0 };
+  if (!k.air && (k.drift || k.spinT > 0))
+    return { hz: 1500 + k.driftLvl * 260, q: 5, vol: 0.32 + 0.2 * v };
+  if (!k.air && k.offroad) return { hz: 260, q: 0.9, vol: 0.75 * v };
+  if (k.boostT > 0 || k.starT > 0) return { hz: 1000, q: 0.6, vol: 0.3 };
+  return { hz: 650 + 900 * k.tow, q: 0.7, vol: 0.09 * v * v + 0.22 * k.tow };
+}
+
+/** What a kart was doing in the last frame. */
+export interface Marks {
+  drift: number;
+  lvl: number;
+  boost: number;
+  spin: boolean;
+  tumble: boolean;
+  trick: boolean;
+  air: boolean;
+  star: boolean;
+  shield: boolean;
+  fall: boolean;
+}
+
+export type Happening =
+  'slide' | 'level' | 'boost' | 'spin' | 'tumble' | 'trick' | 'land' | 'star' | 'shield' | 'fall';
+
+export const marksOf = (k: Kart): Marks => ({
+  drift: k.drift,
+  lvl: k.driftLvl,
+  boost: k.boostT,
+  spin: k.spinT > 0,
+  tumble: k.tumbleT > 0,
+  trick: k.trick,
+  air: k.air,
+  star: k.starT > 0,
+  shield: k.shieldT > 0,
+  fall: k.fallT > 0,
+});
+
+/** What happened to a kart between two frames. */
+export function happened(a: Marks, b: Marks): Happening[] {
+  const out: Happening[] = [];
+  if (b.fall) return a.fall ? out : ['fall'];
+  if (b.drift && !a.drift) out.push('slide');
+  if (b.drift && b.lvl > a.lvl) out.push('level');
+  if (b.boost > a.boost + 0.2) out.push('boost');
+  if (b.spin && !a.spin) out.push('spin');
+  if (b.tumble && !a.tumble) out.push('tumble');
+  if (b.trick && !a.trick) out.push('trick');
+  if (a.air && !b.air && !a.fall) out.push('land');
+  if (b.star && !a.star) out.push('star');
+  if (b.shield && !a.shield) out.push('shield');
+  return out;
+}

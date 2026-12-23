@@ -9,6 +9,11 @@ The game's sound comes in two parts:
 | **speech** (AI moderator, `rap`, `mutter`) | an `<audio>` element of its own, from a blob, at full quality         | `Chip.playVoice`                                                                          |
 | Song Quiz clips, karaoke backing           | their own elements / players (unchanged)                              | `client/games/songs/song-player.ts`, `client/games/karaoke/backing.ts`                    |
 
+Vollgas is the one game with sounds that go on all the time: the karts' engines and tyres
+(`client/games/kart/sound.ts`). One oscillator and one filter per kart, one noise for all of them,
+at most four karts, nothing while the sound effects are off: about 125 ms of render time per 20 s,
+measured like the tracks below (0.6 % of a desktop core).
+
 The public API (`playMusic`, `switchMusic`, `setIntensity`, `followMusic`, `duck`, the volume
 settings …) is the same as when the music was synthesized live; the games did not change.
 

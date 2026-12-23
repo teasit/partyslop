@@ -14,9 +14,12 @@
  * - gravity along the road (hills, loops) and across it (banked turns)
  * - engine with a force limit and a power limit, rolling resistance, air drag, brakes, reverse
  * - without the drift button the kart never slides: grip in reserve at the rear and a stability
- *   control make it push wide at the limit
- * - drifting: a hop, less rear grip and a yaw assist that holds the slide; the longer the slide,
- *   the bigger the mini turbo when you let go (3 levels)
+ *   control make it push wide at the limit. The tyres hold more sideways than a real kart's: the
+ *   gas is always on, so a good line must do without the brakes
+ * - drifting (arcade, no tyres): a hop, then the thumb picks how tight the arc is – always tighter
+ *   than the tyres allow – while the nose points into it. The longer the slide, the bigger the mini
+ *   turbo when you let go (3 levels); the kart then goes where its nose points
+ * - tricks: the drift button in the air (or on the lip) – a boost on landing
  * - barriers bounce, kart against kart bounce (each side pushes itself → no server round trip)
  * - in the air: ballistic in world space until the kart meets the ribbon again
  *
@@ -36,6 +39,8 @@ export const LR = 0.55;
 export const KART_R = 0.85;
 /** tyre grip (peak friction coefficient) */
 export const MU = 1.3;
+/** the same sideways: what a corner can take (g) */
+export const MU_SIDE = 1.9;
 /**
  * magic formula: stiffness and shape. The rear tyres are stiffer than the front ones: the kart
  * understeers (pushes wide) – kind to thumbs. At the limit GRIP_REAR and the ESC below see to it.
@@ -43,18 +48,16 @@ export const MU = 1.3;
 const PAC_BF = 7;
 const PAC_BR = 11;
 const PAC_C = 1.45;
-/** how much of the rear grip the engine can take away (friction circle) */
-const CIRCLE = 0.6;
 /**
- * Not drifting: the rear axle has grip in reserve and gives up little of it to the engine. The gas
- * is always on, so with an honest friction circle the rear would let go first at every limit and
- * the kart would spin; like this the front gives up first and the kart pushes wide.
+ * The rear axle has grip in reserve and gives up little of it to the engine. The gas is always on,
+ * so with an honest friction circle the rear would let go first at every limit and the kart would
+ * spin; like this the front gives up first and the kart pushes wide.
  */
 const GRIP_REAR = 1.2;
 const GRIP_CIRCLE = 0.3;
 /**
- * Not drifting: stability control. Quick left-right steering would swing the kart round faster than
- * the tyres can follow; it damps the yaw rate above what the grip carries (1/s) and turns the nose
+ * Stability control. Quick left-right steering would swing the kart round faster than the tyres can
+ * follow; it damps the yaw rate above what the grip carries (1/s) and turns the nose
  * back towards the way the kart moves once it slides more than ESC_SLIP (rad/s² per rad).
  */
 const ESC_YAW = 25;
@@ -78,16 +81,35 @@ const STEER_RATE = 3.2;
 /** boost: more power and force */
 const BOOST_P = 1.9;
 const BOOST_F = 1.5;
-/** drifting */
-const DRIFT_REAR = 0.8;
+/** drifting: how hard the arc pulls (g) – thumb straight, and ± full lock into it or out of it */
+export const DRIFT_G = 1.75;
+export const DRIFT_G_STEER = 0.95;
+/** slower than this (m/s) the arc keeps its radius instead of getting tighter and tighter */
+const DRIFT_V = 23;
+/** how far the nose points into the arc (rad) – thumb straight, and ± full lock */
+const DRIFT_SLIP = 0.32;
+const DRIFT_SLIP_STEER = 0.12;
 const DRIFT_MIN_V = 8;
-/** from this slip angle on (rad) the slide stops turning in further */
-const DRIFT_DEEP = 0.4;
+/** steering at least this much starts the slide, this long after the hop (s) */
+const DRIFT_STEER = 0.2;
+const DRIFT_ARM = 0.8;
+/** letting go: this long (s) the way of the kart swings round to its nose, this fast (rad/s) */
+const DRIFT_OUT = 0.45;
+const DRIFT_OUT_RATE = 1.5;
+/** … and a mini turbo kicks at once (m/s per level) */
+const MT_KICK = [1, 1.8, 2.6];
 /** seconds of sliding for mini turbo level 1, 2, 3 and how long each boosts */
-export const MT_CHARGE = [1.0, 2.0, 3.2];
+export const MT_CHARGE = [0.8, 1.7, 2.8];
 export const MT_BOOST = [0.6, 1.1, 1.7];
 export const PAD_BOOST = 1.1;
 export const ITEM_BOOST = 1.5;
+/** a trick, landed – after a real jump, not a skip over a bump (s in the air) */
+export const TRICK_BOOST = 0.9;
+const TRICK_AIR = 0.25;
+/** the star: fast, and nothing hurts */
+export const STAR_T = 6;
+/** in a slipstream the air drag drops by this much */
+const TOW_DRAG = 0.45;
 export const SPIN_T = 1.1;
 export const TUMBLE_T = 1.4;
 export const FALL_T = 1.1;
@@ -105,6 +127,8 @@ export const EV_LEVEL = 64;
 export const EV_BUMP = 128;
 export const EV_HOP = 256;
 export const EV_TAKEOFF = 512;
+export const EV_TRICK = 1024;
+export const EV_SLIDE = 2048;
 
 export interface Input {
   /** −1 … 1, + = right */
@@ -144,8 +168,12 @@ export class Kart {
   driftLvl = 0;
   /** the drift button was down last step */
   btn = false;
-  /** a hop is on: steering now starts a drift */
+  /** a hop was just made: steering now starts a drift (seconds left) */
   arm = 0;
+  /** just let go of a drift (seconds left, see DRIFT_OUT) */
+  outT = 0;
+  /** a trick is on (in the air) */
+  trick = false;
   /** visual hop height (m) */
   hop = 0;
   hopV = 0;
@@ -156,6 +184,9 @@ export class Kart {
   fallT = 0;
   ghostT = 0;
   shieldT = 0;
+  starT = 0;
+  /** in somebody's slipstream: 0 … 1 (charged) */
+  tow = 0;
   /** visual spin angle while spinning */
   spinA = 0;
   offroad = false;
@@ -175,8 +206,9 @@ export function placeKart(k: Kart, s: number, d: number) {
   k.lastS = s;
   k.psi = k.vx = k.vy = k.r = k.delta = 0;
   k.air = false;
-  k.drift = k.driftT = k.driftLvl = 0;
-  k.boostT = k.spinT = k.tumbleT = k.fallT = 0;
+  k.trick = false;
+  k.drift = k.driftT = k.driftLvl = k.outT = 0;
+  k.boostT = k.spinT = k.tumbleT = k.fallT = k.starT = k.tow = 0;
 }
 
 /** Speed over ground (m/s). */
@@ -203,7 +235,9 @@ export function step(t: Track, k: Kart, inp: Input) {
   if (k.boostT > 0) k.boostT = Math.max(0, k.boostT - DT);
   if (k.ghostT > 0) k.ghostT = Math.max(0, k.ghostT - DT);
   if (k.shieldT > 0) k.shieldT = Math.max(0, k.shieldT - DT);
+  if (k.starT > 0) k.starT = Math.max(0, k.starT - DT);
   if (k.arm > 0) k.arm = Math.max(0, k.arm - DT);
+  if (k.outT > 0) k.outT = Math.max(0, k.outT - DT);
   if (k.spinT > 0) {
     k.spinT = Math.max(0, k.spinT - DT);
     k.spinA += DT * 13 * Math.min(1, k.spinT * 2 + 0.2);
@@ -223,7 +257,7 @@ export function step(t: Track, k: Kart, inp: Input) {
   const gas = stunned ? 0 : clamp(inp.gas, 0, 1);
   const brake = !stunned && inp.brake;
   const driftBtn = !stunned && inp.drift;
-  if (k.air) stepAir(t, k, steer);
+  if (k.air) stepAir(t, k, steer, driftBtn);
   else stepRoad(t, k, steer, gas, brake, driftBtn);
   k.btn = driftBtn;
 }
@@ -245,20 +279,26 @@ function stepRoad(t: Track, k: Kart, steer: number, gas: number, brake: boolean,
   }
   const N = MASS * gN;
   k.offroad = Math.abs(k.d) > t.road;
-  const mu = MU * (k.offroad && k.boostT === 0 ? MU_GRASS : 1);
+  /** a boost and the star carry it over the grass */
+  const boosting = k.boostT > 0 || k.starT > 0;
+  const grass = k.offroad && !boosting ? MU_GRASS : 1;
+  const mu = MU * grass,
+    muSide = MU_SIDE * grass;
   const vabs = Math.abs(k.vx);
 
   // ---- drifting: press = hop, steer while in the hop = slide
   if (btn && !k.btn && k.hop === 0) {
     k.hopV = 2.6;
     k.hop = 0.001;
-    k.arm = 0.3;
+    k.arm = DRIFT_ARM;
     k.ev |= EV_HOP;
   }
-  if (!k.drift && btn && k.arm > 0 && Math.abs(steer) > 0.3 && k.vx > DRIFT_MIN_V) {
+  if (!k.drift && btn && k.arm > 0 && Math.abs(steer) > DRIFT_STEER && k.vx > DRIFT_MIN_V) {
     k.drift = steer > 0 ? -1 : 1;
     k.driftT = 0;
     k.driftLvl = 0;
+    k.outT = 0;
+    k.ev |= EV_SLIDE;
   }
   const beta = Math.atan2(k.vy, Math.max(0.5, Math.abs(k.vx)));
   if (k.drift) {
@@ -267,9 +307,11 @@ function stepRoad(t: Track, k: Kart, steer: number, gas: number, brake: boolean,
       if (k.driftLvl > 0) {
         k.boostT = Math.max(k.boostT, MT_BOOST[k.driftLvl - 1]);
         k.mtLvl = k.driftLvl;
+        k.vx += MT_KICK[k.driftLvl - 1];
         k.ev |= EV_MT;
       }
       k.drift = 0;
+      k.outT = DRIFT_OUT;
     } else if (k.vx < DRIFT_MIN_V - 2 || Math.abs(beta) > 1.25) {
       // too slow, or spun: over without a turbo
       k.drift = 0;
@@ -282,7 +324,7 @@ function stepRoad(t: Track, k: Kart, steer: number, gas: number, brake: boolean,
   /** steering into the slide (+1) or out of it (−1) */
   const into = k.drift ? clamp(-steer * k.drift, -1, 1) : 0;
   if (k.drift) {
-    if (Math.abs(beta) > 0.06 || Math.abs(k.r) > 0.3) k.driftT += DT * (0.8 + 0.5 * into);
+    if (Math.abs(beta) > 0.06 || Math.abs(k.r) > 0.3) k.driftT += DT * (1 + 0.3 * into);
     const lvl =
       k.driftT >= MT_CHARGE[2]
         ? 3
@@ -299,30 +341,17 @@ function stepRoad(t: Track, k: Kart, steer: number, gas: number, brake: boolean,
 
   // ---- steering
   const dmax = steerMax(k.vx);
-  /** drifting: the yaw rate the thumb asks for (a bit above what grip alone gives), less and less
-   * the further the kart is turned in – full lock holds a deep slide instead of spinning round */
-  const deep = clamp((-beta * k.drift - DRIFT_DEEP) * 2, 0, 0.8);
-  const rWant = k.drift
-    ? k.drift * Math.min(2.2, ((mu * G) / Math.max(k.vx, 8)) * (0.6 + 0.7 * into) * (1 - deep))
-    : 0;
-  let want: number;
-  let rate = STEER_RATE;
-  if (k.drift) {
-    // counter-steering like a driver: front wheels along the slide, then into or out of it
-    const along = Math.atan2(k.vy + LF * k.r, Math.max(3, k.vx));
-    want = clamp(along + 0.5 * (rWant - k.r) + k.drift * 0.03, -0.6, 0.6);
-    rate = 8;
-  } else want = -steer * dmax;
-  k.delta += clamp(want - k.delta, -rate * DT, rate * DT);
+  // drifting, the front wheels point along the slide (only for the eye: no tyres then)
+  const want = k.drift ? clamp(beta, -0.6, 0.6) : -steer * dmax;
+  k.delta += clamp(want - k.delta, -STEER_RATE * DT, STEER_RATE * DT);
   const delta = k.delta;
 
   // ---- longitudinal forces
-  const boosting = k.boostT > 0;
   const fmax = F_MAX * (boosting ? BOOST_F : 1);
   const pmax = P_MAX * (boosting ? BOOST_P : 1);
   let Fx = 0;
   const drive = boosting ? 1 : gas;
-  if (brake && !boosting) {
+  if (brake && k.boostT === 0) {
     if (k.vx > 0.3) Fx = -BRAKE_F;
     else if (k.vx > -REV_MAX) Fx = -REV_F;
   } else if (drive > 0) {
@@ -333,7 +362,7 @@ function stepRoad(t: Track, k: Kart, steer: number, gas: number, brake: boolean,
   const fxMax = mu * (Fx > 0 ? N / 2 : N);
   Fx = clamp(Fx, -fxMax, fxMax);
   const crr = k.offroad && !boosting ? CRR_GRASS : CRR;
-  let Fres = -CD * k.vx * Math.abs(k.vx);
+  let Fres = -CD * (1 - TOW_DRAG * k.tow) * k.vx * Math.abs(k.vx);
   if (vabs > 0.05) Fres -= Math.sign(k.vx) * crr * N;
 
   // ---- lateral tyre forces
@@ -343,10 +372,9 @@ function stepRoad(t: Track, k: Kart, steer: number, gas: number, brake: boolean,
   const ar = Math.atan2(k.vy - LR * k.r, vxs);
   const Nf = N / 2,
     Nr = N / 2;
-  const Fyf = -mu * Nf * tyre(af, PAC_BF);
-  const muR = mu * (k.drift ? DRIFT_REAR : GRIP_REAR) * Nr;
-  const circle = k.drift ? CIRCLE : GRIP_CIRCLE;
-  const used = muR > 1 ? Math.min(0.75, ((circle * Fx) / muR) ** 2) : 0;
+  const Fyf = -muSide * Nf * tyre(af, PAC_BF);
+  const muR = muSide * GRIP_REAR * Nr;
+  const used = muR > 1 ? Math.min(0.75, ((GRIP_CIRCLE * Fx) / muR) ** 2) : 0;
   const Fyr = -muR * Math.sqrt(1 - used) * tyre(ar, PAC_BR);
 
   // ---- gravity in the body frame
@@ -357,15 +385,38 @@ function stepRoad(t: Track, k: Kart, steer: number, gas: number, brake: boolean,
 
   const cd = Math.cos(delta),
     sd = Math.sin(delta);
-  let ax = (Fx + Fres - Fyf * sd) / MASS + gx + k.r * k.vy;
-  let ay = (Fyr + Fyf * cd) / MASS + gy - k.r * k.vx;
-  let rd = (LF * Fyf * cd - LR * Fyr) / IZ;
-  // a little help on top of the counter-steering (what a good driver's hands do faster)
-  if (k.drift) rd += clamp((rWant - k.r) * 10, -10, 10);
-  else if (k.vx > 3) {
-    const rMax = (mu * gN) / k.vx;
-    rd -= (k.r - clamp(k.r, -rMax, rMax)) * ESC_YAW;
-    rd += (beta - clamp(beta, -ESC_SLIP, ESC_SLIP)) * ESC_ALIGN;
+  let ax: number, ay: number, rd: number;
+  if (k.drift || (k.outT > 0 && k.vx > 3)) {
+    // no tyres: `turn` is how fast the way of the kart turns (rad/s), r how fast its nose does
+    const v = Math.max(8, Math.hypot(k.vx, k.vy));
+    let turn: number;
+    if (k.drift) {
+      const g = DRIFT_G + DRIFT_G_STEER * into;
+      turn =
+        (k.drift * g * G * grass * clamp(gN / G, 0.4, 1.4) * Math.min(1, (v / DRIFT_V) ** 2)) / v;
+      const slip = -k.drift * (DRIFT_SLIP + DRIFT_SLIP_STEER * into);
+      rd = (turn - (slip - beta) * 6 - k.r) * 16;
+    } else {
+      // let go: the nose stays (the thumb steers it), the way swings round to it
+      const rMax = (muSide * gN) / v;
+      rd = (-steer * rMax * 0.8 - k.r) * 12;
+      turn = k.r + clamp(-beta * 9, -DRIFT_OUT_RATE, DRIFT_OUT_RATE);
+    }
+    const aT = (Fx + Fres) / MASS,
+      aN = v * turn;
+    const cb = Math.cos(beta),
+      sb = Math.sin(beta);
+    ax = aT * cb - aN * sb + gx + k.r * k.vy;
+    ay = aT * sb + aN * cb + gy - k.r * k.vx;
+  } else {
+    ax = (Fx + Fres - Fyf * sd) / MASS + gx + k.r * k.vy;
+    ay = (Fyr + Fyf * cd) / MASS + gy - k.r * k.vx;
+    rd = (LF * Fyf * cd - LR * Fyr) / IZ;
+    if (k.vx > 3) {
+      const rMax = (muSide * gN) / k.vx;
+      rd -= (k.r - clamp(k.r, -rMax, rMax)) * ESC_YAW;
+      rd += (beta - clamp(beta, -ESC_SLIP, ESC_SLIP)) * ESC_ALIGN;
+    }
   }
   if (k.tumbleT > 0) ax -= k.vx * 2.2;
   if (k.spinT > 0) {
@@ -413,6 +464,7 @@ function stepRoad(t: Track, k: Kart, steer: number, gas: number, brake: boolean,
       k.r *= 0.5;
       // turn a little along the wall
       k.psi -= Math.sign(k.psi) * Math.min(Math.abs(k.psi), 0.25);
+      k.outT = 0;
       if (k.drift) {
         k.drift = 0;
         k.driftT = 0;
@@ -447,6 +499,9 @@ function takeOff(t: Track, k: Kart, f: Frame, us: number, ud: number) {
   k.u[1] = f.uy;
   k.u[2] = f.uz;
   k.ev |= EV_TAKEOFF;
+  k.outT = 0;
+  // the button on the lip counts as a trick, too
+  k.trick = k.hop > 0 && !k.drift;
   if (k.drift) {
     // a jump ends the slide without the turbo
     k.drift = 0;
@@ -455,7 +510,8 @@ function takeOff(t: Track, k: Kart, f: Frame, us: number, ud: number) {
   }
 }
 
-function stepAir(t: Track, k: Kart, steer: number) {
+function stepAir(t: Track, k: Kart, steer: number, btn: boolean) {
+  if (btn && !k.btn) k.trick = true;
   const p = k.p,
     v = k.v,
     fw = k.f,
@@ -561,6 +617,13 @@ function land(t: Track, k: Kart, s: number, d: number) {
   k.air = false;
   k.hit = Math.abs(un);
   k.ev |= EV_LAND;
+  if (k.trick && k.airT > TRICK_AIR) {
+    k.boostT = Math.max(k.boostT, TRICK_BOOST);
+    k.ev |= EV_TRICK;
+  }
+  k.trick = false;
+  // the button still down: steering starts a drift right away
+  if (k.btn) k.arm = DRIFT_ARM;
 }
 
 /** Back on the road after a fall: at the last safe place, rolling slowly. */
@@ -573,21 +636,23 @@ export function respawn(t: Track, k: Kart) {
   k.vy = k.r = k.delta = 0;
   k.air = false;
   k.fallT = 0;
-  k.drift = k.driftT = k.driftLvl = 0;
-  k.boostT = k.spinT = k.tumbleT = 0;
+  k.trick = false;
+  k.drift = k.driftT = k.driftLvl = k.outT = 0;
+  k.boostT = k.spinT = k.tumbleT = k.tow = 0;
   k.spinA = 0;
   k.ghostT = GHOST_T;
   k.ev |= EV_RESPAWN;
 }
 
-/** Hit by something: spin (oil) or tumble (rocket). A shield or a fresh respawn takes it. */
+/** Hit by something: spin (oil) or tumble (rocket). A star, a shield or a fresh respawn takes it. */
 export function hurt(k: Kart, how: 'spin' | 'tumble'): boolean {
+  if (k.starT > 0) return false;
   if (k.shieldT > 0 || k.ghostT > 0 || k.fallT > 0) {
     k.shieldT = 0;
     return false;
   }
-  k.drift = k.driftT = k.driftLvl = 0;
-  k.boostT = 0;
+  k.drift = k.driftT = k.driftLvl = k.outT = 0;
+  k.boostT = k.tow = 0;
   if (how === 'spin') k.spinT = SPIN_T;
   else {
     k.tumbleT = TUMBLE_T;

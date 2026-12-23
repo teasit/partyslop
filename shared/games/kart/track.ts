@@ -16,6 +16,8 @@
 
 /** metres between two samples */
 export const DS = 0.5;
+/** half the width of a boost pad (m) */
+const PAD_HALF = 2.1;
 
 export interface Seg {
   len: number;
@@ -43,7 +45,14 @@ export interface TrackDef {
   wall: number;
   segs: Seg[];
   /** colours for the scene */
-  theme: { sky: number; ground: number; grass: number; wall: [number, number] };
+  theme: {
+    sky: number;
+    ground: number;
+    grass: number;
+    wall: [number, number];
+    /** dark: dim light, the barriers and kerbs glow */
+    night?: boolean;
+  };
 }
 
 export interface Frame {
@@ -356,7 +365,12 @@ export class Track {
     segs.forEach((g, gi) => {
       const mid = (raw.starts[gi] + raw.steps[gi] / 2) * DS;
       if (g.boost !== undefined)
-        this.pads.push({ s0: mid - 4, s1: mid + 4, d0: g.boost - 1.6, d1: g.boost + 1.6 });
+        this.pads.push({
+          s0: mid - 4,
+          s1: mid + 4,
+          d0: g.boost - PAD_HALF,
+          d1: g.boost + PAD_HALF,
+        });
       if (g.items) {
         const w = this.road * 0.62;
         for (let k = 0; k < 4; k++) this.boxes.push({ id: id++, s: mid, d: -w + (k * 2 * w) / 3 });

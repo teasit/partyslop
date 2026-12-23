@@ -1,0 +1,399 @@
+/**
+ * Vollgas – the sound of the race, made live on the page's sound effect bus: the karts near the
+ * camera with their engines, squealing tyres, grass and wind, and short sounds for what happens
+ * to them. The TV hears the karts it shows from its camera, a phone the own kart and the ones
+ * around it.
+ *
+ * Cheap on purpose (old TV boxes): a kart is one oscillator with the engine's waveform and one
+ * filter on a noise that all karts share; the values change 20 times a second; no nodes at all
+ * while the sound effects are off. What happens is read off the karts themselves (`Marks`), so
+ * it works the same for the own kart and for one that comes over the network.
+ */
+import type { Chip } from '/js/common/audio.js';
+import type { Kart } from '/shared/games/kart/physics.js';
+import {
+  engineHz,
+  FAR,
+  happened,
+  IDLE_HZ,
+  loudness,
+  marksOf,
+  rush,
+  type Happening,
+  type Marks,
+} from '/shared/games/kart/noise.js';
+import type { Heard } from './scene.js';
+
+/** the values of the voices change this often (s) */
+const STEP_S = 0.05;
+/** strength of the harmonics of the engine's wave, from the half order up: a small two-stroke */
+const ENGINE_WAVE = [0.5, 1, 0.5, 0.75, 0.34, 0.5, 0.24, 0.34, 0.16, 0.24, 0.12, 0.16, 0.08, 0.1];
+
+/** The sounding nodes of one kart. */
+interface Voice {
+  engine: OscillatorNode;
+  engineVol: GainNode;
+  band: BiquadFilterNode;
+  bandVol: GainNode;
+  /** distance; the short sounds of the kart go in here too */
+  mix: GainNode;
+  pan: StereoPannerNode | null;
+}
+
+export interface KartSoundOptions {
+  audio: Chip;
+  hear(k: Kart): Heard;
+  /** the phone's own kart: always heard, at full level */
+  me?: string;
+  /** karts heard at the same time */
+  voices: number;
+  /** somebody else makes this sound (asked 20 times a second) */
+  silent?(): boolean;
+}
+
+/** the own kart on a phone: little speakers */
+const OWN_VOL = 1.5;
+/** star tune: semitones over C5, one after the other */
+const STAR_TUNE = [0, 4, 7, 12, 7, 4, 2, 5, 9, 14, 9, 5];
+
+export class KartSound {
+  private o: KartSoundOptions;
+  private audio: Chip;
+  private voices = new Map<string, Voice>();
+  private marks = new Map<string, Marks>();
+  /** the last distances: the pitch of a kart that comes closer is higher */
+  private dists = new Map<string, number>();
+  private noise: AudioBufferSourceNode | null = null;
+  private wave: PeriodicWave | null = null;
+  private ctx: AudioContext | null = null;
+  private wait = 0;
+  private starWait = 0;
+  private starNote = 0;
+  private on = false;
+
+  constructor(o: KartSoundOptions) {
+    this.o = o;
+    this.audio = o.audio;
+    document.addEventListener('visibilitychange', this.hush);
+  }
+
+  /** Every frame, with every kart (null: not there). */
+  frame(dt: number, karts: Iterable<[string, Kart | null]>) {
+    this.wait -= dt;
+    const tick = this.wait <= 0;
+    if (tick) {
+      this.wait = STEP_S;
+      this.on = this.audible();
+      if (!this.on) this.releaseAll();
+    }
+    const near: { pid: string; k: Kart; dist: number; pan: number }[] = [];
+    let star: Voice | undefined;
+    for (const [pid, k] of karts) {
+      if (!k) {
+        this.release(pid);
+        this.marks.delete(pid);
+        continue;
+      }
+      const was = this.marks.get(pid);
+      const is = marksOf(k);
+      this.marks.set(pid, is);
+      if (!this.on) continue;
+      const v = this.voices.get(pid);
+      if (was && v) for (const h of happened(was, is)) this.play(h, v, is.lvl);
+      if (is.star && v) star ??= v;
+      if (tick) near.push({ pid, k, ...this.o.hear(k) });
+    }
+    if (star) this.tune(dt, star);
+    if (!tick || !this.on) return;
+    // the nearest karts sound; one that already does stays a bit longer
+    const rank = (x: { pid: string; dist: number }) =>
+      x.pid === this.o.me ? -1 : x.dist * (this.voices.has(x.pid) ? 0.75 : 1);
+    near.sort((a, b) => rank(a) - rank(b));
+    near.forEach((x, i) => {
+      if (i < this.o.voices && x.dist < FAR) this.set(x.pid, x.k, x.dist, x.pan);
+      else this.release(x.pid);
+    });
+  }
+
+  private audible(): boolean {
+    const a = this.audio;
+    return a.ready && !a.sfxMuted && !document.hidden && !this.o.silent?.();
+  }
+
+  /** the page is out of sight: no frames come any more, so nothing may go on sounding */
+  private hush = () => {
+    if (!document.hidden) return;
+    this.on = false;
+    this.releaseAll();
+  };
+
+  private voice(pid: string): Voice {
+    const have = this.voices.get(pid);
+    if (have) return have;
+    const a = this.audio;
+    const c = a.ctx!;
+    if (this.ctx !== c || !this.noise || !this.wave) {
+      this.ctx = c;
+      const n = ENGINE_WAVE.length + 1;
+      const re = new Float32Array(n),
+        im = new Float32Array(n);
+      ENGINE_WAVE.forEach((x, i) => {
+        // spread phases: no sharp peak in the wave
+        re[i + 1] = x * Math.cos(i * i * 0.7);
+        im[i + 1] = x * Math.sin(i * i * 0.7);
+      });
+      this.wave = c.createPeriodicWave(re, im);
+      this.noise = c.createBufferSource();
+      this.noise.buffer = a.noiseBuf;
+      this.noise.loop = true;
+      this.noise.start();
+    }
+    const gain = () => {
+      const g = c.createGain();
+      g.gain.value = 0;
+      return g;
+    };
+    const engine = c.createOscillator();
+    engine.setPeriodicWave(this.wave);
+    engine.frequency.value = IDLE_HZ / 2;
+    const band = c.createBiquadFilter();
+    band.type = 'bandpass';
+    const v: Voice = {
+      engine,
+      engineVol: gain(),
+      band,
+      bandVol: gain(),
+      mix: gain(),
+      pan: typeof c.createStereoPanner === 'function' ? c.createStereoPanner() : null,
+    };
+    engine.connect(v.engineVol).connect(v.mix);
+    this.noise.connect(band).connect(v.bandVol).connect(v.mix);
+    if (v.pan) v.mix.connect(v.pan).connect(a.sfxBus);
+    else v.mix.connect(a.sfxBus);
+    engine.start();
+    this.voices.set(pid, v);
+    return v;
+  }
+
+  private set(pid: string, k: Kart, dist: number, pan: number) {
+    const v = this.voice(pid);
+    const t = this.audio.ctx!.currentTime;
+    const own = pid === this.o.me;
+    const to = (p: AudioParam, x: number, s = 0.05) => p.setTargetAtTime(x, t, s);
+    const speed = k.air ? Math.hypot(k.v[0], k.v[2]) : k.vx;
+    const boost = k.boostT > 0 || k.starT > 0;
+    // in the air the wheels turn freely; the tone is never quite steady
+    let hz = engineHz(speed, boost) * (k.air ? 1.12 : 1) * (1 + (Math.random() - 0.5) * 0.03);
+    // passing by: a bit more than the real Doppler effect
+    const before = this.dists.get(pid) ?? dist;
+    if (!own) hz *= 1 - Math.max(-0.16, Math.min(0.16, (dist - before) / STEP_S / 160));
+    this.dists.set(pid, dist);
+    // half: the wave starts at the half order
+    to(v.engine.frequency, hz / 2, 0.04);
+    to(v.engineVol.gain, k.fallT > 0 ? 0 : boost ? 0.13 : 0.1);
+    const r = rush(k);
+    to(v.band.frequency, r.hz);
+    to(v.band.Q, r.q);
+    to(v.bandVol.gain, r.vol);
+    to(v.mix.gain, own ? OWN_VOL : loudness(dist) * (this.o.me ? 0.7 : 1), 0.08);
+    if (v.pan) to(v.pan.pan, own ? 0 : pan, 0.08);
+  }
+
+  private release(pid: string) {
+    const v = this.voices.get(pid);
+    this.dists.delete(pid);
+    if (!v) return;
+    this.voices.delete(pid);
+    const t = this.ctx!.currentTime;
+    v.mix.gain.cancelScheduledValues(t);
+    v.mix.gain.setTargetAtTime(0, t, 0.04);
+    v.engine.onended = () => {
+      this.noiseOff(v);
+      (v.pan ?? v.mix).disconnect();
+    };
+    v.engine.stop(t + 0.25);
+  }
+
+  /** The shared noise lets go of a voice (or it would keep its nodes alive). */
+  private noiseOff(v: Voice) {
+    try {
+      this.noise?.disconnect(v.band);
+    } catch {
+      /* from an older context */
+    }
+  }
+
+  private releaseAll() {
+    for (const pid of [...this.voices.keys()]) this.release(pid);
+  }
+
+  // ------------------------------------------------------------ short sounds of a kart
+
+  private play(h: Happening, v: Voice, lvl: number) {
+    const a = this.audio;
+    const bus = v.mix;
+    const t = a.ctx!.currentTime;
+    switch (h) {
+      case 'slide':
+        a.tone({ freq: 260, slide: 520, t, dur: 0.09, wave: 'triangle', vol: 0.2, bus });
+        break;
+      case 'level':
+        a.tone({ freq: 700 + 260 * lvl, t, dur: 0.05, wave: a.pulse25, vol: 0.1, bus });
+        a.tone({ freq: 1050 + 390 * lvl, t: t + 0.05, dur: 0.09, wave: a.pulse25, vol: 0.1, bus });
+        break;
+      case 'boost':
+        a.noise({ t, dur: 0.55, vol: 0.4, lp: 1900, bus });
+        a.tone({ freq: 170, slide: 760, t, dur: 0.32, wave: 'sawtooth', vol: 0.13, bus });
+        break;
+      case 'spin':
+        a.tone({ freq: 1150, slide: 420, t, dur: 0.6, wave: 'triangle', vol: 0.2, bus });
+        break;
+      case 'tumble':
+        [620, 470, 350, 240].forEach((freq, i) =>
+          a.tone({
+            freq,
+            slide: freq * 0.7,
+            t: t + i * 0.13,
+            dur: 0.12,
+            wave: a.pulse25,
+            vol: 0.13,
+            bus,
+          }),
+        );
+        break;
+      case 'trick':
+        a.tone({ freq: 520, slide: 1560, t, dur: 0.2, wave: 'triangle', vol: 0.22, bus });
+        a.tone({ freq: 1560, t: t + 0.18, dur: 0.1, wave: 'triangle', vol: 0.16, bus });
+        break;
+      case 'land':
+        this.thump(bus, 0.7);
+        break;
+      case 'star':
+        this.starWait = this.starNote = 0;
+        break;
+      case 'shield':
+        a.tone({ freq: 420, slide: 1260, t, dur: 0.28, wave: 'sine', vol: 0.2, bus });
+        break;
+      case 'fall':
+        a.tone({ freq: 880, slide: 90, t, dur: 0.8, wave: 'triangle', vol: 0.24, bus });
+        break;
+    }
+  }
+
+  /** While somebody near has a star. */
+  private tune(dt: number, v: Voice) {
+    this.starWait -= dt;
+    if (this.starWait > 0) return;
+    this.starWait = 0.11;
+    const a = this.audio;
+    const n = STAR_TUNE[this.starNote++ % STAR_TUNE.length];
+    a.tone({ freq: 523 * 2 ** (n / 12), dur: 0.1, wave: a.pulse25, vol: 0.09, bus: v.mix });
+  }
+
+  private thump(bus: AudioNode, amount: number) {
+    const a = this.audio;
+    const x = Math.min(1, amount);
+    a.tone({ freq: 150, slide: 48, dur: 0.14, wave: 'triangle', vol: 0.4 * x, bus });
+    a.noise({ dur: 0.12, vol: 0.45 * x, lp: 750, bus });
+  }
+
+  // ------------------------------------------------------------ sounds the page asks for
+
+  /** Is the sound of the race made here right now? */
+  private get live() {
+    return this.on && this.audio.ready;
+  }
+
+  /** The own kart hits a wall or another kart (`v`: m/s). */
+  crash(v: number) {
+    if (this.live) this.thump(this.audio.sfxBus, 0.25 + v / 9);
+  }
+
+  /** 3, 2, 1 (n) and GO (0). */
+  count(n: number) {
+    if (!this.live) return;
+    const a = this.audio;
+    a.tone({ freq: n ? 440 : 880, dur: n ? 0.16 : 0.5, wave: a.pulse25, vol: 0.18 });
+  }
+
+  /** Drove through an item box. */
+  box() {
+    if (this.live) this.audio.seq([79, 84, 88], { step: 0.045, wave: 'pulse', vol: 0.12 });
+  }
+
+  /** The dice in the item slot, one face further. */
+  dice() {
+    if (this.live) this.audio.tone({ freq: 1200, dur: 0.02, wave: 'square', vol: 0.04 });
+  }
+
+  /** The item is there. */
+  item() {
+    if (this.live) this.audio.seq([76, 83], { step: 0.07, wave: 'pulse', vol: 0.12 });
+  }
+
+  blocked() {
+    if (this.live) this.audio.seq([91, 86, 91], { step: 0.05, wave: 'triangle', vol: 0.18 });
+  }
+
+  /** A rocket starts or oil drops, somewhere (heard from the camera). */
+  shot(kind: 'rocket' | 'oil', at: Heard) {
+    this.at(at, (bus) => {
+      const a = this.audio;
+      if (kind === 'oil')
+        a.tone({ freq: 380, slide: 110, dur: 0.22, wave: 'sine', vol: 0.35, bus });
+      else {
+        a.noise({ dur: 0.7, vol: 0.45, lp: 2600, bus });
+        a.tone({ freq: 300, slide: 1300, dur: 0.5, wave: 'sawtooth', vol: 0.12, bus });
+      }
+    });
+  }
+
+  boom(at: Heard) {
+    this.at(at, (bus) => {
+      const a = this.audio;
+      a.noise({ dur: 0.75, vol: 0.9, lp: 900, bus });
+      a.noise({ dur: 0.12, vol: 0.4, lp: 5000, bus });
+      a.tone({ freq: 120, slide: 32, dur: 0.45, wave: 'triangle', vol: 0.6, bus });
+    });
+  }
+
+  /** The own lap (`last`: the final one begins). */
+  lap(last: boolean) {
+    if (!this.live) return;
+    if (last)
+      this.audio.seq([79, 79, 79, 84, 0, 79, 84], { step: 0.085, wave: 'pulse', vol: 0.15 });
+    else this.audio.seq([76, 81], { step: 0.09, wave: 'pulse', vol: 0.13 });
+  }
+
+  /** Home, but not first (the winner gets the TV's fanfare). */
+  finish() {
+    if (this.live)
+      this.audio.seq([72, 76, 79, 76, 79, 84], { step: 0.1, wave: 'pulse', vol: 0.15 });
+  }
+
+  /** A short sound from a place: its own gain and pan, gone after 2 s. */
+  private at(h: Heard, make: (bus: AudioNode) => void) {
+    const vol = this.live ? loudness(h.dist) : 0;
+    if (vol < 0.02) return;
+    const c = this.audio.ctx!;
+    const g = c.createGain();
+    g.gain.value = vol;
+    let end: AudioNode = g;
+    if (typeof c.createStereoPanner === 'function') {
+      const p = c.createStereoPanner();
+      p.pan.value = h.pan;
+      end = g.connect(p);
+    }
+    end.connect(this.audio.sfxBus);
+    make(g);
+    setTimeout(() => end.disconnect(), 2000);
+  }
+
+  destroy() {
+    document.removeEventListener('visibilitychange', this.hush);
+    this.on = false;
+    this.releaseAll();
+    // after the voices have faded out
+    this.noise?.stop(this.ctx!.currentTime + 0.3);
+  }
+}

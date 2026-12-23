@@ -143,6 +143,25 @@
   color: var(--kt-gold);
   text-align: center;
 }
+.kt-big.final {
+  font-size: 13vh;
+  color: var(--kt-gold);
+  animation: kt-final 1.8s ease-out forwards;
+}
+@keyframes kt-final {
+  0% {
+    transform: scale(1.5);
+    opacity: 0;
+  }
+  15%,
+  75% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
 @keyframes kt-pop {
   from {
     transform: scale(1.6);
@@ -240,6 +259,37 @@
   align-items: flex-end;
   gap: 4px;
   font-size: 18px;
+}
+.kt-hud-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.kt-sound {
+  pointer-events: auto;
+  display: flex;
+  padding: 8px;
+  background: rgba(20, 12, 28, 0.6);
+  border: 0;
+  border-radius: 8px;
+}
+/* speed lines from the edges while boosting */
+.kt-rush {
+  position: absolute;
+  inset: -10%;
+  z-index: 1;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s;
+  background: repeating-conic-gradient(
+    from 3deg at 50% 45%,
+    rgba(255, 255, 255, 0.5) 0deg 0.7deg,
+    transparent 0.7deg 9deg,
+    rgba(255, 255, 255, 0.35) 9deg 9.5deg,
+    transparent 9.5deg 14deg
+  );
+  -webkit-mask-image: radial-gradient(ellipse at 50% 45%, transparent 48%, #000 75%);
+  mask-image: radial-gradient(ellipse at 50% 45%, transparent 48%, #000 75%);
 }
 .kt-speed {
   font-variant-numeric: tabular-nums;

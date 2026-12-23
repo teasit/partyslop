@@ -3,6 +3,7 @@ import { useCss, screenRouter } from '/js/common/ui.js';
 import { screen, type ScreenProps } from '/js/ui/screen.js';
 import { HostIntro } from '/js/ui/components.js';
 import { KartScene, type Driver3D } from './scene.js';
+import { KartSound } from './sound.js';
 import {
   type Hazard,
   type KartEvent,
@@ -13,6 +14,7 @@ import {
 import { getTrack } from '/shared/games/kart/tracks.js';
 import { newFrame, type Track } from '/shared/games/kart/track.js';
 import { RemoteKart } from '/shared/games/kart/remote.js';
+import type { Kart } from '/shared/games/kart/physics.js';
 import type { HostApi } from '/js/common/api.js';
 
 type Api = HostApi<KartTypes>;
@@ -24,6 +26,21 @@ useCss('/games/kart/kart.css');
 const FEED_MAX = 4;
 /** the TV camera stays on a kart at least this long */
 const FOCUS_MIN_MS = 4000;
+/** karts heard at the same time */
+const VOICES = 4;
+/** how tense the music is: from the start to the leader's final lap */
+const CALM = 0.45;
+const TENSE = 0.95;
+
+/**
+ * Only the screen that makes the lobby's sound plays the race. When that is a view inside a
+ * player's page (a lobby without a TV) it stays quiet while this player is on the road: the pad has
+ * the kart sounds from the driver's seat.
+ */
+function silent(api: Api): boolean {
+  if (!api.speaker) return true;
+  return window.parent !== window && !!window.parent.document.querySelector('.kt-pad');
+}
 
 /**
  * TV of Vollgas: the race seen from behind the leading kart (the players look at their phones –
@@ -99,7 +116,7 @@ function drawMap(c: HTMLCanvasElement, t: Track) {
 function race(root: HTMLElement, d: V<'race'>, api: Api) {
   const { t, audio, faceEl } = api;
   audio.playMusic('tension');
-  audio.setIntensity(0.5);
+  audio.setIntensity(CALM);
   const track = getTrack(d.track);
   const stageBox = h('div.kt-tv');
   const big = h('div.kt-big');
@@ -131,6 +148,12 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
     };
   });
   const scene = new KartScene({ parent: stageBox, track, drivers, items: d.items, scale: 'auto' });
+  const sound = new KartSound({
+    audio,
+    hear: (k) => scene.hear(k),
+    voices: VOICES,
+    silent: () => silent(api),
+  });
   const karts = new Map(d.order.map((pid) => [pid, new RemoteKart(track)]));
   const boxes: Record<number, number> = { ...d.boxes };
   const hazards = new Map<number, Hazard>(d.hazards.map((x) => [x.id, x]));
@@ -169,7 +192,21 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
     while (feed.children.length > FEED_MAX) feed.lastElementChild?.remove();
   };
 
+  /** the leader's lap: the music gets more tense, the final one is announced */
+  let leadLap = 0;
+  const onLead = (lap: number) => {
+    if (lap <= leadLap || lap >= d.laps) return;
+    leadLap = lap;
+    audio.setIntensity(CALM + ((TENSE - CALM) * lap) / (d.laps - 1));
+    if (lap < d.laps - 1) return;
+    sound.lap(true);
+    big.textContent = t('kart.hud.final');
+    big.className = 'kt-big final';
+    setTimeout(() => (big.textContent = ''), 1800);
+  };
+
   let goShown = false;
+  let counted = 4;
   let alive = true;
   scene.ready.then(() => {
     if (!alive) return;
@@ -202,15 +239,22 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
         const q = track.toWorld(g.s + 6, 0, 0, f);
         cam.lookAt(q);
       }
+      sound.frame(
+        dt,
+        [...karts].map(([pid, r]): [string, Kart | null] => [pid, r.has ? r.shown : null]),
+      );
       // countdown
       if (n < 0) {
-        big.textContent = n > -3000 ? String(Math.ceil(-n / 1000)) : '';
+        const sec = Math.ceil(-n / 1000);
+        if (sec < counted) sound.count((counted = sec));
+        big.textContent = n > -3000 ? String(sec) : '';
         big.className = 'kt-big count';
       } else if (!goShown) {
         goShown = true;
         big.textContent = t('kart.hud.go');
         big.className = 'kt-big go';
         setTimeout(() => (big.textContent = ''), 1000);
+        if (n < 500) sound.count(0);
       }
       // the map
       dg.clearRect(0, 0, dots.width, dots.height);
@@ -241,20 +285,17 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
         if (e.st) {
           standings = e.st;
           drawBoard();
+          onLead(Math.max(...e.st.map((s) => s[0])));
         }
       } else if (e.e === 'box') boxes[e.id] = e.at;
       else if (e.e === 'shot') {
         hazards.set(e.h.id, e.h);
-        if (e.h.kind === 'rocket') audio.ding?.();
+        sound.shot(e.h.kind, scene.hearAt(track.toWorld(e.h.s, e.h.d, 0.5, newFrame())));
       } else if (e.e === 'gone') {
+        const rocket = hazards.get(e.id)?.kind === 'rocket';
         hazards.delete(e.id);
         const k = e.victim ? karts.get(e.victim)?.shown : null;
-        if (k) {
-          const p = k.air
-            ? { x: k.p[0], y: k.p[1], z: k.p[2] }
-            : track.toWorld(k.s, k.d, 0.6, newFrame());
-          scene.boom(p.x, p.y, p.z, true);
-        }
+        if (k && rocket) sound.boom(scene.boom(k, true));
       } else if (e.e === 'lap')
         addFeed(t('kart.board.lapDone', { name: api.player(e.pid).name, n: e.lap + 1 }));
       else if (e.e === 'fin') {
@@ -264,6 +305,7 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
     },
     destroy() {
       alive = false;
+      sound.destroy();
       scene.destroy();
     },
   };
