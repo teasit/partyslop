@@ -584,7 +584,8 @@ class Blast extends RoundGame<BlastTypes, BlastSettings> {
     if (!msg || typeof msg !== 'object' || msg.a !== 'pad') return;
     const pad = cleanPad(msg);
     if (!pad || this.phase !== 'play' || Date.now() < this.goAt) return;
-    for (const a of this.arenas) if (a.byPid.has(pid)) a.pad(pid, pad.x, pad.y, pad.b);
+    const at = this.ctx.actedAt(pid);
+    for (const a of this.arenas) if (a.byPid.has(pid)) a.pad(pid, pad.x, pad.y, pad.b, at);
   }
 
   override onHost(msg: { a?: unknown }) {

@@ -11,11 +11,9 @@ import {
   type SnakeHostView,
   type SnakeTypes,
   type SnakeRow,
-  type SnakeTick,
 } from '/shared/games/snake.js';
 import type { HostApi } from '/js/common/api.js';
 import { fmtClock } from '/shared/clock.js';
-import { TickQueue } from '/js/common/ticks.js';
 import { HOWTO } from './howto.js';
 
 type Api = HostApi<SnakeTypes>;
@@ -76,11 +74,8 @@ function Play({ data: d, api }: Props<'play'>) {
   };
   const box = useRef<HTMLDivElement>(null);
   const stage = useRef<SnakeStage | null>(null);
-  // ticks are played at the pace the server sent them (smooth on a jittery connection)
-  const [ticks] = useState(() => new TickQueue<SnakeTick>(api.serverNow));
   useLayoutEffect(() => {
-    const s = new SnakeStage(box.current!, d.arena, d.order.map(lookOf), d.food);
-    s.feed = () => ticks.due();
+    const s = new SnakeStage(box.current!, d.arena, d.order.map(lookOf), d.food, api.serverNow);
     stage.current = s;
     return () => s.destroy();
   }, []);
@@ -150,7 +145,7 @@ function Play({ data: d, api }: Props<'play'>) {
   useGameEvent<SnakeHostEvent>((e, now) => {
     if (e.e === 'tick') {
       rows.current = e.p;
-      ticks.push(e, now);
+      stage.current?.push(e, now ?? api.serverNow());
       // a soft blip when somebody eats a big piece (not every pellet)
       if (e.fr.length >= 3 && performance.now() - eatAt.current > 250) {
         eatAt.current = performance.now();

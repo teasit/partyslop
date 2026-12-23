@@ -17,7 +17,7 @@ game pads. `pausable: false`, `teams: { min: 2, max: 4, minPerTeam: 1, optional:
 | [`server/games/blast/index.ts`](../../../server/games/blast/index.ts)       | `Blast`: one or two arenas, the tick loop, rounds, the split (ladder / shuffle / fixed, teams), grand final, scoring, views, achievements                                                                                          |
 | [`server/games/blast/bot.ts`](../../../server/games/blast/bot.ts)           | `botPad()`: the bot – danger map + breadth-first search (used by [`botbrain.ts`](../../../server/botbrain.ts))                                                                                                                     |
 | [`client/games/blast/sprites.ts`](../../../client/games/blast/sprites.ts)   | the pixel art (16 px tiles) drawn into canvases: the themes of the maps, crates, belts, teleporters, lava, item icons, bombs, flames, the mushroom cloud                                                                           |
-| [`client/games/blast/scene.ts`](../../../client/games/blast/scene.ts)       | `BlastStage`: one arena on the TV (PixiJS), players interpolated one tick behind, particles, shake                                                                                                                                 |
+| [`client/games/blast/scene.ts`](../../../client/games/blast/scene.ts)       | `BlastStage`: one arena on the TV (PixiJS), players drawn as of now (`Predictor`), particles, shake                                                                                                                                |
 | [`client/games/blast/host.ts`](../../../client/games/blast/host.ts)         | TV: intro, the round (one or two stages + rosters, countdown, clock, banners), the break                                                                                                                                           |
 | [`client/games/blast/player.ts`](../../../client/games/blast/player.ts)     | phone: the pad (`<pp-joystick>`, bomb + detonator buttons), kit HUD, ping, ⚙ pad settings, emote strip, vibration, ghost pad                                                                                                       |
 | [`client/games/blast/fixtures.ts`](../../../client/games/blast/fixtures.ts) | TV preview: intro, small / wide / two arenas, waiting for arena B, the break                                                                                                                                                       |
@@ -69,7 +69,7 @@ kept only if every open tile is still reachable (`connected`).
   floor (`beltItems`), lava swallows them.
 - **Teleporters** (`warp`): arriving in the middle of one puts the player on the other end (not
   when a bomb or something solid is there), event `warp`. `warpLock` keeps them from bouncing back
-  until they stepped off. Only players teleport. The TV skips the interpolation on a jump.
+  until they stepped off. Only players teleport. The TV doesn't glide on a jump.
 - **Lava** (`walk`): more than half into a pit → `out(p, null, 'lava')` in its middle – nobody gets
   the kill. Flames pass over lava; ghosts float over it, their gift never lands in it. The TV
   shows the bomber sinking for 0.7 s (`BlastStage.fall`) before the ghost appears.
@@ -142,15 +142,16 @@ TV     ◀── { e: 'tick', t: ArenaTick[] }   every tick (all arenas)
 phones ◀── { e: 'tick', …ArenaTick }       every 2nd tick, only their arena (for the bots)
 ```
 
-`ArenaTick` = `{ a, p: [x×100, y×100, dir, flags][], b: [id, x×100, y×100, range, ms left÷100, nuke][],
+`ArenaTick` = `{ a, p: [x×100, y×100, dir, flags, go, speed×10][], b: [id, x×100, y×100, range, ms left÷100, nuke][],
 f: [tile, shape][], d, full? }` – flags: alive, moving, bubble, ghost, curse, gift left, grace. TV
 and phones keep separate buffers of changed tiles (`diffHost` / `diffPhone`) because they get
 ticks at different rates. Discrete changes (out, pickups, the end of an arena) go out as views.
 Host events (`boom`, `out`, `pickup`, `pop`, `gift`, `chain`, `warp`, `sudden`, `over`) drive
 sounds and effects.
 
-There is no prediction: everybody watches the TV, which draws the players one tick behind,
-interpolated between the last two ticks.
+The TV draws the players where they are now: `go` (the move to the next tile and the stick) and the
+speed let it walk every tick on by its age (`coast`, `Predictor`). A late stick or bomb counts from
+when the player made it, at most 150 ms back (`Arena.rewind`, `Arena.layBomb`).
 
 ## TV
 

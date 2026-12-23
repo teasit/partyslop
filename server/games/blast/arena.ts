@@ -60,7 +60,10 @@ import {
   type MapKind,
   type OutHow,
   type PlayerRow,
+  packGo,
 } from '../../../shared/games/blast.ts';
+import { History } from '../../kit/history.ts';
+import { credit } from '../../kit/timing.ts';
 
 export interface Bomber {
   pid: string;
@@ -95,6 +98,12 @@ export interface Bomber {
   mdir: number;
   wantA: boolean;
   wantB: boolean;
+  /** when the player turned the stick another way (0: made up for, or not known) – see rewind() */
+  padAt: number;
+  /** when the player pressed A (0: not known): the bomb belongs where they stood then */
+  bombAt: number;
+  /** tiles per second on the last stretch walked (the TV moves them on with it) */
+  v: number;
   /** just came out of this teleporter: it doesn't send them back before they stepped off */
   warpLock: number;
 }
@@ -155,6 +164,16 @@ const near = (a: number, b: number, eps = 1e-6) => Math.abs(a - b) < eps;
 /** how close (in tiles) a player has to be to a bomb's tile to count as standing on it */
 const OVERLAP = 0.85;
 
+/** A bomber's way at one step – what rewind() puts back. */
+interface Pose {
+  t: number;
+  x: number;
+  y: number;
+  dir: number;
+  mdir: number;
+  warpLock: number;
+}
+
 export class Arena {
   id: number;
   layout: Layout;
@@ -189,6 +208,8 @@ export class Arena {
   winners: string[] = [];
   places = new Map<string, number>();
   tickN = 0;
+  /** where everybody was in the last moments (a late input starts there: rewind, layBomb) */
+  poses = new History<Pose>((a) => a, 400);
   rnd: () => number;
   /** changed tiles, separately for the TV and the phones (they get ticks at different rates) */
   diffHost: [number, number][] = [];
@@ -249,6 +270,9 @@ export class Arena {
         nx: 0,
         ny: 0,
         mdir: -1,
+        padAt: 0,
+        bombAt: 0,
+        v: 0,
         wantA: false,
         wantB: false,
         warpLock: -1,
@@ -265,9 +289,14 @@ export class Arena {
   // ------------------------------------------------------------------ input
 
   /** The pad of a phone: the stick, and a press of A / B is remembered until the next step. */
-  pad(pid: string, x: number, y: number, b: number) {
+  pad(pid: string, x: number, y: number, b: number, at = 0) {
     const p = this.byPid.get(pid);
     if (!p) return;
+    // another way than before: the next step lets it count from when the player did it
+    const was = this.wish(p.sx, p.sy)[0],
+      now = this.wish(x, y)[0];
+    if (at && (was?.[0] !== now?.[0] || was?.[1] !== now?.[1])) p.padAt ||= at;
+    if (at && b & BTN_A && !(p.held & BTN_A)) p.bombAt ||= at;
     p.sx = x;
     p.sy = y;
     if (Math.hypot(x, y) >= DEADZONE) {
@@ -337,7 +366,13 @@ export class Arena {
         ev.push({ e: 'kit', pid: p.pid });
       }
       if (p.alive) {
-        this.walk(p, dt, ev);
+        if (p.padAt) this.rewind(p, now - dt * 1000, ev);
+        if (p.alive) this.walk(p, dt, ev);
+        this.poses.record(
+          p.pid,
+          { t: now, x: p.x, y: p.y, dir: p.dir, mdir: p.mdir, warpLock: p.warpLock },
+          now,
+        );
         if (!p.alive) continue;
         if (p.wantA || p.curse === 'leaky') this.layBomb(p, now);
         if (p.wantB && p.kit.fuse) this.detonate(p, now);
@@ -347,6 +382,7 @@ export class Arena {
       }
       p.wantA = false;
       p.wantB = false;
+      p.padAt = p.bombAt = 0;
     }
     this.slideBombs(dt);
     this.beltBombs(dt);
@@ -368,6 +404,30 @@ export class Arena {
   }
 
   // ------------------------------------------------------------------ moving
+
+  /**
+   * The stick was turned a while before its message got here (the way up, the wait for this
+   * step). In a game of tiles that is the difference between taking a corner and running past it:
+   * so the player goes back to where they were when they turned the stick, and walks from there
+   * with the new stick – as if the phone were next to the server. Only their own way is walked
+   * again; what happened to them meanwhile (a teleporter, an item) stays.
+   */
+  rewind(p: Bomber, before: number, ev: ArenaEvent[]) {
+    const ago = credit(p.padAt, before);
+    p.padAt = 0;
+    if (ago < 5) return;
+    const then = this.poses.at(p.pid, before - ago);
+    // (nothing that old, or through a teleporter since: no way back)
+    if (!then || then.warpLock !== p.warpLock) return;
+    if (Math.abs(then.x - p.x) + Math.abs(then.y - p.y) > 1.5) return;
+    // (walk() also takes the nudge of a flick: not for nothing)
+    if (before - then.t < 1) return;
+    p.x = then.x;
+    p.y = then.y;
+    p.dir = then.dir;
+    p.mdir = then.mdir;
+    this.walk(p, Math.max(0, before - then.t) / 1000, ev);
+  }
 
   speedOf(p: Bomber): number {
     let v = BASE_SPEED + SPEED_STEP * Math.min(MAX_SPEED_LEVEL, p.kit.speed);
@@ -455,6 +515,7 @@ export class Arena {
             : speed;
       // a rider keeps facing where they looked and doesn't move their legs
       if (!riding) p.dir = p.mdir;
+      p.v = v;
       const left = Math.abs(to - a);
       const m = Math.min(time * v, left);
       if (horiz) p.x = a + d * m;
@@ -526,8 +587,17 @@ export class Arena {
   // ------------------------------------------------------------------ bombs
 
   layBomb(p: Bomber, now: number) {
-    const tx = Math.round(p.x),
+    let tx = Math.round(p.x),
       ty = Math.round(p.y);
+    // pressed a moment ago, a tile back: the bomb belongs where the player stood then – if they
+    // are still close enough to walk off it
+    const then = p.bombAt ? this.poses.at(p.pid, now - credit(p.bombAt, now)) : null;
+    if (then && then.warpLock === p.warpLock) {
+      const bx = Math.round(then.x),
+        by = Math.round(then.y);
+      const close = Math.abs(p.x - bx) < OVERLAP && Math.abs(p.y - by) < OVERLAP;
+      if (close && walkable(this.tile(bx, by)) && !this.bombAt(bx, by)) [tx, ty] = [bx, by];
+    }
     if (!walkable(this.tile(tx, ty)) || this.bombAt(tx, ty)) return;
     if (this.bombs.filter((b) => b.owner === p.pid).length >= p.kit.bombs) return;
     const inside = new Set(
@@ -905,7 +975,19 @@ export class Arena {
       if (p.curse) f |= F_CURSE;
       if (p.ghost && p.gift) f |= F_GIFT;
       if (now < p.graceUntil) f |= F_GRACE;
-      return [Math.round(p.x * 100), Math.round(p.y * 100), p.dir, f];
+      // where the stick points (as walk() reads it) – the TV walks them on with it
+      const stick = this.wish(
+        p.curse === 'reverse' ? -p.sx : p.sx,
+        p.curse === 'reverse' ? -p.sy : p.sy,
+      )[0];
+      return [
+        Math.round(p.x * 100),
+        Math.round(p.y * 100),
+        p.dir,
+        f,
+        packGo(p.alive ? p.mdir : -1, p.alive && stick ? dirOf(stick[0], stick[1]) : -1),
+        Math.round((p.v || this.speedOf(p)) * 10),
+      ];
     });
   }
 

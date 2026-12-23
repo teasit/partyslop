@@ -303,7 +303,7 @@ class Snake extends RoundGame<SnakeTypes, SnakeSettings> {
     if (!msg || typeof msg !== 'object' || msg.a !== 'pad') return;
     const pad = cleanPad(msg);
     if (!pad || this.phase !== 'play' || !this.world) return;
-    this.world.pad(pid, pad.x, pad.y, (pad.b & BTN_BOOST) !== 0);
+    this.world.pad(pid, pad.x, pad.y, (pad.b & BTN_BOOST) !== 0, this.ctx.actedAt(pid));
   }
 
   override onHost(msg: { a?: unknown }) {

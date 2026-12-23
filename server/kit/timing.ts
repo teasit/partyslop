@@ -85,3 +85,17 @@ export function viewAge(s: Stamps, rtt = DEFAULT_RTT, renderDelay = 0, now = Dat
   if (s.ts === undefined) return 0;
   return Math.max(0, now - actedAt(s, rtt)) + rtt / 2 + renderDelay;
 }
+
+/** A realtime game makes up for at most this much of the way an input took (ms). */
+export const MAX_CREDIT = 150;
+
+/**
+ * How long ago the player acted (ms) – what a realtime game gives back to an input: the turn of a
+ * snake starts where it would have started without the way to the server (see Schlangengrube's
+ * world.ts, Bombenstimmung's arena.ts). `at`: ctx.actedAt(pid), which is already bounded by the
+ * phone's round trip; capped once more, so that a bad connection can't rewrite much of the past.
+ */
+export function credit(at: number | undefined, now = Date.now(), max = MAX_CREDIT): number {
+  if (at === undefined || !Number.isFinite(at)) return 0;
+  return Math.max(0, Math.min(max, now - at));
+}

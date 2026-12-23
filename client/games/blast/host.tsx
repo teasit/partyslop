@@ -139,6 +139,7 @@ function Play({ data: x, api }: Props<'play'>) {
           tiles: a.tiles,
           feats: a.feats,
           theme: themeOf(a.map, two ? a.id : 0),
+          serverNow: api.serverNow,
           looks: a.order.map((pid): Look => {
             const p = api.player(pid);
             return {
@@ -236,9 +237,9 @@ function Play({ data: x, api }: Props<'play'>) {
   });
 
   const boomAt = useRef(0);
-  useGameEvent<BlastHostEvent>((e) => {
+  useGameEvent<BlastHostEvent>((e, now) => {
     if (e.e === 'tick') {
-      for (const at of e.t) stages.current[at.a]?.push(at);
+      for (const at of e.t) stages.current[at.a]?.push(at, now ?? api.serverNow());
       return;
     }
     const s = stages.current[e.a];

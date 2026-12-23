@@ -97,6 +97,9 @@ function tick(a: ArenaInfo): ArenaTick {
       y * 100,
       i % 4,
       out ? F_GHOST | F_GIFT : F_ALIVE | (i === 1 ? F_BUBBLE : 0) | (i % 3 === 2 ? F_MOVING : 0),
+      // (a still picture: nobody on their way)
+      0,
+      0,
     ];
   });
   const [x0, y0] = sp[0];

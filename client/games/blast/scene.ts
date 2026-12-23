@@ -1,8 +1,9 @@
 /**
  * One arena of Bombenstimmung on the TV (PixiJS, 16 px per tile, scaled up pixelated). The TV
  * gets every tick (30 per second): tiles as diffs, all players, bombs and flames. Players are
- * drawn one tick behind, interpolated between the last two ticks, so the movement stays smooth.
- * With two arenas there are two stages side by side.
+ * drawn where they are NOW: a tick says where they are going, and the stage walks them on by its
+ * age (coast; Predictor, /js/common/predict.js), so they steer by a picture that is true, not by
+ * one from 80 ms ago. With two arenas there are two stages side by side.
  */
 import type { AvatarSprite } from '/js/common/pixel.js';
 import { Shake } from '/js/common/shake.js';
@@ -26,11 +27,26 @@ import {
   ITEMS,
   LAVA,
   PILLAR,
-  TICK_MS,
+  coast,
+  unpackGo,
+  walkable,
+  DIRS,
+  GHOST_SPEED,
   type ArenaTick,
   type ItemKind,
   type PlayerRow,
+  type Walker,
 } from '/shared/games/blast.js';
+import { Predictor } from '/js/common/predict.js';
+
+/** A player on the wire, and what moves them on. */
+interface Walking extends Walker {
+  alive: boolean;
+  ghost: boolean;
+  /** a ghost's speed as the last two ticks showed it (tiles per second) */
+  vx: number;
+  vy: number;
+}
 import {
   beltCanvas,
   bombCanvas,
@@ -74,8 +90,10 @@ interface Bomber {
   dropUntil: number;
   ring: Graphics;
   bubble: Graphics;
-  prev: [number, number];
+  /** where the last tick had them */
   cur: [number, number];
+  /** where they are drawn (walked on to now) */
+  at: [number, number];
   flags: number;
   dir: number;
   /** clock time it fell into lava (-1: didn't) */
@@ -105,6 +123,9 @@ interface Particle {
   color: number;
   size: number;
 }
+
+/** a ghost between two ticks: never faster than a ghost floats */
+const clampV = (v: number) => Math.max(-GHOST_SPEED, Math.min(GHOST_SPEED, v));
 
 const hex = (c: string) => parseInt((c || '#ffffff').replace('#', '').slice(0, 6), 16) || 0xffffff;
 
@@ -145,11 +166,14 @@ export class BlastStage extends Stage2D {
     lava: Texture[];
     mushroom: Texture;
   };
-  tickAt = 0;
+  /** the players, walked on to now */
+  walkers: Predictor<Walking>;
+  /** the stamp of the last tick (the ghosts' speed comes from two of them) */
+  stamp = 0;
   /** screen shake (the kit's trauma shake): bombs add a little, chain reactions a lot */
   shake = new Shake(2.2);
   clock = 0;
-  pending: ArenaTick[] = [];
+  pending: { t: ArenaTick; stamp: number }[] = [];
   looks: Look[];
   /** DOM elements that follow a bomber (emotes over the head) */
   attached: { el: HTMLElement; pid: string; until: number }[] = [];
@@ -163,7 +187,17 @@ export class BlastStage extends Stage2D {
       feats,
       theme,
       looks,
-    }: { w: number; h: number; tiles: string; feats?: string; theme: Theme; looks: Look[] },
+      serverNow = () => Date.now(),
+    }: {
+      w: number;
+      h: number;
+      tiles: string;
+      feats?: string;
+      theme: Theme;
+      looks: Look[];
+      /** the server's clock (api.serverNow): ticks are drawn as of now */
+      serverNow?: () => number;
+    },
   ) {
     super(parent, {
       width: w * T,
@@ -179,11 +213,36 @@ export class BlastStage extends Stage2D {
     this.feats = feats ? decodeTiles(feats) : new Uint8Array(w * h);
     this.theme = theme;
     this.looks = looks;
+    this.walkers = new Predictor<Walking>(serverNow, {
+      advance: (s, dt) => this.advance(s, dt),
+      pos: (s) => [s.x, s.y],
+      // (a teleporter is further than that)
+      snap: 1.2,
+    });
+  }
+
+  /** May a walker step onto tile (x, y)? (as far as the TV knows: no tile, no bomb in the way) */
+  free(x: number, y: number): boolean {
+    if (x < 0 || y < 0 || x >= this.w || y >= this.h) return false;
+    if (!walkable(this.tiles[y * this.w + x])) return false;
+    for (const s of this.bombSprites.values()) {
+      const at = s as Sprite & { tx?: number; ty?: number };
+      if (at.tx === x && at.ty === y) return false;
+    }
+    return true;
+  }
+
+  /** A player `dt` seconds on: walkers by the rule of the tiles, ghosts straight ahead. */
+  advance(s: Walking, dt: number): Walking {
+    if (dt <= 0) return s;
+    if (s.ghost) return { ...s, x: s.x + s.vx * dt, y: s.y + s.vy * dt };
+    if (!s.alive) return s;
+    return { ...s, ...coast(s, dt, (x, y) => this.free(x, y), DIRS) };
   }
 
   override start() {
     this.build(this.looks);
-    for (const t of this.pending.splice(0)) this.push(t);
+    for (const { t, stamp } of this.pending.splice(0)) this.push(t, stamp);
   }
 
   build(looks: Look[]) {
@@ -283,8 +342,8 @@ export class BlastStage extends Stage2D {
       dropUntil: 0,
       ring,
       bubble,
-      prev: [-10, -10],
       cur: [-10, -10],
+      at: [-10, -10],
       flags: F_ALIVE,
       dir: 0,
       fellAt: -1,
@@ -332,10 +391,10 @@ export class BlastStage extends Stage2D {
     if (this.tileSprites.length) for (let i = 0; i < t.length; i++) this.drawTile(i);
   }
 
-  /** A tick from the server. */
-  push(t: ArenaTick) {
+  /** A tick from the server: the arena as it was at `stamp` (the server's clock). */
+  push(t: ArenaTick, stamp: number) {
     if (!this.tileSprites.length) {
-      this.pending.push(t);
+      this.pending.push({ t, stamp });
       if (this.pending.length > 5) this.pending.shift();
       return;
     }
@@ -346,17 +405,37 @@ export class BlastStage extends Stage2D {
       this.drawTile(i);
       if (was === CRATE && code !== PILLAR) this.debris(i % this.w, Math.floor(i / this.w));
     }
+    const dt = Math.max(0.001, (stamp - this.stamp) / 1000);
     t.p.forEach((row: PlayerRow, j) => {
       const b = this.bombers[j];
       if (!b) return;
       const pos: [number, number] = [row[0] / 100, row[1] / 100];
-      // first tick, or a jump (a teleporter): no interpolation
-      const jump = Math.abs(pos[0] - b.cur[0]) + Math.abs(pos[1] - b.cur[1]) > 1.5;
-      b.prev = b.cur[0] < -5 || jump ? pos : b.cur;
+      // first tick, or a jump (a teleporter): no gliding there
+      const jump = b.cur[0] < -5 || Math.abs(pos[0] - b.cur[0]) + Math.abs(pos[1] - b.cur[1]) > 1.5;
+      const ghost = !!(row[3] & F_GHOST);
+      const [move, stick] = unpackGo(row[4] ?? 0);
+      this.walkers.set(
+        j,
+        {
+          x: pos[0],
+          y: pos[1],
+          move,
+          stick,
+          v: (row[5] ?? 0) / 10,
+          alive: !!(row[3] & F_ALIVE),
+          ghost,
+          // (never faster than a ghost floats: a lost tick must not fling it away)
+          vx: ghost && !jump ? clampV((pos[0] - b.cur[0]) / dt) : 0,
+          vy: ghost && !jump ? clampV((pos[1] - b.cur[1]) / dt) : 0,
+        },
+        stamp,
+        { jump },
+      );
       b.cur = pos;
       b.flags = row[3];
       b.dir = row[2];
     });
+    this.stamp = stamp;
     const seen = new Set<number>();
     for (const [id, x, y, , left, kind] of t.b) {
       seen.add(id);
@@ -376,6 +455,7 @@ export class BlastStage extends Stage2D {
         this.bombSprites.set(id, s);
       }
       s.position.set((x / 100) * T + T / 2, (y / 100) * T + T / 2);
+      Object.assign(s, { tx: Math.round(x / 100), ty: Math.round(y / 100) });
       (s as Sprite & { left?: number }).left = left;
       (s as Sprite & { nuke?: boolean }).nuke = kind === 1;
     }
@@ -401,7 +481,6 @@ export class BlastStage extends Stage2D {
       s.destroy();
       this.flameSprites.delete(i);
     }
-    this.tickAt = performance.now();
   }
 
   // ------------------------------------------------------------------ effects
@@ -493,11 +572,12 @@ export class BlastStage extends Stage2D {
 
   override frame(dt: number) {
     this.clock += dt;
-    const k = Math.min(1, (performance.now() - this.tickAt) / TICK_MS);
     const blink = Math.floor(this.clock * 10) % 2 === 0;
-    for (const b of this.bombers) {
-      const x = b.prev[0] + (b.cur[0] - b.prev[0]) * k;
-      const y = b.prev[1] + (b.cur[1] - b.prev[1]) * k;
+    this.bombers.forEach((b, j) => {
+      const at = this.walkers.get(j);
+      const x = at?.x ?? b.cur[0];
+      const y = at?.y ?? b.cur[1];
+      b.at = [x, y];
       const alive = !!(b.flags & F_ALIVE);
       // falling into lava: shown sinking until it's over, then (maybe) the ghost
       const fall = b.fellAt >= 0 ? (this.clock - b.fellAt) / FALL_S : 1;
@@ -539,7 +619,7 @@ export class BlastStage extends Stage2D {
       b.ring.position.set(sx, y * T + T / 2 + 6);
       b.bubble.position.set(sx, sy);
       b.sprite.zIndex = sy + (ghost ? 1000 : 0);
-    }
+    });
     this.playerL.sortableChildren = true;
     // emotes over the heads follow their bomber (in % of the stage, like the labels)
     if (this.attached.length) {
@@ -550,8 +630,8 @@ export class BlastStage extends Stage2D {
           a.el.remove();
           return false;
         }
-        const x = b.prev[0] + (b.cur[0] - b.prev[0]) * k;
-        const y = b.prev[1] + (b.cur[1] - b.prev[1]) * k - (b.flags & F_GHOST ? 0.3 : 0);
+        const x = b.at[0];
+        const y = b.at[1] - (b.flags & F_GHOST ? 0.3 : 0);
         a.el.style.left = `${((x + 0.5) / this.w) * 100}%`;
         // (the top row: kept inside the stage, which clips)
         const box = a.el.parentElement?.clientHeight || 1;

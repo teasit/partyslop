@@ -8,7 +8,8 @@
  *
  * They are native custom elements (shadow DOM, Pointer Events) and work on their own; `Controller`
  * collects them into one `PadState` (shared/controller.ts) and sends it to the server: at most
- * every `rate` ms when something changed, at once when a button changes, and as a heartbeat.
+ * every `rate` ms (a frame) when something changed, at once when a button changes, and as a
+ * heartbeat.
  * Desktop browsers can play with the keyboard (WASD/arrows, Space, Q/E or PageUp/PageDown).
  * `setInvert()` flips the stick axes (the player's pad settings, see /js/ui/pad.tsx); a game that
  * computes part of the state itself (the heading of a 3D game) puts it in with `set()`. `lock()`
@@ -76,6 +77,9 @@ function make(
   return el;
 }
 
+/** ms between two pad messages while the state changes */
+const RATE = 16;
+
 export interface ControllerOptions {
   /** sends the state (already rounded) */
   send(state: PadState): void;
@@ -85,7 +89,10 @@ export interface ControllerOptions {
   look?: PpLook | null;
   /** buttons and their bit in `PadState.b` (held = bit set) */
   buttons?: { el: PpButton; bit: number; key?: string }[];
-  /** minimum ms between two messages (default 50 → 20 per second) */
+  /**
+   * minimum ms between two messages (default 16: a frame – every ms a change waits here is felt as
+   * lag, and a pad message is tiny)
+   */
   rate?: number;
   /** a message at least this often, even without changes (default 1000) */
   heartbeat?: number;
@@ -115,7 +122,7 @@ export class Controller {
 
   start() {
     if (this.#timer) return;
-    const { stick, tilt, look, buttons = [], rate = 50, keyboard = true } = this.#o;
+    const { stick, tilt, look, buttons = [], rate = RATE, keyboard = true } = this.#o;
     const on = (el: EventTarget, type: string, fn: (e: Event) => void) => {
       el.addEventListener(type, fn);
       this.#off.push(() => el.removeEventListener(type, fn));
@@ -243,7 +250,7 @@ export class Controller {
    * rest must not wait up to `rate` ms – that is felt), the following ones are throttled.
    */
   #leading() {
-    if (!this.#timer || performance.now() - this.#sentAt < (this.#o.rate ?? 50)) return;
+    if (!this.#timer || performance.now() - this.#sentAt < (this.#o.rate ?? RATE)) return;
     if (padChanged(packPad(this.state), this.#sent)) this.flush();
   }
 

@@ -1,14 +1,16 @@
 /**
  * The arena of Schlangengrube on the TV (plain Canvas 2D). The TV gets every tick (20 per second):
- * the heads of all snakes and the food that came and went. The bodies are the paths the heads took
- * – the TV keeps them itself and swaps in the server's copy with every full tick. Heads are drawn
- * one tick behind, interpolated between the last two ticks, so the movement stays smooth at 60 fps;
- * the ticks come in at the pace the server sent them (`feed`, a TickQueue), not as they arrive.
+ * the heads of all snakes, where their sticks point, and the food that came and went. The bodies
+ * are the paths the heads took – the TV keeps them itself and swaps in the server's copy with every
+ * full tick. Heads are drawn where they are NOW: every tick is moved on by its age with the rule
+ * the server steps by (moveHead; Predictor, /js/common/predict.js), so the players steer by a
+ * picture that is true, not by one from 100 ms ago.
  * The pit is round or a rectangle; with an open edge (wrap) a path jumps to the other side – a
  * segment longer than JUMP is never drawn.
  */
 import {
   lengthOf,
+  moveHead,
   pelletRadius,
   segLen,
   JUMP,
@@ -18,12 +20,13 @@ import {
   F_SAFE,
   FOOD_COLORS,
   FOOD_SNAKE0,
-  TICK_MS,
   type Arena,
   type FoodRow,
+  type Head,
   type SnakeRow,
   type SnakeTick,
 } from '/shared/games/snake.js';
+import { Predictor } from '/js/common/predict.js';
 
 export interface Look {
   pid: string;
@@ -35,11 +38,22 @@ export interface Look {
 
 interface Body {
   look: Look;
-  prev: SnakeRow | null;
   cur: SnakeRow | null;
-  /** the path of the head: [x, y, …], newest first (world units) */
+  /** the path of the head as the ticks told it: [x, y, …], newest first (world units) */
   trail: number[];
 }
+
+/** A head on the wire, and what moves it on. */
+interface Moving extends Head {
+  mass: number;
+  boosting: boolean;
+  alive: boolean;
+}
+
+/** the prediction moves on in steps of at most this (s) – as fine as the server's own */
+const STEP = 1 / 60;
+/** a correction further than this is a jump (the other edge, a respawn) */
+const SNAP = 60;
 
 interface Particle {
   x: number;
@@ -71,10 +85,9 @@ export class SnakeStage {
   bodies: Body[] = [];
   food = new Map<number, FoodRow>();
   particles: Particle[] = [];
-  tickAt = 0;
   raf = 0;
-  /** the ticks that are due (TickQueue, client/js/common/ticks.ts) – pulled every frame */
-  feed: (() => SnakeTick[]) | null = null;
+  /** the heads, moved on to now */
+  heads: Predictor<Moving>;
   destroyed = false;
   /** world → canvas pixels */
   scale = 1;
@@ -83,8 +96,19 @@ export class SnakeStage {
   dpr = 1;
   ro: ResizeObserver;
 
-  constructor(parent: HTMLElement, arena: Arena, looks: Look[], food: FoodRow[]) {
+  constructor(
+    parent: HTMLElement,
+    arena: Arena,
+    looks: Look[],
+    food: FoodRow[],
+    serverNow: () => number,
+  ) {
     this.arena = arena;
+    this.heads = new Predictor<Moving>(serverNow, {
+      advance: (h, dt) => this.advance(h, dt),
+      pos: (h) => [h.x, h.y],
+      snap: SNAP,
+    });
     this.canvas = document.createElement('canvas');
     this.canvas.className = 'sg-canvas';
     parent.append(this.canvas);
@@ -96,7 +120,6 @@ export class SnakeStage {
     this.resize();
     const frame = () => {
       if (this.destroyed) return;
-      if (this.feed) for (const t of this.feed()) this.push(t);
       this.draw();
       this.raf = requestAnimationFrame(frame);
     };
@@ -105,7 +128,7 @@ export class SnakeStage {
 
   addSnake(look: Look) {
     if (this.bodies.some((b) => b.look.pid === look.pid)) return;
-    this.bodies.push({ look, prev: null, cur: null, trail: [] });
+    this.bodies.push({ look, cur: null, trail: [] });
   }
 
   resize() {
@@ -197,8 +220,17 @@ export class SnakeStage {
 
   // ------------------------------------------------------------------ ticks
 
-  push(t: SnakeTick) {
-    this.tickAt = performance.now();
+  /** A head `dt` seconds on, by the server's rule. */
+  advance(h: Moving, dt: number): Moving {
+    if (!h.alive || dt <= 0) return h;
+    let cur: Head = h;
+    for (let left = dt; left > 1e-4; left -= STEP)
+      cur = moveHead(cur, h.mass, h.boosting, Math.min(STEP, left), this.arena);
+    return { ...h, ...cur };
+  }
+
+  /** A tick, stamped with the server's clock. */
+  push(t: SnakeTick, stamp: number) {
     if (t.full) {
       this.food.clear();
       for (const f of t.full.food) this.food.set(f[0], f);
@@ -213,9 +245,10 @@ export class SnakeStage {
       const was = b.cur ? (b.cur[4] & F_ALIVE) !== 0 : false;
       const x = row[0] / 10,
         y = row[1] / 10;
+      const fresh = alive && (!was || !b.trail.length);
       if (!alive) {
         b.trail = [];
-      } else if (!was || !b.trail.length) {
+      } else if (fresh) {
         // (re)spawned: a short straight body behind the head, as on the server
         const a = row[2] / 100;
         b.trail = [];
@@ -227,8 +260,21 @@ export class SnakeStage {
       const full = t.full?.bodies[i];
       if (alive && full && full.length >= 4) b.trail = full.slice();
       if (alive) cut(b.trail, lengthOf(row[3]) + 30);
-      b.prev = b.cur && was && alive ? b.cur : row;
       b.cur = row;
+      this.heads.set(
+        i,
+        {
+          x,
+          y,
+          angle: row[2] / 100,
+          want: (row[5] ?? row[2]) / 100,
+          mass: row[3],
+          boosting: (row[4] & F_BOOST) !== 0,
+          alive,
+        },
+        stamp,
+        { jump: fresh || !alive },
+      );
     });
   }
 
@@ -253,21 +299,11 @@ export class SnakeStage {
 
   /** Where the head of `pid` is drawn right now (world units), or null. */
   headOf(pid: string): [number, number] | null {
-    const b = this.bodies.find((x) => x.look.pid === pid);
+    const i = this.bodies.findIndex((x) => x.look.pid === pid);
+    const b = this.bodies[i];
     if (!b?.cur || !(b.cur[4] & F_ALIVE)) return null;
-    return this.lerpHead(b, this.alpha());
-  }
-
-  alpha(): number {
-    return Math.max(0, Math.min(1, (performance.now() - this.tickAt) / TICK_MS));
-  }
-
-  lerpHead(b: Body, a: number): [number, number] {
-    const c = b.cur!;
-    let p = b.prev ?? c;
-    // through the open edge: no sliding across the pit
-    if (Math.hypot(c[0] - p[0], c[1] - p[1]) > JUMP * 10) p = c;
-    return [(p[0] + (c[0] - p[0]) * a) / 10, (p[1] + (c[1] - p[1]) * a) / 10];
+    const h = this.heads.get(i);
+    return h ? [h.x, h.y] : null;
   }
 
   // ------------------------------------------------------------------ drawing
@@ -305,7 +341,6 @@ export class SnakeStage {
       g.fill();
     }
 
-    const a = this.alpha();
     // nothing leaves the pit (a snake's last tick at the wall)
     g.save();
     this.outline(g, 2 * this.dpr);
@@ -314,7 +349,7 @@ export class SnakeStage {
     const alive = this.bodies
       .filter((b) => b.cur && b.cur[4] & F_ALIVE && b.trail.length >= 2)
       .sort((p, q) => q.cur![3] - p.cur![3]);
-    for (const b of alive) this.drawSnake(b, a, t);
+    for (const b of alive) this.drawSnake(b, t);
     g.restore();
 
     // particles
@@ -333,15 +368,18 @@ export class SnakeStage {
     this.particles = this.particles.filter((p) => p.life > 0);
   }
 
-  drawSnake(b: Body, a: number, t: number) {
+  drawSnake(b: Body, t: number) {
     const g = this.g;
     const S = this.scale;
     const c = b.cur!;
     const mass = c[3];
     const w = widthOf(mass) * S;
-    const [hx, hy] = this.lerpHead(b, a);
-    // the path: the drawn head, then the trail behind the previous head
-    const path = [hx, hy, ...b.trail.slice(2)];
+    const head = this.heads.get(this.bodies.indexOf(b));
+    if (!head) return;
+    const hx = head.x,
+      hy = head.y;
+    // the path: the head as it is now, then the way the ticks told
+    const path = [hx, hy, ...b.trail];
     cut(path, lengthOf(mass));
     const safe = (c[4] & F_SAFE) !== 0;
     if (safe && Math.floor(t * 8) % 2) g.globalAlpha = 0.45;
@@ -397,7 +435,7 @@ export class SnakeStage {
       acc -= seg;
     }
     // the head: a bit wider, two eyes looking where it goes
-    const ang = c[2] / 100;
+    const ang = head.s.angle;
     const x = this.px(hx),
       y = this.py(hy);
     g.fillStyle = '#140c1c';

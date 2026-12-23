@@ -93,7 +93,7 @@ beaten → won; nobody standing → overrun. Then 4.5 s on the TV and the podium
 ## The wire
 
 ```
-phone ── { a: 'in', mx, my, ax, ay } ──▶ World.input      (at most every 50 ms, heartbeat 1 s)
+phone ── { a: 'in', mx, my, ax, ay } ──▶ World.input      (at most every 16 ms, heartbeat 1 s)
 phone ── { a: 'weapon', d: ±1 }     ──▶ World.cycle
 TV     ◀── { e: 'tick', p, z, b, k }        every tick
 phones ◀── { e: 'tick', p, z, b, k, me }    every 3rd tick (own numbers; the bots use the rest)
