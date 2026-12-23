@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.18.0](https://github.com/teasit/partyslop/compare/v0.17.0...v0.18.0) (2026-12-23)
+
+
+### Features
+
+* **avatar:** male and female characters, shop filters and 100 items for women ([cf37bd7](https://github.com/teasit/partyslop/commit/cf37bd79d1216c22576b63e823f5769d72cf0b89))
+* **content:** merge 159 estimation categories into 17 ([c9b41f2](https://github.com/teasit/partyslop/commit/c9b41f208f32aec2e2b5295cbdb100d46e3b6b6b))
+* **game:** Vollgas – Kart-Rennen mit dem Handy als Lenkrad ([#69](https://github.com/teasit/partyslop/issues/69)) ([8510578](https://github.com/teasit/partyslop/commit/8510578363af8dfd2f8ba6fc295ea0d4b735bdeb))
+* **moderator:** players pay gold to have the AI moderator say something ([#280](https://github.com/teasit/partyslop/issues/280)) ([2848897](https://github.com/teasit/partyslop/commit/2848897658c211b330b16199459711dcdf90f5ee))
+* **poker:** last betting round after the answer is revealed ([#284](https://github.com/teasit/partyslop/issues/284)) ([892e52f](https://github.com/teasit/partyslop/commit/892e52f3991f52b0c1337bc47acd3f2ca0ab1e74))
+* **remote:** floating VIP remote, announcer button in every header ([#281](https://github.com/teasit/partyslop/issues/281)) ([8517b00](https://github.com/teasit/partyslop/commit/8517b008baf4224298a2687bbdad1886795a9395))
+* **remote:** pick a game, then its settings, with docked buttons ([#285](https://github.com/teasit/partyslop/issues/285)) ([04ae401](https://github.com/teasit/partyslop/commit/04ae401f75d255a9fe850458e9a5a482b83c7589))
+* **remote:** the TV's sound with the same switches and sliders as on the TV ([#278](https://github.com/teasit/partyslop/issues/278)) ([0396f29](https://github.com/teasit/partyslop/commit/0396f29554c03139af7e52504aeded811592cc47))
+
+
+### Bug fixes
+
+* **player:** no pinch zoom on the phone page, so the arcade can always be left ([#283](https://github.com/teasit/partyslop/issues/283)) ([64ab9ae](https://github.com/teasit/partyslop/commit/64ab9ae779ff1eff1ce321a1ffde5c0a87ee62cf))
+
 ## [0.17.0](https://github.com/teasit/partyslop/compare/v0.16.1...v0.17.0) (2026-12-22)
 
 
