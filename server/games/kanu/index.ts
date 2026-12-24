@@ -263,7 +263,7 @@ class Kanu extends RoundGame<KanuTypes, KanuSettings> {
       const ev = stepBoat(c, b, dt, t);
       if (ev.bump) {
         this.ctx.hostEvent({ e: 'bump', team: crew.info.team, kind: ev.bump });
-        for (const pid of crew.info.crew) this.ctx.playerEvent(pid, { e: 'bump', kind: ev.bump });
+        this.ctx.playerEvent(crew.info.crew, { e: 'bump', kind: ev.bump });
       }
       if (ev.finished) this.finishBoat(crew);
     }
@@ -291,7 +291,7 @@ class Kanu extends RoundGame<KanuTypes, KanuSettings> {
         place,
         aim: Math.round(aimOf(c, b) * 100) / 100,
       };
-      for (const pid of crew.info.crew) this.ctx.playerEvent(pid, ev);
+      this.ctx.playerEvent(crew.info.crew, ev);
     }
   }
 

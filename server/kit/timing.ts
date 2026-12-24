@@ -37,8 +37,9 @@ const num = (v: unknown): number | undefined =>
 /** The stamps of a raw message (and removes them from it – games never see them). */
 export function takeStamps(msg: Record<string, unknown>, arrival = Date.now()): Stamps {
   const s: Stamps = { arrival, ts: num(msg.ts), shown: num(msg.shown) };
-  delete msg.ts;
+  // the last one first, as the phone adds them: the object stays a fast one for the game
   delete msg.shown;
+  delete msg.ts;
   return s;
 }
 

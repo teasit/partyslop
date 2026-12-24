@@ -272,10 +272,11 @@ export function simulate(h: Hole, from: [number, number], l: Launch, wind: Wind)
   };
   record();
   let still = 0;
+  // the ground under the ball: what one step ends with, the next one starts with
+  let gz = heightAt(h, x, y);
   for (; t < MAX_S; t += DT) {
     if (!rolling) {
       // ------------------------------------------------ in the air
-      const gz = heightAt(h, x, y);
       const wk = clamp((z - gz) / 10 + 0.35, 0, 1);
       const rx = vx - wx * wk,
         ry = vy - wy * wk,
@@ -305,11 +306,12 @@ export function simulate(h: Hole, from: [number, number], l: Launch, wind: Wind)
       // trees: the crown stops and scatters the ball, the trunk bounces it back
       for (const { t: tr, i } of near) {
         if (hitTrees.has(i)) continue;
-        const tg = heightAt(h, tr.x, tr.y);
         const dx = x - tr.x,
           dy = y - tr.y;
+        const reach = tr.r + 0.5;
+        if (dx * dx + dy * dy > reach * reach) continue;
         const hd = Math.hypot(dx, dy);
-        if (hd > tr.r + 0.5) continue;
+        const tg = heightAt(h, tr.x, tr.y);
         const cz = tg + tr.h * 0.62;
         const crown = Math.hypot(hd, (z - cz) / 1.5) < tr.r;
         const trunk = hd < 0.4 && z < tg + tr.h * 0.45;
@@ -328,8 +330,9 @@ export function simulate(h: Hole, from: [number, number], l: Launch, wind: Wind)
           w *= 0.3;
         }
       }
+      gz = heightAt(h, x, y);
       // the flagstick
-      if (Math.hypot(x - h.pin[0], y - h.pin[1]) < 0.035 && z - heightAt(h, x, y) < 2.2) {
+      if (Math.hypot(x - h.pin[0], y - h.pin[1]) < 0.035 && z - gz < 2.2) {
         ev('pin');
         vx *= -0.15;
         vy *= -0.15;
@@ -340,7 +343,7 @@ export function simulate(h: Hole, from: [number, number], l: Launch, wind: Wind)
         record();
         break;
       }
-      const ground = heightAt(h, x, y) + BALL_R;
+      const ground = gz + BALL_R;
       if (z <= ground && vz < 0) {
         z = ground;
         const lie = surfaceAt(h, x, y);

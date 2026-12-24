@@ -64,7 +64,7 @@ export function attachWs(server: Server, role: 'player' | 'host', deps: Deps): W
       // messages are untrusted JSON: parsed here, every handler checks the fields it uses
       const handle =
         <M>(fn: (msg: M) => unknown) =>
-        async (data: RawData) => {
+        (data: RawData) => {
           let msg;
           try {
             msg = JSON.parse(String(data));
@@ -72,10 +72,13 @@ export function attachWs(server: Server, role: 'player' | 'host', deps: Deps): W
             return;
           }
           if (!msg || typeof msg !== 'object') return;
+          const failed = (e: unknown) => console.error(`[ws:${hosting ? 'host' : 'player'}]`, e);
           try {
-            await fn(msg);
+            // most handlers are done at once: no promise per pad message
+            const r = fn(msg);
+            if (r instanceof Promise) r.catch(failed);
           } catch (e) {
-            console.error(`[ws:${hosting ? 'host' : 'player'}]`, e);
+            failed(e);
           }
         };
 

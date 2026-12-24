@@ -195,6 +195,7 @@ export function hordeBot(kit: BotKit): GameBot {
       weapons = d.weapons.length;
       if (running) return;
       running = true;
+      kit.send({ a: 'radar' });
       kit.every(() => {
         if (kit.stopped()) return false;
         if (!state) {

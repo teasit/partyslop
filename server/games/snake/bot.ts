@@ -90,6 +90,7 @@ export function snakeBot(kit: BotKit): GameBot {
       if (!playing) tick = null;
       if (!playing || running) return;
       running = true;
+      kit.send({ a: 'radar' });
       kit.every(() => {
         if (!playing || kit.stopped()) {
           running = false;

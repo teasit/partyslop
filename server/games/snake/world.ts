@@ -568,7 +568,7 @@ export class World {
    * A phone's tick: its own head, the bodies and food around it – with `passthrough` off its own
    * body (past the neck) too, so a bot steers clear of it.
    */
-  phoneTick(pid: string, rank: number): PhoneTick {
+  phoneTick(pid: string, rank: number, radar = true): PhoneTick {
     const s = this.byPid.get(pid);
     const t: PhoneTick = {
       me: null,
@@ -584,6 +584,7 @@ export class World {
     const hx = s.pts[0],
       hy = s.pts[1];
     t.me = [Math.round(hx), Math.round(hy), Math.round(s.angle * 100) / 100, widthOf(s.mass)];
+    if (!radar) return t;
     for (const o of this.snakes) {
       if (o === s || !o.alive) continue;
       const or = Math.round(widthOf(o.mass) / 2);

@@ -58,6 +58,8 @@ class Horde extends RoundGame<HordeTypes, HordeSettings> {
   heroesAt = 0;
   /** phones that show the arena */
   viewers = new Set<string>();
+  /** bots: they need the zombies and pickups (a phone without the arena only its own numbers) */
+  radar = new Set<string>();
 
   constructor(ctx: Horde['ctx'], s: HordeSettings) {
     super(ctx, s);
@@ -123,9 +125,12 @@ class Horde extends RoundGame<HordeTypes, HordeSettings> {
     const t = this.world.tick(now);
     this.ctx.hostEvent({ e: 'tick', ...t });
     const all = this.tickN % PHONE_EVERY === 0;
-    for (const pid of this.world.order)
-      if (all || this.viewers.has(pid))
-        this.ctx.playerEvent(pid, { e: 'tick', ...t, me: this.world.me(pid) });
+    for (const pid of this.world.order) {
+      const sees = this.viewers.has(pid);
+      if (!all && !sees) continue;
+      const world = sees || this.radar.has(pid) ? t : { p: t.p, z: [], b: [], k: [] };
+      this.ctx.playerEvent(pid, { e: 'tick', ...world, me: this.world.me(pid) });
+    }
     if (this.gamePhase === 'fight') {
       if (!this.world.anyAlive()) this.wipe();
       else if (this.world.left() === 0) this.clear();
@@ -136,7 +141,7 @@ class Horde extends RoundGame<HordeTypes, HordeSettings> {
   /** Something to see in the arena: to the TV and to the phones that show it. */
   show(fx: HordeFx) {
     this.ctx.hostEvent(fx);
-    for (const pid of this.viewers) this.ctx.playerEvent(pid, { e: 'arena', fx });
+    this.ctx.playerEvent(this.viewers, { e: 'arena', fx });
   }
 
   handle(events: WorldEvent[]) {
@@ -349,6 +354,7 @@ class Horde extends RoundGame<HordeTypes, HordeSettings> {
       else this.viewers.delete(pid);
       return;
     }
+    if (msg.a === 'radar') this.radar.add(pid);
     if (this.phase !== 'play') return;
     if (msg.a === 'in') this.world.input(pid, num(msg.mx), num(msg.my), num(msg.ax), num(msg.ay));
     else if (msg.a === 'weapon') {

@@ -395,30 +395,70 @@ export function placeDome(
 
 // ------------------------------------------------------------------ things
 
-/** the cells of a thing, one list per piece that hangs together (corners count) */
-export function pieces(wd: World, code: number): number[][] {
+/**
+ * Scratch marks, one per cell, shared by all worlds: a mark counts only while it equals the stamp
+ * of its walk, so nothing has to be cleared or allocated (an explosion asks for several walks over
+ * up to 450,000 cells – on the server and again on the TV).
+ */
+let marks = new Int32Array(0);
+/** a second number per cell: the next one in a queue, or the piece it belongs to */
+let links = new Int32Array(0);
+/** the cells of the fluid, one body after the other */
+let pool = new Int32Array(0);
+let lastStamp = 0;
+function scratch(n: number) {
+  if (marks.length >= n) return;
+  marks = new Int32Array(n);
+  links = new Int32Array(n);
+  pool = new Int32Array(n);
+  lastStamp = 0;
+}
+/** a stamp no cell has yet */
+function newStamp(): number {
+  if (lastStamp > 0x7ffffff0) {
+    marks.fill(0);
+    lastStamp = 0;
+  }
+  return ++lastStamp;
+}
+
+/**
+ * The pieces of all things (cells ≥ THING) in one go, corners count: `only` takes just the cells of
+ * that code. Each piece starts with its first cell row by row.
+ */
+function allPieces(wd: World, only = 0): { code: number; list: number[] }[] {
   const { w, h, cells } = wd;
-  const seen = new Set<number>();
-  const out: number[][] = [];
-  for (let i = 0; i < cells.length; i++) {
-    if (cells[i] !== code || seen.has(i)) continue;
+  const n = w * h;
+  scratch(n);
+  const stamp = newStamp();
+  const out: { code: number; list: number[] }[] = [];
+  for (let i = 0; i < n; i++) {
+    const code = cells[i];
+    if (code < THING || (only && code !== only) || marks[i] === stamp) continue;
     const list = [i];
-    seen.add(i);
+    marks[i] = stamp;
     for (let k = 0; k < list.length; k++) {
-      const [x, y] = [list[k] % w, Math.floor(list[k] / w)];
-      for (let dy = -1; dy <= 1; dy++)
-        for (let dx = -1; dx <= 1; dx++) {
-          const [a, b] = [x + dx, y + dy];
-          const j = b * w + a;
-          if (a < 0 || b < 0 || a >= w || b >= h || cells[j] !== code || seen.has(j)) continue;
-          seen.add(j);
+      const c = list[k];
+      const x = c % w;
+      const x0 = x > 0 ? -1 : 0,
+        x1 = x < w - 1 ? 1 : 0;
+      for (let row = c - w; row <= c + w; row += w) {
+        if (row < 0 || row >= n) continue;
+        for (let j = row + x0; j <= row + x1; j++) {
+          if (cells[j] !== code || marks[j] === stamp) continue;
+          marks[j] = stamp;
           list.push(j);
         }
+      }
     }
-    out.push(list);
+    out.push({ code, list });
   }
   return out;
 }
+
+/** the cells of a thing, one list per piece that hangs together (corners count) */
+export const pieces = (wd: World, code: number): number[][] =>
+  allPieces(wd, code).map((p) => p.list);
 
 /** a piece smaller than this crumbles */
 const CRUMB = 6;
@@ -430,36 +470,47 @@ const CRUMB = 6;
  */
 export function settleThings(wd: World): boolean {
   const { w, h, cells, things } = wd;
+  const n = w * h;
   let changed = false;
-  let left: { code: number; list: number[] }[] = [];
-  for (let k = 0; k < things.length; k++) {
-    const all = pieces(wd, THING + k).sort((a, b) => b.length - a.length || a[0] - b[0]);
-    all.forEach((list, i) => {
-      if (list.length < CRUMB) {
-        for (const c of list) cells[c] = AIR;
-        changed = true;
-      } else left.push({ code: i ? -THING - k : THING + k, list });
-    });
+  let left: { code: number; list: number[]; low: number }[] = [];
+  // every thing's largest piece keeps its code, the others (negative) broke off
+  const all = allPieces(wd).sort(
+    (a, b) => a.code - b.code || b.list.length - a.list.length || a.list[0] - b.list[0],
+  );
+  let last = 0;
+  for (const { code, list } of all) {
+    const first = code !== last;
+    last = code;
+    if (list.length < CRUMB) {
+      for (const c of list) cells[c] = AIR;
+      changed = true;
+      continue;
+    }
+    let low = 0;
+    for (const c of list) if (c > low) low = c;
+    left.push({ code: first ? code : -code, list, low });
   }
   // the lowest first; what lies on another one may have to wait for it, so go round again
-  const low = (p: { list: number[] }) => p.list.reduce((a, c) => Math.max(a, c), 0);
   for (let round = 0; round < 12 && left.length; round++) {
-    left.sort((a, b) => low(b) - low(a));
+    left.sort((a, b) => b.low - a.low);
     let moved = false;
     for (const p of left) {
-      const own = new Set(p.list);
+      // its own cells don't hold it
+      const own = newStamp();
+      for (const c of p.list) marks[c] = own;
       let d = h;
       let edge = false;
       for (const c of p.list) {
-        if (own.has(c + w)) continue;
-        let n = 0;
         let j = c + w;
-        while (j < cells.length && (own.has(j) || cells[j] === AIR || cells[j] === FLUID)) {
-          n++;
+        if (j < n && marks[j] === own) continue;
+        let free = 0;
+        while (j < n && (marks[j] === own || cells[j] === AIR || cells[j] === FLUID)) {
+          free++;
           j += w;
         }
-        if (j >= cells.length) edge = true;
-        d = Math.min(d, j >= cells.length ? h : n);
+        if (j >= n) edge = true;
+        else if (free < d) d = free;
+        if (!d) break;
       }
       if (!d) continue;
       moved = changed = true;
@@ -493,6 +544,7 @@ export function settleThings(wd: World): boolean {
         wet--;
       }
       p.list = to;
+      p.low += d * w;
     }
     left = left.filter((p) => p.list.length);
     if (!moved) break;
@@ -516,19 +568,24 @@ export function explosivesIn(wd: World, cx: number, cy: number, rx: number, ry =
 
 /** The middle of what is left of a thing (null: nothing). */
 export function thingMiddle(wd: World, index: number): [number, number] | null {
-  let [sx, sy, n] = [0, 0, 0];
-  for (let i = 0; i < wd.cells.length; i++)
-    if (wd.cells[i] === THING + index) {
-      sx += i % wd.w;
-      sy += Math.floor(i / wd.w);
-      n++;
-    }
+  const { w, cells } = wd;
+  const code = THING + index;
+  let sx = 0,
+    sy = 0,
+    n = 0;
+  for (let i = cells.indexOf(code); i >= 0; i = cells.indexOf(code, i + 1)) {
+    sx += i % w;
+    sy += Math.floor(i / w);
+    n++;
+  }
   return n ? [Math.round(sx / n), Math.round(sy / n)] : null;
 }
 
 /** A thing goes off: nothing is left of it. */
 export function removeThing(wd: World, index: number) {
-  for (let i = 0; i < wd.cells.length; i++) if (wd.cells[i] === THING + index) wd.cells[i] = AIR;
+  const { cells } = wd;
+  const code = THING + index;
+  for (let i = cells.indexOf(code); i >= 0; i = cells.indexOf(code, i + 1)) cells[i] = AIR;
 }
 
 /** After every change of the ground: things fall, fluids flow. */
@@ -549,93 +606,120 @@ export function settleFluids(wd: World): boolean {
   if (!wd.fluid) return false;
   const { w, h, cells } = wd;
   const n = w * h;
-  const comp = new Int32Array(n).fill(-1);
-  const groups: { cells: number[] }[] = [];
-  for (let i = 0; i < n; i++) {
-    if (cells[i] !== FLUID || comp[i] >= 0) continue;
-    const g = groups.length;
-    const list: number[] = [i];
-    comp[i] = g;
-    for (let k = 0; k < list.length; k++) {
-      const j = list[k];
-      const x = j % w;
-      for (const nb of [j - w, j + w, x > 0 ? j - 1 : -1, x < w - 1 ? j + 1 : -1]) {
-        if (nb < 0 || nb >= n || comp[nb] >= 0 || cells[nb] !== FLUID) continue;
-        comp[nb] = g;
-        list.push(nb);
+  scratch(n);
+  // the bodies: the cells each one starts with
+  const groups: Int32Array[] = [];
+  const body = newStamp();
+  let flows = false;
+  let end = 0;
+  for (let i = cells.indexOf(FLUID); i >= 0; i = cells.indexOf(FLUID, i + 1)) {
+    if (marks[i] === body) continue;
+    const start = end;
+    pool[end++] = i;
+    marks[i] = body;
+    /** the deepest air next to the body */
+    let air = -1;
+    const visit = (nb: number) => {
+      if (nb < 0 || nb >= n) return;
+      const c = cells[nb];
+      if (c === AIR) {
+        if (nb > air) air = nb;
+      } else if (c === FLUID && marks[nb] !== body) {
+        marks[nb] = body;
+        pool[end++] = nb;
       }
+    };
+    for (let k = start; k < end; k++) {
+      const j = pool[k];
+      const x = j % w;
+      visit(j - w);
+      visit(j + w);
+      if (x > 0) visit(j - 1);
+      if (x < w - 1) visit(j + 1);
     }
-    groups.push({ cells: list });
+    groups.push(pool.subarray(start, end));
+    // its first cell is in its top row: air deeper than that fills up, air up there stays
+    if (Math.floor(air / w) > Math.floor(i / w)) flows = true;
   }
-  if (!groups.length) return false;
-  const before = new Uint8Array(n);
-  for (const g of groups) for (const i of g.cells) before[i] = 1;
+  // most explosions don't reach the fluid: every body lies as deep as it can already
+  if (!flows) return false;
 
   const parent = groups.map((_, i) => i);
   const find = (a: number): number => (parent[a] === a ? a : (parent[a] = find(parent[a])));
+  /** the body that filled a cell (only read for cells filled in this round) */
   const owner = new Int32Array(n);
-  const seen = new Int32Array(n);
-  let stamp = 0;
+  /** a queue per row: its first and last cell, `links` holds the one after a cell (−1: none) */
+  const heads = new Int32Array(h);
+  const tails = new Int32Array(h);
   for (let round = 0; round < groups.length + 1; round++) {
-    for (let i = 0; i < n; i++) if (cells[i] === FLUID) cells[i] = AIR;
-    owner.fill(-1);
+    if (round) for (let i = 0; i < n; i++) if (cells[i] === FLUID) cells[i] = AIR;
     // the bodies (merged ones together), the deepest first
-    const roots = new Map<number, number[]>();
+    const roots = new Map<number, { root: number; parts: Int32Array[]; deep: number }>();
     groups.forEach((g, i) => {
-      const r = find(i);
-      let l = roots.get(r);
-      if (!l) roots.set(r, (l = []));
-      for (const c of g.cells) l.push(c);
+      const root = find(i);
+      let r = roots.get(root);
+      if (!r) roots.set(root, (r = { root, parts: [], deep: 0 }));
+      r.parts.push(g);
+      let low = 0;
+      for (const c of g) {
+        cells[c] = AIR;
+        if (c > low) low = c;
+      }
+      r.deep = Math.max(r.deep, Math.floor(low / w));
     });
-    const deepest = (l: number[]) => {
-      let m = 0;
-      for (const c of l) if (c > m) m = c;
-      return Math.floor(m / w);
-    };
-    const order = [...roots].sort((a, b) => deepest(b[1]) - deepest(a[1]));
+    const order = [...roots.values()].sort((a, b) => b.deep - a.deep);
     let merged = false;
-    for (const [root, seeds] of order) {
-      stamp++;
-      let vol = seeds.length;
-      // a bucket queue by depth: the deepest reachable cell fills next (ties: first come)
-      const buckets: number[][] = Array.from({ length: h }, () => []);
-      const heads = new Int32Array(h);
+    for (const { root, parts } of order) {
+      const seen = newStamp();
+      let vol = 0;
+      // the deepest reachable cell fills next (ties: first come)
+      heads.fill(-1);
       let cur = 0;
       const push = (i: number) => {
+        marks[i] = seen;
+        links[i] = -1;
         const y = Math.floor(i / w);
-        buckets[y].push(i);
+        if (heads[y] < 0) heads[y] = i;
+        else links[tails[y]] = i;
+        tails[y] = i;
         if (y > cur) cur = y;
       };
-      for (const s of seeds)
-        if (cells[s] === AIR && seen[s] !== stamp) {
-          seen[s] = stamp;
-          push(s);
-        }
+      const reach = (nb: number) => {
+        if (nb < 0 || nb >= n) return;
+        const c = cells[nb];
+        if (c === FLUID) {
+          const other = find(owner[nb]),
+            own = find(root);
+          if (other !== own) {
+            parent[other] = own;
+            merged = true;
+          }
+        } else if (c === AIR && marks[nb] !== seen) push(nb);
+      };
+      for (const seeds of parts) {
+        vol += seeds.length;
+        for (const s of seeds) if (cells[s] === AIR && marks[s] !== seen) push(s);
+      }
       while (vol > 0) {
-        while (cur >= 0 && heads[cur] >= buckets[cur].length) cur--;
+        while (cur >= 0 && heads[cur] < 0) cur--;
         if (cur < 0) break;
-        const i = buckets[cur][heads[cur]++];
+        const i = heads[cur];
+        heads[cur] = links[i];
         if (cells[i] !== AIR) continue;
         cells[i] = FLUID;
         owner[i] = root;
         vol--;
         const x = i % w;
-        for (const nb of [i + w, x > 0 ? i - 1 : -1, x < w - 1 ? i + 1 : -1, i - w]) {
-          if (nb < 0 || nb >= n) continue;
-          if (owner[nb] >= 0 && find(owner[nb]) !== find(root)) {
-            parent[find(owner[nb])] = find(root);
-            merged = true;
-            continue;
-          }
-          if (cells[nb] !== AIR || seen[nb] === stamp) continue;
-          seen[nb] = stamp;
-          push(nb);
-        }
+        reach(i + w);
+        if (x > 0) reach(i - 1);
+        if (x < w - 1) reach(i + 1);
+        reach(i - w);
       }
     }
     if (!merged) break;
   }
-  for (let i = 0; i < n; i++) if ((cells[i] === FLUID ? 1 : 0) !== before[i]) return true;
+  // it keeps its volume: something moved when a cell that was wet is dry now
+  for (const g of groups) for (const c of g) if (cells[c] !== FLUID) return true;
   return false;
 }
 

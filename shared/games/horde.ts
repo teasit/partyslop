@@ -517,11 +517,15 @@ export type HordePlayerView =
       result: 'won' | 'lost' | null;
     };
 
-/** what the phone sends: the two sticks, the weapon switch, and whether it shows the arena */
+/**
+ * what the phone sends: the two sticks, the weapon switch, and whether it shows the arena;
+ * `radar`: a bot, its ticks have the zombies and pickups without the arena too
+ */
 export type HordeMsg =
   | { a: 'in'; mx: number; my: number; ax: number; ay: number }
   | { a: 'weapon'; d: number }
-  | { a: 'view'; on: boolean };
+  | { a: 'view'; on: boolean }
+  | { a: 'radar' };
 
 /** something to see or hear in the arena */
 export type HordeFx =
@@ -540,6 +544,7 @@ export type HordeFx =
 export type HordeHostEvent = ({ e: 'tick' } & HordeTick) | HordeFx;
 
 export type HordePlayerEvent =
+  /** zombies, bullets and pickups only to the phones that show the arena (and to bots) */
   | ({ e: 'tick'; me: MeRow } & HordeTick)
   /** only to the phones that show the arena */
   | { e: 'arena'; fx: HordeFx }

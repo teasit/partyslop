@@ -78,8 +78,8 @@ function botSocket(brainRef: { brain?: BotBrain }): PlayerSocket {
     readyState: 1,
     // it plays motion games too (Room.hasPhone)
     phone: true,
-    send(raw: string) {
-      brainRef.brain?.onMessage(JSON.parse(raw));
+    send(raw: string | Buffer) {
+      brainRef.brain?.onMessage(JSON.parse(String(raw)));
     },
     close() {},
   };

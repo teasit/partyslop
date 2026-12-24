@@ -149,8 +149,11 @@ class Koffer extends RoundGame<KofferTypes, KofferSettings> {
       else this.together(dt, speed);
       if (this.phase !== 'play') return;
       for (const c of this.crews) {
-        if (c.bay.air.size) this.changed = true;
-        this.handle(c, c.bay.step(dt, speed.fall));
+        const events = c.bay.step(dt, speed.fall);
+        // between two rows nothing changes for anybody: no tick
+        if (c.bay.moved) this.changed = true;
+        c.bay.moved = false;
+        this.handle(c, events);
         if (this.phase !== 'play') return;
       }
     }
@@ -407,14 +410,15 @@ class Koffer extends RoundGame<KofferTypes, KofferSettings> {
     const full = force || this.tickN++ % FULL_EVERY === 0;
     if (!full && !this.changed) return;
     this.changed = false;
-    this.event({
+    this.event(this.bays(full));
+    for (const c of this.crews) c.bay.dirty = false;
+  }
+
+  bays(full = false): KofferEvent {
+    return {
       e: 'tick',
-      bays: this.crews.map((c) => {
-        const s = c.bay.state(this.upNext(c), full || c.bay.dirty);
-        c.bay.dirty = false;
-        return s;
-      }),
-    });
+      bays: this.crews.map((c) => c.bay.state(this.upNext(c), full || c.bay.dirty)),
+    };
   }
 
   // ------------------------------------------------------------------ input
@@ -437,8 +441,18 @@ class Koffer extends RoundGame<KofferTypes, KofferSettings> {
     else return;
     if (this.phase !== 'play') return;
     this.changed = true;
-    // at once, not with the next step: the piece answers the thumb
-    this.tick();
+    // at once, not with the next step: the piece answers the thumb. New luggage on the pile is for
+    // everybody; a piece that only moved is for the TV and the player's own phone, the others see
+    // it with the next step (eight thumbs would be a hundred messages a second for every phone)
+    if (c.bay.dirty) return this.tick();
+    const now = this.bays();
+    this.ctx.hostEvent(now);
+    this.ctx.playerEvent(pid, now);
+  }
+
+  onLeave() {
+    // whose turn it is next may change
+    this.changed = true;
   }
 
   override onHost(msg: { a?: unknown }) {

@@ -57,6 +57,8 @@ export class Bay {
   peak = 0;
   /** the grid changed since the last tick */
   dirty = true;
+  /** a piece fell a row since the last step */
+  moved = false;
   /** relay: index into the crew whose turn is next */
   turn = 0;
   rnd: () => number;
@@ -148,6 +150,7 @@ export class Bay {
         }
         p.y++;
         p.ground = 0;
+        this.moved = true;
       }
       if (fits(this.grid, this.w, { ...p, y: p.y + 1 })) p.ground = 0;
       else {

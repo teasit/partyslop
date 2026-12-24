@@ -48,6 +48,8 @@ class Snake extends RoundGame<SnakeTypes, SnakeSettings> {
   offlineSince = new Map<string, number>();
   /** phones that show the pit; true: they need everything with the next tick */
   viewers = new Map<string, boolean>();
+  /** bots: their phone ticks say what is around them (a phone has no use for it) */
+  radar = new Set<string>();
   results: RoundResult[] = [];
 
   constructor(ctx: Snake['ctx'], s: SnakeSettings) {
@@ -131,7 +133,10 @@ class Snake extends RoundGame<SnakeTypes, SnakeSettings> {
     if (this.tickN % PHONE_EVERY === 0) {
       const ranks = w.ranks();
       for (const s of w.snakes)
-        this.ctx.playerEvent(s.pid, { e: 'tick', ...w.phoneTick(s.pid, ranks.get(s.pid) ?? 0) });
+        this.ctx.playerEvent(s.pid, {
+          e: 'tick',
+          ...w.phoneTick(s.pid, ranks.get(s.pid) ?? 0, this.radar.has(s.pid)),
+        });
     }
     if (now >= this.endsAt) this.endRound();
   }
@@ -161,7 +166,7 @@ class Snake extends RoundGame<SnakeTypes, SnakeSettings> {
       // out
       this.ctx.hostEvent(ev);
       const { pid, mass, x, y } = ev;
-      for (const v of this.viewers.keys()) this.ctx.playerEvent(v, { e: 'crash', pid, mass, x, y });
+      this.ctx.playerEvent(this.viewers.keys(), { e: 'crash', pid, mass, x, y });
       const s = w.byPid.get(ev.pid)!;
       this.ctx.playerEvent(ev.pid, {
         e: 'out',
@@ -322,6 +327,7 @@ class Snake extends RoundGame<SnakeTypes, SnakeSettings> {
       else this.viewers.delete(pid);
       return;
     }
+    if (msg.a === 'radar') this.radar.add(pid);
     if (msg.a !== 'pad') return;
     const pad = cleanPad(msg);
     if (!pad || this.phase !== 'play' || !this.world) return;

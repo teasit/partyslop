@@ -363,7 +363,7 @@ class Tanks extends RoundGame<TanksTypes, TanksSettings> {
         openCrate(t, gift);
         const e = { e: 'crate', id: c.id, pid: t.pid, gift } as const;
         this.ctx.hostEvent(e);
-        for (const pid of this.order) this.ctx.playerEvent(pid, e);
+        this.ctx.playerEvent(this.order, e);
       }
       if (got.length) this.broadcast();
     }
@@ -387,7 +387,7 @@ class Tanks extends RoundGame<TanksTypes, TanksSettings> {
     this.lastAim = now;
     const rows = this.aimRows();
     this.ctx.hostEvent({ e: 'aim', t: rows });
-    for (const pid of this.order) this.ctx.playerEvent(pid, { e: 'aim', t: rows });
+    this.ctx.playerEvent(this.order, { e: 'aim', t: rows });
   }
 
   /** Everybody who can still shoot (alive and online) locked in? (turns: the active tank) */
