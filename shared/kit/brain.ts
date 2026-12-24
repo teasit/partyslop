@@ -171,6 +171,40 @@ export class Patrol {
   }
 }
 
+/**
+ * Notices that somebody gets nowhere: two monsters jammed in a door, a bot in a corner. `see` is
+ * true for a while then – let them through each other (leave them out of `separate`), or let the
+ * bot go somewhere else.
+ */
+export class Stuck {
+  #from: Pt | null = null;
+  #since = 0;
+  #until = 0;
+  readonly after: number;
+  readonly way: number;
+  readonly help: number;
+
+  /** less than `way` in `after` ms is stuck; `help`: for how long `see` then says so (ms) */
+  constructor(o: { after?: number; way?: number; help?: number } = {}) {
+    this.after = o.after ?? 1200;
+    this.way = o.way ?? 0.4;
+    this.help = o.help ?? 700;
+  }
+
+  /** `wants`: it is trying to get somewhere (who stands on purpose isn't stuck). */
+  see(me: Pt, now: number, wants = true): boolean {
+    const moved = !this.#from || Math.hypot(me.x - this.#from.x, me.y - this.#from.y) >= this.way;
+    if (moved || !wants) {
+      this.#from = { x: me.x, y: me.y };
+      this.#since = now;
+    } else if (now - this.#since >= this.after) {
+      this.#since = now;
+      this.#until = now + this.help;
+    }
+    return now < this.#until;
+  }
+}
+
 // ------------------------------------------------------------------ deciding
 
 /**

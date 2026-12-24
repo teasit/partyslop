@@ -115,7 +115,8 @@ export interface CrowdOptions<T> {
 
 /**
  * Pushes bodies apart that stand in each other; the bigger one moves less. One pass per step is
- * enough (a crowd settles over a few steps). Fine for up to about 500 bodies.
+ * enough (a crowd settles over a few steps). Fine for up to about 500 bodies. In a door one tile
+ * wide a crowd can jam for good: `Stuck` (./brain.ts) notices that.
  */
 export function separate<T extends Body & { id?: number }>(
   list: readonly T[],

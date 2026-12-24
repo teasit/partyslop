@@ -2,6 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { rng } from '../shared/rng.ts';
+import { wrapAngle } from '../shared/kit/geom.ts';
 import { blockedAt, connected, tileOf, type Grid } from '../shared/kit/grid.ts';
 import { LapCounter } from '../shared/kit/objectives.ts';
 import {
@@ -199,6 +200,30 @@ test('mapgen: loops – closed, inside, never crossing, wide enough to drive', (
       }
     }
   }
+});
+
+test('mapgen: loops – bends one can drive, more of them the wilder it is, a straight at the start', () => {
+  const turned = (wild: number) => {
+    let sum = 0;
+    for (let seed = 1; seed <= 20; seed++) {
+      const l = loop(seed, { w: 90, h: 50, width: 4, wild });
+      const step = l.length / l.pts.length;
+      const angle = (s: number) => l.at(s).angle;
+      for (let s = 0; s < l.length; s += step) {
+        // over three steps, as a kart takes it: the radius is at least 0.7 × the width
+        const bend = Math.abs(wrapAngle(angle(s + 3 * step) - angle(s)));
+        assert.ok((3 * step) / bend >= 0.69 * l.width, `loop ${seed}: radius ${(3 * step) / bend}`);
+        sum += bend / 3;
+      }
+      assert.ok(Math.abs(wrapAngle(angle(4) - angle(-4))) < 0.5, `loop ${seed}: start in a bend`);
+    }
+    return sum / 20;
+  };
+  const oval = turned(0);
+  assert.ok(Math.abs(oval - Math.PI * 2) < 0.1, `${oval}`);
+  const winding = turned(0.6);
+  assert.ok(winding > oval * 1.4, `${winding}`);
+  assert.ok(turned(1) > winding * 1.3);
 });
 
 test('mapgen: along a loop and back again; a lap counts', () => {

@@ -9,6 +9,7 @@ import {
   Memory,
   Patrol,
   Reaction,
+  Stuck,
   canSee,
   choose,
   shakyAim,
@@ -117,4 +118,18 @@ test('brain: reacts late, aims like a thumb', () => {
     Math.max(...Array.from({ length: 300 }, () => Math.abs(shakyAim(0, skill, rnd))));
   assert.ok(off(1) <= 0.05);
   assert.ok(off(0) > 0.25 && off(0) <= 0.45);
+});
+
+test('brain: who gets nowhere is stuck for a while, who waits is not', () => {
+  const s = new Stuck({ after: 1000, way: 0.4, help: 500 });
+  const at = (x: number, now: number, wants = true) => s.see({ x, y: 0 }, now, wants);
+  assert.equal(at(0, 0), false);
+  assert.equal(at(0.1, 900), false);
+  assert.equal(at(0.2, 1000), true, 'trembling is no way');
+  assert.equal(at(0.2, 1499), true);
+  assert.equal(at(0.2, 1500), false);
+  assert.equal(at(0.2, 2000), true, 'still there: again');
+  assert.equal(at(1, 2600), false);
+  assert.equal(at(1, 3500, false), false);
+  assert.equal(at(1, 4000), false);
 });
