@@ -20,7 +20,7 @@ game pads that can show the arena, too (`screen: 'helps'`). `pausable: false`, `
 | [`client/games/blast/scene.ts`](../../../client/games/blast/scene.ts)           | `BlastStage`: one arena on the TV (PixiJS), players drawn as of now (`Predictor`), particles, shake                                                                                                                                |
 | [`client/games/blast/host.ts`](../../../client/games/blast/host.ts)             | TV: intro, the round (one or two stages + rosters, countdown, clock, banners), the break                                                                                                                                           |
 | [`client/games/blast/player.ts`](../../../client/games/blast/player.ts)         | phone: the pad (`<pp-joystick>`, bomb + detonator buttons), kit HUD, ping, ⚙ pad settings, emote strip, vibration, ghost pad                                                                                                       |
-| [`client/games/blast/phoneview.tsx`](../../../client/games/blast/phoneview.tsx) | the arena on the phone: `PhoneStage` (the TV's stage with a camera on the own bomber), `usePhoneView` (the switch 📱/📺)                                                                                                           |
+| [`client/games/blast/phoneview.tsx`](../../../client/games/blast/phoneview.tsx) | the arena on the phone: `PhoneStage` (the TV's stage with a camera on the own bomber) for the kit's `PhoneField`                                                                                                                   |
 | [`client/games/blast/fixtures.ts`](../../../client/games/blast/fixtures.ts)     | TV preview: intro, small / wide / two arenas, waiting for arena B, the break                                                                                                                                                       |
 
 ## Arenas
@@ -193,19 +193,17 @@ tiles, pickups, kills and being out. As a ghost the bomb button becomes 🎁 (on
 
 ### The arena on the phone
 
-`ArenaView` puts a `PhoneStage` under the pad: `BlastStage` as on the TV, drawing the whole arena
-into its canvas, and a camera that moves the canvas (`.bl-cam`, a CSS transform) so that the own
-bomber is in the middle of the screen – also at the border, where a clamped camera would put it
-under the thumbs. About 9 tiles fit into the height; a tile is a whole number of screen pixels per
-art pixel. The camera eases after the bomber (`FOLLOW`). The phones get 15 ticks a second; the
-`Predictor` walks them on in between, so a phone on a mobile network shows the arena as of now, too.
-`BlastStage.show(fx)` draws the effects for the TV and the phones; the sounds come from the TV (or
-the lobby's speaker), as in every game.
-
-`usePhoneView`: off with a TV in the lobby (`api.room().tv`), on without one – unless the TV
-picture is next to the pad (tablets) – and the player's own choice is kept for both cases apart
-(`blast.view.tv`, `blast.view`). Never on a PC. `Play` keeps the tiles up to date from the ticks
-even while it is off, so switching it on mid-round starts with the right crates.
+The switch, the box under the pad and the camera are the kit's
+([`/js/ui/phoneview.js`](../../../client/js/ui/phoneview.tsx), shared with Schlangengrube; when it
+is on or off: `usePhoneView`). The game brings `PhoneStage`: `BlastStage` as on the TV, drawing the
+whole arena into its canvas, and a `FollowCam` that moves the canvas (`.bl-cam`, a CSS transform) so
+that the own bomber is in the middle of the screen – also at the border, where a clamped camera
+would put it under the thumbs. About 9 tiles fit into the height; a tile is a whole number of screen
+pixels per art pixel. The phones get 15 ticks a second; the `Predictor` walks them on in between, so
+a phone on a mobile network shows the arena as of now, too. `BlastStage.show(fx)` draws the effects
+for the TV and the phones; the sounds come from the TV (or the lobby's speaker), as in every game.
+`Play` keeps the tiles up to date from the ticks even while the view is off, so switching it on
+mid-round starts with the right crates.
 
 ## Bots
 

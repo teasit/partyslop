@@ -1810,10 +1810,10 @@ test(
       await host.game('intro');
       host.send({ t: 'next' });
       // a TV is there: only the pad, until the player wants the arena
-      await page.waitForSelector('.bl-pad .bl-viewbtn', { timeout: 10_000 });
-      assert.equal(await page.locator('.bl-view').count(), 0, 'with a TV: off');
-      await page.locator('.bl-viewbtn').tap();
-      await page.waitForSelector('.bl-view canvas', { timeout: 10_000 });
+      await page.waitForSelector('.bl-pad .pp-view-btn', { timeout: 10_000 });
+      assert.equal(await page.locator('.pp-view').count(), 0, 'with a TV: off');
+      await page.locator('.pp-view-btn').tap();
+      await page.waitForSelector('.pp-view canvas', { timeout: 10_000 });
       // walking moves the picture (one of the ways out of a corner is always free)
       await page.waitForTimeout(3_500);
       const at = () => page.evaluate<string>(`document.querySelector('.bl-cam').style.transform`);
@@ -1829,11 +1829,74 @@ test(
       host.close();
       await page.waitForTimeout(300);
       await page.reload();
-      await page.waitForSelector('.bl-view canvas', { timeout: 15_000 });
+      await page.waitForSelector('.pp-view canvas', { timeout: 15_000 });
       if (process.env.PP_SHOT) await page.screenshot({ path: process.env.PP_SHOT });
       // … and the switch turns it off
-      await page.locator('.bl-viewbtn').tap();
-      await page.waitForSelector('.bl-view', { state: 'detached', timeout: 5_000 });
+      await page.locator('.pp-view-btn').tap();
+      await page.waitForSelector('.pp-view', { state: 'detached', timeout: 5_000 });
+      assert.deepEqual(errors, []);
+    } finally {
+      await ctx.close();
+      host.close();
+    }
+  },
+);
+
+test(
+  'browser: Schlangengrube on the phone – the pit under the pad, the own head in the middle; without a TV from the start',
+  { skip },
+  async () => {
+    const { host, code, cookie } = await lobbyWithPlayer('HandySchlange');
+    const ctx = await b.browser.newContext({
+      viewport: { width: 844, height: 390 },
+      hasTouch: true,
+      isMobile: true,
+    });
+    const [name, value] = cookie.split('=');
+    await ctx.addCookies([{ name, value, url: b.srv.P }]);
+    const { page, errors } = await b.openIn(ctx, `/${code}`);
+    try {
+      await host.wait((m) => m.t === 'room' && m.players?.length >= 1, 10_000, 'the player');
+      host.send({ t: 'start', gameId: 'snake', settings: { rounds: 1, roundTime: 120 } });
+      await host.game('intro');
+      host.send({ t: 'next' });
+      const { goAt } = await host.game('play');
+      // a TV is there: only the pad, until the player wants the pit
+      await page.waitForSelector('.sg-pad .pp-view-btn', { timeout: 10_000 });
+      assert.equal(await page.locator('.pp-view').count(), 0, 'with a TV: off');
+      await page.locator('.pp-view-btn').tap();
+      await page.waitForSelector('.pp-view canvas', { timeout: 10_000 });
+      // the middle of the picture has the colour of the own snake, wherever it is by now
+      const ownInTheMiddle = () =>
+        page.waitForFunction(
+          `(() => { const c = document.querySelector('.pp-view canvas');
+            const hex = getComputedStyle(document.querySelector('.sg-pad')).getPropertyValue('--c');
+            const own = [1, 3, 5].map((i) => parseInt(hex.trim().slice(i, i + 2), 16));
+            const px = c.getContext('2d').getImageData(c.width >> 1, c.height >> 1, 1, 1).data;
+            return own.every((v, i) => Math.abs(v - px[i]) < 12); })()`,
+          undefined,
+          { timeout: 5_000 },
+        );
+      const head = async () => {
+        host.msgs = [];
+        return (await host.event((e: Msg) => e.e === 'tick', 3_000)).p[0];
+      };
+      await ownInTheMiddle();
+      const from = await head();
+      await page.waitForTimeout(Math.max(0, goAt - Date.now()) + 1_500);
+      const to = await head();
+      assert.ok(Math.hypot(to[0] - from[0], to[1] - from[1]) > 500, 'the snake went somewhere');
+      await ownInTheMiddle();
+      // the TV is gone: the phone shows the pit on its own
+      host.close();
+      await page.waitForTimeout(300);
+      await page.reload();
+      await page.waitForSelector('.pp-view canvas', { timeout: 15_000 });
+      await ownInTheMiddle();
+      if (process.env.PP_SHOT) await page.screenshot({ path: process.env.PP_SHOT });
+      // … and the switch turns it off
+      await page.locator('.pp-view-btn').tap();
+      await page.waitForSelector('.pp-view', { state: 'detached', timeout: 5_000 });
       assert.deepEqual(errors, []);
     } finally {
       await ctx.close();

@@ -536,8 +536,13 @@ export class World {
     };
     this.added = [];
     this.removed = [];
-    if (full) t.full = { food: this.foodRows(), bodies: this.snakes.map((s) => bodyRow(s.pts)) };
+    if (full) t.full = this.full();
     return t;
+  }
+
+  /** Everything there is: for a screen that starts to look (or missed something). */
+  full(): NonNullable<SnakeTick['full']> {
+    return { food: this.foodRows(), bodies: this.snakes.map((s) => bodyRow(s.pts)) };
   }
 
   foodRows(): FoodRow[] {

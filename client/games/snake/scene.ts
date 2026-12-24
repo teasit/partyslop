@@ -1,5 +1,6 @@
 /**
- * The arena of Schlangengrube on the TV (plain Canvas 2D). The TV gets every tick (20 per second):
+ * The arena of Schlangengrube (plain Canvas 2D): the whole pit on the TV, or – with `follow` – the
+ * part around one snake on a phone (/js/ui/phoneview.js). The TV gets every tick (20 per second):
  * the heads of all snakes, where their sticks point, and the food that came and went. The bodies
  * are the paths the heads took – the TV keeps them itself and swaps in the server's copy with every
  * full tick. Heads are drawn where they are NOW: every tick is moved on by its age with the rule
@@ -27,6 +28,8 @@ import {
   type SnakeTick,
 } from '/shared/games/snake.js';
 import { Predictor } from '/js/common/predict.js';
+import { FollowCam } from '/js/common/follow-cam.js';
+import type { BaseApi } from '/js/common/api.js';
 
 export interface Look {
   pid: string;
@@ -35,6 +38,20 @@ export interface Look {
   /** the face (pixel.ts faceEl) – it may still be loading */
   face: HTMLCanvasElement;
 }
+
+/** How the snake of `pid` looks. */
+export function lookOf(api: Pick<BaseApi, 'player' | 'faceEl'>, pid: string): Look {
+  const p = api.player(pid);
+  return {
+    pid,
+    name: p.name,
+    color: p.color || '#3ee0d0',
+    face: api.faceEl(p, 22, '', 'idle', { react: false }),
+  };
+}
+
+/** How many particles a crashed snake bursts into. */
+export const sparks = (mass: number) => Math.min(90, 20 + mass / 4);
 
 interface Body {
   look: Look;
@@ -54,6 +71,20 @@ interface Moving extends Head {
 const STEP = 1 / 60;
 /** a correction further than this is a jump (the other edge, a respawn) */
 const SNAP = 60;
+/** following a snake: so much of the pit fits into the height (world units) … */
+const VIEW_H = 400;
+/** … the camera is quick, a snake never stands still (1/s) … */
+const CAM_EASE = 30;
+/** … and a head further away than this has jumped: no camera flight across the pit */
+const CAM_SNAP = 150;
+
+/** Where the world is on a canvas: (0, 0) at cx/cy, `scale` canvas pixels per world unit. */
+interface Frame {
+  scale: number;
+  cx: number;
+  cy: number;
+  dpr: number;
+}
 
 interface Particle {
   x: number;
@@ -80,7 +111,11 @@ function shade(hex: string, k: number): string {
 export class SnakeStage {
   canvas: HTMLCanvasElement;
   g: CanvasRenderingContext2D;
-  bg: HTMLCanvasElement | null = null;
+  /** the floor and the wall, and where the world is on it */
+  bg: (Frame & { canvas: HTMLCanvasElement }) | null = null;
+  /** the snake in the middle of the picture (null: the whole pit) */
+  follow: string | null;
+  cam = new FollowCam({ ease: CAM_EASE, snap: CAM_SNAP });
   arena: Arena;
   bodies: Body[] = [];
   food = new Map<number, FoodRow>();
@@ -102,8 +137,10 @@ export class SnakeStage {
     looks: Look[],
     food: FoodRow[],
     serverNow: () => number,
+    follow: string | null = null,
   ) {
     this.arena = arena;
+    this.follow = follow;
     this.heads = new Predictor<Moving>(serverNow, {
       advance: (h, dt) => this.advance(h, dt),
       pos: (h) => [h.x, h.y],
@@ -138,36 +175,55 @@ export class SnakeStage {
     const h = Math.max(1, Math.round(box.height * this.dpr));
     this.canvas.width = w;
     this.canvas.height = h;
-    this.scale = Math.min(w / (this.arena.w * 2 + 24), h / (this.arena.h * 2 + 24));
     this.cx = w / 2;
     this.cy = h / 2;
-    this.bg = this.paintBackground(w, h);
+    if (!this.follow) {
+      this.scale = Math.min(w / (this.arena.w * 2 + 24), h / (this.arena.h * 2 + 24));
+      this.bg = this.paintBackground(w, h, this);
+      return;
+    }
+    this.scale = h / VIEW_H;
+    // the whole pit is painted in CSS pixels: sharp enough for the floor, small enough for a phone
+    const scale = this.scale / this.dpr;
+    const bw = Math.ceil((this.arena.w * 2 + 60) * scale),
+      bh = Math.ceil((this.arena.h * 2 + 60) * scale);
+    if (this.bg?.scale !== scale)
+      this.bg = this.paintBackground(bw, bh, { scale, cx: bw / 2, cy: bh / 2, dpr: 1 });
+  }
+
+  /** Following: the snake's head goes to the middle; crashed, the picture stays where it was. */
+  moveCam(dt: number) {
+    if (!this.follow) return;
+    const [x, y] = this.cam.update(dt, this.headOf(this.follow)) ?? [0, 0];
+    this.cx = Math.round(this.canvas.width / 2 - x * this.scale);
+    this.cy = Math.round(this.canvas.height / 2 - y * this.scale);
   }
 
   /** The floor of the pit (a hex pattern) and the wall, painted once per size. */
-  paintBackground(w: number, h: number): HTMLCanvasElement {
+  paintBackground(w: number, h: number, { scale, cx, cy, dpr }: Frame) {
+    const at = { scale, cx, cy, dpr };
     const c = document.createElement('canvas');
     c.width = w;
     c.height = h;
     const g = c.getContext('2d')!;
-    const R = Math.max(this.arena.w, this.arena.h) * this.scale;
+    const R = Math.max(this.arena.w, this.arena.h) * scale;
     g.save();
-    this.outline(g, 0);
-    const grad = g.createRadialGradient(this.cx, this.cy, R * 0.1, this.cx, this.cy, R);
+    this.outline(g, 0, at);
+    const grad = g.createRadialGradient(cx, cy, R * 0.1, cx, cy, R);
     grad.addColorStop(0, '#2a1d4f');
     grad.addColorStop(1, '#170f2e');
     g.fillStyle = grad;
     g.fill();
     g.clip();
     // hexagons
-    const s = 26 * this.scale;
+    const s = 26 * scale;
     const hw = s * Math.sqrt(3);
     g.strokeStyle = 'rgba(201,191,232,0.07)';
-    g.lineWidth = Math.max(1, 1.5 * this.scale);
+    g.lineWidth = Math.max(1, 1.5 * scale);
     for (let row = -Math.ceil(R / (s * 1.5)) - 1; row <= Math.ceil(R / (s * 1.5)) + 1; row++) {
       for (let col = -Math.ceil(R / hw) - 1; col <= Math.ceil(R / hw) + 1; col++) {
-        const x = this.cx + col * hw + (row % 2 ? hw / 2 : 0);
-        const y = this.cy + row * s * 1.5;
+        const x = cx + col * hw + (row % 2 ? hw / 2 : 0);
+        const y = cy + row * s * 1.5;
         g.beginPath();
         for (let k = 0; k < 6; k++) {
           const a = Math.PI / 6 + (k * Math.PI) / 3;
@@ -182,27 +238,25 @@ export class SnakeStage {
     }
     g.restore();
     // the wall: red and solid, or (open edge) a cyan dashed portal line
-    this.outline(g, 3 * this.dpr);
+    this.outline(g, 3 * dpr, at);
     const wall = this.arena.wrap ? '#3ee0d0' : '#ff4057';
-    if (this.arena.wrap) g.setLineDash([14 * this.dpr, 10 * this.dpr]);
+    if (this.arena.wrap) g.setLineDash([14 * dpr, 10 * dpr]);
     g.strokeStyle = wall;
-    g.lineWidth = 5 * this.dpr;
+    g.lineWidth = 5 * dpr;
     g.shadowColor = wall;
-    g.shadowBlur = 16 * this.dpr;
+    g.shadowBlur = 16 * dpr;
     g.stroke();
-    return c;
+    return { ...at, canvas: c };
   }
 
   /** The edge of the pit as the current path, `pad` canvas pixels further out. */
-  outline(g: CanvasRenderingContext2D, pad: number) {
-    const S = this.scale;
+  outline(g: CanvasRenderingContext2D, pad: number, { scale: S, cx, cy }: Frame = this) {
     g.beginPath();
-    if (this.arena.shape === 'round')
-      g.arc(this.cx, this.cy, this.arena.w * S + pad, 0, Math.PI * 2);
+    if (this.arena.shape === 'round') g.arc(cx, cy, this.arena.w * S + pad, 0, Math.PI * 2);
     else {
       const w = this.arena.w * S + pad,
         h = this.arena.h * S + pad;
-      g.rect(this.cx - w, this.cy - h, w * 2, h * 2);
+      g.rect(cx - w, cy - h, w * 2, h * 2);
     }
   }
 
@@ -317,8 +371,14 @@ export class SnakeStage {
     const g = this.g;
     g.setTransform(1, 0, 0, 1, 0, 0);
     g.clearRect(0, 0, this.canvas.width, this.canvas.height);
-    if (this.bg) g.drawImage(this.bg, 0, 0);
+    this.moveCam(dt);
     const S = this.scale;
+    if (this.bg) {
+      const { canvas: c, scale, cx, cy } = this.bg;
+      const k = S / scale;
+      g.imageSmoothingEnabled = true;
+      g.drawImage(c, this.cx - cx * k, this.cy - cy * k, c.width * k, c.height * k);
+    }
     const t = now / 1000;
 
     // food: a soft glow and a bright core, gently pulsing
@@ -330,10 +390,13 @@ export class SnakeStage {
       const r = pelletRadius(f[3]) * S * (1 + 0.15 * Math.sin(t * 3 + f[0]));
       const x = this.px(f[1]),
         y = this.py(f[2]);
+      const out = r * 2.2;
+      if (x < -out || y < -out || x > this.canvas.width + out || y > this.canvas.height + out)
+        continue;
       g.globalAlpha = 0.25;
       g.fillStyle = color;
       g.beginPath();
-      g.arc(x, y, r * 2.2, 0, Math.PI * 2);
+      g.arc(x, y, out, 0, Math.PI * 2);
       g.fill();
       g.globalAlpha = 1;
       g.beginPath();

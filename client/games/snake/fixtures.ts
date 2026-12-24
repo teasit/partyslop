@@ -12,9 +12,9 @@ import {
   FOOD_SNAKE0,
   type Arena,
   type FoodRow,
-  type SnakeHostEvent,
   type SnakeHostView,
   type SnakeRow,
+  type SnakeTick,
   type SnakeTypes,
 } from '/shared/games/snake.js';
 
@@ -99,7 +99,7 @@ function tick(
   ctx: PreviewCtx,
   deadEvery = 0,
   arena = makeArena('round', ctx.players.length),
-): SnakeHostEvent {
+): { e: 'tick' } & SnakeTick {
   const n = ctx.players.length;
   const snakes = ctx.players.map((_, i) =>
     snake(i, n, Math.min(arena.w, arena.h), deadEvery > 0 && i % deadEvery === deadEvery - 1),
@@ -220,7 +220,11 @@ export const fixtures: Fixtures<SnakeTypes> = {
 };
 
 /** The pad during a round (I am player 0). */
-const pad = (ctx: PreviewCtx, goIn = -5000) => ({
+const pad = (
+  ctx: PreviewCtx,
+  goIn = -5000,
+  arena = makeArena('round', ctx.players.length, true),
+) => ({
   screen: 'play' as const,
   key: 'r2',
   me: ctx.players[0].id,
@@ -229,6 +233,14 @@ const pad = (ctx: PreviewCtx, goIn = -5000) => ({
   goAt: ctx.now + goIn,
   endsAt: ctx.now + 95_000,
   color: ctx.players[0].color,
+  arena,
+  order: ctx.players.map((p) => p.id),
+});
+
+/** The pit under the pad (every `deadEvery`-th snake is out; 1: me too). */
+const pit = (ctx: PreviewCtx, deadEvery = 0, arena?: Arena) => ({
+  ...tick(ctx, deadEvery, arena),
+  e: 'pit' as const,
 });
 
 const phoneTick = (alive: boolean, fuel: number | null = 0.6, cool = false) => ({
@@ -243,32 +255,52 @@ const phoneTick = (alive: boolean, fuel: number | null = 0.6, cool = false) => (
   cool,
 });
 
+/** I crash: the pit with my snake, then without it. */
+const crash = (ctx: PreviewCtx, mass: number) => {
+  const before = pit(ctx);
+  const [x, y] = before.p[0].map((v) => v / 10);
+  return [before, { e: 'crash' as const, pid: ctx.players[0].id, mass, x, y }, pit(ctx, 1)];
+};
+
+const top = (ctx: PreviewCtx) =>
+  ctx.players.slice(0, 8).map((p, i) => ({ pid: p.id, score: 40 - i * 5, rank: i + 1 }));
+
 export const phone: PhoneFixtures<SnakeTypes> = {
   intro: {
     title: 'Intro',
     view: () => ({ screen: 'intro', key: 'intro', passthrough: true, walls: 'death', boost: 3 }),
   },
-  countdown: { title: 'Countdown', view: (ctx) => pad(ctx, 2500), events: () => [phoneTick(true)] },
+  countdown: {
+    title: 'Countdown',
+    view: (ctx) => pad(ctx, 2500),
+    events: (ctx) => [phoneTick(true), pit(ctx)],
+  },
   play: {
     title: 'Steering (2nd longest)',
     view: (ctx) => pad(ctx),
-    events: () => [phoneTick(true)],
+    events: (ctx) => [phoneTick(true), pit(ctx)],
+  },
+  rect: {
+    title: 'Rectangular pit with a deadly wall',
+    view: (ctx) => pad(ctx, -5000, makeArena('rect', ctx.players.length)),
+    events: (ctx) => [phoneTick(true), pit(ctx, 0, makeArena('rect', ctx.players.length))],
   },
   boostEmpty: {
     title: 'Boost used up (recharging)',
     view: (ctx) => pad(ctx),
-    events: () => [phoneTick(true, 0.3, true)],
+    events: (ctx) => [phoneTick(true, 0.3, true), pit(ctx)],
   },
   boostInf: {
     title: 'Unlimited boost (no meter)',
     view: (ctx) => pad(ctx),
-    events: () => [phoneTick(true, null)],
+    events: (ctx) => [phoneTick(true, null), pit(ctx)],
   },
   out: {
     title: 'Crashed into another snake',
     view: (ctx) => pad(ctx),
     events: (ctx) => [
       phoneTick(false),
+      ...crash(ctx, 260),
       { e: 'out', by: ctx.players[1].id, how: 'snake', mass: 260, backAt: ctx.now + 3000 },
     ],
   },
@@ -277,13 +309,14 @@ export const phone: PhoneFixtures<SnakeTypes> = {
     view: (ctx) => pad(ctx),
     events: (ctx) => [
       phoneTick(false),
+      ...crash(ctx, 140),
       { e: 'out', by: null, how: 'self', mass: 140, backAt: ctx.now + 3000 },
     ],
   },
   kill: {
     title: 'Got somebody',
     view: (ctx) => pad(ctx),
-    events: (ctx) => [phoneTick(true), { e: 'kill', pid: ctx.players[2].id, mass: 120 }],
+    events: (ctx) => [phoneTick(true), pit(ctx), { e: 'kill', pid: ctx.players[2].id, mass: 120 }],
   },
   respawn: {
     title: 'Back after a crash',
@@ -293,29 +326,32 @@ export const phone: PhoneFixtures<SnakeTypes> = {
       { e: 'out', by: null, how: 'wall', mass: 260, backAt: ctx.now + 3000 },
       { e: 'spawn' },
       phoneTick(true),
+      pit(ctx),
     ],
   },
   break: {
     title: 'Between the rounds',
-    view: () => ({
+    view: (ctx) => ({
       screen: 'break',
       key: 'b1',
       place: 2,
       pts: 8,
       total: 21,
       rank: 3,
+      top: top(ctx),
       next: 'round',
     }),
   },
   winner: {
     title: 'Won the last round',
-    view: () => ({
+    view: (ctx) => ({
       screen: 'break',
       key: 'b3',
       place: 1,
       pts: 12,
       total: 40,
       rank: 1,
+      top: top(ctx),
       next: 'end',
     }),
   },

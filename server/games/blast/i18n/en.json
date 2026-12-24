@@ -148,10 +148,7 @@
     "finalist": "🏆 You're in the grand final!",
     "notFinalist": "Not in the final – watch and cheer!",
     "end": "That's it – watch the TV!",
-    "outLava": "Fell into the lava!",
-    "view": "Show the arena on the phone",
-    "viewOn": "📱 Arena on the phone",
-    "viewOff": "📺 Arena only on the TV"
+    "outLava": "Fell into the lava!"
   },
   "stats": {
     "played": "Blast Party played",

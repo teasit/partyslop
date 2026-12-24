@@ -18,6 +18,7 @@ import {
   usePadSession,
   usePadToast,
 } from '/js/ui/pad.js';
+import { PhoneField, PhoneTop, PhoneViewButton, usePhoneView } from '/js/ui/phoneview.js';
 import type { BlastPlayerEvent, BlastPlayerView, BlastTypes, Kit } from '/shared/games/blast.js';
 import { ItemIcon } from './host.js';
 import { itemCanvas } from './sprites.js';
@@ -25,7 +26,7 @@ import type { PlayerApi } from '/js/common/api.js';
 import { decodeTiles, encodeTiles } from '/shared/games/blast.js';
 import { fmtClock } from '/shared/clock.js';
 import { HOWTO } from './howto.js';
-import { ArenaView, usePhoneView, type PhoneStage } from './phoneview.js';
+import { phoneStage, type PhoneStage } from './phoneview.js';
 
 type Api = PlayerApi<BlastTypes>;
 type View = BlastPlayerView;
@@ -169,7 +170,7 @@ function Play({ data: x, api }: Props<'play'>) {
   }, []);
 
   // the arena under the pad; its tiles are kept up to date for when it is switched on mid-round
-  const view = usePhoneView(api);
+  const view = usePhoneView(api, 'blast');
   const stage = useRef<PhoneStage | null>(null);
   const tiles = useRef<Uint8Array | null>(null);
   tiles.current ??= decodeTiles(x.tiles);
@@ -234,13 +235,15 @@ function Play({ data: x, api }: Props<'play'>) {
   } else if (x.over) msg = x.place ? t('blast.player.place', { n: x.place }) : '';
   const padCls = padClass(
     prefs,
-    `bl-pad${ghostPad ? ' ghost' : ''}${x.alive ? '' : ' out'}${view.on ? ' viewing' : ''}`,
+    `bl-pad${ghostPad ? ' ghost' : ''}${x.alive ? '' : ' out'}${view.on ? ' pp-viewing' : ''}`,
   );
   return (
     <div class={padCls} ref={pad}>
-      {view.on && (
-        <ArenaView data={x} api={api} stage={stage} tiles={() => encodeTiles(tiles.current!)} />
-      )}
+      <PhoneField
+        view={view}
+        stage={stage}
+        make={(box) => phoneStage(box, x, api, encodeTiles(tiles.current!))}
+      />
       <div class="bl-hud">
         <div class="bl-hud-l">
           <span class="chip bl-badge" style={{ '--tc': x.team?.color || 'transparent' }}>
@@ -267,19 +270,7 @@ function Play({ data: x, api }: Props<'play'>) {
           </span>
         </div>
         <div class="bl-hud-r">
-          {view.can && (
-            <button
-              class="chip pp-pad-gear bl-viewbtn"
-              aria-label={t('blast.player.view')}
-              aria-pressed={view.on}
-              onClick={() => {
-                say(t(view.on ? 'blast.player.viewOff' : 'blast.player.viewOn'));
-                view.set(!view.on);
-              }}
-            >
-              <Emoji e={view.on ? '📱' : '📺'} size={22} />
-            </button>
-          )}
+          <PhoneViewButton view={view} say={say} />
           <PadGear api={api} onClick={() => setOpen((o) => !o)} />
           <Face p={api.player(x.me)} size={30} />
         </div>
@@ -325,7 +316,7 @@ function Watch({ data: d, api }: Props<'watch'>) {
 
 function Break({ data: d, api }: Props<'break'>) {
   const { t } = api;
-  const view = usePhoneView(api);
+  const view = usePhoneView(api, 'blast');
   return (
     <div class="p-center bl-pbreak">
       {d.place != null && d.place > 0 && (
@@ -348,18 +339,7 @@ function Break({ data: d, api }: Props<'break'>) {
           <IconText text={t(d.finalist ? 'blast.player.finalist' : 'blast.player.notFinalist')} />
         </div>
       )}
-      {view.on && (
-        <div class="bl-ptop">
-          {d.top.map((r) => (
-            <div key={r.pid} class={r.pid === api.me()?.id ? 'bl-ptop-row me' : 'bl-ptop-row'}>
-              <span>{`${r.rank}.`}</span>
-              <Face p={api.player(r.pid)} size={22} />
-              <span class="bl-ptop-name">{api.player(r.pid).name}</span>
-              <span>{r.score}</span>
-            </div>
-          ))}
-        </div>
-      )}
+      {view.on && <PhoneTop api={api} top={d.top} me={api.me()?.id} />}
       {d.next === 'end' && !view.on && <div class="muted">{t('blast.player.end')}</div>}
     </div>
   );

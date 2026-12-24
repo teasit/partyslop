@@ -920,6 +920,38 @@
   transform: scale(0.9);
 }
 
+/* the field under the pad (/js/ui/phoneview.js), shining through the controls */
+.pp-view {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.pp-viewing :is(pp-joystick, pp-button) {
+  opacity: 0.6;
+}
+/* … and the standings between the rounds */
+.pp-top {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 15em));
+  gap: 4px 16px;
+}
+.pp-top-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.pp-top-row.me {
+  color: #ffd23f;
+}
+.pp-top-name {
+  flex: 1;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 /* ⚙ settings */
 .pp-pad-settings {
   position: absolute;
