@@ -148,7 +148,7 @@ export class RoomManager {
     this.events.emit('lobby', { type: 'rekey', code, old });
   }
 
-  /** Closes a lobby: all phones are sent back to the code entry, the TVs get the "closed" screen. */
+  /** Closes a lobby: all phones are sent back to the start page, the TVs get the "closed" screen. */
   close(room: Room, reason = 'closed') {
     if (this.rooms.get(room.code) !== room) return;
     this.rooms.delete(room.code);
