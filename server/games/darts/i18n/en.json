@@ -1,0 +1,158 @@
+{
+  "name": "Darts",
+  "tagline": "The phone is the dart – one hundred and eightyyy!",
+  "settings": {
+    "mode": "Game",
+    "rounds": "Rounds (3 darts each)",
+    "doubleOut": "Double out (finish on a double)",
+    "throwTime": "Time per dart",
+    "caller": "Caller (speech on the TV)",
+    "difficulty": "Scatter",
+    "how": "The phone is the dart: tap a field on the board, hold the phone like a dart, press and hold the button and settle, then throw with a real throwing motion – letting go of the button during the throw (keep hold of the phone!). Power, release and direction decide where the dart lands."
+  },
+  "mode": {
+    "301": "301",
+    "501": "501",
+    "score": "Points hunt"
+  },
+  "difficulty": {
+    "easy": "Pub",
+    "normal": "League",
+    "hard": "Pro"
+  },
+  "label": {
+    "points": "{n} points",
+    "out": "Checked out in {n} darts",
+    "rest": "{n} left"
+  },
+  "intro": {
+    "rule1": "Tap the field you want to hit on your phone – the treble 20, say.",
+    "rule2": "Hold the phone like a dart, screen towards you. Press and hold the button and settle until it turns green.",
+    "rule3": "Then throw like a real dart – letting go of the button during the throw (keep hold of the phone!). Release early = high, late = low, too hard = rises, too soft = drops, twisted = wide.",
+    "rule4x01": "Everybody starts at {n} and counts down. Hitting exactly 0 wins – score more than you have left and you bust.",
+    "rule4score": "Three darts per round – the most points after {n} rounds wins.",
+    "rule5": "The treble ring counts triple, the double ring double, the bullseye 50.",
+    "doubleOut": "Double out: the last dart must be a double (or the bullseye).",
+    "order": "Order",
+    "info": "{mode} · {n} rounds"
+  },
+  "board": {
+    "up": "{name} is at the oche",
+    "round": "Round {n}/{total}",
+    "dart": "Dart {n}/3",
+    "rest": "Left",
+    "points": "Points",
+    "avg": "Avg",
+    "route": "Checkout: {route}",
+    "noRoute": "No checkout possible",
+    "turn": "{n}",
+    "done": "Game over!",
+    "out": "✔ in {n}",
+    "nobody": "Nobody checked out – the lowest score left wins!"
+  },
+  "effect": {
+    "oneEighty": "ONE HUNDRED AND EIGHTY!",
+    "checkout": "GAME SHOT!",
+    "bigFish": "BIG FISH! 170!",
+    "bust": "BUST!",
+    "bullseye": "BULLSEYE!",
+    "triple20": "TREBLE 20!",
+    "bed": "THREE IN A BED!",
+    "ton": "TON {n}!",
+    "bull": "BULL!",
+    "triple": "TREBLE {n}!",
+    "double": "DOUBLE {n}!",
+    "miss": "MISSED!"
+  },
+  "call": {
+    "total": "{n}",
+    "zero": "No score",
+    "oneEighty": "One hundred and eighty!",
+    "bust": "Bust!",
+    "checkout": "Game shot!",
+    "require": "{name}, you require {n}."
+  },
+  "power": {
+    "weak": "Too soft – drops",
+    "soft": "A bit soft",
+    "perfect": "Power perfect",
+    "hard": "A bit hard",
+    "strong": "Too hard – rises"
+  },
+  "timing": {
+    "early": "Released early – high",
+    "good": "Release perfect",
+    "late": "Released late – low"
+  },
+  "side": {
+    "left": "Pulled left",
+    "right": "Pulled right"
+  },
+  "player": {
+    "yourTurn": "You're at the oche!",
+    "info": "Round {round}/{rounds} · Dart {dart}/3",
+    "flying": "The dart is flying …",
+    "tooSlow": "Too slow – swipe the dart up briskly.",
+    "rest": "{n} left",
+    "points": "{n} points",
+    "turn": "This turn: {n}",
+    "wait": "{name} is throwing – watch the TV!",
+    "done": "Game over – watch the TV!",
+    "rank": "Place {n}",
+    "avg": "Avg {n} per turn",
+    "auto": "Time was up – the dart slipped out of your hand.",
+    "route": "Checkout: {route}",
+    "target": "Target: {field}",
+    "how": "Tap a field, hold the phone like a dart, press and hold the button.",
+    "grip": "Press and hold",
+    "settle": "Steady …",
+    "holdStill": "Hold it still …",
+    "steady": "THROW!",
+    "throwNow": "Throw now – and let go during the throw!",
+    "wobble": "Too wobbly – settle again.",
+    "notSteady": "Hold still until the button turns green.",
+    "noThrow": "No throw detected – throw properly, then let go.",
+    "shaky": "Shaky hand",
+    "swipeGrip": "Swipe the dart up",
+    "swipe": "No sensors: swipe the dart up, briskly and straight.",
+    "sensors": {
+      "ask": "Darts needs your motion sensors.",
+      "allow": "Allow sensors",
+      "denied": "The motion sensors were blocked. You throw with a swipe.",
+      "none": "Your device has no suitable motion sensors. You throw with a swipe.",
+      "insecure": "Motion sensors only work over HTTPS. You throw with a swipe."
+    }
+  },
+  "stats": {
+    "played": "Darts played",
+    "won": "Darts won",
+    "darts": "Darts thrown",
+    "triples": "Trebles",
+    "bulls": "Bulls",
+    "oneeighties": "180s",
+    "tons": "Turns of 100+"
+  },
+  "ach": {
+    "ton80": {
+      "name": "Ton 80",
+      "desc": "180 points in one turn: three treble 20s."
+    },
+    "bullseye": {
+      "name": "Dead centre",
+      "desc": "Hit the bullseye."
+    },
+    "high_finish": {
+      "name": "High finish",
+      "desc": "Checked out from 100 or more in one turn."
+    },
+    "madhouse": {
+      "name": "Madhouse",
+      "desc": "Checked out on double 1 – the most dreaded finish in darts."
+    },
+    "wall": {
+      "name": "Hit the wall",
+      "desc": "Three darts in one turn and not a single point."
+    }
+  },
+  "noHttps": "Many phones (iPhone, recent Chrome) only offer motion sensors over HTTPS. Without HTTPS these players throw with a swipe."
+}
