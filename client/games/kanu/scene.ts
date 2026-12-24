@@ -32,6 +32,7 @@ import {
   nearest,
   rgbOf,
   shade,
+  tileTexture,
   type RGB,
   type StageOptions,
   type View3D,
@@ -93,32 +94,6 @@ function canvas(w: number, h: number) {
   c.width = w;
   c.height = h;
   return c;
-}
-
-/** Water: a calm blue with lighter ripples (tiles seamlessly). */
-function waterTexture(): Texture {
-  const c = canvas(64, 64);
-  const g = c.getContext('2d')!;
-  g.fillStyle = '#2f86b8';
-  g.fillRect(0, 0, 64, 64);
-  const r = rng(7);
-  for (let i = 0; i < 70; i++) {
-    const x = Math.floor(r() * 64),
-      y = Math.floor(r() * 64),
-      w = 3 + Math.floor(r() * 7);
-    g.fillStyle = r() < 0.5 ? '#4aa6d4' : '#2a77a6';
-    g.fillRect(x, y, w, 1);
-    if (x + w > 64) g.fillRect(x - 64, y, w, 1);
-  }
-  for (let i = 0; i < 14; i++) {
-    g.fillStyle = '#a8e0f4';
-    const x = Math.floor(r() * 62),
-      y = Math.floor(r() * 64);
-    g.fillRect(x, y, 2, 1);
-  }
-  const t = nearest(Texture.from(c));
-  t.source.addressMode = 'repeat';
-  return t;
 }
 
 /** A text on a banner (start, finish). */
@@ -351,7 +326,7 @@ export class RiverWorld {
         indices: new Uint32Array(idx),
       });
       this.waterMat = new FlatMaterial({
-        baseColorTexture: waterTexture(),
+        baseColorTexture: tileTexture('water'),
         uvTransform: this.waterUv,
         doubleSided: true,
       });
