@@ -47,3 +47,9 @@ round rings out first.
 `roundOver()` the way the banner does: a win only if one side – a player or a team – beat another.
 Somebody playing Bombenstimmung alone who blows themselves up is the last one standing for the
 server, but hears no victory.
+
+## Own tones and noises
+
+`audio.tone()` and `audio.noise()` play now unless told otherwise. `t` is the time of the audio
+context, for notes one after the other: `audio.ctx.currentTime + 0.1`. A `t` in the past (`t: 0`)
+means now.
