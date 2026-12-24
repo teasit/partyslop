@@ -392,7 +392,8 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
       itemIcon.dataset.e = want;
       clear(itemIcon).append(want ? api.emojiImg(want, 40) : '');
     }
-    itemUses.textContent = racer.item && racer.uses > 1 ? `×${racer.uses}` : '';
+    const uses = racer.item && racer.uses > 1 ? `×${racer.uses}` : '';
+    if (itemUses.textContent !== uses) itemUses.textContent = uses;
     itemSlot.classList.toggle('rolling', racer.rolling);
     itemBtn.classList.toggle('empty', !racer.item);
   };
@@ -406,7 +407,13 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
     toastTimer = setTimeout(() => toast.classList.remove('show'), 1800);
   }
 
-  let lastHud = '';
+  // (what the HUD shows: the page is only touched when something is new)
+  let shownPlace = 0;
+  let shownSpeed = -1;
+  let shownLapText = '';
+  let shownSec = '';
+  let shownLvl = '';
+  let shownAngle = '';
   let shownLap = -2;
   let honour = false;
   let goShown = false;
@@ -419,8 +426,11 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
     if (n < 0) {
       const sec = Math.ceil(-n / 1000);
       if (sec < counted) sound.count((counted = sec));
-      big.textContent = n > -3000 ? String(sec) : '';
-      big.className = 'kt-big count';
+      const text = n > -3000 ? String(sec) : '';
+      if (text !== shownSec) {
+        big.textContent = shownSec = text;
+        big.className = 'kt-big count';
+      }
     } else if (!goShown) {
       goShown = true;
       big.textContent = t('kart.hud.go');
@@ -440,15 +450,18 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
       shownLap = lap;
     }
     const place = standing ? standing[1] : myIdx + 1;
-    const txt = `${place}|${lap}|${Math.round(speedOf(racer.k) * 3.6)}`;
-    if (txt !== lastHud) {
-      lastHud = txt;
-      placeEl.textContent = t('kart.hud.place', { n: place });
-      lapEl.textContent = racer.finished ? '🏁' : t('kart.hud.lap', { n: lap + 1, total: d.laps });
-      speedEl.textContent = `${Math.round(speedOf(racer.k) * 3.6)} km/h`;
+    if (place !== shownPlace)
+      placeEl.textContent = t('kart.hud.place', { n: (shownPlace = place) });
+    const lapText = racer.finished ? '🏁' : t('kart.hud.lap', { n: lap + 1, total: d.laps });
+    if (lapText !== shownLapText) lapEl.textContent = shownLapText = lapText;
+    const speed = Math.round(speedOf(racer.k) * 3.6);
+    if (speed !== shownSpeed) speedEl.textContent = `${(shownSpeed = speed)} km/h`;
+    const lvl = String(racer.k.drift ? racer.k.driftLvl : -1);
+    if (lvl !== shownLvl) pad.dataset.lvl = shownLvl = lvl;
+    if (wheel) {
+      const angle = `${Math.round(Math.max(-90, Math.min(90, wheel.angle)))}deg`;
+      if (angle !== shownAngle) wheelIcon.style.setProperty('--a', (shownAngle = angle));
     }
-    pad.dataset.lvl = String(racer.k.drift ? racer.k.driftLvl : -1);
-    if (wheel) wheelIcon.style.setProperty('--a', `${Math.max(-90, Math.min(90, wheel.angle))}deg`);
     if (racer.rolling) {
       const face = Math.floor(roll);
       roll += 0.3;
@@ -525,6 +538,8 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
     drawItem();
   };
 
+  /** the karts for the sound (null: not on the road) */
+  const heard = new Map<string, Kart | null>([[d.me, racer.k]]);
   let alive = true;
   scene.ready.then(() => {
     if (!alive) return;
@@ -541,7 +556,12 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
       racer.frame(n, dt, inp);
       scene.tick(dt);
       scene.setKart(d.me, racer.k, dt);
-      for (const [pid, r] of racer.others) scene.setKart(pid, r.has ? r.shown : null, dt);
+      heard.set(d.me, racer.k);
+      for (const [pid, r] of racer.others) {
+        const k = r.has ? r.shown : null;
+        heard.set(pid, k);
+        scene.setKart(pid, k, dt);
+      }
       scene.setBoxes(racer.boxes, n, dt);
       scene.setHazards(racer.hazards.values(), n);
       const v = speedOf(racer.k);
@@ -549,13 +569,7 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
         fov: 60 + Math.min(14, v * 0.3) + (racer.k.boostT > 0 || racer.k.jetT > 0 ? 6 : 0),
       });
       events();
-      sound.frame(dt, [
-        [d.me, racer.k],
-        ...[...racer.others].map(([pid, r]): [string, Kart | null] => [
-          pid,
-          r.has ? r.shown : null,
-        ]),
-      ]);
+      sound.frame(dt, heard);
       hud(n, dt);
     });
   });

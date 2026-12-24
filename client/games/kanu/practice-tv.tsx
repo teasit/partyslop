@@ -33,22 +33,18 @@ export function training(root: HTMLElement, d: View, api: HostApi<KanuTypes>) {
   let world: RiverWorld | null = null;
   stage.ready.then(() => {
     if (stage.destroyed) return;
-    world = new RiverWorld(spot.course, stage.view);
+    world = new RiverWorld(spot.course, [stage.view]);
     const boat = world.addBoat(d.boat, new Map([[pid, api.player(pid)]]));
+    let first = true;
     stage.onFrame((dt) => {
       const eye = cam.update(stage.view, { x: spot.x, y: spot.y, h: spot.h, v: 0 }, 1, dt);
       const pose = poses.at(d.boat.team, performance.now());
-      if (pose) boat.set(pose, eye, dt, world!.clock);
-      world!.update(dt);
+      if (pose) boat.set(pose, [eye], dt, world!.clock);
+      if (first) world!.warm(d.boat.team);
+      first = false;
+      world!.update(dt, [eye]);
     });
   });
-  // the avatar is painted late: refresh its texture a few times
-  let refreshes = 0;
-  const refresher = setInterval(() => {
-    for (const b of world?.boats.values() ?? []) b.refresh();
-    if (++refreshes >= 6) clearInterval(refresher);
-  }, 1000);
-
   const draw = () => {
     const { step, test, n, total, saved } = view;
     panel.className = `kn-train panel ${step}`;
@@ -107,8 +103,8 @@ export function training(root: HTMLElement, d: View, api: HostApi<KanuTypes>) {
     },
     destroy() {
       clearInterval(timer);
-      clearInterval(refresher);
       stage.destroy();
+      stage.ready.then(() => world?.destroy());
     },
   };
 }

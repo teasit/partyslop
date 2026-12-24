@@ -34,6 +34,8 @@ const FEED_MAX = 4;
  * straight to them, for as long as it lasts
  */
 const FOCUS_MIN_MS = 4000;
+/** the dots on the map move this often (s): they crawl, every frame would be the same picture */
+const MAP_STEP_S = 0.05;
 /** karts heard at the same time */
 const VOICES = 4;
 /** how tense the music is: from the start to the leader's final lap */
@@ -205,7 +207,12 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
       ),
     );
   };
+  let shownBoard = '';
+  /** (called with every row of standings: draws only what is new) */
   const drawBoard = () => {
+    const key = JSON.stringify([standings, focus, d.order.map((pid) => api.player(pid))]);
+    if (key === shownBoard) return;
+    shownBoard = key;
     drawTeams();
     const rows = d.order
       .map((pid, i) => ({ pid, st: standings[i] }))
@@ -249,8 +256,30 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
     setTimeout(() => (big.textContent = ''), 1800);
   };
 
+  const f = newFrame();
+  let mapWait = 0;
+  const drawDots = () => {
+    dg.clearRect(0, 0, dots.width, dots.height);
+    dg.lineWidth = 2;
+    dg.strokeStyle = '#140c1c';
+    for (const [pid, r] of karts) {
+      if (!r.has) continue;
+      const k = r.shown;
+      const p = k.air ? { x: k.p[0], z: k.p[2] } : track.toWorld(k.s, k.d, 0, f);
+      const [x, y] = at(p.x, p.z);
+      dg.beginPath();
+      dg.arc(x, y, pid === focus ? 7 : 5, 0, Math.PI * 2);
+      dg.fillStyle = api.player(pid).color || '#fff';
+      dg.fill();
+      dg.stroke();
+    }
+  };
+
+  /** the karts for the sound (null: not on the road) */
+  const heard = new Map<string, Kart | null>();
   let goShown = false;
   let counted = 4;
+  let shownSec = '';
   let alive = true;
   scene.ready.then(() => {
     if (!alive) return;
@@ -259,7 +288,9 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
       scene.tick(dt);
       for (const [pid, r] of karts) {
         r.update(dt);
-        scene.setKart(pid, r.has ? r.shown : null, dt);
+        const k = r.has ? r.shown : null;
+        heard.set(pid, k);
+        scene.setKart(pid, k, dt);
       }
       scene.setBoxes(boxes, n, dt);
       for (const x of hazards.values()) {
@@ -289,7 +320,6 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
       if (fk?.has) scene.chase(fk.shown, dt, { back: 7, high: 2.6, fov: 64 });
       else {
         // before the first rows: the grid from behind
-        const f = newFrame();
         const g = track.grid(0);
         const p = track.toWorld(g.s - 14, 0, 6, f);
         const cam = scene.stage.view.camera;
@@ -297,16 +327,16 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
         const q = track.toWorld(g.s + 6, 0, 0, f);
         cam.lookAt(q);
       }
-      sound.frame(
-        dt,
-        [...karts].map(([pid, r]): [string, Kart | null] => [pid, r.has ? r.shown : null]),
-      );
+      sound.frame(dt, heard);
       // countdown
       if (n < 0) {
         const sec = Math.ceil(-n / 1000);
         if (sec < counted) sound.count((counted = sec));
-        big.textContent = n > -3000 ? String(sec) : '';
-        big.className = 'kt-big count';
+        const text = n > -3000 ? String(sec) : '';
+        if (text !== shownSec) {
+          big.textContent = shownSec = text;
+          big.className = 'kt-big count';
+        }
       } else if (!goShown) {
         goShown = true;
         big.textContent = t('kart.hud.go');
@@ -314,21 +344,9 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
         setTimeout(() => (big.textContent = ''), 1000);
         if (n < 500) sound.count(0);
       }
-      // the map
-      dg.clearRect(0, 0, dots.width, dots.height);
-      for (const [pid, r] of karts) {
-        if (!r.has) continue;
-        const k = r.shown;
-        const f = newFrame();
-        const p = k.air ? { x: k.p[0], z: k.p[2] } : track.toWorld(k.s, k.d, 0, f);
-        const [x, y] = at(p.x, p.z);
-        dg.beginPath();
-        dg.arc(x, y, pid === focus ? 7 : 5, 0, Math.PI * 2);
-        dg.fillStyle = api.player(pid).color || '#fff';
-        dg.fill();
-        dg.lineWidth = 2;
-        dg.strokeStyle = '#140c1c';
-        dg.stroke();
+      if ((mapWait -= dt) <= 0) {
+        mapWait = MAP_STEP_S;
+        drawDots();
       }
     });
   });

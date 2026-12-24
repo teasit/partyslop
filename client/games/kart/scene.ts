@@ -4,10 +4,12 @@
  * (skid.ts) and the karts (model.ts) with their drivers: the players' pixel avatars, who sit at the
  * wheel and turn round to the camera for an emote.
  *
- * The whole static track is one mesh (one draw call, and one for what glows); the boost pads are a
- * few glowing meshes of their own, animated by their materials.
+ * The world and the karts share one material with cheap light (lowpoly.ts); the world is a few meshes,
+ * of which only those in the picture are drawn. A frame uploads and draws only what there is: no
+ * empty particle systems, no karts behind the camera.
  */
 import {
+  BurstParticles,
   Billboard,
   Container3D,
   Effects,
@@ -22,8 +24,8 @@ import {
   shakeCamera,
   softDot,
   type Geometry3D,
+  type ShaderBit,
 } from '/js/common/3d/index.js';
-import { ParticleSystem3D } from '/js/common/3d/pixi3d-extras.js';
 import type { Look } from '/js/common/pixel.js';
 import { HeadEmotes } from '/js/common/head-emotes.js';
 import { Shake } from '/js/common/shake.js';
@@ -37,11 +39,12 @@ import {
 } from './model.js';
 import { JetModel, jetShapes, type JetShapes } from './jet.js';
 import { SkidMarks, type Skid } from './skid.js';
-import { CHEVRONS, landGeometry, padGeometry, trackGeometry } from './world.js';
+import { LowPolyMaterial } from './lowpoly.js';
+import { CHEVRONS, padShapes, worldGeometry } from './world.js';
 import { newFrame, type Track } from '/shared/games/kart/track.js';
 import { newPose, poseOf, type Kart } from '/shared/games/kart/physics.js';
 import { BAZOOKA_S } from '/shared/games/kart/bazooka.js';
-import { JET_S, jetAt, type Jet } from '/shared/games/kart/jet.js';
+import { JET_FIRE, JET_S, jetAt, type Jet } from '/shared/games/kart/jet.js';
 import { hazardAt, ROCKET_LOAD_MS, type Hazard, type RaceTeam } from '/shared/games/kart.js';
 import { turnAt } from '/shared/avatar/rig.js';
 import type { Emote } from '/shared/protocol.js';
@@ -69,6 +72,41 @@ const EMOTE_DIST = 60;
 const MUZZLE_S = 0.3;
 /** a puff of rocket smoke every … m */
 const SMOKE_STEP = 0.7;
+/** a kart this far behind the camera (m) is not in the picture: only its state goes on */
+const BEHIND = 3;
+/** item boxes turn up to this far away (m): beyond it nobody sees it */
+const BOX_TURN_DIST = 110;
+/** what may only show later in a race is in the picture for this long at the start, a dot in size (s) */
+const WARM_S = 0.3;
+/** a kart's hop on the road, not in step with the others' */
+const BUMP_PHASE = 2.4;
+
+/** The arrows of the boost pads: `light` runs along them (1: once through a pad), orange → yellow → white. */
+const runningLight: ShaderBit = {
+  name: 'kartRunningLight',
+  bindings: { material: { light: 'f32' } },
+  attributes: { aColor: 'float32x4' },
+  interStage: { vGlow: 'vec3<f32>' },
+  gl: {
+    vertex: {
+      end: `{
+        // 1 where the light is, fading behind it
+        float x = max(0.0, 1.0 - fract(material.light - aColor.r) * 1.5);
+        vGlow = vec3(1.0, 0.44 + 0.56 * min(1.0, x * 1.4), 0.88 * max(0.0, x * 2.0 - 1.0));
+      }`,
+    },
+    fragment: { material: 'albedo = decodeColor(vGlow);' },
+  },
+  gpu: {
+    vertex: {
+      end: `{
+        let x = max(0.0, 1.0 - fract(material.light - input.aColor.r) * 1.5);
+        output.vGlow = vec3<f32>(1.0, 0.44 + 0.56 * min(1.0, x * 1.4), 0.88 * max(0.0, x * 2.0 - 1.0));
+      }`,
+    },
+    fragment: { material: 'albedo = decodeColor(input.vGlow);' },
+  },
+};
 /** the afterburner: a cloud every … m, and that far behind the kart (m) */
 const JET_SMOKE = 1.2;
 const JET_TAIL = 6;
@@ -80,6 +118,8 @@ const JET_DUCK = 3.7;
 const JET_DUCK_FROM = 34;
 
 interface KartNode {
+  /** counts the karts */
+  i: number;
   node: Container3D;
   model: KartModel;
   flames: Mesh3D[];
@@ -199,6 +239,14 @@ function quatOf(
   return [(m02 + m20) / s, (m12 + m21) / s, 0.25 * s, (m10 - m01) / s];
 }
 
+const SPARK = { baseColor: 0xffffff, fog: false };
+const SHIELD = { baseColor: 0x3ee0d0, alphaMode: 'blend', alpha: 0.3, fog: false } as const;
+
+/** a new colour goes to the graphics chip, the same one need not */
+function paint(m: FlatMaterial, color: number) {
+  if (m.baseColor !== color) m.baseColor = color;
+}
+
 /** The item box: a cube with stripes. */
 function boxGeometry(): Geometry3D {
   const g = new Geo();
@@ -248,23 +296,45 @@ export class KartScene {
   boxMeshes = new Map<number, Mesh3D>();
   hazNodes = new Map<number, HazardNode>();
   fx!: Effects;
-  sparks!: ParticleSystem3D;
-  smoke!: ParticleSystem3D;
+  sparks!: BurstParticles;
+  smoke!: BurstParticles;
   private skids!: SkidMarks;
   private heads = new HeadEmotes();
-  private pads: { chevrons: FlatMaterial[]; curtain: FlatMaterial } | null = null;
+  private pads: { chevrons: FlatMaterial; curtain: FlatMaterial } | null = null;
   private shake = new Shake();
   root!: Container3D;
   private geos!: Record<'rocket' | 'oil' | 'barrel' | 'flame', Geometry3D>;
   private flat!: FlatMaterial;
-  private jetGeos: JetShapes | null = null;
-  private jetSmoke: ParticleSystem3D | null = null;
-  mat!: PhongMaterial;
-  /** camera state */
-  cam = { x: 0, y: 0, z: 0, ux: 0, uy: 1, uz: 0, lx: 1, ly: 0, lz: 0, slip: 0, init: false };
+  mat!: LowPolyMaterial;
+  private jetSmoke!: BurstParticles;
+  private jetShapes!: JetShapes;
+  /** made before the race, for the first kart that gets one */
+  private spareJet: JetModel | null = null;
+  /** camera state (l: its left; e, f: from where and which way the picture is taken) */
+  cam = {
+    x: 0,
+    y: 0,
+    z: 0,
+    ux: 0,
+    uy: 1,
+    uz: 0,
+    lx: 1,
+    ly: 0,
+    lz: 0,
+    slip: 0,
+    ex: 0,
+    ey: 0,
+    ez: 0,
+    fx: 0,
+    fy: 0,
+    fz: 1,
+    init: false,
+  };
   o: SceneOptions;
   t = 0;
   private pose = newPose();
+  private boxTurn = 0;
+  private warm: Container3D | null = null;
 
   constructor(o: SceneOptions) {
     this.o = o;
@@ -297,28 +367,24 @@ export class KartScene {
   private build() {
     const root = this.stage.view.root;
     this.root = root;
-    const mat = new PhongMaterial({
-      baseColor: 0xffffff,
-      vertexColors: true,
-      flatShading: true,
-      shininess: 4,
-      specularStrength: 0.05,
-      doubleSided: true,
+    const { sky, groundLight, sun } = this.stage.o;
+    const mat = new LowPolyMaterial({
+      sky: sky!,
+      ground: groundLight!,
+      sun: { color: 0xffffff, intensity: 1, ...sun! },
     });
     this.mat = mat;
     this.flat = new FlatMaterial({ baseColor: 0xffffff, vertexColors: true, doubleSided: true });
-    for (const { solid, glow } of [landGeometry(this.track), trackGeometry(this.track)]) {
-      root.addChild(new Mesh3D({ geometry: solid, material: mat }));
-      if (glow) root.addChild(new Mesh3D({ geometry: glow, material: this.flat }));
-    }
+    const pads = padShapes(this.track);
+    for (const geometry of worldGeometry(this.track, pads.plate))
+      root.addChild(new Mesh3D({ geometry, material: mat }));
     this.skids = new SkidMarks(root, this.track);
-    this.buildPads(root);
+    this.buildPads(root, pads);
     this.fx = new Effects(root);
-    this.sparks = new ParticleSystem3D({
+    this.sparks = new BurstParticles({
       parent: root,
       texture: pixelDot(),
       capacity: 260,
-      emitRate: 0,
       blendMode: 'add',
       color: 0xffffff,
       colorEnd: 0xffffff,
@@ -328,11 +394,10 @@ export class KartScene {
       gravity: 9,
       drag: 0.5,
     });
-    this.smoke = new ParticleSystem3D({
+    this.smoke = new BurstParticles({
       parent: root,
       texture: softDot(),
       capacity: 260,
-      emitRate: 0,
       blendMode: 'normal',
       life: [0.5, 1.1],
       speed: [0.1, 0.7],
@@ -344,6 +409,22 @@ export class KartScene {
       colorEnd: 0x8a84a0,
       gravity: -0.5,
       drag: 1.5,
+    });
+    this.jetSmoke = new BurstParticles({
+      parent: root,
+      texture: softDot(),
+      capacity: 220,
+      blendMode: 'normal',
+      life: [0.9, 1.7],
+      speed: [0.3, 1.6],
+      size: [1.1, 1.7],
+      sizeEnd: [3.2, 4.6],
+      alpha: 0.9,
+      alphaEnd: 0,
+      color: 0xffffff,
+      colorEnd: 0xa8a0c0,
+      gravity: -0.8,
+      drag: 1.2,
     });
     const bg = boxGeometry();
     const boxMat = new PhongMaterial({ baseColor: 0xffffff, vertexColors: true, shininess: 30 });
@@ -382,43 +463,53 @@ export class KartScene {
     };
     const sparkG = new SphereGeometry({ radius: 0.075, widthSegments: 6, heightSegments: 4 });
     const shieldG = new SphereGeometry({ radius: 1.3, widthSegments: 14, heightSegments: 10 });
+    const flameMat = new FlatMaterial({
+      baseColor: 0xffffff,
+      vertexColors: true,
+      doubleSided: true,
+      fog: false,
+    });
     const shapes = {
       wheel: wheelGeometry(),
       bazooka: bazookaGeometry(),
       rocket: this.geos.rocket,
       flash: sparkG,
     };
+    // a material's shader is built when it is first drawn, which stops the picture of a weak device:
+    // not in the middle of the race
+    this.warm = new Container3D();
+    this.warm.scale.set(0.001);
+    for (const material of [boxMat, ...(this.pads ? [this.pads.chevrons, this.pads.curtain] : [])])
+      this.warm.addChild(new Mesh3D({ geometry: bg, material }));
+    this.warm.addChild(
+      new Mesh3D({ geometry: flameG, material: this.flat }),
+      new Mesh3D({ geometry: flameG, material: flameMat }),
+      new Mesh3D({ geometry: sparkG, material: new FlatMaterial(SPARK) }),
+      new Mesh3D({ geometry: shieldG, material: new FlatMaterial(SHIELD) }),
+    );
+    this.jetShapes = jetShapes(mat);
+    this.spareJet = new JetModel(this.jetShapes);
+    this.spareJet.set(jetAt(JET_FIRE + 0.2), 0);
+    this.warm.addChild(this.spareJet.node);
+    root.addChild(this.warm);
     for (const d of this.o.drivers) {
       const node = new Container3D();
       const model = new KartModel(d, mat, shapes);
       const flames = PIPES.map((p) => {
-        const m = new Mesh3D({
-          geometry: flameG,
-          material: new FlatMaterial({
-            baseColor: 0xffffff,
-            vertexColors: true,
-            doubleSided: true,
-            fog: false,
-          }),
-        });
+        const m = new Mesh3D({ geometry: flameG, material: flameMat });
         m.position.set(p.x, p.y, p.z);
         m.visible = false;
         model.body.addChild(m);
         return m;
       });
-      const sparkMat = new FlatMaterial({ baseColor: 0xffffff, fog: false });
+      const sparkMat = new FlatMaterial(SPARK);
       const sparks = [-0.6, 0.6].map((x) => {
         const s = new Mesh3D({ geometry: sparkG, material: sparkMat });
         s.position.set(x, 0.1, -0.85);
         s.visible = false;
         return s;
       });
-      const shieldMat = new FlatMaterial({
-        baseColor: 0x3ee0d0,
-        alphaMode: 'blend',
-        alpha: 0.3,
-        fog: false,
-      });
+      const shieldMat = new FlatMaterial(SHIELD);
       const shield = new Mesh3D({ geometry: shieldG, material: shieldMat });
       shield.position.set(0, 0.5, 0);
       shield.visible = false;
@@ -427,6 +518,7 @@ export class KartScene {
       const driver = new Billboard(d.look, 0.95);
       root.addChild(driver.node);
       this.karts.set(d.pid, {
+        i: this.karts.size,
         node,
         model,
         flames,
@@ -452,20 +544,10 @@ export class KartScene {
     }
   }
 
-  private buildPads(root: Container3D) {
+  private buildPads(root: Container3D, g: ReturnType<typeof padShapes>) {
     if (!this.track.pads.length) return;
-    const g = padGeometry(this.track);
-    root.addChild(
-      new Mesh3D({
-        geometry: g.plate,
-        material: new FlatMaterial({ baseColor: 0xffffff, vertexColors: true, doubleSided: true }),
-      }),
-    );
-    const chevrons = g.chevrons.map((geometry) => {
-      const material = new FlatMaterial({ baseColor: 0xffd23f, doubleSided: true, fog: false });
-      root.addChild(new Mesh3D({ geometry, material }));
-      return material;
-    });
+    const chevrons = new FlatMaterial({ doubleSided: true, fog: false, extraBits: [runningLight] });
+    root.addChild(new Mesh3D({ geometry: g.chevrons.build(), material: chevrons }));
     const curtain = new FlatMaterial({
       baseColor: 0xffc040,
       alphaMode: 'blend',
@@ -473,22 +555,14 @@ export class KartScene {
       doubleSided: true,
       fog: false,
     });
-    root.addChild(new Mesh3D({ geometry: g.curtain, material: curtain }));
+    root.addChild(new Mesh3D({ geometry: g.curtain.build(), material: curtain }));
     this.pads = { chevrons, curtain };
   }
 
   /** The light runs along the arrows, the curtain breathes. */
   private glowPads() {
     if (!this.pads) return;
-    this.pads.chevrons.forEach((m, i) => {
-      // 1 where the light is, fading behind it
-      const k = ((((this.t * 9 - i) % CHEVRONS) + CHEVRONS) % CHEVRONS) / CHEVRONS;
-      const x = Math.max(0, 1 - k * 1.5);
-      // orange → yellow → white
-      const g = Math.round(0x70 + (0xff - 0x70) * Math.min(1, x * 1.4)),
-        b = Math.round(0xe0 * Math.max(0, x * 2 - 1));
-      m.baseColor = (0xff << 16) | (g << 8) | b;
-    });
+    this.pads.chevrons.data.light = (this.t * 9) / CHEVRONS;
     this.pads.curtain.alpha = 0.26 + 0.14 * Math.sin(this.t * 7);
   }
 
@@ -497,9 +571,9 @@ export class KartScene {
     const n = this.karts.get(pid);
     if (!n) return;
     const hidden = !k || k.fallT > 0 || (k.ghostT > 0 && Math.floor(this.t * 12) % 2 === 0);
-    n.node.visible = !hidden;
     if (!k || hidden) {
-      this.tracks(pid, k ?? null, 0);
+      n.node.visible = false;
+      this.tracks(n, k ?? null, 0);
       n.driver.set(null);
       this.stage.tags.place(pid, null);
       return;
@@ -534,6 +608,23 @@ export class KartScene {
     const x = p.x + ux * hop,
       y = p.y + uy * hop,
       z = p.z + uz * hop;
+    const c = this.cam;
+    // (one with the afterburner has a tail of fire and smoke in front of it, seen from there)
+    if (
+      c.init &&
+      k.jetT <= 0 &&
+      (x - c.ex) * c.fx + (y - c.ey) * c.fy + (z - c.ez) * c.fz < -BEHIND
+    ) {
+      n.node.visible = false;
+      n.driver.set(null);
+      this.stage.tags.place(pid, null);
+      n.wasAir = k.air;
+      n.bazT += dt;
+      if (n.emote && (n.emoteT += dt) > LOOK_S) n.emote = null;
+      this.tracks(n, k, around);
+      return;
+    }
+    n.node.visible = true;
     n.node.position.set(x, y, z);
     const q = quatOf(lx, ly, lz, ux, uy, uz, fx, fy, fz);
     n.node.quaternion.set(q[0], q[1], q[2], q[3]);
@@ -558,7 +649,7 @@ export class KartScene {
         ? Math.random() * 0.05
         : k.air
           ? 0
-          : Math.sin(this.t * 47 + n.sparks[0].uid) * (k.offroad ? 0.025 : 0.005),
+          : Math.sin(this.t * 47 + n.i * BUMP_PHASE) * (k.offroad ? 0.025 : 0.005),
     });
     for (const m of n.flames) {
       m.visible = boost;
@@ -570,43 +661,38 @@ export class KartScene {
       s.visible = sp;
       if (sp) s.scale.set(0.6 + Math.random() * 0.7 + k.driftLvl * 0.3);
     }
-    if (sp) n.sparkMat.baseColor = MT_COLORS[k.driftLvl];
+    if (sp) paint(n.sparkMat, MT_COLORS[k.driftLvl]);
     n.shield.visible = k.shieldT > 0 || k.rainbowT > 0;
     if (n.shield.visible) {
-      n.shieldMat.baseColor = k.rainbowT > 0 ? hue(this.t * 1.6) : 0x3ee0d0;
-      n.shieldMat.alpha = k.rainbowT > 0 ? 0.42 : 0.3;
+      paint(n.shieldMat, k.rainbowT > 0 ? hue(this.t * 1.6) : 0x3ee0d0);
+      const alpha = k.rainbowT > 0 ? 0.42 : 0.3;
+      if (n.shieldMat.alpha !== alpha) n.shieldMat.alpha = alpha;
     }
     const far = Math.hypot(this.cam.x - x, this.cam.y - y, this.cam.z - z);
     if (far < DUST_DIST) this.dust(n, k, dt, { x, y, z }, [lx, ly, lz], [fx, fy, fz], [ux, uy, uz]);
     n.wasAir = k.air;
-    this.tracks(pid, k, around);
+    this.tracks(n, k, around);
     // the bazooka: fires with a cloud
     const loading = n.bazT < ROCKET_LOAD_MS / 1000;
     n.bazT += dt;
     n.model.bazooka(n.bazT);
     // (the kart's left is +x of the model: the tube is on its right)
-    for (const [i, u, l, f] of [
-      ['x', ux, lx, fx],
-      ['y', uy, ly, fy],
-      ['z', uz, lz, fz],
-    ] as const)
-      n.muzzle[i] = n.node.position[i] + u * 0.94 - l * 0.42 + f * 0.5;
-    if (loading && n.bazT >= ROCKET_LOAD_MS / 1000) this.smoke.spawn(14, { position: n.muzzle });
+    n.muzzle.x = x + ux * 0.94 - lx * 0.42 + fx * 0.5;
+    n.muzzle.y = y + uy * 0.94 - ly * 0.42 + fy * 0.5;
+    n.muzzle.z = z + uz * 0.94 - lz * 0.42 + fz * 0.5;
+    if (loading && n.bazT >= ROCKET_LOAD_MS / 1000) {
+      this.smoke.spawn(14, { position: n.muzzle });
+    }
     // the driver sits in the seat and tilts with it (upside down in a loop); for an emote they turn
     // round and rise a little
     if (n.emote && (n.emoteT += dt) > LOOK_S) n.emote = null;
     const look = n.emote ? turnAt(n.emoteT, LOOK_S) : 0;
     const high = 0.32 + look * 0.16;
-    const seat = {
+    const cam = this.stage.view.camera.position;
+    n.driver.set({
       x: x + ux * high - fx * 0.2,
       y: y + uy * high - fy * 0.2,
       z: z + uz * high - fz * 0.2,
-    };
-    const cam = this.stage.view.camera.position;
-    n.driver.set({
-      x: seat.x,
-      y: seat.y,
-      z: seat.z,
       yaw: { fwd: { x: fx, y: fy, z: fz }, up: { x: ux, y: uy, z: uz } },
       eye: cam,
       dt,
@@ -617,7 +703,9 @@ export class KartScene {
     });
     const dist = (n.dist = Math.hypot(cam.x - x, cam.y - y, cam.z - z));
     const above = pid === this.o.me ? 1.5 : 2;
-    n.head = { x: x + ux * above, y: y + uy * above, z: z + uz * above };
+    n.head.x = x + ux * above;
+    n.head.y = y + uy * above;
+    n.head.z = z + uz * above;
     this.stage.tags.place(
       pid,
       dist < 70 ? { x: x + ux * 1.6, y: y + uy * 1.6, z: z + uz * 1.6 } : null,
@@ -632,24 +720,8 @@ export class KartScene {
       return;
     }
     if (!n.jet) {
-      n.jet = new JetModel(this.mat, (this.jetGeos ??= jetShapes()));
-      this.jetSmoke ??= new ParticleSystem3D({
-        parent: this.root,
-        texture: softDot(),
-        capacity: 220,
-        emitRate: 0,
-        blendMode: 'normal',
-        life: [0.9, 1.7],
-        speed: [0.3, 1.6],
-        size: [1.1, 1.7],
-        sizeEnd: [3.2, 4.6],
-        alpha: 0.9,
-        alphaEnd: 0,
-        color: 0xffffff,
-        colorEnd: 0xa8a0c0,
-        gravity: -0.8,
-        drag: 1.2,
-      });
+      n.jet = this.spareJet ?? new JetModel(this.jetShapes);
+      this.spareJet = null;
       n.model.body.addChild(n.jet.node);
     }
     n.jet.set(j, pitch);
@@ -661,7 +733,7 @@ export class KartScene {
     const cloud = (back: number) => {
       const s = this.track.wrap(k.s - back);
       const p = this.track.toWorld(s, k.d + (Math.random() - 0.5) * 1.6, 0.9 + Math.random(), f);
-      this.jetSmoke?.spawn(1, { position: p });
+      this.jetSmoke.spawn(1, { position: p });
     };
     // it fires: a wall of smoke behind it
     if (n.jetWay < 0) {
@@ -685,15 +757,18 @@ export class KartScene {
 
   /** Item boxes: id → server ms when back; `now` the same clock. */
   setBoxes(boxes: Record<number, number>, now: number, dt: number) {
+    this.boxTurn += dt * 1.6;
     for (const [id, m] of this.boxMeshes) {
       m.visible = this.o.items !== false && (boxes[id] ?? -Infinity) <= now;
-      m.rotation.y += dt * 1.6;
-      m.rotation.x = Math.sin(this.t * 1.3 + id) * 0.3;
+      if (!m.visible) continue;
+      const { x, y, z } = m.position;
+      if (Math.hypot(x - this.cam.x, y - this.cam.y, z - this.cam.z) > BOX_TURN_DIST) continue;
+      m.rotation.set(Math.sin(this.t * 1.3 + id) * 0.3, this.boxTurn, 0);
     }
   }
 
   /** What the rear wheels leave on the ground (null: the kart isn't there). */
-  private tracks(pid: string, k: Kart | null, yaw: number) {
+  private tracks(n: KartNode, k: Kart | null, yaw: number) {
     let mark: Skid | null = null;
     if (k && !k.air && k.fallT <= 0 && k.hop <= 0) {
       const slides = !!k.drift || k.spinT > 0 || k.tumbleT > 0 || (k.boostT > 0 && k.vx < 14);
@@ -708,9 +783,10 @@ export class KartScene {
         mark = { color: 0x08040c, alpha: 0.6, half: 0.13 };
     }
     const a = (k?.psi ?? 0) + yaw;
-    for (const side of [0.62, -0.62]) {
-      const id = `${pid}${side}`;
-      if (!k || !mark) this.skids.wheel(id, 0, 0, null);
+    for (let w = 0; w < 2; w++) {
+      const id = n.i * 2 + w,
+        side = w ? -0.62 : 0.62;
+      if (!k || !mark) this.skids.lift(id);
       else
         this.skids.wheel(
           id,
@@ -861,11 +937,10 @@ export class KartScene {
       const p =
         n.node.visible && n.dist < EMOTE_DIST ? this.stage.view.worldToScreen(n.head) : null;
       if (!p) return 'hidden';
-      // smaller with the distance
-      el.style.setProperty(
-        '--head-emote',
-        `${Math.max(4, Math.min(14, 75 / n.dist)).toFixed(1)}vh`,
-      );
+      // smaller with the distance, in steps: every new size is a new layout of the page
+      const size = `${Math.round(Math.max(4, Math.min(14, 75 / n.dist)) * 2) / 2}vh`;
+      if (el.style.getPropertyValue('--head-emote') !== size)
+        el.style.setProperty('--head-emote', size);
       return [(p.x / width) * 100, (p.y / height) * 100];
     });
   }
@@ -890,7 +965,8 @@ export class KartScene {
       y: at.y + l[1] * side * 0.64 - f[1] * 0.8 + u[1] * 0.1,
       z: at.z + l[2] * side * 0.64 - f[2] * 0.8 + u[2] * 0.1,
     });
-    n.dust += dt * (grass ? 26 : 18);
+    // a slow device gets half of it
+    n.dust += dt * (grass ? 26 : 18) * (this.stage.quality?.lean ? 0.5 : 1);
     for (; n.dust >= 1; n.dust--) {
       const side = Math.random() < 0.5 ? 1 : -1;
       this.fx.dust.spawn(1, {
@@ -1037,6 +1113,14 @@ export class KartScene {
     }
     cam.position.set(eye.x, eye.y, eye.z);
     cam.lookAt(at, up);
+    const l = Math.hypot(at.x - eye.x, at.y - eye.y, at.z - eye.z) || 1;
+    c.ex = eye.x;
+    c.ey = eye.y;
+    c.ez = eye.z;
+    c.fx = (at.x - eye.x) / l;
+    c.fy = (at.y - eye.y) / l;
+    c.fz = (at.z - eye.z) / l;
+    this.warm?.position.set(c.ex + c.fx * 3, c.ey + c.fy * 3, c.ez + c.fz * 3);
     shakeCamera(cam, this.shake.update(dt), 0.5);
     if (o.fov) cam.fov += (o.fov - cam.fov) * Math.min(1, dt * 3);
   }
@@ -1045,6 +1129,14 @@ export class KartScene {
   tick(dt: number) {
     this.t += dt;
     if (!this.fx) return;
+    if (this.warm && this.t > WARM_S) {
+      if (this.spareJet) {
+        this.spareJet.node.visible = false;
+        this.root.addChild(this.spareJet.node);
+      }
+      this.warm.destroy({ children: true });
+      this.warm = null;
+    }
     this.fx.update(dt);
     this.glowPads();
     this.skids.update(dt);

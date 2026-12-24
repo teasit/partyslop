@@ -7,10 +7,13 @@
  *
  * - terrain: a grid mesh over `heightAt` with the ground texture of the map (paths, gardens, water
  *   and tree shadows are painted in), unlit – the hill shading is baked in
- * - everything static that stands (firs, mansion, shacks, hedges, fences, logs, rocks, the well) is
- *   merged into one low-poly mesh with vertex colours: one draw call
+ * - everything static that was built (mansion, shacks, hedges, fences, logs, rocks, the well) is
+ *   merged into low-poly meshes with vertex colours
+ * - both are cut into tiles (`TILES`): a view draws only the tiles in front of its camera and before
+ *   the end of the fog
+ * - the trees are copies of a few shapes (`Props`), left out one by one
  * - players: a camera-facing sprite of their avatar plus a comically oversized 3D camera
- * - fog closes the view at the range of the cameras
+ * - fog closes the view at the range of the cameras; nothing behind it is drawn
  *
  * Built from the 3D kit (client/js/common/3d): Stage3D, Props, Billboard, Effects, heightGrid, trees.
  */
@@ -22,13 +25,14 @@ import {
   Effects,
   FlatMaterial,
   Geo,
+  Matrix4,
   Mesh3D,
   PhongMaterial,
   Props,
   SphereGeometry,
   Sprite3D,
   firstPerson,
-  heightGrid,
+  lineGrid,
   knockout,
   nearest,
   rgbOf,
@@ -65,6 +69,26 @@ export const HAZE = 0xc3d3c4;
 const D2R = Math.PI / 180;
 /** metres of forest drawn around the map */
 const RIM = 14;
+/**
+ * The static forest in tiles, along x and z: many small ones leave out more of what is behind the
+ * camera, but each is a draw call per view.
+ */
+const TILES = { x: 3, z: 2 };
+const TILE_W = MAP_W / TILES.x;
+const TILE_H = MAP_H / TILES.z;
+/** the tile of a point */
+const tileOf = (x: number, z: number) =>
+  Math.max(0, Math.min(TILES.x - 1, Math.floor(x / TILE_W))) +
+  Math.max(0, Math.min(TILES.z - 1, Math.floor(z / TILE_H))) * TILES.x;
+/** The grid lines of tile `i` of `n` over `size` metres. Outside the map the ground goes on level: one cell. */
+function tileLines(i: number, n: number, size: number): number[] {
+  const from = Math.round((i / n) * size),
+    to = Math.round(((i + 1) / n) * size);
+  const lines = Array.from({ length: to - from + 1 }, (_, k) => from + k);
+  if (i === 0) lines.unshift(-RIM);
+  if (i === n - 1) lines.push(size + RIM);
+  return lines;
+}
 /** the height of a player sprite (m) */
 export const AVATAR_H = 1.9;
 /** a blast within this many metres shakes a view (phone and TV) */
@@ -334,7 +358,19 @@ function block(g: Geo, map: SnapMap, b: Rect) {
   }
 }
 
-/** The rim around the map: more forest (no gameplay, only scenery). */
+/** the shapes of the trees around the map: a fir per green, at last a beech and a birch */
+const RIM_FIRS = 3;
+const rimShapes = () =>
+  Array.from({ length: RIM_FIRS + 2 }, (_, v) => {
+    const g = new Geo();
+    if (v < RIM_FIRS) fir(g, 0, 0, 0, v, 1.05, 20 + v, true);
+    else if (v === RIM_FIRS)
+      trees.leafy(g, 0, 0, 0, { height: 8, radius: 2.4, seed: 1, leaf: rgbOf(0x3a7a34) });
+    else trees.birch(g, 0, 0, 0, { height: 9, radius: 1.8, seed: 2 });
+    return g.build();
+  });
+
+/** The rim around the map: more forest (no gameplay, only scenery): x, z and which green. */
 function rimTrees(seed: number): [number, number, number][] {
   const r = rng(seed ^ 0x51f3);
   const out: [number, number, number][] = [];
@@ -369,6 +405,10 @@ interface Body {
   fig: Billboard;
   cam: Container3D;
   lens: Mesh3D;
+  /** seconds walked since the figure was drawn last (nobody looked) */
+  dt: number;
+  /** the ground under the feet, for this place (the same for all views of a frame) */
+  at: { x: number; y: number; h: number };
 }
 
 export interface ForestOptions {
@@ -385,12 +425,13 @@ export function forestStage(o: {
   scale?: number | 'auto';
   fog?: { near: number; far: number };
 }): StageOptions {
+  const fog = o.fog ?? { near: 22, far: 68 };
   return {
     ...o,
     background: HAZE,
     sky: 0xfff3df,
     groundLight: 0x5a6a3a,
-    fog: { color: HAZE, ...(o.fog ?? { near: 22, far: 68 }) },
+    fog: { color: HAZE, ...fog },
     sun: {
       color: 0xffe9c8,
       intensity: 1.3,
@@ -399,7 +440,8 @@ export function forestStage(o: {
     },
     fov: 50,
     near: 0.2,
-    far: 95,
+    // where the fog has swallowed everything there is nothing to draw
+    far: Math.min(95, fog.far),
   };
 }
 
@@ -408,7 +450,7 @@ export class Forest3D {
   map: SnapMap;
   view: View3D;
   bodies = new Map<string, Body>();
-  pickups = new Map<number, { sprite: Sprite3D; kind: PickupKind }>();
+  pickups = new Map<number, { sprite: Sprite3D; kind: PickupKind; ground: number }>();
   hazards = new Map<number, Sprite3D>();
   balls = new Map<number, Mesh3D>();
   fx: Effects;
@@ -424,30 +466,38 @@ export class Forest3D {
     flatShading: true,
     doubleSided: true,
   });
+  /** the firs of the map, and their shapes: as they are, and with fewer branches (`setLean`) */
   firs: Props;
+  private firShapes: Record<'full' | 'lean', Geometry3D[]>;
+  private fog: { near: number; far: number };
+  private lean = false;
 
   constructor(map: SnapMap, view: View3D, o: ForestOptions) {
     this.map = map;
     this.view = view;
+    const { near = 0, far = view.camera.far } = view.fog ?? {};
+    this.fog = { near, far };
     const root = view.root;
     this.fx = new Effects(root);
 
     // the ground: the texture of the TV map stretched over the hills (unlit: the shading is painted in)
     const hAt = (x: number, z: number) => this.ground(x, z);
-    const terrain = heightGrid({
-      x0: -RIM,
-      z0: -RIM,
-      x1: MAP_W + RIM,
-      z1: MAP_H + RIM,
-      height: hAt,
-      uv: (x, z) => [Math.max(0, Math.min(1, x / MAP_W)), Math.max(0, Math.min(1, z / MAP_H))],
-    });
-    root.addChild(
-      new Mesh3D({
-        geometry: terrain,
-        material: new FlatMaterial({ baseColorTexture: nearest(Texture.from(o.ground)) }),
-      }),
-    );
+    const soil = new FlatMaterial({ baseColorTexture: nearest(Texture.from(o.ground, true)) });
+    for (let j = 0; j < TILES.z; j++)
+      for (let i = 0; i < TILES.x; i++)
+        root.addChild(
+          new Mesh3D({
+            geometry: lineGrid(tileLines(i, TILES.x, MAP_W), tileLines(j, TILES.z, MAP_H), {
+              height: hAt,
+              uv: (x, z) => [
+                Math.max(0, Math.min(1, x / MAP_W)),
+                Math.max(0, Math.min(1, z / MAP_H)),
+              ],
+              flat: true,
+            }),
+            material: soil,
+          }),
+        );
 
     const lowPoly = new PhongMaterial({
       baseColor: 0xffffff,
@@ -457,15 +507,17 @@ export class Forest3D {
       specularStrength: 0.05,
     });
     // the firs of the map one by one (the chase camera hides the ones in its way)
-    // six firs (two per green): a forest that doesn't look copied
-    const firGeos = [0, 1, 2, 3, 4, 5].map((v) => {
-      const fg = new Geo();
-      fir(fg, 0, 0, 0, v % 3, 1, v);
-      return fg.build();
-    });
+    // a fir per green: a forest that doesn't look copied
+    const shapes = (low: boolean) =>
+      [0, 1, 2, 3, 4, 5].map((v) => {
+        const fg = new Geo();
+        fir(fg, 0, 0, 0, v % 3, 1, v, low);
+        return fg.build();
+      });
+    this.firShapes = { full: shapes(false), lean: shapes(true) };
     const mapTrees = map.circles.filter((c) => c.kind === 'tree');
     this.firs = new Props(
-      firGeos,
+      this.firShapes.full,
       lowPoly,
       mapTrees.map((c) => ({
         x: c.x,
@@ -476,11 +528,14 @@ export class Forest3D {
         turn: (c.x * 1.7 + c.y * 2.3) % 6.28,
       })),
     );
+    // only the firs in front of the camera are drawn
+    this.firs.mesh.cull = 'gpu';
     root.addChild(this.firs.mesh);
 
-    // everything else that stands: one mesh
-    const g = new Geo();
+    // everything else that stands: one mesh per tile
+    const tiles = Array.from({ length: TILES.x * TILES.z }, () => new Geo());
     for (const c of map.circles) {
+      const g = tiles[tileOf(c.x, c.y)];
       const gy = heightAt(c.x, c.y, map.seed);
       if (c.kind === 'rock')
         g.cone(c.x, gy - 0.3, c.y, c.r * 1.1, c.r * 0.55, c.h + 0.3, 6, C.rock, c.v);
@@ -506,19 +561,28 @@ export class Forest3D {
         );
       }
     }
-    for (const b of map.rects) block(g, map, b);
+    for (const b of map.rects) block(tiles[tileOf((b.x0 + b.x1) / 2, (b.y0 + b.y1) / 2)], map, b);
     if (o.rim !== false) {
       // the rim: mostly firs, now and then a beech or a birch at the edge of the forest
-      rimTrees(map.seed).forEach(([x, z, v], i) => {
-        const y = hAt(x, z);
-        const k = (i * 7919) % 23;
-        if (k === 0)
-          trees.leafy(g, x, y, z, { height: 8, radius: 2.4, seed: i, leaf: rgbOf(0x3a7a34) });
-        else if (k === 1) trees.birch(g, x, y, z, { height: 9, radius: 1.8, seed: i });
-        else fir(g, x, z, y, v, 1.05, i, true);
-      });
+      const rim = new Props(
+        rimShapes(),
+        lowPoly,
+        rimTrees(map.seed).map(([x, z, v], i) => {
+          const k = (i * 7919) % 23;
+          return {
+            x,
+            y: hAt(x, z),
+            z,
+            shape: k < 2 ? RIM_FIRS + k : v,
+            turn: (i * 2.4) % 6.28,
+          };
+        }),
+      );
+      rim.mesh.cull = 'gpu';
+      root.addChild(rim.mesh);
     }
-    root.addChild(new Mesh3D({ geometry: g.build(), material: lowPoly }));
+    for (const g of tiles)
+      if (g.idx.length) root.addChild(new Mesh3D({ geometry: g.build(), material: lowPoly }));
 
     // the giant camera (body + lens), shared geometry
     const cb = new Geo();
@@ -538,6 +602,20 @@ export class Forest3D {
       this.icons.set(kind, t);
     }
     return t;
+  }
+
+  /**
+   * A slow device draws less of the forest: firs with fewer branches, and the fog ends a little
+   * nearer (what is behind it is not drawn).
+   */
+  setLean(lean: boolean) {
+    if (lean === this.lean) return;
+    this.lean = lean;
+    const shapes = this.firShapes[lean ? 'lean' : 'full'];
+    this.firs.items.forEach((p, i) => this.firs.mesh.setGeometryAt(i, shapes[p.shape]));
+    const far = this.fog.far * (lean ? 0.8 : 1);
+    this.view.fog = { type: 'linear', color: HAZE, near: this.fog.near, far };
+    this.view.camera.far = far;
   }
 
   /** The ground height (also outside the map: the height of the edge). */
@@ -565,7 +643,7 @@ export class Forest3D {
     return false;
   };
 
-  /** A player: the avatar is painted asynchronously (see refreshAvatars). */
+  /** A player (the avatar is painted when its pictures have arrived). */
   addPlayer(pid: string, look: AvatarLook) {
     if (this.bodies.has(pid)) return;
     const fig = new Billboard(look, AVATAR_H);
@@ -577,28 +655,76 @@ export class Forest3D {
     cam.position.set(0, 1.0, 0.42);
     fig.gear.addChild(cam);
     this.view.root.addChild(fig.node);
-    this.bodies.set(pid, { fig, cam, lens });
+    this.bodies.set(pid, { fig, cam, lens, dt: 0, at: { x: NaN, y: NaN, h: 0 } });
   }
 
-  /** Repaints the avatar textures (selfies and gear load late). */
-  refreshAvatars() {
-    for (const b of this.bodies.values()) b.fig.refresh();
+  /** The ground under a player's feet. */
+  feet(pid: string, l: Look): number {
+    const at = this.bodies.get(pid)?.at;
+    if (!at) return this.ground(l.x, l.y);
+    if (at.x !== l.x || at.y !== l.y) {
+      at.h = this.ground(l.x, l.y);
+      at.x = l.x;
+      at.y = l.y;
+    }
+    return at.h;
   }
 
-  /** Places a player; `eye` is where the camera of the view is (front or back of the avatar). */
-  setPlayer(pid: string, l: Look | null, eye: { x: number; y: number }, dt = 0) {
+  /** the camera of `sees()`: where it is, where it looks, how far to the side it sees */
+  private eye = { m: new Matrix4(), x: 0, y: 0, z: 0, fx: 0, fy: 0, fz: 1, half: 0, far: 0 };
+
+  /** Call it when the camera of a view has its place: `sees()` answers for this camera. */
+  look() {
+    const { camera: cam, width, height } = this.view;
+    const e = this.eye;
+    const m = cam.getGlobalTransform(e.m).elements;
+    [e.x, e.y, e.z] = [m[12], m[13], m[14]];
+    // a camera looks along its −z
+    const l = Math.hypot(m[8], m[9], m[10]) || 1;
+    [e.fx, e.fy, e.fz] = [-m[8] / l, -m[9] / l, -m[10] / l];
+    // the corners of the picture, and a little more: a name reaches further than its player
+    e.half = Math.atan(Math.tan((cam.fov * D2R) / 2) * Math.hypot(1, width / height)) + 0.15;
+    e.far = cam.far;
+  }
+
+  /** Could the camera see a player here (x, ground height, y), their name included? */
+  sees(x: number, h: number, y: number): boolean {
+    const e = this.eye;
+    const dx = x - e.x,
+      dy = h + 1 - e.y,
+      dz = y - e.z;
+    const d = Math.hypot(dx, dy, dz);
+    // (a ball of 2 m around the middle of the figure)
+    if (d < 3) return true;
+    const along = dx * e.fx + dy * e.fy + dz * e.fz;
+    return along - 2 < e.far && Math.acos(along / d) - Math.asin(2 / d) < e.half;
+  }
+
+  /** Time passes for a player's walk: once per frame, however many views show them (or none). */
+  walk(pid: string, dt: number) {
+    const b = this.bodies.get(pid);
+    if (b) b.dt += dt;
+  }
+
+  /**
+   * Places a player; `eye` is where the camera of the view is (front or back of the avatar); null:
+   * not in this view.
+   */
+  setPlayer(pid: string, l: Look | null, eye: { x: number; y: number }) {
     const b = this.bodies.get(pid);
     if (!b) return;
     if (!l) return b.fig.set(null);
+    const walked = b.dt;
+    b.dt = 0;
     const ko = l.status === 'down' ? knockout(l.downT ?? 1, STATUS_MS.down / 1000) : null;
     b.fig.set({
       x: l.x,
-      y: this.ground(l.x, l.y),
+      y: this.feet(pid, l),
       z: l.y,
       yaw: l.yaw,
       eye: { x: eye.x, z: eye.y },
       moving: l.moving,
-      dt,
+      dt: walked,
       pace: l.status === 'speed' ? 18 : 11,
       scale: l.status === 'tiny' ? TINY_SCALE * 1.1 : 1,
       lying: l.status === 'slip',
@@ -633,9 +759,10 @@ export class Forest3D {
         alphaCutoff: 0.5,
         height: 0.9,
       });
-      sprite.position.set(x, this.ground(x, y) + 0.9, y);
+      const ground = this.ground(x, y);
+      sprite.position.set(x, ground + 0.9, y);
       this.view.root.addChild(sprite);
-      this.pickups.set(spot, { sprite, kind });
+      this.pickups.set(spot, { sprite, kind, ground });
     }
   }
 
@@ -704,13 +831,51 @@ export class Forest3D {
     this.fx.stars(x, this.ground(x, y) + 1.2, y, 6);
   }
 
+  /**
+   * Draws everything once that turns up during a round, before it begins (`render` draws the view;
+   * nobody gets to see it): the graphics chip has to build a shader for each kind of thing, and on a
+   * weak device the picture stops for a moment while it does.
+   */
+  warm(render: () => void) {
+    const x = MAP_W / 2,
+      z = 5;
+    this.firstPerson(x, z, 90, 0, 50);
+    const at = { x, y: this.ground(x, z) + 1, z: z + 4 };
+    const things = [
+      new Mesh3D({ geometry: this.ballGeo, material: this.ballMat }),
+      ...(['spherical', 'cylindrical'] as const).map(
+        (billboardMode) =>
+          new Sprite3D({
+            texture: this.icon('banana'),
+            billboardMode,
+            alphaMode: 'mask',
+            alphaCutoff: 0.5,
+            height: 0.9,
+          }),
+      ),
+    ];
+    for (const t of things) {
+      t.position.set(at.x, at.y, at.z);
+      this.view.root.addChild(t);
+    }
+    this.fx.bursts.add(at.x, at.y, at.z, 0.1, 0.1, [0xffffff, 0xffffff]);
+    const [first] = this.bodies.keys();
+    const look = { x, y: at.z, yaw: 0, pitch: 0, aiming: false, moving: false, ready: true };
+    // (a cloaked player is see-through: another shader)
+    for (const status of [null, 'cloak'] as const) {
+      if (first) this.setPlayer(first, { ...look, status, dazzled: false }, { x, y: z });
+      render();
+    }
+    for (const t of things) t.destroy();
+    this.fx.bursts.update(1);
+    if (first) this.setPlayer(first, null, { x, y: z });
+  }
+
   update(dt: number) {
     this.clock += dt;
-    for (const p of this.pickups.values()) {
-      const [x, y] = [p.sprite.position.x, p.sprite.position.z];
-      p.sprite.position.y =
-        this.ground(x, y) + 0.75 + Math.abs(Math.sin(this.clock * 2.5 + x)) * 0.25;
-    }
+    for (const { sprite, ground } of this.pickups.values())
+      sprite.position.y =
+        ground + 0.75 + Math.abs(Math.sin(this.clock * 2.5 + sprite.position.x)) * 0.25;
     this.fx.update(dt);
   }
 

@@ -1,9 +1,10 @@
 /**
  * Vollgas – the static world as meshes: the road ribbon with kerbs, grass and barriers, the shortcuts
  * with their signs and ramps, the start line, the boost pads and the landscape (firs, a beach, a
- * volcano). What glows at night goes into a mesh of its own.
+ * volcano).
  */
 import { Geo, rgbOf, shade, type Geometry3D, type RGB } from '/js/common/3d/index.js';
+import { faceted, type Shape } from './lowpoly.js';
 import {
   CUT,
   DS,
@@ -51,10 +52,10 @@ function roadBelow(t: Track, i: number): boolean {
 }
 
 /**
- * The static track: ribbon, kerbs, grass, barriers, start line and arch, pillars. What glows at
+ * The track: ribbon, kerbs, grass, barriers, start line and arch, pillars. What glows at
  * night (kerbs, barriers, centre line) goes into `glow`.
  */
-export function trackGeometry(t: Track): { solid: Geometry3D; glow: Geometry3D | null } {
+function trackShapes(t: Track): Shape[] {
   const g = new Geo();
   const th = t.def.theme;
   const lit = th.night ? new Geo() : g;
@@ -157,22 +158,21 @@ export function trackGeometry(t: Track): { solid: Geometry3D; glow: Geometry3D |
         S + 0.5,
         (r + c) % 2 ? white : rgbOf(0x140c1c),
       );
-  return { solid: g.build(), glow: lit === g ? null : lit.build() };
+  return lit === g ? [{ mesh: g }] : [{ mesh: g }, { mesh: lit, glow: true }];
 }
 
 /**
- * The boost pads. `plate`: a dark bed with bright edges; `chevrons[i]`: the i-th arrow of every pad
- * (one mesh each, so the light can run along them); `curtain`: a sheet of light along both sides,
- * seen from far away.
+ * The boost pads. `plate`: a dark bed with bright edges; `chevrons`: the arrows, their colour is
+ * which one of its pad each is (0 … 1, for the light that runs along them); `curtain`: a sheet of
+ * light along both sides, seen from far away.
  */
-export function padGeometry(t: Track) {
+export function padShapes(t: Track) {
   const f = newFrame();
   const plate = new Geo(),
     curtain = new Geo(),
-    chevrons = Array.from({ length: CHEVRONS }, () => new Geo());
+    chevrons = new Geo();
   const bed = rgbOf(0x3a1020),
-    edge = rgbOf(0xffb020),
-    arrow = rgbOf(0xffffff);
+    edge = rgbOf(0xffb020);
   const ST = 0.5;
   for (const p of t.pads) {
     const mid = (p.d0 + p.d1) / 2;
@@ -203,25 +203,21 @@ export function padGeometry(t: Track) {
     }
     const len = (p.s1 - p.s0) / CHEVRONS,
       hw = (p.d1 - p.d0) / 2 - 0.35;
-    chevrons.forEach((g, i) => {
+    for (let i = 0; i < CHEVRONS; i++) {
       const s = p.s0 + i * len;
       for (const side of [1, -1])
-        g.poly(
+        chevrons.poly(
           [
             onRoad(t, f, s, mid + side * hw, 0.045),
             onRoad(t, f, s + len * 0.55, mid + side * hw, 0.045),
             onRoad(t, f, s + len * 1.25, mid, 0.045),
             onRoad(t, f, s + len * 0.7, mid, 0.045),
           ],
-          arrow,
+          [i / CHEVRONS, 0, 0],
         );
-    });
+    }
   }
-  return {
-    plate: plate.build(),
-    curtain: curtain.build(),
-    chevrons: chevrons.map((g) => g.build()),
-  };
+  return { plate, curtain, chevrons };
 }
 
 /**
@@ -342,6 +338,21 @@ function cutRibbon(t: Track, c: Cut, g: Geo, lit: Geo) {
   lit.poly([a(0.05, 1.28), a(0.95, 1.75), a(0.05, 2.22)], dark);
 }
 
+/** The pieces of the world are about this wide (m): what is out of the picture is not drawn. */
+const PIECE = 80;
+
+/**
+ * Everything that stands still, for the LowPolyMaterial, in a few pieces: the road first, so that the
+ * ground under it is not painted for nothing.
+ */
+export function worldGeometry(t: Track, plate: Geo): Geometry3D[] {
+  return [[...trackShapes(t), { mesh: plate, glow: true }], landShapes(t)].flatMap((shapes) =>
+    faceted(shapes, (x, z, size) =>
+      size > PIECE ? 'wide' : `${Math.floor(x / PIECE)}|${Math.floor(z / PIECE)}`,
+    ),
+  );
+}
+
 // ------------------------------------------------------------------ the landscape
 
 /** The area between the track and a shortcut (as rows of points across it), and is a point in it? */
@@ -447,7 +458,7 @@ function parasol(g: Geo, x: number, y: number, z: number, rnd: () => number) {
 }
 
 /** Ground, plants, rocks, water and lava around the track; what glows goes into `glow`. */
-export function landGeometry(t: Track): { solid: Geometry3D; glow: Geometry3D | null } {
+function landShapes(t: Track): Shape[] {
   const g = new Geo(),
     glow = new Geo();
   const th = t.def.theme;
@@ -641,5 +652,5 @@ export function landGeometry(t: Track): { solid: Geometry3D; glow: Geometry3D | 
       } else g.cone(x, y, z, 1.4 * s, 0.4 * s, 1.1 * s, 5, rgbOf(0x8a7cc0), rnd() * 3);
     });
   }
-  return { solid: g.build(), glow: glow.count ? glow.build() : null };
+  return [{ mesh: g }, { mesh: glow, glow: true }];
 }

@@ -48,9 +48,12 @@ export function mount(root: HTMLElement, api: Api) {
 class Minimap {
   el = h('div.gf-map');
   canvas = document.createElement('canvas');
+  /** the hole with its trees */
   ground: HTMLCanvasElement | null = null;
   hole: Hole | null = null;
   k = 1;
+  /** what the picture shows (map pixels): the same again is not painted again */
+  private shown = '';
   constructor() {
     this.el.append(this.canvas);
   }
@@ -61,6 +64,12 @@ class Minimap {
     this.k = 0.8;
     this.canvas.width = Math.ceil((x1 - x0) * this.k);
     this.canvas.height = Math.ceil((y1 - y0) * this.k);
+    this.shown = '';
+    // the trees as dark dots
+    const c = this.ground.getContext('2d')!;
+    c.fillStyle = '#1d5a26';
+    for (const tr of h.trees)
+      c.fillRect(Math.round((tr.x - x0) * this.k) - 1, Math.round((y1 - tr.y) * this.k) - 1, 3, 3);
   }
   draw(
     balls: { x: number; y: number; color: string; active: boolean }[],
@@ -68,15 +77,16 @@ class Minimap {
   ) {
     const hl = this.hole;
     if (!hl || !this.ground) return;
-    const c = this.canvas.getContext('2d')!;
-    c.imageSmoothingEnabled = false;
-    c.drawImage(this.ground, 0, 0, this.canvas.width, this.canvas.height);
     const { x0, y1 } = hl.bounds;
     const px = (x: number) => Math.round((x - x0) * this.k);
     const py = (y: number) => Math.round((y1 - y) * this.k);
-    // the trees as dark dots
-    c.fillStyle = '#1d5a26';
-    for (const tr of hl.trees) c.fillRect(px(tr.x) - 1, py(tr.y) - 1, 3, 3);
+    let what = aim ? `${aim.x},${aim.y},${aim.deg},${aim.reach}` : '';
+    for (const b of balls) what += `|${px(b.x)},${py(b.y)},${b.color},${b.active}`;
+    if (what === this.shown) return;
+    this.shown = what;
+    const c = this.canvas.getContext('2d')!;
+    c.imageSmoothingEnabled = false;
+    c.drawImage(this.ground, 0, 0, this.canvas.width, this.canvas.height);
     // the aim: a bright line from the ball to the landing zone, with a ring there
     if (aim) {
       const a = (aim.deg * Math.PI) / 180;
@@ -217,13 +227,15 @@ function course(root: HTMLElement, d: V<'course'>, api: Api) {
   let lastShot = 0;
   /** whose turn it is and where their ball lies (a drop moves it within the turn) */
   let turnAt = '';
+  /** the hole on the screen (making one plants 800 trees) */
+  let hole: Hole | null = null;
+  /** the chip with the aim, changed many times a second while somebody turns */
+  const aimChip = h('span.chip.gf-aimchip');
   let poseSt: PoseState = 'idle';
   let aimNow = 0;
   let playingShot: ShotResult | null = null;
   const colors = new Map<string, number>();
   const colorOf = (pid: string) => api.player(pid).color || '#ffffff';
-  const timers: number[] = [];
-  const later = (ms: number, fn: () => void) => timers.push(window.setTimeout(fn, ms));
 
   const drawHoleInfo = (x: V<'course'>, hole: Hole) => {
     append(clear(holeInfo), [
@@ -294,6 +306,7 @@ function course(root: HTMLElement, d: V<'course'>, api: Api) {
     }
     const p = api.player(tn.pid);
     const club = CLUBS[tn.club];
+    aimChip.textContent = aimText(tn.dist, tn.club);
     append(clear(upInfo), [
       faceEl(p, 40),
       h(
@@ -305,7 +318,7 @@ function course(root: HTMLElement, d: V<'course'>, api: Api) {
         ),
       ),
       h('span.chip.gf-clubchip', h('b', club.short), ` ${t(`golf.club.${club.id}`)}`),
-      h('span.chip.gf-aimchip', aimText(tn.dist, tn.club)),
+      aimChip,
       poseSt !== 'idle'
         ? h(
             `span.chip.gf-pose.${poseSt}`,
@@ -449,15 +462,15 @@ function course(root: HTMLElement, d: V<'course'>, api: Api) {
     cur = x;
     for (const pid of x.order) colors.set(pid, parseInt(colorOf(pid).slice(1), 16));
     const holeKey = `${x.seed}:${x.hole}`;
-    const hole = makeHole(x.seed, x.hole);
-    if (holeKey !== loaded) {
+    if (!hole || holeKey !== loaded) {
       loaded = holeKey;
+      const h = (hole = makeHole(x.seed, x.hole));
       map.load(hole);
       playingShot = null;
       turnAt = '';
       hideBanner();
       stage.ready.then(() => {
-        stage.loadHole(x.seed, x.hole);
+        stage.loadHole(h, x.seed);
         if (cur.phase === 'flyover') stage.flyover(FLYOVER_MS);
         aimTurn(cur);
         stage.setOthers(cur.balls, colors, cur.turn?.pid ?? null);
@@ -501,8 +514,6 @@ function course(root: HTMLElement, d: V<'course'>, api: Api) {
     stage.setGolfer(p, tn.lefty);
     stage.aim({ x: b.x, y: b.y }, tn.aimBase + tn.aim, tn.club);
     audio.blip();
-    // selfies and gear arrive late: paint the golfer again a few times
-    for (const ms of [400, 1200, 3000]) later(ms, () => stage.refreshGolfer());
   }
 
   // the map follows the ball in flight
@@ -531,7 +542,7 @@ function course(root: HTMLElement, d: V<'course'>, api: Api) {
       } else if (e.e === 'aim') {
         aimNow = e.aim;
         stage.setAimDeg(tn.aimBase + e.aim);
-        drawUp();
+        aimChip.textContent = aimText(tn.dist, tn.club);
         drawMap();
       } else if (e.e === 'club') {
         cur = { ...cur, turn: { ...tn, club: e.club, aimBase: e.aimBase } };
@@ -543,7 +554,6 @@ function course(root: HTMLElement, d: V<'course'>, api: Api) {
     },
     destroy() {
       clearTimeout(mapRaf);
-      for (const id of timers) clearTimeout(id);
       bar.stop();
       stage.destroy();
     },

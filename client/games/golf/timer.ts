@@ -12,22 +12,34 @@ export interface TimerBar {
 export function timerBar({
   onSecond = null,
 }: { onSecond?: ((sec: number) => void) | null } = {}): TimerBar {
-  const fill = h('div.tbar-fill');
+  // scaled, not resized: that is no work for the page, only for the compositor
+  const fill = h('div.tbar-fill', {
+    style: { transformOrigin: 'left', willChange: 'transform' },
+  });
   const el = h('div.tbar', h('div.tbar-track', fill));
   let raf: number | null = null;
   let endsAt: number | null | undefined = null;
   let total = 1;
   let lastSec: number | null = null;
+  let shown = -1;
+  let color = '';
+  /** in steps of 1/500 (about a pixel): the picture around it stands still most of the time */
+  const show = (f: number) => {
+    const step = Math.round(f * 500) / 500;
+    if (step === shown) return;
+    shown = step;
+    fill.style.transform = `scaleX(${step})`;
+    const c = f < 0.2 ? 'var(--red)' : f < 0.5 ? 'var(--yellow)' : 'var(--cyan)';
+    if (c !== color) fill.style.background = color = c;
+  };
   const loop = () => {
     raf = null;
     if (!endsAt) {
-      fill.style.width = '0%';
+      show(0);
       return;
     }
     const left = Math.max(0, endsAt - serverNow());
-    const f = left / total;
-    fill.style.width = `${f * 100}%`;
-    fill.style.background = f < 0.2 ? 'var(--red)' : f < 0.5 ? 'var(--yellow)' : 'var(--cyan)';
+    show(left / total);
     const sec = Math.ceil(left / 1000);
     if (sec !== lastSec) {
       if (lastSec !== null) onSecond?.(sec);
