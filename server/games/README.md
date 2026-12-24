@@ -226,7 +226,8 @@ only (e.g. the voters of a duel).
 | `kit/training.ts`              | Training mode of sensor games: `saveTraining` / `labelTraining` one JSON file per throw or race in `<DATA_DIR>/<id>-training/`, `cleanSamples` / `cleanEvents` check phone recordings. With `GameDef.training.row` the admin page lists, downloads and deletes (`clearTraining`) them (see Bowling, Kanu-Cup) |
 
 Rules that the screens compute, too (movement, projectiles, zones, levels …), are in
-[`shared/kit/`](../../shared/kit/README.md).
+[`shared/kit/`](../../shared/kit/README.md); each part has its row in the
+[kit table](#kit-at-a-glance) above.
 
 The server runs its TypeScript directly (Node type stripping): only syntax that can simply be
 erased – no `enum`, `namespace` or constructor parameter properties.

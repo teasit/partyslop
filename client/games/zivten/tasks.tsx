@@ -7,6 +7,7 @@ import type { ComponentChildren, ComponentType } from 'preact';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { Emoji } from '/js/ui/components.js';
 import { ARTS, TAG_COLORS, type Art, type MiniGame } from '/shared/games/zivten.js';
+import { shuffled } from '/shared/kit/loot.js';
 import type { PlayerApi } from '/js/common/api.js';
 
 export interface MiniProps {
@@ -17,14 +18,7 @@ export interface MiniProps {
 
 const rand = (n: number) => Math.floor(Math.random() * n);
 const pick = <T,>(a: readonly T[]): T => a[rand(a.length)];
-function shuffled<T>(list: readonly T[]): T[] {
-  const a = [...list];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = rand(i + 1);
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
+const mix = <T,>(list: readonly T[]) => shuffled(list, Math.random);
 const range = (n: number) => Array.from({ length: n }, (_, i) => i);
 
 /** `step(dt)` on every animation frame while the mini game is open. */
@@ -188,7 +182,7 @@ function InOrder({
   parts,
   cls = '',
 }: MiniProps & { text: string; parts: string[]; cls?: string }) {
-  const [mixed] = useState(() => shuffled(range(parts.length)));
+  const [mixed] = useState(() => mix(range(parts.length)));
   const [done, setDone] = useState<number[]>([]);
   const tap = (i: number) => {
     // equal letters are interchangeable
@@ -220,9 +214,7 @@ function InOrder({
   );
 }
 const Gun = (p: MiniProps) => {
-  const [parts] = useState(() =>
-    shuffled([1, 2, 3, 4, 5]).map((n) => p.api.t(`zivten.game.gun.p${n}`)),
-  );
+  const [parts] = useState(() => mix([1, 2, 3, 4, 5]).map((n) => p.api.t(`zivten.game.gun.p${n}`)));
   return <InOrder {...p} text={p.api.t('zivten.game.gun.do')} parts={parts} />;
 };
 const Plate = (p: MiniProps) => {
@@ -232,7 +224,7 @@ const Plate = (p: MiniProps) => {
 
 const WIRES = ['#ff4057', '#ffd23f', '#4a8cff', '#6fdc4a'];
 function Neon({ api, win }: MiniProps) {
-  const [right] = useState(() => shuffled(range(4)));
+  const [right] = useState(() => mix(range(4)));
   const [from, setFrom] = useState<number | null>(null);
   const [done, setDone] = useState<number[]>([]);
   const to = (i: number) => {
@@ -283,7 +275,7 @@ function Neon({ api, win }: MiniProps) {
 }
 
 function Keys({ api, win }: MiniProps) {
-  const [rooms, setRooms] = useState(() => shuffled(range(9)).slice(0, 3));
+  const [rooms, setRooms] = useState(() => mix(range(9)).slice(0, 3));
   const [show, setShow] = useState(true);
   const [n, setN] = useState(0);
   const { oops, say } = useOops(api);
@@ -295,7 +287,7 @@ function Keys({ api, win }: MiniProps) {
   const tap = (r: number) => {
     if (r !== rooms[n]) {
       say(api.t('zivten.game.keys.wrong'));
-      setRooms(shuffled(range(9)).slice(0, 3));
+      setRooms(mix(range(9)).slice(0, 3));
       setN(0);
       setShow(true);
     } else if (n === 2) win();
@@ -360,7 +352,7 @@ function Cash({ api, win }: MiniProps) {
 
 function Cups({ api, win }: MiniProps) {
   /** where each cup stands; the banana is under cup 0 */
-  const [at, setAt] = useState(() => shuffled([0, 1, 2]));
+  const [at, setAt] = useState(() => mix([0, 1, 2]));
   const [phase, setPhase] = useState<'show' | 'mix' | 'pick'>('show');
   const { oops, say } = useOops(api);
   useEffect(() => {
@@ -372,7 +364,7 @@ function Cups({ api, win }: MiniProps) {
     let n = 0;
     const h = setInterval(() => {
       if (n++ >= 6) return setPhase('pick');
-      const [a, b] = shuffled([0, 1, 2]);
+      const [a, b] = mix([0, 1, 2]);
       setAt((x) => x.map((p) => (p === a ? b : p === b ? a : p)));
     }, 430);
     return () => clearInterval(h);
@@ -405,7 +397,7 @@ function Cups({ api, win }: MiniProps) {
 
 const SAUCE = ['🌶️', '🧅', '🌿', '❄️', '🍌', '💶'];
 function Sauce({ api, win }: MiniProps) {
-  const [want] = useState(() => shuffled(range(6)).slice(0, 3));
+  const [want] = useState(() => mix(range(6)).slice(0, 3));
   const [on, setOn] = useState<number[]>([]);
   const { oops, say } = useOops(api);
   const name = (i: number) => api.t(`zivten.game.sauce.i${i + 1}`);
@@ -446,7 +438,7 @@ function Lookout({ api, win }: MiniProps) {
       () =>
         setCars(
           Object.fromEntries(
-            shuffled(range(8))
+            mix(range(8))
               .slice(0, 3)
               .map((c, i) => [c, i === 0 && Math.random() < 0.8 ? '🚓' : pick(['🚕', '🛵', '🛴'])]),
           ),
@@ -540,7 +532,7 @@ function Slots({ api, win }: MiniProps) {
 const LOOKS = ['⚽', '🧦', '🤡', '🛁', '👔'];
 function Bouncer({ api, win }: MiniProps) {
   const [rule] = useState(() => rand(5));
-  const guests = () => shuffled([rule, rule, ...shuffled(range(5).filter((i) => i !== rule))]);
+  const guests = () => mix([rule, rule, ...mix(range(5).filter((i) => i !== rule))]);
   const [line, setLine] = useState(guests);
   const [n, setN] = useState(0);
   const { oops, say } = useOops(api);
@@ -608,7 +600,7 @@ function Pump({ api, win }: MiniProps) {
 function Ink({ api, win }: MiniProps) {
   const [text] = useState(() => api.t(`zivten.game.ink.t${1 + rand(4)}`));
   const [dots] = useState(() =>
-    shuffled(range(10))
+    mix(range(10))
       .slice(0, 8)
       .map((c) => ({ x: 10 + (c % 5) * 20 + rand(8) - 4, y: c < 5 ? 26 + rand(8) : 68 + rand(8) })),
   );
@@ -765,9 +757,7 @@ function Spray({ api, win }: MiniProps) {
 
 /** Make the files about the banana disappear. */
 function Files({ api, win }: MiniProps) {
-  const [files, setFiles] = useState(() =>
-    shuffled([0, 0, 0, 0, ...range(4).map(() => 1 + rand(5))]),
-  );
+  const [files, setFiles] = useState(() => mix([0, 0, 0, 0, ...range(4).map(() => 1 + rand(5))]));
   const { oops, say } = useOops(api);
   const tap = (i: number) => {
     if (files[i] > 0) return say(api.t('zivten.game.files.wrong'));
