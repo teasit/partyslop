@@ -1,7 +1,8 @@
 /**
- * The arena of Hordenalarm on the TV (PixiJS). The map is bigger than the screen: the camera looks
+ * The arena of Hordenalarm (PixiJS). The map is bigger than the screen: on the TV the camera looks
  * at the middle of all players and zooms out when they spread (never further than the whole map),
- * gliding along and stopping at the edges of the map.
+ * gliding along and stopping at the edges of the map. On a phone it stays on the own player
+ * (./phoneview.ts).
  *
  * Seen from a slanted top-down view: blocks have a top face and a front face, and everything that
  * stands (blocks, players, zombies, pickups) is sorted by where it touches the floor, so a zombie
@@ -17,7 +18,8 @@
 import { Container, Graphics, Rectangle, Sprite, Texture } from '/vendor/pixi.mjs';
 import { HeadEmotes } from '/js/common/head-emotes.js';
 import { Stage2D } from '/js/common/stage2d.js';
-import type { AvatarSprite } from '/js/common/pixel.js';
+import type { BaseApi } from '/js/common/api.js';
+import { AvatarSprite } from '/js/common/pixel.js';
 import { viewFor } from '/shared/avatar/rig.js';
 import type { View } from '/shared/items.js';
 import type { Emote } from '/shared/protocol.js';
@@ -45,6 +47,7 @@ import {
   Z_MOVING,
   Z_WINDUP,
   type HallId,
+  type HordeFx,
   type HordeTick,
   type MapId,
   type PickupKind,
@@ -68,8 +71,8 @@ import {
 } from './sprites.js';
 
 /** screen pixels per world unit at zoom 1 */
-const SCALE = 2;
-/** the canvas (16:9) */
+export const SCALE = 2;
+/** the canvas on the TV (16:9) */
 export const VIEW_W = 1792;
 export const VIEW_H = 1008;
 /** room the camera keeps around the players (world units) */
@@ -86,7 +89,13 @@ export interface Look {
   sprite: AvatarSprite;
 }
 
-interface Hero {
+/** How `pid` looks in the arena. */
+export function lookOf(api: Pick<BaseApi, 'player'>, pid: string): Look {
+  const p = api.player(pid);
+  return { pid, color: p.color || '#ff4f9a', sprite: new AvatarSprite(p) };
+}
+
+export interface Hero {
   look: Look;
   tex: Texture;
   /** the view shown (kept near borders so the sprite doesn't flicker) */
@@ -183,6 +192,17 @@ const SHELL: Partial<Record<WeaponId, number>> = {
 
 const hex = (c: string) => parseInt((c || '#ffffff').replace('#', '').slice(0, 6), 16) || 0xffffff;
 
+/** The arena a stage shows, and who plays in it. */
+export interface ArenaDef {
+  map: MapId;
+  w: number;
+  h: number;
+  tiles: string;
+  looks: Look[];
+}
+
+const inArena = (h: Hero) => h.cur[0] > -5;
+
 export class HordeStage extends Stage2D {
   w: number;
   h: number;
@@ -208,6 +228,8 @@ export class HordeStage extends Stage2D {
   decalList: Decal[] = [];
   rings: Ring[] = [];
   tickAt = 0;
+  /** how far between the last two ticks the picture is (0…1) */
+  along = 1;
   shake = 0;
   clock = 0;
   /** the camera: the middle of the view (world units) and the zoom */
@@ -218,14 +240,22 @@ export class HordeStage extends Stage2D {
   /** emotes over the heads */
   heads = new HeadEmotes();
   built = false;
+  /** the boss has its health over its head (the TV has a bar of its own for it) */
+  bossBar = false;
+  /** the size of the canvas */
+  viewW: number;
+  viewH: number;
   /** the look of a furnished map; null: a hall */
   arena: Arena | null = null;
 
   constructor(
     parent: HTMLElement,
-    { map, w, h, tiles, looks }: { map: MapId; w: number; h: number; tiles: string; looks: Look[] },
+    { map, w, h, tiles, looks }: ArenaDef,
+    [viewW, viewH]: [number, number] = [VIEW_W, VIEW_H],
   ) {
-    super(parent, { width: VIEW_W, height: VIEW_H, background: 0x05050c, cls: 'hd-canvas' });
+    super(parent, { width: viewW, height: viewH, background: 0x05050c, cls: 'hd-canvas' });
+    this.viewW = viewW;
+    this.viewH = viewH;
     this.w = w;
     this.h = h;
     this.map = map;
@@ -492,6 +522,30 @@ export class HordeStage extends Stage2D {
 
   // ------------------------------------------------------------------ effects
 
+  /** What an event of the arena looks like (texts and sounds are up to the screen). */
+  show(fx: HordeFx) {
+    switch (fx.e) {
+      case 'shot':
+        return this.muzzle(fx.pid, fx.w);
+      case 'boom':
+        return this.boom(fx.x, fx.y, fx.r);
+      case 'kill':
+        return this.kill(fx.x, fx.y, fx.kind);
+      case 'summon':
+        return this.summon(fx.x, fx.y);
+      case 'pickup':
+        return this.sparkle(fx.x, fx.y, fx.kind === 'med' ? 0xff4057 : 0x6fdc4a);
+      case 'hit':
+      case 'level':
+      case 'revive': {
+        const at = this.heroAt(fx.pid);
+        if (!at) return;
+        if (fx.e === 'hit') this.hit(...at);
+        else this.sparkle(at[0], at[1] - 0.5, fx.e === 'level' ? 0xffd23f : 0x6fdc4a);
+      }
+    }
+  }
+
   burst(
     x: number,
     y: number,
@@ -523,7 +577,7 @@ export class HordeStage extends Stage2D {
   /** A shot: flash at the muzzle, recoil, a shell casing flying out to the side, smoke for the big ones. */
   muzzle(pid: string, w: WeaponId) {
     const h = this.heroes.find((x) => x.look.pid === pid);
-    if (!h || h.cur[0] < -5) return;
+    if (!h || !inArena(h)) return;
     h.flashUntil = this.clock + (w === 'shotgun' || w === 'rifle' ? 0.09 : 0.06);
     h.flashW = w;
     h.kick = 1;
@@ -665,28 +719,40 @@ export class HordeStage extends Stage2D {
 
   heroAt(pid: string): [number, number] | null {
     const h = this.heroes.find((x) => x.look.pid === pid);
-    return h && h.cur[0] > -5 ? h.cur : null;
+    return h && inArena(h) ? h.cur : null;
   }
 
   /** Screen position (0…1) of a point of the map (in tiles), as the camera shows it now – for DOM labels over the stage. */
   rel(x: number, y: number): [number, number] {
     const s = SCALE * this.cam.z;
     return [
-      ((x * T - this.cam.x) * s + VIEW_W / 2) / VIEW_W,
-      ((y * T - this.cam.y) * s + VIEW_H / 2) / VIEW_H,
+      ((x * T - this.cam.x) * s + this.viewW / 2) / this.viewW,
+      ((y * T - this.cam.y) * s + this.viewH / 2) / this.viewH,
     ];
   }
 
   // ------------------------------------------------------------------ the camera
 
-  /** Where the camera wants to be: the middle of the players, zoomed out just enough to see them all. */
-  updateCamera(dt: number, pos: [number, number][]) {
+  /** Where somebody is drawn right now (tiles), one tick behind. */
+  protected drawnAt(o: { prev: [number, number]; cur: [number, number] }): [number, number] {
+    const k = this.along;
+    return [o.prev[0] + (o.cur[0] - o.prev[0]) * k, o.prev[1] + (o.cur[1] - o.prev[1]) * k];
+  }
+
+  /**
+   * Moves the camera on: to the middle of the players standing (or of all of them, when nobody
+   * stands), zoomed out just enough to see them all.
+   */
+  protected updateCamera(dt: number) {
+    const here = this.heroes.filter(inArena);
+    const standing = here.filter((h) => h.flags & P_ALIVE);
+    const pos = (standing.length ? standing : here).map((h) => this.drawnAt(h));
     const mapW = this.w * T,
       // the light of a furnished map ends with its first row
       top = this.arena ? 0 : -WALL_UP,
       mapH = this.h * T;
     // never further out than the whole map
-    const zMin = Math.min(VIEW_W / (mapW * SCALE), VIEW_H / ((mapH - top) * SCALE));
+    const zMin = Math.min(this.viewW / (mapW * SCALE), this.viewH / ((mapH - top) * SCALE));
     let tx = this.cam.x,
       ty = this.cam.y,
       tz = this.cam.z;
@@ -705,8 +771,8 @@ export class HordeStage extends Stage2D {
       ty = (y0 + y1) / 2;
       tz = Math.min(
         1,
-        VIEW_W / ((x1 - x0 + 2 * MARGIN_X) * SCALE),
-        VIEW_H / ((y1 - y0 + 2 * MARGIN_Y) * SCALE),
+        this.viewW / ((x1 - x0 + 2 * MARGIN_X) * SCALE),
+        this.viewH / ((y1 - y0 + 2 * MARGIN_Y) * SCALE),
       );
     }
     tz = Math.max(zMin, Math.min(Math.max(1, zMin), tz));
@@ -724,8 +790,8 @@ export class HordeStage extends Stage2D {
     }
     // keep the view inside the map (or the map in the middle, when the view is bigger)
     const s = SCALE * this.cam.z;
-    const hw = VIEW_W / 2 / s,
-      hh = VIEW_H / 2 / s;
+    const hw = this.viewW / 2 / s,
+      hh = this.viewH / 2 / s;
     this.cam.x = mapW <= hw * 2 ? mapW / 2 : Math.max(hw, Math.min(mapW - hw, this.cam.x));
     this.cam.y =
       mapH - top <= hh * 2 ? (top + mapH) / 2 : Math.max(top + hh, Math.min(mapH - hh, this.cam.y));
@@ -735,8 +801,8 @@ export class HordeStage extends Stage2D {
     const s = SCALE * this.cam.z;
     this.world.scale.set(s);
     this.world.position.set(
-      Math.round(VIEW_W / 2 - this.cam.x * s + sx),
-      Math.round(VIEW_H / 2 - this.cam.y * s + sy),
+      Math.round(this.viewW / 2 - this.cam.x * s + sx),
+      Math.round(this.viewH / 2 - this.cam.y * s + sy),
     );
   }
 
@@ -753,11 +819,7 @@ export class HordeStage extends Stage2D {
 
   override frame(dt: number) {
     this.clock += dt;
-    const k = Math.min(1, (performance.now() - this.tickAt) / TICK_MS);
-    const lerp = (a: [number, number], b: [number, number]): [number, number] => [
-      a[0] + (b[0] - a[0]) * k,
-      a[1] + (b[1] - a[1]) * k,
-    ];
+    this.along = Math.min(1, (performance.now() - this.tickAt) / TICK_MS);
     const gf = Math.floor(this.clock * 3) % 2;
     for (const g of this.gateSprites) g.texture = this.gateTex[gf];
     this.shadows.clear();
@@ -765,22 +827,18 @@ export class HordeStage extends Stage2D {
     this.fx.clear();
     this.glow.clear();
 
-    // the camera: the players standing (or all of them, when nobody stands)
-    const standing = this.heroes.filter((h) => h.cur[0] > -5 && h.flags & P_ALIVE);
-    const follow = (standing.length ? standing : this.heroes.filter((h) => h.cur[0] > -5)).map(
-      (h) => lerp(h.prev, h.cur),
-    );
-    this.updateCamera(dt, follow);
+    this.updateCamera(dt);
 
     if (this.arena) {
-      const seen = this.heroes.filter((h) => h.cur[0] > -5 && h.flags & (P_ALIVE | P_DOWN));
+      const standing = this.heroes.filter((h) => inArena(h) && h.flags & P_ALIVE);
+      const seen = this.heroes.filter((h) => inArena(h) && h.flags & (P_ALIVE | P_DOWN));
       this.arena.update(
         dt,
         seen.map((h) => [h.cur[0] * T, (h.cur[1] + 0.28) * T]),
       );
       this.arena.shine(
         standing.map((h) => {
-          const [x, y] = lerp(h.prev, h.cur);
+          const [x, y] = this.drawnAt(h);
           return { x: x * T, y: (y + 0.28) * T - 14, aim: h.aim };
         }),
       );
@@ -788,8 +846,8 @@ export class HordeStage extends Stage2D {
 
     // the players
     for (const h of this.heroes) {
-      const [x, y] = lerp(h.prev, h.cur);
-      const vis = h.cur[0] > -5;
+      const [x, y] = this.drawnAt(h);
+      const vis = inArena(h);
       const down = !!(h.flags & P_DOWN);
       const alive = !!(h.flags & P_ALIVE);
       h.sprite.visible = vis && (alive || down);
@@ -868,7 +926,7 @@ export class HordeStage extends Stage2D {
 
     // the zombies
     for (const z of this.zombies.values()) {
-      const [x, y] = lerp(z.prev, z.cur);
+      const [x, y] = this.drawnAt(z);
       const dx = z.cur[0] - z.prev[0];
       if (Math.abs(dx) > 0.002) z.face = dx > 0 ? 1 : -1;
       const def = ZOMBIE[z.kind];
@@ -903,9 +961,9 @@ export class HordeStage extends Stage2D {
           .ellipse(fx, feet, def.r * T * 1.4, def.r * T * 0.5)
           .stroke({ color: 0xff3030, width: 2, alpha: 0.8 });
       // big ones show their health
-      if (z.kind === 'brute' && z.hp < 100) {
-        const bw = 28,
-          by = feet - ZLOOK.brute.h - 4;
+      if (z.hp < 100 && (z.kind === 'brute' || (z.kind === 'boss' && this.bossBar))) {
+        const bw = z.kind === 'boss' ? 56 : 28,
+          by = feet - ZLOOK[z.kind].h - 4;
         this.ui.rect(fx - bw / 2 - 1, by - 1, bw + 2, 4).fill({ color: 0x000000, alpha: 0.7 });
         this.ui.rect(fx - bw / 2, by, (bw * z.hp) / 100, 2).fill({ color: 0xff4057 });
       }
@@ -915,7 +973,7 @@ export class HordeStage extends Stage2D {
     for (const p of this.pickups.values())
       p.sprite.position.y = p.y * T + 6 - Math.round(Math.abs(Math.sin(this.clock * 3 + p.x)) * 3);
 
-    this.drawBullets(lerp);
+    this.drawBullets();
 
     // splats on the floor fade out
     this.decals.clear();
@@ -948,7 +1006,7 @@ export class HordeStage extends Stage2D {
     this.heads.update((pid) => {
       const h = this.heroes.find((x) => x.look.pid === pid);
       if (!h) return null;
-      const [x, y] = lerp(h.prev, h.cur);
+      const [x, y] = this.drawnAt(h);
       const [rx, ry] = this.rel(x, y - 2);
       return [rx * 100, Math.max(ry * 100, 6)];
     });
@@ -982,9 +1040,9 @@ export class HordeStage extends Stage2D {
   }
 
   /** Tracers with a glowing, fading trail; the grenade spins, blinks and smokes. */
-  drawBullets(lerp: (a: [number, number], b: [number, number]) => [number, number]) {
+  drawBullets() {
     for (const b of this.bullets.values()) {
-      const [x, y] = lerp(b.prev, b.cur);
+      const [x, y] = this.drawnAt(b);
       const ex = x * T,
         ey = y * T - 10;
       if (b.w === 'launcher') {

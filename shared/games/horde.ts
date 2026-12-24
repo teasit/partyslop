@@ -2,7 +2,8 @@
  * Hordenalarm (game id `horde`): a co-op top-down shooter. Everybody plays on one arena on the TV
  * (seen from a slanted top-down view), the zombies come in waves through the gates, and every
  * fifth wave brings a boss. Kills give XP: levels give more health, more damage and new weapons.
- * The phones are twin-stick pads (left: walk, right: aim and shoot, a button switches weapons).
+ * The phones are twin-stick pads (left: walk, right: aim and shoot, a button switches weapons) and
+ * can show the arena around the own player, too.
  *
  * This file is the world and the contract – shared by the server, the TV, the phones and the bots.
  *
@@ -16,7 +17,7 @@ import { FURNISHED, type FurnishedMap } from './horde-maps.ts';
 
 /** one simulation step (30 per second) */
 export const TICK_MS = 33;
-/** the phones get every n-th tick (their HUD and the bots) */
+/** the phones get every n-th tick (their HUD and the bots); all of them while they show the arena */
 export const PHONE_EVERY = 3;
 /** the countdown before the first wave */
 export const COUNTDOWN_MS = 3000;
@@ -492,7 +493,7 @@ export type HordeHostView =
     };
 
 export type HordePlayerView =
-  | { screen: 'intro'; key: string }
+  | { screen: 'intro'; key: string; map: MapId }
   | {
       screen: 'play';
       key: string;
@@ -506,6 +507,8 @@ export type HordePlayerView =
       waves: number;
       phase: Phase;
       phaseEndsAt: number;
+      /** zombies of this wave still to beat */
+      left: number;
       alive: boolean;
       down: boolean;
       level: number;
@@ -514,12 +517,14 @@ export type HordePlayerView =
       result: 'won' | 'lost' | null;
     };
 
-/** what the phone sends: the two sticks, and the weapon switch */
+/** what the phone sends: the two sticks, the weapon switch, and whether it shows the arena */
 export type HordeMsg =
-  { a: 'in'; mx: number; my: number; ax: number; ay: number } | { a: 'weapon'; d: number };
+  | { a: 'in'; mx: number; my: number; ax: number; ay: number }
+  | { a: 'weapon'; d: number }
+  | { a: 'view'; on: boolean };
 
-export type HordeHostEvent =
-  | ({ e: 'tick' } & HordeTick)
+/** something to see or hear in the arena */
+export type HordeFx =
   | { e: 'shot'; pid: string; w: WeaponId }
   | { e: 'boom'; x: number; y: number; r: number }
   | { e: 'kill'; pid: string | null; kind: ZombieKind; x: number; y: number; pts: number }
@@ -532,8 +537,12 @@ export type HordeHostEvent =
   | { e: 'clear'; n: number }
   | { e: 'summon'; x: number; y: number };
 
+export type HordeHostEvent = ({ e: 'tick' } & HordeTick) | HordeFx;
+
 export type HordePlayerEvent =
   | ({ e: 'tick'; me: MeRow } & HordeTick)
+  /** only to the phones that show the arena */
+  | { e: 'arena'; fx: HordeFx }
   | { e: 'hit' }
   | { e: 'down' }
   | { e: 'revive' }

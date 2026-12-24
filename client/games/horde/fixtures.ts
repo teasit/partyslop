@@ -20,6 +20,7 @@ import {
   type HordePlayerEvent,
   type HordePlayerView,
   type HordeTypes,
+  type MeRow,
   type FurnishedId,
   type MapId,
   type Phase,
@@ -64,15 +65,20 @@ function play(ctx: PreviewCtx, map: MapId, v: Partial<Play> = {}): Play {
   };
 }
 
-/** The players around the middle, shooting; zombies coming from the gates. */
-function tick(ctx: PreviewCtx, map: MapId, { boss = false, down = -1 } = {}): HordeTick {
+/** The players around the middle (or `apart`), shooting; zombies coming from the gates. */
+function tick(
+  ctx: PreviewCtx,
+  map: MapId,
+  { boss = false, down = -1, apart = false } = {},
+): HordeTick {
   const m = buildMap(map);
   const n = ctx.players.length;
   const [sx, sy] = m.spawns[0];
   const p: PlayerRow[] = ctx.players.map((_, i) => {
     const a = (i / Math.max(1, n)) * Math.PI * 2;
-    const x = sx + 0.5 + Math.cos(a) * 1.6,
-      y = sy + 0.5 + Math.sin(a) * 1.2;
+    const far = apart && i ? 8 : 1;
+    const x = sx + 0.5 + Math.cos(a) * 1.6 * far,
+      y = sy + 0.5 + Math.sin(a) * 1.2 * far;
     const level = 1 + ((i * 3) % 8);
     const isDown = i === down;
     return [
@@ -216,8 +222,8 @@ export const fixtures: Fixtures<HordeTypes> = {
 type Pad = Extract<HordePlayerView, { screen: 'play' }>;
 
 /** My pad (I am player 0, level 4: pistol, SMG, shotgun). */
-function pad(ctx: PreviewCtx, v: Partial<Pad> = {}): Pad {
-  const p = play(ctx, 'kreuzung');
+function pad(ctx: PreviewCtx, v: Partial<Pad> = {}, map: MapId = 'kreuzung'): Pad {
+  const p = play(ctx, map);
   return {
     screen: 'play',
     key: p.key,
@@ -231,6 +237,7 @@ function pad(ctx: PreviewCtx, v: Partial<Pad> = {}): Pad {
     waves: p.waves,
     phase: p.phase,
     phaseEndsAt: p.phaseEndsAt,
+    left: p.left,
     alive: true,
     down: false,
     level: 4,
@@ -242,15 +249,19 @@ function pad(ctx: PreviewCtx, v: Partial<Pad> = {}): Pad {
 }
 
 /** A tick with my numbers: [hp, max, weapon, ammo, level, xp, xp to the next level]. */
-const meTick = (ctx: PreviewCtx, me: [number, number, number, number, number, number, number]) =>
-  ({ e: 'tick', me, ...tick(ctx, 'kreuzung') }) as HordePlayerEvent;
+const meTick = (
+  ctx: PreviewCtx,
+  me: MeRow,
+  { map = 'kreuzung', ...o }: { map?: MapId; boss?: boolean; down?: number; apart?: boolean } = {},
+): HordePlayerEvent => ({ e: 'tick', me, ...tick(ctx, map, o) });
 const SHOTGUN = WEAPONS.indexOf('shotgun');
 
 export const phone: PhoneFixtures<HordeTypes> = {
-  intro: { title: 'Intro', view: () => ({ screen: 'intro', key: 'intro' }) },
+  intro: { title: 'Intro', view: () => ({ screen: 'intro', key: 'intro', map: 'kreuzung' }) },
   countdown: {
     title: 'Countdown before the first wave',
     view: (ctx) => pad(ctx, { phase: 'countdown', phaseEndsAt: ctx.now + 2500, wave: 0 }),
+    events: (ctx) => [meTick(ctx, [100, 100, 0, -1, 1, 0, 14])],
   },
   fight: {
     title: 'Fighting: hurt, shotgun with 6 shells, level up',
@@ -258,6 +269,23 @@ export const phone: PhoneFixtures<HordeTypes> = {
     events: (ctx) => [
       meTick(ctx, [38, 140, SHOTGUN, 6, 4, 90, 160]),
       { e: 'level', level: 4, unlock: 'shotgun' },
+    ],
+  },
+  boss: {
+    title: 'Boss wave on a furnished map (Friedhof)',
+    view: (ctx) => pad(ctx, { wave: 5, left: 12 }, 'friedhof'),
+    events: (ctx) => [
+      meTick(ctx, [140, 140, SHOTGUN, 31, 4, 90, 160], { map: 'friedhof', boss: true }),
+      { e: 'arena', fx: { e: 'wave', n: 5, boss: true } },
+    ],
+  },
+  apart: {
+    title: 'Teammates outside the picture, one of them down',
+    players: 4,
+    view: (ctx) => pad(ctx, {}, 'strasse'),
+    events: (ctx) => [
+      meTick(ctx, [120, 140, SHOTGUN, 18, 4, 90, 160], { map: 'strasse', down: 1, apart: true }),
+      { e: 'arena', fx: { e: 'down', pid: ctx.players[1].id } },
     ],
   },
   empty: {
@@ -268,7 +296,7 @@ export const phone: PhoneFixtures<HordeTypes> = {
   down: {
     title: 'Down: waiting for help',
     view: (ctx) => pad(ctx, { down: true }),
-    events: (ctx) => [meTick(ctx, [0, 140, SHOTGUN, 4, 4, 10, 160]), { e: 'down' }],
+    events: (ctx) => [meTick(ctx, [0, 140, SHOTGUN, 4, 4, 10, 160], { down: 0 }), { e: 'down' }],
   },
   break: {
     title: 'Between two waves',
@@ -278,9 +306,11 @@ export const phone: PhoneFixtures<HordeTypes> = {
   won: {
     title: 'All waves survived',
     view: (ctx) => pad(ctx, { phase: 'over', result: 'won', wave: 10 }),
+    events: (ctx) => [meTick(ctx, [90, 140, SHOTGUN, 12, 4, 120, 160])],
   },
   lost: {
     title: 'Overrun',
     view: (ctx) => pad(ctx, { phase: 'over', result: 'lost', wave: 7, down: true }),
+    events: (ctx) => [meTick(ctx, [0, 140, SHOTGUN, 12, 4, 120, 160], { down: 0 })],
   },
 };

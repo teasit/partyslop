@@ -13,6 +13,7 @@ import {
   WIPE_MS,
   type Difficulty,
   type Hero,
+  type HordeFx,
   type HordeMsg,
   type HordeSettings,
   type HordeTypes,
@@ -55,6 +56,8 @@ class Horde extends RoundGame<HordeTypes, HordeSettings> {
   tickN = 0;
   heroesDirty = false;
   heroesAt = 0;
+  /** phones that show the arena */
+  viewers = new Set<string>();
 
   constructor(ctx: Horde['ctx'], s: HordeSettings) {
     super(ctx, s);
@@ -78,7 +81,7 @@ class Horde extends RoundGame<HordeTypes, HordeSettings> {
       map: this.map,
       difficulty: this.s.difficulty,
     });
-    this.ctx.allPlayers(() => ({ screen: 'intro', key: 'intro' }));
+    this.ctx.allPlayers(() => ({ screen: 'intro', key: 'intro', map: this.map }));
     this.after(INTRO_MS, () => this.begin());
   }
 
@@ -96,7 +99,7 @@ class Horde extends RoundGame<HordeTypes, HordeSettings> {
     this.gamePhase = 'fight';
     const plan = wavePlan(this.wave, this.world.survivors.length, this.s.difficulty);
     this.world.startWave(plan, Date.now(), Math.floor(this.wave / BOSS_EVERY));
-    this.ctx.hostEvent({ e: 'wave', n: this.wave, boss: plan.boss });
+    this.show({ e: 'wave', n: this.wave, boss: plan.boss });
     this.broadcast();
     if (plan.boss) {
       this.ctx.moderate({
@@ -119,8 +122,9 @@ class Horde extends RoundGame<HordeTypes, HordeSettings> {
     this.tickN++;
     const t = this.world.tick(now);
     this.ctx.hostEvent({ e: 'tick', ...t });
-    if (this.tickN % PHONE_EVERY === 0)
-      for (const pid of this.world.order)
+    const all = this.tickN % PHONE_EVERY === 0;
+    for (const pid of this.world.order)
+      if (all || this.viewers.has(pid))
         this.ctx.playerEvent(pid, { e: 'tick', ...t, me: this.world.me(pid) });
     if (this.gamePhase === 'fight') {
       if (!this.world.anyAlive()) this.wipe();
@@ -129,20 +133,26 @@ class Horde extends RoundGame<HordeTypes, HordeSettings> {
     if (this.heroesDirty && now - this.heroesAt >= HEROES_MS) this.broadcast();
   }
 
+  /** Something to see in the arena: to the TV and to the phones that show it. */
+  show(fx: HordeFx) {
+    this.ctx.hostEvent(fx);
+    for (const pid of this.viewers) this.ctx.playerEvent(pid, { e: 'arena', fx });
+  }
+
   handle(events: WorldEvent[]) {
     for (const ev of events) {
       switch (ev.e) {
         case 'shot':
-          this.ctx.hostEvent(ev);
+          this.show(ev);
           break;
         case 'boom':
-          this.ctx.hostEvent(ev);
+          this.show(ev);
           break;
         case 'summon':
-          this.ctx.hostEvent(ev);
+          this.show(ev);
           break;
         case 'kill':
-          this.ctx.hostEvent(ev);
+          this.show(ev);
           if (ev.pid) {
             this.addScore(ev.pid, ev.pts);
             this.ctx.stat(ev.pid, 'kills');
@@ -164,29 +174,29 @@ class Horde extends RoundGame<HordeTypes, HordeSettings> {
           this.heroesDirty = true;
           break;
         case 'hit':
-          this.ctx.hostEvent({ e: 'hit', pid: ev.pid });
+          this.show({ e: 'hit', pid: ev.pid });
           this.ctx.playerEvent(ev.pid, { e: 'hit' });
           break;
         case 'level':
-          this.ctx.hostEvent(ev);
+          this.show(ev);
           this.ctx.playerEvent(ev.pid, { e: 'level', level: ev.level, unlock: ev.unlock });
           this.heroesDirty = true;
           this.broadcastPlayer(ev.pid);
           break;
         case 'down':
-          this.ctx.hostEvent(ev);
+          this.show(ev);
           this.ctx.playerEvent(ev.pid, { e: 'down' });
           this.broadcastPlayer(ev.pid);
           break;
         case 'revive':
-          this.ctx.hostEvent(ev);
+          this.show(ev);
           this.ctx.playerEvent(ev.pid, { e: 'revive' });
           if (ev.by && (this.world.byPid.get(ev.by)?.revives ?? 0) >= 3)
             this.ctx.unlock(ev.by, 'medic');
           this.broadcastPlayer(ev.pid);
           break;
         case 'pickup':
-          this.ctx.hostEvent(ev);
+          this.show(ev);
           this.ctx.playerEvent(ev.pid, { e: 'pickup', kind: ev.kind });
           break;
         case 'hud':
@@ -198,7 +208,7 @@ class Horde extends RoundGame<HordeTypes, HordeSettings> {
 
   /** Every zombie of the wave is beaten. */
   clear() {
-    this.ctx.hostEvent({ e: 'clear', n: this.wave });
+    this.show({ e: 'clear', n: this.wave });
     for (const s of this.world.survivors) {
       if (!s.alive) continue;
       this.addScore(s.pid, WAVE_PTS);
@@ -320,6 +330,7 @@ class Horde extends RoundGame<HordeTypes, HordeSettings> {
       waves: this.s.waves,
       phase: this.gamePhase,
       phaseEndsAt: this.phaseEndsAt,
+      left: this.world.left(),
       alive: !!s?.alive,
       down: !!s?.down,
       level: s?.level ?? 1,
@@ -332,7 +343,13 @@ class Horde extends RoundGame<HordeTypes, HordeSettings> {
   // ------------------------------------------------------------------ input
 
   onPlayer(pid: string, msg: HordeMsg) {
-    if (!msg || typeof msg !== 'object' || this.phase !== 'play') return;
+    if (!msg || typeof msg !== 'object') return;
+    if (msg.a === 'view') {
+      if (msg.on === true) this.viewers.add(pid);
+      else this.viewers.delete(pid);
+      return;
+    }
+    if (this.phase !== 'play') return;
     if (msg.a === 'in') this.world.input(pid, num(msg.mx), num(msg.my), num(msg.ax), num(msg.ay));
     else if (msg.a === 'weapon') {
       if (this.world.cycle(pid, Number(msg.d) < 0 ? -1 : 1)) this.broadcastPlayer(pid);
@@ -372,7 +389,8 @@ const horde: GameDef<HordeSettings, HordeTypes> = {
   emoteCooldown: 5000,
   minPlayers: 1,
   maxPlayers: 8,
-  screen: 'shared',
+  // the phones can show the arena themselves (client/games/horde/phoneview.ts)
+  screen: 'helps',
   demo: { waves: 3, map: 'random', difficulty: 'easy' },
   moderator: {
     talk: 0.3,

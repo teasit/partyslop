@@ -5,7 +5,7 @@ Game id `horde` · [Player docs](../../games/hordenalarm.md) · general module c
 
 A co-op top-down wave shooter: everybody on **one shared arena** on the TV (no split screen), seen
 from a slanted view, with their own avatar. The map is bigger than the screen: the camera follows the
-middle of the players. The phones are twin-stick pads. The name,
+middle of the players. The phones are twin-stick pads that can show the arena, too (`screen: 'helps'`). The name,
 art, maps, weapons and rules are our own. Server-side simulation at 30 ticks per second.
 `pausable: false`, `beta: true`, no teams (all co-op), 1–8 players.
 
@@ -18,7 +18,8 @@ art, maps, weapons and rules are our own. Server-side simulation at 30 ticks per
 | [`server/games/horde/index.ts`](../../../server/games/horde/index.ts)         | `Horde`: the tick loop, intro → countdown → wave → break → … → won / overrun, scoring, views, late joins, achievements                                                                                              |
 | [`server/games/horde/bot.ts`](../../../server/games/horde/bot.ts)             | `botInput()` (shoot the nearest zombie in sight, back off, revive, pickups, stay with the group) and `hordeBot` (`GameDef.bot`)                                                                                     |
 | [`client/games/horde/sprites.ts`](../../../client/games/horde/sprites.ts)     | the pixel art drawn into canvases: floor, gates, wall and crate blocks in three neon themes, zombie sheets, guns, pickups                                                                                           |
-| [`client/games/horde/scene.ts`](../../../client/games/horde/scene.ts)         | `HordeStage`: the arena on the TV (PixiJS) – blocks and everything standing sorted by depth, the avatars with guns, zombies, bullets, splats, particles, shake                                                      |
+| [`client/games/horde/scene.ts`](../../../client/games/horde/scene.ts)         | `HordeStage`: the arena (PixiJS) – blocks and everything standing sorted by depth, the avatars with guns, zombies, bullets, splats, particles, shake                                                                |
+| [`client/games/horde/phoneview.ts`](../../../client/games/horde/phoneview.ts) | `PhoneStage`: the same stage on the phone – a camera on the own player, arrows to teammates outside the picture                                                                                                     |
 | [`client/games/horde/host.tsx`](../../../client/games/horde/host.tsx)         | TV: intro, the game (stage, wave + zombies left, boss bar, player cards, banners, labels, sounds)                                                                                                                   |
 | [`client/games/horde/player.tsx`](../../../client/games/horde/player.tsx)     | phone: the twin-stick pad (two `<pp-joystick>`, the ⇄ `<pp-button>`), health / XP / ammo, keyboard, emote strip, vibration                                                                                          |
 | [`client/games/horde/fixtures.ts`](../../../client/games/horde/fixtures.ts)   | TV preview: intro, one player, four with one down, a boss wave with eight, the break, overrun                                                                                                                       |
@@ -37,12 +38,21 @@ until they all fit with a margin of 6 × 4 tiles – never further out than the 
 closer than zoom 1. It glides there (exponential smoothing, zoom a little slower than position) and
 stops at the edges of the map. DOM labels and emotes use `rel()`, which knows the camera.
 
+**On the phone** the arena is under the pad if the player wants it
+([`/js/ui/phoneview.js`](../../../client/js/ui/phoneview.tsx), shared with Bombenstimmung and
+Schlangengrube; when it is on or off: `usePhoneView`). `PhoneStage` extends `HordeStage` with a camera
+of its own (`FollowCam`): the own player is always in the middle, also at the edge of the map, because
+the thumbs cover the corners. The canvas is 12 tiles high at zoom 1 and as wide as the phone; CSS
+scales it. What only the TV shows otherwise: the zombies left (HUD), the boss's health (over its
+head), a new wave, a boss and who is down (toasts), and where the others are (arrows at the edge).
+No sounds: they come from the TV or the lobby's speaker.
+
 Blocks are drawn from a slanted view: a wall is a full-tile top face that reaches 16 units up into
 the tile above, plus a front face where the tile below is no wall. Walls, crates, players, zombies
 and pickups share one container sorted by where they touch the floor, so a zombie behind a wall is
 hidden by it.
 
-**Effects** (all on the TV, nothing on the wire beyond the `shot` / `boom` events): tracers with a
+**Effects** (drawn by the stage – `HordeStage.show(fx)` –, nothing on the wire beyond the events): tracers with a
 glowing core, a white-hot head and a fading trail (long and cyan for the rifle), a muzzle-flash star
 and recoil per shot, shell casings that fly out sideways and bounce on the floor, sparks where a bullet
 ends, green splashes on hits, smoke for the big guns, a spinning, blinking, smoking grenade, and a
@@ -121,8 +131,10 @@ beaten → won; nobody standing → overrun. Then 4.5 s on the TV and the podium
 ```
 phone ── { a: 'in', mx, my, ax, ay } ──▶ World.input      (at most every 16 ms, heartbeat 1 s)
 phone ── { a: 'weapon', d: ±1 }     ──▶ World.cycle
+phone ── { a: 'view', on }              ──▶ Horde.viewers  (shows the arena, or not any more)
 TV     ◀── { e: 'tick', p, z, b, k }        every tick
 phones ◀── { e: 'tick', p, z, b, k, me }    every 3rd tick (own numbers; the bots use the rest)
+viewers ◀── the same every tick, and { e: 'arena', fx }: the TV's events (shot, kill, boom, …)
 ```
 
 Rows: players `[x·100, y·100, aim 0–63, flags, hp, maxHp, weapon, revive %]`, zombies
@@ -144,10 +156,14 @@ tiles or the group (BFS step). Sends the sticks 10 times a second.
 away from its gate), walking and walls, the pistol, levels
 and weapon unlock and running out of ammo, the launcher's burst, pathing around a wall, down and
 revive, a wave through the gates, the boss's charge, the bot; over the network: views, ticks, the
-sticks, the weapon switch, and three bots beating wave 1.
+sticks, the weapon switch, who gets the arena on the phone, and three bots beating wave 1.
+[`test/browser.test.ts`](../../../test/browser.test.ts): the arena on the phone, the own player in
+the middle, with and without a TV.
 
 ## Open questions (first prototype)
 
 - Balance (zombie counts, health, XP curve, drop rates) is a first guess – needs play-testing.
 - Generated maps; destructible crates; placeable things (barricades, mines).
+- The arena on the phone is not tried on real phones yet: 12 tiles, the size of the controls, the
+  battery, and 30 ticks a second (about 1 KB each with many zombies) on a mobile connection.
 - Bigger players counts: 8 avatars + 45 zombies on a weak TV browser (Chromecast) – measure.

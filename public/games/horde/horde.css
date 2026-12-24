@@ -427,6 +427,7 @@
 }
 .hd-pwave {
   font-size: 13px;
+  white-space: nowrap;
   background: rgba(0, 0, 0, 0.6);
   color: #ffd23f;
 }
@@ -649,5 +650,48 @@
   color: rgba(255, 255, 255, 0.4);
   pointer-events: none;
   z-index: 2;
+}
+/* the arena under the pad (.pp-view, phoneview.ts): the own player stays in the middle – the gun and
+   ⇄ share a row below, the texts keep above and below, too */
+.hd-pad .pp-view .hd-canvas {
+  /* scaled by a fraction: even pixels only when smoothed */
+  image-rendering: auto;
+}
+.hd-pad.pp-viewing .hd-center {
+  flex-flow: row wrap;
+  place-content: flex-end center;
+  gap: 4px 14px;
+  pointer-events: none;
+}
+.hd-pad.pp-viewing .hd-center > * {
+  pointer-events: auto;
+}
+.hd-pad.pp-viewing .hd-center pp-button.hd-swap {
+  --pp-btn-size: calc(min(14vw, 17vh) * var(--k));
+}
+.hd-pad.pp-viewing .hd-gunbox {
+  padding: 4px 8px;
+  background: rgba(0, 0, 0, 0.45);
+}
+.hd-pad.pp-viewing .hd-emotes {
+  flex: 0 0 100%;
+  justify-content: safe center;
+}
+.hd-pad.pp-viewing .hd-pgun-name {
+  display: none;
+}
+.hd-pad.pp-viewing .hd-status {
+  top: 15%;
+  max-width: 44%;
+}
+.hd-pad.pp-viewing .hd-toast {
+  top: 15%;
+}
+.hd-pad.pp-viewing:has(.hd-status:not(.hidden)) .hd-toast {
+  top: auto;
+  bottom: 34%;
+}
+.hd-pad.pp-viewing .hd-phud-r {
+  flex: none;
 }
 /* (no portrait layout: the pad is landscapeOnly) */

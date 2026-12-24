@@ -2,11 +2,13 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { useSignal } from '@preact/signals';
 import { useCss, screenRouter } from '/js/common/ui.js';
 import { joystick, padButton } from '/js/common/controller/index.js';
+import { PhoneField, PhoneViewButton, usePhoneView } from '/js/ui/phoneview.js';
 import { screen, useGameEvent, type ScreenProps } from '/js/ui/screen.js';
 import { Face, IconText, PlayerIntro, useMount, useWidget } from '/js/ui/components.js';
 import { EmoteStrip, useListener, usePadMenu, usePadSession } from '/js/ui/pad.js';
 import {
   WEAPONS,
+  type HordeFx,
   type HordeMsg,
   type HordePlayerEvent,
   type HordePlayerView,
@@ -15,7 +17,10 @@ import {
 } from '/shared/games/horde.js';
 import { WeaponIcon } from './host.js';
 import type { PlayerApi } from '/js/common/api.js';
+import { dropArena, prepareArena } from './furnished.js';
 import { HOWTO } from './howto.js';
+import { PhoneStage } from './phoneview.js';
+import { lookOf } from './scene.js';
 
 type Api = PlayerApi<HordeTypes>;
 type View = HordePlayerView;
@@ -32,8 +37,10 @@ const HEARTBEAT = 1000;
 
 /**
  * Phone of Hordenalarm: a twin-stick pad. The left stick walks, the right one aims and shoots
- * (pushed far enough), the button in the middle switches weapons, ⚙ sets up the pad. The arena is on the TV; the
- * phone shows the own health, level, XP and ammo, and buzzes when a zombie bites.
+ * (pushed far enough), the button in the middle switches weapons, ⚙ sets up the pad. The arena is on
+ * the TV, and under the pad with the own player in the middle if the player wants it (📱/📺; without
+ * a TV it starts there). The phone shows the own health, level, XP and ammo, and buzzes when a
+ * zombie bites.
  * On a computer: WASD walks, the arrow keys shoot, Q / E (or Space) switch weapons.
  */
 export function mount(root: HTMLElement, api: Api) {
@@ -41,12 +48,19 @@ export function mount(root: HTMLElement, api: Api) {
     root,
     api,
     { intro: screen(Intro), play: screen(Play) },
-    { cls: 'horde-p', landscape: true },
+    { cls: 'horde-p', landscape: true, onDestroy: dropArena },
   );
 }
 
-function Intro({ api }: Props<'intro'>) {
+function Intro({ data: d, api }: Props<'intro'>) {
   const { t } = api;
+  const view = usePhoneView(api, 'horde');
+  // paint the map while the rules are on the screen (after the first picture of the intro)
+  useEffect(() => {
+    if (!view.on) return;
+    const id = setTimeout(() => prepareArena(d.map), 500);
+    return () => clearTimeout(id);
+  }, [d.map, view.on]);
   return (
     <PlayerIntro
       game="horde"
@@ -211,9 +225,37 @@ function Play({ data: x, api }: Props<'play'>) {
     clearTimeout(toastTimer.current);
     toastTimer.current = setTimeout(() => setToast((o) => o && { ...o, on: false }), 2000);
   };
+
+  // the arena under the pad: the server sends every tick and the effects to the phones that ask
+  // for it (again with every new view: the message may have got lost with the connection)
+  const view = usePhoneView(api, 'horde');
+  const stage = useRef<PhoneStage | null>(null);
+  useLayoutEffect(() => {
+    api.send({ a: 'view', on: view.on });
+  }, [x, view.on]);
+
+  /** what the TV says in big letters */
+  const announce = (fx: HordeFx) => {
+    if (fx.e === 'wave')
+      say(
+        fx.boss
+          ? `${t('horde.board.bossWave', { n: fx.n })} ${t('horde.board.bossHint')}`
+          : t('horde.board.waveStart', { n: fx.n }),
+        fx.boss ? 'bad' : '',
+      );
+    else if (fx.e === 'down' && fx.pid !== x.me)
+      say(t('horde.board.down', { name: api.player(fx.pid).name }), 'bad');
+    else if (fx.e === 'kill' && fx.kind === 'boss') say(t('horde.board.bossDown'), 'good');
+  };
   useGameEvent<HordePlayerEvent>((e) => {
-    if (e.e === 'tick') setMe(e.me);
-    else if (e.e === 'hit') vibrate(35);
+    if (e.e === 'tick') {
+      // (30 a second with the arena on: draw the HUD again only when a number changed)
+      setMe((old) => (old && e.me.every((v, i) => v === old[i]) ? old : e.me));
+      stage.current?.push(e);
+    } else if (e.e === 'arena') {
+      stage.current?.show(e.fx);
+      if (view.on) announce(e.fx);
+    } else if (e.e === 'hit') vibrate(35);
     else if (e.e === 'down') {
       vibrate([250, 80, 250]);
       say(t('horde.player.downToast'), 'bad');
@@ -236,7 +278,8 @@ function Play({ data: x, api }: Props<'play'>) {
 
   let msg = '';
   if (x.result === 'won') msg = t('horde.player.won');
-  else if (x.result === 'lost') msg = t('horde.player.lost', { n: x.wave });
+  else if (x.result === 'lost')
+    msg = t(view.on ? 'horde.board.lost' : 'horde.player.lost', { n: x.wave });
   else if (x.down) msg = t('horde.player.down');
   else if (x.phase === 'break') msg = t('horde.player.break');
   let hp = null;
@@ -246,7 +289,23 @@ function Play({ data: x, api }: Props<'play'>) {
     hp = { r, text: `${h}/${max}`, xp: need ? Math.min(100, (xp / need) * 100) : 100 };
   }
   return (
-    <div class={menu.cls(x.down ? 'hd-pad down' : 'hd-pad')} ref={pad}>
+    <div
+      class={menu.cls(`hd-pad${x.down ? ' down' : ''}${view.on ? ' pp-viewing' : ''}`)}
+      ref={pad}
+    >
+      <PhoneField
+        view={view}
+        stage={stage}
+        make={(box) =>
+          new PhoneStage(box, x.me, {
+            map: x.map,
+            w: x.w,
+            h: x.h,
+            tiles: x.tiles,
+            looks: x.order.map((pid) => lookOf(api, pid)),
+          })
+        }
+      />
       <div class="hd-phud">
         <div class="hd-phud-l">
           <Face p={api.player(x.me)} size={30} />
@@ -273,6 +332,12 @@ function Play({ data: x, api }: Props<'play'>) {
                 })
               : t('horde.board.ready')}
           </span>
+          {view.on && x.phase === 'fight' && (
+            <span class="chip hd-pwave">
+              <IconText text={`🧟 ${x.left}`} />
+            </span>
+          )}
+          <PhoneViewButton view={view} say={say} />
           {menu.gear}
         </div>
       </div>

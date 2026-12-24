@@ -6,7 +6,7 @@
     "waves": "Waves to win (0 = endless)",
     "map": "Map",
     "difficulty": "Difficulty",
-    "how": "Hold your phone sideways: the left stick walks, the right one aims and shoots, the button in the middle switches weapons. On a computer: WASD walks, arrow keys shoot, Q/E switch. Watch the TV!"
+    "how": "Hold your phone sideways: the left stick walks, the right one aims and shoots, the button in the middle switches weapons. On a computer: WASD walks, arrow keys shoot, Q/E switch. 📱/📺 in the top right corner shows the map on your phone, too – without a TV it starts that way."
   },
   "map": {
     "random": "Random",

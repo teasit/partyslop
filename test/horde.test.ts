@@ -437,6 +437,64 @@ describe('horde over the network', () => {
     },
   );
 
+  test(
+    'horde: a phone that shows the arena gets every tick and the effects, the others do not',
+    { timeout: 30_000 },
+    async () => {
+      const { host, phones } = await setupTable(srv, ['Cy', 'Di']);
+      host.send({ t: 'start', gameId: 'horde', settings: { waves: 3, map: 'friedhof' } });
+      const [me, other] = phones;
+      const intro = await me.ws.game('intro');
+      assert.equal(intro.map, 'friedhof', 'the phone can paint the map during the intro');
+      host.send({ t: 'next' });
+      const pv = await me.ws.game('play');
+      const isFx = (e: Msg) => e.e === 'arena';
+      /** the ticks of a second on the phones, as a share of the TV's */
+      const ticks = async () => {
+        const all = [host, ...phones.map((p) => p.ws)];
+        for (const c of all) c.msgs = [];
+        await sleep(1000);
+        const [tv, ...pads] = all.map(
+          (c) => c.msgs.filter((m: Msg) => m.t === 'gameEvent' && m.data.e === 'tick').length,
+        );
+        assert.ok(tv >= 10, `ticks on the TV (${tv})`);
+        return pads.map((n) => n / tv);
+      };
+      me.ws.send({ t: 'game', a: 'view', on: 'yes' });
+      const pads = await ticks();
+      assert.ok(
+        pads.every((n) => n > 0.2 && n < 0.5),
+        `the pads get every third (${pads})`,
+      );
+      me.ws.send({ t: 'game', a: 'view', on: true });
+      await sleep(100);
+      const [all, third] = await ticks();
+      assert.ok(all > 0.85, `every tick for the arena (${all})`);
+      assert.ok(third < 0.5, `still every third for the other phone (${third})`);
+      // what happens in the arena: the wave, and the shots of the others
+      const wave = await me.ws.event((e: Msg) => isFx(e) && e.fx.e === 'wave', 5000, 'wave 1');
+      assert.equal(wave.fx.n, 1);
+      const inWave = await me.ws.game('play', (d: Msg) => d.phase === 'fight');
+      assert.ok(inWave.left > 0, 'zombies left');
+      await sleep(Math.max(0, pv.phaseEndsAt - Date.now()));
+      other.ws.send({ t: 'game', a: 'in', mx: 0, my: 0, ax: 1, ay: 0 });
+      await me.ws.event(
+        (e: Msg) => isFx(e) && e.fx.e === 'shot' && e.fx.pid === other.pid,
+        3000,
+        'a shot of the other player',
+      );
+      assert.equal(await other.ws.event(isFx, 300).catch(() => null), null, 'only who asks');
+      me.ws.send({ t: 'game', a: 'view', on: false });
+      await sleep(200);
+      const off = await ticks();
+      assert.ok(off[0] < 0.5, `switched off (${off[0]})`);
+      host.send({ t: 'abort' });
+      await sleep(200);
+      host.close();
+      for (const p of phones) p.ws.close();
+    },
+  );
+
   test('horde: three bots play one wave to its end', { timeout: 120_000 }, async () => {
     const { host, phones } = await setupTable(srv, ['Bot0', 'Bot1', 'Bot2']);
     const brains = phones.map((p) =>
