@@ -19,6 +19,7 @@ import {
   type PartPose,
   type Placed,
 } from '/shared/models/model.js';
+import { asWritten } from './bits.js';
 import { geometryOf } from './geo.js';
 import { Container3D, FlatMaterial, Mesh3D, PhongMaterial, type Geometry3D } from './pixi3d.js';
 import { Props, type Prop } from './scene.js';
@@ -83,8 +84,8 @@ export class ModelKit {
     shininess: 4,
     specularStrength: 0.05,
   });
-  /** what glows: the same by day and by night */
-  glow = new FlatMaterial({ baseColor: 0xffffff, vertexColors: true });
+  /** what glows: the same by day and by night, with or without fog in the view */
+  glow = new FlatMaterial({ baseColor: 0xffffff, extraBits: [asWritten] });
   private cache = new Map<string, Built>();
   private pale: boolean;
   private nodes = new Set<ModelNode>();
@@ -95,10 +96,15 @@ export class ModelKit {
     this.pale = pale;
   }
 
-  /** A mesh in the look of this kit (null: nothing in it). */
+  /** A mesh in the look of this kit for its `solid` material (null: nothing in it). */
   geometry(m: Mesh): Geometry3D | null {
     if (!m.idx.length) return null;
     return this.pale ? geometryOf(m) : modelGeometry(m);
+  }
+
+  /** … for its `glow` material, which takes the colours as they are. */
+  glowGeometry(m: Mesh): Geometry3D | null {
+    return m.idx.length ? geometryOf(m) : null;
   }
 
   private built(m: Model, o: ModelOptions): Built {
@@ -108,10 +114,10 @@ export class ModelKit {
     const q = buildModel(m, o);
     b = {
       solid: this.geometry(q.solid),
-      glow: this.geometry(q.glow),
+      glow: this.glowGeometry(q.glow),
       parts: q.parts.map((p) => ({
         solid: this.geometry(p.solid),
-        glow: this.geometry(p.glow),
+        glow: this.glowGeometry(p.glow),
         at: p.at,
         motion: p.motion,
       })),
@@ -156,7 +162,7 @@ export class ModelKit {
    */
   scenery(list: Placed[]): ModelNode[] {
     const { solid, glow } = mergePlaced(list.filter((p) => !p.model.parts?.length));
-    this.meshes(this.parent, { solid: this.geometry(solid), glow: this.geometry(glow) });
+    this.meshes(this.parent, { solid: this.geometry(solid), glow: this.glowGeometry(glow) });
     return list.filter((p) => p.model.parts?.length).map((p) => this.add(p.model, p));
   }
 
@@ -169,7 +175,7 @@ export class ModelKit {
       const { solid, glow } = mergePlaced([
         { ...o, model: m, x: 0, z: 0, seed: (o.seed ?? 1) + i },
       ]);
-      return { solid: this.geometry(solid), glow: this.geometry(glow) };
+      return { solid: this.geometry(solid), glow: this.glowGeometry(glow) };
     });
     const list = items.map((p, i) => ({ ...p, shape: i }));
     const props = (kind: 'solid' | 'glow') => {

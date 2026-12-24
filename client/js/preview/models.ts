@@ -5,15 +5,28 @@
  *   ?models=island                 all of them; drag turns, the wheel zooms, a click in the list flies there
  *   ?models=island&model=palm      one model
  *   ?models=island&scene=bay       a scene of the pack
+ *   ?models=island&mood=sunset     a scene (the first one, or &scene=) in a mood of the 3D kit: sky,
+ *                                  ground, water, weather; &seed=2 another land,
+ *                                  &yaw=90 (degrees) another side
+ *   …&fx=portal                    an effect of the kit (fx.ts), again and again; &at=0.5: once, and
+ *                                  the clock stops after half a second
  *   …&night&variant=1&still        by night; another variant; the camera and the parts stand still
+ *   …&bare                         the picture alone, without the list
  */
+import { Ticker } from '/vendor/pixi.mjs';
 import { h } from '../common/dom.js';
 import {
+  Effects,
+  Environment,
   Geo,
+  MOODS,
+  MOOD_NAMES,
   Mesh3D,
   ModelKit,
   Stage3D,
   modelGeometry,
+  moodStage,
+  type MoodName,
   rgbOf,
   type ModelNode,
 } from '../common/3d/index.js';
@@ -53,13 +66,18 @@ export async function gallery(app: HTMLElement, q: URLSearchParams, packs: strin
   const id = q.get('models') || packs[0];
   if (!packs.includes(id)) throw new Error(`no model pack "${id}" (has: ${packs.join(', ')})`);
   const { PACK: pack } = (await import(`/shared/models/packs/${id}.js`)) as { PACK: ModelPack };
-  const sceneDef = pack.scenes?.find((s) => s.id === q.get('scene'));
-  const night = q.has('night') || !!sceneDef?.night;
+  const mood = q.get('mood') as MoodName | null;
+  if (mood && !MOODS[mood]) throw new Error(`no mood "${mood}" (has: ${MOOD_NAMES.join(', ')})`);
+  const sceneDef =
+    pack.scenes?.find((s) => s.id === q.get('scene')) ??
+    (mood && !q.has('model') ? pack.scenes?.[0] : undefined);
+  const night = q.has('night') || !!(mood ? MOODS[mood].night : sceneDef?.night);
   const look = night ? NIGHT : DAY;
-  const still = q.has('still');
+  const still = q.has('still'),
+    bare = q.has('bare');
   document.title = `${pack.title} – Models`;
 
-  const box = h('div', { style: { position: 'fixed', inset: '0 0 0 250px' } });
+  const box = h('div', { style: { position: 'fixed', inset: bare ? '0' : '0 0 0 250px' } });
   app.append(box);
   // the colours as they are
   document.body.classList.remove('scanlines');
@@ -71,17 +89,37 @@ export async function gallery(app: HTMLElement, q: URLSearchParams, packs: strin
     sky: look.light,
     groundLight: night ? 0x3a3060 : 0x8a80a0,
     sun: { intensity: look.sun, from: { x: -20, y: 36, z: 26 }, to: { x: 0, y: 0, z: 0 } },
-    fov: 36,
+    fov: mood ? 50 : 36,
     far: 400,
+    ...(mood ? moodStage(mood) : {}),
   });
   await stage.ready;
   const kit = new ModelKit(stage.view.root);
   const cam = { x: 0, y: 1, z: 0, dist: 12, yaw: 0.6, pitch: 0.42 };
+  const wide = sceneDef?.size ?? 10;
+  const env =
+    mood &&
+    new Environment(stage, mood, {
+      seed: Number(q.get('seed')) || 1,
+      flat: wide * 2.4,
+      size: wide * 2.6 + 14,
+    });
   const spots = sceneDef
-    ? showScene(kit, sceneDef)
+    ? showScene(kit, sceneDef, env)
     : showGrid(kit, pack, Number(q.get('variant')) || 0);
   if (sceneDef)
     Object.assign(cam, { y: 0.6, dist: sceneDef.view?.dist ?? sceneDef.size * 2.6 }, sceneDef.view);
+  if (env && sceneDef) {
+    // low, with a lot of sky
+    const y = env.height(0, 0);
+    Object.assign(cam, { y: y + wide * 0.62, dist: wide * 2.5, pitch: 0.03 });
+    cam.yaw = ((Number(q.get('yaw')) || 0) * Math.PI) / 180;
+    if (still) {
+      // the clock stands, but some time has passed
+      env.sky.update(3);
+      env.water?.update(3);
+    }
+  }
   const one = spots.find((s) => s.model.id === q.get('model'));
   const frame = (list: Spot[]) => {
     const xs = list.flatMap((s) => [s.x - s.r, s.x + s.r]),
@@ -120,6 +158,8 @@ export async function gallery(app: HTMLElement, q: URLSearchParams, packs: strin
     kit.update(dt);
     place();
   });
+  const fx = q.get('fx');
+  if (fx) playEffect(stage, fx, env?.height(0, wide * 0.6) ?? 0, wide * 0.6, Number(q.get('at')));
   box.addEventListener('pointerdown', (e) => box.setPointerCapture(e.pointerId));
   box.addEventListener('pointermove', (e) => {
     if (!box.hasPointerCapture(e.pointerId)) return;
@@ -151,49 +191,124 @@ export async function gallery(app: HTMLElement, q: URLSearchParams, packs: strin
   if (one) choose(one);
   const a = (text: string, set: Record<string, string | null>) =>
     h('a', { href: link(q, set), style: { color: '#ff9a3c' } }, text);
-  const none = { scene: null, model: null };
-  app.append(
-    h(
-      'div',
-      {
-        style: {
-          position: 'fixed',
-          left: '0',
-          top: '0',
-          bottom: '0',
-          width: '250px',
-          overflowY: 'auto',
-          padding: '10px',
-          background: 'rgba(20,12,28,.82)',
-          font: '17px VT323, monospace',
-          color: '#f4f0ff',
+  const none = { scene: null, model: null, mood: null };
+  if (!bare)
+    app.append(
+      h(
+        'div',
+        {
+          style: {
+            position: 'fixed',
+            left: '0',
+            top: '0',
+            bottom: '0',
+            width: '250px',
+            overflowY: 'auto',
+            padding: '10px',
+            background: 'rgba(20,12,28,.82)',
+            font: '17px VT323, monospace',
+            color: '#f4f0ff',
+          },
         },
-      },
-      h(
-        'div',
-        packs.map((p) => [a(p, { ...none, models: p }), ' ']),
-      ),
-      h('h3', { style: { color: '#ffd23f', margin: '8px 0 2px' } }, pack.title),
-      h('div', pack.about),
-      h(
-        'div',
-        { style: { margin: '6px 0' } },
-        a(night ? '☀ Day' : '☾ Night', { night: night ? null : '' }),
-        ' · ',
-        a('All models', none),
-      ),
-      pack.scenes?.map((s) => h('div', '▶ ', a(s.title, { ...none, scene: s.id }))),
-      info,
-      spots.map((s) =>
         h(
           'div',
-          { style: { cursor: 'pointer', color: '#3ef2ff' }, onclick: () => choose(s) },
-          s.model.id,
+          packs.map((p) => [a(p, { ...none, models: p }), ' ']),
+        ),
+        h('h3', { style: { color: '#ffd23f', margin: '8px 0 2px' } }, pack.title),
+        h('div', pack.about),
+        h(
+          'div',
+          { style: { margin: '6px 0' } },
+          a(night ? '☀ Day' : '☾ Night', { night: night ? null : '' }),
+          ' · ',
+          a('All models', none),
+        ),
+        pack.scenes?.map((s) => h('div', '▶ ', a(s.title, { model: null, scene: s.id }))),
+        h('details', { open: !!mood }, [
+          h('summary', '🌅 Moods'),
+          MOOD_NAMES.map((m) => [a(m, { model: null, mood: m }), ' ']),
+        ]),
+        h('details', { open: !!fx }, [
+          h('summary', '✨ Effects'),
+          EFFECTS.map((e) => [a(e, { fx: e }), ' ']),
+        ]),
+        info,
+        spots.map((s) =>
+          h(
+            'div',
+            { style: { cursor: 'pointer', color: '#3ef2ff' }, onclick: () => choose(s) },
+            s.model.id,
+          ),
         ),
       ),
-    ),
-  );
+    );
   redraw();
+}
+
+const EFFECTS = [
+  'explode',
+  'puff',
+  'stars',
+  'splash',
+  'sparkle',
+  'confetti',
+  'muzzle',
+  'beam',
+  'electric',
+  'freeze',
+  'heal',
+  'portal',
+  'trail',
+];
+
+/** One effect of fx.ts every two seconds; `at`: once, and the clock stops there (s). */
+function playEffect(stage: Stage3D, name: string, y: number, z: number, at: number) {
+  const fx = new Effects(stage.view.root);
+  const [a, b] = [
+    { x: -3, y: y + 1.2, z },
+    { x: 3, y: y + 1.6, z },
+  ];
+  const play: Record<string, () => void> = {
+    explode: () => fx.explode(0, y, z),
+    puff: () => fx.puff(0, y, z),
+    stars: () => fx.stars(0, y + 1.8, z),
+    splash: () => fx.splash(0, y, z),
+    sparkle: () => fx.sparkle(0, y + 1, z),
+    confetti: () => fx.confetti(0, y, z),
+    muzzle: () => fx.muzzle(a, { x: 1, y: 0.1, z: 0.4 }),
+    beam: () => fx.beam(a, b),
+    electric: () => fx.electric(a, b),
+    freeze: () => fx.freeze(0, y, z),
+    heal: () => fx.heal(0, y, z),
+    portal: () => fx.portal(0, y + 1.3, z, { life: 1.9 }),
+  };
+  if (name === 'trail') {
+    const list = (['smoke', 'fire', 'magic', 'pixels'] as const).map((kind, i) =>
+      fx.trail({ kind, color: [0xf4f0ff, 0xffd23f, 0x3ef2ff, 0xff4f9a][i] }),
+    );
+    let t = 0;
+    stage.onFrame((dt) => {
+      t += dt * 2.6;
+      list.forEach((q, i) =>
+        q.at(Math.cos(t + i) * 3, y + 0.7 + i * 0.6, z + Math.sin(t + i) * 1.4),
+      );
+    });
+  } else if (!play[name]) throw new Error(`no effect "${name}" (has: ${EFFECTS.join(', ')})`);
+  let due = 0,
+    past = 0;
+  stage.onFrame((dt) => {
+    due -= dt;
+    past += dt;
+    if (at && past > at) {
+      stage.app.ticker.stop();
+      Ticker.shared.stop();
+    }
+    if (due <= 0 && play[name]) {
+      play[name]();
+      due = 2;
+    }
+    fx.update(dt);
+  });
 }
 
 /** All models of a pack in rows, big ones in the back. */
@@ -227,7 +342,11 @@ function showGrid(kit: ModelKit, pack: ModelPack, variant: number): Spot[] {
   return spots;
 }
 
-function showScene(kit: ModelKit, s: SceneDef): Spot[] {
+function showScene(kit: ModelKit, s: SceneDef, env?: Environment | null): Spot[] {
+  if (env) {
+    kit.scenery(s.items.map((p) => ({ ...p, y: (p.y ?? 0) + env.height(p.x, p.z) })));
+    return [];
+  }
   const g = new Geo();
   g.box(-s.size, -0.4, -s.size, s.size, 0, s.size, rgbOf(s.ground));
   kit.parent.addChild(new Mesh3D({ geometry: modelGeometry(g), material: kit.solid }));
