@@ -9,7 +9,7 @@
 ## How to play
 
 Everybody plays together on **one big map** – a crossing at night, a graveyard, a shopping mall, the
-sewers, a space station or one of three laser-tag halls, seen from a slanted top-down view – with their **own avatar** and a gun in its hand. The map is bigger than the TV: the
+sewers, a space station or one of three laser-tag halls, seen from a slanted top-down view – with their **own avatar** and a gun in its hand. The map is bigger than the TV: its
 camera follows the middle of the group and zooms out when you spread out. The zombies come in
 **waves** through the red gates – and on the bigger maps out of the ground, too: from open graves,
 manholes, stairs and teleporters. Beat every zombie of a wave and you get a short break; then the
@@ -21,6 +21,10 @@ circling on the sticks.
 - **The phone is a twin-stick pad** (held sideways): the **left stick walks**, the **right stick
   aims and shoots** (push it far enough and you keep firing). The **⇄ button** in the middle switches
   weapons. A little aim assist helps you hit the zombie you point at.
+- **The map on your phone**: 📱/📺 (top right) shows the map under the pad, with you in the middle; the
+  camera follows you. Arrows in the players' colours point to teammates outside the picture, blinking
+  red when one of them is down. With a TV it is off until you tap the button; **without a TV it is on
+  from the start**, so you can play anywhere. Everybody chooses on their own phone, which remembers it.
 - **⚙ on the phone** (top right): the size of the controls (S, M, L), left-handed (the two sticks swap sides) and
   inverted axes. The phone remembers it.
 - **Keyboard on a computer:** WASD walks, the arrow keys shoot, Q/E (or Space) switch weapons.

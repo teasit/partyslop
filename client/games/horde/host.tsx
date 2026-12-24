@@ -1,11 +1,10 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { useSignal, type Signal } from '@preact/signals';
 import { useCss, screenRouter } from '/js/common/ui.js';
-import { AvatarSprite } from '/js/common/pixel.js';
 import { screen, useEmote, useGameEvent, type ScreenProps, useMusic } from '/js/ui/screen.js';
 import { Face, HostIntro, IconText } from '/js/ui/components.js';
 import { dropArena, prepareArena } from './furnished.js';
-import { HordeStage, VIEW_H, VIEW_W, type Look } from './scene.js';
+import { HordeStage, lookOf, VIEW_H, VIEW_W } from './scene.js';
 import { weaponIcon } from './sprites.js';
 import {
   P_ALIVE,
@@ -219,10 +218,6 @@ interface Label {
 function Play({ data: x, api }: Props<'play'>) {
   const { t, audio } = api;
   useMusic('rave', { intensity: 0.4 });
-  const lookOf = (pid: string): Look => {
-    const p = api.player(pid);
-    return { pid, color: p.color || '#ff4f9a', sprite: new AvatarSprite(p) };
-  };
   const box = useRef<HTMLDivElement>(null);
   const labelsEl = useRef<HTMLDivElement>(null);
   const stage = useRef<HordeStage | null>(null);
@@ -233,7 +228,7 @@ function Play({ data: x, api }: Props<'play'>) {
       w: x.w,
       h: x.h,
       tiles: x.tiles,
-      looks: x.order.map(lookOf),
+      looks: x.order.map((pid) => lookOf(api, pid)),
     });
     stage.current = s;
     return () => s.destroy();
@@ -259,7 +254,8 @@ function Play({ data: x, api }: Props<'play'>) {
 
   const prevPhase = useRef(x.phase);
   useLayoutEffect(() => {
-    for (const pid of x.order) if (!known.current.has(pid)) stage.current!.addHero(lookOf(pid));
+    for (const pid of x.order)
+      if (!known.current.has(pid)) stage.current!.addHero(lookOf(api, pid));
     known.current = new Set(x.order);
     if (x.result)
       showBanner(
@@ -330,6 +326,7 @@ function Play({ data: x, api }: Props<'play'>) {
 
   useGameEvent<HordeHostEvent>((e) => {
     const s = stage.current!;
+    if (e.e !== 'tick') s.show(e);
     switch (e.e) {
       case 'tick': {
         s.push(e);
@@ -343,31 +340,24 @@ function Play({ data: x, api }: Props<'play'>) {
         break;
       }
       case 'shot':
-        s.muzzle(e.pid, e.w);
         audio.fx(SHOT[e.w], { vol: SHOT_VOL });
         break;
       case 'boom':
-        s.boom(e.x, e.y, e.r);
         audio.fx('grenade');
         break;
       case 'kill':
-        s.kill(e.x, e.y, e.kind);
         audio.fx('splat', { vol: 0.5 });
         if (e.kind === 'boss') {
           label(e.x, e.y - 1, t('horde.board.bossDown'), 'big');
           audio.fanfare();
         } else if (e.kind === 'brute') label(e.x, e.y - 1, `+${e.pts}`, 'pts');
         break;
-      case 'hit': {
-        const at = s.heroAt(e.pid);
-        if (at) s.hit(at[0], at[1]);
+      case 'hit':
         audio.fx('bite', { vol: 0.5 });
         break;
-      }
       case 'level': {
         const at = s.heroAt(e.pid);
         if (at) {
-          s.sparkle(at[0], at[1] - 0.5, 0xffd23f);
           label(at[0], at[1] - 1.6, t('horde.board.levelUp', { n: e.level }), 'level');
           const unlock = e.unlock;
           if (unlock)
@@ -394,20 +384,15 @@ function Play({ data: x, api }: Props<'play'>) {
       }
       case 'revive': {
         const at = s.heroAt(e.pid);
-        if (at) {
-          s.sparkle(at[0], at[1] - 0.5, 0x6fdc4a);
-          label(at[0], at[1] - 1.4, t('horde.board.revived'), 'good');
-        }
+        if (at) label(at[0], at[1] - 1.4, t('horde.board.revived'), 'good');
         audio.join();
         break;
       }
       case 'pickup':
-        s.sparkle(e.x, e.y, e.kind === 'med' ? 0xff4057 : 0x6fdc4a);
         label(e.x, e.y - 0.6, t(`horde.pickup.${e.kind}`), 'good');
         audio.coin();
         break;
       case 'summon':
-        s.summon(e.x, e.y);
         audio.fx('monsterRoar');
         break;
       case 'wave':

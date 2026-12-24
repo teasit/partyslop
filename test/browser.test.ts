@@ -18,6 +18,7 @@ import {
   type Msg,
 } from './helpers.ts';
 import * as esbuild from 'esbuild';
+import sharp from 'sharp';
 import { skip, useBrowser } from './browser-kit.ts';
 import { buildOptions } from '../scripts/build-web.ts';
 
@@ -1893,6 +1894,86 @@ test(
       await page.reload();
       await page.waitForSelector('.pp-view canvas', { timeout: 15_000 });
       await ownInTheMiddle();
+      if (process.env.PP_SHOT) await page.screenshot({ path: process.env.PP_SHOT });
+      // … and the switch turns it off
+      await page.locator('.pp-view-btn').tap();
+      await page.waitForSelector('.pp-view', { state: 'detached', timeout: 5_000 });
+      assert.deepEqual(errors, []);
+    } finally {
+      await ctx.close();
+      host.close();
+    }
+  },
+);
+
+test(
+  'browser: Hordenalarm on the phone – the arena under the pad, the own player in the middle; without a TV from the start',
+  { skip },
+  async () => {
+    const { host, code, cookie } = await lobbyWithPlayer('HandyHorde');
+    const ctx = await b.browser.newContext({
+      viewport: { width: 844, height: 390 },
+      hasTouch: true,
+      isMobile: true,
+    });
+    const [name, value] = cookie.split('=');
+    await ctx.addCookies([{ name, value, url: b.srv.P }]);
+    const { page, errors } = await b.openIn(ctx, `/${code}`);
+    try {
+      const room = await host.wait(
+        (m) => m.t === 'room' && m.players?.length >= 1,
+        10_000,
+        'the player',
+      );
+      const own = [1, 3, 5].map((i) => parseInt(room.players[0].color.slice(i, i + 2), 16));
+      host.send({
+        t: 'start',
+        gameId: 'horde',
+        settings: { waves: 1, map: 'halle', difficulty: 'easy' },
+      });
+      await host.game('intro');
+      host.send({ t: 'next' });
+      const { phaseEndsAt } = await host.game('play');
+      // a TV is there: only the pad, until the player wants the arena
+      await page.waitForSelector('.hd-pad .pp-view-btn', { timeout: 10_000 });
+      assert.equal(await page.locator('.pp-view').count(), 0, 'with a TV: off');
+      await page.locator('.pp-view-btn').tap();
+      await page.waitForSelector('.pp-view canvas', { timeout: 10_000 });
+      // the ring at the own feet has the own colour: just below the middle, wherever the player is
+      const ownInTheMiddle = async (when: string) => {
+        const clip = { x: 422 - 16, y: 195 + 8, width: 32, height: 28 };
+        for (let i = 0; ; i++) {
+          const { data, info } = await sharp(await page.screenshot({ clip }))
+            .removeAlpha()
+            .raw()
+            .toBuffer({ resolveWithObject: true });
+          let n = 0;
+          for (let p = 0; p < data.length; p += info.channels)
+            if (own.every((v, k) => Math.abs(v - data[p + k]) < 40)) n++;
+          if (n >= 8) return;
+          assert.ok(i < 20, `${when}: the own ring is not in the middle (${n} pixels)`);
+          await page.waitForTimeout(250);
+        }
+      };
+      const at = async () => {
+        host.msgs = [];
+        return (await host.event((e: Msg) => e.e === 'tick', 3_000)).p[0];
+      };
+      await ownInTheMiddle('at the start');
+      const from = await at();
+      await page.waitForTimeout(Math.max(0, phaseEndsAt - Date.now()) + 200);
+      await page.keyboard.down('a');
+      await page.waitForTimeout(1_200);
+      await page.keyboard.up('a');
+      const to = await at();
+      assert.ok(Math.hypot(to[0] - from[0], to[1] - from[1]) > 200, 'the player went somewhere');
+      await ownInTheMiddle('after a walk');
+      // the TV is gone: the phone shows the arena on its own
+      host.close();
+      await page.waitForTimeout(300);
+      await page.reload();
+      await page.waitForSelector('.pp-view canvas', { timeout: 15_000 });
+      await ownInTheMiddle('without a TV');
       if (process.env.PP_SHOT) await page.screenshot({ path: process.env.PP_SHOT });
       // … and the switch turns it off
       await page.locator('.pp-view-btn').tap();
