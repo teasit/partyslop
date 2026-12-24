@@ -89,11 +89,12 @@ export class Pic {
         if (n !== undefined) this.d[y * this.w + x] = n;
       }
   }
-  /** the picture turned around, left ↔ right */
-  mirrored(): Pic {
+  /** the picture turned around, left ↔ right, some of its colours changed */
+  mirrored(colors: Record<string, Color> = {}): Pic {
     const o = new Pic(this.w, this.h);
     for (let y = 0; y < this.h; y++)
       for (let x = 0; x < this.w; x++) o.d[y * this.w + x] = this.d[y * this.w + this.w - 1 - x];
+    o.map((_x, _y, c) => colors[c]);
     return o;
   }
 }

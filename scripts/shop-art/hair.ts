@@ -1,7 +1,7 @@
 // Hairdos for women. A hairdo is a crown, a fringe and sides of some length around the 40×40 head
 // (hairdo() paints it from the front, the side and behind), plus buns, braids, bows … on top.
 // Coordinates of the extras: x = 0 is the middle of the head, y = 0 its top edge.
-import { bow, flower, frames, noise, ramp, tint, type ItemArt, type Pic } from './kit.ts';
+import { Pic, bow, flower, frames, noise, ramp, tint, type ItemArt } from './kit.ts';
 
 type Extra = (p: Pic, frame: number) => void;
 interface Hairdo {
@@ -25,7 +25,8 @@ interface Hairdo {
   /** the lower edge of the fringe at x (−15 … 15) */
   fringe: (x: number) => number;
   frames?: number;
-  /** what else belongs to it; behind and from the side the same as in front unless given */
+  /** what else belongs to it; from the side the same as in front and behind its mirror
+   * image, unless given */
   front?: Extra;
   back?: Extra;
   side?: Extra;
@@ -82,6 +83,14 @@ function hairdo(
         }
       extra?.(p, frame);
     });
+  // the extras in front, seen from behind
+  const turned: Extra = (p, frame) => {
+    const o = new Pic(p.w, p.h).origin(p.ox, p.oy);
+    s.front?.(o, frame);
+    o.mirrored().d.forEach((c, i) => {
+      if (c) p.d[i] = c;
+    });
+  };
   return {
     offset: [0, h - top],
     front: draw(
@@ -98,7 +107,7 @@ function hairdo(
       half,
       (x, y) => Math.abs(x) <= reach(y, backLen) && y < backLen - jag(x),
       backLen,
-      s.back ?? s.front,
+      s.back ?? turned,
     ),
     side: draw(
       half,

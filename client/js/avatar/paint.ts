@@ -261,9 +261,25 @@ export function paintAvatar(
       c2.fillStyle = c;
       c2.fillRect((x + FOX) * s, (y + FOY) * s, w * s, hh * s);
     };
-  const put = (c2: CanvasRenderingContext2D, img: Img, x: number, y: number, flip = false) => {
+  /** `flip`: left ↔ right, `over`: turned upside down */
+  const put = (
+    c2: CanvasRenderingContext2D,
+    img: Img,
+    x: number,
+    y: number,
+    flip = false,
+    over = false,
+  ) => {
     const w = img.width;
     const hh = img.height;
+    if (over) {
+      c2.save();
+      c2.translate((x + FOX) * s, (y + FOY + hh) * s);
+      c2.scale(1, -1);
+      c2.drawImage(img, 0, 0, w * s, hh * s);
+      c2.restore();
+      return;
+    }
     if (!flip) {
       c2.drawImage(img, (x + FOX) * s, (y + FOY) * s, w * s, hh * s);
       return;
@@ -637,8 +653,8 @@ export function paintAvatar(
     const img = frameOf(gear.arms, now);
     if (!img || !armsItem || hidesArms) return;
     const rc = rectOn(ctx);
-    const at = (x: number, y: number, flip = false) =>
-      put(ctx, img, Math.round(x), Math.round(y), flip);
+    const at = (x: number, y: number, flip = false, over = false) =>
+      put(ctx, img, Math.round(x), Math.round(y), flip, over);
     const back = view === 'back';
     const one = armsItem.sides === 'one';
     for (const side of sides) {
@@ -671,10 +687,14 @@ export function paintAvatar(
           const [sx, sy] = pts[0];
           at(sx - img.width / 2, sy - 3 + 1);
         }
-      } else if (armsItem.attach === 'hand') at(cx - img.width / 2, y + hh / 2 - img.height / 2);
+        continue;
+      }
+      const raised = y < ty;
+      // a glove is drawn for a hanging arm, its cuff on top
+      if (armsItem.attach === 'hand')
+        at(cx - img.width / 2, y + hh / 2 - img.height / 2, false, raised);
       else {
         // wrist: above the hand – or below it when the arm is raised
-        const raised = y < ty;
         at(cx - img.width / 2, raised ? y + hh - 1 : y - img.height + 2);
       }
     }

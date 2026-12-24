@@ -1,10 +1,23 @@
 // Hats and things for the face, for women. Hats: the bottom rows (`over`) cover the head (its top
 // edge is `over` rows above the lower edge of the picture), up to 16 rows stand above it.
-import { bow, flower, frames, heart, noise, sparkle, tint, type ItemArt, type Pic } from './kit.ts';
+import {
+  bow,
+  flower,
+  frames,
+  heart,
+  noise,
+  sparkle,
+  tint,
+  type Color,
+  type ItemArt,
+  type Pic,
+} from './kit.ts';
 
 type Paint = (p: Pic, frame: number) => void;
 
-/** A hat `w` wide with `above` rows over the head and `over` rows on it; x = 0 middle, y = 0 head top. */
+/** A hat `w` wide with `above` rows over the head and `over` rows on it; x = 0 middle, y = 0 head top.
+ * From behind it is the mirrored front, unless there is a `back`: a picture of its own, or colours
+ * to change (null: not visible from there). */
 function hat(
   id: string,
   de: string,
@@ -12,11 +25,14 @@ function hat(
   [w, above, over]: [number, number, number],
   front: Paint,
   {
-    back = front,
+    back,
     side,
     n = 1,
     ...meta
-  }: { back?: Paint; side?: Paint; n?: number } & Record<string, unknown> = {},
+  }: { back?: Paint | Record<string, Color>; side?: Paint; n?: number } & Record<
+    string,
+    unknown
+  > = {},
 ): ItemArt {
   const make = (fn: Paint) =>
     frames(n, w, above + over, (p, i) => fn(p.origin(Math.ceil(w / 2), above), i));
@@ -26,7 +42,7 @@ function hat(
     en,
     meta: { bevel: true, ...(n > 1 ? { frames: n } : {}), ...meta, offset: [0, over] },
     front: make(front),
-    back: make(back),
+    back: typeof back === 'function' ? make(back) : make(front).map((p) => p.mirrored(back)),
     ...(side ? { side: make(side) } : {}),
   };
 }
@@ -73,7 +89,12 @@ export const HATS: ItemArt[] = [
       ][f];
       sparkle(p, s[0], s[1]);
     },
-    { n: 4, frameMs: 220, tier: 'rare' },
+    {
+      n: 4,
+      frameMs: 220,
+      tier: 'rare',
+      back: { '#ff6ab8': '#b4bdd4', '#7ad8ff': '#b4bdd4' },
+    },
   ),
   hat('flowercrown', 'Blumenkranz', 'Flower crown', [46, 5, 9], (p) => {
     band(p, 1, 3, '#4a9a3a', 21);
@@ -161,15 +182,22 @@ export const HATS: ItemArt[] = [
       tier: 'rare',
     },
   ),
-  hat('bunnyears', 'Plüsch-Hasenohren', 'Plush bunny ears', [40, 16, 5], (p) => {
-    p.ell(-9, -7, 5, 9, '#f6f0f4');
-    p.ell(-9, -6, 2.6, 7, '#ff9ac0');
-    // one ear is tired
-    p.ell(9, -5, 5, 7, '#f6f0f4');
-    p.ell(9, -4, 2.6, 5, '#ff9ac0');
-    p.ell(14, -9, 6, 4, '#f6f0f4');
-    band(p, 0, 2, '#d8ccd4', 18);
-  }),
+  hat(
+    'bunnyears',
+    'Plüsch-Hasenohren',
+    'Plush bunny ears',
+    [40, 16, 5],
+    (p) => {
+      p.ell(-9, -7, 5, 9, '#f6f0f4');
+      p.ell(-9, -6, 2.6, 7, '#ff9ac0');
+      // one ear is tired
+      p.ell(9, -5, 5, 7, '#f6f0f4');
+      p.ell(9, -4, 2.6, 5, '#ff9ac0');
+      p.ell(14, -9, 6, 4, '#f6f0f4');
+      band(p, 0, 2, '#d8ccd4', 18);
+    },
+    { back: { '#ff9ac0': '#e2d8e0' } },
+  ),
   hat('fascinator', 'Pferderennen-Fascinator', 'Race day fascinator', [48, 14, 5], (p) => {
     p.ell(6, -2, 15, 4, '#2a8a7a');
     p.ell(6, -3, 9, 2, '#3ab8a2');
@@ -272,18 +300,25 @@ export const HATS: ItemArt[] = [
       noise(x, y) < 0.06 ? '#ffffff' : y > 7 - (Math.abs(x) > 16 ? 0 : 3) ? null : c,
     );
   }),
-  hat('pinkcowgirl', 'JGA-Cowgirlhut', 'Bachelorette cowgirl hat', [58, 13, 6], (p) => {
-    p.ell(0, -3, 14, 9, '#ff6ab8');
-    p.ell(0, -12, 4, 3, null);
-    p.ell(0, 3, 28, 3, '#ff6ab8');
-    p.line(-28, -1, -22, 3, '#ff6ab8', 2);
-    p.line(26, -1, 21, 3, '#ff6ab8', 2);
-    p.r(-14, -2, 28, 2, '#ffffff');
-    // a tiny crown and a fluffy brim
-    p.r(-5, -6, 11, 3, GOLD);
-    for (const x of [-5, 0, 5]) p.r(x, -8, 1, 2, GOLD);
-    for (let x = -27; x < 28; x += 2) p.p(x, 4 + (x % 4 ? 1 : 0), '#ffffff');
-  }),
+  hat(
+    'pinkcowgirl',
+    'JGA-Cowgirlhut',
+    'Bachelorette cowgirl hat',
+    [58, 13, 6],
+    (p) => {
+      p.ell(0, -3, 14, 9, '#ff6ab8');
+      p.ell(0, -12, 4, 3, null);
+      p.ell(0, 3, 28, 3, '#ff6ab8');
+      p.line(-28, -1, -22, 3, '#ff6ab8', 2);
+      p.line(26, -1, 21, 3, '#ff6ab8', 2);
+      p.r(-14, -2, 28, 2, '#ffffff');
+      // a tiny crown and a fluffy brim
+      p.r(-5, -6, 11, 3, GOLD);
+      for (const x of [-5, 0, 5]) p.r(x, -8, 1, 2, GOLD);
+      for (let x = -27; x < 28; x += 2) p.p(x, 4 + (x % 4 ? 1 : 0), '#ffffff');
+    },
+    { back: { [GOLD]: '#ff6ab8' } },
+  ),
   hat('cloche', 'Glockenhut mit Rose', 'Cloche hat with a rose', [48, 8, 14], (p) => {
     for (let y = -8; y < 14; y++) {
       const half =
@@ -570,11 +605,11 @@ export const FACES: ItemArt[] = [
     'Heart cheeks',
     [34, 20, 9],
     (p) => {
-      for (const x of [-12, 12]) {
-        heart(p, x, 24, '#ff3a6a');
-        p.p(x - 1, 23, '#ffb0c4');
+      for (const d of [-1, 1]) {
+        heart(p, d > 0 ? 12 : -13, 24, '#ff3a6a');
+        p.p(d > 0 ? 11 : -14, 23, '#ffb0c4');
+        heart(p, d > 0 ? 6 : -7, 26, '#ff8ab0');
       }
-      heart(p, 6, 26, '#ff8ab0');
     },
     {
       side: (p) => {
