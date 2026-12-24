@@ -17,6 +17,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { chromium, type Browser } from 'playwright-core';
 import { ROOT, startServer, type TestServer } from '../test/helpers.ts';
+import { findChromium } from './chromium.ts';
 
 const ASPECTS: Record<string, [number, number]> = {
   '16:9': [1920, 1080],
@@ -95,8 +96,8 @@ try {
   const base = opts.url || srv!.P;
   // WebGL games (Pixi) need a software GL in headless Chromium
   browser = await chromium.launch({
-    // without the Docker wrapper: CHROMIUM_PATH=/usr/bin/chromium-browser node scripts/shoot.ts …
-    executablePath: process.env.CHROMIUM_PATH || undefined,
+    // the wrapper's image brings Playwright's own
+    executablePath: findChromium(),
     args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader'],
   });
 
