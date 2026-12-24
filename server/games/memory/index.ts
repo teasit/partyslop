@@ -12,6 +12,7 @@ import type {
   TeamScore,
 } from '../../../shared/games/memory.ts';
 import { memoryBot } from './bot.ts';
+import { shuffled } from '../../../shared/kit/loot.ts';
 
 const INTRO_MS = 12_000;
 /** how long a missed pair stays face up */
@@ -62,18 +63,10 @@ export const SYMBOLS = [
 export const MIN_PAIRS = 4;
 export const MAX_PAIRS = 30;
 
-function shuffle<T>(a: T[], rnd = Math.random): T[] {
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(rnd() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-}
-
 /** A shuffled deck of `pairs` pairs (each symbol twice). */
 export function makeDeck(pairs: number, rnd = Math.random): string[] {
-  const syms = shuffle([...SYMBOLS], rnd).slice(0, Math.max(1, Math.min(pairs, SYMBOLS.length)));
-  return shuffle([...syms, ...syms], rnd);
+  const syms = shuffled(SYMBOLS, rnd).slice(0, Math.max(1, Math.min(pairs, SYMBOLS.length)));
+  return shuffled([...syms, ...syms], rnd);
 }
 
 /**
@@ -117,7 +110,7 @@ class Memory extends RoundGame<MemoryTypes, MemorySettings> {
   override start() {
     this.initScores();
     for (const tm of this.teams) this.teamScore.set(tm.id, 0);
-    this.order = shuffle(this.ctx.participants());
+    this.order = shuffled(this.ctx.participants(), Math.random);
     this.phase = 'intro';
     const info = {
       mode: this.mode,

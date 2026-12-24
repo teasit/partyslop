@@ -1,6 +1,7 @@
 import { RoundGame } from '../base.ts';
 import { RealtimeLoop } from '../../kit/loop.ts';
 import { cleanPad } from '../../../shared/controller.ts';
+import { shuffled } from '../../../shared/kit/loot.ts';
 import { zivtenBot } from './bot.ts';
 import {
   AMT_BLOCK_MS,
@@ -106,14 +107,6 @@ interface Char {
 }
 
 const pick = <T>(a: readonly T[]): T => a[Math.floor(Math.random() * a.length)];
-const shuffled = <T>(list: readonly T[]): T[] => {
-  const a = [...list];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
-};
 const doneTasks = (c: Char) => c.tasks.filter((t) => t.step >= stopsOf(t.id).length).length;
 
 /**
@@ -165,9 +158,14 @@ export class Zivten extends RoundGame<ZivtenTypes, ZivtenSettings> {
   startRound() {
     this.round++;
     const pids = this.ctx.participants();
-    const cops = new Set(shuffled(pids).slice(0, copCount(pids.length, Number(this.s.cops) || 0)));
-    const jobs = shuffled(Array.from({ length: NAME_COUNT.jobs }, (_, i) => i + 1));
-    this.chars = shuffled(pids).map((pid, i) => ({
+    const cops = new Set(
+      shuffled(pids, Math.random).slice(0, copCount(pids.length, Number(this.s.cops) || 0)),
+    );
+    const jobs = shuffled(
+      Array.from({ length: NAME_COUNT.jobs }, (_, i) => i + 1),
+      Math.random,
+    );
+    this.chars = shuffled(pids, Math.random).map((pid, i) => ({
       pid,
       role: cops.has(pid) ? 'cop' : 'crook',
       job: jobs[i % jobs.length],
