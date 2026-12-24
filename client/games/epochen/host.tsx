@@ -250,7 +250,7 @@ function Play({ data: x, api }: Props<'play'>) {
       winner.current = x.winner;
       const tm = x.teams[x.winner];
       showBanner(t('epochen.board.won', { team: tm.name }), 'won', 0);
-      audio.fanfare();
+      audio.win();
     }
   }, [x.winner]);
 
@@ -339,11 +339,11 @@ function Play({ data: x, api }: Props<'play'>) {
       case 'tick':
         ticks.push(e, now);
         if (e.s.length)
-          once('shot', 90, () => audio.noise({ t: 0, dur: 0.04, vol: 0.03, hp: 2000, lp: 6000 }));
+          once('shot', 90, () => audio.noise({ dur: 0.04, vol: 0.03, hp: 2000, lp: 6000 }));
         break;
       case 'kill':
         label(e.x, GY - 40, t('epochen.board.gold', { n: e.gold }), `gold side${e.team}`);
-        once('kill', 80, () => audio.noise({ t: 0, dur: 0.08, vol: 0.06, hp: 200, lp: 900 }));
+        once('kill', 80, () => audio.noise({ dur: 0.08, vol: 0.06, hp: 200, lp: 900 }));
         break;
       case 'ageup': {
         const tm = x.teams[e.team];
@@ -353,7 +353,7 @@ function Play({ data: x, api }: Props<'play'>) {
           `ageup side${e.team}`,
           3200,
         );
-        audio.fanfare();
+        audio.achievement();
         break;
       }
       case 'rejected':
@@ -362,7 +362,7 @@ function Play({ data: x, api }: Props<'play'>) {
           `rejected side${e.team}`,
           2200,
         );
-        audio.buzzer();
+        audio.oops();
         break;
       case 'squad':
         label(

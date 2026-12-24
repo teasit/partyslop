@@ -406,7 +406,7 @@ export class KartSound {
     else this.audio.seq([76, 81], { step: 0.09, wave: 'pulse', vol: 0.13 });
   }
 
-  /** Home, but not first (the winner gets the TV's fanfare). */
+  /** Home, but not first (the winner gets the TV's win jingle). */
   finish() {
     if (this.live)
       this.audio.seq([72, 76, 79, 76, 79, 84], { step: 0.1, wave: 'pulse', vol: 0.15 });

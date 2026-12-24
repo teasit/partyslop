@@ -242,7 +242,7 @@ function Play({ data: x, api }: Props<'play'>) {
     } else if (e.e === 'rejected') audio.buzzer();
     else if (e.e === 'swap') audio.whoosh();
     else if (e.e === 'pass') audio.flip();
-    else if (e.e === 'over') audio.fanfare();
+    else if (e.e === 'over') audio.roundOver();
   });
   let ghosts: Map<number, Ghost> = reviewGhosts(x.review);
   if (!x.review && draft && draft.pid === x.turn) {

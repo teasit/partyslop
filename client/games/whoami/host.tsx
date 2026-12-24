@@ -353,8 +353,8 @@ function Reveal({ data: d, api }: Props<'reveal'>) {
     audio.drumroll?.(1.2);
     const timer = setTimeout(() => {
       setShown(true);
-      if (winner) audio.fanfare();
-      else audio.sad();
+      if (winner) audio.win();
+      else audio.oops();
     }, 1300);
     return () => clearTimeout(timer);
   }, []);
