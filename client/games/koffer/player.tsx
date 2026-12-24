@@ -294,12 +294,6 @@ function PlayScreen({ data: d, api }: Props<'play'>) {
       controls={
         mine >= 0 && (
           <>
-            <div class="kf-info">
-              <b class={busy ? 'kf-status on' : 'kf-status'}>{status}</b>
-              <span class="kf-next">
-                {t('koffer.player.then')} <Luggage kind={s.next[d.me]} cell={9} />
-              </span>
-            </div>
             <div class={busy ? 'kf-btns' : 'kf-btns idle'}>
               <Press label={t('koffer.player.left')} text="◀" repeat act={() => moves.move(-1)} />
               <Press label={t('koffer.player.right')} text="▶" repeat act={() => moves.move(1)} />
@@ -315,6 +309,13 @@ function PlayScreen({ data: d, api }: Props<'play'>) {
                 cls="green"
                 act={() => moves.drop()}
               />
+            </div>
+            {/* below the buttons: nothing to hit by mistake between them and the picture */}
+            <div class="kf-info">
+              <b class={busy ? 'kf-status on' : 'kf-status'}>{status}</b>
+              <span class="kf-next">
+                {t('koffer.player.then')} <Luggage kind={s.next[d.me]} cell={9} />
+              </span>
             </div>
           </>
         )

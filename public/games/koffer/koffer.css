@@ -270,6 +270,13 @@
 .kf-phone {
   gap: 8px;
 }
+/* fast thumbs miss a button now and then: a held finger must not select text and open the copy menu */
+.kf-phone,
+.kf-presult {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
 .kf-strip {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
@@ -308,8 +315,6 @@
   min-height: 300px;
   container-type: size;
   touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
 }
 .kf-touch .kf-stage {
   position: absolute;
@@ -347,8 +352,6 @@
   font-size: 22px;
   line-height: 1;
   touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
 }
 .kf-presult {
   gap: 14px;
