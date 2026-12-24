@@ -34,20 +34,6 @@ const SFX_VOL = 0.9;
 /** how long ducking for speech takes (seconds) */
 const DUCK_SEC = 0.3;
 
-/** ms between two `small` library sounds (shots, hits) that the TV passes on to the phones */
-const FX_RELAY_GAP = 120;
-
-export interface FxOptions {
-  /** louder or softer than the sound is on its own (0..2, default 1) */
-  vol?: number;
-  /** faster and higher or slower and deeper (0.25..4, default 1 with a little variation) */
-  rate?: number;
-  /** seconds from now */
-  wait?: number;
-  /** where it plays (default: the sound effects); not passed on to the phones */
-  bus?: AudioNode | null;
-}
-
 /** The music that is playing: a song, or a playlist moving through its tracks. */
 interface Music {
   name: string;
@@ -78,6 +64,20 @@ export interface MusicPosition extends PlayerPosition {
 export interface FollowOptions {
   ended?: boolean;
   sync?: (MusicPosition & { ago: number }) | null;
+}
+
+/** ms between two `small` library sounds (shots, hits) that the TV passes on to the phones */
+const FX_RELAY_GAP = 120;
+
+export interface FxOptions {
+  /** louder or softer than the sound is on its own (0..2, default 1) */
+  vol?: number;
+  /** faster and higher or slower and deeper (0.25..4, default 1 with a little variation) */
+  rate?: number;
+  /** seconds from now */
+  wait?: number;
+  /** where it plays (default: the sound effects); not passed on to the phones */
+  bus?: AudioNode | null;
 }
 
 export class Chip extends Synth<AudioContext> {
