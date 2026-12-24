@@ -8,6 +8,7 @@ import {
   maxHpOf,
   packAngle,
   solid,
+  stopsShots,
   weaponsAt,
   xpFor,
   AIM_ASSIST,
@@ -59,6 +60,7 @@ import {
   type ZombieKind,
   type ZombieRow,
 } from '../../../shared/games/horde.ts';
+import { Stuck } from '../../../shared/kit/brain.ts';
 import { nearest } from '../../../shared/kit/geom.ts';
 import {
   blockedAt,
@@ -119,6 +121,9 @@ export interface Zombie {
   hurtUntil: number;
   biteUntil: number;
   moving: boolean;
+  /** two in a gap one tile wide can jam: then they get through each other for a moment */
+  stuck: Stuck;
+  jammed: boolean;
   // the boss
   nextCharge: number;
   windupUntil: number;
@@ -188,8 +193,10 @@ export class World {
   tiles: Uint8Array;
   w: number;
   h: number;
-  /** the same tiles, as the kit wants them */
+  /** the same tiles, as the kit wants them: for walking … */
   grid: Grid;
+  /** … and for shots, which fly over liquids */
+  air: Grid;
   difficulty: Difficulty;
   rand: () => number;
   survivors: Survivor[] = [];
@@ -216,6 +223,7 @@ export class World {
     this.w = this.map.w;
     this.h = this.map.h;
     this.grid = { w: this.w, h: this.h, cells: this.tiles, solid };
+    this.air = { ...this.grid, solid: stopsShots };
     this.difficulty = difficulty;
     this.rand = random;
     this.field = new Int16Array(this.w * this.h);
@@ -383,8 +391,13 @@ export class World {
     return 1 + DMG_PER_LEVEL * (s.level - 1);
   }
 
-  /** Is the line between two bodies free (for shots and for the straight chase)? */
+  /** Is the line between two bodies free for a shot? */
   sees(a: { x: number; y: number }, b: { x: number; y: number }): boolean {
+    return lineFree(this.air, a.x, a.y, b.x, b.y, 0.25);
+  }
+
+  /** … and for walking straight on? */
+  walks(a: { x: number; y: number }, b: { x: number; y: number }): boolean {
     return lineFree(this.grid, a.x, a.y, b.x, b.y, 0.25);
   }
 
@@ -436,7 +449,7 @@ export class World {
     this.bullets = this.bullets.filter((b) => {
       const bursts = WEAPON[b.w].splash > 0;
       const end = flyShot(b, dt, {
-        wall: (x, y) => blockedAt(this.grid, Math.floor(x), Math.floor(y)),
+        wall: (x, y) => blockedAt(this.air, Math.floor(x), Math.floor(y)),
         targets: this.zombies,
         skip: (z) => z.hp <= 0,
         onHit: (z) => {
@@ -541,6 +554,9 @@ export class World {
       hurtUntil: 0,
       biteUntil: 0,
       moving: false,
+      // long enough for a brute to line up with the gap and walk through
+      stuck: new Stuck({ help: 2500 }),
+      jammed: false,
       nextCharge: now + BOSS_CHARGE_EVERY,
       windupUntil: 0,
       chargeUntil: 0,
@@ -567,12 +583,17 @@ export class World {
     const s = this.nearest(z.x, z.y);
     if (!s) return null;
     const dist = Math.hypot(s.x - z.x, s.y - z.y);
-    const next = dist < CHASE && this.sees(z, s) ? null : flowStep(this.grid, this.field, z.x, z.y);
+    const next =
+      dist < CHASE && this.walks(z, s) ? null : flowStep(this.grid, this.field, z.x, z.y);
     return next ? [next[0] + 0.5 - z.x, next[1] + 0.5 - z.y] : [s.x - z.x, s.y - z.y];
   }
 
   moveZombie(z: Zombie, dt: number, now: number, ev: WorldEvent[]) {
     z.moving = false;
+    const prey = this.nearest(z.x, z.y);
+    // who stands at a survivor and bites is not stuck
+    const wants = !!prey && Math.hypot(prey.x - z.x, prey.y - z.y) > CHASE;
+    z.jammed = z.stuck.see(z, now, wants && z.windupUntil <= now);
     const wr = Math.min(z.r, WALL_R);
     if (z.kind === 'boss' && this.bossMove(z, dt, now, wr, ev)) return;
     const dir = this.heading(z);
@@ -592,7 +613,8 @@ export class World {
         const a = (i / BOSS_SUMMON_N) * Math.PI * 2 + this.rand();
         const x = z.x + Math.cos(a) * 1.3,
           y = z.y + Math.sin(a) * 1.3;
-        if (!bodyBlocked(this.grid, x, y, 0.3)) this.addZombie('walker', x, y, now);
+        // with its whole body: one that starts in a wall never gets out
+        if (!bodyBlocked(this.grid, x, y, ZOMBIE.walker.r)) this.addZombie('walker', x, y, now);
       }
       ev.push({ e: 'summon', x: z.x, y: z.y });
     }
@@ -621,7 +643,7 @@ export class World {
     }
     if (now >= z.nextCharge) {
       const s = this.nearest(z.x, z.y);
-      if (s && Math.hypot(s.x - z.x, s.y - z.y) < 9 && this.sees(z, s)) {
+      if (s && Math.hypot(s.x - z.x, s.y - z.y) < 9 && this.walks(z, s)) {
         z.windupUntil = now + BOSS_WINDUP_MS;
         return true;
       }
@@ -632,7 +654,8 @@ export class World {
 
   /** Zombies push each other apart, and out of the survivors. */
   separate() {
-    separate(this.zombies, {
+    const crowd = this.zombies.filter((z) => !z.jammed);
+    separate(crowd, {
       share: 0.85,
       fixed: this.survivors.filter((s) => s.alive).map((s) => ({ x: s.x, y: s.y, r: PLAYER_R })),
       shift: (z, dx, dy) => this.move(z, dx, dy, Math.min(z.r, WALL_R)),

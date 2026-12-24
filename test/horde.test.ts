@@ -4,6 +4,7 @@ import { test, describe, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   buildMap,
+  furnished,
   distanceField,
   maxHpOf,
   solid,
@@ -18,9 +19,16 @@ import {
   P_ALIVE,
   BOSS_WINDUP_MS,
   FLOOR,
+  GATE,
+  LIQUID,
+  THING,
   WALL,
   type MapId,
 } from '../shared/games/horde.ts';
+import { bodyBlocked } from '../shared/kit/move.ts';
+import { LOOKS } from '../shared/games/horde-levels.ts';
+import { DECAL_IDS } from '../shared/pixels/decals.ts';
+import type { Model, ModelPack } from '../shared/models/model.ts';
 import { World, type WorldEvent } from '../server/games/horde/world.ts';
 import { botInput, type BotState } from '../server/games/horde/bot.ts';
 import { createBotBrain, type BotMsg } from '../server/botbrain.ts';
@@ -75,6 +83,96 @@ describe('horde: maps', () => {
           assert.ok(d[i] >= 0, `tile ${i % m.w},${Math.floor(i / m.w)} reachable`);
     });
   }
+});
+
+// the furnished maps: what the server blocks is what the TV shows
+describe('horde: furnished maps', () => {
+  /** how many tiles a model covers on the TV (24 px per metre, a tile is 32) */
+  const covers = (m: Model, turn = 0, scale = 1): [number, number] => {
+    if (!m.solid) return [0, 0];
+    const k = 0.75 * scale;
+    if ('r' in m.solid) return [m.solid.r * 2 * k, m.solid.r * 2 * k];
+    const [c, s] = [Math.abs(Math.cos(turn)), Math.abs(Math.sin(turn))];
+    const { w, d } = m.solid;
+    return [(w * c + d * s) * k, (w * s + d * c) * k];
+  };
+
+  for (const [id, look] of Object.entries(LOOKS)) {
+    test(`${id}: every thing blocks the tiles its model covers, nothing else does`, async () => {
+      const packs = await Promise.all(
+        look.packs.map(
+          (p) => import(`../shared/models/packs/${p}.ts`) as Promise<{ PACK: ModelPack }>,
+        ),
+      );
+      const models = new Map(packs.flatMap((p) => p.PACK.models).map((m) => [m.id, m]));
+      const get = (name: string) => {
+        const m = models.get(name);
+        assert.ok(m, `${name} is in one of ${look.packs.join(', ')}`);
+        return m;
+      };
+      const map = buildMap(id as MapId);
+      for (const t of furnished(id as MapId)!.things) {
+        const want = covers(get(t.model), t.turn, t.scale).map((v) => Math.max(1, Math.round(v)));
+        assert.deepEqual([t.w, t.h], want, `${t.model} at ${t.x},${t.y}`);
+        assert.equal(map.tiles[t.y * map.w + t.x], THING);
+      }
+      for (const d of look.deco) {
+        const size = Math.max(...covers(get(d.model), d.turn, d.scale));
+        assert.ok(size <= 0.61, `${d.model} is too big (${size}) to walk through`);
+        const tile = map.tiles[Math.floor(d.y) * map.w + Math.floor(d.x)];
+        assert.ok(tile === FLOOR || tile === GATE, `${d.model} at ${d.x},${d.y} stands on floor`);
+      }
+      if ('model' in look.hole) get(look.hole.model);
+      for (const d of look.decals) assert.ok(DECAL_IDS.includes(d.id), d.id);
+    });
+  }
+
+  test('zombies come out of holes inside the map, too', () => {
+    for (const id of Object.keys(LOOKS) as MapId[]) {
+      const m = buildMap(id);
+      const inside = m.gates.filter(([x, y]) => x > 0 && y > 0 && x < m.w - 1 && y < m.h - 1);
+      assert.ok(inside.length >= 4, `${id}: ${inside.length} holes`);
+    }
+  });
+
+  test('liquids: shots fly over them, survivors and zombies have to walk around', () => {
+    const w = world([[5.5, 7.5]]);
+    // a canal between them, with a bridge at the top
+    for (let y = 3; y < w.h - 1; y++) for (const x of [8, 9]) w.tiles[y * w.w + x] = LIQUID;
+    const z = w.addZombie('walker', 10.8, 7.5, 0);
+    z.speed = 0;
+    w.input('p0', 0, 0, 1, 0);
+    let r = run(w, 0, 1500);
+    assert.equal(r.ev.filter((e) => e.e === 'kill').length, 1, 'shot across the canal');
+    // walking: the bank stops the survivor
+    w.input('p0', 1, 0, 0, 0);
+    r = run(w, r.now, 1500);
+    assert.ok(w.survivors[0].x < 8, `stopped at the bank (${w.survivors[0].x})`);
+    // a zombie right across does not stand there and stare: it takes the bridge
+    w.input('p0', 0, 0, 0, 0);
+    w.survivors[0].hp = 1e6;
+    w.addZombie('runner', 10.4, 7.5, r.now);
+    r = run(w, r.now, 9000);
+    assert.ok(
+      r.ev.some((e) => e.e === 'hit'),
+      'it came over the bridge',
+    );
+  });
+
+  test('every zombie finds its way out of its gate, on every map', () => {
+    for (const id of MAPS) {
+      const m = buildMap(id);
+      const [sx, sy] = m.spawns[0];
+      const w = world([[sx + 0.5, sy + 0.5]], { map: id, empty: false });
+      w.survivors[0].hp = 1e9;
+      for (const [x, y] of m.gates) w.addZombie('brute', x + 0.5, y + 0.5, 0).speed = 5;
+      run(w, 0, 14_000);
+      for (const z of w.zombies) {
+        const far = Math.hypot(z.x - sx - 0.5, z.y - sy - 0.5);
+        assert.ok(far < 7, `${id}: a brute is stuck at ${z.x.toFixed(1)},${z.y.toFixed(1)}`);
+      }
+    }
+  });
 });
 
 describe('horde: the world', () => {
@@ -215,6 +313,48 @@ describe('horde: the world', () => {
     const x0 = boss.x;
     run(w, 100, BOSS_WINDUP_MS + 400);
     assert.ok(boss.x < x0 - 1.5, `it charged at the player (${x0} → ${boss.x})`);
+  });
+
+  test('two brutes in a gap one tile wide do not jam for good', () => {
+    const w = world([[5.5, 7.5]]);
+    w.survivors[0].hp = 1e9;
+    // a wall with one gap, two tiles long
+    for (let y = 1; y < w.h - 1; y++)
+      if (y !== 12) for (const x of [14, 15]) w.tiles[y * w.w + x] = WALL;
+    // side by side in front of it, both want in first
+    w.addZombie('brute', 16.6, 12.1, 0);
+    w.addZombie('brute', 16.6, 12.9, 0);
+    run(w, 0, 20_000);
+    for (const z of w.zombies) assert.ok(z.x < 14, `one is still at ${z.x.toFixed(1)}`);
+  });
+
+  test('the walkers a boss calls never start in a wall', () => {
+    let n = 0;
+    for (let i = 0; i < 400; i++) {
+      const w = world([[5.5, 3.5]]);
+      w.rand = () => i / 400;
+      const boss = w.addZombie('boss', 10.5, 7.5, 0);
+      // walls around it: a room of 4 × 4 tiles
+      for (let k = 8; k < 13; k++)
+        for (const [x, y] of [
+          [k, 5],
+          [k, 10],
+          [8, k - 3],
+          [13, k - 3],
+        ])
+          w.tiles[y * w.w + x] = WALL;
+      // where they start (in the same step they already walk on)
+      const add = w.addZombie.bind(w);
+      w.addZombie = (kind, x, y, now) => {
+        n++;
+        const z = add(kind, x, y, now);
+        assert.ok(!bodyBlocked(w.grid, x, y, z.r), `in a wall at ${x},${y}`);
+        return z;
+      };
+      boss.nextSummon = 0;
+      w.step(DT, 1);
+    }
+    assert.ok(n > 20, `it called some (${n})`);
   });
 
   test('the bot aims at the zombie it can see and backs off when it is close', () => {

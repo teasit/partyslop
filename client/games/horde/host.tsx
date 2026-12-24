@@ -4,6 +4,7 @@ import { useCss, screenRouter } from '/js/common/ui.js';
 import { AvatarSprite } from '/js/common/pixel.js';
 import { screen, useEmote, useGameEvent, type ScreenProps, useMusic } from '/js/ui/screen.js';
 import { Face, HostIntro, IconText } from '/js/ui/components.js';
+import { dropArena, prepareArena } from './furnished.js';
 import { HordeStage, VIEW_H, VIEW_W, type Look } from './scene.js';
 import { weaponIcon } from './sprites.js';
 import {
@@ -43,7 +44,7 @@ export function mount(root: HTMLElement, api: Api) {
     root,
     api,
     { intro: screen(Intro), play: screen(Play) },
-    { cls: 'horde', reactions: false },
+    { cls: 'horde', reactions: false, onDestroy: dropArena },
   );
 }
 
@@ -61,6 +62,11 @@ export function WeaponIcon({ w, k = 3 }: { w: WeaponId; k?: number }) {
 
 function Intro({ data: d, api }: Props<'intro'>) {
   const { t } = api;
+  // paint the map while the rules are on the screen (after the first picture of the intro)
+  useEffect(() => {
+    const id = setTimeout(() => prepareArena(d.map), 500);
+    return () => clearTimeout(id);
+  }, [d.map]);
   const rules = [
     t('horde.intro.rule1'),
     t('horde.intro.rule2'),

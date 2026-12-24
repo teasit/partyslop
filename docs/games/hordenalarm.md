@@ -8,10 +8,11 @@
 
 ## How to play
 
-Everybody plays together on **one big map** – a laser-tag hall of plain blocks, seen from a slanted
-top-down view – with their **own avatar** and a gun in its hand. The map is bigger than the TV: the
+Everybody plays together on **one big map** – a crossing at night, a graveyard, a shopping mall, the
+sewers, a space station or one of three laser-tag halls, seen from a slanted top-down view – with their **own avatar** and a gun in its hand. The map is bigger than the TV: the
 camera follows the middle of the group and zooms out when you spread out. The zombies come in
-**waves** through the red gates. Beat every zombie of a wave and you get a short break; then the
+**waves** through the red gates – and on the bigger maps out of the ground, too: from open graves,
+manholes, stairs and teleporters. Beat every zombie of a wave and you get a short break; then the
 next one comes, bigger and faster. **Every fifth wave brings a boss.**
 
 The intro shows how on the TV and the phones: a phone held sideways in both hands, both thumbs
@@ -53,6 +54,20 @@ Players who join during the game drop in at the start, right away.
 | Brocken (brute)        | slow and tough, hits hard, from wave 4                                                                       |
 | **Fleischberg** (boss) | every fifth wave: flashes red, then **charges** in a straight line – dodge it! Now and then it calls walkers |
 
+## Maps
+
+|                                                          |                                                                                                           |
+| -------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
+| Innenstadt bei Nacht (Downtown at night)                 | night, a bus and car wrecks in the way, back alleys, a square with a fountain; they climb out of manholes |
+| Friedhof (Graveyard)                                     | rows of graves, a chapel, hedges, dead trees; they dig themselves out of the open graves                  |
+| Einkaufszentrum (Shopping centre)                        | shelves full of cover, a pool in the middle; they come up the stairs                                      |
+| Kanalisation (Sewers)                                    | canals of slime, bridges as bottlenecks; they come out of the drains                                      |
+| Raumstation (Space station)                              | neon corridors, labs, slime tanks; they beam in                                                           |
+| Lagerhalle, Kreuzung, Labor (Warehouse, Crossroads, Lab) | the laser-tag halls: plain blocks                                                                         |
+
+- **Water and slime** stop everybody, zombies too – but you can **shoot across**.
+- In the dark every player carries a **torch**. A red glow shows a gate or a hole where the next one comes.
+
 ## Scoring
 
 It's co-op: everybody wins or loses together. The points only decide who did the most.
@@ -70,7 +85,7 @@ _Sanitäter_ (three revives in one game) and one secret one.
 | Setting             | Default  | Range                                                  |
 | ------------------- | -------- | ------------------------------------------------------ |
 | Wellen bis zum Sieg | 10       | 0 (endless) – 30                                       |
-| Karte               | Zufällig | Lagerhalle, Kreuzung, Labor                            |
+| Karte               | Zufällig | see [Maps](#maps)                                      |
 | Schwierigkeit       | Normal   | Leicht (fewer, weaker zombies that bite less) / Schwer |
 
 ---

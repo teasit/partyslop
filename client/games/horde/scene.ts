@@ -21,16 +21,19 @@ import type { AvatarSprite } from '/js/common/pixel.js';
 import { viewFor } from '/shared/avatar/rig.js';
 import type { View } from '/shared/items.js';
 import type { Emote } from '/shared/protocol.js';
+import { takeArena, type Arena } from './furnished.js';
 import {
   decodeTiles,
   unpackAngle,
   CRATE,
   GATE,
+  LIQUID,
   P_ALIVE,
   P_DOWN,
   P_HURT,
   P_MOVING,
   PICKUPS,
+  THING,
   TICK_MS,
   WALL,
   WEAPONS,
@@ -41,6 +44,7 @@ import {
   Z_HURT,
   Z_MOVING,
   Z_WINDUP,
+  type HallId,
   type HordeTick,
   type MapId,
   type PickupKind,
@@ -113,6 +117,8 @@ interface ZombieSprite {
   flags: number;
   hp: number;
   face: number;
+  /** when it came out of a hole (the clock); it grows out of it */
+  risen: number;
 }
 
 interface Bullet {
@@ -160,6 +166,9 @@ interface Ring {
   life: number;
   max: number;
 }
+
+/** so long a zombie needs to climb out of a hole (s) */
+const RISE = 0.45;
 
 /** trail length (drawn positions) per weapon */
 const TRAIL: Record<WeaponId, number> = { pistol: 4, smg: 3, shotgun: 3, rifle: 9, launcher: 0 };
@@ -209,6 +218,8 @@ export class HordeStage extends Stage2D {
   /** emotes over the heads */
   heads = new HeadEmotes();
   built = false;
+  /** the look of a furnished map; null: a hall */
+  arena: Arena | null = null;
 
   constructor(
     parent: HTMLElement,
@@ -225,13 +236,28 @@ export class HordeStage extends Stage2D {
   }
 
   override start() {
+    takeArena(this.map)
+      .catch((e) => {
+        // the models did not load: play on plain blocks
+        console.error(e);
+        return null;
+      })
+      .then((arena) => {
+        if (this.destroyed) arena?.destroy();
+        else this.furnish(arena);
+      });
+  }
+
+  private furnish(arena: Arena | null) {
+    this.arena = arena;
     this.build();
     for (const l of this.looksPending.splice(0)) this.addHero(l);
     for (const t of this.pending.splice(0)) this.push(t);
   }
 
-  build() {
-    const th = THEMES[this.map] ?? THEMES.halle;
+  /** A hall: tiles and blocks with neon edges. */
+  buildHall() {
+    const th = THEMES[this.map as HallId] ?? THEMES.halle;
     const floors = [0, 1].map((v) => Texture.from(floorCanvas(th, v)));
     this.gateTex = [0, 1].map((f) => Texture.from(gateCanvas(th, f)));
     const crate = Texture.from(crateCanvas(th));
@@ -270,7 +296,8 @@ export class HordeStage extends Stage2D {
           s.position.set(x * T, (y + 1) * T);
           s.zIndex = (y + 1) * T;
           this.objL.addChild(s);
-        } else if (code === CRATE) {
+        } else if (code === LIQUID) f.tint = 0x4060ff;
+        else if (code === CRATE || code === THING) {
           const s = new Sprite(crate);
           s.anchor.set(0, 1);
           s.position.set(x * T, (y + 1) * T);
@@ -279,6 +306,14 @@ export class HordeStage extends Stage2D {
         }
       }
     }
+  }
+
+  build() {
+    const { arena } = this;
+    if (arena) {
+      this.floorL.addChild(arena.level.floor);
+      this.objL.addChild(...arena.level.walls, ...arena.objects);
+    } else this.buildHall();
     for (const k of ZOMBIES) {
       const sheet = Texture.from(zombieSheet(k));
       this.owned.push(sheet);
@@ -304,6 +339,8 @@ export class HordeStage extends Stage2D {
       this.decals,
       this.shadows,
       this.objL,
+      // the night lies over the figures; shots, flashes and bars shine through it
+      ...(arena ? [arena.level.light, arena.torches, arena.fx] : []),
       this.fx,
       this.glow,
       this.ui,
@@ -390,7 +427,10 @@ export class HordeStage extends Stage2D {
         const sprite = new Sprite(this.zTex.get(k)![0]);
         sprite.anchor.set(0.5, 0.94);
         this.objL.addChild(sprite);
-        z = { id, kind: k, sprite, prev: pos, cur: pos, flags, hp, face: 1 };
+        const hole = !!this.arena?.holeAt(...pos);
+        if (hole) this.arena!.rise(...pos);
+        const risen = hole ? this.clock : -RISE;
+        z = { id, kind: k, sprite, prev: pos, cur: pos, flags, hp, face: 1, risen };
         this.zombies.set(id, z);
       }
       // a fresh hit: a little green splash
@@ -642,7 +682,8 @@ export class HordeStage extends Stage2D {
   /** Where the camera wants to be: the middle of the players, zoomed out just enough to see them all. */
   updateCamera(dt: number, pos: [number, number][]) {
     const mapW = this.w * T,
-      top = -WALL_UP,
+      // the light of a furnished map ends with its first row
+      top = this.arena ? 0 : -WALL_UP,
       mapH = this.h * T;
     // never further out than the whole map
     const zMin = Math.min(VIEW_W / (mapW * SCALE), VIEW_H / ((mapH - top) * SCALE));
@@ -730,6 +771,20 @@ export class HordeStage extends Stage2D {
       (h) => lerp(h.prev, h.cur),
     );
     this.updateCamera(dt, follow);
+
+    if (this.arena) {
+      const seen = this.heroes.filter((h) => h.cur[0] > -5 && h.flags & (P_ALIVE | P_DOWN));
+      this.arena.update(
+        dt,
+        seen.map((h) => [h.cur[0] * T, (h.cur[1] + 0.28) * T]),
+      );
+      this.arena.shine(
+        standing.map((h) => {
+          const [x, y] = lerp(h.prev, h.cur);
+          return { x: x * T, y: (y + 0.28) * T - 14, aim: h.aim };
+        }),
+      );
+    }
 
     // the players
     for (const h of this.heroes) {
@@ -827,7 +882,8 @@ export class HordeStage extends Stage2D {
       const windup = !!(z.flags & Z_WINDUP);
       const jitter = windup ? (Math.random() - 0.5) * 3 : 0;
       z.sprite.position.set(fx + jitter, feet - (walking && step ? 1 : 0));
-      z.sprite.scale.set(z.face, 1);
+      const up = Math.min(1, (this.clock - z.risen) / RISE);
+      z.sprite.scale.set(z.face, up < 1 ? 0.15 + up * 0.85 : 1);
       z.sprite.zIndex = feet;
       z.sprite.tint =
         z.flags & Z_HURT
@@ -1029,6 +1085,8 @@ export class HordeStage extends Stage2D {
   override destroy() {
     for (const t of this.faceTimers) clearTimeout(t);
     this.heads.clear();
+    // it owns its textures
+    if (!this.destroyed) this.ready.then(() => this.arena?.destroy());
     super.destroy();
   }
 }
