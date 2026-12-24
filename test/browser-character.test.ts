@@ -167,6 +167,18 @@ test('browser: the shop tries on first, then buys, wears and takes off', { skip 
       page.evaluate<number>(`document.querySelector('${sel}').getBoundingClientRect().bottom`);
     assert.ok((await at('.shop-tile[data-item]')) < 640 && (await at('.shop-buy')) <= 640);
 
+    // animated items move in the list already (looked at without the breathing)
+    const animated = hats.find((x: any) => x.frames > 1);
+    await page.evaluate(`(() => {
+      const el = document.querySelector('.shop-tile[data-item="${animated.id}"] .avatar');
+      el.ppSprite.set({ breathe: false });
+      window.__tile = el.querySelector('canvas');
+      window.__still = window.__tile.toDataURL();
+    })()`);
+    await page.waitForFunction(`window.__tile.toDataURL() !== window.__still`, null, {
+      timeout: 5000,
+    });
+
     // trying on changes the avatar here, and nothing else
     const bare = await stage();
     await tap(cheap.id);

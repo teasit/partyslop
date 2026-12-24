@@ -66,12 +66,14 @@ function Closeup({
   id,
   w,
   h,
+  walk = false,
 }: {
   look: Look;
   slot: Slot;
   id: string | null;
   w: number;
   h: number;
+  walk?: boolean;
 }) {
   const p = useMemo(() => {
     const equip = { ...look.equip, [slot]: id ?? undefined };
@@ -89,7 +91,7 @@ function Closeup({
           p={p}
           scale={scale}
           view={slot === 'cape' ? 'back' : 'front'}
-          idle={false}
+          clip={walk ? 'walk' : undefined}
           react={false}
         />
       </span>
@@ -301,6 +303,7 @@ export function Shop({
                 look={look}
                 on={pick === it.id}
                 worn={worn === it.id}
+                walk={walk}
                 onPick={() => setTried(it.id)}
               />
             ))}
@@ -390,12 +393,14 @@ function Tile({
   look,
   on,
   worn,
+  walk,
   onPick,
 }: {
   it: Listed;
   look: Look;
   on: boolean;
   worn: boolean;
+  walk: boolean;
   onPick: () => void;
 }) {
   const name = it.hidden ? t('shop.secret') : it.name;
@@ -411,7 +416,7 @@ function Tile({
       {it.hidden ? (
         <span class="shop-sign">?</span>
       ) : (
-        <Closeup look={look} slot={it.slot} id={it.id} w={58} h={50} />
+        <Closeup look={look} slot={it.slot} id={it.id} w={58} h={50} walk={walk} />
       )}
       {it.hidden ? (
         <small>
