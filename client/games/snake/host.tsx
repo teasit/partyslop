@@ -164,7 +164,7 @@ function Play({ data: d, api }: Props<'play'>) {
         setKills((k) => ({ ...k, [by]: (k[by] || 0) + 1 }));
         audio.knock();
       } else audio.thud();
-      if (e.mass >= 150) audio.noise({ t: 0, dur: 0.5, vol: 0.2, hp: 80, lp: 1400 });
+      if (e.mass >= 150) audio.noise({ dur: 0.5, vol: 0.2, hp: 80, lp: 1400 });
     } else if (e.e === 'spawn') {
       audio.pop();
     }

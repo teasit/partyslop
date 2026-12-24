@@ -349,7 +349,7 @@ function Result({ data: d, api }: ScreenProps<V<'result'>, Api>) {
   const { audio } = api;
   useOnce(() => {
     const best = Math.max(0, ...d.results.map((r) => r.points));
-    if (best >= 7000) audio.fanfare();
+    if (best >= 7000) audio.win();
     else audio.ding();
   });
   return (
