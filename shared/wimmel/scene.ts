@@ -8,7 +8,7 @@
  *  - nothing is drawn over the wanted person: no prop, person or animal in front of them overlaps
  *    their box.
  */
-import { Raster, rnd, type Rnd } from './raster.ts';
+import { Raster, rnd, type Rnd } from '../raster.ts';
 import {
   SCENE_W,
   SCENE_H,

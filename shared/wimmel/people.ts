@@ -3,7 +3,7 @@
  * part the wanted poster describes) in a `Pose` (what they are doing). Sprites are 9×20 pixels with
  * the feet at the bottom centre; see SPRITE_W / SPRITE_H and the anchor in drawPerson.
  */
-import { Raster, tint, type Color, type Rnd } from './raster.ts';
+import { Raster, tint, type Color, type Rnd } from '../raster.ts';
 
 export const SKIN: readonly Color[] = [0xf6d0b1, 0xe8b48a, 0xc98b5e, 0x8d5a3b, 0x5b3a26];
 export const CLOTH = {
