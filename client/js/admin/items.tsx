@@ -3,9 +3,9 @@
  * content share) on a small avatar, grouped by slot – and the gold prices of common items and of
  * the rarity tiers. No editor: items are files (docs/shares/shop-items.md).
  */
-import { render } from 'preact';
-import { useEffect, useMemo } from 'preact/hooks';
-import { useSignal, type Signal } from '@preact/signals';
+import { render, type ComponentChildren } from 'preact';
+import { useMemo } from 'preact/hooks';
+import { signal, useSignal, type Signal } from '@preact/signals';
 import { avatarEl } from '../common/pixel.js';
 import { t } from '../common/i18n.js';
 import { Dom, Emoji } from '../ui/components.js';
@@ -39,42 +39,81 @@ const SLOT_ICON: Record<Slot, string> = {
 /** the avatar colour of the gallery (items with the player's colour show it) */
 const COLOR = '#3a8aff';
 
-/** The panel as an element for the admin page (renders itself). */
-export function itemsPanel(call: Call): HTMLElement {
-  const el = document.createElement('div');
-  render(<ItemsPanel call={call} />, el);
-  return el;
+/**
+ * The gallery and the prices as elements for the admin page (they render themselves). `load` asks
+ * the server the first time the section is opened: a few hundred avatars nobody looks at are not
+ * drawn with every start of the page.
+ */
+export function itemsPanel(call: Call): {
+  gallery: HTMLElement;
+  prices: HTMLElement;
+  load: () => void;
+} {
+  const data = signal<AdminItems | null>(null);
+  const error = signal('');
+  const gallery = document.createElement('div');
+  const prices = document.createElement('div');
+  render(<Loaded data={data} error={error} view={() => <Gallery data={data} />} />, gallery);
+  render(
+    <Loaded data={data} error={error} view={() => <Prices call={call} data={data} />} />,
+    prices,
+  );
+  let loading = false;
+  return {
+    gallery,
+    prices,
+    load: () => {
+      if (loading || data.value) return;
+      loading = true;
+      error.value = '';
+      call('GET', '/api/admin/items')
+        .then((r) => {
+          if (r.ok) data.value = r as unknown as AdminItems;
+          else error.value = t('admin.error');
+        })
+        .catch(() => {
+          error.value = t('admin.offlineServer');
+        })
+        .finally(() => {
+          loading = false;
+        });
+    },
+  };
 }
 
-function ItemsPanel({ call }: { call: Call }) {
-  const data = useSignal<AdminItems | null>(null);
-  const error = useSignal('');
-  const slot = useSignal<Slot | 'all'>('all');
-  const view = useSignal<View>('front');
-  useEffect(() => {
-    call('GET', '/api/admin/items').then((r) => {
-      if (r.ok) data.value = r as unknown as AdminItems;
-      else error.value = t('admin.error');
-    });
-  }, []);
+function Loaded({
+  data,
+  error,
+  view,
+}: {
+  data: Signal<AdminItems | null>;
+  error: Signal<string>;
+  view: () => ComponentChildren;
+}) {
   if (error.value) return <div class="err">{error.value}</div>;
-  const d = data.value;
-  if (!d) return <div class="muted">…</div>;
+  return data.value ? <>{view()}</> : <div class="muted">…</div>;
+}
+
+function Gallery({ data }: { data: Signal<AdminItems | null> }) {
+  const d = data.value!;
+  // one category at a time: all of them together are 30 phone screens long
+  const slot = useSignal<Slot | 'all'>('hat');
+  const view = useSignal<View>('front');
   const shown = d.items.filter((it) => slot.value === 'all' || it.slot === slot.value);
   return (
     <div class="admin-items">
-      <Prices call={call} data={data} />
       <div class="row wrap admin-items-slots">
-        <SlotButton slot={slot} value="all" label={`${t('admin.items.all')} (${d.items.length})`} />
         {SLOTS.map((s) => (
           <SlotButton
             key={s}
             slot={slot}
             value={s}
             icon={SLOT_ICON[s]}
-            label={`${t(`shop.slots.${s}`)} (${d.items.filter((it) => it.slot === s).length})`}
+            label={t(`shop.slots.${s}`)}
+            count={d.items.filter((it) => it.slot === s).length}
           />
         ))}
+        <SlotButton slot={slot} value="all" label={t('admin.items.all')} count={d.items.length} />
       </div>
       <div class="row wrap admin-items-slots">
         {VIEWS.map((v) => (
@@ -101,19 +140,25 @@ function SlotButton({
   slot,
   value,
   label,
+  count,
   icon,
 }: {
   slot: Signal<Slot | 'all'>;
   value: Slot | 'all';
   label: string;
+  count: number;
   icon?: string;
 }) {
   return (
     <button
       class={`btn small ${slot.value === value ? 'selected' : 'ghost'}`}
+      title={label}
+      aria-label={`${label} (${count})`}
       onClick={() => (slot.value = value)}
     >
-      {icon && <Emoji e={icon} size={18} />} {label}
+      {icon && <Emoji e={icon} size={18} />}
+      {/* on the phone only the icon – except for the category that is open */}
+      <span class={icon ? 'admin-slot-name' : ''}>{label}</span> ({count})
     </button>
   );
 }

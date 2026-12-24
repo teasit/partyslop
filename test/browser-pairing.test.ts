@@ -327,3 +327,34 @@ test('pairing: a server that falls silent or restarts is found again', { skip },
   await inLobby(t.page, n);
   for (const c of [t.ctx, waiting.ctx, p.ctx, q.ctx]) await c.close();
 });
+
+test('pairing: the server goes while the lobby still loads its pictures', { skip }, async () => {
+  await newHost(target!, 'Bilder', '2468');
+  const t = await tv();
+  const code = await pairCode(t.page);
+  // the pictures' requests are never answered: they take all the connections the browser has
+  const hanging = new Set<string>();
+  t.page.on('request', (r) => {
+    if (!r.url().includes('/img/games/')) return;
+    silent = true;
+    hanging.add(r.url());
+  });
+  t.page.on('response', (r) => hanging.delete(r.url()));
+  // (the phone may not get through any more)
+  const phone = host(code, 'Bilder').catch(() => null);
+  try {
+    for (let i = 0; i < 100 && hanging.size < 6; i++) await t.page.waitForTimeout(100);
+    assert.ok(hanging.size >= 6, `${hanging.size} requests hang`);
+    await t.page.waitForSelector('.tv-status', { timeout: 25_000 });
+    await halt();
+    await boot();
+  } finally {
+    silent = false;
+  }
+  // the TV gives up on them, finds the new server and waits for the next host
+  assert.notEqual(await pairCode(t.page, code), code);
+  assert.equal(new URL(t.page.url()).pathname, '/tv');
+  assert.deepEqual(t.errors, []);
+  await t.ctx.close();
+  await (await phone)?.ctx.close();
+});

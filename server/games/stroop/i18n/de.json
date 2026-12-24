@@ -1,0 +1,95 @@
+{
+  "name": "Blaumacher",
+  "tagline": "Da steht ROT. Es ist aber blau. Schnell, drück!",
+  "settings": {
+    "signs": "Schilder pro Stufe",
+    "answerTime": "Zeit pro Schild (am Anfang)",
+    "colors": "Farben"
+  },
+  "palettes": {
+    "four": "4 Farben",
+    "fourDesc": "Rot, Blau, Grün, Gelb",
+    "six": "6 Farben",
+    "sixDesc": "Dazu Lila und Weiß – deutlich schwerer",
+    "clear": "Gut unterscheidbar",
+    "clearDesc": "Blau, Gelb, Weiß, Schwarz – auch bei Rot-Grün-Schwäche"
+  },
+  "colors": {
+    "red": "Rot",
+    "blue": "Blau",
+    "green": "Grün",
+    "yellow": "Gelb",
+    "purple": "Lila",
+    "white": "Weiß",
+    "black": "Schwarz"
+  },
+  "intro": {
+    "rule1": "Auf dem Schild steht eine Farbe – aber in einer anderen Farbe geschrieben.",
+    "rule2": "Drück so schnell du kannst die Farbe, nach der gefragt wird. Auf den Knöpfen zählt, was draufsteht!",
+    "rule3": "Es gibt nur einen Versuch pro Schild. Schnelle und mehrere richtige Antworten in Folge bringen extra Punkte.",
+    "info": "3 Stufen · {signs} Schilder pro Stufe · die Zeit wird immer knapper"
+  },
+  "stage": "Stufe {n}",
+  "stages": {
+    "1": {
+      "name": "Aufwärmen",
+      "rule": "Welche Farbe haben die Buchstaben? Was da steht, ist egal!"
+    },
+    "2": {
+      "name": "Farbrausch",
+      "rule": "Weiter zählen nur die Buchstaben. Hintergrund und bunte Knöpfe wollen dich reinlegen!"
+    },
+    "3": {
+      "name": "Alles durcheinander",
+      "rule": "Jetzt wechselt die Frage: Schrift, Wort oder Hintergrund. Und die Knöpfe tauschen die Plätze!"
+    }
+  },
+  "example": "Richtig wäre hier:",
+  "sign": "Schild {n}/{total}",
+  "ask": {
+    "ink": "Schrift",
+    "word": "Wort",
+    "paper": "Hintergrund"
+  },
+  "question": {
+    "ink": "Welche Farbe haben die Buchstaben?",
+    "word": "Welche Farbe steht da?",
+    "paper": "Welche Farbe ist dahinter?"
+  },
+  "ready": "Achtung …",
+  "ms": "{s} s",
+  "fastest": "{name} war am schnellsten: {s} s",
+  "nobody": "Niemand hat’s erwischt!",
+  "player": {
+    "locked": "Drin!",
+    "right": "Richtig! {s} s",
+    "wrong": "Reingelegt!",
+    "late": "Zu langsam!",
+    "streak": "{n} in Folge",
+    "keys": "Tasten 1–{n}"
+  },
+  "stats": {
+    "played": "Blaumacher gespielt",
+    "won": "Blaumacher gewonnen",
+    "right": "Schilder richtig",
+    "fastest": "Am schnellsten gewesen"
+  },
+  "ach": {
+    "flawless": {
+      "name": "Farbecht",
+      "desc": "Alle Schilder einer Stufe richtig."
+    },
+    "lightning": {
+      "name": "Farbblitz",
+      "desc": "Ab Stufe 2 in weniger als 0,9 Sekunden richtig gedrückt."
+    },
+    "trapped": {
+      "name": "Rot gesehen",
+      "desc": "In einem Spiel dreimal auf eine falsche Farbe vom Schild hereingefallen."
+    },
+    "champion": {
+      "name": "Blaues Wunder",
+      "desc": "Blaumacher gegen mindestens zwei andere gewonnen."
+    }
+  }
+}

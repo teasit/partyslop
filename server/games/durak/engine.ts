@@ -314,6 +314,11 @@ export class DurakEngine {
     const { caught } = this.cheats.accuse(accuser);
     if (caught) {
       const pen = this.penalty(caught.pid);
+      // the whole attack is taken back: the bout starts over, the defender may defend again
+      if (!this.table.length) {
+        this.taking = false;
+        this.passed = new Set();
+      }
       return ok([{ e: 'caught', pid: caught.pid, by: accuser, info: caught.info, penalty: pen }]);
     }
     const pen = this.penalty(accuser);

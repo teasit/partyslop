@@ -9,22 +9,31 @@
  *   useController(() => ({ send: (s) => api.send({ a: 'pad', ...s }), stick, buttons: [...] }));
  *   return <div class="x-pad" ref={pad}><div ref={useMount(stick)} /> …</div>;
  *
- * The shell around it is shared too (Bombenstimmung, Schnappschuss Spektakel, Vollgas – CSS `.pp-pad*` in
- * shared-player.css, themed with --pp-accent / --pp-panel / --pp-pad-bg):
+ * The shell around it is shared too (CSS `.pp-pad*` in shared-player.css, themed with --pp-accent /
+ * --pp-panel / --pp-pad-bg). Every pad with a stick has the ⚙ menu (test/pad-menu.test.ts): size
+ * S/M/L, the hand for the stick, inverted axes.
  *
- *   const [prefs, setPrefs] = usePadPrefs('x.pad');   // size S/M/L, left-handed, inverted axes
- *   <div class={padClass(prefs, 'x-pad')}>
- *     <div class="pp-pad-left">stick</div> <div class="pp-pad-right"><PadGear …/> buttons</div>
- *     <PadToast toast={toast} /> <PadSettings … options={{ size: true, hand: true, invert: true }} />
+ *   const ctl = useController(…);
+ *   const menu = usePadMenu(api, 'x.pad', { stick, radius: 66, ctl });
+ *   <div class={menu.cls('x-pad')} ref={pad}>
+ *     <div class="x-hud">… {menu.gear}</div>
+ *     <div class="pp-pad-left">stick</div> <div class="pp-pad-right">buttons</div>
+ *     <PadToast toast={toast} /> {menu.panel}
  *   </div>
  *
- * Inverted axes go to the controller (`ctl.setInvert`), so the game never sees them. A pad that is
- * not a Preact screen renders `PadGear` and `PadSettings` into two boxes of its own and keeps the
- * settings with `loadPadPrefs` / `savePadPrefs` (Vollgas).
+ * It sizes the stick and gives the inverted axes to the controller, so the game never sees them.
+ * Buttons scale with `--k` (M = 1). A pad that is not a Preact screen renders `PadGear` and
+ * `PadSettings` into two boxes of its own and keeps the settings with `loadPadPrefs` /
+ * `savePadPrefs` (Vollgas).
  */
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import type { RefObject } from 'preact';
-import { Controller, padSession, type ControllerOptions } from '../common/controller/index.js';
+import type { ComponentChild, RefObject } from 'preact';
+import {
+  Controller,
+  padSession,
+  type ControllerOptions,
+  type PpJoystick,
+} from '../common/controller/index.js';
 import { landscapeOnly } from '../common/landscape.js';
 import { wheelScrollsX } from '../common/dom.js';
 import { Emoji, IconText, useMount } from './components.js';
@@ -218,28 +227,33 @@ export function usePadPrefs(key: string): [PadPrefs, (p: PadPrefs) => void] {
 
 /**
  * The classes of a pad root for its settings (shared-player.css): `pp-pad size-m` (+ `lefty`).
- * `--hud` scales the top bar, `--ctl` the controls.
+ * `--hud` scales the top bar, `--ctl` the controls (`--k`: the same with M = 1).
  */
 export function padClass(p: PadPrefs, extra = ''): string {
   return `pp-pad size-${p.size}${p.lefty ? ' lefty' : ''}${extra ? ` ${extra}` : ''}`;
 }
 
-/** Which rows the ⚙ panel offers. */
+/** The radius of a stick that has `radius` px in size M. */
+export const stickRadius = (radius: number, size: PadSize): number =>
+  Math.round(radius * { s: 0.85, m: 1, l: 1.18 }[size]);
+
+/** Which rows the ⚙ panel offers: size, hand and the axes unless they are turned off. */
 export interface PadOptions {
   size?: boolean;
   hand?: boolean;
-  /** invert left/right and forward/backward (3D games) */
+  /** invert left/right and up/down */
   invert?: boolean;
-  /** what the two axes do in this game (default: left / right, forward / backward) */
-  labels?: { invertX?: string; invertY?: string };
+  /** what the rows are called in this game (default: Stick, Left / right, Up / down) */
+  labels?: { hand?: string; invertX?: string; invertY?: string };
   /** the camera: tilt the phone or drag on the shutter (3D games with a tilt) */
   aim?: boolean;
 }
 
 /**
- * The ⚙ panel of a game pad: size S / M / L, the hand for the stick and (3D games) the inverted
- * axes and how the camera is aimed (tilting the phone, or dragging on the held shutter). Changes apply at once; "Done" closes it. Styled by shared-player.css (`--pp-accent`,
- * `--pp-panel` per game).
+ * The ⚙ panel of a game pad: size S / M / L, the hand for the stick, the inverted axes and (3D
+ * games) how the camera is aimed (tilting the phone, or dragging on the held shutter). Changes
+ * apply at once; "Done" closes it. Styled by shared-player.css (`--pp-accent`, `--pp-panel` per
+ * game). In a Preact screen: usePadMenu.
  */
 export function PadSettings({
   api,
@@ -247,7 +261,7 @@ export function PadSettings({
   set,
   open,
   close,
-  options = { size: true, hand: true },
+  options: { size = true, hand = true, invert = true, aim = false, labels } = {},
 }: {
   api: PlayerApi<any>;
   prefs: PadPrefs;
@@ -285,7 +299,7 @@ export function PadSettings({
       aria-label={t('common.pad.settings')}
     >
       <div class="pp-set-title">{t('common.pad.settings')}</div>
-      {options.size && (
+      {size && (
         <>
           <div class="pp-set-label">{t('common.pad.size')}</div>
           <div class="pp-set-row">
@@ -295,18 +309,18 @@ export function PadSettings({
           </div>
         </>
       )}
-      {options.hand && (
+      {hand && (
         <>
-          <div class="pp-set-label">{t('common.pad.hand')}</div>
+          <div class="pp-set-label">{labels?.hand ?? t('common.pad.hand')}</div>
           <div class="pp-set-row">
             {opt(!prefs.lefty, t('common.pad.righty'), { ...prefs, lefty: false })}
             {opt(prefs.lefty, t('common.pad.lefty'), { ...prefs, lefty: true })}
           </div>
         </>
       )}
-      {options.invert && flip('invertX', options.labels?.invertX ?? t('common.pad.invertX'))}
-      {options.invert && flip('invertY', options.labels?.invertY ?? t('common.pad.invertY'))}
-      {options.aim && (
+      {invert && flip('invertX', labels?.invertX ?? t('common.pad.invertX'))}
+      {invert && flip('invertY', labels?.invertY ?? t('common.pad.invertY'))}
+      {aim && (
         <>
           <div class="pp-set-label">{t('common.pad.aim')}</div>
           <div class="pp-set-row">
@@ -329,6 +343,56 @@ export function PadGear({ api, onClick }: { api: PlayerApi<any>; onClick: () => 
       <Emoji e="⚙️" size={22} />
     </button>
   );
+}
+
+export interface PadMenu {
+  prefs: PadPrefs;
+  /** the classes of the pad's root (padClass) */
+  cls: (extra?: string) => string;
+  /** the ⚙ button: into the HUD */
+  gear: ComponentChild;
+  /** the panel: last in the pad's root */
+  panel: ComponentChild;
+}
+
+/**
+ * The ⚙ menu of a pad in one go: the settings (kept under `key`), the button and the panel. It keeps
+ * the size of the `stick` (one or two; `radius` px in size M) and, with the `ctl` of useController,
+ * the inverted axes up to date. A game that sends its sticks itself applies `prefs.invertX` / `Y`.
+ */
+export function usePadMenu(
+  api: PlayerApi<any>,
+  key: string,
+  {
+    stick,
+    radius,
+    ctl,
+    options,
+  }: {
+    stick: PpJoystick | PpJoystick[];
+    radius: number;
+    ctl?: RefObject<Controller | null>;
+    options?: PadOptions;
+  },
+): PadMenu {
+  const [prefs, set] = usePadPrefs(key);
+  const [open, setOpen] = useState(false);
+  const { size, invertX, invertY } = prefs;
+  useLayoutEffect(() => {
+    for (const s of [stick].flat()) s.setAttribute('radius', String(stickRadius(radius, size)));
+  }, [size]);
+  useEffect(() => {
+    ctl?.current?.setInvert({ x: invertX, y: invertY });
+  }, [invertX, invertY]);
+  const close = () => setOpen(false);
+  return {
+    prefs,
+    cls: (extra) => padClass(prefs, extra),
+    gear: <PadGear api={api} onClick={() => setOpen((o) => !o)} />,
+    panel: (
+      <PadSettings api={api} prefs={prefs} set={set} open={open} close={close} options={options} />
+    ),
+  };
 }
 
 // ------------------------------------------------------------------ toast

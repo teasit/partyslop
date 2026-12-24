@@ -38,7 +38,8 @@ the TV log, sounds, phone toasts and the achievement tracking in `index.ts` (`tr
 - **Cheating** (`cheating: true`): illegal attacks/defences are accepted but recorded with a
   `CheatInfo`. `accuse(p)` checks the cheat log of the current bout: a caught cheat is undone (the
   card goes back, with a defence card that may lie on it) and the cheater draws a penalty card; a
-  false accusation costs the accuser one. Uncaught cheats are revealed when the bout ends.
+  false accusation costs the accuser one. If the cheat was the whole attack (empty table), the bout starts over: nobody
+  takes or has passed any more. Uncaught cheats are revealed when the bout ends.
 
 ## Flow (`index.ts`)
 
