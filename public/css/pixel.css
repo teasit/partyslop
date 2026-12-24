@@ -1117,6 +1117,42 @@ html.popover-open iframe {
   box-shadow: 0 0 0 2px var(--line);
 }
 
+/* Emotes over the players' heads in a game's picture (client/js/common/head-emotes.ts). */
+.head-emote {
+  position: absolute;
+  transform: translate(-50%, -100%);
+  z-index: 2;
+  pointer-events: none;
+  filter: drop-shadow(0 0.3vh 0 rgba(0, 0, 0, 0.6));
+  animation: head-emote 2.6s ease-out forwards;
+}
+.head-emote > * {
+  width: var(--head-emote, 4.4vh) !important;
+  height: var(--head-emote, 4.4vh) !important;
+  image-rendering: pixelated;
+}
+@keyframes head-emote {
+  0% {
+    scale: 0.2;
+    opacity: 0;
+  }
+  8% {
+    scale: 1.25;
+    opacity: 1;
+  }
+  14% {
+    scale: 1;
+  }
+  85% {
+    opacity: 1;
+    translate: 0 -0.6vh;
+  }
+  100% {
+    opacity: 0;
+    translate: 0 -1.6vh;
+  }
+}
+
 /* Players' emotes popping up in free space: the TV, and a PC's page while a game shows its own PC
    layout. GIFs pop up at their spot, still emotes rise into it; then hold, fade (placed and
    animated in client/js/common/emote-pop.ts). Each page sets the layer's z-index. */

@@ -3,15 +3,19 @@ import { kartBot } from './bot.ts';
 import {
   BOX_RESPAWN_MS,
   COUNTDOWN_MS,
+  EMOTE_CD,
   FINISH_GRACE_MS,
   ITEM_USES,
   Laps,
   MAX_PLAYERS,
   OIL_LIFE,
   PLACE_PTS,
+  ROCKET_FASTER,
   ROCKET_LIFE,
+  ROCKET_LOAD_MS,
   ROCKET_V,
   TICK_MS,
+  pickTarget,
   rollItem,
   type Hazard,
   type Item,
@@ -20,9 +24,11 @@ import {
   type KartSettings,
   type KartTypes,
   type RaceResult,
+  type RaceTeam,
   type Standing,
 } from '../../../shared/games/kart.ts';
 import { cleanRow } from '../../../shared/games/kart/remote.ts';
+import { mixGrid, teamPlacePts, teamRace } from '../../../shared/games/kart/teams.ts';
 import { getTrack, TRACK_IDS } from '../../../shared/games/kart/tracks.ts';
 import type { Track } from '../../../shared/games/kart/track.ts';
 import type { GameDef } from '../../types.ts';
@@ -78,10 +84,27 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
   tickN = 0;
   results: RaceResult[] = [];
   lastTracks: string[] = [];
+  /** a team race: the teams with the ones in this race (everybody for themselves: empty) */
+  teams: RaceTeam[] = [];
+  teamScores = new Map<number, number>();
 
   constructor(ctx: KartGame['ctx'], s: KartSettings) {
     super(ctx, s);
     this.initScores();
+    // at least two teams with somebody in them, or everybody drives for themselves
+    const teams = ctx.teams().filter((tm) => tm.members.length);
+    if (teams.length < 2) return;
+    this.teams = teams;
+    for (const tm of teams) this.teamScores.set(tm.id, 0);
+  }
+
+  /** The teams as they are now (somebody may have joined or left), empty: no team race. */
+  liveTeams() {
+    return this.ctx.teams().filter((tm) => this.teamScores.has(tm.id));
+  }
+
+  teamOf(pid: string): RaceTeam | null {
+    return this.teams.find((tm) => tm.members.includes(pid)) ?? null;
   }
 
   // ------------------------------------------------------------------ flow
@@ -95,8 +118,16 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
       races: this.s.races,
       laps: this.s.laps,
       steer: this.s.steer,
+      items: this.s.items,
+      teams: this.teams,
     });
-    this.ctx.allPlayers(() => ({ screen: 'intro', key: 'intro', steer: this.s.steer }));
+    this.ctx.allPlayers((pid) => ({
+      screen: 'intro',
+      key: 'intro',
+      steer: this.s.steer,
+      items: this.s.items,
+      team: this.teamOf(pid),
+    }));
     this.after(INTRO_MS, () => this.startRace());
   }
 
@@ -116,9 +147,13 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
     // first race random; then the leaders start at the back
     if (this.race === 1) pids.sort(() => Math.random() - 0.5);
     else pids.sort((a, b) => (this.scores.get(a) || 0) - (this.scores.get(b) || 0));
-    this.order = pids;
+    this.teams = this.liveTeams().map((tm) => ({
+      ...tm,
+      members: tm.members.filter((pid) => pids.includes(pid)),
+    }));
+    this.order = this.teams.length ? mixGrid(pids, this.teams) : pids;
     this.racers.clear();
-    pids.forEach((pid, i) =>
+    this.order.forEach((pid, i) =>
       this.racers.set(pid, {
         pid,
         laps: new Laps(this.track.L),
@@ -192,11 +227,24 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
     this.checkEnd();
   }
 
+  /** metres since the start line */
+  driven(r: Racer) {
+    return r.laps.dist(this.track.progress(r.s));
+  }
+
+  /** The time of a kart, or the one it would have needed at its pace (null: it hardly moved). */
+  timeOf(r: Racer): number | null {
+    if (r.time != null) return r.time;
+    const all = this.track.L * this.s.laps;
+    const done = this.driven(r);
+    return done > all * 0.05 ? (this.now() * all) / Math.min(done, all) : null;
+  }
+
   /** The places right now: home first (by time), then by the distance driven. */
   places(): Map<string, number> {
     const list = [...this.racers.values()].sort((a, b) => {
       if (a.place != null || b.place != null) return (a.place ?? Infinity) - (b.place ?? Infinity);
-      return b.laps.dist(b.s) - a.laps.dist(a.s);
+      return this.driven(b) - this.driven(a);
     });
     return new Map(list.map((r, i) => [r.pid, i + 1]));
   }
@@ -227,8 +275,16 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
       place: i + 1,
       time: r.time,
       best: r.best,
-      pts: n > 1 ? (PLACE_PTS[i] ?? 0) : 0,
+      pts: this.teams.length ? teamPlacePts(i + 1, n) : n > 1 ? (PLACE_PTS[i] ?? 0) : 0,
     }));
+    const teams = teamRace(
+      list.map((r, i) => ({ pid: r.pid, place: i + 1, time: this.timeOf(r) })),
+      this.teams,
+    ).map((tm) => {
+      const total = (this.teamScores.get(tm.id) || 0) + tm.pts;
+      this.teamScores.set(tm.id, total);
+      return { ...tm, total };
+    });
     for (const res of this.results) {
       this.addScore(res.pid, res.pts);
       this.ctx.stat(res.pid, 'races');
@@ -251,19 +307,22 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
       track: this.trackId,
       results: this.results,
       totals,
+      teams,
       endsAt: Date.now() + RESULTS_MS,
       next,
     });
     this.ctx.allPlayers((pid) => {
       const res = this.results.find((x) => x.pid === pid);
+      const team = teams.find((tm) => tm.members.includes(pid)) ?? null;
       return {
         screen: 'results',
         key,
         place: res?.place ?? null,
         time: res?.time ?? null,
         pts: res?.pts ?? 0,
-        total: totals[pid] || 0,
-        rank: ranks.get(pid) ?? 0,
+        total: team ? team.total : totals[pid] || 0,
+        rank: team ? 1 + teams.filter((x) => x.total > team.total).length : (ranks.get(pid) ?? 0),
+        team,
         next,
       };
     });
@@ -278,14 +337,31 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
           sieger: this.pname(win.pid),
           zeit: win.time != null ? `${(win.time / 1000).toFixed(1)} s` : null,
           zweiter: this.pname(this.results[1]?.pid),
+          ...(teams.length
+            ? { teams: teams.map((tm) => `${tm.name}: +${tm.pts}, gesamt ${tm.total}`).join('; ') }
+            : {}),
         },
       });
-    this.modStandings(this.race, this.s.races);
+    if (!teams.length) this.modStandings(this.race, this.s.races);
     this.after(RESULTS_MS, () => (next === 'end' ? this.finishGame() : this.startRace()));
   }
 
   finishGame() {
     this.phase = 'done';
+    const teams = this.liveTeams().map((tm) => ({
+      ...tm,
+      score: this.teamScores.get(tm.id) || 0,
+    }));
+    if (teams.length) {
+      const ranking = teams.flatMap((tm) =>
+        tm.members.map((id) => ({
+          id,
+          score: tm.score,
+          label: this.ctx.t('kart.teamLabel', { team: tm.name, n: tm.score }),
+        })),
+      );
+      return this.ctx.finish(ranking, { teams: teams.map(({ id, score }) => ({ id, score })) });
+    }
     this.ctx.finish(
       [...this.scores].map(([pid, score]) => ({
         id: pid,
@@ -306,6 +382,7 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
       laps: this.s.laps,
       goAt: this.goAt,
       order: this.order,
+      teams: this.teams,
       steer: this.s.steer,
       items: this.s.items,
       boxes: { ...this.boxes },
@@ -320,6 +397,7 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
       screen: 'race',
       ...this.base(key),
       scores: Object.fromEntries([...this.scores]),
+      teamScores: Object.fromEntries([...this.teamScores]),
     });
     this.ctx.allPlayers((pid) =>
       this.racers.has(pid)
@@ -342,7 +420,7 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
     if (msg.a === 'st') this.onRow(r, msg.k);
     else if (msg.a === 'box') this.onBox(r, msg.id);
     else if (msg.a === 'use') this.onUse(r, msg);
-    else if (msg.a === 'hit') this.onHit(r, msg.id);
+    else if (msg.a === 'hit') this.onHit(r, msg.id, msg.ok);
   }
 
   onRow(r: Racer, raw: unknown) {
@@ -353,16 +431,18 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
     if (row[0] > now + 100 || row[0] < now - 2000) row[0] = now;
     if (row[0] <= r.rowT) return;
     const s = row[1] / 100;
-    if (s < 0 || s >= this.track.L) return;
+    if (!this.track.valid(s)) return;
     const dtS = Math.max(0.02, (row[0] - r.rowT) / 1000);
     const moved = Math.abs(this.track.delta(r.s, s));
     // faster than any kart: not believed (respawns go back, which is fine: backwards is slow)
-    if (r.row && moved > MAX_V * dtS + 12 && this.track.delta(r.s, s) > 0) return;
+    // (on a shortcut a metre is worth more of the lap)
+    const rate = Math.max(this.track.rate(r.s), this.track.rate(s));
+    if (r.row && moved > MAX_V * rate * dtS + 12 && this.track.delta(r.s, s) > 0) return;
     r.row = row;
     r.rowT = row[0];
     if (row[0] < 0 || r.time != null) return;
     r.s = s;
-    if (!r.laps.see(s)) return;
+    if (!r.laps.see(this.track.progress(s))) return;
     const lap = r.laps.lap;
     if (lap >= 1) {
       const lt = row[0] - r.lapStart;
@@ -427,49 +507,56 @@ class KartGame extends RoundGame<KartTypes, KartSettings> {
     const num = (v: unknown, d: number) => (Number.isFinite(Number(v)) ? Number(v) : d);
     // where the phone says it was – but not far from its last row
     let s = tr.wrap(num(msg.s, r.s));
-    if (Math.abs(tr.delta(r.s, s)) > 30) s = r.s;
-    const d = Math.max(-tr.wall, Math.min(tr.wall, num(msg.d, 0)));
-    const t0 = Math.max(now - 1000, Math.min(now, num(msg.t, now)));
+    if (!tr.valid(s) || Math.abs(tr.delta(r.s, s)) > 30) s = r.s;
+    const wall = tr.wallAt(s);
+    const d = Math.max(-wall, Math.min(wall, num(msg.d, 0)));
+    const t0 = Math.max(now - 1000, Math.min(now, num(msg.at, now)));
     const v = Math.max(0, Math.min(MAX_V, num(msg.v, 0)));
+    const base = { id: this.nextId++, owner: r.pid, d };
     const h: Hazard =
       it === 'rocket'
         ? {
-            id: this.nextId++,
+            ...base,
             kind: 'rocket',
-            owner: r.pid,
-            s: tr.wrap(s + 2.5),
-            d,
-            v: v + ROCKET_V,
-            t0,
+            // from where the kart will be when the bazooka is ready
+            s: tr.progress(tr.wrap(s + (v * ROCKET_LOAD_MS) / 1000 + 2.5)),
+            cut: tr.cutOf(s)?.i ?? null,
+            v: Math.max(ROCKET_V, v + ROCKET_FASTER),
+            t0: t0 + ROCKET_LOAD_MS,
             life: ROCKET_LIFE,
+            to: this.target(r, s),
           }
-        : {
-            id: this.nextId++,
-            kind: 'oil',
-            owner: r.pid,
-            s: tr.wrap(s - 2.5),
-            d,
-            v: 0,
-            t0,
-            life: OIL_LIFE,
-          };
+        : { ...base, kind: 'oil', s: tr.wrap(s - 2.5), v: 0, t0, life: OIL_LIFE };
     this.hazards.push(h);
     this.ctx.hostEvent({ e: 'shot', h });
     this.ctx.broadcastEvent({ e: 'shot', h });
   }
 
-  onHit(r: Racer, id: unknown) {
+  /** Who a rocket fired at `s` goes after: the next kart ahead that still races – no teammate. */
+  target(r: Racer, s: number): string | null {
+    const mates = this.teamOf(r.pid)?.members ?? [];
+    const karts = [...this.racers.values()].filter(
+      (x) =>
+        x !== r && x.row && x.time == null && !mates.includes(x.pid) && this.ctx.isOnline(x.pid),
+    );
+    return pickTarget(this.track, s, karts);
+  }
+
+  onHit(r: Racer, id: unknown, hurt: unknown) {
     const i = this.hazards.findIndex((h) => h.id === id);
     if (i < 0) return;
     const h = this.hazards[i];
+    // teammates drive through each other's oil
+    if (h.owner !== r.pid && this.teamOf(r.pid)?.members.includes(h.owner)) return;
     // the victim must be near it
     const at = this.track.wrap(h.s + (h.v * Math.max(0, this.now() - h.t0)) / 1000);
     if (Math.abs(this.track.delta(at, r.s)) > 40) return;
     this.hazards.splice(i, 1);
-    const e = { e: 'gone' as const, id: h.id, victim: r.pid };
+    const ok = hurt !== false;
+    const e = { e: 'gone' as const, id: h.id, victim: r.pid, by: h.owner, kind: h.kind, ok };
     this.ctx.hostEvent(e);
     this.ctx.broadcastEvent(e);
-    if (h.owner === r.pid) return;
+    if (h.owner === r.pid || !ok) return;
     this.ctx.stat(h.owner, 'hits');
     const owner = this.racers.get(h.owner);
     if (owner && ++owner.hits >= SNIPER_HITS) this.ctx.unlock(h.owner, 'sniper');
@@ -507,14 +594,18 @@ const kart: GameDef<KartSettings, KartTypes> = {
   moderator: {
     talk: 0.35,
     about:
-      'Vollgas: ein Kart-Rennen. Jeder fährt sein eigenes Kart auf dem Handy (geneigt wie ein Lenkrad oder mit dem Daumen), der Fernseher zeigt das Rennen. Driften lädt einen Mini-Turbo, Boost-Felder geben Schub, es gibt Sprünge und einen Looping. In Itemboxen stecken Turbos, Raketen, Ölflecken, Schutzschilde und Sterne. Wer dicht hinter einem anderen fährt, wird vom Windschatten gezogen; Tricks beim Springen geben Schub.',
+      'Vollgas: ein Kart-Rennen. Jeder fährt sein eigenes Kart auf dem Handy (geneigt wie ein Lenkrad oder mit dem Daumen), der Fernseher zeigt das Rennen. Driften lädt einen Mini-Turbo, Boost-Felder geben Schub, es gibt Sprünge und einen Looping. In Itemboxen stecken Turbos, Raketen (eine Bazooka klappt aus dem Kart, die Rakete verfolgt das nächste Kart davor), Ölfässer (der Fleck dahinter bringt andere ins Schleudern), Schutzschilde und der Regenbogen (6 Sekunden schnell und unverwundbar). Manche Strecken haben Abkürzungen durch Matsch oder über einen Lava-Sprung. Im Teamrennen zählen die Plätze aller zusammen, das schnellere Team bekommt einen Punkt extra. Wer dicht hinter einem anderen fährt, wird vom Windschatten gezogen; Tricks beim Springen geben Schub.',
   },
   beta: true,
   screen: 'own',
   icon: '🏎️',
   pausable: false,
+  emoteCooldown: EMOTE_CD,
+  phoneEmotes: true,
   minPlayers: 1,
   maxPlayers: MAX_PLAYERS,
+  // everybody for themselves by default; the lobby can switch to teams
+  teams: { min: 2, max: 4, minPerTeam: 1, optional: true },
   achievements: [
     { id: 'flag_to_flag', icon: '🏁' },
     { id: 'comeback', icon: '📈' },

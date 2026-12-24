@@ -119,6 +119,35 @@
   height: 100%;
 }
 
+/* a team race: points so far, and what the places right now would add */
+.kt-teams {
+  display: flex;
+  gap: 0.5vw;
+}
+.kt-teams:empty {
+  display: none;
+}
+.kt-team {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: baseline;
+  gap: 0.5vw;
+  padding: 0.5vh 0.6vw;
+  font-size: 2.2vh;
+  background: rgba(20, 12, 28, 0.82);
+  border-top: 0.6vh solid var(--c);
+}
+.kt-team .kt-name {
+  flex: 1;
+}
+.kt-team-sum {
+  font-size: 3vh;
+}
+.kt-team-now {
+  color: var(--kt-gold);
+}
+
 /* countdown, GO, finish – TV and phone */
 .kt-big {
   position: absolute;
@@ -213,16 +242,94 @@
   font-size: 2vh;
 }
 
+/* a team: name, faces, how it got its points, + this race, sum */
+.kt-tres {
+  display: grid;
+  grid-template-columns: 1.4fr auto auto 1.6fr 7vh 7vh;
+  align-items: center;
+  gap: 1vw;
+  font-size: 3vh;
+  padding: 0.8vh 1vw;
+  background: color-mix(in srgb, var(--c) 28%, rgba(0, 0, 0, 0.5));
+  border-left: 0.7vh solid var(--c);
+  text-align: left;
+}
+.kt-faces {
+  display: flex;
+  gap: 0.4vw;
+}
+.kt-how {
+  font-size: 2.2vh;
+}
+
+/* ---------------------------------------------------------------- what is in the boxes (intro) */
+.kt-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35em;
+  text-align: left;
+}
+.kt-legend h3 {
+  margin: 0 0 0.2em;
+  color: var(--kt-gold);
+}
+.kt-legend-row {
+  display: flex;
+  align-items: center;
+  gap: 0.7em;
+}
+.kt-legend-row > :first-child {
+  flex: none;
+}
+.kt-legend-row b {
+  display: block;
+}
+.kt-legend-row span {
+  opacity: 0.85;
+}
+.kart .kt-legend {
+  max-width: 38vw;
+  font-size: 2.6vh;
+  line-height: 1.05;
+}
+.kart .kt-legend h3 {
+  font-size: 2.4vh;
+}
+
 /* ---------------------------------------------------------------- phone */
+/* the items in the rules: one line each, sideways in two columns */
+.kt-items {
+  display: grid;
+  gap: 4px 12px;
+}
+.kt-items > div {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.kt-items > div > :first-child {
+  flex: none;
+}
+@media (orientation: landscape) {
+  .kt-items {
+    grid-template-columns: 1fr 1fr;
+  }
+  /* the picture of the game makes room for the rules */
+  .kart-p .g-pintro .game-icon {
+    display: none;
+  }
+}
+.kt-myteam {
+  border-color: var(--c);
+  box-shadow: inset 0 0 0 3px var(--c);
+}
+/* the shell, the sides (left-handed: swapped) and the ⚙ panel: shared-player.css (.pp-pad …) */
 .kt-pad {
-  position: fixed;
-  inset: 0;
-  z-index: 40;
-  background: #0e0820;
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
-  overflow: hidden;
+  --pp-accent: var(--kt-gold);
+  --pp-panel: #1d1338;
+  --pp-pad-bg: #0e0820;
+  /* the ⚙ size of the buttons (M = 1) */
+  --k: calc(var(--ctl) / 1.15);
 }
 .kt-hud {
   position: absolute;
@@ -295,35 +402,23 @@
   font-variant-numeric: tabular-nums;
 }
 .kt-left {
-  position: absolute;
-  left: 0;
-  bottom: 0;
   top: 25%;
   width: 45%;
-  display: flex;
   align-items: flex-end;
   gap: 14px;
-  z-index: 2;
-  padding: 0 0 max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+}
+.kt-pad.lefty .kt-left {
+  flex-direction: row-reverse;
 }
 .kt-left pp-joystick {
-  flex: 1;
   align-self: stretch;
-  background: transparent;
   --pp-stick-glow: rgba(255, 210, 63, 0.6);
 }
 .kt-right {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  display: flex;
-  align-items: flex-end;
-  gap: 14px;
-  z-index: 2;
-  padding: 0 max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) 0;
+  top: auto;
 }
 pp-button.kt-drift {
-  --pp-btn-size: min(30vw, 40vh);
+  --pp-btn-size: calc(min(30vw, 40vh) * var(--k));
   --pp-btn-bg: radial-gradient(circle at 35% 30%, #8a7cc0, #3e2d72 60%, #1d1338);
   font-size: 18px;
   color: #fff;
@@ -341,7 +436,7 @@ pp-button.kt-drift {
   --pp-btn-bg: radial-gradient(circle at 35% 30%, #e0c0ff, #b36bff 60%, #5a2a90);
 }
 pp-button.kt-itembtn {
-  --pp-btn-size: min(20vw, 26vh);
+  --pp-btn-size: calc(min(20vw, 26vh) * var(--k));
   --pp-btn-bg: radial-gradient(circle at 35% 30%, #fff3a0, #ffd23f 60%, #9a7210);
   margin-bottom: 8vh;
 }
@@ -349,7 +444,7 @@ pp-button.kt-itembtn.empty {
   opacity: 0.45;
 }
 pp-button.kt-brake {
-  --pp-btn-size: min(18vw, 24vh);
+  --pp-btn-size: calc(min(18vw, 24vh) * var(--k));
   --pp-btn-bg: radial-gradient(circle at 35% 30%, #ff9a9a, #ff4057 60%, #80101e);
   font-size: 26px;
   color: #fff;
@@ -450,6 +545,78 @@ pp-button.kt-brake {
 }
 .kt-toast.bad {
   border-color: var(--kt-hot);
+}
+/* a rocket is coming: the edges glow red, and how far it still is */
+.kt-pad::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  opacity: 0;
+  pointer-events: none;
+  box-shadow: inset 0 0 60px 10px var(--kt-hot);
+}
+.kt-pad.danger::after {
+  animation: kt-danger 0.4s ease-in-out infinite alternate;
+}
+@keyframes kt-danger {
+  to {
+    opacity: 0.9;
+  }
+}
+.kt-warn {
+  position: absolute;
+  left: 50%;
+  top: max(8px, env(safe-area-inset-top));
+  transform: translateX(-50%);
+  display: none;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  background: var(--kt-hot);
+  color: #fff;
+  font-size: 22px;
+  font-variant-numeric: tabular-nums;
+  z-index: 4;
+  pointer-events: none;
+}
+.kt-pad.danger .kt-warn {
+  display: flex;
+}
+/* emotes: bottom middle; after one, all wait out the cooldown */
+.kt-emotes {
+  position: absolute;
+  left: 50%;
+  bottom: max(6px, env(safe-area-inset-bottom));
+  transform: translateX(-50%);
+  max-width: 30vw;
+  display: flex;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  z-index: 3;
+  padding: 4px;
+  touch-action: pan-x;
+}
+.size-l .kt-emotes {
+  max-width: 22vw;
+}
+.kt-emotes::-webkit-scrollbar {
+  display: none;
+}
+.kt-emote-btn {
+  flex: none;
+  background: rgba(20, 12, 28, 0.6);
+  border: 0;
+  border-radius: 8px;
+  padding: 4px;
+  touch-action: manipulation;
+}
+.kt-emote-btn:active {
+  transform: scale(0.88);
+}
+.kt-emotes.cool .kt-emote-btn {
+  opacity: 0.35;
 }
 .kt-keys {
   position: absolute;

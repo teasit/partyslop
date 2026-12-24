@@ -1056,6 +1056,8 @@ export type SettingsMsg = {
 export type ServerToPlayer = Stamped<
   | PlayerRoomMsg
   | IntroReadyMsg
+  /** a player's emote (only in games whose phones show the players: GameDef.phoneEmotes) */
+  | { t: 'emote'; id: string; pid: string }
   | { t: 'view'; view: PlayerView }
   /** VIP phones: the settings of a game (remote control) */
   | SettingsMsg
@@ -1084,8 +1086,11 @@ export type ServerToPlayer = Stamped<
  * Game specific messages carry `t: 'game'` plus whatever the game module expects. Phones add
  * `ts` (when the player acted) and `shown` (when the screen appeared), both in server time – the
  * server bounds them and takes them off before the game sees the message (server/kit/timing.ts).
+ * A game's own message must not have a field `t`: it would replace the 'game' (see NoType).
  */
 export type GameMsg = { t: 'game'; ts?: number; shown?: number; [key: string]: unknown };
+/** what a phone or a bot sends for a game: anything but a `t` of its own */
+export type NoType = { t?: never };
 
 /**
  * Clock sync (client/js/common/clock.ts): the client sends its own clock `c`, the server answers

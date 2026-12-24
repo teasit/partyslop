@@ -10,8 +10,8 @@
  */
 import { Rectangle, Texture } from '/vendor/pixi.mjs';
 import { AvatarSprite, type Look } from '../pixel.js';
-import { eyeAngle, viewFor } from '/shared/avatar/rig.js';
-import type { View } from '/shared/items.js';
+import { eyeAngle, turnRound, viewFor, type Clip } from '/shared/avatar/rig.js';
+import type { Pose, View } from '/shared/items.js';
 import {
   BatchedMesh3D,
   Container3D,
@@ -163,6 +163,13 @@ export interface BillboardPose {
   fall?: number;
   alpha?: number;
   tint?: number;
+  /** what the body does instead of standing or walking ('sit' in a kart) and its time (see the rig) */
+  clip?: Clip;
+  clipT?: number;
+  /** an emotion acted out (over walking and sitting: by the upper body) */
+  emote?: Pose | null;
+  /** turned round to the camera, 0 … 1 (see turnAt() of the rig): the seat stays as it is */
+  look?: number;
 }
 
 /**
@@ -185,6 +192,8 @@ export class Billboard {
   walk = 0;
   height: number;
   view: { view: View; mirror: boolean } | undefined;
+  /** over which shoulder it turns round to the camera (0: it doesn't) */
+  private shoulder: -1 | 0 | 1 = 0;
   private seen = -1;
   private crop: number;
   private cropped: Texture | null = null;
@@ -244,11 +253,16 @@ export class Billboard {
     // the sprite's billboard turns around the node's up axis
     this.node.lookAt({ x: p.x + fwd.x, y: p.y + fwd.y, z: p.z + fwd.z }, up);
     const eye = { x: p.eye.x - p.x, y: (p.eye.y ?? p.y) - p.y, z: p.eye.z - p.z };
-    this.view = viewFor(eyeAngle(fwd, up, eye), this.view);
+    const rel = eyeAngle(fwd, up, eye);
+    const look = p.look ?? 0;
+    if (!look) this.shoulder = 0;
+    else this.shoulder ||= rel < 0 ? -1 : 1;
+    const turn = turnRound(rel, look, this.shoulder || 1);
+    this.view = viewFor(turn.rel, this.view);
     const fall = p.lying ? 1 : Math.max(0, Math.min(1, p.fall ?? 0));
     const down = fall > 0.001;
     if (down) {
-      this.avatar.set({ view: 'front', mirror: false, clip: null });
+      this.avatar.set({ view: 'front', mirror: false, clip: null, emote: null });
       const f = Math.round(fall * 40) / 40;
       if (this.avatar.version !== this.lyingAt.version || f !== this.lyingAt.fall) {
         fallInto(this.avatar.canvas, this.lyingCanvas, f);
@@ -260,9 +274,10 @@ export class Billboard {
       this.avatar.set({
         view: this.view.view,
         mirror: this.view.mirror,
-        clip: p.moving ? 'walk' : null,
-        t: this.walk,
+        clip: p.clip ?? (p.moving ? 'walk' : null),
+        t: p.clip ? (p.clipT ?? 0) : this.walk,
         speed: (p.pace ?? 11) / 11,
+        emote: p.emote ?? null,
       });
       if (this.avatar.version !== this.seen) {
         this.tex.source.update();
@@ -272,7 +287,8 @@ export class Billboard {
     const tex = down ? this.lying : this.upright();
     if (this.sprite.texture !== tex) this.sprite.texture = tex;
     const h = this.height;
-    this.sprite.setSize({ width: h * (tex.width / tex.height), height: h });
+    const width = h * (tex.width / tex.height) * (down ? 1 : turn.width);
+    this.sprite.setSize({ width, height: h });
     const alpha = p.alpha ?? 1;
     this.sprite.alpha = alpha;
     this.sprite.alphaMode = alpha < 1 ? 'blend' : 'mask';

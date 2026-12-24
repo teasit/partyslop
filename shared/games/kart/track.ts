@@ -11,6 +11,12 @@
  * down, bank, or loop. Two straights marked `adjust` get their lengths tuned so the ring closes
  * exactly; what is left from rounding is spread over the whole lap (millimetres).
  *
+ * Shortcuts (`cuts`) are ribbons of their own: they leave the track's centre line at one place and
+ * meet it again at a later one. A place on shortcut i has s = CUT · (i + 1) + metres along it, so
+ * one number still says where a kart is; `progress()` turns it into the place on the lap it
+ * counts as. Where both ribbons lie side by side (the fork, the merge) a kart changes from one to
+ * the other (`across`). Forks lie on flat, unbanked road.
+ *
  * World axes: x / z on the ground, y up (as the 3D kit).
  */
 
@@ -18,6 +24,8 @@
 export const DS = 0.5;
 /** half the width of a boost pad (m) */
 const PAD_HALF = 2.1;
+/** s of the shortcuts: CUT · (index + 1) + metres along it (far above any lap) */
+export const CUT = 10_000;
 
 export interface Seg {
   len: number;
@@ -37,6 +45,45 @@ export interface Seg {
   items?: boolean;
 }
 
+/** A place on the track: the segment (its index) and the metres from its start (< 0: from its end). */
+export type Place = [seg: number, m: number];
+
+export interface CutDef {
+  /** where it leaves the centre line, and where it is back on it */
+  from: Place;
+  to: Place;
+  /** half the width of its road and the distance to its barrier (m) */
+  road: number;
+  wall: number;
+  /** slow like grass – unless the kart boosts */
+  mud?: boolean;
+  /** how far its ends keep the direction of the track (m) */
+  reach?: number;
+  /** a ramp this high (m), then a hole this long (m) in the middle */
+  jump?: { up: number; gap: number };
+  /** boost pads in its middle, this far along it (0 … 1) */
+  boosts?: number[];
+}
+
+/** A built shortcut. Its samples lie behind the track's in the same arrays. */
+export interface Cut {
+  i: number;
+  /** the first sample, how many, and the length (m) */
+  base: number;
+  n: number;
+  len: number;
+  /** where on the lap it starts, and how much of the lap it replaces (m) */
+  s0: number;
+  span: number;
+  road: number;
+  wall: number;
+  mud: boolean;
+  /** the hole (metres along it; 0, 0: none) */
+  gap: [number, number];
+  /** per sample: the place on the track beside it (NaN: the track is too far away) */
+  ms: Float64Array;
+}
+
 export interface TrackDef {
   id: string;
   /** half the width of the asphalt (m) */
@@ -44,6 +91,7 @@ export interface TrackDef {
   /** distance from the centre line to the barrier (m); between road and wall: grass */
   wall: number;
   segs: Seg[];
+  cuts?: CutDef[];
   /** colours for the scene */
   theme: {
     sky: number;
@@ -52,6 +100,8 @@ export interface TrackDef {
     wall: [number, number];
     /** dark: dim light, the barriers and kerbs glow */
     night?: boolean;
+    /** what grows there (default: firs) */
+    land?: 'firs' | 'beach' | 'volcano';
   };
 }
 
@@ -108,6 +158,8 @@ export interface Box {
 export const F_LOOP = 1;
 /** a kart may be put back here after a fall (flat enough, no loop) */
 export const F_SAFE = 2;
+/** nothing under the wheels (the hole of a shortcut's jump) */
+export const F_GAP = 4;
 
 type V3 = [number, number, number];
 const cross = (a: V3, b: V3): V3 => [
@@ -202,10 +254,36 @@ function integrate(segs: Seg[], lens: number[]): Raw {
   return out;
 }
 
+/** Points every DS metres along a cubic Bézier curve on the ground from P0 (heading T0) to P1. */
+function bezier(P0: V3, T0: V3, P1: V3, T1: V3, reach: number): V3[] {
+  const N = 1500;
+  const pt = (u: number): V3 => {
+    const v = 1 - u;
+    const [a, b, c, d] = [v * v * v, 3 * v * v * u, 3 * v * u * u, u * u * u];
+    const at = (i: number) =>
+      a * P0[i] + b * (P0[i] + T0[i] * reach) + c * (P1[i] - T1[i] * reach) + d * P1[i];
+    return [at(0), P0[1] + (P1[1] - P0[1]) * smooth(u), at(2)];
+  };
+  const pts = Array.from({ length: N + 1 }, (_, i) => pt(i / N));
+  const along = [0];
+  for (let i = 1; i <= N; i++)
+    along.push(along[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][2] - pts[i - 1][2]));
+  const n = Math.round(along[N] / DS);
+  const out: V3[] = [];
+  let j = 0;
+  for (let i = 0; i <= n; i++) {
+    const want = (along[N] * i) / n;
+    while (j < N - 1 && along[j + 1] < want) j++;
+    const f = (want - along[j]) / (along[j + 1] - along[j] || 1);
+    out.push([0, 1, 2].map((k) => pts[j][k] + (pts[j + 1][k] - pts[j][k]) * f) as V3);
+  }
+  return out;
+}
+
 export class Track {
   def: TrackDef;
   id: string;
-  /** samples */
+  /** samples of the lap (the shortcuts' come behind them) */
   n: number;
   /** lap length (m) */
   L: number;
@@ -228,6 +306,7 @@ export class Track {
   flags: Uint8Array;
   pads: Pad[] = [];
   boxes: Box[] = [];
+  cuts: Cut[] = [];
   minY = 0;
   maxY = 0;
   /** the segment lengths after closing */
@@ -376,17 +455,247 @@ export class Track {
         for (let k = 0; k < 4; k++) this.boxes.push({ id: id++, s: mid, d: -w + (k * 2 * w) / 3 });
       }
     });
+    const place = ([seg, m]: Place) => (raw.starts[seg] + (m < 0 ? raw.steps[seg] : 0)) * DS + m;
+    for (const c of def.cuts ?? []) this.addCut(c, place(c.from), place(c.to));
   }
 
-  /** s into 0 … L */
+  /** Builds a shortcut and puts its samples behind the others. */
+  private addCut(c: CutDef, s0: number, s1: number) {
+    const a = this.frame(s0, newFrame()),
+      b = this.frame(s1, newFrame());
+    const reach = c.reach ?? Math.hypot(b.x - a.x, b.z - a.z) * 0.4;
+    const P = bezier([a.x, a.y, a.z], [a.tx, 0, a.tz], [b.x, b.y, b.z], [b.tx, 0, b.tz], reach);
+    const n = P.length;
+    const len = (n - 1) * DS;
+    // the jump: a ramp that gets steeper up to the lip, the hole, a slope down on the other side
+    let g0 = 0,
+      g1 = 0;
+    if (c.jump) {
+      const { up, gap } = c.jump;
+      const RAMP = 14,
+        DOWN = 18;
+      g0 = Math.round((len - gap) / 2);
+      g1 = g0 + gap;
+      for (let i = 0; i < n; i++) {
+        const x = i * DS;
+        if (x < g0) P[i][1] += up * Math.max(0, 1 - (g0 - x) / RAMP) ** 2;
+        // (in the hole the ribbon goes on as the lip points: that is where a kart flies off)
+        else if (x < g1) P[i][1] += up + ((2 * up) / RAMP) * (x - g0);
+        else P[i][1] += up * 0.7 * Math.max(0, 1 - (x - g1) / DOWN) ** 2;
+      }
+    }
+    const hole = (i: number) => i * DS >= g0 && i * DS < g1;
+    /** the neighbour of sample i on the same side of the hole's edges */
+    const next = (i: number, by: number) => {
+      const j = i + by;
+      return j < 0 || j >= n || hole(j) !== hole(i) ? i : j;
+    };
+    const old = this.px.length;
+    const grow = (x: Float64Array) => {
+      const y = new Float64Array(old + n);
+      y.set(x);
+      return y;
+    };
+    for (const key of [
+      ...(['px', 'py', 'pz', 'tx', 'ty', 'tz', 'ux', 'uy', 'uz'] as const),
+      ...(['bx', 'by', 'bz', 'kg', 'kn'] as const),
+    ])
+      this[key] = grow(this[key]);
+    const flags = new Uint8Array(old + n);
+    flags.set(this.flags);
+    this.flags = flags;
+    const T: V3[] = [],
+      U: V3[] = [],
+      B: V3[] = [];
+    for (let i = 0; i < n; i++) {
+      const p = P[next(i, -1)],
+        q = P[next(i, 1)];
+      T[i] = norm([q[0] - p[0], q[1] - p[1], q[2] - p[2]]);
+      U[i] = norm([-T[i][1] * T[i][0], 1 - T[i][1] * T[i][1], -T[i][1] * T[i][2]]);
+      B[i] = cross(U[i], T[i]);
+    }
+    const bend = P.map((_, i) => {
+      const j = next(i, -1),
+        k = next(i, 1);
+      const w = Math.max(1, k - j) * DS;
+      const d = [0, 1, 2].map((x) => (T[k][x] - T[j][x]) / w);
+      const dot = (v: V3) => d[0] * v[0] + d[1] * v[1] + d[2] * v[2];
+      return [dot(B[i]), dot(U[i])];
+    });
+    for (let i = 0; i < n; i++) {
+      const o = old + i;
+      [this.px[o], this.py[o], this.pz[o]] = P[i];
+      [this.tx[o], this.ty[o], this.tz[o]] = T[i];
+      [this.ux[o], this.uy[o], this.uz[o]] = U[i];
+      [this.bx[o], this.by[o], this.bz[o]] = B[i];
+      [this.kg[o], this.kn[o]] = bend[i];
+      this.flags[o] = hole(i) ? F_GAP : 0;
+    }
+    // where the track runs beside it
+    const ms = new Float64Array(n).fill(NaN);
+    const reachD = this.wall + c.wall;
+    for (let i = 0; i < n; i++) {
+      let best = reachD * reachD;
+      for (let j = 0; j < this.n; j++) {
+        if (Math.abs(this.py[j] - P[i][1]) > 1) continue;
+        const dx = P[i][0] - this.px[j],
+          dz = P[i][2] - this.pz[j];
+        const q = dx * dx + dz * dz;
+        if (q < best) {
+          best = q;
+          ms[i] = j * DS;
+        }
+      }
+    }
+    const i = this.cuts.length;
+    this.cuts.push({
+      i,
+      base: old,
+      n,
+      len,
+      s0,
+      span: this.wrap(s1 - s0),
+      road: c.road,
+      wall: c.wall,
+      mud: !!c.mud,
+      gap: [g0, g1],
+      ms,
+    });
+    for (const k of c.boosts ?? []) {
+      const mid = CUT * (i + 1) + len * k;
+      const h = Math.min(PAD_HALF, c.road - 0.3);
+      this.pads.push({ s0: mid - 4, s1: mid + 4, d0: -h, d1: h });
+    }
+  }
+
+  // ------------------------------------------------------------------ shortcuts
+
+  /** The shortcut s is on (null: on the track itself). */
+  cutOf(s: number): Cut | null {
+    return s > CUT / 2 ? (this.cuts[Math.round(s / CUT) - 1] ?? null) : null;
+  }
+
+  /** The place on the lap that s counts as (0 … L): a shortcut is spread over what it replaces. */
+  progress(s: number): number {
+    const c = this.cutOf(s);
+    if (!c) return this.wrap(s);
+    const x = Math.max(0, Math.min(c.len, s - CUT * (c.i + 1)));
+    return this.wrap(c.s0 + (x / c.len) * c.span);
+  }
+
+  /** The other way round: the place on shortcut `i` that counts as `p` (null: not beside it). */
+  onCut(p: number, i: number): number | null {
+    const c = this.cuts[i];
+    if (!c) return null;
+    const x = this.wrap(p - c.s0);
+    return x < c.span ? CUT * (i + 1) + (x / c.span) * c.len : null;
+  }
+
+  /** How many metres of the lap one metre here is worth, at most. */
+  rate(s: number): number {
+    const c = this.cutOf(s);
+    return c ? Math.max(1, c.span / c.len) : 1;
+  }
+
+  /** Is this a place on the track or a shortcut at all (a row from a phone)? */
+  valid(s: number): boolean {
+    if (!(s >= 0)) return false;
+    if (s < this.L) return true;
+    const c = this.cutOf(s);
+    return !!c && s >= CUT * (c.i + 1) && s <= CUT * (c.i + 1) + c.len;
+  }
+
+  /** Metres from a to b when they lie on the same ribbon, else Infinity. */
+  apart(a: number, b: number): number {
+    return this.cutOf(a) === this.cutOf(b) ? this.delta(a, b) : Infinity;
+  }
+
+  roadAt(s: number): number {
+    return this.cutOf(s)?.road ?? this.road;
+  }
+
+  wallAt(s: number): number {
+    return this.cutOf(s)?.wall ?? this.wall;
+  }
+
+  /**
+   * The same point on the ribbon beside this one (at a fork or a merge): its place there and by how
+   * much a heading changes (`turn`, rad). null: no other ribbon there. `up`: the point must
+   * lie on the other one's road, or anywhere up to its barrier.
+   */
+  across(s: number, d: number, up: 'road' | 'wall'): { s: number; d: number; turn: number } | null {
+    if (!this.cuts.length) return null;
+    const c = this.cutOf(s);
+    if (c) {
+      const at = c.ms[Math.max(0, Math.min(c.n - 1, Math.round((s - CUT * (c.i + 1)) / DS)))];
+      if (Number.isNaN(at)) return null;
+      const i = Math.round(at / DS);
+      return this.beside(s, d, i - 24, i + 24, 0, this.n, up === 'road' ? this.road : this.wall);
+    }
+    for (const x of this.cuts) {
+      const p = this.wrap(s - x.s0);
+      if (p > x.span) continue;
+      // only its ends lie beside the track: look at the half this place belongs to
+      const [i0, i1] = p < x.span / 2 ? [0, x.n >> 1] : [x.n >> 1, x.n - 1];
+      const hit = this.beside(s, d, i0, i1, x.base, x.n, up === 'road' ? x.road : x.wall);
+      if (hit) return { ...hit, s: hit.s + CUT * (x.i + 1) };
+    }
+    return null;
+  }
+
+  /** Looks for the point (s, d) on the samples i0 … i1 of the ribbon at `base` (`n` samples). */
+  private beside(s: number, d: number, i0: number, i1: number, base: number, n: number, w: number) {
+    const f = this.frame(s, newFrame());
+    const x = f.x + f.bx * d,
+      y = f.y + f.by * d,
+      z = f.z + f.bz * d;
+    let best = -1,
+      dist = Infinity;
+    for (let k = i0; k <= i1; k++) {
+      const i = base ? base + k : ((k % n) + n) % n;
+      if (Math.abs(this.py[i] - y) > 1) continue;
+      const q = (this.px[i] - x) ** 2 + (this.pz[i] - z) ** 2;
+      if (q < dist) {
+        dist = q;
+        best = i;
+      }
+    }
+    if (best < 0) return null;
+    const rx = x - this.px[best],
+      rz = z - this.pz[best];
+    const side = rx * this.bx[best] + rz * this.bz[best],
+      along = rx * this.tx[best] + rz * this.tz[best];
+    if (Math.abs(side) > w || Math.abs(along) > DS * 1.5) return null;
+    const turn = Math.atan2(
+      f.tx * this.bx[best] + f.tz * this.bz[best],
+      f.tx * this.tx[best] + f.tz * this.tz[best],
+    );
+    const at = (best - base) * DS + along;
+    if (base && (at < 0 || at > (n - 1) * DS)) return null;
+    return { s: base ? at : this.wrap(at), d: side, turn };
+  }
+
+  /** s into 0 … L; past the ends of a shortcut it goes on along the track */
   wrap(s: number): number {
     const L = this.L;
+    if (s > CUT / 2) {
+      const c = this.cutOf(s);
+      if (!c) return 0;
+      const x = s - CUT * (c.i + 1);
+      if (x >= 0 && x <= c.len) return s;
+      s = x < 0 ? c.s0 + x : c.s0 + c.span + x - c.len;
+    }
     return ((s % L) + L) % L;
   }
 
-  /** the shortest way from a to b along the ring (−L/2 … L/2) */
+  /** the shortest way from a to b along the ring (−L/2 … L/2); on one shortcut: along it */
   delta(a: number, b: number): number {
     const L = this.L;
+    if (a > CUT / 2 || b > CUT / 2) {
+      if (this.cutOf(a) === this.cutOf(b)) return b - a;
+      a = this.progress(a);
+      b = this.progress(b);
+    }
     let d = (b - a) % L;
     if (d > L / 2) d -= L;
     if (d < -L / 2) d += L;
@@ -396,11 +705,17 @@ export class Track {
   /** The frame at s (linear between samples), written into `o`. */
   frame(s: number, o: Frame): Frame {
     const n = this.n;
-    const q = this.wrap(s) / DS;
-    const i = Math.floor(q) % n,
-      j = (i + 1) % n,
-      f = q - Math.floor(q),
+    s = this.wrap(s);
+    const c = this.cutOf(s);
+    const q = (c ? s - CUT * (c.i + 1) : s) / DS;
+    const f = q - Math.floor(q),
       g = 1 - f;
+    let i = Math.floor(q) % n,
+      j = (i + 1) % n;
+    if (c) {
+      i = c.base + Math.min(c.n - 1, Math.floor(q));
+      j = Math.min(c.base + c.n - 1, i + 1);
+    }
     o.x = this.px[i] * g + this.px[j] * f;
     o.y = this.py[i] * g + this.py[j] * f;
     o.z = this.pz[i] * g + this.pz[j] * f;
@@ -419,13 +734,20 @@ export class Track {
   }
 
   flagsAt(s: number): number {
-    return this.flags[Math.floor(this.wrap(s) / DS) % this.n];
+    s = this.wrap(s);
+    const c = this.cutOf(s);
+    return this.flags[
+      c
+        ? c.base + Math.min(c.n - 1, Math.floor((s - CUT * (c.i + 1)) / DS))
+        : Math.floor(s / DS) % this.n
+    ];
   }
 
-  /** The closest safe place at or before s (respawn). */
+  /** The closest safe place at or before s (respawn); on a shortcut: before its fork. */
   safeBefore(s: number): number {
     const n = this.n;
-    let i = Math.floor(this.wrap(s) / DS) % n;
+    const c = this.cutOf(s);
+    let i = Math.floor(this.wrap(c ? c.s0 - 5 : s) / DS) % n;
     for (let k = 0; k < n; k++, i = (i - 1 + n) % n) if (this.flags[i] & F_SAFE) return i * DS;
     return 0;
   }
@@ -433,7 +755,7 @@ export class Track {
   /** Is (s, d) on a boost pad? */
   padAt(s: number, d: number): boolean {
     for (const p of this.pads)
-      if (d >= p.d0 && d <= p.d1 && this.delta(p.s0, s) >= 0 && this.delta(s, p.s1) >= 0)
+      if (d >= p.d0 && d <= p.d1 && this.apart(p.s0, s) >= 0 && this.apart(p.s0, s) <= p.s1 - p.s0)
         return true;
     return false;
   }

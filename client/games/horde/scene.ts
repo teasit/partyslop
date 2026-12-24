@@ -15,10 +15,12 @@
  * casings bouncing on the floor, sparks where a bullet ends, a smoking grenade and a shock wave.
  */
 import { Container, Graphics, Rectangle, Sprite, Texture } from '/vendor/pixi.mjs';
+import { HeadEmotes } from '/js/common/head-emotes.js';
 import { Stage2D } from '/js/common/stage2d.js';
 import type { AvatarSprite } from '/js/common/pixel.js';
 import { viewFor } from '/shared/avatar/rig.js';
 import type { View } from '/shared/items.js';
+import type { Emote } from '/shared/protocol.js';
 import {
   decodeTiles,
   unpackAngle,
@@ -204,7 +206,8 @@ export class HordeStage extends Stage2D {
   pending: HordeTick[] = [];
   looksPending: Look[] = [];
   faceTimers: ReturnType<typeof setTimeout>[] = [];
-  attached: { el: HTMLElement; pid: string; until: number }[] = [];
+  /** emotes over the heads */
+  heads = new HeadEmotes();
   built = false;
 
   constructor(
@@ -613,12 +616,10 @@ export class HordeStage extends Stage2D {
     this.shake = Math.min(8, this.shake + 3);
   }
 
-  /** Shows a DOM element (an emote) over the head of a player for `ms`. */
-  attach(pid: string, el: HTMLElement, ms: number): boolean {
-    const h = this.heroes.find((x) => x.look.pid === pid);
-    if (!h || h.cur[0] < -5) return false;
-    for (const a of this.attached) if (a.pid === pid) a.until = 0;
-    this.attached.push({ el, pid, until: performance.now() + ms });
+  /** Shows an emote over the head of a player (in `layer`); false: not in the picture. */
+  emote(layer: HTMLElement, pid: string, emote: Emote): boolean {
+    if (!this.heroAt(pid)) return false;
+    this.heads.show(layer, pid, emote);
     return true;
   }
 
@@ -888,21 +889,13 @@ export class HordeStage extends Stage2D {
     this.drawParticles(dt);
 
     // emotes over the heads follow their player
-    if (this.attached.length) {
-      const now = performance.now();
-      this.attached = this.attached.filter((a) => {
-        const h = this.heroes.find((x) => x.look.pid === a.pid);
-        if (now > a.until || !h || !a.el.isConnected) {
-          a.el.remove();
-          return false;
-        }
-        const [x, y] = lerp(h.prev, h.cur);
-        const [rx, ry] = this.rel(x, y - 2);
-        a.el.style.left = `${rx * 100}%`;
-        a.el.style.top = `${Math.max(ry * 100, 6)}%`;
-        return true;
-      });
-    }
+    this.heads.update((pid) => {
+      const h = this.heroes.find((x) => x.look.pid === pid);
+      if (!h) return null;
+      const [x, y] = lerp(h.prev, h.cur);
+      const [rx, ry] = this.rel(x, y - 2);
+      return [rx * 100, Math.max(ry * 100, 6)];
+    });
 
     let sx = 0,
       sy = 0;
@@ -1035,7 +1028,7 @@ export class HordeStage extends Stage2D {
 
   override destroy() {
     for (const t of this.faceTimers) clearTimeout(t);
-    for (const a of this.attached) a.el.remove();
+    this.heads.clear();
     super.destroy();
   }
 }

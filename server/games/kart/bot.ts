@@ -2,8 +2,9 @@
  * The bot of Vollgas (demo mode, lobby bots, scripts/bots.ts): a virtual phone. It drives its own
  * kart with exactly the code a phone runs (shared/games/kart/racer.ts: physics, item boxes,
  * hits, bumps) and a driver instead of a thumb (shared/games/kart/driver.ts), stepping every
- * 50 ms. It uses its items like a quick player: a rocket when somebody is close ahead, oil when
- * somebody is close behind, a boost on a straight, a shield or a star at once.
+ * 50 ms. It uses its items like a quick player: a rocket when somebody is ahead, oil when somebody
+ * is close behind, a boost on a straight – or in the mud of a shortcut, which it only takes with a
+ * boost in hand –, a shield or a rainbow at once.
  */
 import type { BotKit, GameBot } from '../../types.ts';
 import type { KartPlayerEvent, KartPlayerView } from '../../../shared/games/kart.ts';
@@ -20,6 +21,8 @@ export function kartBot(kit: BotKit): GameBot {
   let key = '';
   let last = 0;
   let itemAt = 0;
+  /** decided about the next fork */
+  let chosen = false;
   const driver = new Driver({
     skill: 0.86 + Math.random() * 0.12,
     line: (Math.random() - 0.5) * 2,
@@ -33,10 +36,15 @@ export function kartBot(kit: BotKit): GameBot {
     if (now < itemAt) return;
     const t = r.track,
       k = r.k;
+    // a boost for the mud is saved until it is in there
+    const boost = r.item === 'boost' || r.item === 'boost3';
+    if (boost && t.cutOf(k.s)?.mud && k.boostT < 0.2) return r.useItem(now);
+    if (boost && driver.cut !== null && t.cuts[driver.cut].mud) return;
     let ahead = Infinity,
       behind = Infinity;
-    for (const o of r.others.values()) {
-      if (!o.has) continue;
+    for (const [pid, o] of r.others) {
+      // (teammates are neither targets nor in danger)
+      if (!o.has || r.mates.has(pid)) continue;
       const d = t.delta(k.s, o.shown.s);
       if (d > 0) ahead = Math.min(ahead, d);
       else behind = Math.min(behind, -d);
@@ -44,9 +52,9 @@ export function kartBot(kit: BotKit): GameBot {
     const it = r.item;
     const go =
       it === 'shield' ||
-      it === 'star' ||
-      ((it === 'boost' || it === 'boost3') && !k.air) ||
-      (it === 'rocket' && ahead < 45) ||
+      it === 'rainbow' ||
+      (boost && !k.air) ||
+      (it === 'rocket' && ahead < 110) ||
       (it === 'oil' && behind < 25) ||
       now > itemAt + 12_000;
     if (go) {
@@ -55,7 +63,28 @@ export function kartBot(kit: BotKit): GameBot {
     }
   };
 
+  /** Before every fork: this way or that? */
+  const chooseWay = (r: Racer) => {
+    const { track: t, k, item } = r;
+    if (t.cutOf(k.s)) return;
+    const c = t.cuts.find((x) => {
+      const d = t.delta(k.s, x.s0);
+      return d > 0 && d < 60;
+    });
+    if (!c) {
+      // past the fork it is too late
+      if (driver.cut !== null && t.delta(t.cuts[driver.cut].s0, k.s) > 70) driver.cut = null;
+      chosen = false;
+    } else if (!chosen) {
+      chosen = true;
+      const fast = item === 'boost' || item === 'boost3' || item === 'rainbow';
+      driver.cut = (c.mud ? fast : Math.random() < 0.5) ? c.i : null;
+    }
+  };
+
   const start = (v: RaceView) => {
+    driver.cut = null;
+    chosen = false;
     goAt = v.goAt;
     last = Date.now();
     itemAt = 0;
@@ -67,6 +96,7 @@ export function kartBot(kit: BotKit): GameBot {
       items: v.items,
       boxes: v.boxes,
       hazards: v.hazards,
+      mates: v.teams.find((tm) => tm.members.includes(v.me))?.members,
       send: (msg) => kit.send(msg),
     });
     const mine = racer;
@@ -76,6 +106,7 @@ export function kartBot(kit: BotKit): GameBot {
       const dt = (t - last) / 1000;
       last = t;
       const now = t - goAt;
+      chooseWay(mine);
       const input = now < 0 ? NO_INPUT : driver.drive(mine.track, mine.k, dt);
       mine.frame(now, dt, input);
       mine.ev = 0;

@@ -300,41 +300,6 @@
   }
 }
 
-.hd-emote {
-  position: absolute;
-  transform: translate(-50%, -100%);
-  z-index: 2;
-  pointer-events: none;
-  filter: drop-shadow(0 0.3vh 0 rgba(0, 0, 0, 0.6));
-  animation: hd-emote 2.6s ease-out forwards;
-}
-.hd-emote > * {
-  width: 4.4vh !important;
-  height: 4.4vh !important;
-  image-rendering: pixelated;
-}
-@keyframes hd-emote {
-  0% {
-    scale: 0.2;
-    opacity: 0;
-  }
-  8% {
-    scale: 1.25;
-    opacity: 1;
-  }
-  14% {
-    scale: 1;
-  }
-  85% {
-    opacity: 1;
-    translate: 0 -0.6vh;
-  }
-  100% {
-    opacity: 0;
-    translate: 0 -1.6vh;
-  }
-}
-
 .hd-banner {
   position: absolute;
   left: 0;

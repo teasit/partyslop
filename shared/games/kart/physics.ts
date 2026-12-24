@@ -25,7 +25,7 @@
  *
  * SI units: metres, seconds, kilograms, radians.
  */
-import { DS, F_LOOP, newFrame, type Frame, type Track } from './track.ts';
+import { CUT, DS, F_GAP, F_LOOP, newFrame, type Frame, type Track } from './track.ts';
 
 export const DT = 1 / 240;
 export const G = 9.81;
@@ -106,8 +106,8 @@ export const ITEM_BOOST = 1.5;
 /** a trick, landed – after a real jump, not a skip over a bump (s in the air) */
 export const TRICK_BOOST = 0.9;
 const TRICK_AIR = 0.25;
-/** the star: fast, and nothing hurts */
-export const STAR_T = 6;
+/** the rainbow: fast, and nothing hurts */
+export const RAINBOW_T = 6;
 /** in a slipstream the air drag drops by this much */
 const TOW_DRAG = 0.45;
 export const SPIN_T = 1.1;
@@ -184,7 +184,7 @@ export class Kart {
   fallT = 0;
   ghostT = 0;
   shieldT = 0;
-  starT = 0;
+  rainbowT = 0;
   /** in somebody's slipstream: 0 … 1 (charged) */
   tow = 0;
   /** visual spin angle while spinning */
@@ -208,7 +208,7 @@ export function placeKart(k: Kart, s: number, d: number) {
   k.air = false;
   k.trick = false;
   k.drift = k.driftT = k.driftLvl = k.outT = 0;
-  k.boostT = k.spinT = k.tumbleT = k.fallT = k.starT = k.tow = 0;
+  k.boostT = k.spinT = k.tumbleT = k.fallT = k.rainbowT = k.tow = 0;
 }
 
 /** Speed over ground (m/s). */
@@ -235,7 +235,7 @@ export function step(t: Track, k: Kart, inp: Input) {
   if (k.boostT > 0) k.boostT = Math.max(0, k.boostT - DT);
   if (k.ghostT > 0) k.ghostT = Math.max(0, k.ghostT - DT);
   if (k.shieldT > 0) k.shieldT = Math.max(0, k.shieldT - DT);
-  if (k.starT > 0) k.starT = Math.max(0, k.starT - DT);
+  if (k.rainbowT > 0) k.rainbowT = Math.max(0, k.rainbowT - DT);
   if (k.arm > 0) k.arm = Math.max(0, k.arm - DT);
   if (k.outT > 0) k.outT = Math.max(0, k.outT - DT);
   if (k.spinT > 0) {
@@ -273,14 +273,14 @@ function stepRoad(t: Track, k: Kart, steer: number, gas: number, brake: boolean,
   // ---- normal load: gravity + the bend of the road
   const gN = G * f.uy + us * us * f.kn;
   k.load = gN / G;
-  if (gN < 0) {
+  if (gN < 0 || t.flagsAt(k.s) & F_GAP) {
     takeOff(t, k, f, us, ud);
     return;
   }
   const N = MASS * gN;
-  k.offroad = Math.abs(k.d) > t.road;
-  /** a boost and the star carry it over the grass */
-  const boosting = k.boostT > 0 || k.starT > 0;
+  k.offroad = Math.abs(k.d) > t.roadAt(k.s) || !!t.cutOf(k.s)?.mud;
+  /** a boost and the rainbow carry it over the grass */
+  const boosting = k.boostT > 0 || k.rainbowT > 0;
   const grass = k.offroad && !boosting ? MU_GRASS : 1;
   const mu = MU * grass,
     muSide = MU_SIDE * grass;
@@ -447,8 +447,17 @@ function stepRoad(t: Track, k: Kart, steer: number, gas: number, brake: boolean,
   if (k.psi < -Math.PI) k.psi += 2 * Math.PI;
   k.lastS = k.s;
 
+  // ---- a fork or a merge: over to the ribbon beside this one
+  const onto = beside(t, k);
+  if (onto) {
+    k.s = k.lastS = onto.s;
+    k.d = onto.d;
+    k.psi += onto.turn;
+    return;
+  }
+
   // ---- barriers
-  const lim = t.wall - KART_R * 0.7;
+  const lim = t.wallAt(k.s) - KART_R * 0.7;
   if (Math.abs(k.d) > lim) {
     const side = Math.sign(k.d);
     k.d = side * lim;
@@ -478,6 +487,21 @@ function stepRoad(t: Track, k: Kart, steer: number, gas: number, brake: boolean,
     if (k.boostT < PAD_BOOST * 0.8) k.ev |= EV_PAD;
     k.boostT = Math.max(k.boostT, PAD_BOOST);
   }
+}
+
+/**
+ * Does the kart drive over to another ribbon here? From the track onto the road of a shortcut (or,
+ * at the barrier, anywhere onto it), and from a shortcut back onto the road of the track.
+ */
+function beside(t: Track, k: Kart) {
+  if (!t.cuts.length) return null;
+  const cut = t.cutOf(k.s);
+  const out = Math.abs(k.d) > t.wallAt(k.s) - KART_R * 0.7;
+  if (!cut && Math.abs(k.d) <= t.road) return null;
+  const to = t.across(k.s, k.d, out ? 'wall' : 'road');
+  // (at the barrier only a ribbon with room for the kart: else it would stand in the next barrier)
+  if (to && out && Math.abs(to.d) > t.wallAt(to.s) - KART_R * 0.7) return null;
+  return to;
 }
 
 /** Leaves the road: from track coordinates into the world. */
@@ -550,7 +574,8 @@ function stepAir(t: Track, k: Kart, steer: number, btn: boolean) {
       return;
     }
   }
-  if (p[1] < t.minY - 18 || k.airT > 6) {
+  // (off a loop it falls past the track for a while, under a shortcut's jump there is nothing)
+  if (p[1] < t.minY - (t.cutOf(k.lastS) ? 3 : 18) || k.airT > 6) {
     k.fallT = FALL_T;
     k.ev |= EV_FALL;
   }
@@ -558,7 +583,8 @@ function stepAir(t: Track, k: Kart, steer: number, btn: boolean) {
 
 /**
  * Did the step from (x0,y0,z0) to (x1,y1,z1) cross the road surface near `near`? Checks the
- * samples from 40 m behind to 60 m ahead: the side of the surface must flip from above to below.
+ * samples from 40 m behind to 60 m ahead (off a shortcut: those of the track beside it and its
+ * own): the side of the surface must flip from above to below.
  */
 export function findLanding(
   t: Track,
@@ -571,30 +597,37 @@ export function findLanding(
   z1: number,
 ): { s: number; d: number } | null {
   const n = t.n;
-  const i0 = Math.floor(t.wrap(near - 40) / DS);
-  const steps = Math.round(100 / DS);
   let best: { s: number; d: number } | null = null;
   let bestT = Infinity;
-  for (let k = 0; k <= steps; k += 2) {
-    const i = (i0 + k) % n;
+  /** sample i of the ribbon that is `wall` wide; its place is s = `s0` + metres */
+  const look = (i: number, s0: number, wall: number) => {
     const rx = x1 - t.px[i],
       ry = y1 - t.py[i],
       rz = z1 - t.pz[i];
     // along the road: within this sample's stretch
     const along = rx * t.tx[i] + ry * t.ty[i] + rz * t.tz[i];
-    if (along < -DS * 1.5 || along > DS * 1.5) continue;
+    if (along < -DS * 1.5 || along > DS * 1.5) return;
     const h1 = rx * t.ux[i] + ry * t.uy[i] + rz * t.uz[i];
-    if (h1 > 0.02) continue;
+    if (h1 > 0.02) return;
     const h0 = (x0 - t.px[i]) * t.ux[i] + (y0 - t.py[i]) * t.uy[i] + (z0 - t.pz[i]) * t.uz[i];
-    if (h0 < -0.6) continue;
+    if (h0 < -0.6) return;
     const d = rx * t.bx[i] + ry * t.by[i] + rz * t.bz[i];
-    if (Math.abs(d) > t.wall) continue;
+    if (Math.abs(d) > wall) return;
     const dist = Math.abs(along);
     if (dist < bestT) {
       bestT = dist;
-      best = { s: t.wrap(i * DS + along), d };
+      best = { s: t.wrap(s0 + along), d };
     }
+  };
+  const cut = t.cutOf(near);
+  if (cut) {
+    const from = Math.max(0, Math.floor((near - CUT * (cut.i + 1) - 40) / DS));
+    for (let k = from; k < cut.n; k += 2)
+      if (!(t.flags[cut.base + k] & F_GAP))
+        look(cut.base + k, CUT * (cut.i + 1) + k * DS, cut.wall);
   }
+  const i0 = Math.floor(t.progress(t.wrap(near - 40)) / DS);
+  for (let k = 0; k <= 100 / DS; k += 2) look((i0 + k) % n, ((i0 + k) % n) * DS, t.wall);
   return best;
 }
 
@@ -612,7 +645,8 @@ function land(t: Track, k: Kart, s: number, d: number) {
   k.vx = us * c + ud * sn;
   k.vy = -us * sn + ud * c;
   k.s = s;
-  k.d = clamp(d, -t.wall + KART_R * 0.7, t.wall - KART_R * 0.7);
+  const lim = t.wallAt(s) - KART_R * 0.7;
+  k.d = clamp(d, -lim, lim);
   k.lastS = s;
   k.air = false;
   k.hit = Math.abs(un);
@@ -644,9 +678,9 @@ export function respawn(t: Track, k: Kart) {
   k.ev |= EV_RESPAWN;
 }
 
-/** Hit by something: spin (oil) or tumble (rocket). A star, a shield or a fresh respawn takes it. */
+/** Hit by something: spin (oil) or tumble (rocket). A rainbow, a shield or a fresh respawn takes it. */
 export function hurt(k: Kart, how: 'spin' | 'tumble'): boolean {
-  if (k.starT > 0) return false;
+  if (k.rainbowT > 0) return false;
   if (k.shieldT > 0 || k.ghostT > 0 || k.fallT > 0) {
     k.shieldT = 0;
     return false;

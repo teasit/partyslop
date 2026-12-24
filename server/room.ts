@@ -1867,6 +1867,8 @@ export class Room {
         b.tokens -= 1;
         if (emote.cooldown) this.emoteSizeAt.set(sizeKey, now);
         this.toHosts({ t: 'emote', id: msg.id, pid });
+        if (this.phase === 'game' && this.gameDef()?.phoneEmotes)
+          this.toPlayers({ t: 'emote', id: msg.id, pid });
         break;
       }
       case 'game':

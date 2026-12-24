@@ -2,6 +2,7 @@
   "name": "Vollgas",
   "tagline": "Driften, springen, Looping – das Handy ist dein Lenkrad!",
   "label": "{n} Punkte",
+  "teamLabel": "{team} · {n} Punkte",
   "settings": {
     "steer": "Steuerung",
     "track": "Strecke",
@@ -18,15 +19,48 @@
     "random": "Zufällig",
     "sonnenring": "Sonnenring",
     "looping": "Looping-Allee",
-    "neon": "Neon-Acht"
+    "neon": "Neon-Acht",
+    "palmen": "Palmenbucht",
+    "vulkan": "Vulkan"
   },
   "intro": {
-    "tilt": "Handy quer halten und wie ein Lenkrad drehen. Gas gibt das Kart von selbst.",
-    "touch": "Daumen links lenkt (nach unten ziehen = bremsen). Gas gibt das Kart von selbst.",
+    "tilt": "Handy quer halten und wie ein Lenkrad drehen. Gas gibt das Kart von selbst. Umstellen im Rennen: ⚙️",
+    "touch": "Daumen links lenkt (nach unten ziehen = bremsen). Gas gibt das Kart von selbst. Umstellen im Rennen: ⚙️",
     "rule2": "DRIFT halten und dabei lenken: Das Kart rutscht – je länger, desto stärker der Mini-Turbo beim Loslassen (blau, orange, lila). In der Luft gedrückt gibt DRIFT einen Trick mit Extra-Schub.",
-    "rule3": "Leuchtende Pfeile auf der Straße geben Schub, der Windschatten auch. Den Looping schaffst du nur mit genug Tempo!",
-    "rule4": "Fahr durch die ❓-Boxen: Turbo, Rakete, Ölfleck, Schild oder Stern.",
-    "mode": "{races} Rennen · {laps} Runden"
+    "rule3": "Leuchtende Pfeile auf der Straße geben Schub, der Windschatten auch. Gelbe Schilder zeigen Abkürzungen: durch den Matsch nur mit Turbo, über die Lava nur mit Tempo!",
+    "mode": "{races} Rennen · {laps} Runden",
+    "teams": "Teamrennen: Jeder Platz zählt fürs Team – 1. und 4. sind so viel wert wie 2. und 3. Das im Schnitt schnellere Team bekommt einen Punkt extra. Teamkollegen treffen sich nicht, und ihr Windschatten zieht stärker."
+  },
+  "items": {
+    "title": "Das steckt in den ❓-Boxen",
+    "rocket": {
+      "name": "Rakete",
+      "desc": "Eine Bazooka klappt aus und schießt: Die Rakete verfolgt das nächste Kart vor dir.",
+      "got": "Rakete – verfolgt das Kart vor dir"
+    },
+    "oil": {
+      "name": "Ölfass",
+      "desc": "Kippt hinter dir aus. Wer hineinfährt, dreht sich.",
+      "got": "Ölfass – kippt hinter dir aus"
+    },
+    "boost": {
+      "name": "Turbo",
+      "desc": "Ein kräftiger Schub, manchmal gleich drei. Damit geht es auch durch Matsch.",
+      "got": "Turbo – Schub, auch durch Matsch"
+    },
+    "boost3": {
+      "got": "Dreifach-Turbo"
+    },
+    "shield": {
+      "name": "Schild",
+      "desc": "Schützt 8 Sekunden vor Raketen, Öl und Remplern mit dem Regenbogen.",
+      "got": "Schild – schützt 8 Sekunden"
+    },
+    "rainbow": {
+      "name": "Regenbogen",
+      "desc": "Kurz superschnell und unverwundbar. Wen du rammst, der dreht sich.",
+      "got": "Regenbogen – schnell, unverwundbar"
+    }
   },
   "hud": {
     "lap": "Runde {n}/{total}",
@@ -46,20 +80,32 @@
     "early": "Zu früh!",
     "allow": "Sensoren freigeben",
     "calibrate": "Gerade halten & hier tippen",
+    "axisX": "Lenken",
+    "axisY": "Gas / Bremse",
     "noSensor": "Keine Bewegungssensoren – Touch-Steuerung an.",
     "keys": "Tastatur: ←/→ lenken, ↓ bremsen, Leertaste = Drift, E = Item",
     "watch": "Du fährst ab dem nächsten Rennen mit – schau auf den Fernseher!",
     "honour": "Ehrenrunde …",
-    "hurtStar": "{name} hat einen Stern!",
     "trick": "Trick!",
     "slipstream": "Windschatten!",
-    "wrongWay": "Falsche Richtung!"
+    "wrongWay": "Falsche Richtung!",
+    "hurtRainbow": "{name} fährt auf dem Regenbogen!",
+    "aimed": "Rakete auf {name}!",
+    "noTarget": "Kein Kart vor dir in Sicht",
+    "oilOut": "Ölfass ausgekippt!",
+    "missed": "{name} war geschützt!",
+    "got": {
+      "rocket": "{name} getroffen!",
+      "oil": "{name} ist auf deinem Öl ausgerutscht!"
+    }
   },
   "board": {
     "race": "Rennen {n}/{total}",
     "lapOf": "Runde {n}/{total}",
     "home": "im Ziel",
-    "lapDone": "{name}: Runde {n}"
+    "lapDone": "{name}: Runde {n}",
+    "rocket": "{by} trifft {name}",
+    "oil": "{name} rutscht auf dem Öl von {by} aus"
   },
   "results": {
     "title": "Ergebnis Rennen {n}",
@@ -67,14 +113,17 @@
     "best": "Beste Runde {t}",
     "total": "Gesamt",
     "next": "Gleich geht's weiter …",
-    "end": "Das war das letzte Rennen!"
+    "end": "Das war das letzte Rennen!",
+    "places": "Plätze: {n}",
+    "fastest": "Schnellstes Team: +1"
   },
   "player": {
     "place": "{n}. Platz",
     "pts": "+{n} Punkte",
     "total": "{n} Punkte insgesamt · Platz {rank}",
     "dnf": "Nicht ins Ziel gekommen",
-    "end": "Das war's – schau auf den Fernseher!"
+    "end": "Das war's – schau auf den Fernseher!",
+    "teamPts": "+{n} fürs Team"
   },
   "stats": {
     "played": "Vollgas gespielt",

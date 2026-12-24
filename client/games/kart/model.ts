@@ -1,9 +1,12 @@
 /**
  * Vollgas – the karts: a low-poly body (nose, side pods, seat, engine, exhausts, rear wing) in the
- * driver's colour and round wheels that roll and steer. +z forward, +y up, +x left; ~2 m long.
+ * driver's colour (in a team race: the team's, with the driver's on nose, seat and wing) and round
+ * wheels that roll and steer; and the bazooka that unfolds for a rocket. +z forward, +y up, +x left;
+ * ~2 m long.
  */
 import {
   Container3D,
+  FlatMaterial,
   Geo,
   Mesh3D,
   rgbOf,
@@ -12,6 +15,7 @@ import {
   type PhongMaterial,
   type RGB,
 } from '/js/common/3d/index.js';
+import { bazookaAt } from '/shared/games/kart/bazooka.js';
 
 const DARK = rgbOf(0x241a33);
 const WHITE = rgbOf(0xf4f0ff);
@@ -73,9 +77,11 @@ function pipe(g: Geo, x: number, y: number, z0: number, z1: number, r: number, c
   );
 }
 
-function bodyGeometry(color: number): Geometry3D {
+/** `accent`: the nose stripe, the seat's rim and the wing's ends (white without a team) */
+function bodyGeometry(color: number, accent?: number): Geometry3D {
   const g = new Geo();
   const c = rgbOf(color);
+  const own = accent === undefined ? null : rgbOf(accent);
   const c2 = shade(c, 0.72);
   // floor, axles
   g.box(-0.46, 0.13, -0.85, 0.46, 0.21, 0.9, DARK);
@@ -104,7 +110,7 @@ function bodyGeometry(color: number): Geometry3D {
       [0.28, 0.535, 0.1],
       [0.28, 0.2, 0.1],
     ],
-    WHITE,
+    own ?? WHITE,
   );
   g.box(-0.52, 0.12, 1.12, 0.52, 0.22, 1.24, c2, WHITE);
   // headlights
@@ -153,7 +159,7 @@ function bodyGeometry(color: number): Geometry3D {
     ],
     DARK,
   );
-  g.box(-0.25, 0.71, -0.55, 0.25, 0.76, -0.45, c);
+  g.box(-0.25, 0.71, -0.55, 0.25, 0.76, -0.45, own ?? c);
   // engine and exhausts
   g.box(-0.3, 0.24, -0.92, 0.3, 0.46, -0.58, STEEL, shade(STEEL, 1.15));
   for (const y of [0.29, 0.35, 0.41]) g.box(-0.31, y, -0.93, 0.31, y + 0.025, -0.57, DARK);
@@ -175,7 +181,106 @@ function bodyGeometry(color: number): Geometry3D {
     ],
     c,
   );
-  for (const s of [1, -1]) g.box(s * 0.62 - 0.02, 0.54, -1.06, s * 0.62 + 0.02, 0.76, -0.76, WHITE);
+  for (const s of [1, -1])
+    g.box(s * 0.62 - 0.02, 0.54, -1.06, s * 0.62 + 0.02, 0.76, -0.76, own ?? WHITE);
+  return g.build();
+}
+
+/** The rocket, nose at +z: the one in the bazooka and the one that flies. */
+export function rocketGeometry(): Geometry3D {
+  const g = new Geo();
+  const N = 8;
+  const RED = rgbOf(0xff4057);
+  const at = (i: number, r: number, z: number) => {
+    const a = (i / N) * Math.PI * 2;
+    return [Math.cos(a) * r, Math.sin(a) * r, z];
+  };
+  // tail, body with a stripe, nose
+  const rings: [number, number, RGB][] = [
+    [0.1, -0.5, DARK],
+    [0.15, -0.42, WHITE],
+    [0.15, 0.05, RED],
+    [0.15, 0.18, WHITE],
+    [0.15, 0.28, RED],
+    [0.09, 0.5, RED],
+    [0, 0.62, RED],
+  ];
+  for (let k = 0; k + 1 < rings.length; k++)
+    for (let i = 0; i < N; i++) {
+      const [r0, z0, c] = rings[k],
+        [r1, z1] = rings[k + 1];
+      g.poly(
+        [at(i, r0, z0), at(i + 1, r0, z0), at(i + 1, r1, z1), at(i, r1, z1)],
+        shade(c, 0.85 + 0.25 * Math.sin((i / N) * Math.PI * 2)),
+      );
+    }
+  // four fins
+  for (let i = 0; i < 4; i++) {
+    const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
+    const f = (r: number, z: number) => [Math.cos(a) * r, Math.sin(a) * r, z];
+    g.poly([f(0.12, -0.14), f(0.34, -0.42), f(0.34, -0.56), f(0.12, -0.46)], RED);
+  }
+  return g.build();
+}
+
+/** The bazooka on its arm; the pivot is the foot of the arm, the muzzle at MUZZLE. */
+const MUZZLE = { y: 0.52, z: 0.72 };
+export function bazookaGeometry(): Geometry3D {
+  const g = new Geo();
+  const OLIVE = rgbOf(0x5f7a3a);
+  const N = 10;
+  const ring = (r0: number, z0: number, r1: number, z1: number, c: RGB) => {
+    const at = (i: number, r: number, z: number) => {
+      const a = (i / N) * Math.PI * 2;
+      return [Math.cos(a) * r, MUZZLE.y + Math.sin(a) * r, z];
+    };
+    for (let i = 0; i < N; i++)
+      g.poly(
+        [at(i, r0, z0), at(i + 1, r0, z0), at(i + 1, r1, z1), at(i, r1, z1)],
+        shade(c, 0.82 + 0.3 * Math.sin(((i + 0.5) / N) * Math.PI * 2)),
+      );
+  };
+  // the tube: a wide back end, two bands, a wide muzzle, dark inside
+  ring(0.27, -0.72, 0.19, -0.5, DARK);
+  ring(0.19, -0.5, 0.19, -0.3, OLIVE);
+  ring(0.2, -0.3, 0.2, -0.22, rgbOf(0xffd23f));
+  ring(0.19, -0.22, 0.19, 0.4, OLIVE);
+  ring(0.2, 0.4, 0.2, 0.48, rgbOf(0xffd23f));
+  ring(0.19, 0.48, 0.23, MUZZLE.z, OLIVE);
+  ring(0.17, 0.55, 0.17, -0.5, rgbOf(0x1a1420));
+  // the arm, a grip, the sight
+  g.box(-0.05, 0, -0.06, 0.05, MUZZLE.y - 0.15, 0.06, STEEL);
+  g.box(-0.04, 0.2, 0.16, 0.04, MUZZLE.y - 0.15, 0.26, DARK);
+  g.box(-0.02, MUZZLE.y + 0.18, 0.05, 0.02, MUZZLE.y + 0.3, 0.13, DARK);
+  return g.build();
+}
+
+/** The oil barrel: blue with two bands, like its icon. Lies along x, the open end at +x. */
+export function barrelGeometry(): Geometry3D {
+  const g = new Geo();
+  const N = 10;
+  const BLUE = rgbOf(0x4a8cff);
+  const at = (i: number, r: number, x: number) => {
+    const a = (i / N) * Math.PI * 2;
+    return [x, Math.cos(a) * r, Math.sin(a) * r];
+  };
+  const band = (x0: number, x1: number, r: number, c: RGB) => {
+    for (let i = 0; i < N; i++)
+      g.poly(
+        [at(i, r, x0), at(i + 1, r, x0), at(i + 1, r, x1), at(i, r, x1)],
+        shade(c, 0.8 + 0.3 * Math.cos((i / N) * Math.PI * 2)),
+      );
+  };
+  band(-0.42, 0.42, 0.3, BLUE);
+  for (const x of [-0.42, -0.14, 0.14, 0.36]) band(x, x + 0.06, 0.325, rgbOf(0xc9bfe8));
+  const cap = (x: number, r: number, c: RGB) =>
+    g.poly(
+      Array.from({ length: N }, (_, i) => at(i, r, x)),
+      c,
+    );
+  cap(-0.42, 0.3, shade(BLUE, 0.7));
+  cap(0.42, 0.3, shade(BLUE, 0.7));
+  cap(0.425, 0.17, rgbOf(0x140c1c));
   return g.build();
 }
 
@@ -215,10 +320,30 @@ export class KartModel {
   private lean = 0;
   private pitch = 0;
   private turn = 0;
+  private arm = new Container3D();
+  private loaded: Mesh3D;
+  private flash: Mesh3D;
 
-  /** `wheel`: wheelGeometry(), one for all karts of a scene */
-  constructor(color: number, material: PhongMaterial, wheel: Geometry3D) {
-    this.body.addChild(new Mesh3D({ geometry: bodyGeometry(color), material }));
+  /** `color`: the body, `accent`: see bodyGeometry; `g`: the shapes all karts of a scene share */
+  constructor(
+    { color, accent }: { color: number; accent?: number },
+    material: PhongMaterial,
+    g: { wheel: Geometry3D; bazooka: Geometry3D; rocket: Geometry3D; flash: Geometry3D },
+  ) {
+    const { wheel } = g;
+    this.body.addChild(new Mesh3D({ geometry: bodyGeometry(color, accent), material }));
+    // the bazooka lies folded behind the seat, over the engine
+    this.arm.position.set(-0.42, 0.42, -0.35);
+    this.loaded = new Mesh3D({ geometry: g.rocket, material });
+    this.loaded.position.set(0, MUZZLE.y, MUZZLE.z - 0.42);
+    this.flash = new Mesh3D({
+      geometry: g.flash,
+      material: new FlatMaterial({ baseColor: 0xfff3a0, fog: false }),
+    });
+    this.flash.position.set(0, MUZZLE.y, MUZZLE.z + 0.1);
+    this.arm.addChild(new Mesh3D({ geometry: g.bazooka, material }), this.loaded, this.flash);
+    this.arm.visible = false;
+    this.body.addChild(this.arm);
     this.node.addChild(this.body);
     for (const w of WHEELS) {
       const pivot = new Container3D();
@@ -229,6 +354,22 @@ export class KartModel {
       this.node.addChild(pivot);
       this.wheels.push({ pivot, mesh, r: w.r, front: w.z > 0 });
     }
+  }
+
+  /** The bazooka `t` seconds after the button (see bazookaAt); returns true while it is out. */
+  bazooka(t: number): boolean {
+    const b = bazookaAt(t);
+    const out = b.up > 0.01;
+    this.arm.visible = out;
+    if (!out) return false;
+    // folded it points down behind the kart; it swings up and grows out of nowhere
+    this.arm.rotation.x = -(1 - b.up) * 2.1 - b.kick * 0.25;
+    this.arm.position.z = -0.35 - b.kick * 0.28;
+    this.arm.scale.set(0.35 + 0.65 * Math.min(1, b.up * 1.3));
+    this.loaded.visible = b.loaded;
+    this.flash.visible = b.flash > 0;
+    if (b.flash) this.flash.scale.set(2 + b.flash * 4);
+    return true;
   }
 
   /**

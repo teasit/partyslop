@@ -108,6 +108,9 @@ export const UI_ICONS = {
   ghost: ['👻'],
   boom: ['💥'],
   question: ['❓'],
+  rocket: ['🚀'],
+  rainbow: ['🌈'],
+  barrel: ['🛢'],
   bomb: ['💣'],
   // ---------------------------------------------------------------- wardrobe slots, arcade
   'top-hat': ['🎩'],

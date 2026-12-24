@@ -13,6 +13,8 @@ import {
   REST,
   unproject,
   eyeAngle,
+  turnAt,
+  turnRound,
   viewFor,
   type V3,
 } from '../shared/avatar/rig.ts';
@@ -98,6 +100,45 @@ test('rig: the angle to the eye is measured in the seat, also upside down (kart 
     assert.equal(viewFor(eyeAngle(fwd, up, behind)).view, 'back', `behind at ${a}`);
     same(eyeAngle(fwd, up, v(0, 0, 4)), Math.PI / 2, `right at ${a}`);
   }
+});
+
+test('rig: sitting at a wheel, the hands go up and down with it', () => {
+  const y = (t: number) => {
+    const { arms } = bodyAt({ clip: 'sit', t });
+    return { R: arms.R.hand[1], L: arms.L.hand[1] };
+  };
+  assert.equal(y(0).R, y(0).L, 'straight on: both at the same height');
+  // (y + = down) turning left: the right hand up, the left one down – and the other way round
+  assert.ok(y(1).R < y(0).R && y(1).L > y(0).L);
+  assert.ok(y(-1).R > y(0).R && y(-1).L < y(0).L);
+  assert.deepEqual(y(5), y(1), 'no further than the stop');
+  // the legs point forward
+  const { legs } = bodyAt({ clip: 'sit' });
+  assert.ok(legs.R.foot[2] > REST.legs.R.foot[2] + 10);
+});
+
+test('rig: turning round to the camera goes over one shoulder and back', () => {
+  // seen from behind (rel = π), also when the sign of the angle flips on the way
+  for (const side of [1, -1] as const)
+    for (const rel of [Math.PI - 0.05, -Math.PI + 0.05]) {
+      assert.deepEqual(turnRound(rel, 0, side), { rel, width: 1 }, 'not turning: as it was');
+      let last = Infinity;
+      for (let look = 0.1; look < 1; look += 0.1) {
+        const { rel: a, width } = turnRound(rel, look, side);
+        assert.equal(Math.sign(a), side, 'always over the same shoulder');
+        assert.ok(Math.abs(a) < last, 'further round with every step');
+        assert.ok(width >= 0.69 && width <= 1);
+        last = Math.abs(a);
+      }
+      const end = turnRound(rel, 1, side);
+      assert.ok(near(end.rel, 0, 1e-9) && near(end.width, 1, 1e-9), 'looks into the camera');
+    }
+  // round, hold, back
+  assert.equal(turnAt(0, 2), 0);
+  assert.equal(turnAt(1, 2), 1);
+  assert.equal(turnAt(2, 2), 0);
+  assert.ok(near(turnAt(0.15, 2), 0.5, 1e-9) && near(turnAt(1.85, 2), 0.5, 1e-9));
+  assert.equal(turnAt(5, 2), 0, 'over is over');
 });
 
 test('item format 1 is translated to format 2', () => {

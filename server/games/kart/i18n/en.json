@@ -2,6 +2,7 @@
   "name": "Vollgas",
   "tagline": "Drift, jump, loop the loop – your phone is the steering wheel!",
   "label": "{n} points",
+  "teamLabel": "{team} · {n} points",
   "settings": {
     "steer": "Steering",
     "track": "Track",
@@ -18,15 +19,48 @@
     "random": "Random",
     "sonnenring": "Sun Ring",
     "looping": "Loop Lane",
-    "neon": "Neon Eight"
+    "neon": "Neon Eight",
+    "palmen": "Palm Bay",
+    "vulkan": "Volcano"
   },
   "intro": {
-    "tilt": "Hold the phone sideways and turn it like a steering wheel. The kart accelerates by itself.",
-    "touch": "Left thumb steers (pull down = brake). The kart accelerates by itself.",
+    "tilt": "Hold the phone sideways and turn it like a steering wheel. The kart accelerates by itself. Change it in the race: ⚙️",
+    "touch": "Left thumb steers (pull down = brake). The kart accelerates by itself. Change it in the race: ⚙️",
     "rule2": "Hold DRIFT while steering: the kart slides – the longer, the stronger the mini turbo when you let go (blue, orange, purple). DRIFT in the air is a trick with an extra boost.",
-    "rule3": "Glowing arrows on the road boost you, and so does the slipstream. You only make the loop with enough speed!",
-    "rule4": "Drive through the ❓ boxes: boost, rocket, oil slick, shield or star.",
-    "mode": "{races} races · {laps} laps"
+    "rule3": "Glowing arrows on the road boost you, and so does the slipstream. Yellow signs show shortcuts: through the mud only with a boost, over the lava only at speed!",
+    "mode": "{races} races · {laps} laps",
+    "teams": "Team race: every place counts for the team – 1st and 4th are worth as much as 2nd and 3rd. The team that is faster on average gets an extra point. Teammates never hit each other, and their slipstream pulls harder."
+  },
+  "items": {
+    "title": "In the ❓ boxes",
+    "rocket": {
+      "name": "Rocket",
+      "desc": "A bazooka unfolds and fires: the rocket chases the next kart ahead of you.",
+      "got": "Rocket – chases the kart ahead"
+    },
+    "oil": {
+      "name": "Oil barrel",
+      "desc": "Tips out behind you. Whoever drives into it spins.",
+      "got": "Oil barrel – tips out behind you"
+    },
+    "boost": {
+      "name": "Boost",
+      "desc": "A strong push, sometimes three of them. Takes you through mud, too.",
+      "got": "Boost – even through mud"
+    },
+    "boost3": {
+      "got": "Triple boost"
+    },
+    "shield": {
+      "name": "Shield",
+      "desc": "Protects you from rockets, oil and rainbow karts for 8 seconds.",
+      "got": "Shield – protects for 8 seconds"
+    },
+    "rainbow": {
+      "name": "Rainbow",
+      "desc": "Super fast and untouchable for a moment. Karts you ram spin.",
+      "got": "Rainbow – fast and untouchable"
+    }
   },
   "hud": {
     "lap": "Lap {n}/{total}",
@@ -46,20 +80,32 @@
     "early": "Too early!",
     "allow": "Allow sensors",
     "calibrate": "Hold straight & tap here",
+    "axisX": "Steering",
+    "axisY": "Gas / brake",
     "noSensor": "No motion sensors – touch steering on.",
     "keys": "Keyboard: ←/→ steer, ↓ brake, space = drift, E = item",
     "watch": "You'll race from the next race on – watch the TV!",
     "honour": "Lap of honour …",
-    "hurtStar": "{name} has a star!",
     "trick": "Trick!",
     "slipstream": "Slipstream!",
-    "wrongWay": "Wrong way!"
+    "wrongWay": "Wrong way!",
+    "hurtRainbow": "{name} is riding the rainbow!",
+    "aimed": "Rocket after {name}!",
+    "noTarget": "No kart in sight ahead",
+    "oilOut": "Oil barrel dropped!",
+    "missed": "{name} was protected!",
+    "got": {
+      "rocket": "Hit {name}!",
+      "oil": "{name} slipped on your oil!"
+    }
   },
   "board": {
     "race": "Race {n}/{total}",
     "lapOf": "Lap {n}/{total}",
     "home": "finished",
-    "lapDone": "{name}: lap {n}"
+    "lapDone": "{name}: lap {n}",
+    "rocket": "{by} hits {name}",
+    "oil": "{name} slips on {by}'s oil"
   },
   "results": {
     "title": "Race {n} results",
@@ -67,14 +113,17 @@
     "best": "Best lap {t}",
     "total": "Total",
     "next": "Next race coming up …",
-    "end": "That was the last race!"
+    "end": "That was the last race!",
+    "places": "Places: {n}",
+    "fastest": "Fastest team: +1"
   },
   "player": {
     "place": "Place {n}",
     "pts": "+{n} points",
     "total": "{n} points in total · place {rank}",
     "dnf": "Didn't make it home",
-    "end": "That's it – watch the TV!"
+    "end": "That's it – watch the TV!",
+    "teamPts": "+{n} for the team"
   },
   "stats": {
     "played": "Vollgas played",

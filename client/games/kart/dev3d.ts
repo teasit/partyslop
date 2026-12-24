@@ -4,6 +4,7 @@
  */
 import { KartScene } from './scene.js';
 import { getTrack } from '/shared/games/kart/tracks.js';
+import type { Hazard } from '/shared/games/kart.js';
 import { Kart, placeKart } from '/shared/games/kart/physics.js';
 
 const COLORS = ['#ff4f9a', '#3ef2ff', '#ffd23f', '#6fdc4a'];
@@ -17,8 +18,17 @@ interface Pose {
   /** the camera from the side or the front: turned around the kart (rad) */
   around?: number;
   set?: (k: Kart) => void;
+  /** so many frames (1/60 s) with the karts driving on (default: 20, standing) */
+  drive?: number;
+  /** a rocket from the first kart at the second: its age at the end (s, < 0: in the bazooka) */
+  rocket?: number;
+  /** oil in front of the camera: its age at the end (s) */
+  oil?: number;
+  /** the first driver sends an emote, so many seconds before the end */
+  emote?: number;
 }
 
+let shots = 0;
 const drift = (lvl: number) => (k: Kart) => {
   k.drift = 1;
   k.driftLvl = lvl;
@@ -33,11 +43,29 @@ const POSES: Record<string, Pose> = {
   drift: { track: 'sonnenring', s: 80, set: drift(2) },
   pad: { track: 'sonnenring', s: 216, set: (k) => (k.boostT = 1) },
   padnight: { track: 'neon', s: 246 },
-  star: { track: 'sonnenring', s: 30, set: (k) => (k.starT = 3) },
+  rainbow: { track: 'sonnenring', s: 30, set: (k) => (k.rainbowT = 3) },
   start: { track: 'neon', s: 715 },
   neon: { track: 'neon', s: 236 },
   bridge: { track: 'neon', s: 345 },
   loop: { track: 'looping', s: 205 },
+  skid: { track: 'sonnenring', s: 60, high: 3, back: 7, set: drift(2), drive: 90 },
+  trail: { track: 'neon', s: 220, high: 3, back: 7, set: (k) => (k.rainbowT = 9), drive: 90 },
+  bazooka: { track: 'sonnenring', s: 30, back: 3, high: 1.3, rocket: -0.1, drive: 30 },
+  bazside: { track: 'sonnenring', s: 30, back: 3, high: 1.1, around: 1.2, rocket: -0.1, drive: 30 },
+  fire: { track: 'sonnenring', s: 30, back: 4, high: 1.6, rocket: 0.06, drive: 60 },
+  rocket: { track: 'sonnenring', s: 30, back: 5, high: 2, rocket: 0.45, drive: 90 },
+  oil: { track: 'sonnenring', s: 30, back: 4, high: 2.4, oil: 2 },
+  oilnight: { track: 'neon', s: 236, back: 4, high: 2.4, oil: 2 },
+  emote: { track: 'sonnenring', s: 30, back: 3, high: 1.3, emote: 1, drive: 90 },
+  emoteturn: { track: 'sonnenring', s: 30, back: 3, high: 1.3, emote: 0.2, drive: 90 },
+  bay: { track: 'palmen', s: 155, back: 7, high: 3 },
+  baycut: { track: 'palmen', s: 10_060, back: 7, high: 3 },
+  baymerge: { track: 'palmen', s: 10_180, back: 7, high: 3 },
+  beach: { track: 'palmen', s: 20, back: 7, high: 4, around: -0.7 },
+  crater: { track: 'vulkan', s: 300, back: 7, high: 3 },
+  jumpfork: { track: 'vulkan', s: 494, back: 7, high: 3 },
+  jump: { track: 'vulkan', s: 10_070, back: 7, high: 3 },
+  volcano: { track: 'vulkan', s: 240, back: 7, high: 4 },
 };
 
 export async function setup(parent: HTMLElement) {
@@ -73,6 +101,7 @@ export async function setup(parent: HTMLElement) {
       for (const [id, box] of boxes) box.style.display = id === p.track ? '' : 'none';
       out.stage = scene.stage;
       const t = scene.track;
+      const frames = p.drive ?? 20;
       const karts = drivers.map((_, i) => {
         const k = new Kart();
         placeKart(k, t.wrap(p.s + i * 6), (p.d ?? 0) + (i ? ((i % 3) - 1) * 3 : 0));
@@ -81,12 +110,57 @@ export async function setup(parent: HTMLElement) {
         return k;
       });
       scene.cam.init = false;
-      // some frames: smoke and sparks need a moment
-      for (let f = 0; f < 20; f++) {
-        scene.tick(0.016);
-        karts.forEach((k, i) => scene.setKart(`p${i}`, k, 0.016));
-        scene.chase(karts[0], 0.016, { back: p.back, high: p.high, around: p.around });
+      const hazards: Hazard[] = [];
+      const base = { owner: 'p0', d: karts[0].d };
+      const end = (frames * 1000) / 60;
+      if (p.rocket !== undefined) {
+        const t0 = end - p.rocket * 1000;
+        const s0 = t.wrap(p.s + (22 * t0) / 1000 + 2.5);
+        hazards.push({
+          ...base,
+          id: ++shots,
+          kind: 'rocket',
+          s: s0,
+          v: 46,
+          t0,
+          life: 8000,
+          to: 'p1',
+        });
       }
+      if (p.oil !== undefined)
+        hazards.push({
+          ...base,
+          id: ++shots,
+          kind: 'oil',
+          s: p.s + 5,
+          v: 0,
+          t0: end - p.oil * 1000,
+          life: 9e4,
+        });
+      const emoteAt = p.emote === undefined ? -1 : frames - Math.round(p.emote * 60);
+      // some frames: smoke, sparks and tracks need a moment
+      for (let f = 0; f < frames; f++) {
+        const dt = 1 / 60;
+        scene.tick(dt);
+        if (f === emoteAt)
+          scene.emote(boxes.get(p.track)!, 'p0', {
+            id: 'x',
+            type: 'emoji',
+            value: '😂',
+            emotion: 'laughing',
+          });
+        karts.forEach((k, i) => {
+          if (p.drive) k.s = t.wrap(k.s + 22 * dt);
+          scene.setKart(`p${i}`, k, dt);
+        });
+        const now = (f * 1000) / 60;
+        scene.setHazards(
+          p.oil === undefined ? hazards.filter((h) => now > h.t0 - 550) : hazards,
+          now,
+        );
+        scene.chase(karts[0], dt, { back: p.back, high: p.high, around: p.around });
+      }
+      scene.tick(0);
       scene.setBoxes({}, 0, 0.016);
       return { s: p.s };
     },

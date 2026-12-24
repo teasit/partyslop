@@ -27,7 +27,7 @@ export const K_GHOST = 256;
 export const K_LVL_SHIFT = 9;
 export const K_OFF = 2048;
 export const K_TRICK = 4096;
-export const K_STAR = 8192;
+export const K_RAINBOW = 8192;
 
 /**
  * [t, s, d, ψ, vx, vy, r, flags, hop, spin] (+ in the air: p xyz, v xyz, f xyz, u xyz)
@@ -51,7 +51,7 @@ export function flagsOf(k: Kart): number {
   if (k.ghostT > 0) f |= K_GHOST;
   if (k.offroad) f |= K_OFF;
   if (k.trick) f |= K_TRICK;
-  if (k.starT > 0) f |= K_STAR;
+  if (k.rainbowT > 0) f |= K_RAINBOW;
   f |= (k.driftLvl & 3) << K_LVL_SHIFT;
   return f;
 }
@@ -112,7 +112,7 @@ export function unpackKart(row: KartRow, k: Kart): Kart {
   k.ghostT = f & K_GHOST ? 1 : 0;
   k.offroad = (f & K_OFF) !== 0;
   k.trick = (f & K_TRICK) !== 0;
-  k.starT = f & K_STAR ? 1 : 0;
+  k.rainbowT = f & K_RAINBOW ? 1 : 0;
   k.hop = row[8] / 100;
   k.spinA = row[9] / 100;
   if (k.air) {
@@ -150,7 +150,8 @@ export function coast(t: Track, k: Kart, dt: number) {
       ud = k.vx * s + k.vy * c;
     const sdot = us / Math.max(0.2, 1 - f.kg * k.d);
     k.s = t.wrap(k.s + sdot * h);
-    k.d = Math.max(-t.wall + KART_R * 0.7, Math.min(t.wall - KART_R * 0.7, k.d + ud * h));
+    const lim = t.wallAt(k.s) - KART_R * 0.7;
+    k.d = Math.max(-lim, Math.min(lim, k.d + ud * h));
     k.psi += (k.r - f.kg * sdot) * h;
     if (k.spinT > 0) k.spinA += 13 * h;
   }

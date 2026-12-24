@@ -7,6 +7,7 @@
  * same stage and a camera (phoneview.tsx).
  */
 import type { AvatarSprite } from '/js/common/pixel.js';
+import { HeadEmotes } from '/js/common/head-emotes.js';
 import { Shake } from '/js/common/shake.js';
 
 /** the avatars at a quarter of their canvas: about one tile wide (the stage renders at 4×) */
@@ -39,6 +40,7 @@ import {
   type PlayerRow,
   type Walker,
 } from '/shared/games/blast.js';
+import type { Emote } from '/shared/protocol.js';
 import { Predictor } from '/js/common/predict.js';
 
 /** A player on the wire, and what moves them on. */
@@ -178,8 +180,8 @@ export class BlastStage extends Stage2D {
   clock = 0;
   pending: { t: ArenaTick; stamp: number }[] = [];
   looks: Look[];
-  /** DOM elements that follow a bomber (emotes over the head) */
-  attached: { el: HTMLElement; pid: string; until: number }[] = [];
+  /** emotes over the heads */
+  heads = new HeadEmotes();
 
   constructor(
     parent: HTMLElement,
@@ -575,13 +577,11 @@ export class BlastStage extends Stage2D {
     this.burst(b.cur[0], b.cur[1], 18, [0xffffff, 0xdddddd, hex(b.look.color)], 70, 3);
   }
 
-  /** Shows a DOM element (an emote) over the head of a bomber or ghost for `ms`; false: not in this arena. */
-  attach(pid: string, el: HTMLElement, ms: number): boolean {
+  /** Shows an emote over the head of a bomber or ghost (in `layer`); false: not in this arena. */
+  emote(layer: HTMLElement, pid: string, emote: Emote): boolean {
     const b = this.bomber(pid);
     if (!b || !(b.flags & (F_ALIVE | F_GHOST)) || b.cur[0] < -5) return false;
-    // one emote per head: a new one replaces the old one
-    for (const a of this.attached) if (a.pid === pid) a.until = 0;
-    this.attached.push({ el, pid, until: performance.now() + ms });
+    this.heads.show(layer, pid, emote);
     return true;
   }
 
@@ -648,23 +648,16 @@ export class BlastStage extends Stage2D {
     });
     this.playerL.sortableChildren = true;
     // emotes over the heads follow their bomber (in % of the stage, like the labels)
-    if (this.attached.length) {
-      const now = performance.now();
-      this.attached = this.attached.filter((a) => {
-        const b = this.bomber(a.pid);
-        if (now > a.until || !b || !a.el.isConnected) {
-          a.el.remove();
-          return false;
-        }
-        const x = b.at[0];
-        const y = b.at[1] - (b.flags & F_GHOST ? 0.3 : 0);
-        a.el.style.left = `${((x + 0.5) / this.w) * 100}%`;
-        // (the top row: kept inside the stage, which clips)
-        const box = a.el.parentElement?.clientHeight || 1;
-        a.el.style.top = `${Math.max(((y + 0.5 - 0.9) / this.h) * 100, (a.el.offsetHeight / box) * 100)}%`;
-        return true;
-      });
-    }
+    this.heads.update((pid, el) => {
+      const b = this.bomber(pid);
+      if (!b) return null;
+      const x = b.at[0];
+      const y = b.at[1] - (b.flags & F_GHOST ? 0.3 : 0);
+      // (the top row: kept inside the stage, which clips)
+      const box = el.parentElement?.clientHeight || 1;
+      const top = Math.max(((y + 0.5 - 0.9) / this.h) * 100, (el.offsetHeight / box) * 100);
+      return [((x + 0.5) / this.w) * 100, top];
+    });
     for (const s of this.bombSprites.values()) {
       const left = (s as Sprite & { left?: number }).left ?? 25;
       const hot = left <= 6;
@@ -726,7 +719,7 @@ export class BlastStage extends Stage2D {
   }
 
   override destroy() {
-    for (const a of this.attached) a.el.remove();
+    this.heads.clear();
     super.destroy();
   }
 }
