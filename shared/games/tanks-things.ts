@@ -9,7 +9,7 @@
 import { bakeSprite, type Picture } from '../models/bake.ts';
 import { FACE_RIGHT, PACK } from '../models/packs/battlefield.ts';
 import { rng } from '../rng.ts';
-import type { Cover } from './tanks.ts';
+import type { Cover, Vehicle } from './tanks.ts';
 import {
   AIR,
   DIRT,
@@ -127,22 +127,30 @@ export function thingPicture(k: ThingKind, f = 1): Picture {
   if (!pic) {
     if (f < 0) pic = mirrored(thingPicture(k));
     else {
-      const d = DEFS[k];
-      const m = PACK.models.find((o) => o.id === d.model);
-      if (!m) throw new Error(`tanks: no model ${d.model}`);
-      const baked = bakeSprite(m, {
-        view: 'side',
-        scale: SCALE,
-        variant: d.variant,
-        tint: d.tint,
-        ...(d.side && FACE_RIGHT),
-      });
-      pic = trimmed(baked);
+      pic = fromSide(DEFS[k]);
     }
     pictures.set(key, pic);
   }
   return pic;
 }
+
+/** a model from the side, looking right, without the empty space around it */
+function fromSide(d: ThingDef, scale = SCALE): Picture {
+  const m = PACK.models.find((o) => o.id === d.model);
+  if (!m) throw new Error(`tanks: no model ${d.model}`);
+  const { variant, tint } = d;
+  return trimmed(bakeSprite(m, { view: 'side', scale, variant, tint, ...(d.side && FACE_RIGHT) }));
+}
+
+/** what the players drive (the plain tank is drawn by hand): each about as wide as that one */
+const HULLS: Record<Exclude<Vehicle, 'tank'>, ThingDef & { scale: number }> = {
+  jeep: { model: 'jeep', side: true, scale: 10 },
+  halftrack: { model: 'half-track', side: true, scale: 7.5 },
+  heavy: { model: 'tank-base', variant: 1, side: true, scale: 11 },
+};
+/** A player's vehicle in their colour, looking right; not kept (the screens keep their canvas). */
+export const vehiclePicture = (v: Exclude<Vehicle, 'tank'>, tint: number): Picture =>
+  fromSide({ ...HULLS[v], tint }, HULLS[v].scale);
 
 /** without the empty rows and columns around it: its last row stands on the ground */
 function trimmed(p: Picture): Picture {

@@ -50,9 +50,29 @@ export const PIVOT_Y = 12;
 export const BARREL = 12;
 /** the default armour (the setting "Panzerung") */
 export const MAX_HP = 100;
-/** px a tank may drive per turn */
+/** px the plain tank may drive per turn, and how fast (px/s) */
 export const FUEL = 60;
 export const DRIVE_SPEED = 32;
+
+/** what a player drives, chosen on the phone before every round */
+export const VEHICLES = ['tank', 'jeep', 'halftrack', 'heavy'] as const;
+export type Vehicle = (typeof VEHICLES)[number];
+export interface VehicleDef {
+  /** armour, as a share of the setting "Panzerung" */
+  hp: number;
+  /** px it may drive per turn, px/s */
+  fuel: number;
+  speed: number;
+  /** so many more of every special it starts with */
+  ammo: number;
+}
+/** All of them are hit, drive and shoot alike (one hit box, one gun): only these numbers differ. */
+export const VEHICLE: Record<Vehicle, VehicleDef> = {
+  tank: { hp: 1, fuel: FUEL, speed: DRIVE_SPEED, ammo: 0 },
+  jeep: { hp: 0.9, fuel: 150, speed: 60, ammo: 0 },
+  halftrack: { hp: 0.9, fuel: 60, speed: DRIVE_SPEED, ammo: 1 },
+  heavy: { hp: 1.15, fuel: 24, speed: 20, ammo: 0 },
+};
 
 /** points: per damage point dealt, per kill, for the round winners */
 export const PTS_KILL = 50;
@@ -180,10 +200,10 @@ export const DROP_RATE: Record<Drops, { every: number; max: number }> = {
   lots: { every: 1, max: 4 },
 };
 
-/** The ammo of a fresh tank: endless shells and the specials it starts with. */
-export function startAmmo(specials: readonly Special[]): Record<WeaponId, number> {
+/** The ammo of a fresh tank: endless shells and the specials it starts with (`more` of each). */
+export function startAmmo(specials: readonly Special[], more = 0): Record<WeaponId, number> {
   const a = { shell: -1 } as Record<WeaponId, number>;
-  for (const k of SPECIALS) a[k] = specials.includes(k) ? WEAPON[k].count : 0;
+  for (const k of SPECIALS) a[k] = specials.includes(k) ? WEAPON[k].count + more : 0;
   return a;
 }
 
@@ -418,7 +438,10 @@ export interface TankInfo {
   y: number;
   /** the sprite's rotation (degrees, clockwise) */
   rot: number;
+  v: Vehicle;
   hp: number;
+  /** its armour at the start of the round */
+  maxHp: number;
   alive: boolean;
   angle: number;
   power: number;
@@ -464,8 +487,10 @@ export interface TanksSettings {
   /** the map: a theme, or a different one every round */
   map: MapChoice;
   size: SizeChoice;
-  /** armour of every tank at the start of a round */
+  /** armour of a tank at the start of a round (the other vehicles: VEHICLE) */
   hp: number;
+  /** everybody chooses a vehicle; off: tanks for all */
+  vehicles: boolean;
   /** off: tanks (and shots) can fall out of the bottom of the field */
   bedrock: boolean;
   /** how much stands around: sandbags, vehicles, ruins … */
@@ -503,6 +528,8 @@ export type TanksHostView =
       crates: boolean;
       /** things stand around: cover, and fuel that blows up */
       cover: boolean;
+      /** everybody chooses a vehicle on the phone */
+      vehicles: boolean;
       teams: boolean;
       wind: Wind;
       mode: Mode;
@@ -523,7 +550,6 @@ export type TanksHostView =
       wind: number;
       /** the battlefield at the start of this phase */
       world: WorldView;
-      maxHp: number;
       tanks: TankInfo[];
       crates: CrateInfo[];
       /** fire: the shots, started at fireAt (server time) */
@@ -547,7 +573,8 @@ export type TanksHostView =
     };
 
 export type TanksPlayerView =
-  | { screen: 'intro'; key: string; mode: Mode }
+  /** `vehicle`: mine for the next round, to be changed here (null: nothing to choose) */
+  | { screen: 'intro'; key: string; mode: Mode; vehicle: Vehicle | null }
   | {
       screen: 'play';
       key: string;
@@ -562,7 +589,6 @@ export type TanksPlayerView =
       active: string | null;
       wind: number;
       world: WorldView;
-      maxHp: number;
       tanks: TankInfo[];
       crates: CrateInfo[];
       ammo: Record<WeaponId, number>;
@@ -583,9 +609,12 @@ export type TanksPlayerView =
       total: number;
       rank: number;
       next: 'round' | 'end';
+      vehicle: Vehicle | null;
     };
 
 export type TanksMsg =
+  /** in the intro and between the rounds: what I drive next */
+  | { a: 'vehicle'; v: Vehicle }
   | { a: 'aim'; angle: number; power: number }
   | { a: 'drive'; dir: number }
   | { a: 'weapon'; w: WeaponId }

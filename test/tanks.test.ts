@@ -42,6 +42,8 @@ import {
   THEMES,
   THING,
   WEAPON,
+  VEHICLE,
+  VEHICLES,
   WEAPONS,
   type TankInfo,
   type WeaponId,
@@ -54,9 +56,11 @@ import {
   placeThing,
   thingPicture,
   THING_KINDS,
+  vehiclePicture,
 } from '../shared/games/tanks-things.ts';
 import {
   crateGift,
+  openCrate,
   pickUp,
   simulate,
   type Fire,
@@ -85,6 +89,7 @@ function tank(wd: World, pid: string, x: number, extra: Partial<SimTank> = {}): 
     y: s.y,
     rot: s.rot,
     hp: MAX_HP,
+    maxHp: MAX_HP,
     alive: true,
     team: null,
     ammo: startAmmo(SPECIALS),
@@ -97,7 +102,9 @@ const info = (t: SimTank): TankInfo => ({
   x: t.x,
   y: t.y,
   rot: t.rot,
+  v: 'tank',
   hp: t.hp,
+  maxHp: t.maxHp,
   alive: t.alive,
   angle: 45,
   power: 50,
@@ -543,11 +550,9 @@ test('tanks: blown into the lava, the tank sinks and the shooter gets the kill',
   for (let y = 120; y < 128; y++) for (let x = 120; x < 400; x++) wd.cells[y * 400 + x] = DIRT;
   settleFluids(wd);
   const a = tank(wd, 'a', 60),
-    b = tank(wd, 'b', 260, { hp: 500 });
+    b = tank(wd, 'b', 260, { hp: 500, maxHp: 500 });
   assert.ok(b.y < 125, 'on the bridge');
-  const r = simulate(wd, [a, b], [], 0, [fire('a', 'fatman', { tx: 260, ty: b.y, dir: 1 })], {
-    maxHp: 500,
-  });
+  const r = simulate(wd, [a, b], [], 0, [fire('a', 'fatman', { tx: 260, ty: b.y, dir: 1 })]);
   assert.equal(b.alive, false);
   assert.ok(r.volley.events.some((e) => e.e === 'die' && e.pid === 'b' && e.how === 'sink'));
   assert.equal(r.lost.get('b'), 'a', 'the kill counts for the bomber');
@@ -623,6 +628,34 @@ test('tanks: the bot aims well with and without wind and never at a teammate', (
   assert.equal(r.target, 'c');
 });
 
+test('tanks: vehicles – a picture of each, about as wide as the tank, more ammo in the half-track', () => {
+  for (const v of VEHICLES) {
+    if (v === 'tank') continue;
+    const [a, b] = [vehiclePicture(v, 0xff0000), vehiclePicture(v, 0x0000ff)];
+    assert.ok(a.w >= 24 && a.w <= 36 && a.h >= 10 && a.h <= 24, `${v}: ${a.w} × ${a.h}`);
+    assert.notDeepEqual(a.data, b.data, `${v}: in the player's colour`);
+    assert.ok(
+      Array.from({ length: a.w }, (_, x) => inPicture(a, x, a.h - 1)).some(Boolean),
+      `${v} stands on its last row`,
+    );
+  }
+  const plain = startAmmo(['triple', 'dome']);
+  const more = startAmmo(['triple', 'dome'], VEHICLE.halftrack.ammo);
+  assert.equal(more.triple, plain.triple + 1);
+  assert.equal(more.dome, plain.dome + 1);
+  assert.equal(more.shell, -1, 'still endless');
+  assert.equal(more.fatman, 0, 'nothing it does not start with');
+});
+
+test('tanks: a repair fills up to the own armour, not to that of a tank', () => {
+  const wd = flat();
+  const jeep = tank(wd, 'a', 100, { hp: 80, maxHp: 90 });
+  const heavy = tank(wd, 'b', 300, { hp: 100, maxHp: 115 });
+  for (const t of [jeep, heavy]) openCrate(t, 'repair');
+  assert.equal(jeep.hp, 90);
+  assert.equal(heavy.hp, 115);
+});
+
 // ------------------------------------------------------------------ over the network
 
 const SETTINGS = {
@@ -656,7 +689,7 @@ describe('tanks over the network', () => {
       decodeCells(play.world.cells, play.world.w, play.world.h).length,
       play.world.w * play.world.h,
     );
-    assert.equal(play.maxHp, 100);
+    assert.ok(play.tanks.every((t: Msg) => t.v === 'tank' && t.hp === 100 && t.maxHp === 100));
     const [ada, bo] = phones;
     const pv = await ada.ws.game('play');
     assert.equal(pv.me, ada.pid);
@@ -747,6 +780,53 @@ describe('tanks over the network', () => {
         assert.equal(next.active, b.pid);
         assert.equal(next.turn, 1);
       }
+      host.send({ t: 'abort' });
+      await sleep(200);
+      host.close();
+      for (const p of phones) p.ws.close();
+    },
+  );
+
+  test(
+    'tanks: vehicles are chosen in the intro, not in the battle',
+    { timeout: 40_000 },
+    async () => {
+      const { host, phones } = await setupTable(srv, ['Eve', 'Finn']);
+      const [eve, finn] = phones;
+      host.send({ t: 'start', gameId: 'tanks', settings: SETTINGS });
+      const intro = await eve.ws.game('intro');
+      assert.equal(intro.vehicle, 'tank', 'a tank until something else is chosen');
+      eve.ws.send({ t: 'game', a: 'vehicle', v: 'jeep' });
+      await eve.ws.game('intro', (d: Msg) => d.vehicle === 'jeep', 3000);
+      // nonsense is ignored
+      finn.ws.send({ t: 'game', a: 'vehicle', v: 'spaceship' });
+      finn.ws.send({ t: 'game', a: 'vehicle', v: ['heavy'] });
+      await sleep(100);
+      host.send({ t: 'next' });
+      const play = await eve.ws.game('play');
+      const of = (d: Msg, pid: string) => d.tanks.find((t: Msg) => t.pid === pid);
+      const jeep = of(play, eve.pid);
+      assert.deepEqual([jeep.v, jeep.hp, jeep.maxHp], ['jeep', 90, 90]);
+      assert.equal(play.fuel, VEHICLE.jeep.fuel);
+      assert.equal(of(play, finn.pid).v, 'tank');
+      // too late: this round is driven as chosen
+      eve.ws.send({ t: 'game', a: 'vehicle', v: 'heavy' });
+      await sleep(100);
+      eve.ws.send({ t: 'game', a: 'fire' });
+      const ready = await host.game('play', (d: Msg) => of(d, eve.pid).ready, 3000);
+      assert.equal(of(ready, eve.pid).v, 'jeep');
+      host.send({ t: 'abort' });
+      await sleep(200);
+
+      // switched off: tanks only
+      host.send({ t: 'start', gameId: 'tanks', settings: { ...SETTINGS, vehicles: false } });
+      const plain = await eve.ws.game('intro', (d: Msg) => d.vehicle === null, 3000);
+      assert.equal(plain.vehicle, null);
+      eve.ws.send({ t: 'game', a: 'vehicle', v: 'heavy' });
+      await sleep(100);
+      host.send({ t: 'next' });
+      const all = await host.game('play', (d: Msg) => d.tanks.every((t: Msg) => !t.ready), 5000);
+      assert.ok(all.tanks.every((t: Msg) => t.v === 'tank' && t.maxHp === 100));
       host.send({ t: 'abort' });
       await sleep(200);
       host.close();

@@ -944,3 +944,50 @@ body.pc .tk-pad.wf > .tk-head {
   flex-wrap: wrap;
   overflow: visible;
 }
+
+/* ---------------------------------------------------------------- phone: choose a vehicle */
+.tk-garage {
+  width: 100%;
+  max-width: 560px;
+}
+.tk-garage-title {
+  margin-bottom: 8px;
+  color: var(--tk-gold);
+  font-family: var(--title);
+  font-size: 16px;
+}
+.tk-vehicles {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 8px;
+}
+.tk-vehicle {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 6px 8px;
+  color: #fff;
+  font-family: var(--body);
+  font-size: 15px;
+  line-height: 1.15;
+  background: rgba(0, 0, 0, 0.35);
+  border: 3px solid var(--line);
+}
+.tk-vehicle.on {
+  background: var(--panel3);
+  border-color: var(--tk-gold);
+}
+.tk-vehicle canvas {
+  width: 88px;
+  height: 92px;
+  image-rendering: pixelated;
+}
+.tk-vehicle b {
+  font-size: 18px;
+}
+@media (min-width: 560px) {
+  .tk-vehicles {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}

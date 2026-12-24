@@ -87,6 +87,7 @@ function Intro({ data: d, api }: Props<'intro'>) {
         </div>
       </div>,
     );
+  if (d.vehicles) rules.push(t('tanks.intro.rule7'));
   if (d.cover) rules.push(t('tanks.intro.rule6'));
   if (d.crates) rules.push(t('tanks.intro.rule5'));
   const info = [
@@ -314,7 +315,6 @@ function Play({ data: x, api }: Props<'play'>) {
     });
     const f = new Battlefield(stage.current!, {
       world: first.world,
-      maxHp: first.maxHp,
       tanks: first.tanks,
       looks,
       crates: first.crates,
@@ -464,8 +464,8 @@ function Play({ data: x, api }: Props<'play'>) {
                 <div class="tk-pname">{p.name}</div>
                 <div class="tk-hp">
                   <div
-                    class={`tk-hp-fill ${hp > 50 ? 'ok' : hp > 25 ? 'mid' : 'low'}`}
-                    style={{ width: `${Math.min(100, (hp / x.maxHp) * 100)}%` }}
+                    class={`tk-hp-fill ${hp > tk.maxHp / 2 ? 'ok' : hp > tk.maxHp / 4 ? 'mid' : 'low'}`}
+                    style={{ width: `${Math.min(100, (hp / tk.maxHp) * 100)}%` }}
                   />
                 </div>
               </div>
