@@ -33,7 +33,8 @@ capes and boots.
 - **The avatar** stands in the middle and can be turned and set walking. The tiles around it show what
   it wears – and are the categories.
 - **The items** of a category are close-ups of the own avatar wearing them; what the player has comes
-  first (✔). A tap only tries an item on; the button at the bottom buys it, puts it on or takes it off.
+  first (✔). Animated items move right there, and ▶ lets the close-ups walk too. A tap only tries an
+  item on; the button at the bottom buys it, puts it on or takes it off.
 - **Alle / Meine / Kaufbar** shows everything, what the player has, or what their gold is enough for.
   **Filter** has the rest: for whom, price, rarity and the order. The number on the button says how many
   of them hide something.
