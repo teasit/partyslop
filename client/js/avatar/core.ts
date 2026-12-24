@@ -40,6 +40,7 @@ export type Img = HTMLImageElement | HTMLCanvasElement;
 export type Rect = (x: number, y: number, w: number, h: number, c: string) => void;
 
 const imgCache = new Map<string, Promise<HTMLImageElement | null>>();
+const imgReady = new Map<string, HTMLImageElement | null>();
 export function loadImg(src: string | null | undefined): Promise<HTMLImageElement | null> {
   if (!src) return Promise.resolve(null);
   if (!imgCache.has(src)) {
@@ -47,14 +48,20 @@ export function loadImg(src: string | null | undefined): Promise<HTMLImageElemen
       src,
       new Promise<HTMLImageElement | null>((resolve) => {
         const img = new Image();
-        img.onload = () => resolve(img);
-        img.onerror = () => resolve(null);
+        const done = (x: HTMLImageElement | null) => {
+          imgReady.set(src, x);
+          resolve(x);
+        };
+        img.onload = () => done(img);
+        img.onerror = () => done(null);
         img.src = src;
       }),
     );
   }
   return imgCache.get(src)!;
 }
+/** What loadImg() has loaded before, at once (null: it failed; undefined: not there yet). */
+export const loadedImg = (src: string) => imgReady.get(src);
 
 /** An item as the avatars know it: the catalog without prices (shared/items.ts). */
 export type CatalogItem = Omit<Item, 'price'>;
@@ -159,16 +166,22 @@ const OUTLINE = [20, 12, 28];
 export function outline(ctx: CanvasRenderingContext2D, w: number, h: number) {
   const img = ctx.getImageData(0, 0, w, h);
   const d = img.data;
-  const a = (x: number, y: number) =>
-    x < 0 || y < 0 || x >= w || y >= h ? 0 : d[(y * w + x) * 4 + 3];
+  const row = w * 4;
+  // found first and coloured afterwards: the outline has none of its own
   const marks: number[] = [];
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
-      if (a(x, y) > 40) continue;
-      if (a(x - 1, y) > 40 || a(x + 1, y) > 40 || a(x, y - 1) > 40 || a(x, y + 1) > 40)
-        marks.push((y * w + x) * 4);
+  for (let y = 0, i = 3; y < h; y++) {
+    for (let x = 0; x < w; x++, i += 4) {
+      if (d[i] > 40) continue;
+      if (
+        (x > 0 && d[i - 4] > 40) ||
+        (x < w - 1 && d[i + 4] > 40) ||
+        (y > 0 && d[i - row] > 40) ||
+        (y < h - 1 && d[i + row] > 40)
+      )
+        marks.push(i - 3);
     }
   }
+  if (!marks.length) return;
   for (const i of marks) {
     d[i] = OUTLINE[0];
     d[i + 1] = OUTLINE[1];
@@ -191,27 +204,28 @@ export function bevel(
   lo = 0.28,
 ) {
   const img = ctx.getImageData(0, 0, w, h);
+  // only colours change below, never the alpha that decides where the edges are
   const d = img.data;
-  const src = new Uint8ClampedArray(d);
-  const a = (x: number, y: number) =>
-    x < 0 || y < 0 || x >= w || y >= h ? 0 : src[(y * w + x) * 4 + 3];
-  for (let y = 0; y < h; y++) {
-    for (let x = 0; x < w; x++) {
-      const i = (y * w + x) * 4;
-      if (src[i + 3] < 128) continue;
+  const row = w * 4 * s;
+  const col = 4 * s;
+  let changed = false;
+  for (let y = 0, i = 0; y < h; y++) {
+    for (let x = 0; x < w; x++, i += 4) {
+      const a = i + 3;
+      if (d[a] < 128) continue;
       let f = 0;
-      if (a(x, y - s) < 128) f += hi;
-      else if (a(x, y - 2 * s) < 128) f += hi / 2.5;
-      if (a(x, y + s) < 128) f -= lo;
-      else if (a(x, y + 2 * s) < 128) f -= lo / 2.5;
-      if (a(x - s, y) < 128) f += hi / 2.5;
-      if (a(x + s, y) < 128) f -= lo / 2;
+      if (y < s || d[a - row] < 128) f += hi;
+      else if (y < 2 * s || d[a - 2 * row] < 128) f += hi / 2.5;
+      if (y >= h - s || d[a + row] < 128) f -= lo;
+      else if (y >= h - 2 * s || d[a + 2 * row] < 128) f -= lo / 2.5;
+      if (x < s || d[a - col] < 128) f += hi / 2.5;
+      if (x >= w - s || d[a + col] < 128) f -= lo / 2;
       if (!f) continue;
-      for (let c = 0; c < 3; c++)
-        d[i + c] = f > 0 ? src[i + c] + (255 - src[i + c]) * f : src[i + c] * (1 + f);
+      changed = true;
+      for (let c = i; c < a; c++) d[c] = f > 0 ? d[c] + (255 - d[c]) * f : d[c] * (1 + f);
     }
   }
-  ctx.putImageData(img, 0, 0);
+  if (changed) ctx.putImageData(img, 0, 0);
 }
 
 /** A tiled pattern (art pixels scaled to s canvas pixels each). */

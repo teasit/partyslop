@@ -26,6 +26,7 @@ import {
   TORSO_W,
   TOP_Y,
   bodyAt,
+  cloneBody,
   holdArm,
   project,
   reach,
@@ -40,7 +41,7 @@ import {
 import { bevel, canvas2d, outline, patternOf, shade, type Img, type Rect } from './core.js';
 import { fitItem } from './fit.js';
 import { drawHead, headSize, type HeadKind } from './head.js';
-import { frameOf, type Gear, type GearPiece } from './gear.js';
+import { frameIndex, frameOf, type Gear, type GearPiece } from './gear.js';
 
 // ------------------------------------------------------------------ layout
 const W = 28;
@@ -93,6 +94,12 @@ export interface PaintOptions {
   now?: number;
   /** put a held gadget away (both hands are busy: a golf club) */
   stow?: boolean;
+  /**
+   * Keeps the parts of the picture (the lit body, the arms, the head) for the next one: most
+   * pictures differ from others only in a leg or in the frame of an item that blinks. `key` tells
+   * the parts of one look apart; the canvas may be drawn, but not changed.
+   */
+  keep?: (key: string, make: () => HTMLCanvasElement) => HTMLCanvasElement;
 }
 
 /** Where things ended up (for games: the hands, in body grid art pixels of the view). */
@@ -218,6 +225,21 @@ const offsetOf = (g: GearPiece, view: View): V2 => {
   return [o[0] + vo[0], o[1] + vo[1]];
 };
 
+/** layers to paint on, used again: a new canvas costs more than what is painted on it */
+const spare: CanvasRenderingContext2D[] = [];
+function takeLayer(w: number, h: number): CanvasRenderingContext2D {
+  const i = spare.findIndex((l) => l.canvas.width === w && l.canvas.height === h);
+  if (i < 0) return canvas2d(w, h);
+  const [l] = spare.splice(i, 1);
+  l.clearRect(0, 0, w, h);
+  return l;
+}
+function freeLayer(l: CanvasRenderingContext2D) {
+  // the ones of the last size: a big one (a photo in high resolution) doesn't stay for good
+  if (spare.length >= 4) spare.shift();
+  spare.push(l);
+}
+
 // -------------------------------------------------------------------- paint
 
 /**
@@ -243,6 +265,7 @@ export function paintAvatar(
     prop,
     now = Date.now(),
     stow = false,
+    keep,
   }: PaintOptions,
   faceImg: Img | null,
   gear: Gear = {},
@@ -290,10 +313,7 @@ export function paintAvatar(
     c2.drawImage(img, 0, 0, w * s, hh * s);
     c2.restore();
   };
-  const newLayer = () => {
-    const x = canvas2d(canvas.width, canvas.height);
-    return x;
-  };
+  const newLayer = () => takeLayer(canvas.width, canvas.height);
   const tilePattern = (lctx: CanvasRenderingContext2D, src: Img) => {
     const pat = patternOf(lctx, src, s);
     if (!pat) return;
@@ -311,15 +331,38 @@ export function paintAvatar(
     lctx.fillRect(0, 0, canvas.width, canvas.height);
     lctx.restore();
   };
-  const finishLayer = (lctx: CanvasRenderingContext2D, dark = false) => {
-    bevel(lctx, canvas.width, canvas.height, Math.max(1, Math.round(s)));
-    if (dark) shadow(lctx);
+  /**
+   * Paints a part on a layer of its own, lights it as a whole and puts it on the picture. `key`:
+   * all that makes it look different within a look and a view (see `keep`).
+   */
+  const layer = (
+    key: string,
+    paint: (lctx: CanvasRenderingContext2D) => void,
+    darkSide = false,
+  ) => {
+    const make = () => {
+      const lctx = newLayer();
+      paint(lctx);
+      bevel(lctx, canvas.width, canvas.height, Math.max(1, Math.round(s)));
+      if (darkSide) shadow(lctx);
+      return lctx;
+    };
+    if (keep) {
+      ctx.drawImage(
+        keep(`${view}|${worn}|${key}`, () => make().canvas),
+        0,
+        0,
+      );
+      return;
+    }
+    const lctx = make();
     ctx.drawImage(lctx.canvas, 0, 0);
+    freeLayer(lctx);
   };
 
   // ---- the body for this frame
   const face: Pose = EMOTIONS.has(pose) ? pose : 'idle';
-  const body = given ? structuredClone(given) : bodyAt(motion ?? { clip: face, breathe: false });
+  const body = given ? cloneBody(given) : bodyAt(motion ?? { clip: face, breathe: false });
   const outfit = gear.outfit?.item;
   // a stowed gadget is not drawn at all (sleeves, gloves & co. stay)
   if (stow && gear.arms?.item.attach === 'grip') {
@@ -327,6 +370,8 @@ export function paintAvatar(
     delete gear.arms;
   }
   const armsItem = gear.arms?.item;
+  /** the items there are (pictures arrive one view after the other) */
+  const worn = keep ? Object.keys(gear).join() : '';
   /** a limb colour of an item: the marker colours stand for the player's colour and its shades */
   const own = (c?: string) =>
     c === PLAYER_MARKS.C
@@ -432,10 +477,18 @@ export function paintAvatar(
   /** arms of these sides on one layer (pattern, light, far side darker) */
   const armsLayer = (sides: Side[], { dark: darkSide = false, hands: withHands = true } = {}) => {
     if (hidesArms || !sides.length) return;
-    const lctx = newLayer();
-    for (const side of sides) paintArm(lctx, side, withHands);
-    if (gear.arms?.pattern) tilePattern(lctx, gear.arms.pattern);
-    finishLayer(lctx, darkSide);
+    const joints = sides.map((side) => {
+      const a = body.arms[side];
+      return `${side}${a.shoulder}|${a.elbow}|${a.hand}|${a.size}`;
+    });
+    layer(
+      `arms|${darkSide}|${withHands}|${joints}`,
+      (lctx) => {
+        for (const side of sides) paintArm(lctx, side, withHands);
+        if (gear.arms?.pattern) tilePattern(lctx, gear.arms.pattern);
+      },
+      darkSide,
+    );
   };
   /** the legs of these sides (trousers: colour, shorts, stripes, pattern) and the shoes */
   const paintLegs = (lctx: CanvasRenderingContext2D, sides: Side[], darkSide = false) => {
@@ -483,6 +536,7 @@ export function paintAvatar(
     }
     if (darkSide) shadow(leg, 0.2);
     lctx.drawImage(leg.canvas, 0, 0);
+    freeLayer(leg);
     // plain shoes (boots are drawn over the shaded body)
     if (!gear.boots?.img) {
       const shoe = shade(color, -0.62);
@@ -497,6 +551,12 @@ export function paintAvatar(
         }
       }
     }
+  };
+  /** the key of a layer with legs and / or the torso */
+  const bodyKey = (name: string) => {
+    const { L, R } = body.legs;
+    const frames = [gear.outfit, gear.pants].map((g) => (g ? frameIndex(g, now) : ''));
+    return `${name}|${frames}|${body.torso}|${L.hip}|${L.knee}|${L.foot}|${R.hip}|${R.knee}|${R.foot}`;
   };
   /** the torso with rounded shoulders, the outfit and the waistband */
   const paintTorso = (lctx: CanvasRenderingContext2D) => {
@@ -598,8 +658,9 @@ export function paintAvatar(
     }
   };
   const paintHead = () => {
+    const make = () => drawHead(color, faceImg, k, head, face, view, { gender, hair });
     ctx.drawImage(
-      drawHead(color, faceImg, k, head, face, view, { gender, hair }),
+      keep ? keep(`${view}|head|${pose}|${!!faceImg}`, make) : make(),
       (headTL[0] + FOX) * s,
       (headTL[1] + FOY) * s,
     );
@@ -703,10 +764,10 @@ export function paintAvatar(
   // ---- paint the view
   if (view === 'front') {
     paintCape();
-    const bctx = newLayer();
-    paintLegs(bctx, SIDES);
-    paintTorso(bctx);
-    finishLayer(bctx);
+    layer(bodyKey('body'), (bctx) => {
+      paintLegs(bctx, SIDES);
+      paintTorso(bctx);
+    });
     armsLayer([...SIDES]);
     paintBoots(SIDES);
     prop?.(ctx, info);
@@ -722,10 +783,10 @@ export function paintAvatar(
       (side) => body.arms[side].hand[2] > 4 && body.arms[side].hand[1] > body.torso[1],
     );
     armsLayer(hidden);
-    const bctx = newLayer();
-    paintLegs(bctx, SIDES);
-    paintTorso(bctx);
-    finishLayer(bctx);
+    layer(bodyKey('body'), (bctx) => {
+      paintLegs(bctx, SIDES);
+      paintTorso(bctx);
+    });
     armsLayer(SIDES.filter((side) => !hidden.includes(side)));
     paintBoots(SIDES);
     paintCape();
@@ -741,12 +802,12 @@ export function paintAvatar(
     const legNear: Side = legFar === 'L' ? 'R' : 'L';
     paintCape();
     armsLayer([far], { dark: true });
-    const bctx = newLayer();
-    paintLegs(bctx, [legFar], true);
-    if (skirt) paintLegs(bctx, [legNear]);
-    paintTorso(bctx);
-    if (!skirt) paintLegs(bctx, [legNear]);
-    finishLayer(bctx);
+    layer(bodyKey('body'), (bctx) => {
+      paintLegs(bctx, [legFar], true);
+      if (skirt) paintLegs(bctx, [legNear]);
+      paintTorso(bctx);
+      if (!skirt) paintLegs(bctx, [legNear]);
+    });
     paintBoots([legFar, legNear]);
     paintArmItems([far]);
     prop?.(ctx, info);
@@ -757,12 +818,8 @@ export function paintAvatar(
     armsLayer([near]);
     paintArmItems([near]);
   } else {
-    const lctx = newLayer();
-    paintLegs(lctx, SIDES);
-    finishLayer(lctx);
-    const bctx = newLayer();
-    paintTorso(bctx);
-    finishLayer(bctx);
+    layer(bodyKey('legs'), (lctx) => paintLegs(lctx, SIDES));
+    layer(bodyKey('torso'), paintTorso);
     paintCape();
     armsLayer([...SIDES]);
     paintArmItems(SIDES);
@@ -775,7 +832,7 @@ export function paintAvatar(
   // a 1-art-pixel outline
   for (let i = 0; i < Math.max(1, k / 2); i++) outline(ctx, canvas.width, canvas.height);
   if (mirror) {
-    const copy = canvas2d(canvas.width, canvas.height);
+    const copy = newLayer();
     copy.drawImage(canvas, 0, 0);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.save();
@@ -783,6 +840,7 @@ export function paintAvatar(
     ctx.scale(-1, 1);
     ctx.drawImage(copy.canvas, 0, 0);
     ctx.restore();
+    freeLayer(copy);
     const flip = ([x, y]: V2): V2 => [GRID_W - x, y];
     info.hands = { R: flip(info.hands.R), L: flip(info.hands.L) };
   }

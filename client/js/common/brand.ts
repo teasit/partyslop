@@ -22,8 +22,11 @@ function tvSvg(n: number, label: string | null): SVGSVGElement {
 export function tvBuddy(label: string | null = null): { el: SVGSVGElement; destroy: () => void } {
   const el = tvSvg(32, label);
   let t = 0;
+  let shown = '';
   const draw = () => {
-    el.innerHTML = tvRects(tvFrame(t++));
+    const rects = tvRects(tvFrame(t++));
+    // it stands still for most of the time: nothing to lay out and paint then
+    if (rects !== shown) el.innerHTML = shown = rects;
   };
   draw();
   const still = matchMedia('(prefers-reduced-motion: reduce)').matches;

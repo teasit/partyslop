@@ -100,9 +100,14 @@ export function emoteSpace(screen: EmoteScreen): {
   return { areas: [px(EMOTE_SCREEN, W, H)], avoid };
 }
 
+export type EmoteSpace = ReturnType<typeof emoteSpace>;
+
 /** A spot for an emote of this size – smaller (down to S) in tight gaps; null: no room. */
-export function emoteSpot(screen: EmoteScreen, size: EmoteSize, taken: Rect[]): Rect | null {
-  const { areas, avoid } = emoteSpace(screen);
+export function emoteSpot(
+  { areas, avoid }: EmoteSpace,
+  size: EmoteSize,
+  taken: Rect[],
+): Rect | null {
   const vh = window.innerHeight / 100;
   return placeEmote(areas, EMOTE_VH[size] * vh, { taken, avoid, minSide: EMOTE_VH.S * vh });
 }
@@ -119,12 +124,13 @@ export function showEmoteSpace(screen: EmoteScreen) {
       `pointer-events:none;font:bold 14px monospace;color:#fff;${css}`;
     document.body.append(el);
   };
-  const { areas, avoid } = emoteSpace(screen);
+  const space = emoteSpace(screen);
+  const { areas, avoid } = space;
   for (const a of areas) box(a, 'outline:3px dashed #40d0ff');
   for (const v of avoid) box(v, 'outline:1px solid #ff3050;background:rgba(255,48,80,.18)');
   const taken: Rect[] = [];
   for (const size of ['L', 'M', 'M', 'S', 'S', 'S', 'S', 'S', 'S', 'S'] as EmoteSize[]) {
-    const r = emoteSpot(screen, size, taken);
+    const r = emoteSpot(space, size, taken);
     if (!r) continue;
     taken.push(r);
     box(r, 'background:rgba(255,210,63,.55);outline:2px solid #ffd23f', size);

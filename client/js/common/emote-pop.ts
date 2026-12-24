@@ -3,7 +3,7 @@
 // client/js/player/main.ts). Where they go: emoteSpot (./emote-space.ts).
 import { h } from './dom.js';
 import { emoteImg } from './pixel.js';
-import { emoteSpot, type EmoteScreen } from './emote-space.js';
+import { emoteSpace, emoteSpot, type EmoteScreen, type EmoteSpace } from './emote-space.js';
 import type { Rect } from '/shared/emote-layout.js';
 import type { Emote } from '/shared/protocol.js';
 
@@ -15,6 +15,9 @@ const EMOTE_RISE = 900;
 const EMOTE_RISE_FROM = 0.1;
 /** more at once are dropped (a flood of emotes) */
 const MAX_SHOWN = 80;
+
+/** a burst of emotes looks at the screen once: finding what shows something there walks the page */
+const SPACE_MS = 400;
 
 /** animated emotes: the GIF once, a fresh object URL per emote – so it starts at its first frame */
 const gifBlobs = new Map<string, Promise<Blob | null>>();
@@ -52,6 +55,9 @@ export function createEmotePops({
 }): EmotePops {
   /** emotes shown right now, with their spots (new ones keep away from them) */
   const shown = new Set<Rect>();
+  /** the free space of each of `screens()`, measured a moment ago */
+  let spaces: EmoteSpace[] = [];
+  let measuredAt = -Infinity;
 
   async function animate(e: Emote, spot: Rect) {
     const size = e.size ?? 'S';
@@ -109,7 +115,15 @@ export function createEmotePops({
       if (shown.size > MAX_SHOWN) return false;
       const size = e.size ?? 'S';
       let spot: Rect | null = null;
-      for (const screen of screens()) if ((spot = emoteSpot(screen, size, [...shown]))) break;
+      const now = performance.now();
+      if (now - measuredAt > SPACE_MS) {
+        spaces = [];
+        measuredAt = now;
+      }
+      for (const [i, screen] of screens().entries()) {
+        spaces[i] ??= emoteSpace(screen);
+        if ((spot = emoteSpot(spaces[i], size, [...shown]))) break;
+      }
       if (!spot) return false;
       shown.add(spot);
       void animate(e, spot);
