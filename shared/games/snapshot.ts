@@ -8,6 +8,9 @@
  * from a seed with arithmetic only (no sin/exp in decisions), so both sides get the same forest.
  */
 import { stickAxis, type PadMsg } from '../controller.ts';
+import { clamp, segDist, smooth } from '../kit/geom.ts';
+import { outOfBox, outOfCircle } from '../kit/move.ts';
+import { noise } from '../kit/noise.ts';
 import { rng } from '../rng.ts';
 
 export { rng };
@@ -100,51 +103,9 @@ export const isBoost = (k: string): k is Boost => (BOOSTS as readonly string[]).
 
 // ------------------------------------------------------------------ helpers
 
-const clamp = (v: number, lo: number, hi: number) => (v < lo ? lo : v > hi ? hi : v);
-const smooth = (t: number) => t * t * (3 - 2 * t);
-
 /** Wraps an angle difference to −180 … 180 degrees. */
 export function wrap180(d: number): number {
   return ((((d + 180) % 360) + 360) % 360) - 180;
-}
-
-/** Integer hash of a lattice point → 0 … 1. */
-function hash2(x: number, y: number, seed: number): number {
-  let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(seed, 1274126177)) | 0;
-  h = Math.imul(h ^ (h >>> 13), 1274126177);
-  h ^= h >>> 16;
-  return (h >>> 0) / 4294967296;
-}
-
-/** Smooth value noise (0 … 1) with lattice size `cell`, arithmetic only. */
-export function noise(x: number, y: number, cell: number, seed: number): number {
-  const gx = x / cell;
-  const gy = y / cell;
-  const ix = Math.floor(gx);
-  const iy = Math.floor(gy);
-  const fx = smooth(gx - ix);
-  const fy = smooth(gy - iy);
-  const a = hash2(ix, iy, seed);
-  const b = hash2(ix + 1, iy, seed);
-  const c = hash2(ix, iy + 1, seed);
-  const d = hash2(ix + 1, iy + 1, seed);
-  return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy;
-}
-
-/** Distance from a point to a segment. */
-export function segDist(
-  px: number,
-  py: number,
-  ax: number,
-  ay: number,
-  bx: number,
-  by: number,
-): number {
-  const dx = bx - ax;
-  const dy = by - ay;
-  const l2 = dx * dx + dy * dy;
-  const t = l2 ? clamp(((px - ax) * dx + (py - ay) * dy) / l2, 0, 1) : 0;
-  return Math.hypot(px - (ax + t * dx), py - (ay + t * dy));
 }
 
 const polyDist = (x: number, y: number, pts: number[][]) => {
@@ -522,32 +483,9 @@ export function collide(map: SnapMap, p: { x: number; y: number }) {
     for (const c of near(map, p.x, p.y, 6)) {
       // players walk through the firs (only their trunks would stop them – annoying in a chase)
       if (c.kind === 'tree') continue;
-      const R = c.r + PLAYER_R;
-      const dx = p.x - c.x;
-      const dy = p.y - c.y;
-      const d = Math.hypot(dx, dy);
-      if (d >= R) continue;
-      if (d < 1e-6) {
-        p.x += R;
-        continue;
-      }
-      p.x = c.x + (dx / d) * R;
-      p.y = c.y + (dy / d) * R;
+      outOfCircle(p, c.x, c.y, c.r + PLAYER_R);
     }
-    for (const b of map.rects) {
-      const x0 = b.x0 - PLAYER_R,
-        x1 = b.x1 + PLAYER_R,
-        y0 = b.y0 - PLAYER_R,
-        y1 = b.y1 + PLAYER_R;
-      if (p.x <= x0 || p.x >= x1 || p.y <= y0 || p.y >= y1) continue;
-      // out on the nearest side
-      const out = [p.x - x0, x1 - p.x, p.y - y0, y1 - p.y];
-      const m = Math.min(...out);
-      if (m === out[0]) p.x = x0;
-      else if (m === out[1]) p.x = x1;
-      else if (m === out[2]) p.y = y0;
-      else p.y = y1;
-    }
+    for (const b of map.rects) outOfBox(p, b, PLAYER_R);
     p.x = clamp(p.x, PLAYER_R, MAP_W - PLAYER_R);
     p.y = clamp(p.y, PLAYER_R, MAP_H - PLAYER_R);
   }

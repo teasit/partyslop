@@ -8,6 +8,7 @@ import {
   decodeTiles,
   distanceField,
   lineFree,
+  solid,
   solidAt,
   P_ALIVE,
   P_DOWN,
@@ -18,6 +19,7 @@ import {
   type PlayerRow,
   type ZombieRow,
 } from '../../../shared/games/horde.ts';
+import { freeHeading } from '../../../shared/kit/move.ts';
 import type { BotKit, GameBot } from '../../types.ts';
 
 export interface BotState {
@@ -84,13 +86,6 @@ const norm = ([x, y]: [number, number]): [number, number] => {
   return l > 1e-6 ? [x / l, y / l] : [0, 0];
 };
 
-/** Is walking a little in this direction free? */
-function free(s: BotState, x: number, y: number, dx: number, dy: number): boolean {
-  const nx = x + dx * 0.7,
-    ny = y + dy * 0.7;
-  return !solidAt(s.tiles, s.w, s.h, Math.floor(nx), Math.floor(ny));
-}
-
 /** The sticks of the bot `me` (its index in `order`). */
 export function botInput(s: BotState, me: number): BotInput {
   const row = s.rows[me];
@@ -124,15 +119,8 @@ export function botInput(s: BotState, me: number): BotInput {
   let move: [number, number] = [0, 0];
   if (Math.hypot(fx, fy) > 0.15) {
     // flee, and turn until the way is free
-    const base = Math.atan2(fy, fx);
-    for (const off of [0, 0.6, -0.6, 1.2, -1.2, 1.8, -1.8]) {
-      const dx = Math.cos(base + off),
-        dy = Math.sin(base + off);
-      if (free(s, x, y, dx, dy)) {
-        move = [dx, dy];
-        break;
-      }
-    }
+    const a = freeHeading({ w: s.w, h: s.h, cells: s.tiles, solid }, x, y, Math.atan2(fy, fx));
+    if (a !== null) move = [Math.cos(a), Math.sin(a)];
   } else {
     const goal = goalOf(s, me, x, y);
     if (goal) {

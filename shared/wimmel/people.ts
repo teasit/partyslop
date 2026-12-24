@@ -3,6 +3,7 @@
  * part the wanted poster describes) in a `Pose` (what they are doing). Sprites are 9×20 pixels with
  * the feet at the bottom centre; see SPRITE_W / SPRITE_H and the anchor in drawPerson.
  */
+import { pickWeighted } from '../kit/loot.ts';
 import { Raster, tint, type Color, type Rnd } from './raster.ts';
 
 export const SKIN: readonly Color[] = [0xf6d0b1, 0xe8b48a, 0xc98b5e, 0x8d5a3b, 0x5b3a26];
@@ -417,11 +418,7 @@ export function signature(L: Look, pose: Pose): string {
 // ------------------------------------------------------------------ random looks
 
 const keys = <T extends object>(o: T) => Object.keys(o) as (keyof T)[];
-const weighted = <T>(r: Rnd, pairs: [T, number][]): T => {
-  let x = r() * pairs.reduce((s, p) => s + p[1], 0);
-  for (const [v, w] of pairs) if ((x -= w) < 0) return v;
-  return pairs[pairs.length - 1][0];
-};
+const weighted = <T>(r: Rnd, pairs: [T, number][]): T => pickWeighted(r(), pairs);
 
 /** A random outfit that fits the season (shorts in summer, scarves and bobble hats in winter). */
 export function randomLook(r: Rnd, season: Season): Look {

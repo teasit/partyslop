@@ -25,6 +25,8 @@
 import type { KartRow } from './kart/remote.ts';
 import type { RaceTeam, TeamResult } from './kart/teams.ts';
 import type { Track } from './kart/track.ts';
+import { pickWeighted } from '../kit/loot.ts';
+import { LapCounter } from '../kit/objectives.ts';
 
 export type { KartRow, RaceTeam, TeamResult };
 
@@ -101,10 +103,7 @@ export function rollItem(place: number, n: number, rnd: number): Item {
             ['boost', 14],
             ['shield', 8],
           ];
-  const sum = odds.reduce((a, [, w]) => a + w, 0);
-  let x = rnd * sum;
-  for (const [it, w] of odds) if ((x -= w) < 0) return it;
-  return odds[0][0];
+  return pickWeighted(rnd, odds);
 }
 
 // ------------------------------------------------------------------ hazards
@@ -214,48 +213,10 @@ export function hazardHits(
 
 // ------------------------------------------------------------------ laps
 
-/**
- * Counts laps from the positions a kart reports: the lap has SECTORS checkpoints, and only moving
- * on into the next one (or the one after, for a fast kart and a late row) counts. Cutting across,
- * driving backwards or teleporting earns nothing. Karts start behind the line: lap −1.
- */
-export class Laps {
-  lap = -1;
-  sec = SECTORS - 1;
-  L: number;
-
+/** Counts the laps of a kart: SECTORS checkpoints per lap, all in order (the kit's lap counter). */
+export class Laps extends LapCounter {
   constructor(L: number) {
-    this.L = L;
-  }
-
-  sectorOf(s: number) {
-    return Math.min(SECTORS - 1, Math.floor((s / this.L) * SECTORS));
-  }
-
-  /** A new position; returns true when a lap was completed. */
-  see(s: number): boolean {
-    const n = this.sectorOf(s);
-    const step = (n - this.sec + SECTORS) % SECTORS;
-    if (step === 1 || step === 2) {
-      const wrapped = n < this.sec;
-      this.sec = n;
-      if (wrapped) {
-        this.lap++;
-        return true;
-      }
-    } else if (step === SECTORS - 1) {
-      // back by one (a respawn, rolling back): allowed, a lap back if over the line
-      if (n > this.sec) this.lap--;
-      this.sec = n;
-    }
-    return false;
-  }
-
-  /** metres driven since the start line (for the places) */
-  dist(s: number): number {
-    const n = this.sectorOf(s);
-    const sInSec = n === this.sec ? s : (this.sec * this.L) / SECTORS;
-    return this.lap * this.L + sInSec;
+    super(L, SECTORS);
   }
 }
 
