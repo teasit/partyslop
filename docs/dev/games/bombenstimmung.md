@@ -6,21 +6,22 @@ Game id `blast` · [Player docs](../../games/bombenstimmung.md) · general modul
 A grid arena game in the spirit of the bomb-laying genre. The name, art, maps, items and rules are
 our own. Up to **8 players per arena**; with 9–16 players **two arenas run in parallel**, side by
 side on the TV. Server-side simulation at 30 ticks per second; the TV draws it, the phones are
-game pads. `pausable: false`, `teams: { min: 2, max: 4, minPerTeam: 1, optional: true }`.
+game pads that can show the arena, too (`screen: 'helps'`). `pausable: false`, `teams: { min: 2, max: 4, minPerTeam: 1, optional: true }`.
 
 ## Files
 
-| File                                                                        |                                                                                                                                                                                                                                    |
-| --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`shared/games/blast.ts`](../../../shared/games/blast.ts)                   | **the world and the contract**: constants, tile codes, items and curses, layouts, `buildArena(seed, layout)`, `spiral()` (sudden death), `cross()` (the flame cross), the wire format (`ArenaTick`, rows, flags), views and events |
-| [`server/games/blast/arena.ts`](../../../server/games/blast/arena.ts)       | `Arena`: the simulation of **one** arena – plain state + `step(dt, now) → ArenaEvent[]`, no timers, no I/O                                                                                                                         |
-| [`server/games/blast/index.ts`](../../../server/games/blast/index.ts)       | `Blast`: one or two arenas, the tick loop, rounds, the split (ladder / shuffle / fixed, teams), grand final, scoring, views, achievements                                                                                          |
-| [`server/games/blast/bot.ts`](../../../server/games/blast/bot.ts)           | `botPad()`: the bot – danger map + breadth-first search (used by [`botbrain.ts`](../../../server/botbrain.ts))                                                                                                                     |
-| [`client/games/blast/sprites.ts`](../../../client/games/blast/sprites.ts)   | the pixel art (16 px tiles) drawn into canvases: the themes of the maps, crates, belts, teleporters, lava, item icons, bombs, flames, the mushroom cloud                                                                           |
-| [`client/games/blast/scene.ts`](../../../client/games/blast/scene.ts)       | `BlastStage`: one arena on the TV (PixiJS), players drawn as of now (`Predictor`), particles, shake                                                                                                                                |
-| [`client/games/blast/host.ts`](../../../client/games/blast/host.ts)         | TV: intro, the round (one or two stages + rosters, countdown, clock, banners), the break                                                                                                                                           |
-| [`client/games/blast/player.ts`](../../../client/games/blast/player.ts)     | phone: the pad (`<pp-joystick>`, bomb + detonator buttons), kit HUD, ping, ⚙ pad settings, emote strip, vibration, ghost pad                                                                                                       |
-| [`client/games/blast/fixtures.ts`](../../../client/games/blast/fixtures.ts) | TV preview: intro, small / wide / two arenas, waiting for arena B, the break                                                                                                                                                       |
+| File                                                                            |                                                                                                                                                                                                                                    |
+| ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`shared/games/blast.ts`](../../../shared/games/blast.ts)                       | **the world and the contract**: constants, tile codes, items and curses, layouts, `buildArena(seed, layout)`, `spiral()` (sudden death), `cross()` (the flame cross), the wire format (`ArenaTick`, rows, flags), views and events |
+| [`server/games/blast/arena.ts`](../../../server/games/blast/arena.ts)           | `Arena`: the simulation of **one** arena – plain state + `step(dt, now) → ArenaEvent[]`, no timers, no I/O                                                                                                                         |
+| [`server/games/blast/index.ts`](../../../server/games/blast/index.ts)           | `Blast`: one or two arenas, the tick loop, rounds, the split (ladder / shuffle / fixed, teams), grand final, scoring, views, achievements                                                                                          |
+| [`server/games/blast/bot.ts`](../../../server/games/blast/bot.ts)               | `botPad()`: the bot – danger map + breadth-first search (used by [`botbrain.ts`](../../../server/botbrain.ts))                                                                                                                     |
+| [`client/games/blast/sprites.ts`](../../../client/games/blast/sprites.ts)       | the pixel art (16 px tiles) drawn into canvases: the themes of the maps, crates, belts, teleporters, lava, item icons, bombs, flames, the mushroom cloud                                                                           |
+| [`client/games/blast/scene.ts`](../../../client/games/blast/scene.ts)           | `BlastStage`: one arena on the TV (PixiJS), players drawn as of now (`Predictor`), particles, shake                                                                                                                                |
+| [`client/games/blast/host.ts`](../../../client/games/blast/host.ts)             | TV: intro, the round (one or two stages + rosters, countdown, clock, banners), the break                                                                                                                                           |
+| [`client/games/blast/player.ts`](../../../client/games/blast/player.ts)         | phone: the pad (`<pp-joystick>`, bomb + detonator buttons), kit HUD, ping, ⚙ pad settings, emote strip, vibration, ghost pad                                                                                                       |
+| [`client/games/blast/phoneview.tsx`](../../../client/games/blast/phoneview.tsx) | the arena on the phone: `PhoneStage` (the TV's stage with a camera on the own bomber), `usePhoneView` (the switch 📱/📺)                                                                                                           |
+| [`client/games/blast/fixtures.ts`](../../../client/games/blast/fixtures.ts)     | TV preview: intro, small / wide / two arenas, waiting for arena B, the break                                                                                                                                                       |
 
 ## Arenas
 
@@ -139,7 +140,8 @@ it) → the next round.
 phone ── PadState {x, y, b} ──▶ Blast.onPlayer → Arena.pad (stick, A/B edges)
                                  every 33 ms: Arena.step for every arena
 TV     ◀── { e: 'tick', t: ArenaTick[] }   every tick (all arenas)
-phones ◀── { e: 'tick', …ArenaTick }       every 2nd tick, only their arena (for the bots)
+phones ◀── { e: 'tick', …ArenaTick }       every 2nd tick, only their arena (their picture, the bots)
+phones ◀── { e: 'arena', fx: ArenaFx }     what happens in their arena, as on the TV (Blast.show)
 ```
 
 `ArenaTick` = `{ a, p: [x×100, y×100, dir, flags, go, speed×10][], b: [id, x×100, y×100, range, ms left÷100, nuke][],
@@ -149,7 +151,7 @@ ticks at different rates. Discrete changes (out, pickups, the end of an arena) g
 Host events (`boom`, `out`, `pickup`, `pop`, `gift`, `chain`, `warp`, `sudden`, `over`) drive
 sounds and effects.
 
-The TV draws the players where they are now: `go` (the move to the next tile and the stick) and the
+The TV and the phones draw the players where they are now: `go` (the move to the next tile and the stick) and the
 speed let it walk every tick on by its age (`coast`, `Predictor`). A late stick or bomb counts from
 when the player made it, at most 150 ms back (`Arena.rewind`, `Arena.layBomb`).
 
@@ -187,6 +189,22 @@ the average of 5 s shown every 3 s – reusable for any real-time game), the kit
 M the default) and left-handed (stick and buttons swap sides). The pad covers the app's emote bar, so it has its own emote strip (`api.emotes()` /
 `api.emote()`) with the 5 s cooldown shown as a shrinking bar. Vibration on explosions within 3
 tiles, pickups, kills and being out. As a ghost the bomb button becomes 🎁 (once).
+
+### The arena on the phone
+
+`ArenaView` puts a `PhoneStage` under the pad: `BlastStage` as on the TV, drawing the whole arena
+into its canvas, and a camera that moves the canvas (`.bl-cam`, a CSS transform) so that the own
+bomber is in the middle of the screen – also at the border, where a clamped camera would put it
+under the thumbs. About 9 tiles fit into the height; a tile is a whole number of screen pixels per
+art pixel. The camera eases after the bomber (`FOLLOW`). The phones get 15 ticks a second; the
+`Predictor` walks them on in between, so a phone on a mobile network shows the arena as of now, too.
+`BlastStage.show(fx)` draws the effects for the TV and the phones; the sounds come from the TV (or
+the lobby's speaker), as in every game.
+
+`usePhoneView`: off with a TV in the lobby (`api.room().tv`), on without one – unless the TV
+picture is next to the pad (tablets) – and the player's own choice is kept for both cases apart
+(`blast.view.tv`, `blast.view`). Never on a PC. `Play` keeps the tiles up to date from the ticks
+even while it is off, so switching it on mid-round starts with the right crates.
 
 ## Bots
 
@@ -226,6 +244,9 @@ playing a round in two arenas with the ladder moving them.
 
 ## Open questions
 
+- **The arena on the phone** (first version): players in no arena (late joiners, the grand final) and
+  the emotes over the heads still need the TV; nothing points to opponents outside the picture;
+  15 ticks a second may be too few on a phone alone (`PHONE_EVERY`).
 - **Chromecast**: two WebGL stages at 30 ticks per second on a weak receiver – measure frame times
   with 16 players; fallbacks: 20 Hz, or every second tick to the TV.
 - **Two arenas on a small TV**: 19 × 19 tiles per arena are fine at 1080p from the couch; check

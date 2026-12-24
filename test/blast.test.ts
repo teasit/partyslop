@@ -984,6 +984,15 @@ describe('blast over the network', () => {
       'a bomb',
     );
     assert.equal(withBomb.t[0].b[0][3], 2, 'range 2');
+    // the picture on the phones: everybody in the arena sees the bomb go off
+    for (const p of phones) {
+      const boom = await p.ws.event(
+        (e: Msg) => e.e === 'arena' && e.fx.e === 'boom',
+        4000,
+        'the explosion on every phone',
+      );
+      assert.equal(boom.fx.a, 0);
+    }
     // the ping meter: every ping is answered at once
     me.ws.send({ t: 'ping', n: 7 });
     const pong = await me.ws.wait((m: Msg) => m.t === 'pong', 2000, 'pong');

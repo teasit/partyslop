@@ -19,6 +19,7 @@ import {
   SUDDEN_MS,
   TICK_MS,
   TWO_FROM,
+  type ArenaFx,
   type ArenaInfo,
   type BlastMsg,
   type BlastSettings,
@@ -265,13 +266,19 @@ class Blast extends RoundGame<BlastTypes, BlastSettings> {
     }
   }
 
+  /** Something to see in an arena: to the TV and to the phones playing in it. */
+  show(a: Arena, fx: ArenaFx) {
+    this.ctx.hostEvent(fx);
+    for (const pid of a.order) this.ctx.playerEvent(pid, { e: 'arena', fx });
+  }
+
   /** Arena events → TV, phones, achievements. Returns whether the views need an update. */
   handle(a: Arena, events: ArenaEvent[]): boolean {
     let changed = false;
     for (const ev of events) {
       switch (ev.e) {
         case 'boom':
-          this.ctx.hostEvent({
+          this.show(a, {
             e: 'boom',
             a: a.id,
             x: ev.x,
@@ -287,7 +294,7 @@ class Blast extends RoundGame<BlastTypes, BlastSettings> {
               this.ctx.playerEvent(p.pid, { e: 'near' });
           break;
         case 'out':
-          this.ctx.hostEvent({ e: 'out', a: a.id, pid: ev.pid, by: ev.by, how: ev.how });
+          this.show(a, { e: 'out', a: a.id, pid: ev.pid, by: ev.by, how: ev.how });
           this.ctx.playerEvent(ev.pid, { e: 'out', by: ev.by, how: ev.how });
           if (ev.by) {
             this.ctx.playerEvent(ev.by, { e: 'kill', pid: ev.pid });
@@ -296,7 +303,7 @@ class Blast extends RoundGame<BlastTypes, BlastSettings> {
           changed = true;
           break;
         case 'pickup':
-          this.ctx.hostEvent({
+          this.show(a, {
             e: 'pickup',
             a: a.id,
             pid: ev.pid,
@@ -308,15 +315,15 @@ class Blast extends RoundGame<BlastTypes, BlastSettings> {
           this.ctx.playerEvent(ev.pid, { e: 'pickup', kind: ev.kind, curse: ev.curse });
           break;
         case 'pop':
-          this.ctx.hostEvent({ e: 'pop', a: a.id, pid: ev.pid });
+          this.show(a, { e: 'pop', a: a.id, pid: ev.pid });
           this.ctx.playerEvent(ev.pid, { e: 'pop' });
           break;
         case 'gift':
-          this.ctx.hostEvent({ e: 'gift', a: a.id, pid: ev.pid, x: ev.x, y: ev.y });
+          this.show(a, { e: 'gift', a: a.id, pid: ev.pid, x: ev.x, y: ev.y });
           changed = true;
           break;
         case 'chain':
-          this.ctx.hostEvent({ e: 'chain', a: a.id, pid: ev.pid, n: ev.n });
+          this.show(a, { e: 'chain', a: a.id, pid: ev.pid, n: ev.n });
           if (ev.n >= 4) this.ctx.unlock(ev.pid, 'chain');
           if (ev.n >= 4)
             this.ctx.moderate({
@@ -328,13 +335,13 @@ class Blast extends RoundGame<BlastTypes, BlastSettings> {
             });
           break;
         case 'warp':
-          this.ctx.hostEvent({ e: 'warp', a: a.id, pid: ev.pid, from: ev.from, to: ev.to });
+          this.show(a, { e: 'warp', a: a.id, pid: ev.pid, from: ev.from, to: ev.to });
           break;
         case 'sudden':
-          this.ctx.hostEvent({ e: 'sudden', a: a.id });
+          this.show(a, { e: 'sudden', a: a.id });
           break;
         case 'over':
-          this.ctx.hostEvent({ e: 'over', a: a.id, winners: ev.winners });
+          this.show(a, { e: 'over', a: a.id, winners: ev.winners });
           changed = true;
           break;
         case 'kit':
@@ -546,7 +553,9 @@ class Blast extends RoundGame<BlastTypes, BlastSettings> {
 
   broadcastBreak(next: 'round' | 'final' | 'end') {
     const totals = this.totals();
-    const ranks = new Map(this.standings().map((r) => [r.pid, r.rank]));
+    const standings = this.standings();
+    const ranks = new Map(standings.map((r) => [r.pid, r.rank]));
+    const top = standings.slice(0, 8);
     this.ctx.host({
       screen: 'break',
       key: `b${this.round}`,
@@ -574,6 +583,7 @@ class Blast extends RoundGame<BlastTypes, BlastSettings> {
         move: this.up.includes(pid) ? 'up' : this.down.includes(pid) ? 'down' : null,
         next,
         finalist: this.finalists.includes(pid),
+        top,
       };
     });
   }
@@ -647,7 +657,8 @@ const blast: GameDef<BlastSettings, BlastTypes> = {
   emoteCooldown: 5000,
   minPlayers: 1,
   maxPlayers: ARENA_MAX * 2,
-  screen: 'shared',
+  // the phones can show the arena themselves (client/games/blast/phoneview.tsx)
+  screen: 'helps',
   teams: { min: 2, max: 4, minPerTeam: 1, optional: true },
   achievements: [
     { id: 'chain', icon: '⛓️' },

@@ -13,8 +13,7 @@ import {
 } from '/js/ui/screen.js';
 import { Emoji, Face, HostIntro, IconText, TimerBar } from '/js/ui/components.js';
 import { BlastStage, type Look } from './scene.js';
-import { itemCanvas, themeOf, PORTAL_COLORS } from './sprites.js';
-import { portalPair } from '/shared/games/blast.js';
+import { itemCanvas, themeOf } from './sprites.js';
 import type {
   ArenaInfo,
   BlastHostEvent,
@@ -244,9 +243,9 @@ function Play({ data: x, api }: Props<'play'>) {
     }
     const s = stages.current[e.a];
     if (!s) return;
+    s.show(e);
     if (e.e === 'boom') {
       if (e.nuke) {
-        s.nuke(e.x, e.y, e.range ?? 2);
         label(e.a, e.x, e.y, t('blast.board.nuke'), 'chain');
         audio.noise({ t: 0, dur: 1.4, vol: 0.32, hp: 30, lp: 500 });
         audio.noise({ t: 0, dur: 0.3, vol: 0.2, hp: 200, lp: 3000 });
@@ -254,7 +253,6 @@ function Play({ data: x, api }: Props<'play'>) {
         boomAt.current = performance.now();
         return;
       }
-      s.boom(e.x, e.y);
       // a chain is one big bang, not ten
       const now = performance.now();
       if (now - boomAt.current > 70) {
@@ -263,21 +261,13 @@ function Play({ data: x, api }: Props<'play'>) {
         audio.knock();
       }
     } else if (e.e === 'warp') {
-      const a = cur.current.arenas[e.a];
-      const pair = a ? portalPair(a.feats.charCodeAt(e.to[1] * a.w + e.to[0]) - 48) : 0;
-      const col = parseInt((PORTAL_COLORS[Math.max(0, pair)] ?? '#5ff3ff').slice(1), 16);
-      s.warp(e.from, e.to, col);
       audio.whoosh();
     } else if (e.e === 'out') {
-      if (e.how === 'lava') {
-        s.fall(e.pid);
-        audio.noise({ t: 0, dur: 0.6, vol: 0.15, hp: 1500, lp: 6000 });
-      } else s.poof(e.pid);
-      const b = s.bombers.find((o) => o.look.pid === e.pid);
+      if (e.how === 'lava') audio.noise({ t: 0, dur: 0.6, vol: 0.15, hp: 1500, lp: 6000 });
+      const b = s.bomber(e.pid);
       if (b) label(e.a, b.cur[0], b.cur[1], '💀', 'out');
       audio.sad();
     } else if (e.e === 'pickup') {
-      s.sparkle(e.x, e.y);
       label(
         e.a,
         e.x,
@@ -287,17 +277,13 @@ function Play({ data: x, api }: Props<'play'>) {
       );
       audio.coin();
     } else if (e.e === 'pop') {
-      const b = s.bombers.find((o) => o.look.pid === e.pid);
-      if (b) s.sparkle(b.cur[0], b.cur[1], 0xbfffff);
       audio.pop();
     } else if (e.e === 'gift') {
-      s.sparkle(e.x, e.y, 0xd0a0ff);
       label(e.a, e.x, e.y, '🎁');
       audio.blip();
     } else if (e.e === 'chain') {
       const a = cur.current.arenas[e.a];
       if (a) label(e.a, a.w / 2, a.h / 2, t('blast.board.chain', { n: e.n }), 'chain');
-      s.shake.add(1);
     } else if (e.e === 'sudden') {
       const a = e.a;
       setSuddenArenas((l) => (l.includes(a) ? l : [...l, a]));

@@ -8,6 +8,7 @@
  */
 import type { PadMsg } from '../controller.ts';
 import type { TeamRef } from '../protocol.ts';
+import type { Standing } from './common.ts';
 
 // ------------------------------------------------------------------ constants
 
@@ -738,14 +739,16 @@ export type BlastPlayerView =
       move: 'up' | 'down' | null;
       next: 'round' | 'final' | 'end';
       finalist: boolean;
+      /** the best of everybody so far (a phone that shows the arena needs no TV for it) */
+      top: Standing[];
     };
 
 export type BlastMsg = PadMsg;
 
 export type OutHow = 'flame' | 'wall' | 'sleep' | 'lava';
 
-export type BlastHostEvent =
-  | { e: 'tick'; t: ArenaTick[] }
+/** What happens in an arena besides the ticks (`a`: which one) – for the TV and the phones in it. */
+export type ArenaFx =
   | { e: 'boom'; a: number; x: number; y: number; n: number; nuke?: boolean; range?: number }
   /** a player went through a teleporter */
   | { e: 'warp'; a: number; pid: string; from: [number, number]; to: [number, number] }
@@ -757,8 +760,12 @@ export type BlastHostEvent =
   | { e: 'sudden'; a: number }
   | { e: 'over'; a: number; winners: string[] };
 
+export type BlastHostEvent = { e: 'tick'; t: ArenaTick[] } | ArenaFx;
+
 export type BlastPlayerEvent =
   | ({ e: 'tick' } & ArenaTick)
+  /** what everybody in my arena sees (the picture on the phone) */
+  | { e: 'arena'; fx: ArenaFx }
   | { e: 'out'; by: string | null; how: OutHow }
   | { e: 'pickup'; kind: ItemKind; curse?: Curse }
   | { e: 'pop' }

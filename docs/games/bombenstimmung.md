@@ -18,6 +18,12 @@ circling on the stick, the right one pressing 💣.
   drops a bomb, the small button sets off your oldest bomb at once (only with the _Zünder_). The
   phone buzzes when something explodes next to you, when you pick something up and when you're
   out. Keyboard on a computer: WASD/arrows, space, F.
+- **The arena on your phone**: 📱/📺 (top right, next to ⚙) shows the arena under the pad. The camera
+  follows you, so you are always in the middle of the picture. With a TV it is off until you tap
+  the button; **without a TV it is on from the start**, so you can play anywhere, in the car for
+  example. Once you're out without a ghost, it follows somebody who is still in. Between the rounds
+  the phone then shows the standings, too. Everybody chooses on their own phone, which remembers it.
+  (A computer shows the whole arena anyway.)
 - **Walking goes tile by tile**: a short nudge walks exactly one tile, into its middle; holding the
   stick walks on. Changed your mind? Push the other way while you're still more on the old tile
   and you turn back.
