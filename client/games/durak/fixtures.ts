@@ -223,6 +223,22 @@ export const phone: PhoneFixtures<DurakTypes> = {
       }),
     events: () => [{ e: 'error', error: 'illegal' }],
   },
+  takingThrowIn: {
+    title: 'The defender takes: a few seconds left to throw in',
+    me: 0,
+    view: (ctx) =>
+      phoneTable(ctx, {
+        table: pairs(ctx, [
+          ['7C', '9C'],
+          ['7H', null],
+        ]),
+        taking: true,
+        endsAt: ctx.now + 3000,
+        legal: ['7S', '9H'],
+        canAttack: true,
+        canPass: true,
+      }),
+  },
   taking: {
     title: 'The defender takes, others watch',
     me: 3,

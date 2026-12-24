@@ -14,8 +14,11 @@ The hand is on the phone, the table on the TV. Seats play clockwise; the lowest 
   **throw in** cards whose rank is already on the table.
 - The **defender** beats every attack card (a higher card of the same suit, or a trump on a
   non-trump) – or takes everything.
-- A bout ends when everything is beaten (or the defender took) and all attackers passed. Hands are
-  refilled to six: attacker first, defender last.
+- Once the defender takes, every phone says so, and the others have 3 seconds left to throw in
+  (again after each new card).
+- A bout ends when everything is beaten (or the defender took) and all attackers passed (_Fertig_).
+  Whoever passed stays done until a new card comes onto the table. Hands are refilled to six:
+  attacker first, defender last.
 - Whoever has no cards left once the deck is empty is out. The last one holding cards is the
   **Dummkopf**.
 - Players who don't act in time (or are offline) move automatically.

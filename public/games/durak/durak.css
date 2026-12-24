@@ -352,6 +352,14 @@
 .dkp-status.err {
   color: var(--red);
 }
+/* the defender takes: big enough to notice without a TV */
+.dkp-taking {
+  padding: 6px 10px;
+  font-family: var(--title);
+  font-size: 14px;
+  color: var(--line);
+  background: var(--cyan);
+}
 /* flex: none – a scroll container may shrink to nothing: on a short screen the cards were cut off */
 .dkp-hand {
   flex: none;

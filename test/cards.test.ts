@@ -100,6 +100,32 @@ test('durak: take, throw in while taking, refill order', () => {
   assert.equal(g.attacker, 'b', 'after taking the defender is skipped');
 });
 
+test('durak: who is done stays done when the defender takes – until a new card is played', () => {
+  const A = ['6H', '7H', '8H', '9C', '10C', '11S'];
+  const B = ['7C', '12H', '6C', '13D', '14H', '9S'];
+  const g = new DurakEngine(['a', 'b'], { deck: deckFor(A, B, '6D') });
+  g.attack('b', ['7C']);
+  assert.ok(g.pass('b').ok, 'done before the defender decided');
+  assert.ok(!g.boutDone(), 'the 7 is still open');
+  assert.ok(g.defend('a', 0, '9C').ok);
+  assert.ok(!g.passed.has('b'), 'a new card: b may throw in a 9 now');
+  assert.ok(g.attack('b', ['9S']).ok);
+  assert.ok(g.pass('b').ok);
+  assert.ok(g.take('a').ok);
+  assert.ok(g.passed.has('b'), 'taking brings no new card');
+  assert.ok(g.boutDone(), 'no second "Fertig" needed');
+
+  // a cheat that is taken back brings no new card either
+  const h = new DurakEngine(['a', 'b'], { deck: deckFor(A, B, '6D'), cheating: true });
+  h.attack('b', ['7C']);
+  h.defend('a', 0, '6H');
+  h.pass('b');
+  assert.equal(h.accuse('b').ev![0].e, 'caught');
+  assert.ok(!h.boutDone(), 'the 7 is open again');
+  h.take('a');
+  assert.ok(h.boutDone(), 'b is still done');
+});
+
 /** A full 36-card deck that deals the given hands round-robin and has `trump` at the bottom. */
 function deckForAll(hands: string[][], trump: string) {
   const used = new Set([...hands.flat(), trump]);
@@ -332,6 +358,46 @@ test('dummkopf: full flow over the network with cheating', { timeout: 60_000 }, 
   // "Weiter" makes the slow player's move automatically (lead the lowest card)
   host.send({ t: 'next' });
   await host.game('table', (d) => d.bout === 2 && d.table.length === 1, 5000, 'auto lead');
+  host.send({ t: 'abort' });
+  for (const ph of phones) ph.ws.close();
+  host.close();
+});
+
+test('dummkopf: the defender takes – 3 seconds to throw in, "Fertig" counts once', async () => {
+  const { host, phones, by } = await setupTable(srv, ['Ada', 'Ben', 'Cleo']);
+  host.send({ t: 'start', gameId: 'durak', settings: { actionTime: 90 } });
+  await host.game('intro');
+  host.send({ t: 'next' });
+  const lead = async (bout: number) => {
+    const v = await host.game('table', (d) => d.bout === bout && !d.table.length, 8000, 'lead');
+    const att = by(v.attacker)!;
+    const def = by(v.defender)!;
+    const third = phones.find((p) => p !== att && p !== def)!;
+    const av = await att.ws.game('table', (d) => d.bout === bout && d.canAttack);
+    att.ws.send({ t: 'game', a: 'attack', cards: [av.hand[0]] });
+    const on = await host.game('table', (d) => d.bout === bout && d.table.length === 1);
+    assert.ok(on.endsAt - Date.now() > 60_000, 'the defender has the time of the setting');
+    return { att, def, third };
+  };
+
+  // both are done before the defender takes: the bout closes without a second "Fertig"
+  const one = await lead(1);
+  one.att.ws.send({ t: 'game', a: 'pass' });
+  one.third.ws.send({ t: 'game', a: 'pass' });
+  await host.game('table', (d) => d.seats.filter((s) => s.passed).length === 2);
+  one.def.ws.send({ t: 'game', a: 'take' });
+  const closing = await host.game('table', (d) => d.taking);
+  assert.ok(closing.closing, 'closes at once');
+
+  // nobody is done: the time drops to 3 s, one player's "Fertig" doesn't restart it
+  const two = await lead(2);
+  two.def.ws.send({ t: 'game', a: 'take' });
+  const phone = await two.att.ws.game('table', (d) => d.bout === 2 && d.taking);
+  assert.ok(phone.endsAt - Date.now() <= 3000, 'the phone knows: 3 s left');
+  two.att.ws.send({ t: 'game', a: 'pass' });
+  const passed = await host.game('table', (d) => d.taking && d.seats.some((s) => s.passed));
+  assert.equal(passed.endsAt, phone.endsAt, 'the deadline stays');
+  await host.game('table', (d) => d.bout === 3, 6000, 'the bout closes by itself');
   host.send({ t: 'abort' });
   for (const ph of phones) ph.ws.close();
   host.close();

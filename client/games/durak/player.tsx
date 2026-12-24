@@ -147,6 +147,8 @@ function TableScreen({ data: x, api }: Props<'table'>) {
     } else if ((e.e === 'caught' && e.pid === me) || (e.e === 'false_alarm' && e.pid === me))
       vibrate([200, 60, 200]);
     else if (e.e === 'bout' && (e.attacker === me || e.defender === me)) vibrate([40, 30, 40]);
+    // only a few seconds are left to throw in
+    else if (e.e === 'take' && e.pid !== me && !mineSeat?.out) vibrate([40, 30, 40]);
   });
 
   function tapCard(c: Card) {
@@ -174,15 +176,23 @@ function TableScreen({ data: x, api }: Props<'table'>) {
     setPicked(new Set());
   }
 
-  // no hint what to do (the buttons and the drop zones tell): only a note (an error) – or, once out,
-  // the place (no hand, no buttons: the line costs nothing)
+  // no hint what to do (the buttons and the drop zones tell): only a note (an error), that the
+  // defender takes (without a TV nothing else tells) – or, once out, the place (no hand, no
+  // buttons: the line costs nothing)
   const mineSeat = x.seats.find((s) => s.pid === me);
   const status =
     note && note.on === x
       ? note
-      : mineSeat?.out
-        ? { text: t('durak.player.out', { n: mineSeat.out }), cls: 'dkp-status' }
-        : null;
+      : x.taking && x.table.length > 0
+        ? {
+            text: isDef
+              ? t('durak.player.taking')
+              : t('durak.taking', { name: api.player(x.defender).name }),
+            cls: 'dkp-status dkp-taking',
+          }
+        : mineSeat?.out
+          ? { text: t('durak.player.out', { n: mineSeat.out }), cls: 'dkp-status' }
+          : null;
 
   // 📳 a move only I can make (defend, open the attack): buzz shortly before the time is up
   // (the start of a bout already buzzes via the 'bout' event)
