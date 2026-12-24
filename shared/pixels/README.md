@@ -15,6 +15,7 @@ a script and on every screen. One pixel is one pixel of the avatars, a cell is 3
 | [`decals.ts`](decals.ts)   | 36 things painted on the floor, road markings too: `decal`, `scatter`                 | [decals](../../docs/dev/models/decals.webp)                                                                                |
 | [`fx.ts`](fx.ts)           | 25 effects as frames: `effect`                                                        | [fx](../../docs/dev/models/fx.webp)                                                                                        |
 | [`light.ts`](light.ts)     | glows, torches, night, vignette, fog, sun rays                                        | [light](../../docs/dev/models/light.webp)                                                                                  |
+| [`pack.ts`](pack.ts)       | `packShelves`: many pictures on a few textures (`Atlas` of `/js/common/atlas.ts`)     |                                                                                                                            |
 | [`paint.ts`](paint.ts)     | what they paint with: colour ramps, dithering, noise (`Field`)                        |                                                                                                                            |
 
 ## A level in five lines
@@ -38,6 +39,17 @@ count in cells; the theme's litter lies around by itself (`litter: 0` turns it o
 `level.light` is the light of the theme: its night and fog, the lamps of the level (they flicker) and
 dark corners. Leave it out for light of your own: lay a `darkness` picture over the world (repainted in
 every frame: `coarse: 4`, scaled up), and put `lightCanvas` sprites with the blend mode "add" on lamps.
+
+**On a weak TV** every layer as big as the screen counts. Lamps with `steady: true` don't flicker: they are
+painted into the night (`nightWithLamps`) and cost nothing per frame, so give it to all but a few.
+Liquids are drawn only where they are (`liquidAreas`), walls as short runs from one texture. Put the
+pictures of your things into one texture, too:
+
+```ts
+import { Atlas } from '/js/common/atlas.js';
+const atlas = new Atlas(pics.map((p) => p.canvas)); // destroy() it with the stage
+const sprite = new Sprite(atlas.of(pics[0].canvas));
+```
 
 ## Single parts
 

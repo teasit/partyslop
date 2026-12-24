@@ -11,17 +11,20 @@ art, maps, weapons and rules are our own. Server-side simulation at 30 ticks per
 
 ## Files
 
-| File                                                                        |                                                                                                                                                                                                                     |
-| --------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [`shared/games/horde.ts`](../../../shared/games/horde.ts)                   | **the world and the contract**: constants, weapons, zombie kinds, `wavePlan()`, the maps as ASCII rows and `buildMap()`, `distanceField()`, `lineFree()`, the wire format (rows, flags), views, messages and events |
-| [`server/games/horde/world.ts`](../../../server/games/horde/world.ts)       | `World`: the simulation – plain state + `step(dt, now) → WorldEvent[]`, no timers, no I/O. Movement and walls, shooting and bullets, levels, zombies with a flow field, the boss, bites, revives, pickups, spawning |
-| [`server/games/horde/index.ts`](../../../server/games/horde/index.ts)       | `Horde`: the tick loop, intro → countdown → wave → break → … → won / overrun, scoring, views, late joins, achievements                                                                                              |
-| [`server/games/horde/bot.ts`](../../../server/games/horde/bot.ts)           | `botInput()` (shoot the nearest zombie in sight, back off, revive, pickups, stay with the group) and `hordeBot` (`GameDef.bot`)                                                                                     |
-| [`client/games/horde/sprites.ts`](../../../client/games/horde/sprites.ts)   | the pixel art drawn into canvases: floor, gates, wall and crate blocks in three neon themes, zombie sheets, guns, pickups                                                                                           |
-| [`client/games/horde/scene.ts`](../../../client/games/horde/scene.ts)       | `HordeStage`: the arena on the TV (PixiJS) – blocks and everything standing sorted by depth, the avatars with guns, zombies, bullets, splats, particles, shake                                                      |
-| [`client/games/horde/host.ts`](../../../client/games/horde/host.ts)         | TV: intro, the game (stage, wave + zombies left, boss bar, player cards, banners, labels, sounds)                                                                                                                   |
-| [`client/games/horde/player.ts`](../../../client/games/horde/player.ts)     | phone: the twin-stick pad (two `<pp-joystick>`, the ⇄ `<pp-button>`), health / XP / ammo, keyboard, emote strip, vibration                                                                                          |
-| [`client/games/horde/fixtures.ts`](../../../client/games/horde/fixtures.ts) | TV preview: intro, one player, four with one down, a boss wave with eight, the break, overrun                                                                                                                       |
+| File                                                                          |                                                                                                                                                                                                                     |
+| ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [`shared/games/horde.ts`](../../../shared/games/horde.ts)                     | **the world and the contract**: constants, weapons, zombie kinds, `wavePlan()`, the maps as ASCII rows and `buildMap()`, `distanceField()`, `lineFree()`, the wire format (rows, flags), views, messages and events |
+| [`server/games/horde/world.ts`](../../../server/games/horde/world.ts)         | `World`: the simulation – plain state + `step(dt, now) → WorldEvent[]`, no timers, no I/O. Movement and walls, shooting and bullets, levels, zombies with a flow field, the boss, bites, revives, pickups, spawning |
+| [`server/games/horde/index.ts`](../../../server/games/horde/index.ts)         | `Horde`: the tick loop, intro → countdown → wave → break → … → won / overrun, scoring, views, late joins, achievements                                                                                              |
+| [`server/games/horde/bot.ts`](../../../server/games/horde/bot.ts)             | `botInput()` (shoot the nearest zombie in sight, back off, revive, pickups, stay with the group) and `hordeBot` (`GameDef.bot`)                                                                                     |
+| [`client/games/horde/sprites.ts`](../../../client/games/horde/sprites.ts)     | the pixel art drawn into canvases: floor, gates, wall and crate blocks in three neon themes, zombie sheets, guns, pickups                                                                                           |
+| [`client/games/horde/scene.ts`](../../../client/games/horde/scene.ts)         | `HordeStage`: the arena on the TV (PixiJS) – blocks and everything standing sorted by depth, the avatars with guns, zombies, bullets, splats, particles, shake                                                      |
+| [`client/games/horde/host.tsx`](../../../client/games/horde/host.tsx)         | TV: intro, the game (stage, wave + zombies left, boss bar, player cards, banners, labels, sounds)                                                                                                                   |
+| [`client/games/horde/player.tsx`](../../../client/games/horde/player.tsx)     | phone: the twin-stick pad (two `<pp-joystick>`, the ⇄ `<pp-button>`), health / XP / ammo, keyboard, emote strip, vibration                                                                                          |
+| [`client/games/horde/fixtures.ts`](../../../client/games/horde/fixtures.ts)   | TV preview: intro, one player, four with one down, a boss wave with eight, the break, overrun                                                                                                                       |
+| [`shared/games/horde-maps.ts`](../../../shared/games/horde-maps.ts)           | the furnished maps: rows and the things that stand in the way – all the server and the phones need                                                                                                                  |
+| [`shared/games/horde-levels.ts`](../../../shared/games/horde-levels.ts)       | their look (`LOOKS`): theme, model packs, lamps, small things, decals, holes – only the TV loads it                                                                                                                 |
+| [`client/games/horde/furnished.ts`](../../../client/games/horde/furnished.ts) | `Arena`: such a map on the TV – `LevelView` of the pixel kit, the things as pictures of their models, glowing gates, torches, tall things that turn see-through                                                     |
 
 ## The view and the camera
 
@@ -47,10 +50,32 @@ flash + shock wave + fire + smoke + black mark for its burst. Glows are drawn ad
 
 ## Maps
 
-Three hand-made, symmetric maps (`MAP_QUARTERS`): each is written as its top-left 22 × 13 quarter
+Eight maps, all 44 × 26, all hand-made. `mapRows(id)` gives the rows, `buildMap(id)` the tiles.
+
+**Three halls** (`MAP_QUARTERS`), symmetric: each is written as its top-left 22 × 13 quarter
 and mirrored right and down (`mapRows`). `#` wall, `o` crate (lower, also solid and also cover), `.`
 floor, `Z` gate (zombies come in here), `P` player spawn (the four tiles in the middle). Each map has
-a neon colour. The tests build every map and check that every free tile can be reached from the
+a neon colour (`sprites.ts` draws them).
+
+**Five furnished maps** (`FURNISHED` in `horde-maps.ts`): whole rows plus `things` – models of
+[`shared/models/packs/`](../../../shared/models/README.md) on whole tiles (24 px per metre, so a car
+is about three tiles long). Besides the characters above there are three floors (`.` `,` `:`), `~`
+liquid (`LIQUID`: `solid()` for walkers, but `stopsShots()` says no) and `G`, a hole in the floor
+that is a gate like `Z`, only that zombies grow out of it on the TV. Things are `THING` tiles. The look is apart, in
+`horde-levels.ts`, so that the phones don't load it. To add a map: rows and things, a look, a name in
+both `i18n` files, a fixture. Things that overlap throw when the map is built.
+
+Pictures: [street](../models/horde-strasse.webp), [graveyard](../models/horde-friedhof.webp),
+[mall](../models/horde-kaufhaus.webp), [sewers](../models/horde-kanal.webp),
+[station](../models/horde-station.webp).
+
+**What a frame costs.** The floor, its decals, the shadows of all things, the night and the lamps
+(`steady`) are painted once; walls and things share a few textures (`Atlas`); liquids move only where
+they are. Only torches, fires, gates and what lives is drawn anew. `prepareArena` paints the map
+during the intro (the packs are loaded on demand), so the countdown doesn't stutter; when that
+fails, the plain blocks are drawn instead.
+
+The tests build every map and check that every free tile can be reached from the
 spawn.
 
 ## The simulation (`World.step`)
@@ -67,11 +92,12 @@ spawn.
 4. **Zombies** follow a **flow field** (BFS from all standing survivors, rebuilt every 250 ms): each
    steers to the best of its 8 neighbour tiles (no corner cutting); closer than 2.5 tiles with a free
    line it goes straight at the survivor. Against walls a zombie never uses a radius above 0.45, so
-   the big ones fit through every gap. They push each other apart (the heavier one moves less) and
+   the big ones fit through every gap. Several in a one-tile gap can still block each other: whoever
+   gets nowhere for 2.5 s (`Stuck` of the kit) is not pushed by the others until it is through. They push each other apart (the heavier one moves less) and
    are pushed out of the survivors.
 5. **The boss** – every 5 s, with a survivor in sight within 9 tiles: 0.9 s windup (flashing red on
    the TV), then a 0.8 s charge at 7 tiles/s in a straight line, stopped by walls; bites ×1.3 while
-   charging. Every 8 s it calls 4 walkers.
+   charging. Every 8 s it calls 4 walkers, only where a walker fits.
 6. **Bites** – on contact, once per `cd` of the kind. At 0 health a survivor goes **down**; an
    alive teammate within 1.2 tiles for 2.5 s brings them back at 40 %.
 7. **Kills** give XP and points to the shooter (the boss: a quarter of its XP to everybody else
@@ -114,7 +140,8 @@ tiles or the group (BFS step). Sends the sticks 10 times a second.
 
 ## Tests
 
-[`test/horde.test.ts`](../../../test/horde.test.ts): every map, walking and walls, the pistol, levels
+[`test/horde.test.ts`](../../../test/horde.test.ts): every map (size, reachable, things as big as their models, liquids, holes, every zombie gets
+away from its gate), walking and walls, the pistol, levels
 and weapon unlock and running out of ammo, the launcher's burst, pathing around a wall, down and
 revive, a wave through the gates, the boss's charge, the bot; over the network: views, ticks, the
 sticks, the weapon switch, and three bots beating wave 1.
@@ -122,5 +149,5 @@ sticks, the weapon switch, and three bots beating wave 1.
 ## Open questions (first prototype)
 
 - Balance (zombie counts, health, XP curve, drop rates) is a first guess – needs play-testing.
-- More maps, maybe generated ones; destructible crates; placeable things (barricades, mines).
+- Generated maps; destructible crates; placeable things (barricades, mines).
 - Bigger players counts: 8 avatars + 45 zombies on a weak TV browser (Chromecast) – measure.

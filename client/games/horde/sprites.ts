@@ -1,12 +1,12 @@
 /**
  * The pixel art of Hordenalarm, drawn into canvases. One "logical" pixel here is one pixel of the
  * avatars (pixel.ts), so the players' own avatars and the zombies have the same pixel size; a tile
- * is T = 32 of them. The maps look like a laser-tag hall: a dark floor with a faint grid, plain
- * blocks with neon edges, one neon colour per map. Blocks are drawn from a slanted view: a top
+ * is T = 32 of them. The halls look like laser tag: a dark floor with a faint grid, plain blocks
+ * with neon edges, one neon colour per map (the furnished maps: ./furnished.ts). Blocks are drawn from a slanted view: a top
  * face that reaches up into the tile above and a darker front face.
  */
 import { outline, shade } from '/js/common/pixel.js';
-import type { MapId, PickupKind, WeaponId, ZombieKind } from '/shared/games/horde.js';
+import type { HallId, PickupKind, WeaponId, ZombieKind } from '/shared/games/horde.js';
 
 export const T = 32;
 /** how far a wall reaches up into the tile above (its top face is a full tile) */
@@ -24,7 +24,7 @@ export interface Theme {
   crateFront: string;
 }
 
-export const THEMES: Record<MapId, Theme> = {
+export const THEMES: Record<HallId, Theme> = {
   halle: {
     floor: ['#161a2e', '#141829'],
     grid: '#232a48',
