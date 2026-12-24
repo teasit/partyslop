@@ -14,6 +14,7 @@ import {
   type Grid,
   type Placed,
 } from '../../../shared/games/koffer.ts';
+import { shuffled } from '../../../shared/kit/loot.ts';
 
 /** a piece that touches down can still be pushed this long (s) … */
 const REST = 0.45;
@@ -71,11 +72,10 @@ export class Bay {
   /** The next piece: every kind as often as its weight before the sack is filled again. */
   draw(): number {
     if (!this.sack.length) {
-      this.sack = KINDS.flatMap((k, i) => Array<number>(k.weight).fill(i));
-      for (let i = this.sack.length - 1; i > 0; i--) {
-        const j = Math.floor(this.rnd() * (i + 1));
-        [this.sack[i], this.sack[j]] = [this.sack[j], this.sack[i]];
-      }
+      this.sack = shuffled(
+        KINDS.flatMap((k, i) => Array<number>(k.weight).fill(i)),
+        this.rnd,
+      );
     }
     return this.sack.pop()!;
   }
