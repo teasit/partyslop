@@ -63,8 +63,11 @@ async function sheet(pack: ModelPack, models: Model[], file: string) {
   const big = !!only && models.length <= 6;
   const [HW, H] = big ? [420, 420] : [200, 190];
   const SW = big ? 260 : 130;
-  const [CW, CH] = [HW + SW, H + 30];
-  const cols = Math.min(models.length, Number(option('cols') ?? (big ? 2 : 4)));
+  const [CW, CH] = [HW + SW, H + 46];
+  const cols = Math.min(
+    models.length,
+    Number(option('cols') ?? (big ? 2 : models.length > 24 ? 6 : 4)),
+  );
   const [W, HH] = [cols * CW, Math.ceil(models.length / cols) * CH + 34];
   const layers: OverlayOptions[] = [];
   const text: string[] = [
@@ -110,7 +113,8 @@ async function sheet(pack: ModelPack, models: Model[], file: string) {
       m.parts?.length && 'moves',
     ].filter(Boolean);
     text.push(
-      `<text x="${x + 10}" y="${y + H + 18}" font-size="14" fill="#f4f0ff">${esc(m.id)}<tspan fill="#8a7cc0" font-size="11">  ${dims} m · ${tris} △ ${more.join(' · ')}</tspan></text>`,
+      `<text x="${x + 10}" y="${y + H + 18}" font-size="14" fill="#f4f0ff">${esc(m.id)}</text>`,
+      `<text x="${x + 10}" y="${y + H + 34}" font-size="11" fill="#8a7cc0">${[`${dims} m`, `${tris} △`, ...more].join(' · ')}</text>`,
     );
   }
   layers.push({
