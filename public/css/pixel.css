@@ -644,6 +644,10 @@ img.emoji.inline {
   background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.09) 0 2px, transparent 2px 4px);
   z-index: 999;
 }
+/* a device that misses frames does without (common/quality.ts) */
+.lean .scanlines::after {
+  content: none;
+}
 
 .badge-new {
   font-family: var(--title);

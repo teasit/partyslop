@@ -31,6 +31,7 @@ import { LIQUID_FRAMES, TILE, isLiquid } from '/shared/pixels/tiles.js';
 import { WALL_FRAMES, WALL_UP, wallOf, wallPieces, type WallPiece } from '/shared/pixels/walls.js';
 import { Atlas } from './atlas.js';
 import { fxFrames, tileCanvas } from './pixel-art.js';
+import { Picture } from './picture.js';
 import { rasterCanvas } from './raster-canvas.js';
 
 /** frames per second of the liquids and of what blinks on walls */
@@ -78,7 +79,7 @@ export class LevelView {
         this.floor.addChild(pool);
       }
     }
-    this.floor.addChild(new Sprite(this.own(rasterCanvas(ground))));
+    this.floor.addChild(new Picture(this.own(rasterCanvas(ground))));
     const blinks = this.level.walls.some((p) => wallOf(p.id).blinks);
     const films = [this.level.walls];
     for (let frame = 1; blinks && frame < WALL_FRAMES; frame++)
@@ -131,7 +132,7 @@ export class LevelView {
       }),
     });
     this.owned.push(night);
-    this.light.addChild(new Sprite(night));
+    this.light.addChild(new Picture(night));
     for (const l of lamps) {
       if (l.color === undefined || l.steady) continue;
       const { pic, x, y } = lampLight(l);

@@ -8,7 +8,8 @@
  * - `Bursts`: flashes, explosions, puffs – growing and fading spheres
  * - `chaseCamera` / `firstPerson`: the two cameras of a third-person game
  */
-import { Rectangle, Texture } from '/vendor/pixi.mjs';
+import { Texture } from '/vendor/pixi.mjs';
+import { avatarTexture } from '../avatar-texture.js';
 import { AvatarSprite, type Look } from '../pixel.js';
 import { eyeAngle, turnRound, viewFor, type Clip } from '/shared/avatar/rig.js';
 import type { Pose, View } from '/shared/items.js';
@@ -185,27 +186,22 @@ export class Billboard {
   /** turns with the figure; put 3D attachments here */
   gear = new Container3D();
   avatar: AvatarSprite;
-  tex: Texture;
-  lying: Texture;
-  lyingCanvas = document.createElement('canvas');
-  private lyingAt = { fall: -1, version: -1 };
+  /** tipping over: a picture of its own, made when it falls for the first time */
+  private lying: { canvas: HTMLCanvasElement; tex: Texture; fall: number; version: number } | null =
+    null;
   walk = 0;
   height: number;
   view: { view: View; mirror: boolean } | undefined;
   /** over which shoulder it turns round to the camera (0: it doesn't) */
   private shoulder: -1 | 0 | 1 = 0;
-  private seen = -1;
+  private tint = -1;
   private crop: number;
-  private cropped: Texture | null = null;
 
   constructor(look: Look, height: number, { crop = 1 }: { crop?: number } = {}) {
     this.avatar = new AvatarSprite(look);
     this.height = height;
     this.crop = crop;
     this.avatar.set({ view: 'front' });
-    fallInto(this.avatar.canvas, this.lyingCanvas, 1);
-    this.tex = nearest(Texture.from(this.avatar.canvas));
-    this.lying = nearest(Texture.from(this.lyingCanvas));
     this.sprite = new Sprite3D({
       texture: this.upright(),
       billboardMode: 'cylindrical',
@@ -217,24 +213,33 @@ export class Billboard {
     this.node.addChild(this.sprite, this.gear);
   }
 
-  /** The standing texture: the whole canvas, or its top part (a frame of it, see `crop`). */
+  /** The standing texture: the whole picture, or its top part (see `crop`). */
   private upright(): Texture {
-    if (this.crop >= 1) return this.tex;
-    const f = this.tex.frame;
-    const h = Math.max(1, Math.round(f.height * this.crop));
-    const c = this.cropped;
-    if (!c || c.frame.width !== f.width || c.frame.height !== h)
-      this.cropped = new Texture({
-        source: this.tex.source,
-        frame: new Rectangle(f.x, f.y, f.width, h),
-      });
-    return this.cropped!;
+    return avatarTexture(this.avatar, this.crop);
   }
 
-  /** The avatar paints itself when its pictures arrive: upload it again (call now and then). */
+  /** The picture tipped over by `fall`. */
+  private fallen(fall: number): Texture {
+    const f = Math.round(fall * 40) / 40;
+    const src = this.avatar.frame ?? this.avatar.canvas;
+    let l = this.lying;
+    if (!l) {
+      const canvas = document.createElement('canvas');
+      fallInto(src, canvas, f);
+      const tex = nearest(Texture.from(canvas, true));
+      l = this.lying = { canvas, tex, fall: f, version: this.avatar.version };
+    } else if (l.fall !== f || l.version !== this.avatar.version) {
+      fallInto(src, l.canvas, f);
+      l.tex.source.update();
+      l.fall = f;
+      l.version = this.avatar.version;
+    }
+    return l.tex;
+  }
+
+  /** The avatar paints itself when its pictures arrive: show them, also while nobody calls `set`. */
   refresh() {
-    this.tex.source.update();
-    this.seen = this.avatar.version;
+    if (this.sprite.texture !== this.lying?.tex) this.sprite.texture = this.upright();
   }
 
   set(p: BillboardPose | null) {
@@ -263,14 +268,7 @@ export class Billboard {
     const down = fall > 0.001;
     if (down) {
       this.avatar.set({ view: 'front', mirror: false, clip: null, emote: null });
-      const f = Math.round(fall * 40) / 40;
-      if (this.avatar.version !== this.lyingAt.version || f !== this.lyingAt.fall) {
-        fallInto(this.avatar.canvas, this.lyingCanvas, f);
-        this.lying.source.update();
-        this.lyingAt = { fall: f, version: this.avatar.version };
-        this.seen = -1;
-      }
-    } else {
+    } else
       this.avatar.set({
         view: this.view.view,
         mirror: this.view.mirror,
@@ -279,12 +277,7 @@ export class Billboard {
         speed: (p.pace ?? 11) / 11,
         emote: p.emote ?? null,
       });
-      if (this.avatar.version !== this.seen) {
-        this.tex.source.update();
-        this.seen = this.avatar.version;
-      }
-    }
-    const tex = down ? this.lying : this.upright();
+    const tex = down ? this.fallen(fall) : this.upright();
     if (this.sprite.texture !== tex) this.sprite.texture = tex;
     const h = this.height;
     const width = h * (tex.width / tex.height) * (down ? 1 : turn.width);
@@ -293,7 +286,9 @@ export class Billboard {
     this.sprite.alpha = alpha;
     this.sprite.alphaMode = alpha < 1 ? 'blend' : 'mask';
     this.gear.visible = !down && alpha === 1;
-    this.sprite.tint = p.tint ?? 0xffffff;
+    // (a tint uploads the material, also the same one again)
+    const tint = p.tint ?? 0xffffff;
+    if (tint !== this.tint) this.sprite.tint = this.tint = tint;
   }
 }
 
@@ -312,6 +307,8 @@ interface Burst {
 export class Bursts {
   geo = new SphereGeometry({ radius: 1, widthSegments: 12, heightSegments: 8 });
   list: Burst[] = [];
+  /** burst ones, for the next explosion */
+  private pool: Burst[] = [];
   parent: Container3D;
 
   constructor(parent: Container3D) {
@@ -320,20 +317,24 @@ export class Bursts {
 
   /** colours: the first while young, the second after 30 % of the life */
   add(x: number, y: number, z: number, size: number, life: number, colors: [number, number]) {
-    const mat = new FlatMaterial({
-      baseColor: colors[0],
-      alphaMode: 'blend',
-      alpha: 0.85,
-      fog: false,
-    });
-    const mesh = new Mesh3D({ geometry: this.geo, material: mat });
-    mesh.position.set(x, y, z);
-    mesh.scale.set(0.3);
-    this.parent.addChild(mesh);
-    this.list.push({ mesh, mat, t: 0, life, size, colors });
+    let b = this.pool.pop();
+    if (!b) {
+      const mat = new FlatMaterial({ alphaMode: 'blend', fog: false });
+      const mesh = new Mesh3D({ geometry: this.geo, material: mat });
+      this.parent.addChild(mesh);
+      b = { mesh, mat, t: 0, life, size, colors };
+    }
+    Object.assign(b, { t: 0, life, size, colors });
+    b.mat.baseColor = colors[0];
+    b.mat.alpha = 0.85;
+    b.mesh.position.set(x, y, z);
+    b.mesh.scale.set(0.3);
+    b.mesh.visible = true;
+    this.list.push(b);
   }
 
   update(dt: number) {
+    if (!this.list.length) return;
     this.list = this.list.filter((b) => {
       b.t += dt;
       const k = b.t / b.life;
@@ -341,8 +342,8 @@ export class Bursts {
       b.mat.alpha = Math.max(0, 0.85 * (1 - k));
       b.mat.baseColor = k < 0.3 ? b.colors[0] : b.colors[1];
       if (k < 1) return true;
-      b.mat.destroy();
-      b.mesh.destroy();
+      b.mesh.visible = false;
+      this.pool.push(b);
       return false;
     });
   }
