@@ -80,6 +80,10 @@ explosion touches them, `FUSE_STEPS` later they explode as `blast` for the shoot
 `boom` event names the `thing`, the screens call `removeThing`), which can light the next one. To
 add one: `ThingKind`, `DEFS` and at least one of the `MIXES`.
 
+| Snow | A fuel tank goes off | War zone |
+|---|---|---|
+| ![Snow](../models/tanks-cover-snow.webp) | ![Blast](../models/tanks-cover-blast.webp) | ![War zone](../models/tanks-cover-warzone.webp) |
+
 The server sends the grid as `WorldView` with `cells` run-length encoded per column (letters a–f
 for the cell kinds, `g<index>:` for things, decimal run lengths). The TV and the phone apply the same `carve` / `addDirt` /
 `placeDome` / `settleWorld` while a volley is replayed, and the next view carries the server's

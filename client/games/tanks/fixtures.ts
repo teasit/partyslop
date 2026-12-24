@@ -109,7 +109,7 @@ function play(
   };
 }
 
-/** The things have holes from the turns before; whatever is explosive goes off right now. */
+/** The things have holes from the turns before; whatever is explosive goes off, one by one. */
 function shotAt(p: Play): Pick<Play, 'world' | 'volley'> {
   const world = fromView(p.world);
   const events: VolleyEvent[] = [];
@@ -121,11 +121,21 @@ function shotAt(p: Play): Pick<Play, 'world' | 'volley'> {
     const [x, y] = at;
     const pid = p.tanks[0].pid;
     if (boom)
-      events.push({ t: 500, e: 'boom', shot: 9 + i, pid, w: 'blast', x, y, r: boom.r, thing: i });
+      events.push({
+        t: 800 * (events.length + 1),
+        e: 'boom',
+        shot: 9 + i,
+        pid,
+        w: 'blast',
+        x,
+        y,
+        r: boom.r,
+        thing: i,
+      });
     else carve(world, x + (i % 2 ? 9 : -9), y - 6, 9);
   }
   settleWorld(world);
-  return { world: toView(world), volley: { id: 1, dur: 1500, shots: [], events } };
+  return { world: toView(world), volley: { id: 1, dur: 4000, shots: [], events } };
 }
 
 /** Every living tank shoots at its neighbour; the volley started 0.9 s ago (shells in the air). */
@@ -298,13 +308,13 @@ export const fixtures: Fixtures<TanksTypes> = {
     },
   },
   cover: {
-    title: 'Cover shot to pieces, a fuel tank goes off (warzone)',
+    title: 'Cover shot to pieces, a fuel tank goes off (meadow)',
     players: 4,
     min: 2,
     max: 8,
     view: (ctx) => {
-      const p = play(ctx, 'warzone', 12, { phase: 'fire' }, { dead: 0 });
-      return { ...p, ...shotAt(p), fireAt: ctx.now - 700 };
+      const p = play(ctx, 'meadow', 15, { phase: 'fire' }, { dead: 0 });
+      return { ...p, ...shotAt(p), fireAt: ctx.now };
     },
   },
   lava: {
