@@ -8,6 +8,8 @@
  * phones, the TV and the bots. One unit is one tile; (0, 0) is the top left corner.
  */
 import type { PadMsg } from '../controller.ts';
+import { distances, lineFree, raycast, tileOf, type Grid } from '../kit/grid.ts';
+import { shuffled } from '../kit/loot.ts';
 
 // ------------------------------------------------------------------ constants
 
@@ -243,6 +245,9 @@ function buildGrid(): Uint8Array {
   return g;
 }
 export const GRID = buildGrid();
+/** what stops walking, and what one can't see through (furniture is low) */
+const WALK: Grid = { w: W, h: H, cells: GRID };
+const VIEW: Grid = { ...WALK, solid: (c) => c === WALL };
 
 /** What is on a tile (outside of the map: wall). */
 export const tileAt = (x: number, y: number): number =>
@@ -639,13 +644,7 @@ export const stopAt = (s: Stop, now: number): Pt => (s.npc ? npcAt(s.npc, now) :
 
 /** `n` different errands: a graffiti and a customer on the street for everybody, some parcels. */
 export function drawTasks(n: number, rnd: () => number = Math.random): TaskId[] {
-  const mix = (list: TaskId[]) => {
-    for (let i = list.length - 1; i > 0; i--) {
-      const j = Math.floor(rnd() * (i + 1));
-      [list[i], list[j]] = [list[j], list[i]];
-    }
-    return list;
-  };
+  const mix = (list: TaskId[]) => shuffled(list, rnd);
   const some = (f: (stops: readonly Stop[]) => boolean) =>
     mix(TASK_IDS.filter((id) => f(stopsOf(id))));
   const tags = some((s) => s[0].game === 'spray');
@@ -678,56 +677,17 @@ export const dist = (a: Pt, b: Pt) => Math.hypot(a.x - b.x, a.y - b.y);
 
 /** No wall between two points (furniture is low, one sees over it). */
 export function clearLine(a: Pt, b: Pt): boolean {
-  const n = Math.ceil(dist(a, b) / 0.15);
-  for (let i = 1; i < n; i++)
-    if (tileAt(a.x + ((b.x - a.x) * i) / n, a.y + ((b.y - a.y) * i) / n) === WALL) return false;
-  return true;
+  return lineFree(VIEW, a.x, a.y, b.x, b.y, 0.15);
 }
 
 /** How far one sees from `p` in direction `ang` (tiles, at most `max`). */
 export function castRay(p: Pt, ang: number, max: number): number {
-  const dx = Math.cos(ang),
-    dy = Math.sin(ang);
-  let cx = Math.floor(p.x),
-    cy = Math.floor(p.y);
-  const sx = dx > 0 ? 1 : -1,
-    sy = dy > 0 ? 1 : -1;
-  const ix = dx ? Math.abs(1 / dx) : Infinity,
-    iy = dy ? Math.abs(1 / dy) : Infinity;
-  let tx = dx ? (dx > 0 ? cx + 1 - p.x : p.x - cx) * ix : Infinity,
-    ty = dy ? (dy > 0 ? cy + 1 - p.y : p.y - cy) * iy : Infinity;
-  for (;;) {
-    let d: number;
-    if (tx < ty) {
-      d = tx;
-      tx += ix;
-      cx += sx;
-    } else {
-      d = ty;
-      ty += iy;
-      cy += sy;
-    }
-    if (d >= max) return max;
-    if (tileAt(cx, cy) === WALL) return d;
-  }
+  return raycast(VIEW, p.x, p.y, ang, max).d;
 }
 
 /** Steps to `to` from every tile (−1: no way) – the bots walk downhill. */
 export function distanceField(to: Pt): Int16Array {
-  const f = new Int16Array(W * H).fill(-1);
-  const start = Math.floor(to.y) * W + Math.floor(to.x);
-  const queue = [start];
-  f[start] = 0;
-  for (let i = 0; i < queue.length; i++) {
-    const c = queue[i];
-    const x = c % W;
-    for (const n of [c - W, c + W, x > 0 ? c - 1 : -1, x < W - 1 ? c + 1 : -1]) {
-      if (n < 0 || n >= W * H || f[n] >= 0 || GRID[n] !== FREE) continue;
-      f[n] = f[c] + 1;
-      queue.push(n);
-    }
-  }
-  return f;
+  return distances(WALK, [tileOf(WALK, to.x, to.y)]);
 }
 
 // ------------------------------------------------------------------ rules

@@ -9,9 +9,10 @@
  */
 import type { PadMsg } from '../controller.ts';
 import type { Standing } from './common.ts';
+import { turnTo, wrapAngle } from '../kit/geom.ts';
 import { rng } from '../rng.ts';
 
-export { rng };
+export { rng, turnTo, wrapAngle };
 
 // ------------------------------------------------------------------ constants
 
@@ -175,12 +176,6 @@ export function foodTarget(amount: FoodAmount, n: number): number {
   return Math.round(base * (amount === 'few' ? 0.55 : amount === 'lots' ? 1.7 : 1));
 }
 
-/** Angle difference a − b, wrapped to −π … π. */
-export function wrapAngle(d: number): number {
-  const TAU = Math.PI * 2;
-  return ((((d + Math.PI) % TAU) + TAU) % TAU) - Math.PI;
-}
-
 /** A head: where it is, where it looks and where its stick points. */
 export interface Head {
   x: number;
@@ -207,11 +202,6 @@ export function moveHead(
   let y = h.y + Math.sin(angle) * v * dt;
   if (arena?.wrap) [x, y] = wrapPoint(arena, x, y) ?? [x, y];
   return { x, y, angle, want: h.want };
-}
-
-/** A heading that turns towards `want` by at most `max` radians. */
-export function turnTo(angle: number, want: number, max: number): number {
-  return wrapAngle(angle + Math.max(-max, Math.min(max, wrapAngle(want - angle))));
 }
 
 // ------------------------------------------------------------------ the wire

@@ -6,6 +6,7 @@
  * and knows the area of a nuke.
  */
 import type { BotKit, GameBot } from '../../types.ts';
+import { shuffled } from '../../../shared/kit/loot.ts';
 import {
   blastArea,
   decodeTiles,
@@ -177,15 +178,6 @@ export function botPad(s: BotState, me: number, rnd: () => number = Math.random)
   if (!free.length) return { x: 0, y: 0, b: 0 };
   const [dx, dy] = free[Math.floor(rnd() * free.length)];
   return { x: dx, y: dy, b: 0 };
-}
-
-function shuffled<T>(a: T[], rnd: () => number): T[] {
-  const out = [...a];
-  for (let i = out.length - 1; i > 0; i--) {
-    const j = Math.floor(rnd() * (i + 1));
-    [out[i], out[j]] = [out[j], out[i]];
-  }
-  return out;
 }
 
 /**
