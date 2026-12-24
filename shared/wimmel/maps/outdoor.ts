@@ -1,5 +1,5 @@
 /** Wimmelbild maps outdoors: countryside farm, winter village, beach, funfair. */
-import { hashSeed, tint, type Color } from '../raster.ts';
+import { hashSeed, tint, type Color } from '../../raster.ts';
 import { C, MapBuilder, SCENE_W as W, SCENE_H as H } from '../kit.ts';
 
 // ------------------------------------------------------------------ countryside
