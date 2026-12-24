@@ -94,6 +94,8 @@ TV it waits `HOLD` (1.5 s), then loops.
 
 ## Sound effects
 
+Which sound to use when: [Sound design](sound-design.md).
+
 `Chip` keeps the live part: `tone`, `noise`, `seq` and the named effects, `relaySfx`/`playSfx`, the
 sound effect volume and mute. Its AudioContext runs at the device's default sample rate (no
 resampling) with `latencyHint: 'playback'` on the TV (larger buffers, a slow box keeps up) and

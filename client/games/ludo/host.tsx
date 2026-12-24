@@ -130,7 +130,7 @@ function Play({ data: x, api }: Props<'play'>) {
       audio.pop();
     } else if (e.e === 'pass') audio.blip();
     else if (e.e === 'home') audio.ding();
-    else if (e.e === 'over') audio.fanfare();
+    else if (e.e === 'over') audio.win();
   });
   const n = x.boards.length;
   const running = x.boards.filter((b) => !b.over).length;

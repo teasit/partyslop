@@ -379,7 +379,7 @@ function Reveal({ data: d, api, player }: Props<'reveal'>) {
     audio.ding();
     // keep the music going for a few seconds, then fade out slowly
     const stop = setTimeout(() => player.stop(5000), 3500);
-    const won = d.winners?.length ? setTimeout(() => audio.fanfare(), 900) : undefined;
+    const won = d.winners?.length ? setTimeout(() => audio.win(), 900) : undefined;
     return () => {
       clearTimeout(stop);
       clearTimeout(won);

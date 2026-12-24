@@ -558,7 +558,7 @@ function Show({ data: x, api }: Props<'show'>) {
   useLayoutEffect(() => {
     if (x.final) {
       cancelAnimationFrame(anim.current);
-      if (shownIdx.current !== -2) audio.fanfare();
+      if (shownIdx.current !== -2) audio.roundOver();
       shownIdx.current = -2;
       return;
     }

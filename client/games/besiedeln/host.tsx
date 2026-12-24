@@ -98,7 +98,7 @@ function Play({ data: x, api: base }: Props<'play'>) {
     else if (e.e === 'offer') audio.blip();
     else if (e.e === 'award') audio.achievement();
     else if (e.e === 'turn') audio.click();
-    else if (e.e === 'win') audio.fanfare();
+    else if (e.e === 'win') audio.win();
   });
   // the kraken: a rumble when it rises, a fanfare when it is slain
   const kraken = t.kraken;

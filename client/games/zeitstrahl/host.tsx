@@ -156,7 +156,7 @@ function Reveal({ data: d, api }: Props<'reveal'>) {
   useOnce(() => {
     audio.ding();
     if (!d.winners.length) return;
-    const h = setTimeout(() => audio.fanfare(), 900);
+    const h = setTimeout(() => audio.win(), 900);
     return () => clearTimeout(h);
   });
   const span = (r: Partial<ZeitResult>) => {

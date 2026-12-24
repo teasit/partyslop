@@ -260,7 +260,7 @@ function Battle({ data: x, api }: Props<'battle'>) {
         const tgt = tn.target;
         if (r === -1) {
           a = { ...a, pose: { [atk]: 'sad', [tgt]: 'laughing' }, fx: { [atk]: 'flop' } };
-          audio.sad();
+          audio.oops();
         } else if (r === 0) a = { ...a, pose: { [atk]: 'thinking', [tgt]: 'idle' } };
         else {
           a = {
@@ -269,7 +269,7 @@ function Battle({ data: x, api }: Props<'battle'>) {
             fx: { [atk]: `cool${r}`, [tgt]: `roast${r}` },
           };
           if (r === 3) {
-            audio.fanfare();
+            audio.win();
             const n = tn.n;
             const boom = (b: number) => setAct((s) => (s.n === n ? { ...s, boom: b } : s));
             later(900, () => boom(1));
@@ -437,7 +437,7 @@ function MatchResult({ data: d, api }: Props<'matchResult'>) {
   const { t, audio } = api;
   useOnce(() => {
     audio.fadeOutMusic(1);
-    audio.fanfare();
+    audio.win();
   });
   const crown = useMemo(() => api.crownEl(), []);
   const w = api.player(d.winner);

@@ -383,7 +383,7 @@ function Play({ data: x, api }: Props<'play'>) {
         const at = s.heroAt(e.pid);
         if (at)
           label(at[0], at[1] - 1.4, t('horde.board.down', { name: api.player(e.pid).name }), 'bad');
-        audio.sad();
+        audio.oops();
         break;
       }
       case 'revive': {
@@ -421,7 +421,7 @@ function Play({ data: x, api }: Props<'play'>) {
         }
         break;
       case 'clear':
-        audio.fanfare();
+        audio.win();
         audio.setIntensity(0.3);
         break;
     }

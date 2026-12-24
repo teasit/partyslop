@@ -7,8 +7,7 @@
 //   export async function setup(parent: HTMLElement): Promise<{ stage: Stage3D; poses: string[]; pose(name: string): unknown }>
 //
 // Needs a browser with WebGL (software rendering is fine) – in Docker:
-//   docker run --rm -v "$PWD":/app -w /app -e NODE_OPTIONS=--experimental-strip-types mcr.microsoft.com/playwright:v1.49.1-noble \
-//     sh -c "npm i --no-save playwright-core@1.49.1 && node scripts/build-web.ts --dev && node scripts/scene3d.ts snapshot"
+//   scripts/browser.sh scripts/scene3d.ts snapshot
 import { mkdirSync } from 'node:fs';
 import { startServer } from '../test/helpers.ts';
 import { findChromium } from './chromium.ts';

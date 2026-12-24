@@ -23,6 +23,7 @@ import type {
   TeamInfo,
 } from '/shared/games/blast.js';
 import type { HostApi } from '/js/common/api.js';
+import { roundEnd } from '/js/common/round-end.js';
 import { fmtClock } from '/shared/clock.js';
 import { HOWTO } from './howto.js';
 
@@ -247,7 +248,7 @@ function Play({ data: x, api }: Props<'play'>) {
       if (e.how === 'lava') audio.fx('sizzle');
       const b = s.bomber(e.pid);
       if (b) label(e.a, b.cur[0], b.cur[1], '💀', 'out');
-      audio.sad();
+      audio.thud();
     } else if (e.e === 'pickup') {
       label(
         e.a,
@@ -269,7 +270,8 @@ function Play({ data: x, api }: Props<'play'>) {
       const a = e.a;
       setSuddenArenas((l) => (l.includes(a) ? l : [...l, a]));
     } else if (e.e === 'over') {
-      audio.fanfare();
+      const players = cur.current.arenas[e.a]?.order.length ?? 0;
+      roundEnd(audio, { winners: e.winners, players, teamOf }, 0.35);
     }
   });
 

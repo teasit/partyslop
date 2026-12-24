@@ -349,7 +349,7 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
         addFeed(t('kart.board.lapDone', { name: api.player(e.pid).name, n: e.lap + 1 }));
       else if (e.e === 'fin') {
         addFeed(`🏁 ${e.place}. ${api.player(e.pid).name} · ${fmtTime(e.time)}`);
-        if (e.place === 1) audio.fanfare?.();
+        if (e.place === 1) audio.win();
       }
     },
     // over the driver, when the kart is in the picture
