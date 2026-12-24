@@ -20,7 +20,7 @@ export interface TvView {
   setCode(code: string | null): void;
   /**
    * no TV in the lobby, this is the owner's phone: the TV view runs even while it isn't shown
-   * (hidden, `data-speaker` on the frame) – it passes the game's sound on to the phones with 🔊 on
+   * (hidden, `data-speaker` and `data-hidden` on the frame) – it passes the game's sound on to the phones with 🔊 on
    */
   setSpeaker(on: boolean): void;
   /**
@@ -129,12 +129,13 @@ export function createTvView({
     pane.classList.toggle('tv-full', full);
     closeBtn.classList.toggle('hidden', !full);
     // the frame only runs while it is seen (a 3D game in a hidden frame would cost battery) – or
-    // while it is the lobby's speaker (hidden, it doesn't draw)
+    // while it is the lobby's speaker, or a PC's host screen: hidden, it rests (js/host/rest.ts)
     const src = (shown || speaker || pc) && code ? `/tv/${code}?embed` : '';
     // its roles: the host screen follows them while it runs (a TV that joins doesn't reload it)
     frame.toggleAttribute('data-speaker', speaker);
     frame.toggleAttribute('data-control', control);
     frame.toggleAttribute('data-pc', pc);
+    frame.toggleAttribute('data-hidden', !shown);
     if (frame.getAttribute('src') !== src) {
       if (src) frame.setAttribute('src', src);
       else frame.removeAttribute('src');

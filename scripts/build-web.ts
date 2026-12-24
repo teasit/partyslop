@@ -44,6 +44,13 @@ export interface WebManifest {
   models: string[];
 }
 
+/**
+ * The oldest browsers the pages are made for: Safari 16.4 is the first with import maps, Chromium 94
+ * is the browser of the TVs of 2023 (webOS 23, Tizen 7) – what it lacks besides syntax is in
+ * client/js/common/old-browsers.ts, docs/dev/old-tvs.md says what older TVs would need.
+ */
+export const TARGET = ['es2022', 'chrome94', 'firefox115', 'safari16.4'];
+
 const PAGES = ['host', 'player', 'admin', 'demo', 'preview'];
 /** Loaded by URL (AudioWorklet.addModule), not imported: their own entry points. */
 const WORKLETS = ['js/common/mic-worklet', 'js/common/pcm-worklet'];
@@ -84,6 +91,44 @@ const urlAliases: esbuild.Plugin = {
       return { errors: [{ text: `font not found: ${name}` }] };
     });
     b.onResolve({ filter: /^\/(img|media)\// }, (a) => ({ path: a.path, external: true }));
+  },
+};
+
+const SONGS = path.join(CLIENT, 'js/common/audio/songs.ts');
+
+/**
+ * The pages play the music from files (`npm run music`): of the songs they need the playlists and
+ * the lengths, not the notes – 5000 lines that every page would load, and run when it starts (0.1 s
+ * on a Raspberry Pi 4). So here songs.ts is replaced by what it exports, without the functions that
+ * play. (The music renderer bundles the real one.)
+ */
+const songList: esbuild.Plugin = {
+  name: 'song-list',
+  setup(b) {
+    b.onLoad({ filter: /[\\/]common[\\/]audio[\\/]songs\.ts$/ }, async () => {
+      const r = await esbuild.build({
+        entryPoints: [SONGS],
+        absWorkingDir: ROOT,
+        bundle: true,
+        write: false,
+        metafile: true,
+        format: 'esm',
+        logLevel: 'silent',
+      });
+      const code = r.outputFiles[0].contents;
+      const mod = await import(
+        `data:text/javascript;base64,${Buffer.from(code).toString('base64')}`
+      );
+      return {
+        contents: [
+          `export const PLAYLISTS = ${JSON.stringify(mod.PLAYLISTS)};`,
+          `export const SONGS = ${JSON.stringify(mod.SONGS)};`,
+          `export ${mod.trackSteps}`,
+        ].join('\n'),
+        loader: 'js',
+        watchFiles: Object.keys(r.metafile.inputs).map((f) => path.join(ROOT, f)),
+      };
+    });
   },
 };
 
@@ -139,8 +184,7 @@ export function buildOptions(dev: boolean): {
     sourcesContent: true,
     logLevel: 'warning',
     plugins: [urlAliases],
-    // Safari 16.4 is the oldest browser with import maps + everything else we use
-    target: ['es2022', 'chrome111', 'firefox115', 'safari16.4'],
+    target: TARGET,
     loader: { '.woff2': 'file', '.woff': 'file' },
   };
   return {
@@ -150,6 +194,7 @@ export function buildOptions(dev: boolean): {
       format: 'esm',
       splitting: true,
       chunkNames: 'chunks/[name]-[hash]',
+      plugins: [urlAliases, songList],
       jsx: 'automatic',
       jsxImportSource: 'preact',
       tsconfig: path.join(CLIENT, 'tsconfig.json'),

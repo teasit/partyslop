@@ -8,24 +8,21 @@
  * button), ◀ shows the menu with the run waiting on top of the list. Either way it goes on with
  * "Resume" – starting another minigame ends it.
  */
-import { h, clear } from '../../common/dom.js';
+import { h, clear, toast } from '../../common/dom.js';
 import { t, fmt } from '../../common/i18n.js';
 import { emojiImg, iconText } from '../../common/pixel.js';
 import { runGame, type ArcadeHooks, type MiniGame, type Stage } from './engine.js';
-import { hoops } from './hoops.js';
-import { jump } from './jump.js';
-import { chickens } from './chickens.js';
-import { bat } from './bat.js';
-import { duck } from './duck.js';
 import type { ApiCall } from '../../common/api.js';
 import type { AchievementInfo, ArcadeGameId, ArcadeScoreResult } from '/shared/protocol.js';
 
-const GAMES: { id: ArcadeGameId; icon: string; make: (hooks: ArcadeHooks) => MiniGame }[] = [
-  { id: 'hoops', icon: '🏀', make: hoops },
-  { id: 'jump', icon: '🐸', make: jump },
-  { id: 'chickens', icon: '🐔', make: chickens },
-  { id: 'bat', icon: '🦇', make: bat },
-  { id: 'duck', icon: '🦆', make: duck },
+type Make = (hooks: ArcadeHooks) => MiniGame;
+/** The minigames, loaded with the menu: most phones never open the arcade. */
+const GAMES: { id: ArcadeGameId; icon: string; load: () => Promise<Make> }[] = [
+  { id: 'hoops', icon: '🏀', load: () => import('./hoops.js').then((m) => m.hoops) },
+  { id: 'jump', icon: '🐸', load: () => import('./jump.js').then((m) => m.jump) },
+  { id: 'chickens', icon: '🐔', load: () => import('./chickens.js').then((m) => m.chickens) },
+  { id: 'bat', icon: '🦇', load: () => import('./bat.js').then((m) => m.bat) },
+  { id: 'duck', icon: '🦆', load: () => import('./duck.js').then((m) => m.duck) },
 ];
 
 export interface Arcade {
@@ -129,6 +126,8 @@ export function createArcade({
     root = h('div.arcade');
     show(root);
     showMenu();
+    // there by the time one is picked (a failed one is loaded again then)
+    for (const g of GAMES) g.load().catch(() => {});
     call('GET', '/api/arcade').then((r) => {
       if (!r.ok) return;
       best = r.best || {};
@@ -168,7 +167,7 @@ export function createArcade({
       list.append(
         h(
           'button.card.arcade-game',
-          { onclick: () => play(g) },
+          { onclick: () => void start(g, list) },
           emojiImg(g.icon, 40),
           h(
             'div.grow',
@@ -192,7 +191,17 @@ export function createArcade({
     );
   }
 
-  function play(g: (typeof GAMES)[number]) {
+  /** A minigame picked in this menu – unless the player left the menu while it loaded. */
+  async function start(g: (typeof GAMES)[number], menu: HTMLElement) {
+    try {
+      const make = await g.load();
+      if (menu.isConnected) play(g, make);
+    } catch {
+      toast(t('common.reconnecting'), { cls: 'err' });
+    }
+  }
+
+  function play(g: (typeof GAMES)[number], make: Make) {
     if (!root) return;
     const scoreEl = h('div.arcade-score', '0');
     const bestEl = h('div.arcade-rec');
@@ -216,7 +225,7 @@ export function createArcade({
       },
     };
     stage?.destroy();
-    stage = runGame(g.make(hooks), (n) => {
+    stage = runGame(make(hooks), (n) => {
       scoreEl.textContent = fmt(n);
     });
     const view = [

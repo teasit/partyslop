@@ -6,20 +6,30 @@ import type { HostView } from '/shared/protocol.js';
 
 const CONFETTI = ['#ff4f9a', '#ffd23f', '#3ee0d0', '#6fdc4a', '#4a8cff', '#b36bff'];
 
+/**
+ * Confetti once over the whole screen. The pieces go together after the last one has landed: taking
+ * each away on its own was a layout and a paint more for each of them (a quarter of the work).
+ */
 function confetti(n = 90) {
-  for (let i = 0; i < n; i++) {
-    const c = h('div.confetti', {
-      style: {
-        left: `${Math.random() * 100}vw`,
-        background: CONFETTI[i % CONFETTI.length],
-        '--d': `${2.2 + Math.random() * 2.5}s`,
-        '--dx': `${(Math.random() - 0.5) * 30}vw`,
-        animationDelay: `${Math.random() * 1.2}s`,
-      },
-    });
-    c.addEventListener('animationend', () => c.remove());
-    document.body.append(c);
-  }
+  let falling = n;
+  const layer = h('div.confetti-layer', {
+    onanimationend: () => {
+      if (!--falling) layer.remove();
+    },
+  });
+  for (let i = 0; i < n; i++)
+    layer.append(
+      h('div.confetti', {
+        style: {
+          left: `${Math.random() * 100}vw`,
+          background: CONFETTI[i % CONFETTI.length],
+          '--d': `${2.2 + Math.random() * 2.5}s`,
+          '--dx': `${(Math.random() - 0.5) * 30}vw`,
+          animationDelay: `${Math.random() * 1.2}s`,
+        },
+      }),
+    );
+  document.body.append(layer);
 }
 
 /**
@@ -184,7 +194,7 @@ export function mountPodium(
   return {
     destroy() {
       alive = false;
-      document.querySelectorAll('.confetti').forEach((c) => c.remove());
+      document.querySelector('.confetti-layer')?.remove();
     },
   };
 }

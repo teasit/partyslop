@@ -706,14 +706,19 @@ body.focus .emote-pop img {
     transform: scale(1) rotate(45deg);
   }
 }
-.confetti {
+.confetti-layer {
   position: fixed;
+  inset: 0;
+  z-index: 250;
+  overflow: hidden;
+  pointer-events: none;
+}
+.confetti {
+  position: absolute;
   top: -5vh;
   width: 1vw;
   height: 1vw;
-  z-index: 250;
   animation: confetti var(--d, 3s) steps(24) forwards;
-  pointer-events: none;
 }
 @keyframes confetti {
   to {

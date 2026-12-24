@@ -631,3 +631,111 @@ test(
     }
   },
 );
+
+test(
+  'browser: a room message leaves the lobby as it is, on a TV of 2023 too',
+  { skip, timeout: 60_000 },
+  async () => {
+    const { cookie } = await newHost(b.srv, 'KeepHost');
+    const [name, value] = cookie.split('=');
+    const ctx = await b.browser.newContext({ viewport: { width: 1280, height: 720 } });
+    await ctx.addCookies([{ name, value, url: b.srv.P }]);
+    // what its browser (Chromium 94) doesn't have: client/js/common/old-browsers.ts
+    await ctx.addInitScript(`
+      delete globalThis.structuredClone;
+      delete globalThis.reportError;
+      delete AbortSignal.timeout;
+    `);
+    try {
+      const { page, errors } = await b.openIn(ctx, '/?host');
+      await page.waitForURL(/\/tv\/[A-Z]{5}$/, { timeout: 10_000 });
+      const code = page.url().slice(-5);
+      const join = async (who: string) => {
+        const ws = new Client(
+          `ws://127.0.0.1:${b.srv.PP}/ws?room=${code}`,
+          await guestOf(code, who),
+        );
+        await ws.wait((m) => m.t === 'room');
+        await page.locator('.player-row', { hasText: who }).waitFor({ timeout: 5_000 });
+        return ws;
+      };
+      const one = await join('Berta');
+      await page.evaluate(`
+        document.querySelector('.player-row').__kept = true;
+        for (const c of document.querySelectorAll('.game-card')) c.__kept = true;
+      `);
+      const kept = (sel: string) =>
+        page.evaluate(`[...document.querySelectorAll('${sel}')].filter((x) => !x.__kept).length`);
+      // somebody joins: only their row is new
+      const two = await join('Carla');
+      assert.equal(await kept('.player-row'), 1);
+      // another game is picked: the same cards, another one lit
+      await page.locator('.game-card:not(.selected)').first().click();
+      await page.waitForFunction(
+        `document.querySelectorAll('.game-card.selected').length === 1 &&
+          document.querySelectorAll('.game-card')[0].classList.contains('selected') === false`,
+      );
+      assert.equal(await kept('.game-card'), 0);
+      // a favourite: its card is new
+      await page.locator('.game-card .fav-btn').nth(3).click();
+      await page.waitForSelector('.game-card .fav-btn.on');
+      assert.equal(await kept('.game-card'), 1);
+      // the second click on the selected card goes on to its settings
+      await page.locator('.game-card.selected').click();
+      await page.locator('.setup-panel:not(.hidden)').waitFor({ timeout: 5_000 });
+      // … and who leaves is gone
+      two.close();
+      one.close();
+      assert.deepEqual(errors, []);
+    } finally {
+      await ctx.close();
+    }
+  },
+);
+
+test(
+  "browser: the owner's phone doesn't draw the TV screen it hides",
+  { skip, timeout: 60_000 },
+  async () => {
+    const { cookie } = await newHost(b.srv, 'QuietHost');
+    const [name, value] = cookie.split('=');
+    const ctx = await b.browser.newContext({
+      viewport: { width: 390, height: 844 },
+      hasTouch: true,
+      isMobile: true,
+    });
+    await ctx.addCookies([{ name, value, url: b.srv.P }]);
+    try {
+      const { page, errors } = await b.openIn(ctx, '/?host');
+      await page.waitForURL(/\/[A-Z]{5}$/, { timeout: 10_000 });
+      const el = await page.waitForSelector('.tv-frame[data-speaker][data-hidden]', {
+        state: 'attached',
+        timeout: 10_000,
+      });
+      const tv = (await el.contentFrame())!;
+      await tv.waitForSelector('.lobby .game-card', { state: 'attached', timeout: 10_000 });
+      const fps = () =>
+        tv.evaluate(`new Promise((done) => {
+          let n = 0;
+          const t0 = performance.now();
+          const tick = () => {
+            n++;
+            if (performance.now() - t0 < 1000) requestAnimationFrame(tick);
+            else done(n);
+          };
+          requestAnimationFrame(tick);
+        })`) as Promise<number>;
+      const hidden = await fps();
+      assert.ok(hidden > 4 && hidden <= 22, `${hidden} frames a second while hidden`);
+      // 📺 in the remote: the picture opens, at full speed
+      await page.click('.remote-fab');
+      await page.locator('.remote .tv-btn').first().click();
+      await page.waitForSelector('.tv-frame:not([data-hidden])', { timeout: 5_000 });
+      const shown = await fps();
+      assert.ok(shown > hidden, `${shown} frames a second while shown`);
+      assert.deepEqual(errors, []);
+    } finally {
+      await ctx.close();
+    }
+  },
+);

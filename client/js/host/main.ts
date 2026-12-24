@@ -1,3 +1,4 @@
+import '../common/old-browsers.js';
 import { h, clear, sleep, toast } from '../common/dom.js';
 import { loadI18n, t, fmt, points } from '../common/i18n.js';
 import { connect, serverNow } from '../common/ws.js';
@@ -46,6 +47,7 @@ import { playAsVip } from '../common/hosting.js';
 import { goTo, tvStatus, untilWorks } from '../common/unattended.js';
 import { refreshAlone } from '../common/update.js';
 import { pairTv } from './pair.js';
+import { restWhileHidden } from './rest.js';
 
 /** A mounted TV screen: the lobby, a game, the podium … (every hook is optional). */
 export interface HostScreen {
@@ -60,7 +62,13 @@ export interface HostScreen {
   onSettingsChanged?(gameId: string): void;
 }
 
-await untilWorks(loadI18n);
+/** what this TV is for the lobby of its address (/api/tv) */
+interface TvRole {
+  host?: boolean;
+  paired?: boolean;
+  lost?: boolean;
+}
+const fetchRole = async (): Promise<TvRole> => (await fetch(`/api/tv?code=${state.code}`)).json();
 
 const app = document.getElementById('app')!;
 const state = {
@@ -74,22 +82,29 @@ const state = {
   code: (location.pathname.match(/^\/tv\/([A-Za-z]{5})$/)?.[1] || '').toUpperCase() || null,
 };
 
-// without a lobby in the address (/tv): wait for a host
-if (!state.code) await pairTv();
-
 /**
  * `?embed`: the TV picture inside the player page (tvView, /js/common/tvview.js) – read-only, no
  * top bar, and no sound of its own: it plays on the page's engine (Chip.shareWith).
  */
 const embed = new URLSearchParams(location.search).has('embed');
+
+// asked while the translations load: one round trip less before the lobby shows up
+let earlyRole = state.code && !embed ? fetchRole() : null;
+earlyRole?.catch(() => {});
+await untilWorks(loadI18n);
+
+// without a lobby in the address (/tv): wait for a host
+if (!state.code) await pairTv();
+
 /**
- * Its roles, as attributes of the frame – they come and go while it runs:
+ * The roles of an embedded view, as attributes of its frame – they come and go while it runs:
  * `data-speaker`: the owner's device in a lobby without a TV (a phone: this view runs in the
  * background) – it makes the lobby's sound and passes it on to the phones with 🔊 on, like a TV
  * (the server takes them only while no TV is connected, Room.isSpeaker).
  * `data-control`: the owner plays on a big screen – the TV lobby in the player page with the VIP's
  * buttons (no TV of its own: the server takes the lobby commands from it while its host login is
  * the lobby's owner, Room.onPanelMessage).
+ * `data-hidden`: nobody sees the frame right now – it rests (./rest.ts).
  * `data-pc`: on a PC – no background of its own (body.see-through), the page's grid shows through.
  */
 const frame = embed ? (window.frameElement as HTMLElement | null) : null;
@@ -98,6 +113,7 @@ const hasControl = () => !!frame?.hasAttribute('data-control');
 if (embed) {
   document.body.classList.add('embed');
 }
+if (frame) restWhileHidden(frame);
 
 /**
  * /tv/ABCDE is the host screen on a device with the host login of the lobby's VIP – anywhere else
@@ -110,9 +126,11 @@ if (embed) {
  */
 const tvRole = embed
   ? null
-  : await untilWorks<{ host?: boolean; paired?: boolean; lost?: boolean }>(async () =>
-      (await fetch(`/api/tv?code=${state.code}`)).json(),
-    );
+  : await untilWorks(() => {
+      const role = earlyRole ?? fetchRole();
+      earlyRole = null;
+      return role;
+    });
 // this TV's lobby is gone (e.g. the server restarted): the next host
 if (tvRole?.lost) await goTo('/tv');
 const paired = !!tvRole?.paired;

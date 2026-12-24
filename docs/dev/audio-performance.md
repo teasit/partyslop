@@ -145,6 +145,9 @@ describes the layout of a file. The server serves them at `/music/` (`serveMusic
 `server/web.ts`): the audio with HTTP ranges and cached for good (the hash is in the name), the
 manifest revalidated. `public/music/` is not in git.
 
+The pages don't load the notes: for them `scripts/build-web.ts` replaces `songs.ts` by the list of
+songs and playlists (80 KB less to load and run on every page).
+
 - **Length:** a song lasts as long as it plays before its playlist moves on (`Song.bars` or the
   playlist's `bars`, as `trackSteps` counts), else (standalone songs, `stakes`, `countdown`) 32
   bars – a whole number of every such song's patterns. After a pre-roll of 50 ms (some songs play a

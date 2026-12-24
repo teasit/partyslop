@@ -143,6 +143,9 @@ constructor parameter properties – `erasableSyntaxOnly` enforces it). Server a
 in `.ts`; browser imports use logical URLs (`/js/common/dom.js`, `/shared/items.js`), which
 `client/tsconfig.json` and the bundler map to the sources.
 
+The oldest browsers the pages are built for are Safari 16.4 and Chromium 94, the browser of the smart
+TVs of 2023: [Old TV browsers](dev/old-tvs.md) has what that means for code and CSS.
+
 ### Delivery: bundles, caching, compression
 
 Nothing is loaded from a CDN – fonts, PixiJS and everything else come from the server.

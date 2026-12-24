@@ -21,6 +21,36 @@ import {
 import { wordmark } from '../common/brand.js';
 
 /**
+ * Keeps elements by id for as long as what they were made from stays the same. A room message
+ * (somebody joins, a game is picked, a switch is pressed) leaves nearly everything on screen as it
+ * is: making 40 cards and painting every face again for it is a hitch on a weak TV box. (A new
+ * look repaints a face in place, refreshChangedPlayers.)
+ */
+function keeper() {
+  const kept = new Map<string, { el: HTMLElement; from: string }>();
+  return {
+    get(id: string, data: unknown, make: () => HTMLElement): HTMLElement {
+      const from = JSON.stringify(data);
+      const old = kept.get(id);
+      if (old?.from === from) return old.el;
+      const el = make();
+      kept.set(id, { el, from });
+      return el;
+    },
+    /** forgets all others */
+    keep(ids: Set<string>) {
+      for (const id of kept.keys()) if (!ids.has(id)) kept.delete(id);
+    },
+  };
+}
+
+/** `els` as the children of `el` – untouched if they are already (animations, the layout). */
+function setChildren(el: HTMLElement, els: HTMLElement[]) {
+  if (el.childNodes.length === els.length && els.every((x, i) => el.childNodes[i] === x)) return;
+  el.replaceChildren(...els);
+}
+
+/**
  * Lobby: join info (QR + code) on the left, the connected players on the right and in between two
  * steps: 1. pick a game ("Next") → 2. its settings and – for team games – the teams ("Start").
  * Kick mode signs out single players (or all of them); profiles are managed on the admin page.
@@ -36,6 +66,10 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
   const settings = gameSettings((m) => api.send(m), { click: () => audio.click() });
   let room: HostRoomMsg | null = null;
   let shownPlayers = new Set<string>();
+  // what is on screen, kept while nothing in it changed (keeper below)
+  const rows = keeper();
+  const cards = keeper();
+  const title = keeper();
   /**
    * pick = the game list, setup = settings (+ teams) of the selected game – the room's step
    * (HostRoomMsg.setup): every screen shows the same, and the players pick teams only in setup
@@ -190,6 +224,18 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
     return row;
   }
 
+  /** The player's row – the one on screen, if nothing in it changed. */
+  function rowOf(p: RoomPlayer, extra: string, wire?: (row: HTMLElement) => void): HTMLElement {
+    const row = rows.get(p.id, [p, p.id === room?.owner, needsMotion(), extra], () => {
+      const el = playerRow(p);
+      wire?.(el);
+      return el;
+    });
+    // one that stays may move to another place: it doesn't pop in again there
+    if (shownPlayers.has(p.id)) row.classList.remove('pop-in');
+    return row;
+  }
+
   /** this screen has the owner's buttons (a TV, or the owner's lobby in the player page) */
   function controls(): boolean {
     const b = document.body.classList;
@@ -221,10 +267,8 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
     const list = room.players.filter((p) => p.online || p.reconnecting);
     playersCount.textContent = String(list.length);
     addBotBtn.disabled = list.filter((p) => p.bot).length >= MAX_BOTS;
-    clear(playersGrid);
-    if (!list.length) {
-      playersGrid.append(h('div.empty.blink', t('lobby.noPlayers')));
-    }
+    const here = new Set(list.map((p) => p.id));
+    rows.keep(here);
     const teams = room.teams;
     const tools =
       step === 'setup' && !!teams && (teams.optional || (teams.enabled && !!list.length));
@@ -232,7 +276,7 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
     draw(teamTools, tools && <TeamTools teams={teams} send={send} />);
     // teams are decided on the settings page (step 2)
     if (step === 'setup' && teams?.enabled && list.length) {
-      playersGrid.classList.add('teams');
+      clear(playersGrid).classList.add('teams');
       // a PC plays: its page is this screen, the player joins a team with a click on it
       const pc = teams.picking ? pcTeam() : null;
       const cols = teams.list.map((tm) =>
@@ -253,18 +297,19 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
       const free = h('div.team-col.free', h('div.team-name', t('lobby.noTeam')));
       if (pc) playersGrid.append(h('div.team-hint', t('player.pickTeam')));
       for (const p of list) {
-        const a = playerRow(p);
-        // the owner's click moves a player to the next team (on a PC the column takes the others)
-        a.addEventListener('click', (e) => {
-          if ((e.target as HTMLElement).closest('.kick') || !controls()) return;
-          e.stopPropagation();
-          audio.click();
-          api.send({
-            t: 'setTeam',
-            pid: p.id,
-            team: p.team === null ? 0 : (p.team + 1) % teams.count,
-          });
-        });
+        const a = rowOf(p, `teams ${teams.count}`, (row) =>
+          // the owner's click moves a player to the next team (on a PC the column takes the others)
+          row.addEventListener('click', (e) => {
+            if ((e.target as HTMLElement).closest('.kick') || !controls()) return;
+            e.stopPropagation();
+            audio.click();
+            api.send({
+              t: 'setTeam',
+              pid: p.id,
+              team: p.team === null ? 0 : (p.team + 1) % teams.count,
+            });
+          }),
+        );
         const col = (p.team !== null && cols[p.team]) || free;
         col.append(a);
       }
@@ -273,61 +318,65 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
       if (free.childElementCount > 1) playersGrid.append(free);
     } else {
       playersGrid.classList.remove('teams');
-      for (const p of list) playersGrid.append(playerRow(p));
+      setChildren(
+        playersGrid,
+        list.length ? list.map((p) => rowOf(p, '')) : [h('div.empty.blink', t('lobby.noPlayers'))],
+      );
     }
-    shownPlayers = new Set(list.map((p) => p.id));
+    shownPlayers = here;
   }
 
   function renderPicker() {
     if (!room) return;
     const r = room;
-    clear(picker);
+    setChildren(picker, r.games.map(gameCard));
+    cards.keep(new Set(r.games.map((g) => g.id)));
     selectedCard = null;
-    for (const g of r.games) {
+    r.games.forEach((g, i) => {
+      const card = picker.children[i] as HTMLElement;
       const selected = g.id === r.selectedGame;
-      // no content in this language yet: greyed out, still selectable (shows why it can't start)
-      const card = picker.appendChild(
-        h(
-          `div.card.game-card${selected ? '.selected' : ''}${g.untranslated ? '.untranslated' : ''}`,
-          {
-            title: g.untranslated ? untranslatedText() : null,
-            onclick: () => {
-              // a second click on the selected game goes on to its settings
-              if (selected) return setStep('setup');
-              audio.click();
-              api.send({ t: 'select', gameId: g.id });
-            },
-          },
-          gameIcon(g.id, 40, g.icon),
-          h(
-            'div.ginfo',
-            h('div.gname', g.name, betaBadge(g.beta)),
-            h('div.gtag', g.tagline),
-            h('div.grange', t('lobby.playerRange', { min: g.minPlayers, max: g.maxPlayers })),
-          ),
-          favButton(g.favorite, () => api.send({ t: 'favorite', gameId: g.id, on: !g.favorite })),
-        ),
-      );
+      card.classList.toggle('selected', selected);
       if (selected) selectedCard = card;
-    }
+    });
     const sel = r.games.find((g) => g.id === r.selectedGame);
-    clear(setupTitle).append(
-      sel
-        ? h(
-            'div.row',
-            gameIcon(sel.id, 40, sel.icon),
-            h(
-              'div',
-              h('h3', sel.name, betaBadge(sel.beta)),
-              h(
-                'div.muted',
-                `${sel.tagline} · ${t('lobby.playerRange', { min: sel.minPlayers, max: sel.maxPlayers })}`,
-              ),
-            ),
-          )
-        : '',
-    );
+    setChildren(setupTitle, sel ? [title.get('', sel, () => gameTitle(sel))] : []);
   }
+
+  type Game = HostRoomMsg['games'][number];
+  const range = (g: Game) => t('lobby.playerRange', { min: g.minPlayers, max: g.maxPlayers });
+
+  const gameTitle = (g: Game) =>
+    h(
+      'div.row',
+      gameIcon(g.id, 40, g.icon),
+      h('div', h('h3', g.name, betaBadge(g.beta)), h('div.muted', `${g.tagline} · ${range(g)}`)),
+    );
+
+  /** A game to pick (the card on screen, if nothing in it changed). */
+  const gameCard = (g: Game) =>
+    cards.get(g.id, g, () =>
+      h(
+        // no content in this language yet: greyed out, still selectable (shows why it can't start)
+        `div.card.game-card${g.untranslated ? '.untranslated' : ''}`,
+        {
+          title: g.untranslated ? untranslatedText() : null,
+          onclick: () => {
+            // a second click on the selected game goes on to its settings
+            if (g.id === room?.selectedGame) return setStep('setup');
+            audio.click();
+            api.send({ t: 'select', gameId: g.id });
+          },
+        },
+        gameIcon(g.id, 40, g.icon),
+        h(
+          'div.ginfo',
+          h('div.gname', g.name, betaBadge(g.beta)),
+          h('div.gtag', g.tagline),
+          h('div.grange', range(g)),
+        ),
+        favButton(g.favorite, () => api.send({ t: 'favorite', gameId: g.id, on: !g.favorite })),
+      ),
+    );
 
   function renderSettings() {
     if (!room) return;
@@ -341,7 +390,8 @@ export function mountLobby(el: HTMLElement, api: HostApi): HostScreen {
       updateStart();
       return;
     }
-    settings.form(settingsEl, gid, updateStart);
+    // while the games are picked the form is out of sight: only what the start needs to know
+    if (step === 'setup' || !settings.values(gid)) settings.form(settingsEl, gid, updateStart);
     updateStart();
   }
 
