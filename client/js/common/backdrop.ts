@@ -27,13 +27,14 @@ import {
   type Fluid,
 } from '/shared/backdrops/fluids.js';
 import { motesAt } from '/shared/backdrops/motes.js';
-import { lightAt, type Color, type Raster } from '/shared/backdrops/paint.js';
+import { lightAt, type Color } from '/shared/backdrops/paint.js';
 import {
   piece,
   type PieceId,
   type PieceOptions,
   type StyleId,
 } from '/shared/backdrops/platforms.js';
+import { rasterCanvas } from './raster-canvas.js';
 
 export interface BackdropViewOptions extends BackdropOptions {
   /** ids of layers to leave out */
@@ -51,18 +52,6 @@ export interface BackdropFrame {
 }
 
 const css = (c: Color) => `#${c.toString(16).padStart(6, '0')}`;
-
-/** A painted picture (or a part of it) as a canvas. */
-export function rasterCanvas(r: Raster): HTMLCanvasElement {
-  const canvas = document.createElement('canvas');
-  canvas.width = r.w;
-  canvas.height = r.h;
-  const g = canvas.getContext('2d')!;
-  const img = g.createImageData(r.w, r.h);
-  img.data.set(r.data);
-  g.putImageData(img, 0, 0);
-  return canvas;
-}
 
 export interface LayerView {
   layer: Layer;

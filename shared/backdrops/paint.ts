@@ -5,9 +5,10 @@
  * the foot of the layer. Parts (land.ts, flora.ts, built.ts, heaven.ts) paint in plain material
  * colours and need not care about either.
  */
-import { Raster, hashSeed, rnd, tint, type Color, type Rnd } from '../wimmel/raster.ts';
+import { Raster, hashSeed, rnd, tint, type Color, type Rnd } from '../raster.ts';
+import { hash2 } from '../kit/noise.ts';
 
-export { Raster, hashSeed, rnd, tint };
+export { Raster, hash2, hashSeed, rnd, tint };
 export type { Color, Rnd };
 
 /** `a` → `b` by t (0 … 1). */
@@ -24,13 +25,6 @@ export function ramp(stops: readonly Color[], t: number): Color {
   const f = Math.max(0, Math.min(1, t)) * (stops.length - 1);
   const i = Math.min(stops.length - 2, Math.floor(f));
   return stops.length === 1 ? stops[0] : mix(stops[i], stops[i + 1], f - i);
-}
-
-/** Repeatable noise of a pixel: 0 … 1, the same for the same place. */
-export function hash2(x: number, y: number, seed = 0): number {
-  let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(seed, 1442695041)) | 0;
-  h = Math.imul(h ^ (h >>> 13), 1274126177);
-  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
 }
 
 export const wrap = (v: number, n: number) => ((v % n) + n) % n;

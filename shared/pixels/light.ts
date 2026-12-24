@@ -124,19 +124,29 @@ export function darkness(
   return d;
 }
 
+/** The light one lamp adds, as a picture for the blend mode "add"; (x, y): its top left corner. */
+export function lampLight(l: Lamp, a = 0.22): { pic: Raster; x: number; y: number } {
+  const [x, y] = [Math.floor(l.x - l.r), Math.floor(l.y - l.r)];
+  const pic = new Raster(Math.ceil(l.x + l.r) - x, Math.ceil(l.y + l.r) - y);
+  const one = [{ ...l, power: 1 }];
+  for (let j = 0; j < pic.h; j++)
+    for (let i = 0; i < pic.w; i++) {
+      const [px, py] = [x + i, y + j];
+      const v = step(lightAt(one, px + 0.5, py + 0.5) ** 1.6, 5, px, py);
+      // the flame itself: a small bright halo
+      const far = Math.hypot(px + 0.5 - l.x, py + 0.5 - l.y) / (l.r * 0.14);
+      const core = l.turn === undefined ? step(1 - far, 3, px, py) : 0;
+      if (v > 0) pic.over(i, j, l.color ?? 0xffffff, (v * a + core * a * 1.8) * (l.power ?? 1));
+    }
+  return { pic, x, y };
+}
+
 /** The coloured light of the lamps that have a colour, added to a picture. */
 export function drawLamps(out: Raster, lamps: readonly Lamp[], a = 0.22) {
   for (const l of lamps) {
     if (l.color === undefined) continue;
-    const one = [{ ...l, power: 1 }];
-    for (let y = Math.max(0, Math.floor(l.y - l.r)); y < Math.min(out.h, l.y + l.r); y++)
-      for (let x = Math.max(0, Math.floor(l.x - l.r)); x < Math.min(out.w, l.x + l.r); x++) {
-        const v = step(lightAt(one, x + 0.5, y + 0.5) ** 1.6, 5, x, y);
-        // the flame itself: a small bright halo
-        const far = Math.hypot(x + 0.5 - l.x, y + 0.5 - l.y) / (l.r * 0.14);
-        const core = l.turn === undefined ? step(1 - far, 3, x, y) : 0;
-        if (v > 0) out.add(x, y, l.color, (v * a + core * a * 1.8) * (l.power ?? 1));
-      }
+    const { pic, x, y } = lampLight(l, a);
+    out.lay(pic, x, y, 1, true);
   }
 }
 

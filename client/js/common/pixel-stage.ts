@@ -5,6 +5,7 @@
  *   const level = new LevelView({ theme: 'sewer', rows, seed: 3 });
  *   world.addChild(level.floor, objects);          // objects.sortableChildren = true
  *   objects.addChild(...level.walls);              // sorted by zIndex = the line they stand on
+ *   world.addChild(level.light);                   // last: night, fog and lamps lie over everything
  *   const fx = new FxPlayer();
  *   world.addChild(fx);
  *   fx.play('explosion', x, y);
@@ -16,11 +17,13 @@
 import { Container, Sprite, Texture, TilingSprite } from '/vendor/pixi.mjs';
 import type { FxId, FxOptions } from '/shared/pixels/fx.js';
 import { buildLevel, type Level, type LevelDef } from '/shared/pixels/level.js';
-import { Raster } from '/shared/pixels/paint.js';
+import { darkness, flicker, fogTile, lampLight, vignette } from '/shared/pixels/light.js';
+import { Raster, SHADE } from '/shared/pixels/paint.js';
 import { themeOf } from '/shared/pixels/themes.js';
 import { LIQUID_FRAMES, TILE, isLiquid } from '/shared/pixels/tiles.js';
 import { WALL_FRAMES, WALL_UP, wallOf, wallPieces, type WallPiece } from '/shared/pixels/walls.js';
-import { fxFrames, rasterCanvas, tileCanvas } from './pixel-art.js';
+import { fxFrames, tileCanvas } from './pixel-art.js';
+import { rasterCanvas } from './raster-canvas.js';
 
 /** frames per second of the liquids and of what blinks on walls */
 const LIQUID_FPS = 6;
@@ -32,6 +35,9 @@ export class LevelView {
   floor = new Container();
   /** one sprite per row of walls, its zIndex is the row's foot line */
   walls: Sprite[] = [];
+  /** over everything: the fog and the dark of the theme, its lamps (they flicker), dark corners */
+  light = new Container();
+  private lamps: Sprite[] = [];
   private liquid: TilingSprite | null = null;
   private liquids: Texture[] = [];
   private rows: { sprite: Sprite; frames: Texture[] }[] = [];
@@ -69,6 +75,32 @@ export class LevelView {
       this.walls.push(sprite);
       if (moves) this.rows.push({ sprite, frames });
     }
+    this.lightUp();
+  }
+
+  /** The same light as in `drawLevel`, as layers. */
+  private lightUp() {
+    const { w, h, lamps, def } = this.level;
+    const t = themeOf(def.theme);
+    const [pw, ph] = [w * TILE, h * TILE];
+    const over = new Raster(pw, ph);
+    if (t.fog !== undefined) over.lay(fogTile(pw, ph, { color: t.fog, seed: 5, a: 0.26 }), 0, 0);
+    if (t.night) over.lay(darkness(pw, ph, lamps, { a: t.night, color: t.dark }), 0, 0);
+    over.lay(
+      vignette(pw, ph, t.night ? { color: t.dark, a: 0.6 } : { color: SHADE, a: 0.4 }),
+      0,
+      0,
+    );
+    this.light.addChild(new Sprite(this.own(rasterCanvas(over))));
+    for (const l of lamps) {
+      if (l.color === undefined) continue;
+      const { pic, x, y } = lampLight(l);
+      const sprite = new Sprite(this.own(rasterCanvas(pic)));
+      sprite.position.set(x, y);
+      sprite.blendMode = 'add';
+      this.light.addChild(sprite);
+      this.lamps.push(sprite);
+    }
   }
 
   private own(c: HTMLCanvasElement): Texture {
@@ -88,12 +120,14 @@ export class LevelView {
     this.time += dt;
     if (this.liquid)
       this.liquid.texture = this.liquids[Math.floor(this.time * LIQUID_FPS) % LIQUID_FRAMES];
+    this.lamps.forEach((l, i) => (l.alpha = flicker(this.time, i + 1)));
     const f = Math.floor(this.time * WALL_FPS);
     for (const r of this.rows) r.sprite.texture = r.frames[f % r.frames.length];
   }
 
   destroy() {
     this.floor.destroy({ children: true });
+    this.light.destroy({ children: true });
     for (const s of this.walls) s.destroy();
     for (const t of this.owned) t.destroy(true);
     this.owned = [];

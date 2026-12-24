@@ -3,7 +3,10 @@
  * noise that repeats (tiles) or never does (whole maps).
  */
 import { Raster, type Color } from '../raster.ts';
+import { hash2 } from '../kit/noise.ts';
+import { smoothstep } from '../kit/geom.ts';
 
+export { hash2 };
 export { Raster, rnd, hashSeed, tint, type Color, type Rnd } from '../raster.ts';
 
 /** the shadow of everything: purple-dark, never black */
@@ -13,10 +16,7 @@ export const clamp = (v: number, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v)
 /** the remainder, never negative */
 export const mod = (a: number, n: number) => ((a % n) + n) % n;
 /** 0 below `a`, 1 above `b`, soft in between */
-export const smooth = (a: number, b: number, v: number) => {
-  const t = clamp((v - a) / (b - a));
-  return t * t * (3 - 2 * t);
-};
+export const smooth = smoothstep;
 
 export const mix = (a: Color, b: Color, k: number): Color => {
   const ch = (s: number) => {
@@ -96,15 +96,6 @@ export function quarter(src: Raster, turns: number): Raster {
   return r;
 }
 
-/** Whole numbers → 0 … 1, the same everywhere. */
-export function hash(x: number, y: number, seed: number): number {
-  let h =
-    Math.imul(x | 0, 0x27d4eb2d) ^ Math.imul(y | 0, 0x165667b1) ^ Math.imul(seed | 0, 0x9e3779b1);
-  h = Math.imul(h ^ (h >>> 15), 0x85ebca6b);
-  h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
-  return ((h ^ (h >>> 16)) >>> 0) / 4294967296;
-}
-
 /** The nearest stone of a cell pattern. */
 export interface Cell {
   /** px to its middle, and how much further the next one is (0: on the joint between both) */
@@ -141,7 +132,7 @@ export class Field {
       i = ((i % n) + n) % n;
       j = ((j % n) + n) % n;
     }
-    return hash(i, j, seed);
+    return hash2(i, j, seed);
   }
 
   private smoothAt(x: number, y: number, cell: number, seed: number) {

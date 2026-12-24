@@ -15,7 +15,7 @@ import {
   SHADE,
   TAU,
   bayer,
-  hash,
+  hash2,
   hashSeed,
   mix,
   mod,
@@ -77,8 +77,8 @@ function worn(d: Raster, r: Rnd, x: number, y: number, w: number, h: number, c: 
   const seed = r.int(0, 1e6);
   for (let j = y; j < y + h; j++)
     for (let i = x; i < x + w; i++) {
-      const q = hash(i, j, seed);
-      if (q > 0.95 || (hash(i >> 1, j >> 1, seed + 1) > 0.95 && q > 0.2)) continue;
+      const q = hash2(i, j, seed);
+      if (q > 0.95 || (hash2(i >> 1, j >> 1, seed + 1) > 0.95 && q > 0.2)) continue;
       d.over(i, j, q > 0.7 ? mix(c, SHADE, 0.1) : c, 0.92);
     }
 }
@@ -208,7 +208,7 @@ export const DECALS = {
           const y = 5 + o + bend * k * k + (bend < 0 ? -bend : 0);
           for (let v = 0; v < 5; v++) {
             const a = Math.min(1, k * 3) * (v === 0 || v === 4 ? 0.3 : 0.55);
-            if (hash(x >> 2, v + o, 5) > 0.12) d.over(x, y + v, SHADE, a);
+            if (hash2(x >> 2, v + o, 5) > 0.12) d.over(x, y + v, SHADE, a);
           }
         }
     },
@@ -282,7 +282,7 @@ export const DECALS = {
         d.over(
           x,
           y,
-          film && hash(x >> 1, y >> 1, seed) > 0.25 ? mix(0x241434, film, 0.5) : 0x1c1030,
+          film && hash2(x >> 1, y >> 1, seed) > 0.25 ? mix(0x241434, film, 0.5) : 0x1c1030,
           0.85,
         );
       });
@@ -443,7 +443,7 @@ export const DECALS = {
       for (let y = 2; y < d.h - 2; y++) {
         const w = y < d.h * 0.5 ? y - 1 : d.w * 0.16;
         for (let x = Math.ceil(m - w); x < m + w; x++)
-          if (hash(x, y, seed) < 0.92) d.over(x, y, c, 0.9);
+          if (hash2(x, y, seed) < 0.92) d.over(x, y, c, 0.9);
       }
     },
   },
@@ -457,7 +457,7 @@ export const DECALS = {
       for (let y = 0; y < d.h; y++)
         for (let x = 0; x < d.w; x++) {
           const on = mod(x + y, 8) < 4;
-          if (hash(x, y, seed) < 0.94) d.over(x, y, on ? c : 0x241a33, 0.92);
+          if (hash2(x, y, seed) < 0.94) d.over(x, y, on ? c : 0x241a33, 0.92);
         }
     },
   },
@@ -494,7 +494,7 @@ export const DECALS = {
       const s = d.w / 2;
       const seed = r.int(0, 1e6);
       const chalk = (x: number, y: number) => {
-        const q = hash(Math.round(x), Math.round(y), seed);
+        const q = hash2(Math.round(x), Math.round(y), seed);
         if (q < 0.86) d.over(Math.round(x), Math.round(y), c, q > 0.5 ? 0.95 : 0.7);
       };
       for (const f of [s - 1.5, s - 6])
@@ -536,7 +536,7 @@ export const DECALS = {
             [0, i],
             [12, i],
           ])
-            if (hash(x + u, y + v, seed) < 0.88) d.over(x + u, y + v, c, 0.85);
+            if (hash2(x + u, y + v, seed) < 0.88) d.over(x + u, y + v, c, 0.85);
         d.over(x + 6, y + 4, c, 0.8);
         for (let k = 4; k < 9; k++) d.over(x + 6, y + k, c, 0.8);
       };

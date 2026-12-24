@@ -10,7 +10,7 @@
  * What stands on the floor is sorted by its foot: whoever is behind a wall is hidden by it.
  */
 import { C } from '../models/palette.ts';
-import { Field, Raster, SHADE, hash, mix, mod, ramp, tones, vary, type Color } from './paint.ts';
+import { Field, Raster, SHADE, hash2, mix, mod, ramp, tones, vary, type Color } from './paint.ts';
 import { AROUND, E, N, NE, NW, S, SE, SW, TILE, W } from './tiles.ts';
 
 /** how far a block reaches up into the cell above = how high its front face is */
@@ -71,7 +71,7 @@ function bricks(
   const u = x + (mod(row, 2) * w) / 2;
   const [i, j] = [mod(u, w), mod(y, h)];
   if (i === w - 1 || j === h - 1) return joint;
-  const id = hash(
+  const id = hash2(
     l.f.period ? mod(Math.floor(u / w), l.f.period / w) : Math.floor(u / w),
     row,
     l.f.seed,
@@ -323,7 +323,7 @@ const serverRack: WallSet = {
     if (v === 0) {
       if (u > 8 && u < 14 && u % 2) {
         const id = f.pick(Math.floor(x / 2), unit, 16, 6);
-        const on = hash(Math.floor(id * 1e6), frame, 9) > 0.45;
+        const on = hash2(Math.floor(id * 1e6), frame, 9) > 0.45;
         const c = id < 0.45 ? 0x6fff7a : id < 0.75 ? neon[0] : C.orange;
         return on ? c : mix(c, 0x1d1833, 0.72);
       }

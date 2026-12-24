@@ -16,7 +16,7 @@ import {
   Raster,
   SHADE,
   clamp,
-  hash,
+  hash2,
   mix,
   mod,
   ramp,
@@ -1103,7 +1103,7 @@ function paintRim(
     const top = [1, 2, 3, 4].find((d) => at(x, y - d) > k);
     const line = top ? 9 : near;
     if (line === 1) out.over(x, y, mat.liquid.foam, 0.85);
-    else if (line === 3 && hash(x >> 1, y >> 1, 3) > 0.35) out.over(x, y, mat.liquid.foam, 0.35);
+    else if (line === 3 && hash2(x >> 1, y >> 1, 3) > 0.35) out.over(x, y, mat.liquid.foam, 0.35);
     return;
   }
   if (!mat) return;
@@ -1154,7 +1154,7 @@ export function paintGround(
     (i, j, k) => {
       const n = LIST[k].variants - 1;
       const plain = LIST[k].liquid ? 0.3 : clamp(1 - share * (LIST[k].busy ?? 1), 0, 0.99);
-      const q = hash(i, j, seed + 3);
+      const q = hash2(i, j, seed + 3);
       return [
         q < plain || !n ? 0 : 1 + (Math.floor(((q - plain) / (1 - plain)) * n) % n),
         Math.floor(q * 1e9),
@@ -1188,7 +1188,7 @@ export function materialTile(id: MaterialId, o: TileOptions = {}): Raster {
     (i, j) => {
       const n = LIST[k].variants - 1;
       if (size === 1) return [v, seed * 97 + v * 13];
-      const q = hash(i, j, seed + v * 31 + 3);
+      const q = hash2(i, j, seed + v * 31 + 3);
       return [n && q > 0.5 ? 1 + (Math.floor(q * 97) % n) : 0, Math.floor(q * 1e9)];
     },
     false,

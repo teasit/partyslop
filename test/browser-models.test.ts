@@ -3,6 +3,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import sharp from 'sharp';
+import { BACKDROPS } from '../shared/backdrops/themes/index.ts';
+import { THEME_IDS } from '../shared/pixels/themes.ts';
 import { MOOD_NAMES } from '../shared/scenery/index.ts';
 import { packIds, loadPacks } from '../scripts/model-packs.ts';
 import { skip, useBrowser } from './browser-kit.ts';
@@ -48,6 +50,17 @@ test('browser: every mood of the 3D kit is drawn', { skip }, async () => {
     ctx,
     MOOD_NAMES.map((m) => `/preview.html?models=basics&still&mood=${m}`),
   );
+  await ctx.close();
+});
+
+// LevelView, FxPlayer and BackdropView on a real PixiJS stage
+test('browser: levels, effects and backdrops of the 2D kit are drawn', { skip }, async () => {
+  const ctx = await b.context();
+  await openAll(ctx, [
+    ...THEME_IDS.map((id) => `/preview.html?still&level=${id}`),
+    '/preview.html?still&fx=',
+    ...Object.keys(BACKDROPS).map((id) => `/preview.html?still&backdrop=${id}`),
+  ]);
   await ctx.close();
 });
 

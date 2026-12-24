@@ -25,7 +25,7 @@ import { FxPlayer, LevelView } from '/js/common/pixel-stage.js';
 const rows = ['########', '#..,,..#', '#..~~..#', '#......#', '########'];
 // in start() of a Stage2D (one unit = one pixel, scale the world container):
 const level = new LevelView({ theme: 'castle', rows, seed: 3 });
-world.addChild(level.floor, objects, fx); // fx = new FxPlayer()
+world.addChild(level.floor, objects, level.light, fx); // fx = new FxPlayer()
 objects.addChild(...level.walls); // objects.sortableChildren = true; figures: zIndex = their foot y
 fx.play('explosion', x, y);
 // in frame(dt): level.update(dt); fx.update(dt);   in destroy(): level.destroy(); fx.destroy();
@@ -35,8 +35,9 @@ fx.play('explosion', x, y);
 rows with `readLevel(def).blocked(x, y)`. Decals (`decals: [{ id: 'rug', x: 4, y: 2.5 }]`) and lamps
 count in cells; the theme's litter lies around by itself (`litter: 0` turns it off).
 
-Light is up to the game: lay a `darkness` picture over the world (repainted in every frame: `coarse: 4`,
-scaled up), or put `lightCanvas` sprites with the blend mode "add" on lamps.
+`level.light` is the light of the theme: its night and fog, the lamps of the level (they flicker) and
+dark corners. Leave it out for light of your own: lay a `darkness` picture over the world (repainted in
+every frame: `coarse: 4`, scaled up), and put `lightCanvas` sprites with the blend mode "add" on lamps.
 
 ## Single parts
 
@@ -44,7 +45,7 @@ scaled up), or put `lightCanvas` sprites with the blend mode "add" on lamps.
 // a floor of your own: any function from cell to material
 const ground = paintGround(26, 14, (x, y) => (pond(x, y) ? 'water' : 'grass'), seed);
 ground.lay(decal('scorch', { seed: 2 }), 200, 120);
-const canvas = rasterCanvas(ground); // /js/common/pixel-art.js
+const canvas = rasterCanvas(ground); // /js/common/raster-canvas.js
 
 // tiles for a tile map or a TilingSprite
 tileCanvas('metal', { variant: 3 });

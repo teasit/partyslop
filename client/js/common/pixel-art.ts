@@ -14,22 +14,7 @@ import { lightCircle, lightCone, type LightOptions } from '/shared/pixels/light.
 import { edgeTile, materialTile, type EdgeOptions, type MaterialId } from '/shared/pixels/tiles.js';
 import type { TileOptions } from '/shared/pixels/tiles.js';
 import { wallTile, type WallId, type WallOptions } from '/shared/pixels/walls.js';
-
-/** A picture of the kit as a new canvas (for what is painted once: `paintGround`, `buildLevel`). */
-export function rasterCanvas(r: {
-  w: number;
-  h: number;
-  data: Uint8ClampedArray;
-}): HTMLCanvasElement {
-  const c = document.createElement('canvas');
-  c.width = r.w;
-  c.height = r.h;
-  const g = c.getContext('2d')!;
-  const img = g.createImageData(r.w, r.h);
-  img.data.set(r.data);
-  g.putImageData(img, 0, 0);
-  return c;
-}
+import { rasterCanvas } from './raster-canvas.js';
 
 const cache = new Map<string, unknown>();
 /** What `make` gave for this name and these options the first time. */

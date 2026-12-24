@@ -44,7 +44,7 @@ back.draw(ctx, { x: cameraX, t: seconds }); // every frame, first
 ```ts
 import { paintTerrain } from '/shared/backdrops/terrain.js';
 import { TERRAINS } from '/shared/backdrops/materials.js';
-import { rasterCanvas } from '/js/common/backdrop.js';
+import { rasterCanvas } from '/js/common/raster-canvas.js';
 
 const mask = new Uint8Array(w * h); // 1 = solid
 const ground = paintTerrain(mask, w, h, TERRAINS.grass, seed);
