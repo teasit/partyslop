@@ -157,7 +157,7 @@ function Invest({ data: d, api }: Props<'invest'>) {
 
 function Raised({ data: d, api }: Props<'raised'>) {
   const { t, audio } = api;
-  useOnce(() => (d.raised > 0 ? audio.fanfare() : audio.ding()));
+  useOnce(() => (d.raised > 0 ? audio.win() : audio.oops()));
   const p = api.player(d.presenter);
   return (
     <div class="ts-tv">
@@ -181,7 +181,8 @@ function Reveal({ data: d, api }: Props<'reveal'>) {
   const r = d.reveal;
   useOnce(() => {
     audio.ding();
-    const h = setTimeout(() => (d.tier.multiplier >= 3 ? audio.fanfare() : audio.ding()), 1200);
+    const m = d.tier.multiplier;
+    const h = setTimeout(() => (m >= 3 ? audio.win() : m >= 1 ? audio.ding() : audio.oops()), 1200);
     return () => clearTimeout(h);
   });
   return (
@@ -248,7 +249,7 @@ function Reveal({ data: d, api }: Props<'reveal'>) {
 
 function Final({ data: d, api }: Props<'final'>) {
   const { t, audio } = api;
-  useOnce(() => audio.fanfare());
+  useOnce(() => audio.roundOver());
   return (
     <div class="ts-tv">
       <div class="ts-scene">

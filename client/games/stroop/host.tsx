@@ -81,7 +81,7 @@ function Show({ data: d, api }: Props<'sign'>) {
   }, []);
   useGameEvent<Ev>(() => audio.pop());
   useEffect(() => {
-    if (d.answer) (d.fastest ? audio.ding : audio.buzzer).call(audio);
+    if (d.answer) (d.fastest ? audio.ding : audio.oops).call(audio);
   }, [d.answer]);
   return <Board d={d} api={api} />;
 }

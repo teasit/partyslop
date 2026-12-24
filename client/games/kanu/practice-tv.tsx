@@ -78,7 +78,7 @@ export function training(root: HTMLElement, d: View, api: HostApi<KanuTypes>) {
     const now = api.serverNow();
     const wait = Math.ceil((view.goAt - now) / 1000);
     const go = wait <= 0;
-    if (go && !went) api.audio.fanfare();
+    if (go && !went) api.audio.ding();
     went = go;
     const left = Math.max(0, Math.ceil((view.endsAt - now) / 1000));
     clock.textContent = go

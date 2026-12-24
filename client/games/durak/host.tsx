@@ -184,7 +184,7 @@ function TableScreen({ data: x, api }: Props<'table'>) {
       audio.flip();
       showFlash(eventText(api, e), 'transfer', 1600);
     } else if (e.e === 'beaten') audio.coin();
-    else if (e.e === 'out') audio.fanfare();
+    else if (e.e === 'out') audio.win();
     else if (e.e === 'caught' || e.e === 'false_alarm') {
       audio[e.e === 'caught' ? 'alarm' : 'buzzer']();
       showFlash(eventText(api, e), e.e, 2500);

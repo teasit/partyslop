@@ -316,7 +316,7 @@ function Verdict({ data: d, api }: Props<'verdict'>) {
     const h = setTimeout(() => {
       setTold(true);
       if (d.out) audio.whoosh();
-      else audio.sad();
+      else audio.roundOver();
     }, 2800);
     return () => clearTimeout(h);
   });
@@ -370,7 +370,7 @@ function End({ data: d, api }: Props<'end'>) {
   const { t, audio } = api;
   useOnce(() => {
     audio.setIntensity(0.2);
-    audio.fanfare();
+    audio.win();
   });
   const group = (role: Reveal['role']) => (
     <div class={`panel zv-group ${role}`}>

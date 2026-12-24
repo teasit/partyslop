@@ -166,7 +166,7 @@ function Play({ data: x, api }: Props<'play'>) {
     else if (e.e === 'move') audio.click();
     else if (e.e === 'mill') audio.ding();
     else if (e.e === 'remove') audio.whoosh();
-    else if (e.e === 'over') audio.fanfare();
+    else if (e.e === 'over') e.winner ? audio.win() : audio.roundOver();
   });
   const n = x.boards.length;
   const running = x.boards.filter((b) => !b.result).length;

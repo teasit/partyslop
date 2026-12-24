@@ -32,6 +32,26 @@ const SFX_VOL = 0.9;
 /** how long ducking for speech takes (seconds) */
 const DUCK_SEC = 0.3;
 
+/**
+ * The jingles that say how something ended, by weight. Only one sounds at a time (see
+ * Chip.jingle): a heavier or newer one cuts what plays, a lighter one is left out. So a game may
+ * just play what fits each event – "you're out" and "you won" in the same moment don't mix.
+ * docs/dev/sound-design.md says which one to use when.
+ */
+const JINGLES = {
+  oops: 1,
+  buzzer: 1,
+  achievement: 1,
+  roundOver: 2,
+  win: 2,
+  sad: 3,
+  fanfare: 3,
+} as const;
+/** the same jingle again within this time (seconds) is one event heard twice */
+const JINGLE_AGAIN = 0.3;
+/** how long a jingle that is cut takes to fade out (seconds) */
+const JINGLE_CUT = 0.03;
+
 /** The music that is playing: a song, or a playlist moving through its tracks. */
 interface Music {
   name: string;
@@ -105,6 +125,9 @@ export class Chip extends Synth<AudioContext> {
   private ducked = 1;
   /** a phone in the background: no sound (see hold) */
   private held = false;
+  /** the jingle that sounds (see jingle): its own gain, so that it can be cut */
+  private jingling: { name: keyof typeof JINGLES; at: number; end: number; out: GainNode } | null =
+    null;
   /** <audio> elements for speech, started in unlock() like the music's */
   private speech: HTMLAudioElement[] = [];
 
@@ -820,10 +843,20 @@ export class Chip extends Synth<AudioContext> {
       wave = 'square',
       vol = 0.15,
       dur = null,
-    }: { step?: number; wave?: OscillatorType | 'pulse'; vol?: number; dur?: number | null } = {},
+      t = null,
+      bus = null,
+    }: {
+      step?: number;
+      wave?: OscillatorType | 'pulse';
+      vol?: number;
+      dur?: number | null;
+      /** start (AudioContext time), default now */
+      t?: number | null;
+      bus?: AudioNode | null;
+    } = {},
   ) {
     if (!this.ctx) return;
-    const t0 = this.ctx.currentTime + 0.01;
+    const t0 = t ?? this.ctx.currentTime + 0.01;
     notes.forEach(
       (n, i) =>
         n &&
@@ -833,8 +866,36 @@ export class Chip extends Synth<AudioContext> {
           dur: dur || step * 1.2,
           wave: wave === 'pulse' ? this.pulse25 : wave,
           vol,
+          bus,
         }),
     );
+  }
+
+  /**
+   * Plays one of the JINGLES on a gain of its own, `sec` long, `wait` seconds from now – unless a
+   * heavier one sounds. What sounds is cut. `play` gets the start time and the bus.
+   */
+  private jingle(
+    name: keyof typeof JINGLES,
+    sec: number,
+    play: (t0: number, bus: GainNode) => void,
+    wait = 0,
+  ) {
+    const c = this.ctx;
+    if (!c) return;
+    const now = c.currentTime;
+    const on = this.jingling;
+    if (on && now < on.end) {
+      if (JINGLES[name] < JINGLES[on.name]) return;
+      if (name === on.name && now - on.at < JINGLE_AGAIN) return;
+      on.out.gain.setTargetAtTime(0, now, JINGLE_CUT / 3);
+      setTimeout(() => on.out.disconnect(), 200);
+    }
+    const out = c.createGain();
+    out.connect(this.sfxBus);
+    const t0 = now + 0.02 + Math.max(0, Math.min(2, wait));
+    this.jingling = { name, at: now, end: t0 + sec, out };
+    play(t0, out);
   }
 
   blip() {
@@ -865,7 +926,9 @@ export class Chip extends Synth<AudioContext> {
     this.seq([83, 88], { step: 0.07, vol: 0.12, dur: 0.25 });
   }
   achievement() {
-    this.seq([72, 76, 79, 84, 88, 91, 96], { step: 0.045, wave: 'pulse', vol: 0.11 });
+    this.jingle('achievement', 0.4, (t, bus) =>
+      this.seq([72, 76, 79, 84, 88, 91, 96], { step: 0.045, wave: 'pulse', vol: 0.11, t, bus }),
+    );
   }
 
   pop() {
@@ -881,10 +944,77 @@ export class Chip extends Synth<AudioContext> {
     });
   }
 
+  /** Wrong, or the time is up: harsh. For a small mishap see oops(). */
   buzzer() {
-    if (!this.ctx) return;
-    this.tone({ freq: 98, dur: 0.6, vol: 0.18, wave: 'sawtooth' });
-    this.tone({ freq: 104, dur: 0.6, vol: 0.12, wave: 'square' });
+    this.jingle('buzzer', 0.6, (t, bus) => {
+      this.tone({ freq: 98, t, dur: 0.6, vol: 0.18, wave: 'sawtooth', bus });
+      this.tone({ freq: 104, t, dur: 0.6, vol: 0.12, wave: 'square', bus });
+    });
+  }
+
+  /** A small mishap (gutter ball, nobody knew it, time ran out): two short falling notes. */
+  oops() {
+    this.jingle('oops', 0.45, (t, bus) => {
+      this.tone({ freq: midi(67), t, dur: 0.14, wave: this.pulse25, vol: 0.12, bus });
+      this.tone({
+        freq: midi(63),
+        slide: midi(60),
+        t: t + 0.15,
+        dur: 0.28,
+        wave: this.pulse25,
+        vol: 0.12,
+        bus,
+      });
+    });
+  }
+
+  /**
+   * Somebody won a round, a duel, a flight …: a short, bright run up to a chord. The end of the
+   * whole game is the podium's fanfare(). `wait` (seconds): after the explosion that decided it.
+   */
+  win(wait = 0) {
+    this.jingle(
+      'win',
+      1,
+      (t, bus) => {
+        this.seq([67, 72, 76], { step: 0.09, wave: 'pulse', vol: 0.14, t, bus });
+        for (const n of [72, 76, 79])
+          this.tone({
+            freq: midi(n),
+            t: t + 0.28,
+            dur: 0.65,
+            wave: n === 79 ? this.pulse25 : 'square',
+            vol: n === 79 ? 0.12 : 0.05,
+            bus,
+          });
+        this.tone({ freq: midi(48), t: t + 0.28, dur: 0.6, wave: 'triangle', vol: 0.26, bus });
+      },
+      wait,
+    );
+  }
+
+  /**
+   * A round is over and nobody won it (a draw, everybody out, playing alone): a calm close, neither
+   * happy nor sad. `wait`: like win().
+   */
+  roundOver(wait = 0) {
+    this.jingle(
+      'roundOver',
+      0.9,
+      (t, bus) => {
+        this.seq([79, 74], { step: 0.15, wave: 'triangle', vol: 0.22, t, bus });
+        for (const n of [60, 67, 72])
+          this.tone({
+            freq: midi(n),
+            t: t + 0.32,
+            dur: 0.55,
+            wave: 'triangle',
+            vol: n === 60 ? 0.2 : 0.13,
+            bus,
+          });
+      },
+      wait,
+    );
   }
 
   drumroll(sec = 1.6) {
@@ -896,47 +1026,60 @@ export class Chip extends Synth<AudioContext> {
     this.kick(t0 + sec, 0.7);
   }
 
+  /** The whole game is won (the podium) – or something as rare as a perfect strike streak. */
   fanfare() {
-    if (!this.ctx) return;
-    const t0 = this.ctx.currentTime + 0.02;
-    const notes = [
-      [67, 0],
-      [67, 0.12],
-      [67, 0.24],
-      [72, 0.36],
-      [0, 0],
-      [76, 0.72],
-      [79, 0.96],
-    ];
-    for (const [n, at] of notes)
-      if (n) this.tone({ freq: midi(n), t: t0 + at, dur: 0.22, wave: this.pulse25, vol: 0.15 });
-    for (const n of [72, 76, 79, 84])
-      this.tone({
-        freq: midi(n),
-        t: t0 + 1.2,
-        dur: 1.4,
-        wave: n === 84 ? this.pulse25 : 'square',
-        vol: 0.07,
-        vibrato: true,
-      });
-    this.tone({ freq: midi(48), t: t0 + 1.2, dur: 1.4, wave: 'triangle', vol: 0.35 });
-    this.noise({ t: t0 + 1.2, dur: 1, vol: 0.15, hp: 5000 });
+    this.jingle('fanfare', 2.6, (t0, bus) => {
+      const notes = [
+        [67, 0],
+        [67, 0.12],
+        [67, 0.24],
+        [72, 0.36],
+        [76, 0.72],
+        [79, 0.96],
+      ];
+      for (const [n, at] of notes)
+        this.tone({ freq: midi(n), t: t0 + at, dur: 0.22, wave: this.pulse25, vol: 0.15, bus });
+      for (const n of [72, 76, 79, 84])
+        this.tone({
+          freq: midi(n),
+          t: t0 + 1.2,
+          dur: 1.4,
+          wave: n === 84 ? this.pulse25 : 'square',
+          vol: 0.07,
+          vibrato: true,
+          bus,
+        });
+      this.tone({ freq: midi(48), t: t0 + 1.2, dur: 1.4, wave: 'triangle', vol: 0.35, bus });
+      this.noise({ t: t0 + 1.2, dur: 1, vol: 0.15, hp: 5000, bus });
+    });
   }
 
+  /**
+   * The whole game is lost, and that is the joke (the Durak): a long sad trombone. Never for one
+   * player going out while the others play on – that is a thud().
+   */
   sad() {
-    if (!this.ctx) return;
-    const t0 = this.ctx.currentTime + 0.02;
-    [67, 66, 65].forEach((n, i) =>
-      this.tone({ freq: midi(n), t: t0 + i * 0.42, dur: 0.38, wave: this.pulse25, vol: 0.12 }),
-    );
-    this.tone({
-      freq: midi(64),
-      slide: midi(62),
-      t: t0 + 1.26,
-      dur: 1.1,
-      wave: this.pulse25,
-      vol: 0.12,
-      vibrato: true,
+    this.jingle('sad', 2.4, (t0, bus) => {
+      [67, 66, 65].forEach((n, i) =>
+        this.tone({
+          freq: midi(n),
+          t: t0 + i * 0.42,
+          dur: 0.38,
+          wave: this.pulse25,
+          vol: 0.12,
+          bus,
+        }),
+      );
+      this.tone({
+        freq: midi(64),
+        slide: midi(62),
+        t: t0 + 1.26,
+        dur: 1.1,
+        wave: this.pulse25,
+        vol: 0.12,
+        vibrato: true,
+        bus,
+      });
     });
   }
 
@@ -993,7 +1136,10 @@ export class Chip extends Synth<AudioContext> {
     return sec;
   }
 
-  /** A dull, heavy thud: something soft hits the ground (a low sine drop plus a muffled bump). */
+  /**
+   * A dull, heavy thud: something soft hits the ground (a low sine drop plus a muffled bump).
+   * Somebody is out while the game goes on.
+   */
   thud() {
     if (!this.ctx) return;
     const t0 = this.ctx.currentTime;

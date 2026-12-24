@@ -211,16 +211,15 @@ function Lane({ data: x, api }: Props<'lane'>) {
           poseCanvas(api, p, r.pose),
         );
         if (
-          r.effect === 'strike' ||
           r.effect === 'double' ||
           r.effect === 'turkey' ||
           r.effect === 'hambone' ||
           r.effect === 'splitSpare'
         )
           audio.fanfare();
+        else if (r.effect === 'strike') audio.win();
         else if (r.effect === 'spare') audio.achievement();
-        else if (r.effect === 'gutter' || r.effect === 'miss') audio.sad();
-        else if (r.effect === 'nine' || r.effect === 'split') audio.buzzer();
+        else if (r.effect === 'gutter' || r.effect === 'miss' || r.effect === 'split') audio.oops();
         else audio.ding();
         later(() => {
           if (cur.current.last?.id === r.id && !cur.current.turn) setTvOn(true);
