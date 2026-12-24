@@ -7,7 +7,7 @@
 import { smooth } from './geom.ts';
 
 /** Integer hash of a lattice point → 0 … 1. */
-export function hash2(x: number, y: number, seed: number): number {
+export function hash2(x: number, y: number, seed = 0): number {
   let h = (Math.imul(x, 374761393) + Math.imul(y, 668265263) + Math.imul(seed, 1274126177)) | 0;
   h = Math.imul(h ^ (h >>> 13), 1274126177);
   h ^= h >>> 16;
