@@ -4,7 +4,7 @@
  * with WebAudio on the synth (audio/synth.ts): pulse/triangle oscillators and noise, NES style.
  * See docs/dev/audio-performance.md.
  */
-import { MUSIC_VOL, Synth, midi } from './audio/synth.ts';
+import { MUSIC_VOL, Synth, midi, type NoiseOptions, type ToneOptions } from './audio/synth.ts';
 import { PLAYLISTS, SONGS, trackSteps, type Playlist } from './audio/songs.ts';
 import {
   MusicPlayer,
@@ -834,6 +834,21 @@ export class Chip extends Synth<AudioContext> {
    */
   override kick(t: number, vol = 0.5) {
     super.kick(t, (vol * MUSIC_VOL) / SFX_VOL);
+  }
+
+  /**
+   * A start in the past means now. `t` is the context's time, so `t: 0` lies long ago in a running
+   * game: the sound would be over before it began, and nobody would hear it.
+   */
+  private soon(t: number | undefined) {
+    const now = this.ctx?.currentTime ?? 0;
+    return t === undefined ? now : Math.max(t, now);
+  }
+  override tone(o: ToneOptions) {
+    super.tone({ ...o, t: this.soon(o.t) });
+  }
+  override noise(o: NoiseOptions) {
+    super.noise({ ...o, t: this.soon(o.t) });
   }
 
   seq(

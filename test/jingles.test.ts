@@ -121,3 +121,38 @@ test('the end of a round: a win only if one side beat another', () => {
   assert.equal(end(['a', 'c'], 4, { a: 0, b: 0, c: 1, d: 1 }), 'over 0.35');
   assert.equal(end(['a', 'b'], 2, { a: 0, b: 0 }), 'over 0.35', 'one team alone');
 });
+
+test('a sound that starts in the past starts now (t: 0 in a running game was silent)', () => {
+  // Node has no WebAudio: the synth only asks whether a wave is one of these
+  (globalThis as { PeriodicWave?: unknown }).PeriodicWave ??= class {};
+  const chip = new Chip();
+  const starts: number[] = [];
+  const param = {
+    value: 0,
+    setValueAtTime() {},
+    exponentialRampToValueAtTime() {},
+    linearRampToValueAtTime() {},
+  };
+  const node = () => ({
+    gain: param,
+    frequency: param,
+    connect: (to: unknown) => to,
+    setPeriodicWave() {},
+    start: (t: number) => starts.push(t),
+    stop() {},
+  });
+  Object.assign(chip, {
+    ctx: {
+      currentTime: 30,
+      createBufferSource: node,
+      createBiquadFilter: node,
+      createGain: node,
+      createOscillator: node,
+    },
+  });
+  chip.noise({ t: 0, dur: 0.4 });
+  chip.tone({ freq: 440, t: 0, dur: 0.1 });
+  chip.noise({ dur: 0.4 });
+  chip.tone({ freq: 440, t: 31, dur: 0.1 });
+  assert.deepEqual(starts, [30, 30, 30, 31]);
+});
