@@ -240,7 +240,7 @@ test/              node:test unit + e2e tests
 scripts/           bots.ts (simulated players), dev.ts (npm run dev), shoot.ts/.sh (TV screenshots),
                    check-content.ts (content checks), lang-status.ts (README language table),
                    avatars.ts (contact sheet of avatars wearing items), shop-art.ts (draws the shop items
-                   for women),
+                   for women), item-views.ts (their side and top pictures),
                    build-web.ts (bundles), test.ts + test-impact.ts (test runner, docs/dev/testing.md),
                    social-preview.ts + discord-banner.ts + demo-reel.ts (README image, Discord
                    bot banner, promo clip – see below)

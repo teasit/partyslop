@@ -6,6 +6,7 @@
 //   node scripts/avatars.ts --poses idle,happy --back arms-balloon
 //   node scripts/avatars.ts --gender female --views    a character, in all four views
 //   node scripts/avatars.ts --all hat                                 every item of a slot (or --all)
+//   node scripts/avatars.ts --all hat --views front,side --cols 4     … as a grid, only these views
 //
 // Writes shots/avatars.png (--out file). Each row: one look in every pose (× back side).
 import fs from 'node:fs';
@@ -16,8 +17,10 @@ import { ROOT, startServer } from '../test/helpers.ts';
 const args = process.argv.slice(2);
 let poses = ['idle', 'happy', 'angry'];
 let back = false;
-/** all four views of every look */
-let views = false;
+/** these views of every look (--views alone: all four) */
+let views: string[] = [];
+/** looks side by side */
+let cols = 1;
 /** the character of the looks: male | female */
 let gender = '';
 /** every item (of a slot) as its own row */
@@ -30,7 +33,11 @@ for (let i = 0; i < args.length; i++) {
   if (a === '--poses') poses = args[++i].split(',');
   else if (a === '--all') all = args[i + 1] && !args[i + 1].startsWith('--') ? args[++i] : '*';
   else if (a === '--back') back = true;
-  else if (a === '--views') views = true;
+  else if (a === '--views')
+    views = /^(front|side|back|top)\b/.test(args[i + 1] ?? '')
+      ? args[++i].split(',')
+      : ['front', 'side', 'back', 'top'];
+  else if (a === '--cols') cols = Number(args[++i]);
   else if (a === '--gender') gender = args[++i];
   else if (a === '--out') out = path.resolve(args[++i]);
   else if (a === '--scale') scale = Number(args[++i]);
@@ -48,7 +55,7 @@ try {
   await page.goto(`${srv.P}/preview.html`);
   await page.waitForFunction(() => !!(window as { __previewPixel?: unknown }).__previewPixel);
   await page.evaluate(
-    async ({ looks, poses, back, views, gender, scale, all }) => {
+    async ({ looks, poses, back, views, gender, scale, all, cols }) => {
       const { avatarEl, itemCatalog } = (window as unknown as { __previewPixel: any })
         .__previewPixel;
       const catalog: Map<string, { id: string; slot: string }> = await itemCatalog();
@@ -59,6 +66,8 @@ try {
       document.body.innerHTML = '';
       document.body.style.cssText =
         'background:#2a2440;margin:0;padding:8px;font:14px sans-serif;color:#fff';
+      if (cols > 1)
+        document.body.style.cssText += `;display:grid;grid-template-columns:repeat(${cols},max-content);gap:4px 18px`;
       for (const look of looks) {
         const equip: Record<string, string> = {};
         for (const id of look.split('+').filter(Boolean)) {
@@ -70,13 +79,9 @@ try {
         row.style.cssText = 'display:flex;gap:10px;align-items:flex-end;margin-bottom:6px';
         const label = document.createElement('div');
         label.textContent = look || '(nothing)';
-        label.style.cssText = 'flex:none;width:170px;word-break:break-all';
+        label.style.cssText = `flex:none;width:${cols > 1 ? 74 : 170}px;word-break:break-all`;
         row.append(label);
-        for (const facing of views
-          ? ['front', 'side', 'back', 'top']
-          : back
-            ? ['front', 'back']
-            : ['front']) {
+        for (const facing of views.length ? views : back ? ['front', 'back'] : ['front']) {
           for (const pose of poses)
             row.append(
               avatarEl(
@@ -88,7 +93,7 @@ try {
         document.body.append(row);
       }
     },
-    { looks, poses, back, views, gender, scale, all },
+    { looks, poses, back, views, gender, scale, all, cols },
   );
   await page.waitForTimeout(1500);
   fs.mkdirSync(path.dirname(out), { recursive: true });

@@ -9,8 +9,8 @@
  *
  *   <name>.png          the picture seen from the front; `frames` pictures side by side when animated
  *   <name>.back.png     seen from behind (else: the mirrored front; glasses: hidden)
- *   <name>.side.png     seen from the side, facing right (else: made from the front, see
- *                       client/js/avatar/fallback.ts)
+ *   <name>.side.png     seen from the side, facing right (else: made from the front and the
+ *                       back, see shared/avatar/views.ts)
  *   <name>.top.png      seen from above, the face down (else: made from the front)
  *   <name>.pattern.png  arm skins and trousers: tiled over the arms / legs
  *   <name>.json         name, price, tier, reward, placement (shared/itemfiles.ts)
