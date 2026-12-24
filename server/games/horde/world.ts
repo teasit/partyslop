@@ -5,11 +5,9 @@
  */
 import {
   buildMap,
-  distanceField,
-  lineFree,
   maxHpOf,
   packAngle,
-  solidAt,
+  solid,
   weaponsAt,
   xpFor,
   AIM_ASSIST,
@@ -61,6 +59,18 @@ import {
   type ZombieKind,
   type ZombieRow,
 } from '../../../shared/games/horde.ts';
+import { nearest } from '../../../shared/kit/geom.ts';
+import {
+  blockedAt,
+  distances,
+  flowStep,
+  lineFree,
+  tileOf,
+  type Grid,
+} from '../../../shared/kit/grid.ts';
+import { pickSpawn } from '../../../shared/kit/loot.ts';
+import { bodyBlocked, separate, slideMove } from '../../../shared/kit/move.ts';
+import { assistAim, flyShot, splash, volley } from '../../../shared/kit/projectiles.ts';
 
 export interface Survivor {
   pid: string;
@@ -160,13 +170,10 @@ const WALL_R = 0.45;
 const FIELD_MS = 250;
 /** zombies this close (tiles) with a free line go straight for the survivor */
 const CHASE = 2.5;
-const BULLET_STEP = 0.2;
 const HURT_MS = 150;
 const DROP: Record<PickupKind, number> = { med: 0.05, ammo: 0.09 };
 const MED_HP = 35;
 const AMMO_SHARE = 0.4;
-
-const wrap = (a: number) => Math.atan2(Math.sin(a), Math.cos(a));
 
 export interface WorldOpts {
   map: MapId;
@@ -181,6 +188,8 @@ export class World {
   tiles: Uint8Array;
   w: number;
   h: number;
+  /** the same tiles, as the kit wants them */
+  grid: Grid;
   difficulty: Difficulty;
   rand: () => number;
   survivors: Survivor[] = [];
@@ -206,6 +215,7 @@ export class World {
     this.tiles = this.map.tiles;
     this.w = this.map.w;
     this.h = this.map.h;
+    this.grid = { w: this.w, h: this.h, cells: this.tiles, solid };
     this.difficulty = difficulty;
     this.rand = random;
     this.field = new Int16Array(this.w * this.h);
@@ -348,46 +358,9 @@ export class World {
 
   // ------------------------------------------------------------------ movement
 
-  blocked(x: number, y: number, r: number): boolean {
-    for (let ty = Math.floor(y - r); ty <= Math.floor(y + r); ty++) {
-      for (let tx = Math.floor(x - r); tx <= Math.floor(x + r); tx++)
-        if (solidAt(this.tiles, this.w, this.h, tx, ty)) return true;
-    }
-    return false;
-  }
-
-  /**
-   * Moves a body by (dx, dy), one axis after the other (so it slides along walls), in steps
-   * shorter than its radius. Returns false when a wall stopped it.
-   */
+  /** Moves a body with walls to slide along; false when a wall stopped it. */
   move(e: { x: number; y: number }, dx: number, dy: number, r: number): boolean {
-    const n = Math.max(1, Math.ceil(Math.max(Math.abs(dx), Math.abs(dy)) / (r * 0.8)));
-    let free = true;
-    for (let k = 0; k < n; k++) {
-      const sx = dx / n,
-        sy = dy / n;
-      if (sx) {
-        const nx = e.x + sx;
-        if (!this.blocked(nx, e.y, r)) e.x = nx;
-        else {
-          free = false;
-          const snap = sx > 0 ? Math.floor(nx + r) - r - 1e-3 : Math.floor(nx - r) + 1 + r + 1e-3;
-          if (!this.blocked(snap, e.y, r) && Math.abs(snap - e.x) <= Math.abs(sx) + 1e-6)
-            e.x = snap;
-        }
-      }
-      if (sy) {
-        const ny = e.y + sy;
-        if (!this.blocked(e.x, ny, r)) e.y = ny;
-        else {
-          free = false;
-          const snap = sy > 0 ? Math.floor(ny + r) - r - 1e-3 : Math.floor(ny - r) + 1 + r + 1e-3;
-          if (!this.blocked(e.x, snap, r) && Math.abs(snap - e.y) <= Math.abs(sy) + 1e-6)
-            e.y = snap;
-        }
-      }
-    }
-    return free;
+    return slideMove(this.grid, e, dx, dy, r);
   }
 
   moveSurvivor(s: Survivor, dt: number) {
@@ -410,24 +383,9 @@ export class World {
     return 1 + DMG_PER_LEVEL * (s.level - 1);
   }
 
-  /** The aim angle with a little help: a zombie close to the stick direction is aimed at. */
-  assisted(s: Survivor, angle: number, range: number): number {
-    let best = angle,
-      bestD = AIM_ASSIST;
-    for (const z of this.zombies) {
-      const dx = z.x - s.x,
-        dy = z.y - s.y;
-      const dist = Math.hypot(dx, dy);
-      if (dist > range) continue;
-      const a = Math.atan2(dy, dx);
-      // nearer zombies may be a bit further off the line (they are bigger on the screen)
-      const d = Math.abs(wrap(a - angle)) - Math.min(0.1, 0.25 / Math.max(1, dist));
-      if (d < bestD && lineFree(this.tiles, this.w, this.h, s.x, s.y, z.x, z.y)) {
-        bestD = d;
-        best = a;
-      }
-    }
-    return best;
+  /** Is the line between two bodies free (for shots and for the straight chase)? */
+  sees(a: { x: number; y: number }, b: { x: number; y: number }): boolean {
+    return lineFree(this.grid, a.x, a.y, b.x, b.y, 0.25);
   }
 
   fire(s: Survivor, now: number, ev: WorldEvent[]) {
@@ -435,7 +393,12 @@ export class World {
     const len = Math.hypot(s.ax, s.ay);
     if (len <= FIRE_DEAD) return;
     const w = WEAPON[s.weapon];
-    s.aim = this.assisted(s, Math.atan2(s.ay, s.ax), w.range);
+    // a little help: a zombie close to the stick direction is aimed at
+    s.aim = assistAim(s.x, s.y, Math.atan2(s.ay, s.ax), this.zombies, {
+      range: w.range,
+      cone: AIM_ASSIST,
+      visible: (z) => this.sees(s, z),
+    });
     if (now < s.nextShot) return;
     if (w.ammo && s.ammo[s.weapon] <= 0) {
       s.weapon = 'pistol';
@@ -445,23 +408,15 @@ export class World {
     s.nextShot = now + w.cd;
     if (w.ammo) s.ammo[s.weapon]--;
     const dmg = w.dmg * this.damageMul(s);
-    for (let i = 0; i < w.pellets; i++) {
-      const spread =
-        w.pellets > 1
-          ? (i / (w.pellets - 1) - 0.5) * w.spread + (this.rand() - 0.5) * 0.06
-          : (this.rand() - 0.5) * w.spread;
-      const a = s.aim + spread;
-      const speed = w.speed * (w.pellets > 1 ? 0.9 + this.rand() * 0.2 : 1);
-      const ox = s.x + Math.cos(a) * 0.35,
-        oy = s.y + Math.sin(a) * 0.35;
+    for (const v of volley(s.aim, w, this.rand)) {
       this.bullets.push({
         id: this.nextId++,
         owner: s.pid,
         w: s.weapon,
-        x: ox,
-        y: oy,
-        vx: Math.cos(a) * speed,
-        vy: Math.sin(a) * speed,
+        x: s.x + Math.cos(v.angle) * 0.35,
+        y: s.y + Math.sin(v.angle) * 0.35,
+        vx: v.vx,
+        vy: v.vy,
         left: w.range,
         dmg,
         pierce: w.pierce,
@@ -478,44 +433,20 @@ export class World {
   }
 
   moveBullets(dt: number, now: number, ev: WorldEvent[]) {
-    const keep: Bullet[] = [];
-    for (const b of this.bullets) {
-      const speed = Math.hypot(b.vx, b.vy);
-      let dist = Math.min(speed * dt, b.left);
-      let alive = true;
-      while (dist > 1e-6 && alive) {
-        const step = Math.min(BULLET_STEP, dist);
-        dist -= step;
-        b.left -= step;
-        b.x += (b.vx / speed) * step;
-        b.y += (b.vy / speed) * step;
-        if (solidAt(this.tiles, this.w, this.h, Math.floor(b.x), Math.floor(b.y))) {
-          // back to the last free point, so the launcher bursts in front of the wall
-          b.x -= (b.vx / speed) * step;
-          b.y -= (b.vy / speed) * step;
-          alive = false;
-          break;
-        }
-        for (const z of this.zombies) {
-          if (z.hp <= 0 || b.hit.has(z.id)) continue;
-          if (Math.hypot(z.x - b.x, z.y - b.y) > z.r + 0.08) continue;
-          b.hit.add(z.id);
-          if (WEAPON[b.w].splash) {
-            alive = false;
-            break;
-          }
+    this.bullets = this.bullets.filter((b) => {
+      const bursts = WEAPON[b.w].splash > 0;
+      const end = flyShot(b, dt, {
+        wall: (x, y) => blockedAt(this.grid, Math.floor(x), Math.floor(y)),
+        targets: this.zombies,
+        skip: (z) => z.hp <= 0,
+        onHit: (z) => {
+          if (bursts) return false;
           this.hurt(z, b.dmg, b.owner, now, ev);
-          if (--b.pierce <= 0) {
-            alive = false;
-            break;
-          }
-        }
-      }
-      if (b.left <= 1e-6) alive = false;
-      if (alive) keep.push(b);
-      else if (WEAPON[b.w].splash) this.burst(b, now, ev);
-    }
-    this.bullets = keep;
+        },
+      });
+      if (end && bursts) this.burst(b, now, ev);
+      return !end;
+    });
     this.zombies = this.zombies.filter((z) => z.hp > 0);
   }
 
@@ -523,12 +454,7 @@ export class World {
   burst(b: Bullet, now: number, ev: WorldEvent[]) {
     const r = WEAPON[b.w].splash;
     ev.push({ e: 'boom', x: b.x, y: b.y, r });
-    for (const z of this.zombies) {
-      if (z.hp <= 0) continue;
-      const d = Math.hypot(z.x - b.x, z.y - b.y) - z.r;
-      if (d > r) continue;
-      this.hurt(z, b.dmg * (1 - (0.5 * Math.max(0, d)) / r), b.owner, now, ev);
-    }
+    splash(this.zombies, b.x, b.y, r, (z, share) => this.hurt(z, b.dmg * share, b.owner, now, ev));
   }
 
   hurt(z: Zombie, dmg: number, by: string | null, now: number, ev: WorldEvent[]) {
@@ -578,7 +504,7 @@ export class World {
   }
 
   drop(kind: PickupKind, x: number, y: number, now: number) {
-    if (solidAt(this.tiles, this.w, this.h, Math.floor(x), Math.floor(y))) return;
+    if (blockedAt(this.grid, Math.floor(x), Math.floor(y))) return;
     this.pickups.push({ id: this.nextId++, kind, x, y, until: now + PICKUP_MS });
     this.pickupsChanged = true;
   }
@@ -590,15 +516,11 @@ export class World {
     const kind = this.queue.shift()!;
     // a gate not right next to the survivors, but not on the far side of the map either (if there is one)
     const alive = this.survivors.filter((s) => s.alive);
-    const near = (gx: number, gy: number) =>
-      Math.min(...alive.map((s) => Math.hypot(s.x - gx - 0.5, s.y - gy - 0.5)));
-    const far = this.map.gates.filter(([gx, gy]) => near(gx, gy) > 6);
-    const good = far.filter(([gx, gy]) => near(gx, gy) < 18);
-    const gates = good.length ? good : far.length ? far : this.map.gates;
-    const [gx, gy] = gates[Math.floor(this.rand() * gates.length)];
-    this.addZombie(kind, gx + 0.5, gy + 0.5, now);
+    const gates = this.map.gates.map(([x, y]) => ({ x: x + 0.5, y: y + 0.5 }));
+    const gate = pickSpawn(gates, alive, this.rand, { min: 6, max: 18 });
+    this.addZombie(kind, gate.x, gate.y, now);
     this.nextSpawnAt = now + this.spawnEvery * 1000 * (0.6 + this.rand() * 0.8);
-    if (kind === 'boss') ev.push({ e: 'summon', x: gx + 0.5, y: gy + 0.5 });
+    if (kind === 'boss') ev.push({ e: 'summon', ...gate });
   }
 
   addZombie(kind: ZombieKind, x: number, y: number, now: number): Zombie {
@@ -632,24 +554,12 @@ export class World {
 
   buildField(now: number) {
     this.fieldAt = now;
-    const from = this.survivors
-      .filter((s) => s.alive)
-      .map((s) => Math.floor(s.y) * this.w + Math.floor(s.x));
-    distanceField(this.tiles, this.w, this.h, from, this.field);
+    const from = this.survivors.filter((s) => s.alive).map((s) => tileOf(this.grid, s.x, s.y));
+    distances(this.grid, from, this.field);
   }
 
   nearest(x: number, y: number): Survivor | null {
-    let best: Survivor | null = null,
-      bd = Infinity;
-    for (const s of this.survivors) {
-      if (!s.alive) continue;
-      const d = Math.hypot(s.x - x, s.y - y);
-      if (d < bd) {
-        bd = d;
-        best = s;
-      }
-    }
-    return best;
+    return nearest(this.survivors, x, y, Infinity, (s) => s.alive);
   }
 
   /** Where a zombie wants to go: straight at a close survivor, else down the flow field. */
@@ -657,41 +567,8 @@ export class World {
     const s = this.nearest(z.x, z.y);
     if (!s) return null;
     const dist = Math.hypot(s.x - z.x, s.y - z.y);
-    if (dist < CHASE && lineFree(this.tiles, this.w, this.h, z.x, z.y, s.x, s.y))
-      return [s.x - z.x, s.y - z.y];
-    const tx = Math.floor(z.x),
-      ty = Math.floor(z.y);
-    const here = this.field[ty * this.w + tx];
-    if (here < 0) return [s.x - z.x, s.y - z.y];
-    let best = here,
-      bx = -1,
-      by = -1;
-    for (let dy = -1; dy <= 1; dy++) {
-      for (let dx = -1; dx <= 1; dx++) {
-        if (!dx && !dy) continue;
-        const nx = tx + dx,
-          ny = ty + dy;
-        if (solidAt(this.tiles, this.w, this.h, nx, ny)) continue;
-        // diagonal only when both sides are free (no cutting corners)
-        if (
-          dx &&
-          dy &&
-          (solidAt(this.tiles, this.w, this.h, tx + dx, ty) ||
-            solidAt(this.tiles, this.w, this.h, tx, ty + dy))
-        )
-          continue;
-        const d = this.field[ny * this.w + nx];
-        // a diagonal step counts a little more, so straight ways win a tie
-        const score = d + (dx && dy ? 0.4 : 0);
-        if (d >= 0 && score < best) {
-          best = score;
-          bx = nx;
-          by = ny;
-        }
-      }
-    }
-    if (bx < 0) return [s.x - z.x, s.y - z.y];
-    return [bx + 0.5 - z.x, by + 0.5 - z.y];
+    const next = dist < CHASE && this.sees(z, s) ? null : flowStep(this.grid, this.field, z.x, z.y);
+    return next ? [next[0] + 0.5 - z.x, next[1] + 0.5 - z.y] : [s.x - z.x, s.y - z.y];
   }
 
   moveZombie(z: Zombie, dt: number, now: number, ev: WorldEvent[]) {
@@ -715,7 +592,7 @@ export class World {
         const a = (i / BOSS_SUMMON_N) * Math.PI * 2 + this.rand();
         const x = z.x + Math.cos(a) * 1.3,
           y = z.y + Math.sin(a) * 1.3;
-        if (!this.blocked(x, y, 0.3)) this.addZombie('walker', x, y, now);
+        if (!bodyBlocked(this.grid, x, y, 0.3)) this.addZombie('walker', x, y, now);
       }
       ev.push({ e: 'summon', x: z.x, y: z.y });
     }
@@ -744,11 +621,7 @@ export class World {
     }
     if (now >= z.nextCharge) {
       const s = this.nearest(z.x, z.y);
-      if (
-        s &&
-        Math.hypot(s.x - z.x, s.y - z.y) < 9 &&
-        lineFree(this.tiles, this.w, this.h, z.x, z.y, s.x, s.y)
-      ) {
+      if (s && Math.hypot(s.x - z.x, s.y - z.y) < 9 && this.sees(z, s)) {
         z.windupUntil = now + BOSS_WINDUP_MS;
         return true;
       }
@@ -759,37 +632,11 @@ export class World {
 
   /** Zombies push each other apart, and out of the survivors. */
   separate() {
-    const zs = this.zombies;
-    for (let i = 0; i < zs.length; i++) {
-      const a = zs[i];
-      for (let j = i + 1; j < zs.length; j++) {
-        const b = zs[j];
-        const dx = b.x - a.x,
-          dy = b.y - a.y;
-        const min = (a.r + b.r) * 0.85;
-        if (Math.abs(dx) > min || Math.abs(dy) > min) continue;
-        const d = Math.hypot(dx, dy);
-        if (d >= min) continue;
-        const push = min - d;
-        const nx = d > 1e-4 ? dx / d : Math.cos(a.id),
-          ny = d > 1e-4 ? dy / d : Math.sin(a.id);
-        // the heavier one moves less
-        const wa = (b.r * b.r) / (a.r * a.r + b.r * b.r);
-        this.move(a, -nx * push * wa, -ny * push * wa, Math.min(a.r, WALL_R));
-        this.move(b, nx * push * (1 - wa), ny * push * (1 - wa), Math.min(b.r, WALL_R));
-      }
-      for (const s of this.survivors) {
-        if (!s.alive) continue;
-        const dx = a.x - s.x,
-          dy = a.y - s.y;
-        const min = a.r + PLAYER_R;
-        const d = Math.hypot(dx, dy);
-        if (d >= min) continue;
-        const nx = d > 1e-4 ? dx / d : 1,
-          ny = d > 1e-4 ? dy / d : 0;
-        this.move(a, nx * (min - d), ny * (min - d), Math.min(a.r, WALL_R));
-      }
-    }
+    separate(this.zombies, {
+      share: 0.85,
+      fixed: this.survivors.filter((s) => s.alive).map((s) => ({ x: s.x, y: s.y, r: PLAYER_R })),
+      shift: (z, dx, dy) => this.move(z, dx, dy, Math.min(z.r, WALL_R)),
+    });
   }
 
   bite(now: number, ev: WorldEvent[]) {

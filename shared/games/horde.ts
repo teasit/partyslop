@@ -9,6 +9,7 @@
  * Coordinates are in tiles: tile (x, y) covers [x, x + 1) × [y, y + 1), its centre is
  * (x + 0.5, y + 0.5); index = y × w + x.
  */
+import { blockedAt, distances, lineFree as gridLineFree } from '../kit/grid.ts';
 
 // ------------------------------------------------------------------ constants
 
@@ -342,8 +343,7 @@ export function solidAt(
   tx: number,
   ty: number,
 ): boolean {
-  if (tx < 0 || ty < 0 || tx >= w || ty >= h) return true;
-  return solid(tiles[ty * w + tx]);
+  return blockedAt({ w, h, cells: tiles, solid }, tx, ty);
 }
 
 /**
@@ -357,43 +357,12 @@ export function distanceField(
   from: number[],
   out?: Int16Array,
 ): Int16Array {
-  const d = out ?? new Int16Array(w * h);
-  d.fill(-1);
-  const q = new Int32Array(w * h);
-  let head = 0,
-    tail = 0;
-  for (const i of from) {
-    if (i < 0 || i >= w * h || d[i] >= 0 || solid(tiles[i])) continue;
-    d[i] = 0;
-    q[tail++] = i;
-  }
-  while (head < tail) {
-    const i = q[head++];
-    const x = i % w,
-      y = (i - x) / w;
-    const nd = d[i] + 1;
-    if (x > 0 && d[i - 1] < 0 && !solid(tiles[i - 1])) {
-      d[i - 1] = nd;
-      q[tail++] = i - 1;
-    }
-    if (x < w - 1 && d[i + 1] < 0 && !solid(tiles[i + 1])) {
-      d[i + 1] = nd;
-      q[tail++] = i + 1;
-    }
-    if (y > 0 && d[i - w] < 0 && !solid(tiles[i - w])) {
-      d[i - w] = nd;
-      q[tail++] = i - w;
-    }
-    if (y < h - 1 && d[i + w] < 0 && !solid(tiles[i + w])) {
-      d[i + w] = nd;
-      q[tail++] = i + w;
-    }
-  }
-  return d;
+  const free = from.filter((i) => i >= 0 && i < w * h && !solid(tiles[i]));
+  return distances({ w, h, cells: tiles, solid }, free, out);
 }
 
 /** Is the straight line from a to b free of solid tiles? (sampled every 0.25 tiles) */
-export function lineFree(
+export const lineFree = (
   tiles: ArrayLike<number>,
   w: number,
   h: number,
@@ -401,16 +370,7 @@ export function lineFree(
   ay: number,
   bx: number,
   by: number,
-): boolean {
-  const len = Math.hypot(bx - ax, by - ay);
-  const n = Math.max(1, Math.ceil(len / 0.25));
-  for (let k = 1; k < n; k++) {
-    const x = ax + ((bx - ax) * k) / n,
-      y = ay + ((by - ay) * k) / n;
-    if (solidAt(tiles, w, h, Math.floor(x), Math.floor(y))) return false;
-  }
-  return true;
-}
+): boolean => gridLineFree({ w, h, cells: tiles, solid }, ax, ay, bx, by, 0.25);
 
 /** angle (radians) ⇄ 0…63 on the wire */
 export const packAngle = (a: number) => ((Math.round((a / (Math.PI * 2)) * 64) % 64) + 64) % 64;
@@ -531,8 +491,7 @@ export type HordePlayerView =
 
 /** what the phone sends: the two sticks, and the weapon switch */
 export type HordeMsg =
-  | { a: 'in'; mx: number; my: number; ax: number; ay: number }
-  | { a: 'weapon'; d: number };
+  { a: 'in'; mx: number; my: number; ax: number; ay: number } | { a: 'weapon'; d: number };
 
 export type HordeHostEvent =
   | ({ e: 'tick' } & HordeTick)
