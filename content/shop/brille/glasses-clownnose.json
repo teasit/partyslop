@@ -1,0 +1,16 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Clownsnase (du bist gemeint)",
+    "en": "Clown nose (yes, you)"
+  },
+  "order": 4340,
+  "bevel": true,
+  "views": {
+    "back": false
+  },
+  "viewOffset": {
+    "side": [4, 0]
+  },
+  "offset": [0, 18]
+}

@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Schuhkartons (Größe passt schon)",
+    "en": "Shoeboxes (close enough)"
+  },
+  "order": 4990,
+  "bevel": true,
+  "pivot": [6, 9]
+}

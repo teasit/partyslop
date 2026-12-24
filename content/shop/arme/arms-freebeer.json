@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "name": {
+    "de": "„Freibier“-Schild (gelogen)",
+    "en": "“Free beer” sign (a lie)"
+  },
+  "tier": "rare",
+  "order": 4780,
+  "bevel": true,
+  "attach": "grip",
+  "pivot": [15, 28],
+  "rest": "high"
+}

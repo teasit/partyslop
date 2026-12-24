@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Aufziehschlüssel",
+    "en": "Wind-up key"
+  },
+  "tier": "rare",
+  "order": 4890,
+  "bevel": true,
+  "frames": 4,
+  "frameMs": 260,
+  "offset": [0, 6]
+}

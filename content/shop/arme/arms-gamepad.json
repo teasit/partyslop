@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Controller (Akku leer, daran lag’s)",
+    "en": "Controller (battery died, honest)"
+  },
+  "order": 4790,
+  "bevel": true,
+  "attach": "grip",
+  "pivot": [11, 9],
+  "depth": "front"
+}

@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Klammernder Krake",
+    "en": "Clingy octopus"
+  },
+  "tier": "epic",
+  "order": 4090,
+  "bevel": true,
+  "frames": 2,
+  "frameMs": 420,
+  "offset": [0, 22]
+}

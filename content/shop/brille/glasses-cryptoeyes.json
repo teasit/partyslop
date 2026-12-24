@@ -1,0 +1,14 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Kryptophase",
+    "en": "Crypto phase"
+  },
+  "tier": "rare",
+  "order": 4310,
+  "bevel": true,
+  "views": {
+    "back": false
+  },
+  "offset": [0, 11]
+}

@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Krokodil-Hausschuhe",
+    "en": "Crocodile slippers"
+  },
+  "order": 4980,
+  "bevel": true,
+  "pivot": [9, 11]
+}

@@ -1,0 +1,14 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Plastik-Vampirgebiss",
+    "en": "Plastic vampire teeth"
+  },
+  "order": 4400,
+  "bevel": true,
+  "views": {
+    "back": false
+  },
+  "fit": "mouth",
+  "offset": [0, 24]
+}

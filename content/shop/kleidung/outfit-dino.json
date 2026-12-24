@@ -1,0 +1,14 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Dino-Onesie",
+    "en": "Dino onesie"
+  },
+  "tier": "rare",
+  "order": 4450,
+  "limb": {
+    "sleeve": "#4ab86a",
+    "hand": "#4ab86a",
+    "legs": "#4ab86a"
+  }
+}

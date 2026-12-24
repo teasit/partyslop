@@ -325,6 +325,19 @@ export const SIDES: Record<string, Touch> = {
   },
 
   // ------------------------------------------------------------- glasses
+  'pants-flamingo': (p) => {
+    // the neck rises in front, the head looks ahead
+    const x = p.w - 7;
+    p.r(x, 4, 4, 14, '#ff7ab8');
+    p.r(x, 4, 1, 14, '#ffb0d4');
+    p.ell(x + 1, 4, 4, 3.6, '#ff7ab8');
+    p.r(x + 2, 3, 2, 2, '#1e1a28');
+    p.r(x + 5, 4, 2, 2, '#fff0f4');
+    p.r(x + 5, 6, 2, 2, '#1e1a28');
+  },
+  'glasses-hearteyes': noTemple(9),
+  'glasses-cryptoeyes': noTemple(9),
+  'glasses-beergoggles': noTemple(9),
   'glasses-monocle': (p, { front }) => {
     const gold = front.get(18, 3) ?? '#ffd23f';
     p.r(0, 0, p.w, p.h, null);

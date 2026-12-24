@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Zerrissene Jeans (Löcher kosten extra)",
+    "en": "Ripped jeans (holes cost extra)"
+  },
+  "order": 4550,
+  "offset": [0, 20],
+  "limb": {
+    "legs": "#4a76c0"
+  }
+}

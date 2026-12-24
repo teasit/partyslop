@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Wasserpistole (wird eh eskalieren)",
+    "en": "Water gun (this will escalate)"
+  },
+  "order": 4810,
+  "bevel": true,
+  "attach": "grip",
+  "pivot": [10, 13],
+  "depth": "front"
+}

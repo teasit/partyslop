@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Luftpolsterfolie (bitte ploppen)",
+    "en": "Bubble wrap (please pop)"
+  },
+  "order": 4520,
+  "wrap": 1,
+  "limb": {
+    "sleeve": "#c0e0f4"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Betonschuhe (Gruß vom Paten)",
+    "en": "Concrete shoes (regards, the Don)"
+  },
+  "order": 5070,
+  "bevel": true,
+  "pivot": [5, 10]
+}

@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Wischmopp (frisch ausgewrungen)",
+    "en": "Mop (freshly wrung out)"
+  },
+  "order": 4190,
+  "bevel": true,
+  "offset": [0, 38]
+}

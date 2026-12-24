@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Videocall-Schlafanzughose",
+    "en": "Video call pyjama bottoms"
+  },
+  "order": 4560,
+  "offset": [0, 20],
+  "limb": {
+    "legs": "#c83a4a"
+  }
+}

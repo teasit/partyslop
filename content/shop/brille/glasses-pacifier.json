@@ -1,0 +1,14 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Schnuller (Montagsmodell)",
+    "en": "Dummy (for Mondays)"
+  },
+  "order": 4370,
+  "bevel": true,
+  "views": {
+    "back": false
+  },
+  "fit": "mouth",
+  "offset": [0, 22]
+}

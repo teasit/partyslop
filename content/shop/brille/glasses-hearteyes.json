@@ -1,0 +1,16 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Schockverliebt",
+    "en": "Smitten"
+  },
+  "tier": "rare",
+  "order": 4300,
+  "bevel": true,
+  "frames": 2,
+  "views": {
+    "back": false
+  },
+  "frameMs": 380,
+  "offset": [0, 11]
+}

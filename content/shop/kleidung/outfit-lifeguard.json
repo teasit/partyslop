@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Bademeister (pfeift dich an)",
+    "en": "Pool attendant (whistles at you)"
+  },
+  "order": 4480,
+  "limb": {
+    "sleeve": "#ff80ff",
+    "hand": "#ff80ff"
+  }
+}

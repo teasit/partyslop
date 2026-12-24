@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Faultier huckepack",
+    "en": "Piggyback sloth"
+  },
+  "tier": "epic",
+  "order": 4900,
+  "bevel": true,
+  "offset": [0, 0]
+}

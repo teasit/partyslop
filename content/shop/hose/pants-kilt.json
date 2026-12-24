@@ -1,0 +1,14 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Kilt (Frag nicht, was drunter ist)",
+    "en": "Kilt (don’t ask what’s underneath)"
+  },
+  "order": 4680,
+  "offset": [0, 20],
+  "wrap": 2,
+  "skirt": 9,
+  "limb": {
+    "legs": "#ff80ff"
+  }
+}

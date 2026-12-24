@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Alles unter Kontrolle",
+    "en": "Everything is fine"
+  },
+  "tier": "epic",
+  "order": 4150,
+  "bevel": true,
+  "frames": 4,
+  "frameMs": 110,
+  "offset": [0, 27]
+}

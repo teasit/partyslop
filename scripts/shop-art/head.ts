@@ -18,7 +18,7 @@ type Paint = (p: Pic, frame: number) => void;
 /** A hat `w` wide with `above` rows over the head and `over` rows on it; x = 0 middle, y = 0 head top.
  * From behind it is the mirrored front, unless there is a `back`: a picture of its own, or colours
  * to change (null: not visible from there). */
-function hat(
+export function hat(
   id: string,
   de: string,
   en: string,
@@ -48,7 +48,7 @@ function hat(
 }
 
 /** The rim of the head at height y: a band that follows its round top. */
-const band = (p: Pic, y: number, h: number, c: string, half = 20) => {
+export const band = (p: Pic, y: number, h: number, c: string, half = 20) => {
   for (let x = -half; x < half; x++) {
     const a = Math.abs(x + 0.5);
     const drop = a > 18 ? 3 : a > 16 ? 2 : a > 13 ? 1 : 0;
@@ -335,7 +335,7 @@ export const HATS: ItemArt[] = [
 ];
 
 /** Something on the face: x = 0 its middle, y = 0 the top of the head (the eyes: rows 15 – 21). */
-function face(
+export function face(
   id: string,
   de: string,
   en: string,
@@ -360,11 +360,11 @@ function face(
   };
 }
 /** Paints both halves of the face. */
-const twice = (p: Pic, fn: (x: (x: number, w?: number) => number) => void) => {
+export const twice = (p: Pic, fn: (x: (x: number, w?: number) => number) => void) => {
   fn((x) => x);
   fn((x, w = 1) => -x - w);
 };
-const lens = (
+export const lens = (
   p: Pic,
   cx: number,
   cy: number,

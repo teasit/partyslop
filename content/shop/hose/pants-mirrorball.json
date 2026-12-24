@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Discokugel-Hose",
+    "en": "Mirrorball trousers"
+  },
+  "tier": "rare",
+  "order": 4580,
+  "offset": [0, 20],
+  "limb": {
+    "legs": "#a8b0c8"
+  }
+}

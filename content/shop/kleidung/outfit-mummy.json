@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Mumie (dreilagig, extraweich)",
+    "en": "Mummy (three-ply, extra soft)"
+  },
+  "order": 4530,
+  "limb": {
+    "sleeve": "#e4dabc",
+    "hand": "#f0e8d0",
+    "legs": "#e4dabc"
+  }
+}

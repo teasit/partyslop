@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Laserschwert Grün (weise, du bist)",
+    "en": "Green laser sword (wise, you are)"
+  },
+  "tier": "epic",
+  "order": 4700,
+  "bevel": false,
+  "frames": 4,
+  "attach": "grip",
+  "pivot": [5, 38],
+  "frameMs": 110,
+  "rest": "high"
+}

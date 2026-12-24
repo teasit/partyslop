@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Müllsack-Couture",
+    "en": "Bin bag couture"
+  },
+  "order": 4510,
+  "wrap": 2,
+  "skirt": 5,
+  "limb": {}
+}

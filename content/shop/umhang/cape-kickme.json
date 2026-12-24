@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Zettel auf dem Rücken",
+    "en": "Note on the back"
+  },
+  "order": 4910,
+  "bevel": true,
+  "offset": [0, 5]
+}

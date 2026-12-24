@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Cargohose (37 Taschen, alle leer)",
+    "en": "Cargo trousers (37 pockets, all empty)"
+  },
+  "order": 4570,
+  "offset": [0, 20],
+  "limb": {
+    "legs": "#8a8a54"
+  }
+}

@@ -32,9 +32,9 @@ interface Hairdo {
   side?: Extra;
 }
 
-const straight = (y: number) => () => y;
+export const straight = (y: number) => () => y;
 /** parted in the middle, falling to both sides */
-const curtain =
+export const curtain =
   (y: number, k = 0.055) =>
   (x: number) =>
     y + x * x * k;
@@ -44,7 +44,7 @@ const swept =
   (x: number) =>
     y + Math.abs(x - x0) * k;
 /** combed back: only the hairline */
-const sleek = (x: number) => 5 + Math.abs(x) * 0.18;
+export const sleek = (x: number) => 5 + Math.abs(x) * 0.18;
 
 function hairdo(
   s: Hairdo,
@@ -170,7 +170,7 @@ function tail(p: Pic, pts: [number, number][], w: number, c: string) {
       : undefined,
   );
 }
-const hair = (
+export const hair = (
   id: string,
   de: string,
   en: string,

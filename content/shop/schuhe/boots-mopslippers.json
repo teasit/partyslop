@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Wischmopp-Schlappen (Putzplan!)",
+    "en": "Mop slippers (your turn to clean)"
+  },
+  "order": 5080,
+  "bevel": true,
+  "pivot": [5, 9]
+}

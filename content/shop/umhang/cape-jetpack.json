@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Jetpack (Marke Eigenbau)",
+    "en": "Jetpack (home-made)"
+  },
+  "tier": "epic",
+  "order": 4850,
+  "bevel": true,
+  "frames": 4,
+  "frameMs": 90,
+  "offset": [0, 0]
+}

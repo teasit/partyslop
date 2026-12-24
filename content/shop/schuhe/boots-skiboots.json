@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Skischuhe (auf dem Tisch getestet)",
+    "en": "Ski boots (table-dance tested)"
+  },
+  "order": 5010,
+  "bevel": true,
+  "pivot": [4, 15]
+}

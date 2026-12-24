@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Pömpel (sitzt fest)",
+    "en": "Plunger (it’s stuck)"
+  },
+  "tier": "rare",
+  "order": 4030,
+  "bevel": true,
+  "offset": [0, 5]
+}

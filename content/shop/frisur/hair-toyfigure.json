@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Spielfiguren-Frisur (klick!)",
+    "en": "Toy figure hair (click!)"
+  },
+  "order": 4180,
+  "bevel": true,
+  "offset": [0, 29]
+}

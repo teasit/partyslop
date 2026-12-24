@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Flammenhose (Grillmeister)",
+    "en": "Flame trousers (grill master)"
+  },
+  "order": 4670,
+  "offset": [0, 20],
+  "limb": {
+    "legs": "#24202c"
+  }
+}

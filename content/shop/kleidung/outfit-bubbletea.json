@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Bubble Tea (100 % Zucker)",
+    "en": "Bubble tea (100 % sugar)"
+  },
+  "tier": "rare",
+  "order": 4470,
+  "wrap": 2,
+  "limb": {
+    "sleeve": "#f0d8c0"
+  }
+}

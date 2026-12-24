@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Wichtelschuhe (Teilzeit)",
+    "en": "Elf shoes (part-time)"
+  },
+  "order": 5020,
+  "bevel": true,
+  "pivot": [7, 13]
+}

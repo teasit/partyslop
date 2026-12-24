@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Regenbogenfahne",
+    "en": "Rainbow flag"
+  },
+  "tier": "rare",
+  "order": 4950,
+  "bevel": true,
+  "frames": 4,
+  "frameMs": 160,
+  "offset": [0, -2]
+}

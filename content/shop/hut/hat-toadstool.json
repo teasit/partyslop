@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Glückspilz",
+    "en": "Lucky toadstool"
+  },
+  "order": 4100,
+  "bevel": true,
+  "offset": [0, 8]
+}

@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Ananas-Badeshorts",
+    "en": "Pineapple swim shorts"
+  },
+  "order": 4620,
+  "offset": [0, 20],
+  "limb": {
+    "legs": "#3ac8d8",
+    "shorts": 8
+  }
+}

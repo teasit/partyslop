@@ -1,0 +1,16 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Heulkrampf",
+    "en": "Ugly crying"
+  },
+  "tier": "rare",
+  "order": 4390,
+  "bevel": false,
+  "frames": 3,
+  "views": {
+    "back": false
+  },
+  "frameMs": 110,
+  "offset": [0, 19]
+}

@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Hai (beißt gerade)",
+    "en": "Shark (mid-bite)"
+  },
+  "tier": "epic",
+  "order": 4080,
+  "bevel": true,
+  "offset": [0, 14]
+}

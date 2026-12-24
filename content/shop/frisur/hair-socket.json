@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "name": {
+    "de": "In die Steckdose gefasst",
+    "en": "Stuck a fork in the socket"
+  },
+  "tier": "rare",
+  "order": 4210,
+  "bevel": true,
+  "frames": 2,
+  "frameMs": 180,
+  "offset": [0, 25]
+}

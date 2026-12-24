@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Fliegenklatsche (WG-Diplomatie)",
+    "en": "Fly swatter (flatshare diplomacy)"
+  },
+  "order": 4840,
+  "bevel": true,
+  "attach": "grip",
+  "pivot": [6, 33],
+  "rest": "high"
+}

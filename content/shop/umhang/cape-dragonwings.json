@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Drachenflügel (flugunfähig)",
+    "en": "Dragon wings (won’t fly)"
+  },
+  "tier": "legendary",
+  "order": 4930,
+  "bevel": true,
+  "frames": 4,
+  "frameMs": 170,
+  "offset": [0, -14]
+}

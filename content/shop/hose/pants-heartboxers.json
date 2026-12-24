@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Boxershorts (Hose vergessen)",
+    "en": "Boxer shorts (forgot my trousers)"
+  },
+  "order": 4630,
+  "offset": [0, 20],
+  "limb": {
+    "legs": "#ffffff",
+    "shorts": 6
+  }
+}

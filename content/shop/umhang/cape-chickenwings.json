@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Chicken Wings (scharf)",
+    "en": "Chicken wings (hot)"
+  },
+  "tier": "rare",
+  "order": 4940,
+  "bevel": true,
+  "frames": 2,
+  "frameMs": 160,
+  "offset": [0, 0]
+}

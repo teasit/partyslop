@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "name": {
+    "de": "WLAN-Router (Passwort? Nö.)",
+    "en": "Wi-Fi router (no, you can’t)"
+  },
+  "tier": "rare",
+  "order": 4130,
+  "bevel": true,
+  "frames": 3,
+  "frameMs": 380,
+  "offset": [0, 5]
+}

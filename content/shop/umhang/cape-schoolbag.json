@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Schulranzen (größer als das Kind)",
+    "en": "School bag (bigger than the child)"
+  },
+  "order": 4860,
+  "bevel": true,
+  "offset": [0, 0]
+}

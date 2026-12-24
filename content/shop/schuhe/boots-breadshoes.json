@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Brotschuhe (ofenfrisch)",
+    "en": "Loafers (made of loaf)"
+  },
+  "order": 5000,
+  "bevel": true,
+  "pivot": [7, 9]
+}

@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Warnweste (kommt überall rein)",
+    "en": "Hi-vis vest (gets in anywhere)"
+  },
+  "order": 4410,
+  "limb": {
+    "sleeve": "#3a4a6a"
+  }
+}

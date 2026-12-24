@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Flamingo-Schwimmreifen",
+    "en": "Flamingo pool float"
+  },
+  "tier": "epic",
+  "order": 4610,
+  "offset": [0, 6],
+  "wrap": 8,
+  "skirt": 1,
+  "limb": {
+    "legs": "#ff80ff"
+  }
+}

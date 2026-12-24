@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Daunenjacke Modell Reifenmann",
+    "en": "Puffer jacket, tyre man edition"
+  },
+  "order": 4500,
+  "wrap": 4,
+  "limb": {
+    "sleeve": "#f0a01e",
+    "radius": 2
+  }
+}

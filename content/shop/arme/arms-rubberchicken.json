@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Gummihuhn",
+    "en": "Rubber chicken"
+  },
+  "order": 4740,
+  "bevel": true,
+  "attach": "grip",
+  "pivot": [7, 24]
+}

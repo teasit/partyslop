@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "name": {
+    "de": "E-Gitarre (kann nur Wonderwand)",
+    "en": "Electric guitar (one song only)"
+  },
+  "tier": "epic",
+  "order": 4820,
+  "bevel": true,
+  "attach": "grip",
+  "pivot": [10, 14]
+}

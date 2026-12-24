@@ -1,0 +1,14 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Taucherbrille mit Schnorchel",
+    "en": "Diving mask with a snorkel"
+  },
+  "tier": "rare",
+  "order": 4350,
+  "bevel": true,
+  "views": {
+    "back": false
+  },
+  "offset": [0, 1]
+}

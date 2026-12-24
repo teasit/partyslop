@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Brokkoli-Cut (wörtlich)",
+    "en": "Broccoli cut (literally)"
+  },
+  "order": 4170,
+  "bevel": true,
+  "offset": [0, 23]
+}
