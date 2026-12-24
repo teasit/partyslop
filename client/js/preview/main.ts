@@ -45,6 +45,7 @@ import { Golfer } from '/games/golf/golfer.js';
  *   /preview.html                                    index: every game and fixture
  *   /preview.html?game=poker&fixture=bet&players=8   one TV screen
  *   /preview.html?game=poker&phone=bet               one phone screen (header, emote bar and all)
+ *   /preview.html?models=island                      the models of a pack in 3D (./models.ts)
  *   …&seed=3                                         other fake players (outfits)
  *   …&still                                          clock stands still, no CSS animations, fixed
  *                                                    randomness: the same pixels on every load
@@ -120,9 +121,13 @@ if (phoneMode) {
 
 /**
  * Games with client/games/<id>/fixtures.ts – the server lists them (GET /preview/games.json) –
- * and the ones that can't be paused (no Pause in the TV's top bar).
+ * the ones that can't be paused (no Pause in the TV's top bar), and the model packs.
  */
-async function previewGames(): Promise<{ games: string[]; unpausable: string[] }> {
+async function previewGames(): Promise<{
+  games: string[];
+  unpausable: string[];
+  models: string[];
+}> {
   const res = await fetch('/preview/games.json');
   if (!res.ok) throw new Error(`/preview/games.json: HTTP ${res.status}`);
   return res.json();
@@ -214,7 +219,15 @@ async function index() {
       'Sample data instead of a running game: 📺 TV and 📱 phone screens. Add fixtures in client/games/<id>/fixtures.ts.',
     ),
   );
-  for (const id of (await previewGames()).games) {
+  const { games: ids, models } = await previewGames();
+  screen.append(
+    h('h2', 'Models'),
+    h(
+      'ul',
+      models.map((id) => h('li', '🧱 ', h('a', { href: `?models=${id}` }, id))),
+    ),
+  );
+  for (const id of ids) {
     const mod = await loadFixtures(id);
     games[id] = [
       ...Object.entries(mod.fixtures ?? {}).map(([fid, f]) => ({
@@ -484,6 +497,8 @@ try {
   const game = q.get('game');
   let tv: Awaited<ReturnType<typeof show>> | null = null;
   if (q.has('lab')) await (await import('./lab.js')).lab(app);
+  else if (q.has('models'))
+    await (await import('./models.js')).gallery(app, q, (await previewGames()).models);
   else if (game && phoneMode) await showPhone(game);
   else if (game) tv = await show(game);
   else await index();

@@ -11,7 +11,7 @@ vendor file itself.
 - The server serves its browser builds at `/vendor/pixi3d/pixijs-3d*.min.mjs` (`server/app.ts`).
 - Those builds import the bare specifier `pixi.js`. Every page that can show a game (host, player,
   demo) therefore has the import map `{"imports":{"pixi.js":"/vendor/pixi.mjs"}}`. A new page
-  needs it too.
+  needs it too (exactly once: with two maps PixiJS is loaded twice, and 3D draws nothing).
 - `client/tsconfig.json` maps the vendor URL to the package types.
 
 ## Pieces
@@ -29,6 +29,7 @@ vendor file itself.
 | `shakeCamera`                | Moves a camera by a `Shake` offset ([`../shake.ts`](../shake.ts): trauma that decays; `near(dist, range)` = how much a blast that far away adds). Call after placing the camera.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | `knockout(t, total)`         | The pose of a knocked-out player for a `Billboard`: falls over (`fall` 0…1), darker, blinks before getting up.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
 | `trees` (`trees.ts`)         | Low-poly trees into a `Geo`: `fir`, `leafy`, `poplar`, `birch` (seeded, so every copy differs; `low` for far away), `treeShapes(list)` builds a set of shapes for `Props`. Golf and Schnappschuss Spektakel use them.                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| `ModelKit` (`models.ts`)     | The models of [`shared/models/`](../../../../shared/models/README.md) (crates, buildings, plants, pickups …) in a scene: `scenery(list)` – a whole set as one mesh plus one for what glows –, `add(model, { x, z, tint })` – a node to move, its parts turn and swing with `update(dt)` –, `crowd(model, items)` – many copies as `Props`.                                                                                                                                                                                                                                                                                                                          |
 | `MultiView` (`multiview.ts`) | One offscreen `Stage3D` rendering N cameras into N canvases (split screen) in turns, within a frame budget. `fitGrid(n, w, h, aspect)` lays them out. Used by the Schnappschuss Spektakel TV.                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | `ChaseCam` / `firstPerson`   | Third-person boom behind the target (shortens at `blocked` walls, follows softly, keeps the target's feet in view) and the eye camera.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 
@@ -52,8 +53,7 @@ Each 3D game can provide `client/games/<game>/dev3d.ts` (see the snapshot one) w
 `setup(parent)` that builds a scene and named camera poses. Then:
 
 ```sh
-docker run --rm -v "$PWD":/app -w /app -e NODE_OPTIONS=--experimental-strip-types mcr.microsoft.com/playwright:v1.49.1-noble \
-  sh -c "npm i --no-save playwright-core@1.49.1 && node scripts/build-web.ts --dev && node scripts/scene3d.ts snapshot [pose …]"
+scripts/browser.sh scripts/scene3d.ts snapshot [pose …]
 ```
 
 This writes `shots/<game>-<pose>.png` in about 10 s and prints the frame interval and render

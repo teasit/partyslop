@@ -9,6 +9,7 @@
  */
 import { SLOTS, type Item, type Slot } from '/shared/items.js';
 import type { Emote, GamePart, RoomPlayer } from '/shared/protocol.js';
+import { rng } from '/shared/rng.js';
 
 export interface PreviewCtx {
   /** the fake players (`?players=N`, else the fixture's default) */
@@ -113,18 +114,6 @@ const COLORS = [
   '#c7a8ff',
   '#a0e060',
 ];
-
-/** A small seeded random (mulberry32) – the same players on every load. */
-function rng(seed: number) {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
 
 /**
  * n fake players with names, colours and an outfit from the shop's built-in items (the item

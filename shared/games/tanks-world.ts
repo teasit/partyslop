@@ -10,6 +10,9 @@
  * the tank tilts with the ground – and on the planets of the space map it drives all the way
  * around (its "up" points away from the planet's middle). Projectiles always fall down.
  */
+import { rng } from '../rng.ts';
+
+export { rng };
 
 // ------------------------------------------------------------------ cells
 
@@ -631,18 +634,6 @@ export function crateFall(wd: World, x: number, y: number): number | null {
 }
 
 // ------------------------------------------------------------------ random
-
-/** mulberry32: a small seeded random (the same everywhere) */
-export function rng(seed: number): () => number {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
 
 // ------------------------------------------------------------------ building the maps
 
