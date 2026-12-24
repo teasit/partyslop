@@ -49,12 +49,17 @@ function food(n: number, arena: Arena, players: number): FoodRow[] {
 }
 
 /** A wavy body for snake i: [x, y, …] head first, and its tick row. */
-function snake(i: number, n: number, r: number, dead = false): { row: SnakeRow; body: number[] } {
+function snake(
+  i: number,
+  n: number,
+  arena: Arena,
+  dead = false,
+): { row: SnakeRow; body: number[] } {
   const mass = MASSES[i % MASSES.length];
   const a0 = (i / n) * Math.PI * 2 + 0.4;
-  const d0 = r * (0.25 + (0.5 * ((i * 37) % 10)) / 10);
-  const hx = Math.cos(a0) * d0,
-    hy = Math.sin(a0) * d0;
+  const d0 = 0.25 + (0.5 * ((i * 37) % 10)) / 10;
+  const hx = Math.cos(a0) * d0 * arena.w,
+    hy = Math.sin(a0) * d0 * arena.h;
   const heading = a0 + Math.PI / 2 + (i % 2 ? 0.6 : -0.6);
   const body: number[] = [];
   const len = lengthOf(mass);
@@ -78,7 +83,7 @@ function snake(i: number, n: number, r: number, dead = false): { row: SnakeRow; 
   };
 }
 
-function playView(ctx: PreviewCtx, arena = makeArena('round', ctx.players.length)): Play {
+function playView(ctx: PreviewCtx, arena = makeArena('rect', ctx.players.length, true)): Play {
   const n = ctx.players.length;
   return {
     screen: 'play',
@@ -98,11 +103,11 @@ function playView(ctx: PreviewCtx, arena = makeArena('round', ctx.players.length
 function tick(
   ctx: PreviewCtx,
   deadEvery = 0,
-  arena = makeArena('round', ctx.players.length),
+  arena = makeArena('rect', ctx.players.length, true),
 ): { e: 'tick' } & SnakeTick {
   const n = ctx.players.length;
   const snakes = ctx.players.map((_, i) =>
-    snake(i, n, Math.min(arena.w, arena.h), deadEvery > 0 && i % deadEvery === deadEvery - 1),
+    snake(i, n, arena, deadEvery > 0 && i % deadEvery === deadEvery - 1),
   );
   return {
     e: 'tick',
@@ -180,12 +185,12 @@ export const fixtures: Fixtures<SnakeTypes> = {
         : []),
     ],
   },
-  rect: {
-    title: 'Rectangular pit with an open edge',
+  round: {
+    title: 'Round pit with a deadly wall',
     players: 8,
     max: 16,
-    view: (ctx) => playView(ctx, makeArena('rect', ctx.players.length, true)),
-    events: (ctx) => [tick(ctx, 0, makeArena('rect', ctx.players.length, true))],
+    view: (ctx) => playView(ctx, makeArena('round', ctx.players.length)),
+    events: (ctx) => [tick(ctx, 0, makeArena('round', ctx.players.length))],
   },
   full: {
     title: '16 snakes',
@@ -223,7 +228,7 @@ export const fixtures: Fixtures<SnakeTypes> = {
 const pad = (
   ctx: PreviewCtx,
   goIn = -5000,
-  arena = makeArena('round', ctx.players.length, true),
+  arena = makeArena('rect', ctx.players.length, true),
 ) => ({
   screen: 'play' as const,
   key: 'r2',
@@ -280,10 +285,10 @@ export const phone: PhoneFixtures<SnakeTypes> = {
     view: (ctx) => pad(ctx),
     events: (ctx) => [phoneTick(true), pit(ctx)],
   },
-  rect: {
-    title: 'Rectangular pit with a deadly wall',
-    view: (ctx) => pad(ctx, -5000, makeArena('rect', ctx.players.length)),
-    events: (ctx) => [phoneTick(true), pit(ctx, 0, makeArena('rect', ctx.players.length))],
+  round: {
+    title: 'Round pit with a deadly wall',
+    view: (ctx) => pad(ctx, -5000, makeArena('round', ctx.players.length)),
+    events: (ctx) => [phoneTick(true), pit(ctx, 0, makeArena('round', ctx.players.length))],
   },
   boostEmpty: {
     title: 'Boost used up (recharging)',

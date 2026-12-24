@@ -31,7 +31,7 @@ const HUNTER_KILLS = 5;
 const BIG_KILL = 150;
 
 /**
- * Schlangengrube: one round arena for everybody (up to 16) on the TV, the phone is the stick and
+ * Schlangengrube: one arena for everybody (up to 16) on the TV, the phone is the stick and
  * the boost button – and shows the pit around its own snake if the player wants it (`viewers`). Rounds on time; the longest snake at the end wins the round, every kill
  * scores extra. The simulation is world.ts; this class runs the rounds around it.
  */
@@ -354,7 +354,7 @@ const snake: GameDef<SnakeSettings, SnakeTypes> = {
   moderator: {
     talk: 0.3,
     about:
-      'Schlangengrube: Alle steuern gleichzeitig eine Schlange durch eine runde Arena, fressen leuchtende Kugeln und wachsen. Wer mit dem Kopf in eine andere Schlange kracht, zerfällt zu Futter und startet klein neu. Am Ende jeder Runde gewinnt die längste Schlange, jeder Abschuss gibt Extrapunkte.',
+      'Schlangengrube: Alle steuern gleichzeitig eine Schlange durch eine Arena, fressen leuchtende Kugeln und wachsen. Wer mit dem Kopf in eine andere Schlange kracht, zerfällt zu Futter und startet klein neu. Am Ende jeder Runde gewinnt die längste Schlange, jeder Abschuss gibt Extrapunkte.',
   },
   icon: '🐍',
   pausable: false,
@@ -388,8 +388,8 @@ const snake: GameDef<SnakeSettings, SnakeTypes> = {
       {
         key: 'shape',
         type: 'select',
-        default: 'round',
-        options: (['round', 'rect'] as const).map((v) => ({
+        default: 'rect',
+        options: (['rect', 'round'] as const).map((v) => ({
           value: v,
           label: t(`snake.shape.${v}`),
         })),
@@ -422,7 +422,7 @@ const snake: GameDef<SnakeSettings, SnakeTypes> = {
       ...settings,
       food,
       passthrough: settings.passthrough === true,
-      shape: settings.shape === 'rect' ? 'rect' : 'round',
+      shape: settings.shape === 'round' ? 'round' : 'rect',
       walls: settings.walls === 'death' ? 'death' : 'wrap',
       boost: BOOST_TIMES.includes(settings.boost) ? settings.boost : '3',
     });

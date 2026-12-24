@@ -8,7 +8,7 @@
 
 ## How to play
 
-Everybody steers a snake through one round pit at the same time – on the TV, on the phones, or both.
+Everybody steers a snake through one pit at the same time – on the TV, on the phones, or both.
 
 The intro shows how on the TV and the phones: a phone held sideways in both hands, the left thumb
 circling on the stick, the right one pressing ⚡.
@@ -34,13 +34,15 @@ circling on the stick, the right one pressing ⚡.
 - **Cutting off** is the trick: get your body in front of somebody's head. If they run into you,
   it's your kill. Two heads that meet both go.
 - **The TV** shows the whole pit with everybody's name and face next to their head, the ranking by
-  length and who cut off whom. The phone shows your length, your place right now and, after a
+  length along the bottom and, next to the clock, who cut off whom. Emotes pop up over the snake of
+  the player who sent them. The phone shows your length, your place right now and, after a
   crash, the seconds until you're back.
 
 Players who join during a round get a snake right away. A phone that is gone for 8 seconds takes
 its snake out of the pit until it is back.
 
-The pit grows with the number of players.
+The pit grows with the number of players. It is twice as wide as high, so it fills the TV; the host
+can make it round instead (_Arena_: _Rund_), with the same area.
 
 ## Scoring
 
@@ -65,10 +67,11 @@ place points.
 
 ## Settings
 
-| Setting                                    | Default | Range                 |
-| ------------------------------------------ | ------- | --------------------- |
-| Runden                                     | 3       | 1–8                   |
-| Rundenzeit                                 | 60 s    | 60–300 s              |
-| Futter                                     | Normal  | Wenig / Normal / Viel |
-| Schlangen gleiten durch den eigenen Körper | off     |                       |
-| Rand der Arena                             | Offen   | Offen / Tödliche Wand |
+| Setting                                    | Default    | Range                 |
+| ------------------------------------------ | ---------- | --------------------- |
+| Runden                                     | 3          | 1–8                   |
+| Rundenzeit                                 | 60 s       | 60–300 s              |
+| Futter                                     | Normal     | Wenig / Normal / Viel |
+| Schlangen gleiten durch den eigenen Körper | off        |                       |
+| Arena                                      | Rechteckig | Rechteckig / Rund     |
+| Rand der Arena                             | Offen      | Offen / Tödliche Wand |

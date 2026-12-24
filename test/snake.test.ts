@@ -449,7 +449,7 @@ describe('snake over the network', () => {
     const play = await host.game('play');
     assert.equal(play.order.length, 2);
     assert.ok(play.food.length > 50);
-    assert.deepEqual(play.arena, makeArena('round', 2, true), 'round and open by default');
+    assert.deepEqual(play.arena, makeArena('rect', 2, true), 'rectangular and open by default');
     const me = phones[0];
     const pv = await me.ws.game('play');
     assert.equal(pv.me, me.pid);

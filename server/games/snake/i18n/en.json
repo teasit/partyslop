@@ -43,7 +43,6 @@
   "board": {
     "round": "Round {n}/{total}",
     "go": "GO!",
-    "longest": "Longest",
     "wall": "hit the wall",
     "crashed": "crashed",
     "self": "bit itself"

@@ -43,7 +43,6 @@
   "board": {
     "round": "Runde {n}/{total}",
     "go": "LOS!",
-    "longest": "Die Längsten",
     "wall": "ist gegen die Wand geknallt",
     "crashed": "ist gecrasht",
     "self": "hat sich selbst gebissen"
