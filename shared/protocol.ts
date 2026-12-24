@@ -1190,6 +1190,4 @@ export interface ShopListing {
     hidden: boolean;
   })[];
   equip: Partial<Record<Slot, string>>;
-  titles: Title[];
-  title: string | null;
 }

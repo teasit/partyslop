@@ -339,8 +339,7 @@ test(
       (await details(ma)).achievements.find((a: Msg) => a.key === KEY).name,
       'Mutter★★★★★',
     );
-    const shop = (await req('GET', `${srv.P}/api/shop`, { cookie: ma.cookie })).json;
-    assert.equal(shop.titles.find((x: Msg) => x.key === KEY).text, 'Mutter★★★★★');
+    assert.equal((await details(ma)).profile.title.text, 'Mutter★★★★★');
     assert.ok(
       !(await schemaOf(host, 'mutter'))
         .find((f: Msg) => f.key === 'sets')

@@ -856,7 +856,7 @@ img.emoji.inline {
   animation: pop-in 0.35s steps(5);
 }
 
-/* pixel-style volume slider (sound panel, phone remote); --fill: the filled part in % */
+/* pixel-style slider (volume in the sound panel, height of the glasses in the shop); --fill: the filled part in % */
 .music-slider {
   flex: 1;
   min-width: 0;

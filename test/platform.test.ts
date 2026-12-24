@@ -1125,8 +1125,8 @@ test('emotion selfies, accessory shop, custom items and titles', { timeout: 30_0
   host.send({ t: 'next' });
   await host.view('podium', 8000); // first game → "Frischling"
   host.send({ t: 'lobby' });
-  const shop2 = (await req('GET', `${srv.P}/api/shop`, { cookie: ph.cookie })).json;
-  assert.ok(shop2.titles.some((x) => x.key === 'core:first_game'));
+  const mine = (await req('GET', `${srv.P}/api/profile/details`, { cookie: ph.cookie })).json;
+  assert.ok(mine.achievements.some((x) => x.key === 'core:first_game' && x.unlocked));
   const tt = await req('POST', `${srv.P}/api/profile/title`, {
     cookie: ph.cookie,
     body: { key: 'core:first_game' },

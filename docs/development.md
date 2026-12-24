@@ -223,7 +223,8 @@ client/            browser code (bundled to dist/web/assets; imports use the URL
                    drawing pad, cards (hands, piles, touch drag & drop), text input, settings form
   js/host/         host screen: lobby, podium, stats
   js/player/       start page (HOST / JOIN, host login), phone app: auth, profiles, selfies (common/sticker-editor.ts,
-                  then align.ts: eyes and mouth), emote bar
+                  then align.ts: eyes and mouth), shop.tsx and achievements.tsx (pages on top of the
+                  profile, page.tsx), emote bar
   js/admin/        admin page: lobbies, Discord bot, profiles, emotes, shop items, version
   js/preview/      preview (/preview.html): TV and phone screens from fixtures, fake players
   js/ui/           Preact kit: screen() for screenRouter, components, pad hooks, countdown signals;

@@ -515,7 +515,7 @@
   background: currentColor;
 }
 
-/* profile editor: emotion selfies + wardrobe */
+/* profile editor: emotion selfies */
 .small-hint {
   font-size: 0.9em;
 }
@@ -564,128 +564,6 @@
   height: 128px;
   object-fit: contain;
 }
-.shop-tabs,
-.shop-groups {
-  gap: 4px;
-}
-.shop-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
-  gap: 6px;
-}
-.glasses-y {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.glasses-y-ctl {
-  flex: 1;
-  gap: 4px;
-}
-.glasses-y-ctl .row {
-  align-items: center;
-  gap: 6px;
-}
-.glasses-y-ctl input[type='range'] {
-  flex: 1;
-  min-width: 0;
-}
-.shop-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 4px;
-  border: 0;
-  color: inherit;
-  cursor: pointer;
-  padding: 6px 2px;
-  position: relative;
-}
-.shop-item.on {
-  --bc: var(--yellow);
-  background: var(--panel3);
-}
-.shop-item.locked {
-  opacity: 0.5;
-}
-.shop-item .chip.custom {
-  position: absolute;
-  top: 2px;
-  right: 2px;
-  font-size: 0.7em;
-}
-/* rarity tiers: only the border (and a soft glow) changes – nothing covers the item */
-.shop-item[class*='tier-'] {
-  --tier: #3a8aff;
-  --bc: var(--tier);
-  background: linear-gradient(
-    170deg,
-    color-mix(in srgb, var(--tier) 22%, var(--panel2)) 0%,
-    var(--panel2) 55%
-  );
-  animation: tier-glow 2.4s ease-in-out infinite;
-}
-.shop-item.tier-rare {
-  --tier: #3a8aff;
-}
-.shop-item.tier-epic {
-  --tier: #ff4fd0;
-}
-.shop-item.tier-legendary {
-  --tier: #ffd23f;
-}
-.shop-item[class*='tier-'].on {
-  --bc: var(--yellow);
-  background: var(--panel3);
-}
-@keyframes tier-glow {
-  0%,
-  100% {
-    filter: drop-shadow(0 0 1px var(--tier));
-  }
-  50% {
-    filter: drop-shadow(0 0 5px var(--tier));
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .shop-item[class*='tier-'] {
-    animation: none;
-  }
-}
-.shop-name {
-  font-size: 0.8em;
-  text-align: center;
-  line-height: 1;
-  overflow-wrap: anywhere;
-  max-width: 100%;
-}
-.shop-lock {
-  font-size: 0.75em;
-  color: var(--orange);
-  display: flex;
-  gap: 2px;
-  align-items: center;
-}
-.title-list {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px;
-}
-.title-item {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  border: 0;
-  color: inherit;
-  cursor: pointer;
-  font-size: 1em;
-  padding: 6px 10px;
-}
-.title-item.on {
-  --bc: var(--yellow);
-  background: var(--panel3);
-}
-
 /* profile editor during a game */
 .editor-game-bar {
   position: sticky;

@@ -1,3 +1,4 @@
+import { createElement, type ComponentChildren } from 'preact';
 import { claimLayout, hasLayout, onLayoutChange } from '../common/page-layout.js';
 import { achievementToast } from '../common/achievement-toast.js';
 import { pairPanel, phoneReady } from '../common/phone-pair.js';
@@ -34,7 +35,10 @@ import { createTvView } from '../common/tvview.js';
 import { trackAppHeight } from '../common/app-height.js';
 import { createAttention } from '../common/attention.js';
 import { attentionBuzz } from '../common/attention-fallback.js';
-import { angleFaces, emotionFaces, GROUP_ICON, GROUPS, saveSelfie, wardrobe } from './wardrobe.js';
+import { angleFaces, emotionFaces, saveSelfie } from './faces.js';
+import { createPages } from './page.js';
+import { GROUP_ICON, GROUPS, Shop } from './shop.js';
+import { Achievements, byGame, unlockedOf } from './achievements.js';
 import {
   unknownPlayer,
   type ApiCall,
@@ -50,7 +54,6 @@ import type {
   MusicSync,
   PlayerToServer,
   PlayerView,
-  ProfileAchievement,
   ProfileDetails,
   PublicProfile,
   ServerToPlayer,
@@ -201,6 +204,11 @@ const arcade = createArcade({
   // a run paused by "To the game" waits behind 🕹️: the button shows a ⏸
   onPaused: (on) =>
     document.querySelectorAll('.arcade-btn').forEach((b) => b.classList.toggle('paused', on)),
+});
+// the shop and the achievements: pages on top of the profile
+const pages = createPages({
+  vibrate,
+  toGame: () => document.querySelector('.profile-sheet')?.remove(),
 });
 // 🔊 the TV's music and sound effects on the phone too – for a group away from the TV (Besiedeln
 // can be played without one). Off until the player turns it on; kept apart from the TV's settings.
@@ -368,8 +376,11 @@ function setHeader(withProfile: boolean) {
   // the remote: only on the phone of the VIP who opened the lobby (a PC has the host screen's buttons)
   remoteFab.show(inLobby && !pc && !!state.room?.vip);
   syncEmoteFloat();
-  // signed out, other profile, idle …: the arcade closes with the profile
-  if (!withProfile) arcade.close();
+  // signed out, other profile, idle …: the arcade and the profile's pages close with the profile
+  if (!withProfile) {
+    arcade.close();
+    pages.close();
+  }
   if (withProfile && state.me) {
     // 🚩 only on the phone of the VIP who opened the lobby (the server sends it the remote data)
     const hosting = !!state.room?.vip;
@@ -1197,19 +1208,11 @@ function showProfileEditor(
       ),
     );
   };
-  // emotion selfies and the wardrobe save at once (they need an existing profile)
+  // emotion selfies save at once (they need an existing profile)
   const onProfile = (p: PublicProfile) => {
     state.me = p;
     drawPreview();
   };
-  const shop =
-    mode === 'edit'
-      ? wardrobe({
-          call,
-          me: () => ({ ...state.me!, color: draft.color, gender: draft.gender }),
-          onProfile,
-        })
-      : null;
   const extras =
     mode === 'edit'
       ? [
@@ -1225,8 +1228,6 @@ function showProfileEditor(
             me: () => ({ ...state.me!, color: draft.color, gender: draft.gender }),
             onProfile,
           }),
-          h('h3', t('shop.title')),
-          shop!.el,
         ]
       : [h('div.muted.small-hint', t('player.moreAfterCreate'))];
 
@@ -1258,7 +1259,7 @@ function showProfileEditor(
     }
   };
 
-  // the character: the default face and hairdo, and what the shop shows first
+  // the character: the default face and hairdo, and what the shop shows (./shop.tsx)
   const characters = h('div.row.wrap.characters');
   const drawCharacters = () => {
     clear(characters);
@@ -1274,7 +1275,6 @@ function showProfileEditor(
               draft.gender = gender;
               drawCharacters();
               drawPreview();
-              shop?.refresh();
             },
           },
           emojiImg(GROUP_ICON[g], 18),
@@ -1497,7 +1497,7 @@ function showProfileEditor(
 async function openProfileSheet() {
   const body = h('div.sheet-body', h('div.muted.blink', t('common.loading')));
   const sheet = h(
-    'div.sheet-bg',
+    'div.sheet-bg.profile-sheet',
     {
       onclick: (e) => {
         if (e.target === sheet) dismiss();
@@ -1512,6 +1512,28 @@ async function openProfileSheet() {
   const close = () => sheet.remove();
   // a PC: the editor opens in this panel, in place of the profile – and comes back to it
   const inPanel = { body, back: () => void showProfile() };
+  /** the shop, the achievements: a page over the profile – back in the profile it is up to date */
+  const openPage = (
+    page: (o: {
+      call: ApiCall;
+      onProfile: (p: PublicProfile) => void;
+      onBack: () => void;
+    }) => ComponentChildren,
+  ) => {
+    pages.open(
+      page({
+        call,
+        onProfile: (p) => {
+          state.me = p;
+          setHeader(true);
+        },
+        onBack: pages.close,
+      }),
+      () => {
+        if (sheet.isConnected) void showProfile();
+      },
+    );
+  };
   await showProfile();
   async function showProfile() {
     const res = await call('GET', '/api/profile/details');
@@ -1563,44 +1585,50 @@ async function openProfileSheet() {
           h('div.shop-gold.sheet-gold', emojiImg('🪙', 22), t('shop.gold', { n: fmt(d.gold) })),
         ),
       ),
+      h(
+        'div.sheet-pages',
+        h(
+          'button.btn.ghost.shop-btn',
+          {
+            onclick: () =>
+              openPage((o) => createElement(Shop, { ...o, me: state.me ?? d.profile })),
+          },
+          emojiImg('🎩', 28),
+          t('shop.title'),
+        ),
+        h(
+          'button.btn.ghost.album-btn',
+          {
+            onclick: () =>
+              openPage((o) =>
+                createElement(Achievements, { ...o, list: d.achievements, profile: d.profile }),
+              ),
+          },
+          emojiImg('🏆', 28),
+          h(
+            'span',
+            t('player.achievements'),
+            h('small', `${unlockedOf(d.achievements)}/${d.achievements.length}`),
+          ),
+        ),
+      ),
       ...(d.profile.vip ? [changePinSection(d.profile.name, close)] : []),
       h('h3', t('player.stats')),
       statsSection(d.stats),
-      h(
-        'h3',
-        `${t('player.achievements')} (${d.achievements.filter((a) => a.unlocked).length}/${d.achievements.length})`,
-      ),
-      achievementsSection(d.achievements),
     );
   }
-}
-
-/** Groups items by game, in order of first appearance; items without a game come first as `null`. */
-function byGame<T>(items: T[], key: (x: T) => string | null): [string | null, T[]][] {
-  const groups = new Map<string | null, T[]>([[null, []]]);
-  for (const x of items) {
-    const k = key(x);
-    if (!groups.has(k)) groups.set(k, []);
-    groups.get(k)!.push(x);
-  }
-  return [...groups];
 }
 
 /** A collapsible group of a game in the profile sheet (closed until tapped). */
 function gameGroup(
   head: { gameId?: string | null; icon?: string; name: string },
-  extra: string,
   content: HTMLElement,
 ): HTMLElement {
   const icon =
     head.gameId && head.gameId !== 'arcade'
       ? gameIcon(head.gameId, 20, head.icon)
       : emojiImg(head.icon || '🎮', 20);
-  return h(
-    'details.game-group',
-    h('summary', icon, h('span.grow', head.name), h('span.muted', extra)),
-    content,
-  );
+  return h('details.game-group', h('summary', icon, h('span.grow', head.name)), content);
 }
 
 /** Stats: the global ones directly, each game's as a collapsible group. */
@@ -1613,43 +1641,7 @@ function statsSection(stats: StatLine[]): HTMLElement {
   const box = h('div.col.profile-groups');
   for (const [game, ls] of byGame(stats, (l) => l.game || null)) {
     if (!game) box.append(lines(ls));
-    else
-      box.append(gameGroup({ gameId: ls[0].gameId, icon: ls[0].icon, name: game }, '', lines(ls)));
-  }
-  return box;
-}
-
-/** Achievements: the core ones directly, each game's as a collapsible group (unlocked first). */
-function achievementsSection(list: ProfileAchievement[]): HTMLElement {
-  const items = (as: ProfileAchievement[]) =>
-    h(
-      'div.ach-list',
-      [...as]
-        .sort((a, b) => Number(b.unlocked) - Number(a.unlocked))
-        .map((a) =>
-          h(
-            `div.ach${a.unlocked ? '' : '.locked'}`,
-            emojiImg(a.icon, 36),
-            h(
-              'div.grow',
-              h('div.ach-name', a.name, a.count > 1 ? ` ×${a.count}` : ''),
-              h('div.ach-desc', a.desc),
-            ),
-          ),
-        ),
-    );
-  const box = h('div.col.profile-groups');
-  for (const [gameId, as] of byGame(list, (a) => a.gameId)) {
-    if (!as.length) continue;
-    if (!gameId) box.append(items(as));
-    else
-      box.append(
-        gameGroup(
-          { gameId, icon: as[0].gameIcon, name: as[0].game || gameId },
-          `${as.filter((a) => a.unlocked).length}/${as.length}`,
-          items(as),
-        ),
-      );
+    else box.append(gameGroup({ gameId: ls[0].gameId, icon: ls[0].icon, name: game }, lines(ls)));
   }
   return box;
 }
@@ -1899,13 +1891,14 @@ function onMessage(m: ServerToPlayer) {
     case 'view':
       // a new screen in the game (not just an update of the current one) needs the player
       if (
-        arcade.isOpen() &&
         viewKey(m.view) !== viewKey(state.view) &&
         m.view.screen !== 'lobby' &&
         m.view.screen !== 'spectate' &&
         !('audience' in m.view && m.view.audience)
-      )
+      ) {
         arcade.nudge();
+        pages.nudge();
+      }
       state.view = m.view;
       renderView();
       break;
@@ -2214,11 +2207,7 @@ function lobbyInfo(): HTMLElement {
     stat('🪙', fmt(d.gold), t('shop.gold', { n: fmt(d.gold) })),
     stat('🎮', fmt(global[0]?.value ?? 0), global[0]?.label ?? ''),
     stat('🏆', fmt(global[1]?.value ?? 0), global[1]?.label ?? ''),
-    stat(
-      '⭐',
-      `${d.achievements.filter((a) => a.unlocked).length}/${d.achievements.length}`,
-      t('player.achievements'),
-    ),
+    stat('⭐', `${unlockedOf(d.achievements)}/${d.achievements.length}`, t('player.achievements')),
   );
 }
 

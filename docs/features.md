@@ -25,19 +25,28 @@ the current game needs: a keypad, a drawing pad, cards, a joystick, a microphone
 
 ## Accessory shop
 
-In the profile editor: hats (incl. halo, devil horns, unicorn horn), hairstyles (afro, golden
-spikes, mohawk, mullet …), glasses, outfits (six-pack, knight armour, fast-food uniform, pastor,
-straitjacket …), pants, arms (incl. huge inflatable muscle arms), capes and boots, plus **titles** (any
-unlocked achievement shown under the name). Without a lined up selfie, the height of the glasses can be
-adjusted per profile (a slider in the glasses tab). Own pixel art: see [Own shop items](shares/shop-items.md). 18+ items are
-hidden in [SFW lobbies](#18-and-sfw-lobbies).
+A page of its own, opened with **Ausrüstung** (Gear) in the profile: hats (incl. halo, devil horns,
+unicorn horn), hairstyles (afro, golden spikes, mohawk, mullet …), glasses, outfits (six-pack, knight
+armour, fast-food uniform, pastor, straitjacket …), pants, arms (incl. huge inflatable muscle arms),
+capes and boots.
 
-**Character:** the profile editor also asks for the character – ♂ male, ♀ female or ? (none). It sets
-the default look (hairdo, eyes, mouth, face) and what the shop shows: with a character picked only the
-items made for it. The filters ♂ / ♀ / ? above the items (? = everything that is for everybody) switch
-each group on and off; without a character everything is shown. They only sort – anybody may buy and
-wear any item, and what you wear always stays visible. A selfie or a hairstyle from the shop replaces
-the default face or hairdo.
+- **The avatar** stands in the middle and can be turned and set walking. The tiles around it show what
+  it wears – and are the categories.
+- **The items** of a category are close-ups of the own avatar wearing them; what the player has comes
+  first (✔). A tap only tries an item on; the button at the bottom buys it, puts it on or takes it off.
+- **Alle / Meine / Kaufbar** shows everything, what the player has, or what their gold is enough for.
+  **Filter** has the rest: for whom, price, rarity and the order. The number on the button says how many
+  of them hide something.
+
+Without a lined up selfie, the height of the glasses can be adjusted per profile (a slider in the
+glasses category). Own pixel art: see [Own shop items](shares/shop-items.md). 18+ items are hidden in
+[SFW lobbies](#18-and-sfw-lobbies).
+
+**Character:** the profile editor asks for the character – ♂ male, ♀ female or ? (none). It sets the
+default look (hairdo, eyes, mouth, face) and what the shop shows first: the items made for the
+character and the ones for everybody; without a character everything is shown. The filter **Für wen**
+switches ♂ / ♀ / ? on and off. It only sorts – anybody may buy and wear any item, and what you wear
+always stays visible. A selfie or a hairstyle from the shop replaces the default face or hairdo.
 
 ## Gold
 
@@ -57,7 +66,9 @@ items.
 ## Stats and achievements
 
 Per profile, defined by each game. Shown on the phone (profile icon top right) and after every
-game.
+game. The achievements have a page of their own (**Erfolge** in the profile), an album with a row of
+badges per game: open ones are grey shapes, secret ones a „?“. A tap on a badge says what it is for, and
+an unlocked one can be worn as the **title** under the name.
 
 ## Arcade 🕹️
 
