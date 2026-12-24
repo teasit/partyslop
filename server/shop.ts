@@ -147,16 +147,7 @@ export class Shop {
     return changed;
   }
 
-  /** Titles a profile can show under its name: every unlocked achievement (`sfw`: family-friendly names). */
-  titles(profile: Profile, { sfw = false } = {}): Title[] {
-    const out: Title[] = [];
-    for (const a of this.achievements.values()) {
-      if (profile.achievements?.[a.key])
-        out.push({ key: a.key, text: achText(a, sfw).name, icon: a.icon });
-    }
-    return out;
-  }
-
+  /** The title a profile shows under its name: an unlocked achievement (`sfw`: family-friendly names). */
   titleOf(profile: Profile, { sfw = false } = {}): Title | null {
     const key = profile.title;
     if (!key || !profile.achievements?.[key]) return null;
@@ -213,8 +204,6 @@ export class Shop {
           };
         }),
       equip: this.equipOf(profile, { sfw }),
-      titles: this.titles(profile, { sfw }),
-      title: this.titleOf(profile)?.key || null,
     };
   }
 

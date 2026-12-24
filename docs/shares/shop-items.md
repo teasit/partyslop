@@ -58,7 +58,7 @@ Every key is optional; what is wrong is skipped (the server log says why).
 | `tier`              | all    | `rare`, `epic` or `legendary`: coloured border and the tier's price           |
 | `unlock`            | all    | `"<game>:<achievement>"` – not for sale, the reward for that achievement      |
 | `nsfw`              | all    | `true`: an 18+ item (like the `ab18/` folder)                                 |
-| `gender`            | all    | `male` or `female`: under ♂ or ♀ in the shop; without: for everybody, under ? |
+| `gender`            | all    | `male` or `female`: ♂ or ♀ in the shop's filter; without: for everybody       |
 | `order`             | all    | position in the shop (lower first; items without come last, by name)          |
 | `frames`, `frameMs` | all    | animated: that many frames side by side, shown `frameMs` each                 |
 | `bevel`             | all    | `true`: light top and dark bottom edges (the look of the built-in items)      |
