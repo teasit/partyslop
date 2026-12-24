@@ -1,7 +1,6 @@
 import { h, toast } from '../common/dom.js';
 import { t } from '../common/i18n.js';
 import { emojiImg } from '../common/pixel.js';
-import { stickerEditor } from '../common/sticker-editor.js';
 import type { Look } from '../common/pixel.js';
 import type { FaceFit, FitFace, FitPoint } from '/shared/items.js';
 import { alignEditor } from './align.js';
@@ -37,6 +36,8 @@ export async function selfieEditor({
   existing = false,
   fit = null,
 }: SelfieOptions): Promise<Selfie | null> {
+  // (only loaded for somebody who takes a selfie)
+  const { stickerEditor } = await import('../common/sticker-editor.js');
   const r = await stickerEditor({
     source,
     title: t('editor.title'),

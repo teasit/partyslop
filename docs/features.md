@@ -139,7 +139,8 @@ play along with the TV, within a fraction of a second.
 Without a TV (a lobby hosted on a phone), the owner's phone is the **speaker**: it runs the TV view
 hidden in the background, and that view makes the game's music and sound effects (on the page's own
 engine, so nothing plays twice) and passes them on as a TV would. The owner's sound starts on (unless they turned it off); the other phones can turn theirs
-on. Once a TV connects, it takes over. A PC (not a phone) has its sound on by default while no TV
+on. While nobody looks at that view, it gets 20 frames a second and WebGL draws nothing on
+its canvas. Once a TV connects, it takes over. A PC (not a phone) has its sound on by default while no TV
 is connected – it is where the game is seen.
 
 ## Teams and audience
