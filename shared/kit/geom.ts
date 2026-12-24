@@ -29,6 +29,9 @@ export const clamp = (v: number, lo: number, hi: number) => (v < lo ? lo : v > h
 export const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 /** 0 … 1 → 0 … 1 with a soft start and end */
 export const smooth = (t: number) => t * t * (3 - 2 * t);
+/** 0 below `a`, 1 above `b`, a soft step in between */
+export const smoothstep = (a: number, b: number, v: number) =>
+  smooth(clamp((v - a) / (b - a), 0, 1));
 export const dist = (a: Pt, b: Pt) => Math.hypot(a.x - b.x, a.y - b.y);
 
 /** Angle difference (radians), wrapped to −π … π. */

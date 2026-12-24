@@ -134,6 +134,21 @@ test('noise: between 0 and 1, the same for the same seed, smooth', () => {
   assert.notEqual(noise(3.3, 4.4, 8, 1), noise(3.3, 4.4, 8, 2));
 });
 
+test('noise: with `wrap` it repeats after so many cells, without a seam', () => {
+  for (let i = 0; i < 200; i++) {
+    const x = i * 0.31 - 20,
+      y = i * 0.17 - 9;
+    const v = noise(x, y, 4, 5, 6);
+    for (const [dx, dy] of [
+      [24, 0],
+      [0, 24],
+      [-24, 48],
+    ])
+      // prettier-ignore
+      assert.ok(Math.abs(noise(x + dx, y + dy, 4, 5, 6) - v) < 1e-9, `${x}, ${y}`);
+  }
+});
+
 test('move: whatever the speed and direction, a body never ends up in a wall', () => {
   for (let seed = 1; seed <= 60; seed++) {
     const g = field(seed);

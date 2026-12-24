@@ -14,18 +14,22 @@ export function hash2(x: number, y: number, seed: number): number {
   return (h >>> 0) / 4294967296;
 }
 
-/** Smooth value noise (0 … 1) with lattice size `cell`, arithmetic only. */
-export function noise(x: number, y: number, cell: number, seed: number): number {
+/**
+ * Smooth value noise (0 … 1) with lattice size `cell`, arithmetic only. `wrap`: it repeats after so
+ * many cells – for textures that tile.
+ */
+export function noise(x: number, y: number, cell: number, seed: number, wrap = 0): number {
   const gx = x / cell;
   const gy = y / cell;
   const ix = Math.floor(gx);
   const iy = Math.floor(gy);
   const fx = smooth(gx - ix);
   const fy = smooth(gy - iy);
-  const a = hash2(ix, iy, seed);
-  const b = hash2(ix + 1, iy, seed);
-  const c = hash2(ix, iy + 1, seed);
-  const d = hash2(ix + 1, iy + 1, seed);
+  const on = (i: number) => (wrap ? ((i % wrap) + wrap) % wrap : i);
+  const a = hash2(on(ix), on(iy), seed);
+  const b = hash2(on(ix + 1), on(iy), seed);
+  const c = hash2(on(ix), on(iy + 1), seed);
+  const d = hash2(on(ix + 1), on(iy + 1), seed);
   return a + (b - a) * fx + (c - a) * fy + (a - b - c + d) * fx * fy;
 }
 
