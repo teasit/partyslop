@@ -265,7 +265,8 @@ function cape(
     de,
     en,
     meta: { bevel: true, ...(n > 1 ? { frames: n } : {}), ...meta, offset: [0, -up] },
-    front: art,
+    // drawn from behind; in front of the viewer left and right change places
+    front: art.map((p) => p.mirrored()),
     back: art,
     // from the side: one half, squeezed, sticking out behind
     side: art.map((p) => {
@@ -427,14 +428,15 @@ export const CAPES: ItemArt[] = [
   ),
 ];
 
-/** Shoes: drawn for the left foot, the toe to the left; the leg is the columns 3 … 10. */
+/** Shoes: drawn for the left foot, the toe to the left; the leg is the columns 3 … 10. `back`: the
+ * heel, from behind. */
 function shoe(
   id: string,
   de: string,
   en: string,
   [w, h]: [number, number],
   fn: Paint,
-  { n = 1, ...meta }: { n?: number } & More = {},
+  { n = 1, back, ...meta }: { n?: number; back: Paint } & More,
 ): ItemArt {
   const art = frames(n, w, h, fn);
   return {
@@ -443,62 +445,142 @@ function shoe(
     en,
     meta: { bevel: true, ...(n > 1 ? { frames: n } : {}), ...meta, pivot: [3, h] },
     front: art,
-    back: art,
+    back: frames(n, w, h, back),
     // from the side the avatar walks to the right
     side: art.map((p) => p.mirrored()),
   };
 }
 
 export const BOOTS: ItemArt[] = [
-  shoe('pumps', 'Pinke Pumps', 'Pink pumps', [12, 8], (p) => {
-    p.r(3, 0, 8, 4, SKIN);
-    p.r(7, 1, 4, 4, '#ff4f9a');
-    p.r(1, 4, 9, 3, '#ff4f9a');
-    p.r(0, 5, 3, 2, '#ff4f9a');
-    p.r(0, 7, 7, 1, '#a82262');
-    p.r(9, 4, 2, 4, '#a82262');
-    p.r(2, 5, 2, 1, '#ffb0d0');
-  }),
-  shoe('stilettos', 'Riemchen-Stilettos', 'Strappy stilettos', [12, 11], (p) => {
-    p.r(3, 0, 8, 7, SKIN);
-    p.r(3, 1, 8, 1, '#3a2e4a');
-    p.r(3, 4, 8, 1, '#3a2e4a');
-    p.r(8, 1, 3, 6, '#3a2e4a');
-    p.r(1, 7, 9, 2, '#3a2e4a');
-    p.r(2, 7, 3, 1, SKIN);
-    p.r(0, 9, 5, 2, '#3a2e4a');
-    p.r(10, 7, 1, 4, '#3a2e4a');
-    p.p(5, 1, GOLD);
-  }),
-  shoe('overknees', 'Overknee-Stiefel', 'Over-the-knee boots', [12, 18], (p) => {
-    p.r(3, 0, 8, 15, '#7a1a34');
-    p.r(3, 0, 8, 2, '#a82a4a');
-    p.r(4, 3, 1, 10, '#a83a58');
-    p.r(1, 12, 9, 4, '#7a1a34');
-    p.r(0, 14, 6, 2, '#7a1a34');
-    p.r(0, 16, 6, 2, '#2a0e18');
-    p.r(8, 15, 3, 3, '#2a0e18');
-  }),
-  shoe('ballet', 'Spitzenschuhe', 'Pointe shoes', [12, 13], (p) => {
-    p.r(3, 0, 8, 9, '#ffd8e4');
-    for (let i = 0; i < 8; i++) {
-      p.p(3 + i, 1 + Math.round(i * 0.8), '#ff8ab4');
-      p.p(10 - i, 1 + Math.round(i * 0.8), '#ff8ab4');
-    }
-    p.r(3, 8, 8, 5, '#ffa0c4');
-    p.r(2, 10, 5, 3, '#ffa0c4');
-    p.r(2, 12, 4, 1, '#e06a98');
-  }),
-  shoe('maryjanes', 'Lack-Spangenschuhe', 'Patent Mary Janes', [12, 9], (p) => {
-    p.r(3, 0, 8, 5, '#ffffff');
-    p.r(3, 0, 8, 1, '#e0d8ec');
-    p.r(1, 5, 10, 3, '#c0203a');
-    p.r(0, 6, 4, 2, '#c0203a');
-    p.r(3, 3, 8, 1, '#c0203a');
-    p.p(4, 3, GOLD);
-    p.r(1, 5, 3, 1, '#ff8a9a');
-    p.r(0, 8, 11, 1, '#5a0a1a');
-  }),
+  shoe(
+    'pumps',
+    'Pinke Pumps',
+    'Pink pumps',
+    [12, 8],
+    (p) => {
+      p.r(3, 0, 8, 4, SKIN);
+      p.r(7, 1, 4, 4, '#ff4f9a');
+      p.r(1, 4, 9, 3, '#ff4f9a');
+      p.r(0, 5, 3, 2, '#ff4f9a');
+      p.r(0, 7, 7, 1, '#a82262');
+      p.r(9, 4, 2, 4, '#a82262');
+      p.r(2, 5, 2, 1, '#ffb0d0');
+    },
+    {
+      back: (p) => {
+        p.r(3, 0, 8, 4, SKIN);
+        p.r(4, 1, 6, 4, '#ff4f9a');
+        p.r(3, 3, 8, 2, '#ff4f9a');
+        p.r(4, 2, 1, 2, '#ffb0d0');
+        p.r(6, 5, 2, 3, '#a82262');
+      },
+    },
+  ),
+  shoe(
+    'stilettos',
+    'Riemchen-Stilettos',
+    'Strappy stilettos',
+    [12, 11],
+    (p) => {
+      p.r(3, 0, 8, 7, SKIN);
+      p.r(3, 1, 8, 1, '#3a2e4a');
+      p.r(3, 4, 8, 1, '#3a2e4a');
+      p.r(8, 1, 3, 6, '#3a2e4a');
+      p.r(1, 7, 9, 2, '#3a2e4a');
+      p.r(2, 7, 3, 1, SKIN);
+      p.r(0, 9, 5, 2, '#3a2e4a');
+      p.r(10, 7, 1, 4, '#3a2e4a');
+      p.p(5, 1, GOLD);
+    },
+    {
+      back: (p) => {
+        p.r(3, 0, 8, 8, SKIN);
+        p.r(3, 1, 8, 1, '#3a2e4a');
+        p.r(3, 4, 8, 1, '#3a2e4a');
+        p.r(5, 2, 4, 5, '#3a2e4a');
+        p.r(3, 7, 8, 1, '#3a2e4a');
+        p.r(6, 8, 2, 3, '#3a2e4a');
+      },
+    },
+  ),
+  shoe(
+    'overknees',
+    'Overknee-Stiefel',
+    'Over-the-knee boots',
+    [12, 18],
+    (p) => {
+      p.r(3, 0, 8, 15, '#7a1a34');
+      p.r(3, 0, 8, 2, '#a82a4a');
+      p.r(4, 3, 1, 10, '#a83a58');
+      p.r(1, 12, 9, 4, '#7a1a34');
+      p.r(0, 14, 6, 2, '#7a1a34');
+      p.r(0, 16, 6, 2, '#2a0e18');
+      p.r(8, 15, 3, 3, '#2a0e18');
+    },
+    {
+      back: (p) => {
+        p.r(3, 0, 8, 16, '#7a1a34');
+        p.r(3, 0, 8, 2, '#a82a4a');
+        p.r(6, 2, 1, 12, '#5a1026');
+        p.r(4, 3, 1, 10, '#a83a58');
+        p.r(4, 15, 6, 3, '#2a0e18');
+      },
+    },
+  ),
+  shoe(
+    'ballet',
+    'Spitzenschuhe',
+    'Pointe shoes',
+    [12, 13],
+    (p) => {
+      p.r(3, 0, 8, 9, '#ffd8e4');
+      for (let i = 0; i < 8; i++) {
+        p.p(3 + i, 1 + Math.round(i * 0.8), '#ff8ab4');
+        p.p(10 - i, 1 + Math.round(i * 0.8), '#ff8ab4');
+      }
+      p.r(3, 8, 8, 5, '#ffa0c4');
+      p.r(2, 10, 5, 3, '#ffa0c4');
+      p.r(2, 12, 4, 1, '#e06a98');
+    },
+    {
+      back: (p) => {
+        p.r(3, 0, 8, 9, '#ffd8e4');
+        for (let i = 0; i < 8; i++) {
+          p.p(3 + i, 1 + Math.round(i * 0.8), '#ff8ab4');
+          p.p(10 - i, 1 + Math.round(i * 0.8), '#ff8ab4');
+        }
+        p.r(3, 7, 8, 4, '#ffa0c4');
+        p.r(4, 11, 6, 2, '#ffa0c4');
+        p.r(6, 8, 2, 3, '#ff8ab4');
+        p.r(4, 12, 6, 1, '#e06a98');
+      },
+    },
+  ),
+  shoe(
+    'maryjanes',
+    'Lack-Spangenschuhe',
+    'Patent Mary Janes',
+    [12, 9],
+    (p) => {
+      p.r(3, 0, 8, 5, '#ffffff');
+      p.r(3, 0, 8, 1, '#e0d8ec');
+      p.r(1, 5, 10, 3, '#c0203a');
+      p.r(0, 6, 4, 2, '#c0203a');
+      p.r(3, 3, 8, 1, '#c0203a');
+      p.p(4, 3, GOLD);
+      p.r(1, 5, 3, 1, '#ff8a9a');
+      p.r(0, 8, 11, 1, '#5a0a1a');
+    },
+    {
+      back: (p) => {
+        p.r(3, 0, 8, 5, '#ffffff');
+        p.r(3, 0, 8, 1, '#e0d8ec');
+        p.r(3, 3, 8, 5, '#c0203a');
+        p.r(4, 4, 1, 2, '#ff8a9a');
+        p.r(3, 8, 8, 1, '#5a0a1a');
+      },
+    },
+  ),
   shoe(
     'glassslippers',
     'Gläserne Schuhe',
@@ -519,29 +601,81 @@ export const BOOTS: ItemArt[] = [
       ][f];
       sparkle(p, x, y);
     },
-    { n: 4, frameMs: 200, tier: 'rare' },
+    {
+      n: 4,
+      frameMs: 200,
+      tier: 'rare',
+      back: (p, f) => {
+        p.r(3, 0, 8, 4, SKIN);
+        p.r(4, 1, 6, 4, '#b8ecff');
+        p.r(3, 3, 8, 2, '#b8ecff');
+        p.r(6, 5, 2, 3, '#7ac8e8');
+        const [x, y] = [
+          [4, 3],
+          [8, 2],
+          [6, 6],
+          [9, 4],
+        ][f];
+        sparkle(p, x, y);
+      },
+    },
   ),
-  shoe('gogo', 'Go-go-Plateaustiefel', 'Go-go platform boots', [13, 17], (p) => {
-    p.r(3, 0, 8, 12, '#ffffff');
-    p.r(3, 0, 8, 2, '#d8d0e8');
-    p.r(9, 2, 1, 9, '#d8d0e8');
-    p.r(1, 9, 10, 4, '#ffffff');
-    p.r(0, 13, 7, 4, '#ff8a3a');
-    p.r(8, 13, 4, 4, '#ff8a3a');
-    p.r(0, 14, 7, 1, GOLD);
-    p.r(8, 14, 4, 1, GOLD);
-  }),
-  shoe('rollerskates', 'Retro-Rollschuhe', 'Retro roller skates', [13, 15], (p) => {
-    p.r(3, 0, 8, 8, '#fff4f8');
-    p.r(3, 0, 8, 2, '#3ee0d0');
-    p.r(1, 6, 10, 4, '#fff4f8');
-    p.r(0, 8, 11, 2, '#fff4f8');
-    for (let y = 3; y < 8; y += 2) p.r(3, y, 3, 1, '#ff4f9a');
-    p.r(7, 5, 3, 3, '#ff9ac4');
-    p.r(0, 10, 12, 1, '#8a80a0');
-    for (const x of [2, 9]) {
-      p.ell(x + 0.5, 12.8, 2.4, 2.4, '#ff4f9a');
-      p.p(x, 12, '#ffd0e4');
-    }
-  }),
+  shoe(
+    'gogo',
+    'Go-go-Plateaustiefel',
+    'Go-go platform boots',
+    [13, 17],
+    (p) => {
+      p.r(3, 0, 8, 12, '#ffffff');
+      p.r(3, 0, 8, 2, '#d8d0e8');
+      p.r(9, 2, 1, 9, '#d8d0e8');
+      p.r(1, 9, 10, 4, '#ffffff');
+      p.r(0, 13, 7, 4, '#ff8a3a');
+      p.r(8, 13, 4, 4, '#ff8a3a');
+      p.r(0, 14, 7, 1, GOLD);
+      p.r(8, 14, 4, 1, GOLD);
+    },
+    {
+      back: (p) => {
+        p.r(3, 0, 8, 13, '#ffffff');
+        p.r(3, 0, 8, 2, '#d8d0e8');
+        p.r(6, 2, 1, 10, '#d8d0e8');
+        p.r(3, 13, 8, 4, '#ff8a3a');
+        p.r(3, 14, 8, 1, GOLD);
+      },
+    },
+  ),
+  shoe(
+    'rollerskates',
+    'Retro-Rollschuhe',
+    'Retro roller skates',
+    [13, 15],
+    (p) => {
+      p.r(3, 0, 8, 8, '#fff4f8');
+      p.r(3, 0, 8, 2, '#3ee0d0');
+      p.r(1, 6, 10, 4, '#fff4f8');
+      p.r(0, 8, 11, 2, '#fff4f8');
+      for (let y = 3; y < 8; y += 2) p.r(3, y, 3, 1, '#ff4f9a');
+      p.r(7, 5, 3, 3, '#ff9ac4');
+      p.r(0, 10, 12, 1, '#8a80a0');
+      for (const x of [2, 9]) {
+        p.ell(x + 0.5, 12.8, 2.4, 2.4, '#ff4f9a');
+        p.p(x, 12, '#ffd0e4');
+      }
+    },
+    {
+      back: (p) => {
+        p.r(3, 0, 8, 10, '#fff4f8');
+        p.r(3, 0, 8, 2, '#3ee0d0');
+        p.r(6, 2, 2, 8, '#ff9ac4');
+        p.r(3, 10, 8, 1, '#8a80a0');
+        // two wheels next to each other
+        for (const x of [2, 9]) {
+          p.r(x, 11, 3, 4, '#ff4f9a');
+          p.p(x, 11, '#ffd0e4');
+        }
+        p.r(5, 12, 4, 1, '#8a80a0');
+      },
+    },
+  ),
 ];

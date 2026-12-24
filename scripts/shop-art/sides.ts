@@ -207,11 +207,11 @@ export const SIDES: Record<string, Touch> = {
   },
   'hat-snapback': (p) => {
     const o = blank(60, p.h);
-    copy(o, p, [0, 0, p.w, p.h], -p.w / 2, 0);
+    copy(o, p, [0, 0, p.w, 14], -p.w / 2, 0);
+    o.r(-17, 14, 35, 2, '#22202e');
     // worn backwards: the peak points to the back
     o.r(-30, 13, 16, 2, '#7aff3a');
     o.r(-30, 15, 15, 1, '#4ac81a');
-    o.r(-21, 16, 42, 1, null);
     return o;
   },
   'hat-santa': (p, { front }) => {

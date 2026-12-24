@@ -99,3 +99,32 @@ test('views: the side pictures of the built-in items split evenly into their fra
     }
   }
 });
+
+test('views: below the collar a cape has the same outline in front as behind, turned around', async () => {
+  const at = path.join(ROOT, 'content/shop', SLOT_FOLDERS.cape);
+  const outline = async (file: string, mirror = false) => {
+    const { data, info } = await sharp(path.join(at, file))
+      .flop(mirror)
+      .ensureAlpha()
+      .raw()
+      .toBuffer({ resolveWithObject: true });
+    // a collar may stand out behind
+    return Array.from({ length: info.height }, (_, y) => y)
+      .slice(3)
+      .map((y) =>
+        Array.from({ length: info.width }, (_, x) =>
+          data[(y * info.width + x) * 4 + 3] > 127 ? '#' : '.',
+        ).join(''),
+      );
+  };
+  const still = (id: string) =>
+    !JSON.parse(fs.readFileSync(path.join(at, `${id}.json`), 'utf8')).frames;
+  const ids = fs
+    .readdirSync(at)
+    .filter((f) => f.endsWith('.back.png'))
+    .map((f) => f.replace('.back.png', ''))
+    .filter(still);
+  assert.ok(ids.length > 10);
+  for (const id of ids)
+    assert.deepEqual(await outline(`${id}.png`), await outline(`${id}.back.png`, true), id);
+});

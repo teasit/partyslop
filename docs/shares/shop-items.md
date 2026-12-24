@@ -21,7 +21,10 @@ background in one sub folder per slot of `/content/shop/`. The file name is the 
   one is bare skin. The colours in `limb` (settings below) understand the same three.
 - **18+ items:** put them into a sub folder `ab18/` of the slot (e.g. `/content/shop/kleidung/ab18/`).
   They are hidden in [SFW lobbies](../features.md#18-and-sfw-lobbies) and taken off there.
-- **Boots** are drawn for the left foot (toe pointing left) and mirrored for the right one.
+- **Boots** are drawn for the left foot (toe pointing left) and mirrored for the right one; the back
+  picture shows the heel in the same columns.
+- **Gloves** (`"attach": "hand"`) are drawn for a hanging arm, the cuff on top; raised arms turn them
+  over.
 - **Views:** avatars are seen from the front, from behind (the bowler in
   [Bowling](../games/bowling.md)), from the side (Golf, Horde, Snapshot) and from above (future
   top-down games). Put `<name>.back.png`, `<name>.side.png` (facing right) and `<name>.top.png`
