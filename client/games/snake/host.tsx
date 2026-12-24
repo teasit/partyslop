@@ -1,7 +1,14 @@
 import { useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { useSignal } from '@preact/signals';
 import { useCss, screenRouter } from '/js/common/ui.js';
-import { screen, useGameEvent, useOnce, type ScreenProps, useMusic } from '/js/ui/screen.js';
+import {
+  screen,
+  useEmote,
+  useGameEvent,
+  useOnce,
+  type ScreenProps,
+  useMusic,
+} from '/js/ui/screen.js';
 import { Emoji, Face, HostIntro, TimerBar } from '/js/ui/components.js';
 import { SnakeStage, lookOf, sparks } from './scene.js';
 import {
@@ -23,14 +30,16 @@ type Props<S extends View['screen']> = ScreenProps<V<S>, Api>;
 
 useCss('/games/snake/snake.css');
 
-/** kill feed lines on the TV */
-const FEED_MAX = 5;
+/** kill feed lines next to the clock */
+const FEED_MAX = 2;
+/** more players than this: the ranking takes two rows */
+const ROW_MAX = 8;
 /** how often the ranking is re-drawn (ms) */
 const BOARD_MS = 300;
 
 /**
- * TV of Schlangengrube: the pit (round or a rectangle) on the left (as big as the screen is high), the live
- * ranking by length and the kill feed on the right; between the rounds the results.
+ * TV of Schlangengrube: the pit fills the screen between the top row (round, clock, kill feed) and
+ * the live ranking by length along the bottom; between the rounds the results.
  */
 export function mount(root: HTMLElement, api: Api) {
   return screenRouter<View, Api, SnakeHostEvent>(
@@ -161,10 +170,17 @@ function Play({ data: d, api }: Props<'play'>) {
     }
   });
 
+  // no room for emotes next to the pit: they pop up over the head of the snake
+  useEmote((pid, emote) => {
+    stage.current!.emotes.show(box.current!, pid, emote);
+    return true;
+  });
+
   const board = d.order
     .map((pid, i) => ({ pid, row: rows.current[i] }))
     .sort((p, q) => (q.row?.[3] ?? 0) - (p.row?.[3] ?? 0))
     .slice(0, 16);
+  const cols = board.length > ROW_MAX ? Math.ceil(board.length / 2) : board.length;
   const name = (pid: string, size: number) => {
     const p = api.player(pid);
     return (
@@ -176,33 +192,10 @@ function Play({ data: d, api }: Props<'play'>) {
   };
   return (
     <div class="sg-play">
-      <div class="sg-stage-wrap" style={{ aspectRatio: `${d.arena.w} / ${d.arena.h}` }}>
-        <div class="sg-stage" ref={box} />
-        <div class={count.value.cls}>{count.value.text}</div>
-      </div>
-      <div class="sg-side">
-        <div class="sg-top">
-          <div class="sg-round">{t('snake.board.round', { n: d.round, total: d.rounds })}</div>
-          <div class={hot.value ? 'sg-clock hot' : 'sg-clock'}>
-            <Emoji e="⏱" size={16} cls="inline" /> <span>{clock}</span>
-          </div>
-        </div>
-        <div class="sg-board-title">{t('snake.board.longest')}</div>
-        <div class="sg-board">
-          {board.map(({ pid, row }, i) => {
-            const p = api.player(pid);
-            const alive = row ? (row[4] & F_ALIVE) !== 0 : true;
-            const cls = `sg-row${alive ? '' : ' dead'}${i === 0 && row?.[3] ? ' first' : ''}`;
-            return (
-              <div key={pid} class={cls} style={{ '--c': p.color }}>
-                <span class="sg-rank">{`${i + 1}.`}</span>
-                <Face p={p} size={22} />
-                <span class="sg-name">{p.name}</span>
-                {kills[pid] ? <span class="sg-kills">{`${kills[pid]}✖`}</span> : <span />}
-                <span class="sg-len">{alive ? String(row?.[3] ?? 0) : '💀'}</span>
-              </div>
-            );
-          })}
+      <div class="sg-top">
+        <div class="sg-round">{t('snake.board.round', { n: d.round, total: d.rounds })}</div>
+        <div class={hot.value ? 'sg-clock hot' : 'sg-clock'}>
+          <Emoji e="⏱" size={16} cls="inline" /> <span>{clock}</span>
         </div>
         <div class="sg-feed">
           {feed.map((l) => (
@@ -229,6 +222,26 @@ function Play({ data: d, api }: Props<'play'>) {
             </div>
           ))}
         </div>
+      </div>
+      <div class="sg-stage-wrap">
+        <div class="sg-stage" ref={box} />
+        <div class={count.value.cls}>{count.value.text}</div>
+      </div>
+      <div class="sg-board" style={{ '--cols': cols }}>
+        {board.map(({ pid, row }, i) => {
+          const p = api.player(pid);
+          const alive = row ? (row[4] & F_ALIVE) !== 0 : true;
+          const cls = `sg-row${alive ? '' : ' dead'}${i === 0 && row?.[3] ? ' first' : ''}`;
+          return (
+            <div key={pid} class={cls} style={{ '--c': p.color }}>
+              <span class="sg-rank">{`${i + 1}.`}</span>
+              <Face p={p} size={22} />
+              <span class="sg-name">{p.name}</span>
+              {kills[pid] ? <span class="sg-kills">{`${kills[pid]}✖`}</span> : null}
+              <span class="sg-len">{alive ? String(row?.[3] ?? 0) : '💀'}</span>
+            </div>
+          );
+        })}
       </div>
     </div>
   );

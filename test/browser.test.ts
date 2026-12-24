@@ -2020,6 +2020,12 @@ test(
       await page.waitForSelector('.sg-pad.dead', { timeout: 15_000 });
       await page.keyboard.up('ArrowUp');
       await pcLayout('crashed');
+      // an emote without a head to put it over: where the snake crashed
+      await page.locator('.emote-float .emote-btn').first().click();
+      const emote = page.frameLocator('.tv-frame').locator('.sg-stage .head-emote');
+      await emote.waitFor({ timeout: 2_000 });
+      const box = (await emote.boundingBox())!;
+      assert.ok(box.y < 200 && box.x > 0, `at the top wall ${JSON.stringify(box)}`);
       await page.waitForTimeout(400);
       if (process.env.PP_SHOT) await page.screenshot({ path: `${process.env.PP_SHOT}.dead.png` });
       await page.waitForSelector('.sg-pad:not(.dead)', { timeout: 10_000 });
@@ -2679,7 +2685,7 @@ test(
 );
 
 test(
-  'browser: Schlangengrube – emotes find room in the TV picture next to the pit',
+  'browser: Schlangengrube – emotes pop up over the snake in the TV picture',
   { skip },
   async () => {
     const { host, page, errors, close } = await pcInLobby('PcSnakeEmote');
@@ -2690,7 +2696,7 @@ test(
       await page.locator('.emote-float .emote-btn').first().click();
       await page
         .frameLocator('.tv-frame')
-        .locator(PAGE_POPS)
+        .locator('.sg-stage .head-emote')
         .first()
         .waitFor({ state: 'attached', timeout: 5_000 });
       assert.deepEqual(errors, []);

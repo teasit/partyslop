@@ -28,6 +28,7 @@ import {
   type SnakeTick,
 } from '/shared/games/snake.js';
 import { Predictor } from '/js/common/predict.js';
+import { HeadEmotes } from '/js/common/head-emotes.js';
 import { FollowCam } from '/js/common/follow-cam.js';
 import type { BaseApi } from '/js/common/api.js';
 
@@ -58,6 +59,8 @@ interface Body {
   cur: SnakeRow | null;
   /** the path of the head as the ticks told it: [x, y, …], newest first (world units) */
   trail: number[];
+  /** just above the head when it was last drawn (world units) */
+  seen?: [number, number];
 }
 
 /** A head on the wire, and what moves it on. */
@@ -120,6 +123,8 @@ export class SnakeStage {
   bodies: Body[] = [];
   food = new Map<number, FoodRow>();
   particles: Particle[] = [];
+  /** emotes over the heads */
+  emotes = new HeadEmotes();
   raf = 0;
   /** the heads, moved on to now */
   heads: Predictor<Moving>;
@@ -360,6 +365,17 @@ export class SnakeStage {
     return h ? [h.x, h.y] : null;
   }
 
+  /**
+   * Where the emotes of `pid` are (0…1 of the canvas): over the head, after a crash where it
+   * happened; who has no snake (the audience) is at the bottom edge, everybody at their own place.
+   */
+  emoteAt(pid: string): [number, number] {
+    const b = this.bodies.find((x) => x.look.pid === pid);
+    if (b?.seen) return this.rel(...b.seen);
+    const n = [...pid].reduce((sum, c) => sum + c.charCodeAt(0), 0);
+    return [0.1 + (n % 17) / 20, 1];
+  }
+
   // ------------------------------------------------------------------ drawing
 
   last = performance.now();
@@ -429,6 +445,12 @@ export class SnakeStage {
     }
     g.globalAlpha = 1;
     this.particles = this.particles.filter((p) => p.life > 0);
+
+    this.emotes.update((pid, el) => {
+      const [x, y] = this.emoteAt(pid);
+      // (at the top edge: kept inside the picture)
+      return [x * 100, Math.max(y, el.offsetHeight / (el.parentElement?.clientHeight || 1)) * 100];
+    });
   }
 
   drawSnake(b: Body, t: number) {
@@ -441,6 +463,7 @@ export class SnakeStage {
     if (!head) return;
     const hx = head.x,
       hy = head.y;
+    b.seen = [hx, hy - widthOf(mass)];
     // the path: the head as it is now, then the way the ticks told
     const path = [hx, hy, ...b.trail];
     cut(path, lengthOf(mass));
@@ -545,6 +568,7 @@ export class SnakeStage {
     this.destroyed = true;
     cancelAnimationFrame(this.raf);
     this.ro.disconnect();
+    this.emotes.clear();
   }
 }
 

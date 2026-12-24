@@ -1,5 +1,5 @@
 /**
- * Schlangengrube (game id `snake`): everybody steers a snake through one round arena at the same
+ * Schlangengrube (game id `snake`): everybody steers a snake through one arena at the same
  * time, eats glowing pellets to grow and tries to make the others run their head into their body.
  * Whoever crashes turns into a trail of food and is back after a few seconds as a small snake. The
  * longest snake at the end of the round wins it. Up to 16 players, all on one TV or on their phones.
@@ -72,8 +72,8 @@ export interface Arena {
   h: number;
   wrap: boolean;
 }
-/** a rectangular pit is this much wider than high */
-export const RECT_ASPECT = 4 / 3;
+/** a rectangular pit is this much wider than high: it fills a TV above the ranking */
+export const RECT_ASPECT = 2;
 
 /** The pit for n players: a rectangle has the area of the round one. */
 export function makeArena(shape: ArenaShape, n: number, wrap = false): Arena {
