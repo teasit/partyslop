@@ -151,7 +151,7 @@ class Muehle extends RoundGame<MuehleTypes, MuehleSettings> {
   /** An event for the TV and both players of the board. */
   emit(b: Board, ev: MuehleEvent) {
     this.ctx.hostEvent(ev);
-    for (const p of b.pids) this.ctx.playerEvent(p, ev);
+    this.ctx.playerEvent(b.pids, ev);
   }
 
   boardOver(b: Board) {

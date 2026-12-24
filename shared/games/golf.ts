@@ -352,23 +352,43 @@ export function toPath(path: [number, number][], x: number, y: number): { d: num
   let bestS = 0;
   let acc = 0;
   for (let i = 1; i < path.length; i++) {
-    const [x0, y0] = path[i - 1];
-    const [x1, y1] = path[i];
-    const dx = x1 - x0,
-      dy = y1 - y0;
+    const a = path[i - 1],
+      b = path[i];
+    const dx = b[0] - a[0],
+      dy = b[1] - a[1];
     const l2 = dx * dx + dy * dy || 1;
-    const t = Math.max(0, Math.min(1, ((x - x0) * dx + (y - y0) * dy) / l2));
-    const px = x0 + dx * t - x,
-      py = y0 + dy * t - y;
-    const d = Math.hypot(px, py);
+    const t = Math.max(0, Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / l2));
+    const px = a[0] + dx * t - x,
+      py = a[1] + dy * t - y;
+    const d2 = px * px + py * py;
     const l = Math.sqrt(l2);
-    if (d < best) {
-      best = d;
+    if (d2 < best) {
+      best = d2;
       bestS = acc + t * l;
     }
     acc += l;
   }
-  return { d: best, s: bestS };
+  return { d: Math.sqrt(best), s: bestS };
+}
+
+/** Distance of a point to the centre line (toPath without the object: for every step of a ball). */
+function pathDist(path: [number, number][], x: number, y: number): number {
+  let best = Infinity;
+  for (let i = 1; i < path.length; i++) {
+    const a = path[i - 1],
+      b = path[i];
+    const dx = b[0] - a[0],
+      dy = b[1] - a[1];
+    const t = Math.max(
+      0,
+      Math.min(1, ((x - a[0]) * dx + (y - a[1]) * dy) / (dx * dx + dy * dy || 1)),
+    );
+    const px = a[0] + dx * t - x,
+      py = a[1] + dy * t - y;
+    const d2 = px * px + py * py;
+    if (d2 < best) best = d2;
+  }
+  return Math.sqrt(best);
 }
 
 /** < 1 inside the ellipse, 1 on its edge. */
@@ -380,6 +400,17 @@ export function inEllipse(e: Ellipse, x: number, y: number): number {
   const u = (dx * c + dy * s) / e.rx;
   const v = (-dx * s + dy * c) / e.ry;
   return Math.sqrt(u * u + v * v);
+}
+
+/**
+ * inEllipse(e, x, y) can't be below `k`: farther away than k × its longer radius. Cheap, and true
+ * for nearly every bunker and pond – the ground is asked for thousands of times per shot.
+ */
+function farFrom(e: Ellipse, x: number, y: number, k: number): boolean {
+  const dx = x - e.x,
+    dy = y - e.y;
+  const r = (e.rx > e.ry ? e.rx : e.ry) * k;
+  return dx * dx + dy * dy > r * r;
 }
 
 /** The half width of the fairway at distance s along the path (wavy, narrower towards the green). */
@@ -395,10 +426,10 @@ const ROUGH_DIST = 33;
 
 /** What the ground is at a point. */
 export function surfaceAt(h: Hole, x: number, y: number): Lie {
-  for (const w of h.water) if (inEllipse(w, x, y) < 1) return 'water';
+  for (const w of h.water) if (!farFrom(w, x, y, 1) && inEllipse(w, x, y) < 1) return 'water';
   const g = inEllipse(h.green, x, y);
   if (g < 1) return 'green';
-  for (const b of h.bunkers) if (inEllipse(b, x, y) < 1) return 'bunker';
+  for (const b of h.bunkers) if (!farFrom(b, x, y, 1) && inEllipse(b, x, y) < 1) return 'bunker';
   if (g < 1 + 2.2 / Math.min(h.green.rx, h.green.ry)) return 'fringe';
   if (Math.abs(x) < 3.5 && y > -4 && y < 4) return 'tee';
   const { d, s } = toPath(h.path, x, y);
@@ -416,10 +447,9 @@ const smooth = (t: number) => {
 /** The rolling ground without the features (tee, green, bunkers, water). */
 export function baseHeight(h: Hole, x: number, y: number): number {
   let z = 0;
-  for (const [ax, ay, ph, amp] of h.waves) z += Math.sin(x * ax + y * ay + ph) * amp;
+  for (const w of h.waves) z += Math.sin(x * w[0] + y * w[1] + w[2]) * w[3];
   // the rough rises a little towards the forest: the hole lies in a valley
-  const { d } = toPath(h.path, x, y);
-  return z + smooth((d - 25) / 50) * 4;
+  return z + smooth((pathDist(h.path, x, y) - 25) / 50) * 4;
 }
 
 /** The ground height at a point (m). */

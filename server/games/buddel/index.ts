@@ -209,7 +209,7 @@ class Buddel extends RoundGame<BuddelTypes, BuddelSettings> {
       pid,
       what: own ? 'own' : typeof under === 'number' ? 'other' : under,
     });
-    for (const p of this.crew.members) this.ctx.playerEvent(p, { e: 'dig', good: own });
+    this.ctx.playerEvent(this.crew.members, { e: 'dig', good: own });
     if (typeof under === 'number') this.score(under, POINTS.treasure);
     if (own) this.ctx.stat(pid, 'treasures');
     if (under === 'badger') {

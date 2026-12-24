@@ -228,16 +228,16 @@ export interface SnakeTick {
   full?: { food: FoodRow[]; bodies: number[][] };
 }
 
-/** What a phone gets every PHONE_EVERY ticks: itself and what is around it (bots steer with it). */
+/** What a phone gets every PHONE_EVERY ticks: itself and, for a bot, what is around it. */
 export interface PhoneTick {
   /** own head: [x, y, angle, width] (null: dead or asleep) */
   me: [number, number, number, number] | null;
   mass: number;
   /** place by mass right now (1 = longest) */
   rank: number;
-  /** others' body points within NEAR of the head: [x, y, radius, …] */
+  /** others' body points within NEAR of the head: [x, y, radius, …] (only with `radar`) */
   near: number[];
-  /** the closest food: [x, y, value, …] */
+  /** the closest food: [x, y, value, …] (only with `radar`) */
   food: number[];
   /** the pit */
   arena: Arena;
@@ -353,8 +353,11 @@ export type SnakePlayerView =
       next: 'round' | 'end';
     };
 
-/** `view`: this phone shows the pit itself (or no longer) – it gets the TV's ticks then */
-export type SnakeMsg = PadMsg | { a: 'view'; on: boolean };
+/**
+ * `view`: this phone shows the pit itself (or no longer) – it gets the TV's ticks then;
+ * `radar`: a bot, its phone ticks say what is around it
+ */
+export type SnakeMsg = PadMsg | { a: 'view'; on: boolean } | { a: 'radar' };
 
 /** into another body, the wall, head to head, or (passthrough off) into its own body */
 export type OutHow = 'snake' | 'wall' | 'head' | 'self';

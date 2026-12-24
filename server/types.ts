@@ -326,8 +326,8 @@ export interface GameCtx<G = {}> {
   allPlayers(fn: (pid: string) => GamePart<G, 'player'>): void;
   /** Fire-and-forget event to the TV (e.g. sounds). */
   hostEvent(data: GamePart<G, 'hostEvent'>): void;
-  /** Fire-and-forget event to one phone (e.g. live drawing strokes). */
-  playerEvent(pid: string, data: GamePart<G, 'playerEvent'>): void;
+  /** Fire-and-forget event to one phone or several (one frame for all of them). */
+  playerEvent(pid: string | Iterable<string>, data: GamePart<G, 'playerEvent'>): void;
   /** Fire-and-forget event to every connected phone (players and audience). */
   broadcastEvent(data: GamePart<G, 'playerEvent'>): void;
   audienceMembers(): string[];

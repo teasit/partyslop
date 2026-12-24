@@ -3,6 +3,15 @@ import path from 'node:path';
 import { randomId } from './util.ts';
 import type { ContentTrackData, DbData, Profile, VipContentTracking } from './types.ts';
 
+/** A change is written after this long … */
+const SAVE_MS = 300;
+/**
+ * … but the whole file at most this often: some games count something every second (pieces, rows,
+ * hits), and each write is the whole database – on a Raspberry Pi 20 ms and more in which every
+ * realtime game stands still, and an SD card that wears out.
+ */
+const SAVE_EVERY_MS = 5000;
+
 /**
  * Tiny JSON-file database. Everything lives in memory and is flushed (debounced) to <dataDir>/db.json.
  * Without a folder (dir = null) nothing is ever written – used by the demo rooms.
@@ -12,6 +21,12 @@ export class Store {
   file: string | null;
   data: DbData = { version: 1, profiles: {}, devices: {}, hostSessions: {}, gameData: {} };
   timer: NodeJS.Timeout | null = null;
+  /** when the file was last written */
+  writtenAt = 0;
+  /** a write is on its way to the disk */
+  writing = false;
+  /** counts the writes: one that a flush() overtook is thrown away */
+  writes = 0;
   /** profiles that only live in memory (lobby bots): never saved and not in profiles() */
   transient = new Map<string, Profile>();
 
@@ -33,15 +48,40 @@ export class Store {
 
   save() {
     if (this.timer || !this.file) return;
-    this.timer = setTimeout(() => this.flush(), 300);
+    const wait = Math.max(SAVE_MS, this.writtenAt + SAVE_EVERY_MS - Date.now());
+    this.timer = setTimeout(() => void this.write(), wait);
   }
 
+  /** Writes the file without waiting for the disk. */
+  private async write() {
+    this.timer = null;
+    if (!this.file) return;
+    // a slow disk: one after the other
+    if (this.writing) return this.save();
+    this.writing = true;
+    this.writtenAt = Date.now();
+    const n = ++this.writes;
+    const tmp = `${this.file}.new`;
+    try {
+      await fs.promises.writeFile(tmp, JSON.stringify(this.data));
+      // no await between the check and the rename: a flush() in the meantime has newer data
+      if (n === this.writes) fs.renameSync(tmp, this.file);
+      else fs.rmSync(tmp, { force: true });
+    } catch (e) {
+      console.error('[store] db.json konnte nicht geschrieben werden', e);
+    }
+    this.writing = false;
+  }
+
+  /** Writes the file now and waits for it (shutdown). */
   flush() {
     if (this.timer) clearTimeout(this.timer);
     this.timer = null;
     if (!this.file) return;
+    this.writtenAt = Date.now();
+    this.writes++;
     const tmp = `${this.file}.tmp`;
-    fs.writeFileSync(tmp, JSON.stringify(this.data, null, 1));
+    fs.writeFileSync(tmp, JSON.stringify(this.data));
     fs.renameSync(tmp, this.file);
   }
 

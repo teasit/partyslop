@@ -241,7 +241,7 @@ class Blast extends RoundGame<BlastTypes, BlastSettings> {
     if (this.tickN % PHONE_EVERY === 0) {
       for (const a of this.arenas) {
         const t = a.tick(now, true, full || this.tickN % (FULL_EVERY * PHONE_EVERY) === 0);
-        for (const pid of a.order) this.ctx.playerEvent(pid, { e: 'tick', ...t });
+        this.ctx.playerEvent(a.order, { e: 'tick', ...t });
       }
     }
     if (changed) this.broadcast();
@@ -269,7 +269,7 @@ class Blast extends RoundGame<BlastTypes, BlastSettings> {
   /** Something to see in an arena: to the TV and to the phones playing in it. */
   show(a: Arena, fx: ArenaFx) {
     this.ctx.hostEvent(fx);
-    for (const pid of a.order) this.ctx.playerEvent(pid, { e: 'arena', fx });
+    this.ctx.playerEvent(a.order, { e: 'arena', fx });
   }
 
   /** Arena events → TV, phones, achievements. Returns whether the views need an update. */

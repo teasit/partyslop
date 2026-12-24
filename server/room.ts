@@ -732,10 +732,20 @@ export class Room {
     if (ws.readyState === 1) ws.send(frame(obj));
   }
 
-  /** One message to many sockets: serialized once (a tick to 16 phones is one JSON.stringify). */
+  /**
+   * One message to many sockets: serialized once (a tick to 16 phones is one JSON.stringify), and
+   * encoded once – from the second socket on they share the bytes.
+   */
   sendAll(sockets: Iterable<Socket>, obj: HostOut | PlayerOut) {
-    let s: string | null = null;
-    for (const ws of sockets) if (ws.readyState === 1) ws.send((s ??= frame(obj)));
+    let text: string | null = null;
+    let bytes: Buffer | null = null;
+    for (const ws of sockets) {
+      if (ws.readyState !== 1) continue;
+      if (text === null) ws.send((text = frame(obj)));
+      // bots are no real sockets, they read the text
+      else if ((ws as PlayerSocket).bot) ws.send(text);
+      else ws.send((bytes ??= Buffer.from(text)), { binary: false });
+    }
   }
 
   toHosts(obj: HostOut) {
@@ -744,6 +754,14 @@ export class Room {
 
   toPlayer(pid: string, obj: PlayerOut) {
     this.sendAll(this.socks.get(pid) || [], obj);
+  }
+
+  /** The same to several phones (not to players who were dropped from the game). */
+  toSome(pids: Iterable<string>, obj: PlayerOut) {
+    const some = function* (room: Room) {
+      for (const pid of pids) if (!room.dropped.has(pid)) yield* room.socks.get(pid) || [];
+    };
+    this.sendAll(some(this), obj);
   }
 
   /** To the phones that play sound themselves ({ t: 'sound', on: true }). */
@@ -2028,10 +2046,12 @@ export class Room {
       hostEvent(data) {
         if (!ctx.disposed) room.toHosts({ t: 'gameEvent', game: gameId, data });
       },
-      /** Fire-and-forget event to one phone (e.g. live drawing strokes) */
+      /** Fire-and-forget event to one phone or several (one frame for all of them) */
       playerEvent(pid, data) {
-        if (!ctx.disposed && !room.dropped.has(pid))
-          room.toPlayer(pid, { t: 'gameEvent', game: gameId, data });
+        if (ctx.disposed) return;
+        const obj = { t: 'gameEvent', game: gameId, data } as const;
+        if (typeof pid !== 'string') room.toSome(pid, obj);
+        else if (!room.dropped.has(pid)) room.toPlayer(pid, obj);
       },
       /** Fire-and-forget event to every connected phone (players and audience) */
       broadcastEvent(data) {

@@ -172,6 +172,7 @@ export function simulate(
         // lying pins are long: a bigger reach
         const rp = PIN_R * (1 + p.tilt * 0.8);
         const rq = PIN_R * (1 + q.tilt * 0.8);
+        if (apart(p, q, rp + rq)) continue;
         const rel = Math.hypot(p.vx - q.vx, p.vy - q.vy);
         if (collide(p, rp, PIN_M, q, rq, PIN_M)) {
           if (rel > KNOCK_SPEED) {
@@ -230,6 +231,13 @@ interface Body {
   y: number;
   vx: number;
   vy: number;
+}
+
+/** Clearly too far away to touch: nearly every pair in every step, so without a square root. */
+function apart(a: Body, b: Body, reach: number): boolean {
+  const dx = b.x - a.x,
+    dy = b.y - a.y;
+  return dx * dx + dy * dy > reach * reach * 1.0001;
 }
 
 /** Circle collision with an elastic impulse; true if they touched and moved towards each other. */

@@ -143,11 +143,20 @@ export class Body {
     this.etag = `"${crypto.createHash('sha1').update(this.raw).digest('base64url').slice(0, 16)}"`;
   }
 
+  /**
+   * The best compression of the translations takes a Raspberry Pi over a second, in which it would
+   * answer nobody: the first ones get a quickly made copy, the best one is made beside the event loop.
+   */
+  #brotli(): Buffer {
+    const quality = (q: number) => ({ params: { [zlib.constants.BROTLI_PARAM_QUALITY]: q } });
+    zlib.brotliCompress(this.raw, quality(11), (e, best) => {
+      if (!e) this.#br = best;
+    });
+    return zlib.brotliCompressSync(this.raw, quality(5));
+  }
+
   encoded(enc: Encoding): Buffer {
-    if (enc === 'br')
-      return (this.#br ??= zlib.brotliCompressSync(this.raw, {
-        params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 11 },
-      }));
+    if (enc === 'br') return (this.#br ??= this.#brotli());
     if (enc === 'gzip') return (this.#gz ??= zlib.gzipSync(this.raw, { level: 9 }));
     return this.raw;
   }
