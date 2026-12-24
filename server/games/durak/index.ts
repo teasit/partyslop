@@ -14,6 +14,8 @@ import { durakBot } from './bot.ts';
 
 const INTRO_MS = 14_000;
 const CLOSE_MS = 1_400;
+/** The defender takes: how long the others may still throw in (again after each new card). */
+const TAKE_MS = 3_000;
 const END_MS = 5_000;
 
 /**
@@ -62,13 +64,17 @@ class Durak extends RoundGame<DurakTypes, DurakSettings> {
 
   // ------------------------------------------------------------------ flow
 
-  /** After every change: close the bout when it is done, otherwise wait for the next move. */
-  step(): void {
+  /**
+   * After every change: close the bout when it is done, otherwise wait for the next move – not for
+   * long once the defender takes. `keep`: the running deadline stays.
+   */
+  step(keep = false): void {
     if (this.g.over) return;
     if (this.g.boutDone()) this.after(CLOSE_MS, () => this.closeBout());
     else {
-      this.endsAt = Date.now() + this.s.actionTime * 1000;
-      this.after(this.s.actionTime * 1000, () => this.timeout());
+      const taking = this.g.taking && this.g.table.length > 0;
+      if (!keep) this.endsAt = Date.now() + (taking ? TAKE_MS : this.s.actionTime * 1000);
+      this.after(this.endsAt - Date.now() + this.ctx.grace(), () => this.timeout());
     }
     this.broadcast();
   }
@@ -259,7 +265,8 @@ class Durak extends RoundGame<DurakTypes, DurakSettings> {
       default:
         return;
     }
-    if (this.apply(pid, r)) this.step();
+    // while the defender takes, one player's "Fertig" doesn't give the others more time
+    if (this.apply(pid, r)) this.step(msg.a === 'pass' && g.taking);
   }
 
   onLeave() {

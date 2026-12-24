@@ -16,6 +16,9 @@ export function durakBot(kit: BotKit): GameBot {
       if (d.screen !== 'table') return;
       const sig = `${d.bout}|${d.table.map((t) => `${t.a}${t.d || ''}`).join()}|${d.taking}|${d.hand.length}`;
       if (sig === lastKey) return;
+      // the defender takes: only a few seconds are left to throw in
+      const pace = (min: number, max: number): [number, number] =>
+        d.taking && d.table.length ? [600, 2000] : [min, max];
       const open = d.table.map((t, i) => (!t.d ? i : -1)).filter((i) => i >= 0);
       // canTake is only offered to the defender
       if (d.canTake && open.length) {
@@ -34,12 +37,17 @@ export function durakBot(kit: BotKit): GameBot {
           1200,
           3500,
         );
-      } else if (d.canAttack && d.legal.length && (!d.table.length || Math.random() < 0.5)) {
+        // canPass is gone once it is done: then it doesn't throw in any more
+      } else if (
+        d.canAttack &&
+        d.legal.length &&
+        (!d.table.length || (d.canPass && Math.random() < 0.5))
+      ) {
         lastKey = sig;
-        kit.later(() => kit.send({ a: 'attack', cards: [d.legal[0]] }), 1200, 3500);
+        kit.later(() => kit.send({ a: 'attack', cards: [d.legal[0]] }), ...pace(1200, 3500));
       } else if (d.canPass) {
         lastKey = sig;
-        kit.later(() => kit.send({ a: 'pass' }), 1500, 4000);
+        kit.later(() => kit.send({ a: 'pass' }), ...pace(1500, 4000));
       }
     },
   };

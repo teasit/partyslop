@@ -50,7 +50,7 @@ export class DurakEngine {
   hands: Map<string, Card[]>;
   discard: Card[] = [];
   table: Pair[] = [];
-  /** attackers who are done for this bout */
+  /** attackers who are done – until a new card comes onto the table */
   passed = new Set<string>();
   taking = false;
   /** groups of pids in the order they went out */
@@ -285,8 +285,8 @@ export class DurakEngine {
     if (this.over) return fail('over');
     if (p !== this.defender || this.taking) return fail('not_defender');
     if (!this.table.length) return fail('nothing_to_take');
+    // no new card on the table: whoever is done stays done
     this.taking = true;
-    this.passed = new Set();
     return ok([{ e: 'take', pid: p }]);
   }
 
@@ -314,7 +314,6 @@ export class DurakEngine {
     const { caught } = this.cheats.accuse(accuser);
     if (caught) {
       const pen = this.penalty(caught.pid);
-      this.passed = new Set();
       return ok([{ e: 'caught', pid: caught.pid, by: accuser, info: caught.info, penalty: pen }]);
     }
     const pen = this.penalty(accuser);

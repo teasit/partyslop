@@ -47,6 +47,7 @@
     "play": "Play",
     "cheatPlay": "🤫 Cheat",
     "take": "Take",
+    "taking": "You take the cards",
     "pass": "Done",
     "accuse": "Cheat!",
     "out": "You're out – place {n}!",

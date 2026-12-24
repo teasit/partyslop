@@ -28,6 +28,8 @@ the TV log, sounds, phone toasts and the achievement tracking in `index.ts` (`tr
 - `endBout()` refills hands to `HAND_SIZE` (6): attacker first, the others clockwise, the
   defender last; then checks who is out. `ranking()` = order of going out; the last one is the
   `durak`.
+- `pass()` holds until a new card comes onto the table (`attack`, `defend`, `transfer` clear
+  `passed`) – not when the defender takes or a cheat is taken back.
 - **Schieben** (`schieben: true`): `transferCards(p)` lists the defender's cards that push the
   attack on – only while nothing is beaten, all attack cards share one rank and the next player
   can hold all cards on the table. `transfer(p, card)` lays it as another attack card, makes `p`
@@ -43,7 +45,8 @@ the TV log, sounds, phone toasts and the achievement tracking in `index.ts` (`tr
 `step()` arms one action timer for whoever has to act; `timeout()` moves for them – an empty table:
 the attacker leads their lowest non-trump; open attack cards: the defender takes; otherwise the
 bout is closed (everybody passes) – so the game never stalls – also when somebody leaves
-(`onLeave` does nothing else). `closeBout()` waits a moment (`CLOSE_MS`) so everybody sees the
+(`onLeave` does nothing else). Once the defender takes, the time is `TAKE_MS` (3 s) instead of the
+setting: it starts again with each card thrown in, but not when somebody passes. `closeBout()` waits a moment (`CLOSE_MS`) so everybody sees the
 completed table. Late joiners watch.
 
 ## TV
