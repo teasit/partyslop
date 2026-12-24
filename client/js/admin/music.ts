@@ -2,6 +2,7 @@ import { h, clear, toast } from '../common/dom.js';
 import { t, locale } from '../common/i18n.js';
 import { emojiImg } from '../common/pixel.js';
 import { confirmBtn } from '../common/ui.js';
+import { COOKIE_WARN_MS } from './needs.js';
 import type { AdminMusic, AdminMusicSong } from '/shared/protocol.js';
 
 type Call = (
@@ -279,22 +280,38 @@ const isError = (s: AdminMusicSong) => s.status === 'error';
 const isWaiting = (s: AdminMusicSong) =>
   s.status === 'pending' || s.status === 'downloading' || s.status === 'resolving';
 
+export interface MusicPanes {
+  status: HTMLElement;
+  songs: HTMLElement;
+  cookies: HTMLElement;
+}
+
+/** The next drawing of the song list shows the ones that failed (the link in "needs you"). */
+export function showFailedSongs() {
+  state.filter = 'errors';
+  state.search = '';
+  state.showAll = false;
+}
+
 /**
  * Song Quiz on the admin page: the yt-dlp downloads (status, queue, update), the YouTube cookies of
  * a (Premium) account (upload, test, remove) and every song – with retry / search again / pick
  * another video for songs that failed or matched the wrong video.
  */
 export function renderMusic(
-  el: HTMLElement,
+  panes: MusicPanes,
   m: AdminMusic | null,
   call: Call,
   refresh: () => void,
 ) {
   // don't rebuild while the admin is typing in the panel
   const active = document.activeElement;
-  if (active && el.contains(active) && active.matches('input, textarea, select')) return;
-  clear(el);
-  if (!m) return void el.append(h('div.muted', t('admin.music.off')));
+  const all = Object.values(panes) as HTMLElement[];
+  if (active && all.some((p) => p.contains(active)) && active.matches('input, textarea, select'))
+    return;
+  for (const p of all) clear(p);
+  if (!m) return void all.forEach((p) => p.append(h('div.muted', t('admin.music.off'))));
+  const el = panes.status;
 
   const act = async (url: string, body?: unknown) => {
     const r = await call('POST', url, body ?? {});
@@ -400,7 +417,8 @@ export function renderMusic(
       ),
     );
 
-  el.append(cookiesBox(m, call, refresh), songsBox(m, act, refresh));
+  panes.songs.append(songsBox(m, act, refresh));
+  panes.cookies.append(cookiesBox(m, call, refresh));
 }
 
 // ------------------------------------------------------------------ cookies
@@ -418,7 +436,7 @@ function cookiesBox(m: AdminMusic, call: Call, refresh: () => void): HTMLElement
     facts.push(t('admin.music.cookies.fromAdmin', { at: c.updatedAt ? ago(c.updatedAt) : '?' }));
     if (c.expiresAt) facts.push(inDays(c.expiresAt));
   }
-  const expiresSoon = c.expiresAt != null && c.expiresAt - Date.now() < 14 * 86_400_000;
+  const expiresSoon = c.expiresAt != null && c.expiresAt - Date.now() < COOKIE_WARN_MS;
   box.append(
     h(
       'div.row.wrap',
@@ -579,7 +597,7 @@ function songsBox(
     missing: m.songs.filter((s) => !s.play).length,
     ready: m.songs.filter((s) => s.play).length,
   };
-  const box = h('div.admin-music-songs', h('h3', emojiImg('🎵', 16), ` ${t('admin.music.songs')}`));
+  const box = h('div.admin-music-songs');
   const search = h('input.input.admin-music-search', {
     placeholder: t('admin.music.search'),
     value: state.search,

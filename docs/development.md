@@ -225,7 +225,9 @@ client/            browser code (bundled to dist/web/assets; imports use the URL
   js/player/       start page (HOST / JOIN, host login), phone app: auth, profiles, selfies (common/sticker-editor.ts,
                   then align.ts: eyes and mouth), shop.tsx and achievements.tsx (pages on top of the
                   profile, page.tsx), emote bar
-  js/admin/        admin page: lobbies, Discord bot, profiles, emotes, shop items, version
+  js/admin/        admin page: nav.ts is the menu (one view per section, tabs, #section/tab), needs.ts
+                   what the red "needs you" box lists; lobbies, Discord bot and profiles in main.ts,
+                   the other sections in files of their own
   js/preview/      preview (/preview.html): TV and phone screens from fixtures, fake players
   js/ui/           Preact kit: screen() for screenRouter, components, pad hooks, countdown signals;
                   lobby.tsx: the lobby's controls, the same on the TV and the owner's phone
