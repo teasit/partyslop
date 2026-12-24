@@ -27,14 +27,12 @@ import {
   A_DRIVING,
   A_READY,
   AIR,
-  BARREL,
   BEAM_MS,
   DIRT,
   DOME_MS,
   FLUID,
   FRAME_MS,
   GLASS,
-  MAX_HP,
   PLANE_Y,
   ROCK,
   STONE,
@@ -45,12 +43,14 @@ import {
   type TankInfo,
   type Theme,
   type Volley,
+  type Vehicle,
   type VolleyEvent,
   type World,
   type WorldView,
 } from '/shared/games/tanks.js';
 import { BustSprite, type Mood } from '/js/common/bust.js';
 import { Sky2D } from '/js/common/sky.js';
+import { loadThings, loadedThings, paintGun, paintVehicle, shade, S, SEAT } from './vehicles.js';
 import type { Look as AvatarLook } from '/js/common/pixel.js';
 
 export interface Look {
@@ -60,14 +60,6 @@ export interface Look {
   player: AvatarLook | null | undefined;
 }
 
-/** canvas pixels per field pixel: one art pixel of the avatars is one canvas pixel */
-const S = 3;
-/** where the player sits: the cut of the bust above the tank's foot point, and how far behind
- * the middle (the gun is on the front) – field pixels */
-const SEAT_Y = 12;
-const SEAT_BACK = 3;
-/** the top of the hull above the foot point */
-const HULL_TOP = 12;
 /** a tank that moved this recently still shows its profile (s; aim updates come in steps) */
 const TURN_BACK = 0.4;
 /** health at or below this part of the armour: the driver is sad */
@@ -85,7 +77,9 @@ export interface TankSprite {
   dx: number;
   dy: number;
   rot: number;
+  v: Vehicle;
   hp: number;
+  maxHp: number;
   /** the health bar runs down smoothly */
   shownHp: number;
   alive: boolean;
@@ -295,8 +289,6 @@ export const PALETTES: Record<Theme, Palette> = {
   },
 };
 
-/** the pictures of the things, loaded with the first battlefield that has some */
-let things: typeof import('/shared/games/tanks-things.js') | null = null;
 const SIDES = [
   [1, 0],
   [-1, 0],
@@ -326,12 +318,6 @@ const hash = (x: number, y: number) => {
   let h = (x * 374761393 + y * 668265263) | 0;
   h = Math.imul(h ^ (h >>> 13), 1274126177);
   return (h ^ (h >>> 16)) >>> 0;
-};
-const shade = (hex: string, f: number) => {
-  const n = parseInt(hex.replace('#', '').slice(0, 6), 16) || 0xffffff;
-  const c = (v: number) =>
-    Math.max(0, Math.min(255, Math.round(f < 0 ? v * (1 + f) : v + (255 - v) * f)));
-  return `rgb(${c(n >> 16)},${c((n >> 8) & 255)},${c(n & 255)})`;
 };
 
 export interface BattleEvents {
@@ -381,7 +367,6 @@ export class Battlefield {
   lights: { x: number; y: number }[] = [];
   theme: Theme;
   pal: Palette;
-  maxHp: number;
   tanks: TankSprite[] = [];
   crates: Crate[] = [];
   particles: Particle[] = [];
@@ -410,7 +395,6 @@ export class Battlefield {
       looks,
       crates,
       now,
-      maxHp = MAX_HP,
       wind = 0,
       events = {},
       overlay,
@@ -420,7 +404,6 @@ export class Battlefield {
       looks: Look[];
       crates: CrateInfo[];
       now: () => number;
-      maxHp?: number;
       wind?: number;
       events?: BattleEvents;
       /** drawn last, in the field's coordinates (the phone: my aiming guide and marks) */
@@ -447,7 +430,6 @@ export class Battlefield {
     this.fluidImg = this.fluidCtx.createImageData(this.w, this.h);
     this.theme = world.theme;
     this.pal = PALETTES[world.theme] ?? PALETTES.meadow;
-    this.maxHp = maxHp;
     this.now = now;
     this.ev = events;
     this.wind = wind;
@@ -455,6 +437,7 @@ export class Battlefield {
     this.paintSky();
     this.paintGround();
     this.loadThings();
+    if (tanks.some((t) => t.v !== 'tank')) loadThings();
     this.tanks = tanks.map((t, i) => this.makeTank(t, looks[i]));
     this.setCrates(crates, false);
     this.last = performance.now();
@@ -479,7 +462,9 @@ export class Battlefield {
       dx: t.x,
       dy: t.y,
       rot: t.rot,
+      v: t.v,
       hp: t.hp,
+      maxHp: t.maxHp,
       shownHp: t.hp,
       alive: t.alive,
       angle: t.angle,
@@ -655,14 +640,8 @@ export class Battlefield {
 
   /** the colours of the things (their shape is in the cells): grey until they are there */
   loadThings() {
-    if (things || !this.world.things.length) return;
-    import('/shared/games/tanks-things.js').then(
-      (m) => {
-        things = m;
-        if (!this.destroyed) this.paintGround();
-      },
-      (e) => console.warn('tanks: no pictures of the things', e),
-    );
+    if (loadedThings() || !this.world.things.length) return;
+    loadThings().then((m) => m && !this.destroyed && this.paintGround());
   }
 
   /** the ground from the cells: earth in layers under a grass (sand, snow) top, bedrock,
@@ -763,6 +742,7 @@ export class Battlefield {
   /** a pixel of a thing from its picture; where something was shot off, it is charred */
   thingPixel(index: number, x: number, y: number, plain: number): number {
     const t = this.world.things[index];
+    const things = loadedThings();
     if (!things || !t) return plain;
     const pic = things.thingPicture(t.k, t.f);
     const [px, py] = [x - t.x, y - t.y];
@@ -771,7 +751,7 @@ export class Battlefield {
     const [r, g, b] = [pic.data[i], pic.data[i + 1], pic.data[i + 2]];
     const { w, cells } = this.world;
     const cut = ([a, o]: readonly [number, number]) =>
-      things!.inPicture(pic, px + a, py + o) && cells[(y + o) * w + x + a] !== THING + index;
+      things.inPicture(pic, px + a, py + o) && cells[(y + o) * w + x + a] !== THING + index;
     const k = SIDES.some(cut) ? 0.3 : 1;
     return ((255 << 24) | ((b * k) << 16) | ((g * k) << 8) | (r * k)) >>> 0;
   }
@@ -811,7 +791,9 @@ export class Battlefield {
         s.pull = null;
         s.hiddenUntil = 0;
       }
+      s.v = t.v;
       s.hp = t.hp;
+      s.maxHp = t.maxHp;
       if (snap) s.shownHp = t.hp;
       s.alive = t.alive;
       s.angle = t.angle;
@@ -903,7 +885,7 @@ export class Battlefield {
           ? 'scored'
           : this.active === t.look.pid
             ? 'turn'
-            : t.hp <= this.maxHp * LOW_HP
+            : t.hp <= t.maxHp * LOW_HP
               ? 'lost'
               : 'waiting',
       );
@@ -1266,7 +1248,16 @@ export class Battlefield {
     sc.setTransform(S, 0, 0, S, (SPR_W / 2) * S, SPR_FOOT * S);
     // facing: the way its gun points (in space: relative to its own up)
     const f = gunSide(t.angle);
-    this.drawHull(sc, t, f);
+    paintVehicle(sc, {
+      v: t.v,
+      color: t.look.color || '#ff4f9a',
+      bust: t.bust,
+      side: f,
+      time: this.time,
+      driving: t.driving,
+      dead: !t.alive,
+      flash: t.flash > 0 && Math.floor(t.flash * 20) % 2 === 0,
+    });
     const c = this.ctx;
     const sinkBy = t.sink ? Math.min(18, t.sink * 12) : 0;
     const [ux, uy] = rotUp(t.rot);
@@ -1282,21 +1273,8 @@ export class Battlefield {
     // the gun: the barrel turns on a mount on the front of the hull, pulled back after a shot
     const a = (worldAngle(t.angle, t.rot, radial) * Math.PI) / 180;
     const [px, py] = pivot(Math.round(fx), Math.round(fy), t.rot, f);
-    const len = BARREL - t.recoil;
     const dark = '#140c1c';
-    const color = t.look.color || '#ff4f9a';
-    c.fillStyle = dark;
-    for (let i = 0; i <= len; i++)
-      c.fillRect(Math.round(px + Math.cos(a) * i) - 1, Math.round(py - Math.sin(a) * i) - 1, 3, 3);
-    c.fillStyle = '#c9bfe8';
-    for (let i = 2; i <= len; i++)
-      c.fillRect(Math.round(px + Math.cos(a) * i), Math.round(py - Math.sin(a) * i), 1, 1);
-    c.fillStyle = dark;
-    c.fillRect(Math.round(px) - 3, Math.round(py) - 3, 7, 6);
-    c.fillStyle = shade(color, -0.12);
-    c.fillRect(Math.round(px) - 2, Math.round(py) - 2, 5, 4);
-    c.fillStyle = shade(color, 0.35);
-    c.fillRect(Math.round(px) - 2, Math.round(py) - 2, 5, 1);
+    paintGun(c, Math.round(px), Math.round(py), a, t.look.color || '#ff4f9a', t.recoil);
     // the hook's rope while it pulls
     if (t.pull) {
       c.fillStyle = '#c9bfe8';
@@ -1305,72 +1283,25 @@ export class Battlefield {
       c.fillRect(Math.round(t.pull.hx) - 1, Math.round(t.pull.hy) - 1, 3, 3);
     }
     // the health bar above the player's head (and hat) – along the tank's up, upright
-    const up = SEAT_Y + Math.ceil(t.bust.height / S) + 2;
+    const up = SEAT[t.v].y + Math.ceil(t.bust.height / S) + 2;
     const bx = Math.round(fx + ux * up),
       hb = Math.round(fy + uy * up);
     c.fillStyle = dark;
     c.fillRect(bx - 8, hb - 1, 16, 4);
     c.fillStyle = '#3a2a1a';
     c.fillRect(bx - 7, hb, 14, 2);
-    const fr = Math.max(0, t.shownHp) / this.maxHp;
+    const fr = Math.max(0, t.shownHp) / t.maxHp;
     c.fillStyle = fr > 0.5 ? '#6fdc4a' : fr > 0.25 ? '#ffd23f' : '#ff4057';
     c.fillRect(bx - 7, hb, Math.max(0, Math.round(14 * Math.min(1, fr))), 2);
     if (t.shownHp > t.hp) {
       c.fillStyle = '#f4f0ff';
       c.fillRect(
-        bx - 7 + Math.round(14 * (t.hp / this.maxHp)),
+        bx - 7 + Math.round(14 * (t.hp / t.maxHp)),
         hb,
-        Math.round(14 * ((t.shownHp - t.hp) / this.maxHp)),
+        Math.round(14 * ((t.shownHp - t.hp) / t.maxHp)),
         2,
       );
     }
-  }
-
-  /** the hull, the tracks and the player, upright around the foot point (0, 0) */
-  drawHull(c: CanvasRenderingContext2D, t: TankSprite, f: number) {
-    const color = t.alive ? t.look.color || '#ff4f9a' : '#4a4858';
-    const flash = t.flash > 0 && Math.floor(t.flash * 20) % 2 === 0;
-    const tone = (k: number) => (flash ? '#ffffff' : k ? shade(color, k) : color);
-    const dark = '#140c1c';
-    /** a rect dx … dx + w (from the middle, facing right), mirrored when the tank faces left */
-    const rect = (dx: number, dy: number, w: number, h: number, fill: string) => {
-      c.fillStyle = fill;
-      c.fillRect(f > 0 ? dx : -dx - w, dy, w, h);
-    };
-    const seat = -SEAT_BACK;
-    // the cockpit's back rim (the player sits in front of it)
-    rect(seat - 8, -HULL_TOP - 3, 15, 3, dark);
-    rect(seat - 7, -HULL_TOP - 2, 13, 2, tone(-0.45));
-    if (t.alive) {
-      // the player, cut off at the belly by the hull; bumping while driving
-      c.save();
-      c.scale(1 / S, 1 / S);
-      const bump = t.driving ? (Math.floor(this.time * 10) % 2) * 2 : 0;
-      t.bust.draw(c, f * seat * S, -SEAT_Y * S + bump, this.time);
-      c.restore();
-    }
-    // tracks: outline, belt, wheels (rolling while driving)
-    rect(-14, -6, 28, 7, dark);
-    rect(-13, -5, 26, 5, '#2a2838');
-    c.fillStyle = '#5a5870';
-    const roll = t.driving ? Math.floor(this.time * 12) % 3 : 0;
-    for (let i = -11 + roll; i < 12; i += 3) c.fillRect(i, -3, 1, 1);
-    // the hull: a sloped front (the gun side), outlined
-    for (let r = 0; r < 7; r++) {
-      const front = 9 + Math.min(r, 3);
-      rect(-13, -HULL_TOP - 1 + r, front + 14, 1, dark);
-    }
-    for (let r = 0; r < 6; r++) {
-      const front = 8 + Math.min(r, 3);
-      const fill = r === 0 ? tone(0.35) : r === 5 ? tone(-0.3) : r === 3 ? tone(-0.12) : tone(0);
-      rect(-12, -HULL_TOP + r, front + 12, 1, fill);
-    }
-    // the cockpit's front rim, over the player's belly
-    rect(seat - 7, -HULL_TOP - 1, 13, 1, tone(-0.45));
-    rect(seat - 6, -HULL_TOP, 11, 1, tone(0.15));
-    // rivets on the side
-    c.fillStyle = flash ? '#ffffff' : shade(color, -0.4);
-    for (let i = -10; i <= 6; i += 4) c.fillRect(f > 0 ? i : -i - 1, -HULL_TOP + 4, 1, 1);
   }
 
   drawCrate(cr: Crate) {

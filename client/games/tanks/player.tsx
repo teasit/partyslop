@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import { useCss, screenRouter } from '/js/common/ui.js';
+import { every } from '/js/common/every.js';
 import { padSession } from '/js/common/controller/index.js';
 import { screen, type ScreenProps, useAttention, useGameEvent } from '/js/ui/screen.js';
 import { Emoji, Face, PlayerIntro, TimerBar } from '/js/ui/components.js';
@@ -19,15 +20,22 @@ import {
   shotFrom,
   BOMBERS,
   BOMB_GAP,
-  FUEL,
+  MAX_HP,
+  PIVOT_X,
+  PIVOT_Y,
+  VEHICLE,
+  VEHICLES,
   WEAPONS,
   type TanksPlayerEvent,
   type TanksPlayerView,
   type TanksTypes,
+  type Vehicle,
   type WeaponId,
   type World,
 } from '/shared/games/tanks.js';
+import { BustSprite } from '/js/common/bust.js';
 import { Battlefield, type Look } from './scene.js';
+import { loadThings, paintGun, paintVehicle, S } from './vehicles.js';
 import { Top, WEAPON_ICON, Wind } from './host.js';
 import type { PlayerApi } from '/js/common/api.js';
 
@@ -64,7 +72,86 @@ function Intro({ data: d, api }: Props<'intro'>) {
     t(turns ? 'tanks.intro.rule2Turns' : 'tanks.intro.rule2'),
     t('tanks.intro.rule3'),
   ];
-  return <PlayerIntro game="tanks" rules={rules} />;
+  return (
+    <PlayerIntro
+      game="tanks"
+      rules={rules}
+      // first of all: there are only a few seconds to choose, and the TV has the rules too
+      before={d.vehicle && <VehiclePick api={api} vehicle={d.vehicle} />}
+    />
+  );
+}
+
+/** the picture of a vehicle (field px): the driver's hat needs room above it */
+const PIC_W = 44,
+  PIC_H = 46;
+
+/** What I drive in the next round: every vehicle with me in it, and what it is good at. */
+function VehiclePick({ api, vehicle }: { api: Api; vehicle: Vehicle }) {
+  const { t, vibrate } = api;
+  // at once, the server's answer follows
+  const [mine, setMine] = useState(vehicle);
+  useEffect(() => setMine(vehicle), [vehicle]);
+  const pics = useRef<Partial<Record<Vehicle, HTMLCanvasElement | null>>>({});
+  useLayoutEffect(() => {
+    const me = api.me();
+    const color = me?.color || '#ff4f9a';
+    const bust = new BustSprite(me, { react: false });
+    let time = 0;
+    // again and again: the driver breathes, and pictures (hats, vehicles) come in late
+    const paint = () => {
+      for (const v of VEHICLES) {
+        const c = pics.current[v]?.getContext('2d');
+        if (!c) continue;
+        c.setTransform(1, 0, 0, 1, 0, 0);
+        c.clearRect(0, 0, PIC_W * S, PIC_H * S);
+        c.imageSmoothingEnabled = false;
+        c.setTransform(S, 0, 0, S, (PIC_W / 2 - 2) * S, (PIC_H - 2) * S);
+        paintVehicle(c, { v, color, bust, side: 1, time });
+        paintGun(c, PIVOT_X, -PIVOT_Y, Math.PI / 5, color);
+      }
+    };
+    loadThings();
+    paint();
+    const stop = every(100, () => {
+      time += 0.1;
+      paint();
+    });
+    return () => {
+      stop();
+      bust.destroy();
+    };
+  }, []);
+  return (
+    <div class="tk-garage">
+      <div class="tk-garage-title">{t('tanks.vehicle.title')}</div>
+      <div class="tk-vehicles" role="radiogroup" aria-label={t('tanks.vehicle.title')}>
+        {VEHICLES.map((v) => (
+          <button
+            class={mine === v ? 'tk-vehicle on' : 'tk-vehicle'}
+            role="radio"
+            aria-checked={mine === v}
+            onClick={() => {
+              if (mine === v) return;
+              setMine(v);
+              vibrate(8);
+              api.send({ a: 'vehicle', v });
+            }}
+          >
+            <canvas
+              width={PIC_W * S}
+              height={PIC_H * S}
+              ref={(el) => {
+                pics.current[v] = el;
+              }}
+            />
+            <b>{t(`tanks.vehicle.${v}`)}</b>
+            <span>{t(`tanks.vehicle.${v}Desc`)}</span>
+          </button>
+        ))}
+      </div>
+    </div>
+  );
 }
 
 /** A button that repeats while it is held (first after 350 ms, then every 60 ms). */
@@ -382,7 +469,6 @@ function Play({ data: x, api }: Props<'play'>) {
     });
     const f = new Battlefield(document.createElement('div'), {
       world: first.world,
-      maxHp: first.maxHp,
       tanks: first.tanks,
       looks,
       crates: first.crates,
@@ -661,6 +747,7 @@ function Play({ data: x, api }: Props<'play'>) {
   const targeted = isTargeted(a.weapon);
   // the angle bar: the barrel points left at the left end, right at the right end
   const angleText = a.angle === 90 ? '90°' : a.angle > 90 ? `◀ ${180 - a.angle}°` : `${a.angle}° ▶`;
+  const maxHp = mine?.maxHp ?? MAX_HP;
   const others = x.tanks.filter((tk) => tk.pid !== x.me);
   return (
     // a PC: the battlefield big on the left (clicked or dragged there), my tank, the controls and
@@ -674,8 +761,8 @@ function Play({ data: x, api }: Props<'play'>) {
           <Face p={api.player(x.me)} size={26} />
           <span class="tk-php-bar">
             <span
-              class={`tk-php-fill ${hp > x.maxHp / 2 ? 'ok' : hp > x.maxHp / 4 ? 'mid' : 'low'}`}
-              style={{ width: `${Math.min(100, (hp / x.maxHp) * 100)}%` }}
+              class={`tk-php-fill ${hp > maxHp / 2 ? 'ok' : hp > maxHp / 4 ? 'mid' : 'low'}`}
+              style={{ width: `${Math.min(100, (hp / maxHp) * 100)}%` }}
             />
           </span>
           <b>{String(hp)}</b>
@@ -689,7 +776,7 @@ function Play({ data: x, api }: Props<'play'>) {
               <Face p={api.player(tk.pid)} size={20} />
               <span
                 class="tk-other-hp"
-                style={{ width: `${Math.min(100, (Math.max(0, tk.hp) / x.maxHp) * 100)}%` }}
+                style={{ width: `${Math.min(100, (Math.max(0, tk.hp) / tk.maxHp) * 100)}%` }}
               />
             </span>
           ))}
@@ -833,7 +920,7 @@ function Play({ data: x, api }: Props<'play'>) {
               cls="tk-fuel"
               title={t('tanks.player.fuel')}
               value={String(Math.round(fuelLeft()))}
-              fill={fuelLeft() / FUEL}
+              fill={fuelLeft() / VEHICLE[mine?.v ?? 'tank'].fuel}
               disabled={!act || noFuel}
             />
             {driveBtn(1)}
@@ -866,6 +953,7 @@ function Break({ data: d, api }: Props<'break'>) {
       <div>{t('tanks.player.stats', { dmg: d.dmg, kills: d.kills })}</div>
       <div class="muted">{t('tanks.player.total', { n: d.total, rank: d.rank })}</div>
       {d.next === 'end' && <div class="muted">{t('tanks.player.end')}</div>}
+      {d.vehicle && <VehiclePick api={api} vehicle={d.vehicle} />}
     </div>
   );
 }

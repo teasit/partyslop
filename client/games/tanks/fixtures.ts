@@ -14,6 +14,8 @@ import {
   FRAME_MS,
   PLANE_V,
   START_WEAPONS,
+  VEHICLE,
+  VEHICLES,
   WEAPONS,
   type Size,
   type TankInfo,
@@ -21,6 +23,7 @@ import {
   type TanksHostView,
   type TanksTypes,
   type Theme,
+  type Vehicle,
   type Volley,
   type VolleyEvent,
   type WeaponId,
@@ -45,6 +48,8 @@ function field(ctx: PreviewCtx, theme: Theme, seed: number, { hurt = true, dead 
     x: spawns[i].x,
     y: spawns[i].y,
     rot: spawns[i].rot,
+    v: 'tank',
+    maxHp: 100,
     hp: hurt ? [100, 72, 40, 18, 100, 55, 90, 10][i % 8] : 100,
     alive: true,
     angle: spawns[i].x < world.w / 2 ? 50 + i * 3 : 130 - i * 3,
@@ -59,6 +64,12 @@ function field(ctx: PreviewCtx, theme: Theme, seed: number, { hurt = true, dead 
     t.hp = 0;
   }
   return { world, tanks };
+}
+
+/** the same tank as another vehicle */
+function driving(t: TankInfo, v: Vehicle): TankInfo {
+  const k = VEHICLE[v].hp;
+  return { ...t, v, hp: Math.round(t.hp * k), maxHp: Math.round(t.maxHp * k) };
 }
 
 function play(
@@ -97,7 +108,6 @@ function play(
     active: null,
     wind: -6,
     world: toView(world),
-    maxHp: 100,
     tanks,
     crates: cy >= 0 ? [{ id: 1, x: cx, y: cy }] : [],
     volley: null,
@@ -227,6 +237,7 @@ export const fixtures: Fixtures<TanksTypes> = {
       weapons: [...START_WEAPONS],
       crates: true,
       cover: true,
+      vehicles: true,
       teams: false,
       wind: 'normal',
       mode: 'together',
@@ -246,6 +257,7 @@ export const fixtures: Fixtures<TanksTypes> = {
       weapons: [],
       crates: false,
       cover: false,
+      vehicles: false,
       teams: false,
       wind: 'storm',
       mode: 'turns',
@@ -315,6 +327,16 @@ export const fixtures: Fixtures<TanksTypes> = {
     view: (ctx) => {
       const p = play(ctx, 'meadow', 15, { phase: 'fire' }, { dead: 0 });
       return { ...p, ...shotAt(p), fireAt: ctx.now };
+    },
+  },
+  vehicles: {
+    title: 'Everybody drives something else (desert)',
+    players: 4,
+    min: 2,
+    max: 8,
+    view: (ctx) => {
+      const p = play(ctx, 'desert', 6, {}, { dead: 0 });
+      return { ...p, tanks: p.tanks.map((t, i) => driving(t, VEHICLES[i % VEHICLES.length])) };
     },
   },
   lava: {
@@ -461,7 +483,6 @@ function pad(
     active: p.active,
     wind: p.wind,
     world: p.world,
-    maxHp: p.maxHp,
     tanks: p.tanks,
     crates: p.crates,
     ammo,
@@ -486,10 +507,13 @@ const result = (v: Partial<Extract<TanksTypes['playerEvent'], { e: 'result' }>> 
 });
 
 export const phone: PhoneFixtures<TanksTypes> = {
-  intro: { title: 'Intro', view: () => ({ screen: 'intro', key: 'intro', mode: 'together' }) },
+  intro: {
+    title: 'Intro: choose a vehicle',
+    view: () => ({ screen: 'intro', key: 'intro', mode: 'together', vehicle: 'jeep' }),
+  },
   introTurns: {
     title: 'Intro (one after another)',
-    view: () => ({ screen: 'intro', key: 'intro', mode: 'turns' }),
+    view: () => ({ screen: 'intro', key: 'intro', mode: 'turns', vehicle: null }),
   },
   aim: { title: 'Aiming (triple shot)', view: (ctx) => pad(ctx) },
   strike: {
@@ -539,6 +563,7 @@ export const phone: PhoneFixtures<TanksTypes> = {
       total: 160,
       rank: 3,
       next: 'round',
+      vehicle: 'heavy',
     }),
   },
   winner: {
@@ -553,6 +578,7 @@ export const phone: PhoneFixtures<TanksTypes> = {
       total: 380,
       rank: 1,
       next: 'end',
+      vehicle: null,
     }),
   },
 };

@@ -42,7 +42,6 @@ import {
   FRAME_EVERY,
   FRAME_MS,
   GRAVITY,
-  MAX_HP,
   MAX_VOLLEY_MS,
   PLANE_V,
   PLANE_Y,
@@ -73,6 +72,8 @@ export interface SimTank {
   y: number;
   rot: number;
   hp: number;
+  /** its armour at the start of the round (a repair fills it up to here) */
+  maxHp: number;
   alive: boolean;
   team: number | null;
   ammo: Record<WeaponId, number>;
@@ -148,7 +149,6 @@ const FUSE_STEPS = 14;
 export interface SimOptions {
   id?: number;
   gift?: () => Gift;
-  maxHp?: number;
 }
 
 /**
@@ -161,7 +161,7 @@ export function simulate(
   crates: SimCrate[],
   wind: number,
   fires: Fire[],
-  { id = 1, gift = () => 'repair', maxHp = MAX_HP }: SimOptions = {},
+  { id = 1, gift = () => 'repair' }: SimOptions = {},
 ): SimResult {
   const events: VolleyEvent[] = [];
   const shots: Shot[] = [];
@@ -252,7 +252,7 @@ export function simulate(
       if (!tk.alive) continue;
       for (const c of pickUp(tk, crates)) {
         const g = gift();
-        openCrate(tk, g, maxHp);
+        openCrate(tk, g);
         events.push({ t, e: 'crate', id: c.id, pid: tk.pid, gift: g });
       }
     }
@@ -365,7 +365,7 @@ export function simulate(
       crates.splice(i, 1);
       const g = gift();
       const owner = byPid.get(p.pid);
-      if (owner) openCrate(owner, g, maxHp);
+      if (owner) openCrate(owner, g);
       events.push({ t, e: 'crate', id: c.id, pid: p.pid, gift: g });
     }
     if (thing) removeThing(world, thing.index);
@@ -770,9 +770,9 @@ export function simulate(
 }
 
 /** A tank gets what was in a crate: a special more, or a repair (while it still drives). */
-export function openCrate(t: SimTank, g: Gift, maxHp: number) {
+export function openCrate(t: SimTank, g: Gift) {
   if (g === 'repair') {
-    if (t.alive) t.hp = Math.min(maxHp, t.hp + REPAIR_HP);
+    if (t.alive) t.hp = Math.min(t.maxHp, t.hp + REPAIR_HP);
   } else t.ammo[g] = Math.max(0, t.ammo[g]) + 1;
 }
 

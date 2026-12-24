@@ -11,6 +11,7 @@ import {
   tankCenter,
   type TankInfo,
   type TanksPlayerView,
+  VEHICLES,
   type WeaponId,
   type World,
 } from '../../../shared/games/tanks.ts';
@@ -114,7 +115,15 @@ export function tanksBot({ send, later }: BotKit): GameBot {
   const tk = { key: '', round: '', shots: new Map<string, number>() };
   return {
     view(d: TanksPlayerView) {
-      if (d.screen !== 'play' || d.phase !== 'aim') return;
+      // before every round another vehicle, any of them
+      if (d.screen !== 'play') {
+        if (!d.vehicle || tk.key === d.key) return;
+        tk.key = d.key;
+        const v = VEHICLES[Math.floor(Math.random() * VEHICLES.length)];
+        later(() => send({ a: 'vehicle', v }), 800, 4000);
+        return;
+      }
+      if (d.phase !== 'aim') return;
       // turns mode: only when it is my shot
       if (d.active && d.active !== d.me) return;
       const me = d.tanks.find((t) => t.pid === d.me);

@@ -104,8 +104,8 @@ fireAt + dur + 1.6 s ── { e: 'result' } to every phone, then: round over? �
 - **Everybody fires**, also without pressing FEUER! (the time is up: the tank fires what it aimed).
   Only a tank whose phone is gone and never locked in stays quiet; the "all ready" check only waits
   for phones that are online.
-- **Driving**: `{ a: 'drive', dir }` while a button is held; 32 px/s, 60 px of fuel per turn
-  (`driveTank`). Poses go out with the aim rows (`[x×10, y×10, rot, angle, flags]`).
+- **Driving**: `{ a: 'drive', dir }` while a button is held; the vehicle's `speed` (tank: 32 px/s) and
+  `fuel` per turn (60 px) (`driveTank`). Poses go out with the aim rows (`[x×10, y×10, rot, angle, flags]`).
 - **Targets**: `{ a: 'target', x, y, dir }` sets the marked spot (and the bomber's side) for the
   weapons in `TARGETED` (teleport, airstrike, dome, sunEye, fatman).
 - **The wind** is −10 … 10 (`WIND_MAX` per setting), random at the start of a round, drifting
@@ -122,6 +122,27 @@ fireAt + dur + 1.6 s ── { e: 'result' } to every phone, then: round over? �
   fire (`onPlayer` ignores the others), it gets the full `aimTime`, and only its shot is in the
   volley; then `afterVolley` takes the next from the queue (offline tanks are skipped). When the
   queue is empty the turn is over (wind drift, crates, `maxTurns` as above).
+
+## Vehicles
+
+`VEHICLE` (`shared/games/tanks.ts`) has the numbers: `hp` (a share of the setting _Panzerung_), `fuel`,
+`speed` and `ammo` (more of every special a round starts with). Hit box, tracks and gun are the same
+for all. The phone sends `{ a: 'vehicle', v }` in the intro and in the break; the server checks it
+(`choose`), remembers it for the next rounds and answers with the view (`vehicle`: the choice, null:
+nothing to choose). Bots take any. Every `TankInfo` has its `v` and its own `maxHp`; "healthiest" at
+the end of the turns means the share of the own armour that is left, so a heavy tank has no head start.
+
+`client/games/tanks/vehicles.ts` draws them (`paintVehicle`, `paintGun`) on the TV, on the phone's map
+and in the phone's choice: the tank by hand, the others as [battlefield
+models](../../../shared/models/README.md) in the player's colour (`vehiclePicture` in
+`tanks-things.ts`) – the player sits between the picture and its lower rows (`SEAT`). To add one:
+`VEHICLES`, `VEHICLE`, `HULLS`, `SEAT` and the texts `tanks.vehicle.*`.
+
+![Four vehicles](../models/tanks-vehicles.webp) ![The choice on the phone](../models/tanks-vehicles-phone.webp)
+
+The numbers were tuned with four bots that never drive, one of each vehicle (1300 rounds): heavy tank
+28 % of the wins, half-track 21 %, tank 19 %, jeep 17 %. The jeep's fuel and the heavy tank's lack of it
+don't show in that, so people should even it out.
 
 ## The volley (`simulate`)
 
@@ -169,7 +190,7 @@ feeds points and achievements.
 
 Per round: 1 point per damage point dealt to an opponent, +50 per kill, +100 for the winners. A round
 ends when one side is left (a player, or a team – its destroyed members win too), when everybody is
-gone at once (nobody wins), or after `maxTurns` (the side with the most armour left; ties share).
+gone at once (nobody wins), or after `maxTurns` (the side with the largest share of its armour left; ties share).
 Places: the winners, then the survivors by armour, then the destroyed by when they went. The live
 score in the TV roster is the total plus this round so far.
 

@@ -27,6 +27,16 @@ is still driving at the end of the round wins it.
   **Teleporter** aim at a spot instead: **tap the map** (or drag along the 🎯 bar, ◀ / ▶) to put
   the red mark there. For the bombers choose whether they come **from the left or the right**;
   the map shows where the bomb is released and its fall onto the mark.
+- **Your vehicle:** choose one on the phone during the intro and again between the rounds. They aim,
+  shoot and are hit alike; only these things differ (setting _Fahrzeuge zur Wahl_, off: tanks only):
+
+  | Vehicle         | Armour | Driving per turn | Specials         |
+  | --------------- | ------ | ---------------- | ---------------- |
+  | Panzer          | 100 %  | 60 px            | as set           |
+  | Jeep            | 90 %   | 150 px, fast     | as set           |
+  | Halbkette       | 90 %   | 60 px            | one more of each |
+  | Schwerer Panzer | 115 %  | 24 px, slow      | as set           |
+
 - **Driving:** hold the **tank buttons** next to the fuel bar (⛽) to roll left or right – a
   little each turn (the fuel refills every turn). The tank tilts with the ground (in 15° steps)
   and rolls over small bumps and spikes; walls and very steep slopes stop you. In space you can
@@ -117,21 +127,22 @@ Chosen in the settings as cards (_Karte_); **Zufall** plays a different one ever
 
 ## Settings
 
-| Setting         | Default                               | Range                                          |
-| --------------- | ------------------------------------- | ---------------------------------------------- |
-| Runden          | 3                                     | 1–8                                            |
-| Schießen        | Zusammen                              | Zusammen / Nacheinander                        |
-| Zeit zum Zielen | 25 s                                  | 10–60 s (Nacheinander: per shot)               |
-| Züge pro Runde  | 10                                    | 4–20                                           |
-| Wind            | Normal                                | Windstill / Leichte Brise / Normal / Sturm     |
-| Karte           | Zufall                                | Zufall or one of the maps                      |
-| Kartengröße     | Passend zur Spielerzahl               | Klein / Mittel / Groß / Riesig                 |
-| Panzerung       | 100                                   | 50–300                                         |
-| Deckung         | Normal                                | Keine / Wenig / Normal / Viel (never in space) |
-| Nachschubkisten | Normal                                | Keine / Selten / Normal / Viele                |
-| Felsboden       | on                                    | off: tanks can fall out of the map             |
-| Startwaffen     | all but Sonnenauge and Dicker Brocken | any of the specials                            |
-| In den Kisten   | all                                   | any of the specials                            |
+| Setting            | Default                               | Range                                          |
+| ------------------ | ------------------------------------- | ---------------------------------------------- |
+| Runden             | 3                                     | 1–8                                            |
+| Schießen           | Zusammen                              | Zusammen / Nacheinander                        |
+| Zeit zum Zielen    | 25 s                                  | 10–60 s (Nacheinander: per shot)               |
+| Züge pro Runde     | 10                                    | 4–20                                           |
+| Wind               | Normal                                | Windstill / Leichte Brise / Normal / Sturm     |
+| Karte              | Zufall                                | Zufall or one of the maps                      |
+| Kartengröße        | Passend zur Spielerzahl               | Klein / Mittel / Groß / Riesig                 |
+| Panzerung          | 100                                   | 50–300                                         |
+| Fahrzeuge zur Wahl | on                                    | off: tanks for everybody                       |
+| Deckung            | Normal                                | Keine / Wenig / Normal / Viel (never in space) |
+| Nachschubkisten    | Normal                                | Keine / Selten / Normal / Viele                |
+| Felsboden          | on                                    | off: tanks can fall out of the map             |
+| Startwaffen        | all but Sonnenauge and Dicker Brocken | any of the specials                            |
+| In den Kisten      | all                                   | any of the specials                            |
 
 ---
 
