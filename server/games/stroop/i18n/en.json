@@ -1,0 +1,95 @@
+{
+  "name": "Colour Clash",
+  "tagline": "It says RED. But it is blue. Quick, press!",
+  "settings": {
+    "signs": "Signs per stage",
+    "answerTime": "Time per sign (at first)",
+    "colors": "Colours"
+  },
+  "palettes": {
+    "four": "4 colours",
+    "fourDesc": "Red, blue, green, yellow",
+    "six": "6 colours",
+    "sixDesc": "Purple and white as well – a lot harder",
+    "clear": "Easy to tell apart",
+    "clearDesc": "Blue, yellow, white, black – also with red-green colour blindness"
+  },
+  "colors": {
+    "red": "Red",
+    "blue": "Blue",
+    "green": "Green",
+    "yellow": "Yellow",
+    "purple": "Purple",
+    "white": "White",
+    "black": "Black"
+  },
+  "intro": {
+    "rule1": "The sign names a colour – but it is written in another one.",
+    "rule2": "Press the colour you are asked for as fast as you can. On the buttons, what they say counts!",
+    "rule3": "You only get one try per sign. Fast answers and several right ones in a row score extra.",
+    "info": "3 stages · {signs} signs per stage · less and less time"
+  },
+  "stage": "Stage {n}",
+  "stages": {
+    "1": {
+      "name": "Warm-up",
+      "rule": "What colour are the letters? Never mind what they say!"
+    },
+    "2": {
+      "name": "Colour rush",
+      "rule": "Still only the letters count. The background and the coloured buttons try to fool you!"
+    },
+    "3": {
+      "name": "All mixed up",
+      "rule": "Now the question changes: letters, word or background. And the buttons swap places!"
+    }
+  },
+  "example": "Right would be:",
+  "sign": "Sign {n}/{total}",
+  "ask": {
+    "ink": "Letters",
+    "word": "Word",
+    "paper": "Background"
+  },
+  "question": {
+    "ink": "What colour are the letters?",
+    "word": "Which colour does it say?",
+    "paper": "What colour is behind it?"
+  },
+  "ready": "Get ready …",
+  "ms": "{s} s",
+  "fastest": "{name} was the fastest: {s} s",
+  "nobody": "Nobody got it!",
+  "player": {
+    "locked": "Locked in!",
+    "right": "Right! {s} s",
+    "wrong": "Fooled you!",
+    "late": "Too slow!",
+    "streak": "{n} in a row",
+    "keys": "Keys 1–{n}"
+  },
+  "stats": {
+    "played": "Colour Clash played",
+    "won": "Colour Clash won",
+    "right": "Signs right",
+    "fastest": "Times the fastest"
+  },
+  "ach": {
+    "flawless": {
+      "name": "True colours",
+      "desc": "Got every sign of a stage right."
+    },
+    "lightning": {
+      "name": "Colour flash",
+      "desc": "Right in less than 0.9 seconds, from stage 2 on."
+    },
+    "trapped": {
+      "name": "Seeing red",
+      "desc": "Fell for a wrong colour on the sign three times in one game."
+    },
+    "champion": {
+      "name": "Out of the blue",
+      "desc": "Won Colour Clash against at least two others."
+    }
+  }
+}

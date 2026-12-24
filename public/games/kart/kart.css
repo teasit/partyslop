@@ -328,8 +328,6 @@
   --pp-accent: var(--kt-gold);
   --pp-panel: #1d1338;
   --pp-pad-bg: #0e0820;
-  /* the ⚙ size of the buttons (M = 1) */
-  --k: calc(var(--ctl) / 1.15);
 }
 .kt-hud {
   position: absolute;

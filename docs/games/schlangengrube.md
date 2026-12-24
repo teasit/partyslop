@@ -21,6 +21,8 @@ circling on the stick, the right one pressing ⚡.
   button; **without a TV it is on from the start**, so you can play anywhere, in the car for
   example. After a crash the picture stays where it happened until you're back. Between the rounds
   the phone then shows the standings, too. Everybody chooses on their own phone, which remembers it.
+- **⚙ on the phone** (top right): the size of the controls (S, M, L), left-handed (stick and ⚡ swap sides) and
+  inverted axes. The phone remembers it.
 - **On a PC** the pit fills the screen and the keys play: WASD or the arrows steer, Space boosts.
 - **Eat the glowing orbs** to grow longer and thicker. Big snakes turn a bit slower.
 - **Crash** with your head into another snake – or, with a deadly wall, into the red wall – and you fall apart into a

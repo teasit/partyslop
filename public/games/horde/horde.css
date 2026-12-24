@@ -371,18 +371,13 @@
 }
 
 /* ---------------------------------------------------------------- phone: the twin-stick pad */
+/* the shell and the ⚙ panel: shared-player.css (.pp-pad …) */
 .hd-pad {
-  position: fixed;
-  inset: 0;
-  z-index: 40;
-  background: radial-gradient(circle at 50% 40%, #1a2038, #07080f);
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
-  overflow: hidden;
+  --pp-panel: #131a30;
+  --pp-pad-bg: radial-gradient(circle at 50% 40%, #1a2038, #07080f);
 }
 .hd-pad.down {
-  background: radial-gradient(circle at 50% 40%, #3a1420, #10050a);
+  --pp-pad-bg: radial-gradient(circle at 50% 40%, #3a1420, #10050a);
 }
 .hd-phud {
   position: absolute;
@@ -421,6 +416,8 @@
 }
 .hd-phud-r {
   display: flex;
+  align-items: center;
+  gap: 6px;
   justify-content: flex-end;
   flex: 1 1 0;
 }
@@ -449,6 +446,17 @@
 .hd-zone.right {
   right: 0;
   padding: 0 max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) 0;
+}
+/* left-handed: walk with the right thumb, shoot with the left one */
+.hd-pad.lefty .hd-zone.left {
+  left: auto;
+  right: 0;
+  padding: 0 max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) 0;
+}
+.hd-pad.lefty .hd-zone.right {
+  right: auto;
+  left: 0;
+  padding: 0 0 max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
 }
 .hd-zone pp-joystick {
   flex: 1;
@@ -506,7 +514,7 @@
   color: #ff4057;
 }
 .hd-center pp-button.hd-swap {
-  --pp-btn-size: min(20vw, 26vh);
+  --pp-btn-size: calc(min(20vw, 26vh) * var(--k));
 }
 .hd-swap-ico {
   font-size: 34px;

@@ -1,5 +1,5 @@
 /** Sample TV screens for /preview.html?game=kart (see client/js/preview/fixture.ts). */
-import type { Fixtures, PreviewCtx } from '/js/preview/fixture.js';
+import type { Fixtures, PhoneFixtures, PreviewCtx } from '/js/preview/fixture.js';
 import {
   PLACE_PTS,
   type KartEvent,
@@ -188,5 +188,29 @@ export const fixtures: Fixtures<KartTypes> = {
       endsAt: ctx.now + 12_000,
       next: 'race',
     }),
+  },
+};
+
+/** The race on a phone: past the start signal, or `goIn` ms before it. */
+const phoneRace = (steer: 'touch' | 'tilt', track: string, goIn: number) => (ctx: PreviewCtx) => {
+  const { scores: _s, teamScores: _t, ...race } = raceView(ctx, track, goIn);
+  const me = ctx.players[0];
+  return { ...race, steer, screen: 'race' as const, me: me.id, color: me.color || '#ff4f9a' };
+};
+
+export const phone: PhoneFixtures<KartTypes> = {
+  intro: {
+    title: 'Intro',
+    view: () => ({ screen: 'intro', key: 'intro', steer: 'touch', items: true, team: null }),
+  },
+  race: {
+    title: 'The race, touch stick',
+    view: phoneRace('touch', 'palmen', -500),
+    events: (ctx) => [tick(ctx, 'palmen', -500, 0)],
+  },
+  tilt: {
+    title: 'The countdown, the phone as the wheel',
+    view: phoneRace('tilt', 'neon', 2500),
+    events: (ctx) => [tick(ctx, 'neon', 2500, 0)],
   },
 };

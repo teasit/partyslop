@@ -20,6 +20,8 @@ circling on the sticks.
 - **The phone is a twin-stick pad** (held sideways): the **left stick walks**, the **right stick
   aims and shoots** (push it far enough and you keep firing). The **⇄ button** in the middle switches
   weapons. A little aim assist helps you hit the zombie you point at.
+- **⚙ on the phone** (top right): the size of the controls (S, M, L), left-handed (the two sticks swap sides) and
+  inverted axes. The phone remembers it.
 - **Keyboard on a computer:** WASD walks, the arrow keys shoot, Q/E (or Space) switch weapons.
 - **Levels:** every zombie you beat gives XP. A level gives more health, a bit of healing and
   6 % more damage, and some levels unlock a weapon, which goes straight into your hand:

@@ -13,16 +13,13 @@ import {
 import { screen, useGameEvent, type ScreenProps } from '/js/ui/screen.js';
 import { Emoji, Face, IconText, PlayerIntro, useMount, useWidget } from '/js/ui/components.js';
 import {
-  PadGear,
   PadKeys,
   PadStart,
   padStartShown,
-  PadSettings,
   PadToast,
-  padClass,
   useController,
   useListener,
-  usePadPrefs,
+  usePadMenu,
   usePadSession,
   usePadToast,
 } from '/js/ui/pad.js';
@@ -159,8 +156,6 @@ function Pad({ data: x, api }: Props<'play'>) {
   const flash = useRef<HTMLDivElement>(null);
   const power = useRef<HTMLDivElement>(null);
   const btns = useRef<HTMLDivElement>(null);
-  const [prefs, setPrefs] = usePadPrefs('snapshot.pad');
-  const [open, setOpen] = useState(false);
 
   const stick = useWidget(() => joystick({ label: t('snapshot.player.stick') }));
   const look = useWidget(() => lookZone({ label: t('common.pad.look') }, t('common.pad.look')));
@@ -248,13 +243,14 @@ function Pad({ data: x, api }: Props<'play'>) {
       { el: itemBtn, bit: 1, key: 'f' },
     ],
   }));
-  // the pad settings: size of the stick, the hand, inverted axes
-  useLayoutEffect(() => {
-    stick.setAttribute('radius', String({ s: 56, m: 66, l: 78 }[prefs.size]));
-  }, [prefs.size]);
-  useEffect(() => {
-    ctl.current?.setInvert({ x: prefs.invertX, y: prefs.invertY });
-  }, [prefs.invertX, prefs.invertY]);
+  // the pad settings: size of the stick, the hand, inverted axes, how to aim
+  const menu = usePadMenu(api, 'snapshot.pad', {
+    stick,
+    radius: 66,
+    ctl,
+    options: { aim: true, labels: { invertY: t('common.pad.forward') } },
+  });
+  const { prefs } = menu;
   // aiming by touch: the held shutter is a touchpad, the tilt of the phone is not used
   const touchAim = useRef(prefs.aim === 'touch');
   touchAim.current = prefs.aim === 'touch';
@@ -448,7 +444,7 @@ function Pad({ data: x, api }: Props<'play'>) {
   const stun = x.status != null && x.status !== 'down' && STUNNED.includes(x.status);
   return (
     <div
-      class={padClass(prefs, prefs.aim === 'touch' ? 'sn-pad aim-touch' : 'sn-pad')}
+      class={menu.cls(prefs.aim === 'touch' ? 'sn-pad aim-touch' : 'sn-pad')}
       data-status={x.status || ''}
       ref={pad}
     >
@@ -488,7 +484,7 @@ function Pad({ data: x, api }: Props<'play'>) {
         <div class="sn-hud-r">
           <div class="sn-hud-row">
             <StatusChip api={api} x={cur} />
-            <PadGear api={api} onClick={() => setOpen((o) => !o)} />
+            {menu.gear}
           </div>
           <div class="sn-palbum">
             {x.others.map((pid) => (
@@ -510,14 +506,7 @@ function Pad({ data: x, api }: Props<'play'>) {
       </div>
       <div class="sn-pflash" ref={flash} />
       <PadToast toast={toast} />
-      <PadSettings
-        api={api}
-        prefs={prefs}
-        set={setPrefs}
-        open={open}
-        close={() => setOpen(false)}
-        options={{ size: true, hand: true, invert: true, aim: true }}
-      />
+      {menu.panel}
       <PadKeys text={t('snapshot.player.keys')} />
       {gated && !x.done && <PadStart api={api} hint={t('common.pad.startHint')} onStart={start} />}
     </div>

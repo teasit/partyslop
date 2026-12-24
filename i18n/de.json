@@ -13,7 +13,8 @@
       "righty": "Links (Rechtshänder)",
       "lefty": "Rechts (Linkshänder)",
       "invertX": "Links / rechts",
-      "invertY": "Vor / zurück",
+      "invertY": "Hoch / runter",
+      "forward": "Vor / zurück",
       "normal": "Normal",
       "inverted": "Umgekehrt",
       "done": "Fertig",
@@ -168,12 +169,76 @@
   },
   "admin": {
     "title": "Admin",
+    "nav": {
+      "lobbies": "Lobbys",
+      "discord": "Discord",
+      "profiles": "Profile",
+      "music": "Musik",
+      "items": "Shop-Artikel",
+      "emotes": "Emotes",
+      "moderator": "KI-Moderator",
+      "training": "Trainingsdaten",
+      "short": {
+        "lobbies": "Lobbys",
+        "discord": "Discord",
+        "profiles": "Profile",
+        "music": "Musik",
+        "items": "Shop",
+        "emotes": "Emotes",
+        "moderator": "KI",
+        "training": "Training"
+      },
+      "groups": {
+        "now": "Jetzt",
+        "people": "Leute",
+        "content": "Inhalte",
+        "system": "System"
+      },
+      "tabs": {
+        "music": {
+          "status": "Status",
+          "songs": "Songs",
+          "cookies": "Cookies"
+        },
+        "items": {
+          "gallery": "Artikel",
+          "prices": "Preise"
+        },
+        "moderator": {
+          "status": "Status",
+          "usage": "Verbrauch",
+          "comments": "Sprüche"
+        }
+      }
+    },
+    "needs": {
+      "title": "Braucht dich",
+      "ytdlp": "yt-dlp ist nicht installiert",
+      "songs": "{n} Songs fehlgeschlagen",
+      "cookiesLogin": "In den YouTube-Cookies fehlt die Anmeldung",
+      "cookiesExpired": "YouTube-Cookies sind abgelaufen",
+      "cookiesToday": "YouTube-Cookies laufen heute ab",
+      "cookiesSoon": "YouTube-Cookies laufen in {n} Tagen ab",
+      "limit": "Limit erreicht, der Moderator macht Pause",
+      "moderator": "Der letzte Aufruf ist fehlgeschlagen",
+      "voices": "{n} Stimmen sind nicht nutzbar",
+      "discord": "Der Bot ist nicht verbunden",
+      "publicUrl": "PUBLIC_URL ist nicht gesetzt",
+      "emotesMount": "Der Ordner ist nicht eingebunden",
+      "emotesBroken": "{n} Bilder sind kaputt"
+    },
+    "find": {
+      "search": "Name suchen …",
+      "all": "Alle",
+      "vip": "VIP",
+      "online": "Online",
+      "none": "Kein Profil gefunden."
+    },
     "version": "Version",
     "uptime": "läuft seit {since}",
     "lobbies": "Offene Lobbys",
     "noLobbies": "Keine offenen Lobbys.",
     "host": "Host",
-    "phase": "Status",
     "players": "Spieler",
     "screens": "{n} Bildschirm(e)",
     "noScreen": "kein Bildschirm",
@@ -260,7 +325,6 @@
       "update": "yt-dlp aktualisieren",
       "updating": "Aktualisiere …",
       "updateHint": "yt-dlp -U – YouTube ändert sich oft. Klappt nur mit der eigenständigen yt-dlp-Datei, nicht bei pip/Paketmanager.",
-      "songs": "Songs",
       "search": "Suchen …",
       "filter": {
         "all": "Alle",
@@ -1083,7 +1147,6 @@
       "days": "Letzte 14 Tage",
       "byGame": "Nach Spiel",
       "byVip": "Nach VIP",
-      "recent": "Letzte Kommentare",
       "lastError": "Letzter Fehler",
       "col": {
         "when": "Zeit",
@@ -1100,7 +1163,8 @@
         "stale": "zu spät",
         "empty": "leer",
         "error": "Fehler"
-      }
+      },
+      "nothingYet": "Noch nichts zu sehen."
     }
   },
   "music": {

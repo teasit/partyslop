@@ -44,13 +44,20 @@ function bar(value: number, max: number, cls = ''): HTMLElement {
   return h(`div.admin-bar${cls}`, h('div', { style: { width: `${pct}%` } }));
 }
 
+export interface ModeratorPanes {
+  status: HTMLElement;
+  usage: HTMLElement;
+  comments: HTMLElement;
+}
+
 /**
  * The AI moderator on the admin page: which APIs are set up, the limit, what was used (today, 30
  * days, in total, per day / game / VIP), the estimated cost and the last comments.
  */
-export function renderModerator(el: HTMLElement, m: AdminModerator, call: Call) {
+export function renderModerator(panes: ModeratorPanes, m: AdminModerator, call: Call) {
   lastData = m;
-  clear(el);
+  for (const p of Object.values(panes) as HTMLElement[]) clear(p);
+  const { status, usage, comments } = panes;
   // ------------------------------------------------ status + APIs
   const speech =
     m.speech === 'openai'
@@ -61,7 +68,7 @@ export function renderModerator(el: HTMLElement, m: AdminModerator, call: Call) 
           ? t('moderator.admin.speechBrowser')
           : t('moderator.admin.speechOff');
   if (m.enabled) {
-    el.append(
+    status.append(
       h(
         'div.row.wrap.admin-mod-status',
         h(
@@ -71,14 +78,14 @@ export function renderModerator(el: HTMLElement, m: AdminModerator, call: Call) 
         ),
         h(
           'button.btn.small.yellow',
-          { disabled: check.running, onclick: () => runCheck(el, call) },
+          { disabled: check.running, onclick: () => runCheck(panes, call) },
           emojiImg('🔌', 14),
           ` ${t(check.running ? 'moderator.admin.checking' : 'moderator.admin.check')}`,
         ),
       ),
     );
   } else {
-    el.append(
+    status.append(
       h(
         'div',
         h(
@@ -91,7 +98,7 @@ export function renderModerator(el: HTMLElement, m: AdminModerator, call: Call) 
   }
   if (check.result) {
     const r = check.result;
-    el.append(
+    status.append(
       h(
         `div.admin-mod-check${r.ok ? '' : '.err'}`,
         r.ok
@@ -100,7 +107,7 @@ export function renderModerator(el: HTMLElement, m: AdminModerator, call: Call) 
       ),
     );
   }
-  el.append(
+  status.append(
     h(
       'table.admin-table',
       h(
@@ -132,14 +139,19 @@ export function renderModerator(el: HTMLElement, m: AdminModerator, call: Call) 
       ),
     ),
   );
-  if (m.enabled && m.speech === 'off') el.append(h('div.muted', t('moderator.admin.voiceHint')));
-  if (!m.enabled && !m.total) return void el.append(h('div.muted', t('moderator.admin.setupHint')));
+  if (m.enabled && m.speech === 'off')
+    status.append(h('div.muted', t('moderator.admin.voiceHint')));
+  if (!m.enabled && !m.total) {
+    status.append(h('div.muted', t('moderator.admin.setupHint')));
+    for (const p of [usage, comments]) p.append(h('div.muted', t('moderator.admin.nothingYet')));
+    return;
+  }
 
   // ------------------------------------------------ local voices
   const lv = m.localVoices;
-  el.append(h('h3', t('moderator.admin.localVoices')));
+  status.append(h('h3', t('moderator.admin.localVoices')));
   if (lv.voices.length)
-    el.append(
+    status.append(
       h(
         'table.admin-table',
         h(
@@ -157,18 +169,18 @@ export function renderModerator(el: HTMLElement, m: AdminModerator, call: Call) 
         ),
       ),
     );
-  else el.append(h('div.muted', t('moderator.admin.localNone', { dir: lv.dir })));
+  else status.append(h('div.muted', t('moderator.admin.localNone', { dir: lv.dir })));
   for (const id of ['piper', 'pocket'] as const)
     if (!lv.engines[id] && lv.voices.some((v) => v.engine === id))
-      el.append(h('div.err', t('moderator.admin.localNoEngine', ENGINES[id])));
+      status.append(h('div.err', t('moderator.admin.localNoEngine', ENGINES[id])));
   if (lv.broken.length)
-    el.append(h('div.err', t('moderator.admin.localBroken', { files: lv.broken.join(', ') })));
+    status.append(h('div.err', t('moderator.admin.localBroken', { files: lv.broken.join(', ') })));
   if (lv.unreadable.length)
-    el.append(
+    status.append(
       h('div.err', t('moderator.admin.localUnreadable', { files: lv.unreadable.join(', ') })),
     );
   if (lv.lastError)
-    el.append(
+    status.append(
       h(
         'div.err',
         `${t('moderator.admin.localError')} (${dateTime(lv.lastError.at)}): ${lv.lastError.message}`,
@@ -187,12 +199,12 @@ export function renderModerator(el: HTMLElement, m: AdminModerator, call: Call) 
         max > 0 ? `${num(used)} / ${num(max)}` : `${num(used)} (${t('moderator.admin.noLimit')})`,
       ),
     );
-  el.append(
+  usage.append(
     h('h3', t('moderator.admin.limit')),
     limitRow(t('moderator.admin.thisHour'), lim.hour, lim.perHour),
     limitRow(t('moderator.admin.today'), lim.day, lim.perDay),
   );
-  if (lim.reached) el.append(h('div.err', t('moderator.limited')));
+  if (lim.reached) usage.append(h('div.err', t('moderator.limited')));
 
   // ------------------------------------------------ usage: today / 30 days / total
   const cols: [string, ModUsageCounters | null][] = [
@@ -221,7 +233,7 @@ export function renderModerator(el: HTMLElement, m: AdminModerator, call: Call) 
     [t('moderator.admin.spoilers'), (c) => num(c.spoilers)],
     [t('moderator.admin.cost'), (c) => h('b', usd(c.costUsd))],
   ];
-  el.append(
+  usage.append(
     h('h3', t('moderator.admin.usage')),
     h(
       'table.admin-table.admin-mod-usage',
@@ -239,7 +251,7 @@ export function renderModerator(el: HTMLElement, m: AdminModerator, call: Call) 
       ),
     ),
   );
-  el.append(
+  usage.append(
     h(
       'div.muted.admin-mod-prices',
       m.prices
@@ -250,7 +262,7 @@ export function renderModerator(el: HTMLElement, m: AdminModerator, call: Call) 
 
   // ------------------------------------------------ the last 14 days
   const maxDay = Math.max(1, ...m.days.map((d) => d.comments));
-  el.append(
+  usage.append(
     h('h3', t('moderator.admin.days')),
     h(
       'div.admin-mod-days',
@@ -298,7 +310,7 @@ export function renderModerator(el: HTMLElement, m: AdminModerator, call: Call) 
           ),
         ]
       : [];
-  el.append(
+  usage.append(
     h(
       'div.admin-mod-split',
       h('div', table(t('moderator.admin.byGame'), m.games)),
@@ -308,15 +320,15 @@ export function renderModerator(el: HTMLElement, m: AdminModerator, call: Call) 
 
   // ------------------------------------------------ last comments
   if (m.lastError)
-    el.append(
+    comments.append(
       h(
         'div.err',
         `${t('moderator.admin.lastError')} (${dateTime(m.lastError.at)}): ${m.lastError.message}`,
       ),
     );
-  if (m.recent.length) {
-    el.append(
-      h('h3', t('moderator.admin.recent')),
+  if (!m.recent.length) comments.append(h('div.muted', t('moderator.admin.nothingYet')));
+  else {
+    comments.append(
       h(
         'table.admin-table.admin-mod-recent',
         h(
@@ -353,9 +365,9 @@ export function renderModerator(el: HTMLElement, m: AdminModerator, call: Call) 
   }
 }
 
-async function runCheck(el: HTMLElement, call: Call) {
+async function runCheck(panes: ModeratorPanes, call: Call) {
   check = { running: true };
-  if (lastData) renderModerator(el, lastData, call);
+  if (lastData) renderModerator(panes, lastData, call);
   const r = await call('POST', '/api/admin/moderator/check');
   check = {
     running: false,
@@ -366,5 +378,5 @@ async function runCheck(el: HTMLElement, call: Call) {
   };
   if (!r.ok && !check.result?.error)
     check.result = { ok: false, ms: 0, error: r.error || t('admin.error') };
-  if (lastData) renderModerator(el, lastData, call);
+  if (lastData) renderModerator(panes, lastData, call);
 }

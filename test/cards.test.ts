@@ -272,6 +272,30 @@ test('durak: one "Schummel!" takes back every card of a cheat move, also while t
   assert.ok(h.hand('b').includes('7C') && h.hand('b').includes('12H'));
 });
 
+test('durak: the whole attack was a cheat – a defender who took may defend the next one', () => {
+  const A = ['6H', '7H', '8H', '9C', '10C', '11S'];
+  const B = ['7C', '12H', '6C', '13D', '14H', '8S'];
+  const g = new DurakEngine(['a', 'b'], { deck: deckFor(A, B, '6D'), cheating: true });
+  assert.ok(g.attack('b', ['7C', '12H']).ok);
+  assert.ok(g.pass('b').ok);
+  assert.ok(g.take('a').ok);
+  assert.equal(g.accuse('a').ev![0].e, 'caught');
+  assert.equal(g.table.length, 0);
+  assert.ok(!g.taking, 'nothing left to take');
+  assert.equal(g.passed.size, 0, 'the bout starts over');
+  assert.ok(g.attack('b', ['7C']).ok);
+  assert.ok(g.defend('a', 0, '9C').ok);
+
+  // only a part of the attack was a cheat: the defender still takes the rest
+  const h = new DurakEngine(['a', 'b'], { deck: deckFor(A, B, '6D'), cheating: true });
+  h.attack('b', ['7C']);
+  h.attack('b', ['12H']);
+  h.take('a');
+  assert.equal(h.accuse('a').ev![0].e, 'caught');
+  assert.equal(h.table.length, 1);
+  assert.ok(h.taking);
+});
+
 test('durak: game over, ranking, draw', () => {
   // tiny deck: everything is trump (spades)
   const g = new DurakEngine(['a', 'b'], { deck: ['6S', '7S', '14S', '13S'] });

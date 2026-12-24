@@ -10,6 +10,7 @@ import {
   PadGear,
   PadSettings,
   savePadPrefs,
+  stickRadius,
   type PadPrefs,
 } from '/js/ui/pad.js';
 import { probeMotion } from '/js/common/motion.js';
@@ -70,7 +71,8 @@ const HEAR_OTHERS = 2;
 const WRONG_WAY_S = 1.5;
 /** the pad settings (⚙) on this phone */
 const PREFS_KEY = 'kart.pad';
-const STICK_R = { s: 54, m: 64, l: 76 };
+/** the stick in size M (px) */
+const STICK_R = 64;
 const HURT_TEXT = {
   rocket: 'kart.hud.hurtRocket',
   oil: 'kart.hud.hurtOil',
@@ -248,7 +250,7 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
     // (the race adds classes of its own to the pad: only those of the settings change)
     pad.classList.remove('size-s', 'size-m', 'size-l', 'lefty');
     pad.classList.add(...padClass(prefs).split(' '));
-    stick?.setAttribute('radius', String(STICK_R[prefs.size]));
+    stick?.setAttribute('radius', String(stickRadius(STICK_R, prefs.size)));
     render(<PadGear api={api} onClick={() => openSettings(!settingsOpen)} />, gear);
     render(
       <PadSettings
@@ -258,8 +260,6 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
         open={settingsOpen}
         close={() => openSettings(false)}
         options={{
-          size: true,
-          hand: true,
           invert: mode === 'touch',
           labels: { invertX: t('kart.hud.axisX'), invertY: t('kart.hud.axisY') },
         }}

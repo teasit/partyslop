@@ -61,6 +61,7 @@
   "player": {
     "move": "Laufen",
     "aim": "Zielen & Schießen",
+    "walkStick": "Lauf-Stick",
     "swap": "Waffe wechseln",
     "pad": "Halte dein Handy quer: links laufen, rechts zielen und schießen.",
     "keys": "Tastatur: WASD laufen · Pfeiltasten schießen · Q/E Waffe wechseln",

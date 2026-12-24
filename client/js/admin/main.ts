@@ -5,13 +5,16 @@ import { confirmBtn } from '../common/ui.js';
 import { renderModerator } from './moderator.js';
 import { emotesPanel } from './emotes.js';
 import { itemsPanel } from './items.js';
-import { renderMusic } from './music.js';
+import { renderMusic, showFailedSongs } from './music.js';
+import { adminNav } from './nav.js';
+import { needsYou } from './needs.js';
 import { keepScroll } from './scroll.js';
 import {
   nextRating,
   RATING_EMOJI,
   type AdminContent,
   type AdminDiscord,
+  type AdminEmotes,
   type AdminLobby,
   type AdminMusic,
   type AdminOverview,
@@ -24,11 +27,14 @@ import { wordmark } from '../common/brand.js';
 /**
  * The admin page (admin port, LAN only): open lobbies and games (end them), profiles (VIP on/off,
  * delete, new VIP), custom emotes (see emotes.ts), the shop items and their prices (items.tsx) and
- * the running version. Polls GET /api/admin/overview every few seconds.
+ * the running version – one view per section (nav.ts), what needs the admin on top (needs.ts).
+ * Polls GET /api/admin/overview every few seconds, and what else the open section shows.
  */
 await loadI18n();
 
 const POLL_MS = 3000;
+/** the song list is long: while another section is open it is only asked for the menu's red number */
+const MUSIC_POLL_MS = 30_000;
 const app = document.getElementById('app')!;
 
 async function call(
@@ -55,9 +61,7 @@ const statusEl = h('div.err');
 const lobbiesEl = h('div.admin-lobbies');
 const profilesEl = h('div.admin-profiles');
 const discordEl = h('div.admin-discord');
-const moderatorEl = h('div.admin-moderator');
 const trainingEl = h('div.admin-training-box');
-const musicEl = h('div.admin-music');
 
 // ------------------------------------------------------------- new VIP
 const nameIn = h('input.input', {
@@ -96,76 +100,150 @@ async function createVip() {
   }
   nameIn.value = '';
   pinIn.value = '';
+  newVipEl.hidden = true;
   refresh();
 }
 
-app.append(
-  h('header.admin-head', wordmark('logo'), h('h1', t('admin.title')), versionEl),
-  statusEl,
+// the form for a new VIP stays folded behind its button
+const newVipEl = h(
+  'div.admin-new',
+  { hidden: true },
+  h('div.muted.admin-hint', emojiImg('⭐', 16), ` ${t('admin.vipHint')}`),
   h(
-    'section.panel',
-    { 'data-anchor': 'panel:lobbies' },
-    h('h2', emojiImg('📺', 22), ` ${t('admin.lobbies')}`),
-    lobbiesEl,
-  ),
-  h(
-    'section.panel',
-    { 'data-anchor': 'panel:discord' },
-    h('h2', emojiImg('📣', 22), ` ${t('discord.admin.title')}`),
-    discordEl,
-  ),
-  h(
-    'section.panel',
-    { 'data-anchor': 'panel:moderator' },
-    h('h2', emojiImg('🎙️', 22), ` ${t('moderator.title')}`),
-    moderatorEl,
-  ),
-  h(
-    'section.panel',
-    { 'data-anchor': 'panel:music' },
-    h('h2', emojiImg('🎵', 22), ` ${t('admin.music.title')}`),
-    musicEl,
-  ),
-  h(
-    'section.panel',
-    { 'data-anchor': 'panel:training' },
-    h('h2', emojiImg('🧪', 22), ` ${t('admin.training.title')}`),
-    trainingEl,
-  ),
-  // loads itself (not part of the overview polling – it would close the editor)
-  h(
-    'section.panel',
-    { 'data-anchor': 'panel:emotes' },
-    h('h2', emojiImg('😂', 22), ` ${t('admin.emotes.title')}`),
-    emotesPanel(call),
-  ),
-  // loads itself: every shop item and the gold prices
-  h(
-    'section.panel',
-    { 'data-anchor': 'panel:items' },
-    h('h2', emojiImg('🎩', 22), ` ${t('admin.items.title')}`),
-    itemsPanel(call),
-  ),
-  h(
-    'section.panel',
-    { 'data-anchor': 'panel:profiles' },
-    h('h2', emojiImg('👥', 22), ` ${t('admin.profiles')}`),
-    h('div.muted.admin-hint', emojiImg('⭐', 16), ` ${t('admin.vipHint')}`),
+    'div.row.wrap',
+    h('b', t('admin.newVip')),
+    nameIn,
+    pinIn,
     h(
-      'div.row.wrap.admin-new',
-      h('b', t('admin.newVip')),
-      nameIn,
-      pinIn,
-      h(
-        'button.btn.small.yellow',
-        { onclick: createVip },
-        emojiImg('⭐', 16),
-        ` ${t('admin.create')}`,
-      ),
-      createErr,
+      'button.btn.small.yellow',
+      { onclick: createVip },
+      emojiImg('⭐', 16),
+      ` ${t('admin.create')}`,
     ),
-    profilesEl,
+    createErr,
   ),
+);
+
+// ------------------------------------------------------------- finding a profile
+type ProfileFilter = 'all' | 'vip' | 'online';
+const PROFILE_FILTERS: Record<ProfileFilter, (p: AdminProfile) => boolean> = {
+  all: () => true,
+  vip: (p) => p.vip,
+  online: (p) => p.online,
+};
+let profileFilter: ProfileFilter = 'all';
+let lastProfiles: AdminProfile[] = [];
+const filtersEl = h('div.row.wrap.admin-find-filters');
+const searchIn = h('input.input', {
+  type: 'search',
+  placeholder: t('admin.find.search'),
+  'aria-label': t('admin.find.search'),
+  autocomplete: 'off',
+  oninput: () => renderProfiles(lastProfiles),
+});
+const findEl = h(
+  'div.admin-find',
+  h(
+    'div.row',
+    searchIn,
+    h(
+      'button.btn.small.yellow',
+      {
+        onclick: () => {
+          newVipEl.hidden = !newVipEl.hidden;
+          if (!newVipEl.hidden) nameIn.focus();
+        },
+      },
+      `+ ${t('admin.vipMake')}`,
+    ),
+  ),
+  filtersEl,
+);
+
+// ------------------------------------------------------------- the sections
+const pane = (cls = 'admin-pane') => h(`div.${cls}`);
+const musicPanes = {
+  status: pane('admin-music'),
+  songs: pane('admin-music'),
+  cookies: pane('admin-music'),
+};
+const moderatorPanes = {
+  status: pane('admin-moderator'),
+  usage: pane('admin-moderator'),
+  comments: pane('admin-moderator'),
+};
+const needsEl = h('div.admin-needs', { hidden: true });
+let emotes: AdminEmotes | null = null;
+const items = itemsPanel(call);
+const section = (id: string, icon: string, title: string) => ({
+  id,
+  icon,
+  title,
+  name: t(`admin.nav.${id}`),
+  short: t(`admin.nav.short.${id}`),
+});
+const tabs = (id: string, bodies: Record<string, HTMLElement>) =>
+  Object.entries(bodies).map(([tab, body]) => ({
+    id: tab,
+    label: t(`admin.nav.tabs.${id}.${tab}`),
+    body,
+  }));
+const nav = adminNav(
+  [
+    {
+      name: t('admin.nav.groups.now'),
+      sections: [
+        { ...section('lobbies', '📺', t('admin.lobbies')), above: needsEl, body: lobbiesEl },
+        { ...section('discord', '📣', t('discord.admin.title')), body: discordEl },
+      ],
+    },
+    {
+      name: t('admin.nav.groups.people'),
+      sections: [
+        {
+          ...section('profiles', '👥', t('admin.profiles')),
+          body: [findEl, newVipEl, profilesEl],
+        },
+      ],
+    },
+    {
+      name: t('admin.nav.groups.content'),
+      sections: [
+        { ...section('music', '🎵', t('admin.music.title')), tabs: tabs('music', musicPanes) },
+        {
+          ...section('items', '🎩', t('admin.items.title')),
+          tabs: tabs('items', { gallery: items.gallery, prices: items.prices }),
+        },
+        {
+          ...section('emotes', '😂', t('admin.emotes.title')),
+          // loads itself (not part of the overview polling – it would close the editor)
+          body: emotesPanel(call, (d) => {
+            emotes = d;
+            renderNeeds();
+          }),
+        },
+      ],
+    },
+    {
+      name: t('admin.nav.groups.system'),
+      sections: [
+        {
+          ...section('moderator', '🎙️', t('moderator.title')),
+          tabs: tabs('moderator', moderatorPanes),
+        },
+        { ...section('training', '🧪', t('admin.training.title')), body: trainingEl },
+      ],
+    },
+  ],
+  () => {
+    if (nav.route().section === 'items') items.load();
+    refresh();
+  },
+);
+
+app.append(
+  h('aside.admin-side', h('header.admin-head', wordmark('logo'), versionEl), nav.menu),
+  h('div.admin-main', statusEl, nav.views),
 );
 
 // ------------------------------------------------------------- render
@@ -174,6 +252,35 @@ function since(ts: number): string {
   if (min < 60) return `${min} min`;
   const hrs = Math.floor(min / 60);
   return hrs < 48 ? `${hrs} h ${min % 60} min` : `${Math.floor(hrs / 24)} d`;
+}
+
+/** The red box above the lobbies and the numbers in the menu. */
+let overview: AdminOverview | null = null;
+let music: AdminMusic | null = null;
+function renderNeeds() {
+  const needs = needsYou(overview, music, emotes, Date.now());
+  needsEl.hidden = !needs.length;
+  clear(needsEl).append(
+    h('b', t('admin.needs.title')),
+    ...needs.map((n) =>
+      h(
+        'a.admin-need',
+        {
+          href: `#${n.section}${n.tab ? `/${n.tab}` : ''}`,
+          onclick: n.key === 'songs' ? showFailedSongs : null,
+        },
+        h('span.grow', `${t(`admin.nav.${n.section}`)}: ${t(`admin.needs.${n.key}`, n.vars)}`),
+        h('span', { 'aria-hidden': 'true' }, '›'),
+      ),
+    ),
+  );
+  for (const id of ['discord', 'music', 'emotes', 'moderator'] as const)
+    nav.badge(
+      id,
+      needs.reduce((sum, n) => sum + (n.section === id ? n.n : 0), 0),
+      'bad',
+    );
+  nav.badge('lobbies', overview?.lobbies.length ?? 0, 'live');
 }
 
 function renderLobbies(list: AdminLobby[]) {
@@ -185,39 +292,35 @@ function renderLobbies(list: AdminLobby[]) {
       h(
         'div.admin-lobby',
         { 'data-anchor': `lobby:${l.code}` },
-        h('div.admin-code', l.code),
         h(
-          'div.grow',
-          h(
-            'div',
-            h('b', t('admin.host')),
-            ` ${l.owner?.name ?? '–'} · `,
-            l.hosts ? t('admin.screens', { n: l.hosts }) : h('span.muted', t('admin.noScreen')),
-          ),
-          h(
-            'div',
-            h('b', t('admin.phase')),
-            ` ${t(`admin.phases.${l.phase}`)}${l.phase === 'lobby' ? '' : ` – ${game}`} · ${since(l.createdAt)}`,
-          ),
-          h(
-            'div.admin-players',
-            h('b', `${t('admin.players')} (${l.players.filter((p) => p.online).length})`),
-            ' ',
-            ...l.players.map((p) =>
-              h(
-                `span.admin-player${p.online ? '' : '.off'}`,
-                p.name,
-                p.playing ? [' ', emojiImg('🎮', 14)] : '',
-              ),
+          'div.admin-lobby-head',
+          h('div.admin-code', l.code),
+          confirmBtn('btn.red.small', t('admin.kill'), async () => {
+            const r = await call('POST', `/api/admin/lobbies/${l.code}/close`);
+            if (!r.ok) toast(t('admin.error'), { cls: 'err' });
+            refresh();
+          }),
+        ),
+        h(
+          'div',
+          `${t(`admin.phases.${l.phase}`)}${l.phase === 'lobby' ? '' : ` – ${game}`} · ${since(l.createdAt)}`,
+        ),
+        h(
+          'div.muted',
+          `${t('admin.host')} ${l.owner?.name ?? '–'} · ${l.hosts ? t('admin.screens', { n: l.hosts }) : t('admin.noScreen')}`,
+          l.discord ? ` · ${t('discord.admin.inChannels', { n: l.discord })}` : '',
+        ),
+        h(
+          'div.admin-players',
+          h('b', `${t('admin.players')} (${l.players.filter((p) => p.online).length})`),
+          l.players.map((p) =>
+            h(
+              `span.admin-player${p.online ? '' : '.off'}`,
+              p.name,
+              p.playing ? [' ', emojiImg('🎮', 14)] : '',
             ),
           ),
-          l.discord ? h('div.muted', t('discord.admin.inChannels', { n: l.discord })) : '',
         ),
-        confirmBtn('btn.red.small', t('admin.kill'), async () => {
-          const r = await call('POST', `/api/admin/lobbies/${l.code}/close`);
-          if (!r.ok) toast(t('admin.error'), { cls: 'err' });
-          refresh();
-        }),
       ),
     );
   }
@@ -411,52 +514,94 @@ function contentPanel(p: AdminProfile, c: AdminContent | null) {
   return box;
 }
 
+/** the profiles that are unfolded (kept across the polls) */
+const openProfiles = new Set<string>();
+
 function renderProfiles(list: AdminProfile[]) {
+  lastProfiles = list;
+  clear(filtersEl).append(
+    ...(Object.keys(PROFILE_FILTERS) as ProfileFilter[]).map((f) =>
+      h(
+        `button.btn.small.${f === profileFilter ? 'selected' : 'ghost'}`,
+        {
+          'aria-pressed': String(f === profileFilter),
+          onclick: () => {
+            profileFilter = f;
+            renderProfiles(lastProfiles);
+          },
+        },
+        `${t(`admin.find.${f}`)} ${list.filter(PROFILE_FILTERS[f]).length}`,
+      ),
+    ),
+  );
   const el = clear(profilesEl);
   if (!list.length) return void el.append(h('div.muted', t('admin.empty')));
-  const sorted = [...list].sort(
-    (a, b) => Number(!!b.vip) - Number(!!a.vip) || a.name.localeCompare(b.name),
-  );
-  for (const p of sorted) {
-    const where = [
-      p.lobby ? t('admin.inLobby', { code: p.lobby }) : null,
-      p.hosting.length ? t('admin.hosting', { codes: p.hosting.join(', ') }) : null,
-    ]
-      .filter(Boolean)
-      .join(' · ');
-    // grid: face | name + status line | actions; the content panel sits under name and actions
-    el.append(
+  const q = searchIn.value.trim().toLowerCase();
+  const shown = list
+    .filter((p) => PROFILE_FILTERS[profileFilter](p) && p.name.toLowerCase().includes(q))
+    .sort((a, b) => Number(!!b.vip) - Number(!!a.vip) || a.name.localeCompare(b.name));
+  if (!shown.length) return void el.append(h('div.muted', t('admin.find.none')));
+  for (const p of shown) el.append(profileRow(p));
+}
+
+/** A profile: face, name and status; a tap unfolds its buttons and content tracking. */
+function profileRow(p: AdminProfile): HTMLElement {
+  const where = [
+    p.lobby ? t('admin.inLobby', { code: p.lobby }) : null,
+    p.hosting.length ? t('admin.hosting', { codes: p.hosting.join(', ') }) : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  const open = openProfiles.has(p.id);
+  return h(
+    `div.profile-row${p.vip ? '.is-vip' : ''}`,
+    { 'data-anchor': `profile:${p.id}` },
+    h(
+      'button.profile-head',
+      {
+        type: 'button',
+        'aria-expanded': String(open),
+        onclick: () => {
+          if (open) openProfiles.delete(p.id);
+          else openProfiles.add(p.id);
+          // a PIN typed into the row that closes is gone with it
+          editing = false;
+          renderProfiles(lastProfiles);
+        },
+      },
+      h('span.profile-face', faceEl(p, 40)),
       h(
-        `div.profile-row${p.vip ? '.is-vip' : ''}`,
-        { 'data-anchor': `profile:${p.id}` },
-        h('div.profile-face', faceEl(p, 40)),
+        'span.profile-info',
+        h('span.pname', p.name, p.vip ? h('span.chip.vip', emojiImg('⭐', 12), 'VIP') : ''),
         h(
-          'div.profile-info',
-          h('div.pname', p.name, p.vip ? h('span.chip.vip', emojiImg('⭐', 12), 'VIP') : ''),
+          'span.profile-meta',
           h(
-            'div.profile-meta',
-            h(
-              'span',
-              h('span', { class: `dot${p.online ? ' on' : ''}` }),
-              p.online ? t('admin.online') : t('admin.offline'),
-            ),
-            h('span.muted', t('admin.games', { n: p.gamesPlayed })),
-            where ? h('span.muted', where) : '',
+            'span',
+            h('span', { class: `dot${p.online ? ' on' : ''}` }),
+            p.online ? t('admin.online') : t('admin.offline'),
           ),
+          h('span.muted', t('admin.games', { n: p.gamesPlayed })),
+          where ? h('span.muted', where) : '',
         ),
-        h(
-          'div.profile-actions',
-          vipControls(p),
-          confirmBtn('btn.red.small', t('admin.delete'), async () => {
-            const r = await call('DELETE', `/api/admin/profiles/${encodeURIComponent(p.id)}`);
-            if (!r.ok) toast(t('admin.error'), { cls: 'err' });
-            refresh();
-          }),
-        ),
-        p.vip || p.content ? contentPanel(p, p.content) : '',
       ),
-    );
-  }
+      h('span.profile-chevron', { 'aria-hidden': 'true' }, '›'),
+    ),
+    open
+      ? h(
+          'div.profile-more',
+          h(
+            'div.profile-actions',
+            vipControls(p),
+            confirmBtn('btn.red.small', t('admin.delete'), async () => {
+              const r = await call('DELETE', `/api/admin/profiles/${encodeURIComponent(p.id)}`);
+              if (!r.ok) toast(t('admin.error'), { cls: 'err' });
+              refresh();
+            }),
+          ),
+          p.vip || p.content ? contentPanel(p, p.content) : '',
+        )
+      : '',
+  );
 }
 
 // ------------------------------------------------------------- polling
@@ -511,21 +656,24 @@ function drawTraining(games: AdminTrainingGame[]) {
     const cols = Object.keys(g.rows[0].cols);
     el.append(
       h(
-        'table.admin-training',
+        'div.admin-scroll-x',
         h(
-          'tr',
-          h('th', t('admin.training.col.when')),
-          h('th', t('admin.training.col.player')),
-          cols.map((k) => h('th', t(`${g.id}.training.col.${k}`))),
-          h('th', t('admin.training.col.felt')),
-        ),
-        g.rows.slice(0, 15).map((x) =>
+          'table.admin-training',
           h(
             'tr',
-            h('td', new Date(x.at).toLocaleString()),
-            h('td', x.player),
-            cols.map((k) => h('td', String(x.cols[k] ?? '–'))),
-            h('td', x.felt || '–'),
+            h('th', t('admin.training.col.when')),
+            h('th', t('admin.training.col.player')),
+            cols.map((k) => h('th', t(`${g.id}.training.col.${k}`))),
+            h('th', t('admin.training.col.felt')),
+          ),
+          g.rows.slice(0, 15).map((x) =>
+            h(
+              'tr',
+              h('td', new Date(x.at).toLocaleString()),
+              h('td', x.player),
+              cols.map((k) => h('td', String(x.cols[k] ?? '–'))),
+              h('td', x.felt || '–'),
+            ),
           ),
         ),
       ),
@@ -534,13 +682,18 @@ function drawTraining(games: AdminTrainingGame[]) {
 }
 
 /** Song Quiz downloads + YouTube cookies (404: no music library on this server). */
+let musicAt = 0;
 async function refreshMusic() {
+  if (nav.route().section !== 'music' && Date.now() - musicAt < MUSIC_POLL_MS) return;
+  musicAt = Date.now();
   try {
     const res = await fetch('/api/admin/music', { cache: 'no-store' });
-    if (res.status === 404) return keepScroll(() => renderMusic(musicEl, null, call, refresh));
-    if (!res.ok) return;
-    const m = (await res.json()) as AdminMusic;
-    keepScroll(() => renderMusic(musicEl, m, call, refresh));
+    if (!res.ok && res.status !== 404) return;
+    music = res.ok ? ((await res.json()) as AdminMusic) : null;
+    keepScroll(() => {
+      renderMusic(musicPanes, music, call, refresh);
+      renderNeeds();
+    });
   } catch {
     // the server is gone – the overview says so
   }
@@ -548,21 +701,23 @@ async function refreshMusic() {
 
 async function refresh() {
   clearTimeout(timer);
-  renderTraining();
+  if (nav.route().section === 'training') renderTraining();
   refreshMusic();
   try {
     const res = await fetch('/api/admin/overview', { cache: 'no-store' });
     if (!res.ok) throw new Error(String(res.status));
     const o = (await res.json()) as AdminOverview;
+    overview = o;
     statusEl.textContent = '';
     clear(versionEl).append(
       h('span', `${t('admin.version')} `, h('b', o.version)),
-      h('span.muted', ` · ${t('admin.uptime', { since: since(o.startedAt) })}`),
+      h('span.muted', t('admin.uptime', { since: since(o.startedAt) })),
     );
     keepScroll(() => {
+      renderNeeds();
       renderLobbies(o.lobbies);
       renderDiscord(o.discord);
-      renderModerator(moderatorEl, o.moderator, call);
+      renderModerator(moderatorPanes, o.moderator, call);
       if (!editing) renderProfiles(o.profiles);
     });
   } catch {
@@ -570,4 +725,5 @@ async function refresh() {
   }
   timer = setTimeout(refresh, POLL_MS);
 }
+if (nav.route().section === 'items') items.load();
 refresh();

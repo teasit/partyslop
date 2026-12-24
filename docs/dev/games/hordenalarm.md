@@ -124,4 +124,3 @@ sticks, the weapon switch, and three bots beating wave 1.
 - Balance (zombie counts, health, XP curve, drop rates) is a first guess – needs play-testing.
 - More maps, maybe generated ones; destructible crates; placeable things (barricades, mines).
 - Bigger players counts: 8 avatars + 45 zombies on a weak TV browser (Chromecast) – measure.
-- A ⚙ for the pad (sizes, left-handed) like Bombenstimmung.
