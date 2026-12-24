@@ -3238,7 +3238,7 @@ export const beachCrab = model('beach-crab', {
   })),
 });
 
-export const sharkFin = model('shark-fin', {
+export const circlingShark = model('circling-shark', {
   tags: ['animal', 'shark', 'water', 'danger', 'enemy'],
   build() {},
   // swims in a circle of 1.2 m around its place, half a turn in 3 s
@@ -3249,7 +3249,7 @@ export const sharkFin = model('shark-fin', {
         { kind: 'bob', height: 0.05, period: 1.9 },
       ],
       build(s) {
-        s.put({ x: 1.2 }, () => {
+        s.put({ x: 1.2, scale: 1.5 }, () => {
           // turning left (−y … +y): it heads for −z
           s.turn(PI / 2, () => {
             s.extrude(
@@ -3260,7 +3260,7 @@ export const sharkFin = model('shark-fin', {
                 [-0.42, 0.75],
                 [-0.08, 0.52],
               ],
-              0.11,
+              0.2,
               0x74728e,
               { side: C.steel },
             );
@@ -3272,7 +3272,7 @@ export const sharkFin = model('shark-fin', {
                   [-0.22, 0.36],
                   [0, 0.2],
                 ],
-                0.08,
+                0.14,
                 0x74728e,
                 { side: C.steel },
               ),
@@ -3509,7 +3509,7 @@ export const PACK: ModelPack = {
     starfish,
     pearlClam,
     beachCrab,
-    sharkFin,
+    circlingShark,
   ],
   scenes: [
     {
@@ -3554,7 +3554,7 @@ export const PACK: ModelPack = {
         { model: sailboat, x: 8.2, z: 4.4, turn: -0.75 },
         { model: buoy, x: 6.6, z: 8.4 },
         { model: swimRing, x: -1.6, z: 8.7 },
-        { model: sharkFin, x: -6.6, z: 7.6 },
+        { model: circlingShark, x: -6.6, z: 7.6 },
         { model: lighthouse, x: 8.2, z: -7.6, turn: 0.5 },
         { model: palmIslet, x: -8.4, z: -5.4, turn: 2.4, seed: 2 },
         { model: beachRocks, x: -8.7, z: 3.4, variant: 2, seed: 3, scale: 0.8 },
@@ -3595,7 +3595,7 @@ export const PACK: ModelPack = {
         { model: shipwreck, x: -9.2, y: -0.25, z: 5.4, turn: 0.95 },
         { model: beachRocks, x: 6.7, z: -8.4, variant: 2 },
         { model: beachRocks, x: 10, z: -5, seed: 4 },
-        { model: sharkFin, x: -2.6, z: 9.6 },
+        { model: circlingShark, x: -2.6, z: 9.6 },
         { model: logRaft, x: 2.6, z: 8.6, turn: 0.9 },
         { model: buoy, x: -6.4, z: 9.4, variant: 1 },
       ],
@@ -3686,7 +3686,7 @@ export const PACK: ModelPack = {
         { model: beachRocks, x: -9.8, z: 6.6, seed: 5 },
         { model: rockArch, x: 9.4, z: -6.6, turn: 0.7, variant: 1 },
         { model: logRaft, x: -7.4, z: 9.8, turn: 0.7 },
-        { model: sharkFin, x: 8.6, z: 9.8 },
+        { model: circlingShark, x: 8.6, z: 9.8 },
         { model: sailboat, x: -10.4, z: -5.4, turn: 0.2, tint: C.violet },
       ],
     },
