@@ -271,7 +271,7 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
       lastCount = n;
     } else if (left > -1200) {
       if (lastCount !== 0) {
-        api.audio.fanfare();
+        api.audio.ding();
         api.audio.playMusic('chase');
       }
       lastCount = 0;
@@ -379,7 +379,9 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
         finished.set(e.team, { time: e.time, place: e.place });
         const c = cellOf(e.team);
         if (!c) return;
-        api.audio.fanfare();
+        // the first boat home wins, the others just arrive
+        if (e.place === 1) api.audio.win();
+        else api.audio.ding();
         c.el.classList.add('done');
         showBanner(
           c,
@@ -409,7 +411,7 @@ function Result({ data: d, api }: ScreenProps<V<'result'>, Api>) {
   const solo = d.boats.length === 1;
   useOnce(() => {
     api.audio.playMusic(d.last ? 'victory' : 'sunny');
-    if (d.results[0]?.time !== null) api.audio.fanfare();
+    if (d.results[0]?.time !== null) api.audio.ding();
   });
   const results = useMemo(() => {
     const byTeam = new Map<number, BoatInfo>(d.boats.map((b) => [b.team, b]));

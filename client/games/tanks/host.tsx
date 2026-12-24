@@ -24,6 +24,7 @@ import {
   type VolleyEvent,
 } from '/shared/games/tanks.js';
 import type { HostApi } from '/js/common/api.js';
+import { roundEnd } from '/js/common/round-end.js';
 
 type Api = HostApi<TanksTypes>;
 type View = TanksHostView;
@@ -285,7 +286,7 @@ function Play({ data: x, api }: Props<'play'>) {
     } else if (e.e === 'die') {
       const tk = tankAt(e.pid);
       if (tk) label(tk.dx, tk.dy - 20, e.how === 'sink' ? '🫧' : '💀', 'skull', 2200);
-      audio.sad();
+      audio.thud();
     } else if (e.e === 'crate') {
       const tk = tankAt(e.pid);
       if (tk)
@@ -382,7 +383,7 @@ function Play({ data: x, api }: Props<'play'>) {
         1400,
       );
     }
-    if (began.over) audio.fanfare();
+    if (began.over) roundEnd(audio, { winners: x.winners, players: x.tanks.length, teamOf });
     redraw();
   }, [x]);
 

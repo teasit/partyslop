@@ -92,11 +92,11 @@ function BoardScreen({ data: x, api }: Props<'board'>) {
   useGameEvent<Ev>((e) => {
     if (e.e === 'flip') audio.flip();
     else if (e.e === 'match') audio.coin();
-    // a wrong pair is part of the game: no sound – only letting the time run out is sad
+    // a wrong pair is part of the game: no sound – only letting the time run out gets one
     else if (e.e === 'miss') missing.current = true;
-    else if (e.e === 'timeout') audio.sad();
+    else if (e.e === 'timeout') audio.oops();
     else if (e.e === 'turn') audio.blip();
-    else if (e.e === 'done') audio.fanfare();
+    else if (e.e === 'done') audio.roundOver();
   });
   const turn = `${x.turnPid}|${x.turnTeam}`;
   if (missing.current && (turn !== lastTurn.current || x.cards.every((c) => c.state !== 'up')))

@@ -401,9 +401,10 @@ function course(root: HTMLElement, d: V<'course'>, api: Api) {
           if (s.auto) chips.push(t('golf.board.auto'));
           if (s.outcome) {
             const good = ['holeInOne', 'albatross', 'eagle', 'birdie'].includes(s.outcome);
-            if (good) audio.fanfare();
+            if (s.outcome === 'birdie') audio.win();
+            else if (good) audio.fanfare();
             else if (s.outcome === 'par') audio.achievement();
-            else audio.sad();
+            else audio.oops();
             showBanner(
               t(`golf.score.${s.outcome}`),
               [p.name, ...(s.gimme ? [t('golf.shot.gimme')] : [])],
@@ -415,7 +416,7 @@ function course(root: HTMLElement, d: V<'course'>, api: Api) {
             );
             if (good) stage.ready.then(() => confetti(stageBox));
           } else if (s.penalty) {
-            audio.buzzer();
+            audio.oops();
             showBanner(t(`golf.shot.${s.penalty}`), [p.name], 'pen', { pid: s.pid, pose: s.pose });
           } else {
             if (s.total >= 230) audio.achievement();
