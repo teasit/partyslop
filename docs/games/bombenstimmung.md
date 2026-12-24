@@ -28,7 +28,8 @@ circling on the stick, the right one pressing 💣.
   stick walks on. Changed your mind? Push the other way while you're still more on the old tile
   and you turn back.
 - **⚙ on the phone** (top right): the size of the pad (S, M, L – M is the default) and the hand:
-  left-handed puts the joystick on the right and the bomb on the left. The phone remembers it.
+  left-handed puts the joystick on the right and the bomb on the left; each axis of the joystick can
+  be inverted. The phone remembers it.
   Next to the clock: your **ping** (the average of the last 5 seconds).
 - **Emotes** (bottom middle of the pad) pop up over your head on the TV – also as a ghost. One
   every 5 seconds.
