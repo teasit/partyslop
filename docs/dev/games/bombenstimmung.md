@@ -185,9 +185,9 @@ button only with the item. The HUD shows the arena or round with the team colour
 ping (`pingMeter` from [`ping.ts`](../../../client/js/common/ping.ts): a `{t:'ping'}` every second,
 the average of 5 s shown every 3 s – reusable for any real-time game), the kit and an active curse.
 ⚙ opens the pad settings – the shared ones of [`client/js/ui/pad.tsx`](../../../client/js/ui/pad.tsx)
-(`PadSettings`, `usePadPrefs`, also used by Schnappschuss Spektakel and Vollgas), kept in `localStorage`
+(`usePadMenu`, as in every game with a stick), kept in `localStorage`
 (`blast.pad`): size S / M / L (`--hud` and `--ctl` CSS factors; S is the size of the first version,
-M the default) and left-handed (stick and buttons swap sides). The pad covers the app's emote bar, so it has its own emote strip (`api.emotes()` /
+M the default), left-handed (stick and buttons swap sides) and inverted axes. The pad covers the app's emote bar, so it has its own emote strip (`api.emotes()` /
 `api.emote()`) with the 5 s cooldown shown as a shrinking bar. Vibration on explosions within 3
 tiles, pickups, kills and being out. As a ghost the bomb button becomes 🎁 (once).
 

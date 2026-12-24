@@ -12,7 +12,8 @@ Social deduction in a cartoon red-light district, with drugs, sex work and guns 
 
 Everybody walks the quarter on their own phone (sideways, stick on the left) and only sees what
 their character can see. The TV shows the map, the progress, the people of the quarter, Granny
-Gerda's rumours and now and then a surveillance camera with faceless figures.
+Gerda's rumours and now and then a surveillance camera with faceless figures. ⚙ on the phone sets the
+size of the controls, left-handed (stick and buttons swap sides) and inverted axes.
 
 - **Crooks** finish the errands on their list: weigh "flour", launder money, settle up with Madame
   Chantal … Everybody has one wall to spray and one customer on the street.

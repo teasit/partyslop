@@ -4,7 +4,7 @@ import type { ComponentChildren } from 'preact';
 import { usePageLayout } from '/js/ui/layout.js';
 import { useCss, screenRouter } from '/js/common/ui.js';
 import { joystick } from '/js/common/controller/index.js';
-import { useController, usePadSession } from '/js/ui/pad.js';
+import { useController, usePadMenu, usePadSession } from '/js/ui/pad.js';
 import { screen, useAttention, useGameEvent, type ScreenProps } from '/js/ui/screen.js';
 import { Emoji, Face, PlayerIntro, TimerBar, useMount, useWidget } from '/js/ui/components.js';
 import { useTimeLeft } from '/js/ui/time.js';
@@ -301,24 +301,21 @@ function Streets({
 }) {
   const { t } = api;
   const pad = useRef<HTMLDivElement>(null);
-  const stick = useWidget(() => {
-    const s = joystick({ label: t('zivten.player.stick') });
-    s.setAttribute('radius', '60');
-    return s;
-  });
+  const stick = useWidget(() => joystick({ label: t('zivten.player.stick') }));
   const [list, setList] = useState(true);
   const [radio, setRadio] = useState(false);
   const cop = d.role === 'cop';
   // a PC shows this view, too: the TV picture has no characters on it
   usePadSession(pad, { desk: false });
   usePageLayout('whole');
-  useController(() => ({
+  const ctl = useController(() => ({
     send: (s) => {
       if (street.current) street.current.stick = { x: s.x, y: s.y };
       api.send({ a: 'pad', ...s });
     },
     stick,
   }));
+  const menu = usePadMenu(api, 'zivten.pad', { stick, radius: 60, ctl });
   useLayoutEffect(() => {
     const s = new Street(
       pad.current!,
@@ -407,8 +404,8 @@ function Streets({
   const meetWait = secs(api, d.meetAt);
 
   return (
-    <div class="zv-pad" ref={pad} style={{ '--c': api.player(d.me).color }}>
-      <div class="zv-left" ref={left} />
+    <div class={menu.cls('zv-pad')} ref={pad} style={{ '--c': api.player(d.me).color }}>
+      <div class="pp-pad-left zv-left" ref={left} />
       <div class="zv-hud">
         <button class={list ? 'zv-list' : 'zv-list shut'} onClick={() => setList(!list)}>
           <b>
@@ -427,7 +424,10 @@ function Streets({
           {list && !goals.length && <span>{t('zivten.player.all')}</span>}
         </button>
         <div class="zv-hud-r">
-          <Clock endsAt={d.endsAt} />
+          <div class="zv-hud-row">
+            <Clock endsAt={d.endsAt} />
+            {menu.gear}
+          </div>
           <span class="chip zv-cash">{d.cash} €</span>
           <div class="zv-meter">
             <div style={{ width: `${(100 * d.done) / Math.max(1, d.total)}%` }} />
@@ -503,6 +503,7 @@ function Streets({
       {matchMedia('(pointer: fine)').matches && (
         <div class="zv-keys">{t('zivten.player.keys')}</div>
       )}
+      {menu.panel}
     </div>
   );
 }

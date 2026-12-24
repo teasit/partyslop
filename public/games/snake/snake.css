@@ -235,25 +235,19 @@
 }
 
 /* ---------------------------------------------------------------- phone */
+/* the shell, the sides (left-handed: swapped) and the ⚙ panel: shared-player.css (.pp-pad …) */
 .sg-pad {
-  position: fixed;
-  inset: 0;
-  z-index: 40;
-  background: radial-gradient(circle at 50% 40%, #2a1d4f, #0e0820);
+  --pp-panel: #1d1338;
+  --pp-pad-bg: radial-gradient(circle at 50% 40%, #2a1d4f, #0e0820);
+  --boost: calc(min(40vw, 58vh) * var(--k));
   border-top: 4px solid var(--c, #3ee0d0);
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
-  overflow: hidden;
-  /* the boost button */
-  --sg-btn: min(40vw, 58vh);
 }
 /* the pit under the pad (phoneview.tsx): the button hides less of it */
 .sg-pad.pp-viewing {
-  --sg-btn: min(30vw, 42vh);
+  --boost: calc(min(30vw, 42vh) * var(--k));
 }
 .sg-pad.dead {
-  background: radial-gradient(circle at 50% 40%, #3a1a24, #12060a);
+  --pp-pad-bg: radial-gradient(circle at 50% 40%, #3a1a24, #12060a);
 }
 .sg-hud {
   position: absolute;
@@ -295,32 +289,13 @@
   color: #ff4057;
 }
 .sg-left {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  top: 18%;
   width: 50%;
-  display: flex;
-  z-index: 2;
-  padding: 0 0 max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left));
 }
 .sg-left pp-joystick {
-  flex: 1;
-  background: transparent;
   --pp-stick-glow: rgba(62, 224, 208, 0.6);
 }
-.sg-right {
-  position: absolute;
-  right: 0;
-  bottom: 0;
-  top: 18%;
-  display: flex;
-  align-items: flex-end;
-  z-index: 2;
-  padding: 0 max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) 0;
-}
 .sg-right pp-button.sg-boost {
-  --pp-btn-size: var(--sg-btn);
+  --pp-btn-size: var(--boost);
 }
 .sg-right pp-button.sg-boost.low {
   opacity: 0.45;
@@ -330,13 +305,17 @@
   position: absolute;
   z-index: 3;
   right: max(14px, env(safe-area-inset-right));
-  bottom: calc(max(14px, env(safe-area-inset-bottom)) + var(--sg-btn) + 10px);
-  width: var(--sg-btn);
+  bottom: calc(max(14px, env(safe-area-inset-bottom)) + var(--boost) + 10px);
+  width: var(--boost);
   height: 10px;
   border-radius: 5px;
   background: rgba(20, 12, 28, 0.7);
   box-shadow: 0 0 0 2px rgba(244, 240, 255, 0.25);
   pointer-events: none;
+}
+.sg-pad.lefty:not(.pad-hud) .sg-fuel {
+  right: auto;
+  left: max(14px, env(safe-area-inset-left));
 }
 .sg-fuel i {
   display: block;

@@ -413,15 +413,11 @@
 }
 
 /* ---------------------------------------------------------------- phone: the streets */
+/* the shell, the stick's side (left-handed: swapped) and the ⚙ panel: shared-player.css (.pp-pad …) */
 .zv-pad {
-  position: fixed;
-  inset: 0;
-  z-index: 40;
-  background: #0a0712;
-  touch-action: none;
-  user-select: none;
-  -webkit-user-select: none;
-  overflow: hidden;
+  --pp-accent: #ffe14d;
+  --pp-panel: #1a1238;
+  --pp-pad-bg: #0a0712;
 }
 .zv-canvas {
   position: absolute;
@@ -430,17 +426,11 @@
   height: 100%;
 }
 .zv-left {
-  position: absolute;
-  left: 0;
-  bottom: 0;
   top: 30%;
   width: 45%;
-  display: flex;
-  padding: 0 0 max(8px, env(safe-area-inset-bottom)) max(8px, env(safe-area-inset-left));
+  z-index: auto;
 }
 .zv-left pp-joystick {
-  flex: 1;
-  background: transparent;
   --pp-stick-glow: rgba(255, 225, 77, 0.5);
 }
 .zv-hud {
@@ -486,6 +476,11 @@
   align-items: flex-end;
   gap: 4px;
 }
+.zv-hud-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
 .zv-hud-r .zv-meter {
   width: 120px;
   height: 12px;
@@ -515,16 +510,21 @@
   position: absolute;
   right: max(10px, env(safe-area-inset-right));
   bottom: max(10px, env(safe-area-inset-bottom));
-  width: 200px;
+  width: calc(200px * var(--k));
   display: flex;
   flex-wrap: wrap-reverse;
   flex-direction: row-reverse;
   justify-content: flex-start;
   gap: 10px;
 }
+.zv-pad.lefty .zv-acts {
+  right: auto;
+  left: max(10px, env(safe-area-inset-left));
+  flex-direction: row;
+}
 .zv-act {
-  width: 64px;
-  height: 64px;
+  width: calc(64px * var(--k, 1));
+  height: calc(64px * var(--k, 1));
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -540,8 +540,8 @@
   touch-action: none;
 }
 .zv-act.big {
-  width: 92px;
-  height: 92px;
+  width: calc(92px * var(--k, 1));
+  height: calc(92px * var(--k, 1));
   border-radius: 50%;
 }
 .zv-act.go {
@@ -571,10 +571,14 @@
 }
 .zv-radio {
   position: absolute;
-  right: 222px;
+  right: calc(200px * var(--k) + 22px);
   bottom: 12px;
   display: flex;
   gap: 8px;
+}
+.zv-pad.lefty .zv-radio {
+  right: auto;
+  left: calc(200px * var(--k) + 22px);
 }
 .zv-act.small {
   width: 78px;

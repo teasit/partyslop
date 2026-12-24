@@ -61,6 +61,7 @@
   "player": {
     "move": "Walk",
     "aim": "Aim & shoot",
+    "walkStick": "Walking stick",
     "swap": "Switch weapon",
     "pad": "Hold your phone sideways: walk on the left, aim and shoot on the right.",
     "keys": "Keyboard: WASD walk · arrow keys shoot · Q/E switch weapon",
