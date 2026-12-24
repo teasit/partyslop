@@ -45,6 +45,7 @@ import { Golfer } from '/games/golf/golfer.js';
  *   /preview.html                                    index: every game and fixture
  *   /preview.html?game=poker&fixture=bet&players=8   one TV screen
  *   /preview.html?game=poker&phone=bet               one phone screen (header, emote bar and all)
+ *   /preview.html?sounds                              the soundboard: every sound of the library
  *   /preview.html?models=island                      the models of a pack in 3D (./models.ts)
  *   /preview.html?level=castle                       a level of the pixel-art kit (./pixels.ts); also
  *                                                    ?fx= (its effects) and ?backdrop=meadow
@@ -506,6 +507,7 @@ try {
   const game = q.get('game');
   let tv: Awaited<ReturnType<typeof show>> | null = null;
   if (q.has('lab')) await (await import('./lab.js')).lab(app);
+  else if (q.has('sounds')) (await import('./sounds.js')).soundboard(app);
   else if (q.has('models'))
     await (await import('./models.js')).gallery(app, q, (await previewGames()).models);
   else if (['level', 'fx', 'backdrop'].some((k) => q.has(k)))

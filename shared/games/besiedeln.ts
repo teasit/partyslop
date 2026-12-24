@@ -8,6 +8,7 @@
  * Tiles are hexes in axial coordinates (q, r), pointy side up. Corners ("vertices") and sides
  * ("edges") are derived from the tiles by `graphOf` – the same ids on every screen.
  */
+import { shuffled } from '../kit/loot.ts';
 import { rng } from '../rng.ts';
 
 export { rng as seeded };
@@ -121,14 +122,6 @@ export const layoutFor = (players: number) => (isLarge(players) ? LARGE : SMALL)
 // ------------------------------------------------------------------ random numbers
 
 export type Rng = () => number;
-
-export function shuffleWith<T>(arr: T[], rng: Rng): T[] {
-  for (let i = arr.length - 1; i > 0; i--) {
-    const j = Math.floor(rng() * (i + 1));
-    [arr[i], arr[j]] = [arr[j], arr[i]];
-  }
-  return arr;
-}
 
 // ------------------------------------------------------------------ hexes
 
@@ -465,7 +458,7 @@ function placeHarbors(hexes: Hex[], kinds: (Res | null)[], rng: Rng): Harbor[] {
       break;
     }
   }
-  const types = shuffleWith([...kinds], rng);
+  const types = shuffled(kinds, rng);
   return picked.map((e, i) => ({ e, res: types[i] }));
 }
 
@@ -497,7 +490,7 @@ export function makeBoard(
   const L = layoutFor(players);
   const total = L.rows.reduce((s, n) => s + n, 0);
   const shape = kind === 'island' ? islandShape(total, rng) : rowsShape(L.rows);
-  const terrain = shuffleWith(
+  const terrain = shuffled(
     TERRAINS.flatMap((t) => Array<Terrain>(L.terrain[t]).fill(t)),
     rng,
   );
@@ -511,7 +504,7 @@ export function makeBoard(
   if (kind === 'classic') {
     // the corners: outer tiles with the fewest neighbours
     const nb = graphOf(hexes).hAdj.map((a) => a.length);
-    const corners = shuffleWith(
+    const corners = shuffled(
       hexes.map((_, i) => i).filter((i) => nb[i] === Math.min(...nb)),
       rng,
     );
@@ -526,7 +519,7 @@ export function makeBoard(
   } else {
     let chips = [...L.chips];
     for (let tries = 0; tries < 300 && bestScore > 0; tries++) {
-      const c = shuffleWith([...L.chips], rng);
+      const c = shuffled(L.chips, rng);
       lay(
         hexes.map((_, i) => i),
         c,

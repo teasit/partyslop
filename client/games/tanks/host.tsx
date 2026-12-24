@@ -256,26 +256,12 @@ function Play({ data: x, api }: Props<'play'>) {
     calloutTimer.current = setTimeout(() => setCallout((c) => c && { ...c, on: false }), ms);
   };
 
-  const boomAt = useRef(0);
+  useEffect(() => audio.loadFx('cannon', 'explosion', 'bigExplosion', 'dirtBurst'), []);
   const onVolley = (e: VolleyEvent, late: boolean) => {
     if (e.e === 'hit' || e.e === 'die') redraw();
     if (late) return;
     if (e.e === 'boom') {
-      const now = performance.now();
-      if (now - boomAt.current > 60) {
-        boomAt.current = now;
-        if (e.dirt) audio.knock();
-        else {
-          audio.noise({
-            t: 0,
-            dur: e.r > 40 ? 1.1 : 0.45,
-            vol: e.r > 40 ? 0.32 : 0.22,
-            hp: 50,
-            lp: e.r > 40 ? 700 : 1100,
-          });
-          audio.knock();
-        }
-      }
+      audio.fx(e.dirt ? 'dirtBurst' : e.r > 40 ? 'bigExplosion' : 'explosion');
     } else if (e.e === 'hit') {
       const tk = tankAt(e.pid);
       if (tk) {
@@ -301,12 +287,12 @@ function Play({ data: x, api }: Props<'play'>) {
           2200,
         );
       audio.coin();
-    } else if (e.e === 'bounce') audio.blip();
+    } else if (e.e === 'bounce') audio.fx('bounce');
     else if (e.e === 'split') audio.pop();
     else if (e.e === 'plane') audio.whoosh();
-    else if (e.e === 'tele') audio.blip();
-    else if (e.e === 'domeLand') audio.knock();
-    else if (e.e === 'beam') audio.blip();
+    else if (e.e === 'tele') audio.fx('teleport');
+    else if (e.e === 'domeLand') audio.fx('metalHit');
+    else if (e.e === 'beam') audio.fx('laser');
   };
   const volleyFn = useRef(onVolley);
   volleyFn.current = onVolley;
@@ -333,7 +319,7 @@ function Play({ data: x, api }: Props<'play'>) {
       now: () => api.serverNow(),
       events: {
         onVolley: (e, late) => volleyFn.current(e, late),
-        onLaunch: () => audio.whoosh(),
+        onLaunch: () => audio.fx('cannon'),
       },
     });
     stage.current!.prepend(f.canvas);

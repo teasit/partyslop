@@ -33,9 +33,8 @@ import {
   stricter,
   MAX_SAY,
   SAY_MODES,
-  SFX_NAMES,
+  RELAYED_SOUNDS,
   type Rating,
-  type SfxName,
 } from '../shared/protocol.ts';
 import { MUSIC_VARIANTS } from '../shared/music-manifest.ts';
 import type { RoomManager } from './rooms.ts';
@@ -1552,7 +1551,7 @@ export class Room {
       }
       // a sound effect the TV played: for the phones with sound on (VIP phones can't send it)
       case 'sfx': {
-        const name = SFX_NAMES.find((n) => n === msg.name);
+        const name = RELAYED_SOUNDS.find((n) => n === msg.name);
         if (!name) return;
         const args = (Array.isArray(msg.args) ? msg.args : [])
           .slice(0, 2)
@@ -1564,7 +1563,7 @@ export class Room {
         b.at = now;
         if (b.tokens < 1) return;
         b.tokens -= 1;
-        this.toSoundPhones({ t: 'sfx', name: name as SfxName, args });
+        this.toSoundPhones({ t: 'sfx', name, args });
         break;
       }
       case 'settings': {

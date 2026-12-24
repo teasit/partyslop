@@ -216,6 +216,7 @@ function Play({ data: x, api }: Props<'play'>) {
     }, 1600);
     timers.current.add(id);
   };
+  useEffect(() => audio.loadFx('explosion', 'sizzle', 'nuke'), []);
   const [suddenArenas, setSuddenArenas] = useState<number[]>([]);
 
   // emotes pop up over the head of the player (or their ghost) instead of flying through the TV
@@ -228,7 +229,6 @@ function Play({ data: x, api }: Props<'play'>) {
     return false;
   });
 
-  const boomAt = useRef(0);
   useGameEvent<BlastHostEvent>((e, now) => {
     if (e.e === 'tick') {
       for (const at of e.t) stages.current[at.a]?.push(at, now ?? api.serverNow());
@@ -240,23 +240,12 @@ function Play({ data: x, api }: Props<'play'>) {
     if (e.e === 'boom') {
       if (e.nuke) {
         label(e.a, e.x, e.y, t('blast.board.nuke'), 'chain');
-        audio.noise({ t: 0, dur: 1.4, vol: 0.32, hp: 30, lp: 500 });
-        audio.noise({ t: 0, dur: 0.3, vol: 0.2, hp: 200, lp: 3000 });
-        audio.knock();
-        boomAt.current = performance.now();
-        return;
-      }
-      // a chain is one big bang, not ten
-      const now = performance.now();
-      if (now - boomAt.current > 70) {
-        boomAt.current = now;
-        audio.noise({ t: 0, dur: 0.45, vol: 0.22, hp: 60, lp: 1100 });
-        audio.knock();
-      }
+        audio.fx('nuke');
+      } else audio.fx('explosion');
     } else if (e.e === 'warp') {
       audio.whoosh();
     } else if (e.e === 'out') {
-      if (e.how === 'lava') audio.noise({ t: 0, dur: 0.6, vol: 0.15, hp: 1500, lp: 6000 });
+      if (e.how === 'lava') audio.fx('sizzle');
       const b = s.bomber(e.pid);
       if (b) label(e.a, b.cur[0], b.cur[1], '💀', 'out');
       audio.thud();

@@ -381,8 +381,7 @@ function Field({ data: x, api }: Props<'field'>) {
     else if (e.e === 'boom') {
       stage.boom(e.x, e.y);
       for (const pid of e.hits) flashCell(pid, 'hit');
-      audio.knock();
-      audio.noise({ t: 0, dur: 0.7, vol: 0.3, hp: 60, lp: 900 });
+      audio.fx('grenade');
     } else if (e.e === 'respawn') {
       stage.respawn(e.pid, e.x, e.y);
       audio.blip();

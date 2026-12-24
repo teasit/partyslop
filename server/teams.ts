@@ -3,6 +3,8 @@
  * Assignments live in the room and survive between games; unassigned players are balanced in
  * when a game starts.
  */
+import { shuffled } from '../shared/kit/loot.ts';
+
 export const TEAM_COLORS = ['#ff4057', '#4a8cff', '#6fdc4a', '#ffd23f'];
 export const MAX_TEAMS = TEAM_COLORS.length;
 
@@ -53,10 +55,5 @@ export function shuffleTeams(
   count: number,
   rnd = Math.random,
 ): Map<string, number> {
-  const a = [...pids];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(rnd() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return new Map(a.map((pid, i) => [pid, i % Math.max(1, count)]));
+  return new Map(shuffled(pids, rnd).map((pid, i) => [pid, i % Math.max(1, count)]));
 }
