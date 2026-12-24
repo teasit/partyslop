@@ -55,7 +55,7 @@ function PlayScreen({ data: d, api }: Props<'play'>) {
       audio.whoosh();
       audio.coin();
     } else if (e.e === 'bulky') audio.buzzer();
-    else if (e.e === 'takeoff') audio.fanfare();
+    else if (e.e === 'takeoff') audio.win();
     else if (e.e === 'over') audio.alarm();
   });
   return (

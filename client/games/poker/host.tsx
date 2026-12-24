@@ -374,7 +374,7 @@ function Table({ data: d, api }: { data: V<'table'>; api: Api }) {
       } else if (d.phase === 'showdown') {
         audio.fadeOutMusic(1.2);
         audio.drumroll(1.2);
-        later(1300, () => audio.fanfare());
+        later(1300, () => audio.win());
       } else if (d.phase === 'win') {
         audio.fadeOutMusic(0.8);
         audio.coin();
@@ -397,10 +397,10 @@ function Table({ data: d, api }: { data: V<'table'>; api: Api }) {
         audio.chips(8);
       } else audio.chips(e.action === 'raise' ? 5 : 3);
     } else if (e.e === 'busted') {
-      audio.sad();
+      audio.thud();
       setBusted({ text: t('poker.busted', { name: api.player(e.pid).name }), on: d });
     } else if (e.e === 'blinds') {
-      audio.achievement();
+      audio.ding();
     }
   });
 

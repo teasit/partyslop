@@ -54,7 +54,7 @@ function FieldScreen({ data: f, api }: Props<'field'>) {
     else audio.buzzer();
   });
   useEffect(() => {
-    if (f.result?.reason === 'clear') audio.fanfare();
+    if (f.result?.reason === 'clear') audio.win();
   }, [f.result?.reason]);
   return (
     <>

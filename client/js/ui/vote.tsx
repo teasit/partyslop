@@ -88,7 +88,7 @@ export function CensorButton({ onClick }: { onClick: () => void }) {
 
 /**
  * The result: the voters' faces come in one after the other (a blip each), then the audience,
- * then a ding – or a fanfare for a clean sweep. Gives how much of each option to show.
+ * then a ding – or the win jingle for a clean sweep. Gives how much of each option to show.
  */
 export function useVotersIn(
   options: { voters: string[]; audience: number }[],
@@ -102,7 +102,7 @@ export function useVotersIn(
       ...o.voters.map((_, k) => ({ ms: at(k), sound: () => audio.blip() })),
       { ms: at(o.voters.length) + 100, sound: null },
     ]);
-    steps.push({ ms: first + 400, sound: () => (sweep ? audio.fanfare() : audio.ding()) });
+    steps.push({ ms: first + 400, sound: () => (sweep ? audio.win() : audio.ding()) });
     const timers = steps.map((s) =>
       setTimeout(() => {
         setMs((m) => Math.max(m, s.ms));

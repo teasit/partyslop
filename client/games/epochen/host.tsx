@@ -250,7 +250,7 @@ function Play({ data: x, api }: Props<'play'>) {
       winner.current = x.winner;
       const tm = x.teams[x.winner];
       showBanner(t('epochen.board.won', { team: tm.name }), 'won', 0);
-      audio.fanfare();
+      audio.win();
     }
   }, [x.winner]);
 
@@ -353,7 +353,7 @@ function Play({ data: x, api }: Props<'play'>) {
           `ageup side${e.team}`,
           3200,
         );
-        audio.fanfare();
+        audio.achievement();
         break;
       }
       case 'rejected':
@@ -362,7 +362,7 @@ function Play({ data: x, api }: Props<'play'>) {
           `rejected side${e.team}`,
           2200,
         );
-        audio.buzzer();
+        audio.oops();
         break;
       case 'squad':
         label(

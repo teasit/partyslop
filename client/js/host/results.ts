@@ -130,11 +130,11 @@ export function mountPodium(
     }
     if (!alive) return;
     if (view.noWinner) {
-      // nobody won (e.g. nobody scored): no crown, no fanfare
+      // a tie between everybody: no crown, no fanfare – and no defeat either
       for (const r of ranking) reveal1(r);
       winnerText.textContent = t('podium.noWinner');
       winnerText.classList.add('pop-in');
-      audio.sad?.();
+      audio.roundOver();
       return;
     }
     audio.drumroll(1.8);
