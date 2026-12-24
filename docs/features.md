@@ -53,7 +53,7 @@ always stays visible. A selfie or a hairstyle from the shop replaces the default
 
 Every finished game with 2+ players pays out a prize pool of 25 gold per player, split by final
 place (4 players: 36 / 29 / 21 / 14 – the last place always gets something, ties share). Common items
-cost 30 gold, rare 100, epic 250 and legendary 500 – changeable in the admin panel (**Items**, which
+cost 30 gold, rare 100, epic 250 and legendary 500 – changeable in the admin panel (**Shop items**, which
 also shows every item). One win ≈ one common item. `START_GOLD` gives new profiles a head start.
 
 Gold also buys airtime: players can [have the AI moderator say something](ai-moderator.md#players-can-have-it-say-something)

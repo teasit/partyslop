@@ -3,32 +3,207 @@ body.admin {
   --px: 3px;
   font-size: 20px;
 }
+body.admin [hidden] {
+  display: none !important;
+}
+/* the menu on the left, the open section beside it */
 body.admin #app {
-  max-width: 1100px;
-  margin: 0 auto;
+  display: grid;
+  grid-template-columns: 236px minmax(0, 1100px);
+  align-items: start;
+}
+.admin-main {
   padding: 16px;
+  min-width: 0;
+}
+.admin-main > .err:empty {
+  display: none;
+}
+.admin-side {
+  position: sticky;
+  top: 0;
+  height: 100vh;
+  box-sizing: border-box;
+  padding: 18px 0 14px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  overflow-y: auto;
+  background: var(--line);
+  border-right: 3px solid var(--panel3);
 }
+/* the logo on top, the version at the bottom of the side */
 .admin-head {
-  display: flex;
-  align-items: baseline;
-  gap: 16px;
-  flex-wrap: wrap;
+  display: contents;
 }
 .admin-head .logo {
-  font-size: 1.4rem;
-  margin: 0;
-}
-.admin-head h1 {
-  font-family: var(--title);
-  font-size: 0.9rem;
-  margin: 0;
-  flex: 1;
+  font-size: 0.78rem;
+  margin: 0 14px 10px;
 }
 .admin-version {
-  font-size: 1rem;
+  order: 1;
+  margin: auto 16px 0;
+  padding-top: 12px;
+  display: flex;
+  flex-direction: column;
+  font-size: 0.9rem;
+  line-height: 1.1;
+}
+.admin-nav-title {
+  color: var(--muted);
+  font-size: 0.9rem;
+  padding: 10px 16px 2px;
+}
+.admin-nav-link {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 9px 16px;
+  color: var(--text);
+  font-size: 1.1rem;
+  line-height: 1;
+  text-decoration: none;
+}
+.admin-nav-link:hover {
+  background: var(--panel);
+}
+.admin-nav-link[aria-current] {
+  background: var(--panel2);
+  box-shadow: inset 5px 0 0 var(--yellow);
+  color: var(--yellow);
+}
+.admin-nav-name {
+  flex: 1;
+}
+.admin-nav-short {
+  display: none;
+}
+.admin-nav-badge {
+  min-width: 22px;
+  box-sizing: border-box;
+  padding: 0 4px;
+  background: var(--red);
+  color: #fff;
+  font-size: 0.9rem;
+  line-height: 22px;
+  text-align: center;
+}
+.admin-nav-badge.live {
+  background: var(--green);
+  color: var(--line);
+}
+.admin-tabs {
+  display: flex;
+  gap: 4px;
+  max-width: 520px;
+  margin-bottom: 12px;
+}
+.admin-tabs .btn {
+  flex: 1;
+  padding-inline: 4px;
+  text-decoration: none;
+  white-space: nowrap;
+}
+/* what needs the admin: above the lobbies */
+.admin-needs {
+  margin: 3px 3px 16px;
+  padding: 12px;
+  background: #4a2140;
+  box-shadow: 0 0 0 3px var(--red);
+}
+.admin-needs > b {
+  color: var(--orange);
+}
+.admin-need {
+  display: flex;
+  gap: 8px;
+  padding: 7px 0;
+  color: var(--text);
+  line-height: 1.1;
+  text-decoration: none;
+}
+.admin-need:hover {
+  color: var(--yellow);
+}
+.admin-scroll-x {
+  overflow-x: auto;
+}
+@media (max-width: 760px) {
+  body.admin #app {
+    display: block;
+    /* the bar at the bottom */
+    padding-bottom: calc(72px + env(safe-area-inset-bottom, 0px));
+  }
+  .admin-main {
+    padding: 10px;
+  }
+  .admin .panel {
+    padding: 14px;
+  }
+  .admin-side {
+    display: contents;
+  }
+  .admin-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 12px 14px 0;
+  }
+  .admin-head .logo {
+    font-size: 1rem;
+    margin: 0;
+  }
+  .admin-version {
+    margin: 0;
+    padding: 0;
+    align-items: flex-end;
+  }
+  .admin-nav {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 100;
+    display: grid;
+    grid-template-columns: repeat(8, minmax(0, 1fr));
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+    background: var(--line);
+    border-top: 3px solid var(--panel3);
+  }
+  .admin-nav-group {
+    display: contents;
+  }
+  .admin-nav-title,
+  .admin-nav-name {
+    display: none;
+  }
+  .admin-nav-short {
+    display: block;
+  }
+  .admin-nav-link {
+    flex-direction: column;
+    gap: 5px;
+    padding: 10px 0 12px;
+    font-size: clamp(11px, 3.4vw, 16px);
+    color: var(--muted);
+  }
+  .admin-nav-link[aria-current] {
+    box-shadow: inset 0 3px 0 var(--yellow);
+  }
+  /* no groups here: what is needed less often stands at the end */
+  .admin-nav-link[data-section='discord'] {
+    order: 1;
+  }
+  .admin-nav-link[data-section='training'] {
+    order: 2;
+  }
+  .admin-nav-badge {
+    position: absolute;
+    top: 4px;
+    left: calc(50% + 4px);
+    min-width: 17px;
+    padding: 0 2px;
+    font-size: 15px;
+    line-height: 17px;
+  }
 }
 .admin h2 {
   font-family: var(--title);
@@ -46,13 +221,17 @@ body.admin #app {
 .admin .row.wrap {
   flex-wrap: wrap;
 }
+/* text beside buttons: goes above them when it would get too narrow */
+.admin .row.wrap > .grow {
+  flex-basis: 14em;
+}
 .admin-hint {
   margin-bottom: 12px;
 }
 .admin-new {
   margin-bottom: 12px;
-  padding-bottom: 12px;
-  border-bottom: 2px solid var(--panel2);
+  padding: 10px;
+  background: var(--panel2);
 }
 .admin-new .input {
   font-size: 1rem;
@@ -64,12 +243,19 @@ body.admin #app {
 }
 
 .admin-lobby {
+  padding: 12px 14px;
+  background: var(--panel2);
+  line-height: 1.2;
+}
+.admin-lobby + .admin-lobby {
+  margin-top: 12px;
+}
+.admin-lobby-head {
   display: flex;
   align-items: center;
-  gap: 16px;
-  padding: 8px 0;
-  border-bottom: 2px solid var(--panel2);
-  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 6px;
 }
 .admin-code {
   font-family: var(--title);
@@ -87,28 +273,50 @@ body.admin #app {
   text-decoration: line-through;
 }
 
-/* one profile: face | name + status | actions, the content panel below name and actions */
+/* finding a profile: search, filters, the button for a new VIP */
+.admin-find {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+.admin-find .row {
+  gap: 4px;
+}
+.admin-find .input {
+  flex: 1;
+  min-width: 0;
+  max-width: 24em;
+  font-size: 1rem;
+  padding: calc(var(--px) * 2.5);
+}
+
+/* one profile: face | name + status | chevron; a tap unfolds the actions and the content below */
 .profile-row {
-  display: grid;
-  grid-template-columns: 40px minmax(0, 1fr) auto;
-  column-gap: 12px;
-  row-gap: 4px;
-  align-items: center;
-  padding: 10px 0;
   border-bottom: 2px solid var(--panel2);
 }
 .profile-row:last-child {
   border-bottom: 0;
 }
-.profile-face {
-  grid-row: 1;
-  grid-column: 1;
-  display: flex;
+.profile-head {
+  display: grid;
+  grid-template-columns: 40px minmax(0, 1fr) auto;
+  column-gap: 12px;
+  align-items: center;
+  width: 100%;
+  padding: 10px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
 }
-.profile-info {
-  grid-row: 1;
-  grid-column: 2;
-  min-width: 0;
+.profile-head:hover .pname {
+  color: var(--yellow);
+}
+.profile-face {
+  display: flex;
 }
 .profile-row .pname {
   display: flex;
@@ -123,20 +331,26 @@ body.admin #app {
   gap: 0 14px;
   font-size: 0.9rem;
 }
+.profile-chevron {
+  padding: 0 8px;
+  color: var(--muted);
+  font-size: 1.4rem;
+}
+.profile-head[aria-expanded='true'] .profile-chevron {
+  transform: rotate(90deg);
+}
+.profile-more {
+  padding: 0 0 12px 52px;
+}
 .profile-actions {
-  grid-row: 1;
-  grid-column: 3;
   display: flex;
   align-items: center;
-  justify-content: flex-end;
   gap: 6px;
   flex-wrap: wrap;
+  margin-bottom: 6px;
 }
 .profile-actions .btn {
   white-space: nowrap;
-}
-.profile-actions > .btn.red {
-  margin-left: 10px;
 }
 .dot {
   width: 0.7em;
@@ -165,19 +379,7 @@ body.admin #app {
   padding: 2px 6px;
   white-space: nowrap;
 }
-@media (max-width: 760px) {
-  .profile-actions {
-    grid-row: 2;
-    grid-column: 2 / -1;
-    justify-content: flex-start;
-  }
-  .profile-actions > .btn.red {
-    margin-left: 0;
-  }
-}
-
 .admin-content {
-  grid-column: 2 / -1;
   margin: 2px 0 0;
   font-size: 0.9rem;
 }
@@ -291,6 +493,9 @@ body.admin #app {
 .admin-mod-label {
   min-width: 9em;
 }
+.admin-mod-limit > :last-child {
+  white-space: nowrap;
+}
 .admin-bar.full > div {
   background: var(--red);
 }
@@ -344,6 +549,30 @@ body.admin #app {
 .admin-mod-recent td:nth-child(4) {
   min-width: 18em;
 }
+@media (max-width: 700px) {
+  /* time, moment and comment – what it cost is on the usage tab */
+  .admin-mod-recent :is(th, td):is(:nth-child(2), :nth-child(n + 5)) {
+    display: none;
+  }
+  .admin-mod-recent td:nth-child(4) {
+    min-width: 0;
+  }
+  .admin-mod-usage :is(th, td) {
+    padding-inline: 3px;
+  }
+  .admin-mod-label {
+    min-width: 7em;
+  }
+  .admin-mod-days {
+    gap: 2px;
+  }
+  .admin-mod-day {
+    min-width: 0;
+  }
+  .admin-mod-dcost {
+    display: none;
+  }
+}
 .admin-mod-outcome {
   font-size: 0.8em;
   padding: 0 4px;
@@ -387,7 +616,6 @@ body.admin #app {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  border-top: 2px solid var(--panel2);
 }
 .admin-music-cookies .row {
   align-items: center;
@@ -500,6 +728,21 @@ body.admin #app {
   }
   .admin-music-act {
     white-space: normal;
+  }
+  /* a song list on one line: name, bar, numbers – and what failed below */
+  .admin-music-lists .admin-content-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 80px 4em;
+  }
+  .admin-music-lists .admin-bar {
+    width: auto;
+  }
+  .admin-music-lists .admin-content-num {
+    min-width: 0;
+    text-align: right;
+  }
+  .admin-music-lists .err {
+    grid-column: 1 / -1;
   }
 }
 
@@ -758,6 +1001,14 @@ body.admin-sorting * {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
   gap: 8px;
+}
+@media (max-width: 760px) {
+  .admin-items-slots .btn:not(.selected) .admin-slot-name {
+    display: none;
+  }
+  .admin-items-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 .admin-item {
   --tier: transparent;

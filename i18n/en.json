@@ -168,12 +168,76 @@
   },
   "admin": {
     "title": "Admin",
+    "nav": {
+      "lobbies": "Lobbies",
+      "discord": "Discord",
+      "profiles": "Profiles",
+      "music": "Music",
+      "items": "Shop items",
+      "emotes": "Emotes",
+      "moderator": "AI moderator",
+      "training": "Training data",
+      "short": {
+        "lobbies": "Lobbies",
+        "discord": "Discord",
+        "profiles": "Profiles",
+        "music": "Music",
+        "items": "Shop",
+        "emotes": "Emotes",
+        "moderator": "AI",
+        "training": "Training"
+      },
+      "groups": {
+        "now": "Now",
+        "people": "People",
+        "content": "Content",
+        "system": "System"
+      },
+      "tabs": {
+        "music": {
+          "status": "Status",
+          "songs": "Songs",
+          "cookies": "Cookies"
+        },
+        "items": {
+          "gallery": "Items",
+          "prices": "Prices"
+        },
+        "moderator": {
+          "status": "Status",
+          "usage": "Usage",
+          "comments": "Comments"
+        }
+      }
+    },
+    "needs": {
+      "title": "Needs you",
+      "ytdlp": "yt-dlp is not installed",
+      "songs": "{n} songs failed",
+      "cookiesLogin": "The YouTube cookies lack the login",
+      "cookiesExpired": "The YouTube cookies have expired",
+      "cookiesToday": "The YouTube cookies expire today",
+      "cookiesSoon": "The YouTube cookies expire in {n} days",
+      "limit": "Limit reached, the moderator is pausing",
+      "moderator": "The last call failed",
+      "voices": "{n} voices can't be used",
+      "discord": "The bot is not connected",
+      "publicUrl": "PUBLIC_URL is not set",
+      "emotesMount": "The folder is not mounted",
+      "emotesBroken": "{n} pictures are broken"
+    },
+    "find": {
+      "search": "Search for a name …",
+      "all": "All",
+      "vip": "VIP",
+      "online": "Online",
+      "none": "No profile found."
+    },
     "version": "Version",
     "uptime": "running for {since}",
     "lobbies": "Open lobbies",
     "noLobbies": "No open lobbies.",
     "host": "Host",
-    "phase": "Status",
     "players": "Players",
     "screens": "{n} screen(s)",
     "noScreen": "no screen",
@@ -260,7 +324,6 @@
       "update": "Update yt-dlp",
       "updating": "Updating …",
       "updateHint": "yt-dlp -U – YouTube changes often. Only works with the standalone yt-dlp binary, not with pip/package managers.",
-      "songs": "Songs",
       "search": "Search …",
       "filter": {
         "all": "All",
@@ -1082,7 +1145,6 @@
       "days": "Last 14 days",
       "byGame": "By game",
       "byVip": "By VIP",
-      "recent": "Recent comments",
       "lastError": "Last error",
       "col": {
         "when": "Time",
@@ -1099,7 +1161,8 @@
         "stale": "too late",
         "empty": "empty",
         "error": "error"
-      }
+      },
+      "nothingYet": "Nothing to see yet."
     }
   },
   "viewer": {

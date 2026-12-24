@@ -132,7 +132,7 @@ VIP to take over (`HOST_TIMEOUT`) – so a forgotten lobby doesn't keep talking.
 party evening is typically 30–80 comments. `MODERATOR_MAX_PER_HOUR` / `MODERATOR_MAX_PER_DAY` cap
 it (all lobbies together); when the limit is reached, it pauses.
 
-The **admin page** (🎙️ KI-Moderator) shows which API keys are set and what they are used for,
+The **admin page** (🎙️ KI-Moderator, three tabs) shows which API keys are set and what they are used for,
 _Verbindung testen_ (one tiny real call), the limit, usage today / 30 days / in total (comments, API
 calls, tokens, speech characters, errors, dropped spoilers, estimated cost), the last 14 days, per
 game and per VIP, and the last comments with latency, tokens and cost. Costs are estimates from a
