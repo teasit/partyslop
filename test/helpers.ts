@@ -24,6 +24,8 @@ export interface TestServer {
   P: string;
   H: string;
   tmp: string;
+  /** the process of the server */
+  pid: number;
   logs(): string;
   stop(): Promise<void>;
 }
@@ -139,6 +141,7 @@ export async function startServer(
     P: `http://127.0.0.1:${PP}`,
     H: `http://127.0.0.1:${HP}`,
     tmp,
+    pid: proc.pid!,
     logs: () => logs,
     /** Stops the server and waits for it to exit before removing its files (it flushes db.json on shutdown). */
     async stop() {
