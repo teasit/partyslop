@@ -6,7 +6,7 @@
 import { Mesh, rgbOf, shade, type RGB } from '../models/mesh.ts';
 import { C } from '../models/palette.ts';
 import { rng } from '../rng.ts';
-import { mix } from './noise.ts';
+import { lerp as mix } from '../kit/geom.ts';
 import { decal, skyDir } from './sky.ts';
 import { lerpColor } from './tiles.ts';
 

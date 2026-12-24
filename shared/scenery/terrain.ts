@@ -6,7 +6,8 @@
  *   isle.height(x, z)            // below 0: under water (the water level is 0)
  *   const land = hills({ height: 4, flat: 12, seed: 7 });      // flat around the middle: the arena
  */
-import { fbm, hash2, mix, noise2, smooth } from './noise.ts';
+import { lerp as mix, smoothstep } from '../kit/geom.ts';
+import { fractal, hash2, noise } from '../kit/noise.ts';
 
 export type HeightFn = (x: number, z: number) => number;
 
@@ -22,7 +23,7 @@ export interface LandOptions {
 
 /** 0 on the level middle … 1 out in the hills */
 const outside = (x: number, z: number, flat: number) =>
-  flat ? smooth(flat, flat * 1.9, Math.hypot(x, z)) : 1;
+  flat ? smoothstep(flat, flat * 1.9, Math.hypot(x, z)) : 1;
 
 export const level: HeightFn = () => 0;
 
@@ -30,7 +31,7 @@ export const level: HeightFn = () => 0;
 export function hills({ seed = 1, height = 4, scale = 26, flat = 0 }: LandOptions = {}): HeightFn {
   return (x, z) => {
     const k = outside(x, z, flat);
-    return k && k * height * smooth(0.25, 0.85, fbm(x / scale, z / scale, seed));
+    return k && k * height * smoothstep(0.25, 0.85, fractal(x / scale, z / scale, 1, seed));
   };
 }
 
@@ -39,11 +40,11 @@ export function dunes({ seed = 1, height = 3, scale = 22, flat = 0 }: LandOption
   return (x, z) => {
     const k = outside(x, z, flat);
     if (!k) return 0;
-    const bend = noise2(x / scale / 1.6, z / scale / 1.6, seed) * 2.2;
+    const bend = noise(x / scale / 1.6, z / scale / 1.6, 1, seed) * 2.2;
     const p = (x * 0.35 + z) / scale + bend;
     const f = p - Math.floor(p);
-    const ridge = f < 0.72 ? smooth(0, 1, f / 0.72) : 1 - smooth(0, 1, (f - 0.72) / 0.28);
-    return k * height * ridge * (0.35 + 0.65 * noise2(x / scale + 40, z / scale, seed + 9));
+    const ridge = f < 0.72 ? smoothstep(0, 1, f / 0.72) : 1 - smoothstep(0, 1, (f - 0.72) / 0.28);
+    return k * height * ridge * (0.35 + 0.65 * noise(x / scale + 40, z / scale, 1, seed + 9));
   };
 }
 
@@ -62,7 +63,7 @@ export function craters({ seed = 1, height = 1.6, scale = 17, flat = 0 }: LandOp
         if (q > 1.6) continue;
         const d = deep * (r / cell) * 2.6;
         // a bowl, and a rim that slopes away
-        h += q < 1 ? d * (1.35 * q ** 3 - 1) : d * 0.35 * (1 - smooth(1, 1.6, q));
+        h += q < 1 ? d * (1.35 * q ** 3 - 1) : d * 0.35 * (1 - smoothstep(1, 1.6, q));
       }
     return h;
   };
@@ -72,7 +73,7 @@ export function craters({ seed = 1, height = 1.6, scale = 17, flat = 0 }: LandOp
     const h =
       one(x, z, scale, height, seed) +
       one(x + 31, z + 7, scale * 0.36, height * 0.36, seed + 5) +
-      (fbm(x / 30, z / 30, seed + 11) - 0.5) * height * 0.9;
+      (fractal(x / 30, z / 30, 1, seed + 11) - 0.5) * height * 0.9;
     return k * h;
   };
   return f;
@@ -127,11 +128,11 @@ export function islandShape({
     height(x, z) {
       const e = inland(x, z);
       if (e < 0) return Math.max(-size * 0.12, e * size * 0.16);
-      const sand = top * smooth(0, beach * 1.15, e) * 0.9 + e * 0.1;
-      const k = smooth(beach * 1.1, beach + 0.45, e);
+      const sand = top * smoothstep(0, beach * 1.15, e) * 0.9 + e * 0.1;
+      const k = smoothstep(beach * 1.1, beach + 0.45, e);
       if (!k) return sand;
-      const calm = flat ? smooth(flat, flat * 1.8, Math.hypot(x, z)) : 1;
-      return sand + k * calm * height * smooth(0.25, 0.8, fbm(x / 13, z / 13, seed + 3));
+      const calm = flat ? smoothstep(flat, flat * 1.8, Math.hypot(x, z)) : 1;
+      return sand + k * calm * height * smoothstep(0.25, 0.8, fractal(x / 13, z / 13, 1, seed + 3));
     },
   };
 }
@@ -146,7 +147,7 @@ export function levelled(
     let h = f(x, z);
     for (const s of list) {
       const d = Math.hypot(x - s.x, z - s.z);
-      if (d < s.r * 1.6) h = mix(s.y, h, smooth(s.r, s.r * 1.6, d));
+      if (d < s.r * 1.6) h = mix(s.y, h, smoothstep(s.r, s.r * 1.6, d));
     }
     return h;
   };

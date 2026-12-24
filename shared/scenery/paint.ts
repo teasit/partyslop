@@ -3,7 +3,7 @@
  * slopes, paths), with dithered borders. Plain pixels, so 2D maps can use it too.
  */
 import { C } from '../models/palette.ts';
-import { fbm, hash2 } from './noise.ts';
+import { fractal, hash2 } from '../kit/noise.ts';
 import { pathDistance, type HeightFn, type IslandShape } from './terrain.ts';
 import { bayer, lerpColor, tileAt, tilePixels, type Pixels, type TileKind } from './tiles.ts';
 
@@ -104,7 +104,7 @@ export function paintIsland(
         const k = Math.min(0.75, Math.round((0.3 - h * 0.28 + d * 0.12) * 6) / 6);
         return { tile: look.floor ?? look.beach, tint: 0x2a5a78, k: Math.max(0, k) };
       }
-      const n = fbm(x / 3.2, z / 3.2, seed + 21, 2) - 0.5;
+      const n = fractal(x / 3.2, z / 3.2, 1, seed + 21, 2) - 0.5;
       const slope = Math.hypot(hs[j * n1 + i + 1] - h, hs[(j + 1) * n1 + i] - h) / e;
       // how far behind the end of the beach (negative: still on it)
       const turf = isle.inland(x, z) - isle.beach + n * 0.2;
@@ -123,7 +123,7 @@ export function paintIsland(
       }
       // the turf's shadow on the sand
       if (turf + d * 0.012 < 0.014) return { tile: look.top, tint: C.ink, k: 0.24 };
-      const patch = Math.round((fbm(x / 9, z / 9, seed + 5, 2) + d * 0.1) * 5) / 5;
+      const patch = Math.round((fractal(x / 9, z / 9, 1, seed + 5, 2) + d * 0.1) * 5) / 5;
       return { tile: look.top, tint: C.ink, k: Math.max(0, (patch - 0.5) * 0.4) };
     },
     seed,
@@ -132,4 +132,4 @@ export function paintIsland(
 
 /** a plain of one tile with big soft patches: the tint of a place (0.8 … 1.1) */
 export const landTint = (x: number, z: number, seed = 1) =>
-  0.86 + 0.2 * fbm(x / 21, z / 21, seed + 13, 2) + 0.03 * hash2(x, z, seed);
+  0.86 + 0.2 * fractal(x / 21, z / 21, 1, seed + 13, 2) + 0.03 * hash2(x, z, seed);

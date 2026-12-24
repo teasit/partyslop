@@ -11,7 +11,8 @@
  */
 import { Mesh, rgbOf, shade, type RGB } from '../models/mesh.ts';
 import { rng } from '../rng.ts';
-import { hash2, mix, smooth } from './noise.ts';
+import { lerp as mix, smoothstep } from '../kit/geom.ts';
+import { hash2 } from '../kit/noise.ts';
 import { bayer, lerpColor } from './tiles.ts';
 
 const D2R = Math.PI / 180;
@@ -78,12 +79,12 @@ export function skyColor(stops: [number, number][], el: number): number {
 /** smooth noise in space, so that a nebula has no seam */
 function noise3(x: number, y: number, z: number, seed: number) {
   const iz = Math.floor(z),
-    fz = smooth(0, 1, z - iz);
+    fz = smoothstep(0, 1, z - iz);
   const plane = (k: number) => {
     const ix = Math.floor(x),
       iy = Math.floor(y);
-    const u = smooth(0, 1, x - ix),
-      v = smooth(0, 1, y - iy);
+    const u = smoothstep(0, 1, x - ix),
+      v = smoothstep(0, 1, y - iy);
     const s = seed + k * 131;
     return mix(
       mix(hash2(ix, iy, s), hash2(ix + 1, iy, s), u),

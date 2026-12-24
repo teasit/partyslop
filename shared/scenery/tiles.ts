@@ -7,7 +7,7 @@
  */
 import { C } from '../models/palette.ts';
 import { rng } from '../rng.ts';
-import { hash2, noise2 } from './noise.ts';
+import { hash2, noise } from '../kit/noise.ts';
 
 export const TILE = 64;
 /** pixels per metre */
@@ -62,8 +62,8 @@ class Art {
     for (let y = 0; y < TILE; y++)
       for (let x = 0; x < TILE; x++) {
         const n =
-          0.65 * noise2(x / cell, y / cell, seed, wrap) +
-          0.35 * noise2((x / cell) * 2, (y / cell) * 2, seed + 1, wrap * 2);
+          0.65 * noise(x / cell, y / cell, 1, seed, wrap) +
+          0.35 * noise((x / cell) * 2, (y / cell) * 2, 1, seed + 1, wrap * 2);
         const v = (n - 0.2) / 0.6 + bayer(x, y) / tones.length;
         const i = Math.floor(v * tones.length);
         this.set(x, y, tones[Math.max(0, Math.min(tones.length - 1, i))]);
