@@ -8,6 +8,7 @@
  *  - nothing is drawn over the wanted person: no prop, person or animal in front of them overlaps
  *    their box.
  */
+import { shuffled } from '../kit/loot.ts';
 import { Raster, rnd, type Rnd } from '../raster.ts';
 import {
   SCENE_W,
@@ -166,13 +167,13 @@ export function generateScene(
   };
   const roll = R();
   if (roll < 0.2 && m.seats.length) {
-    for (const s of shuffled(R, m.seats))
+    for (const s of shuffled(m.seats, R))
       if (tryAt(s.x, s.y, 'sit')) {
         usedSeat.add(s);
         break;
       }
   } else if (roll < 0.35 && m.leans.length) {
-    for (const s of shuffled(R, m.leans))
+    for (const s of shuffled(m.leans, R))
       if (feetOk(s.x, s.y) && tryAt(s.x, s.y, 'lean')) {
         usedSeat.add(s);
         break;
@@ -293,15 +294,6 @@ export function generateScene(
   items.sort((a, b) => a.base - b.base);
   for (const it of items) it.draw(out);
   return { map: mapId, raster: out, wanted: W, people };
-}
-
-function shuffled<T>(R: Rnd, arr: readonly T[]): T[] {
-  const a = [...arr];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = Math.floor(R() * (i + 1));
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
 }
 
 /** Is (x, y) – scene pixels – on the wanted person? `margin` forgives a thumb that is a bit off. */

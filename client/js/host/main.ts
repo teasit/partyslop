@@ -33,9 +33,9 @@ import type {
   SchemaField,
   ServerToHost,
   Settings,
-  SfxName,
+  SfxMsg,
 } from '/shared/protocol.js';
-import { SFX_NAMES } from '/shared/protocol.js';
+import { RELAYED_SOUNDS } from '/shared/protocol.js';
 import { wordmark } from '../common/brand.js';
 import { createEmotePops } from '../common/emote-pop.js';
 import { createTopbar, publishTopbar } from '../common/topbar.js';
@@ -357,8 +357,8 @@ audio.onVolumeChange(() => reportMusic());
 reportMusic();
 // the phones with sound on play the TV's sound effects too (a viewer's TV passes on nothing,
 // except the speaker)
-audio.relaySfx(SFX_NAMES, (name, args) => {
-  if (!viewer || isSpeaker()) ws.send({ t: 'sfx', name: name as SfxName, args });
+audio.relaySfx(RELAYED_SOUNDS, (name, args) => {
+  if (!viewer || isSpeaker()) ws.send({ t: 'sfx', name: name as SfxMsg['name'], args });
 });
 if (frame) {
   const onRoles = () => {

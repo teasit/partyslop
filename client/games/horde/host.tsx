@@ -22,6 +22,7 @@ import {
   type WeaponId,
 } from '/shared/games/horde.js';
 import type { HostApi } from '/js/common/api.js';
+import type { FxName } from '/shared/fx.js';
 import { HOWTO } from './howto.js';
 
 type Api = HostApi<HordeTypes>;
@@ -30,6 +31,17 @@ type V<S extends View['screen']> = Extract<View, { screen: S }>;
 type Props<S extends View['screen']> = ScreenProps<V<S>, Api>;
 
 useCss('/games/horde/horde.css');
+
+/** what each weapon sounds like (the rifle: slow, and through five zombies) */
+const SHOT: Record<WeaponId, FxName> = {
+  pistol: 'pistol',
+  smg: 'smg',
+  shotgun: 'shotgun',
+  rifle: 'sniper',
+  launcher: 'launcher',
+};
+/** up to eight players shoot all the time: softer than a single shot elsewhere */
+const SHOT_VOL = 0.6;
 
 /** how often the cards follow the ticks (ms) */
 const CARDS_MS = 100;
@@ -309,22 +321,10 @@ function Play({ data: x, api }: Props<'play'>) {
     later(() => setLabels((ls) => ls.filter((l) => l.n !== n)), 1600);
   };
 
-  // sounds: not more than one per kind and moment
-  const last = useRef(new Map<string, number>()).current;
-  const once = (key: string, ms: number, fn: () => void) => {
-    const now = performance.now();
-    if (now - (last.get(key) ?? 0) < ms) return;
-    last.set(key, now);
-    fn();
-  };
-  const shotSound = (w: WeaponId) =>
-    once(`shot-${w}`, 70, () => {
-      if (w === 'shotgun') audio.noise({ t: 0, dur: 0.18, vol: 0.14, hp: 300, lp: 2500 });
-      else if (w === 'rifle') audio.noise({ t: 0, dur: 0.22, vol: 0.13, hp: 900, lp: 6000 });
-      else if (w === 'launcher')
-        audio.tone({ freq: 180, t: 0, dur: 0.15, wave: 'square', vol: 0.08, slide: 90 });
-      else audio.noise({ t: 0, dur: 0.05, vol: w === 'smg' ? 0.05 : 0.08, hp: 1500, lp: 5000 });
-    });
+  useEffect(
+    () => audio.loadFx(...Object.values(SHOT), 'grenade', 'splat', 'bite', 'monsterRoar'),
+    [],
+  );
 
   useEmote((pid, emote) => stage.current!.emote(labelsEl.current!, pid, emote));
 
@@ -344,18 +344,15 @@ function Play({ data: x, api }: Props<'play'>) {
       }
       case 'shot':
         s.muzzle(e.pid, e.w);
-        shotSound(e.w);
+        audio.fx(SHOT[e.w], { vol: SHOT_VOL });
         break;
       case 'boom':
         s.boom(e.x, e.y, e.r);
-        once('boom', 80, () => {
-          audio.noise({ t: 0, dur: 0.45, vol: 0.22, hp: 60, lp: 1100 });
-          audio.knock();
-        });
+        audio.fx('grenade');
         break;
       case 'kill':
         s.kill(e.x, e.y, e.kind);
-        once('kill', 60, () => audio.noise({ t: 0, dur: 0.08, vol: 0.07, hp: 200, lp: 900 }));
+        audio.fx('splat', { vol: 0.5 });
         if (e.kind === 'boss') {
           label(e.x, e.y - 1, t('horde.board.bossDown'), 'big');
           audio.fanfare();
@@ -364,9 +361,7 @@ function Play({ data: x, api }: Props<'play'>) {
       case 'hit': {
         const at = s.heroAt(e.pid);
         if (at) s.hit(at[0], at[1]);
-        once(`hit-${e.pid}`, 200, () =>
-          audio.tone({ freq: 140, t: 0, dur: 0.08, wave: 'square', vol: 0.06 }),
-        );
+        audio.fx('bite', { vol: 0.5 });
         break;
       }
       case 'level': {
@@ -413,7 +408,7 @@ function Play({ data: x, api }: Props<'play'>) {
         break;
       case 'summon':
         s.summon(e.x, e.y);
-        audio.whoosh();
+        audio.fx('monsterRoar');
         break;
       case 'wave':
         if (e.boss) {

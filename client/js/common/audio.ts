@@ -14,6 +14,8 @@ import {
   type PlayerSync,
   SILENCE,
 } from './audio/music-player.ts';
+import { FX, FX_RATE, fxSamples } from './audio/fx.ts';
+import type { FxName } from '../../../shared/fx.ts';
 import { playThroughSilentMode, wakeAudio } from './audio-wake.ts';
 
 // the songs and the synth live in audio/ (the music renderer uses them without the engine)
@@ -82,6 +84,20 @@ export interface MusicPosition extends PlayerPosition {
 export interface FollowOptions {
   ended?: boolean;
   sync?: (MusicPosition & { ago: number }) | null;
+}
+
+/** ms between two `small` library sounds (shots, hits) that the TV passes on to the phones */
+const FX_RELAY_GAP = 120;
+
+export interface FxOptions {
+  /** louder or softer than the sound is on its own (0..2, default 1) */
+  vol?: number;
+  /** faster and higher or slower and deeper (0.25..4, default 1 with a little variation) */
+  rate?: number;
+  /** seconds from now */
+  wait?: number;
+  /** where it plays (default: the sound effects); not passed on to the phones */
+  bus?: AudioNode | null;
 }
 
 export class Chip extends Synth<AudioContext> {
@@ -727,6 +743,7 @@ export class Chip extends Synth<AudioContext> {
       'skipTrack',
       'setIntensity',
       'setExternalTrack',
+      'fx',
       ...relayed,
     ]);
     for (const k of ['onTrackChange', 'onVolumeChange', 'onMoodChange'] as const)
@@ -794,9 +811,67 @@ export class Chip extends Synth<AudioContext> {
   // ---------------------------------------------------------------- sfx
 
   /**
+   * Plays a sound of the library (audio/fx.ts, listen: /preview.html?sounds): guns, explosions,
+   * hits, creatures … A burst needs no throttle in the game: the same sound again within its `gap`
+   * is left out. Every shot sounds a little different. Returns whether it counted.
+   */
+  fx(name: FxName, { vol = 1, rate, wait = 0, bus = null }: FxOptions = {}): boolean {
+    const def = Object.hasOwn(FX, name) ? FX[name] : null;
+    if (!def) return false;
+    const now = performance.now();
+    const at = now + wait * 1000;
+    if (Math.abs(at - (this.fxAt.get(name) ?? -Infinity)) < (def.gap ?? 60)) return false;
+    this.fxAt.set(name, at);
+    const c = this.ctx;
+    // muted: nothing to make
+    if (!c || (!bus && this.sfxVol === 0)) return true;
+    const src = c.createBufferSource();
+    src.buffer = this.fxBuffer(name);
+    src.playbackRate.value =
+      rate === undefined ? 0.96 + Math.random() * 0.08 : Math.max(0.25, Math.min(4, rate));
+    const g = c.createGain();
+    g.gain.value = def.vol * Math.max(0, Math.min(2, vol));
+    src.connect(g).connect(bus ?? this.sfxBus);
+    src.onended = () => g.disconnect();
+    src.start(c.currentTime + Math.max(0, wait));
+    return true;
+  }
+
+  /**
+   * Makes library sounds ahead of time, one after the other between two frames: a screen that is
+   * going to need them calls it when it opens, so that the first shot does not cost a frame.
+   */
+  loadFx(...names: FxName[]) {
+    const next = () => {
+      const name = names.shift();
+      if (!name) return;
+      fxSamples(name);
+      setTimeout(next, 30);
+    };
+    setTimeout(next, 30);
+  }
+
+  /** when a library sound last played (performance.now()) */
+  private fxAt = new Map<FxName, number>();
+  private fxBuffers = new Map<FxName, AudioBuffer>();
+
+  private fxBuffer(name: FxName): AudioBuffer {
+    let buf = this.fxBuffers.get(name);
+    if (!buf) {
+      const data = fxSamples(name);
+      buf = this.ctx!.createBuffer(1, data.length, FX_RATE);
+      buf.copyToChannel(data, 0);
+      this.fxBuffers.set(name, buf);
+    }
+    return buf;
+  }
+
+  /**
    * Calls `fn(name, args)` whenever one of the named sound effects is played (before it plays,
    * muted or not) – the TV passes them on to the phones. Only number and boolean arguments
-   * are passed on (booleans as 0 / 1). Returns the function that stops it.
+   * are passed on (booleans as 0 / 1). Sounds of the library go by their own name, with volume and
+   * rate; of the `small` ones only some, so that a machine gun leaves room for the rest. Returns
+   * the function that stops it.
    */
   relaySfx(names: readonly string[], fn: (name: string, args: number[]) => void): () => void {
     const self = this as unknown as Record<string, (...a: unknown[]) => unknown>;
@@ -814,6 +889,26 @@ export class Chip extends Synth<AudioContext> {
         return orig.apply(this, a);
       };
     }
+    if (!Object.hasOwn(this, 'fx')) {
+      const orig = self.fx;
+      originals.set('fx', orig);
+      let smallAt = -Infinity;
+      self.fx = (...a: unknown[]) => {
+        const played = orig.apply(this, a);
+        const [name, o = {}] = a as [FxName, FxOptions?];
+        const now = performance.now();
+        if (!played || o.bus || !names.includes(name)) return played;
+        if (FX[name].small) {
+          if (now - smallAt < FX_RELAY_GAP) return played;
+          smallAt = now;
+        }
+        const args = o.rate === undefined ? [o.vol ?? 1] : [o.vol ?? 1, o.rate];
+        const pass = () => fn(name, args);
+        if (o.wait) setTimeout(pass, o.wait * 1000);
+        else pass();
+        return played;
+      };
+    }
     return () => {
       for (const name of originals.keys()) delete self[name];
     };
@@ -822,6 +917,11 @@ export class Chip extends Synth<AudioContext> {
   /** Plays a sound effect another screen passed on (relaySfx) – unknown names do nothing. */
   playSfx(names: readonly string[], name: string, args: readonly number[] = []) {
     if (!names.includes(name)) return;
+    if (Object.hasOwn(FX, name)) {
+      const [vol = 1, rate] = args.map((x) => (Number.isFinite(x) ? x : 1));
+      this.fx(name as FxName, { vol, rate });
+      return;
+    }
     const f = (this as unknown as Record<string, unknown>)[name];
     if (typeof f !== 'function') return;
     const nums = args.slice(0, 2).map((x) => (Number.isFinite(x) ? x : 0));
