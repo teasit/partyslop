@@ -1788,6 +1788,61 @@ async function lobbyWithPlayer(player: string) {
 }
 
 test(
+  'browser: Bombenstimmung on the phone – the arena under the pad, the camera follows; without a TV from the start',
+  { skip },
+  async () => {
+    const { host, code, cookie } = await lobbyWithPlayer('HandyBomber');
+    const ctx = await b.browser.newContext({
+      viewport: { width: 844, height: 390 },
+      hasTouch: true,
+      isMobile: true,
+    });
+    const [name, value] = cookie.split('=');
+    await ctx.addCookies([{ name, value, url: b.srv.P }]);
+    const { page, errors } = await b.openIn(ctx, `/${code}`);
+    try {
+      await host.wait((m) => m.t === 'room' && m.players?.length >= 1, 10_000, 'the player');
+      host.send({
+        t: 'start',
+        gameId: 'blast',
+        settings: { rounds: 1, roundTime: 90, items: ['bomb'], startKit: 'basic' },
+      });
+      await host.game('intro');
+      host.send({ t: 'next' });
+      // a TV is there: only the pad, until the player wants the arena
+      await page.waitForSelector('.bl-pad .bl-viewbtn', { timeout: 10_000 });
+      assert.equal(await page.locator('.bl-view').count(), 0, 'with a TV: off');
+      await page.locator('.bl-viewbtn').tap();
+      await page.waitForSelector('.bl-view canvas', { timeout: 10_000 });
+      // walking moves the picture (one of the ways out of a corner is always free)
+      await page.waitForTimeout(3_500);
+      const at = () => page.evaluate<string>(`document.querySelector('.bl-cam').style.transform`);
+      const start = await at();
+      for (const key of ['d', 'a']) {
+        await page.keyboard.down(key);
+        await page.waitForTimeout(400);
+        if ((await at()) !== start) break;
+        await page.keyboard.up(key);
+      }
+      assert.notEqual(await at(), start, 'the camera follows');
+      // the TV is gone: the phone shows the arena on its own
+      host.close();
+      await page.waitForTimeout(300);
+      await page.reload();
+      await page.waitForSelector('.bl-view canvas', { timeout: 15_000 });
+      if (process.env.PP_SHOT) await page.screenshot({ path: process.env.PP_SHOT });
+      // … and the switch turns it off
+      await page.locator('.bl-viewbtn').tap();
+      await page.waitForSelector('.bl-view', { state: 'detached', timeout: 5_000 });
+      assert.deepEqual(errors, []);
+    } finally {
+      await ctx.close();
+      host.close();
+    }
+  },
+);
+
+test(
   'browser: Bombenstimmung on a PC – the TV picture fills the screen, the pad is a HUD over it',
   { skip },
   async () => {

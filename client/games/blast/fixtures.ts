@@ -19,6 +19,7 @@ import {
   type ArenaTick,
   type BlastHostEvent,
   type BlastHostView,
+  type BlastPlayerEvent,
   type BlastPlayerView,
   type BlastTypes,
   type Kit,
@@ -288,6 +289,13 @@ export const fixtures: Fixtures<BlastTypes> = {
   },
 };
 
+/** The phone's tick of its arena – `me` stands at (x, y). */
+function phoneTick(a: ArenaInfo, x?: number, y?: number): BlastPlayerEvent {
+  const t = tick(a);
+  if (x !== undefined && y !== undefined) t.p[0] = [x * 100, y * 100, 0, F_ALIVE | F_MOVING, 0, 0];
+  return { e: 'tick', ...t };
+}
+
 type Pad = Extract<BlastPlayerView, { screen: 'play' }>;
 
 const KIT: Kit = {
@@ -338,6 +346,9 @@ function pad(ctx: PreviewCtx, v: Partial<Pad> = {}): Pad {
   };
 }
 
+const top = (ctx: PreviewCtx) =>
+  ctx.players.slice(0, 8).map((p, i) => ({ pid: p.id, score: 21 - i * 2, rank: i + 1 }));
+
 export const phone: PhoneFixtures<BlastTypes> = {
   intro: { title: 'Intro (ghosts)', view: () => ({ screen: 'intro', key: 'intro', ghosts: true }) },
   countdown: {
@@ -348,13 +359,36 @@ export const phone: PhoneFixtures<BlastTypes> = {
     title: 'Playing: a full kit, cursed, sudden death',
     view: (ctx) =>
       pad(ctx, { curse: 'reverse', curseUntil: ctx.now + 8000, suddenAt: ctx.now - 1 }),
-    events: () => [{ e: 'pickup', kind: 'speed' }],
+    events: (ctx) => [phoneTick(arena(0, 'square', pids(ctx))), { e: 'pickup', kind: 'speed' }],
+  },
+  wide: {
+    title: 'Playing in the middle of the wide arena (no TV: the arena is on the phone)',
+    players: 8,
+    min: 5,
+    max: 8,
+    view: (ctx) => {
+      const a = arena(0, 'wide', pids(ctx), false, 'industry');
+      return pad(ctx, {
+        arenas: 1,
+        layout: a.layout,
+        map: a.map,
+        w: a.w,
+        h: a.h,
+        tiles: a.tiles,
+        feats: a.feats,
+        kit: { ...KIT, fuse: false },
+      });
+    },
+    events: (ctx) => [phoneTick(arena(0, 'wide', pids(ctx), false, 'industry'), 17, 9)],
   },
   ghost: {
     title: 'Out: the ghost with a gift',
     view: (ctx) =>
       pad(ctx, { alive: false, ghost: true, gift: true, place: 4, by: ctx.players[1].id }),
-    events: (ctx) => [{ e: 'out', by: ctx.players[1].id, how: 'flame' }],
+    events: (ctx) => [
+      phoneTick(arena(0, 'square', pids(ctx))),
+      { e: 'out', by: ctx.players[1].id, how: 'flame' },
+    ],
   },
   out: {
     title: 'Out (no ghosts, fell into lava), the arena goes on',
@@ -372,7 +406,7 @@ export const phone: PhoneFixtures<BlastTypes> = {
   },
   break: {
     title: 'Between the rounds: up into arena A',
-    view: () => ({
+    view: (ctx) => ({
       screen: 'break',
       key: 'b2',
       place: 2,
@@ -382,11 +416,12 @@ export const phone: PhoneFixtures<BlastTypes> = {
       move: 'up',
       next: 'round',
       finalist: false,
+      top: top(ctx),
     }),
   },
   finalist: {
     title: 'Won the round, into the final',
-    view: () => ({
+    view: (ctx) => ({
       screen: 'break',
       key: 'b4',
       place: 1,
@@ -396,6 +431,7 @@ export const phone: PhoneFixtures<BlastTypes> = {
       move: null,
       next: 'final',
       finalist: true,
+      top: top(ctx),
     }),
   },
 };

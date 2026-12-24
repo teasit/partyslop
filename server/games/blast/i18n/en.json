@@ -12,7 +12,7 @@
     "startKit": "Start with",
     "startBubble": "Start with a bubble",
     "ghosts": "Ghosts",
-    "how": "Hold your phone sideways: the joystick on the left walks, 💣 on the right drops a bomb, the second button sets off your oldest bomb (with the detonator). Watch the TV!",
+    "how": "Hold your phone sideways: the joystick on the left walks, 💣 on the right drops a bomb, the second button sets off your oldest bomb (with the detonator). 📱/📺 in the top right corner shows the arena on your phone, too – without a TV it starts that way.",
     "map": "Map"
   },
   "arenas": {
@@ -148,7 +148,10 @@
     "finalist": "🏆 You're in the grand final!",
     "notFinalist": "Not in the final – watch and cheer!",
     "end": "That's it – watch the TV!",
-    "outLava": "Fell into the lava!"
+    "outLava": "Fell into the lava!",
+    "view": "Show the arena on the phone",
+    "viewOn": "📱 Arena on the phone",
+    "viewOff": "📺 Arena only on the TV"
   },
   "stats": {
     "played": "Blast Party played",

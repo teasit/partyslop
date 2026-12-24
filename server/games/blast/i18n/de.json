@@ -12,7 +12,7 @@
     "startKit": "Start mit",
     "startBubble": "Start mit Blase",
     "ghosts": "Geister",
-    "how": "Handy quer halten: links der Joystick zum Laufen, rechts 💣 legt eine Bombe, der zweite Knopf zündet deine älteste Bombe (mit dem Zünder). Schau auf den Fernseher!",
+    "how": "Handy quer halten: links der Joystick zum Laufen, rechts 💣 legt eine Bombe, der zweite Knopf zündet deine älteste Bombe (mit dem Zünder). Mit 📱/📺 oben rechts siehst du die Arena auch auf dem Handy – ohne Fernseher ist das von Anfang an so.",
     "map": "Karte"
   },
   "arenas": {
@@ -148,7 +148,10 @@
     "finalist": "🏆 Du bist im großen Finale!",
     "notFinalist": "Nicht im Finale – schau zu und feuer an!",
     "end": "Das war's – schau auf den Fernseher!",
-    "outLava": "In die Lava gefallen!"
+    "outLava": "In die Lava gefallen!",
+    "view": "Arena auf dem Handy zeigen",
+    "viewOn": "📱 Arena auf dem Handy",
+    "viewOff": "📺 Arena nur auf dem Fernseher"
   },
   "stats": {
     "played": "Bombenstimmung gespielt",

@@ -22,8 +22,10 @@ import type { BlastPlayerEvent, BlastPlayerView, BlastTypes, Kit } from '/shared
 import { ItemIcon } from './host.js';
 import { itemCanvas } from './sprites.js';
 import type { PlayerApi } from '/js/common/api.js';
+import { decodeTiles, encodeTiles } from '/shared/games/blast.js';
 import { fmtClock } from '/shared/clock.js';
 import { HOWTO } from './howto.js';
+import { ArenaView, usePhoneView, type PhoneStage } from './phoneview.js';
 
 type Api = PlayerApi<BlastTypes>;
 type View = BlastPlayerView;
@@ -33,7 +35,8 @@ type Props<S extends View['screen']> = ScreenProps<V<S>, Api>;
 useCss('/games/blast/blast.css');
 
 /**
- * Phone of Bombenstimmung: a game pad (stick, bomb, detonator) – the arena is on the TV. The phone
+ * Phone of Bombenstimmung: a game pad (stick, bomb, detonator) – the arena is on the TV, and under
+ * the pad if the player wants it (📱/📺, phoneview.tsx; without a TV it starts there). The phone
  * shows the own kit and the ping, buzzes on explosions nearby, sends emotes (shown over the own
  * head on the TV) and turns into the ghost pad once its player is out. ⚙: the size of the pad
  * and which hand holds the stick (kept on the phone). On a PC the TV picture fills the screen and
@@ -165,10 +168,29 @@ function Play({ data: x, api }: Props<'play'>) {
     return () => clearInterval(loop);
   }, []);
 
+  // the arena under the pad; its tiles are kept up to date for when it is switched on mid-round
+  const view = usePhoneView(api);
+  const stage = useRef<PhoneStage | null>(null);
+  const tiles = useRef<Uint8Array | null>(null);
+  tiles.current ??= decodeTiles(x.tiles);
+
   const [toast, say] = usePadToast();
-  useGameEvent<BlastPlayerEvent>((e) => {
-    // (the ticks are for bots – the arena is on the TV)
-    if (e.e === 'near') vibrate(30);
+  useGameEvent<BlastPlayerEvent>((e, now) => {
+    if (e.e === 'tick') {
+      if (e.full) tiles.current = decodeTiles(e.full);
+      for (const [i, code] of e.d) tiles.current![i] = code;
+      stage.current?.push(e, now ?? api.serverNow());
+    } else if (e.e === 'arena') {
+      stage.current?.show(e.fx);
+      // who won: on the TV it's a banner over the arena (several with teams: a team, no draw)
+      const won = e.fx.e === 'over' ? e.fx.winners : null;
+      if (view.on && won && !won.includes(x.me) && !(x.team && won.length > 1))
+        say(
+          won.length === 1
+            ? t('blast.board.wins', { name: api.player(won[0]).name })
+            : t(won.length ? 'blast.board.draw' : 'blast.board.nobody'),
+        );
+    } else if (e.e === 'near') vibrate(30);
     else if (e.e === 'out') {
       vibrate([220, 80, 220]);
       say(
@@ -210,9 +232,15 @@ function Play({ data: x, api }: Props<'play'>) {
       .filter(Boolean)
       .join(' · ');
   } else if (x.over) msg = x.place ? t('blast.player.place', { n: x.place }) : '';
-  const padCls = padClass(prefs, `bl-pad${ghostPad ? ' ghost' : ''}${x.alive ? '' : ' out'}`);
+  const padCls = padClass(
+    prefs,
+    `bl-pad${ghostPad ? ' ghost' : ''}${x.alive ? '' : ' out'}${view.on ? ' viewing' : ''}`,
+  );
   return (
     <div class={padCls} ref={pad}>
+      {view.on && (
+        <ArenaView data={x} api={api} stage={stage} tiles={() => encodeTiles(tiles.current!)} />
+      )}
       <div class="bl-hud">
         <div class="bl-hud-l">
           <span class="chip bl-badge" style={{ '--tc': x.team?.color || 'transparent' }}>
@@ -239,6 +267,19 @@ function Play({ data: x, api }: Props<'play'>) {
           </span>
         </div>
         <div class="bl-hud-r">
+          {view.can && (
+            <button
+              class="chip pp-pad-gear bl-viewbtn"
+              aria-label={t('blast.player.view')}
+              aria-pressed={view.on}
+              onClick={() => {
+                say(t(view.on ? 'blast.player.viewOff' : 'blast.player.viewOn'));
+                view.set(!view.on);
+              }}
+            >
+              <Emoji e={view.on ? '📱' : '📺'} size={22} />
+            </button>
+          )}
           <PadGear api={api} onClick={() => setOpen((o) => !o)} />
           <Face p={api.player(x.me)} size={30} />
         </div>
@@ -284,6 +325,7 @@ function Watch({ data: d, api }: Props<'watch'>) {
 
 function Break({ data: d, api }: Props<'break'>) {
   const { t } = api;
+  const view = usePhoneView(api);
   return (
     <div class="p-center bl-pbreak">
       {d.place != null && d.place > 0 && (
@@ -306,7 +348,19 @@ function Break({ data: d, api }: Props<'break'>) {
           <IconText text={t(d.finalist ? 'blast.player.finalist' : 'blast.player.notFinalist')} />
         </div>
       )}
-      {d.next === 'end' && <div class="muted">{t('blast.player.end')}</div>}
+      {view.on && (
+        <div class="bl-ptop">
+          {d.top.map((r) => (
+            <div key={r.pid} class={r.pid === api.me()?.id ? 'bl-ptop-row me' : 'bl-ptop-row'}>
+              <span>{`${r.rank}.`}</span>
+              <Face p={api.player(r.pid)} size={22} />
+              <span class="bl-ptop-name">{api.player(r.pid).name}</span>
+              <span>{r.score}</span>
+            </div>
+          ))}
+        </div>
+      )}
+      {d.next === 'end' && !view.on && <div class="muted">{t('blast.player.end')}</div>}
     </div>
   );
 }

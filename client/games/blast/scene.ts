@@ -1,9 +1,10 @@
 /**
- * One arena of Bombenstimmung on the TV (PixiJS, 16 px per tile, scaled up pixelated). The TV
- * gets every tick (30 per second): tiles as diffs, all players, bombs and flames. Players are
- * drawn where they are NOW: a tick says where they are going, and the stage walks them on by its
- * age (coast; Predictor, /js/common/predict.js), so they steer by a picture that is true, not by
- * one from 80 ms ago. With two arenas there are two stages side by side.
+ * One arena of Bombenstimmung (PixiJS, 16 px per tile, scaled up pixelated). The TV gets every
+ * tick (30 per second): tiles as diffs, all players, bombs and flames. Players are drawn where
+ * they are NOW: a tick says where they are going, and the stage walks them on by its age (coast;
+ * Predictor, /js/common/predict.js), so they steer by a picture that is true, not by one from
+ * 80 ms ago. With two arenas there are two stages side by side. A phone draws its arena with the
+ * same stage and a camera (phoneview.tsx).
  */
 import type { AvatarSprite } from '/js/common/pixel.js';
 import { Shake } from '/js/common/shake.js';
@@ -32,6 +33,7 @@ import {
   walkable,
   DIRS,
   GHOST_SPEED,
+  type ArenaFx,
   type ArenaTick,
   type ItemKind,
   type PlayerRow,
@@ -58,6 +60,7 @@ import {
   mushroomCanvas,
   pillarCanvas,
   portalCanvas,
+  PORTAL_COLORS,
   T,
   type Theme,
 } from './sprites.js';
@@ -79,7 +82,7 @@ export interface Look {
   avatar: AvatarSprite;
 }
 
-interface Bomber {
+export interface Bomber {
   look: Look;
   sprite: Sprite;
   /** the avatar's canvas as a texture (uploaded again when it repaints) */
@@ -503,6 +506,29 @@ export class BlastStage extends Stage2D {
     }
   }
 
+  /** Shows what happened in the arena (the sounds and the texts are the screen's). */
+  show(fx: ArenaFx) {
+    if (fx.e === 'boom') {
+      if (fx.nuke) this.nuke(fx.x, fx.y, fx.range ?? 2);
+      else this.boom(fx.x, fx.y);
+    } else if (fx.e === 'warp') {
+      const pair = Math.max(0, portalPair(this.feats[fx.to[1] * this.w + fx.to[0]]));
+      this.warp(fx.from, fx.to, hex(PORTAL_COLORS[pair] ?? '#5ff3ff'));
+    } else if (fx.e === 'out') {
+      if (fx.how === 'lava') this.fall(fx.pid);
+      else this.poof(fx.pid);
+    } else if (fx.e === 'pickup') this.sparkle(fx.x, fx.y);
+    else if (fx.e === 'pop') {
+      const b = this.bomber(fx.pid);
+      if (b) this.sparkle(b.cur[0], b.cur[1], 0xbfffff);
+    } else if (fx.e === 'gift') this.sparkle(fx.x, fx.y, 0xd0a0ff);
+    else if (fx.e === 'chain') this.shake.add(1);
+  }
+
+  bomber(pid: string): Bomber | undefined {
+    return this.bombers.find((b) => b.look.pid === pid);
+  }
+
   boom(x: number, y: number) {
     this.shake.add(0.6);
     this.burst(x, y, 14, [0xffd23f, 0xff8a3d, 0xff5a1c, 0xffffff], 90);
@@ -533,7 +559,7 @@ export class BlastStage extends Stage2D {
 
   /** Fell into lava: the bomber sinks and glows (frame), sparks fly. */
   fall(pid: string) {
-    const b = this.bombers.find((x) => x.look.pid === pid);
+    const b = this.bomber(pid);
     if (!b) return;
     b.fellAt = this.clock;
     this.burst(b.cur[0], b.cur[1], 16, [0xff8a2c, 0xffc24a, 0xb8260c], 55, 2);
@@ -544,14 +570,14 @@ export class BlastStage extends Stage2D {
   }
 
   poof(pid: string) {
-    const b = this.bombers.find((x) => x.look.pid === pid);
+    const b = this.bomber(pid);
     if (!b) return;
     this.burst(b.cur[0], b.cur[1], 18, [0xffffff, 0xdddddd, hex(b.look.color)], 70, 3);
   }
 
   /** Shows a DOM element (an emote) over the head of a bomber or ghost for `ms`; false: not in this arena. */
   attach(pid: string, el: HTMLElement, ms: number): boolean {
-    const b = this.bombers.find((x) => x.look.pid === pid);
+    const b = this.bomber(pid);
     if (!b || !(b.flags & (F_ALIVE | F_GHOST)) || b.cur[0] < -5) return false;
     // one emote per head: a new one replaces the old one
     for (const a of this.attached) if (a.pid === pid) a.until = 0;
@@ -625,7 +651,7 @@ export class BlastStage extends Stage2D {
     if (this.attached.length) {
       const now = performance.now();
       this.attached = this.attached.filter((a) => {
-        const b = this.bombers.find((x) => x.look.pid === a.pid);
+        const b = this.bomber(a.pid);
         if (now > a.until || !b || !a.el.isConnected) {
           a.el.remove();
           return false;

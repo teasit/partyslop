@@ -661,6 +661,43 @@
 }
 /* (no portrait layout: the pad is landscapeOnly) */
 
+/* the arena under the pad (phoneview.tsx): the camera moves .bl-cam, the own bomber stays in the
+   middle – so the texts keep out of it, and the controls let the arena shine through */
+.bl-view {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.bl-cam {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform;
+  box-shadow: 0 0 0 4px var(--pp-accent);
+}
+.bl-pad.viewing.size-m {
+  --hud: 1.3;
+}
+.bl-pad.viewing.size-l {
+  --hud: 1.6;
+}
+.bl-pad.viewing .bl-kitbox {
+  zoom: 0.85;
+  max-width: 400px;
+}
+.bl-pad.viewing :is(.pp-pad-left, .pp-pad-right) {
+  opacity: 0.6;
+}
+.bl-pad.viewing .bl-status {
+  top: auto;
+  bottom: 20%;
+}
+.bl-pad.viewing:has(.bl-status:not(.hidden)) .pp-pad-toast {
+  bottom: auto;
+  top: 24%;
+}
+
 /* a PC (usePadSession desk 'hud'): the TV picture fills the screen – the HUD in its empty top left
    corner (clear of the top bar on the right), the status and the toasts below it; the round, the
    clock and the countdown are on the TV already */
@@ -715,6 +752,26 @@
 }
 .bl-ppts {
   color: #ffd23f;
+}
+.bl-ptop {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 15em));
+  gap: 4px 16px;
+}
+.bl-ptop-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.bl-ptop-row.me {
+  color: #ffd23f;
+}
+.bl-ptop-name {
+  flex: 1;
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 .bl-pmove {
   font-size: 18px;
