@@ -5,7 +5,7 @@
  * lying), and props – trees, stalls, umbrellas, cars … – that are drawn per round together with
  * the people, sorted by their feet, so people can stand half hidden behind them.
  */
-import { Raster, rnd, tint, type Color, type Rnd } from './raster.ts';
+import { Raster, rnd, tint, type Color, type Rnd } from '../raster.ts';
 import type { Animal, Box, Season } from './people.ts';
 
 export const SCENE_W = 960;

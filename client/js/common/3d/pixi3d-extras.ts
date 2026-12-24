@@ -7,4 +7,5 @@ export {
   ParticleSystem3D,
   PointShape,
   SphereShape,
+  type ParticleSystem3DOptions,
 } from '/vendor/pixi3d/pixijs-3d-extras.min.mjs';

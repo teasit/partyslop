@@ -1,5 +1,5 @@
 /** Wimmelbild maps with buildings: castle, village, city street, shopping mall. */
-import { hashSeed, tint, type Color } from '../raster.ts';
+import { hashSeed, tint, type Color } from '../../raster.ts';
 import { C, MapBuilder, SCENE_W as W, SCENE_H as H } from '../kit.ts';
 
 const GRASS = [0x4c9a3c, 0x67b552, 0x52a040];
@@ -188,7 +188,7 @@ export function village(): MapBuilder {
   r.rect(530, 419, 180, 1, tint(C.cobble, -0.3));
   // the back row of houses with the church
   const row = (from: number, to: number) => {
-    for (let x = from; to - x >= 60; ) {
+    for (let x = from; to - x >= 60;) {
       const w = to - x < 66 + 60 ? to - x : rnd.int(66, 96);
       b.house({
         x,
@@ -608,7 +608,7 @@ function shopFront(b: MapBuilder, x: number, top: number, w: number, base: numbe
   } else {
     for (let sy = gy + 10; sy < gy + gh - 4; sy += 12) {
       r.rect(gx + 2, sy, gw - 4, 2, 0xb08a5a);
-      for (let ix = gx + 4; ix < gx + gw - 6; ) {
+      for (let ix = gx + 4; ix < gx + gw - 6;) {
         if (kind === 'books') {
           r.rect(ix, sy - 7, 2, 7, rnd.pick(GOODS));
           ix += 2 + (rnd.chance(0.15) ? 3 : 0);
@@ -642,7 +642,7 @@ export function mall(): MapBuilder {
   const { r } = b;
   // upper floor: shops, walkway, glass railing
   r.rect(0, 0, W, 104, 0xd0ccd8);
-  for (let x = 0; x < W; ) {
+  for (let x = 0; x < W;) {
     const w = W - x < 110 + 110 ? W - x : b.rnd.int(110, 150);
     shopFront(b, x, 4, w, 100);
     x += w;
@@ -658,7 +658,7 @@ export function mall(): MapBuilder {
   r.shade(0, 138, W, 10, 0, 0.25);
   // ground floor
   r.rect(0, 138, W, 140, 0xd0ccd8);
-  for (let x = 0; x < W; ) {
+  for (let x = 0; x < W;) {
     const w = W - x < 110 + 110 ? W - x : b.rnd.int(110, 140);
     shopFront(b, x, 150, w, 272);
     x += w;

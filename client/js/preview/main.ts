@@ -47,6 +47,8 @@ import { Golfer } from '/games/golf/golfer.js';
  *   /preview.html?game=poker&phone=bet               one phone screen (header, emote bar and all)
  *   /preview.html?sounds                              the soundboard: every sound of the library
  *   /preview.html?models=island                      the models of a pack in 3D (./models.ts)
+ *   /preview.html?level=castle                       a level of the pixel-art kit (./pixels.ts); also
+ *                                                    ?fx= (its effects) and ?backdrop=meadow
  *   …&seed=3                                         other fake players (outfits)
  *   …&still                                          clock stands still, no CSS animations, fixed
  *                                                    randomness: the same pixels on every load
@@ -226,6 +228,13 @@ async function index() {
     h(
       'ul',
       models.map((id) => h('li', '🧱 ', h('a', { href: `?models=${id}` }, id))),
+    ),
+    h('h2', '2D'),
+    h(
+      'ul',
+      h('li', '🗺 ', h('a', { href: '?level=' }, 'Levels')),
+      h('li', '✨ ', h('a', { href: '?fx=' }, 'Effects')),
+      h('li', '🌄 ', h('a', { href: '?backdrop=' }, 'Backdrops')),
     ),
   );
   for (const id of ids) {
@@ -501,6 +510,8 @@ try {
   else if (q.has('sounds')) (await import('./sounds.js')).soundboard(app);
   else if (q.has('models'))
     await (await import('./models.js')).gallery(app, q, (await previewGames()).models);
+  else if (['level', 'fx', 'backdrop'].some((k) => q.has(k)))
+    await (await import('./pixels.js')).pixels(app, q, (await previewGames()).models);
   else if (game && phoneMode) await showPhone(game);
   else if (game) tv = await show(game);
   else await index();
