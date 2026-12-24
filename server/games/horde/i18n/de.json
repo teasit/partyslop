@@ -12,7 +12,12 @@
     "random": "Zufällig",
     "halle": "Lagerhalle",
     "kreuzung": "Kreuzung",
-    "labor": "Labor"
+    "labor": "Labor",
+    "strasse": "Innenstadt bei Nacht",
+    "friedhof": "Friedhof",
+    "kaufhaus": "Einkaufszentrum",
+    "kanal": "Kanalisation",
+    "station": "Raumstation"
   },
   "difficulty": {
     "easy": "Leicht",

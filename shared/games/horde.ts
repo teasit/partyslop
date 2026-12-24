@@ -10,6 +10,7 @@
  * (x + 0.5, y + 0.5); index = y × w + x.
  */
 import { blockedAt, distances, lineFree as gridLineFree } from '../kit/grid.ts';
+import { FURNISHED, type FurnishedMap } from './horde-maps.ts';
 
 // ------------------------------------------------------------------ constants
 
@@ -222,12 +223,21 @@ export const WALL = 1;
 export const CRATE = 2;
 /** a gate: floor where the zombies come in */
 export const GATE = 3;
+/** a pool or a canal: nobody walks there, but shots fly over it */
+export const LIQUID = 4;
+/** a thing of a furnished map (a car, a grave): blocks like a crate */
+export const THING = 5;
 
-export const solid = (code: number) => code === WALL || code === CRATE;
+/** What nobody walks through. */
+export const solid = (code: number) =>
+  code === WALL || code === CRATE || code === LIQUID || code === THING;
+/** What stops a shot, and the view to a target. */
+export const stopsShots = (code: number) => solid(code) && code !== LIQUID;
 
 /**
- * The maps are bigger than the screen (the TV camera follows the players). Each one is symmetric:
- * it is written as its top-left quarter (QUARTER_W × QUARTER_H) and mirrored to the right and down.
+ * The maps are bigger than the screen (the TV camera follows the players). The three halls of plain
+ * blocks are symmetric: each is written as its top-left quarter (QUARTER_W × QUARTER_H) and mirrored
+ * to the right and down. The furnished maps (./horde-maps.ts) are written in full.
  */
 export const QUARTER_W = 22;
 export const QUARTER_H = 13;
@@ -283,13 +293,22 @@ const MAP_QUARTERS = {
   ],
 } as const;
 
-/** The full rows of a map: the quarter mirrored to the right, then the whole half mirrored down. */
-export function mapRows(id: MapId): string[] {
-  const top = MAP_QUARTERS[id].map((r) => r + [...r].reverse().join(''));
+export type HallId = keyof typeof MAP_QUARTERS;
+export type FurnishedId = keyof typeof FURNISHED;
+export type MapId = HallId | FurnishedId;
+export const MAPS = [...Object.keys(MAP_QUARTERS), ...Object.keys(FURNISHED)] as MapId[];
+
+/** The things and rows of a furnished map; null: one of the halls. */
+export const furnished = (id: MapId): FurnishedMap | null =>
+  id in FURNISHED ? FURNISHED[id as FurnishedId] : null;
+
+/** The full rows of a map; a hall's quarter is mirrored to the right, then the whole half down. */
+export function mapRows(id: MapId): readonly string[] {
+  const map = furnished(id);
+  if (map) return map.rows;
+  const top = MAP_QUARTERS[id as HallId].map((r) => r + [...r].reverse().join(''));
   return [...top, ...[...top].reverse()];
 }
-export type MapId = keyof typeof MAP_QUARTERS;
-export const MAPS = Object.keys(MAP_QUARTERS) as MapId[];
 
 export interface HordeMap {
   id: MapId;
@@ -304,9 +323,6 @@ export interface HordeMap {
 
 /** Builds a map from its rows (throws on a broken map – the tests build every one). */
 export function buildMap(id: MapId): HordeMap {
-  const q = MAP_QUARTERS[id];
-  if (q.length !== QUARTER_H || q.some((r) => r.length !== QUARTER_W))
-    throw new Error(`horde: map ${id}: the quarter is not ${QUARTER_W} × ${QUARTER_H}`);
   const rows = mapRows(id);
   if (rows.length !== MAP_H || rows.some((r) => r.length !== MAP_W))
     throw new Error(`horde: map ${id} is not ${MAP_W} × ${MAP_H}`);
@@ -318,7 +334,8 @@ export function buildMap(id: MapId): HordeMap {
       const i = y * MAP_W + x;
       if (ch === '#') tiles[i] = WALL;
       else if (ch === 'o') tiles[i] = CRATE;
-      else if (ch === 'Z') {
+      else if (ch === '~') tiles[i] = LIQUID;
+      else if (ch === 'Z' || ch === 'G') {
         tiles[i] = GATE;
         gates.push([x, y]);
       } else {
@@ -327,6 +344,14 @@ export function buildMap(id: MapId): HordeMap {
       }
     }),
   );
+  for (const t of furnished(id)?.things ?? [])
+    for (let y = t.y; y < t.y + t.h; y++)
+      for (let x = t.x; x < t.x + t.w; x++) {
+        const i = y * MAP_W + x;
+        if (tiles[i] !== FLOOR || spawns.some(([sx, sy]) => sx === x && sy === y))
+          throw new Error(`horde: map ${id}: ${t.model} stands on something at ${x},${y}`);
+        tiles[i] = THING;
+      }
   return { id, w: MAP_W, h: MAP_H, tiles, spawns, gates };
 }
 
@@ -361,7 +386,7 @@ export function distanceField(
   return distances({ w, h, cells: tiles, solid }, free, out);
 }
 
-/** Is the straight line from a to b free of solid tiles? (sampled every 0.25 tiles) */
+/** Can a shot fly from a to b, over liquids too? (sampled every 0.25 tiles) */
 export const lineFree = (
   tiles: ArrayLike<number>,
   w: number,
@@ -370,7 +395,7 @@ export const lineFree = (
   ay: number,
   bx: number,
   by: number,
-): boolean => gridLineFree({ w, h, cells: tiles, solid }, ax, ay, bx, by, 0.25);
+): boolean => gridLineFree({ w, h, cells: tiles, solid: stopsShots }, ax, ay, bx, by, 0.25);
 
 /** angle (radians) ⇄ 0…63 on the wire */
 export const packAngle = (a: number) => ((Math.round((a / (Math.PI * 2)) * 64) % 64) + 64) % 64;

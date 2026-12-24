@@ -73,6 +73,8 @@ export interface Lamp {
   color?: Color;
   /** how bright, 0 … 1 (default 1) */
   power?: number;
+  /** does not flicker: `LevelView` paints it into the night, which costs no time per frame */
+  steady?: boolean;
 }
 
 /** How bright the lamps make a place, 0 … 1. */
@@ -148,6 +150,30 @@ export function drawLamps(out: Raster, lamps: readonly Lamp[], a = 0.22) {
     const { pic, x, y } = lampLight(l, a);
     out.lay(pic, x, y, 1, true);
   }
+}
+
+/**
+ * A dark overlay and the light of lamps in one picture: the pixels for a texture with premultiplied
+ * alpha, drawn with the normal blend mode. It darkens by its alpha and adds its colours, so a whole
+ * night full of lamps costs one layer. (A canvas can't hold it: there no colour is over its alpha.)
+ */
+export function nightWithLamps(over: Raster, lamps: readonly Lamp[], a = 0.22): Uint8Array {
+  const out = new Uint8ClampedArray(over.data.length);
+  for (let i = 0; i < out.length; i += 4) {
+    const k = over.data[i + 3];
+    for (let c = 0; c < 3; c++) out[i + c] = (over.data[i + c] * k) / 255;
+    out[i + 3] = k;
+  }
+  for (const l of lamps) {
+    if (l.color === undefined) continue;
+    const { pic, x, y } = lampLight(l, a);
+    for (let j = Math.max(0, -y); j < pic.h && y + j < over.h; j++)
+      for (let i = Math.max(0, -x); i < pic.w && x + i < over.w; i++) {
+        const [s, d] = [(j * pic.w + i) * 4, ((y + j) * over.w + x + i) * 4];
+        for (let c = 0; c < 3; c++) out[d + c] += (pic.data[s + c] * pic.data[s + 3]) / 255;
+      }
+  }
+  return new Uint8Array(out.buffer);
 }
 
 /** Dark corners. */

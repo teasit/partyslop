@@ -14,32 +14,43 @@
  *   frame(dt) { level.update(dt); fx.update(dt); }
  *   destroy() { level.destroy(); fx.destroy(); super.destroy(); }       // they own their textures
  */
-import { Container, Sprite, Texture, TilingSprite } from '/vendor/pixi.mjs';
+import { BufferImageSource, Container, Sprite, Texture, TilingSprite } from '/vendor/pixi.mjs';
 import type { FxId, FxOptions } from '/shared/pixels/fx.js';
-import { buildLevel, type Level, type LevelDef } from '/shared/pixels/level.js';
-import { darkness, flicker, fogTile, lampLight, vignette } from '/shared/pixels/light.js';
+import { buildLevel, liquidAreas, type Level, type LevelDef } from '/shared/pixels/level.js';
+import {
+  darkness,
+  flicker,
+  fogTile,
+  lampLight,
+  nightWithLamps,
+  vignette,
+} from '/shared/pixels/light.js';
 import { Raster, SHADE } from '/shared/pixels/paint.js';
 import { themeOf } from '/shared/pixels/themes.js';
 import { LIQUID_FRAMES, TILE, isLiquid } from '/shared/pixels/tiles.js';
 import { WALL_FRAMES, WALL_UP, wallOf, wallPieces, type WallPiece } from '/shared/pixels/walls.js';
+import { Atlas } from './atlas.js';
 import { fxFrames, tileCanvas } from './pixel-art.js';
 import { rasterCanvas } from './raster-canvas.js';
 
 /** frames per second of the liquids and of what blinks on walls */
 const LIQUID_FPS = 6;
 const WALL_FPS = 3;
+/** a rounded shore opens the ground so far beside its cell at most (px) */
+const SHORE = 8;
 
 export class LevelView {
   level: Level;
   /** the floor: liquids below, the picture of the ground above them */
   floor = new Container();
-  /** one sprite per row of walls, its zIndex is the row's foot line */
+  /** one sprite per run of blocks side by side, its zIndex is their foot line */
   walls: Sprite[] = [];
-  /** over everything: the fog and the dark of the theme, its lamps (they flicker), dark corners */
+  /** over everything: the fog and the dark of the theme, its lamps (they flicker, `steady` ones don't), dark corners */
   light = new Container();
   private lamps: Sprite[] = [];
-  private liquid: TilingSprite | null = null;
+  private pools: TilingSprite[] = [];
   private liquids: Texture[] = [];
+  private blocks: Atlas;
   private rows: { sprite: Sprite; frames: Texture[] }[] = [];
   private owned: Texture[] = [];
   private time = 0;
@@ -52,28 +63,45 @@ export class LevelView {
       this.liquids = Array.from({ length: LIQUID_FRAMES }, (_, frame) =>
         this.own(tileCanvas(t.liquid, { frame, size: 2, neon: t.neon })),
       );
-      this.liquid = new TilingSprite({
-        texture: this.liquids[0],
-        width: w * TILE,
-        height: h * TILE,
-      });
-      this.floor.addChild(this.liquid);
+      for (const a of liquidAreas(this.level)) {
+        const x = Math.max(0, a.x * TILE - SHORE);
+        const y = Math.max(0, a.y * TILE - SHORE);
+        const pool = new TilingSprite({
+          texture: this.liquids[0],
+          width: Math.min(w * TILE, (a.x + a.w) * TILE + SHORE) - x,
+          height: Math.min(h * TILE, (a.y + a.h) * TILE + SHORE) - y,
+        });
+        pool.position.set(x, y);
+        // the waves go on from one area to the next
+        pool.tilePosition.set(-x, -y);
+        this.pools.push(pool);
+        this.floor.addChild(pool);
+      }
     }
     this.floor.addChild(new Sprite(this.own(rasterCanvas(ground))));
     const blinks = this.level.walls.some((p) => wallOf(p.id).blinks);
     const films = [this.level.walls];
     for (let frame = 1; blinks && frame < WALL_FRAMES; frame++)
       films.push(wallPieces(w, h, this.level.wall, def.seed ?? 1, { neon: t.neon, frame }));
-    for (let y = 0; y < h; y++) {
-      const row = films.map((f) => f.filter((p) => p.cy === y));
-      if (!row[0].length) continue;
-      const moves = row[0].some((p) => wallOf(p.id).blinks);
-      const frames = (moves ? row : row.slice(0, 1)).map((r) => this.own(this.strip(r, w)));
+    // neighbours in a row are one sprite: no wide pictures that are mostly air
+    const runs: { cy: number; x: number; pics: HTMLCanvasElement[] }[] = [];
+    this.level.walls.forEach((p, i) => {
+      const before = this.level.walls[i - 1];
+      if (before?.cy === p.cy && before.cx === p.cx - 1) return;
+      let n = 1;
+      while (this.level.walls[i + n]?.cy === p.cy && this.level.walls[i + n].cx === p.cx + n) n++;
+      const moves = this.level.walls.slice(i, i + n).some((q) => wallOf(q.id).blinks);
+      const pics = (moves ? films : films.slice(0, 1)).map((f) => this.strip(f.slice(i, i + n)));
+      runs.push({ cy: p.cy, x: p.x, pics });
+    });
+    this.blocks = new Atlas(runs.flatMap((r) => r.pics));
+    for (const { cy, x, pics } of runs) {
+      const frames = pics.map((c) => this.blocks.of(c));
       const sprite = new Sprite(frames[0]);
-      sprite.position.set(0, y * TILE - WALL_UP);
-      sprite.zIndex = (y + 1) * TILE;
+      sprite.position.set(x, cy * TILE - WALL_UP);
+      sprite.zIndex = (cy + 1) * TILE;
       this.walls.push(sprite);
-      if (moves) this.rows.push({ sprite, frames });
+      if (pics.length > 1) this.rows.push({ sprite, frames });
     }
     this.lightUp();
   }
@@ -91,9 +119,21 @@ export class LevelView {
       0,
       0,
     );
-    this.light.addChild(new Sprite(this.own(rasterCanvas(over))));
+    const night = new Texture({
+      source: new BufferImageSource({
+        resource: nightWithLamps(
+          over,
+          lamps.filter((l) => l.steady),
+        ),
+        width: pw,
+        height: ph,
+        alphaMode: 'premultiplied-alpha',
+      }),
+    });
+    this.owned.push(night);
+    this.light.addChild(new Sprite(night));
     for (const l of lamps) {
-      if (l.color === undefined) continue;
+      if (l.color === undefined || l.steady) continue;
       const { pic, x, y } = lampLight(l);
       const sprite = new Sprite(this.own(rasterCanvas(pic)));
       sprite.position.set(x, y);
@@ -109,17 +149,17 @@ export class LevelView {
     return t;
   }
 
-  /** the blocks of one row in one picture */
-  private strip(pieces: WallPiece[], w: number): HTMLCanvasElement {
-    const r = new Raster(w * TILE, TILE + WALL_UP);
-    for (const p of pieces) r.lay(p.pic, p.x, 0);
+  /** blocks side by side in one picture */
+  private strip(pieces: WallPiece[]): HTMLCanvasElement {
+    const r = new Raster(pieces.length * TILE, TILE + WALL_UP);
+    for (const p of pieces) r.lay(p.pic, p.x - pieces[0].x, 0);
     return rasterCanvas(r);
   }
 
   update(dt: number) {
     this.time += dt;
-    if (this.liquid)
-      this.liquid.texture = this.liquids[Math.floor(this.time * LIQUID_FPS) % LIQUID_FRAMES];
+    const wave = this.liquids[Math.floor(this.time * LIQUID_FPS) % LIQUID_FRAMES];
+    for (const p of this.pools) p.texture = wave;
     this.lamps.forEach((l, i) => (l.alpha = flicker(this.time, i + 1)));
     const f = Math.floor(this.time * WALL_FPS);
     for (const r of this.rows) r.sprite.texture = r.frames[f % r.frames.length];
@@ -129,6 +169,7 @@ export class LevelView {
     this.floor.destroy({ children: true });
     this.light.destroy({ children: true });
     for (const s of this.walls) s.destroy();
+    this.blocks.destroy();
     for (const t of this.owned) t.destroy(true);
     this.owned = [];
   }

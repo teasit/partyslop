@@ -12,7 +12,12 @@
     "random": "Random",
     "halle": "Warehouse",
     "kreuzung": "Crossroads",
-    "labor": "Lab"
+    "labor": "Lab",
+    "strasse": "Downtown at night",
+    "friedhof": "Graveyard",
+    "kaufhaus": "Shopping centre",
+    "kanal": "Sewers",
+    "station": "Space station"
   },
   "difficulty": {
     "easy": "Easy",

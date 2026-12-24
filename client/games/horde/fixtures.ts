@@ -20,6 +20,7 @@ import {
   type HordePlayerEvent,
   type HordePlayerView,
   type HordeTypes,
+  type FurnishedId,
   type MapId,
   type Phase,
   type PlayerRow,
@@ -88,7 +89,8 @@ function tick(ctx: PreviewCtx, map: MapId, { boss = false, down = -1 } = {}): Ho
   const z: ZombieRow[] = [];
   let id = 1;
   m.gates.forEach(([gx, gy], gi) => {
-    for (let k = 0; k < 3; k++) {
+    const hole = gx > 0 && gy > 0 && gx < m.w - 1 && gy < m.h - 1;
+    for (let k = 0; k < (hole ? 1 : 3); k++) {
       const dx = gx === 0 ? 1 : gx === m.w - 1 ? -1 : 0,
         dy = gy === 0 ? 1 : gy === m.h - 1 ? -1 : 0;
       const x = gx + 0.5 + dx * (1 + k * 1.3) + (k % 2 ? 0.4 : -0.3),
@@ -135,6 +137,16 @@ const ticks = (
   o: { boss?: boolean; down?: number } = {},
 ): HordeHostEvent[] => [{ e: 'tick', ...tick(ctx, map, o) }];
 
+/** A fight on a furnished map. */
+const fight = (map: FurnishedId, title: string): Fixtures<HordeTypes>[string] => ({
+  title: `Four players (${title})`,
+  players: 4,
+  min: 1,
+  max: 8,
+  view: (ctx) => play(ctx, map),
+  events: (ctx) => ticks(ctx, map),
+});
+
 export const fixtures: Fixtures<HordeTypes> = {
   intro: {
     title: 'Intro',
@@ -177,6 +189,11 @@ export const fixtures: Fixtures<HordeTypes> = {
     view: (ctx) => play(ctx, 'labor', { wave: 5, boss: true, left: 12 }),
     events: (ctx) => ticks(ctx, 'labor', { boss: true }),
   },
+  strasse: fight('strasse', 'Innenstadt'),
+  friedhof: fight('friedhof', 'Friedhof'),
+  kaufhaus: fight('kaufhaus', 'Einkaufszentrum'),
+  kanal: fight('kanal', 'Kanalisation'),
+  station: fight('station', 'Raumstation'),
   break: {
     title: 'Between two waves',
     players: 3,

@@ -3,10 +3,19 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { Raster } from '../shared/raster.ts';
+import { rng } from '../shared/rng.ts';
 import { DECAL_IDS, decal, scatter } from '../shared/pixels/decals.ts';
 import { FX_IDS, effect } from '../shared/pixels/fx.ts';
-import { buildLevel, drawLevel, readLevel } from '../shared/pixels/level.ts';
-import { darkness, fogTile, lightAt, lightCone } from '../shared/pixels/light.ts';
+import { buildLevel, drawLevel, liquidAreas, readLevel } from '../shared/pixels/level.ts';
+import {
+  darkness,
+  fogTile,
+  lampLight,
+  lightAt,
+  lightCone,
+  nightWithLamps,
+} from '../shared/pixels/light.ts';
+import { packShelves } from '../shared/pixels/pack.ts';
 import { SAMPLES } from '../shared/pixels/samples.ts';
 import { THEME_IDS, propsFor, themeOf } from '../shared/pixels/themes.ts';
 import {
@@ -279,4 +288,77 @@ test('themes: props are found by their id first, then by their tags', () => {
   );
   for (const id of THEME_IDS)
     for (const p of themeOf(id).props) assert.match(p, /^[a-z][a-z0-9]*(-[a-z0-9]+)*$/);
+});
+
+test('levels: the liquid areas cover every liquid cell once and nothing else', () => {
+  const theme = 'castle';
+  const maps = [
+    ['########', '#..~~..#', '#.~~~~.#', '#..~~~~#', '#~.....#', '########'],
+    ...Object.values(SAMPLES).map((d) => d.rows),
+  ];
+  for (const rows of maps) {
+    const map = readLevel({ theme, rows });
+    const hits = new Map<string, number>();
+    const areas = liquidAreas(map);
+    for (const a of areas)
+      for (let y = a.y; y < a.y + a.h; y++)
+        for (let x = a.x; x < a.x + a.w; x++)
+          hits.set(`${x},${y}`, (hits.get(`${x},${y}`) ?? 0) + 1);
+    for (let y = 0; y < map.h; y++)
+      for (let x = 0; x < map.w; x++)
+        assert.equal(hits.get(`${x},${y}`) ?? 0, isLiquid(map.material(x, y)) ? 1 : 0, `${x},${y}`);
+    assert.ok(areas.length <= hits.size);
+  }
+  const pond = readLevel({ theme, rows: ['.....', '.~~~.', '.~~~.', '.....'] });
+  assert.deepEqual(liquidAreas(pond), [{ x: 1, y: 1, w: 3, h: 2 }], 'a pond is one rectangle');
+});
+
+test('light: night and steady lamps in one picture look like two layers', () => {
+  const lamp = { x: 40, y: 30, r: 24, color: 0xffcc66 };
+  const over = darkness(96, 64, [lamp]);
+  const one = nightWithLamps(over, [lamp, { x: 90, y: 60, r: 20 }]);
+  const { pic, x: lx, y: ly } = lampLight(lamp, 0.22);
+  const ground = [120, 90, 60];
+  let lit = 0;
+  for (let y = 0; y < over.h; y++)
+    for (let x = 0; x < over.w; x++) {
+      const i = (y * over.w + x) * 4;
+      const k = over.data[i + 3] / 255;
+      assert.equal(one[i + 3], over.data[i + 3], 'darkens like the night alone');
+      const [px, py] = [x - lx, y - ly];
+      const j = px >= 0 && py >= 0 && px < pic.w && py < pic.h ? (py * pic.w + px) * 4 : -1;
+      for (let c = 0; c < 3; c++) {
+        // the night with the normal blend mode, then the lamp with "add"
+        const night = ground[c] * (1 - k) + over.data[i + c] * k;
+        const light = j < 0 ? 0 : (pic.data[j + c] * pic.data[j + 3]) / 255;
+        const both = Math.min(255, ground[c] * (1 - k) + one[i + c]);
+        assert.ok(Math.abs(both - Math.min(255, night + light)) <= 1.5, `${x},${y}: ${both}`);
+        lit += light;
+      }
+    }
+  assert.ok(lit > 0);
+});
+
+test('pack: pictures lie side by side, none on another', () => {
+  const rnd = rng(5);
+  const sizes = Array.from({ length: 200 }, () => ({
+    w: 1 + Math.floor(rnd() * 120),
+    h: 1 + Math.floor(rnd() * 90),
+  }));
+  sizes[17] = { w: 300, h: 20 }; // wider than a page
+  const { at, pages } = packShelves(sizes, 256, 1);
+  assert.equal(at.length, sizes.length);
+  const taken = pages.map((p) => new Uint8Array(p.w * p.h));
+  sizes.forEach(({ w, h }, i) => {
+    const { page, x, y } = at[i];
+    const p = pages[page];
+    assert.ok(x + w <= p.w && y + h <= p.h, `${i} is on its page`);
+    for (let k = y; k < y + h; k++)
+      for (let l = x; l < x + w; l++) {
+        assert.equal(taken[page][k * p.w + l], 0, `${i} lies on another`);
+        taken[page][k * p.w + l] = 1;
+      }
+  });
+  assert.ok(pages.every((p, i) => (p.w <= 256 && p.h <= 256) || i === at[17].page));
+  assert.deepEqual(packShelves([]), { at: [], pages: [] });
 });
