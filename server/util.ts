@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { TLSSocket } from 'node:tls';
+import { shuffled } from '../shared/kit/loot.ts';
 
 /** An error that carries the HTTP status to answer with. */
 export type HttpError = Error & { status?: number };
@@ -133,13 +134,9 @@ export function hostAllowed(ip: string, allow: string[]): boolean {
   return false;
 }
 
+/** `shuffled` of the kit with the server's own dice (nobody can guess them). */
 export function shuffle<T>(arr: Iterable<T>): T[] {
-  const a = [...arr];
-  for (let i = a.length - 1; i > 0; i--) {
-    const j = crypto.randomInt(i + 1);
-    [a[i], a[j]] = [a[j], a[i]];
-  }
-  return a;
+  return shuffled(arr, () => crypto.randomInt(2 ** 32) / 2 ** 32);
 }
 
 export function cleanName(s: unknown): string {

@@ -37,7 +37,6 @@ import {
   layoutFor,
   makeBoard,
   pips,
-  shuffleWith,
   vbCity,
   vbSeat,
   type Bag,
@@ -55,6 +54,7 @@ import {
   type Rng,
   type BesiedelnMsg,
 } from '../../../shared/games/besiedeln.ts';
+import { shuffled } from '../../../shared/kit/loot.ts';
 
 export type Result<T = {}> = ({ ok: true } & T) | { ok: false; error: string };
 const fail = (error: string): { ok: false; error: string } => ({ ok: false, error });
@@ -187,7 +187,7 @@ export class Engine {
     this.roadLen = Array(seats).fill(0);
     this.bank = { ...emptyBag() };
     for (const r of RES) this.bank[r] = this.L.bank;
-    this.deck = shuffleWith(
+    this.deck = shuffled(
       DEV_KINDS.flatMap((k) => Array<DevKind>(this.L.deck[k]).fill(k)),
       rng,
     );

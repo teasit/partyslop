@@ -60,7 +60,7 @@ import type {
   StatLine,
   IntroReady,
 } from '/shared/protocol.js';
-import { SFX_NAMES } from '/shared/protocol.js';
+import { RELAYED_SOUNDS } from '/shared/protocol.js';
 import type { FaceFit } from '/shared/items.js';
 import { tvIcon, wordmark } from '../common/brand.js';
 import { betaBadge } from '../common/ui.js';
@@ -217,7 +217,7 @@ const pages = createPages({
 const SOUND_STORE = isPhone() ? 'pp_phone_' : 'pp_';
 audio.storeAs(SOUND_STORE, { muted: true });
 // the host screen in this page plays on this engine (it has none of its own)
-window.psAudio = (frame) => audio.shareWith(frame, SFX_NAMES);
+window.psAudio = (frame) => audio.shareWith(frame, RELAYED_SOUNDS);
 const sound = soundButton(
   audio,
   isPhone()
@@ -1949,7 +1949,7 @@ function onMessage(m: ServerToPlayer) {
       break;
     case 'sfx':
       if (!audio.sfxMuted && document.visibilityState === 'visible')
-        audio.playSfx(SFX_NAMES, m.name, m.args);
+        audio.playSfx(RELAYED_SOUNDS, m.name, m.args);
       break;
     default:
   }
