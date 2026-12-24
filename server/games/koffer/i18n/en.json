@@ -1,0 +1,92 @@
+{
+  "name": "Excess Baggage",
+  "tagline": "Bags in, row full, take off – before the pile spills over!",
+  "label": {
+    "points": "{n} points",
+    "rows": "{n} rows"
+  },
+  "settings": {
+    "flow": "Mode",
+    "pace": "Pace",
+    "goal": "Rows per plane",
+    "flights": "Flights",
+    "bulky": "Bulky baggage",
+    "coop": "Without teams: everybody loads one plane together",
+    "how": "With teams, 2 to 4 crews race each other. Without teams everybody has a bay of their own – or you all load one plane together and chase the record. Works alone, too."
+  },
+  "flow": {
+    "relay": "Relay: one by one, faster and faster",
+    "together": "All at once, steady beat"
+  },
+  "pace": {
+    "easy": "Relaxed",
+    "normal": "Normal",
+    "fast": "Hectic"
+  },
+  "intro": {
+    "stow": "Baggage comes from above. Stow it without gaps: full rows roll into the plane.",
+    "relay": "You take turns. If somebody dawdles, the next piece comes anyway – and sooner every time!",
+    "together": "Everybody gets a piece at the same time. Agree on who puts what where!",
+    "versus": "The first plane with {n} rows wins the flight.",
+    "coop": "After {n} rows the plane takes off and the next one rolls in. How many can you load?",
+    "bulky": "Several rows at once? Then the others get bulky baggage!",
+    "over": "If the bay spills over at the top, that's excess baggage – and you're out.",
+    "controls": "Swipe = push, tap = turn, flick down = drop.",
+    "info": "{n} flights · row +1 · flight won +10",
+    "endless": "Row +1 · full plane +10"
+  },
+  "together": "All together",
+  "flight": "Flight {n}/{total}",
+  "record": "Record: {n}",
+  "go": "Go!",
+  "over": "Excess baggage!",
+  "bulkyComing": "Bulky ×{n}",
+  "result": {
+    "full": "{name} takes off!",
+    "over": "{name} is the last one standing!",
+    "coop": "Excess baggage! Planes loaded: {n}",
+    "rows": "{n} rows loaded",
+    "newRecord": "New record: {n}!"
+  },
+  "player": {
+    "yours": "Your piece!",
+    "next": "You're next",
+    "up": "Next: {name}",
+    "wait": "Here comes more …",
+    "watch": "You're watching",
+    "then": "Then:",
+    "left": "Left",
+    "right": "Right",
+    "turn": "Turn",
+    "drop": "Drop",
+    "keys": "←/→ push · ↑ turn · ↓ faster · Space: drop"
+  },
+  "stats": {
+    "played": "Excess Baggage played",
+    "won": "Excess Baggage won",
+    "pieces": "Pieces stowed",
+    "rows": "Rows loaded"
+  },
+  "ach": {
+    "triple": {
+      "name": "Triple Stack",
+      "desc": "Loaded 3 rows at once with a single piece."
+    },
+    "handbag": {
+      "name": "Carry-on Only",
+      "desc": "Completed a row with the little handbag."
+    },
+    "tidy": {
+      "name": "Tidy Hold",
+      "desc": "Won a flight of at least 10 rows without the pile ever going over half the height."
+    },
+    "flyer": {
+      "name": "Frequent Flyer",
+      "desc": "Loaded 3 planes in one game, alone or together."
+    },
+    "overweight": {
+      "name": "That'll Be Extra",
+      "desc": "Stowed the piece that made the bay spill over."
+    }
+  }
+}
