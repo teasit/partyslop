@@ -148,6 +148,47 @@ function paperTexture(): Texture {
   );
 }
 
+// ------------------------------------------------------------------ particles
+
+/** so long a new system is drawn although it is empty (s): its shader is built with the first picture */
+const WARM_S = 1;
+
+type Life = number | readonly [number, number] | ((...a: never[]) => number);
+/** the longest life there can be (s); a function could say anything */
+function longest(life: Life): number {
+  if (typeof life === 'function') return Infinity;
+  return typeof life === 'number' ? life : Math.max(life[0], life[1]);
+}
+
+/**
+ * Particles that come in bursts (`spawn`, no `emitRate`): stepped and drawn only while some of them
+ * live. An empty system would cost a draw call with another shader in every frame.
+ */
+export class BurstParticles extends ParticleSystem3D {
+  private life: number;
+  /** when the last one is gone (on the system's clock) */
+  private gone = WARM_S;
+
+  constructor(o: ParticleSystem3DOptions) {
+    super({ ...o, emitRate: 0 });
+    this.life = longest(o.life ?? 1);
+  }
+
+  override spawn(...[n, o]: Parameters<ParticleSystem3D['spawn']>) {
+    this.gone = Math.max(
+      this.gone,
+      this.time + (o?.life === undefined ? this.life : longest(o.life)),
+    );
+    this.visible = this.autoUpdate = true;
+    super.spawn(n, o);
+  }
+
+  override update(...a: Parameters<ParticleSystem3D['update']>) {
+    super.update(...a);
+    if (this.time > this.gone) this.visible = this.autoUpdate = false;
+  }
+}
+
 // ------------------------------------------------------------------ effects
 
 export interface TrailOptions {
@@ -208,11 +249,10 @@ export class Effects {
     this.bursts = new Bursts(parent);
     const soft = softDot(),
       px = pixelDot();
-    this.smoke = new ParticleSystem3D({
+    this.smoke = new BurstParticles({
       parent,
       texture: soft,
       capacity: 160,
-      emitRate: 0,
       blendMode: 'normal',
       shape: new SphereShape({ radius: 0.6 }),
       life: [1.4, 2.6],
@@ -226,11 +266,10 @@ export class Effects {
       gravity: -1.1,
       drag: 1.6,
     });
-    this.fire = new ParticleSystem3D({
+    this.fire = new BurstParticles({
       parent,
       texture: soft,
       capacity: 160,
-      emitRate: 0,
       blendMode: 'add',
       shape: new SphereShape({ radius: 0.35 }),
       life: [0.3, 0.65],
@@ -244,11 +283,10 @@ export class Effects {
       gravity: -3,
       drag: 3,
     });
-    this.sparks = new ParticleSystem3D({
+    this.sparks = new BurstParticles({
       parent,
       texture: px,
       capacity: 200,
-      emitRate: 0,
       blendMode: 'add',
       shape: new SphereShape({ radius: 0.2 }),
       life: [0.4, 1],
@@ -260,11 +298,10 @@ export class Effects {
       gravity: 11,
       drag: 0.6,
     });
-    this.dirt = new ParticleSystem3D({
+    this.dirt = new BurstParticles({
       parent,
       texture: px,
       capacity: 160,
-      emitRate: 0,
       blendMode: 'normal',
       shape: new ConeShape({ angle: 55, radius: 0.4 }),
       life: [0.8, 1.4],
@@ -275,11 +312,10 @@ export class Effects {
       gravity: 14,
       drag: 0.4,
     });
-    this.ring = new ParticleSystem3D({
+    this.ring = new BurstParticles({
       parent,
       texture: ringTexture(),
       capacity: 8,
-      emitRate: 0,
       blendMode: 'add',
       billboard: 'horizontal',
       life: 0.5,
@@ -289,11 +325,10 @@ export class Effects {
       alphaEnd: 0,
       color: 0xfff0c0,
     });
-    this.scorchMarks = new ParticleSystem3D({
+    this.scorchMarks = new BurstParticles({
       parent,
       texture: soft,
       capacity: 12,
-      emitRate: 0,
       blendMode: 'normal',
       billboard: 'horizontal',
       life: 9,
@@ -302,11 +337,10 @@ export class Effects {
       alphaEnd: 0,
       color: 0x1a120c,
     });
-    this.dust = new ParticleSystem3D({
+    this.dust = new BurstParticles({
       parent,
       texture: soft,
       capacity: 80,
-      emitRate: 0,
       blendMode: 'normal',
       shape: new ConeShape({ angle: 80, radius: 0.5 }),
       life: [0.5, 0.9],
@@ -319,11 +353,10 @@ export class Effects {
       gravity: -0.4,
       drag: 3,
     });
-    this.starry = new ParticleSystem3D({
+    this.starry = new BurstParticles({
       parent,
       texture: starTexture(),
       capacity: 60,
-      emitRate: 0,
       blendMode: 'add',
       shape: new ConeShape({ angle: 25, radius: 0.25 }),
       life: [0.8, 1.4],
@@ -373,7 +406,7 @@ export class Effects {
   private system(key: string, make: () => ParticleSystem3DOptions): ParticleSystem3D {
     let s = this.more.get(key);
     if (!s) {
-      s = new ParticleSystem3D({ parent: this.parent, emitRate: 0, ...make() });
+      s = new BurstParticles({ parent: this.parent, ...make() });
       this.more.set(key, s);
     }
     return s;
@@ -778,9 +811,8 @@ export class Effects {
   }: TrailOptions = {}): Trail {
     const smoke = kind === 'smoke',
       falls = kind === 'pixels';
-    const sys = new ParticleSystem3D({
+    const sys = new BurstParticles({
       parent: this.parent,
-      emitRate: 0,
       texture: kind === 'magic' ? starTexture() : falls ? pixelDot() : softDot(),
       capacity: Math.ceil(rate * life * 1.4) + 4,
       blendMode: smoke || falls ? 'normal' : 'add',

@@ -35,6 +35,11 @@ export interface GridOptions {
   color?(x: number, z: number): RGB;
   /** every other square is cut the other way: no stripes on wide calm surfaces */
   alternate?: boolean;
+  /**
+   * for a FlatMaterial, which ignores normals: they all point up, and `height` is asked once per
+   * point instead of five times
+   */
+  flat?: boolean;
 }
 
 /**
@@ -70,14 +75,17 @@ export function lineGrid(xs: number[], zs: number[], o: GridOptions): Geometry3D
       const [u, v] = o.uv(x, z);
       uv[k * 2] = u;
       uv[k * 2 + 1] = v;
-      const sx = size(xs, i),
-        sz = size(zs, j);
-      const gx = (h(x + sx / 2, z) - h(x - sx / 2, z)) / sx,
-        gz = (h(x, z + sz / 2) - h(x, z - sz / 2)) / sz;
-      const l = Math.hypot(gx, 1, gz);
-      nor[k * 3] = -gx / l;
-      nor[k * 3 + 1] = 1 / l;
-      nor[k * 3 + 2] = -gz / l;
+      if (o.flat) nor[k * 3 + 1] = 1;
+      else {
+        const sx = size(xs, i),
+          sz = size(zs, j);
+        const gx = (h(x + sx / 2, z) - h(x - sx / 2, z)) / sx,
+          gz = (h(x, z + sz / 2) - h(x, z - sz / 2)) / sz;
+        const l = Math.hypot(gx, 1, gz);
+        nor[k * 3] = -gx / l;
+        nor[k * 3 + 1] = 1 / l;
+        nor[k * 3 + 2] = -gz / l;
+      }
       if (col) col.set([...o.color!(x, z), 1], k * 4);
     }
   }
@@ -113,6 +121,8 @@ export interface HeightGrid {
   /** texture coordinates of a point (default: 0…1 over the grid) */
   uv?(x: number, z: number): [number, number];
   color?(x: number, z: number): RGB;
+  /** for a FlatMaterial: no normals (see GridOptions) */
+  flat?: boolean;
 }
 
 /** A terrain mesh over a height function, with smooth normals and texture coordinates. */

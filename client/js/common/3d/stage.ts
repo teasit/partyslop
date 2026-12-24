@@ -2,7 +2,8 @@
  * A PixiJS application with one 3D view, ready for a party game:
  *
  * - on screen (`parent`): fills the element, renders at a reduced resolution that adapts to the
- *   frame rate (`scale: 'auto'`) – chunky pixels fit the pixel look and keep cheap phones smooth
+ *   frame rate (`scale: 'auto'`, then every second frame: ../quality.ts) – chunky pixels fit the
+ *   pixel look and keep cheap phones smooth
  * - offscreen (no `parent`): a fixed size, rendered on demand and copied into a 2D canvas
  *   (photos, replays, thumbnails on the TV)
  * - name tags: 2D labels that follow points in the world
@@ -10,6 +11,8 @@
  * Everything 3D goes into `view.root`; the camera is `view.camera`.
  */
 import { Application, Container, Text } from '/vendor/pixi.mjs';
+import { Quality } from '../quality.js';
+import { countStage, endStage } from '../stages.js';
 import { DirectionalLight, View3D } from './pixi3d.js';
 
 export interface StageOptions {
@@ -18,8 +21,10 @@ export interface StageOptions {
   /** offscreen size */
   width?: number;
   height?: number;
-  /** render scale of CSS pixels on screen: a number, or 'auto' (0.5 … 1 by the frame rate) */
+  /** render scale of CSS pixels on screen: a number, or 'auto' (SCALES, by the frame rate) */
   scale?: number | 'auto';
+  /** 'auto' remembers the scale of this device under this name (default '3d') */
+  key?: string;
   background?: number;
   fog?: { color?: number; near: number; far: number } | false;
   /** hemisphere light: sky and ground colours */
@@ -41,14 +46,17 @@ export interface TagStyle {
   size?: number;
 }
 
+/** the render scales of 'auto', best first */
+const SCALES = [1, 0.85, 0.7, 0.55, 0.42];
+
 /** Labels that follow points in the world (names over heads). */
 export class Tags {
   layer = new Container();
   map = new Map<string, Container>();
 
-  stage: Stage3D;
+  stage: Pick<Stage3D, 'app' | 'view'>;
 
-  constructor(stage: Stage3D) {
+  constructor(stage: Pick<Stage3D, 'app' | 'view'>) {
     this.stage = stage;
   }
 
@@ -100,15 +108,25 @@ export class Stage3D {
   scale = 1;
   /** average frame interval (ms) of the last second */
   frameMs = 16.7;
-  private frameFns: ((dt: number) => void)[] = [];
-  private acc = { n: 0, ms: 0, quiet: 0 };
+  private frameFns: ((dt: number) => void | boolean)[] = [];
+  private acc = { n: 0, ms: 0 };
+  /** what this device manages (`scale: 'auto'`) */
+  quality: Quality | null = null;
+  #skipped = 0;
+  /** the canvas was resized: it is empty */
+  #changed = true;
 
   o: StageOptions;
 
   constructor(o: StageOptions) {
+    countStage();
     this.o = o;
     const on = !!o.parent;
-    this.scale = typeof o.scale === 'number' ? o.scale : 1;
+    if (on && o.scale === 'auto')
+      this.quality = new Quality(o.key ?? '3d', SCALES.length, (level) =>
+        this.setScale(SCALES[level]),
+      );
+    this.scale = typeof o.scale === 'number' ? o.scale : SCALES[this.quality?.picture ?? 0];
     this.ready = this.app
       .init({
         ...(on
@@ -132,7 +150,8 @@ export class Stage3D {
           width,
           height,
           autoResize: on,
-          background: o.background ?? 0x000000,
+          // the canvas is cleared with it already: no quad over the whole screen for the same colour
+          background: null,
           environment: { skyColor: o.sky ?? 0xffffff, groundColor: o.groundLight ?? 0x606060 },
           ...(o.fog === false || !o.fog
             ? {}
@@ -164,38 +183,49 @@ export class Stage3D {
           const cv = this.app.canvas;
           cv.classList.add('pp-3d');
           o.parent!.append(cv);
-          this.app.ticker.add((t) => this.tick(t.deltaMS));
+          // the stage draws by itself: not always in every frame
+          this.app.ticker.remove(this.app.render, this.app);
+          this.app.renderer.on('resize', () => (this.#changed = true));
+          this.app.ticker.add((t) => this.#tick(t.elapsedMS));
         } else this.app.ticker.stop();
       });
   }
 
-  /** Called every frame with the seconds since the last one (at most 0.1). */
-  onFrame(fn: (dt: number) => void) {
+  /**
+   * Called every frame with the seconds since the last one (at most 0.1). When every function
+   * returns false, nothing changed (no particles in the air either): the canvas keeps its picture.
+   */
+  onFrame(fn: (dt: number) => void | boolean) {
     this.frameFns.push(fn);
   }
 
-  private tick(ms: number) {
-    for (const f of this.frameFns) f(Math.min(0.1, ms / 1000));
+  #tick(ms: number) {
+    this.quality?.frame(ms);
+    this.#skipped += ms;
+    if (this.quality?.skip()) return;
+    const dt = Math.min(0.1, this.#skipped / 1000);
+    this.#skipped = 0;
+    let still = this.frameFns.length > 0;
+    for (const f of this.frameFns) if (f(dt) !== false) still = false;
+    // (a frame function may have ended the stage)
+    if (this.destroyed) return;
+    if (!still || this.#changed) this.app.render();
+    this.#changed = false;
     const a = this.acc;
     a.n++;
-    a.ms += ms;
+    a.ms += dt * 1000;
     if (a.ms < 1000) return;
     this.frameMs = a.ms / a.n;
     a.n = 0;
     a.ms = 0;
-    if (this.o.scale !== 'auto') return;
-    // missing frames: fewer pixels; smooth for a while: try more again
-    if (this.frameMs > 24 && this.scale > 0.5) this.setScale(this.scale - 0.15);
-    else if (this.frameMs < 18 && this.scale < 1 && ++a.quiet >= 4) {
-      a.quiet = 0;
-      this.setScale(this.scale + 0.1);
-    }
   }
 
   setScale(s: number) {
-    this.scale = Math.max(0.5, Math.min(1, Math.round(s * 100) / 100));
+    if (this.destroyed) return;
+    this.scale = s;
     const { width, height } = this.app.screen;
-    this.app.renderer.resize(width, height, this.scale);
+    this.app.renderer.resize(width, height, s);
+    this.#changed = true;
   }
 
   /** Offscreen: renders now and copies the picture into `out`. */
@@ -205,7 +235,8 @@ export class Stage3D {
   }
 
   destroy() {
+    if (this.destroyed) return;
     this.destroyed = true;
-    this.ready.then(() => this.app.destroy(true, { children: true, texture: true }));
+    this.ready.then(() => endStage(this.app, { texture: true }));
   }
 }

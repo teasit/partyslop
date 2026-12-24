@@ -37,3 +37,28 @@ How to read it:
 - Bots play at random. Run a measurement twice before you believe a difference below 15 %.
 
 It is an estimate, not a Pi: memory bandwidth, heat and the video driver are not in it.
+
+## What costs, and what to do instead
+
+| Costs                                                                           | Instead                                                                          |
+| ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- |
+| painting what did not change                                                    | `Stage2D.frame()` returns `false`: the canvas keeps its picture                  |
+| a canvas with a picture per pixel of a 4K TV                                    | pixel art in its own size, CSS makes it bigger                                   |
+| uploading a canvas in every frame (`texture.source.update()`)                   | a texture per picture, switch between them (avatars: `avatarTexture` of the kit) |
+| paths, text, shadows and blurs on a 2D canvas per frame                         | paint once into a small canvas, then `drawImage`                                 |
+| new arrays and objects per frame                                                | pools and loops: a garbage collection is a dropped frame                         |
+| a `Sprite` as big as the screen (its shader picks one of 16 textures per pixel) | `Picture` (`/js/common/picture.js`): a shader with one texture                   |
+| lit materials over the whole screen in 3D                                       | light baked into the vertices, `FlatMaterial`                                    |
+| an empty particle system: a draw call with its own shader                       | `BurstParticles` of the 3D kit sleep while they are empty                        |
+| a canvas per view that is copied from an offscreen one                          | one canvas, every view draws into its part (`multiview.ts`)                      |
+| the whole state in every message                                                | what changed; positions as short numbers                                         |
+| CSS animations of anything but `transform` and `opacity`                        | those two; `steps()` where it is pixel art                                       |
+| a loop that measures the page (`getBoundingClientRect` …)                       | measure once, again on `ResizeObserver`                                          |
+
+## Quality on its own
+
+`Stage2D` and `Stage3D` (`scale: 'auto'`) watch their frames
+([`quality.ts`](../../client/js/common/quality.ts)): while frames are missing they give up pixels
+step by step, then every second frame – an even 30 steers better than 60 with holes. The level is
+kept for a day per stage. A game asks `stage.quality.lean` to leave out what nobody misses (half the
+particles). A stage with its own loop uses `Quality` directly.

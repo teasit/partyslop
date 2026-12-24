@@ -158,6 +158,11 @@ declare global {
       AvatarSprite: typeof AvatarSprite;
       Golfer: typeof Golfer;
     };
+    /** the stages of the kit, for test/browser-stages.test.ts */
+    __previewStages?: () => Promise<{
+      kit3d: typeof import('../common/3d/index.js');
+      stage2d: typeof import('../common/stage2d.js');
+    }>;
     /** phone mode: what the screen sent (api.send) */
     __previewSent?: unknown[];
   }
@@ -171,6 +176,10 @@ window.__previewPixel = {
   AvatarSprite,
   Golfer,
 };
+window.__previewStages = async () => ({
+  kit3d: await import('../common/3d/index.js'),
+  stage2d: await import('../common/stage2d.js'),
+});
 window.__previewSent = [];
 window.addEventListener('error', (e) => window.__previewErrors.push(String(e.message)));
 window.addEventListener('unhandledrejection', (e) =>
