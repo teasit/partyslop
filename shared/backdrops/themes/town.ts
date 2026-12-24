@@ -277,7 +277,7 @@ export const citynight: BackdropTheme = {
   tags: ['city', 'skyline', 'night', 'windows', 'lights', 'roofs'],
   haze: 0x6a4aa8,
   terrain: 'street',
-  fluid: 'water',
+  fluid: 'nightwater',
   platforms: 'metal',
   layers: [
     above(

@@ -506,7 +506,7 @@ export const nightforest: BackdropTheme = {
   tags: ['night', 'forest', 'moon', 'dark', 'fireflies', 'stars'],
   haze: 0x5a4aa0,
   terrain: 'nightgrass',
-  fluid: 'water',
+  fluid: 'nightwater',
   platforms: 'wood',
   motes: { kind: 'fireflies', n: 26, colors: [0xffe67a, 0xc8ff8a] },
   layers: [
@@ -1086,7 +1086,7 @@ export const storm: BackdropTheme = {
   tags: ['storm', 'rain', 'lightning', 'sea', 'dark', 'weather'],
   haze: 0x6a7c9c,
   terrain: 'mud',
-  fluid: 'sea',
+  fluid: 'nightwater',
   platforms: 'wood',
   motes: { kind: 'rain', n: 130, colors: [0xb8c8e8, 0x90a4cc] },
   layers: [
@@ -1220,7 +1220,7 @@ export const cave: BackdropTheme = {
   tags: ['cave', 'crystal', 'underground', 'mine', 'glow', 'dark'],
   haze: 0x3a5aa0,
   terrain: 'crystalrock',
-  fluid: 'water',
+  fluid: 'nightwater',
   platforms: 'stone',
   motes: { kind: 'spores', n: 22, colors: [0x9ae8ff, 0xc8a0ff] },
   layers: [
@@ -1319,7 +1319,7 @@ export const aurorawinter: BackdropTheme = {
   tags: ['winter', 'night', 'snow', 'aurora', 'arctic', 'ice'],
   haze: 0x3a5a98,
   terrain: 'glacier',
-  fluid: 'water',
+  fluid: 'nightwater',
   platforms: 'ice',
   motes: { kind: 'snow', n: 40, colors: [0xd8e8ff, 0xa8c0f0] },
   layers: [
