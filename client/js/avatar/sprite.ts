@@ -1,17 +1,24 @@
 /**
- * AvatarSprite: one player's avatar on a canvas that repaints itself – for games (a texture for
- * PixiJS or the 3D stage) and for the avatar elements of pixel.ts. Set the view, the clip and its
- * time, hand targets or a prop; the sprite loads the selfie and items of each view once, paints,
- * and keeps the last frames, so a walk cycle or idle breathing costs a drawImage per frame.
+ * AvatarSprite: one player's avatar as a picture that changes – for games (textures for PixiJS or
+ * the 3D stage) and for the avatar elements of pixel.ts. Set the view, the clip and its time, hand
+ * targets or a prop, as often as you like: nothing happens until the picture really changes, and a
+ * picture painted before (a walk cycle, breathing – also by another sprite of the same look) is
+ * only looked up.
  *
  *   const av = new AvatarSprite(look);
  *   av.set({ view: 'side', mirror: true, clip: 'walk', t: clock, speed: 1.4 });
- *   texture.source = av.canvas; if (av.version !== seen) texture.update();
+ *   ctx.drawImage(av.frame ?? av.canvas, x, y);
  *   av.info?.hands.R   where the right hand is (body grid art pixels of the view)
+ *
+ * `av.frame` is the painted picture itself: a canvas that is never painted again and that sprites of
+ * the same look share, so a game can keep one texture per canvas and only switch textures (see
+ * onFrameDrop). `av.canvas` is one canvas that always shows the picture (for the page, or a texture
+ * of its own: upload it when `av.version` changed); it costs a copy per change from its first use on.
  */
 import type { Pose, View } from '/shared/items.js';
 import {
   bodyAt,
+  clipStep,
   isClip,
   swingArm,
   SIDES,
@@ -20,8 +27,8 @@ import {
   type Side,
   type V2,
 } from '/shared/avatar/rig.js';
-import { loadImg, type Img, type Look } from './core.js';
-import { animatedGear, frameOf, gearOf, hasGear, type Gear } from './gear.js';
+import { loadedImg, loadImg, type Img, type Look } from './core.js';
+import { animatedGear, frameIndex, gearOf, hasGear, type Gear, type GearPiece } from './gear.js';
 import { fitFor, headOf, selfieFor, type HeadKind } from './head.js';
 import { K, paintAvatar, type PaintInfo, type PaintOptions } from './paint.js';
 
@@ -77,11 +84,108 @@ export function bodyWithEmote(
   return { ...emo, legs: base.legs };
 }
 
+// ------------------------------------------------------------------ painted pictures
+
+interface Picture {
+  c: HTMLCanvasElement;
+  /** null: only a part of pictures (PaintOptions.keep) */
+  info: PaintInfo | null;
+}
+
+/** The painted pictures of all avatars and their parts, not used for the longest time first. */
+const pictures = new Map<string, Picture>();
+/** canvas pixels in `pictures` – at most this many are kept (24 MB, about 800 pictures) */
+let picturePx = 0;
+const MAX_PICTURE_PX = 6e6;
+
+const dropped = new Set<(c: HTMLCanvasElement) => void>();
+/**
+ * Calls `fn` for every picture (AvatarSprite.frame) that is no longer kept, to free its texture;
+ * returns the function that stops it. A sprite may still show that picture: look the texture of
+ * `frame` up in every frame, and make a new one when it is gone.
+ */
+export function onFrameDrop(fn: (c: HTMLCanvasElement) => void): () => void {
+  dropped.add(fn);
+  return () => dropped.delete(fn);
+}
+
+/** What was painted under this key, else what `make` paints now. */
+function once(key: string, make: () => Picture): Picture {
+  let p = pictures.get(key);
+  if (p) {
+    // used again: to the end of the queue
+    pictures.delete(key);
+    pictures.set(key, p);
+  } else keep(key, (p = make()));
+  return p;
+}
+
+function keep(key: string, p: Picture) {
+  pictures.set(key, p);
+  picturePx += p.c.width * p.c.height;
+  for (const [k, old] of pictures) {
+    if (picturePx <= MAX_PICTURE_PX || old === p) break;
+    pictures.delete(k);
+    picturePx -= old.c.width * old.c.height;
+    if (old.info) for (const fn of dropped) fn(old.c);
+  }
+}
+
+/** What sprites of the same look share: the item pictures per view and the painted pictures (`id`). */
+interface Shared {
+  id: number;
+  gear: Map<View, Gear>;
+}
+const looks = new Map<string, Shared>();
+let lastId = 0;
+function sharedOf(look: Look | null | undefined, k: number, head: HeadKind, gear: boolean): Shared {
+  // everything paintAvatar gets from the look
+  const key = JSON.stringify([
+    k,
+    head,
+    gear,
+    look?.color,
+    look?.avatar,
+    look?.faces,
+    look?.views,
+    look?.fits,
+    look?.equip,
+    look?.glassesY,
+    look?.gender,
+    look?.skin,
+  ]);
+  let hit = looks.get(key);
+  if (!hit) {
+    looks.set(key, (hit = { id: ++lastId, gear: new Map() }));
+    // trying things on makes a new look every time: forget the oldest (its sprites keep their part)
+    if (looks.size > 64) looks.delete(looks.keys().next().value!);
+  }
+  return hit;
+}
+
+const sameSpot = (a: V2 | undefined, b: V2 | undefined) =>
+  a === b || (!!a && !!b && a[0] === b[0] && a[1] === b[1]);
+
+/** A body as a part of a key: every joint is on half pixels but for those a game puts somewhere. */
+function bodyKey(b: Body): string {
+  let s = `${b.head}|${b.torso}`;
+  for (const side of SIDES) {
+    const a = b.arms[side];
+    const l = b.legs[side];
+    s += `|${a.shoulder}|${a.elbow}|${a.hand}|${a.size}|${l.hip}|${l.knee}|${l.foot}`;
+  }
+  return s;
+}
+
+const copySpot = (p: V2 | undefined): V2 | undefined => p && [p[0], p[1]];
+
+/** the wheel of `sit` turns in this many steps to each side: one moves the hands by an art pixel */
+const SIT_STEPS = 5;
+
 export class AvatarSprite {
-  readonly canvas: HTMLCanvasElement;
-  /** where the hands etc. ended up in the last paint */
+  /** where the hands etc. are in the picture */
   info: PaintInfo | null = null;
-  /** counts the paints (re-upload a texture when it changed) */
+  /** counts the changes of the picture */
   version = 0;
   state: SpriteState = {
     view: 'front',
@@ -103,12 +207,18 @@ export class AvatarSprite {
   readonly withGear: boolean;
   /** a seed so that sprites side by side don't move in step */
   readonly phase: number;
-  /** pictures per view / selfie url, once loaded */
-  private gear = new Map<View, Gear>();
-  private faces = new Map<string, Img | null>();
+  /** the canvas of `canvas`, once somebody asked for it */
+  private own: HTMLCanvasElement | null;
+  private picture: Picture | null = null;
+  private shared: Shared;
   private pending = new Set<string>();
-  private frames = new Map<string, { c: HTMLCanvasElement; info: PaintInfo }>();
   private lastKey = '';
+  /** the state of the last paint: as long as nothing differs there is nothing to do */
+  private seen: SpriteState | null = null;
+  private seenStep = 0;
+  /** the animated items of the view that shows, and which of their frames did */
+  private animated: GearPiece[] = [];
+  private seenItems = 0;
 
   constructor(
     look: Look | null | undefined,
@@ -123,19 +233,37 @@ export class AvatarSprite {
     this.k = k;
     this.head = head;
     this.withGear = gear;
-    this.canvas = canvas ?? document.createElement('canvas');
+    this.own = canvas ?? null;
+    this.shared = sharedOf(look, k, head, gear);
     let seed = 0;
     for (const ch of look?.id || '') seed = (seed * 31 + ch.charCodeAt(0)) >>> 0;
     this.phase = (seed % 1000) / 1000;
   }
 
+  /**
+   * The picture as it is now: a canvas that never changes and that sprites of the same look share –
+   * don't draw into it. Null before the first paint and with a `prop` (painted anew every time,
+   * see `canvas`).
+   */
+  get frame(): HTMLCanvasElement | null {
+    return this.picture?.c ?? null;
+  }
+
+  /** One canvas that always shows the picture. */
+  get canvas(): HTMLCanvasElement {
+    if (!this.own) {
+      this.own = document.createElement('canvas');
+      this.copy();
+    }
+    return this.own;
+  }
+
   /** A changed look (gear, selfies …): forget the pictures and paint again. */
   setLook(look: Look | null | undefined) {
     this.look = look;
-    this.gear.clear();
-    this.faces.clear();
-    this.frames.clear();
+    this.shared = sharedOf(look, this.k, this.head, this.withGear);
     this.lastKey = '';
+    this.seen = null;
     this.paint();
   }
 
@@ -148,7 +276,7 @@ export class AvatarSprite {
 
   /** Is anything about this avatar moving (animated items, breathing, a looping clip)? */
   get moving(): boolean {
-    const g = this.gear.get(this.state.view);
+    const g = this.shared.gear.get(this.state.view);
     return (
       (!!g && animatedGear(g)) ||
       (this.state.breathe && !this.state.clip) ||
@@ -162,103 +290,128 @@ export class AvatarSprite {
     return selfieFor(this.look, this.state.emote || this.state.pose, view);
   }
 
-  /** Starts loading what a view needs; true when everything is there. */
-  private ensure(view: View): boolean {
+  /** Starts loading what a view needs (it paints again when that has arrived). */
+  private ensure(view: View) {
     const src = this.face(view);
-    let ready = true;
-    if (src && !this.faces.has(src)) {
-      ready = false;
-      const key = `f:${src}`;
-      if (!this.pending.has(key)) {
-        this.pending.add(key);
-        loading++;
-        loadImg(src)
-          .then((img) => this.faces.set(src, img))
-          .finally(() => {
-            loading--;
-            this.pending.delete(key);
-            this.paint();
-          });
-      }
-    }
-    if (this.withGear && hasGear(this.look) && !this.gear.has(view)) {
-      ready = false;
-      const key = `g:${view}`;
-      if (!this.pending.has(key)) {
-        this.pending.add(key);
-        loading++;
-        const look = this.look;
-        gearOf(look, view)
-          .then((g) => look === this.look && this.gear.set(view, g))
-          .finally(() => {
-            loading--;
-            this.pending.delete(key);
-            this.paint();
-          });
-      }
-    }
-    return ready;
+    if (src && loadedImg(src) === undefined) this.load(`f:${src}`, loadImg(src));
+    const { look, shared } = this;
+    if (this.withGear && hasGear(look) && !shared.gear.has(view))
+      this.load(
+        `g:${shared.id}:${view}`,
+        gearOf(look, view).then((g) => shared.gear.set(view, g)),
+      );
   }
 
-  /** Paints the current state (from the frame cache when it was painted before). */
+  private load(key: string, what: Promise<unknown>) {
+    if (this.pending.has(key)) return;
+    this.pending.add(key);
+    loading++;
+    what.finally(() => {
+      loading--;
+      this.pending.delete(key);
+      this.seen = null;
+      this.paint();
+    });
+  }
+
+  /** which frames of the animated items show now, as one number */
+  private itemsAt(now: number): number {
+    let n = 0;
+    for (const g of this.animated) n = n * 64 + frameIndex(g, now);
+    return n;
+  }
+
+  /** Does the picture of the last paint still show this state? */
+  private unchanged(step: number, items: number): boolean {
+    const a = this.seen;
+    const b = this.state;
+    return (
+      !!a &&
+      !b.prop &&
+      step === this.seenStep &&
+      items === this.seenItems &&
+      a.view === b.view &&
+      a.mirror === b.mirror &&
+      a.pose === b.pose &&
+      a.clip === b.clip &&
+      a.speed === b.speed &&
+      a.breathe === b.breathe &&
+      a.emote === b.emote &&
+      a.stow === b.stow &&
+      a.swing?.R === b.swing?.R &&
+      a.swing?.L === b.swing?.L &&
+      sameSpot(a.hands?.R, b.hands?.R) &&
+      sameSpot(a.hands?.L, b.hands?.L)
+    );
+  }
+
+  /** Paints the current state – when it looks different from what shows. */
   paint() {
     const st = this.state;
+    const now = Date.now();
+    const clip: Clip = st.clip ?? (isClip(st.pose) ? st.pose : 'idle');
+    let step = clipStep({ clip, t: st.t, speed: st.speed, breathe: st.breathe, phase: this.phase });
+    if (clip === 'sit') step = Math.round(step * SIT_STEPS) / SIT_STEPS;
+    if (this.unchanged(step, this.itemsAt(now))) return;
     this.ensure(st.view);
     const src = this.face(st.view);
-    const faceImg = (src && this.faces.get(src)) || null;
-    const gear = this.gear.get(st.view) ?? {};
-    const body = bodyWithEmote(st, this.phase);
-    const now = Date.now();
-    const look = this.look;
-    const color = look?.color || '#ff4f9a';
-    const head = headOf(look, this.head);
-    const fit = faceImg ? fitFor(look, st.emote || st.pose, st.view) : undefined;
-    // which frame of every animated item shows now
-    const itemFrames = Object.values(gear)
-      .map((g) => (g?.frames ? g.frames.indexOf(frameOf(g, now) as Img) : ''))
-      .join();
-    const key = JSON.stringify([
-      st.view,
-      st.mirror,
-      st.emote || st.pose,
-      body,
-      st.hands,
-      itemFrames,
-      !!faceImg,
-      Object.keys(gear).join(),
-      color,
-      look?.glassesY,
-      fit,
-      look?.gender,
-      look?.equip?.hair,
-      head,
-      st.stow,
-    ]);
-    if (key === this.lastKey && !st.prop) return;
-    this.lastKey = key;
-    const hit = st.prop ? undefined : this.frames.get(key);
-    if (hit) {
-      if (this.canvas.width !== hit.c.width) this.canvas.width = hit.c.width;
-      if (this.canvas.height !== hit.c.height) this.canvas.height = hit.c.height;
-      const ctx = this.canvas.getContext('2d')!;
-      ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
-      ctx.drawImage(hit.c, 0, 0);
-      this.info = hit.info;
+    const faceImg = (src && loadedImg(src)) || null;
+    const gear = this.shared.gear.get(st.view) ?? {};
+    this.animated = Object.values(gear).filter((g) => !!g?.frames);
+    this.seenStep = step;
+    this.seenItems = this.itemsAt(now);
+    this.seen = {
+      ...st,
+      swing: st.swing && { ...st.swing },
+      hands: st.hands && { R: copySpot(st.hands.R), L: copySpot(st.hands.L) },
+    };
+    const face = st.emote || st.pose;
+    const body = bodyWithEmote(clip === 'sit' ? { ...st, t: step } : st, this.phase);
+    if (st.prop) {
+      this.picture = null;
+      this.seen = null;
+      this.lastKey = '';
+      this.info = this.paintOn(this.canvas, body, faceImg, gear, now);
       this.version++;
       return;
     }
-    const face = st.emote || st.pose;
-    this.info = paintAvatar(
-      this.canvas,
+    const { hands } = st;
+    // (what depends on the look is behind the id)
+    const key =
+      `${this.shared.id}|${st.view}|${st.mirror}|${face}|${st.stow}|${!!faceImg}|` +
+      `${Object.keys(gear)}|${this.seenItems}|${hands?.R ?? ''}|${hands?.L ?? ''}|${bodyKey(body)}`;
+    if (key === this.lastKey) return;
+    this.lastKey = key;
+    this.picture = once(key, () => {
+      const c = document.createElement('canvas');
+      return { c, info: this.paintOn(c, body, faceImg, gear, now) };
+    });
+    this.info = this.picture.info;
+    this.copy();
+    this.version++;
+  }
+
+  private paintOn(
+    c: HTMLCanvasElement,
+    body: Body,
+    faceImg: Img | null,
+    gear: Gear,
+    now: number,
+  ): PaintInfo {
+    const st = this.state;
+    const look = this.look;
+    const pose = st.emote || st.pose;
+    return paintAvatar(
+      c,
       {
-        color,
-        pose: face,
+        color: look?.color || '#ff4f9a',
+        pose,
         k: this.k,
-        head,
+        head: headOf(look, this.head),
         view: st.view,
         mirror: st.mirror,
         glassesY: look?.glassesY || 0,
-        fit,
+        fit: faceImg ? fitFor(look, pose, st.view) : undefined,
         gender: look?.gender,
         // the default hairdo makes room for the one from the shop
         hair: !(this.withGear && look?.equip?.hair),
@@ -267,26 +420,36 @@ export class AvatarSprite {
         prop: st.prop ?? undefined,
         now,
         stow: st.stow,
+        keep: (key, make) =>
+          once(`${this.shared.id}|part|${key}`, () => ({ c: make(), info: null })).c,
       },
       faceImg,
       gear,
     );
-    this.version++;
-    if (!st.prop) {
-      const c = document.createElement('canvas');
-      c.width = this.canvas.width;
-      c.height = this.canvas.height;
-      c.getContext('2d')!.drawImage(this.canvas, 0, 0);
-      this.frames.set(key, { c, info: this.info });
-      // a few frames are enough (a walk cycle, breathing, item frames)
-      if (this.frames.size > 24) this.frames.delete(this.frames.keys().next().value!);
-    }
+  }
+
+  /** The picture onto the canvas of its own (if somebody uses it). */
+  private copy() {
+    const c = this.own;
+    const from = this.picture?.c;
+    if (!c || !from) return;
+    // setting a size clears the canvas, too
+    if (c.width !== from.width) c.width = from.width;
+    if (c.height !== from.height) c.height = from.height;
+    const ctx = c.getContext('2d', { willReadFrequently: true })!;
+    ctx.clearRect(0, 0, c.width, c.height);
+    ctx.drawImage(from, 0, 0);
   }
 
   /** Advances the clip clock (loops, breathing, animated items) – called by the ticker or a game loop. */
   tick(t = Date.now() / 1000) {
     this.state.t = t;
     this.paint();
+  }
+
+  /** Is its canvas on the page? */
+  get inPage(): boolean {
+    return !!this.own?.isConnected;
   }
 
   /** Where a hand is in canvas pixels (for a game that puts a ball or a gun there). */
@@ -306,7 +469,7 @@ function tick() {
   const t = Date.now() / 1000;
   for (const [sp, a] of live) {
     // avatars that left the page are forgotten after a while (they might just be moving)
-    if (!sp.canvas.isConnected) {
+    if (!sp.inPage) {
       if (++a.misses > 100) live.delete(sp);
       continue;
     }

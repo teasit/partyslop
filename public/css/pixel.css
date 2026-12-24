@@ -1117,19 +1117,23 @@ html.popover-open iframe {
   box-shadow: 0 0 0 2px var(--line);
 }
 
-/* Emotes over the players' heads in a game's picture (client/js/common/head-emotes.ts). */
+/* Emotes over the players' heads in a game's picture (client/js/common/head-emotes.ts: the
+   transform moves them, hidden until the first one). */
 .head-emote {
   position: absolute;
-  transform: translate(-50%, -100%);
+  left: 0;
+  top: 0;
+  visibility: hidden;
   z-index: 2;
   pointer-events: none;
-  filter: drop-shadow(0 0.3vh 0 rgba(0, 0, 0, 0.6));
   animation: head-emote 2.6s ease-out forwards;
 }
 .head-emote > * {
   width: var(--head-emote, 4.4vh) !important;
   height: var(--head-emote, 4.4vh) !important;
   image-rendering: pixelated;
+  /* (not on the animated element: there it is computed again in every frame) */
+  filter: drop-shadow(0 0.3vh 0 rgba(0, 0, 0, 0.6));
 }
 @keyframes head-emote {
   0% {

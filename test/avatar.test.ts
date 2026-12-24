@@ -8,6 +8,7 @@ import fs from 'node:fs';
 import {
   bodyAt,
   CLIPS,
+  clipStep,
   project,
   reach,
   REST,
@@ -33,6 +34,24 @@ test('rig: idle without breathing is the rest pose; every clip has a body at any
       ) as number[][];
       for (const p of all) assert.ok(p.every(Number.isFinite), `${clip} @ ${t}`);
     }
+});
+
+test('rig: as long as the step of a clip stays the same, so does the body', () => {
+  for (const clip of CLIPS)
+    for (const speed of [1, 1.4, 2])
+      for (const breathe of [true, false]) {
+        const seen = new Map<number, unknown>();
+        for (let t = -3; t < 6; t += 0.07) {
+          const state = { clip, t, speed, breathe, phase: 0.3 };
+          const step = clipStep(state);
+          const body = bodyAt(state);
+          if (seen.has(step)) assert.deepEqual(body, seen.get(step), `${clip} @ ${t}`);
+          else seen.set(step, body);
+        }
+        // the clips that go round and round need only a few pictures
+        if (clip === 'walk' || clip === 'run' || clip === 'idle')
+          assert.ok(seen.size <= 7, `${clip}: ${seen.size} steps`);
+      }
 });
 
 test('rig: projections of the four views, and back again', () => {
@@ -202,5 +221,75 @@ test(
     for (const [f, png] of shots) if (want[f] !== (await pixelHash(png))) differ.push(f);
     assert.equal(shots.size, Object.keys(want).length, 'as many pictures as hashes');
     assert.deepEqual(differ.slice(0, 20), [], `${differ.length} pictures changed`);
+  },
+);
+
+test(
+  'a sprite paints a picture once, shares it with its look, and hands it out',
+  { skip: chromium ? false : 'no Chromium found (set CHROMIUM_PATH)', timeout: 60_000 },
+  async () => {
+    const { chromium: pw } = await import('playwright-core');
+    const { startServer } = await import('./helpers.ts');
+    const srv = await startServer();
+    const browser = await pw.launch({ executablePath: chromium });
+    try {
+      const page = await browser.newPage();
+      await page.goto(`${srv.P}/preview.html`);
+      await page.waitForFunction(() => !!(window as { __previewPixel?: unknown }).__previewPixel);
+      const got = await page.evaluate(() => {
+        const { AvatarSprite } = (window as unknown as { __previewPixel: any }).__previewPixel;
+        const look = { id: 'a', color: '#3a8aff' };
+        const a = new AvatarSprite(look);
+        const walk = (s: any, t: number) =>
+          s.set({ view: 'side', clip: 'walk', t: t - s.phase, speed: 1 });
+        // five seconds at 60 frames a second
+        const frames = new Set();
+        for (let i = 0; i < 300; i++) frames.add(walk(a, i / 60).frame);
+        const versions = a.version;
+        // the clock moves within a step: nothing happens
+        walk(a, 0.01);
+        const before = a.version;
+        walk(a, 0.1);
+        const still = a.version === before;
+        // the same look, another player: the same pictures
+        const b = walk(new AvatarSprite({ ...look, id: 'b' }), 0.1);
+        const shared = b.frame === a.frame;
+        // an own canvas shows the same
+        const same = a.canvas !== a.frame && a.canvas.toDataURL() === a.frame.toDataURL();
+        const other = walk(new AvatarSprite({ ...look, color: '#ff4f9a' }), 0.1);
+        // a prop is painted every time and never handed out
+        const kept = a.frame.toDataURL();
+        const old = a.frame;
+        a.set({ prop: (c: CanvasRenderingContext2D) => c.fillRect(0, 0, 9, 9) });
+        const prop = a.frame === null && a.canvas.toDataURL() !== kept && old.toDataURL() === kept;
+        a.set({ prop: null });
+        const back = a.frame === old && a.canvas.toDataURL() === kept;
+        return {
+          frames: frames.size,
+          versions,
+          still,
+          shared,
+          same,
+          differs: other.frame !== a.frame,
+          prop,
+          back,
+        };
+      });
+      // 4 steps, two of them (the legs passing each other) may even look alike
+      assert.ok(got.frames <= 4, `${got.frames} pictures of a walk`);
+      assert.ok(got.versions <= 34, `${got.versions} changes in 5 s of walking`);
+      const { frames: _f, versions: _v, ...rest } = got;
+      assert.deepEqual(rest, {
+        still: true,
+        shared: true,
+        same: true,
+        differs: true,
+        prop: true,
+        back: true,
+      });
+    } finally {
+      await browser.close();
+      await srv.stop();
+    }
   },
 );

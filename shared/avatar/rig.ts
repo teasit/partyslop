@@ -186,7 +186,25 @@ export interface ClipState {
   phase?: number;
 }
 
-const clone = (b: Body): Body => structuredClone(b);
+const copy3 = (p: V3): V3 => [p[0], p[1], p[2]];
+const cloneArm = (a: Arm): Arm => ({
+  shoulder: copy3(a.shoulder),
+  elbow: copy3(a.elbow),
+  hand: copy3(a.hand),
+  size: [a.size[0], a.size[1]],
+});
+const cloneLeg = (l: Leg): Leg => ({
+  hip: copy3(l.hip),
+  knee: copy3(l.knee),
+  foot: copy3(l.foot),
+});
+/** A body of its own to move (many times faster than structuredClone: walking figures need it often). */
+export const cloneBody = (b: Body): Body => ({
+  head: copy3(b.head),
+  torso: copy3(b.torso),
+  arms: { R: cloneArm(b.arms.R), L: cloneArm(b.arms.L) },
+  legs: { R: cloneLeg(b.legs.R), L: cloneLeg(b.legs.L) },
+});
 const add = (a: V3, b: V3): V3 => [a[0] + b[0], a[1] + b[1], a[2] + b[2]];
 const lerp3 = (a: V3, b: V3, t: number): V3 => [
   a[0] + (b[0] - a[0]) * t,
@@ -234,13 +252,16 @@ function snap(b: Body): Body {
   return b;
 }
 
+/** How much of a run a walk at this speed is: 0 … 1. */
+const runOf = (speed: number) => Math.max(0, Math.min(1, speed - 1));
 /** Steps of the walk cycle: 4 per stride (contact, passing, contact, passing). */
+const walkStep = (t: number, speed: number) => Math.floor(t * 4 * (1.6 + runOf(speed) * 1.2)) % 4;
+
 function walkBody(t: number, speed: number): Body {
-  const run = Math.max(0, Math.min(1, speed - 1));
-  const rate = 4 * (1.6 + run * 1.2);
-  const step = Math.floor(t * rate) % 4;
+  const run = runOf(speed);
+  const step = walkStep(t, speed);
   const s = [1, 0, -1, 0][step];
-  const b = clone(REST);
+  const b = cloneBody(REST);
   const stride = 26 + run * 14;
   const lift = 18 + run * 30;
   for (const side of SIDES) {
@@ -288,6 +309,33 @@ export function swingGrip3(deg: number): V3 {
 /** The grip of swingGrip3 seen in a view (body grid art pixels). */
 export const swingGrip = (view: View, deg: number): V2 => project(view, swingGrip3(deg)).p;
 
+/** breathing: 1 while the head is a pixel lower */
+const breath = (t: number) => (Math.floor(t / 1.2) % 2 ? 1 : 0);
+
+/**
+ * Which step of a clip shows at a time: as long as it (and the rest of the state) stays the same,
+ * so does the body – to find out without making one that there is nothing to paint.
+ */
+export function clipStep(state: ClipState = {}): number {
+  const { clip = 'idle', t = 0, speed = 1, breathe = true, phase = 0 } = state;
+  switch (clip) {
+    case 'idle':
+      return breathe ? breath(t + phase) : 0;
+    case 'walk':
+      return walkStep(t + phase, speed);
+    case 'run':
+      return walkStep(t + phase, Math.max(2, speed));
+    case 'sit':
+      return Math.max(-1, Math.min(1, t));
+    case 'throw':
+      return Math.max(0, Math.min(1, t));
+    case 'swing':
+      return t;
+    default:
+      return 0;
+  }
+}
+
 /**
  * The body of a clip at a time. Hand targets (IK) are applied by the caller in view space, see
  * `reach`. Emotions, idle and the tool poses stand still (idle breathes); walk / run loop.
@@ -297,8 +345,8 @@ export function bodyAt(state: ClipState = {}): Body {
   let b: Body;
   switch (clip) {
     case 'idle': {
-      b = clone(REST);
-      if (breathe && Math.floor((t + phase) / 1.2) % 2) b.head = add(b.head, [0, 1, 0]);
+      b = cloneBody(REST);
+      if (breathe && breath(t + phase)) b.head = add(b.head, [0, 1, 0]);
       break;
     }
     case 'walk':
@@ -309,7 +357,7 @@ export function bodyAt(state: ClipState = {}): Body {
       break;
     case 'sit': {
       // in a seat: legs forward, both hands on a wheel in front of the chest that turns
-      b = clone(REST);
+      b = cloneBody(REST);
       const k = Math.max(-1, Math.min(1, t));
       for (const side of SIDES) {
         const out = side === 'R' ? 1 : -1;
@@ -324,7 +372,7 @@ export function bodyAt(state: ClipState = {}): Body {
     }
     case 'swing': {
       // both hands on the grip: the arms reach for it (IK, face-on), the knees flex a little
-      b = clone(REST);
+      b = cloneBody(REST);
       const grip = swingGrip3(t);
       for (const side of SIDES) {
         const a = reach('front', b.arms[side], [grip[0], grip[1]], side);
@@ -335,7 +383,7 @@ export function bodyAt(state: ClipState = {}): Body {
     }
     case 'throw': {
       // wind-up (arm back), release (low in front), follow-through (up in front)
-      b = clone(REST);
+      b = cloneBody(REST);
       const k = Math.max(0, Math.min(1, t));
       const deg = k < 0.45 ? -110 * (k / 0.45) : -110 + 240 * ((k - 0.45) / 0.55);
       b.arms.R = swingArm(b.arms.R, deg, k > 0.45 ? 10 : 0);
@@ -346,25 +394,25 @@ export function bodyAt(state: ClipState = {}): Body {
       break;
     }
     case 'aim': {
-      b = clone(REST);
+      b = cloneBody(REST);
       b.arms.R = arm(v(11, 45), v(10, 49, 6), v(9, 51, 14));
       b.arms.L = arm(v(45, 45), v(42, 50, 6), v(30, 52, 12));
       break;
     }
     case 'hold': {
-      b = clone(REST);
+      b = cloneBody(REST);
       b.arms.R = arm(v(11, 45), v(13, 52, 4), v(21, 54, 9));
       b.arms.L = mirrorArm(b.arms.R);
       break;
     }
     case 'hug': {
-      b = clone(REST);
+      b = cloneBody(REST);
       b.arms.R = arm(v(11, 45), v(16, 50, 7), v(36, 50, 9));
       b.arms.L = arm(v(45, 45), v(40, 54, 7), v(20, 54, 8));
       break;
     }
     default:
-      b = clone(EMOTES[clip as Emotion] ?? REST);
+      b = cloneBody(EMOTES[clip as Emotion] ?? REST);
   }
   return snap(b);
 }
@@ -450,7 +498,7 @@ export const nearSide = (mirror = false): Side => (mirror ? 'L' : 'R');
 
 /** Linear blend of two bodies (for smooth transitions between poses). */
 export function blend(a: Body, b: Body, t: number): Body {
-  const out = clone(a);
+  const out = cloneBody(a);
   out.head = lerp3(a.head, b.head, t);
   out.torso = lerp3(a.torso, b.torso, t);
   for (const s of SIDES) {

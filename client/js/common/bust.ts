@@ -87,7 +87,7 @@ function markCanvas(pose: Pose): HTMLCanvasElement | null {
   const c = h(`canvas.px.bust-mark.bust-mark-${pose}`);
   c.width = mark.rows[0].length + 2;
   c.height = mark.rows.length + 2;
-  const ctx = c.getContext('2d')!;
+  const ctx = c.getContext('2d', { willReadFrequently: true })!;
   ctx.fillStyle = mark.color;
   mark.rows.forEach((row, y) =>
     [...row].forEach((ch, x) => ch !== '.' && ctx.fillRect(x + 1, y + 1, 1, 1)),
@@ -382,8 +382,9 @@ export class BustSprite {
     const { width: w, height: h } = this;
     const left = Math.round(x - w / 2);
     const top = Math.round(y - h);
-    if (sp.canvas.width && sp.canvas.height)
-      ctx.drawImage(sp.canvas, 0, 0, w, Math.min(h, sp.canvas.height), left, top, w, h);
+    const pic = sp.frame ?? sp.canvas;
+    if (pic.width && pic.height)
+      ctx.drawImage(pic, 0, 0, w, Math.min(h, pic.height), left, top, w, h);
     if (!this.opts.marks) return;
     const pose = this.mood;
     if (!this.marks.has(pose)) this.marks.set(pose, markCanvas(pose));

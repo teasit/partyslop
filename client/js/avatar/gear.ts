@@ -28,10 +28,14 @@ export type GearPiece = {
 };
 export type Gear = Partial<Record<Slot, GearPiece>>;
 
+/** Which frame of an animated item shows at a time. */
+export const frameIndex = (g: GearPiece, now: number): number =>
+  g.frames?.length ? Math.floor(now / (g.item.frameMs || 200)) % g.frames.length : 0;
+
 /** The picture of a piece right now (animated items flip through their frames). */
 export const frameOf = (g: GearPiece | undefined, now = Date.now()): Img | null => {
   if (!g?.frames?.length) return g?.img ?? null;
-  return g.frames[Math.floor(now / (g.item.frameMs || 200)) % g.frames.length];
+  return g.frames[frameIndex(g, now)];
 };
 
 // ----------------------------------------------------------------- fallbacks

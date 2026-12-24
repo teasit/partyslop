@@ -4,7 +4,7 @@ import { EMOTE_SCALE, type Emote } from '/shared/protocol.js';
 import { splitIcons, uiIconFor, type UiIcon } from '/shared/ui-icons.js';
 import { bodyAt, isClip, type Clip } from '/shared/avatar/rig.js';
 import { imgUrl } from './assets.js';
-import { loadImg, outline, shade, type Img, type Look } from '../avatar/core.js';
+import { loadedImg, loadImg, outline, shade, type Img, type Look } from '../avatar/core.js';
 import { drawHead, faceFor, headOf, type HeadKind } from '../avatar/head.js';
 import { AVATAR_W, AVATAR_H, HEAD_Y, K, OX } from '../avatar/paint.js';
 import { AvatarSprite, animateSprite } from '../avatar/sprite.js';
@@ -26,7 +26,7 @@ export {
 } from '../avatar/core.js';
 export { drawHead, faceFor, selfieFor, type HeadKind } from '../avatar/head.js';
 export { AVATAR_W, AVATAR_H, HEAD_Y, paintAvatar, toCanvas } from '../avatar/paint.js';
-export { AvatarSprite, avatarsLoading, animateSprite } from '../avatar/sprite.js';
+export { AvatarSprite, avatarsLoading, animateSprite, onFrameDrop } from '../avatar/sprite.js';
 
 /** An avatar or face element that repaints itself (see refreshPlayer and reactAvatars). */
 export type LiveEl = HTMLElement & {
@@ -166,6 +166,40 @@ export function avatarEl(
   return el;
 }
 
+/** heads painted before (score lists and buzzers make new elements all the time) */
+const facePictures = new Map<string, HTMLCanvasElement>();
+const FACE_PX = 22 * K;
+
+/** A head with its outline, as faceEl() shows it (shared: don't draw into it). */
+function facePicture(
+  player: Look | null | undefined,
+  img: Img | null,
+  src: string | null,
+  pose: Pose,
+  view: View,
+): HTMLCanvasElement {
+  const color = player?.color || '#ff4f9a';
+  const head = headOf(player, 'face');
+  const hair = !player?.equip?.hair;
+  const key = [color, img && src, head, pose, view, player?.gender, hair].join('|');
+  let c = facePictures.get(key);
+  if (c) return c;
+  c = document.createElement('canvas');
+  c.width = FACE_PX;
+  c.height = FACE_PX;
+  const ctx = c.getContext('2d', { willReadFrequently: true })!;
+  const headC = drawHead(color, img, K, head, pose, view, { gender: player?.gender, hair });
+  ctx.drawImage(
+    headC,
+    Math.round((FACE_PX - headC.width) / 2),
+    Math.round((FACE_PX - headC.height) / 2),
+  );
+  outline(ctx, FACE_PX, FACE_PX);
+  if (facePictures.size >= 100) facePictures.delete(facePictures.keys().next().value!);
+  facePictures.set(key, c);
+  return c;
+}
+
 /** Just the pixelated head (for profile icons, lists). */
 export function faceEl(
   player: Look | null | undefined,
@@ -175,32 +209,25 @@ export function faceEl(
   { react = true, view = 'front' as View } = {},
 ): HTMLCanvasElement & LiveEl {
   const canvas: HTMLCanvasElement & LiveEl = h(`canvas.px.face${cls ? `.${cls}` : ''}`);
-  canvas.width = 22 * K;
-  canvas.height = 22 * K;
+  canvas.width = FACE_PX;
+  canvas.height = FACE_PX;
   canvas.style.width = `${size}px`;
   canvas.style.height = `${size}px`;
   let current = pose;
-  const paint = (img: Img | null, p: Pose) => {
-    // every repaint reads the pixels back (outline)
-    const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
-    ctx.clearRect(0, 0, canvas.width, canvas.height);
-    const headC = drawHead(player?.color || '#ff4f9a', img, K, headOf(player, 'face'), p, view, {
-      gender: player?.gender,
-      hair: !player?.equip?.hair,
-    });
-    ctx.drawImage(
-      headC,
-      Math.round((canvas.width - headC.width) / 2),
-      Math.round((canvas.height - headC.height) / 2),
-    );
-    outline(ctx, canvas.width, canvas.height);
+  const paint = (img: Img | null, src: string | null, p: Pose) => {
+    const ctx = canvas.getContext('2d')!;
+    ctx.clearRect(0, 0, FACE_PX, FACE_PX);
+    ctx.drawImage(facePicture(player, img, src, p, view), 0, 0);
   };
   const draw = (p: Pose) => {
     current = p;
-    paint(null, p);
     const src =
       view === 'front' ? faceFor(player, p) : view === 'top' ? null : player?.views?.[view] || null;
-    if (src) loadImg(src).then((img) => img && current === p && paint(img, p));
+    // the pixel face until the selfie is there
+    const ready = src ? loadedImg(src) : null;
+    paint(ready ?? null, src, p);
+    if (src && ready === undefined)
+      loadImg(src).then((img) => img && current === p && paint(img, src, p));
   };
   draw(pose);
   if (player?.id) {
@@ -345,7 +372,7 @@ function artEl(
   const hh = rows.length + 2;
   c.width = w;
   c.height = hh;
-  const ctx = c.getContext('2d')!;
+  const ctx = c.getContext('2d', { willReadFrequently: true })!;
   rows.forEach((row, y) =>
     [...row].forEach((ch, x) => {
       if (ch === '.') return;
@@ -418,7 +445,7 @@ export function pixelEmoji(emoji: string, px = 18): string {
   const c = document.createElement('canvas');
   c.width = px;
   c.height = px;
-  const ctx = c.getContext('2d')!;
+  const ctx = c.getContext('2d', { willReadFrequently: true })!;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
   ctx.font = `${px - 2}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji","Twemoji Mozilla",sans-serif`;
@@ -617,6 +644,24 @@ function paintChip(
   }
 }
 
+/** every chip once, on a canvas of CHIP_W × CHIP_H with its top's centre at (CHIP_X, CHIP_Y) */
+const chipPictures: HTMLCanvasElement[] = [];
+const CHIP_X = CHIP_RX + 2;
+const CHIP_Y = 6.4;
+const CHIP_W = 2 * CHIP_X;
+const CHIP_H = 17;
+function chipPicture(d: number): HTMLCanvasElement {
+  let c = chipPictures[d];
+  if (!c) {
+    c = chipPictures[d] = document.createElement('canvas');
+    c.width = CHIP_W;
+    c.height = CHIP_H;
+    const { main, stripe } = CHIP_DENOMS[d];
+    paintChip(c.getContext('2d')!, CHIP_X, CHIP_Y, main, stripe);
+  }
+  return c;
+}
+
 /**
  * Poker chips seen from 45° above: an amount is broken down into chips of several values, stacked
  * in several piles (more money, more piles). `unit` = value of the smallest chip; `scale` = CSS px
@@ -649,7 +694,7 @@ export function chipStack(amount: number, scale = 3, unit = 50): HTMLCanvasEleme
   c.className = 'px chips';
   c.width = w;
   c.height = hh;
-  const ctx = c.getContext('2d')!;
+  const ctx = c.getContext('2d', { willReadFrequently: true })!;
   for (let row = rows - 1; row >= 0; row--) {
     const inRow = piles.slice(row * perRow, row * perRow + perRow);
     inRow.forEach((pile, col) => {
@@ -661,7 +706,11 @@ export function chipStack(amount: number, scale = 3, unit = 50): HTMLCanvasEleme
         ((perRow - inRow.length) * stepX) / 2;
       const base = hh - 2 - CHIP_TH - CHIP_RY - (rows - 1 - row) * rowDy;
       pile.forEach((d, k) =>
-        paintChip(ctx, cx, base - k * CHIP_TH, CHIP_DENOMS[d].main, CHIP_DENOMS[d].stripe),
+        ctx.drawImage(
+          chipPicture(d),
+          Math.round(cx - CHIP_X),
+          Math.round(base - k * CHIP_TH - CHIP_Y),
+        ),
       );
     });
   }
