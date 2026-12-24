@@ -384,7 +384,7 @@ test('kart: rows survive the wire; coasting follows the curve', () => {
   k.drift = -1;
   k.driftLvl = 2;
   k.trick = true;
-  k.starT = 3;
+  k.rainbowT = 3;
   const row = packKart(k, 1234);
   assert.deepEqual(cleanRow(row), row);
   assert.equal(cleanRow([1, 2, 3]), null);
@@ -396,7 +396,7 @@ test('kart: rows survive the wire; coasting follows the curve', () => {
   assert.equal(u.d, 1.5);
   assert.equal(u.drift, -1);
   assert.equal(u.driftLvl, 2);
-  assert.ok(u.trick && u.starT > 0, 'the trick and the star');
+  assert.ok(u.trick && u.rainbowT > 0, 'the trick and the rainbow');
   // a kart in a curve coasted for half a second stays on the road
   let s0 = 0;
   for (let i = 0; i < t.n; i++)
@@ -421,9 +421,9 @@ test('kart: items and hazards', () => {
   }
   assert.ok(!counts.oil, 'the last place gets no oil');
   assert.ok(counts.boost3 > 200, 'but speed');
-  assert.ok(counts.star > 100, 'and stars');
+  assert.ok(counts.rainbow > 100, 'and rainbows');
   assert.notEqual(rollItem(1, 8, 0.01), 'boost3', 'the leader gets defence');
-  for (let i = 0; i < 100; i++) assert.notEqual(rollItem(1, 8, i / 100), 'star', 'no star');
+  for (let i = 0; i < 100; i++) assert.notEqual(rollItem(1, 8, i / 100), 'rainbow', 'no rainbow');
   const t = getTrack('sonnenring');
   const rocket: Hazard = {
     id: 1,
@@ -576,13 +576,13 @@ test('kart: the slipstream of a kart ahead charges a boost', () => {
   assert.equal(duel(25).go(1.7) & HIT_TOW, 0, 'not from far behind');
 });
 
-test('kart: a star spins out whoever touches it and shrugs off every hit', () => {
-  const hit = duel(1, (b) => (b.starT = 1));
+test('kart: a rainbow spins out whoever touches it and shrugs off every hit', () => {
+  const hit = duel(1, (b) => (b.rainbowT = 1));
   assert.ok(hit.go(0.3) & HIT_HURT, 'rammed');
-  assert.deepEqual(hit.r.lastHit, { kind: 'star', by: 'b' });
-  const both = duel(1, (b) => (b.starT = 1));
-  both.r.k.starT = 3;
-  assert.equal(both.go(0.3) & HIT_HURT, 0, 'star against star: nothing');
+  assert.deepEqual(hit.r.lastHit, { kind: 'rainbow', by: 'b' });
+  const both = duel(1, (b) => (b.rainbowT = 1));
+  both.r.k.rainbowT = 3;
+  assert.equal(both.go(0.3) & HIT_HURT, 0, 'rainbow against rainbow: nothing');
   assert.equal(hurt(both.r.k, 'tumble'), false, 'no rocket hurts it');
 });
 

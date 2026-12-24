@@ -40,6 +40,7 @@ import type {
   Settings,
   Team,
   TeamRule,
+  NoType,
 } from '../shared/protocol.ts';
 import type { ModeratorService } from './moderator/index.ts';
 import type { StoredUsage } from './moderator/usage.ts';
@@ -434,6 +435,9 @@ export interface GameDef<S = any, G = any> {
   pausable?: boolean;
   /** ms between two emotes of a player while this game runs (e.g. emotes shown over the players' heads) */
   emoteCooldown?: number;
+  /** while this game runs the phones get the emotes, too: they show the players themselves
+   * (GameScreen.onEmote on the phone) */
+  phoneEmotes?: boolean;
   /**
    * Still being tested: only offered in the beta channel (`:beta` image, dev checkouts) or with
    * BETA_GAMES=1, and marked with a BETA badge in the game selection.
@@ -484,7 +488,7 @@ export interface GameDef<S = any, G = any> {
 export type { Settings };
 
 /** A game message of a bot ({ a: 'answer', … }). */
-export type BotMsg = { a: string; [key: string]: unknown };
+export type BotMsg = { a: string; [key: string]: unknown } & NoType;
 
 /** What a game's bot (GameDef.bot) gets from the bot brain – all timers stop with the bot. */
 export interface BotKit {

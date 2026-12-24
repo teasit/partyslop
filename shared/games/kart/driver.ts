@@ -7,6 +7,7 @@
  * - steering: feed-forward from the curvature (bicycle model) + feedback on heading
  * - speed: brakes when the curve ahead is faster than the grip allows
  * - drifts through long curves
+ * - takes a shortcut when it is told to (`cut`)
  */
 import {
   DRIFT_G,
@@ -19,7 +20,7 @@ import {
   type Input,
   type Kart,
 } from './physics.ts';
-import { newFrame, type Track } from './track.ts';
+import { CUT, newFrame, type Track } from './track.ts';
 
 export interface DriverStyle {
   /** 0.8 … 1: share of the grip it dares to use, and of the throttle */
@@ -37,6 +38,8 @@ export class Driver {
   style: DriverStyle;
   mode: 'idle' | 'hop' | 'slide' = 'idle';
   timer = 0;
+  /** the shortcut to take when it comes by (its index) */
+  cut: number | null = null;
 
   constructor(style: DriverStyle) {
     this.style = style;
@@ -65,10 +68,16 @@ export class Driver {
       worst = Math.max(worst, Math.abs(FR.kg));
     }
     // the line: inside of the curve, but not on the grass
-    const room = t.road - 1.2;
-    const dWant = clamp(kgFar * 160 + st.line, -room, room);
+    const cut = t.cutOf(k.s);
+    const room = t.roadAt(k.s) - (cut ? 0.9 : 1.2);
+    const dWant = clamp(kgFar * 160 + (cut ? 0 : st.line), -room, room);
     const look = 5 + v * 0.45;
-    const psiWant = Math.atan2(dWant - k.d, look);
+    let psiWant = Math.atan2(dWant - k.d, look);
+    const fork = cut ? null : this.fork(t, k.s);
+    if (fork) {
+      psiWant = fork.turn + Math.atan2(fork.d - k.d, look * 0.7);
+      kgNear = fork.kg;
+    }
     // feed-forward: the wheel angle that drives the road's curve; feedback: heading
     const deltaFF = (LF + LR) * kgNear * (1 + (v * v) / 900);
     const delta = deltaFF + 1.6 * (psiWant - k.psi) - 0.08 * (k.r - kgNear * v);
@@ -89,7 +98,10 @@ export class Driver {
     // (not before the curve: a slide turns at once, and from its first metre)
     t.frame(k.s + 2, FR);
     const long =
-      Math.abs(kgFar) > 0.018 && Math.abs(FR.kg) > 0.015 && Math.sign(kgFar) === Math.sign(FR.kg);
+      !fork &&
+      Math.abs(kgFar) > 0.018 &&
+      Math.abs(FR.kg) > 0.015 &&
+      Math.sign(kgFar) === Math.sign(FR.kg);
     const dir = kgFar > 0 ? 1 : -1;
     if (this.mode === 'idle' && st.drifts && long && k.vx > 14 && this.timer <= 0) {
       this.mode = 'hop';
@@ -108,7 +120,7 @@ export class Driver {
     if (this.mode === 'slide') {
       const here = FR.kg;
       t.frame(k.s + v * 0.2, FR);
-      if (!k.drift || FR.kg * k.drift < 0.008) {
+      if (!k.drift || fork || FR.kg * k.drift < 0.008) {
         this.mode = 'idle';
         this.timer = 0.4;
       } else {
@@ -121,5 +133,19 @@ export class Driver {
       }
     }
     return { steer, gas, brake, drift };
+  }
+
+  /**
+   * At the fork of the shortcut to take: where it runs beside the track (d), where it heads against
+   * the track (`turn`, rad) and how much it bends. null: not there.
+   */
+  private fork(t: Track, s: number): { d: number; turn: number; kg: number } | null {
+    const c = this.cut === null ? undefined : t.cuts[this.cut];
+    if (!c) return null;
+    const x = t.delta(c.s0, s);
+    if (x < 0 || x > c.span / 2) return null;
+    const at = CUT * (c.i + 1) + x;
+    const on = t.across(at, 0, 'wall');
+    return on && { d: on.d, turn: on.turn, kg: t.frame(at, FR).kg };
   }
 }

@@ -1905,6 +1905,12 @@ function onMessage(m: ServerToPlayer) {
     case 'gameEvent':
       current.inst?.onEvent?.(m.data, m.now);
       break;
+    case 'emote': {
+      // only for games whose phones show the players (GameDef.phoneEmotes)
+      const e = state.emotes.find((x) => x.id === m.id);
+      if (e) current.inst?.onEmote?.(m.pid, e);
+      break;
+    }
     case 'introReady':
       readyState = m.state;
       placeReady();

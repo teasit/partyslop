@@ -37,7 +37,7 @@ export function rush(k: Kart): { hz: number; q: number; vol: number } {
   if (!k.air && (k.drift || k.spinT > 0))
     return { hz: 1500 + k.driftLvl * 260, q: 5, vol: 0.32 + 0.2 * v };
   if (!k.air && k.offroad) return { hz: 260, q: 0.9, vol: 0.75 * v };
-  if (k.boostT > 0 || k.starT > 0) return { hz: 1000, q: 0.6, vol: 0.3 };
+  if (k.boostT > 0 || k.rainbowT > 0) return { hz: 1000, q: 0.6, vol: 0.3 };
   return { hz: 650 + 900 * k.tow, q: 0.7, vol: 0.09 * v * v + 0.22 * k.tow };
 }
 
@@ -50,13 +50,22 @@ export interface Marks {
   tumble: boolean;
   trick: boolean;
   air: boolean;
-  star: boolean;
+  rainbow: boolean;
   shield: boolean;
   fall: boolean;
 }
 
 export type Happening =
-  'slide' | 'level' | 'boost' | 'spin' | 'tumble' | 'trick' | 'land' | 'star' | 'shield' | 'fall';
+  | 'slide'
+  | 'level'
+  | 'boost'
+  | 'spin'
+  | 'tumble'
+  | 'trick'
+  | 'land'
+  | 'rainbow'
+  | 'shield'
+  | 'fall';
 
 export const marksOf = (k: Kart): Marks => ({
   drift: k.drift,
@@ -66,7 +75,7 @@ export const marksOf = (k: Kart): Marks => ({
   tumble: k.tumbleT > 0,
   trick: k.trick,
   air: k.air,
-  star: k.starT > 0,
+  rainbow: k.rainbowT > 0,
   shield: k.shieldT > 0,
   fall: k.fallT > 0,
 });
@@ -82,7 +91,7 @@ export function happened(a: Marks, b: Marks): Happening[] {
   if (b.tumble && !a.tumble) out.push('tumble');
   if (b.trick && !a.trick) out.push('trick');
   if (a.air && !b.air && !a.fall) out.push('land');
-  if (b.star && !a.star) out.push('star');
+  if (b.rainbow && !a.rainbow) out.push('rainbow');
   if (b.shield && !a.shield) out.push('shield');
   return out;
 }

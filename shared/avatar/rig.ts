@@ -163,6 +163,7 @@ export const CLIPS = [
   'sad',
   'walk',
   'run',
+  'sit',
   'swing',
   'throw',
   'aim',
@@ -174,7 +175,8 @@ export const isClip = (x: unknown): x is Clip => CLIPS.includes(x as Clip);
 
 export interface ClipState {
   clip?: Clip;
-  /** seconds (loops for idle / walk / run); swing: the club angle in degrees; throw: 0 … 1 */
+  /** seconds (loops for idle / walk / run); swing: the club angle in degrees; throw: 0 … 1;
+   * sit: the steering wheel, −1 (full right) … 1 (full left) */
   t?: number;
   /** walk / run: 1 = walking, 2 = running (blends the stride) */
   speed?: number;
@@ -305,6 +307,21 @@ export function bodyAt(state: ClipState = {}): Body {
     case 'run':
       b = walkBody(t + phase, Math.max(2, speed));
       break;
+    case 'sit': {
+      // in a seat: legs forward, both hands on a wheel in front of the chest that turns
+      b = clone(REST);
+      const k = Math.max(-1, Math.min(1, t));
+      for (const side of SIDES) {
+        const out = side === 'R' ? 1 : -1;
+        const x = side === 'R' ? 19 : GRID_W - 19;
+        // turning left, the right hand goes up and the left one down
+        const hand = v(x + 2.5 * Math.abs(k) * out, 53 - 5 * k * out, 15);
+        b.arms[side] = { ...b.arms[side], elbow: v(x - 7 * out, 55 - 2 * k * out, 6), hand };
+      }
+      b.legs = bothLegs(leg(v(21, 72), v(20, 72, 11), v(20, 80, 19)));
+      b.head = add(b.head, [-k, 0, 0]);
+      break;
+    }
     case 'swing': {
       // both hands on the grip: the arms reach for it (IK, face-on), the knees flex a little
       b = clone(REST);
@@ -493,4 +510,27 @@ export function viewFor(
   ];
   const off = Math.abs(Math.atan2(Math.sin(a - centre), Math.cos(a - centre)));
   return off < Math.PI / 4 + hysteresis ? prev : next;
+}
+
+// ------------------------------------------------------------------ turning round
+
+/**
+ * A figure that turns its upper body round to the camera: `rel` as for viewFor(), `look` 0 (faces
+ * where it faces) … 1 (looks into the camera). `side`: over which shoulder (±1, picked when the
+ * turn begins: from straight behind both are the same way, and the sign of `rel` may flip on it).
+ * `width`: the figure gets this much narrower while it is between two of the four views – the turn
+ * reads as one movement instead of three pictures.
+ */
+export function turnRound(rel: number, look: number, side: 1 | -1): { rel: number; width: number } {
+  if (look <= 0) return { rel, width: 1 };
+  let a = Math.atan2(Math.sin(rel), Math.cos(rel));
+  if (Math.abs(a) > Math.PI / 2 && Math.sign(a) !== side) a += side * 2 * Math.PI;
+  a *= 1 - Math.min(1, look);
+  return { rel: a, width: 1 - 0.3 * Math.sin(2 * a) ** 2 };
+}
+
+/** `look` of turnRound() `t` seconds into a turn that is over after `total`: round, hold, back. */
+export function turnAt(t: number, total: number, turn = 0.3): number {
+  const k = Math.max(0, Math.min(1, t / turn, (total - t) / turn));
+  return k * k * (3 - 2 * k);
 }

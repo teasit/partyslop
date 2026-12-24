@@ -9,7 +9,7 @@
  *   useController(() => ({ send: (s) => api.send({ a: 'pad', ...s }), stick, buttons: [...] }));
  *   return <div class="x-pad" ref={pad}><div ref={useMount(stick)} /> …</div>;
  *
- * The shell around it is shared too (Bombenstimmung, Schnappschuss Spektakel – CSS `.pp-pad*` in
+ * The shell around it is shared too (Bombenstimmung, Schnappschuss Spektakel, Vollgas – CSS `.pp-pad*` in
  * shared-player.css, themed with --pp-accent / --pp-panel / --pp-pad-bg):
  *
  *   const [prefs, setPrefs] = usePadPrefs('x.pad');   // size S/M/L, left-handed, inverted axes
@@ -18,7 +18,9 @@
  *     <PadToast toast={toast} /> <PadSettings … options={{ size: true, hand: true, invert: true }} />
  *   </div>
  *
- * Inverted axes go to the controller (`ctl.setInvert`), so the game never sees them.
+ * Inverted axes go to the controller (`ctl.setInvert`), so the game never sees them. A pad that is
+ * not a Preact screen renders `PadGear` and `PadSettings` into two boxes of its own and keeps the
+ * settings with `loadPadPrefs` / `savePadPrefs` (Vollgas).
  */
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import type { RefObject } from 'preact';
@@ -228,6 +230,8 @@ export interface PadOptions {
   hand?: boolean;
   /** invert left/right and forward/backward (3D games) */
   invert?: boolean;
+  /** what the two axes do in this game (default: left / right, forward / backward) */
+  labels?: { invertX?: string; invertY?: string };
   /** the camera: tilt the phone or drag on the shutter (3D games with a tilt) */
   aim?: boolean;
 }
@@ -300,8 +304,8 @@ export function PadSettings({
           </div>
         </>
       )}
-      {options.invert && flip('invertX', t('common.pad.invertX'))}
-      {options.invert && flip('invertY', t('common.pad.invertY'))}
+      {options.invert && flip('invertX', options.labels?.invertX ?? t('common.pad.invertX'))}
+      {options.invert && flip('invertY', options.labels?.invertY ?? t('common.pad.invertY'))}
       {options.aim && (
         <>
           <div class="pp-set-label">{t('common.pad.aim')}</div>

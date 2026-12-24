@@ -22,6 +22,7 @@ import {
   type Happening,
   type Marks,
 } from '/shared/games/kart/noise.js';
+import type { Hazard } from '/shared/games/kart.js';
 import type { Heard } from './scene.js';
 
 /** the values of the voices change this often (s) */
@@ -53,8 +54,8 @@ export interface KartSoundOptions {
 
 /** the own kart on a phone: little speakers */
 const OWN_VOL = 1.5;
-/** star tune: semitones over C5, one after the other */
-const STAR_TUNE = [0, 4, 7, 12, 7, 4, 2, 5, 9, 14, 9, 5];
+/** rainbow tune: semitones over C5, one after the other */
+const RAINBOW_TUNE = [0, 4, 7, 12, 7, 4, 2, 5, 9, 14, 9, 5];
 
 export class KartSound {
   private o: KartSoundOptions;
@@ -67,8 +68,9 @@ export class KartSound {
   private wave: PeriodicWave | null = null;
   private ctx: AudioContext | null = null;
   private wait = 0;
-  private starWait = 0;
-  private starNote = 0;
+  private rainbowWait = 0;
+  private rainbowNote = 0;
+  private warnWait = 0;
   private on = false;
 
   constructor(o: KartSoundOptions) {
@@ -87,7 +89,7 @@ export class KartSound {
       if (!this.on) this.releaseAll();
     }
     const near: { pid: string; k: Kart; dist: number; pan: number }[] = [];
-    let star: Voice | undefined;
+    let lucky: Voice | undefined;
     for (const [pid, k] of karts) {
       if (!k) {
         this.release(pid);
@@ -100,10 +102,10 @@ export class KartSound {
       if (!this.on) continue;
       const v = this.voices.get(pid);
       if (was && v) for (const h of happened(was, is)) this.play(h, v, is.lvl);
-      if (is.star && v) star ??= v;
+      if (is.rainbow && v) lucky ??= v;
       if (tick) near.push({ pid, k, ...this.o.hear(k) });
     }
-    if (star) this.tune(dt, star);
+    if (lucky) this.tune(dt, lucky);
     if (!tick || !this.on) return;
     // the nearest karts sound; one that already does stays a bit longer
     const rank = (x: { pid: string; dist: number }) =>
@@ -181,7 +183,7 @@ export class KartSound {
     const own = pid === this.o.me;
     const to = (p: AudioParam, x: number, s = 0.05) => p.setTargetAtTime(x, t, s);
     const speed = k.air ? Math.hypot(k.v[0], k.v[2]) : k.vx;
-    const boost = k.boostT > 0 || k.starT > 0;
+    const boost = k.boostT > 0 || k.rainbowT > 0;
     // in the air the wheels turn freely; the tone is never quite steady
     let hz = engineHz(speed, boost) * (k.air ? 1.12 : 1) * (1 + (Math.random() - 0.5) * 0.03);
     // passing by: a bit more than the real Doppler effect
@@ -268,8 +270,8 @@ export class KartSound {
       case 'land':
         this.thump(bus, 0.7);
         break;
-      case 'star':
-        this.starWait = this.starNote = 0;
+      case 'rainbow':
+        this.rainbowWait = this.rainbowNote = 0;
         break;
       case 'shield':
         a.tone({ freq: 420, slide: 1260, t, dur: 0.28, wave: 'sine', vol: 0.2, bus });
@@ -280,13 +282,13 @@ export class KartSound {
     }
   }
 
-  /** While somebody near has a star. */
+  /** While somebody near has a rainbow. */
   private tune(dt: number, v: Voice) {
-    this.starWait -= dt;
-    if (this.starWait > 0) return;
-    this.starWait = 0.11;
+    this.rainbowWait -= dt;
+    if (this.rainbowWait > 0) return;
+    this.rainbowWait = 0.11;
     const a = this.audio;
-    const n = STAR_TUNE[this.starNote++ % STAR_TUNE.length];
+    const n = RAINBOW_TUNE[this.rainbowNote++ % RAINBOW_TUNE.length];
     a.tone({ freq: 523 * 2 ** (n / 12), dur: 0.1, wave: a.pulse25, vol: 0.09, bus: v.mix });
   }
 
@@ -346,6 +348,45 @@ export class KartSound {
         a.tone({ freq: 300, slide: 1300, dur: 0.5, wave: 'sawtooth', vol: 0.12, bus });
       }
     });
+  }
+
+  /**
+   * Somebody used a rocket or oil (`now`: ms since the start signal): the bazooka unfolds, and the
+   * shot comes when it fires. `own`: the unfolding was already heard when the button was pressed.
+   */
+  launch(h: Hazard, now: number, hear: () => Heard, own = false) {
+    if (h.kind === 'oil') return this.shot('oil', hear());
+    if (!own) this.unfold(hear());
+    setTimeout(() => this.shot('rocket', hear()), Math.max(0, h.t0 - now));
+  }
+
+  /** A bazooka unfolds. */
+  unfold(at: Heard) {
+    this.at(at, (bus) => {
+      const a = this.audio;
+      const t = a.ctx!.currentTime;
+      [0, 0.09, 0.18].forEach((d, i) =>
+        a.tone({ freq: 240 + 130 * i, t: t + d, dur: 0.05, wave: 'square', vol: 0.14, bus }),
+      );
+      a.noise({ t: t + 0.27, dur: 0.06, vol: 0.4, lp: 3500, bus });
+    });
+  }
+
+  /** A rocket is after the own kart, `metres` away (null: none): beeps, faster and faster. */
+  warn(dt: number, metres: number | null) {
+    if (metres === null) {
+      this.warnWait = 0;
+      return;
+    }
+    this.warnWait -= dt;
+    if (this.warnWait > 0) return;
+    this.warnWait = 0.09 + Math.min(1, metres / 90) * 0.4;
+    if (this.live) this.audio.tone({ freq: 1320, dur: 0.05, wave: 'square', vol: 0.12 });
+  }
+
+  /** The own rocket or oil got somebody. */
+  gotcha() {
+    if (this.live) this.audio.seq([72, 79, 88], { step: 0.06, wave: 'pulse', vol: 0.15 });
   }
 
   boom(at: Heard) {

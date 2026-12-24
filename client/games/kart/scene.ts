@@ -1,11 +1,11 @@
 /**
  * Vollgas – the 3D scene, shared by the phones (chase camera behind the own kart) and the TV
- * (chase camera on the leader): the track ribbon with kerbs, grass, barriers, boost arrows and
- * the start line, the landscape around it, item boxes, rockets, oil and the karts with their
- * drivers (the players' pixel avatars).
+ * (chase camera on the leader): the static world (world.ts), item boxes, rockets, oil, skid marks
+ * (skid.ts) and the karts (model.ts) with their drivers: the players' pixel avatars, who sit at the
+ * wheel and turn round to the camera for an emote.
  *
- * The whole static track is one mesh (one draw call, at night a second one that glows); the boost
- * pads are a few glowing meshes of their own, animated by their materials. Karts: model.ts.
+ * The whole static track is one mesh (one draw call, and one for what glows); the boost pads are a
+ * few glowing meshes of their own, animated by their materials.
  */
 import {
   Billboard,
@@ -19,33 +19,54 @@ import {
   Stage3D,
   pixelDot,
   rgbOf,
-  shade,
   shakeCamera,
+  softDot,
   type Geometry3D,
-  type RGB,
 } from '/js/common/3d/index.js';
 import { ParticleSystem3D } from '/js/common/3d/pixi3d-extras.js';
 import type { Look } from '/js/common/pixel.js';
+import { HeadEmotes } from '/js/common/head-emotes.js';
 import { Shake } from '/js/common/shake.js';
-import { KartModel, PIPES, wheelGeometry } from './model.js';
-import { DS, newFrame, F_LOOP, type Frame, type Track } from '/shared/games/kart/track.js';
+import {
+  barrelGeometry,
+  bazookaGeometry,
+  KartModel,
+  PIPES,
+  rocketGeometry,
+  wheelGeometry,
+} from './model.js';
+import { SkidMarks, type Skid } from './skid.js';
+import { CHEVRONS, landGeometry, padGeometry, trackGeometry } from './world.js';
+import { newFrame, type Track } from '/shared/games/kart/track.js';
 import { newPose, poseOf, type Kart } from '/shared/games/kart/physics.js';
-import { hazardAt, type Hazard } from '/shared/games/kart.js';
+import { BAZOOKA_S } from '/shared/games/kart/bazooka.js';
+import { hazardAt, ROCKET_LOAD_MS, type Hazard, type RaceTeam } from '/shared/games/kart.js';
+import { turnAt } from '/shared/avatar/rig.js';
+import type { Emote } from '/shared/protocol.js';
 
 export interface Driver3D {
   pid: string;
   name: string;
+  /** the kart's body and the name tag (in a team race: the team's) */
   color: number;
+  /** in a team race: the driver's own colour, on nose, seat and wing */
+  accent?: number;
   look: Look;
 }
 
 const MT_COLORS = [0xf4f0ff, 0x4a8cff, 0xff9a3c, 0xb36bff];
-/** chevrons of a boost pad: the light runs along them */
-const CHEVRONS = 6;
 /** a trick: once around in this time (s) */
 const TRICK_S = 0.55;
 /** sparks, smoke and dust only for karts this close to the camera (m) */
 const DUST_DIST = 45;
+/** an emote: the driver looks round for this long (s) */
+const LOOK_S = 2;
+/** … and shows over the driver up to this far away (m) */
+const EMOTE_DIST = 60;
+/** a rocket needs this long (s) from the muzzle to its way along the road */
+const MUZZLE_S = 0.3;
+/** a puff of rocket smoke every … m */
+const SMOKE_STEP = 0.7;
 
 interface KartNode {
   node: Container3D;
@@ -63,6 +84,54 @@ interface KartNode {
   /** parts of a particle left over from the last frame */
   dust: number;
   wasAir: boolean;
+  /** the bazooka: seconds since the button (past BAZOOKA_S: folded away) */
+  bazT: number;
+  /** the muzzle and the driver's head in the world */
+  muzzle: P3;
+  head: P3;
+  /** metres from the camera */
+  dist: number;
+  /** the emote the driver acts out, and for how long already (s) */
+  emote: Emote | null;
+  emoteT: number;
+}
+
+interface P3 {
+  x: number;
+  y: number;
+  z: number;
+}
+
+interface HazardNode {
+  node: Container3D;
+  h: Hazard;
+  /** rocket: where it was, and the metres since the last puff of smoke */
+  at: P3 | null;
+  way: number;
+  flame?: Mesh3D;
+  puddle?: Mesh3D;
+  barrel?: Mesh3D;
+}
+
+const hex = (c: string | undefined) => parseInt((c || '#ff4f9a').slice(1, 7), 16);
+
+/** The drivers of a race; in a team race their karts have the team's colour, with their own on it. */
+export function driversOf(
+  order: string[],
+  teams: RaceTeam[],
+  player: (pid: string) => Look & { name: string; color: string },
+): Driver3D[] {
+  return order.map((pid) => {
+    const p = player(pid);
+    const team = teams.find((tm) => tm.members.includes(pid));
+    return {
+      pid,
+      name: p.name,
+      look: p,
+      color: hex(team?.color ?? p.color),
+      ...(team ? { accent: hex(p.color) } : {}),
+    };
+  });
 }
 
 /** Where a kart is heard from the camera: metres, and −1 left … 1 right. */
@@ -77,12 +146,6 @@ function hue(h: number): number {
     Math.round(255 * Math.max(0, Math.min(1, Math.abs(((((h + o) % 1) + 1) % 1) * 6 - 3) - 1)));
   return (c(0) << 16) | (c(2 / 3) << 8) | c(1 / 3);
 }
-
-/** The surface of the ribbon at any s: a point `h` above it. */
-const onRoad = (t: Track, f: Frame, s: number, d: number, h: number) => {
-  const p = t.toWorld(s, d, h, f);
-  return [p.x, p.y, p.z];
-};
 
 /** A rotation (basis: x = left, y = up, z = forward) as a quaternion. */
 function quatOf(
@@ -122,259 +185,6 @@ function quatOf(
   return [(m02 + m20) / s, (m12 + m21) / s, 0.25 * s, (m10 - m01) / s];
 }
 
-/** a quad a-b-c-d with one normal */
-function quad(g: Geo, a: number[], b: number[], c: number[], d: number[], n: number[], col: RGB) {
-  const i = g.vert(a[0], a[1], a[2], n, col);
-  g.vert(b[0], b[1], b[2], n, col);
-  g.vert(c[0], c[1], c[2], n, col);
-  g.vert(d[0], d[1], d[2], n, col);
-  g.idx.push(i, i + 1, i + 2, i, i + 2, i + 3);
-}
-
-/** mulberry32 */
-function rng(seed: number) {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
-/** Does another part of the track pass under sample i (a bridge)? */
-function roadBelow(t: Track, i: number): boolean {
-  for (let j = 0; j < t.n; j += 2) {
-    const along = Math.abs(((j - i + t.n * 1.5) % t.n) - t.n / 2);
-    if (along < 60 || t.py[j] > t.py[i] - 2) continue;
-    if (Math.hypot(t.px[j] - t.px[i], t.pz[j] - t.pz[i]) < t.wall + 1.2) return true;
-  }
-  return false;
-}
-
-/**
- * The static track: ribbon, kerbs, grass, barriers, start line and arch, pillars. What glows at
- * night (kerbs, barriers, centre line) goes into `glow`.
- */
-function trackGeometry(t: Track): { solid: Geometry3D; glow: Geometry3D | null } {
-  const g = new Geo();
-  const th = t.def.theme;
-  const lit = th.night ? new Geo() : g;
-  const asphalt = rgbOf(th.night ? 0x3a3560 : 0x55505f),
-    asphalt2 = rgbOf(th.night ? 0x423d6c : 0x5d5868),
-    grass = rgbOf(th.grass),
-    red = rgbOf(0xff4057),
-    white = rgbOf(0xf4f0ff),
-    wallA = rgbOf(th.wall[0]),
-    wallB = rgbOf(th.wall[1]),
-    pillar = rgbOf(0x8a7cc0);
-  const n = t.n;
-  const step = 2; // samples per strip (1 m)
-  const at = (i: number, d: number, h: number) => {
-    const j = i % n;
-    return [
-      t.px[j] + t.bx[j] * d + t.ux[j] * h,
-      t.py[j] + t.by[j] * d + t.uy[j] * h,
-      t.pz[j] + t.bz[j] * d + t.uz[j] * h,
-    ];
-  };
-  const up = (i: number) => {
-    const j = i % n;
-    return [t.ux[j], t.uy[j], t.uz[j]];
-  };
-  const strip = (i: number, d0: number, d1: number, h: number, col: RGB, to = g) =>
-    quad(to, at(i, d0, h), at(i, d1, h), at(i + step, d1, h), at(i + step, d0, h), up(i), col);
-  const R = t.road,
-    K = R + 0.7,
-    W = t.wall;
-  for (let i = 0; i < n; i += step) {
-    const m = (i * DS) | 0;
-    strip(i, -R, R, 0, m % 8 < 4 ? asphalt : asphalt2);
-    // centre line dashes
-    if (m % 6 < 3) strip(i, -0.12, 0.12, 0.015, white, lit);
-    // kerbs
-    const kc = m % 4 < 2 ? red : white;
-    strip(i, R, K, 0.03, kc, lit);
-    strip(i, -K, -R, 0.03, kc, lit);
-    strip(i, K, W, 0, grass);
-    strip(i, -W, -K, 0, grass);
-    // barriers
-    const wc = m % 8 < 4 ? wallA : wallB;
-    for (const side of [1, -1]) {
-      const d = side * W;
-      const j = i % n;
-      const nn = [-t.bx[j] * side, -t.by[j] * side, -t.bz[j] * side];
-      quad(lit, at(i, d, 0), at(i + step, d, 0), at(i + step, d, 0.9), at(i, d, 0.9), nn, wc);
-      strip(i, d - 0.25 * side, d + 0.25 * side, 0.9, shade(wc, 0.8), lit);
-    }
-    // pillars under raised road (not in loops)
-    if (m % 12 === 0 && !(t.flags[i % n] & F_LOOP)) {
-      const p = at(i, 0, -0.2);
-      const ground = t.minY - 0.4;
-      if (p[1] - ground > 1.2 && !roadBelow(t, i % n))
-        g.box(p[0] - 0.5, ground, p[2] - 0.5, p[0] + 0.5, p[1], p[2] + 0.5, pillar);
-    }
-  }
-  // start line
-  for (let r = 0; r < 2; r++)
-    for (let c = 0; c < 8; c++) {
-      const i = r * 2;
-      const d0 = -R + (c * 2 * R) / 8,
-        d1 = -R + ((c + 1) * 2 * R) / 8;
-      quad(
-        g,
-        at(i, d0, 0.02),
-        at(i, d1, 0.02),
-        at(i + 2, d1, 0.02),
-        at(i + 2, d0, 0.02),
-        up(i),
-        (r + c) % 2 ? white : rgbOf(0x140c1c),
-      );
-    }
-  // the start arch: two posts and a chequered banner
-  const f = newFrame();
-  const S = 3,
-    H = 4.6;
-  const arch = (d0: number, d1: number, h0: number, h1: number, s0: number, s1: number, c: RGB) => {
-    const q = (s: number, d: number, h: number) => onRoad(t, f, s, d, h);
-    g.poly([q(s0, d0, h0), q(s0, d1, h0), q(s0, d1, h1), q(s0, d0, h1)], c);
-    g.poly([q(s1, d0, h0), q(s1, d1, h0), q(s1, d1, h1), q(s1, d0, h1)], c);
-    g.poly([q(s0, d0, h0), q(s1, d0, h0), q(s1, d0, h1), q(s0, d0, h1)], shade(c, 0.8));
-    g.poly([q(s0, d1, h0), q(s1, d1, h0), q(s1, d1, h1), q(s0, d1, h1)], shade(c, 0.8));
-    g.poly([q(s0, d0, h0), q(s0, d1, h0), q(s1, d1, h0), q(s1, d0, h0)], shade(c, 0.6));
-  };
-  for (const side of [1, -1]) arch(side * W - 0.3, side * W + 0.3, 0, H + 1.3, S, S + 0.6, wallA);
-  const cells = 20;
-  for (let r = 0; r < 2; r++)
-    for (let c = 0; c < cells; c++)
-      arch(
-        -W + (c * 2 * W) / cells,
-        -W + ((c + 1) * 2 * W) / cells,
-        H + r * 0.6,
-        H + (r + 1) * 0.6,
-        S + 0.1,
-        S + 0.5,
-        (r + c) % 2 ? white : rgbOf(0x140c1c),
-      );
-  return { solid: g.build(), glow: lit === g ? null : lit.build() };
-}
-
-/**
- * The boost pads. `plate`: a dark bed with bright edges; `chevrons[i]`: the i-th arrow of every pad
- * (one mesh each, so the light can run along them); `curtain`: a sheet of light along both sides,
- * seen from far away.
- */
-function padGeometry(t: Track) {
-  const f = newFrame();
-  const plate = new Geo(),
-    curtain = new Geo(),
-    chevrons = Array.from({ length: CHEVRONS }, () => new Geo());
-  const bed = rgbOf(0x3a1020),
-    edge = rgbOf(0xffb020),
-    arrow = rgbOf(0xffffff);
-  const ST = 0.5;
-  for (const p of t.pads) {
-    const mid = (p.d0 + p.d1) / 2;
-    const flat = (g: Geo, s: number, d0: number, d1: number, h: number, c: RGB) =>
-      g.poly(
-        [
-          onRoad(t, f, s, d0, h),
-          onRoad(t, f, s, d1, h),
-          onRoad(t, f, s + ST, d1, h),
-          onRoad(t, f, s + ST, d0, h),
-        ],
-        c,
-      );
-    for (let s = p.s0; s < p.s1 - 0.01; s += ST) {
-      flat(plate, s, p.d0, p.d1, 0.02, bed);
-      flat(plate, s, p.d0, p.d0 + 0.22, 0.03, edge);
-      flat(plate, s, p.d1 - 0.22, p.d1, 0.03, edge);
-      for (const d of [p.d0, p.d1])
-        curtain.poly(
-          [
-            onRoad(t, f, s, d, 0),
-            onRoad(t, f, s + ST, d, 0),
-            onRoad(t, f, s + ST, d, 1.5),
-            onRoad(t, f, s, d, 1.5),
-          ],
-          edge,
-        );
-    }
-    const len = (p.s1 - p.s0) / CHEVRONS,
-      hw = (p.d1 - p.d0) / 2 - 0.35;
-    chevrons.forEach((g, i) => {
-      const s = p.s0 + i * len;
-      for (const side of [1, -1])
-        g.poly(
-          [
-            onRoad(t, f, s, mid + side * hw, 0.045),
-            onRoad(t, f, s + len * 0.55, mid + side * hw, 0.045),
-            onRoad(t, f, s + len * 1.25, mid, 0.045),
-            onRoad(t, f, s + len * 0.7, mid, 0.045),
-          ],
-          arrow,
-        );
-    });
-  }
-  return {
-    plate: plate.build(),
-    curtain: curtain.build(),
-    chevrons: chevrons.map((g) => g.build()),
-  };
-}
-
-/** Ground, trees and rocks around the track. */
-function landGeometry(t: Track): Geometry3D {
-  const g = new Geo();
-  const th = t.def.theme;
-  const b = t.box;
-  const M = 160;
-  const y = t.minY - 0.4;
-  g.poly(
-    [
-      [b.x0 - M, y, b.z0 - M],
-      [b.x0 - M, y, b.z1 + M],
-      [b.x1 + M, y, b.z1 + M],
-      [b.x1 + M, y, b.z0 - M],
-    ],
-    rgbOf(th.ground),
-  );
-  const rnd = rng(t.L | 0);
-  const far = (x: number, z: number, r: number) => {
-    for (let i = 0; i < t.n; i += 6) {
-      const dx = t.px[i] - x,
-        dz = t.pz[i] - z;
-      if (dx * dx + dz * dz < r * r) return false;
-    }
-    return true;
-  };
-  const leaf = th.night
-    ? [rgbOf(0x3a2f8a), rgbOf(0x6a2f8a), rgbOf(0x1f5f8a)]
-    : [rgbOf(0x3f9e2c), rgbOf(0x6fdc4a), rgbOf(0x1fa39a)];
-  let placed = 0;
-  for (let k = 0; k < 900 && placed < 170; k++) {
-    const x = b.x0 - 60 + rnd() * (b.x1 - b.x0 + 120);
-    const z = b.z0 - 60 + rnd() * (b.z1 - b.z0 + 120);
-    if (!far(x, z, t.wall + 5)) continue;
-    placed++;
-    const s = 0.8 + rnd() * 0.9;
-    if (rnd() < 0.8) {
-      g.box(
-        x - 0.25 * s,
-        y,
-        z - 0.25 * s,
-        x + 0.25 * s,
-        y + 1.2 * s,
-        z + 0.25 * s,
-        rgbOf(0x8a5a2c),
-      );
-      g.cone(x, y + 1 * s, z, 1.6 * s, 0, 3.6 * s, 6, leaf[k % 3], rnd() * 3);
-    } else g.cone(x, y, z, 1.4 * s, 0.4 * s, 1.1 * s, 5, rgbOf(0x8a7cc0), rnd() * 3);
-  }
-  return g.build();
-}
-
 /** The item box: a cube with stripes. */
 function boxGeometry(): Geometry3D {
   const g = new Geo();
@@ -384,23 +194,24 @@ function boxGeometry(): Geometry3D {
   return g.build();
 }
 
-function rocketGeometry(): Geometry3D {
-  const g = new Geo();
-  g.box(-0.18, -0.18, -0.6, 0.18, 0.18, 0.4, rgbOf(0xff4057), rgbOf(0xff9a9a));
-  g.box(-0.1, -0.1, 0.4, 0.1, 0.1, 0.7, rgbOf(0xf4f0ff));
-  g.box(-0.35, -0.04, -0.6, 0.35, 0.04, -0.35, rgbOf(0x3e2d72));
-  return g.build();
-}
-
+/** The oil: a dark puddle with a shimmering rim, so it stands out on dark asphalt. */
 function oilGeometry(): Geometry3D {
   const g = new Geo();
-  const pts: number[][] = [];
-  for (let i = 0; i < 9; i++) {
-    const a = (-i / 9) * Math.PI * 2;
-    const r = 1.6 + Math.sin(i * 2.7) * 0.35;
-    pts.push([Math.cos(a) * r, 0, Math.sin(a) * r]);
-  }
-  g.poly(pts, rgbOf(0x140c1c));
+  const blob = (r: number, h: number, c: number, x = 0, z = 0) =>
+    g.poly(
+      Array.from({ length: 11 }, (_, i) => {
+        const a = (-i / 11) * Math.PI * 2;
+        const q = r * (1 + Math.sin(i * 2.7) * 0.16);
+        return [x + Math.cos(a) * q, h, z + Math.sin(a) * q];
+      }),
+      rgbOf(c),
+    );
+  blob(1.85, 0, 0x8a5cff);
+  blob(1.7, 0.012, 0x2a8ad8);
+  blob(1.58, 0.024, 0x120a1a);
+  blob(0.5, 0.036, 0x4a3a8a, 0.5, 0.45);
+  blob(0.32, 0.048, 0x3ee0d0, 0.55, 0.5);
+  blob(0.26, 0.036, 0xb0508a, -0.7, -0.35);
   return g.build();
 }
 
@@ -421,13 +232,17 @@ export class KartScene {
   track: Track;
   karts = new Map<string, KartNode>();
   boxMeshes = new Map<number, Mesh3D>();
-  hazMeshes = new Map<number, Mesh3D>();
+  hazNodes = new Map<number, HazardNode>();
   fx!: Effects;
   sparks!: ParticleSystem3D;
+  smoke!: ParticleSystem3D;
+  private skids!: SkidMarks;
+  private heads = new HeadEmotes();
   private pads: { chevrons: FlatMaterial[]; curtain: FlatMaterial } | null = null;
   private shake = new Shake();
   root!: Container3D;
-  geos: { rocket?: Geometry3D; oil?: Geometry3D } = {};
+  private geos!: Record<'rocket' | 'oil' | 'barrel' | 'flame', Geometry3D>;
+  private flat!: FlatMaterial;
   mat!: PhongMaterial;
   /** camera state */
   cam = { x: 0, y: 0, z: 0, ux: 0, uy: 1, uz: 0, lx: 1, ly: 0, lz: 0, slip: 0, init: false };
@@ -475,20 +290,12 @@ export class KartScene {
       doubleSided: true,
     });
     this.mat = mat;
-    root.addChild(new Mesh3D({ geometry: landGeometry(this.track), material: mat }));
-    const { solid, glow } = trackGeometry(this.track);
-    root.addChild(new Mesh3D({ geometry: solid, material: mat }));
-    if (glow)
-      root.addChild(
-        new Mesh3D({
-          geometry: glow,
-          material: new FlatMaterial({
-            baseColor: 0xffffff,
-            vertexColors: true,
-            doubleSided: true,
-          }),
-        }),
-      );
+    this.flat = new FlatMaterial({ baseColor: 0xffffff, vertexColors: true, doubleSided: true });
+    for (const { solid, glow } of [landGeometry(this.track), trackGeometry(this.track)]) {
+      root.addChild(new Mesh3D({ geometry: solid, material: mat }));
+      if (glow) root.addChild(new Mesh3D({ geometry: glow, material: this.flat }));
+    }
+    this.skids = new SkidMarks(root, this.track);
     this.buildPads(root);
     this.fx = new Effects(root);
     this.sparks = new ParticleSystem3D({
@@ -505,6 +312,23 @@ export class KartScene {
       gravity: 9,
       drag: 0.5,
     });
+    this.smoke = new ParticleSystem3D({
+      parent: root,
+      texture: softDot(),
+      capacity: 260,
+      emitRate: 0,
+      blendMode: 'normal',
+      life: [0.5, 1.1],
+      speed: [0.1, 0.7],
+      size: [0.3, 0.5],
+      sizeEnd: [1, 1.6],
+      alpha: 0.75,
+      alphaEnd: 0,
+      color: 0xfff0d8,
+      colorEnd: 0x8a84a0,
+      gravity: -0.5,
+      drag: 1.5,
+    });
     const bg = boxGeometry();
     const boxMat = new PhongMaterial({ baseColor: 0xffffff, vertexColors: true, shininess: 30 });
     const f = newFrame();
@@ -515,8 +339,6 @@ export class KartScene {
       root.addChild(m);
       this.boxMeshes.set(b.id, m);
     }
-    this.geos.rocket = rocketGeometry();
-    this.geos.oil = oilGeometry();
     const flameGeo = new Geo();
     // two cones into each other, the tip at the back
     for (const [r, l, c] of [
@@ -536,12 +358,23 @@ export class KartScene {
         );
       }
     const flameG = flameGeo.build();
+    this.geos = {
+      rocket: rocketGeometry(),
+      oil: oilGeometry(),
+      barrel: barrelGeometry(),
+      flame: flameG,
+    };
     const sparkG = new SphereGeometry({ radius: 0.075, widthSegments: 6, heightSegments: 4 });
     const shieldG = new SphereGeometry({ radius: 1.3, widthSegments: 14, heightSegments: 10 });
-    const wheelG = wheelGeometry();
+    const shapes = {
+      wheel: wheelGeometry(),
+      bazooka: bazookaGeometry(),
+      rocket: this.geos.rocket,
+      flash: sparkG,
+    };
     for (const d of this.o.drivers) {
       const node = new Container3D();
-      const model = new KartModel(d.color, mat, wheelG);
+      const model = new KartModel(d, mat, shapes);
       const flames = PIPES.map((p) => {
         const m = new Mesh3D({
           geometry: flameG,
@@ -590,6 +423,12 @@ export class KartScene {
         yaw: 0,
         dust: 0,
         wasAir: false,
+        bazT: BAZOOKA_S,
+        muzzle: { x: 0, y: 0, z: 0 },
+        head: { x: 0, y: 0, z: 0 },
+        dist: 0,
+        emote: null,
+        emoteT: 0,
       });
       if (d.pid !== this.o.me) this.stage.tags.add(d.pid, d.name, { color: d.color });
     }
@@ -642,6 +481,7 @@ export class KartScene {
     const hidden = !k || k.fallT > 0 || (k.ghostT > 0 && Math.floor(this.t * 12) % 2 === 0);
     n.node.visible = !hidden;
     if (!k || hidden) {
+      this.tracks(pid, k ?? null, 0);
       n.driver.set(null);
       this.stage.tags.place(pid, null);
       return;
@@ -680,7 +520,7 @@ export class KartScene {
     const q = quatOf(lx, ly, lz, ux, uy, uz, fx, fy, fz);
     n.node.quaternion.set(q[0], q[1], q[2], q[3]);
     const beta = k.air ? 0 : Math.atan2(k.vy, Math.max(3, k.vx));
-    const boost = k.boostT > 0 || k.starT > 0;
+    const boost = k.boostT > 0 || k.rainbowT > 0;
     n.model.update(dt, {
       v: k.air ? Math.hypot(k.v[0], k.v[2]) : k.vx,
       steer: Math.max(-0.5, Math.min(0.5, k.drift ? beta * 1.2 : k.r * 0.45)),
@@ -699,19 +539,36 @@ export class KartScene {
       if (sp) s.scale.set(0.6 + Math.random() * 0.7 + k.driftLvl * 0.3);
     }
     if (sp) n.sparkMat.baseColor = MT_COLORS[k.driftLvl];
-    n.shield.visible = k.shieldT > 0 || k.starT > 0;
+    n.shield.visible = k.shieldT > 0 || k.rainbowT > 0;
     if (n.shield.visible) {
-      n.shieldMat.baseColor = k.starT > 0 ? hue(this.t * 1.6) : 0x3ee0d0;
-      n.shieldMat.alpha = k.starT > 0 ? 0.42 : 0.3;
+      n.shieldMat.baseColor = k.rainbowT > 0 ? hue(this.t * 1.6) : 0x3ee0d0;
+      n.shieldMat.alpha = k.rainbowT > 0 ? 0.42 : 0.3;
     }
     const far = Math.hypot(this.cam.x - x, this.cam.y - y, this.cam.z - z);
     if (far < DUST_DIST) this.dust(n, k, dt, { x, y, z }, [lx, ly, lz], [fx, fy, fz], [ux, uy, uz]);
     n.wasAir = k.air;
-    // the driver sits in the seat and tilts with it (upside down in a loop)
+    this.tracks(pid, k, around);
+    // the bazooka: fires with a cloud
+    const loading = n.bazT < ROCKET_LOAD_MS / 1000;
+    n.bazT += dt;
+    n.model.bazooka(n.bazT);
+    // (the kart's left is +x of the model: the tube is on its right)
+    for (const [i, u, l, f] of [
+      ['x', ux, lx, fx],
+      ['y', uy, ly, fy],
+      ['z', uz, lz, fz],
+    ] as const)
+      n.muzzle[i] = n.node.position[i] + u * 0.94 - l * 0.42 + f * 0.5;
+    if (loading && n.bazT >= ROCKET_LOAD_MS / 1000) this.smoke.spawn(14, { position: n.muzzle });
+    // the driver sits in the seat and tilts with it (upside down in a loop); for an emote they turn
+    // round and rise a little
+    if (n.emote && (n.emoteT += dt) > LOOK_S) n.emote = null;
+    const look = n.emote ? turnAt(n.emoteT, LOOK_S) : 0;
+    const high = 0.32 + look * 0.16;
     const seat = {
-      x: x + ux * 0.32 - fx * 0.2,
-      y: y + uy * 0.32 - fy * 0.2,
-      z: z + uz * 0.32 - fz * 0.2,
+      x: x + ux * high - fx * 0.2,
+      y: y + uy * high - fy * 0.2,
+      z: z + uz * high - fz * 0.2,
     };
     const cam = this.stage.view.camera.position;
     n.driver.set({
@@ -721,8 +578,14 @@ export class KartScene {
       yaw: { fwd: { x: fx, y: fy, z: fz }, up: { x: ux, y: uy, z: uz } },
       eye: cam,
       dt,
+      clip: 'sit',
+      clipT: Math.max(-1, Math.min(1, k.drift ? beta * 2 : k.r * 1.1)),
+      look,
+      emote: look > 0.45 ? n.emote?.emotion : null,
     });
-    const dist = Math.hypot(cam.x - x, cam.y - y, cam.z - z);
+    const dist = (n.dist = Math.hypot(cam.x - x, cam.y - y, cam.z - z));
+    const above = pid === this.o.me ? 1.5 : 2;
+    n.head = { x: x + ux * above, y: y + uy * above, z: z + uz * above };
     this.stage.tags.place(
       pid,
       dist < 70 ? { x: x + ux * 1.6, y: y + uy * 1.6, z: z + uz * 1.6 } : null,
@@ -739,35 +602,178 @@ export class KartScene {
     }
   }
 
+  /** What the rear wheels leave on the ground (null: the kart isn't there). */
+  private tracks(pid: string, k: Kart | null, yaw: number) {
+    let mark: Skid | null = null;
+    if (k && !k.air && k.fallT <= 0 && k.hop <= 0) {
+      const slides = !!k.drift || k.spinT > 0 || k.tumbleT > 0 || (k.boostT > 0 && k.vx < 14);
+      if (k.rainbowT > 0) mark = { color: hue(this.t * 1.6), alpha: 0.75, half: 0.2 };
+      else if (k.offroad && k.vx > 3)
+        mark = { color: 0x3a2412, alpha: slides ? 0.6 : 0.35, half: 0.13 };
+      else if (slides && Math.abs(k.vx) + Math.abs(k.vy) > 3)
+        mark = { color: 0x08040c, alpha: 0.6, half: 0.13 };
+    }
+    const a = (k?.psi ?? 0) + yaw;
+    for (const side of [0.62, -0.62]) {
+      const id = `${pid}${side}`;
+      if (!k || !mark) this.skids.wheel(id, 0, 0, null);
+      else
+        this.skids.wheel(
+          id,
+          this.track.wrap(k.s - 0.8 * Math.cos(a) - side * Math.sin(a)),
+          k.d - 0.8 * Math.sin(a) + side * Math.cos(a),
+          mark,
+        );
+    }
+  }
+
+  /** The bazooka of a kart unfolds; `t`: since the button (s). Twice for one shot is fine. */
+  fire(pid: string, t = 0) {
+    const n = this.karts.get(pid);
+    if (n && n.bazT >= BAZOOKA_S) n.bazT = t;
+  }
+
+  /** Rockets and oil; `now`: server ms since the start signal. */
   setHazards(list: Iterable<Hazard>, now: number) {
     const seen = new Set<number>();
-    const f = newFrame();
     for (const h of list) {
-      const at = hazardAt(this.track, h, now);
-      if (!at) continue;
       seen.add(h.id);
-      let m = this.hazMeshes.get(h.id);
-      if (!m) {
-        m = new Mesh3D({
-          geometry: h.kind === 'rocket' ? this.geos.rocket! : this.geos.oil!,
-          material: this.mat,
-        });
-        this.root.addChild(m);
-        this.hazMeshes.set(h.id, m);
+      let n = this.hazNodes.get(h.id);
+      if (!n) {
+        n = this.hazardNode(h);
+        this.hazNodes.set(h.id, n);
+        if (h.kind === 'rocket') this.fire(h.owner, (now - h.t0 + ROCKET_LOAD_MS) / 1000);
       }
-      const p = this.track.toWorld(at.s, at.d, h.kind === 'rocket' ? 0.5 : 0.04, f);
-      m.position.set(p.x, p.y, p.z);
-      const lx = f.bx,
-        ly = f.by,
-        lz = f.bz;
-      const q = quatOf(lx, ly, lz, f.ux, f.uy, f.uz, f.tx, f.ty, f.tz);
-      m.quaternion.set(q[0], q[1], q[2], q[3]);
+      n.h = h;
+      const at = hazardAt(this.track, h, now);
+      n.node.visible = !!at;
+      if (!at) continue;
+      if (h.kind === 'rocket') this.flyRocket(n, at, (now - h.t0) / 1000);
+      else this.pourOil(n, at, (now - h.t0) / 1000);
     }
-    for (const [id, m] of this.hazMeshes)
+    for (const [id, n] of this.hazNodes)
       if (!seen.has(id)) {
-        m.destroy();
-        this.hazMeshes.delete(id);
+        // a rocket that found nobody
+        if (n.at && now > n.h.t0 + n.h.life - 100) this.fx.puff(n.at.x, n.at.y, n.at.z, 12);
+        n.node.destroy({ children: true });
+        this.hazNodes.delete(id);
       }
+  }
+
+  private hazardNode(h: Hazard): HazardNode {
+    const node = new Container3D();
+    const n: HazardNode = { node, h, at: null, way: 0 };
+    if (h.kind === 'rocket') {
+      const body = new Mesh3D({ geometry: this.geos.rocket, material: this.mat });
+      n.flame = new Mesh3D({ geometry: this.geos.flame, material: this.flat });
+      n.flame.position.set(0, 0, -0.5);
+      node.scale.set(1.35);
+      node.addChild(body, n.flame);
+    } else {
+      n.puddle = new Mesh3D({ geometry: this.geos.oil, material: this.flat });
+      n.barrel = new Mesh3D({ geometry: this.geos.barrel, material: this.mat });
+      node.addChild(n.puddle, n.barrel);
+    }
+    this.root.addChild(node);
+    return n;
+  }
+
+  /** From the muzzle of the bazooka onto its way along the road, nose first, with smoke. */
+  private flyRocket(n: HazardNode, at: { s: number; d: number }, age: number) {
+    const f = newFrame();
+    const p = this.track.toWorld(at.s, at.d, 0.65, f);
+    const from = this.karts.get(n.h.owner);
+    if (age < MUZZLE_S && from?.node.visible) {
+      const k = (age / MUZZLE_S) ** 2;
+      for (const i of ['x', 'y', 'z'] as const) p[i] = from.muzzle[i] * (1 - k) + p[i] * k;
+    }
+    let dir = [f.tx, f.ty, f.tz];
+    if (n.at) {
+      const go = [p.x - n.at.x, p.y - n.at.y, p.z - n.at.z];
+      const len = Math.hypot(go[0], go[1], go[2]);
+      if (len > 0.05 && len < 8) dir = go.map((x) => x / len);
+      for (n.way += Math.min(len, 8); n.way > SMOKE_STEP; n.way -= SMOKE_STEP) {
+        const k = Math.min(1, n.way / Math.max(len, 0.01));
+        this.smoke.spawn(1, {
+          position: { x: p.x - go[0] * k, y: p.y - go[1] * k, z: p.z - go[2] * k },
+        });
+      }
+    }
+    n.at = p;
+    n.node.position.set(p.x, p.y, p.z);
+    // left = up × nose, then up again square to both; it rolls as it flies
+    const u = [f.ux, f.uy, f.uz];
+    const x = (a: number[], b: number[]) => [
+      a[1] * b[2] - a[2] * b[1],
+      a[2] * b[0] - a[0] * b[2],
+      a[0] * b[1] - a[1] * b[0],
+    ];
+    let l = x(u, dir);
+    const len = Math.hypot(l[0], l[1], l[2]) || 1;
+    l = l.map((v) => v / len);
+    const w = x(dir, l);
+    const [c, s] = [Math.cos(this.t * 7), Math.sin(this.t * 7)];
+    const L = l.map((v, i) => v * c + w[i] * s),
+      U = w.map((v, i) => v * c - l[i] * s);
+    const q = quatOf(L[0], L[1], L[2], U[0], U[1], U[2], dir[0], dir[1], dir[2]);
+    n.node.quaternion.set(q[0], q[1], q[2], q[3]);
+    n.flame!.scale.set(1.3, 1.3, 1 + Math.random() * 0.8);
+  }
+
+  /** The barrel tips off the back of the kart, rolls aside, and the puddle spreads out of it. */
+  private pourOil(n: HazardNode, at: { s: number; d: number }, age: number) {
+    const f = newFrame();
+    const p = this.track.toWorld(at.s, at.d, 0.04, f);
+    n.node.position.set(p.x, p.y, p.z);
+    const q = quatOf(f.bx, f.by, f.bz, f.ux, f.uy, f.uz, f.tx, f.ty, f.tz);
+    n.node.quaternion.set(q[0], q[1], q[2], q[3]);
+    const fall = Math.min(1, age / 0.35),
+      roll = Math.min(1, age / 0.8);
+    const b = n.barrel!;
+    // it falls, hops once and comes to rest at the edge, its opening towards the puddle
+    const hop = fall < 1 ? 0.9 * (1 - fall * fall) : 0.25 * Math.max(0, Math.sin((age - 0.35) * 9));
+    b.position.set(-1.75 * roll, 0.3 + (age < 0.7 ? hop : 0), 1.6 - 1.2 * roll);
+    b.rotation.set((1 - roll) * 7, 0.35 * roll, (1 - fall) * 1.4);
+    const wide = Math.min(1, Math.max(0, (age - 0.2) / 0.6));
+    const k = 0.05 + 0.95 * (1 - (1 - wide) ** 3);
+    n.puddle!.scale.set(
+      k * (1 + 0.02 * Math.sin(this.t * 3)),
+      1,
+      k * (1 + 0.02 * Math.cos(this.t * 3)),
+    );
+  }
+
+  /**
+   * An emote over the driver, who turns round to the camera and acts it out. false: the kart isn't
+   * in the picture.
+   */
+  emote(layer: HTMLElement, pid: string, emote: Emote): boolean {
+    const n = this.karts.get(pid);
+    if (!n) return false;
+    n.emote = emote;
+    // (already looking round: just hold it a bit longer)
+    n.emoteT = n.emoteT > 0.3 && n.emoteT < LOOK_S - 0.3 ? 0.3 : 0;
+    if (!n.node.visible || n.dist > EMOTE_DIST || !this.stage.view.worldToScreen(n.head))
+      return false;
+    this.heads.show(layer, pid, emote);
+    return true;
+  }
+
+  private placeHeads() {
+    const { width, height } = this.stage.app.screen;
+    this.heads.update((pid, el) => {
+      const n = this.karts.get(pid);
+      if (!n) return null;
+      const p =
+        n.node.visible && n.dist < EMOTE_DIST ? this.stage.view.worldToScreen(n.head) : null;
+      if (!p) return 'hidden';
+      // smaller with the distance
+      el.style.setProperty(
+        '--head-emote',
+        `${Math.max(4, Math.min(14, 75 / n.dist)).toFixed(1)}vh`,
+      );
+      return [(p.x / width) * 100, (p.y / height) * 100];
+    });
   }
 
   /** Tyre smoke and sparks behind a drifting kart, dirt from the grass, a puff on landing. */
@@ -812,10 +818,10 @@ export class KartScene {
     }
   }
 
-  /** A rocket hits this kart; returns where that is heard. */
-  boom(k: Kart, big = false): Heard {
+  /** A rocket hits this kart (`size`: of the explosion); returns where that is heard. */
+  boom(k: Kart, size = 0.7): Heard {
     const p = poseOf(this.track, k, this.pose);
-    this.fx?.explode(p.x, p.y + 0.4, p.z, { size: big ? 1 : 0.7, scorch: false });
+    this.fx?.explode(p.x, p.y + 0.4, p.z, { size, scorch: false });
     return this.hearAt(p);
   }
 
@@ -924,14 +930,19 @@ export class KartScene {
   /** Called every frame (the caller's onFrame). */
   tick(dt: number) {
     this.t += dt;
-    this.fx?.update(dt);
+    if (!this.fx) return;
+    this.fx.update(dt);
     this.glowPads();
+    this.skids.update(dt);
+    this.placeHeads();
   }
 
   destroy() {
     // the particles step on pixi's shared ticker
     this.fx?.destroy();
     this.sparks?.destroy();
+    this.smoke?.destroy();
+    this.heads.clear();
     this.stage.destroy();
   }
 }

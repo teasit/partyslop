@@ -8,12 +8,24 @@ import {
 } from '/shared/games/kart.js';
 import { Kart, placeKart } from '/shared/games/kart/physics.js';
 import { packKart } from '/shared/games/kart/remote.js';
+import { teamPlacePts, teamRace, type RaceTeam } from '/shared/games/kart/teams.js';
 import { DS, F_LOOP } from '/shared/games/kart/track.js';
 import { getTrack } from '/shared/games/kart/tracks.js';
 
 type Race = Extract<KartHostView, { screen: 'race' }>;
 
-function raceView(ctx: PreviewCtx, track: string, goIn: number): Race {
+const TEAMS = [
+  { id: 0, name: 'Rot', color: '#ff4057' },
+  { id: 1, name: 'Blau', color: '#4a8cff' },
+];
+/** two teams, the players in turn */
+const teamsOf = (ctx: PreviewCtx): RaceTeam[] =>
+  TEAMS.map((tm, i) => ({
+    ...tm,
+    members: ctx.players.filter((_, j) => j % 2 === i).map((p) => p.id),
+  }));
+
+function raceView(ctx: PreviewCtx, track: string, goIn: number, teams: RaceTeam[] = []): Race {
   return {
     screen: 'race',
     key: 'race1',
@@ -23,11 +35,13 @@ function raceView(ctx: PreviewCtx, track: string, goIn: number): Race {
     laps: 3,
     goAt: ctx.now + goIn,
     order: ctx.players.map((p) => p.id),
+    teams,
     steer: 'tilt',
     items: true,
     boxes: {},
     hazards: [],
     scores: {},
+    teamScores: Object.fromEntries(teams.map((tm, i) => [tm.id, 13 + i])),
   };
 }
 
@@ -57,7 +71,7 @@ function tick(ctx: PreviewCtx, track: string, goIn: number, spread: number, from
         k.driftLvl = 2;
       }
       if (spread && i === 0) k.boostT = 1;
-      if (spread && i === 2) k.starT = 1;
+      if (spread && i === 2) k.rainbowT = 1;
       return packKart(k, -goIn);
     }),
     st: ctx.players.map((_, i) => [spread ? 1 : 0, i + 1, 0]),
@@ -74,6 +88,22 @@ export const fixtures: Fixtures<KartTypes> = {
       races: 2,
       laps: 3,
       steer: 'tilt',
+      items: true,
+      teams: [],
+    }),
+  },
+  teamintro: {
+    title: 'Intro of a team race',
+    players: 6,
+    view: (ctx) => ({
+      screen: 'intro',
+      key: 'intro',
+      endsAt: ctx.now + 12_000,
+      races: 2,
+      laps: 3,
+      steer: 'touch',
+      items: true,
+      teams: teamsOf(ctx),
     }),
   },
   grid: {
@@ -100,6 +130,43 @@ export const fixtures: Fixtures<KartTypes> = {
     view: (ctx) => raceView(ctx, 'looping', -40_000),
     events: (ctx) => [tick(ctx, 'looping', -40_000, 6, loopStart('looping'))],
   },
+  bay: {
+    title: 'A team race at the fork (Palmenbucht)',
+    players: 6,
+    view: (ctx) => raceView(ctx, 'palmen', -40_000, teamsOf(ctx)),
+    events: (ctx) => [tick(ctx, 'palmen', -40_000, 5, 125)],
+  },
+  lava: {
+    title: 'A jump over the lava (Vulkan)',
+    players: 6,
+    view: (ctx) => raceView(ctx, 'vulkan', -40_000),
+    events: (ctx) => [tick(ctx, 'vulkan', -40_000, 5, 470)],
+  },
+  teamresults: {
+    title: 'After a team race',
+    players: 6,
+    view: (ctx) => {
+      const results = ctx.players.map((p, i) => ({
+        pid: p.id,
+        place: i + 1,
+        time: 92_340 + i * 2870,
+        best: 29_870 + i * 410,
+        pts: teamPlacePts(i + 1, ctx.players.length),
+      }));
+      return {
+        screen: 'results',
+        key: 'res2',
+        race: 1,
+        races: 2,
+        track: 'palmen',
+        results,
+        totals: {},
+        teams: teamRace(results, teamsOf(ctx)),
+        endsAt: ctx.now + 12_000,
+        next: 'race',
+      };
+    },
+  },
   results: {
     title: 'After a race',
     players: 8,
@@ -117,6 +184,7 @@ export const fixtures: Fixtures<KartTypes> = {
         pts: PLACE_PTS[i] ?? 0,
       })),
       totals: Object.fromEntries(ctx.players.map((p, i) => [p.id, PLACE_PTS[i] ?? 0])),
+      teams: [],
       endsAt: ctx.now + 12_000,
       next: 'race',
     }),

@@ -1,19 +1,21 @@
 /**
  * Vollgas – the own kart of a phone (or of a bot, which is a virtual phone): steps the physics at
  * a fixed rate from the frame time, bumps into the other karts, drives through item boxes, gets
- * hit by rockets, oil and karts with a star, gets pulled along in a slipstream, uses items, counts
+ * hit by rockets, oil and karts with a rainbow, gets pulled along in a slipstream, uses items, counts
  * its own laps (for the display – the server counts the ones that matter) and sends its row ~20
  * times a second.
  *
  * Everything that only concerns the own kart happens here at once; the server is told afterwards.
  */
 import {
+  hazardAt,
   hazardHits,
   ITEM_USES,
   Laps,
   SEND_MS,
   SHIELD_S,
   BOX_RESPAWN_MS,
+  steerRocket,
   type Hazard,
   type Item,
   type KartMsg,
@@ -26,7 +28,7 @@ import {
   ITEM_BOOST,
   Kart,
   placeKart,
-  STAR_T,
+  RAINBOW_T,
   step,
   type Input,
 } from './physics.ts';
@@ -44,6 +46,8 @@ const TOW_MIN_V = 15;
 /** … for this long (s) gives a boost (s) */
 const TOW_S = 1.3;
 const TOW_BOOST = 0.8;
+/** … behind a teammate it charges this much faster */
+const TOW_MATE = 1.6;
 
 export interface RacerOptions {
   track: Track;
@@ -54,6 +58,8 @@ export interface RacerOptions {
   items: boolean;
   boxes: Record<number, number>;
   hazards: Hazard[];
+  /** a team race: my team – we don't hurt each other */
+  mates?: string[];
   send(msg: KartMsg): void;
 }
 
@@ -64,7 +70,9 @@ export class Racer {
   k = new Kart();
   others = new Map<string, RemoteKart>();
   boxes: Record<number, number>;
+  /** (own copies: a rocket is steered in place) */
   hazards = new Map<number, Hazard>();
+  mates: Set<string>;
   item: Item | null = null;
   uses = 0;
   /** waiting for the dice of a box (ms on the racer's clock) */
@@ -83,7 +91,7 @@ export class Racer {
   /** collected events of the own kart (physics EV_*, plus HIT_* below) for sounds and the HUD */
   ev = 0;
   /** what hit us last */
-  lastHit: { kind: 'rocket' | 'oil' | 'star'; by: string } | null = null;
+  lastHit: { kind: 'rocket' | 'oil' | 'rainbow'; by: string } | null = null;
   send: (msg: KartMsg) => void;
 
   constructor(o: RacerOptions) {
@@ -91,7 +99,8 @@ export class Racer {
     this.me = o.me;
     this.order = o.order;
     this.boxes = { ...o.boxes };
-    for (const h of o.hazards) this.hazards.set(h.id, h);
+    for (const h of o.hazards) this.hazards.set(h.id, { ...h });
+    this.mates = new Set(o.mates?.filter((pid) => pid !== o.me));
     this.totalLaps = o.laps;
     this.items = o.items;
     this.laps = new Laps(o.track.L);
@@ -129,39 +138,63 @@ export class Racer {
       step(t, k, input);
     }
     for (const [pid, r] of this.others)
-      if (r.has && bump(t, k, r.shown) && r.shown.starT > 0) this.rammed(pid);
+      if (r.has && bump(t, k, r.shown) && r.shown.rainbowT > 0 && !this.mates.has(pid))
+        this.rammed(pid);
+    for (const h of this.hazards.values()) steerRocket(t, h, now, dt, this.seen(h.to));
     this.slipstream(Math.min(dt, 0.1));
     if (!k.air && k.fallT <= 0) {
       if (this.items) this.checkBoxes(now);
       this.checkHazards(now);
     }
     for (const h of this.hazards.values()) if (now - h.t0 > h.life) this.hazards.delete(h.id);
-    if (!this.finished && k.fallT <= 0 && this.laps.see(k.air ? k.lastS : k.s))
+    if (!this.finished && k.fallT <= 0 && this.laps.see(t.progress(k.air ? k.lastS : k.s)))
       if (this.laps.lap >= this.totalLaps) this.finished = true;
     this.ev |= k.ev;
     k.ev = 0;
     this.maybeSend(now);
   }
 
-  /** Touched a kart with a star. */
+  /** Where I see a kart (null: nowhere). */
+  private seen(pid: string | null | undefined): { s: number; d: number } | null {
+    if (!pid) return null;
+    if (pid === this.me) return { s: this.k.air ? this.k.lastS : this.k.s, d: this.k.d };
+    const r = this.others.get(pid);
+    return r?.has ? r.shown : null;
+  }
+
+  /** The rocket that is after me: metres until it is here (null: none). */
+  threat(now: number): number | null {
+    let near: number | null = null;
+    for (const h of this.hazards.values()) {
+      if (h.to !== this.me || h.lost) continue;
+      const at = hazardAt(this.track, h, now);
+      // still in the bazooka: as far as it will be
+      const d = this.track.delta(at?.s ?? h.s, this.k.air ? this.k.lastS : this.k.s);
+      if (d > 0 && (near === null || d < near)) near = d;
+    }
+    return near;
+  }
+
+  /** Touched a kart with a rainbow. */
   rammed(by: string) {
     const k = this.k;
-    if (k.starT > 0 || k.spinT > 0 || k.tumbleT > 0) return;
+    if (k.rainbowT > 0 || k.spinT > 0 || k.tumbleT > 0) return;
     this.ev |= hurt(k, 'spin') ? HIT_HURT : HIT_BLOCKED;
-    this.lastHit = { kind: 'star', by };
+    this.lastHit = { kind: 'rainbow', by };
   }
 
   /** Close behind another kart: the pull charges, then it lets go with a boost. */
   slipstream(dt: number) {
     const k = this.k;
-    let on = false;
+    let on = 0;
     if (!k.air && k.fallT <= 0 && k.vx > TOW_MIN_V && k.boostT <= 0)
-      for (const { has, shown: o } of this.others.values()) {
+      for (const [pid, { has, shown: o }] of this.others) {
         if (!has || o.fallT > 0 || o.vx < TOW_MIN_V) continue;
-        const ahead = this.track.delta(k.s, o.s);
-        if (ahead > TOW_NEAR && ahead < TOW_FAR && Math.abs(o.d - k.d) < TOW_SIDE) on = true;
+        const ahead = this.track.apart(k.s, o.s);
+        if (ahead > TOW_NEAR && ahead < TOW_FAR && Math.abs(o.d - k.d) < TOW_SIDE)
+          on = Math.max(on, this.mates.has(pid) ? TOW_MATE : 1);
       }
-    k.tow = Math.max(0, Math.min(1, k.tow + (on ? dt / TOW_S : -dt * 1.5)));
+    k.tow = Math.max(0, Math.min(1, k.tow + (on ? (dt * on) / TOW_S : -dt * 1.5)));
     if (k.tow < 1) return;
     k.tow = 0;
     k.boostT = TOW_BOOST;
@@ -179,7 +212,7 @@ export class Racer {
       t = this.track;
     for (const b of t.boxes) {
       if ((this.boxes[b.id] ?? -Infinity) > now) continue;
-      if (Math.abs(t.delta(b.s, k.s)) > 1.4 || Math.abs(b.d - k.d) > 1.4) continue;
+      if (Math.abs(t.apart(b.s, k.s)) > 1.4 || Math.abs(b.d - k.d) > 1.4) continue;
       // gone here at once; the server says what is in it (or that somebody was faster)
       this.boxes[b.id] = now + BOX_RESPAWN_MS;
       if (!this.item && !this.rolling) this.rolling = true;
@@ -191,12 +224,13 @@ export class Racer {
   checkHazards(now: number) {
     const k = this.k;
     for (const h of this.hazards.values()) {
+      if (this.mates.has(h.owner)) continue;
       if (!hazardHits(this.track, h, now, this.me, k.s, k.d)) continue;
       this.hazards.delete(h.id);
       const took = hurt(k, h.kind === 'rocket' ? 'tumble' : 'spin');
       this.ev |= took ? HIT_HURT : HIT_BLOCKED;
       this.lastHit = { kind: h.kind, by: h.owner };
-      this.send({ a: 'hit', id: h.id });
+      this.send({ a: 'hit', id: h.id, ok: took });
     }
   }
 
@@ -207,7 +241,7 @@ export class Racer {
     const it = this.item;
     if (it === 'boost' || it === 'boost3') k.boostT = Math.max(k.boostT, ITEM_BOOST);
     if (it === 'shield') k.shieldT = SHIELD_S;
-    if (it === 'star') k.starT = STAR_T;
+    if (it === 'rainbow') k.rainbowT = RAINBOW_T;
     this.uses--;
     if (this.uses <= 0) this.item = null;
     this.ev |= HIT_USE;
@@ -216,7 +250,7 @@ export class Racer {
       s: Math.round((k.air ? k.lastS : k.s) * 10) / 10,
       d: Math.round(k.d * 10) / 10,
       v: Math.round(Math.max(0, k.vx) * 10) / 10,
-      t: Math.round(now),
+      at: Math.round(now),
     });
   }
 
@@ -230,7 +264,7 @@ export class Racer {
       });
     } else if (e.e === 'box') this.boxes[e.id] = e.at;
     else if (e.e === 'shot') {
-      if (now - e.h.t0 < e.h.life) this.hazards.set(e.h.id, e.h);
+      if (now - e.h.t0 < e.h.life) this.hazards.set(e.h.id, { ...e.h });
     } else if (e.e === 'gone') this.hazards.delete(e.id);
     else if (e.e === 'item') {
       this.rolling = false;

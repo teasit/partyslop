@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/ho
 import { useSignal } from '@preact/signals';
 import type { ComponentChildren } from 'preact';
 import { useCss, screenRouter } from '/js/common/ui.js';
-import { AvatarSprite, emoteImg } from '/js/common/pixel.js';
+import { AvatarSprite } from '/js/common/pixel.js';
 import {
   screen,
   useEmote,
@@ -32,9 +32,6 @@ type V<S extends View['screen']> = Extract<View, { screen: S }>;
 type Props<S extends View['screen']> = ScreenProps<V<S>, Api>;
 
 useCss('/games/blast/blast.css');
-
-/** how long an emote stays over a head */
-const EMOTE_MS = 2600;
 
 /**
  * TV of Bombenstimmung: one arena (wide) with the players beside it, or two arenas (A and B)
@@ -225,12 +222,7 @@ function Play({ data: x, api }: Props<'play'>) {
     for (const [i, s] of stages.current.entries()) {
       const box = labelEls.current[i];
       if (!box) continue;
-      const el = document.createElement('div');
-      el.className = 'bl-emote';
-      el.append(emoteImg(emote, 48));
-      box.append(el);
-      if (s.attach(pid, el, EMOTE_MS)) return true;
-      el.remove();
+      if (s.emote(box, pid, emote)) return true;
     }
     return false;
   });

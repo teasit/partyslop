@@ -1,7 +1,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'preact/hooks';
 import { useSignal, type Signal } from '@preact/signals';
 import { useCss, screenRouter } from '/js/common/ui.js';
-import { AvatarSprite, emoteImg } from '/js/common/pixel.js';
+import { AvatarSprite } from '/js/common/pixel.js';
 import { screen, useEmote, useGameEvent, type ScreenProps, useMusic } from '/js/ui/screen.js';
 import { Face, HostIntro, IconText } from '/js/ui/components.js';
 import { HordeStage, VIEW_H, VIEW_W, type Look } from './scene.js';
@@ -30,7 +30,6 @@ type Props<S extends View['screen']> = ScreenProps<V<S>, Api>;
 
 useCss('/games/horde/horde.css');
 
-const EMOTE_MS = 2600;
 /** how often the cards follow the ticks (ms) */
 const CARDS_MS = 100;
 
@@ -321,15 +320,7 @@ function Play({ data: x, api }: Props<'play'>) {
       else audio.noise({ t: 0, dur: 0.05, vol: w === 'smg' ? 0.05 : 0.08, hp: 1500, lp: 5000 });
     });
 
-  useEmote((pid, emote) => {
-    const el = document.createElement('div');
-    el.className = 'hd-emote';
-    el.append(emoteImg(emote, 48));
-    labelsEl.current!.append(el);
-    if (stage.current!.attach(pid, el, EMOTE_MS)) return true;
-    el.remove();
-    return false;
-  });
+  useEmote((pid, emote) => stage.current!.emote(labelsEl.current!, pid, emote));
 
   useGameEvent<HordeHostEvent>((e) => {
     const s = stage.current!;

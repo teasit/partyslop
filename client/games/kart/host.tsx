@@ -1,10 +1,13 @@
 import { h, clear } from '/js/common/dom.js';
 import { useCss, screenRouter } from '/js/common/ui.js';
 import { screen, type ScreenProps } from '/js/ui/screen.js';
-import { HostIntro } from '/js/ui/components.js';
-import { KartScene, type Driver3D } from './scene.js';
+import { HostIntro, TeamsBar } from '/js/ui/components.js';
+import { ItemLegend } from './items.js';
+import { driversOf, KartScene } from './scene.js';
 import { KartSound } from './sound.js';
 import {
+  ITEM_ICON,
+  steerRocket,
   type Hazard,
   type KartEvent,
   type KartHostView,
@@ -12,10 +15,12 @@ import {
   type Standing,
 } from '/shared/games/kart.js';
 import { getTrack } from '/shared/games/kart/tracks.js';
-import { newFrame, type Track } from '/shared/games/kart/track.js';
+import { teamRace, type TeamResult } from '/shared/games/kart/teams.js';
+import { F_GAP, newFrame, type Track } from '/shared/games/kart/track.js';
 import { RemoteKart } from '/shared/games/kart/remote.js';
 import type { Kart } from '/shared/games/kart/physics.js';
 import type { HostApi } from '/js/common/api.js';
+import type { Emote } from '/shared/protocol.js';
 
 type Api = HostApi<KartTypes>;
 type View = KartHostView;
@@ -67,10 +72,15 @@ function Intro({ data: d, api }: ScreenProps<V<'intro'>, Api>) {
         t(`kart.intro.${d.steer}`),
         t('kart.intro.rule2'),
         t('kart.intro.rule3'),
-        t('kart.intro.rule4'),
+        ...(d.teams.length ? [t('kart.intro.teams')] : []),
       ]}
+      aside={d.items ? <ItemLegend api={api} /> : undefined}
       info={t('kart.intro.mode', { races: d.races, laps: d.laps })}
-    />
+    >
+      {d.teams.length > 0 && (
+        <TeamsBar api={api} teams={d.teams.map((tm) => ({ ...tm, score: 0 }))} />
+      )}
+    </HostIntro>
   );
 }
 
@@ -94,6 +104,21 @@ function drawMap(c: HTMLCanvasElement, t: Track) {
     [9, 'rgba(20,12,28,.75)'],
     [5, '#c9bfe8'],
   ] as const) {
+    // the shortcuts: thinner, with the hole of a jump
+    g.lineWidth = w * 0.65;
+    g.strokeStyle = w === 5 ? '#ffd23f' : col;
+    for (const c of t.cuts) {
+      g.beginPath();
+      let pen = false;
+      for (let i = c.base; i < c.base + c.n; i += 4) {
+        const [x, y] = at(t.px[i], t.pz[i]);
+        const gap = (t.flags[i] & F_GAP) !== 0;
+        if (pen && !gap) g.lineTo(x, y);
+        else g.moveTo(x, y);
+        pen = !gap;
+      }
+      g.stroke();
+    }
     g.beginPath();
     for (let i = 0; i <= t.n; i += 4) {
       const j = i % t.n;
@@ -121,6 +146,7 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
   const stageBox = h('div.kt-tv');
   const big = h('div.kt-big');
   const board = h('div.kt-board');
+  const teamBar = h('div.kt-teams');
   const feed = h('div.kt-feed');
   const raceChip = h('div.kt-chip', t('kart.board.race', { n: d.race, total: d.races }));
   const trackChip = h('div.kt-chip', t(`kart.track.${d.track}`));
@@ -132,21 +158,13 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
       stageBox,
       big,
       h('div.kt-mapbox', mapC, dots),
-      h('div.kt-side', h('div.kt-top', raceChip, trackChip), board, feed),
+      h('div.kt-side', h('div.kt-top', raceChip, trackChip), teamBar, board, feed),
     ),
   );
   const at = drawMap(mapC, track);
   const dg = dots.getContext('2d')!;
 
-  const drivers: Driver3D[] = d.order.map((pid) => {
-    const p = api.player(pid);
-    return {
-      pid,
-      name: p.name,
-      color: parseInt((p.color || '#ff4f9a').slice(1, 7), 16),
-      look: p,
-    };
-  });
+  const drivers = driversOf(d.order, d.teams, (pid) => api.player(pid));
   const scene = new KartScene({ parent: stageBox, track, drivers, items: d.items, scale: 'auto' });
   const sound = new KartSound({
     audio,
@@ -156,13 +174,34 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
   });
   const karts = new Map(d.order.map((pid) => [pid, new RemoteKart(track)]));
   const boxes: Record<number, number> = { ...d.boxes };
-  const hazards = new Map<number, Hazard>(d.hazards.map((x) => [x.id, x]));
+  const hazards = new Map<number, Hazard>(d.hazards.map((x) => [x.id, { ...x }]));
   let standings: Standing[] = [];
   let focus = d.order[0];
   let focusAt = 0;
   const now = () => api.serverNow() - d.goAt;
 
+  const teamOf = (pid: string) => d.teams.find((tm) => tm.members.includes(pid));
+  /** The teams: the points so far and what the places right now would add. */
+  const drawTeams = () => {
+    if (!d.teams.length) return;
+    const now = teamRace(
+      d.order.map((pid, i) => ({ pid, place: standings[i]?.[1] ?? i + 1, time: null })),
+      d.teams,
+    );
+    clear(teamBar).append(
+      ...d.teams.map((tm) =>
+        h(
+          'div.kt-team',
+          { style: { '--c': tm.color } },
+          h('span.kt-name', tm.name),
+          h('span.kt-team-sum', String(d.teamScores[tm.id] ?? 0)),
+          h('span.kt-team-now', `+${now.find((x) => x.id === tm.id)?.places ?? 0}`),
+        ),
+      ),
+    );
+  };
   const drawBoard = () => {
+    drawTeams();
     const rows = d.order
       .map((pid, i) => ({ pid, st: standings[i] }))
       .sort((a, b) => (a.st?.[1] ?? 99) - (b.st?.[1] ?? 99));
@@ -171,7 +210,7 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
         const p = api.player(pid);
         return h(
           `div.kt-row${st?.[2] ? '.home' : ''}${pid === focus ? '.focus' : ''}`,
-          { style: { '--c': p.color } },
+          { style: { '--c': teamOf(pid)?.color ?? p.color } },
           h('span.kt-rank', `${i + 1}.`),
           faceEl(p, 24),
           h('span.kt-name', p.name),
@@ -218,7 +257,11 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
         scene.setKart(pid, r.has ? r.shown : null, dt);
       }
       scene.setBoxes(boxes, n, dt);
-      for (const x of hazards.values()) if (n - x.t0 > x.life) hazards.delete(x.id);
+      for (const x of hazards.values()) {
+        if (n - x.t0 > x.life) hazards.delete(x.id);
+        const to = x.to ? karts.get(x.to) : null;
+        steerRocket(track, x, n, dt, to?.has ? to.shown : null);
+      }
       scene.setHazards(hazards.values(), n);
       // follow the leader (not too nervously)
       const lead = d.order[standings.findIndex((s) => s[1] === 1)] ?? focus;
@@ -289,13 +332,19 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
         }
       } else if (e.e === 'box') boxes[e.id] = e.at;
       else if (e.e === 'shot') {
-        hazards.set(e.h.id, e.h);
-        sound.shot(e.h.kind, scene.hearAt(track.toWorld(e.h.s, e.h.d, 0.5, newFrame())));
+        hazards.set(e.h.id, { ...e.h });
+        sound.launch(e.h, n, () => scene.hearAt(track.toWorld(e.h.s, e.h.d, 0.5, newFrame())));
       } else if (e.e === 'gone') {
-        const rocket = hazards.get(e.id)?.kind === 'rocket';
         hazards.delete(e.id);
-        const k = e.victim ? karts.get(e.victim)?.shown : null;
-        if (k && rocket) sound.boom(scene.boom(k, true));
+        const k = karts.get(e.victim)?.shown;
+        if (k && e.kind === 'rocket') sound.boom(scene.boom(k, 1));
+        if (e.ok && e.by !== e.victim)
+          addFeed(
+            `${ITEM_ICON[e.kind]} ${t(`kart.board.${e.kind}`, {
+              by: api.player(e.by).name,
+              name: api.player(e.victim).name,
+            })}`,
+          );
       } else if (e.e === 'lap')
         addFeed(t('kart.board.lapDone', { name: api.player(e.pid).name, n: e.lap + 1 }));
       else if (e.e === 'fin') {
@@ -303,6 +352,8 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
         if (e.place === 1) audio.fanfare?.();
       }
     },
+    // over the driver, when the kart is in the picture
+    onEmote: (pid: string, emote: Emote) => scene.emote(stageBox, pid, emote),
     destroy() {
       alive = false;
       sound.destroy();
@@ -311,19 +362,42 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
   };
 }
 
+/** The teams after a race: places + the point for the fastest team, and the points so far. */
+function teamRows(teams: TeamResult[], api: Api) {
+  const { t, faceEl } = api;
+  return h(
+    'div.kt-res-list',
+    ...teams.map((tm, i) =>
+      h(
+        `div.kt-tres${i === 0 ? '.first' : ''}`,
+        { style: { '--c': tm.color } },
+        h('span.kt-name', tm.name),
+        h('span.kt-faces', ...tm.members.map((pid) => faceEl(api.player(pid), 28))),
+        h('span.kt-how', t('kart.results.places', { n: tm.places })),
+        h('span.kt-how', ...(tm.bonus ? api.iconText(`⏱️ ${t('kart.results.fastest')}`) : [])),
+        h('span.kt-pts', `+${tm.pts}`),
+        h('span.kt-total', String(tm.total)),
+      ),
+    ),
+  );
+}
+
 function results(root: HTMLElement, d: V<'results'>, api: Api) {
   const { t, faceEl } = api;
   root.append(
     h(
       'div.kt-results.panel',
       h('h2', t('kart.results.title', { n: d.race })),
+      d.teams.length ? teamRows(d.teams, api) : null,
       h(
         'div.kt-res-list',
         ...d.results.map((r) => {
           const p = api.player(r.pid);
           return h(
             `div.kt-res${r.place === 1 ? '.first' : ''}`,
-            { style: { '--c': p.color } },
+            {
+              style: { '--c': d.teams.find((tm) => tm.members.includes(r.pid))?.color ?? p.color },
+            },
             h('span.kt-rank', `${r.place}.`),
             faceEl(p, 32),
             h('span.kt-name', p.name),
@@ -333,7 +407,8 @@ function results(root: HTMLElement, d: V<'results'>, api: Api) {
               r.best != null ? t('kart.results.best', { t: fmtTime(r.best) }) : '',
             ),
             h('span.kt-pts', `+${r.pts}`),
-            h('span.kt-total', String(d.totals[r.pid] ?? 0)),
+            // (in a team race only the team's sum counts)
+            h('span.kt-total', d.teams.length ? '' : String(d.totals[r.pid] ?? 0)),
           );
         }),
       ),

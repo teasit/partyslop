@@ -55,8 +55,10 @@ let loading = 0;
 export const avatarsLoading = () => loading;
 
 const LOCOMOTION = new Set<string>(['walk', 'run']);
+/** the legs go on with these clips while the upper body acts an emote */
+const OWN_LEGS = new Set<string>([...LOCOMOTION, 'sit']);
 
-/** The body of a clip with an emote acted out by the upper body (the legs keep walking). */
+/** The body of a clip with an emote acted out by the upper body (the legs keep walking / sitting). */
 export function bodyWithEmote(
   state: Pick<SpriteState, 'clip' | 't' | 'speed' | 'breathe' | 'emote' | 'pose'> &
     Partial<Pick<SpriteState, 'swing'>>,
@@ -71,7 +73,7 @@ export function bodyWithEmote(
     }
   if (!state.emote || state.emote === 'idle') return base;
   const emo = bodyAt({ clip: state.emote, breathe: false });
-  if (!LOCOMOTION.has(clip)) return emo;
+  if (!OWN_LEGS.has(clip)) return emo;
   return { ...emo, legs: base.legs };
 }
 

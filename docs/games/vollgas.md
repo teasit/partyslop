@@ -2,9 +2,9 @@
 
 > Drift, jump, loop the loop – your phone is the steering wheel!
 
-| Players | Teams | Audience | Pause         |
-| ------- | ----- | -------- | ------------- |
-| 1–8     | –     | –        | ✘ (real time) |
+| Players | Teams         | Audience | Pause         |
+| ------- | ------------- | -------- | ------------- |
+| 1–8     | optional, 2–4 | –        | ✘ (real time) |
 
 ## How to play
 
@@ -17,6 +17,9 @@ from behind in 3D. The TV shows the race behind the leader, the live order and a
     motion sensors. A phone without sensors switches to the touch stick on its own.
   - **Touch**: a thumb stick on the left (pull it down to brake).
   - Keyboard on a computer: ←/→ steer, ↓ brake, space drift, E item.
+- **⚙ on the phone** sets up your own controls, also in the middle of a race: size of the stick and
+  the buttons, left-handed (stick and buttons swap sides) and, with the touch stick, each axis
+  inverted: steering, and gas / brake (push up to brake). The phone remembers it.
 - **The kart accelerates by itself.** You can take every corner of every track on full gas if you
   drive a good line. The brake (button bottom left in tilt mode) is for mishaps, and to reverse.
 - **Too fast for the corner?** The kart pushes wide, it doesn't spin. It only slides while you hold
@@ -34,17 +37,29 @@ from behind in 3D. The TV shows the race behind the leader, the live order and a
   a moment later, a bit behind).
 - **Rocket start**: press DRIFT in the last half second before GO.
 - **Item boxes** (❓): drive through one to get an item, the dice depend on your place – the
-  leaders get defence, the back gets speed. The item button (top right) uses it.
+  leaders get defence, the back gets speed. The item button uses it. The intro on the TV and on the
+  phones explains every item with its icon.
+- **Shortcuts**: a yellow sign with an arrow shows where one leaves the road. Mud slows you down
+  unless you boost through it (Turbo or rainbow); the ramp over the lava needs speed.
+- **Emotes**: the strip at the bottom of the phone. The emote pops up over your driver on every
+  screen, and the driver turns round to the camera and acts it out.
 
-| Item      |                                                                      |
-| --------- | -------------------------------------------------------------------- |
-| ⚡ Turbo  | a burst of speed (sometimes three of them)                           |
-| 🚀 Rocket | flies straight along the road ahead and flips the first kart it hits |
-| 🛢️ Oil    | dropped behind you, spins out whoever drives into it                 |
-| 🛡️ Shield | 8 seconds: the next rocket or oil slick does nothing                 |
-| ⭐ Star   | 6 seconds: faster, nothing hurts you, and who touches you spins out  |
+| Item          |                                                                                               |
+| ------------- | --------------------------------------------------------------------------------------------- |
+| ⚡ Turbo      | a burst of speed (sometimes three of them)                                                    |
+| 🚀 Rocket     | a bazooka unfolds from the kart and fires: the rocket chases the next kart ahead and flips it |
+| 🛢️ Oil barrel | tips out behind you, spins out whoever drives into it                                         |
+| 🛡️ Shield     | 8 seconds: the next rocket or oil slick does nothing                                          |
+| 🌈 Rainbow    | 6 seconds: faster, nothing hurts you, and who touches you spins out                           |
 
-The star only comes to those in the middle and at the back.
+The rainbow only comes to those in the middle and at the back.
+
+**A rocket is after you?** The edges of your phone blink red, a sign shows how far it still is, and
+it beeps faster and faster. A shield or a rainbow takes it; so does a hard swerve at the last
+moment, because the rocket moves across the road slower than a kart. Your phone tells you what your
+own rocket or oil did.
+
+Sliding wheels leave **skid marks** on the road that fade after a while, a rainbow leaves its colours.
 
 Barriers and other karts bounce you off; the grass beside the road slows you down.
 
@@ -53,11 +68,13 @@ watch and drive from the next race on.
 
 ## Tracks
 
-| Track         |                                                                     |
-| ------------- | ------------------------------------------------------------------- |
-| Sonnenring    | wide and fast, with a long hairpin and a jump                       |
-| Looping-Allee | a loop you only make with enough speed                              |
-| Neon-Acht     | a figure of eight at night: over a bridge across the start straight |
+| Track         |                                                                          |
+| ------------- | ------------------------------------------------------------------------ |
+| Sonnenring    | wide and fast, with a long hairpin and a jump                            |
+| Looping-Allee | a loop you only make with enough speed                                   |
+| Neon-Acht     | a figure of eight at night: over a bridge across the start straight      |
+| Palmenbucht   | a beach: the road swings round a bay, a muddy track goes straight across |
+| Vulkan        | at night round a volcano: a ramp jumps straight over the lava lake       |
 
 ## Sound
 
@@ -75,6 +92,18 @@ watch and drive from the next race on.
 | ------ | --- | --- | --- | --- | --- | --- | --- | --- |
 | Points | 15  | 12  | 10  | 8   | 6   | 4   | 2   | 1   |
 
+**Team race** (switch on teams in the lobby, 2–4 teams): the karts have their team's colour, and
+the team's points count.
+
+- With n karts the places are worth n, n − 1 … 1 points. So the 1st and the 4th bring a team as much
+  as the 2nd and the 3rd: nobody wins alone, and the last one counts as much as the first.
+- The team with the **better average time** gets one point more. That decides such a draw: it
+  matters how far ahead the first was and how far behind the last. Whoever isn't home counts with
+  the time they would have needed at their pace.
+- Teams of different sizes: the average of the places times the size of the biggest team.
+- Teammates don't hurt each other with rockets, oil or a rainbow, and a teammate's slipstream
+  charges faster. The teams take turns on the grid.
+
 Once the first kart is home, the others have 25 seconds; whoever isn't home by then is placed by
 how far they got. From the second race on, the leaders in points start at the back of the grid.
 
@@ -88,32 +117,34 @@ how far they got. From the second race on, the leaders in points start at the ba
 
 ## Settings
 
-| Setting           | Default      | Range                                             |
-| ----------------- | ------------ | ------------------------------------------------- |
-| Steuerung         | Handy neigen | Handy neigen / Touch-Stick                        |
-| Strecke           | Zufällig     | Zufällig / Sonnenring / Looping-Allee / Neon-Acht |
-| Rennen            | 2            | 1–6                                               |
-| Runden pro Rennen | 3            | 1–5                                               |
-| Items             | on           | on / off                                          |
+| Setting           | Default      | Range                                                                    |
+| ----------------- | ------------ | ------------------------------------------------------------------------ |
+| Steuerung         | Handy neigen | Handy neigen / Touch-Stick                                               |
+| Strecke           | Zufällig     | Zufällig / Sonnenring / Looping-Allee / Neon-Acht / Palmenbucht / Vulkan |
+| Rennen            | 2            | 1–6                                                                      |
+| Runden pro Rennen | 3            | 1–5                                                                      |
+| Items             | on           | on / off                                                                 |
 
 ## How it works (for developers)
 
 The game is built for real party Wi-Fi with high and jittery ping:
 
-| What                                          | Where                       | Why                                    |
-| --------------------------------------------- | --------------------------- | -------------------------------------- |
-| own kart: physics (240 Hz), drift, boost pads | the own phone               | no input lag at any ping               |
-| kart vs kart                                  | each phone for its own kart | both push themselves apart, no waiting |
-| the other karts                               | coasted along the track     | smooth with 20 updates/s and lag       |
-| hit by a rocket / oil / a star                | the victim's phone          | it knows where it really was           |
-| rocket flight                                 | everybody, from the launch  | deterministic: nothing to stream       |
-| slipstream                                    | the phone behind            | nobody else has to know                |
-| laps, places, finish, item boxes, item dice   | server                      | one truth; checkpoints stop cheating   |
+| What                                          | Where                       | Why                                                                                                         |
+| --------------------------------------------- | --------------------------- | ----------------------------------------------------------------------------------------------------------- |
+| own kart: physics (240 Hz), drift, boost pads | the own phone               | no input lag at any ping                                                                                    |
+| kart vs kart                                  | each phone for its own kart | both push themselves apart, no waiting                                                                      |
+| the other karts                               | coasted along the track     | smooth with 20 updates/s and lag                                                                            |
+| hit by a rocket / oil / a rainbow             | the victim's phone          | it knows where it really was                                                                                |
+| rocket flight                                 | everybody, from the launch  | along the road deterministic; across it everybody steers it to where they see its target: nothing to stream |
+| slipstream                                    | the phone behind            | nobody else has to know                                                                                     |
+| laps, places, finish, item boxes, item dice   | server                      | one truth; checkpoints stop cheating                                                                        |
 
 - **Track** (`shared/games/kart/track.ts`): a closed ribbon written like a turtle drives
   (segments that turn, pitch, bank or loop), closed exactly by tuning two straights. Everything
   lives in track coordinates (s along, d across), which makes curves, banking and loops exact
-  and cheap.
+  and cheap. **Shortcuts** (`cuts`) are ribbons of their own from one place of the lap to a later one:
+  s = 10,000 · (index + 1) + metres. `progress()` gives the place on the lap it counts as (laps,
+  places), `across()` the same point on the ribbon beside it (forks: there a kart changes over).
 - **Physics** (`shared/games/kart/physics.ts`): a dynamic single-track model with magic-formula
   tyres (stiffer and with more grip at the rear: the kart understeers at the limit, even though
   the gas is always on), friction circle, normal load from gravity and the bend of the road (the
@@ -132,5 +163,10 @@ The game is built for real party Wi-Fi with high and jittery ping:
 - **Sound** (`client/games/kart/sound.ts`, what a kart sounds like: `shared/games/kart/noise.ts`):
   made live, one oscillator and one filter per kart. What happens to a kart is read off its state
   from frame to frame, so nothing extra goes over the network.
-- **Karts and pads** (`client/games/kart/model.ts`, `scene.ts`): look at them without a race with
+- **Rockets** (`steerRocket`, `pickTarget` in `shared/games/kart.ts`): the server picks the target
+  and sets the launch 550 ms after the button; the bazooka's movement is `bazookaAt()`. The victim's
+  phone decides about the hit and reports it, also when a shield took it.
+- **Team points**: `shared/games/kart/teams.ts`.
+- **The picture** (`client/games/kart/`): `world.ts` (road, shortcuts, landscape), `model.ts` (kart,
+  bazooka, rocket, barrel), `skid.ts` (one ring of quads for all skid marks), `scene.ts`. Look at it without a race with
   `node scripts/build-web.ts --dev && node scripts/scene3d.ts kart [pose …]`.

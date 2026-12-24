@@ -170,8 +170,9 @@ cut into frame textures: walking (`F_MOVING`) swings legs and arms 8 steps a sec
 a bomber's tile shows the dropping pose for 0.3 s.
 
 **Emotes** go over the heads: the TV app asks the game first (`GameScreen.onEmote`, forwarded by
-`screenRouter` to the screen's `useEmote`); Blast attaches the emote to the bomber or ghost (`BlastStage.attach`, a DOM element
-that follows it in the label layer) and returns true, so nothing flies through the screen.
+`screenRouter` to the screen's `useEmote`); Blast attaches the emote to the bomber or ghost
+(`BlastStage.emote` with the kit's `HeadEmotes`: a DOM element that follows it in the label layer)
+and returns true, so nothing flies through the screen.
 `GameDef.emoteCooldown` (5 s here) makes the room drop faster emotes during the game.
 
 The TV previews: `/preview.html?game=blast` (the `wide` fixture shows two emotes), screenshots with
@@ -184,7 +185,7 @@ button only with the item. The HUD shows the arena or round with the team colour
 ping (`pingMeter` from [`ping.ts`](../../../client/js/common/ping.ts): a `{t:'ping'}` every second,
 the average of 5 s shown every 3 s – reusable for any real-time game), the kit and an active curse.
 ⚙ opens the pad settings – the shared ones of [`client/js/ui/pad.tsx`](../../../client/js/ui/pad.tsx)
-(`PadSettings`, `usePadPrefs`, also used by Schnappschuss Spektakel), kept in `localStorage`
+(`PadSettings`, `usePadPrefs`, also used by Schnappschuss Spektakel and Vollgas), kept in `localStorage`
 (`blast.pad`): size S / M / L (`--hud` and `--ctl` CSS factors; S is the size of the first version,
 M the default) and left-handed (stick and buttons swap sides). The pad covers the app's emote bar, so it has its own emote strip (`api.emotes()` /
 `api.emote()`) with the 5 s cooldown shown as a shrinking bar. Vibration on explosions within 3

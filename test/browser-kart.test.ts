@@ -72,6 +72,42 @@ test('browser: the phone hears the race once its sound is turned on', { skip }, 
     await engines(2);
     await sound.tap();
     await engines(0);
+    // an emote from the strip shows over the own driver
+    await page.locator('.kt-emote-btn').first().tap();
+    await page.locator('.kt-3d .head-emote').waitFor({ timeout: 5000 });
+
+    // ⚙: the stick on the right, and up brakes instead of down
+    const stick = page.locator('.kt-left pp-joystick');
+    const middle = async () => {
+      const r = (await stick.boundingBox())!;
+      return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+    };
+    assert.ok((await middle()).x < 844 / 2, 'the stick starts on the left');
+    await page.locator('.pp-pad-gear').tap();
+    await page.getByRole('button', { name: 'Rechts (Linkshänder)' }).tap();
+    const rows = page.getByRole('button', { name: 'Umgekehrt' });
+    assert.equal(await rows.count(), 2, 'both axes of the stick');
+    await rows.last().tap();
+    await page.locator('.pp-set-close').tap();
+    await page.locator('.pp-pad-settings').waitFor({ state: 'hidden' });
+    const at = await middle();
+    assert.ok(at.x > 844 / 2, 'the stick is on the right now');
+    const slower = (kmh: number) =>
+      page.waitForFunction(
+        (max) => parseInt(document.querySelector('.kt-speed')?.textContent || '999') <= max,
+        kmh,
+        { timeout: 10_000 },
+      );
+    await page.mouse.move(at.x, at.y);
+    await page.mouse.down();
+    await page.mouse.move(at.x, at.y - 70);
+    await slower(5);
+    await page.mouse.up();
+    // kept on the phone
+    const kept = await page.evaluate(() => JSON.parse(localStorage.getItem('kart.pad') || '{}'));
+    assert.equal(kept.lefty, true);
+    assert.equal(kept.invertY, true);
+    assert.equal(kept.invertX, false);
     assert.deepEqual(errors, []);
   } finally {
     brain.stop();

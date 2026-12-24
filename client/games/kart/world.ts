@@ -1,0 +1,656 @@
+/**
+ * Vollgas – the static world as meshes: the road ribbon with kerbs, grass and barriers, the shortcuts
+ * with their signs and ramps, the start line, the boost pads and the landscape (firs, a beach, a
+ * volcano). What glows at night goes into a mesh of its own.
+ */
+import { Geo, rgbOf, shade, type Geometry3D, type RGB } from '/js/common/3d/index.js';
+import {
+  CUT,
+  DS,
+  F_GAP,
+  F_LOOP,
+  newFrame,
+  type Cut,
+  type Frame,
+  type Track,
+} from '/shared/games/kart/track.js';
+
+/** chevrons of a boost pad: the light runs along them */
+export const CHEVRONS = 6;
+
+/** The surface of the ribbon at any s: a point `h` above it. */
+const onRoad = (t: Track, f: Frame, s: number, d: number, h: number) => {
+  const p = t.toWorld(s, d, h, f);
+  return [p.x, p.y, p.z];
+};
+
+/** a quad a-b-c-d with one normal (whichever way round the corners come: lit from its front) */
+function quad(g: Geo, a: number[], b: number[], c: number[], d: number[], n: number[], col: RGB) {
+  const i = g.vert(a[0], a[1], a[2], n, col);
+  g.vert(b[0], b[1], b[2], n, col);
+  g.vert(c[0], c[1], c[2], n, col);
+  g.vert(d[0], d[1], d[2], n, col);
+  const [u, v] = [b, c].map((p) => p.map((x, k) => x - a[k]));
+  const front =
+    (u[1] * v[2] - u[2] * v[1]) * n[0] +
+    (u[2] * v[0] - u[0] * v[2]) * n[1] +
+    (u[0] * v[1] - u[1] * v[0]) * n[2];
+  if (front >= 0) g.idx.push(i, i + 1, i + 2, i, i + 2, i + 3);
+  else g.idx.push(i, i + 2, i + 1, i, i + 3, i + 2);
+}
+
+/** mulberry32 */
+function rng(seed: number) {
+  let a = seed >>> 0;
+  return () => {
+    a = (a + 0x6d2b79f5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+
+/** Does another part of the track pass under sample i (a bridge)? */
+function roadBelow(t: Track, i: number): boolean {
+  for (let j = 0; j < t.n; j += 2) {
+    const along = Math.abs(((j - i + t.n * 1.5) % t.n) - t.n / 2);
+    if (along < 60 || t.py[j] > t.py[i] - 2) continue;
+    if (Math.hypot(t.px[j] - t.px[i], t.pz[j] - t.pz[i]) < t.wall + 1.2) return true;
+  }
+  return false;
+}
+
+/**
+ * The static track: ribbon, kerbs, grass, barriers, start line and arch, pillars. What glows at
+ * night (kerbs, barriers, centre line) goes into `glow`.
+ */
+export function trackGeometry(t: Track): { solid: Geometry3D; glow: Geometry3D | null } {
+  const g = new Geo();
+  const th = t.def.theme;
+  const lit = th.night ? new Geo() : g;
+  const asphalt = rgbOf(th.night ? 0x25213f : 0x37333f),
+    asphalt2 = rgbOf(th.night ? 0x2a2647 : 0x3d3946),
+    grass = rgbOf(th.grass),
+    red = rgbOf(0xff4057),
+    white = rgbOf(0xf4f0ff),
+    wallA = rgbOf(th.wall[0]),
+    wallB = rgbOf(th.wall[1]),
+    pillar = rgbOf(0x8a7cc0);
+  const n = t.n;
+  const step = 2; // samples per strip (1 m)
+  const at = (i: number, d: number, h: number) => {
+    const j = i % n;
+    return [
+      t.px[j] + t.bx[j] * d + t.ux[j] * h,
+      t.py[j] + t.by[j] * d + t.uy[j] * h,
+      t.pz[j] + t.bz[j] * d + t.uz[j] * h,
+    ];
+  };
+  const up = (i: number) => {
+    const j = i % n;
+    return [t.ux[j], t.uy[j], t.uz[j]];
+  };
+  const strip = (i: number, d0: number, d1: number, h: number, col: RGB, to = g) =>
+    quad(to, at(i, d0, h), at(i, d1, h), at(i + step, d1, h), at(i + step, d0, h), up(i), col);
+  const R = t.road,
+    K = R + 0.7,
+    W = t.wall;
+  for (let i = 0; i < n; i += step) {
+    const m = (i * DS) | 0;
+    strip(i, -R, R, 0, m % 8 < 4 ? asphalt : asphalt2);
+    // centre line dashes
+    if (m % 6 < 3) strip(i, -0.12, 0.12, 0.015, white, lit);
+    // kerbs
+    const kc = m % 4 < 2 ? red : white;
+    strip(i, R, K, 0.03, kc, lit);
+    strip(i, -K, -R, 0.03, kc, lit);
+    strip(i, K, W, 0, grass);
+    strip(i, -W, -K, 0, grass);
+    // barriers
+    const wc = m % 8 < 4 ? wallA : wallB;
+    for (const side of [1, -1]) {
+      const d = side * W;
+      // open where a shortcut leaves or joins
+      if (t.across((i % n) * DS, d, 'wall') || t.across(((i + step) % n) * DS, d, 'wall')) continue;
+      const j = i % n;
+      const nn = [-t.bx[j] * side, -t.by[j] * side, -t.bz[j] * side];
+      quad(lit, at(i, d, 0), at(i + step, d, 0), at(i + step, d, 0.9), at(i, d, 0.9), nn, wc);
+      strip(i, d - 0.25 * side, d + 0.25 * side, 0.9, shade(wc, 0.8), lit);
+    }
+    // pillars under raised road (not in loops)
+    if (m % 12 === 0 && !(t.flags[i % n] & F_LOOP)) {
+      const p = at(i, 0, -0.2);
+      const ground = t.minY - 0.4;
+      if (p[1] - ground > 1.2 && !roadBelow(t, i % n))
+        g.box(p[0] - 0.5, ground, p[2] - 0.5, p[0] + 0.5, p[1], p[2] + 0.5, pillar);
+    }
+  }
+  for (const c of t.cuts) cutRibbon(t, c, g, lit);
+  // start line
+  for (let r = 0; r < 2; r++)
+    for (let c = 0; c < 8; c++) {
+      const i = r * 2;
+      const d0 = -R + (c * 2 * R) / 8,
+        d1 = -R + ((c + 1) * 2 * R) / 8;
+      quad(
+        g,
+        at(i, d0, 0.02),
+        at(i, d1, 0.02),
+        at(i + 2, d1, 0.02),
+        at(i + 2, d0, 0.02),
+        up(i),
+        (r + c) % 2 ? white : rgbOf(0x140c1c),
+      );
+    }
+  // the start arch: two posts and a chequered banner
+  const f = newFrame();
+  const S = 3,
+    H = 4.6;
+  const arch = (d0: number, d1: number, h0: number, h1: number, s0: number, s1: number, c: RGB) => {
+    const q = (s: number, d: number, h: number) => onRoad(t, f, s, d, h);
+    g.poly([q(s0, d0, h0), q(s0, d1, h0), q(s0, d1, h1), q(s0, d0, h1)], c);
+    g.poly([q(s1, d0, h0), q(s1, d1, h0), q(s1, d1, h1), q(s1, d0, h1)], c);
+    g.poly([q(s0, d0, h0), q(s1, d0, h0), q(s1, d0, h1), q(s0, d0, h1)], shade(c, 0.8));
+    g.poly([q(s0, d1, h0), q(s1, d1, h0), q(s1, d1, h1), q(s0, d1, h1)], shade(c, 0.8));
+    g.poly([q(s0, d0, h0), q(s0, d1, h0), q(s1, d1, h0), q(s1, d0, h0)], shade(c, 0.6));
+  };
+  for (const side of [1, -1]) arch(side * W - 0.3, side * W + 0.3, 0, H + 1.3, S, S + 0.6, wallA);
+  const cells = 20;
+  for (let r = 0; r < 2; r++)
+    for (let c = 0; c < cells; c++)
+      arch(
+        -W + (c * 2 * W) / cells,
+        -W + ((c + 1) * 2 * W) / cells,
+        H + r * 0.6,
+        H + (r + 1) * 0.6,
+        S + 0.1,
+        S + 0.5,
+        (r + c) % 2 ? white : rgbOf(0x140c1c),
+      );
+  return { solid: g.build(), glow: lit === g ? null : lit.build() };
+}
+
+/**
+ * The boost pads. `plate`: a dark bed with bright edges; `chevrons[i]`: the i-th arrow of every pad
+ * (one mesh each, so the light can run along them); `curtain`: a sheet of light along both sides,
+ * seen from far away.
+ */
+export function padGeometry(t: Track) {
+  const f = newFrame();
+  const plate = new Geo(),
+    curtain = new Geo(),
+    chevrons = Array.from({ length: CHEVRONS }, () => new Geo());
+  const bed = rgbOf(0x3a1020),
+    edge = rgbOf(0xffb020),
+    arrow = rgbOf(0xffffff);
+  const ST = 0.5;
+  for (const p of t.pads) {
+    const mid = (p.d0 + p.d1) / 2;
+    const flat = (g: Geo, s: number, d0: number, d1: number, h: number, c: RGB) =>
+      g.poly(
+        [
+          onRoad(t, f, s, d0, h),
+          onRoad(t, f, s, d1, h),
+          onRoad(t, f, s + ST, d1, h),
+          onRoad(t, f, s + ST, d0, h),
+        ],
+        c,
+      );
+    for (let s = p.s0; s < p.s1 - 0.01; s += ST) {
+      flat(plate, s, p.d0, p.d1, 0.02, bed);
+      flat(plate, s, p.d0, p.d0 + 0.22, 0.03, edge);
+      flat(plate, s, p.d1 - 0.22, p.d1, 0.03, edge);
+      for (const d of [p.d0, p.d1])
+        curtain.poly(
+          [
+            onRoad(t, f, s, d, 0),
+            onRoad(t, f, s + ST, d, 0),
+            onRoad(t, f, s + ST, d, 1.5),
+            onRoad(t, f, s, d, 1.5),
+          ],
+          edge,
+        );
+    }
+    const len = (p.s1 - p.s0) / CHEVRONS,
+      hw = (p.d1 - p.d0) / 2 - 0.35;
+    chevrons.forEach((g, i) => {
+      const s = p.s0 + i * len;
+      for (const side of [1, -1])
+        g.poly(
+          [
+            onRoad(t, f, s, mid + side * hw, 0.045),
+            onRoad(t, f, s + len * 0.55, mid + side * hw, 0.045),
+            onRoad(t, f, s + len * 1.25, mid, 0.045),
+            onRoad(t, f, s + len * 0.7, mid, 0.045),
+          ],
+          arrow,
+        );
+    });
+  }
+  return {
+    plate: plate.build(),
+    curtain: curtain.build(),
+    chevrons: chevrons.map((g) => g.build()),
+  };
+}
+
+/**
+ * A shortcut: its road (mud or asphalt) a little above the track's own ground, grass and barriers
+ * where it runs alone, the ramp's arrows, and a sign where it leaves the track.
+ */
+function cutRibbon(t: Track, c: Cut, g: Geo, lit: Geo) {
+  const th = t.def.theme;
+  const f = newFrame();
+  const s0 = CUT * (c.i + 1);
+  const at = (m: number, d: number, h: number) =>
+    onRoad(t, f, s0 + Math.max(0, Math.min(c.len, m)), d, h);
+  const mud = [rgbOf(0x7a5230), rgbOf(0x6b4628), rgbOf(0x8a6038)];
+  const stone = th.night ? [rgbOf(0x4a3a50), rgbOf(0x54425a)] : [rgbOf(0x6a6570), rgbOf(0x74707a)];
+  const grass = rgbOf(th.grass),
+    earth = shade(rgbOf(th.ground), 0.7),
+    gold = rgbOf(0xffd23f),
+    dark = rgbOf(0x140c1c);
+  const floor = t.minY - 0.4;
+  const rnd = rng(c.i + 7);
+  /** is this point inside the track's own road and kerbs / barriers? */
+  const inside = (m: number, d: number, how: 'road' | 'wall') => {
+    const x = t.across(s0 + m, d, how);
+    return !!x && (how === 'wall' || Math.abs(x.d) < t.road);
+  };
+  // which way it leaves the track
+  const from = t.frame(c.s0 + 45, newFrame());
+  const away = t.frame(s0 + 45, newFrame());
+  const left = (away.x - from.x) * from.bx + (away.z - from.z) * from.bz > 0 ? 1 : -1;
+  /** where the fork ends: the first piece of barrier towards the track */
+  let fork = 0;
+  for (let m = 0; m < c.len; m++) {
+    if (t.flagsAt(s0 + m) & F_GAP) continue;
+    const flat = (d0: number, d1: number, h: number, col: RGB, to = g) =>
+      to.poly([at(m, d0, h), at(m, d1, h), at(m + 1, d1, h), at(m + 1, d0, h)], col);
+    const cols = Math.round(c.road * 2);
+    for (let k = 0; k < cols; k++) {
+      const d0 = -c.road + (k * 2 * c.road) / cols,
+        d1 = d0 + (2 * c.road) / cols;
+      if (inside(m + 0.5, (d0 + d1) / 2, 'road')) continue;
+      flat(d0, d1, 0.02, c.mud ? mud[Math.floor(rnd() * 3)] : stone[Math.floor(m / 4) % 2]);
+    }
+    for (const side of [1, -1]) {
+      const [r, w] = [side * c.road, side * c.wall];
+      if (!inside(m + 0.5, (r + w) / 2, 'wall')) flat(r, w, 0, grass);
+      if (inside(m, w, 'wall') || inside(Math.min(c.len, m + 1), w, 'wall')) continue;
+      if (side !== left) fork ||= m;
+      // a low bank of earth down to the ground, and the barrier
+      const [a, b] = [at(m, w, 0), at(m + 1, w, 0)];
+      g.poly([a, b, [b[0], floor, b[2]], [a[0], floor, a[2]]], earth);
+      const wc = Math.floor(m / 3) % 2 ? gold : dark;
+      lit.poly([a, b, at(m + 1, w, 0.7), at(m, w, 0.7)], wc);
+      flat(w - 0.18 * side, w + 0.18 * side, 0.7, shade(wc, 0.8), lit);
+    }
+  }
+  if (c.gap[1]) {
+    // the ramp: arrows up to the lip, its edge and the front of the landing
+    const [lip, land] = c.gap;
+    for (let k = 0; k < 4; k++)
+      for (const side of [1, -1]) {
+        const m = lip - 3 - k * 3.2;
+        lit.poly(
+          [
+            at(m, side * (c.road - 0.5), 0.04),
+            at(m + 0.9, side * (c.road - 0.5), 0.04),
+            at(m + 2.6, 0, 0.04),
+            at(m + 1.7, 0, 0.04),
+          ],
+          gold,
+        );
+      }
+    for (const [m, col] of [
+      [lip - 0.6, gold],
+      [land, rgbOf(0xf4f0ff)],
+    ] as const) {
+      lit.poly(
+        [
+          at(m, -c.wall, 0.05),
+          at(m, c.wall, 0.05),
+          at(m + 0.5, c.wall, 0.05),
+          at(m + 0.5, -c.wall, 0.05),
+        ],
+        col,
+      );
+      const [a, b] = [
+        at(m === land ? m : lip - 0.1, -c.wall, 0),
+        at(m === land ? m : lip - 0.1, c.wall, 0),
+      ];
+      g.poly([a, b, [b[0], floor, b[2]], [a[0], floor, a[2]]], earth);
+    }
+  }
+  // the sign in the fork: a board with an arrow into the shortcut
+  const m = fork + 5,
+    d = -left * c.wall;
+  const p = at(m, d, 0);
+  t.frame(s0 + m, f);
+  /** a point of the board: `x` to the left, `y` up, `z` towards the driver */
+  const on = (x: number, y: number, z: number) => [
+    p[0] + f.bx * x - f.tx * z,
+    p[1] + y,
+    p[2] + f.bz * x - f.tz * z,
+  ];
+  for (const x of [-0.9, 0.9])
+    g.poly(
+      [on(x - 0.1, -0.6, 0), on(x + 0.1, -0.6, 0), on(x + 0.1, 1.2, 0), on(x - 0.1, 1.2, 0)],
+      dark,
+    );
+  lit.poly(
+    [on(-1.35, 1, 0.04), on(1.35, 1, 0.04), on(1.35, 2.5, 0.04), on(-1.35, 2.5, 0.04)],
+    dark,
+  );
+  lit.poly(
+    [on(-1.25, 1.1, 0.07), on(1.25, 1.1, 0.07), on(1.25, 2.4, 0.07), on(-1.25, 2.4, 0.07)],
+    gold,
+  );
+  const a = (x: number, y: number) => on(x * left, y, 0.1);
+  lit.poly([a(-0.95, 1.6), a(0.1, 1.6), a(0.1, 1.9), a(-0.95, 1.9)], dark);
+  lit.poly([a(0.05, 1.28), a(0.95, 1.75), a(0.05, 2.22)], dark);
+}
+
+// ------------------------------------------------------------------ the landscape
+
+/** The area between the track and a shortcut (as rows of points across it), and is a point in it? */
+function between(t: Track, c: Cut) {
+  const f = newFrame();
+  const N = 40;
+  const rows: [number[], number[]][] = [];
+  for (let i = 1; i < N; i++) {
+    const a = t.frame(c.s0 + (c.span * i) / N, f);
+    const A = [a.x, a.z];
+    const b = t.frame(CUT * (c.i + 1) + (c.len * i) / N, f);
+    rows.push([A, [b.x, b.z]]);
+  }
+  const ring = [...rows.map((r) => r[0]), ...rows.map((r) => r[1]).reverse()];
+  const has = (x: number, z: number) => {
+    let inside = false;
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const [ax, az] = ring[i],
+        [bx, bz] = ring[j];
+      if (az > z !== bz > z && x < ((bx - ax) * (z - az)) / (bz - az) + ax) inside = !inside;
+    }
+    return inside;
+  };
+  const fill = (g: Geo, y: number, c: RGB, c2: RGB) => {
+    for (let i = 0; i + 1 < rows.length; i++) {
+      const [a, b] = rows[i],
+        [d, e] = rows[i + 1];
+      g.poly(
+        [
+          [a[0], y, a[1]],
+          [b[0], y, b[1]],
+          [e[0], y, e[1]],
+          [d[0], y, d[1]],
+        ],
+        i % 2 ? c : c2,
+      );
+    }
+  };
+  return { has, fill };
+}
+
+function palm(g: Geo, x: number, y: number, z: number, s: number, rnd: () => number) {
+  const trunk = rgbOf(0xa9743c),
+    leaves = [rgbOf(0x3f9e2c), rgbOf(0x58c23c)];
+  const lean = rnd() * Math.PI * 2;
+  const top = [x + Math.cos(lean) * 1.1 * s, y + 4.4 * s, z + Math.sin(lean) * 1.1 * s];
+  const N = 4;
+  for (let k = 0; k < N; k++) {
+    // the trunk bends: short pieces, each a bit further out
+    const at = (u: number) => [x + (top[0] - x) * u * u, y + 4.4 * s * u, z + (top[2] - z) * u * u];
+    const p = at(k / N),
+      q = at((k + 1) / N);
+    const r = 0.24 * s * (1 - k * 0.12);
+    for (let i = 0; i < 5; i++) {
+      const c = (a: number, o: number[]) => [o[0] + Math.cos(a) * r, o[1], o[2] + Math.sin(a) * r];
+      const a0 = (i / 5) * Math.PI * 2,
+        a1 = ((i + 1) / 5) * Math.PI * 2;
+      g.poly(
+        [c(a0, p), c(a0, q), c(a1, q), c(a1, p)],
+        shade(trunk, 0.8 + 0.12 * (k % 2) + 0.05 * i),
+      );
+    }
+  }
+  const turn = rnd() * 6;
+  for (let i = 0; i < 7; i++) {
+    const a = turn + (i / 7) * Math.PI * 2;
+    const p = (out: number, up: number, side: number) => [
+      top[0] + (Math.cos(a) * out - Math.sin(a) * side) * s,
+      top[1] + up * s,
+      top[2] + (Math.sin(a) * out + Math.cos(a) * side) * s,
+    ];
+    g.poly([p(0, 0, 0), p(1.1, 0.35, -0.4), p(1.3, 0.45, 0), p(1.1, 0.35, 0.4)], leaves[i % 2]);
+    g.poly([p(1.1, 0.35, -0.4), p(2.5, -0.5, 0), p(1.1, 0.35, 0.4)], shade(leaves[i % 2], 0.85));
+  }
+  for (let i = 0; i < 3; i++) {
+    const a = turn + i * 2.1;
+    const [cx, cz] = [top[0] + Math.cos(a) * 0.25 * s, top[2] + Math.sin(a) * 0.25 * s];
+    g.box(
+      cx - 0.13,
+      top[1] - 0.35,
+      cz - 0.13,
+      cx + 0.13,
+      top[1] - 0.08,
+      cz + 0.13,
+      rgbOf(0x6b4628),
+    );
+  }
+}
+
+function parasol(g: Geo, x: number, y: number, z: number, rnd: () => number) {
+  const c = rgbOf([0xff4057, 0x4a8cff, 0xffd23f, 0xff4f9a][Math.floor(rnd() * 4)]),
+    white = rgbOf(0xf4f0ff);
+  g.box(x - 0.05, y, z - 0.05, x + 0.05, y + 2.3, z + 0.05, white);
+  for (let i = 0; i < 8; i++) {
+    const p = (k: number) => [
+      x + Math.cos((k / 8) * Math.PI * 2) * 1.6,
+      y + 1.9,
+      z + Math.sin((k / 8) * Math.PI * 2) * 1.6,
+    ];
+    g.poly([p(i), [x, y + 2.6, z], p(i + 1)], i % 2 ? white : c);
+  }
+  g.box(x + 0.6, y, z - 1, x + 1.6, y + 0.12, z + 1.2, c);
+}
+
+/** Ground, plants, rocks, water and lava around the track; what glows goes into `glow`. */
+export function landGeometry(t: Track): { solid: Geometry3D; glow: Geometry3D | null } {
+  const g = new Geo(),
+    glow = new Geo();
+  const th = t.def.theme;
+  const land = th.land ?? 'firs';
+  const b = t.box;
+  const M = 160;
+  const y = t.minY - 0.4;
+  const plane = (x0: number, z0: number, x1: number, z1: number, h: number, c: RGB, to = g) =>
+    to.poly(
+      [
+        [x0, h, z0],
+        [x0, h, z1],
+        [x1, h, z1],
+        [x1, h, z0],
+      ],
+      c,
+    );
+  plane(b.x0 - M, b.z0 - M, b.x1 + M, b.z1 + M, y, rgbOf(th.ground));
+  const rnd = rng(t.L | 0);
+  /** no road within `r` metres? */
+  const far = (x: number, z: number, r: number) => {
+    for (const [i0, i1] of [[0, t.n], ...t.cuts.map((c) => [c.base, c.base + c.n])])
+      for (let i = i0; i < i1; i += 6) {
+        const dx = t.px[i] - x,
+          dz = t.pz[i] - z;
+        if (dx * dx + dz * dz < r * r) return false;
+      }
+    return true;
+  };
+  const pools = t.cuts.map((c) => between(t, c));
+  /** things already there, that nothing may grow into */
+  const taken: { x: number; z: number; r: number }[] = [];
+  const free = (x: number, z: number, r: number) =>
+    far(x, z, r) &&
+    !pools.some((p) => p.has(x, z)) &&
+    !taken.some((o) => Math.hypot(o.x - x, o.z - z) < o.r);
+  /** `n` things somewhere beside the track */
+  const scatter = (n: number, r: number, put: (x: number, z: number, k: number) => void) => {
+    for (let k = 0, placed = 0; k < n * 5 && placed < n; k++) {
+      const x = b.x0 - 60 + rnd() * (b.x1 - b.x0 + 120);
+      const z = b.z0 - 60 + rnd() * (b.z1 - b.z0 + 120);
+      if (!free(x, z, t.wall + r)) continue;
+      put(x, z, placed++);
+    }
+  };
+
+  if (land === 'beach') {
+    const sea = rgbOf(0x2fa8d8),
+      shallow = rgbOf(0x5fd0e0),
+      foam = rgbOf(0xf4fbff),
+      wet = rgbOf(0xd9bd7c);
+    // the bay between the road and the sandy track, and the sea along one side of the beach
+    for (const p of pools) p.fill(g, y + 0.06, shallow, rgbOf(0x56c8dc));
+    const shore = b.z1 + t.wall + 16;
+    const W = 8;
+    for (let x = b.x0 - M; x < b.x1 + M; x += W) {
+      // a wavy waterline: wet sand, foam, shallow and deep water
+      const at = (q: number, o: number) =>
+        shore + o + Math.sin(q * 0.05) * 4 + Math.sin(q * 0.13) * 2;
+      const strip = (o0: number, o1: number | null, h: number, c: RGB) =>
+        g.poly(
+          [
+            [x, h, at(x, o0)],
+            [x, h, o1 === null ? b.z1 + M : at(x, o1)],
+            [x + W, h, o1 === null ? b.z1 + M : at(x + W, o1)],
+            [x + W, h, at(x + W, o0)],
+          ],
+          c,
+        );
+      strip(-5, 0, y + 0.03, wet);
+      strip(0, 1.4, y + 0.1, foam);
+      strip(1.4, 14, y + 0.07, shallow);
+      strip(14, null, y + 0.05, sea);
+    }
+    const dry = (x: number, z: number, put: () => void) => {
+      if (z < shore - 12) put();
+    };
+    scatter(120, 4, (x, z) => dry(x, z, () => palm(g, x, y, z, 0.9 + rnd() * 0.7, rnd)));
+    scatter(26, 5, (x, z) => dry(x, z, () => parasol(g, x, y, z, rnd)));
+    scatter(24, 4, (x, z) =>
+      dry(x, z, () => g.cone(x, y, z, 1.5, 0.6, 0.9, 6, rgbOf(0xb9a88a), rnd() * 3)),
+    );
+  } else if (land === 'volcano') {
+    const lava = rgbOf(0xff7a1c),
+      hot = rgbOf(0xffb020),
+      crust = rgbOf(0x5a2320);
+    for (const p of pools) p.fill(glow, y + 0.08, lava, rgbOf(0xff6410));
+    // the volcano: where the most room is
+    let best = { x: b.x0 - 50, z: b.z0 - 50, r: 34 };
+    const room = (x: number, z: number) => {
+      let q = Infinity;
+      for (let i = 0; i < t.n; i += 4) q = Math.min(q, (t.px[i] - x) ** 2 + (t.pz[i] - z) ** 2);
+      return Math.sqrt(q) - t.wall - 4;
+    };
+    let most = 24;
+    for (let x = b.x0; x <= b.x1; x += 6)
+      for (let z = b.z0; z <= b.z1; z += 6) {
+        const r = pools.some((p) => p.has(x, z)) ? 0 : Math.min(48, room(x, z));
+        if (r > most) best = { x, z, r: (most = r) };
+      }
+    const { x, z, r } = best;
+    taken.push({ x, z, r: r + 2 });
+    const h = r * 0.85,
+      top = r * 0.24;
+    const N = 14;
+    const rock = [rgbOf(0x4a3038), rgbOf(0x5a3a40), rgbOf(0x3e2830)];
+    /** a point of the flank: `u` 0 (foot) … 1 (rim), steeper towards the top */
+    const flank = (a: number, u: number, out = 0) => {
+      const q = r + (top - r) * (1 - (1 - u) ** 1.7) + out;
+      const bump = 1 + 0.07 * Math.sin(a * 5 + u * 3);
+      return [x + Math.cos(a) * q * bump, y + h * u, z + Math.sin(a) * q * bump];
+    };
+    for (let i = 0; i < N; i++)
+      for (let k = 0; k < 4; k++) {
+        const [a0, a1] = [(i / N) * Math.PI * 2, ((i + 1) / N) * Math.PI * 2];
+        const [u0, u1] = [k / 4, (k + 1) / 4];
+        g.poly([flank(a0, u0), flank(a0, u1), flank(a1, u1), flank(a1, u0)], rock[(i + k) % 3]);
+      }
+    glow.poly(
+      Array.from({ length: N }, (_, i) => {
+        const p = flank((-i / N) * Math.PI * 2, 1);
+        return [p[0], p[1] - 0.6, p[2]];
+      }),
+      hot,
+    );
+    // lava runs down
+    for (let j = 0; j < 4; j++) {
+      const a = 0.6 + j * 1.6;
+      for (let k = 0; k < 7; k++) {
+        const [u0, u1] = [1 - k / 8, 1 - (k + 1) / 8];
+        const w = (u: number) => 0.09 + 0.05 * Math.sin(u * 14 + j);
+        const at = (u: number, side: number) =>
+          flank(a + Math.sin(u * 5 + j) * 0.12 + side * w(u), u, 0.45);
+        glow.poly([at(u0, -1), at(u0, 1), at(u1, 1), at(u1, -1)], k % 2 ? lava : hot);
+      }
+    }
+    // rocks, burnt trees, puddles of lava
+    scatter(90, 4, (px, pz, k) => {
+      const s = 0.7 + rnd() * 1.6;
+      g.cone(px, y, pz, 1.5 * s, 0.35 * s, 1.7 * s, 5, rock[k % 3], rnd() * 3);
+    });
+    scatter(40, 4, (px, pz) => {
+      const s = 0.8 + rnd() * 0.8;
+      const burnt = rgbOf(0x1e1418);
+      g.cone(px, y, pz, 0.28 * s, 0.1 * s, 3.4 * s, 5, burnt);
+      for (let i = 0; i < 3; i++) {
+        const a = rnd() * 6.3,
+          q = (1.4 + i * 0.6) * s;
+        const [cx, cz] = [Math.cos(a), Math.sin(a)];
+        g.poly(
+          [
+            [px, y + q, pz],
+            [px + cx * 1.2 * s, y + q + 0.9 * s, pz + cz * 1.2 * s],
+            [px, y + q + 0.28 * s, pz],
+          ],
+          burnt,
+        );
+      }
+    });
+    scatter(26, 6, (px, pz) => {
+      const s = 1.2 + rnd() * 2;
+      const disc = (q: number, hh: number, c: RGB, to: Geo) =>
+        to.poly(
+          Array.from({ length: 8 }, (_, i) => {
+            const a = (-i / 8) * Math.PI * 2;
+            const o = q * (1 + 0.2 * Math.sin(i * 2.6 + px));
+            return [px + Math.cos(a) * o, y + hh, pz + Math.sin(a) * o];
+          }),
+          c,
+        );
+      disc(s + 0.5, 0.05, crust, g);
+      disc(s, 0.1, lava, glow);
+    });
+  } else {
+    const leaf = th.night
+      ? [rgbOf(0x3a2f8a), rgbOf(0x6a2f8a), rgbOf(0x1f5f8a)]
+      : [rgbOf(0x3f9e2c), rgbOf(0x6fdc4a), rgbOf(0x1fa39a)];
+    scatter(170, 5, (x, z, k) => {
+      const s = 0.8 + rnd() * 0.9;
+      if (rnd() < 0.8) {
+        g.box(
+          x - 0.25 * s,
+          y,
+          z - 0.25 * s,
+          x + 0.25 * s,
+          y + 1.2 * s,
+          z + 0.25 * s,
+          rgbOf(0x8a5a2c),
+        );
+        g.cone(x, y + 1 * s, z, 1.6 * s, 0, 3.6 * s, 6, leaf[k % 3], rnd() * 3);
+      } else g.cone(x, y, z, 1.4 * s, 0.4 * s, 1.1 * s, 5, rgbOf(0x8a7cc0), rnd() * 3);
+    });
+  }
+  return { solid: g.build(), glow: glow.count ? glow.build() : null };
+}

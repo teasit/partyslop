@@ -11,6 +11,7 @@ import type {
   PlayerRoomMsg,
   PublicProfile,
   RoomPlayer,
+  NoType,
 } from '/shared/protocol.js';
 import type { Attention } from './attention.js';
 import type { audio } from './audio.js';
@@ -74,7 +75,7 @@ export interface HostApi<G = {}> extends BaseApi {
 /** A phone. */
 export interface PlayerApi<G = {}> extends BaseApi {
   /** a message to the running game (onPlayer / onAudience) */
-  send(msg: GamePart<G, 'playerMsg'>): void;
+  send(msg: GamePart<G, 'playerMsg'> & NoType): void;
   me(): PublicProfile | null;
   room(): PlayerRoomMsg | null;
   /** watching instead of playing (the audience view) */
@@ -102,7 +103,10 @@ export interface GameScreen<D, E = unknown> {
   destroy?(): void;
   /** false: avatars on these TV screens don't act out the emotions of emotes */
   reactions?: boolean;
-  /** TV: an emote of a player – return true when the game shows it itself (no pop-up emote) */
+  /**
+   * TV: an emote of a player – return true when the game shows it itself (no pop-up emote).
+   * Phone: only with GameDef.phoneEmotes (the result doesn't matter: a phone pops up none).
+   */
   onEmote?(pid: string, emote: Emote): boolean;
   /**
    * TV: emotes pop up only into empty space – never over texts, pictures, canvases, buttons or

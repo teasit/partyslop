@@ -10,19 +10,23 @@
  * | own kart: physics, drift, boost pads   | own phone, 240 Hz           | no input lag at any ping                |
  * | kart vs kart                           | each phone for its own kart | both push themselves apart, no wait     |
  * | other karts                            | coasted along the track     | smooth despite 20 rows/s and ping       |
- * | hit by a rocket / oil / a star         | the victim's phone          | it knows where it really was            |
+ * | hit by a rocket / oil / a rainbow         | the victim's phone          | it knows where it really was            |
  * | slipstream                             | the phone behind            | nobody else has to know                 |
- * | rocket flight                          | everybody, from the shot    | deterministic: no position stream       |
+ * | rocket flight                          | everybody, from the shot    | along the road it is deterministic,     |
+ * |                                        |                             | across it everybody steers it to where  |
+ * |                                        |                             | they see the target: no position stream |
  * | laps, places, finish, item boxes, dice | server                      | one truth; checkpoints stop cheats      |
  *
  * Bots are virtual phones on the server: same physics, a driver instead of a thumb.
  *
- * The track model is ./kart/track.ts, the physics ./kart/physics.ts, the wire ./kart/remote.ts.
+ * The track model is ./kart/track.ts, the physics ./kart/physics.ts, the wire ./kart/remote.ts, the
+ * points of a team race ./kart/teams.ts.
  */
 import type { KartRow } from './kart/remote.ts';
+import type { RaceTeam, TeamResult } from './kart/teams.ts';
 import type { Track } from './kart/track.ts';
 
-export type { KartRow };
+export type { KartRow, RaceTeam, TeamResult };
 
 /** the server sends all karts this often */
 export const TICK_MS = 50;
@@ -37,22 +41,24 @@ export const BOX_RESPAWN_MS = 4000;
 export const MAX_PLAYERS = 8;
 /** checkpoints per lap (all in order, or the lap doesn't count) */
 export const SECTORS = 8;
-/** points per place (1st, 2nd, …) */
+/** ms between two emotes of a player during the game (they show over the drivers) */
+export const EMOTE_CD = 1500;
+/** points per place (1st, 2nd, …) when everybody drives for themselves */
 export const PLACE_PTS = [15, 12, 10, 8, 6, 4, 2, 1];
 
 export type SteerMode = 'tilt' | 'touch';
 
 // ------------------------------------------------------------------ items
 
-export type Item = 'boost' | 'boost3' | 'rocket' | 'oil' | 'shield' | 'star';
-export const ITEMS: Item[] = ['boost', 'boost3', 'rocket', 'oil', 'shield', 'star'];
+export type Item = 'boost' | 'boost3' | 'rocket' | 'oil' | 'shield' | 'rainbow';
+export const ITEMS: Item[] = ['boost', 'boost3', 'rocket', 'oil', 'shield', 'rainbow'];
 export const ITEM_ICON: Record<Item, string> = {
   boost: '⚡',
   boost3: '⚡',
   rocket: '🚀',
   oil: '🛢️',
   shield: '🛡️',
-  star: '⭐',
+  rainbow: '🌈',
 };
 /** uses of an item */
 export const ITEM_USES: Record<Item, number> = {
@@ -61,7 +67,7 @@ export const ITEM_USES: Record<Item, number> = {
   rocket: 1,
   oil: 1,
   shield: 1,
-  star: 1,
+  rainbow: 1,
 };
 export const SHIELD_S = 8;
 
@@ -86,12 +92,12 @@ export function rollItem(place: number, n: number, rnd: number): Item {
             ['oil', 20],
             ['shield', 10],
             ['boost3', 10],
-            ['star', 5],
+            ['rainbow', 5],
           ]
         : [
             ['boost3', 30],
             ['rocket', 30],
-            ['star', 18],
+            ['rainbow', 18],
             ['boost', 14],
             ['shield', 8],
           ];
@@ -103,7 +109,7 @@ export function rollItem(place: number, n: number, rnd: number): Item {
 
 // ------------------------------------------------------------------ hazards
 
-/** A rocket (flies along the road) or an oil slick (lies still). */
+/** A rocket (flies along the road and steers towards its target) or an oil slick (lies still). */
 export interface Hazard {
   id: number;
   kind: 'rocket' | 'oil';
@@ -116,17 +122,78 @@ export interface Hazard {
   t0: number;
   /** ms */
   life: number;
+  /** rocket: who it is after (null: it just flies along the road) */
+  to?: string | null;
+  /** rocket: the shortcut it flies along (its index) */
+  cut?: number | null;
+  /** rocket: past its target, it doesn't turn back (each screen for itself) */
+  lost?: boolean;
 }
 
-export const ROCKET_V = 34;
-export const ROCKET_LIFE = 4000;
+/** a rocket is at least this fast, and this much faster than the kart that fired it (m/s) */
+export const ROCKET_V = 46;
+export const ROCKET_FASTER = 14;
+export const ROCKET_LIFE = 8500;
+/** how fast it moves across the road towards its target (m/s): a late, hard swerve gets away */
+export const ROCKET_SIDE = 6;
+/** it finds karts this far ahead (m) */
+export const ROCKET_SIGHT = 160;
+/** the bazooka unfolds for this long before it fires (ms) */
+export const ROCKET_LOAD_MS = 550;
 export const OIL_LIFE = 40_000;
 
-/** Where a hazard is at time t (server ms since the start), null when gone. */
+/** Who a rocket goes after: the nearest kart ahead of `s` (null: nobody in sight). */
+export function pickTarget(
+  track: Track,
+  s: number,
+  karts: Iterable<{ pid: string; s: number }>,
+): string | null {
+  let best: string | null = null;
+  let near = ROCKET_SIGHT;
+  for (const k of karts) {
+    const d = track.delta(s, k.s);
+    if (d > 3 && d < near) {
+      near = d;
+      best = k.pid;
+    }
+  }
+  return best;
+}
+
+/** Where a hazard is at time t (server ms since the start), null when gone (or not fired yet). */
 export function hazardAt(track: Track, h: Hazard, t: number): { s: number; d: number } | null {
   const age = t - h.t0;
   if (age < 0 || age > h.life) return null;
-  return { s: track.wrap(h.s + (h.v * age) / 1000), d: h.d };
+  if (h.kind === 'oil') return { s: h.s, d: h.d };
+  const s = track.wrap(h.s + (h.v * age) / 1000);
+  const cut = h.cut == null ? null : track.onCut(s, h.cut);
+  return { s: cut ?? s, d: h.d };
+}
+
+/** Steers a rocket for `dt` seconds: towards the target where this screen sees it. */
+export function steerRocket(
+  track: Track,
+  h: Hazard,
+  t: number,
+  dt: number,
+  target: { s: number; d: number } | null,
+) {
+  if (h.kind !== 'rocket') return;
+  const at = hazardAt(track, h, t);
+  if (!at) return;
+  const edge = track.roadAt(at.s) - 1;
+  let want = Math.max(-edge, Math.min(edge, h.d));
+  if (target && !h.lost) {
+    if (track.delta(at.s, target.s) < -2) h.lost = true;
+    else {
+      // into the shortcut behind it – while the fork is still beside the rocket
+      const cut = track.cutOf(target.s);
+      if (cut && h.cut !== cut.i && track.delta(cut.s0, at.s) < 45) h.cut = cut.i;
+      if (track.cutOf(at.s) === cut) want = target.d;
+    }
+  }
+  const step = ROCKET_SIDE * dt;
+  h.d += Math.max(-step, Math.min(step, want - h.d));
 }
 
 /** Does a kart at (s, d) touch the hazard? The owner is safe from its own rocket and fresh oil. */
@@ -142,7 +209,7 @@ export function hazardHits(
   const at = hazardAt(track, h, t);
   if (!at) return false;
   const r = h.kind === 'oil' ? 1.9 : 1.5;
-  return Math.abs(track.delta(at.s, s)) < r && Math.abs(at.d - d) < r;
+  return Math.abs(track.apart(at.s, s)) < r && Math.abs(at.d - d) < r;
 }
 
 // ------------------------------------------------------------------ laps
@@ -209,6 +276,7 @@ export interface RaceResult {
   time: number | null;
   /** best lap (ms) */
   best: number | null;
+  /** in a team race: what the place gives the team */
   pts: number;
 }
 
@@ -225,6 +293,8 @@ interface RaceBase {
   goAt: number;
   /** the karts of this race (grid order) */
   order: string[];
+  /** a team race (else empty) */
+  teams: RaceTeam[];
   steer: SteerMode;
   items: boolean;
   /** item box id → server ms (since the start) when it is back (missing: there) */
@@ -233,8 +303,22 @@ interface RaceBase {
 }
 
 export type KartHostView =
-  | { screen: 'intro'; key: string; endsAt: number; races: number; laps: number; steer: SteerMode }
-  | ({ screen: 'race'; scores: Record<string, number> } & RaceBase)
+  | {
+      screen: 'intro';
+      key: string;
+      endsAt: number;
+      races: number;
+      laps: number;
+      steer: SteerMode;
+      items: boolean;
+      teams: RaceTeam[];
+    }
+  | ({
+      screen: 'race';
+      scores: Record<string, number>;
+      /** team id → points so far */
+      teamScores: Record<number, number>;
+    } & RaceBase)
   | {
       screen: 'results';
       key: string;
@@ -243,12 +327,21 @@ export type KartHostView =
       track: string;
       results: RaceResult[];
       totals: Record<string, number>;
+      /** a team race: the teams, best of the race first (else empty) */
+      teams: TeamResult[];
       endsAt: number;
       next: 'race' | 'end';
     };
 
 export type KartPlayerView =
-  | { screen: 'intro'; key: string; steer: SteerMode }
+  | {
+      screen: 'intro';
+      key: string;
+      steer: SteerMode;
+      items: boolean;
+      /** my team (null: everybody for themselves) */
+      team: RaceTeam | null;
+    }
   | ({ screen: 'race'; me: string; color: string } & RaceBase)
   | { screen: 'watch'; key: string }
   | {
@@ -259,6 +352,8 @@ export type KartPlayerView =
       pts: number;
       total: number;
       rank: number;
+      /** a team race: my team's result (`total` and `rank` are then the team's) */
+      team: TeamResult | null;
       next: 'race' | 'end';
     };
 
@@ -267,10 +362,10 @@ export type KartMsg =
   | { a: 'st'; k: KartRow }
   /** drove through an item box */
   | { a: 'box'; id: number }
-  /** used the item at this place */
-  | { a: 'use'; s: number; d: number; v: number; t: number }
-  /** hit by a hazard */
-  | { a: 'hit'; id: number };
+  /** used the item at this place, `at` ms since the start signal (never call a field `t`: see GameMsg) */
+  | { a: 'use'; s: number; d: number; v: number; at: number }
+  /** touched a hazard; `ok`: it hurt (else a shield or the rainbow took it) */
+  | { a: 'hit'; id: number; ok: boolean };
 
 export interface KartTick {
   /** server ms since the start signal */
@@ -285,7 +380,8 @@ export type KartEvent =
   | ({ e: 'tick' } & KartTick)
   | { e: 'box'; id: number; at: number }
   | { e: 'shot'; h: Hazard }
-  | { e: 'gone'; id: number; victim: string | null }
+  /** somebody drove into it; `ok`: it hurt */
+  | { e: 'gone'; id: number; victim: string; by: string; kind: Hazard['kind']; ok: boolean }
   | { e: 'lap'; pid: string; lap: number }
   | { e: 'fin'; pid: string; place: number; time: number };
 

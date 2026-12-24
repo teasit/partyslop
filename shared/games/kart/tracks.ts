@@ -1,6 +1,8 @@
 /**
  * Vollgas – the tracks. See track.ts for how a track is written (turtle segments).
  * Turns sum to 360° (or 0: a figure of eight), pitches to 0 (a loop counts as 0), turns never on a slope.
+ * Shortcuts (`cuts`) leave and join on flat road without bank, and only pay off with a risk: mud is
+ * slower than the way round unless the kart boosts through it, a jump needs speed and a good aim.
  */
 import { Track, type TrackDef } from './track.ts';
 
@@ -96,7 +98,94 @@ const neonAcht: TrackDef = {
   ],
 };
 
-export const TRACK_DEFS: TrackDef[] = [sonnenring, loopingAllee, neonAcht];
+/** Palmenbucht: a beach; the road swings out round a bay, a sandy track goes straight across. */
+const palmenbucht: TrackDef = {
+  id: 'palmen',
+  road: 6,
+  wall: 8,
+  theme: {
+    sky: 0x7fe0f0,
+    ground: 0xf0d79a,
+    grass: 0xe6c67c,
+    wall: [0x1fa39a, 0xf4f0ff],
+    land: 'beach',
+  },
+  segs: [
+    { len: 60, adjust: true },
+    { len: 50, turn: 90, bank: 8 },
+    { len: 30, items: true, adjust: true },
+    // the bay: out to the right, round it, back
+    { len: 30 },
+    { len: 44, turn: -70 },
+    { len: 8 },
+    { len: 105, turn: 140 },
+    { len: 8 },
+    { len: 44, turn: -70 },
+    { len: 30 },
+    { len: 50, turn: 90, bank: 8 },
+    { len: 105, items: true },
+    { len: 60, turn: 90, bank: 8 },
+    { len: 30, boost: 0 },
+    // a hop over the dune
+    { len: 12, pitch: 12 },
+    { len: 6, pitch: -24 },
+    { len: 12 },
+    { len: 12, pitch: 12 },
+    { len: 60 },
+    { len: 34, turn: 45, bank: 5 },
+    { len: 34, turn: -45, bank: -5 },
+    { len: 40 },
+    { len: 50, turn: 90, bank: 8 },
+    { len: 24, items: true },
+  ],
+  cuts: [{ from: [3, 8], to: [9, -8], road: 3, wall: 4.2, mud: true }],
+};
+
+/** Vulkan: a night race round a crater; a jump over the lava, a muddy way past the last corners. */
+const vulkan: TrackDef = {
+  id: 'vulkan',
+  road: 6,
+  wall: 8,
+  theme: {
+    sky: 0x3a1420,
+    ground: 0x33222c,
+    grass: 0x4a3038,
+    wall: [0xff7a1c, 0xffd23f],
+    night: true,
+    land: 'volcano',
+  },
+  segs: [
+    { len: 70, adjust: true },
+    { len: 50, turn: 90, bank: 8 },
+    { len: 44, items: true },
+    // up the flank of the volcano, along it and down again
+    { len: 16, pitch: 10 },
+    { len: 20 },
+    { len: 16, pitch: -10 },
+    { len: 60, turn: 90, bank: 10 },
+    { len: 16, pitch: -10 },
+    { len: 10 },
+    { len: 16, pitch: 10 },
+    { len: 12, boost: 0 },
+    // round the lava lake: to the left, a wide right, to the left (the jump goes straight across)
+    { len: 30 },
+    { len: 48, turn: 75 },
+    { len: 110, turn: -150 },
+    { len: 48, turn: 75 },
+    { len: 30 },
+    { len: 60, turn: 90, bank: 10 },
+    { len: 30, items: true, adjust: true },
+    { len: 40, turn: 60, bank: 6 },
+    { len: 40, turn: -60, bank: -6 },
+    { len: 50, turn: 90, bank: 8 },
+    { len: 20 },
+  ],
+  cuts: [
+    { from: [11, 6], to: [15, -6], road: 3, wall: 4.2, jump: { up: 1.5, gap: 16 }, boosts: [0.28] },
+  ],
+};
+
+export const TRACK_DEFS: TrackDef[] = [sonnenring, loopingAllee, neonAcht, palmenbucht, vulkan];
 export const TRACK_IDS = TRACK_DEFS.map((t) => t.id);
 
 const cache = new Map<string, Track>();
