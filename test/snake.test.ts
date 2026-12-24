@@ -461,6 +461,23 @@ describe('snake over the network', () => {
     assert.equal(pt.mass, START_MASS);
     me.ws.send({ t: 'game', a: 'pad', x: 'nonsense', y: 1, b: 1 });
     me.ws.send({ t: 'game', a: 'pad', x: 0, y: 1, p: 0, b: 0 });
+    // a phone that shows the pit gets what the TV gets, everything first – the other one doesn't
+    assert.deepEqual(pv.arena, play.arena);
+    assert.deepEqual(pv.order, play.order);
+    const isPit = (e: Msg) => e.e === 'pit';
+    me.ws.send({ t: 'game', a: 'view', on: 'yes' });
+    assert.equal(await me.ws.event(isPit, 300).catch(() => null), null, 'not asked for');
+    me.ws.send({ t: 'game', a: 'view', on: true });
+    const first = await me.ws.event(isPit, 3000, 'the pit on the phone');
+    assert.equal(first.p.length, 2);
+    assert.ok(first.full.food.length > 50 && first.full.bodies.length === 2, 'all of it at first');
+    const next = await me.ws.event((e: Msg) => isPit(e) && !e.full, 3000, 'then the changes');
+    assert.equal(next.p.length, 2);
+    assert.equal(await phones[1].ws.event(isPit, 300).catch(() => null), null, 'only who asks');
+    me.ws.send({ t: 'game', a: 'view', on: false });
+    await sleep(200);
+    me.ws.msgs = [];
+    assert.equal(await me.ws.event(isPit, 300).catch(() => null), null, 'switched off');
     // a late joiner doesn't jump in: no snake, the audience view
     const cookie = await newDevice(srv, room.code);
     await req('POST', `${srv.P}/api/profiles`, { cookie, body: { name: 'Cy' } });

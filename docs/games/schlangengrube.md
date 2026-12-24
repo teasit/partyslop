@@ -8,7 +8,7 @@
 
 ## How to play
 
-Everybody steers a snake through one round pit on the TV at the same time.
+Everybody steers a snake through one round pit at the same time – on the TV, on the phones, or both.
 
 The intro shows how on the TV and the phones: a phone held sideways in both hands, the left thumb
 circling on the stick, the right one pressing ⚡.
@@ -16,6 +16,11 @@ circling on the stick, the right one pressing ⚡.
 - **The phone is a game pad** (held sideways): the stick on the left steers – your snake turns
   towards where it points and keeps going when you let go. Hold **⚡** on the right to boost:
   twice as fast, but it costs length (you leave a trail of food behind). Tiny snakes can't boost.
+- **The pit on your phone**: 📱/📺 (top right) shows the pit under the pad. The camera follows your
+  snake, so its head is always in the middle of the picture. With a TV it is off until you tap the
+  button; **without a TV it is on from the start**, so you can play anywhere, in the car for
+  example. After a crash the picture stays where it happened until you're back. Between the rounds
+  the phone then shows the standings, too. Everybody chooses on their own phone, which remembers it.
 - **On a PC** the pit fills the screen and the keys play: WASD or the arrows steer, Space boosts.
 - **Eat the glowing orbs** to grow longer and thicker. Big snakes turn a bit slower.
 - **Crash** with your head into another snake – or, with a deadly wall, into the red wall – and you fall apart into a

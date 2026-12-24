@@ -23,7 +23,10 @@
       "recal": "Looking far up or down for a while – tap ⟲ to level the camera again.",
       "aim": "Camera up / down",
       "aimTilt": "Tilt the phone",
-      "aimTouch": "Drag on the shutter"
+      "aimTouch": "Drag on the shutter",
+      "view": "Show the field on the phone",
+      "viewOn": "📱 Field on the phone",
+      "viewOff": "📺 Field only on the TV"
     },
     "landscape": {
       "title": "Turn your phone sideways!",

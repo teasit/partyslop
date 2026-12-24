@@ -23,7 +23,10 @@
       "recal": "Du schaust schon länger steil nach oben oder unten – tipp auf ⟲, um die Kamera neu auszurichten.",
       "aim": "Kamera hoch / runter",
       "aimTilt": "Handy kippen",
-      "aimTouch": "Auf dem Auslöser wischen"
+      "aimTouch": "Auf dem Auslöser wischen",
+      "view": "Spielfeld auf dem Handy zeigen",
+      "viewOn": "📱 Spielfeld auf dem Handy",
+      "viewOff": "📺 Spielfeld nur auf dem Fernseher"
     },
     "landscape": {
       "title": "Handy quer halten!",

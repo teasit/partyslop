@@ -32,7 +32,7 @@ const BIG_KILL = 150;
 
 /**
  * Schlangengrube: one round arena for everybody (up to 16) on the TV, the phone is the stick and
- * the boost button. Rounds on time; the longest snake at the end wins the round, every kill
+ * the boost button – and shows the pit around its own snake if the player wants it (`viewers`). Rounds on time; the longest snake at the end wins the round, every kill
  * scores extra. The simulation is world.ts; this class runs the rounds around it.
  */
 class Snake extends RoundGame<SnakeTypes, SnakeSettings> {
@@ -46,6 +46,8 @@ class Snake extends RoundGame<SnakeTypes, SnakeSettings> {
   });
   tickN = 0;
   offlineSince = new Map<string, number>();
+  /** phones that show the pit; true: they need everything with the next tick */
+  viewers = new Map<string, boolean>();
   results: RoundResult[] = [];
 
   constructor(ctx: Snake['ctx'], s: SnakeSettings) {
@@ -118,7 +120,14 @@ class Snake extends RoundGame<SnakeTypes, SnakeSettings> {
       this.handle(w, ev);
     }
     this.tickN++;
-    this.ctx.hostEvent({ e: 'tick', ...w.tick(now, this.tickN % FULL_EVERY === 1) });
+    const tick = w.tick(now, this.tickN % FULL_EVERY === 1);
+    this.ctx.hostEvent({ e: 'tick', ...tick });
+    let full = tick.full;
+    for (const [pid, fresh] of this.viewers) {
+      if (fresh) full ??= w.full();
+      this.ctx.playerEvent(pid, { e: 'pit', ...tick, ...(fresh && { full }) });
+      this.viewers.set(pid, false);
+    }
     if (this.tickN % PHONE_EVERY === 0) {
       const ranks = w.ranks();
       for (const s of w.snakes)
@@ -151,6 +160,8 @@ class Snake extends RoundGame<SnakeTypes, SnakeSettings> {
       }
       // out
       this.ctx.hostEvent(ev);
+      const { pid, mass, x, y } = ev;
+      for (const v of this.viewers.keys()) this.ctx.playerEvent(v, { e: 'crash', pid, mass, x, y });
       const s = w.byPid.get(ev.pid)!;
       this.ctx.playerEvent(ev.pid, {
         e: 'out',
@@ -266,12 +277,16 @@ class Snake extends RoundGame<SnakeTypes, SnakeSettings> {
       goAt: this.goAt,
       endsAt: this.endsAt,
       color: this.ctx.profile(pid)?.color || '#3ee0d0',
+      arena: w.arena,
+      order: w.order,
     }));
   }
 
   broadcastBreak(next: 'round' | 'end') {
     const totals = this.totals();
-    const ranks = new Map(this.standings().map((r) => [r.pid, r.rank]));
+    const standings = this.standings();
+    const ranks = new Map(standings.map((r) => [r.pid, r.rank]));
+    const top = standings.slice(0, 8);
     const key = `b${this.round}`;
     this.ctx.host({
       screen: 'break',
@@ -292,6 +307,7 @@ class Snake extends RoundGame<SnakeTypes, SnakeSettings> {
         pts: r?.pts ?? 0,
         total: totals[pid] || 0,
         rank: ranks.get(pid) ?? 0,
+        top,
         next,
       };
     });
@@ -300,7 +316,13 @@ class Snake extends RoundGame<SnakeTypes, SnakeSettings> {
   // ------------------------------------------------------------------ input
 
   onPlayer(pid: string, msg: SnakeMsg) {
-    if (!msg || typeof msg !== 'object' || msg.a !== 'pad') return;
+    if (!msg || typeof msg !== 'object') return;
+    if (msg.a === 'view') {
+      if (msg.on === true) this.viewers.set(pid, true);
+      else this.viewers.delete(pid);
+      return;
+    }
+    if (msg.a !== 'pad') return;
     const pad = cleanPad(msg);
     if (!pad || this.phase !== 'play' || !this.world) return;
     this.world.pad(pid, pad.x, pad.y, (pad.b & BTN_BOOST) !== 0, this.ctx.actedAt(pid));
@@ -338,7 +360,8 @@ const snake: GameDef<SnakeSettings, SnakeTypes> = {
   pausable: false,
   minPlayers: 1,
   maxPlayers: MAX_PLAYERS,
-  screen: 'shared',
+  // the phones can show the pit themselves (client/games/snake/player.tsx)
+  screen: 'helps',
   achievements: [
     { id: 'giant', icon: '🐉' },
     { id: 'hunter', icon: '🎯' },

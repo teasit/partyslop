@@ -1,12 +1,9 @@
 /**
- * The arena on the phone, under the pad: the TV's stage with a camera that keeps the own bomber in
- * the middle of the screen – so nobody needs a TV. Every player switches it on the phone (📱/📺 next
- * to ⚙); a lobby without a TV starts with it on.
+ * The arena on the phone, under the pad (/js/ui/phoneview.js): the TV's stage, moved by a camera
+ * that keeps the own bomber in the middle of the screen.
  */
-import { useLayoutEffect, useRef, useState } from 'preact/hooks';
-import type { RefObject } from 'preact';
 import type { PlayerApi } from '/js/common/api.js';
-import { isPc } from '/js/common/device.js';
+import { FollowCam } from '/js/common/follow-cam.js';
 import { AvatarSprite } from '/js/common/pixel.js';
 import { F_ALIVE, F_GHOST, type BlastPlayerView, type BlastTypes } from '/shared/games/blast.js';
 import { BlastStage, type Bomber } from './scene.js';
@@ -17,8 +14,6 @@ type PlayView = Extract<BlastPlayerView, { screen: 'play' }>;
 
 /** about so many tiles fit into the height of the phone */
 const ROWS = 9;
-/** how fast the camera catches up with the bomber (1/s) */
-const FOLLOW = 14;
 /** out without a ghost: the camera stays this long (s), then follows somebody still in it */
 const STAY_S = 1.5;
 
@@ -27,8 +22,8 @@ export class PhoneStage extends BlastStage {
   private box: HTMLElement;
   private cam: HTMLElement;
   private me: string;
-  /** the middle of the picture (tiles); null: no tick yet */
-  private at: [number, number] | null = null;
+  /** the middle of the picture (tiles) */
+  private follow = new FollowCam();
   /** CSS pixels per tile */
   private tile = 0;
   private outAt = -1;
@@ -76,17 +71,12 @@ export class PhoneStage extends BlastStage {
   override frame(dt: number) {
     super.frame(dt);
     const b = this.target();
-    if (b && b.cur[0] > -5) {
-      const [x, y] = b.at;
-      const k = this.at ? 1 - Math.exp(-dt * FOLLOW) : 1;
-      const [cx, cy] = this.at ?? [x, y];
-      this.at = [cx + (x - cx) * k, cy + (y - cy) * k];
-    }
+    this.follow.update(dt, b && b.cur[0] > -5 ? b.at : null);
     this.place();
   }
 
   private place() {
-    const [x, y] = this.at ?? [(this.w - 1) / 2, (this.h - 1) / 2];
+    const [x, y] = this.follow.at ?? [(this.w - 1) / 2, (this.h - 1) / 2];
     const dpr = devicePixelRatio || 1;
     const px = (size: number, tiles: number) =>
       Math.round((size / 2 - (tiles + 0.5) * this.tile) * dpr) / dpr;
@@ -99,75 +89,21 @@ export class PhoneStage extends BlastStage {
   }
 }
 
-/**
- * Whether this phone shows the arena, and the switch for it. Remembered on the phone, with and
- * without a TV apart: without one it is on until the player turns it off, with one the other way
- * round. `can`: a PC never shows it, it has the TV picture.
- */
-export function usePhoneView(api: Api): { can: boolean; on: boolean; set: (on: boolean) => void } {
-  const [can] = useState(() => !isPc());
-  const [tv] = useState(() => !!api.room()?.tv);
-  const key = tv ? 'blast.view.tv' : 'blast.view';
-  const [on, setOn] = useState(() => {
-    let kept: string | null = null;
-    try {
-      kept = localStorage.getItem(key);
-    } catch {
-      /* private mode */
-    }
-    // (a tablet can have the TV picture next to the pad: no need for a second one)
-    return kept ? kept === 'on' : !tv && !document.body.classList.contains('tv-split');
+/** The stage for the pad's PhoneField. `tiles`: the arena as it is now. */
+export function phoneStage(box: HTMLElement, x: PlayView, api: Api, tiles: string): PhoneStage {
+  const cam = document.createElement('div');
+  cam.className = 'bl-cam';
+  box.append(cam);
+  return new PhoneStage(box, cam, x.me, {
+    serverNow: api.serverNow,
+    w: x.w,
+    h: x.h,
+    tiles,
+    feats: x.feats,
+    theme: themeOf(x.map, x.arenas > 1 ? x.arena : 0),
+    looks: x.order.map((pid) => {
+      const p = api.player(pid);
+      return { pid, color: p.color || '#ff4f9a', avatar: new AvatarSprite(p) };
+    }),
   });
-  return {
-    can,
-    on: can && on,
-    set: (v) => {
-      setOn(v);
-      try {
-        localStorage.setItem(key, v ? 'on' : 'off');
-      } catch {
-        /* private mode */
-      }
-    },
-  };
-}
-
-/** The picture under the pad. `tiles`: the arena as it is now (the ticks go to `stage`). */
-export function ArenaView({
-  data: x,
-  api,
-  stage,
-  tiles,
-}: {
-  data: PlayView;
-  api: Api;
-  stage: RefObject<PhoneStage | null>;
-  tiles: () => string;
-}) {
-  const box = useRef<HTMLDivElement>(null);
-  const cam = useRef<HTMLDivElement>(null);
-  useLayoutEffect(() => {
-    const s = new PhoneStage(box.current!, cam.current!, x.me, {
-      serverNow: api.serverNow,
-      w: x.w,
-      h: x.h,
-      tiles: tiles(),
-      feats: x.feats,
-      theme: themeOf(x.map, x.arenas > 1 ? x.arena : 0),
-      looks: x.order.map((pid) => {
-        const p = api.player(pid);
-        return { pid, color: p.color || '#ff4f9a', avatar: new AvatarSprite(p) };
-      }),
-    });
-    stage.current = s;
-    return () => {
-      stage.current = null;
-      s.destroy();
-    };
-  }, []);
-  return (
-    <div class="bl-view" ref={box} aria-hidden="true">
-      <div class="bl-cam" ref={cam} />
-    </div>
-  );
 }

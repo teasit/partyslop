@@ -3,7 +3,7 @@ import { useSignal } from '@preact/signals';
 import { useCss, screenRouter } from '/js/common/ui.js';
 import { screen, useGameEvent, useOnce, type ScreenProps, useMusic } from '/js/ui/screen.js';
 import { Emoji, Face, HostIntro, TimerBar } from '/js/ui/components.js';
-import { SnakeStage, type Look } from './scene.js';
+import { SnakeStage, lookOf, sparks } from './scene.js';
 import {
   introRules,
   F_ALIVE,
@@ -63,24 +63,16 @@ type FeedLine = { n: number; pid: string; by: string | null; how: string; mass: 
 function Play({ data: d, api }: Props<'play'>) {
   const { t, audio } = api;
   useMusic('rave', { intensity: 0.35 });
-  const lookOf = (pid: string): Look => {
-    const p = api.player(pid);
-    return {
-      pid,
-      name: p.name,
-      color: p.color || '#3ee0d0',
-      face: api.faceEl(p, 22, '', 'idle', { react: false }),
-    };
-  };
   const box = useRef<HTMLDivElement>(null);
   const stage = useRef<SnakeStage | null>(null);
   useLayoutEffect(() => {
-    const s = new SnakeStage(box.current!, d.arena, d.order.map(lookOf), d.food, api.serverNow);
+    const looks = d.order.map((pid) => lookOf(api, pid));
+    const s = new SnakeStage(box.current!, d.arena, looks, d.food, api.serverNow);
     stage.current = s;
     return () => s.destroy();
   }, []);
   useLayoutEffect(() => {
-    for (const pid of d.order) stage.current!.addSnake(lookOf(pid));
+    for (const pid of d.order) stage.current!.addSnake(lookOf(api, pid));
   }, [d]);
 
   // the ranking by length: re-drawn a few times a second, not with every tick
@@ -155,7 +147,7 @@ function Play({ data: d, api }: Props<'play'>) {
     }
     if (e.e === 'out') {
       const p = api.player(e.pid);
-      stage.current?.burst(e.x, e.y, p.color || '#ffffff', Math.min(90, 20 + e.mass / 4));
+      stage.current?.burst(e.x, e.y, p.color || '#ffffff', sparks(e.mass));
       const line = { n: ++feedN.current, pid: e.pid, by: e.by, how: e.how, mass: e.mass };
       setFeed((f) => [line, ...f].slice(0, FEED_MAX));
       if (e.by) {

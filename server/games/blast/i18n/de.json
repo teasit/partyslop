@@ -148,10 +148,7 @@
     "finalist": "🏆 Du bist im großen Finale!",
     "notFinalist": "Nicht im Finale – schau zu und feuer an!",
     "end": "Das war's – schau auf den Fernseher!",
-    "outLava": "In die Lava gefallen!",
-    "view": "Arena auf dem Handy zeigen",
-    "viewOn": "📱 Arena auf dem Handy",
-    "viewOff": "📺 Arena nur auf dem Fernseher"
+    "outLava": "In die Lava gefallen!"
   },
   "stats": {
     "played": "Bombenstimmung gespielt",

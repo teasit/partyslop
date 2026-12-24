@@ -2,12 +2,13 @@
  * Schlangengrube (game id `snake`): everybody steers a snake through one round arena at the same
  * time, eats glowing pellets to grow and tries to make the others run their head into their body.
  * Whoever crashes turns into a trail of food and is back after a few seconds as a small snake. The
- * longest snake at the end of the round wins it. Up to 16 players, all on one TV.
+ * longest snake at the end of the round wins it. Up to 16 players, all on one TV or on their phones.
  *
  * This file is the world maths and the contract – shared by the server, the TV, the phones and the
  * bots. Coordinates are world units with (0, 0) in the middle of the arena (y down, as on screen).
  */
 import type { PadMsg } from '../controller.ts';
+import type { Standing } from './common.ts';
 
 // ------------------------------------------------------------------ constants
 
@@ -354,6 +355,10 @@ export type SnakePlayerView =
       goAt: number;
       endsAt: number;
       color: string;
+      /** for the pit on the phone; the food comes with the first tick */
+      arena: Arena;
+      /** the snakes of this round: the order of the tick rows */
+      order: string[];
     }
   | {
       screen: 'break';
@@ -362,10 +367,13 @@ export type SnakePlayerView =
       pts: number;
       total: number;
       rank: number;
+      /** the best of the standings */
+      top: Standing[];
       next: 'round' | 'end';
     };
 
-export type SnakeMsg = PadMsg;
+/** `view`: this phone shows the pit itself (or no longer) – it gets the TV's ticks then */
+export type SnakeMsg = PadMsg | { a: 'view'; on: boolean };
 
 /** into another body, the wall, head to head, or (passthrough off) into its own body */
 export type OutHow = 'snake' | 'wall' | 'head' | 'self';
@@ -379,6 +387,9 @@ export type SnakePlayerEvent =
   | ({ e: 'tick' } & PhoneTick)
   | { e: 'out'; by: string | null; how: OutHow; mass: number; backAt: number }
   | { e: 'kill'; pid: string; mass: number }
+  /** the TV's tick and somebody's crash, for phones that show the pit (`view`) */
+  | ({ e: 'pit' } & SnakeTick)
+  | { e: 'crash'; pid: string; mass: number; x: number; y: number }
   | { e: 'spawn' };
 
 export type SnakeTypes = {

@@ -4,6 +4,7 @@ import { useCss, screenRouter } from '/js/common/ui.js';
 import { joystick, padButton } from '/js/common/controller/index.js';
 import { pingMeter } from '/js/common/ping.js';
 import { useController, useListener, usePadSession } from '/js/ui/pad.js';
+import { PhoneField, PhoneTop, PhoneViewButton, usePhoneView } from '/js/ui/phoneview.js';
 import { screen, useGameEvent, type ScreenProps } from '/js/ui/screen.js';
 import { Emoji, Face, IconText, PlayerIntro, useMount, useWidget } from '/js/ui/components.js';
 import {
@@ -16,6 +17,7 @@ import {
 import type { PlayerApi } from '/js/common/api.js';
 import { fmtClock } from '/shared/clock.js';
 import { HOWTO } from './howto.js';
+import { SnakeStage, lookOf, sparks } from './scene.js';
 
 type Api = PlayerApi<SnakeTypes>;
 type View = SnakePlayerView;
@@ -27,7 +29,8 @@ useCss('/games/snake/snake.css');
 /**
  * Phone of Schlangengrube: a game pad held sideways – the stick steers (the snake turns towards
  * where it points), the button on the right boosts while held. Above: length, place and the clock;
- * after a crash the seconds until the snake is back. The pit itself is on the TV.
+ * after a crash the seconds until the snake is back. The pit is on the TV, and under the pad with the
+ * own head in the middle if the player wants it (📱/📺; without a TV it starts there).
  * On a PC the TV picture fills the screen and the pad is only its HUD in the top left corner (ping,
  * length, place, boost, what happened).
  */
@@ -133,9 +136,21 @@ function Play({ data: d, api }: Props<'play'>) {
     toastTimer.current = setTimeout(() => setToast((x) => x && { ...x, show: false }), 2000);
   };
 
-  useGameEvent<SnakePlayerEvent>((e) => {
+  // the pit under the pad: the server sends it to the phones that ask for it (again with every new
+  // view: after a reconnect it may have to start over)
+  const view = usePhoneView(api, 'snake');
+  const stage = useRef<SnakeStage | null>(null);
+  useLayoutEffect(() => {
+    api.send({ a: 'view', on: view.on });
+  }, [d, view.on]);
+
+  useGameEvent<SnakePlayerEvent>((e, now) => {
     if (e.e === 'tick') {
       setMe({ mass: e.mass, rank: e.rank, alive: !!e.me, fuel: e.fuel, cool: e.cool });
+    } else if (e.e === 'pit') {
+      stage.current?.push(e, now ?? api.serverNow());
+    } else if (e.e === 'crash') {
+      stage.current?.burst(e.x, e.y, api.player(e.pid).color || '#ffffff', sparks(e.mass));
     } else if (e.e === 'out') {
       vibrate([200, 80, 200]);
       // the server's clock → this phone's clock
@@ -163,7 +178,19 @@ function Play({ data: d, api }: Props<'play'>) {
   });
 
   return (
-    <div class={me && !me.alive ? 'sg-pad dead' : 'sg-pad'} style={{ '--c': d.color }} ref={pad}>
+    <div
+      class={`sg-pad${me && !me.alive ? ' dead' : ''}${view.on ? ' pp-viewing' : ''}`}
+      style={{ '--c': d.color }}
+      ref={pad}
+    >
+      <PhoneField
+        view={view}
+        stage={stage}
+        make={(box) => {
+          const looks = d.order.map((pid) => lookOf(api, pid));
+          return new SnakeStage(box, d.arena, looks, [], api.serverNow, d.me);
+        }}
+      />
       <div class="sg-hud">
         <div class="sg-hud-l">
           <span class="chip sg-plen">{me ? t('snake.player.length', { n: me.mass }) : ''}</span>
@@ -177,6 +204,7 @@ function Play({ data: d, api }: Props<'play'>) {
           </span>
         </div>
         <div class="sg-hud-r">
+          <PhoneViewButton view={view} say={say} />
           <Face p={api.player(d.me)} size={30} />
         </div>
       </div>
@@ -200,6 +228,7 @@ function Play({ data: d, api }: Props<'play'>) {
 
 function Break({ data: d, api }: Props<'break'>) {
   const { t } = api;
+  const view = usePhoneView(api, 'snake');
   return (
     <div class="p-center sg-pbreak">
       {d.place != null && d.place > 0 && (
@@ -215,7 +244,8 @@ function Break({ data: d, api }: Props<'break'>) {
         </>
       )}
       <div class="muted">{t('snake.player.total', { n: d.total, rank: d.rank })}</div>
-      {d.next === 'end' && <div class="muted">{t('snake.player.end')}</div>}
+      {view.on && <PhoneTop api={api} top={d.top} me={api.me()?.id} />}
+      {d.next === 'end' && !view.on && <div class="muted">{t('snake.player.end')}</div>}
     </div>
   );
 }

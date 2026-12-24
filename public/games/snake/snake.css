@@ -245,6 +245,12 @@
   user-select: none;
   -webkit-user-select: none;
   overflow: hidden;
+  /* the boost button */
+  --sg-btn: min(40vw, 58vh);
+}
+/* the pit under the pad (phoneview.tsx): the button hides less of it */
+.sg-pad.pp-viewing {
+  --sg-btn: min(30vw, 42vh);
 }
 .sg-pad.dead {
   background: radial-gradient(circle at 50% 40%, #3a1a24, #12060a);
@@ -314,7 +320,7 @@
   padding: 0 max(14px, env(safe-area-inset-right)) max(14px, env(safe-area-inset-bottom)) 0;
 }
 .sg-right pp-button.sg-boost {
-  --pp-btn-size: min(40vw, 58vh);
+  --pp-btn-size: var(--sg-btn);
 }
 .sg-right pp-button.sg-boost.low {
   opacity: 0.45;
@@ -324,8 +330,8 @@
   position: absolute;
   z-index: 3;
   right: max(14px, env(safe-area-inset-right));
-  bottom: calc(max(14px, env(safe-area-inset-bottom)) + min(40vw, 58vh) + 10px);
-  width: min(40vw, 58vh);
+  bottom: calc(max(14px, env(safe-area-inset-bottom)) + var(--sg-btn) + 10px);
+  width: var(--sg-btn);
   height: 10px;
   border-radius: 5px;
   background: rgba(20, 12, 28, 0.7);

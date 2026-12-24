@@ -15,6 +15,7 @@ import { History, lerp, lerpDeg } from '../server/kit/history.ts';
 import { ClockSync } from '../client/js/common/clock.ts';
 import { TickQueue } from '../client/js/common/ticks.ts';
 import { Predictor } from '../client/js/common/predict.ts';
+import { FollowCam } from '../client/js/common/follow-cam.ts';
 import { credit, MAX_CREDIT } from '../server/kit/timing.ts';
 
 test('timing: an action is placed by its stamp, but never before the network allows', () => {
@@ -200,4 +201,20 @@ test('predictor: a tick is drawn as of now, a correction glides, a jump jumps', 
   assert.equal(pre.get(1, 0)!.x, 510);
   pre.delete(1);
   assert.equal(pre.get(1), null);
+});
+
+test('follow cam: starts on its target, eases after it, jumps with it, stays without it', () => {
+  const cam = new FollowCam({ ease: 10, snap: 100 });
+  assert.equal(cam.update(0.016, null), null, 'nothing to follow yet');
+  assert.deepEqual(cam.update(0.016, [50, 20]), [50, 20], 'the first point at once');
+  const [x, y] = cam.update(0.1, [60, 20])!;
+  assert.ok(Math.abs(x - (60 - 10 * Math.exp(-1))) < 1e-9 && y === 20, `eases (${x})`);
+  assert.deepEqual(cam.update(0.1, null), [x, y], 'the target is gone: stays');
+  // the same way in many small steps as in one big one: no matter how fast the screen draws
+  const fine = new FollowCam({ ease: 10 });
+  fine.update(0, [50, 20]);
+  for (let i = 0; i < 10; i++) fine.update(0.01, [60, 20]);
+  assert.ok(Math.abs(fine.at![0] - x) < 1e-9);
+  assert.deepEqual(cam.update(0.001, [-300, 0]), [-300, 0], 'further than `snap`: at once');
+  assert.ok(fine.update(0.001, [-300, 0])![0] > 50, 'without `snap` it never jumps');
 });
