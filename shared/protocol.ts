@@ -18,6 +18,7 @@ import type {
   Skin,
   Slot,
 } from './items.ts';
+import { FX_NAMES, type FxName } from './fx.ts';
 import type { MusicVariant } from './music-manifest.ts';
 
 export type Phase = 'lobby' | 'game' | 'podium' | 'stats';
@@ -960,11 +961,17 @@ export const SFX_NAMES = [
 ] as const;
 export type SfxName = (typeof SFX_NAMES)[number];
 
+/** All the TV passes on: the named sound effects and the sounds of the library (`audio.fx`). */
+export const RELAYED_SOUNDS: readonly (SfxName | FxName)[] = [...SFX_NAMES, ...FX_NAMES];
+
 /** A sound effect the TV played, for the phones with sound on: its name and its number arguments. */
 export interface SfxMsg {
   t: 'sfx';
-  name: SfxName;
-  /** at most two numbers (tick: urgent 0/1, drumroll: seconds, chips: count, cashIn: amount, unit) */
+  name: SfxName | FxName;
+  /**
+   * at most two numbers (tick: urgent 0/1, drumroll: seconds, chips: count, cashIn: amount, unit;
+   * a sound of the library: volume, rate)
+   */
   args: number[];
 }
 
