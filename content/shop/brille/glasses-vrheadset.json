@@ -1,0 +1,16 @@
+{
+  "version": 2,
+  "name": {
+    "de": "VR-Brille (gleich knallt’s)",
+    "en": "VR headset (mind the shelf)"
+  },
+  "tier": "epic",
+  "order": 4360,
+  "bevel": true,
+  "frames": 2,
+  "views": {
+    "back": false
+  },
+  "frameMs": 600,
+  "offset": [0, 9]
+}

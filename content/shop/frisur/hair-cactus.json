@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Kaktus (nicht umarmen)",
+    "en": "Cactus (no hugs)"
+  },
+  "order": 4200,
+  "bevel": true,
+  "offset": [0, 27]
+}

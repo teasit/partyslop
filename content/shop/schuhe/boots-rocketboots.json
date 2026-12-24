@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Raketenstiefel (Beta)",
+    "en": "Rocket boots (beta)"
+  },
+  "tier": "epic",
+  "order": 5040,
+  "bevel": true,
+  "frames": 3,
+  "pivot": [3, 18],
+  "frameMs": 90
+}

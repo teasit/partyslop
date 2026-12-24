@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Laserschwert Lila (Sonderanfertigung)",
+    "en": "Purple laser sword (custom made)"
+  },
+  "tier": "epic",
+  "order": 4720,
+  "bevel": false,
+  "frames": 4,
+  "attach": "grip",
+  "pivot": [5, 38],
+  "frameMs": 110,
+  "rest": "high"
+}

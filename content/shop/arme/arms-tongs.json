@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Grillzange (klack, klack)",
+    "en": "Barbecue tongs (click, click)"
+  },
+  "order": 4750,
+  "bevel": true,
+  "attach": "grip",
+  "pivot": [7, 27],
+  "rest": "high"
+}

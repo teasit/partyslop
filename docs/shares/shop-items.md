@@ -110,5 +110,7 @@ front or back picture) with the same rules as for your own items
 ([`shared/avatar/views.ts`](../../shared/avatar/views.ts)); what these can't know is drawn by hand in
 `scripts/shop-art/sides.ts`.
 
-The items for women (`"order"` 2000 and up) are drawn in code: `scripts/shop-art/*.ts`, written by
-`node scripts/shop-art.ts` (`node scripts/shop-art.ts hair-pixie` draws one of them again).
+The items for women (`"order"` 2000 and up) and the funny ones for everybody (4000 and up,
+`fun-*.ts`) are drawn in code: `scripts/shop-art/*.ts`, written by `node scripts/shop-art.ts`
+(`node scripts/shop-art.ts hair-pixie` draws one of them again). A new item is one more entry in
+these lists.

@@ -1,6 +1,7 @@
 // Draws the built-in shop items that are made in code (scripts/shop-art/*.ts – the items for
-// women): pictures and settings in content/shop/<slot folder>/. The side and top pictures an item
-// doesn't bring along are made by scripts/item-views.ts afterwards.
+// women, and the funny ones for everybody in fun-*.ts): pictures and settings in
+// content/shop/<slot folder>/. The side and top pictures an item doesn't bring along are made by
+// scripts/item-views.ts afterwards.
 //
 //   node scripts/shop-art.ts                  writes the items that don't exist yet
 //   node scripts/shop-art.ts hair-pixie …     draws only these again
@@ -19,10 +20,15 @@ import { HAIR } from './shop-art/hair.ts';
 import { FACES, HATS } from './shop-art/head.ts';
 import { OUTFITS, PANTS } from './shop-art/clothes.ts';
 import { ARMS, BOOTS, CAPES } from './shop-art/extras.ts';
+import { FUN_FACES, FUN_HATS } from './shop-art/fun-head.ts';
+import { FUN_HAIR } from './shop-art/fun-hair.ts';
+import { FUN_OUTFITS, FUN_PANTS } from './shop-art/fun-clothes.ts';
+import { FUN_ARMS, FUN_BOOTS, FUN_CAPES } from './shop-art/fun-extras.ts';
 
-/** after the items that were drawn by hand */
-const FIRST_ORDER = 2000;
-const ITEMS: ItemArt[] = [
+/** The places in the shop, after the items that were drawn by hand. */
+const numbered = (first: number, items: ItemArt[], meta: Record<string, unknown> = {}) =>
+  items.map((it, i) => ({ ...it, meta: { ...meta, order: first + i * 10, ...it.meta } }));
+const FOR_WOMEN: ItemArt[] = [
   ...HAIR,
   ...HATS,
   ...FACES,
@@ -31,6 +37,20 @@ const ITEMS: ItemArt[] = [
   ...ARMS,
   ...CAPES,
   ...BOOTS,
+];
+const FOR_ALL: ItemArt[] = [
+  ...FUN_HATS,
+  ...FUN_HAIR,
+  ...FUN_FACES,
+  ...FUN_OUTFITS,
+  ...FUN_PANTS,
+  ...FUN_ARMS,
+  ...FUN_CAPES,
+  ...FUN_BOOTS,
+];
+const ITEMS: ItemArt[] = [
+  ...numbered(2000, FOR_WOMEN, { gender: 'female' }),
+  ...numbered(4000, FOR_ALL),
 ];
 
 /** The frames side by side as a PNG. */
@@ -68,7 +88,7 @@ if (ids.size !== ITEMS.length) throw new Error('two items with the same id');
 for (const id of only) if (!ids.has(id)) throw new Error(`unknown item ${id}`);
 
 const written: string[] = [];
-for (const [i, it] of ITEMS.entries()) {
+for (const it of ITEMS) {
   const file = fileOf(it.id);
   if (only.size ? !only.has(it.id) : !force && fs.existsSync(`${file}.json`)) continue;
   for (const v of ['', '.back', '.side', '.top', '.pattern'])
@@ -82,8 +102,6 @@ for (const [i, it] of ITEMS.entries()) {
     version: 2,
     name: { de: it.de, en: it.en },
     ...(tier ? { tier } : {}),
-    gender: 'female',
-    order: FIRST_ORDER + i * 10,
     ...meta,
   };
   fs.writeFileSync(`${file}.json`, `${JSON.stringify(json, null, 2)}\n`);

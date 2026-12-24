@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Pizza von gestern",
+    "en": "Yesterday’s pizza"
+  },
+  "order": 4020,
+  "bevel": true,
+  "offset": [0, 14]
+}

@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Zuckerwatte",
+    "en": "Candyfloss"
+  },
+  "tier": "rare",
+  "order": 4220,
+  "bevel": true,
+  "offset": [0, 31]
+}

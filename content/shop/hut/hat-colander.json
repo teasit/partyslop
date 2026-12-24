@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Nudelsieb (religiöse Gründe)",
+    "en": "Colander (religious reasons)"
+  },
+  "order": 4060,
+  "bevel": true,
+  "offset": [0, 5]
+}

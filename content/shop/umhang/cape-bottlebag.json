@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Pfandsack (Monatsende)",
+    "en": "Bag of empties (end of the month)"
+  },
+  "order": 4880,
+  "bevel": true,
+  "offset": [0, -3]
+}

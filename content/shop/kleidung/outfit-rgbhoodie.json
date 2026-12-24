@@ -1,0 +1,14 @@
+{
+  "version": 2,
+  "name": {
+    "de": "RGB-Hoodie (+20 FPS)",
+    "en": "RGB hoodie (+20 fps)"
+  },
+  "tier": "epic",
+  "order": 4540,
+  "frames": 6,
+  "frameMs": 140,
+  "limb": {
+    "sleeve": "#24242f"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Akku vom Rasierer leer",
+    "en": "Clippers ran out of battery"
+  },
+  "order": 4230,
+  "bevel": true,
+  "offset": [0, 29]
+}

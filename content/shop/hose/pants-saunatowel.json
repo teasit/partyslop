@@ -1,0 +1,14 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Sauna-Handtuch (hält noch)",
+    "en": "Sauna towel (still holding)"
+  },
+  "order": 4660,
+  "offset": [0, 20],
+  "wrap": 1,
+  "skirt": 9,
+  "limb": {
+    "legs": "#ff80ff"
+  }
+}

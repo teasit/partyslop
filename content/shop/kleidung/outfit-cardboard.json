@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Umzugskarton (Kostüm, Low Budget)",
+    "en": "Moving box (low-budget costume)"
+  },
+  "order": 4420,
+  "wrap": 4,
+  "limb": {}
+}

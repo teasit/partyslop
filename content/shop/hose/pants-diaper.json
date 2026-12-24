@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Festival-Windel (Profi-Tipp)",
+    "en": "Festival nappy (pro tip)"
+  },
+  "order": 4650,
+  "offset": [0, 20],
+  "wrap": 2,
+  "limb": {
+    "legs": "#ff80ff"
+  }
+}

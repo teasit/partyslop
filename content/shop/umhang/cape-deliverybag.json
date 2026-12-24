@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Lieferdienst-Würfel (kalt seit 40 min)",
+    "en": "Delivery cube (cold for 40 minutes)"
+  },
+  "order": 4920,
+  "bevel": true,
+  "offset": [0, -2]
+}

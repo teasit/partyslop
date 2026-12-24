@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Aus rechtlichen Gründen verpixelt",
+    "en": "Pixelated for legal reasons"
+  },
+  "tier": "rare",
+  "order": 4590,
+  "offset": [0, 20],
+  "limb": {
+    "legs": "#ff80ff"
+  }
+}

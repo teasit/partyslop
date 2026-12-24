@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Vogelnest (mit Mieter)",
+    "en": "Bird’s nest (with a tenant)"
+  },
+  "tier": "rare",
+  "order": 4120,
+  "bevel": true,
+  "offset": [0, 9]
+}

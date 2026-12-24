@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Doktorhut (nach 17 Semestern)",
+    "en": "Graduation cap (year nine)"
+  },
+  "order": 4110,
+  "bevel": true,
+  "offset": [0, 12]
+}

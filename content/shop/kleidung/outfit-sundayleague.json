@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Kreisliga-Legende",
+    "en": "Sunday league legend"
+  },
+  "order": 4460,
+  "limb": {
+    "sleeve": "#e0303a"
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Augenklappe (nur wegen Kindergeburtstag)",
+    "en": "Eye patch (for a kid’s birthday)"
+  },
+  "order": 4380,
+  "bevel": true,
+  "views": {
+    "back": false
+  },
+  "offset": [0, 7]
+}

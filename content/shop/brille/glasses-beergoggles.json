@@ -1,0 +1,14 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Bierbrille (macht alle schöner)",
+    "en": "Beer goggles (everyone looks great)"
+  },
+  "tier": "rare",
+  "order": 4290,
+  "bevel": true,
+  "views": {
+    "back": false
+  },
+  "offset": [0, 9]
+}

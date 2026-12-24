@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Laserschwert Rot (böse, aber mit Keksen)",
+    "en": "Red laser sword (evil, but with cookies)"
+  },
+  "tier": "epic",
+  "order": 4710,
+  "bevel": false,
+  "frames": 4,
+  "attach": "grip",
+  "pivot": [5, 38],
+  "frameMs": 110,
+  "rest": "high"
+}

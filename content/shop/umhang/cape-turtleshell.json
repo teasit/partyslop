@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Schildkrötenpanzer",
+    "en": "Turtle shell"
+  },
+  "tier": "rare",
+  "order": 4870,
+  "bevel": true,
+  "offset": [0, -1]
+}

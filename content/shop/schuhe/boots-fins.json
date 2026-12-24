@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Schwimmflossen (elegant)",
+    "en": "Swim fins (elegant)"
+  },
+  "order": 4970,
+  "bevel": true,
+  "pivot": [13, 7]
+}

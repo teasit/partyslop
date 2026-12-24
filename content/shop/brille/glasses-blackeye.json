@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Veilchen (Frag nicht)",
+    "en": "Black eye (don’t ask)"
+  },
+  "order": 4320,
+  "bevel": false,
+  "views": {
+    "back": false
+  },
+  "offset": [0, 11]
+}

@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Döner mit allem",
+    "en": "Kebab with everything"
+  },
+  "order": 4440,
+  "wrap": 3,
+  "limb": {
+    "sleeve": "#a8642e"
+  }
+}

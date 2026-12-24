@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Debugging-Ente",
+    "en": "Debugging duck"
+  },
+  "order": 4000,
+  "bevel": true,
+  "offset": [0, 4]
+}

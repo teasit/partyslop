@@ -18,6 +18,8 @@ import {
 type Paint = (p: Pic, frame: number) => void;
 interface Garment {
   skirt?: number;
+  /** trousers: rows above the hip (y < 0) */
+  rise?: number;
   wrap?: number;
   n?: number;
   meta?: Record<string, unknown>;
@@ -34,12 +36,12 @@ function garment(
   id: string,
   de: string,
   en: string,
-  { skirt = 0, wrap = 0, n = 1, meta, limb, base, front, back, pattern }: Garment,
+  { skirt = 0, rise = 0, wrap = 0, n = 1, meta, limb, base, front, back, pattern }: Garment,
 ): ItemArt {
-  const h = (slot === 'outfit' ? 28 : 8) + skirt;
+  const h = (slot === 'outfit' ? 28 : 8) + rise + skirt;
   const make = (extra?: Paint) =>
     frames(n, 24 + 2 * wrap, h, (p, i) => {
-      p.origin(wrap, 0);
+      p.origin(wrap, rise);
       base(p, i);
       extra?.(p, i);
     });
@@ -50,7 +52,7 @@ function garment(
     meta: {
       ...(n > 1 ? { frames: n } : {}),
       ...meta,
-      ...(slot === 'pants' ? { offset: [0, 20] } : {}),
+      ...(slot === 'pants' ? { offset: [0, 20 - rise] } : {}),
       ...(wrap ? { wrap } : {}),
       ...(skirt ? { skirt } : {}),
       limb,
@@ -60,11 +62,13 @@ function garment(
     pattern,
   };
 }
-const outfit = (id: string, de: string, en: string, g: Garment) => garment('outfit', id, de, en, g);
-const pants = (id: string, de: string, en: string, g: Garment) => garment('pants', id, de, en, g);
+export const outfit = (id: string, de: string, en: string, g: Garment) =>
+  garment('outfit', id, de, en, g);
+export const pants = (id: string, de: string, en: string, g: Garment) =>
+  garment('pants', id, de, en, g);
 
 /** A skirt from row y0 to y1, `flare` pixels wider on each side at the hem, with folds. */
-function flared(
+export function flared(
   p: Pic,
   y0: number,
   y1: number,
@@ -85,7 +89,7 @@ function flared(
   }
 }
 /** The bare neck and shoulders above a neckline: `edge(a)` is its row, a = 0 … 11 from the middle. */
-function neckline(p: Pic, edge: (a: number) => number) {
+export function neckline(p: Pic, edge: (a: number) => number) {
   for (let x = 0; x < 24; x++) {
     const a = Math.abs(x - 11.5);
     const y1 = Math.round(edge(a));
@@ -94,11 +98,11 @@ function neckline(p: Pic, edge: (a: number) => number) {
 }
 const strapless = (y: number) => () => y;
 const sweetheart = (y: number) => (a: number) => y + (a < 2 ? 2 : a < 8 ? 0 : 1);
-const vneck =
+export const vneck =
   (depth: number, w = 6) =>
   (a: number) =>
     a < w ? depth * (1 - a / w) + 1 : 0;
-const round =
+export const round =
   (depth: number, w = 6) =>
   (a: number) =>
     a < w ? depth * Math.sqrt(1 - (a / w) ** 2) : 0;
@@ -604,7 +608,7 @@ export const OUTFITS: ItemArt[] = [
 ];
 
 /** A tile for the legs. */
-const tile = (rows: string[], pal: Record<string, string>) =>
+export const tile = (rows: string[], pal: Record<string, string>) =>
   frames(1, rows[0].length, rows.length, (p) => p.spr(0, 0, rows, pal))[0];
 
 export const PANTS: ItemArt[] = [

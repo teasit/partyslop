@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Hühnerfüße",
+    "en": "Chicken feet"
+  },
+  "order": 5050,
+  "bevel": true,
+  "pivot": [5, 9]
+}

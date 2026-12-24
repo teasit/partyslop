@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Schwimmbrille (Chloraugen inklusive)",
+    "en": "Swimming goggles (red eyes included)"
+  },
+  "order": 4260,
+  "bevel": true,
+  "views": {
+    "back": false
+  },
+  "offset": [0, 13]
+}

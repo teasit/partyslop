@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Bierfass-Rucksack mit Zapfhahn",
+    "en": "Keg backpack with a tap"
+  },
+  "tier": "rare",
+  "order": 4960,
+  "bevel": true,
+  "offset": [0, -3]
+}

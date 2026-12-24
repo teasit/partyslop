@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Gipsfuß mit Unterschriften",
+    "en": "Plaster cast with signatures"
+  },
+  "order": 5060,
+  "bevel": true,
+  "pivot": [3, 15]
+}

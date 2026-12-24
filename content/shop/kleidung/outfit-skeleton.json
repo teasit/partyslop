@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Skelett (Montagmorgen)",
+    "en": "Skeleton (Monday morning)"
+  },
+  "order": 4430,
+  "limb": {
+    "sleeve": "#1e1a28",
+    "hand": "#f0f0e8"
+  }
+}

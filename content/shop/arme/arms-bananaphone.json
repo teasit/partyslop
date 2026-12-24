@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Bananentelefon",
+    "en": "Banana phone"
+  },
+  "order": 4800,
+  "bevel": true,
+  "attach": "grip",
+  "pivot": [6, 13],
+  "rest": "high"
+}

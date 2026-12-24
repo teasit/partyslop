@@ -7,6 +7,8 @@ export type Color = string | null;
 /** Bare skin and the wearer's colour: painted by the client (PLAYER_MARKS in shared/items.ts). */
 export const SKIN = '#ff80ff';
 export const SKIN_SHADE = '#ff00ff';
+/** the darkest tone: eyes, outlines, writing */
+export const INK = '#1e1a28';
 
 /** Lighter (f > 0) or darker (f < 0). */
 export function tint(hex: string, f: number): string {
@@ -134,6 +136,24 @@ export function flower(p: Pic, x: number, y: number, c: string, mid = '#ffd23f')
   p.p(x - 1, y + 2, tint(c, -0.2));
   p.p(x + 1, y + 2, tint(c, -0.2));
   p.r(x, y, 1, 1, mid);
+}
+/** Rows of 3 bits per letter. */
+const FONT: Record<string, string> = Object.fromEntries(
+  (
+    'A25755 B65656 C34443 D65556 E74647 F74644 G34553 H55755 I72227 J11152 K55655 L44447 M57755 ' +
+    'N65555 O25552 P65644 R65655 S34216 T72222 U55557 V55552 W55775 X55255 Y55222 Z71247 ' +
+    '075557 126227 261247 361216 455711 574616 634652 771222 825252 925316 €36763 !22202 ?61202 %51245'
+  )
+    .split(' ')
+    .map((g) => [g[0], g.slice(1)]),
+);
+/** Writing in capitals, 3×5 pixels a letter, 4 apart, from the top left corner (x, y) on. */
+export function text(p: Pic, x: number, y: number, words: string, c: string) {
+  [...words].forEach((ch, i) =>
+    [...(FONT[ch] ?? '')].forEach((row, j) => {
+      for (let b = 0; b < 3; b++) if (+row & (4 >> b)) p.p(x + i * 4 + b, y + j, c);
+    }),
+  );
 }
 /** A bow, 2·s + 3 wide, around (x, y). */
 export function bow(p: Pic, x: number, y: number, c: string, s = 4) {

@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Wassermelonen-Helm",
+    "en": "Watermelon helmet"
+  },
+  "order": 4070,
+  "bevel": true,
+  "offset": [0, 15]
+}

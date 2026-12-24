@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Spaghetti Bolognese",
+    "en": "Spaghetti bolognese"
+  },
+  "order": 4140,
+  "bevel": true,
+  "offset": [0, 35]
+}

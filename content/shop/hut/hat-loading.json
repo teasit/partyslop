@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Bitte warten …",
+    "en": "Please wait …"
+  },
+  "tier": "rare",
+  "order": 4040,
+  "bevel": false,
+  "frames": 8,
+  "frameMs": 110,
+  "offset": [0, 1]
+}

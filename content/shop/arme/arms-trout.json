@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Backpfeifen-Forelle",
+    "en": "Slapping trout"
+  },
+  "order": 4770,
+  "bevel": true,
+  "attach": "grip",
+  "pivot": [8, 29],
+  "rest": "high"
+}

@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Rasen betreten verboten",
+    "en": "Keep off the grass"
+  },
+  "order": 4250,
+  "bevel": true,
+  "offset": [0, 21]
+}

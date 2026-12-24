@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Baguette (auch als Waffe)",
+    "en": "Baguette (doubles as a weapon)"
+  },
+  "order": 4760,
+  "bevel": true,
+  "attach": "grip",
+  "pivot": [6, 33],
+  "rest": "high"
+}

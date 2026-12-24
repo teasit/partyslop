@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Pleitefass",
+    "en": "Bankruptcy barrel"
+  },
+  "tier": "rare",
+  "order": 4600,
+  "offset": [0, 20],
+  "wrap": 5,
+  "skirt": 13,
+  "limb": {
+    "legs": "#ff80ff"
+  }
+}

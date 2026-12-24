@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Döner um 3 Uhr nachts",
+    "en": "3 a.m. kebab"
+  },
+  "order": 4830,
+  "bevel": true,
+  "attach": "grip",
+  "pivot": [8, 14],
+  "rest": "high"
+}

@@ -1,0 +1,11 @@
+{
+  "version": 2,
+  "name": {
+    "de": "BWL-Justus",
+    "en": "Business school Justus"
+  },
+  "order": 4490,
+  "limb": {
+    "sleeve": "#a8d0f8"
+  }
+}

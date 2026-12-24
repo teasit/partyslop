@@ -1,0 +1,10 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Socken mit Loch (Besuch ist da)",
+    "en": "Holey socks (we have guests)"
+  },
+  "order": 5030,
+  "bevel": true,
+  "pivot": [3, 9]
+}

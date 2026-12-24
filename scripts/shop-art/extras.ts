@@ -17,15 +17,16 @@ type Paint = (p: Pic, frame: number) => void;
 type More = Record<string, unknown>;
 const GOLD = '#ffd23f';
 
-/** Something held: `grip` is the pixel in the hand. */
-function held(
+/** Something held: `grip` is the pixel in the hand. `back`: what is on its other side (drawn as from
+ * the front, it is mirrored with the arm). */
+export function held(
   id: string,
   de: string,
   en: string,
   [w, h]: [number, number],
   grip: [number, number],
   fn: Paint,
-  { n = 1, ...meta }: { n?: number } & More = {},
+  { n = 1, back, ...meta }: { n?: number; back?: Paint } & More = {},
 ): ItemArt {
   const art = frames(n, w, h, fn);
   return {
@@ -34,7 +35,7 @@ function held(
     en,
     meta: { bevel: true, ...(n > 1 ? { frames: n } : {}), attach: 'grip', pivot: grip, ...meta },
     front: art,
-    back: art,
+    back: back ? frames(n, w, h, back) : art,
   };
 }
 const BANGLES = [GOLD, '#ff5a9a', '#3ee0d0', GOLD];
@@ -251,13 +252,13 @@ export const ARMS: ItemArt[] = [
 ];
 
 /** Wings, scarves and trains: hang on the back, `up` rows above the shoulders; x = 0 the middle. */
-function cape(
+export function cape(
   id: string,
   de: string,
   en: string,
   [w, h, up]: [number, number, number],
   front: Paint,
-  { n = 1, sideW = 16, ...meta }: { n?: number; sideW?: number } & More = {},
+  { n = 1, sideW = 16, side, ...meta }: { n?: number; sideW?: number; side?: Paint } & More = {},
 ): ItemArt {
   const art = frames(n, w, h, (p, i) => front(p.origin(w / 2, up), i));
   return {
@@ -268,8 +269,10 @@ function cape(
     // drawn from behind; in front of the viewer left and right change places
     front: art.map((p) => p.mirrored()),
     back: art,
-    // from the side: one half, squeezed, sticking out behind
-    side: art.map((p) => {
+    // from the side: a picture of its own (x < 0 is behind the back), else one half, squeezed,
+    // sticking out behind
+    side: art.map((p, i) => {
+      if (side) return frames(1, sideW, h, (q) => side(q.origin(sideW, up), i))[0];
       const [o] = frames(1, sideW, h, () => {});
       for (let y = 0; y < h; y++)
         for (let x = 0; x < sideW; x++)
@@ -428,9 +431,10 @@ export const CAPES: ItemArt[] = [
   ),
 ];
 
-/** Shoes: drawn for the left foot, the toe to the left; the leg is the columns 3 … 10. `back`: the
+/** Shoes: drawn for the left foot, the toe to the left; the leg is the columns 3 … 10 (a longer toe
+ * moves them: `pivot`). `back`: the
  * heel, from behind. */
-function shoe(
+export function shoe(
   id: string,
   de: string,
   en: string,
@@ -443,7 +447,7 @@ function shoe(
     id: `boots-${id}`,
     de,
     en,
-    meta: { bevel: true, ...(n > 1 ? { frames: n } : {}), ...meta, pivot: [3, h] },
+    meta: { bevel: true, ...(n > 1 ? { frames: n } : {}), pivot: [3, h], ...meta },
     front: art,
     back: frames(n, w, h, back),
     // from the side the avatar walks to the right

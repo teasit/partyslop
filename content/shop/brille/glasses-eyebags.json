@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Augenringe (Prüfungsphase)",
+    "en": "Eye bags (finals week)"
+  },
+  "order": 4330,
+  "bevel": false,
+  "views": {
+    "back": false
+  },
+  "offset": [0, 13]
+}

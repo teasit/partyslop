@@ -1,0 +1,12 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Kuhflecken-Hose",
+    "en": "Cow print trousers"
+  },
+  "order": 4640,
+  "offset": [0, 20],
+  "limb": {
+    "legs": "#fff8f0"
+  }
+}

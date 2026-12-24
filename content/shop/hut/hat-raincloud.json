@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Montagswolke",
+    "en": "Monday cloud"
+  },
+  "tier": "rare",
+  "order": 4050,
+  "bevel": true,
+  "frames": 4,
+  "frameMs": 130,
+  "offset": [0, 9]
+}

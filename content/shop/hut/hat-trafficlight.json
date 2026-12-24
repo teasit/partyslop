@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Ampel (Es ist kompliziert)",
+    "en": "Traffic light (it’s complicated)"
+  },
+  "tier": "rare",
+  "order": 4010,
+  "bevel": true,
+  "frames": 4,
+  "frameMs": 700,
+  "offset": [0, 4]
+}

@@ -1,0 +1,15 @@
+{
+  "version": 2,
+  "name": {
+    "de": "Doppel-Laserschwert (Endgegner)",
+    "en": "Double laser sword (final boss)"
+  },
+  "tier": "legendary",
+  "order": 4730,
+  "bevel": false,
+  "frames": 4,
+  "attach": "grip",
+  "pivot": [5, 32],
+  "frameMs": 110,
+  "rest": "high"
+}
