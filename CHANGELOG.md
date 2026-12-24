@@ -1,5 +1,65 @@
 # Changelog
 
+## [0.19.0](https://github.com/teasit/partyslop/compare/v0.18.0...v0.19.0) (2026-12-24)
+
+
+### Features
+
+* **admin:** a menu, one view per section, and a box with what needs you ([#307](https://github.com/teasit/partyslop/issues/307)) ([e22c2fe](https://github.com/teasit/partyslop/commit/e22c2fec8f7642e9b4a5d0f9b7b367eb7aac6db8))
+* **arcade:** Tauchente, an endless runner on a canal ([#290](https://github.com/teasit/partyslop/issues/290)) ([536408f](https://github.com/teasit/partyslop/commit/536408f7c4bfad93657fea196f002a24993ab467))
+* **avatar:** glasses, hair and hats line up with the selfie ([20ef1c6](https://github.com/teasit/partyslop/commit/20ef1c6ea025d9f7d226894612b8c14046a86136))
+* **blast:** the arena on the phone – playable without a TV ([#296](https://github.com/teasit/partyslop/issues/296)) ([d08b3d7](https://github.com/teasit/partyslop/commit/d08b3d7bd8bf1fec4140d014dbb3f49c3a3502c4))
+* **buddel:** Buddelfunk, a word game for two crews of moles (beta) ([#291](https://github.com/teasit/partyslop/issues/291)) ([f03c3e9](https://github.com/teasit/partyslop/commit/f03c3e968fdfe6031a1cfddfe20704a100cdb519))
+* **horde:** five furnished maps ([#320](https://github.com/teasit/partyslop/issues/320)) ([096f2de](https://github.com/teasit/partyslop/commit/096f2dec86636ab3acb6ff9eb1edb05c1bc1ccd1))
+* **horde:** play on the phone, the arena under the pad ([5295e1e](https://github.com/teasit/partyslop/commit/5295e1ef436fa55728dd1a8ffdff34ee31c68693))
+* **kart:** drifts without braking, kart sounds, new karts, tricks, slipstream, star and a night track ([#293](https://github.com/teasit/partyslop/issues/293)) ([e2cd49d](https://github.com/teasit/partyslop/commit/e2cd49d2db008e6fc7ae8129e2417350f613aef3))
+* **kart:** team race, homing rocket, skid marks, new tracks, emotes and pad settings ([#300](https://github.com/teasit/partyslop/issues/300)) ([4923c50](https://github.com/teasit/partyslop/commit/4923c5047a3b9e65b2a511b654da8388a0bce7df))
+* **kart:** the afterburner, a giant rocket engine for whoever is a lap behind ([#325](https://github.com/teasit/partyslop/issues/325)) ([77780b4](https://github.com/teasit/partyslop/commit/77780b4aad2cae331c1901957a0ad555dbff2fa1))
+* **kit:** game mechanics as building blocks, used by eight games ([#317](https://github.com/teasit/partyslop/issues/317)) ([f184a5d](https://github.com/teasit/partyslop/commit/f184a5de85206dc28e397f3dcb4368bbf5eb60c8))
+* **kit:** model packs arena, pickups and creatures ([#316](https://github.com/teasit/partyslop/issues/316)) ([dbf65a8](https://github.com/teasit/partyslop/commit/dbf65a8dbedc82c04ec730987ca4a22e9093797d))
+* **kit:** model packs city, battlefield, nature and seasons ([#314](https://github.com/teasit/partyslop/issues/314)) ([353fdde](https://github.com/teasit/partyslop/commit/353fdde3b9ffb65b085b777feb57156dd3917770))
+* **kit:** model packs island, space and retro ([#313](https://github.com/teasit/partyslop/issues/313)) ([5a9c780](https://github.com/teasit/partyslop/commit/5a9c78089bb0c6a162fbf376932b806175966d08))
+* **kit:** models – one source for 3D scenes and pixel sprites, with a gallery ([6d504dc](https://github.com/teasit/partyslop/commit/6d504dc0230a4a79217d8ecb0c8dc98e0de3e042))
+* **kit:** pixel-art levels, effects and backdrops for 2D games ([#319](https://github.com/teasit/partyslop/issues/319)) ([6bd3897](https://github.com/teasit/partyslop/commit/6bd389781e579736d16523f4f78bd4ccad310836))
+* **kit:** sky, water, weather and moods for 3D games ([#318](https://github.com/teasit/partyslop/issues/318)) ([231457f](https://github.com/teasit/partyslop/commit/231457f29469afeaf64c37a601f4bffdacc46301))
+* **kit:** the ⚙ pad menu in every game with a thumb stick ([#304](https://github.com/teasit/partyslop/issues/304)) ([95a816f](https://github.com/teasit/partyslop/commit/95a816fe9c823629e4d888a57cfe17203ef83f50))
+* **koffer:** Übergepäck, crews load luggage into planes (beta) ([#310](https://github.com/teasit/partyslop/issues/310)) ([c1869c8](https://github.com/teasit/partyslop/commit/c1869c8cceccd99e7fe6a65aa82cdc005aa01dfa))
+* **shop:** 109 funny items for everybody ([#303](https://github.com/teasit/partyslop/issues/303)) ([78eb884](https://github.com/teasit/partyslop/commit/78eb884180ba26dbe32ba5455a00a1afec883536))
+* **shop:** a dressing room for the shop, an album for the achievements ([#295](https://github.com/teasit/partyslop/issues/295)) ([78cec9e](https://github.com/teasit/partyslop/commit/78cec9edddd357ff2207d8438acf804e76b4b833))
+* **snake:** play on the phone, with the kit's field view shared with Bombenstimmung ([#301](https://github.com/teasit/partyslop/issues/301)) ([e0e19e3](https://github.com/teasit/partyslop/commit/e0e19e3240aef0b01e816d6ae383e4d65f5544f9))
+* **snake:** the pit fills the TV, the ranking is a bar below it ([#306](https://github.com/teasit/partyslop/issues/306)) ([1ac0273](https://github.com/teasit/partyslop/commit/1ac02739bca2625c37f1175ab5d14a7e16f0cc3c))
+* **sound:** a sound library with guns, explosions, hits and creatures ([#315](https://github.com/teasit/partyslop/issues/315)) ([4d11bcc](https://github.com/teasit/partyslop/commit/4d11bcc3191644a6135642df9064c5c3679b5a8d))
+* **sound:** sounds that fit the moment, and never a win over a defeat ([3e4e6dc](https://github.com/teasit/partyslop/commit/3e4e6dc0ae9012c3b27f4c1178a4a833dccf2286))
+* **stroop:** Blaumacher, a reaction game with lying colours (beta) ([1b9f257](https://github.com/teasit/partyslop/commit/1b9f25702e664b946c953d4434ada91d6ec76888))
+* **tanks:** choose a vehicle – tank, jeep, half-track or heavy tank ([#322](https://github.com/teasit/partyslop/issues/322)) ([70086e3](https://github.com/teasit/partyslop/commit/70086e3c943598bdc88aa14bb935f204fbf4201b))
+* **tanks:** cover that is shot to pieces, and fuel that blows up ([#321](https://github.com/teasit/partyslop/issues/321)) ([0b3f844](https://github.com/teasit/partyslop/commit/0b3f84492874ef8c23557be5ac953eef2c2748d9))
+
+
+### Bug fixes
+
+* **avatar:** items look right from the front and from behind ([#299](https://github.com/teasit/partyslop/issues/299)) ([911af2e](https://github.com/teasit/partyslop/commit/911af2eafd743f05ebbcb56c230fbfcbd49f4321))
+* **avatar:** items look right from the side ([#298](https://github.com/teasit/partyslop/issues/298)) ([8095b65](https://github.com/teasit/partyslop/commit/8095b6546590e36b6b7d6982d1a122d739dec706))
+* **durak:** "Fertig" counts once, and the phone says when the defender takes ([#302](https://github.com/teasit/partyslop/issues/302)) ([c38e48c](https://github.com/teasit/partyslop/commit/c38e48c81f8bde02b29db1c984bd0c634f23ccd1))
+* **durak:** the defender may defend again when the whole attack was a cheat ([#309](https://github.com/teasit/partyslop/issues/309)) ([a25d2c2](https://github.com/teasit/partyslop/commit/a25d2c2be3df14381fdbbe21e4413ab21cc84f80))
+* **kart:** the driver tilts with the kart in the loop ([#287](https://github.com/teasit/partyslop/issues/287)) ([8dc93b5](https://github.com/teasit/partyslop/commit/8dc93b5fc495bd3dc4e0b4e91df1db82bb7a58aa))
+* **kart:** the kart pushes wide instead of spinning ([b7a0470](https://github.com/teasit/partyslop/commit/b7a04700c376a167de973bdc44a15c9b91040e0d))
+* **koffer:** text on the phone can't be selected, the status sits below the buttons ([#324](https://github.com/teasit/partyslop/issues/324)) ([f2492da](https://github.com/teasit/partyslop/commit/f2492da0890ff69c7c538acee8d15c24705934f6))
+* **player:** a closed lobby leads to the start page, the remote goes with it ([#294](https://github.com/teasit/partyslop/issues/294)) ([943b31a](https://github.com/teasit/partyslop/commit/943b31ab24f991c7d8c194b19f6af640985149e9))
+* **shop:** items move in the list again, not only once tried on ([#297](https://github.com/teasit/partyslop/issues/297)) ([b1c7b07](https://github.com/teasit/partyslop/commit/b1c7b072197fdd5c1be1027595bc964d677297d7))
+* **sound:** explosions and shots were silent in a running game ([df5446b](https://github.com/teasit/partyslop/commit/df5446b5f504c7d02492f92990666f3b45372e37))
+* **tv:** a paired TV finds the server again when it went while pictures loaded ([#308](https://github.com/teasit/partyslop/issues/308)) ([658af02](https://github.com/teasit/partyslop/commit/658af02cb4280cd94866524d2341b0f7870f557f))
+
+
+### Performance
+
+* **avatar:** paint a picture once and share it ([2b9e691](https://github.com/teasit/partyslop/commit/2b9e6919dd63a2dba4162c61337099b5461ff675))
+* **games:** the 2D games draw only what changes ([2f29fa9](https://github.com/teasit/partyslop/commit/2f29fa970b2365dbdebb863f403e2a6b68c8bf17))
+* **games:** the 3D games build shaders early and draw less ([de59d03](https://github.com/teasit/partyslop/commit/de59d03d85ca62aa556a74a0c69740cc9e25f3d1))
+* **host,player:** pages load and redraw less ([3ca050c](https://github.com/teasit/partyslop/commit/3ca050ccf968475c947f05bd079e106f77f2525f))
+* **kit:** less lag in Schlangengrube and Bombenstimmung – pictures as of now, inputs count from when they were made ([da5d2fc](https://github.com/teasit/partyslop/commit/da5d2fc191857bd115b1e2a39ded5e71b14179d4))
+* **kit:** stages adapt to slow devices ([f39cc58](https://github.com/teasit/partyslop/commit/f39cc5801b35eef1ea34670672534cc9fa503ea0))
+* **server:** one frame for many phones, fewer database writes ([7490ce2](https://github.com/teasit/partyslop/commit/7490ce2d043d46388b5ac43e94ef09a25b788f7b))
+
 ## [0.18.0](https://github.com/teasit/partyslop/compare/v0.17.0...v0.18.0) (2026-12-23)
 
 
