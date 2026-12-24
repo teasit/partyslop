@@ -96,6 +96,26 @@ export function readLevel({ theme, rows }: Pick<LevelDef, 'theme' | 'rows'>): Le
   };
 }
 
+/** The liquid cells as few rectangles (cells): where moving tiles have to be. */
+export function liquidAreas(map: LevelMap): { x: number; y: number; w: number; h: number }[] {
+  const { w, h } = map;
+  const open = new Set<number>();
+  for (let y = 0; y < h; y++)
+    for (let x = 0; x < w; x++) if (isLiquid(map.material(x, y))) open.add(y * w + x);
+  const out: ReturnType<typeof liquidAreas> = [];
+  // the first cell in reading order: to the right as far as it goes, then down
+  for (const i of open) {
+    const [x, y] = [i % w, Math.floor(i / w)];
+    let [aw, ah] = [1, 1];
+    while (x + aw < w && open.has(i + aw)) aw++;
+    const row = (r: number) => Array.from({ length: aw }, (_, k) => (y + r) * w + x + k);
+    while (row(ah).every((k) => open.has(k))) ah++;
+    for (let r = 0; r < ah; r++) for (const k of row(r)) open.delete(k);
+    out.push({ x, y, w: aw, h: ah });
+  }
+  return out;
+}
+
 export interface Level extends LevelMap {
   def: LevelDef;
   /** the floor with its decals and the shadows of the walls, 32 px per cell */
