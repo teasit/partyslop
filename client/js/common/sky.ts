@@ -12,6 +12,7 @@
  * `snap` is the pixel grid the drifting things stay on (1 / scale for a scaled canvas: smooth
  * steps that are still whole canvas pixels).
  */
+import { rng } from '/shared/rng.js';
 
 export interface SkyOptions {
   w: number;
@@ -51,18 +52,6 @@ interface Flock {
   y: number;
   dir: number;
   n: number;
-}
-
-/** mulberry32 */
-function rng(seed: number): () => number {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
 }
 
 function mix(a: string, b: string, f: number): string {

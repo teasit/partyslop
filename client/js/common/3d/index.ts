@@ -8,3 +8,4 @@ export * from './stage.js';
 export * from './fx.js';
 export * from './multiview.js';
 export * as trees from './trees.js';
+export * from './models.js';

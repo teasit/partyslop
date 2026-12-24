@@ -3,6 +3,9 @@
  * Pure TypeScript (no canvas), so the server renders the scene PNG with it (sharp encodes the
  * buffer) and the browser can paint the poster sprite and the preview fixtures the same way.
  */
+import { rng } from '../rng.ts';
+
+export { rng };
 
 /** 0xRRGGBB */
 export type Color = number;
@@ -168,18 +171,6 @@ export class Raster {
       ? (this.data[i] << 16) | (this.data[i + 1] << 8) | this.data[i + 2]
       : -1;
   }
-}
-
-/** Seeded random numbers (mulberry32): the same seed paints the same scene. */
-export function rng(seed: number): () => number {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
 }
 
 /** Random helpers around one generator. */

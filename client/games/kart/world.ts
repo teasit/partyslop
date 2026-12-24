@@ -14,6 +14,7 @@ import {
   type Frame,
   type Track,
 } from '/shared/games/kart/track.js';
+import { rng } from '/shared/rng.js';
 
 /** chevrons of a boost pad: the light runs along them */
 export const CHEVRONS = 6;
@@ -37,18 +38,6 @@ function quad(g: Geo, a: number[], b: number[], c: number[], d: number[], n: num
     (u[0] * v[1] - u[1] * v[0]) * n[2];
   if (front >= 0) g.idx.push(i, i + 1, i + 2, i, i + 2, i + 3);
   else g.idx.push(i, i + 2, i + 1, i, i + 3, i + 2);
-}
-
-/** mulberry32 */
-function rng(seed: number) {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
 }
 
 /** Does another part of the track pass under sample i (a bridge)? */

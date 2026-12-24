@@ -71,6 +71,7 @@ interface Manifest {
   prefixes: Record<string, string>;
   deps: Record<string, string[]>;
   previews: string[];
+  models: string[];
 }
 
 export type Encoding = 'br' | 'gzip' | null;
@@ -358,6 +359,11 @@ export class WebApp {
     return this.manifest()?.previews ?? [];
   }
 
+  /** The model packs (the preview's gallery). */
+  models(): string[] {
+    return this.manifest()?.models ?? [];
+  }
+
   /**
    * Static files: /assets/… (hashed, immutable), the logical URLs of the build (for pages
    * cached before a deploy), then public/.
@@ -375,10 +381,10 @@ export class WebApp {
       const unpausable = [...allGames.values()]
         .filter((g) => g.pausable === false)
         .map((g) => g.id);
-      new Body(JSON.stringify({ games: this.previews(), unpausable }), MIME['.json']).send(
-        req,
-        res,
-      );
+      new Body(
+        JSON.stringify({ games: this.previews(), unpausable, models: this.models() }),
+        MIME['.json'],
+      ).send(req, res);
       return true;
     }
     if (rel.startsWith('/assets/')) {

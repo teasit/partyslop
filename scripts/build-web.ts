@@ -4,8 +4,8 @@
 //   node scripts/build-web.ts --dev      fast, unminified, no precompression
 //   node scripts/build-web.ts --watch    --dev on every change (npm run dev does this)
 //
-// Every page (client/js/<page>/main.ts) and every game part (client/games/<id>/host|player|fixtures.ts)
-// is an entry point; code they share goes into common chunks, so a module like ws.ts exists once
+// Every page (client/js/<page>/main.ts), every game part (client/games/<id>/host|player|fixtures.ts)
+// and every model pack (shared/models/packs/<id>.ts, for the preview's gallery) is an entry point; code they share goes into common chunks, so a module like ws.ts exists once
 // per page. File names carry a content hash, which lets the server cache them forever
 // (Cache-Control: immutable) – a new build simply has new names.
 //
@@ -40,11 +40,14 @@ export interface WebManifest {
   deps: Record<string, string[]>;
   /** games with a fixtures.ts (the TV preview) */
   previews: string[];
+  /** the model packs (the preview's gallery) */
+  models: string[];
 }
 
 const PAGES = ['host', 'player', 'admin', 'demo', 'preview'];
 /** Loaded by URL (AudioWorklet.addModule), not imported: their own entry points. */
 const WORKLETS = ['js/common/mic-worklet', 'js/common/pcm-worklet'];
+const MODEL_PACKS = 'shared/models/packs';
 const GAME_PARTS = ['host', 'player', 'fixtures'];
 /** only in --dev builds: the scenes of scripts/scene3d.ts */
 const DEV_PARTS = ['dev3d'];
@@ -100,6 +103,12 @@ function entries(dev = false) {
       if (part === 'fixtures') previews.push(id);
     }
   }
+  const models = fs
+    .readdirSync(path.join(ROOT, MODEL_PACKS))
+    .filter((f) => f.endsWith('.ts'))
+    .map((f) => f.slice(0, -3))
+    .sort();
+  for (const id of models) js[`${MODEL_PACKS}/${id}`] = path.join(ROOT, MODEL_PACKS, `${id}.ts`);
   const css: Record<string, string> = {};
   for (const f of fs.readdirSync(path.join(PUBLIC, 'css')))
     if (f.endsWith('.css')) css[`css/${f.slice(0, -4)}`] = path.join(PUBLIC, 'css', f);
@@ -109,7 +118,7 @@ function entries(dev = false) {
     for (const f of fs.readdirSync(dir))
       if (f.endsWith('.css')) css[`games/${id}/${f.slice(0, -4)}`] = path.join(dir, f);
   }
-  return { js, css, previews };
+  return { js, css, previews, models };
 }
 
 export function buildOptions(dev: boolean): {
@@ -180,6 +189,8 @@ const urlOf = (out: string) =>
 function logicalUrl(src: string): string | null {
   let m = src.match(/^client\/(js\/.+|games\/.+)\.tsx?$/);
   if (m) return `/${m[1]}.js`;
+  m = src.match(/^(shared\/models\/packs\/.+)\.ts$/);
+  if (m) return `/${m[1]}.js`;
   m = src.match(/^public\/(.+\.css)$/);
   if (m) return `/${m[1]}`;
   return null;
@@ -205,7 +216,7 @@ export function writeManifest(
           .map((i) => urlOf(i.path));
     }
   }
-  const { previews } = entries();
+  const { previews, models } = entries();
   const hash = crypto.createHash('sha256');
   hash.update(JSON.stringify(files));
   // pictures in public/img change without a code change: they are part of the build id
@@ -220,6 +231,7 @@ export function writeManifest(
     prefixes: vendor.prefixes,
     deps,
     previews,
+    models,
   };
   fs.writeFileSync(MANIFEST, JSON.stringify(manifest, null, 1));
   return manifest;

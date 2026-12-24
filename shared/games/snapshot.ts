@@ -8,6 +8,9 @@
  * from a seed with arithmetic only (no sin/exp in decisions), so both sides get the same forest.
  */
 import { stickAxis, type PadMsg } from '../controller.ts';
+import { rng } from '../rng.ts';
+
+export { rng };
 
 // ------------------------------------------------------------------ sizes (metres, degrees, ms)
 
@@ -103,18 +106,6 @@ const smooth = (t: number) => t * t * (3 - 2 * t);
 /** Wraps an angle difference to −180 … 180 degrees. */
 export function wrap180(d: number): number {
   return ((((d + 180) % 360) + 360) % 360) - 180;
-}
-
-/** Deterministic random numbers (mulberry32). */
-export function rng(seed: number): () => number {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
 }
 
 /** Integer hash of a lattice point → 0 … 1. */

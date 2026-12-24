@@ -9,6 +9,9 @@
  */
 import type { PadMsg } from '../controller.ts';
 import type { Standing } from './common.ts';
+import { rng } from '../rng.ts';
+
+export { rng };
 
 // ------------------------------------------------------------------ constants
 
@@ -170,18 +173,6 @@ export type FoodAmount = 'few' | 'normal' | 'lots';
 export function foodTarget(amount: FoodAmount, n: number): number {
   const base = 130 + 22 * Math.max(2, Math.min(MAX_PLAYERS, n));
   return Math.round(base * (amount === 'few' ? 0.55 : amount === 'lots' ? 1.7 : 1));
-}
-
-/** mulberry32: a small seeded random */
-export function rng(seed: number): () => number {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
 }
 
 /** Angle difference a − b, wrapped to −π … π. */
