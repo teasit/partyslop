@@ -1,9 +1,9 @@
 /**
- * Wimmelbild: a tiny RGBA pixel buffer with the drawing primitives the scenes are painted with.
- * Pure TypeScript (no canvas), so the server renders the scene PNG with it (sharp encodes the
- * buffer) and the browser can paint the poster sprite and the preview fixtures the same way.
+ * A tiny RGBA pixel buffer with drawing primitives: the scenes of Wimmelbild and the pixel-art kit
+ * (shared/pixels/) are painted with it. Pure TypeScript (no canvas), so the server and the scripts
+ * render PNGs with it (sharp encodes the buffer) and the browser paints the same pictures.
  */
-import { rng } from '../rng.ts';
+import { rng } from './rng.ts';
 
 export { rng };
 
@@ -50,6 +50,58 @@ export class Raster {
     d[i + 1] += (((c >> 8) & 255) - d[i + 1]) * a;
     d[i + 2] += ((c & 255) - d[i + 2]) * a;
     d[i + 3] = Math.max(d[i + 3], Math.round(a * 255));
+  }
+
+  /**
+   * Lays `c` with opacity `a` over the pixel, also over a transparent one (its colour stays what it
+   * is): for sprites with soft parts. On opaque pixels the same as `blend`.
+   */
+  over(x: number, y: number, c: Color, a = 1) {
+    x = Math.floor(x);
+    y = Math.floor(y);
+    if (a <= 0 || x < 0 || y < 0 || x >= this.w || y >= this.h) return;
+    const i = (y * this.w + x) * 4;
+    const d = this.data;
+    const under = (d[i + 3] / 255) * (1 - a);
+    const all = a + under;
+    const k = a / all;
+    d[i] += ((c >> 16) - d[i]) * k;
+    d[i + 1] += (((c >> 8) & 255) - d[i + 1]) * k;
+    d[i + 2] += ((c & 255) - d[i + 2]) * k;
+    d[i + 3] = Math.round(all * 255);
+  }
+
+  /** Adds light: `c` × `a` on top of the colour that is there (glows; blend mode "add"). */
+  add(x: number, y: number, c: Color, a = 1) {
+    x = Math.floor(x);
+    y = Math.floor(y);
+    if (x < 0 || y < 0 || x >= this.w || y >= this.h) return;
+    const i = (y * this.w + x) * 4;
+    const d = this.data;
+    d[i] += (c >> 16) * a;
+    d[i + 1] += ((c >> 8) & 255) * a;
+    d[i + 2] += (c & 255) * a;
+  }
+
+  /** Lays a picture with soft parts over this one (`over`, or `add` for light); `a`: its opacity. */
+  lay(
+    src: { w: number; h: number; data: Uint8ClampedArray },
+    x: number,
+    y: number,
+    a = 1,
+    add = false,
+  ) {
+    x = Math.round(x);
+    y = Math.round(y);
+    const s = src.data;
+    for (let sy = Math.max(0, -y); sy < src.h && y + sy < this.h; sy++)
+      for (let sx = Math.max(0, -x); sx < src.w && x + sx < this.w; sx++) {
+        const i = (sy * src.w + sx) * 4;
+        if (!s[i + 3]) continue;
+        const c = (s[i] << 16) | (s[i + 1] << 8) | s[i + 2];
+        if (add) this.add(x + sx, y + sy, c, (s[i + 3] / 255) * a);
+        else this.over(x + sx, y + sy, c, (s[i + 3] / 255) * a);
+      }
   }
 
   rect(x: number, y: number, w: number, h: number, c: Color) {
