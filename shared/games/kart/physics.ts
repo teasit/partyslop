@@ -22,9 +22,11 @@
  * - tricks: the drift button in the air (or on the lip) – a boost on landing
  * - barriers bounce, kart against kart bounce (each side pushes itself → no server round trip)
  * - in the air: ballistic in world space until the kart meets the ribbon again
+ * - with the afterburner none of that: on rails along the middle of the road (`ride`)
  *
  * SI units: metres, seconds, kilograms, radians.
  */
+import { JET_S, jetAt } from './jet.ts';
 import { CUT, DS, F_GAP, F_LOOP, newFrame, type Frame, type Track } from './track.ts';
 
 export const DT = 1 / 240;
@@ -110,6 +112,8 @@ const TRICK_AIR = 0.25;
 export const RAINBOW_T = 6;
 /** in a slipstream the air drag drops by this much */
 const TOW_DRAG = 0.45;
+/** the push after the afterburner */
+const JET_EXIT_BOOST = 0.8;
 export const SPIN_T = 1.1;
 export const TUMBLE_T = 1.4;
 export const FALL_T = 1.1;
@@ -185,6 +189,8 @@ export class Kart {
   ghostT = 0;
   shieldT = 0;
   rainbowT = 0;
+  /** the afterburner (it drives along the road by itself, nothing hurts) */
+  jetT = 0;
   /** in somebody's slipstream: 0 … 1 (charged) */
   tow = 0;
   /** visual spin angle while spinning */
@@ -208,7 +214,7 @@ export function placeKart(k: Kart, s: number, d: number) {
   k.air = false;
   k.trick = false;
   k.drift = k.driftT = k.driftLvl = k.outT = 0;
-  k.boostT = k.spinT = k.tumbleT = k.fallT = k.rainbowT = k.tow = 0;
+  k.boostT = k.spinT = k.tumbleT = k.fallT = k.rainbowT = k.jetT = k.tow = 0;
 }
 
 /** Speed over ground (m/s). */
@@ -230,6 +236,13 @@ export function step(t: Track, k: Kart, inp: Input) {
   if (k.fallT > 0) {
     k.fallT -= DT;
     if (k.fallT <= 0) respawn(t, k);
+    return;
+  }
+  if (k.jetT > 0) {
+    ride(t, k, DT);
+    // rolls out with a push (a button still held doesn't start a hop)
+    if (k.jetT <= 0) k.boostT = JET_EXIT_BOOST;
+    k.btn = inp.drift;
     return;
   }
   if (k.boostT > 0) k.boostT = Math.max(0, k.boostT - DT);
@@ -260,6 +273,61 @@ export function step(t: Track, k: Kart, inp: Input) {
   if (k.air) stepAir(t, k, steer, driftBtn);
   else stepRoad(t, k, steer, gas, brake, driftBtn);
   k.btn = driftBtn;
+}
+
+/**
+ * The afterburner starts: the kart is put on its rail, the middle of the road it is on. Out of the
+ * air too: it comes down from where it is.
+ */
+export function startJet(t: Track, k: Kart) {
+  if (k.air) {
+    // the place on the road under it
+    let near = Infinity;
+    let s = k.lastS;
+    for (let x = -10; x <= 60; x += DS) {
+      const f = t.frame(k.lastS + x, FR);
+      const q = (k.p[0] - f.x) ** 2 + (k.p[1] - f.y) ** 2 + (k.p[2] - f.z) ** 2;
+      if (q >= near) continue;
+      near = q;
+      s = t.wrap(k.lastS + x);
+    }
+    const f = t.frame(s, FR);
+    const x = k.p[0] - f.x,
+      y = k.p[1] - f.y,
+      z = k.p[2] - f.z;
+    k.hop = Math.max(0, x * f.ux + y * f.uy + z * f.uz);
+    const wall = t.wallAt(s);
+    k.d = clamp(x * f.bx + y * f.by + z * f.bz, -wall, wall);
+    k.s = k.lastS = s;
+    k.vx = Math.hypot(k.v[0], k.v[1], k.v[2]);
+    k.psi = Math.atan2(
+      k.f[0] * f.bx + k.f[1] * f.by + k.f[2] * f.bz,
+      k.f[0] * f.tx + k.f[1] * f.ty + k.f[2] * f.tz,
+    );
+    k.air = false;
+  }
+  k.trick = k.offroad = false;
+  k.drift = k.driftT = k.driftLvl = k.outT = k.arm = 0;
+  k.boostT = k.spinT = k.spinA = k.tumbleT = k.ghostT = k.tow = 0;
+  k.vy = k.hopV = k.delta = 0;
+  k.load = 1;
+  k.jetT = JET_S;
+}
+
+/**
+ * `dt` seconds with the afterburner: along the middle of the road – never into a shortcut; one it
+ * is already in leads back to the track. Other screens move the kart with this, too.
+ */
+export function ride(t: Track, k: Kart, dt: number) {
+  const j = jetAt(JET_S - k.jetT);
+  k.jetT = Math.max(0, k.jetT - dt);
+  k.vx += (j.v - k.vx) * (1 - Math.exp(-dt * j.pull));
+  k.r = t.frame(k.s, FR).kg * k.vx;
+  k.s = k.lastS = t.wrap(k.s + k.vx * dt);
+  k.d *= Math.exp(-dt * 3);
+  k.psi *= Math.exp(-dt * 6);
+  k.hop *= Math.exp(-dt * 5);
+  if (k.hop < 0.01) k.hop = 0;
 }
 
 function stepRoad(t: Track, k: Kart, steer: number, gas: number, brake: boolean, btn: boolean) {
@@ -672,15 +740,18 @@ export function respawn(t: Track, k: Kart) {
   k.fallT = 0;
   k.trick = false;
   k.drift = k.driftT = k.driftLvl = k.outT = 0;
-  k.boostT = k.spinT = k.tumbleT = k.tow = 0;
+  k.boostT = k.spinT = k.tumbleT = k.jetT = k.tow = 0;
   k.spinA = 0;
   k.ghostT = GHOST_T;
   k.ev |= EV_RESPAWN;
 }
 
-/** Hit by something: spin (oil) or tumble (rocket). A rainbow, a shield or a fresh respawn takes it. */
+/**
+ * Hit by something: spin (oil) or tumble (rocket, afterburner). An own afterburner, a rainbow, a
+ * shield or a fresh respawn takes it.
+ */
 export function hurt(k: Kart, how: 'spin' | 'tumble'): boolean {
-  if (k.rainbowT > 0) return false;
+  if (k.rainbowT > 0 || k.jetT > 0) return false;
   if (k.shieldT > 0 || k.ghostT > 0 || k.fallT > 0) {
     k.shieldT = 0;
     return false;

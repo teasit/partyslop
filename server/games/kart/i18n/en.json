@@ -60,6 +60,11 @@
       "name": "Rainbow",
       "desc": "Super fast and untouchable for a moment. Karts you ram spin.",
       "got": "Rainbow – fast and untouchable"
+    },
+    "jet": {
+      "name": "Afterburner",
+      "desc": "Only for the last one, more than a lap behind: a giant engine unfolds!",
+      "got": "Afterburner – 400 km/h, drives itself"
     }
   },
   "hud": {
@@ -97,7 +102,9 @@
     "got": {
       "rocket": "Hit {name}!",
       "oil": "{name} slipped on your oil!"
-    }
+    },
+    "jet": "Hold on tight!",
+    "hurtJet": "{name} thunders through with the afterburner!"
   },
   "board": {
     "race": "Race {n}/{total}",
@@ -105,7 +112,8 @@
     "home": "finished",
     "lapDone": "{name}: lap {n}",
     "rocket": "{by} hits {name}",
-    "oil": "{name} slips on {by}'s oil"
+    "oil": "{name} slips on {by}'s oil",
+    "jet": "{name} fires the afterburner!"
   },
   "results": {
     "title": "Race {n} results",

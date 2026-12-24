@@ -6,6 +6,7 @@ import {
   type KartHostView,
   type KartTypes,
 } from '/shared/games/kart.js';
+import { JET_S, JET_V } from '/shared/games/kart/jet.js';
 import { Kart, placeKart } from '/shared/games/kart/physics.js';
 import { packKart } from '/shared/games/kart/remote.js';
 import { teamPlacePts, teamRace, type RaceTeam } from '/shared/games/kart/teams.js';
@@ -78,6 +79,18 @@ function tick(ctx: PreviewCtx, track: string, goIn: number, spread: number, from
   };
 }
 
+/** … and the last kart comes from behind with its afterburner, `left` s before it is over. */
+function jetTick(ctx: PreviewCtx, track: string, goIn: number, left: number): KartEvent {
+  const e = tick(ctx, track, goIn, 6);
+  const last = ctx.players.length - 1;
+  const k = new Kart();
+  placeKart(k, 5, 0);
+  k.vx = left > JET_S - 1 ? 22 : JET_V;
+  k.jetT = left;
+  if (e.e === 'tick') e.k[last] = packKart(k, -goIn);
+  return e;
+}
+
 export const fixtures: Fixtures<KartTypes> = {
   intro: {
     title: 'Intro',
@@ -117,6 +130,12 @@ export const fixtures: Fixtures<KartTypes> = {
     players: 8,
     view: (ctx) => raceView(ctx, 'sonnenring', -40_000),
     events: (ctx) => [tick(ctx, 'sonnenring', -40_000, 6)],
+  },
+  jet: {
+    title: 'The last one fires the afterburner (Sonnenring)',
+    players: 6,
+    view: (ctx) => raceView(ctx, 'sonnenring', -40_000),
+    events: (ctx) => [jetTick(ctx, 'sonnenring', -40_000, JET_S - 0.3)],
   },
   night: {
     title: 'Racing at night (Neon-Acht)',
@@ -207,6 +226,11 @@ export const phone: PhoneFixtures<KartTypes> = {
     title: 'The race, touch stick',
     view: phoneRace('touch', 'palmen', -500),
     events: (ctx) => [tick(ctx, 'palmen', -500, 0)],
+  },
+  jet: {
+    title: 'The race, with an afterburner to fire (E)',
+    view: phoneRace('touch', 'looping', -20_000),
+    events: (ctx) => [tick(ctx, 'looping', -20_000, 0), { e: 'item', item: 'jet', uses: 1 }],
   },
   tilt: {
     title: 'The countdown, the phone as the wheel',

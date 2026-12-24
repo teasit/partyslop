@@ -34,6 +34,7 @@ import {
 } from '/shared/games/kart.js';
 import { getTrack } from '/shared/games/kart/tracks.js';
 import { newFrame } from '/shared/games/kart/track.js';
+import { JET_S, jetAt } from '/shared/games/kart/jet.js';
 import {
   Racer,
   HIT_BOX,
@@ -77,6 +78,7 @@ const HURT_TEXT = {
   rocket: 'kart.hud.hurtRocket',
   oil: 'kart.hud.hurtOil',
   rainbow: 'kart.hud.hurtRainbow',
+  jet: 'kart.hud.hurtJet',
 } as const;
 
 /**
@@ -376,6 +378,7 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
       scene.fire(d.me);
       sound.unfold({ dist: 0, pan: 0 });
     }
+    if (it === 'jet') say(t('kart.hud.jet'), 'good');
   };
   itemBtn.addEventListener('press', useItem);
 
@@ -410,6 +413,7 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
   let counted = 4;
   let wrongWay = 0;
   let rushing = 0;
+  let burning = false;
   const hud = (n: number, dt: number) => {
     // countdown
     if (n < 0) {
@@ -459,8 +463,13 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
     }
     sound.warn(dt, danger);
     const k = racer.k;
+    const { burn, flash } = jetAt(k.jetT > 0 ? JET_S - k.jetT : 0);
+    // the afterburner fires, then the whole picture trembles
+    if (burn > 0) scene.rumble(0.34 + flash * 0.5);
+    if (burn > 0 && !burning) vibrate([120, 30, 60, 30, 60]);
+    burning = burn > 0;
     // speed lines: a boost, and a hint of them while the slipstream charges
-    const rush = k.boostT > 0 || k.rainbowT > 0 ? 1 : Math.round(k.tow * 5) / 10;
+    const rush = k.boostT > 0 || k.rainbowT > 0 || burn > 0 ? 1 : Math.round(k.tow * 5) / 10;
     if (rush !== rushing) rushEl.style.opacity = String((rushing = rush));
     wrongWay = !k.air && k.fallT <= 0 && k.vx > 3 && Math.cos(k.psi) < -0.3 ? wrongWay + dt : 0;
     if (wrongWay > WRONG_WAY_S) {
@@ -511,7 +520,7 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
     }
     if (ev & HIT_BLOCKED) {
       sound.blocked();
-      if (racer.k.rainbowT <= 0) say(t('kart.hud.blocked'), 'good');
+      if (racer.k.rainbowT <= 0 && racer.k.jetT <= 0) say(t('kart.hud.blocked'), 'good');
     }
     drawItem();
   };
@@ -536,7 +545,9 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
       scene.setBoxes(racer.boxes, n, dt);
       scene.setHazards(racer.hazards.values(), n);
       const v = speedOf(racer.k);
-      scene.chase(racer.k, dt, { fov: 60 + Math.min(14, v * 0.3) + (racer.k.boostT > 0 ? 6 : 0) });
+      scene.chase(racer.k, dt, {
+        fov: 60 + Math.min(14, v * 0.3) + (racer.k.boostT > 0 || racer.k.jetT > 0 ? 6 : 0),
+      });
       events();
       sound.frame(dt, [
         [d.me, racer.k],

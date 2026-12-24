@@ -3,6 +3,7 @@
  * wind, how loud it is from where, and what just happened to it. The screens play it
  * (client/games/kart/sound.ts).
  */
+import { JET_FIRE, JET_OUT, JET_S } from './jet.ts';
 import type { Kart } from './physics.ts';
 
 /** the top of each gear (m/s); the last one is never reached */
@@ -34,11 +35,20 @@ export function loudness(dist: number): number {
 export function rush(k: Kart): { hz: number; q: number; vol: number } {
   const v = Math.min(1.2, Math.max(0, k.vx) / 27);
   if (k.fallT > 0) return { hz: 700, q: 0.7, vol: 0 };
+  // the afterburner: a deep roar over everything
+  if (jetPhase(k) === 2) return { hz: 330, q: 0.4, vol: 1.5 };
   if (!k.air && (k.drift || k.spinT > 0))
     return { hz: 1500 + k.driftLvl * 260, q: 5, vol: 0.32 + 0.2 * v };
   if (!k.air && k.offroad) return { hz: 260, q: 0.9, vol: 0.75 * v };
   if (k.boostT > 0 || k.rainbowT > 0) return { hz: 1000, q: 0.6, vol: 0.3 };
   return { hz: 650 + 900 * k.tow, q: 0.7, vol: 0.09 * v * v + 0.22 * k.tow };
+}
+
+/** The afterburner: 0 off, 1 unfolds, 2 burns, 3 folds away. */
+export function jetPhase(k: Kart): number {
+  if (k.jetT <= 0) return 0;
+  const t = JET_S - k.jetT;
+  return t < JET_FIRE ? 1 : t < JET_OUT ? 2 : 3;
 }
 
 /** What a kart was doing in the last frame. */
@@ -52,6 +62,7 @@ export interface Marks {
   air: boolean;
   rainbow: boolean;
   shield: boolean;
+  jet: number;
   fall: boolean;
 }
 
@@ -65,6 +76,9 @@ export type Happening =
   | 'land'
   | 'rainbow'
   | 'shield'
+  | 'jetout'
+  | 'jetfire'
+  | 'jetin'
   | 'fall';
 
 export const marksOf = (k: Kart): Marks => ({
@@ -77,6 +91,7 @@ export const marksOf = (k: Kart): Marks => ({
   air: k.air,
   rainbow: k.rainbowT > 0,
   shield: k.shieldT > 0,
+  jet: jetPhase(k),
   fall: k.fallT > 0,
 });
 
@@ -93,5 +108,6 @@ export function happened(a: Marks, b: Marks): Happening[] {
   if (a.air && !b.air && !a.fall) out.push('land');
   if (b.rainbow && !a.rainbow) out.push('rainbow');
   if (b.shield && !a.shield) out.push('shield');
+  if (b.jet && b.jet !== a.jet) out.push((['jetout', 'jetfire', 'jetin'] as const)[b.jet - 1]);
   return out;
 }

@@ -29,7 +29,10 @@ type V<S extends View['screen']> = Extract<View, { screen: S }>;
 useCss('/games/kart/kart.css');
 
 const FEED_MAX = 4;
-/** the TV camera stays on a kart at least this long */
+/**
+ * the TV camera stays on a kart at least this long – unless somebody fires the afterburner: then
+ * straight to them, for as long as it lasts
+ */
 const FOCUS_MIN_MS = 4000;
 /** karts heard at the same time */
 const VOICES = 4;
@@ -178,6 +181,8 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
   let standings: Standing[] = [];
   let focus = d.order[0];
   let focusAt = 0;
+  /** who has the afterburner on */
+  const jets = new Set<string>();
   const now = () => api.serverNow() - d.goAt;
 
   const teamOf = (pid: string) => d.teams.find((tm) => tm.members.includes(pid));
@@ -265,11 +270,21 @@ function race(root: HTMLElement, d: V<'race'>, api: Api) {
       scene.setHazards(hazards.values(), n);
       // follow the leader (not too nervously)
       const lead = d.order[standings.findIndex((s) => s[1] === 1)] ?? focus;
-      if (lead !== focus && performance.now() - focusAt > FOCUS_MIN_MS) {
-        focus = lead;
+      const look = (pid: string) => {
+        focus = pid;
         focusAt = performance.now();
         drawBoard();
+      };
+      for (const [pid, r] of karts) {
+        const on = r.has && r.shown.jetT > 0;
+        if (on && !jets.has(pid)) {
+          jets.add(pid);
+          addFeed(`${ITEM_ICON.jet} ${t('kart.board.jet', { name: api.player(pid).name })}`);
+          if (!jets.has(focus)) look(pid);
+        } else if (!on) jets.delete(pid);
       }
+      if (lead !== focus && !jets.has(focus) && performance.now() - focusAt > FOCUS_MIN_MS)
+        look(lead);
       const fk = karts.get(focus);
       if (fk?.has) scene.chase(fk.shown, dt, { back: 7, high: 2.6, fov: 64 });
       else {

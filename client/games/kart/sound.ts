@@ -276,6 +276,27 @@ export class KartSound {
       case 'shield':
         a.tone({ freq: 420, slide: 1260, t, dur: 0.28, wave: 'sine', vol: 0.2, bus });
         break;
+      // servos: every part clanks into place, one after the other
+      case 'jetout':
+        a.tone({ freq: 90, slide: 420, t, dur: 0.75, wave: 'sawtooth', vol: 0.12, bus });
+        [0, 0.22, 0.45, 0.68].forEach((d, i) => {
+          a.tone({ freq: 210 + 90 * i, t: t + d, dur: 0.06, wave: 'square', vol: 0.16, bus });
+          a.noise({ t: t + d, dur: 0.07, vol: 0.5, lp: 2600, bus });
+        });
+        break;
+      case 'jetfire':
+        a.noise({ t, dur: 0.9, vol: 1, lp: 800, bus });
+        a.noise({ t, dur: 0.15, vol: 0.5, lp: 5000, bus });
+        a.tone({ freq: 130, slide: 34, t, dur: 0.6, wave: 'triangle', vol: 0.7, bus });
+        a.tone({ freq: 220, slide: 900, t, dur: 1.4, wave: 'sawtooth', vol: 0.1, bus });
+        break;
+      case 'jetin':
+        a.tone({ freq: 700, slide: 80, t, dur: 0.8, wave: 'sawtooth', vol: 0.1, bus });
+        [0.25, 0.55, 0.85, 1.15].forEach((d, i) => {
+          a.tone({ freq: 480 - 90 * i, t: t + d, dur: 0.06, wave: 'square', vol: 0.14, bus });
+          a.noise({ t: t + d, dur: 0.06, vol: 0.35, lp: 2200, bus });
+        });
+        break;
       case 'fall':
         a.tone({ freq: 880, slide: 90, t, dur: 0.8, wave: 'triangle', vol: 0.24, bus });
         break;

@@ -4,7 +4,7 @@
  * hits, bumps) and a driver instead of a thumb (shared/games/kart/driver.ts), stepping every
  * 50 ms. It uses its items like a quick player: a rocket when somebody is ahead, oil when somebody
  * is close behind, a boost on a straight – or in the mud of a shortcut, which it only takes with a
- * boost in hand –, a shield or a rainbow at once.
+ * boost in hand –, a shield, a rainbow or the afterburner at once.
  */
 import type { BotKit, GameBot } from '../../types.ts';
 import type { KartPlayerEvent, KartPlayerView } from '../../../shared/games/kart.ts';
@@ -53,6 +53,7 @@ export function kartBot(kit: BotKit): GameBot {
     const go =
       it === 'shield' ||
       it === 'rainbow' ||
+      it === 'jet' ||
       (boost && !k.air) ||
       (it === 'rocket' && ahead < 110) ||
       (it === 'oil' && behind < 25) ||

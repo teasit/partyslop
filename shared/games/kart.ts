@@ -10,11 +10,12 @@
  * | own kart: physics, drift, boost pads   | own phone, 240 Hz           | no input lag at any ping                |
  * | kart vs kart                           | each phone for its own kart | both push themselves apart, no wait     |
  * | other karts                            | coasted along the track     | smooth despite 20 rows/s and ping       |
- * | hit by a rocket / oil / a rainbow         | the victim's phone          | it knows where it really was            |
+ * | hit by a rocket / oil / another kart   | the victim's phone          | it knows where it really was            |
  * | slipstream                             | the phone behind            | nobody else has to know                 |
  * | rocket flight                          | everybody, from the shot    | along the road it is deterministic,     |
  * |                                        |                             | across it everybody steers it to where  |
  * |                                        |                             | they see the target: no position stream |
+ * | the afterburner's ride                 | everybody, from its start   | on rails: the same way on every screen  |
  * | laps, places, finish, item boxes, dice | server                      | one truth; checkpoints stop cheats      |
  *
  * Bots are virtual phones on the server: same physics, a driver instead of a thumb.
@@ -25,6 +26,7 @@
 import type { KartRow } from './kart/remote.ts';
 import type { RaceTeam, TeamResult } from './kart/teams.ts';
 import type { Track } from './kart/track.ts';
+import { JET_BEHIND } from './kart/jet.ts';
 import { pickWeighted } from '../kit/loot.ts';
 import { LapCounter } from '../kit/objectives.ts';
 
@@ -52,8 +54,8 @@ export type SteerMode = 'tilt' | 'touch';
 
 // ------------------------------------------------------------------ items
 
-export type Item = 'boost' | 'boost3' | 'rocket' | 'oil' | 'shield' | 'rainbow';
-export const ITEMS: Item[] = ['boost', 'boost3', 'rocket', 'oil', 'shield', 'rainbow'];
+export type Item = 'boost' | 'boost3' | 'rocket' | 'oil' | 'shield' | 'rainbow' | 'jet';
+export const ITEMS: Item[] = ['boost', 'boost3', 'rocket', 'oil', 'shield', 'rainbow', 'jet'];
 export const ITEM_ICON: Record<Item, string> = {
   boost: '⚡',
   boost3: '⚡',
@@ -61,6 +63,7 @@ export const ITEM_ICON: Record<Item, string> = {
   oil: '🛢️',
   shield: '🛡️',
   rainbow: '🌈',
+  jet: '☄️',
 };
 /** uses of an item */
 export const ITEM_USES: Record<Item, number> = {
@@ -70,14 +73,17 @@ export const ITEM_USES: Record<Item, number> = {
   oil: 1,
   shield: 1,
   rainbow: 1,
+  jet: 1,
 };
 export const SHIELD_S = 8;
 
 /**
  * The dice of an item box by place: the leaders get defence, the back gets speed.
- * `place` 1 … n, `rnd` 0 … 1.
+ * `place` 1 … n, `rnd` 0 … 1. `behind`: for the last one on the road, how many laps the first is
+ * ahead – more than a whole one, and it is the afterburner for sure.
  */
-export function rollItem(place: number, n: number, rnd: number): Item {
+export function rollItem(place: number, n: number, rnd: number, behind = 0): Item {
+  if (behind > JET_BEHIND) return 'jet';
   const k = n <= 1 ? 0.5 : (place - 1) / (n - 1);
   const odds: [Item, number][] =
     k < 0.34

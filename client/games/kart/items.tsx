@@ -4,7 +4,7 @@ import { ITEM_ICON, type Item } from '/shared/games/kart.js';
 import type { BaseApi } from '/js/common/api.js';
 
 /** (the triple boost is explained with the single one) */
-const SHOWN: Item[] = ['rocket', 'oil', 'boost', 'shield', 'rainbow'];
+const SHOWN: Item[] = ['rocket', 'oil', 'boost', 'shield', 'rainbow', 'jet'];
 
 type Props = { api: Pick<BaseApi, 't'> };
 
