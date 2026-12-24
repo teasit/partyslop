@@ -3,19 +3,14 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import sharp from 'sharp';
+import { MOOD_NAMES } from '../shared/scenery/index.ts';
 import { packIds, loadPacks } from '../scripts/model-packs.ts';
 import { skip, useBrowser } from './browser-kit.ts';
 
 const b = useBrowser();
 
-test('browser: the gallery shows every model pack and its scenes', { skip }, async () => {
-  const ctx = await b.context();
-  const urls = (await loadPacks()).flatMap((p) => [
-    `/preview.html?models=${p.id}&still`,
-    `/preview.html?models=${p.id}&still&model=${p.models[0].id}`,
-    ...(p.scenes ?? []).map((s) => `/preview.html?models=${p.id}&still&scene=${s.id}`),
-  ]);
-  assert.ok(urls.length >= packIds().length);
+/** Opens each page of the gallery: no error, and more than the plain sky is drawn. */
+async function openAll(ctx: Awaited<ReturnType<typeof b.context>>, urls: string[]) {
   for (const url of urls) {
     const { page, errors, close } = await b.openIn(ctx, url);
     await page.waitForSelector('html[data-preview]', { timeout: 20_000 });
@@ -32,6 +27,44 @@ test('browser: the gallery shows every model pack and its scenes', { skip }, asy
     await close();
     assert.deepEqual([...errors, ...own], [], url);
   }
+}
+
+test('browser: the gallery shows every model pack and its scenes', { skip }, async () => {
+  const ctx = await b.context();
+  const urls = (await loadPacks()).flatMap((p) => [
+    `/preview.html?models=${p.id}&still`,
+    `/preview.html?models=${p.id}&still&model=${p.models[0].id}`,
+    ...(p.scenes ?? []).map((s) => `/preview.html?models=${p.id}&still&scene=${s.id}`),
+  ]);
+  assert.ok(urls.length >= packIds().length);
+  await openAll(ctx, urls);
+  await ctx.close();
+});
+
+// the surroundings: sky, ground, water and weather of every mood, and the one-shot effects
+test('browser: every mood of the 3D kit is drawn', { skip }, async () => {
+  const ctx = await b.context();
+  await openAll(
+    ctx,
+    MOOD_NAMES.map((m) => `/preview.html?models=basics&still&mood=${m}`),
+  );
+  await ctx.close();
+});
+
+test('browser: every effect of the 3D kit is drawn', { skip }, async () => {
+  const ctx = await b.context();
+  // the gallery lists them
+  const { page, close } = await b.openIn(ctx, '/preview.html?models=basics&still');
+  await page.waitForSelector('html[data-preview]', { timeout: 20_000 });
+  const names = await page.evaluate<string[]>(
+    `[...document.querySelectorAll('a[href*="fx="]')].map((a) => new URL(a.href).searchParams.get('fx'))`,
+  );
+  await close();
+  assert.ok(names.length >= 12, `effects in the gallery: ${names}`);
+  await openAll(
+    ctx,
+    names.map((fx) => `/preview.html?models=basics&mood=night&fx=${fx}&at=0.3`),
+  );
   await ctx.close();
 });
 
