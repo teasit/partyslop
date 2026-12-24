@@ -29,19 +29,6 @@ interface Garment {
   pattern?: Pic;
 }
 
-/** The side of a garment: the middle of the front, each row as much wider than the torso as there. */
-function fromSide(p: Pic, wrap: number): Pic {
-  const w = 14 + 2 * wrap;
-  const [o] = frames(1, w, p.h, () => {});
-  for (let y = 0; y < p.h; y++) {
-    let x0 = 0;
-    while (x0 < p.w && !p.d[y * p.w + x0]) x0++;
-    if (x0 === p.w) continue;
-    for (let x = x0; x < w - x0; x++) o.d[y * w + x] = p.d[y * p.w + x + 5];
-  }
-  return o;
-}
-
 function garment(
   slot: 'outfit' | 'pants',
   id: string,
@@ -56,7 +43,6 @@ function garment(
       base(p, i);
       extra?.(p, i);
     });
-  const pictures = make(front);
   return {
     id: `${slot}-${id}`,
     de,
@@ -69,9 +55,8 @@ function garment(
       ...(skirt ? { skirt } : {}),
       limb,
     },
-    front: pictures,
+    front: make(front),
     back: make(back),
-    side: pictures.map((p) => fromSide(p, wrap)),
     pattern,
   };
 }

@@ -11,5 +11,8 @@
   "views": {
     "back": false
   },
-  "offset": [0, 11]
+  "offset": [0, 11],
+  "viewOffset": {
+    "side": [14, 0]
+  }
 }

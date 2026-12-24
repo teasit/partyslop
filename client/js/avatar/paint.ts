@@ -202,7 +202,8 @@ function pivotOf(g: GearPiece, img: Img, view: View): V2 {
       case 'foot':
         return view === 'top'
           ? [Math.ceil(w / 2), Math.ceil(hh / 2)]
-          : [Math.floor((w - 8) / 2), hh];
+          : // from the side the toe points right: the front picture's pivot, mirrored
+            [view === 'side' && p?.[0] != null ? w - 8 - p[0] : Math.floor((w - 8) / 2), hh];
       default:
         return [Math.floor(w / 2), Math.floor(hh / 2)];
     }
@@ -647,7 +648,8 @@ export function paintAvatar(
       if (armsItem.attach === 'grip') {
         if (side !== gripSide) continue;
         const [gx, gy] =
-          view === 'front' || view === 'back'
+          // an own side picture may be of another size: held in the middle
+          view === 'front' || view === 'back' || (view === 'side' && gear.arms?.fallback)
             ? ((armsItem.pivot as V2 | undefined) ?? [
                 Math.floor(img.width / 2),
                 Math.floor(img.height / 2),
