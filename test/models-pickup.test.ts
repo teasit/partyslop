@@ -35,9 +35,10 @@ test('pickup: tint, variants and the parts of the model come along', () => {
 test('powerUp: a symbol of a game, the same from both sides', () => {
   const one = powerUp('power-test', { color: C.blue, symbol: ['##', '.o'] });
   const none = powerUp('power-none', { color: C.blue, symbol: [] });
-  const tris = (m: typeof one) => stillOf(m).solid.idx.length / 3;
-  // two blocks on each side, 12 triangles each
-  assert.equal(tris(one) - tris(none), 2 * 2 * 12);
+  const tris = (m: typeof one, k: 'solid' | 'glow') => stillOf(m)[k].idx.length / 3;
+  // two blocks on each side, 12 triangles each – all of them shine, so one can read it at night
+  assert.equal(tris(one, 'glow') - tris(none, 'glow'), 2 * 2 * 12);
+  assert.equal(tris(one, 'solid'), tris(none, 'solid'));
 });
 
 test('plump: closed, its faces look outwards, whichever way the outline runs', () => {

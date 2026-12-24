@@ -167,7 +167,10 @@ export const powerUp = (
           s.turn(turn, () => {
             s.glow(() => s.disc(0.375, color, { sides: 12, z: 0.05 }));
             s.at(0, (-symbol.length * px) / 2, 0.052, () =>
-              s.pixels(symbol, px, { '#': C.white, o: accent, e: C.ink }, { d: 0.03 }),
+              // it shines like the disc behind it: readable at night, too
+              s.glow(() =>
+                s.pixels(symbol, px, { '#': C.white, o: accent, e: C.ink }, { d: 0.03 }),
+              ),
             );
           });
       },
