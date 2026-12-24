@@ -848,6 +848,8 @@
 .pp-pad {
   --hud: 2;
   --ctl: 1.15;
+  /* --ctl with M = 1: for a pad whose sizes are those of M */
+  --k: calc(var(--ctl) / 1.15);
   --pp-accent: #ffd23f;
   --pp-panel: #1e1410;
   position: fixed;
@@ -1201,7 +1203,7 @@ body.tv-split .pad-desk {
 .pad-desk pp-joystick,
 .pad-desk pp-button,
 .pad-desk .pp-pad-left,
-.pad-desk .pp-pad-right > :not(.pp-pad-gear) {
+.pad-desk .pp-pad-right > * {
   display: none !important;
 }
 body.tv-split:has(.pad-desk) {
@@ -1223,7 +1225,8 @@ body.tv-split .pad-hud {
   z-index: 30;
   background: transparent;
 }
-.pad-hud .pp-pad-gear {
+/* the ⚙ is about the touch stick */
+.pad-desk .pp-pad-gear {
   display: none;
 }
 /* `desk: 'dock'` (.pad-dock, also .pad-hud): the picture ends above a bar along the bottom, where

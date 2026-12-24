@@ -1,10 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { useSignal } from '@preact/signals';
 import { useCss, screenRouter } from '/js/common/ui.js';
-import { joystick, padButton, type PpJoystick } from '/js/common/controller/index.js';
+import { joystick, padButton } from '/js/common/controller/index.js';
 import { screen, useGameEvent, type ScreenProps } from '/js/ui/screen.js';
 import { Face, IconText, PlayerIntro, useMount, useWidget } from '/js/ui/components.js';
-import { EmoteStrip, useListener, usePadSession } from '/js/ui/pad.js';
+import { EmoteStrip, useListener, usePadMenu, usePadSession } from '/js/ui/pad.js';
 import {
   WEAPONS,
   type HordeMsg,
@@ -32,7 +32,7 @@ const HEARTBEAT = 1000;
 
 /**
  * Phone of Hordenalarm: a twin-stick pad. The left stick walks, the right one aims and shoots
- * (pushed far enough), the button in the middle switches weapons. The arena is on the TV; the
+ * (pushed far enough), the button in the middle switches weapons, ⚙ sets up the pad. The arena is on the TV; the
  * phone shows the own health, level, XP and ammo, and buzzes when a zombie bites.
  * On a computer: WASD walks, the arrow keys shoot, Q / E (or Space) switch weapons.
  */
@@ -98,6 +98,13 @@ function Play({ data: x, api }: Props<'play'>) {
     center.current!.children[0].after(swap);
   }, []);
   usePadSession(pad);
+  const menu = usePadMenu(api, 'horde.pad', {
+    stick: [move, aim],
+    radius: 56,
+    options: { labels: { hand: t('horde.player.walkStick') } },
+  });
+  const prefs = useRef(menu.prefs);
+  prefs.current = menu.prefs;
   useLayoutEffect(() => {
     swap.classList.toggle('hidden', x.weapons.length < 2);
   }, [x.weapons.length]);
@@ -111,8 +118,10 @@ function Play({ data: x, api }: Props<'play'>) {
   // the sticks → the server; the keyboard: WASD walks, the arrows shoot, Q/E or Space switch
   useEffect(() => {
     const io = sticks((m) => api.send(m));
-    const onStick = (el: PpJoystick, which: 'm' | 'a') => (e: Event) => {
-      const { x: sx, y: sy } = (e as CustomEvent<{ x: number; y: number }>).detail;
+    const onStick = (which: 'm' | 'a') => (e: Event) => {
+      const { x, y } = (e as CustomEvent<{ x: number; y: number }>).detail;
+      const sx = prefs.current.invertX ? -x : x;
+      const sy = prefs.current.invertY ? -y : y;
       if (which === 'm') {
         io.st.mx = sx;
         io.st.my = sy;
@@ -120,10 +129,9 @@ function Play({ data: x, api }: Props<'play'>) {
         io.st.ax = sx;
         io.st.ay = sy;
       }
-      void el;
     };
-    const om = onStick(move, 'm'),
-      oa = onStick(aim, 'a');
+    const om = onStick('m'),
+      oa = onStick('a');
     move.addEventListener('stick', om);
     aim.addEventListener('stick', oa);
     const keys = new Set<string>();
@@ -238,7 +246,7 @@ function Play({ data: x, api }: Props<'play'>) {
     hp = { r, text: `${h}/${max}`, xp: need ? Math.min(100, (xp / need) * 100) : 100 };
   }
   return (
-    <div class={x.down ? 'hd-pad down' : 'hd-pad'} ref={pad}>
+    <div class={menu.cls(x.down ? 'hd-pad down' : 'hd-pad')} ref={pad}>
       <div class="hd-phud">
         <div class="hd-phud-l">
           <Face p={api.player(x.me)} size={30} />
@@ -265,6 +273,7 @@ function Play({ data: x, api }: Props<'play'>) {
                 })
               : t('horde.board.ready')}
           </span>
+          {menu.gear}
         </div>
       </div>
       <div class="hd-zone left" ref={left} />
@@ -291,6 +300,7 @@ function Play({ data: x, api }: Props<'play'>) {
         {toast && <IconText text={toast.text} />}
       </div>
       {matchMedia('(pointer: fine)').matches && <div class="hd-keys">{t('horde.player.keys')}</div>}
+      {menu.panel}
     </div>
   );
 }

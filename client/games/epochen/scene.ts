@@ -15,6 +15,7 @@ import {
   type TeamInfo,
   type UnitRow,
 } from '/shared/games/epochen.js';
+import { rng } from '/shared/rng.js';
 import {
   basePix,
   canvas,
@@ -43,17 +44,6 @@ const lerp = (a: Rgb, b: Rgb, t: number): Rgb => [
   Math.round(a[2] + (b[2] - a[2]) * t),
 ];
 
-/** a small seeded random: the same hills every time */
-function seeded(seed: number) {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = Math.imul(a ^ (a >>> 15), a | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
-}
-
 /** The backdrop: dithered sky, sun (or a dusk moon), clouds, two ridges, hills with trees, the ground. */
 export function backdrop(dusk: boolean): HTMLCanvasElement {
   const cv = document.createElement('canvas');
@@ -70,7 +60,7 @@ export function backdrop(dusk: boolean): HTMLCanvasElement {
     d[i + 2] = c[2];
     d[i + 3] = 255;
   };
-  const rnd = seeded(dusk ? 9 : 4);
+  const rnd = rng(dusk ? 9 : 4);
   const top: Rgb = dusk ? [34, 30, 66] : [86, 146, 222];
   const bot: Rgb = dusk ? [248, 160, 104] : [206, 232, 244];
   for (let y = 0; y < H; y++)

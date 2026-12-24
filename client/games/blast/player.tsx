@@ -7,14 +7,11 @@ import { screen, useGameEvent, type ScreenProps } from '/js/ui/screen.js';
 import { Emoji, Face, IconText, PlayerIntro, useMount, useWidget } from '/js/ui/components.js';
 import {
   EmoteStrip,
-  PadGear,
   PadKeys,
-  PadSettings,
   PadToast,
-  padClass,
   useController,
   useListener,
-  usePadPrefs,
+  usePadMenu,
   usePadSession,
   usePadToast,
 } from '/js/ui/pad.js';
@@ -39,8 +36,9 @@ useCss('/games/blast/blast.css');
  * Phone of Bombenstimmung: a game pad (stick, bomb, detonator) – the arena is on the TV, and under
  * the pad if the player wants it (📱/📺, phoneview.tsx; without a TV it starts there). The phone
  * shows the own kit and the ping, buzzes on explosions nearby, sends emotes (shown over the own
- * head on the TV) and turns into the ghost pad once its player is out. ⚙: the size of the pad
- * and which hand holds the stick (kept on the phone). On a PC the TV picture fills the screen and
+ * head on the TV) and turns into the ghost pad once its player is out. ⚙: the size of the pad,
+ * which hand holds the stick and inverted axes (kept on the phone). On a PC the TV picture fills
+ * the screen and
  * the pad is only its HUD in the top left corner (ping, kit, curse, what happened).
  */
 export function mount(root: HTMLElement, api: Api) {
@@ -98,8 +96,6 @@ const EMOTE_CD = 5000;
 
 function Play({ data: x, api }: Props<'play'>) {
   const { t, vibrate } = api;
-  const [prefs, setPrefs] = usePadPrefs('blast.pad');
-  const [open, setOpen] = useState(false);
   const stick = useWidget(() => joystick({ label: t('blast.player.stick') }));
   const bomb = useWidget(() =>
     padButton({ label: t('blast.player.bomb'), class: 'bl-bomb' }, api.emojiImg('💣', 52)),
@@ -122,7 +118,7 @@ function Play({ data: x, api }: Props<'play'>) {
   usePadSession(pad, { desk: 'hud' });
   useListener(bomb, 'press', () => vibrate(12));
   useListener(fuse, 'press', () => vibrate(12));
-  useController(() => ({
+  const ctl = useController(() => ({
     send: (s) => api.send({ a: 'pad', ...s }),
     stick,
     buttons: [
@@ -130,9 +126,7 @@ function Play({ data: x, api }: Props<'play'>) {
       { el: fuse, bit: 1, key: 'f' },
     ],
   }));
-  useLayoutEffect(() => {
-    stick.setAttribute('radius', String({ s: 56, m: 66, l: 78 }[prefs.size]));
-  }, [prefs.size]);
+  const menu = usePadMenu(api, 'blast.pad', { stick, radius: 66, ctl });
 
   // the bomb button: a gift for a ghost (once), nothing for players who are out
   const ghostPad = !x.alive && x.ghost;
@@ -233,8 +227,7 @@ function Play({ data: x, api }: Props<'play'>) {
       .filter(Boolean)
       .join(' · ');
   } else if (x.over) msg = x.place ? t('blast.player.place', { n: x.place }) : '';
-  const padCls = padClass(
-    prefs,
+  const padCls = menu.cls(
     `bl-pad${ghostPad ? ' ghost' : ''}${x.alive ? '' : ' out'}${view.on ? ' pp-viewing' : ''}`,
   );
   return (
@@ -271,7 +264,7 @@ function Play({ data: x, api }: Props<'play'>) {
         </div>
         <div class="bl-hud-r">
           <PhoneViewButton view={view} say={say} />
-          <PadGear api={api} onClick={() => setOpen((o) => !o)} />
+          {menu.gear}
           <Face p={api.player(x.me)} size={30} />
         </div>
       </div>
@@ -283,13 +276,7 @@ function Play({ data: x, api }: Props<'play'>) {
       <EmoteStrip api={api} prefix="bl" size={32} cooldown={EMOTE_CD} scroll />
       <div class={count.value ? 'bl-pcount' : 'bl-pcount hidden'}>{count.value ?? ''}</div>
       <PadToast toast={toast} />
-      <PadSettings
-        api={api}
-        prefs={prefs}
-        set={setPrefs}
-        open={open}
-        close={() => setOpen(false)}
-      />
+      {menu.panel}
       <PadKeys text={t('blast.player.keys')} />
     </div>
   );

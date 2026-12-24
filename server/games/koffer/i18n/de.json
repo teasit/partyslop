@@ -1,0 +1,92 @@
+{
+  "name": "Übergepäck",
+  "tagline": "Koffer rein, Reihe voll, Abflug – bevor der Stapel überquillt!",
+  "label": {
+    "points": "{n} Punkte",
+    "rows": "{n} Reihen"
+  },
+  "settings": {
+    "flow": "Modus",
+    "pace": "Tempo",
+    "goal": "Reihen pro Flugzeug",
+    "flights": "Flüge",
+    "bulky": "Sperrgepäck",
+    "coop": "Ohne Teams: alle beladen gemeinsam ein Flugzeug",
+    "how": "Mit Teams beladen 2 bis 4 Crews um die Wette. Ohne Teams hat jeder seinen eigenen Laderaum – oder ihr packt alle zusammen an und jagt den Rekord. Allein geht auch."
+  },
+  "flow": {
+    "relay": "Staffel: reihum, immer schneller",
+    "together": "Alle zugleich, gleichmäßiger Takt"
+  },
+  "pace": {
+    "easy": "Gemütlich",
+    "normal": "Normal",
+    "fast": "Hektisch"
+  },
+  "intro": {
+    "stow": "Gepäck kommt von oben. Verstaue es lückenlos: Volle Reihen rollen ins Flugzeug.",
+    "relay": "Ihr seid reihum dran. Trödelt einer, kommt das nächste Stück trotzdem – und der Abstand wird immer kürzer!",
+    "together": "Alle bekommen gleichzeitig ein Stück. Sprecht euch ab, wer wohin packt!",
+    "versus": "Wessen Flugzeug zuerst {n} Reihen geladen hat, gewinnt den Flug.",
+    "coop": "Nach {n} Reihen hebt das Flugzeug ab und das nächste rollt an. Wie viele schafft ihr?",
+    "bulky": "Mehrere Reihen auf einmal? Dann bekommen die anderen Sperrgepäck!",
+    "over": "Quillt der Laderaum oben über, habt ihr Übergepäck – und seid raus.",
+    "controls": "Wischen = schieben, Tippen = drehen, schnell nach unten wischen = fallen lassen.",
+    "info": "{n} Flüge · Reihe +1 · gewonnener Flug +10",
+    "endless": "Reihe +1 · volles Flugzeug +10"
+  },
+  "together": "Alle zusammen",
+  "flight": "Flug {n}/{total}",
+  "record": "Rekord: {n}",
+  "go": "Los!",
+  "over": "Übergepäck!",
+  "bulkyComing": "Sperrgepäck ×{n}",
+  "result": {
+    "full": "{name} hebt ab!",
+    "over": "{name} bleibt als Letzter übrig!",
+    "coop": "Übergepäck! Beladene Flugzeuge: {n}",
+    "rows": "{n} Reihen geladen",
+    "newRecord": "Neuer Rekord: {n}!"
+  },
+  "player": {
+    "yours": "Dein Stück!",
+    "next": "Gleich bist du dran",
+    "up": "Gleich: {name}",
+    "wait": "Gleich geht's weiter …",
+    "watch": "Du schaust zu",
+    "then": "Danach:",
+    "left": "Nach links",
+    "right": "Nach rechts",
+    "turn": "Drehen",
+    "drop": "Fallen lassen",
+    "keys": "←/→ schieben · ↑ drehen · ↓ schneller · Leertaste: fallen lassen"
+  },
+  "stats": {
+    "played": "Übergepäck gespielt",
+    "won": "Übergepäck gewonnen",
+    "pieces": "Gepäckstücke verstaut",
+    "rows": "Reihen geladen"
+  },
+  "ach": {
+    "triple": {
+      "name": "Dreifach verstaut",
+      "desc": "Mit einem Stück 3 Reihen auf einmal geladen."
+    },
+    "handbag": {
+      "name": "Nur Handgepäck",
+      "desc": "Eine Reihe mit der kleinen Handtasche vollgemacht."
+    },
+    "tidy": {
+      "name": "Ordnung im Frachtraum",
+      "desc": "Einen Flug über mindestens 10 Reihen gewonnen, ohne dass der Stapel je über die Hälfte ging."
+    },
+    "flyer": {
+      "name": "Vielflieger",
+      "desc": "Gemeinsam oder allein 3 Flugzeuge in einem Spiel beladen."
+    },
+    "overweight": {
+      "name": "Das zahlen Sie extra",
+      "desc": "Das Stück verstaut, mit dem der Laderaum überquoll."
+    }
+  }
+}

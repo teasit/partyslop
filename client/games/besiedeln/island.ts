@@ -27,6 +27,7 @@
  * instead of the kraken.
  */
 import { ZoomView } from '/js/common/zoom.js';
+import { rng } from '/shared/rng.js';
 import {
   RES,
   YIELD,
@@ -78,16 +79,6 @@ function noise(x: number, y: number, z = 0): number {
   const a = hash(xi, yi, z) + (hash(xi + 1, yi, z) - hash(xi, yi, z)) * sx;
   const b = hash(xi, yi + 1, z) + (hash(xi + 1, yi + 1, z) - hash(xi, yi + 1, z)) * sx;
   return a + (b - a) * sy;
-}
-function seeded(seed: number) {
-  let a = seed >>> 0;
-  return () => {
-    a = (a + 0x6d2b79f5) >>> 0;
-    let t = a;
-    t = Math.imul(t ^ (t >>> 15), t | 1);
-    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-  };
 }
 const rgb = (hex: string): [number, number, number] => {
   const n = parseInt(hex.slice(1), 16);
@@ -1578,7 +1569,7 @@ export class Island {
   placeObjects() {
     const { W, s } = this;
     this.hexes.forEach((t, ti) => {
-      const rnd = seeded(ti * 7919 + 17);
+      const rnd = rng(ti * 7919 + 17);
       const [cx, cy] = this.centers[ti];
       const mine: Obj[] = [];
       const ok = (x: number, y: number, clear: number, gap: number) => {

@@ -1,7 +1,7 @@
 import { h } from './dom.js';
 import { t } from './i18n.js';
 import { pageVersion } from './assets.js';
-import { backoff, serverUp } from './unattended.js';
+import { backoff, isLeaving, serverUp } from './unattended.js';
 
 /**
  * UPDATE PENDING: every websocket connection starts with the version of the running server
@@ -109,8 +109,9 @@ function offer(version: string | null) {
 }
 
 async function run() {
-  if (!due || !idle) return;
+  // (the page it leaves for is the new version anyway)
+  if (!due || !idle || isLeaving()) return;
   await serverUp();
   // a game may have started meanwhile
-  if (idle) due?.();
+  if (idle && !isLeaving()) due?.();
 }

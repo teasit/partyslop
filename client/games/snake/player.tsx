@@ -3,7 +3,7 @@ import { useSignal } from '@preact/signals';
 import { useCss, screenRouter } from '/js/common/ui.js';
 import { joystick, padButton } from '/js/common/controller/index.js';
 import { pingMeter } from '/js/common/ping.js';
-import { useController, useListener, usePadSession } from '/js/ui/pad.js';
+import { useController, useListener, usePadMenu, usePadSession } from '/js/ui/pad.js';
 import { PhoneField, PhoneTop, PhoneViewButton, usePhoneView } from '/js/ui/phoneview.js';
 import { screen, useGameEvent, type ScreenProps } from '/js/ui/screen.js';
 import { Emoji, Face, IconText, PlayerIntro, useMount, useWidget } from '/js/ui/components.js';
@@ -28,9 +28,10 @@ useCss('/games/snake/snake.css');
 
 /**
  * Phone of Schlangengrube: a game pad held sideways – the stick steers (the snake turns towards
- * where it points), the button on the right boosts while held. Above: length, place and the clock;
- * after a crash the seconds until the snake is back. The pit is on the TV, and under the pad with the
- * own head in the middle if the player wants it (📱/📺; without a TV it starts there).
+ * where it points), the button on the right boosts while held; ⚙ sets up the pad. Above: length,
+ * place and the clock; after a crash the seconds until the snake is back. The pit is on the TV, and
+ * under the pad with the own head in the middle if the player wants it (📱/📺; without a TV it starts
+ * there).
  * On a PC the TV picture fills the screen and the pad is only its HUD in the top left corner (ping,
  * length, place, boost, what happened).
  */
@@ -62,11 +63,7 @@ function Intro({ data: d, api }: Props<'intro'>) {
 
 function Play({ data: d, api }: Props<'play'>) {
   const { t, vibrate } = api;
-  const stick = useWidget(() => {
-    const s = joystick({ label: t('snake.player.stick') });
-    s.setAttribute('radius', '70');
-    return s;
-  });
+  const stick = useWidget(() => joystick({ label: t('snake.player.stick') }));
   const boost = useWidget(() =>
     padButton({ label: t('snake.player.boost'), class: 'sg-boost' }, api.emojiImg('⚡', 52)),
   );
@@ -81,11 +78,12 @@ function Play({ data: d, api }: Props<'play'>) {
   // on a PC no column: the pit fills the screen, the HUD sits in its corner
   usePadSession(pad, { desk: 'hud' });
   useListener(boost, 'press', () => vibrate(10));
-  useController(() => ({
+  const ctl = useController(() => ({
     send: (s) => api.send({ a: 'pad', ...s }),
     stick,
     buttons: [{ el: boost, bit: 0, key: ' ' }],
   }));
+  const menu = usePadMenu(api, 'snake.pad', { stick, radius: 70, ctl });
 
   const [me, setMe] = useState<{
     mass: number;
@@ -179,7 +177,7 @@ function Play({ data: d, api }: Props<'play'>) {
 
   return (
     <div
-      class={`sg-pad${me && !me.alive ? ' dead' : ''}${view.on ? ' pp-viewing' : ''}`}
+      class={menu.cls(`sg-pad${me && !me.alive ? ' dead' : ''}${view.on ? ' pp-viewing' : ''}`)}
       style={{ '--c': d.color }}
       ref={pad}
     >
@@ -205,12 +203,13 @@ function Play({ data: d, api }: Props<'play'>) {
         </div>
         <div class="sg-hud-r">
           <PhoneViewButton view={view} say={say} />
+          {menu.gear}
           <Face p={api.player(d.me)} size={30} />
         </div>
       </div>
       <div class={back.value ? 'sg-status' : 'sg-status hidden'}>{back.value ?? ''}</div>
-      <div class="sg-left" ref={left} />
-      <div class="sg-right" ref={right} />
+      <div class="pp-pad-left sg-left" ref={left} />
+      <div class="pp-pad-right sg-right" ref={right} />
       {me?.fuel != null && me.alive && (
         <div class={me.cool ? 'sg-fuel cool' : 'sg-fuel'}>
           <i style={{ width: `${Math.round(me.fuel * 100)}%` }} />
@@ -222,6 +221,7 @@ function Play({ data: d, api }: Props<'play'>) {
         {toast && <IconText text={toast.text} />}
       </div>
       {matchMedia('(pointer: fine)').matches && <div class="sg-keys">{t('snake.player.keys')}</div>}
+      {menu.panel}
     </div>
   );
 }

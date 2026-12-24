@@ -75,6 +75,7 @@ Playable games count the games of the release image (`:latest`). Missing UI stri
 | <img src="public/img/games/besiedeln.svg" alt="" width="24" height="24">  | Besiedeln / Colonize                                | ✓     | ✓    |
 | <img src="public/img/games/schrabbeln.svg" alt="" width="24" height="24"> | Schrabbeln (beta)                                   | ✓     | ✓    |
 | <img src="public/img/games/memory.svg" alt="" width="24" height="24">     | Pärchenjagd / Pair Hunt                             | ✓     | ✓    |
+| <img src="public/img/games/koffer.svg" alt="" width="24" height="24">     | Übergepäck / Excess Baggage (beta)                  | ✓     | ✓    |
 | <img src="public/img/games/bowling.svg" alt="" width="24" height="24">    | Bowling (beta)                                      | ✓     | ✓    |
 | <img src="public/img/games/kanu.svg" alt="" width="24" height="24">       | Kanu-Cup / Canoe Cup                                | ✓     | ✓    |
 | <img src="public/img/games/golf.svg" alt="" width="24" height="24">       | Golf (beta)                                         | ✓     | ✓    |
@@ -87,6 +88,7 @@ Playable games count the games of the release image (`:latest`). Missing UI stri
 | <img src="public/img/games/kart.svg" alt="" width="24" height="24">       | Vollgas (beta)                                      | ✓     | ✓    |
 | <img src="public/img/games/epochen.svg" alt="" width="24" height="24">    | Epochenschlacht / Age Clash (beta)                  | ✓     | ✓    |
 | <img src="public/img/games/wimmel.svg" alt="" width="24" height="24">     | Wimmelbild / Seek & Find (beta)                     | ✓     | ✓    |
+| <img src="public/img/games/stroop.svg" alt="" width="24" height="24">     | Blaumacher / Colour Clash (beta)                    | ✓     | ✓    |
 | <img src="public/img/games/ludo.svg" alt="" width="24" height="24">       | Rauswurf! / Knock Out! (beta)                       | ✓     | ✓    |
 | <img src="public/img/games/tanks.svg" alt="" width="24" height="24">      | Panzerschlacht / Tank Clash (beta)                  | ✓     | ✓    |
 

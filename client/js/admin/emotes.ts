@@ -134,7 +134,8 @@ async function editBody(r: StickerResult) {
   };
 }
 
-export function emotesPanel(call: Call): HTMLElement {
+/** The emotes panel; `onData` gets the list whenever it was loaded (warnings in the menu). */
+export function emotesPanel(call: Call, onData: (d: AdminEmotes) => void): HTMLElement {
   const root = h('div.admin-emotes');
   const warnEl = h('div.admin-emote-warn');
   const hintEl = h('div.muted.admin-hint');
@@ -175,6 +176,7 @@ export function emotesPanel(call: Call): HTMLElement {
   async function load() {
     try {
       data = await fetchList();
+      onData(data);
       render();
     } catch {
       clear(listEl).append(h('div.err', t('admin.offlineServer')));
@@ -202,6 +204,7 @@ export function emotesPanel(call: Call): HTMLElement {
     const prev = data;
     const ids = (d: AdminEmotes | null) => d?.emotes.map((e) => e.id).join('\n');
     data = next;
+    onData(next);
     if (!prev || ids(prev) !== ids(next)) render();
     else
       next.emotes.forEach((e, i) => {
