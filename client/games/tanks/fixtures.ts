@@ -2,10 +2,14 @@
 import type { Fixtures, PhoneFixtures, PreviewCtx } from '/js/preview/fixture.js';
 import {
   bomberRun,
+  boomOf,
   buildWorld,
+  carve,
   flight,
   fromView,
+  settleWorld,
   shotFrom,
+  thingMiddle,
   toView,
   FRAME_MS,
   PLANE_V,
@@ -21,6 +25,7 @@ import {
   type VolleyEvent,
   type WeaponId,
 } from '/shared/games/tanks.js';
+import { furnish } from '/shared/games/tanks-things.js';
 
 type Play = Extract<TanksHostView, { screen: 'play' }>;
 
@@ -34,6 +39,7 @@ function field(ctx: PreviewCtx, theme: Theme, seed: number, { hurt = true, dead 
     ctx.players.length,
     seed,
   );
+  furnish(world, spawns, 'normal', seed);
   const tanks: TankInfo[] = ctx.players.map((p, i) => ({
     pid: p.id,
     x: spawns[i].x,
@@ -101,6 +107,25 @@ function play(
     teams: [],
     ...v,
   };
+}
+
+/** The things have holes from the turns before; whatever is explosive goes off right now. */
+function shotAt(p: Play): Pick<Play, 'world' | 'volley'> {
+  const world = fromView(p.world);
+  const events: VolleyEvent[] = [];
+  const n = world.things.length;
+  for (let i = 0; i < n; i++) {
+    const at = thingMiddle(world, i);
+    if (!at) continue;
+    const boom = boomOf(world.things[i].k);
+    const [x, y] = at;
+    const pid = p.tanks[0].pid;
+    if (boom)
+      events.push({ t: 500, e: 'boom', shot: 9 + i, pid, w: 'blast', x, y, r: boom.r, thing: i });
+    else carve(world, x + (i % 2 ? 9 : -9), y - 6, 9);
+  }
+  settleWorld(world);
+  return { world: toView(world), volley: { id: 1, dur: 1500, shots: [], events } };
 }
 
 /** Every living tank shoots at its neighbour; the volley started 0.9 s ago (shells in the air). */
@@ -191,6 +216,7 @@ export const fixtures: Fixtures<TanksTypes> = {
       rounds: 3,
       weapons: [...START_WEAPONS],
       crates: true,
+      cover: true,
       teams: false,
       wind: 'normal',
       mode: 'together',
@@ -209,6 +235,7 @@ export const fixtures: Fixtures<TanksTypes> = {
       rounds: 2,
       weapons: [],
       crates: false,
+      cover: false,
       teams: false,
       wind: 'storm',
       mode: 'turns',
@@ -268,6 +295,16 @@ export const fixtures: Fixtures<TanksTypes> = {
     view: (ctx) => {
       const p = play(ctx, 'desert', 6, { phase: 'fire' });
       return { ...p, volley: volley(p), fireAt: ctx.now - 900 };
+    },
+  },
+  cover: {
+    title: 'Cover shot to pieces, a fuel tank goes off (warzone)',
+    players: 4,
+    min: 2,
+    max: 8,
+    view: (ctx) => {
+      const p = play(ctx, 'warzone', 12, { phase: 'fire' }, { dead: 0 });
+      return { ...p, ...shotAt(p), fireAt: ctx.now - 700 };
     },
   },
   lava: {

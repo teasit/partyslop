@@ -41,6 +41,12 @@ is still driving at the end of the round wins it.
   sinks and is destroyed – the kill counts for whoever blew the ground away. Without the
   _Felsboden_ setting there is no indestructible floor: dig deep enough and tanks fall out of the
   map.
+- **Cover:** sandbags, bunkers, ruins and parked vehicles stand around (how much: setting
+  _Deckung_). Shells stop at them and shoot them to pieces, bit by bit; what nothing holds any more
+  falls down.
+- **Whatever blinks red blows up** when an explosion touches it: fuel tanks, rockets, bombs and
+  ammunition – and sets off the next one. The damage counts for whoever fired the shot, so don't
+  park beside it.
 - **Supply crates** float down on parachutes (how often: setting _Nachschubkisten_): blow one up –
   or simply drive over it (teleporting or hooking onto it works too) – to get an extra special
   weapon or a repair (+30 armour). The strongest weapons (Sonnenauge,
@@ -73,14 +79,14 @@ Every round is played on a new battlefield with all tanks fully repaired.
 Chosen in the settings as cards (_Karte_); **Zufall** plays a different one every round. The size
 (_Kartengröße_) fits the number of players unless you pick one.
 
-| Map                                     |                                                                                                                  |
-| --------------------------------------- | ---------------------------------------------------------------------------------------------------------------- |
-| 🌿 Wiese, 🏜️ Wüste, ❄️ Schnee, 🌙 Nacht | rolling hills                                                                                                    |
-| 🌋 Lava                                 | black rock over lakes of lava                                                                                    |
-| 🏝️ Insel                                | an island in the sea                                                                                             |
-| 🪖 Kriegsgebiet                         | barren land with towers, hangars and bunkers (solid, they can be shot apart) and wrecked tanks, planes and ships |
-| 🪐 Weltraum                             | everybody on their own planet – drive around it; shots still fall down the screen                                |
-| 🏙️ Stadt                                | everybody starts on a different high-rise                                                                        |
+| Map                                     |                                                                                                               |
+| --------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| 🌿 Wiese, 🏜️ Wüste, ❄️ Schnee, 🌙 Nacht | rolling hills                                                                                                 |
+| 🌋 Lava                                 | black rock over lakes of lava                                                                                 |
+| 🏝️ Insel                                | an island in the sea                                                                                          |
+| 🪖 Kriegsgebiet                         | barren land with towers, hangars and bunkers (solid, they can be shot apart), ruined houses and wrecked tanks |
+| 🪐 Weltraum                             | everybody on their own planet – drive around it; shots still fall down the screen                             |
+| 🏙️ Stadt                                | everybody starts on a different high-rise                                                                     |
 
 ## Weapons
 
@@ -111,20 +117,21 @@ Chosen in the settings as cards (_Karte_); **Zufall** plays a different one ever
 
 ## Settings
 
-| Setting         | Default                               | Range                                      |
-| --------------- | ------------------------------------- | ------------------------------------------ |
-| Runden          | 3                                     | 1–8                                        |
-| Schießen        | Zusammen                              | Zusammen / Nacheinander                    |
-| Zeit zum Zielen | 25 s                                  | 10–60 s (Nacheinander: per shot)           |
-| Züge pro Runde  | 10                                    | 4–20                                       |
-| Wind            | Normal                                | Windstill / Leichte Brise / Normal / Sturm |
-| Karte           | Zufall                                | Zufall or one of the maps                  |
-| Kartengröße     | Passend zur Spielerzahl               | Klein / Mittel / Groß / Riesig             |
-| Panzerung       | 100                                   | 50–300                                     |
-| Nachschubkisten | Normal                                | Keine / Selten / Normal / Viele            |
-| Felsboden       | on                                    | off: tanks can fall out of the map         |
-| Startwaffen     | all but Sonnenauge and Dicker Brocken | any of the specials                        |
-| In den Kisten   | all                                   | any of the specials                        |
+| Setting         | Default                               | Range                                          |
+| --------------- | ------------------------------------- | ---------------------------------------------- |
+| Runden          | 3                                     | 1–8                                            |
+| Schießen        | Zusammen                              | Zusammen / Nacheinander                        |
+| Zeit zum Zielen | 25 s                                  | 10–60 s (Nacheinander: per shot)               |
+| Züge pro Runde  | 10                                    | 4–20                                           |
+| Wind            | Normal                                | Windstill / Leichte Brise / Normal / Sturm     |
+| Karte           | Zufall                                | Zufall or one of the maps                      |
+| Kartengröße     | Passend zur Spielerzahl               | Klein / Mittel / Groß / Riesig                 |
+| Panzerung       | 100                                   | 50–300                                         |
+| Deckung         | Normal                                | Keine / Wenig / Normal / Viel (never in space) |
+| Nachschubkisten | Normal                                | Keine / Selten / Normal / Viele                |
+| Felsboden       | on                                    | off: tanks can fall out of the map             |
+| Startwaffen     | all but Sonnenauge and Dicker Brocken | any of the specials                            |
+| In den Kisten   | all                                   | any of the specials                            |
 
 ---
 

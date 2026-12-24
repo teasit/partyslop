@@ -87,6 +87,7 @@ function Intro({ data: d, api }: Props<'intro'>) {
         </div>
       </div>,
     );
+  if (d.cover) rules.push(t('tanks.intro.rule6'));
   if (d.crates) rules.push(t('tanks.intro.rule5'));
   const info = [
     t('tanks.intro.mode', { rounds: d.rounds }),
@@ -261,7 +262,9 @@ function Play({ data: x, api }: Props<'play'>) {
     if (e.e === 'hit' || e.e === 'die') redraw();
     if (late) return;
     if (e.e === 'boom') {
-      audio.fx(e.dirt ? 'dirtBurst' : e.r > 40 ? 'bigExplosion' : 'explosion');
+      audio.fx(
+        e.dirt ? 'dirtBurst' : e.r > 40 || e.thing !== undefined ? 'bigExplosion' : 'explosion',
+      );
     } else if (e.e === 'hit') {
       const tk = tankAt(e.pid);
       if (tk) {

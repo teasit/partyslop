@@ -1,7 +1,7 @@
 /**
  * Panzerschlacht: the simulation of one volley. Every shot of the turn starts at the same moment;
  * the projectiles fly together (60 steps per second), explode in the order they land, carve the
- * ground, let the fluids flow, hurt tanks and open crates. The strikes from above (bombers, the
+ * ground, let the fluids flow, hurt tanks and open crates; fuel and ammunition nearby go off, too. The strikes from above (bombers, the
  * Sonnenauge laser, the glass dome), the teleport and the hook happen on the same clock. Plain
  * state in, a Volley (paths + timed events) out – no timers, no I/O. The TV replays the volley
  * from the paths and events (applying the same changes to its copy of the ground).
@@ -13,12 +13,16 @@ import {
   BOMB_GAP,
   carve,
   cellAt,
+  boomOf,
   crateFall,
+  explosivesIn,
+  removeThing,
+  thingMiddle,
   damageAt,
   dropAt,
   gunSide,
   placeDome,
-  settleFluids,
+  settleWorld,
   settleTank,
   shotFrom,
   solidAt,
@@ -138,6 +142,8 @@ interface Action {
 
 /** own shells can't hit their own tank during the first steps (they leave the barrel) */
 const ARM_STEPS = 8;
+/** a thing that an explosion touched goes off after this many steps */
+const FUSE_STEPS = 14;
 
 export interface SimOptions {
   id?: number;
@@ -252,10 +258,28 @@ export function simulate(
     }
   };
 
-  /** the ground changed: fluids flow, tanks and crates follow */
+  /** the ground changed: things fall, fluids flow, tanks and crates follow */
   const changed = (step: number) => {
-    if (world.fluid) settleFluids(world);
+    settleWorld(world);
     settle(step);
+  };
+
+  /** things about to go off */
+  const fused = new Set<number>();
+  const goOff = (index: number, pid: string, now: number) => {
+    const boom = boomOf(world.things[index].k);
+    const at = thingMiddle(world, index);
+    if (!boom || !at || fused.has(index)) return;
+    fused.add(index);
+    const step = now + FUSE_STEPS;
+    busyUntil(step);
+    actions.push({
+      step,
+      run: () => {
+        const [x, y] = thingMiddle(world, index) ?? at;
+        explode({ id: nextId++, pid, w: 'blast', x, y }, step, null, undefined, { index, ...boom });
+      },
+    });
   };
 
   const explode = (
@@ -263,8 +287,9 @@ export function simulate(
     step: number,
     direct: string | null,
     shape?: { cx: number; cy: number; ry: number },
+    thing?: { index: number; r: number; dmg: number },
   ) => {
-    const def = WEAPON[p.w];
+    const def = thing ? { ...WEAPON.blast, ...thing } : WEAPON[p.w];
     const t = ms(step);
     const x = Math.round(p.x * 10) / 10,
       y = Math.round(p.y * 10) / 10;
@@ -287,7 +312,18 @@ export function simulate(
         r: BUNKER_RX,
         ry: shape.ry,
       });
-    else events.push({ t, e: 'boom', shot: p.id, pid: p.pid, w: p.w, x, y, r: def.r });
+    else
+      events.push({
+        t,
+        e: 'boom',
+        shot: p.id,
+        pid: p.pid,
+        w: p.w,
+        x,
+        y,
+        r: def.r,
+        ...(thing && { thing: thing.index }),
+      });
     const info: BoomInfo = {
       pid: p.pid,
       shot: p.id,
@@ -332,8 +368,13 @@ export function simulate(
       if (owner) openCrate(owner, g, maxHp);
       events.push({ t, e: 'crate', id: c.id, pid: p.pid, gift: g });
     }
-    if (shape) carve(world, shape.cx, shape.cy, BUNKER_RX, shape.ry);
-    else carve(world, p.x, p.y, def.r);
+    if (thing) removeThing(world, thing.index);
+    const hole = shape
+      ? ([shape.cx, shape.cy, BUNKER_RX, shape.ry] as const)
+      : ([p.x, p.y, def.r, def.r] as const);
+    // fuel and ammunition it touches go off a moment later – the shot's owner gets the credit
+    for (const index of explosivesIn(world, ...hole)) goOff(index, p.pid, step);
+    carve(world, ...hole);
     booms.push(info);
     changed(step);
   };
