@@ -33,15 +33,33 @@ export async function untilWorks<T>(fn: () => Promise<T>): Promise<T> {
   }
 }
 
-/** Waits for the server: a page opened without it is the browser's error page – for good. */
-export const serverUp = () =>
-  untilWorks(async () => {
+let up: Promise<void> | null = null;
+/**
+ * For a page that is about to leave (goTo, a refresh): waits for the server – a page opened without
+ * it is the browser's error page, for good. Everybody who waits shares one check.
+ *
+ * What the page was still loading when the server went (the lobby's pictures) can hang for minutes,
+ * and a browser has six connections per server: the check would wait in line behind it, with the
+ * server long back. So before another try the page gives up on what it still loads.
+ */
+export function serverUp(): Promise<void> {
+  let again = false;
+  up ??= untilWorks(async () => {
+    if (again) window.stop();
+    again = true;
     const r = await fetch('/healthz', { cache: 'no-store', signal: AbortSignal.timeout(5_000) });
     if (!r.ok) throw new Error(`healthz ${r.status}`);
-  });
+  }).finally(() => (up = null));
+  return up;
+}
+
+let leaving = false;
+/** goTo was called: another reason to leave (a refresh) must not get in its way. */
+export const isLeaving = () => leaving;
 
 /** Leaves for another address of this site, once the server is there. Never returns. */
 export async function goTo(url: string): Promise<never> {
+  leaving = true;
   await serverUp();
   location.replace(url);
   return new Promise<never>(() => {});
