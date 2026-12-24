@@ -18,6 +18,7 @@ The throw is **measured on the phone, simulated on the server and replayed on th
 | [`client/js/common/motion.ts`](../../../client/js/common/motion.ts)             | sensor probe (`caps`), iOS permission                                                                                                                  |
 | [`client/games/bowling/player.ts`](../../../client/games/bowling/player.ts)     | the phone: red circle, live swing, swipe fallback, training labels                                                                                     |
 | [`client/games/bowling/scene.ts`](../../../client/games/bowling/scene.ts)       | the TV stage (PixiJS, 480×270 scaled up pixelated): aim view behind the avatar, run-up, ball cam                                                       |
+| [`client/games/bowling/alley.ts`](../../../client/games/bowling/alley.ts)       | lanes, pin shadows and aiming line as meshes: built once, the camera is a uniform (nothing is rebuilt while the camera rides)                          |
 | [`client/games/bowling/effects.ts`](../../../client/games/bowling/effects.ts)   | the 10 pixel celebrations, each a step function `(t) => alive`                                                                                         |
 
 ## The throw

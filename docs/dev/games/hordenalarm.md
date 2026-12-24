@@ -19,6 +19,7 @@ art, maps, weapons and rules are our own. Server-side simulation at 30 ticks per
 | [`server/games/horde/bot.ts`](../../../server/games/horde/bot.ts)             | `botInput()` (shoot the nearest zombie in sight, back off, revive, pickups, stay with the group) and `hordeBot` (`GameDef.bot`)                                                                                     |
 | [`client/games/horde/sprites.ts`](../../../client/games/horde/sprites.ts)     | the pixel art drawn into canvases: floor, gates, wall and crate blocks in three neon themes, zombie sheets, guns, pickups                                                                                           |
 | [`client/games/horde/scene.ts`](../../../client/games/horde/scene.ts)         | `HordeStage`: the arena (PixiJS) – blocks and everything standing sorted by depth, the avatars with guns, zombies, bullets, splats, particles, shake                                                                |
+| [`client/games/horde/quads.ts`](../../../client/games/horde/quads.ts)         | `Quads`: shadows, splats, tracers, sparks and bars as pictures of the atlas, a layer in one draw                                                                                                                    |
 | [`client/games/horde/phoneview.ts`](../../../client/games/horde/phoneview.ts) | `PhoneStage`: the same stage on the phone – a camera on the own player, arrows to teammates outside the picture                                                                                                     |
 | [`client/games/horde/host.tsx`](../../../client/games/horde/host.tsx)         | TV: intro, the game (stage, wave + zombies left, boss bar, player cards, banners, labels, sounds)                                                                                                                   |
 | [`client/games/horde/player.tsx`](../../../client/games/horde/player.tsx)     | phone: the twin-stick pad (two `<pp-joystick>`, the ⇄ `<pp-button>`), health / XP / ammo, keyboard, emote strip, vibration                                                                                          |
@@ -30,8 +31,8 @@ art, maps, weapons and rules are our own. Server-side simulation at 30 ticks per
 ## The view and the camera
 
 The maps are 44 × 26 tiles, bigger than the screen. One world unit is one **logical avatar pixel**:
-a tile is 32 units, and at zoom 1 the stage draws 2 screen pixels per unit (a 1792 × 1008 canvas,
-scaled to the 16:9 stage), so the players' own avatars (`avatarEl`, front and back) are drawn 1:1
+a tile is 32 units, and at zoom 1 the canvas has up to 2 pixels per unit (a stage of 896 × 504 units,
+no more pixels than the screen shows), so the players' own avatars (`avatarEl`, front and back) are drawn 1:1
 and the zombies have the same pixel size. The **camera** (`HordeStage.updateCamera`) looks at the
 middle of the bounding box of all standing players (everybody, when nobody stands) and zooms out
 until they all fit with a margin of 6 × 4 tiles – never further out than the whole map, never
@@ -79,9 +80,15 @@ Pictures: [street](../models/horde-strasse.webp), [graveyard](../models/horde-fr
 [mall](../models/horde-kaufhaus.webp), [sewers](../models/horde-kanal.webp),
 [station](../models/horde-station.webp).
 
-**What a frame costs.** The floor, its decals, the shadows of all things, the night and the lamps
-(`steady`) are painted once; walls and things share a few textures (`Atlas`); liquids move only where
-they are. Only torches, fires, gates and what lives is drawn anew. `prepareArena` paints the map
+**What a frame costs.** The floor (of a hall, too), its decals, the shadows of all things, the night
+and the lamps (`steady`) are painted once; walls and things share a few textures (`Atlas`), and so do
+zombies, guns, pickups and a hall's blocks; liquids move only where they are. The camera moves one
+container (`isRenderGroup`), so nothing that stands still is worked out again. Shadows, splats,
+tracers, sparks and health bars are painted anew in every frame, but not with a `Graphics`, which would
+cut each circle into triangles again: `Quads` ([`quads.ts`](../../../client/games/horde/quads.ts))
+draws them as stretched pictures of the atlas, each layer in one draw. `Graphics` is left for what is
+rare (shock waves, the boss's windup, reviving, the arrows on the phone). A device that is still too
+slow gets one canvas pixel per unit instead of two (`Stage2D`). `prepareArena` paints the map
 during the intro (the packs are loaded on demand), so the countdown doesn't stutter; when that
 fails, the plain blocks are drawn instead.
 

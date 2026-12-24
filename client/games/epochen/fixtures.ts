@@ -7,12 +7,14 @@ import {
   ROLES,
   SHOT_TURRET,
   U_FIGHT,
+  U_HURT,
   U_SQUAD,
   type EpochenHostEvent,
   type EpochenHostView,
   type EpochenPlayerView,
   type EpochenTypes,
   type Me,
+  type ShotRow,
   type TeamInfo,
   type UnitRow,
 } from '/shared/games/epochen.js';
@@ -103,6 +105,26 @@ function tick(ages: [number, number]): EpochenHostEvent[] {
   ];
 }
 
+/** a full lane: 22 troops a side, most of them hurt, every turret and half the troops shooting */
+function crowd(age: number): EpochenHostEvent[] {
+  const u: UnitRow[] = [];
+  const s: ShotRow[] = [];
+  let id = 1;
+  for (const team of [0, 1]) {
+    const dir = team === 0 ? 1 : -1;
+    for (let i = 0; i < 22; i++) {
+      const kind = i % 9 === 0 ? 2 : i % 2;
+      // the ranged ones in piles of four
+      const x = 320 - dir * (12 + (kind === 1 ? Math.floor(i / 8) * 40 + 30 : i * 9));
+      const flags = (i < 12 ? U_FIGHT : 0) | (i % 5 === 1 ? U_HURT : 0);
+      u.push([id++, team, kind, age, x * 10, 100 - ((i * 13) % 90), flags]);
+      if (i < 12) s.push([team, x, 320 + dir * 14, kind, age]);
+    }
+    for (let i = 0; i < 4; i++) s.push([team, BASE_FRONT[team], 320, SHOT_TURRET, age]);
+  }
+  return [{ e: 'tick', u, b: [baseMaxHp(age), baseMaxHp(age)], s }];
+}
+
 export const fixtures: Fixtures<EpochenTypes> = {
   intro: {
     title: 'Intro: the rules and the teams',
@@ -165,6 +187,14 @@ export const fixtures: Fixtures<EpochenTypes> = {
     max: 8,
     view: (ctx) => play(ctx, [4, 4], { level: 3, nextAt: null }),
     events: () => tick([4, 4]),
+  },
+  crowd: {
+    title: 'The lane is full (the heaviest picture)',
+    players: 8,
+    min: 2,
+    max: 8,
+    view: (ctx) => play(ctx, [4, 4], { level: 2 }),
+    events: () => crowd(4),
   },
   won: {
     title: 'A base fell',

@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'preact/hooks';
+import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
 import { useCss, screenRouter } from '/js/common/ui.js';
 import { screen, useGameEvent, type ScreenProps } from '/js/ui/screen.js';
 import { Emoji, PlayerIntro } from '/js/ui/components.js';
@@ -78,24 +78,31 @@ interface Moves {
 /** My piece in the air (null: none), and what moves it. */
 function useMyPiece(d: V<'play'>, api: Api): [boolean, Moves] {
   const bay = d.bays.findIndex((b) => b.crew.includes(d.me));
-  const piece = useRef<PieceRow | null>(null);
+  /** the number of my piece */
+  const piece = useRef<number | null>(null);
   const [busy, setBusy] = useState(false);
-  const take = (air: PieceRow[] | undefined) => {
-    const mine = air?.find((a) => a[0] === d.me) ?? null;
-    if (mine && mine[1] !== piece.current?.[1]) api.vibrate(25);
-    piece.current = mine;
-    setBusy(!!mine);
+  const take = (id: number | null) => {
+    if (id !== null && id !== piece.current) api.vibrate(25);
+    piece.current = id;
+    setBusy(id !== null);
   };
-  useEffect(() => take(d.bays[bay]?.state.air), [d]);
+  const mineOf = (air: PieceRow[] | undefined) => air?.find((a) => a[0] === d.me)?.[1] ?? null;
+  // before the first event: one may already tell of a new piece
+  useLayoutEffect(() => take(mineOf(d.bays[bay]?.state.air)), [d]);
   useGameEvent<KofferEvent>((e) => {
-    if (e.e === 'tick') take(e.bays[bay]?.air);
-    else if (e.e === 'load' && e.bay === bay) api.vibrate(e.pid === d.me ? [30, 30, 60] : 15);
+    if (e.e === 'tick') {
+      const id = mineOf(e.bays.find((b) => b.bay === bay)?.air);
+      if (id !== null) take(id);
+      return;
+    }
+    if ((e.e === 'rest' && e.pid === d.me) || (e.e === 'over' && e.bay === bay)) take(null);
+    if (e.e === 'load' && e.bay === bay) api.vibrate(e.pid === d.me ? [30, 30, 60] : 15);
     else if (e.e === 'bulky' && e.to === bay) api.vibrate([80, 40, 80]);
     else if (e.e === 'over' && e.bay === bay) api.vibrate(300);
   });
   const turnedAt = useRef(0);
   const send = (msg: (id: number) => KofferMsg) => {
-    if (piece.current) api.send(msg(piece.current[1]));
+    if (piece.current !== null) api.send(msg(piece.current));
   };
   return [
     busy,
@@ -168,21 +175,25 @@ function useSwipes(w: number, m: Moves) {
     x0: number;
     y0: number;
     t0: number;
+    /** width of a column on the screen (px), measured once per swipe */
+    col: number;
     moved: boolean;
   } | null>(null);
   return {
     onPointerDown: (e: PointerEvent) => {
       if (at.current) return;
-      (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId);
+      const box = e.currentTarget as HTMLElement;
+      box.setPointerCapture(e.pointerId);
+      const canvas = box.querySelector('canvas');
+      // the canvas has the hatch beside the bay (two columns)
+      const col = Math.max(12, (canvas?.getBoundingClientRect().width ?? 300) / (w + 2));
       const { clientX: x, clientY: y } = e;
-      at.current = { id: e.pointerId, x, y, x0: x, y0: y, t0: e.timeStamp, moved: false };
+      at.current = { id: e.pointerId, x, y, x0: x, y0: y, t0: e.timeStamp, col, moved: false };
     },
     onPointerMove: (e: PointerEvent) => {
       const s = at.current;
       if (!s || s.id !== e.pointerId) return;
-      const canvas = (e.currentTarget as HTMLElement).querySelector('canvas');
-      // the canvas has the hatch beside the bay (two columns)
-      const col = Math.max(12, (canvas?.getBoundingClientRect().width ?? 300) / (w + 2));
+      const { col } = s;
       const n = Math.trunc((e.clientX - s.x) / col);
       if (n) {
         s.x += n * col;
@@ -219,6 +230,9 @@ function PlayScreen({ data: d, api }: Props<'play'>) {
   const { t } = api;
   const wide = useWide();
   const bays = useBays(d);
+  useEffect(() => {
+    if (wide && d.bays.length > 1) api.send({ a: 'watch' });
+  }, [wide]);
   const [busy, moves] = useMyPiece(d, api);
   const mine = d.bays.findIndex((b) => b.crew.includes(d.me));
   // the audience looks at the first bay
@@ -259,7 +273,7 @@ function PlayScreen({ data: d, api }: Props<'play'>) {
               <b class={busy ? 'kf-status on' : 'kf-status'}>{status}</b>
               {mine >= 0 && <span class="muted">{t('koffer.player.keys')}</span>}
             </div>
-            <Bays d={d} api={api} me={d.me} />
+            <Bays d={d} bays={bays} api={api} me={d.me} />
             {count}
           </div>
         }

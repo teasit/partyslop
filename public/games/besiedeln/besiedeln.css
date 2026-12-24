@@ -147,6 +147,9 @@
 /* the island (4 : 3) as big as the column allows; the dice and the winner sit on its sea */
 .bs-seabox {
   position: relative;
+  /* TVs of 2023 (Chromium 94) know no cqw / cqh: the page without its padding, the gap and the side
+     panel (.bs-side), and the height the timer bar (.bs-main .tbar) reckons with */
+  width: min(95.5vw - max(28vw, var(--topbar-w, 0px) - 1.5vw), (100vh - 15vh) * 4 / 3);
   width: min(100cqw, 133.33cqh);
   aspect-ratio: 4 / 3;
 }

@@ -82,17 +82,19 @@ const rad = (a: number) => (a * Math.PI) / 180;
 
 /** a drawing: palette keys on a grid */
 export class Pix {
-  p = new Map<number, string>();
+  /** row by row; undefined: nothing there */
+  p: (string | undefined)[];
   w: number;
   h: number;
   constructor(w: number, h: number) {
     this.w = w;
     this.h = h;
+    this.p = new Array<string | undefined>(w * h).fill(undefined);
   }
   px(x: number, y: number, c: string) {
     x = Math.round(x);
     y = Math.round(y);
-    if (x >= 0 && x < this.w && y >= 0 && y < this.h) this.p.set(y * this.w + x, c);
+    if (x >= 0 && x < this.w && y >= 0 && y < this.h) this.p[y * this.w + x] = c;
   }
   rect(x: number, y: number, w: number, h: number, c: string) {
     for (let i = x; i < x + w; i++) for (let j = y; j < y + h; j++) this.px(i, j, c);
@@ -133,29 +135,28 @@ export class Pix {
   }
   /** a dark outline around everything */
   outline() {
+    const { p, w, h } = this;
+    const body = (x: number, y: number) => {
+      if (x < 0 || y < 0 || x >= w || y >= h) return false;
+      const c = p[y * w + x];
+      return c !== undefined && c !== 'k';
+    };
     const add: number[] = [];
-    for (const [k, c] of this.p) {
-      if (c === 'k') continue;
-      const x = k % this.w,
-        y = Math.floor(k / this.w);
-      for (const [dx, dy] of [
-        [1, 0],
-        [-1, 0],
-        [0, 1],
-        [0, -1],
-      ]) {
-        const qx = x + dx,
-          qy = y + dy;
-        if (qx < 0 || qy < 0 || qx >= this.w || qy >= this.h) continue;
-        const q = qy * this.w + qx;
-        if (!this.p.has(q)) add.push(q);
-      }
-    }
-    for (const q of add) this.p.set(q, 'k');
+    for (let y = 0, i = 0; y < h; y++)
+      for (let x = 0; x < w; x++, i++)
+        if (
+          p[i] === undefined &&
+          (body(x - 1, y) || body(x + 1, y) || body(x, y - 1) || body(x, y + 1))
+        )
+          add.push(i);
+    for (const i of add) p[i] = 'k';
     return this;
   }
   blit(o: Pix, x0: number, y0: number) {
-    for (const [k, c] of o.p) this.px(x0 + (k % o.w), y0 + Math.floor(k / o.w), c);
+    for (let k = 0; k < o.p.length; k++) {
+      const c = o.p[k];
+      if (c !== undefined) this.px(x0 + (k % o.w), y0 + Math.floor(k / o.w), c);
+    }
   }
 }
 
@@ -928,6 +929,9 @@ const mix = (a: Rgb, b: Rgb, f: number): Rgb => [
   Math.round(a[2] + (b[2] - a[2]) * f),
 ];
 
+/** an opaque colour as one 32-bit pixel of an ImageData */
+export const abgr = (c: Rgb): number => ((255 << 24) | (c[2] << 16) | (c[1] << 8) | c[0]) >>> 0;
+
 /** the team ramp from a lobby colour */
 export function teamRamp(color: string): Record<'t1' | 't' | 't2', Rgb> {
   const c = hexToRgb(color) as Rgb;
@@ -941,18 +945,15 @@ export function canvas(d: Pix, color: string, mirror = false): HTMLCanvasElement
   cv.height = d.h;
   const g = cv.getContext('2d')!;
   const img = g.createImageData(d.w, d.h);
-  const pal: Record<string, Rgb> = { ...P, ...teamRamp(color) };
-  for (const [k, key] of d.p) {
-    let x = k % d.w;
-    const y = Math.floor(k / d.w);
-    if (mirror) x = d.w - 1 - x;
-    const c = pal[key] ?? P.k;
-    const i = (y * d.w + x) * 4;
-    img.data[i] = c[0];
-    img.data[i + 1] = c[1];
-    img.data[i + 2] = c[2];
-    img.data[i + 3] = 255;
-  }
+  const px = new Uint32Array(img.data.buffer);
+  const pal = new Map<string, number>();
+  for (const [key, c] of Object.entries({ ...P, ...teamRamp(color) })) pal.set(key, abgr(c));
+  for (let y = 0, k = 0; y < d.h; y++)
+    for (let x = 0; x < d.w; x++, k++) {
+      const key = d.p[k];
+      if (key === undefined) continue;
+      px[y * d.w + (mirror ? d.w - 1 - x : x)] = pal.get(key) ?? abgr(P.k);
+    }
   g.putImageData(img, 0, 0);
   return cv;
 }

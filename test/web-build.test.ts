@@ -29,25 +29,55 @@ test('the build has no syntax newer than its oldest browser, the vendor files ne
   }
 });
 
-test('the pages load the list of songs, not their notes, and no renderer', async () => {
+type Outputs = esbuild.Metafile['outputs'];
+
+async function bundle(): Promise<Outputs> {
   const { js } = buildOptions(true);
   const r = await esbuild.build({ ...js, absWorkingDir: ROOT, write: false, logLevel: 'silent' });
-  const outs = r.metafile!.outputs;
+  return r.metafile!.outputs;
+}
+
+/** What an entry point loads at once: its sources, and the files outside the bundles. */
+function loads(outs: Outputs, out: string) {
+  const seen = new Set<string>();
+  const vendor: string[] = [];
+  const visit = (o: string) => {
+    if (seen.has(o)) return;
+    seen.add(o);
+    for (const i of outs[o].imports)
+      if (i.kind === 'import-statement') {
+        if (i.external) vendor.push(i.path);
+        else visit(i.path);
+      }
+  };
+  visit(out);
+  return { vendor, sources: [...seen].flatMap((o) => Object.keys(outs[o].inputs)) };
+}
+
+test('a phone loads PixiJS with a game only if it draws the field', async () => {
+  const outs = await bundle();
+  const games = Object.keys(outs).flatMap((out) => {
+    const game = /^client\/games\/(\w+)\/player\.tsx?$/.exec(outs[out].entryPoint ?? '')?.[1];
+    return game ? [{ game, ...loads(outs, out) }] : [];
+  });
+  assert.ok(games.length > 30, 'every game has its phone page');
+  // An icon imported from host.tsx is enough to bring the whole stage along: put it in a file of
+  // its own.
+  assert.deepEqual(
+    games
+      .filter((g) => g.vendor.some((v) => v.includes('pixi')))
+      .map((g) => g.game)
+      .sort(),
+    ['blast', 'horde', 'kart', 'snapshot'],
+  );
+});
+
+test('the pages load the list of songs, not their notes, and no renderer', async () => {
+  const { js } = buildOptions(true);
+  const outs = await bundle();
   for (const page of ['host', 'player']) {
     const main = Object.keys(outs).find((k) => outs[k].entryPoint === `client/js/${page}/main.ts`)!;
-    const seen = new Set<string>();
-    const vendor: string[] = [];
-    const visit = (out: string) => {
-      if (seen.has(out)) return;
-      seen.add(out);
-      for (const i of outs[out].imports)
-        if (i.kind === 'import-statement') {
-          if (i.external) vendor.push(i.path);
-          else visit(i.path);
-        }
-    };
-    visit(main);
-    const sources = [...seen].flatMap((o) => Object.keys(outs[o].inputs));
+    const { vendor, sources } = loads(outs, main);
     assert.deepEqual(vendor, [], `${page}: PixiJS only comes with a game`);
     assert.deepEqual(
       sources.filter((s) => /\/music-(mars|puzzle|ages)\.ts$|\/jsqr\/|^client\/games\//.test(s)),

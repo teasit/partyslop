@@ -89,15 +89,22 @@
   justify-content: center;
   align-items: flex-end;
 }
-.dk-seat.attacker .dk-head,
-.dk-seat.defender .dk-head {
+/* the frame swells: a wider one that blinks (opacity is the compositor's work – an animated
+   box-shadow is painted again in every frame) */
+.dk-seat.attacker .dk-head::before,
+.dk-seat.defender .dk-head::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  box-shadow:
+    0 0 0 1vh var(--bc),
+    0 0 0 calc(1vh + 3px) var(--line);
   animation: dk-pulse 1.2s steps(2) infinite;
 }
 @keyframes dk-pulse {
   50% {
-    box-shadow:
-      0 0 0 1vh var(--bc),
-      0 0 0 calc(1vh + 3px) var(--line);
+    opacity: 1;
   }
 }
 .dk-seat-name {

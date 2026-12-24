@@ -64,7 +64,7 @@ function PlayScreen({ data: d, api }: Props<'play'>) {
         <span>{d.flights ? t('koffer.flight', { n: d.flight, total: d.flights }) : ''}</span>
         {!d.flights && d.record > 0 && <span>{t('koffer.record', { n: d.record })}</span>}
       </div>
-      <Bays d={d} api={api} />
+      <Bays d={d} bays={bays} api={api} />
       <Countdown goAt={d.goAt} api={api} tick={() => audio.tick(true)} go={() => audio.ding()} />
     </>
   );

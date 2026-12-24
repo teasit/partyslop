@@ -3,6 +3,7 @@ import { useCss, screenRouter } from '/js/common/ui.js';
 import { AvatarSprite, emoteImg } from '/js/common/pixel.js';
 import { screen, useEmote, useGameEvent, type ScreenProps, useMusic } from '/js/ui/screen.js';
 import { Face, HostIntro, IconText, TimerBar, useMount } from '/js/ui/components.js';
+import { Pins } from './pins.js';
 import { BowlingStage, type Bowler } from './scene.js';
 import {
   type BowlingCard,
@@ -13,8 +14,7 @@ import {
   type RollResult,
 } from '/shared/games/bowling.js';
 import type { HostApi } from '/js/common/api.js';
-import type { Emote, PublicProfile } from '/shared/protocol.js';
-import type { Pose } from '/shared/items.js';
+import type { Emote } from '/shared/protocol.js';
 
 type Api = HostApi<BowlingTypes>;
 type View = BowlingHostView;
@@ -59,22 +59,6 @@ function Intro({ data: d, api }: Props<'intro'>) {
         </div>
       }
     />
-  );
-}
-
-/** The pin triangle (head pin at the bottom, as seen from the approach). */
-export function Pins({ standing }: { standing: boolean[] }) {
-  const rows = [[6, 7, 8, 9], [3, 4, 5], [1, 2], [0]];
-  return (
-    <div class="bw-pins">
-      {rows.map((r) => (
-        <div class="bw-pinrow">
-          {r.map((i) => (
-            <span class={standing[i] ? 'bw-pin' : 'bw-pin down'} />
-          ))}
-        </div>
-      ))}
-    </div>
   );
 }
 
@@ -182,7 +166,7 @@ function Lane({ data: x, api }: Props<'lane'>) {
     if (!b) {
       const p = api.player(pid);
       // the bowler is seen from behind while throwing
-      b = { sprite: new AvatarSprite(p), color: p.color };
+      b = { sprite: new AvatarSprite(p), front: new AvatarSprite(p), color: p.color };
       avatars.set(pid, b);
     }
     return b;
@@ -204,11 +188,10 @@ function Lane({ data: x, api }: Props<'lane'>) {
     s.ready.then(() =>
       s.play(r, bowler(r.pid), () => {
         // the pins settled: effect, reaction, then the scoreboard comes down again
-        const p = api.player(r.pid);
         s.celebrate(
           r.effect,
           r.effect ? t(`bowling.effect.${r.effect}`) : '',
-          poseCanvas(api, p, r.pose),
+          bowler(r.pid).front.set({ pose: r.pose }),
         );
         if (
           r.effect === 'double' ||
@@ -260,7 +243,7 @@ function Lane({ data: x, api }: Props<'lane'>) {
       const s = stage.current!;
       s.ready.then(() => {
         s.roll = null;
-        s.standing = last.after;
+        s.stand(last.after);
         s.mode = 'after';
       });
     }
@@ -354,9 +337,4 @@ function Lane({ data: x, api }: Props<'lane'>) {
       </div>
     </div>
   );
-}
-
-/** The avatar canvas of a player in a pose (for the stage). */
-function poseCanvas(api: Api, p: PublicProfile, pose: Pose): HTMLCanvasElement {
-  return api.avatarEl(p, { pose, scale: 1, react: false }).querySelector('canvas')!;
 }

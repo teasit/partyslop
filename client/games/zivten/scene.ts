@@ -1,7 +1,12 @@
 /**
- * The streets on a phone (Canvas 2D): the camera follows my character, everything behind walls and
- * out of sight is dark. My own character moves at once (the same walk() as on the server) and is
- * pulled gently towards where the server has it; the others glide between the ticks.
+ * The streets on a phone: the camera follows my character, everything behind walls and out of
+ * sight is dark. My own character moves at once (the same walk() as on the server) and is pulled
+ * gently towards where the server has it; the others glide between the ticks.
+ *
+ * Nothing here paints the whole screen in a frame. Three layers lie on top of each other, and the
+ * browser's compositor puts them together: the map (painted once, only moved), the people and other
+ * moving things (small canvases, patches.ts), and the darkness (half the resolution, painted when
+ * I have moved, and only as far as I can see: the rest of it never changes).
  */
 import { shade } from '/js/common/pixel.js';
 import {
@@ -23,8 +28,9 @@ import {
   type Pt,
   type Wall,
 } from '/shared/games/zivten.js';
-import { T, drawWalls } from './map.js';
+import { T, WALL_BOX, drawWall, wallAt } from './map.js';
 import { drawNpc } from './npcs.js';
+import { Patches } from './patches.js';
 
 export interface Look {
   name: string;
@@ -50,6 +56,25 @@ interface Walker extends Pt {
 
 /** tiles from the top to the bottom of the screen */
 const VIEW_H = 10.5;
+const DARKNESS = 'rgba(8,4,20,.86)';
+/** the light of a street lamp: tiles around it, how bright, and when it is about to give up */
+const LAMP_R = 2.6;
+const LAMP = 0.32;
+const LAMP_BROKEN = 0.1;
+/** one of them is always broken */
+const LAMPS = PROPS.filter((p) => p.k === 'lamp').map((p) => ({
+  x: p.x + 0.5,
+  y: p.y + 0.6,
+  broken: p.x === 21,
+}));
+/** behind a mini game the street only has to look alive (ms between two frames) */
+const BEHIND_MS = 95;
+/** a face may get its photo or a new hat later: people who stand still are painted again as well */
+const LOOK_MS = 500;
+/** what only pulses, steams or strolls is painted 30 times a second at most (ms) */
+const SLOW_MS = 33;
+/** how far a person reaches from the middle of their body (art pixels; names can be wider) */
+const REACH = { side: 13, up: 27, down: 9 };
 
 type G = CanvasRenderingContext2D;
 
@@ -134,10 +159,47 @@ function drawSlipper(g: G, x: number, y: number, u: number, color: string, now: 
   g.globalAlpha = 1;
 }
 
+/** A text painted once; its middle on the baseline is at (side, up). */
+interface Label {
+  c: HTMLCanvasElement;
+  side: number;
+  up: number;
+}
+
+/** The glow of a lamp; `s`: pixels per tile. */
+function drawGlow(g: G, x: number, y: number, s: number) {
+  const r = s * LAMP_R;
+  const glow = g.createRadialGradient(x, y, 0, x, y, r);
+  glow.addColorStop(0, `rgba(255,220,130,${LAMP})`);
+  glow.addColorStop(1, 'rgba(255,220,130,0)');
+  g.fillStyle = glow;
+  g.fillRect(x - r, y - r, r * 2, r * 2);
+}
+
+/** The way to an errand. */
+function drawArrow(g: G, u: number, color: string) {
+  g.fillStyle = color;
+  g.strokeStyle = '#0d0820';
+  g.lineWidth = 1.5 * u;
+  g.beginPath();
+  g.moveTo(6 * u, 0);
+  g.lineTo(-3 * u, -5 * u);
+  g.lineTo(-3 * u, 5 * u);
+  g.closePath();
+  g.stroke();
+  g.fill();
+}
+
 export class Street {
-  canvas = document.createElement('canvas');
-  g = this.canvas.getContext('2d')!;
-  /** the darkness (drawn at half the resolution) */
+  /** the layers, one on top of the other */
+  view = document.createElement('div');
+  /** the map with the light of the lamps on it, T pixels per tile */
+  ground = document.createElement('canvas');
+  /** the map and all that stands on it: walking moves this one element */
+  world = document.createElement('div');
+  things: Patches;
+  pointers: Patches;
+  /** the darkness (at half the resolution) */
   fog = document.createElement('canvas');
   fg = this.fog.getContext('2d')!;
   me: Walker | null = null;
@@ -157,34 +219,69 @@ export class Street {
   /** what somebody says: a name and a running number of the line */
   talk: (id: NpcId, n: number) => { name: string; line: string };
   sight = SIGHT;
+  /** the map as painted by paintMap() */
   map: HTMLCanvasElement;
+  paint: () => HTMLCanvasElement;
   looks: Look[];
   /** my index in the tick rows */
   self: number;
+  /** a mini game lies on top */
+  busy = false;
+  /** the size of the picture (canvas pixels), and how many of them make a CSS pixel */
+  w = 1;
+  h = 1;
+  k = 1;
   #raf = 0;
   #last = performance.now();
   #ro: ResizeObserver;
+  /** what the layers show */
+  #lit: boolean | null = null;
+  #at = '';
+  #beat = '';
+  #seen: { x: number; y: number; sight: number } | null = null;
+  #labels = new Map<string, Label>();
 
   constructor(
     box: HTMLElement,
-    map: HTMLCanvasElement,
+    paint: () => HTMLCanvasElement,
     looks: Look[],
     self: number,
     clock: Street['clock'],
     talk: Street['talk'],
   ) {
-    this.map = map;
+    this.paint = paint;
+    this.map = paint();
     this.looks = looks;
     this.self = self;
     this.clock = clock;
     this.talk = talk;
-    this.canvas.className = 'zv-canvas';
-    box.prepend(this.canvas);
+    this.view.className = 'zv-view';
+    this.ground.className = 'zv-ground';
+    this.ground.width = this.map.width;
+    this.ground.height = this.map.height;
+    this.world.className = 'zv-world';
+    const things = document.createElement('div'),
+      pointers = document.createElement('div');
+    this.things = new Patches(things);
+    this.pointers = new Patches(pointers);
+    this.fog.className = 'zv-fog';
+    this.world.append(this.ground, things);
+    this.view.append(this.world, this.fog, pointers);
+    box.prepend(this.view);
     this.#ro = new ResizeObserver(() => this.resize());
     this.#ro.observe(box);
     this.resize();
+    // names that are painted first ask for their fonts – once those are there, paint them again
+    if (document.fonts.status === 'loading')
+      document.fonts.ready.then(() => {
+        this.map = this.paint();
+        this.#lit = null;
+        this.#labels.clear();
+        this.things.repaint();
+      });
     const frame = (now: number) => {
       this.#raf = requestAnimationFrame(frame);
+      if (this.busy && now - this.#last < BEHIND_MS) return;
       const dt = Math.min(0.1, (now - this.#last) / 1000);
       this.#last = now;
       this.update(dt);
@@ -196,16 +293,28 @@ export class Street {
   destroy() {
     cancelAnimationFrame(this.#raf);
     this.#ro.disconnect();
-    this.canvas.remove();
+    this.view.remove();
   }
 
   resize() {
-    const b = this.canvas.parentElement!.getBoundingClientRect();
+    const b = this.view.parentElement!.getBoundingClientRect();
     const k = Math.min(2, devicePixelRatio || 1);
-    this.canvas.width = Math.max(1, Math.round(b.width * k));
-    this.canvas.height = Math.max(1, Math.round(b.height * k));
-    this.fog.width = Math.ceil(this.canvas.width / 2);
-    this.fog.height = Math.ceil(this.canvas.height / 2);
+    const w = Math.max(1, Math.round(b.width * k)),
+      h = Math.max(1, Math.round(b.height * k));
+    if (w === this.w && h === this.h && k === this.k) return;
+    Object.assign(this, { w, h, k });
+    this.fog.width = Math.ceil(w / 2);
+    this.fog.height = Math.ceil(h / 2);
+    this.fg.fillStyle = DARKNESS;
+    this.fg.fillRect(0, 0, this.fog.width, this.fog.height);
+    this.#seen = null;
+    this.#labels.clear();
+    this.things.scale = k;
+    this.things.repaint();
+    this.pointers.scale = k;
+    this.pointers.repaint();
+    // (as in draw(): pixels per art pixel, in CSS pixels)
+    this.ground.style.transform = `scale(${h / VIEW_H / T / k})`;
   }
 
   push(t: PhoneTick) {
@@ -263,145 +372,299 @@ export class Street {
   }
 
   draw(now: number) {
-    const { g, canvas: c, me } = this;
-    g.imageSmoothingEnabled = false;
-    g.fillStyle = '#0a0712';
-    g.fillRect(0, 0, c.width, c.height);
+    const { me, w, h, k, things } = this;
     if (!me) return;
+    this.lamps();
     /** pixels per tile, per art pixel */
-    const s = c.height / VIEW_H,
+    const s = h / VIEW_H,
       u = s / T;
-    const X = (x: number) => (x - me.x) * s + c.width / 2;
-    const Y = (y: number) => (y - me.y) * s + c.height / 2;
-    g.drawImage(this.map, X(0), Y(0), this.map.width * u, this.map.height * u);
+    // everything stands on whole pixels, or it would tremble while the camera moves
+    const ox = Math.round(w / 2 - me.x * s),
+      oy = Math.round(h / 2 - me.y * s);
+    const at = `translate3d(${ox / k}px,${oy / k}px,0)`;
+    if (at !== this.#at) this.world.style.transform = this.#at = at;
+    const X = (x: number) => Math.round(x * s);
+    const Y = (y: number) => Math.round(y * s);
+    /** is something `r` tiles around (x, y) on the screen? */
+    const inView = (x: number, y: number, r: number) =>
+      Math.abs(x - me.x) * s < w / 2 + r * s && Math.abs(y - me.y) * s < h / 2 + r * s;
     const time = this.clock();
-    drawWalls(g, this.walls, u, X, Y);
-    this.lights(X, Y, s, now);
-    for (const m of this.marks)
+    const beat = String(Math.floor(now / SLOW_MS));
+
+    this.walls.forEach((wall, i) => {
+      if (!wall) return;
+      const p = wallAt(i);
+      if (!inView(p.x, p.y, 2)) return;
+      things.put(`wall${i}`, {
+        x: X(p.x),
+        y: Y(p.y),
+        z: 1,
+        box: WALL_BOX.map((v) => v * u) as [number, number, number, number],
+        key: `${wall}${this.dark}`,
+        paint: (g) => {
+          drawWall(g, wall, u, 0, 0);
+          if (this.dark) return;
+          // the lamps shine on it as on the map
+          g.globalCompositeOperation = 'source-atop';
+          for (const l of LAMPS) if (!l.broken) drawGlow(g, (l.x - p.x) * s, (l.y - p.y) * s, s);
+          g.globalCompositeOperation = 'source-over';
+        },
+      });
+    });
+    this.lights(X, Y, inView, s, now, beat);
+
+    this.marks.forEach((m, i) => {
       if (m.npc) {
         const p = npcAt(m.npc, time);
-        Object.assign(m, { x: p.x, y: p.y });
+        m.x = p.x;
+        m.y = p.y;
       }
-
-    for (const m of this.marks) {
-      const p = 0.5 + 0.5 * Math.sin(now / 180);
-      g.strokeStyle = m.hot ? '#ff4057' : '#ffe14d';
-      g.lineWidth = (1.5 + p) * u;
-      g.strokeRect(
-        X(m.x) - (9 + p * 2) * u,
-        Y(m.y) - (9 + p * 2) * u,
-        (18 + p * 4) * u,
-        (18 + p * 4) * u,
-      );
-    }
+      if (!inView(m.x, m.y, 1)) return;
+      things.put(`mark${i}`, {
+        x: X(m.x),
+        y: Y(m.y),
+        z: 4,
+        box: [13 * u, 13 * u, 13 * u, 13 * u],
+        key: beat,
+        paint: (g) => {
+          const p = 0.5 + 0.5 * Math.sin(now / 180);
+          g.strokeStyle = m.hot ? '#ff4057' : '#ffe14d';
+          g.lineWidth = (1.5 + p) * u;
+          const r = (9 + p * 2) * u;
+          g.strokeRect(-r, -r, r * 2, r * 2);
+        },
+      });
+    });
     for (const [i, x, y] of this.slippers)
-      drawSlipper(g, X(x / 100), Y(y / 100), u, this.looks[i]?.color ?? '#4a8cff', now);
+      things.put(`slipper${i}`, {
+        x: X(x / 100),
+        y: Y(y / 100),
+        z: 5,
+        box: [11 * u, 15 * u, 11 * u, 11 * u],
+        key: beat,
+        paint: (g) => drawSlipper(g, 0, 0, u, this.looks[i]?.color ?? '#4a8cff', now),
+      });
 
     const all: [number, Walker][] = [...this.others];
     if (this.gully === null) all.push([this.self, me]);
     all.sort((a, b) => a[1].y - b[1].y);
-    for (const [i, w] of all) {
+    all.forEach(([i, p], rank) => {
       const look = this.looks[i];
-      if (!look) continue;
-      const moving =
-        i === this.self
-          ? !!(this.stick.x || this.stick.y)
-          : Math.hypot(w.tx - w.x, w.ty - w.y) > 0.04;
-      if (this.doves) drawDove(g, X(w.x), Y(w.y), u, w);
-      else {
-        drawGuy(g, X(w.x), Y(w.y), u, look, w, moving);
-        g.font = `${Math.round(7 * u)}px VT323, monospace`;
-        g.textAlign = 'center';
-        g.lineWidth = 2.5 * u;
-        g.strokeStyle = '#0d0820';
-        g.fillStyle = look.mate ? '#7db4ff' : '#fff';
-        g.strokeText(look.name, X(w.x), Y(w.y) - 18.5 * u);
-        g.fillText(look.name, X(w.x), Y(w.y) - 18.5 * u);
-      }
-    }
-    this.people(me, X, Y, u, time);
+      if (!look) return;
+      const mine = i === this.self;
+      const moving = mine
+        ? !!(this.stick.x || this.stick.y)
+        : Math.hypot(p.tx - p.x, p.ty - p.y) > 0.04;
+      const name = this.doves ? null : this.label(look.name, 7 * u, look.mate ? '#7db4ff' : '#fff');
+      const side = Math.max(REACH.side * u, name?.side ?? 0);
+      things.put(`guy${i}`, {
+        // I am always in the middle
+        x: mine ? Math.round(w / 2) - ox : X(p.x),
+        y: mine ? Math.round(h / 2) - oy : Y(p.y),
+        z: 10 + rank,
+        box: [side, REACH.up * u, side, REACH.down * u],
+        key:
+          moving || (this.doves && p.x !== p.tx)
+            ? null
+            : `${this.doves}${p.left}${look.mate}${Math.floor(now / LOOK_MS)}`,
+        paint: (g) => {
+          if (this.doves) return drawDove(g, 0, 0, u, p);
+          drawGuy(g, 0, 0, u, look, p, moving);
+          this.write(g, name!, 0, -18.5 * u);
+        },
+      });
+    });
+    this.people(me, X, Y, u, time, beat);
     this.shadows(me, s);
-    this.arrows(X, Y, u, now);
+    if (beat !== this.#beat) this.arrows(u, s, now);
+    this.#beat = beat;
+    things.end();
   }
 
-  /** Street lamps, and steam from the manholes. */
-  lights(X: (x: number) => number, Y: (y: number) => number, s: number, now: number) {
-    const { g } = this;
+  /** The map under the light of the lamps – painted again when the light goes out or comes back. */
+  lamps() {
+    if (this.#lit === !this.dark) return;
+    this.#lit = !this.dark;
+    const g = this.ground.getContext('2d')!;
+    g.drawImage(this.map, 0, 0);
+    if (this.#lit) for (const l of LAMPS) if (!l.broken) drawGlow(g, l.x * T, l.y * T, T);
+  }
+
+  /** The broken street lamp, and steam from the manholes. */
+  lights(
+    X: (x: number) => number,
+    Y: (y: number) => number,
+    inView: (x: number, y: number, r: number) => boolean,
+    s: number,
+    now: number,
+    beat: string,
+  ) {
+    const { things } = this;
+    const r = LAMP_R * s;
     if (!this.dark)
-      for (const p of PROPS) {
-        if (p.k !== 'lamp') continue;
-        const x = X(p.x + 0.5),
-          y = Y(p.y + 0.6);
-        // one of them is always broken
-        const on = p.x === 21 && Math.sin(now / 90) + Math.sin(now / 370) > 0.6 ? 0.1 : 0.32;
-        const glow = g.createRadialGradient(x, y, 0, x, y, s * 2.6);
-        glow.addColorStop(0, `rgba(255,220,130,${on})`);
-        glow.addColorStop(1, 'rgba(255,220,130,0)');
-        g.fillStyle = glow;
-        g.fillRect(x - s * 2.6, y - s * 2.6, s * 5.2, s * 5.2);
-      }
-    g.fillStyle = '#cfd6e6';
-    for (const m of GULLIES)
-      for (let i = 0; i < 4; i++) {
-        const k = (now / 2600 + i / 4 + m.x) % 1;
-        const r = s * (0.08 + k * 0.22);
-        g.globalAlpha = 0.28 * (1 - k);
-        g.fillRect(X(m.x + Math.sin(k * 6 + i) * 0.15) - r / 2, Y(m.y - k * 1.3) - r / 2, r, r);
-      }
-    g.globalAlpha = 1;
+      LAMPS.forEach((l, i) => {
+        if (!l.broken || !inView(l.x, l.y, LAMP_R)) return;
+        const out = Math.sin(now / 90) + Math.sin(now / 370) > 0.6;
+        things.put(`lamp${i}`, {
+          x: X(l.x),
+          y: Y(l.y),
+          z: 2,
+          box: [r, r, r, r],
+          key: 'glow',
+          paint: (g) => drawGlow(g, 0, 0, s),
+          opacity: out ? LAMP_BROKEN / LAMP : 1,
+        });
+      });
+    GULLIES.forEach((m, n) => {
+      if (!inView(m.x, m.y, 1.5)) return;
+      things.put(`steam${n}`, {
+        x: X(m.x),
+        y: Y(m.y),
+        z: 3,
+        box: [0.32 * s, 1.5 * s, 0.32 * s, 0.1 * s],
+        key: beat,
+        paint: (g) => {
+          g.fillStyle = '#cfd6e6';
+          for (let i = 0; i < 4; i++) {
+            const k = (now / 2600 + i / 4 + m.x) % 1;
+            const r = s * (0.08 + k * 0.22);
+            g.globalAlpha = 0.28 * (1 - k);
+            g.fillRect(Math.sin(k * 6 + i) * 0.15 * s - r / 2, -k * 1.3 * s - r / 2, r, r);
+          }
+          g.globalAlpha = 1;
+        },
+      });
+    });
+  }
+
+  /** A text with a dark edge (white on nothing is unreadable), painted once and kept. */
+  label(text: string, px: number, color: string): Label {
+    const id = `${text}|${px}|${color}`;
+    let label = this.#labels.get(id);
+    if (label) return label;
+    const c = document.createElement('canvas');
+    const g = c.getContext('2d')!;
+    const font = `${Math.round(px)}px VT323, monospace`;
+    g.font = font;
+    label = {
+      c,
+      // the edge reaches out by a bit less than a fifth of the letters' size
+      side: Math.ceil(g.measureText(text).width / 2 + px * 0.4),
+      up: Math.ceil(px * 1.1),
+    };
+    c.width = label.side * 2;
+    c.height = label.up + Math.ceil(px * 0.5);
+    g.font = font;
+    g.textAlign = 'center';
+    g.lineWidth = (px * 2.5) / 7;
+    g.strokeStyle = '#0d0820';
+    g.fillStyle = color;
+    g.strokeText(text, label.side, label.up);
+    g.fillText(text, label.side, label.up);
+    this.#labels.set(id, label);
+    return label;
+  }
+
+  /** Puts a label where fillText() would write it (centred, on the baseline `y`). */
+  write(g: G, { c, side, up }: Label, x: number, y: number) {
+    g.drawImage(c, Math.round(x) - side, Math.round(y) - up);
   }
 
   /** The people of the quarter my character can see. */
-  people(me: Pt, X: (x: number) => number, Y: (y: number) => number, u: number, time: number) {
-    const { g } = this;
-    for (const id of NPC_IDS) {
+  people(
+    me: Pt,
+    X: (x: number) => number,
+    Y: (y: number) => number,
+    u: number,
+    time: number,
+    beat: string,
+  ) {
+    const { things } = this;
+    NPC_IDS.forEach((id, n) => {
       const p = npcAt(id, time);
       const d = dist(me, p);
-      if (d > this.sight + 0.5 || !clearLine(me, p)) continue;
+      if (d > this.sight + 0.5 || !clearLine(me, p)) return;
       const x = X(p.x),
-        y = Y(p.y);
-      const w = { ...p, tx: p.x, ty: p.y, way: time / 700 };
-      if (id === 'dove1' || id === 'dove2') drawDove(g, x, y, u * 0.6, w);
-      else if (this.doves) drawDove(g, x, y, u, w);
-      else drawNpc(g, id, x, y, u, p, time);
-      if (this.doves || id === 'dove1' || id === 'dove2' || id === 'rat') continue;
-      const { name, line } = this.talk(id, Math.floor(time / 6000));
-      g.textAlign = 'center';
-      g.font = `${Math.round(6 * u)}px VT323, monospace`;
-      g.lineWidth = 2 * u;
-      g.strokeStyle = '#0d0820';
-      g.fillStyle = id === 'amt' ? '#ff8a9a' : '#ffd9a0';
-      g.strokeText(name, x, y - 19.5 * u);
-      g.fillText(name, x, y - 19.5 * u);
-      if (isBuyer(id) && this.hungry.has(id)) {
-        g.fillStyle = '#6fdc4a';
-        g.strokeText('€', x + 10 * u, y - 10 * u);
-        g.fillText('€', x + 10 * u, y - 10 * u);
+        y = Y(p.y),
+        z = 40 + n * 2;
+      const pigeon = id === 'dove1' || id === 'dove2';
+      if (this.doves || pigeon) {
+        const w = { ...p, tx: p.x, ty: p.y, way: time / 700 };
+        const v = pigeon ? u * 0.6 : u;
+        const box = [REACH.side * v, REACH.up * v, REACH.side * v, REACH.down * v] as const;
+        things.put(id, { x, y, z, box, key: beat, paint: (g) => drawDove(g, 0, 0, v, w) });
+        return;
       }
+      const talks = id !== 'rat';
+      const { name, line } = talks
+        ? this.talk(id, Math.floor(time / 6000))
+        : { name: '', line: '' };
+      const label = talks ? this.label(name, 6 * u, id === 'amt' ? '#ff8a9a' : '#ffd9a0') : null;
+      const buys = isBuyer(id) && this.hungry.has(id);
+      const side = Math.max(REACH.side * u, label?.side ?? 0);
+      things.put(id, {
+        x,
+        y,
+        z,
+        box: [side, REACH.up * u, side, REACH.down * u],
+        key: p.moving ? beat : `${p.left}${buys}`,
+        paint: (g) => {
+          drawNpc(g, id, 0, 0, u, p, time);
+          if (label) this.write(g, label, 0, -19.5 * u);
+          if (buys) this.write(g, this.label('€', 6 * u, '#6fdc4a'), 10 * u, -10 * u);
+        },
+      });
       // they talk for 4 of 6 seconds to whoever is close
-      if (d > 4 || time % 6000 > 4000) continue;
-      const tw = g.measureText(line).width + 6 * u;
-      g.fillStyle = '#0d0820';
-      g.fillRect(x - tw / 2 - u, y - 36 * u, tw + 2 * u, 10 * u);
-      g.fillStyle = '#f4f0ff';
-      g.fillRect(x - tw / 2, y - 35 * u, tw, 8 * u);
-      g.fillStyle = '#1a1033';
-      g.fillText(line, x, y - 29 * u);
-    }
+      if (!talks || d > 4 || time % 6000 > 4000) return;
+      const font = `${Math.round(6 * u)}px VT323, monospace`;
+      this.fg.font = font;
+      const half = this.fg.measureText(line).width / 2 + 3 * u;
+      things.put(`${id}-says`, {
+        x,
+        y,
+        z: z + 1,
+        box: [half + u, 36 * u, half + u, -26 * u],
+        key: line,
+        paint: (g) => {
+          g.fillStyle = '#0d0820';
+          g.fillRect(-half - u, -36 * u, half * 2 + 2 * u, 10 * u);
+          g.fillStyle = '#f4f0ff';
+          g.fillRect(-half, -35 * u, half * 2, 8 * u);
+          g.fillStyle = '#1a1033';
+          g.font = font;
+          g.textAlign = 'center';
+          g.fillText(line, 0, -29 * u);
+        },
+      });
+    });
   }
 
   /** Dark is what is behind walls or too far away. */
   shadows(me: Pt, s: number) {
-    const { fog, fg } = this;
+    const { fog, fg, sight } = this;
     const k = 0.5 * s;
+    const old = this.#seen;
+    // less than a quarter of a pixel makes no difference
+    if (
+      old &&
+      Math.hypot(old.x - me.x, old.y - me.y) * k < 0.25 &&
+      Math.abs(old.sight - sight) * k < 0.25
+    )
+      return;
     const cx = fog.width / 2,
       cy = fog.height / 2;
+    // around what I saw and see it stays dark anyway
+    const r = Math.ceil(Math.max(old?.sight ?? sight, sight) * k) + 1;
+    const x0 = Math.max(0, Math.floor(cx - r)),
+      y0 = Math.max(0, Math.floor(cy - r)),
+      w = Math.min(fog.width, Math.ceil(cx + r)) - x0,
+      h = Math.min(fog.height, Math.ceil(cy + r)) - y0;
     fg.globalCompositeOperation = 'source-over';
-    fg.clearRect(0, 0, fog.width, fog.height);
-    fg.fillStyle = 'rgba(8,4,20,.86)';
-    fg.fillRect(0, 0, fog.width, fog.height);
+    fg.clearRect(x0, y0, w, h);
+    fg.fillStyle = DARKNESS;
+    fg.fillRect(x0, y0, w, h);
     fg.globalCompositeOperation = 'destination-out';
-    const glow = fg.createRadialGradient(cx, cy, this.sight * k * 0.65, cx, cy, this.sight * k);
+    const glow = fg.createRadialGradient(cx, cy, sight * k * 0.65, cx, cy, sight * k);
     glow.addColorStop(0, '#000');
     glow.addColorStop(1, 'transparent');
     fg.fillStyle = glow;
@@ -409,39 +672,33 @@ export class Street {
     for (let i = 0; i < 300; i++) {
       const a = (i / 300) * Math.PI * 2;
       // a bit into the wall, so that the fronts of the houses are lit
-      const d = (castRay(me, a, this.sight) + 0.7) * k;
+      const d = (castRay(me, a, sight) + 0.7) * k;
       fg.lineTo(cx + Math.cos(a) * d, cy + Math.sin(a) * d);
     }
     fg.fill();
-    this.g.imageSmoothingEnabled = true;
-    this.g.drawImage(fog, 0, 0, this.canvas.width, this.canvas.height);
+    this.#seen = { x: me.x, y: me.y, sight };
   }
 
   /** The way to what is not on the screen. */
-  arrows(X: (x: number) => number, Y: (y: number) => number, u: number, now: number) {
-    const { g, canvas: c } = this;
-    const w = c.width,
-      h = c.height;
-    for (const m of this.marks) {
-      const dx = X(m.x) - w / 2,
-        dy = Y(m.y) - h / 2;
-      if (Math.abs(dx) < w * 0.45 && Math.abs(dy) < h * 0.42) continue;
+  arrows(u: number, s: number, now: number) {
+    const { w, h, me, pointers } = this;
+    this.marks.forEach((m, i) => {
+      const dx = (m.x - me!.x) * s,
+        dy = (m.y - me!.y) * s;
+      if (Math.abs(dx) < w * 0.45 && Math.abs(dy) < h * 0.42) return;
       const k = Math.min((w * 0.3) / (Math.abs(dx) || 1), (h * 0.36) / (Math.abs(dy) || 1));
-      g.save();
-      g.translate(w / 2 + dx * k, h / 2 + dy * k);
-      g.rotate(Math.atan2(dy, dx));
-      g.translate(Math.sin(now / 200) * 1.5 * u, 0);
-      g.fillStyle = m.hot ? '#ff4057' : '#ffe14d';
-      g.strokeStyle = '#0d0820';
-      g.lineWidth = 1.5 * u;
-      g.beginPath();
-      g.moveTo(6 * u, 0);
-      g.lineTo(-3 * u, -5 * u);
-      g.lineTo(-3 * u, 5 * u);
-      g.closePath();
-      g.stroke();
-      g.fill();
-      g.restore();
-    }
+      const color = m.hot ? '#ff4057' : '#ffe14d';
+      pointers.put(`arrow${i}`, {
+        x: w / 2 + dx * k,
+        y: h / 2 + dy * k,
+        z: i,
+        box: [6 * u, 8 * u, 9 * u, 8 * u],
+        key: color,
+        paint: (g) => drawArrow(g, u, color),
+        turn: Math.atan2(dy, dx),
+        ahead: Math.sin(now / 200) * 1.5 * u,
+      });
+    });
+    pointers.end();
   }
 }

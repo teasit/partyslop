@@ -29,15 +29,27 @@ intro → play (3 s countdown, until a plane is full or one bay is left) → res
 ```
 
 - `RealtimeLoop`, 20 steps a second. The game counts its own seconds (`t`), so a pause just stops it.
-- `tick` events go to the TV and all phones, only when something changed; the `grid` is in them only when
-  it changed, and every two seconds for a screen that came back. An input is answered with a tick at once.
+- **Only news is sent** (`Bay.news`, `tick`): the bays in which something changed, and of them only that. An
+  input is answered with a tick at once.
+  - A piece that just falls is not news: its row carries since when and how fast it falls, and the screens
+    work out the row themselves (`rowAt`, by the server's clock). The server checks in every step whether
+    they still see it where it is and corrects them when it is more than 80 ms off – the relay gets faster,
+    the server was busy, the pile changed.
+  - The pile is never sent: `rest` says where a piece lies, `load` which rows leave, and the screens stow
+    and roll off with the server's own functions (`Hold`, `stow`, `rollOff`).
+  - A phone hears only of its own bay, and of the others how full their planes are. A page that shows all
+    bays (a PC) says so once with `watch`; with an audience everybody hears everything.
+  - The view of a flight stays alive (`state` is a getter): whoever (re)connects, or comes back after a
+    pause, gets the bays as they are then.
 - Every input names the piece it is for (`id`): a late tap never moves the next piece.
 - Pieces in the air ignore each other. When one comes to rest where another one is, the other is lifted
   until it is free (`Bay.rest`).
-- `load` carries the rows as they were before they left. The client holds it until the tick with the new
-  grid, then rolls them off; the pile above sinks column by column as the row passes (`BayStage.hang`).
+- After a `load` the client paints the rows that leave and the pile without them; the pile above sinks column by column as the row passes (`BayStage.hang`).
 - A cell stores its kind, which neighbours belong to the same piece, and the label (`cellOf`): a piece that
   was cut in two closes its edge.
+- `BayStage` paints nothing twice: background with plane, pile, belt, and every piece with its outline are
+  pictures of their own, and a frame in which nothing moved draws nothing. All idle belts move on in the same
+  frame. A new moving thing has to report itself in `frame`, or it stands still.
 
 ## Tests
 

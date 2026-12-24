@@ -53,6 +53,8 @@ class Horde extends RoundGame<HordeTypes, HordeSettings> {
   loop = new RealtimeLoop(this.ctx, TICK_MS, (dt, now) => this.step(dt, now), {
     while: () => this.phase === 'play',
   });
+  /** the map on the wire: it never changes */
+  tiles: string;
   tickN = 0;
   heroesDirty = false;
   heroesAt = 0;
@@ -68,6 +70,7 @@ class Horde extends RoundGame<HordeTypes, HordeSettings> {
         ? MAPS[Math.floor(Math.random() * MAPS.length)]
         : s.map;
     this.world = new World({ map: this.map, pids: ctx.participants(), difficulty: s.difficulty });
+    this.tiles = encodeTiles(this.world.tiles);
     this.initScores();
   }
 
@@ -301,7 +304,7 @@ class Horde extends RoundGame<HordeTypes, HordeSettings> {
       map: this.map,
       w: this.world.w,
       h: this.world.h,
-      tiles: encodeTiles(this.world.tiles),
+      tiles: this.tiles,
       order: this.world.order,
       heroes: this.heroes(),
       wave: this.wave,
@@ -329,7 +332,7 @@ class Horde extends RoundGame<HordeTypes, HordeSettings> {
       map: this.map,
       w: this.world.w,
       h: this.world.h,
-      tiles: encodeTiles(this.world.tiles),
+      tiles: this.tiles,
       order: this.world.order,
       wave: this.wave,
       waves: this.s.waves,

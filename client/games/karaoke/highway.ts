@@ -21,6 +21,8 @@ interface Lane {
 }
 
 const GOLD = '#ffd23f';
+/** the look of a note by its kind: free (not judged), rap; golden ones have their colour */
+const NOTE_CLS: Record<string, string> = { f: 'free', r: 'rap', R: 'rap' };
 
 /** First note index ending after t. */
 function noteIndex(notes: KNote[], t: number): number {
@@ -34,14 +36,32 @@ function noteIndex(notes: KNote[], t: number): number {
   return lo;
 }
 
+/**
+ * The notes are elements on a strip that is moved past the "now" line: scrolling only sets a
+ * transform (the compositor's work), a note is painted again when it is over – not the whole picture
+ * with every frame. What the singers sing is drawn left of the line, on a canvas of that size that is
+ * only there while somebody sings.
+ */
 export class Highway {
-  canvas: HTMLCanvasElement;
-  g: CanvasRenderingContext2D;
+  el: HTMLElement;
   lanes: Lane[];
   colors: string[];
-  past: number;
   ahead: number;
   tol: number;
+  #strip = h('div.kh-strip');
+  #back = h('div.kh-back');
+  #nowEl = h('div.kh-now');
+  #sung = h('canvas.kh-sung.hidden');
+  #g = this.#sung.getContext('2d')!;
+  /** CSS px (ResizeObserver: no layout reads in frames): the size, the "now" line, one ms */
+  #w = 0;
+  #h = 0;
+  #nowX = 0;
+  #pxPerMs = 0;
+  /** the notes' elements per lane, and how many of them are over */
+  #notes: HTMLElement[][] = [];
+  #over: number[] = [];
+  #moved = '';
 
   /** parts: lines per part; lanes: which parts get a lane (top to bottom) */
   constructor(
@@ -49,23 +69,17 @@ export class Highway {
     {
       lanes = [0],
       colors = ['#3ee8d0', '#ff5fa2'],
-      past = 1600,
       ahead = 4200,
       tol = 1,
-      cls = 'kh-canvas',
     }: {
       lanes?: number[];
       colors?: string[];
-      past?: number;
       ahead?: number;
       tol?: number;
-      cls?: string;
     } = {},
   ) {
-    this.canvas = h(`canvas.${cls}`);
-    this.g = this.canvas.getContext('2d')!;
+    this.el = h('div.kh-box', this.#back, this.#strip, this.#sung, this.#nowEl);
     this.colors = colors;
-    this.past = past;
     this.ahead = ahead;
     this.tol = tol;
     this.lanes = lanes.map((part) => {
@@ -80,108 +94,128 @@ export class Highway {
       }
       return { part, notes, lo, hi };
     });
+    new ResizeObserver(() => this.#fit()).observe(this.el);
   }
 
-  /** Draws the moment `now` (song ms). */
-  render(now: number, trails: Trail[]) {
-    const c = this.canvas;
+  /** Where a lane's pitches are (CSS px). */
+  #lane(li: number) {
+    const lane = this.lanes[li];
+    const laneH = this.#h / this.lanes.length;
+    const lh = laneH * 0.84;
+    const semitone = lh / (lane.hi - lane.lo);
+    return {
+      y: (p: number) => li * laneH + laneH * 0.08 + (lane.hi - p) * semitone,
+      noteH: Math.max(6, Math.min(22, semitone * 0.9)),
+    };
+  }
+
+  /** Takes over the size of the element and lays out the notes. */
+  #fit() {
+    const { clientWidth: w, clientHeight: ht } = this.el;
+    if (!w || !ht || (w === this.#w && ht === this.#h)) return;
+    this.#w = w;
+    this.#h = ht;
+    this.#nowX = Math.round(w * 0.22);
+    this.#pxPerMs = (w - this.#nowX) / this.ahead;
+    this.#nowEl.style.left = `${this.#nowX - 1}px`;
     const dpr = Math.min(2, window.devicePixelRatio || 1);
-    const W = Math.round(c.clientWidth * dpr);
-    const H = Math.round(c.clientHeight * dpr);
-    if (!W || !H) return;
-    if (c.width !== W || c.height !== H) {
-      c.width = W;
-      c.height = H;
-    }
-    const g = this.g;
-    g.clearRect(0, 0, W, H);
-    const nowX = Math.round(W * 0.22);
-    const pxPerMs = (W - nowX) / this.ahead;
-    const x = (t: number) => nowX + (t - now) * pxPerMs;
-    const laneH = H / this.lanes.length;
-    this.lanes.forEach((lane, li) => {
-      const top = li * laneH + laneH * 0.08;
-      const lh = laneH * 0.84;
-      const y = (p: number) => top + ((lane.hi - p) / (lane.hi - lane.lo)) * lh;
-      const noteH = Math.max(6 * dpr, Math.min(22 * dpr, (lh / (lane.hi - lane.lo)) * 0.9));
-      const color = this.colors[lane.part] || this.colors[0];
-      // lane background lines (every 2 semitones)
-      g.fillStyle = 'rgba(255,255,255,0.05)';
+    // (a block sung just now reaches 3 px over the line)
+    this.#sung.width = Math.round((this.#nowX + 3) * dpr);
+    this.#sung.height = Math.round(ht * dpr);
+    this.#sung.style.width = `${this.#nowX + 3}px`;
+    this.#g.scale(dpr, dpr);
+    clear(this.#back);
+    clear(this.#strip);
+    this.#over = this.lanes.map(() => 0);
+    this.#notes = this.lanes.map((lane, li) => {
+      const { y, noteH } = this.#lane(li);
+      // lane background lines (every 2 semitones), a line between two lanes
       for (let p = Math.ceil(lane.lo); p <= lane.hi; p += 2)
-        g.fillRect(0, Math.round(y(p)), W, Math.max(1, dpr));
-      // notes
-      const from = noteIndex(lane.notes, now - this.past);
-      for (let i = from; i < lane.notes.length; i++) {
-        const n = lane.notes[i];
-        if (n.t > now + this.ahead) break;
-        const x0 = x(n.t);
-        const w = Math.max(3 * dpr, n.d * pxPerMs - 2 * dpr);
-        const y0 = y(n.p) - noteH / 2;
-        const done = n.t + n.d < now;
-        if (n.k === 'f') {
-          g.strokeStyle = 'rgba(255,255,255,0.35)';
-          g.setLineDash([4 * dpr, 4 * dpr]);
-          g.lineWidth = dpr;
-          g.strokeRect(x0, y0, w, noteH);
-          g.setLineDash([]);
-          continue;
-        }
-        g.fillStyle = n.k === 'g' || n.k === 'R' ? GOLD : color;
-        g.globalAlpha = done ? 0.25 : 0.55;
-        g.fillRect(x0, y0, w, noteH);
-        g.globalAlpha = 1;
-        g.fillStyle = 'rgba(0,0,0,0.35)';
-        g.fillRect(x0, y0 + noteH - 2 * dpr, w, 2 * dpr);
-        if (n.k === 'r' || n.k === 'R') {
-          g.fillStyle = 'rgba(0,0,0,0.3)';
-          for (let sx = x0; sx < x0 + w; sx += 6 * dpr) g.fillRect(sx, y0, 2 * dpr, noteH);
-        }
-      }
-      // what the singers sing: blocks folded into the octave of the notes, bright where they hit
-      for (const tr of trails) {
-        if (tr.part !== lane.part) continue;
-        const f = tr.frames;
-        let lo = 0;
-        let hi = f.length / 2;
-        while (lo < hi) {
-          const m = (lo + hi) >> 1;
-          if (f[m * 2] < now - this.past) lo = m + 1;
-          else hi = m;
-        }
-        for (let i = lo; i * 2 < f.length; i++) {
-          const t = f[i * 2];
-          if (t > now) break;
-          const m = f[i * 2 + 1] / 10;
-          if (!m) continue;
-          const ni = noteIndex(lane.notes, t);
-          const note = lane.notes[ni] && lane.notes[ni].t <= t ? lane.notes[ni] : null;
-          const ref = note
-            ? note.p
-            : (lane.notes[Math.min(ni, lane.notes.length - 1)]?.p ?? (lane.lo + lane.hi) / 2);
-          const p = foldToOctave(m, ref);
-          const hit =
-            note &&
-            note.k !== 'f' &&
-            (note.k === 'r' || note.k === 'R' || pitchDistance(m, note.p) <= this.tol);
-          g.fillStyle = tr.color;
-          g.globalAlpha = hit ? 1 : 0.45;
-          const s = hit ? noteH * 0.7 : noteH * 0.4;
-          g.fillRect(x(t) - 2 * dpr, y(p) - s / 2, 5 * dpr, s);
-          g.globalAlpha = 1;
-          if (hit) {
-            g.fillStyle = 'rgba(255,255,255,0.8)';
-            g.fillRect(x(t) - dpr, y(p) - dpr, 2 * dpr, 2 * dpr);
-          }
-        }
-      }
-      if (li > 0) {
-        g.fillStyle = 'rgba(255,255,255,0.12)';
-        g.fillRect(0, li * laneH, W, dpr);
-      }
+        this.#back.append(h('i', { style: { top: `${Math.round(y(p))}px` } }));
+      if (li)
+        this.#back.append(h('i.lane', { style: { top: `${(li * ht) / this.lanes.length}px` } }));
+      return lane.notes.map((n) => {
+        const el = h(`i.kh-note.${NOTE_CLS[n.k] ?? 'sing'}`);
+        const color = n.k === 'g' || n.k === 'R' ? GOLD : this.colors[lane.part] || this.colors[0];
+        // the colour (#rrggbb) at 55 %, when it is over 25 % (karaoke.css picks)
+        el.style.cssText =
+          `left:${n.t * this.#pxPerMs}px;width:${Math.max(3, n.d * this.#pxPerMs - 2)}px;` +
+          `top:${y(n.p) - noteH / 2}px;height:${noteH}px;--full:${color}8c;--pale:${color}40`;
+        this.#strip.append(el);
+        return el;
+      });
     });
-    // "now" line
-    g.fillStyle = 'rgba(255,255,255,0.7)';
-    g.fillRect(nowX - dpr, 0, 2 * dpr, H);
+  }
+
+  /** Shows the moment `now` (song ms). */
+  render(now: number, trails: Trail[]) {
+    if (!this.#w) this.#fit();
+    if (!this.#w) return;
+    // whole screen pixels: the notes stay sharp while they move
+    const ratio = window.devicePixelRatio || 1;
+    const x = Math.round((this.#nowX - now * this.#pxPerMs) * ratio) / ratio;
+    const move = `translateX(${x}px)`;
+    if (move !== this.#moved) this.#strip.style.transform = this.#moved = move;
+    // notes that are over turn pale
+    this.lanes.forEach((lane, li) => {
+      const over = noteIndex(lane.notes, now);
+      for (; this.#over[li] < over; this.#over[li]++)
+        this.#notes[li][this.#over[li]].classList.add('over');
+      for (; this.#over[li] > over; this.#over[li]--)
+        this.#notes[li][this.#over[li] - 1].classList.remove('over');
+    });
+    this.#drawSung(now, trails);
+  }
+
+  /** What the singers sing: blocks folded into the octave of the notes, bright where they hit. */
+  #drawSung(now: number, trails: Trail[]) {
+    const g = this.#g;
+    const pxPerMs = this.#pxPerMs;
+    const from = now - (this.#nowX + 3) / pxPerMs;
+    let drawn = false;
+    for (const tr of trails) {
+      const li = this.lanes.findIndex((l) => l.part === tr.part);
+      if (li < 0) continue;
+      const lane = this.lanes[li];
+      const { y, noteH } = this.#lane(li);
+      const f = tr.frames;
+      let lo = 0;
+      let hi = f.length / 2;
+      while (lo < hi) {
+        const m = (lo + hi) >> 1;
+        if (f[m * 2] < from) lo = m + 1;
+        else hi = m;
+      }
+      for (let i = lo; i * 2 < f.length; i++) {
+        const t = f[i * 2];
+        if (t > now) break;
+        const m = f[i * 2 + 1] / 10;
+        if (!m) continue;
+        if (!drawn) g.clearRect(0, 0, this.#nowX + 3, this.#h);
+        drawn = true;
+        const ni = noteIndex(lane.notes, t);
+        const note = lane.notes[ni] && lane.notes[ni].t <= t ? lane.notes[ni] : null;
+        const ref = note
+          ? note.p
+          : (lane.notes[Math.min(ni, lane.notes.length - 1)]?.p ?? (lane.lo + lane.hi) / 2);
+        const p = foldToOctave(m, ref);
+        const hit =
+          note &&
+          note.k !== 'f' &&
+          (note.k === 'r' || note.k === 'R' || pitchDistance(m, note.p) <= this.tol);
+        const x = this.#nowX + (t - now) * pxPerMs;
+        g.fillStyle = tr.color;
+        g.globalAlpha = hit ? 1 : 0.45;
+        const s = hit ? noteH * 0.7 : noteH * 0.4;
+        g.fillRect(x - 2, y(p) - s / 2, 5, s);
+        g.globalAlpha = 1;
+        if (hit) {
+          g.fillStyle = 'rgba(255,255,255,0.8)';
+          g.fillRect(x - 1, y(p) - 1, 2, 2);
+        }
+      }
+    }
+    this.#sung.classList.toggle('hidden', !drawn);
   }
 }
 
@@ -195,7 +229,7 @@ export class Lyrics {
   cur = -2;
   curEl: HTMLElement;
   nextEl: HTMLElement;
-  spans: { el: HTMLElement; t: number; d: number }[] = [];
+  spans: { el: HTMLElement; t: number; d: number; p: number }[] = [];
 
   constructor(lines: KLine[], cls = 'kl') {
     this.lines = lines;
@@ -221,7 +255,7 @@ export class Lyrics {
         for (const n of line.n) {
           const el = h('span.kl-syl', syllable(n.s));
           if (n.k === 'g' || n.k === 'R') el.classList.add('gold');
-          this.spans.push({ el, t: n.t, d: n.d });
+          this.spans.push({ el, t: n.t, d: n.d, p: 0 });
           this.curEl.append(el);
         }
       }
@@ -231,8 +265,8 @@ export class Lyrics {
     }
     if (this.lines[i] && now >= this.lines[i].t) this.curEl.classList.remove('soon');
     for (const s of this.spans) {
-      const p = Math.max(0, Math.min(1, (now - s.t) / s.d));
-      s.el.style.setProperty('--p', `${Math.round(p * 100)}%`);
+      const p = Math.round(Math.max(0, Math.min(1, (now - s.t) / s.d)) * 100);
+      if (p !== s.p) s.el.style.setProperty('--p', `${(s.p = p)}%`);
     }
   }
 }

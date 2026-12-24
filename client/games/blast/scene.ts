@@ -5,6 +5,10 @@
  * Predictor, /js/common/predict.js), so they steer by a picture that is true, not by one from
  * 80 ms ago. With two arenas there are two stages side by side. A phone draws its arena with the
  * same stage and a camera (phoneview.tsx).
+ *
+ * What stands still is not drawn in every frame: floor, pillars and crates are a painted canvas under
+ * the transparent stage (ground.ts), only a tile that changes is painted again. The rest are a
+ * hundred or two sprites of one atlas (and the avatars): one draw call.
  */
 import type { AvatarSprite } from '/js/common/pixel.js';
 import { HeadEmotes } from '/js/common/head-emotes.js';
@@ -13,6 +17,8 @@ import { Shake } from '/js/common/shake.js';
 /** the avatars at a quarter of their canvas: about one tile wide (the stage renders at 4×) */
 const AVATAR_SCALE = 0.25;
 import { Container, Graphics, Sprite, Texture } from '/vendor/pixi.mjs';
+import { Atlas } from '/js/common/atlas.js';
+import { avatarTexture } from '/js/common/avatar-texture.js';
 import { Stage2D } from '/js/common/stage2d.js';
 import {
   beltDir,
@@ -51,16 +57,15 @@ interface Walking extends Walker {
   vx: number;
   vy: number;
 }
+import { covers, Ground } from './ground.js';
 import {
   beltCanvas,
   bombCanvas,
-  crateCanvas,
+  canvasOf,
   flameCanvas,
-  floorCanvas,
   itemCanvas,
   lavaCanvas,
   mushroomCanvas,
-  pillarCanvas,
   portalCanvas,
   PORTAL_COLORS,
   T,
@@ -80,17 +85,13 @@ const SHAKE_PX = 6;
 export interface Look {
   pid: string;
   color: string;
-  /** the player's avatar (faces and items load late: it repaints itself, see `version`) */
+  /** the player's avatar (faces and items load late: it repaints itself) */
   avatar: AvatarSprite;
 }
 
 export interface Bomber {
   look: Look;
   sprite: Sprite;
-  /** the avatar's canvas as a texture (uploaded again when it repaints) */
-  tex: Texture;
-  /** the avatar version on the texture */
-  seen: number;
   /** clock time until which the bomber shows the "drop a bomb" pose */
   dropUntil: number;
   ring: Graphics;
@@ -99,10 +100,22 @@ export interface Bomber {
   cur: [number, number];
   /** where they are drawn (walked on to now) */
   at: [number, number];
+  /** how far in front (the lower on the screen, the more) */
+  z: number;
   flags: number;
   dir: number;
   /** clock time it fell into lava (-1: didn't) */
   fellAt: number;
+}
+
+interface Bomb {
+  sprite: Sprite;
+  /** the tile it lies on */
+  tx: number;
+  ty: number;
+  /** ticks until it goes off */
+  left: number;
+  nuke: boolean;
 }
 
 interface Feat {
@@ -119,18 +132,20 @@ interface Cloud {
 }
 
 interface Particle {
+  sprite: Sprite;
   x: number;
   y: number;
   vx: number;
   vy: number;
   life: number;
   max: number;
-  color: number;
-  size: number;
 }
 
 /** a ghost between two ticks: never faster than a ghost floats */
 const clampV = (v: number) => Math.max(-GHOST_SPEED, Math.min(GHOST_SPEED, v));
+
+/** a white dot: the particles and the flash are this one, tinted and stretched */
+const DOT = 4;
 
 const hex = (c: string) => parseInt((c || '#ffffff').replace('#', '').slice(0, 6), 16) || 0xffffff;
 
@@ -140,28 +155,37 @@ export class BlastStage extends Stage2D {
   tiles: Uint8Array;
   feats: Uint8Array;
   theme: Theme;
-  world = new Container();
-  floorL = new Container();
+  /** floor, pillars and crates: under the stage */
+  ground: Ground;
+  /** (its own render group: the shake and the phone's camera move it without a new upload) */
+  world = new Container({ isRenderGroup: true });
   featL = new Container();
+  itemL = new Container();
   cloudL = new Container();
   /** the white flash of a nuke */
-  flash = new Graphics();
+  flash = new Sprite(Texture.EMPTY);
   flashT = 0;
-  featSprites: Feat[] = [];
+  /** the map features by tile */
+  feat = new Map<number, Feat>();
   clouds: Cloud[] = [];
-  tileL = new Container();
   bombL = new Container();
   flameL = new Container();
   playerL = new Container();
-  fx = new Graphics();
-  tileSprites: Sprite[] = [];
-  bombSprites = new Map<number, Sprite>();
-  flameSprites = new Map<number, Sprite>();
+  fxL = new Container();
+  itemSprites = new Map<number, Sprite>();
+  bombs = new Map<number, Bomb>();
+  flames = new Map<number, { sprite: Sprite; shape: number }>();
   bombers: Bomber[] = [];
+  /** the bombers from back to front */
+  depth: Bomber[] = [];
   particles: Particle[] = [];
+  /** particles that are over, for the next burst */
+  spare: Sprite[] = [];
+  /** the scene is there (ticks before that wait in `pending`) */
+  built = false;
+  atlas: Atlas | null = null;
   tex = {} as {
-    pillar: Texture;
-    crate: Texture;
+    dot: Texture;
     items: Map<ItemKind, Texture>;
     bomb: Texture[];
     nuke: Texture[];
@@ -177,6 +201,8 @@ export class BlastStage extends Stage2D {
   stamp = 0;
   /** screen shake (the kit's trauma shake): bombs add a little, chain reactions a lot */
   shake = new Shake(2.2);
+  /** how far the shake has moved the arena (stage pixels) */
+  shaken: [number, number] = [0, 0];
   clock = 0;
   pending: { t: ArenaTick; stamp: number }[] = [];
   looks: Look[];
@@ -207,16 +233,20 @@ export class BlastStage extends Stage2D {
     super(parent, {
       width: w * T,
       height: h * T,
-      background: 0x111111,
+      // (black: a see-through canvas is cleared to its colour, and that is added to the ground)
+      transparent: true,
       cls: 'bl-canvas',
       // 4×: the avatars keep their pixels (the tiles are nearest-scaled pixel art anyway)
       resolution: 4,
+      // (fewer than 2×: no faces left)
+      minResolution: 2,
     });
     this.w = w;
     this.h = h;
     this.tiles = decodeTiles(tiles);
     this.feats = feats ? decodeTiles(feats) : new Uint8Array(w * h);
     this.theme = theme;
+    this.ground = new Ground(parent, theme, w, h, this.tiles);
     this.looks = looks;
     this.walkers = new Predictor<Walking>(serverNow, {
       advance: (s, dt) => this.advance(s, dt),
@@ -230,10 +260,7 @@ export class BlastStage extends Stage2D {
   free(x: number, y: number): boolean {
     if (x < 0 || y < 0 || x >= this.w || y >= this.h) return false;
     if (!walkable(this.tiles[y * this.w + x])) return false;
-    for (const s of this.bombSprites.values()) {
-      const at = s as Sprite & { tx?: number; ty?: number };
-      if (at.tx === x && at.ty === y) return false;
-    }
+    for (const b of this.bombs.values()) if (b.tx === x && b.ty === y) return false;
     return true;
   }
 
@@ -251,74 +278,64 @@ export class BlastStage extends Stage2D {
   }
 
   build(looks: Look[]) {
-    const th = this.theme;
-    const floors = [0, 1].map((v) => Texture.from(floorCanvas(th, v)));
+    // the pictures, all on one texture
+    const pics: HTMLCanvasElement[] = [];
+    const pic = (c: HTMLCanvasElement) => (pics.push(c), c);
     const bombs = (nuke: boolean) =>
       [
-        bombCanvas(false, false, nuke),
-        bombCanvas(true, false, nuke),
-        bombCanvas(false, true, nuke),
-        bombCanvas(true, true, nuke),
-      ].map((c) => Texture.from(c));
-    this.tex = {
-      pillar: Texture.from(pillarCanvas(th)),
-      crate: Texture.from(crateCanvas(th)),
-      items: new Map(ITEMS.map((k) => [k, Texture.from(itemCanvas(k))])),
+        [false, false],
+        [true, false],
+        [false, true],
+        [true, true],
+      ].map(([lit, hot]) => pic(bombCanvas(lit, hot, nuke)));
+    const c = {
+      dot: pic(
+        canvasOf(DOT, DOT, (g) => {
+          g.fillStyle = '#fff';
+          g.fillRect(0, 0, DOT, DOT);
+        }),
+      ),
+      items: ITEMS.map((k) => [k, pic(itemCanvas(k))] as const),
       bomb: bombs(false),
       nuke: bombs(true),
-      flame: {
-        c: [0, 1].map((f) => Texture.from(flameCanvas('c', f))),
-        h: [0, 1].map((f) => Texture.from(flameCanvas('h', f))),
-        v: [0, 1].map((f) => Texture.from(flameCanvas('v', f))),
-      },
-      belt: [0, 1, 2, 3].map((f) => Texture.from(beltCanvas(f))),
-      portal: [0, 1, 2, 3].map((pair) => [0, 1].map((f) => Texture.from(portalCanvas(pair, f)))),
-      lava: [0, 1, 2].map((f) => Texture.from(lavaCanvas(f))),
-      mushroom: Texture.from(mushroomCanvas()),
+      flame: (['c', 'h', 'v'] as const).map((k) => [0, 1].map((f) => pic(flameCanvas(k, f)))),
+      belt: [0, 1, 2, 3].map((f) => pic(beltCanvas(f))),
+      portal: [0, 1, 2, 3].map((pair) => [0, 1].map((f) => pic(portalCanvas(pair, f)))),
+      lava: [0, 1, 2].map((f) => pic(lavaCanvas(f))),
+      mushroom: pic(mushroomCanvas()),
     };
-    for (let y = 0; y < this.h; y++) {
-      for (let x = 0; x < this.w; x++) {
-        const f = new Sprite(floors[(x + y) % 2]);
-        f.position.set(x * T, y * T);
-        this.floorL.addChild(f);
-        this.addFeat(x, y);
-        const s = new Sprite(Texture.EMPTY);
-        s.position.set(x * T, y * T);
-        this.tileSprites.push(s);
-        this.tileL.addChild(s);
-      }
-    }
+    const atlas = (this.atlas = new Atlas(pics));
+    const of = (x: HTMLCanvasElement) => atlas.of(x);
+    this.tex = {
+      dot: of(c.dot),
+      items: new Map(c.items.map(([k, x]) => [k, of(x)])),
+      bomb: c.bomb.map(of),
+      nuke: c.nuke.map(of),
+      flame: { c: c.flame[0].map(of), h: c.flame[1].map(of), v: c.flame[2].map(of) },
+      belt: c.belt.map(of),
+      portal: c.portal.map((x) => x.map(of)),
+      lava: c.lava.map(of),
+      mushroom: of(c.mushroom),
+    };
+    for (let i = 0; i < this.feats.length; i++) this.addFeat(i);
+    this.built = true;
     for (let i = 0; i < this.tiles.length; i++) this.drawTile(i);
-    this.owned.push(
-      ...floors,
-      this.tex.pillar,
-      this.tex.crate,
-      ...this.tex.items.values(),
-      ...this.tex.bomb,
-      ...this.tex.nuke,
-      ...this.tex.flame.c,
-      ...this.tex.flame.h,
-      ...this.tex.flame.v,
-      ...this.tex.belt,
-      ...this.tex.portal.flat(),
-      ...this.tex.lava,
-      this.tex.mushroom,
-    );
-    this.flash.rect(0, 0, this.w * T, this.h * T).fill({ color: 0xffffff });
-    this.flash.alpha = 0;
+    this.flash.texture = this.tex.dot;
+    this.flash.setSize(this.w * T, this.h * T);
+    this.flash.visible = false;
     this.world.addChild(
-      this.floorL,
       this.featL,
-      this.tileL,
+      this.itemL,
       this.flameL,
       this.bombL,
       this.playerL,
-      this.fx,
+      this.fxL,
       this.cloudL,
       this.flash,
     );
     this.app.stage.addChild(this.world);
     this.bombers = looks.map((look) => this.makeBomber(look));
+    this.depth = [...this.bombers];
   }
 
   /**
@@ -326,9 +343,7 @@ export class BlastStage extends Stage2D {
    * its size – one tile wide, the head over the tile above.
    */
   makeBomber(look: Look): Bomber {
-    const tex = Texture.from(look.avatar.canvas);
-    this.owned.push(tex);
-    const sprite = new Sprite(tex);
+    const sprite = new Sprite(avatarTexture(look.avatar));
     sprite.anchor.set(0.5, 1);
     sprite.scale.set(AVATAR_SCALE);
     const ring = new Graphics().ellipse(0, 0, 7, 3).fill({ color: hex(look.color), alpha: 0.85 });
@@ -342,22 +357,21 @@ export class BlastStage extends Stage2D {
     return {
       look,
       sprite,
-      tex,
-      seen: -1,
       dropUntil: 0,
       ring,
       bubble,
       cur: [-10, -10],
       at: [-10, -10],
+      z: 0,
       flags: F_ALIVE,
       dir: 0,
       fellAt: -1,
     };
   }
 
-  /** The map feature on tile (x, y), if any: a belt, a teleporter or a lava pit (animated in frame). */
-  addFeat(x: number, y: number) {
-    const code = this.feats[y * this.w + x];
+  /** The map feature on tile `i`, if any: a belt, a teleporter or a lava pit (animated in frame). */
+  addFeat(i: number) {
+    const code = this.feats[i];
     const belt = beltDir(code),
       pair = portalPair(code);
     let feat: Feat | null = null;
@@ -369,36 +383,46 @@ export class BlastStage extends Stage2D {
     else if (code === LAVA) feat = { sprite: new Sprite(this.tex.lava[0]), kind: 'lava', pair: 0 };
     if (!feat) return;
     feat.sprite.anchor.set(0.5);
-    feat.sprite.position.set(x * T + T / 2, y * T + T / 2);
+    feat.sprite.position.set((i % this.w) * T + T / 2, Math.floor(i / this.w) * T + T / 2);
     this.featL.addChild(feat.sprite);
-    this.featSprites.push(feat);
+    this.feat.set(i, feat);
   }
 
+  /** Tile `i` as it is now: painted on the ground, an item as a sprite over the map feature. */
   drawTile(i: number) {
-    const s = this.tileSprites[i];
-    if (!s) return;
     const code = this.tiles[i];
+    this.ground.tile(i, code);
+    if (!this.built) return;
+    // (a pillar or crate hides the feature under it)
+    const feat = this.feat.get(i);
+    if (feat) feat.sprite.visible = !covers(code);
     const item = itemOf(code);
-    s.texture =
-      code === PILLAR
-        ? this.tex.pillar
-        : code === CRATE
-          ? this.tex.crate
-          : item
-            ? this.tex.items.get(item)!
-            : Texture.EMPTY;
+    let s = this.itemSprites.get(i);
+    if (!item) {
+      s?.destroy();
+      this.itemSprites.delete(i);
+      return;
+    }
+    if (!s) {
+      s = new Sprite();
+      s.position.set((i % this.w) * T, Math.floor(i / this.w) * T);
+      this.itemL.addChild(s);
+      this.itemSprites.set(i, s);
+    }
+    s.texture = this.tex.items.get(item)!;
   }
 
   setTiles(str: string) {
     const t = decodeTiles(str);
-    if (t.length !== this.tiles.length) return;
+    const was = this.tiles;
+    if (t.length !== was.length) return;
     this.tiles = t;
-    if (this.tileSprites.length) for (let i = 0; i < t.length; i++) this.drawTile(i);
+    for (let i = 0; i < t.length; i++) if (t[i] !== was[i]) this.drawTile(i);
   }
 
   /** A tick from the server: the arena as it was at `stamp` (the server's clock). */
   push(t: ArenaTick, stamp: number) {
-    if (!this.tileSprites.length) {
+    if (!this.built) {
       this.pending.push({ t, stamp });
       if (this.pending.length > 5) this.pending.shift();
       return;
@@ -444,66 +468,78 @@ export class BlastStage extends Stage2D {
     const seen = new Set<number>();
     for (const [id, x, y, , left, kind] of t.b) {
       seen.add(id);
-      let s = this.bombSprites.get(id);
-      if (!s) {
-        s = new Sprite(this.tex.bomb[0]);
-        s.anchor.set(0.5);
+      const tx = Math.round(x / 100);
+      const ty = Math.round(y / 100);
+      let b = this.bombs.get(id);
+      if (!b) {
+        const sprite = new Sprite(this.tex.bomb[0]);
+        sprite.anchor.set(0.5);
         // a new bomb: whoever stands on its tile just dropped it (arms down)
         const dropper = this.bombers.find(
-          (b) =>
-            b.flags & F_ALIVE &&
-            Math.round(b.cur[0]) === Math.round(x / 100) &&
-            Math.round(b.cur[1]) === Math.round(y / 100),
+          (o) => o.flags & F_ALIVE && Math.round(o.cur[0]) === tx && Math.round(o.cur[1]) === ty,
         );
         if (dropper) dropper.dropUntil = this.clock + 0.3;
-        this.bombL.addChild(s);
-        this.bombSprites.set(id, s);
+        this.bombL.addChild(sprite);
+        b = { sprite, tx, ty, left, nuke: kind === 1 };
+        this.bombs.set(id, b);
       }
-      s.position.set((x / 100) * T + T / 2, (y / 100) * T + T / 2);
-      Object.assign(s, { tx: Math.round(x / 100), ty: Math.round(y / 100) });
-      (s as Sprite & { left?: number }).left = left;
-      (s as Sprite & { nuke?: boolean }).nuke = kind === 1;
+      b.sprite.position.set((x / 100) * T + T / 2, (y / 100) * T + T / 2);
+      b.tx = tx;
+      b.ty = ty;
+      b.left = left;
     }
-    for (const [id, s] of this.bombSprites) {
+    for (const [id, b] of this.bombs) {
       if (seen.has(id)) continue;
-      s.destroy();
-      this.bombSprites.delete(id);
+      b.sprite.destroy();
+      this.bombs.delete(id);
     }
     const lit = new Set<number>();
     for (const [i, shape] of t.f) {
       lit.add(i);
-      let s = this.flameSprites.get(i);
-      if (!s) {
-        s = new Sprite(Texture.EMPTY);
-        s.position.set((i % this.w) * T, Math.floor(i / this.w) * T);
-        this.flameL.addChild(s);
-        this.flameSprites.set(i, s);
+      const f = this.flames.get(i);
+      if (f) {
+        f.shape = shape;
+        continue;
       }
-      (s as Sprite & { shape?: number }).shape = shape;
+      const sprite = new Sprite(this.tex.flame.c[0]);
+      sprite.position.set((i % this.w) * T, Math.floor(i / this.w) * T);
+      this.flameL.addChild(sprite);
+      this.flames.set(i, { sprite, shape });
     }
-    for (const [i, s] of this.flameSprites) {
+    for (const [i, f] of this.flames) {
       if (lit.has(i)) continue;
-      s.destroy();
-      this.flameSprites.delete(i);
+      f.sprite.destroy();
+      this.flames.delete(i);
     }
   }
 
   // ------------------------------------------------------------------ effects
 
   burst(x: number, y: number, n: number, colors: number[], speed: number, size = 2) {
-    for (let i = 0; i < n; i++) {
+    if (!this.built) {
+      // (as soon as the pictures are there)
+      this.ready.then(() => !this.destroyed && this.burst(x, y, n, colors, speed, size));
+      return;
+    }
+    // (a slow device: half as many)
+    const count = this.quality.lean ? Math.ceil(n / 2) : n;
+    for (let i = 0; i < count; i++) {
       const a = Math.random() * Math.PI * 2;
       const v = speed * (0.3 + Math.random());
       const life = 0.3 + Math.random() * 0.4;
+      let sprite = this.spare.pop();
+      if (sprite) sprite.visible = true;
+      else this.fxL.addChild((sprite = new Sprite(this.tex.dot)));
+      sprite.tint = colors[i % colors.length];
+      sprite.scale.set(size / DOT);
       this.particles.push({
+        sprite,
         x: x * T + T / 2,
         y: y * T + T / 2,
         vx: Math.cos(a) * v,
         vy: Math.sin(a) * v,
         life,
         max: life,
-        color: colors[i % colors.length],
-        size,
       });
     }
   }
@@ -538,7 +574,7 @@ export class BlastStage extends Stage2D {
 
   /** A nuke: a white flash, a big shake, fire everywhere and a mushroom cloud for a moment. */
   nuke(x: number, y: number, range: number) {
-    if (!this.tileSprites.length) {
+    if (!this.built) {
       // not drawn yet (the textures come with build): as soon as it is
       this.ready.then(() => !this.destroyed && this.nuke(x, y, range));
       return;
@@ -585,6 +621,17 @@ export class BlastStage extends Stage2D {
     return true;
   }
 
+  /** How high an emote is, in % of its layer: read once, a layout in every frame is dear. */
+  emoteHeight(el: HTMLElement): number {
+    let v = this.#emoteH.get(el);
+    if (v === undefined) {
+      v = (el.offsetHeight / (el.parentElement?.clientHeight || 1)) * 100;
+      this.#emoteH.set(el, v);
+    }
+    return v;
+  }
+  #emoteH = new WeakMap<HTMLElement, number>();
+
   sparkle(x: number, y: number, color = 0xffe14d) {
     this.burst(x, y, 10, [color, 0xffffff], 50, 1);
   }
@@ -628,10 +675,7 @@ export class BlastStage extends Stage2D {
         t: this.clock + b.look.pid.length * 0.1,
         speed: 1.3,
       });
-      if (av.version !== b.seen) {
-        b.seen = av.version;
-        b.tex.source.update();
-      }
+      b.sprite.texture = avatarTexture(av);
       b.sprite.alpha = ghost ? 0.45 : 1;
       b.sprite.tint = b.flags & F_CURSE && blink ? 0xff80ff : 0xffffff;
       b.sprite.scale.set(AVATAR_SCALE);
@@ -644,9 +688,9 @@ export class BlastStage extends Stage2D {
       }
       b.ring.position.set(sx, y * T + T / 2 + 6);
       b.bubble.position.set(sx, sy);
-      b.sprite.zIndex = sy + (ghost ? 1000 : 0);
+      b.z = sy + (ghost ? 1000 : 0);
     });
-    this.playerL.sortableChildren = true;
+    this.sort();
     // emotes over the heads follow their bomber (in % of the stage, like the labels)
     this.heads.update((pid, el) => {
       const b = this.bomber(pid);
@@ -654,27 +698,20 @@ export class BlastStage extends Stage2D {
       const x = b.at[0];
       const y = b.at[1] - (b.flags & F_GHOST ? 0.3 : 0);
       // (the top row: kept inside the stage, which clips)
-      const box = el.parentElement?.clientHeight || 1;
-      const top = Math.max(((y + 0.5 - 0.9) / this.h) * 100, (el.offsetHeight / box) * 100);
+      const top = Math.max(((y + 0.5 - 0.9) / this.h) * 100, this.emoteHeight(el));
       return [((x + 0.5) / this.w) * 100, top];
     });
-    for (const s of this.bombSprites.values()) {
-      const left = (s as Sprite & { left?: number }).left ?? 25;
-      const hot = left <= 6;
+    for (const b of this.bombs.values()) {
+      const hot = b.left <= 6;
       const pulse = 1 + Math.sin(this.clock * (hot ? 30 : 12)) * (hot ? 0.12 : 0.06);
-      s.scale.set(pulse);
-      s.texture = this.tex.bomb[(hot ? 2 : 0) + (blink ? 1 : 0)];
+      b.sprite.scale.set(pulse);
+      b.sprite.texture = (b.nuke ? this.tex.nuke : this.tex.bomb)[(hot ? 2 : 0) + (blink ? 1 : 0)];
     }
-    for (const s of this.bombSprites.values())
-      if ((s as Sprite & { nuke?: boolean }).nuke) {
-        const left = (s as Sprite & { left?: number }).left ?? 25;
-        s.texture = this.tex.nuke[(left <= 6 ? 2 : 0) + (blink ? 1 : 0)];
-      }
     // the map features: belts run, teleporters glow, lava bubbles
     const beltF = Math.floor(this.clock * 10) % 4;
     const glow = Math.floor(this.clock * 3) % 2;
     const lavaF = Math.floor(this.clock * 4) % 3;
-    for (const ft of this.featSprites) {
+    for (const ft of this.feat.values()) {
       if (ft.kind === 'belt') ft.sprite.texture = this.tex.belt[beltF];
       else if (ft.kind === 'portal') ft.sprite.texture = this.tex.portal[ft.pair][glow];
       else ft.sprite.texture = this.tex.lava[lavaF];
@@ -692,34 +729,61 @@ export class BlastStage extends Stage2D {
       return true;
     });
     this.flashT = Math.max(0, this.flashT - dt);
+    // (not just see-through: a white layer over everything costs a weak graphics card a lot)
+    this.flash.visible = this.flashT > 0;
     this.flash.alpha = this.flashT * 2.4;
     const f = Math.floor(this.clock * 16) % 2;
-    for (const s of this.flameSprites.values()) {
-      const shape = (s as Sprite & { shape?: number }).shape ?? 4;
+    for (const { sprite, shape } of this.flames.values()) {
       const kind = shape & 4 || (shape & 1 && shape & 2) ? 'c' : shape & 1 ? 'h' : 'v';
-      s.texture = this.tex.flame[kind][f];
+      sprite.texture = this.tex.flame[kind][f];
     }
     // particles
-    this.fx.clear();
-    this.particles = this.particles.filter((p) => {
+    let n = 0;
+    for (const p of this.particles) {
       p.life -= dt;
-      if (p.life <= 0) return false;
+      if (p.life <= 0) {
+        p.sprite.visible = false;
+        this.spare.push(p.sprite);
+        continue;
+      }
       p.x += p.vx * dt;
       p.y += p.vy * dt;
       p.vx *= 0.9;
       p.vy *= 0.9;
-      this.fx
-        .rect(Math.round(p.x), Math.round(p.y), p.size, p.size)
-        .fill({ color: p.color, alpha: Math.min(1, (p.life / p.max) * 1.5) });
-      return true;
-    });
+      p.sprite.position.set(Math.round(p.x), Math.round(p.y));
+      p.sprite.alpha = Math.min(1, (p.life / p.max) * 1.5);
+      this.particles[n++] = p;
+    }
+    this.particles.length = n;
     // shake (whole pixels: the arena stays crisp)
     const o = this.shake.update(dt);
-    this.world.position.set(Math.round(o.x * SHAKE_PX), Math.round(o.y * SHAKE_PX));
+    this.shaken = [Math.round(o.x * SHAKE_PX), Math.round(o.y * SHAKE_PX)];
+    this.ground.move(...this.shaken);
+    this.placeWorld();
+  }
+
+  /** Where the arena is on the canvas: at the top left, but for the shake (the phone has a camera). */
+  placeWorld() {
+    this.world.position.set(...this.shaken);
+  }
+
+  /**
+   * Puts the bombers in order, from back to front. Only when it changes: the graphics card gets
+   * the whole list again for that (the rings and bubbles are at 0, under all of them).
+   */
+  sort() {
+    const d = this.depth;
+    for (let i = 1; i < d.length; i++)
+      for (let k = i; k > 0 && d[k - 1].z > d[k].z; k--) [d[k - 1], d[k]] = [d[k], d[k - 1]];
+    for (let i = 0; i < d.length; i++) d[i].sprite.zIndex = i + 1;
   }
 
   override destroy() {
+    if (this.destroyed) return;
     this.heads.clear();
+    this.ground.destroy();
     super.destroy();
+    // (after the stage: its sprites use the atlas)
+    this.ready.then(() => this.atlas?.destroy());
   }
 }

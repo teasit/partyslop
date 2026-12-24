@@ -17,7 +17,7 @@ import {
 import type { PlayerApi } from '/js/common/api.js';
 import { fmtClock } from '/shared/clock.js';
 import { HOWTO } from './howto.js';
-import { SnakeStage, lookOf, sparks } from './scene.js';
+import { PhonePit } from './phonepit.js';
 
 type Api = PlayerApi<SnakeTypes>;
 type View = SnakePlayerView;
@@ -137,7 +137,7 @@ function Play({ data: d, api }: Props<'play'>) {
   // the pit under the pad: the server sends it to the phones that ask for it (again with every new
   // view: after a reconnect it may have to start over)
   const view = usePhoneView(api, 'snake');
-  const stage = useRef<SnakeStage | null>(null);
+  const stage = useRef<PhonePit | null>(null);
   useLayoutEffect(() => {
     api.send({ a: 'view', on: view.on });
   }, [d, view.on]);
@@ -146,9 +146,11 @@ function Play({ data: d, api }: Props<'play'>) {
     if (e.e === 'tick') {
       setMe({ mass: e.mass, rank: e.rank, alive: !!e.me, fuel: e.fuel, cool: e.cool });
     } else if (e.e === 'pit') {
-      stage.current?.push(e, now ?? api.serverNow());
+      const stamp = now ?? api.serverNow();
+      stage.current?.tell((s) => s.push(e, stamp));
     } else if (e.e === 'crash') {
-      stage.current?.burst(e.x, e.y, api.player(e.pid).color || '#ffffff', sparks(e.mass));
+      const color = api.player(e.pid).color || '#ffffff';
+      stage.current?.tell((s) => s.burst(e.x, e.y, color, e.mass));
     } else if (e.e === 'out') {
       vibrate([200, 80, 200]);
       // the server's clock → this phone's clock
@@ -184,10 +186,12 @@ function Play({ data: d, api }: Props<'play'>) {
       <PhoneField
         view={view}
         stage={stage}
-        make={(box) => {
-          const looks = d.order.map((pid) => lookOf(api, pid));
-          return new SnakeStage(box, d.arena, looks, [], api.serverNow, d.me);
-        }}
+        make={(box) =>
+          new PhonePit(({ SnakeStage, lookOf }) => {
+            const looks = d.order.map((pid) => lookOf(api, pid));
+            return new SnakeStage(box, d.arena, looks, [], api.serverNow, d.me);
+          })
+        }
       />
       <div class="sg-hud">
         <div class="sg-hud-l">

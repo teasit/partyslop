@@ -16,7 +16,7 @@ Game id `karaoke` · [Player docs](../../games/karaoke.md) · general module con
 | [`server/games/karaoke/scoring.ts`](../../../server/games/karaoke/scoring.ts)     | `scoreTrack`, `bestOffset` (latency calibration), `rateLine`, `duetRounds`, `cleanFrames`                                               |
 | [`server/games/karaoke/index.ts`](../../../server/games/karaoke/index.ts)         | `Karaoke`: plan, turns, live judging, ratings, results                                                                                  |
 | [`client/js/common/mic.ts`](../../../client/js/common/mic.ts) + `mic-worklet.ts`  | the phone as microphone: getUserMedia → AudioWorklet → McLeod pitch detection                                                           |
-| [`client/games/karaoke/highway.ts`](../../../client/games/karaoke/highway.ts)     | note highway and lyrics wipe, shared by TV and phone                                                                                    |
+| [`client/games/karaoke/highway.ts`](../../../client/games/karaoke/highway.ts)     | note highway (elements on a moving strip) and lyrics wipe, shared by TV and phone                                                       |
 | [`client/games/karaoke/backing.ts`](../../../client/games/karaoke/backing.ts)     | the music: audio file with live vocal reduction, or a chiptune rendition of the melody                                                  |
 
 ## Songs

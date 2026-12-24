@@ -102,6 +102,16 @@ function Chips({ n, unit }: { n: number; unit: number }) {
   return <Dom node={node} />;
 }
 
+let oneChip: HTMLCanvasElement | null = null;
+/** A chip that flies: a copy of the one painted first (painting one reads its pixels back). */
+function flyingChip(): HTMLCanvasElement {
+  oneChip ??= chipStack(1, 4, 1);
+  const c = oneChip.cloneNode() as HTMLCanvasElement;
+  c.getContext('2d')!.drawImage(oneChip, 0, 0);
+  c.classList.add('pk-fly');
+  return c;
+}
+
 /** A hint "card" (left of the table): face down until it is turned up. */
 function Card({ text, label }: { text: string | null; label: string }) {
   const body = useRef<HTMLDivElement>(null);
@@ -213,8 +223,7 @@ function Table({ data: d, api }: { data: V<'table'>; api: Api }) {
     const by = b.top + b.height / 2 - box.top;
     const done: Promise<void>[] = [];
     for (let i = 0; i < count; i++) {
-      const chip = chipStack(1, 4, 1);
-      chip.classList.add('pk-fly');
+      const chip = flyingChip();
       chip.style.left = `${ax + (Math.random() - 0.5) * 24}px`;
       chip.style.top = `${ay + (Math.random() - 0.5) * 16}px`;
       fx.current!.append(chip);

@@ -10,7 +10,7 @@ import {
   useMusic,
 } from '/js/ui/screen.js';
 import { Emoji, Face, HostIntro, TimerBar } from '/js/ui/components.js';
-import { SnakeStage, lookOf, sparks } from './scene.js';
+import { SnakeStage, lookOf } from './scene.js';
 import {
   introRules,
   F_ALIVE,
@@ -156,7 +156,7 @@ function Play({ data: d, api }: Props<'play'>) {
     }
     if (e.e === 'out') {
       const p = api.player(e.pid);
-      stage.current?.burst(e.x, e.y, p.color || '#ffffff', sparks(e.mass));
+      stage.current?.burst(e.x, e.y, p.color || '#ffffff', e.mass);
       const line = { n: ++feedN.current, pid: e.pid, by: e.by, how: e.how, mass: e.mass };
       setFeed((f) => [line, ...f].slice(0, FEED_MAX));
       if (e.by) {

@@ -1,10 +1,12 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'preact/hooks';
-import { useSignal } from '@preact/signals';
+import { signal, useSignal, type ReadonlySignal } from '@preact/signals';
 import { useCss, screenRouter } from '/js/common/ui.js';
 import { emoteImg } from '/js/common/pixel.js';
 import { screen, useEmote, useGameEvent, type ScreenProps } from '/js/ui/screen.js';
 import { HostIntro, TimerBar } from '/js/ui/components.js';
+import { barStyle } from '/js/ui/time.js';
 import { TickQueue } from '/js/common/ticks.js';
+import { ROLE_ICON } from './roles.js';
 import { EpochenStage, GY, H, W } from './scene.js';
 import {
   AGES,
@@ -29,12 +31,6 @@ useCss('/games/epochen/epochen.css');
 
 /** the music of each age: the highest age any team has reached plays (the future: techno) */
 export const AGE_MUSIC = ['stoneAge', 'medieval', 'gunpowder', 'modern', 'rave'];
-export const ROLE_ICON: Record<Role, string> = {
-  vanguard: '🛡️',
-  marksman: '🏹',
-  engineer: '🔧',
-  quartermaster: '💰',
-};
 const EMOTE_MS = 2600;
 
 /**
@@ -126,6 +122,18 @@ function CommanderRow({ c, t }: { c: Commander; t: Api['t'] }) {
   );
 }
 
+/** The health of a base: it comes with the ticks and changes on its own, not with the view. */
+function HpBar({ hp, max }: { hp: ReadonlySignal<number>; max: number }) {
+  return (
+    <div class="ep-bar hp">
+      <div style={barStyle(hp.value / max)} />
+      <span>
+        {Math.ceil(hp.value)} / {max}
+      </span>
+    </div>
+  );
+}
+
 function TeamPanel({
   tm,
   hp,
@@ -134,12 +142,11 @@ function TeamPanel({
   t,
 }: {
   tm: TeamInfo;
-  hp: number;
+  hp: ReadonlySignal<number>;
   side: 0 | 1;
   vote: boolean;
   t: Api['t'];
 }) {
-  const share = Math.max(0, Math.min(1, hp / tm.maxHp));
   const gold = tm.ageUpPrice > 0 ? Math.min(1, tm.gold / tm.ageUpPrice) : 1;
   return (
     <div class={`ep-panel side${side}`} style={{ '--team': tm.color }}>
@@ -147,22 +154,17 @@ function TeamPanel({
         <span class="ep-tname">{tm.name}</span>
         <span class="ep-age">{t(`epochen.age.${AGES[tm.age]}`)}</span>
       </div>
-      <div class="ep-bar hp">
-        <div style={{ width: `${share * 100}%` }} />
-        <span>
-          {Math.ceil(hp)} / {tm.maxHp}
-        </span>
-      </div>
+      <HpBar hp={hp} max={tm.maxHp} />
       {tm.age < LAST_AGE ? (
         <div class={vote ? 'ep-bar gold vote' : gold >= 1 ? 'ep-bar gold ready' : 'ep-bar gold'}>
-          <div style={{ width: `${gold * 100}%` }} />
+          <div style={barStyle(gold)} />
           <span>
             ⏫ {t(`epochen.age.${AGES[tm.age + 1]}`)} · {tm.gold} / {tm.ageUpPrice}
           </span>
         </div>
       ) : (
         <div class="ep-bar gold max">
-          <div style={{ width: '100%' }} />
+          <div style={barStyle(1)} />
           <span>{t(`epochen.age.${AGES[tm.age]}`)}</span>
         </div>
       )}
@@ -183,13 +185,26 @@ interface Label {
   text: string;
 }
 
+/** Gold and pings floating up over the lane. */
+function Labels({ labels }: { labels: ReadonlySignal<Label[]> }) {
+  return (
+    <div class="ep-labels">
+      {labels.value.map((l) => (
+        <div key={l.n} class={`ep-label ${l.cls}`} style={{ left: l.left, top: l.top }}>
+          {l.text}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function Play({ data: x, api }: Props<'play'>) {
   const { t, audio } = api;
   const box = useRef<HTMLDivElement>(null);
   const emotesEl = useRef<HTMLDivElement>(null);
   const stage = useRef<EpochenStage | null>(null);
   const [ticks] = useState(() => new TickQueue<EpochenTick>(api.serverNow));
-  const hp = useSignal<[number, number]>([x.teams[0].hp, x.teams[1].hp]);
+  const [hp] = useState(() => x.teams.map((tm) => signal(tm.hp)));
 
   useLayoutEffect(() => {
     const s = new EpochenStage(
@@ -197,24 +212,17 @@ function Play({ data: x, api }: Props<'play'>) {
       x.teams.map((tm) => tm.color),
     );
     stage.current = s;
-    let raf = 0;
     let hpAt = 0;
-    const pull = () => {
+    s.before = () => {
       for (const tk of ticks.due()) {
         s.push(tk);
         const now = performance.now();
-        if (now - hpAt > 150) {
-          hpAt = now;
-          hp.value = tk.b;
-        }
+        if (now - hpAt < 150) continue;
+        hpAt = now;
+        tk.b.forEach((n, team) => (hp[team].value = n));
       }
-      raf = requestAnimationFrame(pull);
     };
-    raf = requestAnimationFrame(pull);
-    return () => {
-      cancelAnimationFrame(raf);
-      s.destroy();
-    };
+    return () => s.destroy();
   }, []);
 
   // the bases, turrets and the music follow the teams
@@ -271,22 +279,21 @@ function Play({ data: x, api }: Props<'play'>) {
   }, [x.votes]);
 
   // the clock
-  const clock = useSignal({ time: '0:00', next: '' });
+  const time = useSignal('0:00');
+  const next = useSignal('');
   const cur = useRef(x);
   cur.current = x;
   useLayoutEffect(() => {
     const step = () => {
       const c = cur.current;
       const now = api.serverNow();
-      clock.value = {
-        time: fmt(now - c.startedAt),
-        next:
-          c.level >= 3
-            ? t('epochen.board.lastStand')
-            : c.nextAt
-              ? t('epochen.board.next', { t: fmt(c.nextAt - now) })
-              : '',
-      };
+      time.value = fmt(now - c.startedAt);
+      next.value =
+        c.level >= 3
+          ? t('epochen.board.lastStand')
+          : c.nextAt
+            ? t('epochen.board.next', { t: fmt(c.nextAt - now) })
+            : '';
     };
     step();
     const id = setInterval(step, 500);
@@ -294,19 +301,19 @@ function Play({ data: x, api }: Props<'play'>) {
   }, []);
 
   // floating labels (gold, pings)
-  const [labels, setLabels] = useState<Label[]>([]);
+  const labels = useSignal<Label[]>([]);
   const labelN = useRef(0);
   const timers = useRef(new Set<ReturnType<typeof setTimeout>>());
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
   const label = (px: number, py: number, text: string, cls = '', ms = 1400) => {
     const n = ++labelN.current;
-    setLabels((ls) => [
-      ...ls.slice(-24),
+    labels.value = [
+      ...labels.value.slice(-24),
       { n, left: `${(px / W) * 100}%`, top: `${(py / H) * 100}%`, cls, text },
-    ]);
+    ];
     const id = setTimeout(() => {
       timers.current.delete(id);
-      setLabels((ls) => ls.filter((l) => l.n !== n));
+      labels.value = labels.value.filter((l) => l.n !== n);
     }, ms);
     timers.current.add(id);
   };
@@ -396,21 +403,15 @@ function Play({ data: x, api }: Props<'play'>) {
   return (
     <div class="ep-play">
       <div class="ep-hud">
-        <TeamPanel tm={x.teams[0]} hp={hp.value[0]} side={0} vote={voteOf(0)} t={t} />
+        <TeamPanel tm={x.teams[0]} hp={hp[0]} side={0} vote={voteOf(0)} t={t} />
         <div class={x.level >= 3 ? 'ep-clock last' : 'ep-clock'}>
-          <div class="ep-time">{clock.value.time}</div>
-          <div class="ep-next">{clock.value.next}</div>
+          <div class="ep-time">{time}</div>
+          <div class="ep-next">{next}</div>
         </div>
-        <TeamPanel tm={x.teams[1]} hp={hp.value[1]} side={1} vote={voteOf(1)} t={t} />
+        <TeamPanel tm={x.teams[1]} hp={hp[1]} side={1} vote={voteOf(1)} t={t} />
       </div>
       <div class="ep-stage" ref={box}>
-        <div class="ep-labels">
-          {labels.map((l) => (
-            <div key={l.n} class={`ep-label ${l.cls}`} style={{ left: l.left, top: l.top }}>
-              {l.text}
-            </div>
-          ))}
-        </div>
+        <Labels labels={labels} />
         <div class="ep-emotes" ref={emotesEl} />
       </div>
       {banner && (

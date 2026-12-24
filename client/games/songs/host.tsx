@@ -292,26 +292,29 @@ function Listen({ data: d, api, player }: Props<'listen'>) {
     if (e.e === 'place' || e.e === 'year') audio.submit();
     if (e.e === 'buy' || e.e === 'steal' || e.e === 'skip') audio.coin();
   });
-  // the equalizer jumps while the song plays (~9 times a second)
+  // the equalizer jumps while the song plays (~9 times a second, half way first) – a timer, not
+  // requestAnimationFrame or a CSS transition: those keep the page busy with 60 frames a second
   const bars = useRef<HTMLDivElement[]>([]);
   useEffect(() => {
     audio.stopMusic();
     player.play(d.source, d.startAt);
-    let raf = 0;
-    let lastEq = 0;
-    const loop = (now: number) => {
-      if (now - lastEq > 110) {
-        lastEq = now;
-        const on = player.playing;
-        bars.current.forEach((b, i) => {
+    const from: number[] = [];
+    const to: number[] = [];
+    let half = false;
+    const eq = setInterval(() => {
+      half = !half;
+      const on = player.playing;
+      bars.current.forEach((b, i) => {
+        const was = to[i] ?? 6; // % (the height in the CSS)
+        if (half) {
           const base = on ? 0.25 + Math.random() * 0.75 * (1 - Math.abs(i - 8) / 14) : 0.06;
-          b.style.height = `${Math.round(base * 8) * 12.5}%`;
-        });
-      }
-      raf = requestAnimationFrame(loop);
-    };
-    raf = requestAnimationFrame(loop);
-    return () => cancelAnimationFrame(raf);
+          from[i] = was;
+          to[i] = Math.round(base * 8) * 12.5;
+        }
+        if (from[i] !== to[i]) b.style.height = `${half ? (from[i] + to[i]) / 2 : to[i]}%`;
+      });
+    }, 55);
+    return () => clearInterval(eq);
   }, []);
   return (
     <>

@@ -2,6 +2,8 @@
 // a game over the network with bots.
 import { test, describe, before, after } from 'node:test';
 import assert from 'node:assert/strict';
+import path from 'node:path';
+import * as esbuild from 'esbuild';
 import {
   arenaRadius,
   lengthOf,
@@ -13,6 +15,7 @@ import {
   F_ALIVE,
   F_BOOST,
   FOOD_SNAKE0,
+  FULL_EVERY,
   RESPAWN_MS,
   SPAWN_SAFE_MS,
   START_MASS,
@@ -20,6 +23,7 @@ import {
   turnOf,
   widthOf,
   type PhoneTick,
+  type SnakeRow,
 } from '../shared/games/snake.ts';
 import { World, trim, type WorldEvent } from '../server/games/snake/world.ts';
 import { MAX_CREDIT } from '../server/kit/timing.ts';
@@ -533,4 +537,152 @@ describe('snake over the network', () => {
     host.close();
     for (const p of phones) p.ws.close();
   });
+});
+
+// ------------------------------------------------------------------ the picture
+
+/** what the tests use of client/games/snake/path.ts (its /shared/ imports have no types here) */
+interface Line {
+  n: number;
+  p: Float32Array;
+  starts: number[];
+}
+interface Paths {
+  Line: new () => Line;
+  follow(trail: number[], x: number, y: number): void;
+  thin(path: number[]): number[];
+  trace(l: Line, x: number, y: number, trail: number[], len: number, near?: number): void;
+  Trail: new () => { p: number[]; tick(row: SnakeRow, body?: number[]): boolean };
+}
+
+async function paths(): Promise<Paths> {
+  const root = path.join(import.meta.dirname, '..');
+  const built = await esbuild.build({
+    stdin: {
+      contents: `export * from './client/games/snake/path.ts'`,
+      resolveDir: root,
+      loader: 'ts',
+    },
+    bundle: true,
+    write: false,
+    format: 'esm',
+    plugins: [
+      {
+        name: 'shared',
+        setup: (b) =>
+          b.onResolve({ filter: /^\/shared\// }, (a) => ({
+            path: path.join(root, a.path.replace(/\.js$/, '.ts')),
+          })),
+      },
+    ],
+  });
+  return import(
+    `data:text/javascript;base64,${Buffer.from(built.outputFiles[0].text).toString('base64')}`
+  );
+}
+
+const clamp = (k: number) => Math.max(0, Math.min(1, k));
+/** How far (x, y) is from the path. */
+function offPath(p: number[], x: number, y: number): number {
+  let best = Infinity;
+  for (let i = 2; i < p.length; i += 2) {
+    const [ax, ay] = [p[i - 2], p[i - 1]];
+    const [dx, dy] = [p[i] - ax, p[i + 1] - ay];
+    const near = ((x - ax) * dx + (y - ay) * dy) / (dx * dx + dy * dy || 1);
+    // (nothing between the two sides of a jump through the wall)
+    const k = Math.hypot(dx, dy) > JUMP ? Math.round(near) : near;
+    best = Math.min(best, Math.hypot(x - ax - dx * clamp(k), y - ay - dy * clamp(k)));
+  }
+  return best;
+}
+
+test('client: a trail keeps its shape with far fewer points', async () => {
+  const { follow, thin } = await paths();
+  // straight, a tight bend, a wide one – a point per tick
+  const all: number[] = [];
+  const trail: number[] = [];
+  let [x, y, a] = [0, 0, 0];
+  for (let i = 0; i < 300; i++) {
+    a += i % 100 < 50 ? 0 : i % 100 < 70 ? 0.2 : 0.02;
+    x += Math.cos(a) * 6;
+    y += Math.sin(a) * 6;
+    all.unshift(x, y);
+    follow(trail, x, y);
+  }
+  for (const short of [trail, thin(all)]) {
+    assert.ok(short.length < all.length * 0.6, `${short.length} of ${all.length}`);
+    assert.deepEqual(short.slice(0, 2), [x, y], 'the head is in it');
+    for (let i = 0; i < all.length; i += 2)
+      assert.ok(offPath(short, all[i], all[i + 1]) < 0.5, `point ${i / 2}`);
+  }
+});
+
+test('client: the middle line of a body', async () => {
+  const { Line, trace } = await paths();
+  const l = new Line();
+  const at = (i: number) => [...l.p.slice(i * 5, i * 5 + 2)].map(Math.round);
+
+  // cut to the length, on the way between two points
+  trace(l, 10, 0, [0, 0, -30, 0, -60, 0], 50);
+  assert.deepEqual([l.n, at(0), at(3)], [4, [10, 0], [-40, 0]]);
+  assert.deepEqual(l.starts, [0]);
+
+  // through the wall: two runs, the jump is no part of the length
+  trace(l, 90, 0, [96, 0, -96, 0, -66, 0], 26);
+  assert.deepEqual(
+    [l.starts, at(2), at(3)],
+    [
+      [0, 2],
+      [-96, 0],
+      [-76, 0],
+    ],
+  );
+
+  // drawn a bit behind the last tick: the body goes on from there, it doesn't fold
+  trace(l, -4, 1, [0, 0, -6, 0, -30, 0], 20, 8);
+  assert.deepEqual([l.n, at(0), at(1)], [3, [-4, 1], [-6, 0]]);
+});
+
+test('client: the trails of a screen are the bodies of the server', async () => {
+  const { Trail } = await paths();
+  for (const wrap of [false, true]) {
+    const w = new World({
+      pids: ['a', 'b', 'c', 'd', 'e', 'f'],
+      food: 'lots',
+      seed: 5,
+      shape: 'rect',
+      walls: wrap ? 'wrap' : 'death',
+    });
+    // one screen from the start, one that comes later and gets the bodies with the first full tick
+    const early = w.snakes.map(() => new Trail());
+    const late = w.snakes.map(() => new Trail());
+    let compared = 0;
+    for (let n = 0; n < 1200; n++) {
+      const now = n * TICK_MS;
+      w.snakes.forEach((s, i) => {
+        if (n % (7 + i) === 0) s.want = s.angle + Math.sin(n * (i + 1)) * 1.5;
+      });
+      w.step(DT, now);
+      const t = w.tick(now, n % FULL_EVERY === 0);
+      t.p.forEach((row, i) => {
+        early[i].tick(row, t.full?.bodies[i]);
+        if (n >= 100) late[i].tick(row, t.full?.bodies[i]);
+        const body = w.snakes[i].pts;
+        if (n % 10 || !(row[4] & F_ALIVE)) return;
+        // (the server's copy has every other point, so a step can be missing at the wall)
+        for (const [trail, from, off] of [
+          [early[i], 0, 1],
+          [late[i], 2 * FULL_EVERY, 7],
+        ] as const) {
+          if (n < from) continue;
+          compared++;
+          for (let k = 0; k < body.length; k += 2) {
+            const d = offPath(trail.p, body[k], body[k + 1]);
+            assert.ok(d < off, `tick ${n}, snake ${i}, point ${k / 2}: ${d}`);
+          }
+        }
+      });
+    }
+    assert.ok(compared > 500, `${compared} bodies`);
+  }
 });

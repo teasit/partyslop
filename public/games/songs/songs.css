@@ -124,7 +124,6 @@
   background: linear-gradient(to top, var(--green) 0 50%, var(--yellow) 50% 80%, var(--red) 80%);
   background-size: 100% 16vh;
   background-position: bottom;
-  transition: height 0.1s steps(2);
   box-shadow: 0 0 0 2px var(--line);
 }
 .sq-players {

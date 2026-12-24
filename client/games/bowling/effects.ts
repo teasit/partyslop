@@ -24,7 +24,10 @@ const RAINBOW = [NEON.pink, NEON.orange, NEON.yellow, NEON.green, NEON.cyan, NEO
 
 export type Step = (t: number) => boolean;
 
-/** Pixel text (Press Start 2P) with a hard shadow – the neon look. */
+/**
+ * Pixel text (Press Start 2P) with a hard shadow – the neon look. White and tinted: text and shadow
+ * share one picture, and a new colour (`recolor`) doesn't need a new one.
+ */
 export function pixelText(
   s: string,
   size: number,
@@ -35,11 +38,13 @@ export function pixelText(
   const style = {
     fontFamily: 'PressStart',
     fontSize: size,
-    fill: shadow,
+    fill: NEON.white,
     align: 'center' as const,
   };
   const back = new Text({ text: s, style, resolution: 1 });
-  const front = new Text({ text: s, style: { ...style, fill: color }, resolution: 1 });
+  const front = new Text({ text: s, style, resolution: 1 });
+  back.tint = shadow;
+  front.tint = color;
   for (const tx of [back, front]) {
     tx.anchor.set(0.5);
     tx.roundPixels = true;
@@ -48,6 +53,11 @@ export function pixelText(
   c.addChild(back, front);
   return c;
 }
+
+/** Another colour for a pixelText (the shadow stays). */
+const recolor = (text: Container, color: number) => {
+  text.children[1].tint = color;
+};
 
 /** One Text per letter (for waves, drips and splits). */
 function letters(
@@ -247,7 +257,7 @@ export function playEffect(layer: Container, kind: BowlingEffect, label: string)
         tk.scale.x = 1;
         parts.forEach((p, i) => {
           p.y = Math.sin(t * 6 + i * 0.7) * 8;
-          (p.children[1] as Text).style.fill = RAINBOW[(i + Math.floor(t * 8)) % RAINBOW.length];
+          recolor(p, RAINBOW[(i + Math.floor(t * 8)) % RAINBOW.length]);
         });
         return done(t, 3.2);
       };
@@ -276,26 +286,26 @@ export function playEffect(layer: Container, kind: BowlingEffect, label: string)
         }
         parts.forEach((p, i) => {
           p.y = -Math.abs(Math.sin(t * 7 + i * 0.5)) * 10;
-          (p.children[1] as Text).style.fill = RAINBOW[(i + Math.floor(t * 10)) % RAINBOW.length];
+          recolor(p, RAINBOW[(i + Math.floor(t * 10)) % RAINBOW.length]);
         });
         return done(t, 3.2);
       };
     }
     case 'spare': {
-      const slash = new Graphics();
+      const slash = new Container();
+      const strokes = Array.from({ length: 6 }, (_, i) =>
+        new Graphics()
+          .poly([0, H, 18, H, 118, 0, 100, 0])
+          .fill({ color: i ? NEON.purple : NEON.cyan, alpha: i ? 0.5 - i * 0.07 : 0.9 }),
+      );
+      slash.addChild(...strokes);
       root.addChild(slash);
       const txt = pixelText(label, 30, NEON.cyan, NEON.purple);
       root.addChild(txt);
       return (t) => {
         const k = ease(t / 0.4);
-        slash.clear();
         // the "/" sweeps across, leaving a neon trail
-        for (let i = 0; i < 6; i++) {
-          const x = -80 + (W + 160) * Math.max(0, k - i * 0.04);
-          slash
-            .poly([x, H, x + 18, H, x + 118, 0, x + 100, 0])
-            .fill({ color: i ? NEON.purple : NEON.cyan, alpha: i ? 0.5 - i * 0.07 : 0.9 });
-        }
+        strokes.forEach((g, i) => (g.x = -80 + (W + 160) * Math.max(0, k - i * 0.04)));
         slash.alpha = t > 2.2 ? Math.max(0, 1 - (t - 2.2) * 2) : 1;
         txt.position.set(-100 + (cx + 100) * ease((t - 0.2) / 0.4), cy + Math.sin(t * 5) * 2);
         return done(t, 2.8);
@@ -344,6 +354,9 @@ export function playEffect(layer: Container, kind: BowlingEffect, label: string)
       const left = pixelText(label.slice(0, half), 30, NEON.yellow, NEON.red);
       const right = pixelText(label.slice(half), 30, NEON.yellow, NEON.red);
       const crack = new Graphics();
+      const pts: number[] = [];
+      for (let y = 0; y <= H; y += 18) pts.push(cx + ((y / 18) % 2) * 10 - 5, y);
+      crack.poly(pts, false).stroke({ width: 2, color: NEON.red });
       root.addChild(crack, left, right);
       return (t) => {
         const gap = t < 0.5 ? 0 : ease((t - 0.5) / 0.8) * 70;
@@ -354,14 +367,7 @@ export function playEffect(layer: Container, kind: BowlingEffect, label: string)
         );
         left.rotation = -gap / 600;
         right.rotation = gap / 600;
-        crack.clear();
-        if (t > 0.4) {
-          const pts: number[] = [];
-          for (let y = 0; y <= H; y += 18) pts.push(cx + ((y / 18) % 2) * 10 - 5, y);
-          crack
-            .poly(pts, false)
-            .stroke({ width: 2, color: NEON.red, alpha: Math.min(1, (t - 0.4) * 4) });
-        }
+        crack.alpha = Math.min(1, Math.max(0, t - 0.4) * 4);
         return done(t, 3);
       };
     }

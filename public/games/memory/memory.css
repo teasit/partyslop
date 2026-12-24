@@ -7,12 +7,22 @@
   align-items: center;
   justify-content: center;
   container-type: size;
+  /* the room for the board; browsers before Chromium 105 (TVs of 2023) don't know cqw/cqh and get
+     its share of the page (@supports, no fallback line: a declaration with a var() isn't dropped) */
+  --mm-w: 90vw;
+  --mm-h: 50vh;
+}
+@supports (width: 1cqw) {
+  .mm-board {
+    --mm-w: 100cqw;
+    --mm-h: 100cqh;
+  }
 }
 .mm-board {
   display: grid;
   grid-template-columns: repeat(var(--cols), 1fr);
   gap: calc(var(--px) * 2);
-  width: min(100cqw, 100cqh * var(--cols) / (var(--rows) * 1.25) * 0.94);
+  width: min(var(--mm-w), var(--mm-h) * var(--cols) / (var(--rows) * 1.25) * 0.94);
 }
 .mm-card {
   aspect-ratio: 4 / 5;
@@ -109,6 +119,7 @@
   color: var(--green);
 }
 .memory .mm-board-wrap {
+  --mm-h: 77vh;
   padding: 0 2vw 1vh;
 }
 

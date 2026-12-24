@@ -1868,16 +1868,30 @@ test(
       await page.locator('.pp-view-btn').tap();
       await page.waitForSelector('.pp-view canvas', { timeout: 10_000 });
       // the middle of the picture has the colour of the own snake, wherever it is by now
-      const ownInTheMiddle = () =>
-        page.waitForFunction(
-          `(() => { const c = document.querySelector('.pp-view canvas');
-            const hex = getComputedStyle(document.querySelector('.sg-pad')).getPropertyValue('--c');
-            const own = [1, 3, 5].map((i) => parseInt(hex.trim().slice(i, i + 2), 16));
-            const px = c.getContext('2d').getImageData(c.width >> 1, c.height >> 1, 1, 1).data;
-            return own.every((v, i) => Math.abs(v - px[i]) < 12); })()`,
-          undefined,
-          { timeout: 5_000 },
-        );
+      // (a screenshot: a WebGL canvas can't be read back; what lies over the pit is hidden for it)
+      const own = await page.$eval('.sg-pad', (el) => {
+        const hex = getComputedStyle(el).getPropertyValue('--c').trim();
+        return [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16));
+      });
+      const ownInTheMiddle = async () => {
+        const box = (await page.locator('.pp-view canvas').boundingBox())!;
+        const [x, y] = [box.x + box.width / 2, box.y + box.height / 2].map(Math.floor);
+        const until = Date.now() + 5_000;
+        for (;;) {
+          const px = await sharp(
+            await page.screenshot({
+              clip: { x, y, width: 1, height: 1 },
+              style: '.sg-pad > :not(.pp-view) { visibility: hidden !important }',
+            }),
+          )
+            .removeAlpha()
+            .raw()
+            .toBuffer();
+          if (own.every((v, i) => Math.abs(v - px[i]) < 12)) return;
+          assert.ok(Date.now() < until, `the own snake is not in the middle: ${[...px]}`);
+          await page.waitForTimeout(100);
+        }
+      };
       const head = async () => {
         host.msgs = [];
         return (await host.event((e: Msg) => e.e === 'tick', 3_000)).p[0];
@@ -2780,6 +2794,37 @@ test(
         .locator('.sg-stage .head-emote')
         .first()
         .waitFor({ state: 'attached', timeout: 5_000 });
+      assert.deepEqual(errors, []);
+    } finally {
+      await close();
+      host.close();
+    }
+  },
+);
+
+test(
+  'browser: Karaoke – a turn that ends stops the notes on the TV and the phone',
+  { skip },
+  async () => {
+    // the loops that move the notes must be over before the screen's elements are gone
+    const { host, page, errors, close } = await pcInLobby('PcKaraoke');
+    host.send({ t: 'addBot' });
+    const tv = page.frameLocator('.tv-frame');
+    try {
+      await startGame(host, 'karaoke', 2, { mode: 'battle' });
+      await tv.locator('.k-ready').waitFor({ timeout: 15_000 });
+      host.send({ t: 'next' });
+      for (const p of [tv, page]) {
+        await p
+          .locator('.kh-strip .kh-note')
+          .first()
+          .waitFor({ state: 'attached', timeout: 15_000 });
+        assert.match((await p.locator('.kh-strip').getAttribute('style')) ?? '', /translateX/);
+      }
+      host.send({ t: 'next' });
+      await tv.locator('.k-result').waitFor({ timeout: 15_000 });
+      await page.locator('.kh-strip').waitFor({ state: 'detached', timeout: 5_000 });
+      await page.evaluate(`new Promise((r) => setTimeout(r, 200))`);
       assert.deepEqual(errors, []);
     } finally {
       await close();

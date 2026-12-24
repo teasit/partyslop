@@ -291,28 +291,24 @@ function walls(g: G) {
     }
 }
 
-/** The graffiti on the walls; `u`: pixels per art pixel, X/Y: tiles → pixels. */
-export function drawWalls(
-  g: G,
-  walls: Wall[],
-  u: number,
-  X: (x: number) => number,
-  Y: (y: number) => number,
-) {
-  walls.forEach((w, i) => {
-    if (!w) return;
-    const s = STATIONS[WALLS[i]];
-    ARTS[w[0]].forEach((row, r) => {
-      for (let c = 0; c < row.length; c++) {
-        if (row[c] !== '#') continue;
-        const x = X(s.x) + (c * 2 - 14) * u,
-          y = Y(s.y - 1.6) + (r * 2 + 0.5) * u;
-        g.fillStyle = '#17121f';
-        g.fillRect(x + u * 0.7, y + u * 0.7, u * 2.1, u * 2.1);
-        g.fillStyle = TAG_COLORS[w[1]];
-        g.fillRect(x, y, u * 2.1, u * 2.1);
-      }
-    });
+/** Where one stands to spray wall number `i` – the graffiti is above. */
+export const wallAt = (i: number) => STATIONS[WALLS[i]];
+
+/** How far a graffiti reaches from there: to the left, up, to the right, down (art pixels). */
+export const WALL_BOX = [15, 26, 16, -8] as const;
+
+/** A graffiti; `u`: pixels per art pixel, (x, y): where one stands to spray it. */
+export function drawWall(g: G, w: NonNullable<Wall>, u: number, x: number, y: number) {
+  ARTS[w[0]].forEach((row, r) => {
+    for (let c = 0; c < row.length; c++) {
+      if (row[c] !== '#') continue;
+      const cx = x + (c * 2 - 14) * u,
+        cy = y + (r * 2 + 0.5 - 1.6 * T) * u;
+      g.fillStyle = '#17121f';
+      g.fillRect(cx + u * 0.7, cy + u * 0.7, u * 2.1, u * 2.1);
+      g.fillStyle = TAG_COLORS[w[1]];
+      g.fillRect(cx, cy, u * 2.1, u * 2.1);
+    }
   });
 }
 

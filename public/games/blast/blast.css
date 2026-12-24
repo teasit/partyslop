@@ -137,6 +137,8 @@
 .bl-arenas.two .bl-stage {
   width: min(46vw, 70vh);
 }
+/* the painted ground under the stage (ground.ts) and the stage's canvas */
+.bl-ground,
 .bl-canvas {
   position: absolute;
   inset: 0;
@@ -144,6 +146,9 @@
   height: 100% !important;
   image-rendering: pixelated;
   image-rendering: crisp-edges;
+}
+.bl-ground {
+  will-change: transform;
 }
 
 .bl-roster {
@@ -238,14 +243,14 @@
 @keyframes bl-rise {
   from {
     opacity: 1;
-    margin-top: 0;
+    transform: translate(-50%, -50%);
   }
   70% {
     opacity: 1;
   }
   to {
     opacity: 0;
-    margin-top: -5vh;
+    transform: translate(-50%, calc(-50% - 5vh));
   }
 }
 
@@ -632,8 +637,17 @@
   position: absolute;
   left: 0;
   top: 0;
+  overflow: hidden;
+  background: #111;
   will-change: transform;
   box-shadow: 0 0 0 4px var(--pp-accent);
+}
+/* (the stage draws only the part of the arena on the screen, phoneview.tsx) */
+.bl-cam .bl-canvas {
+  width: var(--bl-view-w) !important;
+  height: var(--bl-view-h) !important;
+  transform: var(--bl-view);
+  will-change: transform;
 }
 .bl-pad.pp-viewing.size-m {
   --hud: 1.3;

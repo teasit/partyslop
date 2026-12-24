@@ -472,14 +472,24 @@ export const BUYERS: BuyerId[] = ['banker', 'techno', 'hippie', 'messe', 'touris
 export const isBuyer = (id: unknown): id is BuyerId => BUYERS.includes(id as BuyerId);
 
 const REST_MS = 2500;
+/** the legs of everybody's round and how long the whole round takes (asked for in every frame) */
+const ROUNDS = Object.fromEntries(
+  (Object.entries(NPCS) as [NpcId, Npc][]).map(([id, { route, speed }]) => {
+    const legs = route.map((a, i) => {
+      const b = route[(i + 1) % route.length];
+      return { a, b, ms: (Math.hypot(b[0] - a[0], b[1] - a[1]) / speed) * 1000 };
+    });
+    return [id, { legs, total: legs.reduce((n, l) => n + l.ms + REST_MS, 0) }];
+  }),
+) as Record<
+  NpcId,
+  { legs: { a: Npc['route'][number]; b: Npc['route'][number]; ms: number }[]; total: number }
+>;
+
 /** Where somebody of the quarter is at `now` (the server's clock). */
 export function npcAt(id: NpcId, now: number): Pt & { left: boolean; moving: boolean } {
-  const { route, speed }: Npc = NPCS[id];
-  const legs = route.map((a, i) => {
-    const b = route[(i + 1) % route.length];
-    return { a, b, ms: (Math.hypot(b[0] - a[0], b[1] - a[1]) / speed) * 1000 };
-  });
-  let t = now % legs.reduce((n, l) => n + l.ms + REST_MS, 0);
+  const { legs, total } = ROUNDS[id];
+  let t = now % total;
   for (const { a, b, ms } of legs) {
     const left = b[0] < a[0];
     if (t < REST_MS) return { x: a[0], y: a[1], left, moving: false };
@@ -490,7 +500,7 @@ export function npcAt(id: NpcId, now: number): Pt & { left: boolean; moving: boo
     }
     t -= ms;
   }
-  return { x: route[0][0], y: route[0][1], left: false, moving: false };
+  return { x: legs[0].a[0], y: legs[0].a[1], left: false, moving: false };
 }
 
 // ------------------------------------------------------------------ graffiti

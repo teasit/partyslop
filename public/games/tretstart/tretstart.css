@@ -1,7 +1,10 @@
 /* ================================================================ Tretstart (ts-*) */
 
-/* ---- the slide (TV, phones, preview): container units, so it scales with its frame ---- */
+/* ---- the slide (TV, phones, preview): container units, so it scales with its frame ----
+   --u: a hundredth of the frame's width. Browsers before Chromium 105 (TVs of 2023) don't know cqw:
+   they get about the same from the page's width (on the TV: from the size of the frame, below) */
 .ts-frame {
+  --u: 0.92vw;
   position: relative;
   width: 100%;
   aspect-ratio: 16 / 9;
@@ -10,17 +13,22 @@
   box-shadow: 6px 6px 0 var(--line);
   background: #f4f0ff;
 }
+@supports (width: 1cqw) {
+  .ts-slide {
+    --u: 1cqw;
+  }
+}
 .ts-slide {
   position: absolute;
   inset: 0;
   overflow: hidden;
   color: #140c1c;
-  padding: 4.5cqw 5cqw 6cqw;
+  padding: calc(4.5 * var(--u)) calc(5 * var(--u)) calc(6 * var(--u));
   display: flex;
   flex-direction: column;
-  gap: 2.5cqw;
+  gap: calc(2.5 * var(--u));
   font-family: var(--body);
-  font-size: 3.4cqw;
+  font-size: calc(3.4 * var(--u));
   line-height: 1.1;
   text-align: left;
 }
@@ -30,14 +38,18 @@
   left: 0;
   top: 0;
   right: 0;
-  height: 1.4cqw;
-  background: repeating-linear-gradient(90deg, var(--orange) 0 4cqw, var(--green) 4cqw 8cqw);
+  height: calc(1.4 * var(--u));
+  background: repeating-linear-gradient(
+    90deg,
+    var(--orange) 0 calc(4 * var(--u)),
+    var(--green) calc(4 * var(--u)) calc(8 * var(--u))
+  );
 }
 .ts-slide h2 {
   margin: 0;
   font-family: var(--title);
   font-weight: 400;
-  font-size: 3.2cqw;
+  font-size: calc(3.2 * var(--u));
   line-height: 1.3;
   color: #140c1c;
 }
@@ -46,26 +58,26 @@
 }
 .ts-foot {
   position: absolute;
-  left: 5cqw;
-  right: 5cqw;
-  bottom: 2cqw;
+  left: calc(5 * var(--u));
+  right: calc(5 * var(--u));
+  bottom: calc(2 * var(--u));
   display: flex;
   justify-content: space-between;
-  font-size: 2.2cqw;
+  font-size: calc(2.2 * var(--u));
   color: #6d5fa3;
 }
 .ts-body {
   flex: 1;
   min-height: 0;
   display: grid;
-  gap: 4cqw;
+  gap: calc(4 * var(--u));
   align-items: center;
 }
 .ts-center {
   align-content: center;
 }
 .ts-big {
-  font-size: 4.2cqw;
+  font-size: calc(4.2 * var(--u));
 }
 .ts-two {
   grid-template-columns: 2fr 3fr;
@@ -78,11 +90,11 @@
 }
 .ts-col {
   display: grid;
-  gap: 2cqw;
+  gap: calc(2 * var(--u));
 }
 .ts-artbox {
   display: flex;
-  gap: 2cqw;
+  gap: calc(2 * var(--u));
   justify-content: center;
   align-items: flex-end;
 }
@@ -90,7 +102,7 @@
   image-rendering: pixelated;
   width: 40%;
   height: auto;
-  max-height: 30cqw;
+  max-height: calc(30 * var(--u));
   object-fit: contain;
 }
 .ts-ul {
@@ -98,130 +110,130 @@
   padding: 0;
   list-style: none;
   display: grid;
-  gap: 1.6cqw;
+  gap: calc(1.6 * var(--u));
 }
 .ts-ul li {
   display: flex;
-  gap: 1.6cqw;
+  gap: calc(1.6 * var(--u));
   align-items: baseline;
 }
 .ts-ul li::before {
   content: '';
   flex: none;
-  width: 1.4cqw;
-  height: 1.4cqw;
+  width: calc(1.4 * var(--u));
+  height: calc(1.4 * var(--u));
   background: var(--orange);
-  box-shadow: 0.4cqw 0.4cqw 0 #140c1c;
+  box-shadow: calc(0.4 * var(--u)) calc(0.4 * var(--u)) 0 #140c1c;
 }
 .ts-name {
   font-family: var(--title);
-  font-size: 6cqw;
+  font-size: calc(6 * var(--u));
   line-height: 1.2;
   color: #c96a1c;
-  text-shadow: 0.6cqw 0.6cqw 0 #140c1c;
+  text-shadow: calc(0.6 * var(--u)) calc(0.6 * var(--u)) 0 #140c1c;
   overflow-wrap: anywhere;
 }
 .ts-tag {
-  font-size: 4.4cqw;
-  margin-top: 2cqw;
+  font-size: calc(4.4 * var(--u));
+  margin-top: calc(2 * var(--u));
 }
 .ts-pill {
   display: inline-block;
-  margin-top: 3cqw;
+  margin-top: calc(3 * var(--u));
   background: var(--green);
-  border: 0.4cqw solid #140c1c;
-  padding: 0.8cqw 1.6cqw;
-  font-size: 3cqw;
+  border: calc(0.4 * var(--u)) solid #140c1c;
+  padding: calc(0.8 * var(--u)) calc(1.6 * var(--u));
+  font-size: calc(3 * var(--u));
 }
 .ts-steps {
   display: grid;
-  gap: 3cqw;
+  gap: calc(3 * var(--u));
   align-items: end;
   text-align: center;
 }
 .ts-steps .ts-art {
-  height: 17cqw;
+  height: calc(17 * var(--u));
   width: auto;
 }
 .ts-steps p {
-  margin-top: 1.6cqw;
+  margin-top: calc(1.6 * var(--u));
 }
 .ts-steps b {
   display: inline-grid;
   place-items: center;
-  width: 4.2cqw;
-  height: 4.2cqw;
+  width: calc(4.2 * var(--u));
+  height: calc(4.2 * var(--u));
   background: var(--orange);
-  border: 0.4cqw solid #140c1c;
+  border: calc(0.4 * var(--u)) solid #140c1c;
   font-family: var(--title);
   font-weight: 400;
-  font-size: 2cqw;
-  margin-right: 1cqw;
+  font-size: calc(2 * var(--u));
+  margin-right: calc(1 * var(--u));
 }
 .ts-cards {
   display: grid;
-  gap: 3cqw;
+  gap: calc(3 * var(--u));
 }
 .ts-card {
-  border: 0.5cqw solid #140c1c;
+  border: calc(0.5 * var(--u)) solid #140c1c;
   background: #fff;
-  padding: 2cqw;
-  box-shadow: 0.8cqw 0.8cqw 0 #140c1c;
+  padding: calc(2 * var(--u));
+  box-shadow: calc(0.8 * var(--u)) calc(0.8 * var(--u)) 0 #140c1c;
 }
 .ts-v {
   font-family: var(--title);
-  font-size: 4.4cqw;
+  font-size: calc(4.4 * var(--u));
   line-height: 1.3;
   color: #c96a1c;
 }
 .ts-calc {
   background: var(--green);
-  border: 0.5cqw solid #140c1c;
-  padding: 1.6cqw 2cqw;
+  border: calc(0.5 * var(--u)) solid #140c1c;
+  padding: calc(1.6 * var(--u)) calc(2 * var(--u));
 }
 .ts-tl {
   display: grid;
-  gap: 1.8cqw;
+  gap: calc(1.8 * var(--u));
 }
 .ts-tl > div {
   display: grid;
-  grid-template-columns: 22cqw 1fr;
-  gap: 2cqw;
+  grid-template-columns: calc(22 * var(--u)) 1fr;
+  gap: calc(2 * var(--u));
   align-items: baseline;
 }
 .ts-d {
   font-family: var(--title);
-  font-size: 2.2cqw;
+  font-size: calc(2.2 * var(--u));
   color: #c96a1c;
 }
 .ts-bars {
   display: grid;
-  gap: 2.4cqw;
+  gap: calc(2.4 * var(--u));
 }
 .ts-bar {
   display: grid;
-  grid-template-columns: 26cqw 1fr;
-  gap: 2cqw;
+  grid-template-columns: calc(26 * var(--u)) 1fr;
+  gap: calc(2 * var(--u));
   align-items: center;
 }
 .ts-bar > div {
   display: flex;
-  gap: 1.6cqw;
+  gap: calc(1.6 * var(--u));
   align-items: center;
 }
 .ts-bar i {
   display: block;
-  height: 5cqw;
-  min-width: 1.6cqw;
+  height: calc(5 * var(--u));
+  min-width: calc(1.6 * var(--u));
   background: var(--orange);
-  border: 0.4cqw solid #140c1c;
-  box-shadow: 0.6cqw 0.6cqw 0 #140c1c;
+  border: calc(0.4 * var(--u)) solid #140c1c;
+  box-shadow: calc(0.6 * var(--u)) calc(0.6 * var(--u)) 0 #140c1c;
 }
 .ts-bar span {
   white-space: nowrap;
 }
 .ts-fn {
-  font-size: 2.4cqw;
+  font-size: calc(2.4 * var(--u));
   color: #6d5fa3;
 }
 
@@ -252,6 +264,7 @@
   place-items: center;
 }
 .ts-stage .ts-frame {
+  --u: calc((min(100vw - 64px, (100vh - 220px) * 16 / 9) - 8px) / 100);
   width: min(100%, calc((100vh - 220px) * 16 / 9));
 }
 .ts-timebar {

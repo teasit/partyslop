@@ -18,6 +18,7 @@ game pads that can show the arena, too (`screen: 'helps'`). `pausable: false`, `
 | [`server/games/blast/bot.ts`](../../../server/games/blast/bot.ts)               | `botPad()`: the bot – danger map + breadth-first search (used by [`botbrain.ts`](../../../server/botbrain.ts))                                                                                                                     |
 | [`client/games/blast/sprites.ts`](../../../client/games/blast/sprites.ts)       | the pixel art (16 px tiles) drawn into canvases: the themes of the maps, crates, belts, teleporters, lava, item icons, bombs, flames, the mushroom cloud                                                                           |
 | [`client/games/blast/scene.ts`](../../../client/games/blast/scene.ts)           | `BlastStage`: one arena on the TV (PixiJS), players drawn as of now (`Predictor`), particles, shake                                                                                                                                |
+| [`client/games/blast/ground.ts`](../../../client/games/blast/ground.ts)         | `Ground`: floor, pillars and crates on a small canvas under the stage; only a tile that changes is painted again                                                                                                                   |
 | [`client/games/blast/host.ts`](../../../client/games/blast/host.ts)             | TV: intro, the round (one or two stages + rosters, countdown, clock, banners), the break                                                                                                                                           |
 | [`client/games/blast/player.ts`](../../../client/games/blast/player.ts)         | phone: the pad (`<pp-joystick>`, bomb + detonator buttons), kit HUD, ping, ⚙ pad settings, emote strip, vibration, ghost pad                                                                                                       |
 | [`client/games/blast/phoneview.tsx`](../../../client/games/blast/phoneview.tsx) | the arena on the phone: `PhoneStage` (the TV's stage with a camera on the own bomber) for the kit's `PhoneField`                                                                                                                   |
@@ -161,8 +162,10 @@ One PixiJS `Application` per arena (16 px tiles, scaled up pixelated). The roste
 and labels are DOM around and over the canvases. On the classic map arena A is warm sandstone with a
 gold frame, arena B cool slate with a silver frame; the other maps have a theme of their own
 (`themeOf`: factory steel with hazard stripes and green containers, space station navy with glowing
-lines, volcano basalt with embers) and the frame tells the arenas apart. The features lie on their
-own layer between floor and tiles and are animated: belts run, teleporters glow in the colour of
+lines, volcano basalt with embers) and the frame tells the arenas apart. Floor, pillars and crates
+stand still: they are a painted canvas under the transparent stage (`Ground`), so a TV with a weak
+graphics card has nothing to draw for them. Everything else is a sprite of one atlas (the avatars
+keep their own textures). The features lie at the bottom of the stage, under the items, and are animated: belts run, teleporters glow in the colour of
 their pair, lava bubbles. The top bar names the map. A bomber is a little body in the profile colour with the profile
 face as its head (`faceEl`, painted again once it has loaded); ghosts are transparent and bob.
 Every bomber is one sprite sheet (`paintBomber`: front/back × standing, two walking steps, dropping)
@@ -195,9 +198,9 @@ tiles, pickups, kills and being out. As a ghost the bomb button becomes 🎁 (on
 
 The switch, the box under the pad and the camera are the kit's
 ([`/js/ui/phoneview.js`](../../../client/js/ui/phoneview.tsx), shared with Schlangengrube; when it
-is on or off: `usePhoneView`). The game brings `PhoneStage`: `BlastStage` as on the TV, drawing the
-whole arena into its canvas, and a `FollowCam` that moves the canvas (`.bl-cam`, a CSS transform) so
-that the own bomber is in the middle of the screen – also at the border, where a clamped camera
+is on or off: `usePhoneView`). The game brings `PhoneStage`: `BlastStage` as on the TV and a
+`FollowCam` that moves the arena (`.bl-cam`, a CSS transform: the painted ground is just shifted; the
+stage's canvas is only as big as the screen and is moved along inside) so that the own bomber is in the middle of the screen – also at the border, where a clamped camera
 would put it under the thumbs. About 9 tiles fit into the height; a tile is a whole number of screen
 pixels per art pixel. The phones get 15 ticks a second; the `Predictor` walks them on in between, so
 a phone on a mobile network shows the arena as of now, too. `BlastStage.show(fx)` draws the effects

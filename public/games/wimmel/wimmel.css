@@ -19,11 +19,17 @@
 .wm-ring.wm-spot {
   stroke: var(--green);
   stroke-dasharray: none;
+}
+/* the ring pulses green – yellow: a yellow one over it that fades in and out (an animated stroke is
+   painted again in every frame, with the dimmed scene under it) */
+.wm-ring.wm-spot.wm-pulse {
+  stroke: var(--yellow);
+  opacity: 0;
   animation: wm-pulse 1s steps(2) infinite;
 }
 @keyframes wm-pulse {
   50% {
-    stroke: var(--yellow);
+    opacity: 1;
   }
 }
 .wm-scene .pm-marker.arrow {

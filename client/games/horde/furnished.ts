@@ -6,7 +6,7 @@
  *   prepareArena(map);                     // the intro: paints it while the rules are on the screen
  *   const arena = await takeArena(map);    // the stage: the prepared one, or a new one
  */
-import { Container, Sprite, Texture } from '/vendor/pixi.mjs';
+import { Particle, ParticleContainer, Sprite, Texture } from '/vendor/pixi.mjs';
 import { Atlas } from '/js/common/atlas.js';
 import { modelSprite } from '/js/common/model-sprites.js';
 import { coneCanvas, lightCanvas } from '/js/common/pixel-art.js';
@@ -74,13 +74,16 @@ export class Arena {
   /** things among the figures (sorted by zIndex) */
   objects: Sprite[] = [];
   /** over the dark: the torches, and the effects of the map */
-  torches = new Container();
+  torches = new ParticleContainer({
+    blendMode: 'add',
+    dynamicProperties: { position: true, rotation: true },
+  });
   fx = new FxPlayer();
   dark: boolean;
   private talls: Tall[] = [];
   private glows: Sprite[] = [];
   private holes = new Set<number>();
-  private lit: Sprite[] = [];
+  private lit: Particle[] = [];
   private textures = new Map<HTMLCanvasElement, Texture>();
   private pictures = new Map<Sprite, HTMLCanvasElement>();
   private things: Atlas;
@@ -157,10 +160,14 @@ export class Arena {
     return { sprite, left, right: left + pic.canvas.width, top: y - pic.ay, foot: y };
   }
 
-  private sprite(c: HTMLCanvasElement): Sprite {
+  private textureOf(c: HTMLCanvasElement): Texture {
     let t = this.textures.get(c);
     if (!t) this.textures.set(c, (t = Texture.from(c, true)));
-    return new Sprite(t);
+    return t;
+  }
+
+  private sprite(c: HTMLCanvasElement): Sprite {
+    return new Sprite(this.textureOf(c));
   }
 
   /** Is there a hole at this place (tiles)? */
@@ -177,19 +184,19 @@ export class Arena {
   shine(at: { x: number; y: number; aim: number }[]) {
     if (!this.dark) return;
     while (this.lit.length < at.length) {
-      const cone = this.sprite(coneCanvas(190, 0.95));
-      cone.anchor.set(0, 0.5);
-      cone.blendMode = 'add';
-      cone.alpha = 0.22;
-      this.torches.addChild(cone);
-      this.lit.push(cone);
+      const texture = this.textureOf(coneCanvas(190, 0.95));
+      this.lit.push(new Particle({ texture, anchorY: 0.5, alpha: 0.22 }));
     }
-    this.lit.forEach((cone, i) => {
-      const p = at[i];
-      cone.visible = !!p;
-      if (!p) return;
+    const { particleChildren: shown } = this.torches;
+    if (shown.length !== at.length) {
+      shown.splice(0, shown.length, ...this.lit.slice(0, at.length));
+      this.torches.update();
+    }
+    at.forEach((p, i) => {
+      const cone = this.lit[i];
       // it starts in front of the player: four lamps on one avatar would bleach it
-      cone.position.set(p.x + Math.cos(p.aim) * 16, p.y + Math.sin(p.aim) * 16);
+      cone.x = p.x + Math.cos(p.aim) * 16;
+      cone.y = p.y + Math.sin(p.aim) * 16;
       cone.rotation = p.aim;
     });
   }

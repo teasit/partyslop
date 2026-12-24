@@ -34,8 +34,8 @@ import {
   type World,
 } from '/shared/games/tanks.js';
 import { BustSprite } from '/js/common/bust.js';
-import { Battlefield, type Look } from './scene.js';
-import { loadThings, paintGun, paintVehicle, S } from './vehicles.js';
+import { Battlefield, type Look, type Overlay } from './scene.js';
+import { loadThings, loadedThings, paintGun, paintVehicle, S } from './vehicles.js';
 import { Top, WEAPON_ICON, Wind } from './host.js';
 import type { PlayerApi } from '/js/common/api.js';
 
@@ -98,8 +98,13 @@ function VehiclePick({ api, vehicle }: { api: Api; vehicle: Vehicle }) {
     const color = me?.color || '#ff4f9a';
     const bust = new BustSprite(me, { react: false });
     let time = 0;
-    // again and again: the driver breathes, and pictures (hats, vehicles) come in late
+    let shown = '';
+    // looked at again and again: the driver breathes, and pictures (hats, vehicles) come in late
     const paint = () => {
+      bust.sprite.tick(time);
+      const now = `${bust.sprite.version} ${!!loadedThings()}`;
+      if (now === shown) return;
+      shown = now;
       for (const v of VEHICLES) {
         const c = pics.current[v]?.getContext('2d');
         if (!c) continue;
@@ -460,7 +465,7 @@ function Play({ data: x, api }: Props<'play'>) {
   // wheel / + − ⟲ to zoom, drag to look around; a tap marks the spot for a strike from above (or
   // where to teleport to). My aiming guide and marks are drawn on top of it (only here).
   const field = useRef<Battlefield | null>(null);
-  const overlayFn = useRef<(mc: CanvasRenderingContext2D) => void>(() => {});
+  const overlay = useRef<Overlay | null>(null);
   useLayoutEffect(() => {
     const first = cur.current;
     const looks: Look[] = first.tanks.map((tk) => {
@@ -474,11 +479,15 @@ function Play({ data: x, api }: Props<'play'>) {
       crates: first.crates,
       wind: first.wind,
       now: () => api.serverNow(),
-      overlay: (mc) => overlayFn.current(mc),
+      overlay: {
+        own: () => overlay.current!.own(),
+        seen: () => overlay.current!.seen(),
+        paint: (mc) => overlay.current!.paint(mc),
+      },
     });
     field.current = f;
-    const c = f.canvas;
-    c.className = 'tk-map';
+    const c = f.el;
+    c.classList.add('tk-map');
     const zoom = new ZoomView(c, { cls: 'tk-zoom' });
     mapBox.current!.prepend(zoom.wrap);
     zoom.wrap.addEventListener('click', (e) => {
@@ -503,18 +512,17 @@ function Play({ data: x, api }: Props<'play'>) {
     field.current?.follow(x);
   }, [x]);
 
-  // ---- my aiming guide and marks, over the battlefield (every frame)
-  overlayFn.current = (mc) => {
-    const x = cur.current;
+  // ---- my aiming guide and marks, over the battlefield (whenever they change)
+  const aiming = () => !!me()?.alive && cur.current.phase === 'aim' && myGo();
+  const mySprite = () => field.current?.tanks.find((s) => s.look.pid === cur.current.me);
+  const paintMarks = (mc: CanvasRenderingContext2D) => {
     const wd = a.world;
     const W = wd.w;
     const H = wd.h;
     const mine = me();
     const radial = wd.planets.length > 0;
-    const mineAims = !!mine?.alive && x.phase === 'aim' && myGo();
-    // my barrel follows my fingers at once (the server's echo comes later)
-    const spr = field.current?.tanks.find((s) => s.look.pid === x.me);
-    if (spr && mineAims) spr.angle = a.angle;
+    const mineAims = aiming();
+    const spr = mySprite();
     /** a line that fades out along points */
     const fade = (pts: [number, number][], color: string) => {
       mc.strokeStyle = color;
@@ -595,6 +603,20 @@ function Play({ data: x, api }: Props<'play'>) {
       for (let i = 0; i < 4; i++) mc.fillRect(ax - 4 + i, ay + i, 9 - i * 2, 1);
     }
   };
+  overlay.current = {
+    // my barrel follows my fingers at once (the server's echo comes later)
+    own: () => (aiming() ? { pid: cur.current.me, angle: a.angle } : null),
+    seen: () => {
+      const mine = me();
+      const spr = mySprite();
+      return [
+        ...[aiming(), a.angle, a.power, a.weapon, a.tx, a.ty, a.dir, a.world],
+        ...[mine?.x, mine?.y, mine?.rot],
+        ...[spr?.alive, spr?.dx, spr?.dy, spr?.rot],
+      ];
+    },
+    paint: paintMarks,
+  };
 
   // ---- keyboard (computers)
   const keys = (e: KeyboardEvent) => {
@@ -639,6 +661,7 @@ function Play({ data: x, api }: Props<'play'>) {
     const c = cur.current;
     if (e.e === 'aim') {
       // everybody's position and barrel (and how far I drove)
+      const { driven } = a;
       e.t.forEach(([x10, y10, rot, ang], i: number) => {
         const tk = c.tanks[i];
         if (!tk || !tk.alive) return;
@@ -653,7 +676,8 @@ function Play({ data: x, api }: Props<'play'>) {
       // the battlefield drives them along (smoothly, as on the TV) – my barrel stays mine (overlay)
       field.current?.aim(e.t);
       if (fuelLeft() <= 0 && a.driveDir) drive(0);
-      redraw();
+      // (the pad shows my fuel, the rest is on the map)
+      if (a.driven !== driven) redraw();
       return;
     }
     if (e.e === 'crate') {

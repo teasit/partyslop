@@ -17,6 +17,7 @@ import {
 } from '/shared/games/epochen.js';
 import { rng } from '/shared/rng.js';
 import {
+  abgr,
   basePix,
   canvas,
   turretPix,
@@ -51,23 +52,20 @@ export function backdrop(dusk: boolean): HTMLCanvasElement {
   cv.height = H;
   const g = cv.getContext('2d')!;
   const img = g.createImageData(W, H);
-  const d = img.data;
+  const px = new Uint32Array(img.data.buffer);
   const put = (x: number, y: number, c: Rgb) => {
     if (x < 0 || y < 0 || x >= W || y >= H) return;
-    const i = (y * W + x) * 4;
-    d[i] = c[0];
-    d[i + 1] = c[1];
-    d[i + 2] = c[2];
-    d[i + 3] = 255;
+    px[y * W + x] = abgr(c);
   };
   const rnd = rng(dusk ? 9 : 4);
   const top: Rgb = dusk ? [34, 30, 66] : [86, 146, 222];
   const bot: Rgb = dusk ? [248, 160, 104] : [206, 232, 244];
-  for (let y = 0; y < H; y++)
-    for (let x = 0; x < W; x++) {
-      const t = Math.min(y / GY, 1);
-      put(x, y, lerp(top, bot, Math.round(t * 10 + ((x + y) % 2) * 0.5) / 10));
-    }
+  for (let y = 0; y < H; y++) {
+    // a row has two colours, in turns
+    const t = Math.min(y / GY, 1) * 10;
+    const row = [lerp(top, bot, Math.round(t) / 10), lerp(top, bot, Math.round(t + 0.5) / 10)];
+    for (let x = 0; x < W; x++) put(x, y, row[(x + y) % 2]);
+  }
   const [sx, sy] = dusk ? [480, 60 + UP] : [150, 40 + UP / 2];
   for (let x = sx - 14; x <= sx + 14; x++)
     for (let y = sy - 14; y <= sy + 14; y++) {
@@ -84,11 +82,12 @@ export function backdrop(dusk: boolean): HTMLCanvasElement {
   ]) {
     cy += UP / 2;
     const col: Rgb = dusk ? [226, 170, 160] : PALETTE.x;
+    const shade = lerp(col, bot, 0.3);
     const disc = (ox: number, oy: number, r: number, ry: number) => {
       for (let x = Math.floor(ox - r - 1); x < ox + r + 2; x++)
         for (let y = Math.floor(oy - ry - 1); y < oy + ry + 2; y++)
           if (((x - ox) / (r + 0.4)) ** 2 + ((y - oy) / (ry + 0.4)) ** 2 <= 1)
-            put(x, y, y > cy + 3 ? lerp(col, bot, 0.3) : col);
+            put(x, y, y > cy + 3 ? shade : col);
     };
     for (let i = 0; i < 5; i++)
       disc(
@@ -98,7 +97,7 @@ export function backdrop(dusk: boolean): HTMLCanvasElement {
         Math.floor(w / 9) + 3,
       );
     for (let x = cx - 6; x < cx + w + 6; x++)
-      for (let y = cy + 2; y < cy + 6; y++) put(x, y, y > cy + 3 ? lerp(col, bot, 0.3) : col);
+      for (let y = cy + 2; y < cy + 6; y++) put(x, y, y > cy + 3 ? shade : col);
   }
   // two ridges
   const ridge = (
@@ -130,10 +129,11 @@ export function backdrop(dusk: boolean): HTMLCanvasElement {
   const tint = (c: Rgb): Rgb => (dusk ? lerp(c, [60, 40, 90], 0.35) : c);
   const hillY = (x: number) =>
     Math.floor(GY - 14 - 6 * Math.sin(x / 41) - 4 * Math.sin(x / 13 + 2));
+  const [hill, crest] = [tint(PALETTE.e2), tint(PALETTE.e)];
   for (let x = 0; x < W; x++) {
     const h = hillY(x);
-    for (let y = h; y < GY; y++) put(x, y, tint(PALETTE.e2));
-    put(x, h, tint(PALETTE.e));
+    for (let y = h; y < GY; y++) put(x, y, hill);
+    put(x, h, crest);
   }
   for (let i = 0; i < 46; i++) {
     const x = Math.floor(rnd() * W);
@@ -212,10 +212,19 @@ const SHOT_LOOK: { color: number; size: number; beam: boolean; arc: number }[][]
 
 interface ShownUnit {
   sprite: Sprite;
-  bar: Graphics;
+  /** size of its picture */
+  w: number;
+  h: number;
+  /** 1 walks right, -1 left */
+  dir: 1 | -1;
   x: number;
   target: number;
   row: UnitRow;
+  /** it stands behind so many troops on the same spot */
+  pile: number;
+  /** its place in the drawing order of its team, higher in front */
+  front: number;
+  /** the last tick it was in */
   seen: number;
 }
 
@@ -243,25 +252,117 @@ interface Puff {
   size: number;
 }
 
+interface Quad {
+  sprite: Sprite;
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  color: number;
+  alpha: number;
+  angle: number;
+}
+
+/**
+ * Rectangles that are new in every frame (health bars, shots, puffs): one white pixel each,
+ * stretched and tinted, from a pool that only grows. They go into the same draw call as the troops,
+ * and no geometry is built for them. `begin()`, `rect()` …, `end()`: true if anything looks different.
+ */
+class Quads extends Container {
+  quads: Quad[] = [];
+  used = 0;
+  shown = 0;
+  changed = false;
+
+  begin() {
+    this.used = 0;
+    this.changed = false;
+  }
+
+  /** `angle`: turned around (x, y) */
+  rect(x: number, y: number, w: number, h: number, color: number, alpha = 1, angle = 0) {
+    let q = this.quads[this.used++];
+    if (!q) {
+      const sprite = new Sprite(Texture.WHITE);
+      q = { sprite, x: 0, y: 0, w: 1, h: 1, color: 0xffffff, alpha: 1, angle: 0 };
+      this.quads.push(q);
+      this.addChild(sprite);
+      this.changed = true;
+    }
+    const s = q.sprite;
+    if (q.x !== x || q.y !== y) {
+      s.position.set((q.x = x), (q.y = y));
+      this.changed = true;
+    }
+    if (q.w !== w || q.h !== h) {
+      s.scale.set((q.w = w), (q.h = h));
+      this.changed = true;
+    }
+    if (q.angle !== angle) {
+      s.rotation = q.angle = angle;
+      this.changed = true;
+    }
+    if (q.color !== color) {
+      s.tint = q.color = color;
+      this.changed = true;
+    }
+    if (q.alpha !== alpha) {
+      s.alpha = q.alpha = alpha;
+      this.changed = true;
+    }
+  }
+
+  /** a straight line, `th` thick */
+  line(x0: number, y0: number, x1: number, y1: number, th: number, color: number) {
+    const dx = x1 - x0;
+    const dy = y1 - y0;
+    const len = Math.hypot(dx, dy);
+    if (!len) return;
+    const k = th / 2 / len;
+    this.rect(x0 + dy * k, y0 - dx * k, len, th, color, 1, Math.atan2(dy, dx));
+  }
+
+  end(): boolean {
+    // the rest of the last frame has no size: hiding it would make Pixi sort out its batches again
+    for (let i = this.used; i < this.shown; i++) {
+      const q = this.quads[i];
+      q.sprite.scale.set((q.w = 0), (q.h = 0));
+      this.changed = true;
+    }
+    this.shown = this.used;
+    return this.changed;
+  }
+}
+
 export class EpochenStage extends Stage2D {
   bg = new Sprite();
   bases = [new Sprite(), new Sprite()];
   turrets: Sprite[][] = [[], []];
   pips = new Graphics();
-  unitLayer = new Container();
-  fx = new Graphics();
+  /** the troops of each team; the health bars lie over the red ones and under the blue ones */
+  troops = [new Container(), new Container()];
+  bars = new Quads();
+  fx = new Quads();
   units = new Map<number, ShownUnit>();
+  /** the troops of each team from back to front */
+  order: ShownUnit[][] = [[], []];
   tex = new Map<string, Texture>();
   flights: Flight[] = [];
   puffs: Puff[] = [];
   colors: string[];
   baseKey = ['', ''];
+  teamsKey = '';
   dusk: boolean | null = null;
   shake = [0, 0];
   hp: [number, number] | null = null;
   time = 0;
+  tickN = 0;
   pending: (() => void)[] = [];
   ok = false;
+  /** something other than the troops changed since the last frame */
+  dirty = true;
+  /** runs before every frame (the ticks that are due) */
+  before: (() => void) | null = null;
 
   constructor(parent: HTMLElement, colors: string[]) {
     super(parent, { width: W, height: H, cls: 'ep-canvas' });
@@ -278,8 +379,7 @@ export class EpochenStage extends Stage2D {
         this.turrets[team].push(s);
         this.app.stage.addChild(s);
       }
-    this.app.stage.addChild(this.pips, this.unitLayer, this.fx);
-    this.unitLayer.sortableChildren = true;
+    this.app.stage.addChild(this.pips, this.troops[1], this.bars, this.troops[0], this.fx);
     for (const f of this.pending.splice(0)) f();
   }
 
@@ -299,13 +399,20 @@ export class EpochenStage extends Stage2D {
     return t;
   }
 
-  once(key: string, d: Pix, color: string, mirror: boolean): Texture {
-    return this.texture(key, () => canvas(d, color, mirror));
+  once(key: string, d: () => Pix, color: string, mirror: boolean): Texture {
+    return this.texture(key, () => canvas(d(), color, mirror));
   }
 
   /** The bases, their turrets and the time of day follow the teams. */
   setTeams(teams: TeamInfo[]) {
     this.whenReady(() => {
+      // it comes twice a second with the gold: mostly nothing to see here
+      const look = JSON.stringify(
+        teams.map((t) => [t.age, t.commanders.map((c) => [c.slot, c.turret])]),
+      );
+      if (look === this.teamsKey) return;
+      this.teamsKey = look;
+      this.dirty = true;
       const top = Math.max(...teams.map((t) => t.age));
       const dusk = top >= 3;
       if (dusk !== this.dusk) {
@@ -338,13 +445,9 @@ export class EpochenStage extends Stage2D {
             s.visible = false;
             continue;
           }
+          const { age } = c.turret;
           s.visible = true;
-          s.texture = this.once(
-            `tur:${team}:${c.turret.age}`,
-            turretPix(c.turret.age),
-            color,
-            mirror,
-          );
+          s.texture = this.once(`tur:${team}:${age}`, () => turretPix(age), color, mirror);
           const lx = SLOT_X - 2;
           s.x = team === 0 ? lx : W - BASE_W + (BASE_W - lx - 34);
           s.y = BASE_Y + SLOT_Y[slot] - 27;
@@ -380,31 +483,46 @@ export class EpochenStage extends Stage2D {
   }
 
   apply(t: EpochenTick) {
-    const now = this.time;
+    const now = ++this.tickN;
+    // ranged troops stack on one spot: the pile fans out backwards and up a little
+    const spots = new Map<number, number>();
     for (const row of t.u) {
       const [id, team, kind, age, x10] = row;
       let u = this.units.get(id);
       const x = x10 / 10;
       if (!u) {
-        const sprite = new Sprite(
-          this.once(`u:${team}:${age}:${kind}`, unitPix(age, kind), this.colors[team], team === 1),
+        const texture = this.once(
+          `u:${team}:${age}:${kind}`,
+          () => unitPix(age, kind),
+          this.colors[team],
+          team === 1,
         );
+        const sprite = new Sprite(texture);
         sprite.anchor.set(0.5, 1);
-        const bar = new Graphics();
-        u = { sprite, bar, x, target: x, row, seen: now };
-        this.unitLayer.addChild(sprite, bar);
+        const { width: w, height: h } = texture;
+        const dir = team === 0 ? 1 : -1;
+        u = { sprite, w, h, dir, x, target: x, row, pile: 0, front: 0, seen: now };
+        this.troops[team].addChild(sprite);
+        const line = this.order[team];
+        sprite.zIndex = (line.at(-1)?.sprite.zIndex ?? 0) + 1;
+        line.push(u);
         this.units.set(id, u);
       }
       u.target = x;
       u.row = row;
       u.seen = now;
+      const spot = Math.round(x) * 2 + team;
+      u.pile = spots.get(spot) ?? 0;
+      spots.set(spot, u.pile + 1);
     }
     for (const [id, u] of this.units)
       if (u.seen !== now) {
-        this.burst(u.x, GY - u.sprite.height / 2, u.row[1] === 0 ? 0xc8d0ff : 0xffd0c0, 8);
+        this.burst(u.x, GY - u.h / 2, u.dir === 1 ? 0xc8d0ff : 0xffd0c0, 8);
         u.sprite.destroy();
-        u.bar.destroy();
         this.units.delete(id);
+        const line = this.order[u.row[1]];
+        line.splice(line.indexOf(u), 1);
+        this.dirty = true;
       }
     // shots
     for (const [team, from, to, what, age] of t.s) {
@@ -473,56 +591,86 @@ export class EpochenStage extends Stage2D {
     return [x / W, y / H];
   }
 
-  override frame(dt: number) {
-    this.time += dt;
-    const k = Math.min(1, dt * 10);
-    // ranged troops stack on one spot: the pile fans out backwards and up a little
-    const pile = new Map<ShownUnit, number>();
-    const spots = new Map<string, number>();
-    for (const u of [...this.units.values()].sort((a, b) => a.row[0] - b.row[0])) {
-      const spot = `${u.row[1]}:${Math.round(u.target)}`;
-      const n = spots.get(spot) ?? 0;
-      spots.set(spot, n + 1);
-      pile.set(u, n);
+  /** Troops change places in the drawing order now and then: whoever is further ahead lies on top. */
+  sortTroops(): boolean {
+    let any = false;
+    for (const line of this.order) {
+      let moved = false;
+      // nearly always in order already
+      for (let i = 1; i < line.length; i++) {
+        const u = line[i];
+        let j = i;
+        for (; j > 0 && line[j - 1].front > u.front; j--) line[j] = line[j - 1];
+        if (j === i) continue;
+        line[j] = u;
+        moved = true;
+      }
+      if (!moved) continue;
+      any = true;
+      line.forEach((u, i) => (u.sprite.zIndex = i));
     }
+    return any;
+  }
+
+  override frame(dt: number) {
+    this.before?.();
+    this.time += dt;
+    let changed = this.dirty;
+    this.dirty = false;
+    const k = Math.min(1, dt * 10);
+    const { bars, fx } = this;
+    bars.begin();
     for (const [id, u] of this.units) {
       u.x += (u.target - u.x) * k;
+      const { sprite: s, dir, pile: n } = u;
       const flags = u.row[6];
       const fighting = (flags & U_FIGHT) !== 0;
-      const dir = u.row[1] === 0 ? 1 : -1;
       const bob = fighting ? 0 : Math.abs(Math.sin(this.time * 9 + id)) * 1.5;
       const lunge = fighting ? Math.max(0, Math.sin(this.time * 7 + id)) * 2 * dir : 0;
       // the n-th troop on a spot: 3 px further back per troop in rows of four, a row 3 px higher
-      const n = pile.get(u) ?? 0;
       const ox = -dir * (n % 4) * 3;
       const oy = Math.min(3, Math.floor(n / 4)) * 3;
-      u.sprite.x = Math.round(u.x + ox + lunge);
-      u.sprite.y = Math.round(GY + 2 - bob - oy);
-      u.sprite.zIndex = Math.round(u.x * (u.row[1] === 0 ? 1 : -1)) - n;
-      u.sprite.tint = flags & U_HURT ? 0xff9090 : 0xffffff;
+      const x = Math.round(u.x + ox + lunge);
+      const y = Math.round(GY + 2 - bob - oy);
+      if (s.x !== x || s.y !== y) {
+        s.position.set(x, y);
+        changed = true;
+      }
+      u.front = Math.round(u.x * dir) - n;
+      const tint = flags & U_HURT ? 0xff9090 : 0xffffff;
+      if (s.tint !== tint) {
+        s.tint = tint;
+        changed = true;
+      }
       const hp = u.row[5];
-      const g = u.bar;
-      g.clear();
       if (hp < 100) {
-        const w = Math.max(8, Math.round(u.sprite.width * 0.5));
+        const w = Math.max(8, Math.round(u.w * 0.5));
         const x0 = Math.round(u.x + ox - w / 2);
-        const y0 = Math.round(GY - u.sprite.height - 3 - oy);
-        g.rect(x0, y0, w, 2).fill(0x1a1626);
-        g.rect(x0, y0, Math.max(1, Math.round((w * hp) / 100)), 2).fill(
-          u.row[1] === 0 ? 0x6fdc4a : 0x6fdc4a,
-        );
+        const y0 = Math.round(GY - u.h - 3 - oy);
+        bars.rect(x0, y0, w, 2, 0x1a1626);
+        bars.rect(x0, y0, Math.max(1, Math.round((w * hp) / 100)), 2, 0x6fdc4a);
       }
     }
+    if (bars.end()) changed = true;
+    if (this.sortTroops()) changed = true;
     for (const team of [0, 1]) {
-      const b = this.bases[team];
       this.shake[team] = Math.max(0, this.shake[team] - dt);
       const off = this.shake[team] > 0 ? Math.round((Math.random() - 0.5) * 3) : 0;
-      b.x = (team === 0 ? 0 : W - BASE_W) + off;
+      const x = (team === 0 ? 0 : W - BASE_W) + off;
+      if (this.bases[team].x === x) continue;
+      this.bases[team].x = x;
+      changed = true;
     }
-    // shots and puffs
-    const g = this.fx;
-    g.clear();
-    this.flights = this.flights.filter((f) => {
+    fx.begin();
+    this.moveFlights(dt);
+    this.movePuffs(dt);
+    return fx.end() || changed;
+  }
+
+  /** The shots in the air; one that arrives bursts. */
+  moveFlights(dt: number) {
+    let left = 0;
+    for (const f of this.flights) {
       f.t += dt;
       const p = Math.min(1, f.t / f.dur);
       const x = f.x0 + (f.x1 - f.x0) * p;
@@ -531,26 +679,27 @@ export class EpochenStage extends Stage2D {
         const q = Math.max(0, p - 0.25);
         const bx = f.x0 + (f.x1 - f.x0) * q;
         const by = f.y0 + (f.y1 - f.y0) * q - Math.sin(q * Math.PI) * f.arc;
-        g.moveTo(bx, by).lineTo(x, y).stroke({ width: f.size, color: f.color });
-      } else g.rect(Math.round(x) - 1, Math.round(y) - 1, f.size, f.size).fill(f.color);
-      if (p >= 1) {
+        this.fx.line(bx, by, x, y, f.size, f.color);
+      } else this.fx.rect(Math.round(x) - 1, Math.round(y) - 1, f.size, f.size, f.color);
+      if (p >= 1)
         this.burst(f.x1, f.y1, f.color === 0x2a2c3e ? 0xffa030 : f.color, f.size >= 3 ? 6 : 2, 0.3);
-        return false;
-      }
-      return true;
-    });
-    this.puffs = this.puffs.filter((q) => {
+      else this.flights[left++] = f;
+    }
+    this.flights.length = left;
+  }
+
+  movePuffs(dt: number) {
+    let left = 0;
+    for (const q of this.puffs) {
       q.t += dt;
       q.x += q.vx * dt;
       q.y += q.vy * dt;
       q.vy += 120 * dt;
-      if (q.t >= q.life) return false;
-      g.rect(Math.round(q.x), Math.round(q.y), q.size, q.size).fill({
-        color: q.color,
-        alpha: 1 - q.t / q.life,
-      });
-      return true;
-    });
+      if (q.t >= q.life) continue;
+      this.fx.rect(Math.round(q.x), Math.round(q.y), q.size, q.size, q.color, 1 - q.t / q.life);
+      this.puffs[left++] = q;
+    }
+    this.puffs.length = left;
   }
 
   override destroy() {

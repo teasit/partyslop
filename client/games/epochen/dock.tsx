@@ -2,8 +2,9 @@ import { useLayoutEffect, useRef } from 'preact/hooks';
 import type { ComponentChildren } from 'preact';
 import { AGES, LAST_AGE, PINGS, ROLES, type Me, type Role } from '/shared/games/epochen.js';
 import { canvas, turretPix, unitPix, type Pix } from './sprites.js';
-import { ROLE_ICON } from './host.js';
-import { PING_ICON } from './player.js';
+import { barStyle } from '/js/ui/time.js';
+import { ROLE_ICON } from './roles.js';
+import { PING_ICON, Refill } from './player.js';
 import type { PlayerApi } from '/js/common/api.js';
 
 type T = PlayerApi['t'];
@@ -88,8 +89,7 @@ export function RoleDock({
 export function Dock({
   me,
   color,
-  refill,
-  specialLeft,
+  specialWait,
   specialReady,
   askWait,
   act,
@@ -98,8 +98,8 @@ export function Dock({
 }: {
   me: Me;
   color: string;
-  refill: number;
-  specialLeft: number;
+  /** whole seconds, 0: over */
+  specialWait: number;
   specialReady: boolean;
   askWait: number;
   act: (i: number) => void;
@@ -128,9 +128,7 @@ export function Dock({
             <span class={i < me.stacks ? 'ep-stack on' : 'ep-stack'} />
           ))}
         </div>
-        <div class="ep-refill">
-          <div style={{ width: `${refill * 100}%` }} />
-        </div>
+        <Refill at={me.refillAt} ms={me.refillMs} />
       </div>
       <div class="ep-group troops">
         {(['melee', 'ranged'] as const).map((kind, i) => (
@@ -151,7 +149,7 @@ export function Dock({
           off={!specialReady}
           art={unit(2)}
           name={t(`epochen.unit.${age}.special`)}
-          cost={specialLeft > 0 ? `${Math.ceil(specialLeft / 1000)} s` : price(me.specialPrice)}
+          cost={specialWait > 0 ? `${specialWait} s` : price(me.specialPrice)}
           act={act}
         />
       </div>
@@ -195,13 +193,13 @@ export function Dock({
           name={`⏫ ${t(`epochen.age.${AGES[me.age + 1]}`)}`}
           cost={
             askWait > 0
-              ? t('epochen.player.ageupWait', { s: Math.ceil(askWait / 1000) })
+              ? t('epochen.player.ageupWait', { s: askWait })
               : t('epochen.player.ageupAsk')
           }
           act={act}
         >
           <div class="ep-bar gold">
-            <div style={{ width: `${Math.min(100, (me.teamGold / me.ageUpPrice) * 100)}%` }} />
+            <div style={barStyle(me.teamGold / me.ageUpPrice)} />
             <span>{t('epochen.player.teamGold', { n: me.teamGold, p: me.ageUpPrice })}</span>
           </div>
         </Card>

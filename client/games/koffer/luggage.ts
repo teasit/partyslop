@@ -7,11 +7,12 @@ export const C = 16;
 type G = CanvasRenderingContext2D;
 type Paint = (g: G, tag: boolean) => void;
 
-export function sheet(w: number, h: number): [HTMLCanvasElement, G] {
+/** A canvas; `opaque`: every pixel gets painted, so the page below never shines through. */
+export function sheet(w: number, h: number, opaque = false): [HTMLCanvasElement, G] {
   const c = document.createElement('canvas');
   c.width = w;
   c.height = h;
-  const g = c.getContext('2d')!;
+  const g = c.getContext('2d', { alpha: !opaque })!;
   g.imageSmoothingEnabled = false;
   return [c, g];
 }

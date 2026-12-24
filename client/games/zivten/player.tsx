@@ -121,19 +121,61 @@ function Roles({ data: d, api }: Props<'roles'>) {
 
 // ------------------------------------------------------------------ in the streets
 
+/**
+ * What my character can do where it stands. `sig` is the same as long as no button changes: only
+ * then the screen is rendered again – the streets themselves are drawn by scene.ts.
+ */
+function reach(d: V<'play'>, tick: PhoneTick | null, api: Api) {
+  const now = api.serverNow();
+  const me = tick && { x: tick.me[0] / 100, y: tick.me[1] / 100 };
+  const near = (at: { x: number; y: number }, r = USE_RANGE) => !!me && dist(me, at) <= r;
+  const goals = goalsOf(d);
+  const lieLow = secs(api, d.blockAt);
+  const hungry = BUYERS.filter((id) => now >= (d.soldAt[id] ?? 0));
+  const goal = goals.find((x) =>
+    x.npc ? !lieLow && near(npcAt(x.npc, now), NPC_RANGE) : near(STATIONS[x.at]),
+  );
+  const can = {
+    inGully: tick?.gully != null,
+    fix: fixStops(d.sab).find((x) => near(STATIONS[x.at])),
+    goal,
+    hungry,
+    buyer: hungry.find((id) => id !== goal?.npc && near(npcAt(id, now), NPC_RANGE)),
+    gully: GULLIES.some((g) => near(g, GULLY_RANGE)),
+    button: near(BUTTON),
+    bust: tick?.bust != null,
+    report: !!tick?.report,
+    /** seconds on the buttons */
+    lieLow,
+    meetWait: secs(api, d.meetAt),
+    bustWait: secs(api, d.bustAt),
+    // the radio's and the raid's
+    others: [d.sabAt, d.sab?.endsAt ?? 0].map((at) => secs(api, at)),
+  };
+  return { ...can, sig: JSON.stringify(can) };
+}
+const goalsOf = (d: V<'play'>) =>
+  d.tasks.flatMap(({ id, step }, i) => {
+    const stop = stopsOf(id)[step];
+    return stop ? [{ i, id, ...stop }] : [];
+  });
+
 type Open = { game: MiniGame; title: string; win: (art?: Art) => void };
 
 function Play({ data: d, api }: Props<'play'>) {
   const { t } = api;
   const street = useRef<Street | null>(null);
-  const [tick, setTick] = useState<PhoneTick | null>(null);
+  const tick = useRef<PhoneTick | null>(null);
+  const [, render] = useState(0);
+  const can = reach(d, tick.current, api);
   const [open, setOpen] = useState<Open | null>(null);
   const [toast, setToast] = useState<{ n: number; text: string; bad: boolean } | null>(null);
   const say = (text: string, bad: boolean) => setToast((x) => ({ n: (x?.n ?? 0) + 1, text, bad }));
   useGameEvent<ZivtenPlayerEvent>((e) => {
     if (e.e === 'tick') {
       street.current?.push(e);
-      setTick(e);
+      tick.current = e;
+      if (d.fate === 'free' && reach(d, e, api).sig !== can.sig) render((n) => n + 1);
     } else if (e.e === 'busted') {
       setOpen(null);
       api.vibrate([300, 100, 300]);
@@ -177,7 +219,7 @@ function Play({ data: d, api }: Props<'play'>) {
   return (
     <>
       {d.fate === 'free' ? (
-        <Streets {...{ d, api, tick, street, startTask, startFix, startSale }} busy={!!open} />
+        <Streets {...{ d, api, can, street, startTask, startFix, startSale }} busy={!!open} />
       ) : (
         <Cell {...{ d, api, startTask }} />
       )}
@@ -283,7 +325,7 @@ function Radio({ d, api }: { d: V<'play'>; api: Api }) {
 function Streets({
   d,
   api,
-  tick,
+  can,
   street,
   busy,
   startTask,
@@ -292,7 +334,7 @@ function Streets({
 }: {
   d: V<'play'>;
   api: Api;
-  tick: PhoneTick | null;
+  can: ReturnType<typeof reach>;
   street: { current: Street | null };
   busy: boolean;
   startTask: (i: number) => void;
@@ -319,7 +361,7 @@ function Streets({
   useLayoutEffect(() => {
     const s = new Street(
       pad.current!,
-      paintMap((r) => t(`zivten.room.${r}`)),
+      () => paintMap((r) => t(`zivten.room.${r}`)),
       d.order.map((pid) => {
         const p = api.player(pid);
         return {
@@ -345,12 +387,10 @@ function Streets({
   // a mini game is open: stand still
   useEffect(() => {
     if (busy) stick.setValue(0, 0);
+    street.current!.busy = busy;
   }, [busy]);
 
-  const goals = d.tasks.flatMap(({ id, step }, i) => {
-    const stop = stopsOf(id)[step];
-    return stop ? [{ i, id, ...stop }] : [];
-  });
+  const goals = goalsOf(d);
   const fixes = fixStops(d.sab);
   useLayoutEffect(() => {
     const s = street.current!;
@@ -364,29 +404,19 @@ function Streets({
     s.walls = d.walls;
   }, [d]);
 
-  const now = api.serverNow();
-  const hungry = BUYERS.filter((id) => now >= (d.soldAt[id] ?? 0));
+  const { inGully, fix, goal, hungry, buyer, lieLow, meetWait } = can;
   useLayoutEffect(() => {
     street.current!.hungry = new Set(hungry);
   }, [hungry.join()]);
 
-  const me = tick && { x: tick.me[0] / 100, y: tick.me[1] / 100 };
-  const near = (at: { x: number; y: number }, r = USE_RANGE) => !!me && dist(me, at) <= r;
-  const inGully = tick?.gully != null;
-  const fix = fixes.find((x) => near(STATIONS[x.at]));
-  const lieLow = secs(api, d.blockAt);
-  const goal = goals.find((x) =>
-    x.npc ? !lieLow && near(npcAt(x.npc, now), NPC_RANGE) : near(STATIONS[x.at]),
-  );
-  const buyer = hungry.find((id) => id !== goal?.npc && near(npcAt(id, now), NPC_RANGE));
   const sale = () => buyer && !busy && !inGully && !lieLow && startSale(buyer);
   const use = () => {
     if (busy || inGully) return;
     if (fix && d.sab) startFix(fix.at, fix.game, d.sab.k);
     else if (goal) startTask(goal.i);
   };
-  const bust = () => !busy && tick?.bust != null && api.send({ a: 'bust' });
-  const report = () => !busy && tick?.report && api.send({ a: 'report' });
+  const bust = () => !busy && can.bust && api.send({ a: 'bust' });
+  const report = () => !busy && can.report && api.send({ a: 'report' });
   const keys = useRef({ use, bust, report, sale });
   keys.current = { use, bust, report, sale };
   useEffect(() => {
@@ -401,7 +431,6 @@ function Streets({
     return () => removeEventListener('keydown', f);
   }, []);
   const left = useMount<HTMLDivElement>(stick);
-  const meetWait = secs(api, d.meetAt);
 
   return (
     <div class={menu.cls('zv-pad')} ref={pad} style={{ '--c': api.player(d.me).color }}>
@@ -456,7 +485,7 @@ function Streets({
             {cop && (
               <Act icon="📻" label={t('zivten.player.sab')} on={() => setRadio(!radio)} cls="cop" />
             )}
-            {cop && GULLIES.some((g) => near(g, GULLY_RANGE)) && (
+            {cop && can.gully && (
               <Act
                 icon="🕳️"
                 label={t('zivten.player.gully')}
@@ -464,7 +493,7 @@ function Streets({
                 on={() => api.send({ a: 'gully', to: 'in' })}
               />
             )}
-            {near(BUTTON) && (
+            {can.button && (
               <Act
                 icon="📣"
                 label={t('zivten.player.button')}
@@ -477,7 +506,7 @@ function Streets({
             {buyer && (
               <Act icon="💶" label={t('zivten.player.sell')} cls="sell" wait={lieLow} on={sale} />
             )}
-            {tick?.report && (
+            {can.report && (
               <Act icon="🚨" label={t('zivten.player.report')} cls="no blinky" on={report} />
             )}
             {cop && (
@@ -485,8 +514,8 @@ function Streets({
                 icon="⛓️"
                 label={t('zivten.player.bust')}
                 cls="big cop"
-                off={tick?.bust == null}
-                wait={secs(api, d.bustAt)}
+                off={!can.bust}
+                wait={can.bustWait}
                 on={bust}
               />
             )}

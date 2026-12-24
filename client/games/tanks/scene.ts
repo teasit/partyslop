@@ -1,19 +1,28 @@
 /**
- * The battlefield of Panzerschlacht on the TV: the field (plain Canvas 2D, w × h of the round's
- * map) on a canvas three times as big (S), so that the avatars keep every art pixel; scaled up
- * pixelated. It draws the theme's animated sky (Sky2D) and far background, the ground from the
- * cell grid (earth, bedrock, concrete with windows, glass, water and lava that shimmer; sandbags,
- * vehicles and ruins from their pictures, charred where they were shot at), the tanks – tilted with the ground in 15° steps (on a planet all the way
- * round), the player sitting in it (a BustSprite: towards the screen while standing, a profile
- * while driving, moods), a health bar – crates on parachutes, and replays a volley from its paths
- * and timed events: shells with trails, explosions that change the ground (the same functions as
- * the server, so the fluids flow the same), bombers, the Sonnenauge laser, the glass dome on
- * parachutes, the teleport, the hook's rope, tanks sinking or falling out of the field, debris and
- * a shaking screen.
+ * The battlefield of Panzerschlacht on the TV and on the phone's map: the field (w × h of the
+ * round's map, Canvas 2D) as a stack of layers in one element (`el`), each scaled up pixelated by
+ * the page and painted only when its own picture changes – while everybody aims next to nothing is:
+ *
+ *   sky     Sky2D and the far background, as often as its clouds and birds move on by a pixel
+ *   ground  one canvas pixel per cell (./ground.ts): repainted where the world changed; the
+ *           blinking lights and the crates on top of it
+ *   tanks   a small canvas for each, three times as fine (S) so that the avatars keep every art
+ *           pixel: painted when the tank looks different, moved with a CSS transform. Tilted with
+ *           the ground in 15° steps (on a planet all the way round), the player sitting in it (a
+ *           BustSprite: towards the screen while standing, a profile while driving, moods), a
+ *           health bar
+ *   fluid   water and lava (a sinking tank goes under), shimmering
+ *   fx      what flies: shells with trails, explosions, bombers, the Sonnenauge laser, the
+ *           teleport, the hook's rope, debris; hidden while there are only a few bubbles or some
+ *           smoke (`dots`: an element each)
+ *   marks   the phone's aiming guide (`overlay`), painted when it changes
+ *
+ * A volley is replayed from its paths and timed events, which change the ground (the same
+ * functions as the server, so the fluids flow the same); the screen shakes by moving all layers
+ * but the sky.
  */
 import {
   addDirt,
-  boomOf,
   carve,
   crateFall,
   fromView,
@@ -26,17 +35,13 @@ import {
   gunSide,
   A_DRIVING,
   A_READY,
-  AIR,
+  BARREL,
   BEAM_MS,
-  DIRT,
   DOME_MS,
-  FLUID,
   FRAME_MS,
-  GLASS,
+  PIVOT_X,
+  PIVOT_Y,
   PLANE_Y,
-  ROCK,
-  STONE,
-  THING,
   TELE_MS,
   type AimRow,
   type CrateInfo,
@@ -50,7 +55,8 @@ import {
 } from '/shared/games/tanks.js';
 import { BustSprite, type Mood } from '/js/common/bust.js';
 import { Sky2D } from '/js/common/sky.js';
-import { loadThings, loadedThings, paintGun, paintVehicle, shade, S, SEAT } from './vehicles.js';
+import { Ground, hash, type GroundColors } from './ground.js';
+import { loadThings, loadedThings, paintGun, paintVehicle, S, SEAT } from './vehicles.js';
 import type { Look as AvatarLook } from '/js/common/pixel.js';
 
 export interface Look {
@@ -68,6 +74,14 @@ const LOW_HP = 0.25;
 const SPR_W = 48,
   SPR_H = 64,
   SPR_FOOT = 54;
+/** the drivers breathe and their animated items move in steps of this (s) */
+const BUST_TICK = 0.1;
+/** the sky moves on at most this often (per second), stars twinkle this often */
+const SKY_RATE = 30,
+  STAR_RATE = 8;
+/** … and what is in the air while everybody aims (bubbles, smoke): as many dots at most */
+const CALM_RATE = 30,
+  DOTS = 40;
 
 export interface TankSprite {
   look: Look;
@@ -91,6 +105,8 @@ export interface TankSprite {
   flash: number;
   /** the driver in the hatch */
   bust: BustSprite;
+  /** its resting mood */
+  mood: Mood;
   /** which way it last drove (-1 left, 1 right) and when (Battlefield.time) */
   dir: number;
   movedAt: number;
@@ -102,7 +118,25 @@ export interface TankSprite {
   hiddenUntil: number;
   /** pulled by the hook: the path (x×10, y×10 per FRAME_MS) from this volley time on */
   pull: { pts: number[]; t0: number; hx: number; hy: number } | null;
-  spr: HTMLCanvasElement;
+  pic: TankPic;
+}
+
+/** a tank's canvas (S canvas pixels per field px) */
+interface TankPic {
+  canvas: HTMLCanvasElement;
+  ctx: CanvasRenderingContext2D;
+  /** its place around the foot point (field px) */
+  x: number;
+  y: number;
+  w: number;
+  h: number;
+  /** the tilt and the vehicle it fits, what was painted, where it is */
+  box: unknown[];
+  seen: unknown[];
+  atX: number;
+  atY: number;
+  /** the driver's next look at its own clock (Battlefield.time) */
+  tickAt: number;
 }
 
 interface Particle {
@@ -138,25 +172,13 @@ type Anim =
   | { k: 'dome'; t0: number; x0: number; x: number; y: number; r: number }
   | { k: 'tele'; t0: number; x0: number; y0: number; x: number; y: number };
 
-interface Palette {
+interface Palette extends GroundColors {
   sky: [string, string];
   far: string;
-  top: string;
-  top2: string;
-  body: string;
-  body2: string;
-  speck: string;
-  rock: string;
-  stone: string;
-  stone2: string;
-  /** lit windows (city) */
-  lit?: string;
   stars?: number;
   body0?: 'sun' | 'moon' | null;
   clouds?: number;
   cloud?: string;
-  /** fluid: surface, body, deep */
-  fluid?: [string, string, string];
 }
 
 export const PALETTES: Record<Theme, Palette> = {
@@ -289,13 +311,6 @@ export const PALETTES: Record<Theme, Palette> = {
   },
 };
 
-const SIDES = [
-  [1, 0],
-  [-1, 0],
-  [0, 1],
-  [0, -1],
-] as const;
-
 const SHOT_COLOR: Record<string, [string, string, number]> = {
   shell: ['#f4f0ff', '#ffd23f', 3],
   triple: ['#f4f0ff', '#ff9a3c', 3],
@@ -309,16 +324,25 @@ const SHOT_COLOR: Record<string, [string, string, number]> = {
   fatman: ['#ffd23f', '#ff4057', 6],
 };
 
-/** hex '#rrggbb' → 0xAABBGGRR for ImageData */
-const rgba = (hex: string, a = 255) => {
-  const n = parseInt(hex.slice(1, 7), 16);
-  return ((a << 24) | ((n & 0xff) << 16) | (n & 0xff00) | ((n >> 16) & 0xff)) >>> 0;
-};
-const hash = (x: number, y: number) => {
-  let h = (x * 374761393 + y * 668265263) | 0;
-  h = Math.imul(h ^ (h >>> 13), 1274126177);
-  return (h ^ (h >>> 16)) >>> 0;
-};
+/** Is one of the values not what it was the last time? (`seen` keeps them) */
+function changed(seen: unknown[], ...now: unknown[]): boolean {
+  let any = seen.length !== now.length;
+  for (let i = 0; i < now.length; i++)
+    if (seen[i] !== now[i]) {
+      seen[i] = now[i];
+      any = true;
+    }
+  seen.length = now.length;
+  return any;
+}
+
+/** a canvas over the field; its CSS size comes from .tk-field. `opaque`: nothing shines through */
+function layer(w: number, h: number, opaque = false): CanvasRenderingContext2D {
+  const cv = document.createElement('canvas');
+  cv.width = w;
+  cv.height = h;
+  return cv.getContext('2d', { alpha: !opaque })!;
+}
 
 export interface BattleEvents {
   /** a volley event as it happens on screen (sounds, labels) – `late`: catching up, no effects */
@@ -327,6 +351,17 @@ export interface BattleEvents {
   onVolleyEnd?(): void;
   /** shots left the barrels */
   onLaunch?(): void;
+  /** the tanks moved on (every frame: names that follow them) */
+  onFrame?(): void;
+}
+
+/** What a phone shows on top of the field (in its coordinates): my aiming guide and marks. */
+export interface Overlay {
+  /** my tank and where its barrel points now: it follows my fingers, not the server's echo */
+  own(): { pid: string; angle: number } | null;
+  /** everything the marks depend on: they are painted again when one of these changes */
+  seen(): unknown[];
+  paint(c: CanvasRenderingContext2D): void;
 }
 
 /** What `Battlefield.follow` takes from a view (the TV's and the phone's play view). */
@@ -344,27 +379,44 @@ export interface FieldView {
 }
 
 export class Battlefield {
-  canvas = document.createElement('canvas');
-  ctx: CanvasRenderingContext2D;
-  /** the far background (in front of the animated sky) */
-  sky = document.createElement('canvas');
-  skyAnim!: Sky2D;
+  /** all layers; its parent gives it the size */
+  readonly el = document.createElement('div');
+  /** … those that shake */
+  private readonly field = document.createElement('div');
+  /** the sky, painted once, and over it the upper part in which something moves */
+  private readonly sky: [CanvasRenderingContext2D, CanvasRenderingContext2D];
+  private fx: CanvasRenderingContext2D;
+  private marks: CanvasRenderingContext2D | null = null;
+  /** covers everything for a moment (the heavy bomb) */
+  private readonly white = document.createElement('div');
+  /** a tank is drawn upright into this, then turned onto its own canvas */
+  private readonly upright: CanvasRenderingContext2D;
+  /** the far background (in front of the animated sky) and its first row */
+  private far = document.createElement('canvas');
+  private farY = 0;
+  private skyAnim!: Sky2D;
+  /** canvas pixels per field px of the sky: as fine as the screen shows it; 0: not known yet */
+  private skyDots = 0;
+  /** s since the sky was painted */
+  private skyAge = 0;
   wind = 0;
   /** turns mode: whose shot it is */
   active: string | null = null;
   world: World;
   w: number;
   h: number;
-  ground = document.createElement('canvas');
-  groundCtx: CanvasRenderingContext2D;
-  groundImg: ImageData;
-  /** water / lava (drawn over the tanks: a sinking tank goes under) and its surface */
-  fluid = document.createElement('canvas');
-  fluidCtx: CanvasRenderingContext2D;
-  fluidImg: ImageData;
-  surface: number[] = [];
-  /** on the things that can go off */
-  lights: { x: number; y: number }[] = [];
+  private ground: Ground;
+  /** the world is not what the ground shows any more */
+  private dug = false;
+  private lowSeen: unknown[] = [];
+  private shimmerAt = -1;
+  private dotsAt = 0;
+  private fxOn = true;
+  /** bubbles and smoke while nothing else is in the air: elements, no canvas to paint for them */
+  private readonly dots = document.createElement('div');
+  private marksSeen: unknown[] = [];
+  private shaken = false;
+  private flashed = false;
   theme: Theme;
   pal: Palette;
   tanks: TankSprite[] = [];
@@ -384,7 +436,8 @@ export class Battlefield {
   time = 0;
   now: () => number;
   ev: BattleEvents;
-  overlay?: (c: CanvasRenderingContext2D) => void;
+  private overlay?: Overlay;
+  private readonly resize: ResizeObserver;
   destroyed = false;
 
   constructor(
@@ -406,8 +459,7 @@ export class Battlefield {
       now: () => number;
       wind?: number;
       events?: BattleEvents;
-      /** drawn last, in the field's coordinates (the phone: my aiming guide and marks) */
-      overlay?: (c: CanvasRenderingContext2D) => void;
+      overlay?: Overlay;
     },
   ) {
     this.overlay = overlay;
@@ -415,31 +467,40 @@ export class Battlefield {
     this.followed.cells = world.cells;
     this.w = world.w;
     this.h = world.h;
-    this.canvas.width = this.w * S;
-    this.canvas.height = this.h * S;
-    this.canvas.className = 'tk-canvas';
-    this.ctx = this.canvas.getContext('2d')!;
-    this.ctx.imageSmoothingEnabled = false;
-    for (const cv of [this.ground, this.fluid]) {
-      cv.width = this.w;
-      cv.height = this.h;
-    }
-    this.groundCtx = this.ground.getContext('2d')!;
-    this.groundImg = this.groundCtx.createImageData(this.w, this.h);
-    this.fluidCtx = this.fluid.getContext('2d')!;
-    this.fluidImg = this.fluidCtx.createImageData(this.w, this.h);
     this.theme = world.theme;
     this.pal = PALETTES[world.theme] ?? PALETTES.meadow;
     this.now = now;
     this.ev = events;
     this.wind = wind;
-    parent.append(this.canvas);
+    this.el.className = 'tk-field';
+    this.sky = [layer(this.w, this.h, true), layer(this.w, this.h, true)];
+    this.ground = new Ground(this.world, this.pal);
+    this.fx = layer(this.w, this.h);
+    this.upright = layer(SPR_W * S, SPR_H * S);
+    this.upright.imageSmoothingEnabled = false;
+    this.tanks = tanks.map((t, i) => this.makeTank(t, looks[i]));
+    this.field.append(this.ground.canvas, ...this.tanks.map((t) => t.pic.canvas));
+    if (this.ground.fluid) this.field.append(this.ground.fluid);
+    this.field.append(this.fx.canvas);
+    this.dots.className = 'tk-dots';
+    this.dots.style.setProperty('--dot-w', `${100 / this.w}%`);
+    this.dots.style.setProperty('--dot-h', `${100 / this.h}%`);
+    this.field.append(this.dots);
+    if (overlay) {
+      this.marks = layer(this.w, this.h);
+      this.field.append(this.marks.canvas);
+    }
+    this.white.className = 'tk-white';
+    this.white.style.opacity = '0';
+    this.el.append(...this.sky.map((c) => c.canvas), this.field, this.white);
+    parent.append(this.el);
     this.paintSky();
-    this.paintGround();
     this.loadThings();
     if (tanks.some((t) => t.v !== 'tank')) loadThings();
-    this.tanks = tanks.map((t, i) => this.makeTank(t, looks[i]));
     this.setCrates(crates, false);
+    // (called once at the start, too)
+    this.resize = new ResizeObserver(() => this.fit());
+    this.resize.observe(this.el);
     this.last = performance.now();
     const loop = (ts: number) => {
       if (this.destroyed) return;
@@ -452,9 +513,8 @@ export class Battlefield {
   }
 
   makeTank(t: TankInfo, look: Look): TankSprite {
-    const spr = document.createElement('canvas');
-    spr.width = SPR_W * S;
-    spr.height = SPR_H * S;
+    const ctx = layer(0, 0);
+    ctx.canvas.className = 'tk-tank';
     return {
       look,
       x: t.x,
@@ -473,13 +533,26 @@ export class Battlefield {
       recoil: 0,
       flash: 0,
       bust: new BustSprite(look.player),
+      mood: 'waiting',
       dir: t.angle > 90 ? -1 : 1,
       movedAt: -1,
       won: false,
       sink: 0,
       hiddenUntil: 0,
       pull: null,
-      spr,
+      pic: {
+        canvas: ctx.canvas,
+        ctx,
+        x: 0,
+        y: 0,
+        w: 0,
+        h: 0,
+        box: [],
+        seen: [],
+        atX: 0,
+        atY: 0,
+        tickAt: 0,
+      },
     };
   }
 
@@ -537,7 +610,7 @@ export class Battlefield {
     for (const t of this.tanks) t.won = pids.includes(t.look.pid);
   }
 
-  /** where (x, y) of the field is, as fractions of the canvas (for DOM labels over it) */
+  /** where (x, y) of the field is, as fractions of `el` (for DOM labels over it) */
   rel(x: number, y: number): [number, number] {
     return [x / this.w, y / this.h];
   }
@@ -545,7 +618,7 @@ export class Battlefield {
   // ------------------------------------------------------------------ painting the world
 
   /** the sky (animated: Sky2D) and the far background in front of it (painted once) */
-  paintSky() {
+  private paintSky() {
     const p = this.pal;
     const { w, h } = this;
     const night = !!p.stars && p.body0 !== 'sun';
@@ -565,9 +638,9 @@ export class Battlefield {
       seed: this.theme.length * 7919,
     });
     this.skyAnim.wind = this.wind;
-    this.sky.width = w;
-    this.sky.height = h;
-    const c = this.sky.getContext('2d')!;
+    this.far.width = w;
+    this.far.height = h;
+    const c = this.far.getContext('2d')!;
     const k = h / 360;
     if (this.theme === 'space') {
       // far planets and a band of nebula
@@ -593,6 +666,7 @@ export class Battlefield {
     if (this.theme === 'city') {
       // a skyline far away, with a few lit windows
       let x = 0;
+      this.farY = Math.floor(h * 0.3);
       while (x < w) {
         const bw = 10 + (hash(x, 1) % 22);
         const bh = h * (0.18 + (hash(x, 2) % 100) / 300);
@@ -607,6 +681,7 @@ export class Battlefield {
       return;
     }
     c.fillStyle = p.far;
+    this.farY = Math.floor(h * 0.3);
     const jag = this.theme === 'lava' || this.theme === 'warzone';
     for (let x = 0; x < w; x++) {
       let y =
@@ -625,6 +700,55 @@ export class Battlefield {
     }
   }
 
+  /** the size on the screen: the sky and the marks get as many pixels as it can show, not more */
+  private fit() {
+    const per = (this.el.clientWidth * devicePixelRatio) / this.w;
+    if (!per) return;
+    const dots = Math.max(1, Math.min(S, Math.floor(per)));
+    if (dots !== this.skyDots) {
+      this.skyDots = dots;
+      this.skyAnim.o.snap = 1 / dots;
+      this.drawSky(0, true);
+    }
+    const c = this.marks?.canvas;
+    const w = this.w * Math.max(1, Math.min(S, Math.ceil(per)));
+    if (c && c.width !== w) {
+      c.width = w;
+      c.height = (w / this.w) * this.h;
+      this.marksSeen = [];
+    }
+  }
+
+  /** the sky as often as the fastest thing in it moves on by a pixel (`all`: a new size) */
+  private drawSky(dt: number, all = false) {
+    this.skyAge += dt;
+    const { o, speed } = this.skyAnim;
+    const rate = Math.min(SKY_RATE, Math.max(o.stars ? STAR_RATE : 1, speed * this.skyDots));
+    // (a frame that comes a bit early counts)
+    if (!this.skyDots || (!all && this.skyAge < 1 / rate - 0.004)) return;
+    const { w, h, farY: y, skyDots: k } = this;
+    const [still, drift] = this.sky;
+    if (all) {
+      // nothing moves near the horizon
+      const rows = Math.ceil(h * (o.stars ? 0.6 : o.cloudBand[1])) + 8;
+      drift.canvas.style.height = `${(rows / h) * 100}%`;
+      for (const [{ canvas }, n] of [
+        [still, h],
+        [drift, rows],
+      ] as const) {
+        canvas.width = w * k;
+        canvas.height = n * k;
+      }
+    }
+    for (const c of all ? this.sky : [drift]) {
+      c.setTransform(k, 0, 0, k, 0, 0);
+      c.imageSmoothingEnabled = false;
+      this.skyAnim.draw(c, this.skyAge);
+      c.drawImage(this.far, 0, y, w, h - y, 0, y, w, h - y);
+      this.skyAge = 0;
+    }
+  }
+
   /** the wind of the turn: the clouds drift with it */
   setWind(wind: number) {
     this.wind = wind;
@@ -634,145 +758,14 @@ export class Battlefield {
   /** the ground of a new phase from the server */
   setWorld(v: WorldView) {
     this.world = fromView(v);
-    this.paintGround();
+    this.dug = true;
     this.loadThings();
   }
 
   /** the colours of the things (their shape is in the cells): grey until they are there */
   loadThings() {
     if (loadedThings() || !this.world.things.length) return;
-    loadThings().then((m) => m && !this.destroyed && this.paintGround());
-  }
-
-  /** the ground from the cells: earth in layers under a grass (sand, snow) top, bedrock,
-   * concrete (with windows in the city), glass; the fluids in a layer of their own */
-  paintGround() {
-    const { w, h, cells } = this.world;
-    const d = new Uint32Array(this.groundImg.data.buffer);
-    const fl = new Uint32Array(this.fluidImg.data.buffer);
-    d.fill(0);
-    fl.fill(0);
-    this.surface = [];
-    this.findLights();
-    const p = this.pal;
-    const top = rgba(p.top),
-      top2 = rgba(p.top2),
-      body = rgba(p.body),
-      body2 = rgba(p.body2),
-      speck = rgba(p.speck),
-      rock = rgba(p.rock),
-      rock2 = rgba(shadeHex(p.rock, 0.12)),
-      stone = rgba(p.stone),
-      stone2 = rgba(p.stone2),
-      seam = rgba(shadeHex(p.stone, -0.35)),
-      roof = rgba(shadeHex(p.stone, 0.25)),
-      win = rgba('#1e1c2c'),
-      lit = rgba(p.lit ?? '#ffd23f'),
-      glass = rgba('#bdeef0', 110),
-      glassEdge = rgba('#f4ffff', 210);
-    const [fTop, fBody, fDeep] = p.fluid ?? ['#bdf4ff', '#2f9ae0', '#1a5aa8'];
-    const fa = this.world.fluid === 'lava' ? 255 : 215;
-    const fluidTop = rgba(fTop, 255),
-      fluidBody = rgba(fBody, fa),
-      fluidDeep = rgba(fDeep, fa);
-    const island = this.theme === 'island';
-    const city = this.theme === 'city';
-    for (let x = 0; x < w; x++) {
-      const wave = Math.round(Math.sin(x / 23) * 3);
-      let depth = 0,
-        fdepth = 0;
-      for (let y = 0; y < h; y++) {
-        const i = y * w + x;
-        const c = cells[i];
-        if (c === AIR) {
-          depth = 0;
-          fdepth = 0;
-          continue;
-        }
-        if (c === FLUID) {
-          fl[i] = fdepth === 0 ? fluidTop : fdepth < 12 ? fluidBody : fluidDeep;
-          if (fdepth === 0) this.surface.push(i);
-          fdepth++;
-          depth = 0;
-          continue;
-        }
-        const hh = hash(x, y);
-        if (c === DIRT) {
-          let col: number;
-          // on the island the shore is sand
-          const sandy = island && fdepth > 0;
-          if (depth < 2) col = sandy ? top2 : top;
-          else if (depth < 4) col = hh % 3 ? top2 : body;
-          else if (hh % 23 === 0) col = speck;
-          else col = ((y + wave) >> 3) % 2 ? body : body2;
-          d[i] = col;
-        } else if (c === ROCK) d[i] = hh % 7 ? rock : rock2;
-        else if (c === GLASS) {
-          const edge =
-            cells[i - 1] === AIR ||
-            cells[i + 1] === AIR ||
-            cells[i - w] === AIR ||
-            cells[i + w] === AIR;
-          d[i] = edge ? glassEdge : glass;
-        } else if (c === STONE) {
-          if (depth === 0) d[i] = roof;
-          else if (city) {
-            // windows in rows (some lit), the floors between them
-            const wx = x % 6,
-              wy = y % 7;
-            const window = (wx === 2 || wx === 3) && (wy === 2 || wy === 3 || wy === 4);
-            d[i] = window
-              ? hash(x >> 1, y >> 3) % 3 === 0
-                ? lit
-                : win
-              : wy === 6
-                ? stone2
-                : stone;
-          } else
-            d[i] = y % 8 === 0 || (x + (y >> 3) * 3) % 12 === 0 ? seam : hh % 9 ? stone : stone2;
-        } else d[i] = this.thingPixel(c - THING, x, y, stone);
-        depth++;
-        fdepth = 0;
-      }
-    }
-    this.groundCtx.putImageData(this.groundImg, 0, 0);
-    this.fluidCtx.putImageData(this.fluidImg, 0, 0);
-  }
-
-  /** a pixel of a thing from its picture; where something was shot off, it is charred */
-  thingPixel(index: number, x: number, y: number, plain: number): number {
-    const t = this.world.things[index];
-    const things = loadedThings();
-    if (!things || !t) return plain;
-    const pic = things.thingPicture(t.k, t.f);
-    const [px, py] = [x - t.x, y - t.y];
-    if (!things.inPicture(pic, px, py)) return plain;
-    const i = (py * pic.w + px) * 4;
-    const [r, g, b] = [pic.data[i], pic.data[i + 1], pic.data[i + 2]];
-    const { w, cells } = this.world;
-    const cut = ([a, o]: readonly [number, number]) =>
-      things.inPicture(pic, px + a, py + o) && cells[(y + o) * w + x + a] !== THING + index;
-    const k = SIDES.some(cut) ? 0.3 : 1;
-    return ((255 << 24) | ((b * k) << 16) | ((g * k) << 8) | (r * k)) >>> 0;
-  }
-
-  /** where the lights of the explosive things are: on top of what is left of them */
-  findLights() {
-    this.lights = [];
-    const { w, cells, things: all } = this.world;
-    all.forEach((t, index) => {
-      if (!boomOf(t.k)) return;
-      let [n, sum, top] = [0, 0, 0];
-      for (let i = 0; i < cells.length; i++) {
-        if (cells[i] !== THING + index) continue;
-        const y = Math.floor(i / w);
-        if (n && y > top + 1) break;
-        if (!n) top = y;
-        sum += i % w;
-        n++;
-      }
-      if (n) this.lights.push({ x: Math.round(sum / n), y: top - 1 });
-    });
+    loadThings().then((m) => m && (this.dug = true));
   }
 
   // ------------------------------------------------------------------ state from the server
@@ -801,7 +794,9 @@ export class Battlefield {
     });
   }
 
-  aim(rows: AimRow[]) {
+  /** the tanks' places and barrels while everybody aims; true: somebody (un)locked their shot */
+  aim(rows: AimRow[]): boolean {
+    let any = false;
     rows.forEach(([x10, y10, rot, angle, flags], i) => {
       const s = this.tanks[i];
       if (!s || !s.alive) return;
@@ -820,9 +815,11 @@ export class Battlefield {
       s.angle = angle;
       const ready = !!(flags & A_READY);
       if (ready && !s.ready) s.bust.flash('proud', 1400);
+      if (ready !== s.ready) any = true;
       s.ready = ready;
       s.driving = !!(flags & A_DRIVING);
     });
+    return any;
   }
 
   setCrates(list: CrateInfo[], drop = true) {
@@ -880,35 +877,37 @@ export class Battlefield {
       // the driver: a profile in the direction it drives, otherwise towards the screen
       const moving = t.alive && (t.driving || this.time - t.movedAt < TURN_BACK);
       t.bust.face(moving ? (t.dir < 0 ? 'left' : 'right') : 'front');
-      t.bust.set(
-        t.won
-          ? 'scored'
-          : this.active === t.look.pid
-            ? 'turn'
-            : t.hp <= t.maxHp * LOW_HP
-              ? 'lost'
-              : 'waiting',
-      );
+      const mood = t.won
+        ? 'scored'
+        : this.active === t.look.pid
+          ? 'turn'
+          : t.hp <= t.maxHp * LOW_HP
+            ? 'lost'
+            : 'waiting';
+      if (mood !== t.mood) t.bust.set((t.mood = mood));
       if (!t.alive && !t.sink && Math.random() < dt * 6) {
         const [ux, uy] = rotUp(t.rot);
         this.puff(t.dx + (Math.random() - 0.5) * 16 + ux * 12, t.dy + uy * 12, '#5a5870', 1, -20);
       }
     }
     for (const c of this.crates) if (c.dy < c.y) c.dy = Math.min(c.y, c.dy + dt * 55);
+    let n = 0;
     for (const p of this.particles) {
       p.life -= dt;
       p.vy += p.grav * dt;
       p.x += p.vx * dt;
       p.y += p.vy * dt;
+      if (p.life > 0) this.particles[n++] = p;
     }
-    this.particles = this.particles.filter((p) => p.life > 0);
+    this.particles.length = n;
     for (const b of this.blasts) b.age += dt;
-    this.blasts = this.blasts.filter((b) => b.age < (b.big ? 1.4 : 0.55));
+    if (this.blasts.length) this.blasts = this.blasts.filter((b) => b.age < blastLife(b));
     this.shake = Math.max(0, this.shake - dt * 18);
     this.flashScreen = Math.max(0, this.flashScreen - dt * 2.5);
     // lava bubbles and embers
-    if (this.world.fluid === 'lava' && this.surface.length && Math.random() < dt * 8) {
-      const i = this.surface[Math.floor(Math.random() * this.surface.length)];
+    const { surface } = this.ground;
+    if (this.world.fluid === 'lava' && surface.length && Math.random() < dt * 8) {
+      const i = surface[Math.floor(Math.random() * surface.length)];
       this.puff(
         i % this.w,
         Math.floor(i / this.w),
@@ -960,7 +959,7 @@ export class Battlefield {
       if (y === null) this.crates.splice(i, 1);
       else c.y = y;
     }
-    this.paintGround();
+    this.dug = true;
   }
 
   apply(e: VolleyEvent, late: boolean) {
@@ -1183,74 +1182,208 @@ export class Battlefield {
     }
   }
 
-  draw(dt = 0) {
-    const c = this.ctx;
-    c.setTransform(S, 0, 0, S, 0, 0);
-    this.skyAnim.draw(c, dt);
-    c.drawImage(this.sky, 0, 0);
-    if (this.shake > 0.3)
-      c.translate(
-        Math.round((Math.random() - 0.5) * this.shake),
-        Math.round((Math.random() - 0.5) * this.shake),
-      );
-    c.drawImage(this.ground, 0, 0);
-    this.drawLights();
-    const vt = this.volley ? this.now() - this.fireAt : -1;
-    for (const a of this.anims) if (a.k === 'dome') this.drawDome(a, vt);
-    for (const cr of this.crates) this.drawCrate(cr);
-    for (const t of this.tanks) this.drawTank(t);
-    // water and lava over everything that sinks into it, with a shimmering surface
-    c.drawImage(this.fluid, 0, 0);
-    if (this.surface.length) {
-      c.fillStyle = this.world.fluid === 'lava' ? '#fff4c8' : '#ffffff';
-      const ph = Math.floor(this.time * 8);
-      for (let k = 0; k < this.surface.length; k += 1) {
-        const i = this.surface[k];
-        const x = i % this.w;
-        if ((x + ph) % 11 > 1) continue;
-        c.fillRect(x, Math.floor(i / this.w), 1, 1);
-      }
+  /** every layer that looks different now */
+  private draw(dt: number) {
+    this.drawSky(dt);
+    if (this.dug) {
+      // (several explosions in one frame: painted once)
+      this.dug = false;
+      if (this.ground.update(this.world)) this.lowSeen = [];
     }
+    if (this.shake > 0.3 || this.shaken) {
+      this.shaken = this.shake > 0.3;
+      const by = (max: number) =>
+        this.shaken ? (Math.round((Math.random() - 0.5) * this.shake) / max) * 100 : 0;
+      this.field.style.transform = this.shaken ? `translate(${by(this.w)}%, ${by(this.h)}%)` : '';
+    }
+    const vt = this.volley ? this.now() - this.fireAt : -1;
+    this.drawLow(vt);
+    const own = this.overlay?.own();
+    for (const t of this.tanks) {
+      if (own?.pid === t.look.pid) t.angle = own.angle;
+      this.drawTank(t);
+    }
+    const ph = Math.floor(this.time * 8);
+    if (ph !== this.shimmerAt) this.ground.shimmer((this.shimmerAt = ph));
+    this.drawFx(vt);
+    if (this.overlay && this.marks && changed(this.marksSeen, ...this.overlay.seen())) {
+      const c = this.marks;
+      const k = c.canvas.width / this.w;
+      c.setTransform(k, 0, 0, k, 0, 0);
+      c.clearRect(0, 0, this.w, this.h);
+      c.save();
+      this.overlay.paint(c);
+      c.restore();
+    }
+    if (this.flashScreen > 0 || this.flashed) {
+      this.flashed = this.flashScreen > 0;
+      this.white.style.opacity = String(this.flashScreen * 0.7);
+    }
+    this.ev.onFrame?.();
+  }
+
+  /** what is behind the tanks: the lights, crates, a dome coming down */
+  private drawLow(vt: number) {
+    let lit = '';
+    for (const l of this.ground.lights) lit += this.blinks(l.x) ? 1 : 0;
+    let crates = '';
+    for (const c of this.crates) crates += `${c.x} ${Math.round(c.dy)} ${c.dy < c.y - 1} `;
+    const dome = this.anims.some((a) => a.k === 'dome');
+    // (a dome moves all the time)
+    if (!changed(this.lowSeen, lit, crates, dome ? vt : -1)) return;
+    this.ground.low((c, mark) => {
+      for (const l of this.ground.lights) {
+        this.drawLight(c, l);
+        mark(l.x - 4, l.y - 4, 9, 9);
+      }
+      for (const a of this.anims) {
+        if (a.k !== 'dome' || vt < a.t0) continue;
+        const [x, y] = this.drawDome(c, a, vt);
+        mark(Math.floor(x - a.r) - 9, Math.floor(y - a.r) - 19, 2 * a.r + 20, a.r + 21);
+      }
+      for (const cr of this.crates) {
+        this.drawCrate(c, cr);
+        mark(Math.round(cr.x) - 9, Math.round(cr.dy) - 23, 19, 25);
+      }
+    });
+  }
+
+  /** what is in the air, in front of everything */
+  private drawFx(vt: number) {
+    const flying = !!this.volley && !this.ended && vt >= 0;
+    const { particles, blasts, anims } = this;
+    const calm = !flying && !blasts.length && !anims.length && particles.length <= DOTS;
+    if (calm === this.fxOn) {
+      this.fxOn = !calm;
+      this.fx.canvas.style.visibility = calm ? 'hidden' : '';
+      this.drawDots(calm);
+    }
+    if (calm) {
+      if (this.time >= this.dotsAt) this.drawDots(true);
+      return;
+    }
+    const c = this.fx;
+    c.clearRect(0, 0, this.w, this.h);
+    for (const t of this.tanks) this.drawRope(t);
     this.drawShots();
-    for (const a of this.anims) {
+    for (const a of anims) {
       if (a.k === 'plane') this.drawPlane(a, vt);
       else if (a.k === 'beam') this.drawBeam(a, vt);
       else if (a.k === 'tele') this.drawTele(a, vt);
     }
-    for (const b of this.blasts) this.drawBlast(b);
-    for (const p of this.particles) {
+    for (const b of blasts) this.drawBlast(b);
+    for (const p of particles) {
       c.globalAlpha = Math.max(0, Math.min(1, p.life / (p.max * 0.5)));
       c.fillStyle = p.color;
       c.fillRect(Math.round(p.x), Math.round(p.y), p.size, p.size);
     }
     c.globalAlpha = 1;
-    if (this.overlay) {
-      c.save();
-      this.overlay(c);
-      c.restore();
-    }
-    if (this.flashScreen > 0) {
-      c.setTransform(1, 0, 0, 1, 0, 0);
-      c.globalAlpha = this.flashScreen * 0.7;
-      c.fillStyle = '#fff4e0';
-      c.fillRect(0, 0, this.canvas.width, this.canvas.height);
-      c.globalAlpha = 1;
+  }
+
+  /** the particles as elements (moved by the compositor; `show` false: none) */
+  private drawDots(show: boolean) {
+    this.dotsAt = this.time + 1 / CALM_RATE - 0.004;
+    const { particles, dots } = this;
+    const n = show ? particles.length : 0;
+    while (dots.children.length < n) dots.append(document.createElement('i'));
+    for (let i = 0; i < dots.children.length; i++) {
+      const { style } = dots.children[i] as HTMLElement;
+      const p = i < n ? particles[i] : null;
+      const opacity = p ? String(Math.min(1, p.life / (p.max * 0.5))) : '0';
+      if (style.opacity !== opacity) style.opacity = opacity;
+      if (!p) continue;
+      style.background = p.color;
+      style.transform = `translate(${Math.round(p.x) * 100}%, ${Math.round(p.y) * 100}%) scale(${p.size})`;
     }
   }
 
-  /** a tank: drawn upright into its own sprite, then turned onto the ground (nearest pixel) */
-  drawTank(t: TankSprite) {
-    if (t.hiddenUntil > this.time) return;
-    const sc = t.spr.getContext('2d')!;
+  /** a tank: its picture when it looks different, and where it is */
+  private drawTank(t: TankSprite) {
+    const { pic } = t;
+    const { style } = pic.canvas;
+    const hidden = t.hiddenUntil > this.time ? 'hidden' : '';
+    if (style.visibility !== hidden) style.visibility = hidden;
+    if (hidden) return;
+    if (t.alive && this.time >= pic.tickAt) {
+      pic.tickAt = this.time + BUST_TICK;
+      t.bust.sprite.tick(this.time);
+    }
+    const mood = t.bust.mood;
+    const time = this.time;
+    const resized = changed(pic.box, t.rot, t.v);
+    if (resized) this.fitTank(t);
+    if (
+      changed(
+        pic.seen,
+        t.alive,
+        t.angle,
+        t.recoil,
+        t.flash > 0 && Math.floor(t.flash * 20) % 2 === 0,
+        // bumping along, the wheels roll
+        t.driving && Math.floor(time * 10) % 2,
+        t.driving && Math.floor(time * 12) % 3,
+        t.shownHp,
+        t.hp,
+        t.maxHp,
+        t.bust.sprite.version,
+        mood,
+        // the sign over the head bobs
+        (mood === 'thinking' || mood === 'angry') && Math.floor(time * 10),
+        !!loadedThings(),
+      )
+    )
+      this.paintTank(t);
+    const sinkBy = t.sink ? Math.min(18, t.sink * 12) : 0;
+    const [ux, uy] = rotUp(t.rot);
+    const x = Math.round(t.dx - ux * sinkBy) + pic.x,
+      y = Math.round(t.dy - uy * sinkBy) + pic.y;
+    if (x === pic.atX && y === pic.atY && !resized) return;
+    pic.atX = x;
+    pic.atY = y;
+    // (in % of its own size: no layout, whatever the size of the screen)
+    style.transform = `translate(${(x / pic.w) * 100}%, ${(y / pic.h) * 100}%)`;
+  }
+
+  /** the canvas around a tank with this tilt: the sprite, the gun all the way round, the bar */
+  private fitTank(t: TankSprite) {
+    const { pic } = t;
+    const [ux, uy] = rotUp(t.rot);
+    const xs: number[] = [],
+      ys: number[] = [];
+    const box = (x: number, y: number, r: number) => {
+      xs.push(x - r, x + r);
+      ys.push(y - r, y + r);
+    };
+    // the corners of the sprite: k to the right, up along the tank's own "up"
+    for (const k of [-SPR_W / 2, SPR_W / 2])
+      for (const up of [SPR_FOOT, SPR_FOOT - SPR_H]) box(ux * up - uy * k, uy * up + ux * k, 1);
+    for (const side of [-1, 1]) box(...pivot(0, 0, t.rot, side), BARREL + 3);
+    const up = barAt(t);
+    box(ux * up, uy * up, 10);
+    pic.x = Math.floor(Math.min(...xs));
+    pic.y = Math.floor(Math.min(...ys));
+    pic.w = Math.ceil(Math.max(...xs)) - pic.x;
+    pic.h = Math.ceil(Math.max(...ys)) - pic.y;
+    // (an empty canvas now)
+    pic.seen = [];
+    pic.canvas.width = pic.w * S;
+    pic.canvas.height = pic.h * S;
+    pic.canvas.style.width = `${(pic.w / this.w) * 100}%`;
+    pic.canvas.style.height = `${(pic.h / this.h) * 100}%`;
+  }
+
+  /** a tank on its canvas: drawn upright first, then turned onto the ground (nearest pixel) */
+  private paintTank(t: TankSprite) {
+    const sc = this.upright;
     sc.setTransform(1, 0, 0, 1, 0, 0);
-    sc.clearRect(0, 0, t.spr.width, t.spr.height);
-    sc.imageSmoothingEnabled = false;
+    sc.clearRect(0, 0, SPR_W * S, SPR_H * S);
     sc.setTransform(S, 0, 0, S, (SPR_W / 2) * S, SPR_FOOT * S);
     // facing: the way its gun points (in space: relative to its own up)
     const f = gunSide(t.angle);
+    const color = t.look.color || '#ff4f9a';
     paintVehicle(sc, {
       v: t.v,
-      color: t.look.color || '#ff4f9a',
+      color,
       bust: t.bust,
       side: f,
       time: this.time,
@@ -1258,35 +1391,27 @@ export class Battlefield {
       dead: !t.alive,
       flash: t.flash > 0 && Math.floor(t.flash * 20) % 2 === 0,
     });
-    const c = this.ctx;
-    const sinkBy = t.sink ? Math.min(18, t.sink * 12) : 0;
-    const [ux, uy] = rotUp(t.rot);
-    const fx = t.dx - ux * sinkBy,
-      fy = t.dy - uy * sinkBy;
+    const { ctx: c, x, y, w, h } = t.pic;
+    // the foot point is (0, 0)
+    c.setTransform(S, 0, 0, S, -x * S, -y * S);
+    c.imageSmoothingEnabled = false;
+    c.clearRect(x, y, w, h);
     c.save();
-    c.translate(Math.round(fx), Math.round(fy));
     c.rotate((t.rot * Math.PI) / 180);
-    c.drawImage(t.spr, -SPR_W / 2, -SPR_FOOT, SPR_W, SPR_H);
+    c.drawImage(sc.canvas, -SPR_W / 2, -SPR_FOOT, SPR_W, SPR_H);
     c.restore();
     if (!t.alive) return;
     const radial = this.world.planets.length > 0;
     // the gun: the barrel turns on a mount on the front of the hull, pulled back after a shot
     const a = (worldAngle(t.angle, t.rot, radial) * Math.PI) / 180;
-    const [px, py] = pivot(Math.round(fx), Math.round(fy), t.rot, f);
-    const dark = '#140c1c';
-    paintGun(c, Math.round(px), Math.round(py), a, t.look.color || '#ff4f9a', t.recoil);
-    // the hook's rope while it pulls
-    if (t.pull) {
-      c.fillStyle = '#c9bfe8';
-      line(c, px, py, t.pull.hx, t.pull.hy);
-      c.fillStyle = '#f4f0ff';
-      c.fillRect(Math.round(t.pull.hx) - 1, Math.round(t.pull.hy) - 1, 3, 3);
-    }
+    const [px, py] = pivot(0, 0, t.rot, f);
+    paintGun(c, Math.round(px), Math.round(py), a, color, t.recoil);
     // the health bar above the player's head (and hat) – along the tank's up, upright
-    const up = SEAT[t.v].y + Math.ceil(t.bust.height / S) + 2;
-    const bx = Math.round(fx + ux * up),
-      hb = Math.round(fy + uy * up);
-    c.fillStyle = dark;
+    const [ux, uy] = rotUp(t.rot);
+    const up = barAt(t);
+    const bx = Math.round(ux * up),
+      hb = Math.round(uy * up);
+    c.fillStyle = '#140c1c';
     c.fillRect(bx - 8, hb - 1, 16, 4);
     c.fillStyle = '#3a2a1a';
     c.fillRect(bx - 7, hb, 14, 2);
@@ -1304,8 +1429,19 @@ export class Battlefield {
     }
   }
 
-  drawCrate(cr: Crate) {
-    const c = this.ctx;
+  /** the hook's rope while it pulls a tank */
+  private drawRope(t: TankSprite) {
+    if (!t.pull || !t.alive) return;
+    const c = this.fx;
+    const { hx, hy } = t.pull;
+    const [px, py] = pivot(Math.round(t.dx), Math.round(t.dy), t.rot, gunSide(t.angle));
+    c.fillStyle = '#c9bfe8';
+    line(c, px, py, hx, hy);
+    c.fillStyle = '#f4f0ff';
+    c.fillRect(Math.round(hx) - 1, Math.round(hy) - 1, 3, 3);
+  }
+
+  private drawCrate(c: CanvasRenderingContext2D, cr: Crate) {
     const x = Math.round(cr.x),
       y = Math.round(cr.dy);
     if (cr.dy < cr.y - 1) parachute(c, x, y - 9);
@@ -1320,21 +1456,20 @@ export class Battlefield {
     c.fillRect(x, y - 6, 1, 3);
   }
 
+  private blinks = (x: number) => (this.time * 1.6 + x * 0.13) % 1 < 0.45;
+
   /** a red light blinks on everything that can go off */
-  drawLights() {
-    const c = this.ctx;
-    for (const l of this.lights) {
-      const on = (this.time * 1.6 + l.x * 0.13) % 1 < 0.45;
-      c.fillStyle = '#140c1c';
-      c.fillRect(l.x - 1, l.y - 1, 3, 3);
-      c.fillStyle = on ? '#ff4057' : '#5a1420';
-      c.fillRect(l.x, l.y, 1, 1);
-      if (!on) continue;
-      c.globalAlpha = 0.25;
-      c.fillStyle = '#ff4057';
-      disk(c, l.x, l.y, 4);
-      c.globalAlpha = 1;
-    }
+  private drawLight(c: CanvasRenderingContext2D, l: { x: number; y: number }) {
+    const on = this.blinks(l.x);
+    c.fillStyle = '#140c1c';
+    c.fillRect(l.x - 1, l.y - 1, 3, 3);
+    c.fillStyle = on ? '#ff4057' : '#5a1420';
+    c.fillRect(l.x, l.y, 1, 1);
+    if (!on) return;
+    c.globalAlpha = 0.25;
+    c.fillStyle = '#ff4057';
+    disk(c, l.x, l.y, 4);
+    c.globalAlpha = 1;
   }
 
   drawShots() {
@@ -1342,7 +1477,7 @@ export class Battlefield {
     if (!v) return;
     const t = this.now() - this.fireAt;
     if (t < 0) return;
-    const c = this.ctx;
+    const c = this.fx;
     for (const s of v.shots) {
       if (t < s.t0) continue;
       const n = s.pts.length / 2;
@@ -1395,7 +1530,7 @@ export class Battlefield {
   drawPlane(a: Extract<Anim, { k: 'plane' }>, vt: number) {
     const f = (vt - a.t0) / a.dur;
     if (f < 0 || f > 1) return;
-    const c = this.ctx;
+    const c = this.fx;
     const x = Math.round(a.x0 + (a.x1 - a.x0) * f);
     const y = PLANE_Y;
     const d = a.x1 > a.x0 ? 1 : -1;
@@ -1441,7 +1576,7 @@ export class Battlefield {
   drawBeam(a: Extract<Anim, { k: 'beam' }>, vt: number) {
     const t = vt - a.t0;
     if (t < 0) return;
-    const c = this.ctx;
+    const c = this.fx;
     const x = Math.round(a.x);
     if (t < BEAM_MS) {
       const f = t / BEAM_MS;
@@ -1474,12 +1609,13 @@ export class Battlefield {
     }
   }
 
-  /** the glass dome floating down on parachutes (drifting with the wind) */
-  drawDome(a: Extract<Anim, { k: 'dome' }>, vt: number) {
-    const t = vt - a.t0;
-    if (t < 0) return;
-    const f = Math.min(1, t / DOME_MS);
-    const c = this.ctx;
+  /** the glass dome floating down on parachutes (drifting with the wind); says where it is */
+  private drawDome(
+    c: CanvasRenderingContext2D,
+    a: Extract<Anim, { k: 'dome' }>,
+    vt: number,
+  ): [number, number] {
+    const f = Math.min(1, (vt - a.t0) / DOME_MS);
     const cx = a.x0 + (a.x - a.x0) * f;
     const top = -a.r - 20;
     const cy = top + (a.y - top) * (1 - (1 - f) * (1 - f) * 0.3) * f;
@@ -1492,13 +1628,14 @@ export class Battlefield {
       const py = cy - a.r * Math.sqrt(1 - k * k);
       parachute(c, Math.round(px), Math.round(py - 4));
     }
+    return [cx, cy];
   }
 
   /** the teleport: a shimmering column where it leaves and where it arrives */
   drawTele(a: Extract<Anim, { k: 'tele' }>, vt: number) {
     const t = vt - a.t0;
     if (t < 0 || t > TELE_MS + 400) return;
-    const c = this.ctx;
+    const c = this.fx;
     for (const [x, y, from] of [
       [a.x0, a.y0, true],
       [a.x, a.y, false],
@@ -1516,9 +1653,8 @@ export class Battlefield {
   }
 
   drawBlast(b: Blast) {
-    const c = this.ctx;
-    const life = b.big ? 1.4 : 0.55;
-    const f = b.age / life;
+    const c = this.fx;
+    const f = b.age / blastLife(b);
     const r = b.r * (0.35 + 0.65 * Math.min(1, f * 2.2));
     if (b.dirt) {
       c.globalAlpha = 1 - f;
@@ -1551,14 +1687,16 @@ export class Battlefield {
   destroy() {
     this.destroyed = true;
     cancelAnimationFrame(this.raf);
+    this.resize.disconnect();
     for (const t of this.tanks) t.bust.destroy();
   }
 }
 
-const shadeHex = (hex: string, f: number) => {
-  const m = shade(hex, f).match(/\d+/g)!.map(Number);
-  return `#${m.map((v) => v.toString(16).padStart(2, '0')).join('')}`;
-};
+/** how long an explosion shows (s) */
+const blastLife = (b: Blast) => (b.big ? 1.4 : 0.55);
+
+/** how far above its foot point a tank's health bar is */
+const barAt = (t: TankSprite) => SEAT[t.v].y + Math.ceil(t.bust.height / S) + 2;
 
 /** a parachute whose lines end at (x, y) */
 function parachute(c: CanvasRenderingContext2D, x: number, y: number) {
