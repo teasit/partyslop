@@ -11,6 +11,7 @@
     "map": "Karte",
     "size": "Kartengröße",
     "hp": "Panzerung",
+    "cover": "Deckung (Sandsäcke, Fahrzeuge, Ruinen)",
     "drops": "Nachschubkisten",
     "bedrock": "Felsboden (sonst kann man aus der Karte fallen)",
     "weapons": "Startwaffen",
@@ -58,6 +59,12 @@
     "l": "Groß",
     "xl": "Riesig"
   },
+  "cover": {
+    "none": "Keine",
+    "few": "Wenig",
+    "normal": "Normal",
+    "lots": "Viel"
+  },
   "drops": {
     "none": "Keine",
     "rare": "Selten",
@@ -101,6 +108,7 @@
     "rule3": "Achte auf den Wind! Explosionen reißen Krater – wer drauf steht, rutscht mit.",
     "rule4": "Punkte für Schaden, Abschüsse und den Rundensieg. Wer zuletzt fährt, gewinnt die Runde.",
     "rule5": "Schieß die Nachschubkisten ab: Extrawaffen oder Reparatur.",
+    "rule6": "Sandsäcke, Fahrzeuge und Ruinen geben Deckung, bis sie zerschossen sind. Rot blinkt, was explodiert: Tanks, Raketen, Munition.",
     "weapons": "Spezialwaffen – Luftangriff, Kuppel, Teleporter und Sonnenauge zielen auf eine Stelle der Karte:",
     "mode": "{rounds} Runden",
     "windOff": "ohne Wind",

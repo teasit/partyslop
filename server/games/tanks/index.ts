@@ -23,6 +23,7 @@ import {
   toView,
   A_DRIVING,
   A_READY,
+  COVERS,
   CRATE_WEAPONS,
   DRIVE_SPEED,
   DROP_RATE,
@@ -56,6 +57,7 @@ import {
   type World,
   type WorldView,
 } from '../../../shared/games/tanks.ts';
+import { furnish } from '../../../shared/games/tanks-things.ts';
 import type { GameDef } from '../../types.ts';
 import type { Team } from '../../../shared/protocol.ts';
 
@@ -148,6 +150,8 @@ class Tanks extends RoundGame<TanksTypes, TanksSettings> {
       rounds: this.s.rounds,
       weapons: this.s.weapons,
       crates: this.s.drops !== 'none',
+      // (a planet has no level ground for them)
+      cover: this.s.cover !== 'none' && this.s.map !== 'space',
       teams: this.teamList.length > 0,
       wind: this.s.wind,
       mode: this.s.mode,
@@ -190,6 +194,7 @@ class Tanks extends RoundGame<TanksTypes, TanksSettings> {
     const size = this.s.size === 'auto' ? autoSize(this.order.length) : this.s.size;
     const built = buildWorld(theme, size, this.order.length, seed, this.s.bedrock);
     this.world = built.world;
+    furnish(this.world, built.spawns, this.s.cover, seed);
     const w = this.world.w;
     this.tanks = new Map(
       this.order.map((pid, i) => {
@@ -850,6 +855,7 @@ const tanks: GameDef<TanksSettings, TanksTypes> = {
     size: 'auto',
     hp: 100,
     bedrock: true,
+    cover: 'normal',
     drops: 'normal',
     weapons: [...START_WEAPONS],
     crateWeapons: [...CRATE_WEAPONS],
@@ -858,7 +864,7 @@ const tanks: GameDef<TanksSettings, TanksTypes> = {
   moderator: {
     talk: 0.35,
     about:
-      'Panzerschlacht: Artillerie-Duell auf einem zerstörbaren Schlachtfeld (Wiese, Wüste, Schnee, Nacht, Lava, Insel, Kriegsgebiet, Weltraum mit Planeten oder Stadt). Jeden Zug zielen alle gleichzeitig auf dem Handy (Winkel, Kraft, Waffe, ein Stück fahren), dann fliegen alle Schüsse gleichzeitig über den Fernseher – oder, je nach Einstellung, schießt einer nach dem anderen. Mit Wind, Kratern, Wasser und Lava, Luftangriffen, Teleporter, Enterhaken, Glaskuppel und einem Laser aus dem All. Wer zuletzt fährt, gewinnt die Runde.',
+      'Panzerschlacht: Artillerie-Duell auf einem zerstörbaren Schlachtfeld (Wiese, Wüste, Schnee, Nacht, Lava, Insel, Kriegsgebiet, Weltraum mit Planeten oder Stadt). Jeden Zug zielen alle gleichzeitig auf dem Handy (Winkel, Kraft, Waffe, ein Stück fahren), dann fliegen alle Schüsse gleichzeitig über den Fernseher – oder, je nach Einstellung, schießt einer nach dem anderen. Mit Wind, Kratern, Deckung zum Zerschießen, explodierenden Tanks und Munition, Wasser und Lava, Luftangriffen, Teleporter, Enterhaken, Glaskuppel und einem Laser aus dem All. Wer zuletzt fährt, gewinnt die Runde.',
   },
   beta: true,
   icon: '💥',
@@ -917,6 +923,12 @@ const tanks: GameDef<TanksSettings, TanksTypes> = {
       },
       { key: 'hp', type: 'number', min: 50, max: 300, step: 25, default: MAX_HP },
       {
+        key: 'cover',
+        type: 'select',
+        default: 'normal',
+        options: COVERS.map((v) => ({ value: v, label: t(`tanks.cover.${v}`) })),
+      },
+      {
         key: 'drops',
         type: 'select',
         default: 'normal',
@@ -961,6 +973,7 @@ const tanks: GameDef<TanksSettings, TanksTypes> = {
       size: SIZE_CHOICES.includes(settings.size) ? settings.size : 'auto',
       hp: Math.max(50, Math.min(300, Math.round((Number(settings.hp) || MAX_HP) / 25) * 25)),
       bedrock: settings.bedrock !== false,
+      cover: COVERS.includes(settings.cover) ? settings.cover : 'normal',
       // older settings: crates on/off
       drops: DROPS.includes(settings.drops)
         ? settings.drops

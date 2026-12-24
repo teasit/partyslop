@@ -2,8 +2,8 @@
  * The battlefield of Panzerschlacht on the TV: the field (plain Canvas 2D, w × h of the round's
  * map) on a canvas three times as big (S), so that the avatars keep every art pixel; scaled up
  * pixelated. It draws the theme's animated sky (Sky2D) and far background, the ground from the
- * cell grid (earth, bedrock, concrete with windows, glass, water and lava that shimmer), the
- * warzone's wrecks, the tanks – tilted with the ground in 15° steps (on a planet all the way
+ * cell grid (earth, bedrock, concrete with windows, glass, water and lava that shimmer; sandbags,
+ * vehicles and ruins from their pictures, charred where they were shot at), the tanks – tilted with the ground in 15° steps (on a planet all the way
  * round), the player sitting in it (a BustSprite: towards the screen while standing, a profile
  * while driving, moods), a health bar – crates on parachutes, and replays a volley from its paths
  * and timed events: shells with trails, explosions that change the ground (the same functions as
@@ -13,13 +13,15 @@
  */
 import {
   addDirt,
+  boomOf,
   carve,
   crateFall,
   fromView,
   placeDome,
   pivot,
   rotUp,
-  settleFluids,
+  removeThing,
+  settleWorld,
   worldAngle,
   gunSide,
   A_DRIVING,
@@ -36,6 +38,7 @@ import {
   PLANE_Y,
   ROCK,
   STONE,
+  THING,
   TELE_MS,
   type AimRow,
   type CrateInfo,
@@ -292,6 +295,15 @@ export const PALETTES: Record<Theme, Palette> = {
   },
 };
 
+/** the pictures of the things, loaded with the first battlefield that has some */
+let things: typeof import('/shared/games/tanks-things.js') | null = null;
+const SIDES = [
+  [1, 0],
+  [-1, 0],
+  [0, 1],
+  [0, -1],
+] as const;
+
 const SHOT_COLOR: Record<string, [string, string, number]> = {
   shell: ['#f4f0ff', '#ffd23f', 3],
   triple: ['#f4f0ff', '#ff9a3c', 3],
@@ -365,6 +377,8 @@ export class Battlefield {
   fluidCtx: CanvasRenderingContext2D;
   fluidImg: ImageData;
   surface: number[] = [];
+  /** on the things that can go off */
+  lights: { x: number; y: number }[] = [];
   theme: Theme;
   pal: Palette;
   maxHp: number;
@@ -440,6 +454,7 @@ export class Battlefield {
     parent.append(this.canvas);
     this.paintSky();
     this.paintGround();
+    this.loadThings();
     this.tanks = tanks.map((t, i) => this.makeTank(t, looks[i]));
     this.setCrates(crates, false);
     this.last = performance.now();
@@ -635,6 +650,19 @@ export class Battlefield {
   setWorld(v: WorldView) {
     this.world = fromView(v);
     this.paintGround();
+    this.loadThings();
+  }
+
+  /** the colours of the things (their shape is in the cells): grey until they are there */
+  loadThings() {
+    if (things || !this.world.things.length) return;
+    import('/shared/games/tanks-things.js').then(
+      (m) => {
+        things = m;
+        if (!this.destroyed) this.paintGround();
+      },
+      (e) => console.warn('tanks: no pictures of the things', e),
+    );
   }
 
   /** the ground from the cells: earth in layers under a grass (sand, snow) top, bedrock,
@@ -646,6 +674,7 @@ export class Battlefield {
     d.fill(0);
     fl.fill(0);
     this.surface = [];
+    this.findLights();
     const p = this.pal;
     const top = rgba(p.top),
       top2 = rgba(p.top2),
@@ -722,13 +751,48 @@ export class Battlefield {
                 : stone;
           } else
             d[i] = y % 8 === 0 || (x + (y >> 3) * 3) % 12 === 0 ? seam : hh % 9 ? stone : stone2;
-        }
+        } else d[i] = this.thingPixel(c - THING, x, y, stone);
         depth++;
         fdepth = 0;
       }
     }
     this.groundCtx.putImageData(this.groundImg, 0, 0);
     this.fluidCtx.putImageData(this.fluidImg, 0, 0);
+  }
+
+  /** a pixel of a thing from its picture; where something was shot off, it is charred */
+  thingPixel(index: number, x: number, y: number, plain: number): number {
+    const t = this.world.things[index];
+    if (!things || !t) return plain;
+    const pic = things.thingPicture(t.k, t.f);
+    const [px, py] = [x - t.x, y - t.y];
+    if (!things.inPicture(pic, px, py)) return plain;
+    const i = (py * pic.w + px) * 4;
+    const [r, g, b] = [pic.data[i], pic.data[i + 1], pic.data[i + 2]];
+    const { w, cells } = this.world;
+    const cut = ([a, o]: readonly [number, number]) =>
+      things!.inPicture(pic, px + a, py + o) && cells[(y + o) * w + x + a] !== THING + index;
+    const k = SIDES.some(cut) ? 0.3 : 1;
+    return ((255 << 24) | ((b * k) << 16) | ((g * k) << 8) | (r * k)) >>> 0;
+  }
+
+  /** where the lights of the explosive things are: on top of what is left of them */
+  findLights() {
+    this.lights = [];
+    const { w, cells, things: all } = this.world;
+    all.forEach((t, index) => {
+      if (!boomOf(t.k)) return;
+      let [n, sum, top] = [0, 0, 0];
+      for (let i = 0; i < cells.length; i++) {
+        if (cells[i] !== THING + index) continue;
+        const y = Math.floor(i / w);
+        if (n && y > top + 1) break;
+        if (!n) top = y;
+        sum += i % w;
+        n++;
+      }
+      if (n) this.lights.push({ x: Math.round(sum / n), y: top - 1 });
+    });
   }
 
   // ------------------------------------------------------------------ state from the server
@@ -905,9 +969,9 @@ export class Battlefield {
     }
   }
 
-  /** the ground changed: fluids flow, crates fall, repaint */
+  /** the ground changed: things fall, fluids flow, crates fall, repaint */
   changed() {
-    if (this.world.fluid) settleFluids(this.world);
+    settleWorld(this.world);
     for (let i = this.crates.length - 1; i >= 0; i--) {
       const c = this.crates[i];
       const y = crateFall(this.world, c.x, c.y);
@@ -922,7 +986,10 @@ export class Battlefield {
     switch (e.e) {
       case 'boom': {
         if (e.dirt) addDirt(this.world, e.x, e.y, e.r);
-        else carve(this.world, e.x, e.y, e.r, e.ry ?? e.r);
+        else {
+          if (e.thing !== undefined) removeThing(this.world, e.thing);
+          carve(this.world, e.x, e.y, e.r, e.ry ?? e.r);
+        }
         this.changed();
         if (!late) this.boomFx(e.x, e.y, e.r, e.ry ?? e.r, !!e.dirt, e.w === 'fatman');
         if (e.w === 'sunEye') {
@@ -1145,7 +1212,7 @@ export class Battlefield {
         Math.round((Math.random() - 0.5) * this.shake),
       );
     c.drawImage(this.ground, 0, 0);
-    for (const d of this.world.deco) this.drawDeco(d.k, d.x, d.y, d.f);
+    this.drawLights();
     const vt = this.volley ? this.now() - this.fireAt : -1;
     for (const a of this.anims) if (a.k === 'dome') this.drawDome(a, vt);
     for (const cr of this.crates) this.drawCrate(cr);
@@ -1322,35 +1389,20 @@ export class Battlefield {
     c.fillRect(x, y - 6, 1, 3);
   }
 
-  /** the warzone's wrecks (they stand on whatever ground is below them) */
-  drawDeco(k: string, x: number, y0: number, f: number) {
-    const y = crateFall(this.world, x, y0);
-    if (y === null) return;
+  /** a red light blinks on everything that can go off */
+  drawLights() {
     const c = this.ctx;
-    const r = (dx: number, dy: number, w: number, h: number, col: string) => {
-      c.fillStyle = col;
-      c.fillRect(f > 0 ? x + dx : x - dx - w, y + dy, w, h);
-    };
-    if (k === 'wtank') {
-      r(-12, -5, 24, 6, '#2a2838');
-      r(-10, -10, 18, 5, '#4a4858');
-      r(-4, -13, 8, 3, '#3a3848');
-      // the bent barrel
-      r(4, -14, 6, 1, '#5a5870');
-      r(9, -13, 1, 3, '#5a5870');
-      r(-6, -9, 2, 2, '#140c1c');
-    } else if (k === 'wplane') {
-      r(-16, -6, 28, 5, '#6a6c72');
-      r(-16, -5, 28, 1, '#8a8c90');
-      r(-18, -13, 4, 8, '#5a5c62');
-      r(-2, -3, 14, 2, '#4a4c52');
-      r(10, -7, 4, 4, '#2e261f');
-    } else {
-      r(-20, -8, 40, 7, '#4a3e33');
-      r(-22, -8, 3, 4, '#4a3e33');
-      r(-20, -9, 40, 1, '#6a5c46');
-      r(-4, -16, 8, 8, '#54463a');
-      r(-1, -22, 2, 6, '#2e261f');
+    for (const l of this.lights) {
+      const on = (this.time * 1.6 + l.x * 0.13) % 1 < 0.45;
+      c.fillStyle = '#140c1c';
+      c.fillRect(l.x - 1, l.y - 1, 3, 3);
+      c.fillStyle = on ? '#ff4057' : '#5a1420';
+      c.fillRect(l.x, l.y, 1, 1);
+      if (!on) continue;
+      c.globalAlpha = 0.25;
+      c.fillStyle = '#ff4057';
+      disk(c, l.x, l.y, 4);
+      c.globalAlpha = 1;
     }
   }
 

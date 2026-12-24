@@ -15,6 +15,7 @@ pausable (only the aiming and the replay are timed, both with `…At` timestamps
 | --------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | [`shared/games/tanks-world.ts`](../../../shared/games/tanks-world.ts)       | **the world**: the cell grid, the maps (`buildWorld(theme, size, n, seed, bedrock)`), `carve` / `addDirt` / `placeDome`, fluids (`settleFluids`), how a tank stands, falls, sinks and drives (`stand`, `settleTank`, `driveTank`), the wire encoding (`toView` / `fromView`) |
 | [`shared/games/tanks.ts`](../../../shared/games/tanks.ts)                   | **the contract** (re-exports the world): constants, weapons, aiming (`shotFrom`, `flight` – one plain shell: the phone's guide and the bot – `bomberRun`), the wire format (`Volley`, `TankInfo`, `AimRow`), settings, views and events                                      |
+| [`shared/games/tanks-things.ts`](../../../shared/games/tanks-things.ts)     | **what stands around**: the models of the kit as pictures from the side (`thingPicture`), what fits which map (`MIXES`), `furnish()` puts it there. The screens load it on demand                                                                                            |
 | [`server/games/tanks/sim.ts`](../../../server/games/tanks/sim.ts)           | `simulate()`: one volley – all projectiles at 60 steps per second, the strikes from above, hook, teleport, dome, explosions, fluids, damage, kills, sinking, crates. Plain state in, `Volley` + `BoomInfo[]` + lost tanks out; no timers, no I/O                             |
 | [`server/games/tanks/index.ts`](../../../server/games/tanks/index.ts)       | `Tanks`: rounds, turns (aim → fire → next), driving, wind, crates, scoring, achievements, views                                                                                                                                                                              |
 | [`server/games/tanks/bot.ts`](../../../server/games/tanks/bot.ts)           | `botAim()`: nearest enemy, a grid search over angle × power with the real flight, then human-like error (used by [`botbrain.ts`](../../../server/botbrain.ts))                                                                                                               |
@@ -27,7 +28,7 @@ pausable (only the aiming and the replay are timed, both with `…At` timestamps
 
 A **cell grid** `world.cells` (`Uint8Array`, row-major, y grows downwards): `AIR`, `DIRT`, `ROCK`
 (bedrock and planet cores – indestructible), `GLASS` (the dome), `STONE` (buildings, towers,
-bunkers), `FLUID` (water or lava, `world.fluid`). Everything solid behaves the same: shots stop on
+bunkers), `FLUID` (water or lava, `world.fluid`), `THING` + index (cover, below). Everything solid behaves the same: shots stop on
 it, tanks stand on it, explosions break all but rock. Sizes (`DIMS`): S 512 × 288, M 640 × 360,
 L 768 × 432, XL 896 × 504; `autoSize(n)` picks one by the number of players.
 
@@ -37,8 +38,7 @@ L 768 × 432, XL 896 × 504; `autoSize(n)` picks one by the number of players.
   ground under each start place is levelled and blended into the slope.
 - **lava** / **island**: the same with a fluid level (lava lakes in the valleys, the sea around an
   island); start places are kept above it.
-- **warzone**: hills plus `STONE` towers, hangars (an arch) and bunkers (with a slit), and wreck
-  decorations (`world.deco` – only painted, not solid).
+- **warzone**: hills plus `STONE` towers, hangars (an arch) and bunkers (with a slit).
 - **space**: n + 1 (or n + 2) planets (`world.planets`, noisy circles of dirt around a rock core);
   one tank on top of each.
 - **city**: a street and `STONE` high-rises of different heights; everybody starts on a roof.
@@ -68,9 +68,25 @@ tangent: it climbs steps up to 5 px, drives down ledges, stops at walls, at slop
 at the edge of the field and before a fluid. `settleTank` returns `dead: 'sink'` when a fluid
 touches the tracks, `'fall'` when the tank left the field.
 
+**Things** (`world.things`): `furnish(world, spawns, cover, seed)` puts sandbags, vehicles, ruins …
+on the finished map, one beside most tanks (at least 27 px from every start) and the rest anywhere.
+A thing is a side view of a [battlefield model](../../../shared/models/README.md), 10 px per metre;
+every pixel of it becomes a cell with the thing's own code, so `carve`, the shells, the tanks and the
+bots need nothing special. The screens take the colours from the same picture (charred where a
+neighbour pixel is gone). `settleThings()` lets every piece that nothing holds fall straight down; a
+piece that breaks off becomes a thing of its own, crumbs under 6 px vanish. `settleWorld()` = things,
+then fluids. The kinds in `BOOMS` go off: `simulate` finds them with `explosivesIn` when an
+explosion touches them, `FUSE_STEPS` later they explode as `blast` for the shooter's account (the
+`boom` event names the `thing`, the screens call `removeThing`), which can light the next one. To
+add one: `ThingKind`, `DEFS` and at least one of the `MIXES`.
+
+| Snow | A fuel tank goes off | War zone |
+|---|---|---|
+| ![Snow](../models/tanks-cover-snow.webp) | ![Blast](../models/tanks-cover-blast.webp) | ![War zone](../models/tanks-cover-warzone.webp) |
+
 The server sends the grid as `WorldView` with `cells` run-length encoded per column (letters a–f
-for the cell kinds, decimal run lengths). The TV and the phone apply the same `carve` / `addDirt` /
-`placeDome` / `settleFluids` while a volley is replayed, and the next view carries the server's
+for the cell kinds, `g<index>:` for things, decimal run lengths). The TV and the phone apply the same `carve` / `addDirt` /
+`placeDome` / `settleWorld` while a volley is replayed, and the next view carries the server's
 world again, so they can't drift apart.
 
 ## A turn
@@ -165,7 +181,7 @@ art pixel), scaled up with `image-rendering: pixelated`: the animated sky (`Sky2
 wind, birds now and then; in space a nebula and far planets, in the city a skyline, on lava a
 red glow), far hills, the ground as an `ImageData` from the cells (top layer, dithered earth bands,
 specks, rock, concrete with windows, glass; repainted after every change), the fluid as its own
-layer with a shimmering surface, wreck decorations, tanks from `fillRect`s in the player colour
+layer with a shimmering surface, a blinking light on everything explosive, tanks from `fillRect`s in the player colour
 (drawn upright into a small sprite, then turned by the tank's `rot`) – the
 gun on the front (the side the barrel points to, `gunSide`), the player sitting in an open hull
 behind it (`BustSprite`: front while standing, a profile while driving, moods: thinking when it's
@@ -215,7 +231,8 @@ turn (one after another: when its shot comes) after a moment and locks in.
 ## Tests
 
 [`test/tanks.test.ts`](../../../test/tanks.test.ts) – every map deterministic with everybody on
-solid ground (not in a fluid, spread out), the grid encoding, craters / bedrock / dirt / the dome
+solid ground (not in a fluid, spread out), cover (on every map, off the starts, standing still, shot
+to pieces, falling, chain reactions), the grid encoding, craters / bedrock / dirt / the dome
 as ground, fluid volume when the sea flows into a channel and pools merge, driving up a spiky slope
 in 15° steps, stopping at a wall and around a planet, sinking and falling out, the parabola and the
 wind, direct hits and kill credit, every weapon (hook, teleport, the strikes from above, the

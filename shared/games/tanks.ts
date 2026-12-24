@@ -76,8 +76,11 @@ export const SPECIALS = [
 export const WEAPONS = ['shell', ...SPECIALS] as const;
 export type WeaponId = (typeof WEAPONS)[number];
 export type Special = (typeof SPECIALS)[number];
-/** what flies: the weapons, the bomblets of the cluster, the bunker buster of the air strike */
-export type ProjKind = WeaponId | 'bomblet' | 'bunker';
+/**
+ * what flies or goes off: the weapons, the bomblets of the cluster, the bunker buster of the air strike,
+ * a thing on the battlefield that goes off (`blast`, its size: BOOMS)
+ */
+export type ProjKind = WeaponId | 'bomblet' | 'bunker' | 'blast';
 
 /** aimed at a spot on the map (no angle, no power) */
 export const TARGETED: readonly WeaponId[] = ['teleport', 'airstrike', 'dome', 'sunEye', 'fatman'];
@@ -134,6 +137,7 @@ export const WEAPON: Record<ProjKind, WeaponDef> = {
   sunEye: { r: 14, dmg: 45, count: 1 },
   /** the heavy bomber's huge bomb */
   fatman: { r: 60, dmg: 75, count: 1 },
+  blast: { r: 30, dmg: 34, count: 0 },
 };
 
 export const TRIPLE_SPREAD = 5;
@@ -366,6 +370,8 @@ export type VolleyEvent =
       /** a tall crater (the bunker buster): its half height */
       ry?: number;
       dirt?: boolean;
+      /** a thing went off (its index): nothing is left of it */
+      thing?: number;
     }
   | { t: number; e: 'bounce'; x: number; y: number }
   | { t: number; e: 'hit'; pid: string; by: string; dmg: number; hp: number; direct: boolean }
@@ -440,6 +446,10 @@ export type Mode = 'together' | 'turns';
 export const MODES: readonly Mode[] = ['together', 'turns'];
 export const WIND_MAX: Record<Wind, number> = { off: 0, calm: 4, normal: 8, storm: 10 };
 
+/** how much stands around on the battlefield (furnish in tanks-things.ts) */
+export type Cover = 'none' | 'few' | 'normal' | 'lots';
+export const COVERS: readonly Cover[] = ['none', 'few', 'normal', 'lots'];
+
 export type MapChoice = Theme | 'random';
 export type SizeChoice = Size | 'auto';
 
@@ -458,6 +468,8 @@ export interface TanksSettings {
   hp: number;
   /** off: tanks (and shots) can fall out of the bottom of the field */
   bedrock: boolean;
+  /** how much stands around: sandbags, vehicles, ruins … */
+  cover: Cover;
   drops: Drops;
   /** what everybody starts with, and what the crates can hold */
   weapons: Special[];
@@ -489,6 +501,8 @@ export type TanksHostView =
       rounds: number;
       weapons: Special[];
       crates: boolean;
+      /** things stand around: cover, and fuel that blows up */
+      cover: boolean;
       teams: boolean;
       wind: Wind;
       mode: Mode;

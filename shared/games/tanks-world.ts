@@ -1,6 +1,6 @@
 /**
  * Panzerschlacht – the world: the battlefield as a grid of cells (one per pixel: air, dirt,
- * bedrock, glass, concrete, fluid), the maps of every theme, what explosions, dirt and the glass
+ * bedrock, glass, concrete, fluid, things), the maps of every theme, what explosions, dirt and the glass
  * dome do to it, fluids that keep their volume, and how a tank stands on, drives over and falls
  * onto the ground. Shared by the server (the truth), the TV (replays the same changes) and the
  * phones (the map).
@@ -27,9 +27,16 @@ export const GLASS = 3;
 export const STONE = 4;
 /** water or lava: kills a tank that touches it, flows, keeps its volume */
 export const FLUID = 5;
+/**
+ * the things that stand around (sandbags, vehicles, ruins …): THING + the index in `World.things`,
+ * one code per thing. Solid and destructible, and they fall down when nothing holds them
+ */
+export const THING = 6;
+export const MAX_THINGS = 200;
 
-export const isSolid = (c: number) => c === DIRT || c === ROCK || c === GLASS || c === STONE;
-const breakable = (c: number) => c === DIRT || c === GLASS || c === STONE;
+export const isSolid = (c: number) =>
+  c === DIRT || c === ROCK || c === GLASS || c === STONE || c >= THING;
+const breakable = (c: number) => c === DIRT || c === GLASS || c === STONE || c >= THING;
 
 // ------------------------------------------------------------------ tank geometry
 
@@ -87,10 +94,60 @@ export interface Planet {
   r: number;
 }
 
-/** cosmetic wrecks on the warzone (drawn on the TV only, standing on the ground below them) */
-export type DecoKind = 'wtank' | 'wplane' | 'wship';
-export interface Deco {
-  k: DecoKind;
+/** what can stand around (the models: tanks-things.ts) */
+export type ThingKind =
+  | 'sandbags'
+  | 'sandwall'
+  | 'hedgehog'
+  | 'teeth'
+  | 'palisade'
+  | 'wire'
+  | 'bunker'
+  | 'tent'
+  | 'watchtower'
+  | 'house'
+  | 'gable'
+  | 'chimney'
+  | 'tower'
+  | 'wall'
+  | 'rampart'
+  | 'breach'
+  | 'windmill'
+  | 'silo'
+  | 'tank'
+  | 'heavy'
+  | 'wreck'
+  | 'jeep'
+  | 'truck'
+  | 'halftrack'
+  | 'fieldgun'
+  | 'cannon'
+  | 'radar'
+  | 'plane'
+  | 'helicopter'
+  | 'boat'
+  | 'excavator'
+  | 'bulldozer'
+  | 'oilpump'
+  | 'watertower'
+  | ExplosiveKind;
+/** these go off when an explosion touches them */
+export type ExplosiveKind = 'fueltank' | 'gasball' | 'rocket' | 'launcher' | 'bomb' | 'shells';
+/** … with this radius and damage (at the centre) */
+export const BOOMS: Record<ExplosiveKind, { r: number; dmg: number }> = {
+  fueltank: { r: 34, dmg: 36 },
+  gasball: { r: 36, dmg: 36 },
+  rocket: { r: 38, dmg: 42 },
+  launcher: { r: 30, dmg: 34 },
+  bomb: { r: 26, dmg: 32 },
+  shells: { r: 22, dmg: 26 },
+};
+export const boomOf = (k: ThingKind) =>
+  (BOOMS as Partial<Record<ThingKind, { r: number; dmg: number }>>)[k] ?? null;
+
+/** a thing, or a piece of one: where its picture is (the top left corner); its cells say what is left */
+export interface Thing {
+  k: ThingKind;
   x: number;
   y: number;
   /** facing (1 right, −1 left) */
@@ -108,7 +165,7 @@ export interface World {
   fluid: Fluid | null;
   /** space: the planets (a tank's "up" points away from the nearest one) */
   planets: Planet[];
-  deco: Deco[];
+  things: Thing[];
 }
 
 /** a world on the wire */
@@ -119,7 +176,7 @@ export interface WorldView {
   bedrock: boolean;
   fluid: Fluid | null;
   planets: Planet[];
-  deco: Deco[];
+  things: Thing[];
   /** encodeCells */
   cells: string;
 }
@@ -132,12 +189,19 @@ export const emptyWorld = (w: number, h: number, theme: Theme = 'meadow'): World
   bedrock: true,
   fluid: null,
   planets: [],
-  deco: [],
+  things: [],
 });
 
-export const cloneWorld = (wd: World): World => ({ ...wd, cells: wd.cells.slice() });
+export const cloneWorld = (wd: World): World => ({
+  ...wd,
+  cells: wd.cells.slice(),
+  things: wd.things.map((t) => ({ ...t })),
+});
 
-/** the cells column by column, as runs: a letter for the kind (a = air …), then the length */
+/** a kind of cell on the wire: a letter (a = air …), things: 'g', the index and a colon */
+const letter = (c: number) => (c < THING ? String.fromCharCode(97 + c) : `g${c - THING}:`);
+
+/** the cells column by column, as runs: the kind, then the length */
 export function encodeCells(wd: World): string {
   const { w, h, cells } = wd;
   const out: string[] = [];
@@ -148,12 +212,12 @@ export function encodeCells(wd: World): string {
       const c = cells[y * w + x];
       if (c === cur) n++;
       else {
-        if (n) out.push(String.fromCharCode(97 + cur) + n);
+        if (n) out.push(letter(cur) + n);
         cur = c;
         n = 1;
       }
     }
-  if (n) out.push(String.fromCharCode(97 + cur) + n);
+  if (n) out.push(letter(cur) + n);
   return out.join('');
 }
 
@@ -161,9 +225,9 @@ export function decodeCells(str: string, w: number, h: number): Uint8Array {
   const cells = new Uint8Array(w * h);
   let p = 0;
   const total = w * h;
-  for (const m of str.matchAll(/([a-f])(\d+)/g)) {
-    const c = m[1].charCodeAt(0) - 97;
-    const n = Number(m[2]);
+  for (const m of str.matchAll(/([a-f]|g(\d+):)(\d+)/g)) {
+    const c = m[2] === undefined ? m[1].charCodeAt(0) - 97 : THING + Number(m[2]);
+    const n = Number(m[3]);
     for (let i = 0; i < n && p < total; i++, p++) {
       if (c) cells[(p % h) * w + Math.floor(p / h)] = c;
     }
@@ -178,7 +242,7 @@ export const toView = (wd: World): WorldView => ({
   bedrock: wd.bedrock,
   fluid: wd.fluid,
   planets: wd.planets,
-  deco: wd.deco,
+  things: wd.things.map((t) => ({ ...t })),
   cells: encodeCells(wd),
 });
 
@@ -189,7 +253,7 @@ export const fromView = (v: WorldView): World => ({
   bedrock: v.bedrock,
   fluid: v.fluid,
   planets: v.planets,
-  deco: v.deco,
+  things: v.things.map((t) => ({ ...t })),
   cells: decodeCells(v.cells, v.w, v.h),
 });
 
@@ -327,6 +391,150 @@ export function placeDome(
         if (free(x, y)) cells[i] = GLASS;
       }
   return [x0, y0, x1, h - 1];
+}
+
+// ------------------------------------------------------------------ things
+
+/** the cells of a thing, one list per piece that hangs together (corners count) */
+export function pieces(wd: World, code: number): number[][] {
+  const { w, h, cells } = wd;
+  const seen = new Set<number>();
+  const out: number[][] = [];
+  for (let i = 0; i < cells.length; i++) {
+    if (cells[i] !== code || seen.has(i)) continue;
+    const list = [i];
+    seen.add(i);
+    for (let k = 0; k < list.length; k++) {
+      const [x, y] = [list[k] % w, Math.floor(list[k] / w)];
+      for (let dy = -1; dy <= 1; dy++)
+        for (let dx = -1; dx <= 1; dx++) {
+          const [a, b] = [x + dx, y + dy];
+          const j = b * w + a;
+          if (a < 0 || b < 0 || a >= w || b >= h || cells[j] !== code || seen.has(j)) continue;
+          seen.add(j);
+          list.push(j);
+        }
+    }
+    out.push(list);
+  }
+  return out;
+}
+
+/** a piece smaller than this crumbles */
+const CRUMB = 6;
+
+/**
+ * Things after the ground changed: each piece that nothing holds any more falls straight down until
+ * it lies on something (through a fluid, which moves up around it), or out of the field. Crumbs
+ * vanish. Deterministic like the rest: the TV gets the same as the server.
+ */
+export function settleThings(wd: World): boolean {
+  const { w, h, cells, things } = wd;
+  let changed = false;
+  let left: { code: number; list: number[] }[] = [];
+  for (let k = 0; k < things.length; k++) {
+    const all = pieces(wd, THING + k).sort((a, b) => b.length - a.length || a[0] - b[0]);
+    all.forEach((list, i) => {
+      if (list.length < CRUMB) {
+        for (const c of list) cells[c] = AIR;
+        changed = true;
+      } else left.push({ code: i ? -THING - k : THING + k, list });
+    });
+  }
+  // the lowest first; what lies on another one may have to wait for it, so go round again
+  const low = (p: { list: number[] }) => p.list.reduce((a, c) => Math.max(a, c), 0);
+  for (let round = 0; round < 12 && left.length; round++) {
+    left.sort((a, b) => low(b) - low(a));
+    let moved = false;
+    for (const p of left) {
+      const own = new Set(p.list);
+      let d = h;
+      let edge = false;
+      for (const c of p.list) {
+        if (own.has(c + w)) continue;
+        let n = 0;
+        let j = c + w;
+        while (j < cells.length && (own.has(j) || cells[j] === AIR || cells[j] === FLUID)) {
+          n++;
+          j += w;
+        }
+        if (j >= cells.length) edge = true;
+        d = Math.min(d, j >= cells.length ? h : n);
+      }
+      if (!d) continue;
+      moved = changed = true;
+      const from = things[Math.abs(p.code) - THING];
+      let code = p.code;
+      if (code < 0) {
+        // a piece that broke off is a thing of its own from now on (fuel and ammunition crumble)
+        if (things.length < MAX_THINGS && !boomOf(from.k)) {
+          things.push({ ...from });
+          code = THING + things.length - 1;
+        } else edge = true;
+      }
+      for (const c of p.list) cells[c] = AIR;
+      if ((edge && d === h) || code < 0) {
+        p.list = [];
+        continue;
+      }
+      p.code = code;
+      things[code - THING].y += d;
+      // the fluid it falls into goes where it was
+      let wet = 0;
+      const to = p.list.map((c) => c + d * w);
+      for (const c of to) {
+        if (cells[c] === FLUID) wet++;
+        cells[c] = code;
+      }
+      for (const c of [...p.list].sort((a, b) => b - a)) {
+        if (!wet) break;
+        if (cells[c] !== AIR) continue;
+        cells[c] = FLUID;
+        wet--;
+      }
+      p.list = to;
+    }
+    left = left.filter((p) => p.list.length);
+    if (!moved) break;
+  }
+  return changed;
+}
+
+/** The explosive things an explosion (as in `carve`) touches: their indices. */
+export function explosivesIn(wd: World, cx: number, cy: number, rx: number, ry = rx): number[] {
+  const out = new Set<number>();
+  if (!wd.things.length) return [];
+  for (let y = Math.max(0, Math.floor(cy - ry)); y <= Math.min(wd.h - 1, Math.ceil(cy + ry)); y++)
+    for (let x = Math.max(0, Math.floor(cx - rx)); x <= Math.min(wd.w - 1, cx + rx); x++) {
+      const c = wd.cells[y * wd.w + x];
+      if (c < THING || out.has(c - THING)) continue;
+      if (((x + 0.5 - cx) / rx) ** 2 + ((y + 0.5 - cy) / ry) ** 2 > 1) continue;
+      if (boomOf(wd.things[c - THING].k)) out.add(c - THING);
+    }
+  return [...out];
+}
+
+/** The middle of what is left of a thing (null: nothing). */
+export function thingMiddle(wd: World, index: number): [number, number] | null {
+  let [sx, sy, n] = [0, 0, 0];
+  for (let i = 0; i < wd.cells.length; i++)
+    if (wd.cells[i] === THING + index) {
+      sx += i % wd.w;
+      sy += Math.floor(i / wd.w);
+      n++;
+    }
+  return n ? [Math.round(sx / n), Math.round(sy / n)] : null;
+}
+
+/** A thing goes off: nothing is left of it. */
+export function removeThing(wd: World, index: number) {
+  for (let i = 0; i < wd.cells.length; i++) if (wd.cells[i] === THING + index) wd.cells[i] = AIR;
+}
+
+/** After every change of the ground: things fall, fluids flow. */
+export function settleWorld(wd: World) {
+  if (wd.things.length) settleThings(wd);
+  if (wd.fluid) settleFluids(wd);
 }
 
 // ------------------------------------------------------------------ fluids
@@ -933,7 +1141,7 @@ export function buildWorld(
     level(surf, xs, sea - 18 * k);
     fillGround(wd, surf, ceil);
     if (war) {
-      // towers, hangars, bunkers between the tanks; wrecks lying around
+      // towers, hangars, bunkers between the tanks
       const count = 2 + Math.floor(w / 320);
       const taken = [...xs];
       for (let i = 0; i < count; i++) {
@@ -948,16 +1156,6 @@ export function buildWorld(
           else bunker(wd, x, g);
           break;
         }
-      }
-      const kinds: DecoKind[] = ['wtank', 'wplane', 'wship'];
-      const want = 3 + Math.floor(r() * 3);
-      for (let i = 0; i < 40 && wd.deco.length < want; i++) {
-        const x = Math.round(20 + r() * (w - 40));
-        if (xs.some((t) => Math.abs(t - x) < 30)) continue;
-        if (wd.deco.some((d) => Math.abs(d.x - x) < 40)) continue;
-        const y = dropAt(wd, x);
-        if (y !== null)
-          wd.deco.push({ k: kinds[Math.floor(r() * kinds.length)], x, y, f: r() < 0.5 ? -1 : 1 });
       }
     }
     if (lava || island) {

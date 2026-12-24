@@ -11,6 +11,7 @@
     "map": "Map",
     "size": "Map size",
     "hp": "Armour",
+    "cover": "Cover (sandbags, vehicles, ruins)",
     "drops": "Supply crates",
     "bedrock": "Bedrock (otherwise you can fall out of the map)",
     "weapons": "Starting weapons",
@@ -58,6 +59,12 @@
     "l": "Large",
     "xl": "Huge"
   },
+  "cover": {
+    "none": "None",
+    "few": "A little",
+    "normal": "Normal",
+    "lots": "A lot"
+  },
   "drops": {
     "none": "None",
     "rare": "Rare",
@@ -101,6 +108,7 @@
     "rule3": "Mind the wind! Explosions blow craters – whoever stands on them slides down.",
     "rule4": "Points for damage, kills and the round win. The last tank driving wins the round.",
     "rule5": "Shoot the supply crates: extra weapons or a repair.",
+    "rule6": "Sandbags, vehicles and ruins give cover until they are shot to pieces. Whatever blinks red blows up: fuel, rockets, ammunition.",
     "weapons": "Special weapons – air strike, dome, teleporter and Sun Eye aim at a spot on the map:",
     "mode": "{rounds} rounds",
     "windOff": "no wind",

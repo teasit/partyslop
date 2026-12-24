@@ -5,6 +5,7 @@ import { test, describe, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import {
   addDirt,
+  boomOf,
   bomberRun,
   buildWorld,
   carve,
@@ -16,10 +17,14 @@ import {
   flight,
   inFluid,
   placeDome,
+  removeThing,
   settleFluids,
   settleTank,
+  settleWorld,
   shotFrom,
   stand,
+  toView,
+  fromView,
   startAmmo,
   AIR,
   DIMS,
@@ -35,12 +40,21 @@ import {
   SIZES,
   SPECIALS,
   THEMES,
+  THING,
   WEAPON,
   WEAPONS,
   type TankInfo,
   type WeaponId,
   type World,
 } from '../shared/games/tanks.ts';
+import {
+  furnish,
+  inPicture,
+  MIXES,
+  placeThing,
+  thingPicture,
+  THING_KINDS,
+} from '../shared/games/tanks-things.ts';
 import {
   crateGift,
   pickUp,
@@ -140,7 +154,6 @@ test('tanks: every map is the same for the same seed; everybody starts on solid 
   assert.equal(buildWorld('lava', 'm', 4, 1).world.fluid, 'lava');
   assert.equal(buildWorld('island', 'm', 4, 1).world.fluid, 'water');
   assert.ok(buildWorld('space', 'm', 4, 1).world.planets.length >= 5);
-  assert.ok(buildWorld('warzone', 'm', 4, 1).world.deco.length >= 3);
   // the cells travel as a short string
   const { world } = buildWorld('city', 'l', 6, 3);
   const enc = encodeCells(world);
@@ -169,6 +182,153 @@ test('tanks: craters leave the bedrock, dirt piles up, the dome becomes ground',
   const s = shotFrom({ x: 100, y: 300, rot: 0 }, 50, 60, false);
   const f = flight(d, d.w, d.h, s.x, s.y, s.vx, s.vy, 0);
   assert.ok(f.hit && Math.hypot(f.end[0] - 320, f.end[1] - 299) >= 76, 'stopped by the glass');
+});
+
+// ------------------------------------------------------------------ cover
+
+test('tanks: cover stands on every map but space, the same for a seed, away from the tanks', () => {
+  for (const theme of THEMES)
+    for (const n of [2, 8]) {
+      const size = n > 5 ? 'xl' : 's';
+      let things = 0;
+      for (let seed = 1; seed <= 6; seed++) {
+        const make = (cover: 'none' | 'normal') => {
+          const b = buildWorld(theme, size, n, seed);
+          furnish(b.world, b.spawns, cover, seed);
+          return b;
+        };
+        const { world, spawns } = make('normal');
+        assert.equal(encodeCells(world), encodeCells(make('normal').world), 'the same again');
+        assert.deepEqual(make('none').world.things, [], 'none is none');
+        things += world.things.length;
+        for (const s of spawns) {
+          assert.ok(stand(world, s.x, s.y, s.rot).ok);
+          for (const t of world.things) {
+            const { w } = thingPicture(t.k, t.f);
+            const gap = Math.max(t.x - s.x, s.x - (t.x + w));
+            assert.ok(gap >= 24, `${theme} ${seed}: ${t.k} is ${gap} px from a tank`);
+          }
+        }
+        // nothing hangs in the air at the start
+        const before = encodeCells(world);
+        settleWorld(world);
+        assert.equal(encodeCells(world), before, `${theme} ${seed}: everything stands`);
+        // what the screens get
+        const seen = fromView(JSON.parse(JSON.stringify(toView(world))));
+        assert.deepEqual(seen.cells, world.cells);
+        assert.deepEqual(seen.things, world.things);
+      }
+      if (theme === 'space') assert.equal(things, 0);
+      // little dry and level ground on the lava and the island
+      else
+        assert.ok(
+          things / 6 >= (theme === 'lava' || theme === 'island' ? 1.5 : n / 2 + 1),
+          `${theme} ${n}: ${things} things on 6 maps`,
+        );
+    }
+});
+
+test('tanks: every thing has a model, is used, fits on flat ground and covers its picture', () => {
+  const used = new Set(Object.values(MIXES).flatMap((m) => Object.keys(m)));
+  for (const k of THING_KINDS) {
+    assert.ok(used.has(k), `${k} stands on some map`);
+    for (const f of [1, -1]) {
+      const wd = flat();
+      assert.ok(placeThing(wd, k, 300, f), k);
+      const pic = thingPicture(k, f);
+      assert.ok(pic.w <= 75 && pic.h <= 75 && pic.h >= 8, `${k}: ${pic.w} × ${pic.h}`);
+      const t = wd.things[0];
+      let cells = 0;
+      for (let y = 0; y < wd.h; y++)
+        for (let x = 0; x < wd.w; x++) {
+          if (cellAt(wd, x, y) !== THING) continue;
+          cells++;
+          assert.ok(inPicture(pic, x - t.x, y - t.y), `${k}: a pixel outside of the picture`);
+        }
+      assert.ok(cells > 50, `${k}: ${cells} cells`);
+    }
+  }
+});
+
+test('tanks: a shell stops at a thing, shoots pieces off it, and it falls into the hole below', () => {
+  const wd = flat();
+  assert.ok(placeThing(wd, 'house', 320));
+  const all = count(wd, THING);
+  const a = tank(wd, 'a', 200);
+  const f = flight(wd, wd.w, wd.h, a.x + 14, 275, 300, -20, 0);
+  assert.ok(f.hit && f.end[0] < 330 && f.end[1] < GROUND, 'stopped by the wall');
+  carve(wd, 320, 270, 12);
+  const left = wd.cells.filter((c) => c >= THING).length;
+  assert.ok(left < all && left > 0, 'a hole in it');
+  // the ground under it goes: it falls as deep as it can, nothing is lost but crumbs
+  carve(wd, 320, 300, 45, 25);
+  const before = wd.cells.filter((c) => c >= THING).length;
+  settleWorld(wd);
+  const after = wd.cells.filter((c) => c >= THING).length;
+  assert.ok(after <= before && after >= before - 60, `${before} → ${after}`);
+  const calm = encodeCells(wd);
+  settleWorld(wd);
+  assert.equal(encodeCells(wd), calm, 'settled');
+  for (const t of wd.things) assert.equal(t.k, 'house');
+  // out of a field without a floor
+  const open = flat();
+  open.cells.fill(AIR, 300 * open.w);
+  for (let x = 280; x < 360; x++) open.cells[300 * open.w + x] = DIRT;
+  assert.ok(placeThing(open, 'jeep', 320));
+  carve(open, 320, 300, 60, 3);
+  settleWorld(open);
+  assert.equal(open.cells.filter((c) => c >= THING).length, 0, 'gone');
+});
+
+test('tanks: a thing that falls into water does not change how much there is', () => {
+  const wd = flat();
+  wd.fluid = 'water';
+  for (let y = 300; y < 340; y++)
+    for (let x = 100; x < 300; x++) wd.cells[y * wd.w + x] = y < 310 ? AIR : FLUID;
+  for (let x = 100; x < 300; x++) wd.cells[300 * wd.w + x] = DIRT;
+  assert.ok(placeThing(wd, 'truck', 200));
+  const water = count(wd, FLUID);
+  for (let x = 100; x < 300; x++) wd.cells[300 * wd.w + x] = AIR;
+  settleWorld(wd);
+  assert.equal(count(wd, FLUID), water);
+  assert.ok(wd.things[0].y > 290, 'it sank');
+});
+
+test('tanks: fuel and ammunition go off when they are hit, one after another', () => {
+  const wd = flat();
+  assert.ok(placeThing(wd, 'fueltank', 320));
+  assert.ok(placeThing(wd, 'bomb', 352));
+  const a = tank(wd, 'a', 150);
+  const b = tank(wd, 'b', 385);
+  const c = tank(wd, 'c', 560);
+  const screen = fromView(toView(wd));
+  // onto the fuel tank, well away from b
+  const { volley, booms } = simulate(wd, [a, b, c], [], 0, [
+    fire('a', 'sunEye', { tx: 306, ty: 280 }),
+  ]);
+  const blasts = volley.events.filter((e) => e.e === 'boom' && e.w === 'blast');
+  assert.equal(blasts.length, 2, 'both went off, each once');
+  assert.ok(blasts[1].t > blasts[0].t && blasts[0].t > booms[0].hits.size, 'a chain');
+  assert.equal(wd.cells.filter((k) => k >= THING).length, 0, 'nothing is left');
+  assert.ok(b.hp < MAX_HP, 'whoever stands beside it is hurt');
+  assert.equal(c.hp, MAX_HP);
+  for (const i of booms) assert.equal(i.pid, 'a', 'by the one who shot at it');
+  assert.ok(volley.dur >= blasts[1].t);
+  // the screen does the same from the events
+  for (const e of volley.events) {
+    if (e.e !== 'boom') continue;
+    if (e.thing !== undefined) removeThing(screen, e.thing);
+    carve(screen, e.x, e.y, e.r, e.ry ?? e.r);
+    settleWorld(screen);
+  }
+  assert.equal(encodeCells(screen), encodeCells(wd), 'the same battlefield');
+  // a sandbag wall does not
+  const calm = flat();
+  assert.ok(placeThing(calm, 'sandwall', 320) && !boomOf('sandwall'));
+  const r = simulate(calm, [tank(calm, 'a', 150)], [], 0, [
+    fire('a', 'sunEye', { tx: 320, ty: 290 }),
+  ]);
+  assert.equal(r.booms.length, 1);
 });
 
 test('tanks: fluids keep their volume when they flow into a crater or merge', () => {
