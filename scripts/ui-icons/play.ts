@@ -570,7 +570,8 @@ export const PLAY: Record<string, string[]> = {
       put(g, x, y, '^');
   }),
 
-  // a kart's items: the homing rocket, the rainbow (fast, nothing hurts), the oil barrel
+  // a kart's items: the homing rocket, the rainbow (fast, nothing hurts), the oil barrel, the
+  // afterburner (a huge rocket engine)
   rocket: ROWS(
     '................',
     '..........rrrr..',
@@ -626,6 +627,25 @@ export const PLAY: Record<string, string[]> = {
     '..DDDDDDDDDDDD..',
     '...DDDuDDcDDD...',
     '................',
+  ),
+
+  afterburner: ROWS(
+    '................',
+    '...mmmmmmmmmm...',
+    '...wrrwrrwrrw...',
+    '....DDDDDDDD....',
+    '.....wwmmmm.....',
+    '.....wwmmmm.....',
+    '....wwmmmmmM....',
+    '...wwmmmmmmmM...',
+    '..wwmmmmmmmmmM..',
+    '..DDDDDDDDDDDD..',
+    '..oyyyywwyyyyo..',
+    '...oyyywwyyyo...',
+    '...ooyywwyyoo...',
+    '....royywyor....',
+    '.....rooyor.....',
+    '.......rr.......',
   ),
 
   // ---------------------------------------------------------------- wardrobe slots

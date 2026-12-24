@@ -5,7 +5,8 @@
 import { KartScene } from './scene.js';
 import { getTrack } from '/shared/games/kart/tracks.js';
 import type { Hazard } from '/shared/games/kart.js';
-import { Kart, placeKart } from '/shared/games/kart/physics.js';
+import { JET_S } from '/shared/games/kart/jet.js';
+import { Kart, placeKart, ride } from '/shared/games/kart/physics.js';
 
 const COLORS = ['#ff4f9a', '#3ef2ff', '#ffd23f', '#6fdc4a'];
 
@@ -26,6 +27,8 @@ interface Pose {
   oil?: number;
   /** the first driver sends an emote, so many seconds before the end */
   emote?: number;
+  /** the first kart has the afterburner on: its age at the end (s) */
+  jet?: number;
 }
 
 let shots = 0;
@@ -58,6 +61,22 @@ const POSES: Record<string, Pose> = {
   oilnight: { track: 'neon', s: 236, back: 4, high: 2.4, oil: 2 },
   emote: { track: 'sonnenring', s: 30, back: 3, high: 1.3, emote: 1, drive: 90 },
   emoteturn: { track: 'sonnenring', s: 30, back: 3, high: 1.3, emote: 0.2, drive: 90 },
+  jetside: { track: 'sonnenring', s: 20, back: 7, high: 2, around: 1.25, jet: 0.8 },
+  jetfold1: { track: 'sonnenring', s: 20, back: 6, high: 2, around: 1.0, jet: 0.22 },
+  jetfold2: { track: 'sonnenring', s: 20, back: 6, high: 2, around: 1.0, jet: 0.42 },
+  jetfold3: { track: 'sonnenring', s: 20, back: 6, high: 2, around: 1.0, jet: 0.6 },
+  jetburn: { track: 'sonnenring', s: 20, back: 10, high: 3, around: 1.0, jet: 1.6 },
+  jetfront: { track: 'sonnenring', s: 20, back: 7, high: 2, around: 2.6, jet: 1.6 },
+  jetback: { track: 'sonnenring', s: 20, jet: 0.35 },
+  jet: { track: 'sonnenring', s: 20, jet: 2.2 },
+  jetneon: { track: 'neon', s: 500, jet: 3 },
+  jetloop1: { track: 'looping', s: 264, jet: 2 },
+  jetloop2: { track: 'looping', s: 280, jet: 2 },
+  jetloop3: { track: 'looping', s: 295, jet: 2 },
+  jetloop4: { track: 'looping', s: 315, jet: 2 },
+  jettrail: { track: 'sonnenring', s: 20, back: 34, high: 9, around: 0.6, jet: 2.2 },
+  jetgate: { track: 'sonnenring', s: 531, jet: 2 },
+  jetin: { track: 'sonnenring', s: 20, jet: 7.3 },
   bay: { track: 'palmen', s: 155, back: 7, high: 3 },
   baycut: { track: 'palmen', s: 10_060, back: 7, high: 3 },
   baymerge: { track: 'palmen', s: 10_180, back: 7, high: 3 },
@@ -101,12 +120,13 @@ export async function setup(parent: HTMLElement) {
       for (const [id, box] of boxes) box.style.display = id === p.track ? '' : 'none';
       out.stage = scene.stage;
       const t = scene.track;
-      const frames = p.drive ?? 20;
+      const frames = p.jet ? Math.round(p.jet * 60) : (p.drive ?? 20);
       const karts = drivers.map((_, i) => {
         const k = new Kart();
         placeKart(k, t.wrap(p.s + i * 6), (p.d ?? 0) + (i ? ((i % 3) - 1) * 3 : 0));
         k.vx = 22;
         if (i === 0) p.set?.(k);
+        if (i === 0 && p.jet) k.jetT = JET_S;
         return k;
       });
       scene.cam.init = false;
@@ -150,7 +170,8 @@ export async function setup(parent: HTMLElement) {
             emotion: 'laughing',
           });
         karts.forEach((k, i) => {
-          if (p.drive) k.s = t.wrap(k.s + 22 * dt);
+          if (k.jetT > 0) ride(t, k, dt);
+          else if (p.drive || p.jet) k.s = t.wrap(k.s + 22 * dt);
           scene.setKart(`p${i}`, k, dt);
         });
         const now = (f * 1000) / 60;

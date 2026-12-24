@@ -44,18 +44,29 @@ from behind in 3D. The TV shows the race behind the leader, the live order and a
 - **Emotes**: the strip at the bottom of the phone. The emote pops up over your driver on every
   screen, and the driver turns round to the camera and acts it out.
 
-| Item          |                                                                                               |
-| ------------- | --------------------------------------------------------------------------------------------- |
-| ⚡ Turbo      | a burst of speed (sometimes three of them)                                                    |
-| 🚀 Rocket     | a bazooka unfolds from the kart and fires: the rocket chases the next kart ahead and flips it |
-| 🛢️ Oil barrel | tips out behind you, spins out whoever drives into it                                         |
-| 🛡️ Shield     | 8 seconds: the next rocket or oil slick does nothing                                          |
-| 🌈 Rainbow    | 6 seconds: faster, nothing hurts you, and who touches you spins out                           |
+| Item           |                                                                                               |
+| -------------- | --------------------------------------------------------------------------------------------- |
+| ⚡ Turbo       | a burst of speed (sometimes three of them)                                                    |
+| 🚀 Rocket      | a bazooka unfolds from the kart and fires: the rocket chases the next kart ahead and flips it |
+| 🛢️ Oil barrel  | tips out behind you, spins out whoever drives into it                                         |
+| 🛡️ Shield      | 8 seconds: the next rocket or oil slick does nothing                                          |
+| 🌈 Rainbow     | 6 seconds: faster, nothing hurts you, and who touches you spins out                           |
+| ☄️ Afterburner | a giant rocket engine unfolds from the kart and shoots it along the road at 400 km/h          |
 
 The rainbow only comes to those in the middle and at the back.
 
+**The afterburner** is for one kart only: the last one on the road, when the first is **more than a
+whole lap** ahead of it. Then the next box holds it for sure. It takes 8 seconds: the engine unfolds
+(drum, pipes, nozzle, two side engines), the camera drops back to three times the distance, and the
+kart rides along the middle of the road as if on rails, at four times its own top speed. It steers
+by itself, takes no shortcut, drives through no item box, and nothing hurts it. Then the engine folds
+away and you drive on. That makes up about 500 m on the leader – less than a lap, so nobody is shot
+past the first from a lap behind. Whoever is in its way is thrown into the air (a shield or a
+rainbow takes it): when you hear it roar up behind you, leave the middle of the road. The TV cuts
+to the kart for as long as it burns.
+
 **A rocket is after you?** The edges of your phone blink red, a sign shows how far it still is, and
-it beeps faster and faster. A shield or a rainbow takes it; so does a hard swerve at the last
+it beeps faster and faster. A shield, a rainbow or an afterburner takes it; so does a hard swerve at the last
 moment, because the rocket moves across the road slower than a kart. Your phone tells you what your
 own rocket or oil did.
 
@@ -134,8 +145,9 @@ The game is built for real party Wi-Fi with high and jittery ping:
 | own kart: physics (240 Hz), drift, boost pads | the own phone               | no input lag at any ping                                                                                    |
 | kart vs kart                                  | each phone for its own kart | both push themselves apart, no waiting                                                                      |
 | the other karts                               | coasted along the track     | smooth with 20 updates/s and lag                                                                            |
-| hit by a rocket / oil / a rainbow             | the victim's phone          | it knows where it really was                                                                                |
+| hit by a rocket / oil / another kart          | the victim's phone          | it knows where it really was                                                                                |
 | rocket flight                                 | everybody, from the launch  | along the road deterministic; across it everybody steers it to where they see its target: nothing to stream |
+| the afterburner's ride                        | everybody, from its start   | on rails it goes the same way on every screen; a row only says how much of it is left                       |
 | slipstream                                    | the phone behind            | nobody else has to know                                                                                     |
 | laps, places, finish, item boxes, item dice   | server                      | one truth; checkpoints stop cheating                                                                        |
 
@@ -166,7 +178,12 @@ The game is built for real party Wi-Fi with high and jittery ping:
 - **Rockets** (`steerRocket`, `pickTarget` in `shared/games/kart.ts`): the server picks the target
   and sets the launch 550 ms after the button; the bazooka's movement is `bazookaAt()`. The victim's
   phone decides about the hit and reports it, also when a shield took it.
+- **Afterburner**: `shared/games/kart/jet.ts` has everything about it as numbers over time (parts,
+  flame, camera, speed), `ride()` in `physics.ts` moves the kart – on its own phone and, through
+  `coast()`, on every other screen. The server decides who gets it (`lapsBehind()`), and only
+  believes the speed while it is on. Look at it with
+  `node scripts/scene3d.ts kart jetside jet jetloop2`.
 - **Team points**: `shared/games/kart/teams.ts`.
 - **The picture** (`client/games/kart/`): `world.ts` (road, shortcuts, landscape), `model.ts` (kart,
-  bazooka, rocket, barrel), `skid.ts` (one ring of quads for all skid marks), `scene.ts`. Look at it without a race with
+  bazooka, rocket, barrel), `jet.ts` (the afterburner), `skid.ts` (one ring of quads for all skid marks), `scene.ts`. Look at it without a race with
   `node scripts/build-web.ts --dev && node scripts/scene3d.ts kart [pose …]`.

@@ -1,9 +1,9 @@
 /**
  * Vollgas – the own kart of a phone (or of a bot, which is a virtual phone): steps the physics at
  * a fixed rate from the frame time, bumps into the other karts, drives through item boxes, gets
- * hit by rockets, oil and karts with a rainbow, gets pulled along in a slipstream, uses items, counts
- * its own laps (for the display – the server counts the ones that matter) and sends its row ~20
- * times a second.
+ * hit by rockets, oil and karts with a rainbow or an afterburner, gets pulled along in a
+ * slipstream, uses items, counts its own laps (for the display – the server counts the ones that
+ * matter) and sends its row ~20 times a second.
  *
  * Everything that only concerns the own kart happens here at once; the server is told afterwards.
  */
@@ -29,6 +29,7 @@ import {
   Kart,
   placeKart,
   RAINBOW_T,
+  startJet,
   step,
   type Input,
 } from './physics.ts';
@@ -48,6 +49,9 @@ const TOW_S = 1.3;
 const TOW_BOOST = 0.8;
 /** … behind a teammate it charges this much faster */
 const TOW_MATE = 1.6;
+/** an afterburner that comes past touches this far along the road and across it (m) */
+const JET_NEAR = 2;
+const JET_SIDE = 1.9;
 
 export interface RacerOptions {
   track: Track;
@@ -91,7 +95,9 @@ export class Racer {
   /** collected events of the own kart (physics EV_*, plus HIT_* below) for sounds and the HUD */
   ev = 0;
   /** what hit us last */
-  lastHit: { kind: 'rocket' | 'oil' | 'rainbow'; by: string } | null = null;
+  lastHit: { kind: 'rocket' | 'oil' | 'rainbow' | 'jet'; by: string } | null = null;
+  /** karts with an afterburner that are passing right now (each touches once) */
+  private passing = new Set<string>();
   send: (msg: KartMsg) => void;
 
   constructor(o: RacerOptions) {
@@ -137,13 +143,17 @@ export class Racer {
       this.acc -= DT;
       step(t, k, input);
     }
-    for (const [pid, r] of this.others)
-      if (r.has && bump(t, k, r.shown) && r.shown.rainbowT > 0 && !this.mates.has(pid))
-        this.rammed(pid);
+    for (const [pid, r] of this.others) {
+      if (!r.has) continue;
+      if (r.shown.jetT > 0) this.passed(pid, r.shown, dt);
+      else if (k.jetT > 0) continue;
+      else if (bump(t, k, r.shown) && r.shown.rainbowT > 0 && !this.mates.has(pid))
+        this.rammed(pid, 'rainbow');
+    }
     for (const h of this.hazards.values()) steerRocket(t, h, now, dt, this.seen(h.to));
     this.slipstream(Math.min(dt, 0.1));
     if (!k.air && k.fallT <= 0) {
-      if (this.items) this.checkBoxes(now);
+      if (this.items && k.jetT <= 0) this.checkBoxes(now);
       this.checkHazards(now);
     }
     for (const h of this.hazards.values()) if (now - h.t0 > h.life) this.hazards.delete(h.id);
@@ -175,21 +185,38 @@ export class Racer {
     return near;
   }
 
-  /** Touched a kart with a rainbow. */
-  rammed(by: string) {
+  /** Touched a kart with a rainbow or an afterburner. */
+  rammed(by: string, kind: 'rainbow' | 'jet') {
     const k = this.k;
-    if (k.rainbowT > 0 || k.spinT > 0 || k.tumbleT > 0) return;
-    this.ev |= hurt(k, 'spin') ? HIT_HURT : HIT_BLOCKED;
-    this.lastHit = { kind: 'rainbow', by };
+    if (k.rainbowT > 0 || k.jetT > 0 || k.spinT > 0 || k.tumbleT > 0) return;
+    this.ev |= hurt(k, kind === 'jet' ? 'tumble' : 'spin') ? HIT_HURT : HIT_BLOCKED;
+    this.lastHit = { kind, by };
+  }
+
+  /**
+   * A kart with an afterburner is far too fast for a bounce (it moves metres in one frame): whoever
+   * is in its way when it comes past is thrown into the air. Beside the middle of the road is safe.
+   */
+  private passed(by: string, o: Kart, dt: number) {
+    const k = this.k;
+    const near = JET_NEAR + (Math.max(0, o.vx - k.vx) * dt) / 2;
+    if (Math.abs(this.track.apart(o.s, k.s)) > near) {
+      this.passing.delete(by);
+      return;
+    }
+    if (this.passing.has(by) || this.mates.has(by) || k.air || k.fallT > 0) return;
+    if (Math.abs(o.d - k.d) > JET_SIDE) return;
+    this.passing.add(by);
+    this.rammed(by, 'jet');
   }
 
   /** Close behind another kart: the pull charges, then it lets go with a boost. */
   slipstream(dt: number) {
     const k = this.k;
     let on = 0;
-    if (!k.air && k.fallT <= 0 && k.vx > TOW_MIN_V && k.boostT <= 0)
+    if (!k.air && k.fallT <= 0 && k.vx > TOW_MIN_V && k.boostT <= 0 && k.jetT <= 0)
       for (const [pid, { has, shown: o }] of this.others) {
-        if (!has || o.fallT > 0 || o.vx < TOW_MIN_V) continue;
+        if (!has || o.fallT > 0 || o.jetT > 0 || o.vx < TOW_MIN_V) continue;
         const ahead = this.track.apart(k.s, o.s);
         if (ahead > TOW_NEAR && ahead < TOW_FAR && Math.abs(o.d - k.d) < TOW_SIDE)
           on = Math.max(on, this.mates.has(pid) ? TOW_MATE : 1);
@@ -242,6 +269,7 @@ export class Racer {
     if (it === 'boost' || it === 'boost3') k.boostT = Math.max(k.boostT, ITEM_BOOST);
     if (it === 'shield') k.shieldT = SHIELD_S;
     if (it === 'rainbow') k.rainbowT = RAINBOW_T;
+    if (it === 'jet') startJet(this.track, k);
     this.uses--;
     if (this.uses <= 0) this.item = null;
     this.ev |= HIT_USE;

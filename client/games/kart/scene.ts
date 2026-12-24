@@ -35,11 +35,13 @@ import {
   rocketGeometry,
   wheelGeometry,
 } from './model.js';
+import { JetModel, jetShapes, type JetShapes } from './jet.js';
 import { SkidMarks, type Skid } from './skid.js';
 import { CHEVRONS, landGeometry, padGeometry, trackGeometry } from './world.js';
 import { newFrame, type Track } from '/shared/games/kart/track.js';
 import { newPose, poseOf, type Kart } from '/shared/games/kart/physics.js';
 import { BAZOOKA_S } from '/shared/games/kart/bazooka.js';
+import { JET_S, jetAt, type Jet } from '/shared/games/kart/jet.js';
 import { hazardAt, ROCKET_LOAD_MS, type Hazard, type RaceTeam } from '/shared/games/kart.js';
 import { turnAt } from '/shared/avatar/rig.js';
 import type { Emote } from '/shared/protocol.js';
@@ -67,6 +69,15 @@ const EMOTE_DIST = 60;
 const MUZZLE_S = 0.3;
 /** a puff of rocket smoke every … m */
 const SMOKE_STEP = 0.7;
+/** the afterburner: a cloud every … m, and that far behind the kart (m) */
+const JET_SMOKE = 1.2;
+const JET_TAIL = 6;
+/** its camera: this far behind the kart and over the road (m) – three times the usual */
+const JET_BACK = 21;
+const JET_HIGH = 7.5;
+/** … but it ducks under the gate over the start line: this much, from this far away on (m) */
+const JET_DUCK = 3.7;
+const JET_DUCK_FROM = 34;
 
 interface KartNode {
   node: Container3D;
@@ -86,6 +97,9 @@ interface KartNode {
   wasAir: boolean;
   /** the bazooka: seconds since the button (past BAZOOKA_S: folded away) */
   bazT: number;
+  /** the afterburner (made when it is first used), and the metres since its last cloud (−1: not lit) */
+  jet: JetModel | null;
+  jetWay: number;
   /** the muzzle and the driver's head in the world */
   muzzle: P3;
   head: P3;
@@ -243,6 +257,8 @@ export class KartScene {
   root!: Container3D;
   private geos!: Record<'rocket' | 'oil' | 'barrel' | 'flame', Geometry3D>;
   private flat!: FlatMaterial;
+  private jetGeos: JetShapes | null = null;
+  private jetSmoke: ParticleSystem3D | null = null;
   mat!: PhongMaterial;
   /** camera state */
   cam = { x: 0, y: 0, z: 0, ux: 0, uy: 1, uz: 0, lx: 1, ly: 0, lz: 0, slip: 0, init: false };
@@ -424,6 +440,8 @@ export class KartScene {
         dust: 0,
         wasAir: false,
         bazT: BAZOOKA_S,
+        jet: null,
+        jetWay: -1,
         muzzle: { x: 0, y: 0, z: 0 },
         head: { x: 0, y: 0, z: 0 },
         dist: 0,
@@ -520,19 +538,33 @@ export class KartScene {
     const q = quatOf(lx, ly, lz, ux, uy, uz, fx, fy, fz);
     n.node.quaternion.set(q[0], q[1], q[2], q[3]);
     const beta = k.air ? 0 : Math.atan2(k.vy, Math.max(3, k.vx));
-    const boost = k.boostT > 0 || k.rainbowT > 0;
+    const boost = (k.boostT > 0 || k.rainbowT > 0) && k.jetT <= 0;
+    const jet = k.jetT > 0 ? jetAt(JET_S - k.jetT) : null;
+    /** the big engine pushes the nose up */
+    const pitch = jet ? 0.07 * jet.burn - 0.05 * Math.min(1, jet.drum) * (1 - jet.burn) : 0;
     n.model.update(dt, {
       v: k.air ? Math.hypot(k.v[0], k.v[2]) : k.vx,
       steer: Math.max(-0.5, Math.min(0.5, k.drift ? beta * 1.2 : k.r * 0.45)),
       // out of the curve; in a drift the body hangs into it
-      lean: k.air ? 0 : k.drift ? -k.drift * 0.1 : Math.max(-0.09, Math.min(0.09, k.r * 0.09)),
-      pitch: k.trick ? 0.25 : boost ? 0.09 : 0,
-      bump: k.air ? 0 : Math.sin(this.t * 47 + n.sparks[0].uid) * (k.offroad ? 0.025 : 0.005),
+      lean: jet
+        ? Math.max(-0.3, Math.min(0.3, k.r * 0.1))
+        : k.air
+          ? 0
+          : k.drift
+            ? -k.drift * 0.1
+            : Math.max(-0.09, Math.min(0.09, k.r * 0.09)),
+      pitch: jet ? pitch : k.trick ? 0.25 : boost ? 0.09 : 0,
+      bump: jet?.burn
+        ? Math.random() * 0.05
+        : k.air
+          ? 0
+          : Math.sin(this.t * 47 + n.sparks[0].uid) * (k.offroad ? 0.025 : 0.005),
     });
     for (const m of n.flames) {
       m.visible = boost;
       if (boost) m.scale.set(1.1, 1.1, 0.8 + Math.random() * 0.7);
     }
+    this.jet(n, k, jet, pitch, dt);
     const sp = k.drift !== 0 && k.driftLvl > 0;
     for (const s of n.sparks) {
       s.visible = sp;
@@ -593,6 +625,64 @@ export class KartScene {
     );
   }
 
+  /** The afterburner on a kart: its parts, its fire and its trail of smoke. */
+  private jet(n: KartNode, k: Kart, j: Jet | null, pitch: number, dt: number) {
+    if (!j) {
+      if (n.jet) n.jet.node.visible = false;
+      return;
+    }
+    if (!n.jet) {
+      n.jet = new JetModel(this.mat, (this.jetGeos ??= jetShapes()));
+      this.jetSmoke ??= new ParticleSystem3D({
+        parent: this.root,
+        texture: softDot(),
+        capacity: 220,
+        emitRate: 0,
+        blendMode: 'normal',
+        life: [0.9, 1.7],
+        speed: [0.3, 1.6],
+        size: [1.1, 1.7],
+        sizeEnd: [3.2, 4.6],
+        alpha: 0.9,
+        alphaEnd: 0,
+        color: 0xffffff,
+        colorEnd: 0xa8a0c0,
+        gravity: -0.8,
+        drag: 1.2,
+      });
+      n.model.body.addChild(n.jet.node);
+    }
+    n.jet.set(j, pitch);
+    if (j.burn < 0.1) {
+      n.jetWay = -1;
+      return;
+    }
+    const f = newFrame();
+    const cloud = (back: number) => {
+      const s = this.track.wrap(k.s - back);
+      const p = this.track.toWorld(s, k.d + (Math.random() - 0.5) * 1.6, 0.9 + Math.random(), f);
+      this.jetSmoke?.spawn(1, { position: p });
+    };
+    // it fires: a wall of smoke behind it
+    if (n.jetWay < 0) {
+      n.jetWay = 0;
+      for (let i = 0; i < 24; i++) cloud(1 + Math.random() * 6);
+    }
+    for (n.jetWay += k.vx * dt; n.jetWay > JET_SMOKE; n.jetWay -= JET_SMOKE)
+      cloud(JET_TAIL + n.jetWay);
+    const back = [f.tx, f.ty, f.tz];
+    const at = n.node.position;
+    for (let i = 0; i < 2; i++) {
+      const spray = (a: number) => back[a] * k.vx * 0.55 + (Math.random() - 0.5) * 9;
+      this.sparks.spawn(1, {
+        position: { x: at.x - back[0] * 4, y: at.y - back[1] * 4 + 1.3, z: at.z - back[2] * 4 },
+        velocity: { x: spray(0), y: spray(1) + 2, z: spray(2) },
+        color: 0xffd23f,
+        colorEnd: 0xff4057,
+      });
+    }
+  }
+
   /** Item boxes: id → server ms when back; `now` the same clock. */
   setBoxes(boxes: Record<number, number>, now: number, dt: number) {
     for (const [id, m] of this.boxMeshes) {
@@ -607,7 +697,11 @@ export class KartScene {
     let mark: Skid | null = null;
     if (k && !k.air && k.fallT <= 0 && k.hop <= 0) {
       const slides = !!k.drift || k.spinT > 0 || k.tumbleT > 0 || (k.boostT > 0 && k.vx < 14);
-      if (k.rainbowT > 0) mark = { color: hue(this.t * 1.6), alpha: 0.75, half: 0.2 };
+      // burnt into the road
+      if (k.jetT > 0)
+        mark =
+          jetAt(JET_S - k.jetT).burn > 0.5 ? { color: 0x140806, alpha: 0.75, half: 0.3 } : null;
+      else if (k.rainbowT > 0) mark = { color: hue(this.t * 1.6), alpha: 0.75, half: 0.2 };
       else if (k.offroad && k.vx > 3)
         mark = { color: 0x3a2412, alpha: slides ? 0.6 : 0.35, half: 0.13 };
       else if (slides && Math.abs(k.vx) + Math.abs(k.vy) > 3)
@@ -830,6 +924,11 @@ export class KartScene {
     this.shake.add(amount);
   }
 
+  /** Keeps the camera trembling (0 … 1), as long as it is called every frame. */
+  rumble(amount: number) {
+    this.shake.add(amount - this.shake.trauma);
+  }
+
   /** Where a kart is heard from the camera. */
   hear(k: Kart): Heard {
     return this.hearAt(poseOf(this.track, k, this.pose));
@@ -849,7 +948,8 @@ export class KartScene {
   /**
    * Third-person camera behind a kart: follows its up vector (loops!) softly, looks ahead.
    * `back`/`high` in metres; `fov` grows with speed; `around` (rad) looks at the kart from the
-   * side or the front.
+   * side or the front. With the afterburner on it drops far back and rides the same rail (behind
+   * the kart along the road, so it goes through a loop, too).
    */
   chase(
     k: Kart,
@@ -913,16 +1013,30 @@ export class KartScene {
     c.ly = c.uz * fx - c.ux * fz;
     c.lz = c.ux * fy - c.uy * fx;
     const cam = this.stage.view.camera;
-    cam.position.set(c.x, c.y, c.z);
     const look = o.around ? 0 : 4;
-    cam.lookAt(
-      {
-        x: p.x + fx * look + c.ux * 0.8,
-        y: p.y + fy * look + c.uy * 0.8,
-        z: p.z + fz * look + c.uz * 0.8,
-      },
-      { x: c.ux, y: c.uy, z: c.uz },
-    );
+    const eye = { x: c.x, y: c.y, z: c.z };
+    const at = {
+      x: p.x + fx * look + c.ux * 0.8,
+      y: p.y + fy * look + c.uy * 0.8,
+      z: p.z + fz * look + c.uz * 0.8,
+    };
+    const up = { x: c.ux, y: c.uy, z: c.uz };
+    const far = k.jetT > 0 && !o.around ? jetAt(JET_S - k.jetT).zoom : 0;
+    if (far > 0) {
+      const mix = (a: P3, b: P3, w: number) => {
+        for (const i of ['x', 'y', 'z'] as const) a[i] += (b[i] - a[i]) * w;
+      };
+      const f = newFrame();
+      const s = this.track.wrap(k.s - JET_BACK);
+      // the middle of the dip: the gate between the camera and the kart
+      const gate = Math.abs(this.track.delta(0, s) + JET_BACK / 2) / JET_DUCK_FROM;
+      const duck = gate < 1 ? 1 - gate ** 4 : 0;
+      mix(eye, this.track.toWorld(s, 0, JET_HIGH - JET_DUCK * duck, f), far);
+      mix(up, { x: f.ux, y: f.uy, z: f.uz }, far);
+      mix(at, this.track.toWorld(this.track.wrap(k.s + 3), 0, 1, f), far);
+    }
+    cam.position.set(eye.x, eye.y, eye.z);
+    cam.lookAt(at, up);
     shakeCamera(cam, this.shake.update(dt), 0.5);
     if (o.fov) cam.fov += (o.fov - cam.fov) * Math.min(1, dt * 3);
   }
@@ -942,6 +1056,7 @@ export class KartScene {
     this.fx?.destroy();
     this.sparks?.destroy();
     this.smoke?.destroy();
+    this.jetSmoke?.destroy();
     this.heads.clear();
     this.stage.destroy();
   }

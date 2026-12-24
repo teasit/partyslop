@@ -282,7 +282,8 @@
   flex: none;
 }
 .kt-legend-row b {
-  display: block;
+  margin-right: 0.5em;
+  color: #fff;
 }
 .kt-legend-row span {
   opacity: 0.85;

@@ -10,7 +10,8 @@
  * (`RemoteKart`). With 300 ms of ping the others still drive smoothly; only sudden changes
  * (a crash, a spin) show up late.
  */
-import { DT, G, KART_R, Kart } from './physics.ts';
+import { JET_S, JET_V } from './jet.ts';
+import { DT, G, KART_R, Kart, ride } from './physics.ts';
 import { newFrame, type Track } from './track.ts';
 
 /** row flags */
@@ -28,6 +29,9 @@ export const K_LVL_SHIFT = 9;
 export const K_OFF = 2048;
 export const K_TRICK = 4096;
 export const K_RAINBOW = 8192;
+/** the afterburner: 8 bits from here, what is left of it in 1/20 s (every screen plays it along) */
+export const K_JET_SHIFT = 14;
+const JET_STEPS = 20;
 
 /**
  * [t, s, d, ψ, vx, vy, r, flags, hop, spin] (+ in the air: p xyz, v xyz, f xyz, u xyz)
@@ -53,6 +57,7 @@ export function flagsOf(k: Kart): number {
   if (k.trick) f |= K_TRICK;
   if (k.rainbowT > 0) f |= K_RAINBOW;
   f |= (k.driftLvl & 3) << K_LVL_SHIFT;
+  f |= Math.ceil(Math.max(0, k.jetT) * JET_STEPS) << K_JET_SHIFT;
   return f;
 }
 
@@ -78,16 +83,22 @@ const num = (v: unknown, lo: number, hi: number) => {
   return Number.isFinite(n) ? Math.max(lo, Math.min(hi, n)) : 0;
 };
 
-/** Checks a row from a phone (every field clamped). null: not a row. */
-export function cleanRow(raw: unknown): KartRow | null {
+/**
+ * Checks a row from a phone (every field clamped). null: not a row. `jet`: this kart may have the
+ * afterburner on right now – else it has none, however fast it says it is.
+ */
+export function cleanRow(raw: unknown, jet = false): KartRow | null {
   if (!Array.isArray(raw) || (raw.length !== 10 && raw.length !== 22)) return null;
   const B = 1e7;
   const row = raw.map((v) => Math.round(num(v, -B, B)));
-  // speeds: 60 m/s is far above anything the physics can reach
-  row[4] = Math.max(-6000, Math.min(6000, row[4]));
-  row[5] = Math.max(-6000, Math.min(6000, row[5]));
+  // speeds: 60 m/s is far above anything the physics can reach without the afterburner
+  const top = jet ? JET_V * 100 : 6000;
+  row[4] = Math.max(-top, Math.min(top, row[4]));
+  row[5] = Math.max(-top, Math.min(top, row[5]));
   if (row.length === 22)
     for (let i = 13; i < 16; i++) row[i] = Math.max(-6000, Math.min(6000, row[i]));
+  const left = jet ? Math.min(JET_S * JET_STEPS, (row[7] >> K_JET_SHIFT) & 255) : 0;
+  row[7] = (row[7] & ((1 << K_JET_SHIFT) - 1)) | (left << K_JET_SHIFT);
   return row;
 }
 
@@ -113,6 +124,7 @@ export function unpackKart(row: KartRow, k: Kart): Kart {
   k.offroad = (f & K_OFF) !== 0;
   k.trick = (f & K_TRICK) !== 0;
   k.rainbowT = f & K_RAINBOW ? 1 : 0;
+  k.jetT = ((f >> K_JET_SHIFT) & 255) / JET_STEPS;
   k.hop = row[8] / 100;
   k.spinA = row[9] / 100;
   if (k.air) {
@@ -136,6 +148,10 @@ export function coast(t: Track, k: Kart, dt: number) {
   const n = Math.max(1, Math.ceil(dt / (DT * 8)));
   const h = dt / n;
   for (let i = 0; i < n; i++) {
+    if (k.jetT > 0) {
+      ride(t, k, h);
+      continue;
+    }
     if (k.air) {
       k.v[1] -= G * h;
       k.p[0] += k.v[0] * h;
@@ -200,7 +216,8 @@ export class RemoteKart {
     if (prev && !this.k.air && !wasAir) {
       const ds = t.delta(this.k.s, prev.s);
       const dd = prev.d - this.k.d;
-      if (Math.abs(ds) < 8 && Math.abs(dd) < 4) {
+      // (with the afterburner a few ms are many metres)
+      if (Math.abs(ds) < (this.k.jetT > 0 ? 25 : 8) && Math.abs(dd) < 4) {
         this.offS = ds;
         this.offD = dd;
         let dp = prev.psi - this.k.psi;

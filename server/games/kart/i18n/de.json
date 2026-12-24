@@ -60,6 +60,11 @@
       "name": "Regenbogen",
       "desc": "Kurz superschnell und unverwundbar. Wen du rammst, der dreht sich.",
       "got": "Regenbogen – schnell, unverwundbar"
+    },
+    "jet": {
+      "name": "Nachbrenner",
+      "desc": "Nur für den Letzten, mit über einer Runde Rückstand: Ein Riesentriebwerk klappt aus!",
+      "got": "Nachbrenner – 400 km/h, fährt von selbst"
     }
   },
   "hud": {
@@ -97,7 +102,9 @@
     "got": {
       "rocket": "{name} getroffen!",
       "oil": "{name} ist auf deinem Öl ausgerutscht!"
-    }
+    },
+    "jet": "Festhalten!",
+    "hurtJet": "{name} donnert mit dem Nachbrenner durch!"
   },
   "board": {
     "race": "Rennen {n}/{total}",
@@ -105,7 +112,8 @@
     "home": "im Ziel",
     "lapDone": "{name}: Runde {n}",
     "rocket": "{by} trifft {name}",
-    "oil": "{name} rutscht auf dem Öl von {by} aus"
+    "oil": "{name} rutscht auf dem Öl von {by} aus",
+    "jet": "{name} zündet den Nachbrenner!"
   },
   "results": {
     "title": "Ergebnis Rennen {n}",
